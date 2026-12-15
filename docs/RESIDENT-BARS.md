@@ -1,5 +1,40 @@
 # Station bar residents
 
+## Six windows
+
+In Free Flight or after the campaign, visit Ivory Anchor Station in Lens Reach. Maud Oller keeps the coat hooks. Two regulars share the bench and laundry chute on each shift. Fio Wren offers local work, Dari Venn can make introductions and Nico Bell sells a 650 cr report on Sable Anchor. Their willingness to talk depends on standing. The public clerk remains available.
+
+Maud needs evidence that the people living over the freight shaft need heat. The [two photographs](BROWSER-QA.md#six-windows) preserve the camera position and the lights when the shutter fired. Each print can be enlarged down to an individual flat. File the photographs for public heat or let Maud protect the residents’ names and fund a private line. In either case she pays 900 cr. Look at the two end flats from outside, ask Fio about the meter and check in with Maud after another landing.
+
+## Last boat in
+
+In Free Flight or after the campaign, Nell and Dav handle Box 27 separately from the four people on the floor at each stop. **Meet the shift** goes to the tables. **Back to the bar** returns to the clerk. The public terminals, introductions, rumor, round and chart broker remain available. Work, tips and introductions depend on standing. The counter is always open.
+
+* At Slate Gate, Joss Wen cooks at End Stool. Rell knows the price sheet at Brass. Kye can introduce the Ash Legion. Amba and Ira have assignments.
+* At Brass Gate, Edda Wen runs the Red Kettle. Lio knows the price sheet at Slate. Ove can arrange an introduction. Fen and Sula issue assignments.
+
+Once either mail service opens, talk to either cook. Carry a line of their mother’s song to the other, then come back with the answer. Check the pilot log if you lose the name. This trip can share a delivery with the post. No receipt is consumed. The cooks remember how they keep time after the reunion. [Review both rooms](BROWSER-QA.md#rift-canteens).
+
+## Night bread
+
+Kit Avra at Verdant Reach and Eli Verret at Juniper Reach once worked in the same kitchen. [Follow up on the oven](BROWSER-QA.md#night-bread) at Kit’s bar or take the order by radio after a signed Longhaul Union delivery at Verdant Reach. The two counters take partial deliveries, pay on completion and leave the mission slot free. The first trays can go to the watch for five points of Longhaul Union standing. If you choose tins instead, either cook can turn two Food Rations into two Luxury Food once per landing. Cargo age carries over if you mix in an older batch.
+
+## Silver Landing canteen
+
+Mo Rill tends the counter. Three regulars rotate among the other seats. Iri Tan offers Guild jobs. Cal Moss and Mei Baird handle introductions. Orin Dey sells a Cedar Anchor market report. Suli Kern knows what went missing from the cold store. Public work and rounds remain available.
+
+[A lift of her own](BROWSER-QA.md#a-lift-of-her-own) gives Mo a reason to ask a pilot for help. His daughter Pia needs an independent examiner. Look for Mo on the concourse or at the counter. Once the book holds both signatures, look for Uli at Cedar Anchor. On the first later landing at the recommended port, Pia has a seat until you meet her on speaking terms. After that she rotates like the other regulars. Her personal offers use the same Guild standing and job history as other residents.
+
+## Under the platforms at Quiet Reach
+
+[The return half](BROWSER-QA.md#the-return-half) is an optional way through a live prisoner recovery offered by Dora or Pell. Ora Linn trusts pilots on neutral or better terms with Universal Shipping. Her stub belongs to the posting on the table. Leaving for the market before signing loses it. After signing, it travels with the job. The departure record supplies three possible receipts. Only one agrees with both details. The pilot will hear one proposal and still needs a safe ride home. The issuer takes a seat on the first shift after delivery and again after the hearing. The first filed case with a recoverable hull stays in the register. An older save without a hull can take a new case after the hearing closes. A return without Ora’s evidence pays normally and creates no hearing entry.
+
+[The second seat](BROWSER-QA.md#the-second-seat) starts after the verdict. Meet the cleared pilot through Nessa or the issuer. Kit’s delivery costs one nanobot and pays 950 credits at Verdant Reach. The company supplies the starter and pays 1,800 at Quiet Reach in exchange for a season on the night mail. There is one passenger seat. The case can go there once the passenger transfers to the empty ship. The job determines which counter to revisit. Saving the punch determines Ora’s story.
+
+Nessa Brel serves tea at the counter. Three of five regulars sit under the clock, beside the luggage rack, at the platform window or on the stage steps. Dora Hest and Pell Dain issue work, Leda Vale sells a Verdant Reach report, Basil Lent knows the yard superintendent and Ora Linn used to work with Talla. The public broker, round and terminals remain available. A trip to News or Dispatch keeps the shift intact.
+
+[The second part](BROWSER-QA.md#the-second-part) follows the supper at Verdant Reach. Ask Kit about her two guests or ask Nessa about the accordion. Choosing the quiet table or the band determines which tune Eben remembers. After the lesson, take the box to Kit, compare the two takes and bring the spool back to Nessa. Rook’s choice determines which crew gets the duet and which port plays it on future landings. The loan lives in the pilot log alongside regular paid work. The new dialogue is readable while offline recording proceeds.
+
 ## Silver Harbor Shipyard
 
 [When the crews go home](BROWSER-QA.md#when-the-crews-go-home) is available in Free Flight and after the campaign. Evan Arlen stays at the welders’ table. Two guests share the bench and lift seats. Kit Linn can take a registry to the watch officer, Fern Dey can sell the Cedar Harbor landing prices and Bren Yeo knows how the test wire carries sound. All three use the resident history and rumor system. The broker, public board, survey desk and public rumors remain available.
@@ -14,6 +49,10 @@ Hettie March keeps the chair by the stove for a returning pilot. She stays at th
 After Juniper, check the medical launch in Frostline and read the answer to Rook’s message. The person who received the original sheet changes Hettie’s account. Open the cuff and listen to the three statements at her table. A wrong answer gives another chance. Your choice about the parcel stays in the pilot log. Look up Hettie in the address book to find her again.
 
 ## Finding someone again
+
+**Pilot log › Address book › Bar notes** keeps what a regular told you, even after it drops out of the flight log. Search for a word you remember, a speaker, a faction or a port. **Listen** plays that speaker’s recording when available and voices are on. The chart takes you to the place you talked. The newest tip comes first.
+
+Try [Silver Anchor](http://127.0.0.1:8942/heard-de7a/review-starts.html?start=notes) on the development Mac. Ask Vera Pike about freight and speak with Tess Vey. Search for **cuffs**. [Browser check](BROWSER-QA.md#what-tess-said)
 
 Open **Pilot log › Address book**. People appear after a conversation, even if they declined to talk business. The entry can record a job result or a favor such as taking the bell at Silver Anchor. Regulars may be off duty on your next visit. Introductions lists public brokers at ports you landed at and personal offers you heard. Buying a directory report alone does not put the broker on this list. Check current standing before returning. A port can turn hostile after your last visit. Buying a round raises local standing once per landing.
 
@@ -119,9 +158,15 @@ A pilot docked by F3, reopened Tobin’s quote, paid and launched. The chart’s
 
 ## Scholar’s Reach university public house
 
-Ruth Denby keeps the counter. Four of six guests occupy the map table, observatory window, back stairs and long bench. Asta and Arlo remember jobs. Lo, Mai, Solly and Neri arrange private introductions. The public directory, round and broker remain available. Kade keeps her table when the story requires it. See [One light less](CAMPAIGN-REBUILD.md#one-light-less) for Ruth’s class.
+Ruth Denby keeps the counter. Five of six guests occupy the map table, observatory window, back stairs, long bench and piano. Asta and Arlo remember jobs. Five people can arrange 23 introductions between them. Lo now works for Federal Carriers and keeps the quarry and warrant contacts. The public directory, round and broker remain available. Kade keeps her table when the story requires it. See [One light less](CAMPAIGN-REBUILD.md#one-light-less) and [The seventh paper](CAMPAIGN-REBUILD.md#the-seventh-paper).
 
-The cast has 15 tutor recordings and 56 guest recordings. Run `node scripts/voice-catalog.cjs` after dialogue edits and check the night-class and university-bar filters on the voice review page. The voice references are in `docs/voice-auditions`. Test a fresh arrival, a refusal, a different regular, a restored conversation and a return after a job. For visual review, compare the painting with the connected room before changing the seated figures. They still belong to the background art.
+The room draws the watch with weight 60 and each of the four civilian employers with weight 10, removing exhausted pools. All seven have local stories. There are 32 standing-dependent rumor entries with 31 distinct subjects. The chalk moons are shared. The two directory sales and three extra introduction links remain original additions beyond the census. [Two bells](CAMPAIGN-REBUILD.md#two-bells) adds a question independent of those offers while Kade waits and after the interview. The seven speakers have [157 recordings](VOICE-PRODUCTION.md#two-bells). The people in the painting are still static. Remaining checks include named arrivals during story windows, alternate rumor timing and individual seating in a modeled room.
+
+## Greyhaven quay bakery
+
+Wynn Bell keeps the oven. Five of seven guests sit by the rail, hatch, stove, bench and clock. The police, pit, exchange, fleet and carrier have draw weights of 6, 5, 3, 2 and 3. Seventeen rumors and five reports sit alongside introductions, personal jobs and the town’s existing public services. Hobb, Dunn, Marsh, Greaves and Fen can each sign for the workers in [One hook](CAMPAIGN-REBUILD.md#one-hook). A completed personal job earns a reference that a later failed contract cannot erase.
+
+The 48-shift test checks occupancy and separation from the public board. Other checks cover the opening bill, all 18 duty lists, the two pay outcomes, saved selections and a letter on the next arrival. The historical census remains separate.
 
 ## Coverage and remaining work
 
@@ -173,7 +218,7 @@ The table counts people with each offer type. Density is the declared maximum. A
 | `br02_03_base` | Pending | 5 | 8 | 1 | 5 | 6 | 3 | 9 |
 | `br02_04_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
 | `br02_05_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |
-| `br03_01_base` | Scholar’s Reach · five seats, offer audit open | 6 | 6 | 1 | 2 | 5 | 0 | 7 |
+| `br03_01_base` | Scholar’s Reach · six seats, story windows open | 6 | 6 | 1 | 2 | 5 | 0 | 7 |
 | `br03_02_base` | Pending | 3 | 4 | 1 | 3 | 2 | 0 | 5 |
 | `br03_03_base` | Pending | 4 | 5 | 1 | 4 | 3 | 2 | 6 |
 | `br03_04_base` | Pending | 4 | 4 | 1 | 3 | 2 | 0 | 5 |

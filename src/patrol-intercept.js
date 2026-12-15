@@ -49,9 +49,9 @@ function aimingAtPatrolEnemy(origin,axis,spec,contact,commanded=null){
  };
  if(dist(origin,contact.pos)>spec.range+(contact.r||0))return false;
  // In the close escort screen the sight can travel several hull widths
- // between trigger and impact. A closing Vigil in the firing arc counts
+ // between trigger and impact. A closing Vigil or Sable raider counts
  // as crossfire even while the sights are catching up to a new lock.
- if(incident&&contact.isarFoe){
+ if(incident&&contact.isarFoe||convoy&&contact.passageFoe){
   const toward=V.unit(V.sub(contact.pos,origin));
   if(V.dot(toward,axis)>.5||commanded&&V.dot(toward,commanded)>.5)return true;
  }

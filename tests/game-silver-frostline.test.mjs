@@ -383,7 +383,9 @@ test('every dock has a repeatable interior fitted to its physical setting',()=>{
      worlds++;if(!plan.horizon||plan.structure!=='surface')throw Error(port.name+' has no surface');
     }else{
      const dock=berthFrame(port);
-     if(plan.horizon||camera.interiorPort!==port||dist(camera.eye,dock.inside)>1e-6||V.dot(camera.basis[2],dock.axis)<.70)throw Error(port.name+' is viewed from outside');
+     const offset=V.sub(camera.eye,dock.mouth);
+     if(plan.horizon||camera.interiorPort!==port||V.dot(offset,dock.axis)>.001||V.dot(camera.basis[2],dock.axis)<.90)throw Error(port.name+' is viewed from outside');
+     if(Math.abs(V.dot(offset,dock.basis[0]))<75)throw Error(port.name+' looks down the occupied launch rail');
      if(plan.structure!=='asteroid'&&plan.frame==='rock')throw Error(port.name+' has an unsupported rock face');
      if(port.name.startsWith('Battleship ')){
       ships++;if(plan.structure!=='ship'||!['race','naval'].includes(plan.frame)||!port.carrier||!hasFixedBerth(port)||![36,37].includes(port.model))throw Error(port.name+' is missing its ship hull or receiving lock');

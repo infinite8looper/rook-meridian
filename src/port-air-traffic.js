@@ -103,7 +103,7 @@ function drawHarborAircraft(r,v,air){
   const mesh=shipMesh(air.model),rings=hullWireSections(mesh).map(row=>row.map(project));
   // A narrow bow or tail can extend beyond the widest wire cross sections.
   const outline=harborHullOutline(mesh).map(project);
-  air.returnSignal={rings,outline,range:air.range,name:DisplayNames.text(U.ships[air.model]?.name||Models.names[air.model]||'Shuttle')};
+  air.returnSignal={rings,outline,range:air.range,name:DisplayNames.text(hullForModel(air.model)?.name||Models.names[air.model]||'Shuttle')};
  }
  return clip;
 }

@@ -2800,6 +2800,13 @@
     // outer slope can span 28 repeats. Folding its endpoints first stretches
     // a tiny strip of the plate across the entire horizon.
     m.canvasRepeat=true;
+    // A bound on every spire, in the same local frame as the plating.
+    // Used only for distant straight-flight reprojection in Canvas.
+    if(distant){
+      let peak=-Infinity;
+      for(let i=1;i<m.p.length;i+=3)peak=Math.max(peak,m.p[i]);
+      m.canvasSummit=peak;
+    }
     m.uv=[];
     for(let i=0;i<m.p.length;i+=9){
       const [nx,ny,nz]=m.n.slice(i,i+3).map(Math.abs);
@@ -4278,6 +4285,7 @@
       8:[14,17,17,14,17,17,14],G:[14,17,16,23,17,17,14],K:[17,18,20,24,20,18,17],
       L:[16,16,16,16,16,16,31],Q:[14,17,17,17,21,18,13],'.':[0,0,0,0,0,6,6],
       2:[14,17,1,2,4,8,31],':':[0,4,4,0,4,4,0],
+      3:[30,1,1,14,1,1,30],W:[17,17,17,17,21,21,10],F:[31,16,16,30,16,16,16],
       V:[17,17,17,17,17,10,4],E:[31,16,16,30,16,16,31],I:[31,4,4,4,4,4,31],
       S:[15,16,16,14,1,1,30],R:[30,17,17,30,20,18,17]
     };
@@ -4290,6 +4298,183 @@
     };
     return {print,stamp};
   }
+  // A single perforated pit check. The front and back meet at the rolled
+  // eye and the milled edge. Nothing spans the bore, even in silhouette.
+  function quayCheck({shaft,evi,sol}){
+    const m=mesh(),rand=grow((shaft==='East'?715:917)+Number(evi.slice(-2)));
+    const gold='#d49a50',light='#ffda8c',edge='#8a512c',ink='#412719',blue='#153943',patina='#537969';
+    const {print,stamp}=inspectionType(m,rand,ink),steps=112;
+    const circle=(r,z,y=0)=>Array.from({length:steps},(_,i)=>{
+      const a=TAU*i/steps;return [r*Math.cos(a),y+r*Math.sin(a),z];
+    });
+    const bore=.105,eye=.686;
+    recess(m,circle(bore,-.092,eye),circle(bore,.092,eye),ink);
+    join(m,circle(1,-.05),circle(1,.05),edge);
+    for(const s of [1,-1]){
+      const profile=[[1,.05,0,edge],[.977,.073,0,gold],[.945,.08,0,light],
+        [.93,.08,0,gold],[.917,.063,0,edge],[.9,.063,0,ink],[.89,.069,0,gold],
+        [.878,.069,0,light],[.872,.061,0,edge],[.164,.061,eye,gold],
+        [.153,.076,eye,ink],[.14,.094,eye,gold],[.121,.099,eye,light],[bore,.092,eye,edge]];
+      let prev;
+      for(const [r,z,y,c] of profile){
+        const cur=circle(r,z*s,y);
+        if(prev)for(let i=0;i<steps;i++){
+          const j=(i+1)%steps;
+          quad(m,prev[i],prev[j],cur[j],cur[i],y===eye&&z===.061?c:shade(c,.94+.1*rand()),0,[0,0,0]);
+        }
+        prev=cur;
+      }
+      const score=(x,y,a,len,w,col,z)=>{
+        const point=(t,d)=>[x+t*Math.cos(a)-d*Math.sin(a),y+t*Math.sin(a)+d*Math.cos(a),s*z];
+        quad(m,point(-len/2,0),point(0,w),point(len/2,0),point(0,-w),col,0,[0,0,0]);
+      };
+      // Short scratches follow the turning marks. Wear concentrates at
+      // the rim and the bearing surface where the hook touches the eye.
+      for(let i=0;i<840;i++){
+        const a=rand()*TAU,r=.852*(1-rand()**2),x=r*Math.cos(a),y=r*Math.sin(a);
+        if(Math.hypot(x,y-eye)<.194)continue;
+        score(x,y,a+1.5+rand()*.24,.012+.057*rand(),.0007+.0019*rand(),
+          i%29===0?patina:shade(gold,.69+.61*rand()),.062);
+      }
+      for(let i=0;i<steps;i++){
+        const a=i*TAU/steps,x=Math.cos(a),y=Math.sin(a);
+        const from=i%4===0?.797:.83;
+        score(.955*x,.955*y,a+.23,.027,.005,rand()<.14?patina:edge,.081);
+        if(Math.hypot(x*.816,y*.816-eye)<.219)continue;
+        score(from*x,from*y,a,i%4===0?.079:.034,.009,edge,.063);
+        score(from*x+.004*y,from*y-.004*x,a,i%4===0?.078:.032,.004,light,.0635);
+      }
+      for(const dir of [-1,1]){
+        for(let j=0;j<3;j++){
+          const y=.417+j*.062,len=.383-j*.069,x=dir*(.181+len/2);
+          score(x,y,dir*.09,len,.027,edge,.063);
+          score(x,y+.01,dir*.09,len,.013,light,.0635);
+        }
+        for(let i=0;i<55;i++){
+          const a=Math.PI/2+dir*rand()*1.52;
+          score(.132*Math.cos(a),eye+.132*Math.sin(a),a,.019,.002,rand()>.7?edge:light,.099);
+        }
+      }
+    }
+    for(let i=0;i<steps;i++){
+      const a=TAU*i/steps,x=Math.cos(a),y=Math.sin(a);
+      tube(m,[x,y,-.047],[x,y,.047],.008,.008,shade(gold,.56+.54*rand()),5);
+    }
+    // Each name belongs to a separate strip of fired enamel. The pins
+    // are domed above the strip and retain their own screwdriver slots.
+    for(const [name,time,y] of [['EVI',evi,.161],['SOL',sol,-.183]]){
+      const rim=(w,h,r,z)=>Array.from({length:32},(_,i)=>{
+        const a=(Math.floor(i/8)+i%8/7)*TAU/4;
+        return [(i<8||i>=24?w:-w)+r*Math.cos(a),y+(i<16?h:-h)+r*Math.sin(a),z];
+      });
+      const foot=rim(.605,.041,.106,.06),bevel=rim(.605,.041,.106,.078),
+        lip=rim(.605,.041,.094,.093),inset=rim(.605,.041,.084,.088);
+      join(m,foot,bevel,edge);
+      for(const [a,b,c] of [[bevel,lip,light],[lip,inset,edge]])for(let i=0;i<32;i++){
+        const j=(i+1)%32;quad(m,a[i],a[j],b[j],b[i],c,0,[0,y,0]);
+      }
+      cap(m,inset,blue,0,[0,y,0]);
+      for(const x of [-.635,.635]){
+        tube(m,[x,y,.087],[x,y,.098],.045,.04,ink,24);
+        tube(m,[x,y,.098],[x,y,.107],.039,.036,gold,24);
+        tube(m,[x,y,.107],[x,y,.112],.036,.027,light,24);
+        const d=rand()*.026-.013;
+        tube(m,[x-.018,y-d,.112],[x+.018,y+d,.112],.004,.004,ink,5);
+      }
+      stamp(name,-.538,y+.063,.021,light,1,.095);
+      stamp(time,-.076,y+.063,.021,'#e1f3e5',1,.095);
+    }
+    const centered=(word,y,size,c,side)=>stamp(word,-(word.length*6-2)*size/2,y+3*size,size,c,side,.064);
+    centered(shaft.toUpperCase(),-.52,.029,ink,1);
+    centered('LD.14',.195,.038,ink,-1);
+    centered('ONE',-.12,.023,ink,-1);
+    centered('LIFT',-.398,.031,ink,-1);
+    for(const y of [0,-.25])print(0,y,.99,.012,edge,-1,.064);
+    return m;
+  }
+  // Rook's notebook study of the two bells. The clamps and wrenched flats
+  // stay on the bar. Each thumb paddle and striker turns on its own pin.
+  function bicycleBells(){
+    const frame=mesh(),hammer=mesh(),pivots=[],random=grow(4716);
+    const nickel='#bcc3bc',steel='#556373',rim='#eec782',nut='#9b723f',iron='#283039',patina='#4a7771';
+    const shaft=(x0,x1,r,c,n=32)=>tube(frame,[x0,0,0],[x1,0,0],r,r,c,n);
+    shaft(-1.57,1.57,.103,nickel,56);
+    shaft(-.158,.158,.142,iron);
+    tube(frame,[0,-.035,-.012],[0,-.43,-.173],.13,.091,steel,32);
+    tube(frame,[0,-.407,-.164],[0,-.451,-.181],.113,.108,nut,32);
+    // Facing the rider, positive model X is the left of the viewer.
+    for(const side of [1,-1]){
+      const x=side*.502,r=side>0?.379:.337;
+      const band=(a,b,w,c,n)=>shaft(side*a,side*b,w,c,n);
+      band(.119,.153,.154,nut);band(.135,.142,.156,rim);
+      band(.409,.595,.146,iron);band(.421,.583,.151,steel);
+      for(const dx of [-.075,.075]){
+        band(.502+dx-.008,.502+dx+.008,.155,nickel);
+      }
+      // Stitched leather grips. The raised helical seam, thread and
+      // scuffed collars are geometry, so the underside reads in silhouette.
+      band(.913,1.618,.146,'#4a2b25',48);
+      for(let i=0;i<7;i++){
+        const a=.927+i*.095;
+        band(a,a+.091,.154,shade('#914f32',.76+.23*random()),40);
+        band(a+.006,a+.012,.155,'#aa704c',40);
+      }
+      for(let j=0;j<26;j++){
+        const t=j/26,u=.937+.64*t,a=t*2.4+.28;
+        const stitch=(dx,b)=>[side*(u+dx),.155*Math.sin(a+b),.155*Math.cos(a+b)];
+        tube(frame,stitch(0,0),stitch(.02,.053),.004,.004,'#edc894',5);
+      }
+      for(const end of [.918,1.59]){
+        band(end-.026,end+.028,.168,nut);
+        band(end-.021,end-.013,.171,rim);band(end+.012,end+.02,.171,rim);
+      }
+      band(1.619,1.63,.143,iron);band(1.628,1.638,.097,patina);band(1.636,1.649,.048,rim,6);
+      // Spun dome with a rolled lip, two inset stripes and a slotted cap.
+      const post=(y,h,a,b,c,n=48)=>tube(frame,[x,y,0],[x,y+h,0],a,b,c,n);
+      post(.113,.079,.097,.16,nut);post(.186,.039,r*.81,r*.96,iron);
+      post(.221,.021,r*.99,r,nut);post(.239,.014,r,r*.995,rim);
+      const metal=side>0?'#cc8c40':'#328987';
+      const surface=(t,a,off=0)=>[x+(r+off)*Math.cos(t)*Math.cos(a),.25+(r*.86+off)*Math.sin(t),(r+off)*Math.cos(t)*Math.sin(a)];
+      const rows=[0,.055,.078,.128,.146,...Array.from({length:21},(_,i)=>.2+i*.062)];
+      for(let j=1;j<rows.length;j++){
+        const lo=rows[j-1],hi=rows[j];
+        for(let i=0;i<80;i++){
+          const a=TAU*i/80,b=TAU*(i+1)/80;
+          const color=j===2||j===4?rim:shade(metal,.982+.036*random());
+          const first=frame.n.length;
+          quad(frame,surface(lo,a),surface(hi,a),surface(hi,b),surface(lo,b),color,0,[x,.25,0]);
+          for(let k=first;k<frame.n.length;k+=3){
+            const normal=unit([frame.p[k]-x,(frame.p[k+1]-.25)/(.86*.86),frame.p[k+2]]);
+            for(let l=0;l<3;l++)frame.n[k+l]=normal[l];
+          }
+        }
+      }
+      for(let i=0;i<72;i++){
+        const a=random()*TAU,t=.03+random()**2*1.2,w=.012+random()*.076;
+        tri(frame,surface(t,a,.001),surface(t+.008,a+.018,.001),surface(t+.004,a+w,.001),i%4?nut:rim,0,[x,.25,0]);
+      }
+      const top=.25+.86*r;
+      post(top-.011,.015,.092,.086,nut);post(top,.009,.08,.077,rim);
+      post(top+.008,.026,.051,.044,nickel,8);
+      box(frame,[x,top+.035,0],[.077,.003,.011],iron,0,.5*side);
+      const z=r+.107;
+      pivots.push([x,.192,z]);
+      box(frame,[x,.164,z*.5],[.16,.038,z],steel);
+      for(const sign of [-1,1]){
+        box(frame,[x+sign*.066,.184,z],[.03,.09,.094],nut);
+        tube(frame,[x+sign*.08,.192,z],[x+sign*.095,.192,z],.028,.022,rim,8);
+      }
+      tube(frame,[x-.08,.192,z],[x+.08,.192,z],.023,.023,iron,14);
+    }
+    tube(hammer,[0,0,0],[0,.153,0],.022,.016,steel,16);
+    tube(hammer,[-.046,.156,0],[.046,.156,0],.044,.044,nut,24);
+    tube(hammer,[-.024,.156,0],[.024,.156,0],.046,.046,rim,24);
+    box(hammer,[0,.009,.126],[.082,.031,.252],nickel);
+    box(hammer,[0,.022,.226],[.162,.05,.126],iron);
+    for(let i=-2;i<=2;i++)box(hammer,[0,.05,.226+i*.021],[.144,.009,.011],steel);
+    return {frame,hammer,pivots};
+  }
+
   // A pair of contact prints in a brass cassette. The rotating notebook
   // model uses the same guide stars and lost star as Ruth's comparator.
   function nightPlates(windowIndex){
@@ -7632,12 +7817,35 @@
     return m;
   }
   function tugEmblem(){
-    const m=mesh(),red='#e64f3b';
+    // Alder's daughter painted a harbour tug under each side window.
+    // Follow the narrowing bridge from its first to second frame. Each
+    // irregular brush stroke sits just outside the preceding coat.
+    const m=mesh(),red='#e64f3b',cream='#ffdfa0',coal='#272f39';
     for(const side of [-1,1]){
-      const x=side*.356;
-      box(m,[x,.175,1.29],[.018,.056,.23],red,.15);
-      box(m,[x,.222,1.28],[.018,.06,.10],red,.15);
-      box(m,[x,.27,1.25],[.018,.052,.035],red,.15);
+      const mid=[0,.2,1.32],point=(u,v,layer)=>{
+        const z=1.324+.00275*u;
+        return [side*(.35-.01*(z-1.04)/.51+.0016+.00055*layer),.195+.00275*v,z];
+      };
+      const paint=(layer,col,...points)=>cap(m,points.map(([u,v])=>point(u,v,layer)),col,.18,mid);
+      const dab=(u,v,r,layer,col)=>paint(layer,col,...Array.from({length:10},(_,i)=>{
+        const angle=TAU*i/10;
+        return [u+Math.cos(angle)*r,v+Math.sin(angle)*r*.96];
+      }));
+      paint(0,red,[-51,-3],[53,2],[40,-20],[24,-24],[-36,-23],[-49,-15]);
+      paint(1,'#ae332a',[-45,-16],[43,-15],[35,-20],[23,-23],[-35,-22]);
+      paint(2,cream,[-50,-5],[52,0],[50,-4],[-49,-8]);
+      paint(1,red,[-24,-3],[-19,14],[16,17],[28,0]);
+      paint(2,cream,[-14,0],[-13,11],[14,13],[21,1]);
+      for(const x of [-10,0,10])paint(3,coal,[x,2],[x-1,9],[x+5,10],[x+6,3]);
+      paint(3,red,[-22,12],[19,15],[16,18],[-21,16]);
+      paint(0,red,[-36,-4],[-41,20],[-29,19],[-25,-3]);
+      paint(1,cream,[-40,17],[-30,16],[-29,12],[-39,13]);
+      dab(-41,24,3,1,cream);dab(-50,28,4,1,cream);
+      for(const u of [-32,25]){
+        dab(u,-11,7,3,coal);dab(u,-11,3.3,4,'#dc4830');
+      }
+      paint(1,cream,[-45,-27],[21,-26],[49,-23],[28,-28],[-30,-29]);
+      paint(1,cream,[-61,-23],[-39,-24],[-51,-26]);
     }
     return m;
   }
@@ -9149,6 +9357,24 @@
     }
     return m;
   }
+  // Sol's two-sided glass inserts sit in the outer bus bar of a timing
+  // sector. Local +Z is the plane normal. Both faces stay outside the bore.
+  function quayLens(){
+    const m=mesh();
+    for(const side of [-1,1]){
+      const rim=(a,b,r,s,col,e=0)=>tube(m,[0,0,a*side],[0,0,b*side],r,s,col,20,e);
+      rim(.039,.055,.048,.045,'#343f45');
+      rim(.055,.063,.045,.043,'#ad8761',.14);
+      rim(.063,.068,.039,.038,'#182737');
+      rim(.068,.073,.035,.032,'#acf1fa',.82);
+      rim(.073,.077,.032,.022,'#fffdf1',1);
+      for(let i=0;i<8;i++){
+        const x=.042*Math.cos(i*TAU/8),y=.042*Math.sin(i*TAU/8);
+        tube(m,[x,y,side*.061],[x,y,side*.066],.002,.0017,'#e1d9c1',6,.2);
+      }
+    }
+    return m;
+  }
   function wagerFrame(signal,near){
     const next=signal==='next',active=signal==='active';
 
@@ -9861,6 +10087,136 @@
     }
     return cache[key]=m;
   }
+  // Survey receiving bay, in metres. Keep the shell on the apron fragment
+  // so the approach, launch and broken station all share the same opening.
+  function wickPressureBay(m){
+    const graphite='#293237',rib='#8a9086',copper='#9b6243',lining='#45535b',brass='#d7a65b',lamp='#ffdeb0';
+    // Wing walls and sloping shoulders. Each rib crosses the roof in one
+    // piece. The gallery stays open to the terminal at the back of the bay.
+    const step=8.6;
+    for(const side of [-1,1]){
+      const x=side*29.4;
+      for(let j=0;j<8;j++){
+        const z=(j-3.5)*step;
+        box(m,[x,5,z],[.64,10,step],graphite);
+        for(const k of [-1,1]){
+          const panel=z+k*2.04;
+          havenPanelBox(m,[x-side*.38,2.15,panel],[3.95,4.18,.24],rib,-side*Math.PI/2,j===6&&k<0?0:j%2?1:3);
+          box(m,[x-side*.44,6.3,panel],[.40,3.45,4.02],lining);
+          for(let i=0;i<4;i++){
+            const cz=panel+(i-1.5)*.93;
+            box(m,[x-side*.66,6.65,cz],[.14,1.54,.86],graphite);
+            box(m,[x-side*.75,6.74,cz],[.05,1.13,.72],'#54818a',(i+j)%5===0?.02:.11+.035*((i*5+j*3)%7));
+            box(m,[x-side*.79,7.28,cz],[.05,.084,.70],lamp,.84);
+            if((j+i+k)%3)box(m,[x-side*.79,6.35,cz+.10],[.09,.44,.44],graphite);
+          }
+        }
+        box(m,[x-side*.96,5.66,z],[1.59,.26,step],rib);
+        box(m,[x-side*1.38,5.51,z],[.43,.09,3.75],lamp,.94);
+        const a=z-step/2,b=z+step/2;
+        const u=x,v=x-side*5.4;
+        quad(m,[u,9.85,a],[u,9.85,b],[v,12.45,b],[v,12.45,a],copper,0,[u,13,z]);
+        if(j===7)tri(m,[u,9.85,b],[v,9.85,b],[v,12.45,b],lining,0,[v,11,b+1]);
+        for(const f of [.21,.83]){
+          const px=u+(v-u)*f,y=9.78+2.6*f;
+          tube(m,[px,y,a],[px,y,b],.09,.09,graphite,8);
+          for(const k of [-2.2,2.2])tube(m,[px,y,z+k-.085],[px,y,z+k+.085],.14,.14,rib,8);
+        }
+        for(const [i,y] of [8.42,9.12,9.61].entries()){
+          const r=i?.17:.29,px=x-side*.88;
+          tube(m,[px,y,a],[px,y,b],r,r,i===1?rib:copper,10);
+          tube(m,[px,y,z-.11],[px,y,z+.11],r+.06,r+.06,graphite,10);
+        }
+      }
+      for(let j=-4;j<=4;j++){
+        const z=j*step;
+        box(m,[x-side*.94,4.8,z],[1.52,9.6,.44],rib);
+        box(m,[x-side*1.68,4.67,z],[.18,9.34,.71],lining);
+        tube(m,[x-side*1.06,9.18,z],[side*22.58,12.13,z],.67,.67,rib,8);
+        box(m,[x-side*1.81,3.65,z],[.13,1.32,.22],'#ff7346',.85);
+      }
+    }
+    // Keep the survey darkroom's two portholes above the roof.
+    for(let j=-4;j<=4;j++){
+      const z=j*step;
+      box(m,[0,12.15,z],[46,.87,.52],rib);
+      box(m,[0,11.72,z],[46,.12,.89],graphite);
+      for(const x of [-17,-6,6,17]){
+        for(const k of [-1,1])box(m,[x+k*1.23,11.63,z],[2.21,.14,.30],lamp,.97);
+      }
+      if(j<4){
+        box(m,[0,12.73,z+step/2],[48,.59,step],lining);
+        for(let i=-4;i<=4;i++){
+          box(m,[i*5,12.31,z+step/2],[.18,.28,step],graphite);
+          if((j+i)%3)tube(m,[i*5+.27,12.17,z],[i*5+.27,12.17,z+step],.13,.13,copper,8);
+        }
+      }
+    }
+    // The nose points 0.18 radians to port. Centre the threshold on
+    // the flight path at z=34, well to the left of the transfer cell.
+    const cx=-7.3;
+    for(const [left,right,count] of [[-29,-19.3,2],[4.7,29,5]]){
+      const mid=(left+right)/2,w=right-left,pitch=w/count;
+      box(m,[mid,5,34],[w,10,.8],graphite);
+      for(let i=0;i<count;i++){
+        const x=left+(i+.5)*pitch;
+        havenPanelBox(m,[x,2.45,33.45],[pitch-.22,4.8,.42],rib,Math.PI,i%2?1:3);
+        box(m,[x,6.99,33.39],[pitch-.18,3.66,.62],lining);
+        for(const k of [-1,0,1]){
+          const px=x+k*1.35;
+          box(m,[px,7.12,33.04],[1.26,2.64,.22],graphite);
+          box(m,[px,7.16,32.91],[1.04,2.17,.08],'#679398',i===2?.03:.12+.06*k);
+          box(m,[px+.16,6.38,32.84],[.59,.62,.12],graphite);
+          if(k!==0)box(m,[px+.16,6.74,32.77],[.46,.18,.04],'#70c7de',.61);
+          box(m,[px,8.18,32.81],[.96,.10,.13],lamp,.92);
+          box(m,[px,6.48,32.81],[1.17,.10,.14],graphite);
+        }
+        box(m,[x,5.52,32.91],[pitch,.33,1.42],rib);
+        box(m,[x,5.29,32.52],[2.7,.13,.44],lamp,.98);
+        box(m,[x,1.16,33.18],[pitch-.14,.19,.18],brass);
+      }
+    }
+    box(m,[0,11.22,34],[48,2.48,.80],lining);
+    for(const side of [-1,1]){
+      const x=cx+side*12.32;
+      box(m,[x,5.25,33.1],[1.22,10.5,1.65],rib);
+      box(m,[x,5.25,32.21],[.84,10.5,.18],graphite);
+      for(let j=0;j<6;j++)box(m,[x,.87+j*1.53,32.08],[.28,1.16,.16],j===5?'#ff5437':lamp,.95);
+      tube(m,[x,8.18,33.13],[x-side*3.22,11.4,33.13],.59,.59,rib,8);
+      for(const z of [32.62,33.64])tube(m,[x,8.18,z],[x-side*3.22,11.4,z],.13,.13,copper,8);
+      for(const y of [2.12,8.52]){
+        const px=x+side*1.18;
+        box(m,[x+side*.75,y,32.98],[.59,.4,.4],rib);
+        box(m,[px,y,32.85],[.94,1.43,1.55],graphite);
+        tube(m,[px,y-.48,32.02],[px,y+.48,32.02],.29,.29,'#dc3724',12,.94);
+        for(const dy of [-.47,0,.47])tube(m,[px,y+dy-.04,32.02],[px,y+dy+.04,32.02],.325,.325,graphite,12);
+      }
+    }
+    box(m,[cx,10.65,33.12],[24.8,1.41,1.46],rib);
+    for(const side of [-1,1])box(m,[cx+side*11,11.45,33.1],[3.4,.53,1.46],lining);
+    for(let i=-3;i<=3;i++){
+      box(m,[cx+i*3,10.6,32.34],[2.82,.89,.18],graphite);
+      box(m,[cx+i*3,10.6,32.22],[2.26,.21,.13],i===0?'#ff603e':lamp,.92);
+    }
+    // Recessed grates flank the maintenance lane. The centre line and
+    // inset guide lamps follow the same heading as the parked fighter.
+    for(const side of [-1,1]){
+      for(let i=0;i<16;i++){
+        const z=-27+4*i,x=-2.4-(z-7.2)*Math.tan(.18)+side*7.48;
+        if(side<0&&z>13&&z<25)continue;
+        const start=m.p.length;
+        box(m,[x,.009,z],[.85,.018,4.04],graphite,0,-.18);
+        mapSurfaceTriangles(m,start,m.p.length,(a,b,c,mid)=>mid[1]<.017?null:
+          [.125+.28*((a-x)*Math.cos(.18)+(c-z)*Math.sin(.18)),.75+.116*(c-z)]);
+        box(m,[x-side*.72,.01,z],[.095,.02,3.92],brass,0,-.18);
+        box(m,[x-side*1.08,.016,z],[.12,.032,1.14],'#a2e2f3',.84,-.18);
+      }
+      for(const z of [1.6,13.4]){
+        const x=-2.4-(z-7.2)*Math.tan(.18)+side*4.87;
+        box(m,[x,.013,z],[2.41,.026,.19],brass,0,-.18);
+      }
+    }
+  }
   function wickSampleApron(m){
     const bench=mesh(),gold='#ac8850',frame='#63706d',aluminum='#a4aaa1',rubber='#343b3c';
     const floorWidth=1.24*48,floorLength=1.45*48,dx=floorWidth/10,dz=floorLength/12;
@@ -9876,6 +10232,7 @@
         return [.502+.496*(finish&2?1-u:u),.004+.992*(finish&4?1-v:v)];
       });
     }
+    wickPressureBay(bench);
     // The runners stop outside the central launch path. Both ends of the gantry
     // carry a web and two flanges, and the hoist hangs from the lower flange.
     for(const x of [-20,-10]){
@@ -10603,8 +10960,22 @@
     return m;
   }
   globalThis.Landmarks=Object.freeze({
+    // An immediate look aft or a contact query can beat the background
+    // build. Preserve the identity of any mesh already used for collision.
+    preparedLens(type,parts){
+      const keys=['lens fragment ','lens quarter ','lens foundations '].map(prefix=>prefix+type);
+      if(parts)keys.forEach((key,i)=>{cache[key]??=parts[i]});
+      if(keys.every(key=>cache[key]))return keys.map(key=>cache[key]);
+    },
+    lensLaunchLiner:()=>cache.lensLaunchLiner??=buildLensQuarter('A',{mesh,tube,box,quad},true),
+    preparedMiner(id,stacked,geometry){
+      const key='walker-miner-'+id+(stacked?' stacked':'');
+      if(geometry)cache[key]??=geometry;
+      return cache[key];
+    },
     berthLight:(resort,part)=>cache['berth-light-'+resort+part]??=buildBerthLight(resort,part,{mesh,tube,box,join,cap}),
     payTokens:()=>cache.payTokens??=payTokens(),
+    glassDeck:i=>cache['pell-player-'+i]??=buildGlassDeck({mesh,box,tube,shade,grow},i),
     schoolGlider:book=>cache['school-glider-'+book]??=schoolGlider(book),
     nightCylinder:(pins,seam)=>cache['cylinder-'+pins+seam]??=nightCylinder(pins,seam),
     winterRing:seam=>cache['winter-ring-'+seam]??=winterRing(seam),
@@ -10612,14 +10983,21 @@
     lampCast:(kind,code)=>cache['grebe-'+kind+'-'+code]??=buildLampCast({mesh,box,tube,join,cap,shade,grow},kind,code),
     lampHammer:()=>cache.lampHammer??=buildLampCast({mesh,box,tube,join,cap,shade,grow},'hammer'),
     havenCup:()=>cache.havenCup??=havenCup(),
+    willowScales:()=>cache.willowScales??=buildWillowScales({mesh,box,tube,shade,grow}),
+    bicycleBells:()=>cache['bicycle-bells']??=bicycleBells(),
+    quayCheck:mark=>cache['quay-check-'+mark.shaft+'-'+mark.evi+'-'+mark.sol]??=quayCheck(mark),
     nightPlates:mark=>cache['night-plates-'+mark]??=nightPlates(mark),
     passageBadge:(outer,tint)=>cache['badge-'+outer+'-'+tint]??=passageBadge(outer,tint),
     nightGatePass:()=>cache.nightGatePass??=nightGatePass(),
     heronSlip:roll=>cache[roll?"rollSlip":"lampSlip"]??=heronSlip(roll),
     watchCard:mask=>cache['watch-card-'+mask]??=buildWatchCard({mesh,quad},mask),
     salChart:kind=>cache['sal-chart-'+kind]??=buildWatchCard({mesh,quad},null,kind),
+    greyfinProof:edition=>cache['proof-'+edition]??=havenPaperMesh({mesh,quad,grow},'paper/greyfin-'+edition,false),
     havenBrakeLog:()=>cache.havenBrakeLog??=havenPaperMesh({mesh,quad,grow},'paper/haven-log',false),
+    couplingCard:()=>cache.couplingCard??=havenPaperMesh({mesh,quad,grow},'paper/relief-hand',false),
     kezTicket:()=>cache.kezTicket??=buildKezTicket({mesh,quad,grow}),
+    shoeDrawing:edition=>cache['shoes-'+edition]??=buildShoeDrawing({mesh,quad,grow,tube},edition),
+    reliefStub:()=>cache.reliefStub??=buildReliefStub({mesh,quad,grow}),
     vossDocket:tallied=>tallied?(cache.vossTally??=vossDocket(true)):(cache.vossDocket??=vossDocket()),
     sortingOffice:()=>cache.sortingOffice??=sortingOffice(false),
     mailTrain:()=>cache.mailTrain??=sortingOffice(true),
@@ -10689,6 +11067,7 @@
     generatorCovers:seed=>cache['generator covers '+seed]??=outerSphereGenerator(seed,true),
     splitPlate:slot=>cache['shear plate '+slot]??=splitPlate(slot),
     bellSleeve:()=>cache.bellSleeve??=bellSleeve(),
+    quayLens:()=>cache.quayLens??=quayLens(),
     refineryPlate:serial=>cache['refinery plate '+serial]??=buildRefineryPlate(serial,{mesh,box}),refineryShutter:()=>cache.refineryShutter??=buildRefineryShutter({mesh,box}),walkerMiner:(id=0,stacked=false)=>cache['walker-miner-'+id+(stacked?' stacked':'')]??=walkerMiner(id,stacked),minerGunSeats,walkerServiceDeck:()=>cache.walkerServiceDeck??=walkerServiceDeck(),miningLink:length=>cache['mine-link-'+length]??=miningLink(length),ironmereBleedCap:()=>cache.ironmereBleed??=ironmereBleedCap({mesh,tube}),ironmereDrum:slot=>cache['ironmere-drum-'+slot]??=ironmereDrum({mesh,tube},slot),miningCutter:()=>cache.mineCutter??=miningCutter(),gloamingShell:base=>cache['gloaming shell '+base]??=gloamingShell(base),gloamingWorks:base=>cache['gloaming works '+base]??=gloamingWorks(base),siltShale:seed=>cache['siltShale'+seed]??=siltShale(seed),alboradaScrap:seed=>cache['alborada scrap '+seed]??=alboradaScrap(seed),alborada:()=>cache.alborada??=alboradaHull(),mantleFragment:(seed,close=false)=>cache[(close?'mantle outcrop ':'mantle fragment ')+seed]??=mantleFragment(seed,close),cityPowerSupply:seed=>cache['city power '+seed]??=cityPowerSupply(seed),cityGun:()=>cache.cityGun??=cityGunPlatform(),outerBattery:tall=>cache['outer wall turret '+tall]??=outerBattery(tall),outerSphereGenerator:seed=>cache['outer generator '+seed]??=outerSphereGenerator(seed),outerPressureSeat:()=>cache.outerPressureSeat??=outerPressureSeat(),outerPressureLeaf:()=>cache.outerPressureLeaf??=outerPressureLeaf(),outerAirlock:()=>cache.outerAirlock??=outerAirlock(),outerDome:()=>cache.outerDome??=outerDome(),prisonIce:(seed,detail=true)=>cache['prison ice '+seed+' '+detail]??=prisonIce(seed,detail),prisonCradle:()=>cache.prisonCradle??=prisonCradle(),slipCoupling,parkedUndercarriage,veilFlagship:registry=>cache['veil flagship '+registry]??=veilFlagship(registry),veilPump:()=>cache.veilPump??=veilPump(),veilRotor:()=>cache.veilRotor??=veilRotor(),veilFragment:part=>cache['veil '+part]??=veilFragment(part),veilYardModule:part=>cache['veil '+part]??=veilYardModule(part),cedarSpan:()=>cache.cedarSpan??=arch('geology'),cedarPavilions:()=>cache.cedarPavilions??=arch('pavilions'),cedarGenerator:()=>cache.cedarGenerator??=cedarGenerator(),cedarServiceDeck:()=>cache.cedarServiceDeck??=cedarServiceDeck(),cedarHall:()=>cache.cedarHall??=cedarHall(),cedarDistantHall:()=>cache.cedarDistantHall??=cedarHall(true),cedarFoundation:()=>cache.cedarFoundation??=cedarFoundation(),silverOutcrop:()=>cache.silverOutcrop??=silverOutcrop(),silverLiftWorks:()=>cache.silverLiftWorks??=silverLiftWorks(),silverLiftCar:()=>cache.silverLiftCar??=silverLiftCar(),spireLink:i=>cache['spireLink'+i]??=spireLink(i),spireRock:()=>cache.spireRock??=spireRock(),frostlineMine:detailed=>cache["frostlineMine"+detailed]??=frostlineMine(detailed),badlandsRock:()=>cache.badlandsRock??=spireRock(false,true),badlandsRepairQuay:()=>cache.badlandsRepairQuay??=badlandsRepairQuay(),badlandsWashing:i=>cache["washing-"+i]??=badlandsWashing(i),badlandsHoist:()=>cache.badlandsHoist??=badlandsHoist(),amberRock:()=>cache.amberRock??=spireRock(true),amberPrintWorks:()=>cache.amberPrintWorks??=amberPrintWorks(),spireQuays:()=>cache.spireQuays??=spireQuays(),quietLandingHub:()=>cache.quietLandingHub??=quietLandingHub(),slateLandingWorks:()=>cache.slateLandingWorks??=slateLandingWorks(),slateFreightTrolley:()=>cache.slateFreightTrolley??=slateFreightTrolley(),goldenCanyon:detailed=>cache["goldenCanyon"+detailed]??=goldenCanyon(detailed),goldenBluff:()=>cache.goldenBluff??=goldenBluff(),goldenPad:()=>cache.goldenPad??=goldenPad(),goldenSurveyBench:()=>cache.goldenSurveyBench??=goldenSurveyBench(),goldenCutFace:()=>cache.goldenCutFace??=goldenCutFace(),senetPanels:()=>cache.senetPanels??=senetPanels(),lanternOreLift:()=>cache.lanternOreLift??=lanternOreLift(),lanternWorks:()=>cache.lanternWorks??=lanternWorks(),freightProjector:head=>cache['freightProjector'+head]??=freightProjector(head),customsMast:()=>cache.customsMast??=customsMast(),assayBottle:()=>cache.assayBottle??=assayBottle(),disposalCrate:v=>cache['disposalCrate'+v]??=disposalCrate(v),dispatchDrum:()=>cache.dispatchDrum??=dispatchDrum(),brokenDepot:side=>cache['depotFragment'+side]??=brokenDepot(side),courierRack:()=>cache.courierRack??=courierRack(),courierLatch:()=>cache.courierLatch??=courierLatch(),criticalCase:id=>cache['criticalCase'+id]??=sealedCase(id),looseCase:(id,enamel,distant)=>cache['loose-case '+id+enamel+distant]??=sealedCase(id,enamel,distant),recoveryCase:v=>cache['freightCase'+v]??=recoveryCase(v),blastPlate:()=>{if(!cache.blastPlate){const m=mesh();box(m,[0,0,0],[1.7,.08,.76],steel);box(m,[-.2,.07,0],[1,.08,.07],titanium);cache.blastPlate=m}return cache.blastPlate},sphereShell:()=>cache.shell??=sphereShell(),distantShell:()=>cache.shellOrbit??=sphereShell(true),sphereGenerator:()=>cache.generator??=sphereGenerator(),sphereCity:()=>cache.city??=sphereCity(),sphereCrystal:()=>cache.crystal??=sphereCrystal(),cityField:()=>cache.cityField??=cityField(),verdantColony:()=>cache.verdantColony??=verdantColony(),hollowProcessingWorks:()=>cache.hollowProcessingWorks??=hollowProcessingWorks(),dishPedestal:()=>cache.dishPedestal??=dishPedestal(),hollowTrackingDish:()=>cache.hollowTrackingDish??=trackingDish(),berthGallery:()=>cache.berthGallery??=berthGallery(),landingRing:()=>cache.landingRing??=landingRing(true),landingRingFar:()=>cache.landingRingFar??=landingRing(false),sphereSeal:()=>{if(!cache.seal){const m=mesh();disc(m,-1,1,275,275,'#799cb8',64,.35);for(let i=1;i<9;i++)ring(m,i*30,2,1.5,48,'#b8e1e3',.52);cache.seal=m}return cache.seal},plasmaTwinSocket:()=>cache.plasmaTwinSocket??=buildPlasmaTwinPart('seat',{mesh,tube,box}),plasmaTwinCarriage:()=>cache.plasmaTwinCarriage??=buildPlasmaTwinPart('carriage',{mesh,tube,box}),plasmaTwinEmitter:()=>cache.plasmaTwinEmitter??=buildPlasmaTwinPart('gun',{mesh,tube,box}),choirGunSocket:()=>cache.choirGunSocket??=choirGunSocket(),choirGunEmitter:()=>cache.choirGunEmitter??=choirGunEmitter(),choirGunboat:()=>cache.choirGunboat??=choirGunboat(),choirLaunchVessel:()=>cache.choirLaunchVessel??=choirLaunchVessel(),lairSeal:()=>{const m=mesh();disc(m,-.4,.4,136,136,'#9e80c8',72,.4);return m},lairVault:()=>cache.lairVault??=buildLairChamberPart('vault',{mesh,quad,tri,tube}),lairReactor:()=>cache.lairReactor??=buildLairChamberPart('rotor',{mesh,quad,tri,tube}),lairChamber:()=>cache.lairChamber??=lairChamber(),shellBattery:()=>cache.shellBattery??=shellBattery(),choirLair:(surveyed=false)=>surveyed?(cache.shellLair??=choirLair(true)):(cache.choirLair??=choirLair()),plasmaGenerator:()=>cache.plasmaGenerator??=plasmaGenerator(),lairEmitter:(active=true)=>cache['lair emitter '+active]??=lairEmitter(active),lairCell,trackingDish,prisonWard:()=>cache.ward??=prisonWard(),prisonLock:()=>cache.prisonLock??=prisonLock(),newgateLock:()=>cache.newgateLock??=prisonLock(78),prisonDoor:()=>cache.prisonDoor??=prisonDoor(),slipFrame,wagerGallery:()=>cache.wagerGallery??=wagerGallery(),wagerBerth:()=>cache.wagerBerth??=wagerBerth(),bellOreShell:()=>cache.bellShell??=researchLab(true,true),bellOreWorks:()=>cache.bellWorks??=bellOreWorks(),bellTrolley:()=>cache.bellTrolley??=bellTrolley(),bellOreSkip:()=>cache.bellOreSkip??=bellOreSkip(),fieldReceiver:type=>cache["field-"+type]??=fieldReceiver(type),timingRecorder:()=>cache.timingRecorder??=timingRecorder(),constructionCoil:stage=>cache['construction-coil-'+stage]??=constructionCoil(stage),brokenOreCoil:(fracture,sleeve=0)=>cache['broken ore coil '+!!fracture+'-'+sleeve]??=brokenOreCoil(fracture,sleeve),channelBeacon:()=>cache.channelBeacon??=channelBeacon(),miningCharge,wagerFrame:(signal='idle',near=false)=>cache['wagerFrame '+signal+near]??=wagerFrame(signal,near),surveyCollar,wickSurvey:(part=null)=>cache['wick survey '+part]??=wickSurvey(part),collectionStation:(part=null)=>cache['collector-station-'+part]??=collectionStation(part),quietLandingYard:()=>cache.yard??=quietLandingYard(),yardHoist:()=>cache.yardHoist??=yardHoist(),yardHoistWheel:()=>cache.hoistWheel??=yardHoistWheel(),yardVisitorBerth:()=>cache.yardVisitor??=yardVisitorBerth(),yardTransferCabin:()=>cache.yardCar??=yardTransferCabin(),yardGangway:()=>cache.yardBridge??=yardGangway(),
     yardCradleBed:()=>cache.yardBed??=yardCradleBed(),yardCradleRam:()=>cache.yardRam??=yardCradleRam(),margravine:(part='')=>cache['margravine'+part]??=margravine(part),sundial:()=>cache.sundial??=sundial(),cedarDestroyer:()=>cache.cedarDestroyer??=buildCedarDestroyer({mesh,box,tube,quad,cap,join}),directorateGunboat:(registry='Directorate')=>cache['gunboat '+registry]??=directorateGunboat(registry),researchLab:rock=>rock?(cache.labRock??=researchLab(true)):(cache.labStructure??=researchLab(false)),shutterLeaf:lab=>lab?(cache.labLeaf??=shutterLeaf(true)):(cache.ferryLeaf??=shutterLeaf(false)),carrierHangar:()=>cache.carrierHangar??=carrierHangar(),cruiserCradle,cruiserBarrels,abandonedLoadingArm:()=>cache.loadingArm??=abandonedLoadingArm(),tugEmblem,restingCrewHand:side=>cache["resting hand "+side]??=restingCrewHand(side),boardingStair:(height,side)=>cache['boarding stair '+height.toFixed(3)+' '+side]??=boardingStair(height,side),apronCable:plug=>cache['apron cable '+plug]??=apronCable(plug),apronServiceCart:(type,finish)=>cache[type+' service cart '+finish]??=apronServiceCart(type,finish),landingGear,landingFeet,custodyPad,custodyMouth,custodyBay:()=>cache.custodyBay??=custodyBay(),custodyBerth:()=>cache.custodyBerth??=custodyBerth(),custodyShutter:()=>cache.custodyShutter??=custodyShutter(),custodyCart:()=>cache.cart??=custodyCart(),custodyWheel:()=>cache.cartWheel??=custodyWheel(),deckUniform,deckFingerSegment:()=>cache.fingerSegment??=deckFingerSegment(),deckTempleHair:side=>cache['temple hair '+side]??=deckTempleHair(side),deckHead,deckLimb,pressureWheel,pressureDial,pressureNeedle,podSeat:()=>cache.podSeat??=podSeat(),podJaw:()=>cache.podJaw??=podJaw(),rescuePod:()=>cache.rescuePod??=rescuePod(),prisonTransport:()=>cache.prisonTransport??=prisonTransport(),freightDepot:()=>cache.freightDepot??=freightDepot(),foundryBattery:()=>cache.foundryBattery??=foundryBattery(),yardBattery:()=>cache.yardBattery??=platform(false),platform:()=>cache.platform??=(platform()),archFeedPlinth:()=>cache.archPlinth??=archFeedPlinth(),archCoil:()=>cache.archCoil??=archCoil(),archFoundation,arch:()=>cache.arch??=(arch()),nomad:()=>cache.nomad??=(nomad())});
 })();

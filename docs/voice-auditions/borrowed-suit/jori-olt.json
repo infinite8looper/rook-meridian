@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 40556,
+  "record": {
+    "key": "Jori Olt\nI heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.",
+    "line": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.",
+    "speaker": "Jori Olt",
+    "text": "I heard you looking for me. My mike was dead. I squeezed the air valve three times, took a breath, then did it again. They teach us that on the boats.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1.03,
+      "pitch": 1.04,
+      "id": "Jori Olt",
+      "slot": 3209332307,
+      "direction": "A man in his late twenties speaking English with a gentle northern Irish accent. A soft, clear middle register and an easy rhythm, a little tired. Talking to one close friend over a quiet phone line."
+    },
+    "scene": "borrowed-suit",
+    "audition_seed": 40556
+  }
+}

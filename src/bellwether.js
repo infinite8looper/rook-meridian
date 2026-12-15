@@ -445,7 +445,7 @@ function bellActor(role,name,model,pos,hp,extra={}){
    port.shutterCycle={start:worldClock+d.start,from:d.from,until:worldClock+d.until};
   }else{e.pos=b.inside.slice();e.vel=[0,0,0];}
  }
- if(saved?.lane){const lane=resolveEscortLane(saved.lane);if(lane)e.npcLane={...saved.lane,entry:lane.id,exit:lane.gridRings?.[saved.lane.exitIndex]??lane.mate};delete e.lane}
+ if(saved?.lane)restoreEscortLane(e,saved.lane);
 }
 function bellDispatchSave(e){
  const d=e.npcPort;if(!e.bellDeparture||!d)return null;
@@ -466,10 +466,14 @@ function snapshotBell(){
  rememberMineWatch();
  const s=p?.mission?.bellFlight;if(!s||(s.leg!==bellLeg()&&!bellLandingFlight())||p.system!==p.mission.system)return;
  const live=world.filter(e=>e.bellRole&&!e.dead);if(!live.length&&!bellPort()?.bellActive)return;
+ if(s.surveyInbound)saveFieldHelm(s,true);
  for(const e of live)s.ships[e.bellRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
   lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(bellPort()&&s.leg==='station'&&s.phase==='battle')s.station=[bellPort().health,bellPort().shield];
- if(transit?.lane){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}else delete s.transit;
+ if(transit?.lane){
+  const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)};
+  if(s.surveyInbound)s.transit.drive=pilotDriveRecord();
+ }else delete s.transit;
 }
 function resumeBellLane(){
  // Early ambush autosaves captured the disabled drive just before its
@@ -488,13 +492,17 @@ function resumeBellLane(){
  // Early standoff saves omitted the held Go To order. Avoid spawning
  // those pilots at the ship's default half throttle during the call.
  if(p.mission?.bellFlight?.standoff&&!p.loc?.manualDrive&&!p.loc?.chartHelm)flight.throttle=0;
+ if(convoy?.surveyInbound&&!convoy.transit&&(bellLeg()==='inbound'||bellLandingFlight()))resumeFieldHelm(convoy);
  const saved=p.mission?.bellFlight?.transit;if(!bellLeg()||!saved)return;
  if(bellLeg()==='station'){
   const s=bellState(),frames=world.filter(e=>e.oreFrame!==undefined),axis=V.unit(V.sub(bellTip,frames[0].pos));
   s.section=frames.find(e=>V.dot(V.sub(e.pos,flight.pos),axis)>=0)?.oreFrame??4;
   delete s.transit;flight.auto=null;selectBell();return;
  }
- const e=resolveEscortLane(saved);if(e)transit={...saved.motion,e,gate:e.id};
+ const e=resolveEscortLane(saved);if(!e)return;
+ transit={...saved.motion,e,gate:e.id};
+ if(convoy.surveyInbound)markGreyhavenExit();
+ if(convoy.surveyInbound&&saved.drive){restoreManualDrive(saved.drive);flight.boost=transit.age>0}
 }
 function oreApproachPoint(frame){
  const axis=frame.gateAxis,offset=V.sub(flight.pos,frame.pos),along=V.dot(offset,axis);
@@ -643,6 +651,9 @@ function boardBellLane(e){
 function bellCrossing(e){return bellLeg()==='convoy'&&bellState().phase==='hole'&&!bellState().missedWindow&&e===bellHole()}
 function holdBell(e){
  if(!bellLeg()||p.system!==p.mission.system)return false;
+ if(e.kind==='lane'&&greyhavenReturn(true)?.rejoin&&(e!==bellLane()||greyhavenCoastTarget(e))){
+  flight.auto=null;flight.cruise=false;flight.throttle=0;notify(bellOrders()[0]);return true;
+ }
  if(bellCrossing(e)&&bellState().windowEntry&&inInteractionRange(e,flight.pos)&&
     (bellState().completedCall!=='joined'||dist(bellShip('quill')?.pos||bellPosition,e.pos)>1000)){
   flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
@@ -718,6 +729,7 @@ function moveBellInbound(e,s,dt){
  const arrival=resolveEscortLane(s.arrivalRelay);
  if(!arrival)return false;
  const role=e.bellRole,atRelay=s.atRelay??=[];
+ if(s.coastArrival&&!atRelay.includes(role)&&!e.npcLane&&dist(e.pos,arrival.pos)<850)atRelay.push(role);
  if(e.npcLane){
   const lane=e.npcLane;updateNpcLane(e,dt);
   if(!e.npcLane&&lane.age>=lane.duration){
@@ -729,7 +741,10 @@ function moveBellInbound(e,s,dt){
  if(e.pendingLane){
   const entry=resolveEscortLane(e.pendingLane);
   if(!entry)return false;
-  if(dist(e.pos,entry.pos)>125){steerPatrol(e,entry.pos,500,dt);return true}
+  const axis=V.unit(V.sub(arrival.pos,entry.pos));
+  const approach=V.sub(greyhavenWingMouth(e,entry,arrival),V.mul(axis,105));
+  const gap=dist(e.pos,approach);
+  if(gap>28){steerPatrol(e,approach,Math.min(500,gap*3),dt);return true}
   if(startNpcLane(e,entry,arrival))delete e.pendingLane;
   return true;
  }
@@ -742,8 +757,15 @@ function moveBellInbound(e,s,dt){
  if(!atRelay.includes(role)||!s.homeOrders){
   if(!atRelay.includes(role))return false;
   // Hold outside the relay bore while the rest of the formation clears it.
-  const side=role==='quill'?0:90*(Number(role.slice(-1))-1);
-  steerPatrol(e,V.add(arrival.pos,[side,115,85]),70,dt);return true;
+  const source=getE(arrival.gridRings?.[0]??arrival.mate);
+  if(!source)return false;
+  const axis=V.unit(V.sub(arrival.pos,source.pos));
+  const slot=greyhavenLaneSlot(e,arrival,axis)||[0,0,0];
+  // After a final-span outage the ships coast up from behind the
+  // housing. Pass through the opening before fanning out to hold.
+  const depth=V.dot(V.sub(e.pos,arrival.pos),axis);
+  const hold=depth<60?V.add(V.mul(axis,depth< -120?-85:82),slot):V.add(V.mul(axis,130),V.mul(slot,2.7));
+  steerPatrol(e,V.add(arrival.pos,hold),70,dt);return true;
  }
  if(role==='quill'){
   const frame=berthFrame(laneRoutePort('Leeds'));
@@ -1043,6 +1065,7 @@ function updateBell(dt,from){
    }else{bellCall(bellShip('pike0')?'clear':'aloneClear');setBellPhase('hole')}
   }else if(s.phase==='hole'&&s.windowEntry)updateBellWindow(s,dt,from);
  }else if(s.leg==='inbound'){
+  if(s.rejoin?.coast&&finishGreyhavenCoast(true))return;
   if(s.surveyInbound&&!p.mission.lostWatch?.includes(0))bellCall('countHome','home','takeWing');
   else bellCall('home');
  }
@@ -1098,7 +1121,7 @@ function bellOrders(){
  if(s.surveyConvoy&&s.phase==='ambush'&&!bellFoes().length)return ['Regroup with the Long Measure.','Listen for the convoy’s departure order.'];
  if(s.surveyConvoy&&s.phase==='start')return ['Meet Quill at the ore loader.',s.rendezvousAnswered||s.completedCall==='rendezvous'?'Bring your ship within 500 m of the Long Measure.':'Listen for the Long Measure on the convoy channel.'];
  if(s.surveyInbound&&!s.laneOrdered)return ['Hold formation with the Long Measure.','Listen for Quill’s approach clearance.'];
- if(s.leg==='inbound')return ['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
+ if(s.leg==='inbound')return greyhavenRecoveryOrders(true)||['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
  if(s.windowEntry){
   if(s.missedWindow)return ['Greyhaven passage lost.','Listen to the Long Measure on the convoy channel.'];
   if(flight.gateQueued)return ['Jump queued · hold for Quill.','The Long Measure is lining up both drives.'];

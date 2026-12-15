@@ -29,6 +29,11 @@ export default async function checkIgnition(play){
  await play.waitFor("!!document.querySelector('button[data-step]')");
  assert.ok(await read("document.documentElement.scrollWidth<=innerWidth"));
  await play.shot('page');
+ if(await read("!!document.querySelector('#join')")){
+  await play.clickSelector('#join');
+  await play.waitFor("document.querySelectorAll('#films canvas').length===2",6000);
+  await play.clickSelector('#pair');
+ }
  const width=await read("fetch('takes.json').then(r=>r.json()).then(t=>t[1].viewport.width)");
  const count=await read("document.querySelectorAll('button[data-step]').length");
  assert.equal(count,9);
@@ -46,6 +51,49 @@ export default async function checkIgnition(play){
  await read("document.querySelector('figure').scrollIntoView({block:'center'});true");
  await play.wait(300);
  await play.shot('split');
+ if(await read("!!document.querySelector('#pair')")){
+  await play.clickSelector('#pair');
+  await play.waitFor("both.every((v,i)=>!v.paused&&v.currentTime>starts[i]+.4&&v.playbackRate===1)");
+  await play.clickSelector('#slow');
+  await play.waitFor("both.every((v,i)=>!v.paused&&v.currentTime>starts[i]+.6&&v.playbackRate===.5)");
+  await play.clickSelector('#hold');
+  assert.ok(await read("both.every(v=>v.paused)&&Math.abs(previous.currentTime-starts[0]-film.currentTime+starts[1])<.18"));
+  assert.ok(await read("document.documentElement.scrollWidth<=innerWidth&&both.every(v=>v.offsetWidth>0&&v.offsetHeight>0)"));
+  await read("document.querySelector('#films').scrollIntoView({block:'center'});true");
+  await play.shot('pair');
+  if(await read("!!document.querySelector('#elapsed')")){
+   await play.clickSelector('#elapsed');
+   const at=await read("Number(elapsed.value)");
+   assert.ok(at>2.4&&at<3.5);
+   await play.tap('ArrowRight');
+   await play.waitFor("both.every((v,i)=>v.paused&&!v.seeking&&Math.abs(v.currentTime-starts[i]-Number(elapsed.value))<.003)");
+   assert.ok(Math.abs((await read('Number(elapsed.value)'))-at-.05)<.001);
+   assert.ok(await read("stamp.textContent.includes('Labels')&&elapsed.getAttribute('aria-valuetext')===stamp.textContent"));
+   await read("clock.scrollIntoView({block:'start'});true");
+   await play.shot('scrub');
+   await play.clickSelector('#slow');
+   assert.ok(await read('both.every((v,i)=>v.paused&&v.playbackRate===1&&Math.abs(v.currentTime-starts[i]-Number(elapsed.value))<.003)'));
+  }
+  await play.clickSelector('#hold');
+  await play.waitFor('both.every(v=>!v.paused)');
+  await read("film.currentTime=end-.01;true");
+  await play.waitFor("both.every((v,i)=>v.currentTime>=starts[i]-.05&&v.currentTime<starts[i]+.5)");
+  await play.clickSelector('#pair');
+  assert.ok(await read("both.every(v=>v.paused&&v.controls)&&!document.querySelector('details').open"));
+  if(await read("!!document.querySelector('#join')")){
+   await play.clickSelector('#join');
+   await play.waitFor("both.every((v,i)=>v.paused&&!v.seeking&&v.readyState>=2&&Math.abs(v.currentTime-starts[i]-2.26)<.1)");
+   await play.waitFor("document.querySelectorAll('#films canvas').length===2");
+   assert.ok(await read("Array.from(document.querySelectorAll('#films canvas')).every(c=>c.width>100&&c.offsetWidth>0&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]===255)"));
+   await read("document.querySelector('#films').scrollIntoView({block:'center'});true");
+   await play.shot('join');
+   await play.clickSelector('#hold');
+   await play.waitFor('both.every(v=>!v.paused)');
+   assert.ok(await read("!document.querySelector('#films canvas')"));
+   await play.clickSelector('#pair');
+  }
+  await play.clickSelector('#pair');
+ }
  if(await read("!!document.querySelector('#follow')")){
   await play.clickSelector('#follow');
   await play.waitFor("film.currentTime>(typeof pulseStart==='number'?pulseStart:1.45)+.1&&film.playbackRate===.5");
@@ -54,10 +102,23 @@ export default async function checkIgnition(play){
  }
  for(const rate of ['.25','.5','1']){
   await play.clickSelector('button[data-rate="'+rate+'"]');
+  assert.ok(await read("!document.querySelector('#pair[aria-pressed=true]')"));
   await play.waitFor("document.querySelector('video').playbackRate==="+rate+"&&document.querySelector('video').currentTime>.1",10000);
   assert.ok(await read("!document.querySelector('#follow[aria-pressed=true]')"));
  }
  await read("document.querySelector('details').open=true;document.querySelector('details video').play();true");
  await play.waitFor("[...document.querySelectorAll('video')].every(el=>el.currentTime>.1&&el.videoWidth==="+width+")",15000);
+ if(await read("!!document.querySelector('#pair')&&!!document.querySelector('#moment')")){
+  await play.clickSelector('#pair');
+  await play.clickSelector('#elapsed');
+  const link=await read('moment.href');
+  await play.clickSelector('#moment');
+  await play.wait(600);
+  await play.waitFor("location.href==="+JSON.stringify(link)+"&&both.every((v,i)=>v.readyState>=2&&v.paused&&!v.seeking&&Math.abs(v.currentTime-starts[i]-Number(elapsed.value))<.003)");
+  assert.ok(await read("moment.href===location.href&&!clock.hidden&&document.documentElement.scrollWidth<=innerWidth"));
+  await play.shot('linked');
+  await play.clickSelector('#hold');
+  await play.waitFor('both.every(v=>!v.paused)');
+ }
  play.assertNoErrors();
 }

@@ -68,7 +68,8 @@ const hunting=vm.runInNewContext(fs.readFileSync('src/ashby-pursuit.js','utf8')+
 for(const [speaker,line] of hunting)add(line,speaker);
 const escape=vm.runInNewContext(fs.readFileSync('src/hearth-blockade.js','utf8')+'\nObject.values(escapeRadio)');
 const beckford=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObject.values(beckfordTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
-const sphere=vm.runInNewContext(fs.readFileSync('src/renderer.js','utf8')+'\n'+fs.readFileSync('src/sphere-assault.js','utf8')+'\nObject.values(sphereTalk)');
+const flightMath=fs.readFileSync('src/flight-math.js','utf8');
+const sphere=vm.runInNewContext(flightMath+'\n'+fs.readFileSync('src/sphere-assault.js','utf8')+'\nObject.values(sphereTalk)');
 for(const [speaker,line] of sphere)add(line,speaker);
 const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js','utf8')+'\nObject.entries(evacuationTalk)');
 for(const [key,[speaker,line]] of evacuation){
@@ -114,14 +115,30 @@ for(const line of nightClass){
  add(line,'Ruth Denby');
  lines.find(r=>r.key===VoiceBank.key(line,'Ruth Denby')).scene='night-class';
 }
+const quay=vm.runInNewContext(fs.readFileSync('src/quay-residents.js','utf8')+`
+ quayRoom.people.map(q=>[q.name,q.intro,q.returning,...(q.refusal||[]),
+  ...q.rumors.map(([key])=>quayRoom.lines[key]),
+  ...[q.missionReplies,q.bribeLines,q.receipts,q.reportLines].flatMap(rows=>Object.values(rows||{})),
+  ...(q.id==='wynn'?[...Object.values(quayTinReplies),...Object.values(quayLines)]:[])])
+`,{anchorBarBody:null});
+for(const [speaker,...dialogue] of quay)for(const line of dialogue){
+ add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='quay-bakery';
+}
 const scholars=vm.runInNewContext(fs.readFileSync('src/scholar-residents.js','utf8')+`
- scholarRoom.people.slice(1).map(q=>[q.name,q.intro,q.returning,...q.refusal,
+ scholarRoom.people.map(q=>[q.name,...(q.id==='denby'?[]:[q.intro,q.returning,...q.refusal]),
+  ...(q.id==='denby'?Object.values(cycleTutor):[cycleWitness[q.id]]),
   ...q.rumors.map(([key])=>scholarRoom.lines[key]),
   ...[q.missionReplies,q.bribeLines,q.receipts,q.reportReceipts,q.reportLines].flatMap(rows=>Object.values(rows||{}))])
 `,{nightClassLines:{},anchorBarBody:null});
 for(const [speaker,...dialogue] of scholars)for(const line of dialogue){
  add(line,speaker);
  lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='university-bar';
+}
+const seventh=vm.runInNewContext(fs.readFileSync('src/scholar-residents.js','utf8')+`
+ scholarRoom.people.map(q=>[q.name,...(q.id==='denby'?Object.values(seventhLines):[paperWitnesses[q.id][1]])])
+`,{nightClassLines:{},anchorBarBody:null});
+for(const [speaker,...dialogue] of seventh)for(const line of dialogue){
+ add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='seventh-paper';
 }
 const eyelets=vm.runInNewContext(fs.readFileSync('src/sunward-return.js','utf8')+'\nObject.values(eyeletLines)');
 for(const [speaker,line] of eyelets){
@@ -130,7 +147,9 @@ for(const [speaker,line] of eyelets){
 }
 const barrera=vm.runInNewContext(fs.readFileSync('src/barrera-convoy.js','utf8')+'\n[...Object.values(barreraRadio),...Object.values(passageDeskLines)]');
 for(const [speaker,line] of barrera){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='sable-passage'}
-const sunward=vm.runInNewContext(fs.readFileSync('src/sunward-witness.js','utf8')+'\nObject.values(witnessRadio)');
+// The lighter's escort track is computed when the module loads.
+const vectors=vm.runInNewContext(flightMath+'\nV');
+const sunward=vm.runInNewContext(fs.readFileSync('src/sunward-witness.js','utf8')+'\nObject.values(witnessRadio)',{V:vectors});
 for(const [speaker,line] of sunward){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='sunward-interception'}
 const copper=vm.runInNewContext(fs.readFileSync('src/lonner-warning.js','utf8')+'\nObject.values(copperRoadRadio)');
 for(const [speaker,line] of copper){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='copper-road'}
@@ -321,6 +340,48 @@ for(const [speaker,...dialogue] of supper)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='verdant-counter';
 }
+const bread=vm.runInNewContext(fs.readFileSync('src/night-bread.js','utf8')+'\nbreadLines');
+for(const [id,script] of Object.entries(bread)){
+ const speaker=id==='kit'?'Kit Avra':'Eli Verret';
+ for(const line of Object.values(script)){
+  add(line,speaker);
+  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='night-bread';
+ }
+}
+const lift=vm.runInNewContext(fs.readFileSync('src/lift-test.js','utf8')+`
+ [...[...liftRoom.people,liftOperator].map(person=>[person.name,person.intro,person.returning,
+  ...person.rumors.map(([key])=>liftRoom.lines[key]),
+  ...['missionReplies','bribeLines','receipts','reportLines','reportReceipts'].flatMap(k=>Object.values(person[k]||{}))]),
+  ...Object.entries(liftLines).map(([id,script])=>[id==='uli'?'Uli Sorn':liftRoom.byId.get(id).name,...Object.values(script)])]`,
+ {spindleRoom:{byId:new Map()}});
+for(const [speaker,...dialogue] of lift)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='lift-test';
+}
+const platform=vm.runInNewContext(['verdant-counter','quiet-reach'].map(name=>
+ fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+`
+ [...bellowsRoom.people.map(person=>[person.name,person.intro,person.returning,
+  ...person.rumors.map(([key])=>bellowsRoom.lines[key]),
+  ...['missionReplies','bribeLines','receipts','reportLines','reportReceipts'].flatMap(k=>Object.values(person[k]||{}))]),
+  ...Object.entries(bellowsLines).map(([id,script])=>[(bellowsRoom.byId.get(id)||verdantRoom.byId.get(id)).name,...Object.values(script)])]`);
+for(const [speaker,...dialogue] of platform)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='second-part';
+}
+const receipts=vm.runInNewContext(fs.readFileSync('src/quiet-reach.js','utf8')+
+ '\nObject.entries(platformLines).map(([id,takes])=>[bellowsRoom.byId.get(id).name,...Object.values(takes)])');
+for(const [speaker,...dialogue] of receipts)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='return-half';
+}
+const seat=vm.runInNewContext(['verdant-counter','quiet-reach','second-seat'].map(name=>
+ fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+`
+ [...Object.entries(reliefLines).map(([id,takes])=>[(bellowsRoom.byId.get(id)||verdantRoom.byId.get(id)).name,...Object.values(takes)]),
+  ['Elias Rook',...Object.values(seatQuestions)],...seatVoices.map(actor=>[actor,...Object.values(seatScript)])]`);
+for(const [speaker,...dialogue] of seat)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='second-seat';
+}
 const post=vm.runInNewContext(fs.readFileSync('src/hearth-post.js','utf8')+'\n({postRadio,windowLines,haroLines})');
 for(const [cast,linesById] of [['Ira Noll · Night Sort',post.postRadio],['Bess Lask',post.windowLines],['Haro Lask',post.haroLines]]){
  for(const [id,line] of Object.entries(linesById)){
@@ -369,6 +430,15 @@ for(const line of Object.values(ropeRoom)){
 for(const line of Object.values(nightList)){
  add(line,'Ellis Ward');
  lines.find(r=>r.key===VoiceBank.key(line,'Ellis Ward')).scene='night-list';
+}
+const lastOrders=vm.runInNewContext(fs.readFileSync('src/last-orders.js','utf8')+'\nlastOrdersLines');
+for(const line of Object.values(lastOrders)){
+ add(line,'Oren Pell');
+ lines.find(r=>r.key===VoiceBank.key(line,'Oren Pell')).scene='last-orders';
+}
+const family=vm.runInNewContext(fs.readFileSync('src/field-survey.js','utf8')+'\noltLines');
+for(const [speaker,script] of Object.entries(family))for(const line of Object.values(script)){
+ add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='borrowed-suit';
 }
 fs.writeFileSync('assets/voice-catalog.json',JSON.stringify(lines,null,2)+'\n');
 console.log(lines.length+' unique dialogue lines exported.');

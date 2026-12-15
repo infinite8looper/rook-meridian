@@ -83,7 +83,7 @@ function cedarFreightOrder(e,route,leader,dt){
   steerPatrol(e,spot,clamp(dist(e.pos,spot)*.6,0,95),dt);return true;
  }
  const frame=berthFrame(dest,e),gap=dist(frame.exit,e.pos),goal={id:dest.id,pos:frame.exit,offLane:true,escortCheckpoint:true,r:0};
- if(gap<170&&queueNpcBerth(e,dest,true))return true;
+ if(gap<170&&queueNpcBerth(e,dest,true,dt))return true;
  updateNpcRoute(e,dt,goal);return true;
 }
 function drawCedarFreight(request,entry,state){

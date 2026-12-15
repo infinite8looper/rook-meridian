@@ -28,6 +28,41 @@ test('the raster bows around the pilot at both resolutions and each address adva
   small.every((q,j)=>q.every((n,k)=>2*n===lines[5][j][k]))`));
 });
 
+test('a narrow pane keeps the moving scan curved through lettering, wire return and live refresh',()=>{
+ const run=game();
+ run(`flight.direction=V.basis();flight.controlBank=flight.seatHeave=flight.consoleLean=0;
+  renderer.lens=[16/15,.6];
+  const wideRow=projectorRasterRow(74);
+  function inspectScan(aft){
+   const w=390,h=844;
+   renderer.lens=[.6*w/h,.6];
+   renderer.cam.basis=V.basis(aft?Math.PI:0);
+   const optics=cockpitOptics(w,h,{aft}),middle=aft?36:0;
+   for(const address of [53,74]){
+    const row=projectorRasterRow(address);
+    if(row!==projectorRasterRow(address+128)||row===wideRow)return false;
+    if(row.some(p=>Math.abs(V.len(p)-projectorRadius)>1e-8))return false;
+    const el=(address/127-.5)*Math.PI;
+    const t=.5-el/(2*Math.atan(renderer.lens[1]*1.12));
+    const scan=projectorScanRow(w,h,t),small=projectorScanRow(w/2,h/2,t);
+    if(Math.abs(scan[0][1]-scan[24][1])<28)return false;
+    if(small.some((p,i)=>Math.abs(2*p[1]-scan[i][1])>1e-6))return false;
+    for(let i=-6;i<=6;i++){
+     const [x,y]=optics.field(row[(middle+i+72)%72]);
+     const column=48*x/w,j=Math.floor(column);
+     if(j<0||j>=48)return false;
+     const line=scan[j][1]+(scan[j+1][1]-scan[j][1])*(column-j);
+     // The live optics also include the eye offset and lens distortion.
+     if(Math.abs(y-line)>1.5)return false;
+    }
+   }
+   return true;
+  }`);
+ assert.ok(run('inspectScan(false)&&inspectScan(true)'));
+ assert.ok(run('renderer.lens=[.06,.6];projectorScanSpan()===Math.sqrt(5)'));
+ assert.ok(run('renderer.lens=[16/15,.6];projectorScanSpan()===1&&projectorRasterRow(74).every((p,i)=>V.len(V.sub(p,wideRow[i]))<1e-9)'));
+});
+
 test('lateral head motion saturates in the harness and respects reduced motion',()=>{
  const run=game();
  assert.ok(run('projectorSway(.12)>.002&&projectorSway(.12)<.003&&projectorSway(3)<=.0045&&projectorSway(.4)===-projectorSway(-.4)'));
@@ -108,21 +143,25 @@ test('the lamp and windings stay in the seat frame while the harbour gives way t
 test('the holosphere wraps above and below the forward glass and rear lookout without folding',()=>{
  const run=game();
  run(`flight.direction=V.basis();flight.controlBank=0;flight.consoleLean=0;
-  renderer.lens=[.96,.6];
-  function inspect(aft){
+  function inspect(aft,w=1440,h=900){
+   renderer.lens=[.6*w/h,.6];
    renderer.cam.basis=V.basis(aft?Math.PI:0);
-   const {field}=cockpitOptics(1440,900,{aft});
+   const {field}=cockpitOptics(w,h,{aft});
    const middle=aft?48:0;
-   const windings=projectorGraticule();
+   const bow=clamp((h/w)**2,1,5);
+   const windings=projectorGraticule(false,bow);
    const rows=windings.slice(windings.length/2);
    // The second line above the sight and its reflection below.
    const a=rows[rows.length/2+1],b=rows[rows.length/2-2];
    const point=(path,step)=>field(path[(middle+step+96)%96]);
    for(const side of [-1,1]){
-    if(point(a,side*8)[1]-point(a,0)[1]<24)return false;
-    if(point(b,0)[1]-point(b,side*8)[1]<24)return false;
+    const step=side*(w<h?4:8);
+    const upper=point(a,step),lower=point(b,step);
+    if(upper[0]<0||upper[0]>w||lower[0]<0||lower[0]>w)return false;
+    if(upper[1]-point(a,0)[1]<24)return false;
+    if(point(b,0)[1]-lower[1]<24)return false;
    }
-   for(const minor of [false,true])for(const arc of projectorGraticule(minor)){
+   for(const minor of [false,true])for(const arc of projectorGraticule(minor,bow)){
     for(const p of arc)if(Math.abs(V.len(p)-projectorRadius)>1e-8)return false;
     const vertical=Math.abs(arc[0][0])>1e-6;
     const coord=vertical?1:0;
@@ -138,6 +177,8 @@ test('the holosphere wraps above and below the forward glass and rear lookout wi
    return true;
   }`);
  assert.ok(run('inspect(false)'));
+ assert.ok(run('inspect(false,390,844)'));
+ assert.ok(run('inspect(true,390,844)'));
  assert.ok(run('inspect(true)'));
 });
 
@@ -202,6 +243,14 @@ test('the charge splits at the brow, rounds both sides and clears before tags',(
   assert.ok(run('checkCrest('+size+','+aft+')'));
 });
 
+test('one residual charge bridges the lower join to the first label field and clears before wires',()=>{
+ const run=game();
+ run(`function joinAt(t){simTime=t;return projectorJoinLight(projectorIgnition(0))}`);
+ assert.ok(run('joinAt(2.275)===0&&joinAt(2.32)>0&&joinAt(2.37)>.99'));
+ assert.ok(run('joinAt(2.4)>.95&&joinAt(2.5)>.5&&joinAt(2.7)===0&&joinAt(5.5)===0'));
+ assert.ok(run('Array.from({length:32},(_,i)=>2.37+i*.01).every(t=>joinAt(t)>=joinAt(t+.01))'));
+});
+
 test('peripheral graduations bow inward on the shell in either seat at phone and capped raster sizes',()=>{
  const run=game();
  run(`flight.direction=V.basis();flight.consoleLean=0;flight.controlBank=0;
@@ -261,4 +310,18 @@ test('the lower winding closes below the switch bank and stays in view under thr
  }`);
  for(const size of ['390,844','1600,900','2560,1440'])for(const aft of [true,false])
   for(const bank of [-1,0,1])assert.ok(run('lowerCheck('+size+','+aft+','+bank+')'),[size,aft,bank].join());
+});
+
+test('warming the display during the grid pass never puts a test bearing on the windshield',()=>{
+ const run=game();
+ run(`let charts=0,copies=0,showing=false;
+ const ctx={save(){},restore(){},scale(){},clearRect(){showing=false}};
+ document.createElement=()=>({getContext:()=>ctx});
+ windshieldInk=()=>{canopyProjection={layer:{width:overlay.width,height:overlay.height}};return {}};
+ drawFlightInstruments=()=>charts++;
+ exposeWindshield=(w,h,frame,progress,output)=>{if(output!==ctx)throw Error('Visible test label');copies++;showing=true};
+ prepareProjectorLabels(800,500,800,500);
+ prepareProjectorLabels(800,500,800,500);`);
+ assert.ok(run('charts===1&&copies===1&&!showing'));
+ assert.ok(run('prepareProjectorLabels(640,320,640,320);charts===2&&copies===2&&!showing'));
 });

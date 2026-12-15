@@ -172,7 +172,7 @@ real events by the scenarios above and the game state changed as stated.
 |T|Select the next contact|checked|
 |N|Select the mission target||
 |E|Use the target (approach, dock, interact)||
-|F2|Go To the selected contact||
+|F2|Go To the selected contact or Track a hostile vessel|Press again to release|
 |F3|Dock with / transit through the selected port, gate or lane||
 |F4|Join formation with the selected friendly ship||
 |Esc|Cancel autopilot, cruise or transit; in manual flight, pause||

@@ -3,7 +3,7 @@
 const contactBands=['Important','Ships','Solars','Loot','All'];
 let contactBand='All',statusProjection='Oblique';
 function inspectionReceiver(){return surveyedRedMesa()&&step()?.bondedManifest&&p.mission.customs?.phase==='inspect'}
-function receiverBands(){return longMeasureWatch()?['Convoy',...contactBands]:inspectionReceiver()?['Watch',...contactBands]:contactBands}
+function receiverBands(){return convoyWatch()?['Convoy',...contactBands]:inspectionReceiver()?['Watch',...contactBands]:contactBands}
 function frostlineTargeting(){
  const m=p?.mission,s=m?.expeditionState;
  if(m?.index!==10||m.system!==p.system)return null;
@@ -59,7 +59,7 @@ function contactDesignation(e){
  return contactObjective(e)?' · objective':'';
 }
 function bandContacts(band){
- if(band==='Convoy')return world.filter(e=>longMeasureSlot(e)>=0&&sensorVisible(e)).sort((a,b)=>longMeasureSlot(a)-longMeasureSlot(b));
+ if(band==='Convoy')return world.filter(e=>convoySlot(e)>=0&&sensorVisible(e)).sort((a,b)=>convoySlot(a)-convoySlot(b));
  const selected=target()?.id,leader=transit?.formation||(flight.autoMode==='formation'?flight.auto:null);
  return world.filter(e=>{
   if(!sensorVisible(e))return false;
@@ -82,7 +82,7 @@ function selectContact(id){
 function contactSummary(e){
  const faction=e.scanReport?.faction||e.faction||((e.kind==='station'||e.kind==='planet')&&e.owner);
  const affiliation=faction?'<p>'+esc(faction)+' · '+contactDisposition(e)+'</p>':'';
- return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(contactFix(e),flight.pos))+' from your ship.</p>'+affiliation+
+ return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(contactFix(e),flight.pos))+' from your ship.</p>'+affiliation+exchangeNotice(e)+
  button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
  (e.destination||guildMoor(e)||['lane','station'].includes(e.kind)||e.kind==='planet'&&hasFixedBerth(e)?button(e.destination?'Use passage':guildMoor(e)?'Request freight mooring':'Dock','contactdock:'+e.id,'smallBtn',null,guildMoor(e)&&!dockingAllowed(e)):'')+
  (!isWalkerRig(e)&&!e.shelfBattery&&!e.companyPlatform&&['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
@@ -190,7 +190,7 @@ function targetStatusPage(){
  const readout=readings.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
  const controls=button('Target hull','lock:'+e.id,'smallBtn')+(hasShipManifest(e)?button(report?'Refresh scan':'Scan cargo / equipment','contactscan:'+e.id,'smallBtn','Scan selected contact within '+displayDistance(cargoScannerRange),!canScanShip(e)):'');
  const installation=e.companyPlatform||armedDockSolar(e)||e.shelfBerth||e.shelfBattery||isGasRefinery(e)||e.rift5Docks||e.cityGun!=null;
- const details=report&&installation?'<section class="status-manifest"><h3>Gun emplacements</h3>'+report.weapons.map(m=>'<p>'+esc(m.label+' · '+m.name+' · '+m.range+' m')+'</p>').join('')+'</section>':report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(scanCargoText(report))+'</p>'+[['Magazines',report.magazines],['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
+ const details=report&&installation?'<section class="status-manifest"><h3>Gun emplacements</h3>'+report.weapons.map(m=>'<p>'+esc(m.label+' · '+m.name+' · '+m.range+' m')+'</p>').join('')+'</section>':report?'<section class="status-manifest"><h3>Cargo manifest</h3><p>'+esc(cargoReading(e))+'</p>'+[[report.beforeTransfer?'Previous hold':'Trade hold',holdReading(report)],['Magazines',report.magazines],['Permit',report.borderPermit],['Drive registration',report.driveSerial],['Customs seal',report.bond]].filter(([,value])=>value).map(([label,value])=>'<p>'+label+' · '+esc(value)+'</p>').join('')+'</section>':'';
  shell('Target status / '+p.system,e.name,'<div class="status-layout"><section class="status-instrument"><header><span>'+esc(report?.ship||contactClass(e))+'</span><nav class="contact-bands" aria-label="Schematic projection">'+headings+'</nav></header>'+statusFrame()+targetFittingControls(false)+'<dl class="status-readings">'+readout+'</dl></section><aside class="status-equipment"><h2>'+(mounts.length?'Track fitting':'Contact information')+'</h2>'+parts+(!report&&hasShipManifest(e)?'<p>Scan within '+displayDistance(cargoScannerRange)+' to read the cargo and equipment manifest.</p>':'')+details+'<div class="actions">'+controls+'</div></aside></div>');
  refreshFittingControls(ui,e,mounts);
  const host=ui.querySelector('.status-plot');if(host)paintTargetStatus(host,e,statusProjection,mounts);
@@ -260,7 +260,7 @@ function paintTargetStatus(host,e,projection,mounts){
 function updateLiveSchematic(host,e){
   const plot=host.querySelector('.status-plot');
   const stores=e.burialWeapon&&graveState(e);
-  const stamp=[e.id,e.model,e.trackedGun,e.scanReport?.time,fittingSignal(e),!!(e.salvaged||stores?.open),JSON.stringify(stores?.podDamage),JSON.stringify(e.fittingHealth),e.cloak==null?'':Math.ceil((1-e.cloak)*12)].join('/');
+  const stamp=[e.id,e.model,e.trackedGun,e.scanReport?.time,fittingSignal(e),!!(e.salvaged||stores?.open),JSON.stringify(stores?.podDamage),e.cargoDepot&&(e.bays?.join()||e.podHP),JSON.stringify(e.fittingHealth),e.cloak==null?'':Math.ceil((1-e.cloak)*12)].join('/');
   if(plot.dataset.stamp!==stamp){const mounts=schematicMounts(e);paintTargetStatus(plot,e,'Oblique',mounts);refreshFittingControls(host,e,mounts);plot.dataset.stamp=stamp}
 }
 
@@ -270,10 +270,35 @@ function updateLiveReturns(host){
  if(band==='Convoy'){
   const join=host.querySelector('[data-action="flightcmd:convoywing"]');
   const attached=contact&&flight.auto===contact.id&&flight.autoMode==='formation';
-  const label=attached?'Break away':'Form up';
+  const refusal=passageRefusal(contact);
+  const label=attached?'Break away':refusal?'Slot closed':'Form up';
   if(join.textContent!==label)join.textContent=label;
-  join.disabled=!longMeasureFormation(contact);
+  if(join.title!==refusal)join.title=refusal;
+  join.disabled=!convoyFormation(contact);
   join.setAttribute('aria-pressed',String(!!attached));
+  const cover=host.querySelector('[data-action="flightcmd:cover"]');
+  if(cover){
+   const available=passageCoverAvailable(contact);
+   const covering=!!available&&p.mission.passage.cover===contact.passageRole;
+   const label=covering?'Split cover':'Call cover';
+   if(cover.textContent!==label)cover.textContent=label;
+   cover.disabled=!available;cover.setAttribute('aria-pressed',String(covering));
+  }
+  const report=host.querySelector('[data-action="flightcmd:report"]');
+  if(report){
+   const threat=reportedAttacker(contact);
+   const label=threat?'Mark #'+(threat.passSlot+1):'Mark threat';
+   if(report.textContent!==label)report.textContent=label;
+   report.disabled=!threat;
+   report.setAttribute('aria-label',threat?'Mark '+threat.name+' attacking '+contact.name:'No attacker reported');
+  }
+  const scan=host.querySelector('[data-action="carrierscan"]');
+  if(scan){
+   const iona=passageScanCandidate();
+   scan.disabled=!iona||!inInspectionRange(iona);
+   const status=p.passageScanned?'Scan filed':!iona?'Scan offline':scan.disabled?'Iona · 700 m':'Scan Iona';
+   if(scan.textContent!==status)scan.textContent=status;
+  }
  }
  if(inspectionReceiver()){
   const readout=host.querySelector('.watch-readout'),scan=host.querySelector('[data-action="flightcmd:KeyO"]');
@@ -306,8 +331,8 @@ function updateLiveReturns(host){
   let tow='';
   if(band==='Loot'&&e.tractor)tow=e.tractor.haul==null?' · acquiring':' · reeling in';
   if(band==='Loot'&&e.dallasTow)tow=' · under tow by another ship';
-  const reading=band==='Convoy'?longMeasureReading(e):displayDistance(dist(pilotSightFix(e),flight.pos))+contactDesignation(e)+tow;
-  if(band==='Convoy')row.dataset.damage=e.driveOut||longMeasureHull(e)<40?'critical':longMeasureHull(e)<70?'damaged':'sound';
+  const reading=band==='Convoy'?convoyReading(e):displayDistance(dist(pilotSightFix(e),flight.pos))+contactDesignation(e)+tow;
+  if(band==='Convoy')row.dataset.damage=e.driveOut||convoyHull(e)<40?'critical':convoyHull(e)<70?'damaged':'sound';
   else delete row.dataset.damage;
   if(row.lastChild.textContent!==reading)row.lastChild.textContent=reading;
  });

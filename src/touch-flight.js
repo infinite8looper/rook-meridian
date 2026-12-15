@@ -1,10 +1,110 @@
 'use strict';
+// Classify by the physical screen in CSS pixels. Resizing a desktop
+// window, opening the keyboard or splitting a tablet must not stop flight.
+let turningPhone=false;
+let landscapeAngle=null,phoneTurnCount=0;
+// At a station simulation time stands still, but a playing instrument
+// must advance with its sound, including through a phone turn.
+let phoneHoldStart=0,phoneHoldTotal=0;
+function instrumentTime(){
+ return (turningPhone?phoneHoldStart:performance.now())-phoneHoldTotal;
+}
+function phoneDisplay(){
+ const screen=globalThis.screen;
+ return !!(globalThis.navigator?.maxTouchPoints>0&&screen?.width&&screen.height&&
+   Math.min(screen.width,screen.height)<=540);
+}
+function updateTurnButton(){
+ const button=document.getElementById('turn-fullscreen');
+ if(!button)return;
+ const full=!!document.fullscreenElement;
+ button.hidden=full?!document.exitFullscreen:!(document.fullscreenEnabled&&
+  document.documentElement.requestFullscreen&&globalThis.screen?.orientation?.lock);
+ button.textContent=full?'Exit fullscreen':'Fullscreen landscape';
+ button.disabled=false;
+}
+function syncPhoneTurn(){
+ // A soft keyboard can make the viewport wider than it is tall without a
+ // turn. Check the physical short side too. Older phones sometimes report
+ // fixed portrait screen dimensions even when the viewport has rotated.
+ const phone=phoneDisplay();
+ const hold=phone&&(innerWidth<=innerHeight||
+  innerWidth<=Math.min(screen.width,screen.height)&&
+  (screen.orientation?.type?.startsWith('portrait')??screen.width<screen.height));
+ // A half turn can skip portrait entirely, even the resize event. A held
+ // finger then belongs to the old cockpit. Keep ordinary toolbar resizes
+ // from interrupting a drag or resetting the pilot's tilt calibration.
+ const angle=phone&&!hold?(screen.orientation?.angle??globalThis.orientation??screen.orientation?.type??null):null;
+ if(landscapeAngle!==null&&angle!==null&&angle!==landscapeAngle){
+  phoneTurnCount++;
+  releaseInputs();
+  if(page==='map')drawChart(); // Drop any pan started on the previous side.
+  if(mode==='flight'){hudClock=1;ui.aftLayout?.invalidate()}
+ }
+ landscapeAngle=angle;
+ if(hold===turningPhone)return;
+ const prompt=document.getElementById('phone-turn');
+ if(!prompt)return;
+ if(hold)phoneHoldStart=performance.now();
+ else phoneHoldTotal+=performance.now()-phoneHoldStart;
+ turningPhone=hold;
+ phoneTurnCount++;
+ releaseInputs();
+ lastRender=0;
+ AudioDeck.holdForTurn?.(hold);
+ if(hold){
+  updateTurnButton();
+  document.getElementById('turn-help').textContent='If the screen stays upright, turn off rotation lock.';
+  document.getElementById('turn-state').textContent=mode==='home'?
+   'Play in landscape to see the full flight deck.':'Game paused. Turn either way to resume.';
+  if(prompt.showModal)prompt.showModal();
+  else {prompt.setAttribute('open','');ui.inert=true}
+ }else{
+  if(prompt.close)prompt.close();
+  else {prompt.removeAttribute('open');ui.inert=false}
+  if(mode==='flight'){hudClock=1;ui.aftLayout?.invalidate()}
+  // The short station layout scrolls the whole panel. A taller portrait
+  // viewport can reset that offset while the turn prompt is covering it.
+  if(mode==='station')document.querySelector('.glass-player.playing')?.scrollIntoView({block:'nearest',behavior:'instant'});
+ }
+}
+function installPhoneLayout(){
+ const prompt=document.getElementById('phone-turn');
+ if(!prompt)return;
+ prompt.addEventListener('cancel',e=>e.preventDefault());
+ addEventListener('resize',syncPhoneTurn);
+ addEventListener('pageshow',syncPhoneTurn);
+ addEventListener('orientationchange',syncPhoneTurn);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPhoneTurn()});
+ globalThis.screen?.orientation?.addEventListener?.('change',syncPhoneTurn);
+ const button=document.getElementById('turn-fullscreen');
+ function manualTurn(){
+  if(turningPhone)document.getElementById('turn-help').textContent='Turn off rotation lock, then turn your phone sideways.';
+ }
+ button?.addEventListener('click',async()=>{
+  if(!turningPhone||button.disabled)return;
+  button.disabled=true;
+  try{
+   if(document.fullscreenElement)await document.exitFullscreen();
+   else await document.documentElement.requestFullscreen();
+  }catch{updateTurnButton();manualTurn()}
+ });
+ // Fullscreen can also start from the regular game menu. The orientation
+ // request alone never dismisses the prompt. Wait for the actual resize.
+ document.addEventListener('fullscreenchange',async()=>{
+  if(turningPhone)updateTurnButton();
+  if(!document.fullscreenElement||!phoneDisplay())return;
+  try{await screen.orientation?.lock?.('landscape')}catch{manualTurn()}
+ });
+ syncPhoneTurn();
+}
 const motionHelm={mode:'off',neutral:null,last:0,angle:null,yaw:0,pitch:0};
 let touchPress=null,secondTouch=null,touchShot=null,wasTouchAim=false;
 function centerMotionHelm(){
  motionHelm.neutral=null;motionHelm.last=0;motionHelm.yaw=motionHelm.pitch=0;
 }
 function readHelmMotion(event){
+ if(turningPhone)return;
  const g=event.accelerationIncludingGravity;
  if(!g||![g.x,g.y,g.z].every(Number.isFinite))return;
  const length=Math.hypot(g.x,g.y,g.z);

@@ -284,15 +284,17 @@
     }else if(type==='shield'){
       const freight=item.frame==='freight',heavy=item.frame==='heavy',count=freight?4:heavy?3:item.frame?2:3;
       const width=count*.32+.18,span=freight?.56:heavy?.45:.38;
-      const alloy={graviton:'#678183',molecular:'#8d766b',positron:'#b39155'}[item.technology]||steel;
-      const band={graviton:'#82c4d2',molecular:'#b991ba',positron:'#e6b466'}[item.technology]||ice;
+      const wear=item.caseStage||0,failed=wear===4;
+      const alloy=tint({graviton:'#678183',molecular:'#8d766b',positron:'#b39155'}[item.technology]||steel,1-.12*wear);
+      const band=failed?'#473933':{graviton:'#82c4d2',molecular:'#b991ba',positron:'#e6b466'}[item.technology]||ice;
       block(m,[0,-.29,0],[width,.15,span*2+.12],dark,0,0,.93);
       for(let i=0;i<count;i++){
         const x=(i-(count-1)/2)*.32;
         ztube(m,x,-.055,-span,span,.138,.138,alloy,24);
         for(let j=0;j<4+tier%3;j++){
           const z=-span*.72+j*span*1.44/(3+tier%3);
-          ring(m,[x,-.055,z],.145,.021,band,'z',16,.14);
+          const scorched=wear>0&&(i*3+j*5)%7<wear;
+          ring(m,[x,-.055,z],.145,.021,scorched?'#694733':band,'z',24,scorched||failed?0:.14);
         }
         for(const end of [-1,1]){
           const z=end*span;
@@ -305,9 +307,23 @@
         block(m,[x,-.12,0],[.085,.16,1.75*span],alloy);
         for(const z of [-span*.72,0,span*.72])ytube(m,x,z,-.042,-.02,.028,.024,silver,6);
       }
-      block(m,[0,.11,span*.42],[width*.78,.045,.075],steel);
+      // Saddle clamps bridge the coils to the two side rails. Four lamps
+      // on the inspection strip follow the condition of this specific unit.
+      for(const z of [-span*.42,span*.42]){
+        block(m,[0,.119,z],[width,.048,.088],steel);
+        for(const sign of [-1,1]){
+          const x=sign*(width*.5-.046);
+          block(m,[x,.035,z],[.084,.158,.088],dark);
+          ytube(m,x,z,.143,.154,.026,.024,silver,6);
+        }
+      }
+      block(m,[0,.148,-span*.42],[.37,.018,.073],black);
+      for(let i=0;i<4;i++){
+        const on=i<4-wear;
+        block(m,[(i-1.5)*.083,.16,-span*.42],[.058,.009,.038],on?(wear>=2?amber:ice):'#493c34',on?.68:0);
+      }
       if(item.frame)for(let i=0;i<Math.ceil(tier/2);i++)
-        block(m,[(i-2)*.05,.139,span*.42],[.026,.009,.047],band,.22);
+        block(m,[(i-2)*.05,.147,span*.42],[.026,.009,.047],band,failed?0:.22);
     }else if(item.cartridge){
       const mine=type==='mine',fast=mine&&item.speed===80,alloy=mine?(fast?'#75645d':'#66737a'):'#536b70';
       const width=mine?.36:.49,row=mine?1:2;
@@ -538,5 +554,5 @@
   function mountBase(){const m=fresh();block(m,[0,-.5,0],[1.25,.18,1.05],dark);ytube(m,0,0,-.41,-.22,.46,.46,steel,12);ytube(m,0,0,-.24,-.16,.48,.48,silver,12);return m;}
   function mountYoke(){const m=fresh();for(const side of [-1,1]){block(m,[side*.43,-.08,0],[.13,.45,.48],steel);frustum(m,[side*.35,0,0],[side*.55,0,0],.13,.13,gold,8);}return m;}
   const modelCache=new Map();function cached(type,item,build){const k=type+'|'+(typeof item==='string'?item:[item?.name,item?.kind,item?.tier,item?.color].join('|'));if(!modelCache.has(k)){if(modelCache.size>=28)modelCache.delete(modelCache.keys().next().value);modelCache.set(k,build(item));}return modelCache.get(k);}
-  globalThis.Items=Object.freeze({transferParts:()=>cached('transfer','ward',transferParts),launcherGuides,flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type,item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
+  globalThis.Items=Object.freeze({transferParts:()=>cached('transfer','ward',transferParts),launcherGuides,flare:spec=>cached('flare-body',spec,flareBody),mine:spec=>cached('mine-body',spec,mineBody),hardware:(item,type)=>cached('hardware-'+type+(item.caseStage||''),item,i=>hardwareModel(i,type)),launcherRack:i=>cached('launcher-rack',i,launcherRack),mountBase:()=>cached('mount-base','base',mountBase),mountYoke:()=>cached('mount-yoke','yoke',mountYoke),mountedWeapon:i=>cached('mounted-weapon',i,()=>weapon({...i,mounted:true})),projectile:i=>cached('projectile',i,projectile),commodity:i=>cached('good',i,commodity),weapon:i=>cached('weapon',i,weapon),description:(type,i)=>{const name=typeof i==='string'?i:i?.name;return itemLines[name]||familyNotes[i?.kind||name]||'';}});
 })();

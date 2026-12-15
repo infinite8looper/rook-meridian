@@ -51,3 +51,39 @@ test('a personal introduction enters the address book only after a friendly conv
  run("p.rep.Junkers=0;doAction('talkresident:'+dell.id);doAction('talkresident:'+dell.id);save();startPilot('free')");
  assert.ok(run("lead()&&pilotAddresses().introductions.get('Liberty Rogues').length===1"));
 });
+
+function twoStories(storage){
+ const run=hotel(storage);
+ run(`p=newPilot('free');Object.assign(p,{system:'Cortez',port:'Curacao',visited:['New York','Cortez'],credits:40000,hullRegistry:3});
+ spawnLocal();stationPage('bar');
+ const talk=id=>{doAction('talkresident:'+id);doAction('residentleave')};
+ talk('vera');talk('tess');talk('vera');`);
+ return run;
+}
+test('bar notes survive log rotation and a fresh Continue, with actual speakers and the newest first',()=>{
+ const storage=new Map(),run=twoStories(storage);
+ assert.equal(run('p.barNotes.length'),2);
+ run("for(let i=0;i<55;i++)log('Test flight '+i);save()");
+ const cold=game({storage}).run;
+ cold(`mountViewer=()=>{};renderPortVista=()=>{};doAction('slot:free');doAction('log');doAction('addresses');doAction('addressview:tips');
+ const tips=()=>pilotAddresses().tips;`);
+ assert.equal(cold('tips().map(t=>t.person.name).join()'),'Tess Vey,Vera Pike');
+ assert.match(cold('ui.innerHTML'),/ore boats.*clean pallet/);
+ assert.doesNotMatch(cold('ui.innerHTML'),/first shuttle/);
+ assert.ok(cold("tips()[0].clip&&tips()[0].location.name==='Curacao'"));
+ cold(`const before=JSON.stringify([p.barNotes,p.residentHistory,p.residentHeard,p.credits,p.mission,p.rep,p.log,routeEnd,residentVisit()]);
+ const voices=[];AudioDeck.playConversation=(name,lines)=>voices.push([name,...lines]);AudioDeck.stopConversation=()=>voices.push('stop');
+ doAction('addressplay:0');doAction('addressplay:stop');doAction('addressplay:42');doAction('addressview:people');doAction('addressplay:1')`);
+ assert.equal(cold('JSON.stringify(voices)'),cold("JSON.stringify([['Tess Vey',anchorRoom.lines.anchorCuffs],'stop','stop'])"));
+ assert.ok(cold('before===JSON.stringify([p.barNotes,p.residentHistory,p.residentHeard,p.credits,p.mission,p.rep,p.log,routeEnd,residentVisit()])'));
+ cold("prefs.voice=false;doAction('addressview:tips');doAction('addressplay:0')");
+ assert.ok(cold("!ui.innerHTML.includes('addressplay:')&&voices.length===3"));
+});
+test('a legacy pilot recovers exact attributed entries only and keeps them after the log turns over',()=>{
+ const storage=new Map(),run=twoStories(storage);
+ run(`delete p.barNotes;p.log=p.log.filter(t=>!t.includes('pallet'));
+ p.log.push('Vera Pike · '+anchorRoom.lines.anchorCuffs,'Tess Vey · '+anchorRoom.lines.anchorPillow);save();startPilot('free')`);
+ assert.equal(run('JSON.stringify(p.barNotes)'),JSON.stringify([['Curacao','tess','anchorCuffs']]));
+ run("p.log=[];save();startPilot('free')");
+ assert.equal(run("pilotAddresses().tips[0].person.id"),'tess');
+});

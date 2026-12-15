@@ -4,6 +4,47 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 const {run}=game();
 const patch=run('new CanvasPatches()');
+
+test('the busy-port Canvas path preserves every painted face, fitted part, depth and wear colour',()=>{
+ const {run:check}=game();
+ check(`
+ const ImageData=class {};
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+ const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+  cam:{eye:[0,0,0],basis:V.basis()},canvas:cv,ctx,lens:[1,.625]
+ });
+ const submit=projectCanvasMetal;
+ let fastCalls=0;
+ projectCanvasMetal=(...args)=>{fastCalls++;return submit(...args)};
+ function capture(total,order){
+  const f=canvasFaces;
+  const result=[order.slice(0,total),f.xy.slice(0,f.first[total-1]+2*f.size[total-1])];
+  for(const field of ['first','depth','size','ink','part','textureAt','shade','lightInk'])result.push(f[field].slice(0,total));
+  r.snapshot=result;
+ }
+ r.paintCanvasFaces=(ctx,total,order)=>capture(total,order);
+ r.patches={paint:(ctx,order,start,total)=>capture(total,order)};
+ function plate(model,range,bank,mode,joined){
+  const m=shipMesh(model),obj={m,radius:contactTree(m).hi.reduce((n,x)=>n+Math.abs(x),0)+5};
+  const o={obj,mode,pos:[range*.2,5,range],scale:[9,7,8],basis:V.basis(1.03,.1,bank),finish:hullFinish(407)};
+  r.fog=bank?{density:.00042,color:'#635467'}:null;
+  r.snapshot=null;
+  if(joined)r.drawCanvasBody([o,{...o,pos:[range*.19,3,range+4],finish:hullFinish(175)}]);
+  else r.drawCanvasMesh(o);
+  return r.snapshot;
+ }
+ `);
+ for(const shot of [[49,320,0,false],[49,460,.7,true],[1,190,-.43,false],[49,8400,.58,false]]){
+  const [model,d,bank,joined]=shot;
+  const shoot=mode=>check(`plate(${model},${d},${bank},${mode},${joined})`);
+  // Mode 3 uses the general painter with identical light in the absence of bank lamps.
+  const previous=check('fastCalls'),reference=shoot(3);
+  assert.ok(reference?.[0].length>0);
+  assert.equal(check('fastCalls'),previous);
+  assert.deepEqual(shoot(0),reference);
+  assert.equal(check('fastCalls'),previous+(joined?2:1));
+ }
+});
 function draw(triangles,w,h,left=0,top=0,order=triangles.map((_,i)=>i)){
  const faces={first:triangles.map((_,i)=>6*i),ink:triangles.map(a=>a[0]),xy:triangles.flatMap(a=>a.slice(1))};
  const out=new Uint8ClampedArray(w*h*4);
@@ -27,6 +68,23 @@ test('opaque colours, subpixel coverage and clearing between frames',()=>{
  assert.deepEqual([...draw([cover,half],1,1)],[174,185,63,255]);
  assert.deepEqual([...draw([cover,half],1,1,0,0,[1,0])],[172,241,32,255]);
  assert.deepEqual([...draw([[0xffffff,1,1,2,1,3,1]],1,1)],[0,0,0,0]);
+});
+
+test('rejecting empty bounds retains hairlines, translated quarter-pixel ties and the original painter order',()=>{
+ const miss=run('CanvasPatches.missesSamples');
+ assert.ok(!miss(-1.25,-1.25,.75,.75));
+ assert.ok(miss(-1.24,-.76,.75,.76));
+ let seed=4396;
+ const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ for(const origin of [-7,0,1141]){
+  const input=Array.from({length:3000},(_,i)=>{
+   const x=origin+Math.floor(random()*40)/4,y=origin+random()*9;
+   return [i*1579,x,y,x+(random()-.5)*1e-6,y+random(),x+random(),y+random()*.25];
+  });
+  const kept=input.filter(([,a,b,c,d,e,f])=>!miss(Math.min(a,c,e),Math.max(a,c,e),Math.min(b,d,f),Math.max(b,d,f)));
+  assert.ok(kept.length<input.length*.8);
+  assert.deepEqual(draw(kept,10,10,origin,origin),draw(input,10,10,origin,origin));
+ }
 });
 
 test('scanlines agree with independent point-in-triangle sampling under translation and clipping',()=>{
@@ -213,5 +271,32 @@ test('packed atlas lookups respect slice offsets and preserve byte order on unal
   const mesh={uv:[0,0,1,0,1,1,0,0,1,1,0,1],rockTile:{width:2,data:pixels}};
   patch.raster(faces,[0,1],0,2,0,0,2,2,data.subarray(offset,offset+16),[mesh]);
   assert.deepEqual([...data],[...Array(offset).fill(93),...colors,...Array(16-offset).fill(93)]);
+ }
+});
+
+test('repeated fittings keep distinct cached views and repaint only a moving part',()=>{
+ assert.ok(run(`(()=>{
+  const r=Object.create(SpaceRenderer.prototype),draws=[];
+  r.canvas={width:240,height:160};r.cam={eye:[0,0,0],basis:V.basis()};r.lens=[1,.66];
+  r.ctx={drawImage(image){draws.push(image)}};r.fog={density:0};
+  const obj={m:Landmarks.alborada(),radius:550},owner={};
+  const parts=[.4,1.2,2.1].map(yaw=>({obj,owner,pos:[0,0,3000],scale:[1,1,1],
+   basis:V.basis(yaw,.2,.09),mode:21,color:'#ffffff'}));
+  r.drawCanvasBody(parts);
+  const images=draws.slice();
+  if(draws.length!==3||new Set(images).size!==3)return false;
+  draws.length=0;r.drawCanvasBody(parts);
+  if(draws.length!==3||draws.some((v,i)=>v!==images[i]))return false;
+  parts[1].basis=V.basis(-1.3,.2,.09);
+  draws.length=0;r.drawCanvasBody(parts);
+  return draws.length===3&&draws[0]===images[0]&&draws[1]!==images[1]&&draws[2]===images[2];
+ })()`));
+});
+
+test('the reserve of retired surfaces stays bounded with crowded and changing views',()=>{
+ const r=run('Object.create(SpaceRenderer.prototype)');
+ for(let width=6;width<=106;width+=2){
+  for(let n=0;n<60;n++)r.retireCanvasTile({width});
+  assert.equal(r.retiredTiles.get(width).length,Math.min(24,Math.floor(65536/(width*width))));
  }
 });

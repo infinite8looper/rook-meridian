@@ -111,7 +111,7 @@ function buildReachRaid(){
   if(s.phase==='report')return port;
   for(let i=0;i<reachRaidPositions.length;i++){
     const [x,y,z]=reachRaidPositions[i],pos=V.add(watchSurveyPoint(x,z),[0,y,0]);
-    const model=i%3===2?28:27,hull=U.ships[model],difficulty=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
+    const model=i%3===2?28:27,hull=hullForModel(model),difficulty=prefs.difficulty==='Ace'?1.35:prefs.difficulty==='Cadet'?.68:1;
     const direction=V.unit(V.sub(port.pos,pos));
     spawnWatchShip('raider'+i,'enemy','Reach raider '+['One','Two','Three','Four','Five','Six'][i],model,pos,{
       watchRaider:true,stationStriker:i<2,passSlot:i,t0:i*1.8,yaw:Math.atan2(direction[0],direction[2]),

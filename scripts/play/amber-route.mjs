@@ -2,13 +2,15 @@
 // Set AMBER_PILOT to a previous checkpoint to continue with the same ledger.
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
+import {paperControl} from './kez-ticket.mjs';
 
 export const name='amber-route';
 export default async function amberRoute(play){
  const {pilot}=JSON.parse(await readFile(process.env.AMBER_PILOT,'utf8'));
  assert.ok(pilot.slot==='classic'&&pilot.chapter===13&&pilot.pardonGranted&&!pilot.mission);
- const read=play.evaluate;
+ const read=play.evaluate,press=paperControl(play);
  const click=async action=>{
+  if(process.env.TAP)return press(action);
   const selector='[data-action="'+action+'"]';
   await play.waitFor('!!document.querySelector('+JSON.stringify(selector)+')',5000);
   await play.clickSelector(selector);await play.wait(450);
@@ -30,18 +32,68 @@ export default async function amberRoute(play){
   const label=system+'-to-'+name;
   const directory=async open=>{
    if(await read("document.querySelector('#chartDirectory').open")!==open){
-    await play.clickSelector('#chartDirectory summary');await play.wait(300);
+    if(process.env.TAP){
+     const [x,y,hit]=await read(`(()=>{
+      const s=document.querySelector('#chartDirectory summary');
+      s.scrollIntoView({block:'nearest',behavior:'instant'});
+      const r=s.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+      return [x,y,s.contains(document.elementFromPoint(x,y))];
+     })()`);
+     assert.ok(hit,'Cannot reach the chart directory');await play.touch(x,y);
+    }else await play.clickSelector('#chartDirectory summary');
+    await play.wait(300);
    }
   };
   const route=async suffix=>{
-   await play.tap('KeyM');await play.waitFor("page==='map'");
+   if(process.env.TAP){
+    if(!await read('flight.consolePage'))await click('console:Helm');
+    await click('console:Ship');await click('flightcmd:KeyM');
+   }else await play.tap('KeyM');
+   await play.waitFor("page==='map'");
+   if(process.env.AMBER_MAP_ONLY){
+    await click('navlevel:sector');await play.shot(label+'-sector');
+   }
    await click('navlevel:local');
+   if(process.env.TAP)await play.shot(label+'-map');
+   if(process.env.TURN_MAP){
+    const [x,y]=await read("(()=>{const r=document.querySelector('#chart').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()");
+    const before=await read('[chart.selected,chart.offset]');
+    await play.touchDown(x,y);await play.touchMove(x+46,y-17);
+    await play.waitFor("!!document.querySelector('#chart').style.transform");
+    await play.phoneScreen(play.height,play.width);
+    await play.waitFor('turningPhone');await play.touchUp();
+    await play.phoneScreen(play.width,play.height,true);
+    await play.waitFor('!turningPhone');await play.wait(300);
+    await play.shot(label+'-turned');
+    assert.deepEqual(await read('[chart.selected,chart.offset]'),before);
+    assert.equal(await read("document.querySelector('#chart').style.transform"),'');
+    await play.touchDrag(x,y,x+40,y+11);
+    await play.waitFor('Math.abs(chart.offset[0]-40)<1');
+    await click('navzoom:reset');
+    const labelPoint=await read(`(()=>{
+     const node=projectedNodes.find(n=>n.e.id===${id}),b=node.labelBox;
+     const frame=document.querySelector('#chart').getBoundingClientRect();
+     return b&&[frame.left+(b[0]+b[2])/2,frame.top+(b[1]+b[3])/2];
+    })()`);
+    assert.ok(labelPoint,'Missing destination label');
+    await play.touch(...labelPoint);
+    await play.waitFor('chart.selected==='+id);
+   }
    await directory(true);await click('navcontact:'+id);await directory(false);
    await play.shot(label+suffix);
+   if(process.env.AMBER_MAP_ONLY){
+    const missing=await read(`[...ui.querySelectorAll('.chartTools button,.chartlegend button,.navside>h2,.navside>.actions button')].filter(e=>{
+     const r=e.getBoundingClientRect(),x=r.x+r.width/2;
+     return (e.matches('button')&&(r.width<44||r.height<44))||
+      ![r.top+2,r.bottom-2].every(y=>e.contains(document.elementFromPoint(x,y)));
+    }).map(e=>e.dataset.action||e.textContent)`);
+    assert.deepEqual(missing,[]);
+   }
    await click('lanedock:'+id);
    await play.waitFor("mode==='flight'");
   };
   await route('-chart');
+  if(process.env.AMBER_MAP_ONLY)return;
   if(process.env.AMBER_MAIL&&system==='New York'&&name==='Texas'){
    const choice=process.env.AMBER_MAIL;
    assert.ok(['crew','quiet'].includes(choice));
@@ -90,6 +142,33 @@ export default async function amberRoute(play){
   await checkpoint(label);
  };
  await play.loadSave(pilot);
+ if(process.env.AMBER_RETURN==='pell'){
+  // Buy the two surveys in order. The second appears only once the
+  // broker has covered the adjacent system. Resume from any crossing.
+  if(!await read("chartedPath(p.system,'Omicron Theta').length")){
+   await press('dock:bar');
+   for(const system of ['Sigma-17','Omicron Theta']){
+    const name=JSON.stringify(system);
+    if(await read("chartedPath(p.system,"+name+").length"))continue;
+    if(await read("!!document.querySelector('.quiet-survey:not([open])')"))await play.clickSelector('.quiet-survey summary');
+    const cost=await read("p.credits-chartPrice("+name+")");
+    await press('buychart:'+encodeURIComponent(system));
+    assert.equal(await read('p.credits'),cost);
+    await checkpoint(system+'-survey');
+   }
+  }
+  const itinerary=await read(`chartedPath(p.system,'Omicron Theta').map((stop,i,path)=>[stop,
+   i&&PassageDetails[passageKey(path[i-1],stop)].physical==='hole'?'hole':true])`);
+  assert.ok(itinerary.length);
+  for(const [stop,kind] of itinerary.slice(1)){
+   await go(stop,kind);
+   if(process.env.AMBER_MAP_ONLY||stop===process.env.AMBER_UNTIL){play.assertNoErrors();return}
+  }
+  if(!await read("p.port==='Freeport 9'"))await go('Freeport 9');
+  await press('dock:bar');await press('talkresident:ew0401_fix_bartender');await press('glass:ask');
+  assert.ok(await read("ordersAtBar()&&orderStage()==='offer'"));
+  await checkpoint('pell');play.assertNoErrors();return;
+ }
  // A pardoned pilot may never have met the siblings. Start at Hearth
  // or resume a crossing receipt and earn the Cedar survey independently.
  if(process.env.AMBER_RETURN==='cedar'){

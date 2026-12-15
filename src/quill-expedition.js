@@ -494,6 +494,7 @@ function snapshotExpedition(){
  if(visit?.key==='shopClear')tobinDoorSpeechTime(visit,VoiceBank.key(quillTalk.shopClear[1],quillTalk.shopClear[0]));
  const s=p?.mission?.expeditionState;if(!s||s.leg!==expeditionLeg()||p.mission.system!==p.system)return;
  const surveyed=s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight||s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn||s.plasmaWatch||s.colonyRescue||s.ridgeFlight||s.liftRun||s.gateSortie||s.outerFlight||s.innerFlight;if(surveyed)saveFieldHelm(surveyed);
+ if(s.homeFlight)saveFieldHelm(s.homeFlight,true);
  if(p.mission.yardPatients)rememberYardPods();
  if(s.plasmaWatch?.inside)saveCoreTow(s.plasmaWatch);
  if(s.plasmaWatch&&p.mission.plasmaRocks&&!s.plasmaWatch.inside&&flight.plasmaDrift)savePlasmaDrift(s.plasmaWatch);
@@ -552,11 +553,15 @@ function snapshotExpedition(){
   s.vigilDeparture&&transit.lane&&transit.e.texasRing)){
   const {e,gate,...motion}=transit;
   s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
- }else if(transit?.lane&&!transit.formation){const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)}}
+ }else if(transit?.lane&&!transit.formation){
+  const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)};
+  if(s.homeFlight)s.transit.drive=pilotDriveRecord();
+ }
  else delete s.transit;
 }
 function resumeExpeditionLane(){
  const state=p.mission?.expeditionState;
+ if(state?.homeFlight&&!state.transit&&expeditionLeg()==='homeward')resumeFieldHelm(state.homeFlight);
  const sphere=state?.innerFlight||state?.outerFlight;if(sphere)restoreSphereEmitterRounds(sphere);
  if(state?.plasmaWatch&&!state.plasmaWatch.inside)restoreSphereEmitterRounds(state.plasmaWatch);
  if(sphere||state?.gateSortie||state?.plasmaWatch&&!state.plasmaWatch.inside)restoreSphereEscortFire(sphere||state.gateSortie||state.plasmaWatch);
@@ -602,6 +607,8 @@ function resumeExpeditionLane(){
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
  const e=resolveEscortLane(t);if(!e)return;
  transit={...t.motion,e,gate:e.id};
+ if(state.homeFlight)markGreyhavenExit();
+ if(state.homeFlight&&t.drive){restoreManualDrive(t.drive);flight.boost=transit.age>0}
  // Early Drift saves captured the blockade before the ride and wing orders.
  // Rebuild those fields in place without spawning a second gate watch.
  if(state.driftBlockade&&transit.lane&&!transit.end){
@@ -613,7 +620,7 @@ function expeditionActor(role,name,model,pos,hull,foe=false,options={}){
  const s=expeditionState(),live=expeditionShip(role);if(live||s.lost.includes(role))return live;
  const e=add(foe?'enemy':'traffic',name,pos,{mission:true,expeditionRole:role,expeditionFoe:foe,model,health:hull,maxHealth:hull,shield:foe?65:150,scale:3,r:8,gunIndex:foe?5:6,
   cloak:0,faction:foe?'Rheinland Military':'Bretonia Police',fire:2,t0:role.length,...options,...s.ships[role]});
- if(e.lane){const ring=resolveEscortLane(e.lane);if(ring)e.npcLane={...e.lane,entry:ring.id,exit:ring.gridRings?.[e.lane.exitIndex]??ring.mate};delete e.lane}
+ if(e.lane)restoreEscortLane(e,e.lane);
  return e;
 }
 function expeditionHostiles(){return expeditionShips().filter(e=>e.expeditionFoe)}
@@ -818,6 +825,7 @@ function holdExpedition(e){
  // Kade marks relay three well before she clears it. Let Dock fly the
  // approach. If we arrive early, keep the request at the mouth of the lane.
  const home=expeditionState().homeFlight;
+ if(home?.rejoin?.coast&&greyhavenCoastTarget(e)){flight.auto=null;flight.cruise=false;flight.throttle=0;notify(expeditionOrders()[0]);return true}
  if(home?.marked&&!home.open&&expeditionState().phase==='start'&&e.kind==='lane'&&e===greyhavenEscortRing(false)){
   if(!inInteractionRange(e,flight.pos))return false;
   flight.auto=null;flight.cruise=false;flight.throttle=0;
@@ -1032,7 +1040,10 @@ function moveExpedition(e,dt){
   const entry=resolveEscortLane(e.pendingLane);
   const exit=entry&&getE(entry.gridRings?.[e.pendingLane.exitIndex]);
   const mouth=entry?.texasRing&&exit?texasLaneBore(entry,V.sub(exit.pos,entry.pos)):entry?.pos;
-  if(entry&&(!entry.texasRing||!laneOffline(entry))&&dist(e.pos,mouth)>140){steerPatrol(e,mouth,525,dt);return true}
+  if(entry&&(!entry.texasRing||!laneOffline(entry))&&dist(e.pos,mouth)>140){
+   const aim=s.homeFlight&&entry.gridRings?greyhavenWingMouth(e,entry,getE(entry.gridRings[0])):mouth;
+   steerPatrol(e,aim,525,dt);return true;
+  }
   delete e.pendingLane;if(entry&&startNpcLane(e,entry,exit))return true;
  }
  if(step()?.sphere)return moveSphereShip(e,dt);
@@ -1070,6 +1081,10 @@ function moveExpedition(e,dt){
    updateDefenseBattery(e,victim,dt);
   }return true;
  }
+ // At Greyhaven a leading wingman would cross the ring housing
+ // before the pilot had even requested coupling. Trail in the same
+ // quadrant as Kade's assigned lane, including on an emergency rejoin.
+ if(s.homeFlight&&role==='kade'){followWingSlot(e,dt,[24,16,-70]);return true}
  if(role==='senet'){followWingSlot(e,dt,[-100,30,-130]);return true}
  if(role.startsWith('defector')&&s.phase==='guide'){
   const hole=expeditionPortal('hole','Leeds'),slot=role==='defector0'?80:-80;
@@ -1340,9 +1355,9 @@ function expeditionOrders(){
  if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Couple to the marked jump hole.':expeditionHostiles().length+' hostile contacts'];
  if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',intercept:'Hold with Senet while Voll approaches the Margravine.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];
  if(s.homeFlight){
-  if(s.phase==='orbit')return ['Approach Greyhaven’s planetary docking ring.','Listen to Senet and Kade before requesting clearance.'];
+  if(s.phase==='orbit')return ['Hold for clearance.','Wait for Senet and Kade.'];
   if(!s.homeFlight.marked)return ['Rejoin the freighter at the survey hole.','Listen to Kade and Captain Voll.'];
-  return [s.homeFlight.open?'Enter relay three for Greyhaven.':'Fly to relay three with Senet and Kade.',s.homeFlight.open?'Couple to the planet-bound side of the lane.':'Kade will clear the lane on approach.'];
+  return greyhavenRecoveryOrders(false)||[s.homeFlight.open?'Enter relay three for Greyhaven.':'Fly to relay three with Senet and Kade.',s.homeFlight.open?'Couple to the planet-bound side of the lane.':'Kade will clear the lane on approach.'];
  }
  return ['Take the Greyhaven approach lane.',e?.name||'Stay with Senet and Kade.'];
 }

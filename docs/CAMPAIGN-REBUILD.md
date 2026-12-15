@@ -2,6 +2,95 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## An address between ships
+
+[Box 27](BROWSER-QA.md#box-27) starts with a signature from a dead woman. Nell Arco brought the chairs to Bess’s funeral. Her son Dav cut thirty keys to Bess’s box. Follow actual mail before deciding whether to broadcast the arrival of each bag or let each worker hold a private key. Ask why Nell cut the bell wire or how Dav missed six months of letters. Each has good reasons to choose differently. The pilot pays for the parts and escorts the reply. The choice affects both bars and what crews leave for future deliveries.
+
+## The night watch
+
+[Play Night bread](BROWSER-QA.md#night-bread) in Free Flight or after the campaign. The exchange runs even if Rook never meets Kit. Her story starts with thirteen people and one heel of bread. Eli remembers how she gave him his first apron. Let the player solve the supply problem by shopping at the source or following a shipment and buying part of it at the receiving port. Both cooks remember who got the first trays. Check that a return flight to an earlier stop carries different goods and a different reason to visit.
+
+## A lift of her own
+
+[Fly the witness run](BROWSER-QA.md#a-lift-of-her-own). A father can teach his daughter the job and still be the wrong person to sign her papers. Let Rook ask Pia what each post would mean to her before choosing. The first signature can come from a cargo run the player took before meeting either of them. The second comes from following that same vessel back with its new load. The two receipts remain in the witness book after the freight desk rotates.
+
+Uli will explain a mistaken tally and let the player try again. The lasting consequence is where Pia works. A later landing brings a new person to an existing room, with a different first story at each post, a place in the address book and her own work to offer. Mo remembers the choice at home.
+
+## The second seat
+
+[Play the recovery](BROWSER-QA.md#the-second-seat). The test for this story was whether the person on a routine warrant could come back with a problem only Rook could help solve. Keep the posting, the conversation, the abandoned ship and the return visit connected through the pilot save. The receipt clears the driver, yet the ship remains where the driver left it. Carry the actual location, hull condition and paint forward. A past verdict without coordinates cannot supply a believable wreck.
+
+Give the player time to ask the passenger a question during the trip. Make the answer matter in the next scene. The player who heard about the ticket punch knows why the driver stops for a toolbox. Either decision still lets the driver get home. The job changes the destination and the life the driver leads after landing. The punch changes a different person’s recollection. Verify both independently through saves, the final payment and another visit to the counter. Keep visual and performance review separate from that logic check.
+
+## One hook
+
+[Wynn at the bread oven](http://127.0.0.1:8942/brass-432/review-starts.html?start=counter) · [Cedar Crossing pit office](http://127.0.0.1:8942/brass-432/review-starts.html?start=office) · [Inspect the brass check](http://127.0.0.1:8942/brass-432/review-starts.html?start=brass) · [Hand it in](http://127.0.0.1:8942/brass-432/review-starts.html?start=receipt)
+
+Filing adds the check to Rook’s notebook. Both enamel strips carry the times the player picked. The shaft is stamped under them. Turn it over to find the station mark. Once Wynn has it, Rook keeps a study of the check. The next arrival adds Evi’s letter to the entry. The letter mentions the boots or the two envelopes, according to the contract.
+
+Greyhaven, after Tobin’s shop. Settle **Eight breakfasts** and ask the baker what became of the people who ate them. Wynn remembers who paid and asks Rook to get Evi and Sol onto the same mine cage. Pick up both applications. A personal job for one of the quay regulars can get them a signed reference and full wages from their first shift. Without a reference, the workers can still take a week on trial pay. In free flight or after the campaign, a successful personal job opens a version about two apprentices.
+
+Fly to Cedar Crossing Station. The wiring and glass lists use station time, including midnight. Evi needs ten minutes on the circuit before Sol signs on. The pit clerk checks the shaft and interval separately. Selections survive Continue. Until filing, the pilot can still return for a reference. Bring the brass check back to Wynn and visit again after leaving port for the letter. Tobin’s post, the address book and the pilot’s paid work stay independent. The log offers a chart shortcut in independent flight.
+
+### Two whites
+
+The people in the breakfast queue get a chance to make something Rook can actually fly with. After the first letter, collect Sol’s parcel on the landing deck of Battleship Wager. Evi thinks the turn lights will give a pilot more warning. Sol thinks pilots will steer into the glass. Either the story race or a later open heat can settle their disagreement. There is no extra rank requirement, race purse or compulsory diversion.
+
+Look for the two white inserts on the amber frame. They mark the side nearest the next bend as seen from the previous gate. Stay near the centre of the opening. After three valid crossings on one attempt, read the offsets in the pilot log. Send a recommendation from there or the Wager. The lights stay or come off as requested. On a later visit to Greyhaven, check the bread book. Sol describes what the pair did with the lights underground, and remembers the first pay packet.
+
+For a repeatable check, run `node scripts/play/two-whites.mjs /tmp/rook-whites` with a new directory. The fixture stages a Free Flight pilot with the earlier letter and lines up at the grid. Stick input at 120 Hz takes over from rest. Continue after gate one, compare the signed offsets on gate three and restore the pilot after sending. The two circuits need separate geometry checks. Looking along a gate’s own normal once put the lamps on the wrong side at the start. Check the bearing through the centre from the previous gate, both physical lenses, the wire outlines over the sill and a clear finish with no extra cue.
+
+### The slag run
+
+Winning against Denny in the story opens both races on the Wager concourse. In Free Flight, take the Founders berth and win the short race first. File the timing card in Dispatch to collect 4,200 credits and qualify. Either way, the second race is open to a pilot who returns with a different ship or changes difficulty. Records stay separate by port, course and difficulty.
+
+The short course caps both ships at 300 m/s. The flag is back at the opening frame. The 36.83 km slag run pays 6,300 credits and gives Rook the full cruise drive. Use Go To on the timing grid, let the helm line up and wait for the start. Charge cruise, aim through the amber ring and look through it for blue. Brake before the tight turns. There are 22 different gates on this route. A pilot must beat Hollis as well as each thirty-second gate clock. Keep the range cold and clear of the other ship. A failed attempt sends both pilots back to the grid. The timing instrument compares each fifth gate with the same crossing on the fastest filed lap.
+
+For a repeatable flight check, first create the Two whites saves above. Run `node scripts/play/slag-run.mjs /tmp/rook-whites/entry.json /tmp/rook-slag` with a fresh output directory. The pilot begins on the landing deck before fitting the lamps. The script advances through the launch and docking films, resumes each Go To approach from a save, steers the races at 60 Hz and requests docking after each flag. It sends the keep recommendation from the log and files both results. Check both the actual piloting and the receipts. The finish is interpolated at the plane of each flag.
+
+### The letter home
+
+In flight, find **One hook** in the pilot log. Evi’s invitation points to the Wager. A lamp recommendation changes the destination to Greyhaven. Select the route button there and use the chart to dock. Repeat after each crossing. The next leg uses a discovered shortcut if available. The public gates work even if the local jump hole has never been seen. These are optional directions while flying independently. They do not replace an active contract.
+
+To test both versions, follow the slag run check with these two commands. Each flight starts with the saved pilot at the Wager, resumes from a save on the way out, flies the actual lanes and crossings and advances through docking and launch films. Neither pilot gets a letter before landing. Both reload in Greyhaven before seeing Wynn.
+
+```sh
+node scripts/play/quay-return.mjs /tmp/rook-slag/both.json /tmp/rook-keep
+node scripts/play/quay-return.mjs /tmp/rook-slag/founders-card.json /tmp/rook-strip
+```
+
+The second pilot branches before filing the first win. Sol remembers the last car when the lamps come off and the first cage up when they stay. Look for the original letter under his reply and the same two letters on the brass check in the notebook.
+
+For the shortcut, run `node scripts/play/quay-return.mjs /tmp/rook-slag/both.json /tmp/rook-survey survey`. The script places an ordinary waypoint 380 m short of the hidden passage. It checks that the log initially selects a gate, flies the approach and waits for the scanner to register the hole. After discovery the pilot uses the same chart action and reaches home in one crossing. On the test ship this took 145 simulated seconds including the search, against 264 for the public route.
+
+## The sixth fare
+
+[At the arrivals bar](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stub) · [Examine the ticket](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=pencil) · [Back at Copper Reach](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=stubsigned)
+
+After counting the cups at Willow Reach, send the corrected count for a relief fare. Kade still has to ask what Rook is willing to pass on. Keep the escort offer open and visit the arrivals bar at Hearth. Someone has wound the ticket round the handle of a cup. Look at the name line and turn the paper over.
+
+Reading the back adds the passenger’s words to Rook’s notebook. Keep the ticket under **Pilot log → Notebook → Artifacts**. What Rook told Kade, whether he signed his statement and what he knows about the passenger stay separate. A pilot who collected the stub before this change can open it in the notebook without returning to Hearth.
+
+## Small change
+
+[Look under the weights](http://127.0.0.1:8942/ember-f378/review-starts.html?start=change) · [Resume a weighing](http://127.0.0.1:8942/ember-f378/review-starts.html?start=rolls)
+
+When Rook leaves the count with Ista, the ward can get the sixth passenger home without giving the relief office a list. Return to the bar at Willow Reach. Someone has tucked a note under one of the weights. Recall the promise from the crossing. It works whether Milo made it home or Ista kept his packet.
+
+The ward pooled its ferry tokens. The cashier refuses a broken seal. Use Ista’s balance to weigh the roll, account for the paper and decide what to do with the change. Check the Hearth arrivals bar for a letter. The result stays in the notebook beside the balance and in the pilot log under The night lighter.
+
+Kade will hold a place on the escort roster. Decline the contract at Copper Reach and [take a shipment home](http://127.0.0.1:8942/ember-f378/review-starts.html?start=mailrun). Launch and use **Controls → Nav → Mail · Chart**. Choose **Best path + jump**. After transit, use the same shortcut and **Best path + dock**. The pilot log also leads to the chart. Opening an address leaves the helm alone. The existing clearance rules still apply.
+
+Read [the passenger’s envelope](http://127.0.0.1:8942/ember-f378/review-starts.html?start=spoon) or [the boy’s reply](http://127.0.0.1:8942/ember-f378/review-starts.html?start=penny) in the Hearth arrivals bar. Both pilots flew here from Copper Reach and sold oxygen. [Launch from Hearth](http://127.0.0.1:8942/ember-f378/review-starts.html?start=return) and use **Kade · Chart** to get back. In the bar ask for the contract again and choose **Review the escort contract**. The relief office route still leads through the stub and Strider’s drawing.
+
+## The flyleaf
+
+At Hearth in chapter eleven, Rook can write to Strider’s daughter. His answer is still on the blue carbon in the log. At the next port away from Hearth, the printer sends a proof to the concourse. Rook can leave it there, take it aboard to read later or open it at the counter. This also works for a pilot returning to a completed campaign with the letter already sent.
+
+The other side of the sheet belongs to the daughter. The picture inside the cap, the slow kitchen clock and the two memories from the third eyelet each give her something different to tell Rook. On a ship a luggage label has a weight on it. At home a child can draw a dog on the same label. Only the two pages together explain how much her dog weighed.
+
+Turn the proof by hand or use **Turn the proof over**. At any port, send the binder one suggestion about whose page to read first. Land somewhere else to get her account of the reading. Each order changes what happens in the room and which page faces out under **Notebook → Artifacts**. The book, original letter and note all stay with the pilot. No deadline, payment or chapter advance is attached to the correspondence.
+
 ## The last cup
 
 The passenger list reaches the mess before Rook signs for the recovery flight. When all three boats make it, the families pay for a round. Pella’s nephew leaves two extra holes in the coffee ticket. If the Silver Harbor clinic confirmed Pella’s rescue, she scratches the names into it with her key. In the other documented cases the night desk sends the coffee. Missing or inconsistent boat records keep the earlier conversation.
@@ -21,6 +110,10 @@ The player chooses whether to give the teacher a quiet conversation with Mina or
 The [two flown variants](BROWSER-QA.md#the-school-line) are original conversations for the Rook Meridian cast. Old pilots who never saw the ticket or the register continue directly to the briefing.
 
 ## The crossing and Boiler Court
+
+The Choir learns where Rook was. Once the marked ship comes within 900 m it sends a note back to that spot. The first return usually misses on the approach. A pilot who parks there for the fight has 4.6 seconds to move 165 m in any direction. Crossing the boundary and coming back too soon still counts as being caught. The mark and its clock survive a reload. Losing the source ends the effect.
+
+At Hearth, Kade uses a glass and the wet ring it leaves to show Rook what she saw. Getting caught once takes precedence over earlier escapes. This is a detail in Rook’s log. An older pilot who never heard the echo keeps the original entry.
 
 On the run to the gate, Ward needs time to finish giving the order. The radio starts at 10.5 km. Keep the sighting at 6.5 km, contact at 2.5 km and the two seconds before the mark appears. The screening pairs break up the patrol. Ward then rejoins the reserve bombers while Rook clears the marked ship. Kade helps if Rook falls below half hull. Check both a quick arrival and a damaged arrival before tuning this again.
 
@@ -422,6 +515,12 @@ Use the **berth-paid** save made by the second command above. The last save afte
 
 ### Milo’s clearance and the weigh house
 
+[Fly from the gate](http://127.0.0.1:8942/sunward-4afb/review-starts.html?start=rell) · [Join the open channel](http://127.0.0.1:8942/sunward-4afb/review-starts.html?start=permit) · [Meet Milo in the bar](http://127.0.0.1:8942/sunward-4afb/review-starts.html?start=live) · [Open his packet](http://127.0.0.1:8942/sunward-4afb/review-starts.html?start=packet)
+
+The gate start is a local chapter two review pilot. The second start is a save made during Milo’s plea. Rook arrives a little ahead of the lighter. Answering the hail brings Milo past the canopy, then the helm keeps station off his starboard quarter. Watch for the patrol behind him. As Milo turns back, Rook backs away and the distance steadies near 85 m. The old follow marker returns if you break formation.
+
+The starboard receiver counts down during Milo’s plea and the two seconds of open channel that follow. Saving during the reply preserves the clock and the position in his recording. If you drift out of range with a sealed copy you can keep it private or rejoin to relay it. The patrol will act even if you never choose. The private copy and the control receipt lead to different conversations at Willow Reach.
+
 The [crossing and canteen comparison](#copper-reach-to-the-willard-distress-call) raises two questions for Rook. Will he risk being identified as a survivor to help a stranger? What can he tell Kade without giving away everyone on the boat? Keep the consequences separate from signing the paid escort.
 
 On the civilian channel choose **Fly alongside Milo**. Stay within 230 m for six uninterrupted seconds. A break in range resets an incomplete copy. When Milo answers Shear, relay the completed clearance from inside that radius. Traffic control can vouch for his ship without seeing a single passenger name. The three patrol ships leave. Keeping the copy aboard or missing the transmission leaves the interception unresolved and the patrol can still destroy his lighter. The civilian route pays no bounty. The pilot log distinguishes the private permit from a witnessed clearance.
@@ -447,11 +546,27 @@ node scripts/play/campaign-driver.mjs --from dist/review/roster-signed/checkpoin
 
 ### Reading the freight before Pale Reach
 
+[Departure](http://127.0.0.1:8942/escort-f385/review-starts.html?start=brief) · [Meet Alder](http://127.0.0.1:8942/escort-f385/review-starts.html?start=alder) · [Depot](http://127.0.0.1:8942/escort-f385/review-starts.html?start=cover) · [Last buoy](http://127.0.0.1:8942/escort-f385/review-starts.html?start=pale) · [Freight desk](http://127.0.0.1:8942/escort-f385/review-starts.html?start=desk)
+
+These local pilots come from the two sealed rolls. At Copper Reach, choose **Launch** to read the route. Dock with ring 42 and ride through ring 51. When the transponders appear, open **Controls → Nav → Convoy roster**. Pick Alder and **Form up**. The lead ship waits if you fall behind. You can also fly on Iona’s wing. The bridge readings show hull remaining and distance. Within 700 m of Iona, the middle switch on the roster lets you file her scan without breaking formation.
+
+At the [depot](http://127.0.0.1:8942/fare-5afc/review-starts.html?start=publicfight), pick a transport on the roster. **Call cover** sends Kade to its aid. When the relief flight arrives, Linden Lead and Three defend that bridge while Two watches the other carrier. Three looks for an attacker its partners missed. **Split cover** returns Kade to Iona, Lead and Two to Alder and Three to Rook. The numbered **Mark** switch selects the raider the chosen bridge reports and closes the console. You keep control of the helm. **Nav → Objective** follows reports from both bridges. A transport hit by the player may refuse formation. Try the other bridge. Losing Alder returns you to a checkpoint. Losing Iona changes the conversation at the desk.
+
 The Sable Passage pilots protect more than a destination. Iona wants a record of what was actually on her first command. Find **Orders** on the left display. Close to her ship and choose **Scan Iona’s cargo** between the rendezvous and the ambush, or on the way out if she survives. This reads the actual manifest and keeps Alder selected for formation. A scan of Alder alone cannot serve as Iona’s receipt.
 
-In the ambush, watch the hull readings and the carrier reporting the threat. **N** selects the reported raider. The marker can move while Rook finishes a pass. It leaves his selected contact alone. The first replay chasing a distant contact lost Alder four times. Staying with the carriers let both through. Shots crossing a friendly hull still count as damage. The flight computer distinguishes shots aimed at the raiders from an attack on an escort.
+In the ambush, watch the hull readings and the carrier reporting the threat. **N** selects the reported raider. **R** selects the closest hostile ship. With an attacker marked, use **F4** or **Break away** in Nav to leave formation and keep the mark. The first replay chasing a distant contact lost Alder four times. Staying with the carriers let both through.
 
-Request a berth when Kade identifies the convoy. The station clears traffic in order. The time on Orders is for the ship currently moving through the corridor. Rook’s request stays in the queue. At the freight desk compare countersigning the instrument reading with taking the captain’s own account. Both choices are available from the same scanned arrival. Check who answers if Iona is lost.
+During a radio call the center instrument has separate **Alder** and **Iona** switches. Tap a name to open the convoy roster with that bridge selected. **Call cover** sends Kade to that side. A diamond marks the covered bridge. Choose **Mark** to select the attacker the bridge reports. Amber means 80% hull or less. Red means 30% or less. A failing bridge gets the next quiet gap once help is on its way.
+
+If Alder, Kade or Rook goes down at the depot, drag through the [flight recorder](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=tape). The dotted line marks the first time the largest number of raiders closed within 650 m of the carriers they were attacking in the recorded minute. The review button takes you there. Retry from the approach with the escort split or send cover to one bridge. The game restores the checkpoint’s supplies and formation. Losing Iona alone still lets you continue with the surviving crew.
+
+A shot crossing a friendly hull can cause damage. A direct hit also closes that bridge’s formation slot. Open **Nav → Convoy roster** and check the other carrier. If both refuse, you can still follow manually. Once Kade calls the station, asking for a berth takes you in with a willing captain or independently if neither will have you. The captains still deliver their cargo.
+
+Request a berth when Kade identifies the convoy. Use **Nav → Objective → Dock** or **N** and **F3**. That reserves a place after the carriers and Kade, ahead of returning patrols. The time on Orders is for the ship currently moving through the corridor. Continue preserves your place. Free flight gives it up. At the freight desk compare countersigning the instrument reading with taking the captain’s own account. Both choices are available from the same scanned arrival. Check who answers if Iona is lost.
+
+After the statement, check the freight desk in the bar. A surviving captain can accept Rook back into formation even when his fire crossed the ship. The damage slip takes account of the saved hits as well as a direct refusal. Sign the station report or pull out the carbon and write privately to the crew.
+
+If Alder called out a venting freight deck and both ships made it, Iona has a separate time card. Her two winch hands missed the ferry waiting to take a tow. Witness the time they worked or ask the captains to cover their next watch. The crew gets the benefit either way. Rook’s pay and the cargo record stay the same. Both decisions leave traces on the [green sheet](POSTGAME-PORTS.md#the-green-sheet) after the campaign.
 
 Append `--scan-iona --freight-desk read` to a fresh `--sable-escort` flight. For the other answer, reload its `checkpoints/berth.json` using `--sable-escort --freight-desk listen` and a different output directory. Check the receipt in the log. Verify Kade’s corresponding acknowledgement on relaunch separately.
 
@@ -730,7 +845,11 @@ At Copper Reach, Strider remembers a pair of shoes his sister took off a passeng
 
 Give the drawing to Strider or take his pencil and keep it. The offer of a berth follows either choice. Leaving the table saves the last mark. Putting down the pencil skips the drawing and preserves the old branch. Keep the passage statement, the disclosure to Kade, relief fare and the crew offer independent.
 
-At Hearth’s arrivals bar, open the ticket stub first if Rook paid the fare and sent the sketch. Listen for the green cord. Send the drawing without paying and look for the blue umbrella instead. Keep the drawing private and the clerk has no reply. In Chapter Eleven, a pilot who finished the drawing can write about the umbrellas in the daughter’s book. Rook remembers either the queue or the borrowed pencil. Test the earned letter with `--greyfin-letter eyelet` from an unanswered letter in Concord. Check both older memories on a save that skipped the drawing.
+Rook remembers what he has actually handled. If he collected the stub at Hearth, he remembers the cup. On a private passage he recalls the spoon or the rubbing only after he opens the letter. These change his line at the table without changing the notice, the signature on the statement or his answer to Strider.
+
+Use **Examine the drawing** in the pilot log or the notebook’s Artifacts tab. The pencil lines are the ones on Strider’s table. Rook keeps the drawing or takes a carbon with a message from Strider. Turn it over to transcribe the message. After the reply, the same entry holds a new sheet with a fresh message to find. The clerk threads the owner’s sample through the torn eyelet only after checking his claim.
+
+At Hearth’s arrivals bar, open the ticket stub or private envelope first if Rook arranged passage and sent the sketch. Listen for the green cord. Send the drawing without arranging passage and look for the blue umbrella instead. Keep the drawing private and the clerk has no reply. In Chapter Eleven, a pilot who finished the drawing can write about the umbrellas in the daughter’s book. Rook remembers either the queue or the borrowed pencil. Test the earned letter with `--greyfin-letter eyelet` from an unanswered letter in Concord. Check both older memories on a save that skipped the drawing.
 
 ### The brass hooks
 
@@ -796,7 +915,7 @@ Kade’s payment and the rescued ships persist beyond the report. At Pale Reach,
 2. Use the plotted fix to reach Suit 16. Tractor the pod and check the rescue cradle on the manifest. The occupied cradle leaves the freight hold available. A saved tow should resume at its actual position.
 3. Dock at Pale Reach. Try filing the printed name, then cut the stitches. Check the payment of 4,600 credits, the family call on the receipt and the entry in the pilot log. A diversion to another station allows a handoff to local medics without payment. Both outcomes close this search. [Recovery and reload checks](../tests/pale-search.test.mjs)
 
-For a real-input replay, give the [campaign driver](../scripts/play/campaign-driver.mjs) a fresh output directory and an earned relief checkpoint. Use `--chapters 3-4 --pale-relief wing --watch-copy control` or `--chapters 3-4 --pale-relief ahead --watch-copy yard`. Either pilot can choose either copy. Pass the resulting `serviced.json` to `--chapters 4 --pale-search`. Inspect `infirmary.json` and the remaining independent income requirement. Leave enough time to review the ledger, equipment costs and the next contract before judging the interval. The family exchange is written. Spoken performance and human pacing still need review.
+For a real-input replay, give the [campaign driver](../scripts/play/campaign-driver.mjs) a fresh output directory and an earned relief checkpoint. Use `--chapters 3-4 --pale-relief wing --watch-copy control` or `--chapters 3-4 --pale-relief ahead --watch-copy yard`. Either pilot can choose either copy. Pass the resulting `serviced.json` to `--chapters 4 --pale-search`. Inspect `infirmary.json` and the remaining independent income requirement. Leave enough time to review the ledger, equipment costs and the next contract before judging the interval. Mina’s call and Jori’s reply are [recorded](VOICE-PRODUCTION.md#mina-and-jori-olt). The valve rhythm heard on the search becomes the pattern Rook can teach the receiver at Hearth. Jori’s opening depends on the ferry, and tuning preserves that recording for later. [Both flights](BROWSER-QA.md#a-borrowed-suit) reached Hearth. Review the interval by ear and by hand.
 
 The two serviced pilots still needed a net gain of 7,000 credits. The rescue leaves 2,400 to earn. On a board with a local clock survey, run `--chapters 4 --pale-work` from `infirmary.json`. The replay checks the displayed frequencies, releases the timing recorder, tractors it aboard and asks who signed the conflicting clearances. It never sets the pilot’s rank. At the original trial’s payout of 2,950, the pilot exceeded the threshold by 550 credits. A different board, sale or equipment bill can change what the pilot needs. For the return leg use `--chapters 4 --hearth-ledger` from `rank-seven.json`. Wait for Kade’s call, plot the local course in each system and read the casualty roll through the private flight plan.
 
@@ -1104,8 +1223,24 @@ To replay both paths use independent Free Flight exports at the university with 
 
 ```sh
 AMBER_PILOT=/path/to/first.json CLASS_FLIGHT=1 CLASS_QUESTION=before node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 1440 --height 900 --max-seconds 820 --output dist/review/class-before
-AMBER_PILOT=/path/to/second.json CLASS_FLIGHT=1 CLASS_QUESTION=after node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 390 --height 844 --max-seconds 820 --output dist/review/class-after
+AMBER_PILOT=/path/to/second.json CLASS_FLIGHT=1 CLASS_QUESTION=after ROOK_PHONE=1 node scripts/play-driver.mjs --scenario scripts/play/night-class.mjs --width 844 --height 390 --max-seconds 820 --output dist/review/class-after
 ```
+
+#### The seventh paper
+
+Ruth once let herself into a classroom with a cleaner’s key. After **One light less**, ask her about an extra answer sheet. Each of the six regulars has a different part of the story. Follow the signal with Asta or Arlo, the mail bag with Mai or Solly, and the laundry with Lo or Neri. A regular who distrusts Rook can refuse. Check the broker or return on another shift. Rook keeps each account in the pilot log. Asking both members of one pair never supplies a missing lead.
+
+The anonymous student is a group of six hospital cleaners working in shifts. Choose whether Ruth should teach over the radio or send a lesson by post. Fly to **Amber Crossing Command** and use the duty board on the concourse. A live lesson needs a common break. A mailed lesson needs the three individual handovers in order. The pilot can leave after one stamp and finish the route later. Fly home and hear what happened from Ruth. Her contact entry preserves both the astronomy result and the new ending. This runs alongside a signed contract. [Flight checks and temporary pilots](BROWSER-QA.md#the-seventh-paper)
+
+#### Two bells
+
+Kade’s remark about a woman looking for her son’s bicycle outside Quill’s laboratory now leads back to the university counter. During the rank interval Ruth has seen the pump. If Rook asks Kade to wait, Ruth knows the mother’s description. The six guests saw the evacuation from different places. Ask someone willing to talk, compare the account with Ruth’s and pick a collection ticket. A wrong guess gets a reply from lost property. Asking Ruth to pass on the correct ticket changes what she tells Rook on a visit after the evacuation at Wick Sound. If Rook began the search and left it unfinished, Ruth remembers an auction instead.
+
+Use **Talk to the regulars** on the concourse to reach the counter while Kade waits. The main **Bar** entrance still goes to Kade on a fresh visit. Continue, the news terminal and the job board keep an existing group together. **Join Kade at the table** starts or resumes the interview. On either path through Voss’s questions the counter remains open before launch. Ruth remembers the gloves or the licence hearing. The lead uses no contract slot, credits or cargo. Free Flight keeps its own night school.
+
+**Pilot log → Two bells** keeps the accounts you heard even as newer events fill the flight history. Ruth’s address book entry keeps the outcome alongside her night school notes. The log shows a chart link during independent flight after the rescue. It selects a known crossing or the university, subject to normal clearance. The player decides whether to take the trip.
+
+Both replies unlock **The boy’s bicycle bells** under Artifacts. Rook draws the handlebar from Ruth’s account. The family keeps the bicycle. Choose **Hear Ruth** for the demonstration, **Hello** to strike the left bell or **Clear the way** to strike both. The two thumb paddles pivot independently and the larger brass bell sounds lower.
 
 #### The table at Scholar’s Reach
 
@@ -1575,6 +1710,12 @@ In Sinatar’s second recorded session, the station approach becomes a marked in
 Rook hears the two arrival calls, five en-route calls and three approach calls. The station hails inside 2 km. Quill’s transmission creates the recovery point. Kade’s clearance releases his ship into the physical dock. A pilot can queue, cancel and request another approach. The surveyed system has ten mining channel lamps, fourteen working relays, four mineral fields and three volatile oxygen pockets. The water, oxygen and hydrocarbon commodities can be mined. Quill’s relay has a tracking dish, pressure tanks, receiving platforms and an openable shutter. [Original approach triggers](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M07/m07.ini#L2230-L2325) · [Drift-29 field survey](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini)
 
 After launch, the convoy flies about 20.1 km to Krell’s transmitted fix. Tobin takes the Drift-31 system gate. Quill’s reply and Shear’s countersign depend on the photograph or field reading. The contact at 17 km precedes the 3 km reflection. Inside 500 m, Senet’s last transmission releases the flagship. At two seconds its first cruiser and gunboat appear. A cruiser and three fighters follow at four seconds, a gunboat at nine, and the last cruiser and three fighters at fourteen. Four pilots make the initial Shear run. One reserve can reinforce a surviving flight. Each round leaves a visible rail and has to reach the battleship before its port-side hit can open the fight. The scientists escape via both fixes. The rendezvous requires the lead escort within 5 km of Quill and then Rook within 1 km. Shear clears the Drift-23 hole after a separate 2 km hail. The original formations, radio timing and ship groups are documented in the [fleet encounter](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/M07/m07.ini#L2401-L2930) and [formation offsets](https://github.com/Makeshift/freelancer_binis/blob/master/fl_release/DATA/MISSIONS/formations.ini#L135-L156).
+
+On a return to Drift-23 in independent flight, the unfinished relay marks a working freight route. Glass Finch and Salt Bird carry supplies to the two Beryl Works rigs. A pilot can join either carrier from the shift board, scan both consignments and return with a signed record. This traffic stays out of the chapter’s convoy and timed dialogue. See [Drift-23 beryllium transfer](POSTGAME-PORTS.md#drift-23-beryllium-transfer).
+
+Amber Hollow receives machinery from Bearing West and parts from Copper Kite. Rook can watch either crew unload, obtain a signed receipt and see ore in the same hold on the way back. [Five other services](POSTGAME-PORTS.md#following-local-traffic) call at Indigo Gate and Verdant Gate. The local crews and competing salvage skiffs enter independent flight after the story. They leave the scripted crossing alone.
+
+The unfinished line also supplies a reason to revisit the Milk Run. In [The relief hand](POSTGAME-PORTS.md#the-relief-hand), Dessa recognises two returned flasks as evidence of an unlisted driver. Rook can follow a trail from the water rack to the third coupling, decide whether to pursue a second witness and read the family’s reply after settlement. The optional job preserves the existing wreck and leaves the chapter’s order and timing intact.
 
 The photograph and the shop key reappear in later dialogue. After the ferry meeting, the player can go back to Tobin, Anja at the relay, and the two scientists. Anja can send a voice spool to Quill. Visiting the scientists before sending it leaves a later visit available. Senet’s letter and Tobin’s Sunday dinners have different dialogue according to the pilot’s earlier answers.
 

@@ -66,7 +66,7 @@ function meridianResidentRoomFor(port){
   case 'Newark Station':
    location={id:'li01_08_base',horizon:'art/sky-liberty.webp',windowStyle:'waystation-gallery',vista:'Meridian space beyond the claims office gallery',cast:waystationCast,reports:waystationReports,fixes:waystationFixes,lines:waystationLines};break;
   case 'Fort Bush':
-   location={id:'li01_11_base',horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'The Meridian patrol lanes through the watch-house windows',cast:juniperWatchCast,reports:juniperWatchReports,fixes:juniperWatchFixes,lines:{...waystationLines,...juniperWatchLines}};break;
+   location={id:'li01_11_base',aside:chairAside,horizon:'art/sky-liberty.webp',windowStyle:'cobalt-mess',vista:'The Meridian patrol lanes through the watch-house windows',cast:juniperWatchCast,reports:juniperWatchReports,fixes:juniperWatchFixes,lines:{...waystationLines,...juniperWatchLines}};break;
   case 'Rochester Base':
    location={id:'li01_13_base',cast:cedarSalvageCast,reports:cedarSalvageReports,fixes:cedarSalvageFixes,rumorPorts:cedarSalvageRumorPorts,lines:{...waystationLines,...juniperWatchLines,...cedarSalvageLines}};break;
   default:return null;

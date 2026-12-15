@@ -174,6 +174,7 @@ function collectCourier(e){
  if(courierPickupBlock(e))return;
  const s=p.mission.courier;
  observeContact(e,'Tractor recovery');e.dead=true;s.aboard=true;s.release=null;s.elapsed=0;delete s.packetMotion;
+ if(p.mission.def.chairPayroll)startChairRun(true);
  sound('tractor');log(courierJobs[s.variant].item+' · seal '+s.seal+' loaded');progressStage();
 }
 function damageCourierPacket(e,damage){
@@ -259,6 +260,7 @@ function updateCourier(dt){
 function courierDeskReady(){return !!p.mission?.courier?.aboard&&step()?.courierReceipt&&p.port===step().targetName&&p.system===p.mission.system}
 function courierDeskBody(){
  const s=p.mission.courier,job=courierJobs[s.variant],amount=num(p.mission.def.reward)+' cr';
+ if(p.mission.def.chairPayroll)return chairPayDesk(s);
  const options=s.variant===0?[0,47,193].map(offset=>'F-'+(1000+(Number(s.counterfoil.slice(2))-1000+offset)%9000)):[];
  if(options.length)options.push(...options.splice(0,s.seal%3));
  const receipts=s.variant===0?options.map(code=>button('File '+code,'courierdesk:'+code,'smallBtn')).join(''):button('Sign for '+job.item.toLowerCase(),'courierdesk:sign','act primary');
@@ -269,7 +271,9 @@ function courierDeskAction(action){
  const s=p.mission.courier;
  if(action==='call'){s.called=true;stationPage('dispatch');courierCall(['payroll','clinic','hearing'][s.variant]);save();return}
  if(!s.called)return;
- if(s.variant===0?action!==s.counterfoil:action!=='sign'){notify('Counterfoil mismatch · check the entry from the freight relay');return}
+ if(p.mission.def.chairPayroll){
+  if(!p.chairRun||!cancelChairCharge(s,action))return;
+ }else if(s.variant===0?action!==s.counterfoil:action!=='sign'){notify('Counterfoil mismatch · check the entry from the freight relay');return}
  log(courierJobs[s.variant].recipient+' signed for '+courierJobs[s.variant].item+' · seal '+s.seal);progressStage();
 }
 function courierOrders(){

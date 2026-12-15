@@ -40,8 +40,8 @@ function warrantState(st){
 function warrantInDanger(){return ['inspect','engage','escape','drum'].includes(p?.mission?.warrant?.phase)&&step()?.kind==='boardWarrant'}
 function warrantActor(role){return world.find(e=>!e.dead&&e.warrantRole===role)}
 function regionalCommandHull(variant){
- const fleet=localProfile.hostileModels.filter(i=>U.ships[i]);
- const rating=i=>{const h=U.ships[i];return variant===1?h.speed+h.turn*10:variant===2?h.hull+h.shield+35*(h.turrets||0):h.hull+14*h.mounts};
+ const fleet=localProfile.hostileModels.filter(i=>hullForModel(i));
+ const rating=i=>{const h=hullForModel(i);return variant===1?h.speed+h.turn*10:variant===2?h.hull+h.shield+35*(h.turrets||0):h.hull+14*h.mounts};
  return fleet.sort((a,b)=>rating(b)-rating(a))[0];
 }
 function buildWarrant(st){

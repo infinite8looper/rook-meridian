@@ -287,11 +287,25 @@ function rememberCopperRide(){
  else delete m.copperRide;
 }
 function resumeCopperRide(){
- if(step()?.convoyStop&&p.mission.passage?.resumeDock){maneuver('dock',defenseStation());return}
+ if(step()?.convoyStop&&p.mission.passage?.resumeDock){
+  // enterFlight clears old requests after restorePaleTraffic has
+  // reassigned the tickets. Rejoin before checking a nearby corridor.
+  const port=defenseStation(),ticket=p.mission.passage.berthTicket;
+  if(Number.isFinite(ticket))reservePaleBerth(port,ticket);
+  maneuver('dock',port);return;
+ }
  const m=copperJourney()||(surveyedBorder()?p.mission:null);if(!m)return;
  if(surveyedBorder()&&m.passage?.pendingBerth){
-  if(m.passage.phase==='travel'&&m.passage.approachCall)maneuver('formation',passageShip('lead'));
+  if(m.passage.phase==='travel'&&m.passage.approachCall)followPassageBerth(defenseStation());
   flight.berthQueued=true;return;
+ }
+ if(passageWatch()&&m.passage.formationRole){
+  const leader=passageShip(m.passage.formationRole),selected=m.passage.selectedRole&&passageShip(m.passage.selectedRole);
+  if(convoyFormation(leader)){
+   maneuver('formation',leader);
+   if(convoySlot(selected)>=0)focusId=selected.id;
+   return;
+  }
  }
  const r=m.copperRide,c=m.copperCourse;
  const dest=c?.system===p.system&&world.find(e=>e.name===c.name);

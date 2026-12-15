@@ -149,7 +149,8 @@ function fractureRock(rock,good){
  if(rock.spireStone)(p.spireMined??={})[rock.spireStone]=true;
  if(rock.furnaceFragment&&rock.ore)releaseFurnaceDiamond(rock);
  else for(let i=0;i<(rock.ore??1);i++){
-  add('salvage',good+' fragment',V.add(rock.pos,[i*5,0,0]),{good,r:3,scale:2});
+  add('salvage',good+' fragment',V.add(rock.pos,[i*5,0,0]),{good,r:3,scale:2,
+   ...(rock.miningDrifter&&p.shiftClock&&!p.shiftClock.choice&&clockOpen()?{assaySource:rock.miningDrifter}:{})});
  }
  notify(rock.ore===0?'Rock fractured · no recoverable ore':'Ore released · B to tractor');
 }

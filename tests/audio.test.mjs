@@ -2,6 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
+test('two groups of three valve taps cannot overlap on repeated contact requests',()=>{
+ const {run,tones,advance}=audio(),before=tones.length;
+ const cue="AudioDeck.cue('suit-valve',0,{taps:[0,.22,.43,1.28,1.48,1.72]})";
+ run(cue);advance(1.7);run(cue);
+ assert.deepEqual(tones.slice(before).map(t=>Math.round(t.begin*1000)),
+  [8,80,228,300,438,510,1288,1360,1488,1560,1728,1800]);
+ advance(2);run(cue);
+ assert.equal(tones.length-before,24);
+});
+test('the platform duet adds the answering knock and bass part at the chosen pace',()=>{
+ const {run,tones,advance}=audio(),before=tones.length;
+ run("AudioDeck.cue('platform-reeds',0,{keys:[62,66],beat:.34,bass:[],knock:true})");
+ assert.deepEqual(tones.slice(before).map(t=>Math.round(t.begin*1000)),[5,325,337,665,677]);
+ advance(2);
+ const offset=tones.length;
+ run("AudioDeck.cue('platform-reeds',0,{keys:[62,66],beat:.46,bass:[50],knock:true})");
+ assert.deepEqual(tones.slice(offset).map(t=>Math.round((t.begin-tones[offset].begin)*1000)),[0,140,320,332,320,780,780,792]);
+});
+
 test('the Silver Harbor cylinder plays the recorded sequence at its mechanical cadence, including before samples load',()=>{
  const cue="AudioDeck.cue('yard-bell',0,{notes:[60,55,64]})";
  const {run,notes}=audio(true);run(cue);
@@ -349,4 +368,35 @@ test('Grebe’s short and long watch strokes use one bell with different damping
  run("AudioDeck.cue('watch-key',.25,{long:true})");
  assert.deepEqual(notes.map(n=>[n[0],n[3],n[4]]),[['glock',74,.175],['glock',74,.51]]);
  assert.ok(notes[0][6]<0&&notes[1][6]>0);
+});
+
+test('Oren’s glasses play two synchronized chimes and a three-mode rim at the recorded time',()=>{
+ const {run,tones}=audio(),before=tones.length;
+ run(`AudioDeck.cue('glass-song',0,{events:[{at:.2,pan:-.43,signal:true},{at:.2,pan:.43,signal:true},{at:1,pan:-.43,note:76}]})`);
+ const burst=tones.slice(before);
+ assert.deepEqual(burst.map(t=>Math.round(t.begin*1000)),[205,205,205,205,1005,1038,1005]);
+ const bus=burst[0].out.out.out;
+ assert.ok(bus.out&&burst.every(t=>t.out.out.out===bus));
+ run("AudioDeck.stopConversation()");
+});
+
+test('phone rotation pauses a recorded line in place until the game is both visible and landscape',()=>{
+ const {run,recorded}=audio();
+ run(`VoiceBank.clips[VoiceBank.key("The key","Onda")]="key.mp3";
+ AudioDeck.speak("The key","Onda");AudioDeck.holdForTurn(true)`);
+ recorded[0].currentTime=1.7;
+ run('document.hidden=true;document.visibilitychange();document.hidden=false;document.visibilitychange()');
+ assert.equal(recorded[0].paused,true);
+ assert.equal(recorded[0].plays,1);
+ run('AudioDeck.holdForTurn(false);AudioDeck.holdForTurn(false)');
+ assert.equal(recorded[0].plays,2);
+ assert.equal(recorded[0].currentTime,1.7);
+});
+
+test('the bicycle bells start with their two distinct hammer strikes',()=>{
+ const {run,tones}=audio(),before=tones.length;
+ run(`AudioDeck.cue('bicycle-bell',-.29,{kind:'brass',delay:.14});
+ AudioDeck.cue('bicycle-bell',.29,{kind:'teal',delay:.194})`);
+ assert.deepEqual(tones.slice(before).map(row=>Math.round(row.begin*1000)),
+  [145,145,145,145,199,199,199,199]);
 });

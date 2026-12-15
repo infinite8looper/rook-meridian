@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 498106,
+  "record": {
+    "key": "Pell Dain\nWe used to take statements in here. Half the witnesses gave us their breakfast orders too.",
+    "line": "We used to take statements in here. Half the witnesses gave us their breakfast orders too.",
+    "speaker": "Pell Dain",
+    "text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "A British male clerk, about forty years old. A distinct low resonant male baritone, conversational Midlands English. Understated and precise. Pause after the first sentence, then let a trace of amusement into the final words."
+    },
+    "scene": "second-part",
+    "audition_seed": 498106
+  }
+}

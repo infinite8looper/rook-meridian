@@ -38,6 +38,16 @@ function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||tran
  if(radioTimer<0){radioTimer=29+Math.random()*26;if(!p.mission&&(!radio||radio.time<=0)&&!AudioDeck.isSpeaking()){let e=nearest(world.filter(e=>e.kind==='traffic'));if(e&&dist(e.pos,flight.pos)<900)say(Voices.line(sys(),hailVoice(e),'hail',standing(e.faction),Math.floor(simTime/13)),e.name)}}
 
 }
+// A relay carries its route’s chart name in both directions. Keep the
+// active sight unambiguous when we’re riding the line in reverse.
+function pilotSightName(e){
+ if(e.kind==='salvage'&&p.policeWatch?.order?.tow?.name===e.name)
+  return e.amount+' × '+e.good;
+ if(e.kind==='lane'&&transit?.lane&&e.id===objectiveId&&e!==transit.e&&
+    p.system==='Leeds'&&p.greyhavenSurvey&&(greyhavenReturn(true)||greyhavenReturn(false))&&
+    transit.e.gridRings?.includes(e.id))return 'Greyhaven exit · Relay '+(e.gridIndex+1);
+ return e.name;
+}
 function gateName(e){return e.kind==='hole'?'Jump hole':e.kind==='lane'?'Trade lane':'Jump gate'}
 // Within the plane itself, momentum (or the nose of a stationary ship) chooses the face.
 function gateTravelAxis(gate,toward,fallback){
@@ -69,7 +79,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  const from=flight.pos.slice(),to=lane&&mate?(twinLaneRelay(e)?texasLaneBore(mate,d):mate.pos):e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  // Boarding may save immediately. Give all lane users a complete trajectory.
- if(lane){prepareLaneMotion(transit);boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e)}
+ if(lane){prepareLaneMotion(transit);boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);markGreyhavenExit()}
  if(lane){enterBorderLane(e);startBeringLaneRaid(e,mate);populateAsterLaneEnd(e,mate);populateHudsonLaneExit(e,mate);populateIronmereLaneExit(e,mate)}
  if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
   Art.cache('art/transit-filaments.webp');
@@ -249,6 +259,36 @@ function placeReceivingPilot(t){
  flight.vel=V.mul(t.axis,flight.speed);
  flight.throttle=0;
 }
+// A pilot can visit the chart while the receiving ring still owns the helm.
+// Keep a fix, never an entity ID, a grant of clearance or an executable action.
+function arrivalDestination(order){
+ const ref=order?.target;
+ if(!ref||ref.ship!=null||ref.ring!=null||typeof ref.name!=='string'||
+    !['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(ref.kind)||
+    !['localcourse','lanedock','goto','contactdock'].includes(order.kind)||
+    p.port||p.mission||!canRouteToLocalPort()||warp||flight.sequence)return;
+ const e=chartHelmEntity(ref);
+ if(!e||e.kind!==ref.kind||e.name!==ref.name||e.mission||!chartContactVisible(e))return;
+ if((order.kind==='lanedock'||order.kind==='contactdock')&&!canRouteToBerth(e))return;
+ return e;
+}
+function queueArrivalOrder(e,kind){
+ const order={target:chartHelmContact(e),kind};
+ if(transit.passagePhase!=='in'||page!=='map'||!e||arrivalDestination(order)!==e){
+  notify('Wait for transit to finish, then check the local chart.');return;
+ }
+ if(p.walkerTraffic)delete p.walkerTraffic.rejoin;
+ transit.arrivalOrder=order;
+ stack.length=0;enterFlight(true);save();
+ notify('After exit · '+DisplayNames.text(e.name)+' · Cancel course to stay here');
+}
+function startArrivalOrder(order){
+ const e=arrivalDestination(order);
+ if(!e){notify('Course cancelled · check the local chart and landing clearance');return}
+ if(order.kind==='goto'||order.kind==='contactdock')maneuver(order.kind==='goto'?'goto':'dock',e);
+ else plotLocalCourse(e,order.kind==='lanedock');
+ if(flight.auto!=null||flight.localCourse)delete flight.holeArrivalRest;
+}
 function updateSolarPassage(t,dt){
  const previousAge=t.age;t.age+=dt;
  if(t.passagePhase==='launch'){
@@ -262,10 +302,17 @@ function updateSolarPassage(t,dt){
   }
  }else if(t.passagePhase==='in'){
   placeReceivingPilot(t);
+  watchWarning(t);
   if(previousAge<holeTunnelIn+holeBrake&&t.age>=holeTunnelIn+holeBrake)
    say(VoiceBank.arrivalLine(p.system),'Ship computer');
   if(t.age>=t.duration-1e-10){
-   transit=null;flight.holeArrivalRest=true;flight.boost=false;save();
+   transit=null;flight.holeArrivalRest=true;flight.boost=false;
+   if(t.arrivalOrder)startArrivalOrder(t.arrivalOrder);
+   finishAsterCrossing(t);
+   if(p.ternPost)rejoinTern(t);
+   if(p.mailRejoin)rejoinLonghand(t);
+   rejoinRiftPacket(t);
+   save();
   }
  }else if(t.age>=t.duration-1e-10){
   const extra=Math.max(0,t.age-t.duration);
@@ -278,6 +325,7 @@ function savedSolarPassage(){
  const t=transit;
  if(!t?.passagePhase)return {};
  const record={slot:p.slot,system:p.system,phase:t.passagePhase,age:t.age,end:t.end,tunnelSeed:t.tunnelSeed};
+ if(t.passagePhase==='in'&&t.arrivalOrder)record.arrivalOrder=t.arrivalOrder;
  if(t.hole)return {holePassage:{...record,source:t.e.holeChart.nickname}};
  if(t.passagePhase==='launch'){record.from=t.from;record.orientation=t.orientation;record.travelSign=t.travelSign}
  return {gatePassage:{...record,source:t.e.builtGate.id,captionLead:t.captionLead}};
@@ -297,6 +345,10 @@ function restoreSolarPassage(){
  if(s.age>=t.duration)return;
  if(built&&Number.isFinite(s.captionLead))t.captionLead=clamp(s.captionLead,0,8);
  t.age=s.age;transit=t;flight.speed=flight.throttle=0;flight.vel=[0,0,0];
+ if(t.passagePhase==='in'&&s.arrivalOrder){
+  const destination=arrivalDestination(s.arrivalOrder);
+  if(destination)t.arrivalOrder={target:chartHelmContact(destination),kind:s.arrivalOrder.kind};
+ }
  if(t.passagePhase==='in')placeReceivingPilot(t);
  if(t.passagePhase==='launch'){t.from=s.from;t.orientation=s.orientation;placeGateLaunchPilot(t)}
 }
@@ -332,11 +384,16 @@ function finishPortalTransit(t){
   if(bellCrossing(t.e))finishBellLeg(destination);
   else if(expeditionCrossing(t.e))finishExpeditionLeg(destination);
   else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage(destination);
+  if(t.passagePhase==='out'&&!p.mission&&surveyPilotEligible())observeContact(t.e,'Outbound passage');
   arrive(destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
-  populateAsterArrival(flight.pos);populateIronmereLaneArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);
+  if(p.ternPost)receiveTern(previous,t.e);
+  if(p.mailCrossing)receiveLonghand(previous,t.e);
+  populateAsterArrival(flight.pos);populateIronmereLaneArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);populateHollowWatch(flight.pos);
   populateGikkaHoleArrival(previous);
   const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);
+  receiveRiftPackets(previous,receiving);
   if(surveyedHolePassage(receiving)||surveyedBuiltGate(receiving)){
+   recordArrivalWatch(receiving,t.e,previous);
    transit=solarPassage(receiving,'in',flight.pos.slice(),t.tunnelSeed);
    delete flight.holeArrivalRest;placeReceivingPilot(transit);
   }else jumpArrival={age:0,phase:t.duration,hole:t.hole};
@@ -368,10 +425,10 @@ function sensorReadout(){
   return '<span class="minilabel">Departure</span><b>'+esc(climb.port.name)+'</b><small>'+fix+'</small>';
  }
  const e=target();if(!sensorVisible(e))return '';
- const hostile=isHostile(e),convoy=longMeasureSlot(e)>=0,d=dist(pilotSightFix(e),flight.pos);
+ const hostile=isHostile(e),convoy=convoySlot(e)>=0,d=dist(pilotSightFix(e),flight.pos);
  const s=hostile||convoy?Math.ceil(e.shield||0):null;
- const h=convoy?longMeasureHull(e):(hostile||striderAlly(e)||e.kind==='escort'||e.ashbyPod)&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
- return '<span class="minilabel">'+esc(maskedByPlate(e)?'Behind plating':hostile?reachTargetReport(e)||'Combat tracking':contactClass(e))+'</span><b>'+esc(e.name)+'</b><small><span data-sight-range>'+esc(displayDistance(d))+'</span>'+(e.saffronTerminal&&(flight.auto===e.id||flight.sequence?.port===e)?' · Bay '+(saffronBaySlot(e)+1):'')+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+(e.rescuePod&&recoveringAshby()?' · AIR '+podAirClock():'')+'</small>'+arrestVitals(e)+(e.scanReport?.borderPermit?'<small>PERMIT · '+esc(e.scanReport.borderPermit)+'</small>':'')+(e.serial&&e.borderRelay!==undefined?'<small>SERIAL · '+esc(e.serial)+'</small>':'')+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?.activity?'<small>'+esc(e.scanReport.activity)+'</small><small>'+e.scanReport.weapons.length+' EMPLACEMENTS</small>':e.scanReport&&(e.shelfBattery||e.shelfBerth)?'<small>'+e.scanReport.weapons.length+(e.scanReport.weapons.length===1?' EMPLACEMENT · ':' EMPLACEMENTS · ')+e.scanReport.weapons[0].range+' m</small>':e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+laneReadout(e)+collectorReadout(e)+(e.lanternMine?lanternLampReading(e):'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
+ const h=convoy?convoyHull(e):(hostile||striderAlly(e)||e.kind==='escort'||e.ashbyPod)&&Number.isFinite(e.health)?Math.round(100*e.health/(e.maxHealth||e.health||1)):null;
+ return '<span class="minilabel">'+esc(maskedByPlate(e)?'Behind plating':hostile?reachTargetReport(e)||'Combat tracking':contactClass(e))+'</span><b>'+esc(pilotSightName(e))+'</b><small><span data-sight-range>'+esc(displayDistance(d))+'</span>'+(e.saffronTerminal&&(flight.auto===e.id||flight.sequence?.port===e)?' · Bay '+(saffronBaySlot(e)+1):'')+(concordGateRestriction(e)?' · '+esc(concordGateRestriction(e)):'')+(hostile?' · '+missileReadiness(e):'')+(e.rescuePod&&recoveringAshby()?' · AIR '+podAirClock():'')+'</small>'+arrestVitals(e)+(e.scanReport?.borderPermit?'<small>PERMIT · '+esc(e.scanReport.borderPermit)+'</small>':'')+(e.serial&&e.borderRelay!==undefined?'<small>SERIAL · '+esc(e.serial)+'</small>':'')+(e.scanReport?.driveSerial?'<small>DRIVE · '+esc(e.scanReport.driveSerial)+'</small>':'')+(e.scanReport?.activity?'<small>'+esc(e.scanReport.activity)+'</small><small>'+e.scanReport.weapons.length+' EMPLACEMENTS</small>':e.scanReport&&(e.shelfBattery||e.shelfBerth)?'<small>'+e.scanReport.weapons.length+(e.scanReport.weapons.length===1?' EMPLACEMENT · ':' EMPLACEMENTS · ')+e.scanReport.weapons[0].range+' m</small>':e.scanReport?.beforeTransfer?'<small>CARGO CHANGED · RESCAN</small>':e.scanReport?'<small>SCANNED CARGO · '+esc(scanCargoText(e.scanReport))+'</small>':e.demandReceipt?'<small>TRANSFERRED · SCAN HOLD</small>':'')+(e.fleeing?'<small>'+esc(e.cruiseDisabled>0?'CRUISE DISRUPTED · '+Math.ceil(e.cruiseDisabled)+'s':e.cruise?'FLEEING · CRUISE':e.cruiseCharge>0?'FLEEING · CHARGING':'BREAKING OFF')+'</small>':'')+(e.salvaged?'<small>SALVAGE RECOVERED</small>':'')+laneReadout(e)+collectorReadout(e)+(e.lanternMine?lanternLampReading(e):'')+(h==null?'':'<small>'+(s==null?'':'SHIELD '+s+' &nbsp; ')+'HULL '+h+'%</small>')}
 function sensorAction(e,d){
  const sleeve=winterRelay(e);
  if(sleeve)return ['sensorcmd:KeyO',winterScanned(sleeve)?'Sleeve on file':flight.winterScan?'Sampling '+Math.floor(flight.winterScan.elapsed/3*100)+'%':'Scan sleeve',!winterScanReady(e)||!!flight.winterScan];
@@ -397,8 +454,12 @@ function sensorAction(e,d){
   return s.inspected[e.borderSlot]?['sensorcmd:KeyP',matched?'Challenge permit':'Hail cleared ship',locked||d>700+e.r]:['sensorcmd:KeyO','Read cargo permit',locked||!canScanShip(e)||!inInspectionRange(e)];
  }
  if(e.arrestPod&&e.stowed)return ['tractortarget','Collar engaged',true];
+ if(e.reliefShip&&p.mission?.escortRun?.phase==='case')return ['sensorcmd:KeyP','Leave the case',locked||d>900];
+ if(e.reliefShip&&p.mission?.escortRun?.phase==='locate')return ['sensorcmd:KeyO','Read starter',locked||d>450];
+ if(e.reliefShip&&p.mission?.escortRun?.phase==='transfer')return ['sensorcmd:F4','Hold formation',locked||!pilotControlState('wing',e,currentManeuver()).available];
  if(e.arrestLead)return ['sensorcmd:KeyO','Read flight record',locked||d>700+e.r];
  if(e.arrestRole==='subject'&&arrestJob()?.variant===1&&p.mission.arrest.phase==='contact'&&p.mission.arrest.contact)return ['sensorcmd:F4','Match transport',locked||!pilotControlState('wing',e,currentManeuver()).available];
+ if(e.arrestRole==='subject'&&platformHailReady())return ['sensorcmd:KeyP','Send receipt',locked||d>700+e.r];
  if(e.arrestRole==='watch'||e.arrestRole==='subject'&&p.mission?.arrest?.phase==='contact'&&(arrestJob()?.variant===1||p.mission.arrest.offered||arrestJob()?.variant===2&&e.cruiseDisabled>0))return ['sensorcmd:KeyP',e.arrestRole==='watch'?'Hear watch officer':arrestJob().variant===1?'Open transfer channel':'Accept surrender',locked||d>700+e.r];
  if(e.warrantRole==='lead'&&step()?.kind==='boardWarrant'){
   const action=warrantCases[step().variant].action;
@@ -425,10 +486,11 @@ function sensorAction(e,d){
   if(state?.phase!=='watch'||!state.heartwaterFlight||e.dead||watchAddress(state)!==e.watchAddress)return null;
   return watchSensor(state,locked,d);
  }
+ if(orderScanTrack(e))return ['sensorcmd:KeyO','Copy cabin track',locked||d>orderScanRange(e)];
  if(lampScanKey(e))return ['sensorcmd:KeyO',e.name==='Kite String'?'Copy lamp plate':'Read watch bell',locked||d>lampRange(e)];
  if(breakfastReader(e))return ['sensorcmd:KeyO','Read breakfast slip',locked||d>breakfastRange(e)];
  if(e.alborada)return ['sensorcmd:KeyO','Survey colony ship',locked||d>e.r+700];
- if(longMeasureSlot(e)>=0)return ['sensorcmd:F4',flight.auto===e.id&&flight.autoMode==='formation'?'Break formation':'Form up',!longMeasureFormation(e)];
+ if(convoySlot(e)>=0)return ['sensorcmd:F4',flight.auto===e.id&&flight.autoMode==='formation'?'Break formation':'Form up',!convoyFormation(e)];
  if(['salvage','wreck'].includes(e.kind)){
   const clamped=e.courierPacket&&(e.stowed||s?.releaseAge<.7);
   return ['tractortarget',clamped?'Clamps engaged':'Tractor target',locked||!inTractorRange(e)||!!e.tractor||!!e.salvaged||clamped];
@@ -520,6 +582,9 @@ function updateTargetPanel(){
 }
 
 function aimSolution(e,speed=gun().projectileSpeed||600,origin=flight.pos,instant=!!gun().beam){
+ // Use the observed drift, including barren fragments. A lock must
+ // never reveal the yield of an untested rock.
+ if(e?.miningDrifter&&sensorVisible(e))return instant?e.pos:intercept(e,speed,origin);
  if(e?.cargoDepot)return depotAimPoint(e);
  if(e?.trackedGun!=null&&e.kind==='wreck'){
   if(!fittingSignal(e))return null;
@@ -558,9 +623,10 @@ function drawLead(w,h,g=pen){
  const lead=renderer.project(pos),center=renderer.project(e.pos);
  if(lead.z<=0||lead.x<0||lead.y<0||lead.x>1||lead.y>1)return;
  const x=w*lead.x,y=h*lead.y;
- g.save();g.strokeStyle='#ffa58cbb';g.setLineDash([2,4]);
+ const ore=!!e.miningDrifter;
+ g.save();g.strokeStyle=ore?'#83e6dbb8':'#ffa58cbb';g.setLineDash([2,4]);
  g.beginPath();g.moveTo(center.x*w,center.y*h);g.lineTo(x,y);g.stroke();
- g.setLineDash([]);g.strokeStyle='#ffe4a7';g.lineWidth=1.35;
+ g.setLineDash([]);g.strokeStyle=ore?'#a1f8f1':'#ffe4a7';g.lineWidth=1.35;
  g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.stroke();
  g.beginPath();g.moveTo(x-11,y);g.lineTo(x-7,y);g.moveTo(x+7,y);g.lineTo(x+11,y);g.stroke();
  const label=targetFittingLabel(e);
@@ -593,6 +659,9 @@ function portOverlay(){const old=$('#portTraffic');if(old)old.remove();if(mode!=
 function aimAt(frame,spec,origin){
  const b=frame.cam.basis,l=frame.lens,center=stick.active||!mouse.inside,raw=touchShot?[touchShot.x,touchShot.y]:[center?0:mouse.x,center?0:mouse.y];let x=raw[0],y=raw[1],focus=target(),solution=aimSolution(focus,spec.projectileSpeed||600,origin,!!spec.beam);
  const near=focus?frame.project(focus.pos):null,look=solution&&frame.project(solution);
+ if(!touchShot&&flight.consoleSight&&focus&&(isHostile(focus)||focus.miningDrifter)&&!(look?.z>0)){
+  return {hit:forwardPoint(spec.range||800),x:.5,y:.5,assist:false,blind:true};
+ }
  if(!touchShot&&(flight.consoleSight||center&&flight.consoleLean>.001&&flight.view==='cockpit'&&!lookingBack())){
   const sight=flight.consoleSight&&look?.z>0?look:frame.project(forwardPoint(spec.range||800));
   if(sight.z>0){x=sight.x*2-1;y=sight.y*2-1}
@@ -604,7 +673,7 @@ function aimAt(frame,spec,origin){
 function intercept(e,speed,from){const rel=V.sub(e.pos,from),v=e.vel||[0,0,0],a=V.dot(v,v)-speed*speed,b=2*V.dot(rel,v),c=V.dot(rel,rel),disc=b*b-4*a*c;if(disc<0)return null;const ts=Math.abs(a)<1e-7?[-c/(b||1)]:[(-b-Math.sqrt(disc))/(2*a),(-b+Math.sqrt(disc))/(2*a)];const t=Math.min(...ts.filter(v=>v>0));return Number.isFinite(t)&&t<4?V.add(e.pos,V.mul(v,t)):null}
 function fireFrame(){if(renderer?.cam&&renderer?.project)return renderer;const b=flight.direction,eye=flight.pos,lens=[1,.6];return {cam:{eye,basis:b},lens,project(q){const d=V.sub(q,eye),z=V.dot(d,b[2]);return {x:.5+.5*V.dot(d,b[0])/(lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,b[1])/(lens[1]*Math.max(z,.01)),z}}}}
 function muzzleWorld(frame,side){return V.add(forwardPoint(4),V.mul(flight.direction[0],side))}
-const smoothStep=t=>t*t*(3-2*t);
+
 function approachPose(s,q){
  const f=flight,dock=s.kind==='dock',movingTime=s.duration-(s.launchDelay||0)-(s.orbitClimb?.duration||0);
  if(s.orbitClimb){
@@ -652,16 +721,17 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  if(kind==='launch')AudioDeck.stopConversation?.();
  if(port.planetRing&&!selectedBay&&kind==='dock'&&flight.auto!==port.id)nominatePlanetRing(port,flight);
  if(!selectedBay&&isFragmentDock(port)&&kind==='dock'&&flight.portRequest?.port!==port.id)assignCobaltBay(port,flight);
- if(flight.portRequest?.port!==port.id||flight.portRequest.kind!==kind)flight.portRequest={port:port.id,kind,ticket:++portQueueTicket};
+ if(kind==='dock'&&flight.portRequest?.port===port.id&&flight.portRequest.kind==='inbound')flight.portRequest.kind='dock';
+ else if(flight.portRequest?.port!==port.id||flight.portRequest.kind!==kind)flight.portRequest={port:port.id,kind,ticket:++portQueueTicket};
  if(portCorridorBusy(port)){
   if(kind==='dock'){
    if(flight.dockingWait!==port.id)notify('Docking corridor occupied · holding for clearance');
    flight.dockingWait=port.id;flight.auto=port.id;flight.autoMode='dock';
   }else{
-   notify('Launch requested · holding for flight traffic');
    for(const button of ui.querySelectorAll('[data-action="launch"]')){
     button.dataset.launchLabel??=button.textContent;button.textContent='Cancel launch request';
    }
+   if(!showLaunchQueue())notify('Launch requested · holding for flight traffic');
   }
   return;
  }
@@ -708,8 +778,22 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  if(!surfaceLaunch)reserveShutters(port,f.sequence.duration);
  mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
  if(surfaceLaunch){f.sequence.surfaceAge=0;focusId=port.id;openCopperfieldLanding(f.sequence);return}
- if(!ui.classList.contains('flight'))showHUD();
- ui.classList.add('approaching');focusId=port.id;updateHUD();
+ // showHUD populates the instruments as it mounts them. Select the
+ // berth before that pass so there is no intermediate target or redraw.
+ focusId=port.id;hudClock=0;
+ // A launch can start on a click or on the last queue tick. Size the
+ // two canvases without laying out the external HUD first. Mount the
+ // controls on the glass and restore them before the browser paints.
+ const display=ui.style.display;
+ if(!dock)ui.style.display='none';
+ try{
+  if(!ui.classList.contains('flight'))showHUD();
+  else updateHUD();
+  ui.classList.add('approaching');
+  if(!dock)renderBerthView(f.sequence,0);
+ }finally{
+  if(!dock)ui.style.display=display;
+ }
 }
 function startLaunchSeat(elapsed){
  delete flight.launchFeed;
@@ -752,13 +836,25 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}
   if(e.saffronPatrol){flySaffronPatrol(e,dt);continue}
   if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
-  if(e.npcPort)updateNpcPort(e,dt)}
+  if(e.npcPort)updateNpcPort(e,dt);
+  else advanceBerthTraffic(e,s.port,dt)}
  ageNpcCruiseDisruptions(dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  if(s.kind==='launch'){
   // Stream the same nearby geometry and instrument readings as free flight.
   // The protected departure still defers damage and mission events.
   if(liveMining.length)updateMiningCells();
  }
+ renderBerthView(s,dt);
+ if(q<1&&s.kind==='dock'&&!s.mooring)prepareArrivalDeck(s.port);
+ if(q>=1){
+  if(s.kind==='dock'&&hasCopperfieldLanding(s.port)){
+   s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
+  }else finishApproach();
+ }
+}
+// The last queue tick can change the camera. Paint that first seat view
+// immediately without stepping the ship, the shutters or the traffic twice.
+function renderBerthView(s,dt){
  // A return through the shelter must clear the radiation warning as well.
  // Sample the instruments without applying another damage tick.
  environment=environmentAt(flight.pos);
@@ -786,11 +882,6 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
  const timeToHandoff=s.duration-s.t;
  const seatChange=s.aftAt!=null&&!s.forwardSeat?1-smoothStep(clamp(Math.abs(s.t-s.aftAt)/.18,0,1)):0;
  transitionCover(s.mooring||s.kind==='launch'?0:Math.max(seatChange,1-smoothStep(clamp(timeToHandoff/.8,0,1))));
- if(q>=1){
-  if(s.kind==='dock'&&hasCopperfieldLanding(s.port)){
-   s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
-  }else finishApproach();
- }
 }
 function patrolFormationLeader(member){
  if(member.asterTrade)return asterTradeLeader(member);
@@ -821,6 +912,12 @@ function maneuver(kind,e=target(),keepCourse=false){
  }
 }
 function engageFlightManeuver(kind,e,keepCourse){
+ if(kind==='dock'&&greyhavenCoastTarget(e))kind='goto';
+ const track=kind==='track';
+ if(track){
+  if(!canTrackContact(e))return false;
+  kind='goto'; // use the normal flight clearance and route cancellation
+ }
  const state=p.mission?.expeditionState,dispatch=state?.vigilDeparture||state?.vigilFold;
  // Voll marks the passage before the escort has cleared it. Approach the
  // rendezvous on either command, but never queue a jump past the convoy.
@@ -848,7 +945,9 @@ function engageFlightManeuver(kind,e,keepCourse){
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
  if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach}
- flight.auto=e.id;flight.trafficHold=null;flight.autoMode=kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
+ flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
+ if(track&&e.miningDrifter)flight.throttle=0;
+ if(kind==='formation'&&e.asterTrade&&e.npcLane&&catchAsterFormation(e))return true;
  if(kind==='dock'){
   // checkDocking already issued or denied clearance. An authorized berth
   // must not broadcast the system faction's refusal over a private call.
@@ -864,10 +963,24 @@ function engageFlightManeuver(kind,e,keepCourse){
  }
  const via=kind!=='formation'&&p.system==='New York'&&chartedFrostline()&&frostlineCourse(flight.pos,e.pos);
  const route=via?' · avoiding mine belt':'';
- notify((kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name+route);
+ notify((track?'Tracking':kind==='dock'?'Docking approach':kind==='formation'?'Joining formation':'Go to')+' · '+e.name+route);
  return true;
 }
 function manualFlight(announce=true){
+ const leaving=pendingCourier();
+ if(p.mailRejoin)delete p.mailRejoin;
+ if(p.walkerTraffic)delete p.walkerTraffic.rejoin;
+ if(Array.isArray(p.riftPackets))for(const courier of p.riftPackets)if(courier)courier.follow=false;
+ if(leaving&&!transit.arrivalOrder){
+  save();updateManeuverStrip();
+  if(announce)notify('Courier released · manual flight after transit');
+  return;
+ }
+ if(transit?.arrivalOrder){
+  delete transit.arrivalOrder;save();updateManeuverStrip();
+  if(announce)notify('Exit course cancelled · manual flight after transit');
+  return;
+ }
  delete flight.builtApproach;delete flight.relayApproach;
  const outer=p.mission?.expeditionState?.outerFlight;
  const cancelLock=outer?.dockRequested||outer?.lock;
@@ -880,6 +993,8 @@ function manualFlight(announce=true){
  if(wagerIsRunning()&&wagerState().regrid)wagerState().regrid.manual=true;
  if(transit?.lane&&expeditionLeg()==='homeward'&&p.mission.expeditionState?.homeFlight&&transit.e===greyhavenEscortRing(false)){notify('Planetary lane coupled · manual control at relay one');return}if(transit?.lane&&p.mission?.escapeFlight?.academyRun&&step()?.escapeFlight&&escapeRoutes.includes(transit.e.laneRoute)){notify('Escort flight coupled · manual control at the exit ring');return}if(surveyedBorder()&&passageState().phase==='border'&&transit?.e.laneRoute===passageRoute){notify('Coupled to border control · release at ring 51');return}if(transit&&!transit.lane)return;
  if(hold)delete hold.record[hold.key];
+ if(p.system==='Kepler'&&p.asterCrossing)delete p.asterCrossing;
+ else if(p.asterCrossing?.back)delete p.asterCrossing.back;
  if(cancelLock){delete outer.dockRequested;delete outer.lock}
  flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold)save();if(announce)notify('Manual flight')}
 // Place a flight fix on the near limb. The whole segment to the fix must
@@ -1027,7 +1142,7 @@ const wreckRegistry={
  'Omicron Gamma':[['Lost expedition','GUARDIAN',1]],'Omicron Theta':[['Abandoned prototype','THOR\'S HAMMER',1]]
 };
 function spawnWrecks(){p.discovered??={};if(chartedOuterWrecks()||p.system==='Omicron Alpha'&&p.dawnBurialChart||p.system==='Omicron Gamma'&&p.crownBurialChart)return;const entries=wreckRegistry[p.system]||[],rand=seeded(p.system+' derelict');for(let [name,loot,count] of entries){const entry=p.system+'/'+name;add('wreck',name,[rand()*1800-900,rand()*340-170,-500-rand()*1500],{entry,salvaged:!!p.discovered[entry],loot:Registry.guns[loot]||loot,amount:count,scale:5.1,r:14,model:27,roll:rand()*3,yaw:rand()*5})}}
-function searchWreck(e){if(e.cargoDepot){coldStoreReport(e);return}if(e.havenSection){inspectHavenSection(e);return}if(e.foundryWreck){relayFoundryBeacon(e);return}if(e.alborada){inspectAlborada(e);return}if(e.recoveryLog){notify('Freighter register · use Scan to read the log');return}rememberLocation(e);if(e.burialSerial){inspectDawnWreck(e);return}if(e.veilFighter){recoverVeilFighter(e);return}if(e.collectorFragment){recoverBeckfordLog(e);return}if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
+function searchWreck(e){if(p.reliefHand&&inspectCoupling(e))return;if(e.cargoDepot){coldStoreReport(e);return}if(e.havenSection){inspectHavenSection(e);return}if(e.foundryWreck){relayFoundryBeacon(e);return}if(e.alborada){inspectAlborada(e);return}if(e.recoveryLog){notify('Freighter register · use Scan to read the log');return}rememberLocation(e);if(e.burialSerial){inspectDawnWreck(e);return}if(e.veilFighter){recoverVeilFighter(e);return}if(e.collectorFragment){recoverBeckfordLog(e);return}if(e.artifact){recoverArtifact(e);return}p.discovered=p.discovered||{};p.wreckCargo=p.wreckCargo||{};if(p.discovered[e.entry]){notify('Wreck already salvaged');return}const gun=U.guns.findIndex(g=>g.name===e.loot);
  if(gun>=0){tractorEffect(e);addEquipment(gun,e.amount||1);if(e.additionalGun){const extra=U.guns.findIndex(g=>g.name===e.additionalGun);if(extra>=0){addEquipment(extra,1);log('Recovered turret · '+e.additionalGun)}}notify('Recovered '+(e.amount||1)+' × '+e.loot+' · equipment locker',5000)}else{let remaining=p.wreckCargo[e.entry]??e.amount,n=Math.min(remaining,holdSize()-load());if(n<=0){notify('Make space in your cargo hold.');return}tractorEffect(e);p.cargo[e.loot]=(p.cargo[e.loot]||0)+n;notify('Tractored '+n+' × '+e.loot,4500);p.wreckCargo[e.entry]=remaining-n;if(remaining>n){sound('tractor');save();return}}
  p.discovered[e.entry]=true;e.salvaged=true;flight.auto=null;log('Recovered salvage · '+e.name);sound('tractor');save()}
 
@@ -1054,6 +1169,26 @@ function autopilotDriveSpeed(requested,allowCruise,coast=false){
 function canCoupleFormation(leader,entry){
  return mode==='flight'&&!transit&&!warp&&!laneOffline(entry)&&!isHostile(leader)&&flight.autoMode==='formation'&&flight.auto===leader.id&&dist(flight.pos,leader.pos)<=150&&dist(flight.pos,twinLaneRelay(entry)&&leader.hudsonOrder?texasLaneBore(entry,leader.npcLane?.axis||V.sub(entry.pos,leader.pos)):entry.pos)<=200;
 }
+// A late F4 request can still catch the capture field. Beyond it, only
+// ships already alongside at lane speed can share the ride. Never pull
+// a slow pilot across the map to a departing carrier.
+function catchAsterFormation(leader){
+ const lane=leader.npcLane,entry=getE(lane.entry),f=flight;
+ if(!entry?.gridRings||!chartedAster()||!asterCivilianFlight()||transit||warp||
+    laneOffline(entry)||isHostile(leader)||lane.duration-lane.age<.7)return false;
+ const offset=V.sub(f.pos,leader.pos);
+ if(V.len(offset)>150||V.dot(offset,lane.axis)>0)return false;
+ const capture=lane.age<=lane.gridRide.capture.duration&&canCoupleFormation(leader,entry);
+ const relative=V.sub(f.vel,leader.vel);
+ if(!capture&&(V.len(relative)>45||V.dot(f.vel,lane.axis)<160))return false;
+ coupleFormation(leader,entry);
+ // Match the arriving ship's velocity before falling in astern. Keep
+ // lateral separation until the nose is past the carrier's tail.
+ transit.joinDrift=relative;
+ if(capture){populateAsterLaneEnd(entry,getE(lane.exit));rememberLocation(entry)}
+ sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');
+ return true;
+}
 function joinFormationLane(leader,entry){
  const lane=leader.npcLane;
  if(!lane||lane.age>.6||!canCoupleFormation(leader,entry))return false;
@@ -1070,14 +1205,26 @@ function joinFormationLane(leader,entry){
 function coupleFormation(leader,entry){
  const lane=leader.npcLane,f=flight;
  const basis=V.basis(Math.atan2(lane.axis[0],lane.axis[2]),Math.asin(clamp(lane.axis[1],-1,1)));
- transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot:V.add(V.mul(basis[0],entry.gridRings?-9:-36),V.mul(basis[2],-54)),yaw:f.yaw,pitch:f.pitch,roll:f.roll};
- f.auto=null;f.cruise=false;f.charge=0;f.engineKill=false;
+ // A four-pod carrier extends past the usual 54 m slot. Follow it
+ // through the centre of the bore with room for the pilot's nose.
+ const slot=leader.asterTrade==='transport'&&!leader.deliveryPort?
+  V.mul(lane.axis,-(leader.r+pilotModelRadius()+16)):
+  V.add(V.mul(basis[0],entry.gridRings?-9:-36),V.mul(basis[2],-54));
+ transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot,yaw:f.yaw,pitch:f.pitch,roll:f.roll};
+ f.auto=null;f.autoMode='formation';f.cruise=false;f.charge=0;f.engineKill=false;
 }
 function updateFormationLane(dt){
  const t=transit,leader=getE(t.formation),lane=t.path;
  if(!leader||!getE(lane.entry)||!getE(lane.exit)||laneOffline(t.e)||leader.npcLane!==lane&&lane.age<lane.duration){releaseDisruptedLane();return true;}
- t.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
- f.pos=V.add(pose.pos,V.mix(t.offset,t.slot,blend));f.vel=V.add(pose.vel,V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6));f.speed=V.len(f.vel);
+ t.age=nextLaneAge(lane,dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
+ let offset=V.mix(t.offset,t.slot,blend),drift=V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6);
+ if(t.joinDrift&&a<1){
+  const delta=V.sub(t.slot,t.offset),side=V.sub(delta,V.mul(t.axis,V.dot(delta,t.axis)));
+  const delay=a*a*(1-a)*(1-a),rate=2*a*(1-a)*(1-2*a)/.6;
+  offset=V.add(V.sub(offset,V.mul(side,2*delay)),V.mul(t.joinDrift,elapsed*(1-a)**2));
+  drift=V.add(V.sub(drift,V.mul(side,2*rate)),V.mul(t.joinDrift,(1-a)*(1-3*a)));
+ }
+ f.pos=V.add(pose.pos,offset);f.vel=V.add(pose.vel,drift);f.speed=V.len(f.vel);
  f.yaw=t.yaw+normAngle(pose.yaw-t.yaw)*blend;f.pitch=t.pitch+(pose.pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;
  if(t.age>=lane.duration){rememberIronmereLaneExit(t.e,getE(lane.exit));transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);exitAshbyLane(t.e);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e);exitBellLane(t.e);save();}
@@ -1086,13 +1233,15 @@ function updateFormationLane(dt){
 
 
 function canRouteToLocalPort(){
- return p.slot==='free'||p.chapter>=13||currentStoryWork()?.target!=null;
+ // Kade can hold a place at the table while Rook trades. Older pilots
+ // can have the bookmark without a rank target for this chapter.
+ return p.slot==='free'||p.chapter>=13||currentStoryWork()?.target!=null||
+  p.slot==='classic'&&p.chapter===2&&!!p.willardBookmark;
 }
 function canRouteToBerth(e){
- // Independent earning periods can end at another local port. A passage
- // across a sector boundary still belongs to the campaign's travel rules.
- const localWork=(e?.kind==='planet'||e?.kind==='station')&&!e.destination&&canRouteToLocalPort();
- return !p.port&&!p.mission&&(p.slot==='free'||p.chapter>=13||localWork)&&e&&!e.dead&&!e.mission&&
+ // A lane route may finish at the same gate as a manual approach.
+ // Recheck the campaign permit both here and on the final leg.
+ return !p.port&&!p.mission&&canRouteToLocalPort()&&e&&!e.dead&&!e.mission&&
   ['station','planet','gate','hole'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&
   (e.destination?!concordGateRestriction(e):dockingAllowed(e));
 }
@@ -1113,7 +1262,7 @@ function releasedCourseAction(resume){
  delete flight.releasedCourse;save();updateManeuverStrip();
 }
 function plotLocalCourse(destination,requestDock=false){
- if(mode!=='flight'||transit||warp||!destination||destination.dead||(!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)&&destination.warrantRole!=='lead'&&destination.arrestRole!=='watch')||!chartContactVisible(destination))return false;
+ if(mode!=='flight'||transit||warp||!destination||destination.dead||(!['station','planet','gate','hole','beacon','installation','wreck','waypoint'].includes(destination.kind)&&destination.warrantRole!=='lead'&&destination.arrestRole!=='watch'&&!destination.reliefShip)||!chartContactVisible(destination))return false;
  if(requestDock&&!canRouteToBerth(destination))return false;
  delete flight.releasedCourse;
  flight.localCourse={destination:destination.id,used:[],nextLane:null,itinerary:[],requestDock};return advanceLocalCourse();

@@ -37,6 +37,31 @@ test('reference recording plan binds dialogue to the matching audition and its a
  const result=spawnSync('python3',['scripts/record-qwen.py','--speaker','Rook','--limit','3','--dry-run'],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);const rows=JSON.parse(result.stdout);assert.equal(rows.length,3);assert.ok(rows.every(r=>r.speaker==='Elias Rook'&&r.text&&/^[a-f0-9]{64}$/.test(r.reference_sha256)));assert.equal(new Set(rows.map(r=>r.reference_sha256)).size,1);const full=spawnSync('python3',['scripts/record-qwen.py','--speaker','Elias Rook','--limit','3','--dry-run'],{encoding:'utf8'});assert.equal(result.stdout,full.stdout);
 });
 
+test('a scene recording batch uses each actor’s own reference and refuses ambiguous selection',()=>{
+ const check=spawnSync('python3',['-c',`
+import json,pathlib,subprocess,sys,tempfile
+catalog=json.loads(pathlib.Path('assets/voice-catalog.json').read_text())
+lines=[r for r in catalog if r.get('scene')=='quay-bakery']
+actors={r['profile']['id'] for r in lines}
+assert len(actors)==8 and len(lines)>=87
+with tempfile.TemporaryDirectory() as d:
+    for actor in actors:
+        record=next(r for r in lines if r['profile']['id']==actor)
+        stem=pathlib.Path(d)/actor.lower().replace(' ','-')
+        stem.with_suffix('.json').write_text(json.dumps({'record':record}))
+        stem.with_suffix('.mp3').write_bytes(actor.encode())
+    cmd=[sys.executable,'scripts/record-qwen.py','--dry-run','--scene-cast','--references',d,'--limit','200']
+    for extra in [[],['--scene','quay-bakery','--speaker','Wynn Bell'],['--scene','quay-bakery','--line','x']]:
+        assert subprocess.run(cmd+extra,capture_output=True).returncode==2
+    batch=json.loads(subprocess.check_output(cmd+['--scene','quay-bakery']))
+    assert [r['key'] for r in batch]==[r['key'] for r in lines]
+    import hashlib
+    for take,line in zip(batch,lines):
+        assert take['reference_sha256']==hashlib.sha256(line['profile']['id'].encode()).hexdigest()
+`],{encoding:'utf8'});
+ assert.equal(check.status,0,check.stderr);
+});
+
 test('candidate installer validates dialogue identity and rejects unsafe or stale batch entries before writing',()=>{
  const result=spawnSync('python3',['-c',`
 import importlib.util,pathlib,json,tempfile,shutil

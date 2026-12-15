@@ -3,8 +3,8 @@
 const ownMineColor='#ffc481';
 function contactMarkerColor(e,important=false,marked=false){const ownMine=e.kind==='mine'&&e.owner==='player',band=contactDisposition(e),hostile=band==='Hostile'||e.kind==='mine';return e.kind==='waypoint'?'#c99aff':ownMine?ownMineColor:marked?'#ffc481':hostile?'#ff7d72':band==='Friendly'?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7'}
 const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRender=0,fps=60;
-function lookAt(eye,at,fov=1.02,upHint){let forward=V.unit(V.sub(at,eye));if(V.len(forward)<.001)forward=[0,0,1];const reference=upHint&&Math.abs(V.dot(upHint,forward))<.99999?upHint:Math.abs(forward[1])>.999?[0,0,1]:[0,1,0],right=V.unit(V.cross(reference,forward)),up=V.cross(forward,right);return {eye,basis:[right,up,forward],fov}}
-function skinFor(e){if(e.claimTrain||e.claimEscort)return freightLivery(e);if(vollWingSlot(e)!=null)return '#72765a';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
+
+function skinFor(e){if(e.reliefShip&&'tint' in e)return e.tint;if(e.claimTrain||e.claimEscort)return freightLivery(e);if(vollWingSlot(e)!=null)return '#72765a';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
 function shipMesh(i,tint){let name=Models.names[i]||U.ships[i]?.name;return imported?.meshes?.get(name?.toLowerCase())||Models.ship(i,tint)}
 const signalSockets=new WeakMap();
 function hullSignalSockets(mesh){
@@ -19,14 +19,14 @@ function hullSignalSockets(mesh){
  }
  return signalSockets.get(mesh);
 }
-function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null,hullFinish=null,jumpDrive=0){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
- const compact=index===7&&r.gl===null&&!importedMesh;
+function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null,hullFinish=null,jumpDrive=0,body=null){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
+ const compact=(index===7||index===10||index===33)&&r.gl===null&&!importedMesh;
  if(compact)k+='-compact';
  r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined,compact),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(dist(r.cam.eye,pos)<scale*340){
   for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
-   const cycle=((clock+(index%7)*.13)%2.4),strobe=cycle<.08||cycle>.18&&cycle<.24;
+   const cycle=((clock+(index%7)*.13)%2.4),strobe=!body?.cedarHaul?.signal&&(cycle<.08||cycle>.18&&cycle<.24);
    r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.color||(lamp.side>0?'#67e4ab':'#ff7663'),scale*(signal?.9:strobe?.24:.065));
   }
  }
@@ -35,20 +35,21 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
   r.glow(mountToWorld([1.28,.535,.15],pos,basis,scale),plume>0?'#83d4ec':'#ff9362',scale*(.08+.14*reading));
  }
  if(cached.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cached,pos,scale,basis,plume,portDriveOut);
- if(plume<=0)return;
+ const cooling=plume<=0;
+ if(cooling&&!coolingDrives(r,body,clock))return;
  const sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
  const axis=V.mul(basis[2],-1),eye=V.sub(r.cam.eye,pos),rear=V.dot(V.unit(eye),axis);
  for(const [slot,socket] of sockets.entries()){
   const strength=socketPower?socketPower(slot,sockets):plume;
-  if(strength<=0||portDriveOut&&socket.x<0)continue;
+  if((strength<=0&&(!cooling||!(r.driveWakes.get(body)[slot]?.lastBurn>clock-.5)))||portDriveOut&&socket.x<0)continue;
   const radius=(socket.r||.12)*scale,origin=mountToWorld([socket.x,socket.y,socket.z],pos,basis,scale);
   const fuel=socket.fuel||[.96,.48,.22],phase=clock*9+socket.x*2.4+index;
   if(r.jets){
    // The passage stretches the running drive, even while the helm reads zero thrust.
    const trail=jumpDrive?V.mix(fuel,[1,.055,.17],.91*jumpDrive):fuel;
-   queueDriveJet(r,origin,axis,radius,strength+5.6*jumpDrive,trail,phase,1+.52*jumpDrive);
+   queueDriveJet(r,origin,axis,radius,strength+5.6*jumpDrive,trail,phase,1+.52*jumpDrive,body,slot,clock,basis[0]);
   }
-  if(rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
+  if(!cooling&&rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
  }
 }
 const pilotHullScale=2.25;
@@ -108,7 +109,7 @@ function drawPilotHull(r,jumpDrive=0){
  const moored=mode==='station'||flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<=freightLatchTime;
  const engine=moored?0:flight.cruise?3.5:flight.boost?2.8:flight.engineKill?0:1+.35*flight.throttle;
  drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,Math.max(engine,jumpDrive),r,false,
-  simTime<(flight.signalUntil||0),worldClock,null,pilotHullFinish(),jumpDrive);
+  simTime<(flight.signalUntil||0),worldClock,null,pilotHullFinish(),jumpDrive,flight);
  renderPlayerEquipment();
  if(mode==='flight'&&(flight.sideThrust||flight.turnThrust))drawManeuverJets(r,flight,shipMesh(ship().model));
   const approach=flight.sequence;
@@ -122,9 +123,115 @@ function drawPilotHull(r,jumpDrive=0){
   }
 }
 function regionArt(){let house=sys().house.toLowerCase();if(p.system==='Sigma-17')return 'haven';return outerSphereActive()?'frontier':inLairPocket()||chartedJuniper()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':(chartedFurnace()||p.system==='Omega-3'&&p.riftSurvey)?'rift':p.system==='Alaska'?'frostline':chartedHeartwater()?'frontier':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
+// The pressure relief valves on the second pair of pods share a manifold.
+// Let the plume outlive the pressure drop, then leave just the warning light.
+function drawFreightLeak(r,e,basis,camera,s){
+ if(!s?.critical||s.phase!=='fight'||s.ventAt==null)return;
+ const elapsed=s.age-s.ventAt;
+ if(elapsed<0)return;
+ const hull=Models.ship(e.model,skinFor(e),r.gl===null);
+ for(const outlet of hull.pressureOutlets||[]){
+  const anchor=mountToWorld(outlet.pos,e.pos,basis,e.scale);
+  const axis=worldWeaponAxis(outlet.normal,basis);
+  if(V.dot(V.sub(camera.eye,anchor),axis)<=0)continue;
+  const phase=elapsed%1.2;
+  if(phase<.14||phase>.26&&phase<.42)
+   r.glow(mountToWorld(outlet.lamp,e.pos,basis,e.scale),'#ff5124',e.scale*.09);
+  if(elapsed>12.5)continue;
+  const cross=V.cross(axis,basis[2]);
+  // Condensation separates from the narrow jet. Use emission times so
+  // successive turns, frame rates and Continue agree on each wisp.
+  for(let n=Math.floor(Math.min(elapsed,10)*12);n>=0;n--){
+   const born=n/12,u=(elapsed-born)/2.5;
+   if(u>=1)break;
+   const spread=.025*u+.21*u*u,angle=n*2.4;
+   const offset=V.add(V.mul(axis,1.63*u),V.add(V.mul(cross,spread*Math.sin(angle)),V.mul(basis[2],spread*Math.cos(angle)-.48*u)));
+   const opacity=.49*Math.min(1,15*u)*(1-u)**1.35*(1-born/10);
+   if(opacity>.003)r.card('vent-smoke/'+n%3,V.add(anchor,V.mul(offset,e.scale)),
+    e.scale*(.11+.66*u),angle+.72*u,n%2?1:-1,opacity);
+  }
+  for(let i=0;i<64;i++){
+   const cycle=elapsed*.85+i/64,age=cycle%1,born=elapsed-age/.85;
+   if(born<0||born>10)continue;
+   const spread=age*(.045+age*.16),angle=i*2.4+Math.floor(cycle);
+   const v=V.add(V.mul(axis,age*.86),V.add(V.mul(cross,Math.sin(angle)*spread),V.mul(basis[2],Math.cos(angle)*spread-age*.28)));
+   const k=.066*(1-age)**1.3*Math.min(1,age*15)*(1-born/10);
+   r.glow(V.add(anchor,V.mul(v,e.scale)),[k*.65,k*.88,k],e.scale*(.075+.33*age));
+  }
+ }
+}
+function npcDrivePower(e){
+ if(e.reliefShip&&['locate','transfer','brake','case','hold'].includes(p.mission?.escortRun?.phase))return 0;
+ if(e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase))return 0;
+ const visit=e.npcPort,speed=V.len(e.vel||[0,0,0]);
+ const normal=clamp(.23+speed/210,.23,2.45);
+ if(e.claimTrain&&e.claimVisit){
+  const s=e.claimVisit;
+  // The tug backs the load out. Only light the drive once the turn
+  // finishes and the exhaust points back down the cleared rail.
+  if(s.phase==='release'){
+   const turnEnd=freightLatchTime+.95*(s.duration-freightLatchTime);
+   return normal*smoothStep(clamp((s.age-turnEnd)/(s.duration-turnEnd),0,1));
+  }
+  if(s.phase==='dock')return normal*smoothStep(clamp((s.duration-freightLatchTime-s.age)/2,0,1));
+ }
+ const berth=e.asterVisit;
+ if(berth?.phase==='service'||berth?.turn||berth?.phase==='release'&&berth.slot>='E')return 0;
+ if(berth)return normal*smoothStep(clamp(speed/12,0,1));
+ if(visit){
+  // The lock holds the main engines cold. Spool up on release, then
+  // ease off as the launch rail hands the ship over to free flight.
+  if(visit.phase==='launch'){
+   // An external freight moor pushes a ship out backwards. The main
+   // drive would fire into the work yard until the hull has turned.
+   const port=visit.berthRoute&&getE(visit.port);
+   if(port&&(surveyedOreMoor(port)||npcUsesExternalMoor(port,e)))return 0;
+   const age=visit.age-(visit.launchDelay||0),left=visit.duration-visit.age;
+   const spool=smoothStep(clamp(age/.52,0,1)),boost=smoothStep(clamp(left/1.65,0,1));
+   return spool*(normal+.65*boost)*smoothStep(clamp(speed/6,0,1));
+  }
+  // Cut the plume before the stern disappears behind the sill.
+  if(visit.phase==='approach')return normal*smoothStep(clamp((visit.duration-visit.age-.35)/1.5,0,1));
+  if(visit.phase==='launchqueue'||visit.phase==='docked')return 0;
+ }
+ if(worksCarrier(e)&&!e.cruise)return normal*smoothStep(clamp(speed/20,0,1));
+ if(e.backhaul&&!e.formedUp)return normal*smoothStep(clamp(speed/24,0,1));
+ if(e.cruise)return 3.5;
+ if(e.passageRole==='lead'||e.passageRole==='wing')return clamp(speed/220,.12,1.4);
+ return e.thrust??normal;
+}
+// The fine mesh test runs after constructing each part. Before asking for
+// geometry, reject complete distant assemblies outside a wider cone. Leave
+// space around the image for projector outlines, lamps and turning traffic.
+function beyondFlightView(camera,lens,delta,radius){
+ const [right,up,forward]=camera.basis,z=V.dot(delta,forward);
+ if(z< -radius)return true;
+ // A sphere can touch the side plane even if its centre is behind the eye.
+ // Use unnormalised signed distances so this works for very wide lenses too.
+ const x=lens[0]*1.3,y=lens[1]*1.3;
+ return Math.abs(V.dot(delta,right))-x*z>radius*Math.sqrt(1+x*x)||
+  Math.abs(V.dot(delta,up))-y*z>radius*Math.sqrt(1+y*y);
+}
+function distantContactOutside(e,camera,lens){
+ // Only bounded assemblies. Keep custom models, scripted effects, planets,
+ // connected structures and the whole local manoeuvring area on the fine path.
+ if(e.mission||e.scanStarted!==undefined)return false;
+ let radius;
+ if(isWalkerRig(e))radius=520;
+ else if(e.kind==='traffic'&&isFlightVessel(e)&&!e.capital&&!imported?.meshes?.size)
+  radius=Math.max(160,5*e.r,24*e.scale);
+ else if(e.kind==='station'&&!e.carrier&&!e.special&&!e.unmapped)radius=Math.max(1500,4*e.r,24*e.scale);
+ else if(e.kind==='gate'&&e.builtGate)radius=2000*(e.builtScale??1);
+ else if(e.kind==='lane'&&!twinLaneRelay(e))radius=10*e.scale;
+ else if(e.kind==='rock'&&!e.riftFixed&&!e.ironCarbon&&!e.plasmaRock)radius=Math.max(4*e.r,8*e.scale);
+ else return false;
+ const delta=V.sub(e.pos,camera.eye);
+ return V.dot(delta,delta)>1500*1500&&beyondFlightView(camera,lens,delta,radius);
+}
 function drawContact(e,r,camera,t){
  if(!r.gl&&(e.coreChamber||e.lairCell&&inLairCore()))r.canvasBody=coreFieldOrigin;
  if(e.dead||e.docked||e.beckfordFix)return;
+ if((r.gl||e.lensDocks)&&r.lens&&distantContactOutside(e,camera,r.lens))return;
  if(e.ironCarbon){drawIronmereIce(e,r,camera);return}
  if(e.plasmaRock){drawPlasmaRock(e,r,camera);return}
  const rot=V.basis(e.yaw||0,e.pitch||0,e.roll||0),range=dist(camera.eye,e.pos),fallback=!r.gl;
@@ -169,7 +276,11 @@ function drawContact(e,r,camera,t){
  if(e.amberRest){visitAmberRest(e,r,rot);return}
  if(isGasRefinery(e)){visitVeil19Miner(e,r,rot,range,t);return}
  if(e.rift5Docks){visitRift5Base(e,r,rot);return}
- if(e.shelfBerth){visitShelfWorks(e,r,rot);return}
+ if(e.shelfBerth){
+  if((e.lensDocks||e.cobaltDocks)&&drawClosedCobaltBay(e,r,camera))return;
+  if(e.lensDocks&&drawLensLaunchLiner(e,r,camera,rot))return;
+  visitShelfWorks(e,r,rot);return;
+ }
  if(e.brassSpire){visitBrassSpire(e,r,rot);return}
  if(e.verdantGate){visitVerdantGate(e,r,rot);return}
  if(e.slateLanding){visitSlateLanding(e,r,rot);return}
@@ -194,6 +305,7 @@ function drawContact(e,r,camera,t){
     const beacon=Math.min(24,Math.max(10,range*.012));
     r.glow(pt,active?'#ffa344':next?'#37bfff':'#ad966e',active?beacon+sweep*6:next?beacon:2.2);
    }
+   if(active)quayLampCue(e,r,camera.eye,range);
   }return;
  }
  if(e.digQuarter!==undefined){r.mesh('dig-collar-'+e.digQuarter,()=>Landmarks.surveyCollar(e.digQuarter),e.pos,e.scale,rot);return}
@@ -224,7 +336,9 @@ function drawContact(e,r,camera,t){
  case 'kesselWreck':drawShip(e.model,e.pos,e.scale,rot,'#716956',0,r);break;
  case 'decoy':if(e.flareSpec)r.mesh('decoy-'+e.flareSpec.id,()=>Items.flare(e.flareSpec),e.pos,.22,rot);
  r.glow(e.pos,'#dcf9ff',3+Math.sin(t*24));r.glow(V.sub(e.pos,V.mul(V.unit(e.vel),5)),'#88dfff',2);break;
- case 'planet':{if(e.veil19Star!=null){
+ case 'planet':{if(e.ashwick){r.mesh(ashwick.name,ashwickMesh,e.pos,e.r,V.basis(),28);break}
+ if(e.daybell){r.mesh(daybell.name,daybellMesh,e.pos,e.r,V.basis(),28);break}
+ if(e.veil19Star!=null){
   const star=veil19Suns[e.veil19Star];r.mesh(star.name,()=>veil19Photosphere(star),e.pos,e.r,V.basis(),28);break;
  }if(e.gammaStar){drawGammaStar(r,e.gammaStar,e.pos,e.r);break}if(e.texasSun){r.mesh('Cinder Reach photosphere',texasPhotosphere,e.pos,e.r,V.basis(),28);break}if(e.neutronStar){drawRift41Star(r,e.pos,e.r,t);break}if(e.gasGiant)drawVesperRings(e,r);
   const large=r.gl&&e.r>10000,daily=V.basis(e.spin+t*(e.spinRate??.001));
@@ -285,12 +399,13 @@ function drawContact(e,r,camera,t){
  }
  case 'installation':visitStrikeCore(e,(key,mesh,pos,basis)=>r.mesh(key,mesh,pos,e.scale,basis));break;
  case 'wreck':if(e.cargoDepot){
-  if(e.hoshinDepot&&range>1800)break;
+  if(e.depotKey&&range>1800)break;
   const part=depotPart(e);r.mesh('cold-store-'+part,()=>Landmarks.coldStore(part),e.pos,1,rot,22);
-  if(e.hoshinDepot)r.glow(mountToWorld(naritaLamp,e.pos,rot,1),'#ff4040',3);
+  if(e.driftRack)drawDriftYardLights(r,e,rot,t);
+  else if(e.hoshinDepot)r.glow(mountToWorld(naritaLamp,e.pos,rot,1),'#ff4040',3);
   break
  }if(e.foundryWreck){
-  r.mesh('transport wreck '+e.model+e.foundryPart+e.paint,()=>vesselHullMesh(e),e.pos,e.scale,rot);
+  r.mesh('transport wreck '+e.model+e.foundryPart+e.paint,()=>vesselHullMesh(e),e.pos,e.scale,rot,{mode:0,hullFinish:e.hullFinish});
   const pulse=(t+(e.foundryPart==='bow'?0:.35))%2.4;
   if(pulse<.12||pulse>.24&&pulse<.36)r.glow(mountToWorld([0,.39,-.53],e.pos,rot,e.scale),'#ffbc73',1.9);
   break;
@@ -315,7 +430,7 @@ function drawContact(e,r,camera,t){
  if(e.cellGunboat||e.rescueCapital||e.kesselCapital||e.collarCruiser||e.archCruiser){
   if(e.expeditionRole==='strider'&&(chartedFrostline()||chartedPrison()))drawFrostlineRangeLights(e,r,t);
   const thrust=e.driveOut?0:e.model===35?.12+1.25*clamp(V.dot(e.vel||[0,0,0],rot[2])/350,0,1):.25;
-  drawShip(e.model,e.pos,e.scale,rot,'#8e715d',thrust,r,false,false,t,null,npcHullFinish(e));
+  drawShip(e.model,e.pos,e.scale,rot,'#8e715d',thrust,r,false,false,t,null,npcHullFinish(e),0,e);
   drawDefenseBattery(e,r,t);if(e.rescueCapital)drawPrisonHullFires(e,r,rot,t);break
  }
  if(e.sortingOffice){
@@ -351,6 +466,7 @@ function drawContact(e,r,camera,t){
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
  const portDriveOut=e.portDriveOut||e.passageRole==='lead'&&p.mission?.passage?.convoyOrders&&p.mission.passage.mineGone;
+ if(!genuine&&e.passageRole==='lead'&&e.model===33&&range<850)drawFreightLeak(r,e,rot,camera,p.mission?.passage);
  if(e.searchFor&&range<1700){
   const watch=p.foundryWrecks[e.searchFor].watch;
   const pulse=t%1.8;
@@ -363,7 +479,8 @@ function drawContact(e,r,camera,t){
  if(e.plasmaEscort)drawReturnWingLights(e,r,rot,range);
  if(vollWingSlot(e)===0&&e.model===15&&!genuine)
   r.mesh('voll-scorch',Models.vollTailDamage,e.pos,e.scale,rot);
- drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase)?0:e.cruise?3.5:e.passageRole==='lead'||e.passageRole==='wing'?clamp(V.len(e.vel)/220,.12,1.4):e.thrust??clamp(.23+V.len(e.vel||[0,0,0])/210,.23,2.45),r,portDriveOut,e.signalFlash,worldClock,null,npcHullFinish(e));if(portDriveOut&&range<1600)drawCoolantVent(r,e,rot,t,true);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(e.depotFlight!=null||e.freightSlot!==undefined||['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
+ if(e.reliefShip)drawReliefEquipment(e,r);
+ drawShip(e.capital&&kind==='nomad'?39:e.model,e.pos,e.scale,rot,skinFor(e),npcDrivePower(e),r,portDriveOut,e.signalFlash||campusFlash(e,worldClock),worldClock,null,npcHullFinish(e),0,e);if(portDriveOut&&range<1600)drawCoolantVent(r,e,rot,t,true);if((e.escapeBattery||e.returnCruiser||e.defenseRole==='guard'||e.paleRepairRole==='guard')&&range<2300)drawDefenseBattery(e,r,t);if(e.huntRole==='ashby'&&brasswaterPatrol()&&range<1600)r.mesh('ashby-cabin-stripe',()=>Models.cabinStripe(shipMesh(e.model)),e.pos,e.scale,rot);if(e.yardTug&&range<800)r.mesh('alder-tug-paint',Landmarks.tugEmblem,e.pos,e.scale,rot);if(e.courierRole==='loader'&&range<2000)drawCourierRack(e,r,rot);if(e.huntRole==='freight0'&&reachPatrol()&&range<1800){drawTugLocator(r,e,rot,t);if(brasswaterPatrol())drawFieldCargo(r,e)}if(e.driveOut&&range<1600)drawCoolantVent(r,e,rot,t);if(e.depotFlight!=null||e.freightSlot!==undefined||['enemy','traffic'].includes(e.kind))renderNpcEquipment(e,r);if(e.borderRole&&range<1500)drawBorderVessel(e,r,rot,t);if(e.arrestRole==='subject'&&range<1500)drawArrestCollar(e,r);if(['carrier','runner'].includes(e.disposalRole)&&range<2200)drawDisposalLoad(e,r,t)}break;
  case 'hazard':if(e.walkerGas){if(e.rechargeAt>(p.walkerGasTime||0)||range>1300)break;const bloom=.87+.13*Math.sin(t*.69+e.id);r.glow(e.pos,'#ab6843',8*bloom);if(range<350)r.glow(V.add(e.pos,[2,-1,3]),'#dd967a',2.2);break}if(e.frostlineCell){drawFrostlineMine(e,r,camera,range,rot,t);break}if(e.oxygenKey){drawVeilOxygen(e,r,t,range);break}if(e.hazardType==='gas'){r.glow(e.pos,'#ae8061',e.r*.7);break}
  case 'salvage':case 'mine':case 'beacon':
  if(e.watchAddress)break; // physical devices are mounted on the landing hall
@@ -382,6 +499,7 @@ function drawContact(e,r,camera,t){
   const lamp=mountToWorld(e.warrantDrum?[-.06,.09,.78]:[.7,.53,.62],e.pos,rot,e.scale);
   r.glow(lamp,e.warrantDrum||e.variant===1?'#96e2ff':'#ffc47e',e.scale*(.38+.19*Math.cos(t*4+(e.recoveryCase||0))));break;
  }if(e.surveySite||e.surveyRecorder){drawSurveyReceiver(e,r,t,range);break}if(e.rescuePod||e.prisoner){const age=e.rescuePod&&recoveringAshby()?p.mission.hunt.recoveryTime:0,basis=rescuePodBasis(e,t);r.mesh('rescue-pod',()=>Landmarks.rescuePod(),e.pos,e.scale,basis);const lamp=V.add(e.pos,V.add(V.mul(basis[1],e.scale*1.05),V.mul(basis[2],-e.scale*1.24)));r.glow(lamp,age>=120?'#ff5743':'#ffae60',e.scale*(.55+.7*Math.max(0,Math.sin(t*4))));break}if(Number.isInteger(e.equipmentIndex)){const weapon=U.guns[e.equipmentIndex];r.mesh('salvage-gun-'+e.equipmentIndex,()=>Items.weapon(weapon),e.pos,e.scale,V.basis(t*.22,.5));r.glow(e.pos,weapon.color,e.scale*1.2);break}
+ if(e.reliefBox){drawLooseToolbox(e,r);break}
  if(ordinarySalvage(e)){drawLooseCase(e,r,t,range);break}
  r.mesh('buoy',()=>Models.buoy(),e.pos,e.scale,V.basis(t*.22,e.kind==='salvage'?.9:0));r.glow(V.add(e.pos,[0,e.scale*1.1,0]),Number.isInteger(e.passageMark)?(e.passageMark===0?'#effdff':'#9ee7ff'):e.kind==='salvage'?'#78edc5':'#ffbe62',e.scale*(1+.2*Math.sin(t*3)));break;
  }}
@@ -397,6 +515,20 @@ const greenwaterLights=(()=>{
   rays:rays.map(r=>({...r,rgb:r.rgb.map(v=>Math.sqrt(v)*.74)}))};
  return {sample:(_,gl)=>gl?linear:canvas};
 })();
+// The full-screen tunnel covers the receiving system until braking.
+// Spend a few milliseconds per frame preparing the actual contact meshes.
+// Always draw the complete scene as soon as the aperture starts to open,
+// even after a late restore or a skipped frame. Never serialize this cursor.
+const receivingDraws=new WeakMap();
+function receivingWarmup(t,r){
+ if(t?.passagePhase!=='in'||t.age>=holeTunnelIn||!r.gl||!r.drawJumpSpace)return null;
+ let pass=receivingDraws.get(t);
+ if(!pass){
+  pass={next:0,until:0};
+  receivingDraws.set(t,pass);
+ }else pass.until=performance.now()+3;
+ return pass;
+}
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
@@ -406,7 +538,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  // New Tokyo uses the same underlying panorama outside the race nebula.
  if(p.system==='Dublin')camera={...camera,greenwater:true};
  r.spaceDust=chartedFurnace()?'#25170d':chartedForge()?'#28211b':chartedEisenmark()?'#201e20':chartedVeil()?'#123651':surveyedSilentArch()?'#0a192a':chartedBrassSpire()?'#21172d':chartedHeartwater()?'#102a48':p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
- r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,plasma||core?null:frontierPrimary()||(chartedFurnace()?furnaceSun:chartedWalker()?walkerLight:chartedDawnWorlds()?dawnSun:innerSphereActive()?innerSun:outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:p.system==='Omicron Beta'&&chartedOuterWrecks()?duskLight:null),plasma||core?0:chartedFurnace() ? .53 : chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1,core?coreLighting:plasma?plasmaCloudLighting:chartedVeil19Clouds()?veil19Lighting:p.system==='Stuttgart'&&p.copperfieldSurvey?copperfieldLighting:mode==='flight'&&chartedGammaStars()?gammaLighting:null);
+ r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,plasma||core?null:frontierPrimary()||(chartedFurnace()?furnaceSun:chartedWalker()?walkerLight:chartedDawnWorlds()?dawnSun:innerSphereActive()?innerSun:outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:p.system==='Omicron Beta'&&chartedOuterWrecks()?duskLight:null),plasma||core?0:chartedFurnace() ? .53 : chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1,core?coreLighting:plasma?plasmaCloudLighting:chartedGreyhavenSky()?ashwickLight:chartedScholarSky()?scholarLighting:chartedVeil19Clouds()?veil19Lighting:p.system==='Stuttgart'&&p.copperfieldSurvey?copperfieldLighting:mode==='flight'&&chartedGammaStars()?gammaLighting:null);
  if(camera.greenwater)r.systemLighting=greenwaterLights;
  if(camera.amber)r.systemLighting=amberRakingLight(camera.amber,!!r.gl);
  const scan=flight.view==='cockpit'&&!cinematic&&projectorOnline();
@@ -416,7 +548,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  // depth. Keep the surrounding sky in the regular Canvas pass.
  const coupling=!r.gl&&r.beginForeground&&lastPortTab==='collarWindow'&&
   (mode==='station'?dockedWalkerRig():flight.sequence?.kind==='launch'&&flight.sequence.mooring&&flight.sequence.t<freightLatchTime+1.8&&flight.sequence.port);
- const warm=plasma&&!cinematic&&coreLockWarmup(p.mission.expeditionState?.plasmaWatch?.lock);
+ const warm=!cinematic&&(plasma?coreLockWarmup(p.mission.expeditionState?.plasmaWatch?.lock):receivingWarmup(transit,r));
  // Partial draws behind the closed lock must never feed the wireframe HUD.
  if(warm)r.projectorContacts=null;
  for(let i=warm?warm.next:0;i<world.length;i++){
@@ -441,6 +573,8 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(chartedGikka())drawGikkaField(r,camera,t);
  if(chartedIronmereCarbon())drawIronmereIceSky(r,camera,t);
  drawCressetDust(r,camera,t);drawBarrierVapour(r,camera,t);
+ const sortie=p.mission?.expeditionState?.gateSortie;
+ if(sortie?.echo)drawGateEcho(r,sortie);
  drawMissionCarrierCloak(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
   const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
@@ -539,20 +673,34 @@ function resizeOverlay(cockpit=false){
  pen.clearRect(0,0,w,h);return [w,h];
 }
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
-function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip docking','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
+function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip docking','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="pump-helm" class="smallBtn" hidden></button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
 function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))return;
  if(mode==='approach'){
   const skip=ui.querySelector('.skip-approach'),title=flight.sequence?.kind==='launch'?'Skip launch':'Skip docking';
   if(skip&&skip.textContent!==title)skip.textContent=title;
  }
  updateRellLink();updateCourierClock();updateManeuverStrip();const broadcast=flightBroadcastName();ui.dataset.broadcast=String(!!broadcast);if(broadcast){leaveDeck();ui.querySelector('.flight-broadcast span').textContent=broadcast;const skip=ui.querySelector('.flight-broadcast button');if(skip)skip.textContent=activeSphereFilm()?'Skip scene':'Return to flight';}const st=step(),off=p.mission&&p.mission.system!==p.system;
- for(let [k,v] of [['shield',100*p.shield/Math.max(1,maxShield())],['hull',100*p.hull/maxHull()],['power',flight.energy],['thruster',flight.thruster]]){let n=Math.ceil(clamp(v,0,100));$('#'+k+'bar').style.width=n+'%';$('#'+k+'meter').setAttribute('aria-valuenow',String(n));$('#'+k+'meter').setAttribute('data-low',String(n<15));$('#'+k+'val').textContent=k==='shield'&&p.shieldRecovery>0?Math.ceil(p.shieldRecovery)+'s':n+'%'}
+ for(let [k,v] of [['shield',100*p.shield/Math.max(1,maxShield())],['hull',100*p.hull/maxHull()],['power',flight.energy],['thruster',flight.thruster]]){let n=Math.ceil(clamp(v,0,100));$('#'+k+'bar').style.width=n+'%';$('#'+k+'meter').setAttribute('aria-valuenow',String(n));$('#'+k+'meter').setAttribute('data-low',String(n<15));$('#'+k+'val').textContent=k==='shield'&&shieldCaseOffline()?'FAIL':k==='shield'&&p.shieldRecovery>0?Math.ceil(p.shieldRecovery)+'s':n+'%'}
  updatePolicePanel();updateDosimeter();$('#speedline').innerHTML=num(pilotSpeedReading())+' m/s <small>'+esc(flightDriveStatus())+'</small>'+environmentHUD();
  updateTargetPanel();updateFlightPanelControls();updateWeaponHUD();updateFlightConsole();
  const activeGun=$('#activeGun');if(activeGun){const primary=p.mounts?p.mounts.find(Number.isInteger):p.gun;const label=U.guns[primary]?.name||'No forward guns';if(activeGun.textContent!==label)activeGun.textContent=label}
  $('#missiles').textContent=(U.secondaries[p.secondary]?U.secondaries[p.secondary].name+' × '+p.missiles:'No launcher fitted')+'  /  BOTS '+p.bots+'  BAT '+p.bats;
  let text=off?'Reach '+p.mission.system:st?st.text:routeEnd?'Navigate to '+routeEnd:'Independent flight';
  let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.homeward?(p.mission.patrol?.wardDiverted?'Dock at Foundry · Kade has your private channel':flight.autoMode==='formation'&&getE(flight.auto)?.patrolRole==='ward'?'Holding formation · Foundry inbound':'Select Ward and press F4 to join formation'):st.kind==='sweep'?(p.mission.patrol?.met?'Fly the search with Ward · F4 holds formation':'Rendezvous with Ward · select his fighter and press F4'):st.kind==='search'?'Fly to the marked sweep point · Ward is following your lead':st.kind==='statement'?'Hold within 900 m of Kestrel Four to receive her recorder fix':st.kind==='relief'?'Hold within 900 m of Cinder while the crews coordinate repairs':st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?'Approach Ward’s fighter · F4 joins formation':st.kind==='incident'?({approach:'Approach the Isar at Waystation Nine',arrival:'Monitor the diplomatic arrival',combat:'Engage the Vigil interceptors',search:'Recovery cutters are searching the debris',lane:'Dock with the marked trade lane to reach Fort Bush'})[p.mission.isar?.phase]:st.kind==='assault'?depotHint():st.kind==='rescue'?(p.mission.rescueEngaged?'Protect '+st.targetName+' · hull '+Math.ceil(world.find(e=>e.rescue)?.health||0)+' · '+p.mission.n+'/'+st.count+' cleared':p.mission.intercept?(st.prison?'Intercept Cinder 19 · F4 follows Ward':'Intercept Kestrel Four at the broken towers'):'Fly to the distress signal') :st.kind==='kill'?'R selects a hostile · hold fire to engage':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?(p.mission.courierCourse&&!p.mission.n?'Cross the starting gate to start the clock':'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds'):st.kind==='escort'?'E joins formation · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'E engages docking autopilot';
+ if(!p.mission&&!routeEnd&&flight.autoMode==='formation'){
+  const orders=asterFormationOrders()||campusOrders()||longhandOrders();if(orders)[text,hint]=orders;
+ }
+ if(p.shiftClock&&!p.mission&&!routeEnd&&flight.autoMode!=='formation'){
+  const orders=clockOrders();if(orders)[text,hint]=orders;
+ }
+ const pump=pumpGuidance();
+ if(pump){text=pump.title;hint=pump.hint}
+ if(p.chalkClass&&!p.mission&&!routeEnd&&flight.autoMode!=='formation'){
+  const orders=chalkOrders();if(orders)[text,hint]=orders;
+ }
+ if(p.ivoryPrint&&!p.mission&&!routeEnd){
+  const orders=ivoryOrders();if(orders)[text,hint]=orders;
+ }
  if(p.yardBells&&!p.mission&&!routeEnd){
   const orders=yardBellOrders();if(orders)[text,hint]=orders;
  }
@@ -575,6 +723,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.stationDefense&&!off)[text,hint]=defenseOrders();
  if(st?.barrera&&!off)[text,hint]=passageOrders();
  if(p.mission?.courier&&!off)[text,hint]=courierOrders();
+ if(p.reliefHand){const orders=couplingOrders();if(orders)[text,hint]=orders}
+ if(p.chairRun){const orders=chairFlightOrders();if(orders)[text,hint]=orders}
  if(st?.kind==='escortRun'&&!off)[text,hint]=boardEscortOrders();
  if(!off&&p.mission?.recovery&&(st?.kind==='freightRecovery'||st?.kind==='dock'))[text,hint]=recoveryOrders();
  if(st?.kind==='boardStrike'&&!off)[text,hint]=strikeOrders();
@@ -592,12 +742,22 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.bondedManifest&&!off)[text,hint]=customsOrders();
  if(st?.briefing==='ashby'&&!off)hint='Dock at Hearth · visit the arrivals bar';
  if(st&&['assassinate','capture'].includes(st.kind)&&!off){text=p.mission.targetDown?'Recover the wanted pilot escape pod.':st.text;hint=(p.mission.targetDown?'B to tractor · life support ':'Marked target · escape in ')+Math.ceil(p.mission.remaining||0)+' seconds'}
+ const escort=!off&&greyhavenEscortGuide();
+ if(escort){text=escort.title;hint=escort.hint}
  if(flight.dockingWait){
   const queue=pilotBerthQueue();
   if(queue){text=queue.text;hint=queue.hint}
  }
  if(flight.sequence){const s=flight.sequence;text=(s.kind==='dock'?'Docking at ':'Launching from ')+s.port.name;hint=s.kind==='launch'?'Departure clearance granted':s.berthRoute&&s.t<s.berthRoute.brake+s.berthRoute.arcTime?'Port control aligning the ship':'Final approach · clearance granted';}
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
+ const helm=$('#pump-helm'),control=escort?.control||pump&&text===pump.title&&pumpControl(pump);
+ if(helm){
+  helm.hidden=!control;
+  if(control){
+   if(helm.dataset.action!==control.action)helm.dataset.action=control.action;
+   if(helm.textContent!==control.label)helm.textContent=control.label;
+  }
+ }
  const scan=$('#carrier-scan'),carrier=st?.barrera&&!off&&passageScanCandidate();
  if(scan){
   scan.hidden=!carrier;
@@ -609,7 +769,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  }
  const boreButton=$('#archroute');boreButton.hidden=st?.expedition!=='archAttack'||expeditionState().phase!=='siege';
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
- const film=activeSphereFilm(),message=film?sphereFilmCaption(film.age):radio?.time>0?radio:null;
+ const film=activeSphereFilm(),receipt=demandReceiver();
+ const message=film?sphereFilmCaption(film.age):radio?.time>0&&(!receipt||radio.speaker!==receipt.speaker)?radio:receipt;
  let cm=$('#comms');
  if(message){
   // The radio replaces the orders display while Rusk is calling. Carry the
@@ -670,7 +831,7 @@ function windshieldInk(w,h){
  ink.setTransform(layer.width/w,0,0,layer.height/h,0,0);ink.clearRect(0,0,w,h);
  return ink;
 }
-function exposeWindshield(w,h,frame,progress){
+function exposeWindshield(w,h,frame,progress,output=pen){
  const {layer,ink,mask}=canopyProjection;
  rasterProjectorInk(ink,w,h,progress);
  const fault=projectorInterference();
@@ -678,8 +839,8 @@ function exposeWindshield(w,h,frame,progress){
  ink.save();ink.globalCompositeOperation='destination-in';ink.fillStyle=mask;ink.fillRect(0,0,w,h);ink.restore();
  // The second, slightly displaced image is a reflection in the outer ply.
  // The primary reticle stays registered to the weapon solution.
- pen.save();pen.globalAlpha=.19;pen.drawImage(layer,1.7,1.15,w,h);
- pen.globalAlpha=.96;pen.drawImage(layer,0,0,w,h);pen.restore();
+ output.save();output.globalAlpha=.19;output.drawImage(layer,1.7,1.15,w,h);
+ output.globalAlpha=.96;output.drawImage(layer,0,0,w,h);output.restore();
 }
 // Shared by the animation loop and footage capture. A remote camera has its
 // own caption and cuts away from the seat, instruments and projected contacts.
@@ -715,6 +876,9 @@ function projectorLayout(w,h,frame){
 function overlayFlight(){
  const canopy=flight.view==='cockpit',[w,h]=resizeOverlay(canopy);
  if(!w||!h)return;
+ // A normal instrument tick is longer than a tenth of a second. Sample
+ // the drift meter with the glass so their countdowns agree at release.
+ if(flight.consolePage==='Helm')updateLateralHelm(ui);
  if(chartedGammaStars())drawGammaLens(renderer,pen,w,h);
  screenEffects(w,h);portalVFX(w,h);drawSphereLockMist(w,h);
  const frame=canopy?pilotPlateFrame(w,h):null;
@@ -728,11 +892,29 @@ function overlayFlight(){
    const scale=layout?.scale??1,ink=layout?.frame??frame;
    // The obstacle cache keeps the same array until a panel changes.
    // A moved card must invalidate a retained caption between scan ticks.
-   ink.panelBounds=aftWarningObstacles(w,h);
+   ink.panelBounds=aftProjectorObstacles(w,h,frame);
+   // Leave room for the tilted ends of the lettering and its dark outline.
+   const pad=10/scale;
    ink.panels=ink.panelBounds.map(b=>({
-    left:(b.left+w/2-4)*scale,right:(b.right+w/2+4)*scale,
-    top:(b.top+h/2-4)*scale,bottom:(b.bottom+h/2+4)*scale
+    left:(b.left+w/2-pad)*scale,right:(b.right+w/2+pad)*scale,
+    top:(b.top+h/2-pad)*scale,bottom:(b.bottom+h/2+pad)*scale
    }));
+  }else if(frame){
+   // Touch controls and unmounted receivers can rise above the painted
+   // screen. Exclude their bounds from both the glass and the inner shell.
+   const reserve=panel=>{
+    const box=panel?.getBoundingClientRect?.();
+    if(!box?.width||!box.height)return;
+    const ink=layout?.frame??frame,sx=(layout?.w??w)/innerWidth,sy=(layout?.h??h)/innerHeight;
+    const left=Math.floor(box.left*sx)-5,right=Math.ceil(box.right*sx)+5;
+    const top=Math.floor(box.top*sy)-5,bottom=Math.ceil(box.bottom*sy)+5;
+    (ink.panels??=[]).push({left,right,top,bottom});
+    ink.panelBounds=(ink.panelBounds||'')+[left,right,top,bottom].join('/')+'|';
+   };
+   if(flight.consolePage)reserve(ui.querySelector('.deck-center .flight-console[data-open=true]'));
+   const call=ui.deck?.receiver;
+   if(call&&!call.hidden&&call.parentElement===ui)reserve(call);
+   if(p.policeWatch?.order)reserve(ui.querySelector('.police-demand:not([hidden])'));
   }
   if(layout){
    pen.save();pen.scale(1/layout.scale,1/layout.scale);
@@ -876,6 +1058,15 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  // releases, the pilot needs a full-strength sight on the receiving side.
  g.globalAlpha=transit?1-(jumpPresentation()?.opacity||0):coreLockSignal();
  drawBridgeAir(w,h,g,visible,occupiedLabels);
+ // The shell behind the pillars gets its own pass. Continue the lock
+ // across clear glass, where a head-on beam can be only a pixel long.
+ if(p.policeWatch?.order?.tow&&labelProgress>=1)projectTractorLinks(g,{
+  contact(q){
+   const x=q.x*w,y=q.y*h;
+   return q.z>.2&&(!visible||visible(x,y,2,2))?[x,y]:null;
+  }
+ },drawDemandPull);
+ if(!aft&&labelProgress>=1)drawChalkFinder(w,h,g,visible,occupiedLabels);
  if(!aft&&searchActive())drawSearchReceiver(w,h,g,visible,occupiedLabels);
  const lead=!aft&&!flight.cruise&&!flight.charge&&!transit&&drawLead(w,h,g);
  if(!aft)drawSteeringCue(g,w,h);
@@ -900,7 +1091,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   // either the name or the range falls onto the cockpit structure.
   occupiedLabels.length=reserved;
   occupiedLabels.push({x,y,half,clearance:rad+8});
-  edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:Math.min(y-rad-10,h*.5),
+  edgeContacts.push({id:e.id,name:DisplayNames.text(pilotSightName(e)),x,y:Math.min(y-rad-10,h*.5),
    arrowY:y,color,priority:3,detail,onPanel:true,health});
  }
  // The glass and the shell share one name per contact, even when the hull
@@ -915,8 +1106,24 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   occupiedLabels.push({x:aim.x*w,y:aim.y*h+4,half:18,clearance:25});
   if(visible&&!visible(aim.x*w,aim.y*h,19,19))frame.sights.push([aim.x*w,aim.y*h,19]);
  }
- const lock=target(),mission=obj(),guide=localCourseGuides()[0];
+ const lock=target(),mission=obj()||pumpGuidance()?.target,guide=localCourseGuides()[0];
  if(!aft)drawFrostlinePassage(g,w,h,visible,occupiedLabels,label);
+ const echo=gateEchoReading();
+ if(echo){
+  // Keep the warning steady as the distance loses digits. In a short
+  // canopy the usual line can fall below the sill or behind a dial.
+  const size=clamp(Math.round(w/92),12,16),half=Math.ceil('ECHO · MOVE 000 M · 0.0 S'.length*size*.32)+6;
+  const slot=echoCaptionSlot(w,h,half,visible,occupiedLabels);
+  if(slot){
+   // Local contrast where the bright crest crosses the text. Fade at
+   // both ends so the rest of the window stays transparent.
+   const {x,y}=slot,shade=g.createLinearGradient(x-half,y,x+half,y);
+   shade.addColorStop(0,'#04122200');shade.addColorStop(.1,'#041222ca');
+   shade.addColorStop(.9,'#041222ca');shade.addColorStop(1,'#04122200');
+   g.save();g.fillStyle=shade;g.fillRect(x-half,y-size,2*half,size+4);g.restore();
+   label(echo.text,x,y,echo.clear?'#92ffe4':echo.left<1.5?'#ffaf88':'#ffe299',size);
+  }
+ }
  // Keep the escort order readable while a radio or missile warning
  // occupies the console. Reserve the caption before placing ship tags.
  const escort=juniperCoverReading(),strip=fennStatus();
@@ -945,6 +1152,21 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    deckText(g,text,x,y,size,reading.band>1?'#ff9a77':'#ffd195','center');
    occupiedLabels.push({x,y,half,clearance:21});
    g.restore();
+  }
+ }
+ // Keep the clearance above the bearing tape. The drive readout is
+ // inside the center instrument, too small to read on a short canopy.
+ if(canopy&&!aft&&(flight.dockingWait||flight.trafficHold)){
+  const hold=pilotHoldCaption();
+  if(hold){
+   const size=clamp(Math.round(w/72),13,16);
+   for(const text of [hold.full,hold.short]){
+    const half=Math.ceil(text.length*size*.32)+6;
+    const slot=flightCaptionSlot(visible,occupiedLabels,cx,Math.max(24,h*.07),half,1,false);
+    if(!slot)continue;
+    label(text,slot.x,slot.y,'#ffcf87',size);
+    break;
+   }
   }
  }
  // Reserve only instruments and the sight. A moving contact caption
@@ -1014,7 +1236,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   else g.fill();
   g.restore();
   const detail=primary?((masked?'MASKED  ':'')+(pp.z<=0?(aft?'FWD  ':'AFT  '):'')+displayDistance(dist(flight.pos,fix))):'';
-  edgeContacts.push({id:e.id,name:DisplayNames.text(e.name),x,y:y+(primary?29:20),arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail});
+  edgeContacts.push({id:e.id,name:DisplayNames.text(pilotSightName(e)),x,y:y+(primary?29:20),arrowY:y,color,priority:primary?3:e===mission?2:important?1:0,formation:group,detail});
   continue;
  }
  const d=dist(flight.pos,fix);
@@ -1049,7 +1271,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    for(const dx of [-1,1])for(const dy of [-1,1])frame.sights.push([x+dx*(rx-half),y+dy*(rad-half),half+3]);
   }
   const large=primary&&canopy&&w>=960;
-  const nameHalf=DisplayNames.text(e.name).length*(large?4.3:3.7)+3;
+  const nameHalf=DisplayNames.text(pilotSightName(e)).length*(large?4.3:3.7)+3;
   const reserved=occupiedLabels.length;
   const name=flightCaptionSlot(visible,occupiedLabels,x,y-rad-7,nameHalf,-1);
   const reading=(masked?'MASKED  ':'')+displayDistance(d);
@@ -1058,7 +1280,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null,reading,rx);
    continue;
   }
-  if(name){label(e.name,name.x,name.y,color,large?14:12);printed?.add(e.id)}
+  if(name){label(pilotSightName(e),name.x,name.y,color,large?14:12);printed?.add(e.id)}
   if(range){
    label(reading,range.x,range.y,color,large?13:11);
    if(hostile){g.fillStyle='#663b40';g.fillRect(range.x-21,range.y+7,42,3);g.fillStyle=color;g.fillRect(range.x-21,range.y+7,42*e.health/e.maxHealth,3)}
@@ -1096,7 +1318,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    spare--;rocks--;continue;
   }
   if(spare&&!printed?.has(e.id)){
-   const name=DisplayNames.text(e.name),half=name.length*3.5+4;
+   const name=DisplayNames.text(pilotSightName(e)),half=name.length*3.5+4;
    // Keep the neutral name underneath close traffic so a bearing displaced
    // above it cannot be mistaken for a second line of its own label.
    const slot=(clearance&&flightCaptionSlot(visible,occupiedLabels,x,y+clearance+18,half,1,false))||
@@ -1127,6 +1349,19 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
 }
 // A mullion can hide the first few letters of a target on the side glass.
 // Allow one mask cell and a bracket corner past the text edge. The reticle never moves.
+function echoCaptionSlot(w,h,half,visible,occupied){
+ const cx=w/2;
+ const y=h*.29;
+ const high=Math.max(20,Math.min(h*.13,112));
+ const placements=w>h&&h<500?[[w*.23,26],[w*.77,26],[cx,24],[cx,high],[cx,y]]:
+  [[cx,high],[cx,high+16],[cx,y],[cx,24],[w*.23,32],[w*.77,32]];
+ for(const [x,cy] of placements){
+  if(x-half<2||x+half>w-2||visible&&!visible(x,cy-5,half,11))continue;
+  if(occupied.some(o=>Math.abs(cy-o.y)<(o.clearance||17)&&Math.abs(x-o.x)<half+o.half+4))continue;
+  const slot={x,y:cy,half,clearance:19};occupied.push(slot);return slot;
+ }
+ return flightCaptionSlot(visible,occupied,cx,y,half,-1);
+}
 function glassCaptionX(visible,x,y,half){
  if(!visible||visible(x,y-4,half,9))return x;
  for(let offset=3;offset<=Math.min(68,half+18);offset+=3){
@@ -1309,9 +1544,24 @@ function drawCourseGuide(w,h,g,guide,occupied,visible,printed){
  g.restore();
 }
 
+function pilotHoldCaption(){
+ const f=flight;
+ if(!f.auto||f.sequence||transit)return;
+ if(f.dockingWait){
+  const queue=pilotBerthQueue();
+  const short='AUTO DOCK · '+(queue?queue.ahead+' AHEAD':'AWAITING CLEARANCE');
+  return {short,full:queue?.ship?short+' · '+DisplayNames.text(queue.text):short};
+ }
+ if(f.trafficHold){
+  const ship=getE(f.trafficHold),short='YIELDING TO TRAFFIC';
+  return {short,full:ship?.name?'YIELDING · '+DisplayNames.text(ship.name):short};
+ }
+}
 function flightDriveStatus(){
- const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?(pilotBerthQueue()?.status||'AWAITING CLEARANCE'):f.autoMode==='formation'?'FORMATION':f.autoMode==='dock'?'DOCKING':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
+ const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?(pilotBerthQueue()?.status||'AWAITING CLEARANCE'):f.autoMode==='formation'?(asterQueueGate(getE(f.auto))?'GATE QUEUE':'FORMATION'):f.autoMode==='dock'?'DOCKING':f.autoMode==='track'?'TRACK':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCKING':'LAUNCH'):p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):holdingCruiseCharge(f)?'CRUISE HELD · DEBRIS':f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?(flyingPatrolCourse(getE(f.auto))?'PATROL CRUISE':'CRUISE'):f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';
+ const drift=pilotDriftReading(f);
+ if(drift)drive+=' · '+drift;
  if(f.boostDrained&&!transit&&!f.cruise&&f.charge<=0)drive+=' · RELEASE BOOST';
  else if(f.thruster<15&&!transit&&!f.cruise&&f.charge<=0)drive+=' · LOW THRUST';
  return (nav?nav+' · ':'')+drive;

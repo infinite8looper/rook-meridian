@@ -3,7 +3,7 @@ const chart={level:'sector',zoom:1,offset:[0,0],filter:'all',labels:true,mining:
 function passage(a,b){return PassageDetails[[a,b].sort().join('|')]}
 function localLabels(k){return ({installation:'Installation',brokenRelay:'Relay sleeve',waypoint:'Waypoint',gate:'Jump gate',hole:'Jump hole',lane:'Trade lane',planet:'Planet',station:'Station',traffic:'Civilian',escort:'Convoy',enemy:'Armed ship',rock:'Asteroid',wreck:'Derelict',hazard:'Environmental hazard',mine:'Proximity mine',beacon:'Beacon',ring:'Race ring',salvage:'Cargo'})[k]||k}
 function contactKind(e){return e?.companyPlatform||e?.cityGun!=null||fieldGasRefinery(e)?'installation':e?.kind}
-function contactClass(e){return longMeasureClass(e)||e?.vesselClass||(e?.physicalPod?'Life sign':e?.patrol?'Patrol':localLabels(contactKind(e)||'Sensor'))}
+function contactClass(e){return e?.cargoDepot?'Cargo depot':longMeasureClass(e)||e?.vesselClass||(e?.physicalPod?'Life sign':e?.patrol?'Patrol':localLabels(contactKind(e)||'Sensor'))}
 function chartSelectedContact(){
  return [getE(chart.selected),target()].find(chartContactVisible)||world.find(chartContactVisible);
 }
@@ -27,9 +27,9 @@ function chartBaseDirectory(){
 function isChartPort(e){return !!e&&(surveyedOreMoor(e)||e.kind==='planet'||e.kind==='station')}
 // Both the selected route and the active helm use the exit named in the plan.
 // A relay's default mate can be at the opposite end of the lane.
-function chartCourseSegments(course){
+function chartCourseSegments(course,origin=flight.pos){
  const legs=[];
- let cursor=flight.pos;
+ let cursor=origin;
  for(const [i,id] of course.itinerary.entries()){
   const entry=getE(id),exit=getE(course.exits?.[i]??entry?.mate);
   if(!entry||!exit)return [];
@@ -101,7 +101,7 @@ function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapCho
  if(dockable&&canRouteToBerth(local))localActions+=button(local.destination?'Best path + jump':'Best path + dock','lanedock:'+contactId,'smallBtn','Take useful trade lanes, then request clearance');
  if(local?.kind==='waypoint'&&Number.isInteger(local.waypointKey)&&!local.mission)localActions+=button('Remove waypoint','waypointremove:'+local.id,'smallBtn');
  if(!p.port&&friendly)localActions+=button('Join formation','contactwing:'+contactId);
- const details=isSector?'<div class="eyebrow">'+esc(s.house)+'</div><h2>'+esc(s.name)+'</h2><p>'+esc(systemSurveyed(s.name)?s.description:'Transit beacon only. Visit this system or purchase a survey to reveal its local resources and hazards.')+'</p><div class="navdata"><span>Authority</span><b>'+esc(profile.faction)+'</b><span>Industry</span><b>'+esc(systemSurveyed(s.name)?profile.industry:'Unsurveyed')+'</b><span>Resources</span><b>'+esc(systemSurveyed(s.name)?profile.ores.slice(0,3).join(', '):'Unsurveyed')+'</b><span>Transit</span><b>'+Math.max(0,path.length-1)+' jumps</b><span>Survey</span><b>'+esc(systemSurveyed(s.name)?(NavigationSurvey.landmarks[s.name]||[]).slice(0,3).join(' · '):'Unsurveyed')+'</b>'+(systemSurveyed(s.name)&&(NavigationSurvey.hazards[s.name]||[]).length?'<span>Hazards</span><b>'+esc(NavigationSurvey.hazards[s.name].map(h=>h[0]+' / '+h[1]).join(' · '))+'</b>':'')+'</div>'+button(s.name===p.system?'Current system':'Plot course','route','act primary','',s.name===p.system||!path.length)+fennChartAction():'<div class="eyebrow">'+esc(contactClass(local))+'</div><h2>'+esc(local?.name||'No contact')+'</h2><p>'+esc(local?displayDistance(dist(contactFix(local),flight.pos))+' from your ship':'No sensor returns.')+'</p><div class="navdata"><span>Location</span><b>'+esc(p.system)+'</b>'+chartControl(local)+chartBestPath(local)+(local?.controlled?'<span>Clearance</span><b>Authorized passage</b>':'')+'</div>'+'<div class="actions">'+localActions+'</div>';
+ const details=isSector?'<div class="eyebrow">'+esc(s.house)+'</div><h2>'+esc(s.name)+'</h2><p>'+esc(systemSurveyed(s.name)?s.description:'Transit beacon only. Visit this system or purchase a survey to reveal its local resources and hazards.')+'</p><div class="navdata"><span>Authority</span><b>'+esc(profile.faction)+'</b><span>Industry</span><b>'+esc(systemSurveyed(s.name)?profile.industry:'Unsurveyed')+'</b><span>Resources</span><b>'+esc(systemSurveyed(s.name)?profile.ores.slice(0,3).join(', '):'Unsurveyed')+'</b><span>Transit</span><b>'+Math.max(0,path.length-1)+' jumps</b><span>Survey</span><b>'+esc(systemSurveyed(s.name)?(NavigationSurvey.landmarks[s.name]||[]).slice(0,3).join(' · '):'Unsurveyed')+'</b>'+(systemSurveyed(s.name)&&(NavigationSurvey.hazards[s.name]||[]).length?'<span>Hazards</span><b>'+esc(NavigationSurvey.hazards[s.name].map(h=>h[0]+' / '+h[1]).join(' · '))+'</b>':'')+'</div>'+button(s.name===p.system?'Current system':'Plot course','route','act primary','',s.name===p.system||!path.length)+fennChartAction():'<div class="eyebrow">'+esc(contactClass(local))+'</div><h2>'+esc(local?.name||'No contact')+'</h2><p>'+esc(local?displayDistance(dist(contactFix(local),flight.pos))+' from your ship':'No sensor returns.')+'</p><div class="navdata"><span>Location</span><b>'+esc(p.system)+'</b>'+chartControl(local)+watchAtDestination(local)+chartBestPath(local)+(local?.controlled?'<span>Clearance</span><b>Authorized passage</b>':'')+'</div>'+'<div class="actions">'+localActions+'</div>';
  let opts='<div class="tabs">'+button('Sector chart','navlevel:sector','tab '+(isSector?'active':''))+button('Local system','navlevel:local','tab '+(!isSector?'active':''))+'</div>';
  if(!isSector)opts+='<div class="tabs"><button type="button" class="smallBtn" data-action="navmining" aria-pressed="'+chart.mining+'">Mineable zones</button><button type="button" class="smallBtn" data-action="navpatrol" aria-pressed="'+chart.patrol+'">Patrol paths</button><button type="button" class="smallBtn" data-action="navpolitical" aria-pressed="'+chart.political+'">Political map</button>'+button(chart.placingWaypoint?'Click map to place · cancel':'Set waypoint','waypointplace','smallBtn '+(chart.placingWaypoint?'active':''),'Place a marker at your current flight altitude')+'</div>';
  const count=isSector?0:knownMiningFields().length;
@@ -109,11 +109,12 @@ function chartPanel(){const known=knownSystems();if(!known.has(mapChoice))mapCho
   (count?count+' surveyed mining '+(count===1?'field':'fields'):'No mining fields charted. Fly through a field or buy a system survey.')+'</p>';
  const affiliationControls=isSector?'':'<div id="chartAffiliationFilters" '+(chart.patrol||chart.political?'':'hidden')+'><div class="tabs" role="group" aria-label="Zone affiliation">'+
   chartBands.map(band=>'<button type="button" class="smallBtn" data-action="navaffiliation:'+band+'" aria-pressed="'+(band===chart.affiliationBand)+'">'+band[0].toUpperCase()+band.slice(1)+'</button>').join('')+'</div><p id="chartAffiliationStatus" role="status">'+chartAffiliationStatus(chart.political)+'</p></div>';
- const sidebar='<aside class="navside">'+affiliationControls+details+survey+'<details id="chartDirectory" '+(chart.listOpen?'open':'')+'><summary>'+ (isSector?'System directory':'Contact directory')+'</summary><input type="search" id="navfilter" class="navsearch" placeholder="Find '+(isSector?'system':'contact')+'" value="'+esc(chart.query)+'" aria-label="Find '+(isSector?'system':'contact')+'"><div class="listbox navlist">'+list+'</div></details>'+chartBaseDirectory()+'</aside>';
+ const sidebar='<aside class="navside">'+arrivalWatchPanel()+affiliationControls+details+survey+'<details id="chartDirectory" '+(chart.listOpen?'open':'')+'><summary>'+ (isSector?'System directory':'Contact directory')+'</summary><input type="search" id="navfilter" class="navsearch" placeholder="Find '+(isSector?'system':'contact')+'" value="'+esc(chart.query)+'" aria-label="Find '+(isSector?'system':'contact')+'"><div class="listbox navlist">'+list+'</div></details>'+chartBaseDirectory()+'</aside>';
  let bars='<div class="chartTools">'+button('−','navzoom:-','smallBtn','Zoom out')+button('+','navzoom:+','smallBtn','Zoom in')+button('Center','navzoom:reset','smallBtn')+'<button type="button" data-action="navlabels" class="smallBtn" aria-pressed="'+chart.labels+'">Labels</button>'+button('Your ship','navship','smallBtn','Center the local chart on your ship')+'</div>';
  let legends=isSector?'<span class="legend"><i></i> Gate</span><span class="legend hole"><i></i> Jump hole</span><span class="legend course"><i></i> Course</span>':[['all','All'],['ports','Ports'],['transit','Transit'],['objectives','Objectives']].map(([k,n])=>button(n,'navfilter:'+k,'smallBtn '+(chart.filter===k?'active':''))).join('');
  let foot=isSector?'<span class="small">'+(path.length>1?'COURSE &nbsp; '+esc(path.join(' › ')):p.visited.length+' / '+systems.length+' systems visited')+'</span>':'<span class="small">SYSTEM CONTACTS &nbsp; '+localList.length+'</span>';
- shell('Navigation computer / '+p.system,isSector?'Sirius sector':p.system,opts+'<div class="starplot"><div class="navsurface"><canvas id="chart" aria-label="'+(isSector?'Sector star chart':'Local system chart')+'"></canvas>'+bars+'<div class="chartlegend">'+legends+'</div></div>'+sidebar+'</div>',foot+button('Clear course','clearroute','smallBtn','',!(isSector?routeEnd||p.fennClaim?.course:flight.localCourse)));
+ if(!isSector&&transit?.arrivalOrder)foot='<span class="small">After exit · '+esc(DisplayNames.text(transit.arrivalOrder.target.name))+'</span>';
+ shell('Navigation computer / '+p.system,isSector?'Sirius sector':p.system,opts+'<div class="starplot"><div class="navsurface"><canvas id="chart" aria-label="'+(isSector?'Sector star chart':'Local system chart')+'"></canvas>'+bars+'<div class="chartlegend">'+legends+'</div></div>'+sidebar+'</div>',foot+button('Clear course','clearroute','smallBtn','',!(isSector?routeEnd||p.fennClaim?.course:flight.localCourse||transit?.arrivalOrder)));
  const d=$('#chartDirectory'),bases=$('#chartBases');
  if(d)d.ontoggle=()=>chart.listOpen=d.open;
  if(bases)bases.ontoggle=()=>chart.basesOpen=bases.open;
@@ -156,8 +157,21 @@ function drawChartLabel(g,label,occupied,w,h){
   if(occupied.some(b=>b[0]<box[2]&&b[2]>box[0]&&b[1]<box[3]&&b[3]>box[1]))continue;
   occupied.push(box);
   g.strokeStyle='#07121eee';g.lineWidth=3;g.strokeText(text,tx,ty);
-  g.fillStyle=color;g.fillText(text,tx,ty);return;
+  g.fillStyle=color;g.fillText(text,tx,ty);return box;
  }
+}
+function pickChartNode(nodes,x,y,touch){
+ const label=nodes.find(({labelBox:b})=>b&&x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]);
+ if(label)return label;
+ let nearest=null,limit=22,gate=null,gateDistance=10;
+ for(const n of nodes){
+  const distance=Math.hypot(x-n.pt[0],y-n.pt[1]);
+  if(distance<limit){nearest=n;limit=distance}
+  if(touch&&n.e.kind==='gate'&&distance<gateDistance){gate=n;gateDistance=distance}
+ }
+ // At system scale the final freight relay can be only one pixel from
+ // the gate. Keep the ring selectable by zooming or using the directory.
+ return nearest?.e.kind==='lane'&&gate?gate:nearest;
 }
 function paintChart(){
  const known=knownSystems();
@@ -230,11 +244,17 @@ function paintChart(){
  nodes=world.filter(e=>chartContactVisible(e)&&(['waypoint','installation','wreck','station','planet','gate','hole','lane','enemy','beacon','ring','traffic','escort','salvage'].includes(e.kind))).filter(e=>chart.filter==='all'||(chart.filter==='ports'?isChartPort(e):chart.filter==='transit'?['gate','hole','lane'].includes(e.kind):e.mission||e.id===objectiveId)).map(e=>({e,pt:coord(e),color:isHostile(e)?'#f78376':e.id===objectiveId?'#ffc67e':e.kind==='waypoint'?'#c99aff':e.kind==='planet'?'#78b4d8':e.kind==='hole'?'#c8a5fa':'#8bd1d1',major:e.kind==='planet'||e.id===objectiveId,selected:e===selected}));
  let [x,y]=coord({pos:flight.pos});g.save();g.translate(x,y);g.rotate(flight.yaw);g.fillStyle='#ffbd7c';g.beginPath();g.moveTo(0,-8);g.lineTo(5,5);g.lineTo(0,3);g.lineTo(-5,5);g.fill();g.restore()}
  nodes.sort((a,b)=>(b.selected*4+(b.major?1:0))-(a.selected*4+(a.major?1:0)));projectedNodes=nodes;
+ const phone=phoneDisplay();
  for(let n of nodes){let [x,y]=n.pt,sel=n.selected,rad=sel?5.1:n.major?4.3:3.2;g.strokeStyle=n.color;g.fillStyle=n.color;
  if(local&&n.e.kind==='waypoint'){g.beginPath();g.moveTo(x,y-rad-3);g.lineTo(x+rad+3,y);g.lineTo(x,y+rad+3);g.lineTo(x-rad-3,y);g.closePath();g.stroke()}else if(local&&['gate','hole','ring'].includes(n.e.kind)){g.beginPath();g.arc(x,y,rad+2,0,2*Math.PI);g.stroke()}else if(local&&n.e.kind==='station'){g.fillRect(x-rad,y-rad,rad*2,rad*2)}else{g.beginPath();g.arc(x,y,rad,0,2*Math.PI);g.fill()}
  if(sel||n.self){g.strokeStyle=sel?'#ffba70':'#f2f4ed';g.lineWidth=1.4;g.beginPath();g.arc(x,y,rad+4,0,Math.PI*2);g.stroke()}
- if(sel||n.major||zoom>=1.2)contactLabels.push({text:DisplayNames.text(n.e.name.replace(/ jump (gate|hole)$/,'')),x,y,
-  font:(sel?'600 ':'')+'11px ui-monospace,monospace',color:sel?'#ffcb91':'#cbd9df'});
+ const passage=local&&phone&&['gate','hole'].includes(n.e.kind);
+ if(local&&phone&&(passage||n.e.kind==='lane'))occupied.push([x-rad,y-rad,x+rad,y+rad]);
+ if(sel||n.major||zoom>=1.2||passage){
+  const hole=passage&&n.e.kind==='hole';
+  contactLabels.push({node:n,text:DisplayNames.text(n.e.name.replace(/ jump (gate|hole)$/,''))+(hole?' · hole':''),x,y,
+   font:(sel?'600 ':'')+'11px ui-monospace,monospace',color:sel?'#ffcb91':hole?'#d4b6ff':'#cbd9df'});
+ }
  }
  if(local){g.save();g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';for(const guide of localCourseGuides()){const [x,y]=coord(guide.point?{pos:guide.point}:guide.entity),bx=x-15,by=y+16;if(bx<12||bx>w-12||by<12||by>h-12)continue;occupied.push([bx-12,by-12,bx+12,by+12]);g.fillStyle='#101126';g.strokeStyle='#c99aff';g.lineWidth=1.5;g.beginPath();g.moveTo(bx,by-11);g.lineTo(bx+11,by);g.lineTo(bx,by+11);g.lineTo(bx-11,by);g.closePath();g.fill();g.stroke();g.fillStyle='#e1caff';g.fillText(String(guide.number),bx,by);}g.restore();}
  if(local){
@@ -244,12 +264,50 @@ function paintChart(){
   occupied.push([x-7,y-8,x+7,y+8]);
  }
  if(chart.labels){
-  for(const label of contactLabels)drawChartLabel(g,label,occupied,w,h);
+  if(phone){
+   for(const control of canvas.parentElement.querySelectorAll('.chartTools,.chartlegend')){
+    const r=control.getBoundingClientRect();
+    occupied.push([r.left-frame.left,r.top-frame.top,r.right-frame.left,r.bottom-frame.top]);
+   }
+  }
+  for(const label of contactLabels)label.node.labelBox=drawChartLabel(g,label,occupied,w,h);
   for(const label of zoneLabels)drawChartLabel(g,label,occupied,w,h);
  }
  g.restore();
- let drag=null;canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,dx:0,dy:0};canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag)return;drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;canvas.style.transform='translate('+drag.dx+'px,'+drag.dy+'px)'};
- canvas.onpointerup=e=>{if(!drag)return;canvas.style.transform='';if(Math.abs(drag.dx)+Math.abs(drag.dy)>7){chart.offset[0]+=drag.dx;chart.offset[1]+=drag.dy;drag=null;paintChart();return}drag=null;const bounds=canvas.getBoundingClientRect(),mx=e.clientX-bounds.left,my=e.clientY-bounds.top;if(local&&chart.placingWaypoint){let waypoint=createWaypoint(chartWaypointPosition(mx,my,w,h));if(waypoint){chart.selected=waypoint.id;chart.placingWaypoint=false;}chartPanel();return}let q=projectedNodes.map(n=>({n,d:Math.hypot(mx-n.pt[0],my-n.pt[1])})).sort((a,b)=>a.d-b.d)[0];if(q?.d<22){if(local)chart.selected=q.n.e.id;else mapChoice=q.n.e.name;chartPanel()}};
+ // A resize repaints the map and replaces this pointer session. Drop
+ // the temporary pan even when the platform omits the final pointerup.
+ let drag=null;
+ canvas.style.transform='';
+ canvas.onpointerdown=e=>{
+  if(drag||turningPhone)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};
+  canvas.setPointerCapture(e.pointerId);
+ };
+ canvas.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y;
+  canvas.style.transform='translate('+drag.dx+'px,'+drag.dy+'px)';
+ };
+ canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(drag?.id!==e.pointerId)return;
+  drag=null;canvas.style.transform='';
+ };
+ canvas.onpointerup=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const {dx,dy}=drag;drag=null;canvas.style.transform='';
+  if(turningPhone)return;
+  if(Math.abs(dx)+Math.abs(dy)>7){
+   chart.offset[0]+=dx;chart.offset[1]+=dy;paintChart();return;
+  }
+  const bounds=canvas.getBoundingClientRect(),mx=e.clientX-bounds.left,my=e.clientY-bounds.top;
+  if(local&&chart.placingWaypoint){
+   const waypoint=createWaypoint(chartWaypointPosition(mx,my,w,h));
+   if(waypoint){chart.selected=waypoint.id;chart.placingWaypoint=false}
+   chartPanel();return;
+  }
+  const pick=pickChartNode(projectedNodes,mx,my,e.pointerType==='touch');
+  if(pick){if(local)chart.selected=pick.e.id;else mapChoice=pick.e.name;chartPanel()}
+ };
  canvas.onwheel=e=>{e.preventDefault();chart.zoom=clamp(chart.zoom*(e.deltaY<0?1.16:.86),Math.min(.7,chartOverviewZoom()),3.5);paintChart()}
 }
 function navigationAction(a,k){switch(a){case 'navlabels':
@@ -285,7 +343,16 @@ function navigationAction(a,k){switch(a){case 'navlabels':
  }case 'waypointplace':chart.placingWaypoint=!chart.placingWaypoint;chartPanel();return true;case 'waypointremove':removeWaypoint(+k);chartPanel();return true;case 'navlevel':chart.placingWaypoint=false;chart.level=k;chart.zoom=chartOverviewZoom();chart.offset=[0,0];chart.query='';chart.selected=target()?.id;chartPanel();return true;case 'navzoom':chart.zoom=k==='reset'?chartOverviewZoom():clamp(chart.zoom*(k==='+'?1.3:1/1.3),Math.min(.7,chartOverviewZoom()),3.5);if(k==='reset')chart.offset=[0,0];paintChart();return true;case 'navfilter':{
   const action='navfilter:'+k,restore=padActive||document.activeElement?.dataset?.action===action;
   chart.filter=k;chartPanel();setFocusAction(action,restore);return true;
- }case 'navsystem':if(!knownSystems().has(k))return true;mapChoice=k;chartPanel();setFocusAction('navsystem:'+k);return true;case 'navcontact':chart.selected=+k;chartPanel();setFocusAction('navcontact:'+k);return true;case 'chartgoto':{let e=getE(+k);if(!chartContactVisible(e))return true;if(p.port){cancelMailCourses();p.launchTarget=e.name;save();back();notify('Launch target · '+e.name)}else{stack.length=0;enterFlight();navigate(e)}return true}default:return false}}
+ }case 'navsystem':case 'navcontact':{
+  if(a==='navsystem'){
+   if(!knownSystems().has(k))return true;
+   mapChoice=k;
+  }else chart.selected=+k;
+  // A short landscape directory can fill the entire destination pane.
+  // Return touch pilots to the selected contact and its course commands.
+  if(!padActive&&phoneDisplay())chart.listOpen=false;
+  chartPanel();setFocusAction(a+':'+k);return true;
+ }case 'chartgoto':{let e=getE(+k);if(!chartContactVisible(e))return true;if(p.port){cancelMailCourses();p.launchTarget=e.name;save();back();notify('Launch target · '+e.name)}else{stack.length=0;enterFlight();navigate(e)}return true}default:return false}}
 
 function chartOverviewZoom(){
  if(chart.level!=='local')return 1;

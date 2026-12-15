@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 3014278617,
+  "record": {
+    "key": "Nessa Brel\nIf you want tea, wait for the express. I run the kettle off the steam line under platform three.",
+    "line": "If you want tea, wait for the express. I run the kettle off the steam line under platform three.",
+    "speaker": "Nessa Brel",
+    "text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part",
+    "audition_seed": 3014278617
+  }
+}

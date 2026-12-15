@@ -82,6 +82,8 @@ function setupEnvironment(){hazardZones=(EnvironmentZones[p.system]||[]).map(([n
  if(chartedGammaStars())hazardZones.push({name:gammaStars.companion.name,kind:'stellar atmosphere',pos:gammaStars.companion.pos,r:gammaStars.companion.atmosphere,star:gammaStars.companion});
  if(primary)hazardZones.push({name:primary.name,kind:'stellar atmosphere',pos:chartedGammaStars()||chartedVeil19Clouds()?primary.pos:primary.lethalCenter||primary.pos,r:primary.atmosphere,star:primary});
  if(chartedTexasWorlds())placeTexasAtmospheres();
+ if(chartedScholarSky())placeScholarHeat();
+ if(chartedGreyhavenSky())placeGreyhavenHeat();
  if(chartedVeil19Clouds())placeVeil19Atmospheres();
  if(chartedTexasFields())placeNegraClouds();
  if(chartedNorthwake())hazardZones.push({name:'Atka',kind:'planetary atmosphere',pos:northwakeAtmosphere.pos,r:2100,star:northwakeAtmosphere});
@@ -256,6 +258,7 @@ function environmentAt(pos){const result={density:0,color:'#243b45',sensorRange:
   result.density=Math.max(result.density,depth*Math.log(20)/(.65*(far-(z.fogNear||0))));
   if(!z.opticalOnly)result.sensorRange=Math.min(result.sensorRange,far/depth);
   result.color=z.color;
+  if(z.orbitalColumn)result.skyFogPath=result.orbitalColumn=z.orbitalColumn;
   if(z.fogNear){result.voidRadius=z.fogNear;result.voidOffset=[0,0,0];result.skyFogPath=(far-z.fogNear)*.65}
   if(z.cloudScatter)result.cloudScatter=true;
   else if(z.barrier){result.barrier=depth;result.crystals=depth}else if(z.visibility&&z.kind!=='ice')result.cressetDust=depth*z.visibility/far;else result.crystals=depth*(z.visibility||1750)/far;
@@ -299,6 +302,8 @@ function radarPosition(e){
 }
 function sensorVisible(e){
  if(!e||e.dead||e.docked||e.kind==='decoy'||e.outerBattery!=null||e.plasmaBattery)return false;
+ // The distant follow waypoint is redundant while flying on Milo's wing.
+ if(e.witnessFix&&flight.autoMode==='formation'&&getE(flight.auto)?.witnessRole==='lighter')return false;
  if(e.kind==='brokenRelay')return !!winterRelay(e);
  if(e.cloak>=.99&&(e.silverPatrol!=null||e.heronPursuer||e.yardScreen||e.sundialScreen||e.cedarFleet||e.digInterdictor||e.plasmaGuard||e.colonyWatch!=null||e.ridgePatrol!=null||e.liftRaid!=null||e.gateRaid!=null||e.evacHeavy&&(p.mission?.expeditionState?.ridgeFlight||p.mission?.expeditionState?.liftRun||p.mission?.expeditionState?.gateSortie)||e.greyhavenExaminer||e.tidalPursuit||e.hiddenDefector||e.bellFoe||e.arrayAce||e.arrayEscort||e.prisonContact!=null))return false;
  const distance=dist(e.pos,flight.pos);
@@ -397,8 +402,12 @@ function updateEnvironment(dt){if(p.system==='Dresden'&&p.ashenwaldExtractionSur
  if(target()&&!chartContactVisible(target()))focusId=null;
  const tracked=getE(flight.auto);
  if(tracked&&scannerContact(tracked)&&!sensorVisible(tracked)){
+  const missed=flight.autoMode==='formation'&&tracked.asterTrade&&tracked.npcLane;
   flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.cruise=false;flight.charge=0;
-  flight.throttle=clamp(flight.speed/ship().speed,0,1);notify('Contact lost · manual flight');
+  // A missed coupling leaves us pointed straight down a live freight
+  // lane. Cut thrust instead of handing back the helm at full throttle.
+  flight.throttle=missed?0:clamp(flight.speed/ship().speed,0,1);
+  notify(missed?'Convoy out of range · braking · manual flight':'Contact lost · manual flight');
  }
 }
 function laneRepairUntil(e){
@@ -422,10 +431,21 @@ function releaseDisruptedLane(){
   save();
  }else flight.throttle=Math.min(1,60/ship().speed);
  say('Trade lane disrupted. Emergency release. You have the controls.','Lane control');
+ if(p.system==='Leeds')divertGreyhavenEscort(t);
 }
 function environmentHUD(){
  const labels=environment.labels.filter(s=>!s.endsWith(' · radiation')&&s!=='Planetary radiation shadow');
- return labels.length?'<small class="hazardStatus">'+esc(labels.join(' / '))+(environment.density?' · SENSOR INTERFERENCE':'')+'</small>':'';
+ if(!labels.length)return '';
+ const full=labels.join(' / ')+(environment.density?' · SENSOR INTERFERENCE':'');
+ if(!ui.deck)return '<small class="hazardStatus">'+esc(full)+'</small>';
+ // The port glass has room for one advisory beneath the drive state.
+ // Keep place names on hover and read out the actual local sensor limit.
+ const limited=Number.isFinite(environment.sensorRange);
+ const kinds=new Set(labels.map(s=>s.split(' · ').at(-1)).filter(s=>!limited||s!=='sensor interference'));
+ const status=[...kinds].join(' / ').toUpperCase();
+ const reach=limited?'SENSORS '+num(environment.sensorRange)+' m':environment.density?'INTERFERENCE':'';
+ const text=[status,reach].filter(Boolean).join(' · ');
+ return '<small class="hazardStatus" title="'+esc(full)+'" aria-label="'+esc(full+(limited?' · '+reach:''))+'">'+esc(text)+'</small>';
 }
 function updateDosimeter(reading=radiationReading()){
  const button=$('#dosimeter');if(!button)return;

@@ -34,16 +34,20 @@ function localCombatGuns(e,hull){
 }
 function fitRegionalFighter(e,hull,difficulty,slot){
  const region=regionalCombatProfile(),tier=npcCombatTier(e),strength=(.42+.062*tier)*difficulty;
- const packageHull=U.ships[hull.model]||hull,kit=ShieldMarkets.kit(packageHull);
+ const packageHull=shipyardFrame(hull),kit=ShieldMarkets.kit(packageHull);
+ // Match the durability the pilot gets from the same refit. Use the
+ // donor's conversion into flight damage units, as repair canisters do.
+ const armorRatio=hull.expansion?hull.hull/packageHull.hull:1;
  if((!e.mission||p.mission?.source==='job')&&packageHull.retailHull&&kit){
   // The region selects the class of ship it fields. Its armour and generator
   // then come from that ship, on the same scale as the incoming gun rounds.
-  e.maxHealth=e.health=Math.round(packageHull.retailHull*.15*difficulty);
+  e.maxHealth=e.health=Math.round(packageHull.retailHull*.15*armorRatio*difficulty);
   e.shield=Math.round(kit.shieldPoints*difficulty);e.shieldType=kit.technology;
  }else{
   e.maxHealth=e.health=Math.round((.78*hull.hull+.22*region.hull)*strength);
   e.shield=Math.round((.78*hull.shield+.22*region.shield)*strength);
  }
+ if(hull.shield===0){e.shield=0;e.shieldType='No shield fitted'}
  const guns=localCombatGuns(e,hull);e.gunIndex=guns[(hash(e.name)+slot)%guns.length];
 }
 function npcSalvoDamage(e,weapon,count){
@@ -124,7 +128,7 @@ function hasTargetableFittings(e){
  if(e.tidalPursuit||e.companyPlatform||isGasRefinery(e)||e.rift5Docks||armedDockSolar(e))return true;
  if(e.rockPlatform)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
-  !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!(e.npcHull||U.ships[e.model]);
+  !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!npcHullSpec(e);
 }
 // Existing saves, salvage canisters and mission snapshots express a gun's
 // wear in these units. A given fraction has the same meaning on any hull.
@@ -175,7 +179,9 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),states=e.mountAim||(e.mountAim={});
  const mounts=npcWeaponMounts(e),error=.018/(1+npcCombatTier(e)*.19);
  for(const mount of mounts){
-  const socket=npcSocket(e,mount,basis);
+  // Returning a fixed mount to neutral only needs its local axes. Leave
+  // surface fitting to the first sighting, contact or tracking request.
+  const socket=axis||targetShip||mount.turret?npcSocket(e,mount,basis):null;
   let track=axis?localWeaponAxis(axis,socket.basis):[0,0,1];
   if(targetShip){
    const spec=U.guns[mount.index],anchor=socket.anchor;
@@ -184,7 +190,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
    const phase=simTime*2.1+e.id+mount.slot*.37;
    if(!e.weaponBank?.company)track=V.unit([track[0]+Math.sin(phase)*error,track[1]+Math.sin(phase*.79)*error,track[2]]);
   }
-  if(socket.fixture){
+  if(socket?.fixture){
    states[mount.key]=armoredTurretAim(socket.fixture,states[mount.key],track,dt,U.guns[mount.index].turnRate);continue;
   }
   const state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5),U.guns[mount.index].turnRate);
@@ -206,9 +212,35 @@ function npcMountPose(e,mount,mounts,fallback){
  const center=V.sub(socket.anchor,V.mul(axis,mountRecoil(e,mount.key)));
  return {shoe:socket.shoe,fixture:socket.fixture,anchor:socket.anchor,center,axis,muzzle:V.add(center,V.mul(axis,.72)),socketBasis:socket.basis};
 }
-// Weapon timers use elapsed simulation time, including time spent out of arc,
-// in transit or away from combat. Idle ships need no weapon state.
-function npcHullSpec(e){return e.npcHull||U.ships[e.hullIndex??e.model]}
+// The first yard entry using a mesh is the base design. Repaints are
+// selected only by an explicit catalogue index. Service craft never go on sale.
+const shipyardModels=new Map();
+Universe.ships.forEach((h,i)=>{if(!shipyardModels.has(h.model))shipyardModels.set(h.model,i)});
+function shipyardIndex(model){return shipyardModels.get(model)??-1}
+const serviceFrames=new Map();
+function serviceFrame(mesh,name,spec){
+ const model=Models.names.indexOf(mesh);
+ if(model<0)throw Error('Missing service hull '+mesh);
+ serviceFrames.set(model,{registry:mesh,model,name,...spec});
+}
+// A small independent salvage hold is separate from the industrial
+// collectors on the field routes. Both have two forward mounts and one turret.
+serviceFrame('CSV','Cargo salvage vehicle',{role:'Salvage ship',hull:360,shield:210,speed:88,turn:1.24,
+ cargo:60,mounts:2,turrets:1,weaponClass:4,powerPlant:{capacity:1800,recharge:183}});
+serviceFrame('Nomad Fighter','Choir interceptor',{...cityPatrolHull,hull:360,shield:0,speed:105,turn:1.8,cargo:800});
+const transportFrame={role:'Freighter',hull:450,shield:190,speed:78,turn:.82,cargo:160,mounts:2,turrets:3,weaponClass:5,
+ powerPlant:{capacity:2900,recharge:290}};
+serviceFrame('Armored Transport','Armored transport',transportFrame);
+serviceFrame('Transport','Freight transport',{...transportFrame,cargo:400,turn:.65});
+for(const [mesh,cargo] of [['Train',1200],['Large Train',2400],['Two-pod Transport',2000],['Four-pod Transport',4000]])
+ serviceFrame(mesh,mesh,{...transportFrame,cargo,speed:68,turn:.48});
+function hullForModel(model){return U.ships[shipyardIndex(model)]||serviceFrames.get(model)}
+function npcHullSpec(e){return e.npcHull||U.ships[e.hullIndex]||hullForModel(e.model)}
+// Scripted batteries and patrols may specify just the installed equipment.
+function npcFlightHull(e){
+ const spec=npcHullSpec(e);
+ return spec?.turn&&spec.speed?spec:hullForModel(e.model)||U.ships[e.hullIndex]||U.ships[0];
+}
 function npcWeaponHull(e){
  return e.structure||e.capital?null:npcHullSpec(e);
 }
@@ -216,6 +248,8 @@ function npcWeaponRecharge(e){
  const hull=npcWeaponHull(e);
  return hull?reactorRechargePercent(hull):13+2*npcCombatTier(e);
 }
+// Weapon timers use elapsed simulation time, including time spent out of arc,
+// in transit or away from combat. Idle ships need no weapon state.
 function npcWeaponBank(e){
  return e.weaponBank??={time:0,ready:{},energy:100,recharge:npcWeaponRecharge(e),first:0};
 }

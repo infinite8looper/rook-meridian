@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 919434,
+  "record": {
+    "key": "Hal Cors\nMy cab\u2019s the green one under the clock. If it starts moving, shout. I\u2019ve left the dog in it.",
+    "line": "My cab\u2019s the green one under the clock. If it starts moving, shout. I\u2019ve left the dog in it.",
+    "speaker": "Hal Cors",
+    "text": "My cab\u2019s the green one under the clock. If it starts moving, shout. I\u2019ve left the dog in it.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.02,
+      "id": "Hal Cors",
+      "slot": 4240410970,
+      "direction": "Adult male Yorkshireman with a rich low speaking voice. Soft northern English accent, restrained, dry humour, as if talking to the friend next to him in a cab. Speak each word clearly at a measured conversational speed, slightly stress the words green and dog."
+    },
+    "scene": "quay-bakery",
+    "audition_seed": 919434
+  }
+}

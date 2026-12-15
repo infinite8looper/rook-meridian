@@ -4,27 +4,46 @@ const boardTrials=[
  {name:'Courier circuit',gates:16,pace:365,brief:'Meet Nell Sayer on the grid. Beat her through sixteen gates without firing or making contact. Bring the timing card back to Dispatch.',fee:1700},
  {name:'Thread the needle',gates:14,pace:380,brief:'Qualify on the shipwrights’ slalom. Fourteen frames narrow and widen along the run. A clean crossing is required at each one.',fee:1950},
  {name:'Against the clock',gates:18,pace:405,brief:'Fly the relay test. Each six-gate sector has its own cutoff. Early arrival at one relay buys no time at the next.',fee:2150},
- {name:'Hollis’s open heat',gates:22,pace:300,brief:'Race Denny Hollis on the Founders’ circuit. Cross all 21 frames in order, then take the flag at the opening ring. The range is cold. Hold fire, stay clear of Hollis and reach each gate within thirty seconds.',fee:4200}
+ {name:'Hollis’s open heat',gates:22,pace:300,brief:'Race Denny Hollis on the Founders’ circuit. Cross all 21 frames in order, then take the flag at the opening ring. The range is cold. Hold fire, stay clear of Hollis and reach each gate within thirty seconds.',fee:4200},
+ {name:'The slag run',gates:22,pace:0,brief:'Beat Hollis through all 22 gates of the long circuit. Charge cruise on the opening straight. The flag is at the far end. No contact or firing. Each gate closes after thirty seconds.',fee:6300}
 ];
-const hollisHeatIndex=3;
+const hollisHeatIndex=3,slagRunIndex=4;
+function isWagerTrial(s){
+ return s?.variant===hollisHeatIndex||s?.variant===slagRunIndex;
+}
 function flyingOpenHeat(){
  const race=p.mission?.trial;
- return race?.variant===hollisHeatIndex&&race.phase==='lap'&&p.system===p.mission.system;
+ return isWagerTrial(race)&&race.phase==='lap'&&p.system===p.mission.system;
 }
 function openHeatAvailable(){
  return p.system==='Dublin'&&p.port==='Battleship Wager'&&!p.mission&&(p.slot==='free'||p.oreApproach||p.slot==='classic'&&p.chapter>=6);
 }
+function slagRunQualified(){
+ // A winning story pilot already knows Hollis. A visiting pilot needs a
+ // classified finish, even if the difficulty has changed since that lap.
+ return p.hollisTime>0||Object.entries(p.trialRecords||{}).some(([key,time])=>
+  key.startsWith('Dublin/Battleship Wager/'+hollisHeatIndex+'/')&&time>0);
+}
 function openHeatDesk(){
  if(!openHeatAvailable())return '';
- const event=boardTrials[hollisHeatIndex],best=p.trialRecords?.[[p.system,p.port,hollisHeatIndex,prefs.difficulty].join('/')];
- return '<article class="leftcard"><h2>'+event.name+'</h2><p>'+event.brief+'</p><p>20.53 km · 300 m/s limit · '+num(event.fee)+' cr purse'+
-  (best?' · Personal best '+best.toFixed(2)+' s':'')+'</p>'+button('Take the starting berth','hollisheat','act')+'</article>';
+ const card=variant=>{
+  const event=boardTrials[variant],best=p.trialRecords?.[trialRecordKey({variant,difficulty:prefs.difficulty})];
+  const long=variant===slagRunIndex;
+  return '<article class="leftcard"><h2>'+event.name+'</h2><p>'+
+   (long?'36.83 km · Open speed':'20.53 km · 300 m/s limit')+' · '+num(event.fee)+' cr purse'+
+   (best?'<br>Personal best '+best.toFixed(2)+' s':'')+'</p>'+
+   (long?button('Enter the slag run','hollisheat:long','act'):button('Take the starting berth','hollisheat','act'))+
+   '<p>'+event.brief+'</p></article>';
+ };
+ return '<section class="heat-board">'+card(hollisHeatIndex)+(slagRunQualified()?card(slagRunIndex):
+  '<article class="leftcard"><h2>The slag run</h2><p>File a winning Founders’ timing card to race Hollis on the long circuit.</p></article>')+'</section>';
 }
-function enterOpenHeat(){
- if(mode!=='station'||!openHeatAvailable())return;
- const event=boardTrials[hollisHeatIndex];
- startMission('job',hollisHeatIndex,{title:event.name,brief:event.brief,kind:'Time trial',system:p.system,reward:event.fee,
-  employer:portOwner(p.port),steps:trialSteps(hollisHeatIndex,p.port,p.system)});
+function enterOpenHeat(course=''){
+ if(mode!=='station'||!openHeatAvailable()||course&&course!=='long')return;
+ if(course==='long'&&!slagRunQualified())return;
+ const variant=course==='long'?slagRunIndex:hollisHeatIndex,event=boardTrials[variant];
+ startMission('job',variant,{title:event.name,brief:event.brief,kind:'Time trial',system:p.system,reward:event.fee,
+  employer:portOwner(p.port),steps:trialSteps(variant,p.port,p.system)});
 }
 function trialSteps(variant,issuer,system){
  const trial=boardTrials[variant];
@@ -38,14 +57,15 @@ function trialOffset(variant,index,count){
  return [2500*Math.sin(a*1.75),1100*Math.sin(a*1.5),2300*(index+1)];
 }
 function layBoardTrial(st){
- if(st.variant===hollisHeatIndex){
-  const grid=wagerSurveyPosition([-10895,0,-11409]),gates=[];let previous=grid,length=0;
+ if(isWagerTrial(st)){
+  const long=st.variant===slagRunIndex,grid=long?wagerLongGrid():foundersGrid(),gates=[];
+  let previous=grid,length=0;
   for(let i=0;i<wagerGateCount;i++){
-   const gate=foundersGate(i);length+=dist(previous,gate.pos);previous=gate.pos;
+   const gate=long?wagerLongGate(i):foundersGate(i);length+=dist(previous,gate.pos);previous=gate.pos;
    gates.push({pos:gate.pos.slice(),axis:gate.gateAxis.slice(),radius:gate.r,length});
   }
-  return {variant:hollisHeatIndex,difficulty:prefs.difficulty,grid,gates,length,pace:300,
-   phase:'grid',attempt:1,elapsed:0,passed:0,rivalPassed:0,splits:[],sectorStart:0};
+  return {variant:st.variant,difficulty:prefs.difficulty,grid,gates,length,pace:boardTrials[st.variant].pace,
+   phase:'grid',attempt:1,elapsed:0,passed:0,rivalPassed:0,rivalArc:0,splits:[],sectorStart:0};
  }
  const spec=boardTrials[st.variant],port=world.find(e=>e.name===st.issuer&&hasFixedBerth(e));
  const origin=port?navigationPoint(port):flight.pos,seed=hash([p.system,st.issuer,st.variant].join('/'));
@@ -79,28 +99,29 @@ function layBoardTrial(st){
   phase:'grid',attempt:1,elapsed:0,passed:0,splits:[],sectorStart:0};
 }
 function trialMark(s){
- if(s.variant===hollisHeatIndex&&s.phase==='lap')return foundersGate(s.passed);
+ if(isWagerTrial(s)&&s.phase==='lap')return s.variant===slagRunIndex?wagerLongGate(s.passed):foundersGate(s.passed);
  return s.phase==='lap'?world.find(e=>e.trialGate===s.passed):world.find(e=>e.trialGrid);
 }
 function buildBoardTrial(st){
  const s=p.mission.trial??=layBoardTrial(st);
+ s.issuer=st.issuer;
  add('waypoint','Timing grid',s.grid.slice(),{mission:true,trialGrid:true,r:3});
- if(s.variant!==hollisHeatIndex)for(const [i,g] of s.gates.entries())add('ring','Timing gate '+(i+1)+' / '+s.gates.length,g.pos.slice(),{
+ if(!isWagerTrial(s))for(const [i,g] of s.gates.entries())add('ring','Timing gate '+(i+1)+' / '+s.gates.length,g.pos.slice(),{
   mission:true,trialGate:i,r:g.radius,scale:g.radius,gateAxis:g.axis,yaw:Math.atan2(g.axis[0],g.axis[2]),pitch:Math.asin(g.axis[1])});
  if(s.variant===0){
   const rival=add('racer','Nell Sayer · postal flight',s.grid.slice(),{trialRival:true,mission:true,scale:2.6,r:8,model:40,health:240,shield:100});
   flyPostalRival(s,rival);
  }
- if(s.variant===hollisHeatIndex){
-  const rival=add('racer','Denny Hollis',hollisGrid(),{trialRival:true,mission:true,scale:2.6,r:8,model:40,
+ if(isWagerTrial(s)){
+  const rival=add('racer','Denny Hollis',s.grid.slice(),{trialRival:true,mission:true,scale:2.6,r:8,model:40,
    hullIndex:U.ships.findIndex(h=>h.model===40),health:240,shield:100});
-  stageOpenHeatRival(rival);
-  if(s.rivalPos)Object.assign(rival,{pos:s.rivalPos.slice(),yaw:s.rivalYaw,pitch:s.rivalPitch,vel:s.rivalVel?.slice()||[0,0,0]});
+  stageOpenHeatRival(rival,s);
+  if(s.rivalPos)Object.assign(rival,{pos:s.rivalPos.slice(),yaw:s.rivalYaw,pitch:s.rivalPitch,roll:s.rivalRoll||0,vel:s.rivalVel?.slice()||[0,0,0]});
  }
  return trialMark(s);
 }
-function stageOpenHeatRival(rival){
- const pos=hollisGrid(),axis=V.unit(V.sub(foundersGate(0).pos,pos));
+function stageOpenHeatRival(rival,s){
+ const pos=s.variant===slagRunIndex?V.add(s.grid,[36,0,0]):hollisGrid(),axis=V.unit(V.sub(s.gates[0].pos,pos));
  Object.assign(rival,{pos,vel:[0,0,0],yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),roll:0});
  delete rival.racePath;
 }
@@ -125,28 +146,29 @@ function resetBoardTrial(s,reason){
  delete s.missed;delete s.motion;
  const mark=trialMark(s);if(mark)objectiveId=focusId=mark.id;
  const rival=world.find(e=>e.trialRival);
- if(s.variant===hollisHeatIndex){
+ if(isWagerTrial(s)){
   s.rivalPassed=s.rivalArc=s.gateStart=0;delete s.rivalFinish;delete s.rivalPos;delete s.rivalYaw;delete s.rivalPitch;delete s.rivalVel;
-  if(rival)stageOpenHeatRival(rival);
+  delete s.rivalRoll;delete s.whiteTrace;
+  if(rival)stageOpenHeatRival(rival,s);
  }else if(rival)flyPostalRival(s,rival);
  notify(reason+' · return to the timing grid.',4000);save();
 }
 function trialDeadline(s){
- if(s.variant===hollisHeatIndex)return Math.min((s.gateStart||0)+30,s.rivalFinish??Infinity);
+ if(isWagerTrial(s))return Math.min((s.gateStart||0)+30,s.rivalFinish??Infinity);
  return s.variant===0?s.length/s.pace:s.variant===1?s.limit:s.sectorStart+s.limits[Math.floor(s.passed/6)];
 }
 function trialOrders(s){
  if(s.phase==='grid')return ['Meet at the timing grid',s.reason?s.reason+' · return for attempt '+s.attempt:'Approach the grid and slow below 45 m/s.'];
  if(s.phase==='countdown')return ['Hold at the timing grid','Start in '+Math.ceil(s.countdown)+' · keep within 110 m'];
  const gate=s.gates[s.passed],left=Math.max(0,trialDeadline(s)-s.elapsed);
- const split=s.variant===hollisHeatIndex?'Time to gate':s.variant===2?'Sector '+(1+Math.floor(s.passed/6)):s.variant===0?'Sayer to finish':'Time left';
+ const split=isWagerTrial(s)?'Time to gate':s.variant===2?'Sector '+(1+Math.floor(s.passed/6)):s.variant===0?'Sayer to finish':'Time left';
  return ['Gate '+(s.passed+1)+' / '+s.gates.length+' · '+split+' '+left.toFixed(1)+' s',
-  s.missed===s.passed?'Missed frame · return to the approach side.':s.variant===hollisHeatIndex?(s.passed>s.rivalPassed?'Rook leads':s.passed<s.rivalPassed?'Hollis leads':'Same timing sector'):s.variant===0?(gate.length-dist(flight.pos,gate.pos)>=s.elapsed*s.pace?'Rook leads':'Sayer leads'):'Clear opening '+Math.round(gate.radius*2)+' m'];
+  s.missed===s.passed?'Missed frame · return to the approach side.':isWagerTrial(s)?(s.passed>s.rivalPassed?'Rook leads':s.passed<s.rivalPassed?'Hollis leads':'Same timing sector'):s.variant===0?(gate.length-dist(flight.pos,gate.pos)>=s.elapsed*s.pace?'Rook leads':'Sayer leads'):'Clear opening '+Math.round(gate.radius*2)+' m'];
 }
 function updateBoardTrial(dt,from){
  const s=p.mission.trial;
  if(s.phase==='grid'){
-  if(dist(flight.pos,s.grid)<100&&flight.speed<45){
+  if(dist(flight.pos,s.grid)<100&&flight.speed<45&&!getE(flight.auto)?.trialGrid){
    s.phase='countdown';s.countdown=3;delete s.reason;wagerSay('three');save();
   }
   return;
@@ -161,35 +183,49 @@ function updateBoardTrial(dt,from){
  }
  const start=s.elapsed;s.elapsed+=dt;
  const rival=world.find(e=>e.trialRival);
- if(s.variant===hollisHeatIndex&&rival)flyFoundersRival(rival,s,dt);
+ if(isWagerTrial(s)&&rival)flyWagerRival(rival,s,dt);
  else if(rival)flyPostalRival(s,rival);
  const deadline=trialDeadline(s);
  const mark=trialMark(s),fraction=from&&mark?wagerCrossing(from,flight.pos,mark):null;
  if(fraction!=null&&start+dt*fraction<=deadline){
+  if(isWagerTrial(s))readQuayLamps(s,mark,from,fraction);
   const time=start+dt*fraction;s.passed++;delete s.missed;sound('scan');
-  if(s.variant===hollisHeatIndex)s.gateStart=time;
-  if(s.passed%({0:4,1:7,2:6,3:5}[s.variant])===0){s.splits.push(time);s.sectorStart=time}
+  if(isWagerTrial(s))s.gateStart=time;
+  if(s.passed%({0:4,1:7,2:6,3:5,4:5}[s.variant])===0){s.splits.push(time);s.sectorStart=time}
   if(s.passed===s.gates.length){
-   s.phase='finished';s.finish=time;if(s.variant===hollisHeatIndex)wagerSay('win');progressStage();return;
+   s.phase='finished';s.finish=time;if(isWagerTrial(s))wagerSay('win');progressStage();return;
   }
   const next=trialMark(s);objectiveId=focusId=next.id;save();return;
  }
- if(s.elapsed>deadline){resetBoardTrial(s,s.variant===hollisHeatIndex?(s.rivalFinish!=null?'Hollis took the flag':'Gate time expired'):s.variant===0?'Sayer took the flag':s.variant===1?'Qualification time expired':'Relay cutoff missed');return}
+ if(s.elapsed>deadline){resetBoardTrial(s,isWagerTrial(s)?(s.rivalFinish!=null?'Hollis took the flag':'Gate time expired'):s.variant===0?'Sayer took the flag':s.variant===1?'Qualification time expired':'Relay cutoff missed');return}
  if(from&&mark&&s.missed!==s.passed&&gateCrossingFraction(from,flight.pos,mark)!==null){
   s.missed=s.passed;notify('Outside the timing frame · turn back and cross in the marked direction.');
  }
 }
 function trialDeskReady(){return !!step()?.trialDesk&&p.mission?.trial?.phase==='finished'&&p.port===step().targetName&&p.system===p.mission.system}
-function trialRecordKey(s){return [p.system,p.port,s.variant,s.difficulty].join('/')}
+function trialRecordKey(s){return [p.system,s.issuer||p.port,s.variant,s.difficulty].join('/')}
+function trialDelta(time,best){
+ if(!Number.isFinite(best))return '';
+ const hundredths=Math.round(time*100)-Math.round(best*100);
+ return ' · '+(hundredths>0?'+':'')+(hundredths/100).toFixed(2)+' s vs best';
+}
 function trialDeskBody(){
- const s=p.mission.trial,previous=p.trialRecords?.[trialRecordKey(s)];
- return '<article class="leftcard"><div class="courier-waybill"><header>Dispatch timing office</header><h2>'+esc(boardTrials[s.variant].name)+'</h2><dl>'+
- s.splits.map((time,i)=>'<dt>Split '+(i+1)+'</dt><dd>'+time.toFixed(2)+' s</dd>').join('')+'<dt>Finish</dt><dd>'+s.finish.toFixed(2)+' s</dd><dt>Attempts</dt><dd>'+s.attempt+
- '</dd><dt>Previous personal best</dt><dd>'+(previous?previous.toFixed(2)+' s':'First classified finish')+'</dd></dl></div>'+button('File timing card','trialreceipt','act primary')+'</article>';
+ const s=p.mission.trial,key=trialRecordKey(s),previous=p.trialRecords?.[key],splits=p.trialBestSplits?.[key];
+ const qualifies=s.variant===hollisHeatIndex&&!slagRunQualified();
+ return '<article class="leftcard trial-result"><header><div><h2>'+esc(boardTrials[s.variant].name)+'</h2><strong>Finish '+
+  s.finish.toFixed(2)+' s'+trialDelta(s.finish,previous)+'</strong></div>'+button('File timing card','trialreceipt','act primary')+'</header>'+
+  (qualifies?'<p>File this card to enter the slag run at the Wager concourse.</p>':'')+
+  '<div class="courier-waybill"><header>Dispatch timing office · '+esc(s.difficulty)+'<b>Attempts '+s.attempt+'</b></header><dl>'+
+  s.splits.map((time,i)=>'<dt>Split '+(i+1)+'</dt><dd>'+time.toFixed(2)+' s'+trialDelta(time,splits?.[i])+'</dd>').join('')+
+  '<dt>Previous personal best</dt><dd>'+(previous?previous.toFixed(2)+' s':'First classified finish')+'</dd></dl></div></article>';
 }
 function fileTrialReceipt(){
  if(mode!=='station'||!trialDeskReady())return;
- const s=p.mission.trial,key=trialRecordKey(s);p.trialRecords??={};p.trialRecords[key]=Math.min(p.trialRecords[key]??Infinity,s.finish);
+ const s=p.mission.trial,key=trialRecordKey(s);p.trialRecords??={};
+ if(s.finish<=(p.trialRecords[key]??Infinity)){
+  p.trialRecords[key]=s.finish;
+  p.trialBestSplits??={};p.trialBestSplits[key]=s.splits.slice();
+ }
  log(boardTrials[s.variant].name+' · '+s.finish.toFixed(2)+' s · '+s.difficulty+' · '+p.port);progressStage();
 }
 function interruptBoardTrial(reason){
@@ -202,8 +238,12 @@ function trialInstrumentHTML(){
 }
 function updateTrialInstrument(host){
  const s=p.mission.trial;
+ const key=trialRecordKey(s),i=s.splits.length-1,best=p.trialBestSplits?.[key]?.[i];
+ const split=s.phase==='finished'?'Finish '+s.finish.toFixed(2)+' s'+trialDelta(s.finish,p.trialRecords?.[key]):
+  Number.isFinite(best)?'Split '+(i+1)+' · '+s.splits[i].toFixed(2)+' s'+trialDelta(s.splits[i],best):
+  i>=0?'Recorded splits · '+s.splits.map(t=>t.toFixed(1)).join(' / ')+' s':'Awaiting first split';
  const fields={'clock':(s.finish??s.elapsed).toFixed(1)+' s','gate':s.phase==='finished'?'Classified · file at Dispatch':trialOrders(s).join(' · '),
-  'split':s.splits.length?'Recorded splits · '+s.splits.map(t=>t.toFixed(1)).join(' / ')+' s':'Awaiting first split'};
+  split};
  for(const [name,text] of Object.entries(fields)){const el=host.querySelector('[data-trial-'+name+']');if(el&&el.textContent!==text)el.textContent=text}
 }
 function updateTrialClock(button){

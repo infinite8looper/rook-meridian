@@ -1,6 +1,6 @@
 'use strict';
 const tractorReach=1500,tractorReachSpeed=2000,tractorColor='#b3b3ff';
-const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints','dallasTow','scavengerSeekers'];
+const looseCargoFields=['good','assaySource','amount','cargoAge','unitPaid','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints','dallasTow','scavengerSeekers'];
 function ordinarySalvage(e){
  return e?.kind==='salvage'&&!e.mission&&e.burialSlot===undefined&&
   (!!e.good||Number.isInteger(e.equipmentIndex)||!!e.repairSupply);
@@ -30,12 +30,46 @@ function tractorOrigin(pos=flight.pos){
  const socket=fixedSocket(ship().model,0,'tractor');
  return mountToWorld(socket.surface,pos,flight.direction,pilotHullScale);
 }
+function npcTractorOrigin(e){
+ return mountToWorld(fixedSocket(e.model,0,'tractor').surface,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+}
+// Both field crews and inspectors pay out at the player beam speed. Only
+// the time left after contact counts toward the one-second return trip.
+function advanceNpcPull(pull,parcel,socket,dt){
+ if(pull.haul===null){
+  const reachTime=Math.max(0,dist(socket,parcel.pos)-pull.reach)/tractorReachSpeed;
+  if(reachTime>dt){pull.reach+=dt*tractorReachSpeed;return false}
+  dt-=reachTime;pull.haul=1;
+ }
+ const step=Math.min(dt,pull.haul);
+ // A demand starts at rest and settles into the socket. Use a ratio of
+ // remaining distances so a mid-pull save needs no extra starting point.
+ const remaining=pull.haul-step;
+ const fraction=pull.name&&pull.haul>0?1-smoothStep(remaining)/smoothStep(pull.haul):pull.haul?step/pull.haul:1;
+ parcel.pos=V.mix(parcel.pos,socket,fraction);
+ pull.haul=remaining;
+ return pull.haul<=1e-9;
+}
+function drawNpcPull(r,owner,parcel,pull){
+ const socket=npcTractorOrigin(owner),gap=dist(socket,parcel.pos);
+ if(gap<=.01||gap>tractorReach)return;
+ const tip=pull.haul===null?V.mix(socket,parcel.pos,Math.min(1,pull.reach/gap)):parcel.pos;
+ r.beam(socket,tip,tractorColor,5,{owner,loot:parcel,pull});
+ if(!r.glow||dist(socket,tip)<.5)return;
+ const locked=pull.haul!==null;
+ for(let i=0;i<5;i++){
+  const t=(simTime*1.75+i/5)%1;
+  r.glow(V.mix(socket,tip,locked?1-t:t),'#bfbfff',Math.min(2.3,gap*.08)*Math.sin(t*Math.PI));
+ }
+ r.glow(tip,'#e6e6ff',Math.min(3,gap*.13));
+}
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||e?.reliefFix==='capsule'||!!e?.yardTow||!!e?.physicalPod||!!e?.surveyRecorder||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
+function tractorSalvage(e){return !!e?.reliefBox|| !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||e?.reliefFix==='capsule'||!!e?.yardTow||!!e?.physicalPod||!!e?.surveyRecorder||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(e.reliefBox)return p.mission?.escortRun?.phase==='case';
  if(e.lairCell)return inLairCore()&&lairState().phase==='core'&&!p.mission.cellTaken;
  if(e.artifactCase)return !p.artifacts?.[e.artifactCase]&&load()<holdSize();
  if(e.boatIndex!==undefined){
@@ -62,6 +96,7 @@ function tractorRoom(e){
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
 function takeLooseSalvage(e,elapsed){
+ if(e.reliefBox)return endToolbox(true);
  if(e.lairCell)return recoverLairCell(e);
  if(e.artifactCase)return collectArtifact(e);
  if(e.boatIndex!==undefined)return rescueResoluteBoat(e);
@@ -75,10 +110,13 @@ function takeLooseSalvage(e,elapsed){
  if(wreckSalvage(e))return collectDawnStore(e);
  if(e.repairSupply)return recoverRepairSupply(e,false);
  if(Number.isInteger(e.equipmentIndex))return recoverEquipment(e,false);
- return recoverCommodity(e,false);
+ const recovered=recoverCommodity(e,false);
+ if(recovered&&e.assaySource)clockSample(e);
+ return recovered;
 }
 function startSalvageTractor(e){
  if(mode!=='flight'||transit||warp||e.dead||e.tractor||e.dallasTow||!inTractorRange(e))return;
+ if(demandHasParcel(e)){notify('Cargo locked to '+flight.inspector.name);return}
  if(e.lairCell&&!clearCoreTowSight(e,tractorOrigin())){notify('The chamber wall blocks the tractor beam');return}
  if(!tractorRoom(e)){notify(e.courierPacket?courierPickupBlock(e):e.repairSupply?'Repair stores full':wreckSalvage(e)&&e.lotKind!=='freight'?'Magazine full':'Cargo hold full');return}
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
@@ -102,7 +140,7 @@ function updateSalvageTractor(dt,worldStep=false){
   }
   let time=dt;
   if(pull.haul===null){
-   const drifting=e.boatIndex!==undefined||e.yardTow||e.coldStoreCase!=null,reachTime=drifting?driftingCaseBeamTime(e,origin,pull.reach):Math.max(0,distance-pull.reach)/tractorReachSpeed;
+   const drifting=e.reliefBox||e.boatIndex!==undefined||e.yardTow||e.coldStoreCase!=null,reachTime=drifting?driftingCaseBeamTime(e,origin,pull.reach):Math.max(0,distance-pull.reach)/tractorReachSpeed;
    if(reachTime>time){pull.reach+=time*tractorReachSpeed;continue}
    if(drifting){
     const contact=V.add(e.pos,V.mul(e.vel,reachTime));
@@ -131,6 +169,7 @@ function updateSalvageTractor(dt,worldStep=false){
  return prisonerTow;
 }
 function drawSalvageTractor(r){
+ drawDemandPull(r);
  const targets=flight.tractorTargets;if(!targets?.size)return;
  const origin=tractorOrigin();let arms=0;
  for(const e of targets){

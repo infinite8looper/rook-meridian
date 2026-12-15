@@ -31,7 +31,7 @@ In a WebGL-capable browser, choose **Options → Render resolution → Native** 
 | Afterburner / cruise | Tab / C or Shift+W |
 | Engine kill / reverse | Z / X |
 | Select / closest hostile | Left click or T / R |
-| Go To / Dock / Formation | F2 / F3 / F4 |
+| Go To or Track / Dock / Formation | F2 / F3 / F4 |
 | Cancel maneuver or leave a lane | Esc or Free flight |
 | Interact / salvage / missile | E / B / Q |
 | Nanobots / shield battery | G / F |
@@ -69,25 +69,47 @@ Field rocks have individual fracture planes, proportions and mineral bands. A gr
 
 ## Flying on a phone
 
-Open **Controls → Helm** on the center cockpit display. Landscape gives you a wider view through the windshield. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center tilt** to reset that angle. **Tilt on** switches back to drag steering.
+**Hold your phone sideways.** If you turn it upright, the game pauses and releases the controls. Turn it back to resume. When available, tap **Fullscreen landscape** on the rotation prompt to ask your browser to rotate the game. If the screen stays upright, turn off rotation lock.
+
+Open **Controls → Helm** on the center cockpit display. Tap **Tilt off** to enable motion steering, grant motion access if prompted, and hold the phone at your preferred flying angle. Tap **Center tilt** to reset that angle. **Tilt on** switches back to drag steering.
+
+To travel, open **Controls → Ship → Nav map → Local system**. Tap a gate label or pick a destination in **Contact directory**. **Best path + jump** takes the available freight lanes and requests transit. Choose **Best path + dock** for a station.
+
+If the ship slows on approach, look above the compass. **Yielding** means the pilot is letting another ship cross. **Auto Dock · 2 Ahead** means two ships have priority at your berth. Keep Auto Dock engaged and the ship will move in when the corridor clears.
+
+When the selected contact offers an action, look beside **Controls** on the center glass. Close in until the key lights up. At a wreck this might say **Copy cabin track** or **Tractor target**. For a closer look, open **Controls → Ship → Target schematic**.
 
 Tap a point on the windshield to shoot there. Drag to steer and tap with a second finger to shoot while turning. In chase view, tap the space around your ship. You can also fire at a selected hostile from **Combat**. Hold **Fire bank** for sustained fire or open **Mounts** to fire one gun, even while it is on standby.
+
+On an escort run, tap **Combat → Objective** to pick up the current call for help. When the mark is a hostile ship, tap **Track** to turn with it through a close pass. On a keyboard use **N** then **F2**. You still choose when to fire. The amber light shows a held trigger and flashes when the bank fires. If the contact passes behind you, the bank waits for it to come back into view. Tap **Release** or press **F2** again to take the helm. Changing targets ends pursuit.
 
 When the center glass shows instruments, tap the radar for **Contacts**, the hull diagram for **Ship**, or the middle readout for that hull’s specialty. On the Waylark it opens **Helm**. On an armed fighter it opens **Mounts**. A survey ship opens its field receiver during a survey assignment.
 
 ![Waylark center glass with interactive hull diagram, drive controls and radar contacts](https://infinite8looper.github.io/rook-meridian/previews/waylark-center-glass.webp?capture=c3c166d48f076764)
 
-When you turn the phone upright, the throttle and four physical controls move above the center screen. Tap **NAV** for navigation, **CRS** for cruise, **CHK** for ship status or **SIG** to flash your wing lights. [Answering Lantern’s lookout in portrait](https://infinite8looper.github.io/rook-meridian/previews/lantern-signal-portrait.webp?capture=e536e5614fdc8ec6)
+Use **Nav** to flash your wing lights when a lookout asks for a signal. [Answering Lantern’s lookout on a phone](https://infinite8looper.github.io/rook-meridian/previews/lantern-signal-portrait.webp?capture=e536e5614fdc8ec6)
 
 The other console pages stay within reach in both views. **Helm** has throttle, boost, reverse and maneuvering thrusters. **Nav** has targeting, scanning, hailing, tractor beams, formation and docking. **Ship** opens the map, contacts, cargo and log, and switches camera views. **Close** returns the center display to its instruments.
 
 ![A hostile interceptor in the Waylark’s windshield above its touch-operated weapons console](https://infinite8looper.github.io/rook-meridian/previews/mobile-combat-console.webp?capture=832a36177da16f5a)
 
-Chrome phone emulation covered survey work, a four-ship bounty and a cold-cargo recovery, including pursuit, gunfire, shield recovery, surrender, tractor pickup and payment. The medical courier also paid out in portrait. Its sailing clock moves onto the center glass next to **Controls**, where a tap opens the waybill. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
+Chrome phone emulation covered survey work, a four-ship bounty and a cold-cargo recovery, including pursuit, gunfire, shield recovery, surrender, tractor pickup and payment. On medical courier jobs, tap the sailing clock beside **Controls** on the center glass to open the waybill. Physical iPhone and Android flight checks are still open. [Mobile checklist](docs/FEATURE-PARITY.md#mobile-flight-and-interactive-cockpit-controls)
 
-<img src="https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp?capture=2898fc93a131a225" width="270" alt="Portrait Waylark cockpit with Orla Pike on the radio and a tappable 1:12 sailing clock beside Controls">
+<img src="https://infinite8looper.github.io/rook-meridian/previews/mobile-courier-clock.webp?capture=2898fc93a131a225" width="844" alt="Landscape Waylark cockpit with Orla Pike on the radio and a tappable 1:12 sailing clock beside Controls">
 
 ![Landscape phone viewport with tilt enabled on the Waylark’s ship display and an interceptor in the sight](https://infinite8looper.github.io/rook-meridian/previews/mobile-flight-helm.webp?capture=96af66ea093ffa96)
+
+## Repairing the shield generator
+
+In a radiation cloud the field can still read full while the generator underneath it wears down. Open **Cargo → Shield generators** to check the mounted unit and spares. If the cockpit reports **GENERATOR FAULT**, save your batteries. They restore field charge and cannot fix a failed unit.
+
+At a port, open **Repairs** to see the ship and the fitting in worst condition. Turn the hull to follow the marker. Pay for the generator repair or choose **Fit spare · free** if a compatible spare is aboard. The failed unit stays in the locker. On a short landscape screen, scroll the repair list beside the ship and use **Station menu** for the other counters.
+
+## Finding a buyer
+
+At a commodity counter, choose a quantity and tap **Compare buyers**. You can also compare goods already in **Cargo**. Sort by bid or distance. A local offer shows the approximate distance along the plotted route and the number of trade lanes. Distant offers show the number of known jumps. A purchased market report reveals only the port it covers.
+
+**Pin bid** keeps one buyer in the pilot log. After launch, open the log and show the next gate or destination on the chart. Choose **Best path + jump** or **Best path + dock**. If you choose a course while emerging from a gate or jump hole, the helm waits for the exit. **Cancel course** leaves you at the exit. Check landing rights and prices before selling. The log adds up payments from that buyer, including partial deliveries.
 
 ## Surviving a firefight
 
@@ -322,7 +344,7 @@ Form up with Ward for the trip home. Rook explains how he recognized Kestrel’s
 
 **Ashby** starts with Kade’s call to meet her and Ward in the Hearth arrivals bar. Plotting the course leaves you free to take another job before the meeting. Kade and Ward bring up your earlier conversations. Accept Ward’s customs key, then find Silas Lonner on the service stairs. Ask him about the people on the shuttle or what he saw through its window. Kade’s response at prisoner transfer depends on the lead you send her. Launch alongside Ward and listen to what he remembers about a missing freight receipt. Dock with the marked ring to ride the 37.5 km lane to Juniper Reach, cross the yard, and take the 30 km line to the Red Mesa gate. You can also select Ward and use Formation to stay on his wing through both lanes. The Vigilant identifies your flight before the gate opens. On the far side, meet Ward at the holding point 4 km from the gate. Two freighters and their escort arrive together from the Verdant Reach side. In **Controls → Ship → Sensor returns → Watch**, select a hull and tap **Scan cargo** within 700 m, or press **O**. Ward can also read the escort’s manifest if the pilot misses it. The gray fighter breaks for the gate and fires on the patrol. Stay with it, bring down its shields and damage its drive or hull, or use a cruise disruptor. Hold fire when the pilot vents coolant. The inspection camera follows the drifting ship. Press **Esc** or **Return to flight** to leave the view while the radio exchange continues. Take the 67.5 km emergency lane to Verdant Reach, either at the controls or in formation with Ward. Six raiders are waiting at the pressure works. Two are already firing on the station as you leave the lane. Use the life-support reading and hostile count on the HUD to decide whom to intercept. Stay on the radio after the fight. A tug deckhand fitted a transmitter to the escaping Marram, and the crew can put its signal on your receiver. Follow Marram’s signal into Brasswater. Her crew passes sealed artifact cases to Sedge. Scan either hold within 700 m to read its current contents. Closing within 2 km of the pickets brings four Slate patrol fighters in from the far side of the field. Clear all four pickets with them. When Ward identifies the Lurcher by its pale cockpit stripe, follow him 25.6 km through the rocks toward the old Meridian jump hole, or interrupt his cruise drive. Four outriders are waiting. When his hull falls to 35%, Ashby ejects. His pod has three minutes of air. Select it, close to tractor range, and press **Shift+B** or tap **Tractor target**. The recovery cradle works even with a full cargo hold. If his beacon goes silent, **Retry interception** returns you to the fight with the ship and supplies you had on arrival. Bring Ashby back through the Meridian gate. He recognizes the knock in the pod’s return valve from his years hauling rescue boats. Ward has to explain to Kade why she should trust him with another prisoner. Kade checks in within 15 km of the Meridian gate. Request docking on the 2 km approach. After crossing, answer the Vigilant’s challenge with Ward and follow his fix for the Juniper lane. Kade changes the rendezvous to Slate Reach Command. Take the five-ring lane to Juniper Reach under your own helm or in formation with Ward. Four retrieval fighters approach as Ward comes off the lane. The patrol leader launches first. Four more leave the berth after Juniper answers Ward’s call. Once the prisoner is safe, dock with the ten-ring naval lane for the 67.5 km run to Slate Reach Command. Deck control calls as you leave the final ring, about 2.8 km from the battleship. Identify the prisoner and dock at bay three. The medic takes the pod before Kade pays the bounty, issues the domestic gate codes and answers the question you asked Lonner at Hearth. On the final approach, Ward receives another convoy call. Stay within 3 km of Slate Reach Command until landing. Kade signs for Ashby, explains the escort bonus and tells Rook who will hear the prisoner’s testimony.
 
-**Rescue beacons.** If a trailer breaks apart on the first Foundry run, protect the lead transport. When space is clear, select a wreck section and approach within 700 m of its hull. Press **O** or tap **Relay bow fix** or **Relay stern fix**. If the second beacon is in sensor range, use the same control to target it. Scan that section too and check the dispatcher’s orders on the landing pad. In portrait cockpit view, look beside **Controls** on the center screen.
+**Rescue beacons.** If a trailer breaks apart on the first Foundry run, protect the lead transport. When space is clear, select a wreck section and approach within 700 m of its hull. Press **O** or tap **Relay bow fix** or **Relay stern fix**. If the second beacon is in sensor range, use the same control to target it. Scan that section too and check the dispatcher’s orders on the landing pad.
 
 **The Hollow Choir** continues through the sphere assault, the city hypergate and the reunion on Hearth. After the reunion, the same pilot can launch into free flight. The full campaign still needs a continuous playthrough and pacing comparison. The campaign notes track the reference footage, playable scenes, and remaining work. [Campaign rebuild](docs/CAMPAIGN-REBUILD.md)
 
@@ -528,7 +550,7 @@ Kade keeps a chair for Rook at the Copper Reach canteen. Strider remembers the H
 
 ![Strider offering Rook a commission at the Copper Reach canteen](https://infinite8looper.github.io/rook-meridian/previews/strider-offer.webp?capture=d983d85bc0f555f4)
 
-After Strider leaves, Kade marks the rendezvous on the table chart. Turning a phone upright gives the group its own portrait framing. [Portrait view of the offer](https://infinite8looper.github.io/rook-meridian/previews/strider-offer-portrait.webp?capture=b5fa0b8e9a83a26e)
+After Strider leaves, Kade marks the rendezvous on the table chart. [The offer on a phone](https://infinite8looper.github.io/rook-meridian/previews/strider-offer-portrait.webp?capture=b5fa0b8e9a83a26e)
 
 ![Kade pointing out the rendezvous beside Strider’s empty chair](https://infinite8looper.github.io/rook-meridian/previews/copper-rendezvous-chart.webp?capture=31c032c352eeb751)
 
@@ -542,7 +564,7 @@ Fly around Copper Reach to meet **Greyfin**, **Downriver** and **Mercer** and th
 
 ![Kez Marr showing Rook the stone he carried off Haven](https://infinite8looper.github.io/rook-meridian/previews/kez-marr.webp?capture=f6542cb9e1c2bd92)
 
-[Kez at the ship’s ladder in portrait view](https://infinite8looper.github.io/rook-meridian/previews/kez-at-the-ladder.webp?capture=7a8730ab70d6a8cb)
+[Kez at the ship’s ladder on a phone](https://infinite8looper.github.io/rook-meridian/previews/kez-at-the-ladder.webp?capture=7a8730ab70d6a8cb)
 
 Two cruisers screen Hearth’s orbital lanes, with the **Resolute** beyond them. Take Kade’s wing with **F4** or fly ahead to scout. She turns back when the first cruiser closes to two kilometres. Watch above the battleship for Greyfin and listen for Ward before committing to a run. When the Resolute orders its crew to abandon ship, you can recover its lifeboats with **B** and take the survivors to Beckford.
 
@@ -596,7 +618,11 @@ At rank 9, Kade radios you in space. When she signs off, your chart plots a cour
 
 ![Kade offering Rook the unpaid search for Quill at the university table](https://infinite8looper.github.io/rook-meridian/previews/university-offer.webp?capture=a6e1ce02189f0888)
 
-When Voss arrives, he believes you handle research grants. You can ask him how he got the burnt freight docket, or why he still feels responsible for bringing Doctor Senet home. Kade remembers which question you asked on the flight to Golden Anchor.
+Kade remembers a woman looking for her son’s bicycle outside the burned laboratory. To follow up, choose **Come back later**, then **Talk to the regulars → Ruth Denby** on the concourse. Compare her description with a witness’s directions. You can also help after the interview, before you leave for Golden Anchor.
+
+Once Senet and the crew are safe, open **Pilot log → Two bells** in flight to find your way back to Ruth. Ask about the family. Rook adds the handlebars to his notebook, where you can ring the bells yourself. With voices on, choose **Hear Ruth** to hear what the two signals mean.
+
+When Voss arrives, he believes you handle research grants. You can ask him how he got the burnt freight docket, or why he still feels responsible for bringing Doctor Senet home. Ask Ruth about him before you launch. Kade remembers which question you asked on the flight to Golden Anchor.
 
 ![Voss turning over his docket while Kade waits for Rook’s question](https://infinite8looper.github.io/rook-meridian/previews/voss-interview.webp?capture=d269d2d099edb2b0)
 
@@ -664,7 +690,7 @@ Voll’s approach gives the examiner time to demand Senet’s panels. Watch the 
 
 ![Voll’s torpedo spread approaching the gun batteries aboard the Margravine](https://infinite8looper.github.io/rook-meridian/previews/voll-torpedo-run.webp?capture=38a704e37086a495)
 
-On the Greyhaven side of the hole, Voll turns toward the Crown patrol while Senet asks who raised Rook. Fly to relay three and take the planet-bound lane with Kade, or approach Greyhaven’s orbital ring under your own power. At the equipment shop, Senet checks the rainy service yard while Tobin finds room for the crew. [Portrait gameplay capture](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door-phone.webp?capture=1de80fec82add582)
+On the Greyhaven side of the hole, Voll turns toward the Crown patrol while Senet asks who raised Rook. Fly to relay three and take the planet-bound lane with Kade, or approach Greyhaven’s orbital ring under your own power. At the equipment shop, Senet checks the rainy service yard while Tobin finds room for the crew. [Phone gameplay capture](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door-phone.webp?capture=1de80fec82add582)
 
 ![Senet checking the service yard from Tobin’s back entrance](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door.webp?capture=4ba431862efc7132)
 
@@ -900,7 +926,7 @@ Approach the gallery with the surviving flight. A Jade battleship, a cruiser and
 | --- | --- |
 | ![The Serpent attack on Morning Bell over the governor’s retreat](https://infinite8looper.github.io/rook-meridian/previews/arch-scouts.webp?capture=5fb9c76e25cf7b74) | ![Hasumi’s roof watch outside the receiving lock after launch](https://infinite8looper.github.io/rook-meridian/previews/arch-rendezvous.webp?capture=7120be9d687f479b) |
 
-Board the gallery once the field falls. In the empty receiving corridor, Onda recognizes his father’s test mark on a heating valve. You can take a photograph or remember its location. Sumi asks about it when you get back. [Onda at the valve](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag.webp) · [Portrait](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag-portrait.webp) · [Landscape phone](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag-landscape.webp) · [The Folio aboard Rook’s ship](https://infinite8looper.github.io/rook-meridian/previews/cedar-folio-launch.webp)
+Board the gallery once the field falls. In the empty receiving corridor, Onda recognizes his father’s test mark on a heating valve. You can take a photograph or remember its location. Sumi asks about it when you get back. [Onda at the valve](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag.webp) · [Small phone](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag-portrait.webp) · [Landscape phone](https://infinite8looper.github.io/rook-meridian/previews/cedar-service-tag-landscape.webp) · [The Folio aboard Rook’s ship](https://infinite8looper.github.io/rook-meridian/previews/cedar-folio-launch.webp)
 
 The **Meridian Folio** changes hands in the room, aboard Rook’s ship, and at the supper table after the return flight. Its custody appears in the pilot log. Sumi remembers what Rook told her when the night shift gathered again.
 
@@ -1065,6 +1091,10 @@ Two weeks later, Rook returns to the bar where he first met Kade. Orrel offers h
 | ![The evening bulletin shows President Ivers with the two decorated pilots](https://infinite8looper.github.io/rook-meridian/previews/hearth-commendation.webp?capture=d02fae397b400e8a) | ![Kade introduces the border envoy at the arrivals bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-border-envoy.webp?capture=d02fae397b400e8a) |
 
 ### Exploring beyond the story
+
+At **Scholar’s Reach**, visit **Bar → Ruth Denby** after the evacuation or in Free Flight. For **One light less**, compare the night school’s photographs and follow your question to the archive or the mine. Bring the evidence back to Ruth. She handed out six papers and got seven back.
+
+Ask about **The seventh paper**. Compare the accounts of the people in the pub, then choose how to teach the next class. At Amber Crossing Command, book a radio lesson or stamp the route of a mail bag. After launch, **Pilot log → The seventh paper** keeps the interviews and points you to the next stop. You can keep your current contract throughout.
 
 Natural jump holes have local dust, smoke and electrical activity. You can see the cloud narrow as you pass it sideways. Rook records the observed entrance in the notebook, so you can compare it with the far side after crossing.
 

@@ -39,9 +39,9 @@ function placeNaritaDepot(restore,arrival){
  for(const [index,lot] of state.cases.entries())if(lot.amount>0)spawnColdStoreCase(index,lot,hoshinDepotSite({depotKey:lot.depotKey}).good);
 }
 function hoshinDepotNote(entry){
- const site=hoshinDepotSite(entry),owner=hoshinDepotOwner(site);
+ const site=depotRackSite(entry),owner=site.band?driftYardOwner:hoshinDepotOwner(site);
  const bays=depotSockets.map((_,i)=>entry.naritaMask&(1<<i)?'0'+(i+1):null).filter(Boolean);
- return owner+' storage. '+site.units+' '+site.good+' per occupied bay. Occupied bays: '+(bays.join(', ')||'none')+'.';
+ return DisplayNames.text(owner)+' storage. '+site.units+' '+site.good+' per occupied bay. Occupied bays: '+(bays.join(', ')||'none')+'.';
 }
 
 // The released drab and white tanks have eight sides, and the yellow and

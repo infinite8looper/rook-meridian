@@ -5,8 +5,122 @@ import os from 'node:os';
 import path from 'node:path';
 import {writeFlightReview} from '../scripts/play/flight-review.mjs';
 import {createHash} from 'node:crypto';
-import {reviewStarts} from '../scripts/play/review-starts.mjs';
+import {reviewStarts,reviewFrameMeter,reviewDrawPhase,reviewDepartureProfile,reviewMountProfile} from '../scripts/play/review-starts.mjs';
+import vm from 'node:vm';
 import {builtGameFingerprint} from '../scripts/previews/build-fingerprint.mjs';
+
+test('the optional departure profile preserves the render calls and ignores texture cache hits',()=>{
+ let now=0;
+ class SpaceRenderer{
+  cache=new Map();
+  mesh(key,ms){now+=ms;this.cache.set(key,true);return key}
+  images=new Map();
+  tex(path){now+=this.images.has(path)?32:8;this.images.set(path,path);return path}
+ }
+ const scene={SpaceRenderer,updateFlight(ms){now+=ms},renderWorld(ms,rocks=0){
+  now+=ms;for(let i=0;i<rocks;i++)scene.drawContact({kind:'rock',ms:1});
+  return ms;
+ },drawContact(e){now+=e.ms}};
+ for(const name of ['drawHangarInterior','drawHangarShadow','projectorMask','coatedCanopy','windshieldMask','joinSkySeam',
+  'getHangarRenderer','openPortVista','prepareGalleryTraffic','parkedLayout','finishApproach','prepareArrivalDeck',
+  'stationTransition','approachFrame','overlayFlight','paintPilot','drawCockpitProjector','drawDeckDisplays','showHUD','updateHUD',
+  'installDeck','cockpitConsole','deckPage','cockpitHardware','resizeOverlay','drawFlightSymbology',
+  'windshieldInk','exposeWindshield','drawProjectorContacts','rasterProjectorInk'])scene[name]=()=>{};
+ scene.projectorHullSections=new WeakMap();
+ scene.hullWireSections=mesh=>{
+  now+=scene.projectorHullSections.has(mesh)?90:5;
+  scene.projectorHullSections.set(mesh,4);return 4;
+ };
+ const report=vm.runInNewContext('('+reviewDepartureProfile+')',scene)(()=>now);
+ const r=new SpaceRenderer();
+ assert.equal(scene.renderWorld(12),12);
+ scene.renderWorld(2);
+ assert.equal(r.tex('sky'),'sky');r.tex('sky');
+ assert.match(report(),/World 12.0 ms at 0.01 s\nTexture 8.0 ms at 0.02 s · sky/);
+ scene.updateFlight(4);
+ assert.match(report(),/Flight step 4.0 ms/);
+ assert.equal(r.mesh('hauler',9),'hauler');
+ r.mesh('hauler',35);
+ scene.drawContact({kind:'ship',ms:3});
+ assert.match(report(),/New mesh 9.0 ms .* · hauler\nContact 3.0 ms .* · ship/);
+ r.showroom=true;r.tex('art/apron.webp');r.tex('art/apron.webp');
+ assert.match(report(),/Bay upload 8.0 ms .* · apron.webp/);
+ scene.renderWorld(13,7);
+ scene.renderWorld(3,9);
+ assert.match(report(),/Peak world · rock × 7 · 7.0 ms/);
+ const mesh={p:Array(27)};
+ assert.equal(scene.hullWireSections(mesh),4);
+ assert.equal(scene.hullWireSections(mesh),4);
+ assert.match(report(),/Contour 5.0 ms .* · 3 triangles/);
+});
+
+test('the private meter follows the local freight rail without a station backdrop',()=>{
+ const visit={npcPort:{port:17,phase:'docked'}};
+ const scene={mode:'station',world:[{npcPort:{port:4,phase:'launch'}},visit],dockedWalkerRig:()=>({id:17}),dockVista:null,flight:{}};
+ const phase=vm.runInNewContext('('+reviewDrawPhase+')',scene);
+ assert.equal(phase(),'rail');
+ visit.npcPort.phase='launch';
+ assert.equal(phase(),'rail launch');
+ scene.mode='approach';scene.flight.sequence={kind:'launch'};
+ assert.equal(phase(),'launch');
+ scene.mode='station';scene.dockedWalkerRig=()=>null;
+ assert.equal(phase(),null);
+ scene.dockVista={};scene.flight.portRequest={kind:'launch'};
+ assert.equal(phase(),'queue');
+});
+
+test('the optional review meter separates world draws, browser ticks and hidden tabs',()=>{
+ let frame,reset;
+ const label={style:{}},document={body:{append(){}},createElement:()=>label,addEventListener:(key,fn)=>{reset=fn}};
+ const renderer={finish(value){assert.equal(this,renderer);return value}};
+ reviewFrameMeter(renderer,document,fn=>{frame=fn});
+ for(let i=0;i<=50;i++){
+  if(i%5===0){renderer.finish();assert.equal(renderer.finish(7),7)}
+  frame(i*20);
+ }
+ assert.equal(label.textContent,'10 draws/s · 50 ticks/s · 100 ms max gap\nCanvas · peak 100 ms at 0.1 s · play');
+ document.hidden=true;reset();frame(60000);
+ document.hidden=false;reset();
+ for(let i=0;i<=50;i++){renderer.finish();frame(61000+i*20)}
+ assert.equal(label.textContent,'50 draws/s · 50 ticks/s · 20 ms max gap\nCanvas · peak 20 ms at 0.0 s · play');
+});
+
+test('the review separates pilot setup from live work even when Chrome delivers a stale first timestamp',()=>{
+ let callback,clock=700;
+ const label={style:{}},doc={body:{append(){}},createElement:()=>label,addEventListener(){}};
+ const r={gl:{},finish(){}};
+ let stage='bay';
+ reviewFrameMeter(r,doc,fn=>{callback=fn},()=>stage,{now:()=>clock,setup:640});
+ for(let i=0;i<=50;i++){
+  clock=700+i*20;
+  r.finish();callback(i?clock:60);
+ }
+ assert.match(label.textContent,/50 draws\/s · 50 ticks\/s · 20 ms max gap/);
+ assert.match(label.textContent,/peak 20 ms.*bay\nPilot setup 640 ms/);
+ for(const [name,dt] of [['bay',180],['launch',40],['launch',10],['flight',50],['flight',720]]){
+  stage=name;clock+=dt;r.finish();callback(clock);
+ }
+ assert.match(label.textContent,/launch peak 50 ms/);
+ for(const [name,dt] of [['dock',20],['dock',31],['bay',63],['bay',900]]){
+  stage=name;clock+=dt;r.finish();callback(clock);
+ }
+ assert.match(label.textContent,/approach 31 ms · arrival 63 ms/);
+});
+
+test('the launch meter remembers a slow handoff across reporting windows and ignores time in menus',()=>{
+ let frame,phase='queue';
+ const label={style:{}},document={body:{append(){}},createElement:()=>label,addEventListener(){}};
+ const r={gl:{},finish(){}};
+ reviewFrameMeter(r,document,fn=>{frame=fn},()=>phase);
+ const draw=t=>{r.finish();frame(t)};
+ for(let t=0;t<=980;t+=20)draw(t);
+ phase='launch';draw(1120);phase='flight';
+ for(let t=1140;t<=2120;t+=20)draw(t);
+ assert.match(label.textContent,/20 ms max gap\nWebGL · peak 140 ms at 1.1 s · queue → launch/);
+ phase=null;frame(2140);phase='bay';
+ for(let t=50000;t<=51000;t+=20)draw(t);
+ assert.match(label.textContent,/peak 20 ms at 0.0 s · bay/);
+});
 
 test('private starts identify the tested bundle and reject an older script under a fresh index',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'review-start-'));
@@ -30,12 +144,17 @@ test('private starts identify the tested bundle and reject an older script under
  assert.ok(html.includes('interface-theme.css?v='+styleHash.toString('hex').slice(0,16)+'" integrity="sha256-'+styleHash.toString('base64')+'"'));
  const gameId='GAME '+(await builtGameFingerprint(dir)).slice(0,12);
  assert.ok(html.includes(gameId));
+ const frame=()=>fs.readFileSync(path.join(dir,'review-landscape.html'),'utf8');
+ const landscape=frame();
+ assert.ok(landscape.includes(gameId.slice(5))&&landscape.includes('review-starts.html?'));
+ assert.deepEqual([...landscape.matchAll(/data-size="(\d+),(\d+)"/g)].map(m=>m.slice(1).map(Number)),[[667,275],[667,375],[844,390]]);
  await assert.rejects(reviewStarts(dir,[{...starts[0],action:['log',42]}]),/sequence of menu actions/);
  await reviewStarts(dir,[{...starts[0],action:['log','wardroll:open']}]);
  assert.ok(fs.readFileSync(path.join(dir,'review-starts.html'),'utf8').includes('"action":["log","wardroll:open"]'));
  fs.writeFileSync(theme,'body{color:green}');
  await reviewStarts(dir,starts);
  const revised=fs.readFileSync(path.join(dir,'review-starts.html'),'utf8');
+ assert.ok(!frame().includes(gameId.slice(5)));
  assert.ok(revised.includes('BUILD '+id)&&!revised.includes(gameId)&&!revised.includes(styleHash.toString('base64')));
  fs.writeFileSync(script,'old');
  await assert.rejects(reviewStarts(dir,starts),/different builds/);
@@ -126,4 +245,30 @@ test('comparison registers a cropped portrait camera before magnifying the refer
   assert.equal(html.match(/object-position:/g).length,1);
   camera.focusX=NaN;
   assert.throws(()=>writeFlightReview(dir,frames,'Port',view),/Invalid reference camera/);
+});
+
+test('mount diagnostics separate the first draw from pending layout, once per replay',()=>{
+ let clock=0,after;
+ const stamps=[];
+ const scene={flight:{},ui:{getBoundingClientRect(){stamps.push('layout');clock+=2}},
+  doAction(){clock+=4;scene.showHUD();return scene.renderBerthView()},
+  getComputedStyle(){stamps.push('style');clock++;return {display:'grid'}},
+  SpaceRenderer:class{},queueMicrotask(fn){after=fn},
+  showHUD(){clock+=3},renderBerthView(){scene.renderWorld();return 42},renderWorld(){clock+=5}};
+ for(const name of ['setBackdrop','maneuverStrip','updateHUD','updateManeuverStrip','updateTargetPanel',
+  'updateFlightPanelControls','updateWeaponHUD','updateFlightConsole','chaseCam','resizeOverlay',
+  'installDeck','cockpitHardware','cockpitConsole','drawDeckDisplays','overlayFlight'])scene[name]=()=>{};
+ const report=vm.runInNewContext('('+reviewMountProfile+')',scene)(()=>clock);
+ scene.doAction('launch');
+ assert.equal(report(),'');
+ scene.flight.sequence={kind:'launch'};
+ assert.equal(scene.doAction('launch'),42);
+ assert.equal(report(),'\nMount HUD 3.00 ms\nWorld 5.00 ms\nRail 5.00 ms\nFirst view 8.00 ms\nAction to draw 12.00 ms');
+ assert.deepEqual(stamps,[]);
+ after();
+ assert.deepEqual(stamps,['style','layout']);
+ const complete=report();
+ assert.ok(complete.endsWith('\nPending style 1.00 ms\nPending layout 2.00 ms\nAction through layout 15.00 ms'));
+ scene.showHUD();scene.renderBerthView();
+ assert.equal(report(),complete);
 });

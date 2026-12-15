@@ -322,7 +322,7 @@ function spawnTerminalSupportGroup(st,s,group,formed){
    const nose=terminalFlightOffset([0,0,-1]);
    e.yaw=Math.atan2(nose[0],nose[2]);
   }
-  Object.assign(e,{kind:'escort',faction,terminalSupportSlot:slot,hullIndex:U.ships[spec.model]?spec.model:0},record);
+  Object.assign(e,{kind:'escort',faction,terminalSupportSlot:slot,hullIndex:shipyardIndex(spec.model)},record);
  }
 }
 function terminalAssistedBattle(st){

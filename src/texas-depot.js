@@ -10,12 +10,12 @@ const depotSockets=[[14.869948,-8.417582,.135849],[.085279,-8.417583,14.959621],
 const naritaLamp=[.170433,19.143692,-.036474];
 
 function depotSocketYaw(slot){return (slot-3)*(-Math.PI/2)}
-function depotPart(e){return e.hoshinDepot?hoshinDepotMesh(depotMask(e),hoshinDepotSite(e).paint):e.podHP>0?'loaded':'frame'}
+function depotPart(e){return e.depotKey?depotRackMesh(e,depotMask(e)):e.podHP>0?'loaded':'frame'}
 function depotMask(e){return e.bays.reduce((mask,hp,i)=>hp>0?mask|(1<<i):mask,0)}
-function activeDepotState(){return p.system==='Texas'?p.coldStore:p.system==='New Tokyo'?p.naritaDepot:null}
+function activeDepotState(){return p.system==='Texas'?p.coldStore:p.system==='New Tokyo'?p.naritaDepot:p.system==='Tau-23'?p.driftYards:null}
 
 function buildColdStore(key,tools){
- const {mesh,box,tube}=tools,[part,paint]=key.split(':');
+ const {mesh,box,tube}=tools,[part,paint,band]=key.split(':');
  const m=mesh();
  const single=part==='pod'||part.startsWith('bay-'),narita=part.startsWith('narita-');
  if(!single){
@@ -34,6 +34,7 @@ function buildColdStore(key,tools){
    for(const z of [4.6,12.6,18.8])box(m,at(0,12.82,z),[5.49,.16,.36],'#858974',0,a);
   }
  }
+ if(band)buildDriftGantry(m,band,tools);
  if(narita)box(m,naritaLamp,[.2,.2,.2],'#ff4040',1);
  const mask=narita?Number(part.slice(7)):part==='frame'?0:part.startsWith('bay-')?1<<Number(part.slice(4)):8;
  for(let slot=0;slot<4;slot++){
@@ -55,9 +56,13 @@ function buildColdStore(key,tools){
  return m;
 }
 function coldStoreBasis(e){return V.basis(e.yaw,e.pitch,e.roll)}
-function coldStorePodPosition(e,slot=3){const seat=e.hoshinDepot?depotPodSeat(slot,depotPodProfiles[hoshinDepotSite(e).paint]):depotSockets[slot];return mountToWorld(seat,e.pos,coldStoreBasis(e),1)}
-function depotBayHP(e,slot){return e.hoshinDepot?e.bays[slot]:slot===3?e.podHP:0}
+function coldStorePodPosition(e,slot=3){const seat=e.depotKey?depotPodSeat(slot,depotPodProfiles[depotRackSite(e).paint]):depotSockets[slot];return mountToWorld(seat,e.pos,coldStoreBasis(e),1)}
+function depotBayHP(e,slot){return e.depotKey?e.bays[slot]:slot===3?e.podHP:0}
 function depotAimPoint(e){
+ if(e.trackedGun?.startsWith('store-')){
+  const slot=Number(e.trackedGun.slice(6));
+  if(depotBayHP(e,slot)>0)return coldStorePodPosition(e,slot);
+ }
  let nearest=e.pos,range=Infinity;
  for(let slot=0;slot<4;slot++)if(depotBayHP(e,slot)>0){
   const point=coldStorePodPosition(e,slot),d=dist(flight.pos,point);
@@ -66,8 +71,8 @@ function depotAimPoint(e){
  return nearest;
 }
 function coldStoreSurface(e,against){
- const basis=coldStoreBasis(e),paint=e.hoshinDepot?hoshinDepotSite(e).paint:'green';
- let nearest=against(Landmarks.coldStore(e.hoshinDepot?'narita-0':'frame'),e.pos,basis,1);
+ const basis=coldStoreBasis(e),paint=e.depotKey?depotRackSite(e).paint:'green';
+ let nearest=against(Landmarks.coldStore(e.depotKey?depotRackMesh(e,0):'frame'),e.pos,basis,1);
  for(let slot=0;slot<4;slot++)if(depotBayHP(e,slot)>0){
   const hit=against(Landmarks.coldStore('bay-'+slot+(paint==='green'?'':':'+paint)),e.pos,basis,1);
   if(hit&&(!nearest||hit.distance<nearest.distance))nearest={...hit,mount:{coldStorePod:true,slot}};
@@ -87,7 +92,7 @@ function placeColdStore(restore,arrival){
 function blastColdStore(event,e){
  const basis=coldStoreBasis(e);
  for(let slot=0;slot<4;slot++)if(depotBayHP(e,slot)>0){
-  const profile=depotPodProfiles[e.hoshinDepot?hoshinDepotSite(e).paint:'green'];
+  const profile=depotPodProfiles[e.depotKey?depotRackSite(e).paint:'green'];
   const local=mountToWorld(profile.bounds,depotPodSeat(slot,profile),V.basis(depotSocketYaw(slot)),1);
   const sphere=mountToWorld(local,e.pos,basis,1);
   const band=areaBlastStrength(event.center,sphere,profile.radius,event.radius);
@@ -101,15 +106,16 @@ function spawnColdStoreCase(slot,lot,good='Superconductors'){
 function hitColdStore(e,damage,player,point,slot=3){
  const hp=depotBayHP(e,slot);
  if(!(damage>0)||!(hp>0))return;
- const site=e.hoshinDepot?hoshinDepotSite(e):null;
- const state=e.hoshinDepot?p.naritaDepot:(p.coldStore??={}),left=Math.max(0,hp-damage);
- if(e.hoshinDepot)e.bays[slot]=hoshinBayState(site).bays[slot]=left;
+ const site=e.depotKey?depotRackSite(e):null;
+ const state=e.depotKey?activeDepotState():(p.coldStore??={}),left=Math.max(0,hp-damage);
+ if(e.depotKey)e.bays[slot]=depotRackState(site).bays[slot]=left;
  else e.podHP=state.podHP=left;
  if(!left){
-  e.salvaged=e.hoshinDepot?!depotMask(e):true;
+  if(e.trackedGun==='store-'+slot)delete e.trackedGun;
+  e.salvaged=e.depotKey?!depotMask(e):true;
   state.cases??=[];
   if(player){
-   if(e.hoshinDepot)changeReputation(e.faction,-10,'Destroyed a cargo pod at '+e.name);
+   if(e.depotKey)changeReputation(e.faction,-10,'Destroyed a cargo pod at '+e.name);
    const pos=coldStorePodPosition(e,slot);
    const max=site?.crate??30;
    for(let remaining=site?.units??40;remaining>0;remaining-=max){
@@ -145,10 +151,10 @@ function recordColdStoreCase(e){
 }
 function coldStoreReport(e){
  rememberLocation(e);
- if(e.hoshinDepot){
+ if(e.depotKey){
   observeContact(e,'Depot inspection');
   const report=e.bays.map((hp,i)=>'0'+(i+1)+' · '+(hp?Math.ceil(100*hp/coldStorePodHP)+'%':'empty'));
-  const site=hoshinDepotSite(e);
+  const site=depotRackSite(e);
   notify(e.faction+' · '+site.good+' · '+site.units+' per intact pod · '+report.join(' / '),5500);return;
  }
  notify(e.podHP>0?'Bay 04 · green cargo pod · '+Math.ceil(100*e.podHP/coldStorePodHP)+'% casing · 40 Superconductors':'Bay 04 · cargo pod destroyed',4500);

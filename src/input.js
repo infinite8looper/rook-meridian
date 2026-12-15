@@ -7,7 +7,7 @@ function items(){
 function ensurePadFocus(){if(!padActive)return;requestAnimationFrame(()=>{if(mode==='flight')return;let list=items();if(!list.includes(document.activeElement))list.find(e=>e.classList.contains('primary'))?.focus({preventScroll:true});if(!list.includes(document.activeElement))list[0]?.focus({preventScroll:true})})}
 function moveMenu(delta){let list=items();if(!list.length)return;let i=list.indexOf(document.activeElement);i=(i+delta+list.length)%list.length;list[i].focus({preventScroll:true});list[i].scrollIntoView({block:'nearest',inline:'nearest'})}
 function focusedClick(){let c=document.activeElement;if(!items().includes(c))c=items().find(e=>e.classList.contains('primary'))||items()[0];c?.click()}
-function missionTarget(){let e=obj()||routeTarget()||yardBellTarget();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
+function missionTarget(){let e=obj()||routeTarget()||yardBellTarget()||ivoryTarget()||chalkTarget()||pumpGuidance()?.target||clockMark();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
 function changeView(){flight.rearLook=false;flight.view=flight.view==='chase'?'cockpit':'chase';prefs.pilotView=flight.view;cfg();flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}
 function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
@@ -23,7 +23,7 @@ function keyFlight(code,e){
  if(/^Digit[1-9]$/.test(code))toggleWeapon((e.shiftKey?'t':'')+(Number(code.slice(-1))-1));}
 
 }
-document.addEventListener('keydown',e=>{if($('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
+document.addEventListener('keydown',e=>{if(turningPhone||$('#aboutDialog[open]')||e.target?.matches?.('input,textarea,select')||e.target?.closest?.('.flight-console button,.police-demand button,.targetpanel button,.gear button')&&['Space','Enter'].includes(e.code)||e.metaKey||e.ctrlKey||e.altKey)return;let code=e.code;
  // Tab moves between broadcast controls. A focused button handles Enter or
  // Space itself, while an unfocused Enter keeps the finale's skip shortcut.
  if(mode==='flight'&&(code==='Tab'||['Enter','Space'].includes(code)&&e.target?.closest?.('.flight-broadcast button'))&&flightBroadcastName())return;
@@ -241,8 +241,22 @@ function timedHearthPerformance(){
  return mode==='cine'&&(cinema?.chapter.haven||cinema?.chapter.hearthArrival)||mode==='station'&&(
   (lastPortTab==='bar'||lastPortTab==='outfit')&&!!p?.recruitment||lastPortTab==='beckford'&&atBeckford()||lastPortTab==='refuge'&&!!outlawRoom()||lastPortTab==='expedition'&&!!p.mission?.shopVisit);
 }
+// In a populated rock field a single late frame used to trigger up to
+// twelve full traffic passes. Catch up in bounded steps while sweeping
+// collisions along the whole path and preserving elapsed simulation time.
+function flightStepCount(dt){
+ if(!p.mission&&flightSceneIndex()?.groups.length>=8){
+  return Math.max(1,Math.min(3,Math.ceil(dt*50)));
+ }
+ return Math.max(1,Math.ceil(dt*120));
+}
 function gameLoop(now){
+ if(turningPhone){lastRender=0;requestAnimationFrame(gameLoop);return}
+ // A frame requested before restoring a pilot can arrive after the load
+ // with its old timestamp. Do not move the simulation clock backwards.
+ if(now<lastRender){requestAnimationFrame(gameLoop);return}
  const canvasWait=renderer.canvasFrameEnd==null?0:performance.now()-renderer.canvasFrameEnd;
+ if(!renderer.gl)renderer.canvasDrawn=false;
  const film=mode==='flight'&&activeSphereFilm();
  const opening=timedHearthPerformance();
  // Recorded calls run in real time. A slow frame in either opening scene has
@@ -255,7 +269,8 @@ function gameLoop(now){
  if(mode==='station')updateTerminalClosing(dt);
  if(pumpMonitor)updatePumpMonitor(dt);
  if(mode==='flight'){
-  let sub=film?1:Math.max(1,Math.ceil(dt/(1/120)));for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
+  const sub=film?1:flightStepCount(dt);
+  for(let i=0;i<sub&&mode==='flight';i++)updateFlight(dt/sub);
   if(mode==='flight'){
    const refresh=(hudClock+=dt)>.15;
    if(refresh)hudClock=0;
@@ -266,13 +281,17 @@ function gameLoop(now){
    renderFlightFrame(dt);
    if(refresh&&!aft)updateHUD();
   }
- }else if(mode==='menu'&&page==='wagerStart'){if(Math.floor(gameClock*3)!==Math.floor((gameClock-dt)*3))renderWagerStart()}else if(mode==='menu'&&page==='notebook'){viewerFrame(dt)}else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){const previousClock=worldClock;updatePortDeparture(dt);if(mode==='station'){const moor=dockedWalkerRig(),refinery=dockedVeil19Field();if(refinery){if(worldClock===previousClock)worldClock+=dt;renderVeil19Transfer(refinery);viewerFrame(dt)}else if(moor){if(worldClock===previousClock){worldClock+=dt;advanceDockedClaimTraffic(dt)}renderWalkerTransfer(moor,dt);viewerFrame(dt)}else if(lastPortTab==='president'&&presidentialRoom()==='roster')updateStriderReunion(dt);else if(lastPortTab==='bell'&&bellRoom()==='mine')updateBellMeeting(dt);else if(lastPortTab==='wager'&&wagerRoom()==='winner'&&p.mission.wagerRevision>=4)updateHollisPayout(dt);else if(p.recruitment&&lastPortTab==='bar')renderHearthBar(dt);else if(p.recruitment&&lastPortTab==='outfit')renderMotorPool(dt);else if(lastPortTab==='refuge'&&outlawRoom()==='lantern')renderLanternWorkshop(dt);else if(lastPortTab==='refuge'&&outlawRoom()==='tobin')renderTobinWorkshop(dt);else if(lastPortTab==='beckford'&&atBeckford())renderBeckfordLab(dt);else if(lastPortTab==='wickDeck')renderWickDeck(dt);else if(lastPortTab==='expedition'&&p.mission?.shopVisit)updateTobinHome(dt);else if(lastPortTab==='expedition'&&p.mission?.wickVisit)updateWickScene(dt);else if(lastPortTab==='expedition'&&p.mission?.goldenVisit)updateGoldenScene(dt);else if(lastPortTab==='arch'&&archRoom()==='chamber'&&p.mission?.cedarVisit?.location==='deck')renderCedarEscapeDeck();else if(lastPortTab.startsWith('cedarWindow-'))renderCedarWindow();else if(lastPortTab.startsWith('silverWindow-'))renderSilverWindow();else if(lastPortTab.startsWith('spireWindow-'))renderSpireWindow();else if(lastPortTab.startsWith('bellWindow-'))renderBellWindow();else if(lastPortTab.startsWith('wagerWindow-'))renderWagerWindow(dt);else{updatePortVista(dt,worldClock===previousClock);animatePort(dt);viewerFrame(dt)}}}else if(mode==='cine'&&cinema.chapter.haven){updateHavenOpening(dt)}else if(mode==='cine'&&cinema.chapter.hearthArrival){updateHearthArrival(dt)}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;cinema.shotAge=(cinema.shotAge||0)+dt;for(const fx of eventsFX)fx.age+=dt;eventsFX=eventsFX.filter(fx=>fx.age<fx.ttl);if(p.mission?.transferDeck){const old=cinema.deckAge;cinema.deckAge+=dt;if(Math.floor(old/3)!==Math.floor(cinema.deckAge/3))save()}let f=cinema.frames[cinema.index];if((!f.holdDeckUntil||cinema.deckAge>=f.holdDeckUntil)&&cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}const shot=cinema.frames[cinema.index].shot;if(shot==='deck')renderCustodyDeck();else if(shot!=='receipt')renderWorld(cinemaCam(),true);resizeOverlay()}
+ }else if(mode==='menu'&&page==='wagerStart'){if(Math.floor(gameClock*3)!==Math.floor((gameClock-dt)*3))renderWagerStart()}else if(mode==='menu'&&page==='notebook'){viewerFrame(dt)}else if(mode==='approach'){approachFrame(dt)}else if(mode==='station'){const previousClock=worldClock;updatePortDeparture(dt);
+ if(mode==='station'){const moor=dockedWalkerRig(),refinery=dockedVeil19Field();if(refinery){if(worldClock===previousClock)worldClock+=dt;renderVeil19Transfer(refinery);viewerFrame(dt)}else if(moor){if(worldClock===previousClock){worldClock+=dt;advanceDockedClaimTraffic(dt)}renderWalkerTransfer(moor,dt);viewerFrame(dt)}else if(lastPortTab==='president'&&presidentialRoom()==='roster')updateStriderReunion(dt);else if(lastPortTab==='bell'&&bellRoom()==='mine')updateBellMeeting(dt);else if(lastPortTab==='wager'&&wagerRoom()==='winner'&&p.mission.wagerRevision>=4)updateHollisPayout(dt);else if(p.recruitment&&lastPortTab==='bar')renderHearthBar(dt);else if(p.recruitment&&lastPortTab==='outfit')renderMotorPool(dt);else if(lastPortTab==='refuge'&&outlawRoom()==='lantern')renderLanternWorkshop(dt);else if(lastPortTab==='refuge'&&outlawRoom()==='tobin')renderTobinWorkshop(dt);else if(lastPortTab==='beckford'&&atBeckford())renderBeckfordLab(dt);else if(lastPortTab==='wickDeck')renderWickDeck(dt);else if(lastPortTab==='expedition'&&p.mission?.shopVisit)updateTobinHome(dt);else if(lastPortTab==='expedition'&&p.mission?.wickVisit)updateWickScene(dt);else if(lastPortTab==='expedition'&&p.mission?.goldenVisit)updateGoldenScene(dt);else if(lastPortTab==='arch'&&archRoom()==='chamber'&&p.mission?.cedarVisit?.location==='deck')renderCedarEscapeDeck();else if(lastPortTab.startsWith('cedarWindow-'))renderCedarWindow();else if(lastPortTab.startsWith('silverWindow-'))renderSilverWindow();else if(lastPortTab.startsWith('spireWindow-'))renderSpireWindow();else if(lastPortTab.startsWith('bellWindow-'))renderBellWindow();else if(lastPortTab.startsWith('wagerWindow-'))renderWagerWindow(dt);else{updatePortVista(dt,worldClock===previousClock);animatePort(dt);viewerFrame(dt)}}}else if(mode==='cine'&&cinema.chapter.haven){updateHavenOpening(dt)}else if(mode==='cine'&&cinema.chapter.hearthArrival){updateHearthArrival(dt)}else if(mode==='cine'){worldClock+=dt;cinema.age+=dt;cinema.shotAge=(cinema.shotAge||0)+dt;for(const fx of eventsFX)fx.age+=dt;eventsFX=eventsFX.filter(fx=>fx.age<fx.ttl);if(p.mission?.transferDeck){const old=cinema.deckAge;cinema.deckAge+=dt;if(Math.floor(old/3)!==Math.floor(cinema.deckAge/3))save()}let f=cinema.frames[cinema.index];if((!f.holdDeckUntil||cinema.deckAge>=f.holdDeckUntil)&&cinema.age>Math.max(5.4,f.line.length*.073+1.5)&&(!AudioDeck.isSpeaking()||cinema.age>Math.max(30,f.line.length*.2))){advanceScene();if(mode!=='cine'){requestAnimationFrame(gameLoop);return}}const shot=cinema.frames[cinema.index].shot;if(shot==='deck')renderCustodyDeck();else if(shot!=='receipt')renderWorld(cinemaCam(),true);resizeOverlay()}
  if(mode==='flight'&&activeSphereFilm()&&!document.hidden)playSphereFilmSound(activeSphereFilm());
  else{silenceSphereFilm((mode==='menu'||mode==='flight')&&!!activeSphereFilm());tickSoundtrack(dt)}
  if(!renderer.gl){
-  if(mode==='flight'&&!document.hidden)renderer.presentCanvasFrame(canvasWait);
+  // A deferred Canvas backend can stall before the cockpit opens too.
+  // Never count an idle apron interval as time spent presenting a frame.
+  const transfer=renderer.canvasDrawn&&(mode==='station'||mode==='approach');
+  if((mode==='flight'||transfer)&&!document.hidden)renderer.presentCanvasFrame(canvasWait);
   else {renderer.canvasFrameEnd=null;renderer.lateCanvasFrames=0;renderer.resolveCanvas=false}
  }
  requestAnimationFrame(gameLoop)
 }
-try{renderer=new SpaceRenderer($('#space'));cfg();showHome();setTimeout(loadFlightArt,400);requestAnimationFrame(gameLoop)}catch(error){ui.innerHTML='<section class="panel"><h1>Flight display unavailable</h1><p>'+esc(error.message)+'</p><p>Reload the page with graphics acceleration enabled, or open the standalone copy in another Mac browser.</p></section>';console.error(error)}
+try{renderer=new SpaceRenderer($('#space'));cfg();showHome();installPhoneLayout();setTimeout(loadFlightArt,400);requestAnimationFrame(gameLoop)}catch(error){ui.innerHTML='<section class="panel"><h1>Flight display unavailable</h1><p>'+esc(error.message)+'</p><p>Reload the page with graphics acceleration enabled, or open the standalone copy in another Mac browser.</p></section>';console.error(error)}

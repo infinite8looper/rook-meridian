@@ -27,6 +27,7 @@ function damageEscort(e,damage,shieldDamage=damage,kind,player=false,mount=null,
  if(depotRallyLoss(e))return true;
  if(e.strikeRole==='support'){failContract(e.name+' was lost before clearance.');return true}
  if(e.courierRole){failContract('The courier service lost a ship assigned to the transfer.');return true}
+ if(e.reliefShip){p.platformHearing.outcome='lost';failContract('The stranded ship was destroyed.');return true}
  if(e.boardHauler||e.boardTender){failContract('The escorted freighter was destroyed.');return true}
  if(e.patrolRole){patrolLoss(e);return true}
  if(e.freightSlot!==undefined){loseFoundryShip(e);return true}

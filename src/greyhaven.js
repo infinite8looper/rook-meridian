@@ -75,10 +75,168 @@ function updateGreyhavenArrival(){
  playFlightOrders(approach,wayfarerTalk,greyhavenLineSeconds);
 }
 const greyhavenLineSeconds={outlawNews:8.0,quietApproach:7.12};
+function greyhavenReturn(bell){
+ if(p.system!=='Leeds'||!p.greyhavenSurvey)return null;
+ if(bell){
+  const s=p.mission?.bellFlight;
+  return s?.surveyInbound&&bellLeg()==='inbound'&&!s.section?s:null;
+ }
+ const s=p.mission?.expeditionState;
+ return s?.homeFlight&&expeditionLeg()==='homeward'&&s.phase==='start'?s.homeFlight:null;
+}
 function greyhavenEscortRing(bell){
  if(p.system!=='Leeds'||!p.greyhavenSurvey)return null;
  const route=bell?'gate:Edinburgh → Leeds':'Leeds → gate:New London';
- return gridRing([route,bell?6:2]);
+ return gridRing([route,greyhavenReturn(bell)?.rejoin?.index??(bell?6:2)]);
+}
+// The survey holes lie abeam of both approach lanes. Turn onto the
+// inbound axis far enough upstream for the wings to clear the housing.
+function greyhavenRelayAim(entry){
+ if(entry.kind!=='lane'||p.system!=='Leeds'||!p.greyhavenSurvey)return;
+ const bell=!!greyhavenReturn(true),run=greyhavenReturn(bell);
+ if(!run||run.rejoin?.coast||entry!==greyhavenEscortRing(bell))return;
+ const delta=V.sub(flight.pos,entry.pos),exit=coupledExit(entry,delta);
+ const axis=V.unit(V.sub(exit.pos,entry.pos)),depth=V.dot(delta,axis);
+ const across=V.len(V.sub(delta,V.mul(axis,depth)));
+ if(across<=100||depth< -480)return;
+ return V.add(entry.pos,V.mul(axis,-670));
+}
+// Keep the flight deck on the centreline. Each numbered watch keeps its
+// own quadrant through the whole crossing, even if one pilot was lost.
+function greyhavenLaneSlot(e,entry,axis){
+ if(p.system!=='Leeds'||!p.greyhavenSurvey||!entry.gridRings)return null;
+ const offsets=e.bellRole?{quill:[-32,0],pike0:[34,0],pike1:[0,34],pike2:[0,-34]}:
+  {kade:[24,16],senet:[-26,16]};
+ const pair=offsets[e.bellRole||e.expeditionRole];
+ if(!pair)return null;
+ const side=V.unit(V.cross([0,1,0],axis));
+ return V.add(V.mul(side,pair[0]),[0,pair[1],0]);
+}
+function restoreEscortLane(e,saved){
+ delete e.lane;
+ const entry=resolveEscortLane(saved);
+ if(!entry)return;
+ const lane=e.npcLane={...saved,entry:entry.id,exit:entry.gridRings?.[saved.exitIndex]??entry.mate};
+ // Older saves put everyone on the centreline. Preserve the saved clock
+ // and pose, then ease apart once. New rides already offset their path.
+ if(!lane.gridRide||lane.spread)return;
+ const exit=getE(lane.exit),slot=greyhavenLaneSlot(e,entry,lane.axis);
+ if(!slot||!exit||dist(lane.end,V.add(exit.pos,V.mul(lane.axis,70)))>.01)return;
+ lane.spread={start:lane.age,slot};
+ lane.end=V.add(lane.end,slot);
+}
+function greyhavenWingMouth(e,entry,exit){
+ const axis=V.unit(V.sub(exit.pos,entry.pos)),offset=greyhavenLaneSlot(e,entry,axis);
+ return offset?V.add(entry.pos,offset):entry.pos;
+}
+// The entry still owns the ride and the repair clock. The pilot needs
+// the far end on the glass, including on the first frame after Continue.
+function markGreyhavenExit(){
+ if(!transit?.lane||p.system!=='Leeds'||!p.greyhavenSurvey)return;
+ const bell=!!greyhavenReturn(true),run=greyhavenReturn(bell);
+ if(!run||transit.e!==greyhavenEscortRing(bell))return;
+ const exit=coupledExit(transit.e,transit.axis);
+ if(!exit||exit===transit.e)return;
+ if(!target()||target()===transit.e)focusId=exit.id;
+ objectiveId=exit.id;
+}
+function greyhavenEscortGuide(){
+ if(!p.mission||p.system!=='Leeds'||!p.greyhavenSurvey||p.port||flight.sequence||flight.dockingWait||warp)return;
+ const stage=step();
+ const landing=stage?.bellRoom==='home'||stage?.quillRoom==='shop';
+ const bell=!!greyhavenReturn(true),run=greyhavenReturn(bell);
+ if(!landing&&!(bell?run.laneOrdered:run?.marked))return;
+ const goal=landing?laneRoutePort('Leeds'):greyhavenEscortRing(bell);
+ if(!goal)return;
+ const held=flight.auto===goal.id&&flight.autoMode;
+ const order=(title,hint,command,label)=>{
+  const guide={title,hint};
+  if(command&&!transit&&obj()===goal){
+   const select=target()!==goal;
+   guide.control={label:select?'Select '+(landing?'Greyhaven':'relay '+(goal.gridIndex+1)):label,
+    action:'escorthelm:'+(select?'KeyN':command)+'/'+goal.id};
+  }
+  return guide;
+ };
+ if(transit){
+  if(landing||!transit.lane||transit.e!==goal)return;
+  const left=Math.max(1,Math.ceil(transit.duration-transit.age));
+  return order('Greyhaven exit · '+left+' s',bell?'Stay with the Long Measure.':'Stay with Senet and Kade.');
+ }
+ if(landing){
+  if(held==='dock')return order('Docking at Greyhaven.',stage.bellRoom?'Take Quill to Tobin’s shop.':'Meet the crew at Tobin’s shop.');
+  return order('Land on Greyhaven.','Dock at the planetary ring.','F3','Dock at Greyhaven');
+ }
+ const name='Relay '+(goal.gridIndex+1),range=dist(flight.pos,goal.pos);
+ if(run.waiting)return order('Holding at '+name.toLowerCase()+'.','Kade will clear the lane.');
+ if(run.rejoin?.coast){
+  if(range<=500)return order(...greyhavenRecoveryOrders(bell));
+  if(held==='goto')return order('Exit · '+displayDistance(range),'On ship power. Wait for the crew.');
+  return order('Finish on ship power.','Keep the crew with you.','F2','Go To exit');
+ }
+ if(laneOffline(goal)){
+  const wait=Math.max(1,Math.ceil(laneRepairUntil(goal)-simTime));
+  const close=range<300;
+  return order(name+' · '+wait+' s',close?'Hold for repairs.':held==='goto'?'Approaching on ship power.':'Line down. Approach on ship power.',
+   held==='goto'||close?null:'F2','Go To relay');
+ }
+ if(held==='dock')return order(name+' · '+displayDistance(range),!bell&&!run.open?'Kade will clear the lane.':'Docking on the planet side.');
+ return order(name+' · Greyhaven',run.rejoin?'Line open. Rejoin the crew.':'Join the planet-bound lane.','F3','Dock with relay');
+}
+function greyhavenEscortHelm(key){
+ if(mode!=='flight'||greyhavenEscortGuide()?.control?.action!=='escorthelm:'+key)return;
+ keyFlight(key.split('/')[0],{});
+}
+// Replot only a disrupted, assigned ride. Both approaches use the same
+// surveyed spacing but Senet flies toward smaller relay numbers.
+function divertGreyhavenEscort(t){
+ const bell=!!greyhavenReturn(true),run=greyhavenReturn(bell);
+ if(!run||t.e!==greyhavenEscortRing(bell)||t.formation||!t.e.gridRings)return;
+ const ids=t.e.gridRings,sign=bell?1:-1,end=bell?ids.length-1:0;
+ let index=t.e.gridIndex;
+ // Keep the original mouth if the pilot is still aligning inside it.
+ while(index!==end&&V.dot(V.sub(flight.pos,getE(ids[index]).pos),t.axis)>150)index+=sign;
+ run.rejoin={index,coast:index===end};
+ const ships=bell?world.filter(q=>q.bellRole&&!q.bellFoe&&!q.dead):expeditionShips().filter(q=>!q.expeditionFoe);
+ for(const q of ships){
+  if(q.npcLane&&getE(q.npcLane.entry)?.laneRoute===t.e.laneRoute)releaseNpcLane(q);
+  if(q.pendingLane?.route===t.e.laneRoute)delete q.pendingLane;
+ }
+ if(bell)selectBell();else selectExpedition();
+ const orders=greyhavenRecoveryOrders(bell);
+ notify(orders.join(' '),7500);
+ save();
+}
+function greyhavenRecoveryOrders(bell){
+ const run=greyhavenReturn(bell),relay=greyhavenEscortRing(bell);
+ if(!run?.rejoin||!relay)return null;
+ const name='relay '+(relay.gridIndex+1);
+ if(run.rejoin.coast){
+  if(dist(flight.pos,relay.pos)<=500)return ['Hold at the lane exit.','Wait for '+(bell?'the Long Measure':'Senet and Kade')+' to catch up.'];
+  return ['Finish the last span on ship power.','Use Go To on the marked exit and stay with the convoy.'];
+ }
+ if(transit?.e===relay)return ['Greyhaven approach resumed.','Stay with the convoy to the planetary exit.'];
+ if(laneOffline(relay))return ['Fly to '+name+' with Go To.','Dock once the line reopens · '+Math.max(1,Math.ceil(laneRepairUntil(relay)-simTime))+' s'];
+ return ['Dock with '+name+'.','The planet-bound line is open again.'];
+}
+function greyhavenCoastTarget(e){
+ if(e?.kind!=='lane'||p.system!=='Leeds')return false;
+ const bell=!!greyhavenReturn(true);
+ return greyhavenReturn(bell)?.rejoin?.coast&&e===greyhavenEscortRing(bell);
+}
+// A ship cannot couple at the exit without reversing. Bring the actual
+// formation within visual range before handing the pilot to the port.
+function finishGreyhavenCoast(bell){
+ const run=greyhavenReturn(bell);
+ if(!run?.rejoin?.coast||transit)return false;
+ const relay=greyhavenEscortRing(bell);
+ if(!relay||dist(flight.pos,relay.pos)>500)return false;
+ const crew=bell?[bellShip('quill')]:[expeditionShip('senet'),expeditionShip('kade')];
+ if(crew.some(q=>!q||dist(q.pos,relay.pos)>850))return false;
+ if(flight.auto===relay.id){manualFlight(false);flight.throttle=0}
+ if(!bell)return exitExpeditionLane(relay);
+ run.coastArrival=true;
+ return exitBellLane(relay);
 }
 function escortLaneMarker(e){
  return e?{route:e.laneRoute,leg:e.laneLeg,...(e.gridIndex!=null?{index:e.gridIndex}:{})}:null;
@@ -186,7 +344,8 @@ function updateGreyhavenHome(s){
    delete run.waiting;run.open=true;selectExpedition();save();
    if(pending)maneuver('dock',greyhavenEscortRing(false));
   }
-  if(run.marked&&planet&&dist(flight.pos,planet.landingRing)<=4000)expeditionPhase('orbit');
+  if(run.rejoin?.coast){if(finishGreyhavenCoast(false))return}
+  else if(!transit&&run.marked&&planet&&dist(flight.pos,planet.landingRing)<=4000)expeditionPhase('orbit');
  }
  if(s.phase==='orbit'){
   queueFlightOrders(run,'homeSafe','homeMeet');

@@ -909,13 +909,14 @@ test('a Rift-11 trader exchanges physical cargo, releases formation and crosses 
  for(let i=0;i<1700&&!e.packetOutbound;i++){if(!updateNpcPort(e,.08))flyWalkerPacket(e,.08);if(e.docked)docked=true}
  const cleared=flight.auto!==e.id,outgoingName=Object.keys(e.cargo)[0];
  for(let i=0;i<6500&&!e.packetPassage;i++)flyWalkerPacket(e,.12);
- const halfway=e.packetPassage&&e.packetPassage.align>0;
+ // The tick that enters the capture cone already advances the one-second alignment.
+ const halfway=e.packetPassage&&Math.abs(e.packetPassage.align-.88)<1e-8;
  flyWalkerPacket(e,.2);save();data=JSON.stringify(p);startPilot('free');e=world.find(q=>q.packetSlot===8);
  const remaining=e.packetPassage?.align;for(let i=0;i<200&&!e.dead;i++)flyWalkerPacket(e,.05);
  const gate=laneRoutePort(route.fold),axis=V.basis(gate.yaw,gate.pitch,gate.roll)[2],face=V.basis(e.yaw,e.pitch)[2];
  const offset=V.sub(e.pos,gate.pos),aligned=Math.abs(V.dot(axis,face))>.99999&&V.len(V.cross(offset,axis))<.001;
  `);
- assert.ok(run("follow&&docked&&cleared&&halfway&&remaining>.79&&remaining<.81&&e.dead&&aligned&&Math.abs(V.len(offset)-25)<.001&&CommodityMarkets.stock('Omega-11','Freital Base').includes(outgoingName)"));
+ assert.ok(run("follow&&docked&&cleared&&halfway&&Math.abs(remaining-.68)<1e-8&&e.dead&&aligned&&Math.abs(V.len(offset)-25)<.001&&CommodityMarkets.stock('Omega-11','Freital Base').includes(outgoingName)"));
 });
 
 test('Diamond dispatch uses three original trade cylinders, two receiving bays and both registered mooring classes',()=>{

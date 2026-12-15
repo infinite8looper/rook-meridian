@@ -17,6 +17,33 @@ function crossing(){
  return run;
 }
 
+test('an early answer lets the lighter pass clear, then follows it through the patrol turn',()=>{
+ const {run}=game();
+ const sample=run(`(()=>{
+  p=newPilot('classic');Object.assign(p,{chapter:2,copperSurvey:1,system:'California',port:null,rank:5});
+  p.mission={source:'story',index:2,step:1,n:0,system:p.system,willardRevision:6};
+  spawnLocal();enterFlight();placeWitnessArrival('New York');
+  let closest=Infinity,farthest=0,clear=1;
+  for(let i=0;i<840;i++){
+   updateFlight(.05);
+   if(i===16){
+    if(!sensorVisible(witnessFollowFix()))throw Error('Missing initial guidance');
+    doAction('rell:join');
+    if(sensorVisible(witnessFollowFix()))throw Error('Duplicate flight guide');
+   }
+   const lighter=witnessShip('lighter'),delta=V.sub(lighter.pos,flight.pos);
+   closest=Math.min(closest,V.len(delta));
+   if(witnessState().link?.seal){
+    farthest=Math.max(farthest,V.len(delta));
+    clear=Math.min(clear,V.dot(flight.direction[2],V.unit(delta)));
+   }
+  }
+  return {closest,farthest,clear,leg:witnessState().freightLeg,heard:witnessState().heard};
+ })()`);
+ assert.ok(sample.closest>20&&sample.farthest>75&&sample.farthest<110,JSON.stringify(sample));
+ assert.ok(sample.clear>.97&&sample.leg===2&&sample.heard===6,JSON.stringify(sample));
+});
+
 test('Rell needs a continuous short-range copy and his live reply, including after reload',()=>{
  const run=crossing();
  assert.ok(run("!witnessCameraActive()&&getE(flight.auto)===lighter()&&flight.autoMode==='formation'&&!link().filed"));
@@ -31,6 +58,41 @@ test('Rell needs a continuous short-range copy and his live reply, including aft
  run('finish()');
  assert.ok(run("p.sunwardWitness==='saved'&&p.rellReceipt.seal===receipt&&step().willardMeeting==='moon'"));
  assert.ok(run("!bolts.some(b=>b.witnessVolley)&&!p.rellTurret&&!flight.auto&&world.filter(e=>e.witnessDeparture).length===3"));
+});
+
+test('the clearance clock survives restoring the lighter during Milo’s plea and the final open channel',()=>{
+ const run=crossing();
+ run(`waitFor(6);near(120);
+ const end=witnessCallEnd(witnessState());
+ const fullWindow=end-witnessState().age;
+ const take=witnessRadio.plea,spoken=[];
+ AudioDeck.speak=(line,name,time)=>spoken.push([line,name,time]);
+ const left=()=>witnessCallEnd(witnessState())-witnessState().age;
+ updateWitness(3.5);const remaining=left();reload();`);
+ assert.ok(run('end===witnessCallEnd(witnessState())&&remaining===left()'));
+ assert.ok(run('Math.abs(fullWindow-9.27)<.02&&witnessSeconds.plea===7.04'));
+ assert.ok(run('spoken.some(([line,name,time])=>line===take[1]&&name===take[0]&&Math.abs(time-3.5)<.001)'));
+ run('updateWitness(left()-2.12);spoken.length=0;reload()');
+ assert.ok(run('Math.abs(left()-2.12)<.001&&!spoken.some(([line])=>line===take[1])'));
+ run('updateWitness(left()-1);spoken.length=0;reload()');
+ assert.ok(run('Math.abs(left()-1)<.001&&!spoken.some(([line])=>line===take[1])'));
+ run('updateWitness(1.01);near(120);tend("file")');
+ assert.ok(run('!link().filed&&witnessState().heard===7'));
+ assert.ok(run('spoken.some(([line,,time])=>line===witnessRadio.order[1]&&time===.22)'));
+ run('updateWitness(.6);spoken.length=0;reload()');
+ assert.ok(run('spoken.some(([line,,time])=>line===witnessRadio.order[1]&&Math.abs(time-.82)<.001)'));
+ run('delete witnessState().cue;spoken.length=0;reload()');
+ assert.ok(run('spoken.some(([line,,time])=>line===witnessRadio.order[1]&&Math.abs(time-.6)<.001)'));
+});
+
+test('the receiver keeps progress separate from markup, and a sealed out-of-range copy can stay private',()=>{
+ const run=crossing();
+ run('const panel=()=>rellLinkBody(witnessState(),lighter());const before=panel();near(120);updateWitness(1)');
+ assert.ok(run("panel()===before&&before.includes('data-rell-copy')"));
+ run("waitFor(6);near(270)");
+ assert.ok(run("panel().includes('data-rell-clock')&&panel().includes('rell:keep')&&!panel().includes('rell:file')"));
+ run("tend('file');tend('keep')");
+ assert.ok(run('link().private&&!link().filed'));
 });
 
 for(const result of ['private','late'])test('the patrol proceeds without a timely relay · '+result,()=>{

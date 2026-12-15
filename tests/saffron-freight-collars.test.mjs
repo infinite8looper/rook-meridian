@@ -50,3 +50,40 @@ test('pre-survey Continue retains both an occupied side collar and the cargo abo
   !portCorridorBusy(rig())&&(fit('medium'),portCorridorBusy(rig()))`));
  assert.ok(run(`p.port=null;arrive('Stuttgart');arrive('Omega-7');rig().saffronStacked&&!world.some(e=>e.haulSlot===0&&e.claimVisit)`));
 });
+
+test('a bond carrier owns its exit through release and cannot retake an inbound pilot’s rail',()=>{
+ const run=pilot();
+ run(`arrive('Omega-11');
+  const port=laneRoutePort('Solarius Station'),slot=saffronBaySlot(port);
+  const frame=saffronBayFrame(port,slot),carrier={id:123456,claimArmored:true,pos:frame.exit.slice()};
+  world=[port,carrier];
+  const hold=d=>finalBerthTraffic(port,frame.exit,d);
+  const visit=carrier.claimVisit={port:port.name,slot,phase:'unload'};`);
+ assert.ok(run('!hold(361)&&!flight.portRequest'));
+ assert.ok(run('hold(360)===carrier&&flight.portRequest.kind==="inbound"'));
+ assert.ok(run('const t=flight.portRequest.ticket;visit.phase="release";hold(280)===carrier&&flight.portRequest.ticket===t'));
+ assert.ok(run('visit.slot=1-slot;!hold(280)'));
+ assert.ok(run('carrier.claimVisit=null;!hold(280)&&freeClaimMoor(port,carrier)===1-slot'));
+ assert.ok(run('clearPortRequest();freeClaimMoor(port,carrier)===slot'));
+ assert.ok(run('!hold(350)&&flight.portRequest.ticket>t&&freeClaimMoor(port,carrier)===1-slot'));
+});
+
+test('a tilted freight rail releases stern first, turns in full and eases into thrust',()=>{
+ const run=pilot();
+ run(`const port=laneRoutePort('Freistadt Base');
+  port.pitch=.32;port.roll=.29;
+  const car=createClaimTrain(0,0,0,port.pos.slice(),false);
+  const b=claimFreightFrame(port,0,car);
+  const duration=freightLatchTime+9;
+  car.claimVisit={phase:'release',slot:0,duration,age:0};
+  const progress=q=>{
+   const age=freightLatchTime+9*q;
+   advanceClaimTransfer(car,port,age-car.claimVisit.age);
+   return npcDrivePower(car);
+  };
+  const along=()=>V.dot(b.axis,V.basis(car.yaw,car.pitch)[2]);`);
+ assert.ok(run('progress(.3)===0&&along()<-.999&&V.dot(car.vel,b.axis)>0'));
+ assert.ok(run('progress(.7)===0&&Math.abs(along())<.05'));
+ assert.ok(run('progress(.95)===0&&along()>.99999'));
+ assert.ok(run('const warming=progress(.975);warming>0&&progress(1)>warming&&!car.claimVisit&&along()>.99999'));
+});

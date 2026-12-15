@@ -152,7 +152,58 @@ function deckSpanVisible(r,a,b,c){
  }
  return false;
 }
+// One seamless enamel grain for the software depth buffer. A different
+// patch follows each ship, without allocating an image per hull or frame.
+let caseEnamelLevels;
+function caseEnamel(){
+ if(caseEnamelLevels)return caseEnamelLevels;
+ const levels=[],size=256;
+ let seed=7741;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const grain=new Float32Array(size*size).fill(120);
+ for(const [nx,ny,amount] of [[8,8,25],[64,8,24],[32,32,25],[128,128,27],[256,256,26]]){
+  const knots=Float32Array.from({length:nx*ny},()=>amount*(random()-.5));
+  for(let y=0;y<size;y++){
+   const v=y*ny/size,j=Math.floor(v),a=j*nx,b=(j+1)%ny*nx,f=v-j;
+   for(let x=0;x<size;x++){
+    const u=x*nx/size,i=Math.floor(u),k=(i+1)%nx,t=u-i;
+    grain[y*size+x]+=(1-f)*((1-t)*knots[a+i]+t*knots[a+k])+f*((1-t)*knots[b+i]+t*knots[b+k]);
+   }
+  }
+ }
+ // The metal sampler only reads the first channel of each texel.
+ for(let w=size;w>=1;w>>=1){
+  const pixels=new Uint8ClampedArray(w*w*4),prior=levels.at(-1)?.pixels;
+  for(let i=0;i<w*w;i++){
+   if(prior){
+    const j=8*(i+Math.floor(i/w)*w);
+    pixels[i*4]=(prior[j]+prior[j+4]+prior[j+8*w]+prior[j+8*w+4])*.25;
+   }else pixels[i*4]=grain[i];
+  }
+  levels.push({w,h:w,pixels});
+ }
+ return caseEnamelLevels=levels;
+}
 class DeckRaster {
+ // A flat-lit plate has just 256 possible shades of grain. Use the same
+ // clamped byte conversion as ImageData, then copy all four bytes together.
+ // The two views share native byte order even on big-endian machines.
+ plateColors(pixels,light,red,green,blue){
+  if(!this.shades){
+   this.shades=new Uint8ClampedArray(256*4);
+   this.plate=new Uint32Array(this.shades.buffer);
+  }
+  if(this.plateTarget!==pixels){
+   this.plateTarget=pixels;
+   this.rgba=new Uint32Array(pixels.buffer,pixels.byteOffset,pixels.length/4);
+  }
+  const shades=this.shades;
+  for(let i=0;i<256;i++){
+   const value=light*(.52+i/255*1.12),at=i*4;
+   shades[at]=red*value;shades[at+1]=green*value;shades[at+2]=blue*value;shades[at+3]=255;
+  }
+  return this.plate;
+ }
  constructor(width,height){
   this.width=width;this.height=height;
   this.tile=orbitalTile(width,height);this.ctx=this.tile.getContext('2d');
@@ -224,7 +275,7 @@ class DeckRaster {
  }
  // A single opaque installation in the flight scene. Keep the projection
  // centred on the full viewport, but transfer only its conservative bounds.
- drawSolid(renderer,obj,light,haze,extent,offset){
+ drawSolid(renderer,obj,light,haze,extent,offset,assembly=null,sun=null){
   const {width:w,height:h,ctx}=this;
   this.sx=w/(2*renderer.lens[0]);this.sy=h/(2*renderer.lens[1]);
   const kx=renderer.canvas.width/w,ky=renderer.canvas.height/h;
@@ -238,6 +289,8 @@ class DeckRaster {
   const width=right-x,height=bottom-y;
   this.depth.fill(0,w*y,w*bottom);this.frame.data.fill(0,4*w*y,4*w*bottom);
   this.mesh(obj,renderer.cam,light);
+  if(assembly)for(const part of assembly)if(part!==obj)
+   this.mesh(part,renderer.cam,part.basis.map((axis,i)=>V.dot(axis,sun)/part.scale[i]));
   ctx.putImageData(this.frame,0,0,x,y,width,height);
   if(haze){
    ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle=haze;
@@ -267,7 +320,10 @@ class DeckRaster {
   const detail=cloth||metal||mode===12?this.texture(Art.image(cloth?obj.texture:plated||obj.texture||'art/material-hull.webp')):null;
   const [rx,ry,rz]=matrix,actor=mode===11||mode===24;
   const glass=mode===25;
-  const localEye=mesh.closedSolids||glass||actor&&lamps?.[2]?.[3]>0?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
+  const enamel=mode===0&&mesh.caseFaces?caseEnamel():null;
+  const collar=mesh.choirCollar&&obj.signal;
+  const phase=collar?2*collar[0]:0;
+  const localEye=mesh.closedSolids||collar||glass||actor&&lamps?.[2]?.[3]>0?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
   const planes=p.length>=deckBlockSize?deckClipPlanes(matrix,off,this.width/(2*this.sx),this.height/(2*this.sy),near):null;
   let blocks=null;
   if(planes){
@@ -310,7 +366,9 @@ class DeckRaster {
      const height=p[i+1]+2.2;
      if(height>.49&&height<.526||height>.778&&height<.782||height>1.078&&height<1.084)floor=obj.deckLight;
    }
-   const grain=!mapped&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?detail:null;
+   const glazing=mode===0&&(e[i/3]===-1||e[i/3]===-1.25);
+   const pod=enamel&&mesh.caseFaces[i/9];
+   const grain=!mapped&&!glazing&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?pod?enamel:detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.
    const vertical=Math.abs(n[i+1])>.55,side=!vertical&&Math.abs(n[i])>.55;
    const repeat=plated?mesh.canvasTileScale:(cloth?2.4:mode===12?1.34:mode===5?.13:mode===9?.043:.92)*(mesh.materialScale||1);
@@ -320,12 +378,33 @@ class DeckRaster {
     const j=i+v*3,x=p[j],y=p[j+1],z=p[j+2],q=frustum[v],k=j/3;
     q[3]=grain?(side?z:x)*repeat:uv?.[2*k]??-1;
     q[4]=grain?(vertical?z:y)*repeat:uv?.[2*k+1]??0;
+    if(pod){
+     q[3]=1.77*(side?z:x)+(obj.finish?.[0]||0)/127;
+     q[4]=1.77*(vertical?z:y)+(obj.finish?.[1]||0)/127;
+    }
     const nx=n[j],ny=n[j+1],nz=n[j+2];
     const norm=1/(Math.sqrt((nx*invScale[0])**2+(ny*invScale[1])**2+(nz*invScale[2])**2)||1);
     const diffuse=Math.max(0,(nx*key[0]+ny*key[1]+nz*key[2])*norm);
     const bounce=Math.max(0,(nx*fill[0]+ny*fill[1]+nz*fill[2])*norm);
     const ambient=.47+.08*(nx*sky[0]+ny*sky[1]+nz*sky[2])*norm;
     q[5]=(sun ? .38+.82*diffuse : ambient+diffuse*(actor?.58:.65)+bounce*.24)+Math.max(0,e[k]||0);
+    if(glazing&&localEye){
+     const vx=localEye[0]-x,vy=localEye[1]-y,vz=localEye[2]-z;
+     const facing=clamp((nx*vx+ny*vy+nz*vz)/(Math.sqrt(vx*vx+vy*vy+vz*vz)||1),0,1);
+     q[5]+=.20+.70*(1-facing)**3;
+    }
+    if(collar){
+     // Follow the same three travelling crests as the world-space glow
+     // sprites and the hardware shader. Only the lamps need the wave.
+     if(e[k]>0){
+      const wave=.5+.5*Math.cos(3*Math.atan2(y,x)-phase);
+      q[5]+=.24+1.55*wave**3+1.8*collar[1];
+     }else{
+      const vx=localEye[0]-x,vy=localEye[1]-y,vz=localEye[2]-z;
+      const facing=clamp((nx*vx+ny*vy+nz*vz)/(Math.sqrt(vx*vx+vy*vy+vz*vz)||1),0,1);
+      q[5]+=.13+.18*bounce+.35*(1-facing)**3;
+     }
+    }
     if(mode===38){
      // The viewing lamp travels with the notebook camera.
      const u=(nx*rx[0]+ny*rx[1]+nz*rx[2])*norm;
@@ -392,7 +471,9 @@ class DeckRaster {
     const facing=clamp(toward[0]*n[i]+toward[1]*n[i+1]+toward[2]*n[i+2],0,1);
     opacity=.16+.57*(1-facing)**3;
    }
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss);continue}
+   const tag=obj.finish&&mesh.wearFaces?.[i/9];
+   const tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -403,10 +484,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -443,15 +524,44 @@ class DeckRaster {
    dgX=dx(ga,b[7]*zb,c[7]*zc);dgY=dy(ga,b[7]*zb,c[7]*zc);
   }
   const shineR=wetWalk?.95:.38,shineG=wetWalk?.61:.23,shineB=wetWalk?.29:.09;
-  const red=255*colors[at],green=255*colors[at+1],blue=255*colors[at+2];
+  const red=255*colors[at]*(tone?.[0]??1),green=255*colors[at+1]*(tone?.[1]??1),blue=255*colors[at+2]*(tone?.[2]??1);
   const slope=dxC/dyC,upper=dyB?dxB/dyB:0,lower=cy!==by?(cx-bx)/(cy-by):0;
   const last=Math.min(h,Math.ceil(cy-.5));
+  // Most pixels on a nearby ship are opaque painted metal. Keep its
+  // perspective-correct repeat and depth test in a short inner loop.
+  // The other path also handles glass, faces, floor shadows and deck lamps.
+  const plainMetal=map&&grain&&!work&&!floor&&!gloss&&opacity===1;
+  const palette=plainMetal&&Math.abs(area)>4096&&a[5]===b[5]&&a[5]===c[5]
+   ?this.plateColors(pixels,a[5],red,green,blue):null;
   for(let y=Math.max(0,Math.ceil(ay-.5));y<last;y++){
    const row=y+.5-ay,edge=ax+row*slope,other=y+.5<by?ax+row*upper:bx+(y+.5-by)*lower;
    const left=Math.max(0,Math.ceil(Math.min(edge,other)-.5)),right=Math.min(w,Math.ceil(Math.max(edge,other)-.5));
    const col=left+.5-ax;
    let z=za+row*dzY+col*dzX,lum=la+row*dlY+col*dlX;
    let u=ua+row*duY+col*duX,v=va+row*dvY+col*dvX;
+   if(plainMetal){
+    const tex=map.pixels,tw=map.w,th=map.h;
+    if(palette){
+     const rgba=this.rgba;
+     for(let idx=y*w+left,end=y*w+right;idx<end;idx++,z+=dzX,u+=duX,v+=dvX){
+      if(z<=depth[idx])continue;
+      depth[idx]=z;
+      const invZ=1/z,tu=u*invZ,tv=v*invZ;
+      const tx=Math.floor((tu-Math.floor(tu))*tw),ty=Math.floor((tv-Math.floor(tv))*th);
+      rgba[idx]=palette[tex[(ty*tw+tx)*4]];
+     }
+     continue;
+    }
+    for(let idx=y*w+left,end=y*w+right;idx<end;idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
+     if(z<=depth[idx])continue;
+     depth[idx]=z;
+     const invZ=1/z,tu=u*invZ,tv=v*invZ;
+     const tx=Math.floor((tu-Math.floor(tu))*tw),ty=Math.floor((tv-Math.floor(tv))*th);
+     const value=lum*invZ*(.52+tex[(ty*tw+tx)*4]/255*1.12),at=idx*4;
+     pixels[at]=red*value;pixels[at+1]=green*value;pixels[at+2]=blue*value;pixels[at+3]=255;
+    }
+    continue;
+   }
    const floorU=fa+row*dfY+col*dfX,floorV=ga+row*dgY+col*dgX;
    for(let x=left,idx=y*w+left;x<right;x++,idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
     if(z<=depth[idx])continue;

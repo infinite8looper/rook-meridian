@@ -73,14 +73,19 @@ const quietResidentRoom={key:'quietBar',arrivals:'quietBarArrivals',seats:quietB
 const hearthResidentRoom={key:'hearthBar',arrivals:'hearthBarArrivals',seats:hearthResidentSeats,people:hearthResidents,byId:new Map(hearthResidents.map(q=>[q.id,q])),
  density:7,weights:hearthBarFactionWeights,lines:hearthResidentLines,bounds:[-5.4,.8,-3,8.3]};
 function residentRoomAt(system,port){
+ if(system==='Omega-7'||system==='Omega-11')return riftRoomAt(system,port);
  if(system==='Alaska'&&port===yardBellRoom.port&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13))return yardBellRoom;
  if(system==='Alaska'&&port===laundryRoom.port)return laundryRoom;
  if(system==='Cambridge'&&port==='Cambridge')return scholarRoom;
+ if(system==='Leeds'&&port==='Leeds')return quayRoom;
  if(system==='Omicron Theta'&&port==='Freeport 9')return quietResidentRoom;
  if(system==='Galileo'&&port==='Padua Base')return tankRoom;
+ if(system==='Galileo'&&port===ivoryRoom.port&&surveyPilotEligible())return ivoryRoom;
  if(system==='Kepler'&&port==='Ames Research Station')return spindleRoom;
+ if(system==='Shikoku'&&port===liftRoom.port)return liftRoom;
  if(system==='Cortez'&&port==='Curacao')return anchorRoom;
  if(system==='Colorado'&&port==='Pueblo Station')return verdantRoom;
+ if(system==='Colorado'&&port==='Denver')return bellowsRoom;
  if(system!=='New York')return null;
  if(port==='Manhattan')return hearthResidentRoom;
  return meridianResidentRoomFor(port);
@@ -95,7 +100,9 @@ function quietResidentJobZones(){
 }
 function residentMissionOutcome(job,outcome){
  const issuer=job?.barPatron;if(!issuer)return;
+ if(outcome==='success')recordPlatformHearing(job);
  const book=(p.residentHistory??={}),people=(book[issuer.base]??={}),entry=(people[issuer.id]??={talks:0});
+ if(issuer.base===quayRoom.port&&outcome==='success'&&quayRoom.byId.get(issuer.id)?.misn)entry.quayReference=true;
  // An earned invitation survives the next posting, including on old saves
  // whose only record of a paid shift is the previous outcome.
  if(issuer.base==='Curacao'&&['dev','nel'].includes(issuer.id)&&
@@ -158,7 +165,13 @@ function quietEnterRoom(tab){
   const arrival=(counters[arrivalKey]||0)+1;counters[arrivalKey]=arrival;
   if(room===yardBellRoom&&p.yardBells?.ending==='wire')sound('yard-bell',{notes:p.yardBells.pins.map(i=>yardBellKeys[i])});
   if(room===verdantRoom)advanceSupper(arrival);
+  if(room===bellowsRoom)platformArrival(arrival);
+  bellowsArrival(room);
   if(room===scholarRoom)nightClassReturn(arrival);
+  if(room===quayRoom)quayLetter(arrival);
+  if(room===quietResidentRoom&&p.lastOrders?.ending&&!p.lastOrders.encore&&arrival>p.lastOrders.arrival){
+   p.lastOrders.encore=true;log('Last orders · '+orderNotes());
+  }
   if(room===anchorRoom&&p.harborWatch?.claim==='book'){
    p.harborWatch.claim='settled';
    log('The early boat · Six pay envelopes came in for the night crews. Nel and Dev will want to see me.');
@@ -171,18 +184,22 @@ function quietEnterRoom(tab){
  }
  // The mission and news terminals are physical hotspots in this same room.
  if(!['bar','dispatch','news'].includes(tab)){
-  if(visit.regulars){delete visit.regulars;delete visit.paged;delete visit.selected;delete visit.greeting;delete visit.reply;delete visit.tab;delete visit.bellScene;changed=true}
+  if(visit.regulars){delete visit.regulars;delete visit.paged;delete visit.selected;delete visit.greeting;delete visit.reply;delete visit.tab;delete visit.glasses;delete visit.bellScene;changed=true}
  }else{
   if(!visit.regulars){
    const key=visit.key+'/room/'+(++visit.entries),roll=seeded(key);
    const reserved=room===hearthResidentRoom?hearthReservedPlaces():[];
    const seats=Object.keys(room.seats).filter(seat=>seat!=='counter'&&!reserved.includes(seat));
+   const onLift=liftShift(room),crew=onLift?[...room.people,liftOperator]:room.people;
    let pools=room.weights.map(([faction,weight])=>({
-    weight,people:room.people.filter((person,index)=>index>0&&person.faction===faction)
+    weight,people:crew.filter((person,index)=>index>0&&person.faction===faction)
    }));
    visit.regulars=[];
+   const waiting=onLift&&!p.liftBook.met?liftOperator.id:room===bellowsRoom&&visit.entries===1&&platformGuest();
    for(let i=0;i<room.density-1&&seats.length&&pools.length;i++){
-    const group=quietDraw(pools,g=>g.weight,roll),person=group.people.splice(Math.floor(roll()*group.people.length),1)[0];
+    const guest=i===0&&waiting&&room.byId.get(waiting);
+    const group=guest?pools.find(g=>g.people.includes(guest)):quietDraw(pools,g=>g.weight,roll);
+    const person=group.people.splice(guest?group.people.indexOf(guest):Math.floor(roll()*group.people.length),1)[0];
     const seat=seats.splice(Math.floor(roll()*seats.length),1)[0];
     visit.regulars.push({id:person.id,seat,offer:quietAssignOffer(person,roll,key+'/'+person.id)});
     if(room.shareShift){
@@ -225,7 +242,8 @@ function residentDialogue(person,seat){
  const visit=residentVisit(),room=residentRoom(),offer=quietAvailableOffer(person,seat.offer);
  const quote=offer?.kind==='bribe'?person.bribeLines?.[offer.faction]:
   offer?.kind==='knowledge'?person.reportLines?.[offer.id]||room.fixes?.[offer.id]?.quote:null;
- return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),quote]
+ const witness=offer?.job?.platformSlip&&{speaker:'Ora Linn',line:platformLines.ora.check};
+ return [visit.greeting,visit.reply||person.intro,...(room.speech?.(person)||[]),...breadSpeech(person),quote,witness]
   .filter(take=>take&&VoiceBank.clips[VoiceBank.key(take.line||take,take.speaker||person.name)]);
 }
 function quietTalk(resident){
@@ -243,6 +261,7 @@ function quietTalk(resident){
  }else if(resident.offer?.kind==='rumor'&&person.rumorActive?.(resident.offer.id)!==false){
   const id=resident.offer.id;reply=residentRoom().lines[id];if(!introduced)visit.greeting=person.intro;
   if(!p.residentHeard?.[id]){
+   (p.barNotes??=[]).unshift([p.port,person.id,id]);
    (p.residentHeard??={})[id]=true;quietReveal(id);log(person.name+' · '+reply);
    for(const other of quietOccupants())if(other!==resident&&other.offer?.kind==='rumor'&&other.offer.id===id)other.offer=null;
   }
@@ -254,6 +273,7 @@ function quietTalk(resident){
   const offers=memory.introductions??=[];
   if(!offers.includes(offer.faction))offers.push(offer.faction);
  }
+ if(person===liftOperator)liftWitness(person);
  if(residentRoom()===verdantRoom)supperVisit(person);
  if(residentRoom()===laundryRoom&&person.id==='hettie'&&['ears','receipt'].includes(laundryStage()))p.wardPost.shown=true;
  if(residentRoom()===scholarRoom&&person.id==='denby'){
@@ -335,11 +355,12 @@ function quietOfferBody(person,assigned){
   label='Accept assignment';disabled=!!reason;
  }else return '';
  const terms=offer.kind==='bribe'?introductionTerms(offer.faction,offer.price):'';
- return '<div class="quiet-offer"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+terms+button(label,'residentaccept:'+person.id,'act primary','',disabled)+'</div>';
+ return '<div class="quiet-offer"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+terms+platformEvidence(offer.job)+button(label,'residentaccept:'+person.id,'act primary','',disabled)+'</div>';
 }
 function quietBarBody(){
  const visit=residentVisit(),occupants=quietOccupants(),seat=occupants.find(q=>q.id===visit.selected);
  const person=seat&&residentRoom().byId.get(seat.id);
+ if(visit.glasses&&ordersAtBar())return orderPanel();
  const place=residentRoom(),hearth=place===hearthResidentRoom,windowArt=place.horizon||(hearth?'art/horizon-capital.webp':null);
  const service=p.recruitment?button('Return to the arrivals bar','hearth:residents-back','act'):'<div class="actions">'+button(atQuietHollow()?'Mission terminal':'Job board','dock:dispatch','smallBtn')+button('News terminal','dock:news','smallBtn')+'</div>';
  const art=windowArt?'<div class="quiet-room-art hearth-arrivals-window '+(place.windowStyle||'')+'" style="background-image:url('+Art.url(windowArt)+')" role="img" aria-label="'+esc(place.vista||'The harbor skyline through the windows of the Hearth arrivals bar')+'"><i></i><i></i></div>':'<div class="quiet-room-art" role="img" aria-label="The station bar looks over the illuminated traffic docks"></div>';
@@ -350,7 +371,7 @@ function quietBarBody(){
  }).join('')+'</div></article>';
  const voice=person&&prefs.voice&&residentDialogue(person,seat).length?
   button('Replay','residentreplay:'+person.id,'smallBtn','Replay dialogue')+button('Stop','residentstop:'+person.id,'smallBtn','Stop dialogue'):'';
- const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+(place.aside?.(person)||'')+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+voice+'</div></article>':list;
+ const talk=person?'<article class="quiet-conversation leftcard" aria-live="polite"><span class="eyebrow">'+esc(person.role+' / '+quietSeatName(seat.seat))+'</span><h2>'+esc(person.name)+'</h2><span class="small">'+esc(person.faction)+'</span>'+(visit.greeting?'<p>'+esc(visit.greeting)+'</p>':'')+'<p>'+esc(visit.reply||person.intro)+'</p>'+(ordersAtBar()?orderButton(p.lastOrders?'Last orders':'Ask about the two glass rings','ask'):'')+breadCard(person)+(place.aside?.(person)||'')+quietOfferBody(person,seat.offer)+'<div class="actions">'+button('Back to the bar','residentleave','act')+voice+'</div></article>':list;
  if(place.liveBar)return place.liveBar(person,talk,service);
  return '<div class="quiet-bar'+(windowArt?' hearth-residents':'')+'">'+room+talk+'</div>'+(p.recruitment?'':'<details class="quiet-survey"><summary>Station survey desk</summary>'+chartBrokerBody()+'</details>');
 }
@@ -358,7 +379,7 @@ function quietBarAction(action,id){
  if(!['talkresident','residentaccept','residentleave','residentreplay','residentstop'].includes(action))return false;
  if(mode!=='station'||lastPortTab!=='bar'||!residentVisit()?.regulars||p.recruitment&&!p.recruitment.patrons)return true;
  const visit=residentVisit();
- if(action==='residentleave'){AudioDeck.stopConversation();delete visit.selected;delete visit.paged;delete visit.greeting;delete visit.reply;delete visit.bellScene;save()}
+ if(action==='residentleave'){AudioDeck.stopConversation();delete visit.selected;delete visit.paged;delete visit.greeting;delete visit.reply;delete visit.glasses;delete visit.bellScene;save()}
  else{
   const resident=quietOccupants().find(r=>r.id===id);if(!resident)return true;
   if(action==='residentreplay'||action==='residentstop'){
@@ -368,9 +389,14 @@ function quietBarAction(action,id){
    else AudioDeck.playConversation(person.name,residentDialogue(person,resident));
    return true;
   }
-  if(action==='talkresident')quietTalk(resident);
+  if(action==='talkresident'){delete visit.glasses;quietTalk(resident)}
   else if(visit.selected===id)quietAccept(resident);
  }
- if(mode==='station'&&lastPortTab==='bar')stationPage('bar');
+ if(mode==='station'&&lastPortTab==='bar'){
+  stationPage('bar');
+  if(action==='talkresident'&&id==='wynn'&&p.quayPair?.lamps?.reply&&globalThis.innerHeight<=540){
+   ui.querySelector('.quiet-conversation .quay-letter[open]')?.scrollIntoView?.({block:'start',behavior:'instant'});
+  }
+ }
  return true;
 }

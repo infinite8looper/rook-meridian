@@ -62,6 +62,10 @@ test('surrendered Gold stays aboard the same scanned Corsair after Continue',()=
  stop(V.add(corsair.pos,[0,60,70]));radio=null;p.cargo={Gold:3};customsTimer=0;ambient(.05);
  const requested=p.policeWatch?.order?.good,callerSlot=flight.inspector?.patrolSlot;
  keyFlight('F7',{});for(let i=0;i<10;i++)updateFlight(.04);resume();
- const receiver=ships().find(e=>e.patrolSlot===callerSlot);scanShip(receiver);`);
- assert.ok(r("requested==='Gold'&&!p.cargo.Gold&&!p.policeWatch.order&&receiver.scanReport.cargo.Gold===3"));
+ const receiver=ships().find(e=>e.patrolSlot===callerSlot);
+ const resumedPull=flight.inspector===receiver&&p.policeWatch?.order?.tow?.haul>0&&!receiver.cargo.Gold;
+ for(let i=0;i<40&&p.policeWatch.order;i++)updateFlight(.04);
+ resume();const received=ships().find(e=>e.patrolSlot===callerSlot);scanShip(received);`);
+ assert.ok(r("requested==='Gold'&&resumedPull&&!p.cargo.Gold&&!p.policeWatch.order&&received.scanReport.cargo.Gold===3"));
+ assert.ok(r("received.demandReceipt?.count===3"));
 });

@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 905931,
+  "record": {
+    "key": "Lio Greaves\nI can account for every cup aboard my ship except the one you\u2019re drinking out of.",
+    "line": "I can account for every cup aboard my ship except the one you\u2019re drinking out of.",
+    "speaker": "Lio Greaves",
+    "text": "I can account for every cup aboard my ship except the one you\u2019re drinking out of.",
+    "profile": {
+      "names": [
+        "Tessa"
+      ],
+      "rate": 1,
+      "pitch": 0.98,
+      "id": "Lio Greaves",
+      "slot": 536231855,
+      "direction": "Older man, a clear light tenor with a trace of nasal resonance, southern English accent. Dryly amused stores officer trying to sound stern. Give every cup its own beat. Leave a small break after cup and pronounce aboard clearly. Smile at the last word."
+    },
+    "scene": "quay-bakery",
+    "audition_seed": 905931
+  }
+}

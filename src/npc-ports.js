@@ -3,6 +3,25 @@ let portQueueTicket=0;
 function npcUsesExternalMoor(port,e){
  return ironmereMoorShip(port,e)||freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))||port.newgatePrison&&newgateSlot(e)!=='A';
 }
+// The navigation fix doubles as the end of the outgoing rail. Waiting
+// until the 48 m capture sphere to join the queue can put a braking pilot
+// directly in the path of a launch. Keep the existing order of tickets.
+function finalBerthTraffic(port,exit,distance){
+ if(distance>360||!hasFixedBerth(port)||isFragmentDock(port)||guildMoor(port)||
+    port.newgatePrison||port.asterFreeport||freightPatrolMoor(port))return null;
+ const slot=port.planetRing?planetRingSlot(port):port.saffronTerminal?saffronBaySlot(port):null;
+ // Bond carriers use their own transfer clock. Reserve even an empty
+ // rail before braking, or a new transfer can start under the pilot.
+ if(port.saffronTerminal&&!flight.portRequest)flight.portRequest={port:port.id,kind:'inbound',ticket:++portQueueTicket};
+ return world.find(e=>{
+  if(port.saffronTerminal&&!e.dead&&e.claimArmored&&e.claimVisit?.port===port.name&&e.claimVisit.slot===slot)return true;
+  const s=e.npcPort;
+  if(!s||s.port!==port.id||e.dead||slot!=null&&e.harborBay!==slot)return false;
+  if(!flight.portRequest)flight.portRequest={port:port.id,kind:'inbound',ticket:++portQueueTicket};
+  if(s.phase==='launchqueue')return s.ticket<flight.portRequest.ticket;
+  return s.phase==='launch'&&dist(s.end,exit)<trafficClearance(e)+pilotModelRadius()+40;
+ });
+}
 function portCorridorBusy(port,ship=null){
  if(ironmereMoorShip(port,ship)){
   const ticket=ship.npcPort?.ticket??Infinity;
@@ -37,8 +56,8 @@ function aheadInCorridor(port,other,slot,ticket){
  return s.phase==='approach'||s.phase==='launch'||(s.phase==='queue'||s.phase==='launchqueue')&&s.ticket<ticket;
 }
 function pilotBerthQueue(){
- const request=flight.portRequest,port=getE(flight.dockingWait);
- if(!port||request?.kind!=='dock'||request.port!==port.id)return;
+ const request=flight.portRequest,out=request?.kind==='launch',port=getE(out?request.port:flight.dockingWait);
+ if(!port||(!out&&request?.kind!=='dock')||request.port!==port.id)return;
  // Private moorings schedule their own visitors independently.
  if(freightPatrolMoor(port)||isFragmentDock(port)||guildMoor(port)||port.newgatePrison||port.asterFreeport)return;
  const slot=port.planetRing?planetRingSlot(port):port.saffronTerminal?saffronBaySlot(port):null;
@@ -49,19 +68,57 @@ function pilotBerthQueue(){
  const action=s?.phase==='launch'?'departing':'docking';
  const remaining=s?Math.ceil(s.duration-s.age):0;
  return {
-  status:'BERTH · '+ahead.length+' AHEAD',
+  status:(out?'LAUNCH':'BERTH')+' · '+ahead.length+' AHEAD',
   ahead:ahead.length,ship:active?.name,action:active?action:null,
   remaining:Math.max(0,remaining),progress:s?.duration>0?clamp(s.age/s.duration,0,1):0,
   text:active?active.name+' '+action:'Waiting for the corridor.',
-  hint:(remaining>0?remaining+' s on this transit · ':'')+'Docking resumes automatically.'
+  hint:(remaining>0?remaining+' s on this transit · ':'')+(out?'Automatic launch on clearance.':'Docking resumes automatically.')
  };
+}
+// Keep the room mounted during the wait so cancelling restores the same
+// counter and scroll position. The time belongs to the current transit.
+function showLaunchQueue(){
+ const header=ui.querySelectorAll('.viewhead')[0];
+ if(!header)return;
+ const q=pilotBerthQueue();
+ let card=header.querySelector('.launch-order');
+ if(!card){
+  card=document.createElement('div');card.className='launch-order';
+  card.innerHTML='<strong role="status"></strong><span></span><i></i>';
+  if((lastPortTab==='concourse'||dockVista?.canteen)&&dockVista?.camera.interiorPort)card.classList.add('window-order');
+  header.appendChild(card);
+  if(card.classList.contains('window-order'))header.querySelector('[data-action="launch"]')?.focus({preventScroll:true});
+ }
+ const text=q?DisplayNames.text(q.status+' · '+q.text):'Launch · Waiting for the berth';
+ const title=card.querySelector('strong'),hint=card.querySelector('span');
+ if(title.textContent!==text)title.textContent=text;
+ const line=q?.hint||'Automatic launch on clearance.';
+ if(hint.textContent!==line)hint.textContent=line;
+ card.style.setProperty('--cleared',String(q?.progress||0));
+ return true;
 }
 function pilotMoorOccupied(port){return ship().mooring==='medium'&&!!claimMoorOwner(port,0)}
 function clearPortRequest(){
  flight.portRequest=null;flight.dockingWait=null;
+ for(const card of ui.querySelectorAll('.launch-order'))card.remove();
  for(const button of ui.querySelectorAll('[data-launch-label]')){
   button.textContent=button.dataset.launchLabel;delete button.dataset.launchLabel;
  }
+}
+// The same window also sees ships crossing on other routes. Keep their
+// existing controllers ticking through clearance and both rail sequences.
+// Restored freight can know its destination before it gets a local ID.
+function advanceBerthTraffic(e,port,dt){
+ if(e.kind!=='traffic'||e.mission||e.structure||e.docked||e.npcPort||e.dead)return false;
+ if(!e.tern&&!e.longhand&&e.routePrevious==null&&e.routeDestination==null&&!e.npcLane&&e.slateQueue==null&&e.deliveryPort!==port.name)return false;
+ if(updateNpcLane(e,dt))return true;
+ if(e.tern)flyTern(e,dt);
+ else if(e.longhand)flyLonghand(e,dt);
+ else if(e.asterTrade)flyAsterTrade(e,dt);
+ else if(e.walkerPacket)flyWalkerPacket(e,dt);
+ else if(e.shelfRole)sailShelfPilot(e,dt);
+ else updateNpcRoute(e,dt);
+ return true;
 }
 function updatePortDeparture(dt){
  const request=flight.portRequest?.kind==='launch'?flight.portRequest:null;
@@ -70,23 +127,37 @@ function updatePortDeparture(dt){
  const silver=surveyedSilentArch()&&p.port==='Ryuku Base';
  const spire=chartedBrassSpire()&&p.port==='Kyoto Base';
  const ring=p.port&&world.find(e=>(e.planetRing||e.newgatePrison||freightPatrolMoor(e))&&e.name===p.port);
- if(!request&&!mine&&!relief&&!spire&&!silver&&!ring)return;
- const port=request?getE(request.port):ring||(relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort());
+ const receiving=p.chairRun?.phase==='flight'&&chairDestination();
+ if(!request&&!mine&&!relief&&!spire&&!silver&&!ring&&!receiving)return;
+ const port=request?getE(request.port):ring||(receiving?laneRoutePort(p.port):relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort());
  if(!port||port.name!==p.port){clearPortRequest();return;}
  worldClock+=dt;updateMineWatch(dt);
+ // Advancing this clock suppresses the vista's usual traffic update.
+ // The pilot may already be inside when Windfall clears the far gate.
+ if(receiving){
+  ageAsterDispatches(dt);
+  if(Math.floor(worldClock*4)!==Math.floor((worldClock-dt)*4))updateChairBoard();
+ }
+ const incoming=receiving&&chairShip();
  for(const npc of world){
   if(npc.dead||npc.mineWatchSlot!=null)continue;
+  if(npc===incoming){
+   if(!updateNpcLane(npc,dt)&&!updateNpcPort(npc,dt))flyAsterDelivery(npc,dt);
+   if(npc.dead){save();if(lastPortTab==='concourse')refreshStation()}
+   continue;
+  }
   if(npc.spireFreighter){unloadSpireFreighter(npc,dt);continue}
   if(npc.asterLeg==='port-inbound'){flyAsterPortVisit(npc,dt);continue}
   if(npc.saffronPatrol){flySaffronPatrol(npc,dt);continue}
   if(npc.claimTrain||npc.claimEscort){advanceParkedClaim(npc,dt);continue}
   if(npc.paleRepairRole&&!npc.retaliating){moveRepairTraffic(npc,dt);continue}
   if(npc.bellDeparture&&advanceBellDeparture(npc,dt))continue;
-  if(npc.npcPort?.port===port.id)updateNpcPort(npc,dt);
-  else if((mine||spire||silver)&&npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
+  if(npc.npcPort&&(npc.npcPort.port===port.id||npc.kind==='traffic'&&!npc.mission&&!npc.docked))updateNpcPort(npc,dt);
+  else if(!advanceBerthTraffic(npc,port,dt)&&(mine||spire||silver)&&npc.kind==='traffic'&&!npc.mission&&!npc.structure&&!updateNpcLane(npc,dt))updateNpcRoute(npc,dt);
  }
  ageNpcCruiseDisruptions(dt);
  if(request&&!portCorridorBusy(port))stationTransition('launch',port,finishLaunch);
+ else if(request&&Math.floor(worldClock*5)!==Math.floor((worldClock-dt)*5))showLaunchQueue();
 }
 function setNpcBerthRoute(e,port,s){
  if(!hasFixedBerth(port))return true;
@@ -109,11 +180,11 @@ function restoreNpcBerth(e,hub,port){
  else if(port.phase==='approach'||port.phase==='launch')reserveShutters(hub,Math.max(0,port.duration-port.age),hub.newgatePrison?newgateSlot(e):e.harborBay);
  e.docked=!npcUsesExternalMoor(hub,e)&&['docked','launchqueue'].includes(port.phase);
 }
-function startNpcPortVisit(e,port){
+function startNpcPortVisit(e,port,dt=0){
  if(e.patrol||e.mission&&!e.lanternGuide||!['station','planet'].includes(port.kind))return false;
- return queueNpcBerth(e,port);
+ return queueNpcBerth(e,port,false,dt);
 }
-function queueNpcBerth(e,port,committed=false){
+function queueNpcBerth(e,port,committed=false,dt=0){
  if(port.bellStation&&bellLeg()==='station')return false;
  const axis=V.unit(V.sub(e.pos,port.pos));if(V.len(axis)<.1)return false;
  if(isGasRefinery(port)&&!veil19MinerAdmits(port,e.mooring))return false;
@@ -125,7 +196,12 @@ function queueNpcBerth(e,port,committed=false){
  e.npcPort={...berthSlot,ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';else if(!setNpcBerthRoute(e,port,e.npcPort))return false;
  if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
- e.routeWait=6;e.cruise=false;e.cruiseCharge=0;return true;
+ delete e.berthYawRate;delete e.berthPitchRate;
+ e.routeWait=6;e.cruise=false;e.cruiseCharge=0;
+ // Pass the unused route step to the harbour controller. Otherwise a
+ // moving hull freezes for one frame just as the braking curve begins.
+ if(dt>0)updateNpcPort(e,dt);
+ return true;
 }
 // Continue the launch track in an arc past the pressure gallery. Keep
 // the outgoing ship on the port ticket until it is abeam of the inbound
@@ -148,26 +224,38 @@ function npcPortPose(s,age){
 function updateNpcPort(e,dt){
  const s=e.npcPort;if(!s)return false;if(e.paleRepairRole==='kade'&&s.phase==='docked')return true;const port=getE(s.port);
  if(!port||(!s.committed&&!e.docked&&(e.retaliating||e.aggressed))){e.npcPort=null;e.docked=false;e.routeWait=0;e.routeDestination=null;return false;}
+ // Keep the booked departure available while a pilot reads the desk.
+ // The timer has to stay still too, including on Continue.
+ if(s.phase==='docked'&&e.cedarHaul?.shift&&p.port===port.name&&shiftWaitsAtDesk(e,port))return true;
  if((s.phase==='docked'||s.phase==='launchqueue')&&reachTrafficClosed()&&reachLocalTraffic(e)&&port===watchPort())return true;
  if(s.phase==='queue'){
   const decay=Math.exp(-dt*5),travel=V.mul(e.vel||[0,0,0],(1-decay)/5);e.pos=V.add(e.pos,travel);e.vel=V.mul(e.vel||[0,0,0],decay);
    if(portCorridorBusy(port,e))return true;
   Object.assign(s,{phase:'approach',age:0,start:e.pos.slice(),velocity:e.vel.slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0});return setNpcBerthRoute(e,port,s);
  }
- s.age=Math.min(s.duration,s.age+dt);
+ // At 60 Hz the last step on a three-second rail ends a few femtoseconds
+ // short. Release on that frame instead of repeating the exit pose.
+ const next=s.age+dt;
+ s.age=next>=s.duration-1e-9?s.duration:next;
  if(s.phase==='docked'&&(s.holdDocked||e.lanternGuide||e.raidPilot))return true;
  if(s.phase==='docked'||s.phase==='launchqueue'){
   if(s.phase==='docked'){if(s.age<s.duration)return true;s.phase='launchqueue';s.ticket=++portQueueTicket;}
   if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;
-  if(e.newgateDuty)e.cargo={};
+  if(e.deliveryPort)loadAsterReturn(e,port);
+  else if(e.newgateDuty)e.cargo={};
+  else if(worksCarrier(e))loadWorksCarrier(e);
   else if(e.cedarHaul)launchCedarFreight(e);
   else if(e.aldrinOrder)launchAldrinTrader(e);
   else if(e.hudsonOrder)hudsonFreightLaunch(e);
   else if(e.thetaJob)thetaTradeLaunch(e);
+  else if(e.driftRun)loadDriftWorker(e);
   else if(e.gikkaTrade)gikkaPortFreight(e);
   else if(e.asterCobalt){loadAsterHoleFreight(e);e.asterDestination='Colorado'}
-  else if(e.walkerPacket)e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
+  else if(e.walkerPacket){
+   delete e.packetSeal;
+   e.cargo=walkerPacketManifest(e.packetSlot,true,packetRoute(e));
+  }
   else if(e.shelfRole==='trader')e.cargo=shelfFreight(e.shelfSlot,U.ships[e.hullIndex].cargo,true);
   else npcCargo(e);
   if(port.lanternMine&&s.berthRoute)s.hoistTurn=true;
@@ -186,6 +274,13 @@ function updateNpcPort(e,dt){
  const pose=npcPortPose(s,s.age),heading=pose.heading||V.mul(s.axis,s.phase==='approach'?-1:1),blend=smoothStep(Math.min(1,s.age/1.5));
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=s.yaw+normAngle(Math.atan2(heading[0],heading[2])-s.yaw)*blend;e.pitch=s.pitch+(Math.asin(clamp(heading[1],-1,1))-s.pitch)*blend;e.roll=s.phase==='launch'?s.roll:s.roll*(1-blend);
  }
+ if(e.packetHome&&s.phase==='approach'&&s.age>=s.duration)confirmCourierBerth(e,port);
  if(s.age>=s.duration){if(s.phase==='approach'){s.phase='docked';s.age=0;s.duration=e.thetaJob||e.hudsonOrder?.gate==='Bering'||e.hudsonOrder?.stops||e.cedarHaul?20+Math.floor(Math.random()*11):e.gikkaTrade?.dwell??6;e.docked=!npcUsesExternalMoor(port,e);e.vel=[0,0,0];if(focusId===e.id)focusId=null;if(flight.auto===e.id)manualFlight();}else{e.npcPort=null;e.routeWait=0;e.routePrevious=port.id;e.routeDestination=null;e.routeLaneUsed=[];}}
+ if(e.driftRun&&s.phase==='docked')receiveDriftWorker(e,port);
+ if(worksCarrier(e)&&s.phase==='docked')receiveWorksCarrier(e,port);
+ if(e.deliveryPort&&s.phase==='docked'){
+  s.duration=24;
+  unloadAsterDelivery(e,port.name);
+ }
  return true;
 }

@@ -64,6 +64,9 @@ const eyeletLines={
  mark:['Elias Rook','His right shoe. Third hole up from the toe. The brass had torn out. I put a loop of green cord through it so he could pull the lace tight.'],
  proof:['Strider','I can get that sketch to her. She can ask whoever comes for the shoes what colour the cord was. Leave that part off the drawing.'],
  fare:['Elias Rook','There’s a seat paid for on the early boat. Ask her to put a notice by the arrivals counter. Just the shoes. No names.'],
+ stub:['Elias Rook','Somebody got home on that extra fare. They left the ticket wrapped around a cup at Hearth. Put the drawing up by the counter. Just the shoes. No names.'],
+ spoon:['Elias Rook','He sent me a spoon from the boat. Imagine that. I buy him supper and he sends back the spoon. Put the drawing up where he can see it.'],
+ rubbing:['Elias Rook','I got a letter. Three words and a rubbing of a brass token. He’s home. Ask her to put the drawing up by the counter.'],
  send:['Elias Rook','Put the drawing up by the arrivals counter. If he comes through Hearth, he’ll know where to ask.'],
  pocket:['Elias Rook','I’ll keep this. Last time somebody put up a list at the dock, people stopped coming in for their things.'],
  promise:['Strider','I’ll take it round myself. She’ll make me stand in line. Last time I went straight to her window she sent me to the back.'],
@@ -507,20 +510,34 @@ function captainSequence(){
 }
 // The carbon copy keeps the hole position. Only someone who handled the
 // shoe can supply the colour. The child adds her mark to the returned copy.
+const eyeletInk=[
+ ['M5 42Q2 29 19 26L43 21 74 4 87 2 88 11Q110 23 124 9L131 11Q139 24 134 42L110 45Q84 40 68 43T5 42Z',1.6],
+ ['M6 38Q24 44 60 39T135 38M6 43L8 47Q39 51 73 46L104 45V49H132L134 42M28 25Q39 27 40 40M54 41Q68 26 55 15M94 40Q100 19 117 22L134 26M87 14L72 28Q75 35 97 34',1],
+ ['M7 35L40 37 59 35M49 22L81 6M108 41L132 39M46 23Q59 28 50 40',1,true],
+ ['M78 12Q72 -4 67 1Q63 7 78 12Q97 -3 95 5L78 12L89 25M78 12L70 34',1.2],
+ ['M12 45l3 -3m2 4l3 -4m3 4l3 -4m4 5l3 -4m80 3l2 -4m3 4l3 -4m3 4l3 -4M116 23l-7 9m10 -9l-5 7m9 -6l-6 7',.85]
+];
 function eyeletDrawing(){
+ const claimed=p.eyelet?.answer==='home';
  const shoe=(x,y,side)=>'<g transform="translate('+x+' '+y+')" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">'+
-  '<path stroke-width="1.6" d="M5 42Q2 29 19 26L43 21 74 4 87 2 88 11Q110 23 124 9L131 11Q139 24 134 42L110 45Q84 40 68 43T5 42Z"/>'+
-  '<path d="M6 38Q24 44 60 39T135 38M6 43L8 47Q39 51 73 46L104 45V49H132L134 42M28 25Q39 27 40 40M54 41Q68 26 55 15M94 40Q100 19 117 22L134 26M87 14L72 28Q75 35 97 34"/>'+
-  '<path stroke-dasharray="2 2" d="M7 35L40 37 59 35M49 22L81 6M108 41L132 39M46 23Q59 28 50 40"/>'+
-  '<path stroke-width="1.2" d="M78 12Q72 -4 67 1Q63 7 78 12Q97 -3 95 5L78 12L89 25M78 12L70 34"/>'+
+  eyeletInk.map(([d,w,dashed])=>'<path stroke-width="'+w+'" '+(dashed?'stroke-dasharray="2 2" ':'')+'d="'+d+'"/>').join('')+
   [0,1,2,3].map(i=>'<circle cx="'+(53+i*8)+'" cy="'+(23-i*3.7)+'" r="2.4"/><path d="M'+(53+i*8)+' '+(23-i*3.7)+'l-5 -7"/>').join('')+
-  '<path stroke-width=".85" d="M12 45l3 -3m2 4l3 -4m3 4l3 -4m4 5l3 -4m80 3l2 -4m3 4l3 -4m3 4l3 -4M116 23l-7 9m10 -9l-5 7m9 -6l-6 7"/>'+
   (side==='Right'?'<path d="M80 13C82 2 60 4 60 16C59 27 79 26 80 12Q79 4 70 6M75 24L91 52H119" stroke="#9c3925" stroke-width="1.8"/>':'')+
   '<text x="54" y="62" font-size="11" stroke="none" fill="currentColor">'+side+'</text></g>';
  const umbrella=p.eyelet?.answer==='queue'?'<g transform="translate(252 69) rotate(16)" stroke="#254d85" stroke-width="1.8" fill="none"><path d="M13 -3V21q0 7 5 2"/><path fill="#538ace" d="M0 11Q10 -10 26 11Q22 7 17 11Q13 7 9 11Q4 7 0 11Z"/></g>':'';
- return '<aside class="lace-sketch marked">Haven launch · Unclaimed pair'+
-  '<svg viewBox="0 0 306 96" role="img" aria-label="Two shoes sketched in pencil. The third eyelet on the right shoe is circled.">'+
-  shoe(3,10,'Left')+shoe(161,10,'Right')+umbrella+'</svg></aside>';
+ // The clerk threads a sample through the returned paper. The original
+ // notice must never give away the colour used to confirm ownership.
+ const thread=claimed?'<g transform="translate(230 26) rotate(-8)" fill="none" stroke-linecap="round">'+
+  '<path d="M0 0C-14 -16 13 -18 0 0Q4 6 12 4" stroke="#194b38" stroke-width="3.1"/>'+
+  '<path d="M0 0C-14 -16 13 -18 0 0Q4 6 12 4" stroke="#79ad69" stroke-width="1.6" stroke-dasharray="1 1.7"/>'+
+  '<circle r="2.4" fill="#214e39" stroke="#457444"/></g>'+
+  '<g transform="translate(226 87) rotate(-5)" fill="#37674e" font-size="10" letter-spacing="1">'+
+  '<rect x="-5" y="-11" width="66" height="15" rx="2" fill="none" stroke="#37674e"/><text>RETURNED</text></g>':'';
+ const detail=claimed?'Green cord through the third hole on the right shoe. Stamped returned.':
+  'The third eyelet on the right shoe is circled.'+(umbrella?' A small blue umbrella below.':'');
+ return '<aside class="lace-sketch marked">Haven launch · '+(claimed?'Pair claimed':'Unclaimed pair')+
+  '<svg viewBox="0 0 306 96" role="img" aria-label="Two shoes sketched in pencil. '+detail+'">'+
+  shoe(3,10,'Left')+shoe(161,10,'Right')+umbrella+thread+'</svg></aside>';
 }
 function eyeletSketch(){
  const row=side=>'<div class="lace-row"><b>'+side+'</b><div class="lace-leather">'+[1,2,3,4].map(i=>{
@@ -532,6 +549,15 @@ function eyeletSketch(){
  const prompt=!miss?'Mark the torn hole. Count from the toe.':miss[0]==='L'?'His left shoe still had all four brass rings.':'Two brass rings below the cord, one above it.';
  return '<aside class="lace-sketch"><div role="status">'+prompt+'</div><div class="lace-ends">Toe <span>Heel</span></div>'+
    row('Left')+row('Right')+'</aside>';
+}
+function eyeletHandoff(choice){
+ const s=p.weighHouse;
+ if(choice==='fare'&&s?.collected)return 'stub';
+ if(choice==='send'&&s?.sent==='desk'&&s.post){
+  if(s.ticket==='supper')return 'spoon';
+  if(s.ticket==='return')return 'rubbing';
+ }
+ return choice;
 }
 function eyeletAction(action){
  const m=p.mission,part=m.eyeletLine;
@@ -551,11 +577,11 @@ function eyeletAction(action){
   delete m.missedEyelet;m.eyeletLine='proof';
  }else if(part==='proof'&&['send','pocket'].includes(action)){
   const key=action==='send'&&p.weighHouse?.sent==='fare'?'fare':action;
-  p.eyelet={choice:key};m.eyeletLine=key;
+  p.eyelet={choice:key};m.eyeletLine=eyeletHandoff(key);fileShoeDrawing();
   log('Copper Reach · '+eyeletNote());
  }else if(part&&action==='next'){
   if(part==='mark'||part==='proof')return true;
-  const next={ask:'family',family:'mark',fare:'promise',send:'promise',pocket:'quiet'}[part];
+  const next={ask:'family',family:'mark',fare:'promise',send:'promise',stub:'promise',spoon:'promise',rubbing:'promise',pocket:'quiet'}[part];
   if(!next){delete m.eyeletLine;return false}
   m.eyeletLine=next;
  }else if(part==='mark'&&action==='leave'&&!p.eyelet){
@@ -569,29 +595,47 @@ function eyeletNote(){
  if(p.eyelet.answer)return mark+eyeletLines[p.eyelet.answer][1];
  return mark+'Strider took my drawing to his sister. I kept the colour of the cord off it. Check the arrivals bar at Hearth.';
 }
+function eyeletRecord(){
+ return eyeletDrawing()+'<p>'+eyeletNote()+'</p>'+button('Examine the drawing','eyelet:inspect','act');
+}
 function eyeletLog(){
- return p.eyelet?'<details class="section"><summary>Copper Reach · The third eyelet</summary>'+eyeletDrawing()+'<p>'+eyeletNote()+'</p></details>':'';
+ return p.eyelet?'<details class="section"><summary>Copper Reach · The third eyelet</summary>'+eyeletRecord()+'</details>':'';
 }
 function eyeletAtHearth(){
  return p.slot==='classic'&&p.port==='Manhattan'&&p.system==='New York'&&
   ['fare','send'].includes(p.eyelet?.choice)&&!residentVisit()?.selected;
 }
+function eyeletWaiting(){
+ const s=p.weighHouse;
+ if(p.eyelet.choice==='fare'&&!s?.collected)return 'The clerk asks me to unroll the stub from the relief office first. There’s something caught in the fold.';
+ if(p.eyelet.choice==='send'&&atWillowPost()&&!s.post)return 'The clerk taps an envelope with a cup on the postmark. “That came in first. You’ll want to open it.”';
+}
 function eyeletDesk(){
  if(!eyeletAtHearth())return '';
  const answer=p.eyelet.answer;
- if(answer)return '<details class="section lace-reply"><summary>Passenger enquiries · The drawing</summary>'+eyeletDrawing()+'<p>'+eyeletNote()+'</p>'+
+ if(answer)return '<details class="section lace-reply"><summary>Passenger enquiries · The drawing</summary>'+eyeletRecord()+
    (prefs.voice?button('Listen again','eyelet:listen','act'):'')+'</details>';
- const waiting=p.eyelet.choice==='fare'&&!p.weighHouse?.collected;
+ const waiting=eyeletWaiting();
  return '<article class="leftcard section"><span class="eyebrow">Passenger enquiries</span><h2>The third eyelet</h2>'+
-  (waiting?'<p>The clerk asks me to unroll the stub from the relief office first. There’s something caught in the fold.</p>':
+  (waiting?'<p>'+waiting+'</p>':
    '<p>Strider’s sister slides a folded drawing under the glass. My pencil marks are still on the outside.</p>'+button('Open the drawing','eyelet:open','act'))+'</article>';
 }
 function openEyeletReply(action){
+ if(action==='turn'){turnShoeDrawing();return}
+ if(action==='inspect'){
+  const atCounter=mode==='station'&&lastPortTab==='bar'&&eyeletAtHearth()&&p.eyelet?.answer;
+  if(!shoeEdition())return;
+  if(!atCounter&&!(mode==='menu'&&page==='log'))return;
+  notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact',shoeDrawingId]);openPage('notebook');
+  $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+  return;
+ }
  if(mode!=='station'||lastPortTab!=='bar'||!eyeletAtHearth())return;
  const s=p.eyelet;
  if(action==='open'&&!s.answer){
-  if(s.choice==='fare'&&!p.weighHouse?.collected)return;
-  s.answer=s.choice==='fare'?'home':'queue';
+  if(eyeletWaiting())return;
+  s.answer=s.choice==='fare'||atWillowPost()?'home':'queue';
+  fileShoeDrawing();
   log('Hearth · '+eyeletNote());save();refreshStation();
   const card=ui.querySelector('.lace-reply');if(card){card.open=true;card.scrollIntoView?.({block:'nearest'})}
  }else if(action!=='listen'||!s.answer)return;

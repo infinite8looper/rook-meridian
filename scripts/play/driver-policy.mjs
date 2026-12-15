@@ -1013,7 +1013,8 @@ async function fight(ctx, s, hostiles) {
     await input.tap('KeyO','transmit the forwarding list');
     ledger.event(s,'scan','forwarding list from '+focus.name);
   }
-  if((ctx.opt['pale-patrol']||ctx.opt['spire-contract']||ctx.opt['silver-contract'])&&focus?.mission&&focus.d<1800&&/Scan a marked ship to warn/i.test(s.dom.objective)&&every(st,'patrolScan',2000)){
+  const readClearance=ctx.opt['pale-patrol']&&!ctx.opt['skip-ferry-scan']||ctx.opt['spire-contract']||ctx.opt['silver-contract'];
+  if(readClearance&&focus?.mission&&focus.d<1800&&/Scan a marked ship to warn/i.test(s.dom.objective)&&every(st,'patrolScan',2000)){
     await input.tap('KeyO','read the disputed clearance on '+focus.name);
     ledger.event(s,'scan','clearance on '+focus.name);
   }

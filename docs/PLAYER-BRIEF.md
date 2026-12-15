@@ -55,6 +55,8 @@ Key the surface generator to world identity and class. Vary geography, scale, pa
 
 Give each location an interior composition, construction method, materials and view consistent with its live exterior. Use a camera inside its hangar or a window aperture that frames the actual exterior scene. Mask the enclosing structure where needed, preserve nearby fittings and show moving local traffic or weather beyond the opening. A battleship needs the structure of a ship. An excavated asteroid can show its cut rock face. A freestanding station needs a built frame and an appropriate space vista. Check the same location from approach, hangar, window, bar and departure. Align the ground plane, scale, lighting and occlusion of any live models with authored backdrop elements. Inspect feet, hulls and equipment where they contact the set. [Port vistas](../src/port-vista.js) · [Berths](../src/berths.js)
 
+At Verdant Reach Jeremy saw departures that looked like “going *through* the camera” and motion “almost like claymation”. Show the hull coming off a visible deck or entering from outside the window. Watch a full minute from the gallery and then join the launch queue. Follow the stern, drive glow and smaller ships through the turn. Check motion on a cold load and a repeat visit. Compare the measured hull movement with actual display timing on desktop and landscape phone. See [launch review](BROWSER-QA.md#verdant-reach-departure-and-the-exchange).
+
 ## Cockpit, projection and direct control
 
 > “each ship needs its own style of cockpit (but based around a general template).”
@@ -87,6 +89,12 @@ Track a known contact as it crosses the windshield edge, a metal pillar and an i
 > “all functions are available via HUD physical controls”
 
 HUD target marks should read as projections on the glass, with subtle texture and optical distortion at the edge. Verify that labels remain readable in sunlight and over the instrument panel. Use one documented steering boundary. Jeremy accepted either the full window or the full screen. Preserve steering when a held drag crosses the instrument deck, and track the fire button independently of the steering button. A deliberate instrument tap still operates its switch. Test down, drag, press fire, release one button, cross a screen, and release the other in both orders. For mobile, his suggested interaction was tilt to steer and tap to fire. Provide calibration and a touch path when motion input is unavailable. On an actual phone, use HUD controls alone to fly, change modes, fire, tractor, navigate, dock, trade and restore the pilot. Browser-emulated touch and physical tilt are separate checks. [Touch flight](../src/touch-flight.js) · [Mobile QA](BROWSER-QA.md#mobile-controls)
+
+> “holosphere revamp looks good”
+>
+> “for phone: mobile view should be in *landscape* mode, not portrait”
+
+Use the [December 14 launch](HOLOSPHERE.md) as the lighting baseline. On phones, turn sideways to play. Turning upright should hold flight, mission clocks and radio playback and clear held controls. Check a turn with a finger down, both launch sequences, the courier clock and the two-handed combat controls. Use real landscape phone captures when updating the gallery. Check the full interaction on physical phones, including permission prompts and display cutouts.
 
 ## Flight, navigation, effects and sound
 

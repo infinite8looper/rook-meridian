@@ -8,11 +8,19 @@
 // top speed, top spin]. `host` names an older field that already fills the same
 // volume. `cells` is [cube size, fill distance, empty share] for a field that
 // streams its own barren static rock. `by` marks a zone another file implements.
+// Keep the ice traffic outside the approach. This includes the wing
+// position and the turn from the station door to the last relay.
+function glassAnchorChannel(pos,r){
+ if(!mailChart())return false;
+ const landing=riftLanes[0].rings.at(-1);
+ return segmentGap([landing[0],0,landing[1]],[-17702,30,-15510],pos)<230+r;
+}
+
 const frontierMining={
  'Omega-3':{chart:()=>!!p.riftSurvey,fields:[
   {field:'Wick Sound ice cloud',host:'Wick Sound ice cloud',zone:'zone_bw01_graham_ice_asteroid_field',pos:[-38660,0,5199],axes:[24000,4000,12000],angle:-65,good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice'},
   {field:'Cold Lathe',zone:'zone_bw01_wilkes_ice_asteroid_field',pos:[22652,0,-15504],axes:[15000,5000,15000],good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice',cells:[400,1600,.5]},
-  {field:'Needlework',zone:'zone_bw01_burgess_ice_crystal_field',pos:[-19842,0,-29336],axes:[13000,5000,15000],good:'Water',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice',cells:[400,1500,.5]},
+  {field:'Needlework',excluded:glassAnchorChannel,zone:'zone_bw01_burgess_ice_crystal_field',pos:[-19842,0,-29336],axes:[13000,5000,15000],good:'Water',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice',cells:[400,1500,.5]},
   {field:'Sootfall',zone:'zone_bw01_coombe_carbon_asteroid_field',pos:[0,0,35978],axes:[17000,8000,16000],good:'Hydrocarbons',yield:[1,1],difficulty:3,mobile:[10,150,15,3],rock:'carbon',cells:[400,1400,.3]},
   {field:'Lampblack Reach',zone:'zone_bw01_roth_carbon_asteroid_field',pos:[27779,0,22140],axes:[12000,7000,14000],good:'Hydrocarbons',yield:[1,1],difficulty:4,mobile:[10,150,15,3],rock:'carbon',cells:[400,1300,.2]}
  ]},
@@ -82,6 +90,8 @@ const frontierMining={
   {field:'South campus ice',host:'South campus ice',zone:'zone_br03_grasmere_ice_asteroids',pos:[36860,0,46980],axes:[23000,13000,28000],angle:-40,good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice'}
  ]},
  'Leeds':{chart:()=>!!p.greyhavenSurvey,fields:[
+  {field:'Lampblack Bank',zone:'greyhaven_lampblack',enabled:()=>chartedGreyhavenSky(),pos:[-30350,0,-49060],axes:[9200,3200,5800],angle:-22,good:'Hydrocarbons',yield:[1,2],difficulty:6,mobile:[15,150,12,3],rock:'carbon',cells:[400,1400,.45]},
+  {field:'Washhouse Shelf',zone:'greyhaven_washhouse',enabled:()=>chartedGreyhavenSky(),pos:[-35400,0,42200],axes:[11400,3800,6500],angle:34,good:'Water',yield:[1,2],difficulty:5,mobile:[14,150,14,3],rock:'ice',cells:[400,1500,.5]},
   {field:'Greywether Drift',excluded:excavatorMoorOccupied,zone:'zone_br04_stokes_mineable_asteroid_field',pos:[65098,0,-16919],axes:[10000,4000,10000],good:'Niobium',yield:[1,1],difficulty:10,mobile:[30,150,15,3],rock:'ore',cells:[400,1600,.5]}
  ]},
  'Manchester':{chart:()=>chartedIronmereCarbon(),fields:[{field:'Pale Harbor carbon ice',zone:'zone_br02_birmingham_ice_asteroid_field',
@@ -124,7 +134,7 @@ function placeFrontierMining(){
  const set=frontierMining[p.system]||(chartedOuterWrecks()&&nativeWreckCharts[p.system]?.rockFields);
  if(!set||!set.chart())return;
  for(const f of set.fields){
-  if(f.by||p.mission?.source==='story'&&!f.duringStory)continue;
+  if(f.by||f.enabled&&!f.enabled()||p.mission?.source==='story'&&!f.duringStory)continue;
   const pos=V.add(f.pos,miningShift(f.anchor||set.anchor)),angle=(f.angle||0)*Math.PI/180,r=f.radius||Math.max(...f.axes);
   if(f.host&&!hazardZones.some(z=>z.name===f.host&&dist(z.pos,pos)<1))continue;
   const site={...f,pos,r,cos:Math.cos(angle),sin:Math.sin(angle),volume:f.radius?f.radius**3:f.axes[0]*f.axes[1]*f.axes[2]};
@@ -180,6 +190,56 @@ function updateMiningCells(){
  if(previous.size)world=world.filter(e=>!e.miningCell||active.has(e.miningCell));
  flight.miningCells=active;
 }
+// Only the current drift bubble is live. Keep empty slots too, so a
+// shattered nodule cannot reappear beside its own cargo on Continue.
+function savedMiningDrift(){
+ const group=flight.miningDrift;
+ if(!group?.site?.mobile||p.port||p.mission||transit||warp||chartedTexasFields()||!insideMining(group.site,flight.pos))return {};
+ const pieces=group.pieces.map(({pos,vel,spin,roll,yaw,size,cycle,entity,birth})=>{
+  const piece={pos,vel,spin,roll,yaw,size,cycle};
+  if(entity&&!entity.dead){
+   piece.birth=birth;
+   if(entity.hp!=null)piece.hp=entity.hp;
+   if(entity.id===focusId)piece.selected=true;
+  }
+  return piece;
+ });
+ return {miningDrift:{system:p.system,field:group.site.field,pieces}};
+}
+function restoreMiningDrift(saved){
+ if(!saved||p.mission||p.port||saved.system!==p.system||chartedTexasFields())return;
+ const site=liveMining.find(f=>insideMining(f,flight.pos));
+ if(!site?.mobile||site.field!==saved.field||!Array.isArray(saved.pieces)||saved.pieces.length!==site.mobile[0])return;
+ const [,,speed,spinMax]=site.mobile;
+ const vector=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+ const pieces=[];
+ for(const row of saved.pieces){
+  if(!row||!vector(row.pos)||!vector(row.vel)||dist(row.pos,flight.pos)>tractorReach+speed||
+     V.len(row.vel)>speed+.001||![row.spin,row.roll,row.yaw,row.size].every(Number.isFinite)||
+     Math.abs(row.spin)>spinMax||row.size<.45||row.size>1.95||!Number.isSafeInteger(row.cycle)||row.cycle<1)return;
+  const {pos,vel,spin,roll,yaw,size,cycle}=row;
+  pieces.push({pos,vel,spin,roll,yaw,size,cycle});
+ }
+ flight.miningDrift={site,pieces};
+ for(const [i,row] of saved.pieces.entries()){
+  if(!vector(row.birth)||!insideMining(site,row.birth)||site.excluded?.(row.pos,row.size))continue;
+  const rock=addMiningDrifter(site,pieces[i],i,row.birth);
+  if(row.hp>0&&row.hp<=26&&Number.isFinite(row.hp))rock.hp=row.hp;
+  if(row.selected)focusId=rock.id;
+ }
+}
+function addMiningDrifter(site,piece,i,birth){
+ const kind=miningRock[site.rock],rand=seeded(site.field+'/'+birth.join('/'));
+ const rich=site.yield&&rand()<1/site.difficulty;
+ const ore=rich?site.yield[0]+Math.floor(rand()*(site.yield[1]-site.yield[0]+1)):0;
+ piece.birth=birth;
+ // Derive the same yield and surface from the original position. The
+ // moving centre can be several ship lengths away by the next save.
+ const rock=piece.entity=add('rock',ore?kind.rich:kind.barren,birth,{miningDrifter:site.field,fieldRock:true,model:(i+3*piece.cycle)%(site.rock==='ore'?24:12),
+  r:piece.size,scale:piece.size,vel:piece.vel,yaw:piece.yaw,shelfPitch:piece.roll,roll:0,ore,good:site.good,...kind.look});
+ rock.pos=piece.pos;
+ return rock;
+}
 // A loaded mobile rock is one in `difficulty`; its yield is drawn evenly from
 // the surveyed range. Barren rocks and all static rock release nothing.
 function updateFrontierMining(dt){
@@ -188,8 +248,12 @@ function updateFrontierMining(dt){
  const site=liveMining.find(f=>insideMining(f,flight.pos)),prior=flight.miningDrift;
  if(prior&&prior.site!==site){for(const piece of prior.pieces)if(piece.entity)piece.entity.dead=true;delete flight.miningDrift}
  if(site){
-  const group=flight.miningDrift??={site,pieces:[]},old=group.pieces,kind=miningRock[site.rock];
-  const pieces=driftingFragments(old.slice(),dt,site.field,...site.mobile);
+  const group=flight.miningDrift??={site,pieces:[]},old=group.pieces;
+  // Keep a selected rock in its own slot while the pilot turns and
+  // fires. Recycling it at the scenery radius erases shots in flight.
+  const lock=target(),retained=lock?.miningDrifter===site.field?
+   {piece:old.find(q=>q.entity===lock),reach:tractorReach}:null;
+  const pieces=driftingFragments(old.slice(),dt,site.field,...site.mobile,retained);
   for(const [i,piece] of pieces.entries()){
    if(piece===old[i]){
     if(piece.entity&&!piece.entity.dead){
@@ -199,11 +263,10 @@ function updateFrontierMining(dt){
     continue;
    }
    if(old[i]?.entity)old[i].entity.dead=true;
-   if(!insideMining(site,piece.pos)||site.excluded?.(piece.pos,piece.size)||world.some(e=>!e.dead&&['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
-   const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=site.yield&&rand()<1/site.difficulty;
-   const ore=rich?site.yield[0]+Math.floor(rand()*(site.yield[1]-site.yield[0]+1)):0;
-   piece.entity=add('rock',ore?kind.rich:kind.barren,piece.pos,{miningDrifter:site.field,fieldRock:true,model:(i+3*piece.cycle)%(site.rock==='ore'?24:12),
-    r:piece.size,scale:piece.size,vel:piece.vel,yaw:piece.yaw,shelfPitch:piece.roll,roll:0,ore,good:site.good,...kind.look});
+   if(!insideMining(site,piece.pos)||site.excluded?.(piece.pos,piece.size)||world.some(e=>!e.dead&&(
+    worksCarrier(e)||e.tern||e.longhand?berylChipConflict(e,piece.pos,piece.size):
+    ['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2)))continue;
+   addMiningDrifter(site,piece,i,piece.pos);
   }
   group.pieces=pieces;
  }

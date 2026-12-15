@@ -41,6 +41,7 @@ function pilotWorth(){let value=p.credits+hullAllowance();const stock=inventoryC
  }
  for(const copy of (p.launcherOwned||[]).keys())value+=launcherResale(copy);
  for(const c of pilotThrusterLocker().cases)value+=thrusterResale(c);
+ for(const c of p.shieldCases?.paid||[])value-=shieldRepairCost(c);
  for(const [type,ids] of Object.entries(p.hardwareOwned||{}))if(type!=='thruster')for(const id of new Set(ids))value+=Math.floor((Hardware[type]?.find(o=>o.id===id)?.price||0)*.6);
  for(const [id,count] of Object.entries(p.hardwareSpares||{}))value+=count*Math.floor(((Hardware.mine.find(o=>o.id===id)||Hardware.countermeasure.find(o=>o.id===id)||Hardware.shield.find(o=>o.id===id))?.price||0)*.6);
  for(const item of cartridges.values())value+=roundsAboard(item)*item.price;
@@ -115,6 +116,7 @@ function contractRestriction(job,ignoreHold=false){
  if(p.arrivalStandings||job.terminal){
   if(standing<=-20)return faction+' requires standing above −20';
  }else if(standing<0)return 'Neutral standing with '+faction+' required';
+ if(!ignoreHold&&job.chairPayroll&&load()>=holdSize())return 'Reserve one cargo unit for the sealed weighbill.';
  if(!ignoreHold&&recoveryShortage(job))return job.tideBoard?'Reserve one cargo unit for the timing recorder.':'Reserve '+job.steps[0].units+' free cargo spaces before accepting.';
  return '';
 }

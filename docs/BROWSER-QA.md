@@ -1,5 +1,1348 @@
 # Local browser verification
 
+## Working salvage hulls
+
+Choose the highlighted temporary pilot. Build `68a375ad813ea538` on the local review server keeps these slots separate from your normal saves. These links require the review server on this Mac.
+
+* [Rotate the salvage ship](http://127.0.0.1:8942/carrier-591/review-starts.html?start=raiderbook). Zoom in on the four bins, hoses, deck mounts and the underside tractor ring. Look for gaps under equipment or parts poking through the cockpit. Scroll to the recorded fit. Stillwave and Crossfeed Mk I should sit on the two forward mounts, with Stillwave Turret on the deck.
+* [Check the pickup on a short screen](http://127.0.0.1:8942/carrier-591/review-landscape.html?start=raiderhold). Open Contacts immediately, choose Scan selected ship, then Target status. Compare the numbered positions with the notebook. One food ration and five units of gold leave 54 of 60 units free. Scroll for the rest of the right column.
+* [Follow a transfer](http://127.0.0.1:8942/carrier-591/review-starts.html?start=raidercall). Mark the caller, scan with O, then use F7 to surrender the requested cargo. Check the tractor origin and the previous reading. Scan again to see the new load.
+* Run `node --test tests/trade-bids.test.mjs tests/pirate-demands.test.mjs` to check the old third socket, actual cost of mixed lots, paid canisters through Continue and sale proceeds. The mixed lot starts with four purchased units at 108 credits each, ejects two, reloads, picks up two free units and recovers the original pair. The final average is 72 credits and the sale at 126 credits each earns 324 credits above purchase cost.
+
+The previous review below predates the physical salvage rig. Its third fixed mount and its scanner readout are historical.
+
+## Reading the receiving ship
+
+Choose the highlighted flight in [the local review](http://127.0.0.1:8942/carrier-588/review-starts.html?start=raideraft). The chooser uses isolated saves. Build `e49f3b3f0e798f28` includes the aft controls. Use carrier-588 to get the latest stylesheet.
+
+* [Check the new aft call](http://127.0.0.1:8942/carrier-588/review-landscape.html?start=raideraft). Tap the caller on the left, then Jettison within 30 seconds. Watch the gold leave and the range wind down. Check for “Transferred · Scan hold” after receipt. [Try the patrol](http://127.0.0.1:8942/carrier-588/review-landscape.html?start=patrolaft) with three artifacts. The ship should stay visible in the middle of the rear window.
+* [Inspect the receiver](http://127.0.0.1:8942/carrier-588/review-landscape.html?start=raiderhold). Open Contacts promptly, while the target is within 2 km. Scan the selected ship and open Target status. Expect a cargo salvage vehicle carrying one ration and five gold. The projection and equipment list should agree on three mounts. Scroll for the remaining readings.
+* [Compare the registration](http://127.0.0.1:8942/carrier-588/review-starts.html?start=raiderbook). Rotate the hull and check Stillwave, Crossfeed Mk I and Lucent against the schematic. There should be no shipyard link for this utility vessel. [Check the officer](http://127.0.0.1:8942/carrier-588/review-starts.html?start=patrolbook) and follow Hull notes to the Breakwater and Latest scan back.
+* [Scan before paying](http://127.0.0.1:8942/carrier-588/review-starts.html?start=raidercall). Select the caller, press O, then F7. The earlier inventory should stay marked as outdated after collection. Press O again to replace it. A pilot who never scanned the hold should only see a prompt.
+* Run `node scripts/play/cargo-demand.mjs <fresh-directory>` to generate call, aft, beam, haul, clear and scan pilots. For aft, add the review action `flightcmd:rear`. For scan, use `notebook` followed by `bookgroup:vessel`. The driver also replays each refusal, accelerating on full throttle and thrust for 3.75 seconds before trying cruise and retrying through disruption. It verifies that pursuit ends, cargo stays aboard and a lawful berth allows docking.
+
+## Cargo on the beam
+
+Build `2eb7f08f0736b66e`. Choose the highlighted temporary pilot on each page. Reload to replay. Your regular flight log stays separate.
+
+* [Coast past the collector](http://127.0.0.1:8942/carrier-584/review-starts.html?start=raidertow). Watch immediately. The Scrappers interceptor pulls five units of gold from your right. The ship is drifting to port at about 115 m/s with zero axial speed. The pulses should change direction when the beam reaches the case. Check the distance on the central receiver, the ring around the case and the point where the line meets the ship. Apply throttle to replace the drift reading with the throttle setting.
+* [Answer an inspection](http://127.0.0.1:8942/carrier-584/review-landscape.html?start=patrolcall). Tap the caller’s name to mark the officer. A second tap clears the sight. Choose **Jettison** or F7 to hand over three artifacts. Check for a clear sightline past the upper left controls. [Resume during collection](http://127.0.0.1:8942/carrier-584/review-starts.html?start=patroltow) to check for a jump or a second pickup.
+* [Negotiate a demand](http://127.0.0.1:8942/carrier-584/review-starts.html?start=raidercall). Drop two units from the cargo manifest and wait for the case to reach the ship. F7 pays the three still due. Alternatively, use **Decline** or F8 and try to escape. A partially paid demand still has a deadline.
+
+Run `node scripts/play/cargo-demand.mjs <fresh-directory>` for the patrol and raider pilots at the call, beam extension, return and receipt. The driver starts from local encounters, turns the camera to face each caller and sets up a sideways coast for the second pickup. It reloads each save and checks the transfer against both inventories. The four review links use the call and moving case saves.
+
+## Greyhaven escort approaches
+
+[Local flight review](http://127.0.0.1:8942/carrier-580/review-starts.html?start=senetturn) · build `5bd4850c6a1217b5`. Pick the highlighted temporary pilot. Open **Orders** on the left panel. While riding the lane, the sight shows the numbered exit ahead. Check that the sight stays there after Continue. The amber button offers the next available action.
+
+* [Senet on approach](http://127.0.0.1:8942/carrier-580/review-starts.html?start=senetturn) starts in chapter five with Dock active on relay three. Let the radio exchange finish. The freighter should stay with you. [Inside the lane](http://127.0.0.1:8942/carrier-580/review-starts.html?start=senetline), check that the ships are moving in the same direction. Wait for the landing objective before ordering Dock at Greyhaven.
+* [Short landscape cockpit](http://127.0.0.1:8942/carrier-580/review-landscape.html?start=senetline) uses a 667 × 275 window. After the ring, check that “Hold for clearance” and “Wait for Senet and Kade” both fit. **Dock at Greyhaven** should appear when Kade finishes.
+* [Quill on approach](http://127.0.0.1:8942/carrier-580/review-starts.html?start=quillturn) starts in chapter six with the Long Measure and two surviving escorts. [Inside the lane](http://127.0.0.1:8942/carrier-580/review-starts.html?start=quillline), listen for Quill’s last letter and check that each ship clears the exit. Select Greyhaven and dock when asked. Compare [the full watch](http://127.0.0.1:8942/carrier-580/review-starts.html?start=quillall) with all three escorts present.
+* Try an emergency release with [Senet](http://127.0.0.1:8942/carrier-580/review-starts.html?start=senetdrop) or [Quill](http://127.0.0.1:8942/carrier-580/review-starts.html?start=quilldrop). The convoy has just dropped out. The repair takes about 30 seconds of flight. Choose Go To on the marked relay ahead, then Dock once the line is back. [Halfway along Quill’s lane](http://127.0.0.1:8942/carrier-580/review-starts.html?start=quillmiddle) the next usable entrance changes again. Continue should preserve the time left on the repair.
+* [Quill’s final span](http://127.0.0.1:8942/carrier-580/review-starts.html?start=quilllast) and [Senet’s final span](http://127.0.0.1:8942/carrier-580/review-starts.html?start=senetlast) start 4.6 km from the exit. Use Go To. Dock also approaches the marked exit on ship power. The controller needs the pilot within 500 m and the transport within 850 m. Check that the ships stay together and that the landing order follows the crew’s arrival.
+* Compare [Pike’s empty berth](http://127.0.0.1:8942/carrier-580/review-starts.html?start=lastwatch) with [Carrow’s](http://127.0.0.1:8942/carrier-580/review-starts.html?start=otherwatch). Check the 7,000 cr delivery receipt, choose Go to the equipment shop and advance three lines. Read the loss caption and compare Rook’s promise with Quill’s request.
+* Try cancelling Dock, then reselect the highlighted relay and use Dock again. Use the temporary pilots for review only. Reloading the chooser discards that run.
+
+Reproduce with `node scripts/play/greyhaven-escorts.mjs <new-directory>`. Each fixture starts at the passage into Greyhaven with the campaign step and survey flags set. The driver orders Dock once, reloads from the log on approach and again during lane flight, then docks at the planet. It checks the actual motion and radio history immediately across each reload. For early, middle and late emergency releases add `outage`, `middle` or `last` after a fresh directory. By default the last run starts with Pike lost and the others with Carrow lost. Append `helm` after the scenario for direct maneuver commands, or `orders` for the cockpit actions. A final optional three-digit argument runs just Quill. Each 1 marks a loss in Pike, Carrow, Holt order. For example, `direct orders 000` brings everyone home and `direct orders 111` brings Quill home alone.
+
+At 20 Hz the driver checks for hulls crossing the solid relay meshes and measures separation between ship bounds whenever either vessel is coupled. The clearance measurement excludes external fittings and uses each hull’s orientation at the end of the tick for the frame sweep. Each Quill run checks the release order, the payment once, the conversation and the saved crew record. The tests in `tests/greyhaven-escorts.test.mjs` also exercise formation and cancellation. A full campaign playthrough with manual steering, listening and visual review is separate.
+
+## The unsigned case
+
+[Open Greyhaven](http://127.0.0.1:8942/carrier-577/review-starts.html?start=whistle) in local build `c8f49f4808061464`. The goal is to deliver Nell’s numbered rotor to the fitter at Greyhaven and choose the first shift. The clerk checks the scan against what actually arrives. You can stray from the flight plan without starting a new pilot.
+
+* [Unsigned return in the cockpit](http://127.0.0.1:8942/carrier-577/review-starts.html?start=unsignedorders) starts at the refused delivery. Use Orders and wait for the loading clock. Select and scan the ferry before joining. Check that the pump comes back with 23 rations. After the next loading stop the same seal should travel on the alloy run.
+* [Missing receipt](http://127.0.0.1:8942/carrier-577/review-starts.html?start=caseback) starts just after Ovenbird arrived without a scan. Wait outside for departure or go straight to [the return load](http://127.0.0.1:8942/carrier-577/review-starts.html?start=boundcase). Scan the ferry in the Pilot log. It carries 23 ration crates and NM-431. Join formation to Cobalt.
+* [Second chance](http://127.0.0.1:8942/carrier-577/review-starts.html?start=caseagain) starts on the next trip down. Scan again. Check for the same seal with 16 units of alloy, then join formation. At Greyhaven wait until unloading, land and talk to Nell. The fee remains 3,600 cr.
+* [Broken relay](http://127.0.0.1:8942/carrier-577/review-starts.html?start=ferrydown) opens at the moment of interruption. Choose Join formation on Ovenbird. The ferry coasts while repairs are underway and then [picks up a working relay](http://127.0.0.1:8942/carrier-577/review-starts.html?start=nextrelay). Look for the original scan after release.
+* Leave the system with the pump still unsigned and check the Pilot log. Nell recalls the shipment to Cobalt. Losing the loaded ferry or the pump instead means meeting Crosshead at Silver Crossing for a spare with a fresh seal.
+
+Run `node scripts/play/before-whistle.mjs <new-directory> wash miss` and `node scripts/play/before-whistle.mjs <another-new-directory> oven outage`. These runs use the flight simulation, including docking and reloads. The outage run deliberately damages one relay. The loss, recall and old save cases are covered separately by `node --test tests/greyhaven-lines.test.mjs`.
+
+## Before the whistle
+
+The [Greyhaven flight review](http://127.0.0.1:8942/carrier-577/review-starts.html?start=whistle) uses live build `c8f49f4808061464`. Select the highlighted pilot. Reload the page to try another outcome. Allow about five minutes for both ships and the follow-up.
+
+* Meet Nell at Silver Crossing and take the two slips. Launch and open Orders on the left screen. [Pick up the first slip](http://127.0.0.1:8942/carrier-577/review-starts.html?start=sliporders) to start in flight. Wait for the rail to clear, then press Select, Scan and Join as each becomes available. The keyboard sequence is N, O, F4. Use N then F3 for the landing after the clerk signs. The Pilot log offers a separate way to fly the route. [Scan Crosshead](http://127.0.0.1:8942/carrier-577/review-starts.html?start=crosshead) within 2 km. Check for eight engine components and join formation. [Ride the line to Cobalt](http://127.0.0.1:8942/carrier-577/review-starts.html?start=pumpturn) and stay through unloading.
+* [Wait at the receiving door](http://127.0.0.1:8942/carrier-577/review-starts.html?start=pumpcrate). Ovenbird takes the rotor and sixteen units of alloy. [Scan the new manifest](http://127.0.0.1:8942/carrier-577/review-starts.html?start=ovenbird) and join the ferry before it leaves. The clerk signs at Greyhaven’s ring. Take your own ship down to the concourse.
+* [Choose the first shift](http://127.0.0.1:8942/carrier-577/review-starts.html?start=hotwater). The payment is 3,600 cr. Launch and scan Ovenbird on the return flight. Compare [the washhouse](http://127.0.0.1:8942/carrier-577/review-starts.html?start=washrun) with [the bakery](http://127.0.0.1:8942/carrier-577/review-starts.html?start=ovenrun). Stay for the crew’s reply after the delivery at Cobalt.
+* [Continue in the lane](http://127.0.0.1:8942/carrier-577/review-starts.html?start=ovenline). Check for Ovenbird at 55 m on the right screen and in the sight. The centre display should show 2,500 m/s at zero throttle under lane power. Compare the two blue drive collars with the [Cleveland Bay model](http://127.0.0.1:8942/carrier-577/review-starts.html?start=baycab). Rotate to see the sloped wheelhouse, six strapped tanks and stern lamps.
+* [Compare two trips](http://127.0.0.1:8942/carrier-577/review-starts.html?start=bayreceipts). In Rook’s notebook, check NM-431 on the hull page. Choose Latest scan for Ovenbird’s return load and both signed receipts. Hull notes takes you back to the first scan.
+
+Run `node scripts/play/before-whistle.mjs <new-directory> wash direct orders` for the panel buttons. Replace `orders` with `cockpit` to use keyboard commands or `log` to use the Pilot log. Other combinations include `oven outage orders` and `wash miss orders`. Allow five minutes of simulated time for a direct trip and eight for a missed signature. Each checkpoint checks selection and lane controls across a reload.
+
+Reproduce with `node scripts/play/before-whistle.mjs <new-directory> wash` and `node scripts/play/before-whistle.mjs <another-new-directory> oven`. The pilot uses the ordinary desk and log actions and reloads during all three lane rides and berth approaches. The runs include the first visit to Nell without the clock job. For the alternate opening, finish Soot on the clock and visit Silver Crossing on the same pilot.
+
+## Engine streams and the inspection bay
+
+[Open the four-scene review](http://127.0.0.1:8942/drive-120/site/review-starts.html) or [try the landscape layout](http://127.0.0.1:8942/drive-120/site/review-landscape.html). Choose the highlighted pilot on a direct link. These pages use a private save store. Each run starts the live game.
+
+* [Inspect ship](http://127.0.0.1:8942/drive-120/site/review-starts.html?start=inspectbay) at Verdant Reach. Turn and zoom the hull. The hangar and view outside should stay put as you choose fittings.
+* [Watch departures](http://127.0.0.1:8942/drive-120/site/review-starts.html?start=departures) for a minute. Watch the bow pass the opening and pick one nozzle. Exhaust already in flight should keep its heading as the ship turns.
+* [Watch the lighter](http://127.0.0.1:8942/drive-120/site/review-starts.html?start=surfacepass) through a planetary dock window. Allow 79 seconds for a full cycle. The passing craft’s running lights and particles should keep changing.
+* [Ride above the convoy](http://127.0.0.1:8942/drive-120/site/review-starts.html?start=highpass). Press F5 to switch to chase view. In clear space leave formation and cut the engines with Z. Check the last gas disperses and the new burn grows from the nozzles.
+
+Run `node scripts/play/drive-review.mjs <new-directory>` from the repository root. Serve the resulting `site` folder and open `review-starts.html`. It builds the current game, docks at both ports and flies the Aster encounter. To check the camera, run `node scripts/play/launch-traffic.mjs 60 --watch --seed=gallery <new-directory>/station.json`. Report which start you used, elapsed time, view and screen size. The camera simulation cannot establish actual frame pacing.
+
+## Soot on the clock
+
+[Meet Iven Moss at Cobalt Crossing Station](http://127.0.0.1:8942/carrier-573/review-starts.html?start=soot) in build `a93b25cf3cc91052`. The pump crew lost four hours of pay. Find out whether Nell’s repair stopped the clock. In independent flight or after the campaign, take the clock, leave five cargo spaces for the full haul, launch and plot any working from the Pilot log. Inside the field use Objective (N), Scan (O), then aim at the cyan circle, fire (J) and tractor the fragments (B). With limited space, select one fragment per field and use Tractor target (Shift+B). The instrument takes one reading per field as cargo comes aboard. Buying matching goods gives no reading.
+
+* Start just after a scan at [Greywether Drift](http://127.0.0.1:8942/carrier-573/review-starts.html?start=tooth). Try manual steering or press Track (F2) to brake and face the moving nodule. Track keeps turning until you release it, switch contacts or lose the signal. You fire and tractor separately.
+* At [Lampblack Bank](http://127.0.0.1:8942/carrier-573/review-starts.html?start=lampoil), open Controls → Combat, press Track and hold Fire bank. Switch to Nav → Tractor all. Two fragments should give one reading.
+* At [Washhouse Shelf](http://127.0.0.1:8942/carrier-573/review-starts.html?start=salt) the port display should read **SMOG / ICE FIELD · SENSORS 1,250 m**. Hover for location names. Track the clear ice shard, let it drift past 150 m, break it and look for the beam to the Water fragment. Check Orders for the concourse destination.
+* Jump straight into a pull at [Greywether Drift](http://127.0.0.1:8942/carrier-573/review-starts.html?start=filing), [Lampblack Bank](http://127.0.0.1:8942/carrier-573/review-starts.html?start=lampblack) or [Washhouse Shelf](http://127.0.0.1:8942/carrier-573/review-starts.html?start=washhouse). After the last sample, choose Return to Greyhaven in the log.
+* [At the pay window](http://127.0.0.1:8942/carrier-573/review-starts.html?start=paywindow), choose who sees the readings. Reload the page and try the other choice. Each pays 5,200 cr once. The cargo stays aboard.
+* Check the lighting and surface detail outside the danger zones of [Ashwick](http://127.0.0.1:8942/carrier-573/review-starts.html?start=ashwick), [Skep](http://127.0.0.1:8942/carrier-573/review-starts.html?start=skep) and [Bobbin](http://127.0.0.1:8942/carrier-573/review-starts.html?start=bobbin).
+
+Run `node scripts/play/shift-clock.mjs <new-directory>` for arrow and pointer steering and `node scripts/play/shift-clock.mjs <another-new-directory> track` for the console. Both runs use the cockpit sight projection and normal shot collisions, reload after each scan and during each pull, and test both endings. The VM stubs the DOM. In desktop Chrome, Track, J and B recovered the Washhouse sample and Orders confirmed the return. Try free aim and the console on a real phone in landscape. Run `node scripts/play/greyhaven-sky.mjs <third-new-directory>` to fly four separate approaches from system entry and reload at the end of each.
+
+## Room 12 and the through post
+
+Choose a highlighted temporary pilot in local build `002a46c5a5cb8c1f`. Reload the page to repeat. Allow about seven minutes to follow Longhand between the two Glass stations. This is a free-flight route, also open after the campaign.
+
+* To see a ship arrive, watch [the Crownwell gate](http://127.0.0.1:8942/carrier-564/review-starts.html?start=postwest) or [the Rift gate](http://127.0.0.1:8942/carrier-564/review-starts.html?start=posteast) from inside Scholar’s Reach. Wait for the gate to open. Longhand should emerge in line with its centre and turn toward the next relay. Open the Pilot log to scan and join.
+* Read [the letter at Glass Harbor](http://127.0.0.1:8942/carrier-564/review-starts.html?start=roomtwelve). Launch and wait for the post to clear the berth. You can also [join the outbound run](http://127.0.0.1:8942/carrier-564/review-starts.html?start=postscan) or [start in the opposite direction](http://127.0.0.1:8942/carrier-564/review-starts.html?start=roomreturn). Scan Longhand within 2 km and join formation. The ship takes 32 consumer goods out and carries 28 copper on the way back.
+* [Follow through the first gate](http://127.0.0.1:8942/carrier-564/review-starts.html?start=crosspost) or [watch arrival from Rift-3](http://127.0.0.1:8942/carrier-564/review-starts.html?start=inletpost). Leave the helm alone to rejoin. An arrival order replaces formation. If you separate before the jump, take the same gate within 90 seconds.
+* [On the middle line](http://127.0.0.1:8942/carrier-564/review-starts.html?start=secondstamp), check the forwarding stamps in the Pilot log. Stay until the third stamp, follow the second jump, wait outside for unloading, then dock at the destination. [Choose who gets the original](http://127.0.0.1:8942/carrier-564/review-starts.html?start=roomslip). Check the reply, notebook and one 4,800 cr payment.
+
+To regenerate either direction, run `node scripts/play/longhand.mjs <new-folder> "New London"` or replace the system argument with `Omega-3`. Use `node scripts/play/watch-post.mjs <another-new-folder> "New London"` or `Omega-3` for the two gates. The scripts place a temporary pilot, run the simulation and reload the saves. Review the release angle, engine trails and motion on a real display.
+
+## The ninth case
+
+Choose the highlighted temporary pilot in local build `5a2402fcebe3cbd2`. Reload to repeat a flight. The regular service runs even if you leave Nel’s question unanswered.
+
+* [At Lantern Crossing Station](http://127.0.0.1:8942/carrier-563/review-starts.html?start=ninthcase), read Nel’s note and launch. Open the Pilot log after Turnstile clears the port, or [start beside the freighter](http://127.0.0.1:8942/carrier-563/review-starts.html?start=turnstile). Scan within 2 km. Ask for a projection reader or a lettering press, then join formation.
+* [Ride the eight relays](http://127.0.0.1:8942/carrier-563/review-starts.html?start=berylride). For the recovery check, [start just after a power failure](http://127.0.0.1:8942/carrier-563/review-starts.html?start=brokenrelay) and rejoin Turnstile from the log. Stay with the ship until it picks up a working relay. The failure was introduced for this check.
+* [Follow the approach](http://127.0.0.1:8942/carrier-563/review-starts.html?start=flankturn). The ship should round the carrier and turn toward its receiving door. Formation releases you automatically. Wait outside until Turnstile comes back out, or [scan the return load](http://127.0.0.1:8942/carrier-563/review-starts.html?start=nightreader). Look for eight cases of mining machinery plus one of optronics for the reader or construction machinery for the press. Join again.
+* After unloading, dock at Lantern Crossing Station and [give Nel the slip](http://127.0.0.1:8942/carrier-563/review-starts.html?start=nelslip). The 2,400 cr fee pays once. The last five starts use the reader.
+
+Run `node scripts/play/mill-run.mjs <new-folder>` for the interrupted run. The two full flights in `tests/lantern-exchange.test.mjs` use the ordinary scan and formation controls and reload at both lane rides, both berths and the final desk. These checks cover simulation. Review [the engine streams](http://127.0.0.1:8942/carrier-563/review-starts.html?start=departures) and [the Inspect ship backdrop](http://127.0.0.1:8942/carrier-563/review-starts.html?start=inspectbay) on the same build.
+
+## An eclipse at the university
+
+Choose the highlighted temporary pilot in local build `87f809e5cb7b2cd7`. Reload to repeat a flight.
+
+* [Borrow Ruth’s telescope](http://127.0.0.1:8942/carrier-562/review-starts.html?start=teachingboat). Take the assignment on the university concourse and launch. Use Objective (N) to select the mark, then Go To (F2). The instrument follows Daybell even when you steer away. Scan (O) within 150 m below 30 m/s.
+* Start at [the first crescent](http://127.0.0.1:8942/carrier-562/review-starts.html?start=firstcrescent) or [fly into the shadow](http://127.0.0.1:8942/carrier-562/review-starts.html?start=halfshadow). Leave autopilot on. Watch the warm light fade on the hull in chase view (F5). Check that the scope stays inside the glass on a phone held in landscape.
+* [At totality](http://127.0.0.1:8942/carrier-562/review-starts.html?start=daybell), expose the second plate with O, fly to the last mark with F2 and expose the third. Use N then F3 to return. [Develop the three plates](http://127.0.0.1:8942/carrier-562/review-starts.html?start=negatives) and look up Chalk in the notebook. The two crescents should face opposite directions.
+* In the campaign, [launch with Kade](http://127.0.0.1:8942/carrier-562/review-starts.html?start=yardlaunch). Wait for her clearance, then use N and F3. Check [the research lane](http://127.0.0.1:8942/carrier-562/review-starts.html?start=universitylane), [the yard reply](http://127.0.0.1:8942/carrier-562/review-starts.html?start=borderhail) and [the ice crossing](http://127.0.0.1:8942/carrier-562/review-starts.html?start=iceflight). Wait for clearance between legs. The gate opens to the flight after Kade breaks away.
+
+To regenerate the free and campaign pilots, run `node scripts/play/eclipse-class.mjs <new-folder>` and `node scripts/play/scholars-departure.mjs <another-new-folder>`. Both scripts drive the game simulation and call the flight key handlers. The saved exposures store the apparent discs measured by the ship. The instrument and developed plates draw those measurements.
+
+## Twelve moons at Scholar’s Reach
+
+Choose the highlighted temporary pilot in local build `8b4579924f591f06`. Reload to replay. These starts leave your regular saves alone.
+
+* [Meet Neri on the concourse](http://127.0.0.1:8942/carrier-560/review-starts.html?start=clinic). Launch and open the Pilot log. Wait until Second Sight clears the berth. Scan within 2 km, join formation and stay until the university signs for the medicine.
+* Jump to [the medicine scan](http://127.0.0.1:8942/carrier-560/review-starts.html?start=medload) or [the return flight with lenses](http://127.0.0.1:8942/carrier-560/review-starts.html?start=lensload). Scan the new load and join again. Check both receipts in the notebook. Dock at Slate Crossing Station.
+* [Choose a signal code or a slower flight](http://127.0.0.1:8942/carrier-560/review-starts.html?start=twomoons). The desk pays 1,800 cr once. Look for Neri’s reply after the next medicine delivery.
+* Compare [the running lights](http://127.0.0.1:8942/carrier-560/review-starts.html?start=wardlights) with [the turn past the ward](http://127.0.0.1:8942/carrier-560/review-starts.html?start=wardturn). One long flash means medicine, two short ones mean lenses. On the slower route, check that the shuttle waits to engage cruise until it has passed the ward.
+* Recheck [Inspect ship](http://127.0.0.1:8942/carrier-560/review-starts.html?start=inspectbay), [Verdant Reach launches](http://127.0.0.1:8942/carrier-560/review-starts.html?start=departures) and [formation exhaust](http://127.0.0.1:8942/carrier-560/review-starts.html?start=highpass) on this same build.
+
+## A missed convoy and gate clearance
+
+Choose a highlighted temporary pilot in local build `a8a1e6758a2e6017`. Reload to repeat a flight.
+
+* [Northbound diversion](http://127.0.0.1:8942/carrier-559/review-starts.html?start=divertnorth) and [southbound diversion](http://127.0.0.1:8942/carrier-559/review-starts.html?start=divertsouth) start with 26 seconds of repairs left. Keep the formation order. The carrier slows outside the lane, passes the oncoming group at Cedar Anchor and takes the next working relay. F5 shows the chase view.
+* Jump straight to [the gate queue](http://127.0.0.1:8942/carrier-559/review-starts.html?start=queueaster) or [the return crossing](http://127.0.0.1:8942/carrier-559/review-starts.html?start=queuereturn). Watch the count as the escorts pass. The pilot should hold beside the approach and line up only when the last ship clears. Try taking the helm before clearance to stay in Aster.
+* In [Left behind](http://127.0.0.1:8942/carrier-559/review-starts.html?start=leftbehind) the other lane failed. The faster convoy has left sensor range. The pilot has braked and can fly manually. Wait for the departure notice or [open the Pilot log at the notice](http://127.0.0.1:8942/carrier-559/review-starts.html?start=catchup). Choose **Show on chart** for the scanned load, then **Best path + jump**. On arrival open the Pilot log again, follow the same load to its receiving station with **Show on chart** and **Plot best path**, and wait for a signed waybill.
+
+## Inspect a ship and watch its engines
+
+Choose the highlighted temporary pilot in local build `3a6a2f478b47ca4a`. Reload to repeat a flight.
+
+* [Inspect ship at Verdant Reach](http://127.0.0.1:8942/carrier-561/review-starts.html?start=inspectbay). Rotate the ship, select a fitting and return to the apron. Compare the hangar and the view through its opening with [Repairs at Crimson Gate](http://127.0.0.1:8942/carrier-561/review-starts.html?start=repair). The background should stay put as the hull turns and the selection changes.
+* [Watch departures](http://127.0.0.1:8942/carrier-561/review-starts.html?start=departures). Follow one nozzle as the transport turns away from the rail. Look for a bright mouth, a stream that breaks up downstream and released gas continuing along the previous heading. Check for gaps at the nozzle or gas showing through the deck.
+* Ride the [upper crossing](http://127.0.0.1:8942/carrier-561/review-starts.html?start=highpass) or the [lower crossing](http://127.0.0.1:8942/carrier-561/review-starts.html?start=lowpass). Press F5 for chase view and leave formation engaged. Four ships should pass on the other level as your group approaches the next ring. Look for sudden jumps in the exhaust on lane release, or a ship passing through another hull.
+
+For a manual check, release formation in clear space and use Z to cut the engines. Watch the last gas move away after the nozzle goes dark. Restore thrust and check that the fresh stream starts at the nozzle. Pitch through vertical and look for a sudden sideways flip.
+
+## Crossing Aster in formation
+
+Select the highlighted pilot in local review `d8ac6ebe9c31b773`. Reload for another run. These are temporary pilots.
+
+* [Watch Verdant Reach](http://127.0.0.1:8942/carrier-556/review-starts.html?start=departures) for a minute. Check the edge of the frame at two seconds, the transport turning off the rail at three seconds and the escort starting from rest around fourteen seconds. [Join the queue](http://127.0.0.1:8942/carrier-556/review-starts.html?start=clearexit) to follow the departure from the cockpit.
+* [Cedar Anchor freight window](http://127.0.0.1:8942/carrier-556/review-starts.html?start=aproncrew) looks across two levels of berths. At about three seconds look for the upper transport and two escorts. Watch again from 24 to 33 seconds. The upper hull should reverse away from the jaws before turning. The lower ships should clear the arms above their doors.
+* Leave the controls alone for [the crossing from the south](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainsouth) or [the reverse trip](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainnorth). Follow the freight through the junction and out the gate. Look for lost momentum or a hull filling the windscreen. Try [cruise charging](http://127.0.0.1:8942/carrier-556/review-starts.html?start=traincharge) and [second coupling](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainjoin) to isolate the two handoffs.
+
+Rebuild all seventeen Aster saves in a fresh directory. Two opposing flights start at matched speed and reload after two seconds. The slower departures use a four-second checkpoint with one relay down. Both gate queues reload after a change of leader. The missed convoy also has a Pilot log checkpoint after departure. The script stages a convoy, presses F4 and flies both crossings through the normal flight controller with four reloads per trip. It also advances the freight window through 35 seconds of docked traffic. The Verdant Reach save comes from [Friday’s pay](#verdant-reach-departures).
+
+```sh
+out=$(mktemp -d)
+node scripts/play/aster-interchange.mjs "$out"
+for hz in 30 60 120
+do
+  node scripts/play/launch-traffic.mjs "$hz" --watch --seed=gallery "$out/gallery.json" dist/review/dec14-chair171/booked.json
+  node scripts/play/launch-traffic.mjs "$hz" --seed=gallery dist/review/dec14-chair171/booked.json
+done
+```
+
+At Verdant Reach the peak change in projected bow or stern movement dropped from 1.90 to 0.45 pixels per frame² at 1080p and 60 Hz. All 3,900 gallery updates requested a draw. At 30, 60 and 120 Hz the nearest hull bound stayed at least 46.4 m from the camera in both Verdant runs. These measurements cover the simulation and draw requests. Check actual display timing in the browser and on a landscape phone.
+
+## Watching a departure
+
+Review `6d6a1c88c7302200` includes 190 local pilot starts. Select the highlighted pilot. Watch for about a minute. Each gallery uses the live game.
+
+* [Verdant Reach](http://127.0.0.1:8942/carrier-553/review-starts.html?start=departures) has a clear view of the transport approaching from beside the window. [Join its queue](http://127.0.0.1:8942/carrier-553/review-starts.html?start=clearexit) to see the cockpit take over on release.
+* [Brass Gate](http://127.0.0.1:8942/carrier-553/review-starts.html?start=brasspass) has heavy traffic. Watch a ship through a course change. Five freighters previously lost a combined eleven ticks in a seeded run.
+* [Cedar Anchor](http://127.0.0.1:8942/carrier-553/review-starts.html?start=guardturn) has a three-ship patrol. Watch the outside escort settle behind the leader. The sharp reversal in the earlier replay came around 52 seconds.
+* [Beryl Works Two](http://127.0.0.1:8942/carrier-553/review-starts.html?start=railwatch) looks across the working collar. Watch Salt Bird back clear of the jaws and turn.
+* [Sable Anchor](http://127.0.0.1:8942/carrier-553/review-starts.html?start=sablefast) launches directly into the freight tunnel. Try the [fighter doors](http://127.0.0.1:8942/carrier-553/review-starts.html?start=sablelift) as well.
+
+Run these 65-second checks with the local pilot files. The replay counts draws requested by the simulation. It measures clearance against ship bounds, repeated positions and visible movement missed by the redraw cadence. Use a browser to assess actual presentation and frame times.
+
+```sh
+node scripts/play/launch-traffic.mjs 60 --watch --seed=gallery \
+  dist/review/dec14-lift318/exam.json \
+  dist/review/dec15-beryl377/rail.json \
+  dist/review/dec14-chair171/booked.json \
+  dist/review/dec15-windows706.json \
+  dist/review/dec15-slate644/counter.json \
+  dist/review/dec15-slate644/out-landing.json \
+  dist/review/dec12-watch463/sable.json \
+  dist/review/dec14-coils97/dock.json \
+  dist/review/dec14-quay86/office.json \
+  dist/review/dec15-case403/offer.json \
+  dist/review/dec15-pump478/cashier.json \
+  dist/review/dec15-tern528/offer.json \
+  dist/review/dec14-lift318/phone.json \
+  dist/review/dec15-kitchen357/kitchen-door.json \
+  dist/review/dec14-bids89/start.json \
+  dist/review/dec14-wins108/founders-card.json \
+  dist/review/dec15-case403/hearing.json
+```
+
+All 17 ran without a moving ship repeating its position in the viewing cone, a camera entering the recorded ship bounds, or visible travel over half a pixel on a skipped draw. Sable Anchor and Battleship Wager saw no crossings in the cone. The closest clearances were 14.2 m at Crimson Gate and 46.7 m at Verdant Reach. At Cedar Anchor the largest change of projected centre velocity dropped from 3.08 to 0.09 px per frame² and the tip measurement from 4.74 to 0.44. At Brass Gate the centre measurement dropped from 1.96 to 0.74. Both Rift stations also passed at 30 and 120 Hz.
+
+## Six windows
+
+* [Ask Maud](http://127.0.0.1:8942/carrier-553/review-starts.html?start=windows) at Ivory Anchor. Take the camera, launch and select Objective (N). Go To (F2) and let the ship coast down. Use Scan (O) when steady.
+* [Start at the west mark](http://127.0.0.1:8942/carrier-553/review-starts.html?start=expose). Scan, then use Go To for the east terrace. Scan again and Dock (F3). Find Maud by the coat hooks. A signed contract keeps Objective priority. Use the pilot log to select a camera mark directly.
+* [Inspect both prints](http://127.0.0.1:8942/carrier-553/review-starts.html?start=prints). Check the six flat buttons against the lit and dark rows. Choose an ending. Repeat from the same review start to see the other outcome.
+
+These saves used Maud’s actual flight and a pilot on good terms with the crew. The tests check 12 pane centres against the station mesh at three aspect ratios. They also check the projected depth of the glass, the route after a reload, the paid contract alongside Maud’s request and both 900 cr outcomes. Check the prints in WebGL and on a landscape phone before visual sign-off.
+
+## Immediate launches at Sable Anchor
+
+Local review `06cbf9c024f3a143` restores each pilot and launches on the same click. Choose the highlighted pilot. The public game has no automatic launch on restore.
+
+* [Kestrel Expedition in the freight shaft](http://127.0.0.1:8942/carrier-550/review-starts.html?start=sablefast). Watch the illuminated rails and far lip while the coupling releases. The lining should stay still in the first second, with no seam or jump when the surrounding rock is ready.
+* [Waylark at the lift](http://127.0.0.1:8942/carrier-550/review-starts.html?start=sablelift). Check the lower edge of the doors as the sky becomes visible. The nose should remain aligned with the slot. Try the [short landscape preview](http://127.0.0.1:8942/carrier-550/review-landscape.html?start=sablelift).
+* [Manual release](http://127.0.0.1:8942/carrier-550/review-starts.html?start=launch). Let the deck settle before clicking Launch. For each case add `&timing=1&profile=mount` to compare Action through layout. Repeat at [Verdant Reach](http://127.0.0.1:8942/carrier-550/review-starts.html?start=clearexit) for a queued departure.
+
+The two 60 Hz gameplay simulations returned to flight at the assigned exit with the camera pointing along its axis. The first handed over on draw 19 after simulating worker completion at 300 ms. The second switched to the full station on draw 26 before the shutters cleared the sill. `tests/launch-sightlines.test.mjs` checks 3,720 sightlines and the material and UV data of all 5,904 early triangles. In three isolated Node runs, generating the shaft took 17.0–17.6 ms compared with 448–483 ms for the 80,878-triangle assembly. Browser presentation and phone timing still need a live check.
+
+## Station departures and the first cockpit frame
+
+Choose the highlighted pilot in local review `1679586b8f34b214`. Each pilot uses the current game and a separate review save.
+
+* [Verdant Reach viewing gallery](http://127.0.0.1:8942/carrier-549/review-starts.html?start=departures). Stay on the deck for a minute. Look for the bow at the window edge, the rest of the ship following it and a smooth turn into the convoy. The parked ship should stay in full view.
+* [Join the departure queue](http://127.0.0.1:8942/carrier-549/review-starts.html?start=clearexit) or use the [short landscape preview](http://127.0.0.1:8942/carrier-549/review-landscape.html?start=clearexit). Watch the preceding transport clear the window. The cockpit should face out on the clearance tick. Check the major grid, minor grid, labels and contours in that order.
+* [Sable Anchor](http://127.0.0.1:8942/carrier-549/review-starts.html?start=launch). Click **Launch**. Repeat immediately after opening to exercise the fallback when the station worker is still building. A cold launch can take longer. No nearby ship crossed the view in the seeded Sable run.
+
+Desktop Chrome in the gallery sampled 120 draws/s and a maximum gap of 12 ms. The 65-second simulated Verdant run saw 12 traffic contacts at each of 30, 60 and 120 Hz. Minimum clearance from the camera to a bounding sphere was 46.3, 46.7 and 46.9 m. No skipped draws with visible travel over half a pixel, repeated moving positions or camera strikes. The direct and queued departures both reached flight. Reproduce the trajectory checks locally with
+
+```sh
+for hz in 30 60 120
+do
+  node scripts/play/launch-traffic.mjs "$hz" --watch --seed=window dist/review/dec14-chair171/booked.json
+done
+node scripts/play/launch-traffic.mjs 60 --seed=window dist/review/dec14-chair171/booked.json dist/review/dec12-watch463/sable.json
+```
+
+Append `&timing=1&profile=mount` for the first cockpit draw. The top-level **First view** includes the HUD and rail draw. For immediate clearance, **Action to draw** and **Action through layout** start at the Launch handler. They exclude the idle wait before the click. A queued departure omits those two readings so the wait behind another ship cannot inflate them. These timings end before the monitor presents the frame. **Pending style** and **Pending layout** force the remaining work after the controls are visible. During the Verdant change, the camera call dropped from 6.6 to 0.2 ms. First view took 12.1 ms, then style and layout 1.1 and 1.3 ms. The clearance gap reached 21 ms, down from 30 ms. Short landscape is a desktop simulation.
+
+Use `&timing=1&profile=1` for the longer breakdown. Desktop Chrome at Sable Anchor originally spent 170.5–193.2 ms in the world draw on launch. Building the rock, habitation and foundations in the worker brought that down to 22.8 ms. Staging the docking fixtures and room lights brought it to 17.0 ms in this build. The peak launch gap fell from 225–254 to 44 ms. That measure can include the previous idle deck interval at 24 Hz. These are individual runs with time for the worker to finish. Repeat on a physical phone and with cold textures.
+
+## Launch after a refit
+
+Review `bedb83ffcbcaa640` by choosing the highlighted pilot in [Verdant Reach](http://127.0.0.1:8942/carrier-544/review-starts.html?start=departures), [queue to cockpit](http://127.0.0.1:8942/carrier-544/review-starts.html?start=clearexit) or [the short landscape preview](http://127.0.0.1:8942/carrier-544/review-landscape.html?start=clearexit). When changing ships with the same windshield, compare the silhouette on the center display with the new hull. Watch the switch bank and the paint at the edges of the glass. Also try a direct launch without visiting the dealer.
+
+Two direct launches in desktop Chrome with `&timing=1&profile=1` measured 3.7 and 3.0 ms for Panels, previously 5.2. The overall clearance peaks were 33 and 27 ms. Mount HUD varied from 8.0 to 3.8 ms. Both sampled 120 draws/s in open flight. For a dealer test open [Quiet Reach · New cockpit](http://127.0.0.1:8942/carrier-544/review-starts.html?start=glassrefit). This isolated test pilot was placed at Quiet Reach with 50,000 cr to meet the rank gate. Select **Review exchange** for the Nightjar, **Complete exchange**, then **Launch**. In desktop Chrome this left 46,900 cr and 30 cargo spaces. The in-flight center display showed NIGHTJAR, its own hull silhouette, the contact scope and 35 m/s. The contact labels and holosphere were visible. The pilot’s old Waylark also uses courier glass. A physical phone is still outstanding.
+
+## Rift canteens
+
+For local build `4aa6ee1c4eadf549` click the highlighted pilot after opening a link. These are playable saves with a private pilot store. Loading a new start resets that review pilot.
+
+* [End Stool](http://127.0.0.1:8942/carrier-543/review-starts.html?start=slateroom) and [The Red Kettle](http://127.0.0.1:8942/carrier-543/review-starts.html?start=brassroom) begin with a cook. Take the line across the Rift in the same save, ask the other cook for the answer and return. **Look around** opens the window. Escape or **Return to bar** restores the conversation.
+* [Dav’s lamp](http://127.0.0.1:8942/carrier-543/review-starts.html?start=maillamp) glows above the coat hooks. Collect the 900 cr and check it again. [Nell’s drawer](http://127.0.0.1:8942/carrier-543/review-landscape.html?start=mailparcel) has a red tag until the parcel is picked up. Try **Meet the shift**. The focus should move to the first of four regulars.
+* [Verdant Reach departures](http://127.0.0.1:8942/carrier-543/review-starts.html?start=departures) and [queue to cockpit](http://127.0.0.1:8942/carrier-543/review-starts.html?start=clearexit) also have a [landscape preview](http://127.0.0.1:8942/carrier-543/review-landscape.html?start=clearexit). Check that the bow enters past the jamb, the exhaust follows the stern and the parked ship stays on the floor. The count strip should clear the window. At release the next viewpoint is the pilot’s seat.
+* Add `&timing=1&profile=1` to a launch URL. On desktop Chrome, staging contour work and the first text scan reduced the peak instrument draw at the label cue from 19.1 to 14.3 ms. A subsequent run of carrier-542 measured 14.1 ms at 5.43 s and a separate 32 ms launch peak at 3 s. One sampled departure window reported 120 draws/s and a 12 ms maximum gap. Those measurements precede a reduced-motion room control fix. They are draw timings on one desktop.
+
+## First frame at clearance
+
+Click the highlighted pilot in [Watch departures](http://127.0.0.1:8942/carrier-537/review-starts.html?start=departures), [Join the queue](http://127.0.0.1:8942/carrier-537/review-starts.html?start=clearexit) or [Landscape launch](http://127.0.0.1:8942/carrier-537/review-landscape.html?start=clearexit). At clearance, the last view of the moving transport should give way directly to the pilot’s seat. The major lines, minor lines, text and wireframes still start in sequence. The first 200 ms of the projector remain dark.
+
+For timing add `&timing=1&profile=1` to the queue URL. In desktop Chrome the longest observed gap at clearance went from 42 ms to 36 ms with the immediate seat draw and prepared hull, then 29 ms with delayed projector work. The short landscape preview on desktop measured 35 then 29 ms. The largest texture preparation in the last two runs was 1.8 ms. Previous gate cladding samples took 15–17 ms. Those timings came from individual runs before the final broker copy change. The timing overlay counts completed draws and can itself add overhead. Test separately on a physical phone.
+
+## Box 27
+
+For local review `f9949f410d5be404` choose the highlighted pilot. These temporary saves have good standing at both ports. The [Verdant Reach launch queue](http://127.0.0.1:8942/carrier-537/review-starts.html?start=clearexit) is in the same build.
+
+1. [Meet Nell](http://127.0.0.1:8942/carrier-537/review-landscape.html?start=mailbox) at Slate Gate. Ask about Bess, book Rill Post and launch. Let the courier clear the deck. Open Pilot log.
+2. [Join Rill Post](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailflight) at the first scan. Scan and follow. Stay in formation through the fold. Open Pilot log, scan again and return to flight. Stay in range until the receipt arrives. Dock from the log.
+3. At the bar, ask [Dav](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailchoice) about his daughter or [Nell](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailkeys) about the mess bell. Choose how to distribute mail. Buy the missing parts, book the return and repeat the two scans with those parts aboard.
+4. [Wire the lamps](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailhome) or see [the first keys](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailopen). Visit either bar after another witnessed crossing. Collect the reward before sending another bag to that same office.
+
+Rehearse with `node scripts/play/box-27.mjs dist/review/slate-mail slate lamps post` and `node scripts/play/box-27.mjs dist/review/brass-mail brass keys post`. Each run needs a fresh directory. These are 20 Hz control and save tests with graphics disabled. The two round trips took 308 and 294 simulated seconds. Desktop Chrome also showed the first action at 667 × 275. Check touch targets on hardware separately.
+
+Append `repeat` after the seed to fly a third leg and claim the resulting fee or parcel. Full runs took 464 and 454 simulated seconds respectively with no pilot collisions. Start at [Dav’s counter](http://127.0.0.1:8942/carrier-537/review-starts.html?start=maillamp) or [Nell’s counter](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailparcel) to collect. At [ordinary standing](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailflag), choose **Review broker terms**. Check that the local Ash Legion offer opens with no deduction. A new Free Flight pilot has 6,500 cr and starts at −45 with that faction. A 100,000 cr introduction brings standing to +60, while any standing above −40 clears this particular restriction.
+
+## Launch clearance and moving escorts
+
+Choose the highlighted pilot in local review `faead730973fb297` under carrier-531. These links open live flight saves in temporary storage. Reload to repeat a departure.
+
+* [Verdant Reach window](http://127.0.0.1:8942/carrier-531/review-starts.html?start=departures) gives you a full minute to watch ships enter from the edge of the opening. Check the stern and engine trails as each hull turns.
+* [Join the queue](http://127.0.0.1:8942/carrier-531/review-starts.html?start=clearexit) or try the [landscape version](http://127.0.0.1:8942/carrier-531/review-landscape.html?start=clearexit). The station menu clears the window. The strip over the deck counts down the current transit. Press Escape or **Cancel launch request** before clearance to return to the counter. Otherwise watch the nose of your ship lift from the pilot seat, the grid illuminate and Verdant Reach move aft.
+* [Juniper Hollow](http://127.0.0.1:8942/carrier-531/review-starts.html?start=juniperpass) has search crews that brake into formation. Look at both ends of the ships. A turn can flick the stern even if the centre moves smoothly.
+
+To compare the same patrol roll, use `--seed=juniper-window` before the save paths in the [five-window replay](#station-traffic-and-first-landing). Omit `--watch` for actual departure. In the 60 Hz window replay at 1080p, Juniper's largest frame-to-frame change in projected velocity dropped from 2.51 to 0.75 pixels per frame² at the centre and 2.53 to 1.12 at the tips. All five passed the moving frame and camera clearance checks. Verdant Reach presented 3,900 frames with at least 46.7 m clearance from the traffic bounds.
+
+Desktop Chrome sampled 120 draws/s at Verdant and Juniper with maximum gaps of 12 and 10 ms during motion. The switch to the cockpit took up to 41 ms on desktop and 44 ms in the 667 × 275 desktop preview. Check the final layout without timing text on an actual phone. The physical phone check remains open.
+
+The [Brass Gate profiler](http://127.0.0.1:8942/carrier-531/review-starts.html?start=mailberth&timing=1&profile=1) now reports cumulative work by contact type during the slowest world draw. New mesh and texture costs occur inside those draws and overlap. In cold desktop samples, the initial flight step went from 260 to 105 ms and the first world draw from 269 to 171 ms. Even after caching shared mineral surfaces, a cold restore can still hesitate. Keep these costs separate from the moving frame gaps.
+
+## Station windows and Rift couriers
+
+Open [Verdant Reach](http://127.0.0.1:8942/carrier-524/review-starts.html?start=departures) or the [landscape preview](http://127.0.0.1:8942/carrier-524/review-landscape.html?start=departures) and click the highlighted pilot. Review `14ffafb2ad590c65` uses a temporary save. Watch the right edge as the transport emerges, then follow the stern as the ship banks away. Reload to repeat.
+
+In the [five-window test](#station-traffic-and-first-landing), run the same command with `--watch --4k` to check both ends of the hull at 2160p. The game now requests a redraw for a turning ship or an expanding silhouette even when its centre hardly moves. All five 65-second simulations passed at 60 Hz in both resolutions. No vessel touched the camera. Verdant presented all 3,900 updates. Its minimum clearance was 46.7 m and the fastest end of a ship travelled 10.84 pixels in one frame at 1080p or 21.67 pixels at 2160p. The test checks requests to draw. Compare live browser performance separately with `&timing=1&profile=1`. In Chrome on the desktop, both the full window and the 667 × 275 landscape preview sampled 120 draws/s with a 12 ms maximum gap while ships moved. Pilot setup took 406 and 388 ms respectively. The first bay peaks were 23 and 28 ms. The room and parked hull are visible immediately. On a cold station restore the window waits up to 300 ms for the sky and brings it in with the traffic over 180 ms. A landing rail bypasses that effect.
+
+[Brass Hollow](http://127.0.0.1:8942/carrier-524/review-starts.html?start=carbonbay) covers the first approach and cockpit launch. In earlier desktop Chrome samples on this change, the largest measured texture upload dropped from 43.4 ms to 6.9 ms after moving the sky decode to a worker. The landing gap dropped from 77 ms to 39–55 ms. Two cockpit samples measured 10.7–15.4 ms for the seat and 15.2–23.7 ms for instruments. Total startup still took 113 and 151 ms, with a 20.9 ms rock upload in one sample. Keep the startup, moving window and docking measurements separate.
+
+### Follow the mail
+
+* [Rill Post](http://127.0.0.1:8942/carrier-524/review-starts.html?start=rillpost) starts in Formation behind the courier. Stay with it. After the jump, press **O** to scan it again. Watch the ship take a berth and check **Rook’s notebook → Scanned ships → Rill Post 6**. [Final approach](http://127.0.0.1:8942/carrier-524/review-starts.html?start=mailberth) starts a few seconds before the handoff.
+* [Crowfoot](http://127.0.0.1:8942/carrier-524/review-starts.html?start=crowfoot) opens the chart on the way back. Close it to keep following. Try **Leave courier** before the tunnel ends, or queue your own course. Cancelling a queued course also leaves you on manual control.
+
+Regenerate each example in a fresh directory. Both pilots have friendly standing with the courier’s faction. They start at the fold with a valid outbound scan. Both tests use normal flight updates at 50 ms and keep patrols and environmental damage active. Rill Post delivered 14 engine components in 55.5 seconds. Crowfoot delivered 27 consumer goods in 96.5 seconds. Both finished with zero pilot collisions. Both final approaches also confirmed the berth after loading into fresh game instances.
+
+```sh
+node scripts/play/rift-courier.mjs dist/review/new-rill rill
+node scripts/play/rift-courier.mjs dist/review/new-crowfoot crowfoot
+```
+
+Chrome showed **Leave courier** in transit and Formation active after exit with Crowfoot freight 6 at 189 m. At Brass Gate, use Escape → Pilot log → Rook’s notebook → Scanned ships → Rill Post 6. Both 14-unit scans and the berth confirmation appeared in the live notebook.
+
+For a frame timing comparison, leave [the receiving pilot](http://127.0.0.1:8942/carrier-524/review-starts.html?start=mailberth&timing=1&profile=1) stationary for at least 35 seconds while traffic arrives. In build 522 the rate dropped to 10 draws/s. After indexing the 308 fixed rocks and limiting repeated steps in dense fields outside missions, build 523 sampled 90–115 draws/s through 33.6 seconds. The peak gap after setup was 50 ms. Cold restore still cost 260 ms for the first simulation step and 269 ms for the first world draw. Traffic is random. A separate fixed-step comparison using the same seed matched the pilot hull and entity counts at all 19 samples over 90 seconds. Those samples measure the field index alone. Different frame steps can change the actual flight.
+
+### Three hostile exits
+
+Try Hollow Dusk with the [standard Crowned Kite](http://127.0.0.1:8942/carrier-524/review-starts.html?start=kitehollow) and [Brigade II](http://127.0.0.1:8942/carrier-524/review-starts.html?start=brigadehollow). Select the offered dock order. Each row reports the lowest hull out of 345 in one seeded flight per fit. The starter lost all three attempts. All six Kite flights landed without collisions. In Hollow Dusk both shields failed before landing.
+
+| Arrival | Chart ID | Standard | Brigade II |
+| --- | --- | ---: | ---: |
+| Rift-11 | `Rh03_to_Bw04` | 329.7 | 330.1 |
+| Drift-23 | `Bw09_to_Bw08_hole` | 343.8 | 344.0 |
+| Hollow Dusk | `Hi01_to_Ew02_hole` | 194.2 | 256.4 |
+
+Run `node scripts/play/arrival-watch.mjs dist/review/new-kite Hi01_to_Ew02_hole queue 0.05 kite`. Change the output directory for every run and substitute `brigade` or `starter` for the last argument. Compare multiple seeds and manual escape before changing the patrols.
+
+## Window motion and return flights
+
+In local review `1806ba09c1f4a79c`, select the highlighted pilot. Each link opens a separate test save. Reload to repeat the flight. The links depend on the local review server.
+
+* [Verdant Reach](http://127.0.0.1:8942/carrier-516/review-starts.html?start=departures) and [landscape layout](http://127.0.0.1:8942/carrier-516/review-landscape.html?start=departures). Watch the right side of the opening. The bow should enter first and the stern should clear the jamb without crossing the camera. Follow the more distant ships for a minute. Desktop Chrome sampled 120 draws/s with a maximum gap of 12 ms during movement. The initial pilot setup took 456 ms and the peak immediately afterward was 27 ms.
+* [Beryl Works Two](http://127.0.0.1:8942/carrier-516/review-starts.html?start=railwatch). Salt Bird should start backing away about five seconds in. Look for a cold drive while reversing and a plume behind the ship once it turns. Chrome showed the two orientations and 12–13 ms maximum gaps during moving samples. The initial sky upload took 27 ms.
+* [Juniper Gate Station](http://127.0.0.1:8942/carrier-516/review-starts.html?start=juniperrail). Watch the pilot wait well outside the bond carrier’s path. In the 50 ms replay from the passage, the ship held about 285 m from the launch endpoint. It landed after 106.15 s with no impacts. A fresh restore can change patrol timing.
+* [Brass Hollow](http://127.0.0.1:8942/carrier-516/review-starts.html?start=carbonbay). Check the six towers, transition to the parked ship and [cockpit launch](http://127.0.0.1:8942/carrier-516/review-starts.html?start=clearexit). Cold Chrome approach samples fell from 213 ms to 45–53 ms in the world draw. The most recent regional sky upload still took 43 ms and the arrival took 77 ms. Compare with the earlier 39 ms arrival below. Continue measuring before claiming consistent timing.
+* [Rift-11](http://127.0.0.1:8942/carrier-516/review-starts.html?start=riftreturn) and [Drift-23](http://127.0.0.1:8942/carrier-516/review-starts.html?start=driftreturn). Choose **After exit · Return** on the chart. The ship has to turn and reach the original passage under fire. A pilot can die during the turn. Keep an eye on shields. Append `&timing=1&profile=1` to inspect the meter. In Rift-11 the peak world draw fell from 355.1 to 55.3 ms after spreading preparation over the opaque tunnel. The peak frame gap was still 117 ms including cockpit work.
+
+Run `node scripts/play/survey-arrivals.mjs --jsonl` for the chart audit. Each direction uses a fresh Free Flight pilot. Verify the actual receiving mouth, its link from the departure notebook entry and the saved scan after Continue. All 220 directions across 47 systems passed. In this seed 28 arrivals identified ships, 17 saw hostiles and 21 offered no eligible port. A quiet scan only covers the immediate sensor range.
+
+Use `node scripts/play/arrival-watch.mjs dist/review/new-return Rh03_to_Bw04 return` with a fresh directory. Substitute `queue` to try the offered port. Of the 17 hostile exits, 14 reached the port without impacts after the rail fix. The three remaining fights destroyed the starter ship. With the return order, `Rh03_to_Bw04` reached Copperfield after 24.35 s with 54% hull, `Bw09_to_Bw08_hole` reached Drift-29 after 14.35 s and `Hi01_to_Ew02_hole` lost the ship after 6.2 s. A loss fails the route assertion. The live Chrome pilot also died on one Copperfield attempt. These are single flights, not survival probabilities.
+
+## Station traffic and first landing
+
+In local review `6c3b3bf643049c10`, select the highlighted pilot. Stay on [Verdant Reach](http://127.0.0.1:8942/carrier-510/review-starts.html?start=departures) for a minute. Watch the bow enter at the right jamb, the stern swing clear and the transport turn into the distance. Also try the [landscape layout](http://127.0.0.1:8942/carrier-510/review-landscape.html?start=departures) and the [pilot's launch](http://127.0.0.1:8942/carrier-510/review-starts.html?start=clearexit). These are running saves with a temporary storage area. Reload to start over.
+
+Desktop Chrome drew the Verdant window 120 times per second in the sampled intervals, with maximum gaps of 12–13 ms during movement. The largest gap after setup was 24 ms at 0.1 s, including 15.8 ms of gate cladding upload. The initial pilot setup took 444 ms. Append `&timing=1&profile=1` to inspect the meter. Counts measure completed draws in the game. Display presentation and physical phone performance need separate checks.
+
+The table covers 65 seconds per save at 60 Hz. It measures the separation from the camera to the nearest ship's bounding sphere and the largest bow or stern movement on a 1080p projection. None of the five runs had a stationary tick with nonzero cruising speed or a skipped redraw while the visible centre moved more than half a pixel. Background patrols can vary between visits.
+
+| Pilot | Nearest clearance | Peak tip travel per frame |
+| --- | ---: | ---: |
+| [Verdant Reach](http://127.0.0.1:8942/carrier-510/review-starts.html?start=departures) | 46.7 m | 10.84 px |
+| [Silver Landing](http://127.0.0.1:8942/carrier-510/review-starts.html?start=silverpass) | 76.1 m | 11.58 px |
+| [Amber Hollow](http://127.0.0.1:8942/carrier-510/review-starts.html?start=amberpass) | 287.6 m | 5.66 px |
+| [Juniper Hollow](http://127.0.0.1:8942/carrier-510/review-starts.html?start=juniperpass) | 118.1 m | 17.03 px |
+| [Lantern Hollow](http://127.0.0.1:8942/carrier-510/review-starts.html?start=lanternpass) | 1784 m | 4.84 px |
+
+At Amber, a Tau-31 through flight had been crossing the edge at 565 m/s. Its centre moved 59.24 px per frame at peak, now 5.67. At Juniper the search crews beyond 4.8 km used to miss draws. At Lantern four pilots repeated a position when they took the lane. Replay local saves with
+
+```sh
+node scripts/play/launch-traffic.mjs 60 --watch \
+  dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json \
+  dist/review/dec15-case403/offer.json dist/review/dec15-pump478/cashier.json \
+  dist/review/dec15-tern528/offer.json
+```
+
+For [Brass Hollow](http://127.0.0.1:8942/carrier-510/review-starts.html?start=carbonbay), let the approach finish and click **Launch**. The Chrome comparison before the final through-traffic changes used `bd82954e95787c66`. The approach peaked at 31 ms and the change to the bay at 39 ms, down from 167 ms. The first parked deck draw fell from 69.3 to 4.0 ms. Launch peaked at 16 ms. A separate cold restore into the cockpit still took 213 ms in the first world draw, with a 134 ms gap during initial flight. The glass and sky can still load late if the pilot leaves the opening menu immediately.
+
+## Brass Hollow final approach
+
+Use [the last kilometre](http://127.0.0.1:8942/carrier-505/review-starts.html?start=carbonbay) to see the carbon terminal as the pilot turns in. Let the docking finish, then launch. This is the approach save from the Jade Crossing chart run. [Start at the gate](http://127.0.0.1:8942/carrier-505/review-starts.html?start=jadeexit) for the whole flight. This build also has the latest [Verdant Reach](http://127.0.0.1:8942/carrier-505/review-starts.html?start=departures) and [Silver Landing](http://127.0.0.1:8942/carrier-505/review-starts.html?start=silverpass) viewing bays.
+
+Chrome review `420b46b80bcbaaaf` showed six condensers around an open collar, completed docking, then faced outward through the opening as the holosphere started. The launch peak was 15 ms. Earlier, the first world draw on restoring the pilot took 232 ms and the handoff from approach to the bay had a 169 ms gap. These are separate startup costs. Do a cold run on a physical phone before signing off.
+
+All four flights below were rerun at 50 ms with the larger terminal. Keep the older review for comparison. A pilot already flying the old chart stays on it through Continue. The station changes on the next eligible visit.
+
+## Drift-29 exit traffic
+
+Select the highlighted pilot. The chart opens during the receiving sequence. Read the amber report and choose **After exit** to request docking. Back keeps the helm free. The pilot can still cancel an order or choose another destination. On a normal flight open Nav map when the warning appears. Check the passage in the notebook afterward. The chart separates the factions seen on the last arrival from those hostile to you today.
+
+The following 50 ms Waylark replays count from the receiving checkpoint 1.65 s into the exit. Each resumed twice, before the order and with docking queued. No ship collisions occurred. These are single seeded flights. Enemy tactics and damage can vary with timing.
+
+| Approach | Hostile patrol | Suggested berth | Elapsed | Lowest hull |
+| --- | --- | --- | ---: | ---: |
+| [Blind Cut](http://127.0.0.1:8942/carrier-504/review-starts.html?start=cutexit) | 2 Castaways | Juniper Hollow | 67.0 s | 100% |
+| [Oxygen Sound](http://127.0.0.1:8942/carrier-504/review-starts.html?start=oxygenexit) | 3 Castaways | Silver Hollow | 101.85 s | 94.7% |
+| [Jade Crossing](http://127.0.0.1:8942/carrier-504/review-starts.html?start=jadeexit) | 2 Warrant Guild | Brass Hollow | 52.4 s | 97.3% |
+| [West Crossing](http://127.0.0.1:8942/carrier-504/review-starts.html?start=westexit) | 2 Warrant Guild | Lantern Hollow | 50.8 s | 100% |
+
+Repeat with `node scripts/play/arrival-watch.mjs dist/review/another-jade jade queue`. Use an empty output directory for each run. Choose cut, oxygen, jade or west. Replace queue with wait to leave the pilot stationary, or peace to try a friendly standing. Waiting at the two hostile gates ended in destruction at 18.0 s and 24.8 s respectively. The peaceful Jade replay retained full shields through 30 s.
+
+Desktop Chrome review `f6e0b5286bf89e08` reached Brass Hollow from the actual chart button with 100% hull. The cold return from the map to the cockpit took 324 ms in the world renderer including mesh preparation. Check that separately from steady-state flight. The small central station tower is difficult to distinguish behind the receiving collar.
+
+## Freight traffic through the viewing bay
+
+Try the lower gallery at [Verdant Reach](http://127.0.0.1:8942/carrier-503/review-starts.html?start=departures) and [Silver Landing](http://127.0.0.1:8942/carrier-503/review-starts.html?start=silverpass). Choose the highlighted pilot. Check the bow as it appears beside the jamb, then watch the stern clear the aperture while the ship turns away. The camera stays on the lower deck. The actual flight path and clearance time are unchanged.
+
+In review `3e8b215ad44ccac1`, 65 seconds of traffic at 30, 60 and 120 Hz kept at least 46 m between the lens and the nearest traffic bounding sphere in these two starts. At 60 Hz and 1080p the largest bow or stern movement fell from 13.17 to 10.29 px per frame at Verdant and from 15.20 to 11.58 at Silver. Separately, the parked long hull stayed entirely outside the view in both orientations at all 166 tested stations.
+
+With `&timing=1&profile=1` in Chrome, the recurring 29 ms world draw at 4.89 s included 27.6 ms on one ship entering equipment detail range. Preparing the fittings at bay setup removed that spike. At 5.06 s the new mesh took 2.0 ms. Both windows reported 120 draws/s in later samples with 12–13 ms gaps. First texture uploads still caused gaps of 36 ms at Verdant and 30 ms at Silver. Check physical phones separately. The contact and mesh lines report the slowest individual calls, which can occur in different frames.
+
+### Earlier camera and helm checks
+
+Try [Verdant Reach](http://127.0.0.1:8942/carrier-500/review-starts.html?start=departures), [Silver Landing](http://127.0.0.1:8942/carrier-500/review-starts.html?start=silverpass) or the [cockpit queue](http://127.0.0.1:8942/carrier-500/review-landscape.html?start=clearexit). Select the highlighted card. In build `883cf049931b879a` watch the long hulls steer past the opening at 12–24 seconds. A transport used to reverse its turn in one frame. The helm now passes through neutral and the inbound crew has more time to swing the stern around.
+
+The 65-second simulated replays of both bays at 30, 60 and 120 Hz saw no stalls, camera strikes or skipped draws during visible motion. At 60 Hz the peak change of projected travel at either end of the bounding radius at Verdant fell from 11.08 to 2.07 pixels/frame² at 1080p. Peak tip movement fell from 20.98 to 13.17 pixels/frame. To repeat, use `node scripts/play/launch-traffic.mjs 60 --watch dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json`. Earlier build `611167e00162b2c7` in desktop Chrome at Verdant showed 120 draws/s with 10–13 ms gaps in the sampled later windows. It had a 44 ms gap 0.2 s after startup. Check real presentation separately from simulated movement.
+
+Build `ba7a66da7f824615` set the viewing position from the actual berth depth. In `tests/port-launch.test.mjs` the long transport fits behind one jamb, bow or stern facing out, in 166 free-flight station views. This checks the initial pose. It does not imply a large ship can actually dock at every facility.
+
+### Launch profiling
+
+Add `&timing=1&profile=1` to the [desktop cockpit launch](http://127.0.0.1:8942/carrier-500/review-starts.html?start=clearexit) or a viewing bay link. Click the highlighted pilot. The timing readout is local to this review. A parent measurement includes time spent in its children. The values below are individual Chrome samples on this Mac, in milliseconds.
+
+| Scene | Before | Build `883cf049931b879a` |
+| --- | ---: | ---: |
+| Verdant Reach · largest sampled bay gap | 40 | 35 |
+| Silver Landing · largest sampled bay gap | 61 | 37 |
+| Silver Landing · parked ship redraw | 55.5 | 21.3 |
+| Verdant Reach · first cockpit panel draw | 22 | 4.7 |
+| Verdant Reach · first launch gap | 69–72 | 44 |
+
+The foreground renderer stages new texture uploads while keeping the parked ship visible. The cockpit prepares the label and projector masks and hull plot in a worker, with an immediate fallback for early release. The pilot's first control movement still uses live switch state. Check that the silhouette appears on the central instrument during the tag scan. The measured callback rate later reached 120 draws/s. The bay still had a 28–29 ms world draw around 3.85 s at Silver and 4.89 s at Verdant. A 49 ms gap occurred on entry to free flight. Recheck both and test on a physical phone.
+
+### Tern Post
+
+[Meet Eli](http://127.0.0.1:8942/carrier-500/review-starts.html?start=tern) · [Scan the first load](http://127.0.0.1:8942/carrier-500/review-starts.html?start=ternscan) · [Lane ride](http://127.0.0.1:8942/carrier-500/review-starts.html?start=ternwing) · [Gate crossing](http://127.0.0.1:8942/carrier-500/review-starts.html?start=terngate) · [Second scan](http://127.0.0.1:8942/carrier-500/review-starts.html?start=ternback) · [Collect](http://127.0.0.1:8942/carrier-500/review-starts.html?start=ternpay) · [Opposite origin](http://127.0.0.1:8942/carrier-500/review-starts.html?start=terncedar)
+
+Book at the concourse and launch. Wait by the door until the carrier clears. Choose **Scan Tern Post** in the pilot log, then **Follow Tern Post**. Stay outside while the crew unloads. Read the first slip, wait for release and repeat for the return load. After both receipts, choose **Dock for payment** in the log. The two slips belong to one vessel in the notebook.
+
+Run `node scripts/play/tern-post.mjs dist/review/another-run lantern` with a fresh output directory. Use `cedar` to reverse the order. Both 50 ms runs at friendly reputation finished with zero hull impacts at 571 and 573 simulated seconds. Each reloaded at the dock, both scans, four lane rides, both sides of both gates, both approaches, receipts and payment. Keep `dist/review/dec15-tern528` and `dist/review/dec15-tern529`. Hostile arrivals still need flight checks.
+
+### Desktop measurements before the berth depth adjustment
+
+[Verdant Reach](http://127.0.0.1:8942/carrier-494/review-starts.html?start=departures&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-494/review-starts.html?start=silverpass&timing=1) · [Cockpit launch](http://127.0.0.1:8942/carrier-494/review-landscape.html?start=clearexit&timing=1)
+
+Click the highlighted card. Watch the edge of the opening as the first ship emerges. Keep the parked Waylark and the sill in sight as the crew turns. At Silver Landing, wait at least 20 seconds. A delivery used to dismiss the view around 12 seconds in. Choose **Return to concourse** to see the newly landed goods. Reload to repeat with a temporary pilot.
+
+Build `f8cd490b1e4e18b7` keeps the same camera. Passing ships ease down to 52 m/s within 450 m of the four freight terminals, with a gradual transition out to 950 m. Assigned flights retain their own speeds. WebGL spreads late exterior uploads over several frames and defers a parked ship repaint after expensive uploads. Add `&profile=1` to a timing link to show peak CPU times per operation. World and deck measurements include child operations. Avoid adding those figures together.
+
+| Desktop Chrome with WebGL | Prior peak between draws | Revised peak | Later samples |
+| --- | ---: | ---: | --- |
+| Verdant Reach | 74 ms | 44 ms and 41 ms on replay | 120 draws/s, 10–12 ms maximum gaps |
+| Silver Landing | 127 ms | 69 ms | 120 draws/s, 11–12 ms maximum gaps |
+
+These are individual browser runs before and after staggering uploads. Startup still hitches. One Verdant world draw took 30 ms at 5.49 seconds. The Silver Landing sky seam took 55 ms on first load. The receiving desk stayed closed until requested. The display hardware's actual presentation intervals and physical phone performance need separate checks.
+
+To measure the trajectories independently of browser performance, run `node scripts/play/launch-traffic.mjs 60 --watch dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json dist/review/dec14-marketnorth139/dealer.json dist/review/dec14-bids89/start.json`. Repeat at 30 and 120 Hz. Remove `--watch` to launch after 5.5 seconds. In 65 seconds at each rate, no traffic entered the camera or missed a redraw while moving more than half a pixel. At 60 Hz the largest 1080p centre step fell from 16.75 to 12.49 pixels at Verdant and from 30.67 to 12.26 at Silver Landing. The second Silver Landing pilot reached 15.86 pixels. All four pilots cleared their queues.
+
+## The night register
+
+To see two more contested returns, start [Pitcher](http://127.0.0.1:8942/carrier-495/review-starts.html?start=pitcherwatch) or [Old Measure](http://127.0.0.1:8942/carrier-495/review-starts.html?start=measurewatch). Keep the shuttle alive until the receiving desk signs. The seeded formation runs ended with 4.13 and 11.85 hull left respectively, out of 120. Use `pitcher` or `measure` in place of `water` in the haulage command below. Supply the corresponding start file to the night register script and add `guard pitcher` or `guard measure` after the output folder.
+
+[Start the watch](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightoffer) · [Answer Mara](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightclaim) · [Interception](http://127.0.0.1:8942/carrier-494/review-starts.html?start=pumpwatch) · [Find water](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightmarket) · [Buy the cans](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightshop) · [Collect payment](http://127.0.0.1:8942/carrier-494/review-starts.html?start=nightpay)
+
+The shortest review starts at **Answer Mara**. Scan Little Rain and compare the three offers. Read the [flight instructions](POSTGAME-PORTS.md#the-night-register) before closing the log. At the cashier, delivering eight cans should change the hold from 8 to 0 and the balance from 6,020 to 7,820 cr. The alternative uses 640 cr from your fee and leaves the cans aboard. Reload and try the other outcome.
+
+Regenerate the starting pilot with `node scripts/play/hollow-haulage.mjs <fresh-folder> water`. Run `node scripts/play/night-register.mjs <fresh-folder>/water-start.json <bond-folder> bond` and repeat from `<bond-folder>/hail.json` with separate new output folders and `guard` or `hold`. These seeded simulations restore the pilot after each step. Both loads were signed in all three runs. Little Rain reached port with 120/120 hull under bond and about 70/120 after the interception. The pledged delivery took a separate trip to Lantern Hollow and back. Eight cans cost 480 cr in this run. The actual quote depends on the market.
+
+## Verdant Reach and Willow Landing windows
+
+[Verdant Reach departure](http://127.0.0.1:8942/carrier-491/review-starts.html?start=departures&timing=1) · [Cockpit launch in landscape](http://127.0.0.1:8942/carrier-491/review-landscape.html?start=clearexit&timing=1)
+
+Click the highlighted pilot. In the first link, look for the bow at the side of the opening, then the crew turning to join its escort. Watch a full minute for a second ship and incoming traffic. In the second link, Rook waits behind the first carrier. Watch for a skipped beat as the cockpit takes over. Compare the first and second plays using the frame meter. Record the renderer and longest gap. At Willow Landing, watch a complete pair of passes in the bar with motion enabled. The stern should clear the frame even on the receding leg.
+
+In build 9ef1e263cd47aade, desktop Chrome showed the parked ship and the floor throughout the sampled gallery views. After the queue, the cockpit stayed in view through the grid, tag scan and manual flight. The 667 × 275 preview ran inside desktop Chrome. A physical phone still needs checking.
+
+| WebGL view | Pilot setup | Largest gap in bay or queue | Largest gap during launch |
+| --- | ---: | ---: | ---: |
+| Watch departures | 556 ms | 112 ms | — |
+| Cockpit | 619 ms | 104 ms | 70 ms |
+| Landscape preview | 595 ms | 106 ms | 54 ms |
+
+In build 838684136f00a01f Chrome reported 636 ms of pilot setup, a 76 ms peak at 0.1 s, then 120 draws/s with 10–11 ms maximum gaps in the sampled windows. A second run with the same renderer measured 72 ms at 0.1 s. Both precede the bow entering the window. Late material loads reuse the parked layout and cast shadow. Resizing, refits, moving landing shots and changes of light still invalidate the relevant layers. Browser draws do not establish how many frames a particular display actually presented.
+
+The bay peaks came about a tenth of a second into play, before the freighter entered. Later samples showed 120 draws/s. The optional meter uses actual callback times and counts a transition into and out of launch in its launch peak. Older builds could count the preceding save restore in the first interval because the first callback carried a stale timestamp. The readings are specific to these runs. Check cold texture upload and the parked ship repaint next.
+
+The Canvas renderer now keeps separate pictures of repeated fittings on the same object. On the booked save, a 45-sample CPU check after the initial draw took about 21 ms per Canvas finish, down from 28 ms. This ran the projection and sorting code in Node with drawing calls stubbed. Browser painting, GPU and display cadence need a separate check. The Willow window advances on every display callback during a pass. Both render paths passed the 30, 60, 90 and 120 Hz simulation checks in `tests/willow-window.test.mjs`.
+
+## Drift-29 shift board
+
+Start [Little Rain at Juniper Hollow](http://127.0.0.1:8942/carrier-491/review-starts.html?start=melt) or [Red Spindle at Brass Hollow](http://127.0.0.1:8942/carrier-491/review-starts.html?start=liners). Click the highlighted pilot. The game opens the log with the nearest available ship first. Scan its hold, join formation, and let the crew dock. Open the log again after release for a second scan and join the return flight. Inspect the ship under Signed waybills. Try these other points in the same flights.
+
+- [On the Juniper line](http://127.0.0.1:8942/carrier-491/review-starts.html?start=iceline) follows Little Rain below the work lights. Look for laden traffic passing above.
+- [Coupling at Carbon Works Two](http://127.0.0.1:8942/carrier-491/review-starts.html?start=spindle) starts during the automated approach. Check the turn and the clearance from the tanks.
+- [Little Rain’s notebook entry](http://127.0.0.1:8942/carrier-491/review-starts.html?start=draw) has 24 Terraforming Gases and 120 Water received. [Red Spindle’s entry](http://127.0.0.1:8942/carrier-491/review-starts.html?start=tiles) has 36 Polymers and 114 Hydrocarbons.
+
+For the later flights, the concourse stays open until the inbound ship finishes unloading. Leave the station and scan the next outbound load. Try [Sundial](http://127.0.0.1:8942/carrier-491/review-starts.html?start=sundial), [Pitcher](http://127.0.0.1:8942/carrier-491/review-starts.html?start=pitcher) and [Old Measure](http://127.0.0.1:8942/carrier-491/review-starts.html?start=measure). Their round trips took 201.4, 192.85 and 199.9 simulated seconds after the launch request.
+
+Regenerate the pilots using `node scripts/play/hollow-haulage.mjs <new-folder> water` and repeat with `carbon`, `sundial`, `pitcher` and `measure`. Each run starts in port, launches, scans, joins, releases and follows the return delivery using game actions. It reloads each exported checkpoint before continuing. These runs used a friendly standing with the Outcasts to isolate movement and delivery. All five finished without a recorded hull impact. Desktop Chrome showed Little Rain at 201 m, its correct cargo, the formation and selection buttons, both signed quantities and the school greenhouse note.
+
+## Drift-23 traffic watch
+
+[Scan Bearing West](http://127.0.0.1:8942/carrier-491/review-starts.html?start=bearing) · [Fly alongside](http://127.0.0.1:8942/carrier-491/review-starts.html?start=offwing) · [Final approach](http://127.0.0.1:8942/carrier-491/review-starts.html?start=handover) · [Read the signed page](http://127.0.0.1:8942/carrier-491/review-starts.html?start=clerk) · [Check the return load](http://127.0.0.1:8942/carrier-491/review-starts.html?start=oreboat)
+
+Under Local traffic, scan the hold and choose Follow. The ship carries 48 units of machinery. Stay outside the station while the clerk signs. Open Pilot log, expand Signed waybills and choose Inspect ship. Scan the return load and compare the beryllium with the machinery on the same page.
+
+Rebuild the five saves with `node scripts/play/drift-watch.mjs dist/review/new-watch` using an unused output directory. The pilot starts at Amber Hollow with friendly Castaways. The driver flies a seeded shift using the normal traffic generator, log actions and formation controls. It saves and reloads at 5.25, 5.30, 24.10, 29.65 and 94.70 simulated seconds. No hull contact occurred. The driver suppresses drawing. Test a real display separately.
+
+## Verdant Reach departure and the exchange
+
+[Watch the opening](http://127.0.0.1:8942/carrier-484/review-starts.html?start=departures&timing=1) · [Queue for launch](http://127.0.0.1:8942/carrier-484/review-landscape.html?start=clearexit&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-484/review-starts.html?start=liftbay&timing=1)
+
+Click the highlighted pilot. At Verdant Reach watch the right and left edges of the opening for the first two seconds. Stay for a minute and watch the smaller craft in the distance as well as the big transport. In the second link, watch the change to Rook’s cockpit. Note the maximum frame gap in the corner when a new ship enters. Compare the first play with a reload. The live meter counts browser callbacks and completed world draws. The second line keeps the longest gap, elapsed time, renderer and stage until you hide the tab or leave the flight and window views. Actual display timing and physical phone review are still open.
+
+Run `node scripts/play/launch-traffic.mjs 60 dist/review/dec14-lift318/phone.json dist/review/dec14-chair171/booked.json dist/review/dec14-marketnorth139/dealer.json dist/review/dec14-bids89/start.json`. The driver opens the concourse on saves from the bar. It watches other destinations through the queue and launch too. All four reached flight without a stationary sample on a moving ship in the view cone. With the 120 Hz step, the new view cleared every ship radius by at least 42.1 m across the four departures. The new far-window test uses 120 Hz and crosses the former distance cutoff at cruise. The [aperture check](#verdant-reach-departures) now projects the drive ribbons too.
+
+Run `node scripts/play/launch-traffic.mjs 60 --watch dist/review/dec14-chair171/booked.json dist/review/dec14-marketnorth139/dealer.json` to stay at the window for 65 seconds. At Verdant Reach, 12 contacts entered the cone. The nearest hull bound stayed 73.8 m away and the fastest visible ship centre moved 16.75 px per step at 1080p. Compare that with the separate transport test in `tests/port-launch.test.mjs`, which projects 27 points across the hull. The worst step for the first departure fell from 22.4 to 12.5 px. These measurements use simulated frame intervals. A real display can still miss frames.
+
+## The relief hand
+
+[Read Dessa’s message](http://127.0.0.1:8942/carrier-484/review-starts.html?start=dessa) · [Inspect the water rack](http://127.0.0.1:8942/carrier-484/review-starts.html?start=flasks) · [Turn the card](http://127.0.0.1:8942/carrier-484/review-starts.html?start=shiftcard) · [Choose a route](http://127.0.0.1:8942/carrier-484/review-starts.html?start=twonames) · [Read the recorder](http://127.0.0.1:8942/carrier-484/review-starts.html?start=cabfilm) · [Amber Hollow](http://127.0.0.1:8942/carrier-484/review-starts.html?start=splitpay) · [Cedar Hollow](http://127.0.0.1:8942/carrier-484/review-starts.html?start=fileboth)
+
+The pilot starts with friendly standing among the local pirates. Try the full flight first. Accept on the concourse, launch and open Pilot log. Choose Fly to and wait for the craft to stop. Use Inspect in the log or O on the selected contact. Follow the second bearing. Check both sides of the shift card and compare the initials with Read both sides. Try a wrong answer and make sure the card stays open. At either settlement, check the letter, money, reputation and the new notebook entry after restoring the pilot.
+
+Use `node scripts/play/relief-hand.mjs dist/review/dessa-new private` and a separate fresh output folder with `public`. Each leg uses the flight controller with rendering suppressed and reloads the pilot between stops. In the private run, watch the shared exit at Amber Hollow. A departing civilian should wait for a pilot already on final approach. If the departure was cleared first, the returning pilot should yield outside the exit and resume automatically.
+
+## Beryl Works shift board
+
+[Lower rail from the upper berth](http://127.0.0.1:8942/carrier-484/review-starts.html?start=railwatch&timing=1) · [Outbound scan](http://127.0.0.1:8942/carrier-484/review-starts.html?start=beryl) · [Along the lamps](http://127.0.0.1:8942/carrier-484/review-starts.html?start=onshift) · [Arrival](http://127.0.0.1:8942/carrier-484/review-starts.html?start=railin) · [Return scan](http://127.0.0.1:8942/carrier-484/review-starts.html?start=returnore) · [Signatures](http://127.0.0.1:8942/carrier-484/review-starts.html?start=orebills)
+
+Select the highlighted pilot. On the rail, watch for five seconds until Salt Bird releases. The engine bells stay cold while the ship backs out, then the hull turns and accelerates clear of the gallery. Look for a one-frame flip, an abrupt change of speed or any hull or plume crossing the camera. Check on a landscape phone too. At Amber Hollow compare the first play of the departure with a warm reload.
+
+In the outbound start choose Scan Glass Finch and Join formation. Wait for the water receipt before rejoining with the ore. Compare Pilot log with the ship’s notebook entry. This review pilot starts with positive Outcasts standing to make it easier to watch the transfer. In an ordinary flight the local patrol can attack before the receipt arrives.
+
+Run `node scripts/play/beryl-haulage.mjs dist/review/beryl-check` with an unused output directory. It runs a gallery pilot and a separate free-flight pilot, saves at six points and reloads each file. The script checks cargo, receipts and formation without drawing pixels. Confirm framing, lighting and real frame pacing in the browser.
+
+## Night bread
+
+[Take Kit’s call](http://127.0.0.1:8942/carrier-482/review-starts.html?start=exchange) · [Catch the outbound ship](http://127.0.0.1:8942/carrier-482/review-starts.html?start=lining) · [Meet Eli](http://127.0.0.1:8942/carrier-482/review-starts.html?start=baker) · [First trays](http://127.0.0.1:8942/carrier-482/review-landscape.html?start=firsttrays) · [All four signatures](http://127.0.0.1:8942/carrier-482/review-starts.html?start=fourbills)
+
+1. Select the highlighted pilot. Take the order in **Pilot log**. Close the log and wait for a Longhaul Union transport to clear the door. Open **Night bread** again, scan the carrier and join formation. The outbound link starts just after release.
+2. Let the ship cross into Meridian, follow it to Juniper Reach and wait for the unloading notice. Dock and meet Eli. Buy six sheets from the new delivery and hand them over. Buy four units of Construction Machinery. The rack parts already fill part of your hold.
+3. Take the Red Mesa gate, dock at Verdant Reach and talk to Kit. Deliver the parts and choose a standing breakfast for the night watch or tins for travelers. Check the other cook’s response on your next visit. Try a partial delivery and a reload. With tins, bring two Food Rations to either cook and check the new cargo.
+4. Alternatively stay with the freighter. Scan after each reload and rejoin for Verdant Reach and Cedar Anchor. Compare the four receipts in the notebook. A second ship’s cargo belongs on its own page.
+
+Use fresh output folders. Generate the starting pilot with `node scripts/play/aster-through.mjs south dist/review/exchange-start exchange`. Then run `node scripts/play/meridian-exchange.mjs dist/review/exchange-start/unloaded.json dist/review/exchange-circuit` or `node scripts/play/night-bread.mjs dist/review/exchange-start/unloaded.json dist/review/exchange-kitchen tins`. The latter also accepts `watch`. The start places a commercial group near the first gate. From there the drivers advance the game controllers. They check save restoration along the way. The kitchen run took 534.3 simulated seconds from the first receipt, ending with 7,400 cr from 6,500. Traffic can change the wait.
+
+## Cedar Anchor freight clamps
+
+[Cedar Anchor](http://127.0.0.1:8942/carrier-481/review-starts.html?start=clamps&timing=1) · [Silver Landing concourse](http://127.0.0.1:8942/carrier-481/review-starts.html?start=liftbay&timing=1) · [Verdant Reach](http://127.0.0.1:8942/carrier-481/review-starts.html?start=departures&timing=1)
+
+Choose the highlighted pilot. At Cedar Anchor leave the throttle at zero. Look across the track from where formation flight left you. Watch the jaws open, the bow back away from the coupling and the ship turn under its own power once it clears the station. The main engines should light only as it sets off. The hull should clear the cockpit as it accelerates away. This pilot is the `delivered` checkpoint of the witness trip below. The check measures both ends of the track and 22 seconds of clearance after reloading. It leaves the pilot’s camera and controls alone. The internal bays use a different procedure. Ships turn inside and emerge bow first.
+
+At Silver Landing watch the active ship and the time left on its transit. Try cancelling once. At Verdant Reach give the freighter five seconds to enter the opening before launching. Record any gap along with the location, view and time on the meter. The meter counts calls to finish the world draw. It cannot measure what the display hardware presents.
+
+## A lift of her own
+
+[Meet Mo](http://127.0.0.1:8942/carrier-478/review-starts.html?start=lift) · [Call Pia](http://127.0.0.1:8942/carrier-478/review-landscape.html?start=liftphone) · [Wait for clearance](http://127.0.0.1:8942/carrier-478/review-landscape.html?start=liftqueue&timing=1) · [Scan the return load](http://127.0.0.1:8942/carrier-478/review-starts.html?start=liftship) · [Follow into Aster](http://127.0.0.1:8942/carrier-478/review-starts.html?start=liftgate) · [Compare tallies](http://127.0.0.1:8942/carrier-478/review-starts.html?start=liftexam) · [Recommend a post](http://127.0.0.1:8942/carrier-478/review-starts.html?start=liftchoice)
+
+Choose the highlighted pilot. The first save follows a signed delivery of 79 units of machinery. Mo wants proof of what his daughter put back on the same ship. Take the book, ask Pia about both jobs and check the Pilot log. If you lose the carrier, ask Mo to wait for another ship. The conversation should survive the change.
+
+Watch the ship name, direction and progress while queued. The time belongs to the current transit. Cancel, check the station title returns and rejoin. Compare with [Verdant Reach departures](http://127.0.0.1:8942/carrier-478/review-starts.html?start=departures&timing=1). Check the first few seconds, the change of ship, camera clearance, frame gaps, and the cockpit handoff on a desktop and a landscape phone.
+
+In the outbound pilot, expand A lift of her own and scan the carrier. Join formation and stay until it unloads. At Cedar Anchor try the machinery tally first, reload, then identify the 157 units of water. Check for one payment of 1,350 cr. Launch and land at the chosen port to meet Pia on her first shift.
+
+Reproduce with new output folders. Each step saves and reopens the pilot. The flight runs through normal simulation and game controls with drawing disabled.
+
+```sh
+node scripts/play/aster-through.mjs north dist/review/new-north independent
+node scripts/play/lift-test.mjs dist/review/new-north/unloaded.json dist/review/new-lift cedar
+node scripts/play/lift-test.mjs dist/review/new-north/unloaded.json dist/review/new-gantry silver
+```
+
+## Passing traffic at launch
+
+[Verdant Reach](http://127.0.0.1:8942/carrier-477/review-starts.html?start=departures&timing=1) · [Clearance queue](http://127.0.0.1:8942/carrier-477/review-landscape.html?start=clearexit&timing=1) · [Silver Landing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=crossingtraffic&timing=1) · [Slate Landing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=craneflight&timing=1)
+
+Click the highlighted pilot. At Verdant Reach watch the apron for five to six seconds before choosing Launch. Check that passing ships keep moving while you wait for clearance, when the camera switches to the cockpit and when you regain control. On Slate Landing follow April Loom above the corridor. Watch the maximum frame gap in the top corner, especially when a new hull appears.
+
+Run `node scripts/play/launch-traffic.mjs 60 booked.json` on any docked space station save. Supply additional filenames to check other ports. Try 30 and 120 as well. The script looks at every civilian ship inside a conservative viewing cone, even if a window frame hides the ship. It measures repeated positions and the closest camera clearance to a traffic collision sphere. A zero contact count means that only the clearance check exercised that view. Use a real browser for the cost of painting the frames.
+
+The fallback painter has a shorter projection path for untextured metal in full view of the camera. `node --test tests/canvas-patches.test.mjs` compares the exact projected coordinates, per-face colors, depths and order with the general painter at close range, in fog, on overlapping hulls and on a small distant tile. The WebGL path is separate. Check both with the timing overlay, paying attention to the first appearance of each ship.
+
+## Registered freight ships
+
+[Two ships](http://127.0.0.1:8942/carrier-477/review-landscape.html?start=freightplates) · [Through the gate](http://127.0.0.1:8942/carrier-477/review-starts.html?start=beforecargo) · [Two signatures](http://127.0.0.1:8942/carrier-477/review-starts.html?start=twoloads) · [Inspect ship](http://127.0.0.1:8942/carrier-477/review-starts.html?start=shipbill) · [Approach to Silver Landing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=northbound) · [Its receipt](http://127.0.0.1:8942/carrier-477/review-starts.html?start=northbill)
+
+Choose the highlighted pilot. Rotate the two scanned transports. Compare the shoulders and the repairs on the same panels. In flight, look for those details on the same hulls on the far side of the gate. At Silver Landing, try the chart button under Freight watch and check that the helm keeps its orders. In the two-signature log, open Signed waybills and use Inspect ship on each slip. Match the name and received count to the record on the ship. A new scan can change the hold and fittings without changing a signed count.
+
+To repeat both trips use fresh output directories. The script stages the last kilometre before the gate, checks both sides of the passage and reloads saves along the route.
+
+```sh
+node scripts/play/aster-through.mjs south dist/review/new-south double
+node scripts/play/aster-through.mjs north dist/review/new-north independent
+```
+
+[Verdant Reach timing](http://127.0.0.1:8942/carrier-477/review-starts.html?start=departures&timing=1) · [Cockpit departure](http://127.0.0.1:8942/carrier-477/review-landscape.html?start=clearexit&timing=1). Watch the long transport emerge from beside the frame. Check for pauses in inbound traffic when Rook requests clearance. Run `node scripts/play/launch-window.mjs path/to/booked.json` on the payroll save to measure the hull through the actual opening. Check pacing on a real display separately.
+
+## The second seat
+
+[At the counter](http://127.0.0.1:8942/carrier-474/review-landscape.html?start=secondseat) · [Passenger](http://127.0.0.1:8942/carrier-474/review-starts.html?start=passenger) · [Empty ship](http://127.0.0.1:8942/carrier-474/review-starts.html?start=starter) · [Transfer](http://127.0.0.1:8942/carrier-474/review-starts.html?start=capsule) · [Drifting case](http://127.0.0.1:8942/carrier-474/review-starts.html?start=bluecase) · [Night mail](http://127.0.0.1:8942/carrier-474/review-starts.html?start=nightmail) · [Saved](http://127.0.0.1:8942/carrier-474/review-starts.html?start=star) · [Lost](http://127.0.0.1:8942/carrier-474/review-starts.html?start=cuff)
+
+Click the highlighted pilot. The court has cleared a driver you brought in. The ship is still empty at the last fix.
+
+1. At Quiet Reach offer the driver a chair. Compare the price and the obligation for each job before signing. Kit’s job needs one nanobot. Signing launches Rook.
+2. Listen for the passenger after about 18 seconds in open flight. Ask one question in Pilot log. Open Controls → Nav and plot the recovery course. Check the ship’s name, finish and location against the earlier encounter.
+3. Select Objective and scan within 450 m. Stay in Formation for six seconds within 210 m and below 15 m/s relative speed. In external view watch the capsule run from one ship to the other. Break formation halfway and watch it come back. Rejoin and let the passenger restart the ship.
+4. After the warning, select the blue case and tractor within 1,500 m. Save while the beam is pulling. The case fits in the seat locker even with a full hold. Alternatively hail the driver within 900 m to leave it, or let a minute pass. Rejoin formation, follow the driver through traffic, then dock after them. Check the payment and speak to Nessa or Kit. Find Ora at Quiet Reach to hear what became of the punch.
+5. Check the counter and log on a landscape phone. The controls for both jobs and both questions should remain reachable. The motion of the capsule, its endpoints and the release of the blue case need a live visual review.
+
+Use a fresh output directory and a Quiet Reach save with the corresponding live posting. These examples use local starting pilots. The driver also tests a rejected receipt and reloads the pilot at each checkpoint.
+
+```sh
+node scripts/play/return-half.mjs dist/review/dec14-duet229/home.json new-kitchen-run dora kitchen take
+node scripts/play/return-half.mjs dist/review/dec14-mail237/pell250.json new-mail-run pell line timeout
+```
+
+Use `leave` instead of `timeout` to test the deliberate hail. To create a new posting save, visit the bar from another room until Dora or Pell has the prisoner job, then save the pilot before asking about the pouch.
+
+## The return half
+
+[Dora’s offer](http://127.0.0.1:8942/carrier-471/review-landscape.html?start=mailcheck) · [Three receipts](http://127.0.0.1:8942/carrier-471/review-starts.html?start=stub) · [Delivery](http://127.0.0.1:8942/carrier-471/review-starts.html?start=casefile) · [Court verdict](http://127.0.0.1:8942/carrier-471/review-landscape.html?start=witness)
+
+1. Ask Ora about the pouch before taking Dora’s job. Check that her stub and the signature button are both reachable in landscape. Signing launches the ship. Plot the custody course in Controls → Nav, then read the departure buoy within 700 m.
+2. In Pilot log, pick the guard’s receipt matching **both** the car number and the weight. Close the log, use Nav again, approach Tomas and hail him within 700 m. A wrong answer closes the conversation and leaves the original warrant open. An accurate one gets his cooperation. Check that the contact action changes to **Send receipt** when ready.
+3. Tractor the live capsule before oxygen runs out. Plot the custody course and dock at Quiet Reach. The 3,050 credits should arrive once, after the desk acknowledges the transfer. Find Dora in the bar and the receipt in Pilot log.
+4. Leave and immediately dock again. The court should still be waiting. Visit Verdant Reach, then return to Quiet Reach and check the verdict with Dora. Compare what Ora remembers when she’s on shift.
+
+For a repeatable simulation, use the home save from the private table and shuttle recording in `scripts/play/second-part.mjs`. Run `node scripts/play/return-half.mjs home.json fresh-output-folder`. It saves the original offer, both sides of the scan, the chosen slip, contact, capsule, passenger, payment and three stages of the hearing. It branches from the actual contact save to check the wrong receipt. Rendering is disabled in this run.
+
+## The second part
+
+[First lesson](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=lesson) · [Wrong note](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=waltz) · [Kit’s two takes](http://127.0.0.1:8942/carrier-469/review-starts.html?start=takes) · [The answering knock](http://127.0.0.1:8942/carrier-469/review-starts.html?start=duet) · [Between decks](http://127.0.0.1:8942/carrier-469/review-starts.html?start=boots)
+
+Select the highlighted temporary pilot. The lesson and lift examples follow the band supper. The wrong note and shuttle duet follow the private supper.
+
+1. At Nessa’s tea urn, press **Hear the tune**. Match the highlighted note using the push or pull row. Check that the strip, keys and feedback fit together at 667 × 275, including the sharp sign. Try again muted. Undo and Start over should keep the keys in place. Leave during a mistake and return through Continue. The three correct notes should still be marked.
+2. At Kit’s counter, hear both tempos. Neither preview should commit a choice. Keep one and fly the spool down to Quiet Reach. The solo starts with one knock. Recording the duet adds the answering knock and Nessa’s low part. Check for clicks or a note continuing after you leave.
+3. After another landing, listen for the duet in its new home. The lift plays it at Verdant Reach Station and the shuttle plays it at Quiet Reach. The comments about the crews should appear only after that landing. A terminal or save reload should leave the room quiet.
+
+The simulation driver used a Free Flight pilot at Verdant Reach with no previous supper booking. It flies the launch, route and final approach in 50 ms steps and resumes each checkpoint through the pilot slot. The lift run reached the next visit at 71 simulated seconds and the shuttle run at 88. These times omit reading and playing the music. Check real sound, frame timing and touch separately.
+
+```sh
+node scripts/play/second-part.mjs dist/review/dec14-detoursouth158/counter.json dist/review/new-lift music lift
+node scripts/play/second-part.mjs dist/review/dec14-detoursouth158/counter.json dist/review/new-shuttle private car
+```
+
+## Quiet Reach shuttle
+
+[Watch the surface flight](http://127.0.0.1:8942/carrier-468/review-landscape.html?start=skyline&timing=1). Select the highlighted test pilot. The shuttle starts near the center and flies left. Check both edges in landscape. It should disappear beyond the window, with an empty interval before the next pass. The timing readout should follow browser ticks during the pass and drop to the background cadence between flights.
+
+## Verdant Reach departures
+
+[Watch departures](http://127.0.0.1:8942/carrier-474/review-starts.html?start=departures) · [Launch behind the freighter](http://127.0.0.1:8942/carrier-474/review-landscape.html?start=clearexit)
+
+Select the highlighted pilot in each review. Both use the same save from **Friday’s pay**. Reload to start again. To rebuild, use the booked checkpoint from `scripts/play/spare-chair.mjs --payroll` with the `apron` or `launch` action in `scripts/play/review-starts.mjs`.
+
+1. Watch the edge of the window. At about two seconds the transport comes into view, clears the door, turns and slows to wait for its escort. Stay for a minute to watch arrivals and another launch. Look for a visible hull at spawn, a sudden change of heading, stuttering or two crews parking on top of each other.
+2. Launch from the same save. The first transport has the rail for about three seconds. Watch from the cockpit as it moves off the centerline. Keep an eye on the inbound transport and escort as well. They should keep moving through the wait and the cockpit launch. The exit should remain clear when steering returns at about eight seconds.
+3. Repeat on a wide phone in landscape and a desktop. On a 32:9 monitor watch the stern on arrival. It should vanish behind the side of the window before docking. The drive should dim as the ship settles, stay dark while queued, then flare on departure. Check actual frame pacing at full resolution. The simulation checks in `tests/port-launch.test.mjs` cover the projected hull, drawing cadence, turns, braking and separation. They cannot measure presentation time on a device.
+
+Run `node scripts/play/launch-window.mjs dist/review/dec14-chair171/booked.json` with ImageMagick available. This samples the first eight seconds of the leading ship’s projected hull through the transparent area of the actual hangar painting. The first visible pixels should enter at the side. In the booked replay, the largest silhouette occupied 4.0% of the opening on 16:9, 3.6% and 4.1% on the two landscape phone shapes and 5.8% on 32:9. Including the drive ribbons gave the same rounded peaks. The closest sampled exhaust section cleared the camera by 177 m. The check excludes glow and foreground equipment.
+
+Check the rail exit at three seconds. At 60 Hz, adding 180 steps used to miss the end by a tiny fraction and draw the same exit pose twice. Arrivals also lost a step on requesting a berth. The regression covers both a clear and occupied corridor and five display rates. To check a longer sequence, replay the booked pilot for 100 seconds at 60 Hz. Compare the distance moved per step divided by the elapsed time with the speed at the end of the step. A vessel that repeats its position at 35 m/s is a bug. A small difference under acceleration is expected.
+
+For a hitch, use [departures with timing](http://127.0.0.1:8942/carrier-474/review-starts.html?start=departures&timing=1). The readout counts browser animation callbacks (“ticks”) and how many of them completed a main scene draw each second. It also shows the longest gap between draws. If ticks are steady but draws lag, check the scene's redraw schedule. If both drop together, profile the frame. GPU presentation and monitor refresh are outside this measurement. Omit `&timing=1` for an unobstructed view.
+
+## Windfall at the gate
+
+[Hail Iven](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=hailing) · [Main lane down](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=redlight) · [Shuttle diversion](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=shuttle) · [Lost contact](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=straggler) · [One minute at the gate](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=slot) · [Missed clearance](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=missed) · [The mail story](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=mailboat)
+
+Choose the highlighted temporary pilot on this Mac. The log pauses the clock. Return to the cockpit to see traffic move.
+
+1. Use **Hail Iven** or target Windfall and press P. Listen for the copper drums. Check Radio recordings in the log, then scan and join. After assembly, call again to hear about a sack of mail. Check the end of Miri’s letter and look for Iven back at Kit’s counter.
+2. Try the fault twice. Wait in formation as the repair count falls, then reload the review and choose **Take the diversion**. The first route should take the long gate lane directly. The second should circle the sheds via the shuttle lane first. Try Continue at the hold and on the shuttle.
+3. At **Lost contact**, choose **Meet at Meridian gate**. It should plot a course without engaging a jump. Windfall should only appear on the scanner once in range. At the gate the one-minute timer starts when Iven reaches his waiting position. Join formation and close the gap. He should resume his approach and lead the crossing.
+4. Let the full minute elapse in flight. Iven should take the gate alone. From **Missed clearance**, plot the gate course and request docking to follow. The manifest, sealed case and freight credit should each survive once.
+
+Use `node scripts/play/spare-chair.mjs <counter.json> <new-directory> --payroll` plus one flag below. Only the two repair tests introduce a staged lane fault. All four use the real flight and docking controllers, skip approach films and save and reload at checkpoints.
+
+| Flag | First leg | Signed at Juniper Reach | Back at Miri’s desk |
+| --- | --- | ---: | ---: |
+| `--repair` | Wait at assembly | 212 s | 613.5 s |
+| `--divert` | Take the shuttle | 232.5 s | 633.5 s |
+| `--catch-up` | Rejoin at the gate | 224.5 s | 626 s |
+| `--miss` | Follow on a separate clearance | 254 s | 680 s |
+
+The December 14 timings are simulated seconds from the Verdant Reach pilot. Test on a phone before signing off touch size, scrolling, cockpit sightlines or voice mixing.
+
+## Friday’s pay
+
+[Book a courier job](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=friday) · [Loading tender](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=lighter) · [Rendezvous](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=meeting) · [Freight relay](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=freightrelay) · [Merrit’s desk](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=register) · [Miri’s letter](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=letter)
+
+Choose the highlighted temporary pilot on this Mac. A tug crew paid twice for the same load. Prove which entry to reverse and deliver the correction before taking Miri’s tag home.
+
+1. Choose **Review Friday’s pay** and accept the 2,650 cr dispatch with one free cargo unit. Use **Go To** on the loading tender. Hail with P within 700 m, wait for release and tractor the case with Shift+B. Windfall should launch only when you have the case.
+2. Open **Pilot log** and choose **Fly to rendezvous**. Once Windfall has cleared the doors, reopen the log to scan and join. Stay with Iven to Juniper Reach. After he unloads, use **Plot relay course**, scan the relay with O within 520 m, then use **Plot Juniper Reach course** and request docking.
+3. In Dispatch, call Merrit Fenn. Keep the first weighing and the unrelated charge. Try each wrong entry and verify the balance stays at 6,500 cr. This pilot’s duplicate is 02:32 · F-4132. Cancelling it once should bring the balance to 9,150 cr. Continue and check that the register stays closed.
+4. At the concourse find the drum with six trays of twelve and three loose parts. Choose a home for the chair. The scan brings the balance to 10,150 cr. Return to Verdant Reach and give Miri the tag. Check her letter for both outcomes.
+
+For a separate run, [arrive before Iven](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=firstin) or [catch him in the lane](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=pullingup). Stay on the concourse. Watch the gate estimate change to the distance from Juniper Reach and then the berth status. The three slips should appear without relaunching. This pilot earns 800 cr for the unscanned run.
+
+Run `node scripts/play/spare-chair.mjs <counter.json> <empty-directory> --payroll` or use `--ahead` with a separate directory. Both start at the Verdant Reach landing below. On December 14 the courier round trip took 584.5 simulated seconds. The independent pilot docked at 134 seconds, got the slip at 189 and returned home at 300.5. The simulation skips the approach film. Check the cockpit, the register and the live board separately in a browser.
+
+## The spare chair
+
+[Book with Miri](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=chair) · [Join Windfall](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=windfall) · [Match a slip](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=trays) · [Return the tag](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=returntag)
+
+Choose the highlighted temporary pilot on this Mac. Miri needs to trace an unmarked chair travelling with a consignment of relay parts. The goal is to match the shipment to one of three slips, decide where the chair belongs and bring the tag back.
+
+1. At Verdant Reach, book with Miri and launch. Give the next ship about ten seconds to clear the doors. In **Pilot log**, scan Windfall and join formation. The second start puts you here.
+2. Keep formation through the Meridian gate. Request a separate berth at Juniper Reach when Iven turns in. If you get inside first, wait on the concourse. Check that the slips appear when he docks.
+3. On the third pilot, count twelve per tray plus loose parts. Try a wrong slip. Check the balance stays at 6,500 cr and the count and all three controls remain visible. Pick the matching slip, then choose a home for the chair. The balance should rise to 7,500 cr. An unscanned shipment earns 800 cr instead.
+4. Launch and use the chart shortcut in **Pilot log** to take the Red Mesa gate. Open the log again for Verdant Reach. Hand Miri the tag, read her letter and look for it again after Continue. Check the small details with Alec at the watch house and with Iven or Miri at the counter when they are present.
+
+The December 14 flight used a Verdant Reach landing from the Red Mesa shortcut. Run `node scripts/play/spare-chair.mjs <counter.json> <empty-directory>` to generate the checkpoints from a new flight. The run reloads the pilot through formation, two lanes, the crossing, Receiving, the choice and the return.
+
+The first desktop Chrome check at 667 × 275 showed the market card pushing the slips off screen. The revised desk puts the story first and keeps the choices in one row on short screens. The final visual and touch checks remain open. Run the following in a fresh browser environment.
+
+```sh
+CHAIR_PILOT=dist/review/dec14-chair171/receiving.json ROOK_PHONE=1 ROOK_TOUCH=1 TAP=1 \
+  node scripts/play-driver.mjs --scenario scripts/play/chair-slips.mjs --width 667 --height 275
+```
+
+## Through freight from Aster
+
+[Follow the freighter](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=convoy) · [Leave the gate](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=freight) · [Watch the doors](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=unload) · [Take the southern route](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=redmesa)
+
+Choose the highlighted temporary pilot. The goal is to follow a working transport to its delivery berth. Keep Formation engaged. Watch the carrier and escort clear Aster, then look for the same ships ahead when the tunnel clears. Check the manifest again. The cargo and hull condition should carry over and the destination should change to the receiving station. Once the transport requests its berth, watch it turn into the doors. Its delivery appears in the log when it docks. Request your own clearance if you want to land.
+
+[Ride with two freighters](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=double) · [Check the second delivery](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=queue)
+
+The two transports should approach in file, turn successively and receive separate entries in the pilot log. The rear ship may still be en route when the first unloads. A trade lane outage releases both the carrier and the pilot. The remaining repair time should survive Continue.
+
+Repeat with a manual break during the approach and a different destination selected in the receiving tunnel. Neither should pull you back into formation. Try a direct half turn with a thumb on the throttle on each phone.
+
+### Freight watch
+
+[They left without you](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=watch) · [Catch a delivery in Red Mesa](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=inbound) · [Freight just landed](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=wharf)
+
+Choose the highlighted pilot in the first link. In the pilot log, look for Prism Instruments transport 32–1, carrying 79 units of Construction Machinery. Use **Show on chart** to find the Four Winds gate. Choose your own course. On the other side, open the log again for the destination. The second pilot has already made an independent crossing into Red Mesa. The third pilot can check what actually arrived and locate the station.
+
+Scan a ship before departure to see its manifest. Repeat without a scan and check that the log reveals no cargo on the way. The latest scanned group on each route remains on file after six minutes of active traffic. A very late arrival can find a signed waybill after the station has closed the lot.
+
+### Take another route
+
+[Connect in Lens Reach](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=detour) · [Check a signed waybill](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=signed) · [Reach Red Mesa by hole](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=hole)
+
+From Lens Reach, select **Show on chart** in Freight watch. Request docking clearance at the Four Winds gate. Watch your hull on the way. If the freighter beat you to Silver Landing, expand **Signed waybills** below the notebook controls. Check for 79 scanned and 79 received. Dock to check the dealer's remaining stock. The second start skips the flight. The third pilot reaches Red Mesa while the shipment is still in transit from the Aster gate. The freighter is 23.6 km from your exit in this save. Check for the delivery notice before docking at Verdant Reach.
+
+The detour script starts with a purchased jump hole fix. It follows regular chart orders and uses the pilot’s own batteries and nanobots when damaged. It saves and reloads the first occurrence of each phase through the counter visit. Local traffic and hostile encounters can change the outcome.
+
+Checked build ffe3aae7f254247c in desktop Chrome. The initial log hid the chart action on a 667 × 275 screen. The revised card comes first, places the control beside the manifest and recovers the carrier name from the ship record. **Show on chart** selected the Four Winds gate. On the same short screen, the station now shows the receiving button beside its explanation. The market shows the carrier, price, quantity and purchase button above the model. Buying one dropped the count from 79 to 78, reduced credits from 6,500 to 6,400 and put one unit in the hold. Those values remained at 844 × 390. Recheck touch targets and cutouts on physical devices.
+
+On December 14, desktop Chrome at 667 × 275 opened **Signed waybills** in review 127b604f3538f94f. Silver Landing Station listed Prism Instruments transport 32–1 with 79 scanned and 79 received. The same log offered **Show on chart** for the live lot. The route simulations reached the market after 473.5 seconds via Lens Reach and 221.5 via the Red Mesa hole. These times start at the Aster departure.
+
+### Leave and return
+
+[Turn back at Aster](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=away) · [Catch the same ship](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=again) · [Check the Silver Landing queue](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=busy)
+
+The first pilot saw Prism Instruments transport 32–1 in Red Mesa, then left. Open **Last seen** in Freight watch and chart the Red Mesa gate. Request clearance. In the second save you have just come back. The same hull is carrying 79 units of Construction Machinery. Follow it to Verdant Reach, then check that **Signed waybills** has one entry. In the third save, the ship docked in Four Winds before you got back. Fourteen ships share that run. Check the separate approach and departure clearances and verify the dealer has received the machinery only once.
+
+The revisit check starts inside the receiving tunnel. It cancels the plotted arrival order, takes the gate to Aster and immediately requests its own crossing back. On the northern flight the pilot returned at 53 simulated seconds to find a signed count. In the south the pilot returned at 54 seconds and saw the signature at 148. Times run from the first tunnel. Both runs saved and reloaded during the initial arrival, while away, upon returning and after receipt.
+
+In build 461, desktop Chrome in a 667 × 275 frame showed Prism Instruments transport 32–1 and its 79 units in **Last seen**. **Show on chart** selected the Red Mesa jump gate. All 49 temporary pilots loaded in the simulation checks. Repeat on a physical phone before assessing touch accuracy or load times.
+
+### The return load
+
+[At the receiving desk](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=desk) · [After buying one unit](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=purchase)
+
+Try the trade first. At Silver Landing, select **Construction Machinery** under **Just off the freighter** on the concourse. Check the name of the carrier and inspect the lot. Opening the quote should leave all 79 units of Construction Machinery on the counter. Buy one for 100 credits and use Continue. Expect 78 left, one in the hold and 6,400 credits. The second pilot has already made that purchase at Verdant Reach. Launch and land again to check that the dealer released the remaining stock.
+
+[Watch the relaunch](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=load) · [Return in formation](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=homebound) · [Ride into Aster](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=consignment)
+
+For the other branch stay in space. Watch for the same transport after its 24 seconds at the berth. Scan again to see what the station put aboard. Select the lead and choose **Formation** as the convoy gathers clear of the doors. Follow it through the gate and down the Aster lane. A second entry in the log should appear when the new load reaches the freeport. Try breaking off before gate clearance. An escort still fighting far behind should not pull the pilot away from the gate.
+
+To reproduce the simulation, use fresh output directories.
+
+```sh
+node scripts/play/aster-through.mjs north dist/review/independent-north independent
+node scripts/play/aster-through.mjs south dist/review/independent-south independent
+node scripts/play/aster-revisit.mjs dist/review/independent-north/in.json dist/review/revisit-north
+node scripts/play/aster-revisit.mjs dist/review/independent-south/in.json dist/review/revisit-south
+node scripts/play/aster-detour.mjs dist/review/independent-north/departed.json dist/review/detour-north
+node scripts/play/aster-detour.mjs dist/review/independent-south/departed.json dist/review/detour-south
+node scripts/play/aster-through.mjs north dist/review/through-north
+node scripts/play/aster-through.mjs south dist/review/through-south
+node scripts/play/aster-through.mjs north dist/review/paired-north double
+node scripts/play/aster-through.mjs south dist/review/paired-south double
+node scripts/play/aster-return.mjs dist/review/paired-north/unloaded.json dist/review/market-north market
+node scripts/play/aster-return.mjs dist/review/paired-south/unloaded.json dist/review/market-south market
+node scripts/play/aster-return.mjs dist/review/paired-north/unloaded.json dist/review/home-north formation
+node scripts/play/aster-return.mjs dist/review/paired-south/unloaded.json dist/review/home-south formation
+```
+
+The script places the group 1.2 km from the Aster gate and runs the normal flight loop. The independent pilot waits for both ships to leave, requests separate clearance and selects a local route to the station in the arrival tunnel. The other runs choose Formation. It exports and reloads the first save in each phase. The northern test reached Silver Landing via the Four Winds trade lane in 118 simulated seconds. The southern test took 223.5 seconds to reach Verdant Reach under cruise power in Red Mesa. With two freighters, the second delivery registered at 135 and 249.5 simulated seconds respectively. Starting from those deliveries, the return took another 239.5 seconds from Silver Landing and 324 seconds from Verdant Reach. Traffic and engagements can change these timings. The flight timings are simulation checks. The port approaches still need visual review and physical touch checks.
+
+## The return from Donryu
+
+[Landscape repair bay on this Mac](http://127.0.0.1:8942/coils-439/landscape.html) · [Return flight](http://127.0.0.1:8942/coils-439/review-starts.html?start=restart) · [Repairs](http://127.0.0.1:8942/coils-439/review-starts.html?start=repair) · [Equipment locker](http://127.0.0.1:8942/coils-439/review-starts.html?start=locker)
+
+Select the highlighted temporary pilot. The return starts just after a generator failure. Check the warning, open Cargo and examine both units. The equipped Lookout II has failed. Its Lookout I spare should read 100%. The ship has an active course to Crimson Gate.
+
+To reproduce, run `node scripts/play/donryu-return.mjs dist/review/donryu-local` in the repo with a fresh output directory. The script stages a Free Flight pilot with a bought generator at 0.2% integrity inside the cloud. It flies 120 simulation steps per second, saves after the first pulse, reloads the pilot, follows the helm to the liner and skips the final berth animation. It writes four importable saves. Use `dock.json` to compare both service choices.
+
+1. At 667 × 275 the first version opened on station menus and hid the hull. The revised bay shows the Waylark, orbit controls, marker, hull and projector readings and the generator charge of 516 credits. **Station menu** and **Back to repairs** should keep the same pilot.
+2. The paid repair should leave 9,764 credits. Hull stays at 79%, the marker moves to the 95% thruster and the generator returns to service.
+3. Load the docked pilot again. Scroll the list down to **Fit spare · free**. The wallet should still show 10,280 credits and the old generator should read **Locker · Offline**. The flight field is now rated at 90 points.
+
+Checked both payment paths in desktop Chrome with a 667 × 275 game viewport. Repeat with touch on the physical phones. The flight test stages severe prior wear to make the fault reproducible. An ordinary new generator survives this crossing.
+
+## A buyer in Heartwater
+
+[Try the three landscape sizes on this Mac](http://127.0.0.1:8942/bids-435/landscape.html) · [Compare buyers](http://127.0.0.1:8942/bids-435/review-starts.html?start=market) · [Resume on the receiving side](http://127.0.0.1:8942/bids-435/review-starts.html?start=flight) · [Read the receipt](http://127.0.0.1:8942/bids-435/review-starts.html?start=paid)
+
+Choose the highlighted pilot. The review uses temporary saves. In desktop Chrome at 667 × 275 the first layout left room for one complete bid. Moving the sort buttons alongside the price gave two complete bids with 44 px controls. Clicking Quiet Landing on the second row and switching to 844 × 390 kept the buyer. The desktop frame tests layout. For touch, run the scenario below against a fresh build and repeat on hardware.
+
+```sh
+ROOK_PHONE=1 TAP=1 node scripts/play-driver.mjs --scenario scripts/play/trade-bids.mjs --width 667 --height 375 --output dist/review/phone-market
+```
+
+The test stages a Free Flight pilot at Slate Landing with Hoshin and Heartwater surveyed. Buy six Optical Chips for 480 credits and use the pilot log once on each side. Expect 672 credits on delivery and 12,192 in the wallet. The separate receiving-side start has a saved docking order. Turn upright before the tunnel ends. Nothing should advance. Return to landscape and either cancel before release or let the ship take two lanes to the orbital ring. Reopen the log after the sale. The two legs and receipt passed in the 120 Hz simulation with the launch and final approach skipped. The full touch run is outstanding.
+
+## Wick Sound on a phone
+
+[Launch](http://127.0.0.1:8942/wick-7ba1/review-starts.html?start=launch) · [Begin at the light table](http://127.0.0.1:8942/wick-7ba1/review-starts.html?start=darkroom) · [Compare live captures on this Mac](http://127.0.0.1:8942/wick-7ba1/bay.html)
+
+The pressure bay uses the lab apron and Wick observation gallery paintings for the overhead ribs, worn service panels, copper pipes and caged red lamps. The bay belongs to the same physical piece of station during docking, departure and breakup. The Dapple Mare is already outside. Keep the threshold centred on the launch heading. Check the darkroom sightline above the roof and the view aft when reversing into the bay. The model still needs visual review against the paintings.
+
+On December 14, Ink78 repeated the field comparison from Ink72 through the alarm. Watch956–959 on 7ba1541a24dc64fb checked the Waylark on desktop WebGL, 844 × 390 and 667 × 375 phone WebGL and phone Canvas. At 275 px available height both controls stayed at least 44 px tall, the hull cleared the briefing and rotating upright held the launch clock until reverse landscape. All seven contacts remained after launch. The formation tests sweep all 38 playable hull models through the opening and check roof, sides and porthole clearance. Watch960 opened all three temporary starts and verified ordinary saves were untouched.
+
+The first landscape start revealed the print over Senet’s subtitle. After the stylesheet correction, Watch962–964 touched the print, compared the stone, used the receiver and reached the deck. Watch962 took the ladder account at 667 × 375. Watch963 and 964 opened Kez’s half-ticket at 844 × 390 and 1440 × 900. Both phone runs turned upright and back with 275 px available. The picture and controls share a 900 × 506 frame, with text in a separate column. These checks used Chrome emulation. Physical phones remain open.
+
+With the play driver copied into the build as below, set GLASS to a campaign-driver --wick-glass output directory.
+
+```sh
+AMBER_PILOT="$GLASS/checkpoints/bench.json" ROOK_PHONE=1 TAP=1 \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/wick-room.mjs --width 667 --height 375 --output "$OUT/glass"
+AMBER_PILOT="$GLASS/checkpoints/apron.json" ROOK_PHONE=1 TAP=1 \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/wick-apron.mjs --width 844 --height 390 --output "$OUT/apron"
+```
+
+## Two bells
+
+Watch935 → Ink70–76 carried the ticket and Voss’s paper question through the Rift, the tally handoff at Golden Anchor, evacuation of eight workers, the darkroom, the perimeter fight, Amber Crossing and the handover to Senet at Tobin’s shop. The earned home-safe export still had both witnesses in the log after fifty entries. An offline run loaded the earned export with the game’s Node harness, selected both chart courses from the pilot log and advanced updateFlight at 120 steps per second, using finishApproach for launch and docking. Ruth gave the home reply when Rook spoke to her at the counter. The DOM and renderer were stubbed. The browser return from this export is still outstanding.
+
+[Play the notebook on this Mac](http://127.0.0.1:8942/bells-4719/review-starts.html?start=bells) · [Desktop](http://127.0.0.1:8942/bells-4719/desktop.png) · [Landscape phone](http://127.0.0.1:8942/bells-4719/phone.png) · [Canvas](http://127.0.0.1:8942/bells-4719/canvas.png)
+
+The notebook example uses a staged auction ending. Watch937 started from an older Greyhaven save with the unfinished bicycle lead added. It took the known jump hole, used two lanes to reach the university, talked to Ruth, reloaded at the counter and played back the two interviews. Watch939 and 940 repeated the arrival with the first bell model. Watch941–943 on 471997aebc98cada checked the revised finish and framing, three buttons, left and paired strikes, and the recorded demonstration on desktop WebGL, phone WebGL and phone Canvas. Watch944 checked all four temporary starts. The phone runs use Chrome emulation.
+
+Watch945 held the phone upright during Ruth’s explanation. The recording paused, then resumed in reverse landscape and triggered the single and double strikes. To repeat, use the play driver copied below, with `AMBER_PILOT="$SHOP/checkpoints/home-safe.json" ROOK_PHONE=1 TAP=1` and `--scenario scripts/play/two-bells-return.mjs --width 844 --height 390 --max-seconds 1250`. Begin with a pilot who asked Ruth about the missing bicycle and flew the excavation. To replay only the notebook set `BELLS_ONLY=1` and start from the resulting answer.json. Keep the output directories separate.
+
+[Compare the two interviews on this Mac](http://127.0.0.1:8942/bells-e1c1/bells.html) · [Play from the concourse](http://127.0.0.1:8942/bells-e1c1/review-starts.html?start=counter) · [Check the tickets](http://127.0.0.1:8942/bells-e1c1/review-starts.html?start=claim)
+
+Start from a chapter five pilot who told Kade to wait. Watch934 and 935 used dec13-ink66/checkpoints/university-bar.json on build e1c1e6ced8babbbf. In each run Arlo heard the alarm. The player checked a wrong ticket, corrected it, gave the ticket to Ruth, joined Kade, interviewed Voss and came back to Ruth before the excavation. All three tickets passed touch checks at their upper and lower edges. Watch936 opened the four review starts in separate temporary storage. Tests in night-class.test.mjs cover reloading at a witness, jobs and funds, early and late replies, and both outcomes after Wick. The later return still needs a continuous flight check.
+
+```sh
+mkdir -p "$SITE/scripts/previews"
+cp scripts/play-driver.mjs "$SITE/scripts/"
+cp scripts/previews/static-server.mjs "$SITE/scripts/previews/"
+AMBER_PILOT="$REVIEW/checkpoints/university-bar.json" ROOK_PHONE=1 TAP=1 VOSS_PATH=pilot \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/two-bells.mjs --width 667 --height 375 --output "$OUT/pilot"
+AMBER_PILOT="$REVIEW/checkpoints/university-bar.json" ROOK_PHONE=1 TAP=1 VOSS_PATH=paper \
+  node "$SITE/scripts/play-driver.mjs" --scenario scripts/play/two-bells.mjs --width 844 --height 390 --output "$OUT/paper"
+```
+
+## The seventh paper
+
+[Review on this Mac](http://127.0.0.1:8942/scholar-92be/class.html) · [Ask Ruth](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=roll) · [Compare the offers](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=choice) · [Radio](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=air) · [Post](http://127.0.0.1:8942/scholar-92be/review-starts.html?start=bag)
+
+Watch917 started with the Slate Crossing receipt from dec13-watch1546. Watch918 used the Lantern Crossing receipt from dec13-watch1547. Both flew home, followed all three leads, flew to Amber Crossing, made a wrong choice on the duty board, corrected it, flew back, spoke to Ruth and replayed the ending after reload. Watch918 also reloaded after stamping the first handover. They took 227 and 254 seconds respectively, using Chrome phone touch emulation, with 6,500 credits intact. The radio and mail flights used game413. They predate the tighter layout and persistent receipt.
+
+To repeat, run these from the repository root with a fresh build, the earlier class exports and unused output directories. The driver reads the displayed duty roster to choose a time or a route. Omitting PAPER_STOPS flies every leg.
+
+```sh
+AMBER_PILOT=dist/review/class-before/receipt.json PAPER_ROUTE=air ROOK_PHONE=1 TAP=1 node scripts/play-driver.mjs --scenario scripts/play/seventh-paper.mjs --width 844 --height 390 --max-seconds 1250 --output dist/review/lesson-air
+AMBER_PILOT=dist/review/class-after/receipt.json PAPER_ROUTE=bag ROOK_PHONE=1 TAP=1 node scripts/play-driver.mjs --scenario scripts/play/seventh-paper.mjs --width 667 --height 375 --max-seconds 1250 --output dist/review/lesson-bag
+```
+
+Watch919 and 920 exposed a stale notification after an immediate reload. Keep the posted time or handover order visible on the concourse. Watch928 checked the four temporary starts on game417, JS 92be4d33c85cf205. Watch929 and 930 revisited the saved stops at 667 × 375 and 844 × 390, checking touch targets, mistakes, delivery and reload. To check only the stops set AMBER_PILOT to the flight’s university.json and PAPER_STOPS to its output directory. Desktop Watch923 used the earlier game415. These are browser checks. Listen separately to the [new recordings](VOICE-PRODUCTION.md#the-seventh-paper).
+
+## Cedar Crossing on a short phone
+
+At the [pit office on this Mac](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=office), open the highlighted pilot. Pick East 23:45 for Evi and West 00:15 for Sol. Check that the warning appears, the clerk refuses to file and neither row moves away. Switch Sol to East 23:55. Keep the selection through both size changes. File and check the instruction to take the brass back to Wynn.
+
+Desktop Chrome in a 667 × 275 frame measured the old card at 395 pixels tall. After a wrong answer the clocks started at y 258 and the warning was off screen. Build 441 measured 191 pixels. Each clock was 93 × 44. After selecting a time the entire filing button, both rows and the warning fit together. The same match survived 667 × 375 and 844 × 390, where the clerk issued the brass. This test used a mouse.
+
+The trial pay button lost its bottom edge at 667 × 275 in build 460. The compact form in 461 retains 44 pixel controls and trims the fieldset and status spacing. With the wrong pair selected, both rosters, warning, trial terms and full disabled button fit together. Correcting Sol’s clock enabled filing and the clerk issued the return instruction. Checked with a mouse in Chrome using game b0bd6a8b6ac6. The full journey from Tobin’s shop and physical touch checks remain open.
+
+For touch, run the separate build’s play driver with `ROOK_PHONE=1 TAP=1 AMBER_PILOT=dist/review/dec14-ink76/checkpoints/home-safe.json`, `--width 667 --height 375 --scenario scripts/play/quay-pair.mjs --max-seconds 1000` and a fresh output directory. The scenario checks the hit areas before scrolling to another control. Repeat with browser bars visible and check the two faces of the brass after turning the phone.
+
+## Landscape phone flight
+
+With a thumb on the midpoint of the Helm slider, turn directly to the opposite landscape side. Lift the old thumb. The lever should stay at half power. Turn back and tap a different power setting. Separately hold the upper detent in cruise and check that a release from the old orientation cannot disengage cruise. `tests/cockpit-throttle.test.mjs` delivers the delayed events even when a browser would cancel the original contact automatically.
+
+In `scripts/play/phone-turn.mjs`, hold a finger over the windshield and turn directly from one landscape side to the other at the same resolution. The grip should release without firing or opening a dialog. The same flip should cancel a live chart pan. Hide the tab, turn upright and return. The rotation prompt should precede the next flight frame. These additional cases have automated input coverage in `tests/phone-layout.test.mjs`. Repeat on both physical phone platforms.
+
+[Turn prompt and flight on this Mac](http://127.0.0.1:8942/phone-deea/) · [Try the build](http://127.0.0.1:8942/flight-deea/)
+
+Add `TURN_FULLSCREEN=1` to the phone-turn scenario below. Watch932 on deeab0d2a49ec63e tapped **Fullscreen landscape** in Chrome phone emulation. Fullscreen opened and the orientation request failed. The prompt stayed up with manual instructions and **Exit fullscreen**. The driver left fullscreen and supplied an actual landscape viewport. Launch, the upright hold, both landscape directions, the five control pages at all three sizes and the courier waybill passed. The mock browser test also covers denied fullscreen, missing support and a successful lock before resize. Check automatic rotation on physical hardware.
+
+[Quiet Hollow clearance on this Mac](http://127.0.0.1:8942/berth-a53c/) · [Ferry first](http://127.0.0.1:8942/berth-a53c/small-queue-2.png) · [Tug next](http://127.0.0.1:8942/berth-a53c/wide-queue-1.png)
+
+Run scripts/play/last-orders.mjs with `ORDER_PILOT=dist/review/dec14-watch892/south.json ROOK_PHONE=1 TAP=1 BERTH_CHECK=1` at 844 × 390 to fly from the second scan. Watch906 flew the full return in 125 seconds. A civilian departed as the Lintel came in. A separate simulation yielded briefly to Civilian flight Three. Neither reproduced Watch892’s 30-second stop at 216 m. The berth entry is 216.7 m from the station center. The windshield range measures the entrance, so the readings differ.
+
+Replace `BERTH_CHECK=1` with `STAGE_QUEUE=1` to test the display on a disposable copy. This places the Lintel 34 m beside the entrance waypoint and queues two visitors using the regular traffic controller. Watch914 and 915 on a53c23ab3796294f used 667 × 375 and 844 × 390. The center radio was occupied. The amber line on the glass named the ferry with two ahead and the tug with one ahead. Rotation held the clock and berth ticket, then docking completed without another command. The amber line disappeared at clearance. Keep these staged runs separate from the free-flying replay.
+
+[Compare the three landscape sizes on this Mac](http://127.0.0.1:8942/phone-a53c/) · [Short Helm](http://127.0.0.1:8942/phone-a53c/short-Helm.png) · [Short Nav](http://127.0.0.1:8942/phone-a53c/short-Nav.png)
+
+Watch907 exposed a throttle that looked full size but lost its top and bottom edges when only 275 px of height remained. The open console now takes extra height for five rows and reserves the throttle’s whole touch area. Watch909 on 0f6ec3eaaf4890b7 and Watch916 on a53c23ab3796294f repeated the Sable Anchor phone-turn scenario below. It checked the five pages at 844 × 390, 667 × 375 and reverse landscape with 667 × 275 available on a 667 × 375 screen. It hit-tested each key at its center and 21 px either side vertically, moved the throttle and opened the waybill. At 390 × 280 on an upright 390 × 844 screen, the turn prompt still fit and the simulation stayed frozen. These were emulated viewport changes. The real keyboard, browser bars and home gesture still need hardware checks.
+
+[Landscape cockpit on this Mac](http://127.0.0.1:8942/receiver-2394/phone.html) · [Try the cabin recorder](http://127.0.0.1:8942/receiver-2394/review-starts.html?start=receiver). The temporary pilot starts beside Red Ledger with the scan rewound. The flight model runs in real time, so watch the hull in the dust. These private links use the local development server.
+
+With Controls closed, select an unscanned wreck. The center glass should mirror the primary action on the right screen. At 650 m or less tap the amber **Copy cabin track** key. With the projector out, check the backup bearing. With a live courier deadline, the center row prioritizes the action, Controls and the clock. **Controls → Ship → Target schematic** still opens the target view.
+
+Watch891 and 892 flew the campaign Lintel from Watch882/pell.json, one in each direction. The original right-hand key was tappable but tiny. Watch894 restored Watch891/south.json and used the new center key at Gannet Survey. For the additional staged clearance check run `scripts/play/last-orders.mjs` with `CHECK_RECEIVER=1 ROOK_PHONE=1 TAP=1` and `ORDER_PILOT=dist/review/dec14-watch891/south.json` or Watch892/east.json. This check resets a scan on a disposable pilot and adds a projector fault and a courier deadline. It is separate from the flown mission. Watch895 exposed a five-pixel-wide action alongside the timer. Watch896 caught the narrow Controls key at 568 × 320. Watch900–902 checked the revised keys on 568 × 320, 667 × 375 and 844 × 390. Watch903 and 904 checked cockpit and map rotation. Watch905 checked all four temporary pilots.
+
+[Compare the two widths](http://127.0.0.1:8942/console-f196/) · [Helm](http://127.0.0.1:8942/console-f196/wide-Helm.png) · [Nav](http://127.0.0.1:8942/console-f196/small-Nav.png). On f1964582bcbb01b8, Watch801 opened all five pages of Controls and moved the throttle by touch at 667 × 375 and 844 × 390. Previously the bottom row of Nav extended below the glass and the tabs moved as pages changed. The open panel now reserves space for four rows below the selector. With extra job or equipment controls the list still scrolls. The closed instruments keep their original dimensions.
+
+Repeat the phone-turn scenario below with the Sable Anchor save. It checks the top, center and bottom of the projected touch area, a minimum size of 44 × 44 CSS pixels, and the tab strip position on each page. The result covers that pilot’s equipment and orders in Chrome emulation. On hardware also check scrolling with the browser toolbar expanded, the bottom home gesture and both cutout orientations.
+
+[Phone review on this Mac](http://127.0.0.1:8942/phone-81ce/) · [Silent launch and relaunch](http://127.0.0.1:8942/phone-81ce/launch.mp4) · [Courier clock](http://127.0.0.1:8942/phone-81ce/courier.png). The current phone layout is landscape. Earlier portrait records are historical. The two desktop and narrow-screen studies remain the approved lighting references.
+
+On 81ce313a9ddfee85, Watch784 opened the home screen upright in Chrome phone emulation, turned to 844 × 390 and launched from Sable Anchor. Turning upright held launch time. After release, a rotation with a finger down cleared the pending tap, keyboard input and steering. Position, velocity and both simulation clocks held until the 667 × 375 view appeared. A fresh touch on the 108 × 47 sailing clock opened the matching medical waybill. Watch785 recorded 1,077 frames over 37.23 seconds at 844 × 390. The ignition gap peaked at 33 ms. The launch trace covered 482 and 487 presented frames with the sight and bearings gated until the label pass.
+
+Use a separate build and fresh output directories. Run the play driver with `ROOK_PHONE=1` and `AMBER_PILOT=dist/review/dec12-watch463/sable.json`. Use `--scenario scripts/play/phone-turn.mjs --width 390 --height 844` for rotation. Use `RELAUNCH=1` and `--scenario scripts/play/record-launch.mjs --width 844 --height 390` for the film. The gallery run at dist/review/dec14-phones783 includes all 16 mobile recipes from scripts/previews/scenes.mjs. Old URL slugs are preserved so existing links resolve. The first run exposed a side-screen clock in landscape. Moving it into the touch row on the center instrument cleared the clock check.
+
+The 215 targeted tests passed, including two local media tests rerun with a loopback listener. Test physical iOS and Android phones in both landscape directions, with and without rotation lock. Check audio continuation, a held touch, motion centering, safe-area insets and the sight through a second launch.
+
+## The pressure cases
+
+[Inspect the two latches](http://127.0.0.1:8942/alder-efa2/#latches) · [See the upper rails in shade](http://127.0.0.1:8942/alder-efa2/#upper). Repeat the bridge procedure below with Watch836, Watch851 and Watch850 in that order. Both new takes use efa22fb1fb30e8e2. Watch852 checked the 13 comparisons, slider, Canvas switch and image bounds at 667 × 375. Watch844 started at Watch823/hold-6-true-3.json with RELOAD_BERTH=1 and RELAUNCH=1. Rook arrived and left again, retaining all three ships’ paint across the queue reload.
+
+Before this pass the replacement traffic ship had a different notebook identity and paint. The old test returned 47,119 for Alder at the berth in place of the original 51,114. Check the mission identity as well as the paint for Alder, Iona and Kade. Flight tests use each actual saved finish. The example values belong to this specific crossing.
+
+Watch843 showed a conduit from the generic texture crossing a latch and too much wear across the white lettering. Watch845 reduced the lettering wear. Watch846 suppressed the conduit. Watch848 exposed strong grain in Canvas. The final software pass uses one shared 256-square enamel tile with nine filtered levels. WebGL uses the hull finish and the case geometry to vary streaks and roughness around locks and seals. Canvas uses the same catch positions, chipped edges and wear tags with simpler shading. Final samples at 1600 × 1000 were 59.9 and 39.9 frames per second on this M2 Max. Check slow motion in flight on lower-end hardware before extending the material.
+
+## The bridge after the depot
+
+[Shaded side](http://127.0.0.1:8942/alder-f53a/#wheelhouse) · [Sunward](http://127.0.0.1:8942/alder-f53a/#sunward) · [Cabin detail](http://127.0.0.1:8942/alder-f53a/#glass) · [Roof](http://127.0.0.1:8942/alder-f53a/#bow) · [Door](http://127.0.0.1:8942/alder-f53a/#latches). These captures use Watch818/clear.json, the surviving carrier at 10.65 hull. The original fight and the resumed formation gave almost the same heading. Compare opposite sides of the bridge to see a real change in illumination. The earlier renderer ran its hull material through the panes. Check the metal stops at the frames, the little red tug remains on the hull and both roof mounts sit behind the service cover.
+
+Run scripts/play/alder-hull.mjs with FREIGHT_HOME=1 and AMBER_PILOT set to that save at 1600 × 1000. Capture an earlier WebGL build, current WebGL, then current Canvas. Watch836 used bf5df1eb283411d9. Watch835 and Watch837 used f53a487cfebe8094. Run `node scripts/compare-alder.mjs BEFORE CURRENT CANVAS --home NEW_DIRECTORY`. The comparison checks build identities, pilot, paint, hull and the failed drive. Use ALDER_REVIEW set to the served directory and FREIGHT_HOME=1 with scripts/play/check-alder.mjs. The original four-flight comparison below still covers the explosion.
+
+The final meshes use 13,150 and 9,376 triangles. WebGL shows a reflected sky and a shader approximation of instruments and rails at two depths. Canvas uses the recessed windows, grazing highlights and sill lamps. Neither has a crewed interior. Watch838–841 checked the gallery on desktop and in landscape. Watch842 repeated phone-turn in the game. The 95 focused tests passed. The case rows retain distinct wear regions, but the clean paint and even edges still need more variation against assets/art/contact-hauler.webp. That artwork depicts a related hauler. Keep Alder’s two banks, fittings, pressure outlets and family painting.
+
+## Alder’s two drives
+
+[The two drives](http://127.0.0.1:8942/alder-81ce/#drives) · [After the hit](http://127.0.0.1:8942/alder-81ce/#disabled) · [Port coolant](http://127.0.0.1:8942/alder-81ce/#quarters) · [Dorsal machinery](http://127.0.0.1:8942/alder-81ce/#deck). Repeat the procedure below with the updated driver. It takes an immediate stern picture, waits for the port drive to fail and lets the blast clear before returning to that exact camera. The old bulkhead covered both throats. The new shell stops forward of the engine. Each heated surface expands with power and goes out independently.
+
+Watch787 is the previous build. Watch786, 789 and 788 used 81ce313a9ddfee85. The review check exercised all 16 views at 1440 × 900 and 844 × 390 in Watch791 and 792. The new WebGL hull uses 12,422 triangles and 95 wear regions. Canvas uses 9,088 and 79. The M2 Max stern-quarter sample was 60.3 fps in WebGL. Canvas improved from 21.5 to 24.2 fps at 1600 × 1000 but still warned. The optimized loop preserves sampled pixel colors and depth in the deck regression. Watch779’s CPU profile points first to the triangle routine and then to local traffic route planning. Keep the resolution and occlusion tests intact when profiling further.
+
+The 345 focused flight, story, model and software rendering tests passed. The QA flyby uses an earned Watch605 fight-4--3.json with scripts/play/alder-flyby.mjs at 1440 × 900. It breaks formation, turns toward Alder and strafes to port using keyboard input when pressure drops. Watch772 showed the release in the windshield at 93 m. [Watch790](http://127.0.0.1:8942/alder-81ce/pass.png) confirmed it on 81ce313a9ddfee85 with the Waylark travelling at 65 m/s. No camera override is used for this pass.
+
+### Canvas flight near Alder
+
+At 1600 × 1000 in Chrome on the M2 Max, the close stern view improved from 24.7 fps (Watch793) to 26.4 after the direct route change (Watch794) and 33.3 with flat plate shading (Watch795). Watch796 repeated it without the profiler at 33.4 fps. The last two runs used 2db07befa83b8306. Each kept 9,088 triangles and 79 wear regions. The measurement covers one inspection angle. Use the Watch605 fight-4--3.json pilot with scripts/play/alder-hull.mjs, --canvas and ROOK_CPU_PROFILE=1. Omit the environment variable for the last check.
+
+Pilots flying direct can skip another search while even the largest possible saving from moving the endpoints would fall short. Moving or reconnecting a lane invalidates the estimate. A 10,000-decision comparison against the full planner checks the chosen route and every subsequent entry. Large evenly lit metal triangles now compute 256 grain colors once per triangle. The deck regression compares overlapping triangles against the general rasterizer byte by byte, including a fresh color buffer and the depth test.
+
+## Alder under pressure
+
+[Bridge comparison](http://127.0.0.1:8942/alder-0830d/) · [Door detail](http://127.0.0.1:8942/alder-0830d/#latches) · [Venting](http://127.0.0.1:8942/alder-0830d/#stream) on the review Mac. Drag across the picture. Look for the little red tug the captain mentions. Compare Canvas switches the left side to the current fallback renderer. Use Full resolution for the original PNG on the right. The warning and three vent views are successive stills from a single live encounter.
+
+1. Keep the earned Waylark save from Watch605, fight-4--3.json. Start in formation off Alder at mark four. Use a separate output for every run. Pass that file as AMBER_PILOT to the play driver with `--scenario scripts/play/alder-hull.mjs --width 1600 --height 1000`.
+2. Capture the previous and current builds in WebGL. Run the current one again with `--canvas`, then once more in WebGL with `FREIGHT_VENT=1`. The first shot uses the cockpit. Exterior shots attach a camera to the moving ship. Damage, nearby traffic, lighting and the course of the battle are independent in each take. A destroyed ship can cut the sequence short.
+3. Run `node scripts/compare-alder.mjs BEFORE CURRENT CANVAS VENT NEW_DIRECTORY` with the four output paths. The generator checks the pilot digest, build IDs, hull finish, viewport, renderers, errors and required frames. It refuses to reuse a directory. Serve the result locally. Set ALDER_REVIEW to that URL and run scripts/play/check-alder.mjs at 1440 × 900 and 390 × 844.
+
+Watch763 used 729e79501af9ca2c. Watch764, 765 and 762 used 0830d2c25403a2c2. Alder went from 6,360 triangles and nine wear regions to 10,722 and 79. Canvas used 8,516 triangles and the same wear regions. The first fallback attempt painted through the latches. Sharing a depth buffer between the hull and fittings fixed the visible overlap. The final one-second samples were 60.4 fps and 31.7 fps respectively on the M2 Max. These samples cover the stern view only. Watch768 and 769 cleared the review controls and all eleven views.
+
+Watch760 repeated the cockpit run from Watch729 at 1440 × 900 without the tracking camera. Alder was 63 m away in both distress frames. The new run crossed the hull threshold at 58.03 s, with the call at 59.78 s. An explosion lit the windshield. Follow the release in Watch762 to separate the fading plume from the blast. The depot recorder, retry, Iona selection, bridge and attacker checks passed. The isolated regression run passed 311 tests after refreshing the checkout's stale audio stub from tests/helpers/legacy-game.mjs.
+
+## The east apron in three takes
+
+[The cancelled Pages job](https://github.com/infinite8looper/rook-meridian/actions/runs/49261398208/job/151577797555) last reported frame 1,681 of 2,142. On the isolated release checkout in /private/tmp/rook-choir31-site, follow CONTRIBUTING.md and pages.yml. Use a new output root and leave the source fixed. The Mac uses Metal for these takes. The hosted runners use SwiftShader.
+
+The [local film](http://127.0.0.1:8942/apron-7911/hearth-east-apron.mp4) passed the cast, trolley, door and twelve-call checks. FFprobe counted 2,142 H.264 frames at 1080 × 676 and 18 fps, with 119 seconds of picture and 119 seconds of AAC sound. The 18 preview tests passed on release and development.
+
+The first experiment caught a bright bar through the windows in the second camera at frame index 714. The mismatch occupied 2.67% of colour channels at a threshold of 12. On the next frame the materials had loaded. The revised worker draws the preceding frame, awaits the visible art and allows the normal fade before the mesh observer starts. In /private/tmp/rook-takes67-2 the independently captured JPEGs at indices 714 and 1428 are byte identical across both joins. The rejected first experiment also failed the recipe check after the change. Keep those checks independent. A correct join does not approve the look of the characters. The head to neck transition, stiff shoulders, grip, contacts and room detail need review after Senet.
+
+## The last minute at the depot
+
+[First contact](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=depot) · [Review the final minute](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=tape). Watch717 used the earned Watch605/fight-4--3.json with the stock Waylark in a muted 1200 × 750 Chrome session. I sent discrete keyboard, mouse and console inputs over a terminal and inspected live screenshots. No pauses, no automatic aiming driver and no changes to the simulation. Several seconds passed between inputs. These flights measure what the pilot can observe and how the checkpoint behaves. Human difficulty is still an open question.
+
+| Approach | Farthest sampled range from Alder | Alder at last full second | Iona | Rook hull minimum | Used |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Call cover for Alder and stay near | 169 m | 2 / 460 at 66 s | 157 / 340 | 100 | 2 batteries |
+| Chase the assigned contact after retry | 842 m | 14 / 460 at 79 s | 112 / 340 | 51 | 4 batteries, 1 nanobot, 1 missile |
+
+Alder went below 30% at the 51 and 67 second samples. In both cases the scene reset as soon as he went down. The checkpoint contained the lead formation slot but rebuilding the convoy erased it. Watch717/turn11 shows the second attempt without the slot. These two approaches differed in several other respects. They do not establish that a chase or close cover is preferable.
+
+Use scripts/play/depot-recorder.mjs and AMBER_PILOT pointing to that same first contact to record an uninterrupted loss in formation. Watch718 showed the final range disappearing, since the ship was already marked dead at impact. Watch721 retained the range and found five simultaneous close runs at 0:32. The ship was 63 m away when contact ended at 1:07. It is this pilot’s recorder.json that supplies the review. The review window keeps up to 61 one-second samples, including both endpoints. Kade and pilot losses, repeated attempts, the old save path and equipment restoration are covered by tests/game-copper-reach.test.mjs.
+
+Set RESERVE to lead, wing or split. Set BRIDGE to lead or wing to operate a specific physical receiver switch after retry. Watch724–726 restored Watch721’s recorder, tried all three assignments, selected the opposite bridge and marked an actual attacker without releasing formation. Desktop used WebGL. The 390 × 844 and 667 × 375 tests used TAP=1 and ROOK_TOUCH=1 with Canvas on the Mac. Watch728 ran from first contact with IN_PLACE=1, bypassing the intervening load to test a direct retry.
+
+Watch729 recorded build 729e79501af9ca2c with IN_PLACE=1 RESERVE=wing BRIDGE=lead. Chrome first observed the critical flag at 56.73 seconds and the radio line at 57.00. Chrome was muted, so this measures caption timing. In distress.png Alder’s key is red at 27% and Iona’s is amber at 50%. The flight ended in the 67th second. The direct retry put Rook back with Alder, assigned cover to Iona, then sent Kade back to Alder and marked his attacker. Watch730 opened all 13 review pilots from this build without affecting the pilot slots. Review runs are local. Physical device testing and player judgement remain open.
+
+For a combat retry use scripts/play/sable-research.mjs with AMBER_PILOT pointing to Watch721/recorder.json and RETRY_DEPOT set to lead, wing or split. COVER=1 asks Alder for a mark and assigns him cover from the roster after a split start. HOLD_SLOT=1 waits until the inbound mark is within 800 m. BREAK_SLOT=1 uses F4 and avoids afterburner. HOLD_REPORT=1 waits for contact within 1.6 km before opening the roster and stays with the marked ship until it goes down. A pass requires clearing the depot, checking the recorder is gone, saving and resuming at mark five.
+
+Watch731 chased the first mark almost two kilometres ahead. Watch732 and 733 tried to steer while still in formation and scored no kills. Watch734 broke away after holding the slot, lost Alder and scored two kills. Watch735 broke early and Watch736 stayed with a nearby fighter after dropping the first inbound. Both lost Alder. Watch737 used N again when the new target was not attacking a carrier. It lasted longer but still lost him.
+
+Watch738 repeated that last tactic with a 60 ms input interval. Set RETRY_DEPOT=split COVER=1 BREAK_SLOT=1 HOLD_REPORT=1. The stock Waylark cleared all eight and received credit for six. It used all twelve missiles and four batteries. The pilot finished with 100 hull and 83 shield. Both carriers were still flying, with Alder at 74.57 / 460 and Iona at 125.96 / 340. Kade had 250. The recorder cleared and clear.json reloaded at mark five without raiders. The driver finished with no errors or warnings. Treat these as evidence about the automation. Keep player difficulty open.
+
+## The missed ferry
+
+[Fly the depot, visit the freight desk or resume formation](http://127.0.0.1:8942/depot-bf5d/review-starts.html) · [Compare the in-game captures](http://127.0.0.1:8942/depot-bf5d/crossing.html). Local review uses isolated pilots. Watch826 opened each start at 844 × 390 and checked that the ordinary slots stayed untouched.
+
+Watch813 lost Alder at 82 seconds. Watch814 traced the held bank through a close pass. Go To stopped turning when it reached the ship and the bank fired ahead after the contact passed astern. Watch816 kept turning but lost Alder at 88 seconds with two kills. The held trigger now waits for a forward solution and can keep firing across the inner half of a ship’s silhouette, up to about 2.56°. The visible barrel still sets the shot direction. Fitting selections and point taps retain the narrow tolerance.
+
+Watch818 used Watch721/recorder.json in 1200 × 750 WebGL on build 90a4c8c4ad339028. I issued keyboard and mouse commands interactively through the play driver, without pausing or running the tactical pilot. I sent cover to Alder, stayed in his slot for about twelve seconds, then used N or R, F2 and the Combat bank, with missiles, batteries, nanobots and lateral thrust. All eight raiders were down around 2:32. Rook received credit for five and had 2,723 credits. Alder had 10.65 of 460 hull left, Iona 315.68 of 340 and Rook 10.64 of 100. I used all twelve missiles, five batteries and five nanobots. Compare with the two losses at 67 and 80 seconds above. One win gives little evidence about first-time difficulty.
+
+Watch819 continued clear.json through the berth and the next launch. Watch823 repeated on bf5df1eb283411d9 using scripts/play/sable-research.mjs with AMBER_PILOT set to Watch818/clear.json, RELOAD_BERTH=1 and RELAUNCH=1. Check the formation, three ships’ health, worn fittings, failed projector and depleted stores, the three ships ahead after reloading the queue, 5,723 credits at the desk and Kade’s acknowledgment of the filed scan. Watch825 used scripts/play/depot-track.mjs with Watch721/recorder.json, ROOK_PHONE=1 and TAP=1 at 667 × 375. It acquired, held and released the same mark. Physical devices and first-time pilots remain open.
+
+The saved hit list assigns 73.35 points of damage on Alder to Rook even though the bridge stayed open. Watch822 on the small landscape phone and Watch824 on desktop took both routes through scripts/play/pale-standby.mjs from Watch819/receipt.json. Watch821 showed the answer scrolling out of view. The check now verifies the answer heading is visible after each signature. Watch827 used the same decisions, staged the later archive visit, chose the 27-case tally, reloaded and carried each copy into the log. The intervening chapters were skipped in that check.
+
+## The closed slot
+
+Use the development [depot save](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=depot) on this Mac. The Waylark has 100 hull, 90 shield and 12 missiles. In Controls → Nav → Convoy roster, call cover for Alder and mark its attacker. In Watch690, individual control inputs with inspection stops during the first 34 seconds exposed two problems. R selected the distant assignment even as the receiver warned of a close ship. F4 would only drop formation after giving up the mark. This was a control check. A full uninterrupted manual run remains open.
+
+For the retest, use scripts/play/sable-research.mjs with AMBER_PILOT pointing to the public pilot’s depot save (Watch605/fight-4--3.json), COVER=1 and COMPARE_TARGETS=1. Watch698–700 sampled positions when the commands took effect. In landscape phone, portrait and desktop layouts, R selected a contact 60, 57 and 72 m away respectively. At that instant the priority ship was 189, 186 and 342 m away. N then selected the live assignment. F4 or Nav → Break away held the mark. Watch698 reported 27.1 fps under concurrent load. After stopping the other checks, Watch708 exercised the landscape controls at 38.1 fps with 55 m versus 180 m. This measures Chrome on the recording Mac.
+
+Use scripts/play/convoy-refusal.mjs and the same pilot at the last buoy (Watch622/travel-6--3.json). Watch684 closed Alder’s slot with a direct hit, reloaded and joined Iona. Watch685 and 686 repeated the roster change from closed.json at 390 × 844 and 667 × 375 with ROOK_TOUCH=1, TAP=1 and JOIN_ONLY=1. The first arrival lost Alder’s place as the port handed off the bridge to ordinary traffic. Watch687 repeated queued.json after fixing this. Watch688 used BOTH=1 from joined.json. Kade, Alder and Iona retained all three earlier tickets through an airborne save in both approaches. Watch705 repeated the single refusal from the buoy through landing on build 0786534eaa3f4877. Watch706 took Watch688/queued.json with BOTH=1 and repeated the independent approach and airborne reload to landing.
+
+[Join Iona](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=refused) · [Arrive independently](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=solo) · [Damage slip](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=carbon) · [Two letters](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=letters)
+
+Use scripts/play/passage-slip.mjs with AMBER_PILOT pointing to landed.json. Watch701 took the crew account then wrote to Alder (REPORT=crew). Watch702 signed the scan then filed a report (REPORT=office) for both carriers. Watch704 wrote to both. All three replies survived reloading. Watch703 used the unflagged Watch622/arrival.json with REPORT=none. No slip appeared. Watch707 opened all twelve development review starts in Chrome. The later green sheet inscriptions were checked in a simulated post-campaign pilot.
+
+## Through the ring with the rear glass open
+
+Use a sortie-open.json as AMBER_PILOT for [gate-wing](../scripts/play/gate-wing.mjs) on Canvas, 1440 × 900. Keep GATE_TIMING_ONLY, CHECK_PREPARED_SKY and CHECK_GATE_METAL set to 1. When diagnosing a long frame, set ROOK_CPU_PROFILE=1 on a separate flight and pass the output directory to `node scripts/play/gate-profile.mjs`. The second argument is an optional threshold in milliseconds. The columns compare consecutive animation timestamps and actual times in the callback. Inspect both the long frame and its neighbor. The samples show where the main thread spent time between callbacks. They cannot account for GPU execution.
+
+On the local M2 Max, the early look aft exposed cold triangle planes and wire returns. Precomputing formation liveries in Watch671 still gave a 100 ms frame, so that experiment was removed. The lock, dome and four feeds are now prepared separately while outbound. The sky worker fetches and decodes the panorama and sends the joined dimensions to the page. The page filters only the small cloud stamp. Filtering the filament image inside the worker changed millions of bytes and was discarded. Watch672 ran [arrival-sky](../scripts/play/arrival-sky.mjs) on b851ab8e9455fba3. All 4,317,696 pixels and three projected camera views agreed exactly with the ordinary painter.
+
+Watch673 flew with sampling off. Approach, crossing and arrival averaged 43.5, 47.5 and 38.4 fps. Their longest intervals were 83.4, 50.1 and 66.6 ms. The first look aft is still visible in the timing trace. All twelve escorts arrived and the smallest gap was 45.5 m. Repeat on slower hardware before drawing conclusions from one run.
+
+## A borrowed suit
+
+Start from the two canteen courses in Watch633 and Watch634. Use the [campaign driver](../scripts/play/campaign-driver.mjs), point `--from` to the previous checkpoint and give each leg its own output directory. Use `--checkpoint-every-step` and keep the clocks at normal speed.
+
+| Pilot | December 14 output | Chapters 3–4 | Chapter 4 |
+| --- | --- | --- | --- |
+| Supper | return9 → 11 → 13 → 15 → 17 | `--until-pale-diversion`, then `--pale-relief wing --watch-copy yard` | `--pale-search`, then `--pale-patrol --skip-ferry-scan`, then `--hearth-ledger` |
+| Token | return10 → 12 → 14 → 16 → 18 | `--until-pale-diversion`, then `--pale-relief ahead --watch-copy control` | `--pale-search`, then `--pale-patrol`, then `--hearth-ledger` |
+
+The first escort kept every hull. The second lost Bellwether. Hand off at relief, serviced, infirmary and patrol-paid. Both pilots located Jori, recovered the suit, earned 4,600 credits and still needed 2,400 toward the next rank. Both drew Morning Rounds on reload. Leaving the scanner alone sent the ferry back. Warning it in time got Mina home. Both reached Kade’s offer through the lanes and the ordinary approach.
+
+Set AMBER_PILOT to suit-tag.json for [olt-family](../scripts/play/olt-family.mjs). Try the name on the tape, check under the stitching and listen to Mina phone home. Watch648 and 649 tested both rescues. At private-plan.json try the same script again. Watch665 and 667 heard the pie and the chair respectively. Listen for two groups of three drops. The six marks should remain readable with sound off. After tuning, reload and replay the same recording in the log. For touch use ROOK_TOUCH=1 and TAP=1.
+
+With the same arrivals, [brass-hooks](../scripts/play/brass-hooks.mjs) exposed G.47 and returned the drawing to Rook in Watch664 and 666. Turn it over and check for green cord. Both passengers collected the shoes. Watch668 and 669 started from the resulting return.json and finished the receiver exchange. The signed and torn copies, reversed drawing, stamp and respective greetings survived together. Watch670 checked six local review entries on 13c83572160ae543. No page errors or changes to the ordinary slots. Phone dimensions here are desktop Chrome emulation.
+
+## Strider’s carbon copy
+
+Fly the return with `--kade-return duty --listen-clocks` or `--kade-return freedom --listen-clocks --challenge-patrol` and save each step. For the canteen, use [third-eyelet](../scripts/play/third-eyelet.mjs) with AMBER_PILOT set to canteen.json. Try the collected stub and both opened envelopes. Check a wrong mark, leaving the table, the right mark, the recorded reply, Continue and the answer to the commission. For touch set ROOK_TOUCH=1 and EYELET_TOUCH=1.
+
+Pass the resulting course.json to [shoe-drawing](../scripts/play/shoe-drawing.mjs). Verify the folded carbon in the notebook, the message after the turn and its transcription after reload. Use TAP=1 with ROOK_TOUCH=1. HEARTH_FIXTURE=home or queue explicitly stages a desk visit to isolate the reply. Never count that as a flight. For a real arrival, use [brass-hooks](../scripts/play/brass-hooks.mjs) from an earned Chapter Four private-plan.json. The route reads the clerk’s reply, turns the paper and returns to the departure sheet. Use RAIL_TOUCH=1 on touch.
+
+On d248c1441160209f Watch639 checked the original ticket after sharing its punched mesh. Watch640 covered the public conversation. Watch641 checked the returned sheet from a staged arrival. Watch643 and 644 used earlier flown arrivals with and without the public fare. The first showed green thread through the punched eyelet. The other had a blue umbrella. Check that the drawing conceals the colour until the claim, the cord misses the writing on the reverse, and the notebook holds only one copy. Watch633 and 634 checked the private lines on the preceding build. All phone sizes were emulated in desktop Chrome.
+
+## The sixth fare
+
+Use the public account from [willow-scales](../scripts/play/willow-scales.mjs). In [small-change-home](../scripts/play/small-change-home.mjs), take Kade’s offer off the schedule for now. Sell the oxygen at Hearth. Pass that flight’s sold.json to [sixth-fare](../scripts/play/sixth-fare.mjs) as AMBER_PILOT. The route runs through the bar, the cup and the artifact viewer, then returns through Continue. Use the exported home.json with small-change-home to fly back. Start [sable-research](../scripts/play/sable-research.mjs) with signed.json. The filename means Rook took the contract. Milo’s statement can still be unsigned.
+
+- Watch595 and 599 travelled between Copper Reach and Hearth on a pilot who saved Milo and told Kade the count. The oxygen trade left 2,298 credits. No sealed roll or letter from the private route was added.
+- Watch596 caught a half-black imprint. Check all four paper corners of each face as well as the mesh bounds, turn button and pencil text. Watch614 opened a pre-notebook home.json with EARLIER=1 at 667 × 375. Watch615 used 390 × 844. Both used Canvas, TAP=1 and ROOK_TOUCH=1. Watch616 used desktop WebGL. All three kept one ticket, the note and the same account after a reload.
+- [Listen to both mixes](http://127.0.0.1:8942/fare-5afc/listen.html) on the recording Mac. Run [rell-mix](../scripts/play/rell-mix.mjs) in isolated Chrome with the same answer.json as rell-voice. It records the game mix, the two radio elements and the remaining game sound without opening a microphone. It compares 20 ms windows containing speech. Watch604 caught Milo’s clipped ending. Watch608 caught a 2.81 s gap after the replacement. After cueing past the patrol’s leading silence, Watch611 measured Milo and Shear One 7.5 and 5.8 dB above the background respectively. Watch612 and 613 measured 2.61 and 2.25 s from last word to next voice on two different Continue offsets. Keep the 1.8–2.8 s check and the separate simulation deadline.
+
+## Research convoy
+
+Run [sable-research](../scripts/play/sable-research.mjs) against a separate build with Node 22 and the Chrome play driver. Supply a signed.json from [small-change-home](../scripts/play/small-change-home.mjs) as AMBER_PILOT. Use a new output folder for each flight and keep the pilot exports private. See [the local starts and controls](CAMPAIGN-REBUILD.md#reading-the-freight-before-pale-reach).
+
+~~~sh
+build=$(mktemp -d)
+node scripts/build.mjs --output "$build"
+mkdir -p "$build/scripts/previews"
+cp scripts/play-driver.mjs "$build/scripts/"
+cp scripts/previews/static-server.mjs "$build/scripts/previews/"
+AMBER_PILOT=dist/review/mail/signed.json RELOAD=1 COVER=1 RELAUNCH=1 \
+  node "$build/scripts/play-driver.mjs" --scenario scripts/play/sable-research.mjs \
+  --width 1440 --height 900 --max-seconds 650 --output dist/review/escort
+~~~
+
+Use BRIEF_ONLY=1 to check the route without launching. For the touch run use TAP=1 ROOK_TOUCH=1 with --canvas and a phone viewport. It stops at the depot after checking the roster. RELOAD=1 checks Continue after scanning. COVER=1 redirects the escorts to Alder. On desktop the pilot uses the live threat marker and ordinary controls. The fight can fail. Repeat from fight-4--3.json to compare tactics. For a separate landing test use hold-6-true-3.json with RELOAD_BERTH=1 to reload at the collar. Start with arrival.json and RELAUNCH=1 to check the conversation, save, launch and verify Kade’s reply before she gives the route.
+
+Watch575 and 577 reached the depot with the boy’s letter. Watch577 reloaded with the cargo scan filed and Alder still leading. Watch582 used the cover switch in portrait. Watch583–585 checked the route at 667 × 375, 1440 × 900 and 390 × 844. Watch589 verified the final spacing at 667 × 375. Watch579 cleared the ambush with 33 hull remaining on Alder and hit the old 300 second driver limit while waiting to dock. Watch586 resumed at the last buoy, landed and countersigned the scan. Watch580 cleared the ambush after a retry with only 2 hull left. Its stray shot closed formation. Watch587 resumed from that flight’s next buoy, landed with both carriers and took the crew’s account. Watch588 lost Alder repeatedly and exceeded the fight budget. The two successful deliveries used intermediate saves across builds. Neither establishes a reliable first attempt with a starter ship.
+
+Watch587 showed the station issuing a pilot ticket after the patrols returned. Watch591 caught an early reservation holding the ship 520 m from the station. On f385105074eecefd Watch593 started from the same saved hold and flew from 527 m to 169 m before reloading at the collar. The queue still had just Alder, Iona and Kade ahead. After landing Rook took the statement, saved and launched again. Kade acknowledged the recording before giving the route. Watch592 used the supper letter and verified her reply to the signed scan instead. These checks confirm which lines played and their order. They do not measure the balance of voices and music.
+
+**Public fare follow-up.** Watch605 flew the public account to the depot. The automatic pilot lost Alder repeatedly. Watch617 called for cover on the old roster, lost Alder once and then got both transports through. Alder had 92 of 460 hull and refused formation after receiving player fire. The old save kept the damage and forgot the refusal. Watch622 used its travel-5--3.json with RELOAD_BERTH=1 and RELAUNCH=1. Both carriers docked. The berth queue resumed three places back and the freight desk took the read reply. The next flight played Kade’s filed acknowledgement. The pilot still had the stub, readStub, count disclosure and unsigned statement.
+
+The current game keeps a bridge’s refusal in the save and the driver tries Iona if Alder refuses. The Copper Reach test covers an unfriendly lead ship across Continue. The browser run with the earlier file cannot test a flag the old game never wrote. Watch619 and 620 used COVER=1 on the saved ambush in portrait and landscape Canvas. Tapping the numbered Mark switch picked one of Alder’s attackers without changing formation. The landscape run warned at 27.7 fps under load. Watch629 repeated it at 49.4 fps in desktop Chrome with a 667 × 375 Canvas. Watch618 still lost Alder under automatic steering with the reserve deployed. Replay by hand before judging the balance. Pay particular attention to crossing shots, the length of a chase and the time between seeing the request and the relief wing arriving.
+
+## Small change
+
+**Flying to the arrivals bar.** Use [small-change-home](../scripts/play/small-change-home.mjs) with AMBER_PILOT pointing to the account.json export from willow-scales. Run the scenario with the play driver in the built game. Use VIA_HELM=1 for the Nav shortcut or VIA_LOG=1 for the log. The default uses the chart directory. On a touch viewport set TAP=1 and ROOK_TOUCH=1 with --canvas. Run again with the resulting home.json to fly back, review the offer and sign on. A copper.json from the actual landing also works for checking just the last conversation.
+
+Watch546 found that the gate would allow a manual crossing but the chart offered no lane approach. Watch547 and 548 flew from Copper Reach by way of two lanes on each side of the gate, sold one unit of oxygen at Hearth and read the two different letters. Each pilot paid 7 cr, recovered 5 cr and had 2,298 cr and full hull on arrival. These flights took 202 and 205 seconds including the bar and market. The original Sunward encounter used a chapter two review pilot. These trips involved no relocation or changes to the story state outside the game. The two letter starts now use their sold.json exports.
+
+Watch549 repeated the passage from the pilot log on a 390 × 844 touch viewport. Watch552 used the Nav shortcut at that size in 186 seconds. Watch550 and 551 flew the return from the two home.json exports on desktop WebGL and 667 × 375 touch Canvas. Both saw Kade offer the held place. The driver tried to sign before reviewing the offer. Watch555 and 556 resumed the docking saves, opened the review and signed. Watch554 checked 26 private starts on 5dfda5afe7d6fce1. Physical phone review and both convoy continuations remain open.
+
+Use [willow-change](../scripts/play/willow-change.mjs) with AMBER_PILOT set to a counted.json from [willow-scales](../scripts/play/willow-scales.mjs). Set TAP=1 and ROOK_TOUCH=1 together on the phone runs. Try a wrong weight, move the brass across, reload at 150 g, correct the balance, miscount, then read the letter. The last step stages arrival at Hearth to check the mail independently of the flight.
+
+Watch531–532 showed the rack mirrored relative to the switches. Watch533–535 caught the balance disappearing above the short landscape window. On 097ba57d038d5a61 Watch536–538 used Canvas at 667 × 375 and 375 × 667, then WebGL at 1440 × 900. The pans, total and three choices fit together. Watch539–540 used the paid.json saves with willow-scales for the actual flight to Copper Reach, including docking, Kade’s report and keeping the passenger count private. Watch541 verified all 24 [local starts](CAMPAIGN-REBUILD.md#small-change) and the ordinary slots.
+
+## Saved radio audio
+
+Run [rell-voice](../scripts/play/rell-voice.mjs) with AMBER_PILOT set to an answer.json from rell-receiver and FFmpeg on the path. Set RELL_MIDDLE=1 to advance to the middle of the recording, save and load again. The scenario captures only the two voice elements in a muted profile. Listen to plea.webm separately to judge the delivery.
+
+Watch542 caught Chrome playing from the beginning under the play driver’s former whole-file server. The mission clock still counted down from the saved time. The driver now imports the same byte-range server as the preview recorder. Watch544 resumed at 1.58 s and Watch545 at 3.68 s. The measured gaps between the last audible syllable and the patrol were 2.19 and 2.48 s respectively. Playback events alone miss the silence recorded on the takes. The pilot’s deadline still belongs to the simulation.
+
+## Flying alongside Milo
+
+**Onward flights.** Watch515 and 516 used [willow-scales](../scripts/play/willow-scales.mjs) with `AMBER_PILOT` pointing to the closed.json exports from Watch511 and 512. Both used the pilot log to find the weigh house, followed the chart, docked and went to the bar. One found Milo. The other got his packet and could read the private permit number. Both inspected the cup, tried the wrong counts, deduced six and paid the fare. They returned to Copper Reach, where one shared the tally and withheld a signature, and the other kept the tally private and signed. The driver checked that the corresponding voice clips started. The two market.json saves are the source of the bar starts.
+
+**Landscape controls.** Watch517 caught the civilian transcript behind the join switch. Watch518 and 519 separated them but part of the range still fell behind a row of switches. The original windshield check only knew about the painted plate in this orientation. After including the actual switch banks, Watch520 and 521 correctly rejected both clearances. Lowering the nose slightly gives the hull and range more space above the switches. Repeat with the same 48 × 28 clearance on both short landscape and upright screens. See [the live comparisons](CAMPAIGN-REBUILD.md#milos-clearance-and-the-weigh-house).
+
+On ee1fe4cd0b59bea7 the hull cleared the switches on all 7,594 frames in Watch523–526. In Watch524 the radio still covered the start of Milo’s name. The forward projector now reserves space for the receiver when it floats outside the console. The driver transforms the drawn name’s four corners into screen pixels and checks them against the visible receiver separately from the hull test.
+
+On 4afbc1e460a77e3e, Watch528 at 667 × 375 kept the copy. All 1,944 hull samples cleared the glass and none of 1,884 names intersected the receiver. Watch529 at 844 × 390 saved and reloaded before filing. All 1,934 samples cleared both tests. The clock went from 7.65 to 7.20 seconds. Both ran in Chrome with Canvas and emulated touch. Watch530 opened all 20 local review starts and verified the regular pilot slots.
+
+Use [rell-receiver](../scripts/play/rell-receiver.mjs) from the compiled play driver. Its default stages a chapter two pilot at the surveyed gate exit. The pilot joins from the actual broadcast, copies the clearance in formation and attends the patrol call. For a specific pilot use `RELL_PILOT` with an export before joining. Set `RELL_RESUME=1` to reload mid-sentence or `RELL=keep` to test the private copy. The outcome must carry the same seal as the one copied in flight.
+
+December 14 · Watch507 and 508 exposed a course reversal and a stale notice over the broadcast. In the simulator a join after 0.85 s brought the ship centers within 8.75 m. Aiming for a moving slot that rotates with Milo also sent the helm back across him during the turn. The revised position stays on one side of the outbound track and the pilot uses reverse thrust and the lateral jets.
+
+On ac9b7d687e9454fb Watch511 flew WebGL 1440 × 900 with reload and Watch512 tapped through Canvas 390 × 844 with `ROOK_TOUCH=1 TAP=1` and the private choice. Between the seal and reply, a 48 × 28 pixel rectangle centered on the projected lighter cleared the windshield mask on all 1,971 and 1,946 sampled frames respectively. Minimum center separations observed after joining were 24.0 and 22.7 m. The game clock read 7.69 seconds at the save and 7.29 after reload. Both outcomes passed. This checks the recording offset in code and the clock on screen. Listen to the join in the spoken line separately.
+
+For the rear seat run [aft-calls](../scripts/play/aft-calls.mjs) with `RELL=file` or `RELL=keep`. This stages the reply at close range. Watch499 showed the manual flight notice over the receiver. Watch500–506 exercised 390 × 844, 667 × 375, 375 × 667, 844 × 390, 1440 × 900, 1024 × 768 and 768 × 1024. The desktop rerun included the notice in the overlap test.
+
+## First view of the reserve
+
+Watch495 and 496 used an instrumented first glance from Ink61’s sortie-open.json in Chrome Canvas. The first frame spent 54.5 and 32.7 ms in mesh drawing and 4.9 and 4.4 ms in hull wire sections respectively. Total draw time went from 99.3 to 76.6 ms in those two samples. With [gate-wing](../scripts/play/gate-wing.mjs) alone and the three timing switches below, Watch498 averaged 43.8, 47.6 and 38.2 fps over approach, transit and the moon. Maximum frame intervals were 99.9, 50.0 and 83.4 ms. The slow frames still need attention.
+
+Run [rear-samples](../scripts/play/rear-samples.mjs) separately with the same pilot, `--canvas` and 1440 × 900. This replays each affected tile with the rejection disabled at exactly the same pose. Watch513 checked all 198,644 pixels including alpha from 505 tiles on 14 ships over the first three rear frames. Skipping 191,972 faces that missed the four sample centers changed zero pixels. This test covers the small opaque tiles only. It leaves the renderer’s existing full paths for transparent, textured and near geometry intact.
+
+## The flyleaf
+
+[Compare the landscape proofs](http://127.0.0.1:8942/flyleaf-18b2/) · [Reopen the two replies](http://127.0.0.1:8942/flyleaf-18b2/#reopened). On 18b243753dc0985e the open proof sits opposite the text of the letter. The original 667 × 375 layout left the lower edge of the model and all of the controls outside the visible area. The first change brought the sheet into view, but turning it scrolled past the first lines of her question. Check both ends of the sheet and the hit areas of the two answers before sending one. The next view should keep the chosen cover next to Rook’s note.
+
+Watch810 used the signed cap letter and a finger drag at 667 × 375. Watch811 used the open letter, the kitchen clock and the turn button at 844 × 390. Both reloaded the pilot after sending a choice and again after receiving the note. Log → Notebook → Artifacts → The flyleaf must show the chosen side and her final account. Watch812 repeated the cap letter with the mouse at 1440 × 900 on Canvas. These three checks stage the landings. The earlier full flights are below.
+
+Run scripts/play/greyfin-book.mjs with ROOK_PHONE=1 TAP=1 and AMBER_PILOT set to dist/review/dec12-pale837/checkpoints/letter-cap.json with TURN_BY_HAND=1. For the clock use letter-open.json, LETTER=clock OPEN_WITH=ship and omit TURN_BY_HAND. The touch drag uses a single contact from press through release. A physical phone is still needed for the feel of the page turn, especially near the browser’s edge gesture.
+
+[Turn the proof](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=proof) · [Try the clock](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=clock) · [Read her note](http://127.0.0.1:8942/flyleaf-f37c/review-starts.html?start=reading)
+
+Run [greyfin-book](../scripts/play/greyfin-book.mjs) with `AMBER_PILOT` set to a chapter eleven save after writing at Hearth. For the other opening use the open letter and `LETTER=clock OPEN_WITH=ship`. Watch464 tapped through the latter in 390 × 844 Canvas with `ROOK_TOUCH=1 TAP=1`. Watch465 used `TURN_BY_HAND=1` at 1440 × 900 WebGL. These two checks stage the landings, turn the sheet, save the choice and reload. The note must have dark ink and be visible at the top and bottom.
+
+For normal travel add `FLY_MAIL=1` and `--max-seconds 900`. Use a pilot with clearance at both stations. Watch463 used Pale837’s letter-cap.json, plotted Cedar Reach on the local chart, launched and used F3. The envelope arrived on the concourse after 91 seconds. The pilot chose her page first and reloaded. The run hit its default 300-second deadline en route to the next port. Watch474 resumed from choice.json at Cedar Reach with a longer limit. It crossed the remaining 146 km and opened the daughter's note at Lantern Reach after 317 seconds. The proof and reading starts use the two actual arrival saves. The clock start uses the shorter staged delivery. Watch493 verified all 16 starts in the private build and checked that the ordinary pilot slots were unchanged.
+
+## Calls in the rear glass
+
+Run [aft-calls](../scripts/play/aft-calls.mjs) in the compiled play driver. The default is a police demand. Set `PATROL=1` for the patrol receiver. The scenario stages the mission and starts the call, holds V, checks the panel against the other instruments, and answers by clicking or tapping. [The lettering check](../scripts/play/aft-ink.mjs) measures the projected glyphs against visible controls throughout the call.
+
+December 14 · In Watch467–470 the labels passed while the panels themselves overlapped. The first phone correction left the same problem across the short dimension in Watch476–477. Watch473 and 480 passed on desktop WebGL at 1440 × 900. Watch481–488 passed in Canvas at 844 × 390, 667 × 375, 390 × 844 and 375 × 667 with `ROOK_TOUCH=1 TAP=1`. Both replies took effect at every size. These are Chrome tests on a Mac. A physical phone and the other receiver layouts still need a look.
+
+For first-frame work run [rear-glass](../scripts/play/rear-glass.mjs) with `--canvas` at 1440 × 900 and `AMBER_PILOT` pointing to Ink61’s sortie-open.json. Watch454 on 6019f86d took 19.6 ms and 13.4 ms to build the two masks during the first glance. Watch455 showed 0 and 0.1 ms after moving those reads to separate idle callbacks. The overall frame was 124.0 and 91.6 ms respectively. Watch475 still took 133.7 ms with both masks ready. On f37cf7ec3b59a23d Watch489 skipped invisible close terrain tiles and took 97.3 ms. These are individual observations with other activity on the machine. A hitch remains.
+
+Watch490 and Watch491 flew the same save through the gate using aft-ink. Canvas and WebGL retained ice contrast of 91.5 and 82.25 at a projected radius of 32.5 pixels. All 7,490 label placements cleared the panels. The instrumented runs overlapped with other flights. Canvas warned at 27.7 fps and WebGL reached 59.8. Time an independent flight without measuring text before comparing rates.
+
+Watch494 repeated [gate-wing](../scripts/play/gate-wing.mjs) alone in Canvas with the three timing switches under Portrait ignition. The approach, transit and moon legs averaged 37.1, 41.5 and 38.4 fps. The slowest frames took 133.4, 50.1 and 100 ms. Check approach frames 10 and 23 and the first frame over the moon before doing more work on the renderer.
+
+## Portrait ignition and the Choir gate
+
+[Compare both launches](http://127.0.0.1:8942/latitude-8025/) · [Inspect the gate](http://127.0.0.1:8942/choir-03d1/housing.html) · [Fly the crossing](http://127.0.0.1:8942/choir-03d1/review-starts.html?start=crossing)
+
+December 14 · Watch439 and Watch440 followed the [two-flight capture procedure](HOLOSPHERE.md#record-both-flights) at 390 × 844 in Chrome WebGL on the Mac. The same Kestrel left Sable, docked and launched again. Builds 953e096e3b5e8716 and 8025607f82c656d6 recorded 1,078 and 1,076 live frames with a longest ignition interval of 33 ms each. Watch441 played the films and checked nine phase pairs. The launch comparison isolates the portrait scan before the subsequent gate projection and wire changes. Check [the side marks](HOLOSPHERE-RESEARCH.md#the-scan-on-a-narrow-helm) during the label and wire sweeps. Physical phone review remains open.
+
+For the gate use the compiled driver with AMBER_PILOT set to Ink61’s sortie-open.json. Run [choir-housing](../scripts/play/choir-housing.mjs) at 1440 × 900 with and without --canvas. These are fixed inspection cameras in the flight renderer. Compare the central opening on both faces, then check the outside edges of the close light well. Only green sky should show beyond the bronze. The initial depth pass produced a black casting. Correcting the grazing angle restored the texture. The second pass exposed blue cloud beyond both edges, which led to the perspective correction. The near plane clips the field while the cloud expands to fill the visible opening.
+
+Watch434 and Watch435 are the earlier fixed views. Watch446 and Watch447 use 03d12f6eeb2b82a3. For the cockpit use [aft-ink](../scripts/play/aft-ink.mjs) from the same pilot. Watch445 WebGL and Watch448 Canvas counted zero labels on reserved controls in 590 and 365 frames. Watch449 decoded all 16 comparison frames. Watch450 checked all 13 isolated starts. Automated geometry checks sweep a fitted pilot along both normals and into each cheek. The playable flight crosses from Juniper to the moon.
+
+Watch451 ran [gate-wing](../scripts/play/gate-wing.mjs) alone with --canvas and GATE_TIMING_ONLY, CHECK_PREPARED_SKY and CHECK_GATE_METAL all set to 1. The M2 Max averaged 36.8, 40.4 and 38.1 fps on approach, in transit and at the moon. Longest frame times were 150, 50 and 100 ms. Closest separation was 45.7 m between escorts and 57.8 m from the pilot. Check the approach hitch again on the next performance pass.
+
+## The ice planet astern
+
+[Compare the flights](http://127.0.0.1:8942/juniper-953e/astern.html) · [Fly the crossing](http://127.0.0.1:8942/juniper-953e/review-starts.html?start=crossing)
+
+Press N, then F3 and hold V. In the rear view, find the ice planet just right of center. Read the names over the sill and around the clearance notice. After the crossing, follow the pilots past the edges of the radio and the speed display. The viewer switches between independent flights from the same pilot. Earlier uses 393441be4123a866. Current uses 953e096e3b5e8716. The phone views are the current game on desktop Chrome with touch emulation.
+
+To repeat, use scripts/play/aft-ink.mjs with the compiled driver and the sortie-open pilot from the next section. The script checks the transformed font bounds against the visible controls, including the fading notice, on every aft frame. It checks five CSS pixels of clearance. A contact may be counted on many frames. The script also reads the central square of the ice planet directly from the scene buffer during approach, before the projector is composited. Contrast is the 90th minus 10th percentile of brightness on a 0–255 scale. This detects a flat disc. Inspect the texture, light direction and apparent size by eye.
+
+| Watch | View | Aft frames | Labels within 5 px of controls | Ice contrast |
+| --- | --- | ---: | ---: | ---: |
+| 423 | Earlier WebGL, 1440 × 900 | 589 | 289 | 1.75 |
+| 424 | Earlier Canvas, 1440 × 900 | 382 | 160 | 0 |
+| 428 | WebGL, 1440 × 900 | 590 | 0 | 83 |
+| 429 | Canvas, 1440 × 900 | 364 | 0 | 92.25 |
+| 430 | Portrait, 390 × 844 | 586 | 0 | 84.25 |
+| 431 | Landscape, 844 × 390 | 583 | 0 | 75 |
+
+The earlier flights failed as expected. Those probes counted notices while the show class was present. The final probes also count the outgoing fade. The browser flights do not exercise an inbound police demand or the Rell receiver. Check these in their own missions. The sill and warning lamps share their computed geometry with the caption layout on the first frame. The VM test covers a banked warning, the arrival of a notice and the end of its fade.
+
+Watch418 identified the green disc as the ice world at 46.7 km of camera depth. Its material had been extinguished by the entire flight distance while the panorama used a finite foreground layer. Juniper now uses one optical column for the sunlit world and the sky. Traffic contrast, sensor limits, targeting and the clear pockets use the existing local visibility model. Other systems retain their own fog. At the comparison point the sensor read about 15 km in both builds.
+
+## Through the Choir gate with the reserve
+
+[Try the crossing](http://127.0.0.1:8942/wing-3934/review-starts.html?start=crossing) · [Launch from Sable](http://127.0.0.1:8942/wing-3934/review-starts.html?start=launch) · [Compare projector starts](http://127.0.0.1:8942/light-2215/)
+
+Press N, then F3. Hold V through the crossing and watch the rear rank. Release it as the moon comes into view. Look for jumps in the formation, a missing or duplicated fitting, any freeze in the hologram and whether the wing stays clear of the pilot. The light comparisons use the two builds documented under Two departures. The playable links use 393441be4123a866.
+
+Use the compiled play driver, scripts/play/gate-wing.mjs and Ink61’s sortie-open.json as AMBER_PILOT. Run each flight by itself at 1440 × 900. Set GATE_TIMING_ONLY=1 to omit screenshots and CHECK_GATE_METAL=1 to check that the receiving wall’s material is ready in transit. For the software path add --canvas and CHECK_PREPARED_SKY=1. These observations are from Chrome 159 on the M2 Max. Averages cover the indicated leg only. A slow first frame can disappear into the average.
+
+| Flight | Renderer and change | Transit fps | Moon fps | Longest moon frame |
+| --- | --- | ---: | ---: | ---: |
+| Watch393 | Canvas baseline | 36.6 | 38.1 | 233 ms |
+| Watch395 | Unpack contact faces on demand | 36.5 | 38.3 | 233 ms |
+| Watch400 and 403 | Reuse retired surfaces | 41.9 and 42.6 | 39.1 and 39.2 | 117 ms each |
+| Watch405 | Also prepare wall material | 42.2 | 39.4 | 83 ms |
+| Watch404 | WebGL before material preparation | 60.0 | 59.7 | 100 ms |
+| Watch406 | WebGL with material preparation | 60.0 | 59.8 | 67 ms |
+
+The slowest approach frame still measured 150 ms on Canvas and 100 ms on WebGL. Both final flights kept all 12 escorts, with at least 45 m between ships. These local measurements do not establish a frame budget on a phone.
+
+For memory, run separately with ROOK_HEAP_PROFILE=1. This deliberately forces collection at the menu, after loading, in transit, after release and three seconds after reaching the moon. The heap entries in log.json include bytes before and after collection and sampled allocation stacks. Backing storage is separate. Watch394 retained 96 MiB of JS data at the last checkpoint. Watch396 retained 82 MiB after delaying the copies of individual collision triangles. Cache misses keep the same full precision bounds. In CPU profiles from separate flights, the longest continuous block of garbage collection samples fell from 175 ms in Watch348 to 12 ms in Watch401. The timings in the table exclude profiles.
+
+For pixels use scripts/play/wing-surfaces.mjs with the same pilot and --canvas. It takes the live rear formation, renders the same members with fresh and recycled surfaces, then changes their orientation and materials to force multiple repaints. Watch410 compared 39,989 visible pixel samples across seven passes with zero differences. It counted 354 changes between raster and path painting on a reused surface. Watch408 had no such changes, which is why the last four passes now alternate translucent and opaque materials. Keep this test separate from the normal flight.
+
+## Through Four Winds
+
+[Try the map on this Mac](http://127.0.0.1:8942/winds-6aba/chart.html) · [Fly the freight lanes](http://127.0.0.1:8942/winds-6aba/review-starts.html?start=winds) · [Start in Veil-17](http://127.0.0.1:8942/winds-6aba/review-starts.html?start=bar)
+
+The three lines meet near Silver Landing. On the local map select Hoshin near the bottom, then **Best path + jump**. The Lintel should couple to the inbound line, fly between platforms under its own power, take the second line out and request transit. On a phone try turning upright mid-drag, then turning the other way. The map should drop the unfinished drag. Pan again, center the map and tap the name. Check that a finger near the gate can select it even when the last relay looks almost coincident. Zoom in or use Contact directory to select individual relays.
+
+Watch860 used the real completed campaign checkpoint at `dist/review/dec12-watch1155/cedar-survey.json`. The pilot bought Veil-17 and Hollow Lantern charts with 3,650 credits and flew from Aster through Four Winds, Hoshin, Heartwater, Veil-13 and Veil-17. The pilot docked at Quiet Hollow and reached Oren’s offer with 77,189 credits. The original 169.9 km Four Winds crossing took 323 seconds. Watch871 and 872 flew that leg from the same incoming save with three new lines in place. The map showed two lanes and 4.7 km off lane. Both runs took about 113 seconds from plotting to the far side of the Hoshin gate, including the transition. Watch882 repeated the last jump and station visit from Veil-17 on 667 × 375 with touch input.
+
+For the full flight use `scripts/play/amber-route.mjs`, `AMBER_RETURN=pell`, `AMBER_PILOT` set to the campaign save above and `--max-seconds 1800`. Each crossing writes a fresh checkpoint. For the short phone check set `AMBER_PILOT=dist/review/dec14-watch860/Kepler-to-Shikoku-crossed.json`, `ROOK_PHONE=1 TAP=1 AMBER_MAP_ONLY=1 TURN_MAP=1`. To fly that leg remove the last two flags and use `AMBER_UNTIL='New Tokyo'`. For the final leg start from `Sigma-13-to-Sigma-17-crossed.json` and omit AMBER_UNTIL.
+
+Watch872 exposed a clipped plot. Watch879 reproduced a 46 px horizontal and 17 px vertical drag that survived a phone turn. Watch886–889 checked the map at 568 × 320, 667 × 375 and 844 × 390, including naming, panning, resetting and tapping controls. Watch890 checked the four private starts against the final build. These are Chrome emulation checks. Real phone rotation, edge gestures and cutouts still need review.
+
+## Last orders
+
+[Landscape comparison](http://127.0.0.1:8942/pell-ad1c/player.html) · [Both recordings aboard](http://127.0.0.1:8942/pell-ad1c/review-starts.html?start=both) · [Pilot instructions](POSTGAME-PORTS.md#last-orders-at-quiet-hollow)
+
+Use **Listen together** before changing the timing. Check that each glass sounds on its own side and the nearer white line reaches the first dot on its attack. The amber marks should coincide after moving the lower strip. Choose a performance time and try the player again from the notebook. The round pickups stay put, the discs spin and each row of lamps follows its own recording. After another landing Oren can tell you who heard the song. Clip the report and look in the log.
+
+**Landscape phones.** In muted Chrome with `ROOK_PHONE=1 TAP=1`, try `ONE_GLASS=1` with `ORDER_PILOT=dist/review/dec14-watch383/south.json` or `dist/review/dec14-watch382/east.json`. Watch853 and 855 flew each pilot home, played the solo, reloaded and launched again. Watch863 and 864 checked the revised player with the resulting one-glass saves. The two solos keep their own strip colors. The pilots docked with 81 and 76 hull respectively and kept their cargo and credits.
+
+Use `TURN_PLAYER=1` with Watch383/desk.json and no ONE_GLASS. Watch854 exposed the hidden top strip and Watch866 caught a scroll reset on turning back. On ad1c9cd4327ac603, Watch867 and 868 turned from landscape through upright to reverse landscape during playback at 568 × 320 and 844 × 390. Both clocks held. The script checks all four corners of each strip, label and control after resuming, tests the two wrong directions and requires 44 px touch targets. Watch869 verified all four private starts and unchanged regular slots. Watch870 repeated the Sable Anchor launch and flight rotation tests. Check the actual sound on devices separately.
+
+Run scripts/play/last-orders.mjs via the compiled driver with a 600 second limit. By default it places a fresh Free Flight Waylark at Quiet Hollow on the current patrol chart. The pilot flies both legs with the actual ship, damage, Nanobots, Scan and docking controls. SOUTH_FIRST=1 reverses the route and chooses the late performance. ORDER_PILOT can point to an intermediate checkpoint. Set ROOK_TOUCH=1 and TAP=1 for touch input, or ENCORE=1 for the subsequent launch and return via the sector chart. The latter uses the keyboard to open the map.
+
+| Flight | What happened |
+| --- | --- |
+| Watch382 | A starter Waylark on the older berth reached Gannet Survey after 136 s. It saved the scan at 38 hull. Without repairs the ship was lost on the next leg. |
+| Watch383 | On the newer chart the ship flew south first, then east and home. Oren received the two recordings after 446 s. The pilot used four of five canisters and returned with 60 hull. The flight did not use a jump, time compression or a reposition after launch. |
+| Watch384 | The first check at 390 × 844 targeted the offscreen side instrument. The screenshot showed Copy cabin track on the center console. The driver now tests the actual touch point before sending a finger. |
+| Watch385–386 and Watch388–389 | Staged both tracks at the desk to check the 3D player and controls. On the 320 × 568 display the station header crowded out the upper track during playback. Watch389 shows both marks and the buttons in the same view. |
+| Watch387 | Loaded Watch382’s saved Gannet recording at 390 × 844. Tapped Combat → Nanobots, copied Red Ledger on the center screen, docked at 54 hull and set the early performance. Replayed the player in the notebook. |
+| Watch390 | Restored Watch383’s returned pilot. Set the late performance, played the spare player, launched and docked. Verified the subsequent voice playhead and clipped the night circular. |
+| Watch391 | Checked all thirteen review starts on the development Mac and confirmed that regular slot storage was unchanged. |
+| Watch392 | Reopened Watch387’s returned pilot with touch emulation and chose first light. Launched, returned via the map, checked the greenhouse story’s recording and clipped the notice for jam jars. |
+
+The long flights started on intermediate builds. Watch389–392 used 538ea000637c7b10. The browser was muted throughout. Verify the performances and balance by ear and check touch on a physical handset.
+
+## What Tess said
+
+At [Silver Anchor](http://127.0.0.1:8942/heard-de7a/review-starts.html?start=notes), speak to Vera Pike and Tess Vey in that order. Open Pilot log → Address book → Bar notes. Tess should be first. Search for **cuffs**, press Listen and stop the recording. Use the local chart. Back returns to the same single result.
+
+Run scripts/play/bar-notes.mjs via the compiled play driver. It stages the first landing of a Free Flight pilot with hull registry 3. The game seats the regulars and assigns offers. Watch378 checked 390 × 844. Watch379 and Watch380 checked the final quote and touch treatment at 320 × 568 and 1440 × 900 on de7a59909ae569bc. All three runs checked the recorded line’s playback clock and stop, the selected berth, saved filter and unchanged shift, credits, route, history, contract, log and standing. Chrome was muted. This does not check the sound by ear.
+
+The save carries only the port, speaker ID and topic ID for each new rumor. On an older save, recovery requires a landing, a conversation with that person, a heard flag and the exact attributed text in the surviving log. Leave missing or ambiguous entries out. Do not reassign a shared tip to another member of the same crew.
+
+## Touch at the Choir gate
+
+[Lintel](http://127.0.0.1:8942/strafe-dee6/review-starts.html?start=echo) · [Broadback](http://127.0.0.1:8942/strafe-dee6/review-starts.html?start=broadback). Start a review pilot. Tap Controls → Nav → Objective → Go To. Close the controls. Let the ship fly through the first mark. When the second mark appears, tap the amber **Strafe** key, hold either arrow and stay at least 165 m away until the countdown ends. On desktop, press N and F2, then hold A or D on the second mark. Repeat in the freighter and stay put to see the difference.
+
+The old 844 × 390 and 667 × 375 glass lost the countdown below the sill. Watch362–364 also put Strafe left at the right edge and Strafe right one row lower on the left. Watch365 caught a one-tick difference between the new meter and the glass. They now use the same simulation frame. The open console excludes contact captions from its touch area. The new top line clears the freighter lamp and leaves room below for the target.
+
+Use the compiled driver with scripts/play/gate-echo.mjs and ROOK_TOUCH=1, plus AMBER_PILOT pointing at sortie-marked.json from Ink61 or Ink64. ECHO_CLOSED=1 makes the pilot find the switch during the countdown. ECHO_LEFT=1 holds the left side. ECHO_HOLD=1 leaves the ship in place. The browser checks the actual button bounds, dispatches touch events, compares the projected text and the helm while the pilot flies, and checks release. These are emulated touch runs on the Mac.
+
+| Take | View | Action | Distance from mark | Outcome |
+| --- | --- | --- | ---: | --- |
+| Watch371 | Broadback, 667 × 375 | Open and hold right | 240 m | 428 shield left |
+| Watch373 | Lintel, 320 × 568 Canvas | Open and hold left | 252 m | 479 shield left |
+| Watch374 | Broadback, 390 × 844 | Stay put | 1.6 m | Shield gone and hull damaged |
+| Watch375 | Lintel, 844 × 390 | Open and hold left | 261 m | 479 shield left |
+
+Build 2eec560d71e3831c for 371–373. Build dee63fdbc89a2f38 for 374–375 adds an extra high slot below the freighter’s lamp. The 553 paired readings on the stationary flight and 258 after opening the helm on the moving flight agreed. Physical phone play, motion permission, tilt and the urgency of the warning still need pilot feedback.
+
+## Two departures
+
+[1600 × 900](http://127.0.0.1:8942/light-2215/) · [390 × 844](http://127.0.0.1:8942/light-mobile-2215/) · [Capture procedure](HOLOSPHERE.md#record-both-flights)
+
+Watch353 and Watch359 are the desktop pair. Watch355 and Watch356 are the portrait pair. Each follows the same Kestrel from Sable Anchor, back through the collar and out again. All four are fresh Chrome WebGL captures on the Mac. Earlier build 46c4bb64ddd44347 precedes the moving light around the seat. Only that capture used PRE_CROWN=1. Current build 221527a593007b15 checks the moving lights at both sides and below the switches. Both launches in each viewport registered all four phases in order. The longest gaps in the current films were 67 ms on desktop and 50 ms in portrait. Discarded Watch354 had a 150 ms gap.
+
+In the first portrait comparison, using the first bookmarked frame alone put the lights roughly 0.12 seconds apart. The comparison now uses the median difference between film and simulation time over six launch bookmarks, then adds the recorded first phase time. It starts each film at its own offset and corrects drift above 65 ms. Watch360 and Watch361 exercised the paired loop, pause, resume, return to single playback, three speeds, pulse loop, lamp contrast and all nine still pairs. Check the feeling of enclosure with the pilot and repeat on actual phone hardware.
+
+## The receiving sky
+
+[Take the helm](http://127.0.0.1:8942/sky-2215/review-starts.html?start=crossing) in development build 221527a593007b15. Press N and F3. Hold V from the approach until the last escort is through. Release V and watch the spires as Ward speaks. Check the cloud texture on both sides of the turn.
+
+Canvas now prepares the seam and cloud texture in a worker. The camera, fog and exposure still update in the main renderer. The worker receives a cloud stamp scaled directly from the original image. Sending a full-size bitmap and shrinking it after transfer produced a measurable filtering difference. Watch343 compared the new path to the old one on every channel of a 2811 × 1536 panorama and three 960 × 540 camera views, including the seam and near the pole. Zero differences in Chrome on this Mac. Run scripts/play/arrival-sky.mjs with --canvas and the same AMBER_PILOT used below.
+
+| Flight at 1440 × 900 | Moon fps | Longest moon frame | When |
+| --- | ---: | ---: | --- |
+| Watch332 · Canvas baseline, no shots | 36.9 | 300 ms | Frame 2 |
+| Watch344 · Canvas, no shots | 37.1 | 200 ms | Frame 10 |
+| Watch345 · Canvas, with shots | 36.5 | 217 ms | Frame 12 |
+| Watch346 · WebGL, with shots | 59.7 | 100 ms | Frame 1 |
+
+Use CHECK_PREPARED_SKY=1 on the Canvas runs of gate-wing.mjs to require the prepared pixels before release and their use on the far side. Add GATE_TIMING_ONLY=1 to skip screenshots. Twelve escorts made the crossing in each run. Chrome was also recording Frostline in a separate software renderer during Watches344–346. Treat these as observations. Watch348 with ROOK_CPU_PROFILE=1 shows garbage collection during a remaining 217 ms pause on frame 13. Further profiling should include the first battle at the wall.
+
+For Frostline, scripts/previews/frostline.js checks that the field reaches all three instruments, compares the composed layer with the field alone at the same pixels, and checks the planet and gate in the contact list. The old check counted the windings themselves as contact returns. It rejected the current cockpit at 11.18% coverage. Run tests/frostline-projection.test.mjs for missing returns, missing windings, excess contact ink and whole-screen tint. The actual film still requires both the complete flight and matching recorded audio.
+
+The fresh release capture on d8d449dc6177a307 measured 178,917 field pixels and 6,791 visible return pixels. Returns covered 0.52% of the frame. Mean opacity was 2.29% and 81.78% of the frame had alpha no higher than 6 out of 255. Hearth spanned 37.57 degrees. The tunnel started at frame 106 and the flight arrived at frame 467 of 572. The pilot in this recording flies the Waylark. Use the Kestrel comparisons above for the ignition.
+
+## Over the wall
+
+[Fly the crossing](http://127.0.0.1:8942/wall-230f/review-starts.html?start=crossing). Press N and F3. Hold V through the gate, then release V and follow the flight down toward the ochre moon. Watch the antennas against the sky, the surface under them and the brackets around the wells. Try a turn and a retreat. The plate must stay in place when the camera moves.
+
+Use scripts/play/gate-wing.mjs with the compiled play driver and AMBER_PILOT pointing to Ink61’s sortie-open.json. Run isolated profiles at 1440 × 900 with and without --canvas. Each run measures the approach, transit and moon leg separately, including the screenshot requests. Record the longest frames as well as the mean rate. Set ROOK_CPU_PROFILE=1 on a separate run for the browser sampling profile. To compare a reused wall with a fresh render during the same frame, use scripts/play/wall-pass.mjs with --canvas and the outside-sphere.json checkpoint.
+
+Only the distant wall can reuse its last full painting. The drawing stays at the current render resolution. Each new view is checked against that original camera, including the near limit from the highest spire. Rebuild if the maximum displacement error exceeds 0.45 px, if the camera could reveal a new edge, or if the lighting or lens changes. Ships, doors, messages and the cockpit continue updating independently. The near trench uses the original geometry. The fast descent test in sphere-trench.test.mjs starts above the bound and ends below the mast tip in one step.
+
+December 14 · Chrome at 1440 × 900, Apple M2 Max. Watch309 used 3c922ba73412b960. Watch327–330 used 230f0276f3d1431c. All wing flights carried twelve escorts and retained the assignment of every seat.
+
+| Take | Approach fps | Transit fps | Moon fps | Moon 95th percentile | Longest moon frame |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 309 · Canvas before | 33.8 | 35.1 | 27.6 | 50 ms | 283 ms |
+| 327 · Canvas | 33.5 | 34.5 | 37.5 | 33.4 ms | 267 ms |
+| 329 · Canvas repeat | 32.9 | 36.5 | 36.9 | 33.4 ms | 333 ms |
+| 328 · WebGL | 58.7 | 60.0 | 59.7 | 16.8 ms | 83 ms |
+| 332 · Canvas without screenshots | 33.6 | 35.2 | 36.9 | 33.4 ms | 300 ms |
+
+Set GATE_TIMING_ONLY=1 to skip screenshots. Watch332 still took 300 ms on the second animation frame after release. Keep this as an open performance issue.
+
+Watch330 compared 1,061,059 visible surface pixels on one frame. The mean of the largest per-pixel channel differences was 0.71 on the 255 scale. Fewer than 0.01% exceeded 24. This measures the wall alone. Check for shimmer in motion separately.
+
+Watch312 exposed a severe stall when the wall layer was forced onto the CPU. Keep that intermediate canvas write-only. Watch322 showed a long garbage collection after staging the full geometry and the finished sky together. WebGL can prepare the destination panorama during approach. Canvas only prepares the distant mesh and the material image early, then builds the sky on arrival. Check the first two frames after release even if the average looks healthy.
+
+## Curvature on a phone
+
+[Compare the two flights](http://127.0.0.1:8942/arc-3c92/) with the same Kestrel pilot at 390 × 844. Follow the procedure in [Light on the metal](#light-on-the-metal) with Watch282 as the earlier take. Record a new take from the current build for every new comparison. Check both the power cycle and the second launch.
+
+December 14 · Watch303, build 3c922ba73412b960, recorded 1,070 frames over 37.15 seconds in WebGL. The longest measured gap during ignition was 33 ms. Watch304 checked both films, nine phase pairs and the overhead lamp. Watch305 repeated the launch, return and relaunch in portrait Canvas, Watch306 in desktop WebGL. Watch307 loaded all ten local review starts and checked isolation from ordinary player slots. See [what to look for](HOLOSPHERE-RESEARCH.md#around-the-side-windows).
+
+## In the echo
+
+[Lintel](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=echo) · [Broadback](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=broadback). Select the highlighted pilot, press N and F2, then let the first echo pass. When the next countdown starts, hold A or D until ECHO CLEAR. Stay clear until the time runs out. Try it again without moving. Watch both the shield reading and the space where the ship used to be.
+
+December 14 · Run scripts/play/gate-echo.mjs through play-driver with AMBER_PILOT set to a sortie-marked.json checkpoint from the Chapter 13 home gate run. ECHO_HOLD=1 leaves the ship at the second mark. Build 5c9da6415c2b588d, Watch299–301 used Ink61 in WebGL, Ink64 at 390 × 844 in WebGL and Ink65 in Canvas. Both strafing runs cleared the second mark without hull loss. The stationary Broadback lost its shield. Check the amber countdown against the hot edge of the ring. The original portrait take lost contrast there.
+
+Ink68 and Ink69 flew from the earlier sighting to Omicron Major in 81 and 77 seconds. Both recorded caught. Ink67 carried the damaged Lintel through in 58 seconds on build 3023ff3b42548799, before the caption adjustment. Its record reads clear. Check the corresponding Kade entry at Hearth. The two log variants were tested in simulation. Listen to the two new cues in the full mix and try escaping on a real phone.
+
 ## Light on the metal
 
 [Desktop comparison](http://127.0.0.1:8942/brass-d8d4/) · [Portrait comparison](http://127.0.0.1:8942/brass-mobile-d8d4/). Earlier takes 245 and 246, new takes 281 and 282. The newer build is d8d449dc6177a307. Set AMBER_PILOT to dist/review/dec12-watch463/sable.json and RELAUNCH to 1. Run scripts/play-driver.mjs with scripts/play/record-launch.mjs at 1600 × 900 and 390 × 844 in separate fresh directories. Use scripts/compare-ignition.mjs with matching pilots and viewports. Run scripts/play/check-ignition.mjs against each local IGNITION_REVIEW URL with CHECK_LAMP=1.
@@ -753,6 +2096,8 @@ The second command adds the local chooser from the manifest described below. Run
 
 ## Reviewing an earned pilot without changing regular saves
 
+The chooser generator also writes `review-landscape.html` in the private build. Give it the same `?start=` value as `review-starts.html`. Change between 667 × 275, 667 × 375 and 844 × 390 while playing. Each button resizes the same game instance, so a reset of the pilot or a missed control is a bug. The small frame shows desktop Chrome with room taken up by browser bars. Use a phone for touch, tilt, calls and rotation.
+
 Build a separate private copy and select checkpoints from actual flights. Give the generator a local JSON array. Each entry needs a title, a short note and a path to a pilot export. An optional action can open a station tab on arrival. To link to a particular button, supply a unique lowercase ID and open `/review-starts.html?start=pool` with that ID. The page scrolls to the button and waits for the reviewer to choose.
 
 ```json
@@ -773,7 +2118,8 @@ The chooser shows the build ID from the game bundle. The review generator checks
 Check all links with the same manifest. The driver launches a fresh profile, opens each pilot, checks the chosen station and ship identity, captures the game and verifies the ordinary slots remain unchanged on return.
 
 ```sh
-mkdir -p /tmp/rook-private/scripts
+mkdir -p /tmp/rook-private/scripts/previews
+cp scripts/previews/static-server.mjs /tmp/rook-private/scripts/previews/
 cp scripts/play-driver.mjs /tmp/rook-private/scripts/
 REVIEW_MANIFEST=/tmp/starts.json node /tmp/rook-private/scripts/play-driver.mjs --scenario scripts/play/check-review-starts.mjs --output /tmp/rook-start-check
 ```
@@ -797,7 +2143,8 @@ For a silent video use [record-launch.mjs](../scripts/play/record-launch.mjs) in
 ```sh
 take=$(mktemp -d)
 node scripts/build.mjs --output "$take/game"
-mkdir -p "$take/game/scripts"
+mkdir -p "$take/game/scripts/previews"
+cp scripts/previews/static-server.mjs "$take/game/scripts/previews"/
 cp scripts/play-driver.mjs "$take/game/scripts/"
 node "$take/game/scripts/play-driver.mjs" --scenario scripts/play/record-launch.mjs --output "$take/review"
 ```

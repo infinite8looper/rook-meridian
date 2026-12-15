@@ -106,6 +106,31 @@ test('the freeport calls its D8 Zoner guard and lower-level wings on the local c
  assert.ok(run('guard()[0].dead=true;const survivor=guard()[0],before=survivor.pos.slice();flyAsterTrade(survivor,.1);dist(survivor.pos,before)>5'));
 });
 
+test('the three station guards keep momentum through a turn and close gently on their moving slots',()=>{
+ const run=survey();
+ run(`flight.pos=V.add(asterFreeportCenter,[0,900,0]);
+  Math.random=()=>.9;spawnAsterGuard({next:44},3);
+  const group=world.filter(e=>e.asterLeg==='guard'&&e.asterGroup===44);
+  const lead=group[0],next=asterGuardPoint(44,lead.guardLeg),ahead=V.unit(lead.vel);
+  const frame=V.basis(lead.yaw,lead.pitch,lead.roll);
+  lead.pos=V.sub(next,V.mul(ahead,96));
+  for(const wing of group.slice(1)){
+   const slot=mountToWorld(asterZonerSeats[wing.asterSlot-1],lead.pos,frame,1);
+   wing.pos=V.add(slot,V.mul(ahead,3));
+  }
+  let jump=0,turn=0;
+  for(let i=0;i<420;i++)for(const e of group){
+   const before=e.vel.slice(),heading=e.yaw;
+   flyAsterTrade(e,1/60);
+   jump=Math.max(jump,dist(e.vel,before));
+   turn=Math.max(turn,Math.abs(normAngle(e.yaw-heading)));
+  }`);
+ assert.equal(run('group.length'),3);
+ assert.ok(run('jump<9&&turn<=.041'));
+ assert.ok(run(`group.slice(1).every(w=>dist(w.pos,mountToWorld(asterZonerSeats[w.asterSlot-1],
+  lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1))<4)`));
+});
+
 test('freeport trade rolls feed four corporate carriers or Zoner freight into the working gate routes',()=>{
  const run=survey();run(`flight.pos=V.add(asterFreeportCenter,[0,910,0]);
   const area=(rolls)=>{const orig=Math.random;Math.random=()=>rolls.shift()??.9;

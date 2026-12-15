@@ -111,7 +111,8 @@ function rememberSelectedShield(){
 }
 function exchangeShieldPackage(){
  rememberSelectedShield();
- if(p.hardware&&(p.hardware.shield===emptyShield.id||p.hardware.shield===hullShieldKit().id&&!paidShieldCopies(p.hardware.shield)))delete p.hardware.shield;
+ if(p.hardware&&(p.hardware.shield===emptyShield.id||p.hardware.shield===hullShieldKit().id&&!p.shieldCases?.selected))delete p.hardware.shield;
+ if(p.shieldCases)delete p.shieldCases.kit;
  delete p.shieldCharge;
 }
 function unmountShield(id){
@@ -119,41 +120,60 @@ function unmountShield(id){
  if(mode!=='station'||current===emptyShield||current.id!==id)return false;
  rememberSelectedShield();
  (p.hardware??={}).shield=emptyShield.id;
- p.shield=0;p.shieldRecovery=0;delete p.shieldCharge;
+ if(p.shieldCases)delete p.shieldCases.selected;
+ resetShieldField();
  log('Unmounted · '+current.name);save();return true;
 }
-function shieldInstallRestriction(spec,buy){
+function shieldInstallRestriction(spec,buy,replaceFailed=false){
  if(spec.frame&&spec.frame!==ShieldMarkets.casing(ship()))return 'Requires '+ShieldMarkets.caseNames[spec.frame]+' mount';
  if(spec!==shieldFallback&&!hardwareFits(spec))return 'Hull class '+spec.tier+' required';
- if(hardwareSpec('shield')!==emptyShield)return 'Unmount current shield first';
+ if(hardwareSpec('shield')!==emptyShield&&!(replaceFailed&&!buy&&shieldCaseOffline()))return 'Unmount current shield first';
  if(!buy)return looseShieldCopies(spec.id)>0?'':'No spare available';
  if(spec===shieldFallback||!localHardwareOffer('shield',spec))return 'Unavailable at this dealer';
  return marketRestriction('shield',spec)||(p.credits<spec.price?'Insufficient credits':'');
 }
-function installShield(id,buy){
+function installShield(id,buy,copy,replaceFailed=false){
  const spec=id===shieldFallback.id&&hullShieldKit()===shieldFallback?shieldFallback:Hardware.shield.find(o=>o.id===id);
  if(mode!=='station'||!spec)return false;
- const restriction=shieldInstallRestriction(spec,buy);
+ const restriction=shieldInstallRestriction(spec,buy,replaceFailed);
  if(restriction){notify(restriction);return false}
+ const locker=shieldLocker();
  if(buy){
   const owned=(p.hardwareOwned??={}).shield??=[];
   if(owned.includes(id)){const spares=p.hardwareSpares??={};spares[id]=(spares[id]||0)+1}
   else owned.push(id);
   payServiceDesk(spec.price,spec.name);
+  copy={id,key:locker.next++,wear:0};locker.paid.push(copy);
+ }else{
+  const units=shieldCaseList().filter(c=>c.id===id);
+  copy??=units.sort((a,b)=>a.wear-b.wear)[0];
+  if(!units.includes(copy)||copy.wear>=1){notify('Repair this generator before mounting');return false}
  }
- (p.hardware??={}).shield=id;p.shield=0;p.shieldRecovery=0;delete p.shieldCharge;
+ locker.selected=copy.key;
+ (p.hardware??={}).shield=id;resetShieldField();
+ if(replaceFailed)p.shield=maxShield();
  log((buy?'Bought and installed · ':'Installed · ')+spec.name);save();return true;
 }
-function sellLooseShield(id){
+function sellLooseShield(id,copy){
  const spec=Hardware.shield.find(o=>o.id===id);
  if(mode!=='station'||!spec||!paidShieldCopies(id)||looseShieldCopies(id)<1)return false;
- rememberSelectedShield();
+ const locker=shieldLocker(),fitted=fittedShieldCase();
+ // Older counters allowed the sale of an identical, pristine paid unit
+ // while the included unit was loose. Keep the free case on the ship.
+ if(!copy&&fitted?.id===id&&fitted.key&&locker.kit.id===id&&!fitted.wear&&!locker.kit.wear&&paidShieldCopies(id)===1){
+  locker.selected=0;copy=fitted;
+ }else{
+  copy??=locker.paid.find(c=>c.id===id&&c!==fitted);
+  if(!copy||copy===fitted||copy.id!==id||!locker.paid.includes(copy))return false;
+ }
+ locker.paid.splice(locker.paid.indexOf(copy),1);
+ if(locker.selected===copy.key)delete locker.selected;
  if(p.hardwareSpares?.[id]>0)p.hardwareSpares[id]--;
  else{
   p.hardwareOwned.shield=p.hardwareOwned.shield.filter(o=>o!==id);
   if(p.hardware?.shield===id&&hardwareSpec('shield').id!==id)delete p.hardware.shield;
  }
- p.credits+=Math.floor(spec.price*.6);log('Sold spare · '+spec.name);save();return true;
+ p.credits+=shieldResale(copy);log('Sold spare · '+spec.name);save();return true;
 }
 function fitHardware(type,id,fromLocker=false){
  if(mode!=='station')return false;
@@ -180,6 +200,8 @@ let hardwareSection='shield',hardwareInventory='dealer';
 let inspectedHardware=null;
 function shieldDetails(o){
  const locker=hardwareInventory==='locker',denied=shieldInstallRestriction(o,!locker);
+ const units=locker?shieldCaseList().filter(c=>c.id===o.id):[];
+ const separate=units.length>1||units.some(c=>c.wear>0);
  const caption=denied||(locker?'Mount from locker':'Buy & mount · '+num(o.price)+' cr');
  const action=button(caption,'hardware:shield/'+o.id,'smallBtn','',!!denied);
  const loose=looseShieldCopies(o.id),equipped=hardwareSpec('shield').id===o.id;
@@ -191,7 +213,8 @@ function shieldDetails(o){
  if(o.rebuild)details[0]+=' Field drops at 15% · rebuild '+o.rebuild+' s.';
  if(o.id===hullShieldKit().id)details[2]+=' · One included with this hull and returned at exchange';
  if(!locker)details.push(num(o.price)+' cr · '+marketRequirementText('shield',o));
- return '<div class="equiprow"><div>'+details.map(line=>'<div class="small">'+esc(line)+'</div>').join('')+'</div>'+action+sell+'</div>';
+ return '<div class="equiprow"><div>'+details.map(line=>'<div class="small">'+esc(line)+'</div>').join('')+'</div>'+(separate?'':action+sell)+'</div>'+
+  (separate?shieldCaseRows(o):'');
 }
 function hardwareDetails(type,o,ammoOnly){
  if(type==='shield')return shieldDetails(o);
@@ -218,7 +241,9 @@ function shieldSocketRow(){
  const current=hardwareSpec('shield'),empty=current===emptyShield;
  const action=empty?(hullShieldKit()===shieldFallback?button('Mount factory shield','refitfactoryshield','smallBtn'):''):
   button('Unmount','unmountshield:'+current.id,'smallBtn');
- return '<div class="equiprow"><div><b>Shield socket</b><div class="small">'+esc(empty?'Empty · no shield protection':current.name)+'</div></div>'+action+'</div>';
+ const c=empty?null:fittedShieldCase(current);
+ const state=c?(c.wear>=1?' · Offline · open Repairs':' · '+shieldCaseIntegrity(c)+'% integrity'):'';
+ return '<div class="equiprow"><div><b>Shield socket</b><div class="small">'+esc(empty?'Empty · no shield protection':current.name+state)+'</div></div>'+action+'</div>';
 }
 function hardwareBody(){
  if(hardwareSection==='thruster')pilotThrusterLocker();
@@ -246,20 +271,36 @@ function cargoManifestRow(good,index,count){
  const id='eject-quantity-'+index;
  const slider=!p.port&&count>1?'<input id="'+id+'" data-eject-quantity="'+index+'" type="range" min="1" max="'+count+'" value="1" aria-label="'+esc('Units of '+good.name+' to jettison')+'">':'';
  return '<div class="equiprow manifest-lot"><div><b>'+esc(good.name)+'</b><div class="small">'+count+(count===1?' unit':' units')+'</div>'+
-  perishableInfo(good.name,p.cargoAge?.[good.name])+'</div><div class="manifest-eject">'+slider+
+  perishableInfo(good.name,p.cargoAge?.[good.name])+button('Compare buyers','tradebid:cargo'+index,'smallBtn compare-bids')+'</div><div class="manifest-eject">'+slider+
   button('Jettison 1','jettison:'+index,'smallBtn','Eject selected cargo into space',!!p.port)+'</div></div>';
 }
-function cargoPage(){const entries=U.goods.map((g,i)=>[g,i,p.cargo[g.name]||0]).filter(([, ,n])=>n>0);shell('Flight computer','Cargo manifest','<p>'+load()+' / '+holdSize()+' units. Jettisoned cargo remains nearby and can be tractored back with B.</p>'+entries.map(([good,index,count])=>cargoManifestRow(good,index,count)).join('')+(p.mission?.fieldSurvey?.survivor?'<div class="equiprow"><b>Rescue cradle · Suit 16</b><span>One survivor aboard</span></div>':'')+(p.mission?.border?.aboard?borderRegister():'')+(p.mission?.prisoner&&arrestJob()?arrestRegister():p.mission?.prisoner?'<div class="equiprow"><b>'+esc(p.mission.source==='story'&&p.mission.index===1?'Ashby · secured escape pod':'Wanted pilot · secured escape pod')+'</b><span>Recovery cradle · deliver to '+esc(step()?.ashbyHandoff?step().targetName:step()?.kind==='custody'?'Slate Reach Command':step()?.custodyCrossing?'Hearth receiving officer':'contract employer')+'</span></div>':'')+(p.mission?.fieldSurvey?.recorder?'<div class="equiprow"><b>Sealed timing recorder</b><span>1 unit · deliver to dispatch</span></div>':'')+(p.mission?.strike?.book?strikeRegister():'')+recoveryCargoBody()+(p.mission?.warrant?.aboard?'<div class="equiprow"><b>Recall dispatch drum</b><span>Original evidence · 1 unit</span></div>':'')+courierCargoBody()+(entries.length||p.mission?.border?.aboard||p.mission?.strike?.book||p.mission?.warrant?.aboard||courierLoad()||p.mission?.recovery?.aboard?.length||p.senetPanels==='aboard'||p.mission?.prisoner||p.mission?.fieldSurvey?.recorder||p.mission?.fieldSurvey?.survivor?'':'<p>Your cargo hold is empty.</p>')+(p.senetPanels==='aboard'?'<div class="equiprow"><div><b>Golden Anchor research panels</b><div class="small">Two tablets on the service rails · entrusted to Rook by Mara Senet</div></div></div>':'')+(p.beckfordLedger?'<div class="equiprow"><div><b>Beckford station log</b><div class="small">Recovered from the pressure hull · forty crew signatures</div></div></div>':'')+(p.havenStone?'<div class="equiprow"><div><b>Haven stone</b><div class="small">Personal effects · Kez Marr’s delivery'+(p.havenStone.evidence==='ticket'?' · torn tailor’s ticket':'')+'</div></div></div>':'')+equipmentCargoBody());
+function cargoPage(){const entries=U.goods.map((g,i)=>[g,i,p.cargo[g.name]||0]).filter(([, ,n])=>n>0);shell('Flight computer','Cargo manifest','<p>'+load()+' / '+holdSize()+' units. Jettisoned cargo remains nearby and can be tractored back with B.</p>'+entries.map(([good,index,count])=>cargoManifestRow(good,index,count)).join('')+tradeLeadCard()+(p.mission?.fieldSurvey?.survivor?'<div class="equiprow"><b>Rescue cradle · Suit 16</b><span>One survivor aboard</span></div>':'')+(p.mission?.border?.aboard?borderRegister():'')+(p.mission?.prisoner&&arrestJob()?arrestRegister():p.mission?.prisoner?'<div class="equiprow"><b>'+esc(p.mission.source==='story'&&p.mission.index===1?'Ashby · secured escape pod':'Wanted pilot · secured escape pod')+'</b><span>Recovery cradle · deliver to '+esc(step()?.ashbyHandoff?step().targetName:step()?.kind==='custody'?'Slate Reach Command':step()?.custodyCrossing?'Hearth receiving officer':'contract employer')+'</span></div>':'')+(p.mission?.fieldSurvey?.recorder?'<div class="equiprow"><b>Sealed timing recorder</b><span>1 unit · deliver to dispatch</span></div>':'')+(p.mission?.strike?.book?strikeRegister():'')+recoveryCargoBody()+(p.mission?.warrant?.aboard?'<div class="equiprow"><b>Recall dispatch drum</b><span>Original evidence · 1 unit</span></div>':'')+courierCargoBody()+(entries.length||p.mission?.border?.aboard||p.mission?.strike?.book||p.mission?.warrant?.aboard||courierLoad()||p.mission?.recovery?.aboard?.length||p.senetPanels==='aboard'||p.mission?.prisoner||p.mission?.fieldSurvey?.recorder||p.mission?.fieldSurvey?.survivor?'':'<p>Your cargo hold is empty.</p>')+(p.senetPanels==='aboard'?'<div class="equiprow"><div><b>Golden Anchor research panels</b><div class="small">Two tablets on the service rails · entrusted to Rook by Mara Senet</div></div></div>':'')+(p.beckfordLedger?'<div class="equiprow"><div><b>Beckford station log</b><div class="small">Recovered from the pressure hull · forty crew signatures</div></div></div>':'')+(p.havenStone?'<div class="equiprow"><div><b>Haven stone</b><div class="small">Personal effects · Kez Marr’s delivery'+(p.havenStone.evidence==='ticket'?' · torn tailor’s ticket':'')+'</div></div></div>':'')+equipmentCargoBody());
  for(const slider of ui.querySelectorAll('[data-eject-quantity]')){
   const button=ui.querySelector('[data-action="jettison:'+slider.dataset.ejectQuantity+'"]');
   slider.oninput=()=>{button.textContent='Jettison '+slider.value};
  }
 }
+function receiveCommodity(name,count,unitPaid){
+ const held=p.cargo[name]||0,prices=p.basis??={};
+ // A partial purchase cannot establish the cost of older, unpriced goods.
+ // Keep the gross-return display until the unknown lot is cleared.
+ if(Number.isFinite(unitPaid)&&unitPaid>=0&&(!held||Number.isFinite(prices[name])))
+  prices[name]=((held?prices[name]*held:0)+unitPaid*count)/(held+count);
+ else delete prices[name];
+ p.cargo[name]=held+count;
+}
+function handOverCargo(name,n){
+ p.cargo[name]-=n;
+ if(!p.cargo[name]){
+  if(p.cargoAge)delete p.cargoAge[name];
+  if(p.basis)delete p.basis[name];
+ }
+}
 function ejectCommodity(name,quantity,canisterName){
  if(!p||p.port||!['flight','menu'].includes(mode)||!Number.isSafeInteger(quantity)||quantity<1||!(p.cargo[name]>=quantity))return null;
  const pod=add('salvage',canisterName||name+' canister',forwardPoint(-24,14),{good:name,amount:quantity,r:3,scale:2,cargoAge:p.cargoAge?.[name]||0});
- p.cargo[name]-=quantity;
- if(!p.cargo[name]&&p.cargoAge)delete p.cargoAge[name];
+ pod.unitPaid=p.basis?.[name]??null;
+ handOverCargo(name,quantity);
  return pod;
 }
 function jettison(index,quantity=1){
@@ -282,6 +323,7 @@ function reactorRechargePercent(hull){
 }
 function updateShieldRecovery(dt){
  const spec=hardwareSpec('shield'),max=maxShield();
+ if(!max){resetShieldField();return}
  if(p.shield>0){p.shieldRecovery=0;delete p.shieldCharge}
  const wait=Math.min(dt,Math.max(0,p.shieldRecovery||0));
  p.shieldRecovery=Math.max(0,(p.shieldRecovery||0)-dt);

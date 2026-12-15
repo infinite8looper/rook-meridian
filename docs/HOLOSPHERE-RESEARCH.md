@@ -2,6 +2,67 @@
 
 Follow the light on the left of the instrument shelf. It travels up the side windows and around the seat. The fine lines come back from behind the pilot and converge on the same spot. After the lettering and the wire returns lock in, look for the curved scale on each side when you bank or look back.
 
+## Current phone layout
+
+Jeremy approved the enclosure effect on December 14 and requested landscape for phones. Use the [landscape launch recording](http://127.0.0.1:8942/phone-81ce/) for the current layout. The portrait studies below are historical. Retain their evidence about curvature at narrow fields of view.
+
+## Watch at flight speed
+
+[Desktop](http://127.0.0.1:8942/canopy-729e/) · [Portrait](http://127.0.0.1:8942/canopy-mobile-729eb/) · [Try the current cockpit](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch)
+
+Choose **Compare both starts**. Watch the motion in the corners through a whole cycle. If the illusion fades, switch on **Half speed for both**. Drag **From first light** to pause, then copy **Link to this moment**. The link opens both films paused. The clock measures time since the first visible light in each cockpit.
+
+Watch739 and Watch743 recorded two departures apiece on 729e79501af9ca2c with the same pilot as Watch627 and Watch628. The portrait run Watch740 had a 133 ms gap while another review was underway. Both selected takes reported a longest ignition gap of 33 ms. Watch741 and Watch744 verified the speed change during playback and while paused, letter timing, looping, the lower arc and reopening the saved moment. These are Chrome recordings on the Mac. Eye fatigue, enclosure and performance on a physical phone still need feedback.
+
+## Review a moment together
+
+[Desktop comparison](http://127.0.0.1:8942/arc-0786b/) · [Portrait comparison](http://127.0.0.1:8942/arc-mobile-0786b/) · [Launch at Sable Anchor](http://127.0.0.1:8942/carbon-0786/review-starts.html?start=launch)
+
+Choose **Compare both starts** and watch the lower corners as the light rounds the seat. Drag **From first light** to pause. With the slider focused, each arrow key moves both films by 0.05 seconds. Copy **Link to this moment** and include where you were looking and what felt wrong. The link opens both recordings at the same elapsed time on this Mac. It needs the local review server running on port 8942.
+
+- [Major lines at 0.85 s](http://127.0.0.1:8942/arc-0786b/?at=0.85). Does the wave start from a fitting and travel along a surface?
+- [The return pass at 1.85 s](http://127.0.0.1:8942/arc-mobile-0786b/?at=1.85). Follow the fine lines across the sides of the instrument shelf.
+- [Lettering at 2.80 s](http://127.0.0.1:8942/arc-0786b/?at=2.80). Check whether the contact marks stay legible as the shell dims.
+- [Wireframes at 4.10 s](http://127.0.0.1:8942/arc-0786b/?at=4.10). Check the transition over the windshield edge.
+
+Watch709 and 710 captured fresh departures, docking and second launches from development build 0786534eaa3f4877. Watch627 and 628 are the historical baseline. Both use the same Sable Anchor save. For a new comparison run scripts/play/record-launch.mjs with RELAUNCH=1 on the current game for each viewport. Use scripts/compare-ignition.mjs with the baseline folder, new capture folder and a fresh output folder. Test the served output with scripts/play/check-ignition.mjs and IGNITION_REVIEW set to the local URL. Watch715 and 716 checked playback, stepping and reopening the moment in both layouts. Frame selection follows the video timestamps, so a request can land between exposures. A phone viewport in Chrome leaves physical device verification open.
+
+## Compare the full change
+
+[Desktop](http://127.0.0.1:8942/sphere-b851/) · [Portrait](http://127.0.0.1:8942/sphere-mobile-b851/) · [Launch in the current build](http://127.0.0.1:8942/suit-b851/review-starts.html?start=launch)
+
+On the recording Mac, choose **Compare both starts**. At first light look from the instrument shelf to the overhead lamp. Follow the two lights out along the sides and see where they meet. Choose **Inspect the lower arc** to compare the field over the row of switches, then **Resume both**. In the current game, bank as soon as you have the helm. Watch whether the grid moves against the brass while the sight stays on its bearing. Feedback on the sense of enclosure, readability and first moment the surface feels flat is especially useful.
+
+The two recordings use the same Sable Anchor pilot. The earlier build 83d4366eadd7a9bf needs the launch observer from 3683ac84 because it predates the winding and seat movement. Use the current record-launch wrapper for both so compositor timestamps are present. Watch627 and 628 recorded the earlier desktop and portrait launches. Watch674 and 675 recorded two new launches apiece on b851ab8e9455fba3. The longest ignition gaps in the desktop pair were 67 and 50 ms. Both portrait recordings reached 50 ms. Watch676 and 677 checked paired playback, pause, magnifier, resume, stills and the lamp. Watch678 checked the playable start. Portrait used desktop Chrome at 390 × 844. These local comparisons still need visual approval and a physical phone test.
+
+## Carrying the light into the first letters
+
+[Desktop comparison](http://127.0.0.1:8942/sill-f378/) · [Portrait comparison](http://127.0.0.1:8942/sill-mobile-f378/) · [Fly from Sable Anchor](http://127.0.0.1:8942/ember-f378/review-starts.html?start=launch)
+
+Use **Inspect the lower arc**. Each film stops 55 ms into its own label scan. The enlarged strip under each cockpit comes from that paused frame. Choose **Resume both** to see the rest of the scan. Then replay at normal speed. Watch whether the light seems to travel around the seat, especially after the side sparks disappear. The straight line of switches should remain legible through the curve.
+
+An independent review of the previous two films found a dip between the sparks meeting below the switches and the lettering appearing on the windshield. The [Halo Infinite interface team](https://www.halowaypoint.com/news/inside-infinite-october-2021) discusses the fatigue of repeatedly looking into the corners. Keep this cue short and close to the existing action. The moving sparks reach the same point on the lower winding. A single warm core lingers along that curve and fades over 330 ms as the lettering comes on. The switches acquire no extra graduations. Reduced motion skips the cue. Steering, sight rays, the wire scan and the brightness in normal flight are unchanged.
+
+To repeat, record two launches per build with the same Sable pilot, renderer and viewport using RELAUNCH=1 and [record-launch](../scripts/play/record-launch.mjs). Run [compare-ignition](../scripts/compare-ignition.mjs) with the two capture directories and a fresh destination. Run [check-ignition](../scripts/play/check-ignition.mjs) with IGNITION_REVIEW set to the served comparison URL and CHECK_LAMP=1. Review the actual recordings at full size. The brightness check covers the upper rail. The lower join and the impression of depth still require a human review.
+
+## The scan on a narrow helm
+
+[Compare the portrait launches](http://127.0.0.1:8942/latitude-8025/) · [Take the helm at Sable Anchor](http://127.0.0.1:8942/choir-03d1/review-starts.html?start=launch)
+
+Choose **Compare both starts** and follow the moving line at the side ticks as the labels appear, about three seconds after power. Then follow the next sweep over the wireframes. Both should curve around the seat. The reticle should stay on its bearing.
+
+The fixed grid already compensated for a narrow lens. The moving scan still crossed the side windows almost horizontally. With a 390 × 844 viewport and a vertical lens tangent of 0.55, the old scan bowed about 7 pixels a quarter of the way down the sphere. The revised scan bows about 31. The two resolutions of lettering, the wire return and the live sweep now use the same horizontal spacing. The winding stays on the 28 cm shell. Turning on reduced motion suppresses the continuous sweep.
+
+The two films came from independent runs in Chrome on a Mac. The physical phone test and the pilot's visual review are still open. In particular, check whether the moving light reads as a nearby surface while the gate is sliding behind the lower console.
+
+## Around the side windows
+
+[Review the portrait flight](http://127.0.0.1:8942/arc-3c92/) · [Launch from Sable Anchor](http://127.0.0.1:8942/helm-3c92/review-starts.html?start=launch). Try **Minor lines** and follow the second arc above the sight from the center to either edge. Then choose **Full field**. Look for the curve over the switches after the main light fades. Check the control legends and watch whether the marked rock stays in its brackets.
+
+The independent review of Watch282 found a bright oval enclosing an almost flat grid. A narrow camera sees only the middle of the wide cockpit’s net. The new net compensates for the horizontal field of view with a capped aspect correction. Both sets of lines use the same radial projection so the intersections keep their order. The correction affects only the windings. The emitter, sights and contact rays retain their optical positions.
+
+The side posts carry a little more light from the inspection pulse. The rim dims as the fine lines come on, and the stronger peripheral response fades to zero before the central sight. Check the same pilot on a phone before accepting the balance. The portrait film was captured on desktop Chrome.
+
 ## Light on the metal
 
 [Desktop](http://127.0.0.1:8942/brass-d8d4/) · [Portrait](http://127.0.0.1:8942/brass-mobile-d8d4/). Try **Loop the pulse**. Look for a pale edge moving along the fasteners and window rims. Then look straight ahead at normal speed. Does the light feel close to the seat as the ship moves through the collar?

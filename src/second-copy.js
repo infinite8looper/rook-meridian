@@ -96,6 +96,12 @@ function secondCopyPage(){
     'The receiving line is blank. Alder signed as witness to the loss of the Larch. Someone stamped the invoice paid and put it back in the outgoing tray.',
    p.passageStatement==='read'?'My signature is on the scan I sent Kade. The case numbers agree, down to the last digit.':
     p.passageStatement==='listen'?(both?'On the reverse of my flight record, in my own hand, is the first time Alder called her captain.':'I kept Alder’s words on the back of my flight record. She could hear a missing washer in a crate.'):'The pressure marks match the permit. I can read the yard address through the paper.',
+   ...(p.passageDamage?.copy==='office'?['Under the tally is a faint blue carbon of my damage report. It’s almost gone, except for the two lines under “escort.”']:
+    p.passageDamage?.copy==='crew'?[p.passageDamage.crew==='lead'?
+     'A scrap folded into quarters falls out of the file. In Alder’s hand, “Elias, I still have your letter. I had to sew that button back on.”':
+     'Iona has slipped an empty envelope inside the tally. On the flap she’s written “Received.” She kept the letter.']:[]),
+   ...(both&&p.passageStandby==='pay'?['There’s a pay stub pinned to the corner. Both hands got their money. The clerk practised that long surname three times in the margin.']:
+    both&&p.passageStandby==='leave'?['Someone used two ferry tickets to patch the tear. On the back I find the relief watch in Iona’s hand. Two captains at a deckhand’s rate.']:[]),
    'Tes has left a forwarding address at Foundry in Meridian.'
   ],[['carry','Carry the green sheet to Foundry']]);
   case 'yard':return page('yard',both?'Iona · yard office':'Tes · yard office','Instructions on the envelope',[

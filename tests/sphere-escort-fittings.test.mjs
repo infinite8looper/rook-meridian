@@ -220,3 +220,75 @@ test('the reserve follows Rook even with a patrol still present, and a lost seat
   const pos=actor('ward').pos.slice();save();startPilot('classic')`);
  assert.ok(run("closest>60&&order===seats()&&dist(pos,actor('ward').pos)<.01"));
 });
+
+test('the gate echo remembers the original spot across Continue and clears on a lateral escape',()=>{
+ const run=gateSortie();
+ run(`openBattle();const mark=actor('gateCapital'),way=V.add(mark.pos,[0,0,700]);
+  flight.pos=way.slice();updateEvacuationFlight(.02);
+  const echo=()=>expeditionState().gateSortie.echo;
+  const initial=JSON.stringify(echo());
+  flight.pos[0]+=60;updateEvacuationFlight(.75);
+  const before=gateEchoReading();
+  save();startPilot('classic');`);
+ assert.ok(run("JSON.stringify(echo())===initial&&before.left===gateEchoReading().left&&gateEchoReading().text.includes('MOVE 105 M')"));
+ run(`flight.pos=V.add(way,[0,165,0]);const clear=gateEchoReading();
+  const hp=p.hull,power=p.shield;updateEvacuationFlight(4.1);`);
+ assert.ok(run("clear.clear&&echo().settled&&!gateEchoReading()&&hp===p.hull&&power===p.shield"));
+ assert.ok(run("!p.ferryWatch&&expeditionState().gateSortie.echoCleared"));
+ run("fileFerryWatch(expeditionState());save();startPilot('classic');p.pardonGranted=true");
+ assert.match(run('hearthReunionLog()'),/wet ring/);
+});
+
+test('the helm and windshield agree on escape, re-entry and the last tenth of an echo',()=>{
+ const run=gateSortie();
+ run(`openBattle();const r=expeditionState().gateSortie;
+  r.echo={origin:flight.pos.slice(),due:r.clock+1.49};
+  const reading=()=>lateralReading(gateEchoReading());
+  const shift=m=>flight.pos=V.add(r.echo.origin,[0,m,0]);`);
+ assert.ok(run("reading().state==='urgent'&&reading().value==='MOVE 165 M'&&reading().fraction===0"));
+ run('shift(164.9)');
+ assert.ok(run("reading().value==='MOVE 1 M'&&reading().fraction<1"));
+ run('shift(165)');
+ assert.ok(run("reading().value==='CLEAR'&&reading().fraction===1&&gateEchoReading().clear"));
+ run('shift(-60);r.clock=r.echo.due-.02');
+ assert.ok(run("reading().value==='MOVE 105 M'&&reading().title==='ECHO · 0.1 S'&&!gateEchoReading().clear"));
+ run('r.echo.settled=true');
+ assert.equal(run("reading().state"),'drift');
+});
+
+test('an echo discharges once, respects the cooldown, and dies with its source',()=>{
+ const run=gateSortie();
+ run(`openBattle();const mark=actor('gateCapital'),r=expeditionState().gateSortie;
+  flight.pos=V.add(mark.pos,[0,0,905]);updateEvacuationFlight(.1);
+  const outside=!r.echo;
+  flight.pos=V.add(mark.pos,[0,0,830]);updateEvacuationFlight(.05);
+  const first=r.echo;flight.pos[0]+=180;
+  const left=gateEchoReading().clear;flight.pos[0]-=180;
+  p.up.armor=3;p.hull=maxHull();const hp=p.hull;p.shield=0;
+  updateEvacuationFlight(4.61);const after=p.hull;
+  updateEvacuationFlight(2.9);
+  const quiet=r.echo===first&&after===p.hull;
+  updateEvacuationFlight(.2);const armed=!!gateEchoReading()&&r.echo!==first;
+  hurt(mark,1e6);updateEvacuationFlight(5);`);
+ assert.ok(run("outside&&left&&after<hp&&quiet&&armed&&p.hull===after&&!r.echo&&expeditionState().phase==='open'"));
+ run("fileFerryWatch(expeditionState());p.pardonGranted=true");
+ assert.match(run('hearthReunionLog()'),/echo that caught me/);
+});
+
+test('the moving Choir fringes stay on the marked sphere with finite light in either renderer',()=>{
+ const run=gateSortie();
+ run(`openBattle();const mark=actor('gateCapital'),r=expeditionState().gateSortie;
+  flight.pos=V.add(mark.pos,[0,0,750]);updateEvacuationFlight(.02);
+  const {origin,due}=r.echo;
+  const capture=(t,gl)=>{
+   const points=[];r.clock=due+t;
+   drawGateEcho({gl,cam:{eye:flight.pos},glow(q,c,size){points.push({q,c,size})}},r);
+   return points;
+  };`);
+ for(const gl of [true,false]){
+  assert.ok(run(`[-4.4,-.92,.23].every(t=>{
+   const shots=capture(t,${gl});
+   return shots.length>400&&shots.every(({q,size})=>size>0&&Math.abs(dist(origin,q)-165*(1+Math.max(0,t)*.76))<1e-7);
+  })&&capture(.6,${gl}).length===0`));
+ }
+});

@@ -86,6 +86,7 @@ const walkerSeams=[
  [10166,13082,5000,'Copper',2,8,12]
 ];
 function insideWalkerClearing(site,pos,r){
+ if(packetChannel(walkerPacketRoutes[1],pos,r))return true;
  if(p.saffronTerminalChart&&claimClearings.some(([entry,fix,face])=>segmentGap(entry,fix,pos)<245+r||segmentGap(fix,face,pos)<180+r))return true;
  if(site.clear?.some(([x,y,z,radius])=>dist(pos,[x,y,z])<radius+r))return true;
  if(site.lane){

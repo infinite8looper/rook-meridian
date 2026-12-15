@@ -121,13 +121,16 @@ function nightClassBody(){
  else if(['before','after'].includes(s.phase))panel='<p>'+esc(classSources[s.phase].request)+'</p><p class="small">After launch, open Pilot log → One light less to find the station on your chart.</p>';
  return '<section class="night-class"><h3>One light less</h3>'+say+panel+(controls?'<div class="actions">'+controls+'</div>':'')+'</section>';
 }
+function showClassDestination(dest){
+ mapChoice=p.system;
+ Object.assign(chart,{level:'local',selected:dest.id,filter:'all',query:'',offset:[0,0],placingWaypoint:false});
+ chart.zoom=chartOverviewZoom();openPage('map');
+}
 function nightClassAction(key){
  const s=nightClassState();
  if(key==='locate'&&mode==='menu'&&page==='log'){
-  const dest=nightClassDestination();if(!dest)return;
-  mapChoice=p.system;
-  Object.assign(chart,{level:'local',selected:dest.id,filter:'all',query:'',offset:[0,0],placingWaypoint:false});
-  chart.zoom=chartOverviewZoom();openPage('map');return;
+  const dest=nightClassDestination();if(dest)showClassDestination(dest);
+  return;
  }
  if(key==='inspect'&&s&&mode==='menu'&&page==='log'){
   notebookGroup='artifact';notebookChoice=JSON.stringify(['artifact','night-plates']);openPage('notebook');
@@ -218,6 +221,7 @@ function scholarLanding(){
  const s=nightClassState();
  if(p.port==='Cambridge'){
   if((s?.phase==='dawn'||s?.phase==='echo')&&!s.told)return 'There’s a note tucked under the docking slip. “Come straight to the public house. We found something. Ruth.”';
+  if(p.chapter>4&&bicycleNote()&&!p.bicycle.ending)return 'A bicycle drawn on the arrivals board. Two arrows point at the handlebars. “Come by the bar when you get a minute. Ruth.”';
   if(s?.told)return 'Fresh chalk marks run all the way up to the observatory. The last one is a little drawing of a key.';
   if(s&&!s.proof)return 'A box under your arm, the observatory stairs ahead. Ruth keeps a lamp on in the university bar.';
   if(nightClassAvailable())return 'A scrap of paper on the arrivals board reads “Lost a star. Borrow a pair of eyes? Ask Ruth at the university bar.”';

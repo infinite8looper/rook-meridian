@@ -290,7 +290,7 @@ function greyfinPostLog(){
  const reply=greyfinMemory();
  return '<details class="section" id="greyfin-letter"><summary>Hearth · The second page</summary>'+
   (p.greyfinPost==='waiting'?'':greyfinLetter())+
-  (reply?'<p class="dim">My page for Strider’s daughter</p><p>'+reply+'</p>':
+  (reply?'<p class="dim">My page for Strider’s daughter</p><p>'+reply+'</p>'+(p.greyfinBook?'<p>The flyleaf · '+greyfinBookNote()+'</p>':''):
    (p.greyfinPost==='open'?'<p>I owe his daughter a page for her book. I can leave it at passenger enquiries on the Hearth landing concourse in Concord.</p>':
     '<p>Strider’s sister has left a letter for me at passenger enquiries on the Hearth landing concourse in Concord.</p>')+
    '<p>Orrel signed a visitor pass for Hearth. It covers the family visit between jobs and expires when I send my page. My police record still stands.</p>')+'</details>';

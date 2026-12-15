@@ -68,13 +68,14 @@ function npcSceneryDetour(e,destination,direction,distance){
    e.orbitalDetour=true;return V.unit(V.sub(tangentFlightPoint(center,radius,e.pos,direction,padding,true),e.pos));
   }
  }
- for(const body of world){
-  if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!isWalkerRig(body)&&!body.supplyArm&&!body.shelfBattery&&!isStationRemnant(body)&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
+ const rockHorizon=Math.min(distance,e.cruise?650:220);
+ for(const body of nearbyFlightScene(e.pos,rockHorizon+padding)){
+  if(body===destination&&!body.landingRing&&!isFerryBerth(body)||body.dead||!isWalkerRig(body)&&!body.cargoDepot&&!body.supplyArm&&!body.shelfBattery&&!isStationRemnant(body)&&!body.veilPart&&!body.veilFighter&&!['station','planet','rock'].includes(body.kind))continue;
   const radius=body.avoidRadius||(body.bellStation?berthBodyRadius(body):body.r);
   const along=V.dot(V.sub(body.pos,e.pos),direction);
   if(along<=0)continue;
   const hit=raySphere(e.pos,direction,body.pos,radius+padding);
-  const horizon=body.kind==='planet'&&(body.avoidRadius||radius>10000)?distance:Math.min(distance,e.cruise?650:220);
+  const horizon=body.kind==='planet'&&(body.avoidRadius||radius>10000)?distance:rockHorizon;
   // Freight skippers can use the space between a terminal's radial arms.
   // Reject the enclosing sphere when the fitted hull clears the approach.
   if(body.newgatePrison&&(e.cedarHaul||e.newgateDuty)&&hit!==null&&hit<horizon){
@@ -102,6 +103,39 @@ function npcSceneryDetour(e,destination,direction,distance){
  if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];return V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
  return null;
 }
+// A through flight can cross another port's departure lane at cruise.
+// Measure from the nearest occupied station's perimeter, even when the
+// next waypoint is a gate. Leave long-range travel and booked rails alone.
+function stationTrafficClearance(e,ports){
+ let gap=Infinity;
+ for(const port of ports)if(port.kind==='station'&&!port.uninhabited&&!port.dead){
+  gap=Math.min(gap,dist(e.pos,port.pos)-port.r);
+ }
+ return gap;
+}
+function terminalTrafficSpeed(e,ports,pace,clearance=stationTrafficClearance(e,ports)){
+ if(clearance>=950||pace<=52)return pace;
+ const blend=clamp((clearance-450)/500,0,1);
+ return 52+(pace-52)*smoothStep(blend);
+}
+// A change of right of way can flip the requested bearing in a single
+// frame. Slew the helm through neutral first. On a long hull a full-speed
+// reversal otherwise kicks the stern sideways by several metres.
+function berthHelm(e,error,dt,vertical=false){
+ const key=vertical?'berthPitchRate':'berthYawRate';
+ const heavy=e.r>=30,rate=heavy?.82:1.3,acceleration=heavy?2.8:6;
+ const target=clamp(error*(vertical?2:3),-rate,rate),before=e[key]||0;
+ const after=e[key]=before+clamp(target-before,-acceleration*dt,acceleration*dt);
+ return (before+after)*.5*dt;
+}
+function coastAtWaypoint(e,destination,dt){
+ e.routeWait=Math.max(0,e.routeWait-dt);
+ e.cruise=false;e.cruiseCharge=0;
+ e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));
+ e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}
+ return true;
+}
 function updateNpcRoute(e,dt,assignedPort=null){
  if(e.npcPort&&updateNpcPort(e,dt))return true;
  if((!assignedPort&&(e.kind!=='traffic'||e.mission))||e.dead||e.fleeing)return false;
@@ -111,11 +145,11 @@ function updateNpcRoute(e,dt,assignedPort=null){
    if(!e.recoveryWait){e.driveOut=false;e.name='Merrit Fenn · recovery clearance'}
    return true;
  }
- const ports=world.filter(o=>!o.dead&&(!isGasRefinery(o)||veil19MinerAdmits(o,e.mooring))&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
+ const ports=flightActors().filter(o=>!o.dead&&(!isGasRefinery(o)||veil19MinerAdmits(o,e.mooring))&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
  if(!assignedPort&&ports.length<2)return false;
  let destination=assignedPort||getE(e.routeDestination);
  if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;e.routeLaneUsed=[];}
- if(e.routeWait>0){e.routeWait=Math.max(0,e.routeWait-dt);e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(e.vel||[0,0,0],Math.exp(-dt*5));e.pos=V.add(e.pos,V.mul(e.vel,dt));if(!e.routeWait){e.routePrevious=destination.id;e.routeDestination=null;e.routeLeg=(e.routeLeg||0)+1}return true;}
+ if(e.routeWait>0)return coastAtWaypoint(e,destination,dt);
  // Keep the assigned itinerary intact while the freight controller has
  // traffic on a temporary holding fix. Rejoin it when the apron reopens.
  const hold=!assignedPort&&reachWaitingPoint(e);
@@ -126,6 +160,10 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(destination.planetRing&&e.harborDestination!==destination.id){nominatePlanetRing(destination,e);e.harborDestination=destination.id}
  if(destination.saffronTerminal&&e.harborDestination!==destination.id){assignSaffronBay(destination,e);e.harborDestination=destination.id}
  if(!entry&&!destination.offLane){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
+ if(entry&&!assignedPort&&chartedAster()){
+  const wait=asterLaneHoldingPoint(e,entry);
+  if(wait){destination=wait;entry=null}
+ }
  const packetBerth=destination.planetRing||isGasRefinery(destination)||e.walkerPacket&&hasFixedBerth(destination);
  const orbitalEntry=!entry&&(packetBerth||destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
  const waypoint=entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
@@ -134,19 +172,39 @@ function updateNpcRoute(e,dt,assignedPort=null){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
  }
  e.waitingForSlot=false;
- if(clearance<(entry?24:20)){if(entry){startNpcLane(e,entry);return true;}if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}if(assignedPort?queueNpcBerth(e,destination,true):startNpcPortVisit(e,destination))return true;e.routeWait=e.patrol?2:6;e.cruise=false;e.cruiseCharge=0;return true;}
+ if(clearance<(entry?24:20)){
+  // The route has not moved the ship this tick. Transfer that interval
+  // to the new controller so a moving hull never repeats the entry pose.
+  if(entry){
+   const exit=e.plannedLane?.entry===entry.id&&e.plannedLane.destination===destination.id?getE(e.plannedLane.exit):null;
+   if(startNpcLane(e,entry,exit)&&transit?.formation!==e.id)updateNpcLane(e,dt);
+   return true;
+  }
+  if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}
+  if(assignedPort?queueNpcBerth(e,destination,true,dt):startNpcPortVisit(e,destination,dt))return true;
+  e.routeWait=e.patrol?2:6;
+  return coastAtWaypoint(e,destination,dt);
+ }
  let direction=V.unit(delta);
  const inGlass=e.evacTransport&&chartedJuniper()&&p.mission?.expeditionState?.liftRun?.relief;
  if(inGlass)direction=liftGlassCourse(e,direction,distance);
  const obstacle=npcSceneryDetour(e,destination,direction,distance);
  if(obstacle)direction=obstacle;
- const normal=npcHullSpec(e)?.speed||90;
+ const normal=npcFlightHull(e).speed;
  const detour=civilianTrafficCourse(e,direction,Math.max(normal,V.len(e.vel)),clearance);
  if(detour)direction=detour;
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
- e.yaw=normAngle(e.yaw+clamp(error,-dt*1.3,dt*1.3));e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));e.roll=(e.roll||0)+(clamp(-error*.3,-.5,.5)-(e.roll||0))*(1-Math.exp(-dt*3));
+ const stationGap=assignedPort?Infinity:stationTrafficClearance(e,ports);
+ const nearPort=stationGap<950;
+ if(!nearPort&&e.berthYawRate!=null){delete e.berthYawRate;delete e.berthPitchRate}
+ const turn=nearPort?berthHelm(e,error,dt):clamp(error,-dt*1.3,dt*1.3);
+ e.yaw=normAngle(e.yaw+turn);
+ const rise=pitch-(e.pitch||0);
+ e.pitch=(e.pitch||0)+(nearPort?berthHelm(e,rise,dt,true):rise*(1-Math.exp(-dt*2)));
+ const bank=nearPort?-e.berthYawRate*.25:clamp(-error*.3,-.5,.5);
+ e.roll=(e.roll||0)+(bank-(e.roll||0))*(1-Math.exp(-dt*3));
  const slowTurn=obstacle&&!e.orbitalDetour;
- const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol)&&flight.autoMode==='formation'&&flight.auto===e.id;
+ const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol||e.deliveryPort)&&flight.autoMode==='formation'&&flight.auto===e.id;
  const escortGap=forming?dist(e.pos,flight.pos):0;
  let cruiseRange=clearance>(e.cruise?500:800);
  if(!assignedPort){
@@ -159,13 +217,14 @@ function updateNpcRoute(e,dt,assignedPort=null){
   }
   cruiseRange=e.longCruiseLeg&&clearance>500;
  }
- const canCruise=cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
+ const canCruise=!(e.cedarHaul?.window&&!e.cedarHaul.entered)&&cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  advanceNpcCruise(e,dt,canCruise);
- const pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
+ let pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
+ if(nearPort)pace=terminalTrafficSpeed(e,ports,pace,stationGap);
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));
- for(const body of world){
+ for(const body of flightActors()){
   if((body.saffronTerminal&&e.claimTrain||body.newgatePrison&&(e.cedarHaul||e.newgateDuty))&&!body.dead){
    if(dist(e.pos,body.pos)<body.r+vesselReach(e)+speed*dt){
     const sweep=fittedShipSweep(from,e.pos,part=>visitVesselSolids(e,part)),hit=berthBodyContact(body,sweep.mesh);
@@ -191,12 +250,15 @@ function npcCruiseGoalKey(goal){
 }
 function npcDriveSnapshot(e){
  const drive={};
- for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseGoal','longCruiseLeg']){
+ for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseGoal','longCruiseLeg','berthYawRate','berthPitchRate']){
   if(e[key]!==undefined)drive[key]=e[key];
  }
  return drive;
 }
-function npcLanePlan(e,destination,bothWays=false){
+// The planner measures time in equivalent metres of cruising. A lane
+// must save this much before a pilot accepts the coupling.
+const laneSaving=300,directFlights=new WeakMap();
+function npcLanePlan(e,destination,bothWays=false,rememberDirect=false){
  const lanes=world.filter(o=>o.kind==='lane'&&!o.dead&&getE(o.mate)&&!laneOffline(o)&&!(e.routeLaneUsed||[]).includes(o.id));
  const start=contactFix(e),end=contactFix(destination);
  const nodes=[{pos:start},{pos:end},...lanes],cost=nodes.map(()=>Infinity),previous=nodes.map(()=>null),visited=new Set();cost[0]=0;
@@ -222,19 +284,53 @@ function npcLanePlan(e,destination,bothWays=false){
   if(edge.lane){entries.unshift(nodes[edge.from].id);if(bothWays)exits.unshift(nodes[at].id)}
   at=edge.from;
  }
- if(bothWays)return cost[1]<dist(start,end)-300?{entries,exits,cost:cost[1]}:{entries:[],exits:[],cost:dist(start,end)};
- return cost[1]<dist(start,end)-300?{entries,cost:cost[1]}:{entries:[],cost:dist(start,end)};
+ const direct=dist(start,end),couple=cost[1]<direct-laneSaving;
+ if(rememberDirect&&!couple){
+  const rings=new Map();
+  for(const ring of lanes)rings.set(ring.id,{pos:ring.pos.slice(),mate:ring.mate});
+  directFlights.set(e,{start:start.slice(),end:end.slice(),best:cost[1],rings});
+ }
+ if(bothWays)return couple?{entries,exits,cost:cost[1]}:{entries:[],exits:[],cost:direct};
+ return couple?{entries,cost:cost[1]}:{entries:[],cost:direct};
 }
-function npcRouteLane(e,destination){const plan=npcLanePlan(e,destination);e.routeItinerary=plan.entries;return getE(plan.entries[0])||null;}
+function directFlightStillBest(e,start,end,direct,last){
+ // Any new path was possible on the old graph if no entry opened or
+ // moved. Its cost can drop by at most the two endpoint displacements.
+ // Use the unrounded optimum, including lanes that only just lost, and
+ // leave borderline decisions to the full planner.
+ if(last.best-dist(last.start,start)-dist(last.end,end)<=direct-laneSaving+1e-6)return false;
+ for(const ring of world){
+  if(ring.kind!=='lane'||ring.dead||e.routeLaneUsed?.includes(ring.id))continue;
+  const before=last.rings.get(ring.id);
+  if(before){
+   const a=before.pos,b=ring.pos;
+   if(before.mate!==ring.mate||a[0]!==b[0]||a[1]!==b[1]||a[2]!==b[2])return false;
+  }else if(getE(ring.mate)&&!laneOffline(ring))return false;
+ }
+ return true;
+}
+function npcRouteLane(e,destination){
+ const start=contactFix(e),end=contactFix(destination),direct=dist(start,end),last=directFlights.get(e);
+ if(direct<=laneSaving||last&&directFlightStillBest(e,start,end,direct,last)){
+  if(!e.routeItinerary||e.routeItinerary.length)e.routeItinerary=[];
+  return null;
+ }
+ // On a through relay, the arrival bearing need not point at the
+ // lower-cost exit. Retain the actual bore chosen by the planner.
+ const plan=npcLanePlan(e,destination,true,true);
+ e.plannedLane=plan.entries.length?{entry:plan.entries[0],exit:plan.exits[0],destination:destination.id}:null;
+ e.routeItinerary=plan.entries;
+ return plan.entries.length?getE(plan.entries[0]):null;
+}
 function startNpcLane(e,entry,assignedExit=null){
  const exit=assignedExit||coupledExit(entry,V.sub(entry.pos,e.pos));if(!exit||laneOffline(entry))return false;
  e.npcLane=npcLaneFromEntry(e,entry,exit);
- e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.cruise=false;e.cruiseCharge=0;joinFormationLane(e,entry);return true;
+ e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.plannedLane=null;e.cruise=false;e.cruiseCharge=0;joinFormationLane(e,entry);return true;
 }
 function npcLaneFromEntry(e,entry,exit){
  const axis=V.unit(V.sub(exit.pos,entry.pos));
  const slot=entry.texasRing&&p.mission?.expeditionState?.vigilDeparture&&['kade','ward'].includes(e.expeditionRole)
-  ?V.mul([axis[2],0,-axis[0]],e.expeditionRole==='kade'?-45:45):null;
+  ?V.mul([axis[2],0,-axis[0]],e.expeditionRole==='kade'?-45:45):greyhavenLaneSlot(e,entry,axis);
  let end=V.add(twinLaneRelay(entry)?texasLaneBore(exit,axis):exit.pos,V.mul(axis,70));
  if(slot)end=V.add(end,slot);
  const length=dist(e.pos,end);
@@ -249,6 +345,12 @@ function releaseNpcLane(e){
  e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(axis,90);
  return true;
 }
+// The player samples this same lane before its leader advances. Snap both
+// clocks together even if the last addition lands a few ulps short.
+function nextLaneAge(lane,dt){
+ const next=lane.age+dt;
+ return next>=lane.duration-1e-9?lane.duration:next;
+}
 function updateNpcLane(e,dt){
  const lane=e.npcLane;if(!lane)return false;
  const entry=getE(lane.entry),exit=getE(lane.exit);
@@ -256,9 +358,12 @@ function updateNpcLane(e,dt){
   if(stepBeringCoast(e,lane,dt)){e.npcLane=null;if(e.hudsonOrder)e.hudsonOrder.lane=false}
   return true;
  }
- if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos))return releaseNpcLane(e);
- lane.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,lane.age);
- if(laneBlockedByPilot(e,pose,dt))return releaseNpcLane(e);
+ const freight=e.asterTrade&&(e.asterLeg==='south'||e.asterLeg==='north');
+ if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos)||
+    freight&&asterLaneOccupied(e,exit,lane.axis,2500*(.35+dt)+160))return freight?releaseAsterTrain(e,dt):releaseNpcLane(e);
+ lane.age=nextLaneAge(lane,dt);
+ const pose=npcLanePose(lane,lane.age);
+ if(laneBlockedByPilot(e,pose,dt))return freight?releaseAsterTrain(e,dt):releaseNpcLane(e);
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
  if(beringExitHere(entry,lane.axis,e.pos)){beginBeringCoast(e,lane,lane.raidEntrySpeed??lane.startSpeed);return true}
  if(lane.age>=lane.duration){rememberIronmereLaneExit(entry,exit);e.npcLane=null}return true;
@@ -266,6 +371,11 @@ function updateNpcLane(e,dt){
 function npcLanePose(lane,age){
  if(lane.gridRide){
   const pose=gridLanePose(lane.gridRide,age),a=smoothStep(Math.min(1,age/.6));
+  if(lane.spread){
+   const {start,slot}=lane.spread,t=clamp((age-start)/.8,0,1);
+   pose.pos=V.add(pose.pos,V.mul(slot,smoothStep(t)));
+   pose.vel=V.add(pose.vel,V.mul(slot,6*t*(1-t)/.8));
+  }
   return {...pose,yaw:lane.startYaw+normAngle(Math.atan2(lane.axis[0],lane.axis[2])-lane.startYaw)*a,pitch:lane.startPitch+(Math.asin(clamp(lane.axis[1],-1,1))-lane.startPitch)*a};
  }
  const q=clamp(age/lane.duration,0,1),q2=q*q,q3=q2*q,delta=V.sub(lane.end,lane.start),alignment=smoothStep(Math.min(1,age/.6));
@@ -277,15 +387,18 @@ function npcLanePose(lane,age){
  };
 }
 
-function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,closingSpeed=180) {
+function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,closingSpeed=180,power=1) {
   ship.slotLeader=leader===flight?'pilot':leader.id;ship.slotTime=simTime;
   const basis=frame||leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
   const slot=mountToWorld(offset,leader.pos,basis,1);
   const delta=V.sub(slot,ship.pos),gap=V.len(delta);
   const correction=V.mul(delta,Math.min(1.3,closingSpeed/Math.max(1,gap)));
   const desired=V.add(leader.vel,correction);
-  ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2));
+  ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2*power));
   ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));
+  alignWingSlot(ship,dt*power,gap,basis);
+}
+function alignWingSlot(ship,dt,gap,basis){
   // At the formation slot, look along the leader's nose. Chasing the last
   // few centimeters of error used to flip a stopped wingman through 180°.
   const moving=V.len(ship.vel)>1?V.unit(ship.vel):basis[2];

@@ -63,6 +63,39 @@ test('the chart renders at display density and a scrolled map still picks the vi
  assert.deepEqual(JSON.parse(run('JSON.stringify([canvas.width,canvas.height])')),[1053,1083]);
 });
 
+test('a busy gallery defers new GPU uploads without dropping existing maps or delaying flight',()=>{
+ const {run}=game();
+ run(`
+ let ms=0,uploads=0;
+ globalThis.performance={now:()=>ms};
+ const gl={createTexture:()=>({id:++uploads}),bindTexture(){},texImage2D(){ms+=6},texParameteri(){}};
+ const surface=Object.assign(Object.create(SpaceRenderer.prototype),{gl,images:new Map(),apronUploads:{remaining:3}});
+ Art.image=path=>path==='loading'?null:{width:15,height:15};
+ `);
+ assert.ok(run("!surface.tex('loading')&&surface.tex('deck').id===1&&!surface.tex('ship')"));
+ assert.equal(run("surface.tex('deck').id"),1);
+ assert.ok(run("surface.apronUploads={remaining:3};surface.tex('ship').id===2"));
+ assert.ok(run("surface.apronUploads=null;surface.tex('rock').id===3&&surface.tex('planet').id===4"));
+});
+
+test('a parked hull keeps its previous frame until the new maps have uploaded, independent of the moving sky',()=>{
+ const {run}=game();
+ run(`
+ const uploaded=[],paths=['plate','paint','hull','atlas'],ready=[true,false,true,true];
+ const deck={images:new Map(),tex(path){
+  uploaded.push(path);this.images.set(path,1);this.apronUploads.remaining-=4;
+ }};
+ const stage=()=>stageHangarMaterials(deck,paths,ready);
+ `);
+ for(const name of ['plate','hull','atlas']){
+  assert.equal(run('stage()'),false);
+  assert.equal(run('uploaded.at(-1)'),name);
+  assert.equal(run('deck.apronUploads'),null);
+ }
+ assert.ok(run('stage()&&uploaded.length===3'));
+ assert.ok(run("ready[1]=true;!stage()&&uploaded.at(-1)==='paint'&&stage()"));
+});
+
 test('a parked ship repaints at the new display density and when its visible missile rack changes',()=>{
  const {run}=game();
  const sizes=JSON.parse(run(`JSON.stringify((()=>{
@@ -80,6 +113,79 @@ test('a parked ship repaints at the new display density and when its visible mis
   return samples;
  })())`));
  assert.deepEqual(sizes,[[800,450],[2400,1350],[2400,1350],[2400,1350]]);
+});
+
+test('late hull textures repaint the parked ship without rebuilding the deck and shadow',()=>{
+ const {run}=game();
+ run(`p=newPilot('free');spawnLocal();
+  const v={plan:portVistaPlan(sys(),world.find(e=>e.kind==='planet')),shadows:{}};
+  let paint=0,casts=0,layouts=0;
+  const layout=parkedLayout;
+  parkedLayout=(...args)=>{layouts++;return layout(...args)};
+  hangarRenderer={canvas:{clientWidth:800,clientHeight:450,style:{}},begin(){},mesh(){},finish(){paint++}};
+  drawShip=()=>{};drawHangarShadow=()=>casts++;
+  const ready=new Set();
+  Art.image=key=>ready.has(key)?{}:null;
+  drawHangarInterior(v);
+  for(const key of ['art/material-hull-surface.webp','art/material-hull.webp','art/deck-engineering.webp']){
+   ready.add(key);drawHangarInterior(v);
+  }`);
+ assert.equal(run('[paint,layouts,casts].join()'),'4,1,1');
+ assert.equal(run('hangarRenderer.canvas.clientWidth=960;drawHangarInterior(v);[paint,layouts,casts].join()'),'5,2,2');
+});
+
+test('home preparation stops before uploading a decoded texture if the pilot has left',async()=>{
+ const {run}=game();
+ const result=await run(`(async()=>{
+  mode='home';
+  let frames=0;
+  const uploaded=[],bay={gl:{},images:new Map(),tex:path=>uploaded.push(path)};
+  Art.cache=path=>Art.images.set(path,{decode:async()=>{}});
+  globalThis.requestAnimationFrame=fn=>{if(++frames===2)mode='flight';fn()};
+  await warmBayMaterials(bay,renderer);
+  return [frames,...uploaded].join();
+ })()`);
+ assert.equal(result,'2,art/material-hull-surface.webp');
+});
+
+test('the approaching pilot prepares one buffer or map per frame without drawing the bay early',()=>{
+ const {run}=game();
+ run(`arrive('Colorado');
+  const port=laneRoutePort('Pueblo Station'),planet=world.find(e=>e.kind==='planet');
+  let paints=0,shadows=0,builds=0,uploads=0;
+  renderer.gl={};Object.assign(renderer.canvas,{clientWidth:800,clientHeight:450,getContext(){}});
+  drawHangarShadow=()=>shadows++;renderWorld=prepareGalleryTraffic=()=>{};
+  Art.cache=()=>{};Art.image=()=>({});
+  hangarRenderer={gl:{},cache:new Map(),images:new Map(),canvas:{clientWidth:800,clientHeight:450,style:{}},
+   tex(path){uploads++;this.images.set(path,1)},
+   prepareMesh(key,build){builds++;this.cache.set(key,{m:typeof build==='function'?build():build})},
+   begin(){},mesh(){},finish(){paints++}};
+  prepareArrivalDeck(planet);
+  for(let i=0;i<100;i++){
+   const before=uploads+builds;
+   prepareArrivalDeck(port);
+   if(uploads+builds>before+1)throw Error('Multiple uploads');
+  }
+  const prep=arrivalDecks.get(port);
+  drawShip=()=>{};`);
+ assert.ok(run('!arrivalDecks.has(planet)&&prep.complete&&builds>4&&uploads===5&&shadows===1&&paints===0'));
+ assert.ok(run(`mode='station';openPortVista(port);
+  !arrivalDecks.has(port)&&dockVista.parked===prep.parked&&dockVista.shadows===prep.shadows&&paints===1&&shadows===1`));
+ assert.ok(run(`hangarRenderer.canvas.clientWidth=960;drawHangarInterior(dockVista);
+  dockVista.parked!==prep.parked&&paints===2&&shadows===2`));
+ assert.ok(run(`p.ship=1;drawHangarInterior(dockVista);paints===3&&shadows===3`));
+});
+
+test('skipping an approach after layout still paints the ship and its contact shadow on arrival',()=>{
+ const {run}=game();
+ run(`arrive('Colorado');const port=laneRoutePort('Pueblo Station');
+  let paints=0,shadows=0;
+  renderer.gl={};Object.assign(renderer.canvas,{clientWidth:800,clientHeight:450,getContext(){}});
+  hangarRenderer={gl:{},canvas:{clientWidth:800,clientHeight:450,style:{}},begin(){},mesh(){},finish(){paints++}};
+  drawHangarShadow=()=>shadows++;renderWorld=prepareGalleryTraffic=drawShip=()=>{};
+  prepareArrivalDeck(port);prepareArrivalDeck(port);
+  mode='station';openPortVista(port);`);
+ assert.ok(run('paints===1&&shadows===1&&dockVista.interiorKey&&dockVista.shadows&&!arrivalDecks.has(port)'));
 });
 
 test('Greyhaven projects the mounted rail lamp onto the raised walk as the camera changes position',()=>{

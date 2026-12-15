@@ -9,6 +9,15 @@ test('nearby formation couples without teleporting and resumes following at lane
  assert.equal(run('transit.formation'),run('leader.id'));assert.ok(run('dist(before,flight.pos)')<1e-9);
  run('for(let i=0;i<600&&transit;i++)updateFlight(1/120)');assert.equal(run('transit'),null);assert.equal(run('leader.npcLane'),null);assert.equal(run('flight.auto'),run('leader.id'));assert.equal(run('flight.autoMode'),'formation');assert.ok(run('dist(V.sub(flight.pos,leader.pos),[-36,0,-54])')<1e-6);assert.ok(run('dist(flight.vel,leader.vel)')<1e-6);
 });
+test('a fractional final tick releases both ships together without advancing just the leader',()=>{
+ const run=game();
+ run(formationLaneFixture+`startNpcLane(leader,entry);
+ const ride=leader.npcLane,dt=1/120;
+ ride.age=ride.duration-dt-1e-14;
+ updateFlight(dt);`);
+ assert.ok(run('ride.age===ride.duration&&!transit&&!leader.npcLane&&flight.auto===leader.id'));
+ assert.ok(run('dist(leader.pos,ride.end)<1e-8&&dist(flight.vel,leader.vel)<1e-8'));
+});
 test('formation lane disruption releases player and leader at their current positions',()=>{
  const run=game();run(formationLaneFixture+`startNpcLane(leader,entry);for(let i=0;i<80;i++)updateFlight(1/120);let playerBefore=flight.pos.slice(),leaderBefore=leader.pos.slice();damageLane(exit,999);updateFlight(1/120)`);
  assert.equal(run('transit'),null);assert.equal(run('leader.npcLane'),null);assert.ok(run('dist(playerBefore,flight.pos)')<1e-9);assert.ok(run('dist(leaderBefore,leader.pos)')<1e-9);assert.equal(run('flight.auto'),null);
@@ -32,6 +41,55 @@ test('multi-pair routes replan around disabled lanes and exclude completed pairs
  const run=game();run(multiLaneFixture+'damageLane(a,999)');assert.equal(run('npcLanePlan(trader,port).entries.join()'),run('[c.id].join()'));
  run('a.disabledUntil=0;trader.pos=b.pos.slice();trader.routeLaneUsed=[a.id,b.id]');assert.equal(run('npcLanePlan(trader,port).entries.join()'),run('[c.id].join()'));
  run('damageLane(c,999)');assert.equal(run('npcLanePlan(trader,port).entries.length'),0);
+});
+test('direct traffic skips repeated searches but couples as soon as the landing ring crosses the saving threshold',()=>{
+ const run=game();run(multiLaneFixture+`
+  c.dead=d.dead=true;
+  a.pos=[0,0,2000];b.pos=[0,0,3000];port.landingRing=[0,0,2784.99];
+  const full=npcLanePlan;let calls=0;
+  npcLanePlan=(...args)=>{calls++;return full(...args)};
+  for(let i=0;i<120;i++)npcRouteLane(trader,port);
+ `);
+ assert.equal(run('calls'),1);
+ assert.equal(run('trader.routeItinerary.length'),0);
+ assert.equal(run('port.landingRing[2]+=.02;npcRouteLane(trader,port).id'),run('a.id'));
+ assert.equal(run('calls'),2);
+});
+test('direct traffic reacts immediately to a repaired, unjammed, newly available or moved lane',()=>{
+ for(const [before,after] of [
+  ['a.disabledUntil=simTime+1','simTime+=1'],
+  ['a.convoyJammed=true','a.convoyJammed=false'],
+  ['trader.routeLaneUsed=[a.id,b.id]','trader.routeLaneUsed.length=0'],
+  ['a.dead=b.dead=true','a.dead=b.dead=false'],
+  ['b.pos[2]=110','b.pos[2]=9900'],
+  ['a.mate=a.id','a.mate=b.id'],
+  ['a.gridRings=b.gridRings=[c.id];c.disabledUntil=simTime+1','c.disabledUntil=0']
+ ]){
+  const run=game();run(multiLaneFixture+`d.dead=true;b.pos=[0,0,9900];${before}`);
+  assert.equal(run('npcRouteLane(trader,port)'),null,before);
+  assert.equal(run(after+';npcRouteLane(trader,port)?.id'),run('a.id'),after);
+ }
+});
+test('traffic itineraries track the full planner through changing approaches and outages',()=>{
+ const run=game();run(multiLaneFixture+`
+  const pilots=[trader,...Array.from({length:4},(_,i)=>add('traffic','Pilot '+i,[0,0,0],{}))];
+  let mismatch=null;
+  for(let t=0;t<2000&&!mismatch;t++){
+   simTime+=1/30;
+   if(t%131===0)c.disabledUntil=simTime+2;
+   a.convoyJammed=t%277<80;
+   port.pos[2]=5000+4800*Math.sin(t/160);
+   for(const [i,pilot] of pilots.entries()){
+    pilot.pos[0]=i*750;
+    pilot.pos[2]=3800+4000*Math.cos(t/200+i);
+    pilot.routeLaneUsed=(t+i*97)%343<80?[c.id,d.id]:[];
+    const expected=npcLanePlan(pilot,port).entries;
+    const actual=npcRouteLane(pilot,port);
+    if(expected[0]!==actual?.id||expected.join()!==pilot.routeItinerary.join())mismatch={i,t,expected,actual:pilot.routeItinerary};
+   }
+  }
+ `);
+ assert.equal(run('mismatch'),null);
 });
 test('lane route planning rejects detours and unnecessary coupling overhead',()=>{
  const run=game();run(multiLaneFixture+'port.pos=[0,0,200]');assert.equal(run('npcLanePlan(trader,port).entries.length'),0);assert.equal(run('npcLanePlan(trader,port).cost'),200);
@@ -362,6 +420,7 @@ test('the cockpit reports only vessels ahead in the same corridor and times the 
  flight.pos=[0,0,130];flight.throttle=0;maneuver('dock',port);
  const late=queue('Later',port),ticket=flight.portRequest.ticket;`);
  assert.match(run('flightDriveStatus()'),/BERTH · 2 AHEAD/);
+ assert.equal(run('pilotHoldCaption().full'),'AUTO DOCK · 2 AHEAD · Merchant docking');
  assert.match(run('pilotBerthQueue().text'),/Merchant docking/);
  assert.ok(run('pilotBerthQueue().hint.startsWith(Math.ceil(trader.npcPort.duration)+" s on this transit")'));
  assert.ok(run("pilotBerthQueue().ahead===2&&pilotBerthQueue().ship==='Merchant'&&pilotBerthQueue().action==='docking'"));
@@ -370,6 +429,7 @@ test('the cockpit reports only vessels ahead in the same corridor and times the 
  run('updateNpcPort(trader,trader.npcPort.duration*.5);updateNpcPort(second,.05)');
  assert.match(run('flightDriveStatus()'),/BERTH · 1 AHEAD/);
  assert.match(run('pilotBerthQueue().text'),/Larch docking/);
+ assert.equal(run('pilotHoldCaption().full'),'AUTO DOCK · 1 AHEAD · Larch docking');
  assert.ok(run("pilotBerthQueue().ahead===1&&pilotBerthQueue().ship==='Larch'&&pilotBerthQueue().progress<.1"));
  run('second.dead=true');
  assert.ok(run('!pilotBerthQueue()&&!portCorridorBusy(port)&&flight.portRequest.ticket===ticket'));

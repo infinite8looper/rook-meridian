@@ -10,7 +10,7 @@
   let tickTime = 0, nextBeat = 0, count = 0, panIndex = 0;
   let library = [], lastTrack = '', playing = null, mediaGroup = '', mediaToken = 0, tracksAccepted = false;
   let voiceAudio=null,voiceKey=null,voiceBusy=false,voicePlayAttempt=0,conversationToken=null;
-  let filmMix=false,filmOutput;
+  let filmMix=false,filmOutput,turnHeld=false;
   let wantedGroup = '', groupSince = 0, retryAt = 0;
   const rejected = new Set();
 
@@ -88,15 +88,16 @@
     return true;
   }
   function unlock() {
+    if(turnHeld)return;
     try { if (!ctx && !makeGraph()) return; unlocked=true;
       if(ctx.state!=='running') { const resume=ctx.resume(); if(resume?.catch) resume.catch(()=>{}); }
-      if(playing?.el.paused && musicOn && !document.hidden) attemptPlay(playing);
+      if(playing?.el.paused && musicOn && !document.hidden&&!turnHeld) attemptPlay(playing);
     } catch { /* Audio remains optional on devices without an available audio output. */ }
   }
   function updateVolumes() {
     if(!ctx) return;
-    smooth(mix.gain,filmMix||document.hidden?0:masterLevel,.045);
-    smooth(filmOutput.gain,document.hidden?0:masterLevel,.045);
+    smooth(mix.gain,filmMix||document.hidden||turnHeld?0:masterLevel,.045);
+    smooth(filmOutput.gain,(document.hidden||turnHeld)?0:masterLevel,.045);
     smooth(music.gain,musicOn ? (duck ? .38 : .92)*targetQuiet:0,.45);
     smooth(synth.gain,playing?.ready ? 0:.66,.7);
     if(playing && !playing.node) playing.el.volume=clamp(masterLevel*(musicOn&&!filmMix ? (duck ? .13 : .32):0),0,1);
@@ -106,10 +107,20 @@
   function setMusic(on) {
     musicOn=!!on;
     if(!musicOn && playing) playing.el.pause();
-    if(musicOn && playing && unlocked && !document.hidden) attemptPlay(playing);
+    if(musicOn && playing && unlocked && !document.hidden&&!turnHeld) attemptPlay(playing);
     updateVolumes();
   }
+  // One interruptible bar performance at a time, including the lesson
+  // box at Quiet Reach. A new key also cuts short the reference take.
+  let glassBus=null;
+  function stopGlasses(){
+    if(!glassBus)return;
+    const bus=glassBus;glassBus=null;
+    bus.gain.setTargetAtTime(0,ctx.currentTime,.008);
+    setTimeout(()=>bus.disconnect(),70);
+  }
   function stopVoice() {
+    stopGlasses();
     speechToken++;conversationToken=null;duck=false;voiceBusy=false;if(voiceAudio){voiceAudio.pause();voiceAudio=null}
     try { if(global.speechSynthesis?.speaking || global.speechSynthesis?.pending) global.speechSynthesis.cancel(); }catch{}
     updateVolumes();
@@ -119,7 +130,7 @@
   function syncRecordedVoice() {
     const audio = voiceAudio;
     const attempt = ++voicePlayAttempt;
-    if (document.hidden) {
+    if (document.hidden||turnHeld) {
       audio.pause();
       return;
     }
@@ -129,6 +140,7 @@
     });
   }
   function stopConversation() {
+    stopGlasses();
     if(conversationToken===speechToken)stopVoice();
   }
   function playConversation(speaker,lines) {
@@ -157,7 +169,7 @@
     let fellBack=false;
     const fallback=()=>{
       if(token!==speechToken||fellBack)return;fellBack=true;voiceAudio=null;
-      if(afterRecording||!voiceFallback||document.hidden||!global.speechSynthesis||!global.SpeechSynthesisUtterance){done();return}
+      if(afterRecording||!voiceFallback||document.hidden||turnHeld||!global.speechSynthesis||!global.SpeechSynthesisUtterance){done();return}
       try{const profile=VoiceBank.profile(speaker),u=new global.SpeechSynthesisUtterance(display(line));
         u.voice=VoiceBank.selectVoice(speaker,global.speechSynthesis.getVoices());
         u.lang=u.voice?.lang||'en-US';u.rate=profile.rate;u.pitch=profile.pitch;u.volume=masterLevel;
@@ -211,6 +223,7 @@
     rejected.clear(); lastTrack=''; mediaGroup=''; wantedGroup=''; retryAt=0; tracksAccepted=library.length>0;
   }
   function attemptPlay(record) {
+    if(turnHeld)return;
     try { const p=record.el.play(); if(p?.catch) p.catch(err=>{
       if(playing!==record) return;
       if(err?.name==='NotAllowedError') {retryAt=ctx.currentTime+2;return;}
@@ -723,7 +736,7 @@
     return ctx&&unlocked&&ctx.state==='running'?{context:ctx,output:filmOutput}:null;
   }
   function tick(dt,state={}) {
-    if(filmMix||!ctx || !unlocked || ctx.state!=='running' || document.hidden) return;
+    if(filmMix||!ctx || !unlocked || ctx.state!=='running' || document.hidden || turnHeld) return;
     const now=ctx.currentTime, mode=String(state.mode||'').toLowerCase(), active=/flight|space|fly|combat|cruise|autopilot|travel|cutscene|cinematic/.test(mode);
     syncPassageVoice(mode==='flight'&&state.holePassage);
     samples?.ringDoors?.(effects,state.planetRingSounds);
@@ -750,7 +763,7 @@
     while(nextBeat<now+.14){const targetTempo=theme.bpm*({bar:1.14,linerLounge:1.18,hiryuCloud:.73,donryuCloud:.88,gikkaDust:1.06,sigmaDanger:1.16,custodyField:.82,market:1.08,cinema:.77,victory:.85,gateChallenge:.81,plasmaDanger:.74,lairChallenge:.95,lairBattle:1.36,lairRelief:.82,elegy:.68,colony:.65,silt:.79,combat:1.32,chase:1.47,dispatch:.90}[sceneKind]||1);scoreTempo+=(targetTempo-scoreTempo)*.16;const interval=30/scoreTempo;chamberStep(nextBeat,count++,interval);nextBeat+=interval;}
   }
   const explosionTakes={fighter:0,freighter:0,capital:0};
-  const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13};
+  const limits={laser:.055,plasma:.07,hit:.12,shield:.12,explosion:.075,select:.05,alert:.22,tractor:.13,'suit-valve':1.95};
   function prepareFolio(){
     if(samples)samples.ready.then(()=>{
       for(const voice of ['marimba','glass','glock'])
@@ -758,7 +771,7 @@
     });
   }
   function cue(name,position,detail={}) {
-    if(!unlocked || !ctx || ctx.state!=='running' || document.hidden) return;
+    if(!unlocked || !ctx || ctx.state!=='running' || document.hidden || turnHeld) return;
     const at=ctx.currentTime+.005, lane=name+'-'+(detail.kind||'')+(detail.external?'-exterior':''), previous=cueTimes[lane]; if(previous!==undefined && at-previous<(limits[name]??.075)) return;
     cueTimes[lane]=at; const positionDefault=Math.sin(++panIndex*2.4)*.25;
     const p=Number.isFinite(position)?clamp(position,-1,1):positionDefault;
@@ -772,6 +785,65 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'platform-reeds': {
+        stopGlasses();
+        glassBus=gain(.83,effects);
+        const beat=detail.beat,duet=detail.bass.length>0;
+        if(detail.knock){
+          for(const offset of duet?[0,.14]:[0]){
+            air(at+offset,'bandpass',1650,380,.052,.17,1.2,.002,0,glassBus);
+            tone(glassBus,at+offset,'sine',231,143,.1,.09,.004);
+          }
+        }
+        for(const [i,key] of detail.keys.entries()){
+          const start=at+(detail.knock?.32:0)+i*beat,f=hz(key);
+          const length=detail.keys.length===1?.44:i===detail.keys.length-1?.85:beat*1.08;
+          // Slightly detuned reeds share one breath. The valve clicks
+          // just before the pitch settles under bellows pressure.
+          air(start,'bandpass',2400,850,.042,.032,1.8,.003,.18,glassBus);
+          air(start,'lowpass',1260,460,length,.018,.9,.053,.1,glassBus);
+          tone(glassBus,start,'sawtooth',f*.994,f,length,.061,.041,.21,1420);
+          tone(glassBus,start+.012,'triangle',f*1.007,f*1.004,length,.07,.046,.1);
+          if(duet&&i%2===0){
+            const bass=hz(detail.bass[i/2]);
+            tone(glassBus,start,'square',bass*.998,bass,beat*1.76,.065,.063,-.32,510);
+            tone(glassBus,start+beat,'triangle',bass*1.5,bass*1.5,beat*.83,.072,.025,-.23);
+          }
+        }
+        break;
+      }
+      case 'glass-song': {
+        stopGlasses();
+        glassBus=gain(.85,effects);
+        for(const event of detail.events){
+          const start=at+event.at,side=event.pan;
+          if(event.signal){
+            tone(glassBus,start,'sine',1320,1320,.42,.075,.004,side);
+            tone(glassBus,start,'sine',2640,2640,.16,.019,.002,side);
+            continue;
+          }
+          // A fingertip catches the wet rim. Two close modes beat against
+          // each other as the contact moves round the bowl.
+          const f=hz(event.note),duration=side>0?1.68:1.31;
+          air(start,'bandpass',f*2.8,f,.24,.023,4,.044,side,glassBus);
+          tone(glassBus,start,'sine',f*.997,f,duration,.14,.098,side);
+          tone(glassBus,start+.033,'sine',f+2.1,f+1.4,duration,.07,.12,side);
+          tone(glassBus,start,'sine',f*2.72,f*2.71,.56,.018,.055,side);
+        }
+        break;
+      }
+      case 'bicycle-bell': {
+        // The pawl clicks before the striker releases. A slightly split
+        // pair of rim modes beats under the shorter, inharmonic partials.
+        const f=detail.kind==='teal'?1492:1176,hit=detail.delay;
+        n(hit-.119,'bandpass',2300,640,.045,.042,1.3,.002);
+        n(hit,'bandpass',5900,1850,.03,.062,1.6,.001);
+        for(const [ratio,duration,gain] of [[1,1.86,.063],[1.0028,1.35,.038],[2.594,.64,.023],[4.43,.22,.009]]){
+          t(hit,'sine',f*ratio*1.001,f*ratio,duration,gain,.002);
+        }
+        n(hit+.064,'lowpass',930,325,.065,.033,.9,.002);
+        break;
+      }
       case 'yard-bell': {
         // Contact mic under steel. A hard attack, a long body resonance
         // and a short, slightly sharp overtone follow each clock strike.
@@ -866,6 +938,17 @@
         n(2.56,'bandpass',2900,740,.19,.23);
         t(2.57,'triangle',680,630,.36,.055,.003,.22);
         break;
+      case 'choir-imprint':
+        for(const side of [-1,1]){
+          t(0,'sine',205,412+side*3,1.05,.084,.14,side*.64);
+          t(.17,'triangle',308,617+side*5,.88,.035,.17,side*.46,1300);
+        }
+        n(0,'bandpass',450,1900,.76,.082,2,.16);break;
+      case 'choir-return':
+        n(0,'lowpass',3500,90,.87,.21,.8,.006);
+        t(0,'sine',205,45,1.23,.27,.008,0);
+        t(.04,'sine',624,133,.6,.095,.01,-.47);
+        t(.07,'sine',616,131,.68,.09,.01,.47);break;
       case 'carrier-cloak': n(0,'bandpass',430,110,4.6,.29,.75,.7);t(.2,'sine',96,46,4.75,.22,.65);break;
       case 'laser': t(0,'triangle',1190,168,.115,.21);t(.01,'sine',395,87,.15,.13);n(0,'highpass',5500,1600,.044,.11);break;
       case 'plasma': t(0,'sawtooth',470,54,.31,.16,.014,p,1550);t(.012,'sine',160,39,.39,.26);n(.035,'bandpass',2000,270,.24,.14,1.5);break;
@@ -963,6 +1046,18 @@
         }
         break;
       }
+      case 'suit-valve':{
+        // Receiver output. A spring drops onto the seat, a puff escapes,
+        // and the short tube rings at a lower pitch as pressure falls.
+        for(const [i,delay] of detail.taps.entries()){
+          const pitch=798-i*14;
+          n(delay,'bandpass',4300,1480,.022,.093,1.7,.001);
+          n(delay+.009,'bandpass',2220,760,.106,.075,1.15,.009);
+          t(delay+.003,'sine',pitch,pitch*.86,.089,.067,.002);
+          t(delay+.075,'sine',pitch*.57,pitch*.54,.057,.037,.001);
+        }
+        break;
+      }
       case 'pipe-knock':{
         // One spoon on steel. The short stroke damps the pipe with a thumb.
         const ring=detail.kind==='long'?.49:.105;
@@ -984,10 +1079,24 @@
     }
   }
   if(global.document) document.addEventListener('visibilitychange',()=>{
-    if(voiceAudio)syncRecordedVoice();else if(document.hidden)stopVoice();
+    if(voiceAudio)syncRecordedVoice();else if(document.hidden||turnHeld)stopVoice();
     updateVolumes();
-    if(document.hidden) {stopPassageVoice();samples?.ringDoors?.(effects,null);if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
+    if(document.hidden||turnHeld) {stopPassageVoice();samples?.ringDoors?.(effects,null);if(playing) playing.el.pause(); if(ctx) smooth(engine.gain,0,.08);}
     else if(unlocked && playing && musicOn)attemptPlay(playing);
   });
-  global.AudioDeck={unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
+  function holdForTurn(hold){
+    if(hold===turnHeld)return;
+    turnHeld=hold;
+    if(voiceAudio)syncRecordedVoice();
+    if(hold){
+      playing?.el.pause();
+      if(voiceBusy&&!voiceAudio)global.speechSynthesis?.pause?.();
+      if(ctx?.state==='running')ctx.suspend?.()?.catch?.(()=>{});
+    }else{
+      if(voiceBusy&&!voiceAudio)global.speechSynthesis?.resume?.();
+      if(unlocked&&!document.hidden)unlock();
+    }
+    updateVolumes();
+  }
+  global.AudioDeck={holdForTurn,unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

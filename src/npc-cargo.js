@@ -1,4 +1,16 @@
 'use strict';
+// Report only the volume in commodity bays. Spare equipment, magazines
+// and job-specific identifiers can also appear in a scanner manifest.
+function tradeHold(e,cargo){
+ const used=Object.values(cargo).reduce((sum,n)=>sum+n,0);
+ const capacity=npcHullSpec(e)?.cargo;
+ if(!Number.isFinite(capacity)||used>capacity)return null;
+ return {used,capacity};
+}
+function holdReading(report){
+ const hold=report?.hold;
+ return hold?num(hold.used)+' / '+num(hold.capacity)+' units · '+num(hold.capacity-hold.used)+' free':'';
+}
 function npcCargo(e){
  if(storyUsesAssignedCargo(e)){
   // Preserve manifests seen in older pilots. A new scripted fighter with only ammunition has an empty trade hold.
@@ -9,8 +21,8 @@ function npcCargo(e){
  if(e.cargo)return e.cargo;
  e.cargo={};if(!['enemy','traffic'].includes(e.kind)||e.structure||e.capital||e.patrol)return e.cargo;
  const exports=(localProfile.exports||[]).map(name=>U.goods.find(g=>g.name===name)).filter(g=>g&&!g.artifact),pool=exports.length?exports:U.goods.filter(g=>!g.artifact);
- const seed=hash(p.system+'/'+e.name+'/'+(e.routeLeg||0)),good=pool[seed%pool.length],hull=U.ships[e.hullIndex??e.model],capacity=hull?.cargo||20;
- if(good){e.cargo[good.name]=Math.min(capacity,e.personality==='merchant'?8+seed%17:1+seed%4);e.generatedCargo=true}
+ const seed=hash(p.system+'/'+e.name+'/'+(e.routeLeg||0)),good=pool[seed%pool.length],hull=npcHullSpec(e),capacity=hull?.cargo??20;
+ if(good&&capacity>0){e.cargo[good.name]=Math.min(capacity,e.personality==='merchant'?8+seed%17:1+seed%4);e.generatedCargo=true}
  return e.cargo;
 }
 function npcCargoText(e){const entries=Object.entries(npcCargo(e));return entries.length?entries.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
@@ -20,7 +32,7 @@ function hasShipManifest(e){return !!e&&(armedDockSolar(e)||e.tidalGuns||e.depot
 const cargoScannerRange=2000;
 function inInspectionRange(e){return dist(e.pos,flight.pos)<=700+e.r}
 function canScanShip(e){return hasShipManifest(e)&&!e.dead&&!e.docked&&e.watchArrival==null&&sensorVisible(e)&&!transit&&!warp&&dist(e.ringBattery?.origin||e.pos,flight.pos)<=cargoScannerRange+(e.ringBattery?.bound||e.r)}
-function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', '):'Empty commodity hold'}
+function scanCargoText(report){const rows=Object.entries(report.cargo);return rows.length?rows.map(([name,count])=>count+' × '+name).join(', ')+(report.seal?' · '+report.seal:''):'Empty commodity hold'}
 function scanWeaponRows(e,heavy=twinBatteryShip(e)){
  return npcWeaponMounts(e,true).map(m=>{
   const g=m.spec||U.guns[m.index],rate=m.spec?1/g.refire:heavy?Number((1/batteryRefireTime(e,g)).toFixed(2)):g.rate;
@@ -28,17 +40,36 @@ function scanWeaponRows(e,heavy=twinBatteryShip(e)){
   return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:ceilCaseReading(100*remaining/npcFittingConditionScale(m))};
  });
 }
+// Mesh numbers and shipyard indices diverge after the original hulls.
+// Keep authored identities, including the service craft with no dealer page.
+function scannedHull(e){
+ const hull=npcHullSpec(e);
+ if(e.vesselClass&&hull&&hull===serviceFrames.get(e.model))return {...hull,name:e.vesselClass};
+ if(hull)return hull;
+ return {name:e.vesselClass||e.name,role:contactClass(e)};
+}
+function cargoReading(e){
+ const report=e.scanReport;
+ if(report?.beforeTransfer)return 'Before transfer · '+scanCargoText(report)+' · Refresh scan';
+ return scanCargoText(report);
+}
 function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
  if(armedDockSolar(e))return scanBuiltGate(e);
  if(isWalkerRig(e))return scanWalkerRig(e);
  if(e.stationGuns||e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
  if(!e.tidalGuns)prepareNpc(e);
- const hull=npcHullSpec(e);
+ const hull=scannedHull(e);
  const heavy=twinBatteryShip(e);
  const weapons=scanWeaponRows(e,heavy);
  const gun=weapons.find(m=>m.condition!==0);
  e.scanStarted=simTime;e.scanned=true;e.scanReport={time:simTime,weapons,capacitor:heavy?null:Math.round(e.weaponBank?.energy??100),cargo:{...npcCargo(e)},ship:isCedarDestroyer(e)?e.name+' · Naval destroyer':heavy?e.vesselClass||e.name:hull?.name||e.name,role:e.structure?'Installation':e.capital?'Capital ship':hull?.role||'Ship',faction:e.faction||'Unidentified',weapon:gun?.name||'No operational guns',weaponClass:gun?.tier,shield:e.shield||0,shieldType:e.shieldType||'Unidentified',hull:e.health,maxHull:e.maxHealth};
+ // Capture the reading with the manifest. A later pickup must not silently
+ // rewrite the inventory that Rook actually saw.
+ if(!e.capital&&!e.structure&&(e.npcHull||hull?.model===e.model)){
+  const hold=tradeHold(e,e.scanReport.cargo);
+  if(hold)e.scanReport.hold=hold;
+ }
  if(hasTargetableFittings(e)||cedarGunLayout(e)){
   e.scanReport.launchers=npcLauncherMounts(e,true).map(m=>{
    const spec=m.spec||U.secondaries[m.index],strength=npcFittingStrength(m),hp=e.fittingHealth?.[m.key]??strength;
@@ -70,8 +101,13 @@ function scanShip(e){
   e.scanReport.destination=route.area?furnaceAreaLabel(route.area):route.name+' · leg '+(e.patrolLeg+1)+'/'+route.legs.length;
   e.scanReport.activity=route.area?({scavenger:'Working the wreck field',scout:'Scouting',hunterScout:'Scouting'})[route.kind]||(e.patrolPlace?'Area wing':'Area leader'):e.patrolPlace?'Patrol wing':'Patrol leader';
   if(e.newgateDuty){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.newgateDuty==='scout_job'?'Channel scout':(route.defenseArea?'Local':'Prison')+(e.patrolPlace?' defense wing':' defense leader');e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:e.scanReport.role}
+  else if(e.driftWorker)describeDriftWorker(e,route);
   else if(e.ironmereScavenger)describeIronmereScavenger(e,route);
   else if(e.ironmereAssault){e.scanReport.ship=e.vesselClass;e.scanReport.role=(e.ironmereHunter?'Guild assault':'Mining patrol')+(e.patrolPlace?' wing':' leader');e.scanReport.activity=e.fleeing?'Breaking off':e.ironmereEngaged?'Engaging a contact':'Searching '+route.area.label}
+  else if(e.cedarHaul?.shift)Object.assign(e.scanReport,{ship:e.vesselClass,role:shiftService(e).role,destination:e.cedarHaul.to,seal:e.cedarHaul.seal,
+   activity:e.npcPort?'Berth · '+e.npcPort.phase:e.cedarHaul.pump?'Pump transfer':'Scheduled freight'});
+  else if(e.cedarHaul?.campus)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Clinic shuttle',destination:e.cedarHaul.to,
+   activity:e.npcPort?'Berth · '+e.npcPort.phase:e.patrolReverse?'Optics delivery':'Dispensary delivery'});
   else if(route.freightKind&&e.cedarHaul)describeIronmereConvoy(e,route);
   else if(e.cedarHaul){e.scanReport.ship=e.vesselClass;e.scanReport.role=e.cedarHaul.job==='transport'?'Mining freight transport':'Mining convoy escort';e.scanReport.destination=e.cedarHaul.to;e.scanReport.activity=e.npcPort?'Berth · '+e.npcPort.phase:'Mining freight path'}
   else if(route.aldrinDuty)describeAldrinPilot(e,route);
@@ -174,7 +210,8 @@ function scanReportBody(e){
  rows.push(['Shield',Math.ceil(report.shield)+' · '+report.shieldType]);
  if(report.maxHull!=null)rows.push(['Hull condition',Math.ceil(report.hull)+' / '+Math.ceil(report.maxHull)]);
  if(report.activity)rows.push(['Work order',report.activity]);
- if(!isWalkerRig(e)&&!e.shelfBattery&&!e.shelfBerth)rows.push(['Cargo',scanCargoText(report)]);
+ if(!isWalkerRig(e)&&!e.shelfBattery&&!e.shelfBerth)rows.push(['Cargo',cargoReading(e)]);
+ if(report.hold)rows.push([report.beforeTransfer?'Previous hold':'Trade hold',holdReading(report)]);
  if(report.locator)rows.push(['Hull transmitter',report.locator]);
  if(report.driveSerial)rows.push(['Drive registration',report.driveSerial]);
  if(report.bond)rows.push(['Customs seal',report.bond]);
@@ -216,7 +253,11 @@ function dropNpcCargo(e,eligible=playerEarnedPhantomLoot(e)){
 }
 function recoverCommodity(e,instant=true){if(e.dead||!U.goods.some(g=>g.name===e.good))return false;const available=e.amount??1,count=Math.min(available,Math.max(0,holdSize()-load()));if(!count){notify('Cargo hold full');return false}
  if(PERISHABLE_SECONDS[e.good]){p.cargoAge=p.cargoAge||{};p.cargoAge[e.good]=Math.max(p.cargo[e.good]>0?p.cargoAge[e.good]||0:0,e.cargoAge||0)}
- if(instant)tractorEffect(e);p.cargo[e.good]=(p.cargo[e.good]||0)+count;e.amount=available-count;e.dead=e.amount===0;
+ if(instant)tractorEffect(e);
+ // Salvage costs nothing to acquire. Our own jettisoned lots keep their
+ // original cost, even when the hold has room for only part of a canister.
+ receiveCommodity(e.good,count,e.unitPaid===undefined?0:e.unitPaid);
+ e.amount=available-count;e.dead=e.amount===0;
  if(e.furnaceVein&&e.dead){delete p.furnaceDiamonds[e.furnaceVein];observeCargo(e.good,'Cinder Assay prospecting')}
  sound('tractor');notify('Tractored · '+count+' × '+e.good);save();return true;
 }

@@ -156,7 +156,7 @@ function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos,esc
   if(fleet==='zoner'&&!place){e.turretLoadout=Array(5).fill(e.turretLoadout[0]);e.personality='merchant';e.scale=4.8}
  }
  return Object.assign(e,{saffronPatrol:route.key,pilotLevel:(route.leaderLevel??route.level)-(place>0&&!route.flat&&e.thetaJob!=='escort_leader_job'?1:0),patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
-  patrolLeg:leg,patrolReverse:reverse,name:route.name+' '+(group+1)+'–'+(place+1)});
+  patrolLeg:leg,patrolReverse:reverse,name:route.callsigns?.[place]||route.callsign||route.name+' '+(group+1)+'–'+(place+1)});
 }
 function saffronWingOffset(place,route){
  if(route?.wingOffsets)return route.wingOffsets[place];
@@ -169,7 +169,8 @@ function spawnSaffronPatrol(route,leg,state,near){
   // Only the lead ship carries class_patroller. A surviving wing takes its place.
   const occupied=new Set();
   for(const e of world){
-   if(!e.saffronPatrol||e.dead||occupied.has(e.patrolGroup))continue;
+   // Ore shuttles share the route controller but never reserve a patrol beat.
+   if(!e.saffronPatrol||worksCarrier(e)||e.driftWorker||e.dead||occupied.has(e.patrolGroup))continue;
    occupied.add(e.patrolGroup);
    if(insideSaffronLeg(route.legs[leg],e.pos))return;
   }
@@ -212,7 +213,7 @@ function updateSaffronPatrols(dt){
  if(p.mission&&!thetaJob&&!(p.mission.source==='job'&&chartedNewgateWatch())&&(p.system!=='Texas'||!texasCivilianFlight()))return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const e of world)if(e.saffronPatrol&&!e.dead){
-  if(dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
+  if(!e.tern&&!e.longhand&&!worksCarrier(e)&&dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
   else layPatrolMine(e,dt,'mooring');
  }
  if(p.saffronPatrols?.furnaceClock!=null&&chartedFurnace())return false;
@@ -233,6 +234,7 @@ function updateSaffronPatrols(dt){
    if(Math.random()<(route.fleet==='hunter'?.4:.29))spawnSaffronPatrol(route,leg,state,near);
   }
  }
+ if(state.driftHeartbeat!=null&&driftWatchActive())return updateRegionalPopulation(driftWatchZones,state,'driftHeartbeat',dt,drawDriftWatch);
  return inside;
 }
 const saffronRouteByKey=new Map(saffronPatrolRoutes.map(r=>[r.key,r]));
@@ -242,13 +244,35 @@ function currentPatrolRoute(key){
  if(!chartedFurnace())return saffronRouteByKey.get(key);
  return furnaceRouteByKey.get(key)||(String(key).startsWith('bw04/area/')?furnaceAreaRoute(key):undefined);
 }
+// The leader has already moved this tick. Match its velocity and close
+// the remaining spacing error in the moving frame. Steering straight at
+// the slot snaps a wingman to 220 m/s when the lead drops out of cruise,
+// and can spin it around when a turn carries the slot behind the ship.
+function flyPatrolWing(e,leader,delta,dt){
+ if(!(dt>0))return;
+ const spacing=V.sub(delta,V.mul(leader.vel,dt));
+ const request=V.add(leader.vel,V.mul(spacing,1.6));
+ const speed=V.len(request),limit=e.cruise?650:220;
+ const target=speed>limit?V.mul(request,limit/speed):request;
+ const response=1-Math.exp(-6*dt);
+ e.vel=V.mix(e.vel,target,response);
+ e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ e.slotLeader=leader.id;e.slotTime=simTime;
+ alignWingSlot(e,dt,V.len(spacing),V.basis(leader.yaw,leader.pitch,leader.roll));
+}
 function flySaffronPatrol(e,dt){
+ // At a station simTime stands still. Drop the previous slot before a
+ // detour or promotion can leave a detached ship marked as following.
+ if(e.slotLeader!=null&&e.slotLeader!=='pilot'){delete e.slotLeader;delete e.slotTime}
+ if(e.tern){flyTern(e,dt);return}
+ if(e.longhand){flyLonghand(e,dt);return}
  if(e.ironmereScavenger&&flyIronmereLoot(e,dt))return;
  if(e.ironmereAssault)e.ironmereEngaged=false;
  const route=currentPatrolRoute(e.saffronPatrol);
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
  if(e.newgateDuty&&e.npcPort){updateNpcPort(e,dt);return}
  if(beringRaidHold(e,route))return;
+ if(worksCarrier(e)){flyWorksCarrier(e,dt);return}
  if(e.cedarHaul&&cedarFreightOrder(e,route,leader,dt))return;
  if(e.aldrinOrder){flyAldrinTrade(e,leader,dt);return}
  if(e.hudsonOrder){flyHudsonFreight(e,route,leader,dt);return}
@@ -279,20 +303,39 @@ function flySaffronPatrol(e,dt){
  const delta=V.sub(point,e.pos),gap=V.len(delta);
  const avoid=gap>1&&npcSceneryDetour(e,leader,V.mul(delta,1/gap),gap);
  advanceNpcCruise(e,dt,(leader.cruise||leader.cruiseCharge>0)&&!avoid);
- steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,150)):point,Math.min(e.cruise?650:220,V.len(leader.vel)+gap*.85),dt);
+ if(avoid)steerPatrol(e,V.add(e.pos,V.mul(avoid,150)),Math.min(220,V.len(leader.vel)+gap*.85),dt);
+ else flyPatrolWing(e,leader,delta,dt);
 }
 function saveSaffronPatrols(){
  const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
  const attached=transit?.formation&&getE(transit.formation);
- state.hudsonRide=attached?.hudsonOrder?surveyedRideRecord():null;
- const hunt=['goto','formation'].includes(flight.autoMode)&&!p.port&&!transit&&!flight.sequence&&getE(flight.auto);
+ state.hudsonRide=attached?.hudsonOrder||attached?.tern||attached?.longhand||attached?.cedarHaul?.mill||attached?.cedarHaul?.shift?surveyedRideRecord():null;
+ // F2 tracks a visible hostile. Preserve that explicit order only while
+ // it still owns the sight, even if a save precedes the next flight tick.
+ const tracking=flight.autoMode==='track'&&flight.auto===focusId&&canTrackContact(target());
+ const hunt=(tracking||['goto','formation'].includes(flight.autoMode))&&!p.port&&!transit&&!flight.sequence&&getE(flight.auto);
  if(hunt?.ironmereAssault)state.guildHelm={mode:flight.autoMode,slot:hunt.patrolSlot,vel:flight.vel.slice(),throttle:flight.throttle,
   thruster:flight.thruster,charge:flight.charge,cruise:flight.cruise};
  else delete state.guildHelm;
  state.follow=state.hudsonRide?attached.patrolSlot:flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
+ // A lane ride carries the velocity but used to reset the throttle lever.
+ // The pilot may be inspecting a different ship while holding formation.
+ if(state.hudsonRide)Object.assign(state.hudsonRide,{throttle:flight.throttle,thruster:flight.thruster});
+ const mark=target();
+ if(!p.mission&&!p.port&&!warp&&!flight.sequence&&['flight','menu'].includes(mode)&&
+    (state.follow!=null||!transit&&!flight.auto)&&
+    (mark?.saffronPatrol||state.follow!=null&&manualChartMark(mark))){
+  state.patrolSight=chartHelmContact(mark);
+ }else delete state.patrolSight;
+ // Manual flight saves exclude active orders. Preserve our own momentum
+ // as well as the leader's, including a partially charged cruise drive.
+ state.formationDrive=state.follow!=null&&!transit&&!p.port&&!flight.sequence?pilotDriveRecord():null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.ironmereAssault||e.ironmereScavenger||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
+  ...(e.tern?{ternLane:saveFreightLane(e)}:{}),
+  ...(e.cedarHaul?.mill||e.cedarHaul?.shift||e.longhand?{millLane:saveFreightLane(e)}:{}),
+  ...(e.driftWorker?{cargo:{...e.cargo},cargoAge:{...e.cargoAge},driftRun:e.driftRun,returnMouth:e.returnMouth,driftVisit:savedNpcBerth(e)}:{}),
   ...(e.newgateDuty&&e.npcPort?{newgateBerth:savedNpcBerth(e)}:{}),
   ...(e.ironmereRecovered?{ironmereRecovered:e.ironmereRecovered}:{}),
   ...(e.ironmereAssault?{ironmereEngaged:e.ironmereEngaged}:{}),
@@ -319,12 +362,31 @@ function restoreSaffronPatrols(restore,arrival){
    if(route.freightKind==='custody'&&e.cedarHaul.job==='escort'&&e.scanReport.role==='Trade escort')e.scanReport.role='Custody escort';
   }
   if(data.newgateBerth)restoreNpcBerth(e,laneRoutePort('BPA Newgate'),data.newgateBerth);
-  if(data.cedarVisit)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
+  if(data.cedarVisit&&!e.cedarHaul?.campus&&!e.cedarHaul?.mill&&!e.cedarHaul?.shift)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
   if(data.thetaBerth)restoreNpcBerth(e,laneRoutePort('Freeport 9'),data.thetaBerth);
   if(data.gikkaBerth)restoreNpcBerth(e,gikkaTradeEndpoint(true),data.gikkaBerth);
  }
  const mine=Hardware.mine.find(m=>m.id==='mooring');
  for(const m of state.mines||[])restorePatrolMine(mine,m,m.slot,'saffron');
+}
+
+// The station moves to its surveyed position after the roster is restored.
+// Resolving the berth sooner can launch a loaded save from the old map.
+function restoreDriftBerths(){
+ // The campus survey replaces both station positions and the planetary
+ // ring orientation after ships load. Bind the saved rail to that frame.
+ for(const e of world)if(e.millLane){restoreFreightLane(e,e.millLane);delete e.millLane}
+ for(const e of world)if((e.cedarHaul?.campus||e.cedarHaul?.mill||e.cedarHaul?.shift)&&e.cedarVisit){
+  const hub=laneRoutePort(e.cedarHaul.final?e.cedarHaul.to:e.cedarHaul.from);
+  if(hub)restoreNpcBerth(e,hub,e.cedarVisit);
+  delete e.cedarVisit;
+ }
+ for(const e of world)if(e.driftWorker&&e.driftVisit){
+  const service=currentPatrolRoute(e.saffronPatrol)?.service;
+  const port=service&&laneRoutePort(service.station);
+  if(port)restoreNpcBerth(e,port,e.driftVisit);
+  delete e.driftVisit;
+ }
 }
 
 const saffronCompanyEnemies=['Bundschuh','Red Hessians','Xenos','Nomads'];
@@ -336,8 +398,9 @@ const saffronEnemies={
  corsair:['Liberty Navy','Liberty Security Force','Liberty Police, Inc.','Bretonia Armed Forces','Bretonia Police','Kusari Naval Forces','Kusari State Police','Rheinland Military','Rheinland Police','Farmers Alliance','LWB','Mollys','Outcasts','Red Hessians','Unioners','Xenos','Gas Miners Guild','Nomads','Independent Miners Guild','Bounty Hunters Guild']
 };
 function saffronOpponent(e,fleet){
+ if(p.nightRegister?.phase==='guard'){const rival=registerTarget(e);if(rival)return rival}
  const rivals=saffronEnemies[fleet]||factionRivals(e.faction);
- return nearest(world.filter(q=>isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<(e.patrolTargetRange??1200)&&
+ return nearest(flightActors().filter(q=>isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<(e.patrolTargetRange??1200)&&
   (!e.ironmereGuard||ironmereWatchCandidate(e,q.pos))),e.pos)||null;
 }
 
@@ -346,17 +409,29 @@ function resumeSaffronFormation(){
  const approach=state.guildHelm;
  if(approach){
   const ship=world.find(e=>e.ironmereAssault&&e.patrolSlot===approach.slot&&!e.dead&&!e.docked);
-  if(ship&&sensorVisible(ship)&&(approach.mode==='goto'||approach.mode==='formation'&&!isHostile(ship))){
+  if(ship&&sensorVisible(ship)&&(approach.mode==='goto'||approach.mode==='formation'&&!isHostile(ship)||
+     approach.mode==='track'&&canTrackContact(ship))){
    maneuver(approach.mode,ship);if(flight.auto===ship.id)restoreManualDrive(approach);
   }
   return;
  }
- const follow=state.follow;if(follow==null)return;
- const leader=world.find(e=>e.saffronPatrol&&e.patrolSlot===follow&&!e.dead);
+ if(state.follow!=null)resumePatrolLeader(state);
+ if(!p.mission&&!p.port&&state.patrolSight){
+  const mark=chartHelmEntity(state.patrolSight);
+  if(mark?.saffronPatrol?state.patrolSight.ship!=null&&sensorVisible(mark):manualChartMark(mark)&&chartContactVisible(mark))focusId=mark.id;
+ }
+}
+function resumePatrolLeader(state){
+ const leader=world.find(e=>e.saffronPatrol&&e.patrolSlot===state.follow&&!e.dead&&!e.docked);
  if(!leader||isHostile(leader))return;
- const ride=p.saffronPatrols.hudsonRide;
+ const ride=state.hudsonRide;
  if(ride&&leader.npcLane){
   const entry=getE(leader.npcLane.entry);coupleFormation(leader,entry);
+  if(Number.isFinite(ride.throttle))flight.throttle=clamp(ride.throttle,0,1);
+  if(Number.isFinite(ride.thruster))flight.thruster=clamp(ride.thruster,0,100);
   Object.assign(transit,ride.motion);flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
- }else maneuver('formation',leader);
+ }else{
+  maneuver('formation',leader);
+  if(flight.auto===leader.id&&state.formationDrive)restoreManualDrive(state.formationDrive);
+ }
 }

@@ -22,6 +22,40 @@ function buybackLot(good){
  const lot=visitBuybackLots()?.[good.name];
  return Number.isSafeInteger(lot?.count)&&lot.count>0&&Number.isSafeInteger(lot.price)&&lot.price>0?lot:null;
 }
+// The desk releases unscheduled stock only after a ship has actually
+// unloaded. Use the existing finite lot, capacity and departure rules.
+function receiveAsterLots(){
+ const receipt=p.asterReceipt;
+ if(!receipt||p.system!==receipt.system||p.port!==receipt.port)return;
+ delete p.asterReceipt;
+ const regular=standardDealerStock('goods');
+ for(const [name,load] of Object.entries(receipt.lots)){
+  const index=U.goods.findIndex(g=>g.name===name);
+  if(index<0||regular.includes(index)||!Number.isSafeInteger(load.count)||load.count<=0)continue;
+  const good=U.goods[index],prior=buybackLot(good);
+  if(!visitBuybackLots())p.commodityBuyback={system:p.system,port:p.port,lots:{}};
+  p.commodityBuyback.lots[name]={count:(prior?.count||0)+load.count,
+   price:prior?.price??quoteAt(good).sell,carrier:load.carrier};
+ }
+ if(mode==='station'&&lastPortTab==='market')refreshCounter();
+ else if(mode==='station'&&lastPortTab==='concourse'){
+  // Unloading changes the ledger immediately. Rebuilding the hidden
+  // concourse here would close the viewing bay or ship inspector.
+  if(dockVista&&ui.classList.contains('apron-view'))dockVista.pendingReceipt=true;
+  else refreshStation();
+ }
+}
+function asterLandingCard(){
+ if(!visitBuybackLots())return '';
+ const lines=[];
+ for(const [i,g] of U.goods.entries()){
+  const lot=buybackLot(g);
+  if(lot?.carrier)lines.push(button(g.name+' · '+lot.count+' at '+num(lot.price)+' cr','manifestlot:'+i,'smallBtn'));
+ }
+ if(!lines.length)return '';
+ return '<div class="dockbanner receiving-desk"><span class="eyebrow">Receiving desk</span><h2>Just off the freighter</h2>'+
+  '<p>Inspect a lot at the market. We’ll hold it until you launch.</p><div>'+lines.join(' ')+'</div></div>';
+}
 function dealerStock(type){
  const regular=standardDealerStock(type);
  if(type!=='goods'||!p.commodityBuyback)return regular;
@@ -40,15 +74,15 @@ function tradeCommodity(index,quantity,selling){
   if(quantity>aboard)return false;
   if(!regular){
    if(!visitBuybackLots())p.commodityBuyback={system:p.system,port:p.port,lots:{}};
-   p.commodityBuyback.lots[name]={count:(lot?.count||0)+quantity,price};
+   p.commodityBuyback.lots[name]={...lot,count:(lot?.count||0)+quantity,price};
   }
-  p.cargo[name]=aboard-quantity;
-  if(!p.cargo[name]&&p.cargoAge)delete p.cargoAge[name];
+  handOverCargo(name,quantity);
   if(breakfastPilot()&&!p.anchorBreakfast&&p.system==='Cortez'&&p.port==='Curacao'&&name==='Luxury Consumer Goods'){
    p.anchorSupplied=true;
   }
   swimSale(name);
   p.credits+=quantity*price;
+  recordWatchedSale(name,quantity,price);
  }else{
   if((!regular&&quantity>(lot?.count||0))||quantity>holdSize()-load()||p.credits<quantity*price)return false;
   if(lot){
@@ -57,9 +91,8 @@ function tradeCommodity(index,quantity,selling){
    if(!Object.keys(p.commodityBuyback.lots).length)delete p.commodityBuyback;
   }
   if(!aboard&&p.cargoAge)delete p.cargoAge[name];
-  p.basis=p.basis||{};
-  p.basis[name]=((p.basis[name]??price)*aboard+quantity*price)/(aboard+quantity);
-  p.credits-=quantity*price;p.cargo[name]=aboard+quantity;
+  receiveCommodity(name,quantity,price);
+  p.credits-=quantity*price;
  }
  log((selling?'Sold ':'Bought ')+quantity+' × '+name+' · '+num(quantity*price)+' cr');
  return true;
@@ -68,8 +101,8 @@ function quoteAt(g,s=sys(),port=p.port||s.base){
  const posted=CommodityMarkets.price(s.name,typeof port==='string'?port:port.name,g.name);
  if(posted!=null)return {buy:posted,sell:posted};
  const delta=(p.rep[s.house]||0)*.0008,v=g.base*Regions.quote(s,port,g);return {buy:Math.max(1,Math.round(v*(1.06-delta))),sell:Math.max(1,Math.round(v*.89))}}
-function bestSurveyedBid(good){
- let best=null;
+function surveyedBids(good){
+ const rows=[];
  const visited=new Set(p.visited||[]),remote=new Map();
  for(const entry of Object.values(p.notebook||{})){
   if(!entry.marketReport||visited.has(entry.system))continue;
@@ -82,10 +115,13 @@ function bestSurveyedBid(good){
   for(const port of system.ports||[]){
    if(remote.has(name)&&!remote.get(name).has(port.name)||name===p.system&&port.name===p.port||retired&&port.name===chart?.legacyPort)continue;
    const price=quoteAt(good,system,port.name).sell;
-   if(!best||price>best.price)best={price,system:name,port:port.name};
+   rows.push({price,system:name,port:port.name});
   }
  }
- return best;
+ return rows;
+}
+function bestSurveyedBid(good){
+ return surveyedBids(good).reduce((best,row)=>!best||row.price>best.price?row:best,null);
 }
 function infoFor(type,o){return Codex.describe(type==='goods'?'commodity':type,o)}
 function measures(type,o){return Codex.metrics(type==='goods'?'commodity':type,o,p?ship():undefined)}
@@ -139,6 +175,8 @@ function weakestFitting(){
  const launcher=p.launcherOwned.indexOf(p.secondary);
  if(launcher>=0)parts.push({name:U.secondaries[p.secondary].name,socket:'launcher',integrity:Math.ceil(100*(1-launcherWear(launcher)))});
  const engine=fittedPilotThruster();
+ const generator=fittedShieldCase();
+ if(generator?.wear)parts.push({name:shieldModel(generator.id).name,socket:'Shield generator',integrity:shieldCaseIntegrity(generator)});
  if(engine)parts.push({name:thrusterModel(engine.id).name,socket:'Thruster',integrity:Math.floor(100*(1-engine.wear))});
  return parts.filter(part=>part.integrity<100).sort((a,b)=>a.integrity-b.integrity)[0];
 }
@@ -211,7 +249,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
    if(held)detail+=' · '+p.cargo[item.name]+' units';
    else if(anchorOrder(item))detail+=' · Silver Anchor wants stock';
    else if(swimOrder(item.name))detail+=' · First water';
-   else if(lot)detail+=' · '+lot.count+' left';
+   else if(lot)detail+=(lot.carrier?' · Just landed':'')+' · '+lot.count+' left';
   }else detail=esc(detail);
   return '<button class="catalogItem '+(idx===i?'active':'')+'" data-action="pickware:'+i+'"><b>'+esc(item.name)+'</b><small>'+detail+'</small></button>';
  }).join('');
@@ -223,8 +261,12 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
  if(type==='goods'){let q=counterQuote(o),capacity=holdSize()-load(),max=held?(p.cargo[o.name]||0):Math.min(capacity,Math.floor(p.credits/q.buy),buybackLot(o)?.count??Infinity);counter.qty=clamp(counter.qty,1,Math.max(1,max));
  let cost=held?q.sell:q.buy;let avg=p.basis?.[o.name];actions='<div class="tradequote"><span>'+ (held?'Dealer pays':'Unit price')+'</span><b>'+num(cost)+' cr</b></div><div class="trade-lot"><div class="lot"><label for="amount">Units</label>'+button('−','lot:-1','smallBtn')+'<input id="amount" type="range" min="1" max="'+Math.max(1,max)+'" value="'+counter.qty+'" '+(!max?'disabled':'')+'><b id="lotNumber">'+counter.qty+'</b>'+button('+','lot:1','smallBtn')+button('Max','lot:max','smallBtn')+'</div>'+button((held?'Sell ':'Buy ')+counter.qty+' · '+num(cost*counter.qty)+' cr','transact','act primary','',max<1)+'</div>';
  notes=(held?'':anchorOrderNote(o)+swimQuote(o))+perishableInfo(o.name,p.cargoAge?.[o.name])+'<p class="small">Hold '+load()+' / '+holdSize()+' · Aboard '+(p.cargo[o.name]||0)+(p.cargo[o.name]>0&&Number.isFinite(avg)?' · Average paid '+num(avg)+' cr':'')+'</p>';
+ const delivery=buybackLot(o);
+ if(!held&&delivery?.carrier)notes='<p class="small arrival-carrier">Offloaded by '+esc(delivery.carrier)+' · '+delivery.count+' left this visit</p>'+notes;
  const best=bestSurveyedBid(o);
- if(best)notes+='<p class="small">Best surveyed bid · '+esc(best.port)+' ('+esc(best.system)+') · '+num(best.price)+' cr</p>';
+ if(best)notes+='<p class="small">Best surveyed bid · '+esc(tradePortName(best))+' · '+num(best.price)+' cr</p>'+
+  button('Compare buyers','tradebid:compare','act compare-bids');
+ if(p.tradeLead?.good===o.name)notes+=tradeLeadCard(true);
  }else if(type==='ship'){const current=p.ship===idx;
  actions=button(current?'Current ship':'Review exchange','transact','act primary','',current||!!restriction);
  notes='<p class="small">List '+num(hullListPrice(idx))+' cr · Trade-in allowance '+num(hullAllowance())+' cr · Hull balance '+num(shipCost(idx))+' cr</p>';
@@ -286,8 +328,12 @@ function attachModelCanvas(el){
  el.prepend(modelCanvas);
 }
 function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null;return}attachModelCanvas(el);
+ if(el.hasAttribute?.('data-ivory-print')){
+  counter.view={el,ivory:{index:0}};viewerFrame(0);return;
+ }
  const service=!entry&&!!el.closest?.('[data-service-inspection]');
  if(service){
+  inspectionBackdrop(el);
   entry={type:'ship',id:p.ship,name:ship().name};
   // Open broadside even when the pilot was last inspecting a tiny item.
   // A purchase remounts the panel. Keep the angle and zoom in that case.
@@ -321,7 +367,7 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
    // Use the first physical seat, not a moving barrel or loaded round.
    if(worn&&socket===worn.socket&&!view.pin){
     const tag=document.createElement('div');
-    tag.className='service-pin';tag.textContent=worn.name+' · '+worn.integrity+'%';
+    tag.className='service-pin';tag.textContent=worn.name.split(' · ')[0]+' · '+worn.integrity+'%';
     el.appendChild(tag);view.pin={tag,pos,socket};
    }
    const vertices=(typeof build==='function'?build():build).p;
@@ -359,7 +405,9 @@ function notebookGlobeLight({eye,basis:[right,up,forward]}){
  const ray=V.add(V.mul(forward,-1),V.add(V.mul(right,-.73),V.mul(up,.53)));
  return {directional:true,pos:V.add(eye,ray)};
 }
-function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;if(counter.spin)counter.heading+=dt*.22;
+function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;
+ if(cv.ivory){drawIvoryPrint(cv,modelRenderer);return}
+ if(counter.spin)counter.heading+=dt*.22;
  if(cv.turn){
   const turn=cv.turn,t=smoothStep(Math.min(1,(turn.time+=dt)/.58));
   counter.heading=turn.from+turn.delta*t;

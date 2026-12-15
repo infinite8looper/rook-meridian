@@ -24,6 +24,8 @@
                                then start that slot through the game's own menu
      clickSelector(css)        real mouse click on the centre of an element
      touch(x,y)                single touch at CSS pixel coordinates
+     touchDown(x,y), touchMove(x,y), touchUp() hold or move one finger
+     touchDrag(x,y,toX,toY)    move one finger across the screen and lift it
      insertText(text)          enter text in the focused field
      keyDown(code) keyUp(code) tap(code,holdMs=60) hold(code,ms)
      chord([codes],holdMs)     press several keys together (Shift+B, backquote+1)
@@ -40,12 +42,13 @@
      sample(label)             telemetry row (see pageHelpers below)
      startSampling(hz) stopSampling()
      measureRate(ms)           rAF per wall second and simTime per wall second
+     phoneScreen(width,height,reverse=false,viewportHeight=height) rotate a touch phone or shorten its viewport
      note(text) errors() assertNoErrors()
      log                       the object written to <output>/log.json        */
 import {spawn} from 'node:child_process';
-import {createServer} from 'node:http';
-import {createReadStream,rmSync} from 'node:fs';
-import {mkdtemp,mkdir,readFile,rm,stat,writeFile} from 'node:fs/promises';
+import {gameServer} from './previews/static-server.mjs';
+import {rmSync} from 'node:fs';
+import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -53,8 +56,6 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2','.mp3':'audio/mpeg','.json':'application/json'};
-
 // code -> [key, shifted key, windowsVirtualKeyCode, location]
 const keyTable={Space:[' ',' ',32],Tab:['Tab','Tab',9],Enter:['Enter','Enter',13],Escape:['Escape','Escape',27],Backspace:['Backspace','Backspace',8],Delete:['Delete','Delete',46],
  ArrowLeft:['ArrowLeft','ArrowLeft',37],ArrowUp:['ArrowUp','ArrowUp',38],ArrowRight:['ArrowRight','ArrowRight',39],ArrowDown:['ArrowDown','ArrowDown',40],
@@ -113,13 +114,8 @@ export async function runPlay(scenario,options={}){
  const say=(...a)=>{if(!quiet)console.log('[play '+(wall()/1000).toFixed(1)+'s]',...a)};
  const warn=text=>{log.warnings.push({t:wall(),text});console.warn('\n*** PLAY DRIVER WARNING: '+text+' ***\n')};
 
- const server=createServer(async(req,res)=>{
-  try{
-   const url=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname));
-   if(!file.startsWith(root+path.sep)||!(await stat(file)).isFile())throw Error();
-   res.setHeader('Content-Type',types[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');createReadStream(file).pipe(res);
-  }catch{res.writeHead(404).end()}
- });
+ // Chromium needs byte ranges to seek to the saved syllable in a take.
+ const server=gameServer(root);
  const profile=await mkdtemp(path.join(tmpdir(),'rook-play-driver-'));
  let chrome=null,ws=null,sheetSocket=null,sampler=null,finished=false;
  const killChrome=()=>{try{if(chrome&&chrome.exitCode===null&&chrome.signalCode===null)chrome.kill('SIGKILL')}catch{}};
@@ -179,7 +175,32 @@ export async function runPlay(scenario,options={}){
  const safeName=name=>String(name).replace(/[^\w.-]+/g,'-');
 
  const play={
+  async phoneScreen(width,height,reverse=false,viewportHeight=height){
+   if(![width,height,viewportHeight].every(n=>Number.isInteger(n)&&n>0)||viewportHeight>height)throw Error('Invalid screen size');
+   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+   await send('Emulation.setDeviceMetricsOverride',{width,height:viewportHeight,screenWidth:width,screenHeight:height,
+    mobile:true,deviceScaleFactor:1,screenOrientation:width>height?
+     (reverse?{type:'landscapeSecondary',angle:270}:{type:'landscapePrimary',angle:90}):{type:'portraitPrimary',angle:0}});
+  },
   log,output,width,height,canvas,evaluate,
+  // Separate diagnostic flights only. Collection deliberately stalls the page.
+  async heapCheckpoint(label){
+   const before=await send('Runtime.getHeapUsage');
+   await send('HeapProfiler.collectGarbage');
+   const after=await send('Runtime.getHeapUsage');
+   const {profile}=await send('HeapProfiler.getSamplingProfile');
+   const sites=[];
+   function visit(node,stack){
+    const f=node.callFrame;
+    const path=[f.functionName||'@'+(f.lineNumber+1),...stack.slice(0,5)];
+    if(node.selfSize)sites.push([node.selfSize,...path]);
+    for(const child of node.children)visit(child,path);
+   }
+   visit(profile.head,[]);
+   sites.sort((a,b)=>b[0]-a[0]);
+   (log.heap??=[]).push({label,before,after,sites});
+   say('Heap '+label+' '+Math.round(before.usedSize/1048576)+' → '+Math.round(after.usedSize/1048576)+' MiB, backing '+Math.round(after.backingStorageSize/1048576)+' MiB');
+  },
   async screencast(listener){
    if(listener){
     if(castListener)throw Error('Already capturing a review flight');
@@ -245,6 +266,29 @@ export async function runPlay(scenario,options={}){
    await delay(70);
    await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    record('touch',{x,y});
+  },
+  async touchDown(x,y){
+   await send('Emulation.setTouchEmulationEnabled',{enabled:true});
+   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+   record('touchDown',{x,y});
+  },
+  async touchUp(){
+   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   record('touchUp',{});
+  },
+  async touchMove(x,y){
+   const point={x,y};
+   await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point]});
+   record('touchMove',point);
+  },
+  async touchDrag(x,y,toX,toY,{steps=12,ms=300}={}){
+   await play.touchDown(x,y);
+   try{
+    for(let i=1;i<=steps;i++){
+     await delay(ms/steps);
+     await play.touchMove(x+(toX-x)*i/steps,y+(toY-y)*i/steps);
+    }
+   }finally{await play.touchUp()}
   },
   async drag(x1,y1,x2,y2,{button='left',steps=12,ms=300,holdMs=0,release=true}={}){
    await play.mouseMove(x1,y1);await play.mouseDown(button);await play.mouseMove(x2,y2,{steps,ms});
@@ -366,12 +410,18 @@ export async function runPlay(scenario,options={}){
     const main=await connect(endpoint,onEvent);ws=main.socket;send=main.send;
     await send('Page.enable');await send('Runtime.enable');await send('Log.enable');await send('Network.enable');await send('Network.setCacheDisabled',{cacheDisabled:true});
     await send('Emulation.setFocusEmulationEnabled',{enabled:true});
-    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    if(process.env.ROOK_PHONE==='1')await play.phoneScreen(width,height);
+    else await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    if(process.env.ROOK_TOUCH==='1')await send('Emulation.setTouchEmulationEnabled',{enabled:true});
     // Fresh pilot without touching a real save; frame counter beside the game loop; GL probe before any fallback is forced.
     await send('Page.addScriptToEvaluateOnNewDocument',{source:`Object.defineProperty(window,'localStorage',{get:()=>sessionStorage});
      window.__playFrames=0;(function tick(){window.__playFrames++;requestAnimationFrame(tick)})();
      window.__playGL=(()=>{try{const g=document.createElement('canvas').getContext('webgl');if(!g)return null;const x=g.getExtension('WEBGL_debug_renderer_info');return {renderer:x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER),vendor:x?g.getParameter(x.UNMASKED_VENDOR_WEBGL):g.getParameter(g.VENDOR)}}catch(e){return null}})();
      ${canvas?"const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:get.call(this,type,...args)};":''}`});
+    if(process.env.ROOK_HEAP_PROFILE==='1'){
+     await send('HeapProfiler.enable');
+     await send('HeapProfiler.startSampling',{samplingInterval:65536});
+    }
     await send('Page.navigate',{url});await send('Page.bringToFront');
     await play.waitFor("document.readyState==='complete'&&typeof renderer!=='undefined'&&!!renderer&&typeof showHome==='function'",30000);
     const gl=await evaluate('window.__playGL');
@@ -389,6 +439,11 @@ export async function runPlay(scenario,options={}){
    await evaluate(pageHelpers);
    // Opt in on a separate run. The sampling overhead can bias rate checks.
    if(process.env.ROOK_CPU_PROFILE==='1'){
+    await send('Performance.enable');
+    const {metrics}=await send('Performance.getMetrics');
+    // DevTools' CPU sample times are monotonic microseconds. Frame times
+    // in the page use milliseconds since navigation.
+    log.navigationStart=metrics.find(m=>m.name==='NavigationStart')?.value;
     await send('Profiler.enable');
     await send('Profiler.start');
     await scenario(play);
@@ -417,6 +472,8 @@ export async function runPlay(scenario,options={}){
  }
  say((failure?'FAILED':'finished')+' · log '+path.join(output,'log.json')+' · '+log.errors.length+' page error(s), '+log.warnings.length+' warning(s)');
  if(failure)throw failure;
+ try{(await import('./prune-flight-reviews.mjs')).afterFlight()}
+ catch(error){console.warn('Skipped local flight review cleanup:',error.message)}
  return log;
 }
 

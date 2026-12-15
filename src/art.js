@@ -29,7 +29,17 @@ const Art={
   }
   this.ventTextures[key]=canvas;return canvas;
  },
- image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('paper/watch-card-')){
+ image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('paper/greyfin-')){
+  if(!this.images.has(path))this.images.set(path,greyfinPaper());
+  return this.images.get(path);
+ }if(path.startsWith('paper/shoes-')){
+  if(!this.images.has(path))this.images.set(path,shoeDrawingPaper(path.slice('paper/shoes-'.length)));
+  return this.images.get(path);
+ }if(path==='paper/relief-hand'){
+  return this.couplingPaper??=couplingPaper();
+ }if(path==='paper/sixth-fare'){
+  return this.reliefPaper??=reliefStubPaper();
+ }if(path.startsWith('paper/watch-card-')){
   if(!this.images.has(path))this.images.set(path,watchCardPaper(Number(path.slice(-1))));
   return this.images.get(path);
  }if(path.startsWith('paper/sal-chart-')){
@@ -73,21 +83,14 @@ const Art={
  opacity(path,now=Date.now()){if(!this.image(path))return 0;if(!this.readyAt.has(path))this.readyAt.set(path,now);const q=clamp((now-this.readyAt.get(path))/450,0,1);return q*q*(3-2*q)},
  cache(path){this.image(path)},
  panoramas:new Map(),
- panorama(path){
+ panorama(path,readback=true){
   if(this.panoramas.has(path))return this.panoramas.get(path);
   const img=this.image(path);if(!img)return null;
-  // Overlap the two painted ends so a full turn joins neighboring pixels.
-  const overlap=Math.max(1,Math.round(img.width*.085)),width=img.width-overlap,height=img.height;
-  if(width<1)return img;
-  const sky=document.createElement('canvas');sky.width=width;sky.height=height;
-  const ctx=sky.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
-  const seam=document.createElement('canvas');seam.width=overlap;seam.height=height;
-  const g=seam.getContext('2d',{willReadFrequently:true});g.drawImage(img,width,0,overlap,height,0,0,overlap,height);
-  const fade=g.createLinearGradient(.5,0,overlap+.5,0);
-  for(let i=0;i<=16;i++){const t=i/16;fade.addColorStop(t,'rgba(0,0,0,'+(1-t*t*(3-2*t))+')')}
-  g.globalCompositeOperation='destination-in';g.fillStyle=fade;g.fillRect(0,0,overlap,height);
-  ctx.drawImage(seam,0,0);
-  this.panoramas.set(path,sky);return sky;
+  const sky=joinSkySeam(img,undefined,readback);
+  // WebGL caches the uploaded texture. Retaining its full-size canvas as
+  // well ties up another backing store for every sky visited by the pilot.
+  if(readback)this.panoramas.set(path,sky);
+  return sky;
  },
  glowCache:new Map(),
  glow(color){let key=Array.isArray(color)?color.map(v=>Math.round(255*v)).join(','):color,bitmap=this.glowCache.get(key);if(bitmap)return bitmap;
@@ -96,11 +99,26 @@ const Art={
 function preloadFlightDeck(hull){
  const fit=cockpitFit(hull);
  Art.cache(fit.path);
- Art.cache('art/cockpit-aft-'+fit.frame+'.webp');
+ if(p?.port||mode==='home'||mode==='menu')prepareFlightGlass(Art.images.get(fit.path),fit,false,mode==='home');
+ const rear='art/cockpit-aft-'+fit.frame+'.webp';
+ Art.cache(rear);
+ prepareFlightGlass(Art.images.get(rear),fit,true);
 }
 function loadFlightArt(){
  for(const name of ['cockpit-courier','sky-liberty','material-hull','material-rock','material-hull-surface','material-rock-surface'])Art.cache('art/'+name+'.webp');
+ // This callback also runs while the pilot is choosing a save. Compile
+ // the shared bay shaders here, away from the moving approach and window.
+ if(mode==='home'&&renderer?.gl&&!hangarRenderer){
+  warmBayMaterials(getHangarRenderer(),renderer);
+  const fit=cockpitFit(ship());
+  Art.cache(fit.path);
+  prepareFlightGlass(Art.images.get(fit.path),fit,false,true);
+ }
  if(!p)return;
+ const sky='art/sky-'+regionArt()+'.webp';
+ if(renderer?.gl&&renderer.prepareSkyTexture)renderer.prepareSkyTexture(sky);
+ else Art.cache(sky);
+ prepareDistantMiners();
  preloadFlightDeck(ship());
  if(world.some(body=>body.holeChart||body.builtGate))prefetchHoleTunnel();
  activeWorldArt.clear();
@@ -177,7 +195,7 @@ function drawFlightInstruments(w,h,g=pen,occupied){
  // Reserve the same moving sight lines for bearing and formation captions.
  if(occupied){
   for(const y of [top-20,top,top+18])occupied.push({x:tapeX,y,half:y===top-20?54:span+12});
-  if(!compact&&f.view==='cockpit')for(const x of [cx-span,cx+span])occupied.push({x,y:h*.55,half:48});
+  if(!compact&&f.view==='cockpit')for(const x of [cx-span,cx+span])occupied.push({x,y:h*.55,half:f.engineKill?66:48});
  }
  g.save();g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
  g.beginPath();g.moveTo(tapeX-span,top);g.lineTo(tapeX+span,top);g.stroke();
@@ -202,7 +220,11 @@ function drawFlightInstruments(w,h,g=pen,occupied){
   g.restore();
  }
  if(!compact&&f.view==='cockpit'){
-  g.font='600 12px ui-monospace,monospace';projectedText(g,'SPD '+pilotSpeedReading(f)+' m/s',cx-span,h*.55);projectedText(g,'THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
+  const drift=pilotDriftReading(f);
+  g.font='600 12px ui-monospace,monospace';
+  projectedText(g,(drift?'AXIAL ':'SPD ')+pilotSpeedReading(f)+' m/s',cx-span,h*.55);
+  if(drift)g.fillStyle='#ffcf8e';
+  projectedText(g,drift?'DRIFT '+drift:'THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
  }
  g.restore();
 }

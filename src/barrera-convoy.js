@@ -94,10 +94,23 @@ function borderBriefingBody(){
  const poly=es=>es.map(e=>xy(e).join(',')).join(' ');
  const dot=(e,r=3)=>{const [x,y]=xy(e);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>'};
  const label=(e,text,dx,dy,anchor='start')=>{const [x,y]=xy(e);return '<text x="'+(x+dx)+'" y="'+(y+dy)+'" text-anchor="'+anchor+'">'+esc(text)+'</text>'};
+ const buoys=passageSurvey.map((_,i)=>passageMark(i));
  const line='<polyline fill="none" stroke="#8fe1d6" stroke-width="2" points="'+poly([moon,...rings,border])+'"/>';
- const freight='<polyline fill="none" stroke="#d9ac72" stroke-dasharray="5 4" points="'+poly([border,convoy,...passageSurvey.slice(1).map((_,i)=>passageMark(i+1)),lab])+'"/>';
+ const freight='<polyline fill="none" stroke="#edb76d" stroke-dasharray="6 4" stroke-width="2" points="'+poly([border,...buoys,lab])+'"/>';
+ const plot='<svg viewBox="0 0 500 266" role="img" aria-label="Trade lane from Copper Reach to border control, then the freight route to Pale Reach">'+
+  line+freight+'<g fill="#0b202a" stroke="#8fe1d6" stroke-width="2">'+rings.map(e=>dot(e)).join('')+'</g>'+
+  '<g fill="#8fe1d6">'+dot(moon,6)+dot(border,6)+'</g><g fill="#edb76d">'+buoys.map(e=>dot(e,e===convoy?6:3)).join('')+dot(lab,6)+'</g>'+
+  '<g fill="#ecf6f6" stroke="#091c26" stroke-width="4" paint-order="stroke" font-size="17" font-weight="600">'+
+  label(moon,DisplayNames.text(moon.name),0,-21,'end')+label(border,DisplayNames.text(border.name),-44,-49)+
+  label(lab,DisplayNames.text(lab.name),22,54,'middle')+label(convoy,'Meet Alder',-38,62)+
+  '<g fill="#8fe1d6">'+label(rings[0],'42',-5,35)+label(rings.at(-1),'51',-5,-17,'end')+'</g></g></svg>';
  const plate=foundryLarchLoss()?'<p>Yard transfer · The new Larch carries plate S42. Iona came over from second watch on the Alder. The yard gave her the old call sign. She asked for the old switch as well.</p>':'';
- return '<article class="leftcard section border-brief"><span class="eyebrow">Concord Security · Mission briefing</span><h2>Research convoy</h2>'+plate+'<svg viewBox="0 0 520 260" role="img" aria-label="Trade lane from Copper Reach to border control, then the freight route to Pale Reach"><g fill="#b8eade">'+line+freight+rings.map(e=>dot(e)).join('')+[moon,border,convoy,lab].map(e=>dot(e,5)).join('')+'</g><g fill="#eef8f5" font-size="12">'+label(moon,DisplayNames.text(moon.name),0,-12,'end')+label(border,DisplayNames.text(border.name),-15,-27)+label(lab,DisplayNames.text(lab.name),12,4)+label(convoy,'Carrier rendezvous',0,39)+'</g></svg><p>Join Kade above Copper Reach. Couple to ring 42 and ride all ten rings to border control. Pick up Alder and Iona beyond ring 51, then escort their artifact shipments to Pale Reach.</p><div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
+ return '<article class="leftcard section border-brief sable-plan"><div><span class="eyebrow">Concord Security · Flight plan</span><h2>Research convoy</h2>'+plot+'</div>'+
+  '<div class="border-orders">'+plate+
+  '<p><b>Lane 42 → 51</b> · Dock with ring 42 above Copper Reach. Stay coupled through all ten rings. Listen for Kade at Glass Reach.</p>'+
+  '<p><b>Meet Alder</b> · Open Nav → Convoy roster. Select Alder and choose Form up. Escort both ships to Pale Reach.</p>'+
+  '<p><b>On watch</b> · Scan Iona’s cargo within 700&nbsp;m. Under attack, select a carrier on the roster and call for cover.</p></div>'+
+  '<div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
 }
 function borderLaneHold(e){
  if(step()?.convoyStop&&p.mission.passage?.stationOrders){
@@ -126,19 +139,30 @@ function exitBorderLane(entry){
 }
 function passageState(){return p.mission.passage??={phase:'border',mark:1,age:0,poses:{},lost:[],calls:[],delay:0,wave:0}}
 function passageShip(role){return world.find(e=>e.passageRole===role&&!e.dead)}
+function passageWatch(){
+ const phase=p?.mission?.passage?.phase;
+ return !!phase&&phase!=='border'&&phase!=='clearance'&&!!step()?.barrera;
+}
+// A carrier can close its formation slot to Rook. It is still carrying
+// the shipment, and never makes an attack run on the pilot.
+function passageFreight(e){
+ return e.passageRole==='lead'||e.passageRole==='wing';
+}
 function passageMark(i){return world.find(e=>e.passageMark===i)}
 // Each carrier reports the nearest contact running in on it. Keep a lock
 // through a close pass unless another attacker is appreciably closer.
-function passageThreat(lead){
+function passageThreat(lead,local=false){
  let best=null,score=Infinity;
  for(const e of world){
   if(!e.passageFoe||e.dead)continue;
   const victim=passageOpponent(e);
+  if(local&&(victim!==lead||!sensorVisible(e)||!isHostile(e)))continue;
   const gap=dist(e.pos,(victim||lead).pos);
-  const rank=gap+(victim?0:5000)-(e.id===objectiveId?180:0);
+  const rank=gap+(victim?0:5000)-(e.id===(local?lead.reportId:objectiveId)?180:0);
   if(rank<score){best=e;score=rank}
  }
- return best||lead;
+ if(local)lead.reportId=best?.id;
+ return best||(local?null:lead);
 }
 function passageTarget(){
  const s=passageState(),lead=passageShip('lead');
@@ -168,21 +192,48 @@ function scanPassageCargo(){
  flight.scanSwitchTime=simTime;
  scanShip(carrier);
 }
+function passageBridge(lead,wing){
+ return [lead,wing].find(e=>e&&!e.dead&&!e.docked&&!isHostile(e));
+}
+function passageRefusal(e){
+ if(!e?.passageRole||convoySlot(e)<0||!isHostile(e))return '';
+ const name=e.passageRole==='lead'?'Alder':e.passageRole==='wing'?'Iona':'Kade';
+ return name+' refused formation · '+passageJoinOrder(passageShip('lead'),passageShip('wing'));
+}
+function passageJoinOrder(lead,wing){
+ const bridge=passageBridge(lead,wing);
+ return bridge?'Convoy roster → '+(bridge===lead?'Alder':'Iona')+' → Form up':'Follow Alder manually';
+}
+// A ticket is permission to approach the station, not to rejoin a crew
+// that has refused Rook. Both a new request and Continue use this route.
+function followPassageBerth(port){
+ const bridge=passageBridge(passageShip('lead'),passageShip('wing'));
+ if(bridge)maneuver('formation',bridge);
+ else maneuver('goto',port);
+ flight.berthQueued=true;
+ return bridge?bridge.passageRole==='lead'?'Following Alder':'Following Iona':'Approaching independently';
+}
 function passageOrders(){
  const s=passageState(),lead=passageShip('lead'),wing=passageShip('wing');
  if(surveyedBorder()&&s.phase==='border')return ['Take the lane from Copper Reach to border control.',s.boarded?'Ride to ring 51.':'Dock with ring 42 · '+Math.max(0,Math.ceil(290-s.age))+' s clearance'];
  if(s.phase==='clearance')return ['Monitor the border-control channel.','Await the convoy transponders.'];
  if(s.phase==='border')return ['Fly with Kade to the border station.','F3 couples to the marked trade lane.'];
  if(s.phase==='meet')return ['Rendezvous with the two research carriers.',surveyedBorder()?'Close to 2.5 km of Alder · '+Math.max(0,Math.ceil(290-s.age))+' s remaining':'Engage Go To on the transport leader.'];
- if(s.convoyOrders&&s.outside&&lead)return ['Return to Alder’s escort radius.',(dist(flight.pos,lead.pos)/1000).toFixed(1)+' km from the lead transport · limit '+(s.phase==='fight'?'1.5':'1.2')+' km'];
+ if(s.convoyOrders&&s.outside&&lead)return ['Return to Alder’s escort radius.',(dist(flight.pos,lead.pos)/1000).toFixed(1)+' km · limit '+(s.phase==='fight'?'1.5':'1.2')+' km · '+passageJoinOrder(lead,wing)];
  if(s.phase==='fight'&&lead){
   const marked=getE(objectiveId),victim=marked?.passageFoe&&passageOpponent(marked);
-  const order=victim?'N · '+marked.name+' closing on '+(victim===lead?'Alder':'Iona'):'R selects a hostile';
+  const touch=globalThis.navigator?.maxTouchPoints>0;
+  const order=victim?(touch?'Nav → Objective':'N')+' · '+marked.name+' closing on '+(victim===lead?'Alder':'Iona'):
+   (touch?'Combat → Nearest hostile':'R selects a hostile');
   return ['Defend the carriers at the abandoned depot.','Alder '+Math.ceil(100*lead.health/lead.maxHealth)+'% · '+(wing?'Iona '+Math.ceil(100*wing.health/wing.maxHealth)+'%':'Second carrier lost')+' · '+order];
  }
  if(s.stationOrders&&s.approachCall)return s.phase==='hold'?['Stand by for landing clearance.','Keep the station channel open.']:['Proceed to Pale Reach Station.','Close to 1.5 km while Kade identifies the convoy.'];
  if(s.phase==='hold')return ['Hold outside the research station.','Wait for the freight collars to reopen.'];
- return ['Escort Alder through Sable Passage.',(s.mark<6?(s.convoyOrders?convoyBuoys[s.mark]:passageMarks[s.mark][0]):'Research station approach')+' · F4 to follow Alder'+(p.passageScanned?' · Cargo scan filed':'')];
+ const following=flight.autoMode==='formation'&&(lead&&flight.auto===lead.id?'Alder':wing&&flight.auto===wing.id?'Iona':'');
+ if(lead&&!following&&dist(flight.pos,lead.pos)>passageWaitRange(s))
+  return ['Alder is waiting for you.', passageJoinOrder(lead,wing)+' · close to '+passageWaitRange(s)+' m'];
+ const next=s.mark<6?(s.convoyOrders?convoyBuoys[s.mark]:passageMarks[s.mark][0]):'Research station approach';
+ return ['Escort Alder through Sable Passage.',next+' · '+(following?'In formation with '+following:passageJoinOrder(lead,wing))+(p.passageScanned?' · Cargo scan filed':'')];
 }
 function passageCall(...keys){passageState().calls.push(...keys)}
 function passagePhase(phase){const s=passageState();s.phase=phase;s.age=0;const target=passageTarget();objectiveId=target?.id;if(!focusId||!getE(focusId)||phase==='meet'||phase==='fight'||getE(focusId)?.dead)focusId=objectiveId;save()}
@@ -236,44 +287,122 @@ function savePassage(){
  if(step()?.convoyStop&&p.mission.passage?.stationOrders&&!p.port&&flight.paleTrafficLoaded){
   const s=p.mission.passage,port=defenseStation();
   s.berthShips=world.filter(e=>e.paleArrivalRole&&!e.dead&&(e.routeDestination===port.id||e.npcPort?.port===port.id)).map(e=>{
-   const {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole}=e;
-   return {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole,...escortShipPose(e),berth:escortPortVisit(e)};
+   const {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole,aggressed,retaliating}=e;
+   return {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole,aggressed,retaliating,...escortShipPose(e),berth:escortPortVisit(e)};
   });
   s.resumeDock=flight.auto===port.id&&flight.autoMode==='dock'||flight.portRequest?.port===port.id&&flight.portRequest.kind==='dock';
+  if(s.resumeDock&&flight.portRequest?.port===port.id)s.berthTicket=flight.portRequest.ticket;
+  else delete s.berthTicket;
  }
  if(!step()?.barrera||p.system!=='California'||!p.mission.passage)return;
  const s=passageState(),kade=passageShip('kade');
+ // The restored slot belongs to the next attempt. There is no live
+ // autopilot to sample while the flight recorder is open.
+ if(s.depotLoss)return;
+ // Entity ids are local to this flight. Preserve the chosen escort slot
+ // and a separately selected carrier when saving an inspection in flight.
+ delete s.formationRole;delete s.selectedRole;
+ if(passageWatch()&&!flight.berthQueued&&!transit&&flight.autoMode==='formation'){
+  const leader=getE(flight.auto),selected=target();
+  if(convoySlot(leader)>=0&&!isHostile(leader)){
+   s.formationRole=leader.passageRole;
+   if(convoySlot(selected)>=0)s.selectedRole=selected.passageRole;
+  }
+ }
  if(s.stationOrders&&flight.berthQueued!==undefined)s.pendingBerth=flight.berthQueued;
  if(surveyedBorder()&&kade){const lane=kade.npcLane;
   if(lane)s.kadeRide={...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))};else delete s.kadeRide;
  }
- for(const e of world)if(e.passageRole&&!e.dead)s.poses[e.passageRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,health:e.health,shield:e.shield};
+ for(const e of world)if(e.passageRole&&!e.dead){
+  const {yaw,pitch,health,shield,aggressed,retaliating}=e;
+  s.poses[e.passageRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw,pitch,health,shield,aggressed,retaliating};
+ }
 }
 function restorePaleTraffic(s){
  if(flight.paleTrafficLoaded||p.port||!s.berthShips)return;
  const port=defenseStation();
+ // Tickets are local to a flight. Insert Rook in the original gap when
+ // issuing the convoy fresh numbers. Older saves have no reserved place.
+ let pending=s.resumeDock&&Number.isFinite(s.berthTicket);
  for(const {name,berth,...pose} of s.berthShips.slice().sort((a,b)=>(a.berth?.ticket||0)-(b.berth?.ticket||0))){
   const e=add('traffic',name,pose.pos,{...pose,routeDestination:port.id});
   if(berth){
+   if(pending&&berth.ticket>s.berthTicket){s.berthTicket=++portQueueTicket;pending=false}
    e.npcPort={...berth,port:port.id,ticket:++portQueueTicket};
+   if(['lead','wing','kade'].includes(e.paleArrivalRole))e.npcPort.committed=true;
    if(berth.phase==='approach'||berth.phase==='launch')reserveShutters(port,Math.max(0,berth.duration-berth.age));
   }
  }
+ if(pending)s.berthTicket=++portQueueTicket;
  flight.paleTrafficLoaded=true;
+}
+function reservePaleBerth(port,ticket=++portQueueTicket){
+ // Keep flying to the collar. A dock request stops the pilot in place.
+ flight.portRequest={port:port.id,kind:'inbound',ticket};
+}
+function passageCoverAvailable(e){
+ const s=p.mission?.passage;
+ return s?.convoyOrders&&s.phase==='fight'&&['lead','wing'].includes(e?.passageRole)&&
+  convoySlot(e)>=0&&sensorVisible(e)&&!transit&&!warp&&!flight.sequence;
+}
+function reportedAttacker(bridge){
+ return passageCoverAvailable(bridge)?passageThreat(bridge,true):null;
+}
+function requestPassageCover(){
+ const e=target();
+ if(mode!=='flight'||flight.consolePage!=='Returns'||flight.sensorBand!=='Convoy'||!passageCoverAvailable(e))return;
+ const s=passageState();
+ if(s.cover===e.passageRole){delete s.cover;notify('Convoy · back to split cover')}
+ else{
+  s.cover=e.passageRole;
+  notify('Kade · covering '+(s.cover==='lead'?'Alder':'Iona'));
+ }
+ save();
+}
+// Kade takes the second bridge. Linden's lead and second cover Alder,
+// while Three screens Rook. On a call Three joins the requested bridge,
+// leaving one escort with the other carrier. Follow a run through its turn.
+function passageScreen(e,s){
+ const duty={kade:s.cover||'wing',linden0:s.cover||'lead',linden1:s.cover==='lead'?'wing':'lead',linden2:s.cover};
+ const wing=passageShip('wing');
+ const role=duty[e.passageRole],bridge=role==='wing'&&!wing?'lead':role;
+ const reserve=e.passageRole==='linden2'&&s.cover;
+ const first=reserve&&passageShip('kade')?.screenTarget,second=reserve&&passageShip('linden0')?.screenTarget;
+ let best=null,rank=Infinity;
+ for(const q of world){
+  if(!q.passageFoe||q.dead)continue;
+  const range=dist(e.pos,q.pos);
+  // The reserve watches the carrier's blind side. Prefer an uncovered
+  // run to a third pursuit of the same raider on its way out.
+  const taken=q.id===first||q.id===second;
+  const offDuty=bridge&&passageVictimRole(q,wing)!==bridge;
+  const score=range+(offDuty?1100:0)+(taken?420:0)-(!offDuty&&q.id===e.screenTarget?270:0);
+  if(score<rank){best=q;rank=score}
+ }
+ e.screenTarget=best?.id;
+ return best;
+}
+function passageVictimRole(e,wing){
+ if(e.passSlot===0||e.passSlot===2||e.passSlot===5)return null;
+ return wing&&(e.passSlot===3||e.passSlot===4)?'wing':'lead';
 }
 function passageOpponent(e){
  const s=passageState();if(s.phase!=='fight')return null;
  if(e.passageFoe){
   if(s.convoyOrders){
-   if([0,2,5].includes(e.passSlot))return null;
-   return passageShip(e.passSlot===3||e.passSlot===4?'wing':'lead')||passageShip('lead');
+   const role=passageVictimRole(e,passageShip('wing'));
+   return role&&passageShip(role);
   }
   if(e.passSlot%3===2)return null;
   return passageShip(e.passSlot%3?'wing':'lead')||passageShip('lead');
  }
- if((e.passageRole==='kade'||e.passageRole.startsWith('linden')))return world.filter(q=>q.passageFoe&&!q.dead).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+ if(e.passageRole==='kade'||e.passageRole.startsWith('linden')){
+  if(s.convoyOrders)return passageScreen(e,s);
+  return world.filter(q=>q.passageFoe&&!q.dead).sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0];
+ }
  return null;
 }
+function passageWaitRange(s){return s.convoyOrders&&s.mark===1?800:980}
 function movePassageShip(e,dt){
  const s=passageState(),lead=passageShip('lead');
  if(e.passageFoe||s.phase==='fight'&&passageOpponent(e))return false;
@@ -305,7 +434,7 @@ function movePassageShip(e,dt){
   if(s.convoyOrders&&s.phase==='fight'&&s.mineGone&&s.age-s.mineAt<8){
    steerPatrol(e,passageMark(5).pos,65,dt);return true;
   }
-  if(s.phase!=='travel'||!(s.stationOrders&&s.approachCall)&&dist(flight.pos,lead.pos)>(s.convoyOrders&&s.mark===1?800:980)){e.vel=[0,0,0];return true}
+  if(s.phase!=='travel'||!(s.stationOrders&&s.approachCall)&&dist(flight.pos,lead.pos)>passageWaitRange(s)){e.vel=[0,0,0];return true}
   if(s.stationOrders&&s.mark===6){
    const point=s.innerFix?passagePoint(-10057,-31,49024):passagePoint(-11906,0,49992);
    if(dist(e.pos,point)>500)steerPatrol(e,point,s.innerFix?80:300,dt);
@@ -321,10 +450,76 @@ function movePassageShip(e,dt){
  }
  return true;
 }
+// Keep a minute of bridge telemetry. A save in mid-fight carries the tape
+// but the clean checkpoint predates it. Never retain transient entity IDs.
+const depotEquipment=['projectorIntegrity','gunStock','gunOwned','gunWear','mounts','turretMounts','gun',
+ 'weaponStandby','launcherOwned','launcherWear','secondary','ammo','thrusterLocker','shieldCases'];
+function recordDepotEquipment(){
+ return JSON.parse(JSON.stringify(Object.fromEntries(depotEquipment.map(key=>[key,p[key]]))));
+}
+function sampleDepot(s,loss,casualty){
+ const at=Math.floor(s.age),frames=s.depotTape??=[];
+ // A pilot saved on the buoy before equipment snapshots were introduced.
+ if(!s.restartKit&&at===0)s.restartKit=recordDepotEquipment();
+ if(frames.at(-1)?.at===at){
+  if(!loss)return;
+  frames.pop();
+ }
+ // hurt marks the victim dead before notifying the mission. Keep the
+ // bridge's last position so the closing runs don't vanish at impact.
+ const lead=loss==='lead'?casualty:passageShip('lead'),wing=passageShip('wing'),kade=passageShip('kade');
+ const hull=(e,role)=>role===loss||!e?0:convoyHull(e);
+ const frame={at,lead:hull(lead,'lead'),wing:hull(wing,'wing'),kade:hull(kade,'kade'),
+  pilot:loss==='pilot'?0:Math.ceil(100*p.hull/maxHull()),gap:lead?Math.round(dist(flight.pos,lead.pos)):null,
+  cover:s.cover,leadRuns:0,wingRuns:0,relief:!!s.relief};
+ for(const foe of world){
+  if(!foe.passageFoe||foe.dead)continue;
+  const role=passageVictimRole(foe,wing);
+  const bridge=role==='lead'?lead:role==='wing'?wing:null;
+  if(!bridge||dist(bridge.pos,foe.pos)>650)continue;
+  if(bridge===lead)frame.leadRuns++;else if(bridge===wing)frame.wingRuns++;
+ }
+ frames.push(frame);
+ while(frames[0].at<at-60)frames.shift();
+}
+function depotFailure(role,casualty){
+ const s=p.mission?.passage;
+ if(!s?.convoyOrders||s.phase!=='fight'||!s.checkpoint||!s.restartPose||!passageWatch())return false;
+ if(s.depotLoss)return true;
+ sampleDepot(s,role,casualty);
+ const frames=s.depotTape,stores=s.restartStores||{};
+ const spent=key=>Math.max(0,(stores[key]??p[key]??0)-(p[key]??0));
+ const loss={role,frames,bats:spent('bats'),bots:spent('bots'),missiles:spent('missiles')};
+ p.mission.passage={...JSON.parse(s.checkpoint),checkpoint:s.checkpoint,depotLoss:loss};
+ if(s.restartKit){
+  p.mission.passage.restartKit=s.restartKit;
+  const kit=JSON.parse(JSON.stringify(s.restartKit));
+  for(const key of depotEquipment)if(key in kit)p[key]=kit[key];else delete p[key];
+ }
+ Object.assign(p,stores);
+ const {pos,yaw,pitch}=s.restartPose;
+ Object.assign(flight,{pos:pos.slice(),yaw,pitch,roll:0,vel:[0,0,0],speed:0,throttle:0,auto:null,autoMode:null,
+  cruise:false,charge:0,energy:100,engineKill:false,direction:V.basis(yaw,pitch),cam:null});
+ radio=null;AudioDeck.stopVoice();releaseInputs();
+ // Drop projectiles from the failed attempt before reissuing contact IDs.
+ bolts=[];beamShots=[];flash=shake=0;
+ buildStage(false,true);
+ save();mode='dead';deathPage();return true;
+}
+function retryDepot(cover){
+ const s=p.mission?.passage;
+ if(mode!=='dead'||!s?.depotLoss||!passageWatch())return;
+ if(cover&&(!['lead','wing'].includes(cover)||!passageShip(cover)))return;
+ delete s.depotLoss;
+ if(cover)s.cover=cover;else delete s.cover;
+ enterFlight();resumeCopperRide();save();
+ if(cover)notify('Kade · covering '+(cover==='lead'?'Alder':'Iona'));
+}
 function passageLoss(e,credit){
  if(!e.passageRole||!step()?.barrera)return false;
  const s=passageState(),role=e.passageRole;
  if(role==='lead'||role==='kade'){
+  if(depotFailure(role,e))return true;
   const ids=new Set(world.filter(q=>q.passageRole).map(q=>q.id));
   bolts=bolts.filter(b=>!ids.has(b.source)&&!ids.has(b.victim));world=world.filter(q=>!q.passageRole&&!q.passageMine);
   const checkpoint=s.checkpoint;
@@ -344,7 +539,8 @@ function passageLoss(e,credit){
  if(role==='wing')dropStorySalvage(e,'passage',role,false);
  s.lost.push(role);delete s.poses[role];
  if(role==='wing'){
-  s.calls=s.calls.filter(key=>barreraRadio[key][0]!=='Iona');
+  if(s.cover==='wing')delete s.cover;
+  s.calls=s.calls.filter(key=>key!=='wingCritical'&&barreraRadio[key][0]!=='Iona');
   if(s.convoyOrders&&s.phase==='fight'&&!s.mineGone)s.mineArmed=true;
   passageCall('loss');
  }
@@ -361,7 +557,8 @@ function queuePassageBerth(port){
  const s=passageState();
  if(surveyedBorder()&&s.phase!=='hold'){
   if(s.stationOrders&&s.approachCall){
-   maneuver('formation',passageShip('lead'));flight.berthQueued=true;save();notify('Berth request queued · follow the convoy to the station');
+   const course=followPassageBerth(port);
+   save();notify('Berth request queued · '+course);
   }else notify('Research berth reserved · complete the escort assignment');
   return true;
  }
@@ -371,6 +568,7 @@ function queuePassageBerth(port){
  notify('Berth request queued · carriers have first clearance');return true;
 }
 function recordPassageCheckpoint(s){
+ if(s.phase==='fight')s.restartKit=recordDepotEquipment();
  savePassage();s.restartPose={pos:flight.pos.slice(),yaw:flight.yaw,pitch:flight.pitch};
  s.restartStores=Object.fromEntries(['hull','shield','missiles','mines','cm','bots','bats'].map(key=>[key,p[key]]));
  const {checkpoint,...snapshot}=s;s.checkpoint=JSON.stringify(snapshot);save();
@@ -383,6 +581,7 @@ function updatePassageConvoy(s,lead){
   else if(s.outside&&gap<limit-100){s.outside=false;s.calls=s.calls.filter(key=>key!=='distance');save()}
  }
  if(s.phase==='fight'){
+  sampleDepot(s);
   // Update the marker, leaving the pilot's current selection alone.
   if((s.nextReport??0)<=s.age){
    objectiveId=passageThreat(lead).id;
@@ -394,13 +593,20 @@ function updatePassageConvoy(s,lead){
   }
   for(const [key,vessel,fraction] of [['critical',lead,.30],['damage',lead,.80],['wingCritical',wing,.30]]){
    if(vessel&&vessel.health<=vessel.maxHealth*fraction&&!s[key]){
-    s[key]=true;if(key!=='damage'||!s.critical)passageCall(key);
+    s[key]=true;
+    if(key==='critical'){
+     s.ventAt=s.age;
+     s.calls=s.calls.filter(call=>call!=='damage');
+    }
+    if(key!=='damage'||!s.critical)passageCall(key);
    }
   }
   if(!s.relief&&s.requestSent){
    s.relief=true;buildPassage();passageCall('relief');save();
   }
   if(s.relief&&s.mineGone&&!world.some(e=>e.passageFoe&&!e.dead)){
+   delete s.cover;delete s.depotTape;delete s.restartKit;
+   s.calls=s.calls.filter(key=>key!=='critical'&&key!=='wingCritical');
    s.mark=5;s.arrived=false;passageCall('clear');passagePhase('travel');buildPassage();save();
   }
   return;
@@ -462,6 +668,18 @@ function restorePassageRadio(s){
 }
 function updatePassageRadio(s,dt){
  s.delay=Math.max(0,s.delay-dt);
+ // Keep the mine report and distress signal in order. Once help is on
+ // the way, a failing bridge gets the next quiet gap. Allow a minimum
+ // reading interval on muted flights and finish any recorded speech.
+ if(s.convoyOrders&&s.phase==='fight'&&s.requestSent&&s.calls.length){
+  const urgent=s.calls.findIndex(key=>key==='critical'||key==='wingCritical');
+  if(urgent>=0){
+   if(AudioDeck.isSpeaking())return;
+   if(s.delay>5||radio?.time>5)return;
+   if(urgent)s.calls.unshift(s.calls.splice(urgent,1)[0]);
+   s.delay=0;
+  }
+ }
  if(s.stationAir&&!s.delay){
   if(AudioDeck.isSpeaking()&&radio?.line===barreraRadio[s.stationAir][1])s.delay=.12;
   else delete s.stationAir;
@@ -474,6 +692,18 @@ function updatePassageRadio(s,dt){
 }
 function updatePassage(dt){
  const s=passageState(),lead=passageShip('lead');
+ if(s.depotLoss)return;
+ // A direct hit can close a slot while Rook is already flying in it.
+ // Retain a berth request, but never silently change ordinary formation.
+ if(flight.autoMode==='formation'&&!transit){
+  const refusal=passageRefusal(getE(flight.auto));
+  if(refusal){
+   if(flight.berthQueued&&s.stationOrders&&s.approachCall)
+    notify('Berth request queued · '+followPassageBerth(defenseStation()));
+   else{manualFlight(false);notify(refusal,5000)}
+   save();
+  }
+ }
  s.age+=dt;updatePassageRadio(s,dt);
  if(surveyedBorder()&&s.phase==='border'){
   if(s.boarded&&!transit){objectiveId=passageTarget().id}
@@ -528,14 +758,22 @@ function updatePassage(dt){
   const port=laneRoutePort('Willard Research Station');p.passageArrival=passageShip('wing')?'both':'leader';
   const queued=flight.berthQueued,kadeAtBerth=passageShip('kade');
   for(const e of world.filter(q=>q.passageRole&&!q.dead)){
-   const carrier=e===lead||e.passageRole==='wing';if(e===lead&&s.convoyOrders&&s.mineGone)e.portDriveOut=true;
+   const carrier=passageFreight(e);if(e===lead&&s.convoyOrders&&s.mineGone)e.portDriveOut=true;
    if(s.stationOrders)e.paleArrivalRole=e.passageRole;
    delete e.passageRole;e.mission=false;e.routeDestination=port.id;
-   if(carrier||s.stationOrders&&e===kadeAtBerth)startNpcPortVisit(e,port);
+   // The convoy is under station orders. A bridge that refused Rook
+   // must finish its delivery instead of leaving the queue to retaliate.
+   if(s.stationOrders&&(carrier||e===kadeAtBerth))queueNpcBerth(e,port,true);
+   else if(carrier)startNpcPortVisit(e,port);
   }
   log(p.passageArrival==='both'?'Sable Passage · Alder and Iona delivered both artifact shipments.':'Sable Passage · Alder delivered the lead shipment. Iona’s carrier was lost.');
   flight.paleTrafficLoaded=!!s.stationOrders;flight.berthQueued=false;progressStage();
-  if(queued)maneuver('dock',port);
+  // A request made on the station channel belongs behind the arriving
+  // convoy, before the patrols that return while Rook flies the approach.
+  if(queued){
+   maneuver('dock',port);
+   if(s.stationOrders&&flight.auto===port.id&&flight.autoMode==='dock'&&!flight.portRequest)reservePaleBerth(port);
+  }
   if(s.landingRadio){updatePassageRadio(s,0);save()}
  }
 }
@@ -572,17 +810,71 @@ function passageDeskKey(){
  if(!p.passageStatement)return p.passageArrival;
  return p.passageStatement==='read'?(both?'proof':'proofLoss'):(both?'account':'accountLoss');
 }
+// Older saves have only the bridge's refusal. Crossfire also leaves a
+// damage record even when the captain still accepts Rook in formation.
+function passageDamageCrew(){
+ const poses=p.mission?.passage?.poses;
+ const hit=ship=>ship?.aggressed||ship?.damageContributors?.some(([id,amount])=>id==='player'&&amount>0);
+ const alder=hit(poses?.lead),iona=p.passageArrival==='both'&&hit(poses?.wing);
+ return alder&&iona?'both':alder?'lead':iona?'wing':null;
+}
+function passageDamageSlip(){
+ if(!p.passageStatement)return '';
+ const record=p.passageDamage,crew=record?.crew||passageDamageCrew();
+ if(!crew)return '';
+ const name=crew==='both'?'Alder and Iona':crew==='lead'?'Alder':'Iona';
+ const reply=record?.copy==='office'?
+  'The clerk rolls my carbon into the register. He underlines “escort” twice and gives me the yellow sheet.':
+  crew==='both'?'Alder folds his letter into quarters. Iona reads hers twice and asks me for a second envelope.':
+  crew==='wing'?'Iona reads my letter. She borrows my pen and writes “Received” across the flap.':
+  'Alder puts my letter in his top pocket. The flap sticks out. He buttons the pocket over it.';
+ return '<aside id="freight-damage" class="timing-strip"><b>Damage slip · '+name+'</b><p>'+
+  (record?reply:'The clerk slips carbon paper under my sheet. I write, “Some of my fire struck '+name+'.” I can sign the station record or pull out the carbon and write to the crew in private.')+'</p>'+
+  (record?'':button('File a signed report','freightdesk:office','smallBtn')+button('Write to '+name,'freightdesk:crew','smallBtn'))+'</aside>';
+}
+function passageStandbyAvailable(){
+ return p.passageArrival==='both'&&p.passageStatement&&p.mission?.passage?.critical;
+}
+function passageStandbySlip(){
+ const choice=p.passageStandby;
+ if(!choice&&!passageStandbyAvailable())return '';
+ const line=choice==='pay'?
+  'I sign under Iona. The clerk asks for the names of both hands. One of them spells his surname twice, watching the pen all the way.':
+  choice==='leave'?
+  'Alder takes the first shift at the winch. Iona takes the second. By the time I find the two hands to tell them, they’re already on the ferry.':
+  '“When Alder started venting I put two hands on the winch. They missed the last ferry. No tow, no pay, says the clerk.” Iona hands me a time card. “Sign with me and they’ll get paid. Or ask Alder to split their next watch with me.”';
+ return '<aside id="freight-standby" class="timing-strip"><b>Iona · The missed ferry</b><p>'+line+'</p>'+
+  (choice?'':button('Witness the standby pay','freightdesk:pay','smallBtn')+button('Ask Alder for shore leave','freightdesk:leave','smallBtn'))+'</aside>';
+}
 function passageDeskBody(){
  const [speaker,line]=passageDeskLines[passageDeskKey()];
  const actions=p.passageReply?button('Hear the captain’s answer','freightdesk:continue','act primary'):
   p.passageStatement?'':button('Take the crew’s statement','freightdesk:listen','act')+
   (p.passageScanned?button('Countersign the cargo scan','freightdesk:read','act'):'');
- return '<article class="leftcard section"><span class="eyebrow">Freight arrivals · '+esc(speaker)+'</span><h2>The desk copy</h2><p>'+esc(line)+'</p>'+
+ const damage=passageDamageSlip(),standby=passageStandbySlip();
+ const waiting=Number(!!damage&&!p.passageDamage)+Number(!!standby&&!p.passageStandby);
+ const hint=waiting?' · '+(waiting===2?'Two slips below':'One slip below'):'';
+ return '<article class="leftcard section"><span class="eyebrow">Freight arrivals · '+esc(speaker)+hint+'</span><h2>The desk copy</h2><p>'+esc(line)+'</p>'+
   (foundryLarchLoss()?'<p>Registry • S42 · '+(p.passageArrival==='both'?'Received under Iona’s first command.':'No arrival recorded. Forward inquiries to Alder.')+'</p>':'')+
-  actions+button('Listen','freightdesk:replay','smallBtn')+'</article>';
+  actions+button('Listen','freightdesk:replay','smallBtn')+damage+standby+'</article>';
 }
 function passageDeskAction(key){
  if(mode!=='station'||!passageDeskAvailable())return;
+ if(key==='pay'||key==='leave'){
+  if(!passageStandbyAvailable()||p.passageStandby)return;
+  p.passageStandby=key;
+  log(key==='pay'?'Pale Reach · I signed the time card for the two hands Iona sent to the winch when Alder vented.':
+   'Pale Reach · Alder and Iona took the next watch so the winch crew could get home.');
+  stationPage('bar');save();$('#freight-standby')?.scrollIntoView?.({block:'start'});return;
+ }
+ if(key==='office'||key==='crew'){
+  const crew=passageDamageCrew();
+  if(!crew||!p.passageStatement||p.passageDamage)return;
+  p.passageDamage={crew,copy:key};
+  log(key==='office'?'Pale Reach · I signed for my own fire on the convoy. The yellow copy is mine.':
+   'Pale Reach · I pulled out the carbon and wrote to '+(crew==='both'?'both captains':crew==='lead'?'Alder':'Iona')+' about my fire on the crossing.');
+  stationPage('bar');save();$('#freight-damage')?.scrollIntoView?.({block:'start'});return;
+ }
  if(key==='continue'&&p.passageReply){
   p.passageStatement=p.passageReply;delete p.passageReply;
   log(p.passageStatement==='read'?'Research freight · I countersigned my cargo scan and returned the receipt to the crew.':'Research freight · I took the captain’s own account on the back of my flight record.');
@@ -591,4 +883,58 @@ function passageDeskAction(key){
   p.passageReply=key;
  }
  stationPage('bar');const [speaker,line]=passageDeskLines[passageDeskKey()];AudioDeck.speak(line,speaker);save();
+}
+
+// Read the pilot's own last minute. Ship histories share the same scale,
+// including a flat zero after the loss of an optional transport.
+function depotRecorderPage(loss){
+ const {role,frames}=loss,last=frames.at(-1);
+ const title={pilot:'Your ship was lost',lead:'Alder was lost',kade:'Kade was lost'}[role];
+ const tracks=[['lead','Alder','#fac37e'],['wing','Iona','#82dcd9'],['kade','Kade','#b9a7fa'],['pilot','Rook','#ebf5fc']];
+ const clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+ const runs=f=>Number(f.leadRuns)+Number(f.wingRuns);
+ const peak=frames.reduce((best,f)=>runs(f)>runs(best)?f:best);
+ const peakIndex=frames.indexOf(peak);
+ const review=runs(peak)>0?button('Review '+clock(peak.at)+' · '+runs(peak)+(runs(peak)===1?' raider close':' raiders close'),'depotpeak','smallBtn'):'';
+ const x=i=>frames.length===1?600:600*i/(frames.length-1);
+ const hulls=tracks.map(([key,,color])=>'<polyline stroke="'+color+'" points="'+frames.map((f,i)=>x(i).toFixed(1)+','+(100-f[key])).join(' ')+'"/>').join('');
+ const chart='<svg viewBox="0 -4 600 108" preserveAspectRatio="none" aria-hidden="true">'+
+  '<path stroke="#8dbccb40" d="M0 0H600M0 25H600M0 50H600M0 75H600M0 100H600M150 0V100M300 0V100M450 0V100"/>'+
+  (review?'<path stroke="#ffc486" stroke-dasharray="3 3" d="M'+x(peakIndex)+' -4V104"/>':'')+
+  hulls+'<path id="depotHead" stroke="#fff" d="M600 -4V104"/></svg>';
+ const stamp='<div class="depot-time"><b class="eyebrow">Hull remaining</b><strong id="depotTime">'+clock(last.at)+'</strong></div>';
+ function readings(f){
+  return tracks.map(([key,name,color])=>'<span style="color:'+color+'">'+name+' <b>'+Number(f[key])+'%</b></span>').join('');
+ }
+ function situation(f){
+  const cover=f.cover==='lead'?'Cover on Alder':f.cover==='wing'?'Cover on Iona':'Split cover';
+  return (f.gap==null?'Alder off scope':displayDistance(f.gap)+' from Alder')+' · '+cover+' · '+(f.relief?'Linden on station':'Waiting for Linden')+
+   '<br>Raiders attacking within 650 m · Alder '+Number(f.leadRuns)+' / Iona '+Number(f.wingRuns);
+ }
+ const body='<div class="depot-review"><article class="card">'+stamp+
+  '<div class="depot-readings" id="depotReadings">'+readings(last)+'</div>'+chart+
+  '<input id="depotTimebar" aria-label="Review convoy hulls by time" type="range" min="0" max="'+(frames.length-1)+'" value="'+(frames.length-1)+'">'+
+  '<div class="depot-time"><span>'+clock(frames[0].at)+'</span><span>Drag to review</span><span>'+clock(last.at)+'</span></div>'+
+  '<p id="depotDetails">'+situation(last)+'</p>'+review+'</article>'+
+  '<article class="card"><span class="eyebrow">Next attempt · Depot approach</span><h2>Keep Alder and Kade alive</h2>'+
+  '<p>'+(role==='pilot'?(navigator.maxTouchPoints?'Use Combat to restore shields and repair the hull.':'Use F to restore shields and G to repair the hull.')+
+   ' Let Kade cover Alder while you break away.':role==='kade'?'Follow Kade in the convoy roster. Keep her clear until Linden answers the distress call.':
+   'When the drive fails, Alder can’t outrun the raiders. Send Kade to cover him and watch Iona’s side until Linden arrives.')+'</p>'+
+  '<p>'+(navigator.maxTouchPoints?'In Nav, choose Convoy roster. Select a carrier and mark its attacker. Break away keeps the mark.':
+   'N selects the convoy threat. R selects the nearest hostile. F4 breaks formation without losing a marked raider.')+'</p>'+
+  '<p>Used on this run · '+Number(loss.bats)+' batteries · '+Number(loss.bots)+' nanobots · '+Number(loss.missiles)+' missiles. Supplies restored.</p></article></div>';
+ page='loss';
+ shell('Sable Passage · Flight recorder',title,body,
+  '<div class="depot-retry">'+button('Retry · Split cover','respawn','act primary')+
+  button('Cover Alder','depotretry:lead','act')+(passageShip('wing')?button('Cover Iona','depotretry:wing','act'):'')+'</div>');
+ const bar=$('#depotTimebar');
+ if(!bar)return;
+ const select=()=>{
+  const i=Number(bar.value),f=frames[i];if(!f)return;
+  $('#depotHead').setAttribute('d','M'+x(i)+' -4V104');
+  $('#depotTime').textContent=clock(f.at);$('#depotReadings').innerHTML=readings(f);
+  $('#depotDetails').innerHTML=situation(f);
+  bar.setAttribute('aria-valuetext',clock(f.at)+' · '+tracks.map(([key,name])=>name+' '+f[key]+'%').join(', '));
+ };
+ bar.oninput=select;bar.dataset.peak=String(peakIndex);select();
 }

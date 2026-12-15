@@ -85,19 +85,30 @@ function queueTexasWingLane(entry,exit){
  }
 }
 
+// Reach and Greyhaven use standard bores. Share the damage record only,
+// leaving the mission and formation controllers in charge of rides.
+function greyhavenRelaySurvey(){return p.system==='Leeds'&&p.greyhavenSurvey}
+function savedTrafficRing(e){
+ return twinLaneRelay(e)||!!(e?.kind==='lane'&&e.gridRings&&(campusSurveyed()||greyhavenRelaySurvey()));
+}
 function twinLaneSaveKeys(){
+ if(campusSurveyed())return ['reachRings',null];
+ if(greyhavenRelaySurvey())return ['greyhavenRings',null];
  if(p.system==='Texas'&&p.texasLaneSurvey)return ['texasRings','texasRide'];
  if(chartedIronmereCarbon()&&p.ironmereWaterSurvey)return ['verdantRings','verdantRide'];
  return null;
 }
 function saveTexasLaneFlight(){
  const keys=twinLaneSaveKeys();
+ if(!campusSurveyed())delete p.reachRings;
+ if(!greyhavenRelaySurvey())delete p.greyhavenRings;
  if(p.system!=='Texas'){delete p.texasRings;delete p.texasRide}
  if(p.system!=='Manchester'){delete p.verdantRings;delete p.verdantRide}
  if(!keys)return;
- const [rings,ride]=keys,damaged=world.filter(e=>twinLaneRelay(e)&&e.laneHull!=null&&e.laneHull<180);
+ const [rings,ride]=keys,damaged=world.filter(e=>savedTrafficRing(e)&&e.laneHull!=null&&e.laneHull<180);
  if(damaged.length)p[rings]=damaged.map(e=>({key:gridKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
  else delete p[rings];
+ if(!ride)return;
  if(p.mission?.expeditionState?.vigilDeparture||!transit?.lane||!twinLaneRelay(transit.e)||transit.formation){delete p[ride];return}
  const {e,gate,...motion}=transit;
  p[ride]={ring:gridKey(e),motion,velocity:flight.vel.slice()};
@@ -105,12 +116,12 @@ function saveTexasLaneFlight(){
 function restoreTexasRings(){
  const keys=twinLaneSaveKeys();if(!keys)return;
  for(const record of p[keys[0]]||[]){
-  const ring=gridRing(record.key);if(!twinLaneRelay(ring))continue;
+  const ring=gridRing(record.key);if(!savedTrafficRing(ring))continue;
   ring.laneHull=record.hull;ring.disabledUntil=record.remaining>0?simTime+record.remaining:0;
  }
 }
 function resumeTexasLaneFlight(){
- const keys=twinLaneSaveKeys(),saved=keys&&p[keys[1]];
+ const keys=twinLaneSaveKeys(),saved=keys?.[1]&&p[keys[1]];
  if(!saved||p.port)return;
  const e=gridRing(saved.ring);if(!twinLaneRelay(e))return;
  transit={...saved.motion,e,gate:e.id};flight.vel=saved.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=true;

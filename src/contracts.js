@@ -30,6 +30,7 @@ function failContract(reason,speaker='Dispatch'){
  return settleFailedContract(reason,speaker);
 }
 function settleFailedContract(reason,speaker){
+ closeReliefFlight();
  if(p.mission.def?.barPatron)residentMissionOutcome(p.mission.def,'failed');
  {const employer=p.mission.employer||sys().house;changeReputation(employer,factionEvent(employer,2,-5),'Contract failed')};p.mission=null;world=world.filter(e=>!e.mission);objectiveId=null;routeEnd=null;flight.auto=null;if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting();log('Contract failed · '+reason);notify('Contract failed · '+reason,5000);say(reason,speaker);save();return true}
 function updateContract(dt){const m=p.mission;if(m?.source!=='job'||!['assassinate','capture'].includes(step()?.kind)||p.system!==m.system)return;

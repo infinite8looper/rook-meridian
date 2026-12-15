@@ -1,5 +1,17 @@
 # Cockpit holosphere
 
+**December 14 visual baseline.** Jeremy approved the revamp with “holosphere revamp looks good”. Preserve the light travelling from the shelf, the return arc below the switches, the curved scan in portrait and the order of the grid, labels and wireframes. Watch739 and Watch743 on build 729e79501af9ca2c are the reference captures. Recheck both launches against them when changing the cockpit. Physical-phone legibility and performance still need a device check.
+
+[Desktop comparison](http://127.0.0.1:8942/canopy-729e/) · [Landscape phone](http://127.0.0.1:8942/phone-81ce/) · [Launch from Sable Anchor](http://127.0.0.1:8942/recorder-729e/review-starts.html?start=launch) · [Research and prior studies](HOLOSPHERE-RESEARCH.md)
+
+On this Mac, the phone recording shows two consecutive landscape launches at 844 × 390. The rotation prompt and 667 × 375 cockpit are below the film. Earlier portrait recordings document the development process. For the desktop comparison, choose **Compare both starts**. Watch the corners at flight speed. Does the light feel close to the seat? Follow it from the instrument shelf, around the window posts and back under the switches. Try **Half speed for both** to see where it loses depth. You can change speed while paused without moving either picture.
+
+Drag **From first light** to the moment you want to discuss. The arrow keys move both films by 0.05 seconds. Share **Link to this moment** and say which part of the field looks flat, slips against the cockpit or gets in the way. **Inspect the lower arc** magnifies the two places where the sparks meet.
+
+Both departures use the same pilot save. The start times come from the compositor and simulation clocks. The player preserves the time between exposures. There can still be small differences in timing. The divider below compares nine stills by phase. See [the capture checks](BROWSER-QA.md#two-departures).
+
+## Earlier lighting comparisons
+
 [Light on the metal](http://127.0.0.1:8942/brass-d8d4/) · [Portrait](http://127.0.0.1:8942/brass-mobile-d8d4/) · [How the comparison works](HOLOSPHERE-RESEARCH.md#light-on-the-metal)
 
 Select **Loop the pulse**. Follow the light across the window fasteners and then down to the switches. Use **Replay from launch** to judge whether the sphere feels close to the seat at full speed.
@@ -91,4 +103,4 @@ capture_ignition "$CURRENT" after
 node scripts/compare-ignition.mjs "$REVIEW/before" "$REVIEW/after" "$REVIEW/compare"
 ```
 
-Open the resulting `compare/index.html`. The driver records a digest of the pilot file and the game bundle identifier. The comparison rejects different pilots, identical builds, mismatched viewport or renderer, unfinished starts and missing frames. Each film retains the compositor’s timing. The eight stills pair corresponding phases, so small differences in ship position are possible. Inspect both films as well as the divider. Capture both runs again when reviewing another change.
+Open the resulting `compare/index.html`. The driver records a digest of the pilot file and the game bundle identifier. The comparison rejects different pilots, identical builds, mismatched viewport or renderer, unfinished starts and missing frames. Each film retains the compositor’s timing. The nine stills pair corresponding phases, so small differences in ship position are possible. Inspect both films as well as the divider. Capture both runs again when reviewing another change.

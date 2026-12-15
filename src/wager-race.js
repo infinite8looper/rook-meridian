@@ -308,6 +308,7 @@ function wagerSurveyPosition(point){
  return [port.pos[0]+point[0]+5000,port.pos[1]+point[1],port.pos[2]+point[2]+12461];
 }
 function foundersRace(){
+ if(isWagerTrial(p.mission?.trial))return p.mission.trial.variant===hollisHeatIndex;
  if(p.mission?.wagerRevision||step()?.kind==='wagerRace')return p.mission.wagerTrack==='founders';
  return p.wagerHomeTrack==='founders'||!p.wagerHomeTrack&&p.wagerCourse===true;
 }
@@ -328,7 +329,8 @@ function wagerState(){
  const m=p.mission;
  return m.wagerRace??={phase:'grid',time:0,passed:0,rivalPassed:0,attempt:1,heard:[]};
 }
-function wagerGrid(){return foundersRace()?wagerSurveyPosition([-10895,0,-11409]):wagerLongGrid()}
+function foundersGrid(){return wagerSurveyPosition([-10895,0,-11409])}
+function wagerGrid(){return foundersRace()?foundersGrid():wagerLongGrid()}
 function wagerLongGrid(){return V.add(laneRoutePort('Battleship Wager').pos,[920,90,670])}
 function wagerPoint(i){return foundersRace()?wagerSurveyPosition(wagerSurvey[i%wagerSurvey.length]):wagerLongPoint(i)}
 function wagerLongPoint(i){
@@ -338,8 +340,9 @@ function wagerLongPoint(i){
 }
 function wagerGate(i){
  if(i<0||i>=wagerGateCount)return null;
- return foundersRace()?foundersGate(i):world.find(e=>e.wagerGate===i);
+ return foundersRace()?foundersGate(i):wagerLongGate(i);
 }
+function wagerLongGate(i){return world.find(e=>e.wagerGate===i)}
 function foundersGate(i){return world.find(e=>e.wagerSurveyGate===i%wagerSurvey.length)}
 function wagerFrameSignal(e){
  const race=p.mission?.wagerRace,trial=p.mission?.trial;
@@ -353,7 +356,7 @@ function wagerFrameSignal(e){
  if(e.id===objectiveId)return 'active';
  const next=lap.passed+1;
  if(next>=wagerGateCount)return 'idle';
- const index=lap===trial||foundersRace()?e.wagerSurveyGate:e.wagerGate;
+ const index=foundersRace()?e.wagerSurveyGate:e.wagerGate;
  return index===(e.wagerSurveyGate!==undefined?next%wagerSurvey.length:next)?'next':'idle';
 }
 function wagerRival(){return world.find(e=>e.wagerRival)}
@@ -507,6 +510,7 @@ function saveWagerMotion(){
  }else delete p.wagerRide;
  const s=wagerIsRunning()&&wagerRival()?wagerState():step()?.kind==='boardTrial'&&p.mission.system===p.system?p.mission.trial:null;
  if(!s)return;
+ if(s.phase==='grid'&&p.mission.trial===s)s.gridPilot=!!getE(flight.auto)?.trialGrid;
  if(s.gallery){
   const h=wagerRival();s.rivalPos=h.pos.slice();s.rivalVel=h.vel.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;s.rivalRoll=h.roll;
   if(s.phase==='grid')s.gridPilot=!!getE(flight.auto)?.wagerGrid;
@@ -524,6 +528,8 @@ function restoreWagerMotion(){
   if(e&&e===wagerApproachLane())transit={...p.wagerRide.motion,e,gate:e.id};
  }
  if(surveyedWagerStart()&&wagerState().phase==='grid'&&wagerState().gridPilot)maneuver('goto',wagerObjective());
+ const trial=step()?.kind==='boardTrial'&&p.mission.system===p.system&&p.mission.trial;
+ if(trial?.phase==='grid'&&trial.gridPilot)maneuver('goto',trialMark(trial));
  if(surveyedWagerStart()&&wagerState().regrid?.helm)maneuver('goto',wagerObjective());
  const payout=wagerIsRunning()&&wagerState().payout;
  if(payout?.helm){maneuver(payout.helm,wagerObjective());flight.berthQueued=payout.queued}
@@ -550,6 +556,7 @@ function stageWagerGrid(){
  s.gridAway=0;
  flight.auto=null;flight.throttle=0;flight.cruise=false;flight.charge=0;flight.vel=[0,0,0];flight.speed=0;
  h.pos=foundersRace()?hollisGrid():V.add(grid,[36,0,0]);h.vel=[0,0,0];h.roll=0;h.yaw=Math.atan2(dir[0],dir[2]);h.pitch=Math.asin(dir[1]);s.rivalPos=h.pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
+ delete h.racePath;s.rivalRoll=0;s.rivalVel=h.vel.slice();
  wagerClaim(s.attempt===1?'atGrid':'again');save();
 }
 function wagerBriefingCamera(aspect){
@@ -576,6 +583,7 @@ function acceptWagerStart(){
 }
 function startWagerLap(s){
  s.difficulty??=prefs.difficulty;
+ s.rivalArc=0;
  s.phase='lap';s.time=0;s.gateStart=0;s.previous=flight.pos.slice();delete s.rivalFinish;selectWager();wagerClaim('go');save();
 }
 function wagerStartViolation(s,key){
@@ -681,8 +689,45 @@ function wagerRematchCamera(chase){
 }
 function foundersSpline(leg,start,end,t){
  const tangent=foundersTangents[leg-2];if(!tangent)return V.mix(start,end,t);
+ return raceSpline(start,end,tangent,t);
+}
+function raceSpline(start,end,tangent,t){
  const u=1-t;
  return start.map((v,k)=>v*(1+2*t)*u*u+end[k]*(3-2*t)*t*t+tangent[k]*t*u*u-tangent[k+3]*u*t*t);
+}
+function timedRaceLeg(leg,at,entry,exit){
+ const lengths=[0];
+ let previous=at(0);
+ for(let sample=1;sample<=20;sample++){
+  const pos=at(sample/20);lengths.push(lengths[sample-1]+dist(pos,previous));previous=pos;
+ }
+ return {leg,at,start:at(0),end:previous,lengths,entry,exit,accel:(exit**2-entry**2)/(2*lengths[20])};
+}
+function slagRivalLeg(leg,difficulty){
+ // Match the tangent at both sides of each timing plane. The frame normals
+ // keep the approach clear even when the next stretch is much shorter.
+ const apex=i=>{
+  if(i<0)return V.add(wagerLongGrid(),[36,0,0]);
+  const g=wagerLongGate(i);
+  return V.add(g.pos,V.mul(V.basis(g.yaw,g.pitch,g.roll||0)[0],31));
+ };
+ const start=apex(leg-1),end=apex(leg),length=dist(start,end);
+ const tangent=leg?V.mul(wagerLongGate(leg-1).gateAxis,length):V.sub(end,start);
+ const slopes=[...tangent,...V.mul(wagerLongGate(leg).gateAxis,length)];
+ const speed=i=>{
+  if(i<0)return 120;
+  if(i===0)return Math.sqrt(120**2+2*88*dist(apex(-1),apex(0)));
+  const pace=difficulty==='Cadet'?465:difficulty==='Ace'?550:515;
+  return i>=16&&i<=18?pace*.72:pace;
+ };
+ const bank=i=>{
+  if(i<0||i===wagerGateCount-1)return 0;
+  const a=V.unit(V.sub(apex(i),apex(i-1))),b=V.unit(V.sub(apex(i+1),apex(i)));
+  return clamp(-1.2*V.cross(a,b)[1],-.78,.78);
+ };
+ const path=timedRaceLeg(leg,t=>raceSpline(start,end,slopes,t),speed(leg-1),speed(leg));
+ path.bankIn=bank(leg-1);path.bankOut=bank(leg);
+ return path;
 }
 function foundersRivalLeg(leg,difficulty='Pilot'){
  const apex=i=>{const gate=foundersGate(i);return V.add(gate.pos,V.mul(V.basis(gate.yaw,gate.pitch,gate.roll)[0],31))};
@@ -699,20 +744,18 @@ function foundersRivalLeg(leg,difficulty='Pilot'){
   const braking=difficulty==='Cadet'?225:difficulty==='Ace'?40:120;
   return clamp(300-braking*(1-V.dot(into,out)),150,300);
  }
- const start=point(leg-1),end=point(leg),lengths=[0];
- let previous=start;
- for(let sample=1;sample<=20;sample++){
-  const pos=foundersSpline(leg,start,end,sample/20);lengths.push(lengths[sample-1]+dist(pos,previous));previous=pos;
- }
- const entry=speed(leg-1),exit=speed(leg);
- return {leg,start,end,lengths,entry,exit,accel:(exit**2-entry**2)/(2*lengths[20])};
+ const start=point(leg-1),end=point(leg);
+ return timedRaceLeg(leg,t=>foundersSpline(leg,start,end,t),speed(leg-1),speed(leg));
 }
 function flyFoundersRival(h,s,dt){
+ flyTimedRival(h,s,dt,foundersRivalLeg);
+}
+function flyTimedRival(h,s,dt,makeLeg){
  let time=Math.max(0,(s.elapsed??s.time)-dt);
  const end=time+dt;
  while(time<end&&s.rivalPassed<wagerGateCount){
   const leg=s.rivalPassed;
-  const path=h.racePath?.leg===leg?h.racePath:(h.racePath=foundersRivalLeg(leg,s.difficulty));
+  const path=h.racePath?.leg===leg?h.racePath:(h.racePath=makeLeg(leg,s.difficulty));
   // Recover velocity from the saved arc length. Integrate only up to
   // this gate, carrying the unused part of the frame into the next leg.
   const length=path.lengths[20],arc=s.rivalArc||0;
@@ -723,9 +766,10 @@ function flyFoundersRival(h,s,dt){
   time=crossed?time+remaining:end;
   let section=1;while(section<20&&path.lengths[section]<distance)section++;
   const begin=path.lengths[section-1],fraction=(distance-begin)/(path.lengths[section]-begin);
-  const t=(section-1+fraction)/20,at=u=>foundersSpline(leg,path.start,path.end,u);
+  const t=(section-1+fraction)/20,at=path.at;
   const axis=V.unit(V.sub(at(Math.min(1,t+.0001)),at(Math.max(0,t-.0001))));
   h.pos=at(t);h.vel=V.mul(axis,speed+path.accel*step);h.yaw=Math.atan2(axis[0],axis[2]);h.pitch=Math.asin(clamp(axis[1],-1,1));
+  if(path.bankIn!=null)h.roll=s.rivalRoll=path.bankIn+(path.bankOut-path.bankIn)*smoothStep(t);
   s.rivalPos=h.pos.slice();s.rivalVel=h.vel.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
   s.rivalArc=crossed?0:distance;
   if(crossed&&++s.rivalPassed===wagerGateCount)s.rivalFinish=time;
@@ -733,6 +777,9 @@ function flyFoundersRival(h,s,dt){
 }
 function flyWagerRival(h,s,dt){
  if(foundersRace()){flyFoundersRival(h,s,dt);return}
+ if(s.rivalArc!=null){flyTimedRival(h,s,dt,slagRivalLeg);return}
+ // A saved long lap from before curved flight has a position but no arc.
+ // Carry it to its next gate before joining the new line.
  const gate=wagerGate(s.rivalPassed);if(!gate)return;
  const b=V.basis(gate.yaw,gate.pitch),apex=V.add(gate.pos,V.mul(b[0],31)),delta=V.sub(apex,h.pos),distance=V.len(delta);
  const pace=s.rivalPassed>=16&&s.rivalPassed<=18?360:515;
@@ -741,7 +788,7 @@ function flyWagerRival(h,s,dt){
   h.vel=V.mul(axis,speed);h.pos=V.add(h.pos,V.mul(axis,travel));h.yaw=Math.atan2(axis[0],axis[2]);h.pitch=Math.asin(clamp(axis[1],-1,1));
  }
  s.rivalPos=h.pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
- if(distance<=travel+.01){s.rivalPassed++;if(s.rivalPassed===wagerGateCount)s.rivalFinish=s.time-dt+distance/speed}
+ if(distance<=travel+.01){s.rivalPassed++;s.rivalArc=0;if(s.rivalPassed===wagerGateCount)s.rivalFinish=s.time-dt+distance/speed}
 }
 function wagerAhead(s){
  if(s.passed!==s.rivalPassed)return s.passed>s.rivalPassed;
@@ -853,6 +900,7 @@ function updateWagerRace(dt){
   s.missed=s.passed;save();notify('Missed gate '+(s.passed+1)+' · turn back and cross from the approach side.');
  }
  if(fraction!=null){
+  readQuayLamps(s,gate,from,fraction);
   s.passed++;s.gateStart=s.time-dt+fraction*dt;delete s.missed;sound('scan');
   if(s.passed===wagerGateCount&&(s.rivalFinish==null||s.time-dt+fraction*dt<=s.rivalFinish)){
    s.phase='won';s.finish=s.time-dt+fraction*dt;s.time=0;flight.auto=null;p.hollisTime=s.finish;

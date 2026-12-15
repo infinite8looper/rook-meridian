@@ -2,6 +2,74 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## Box 27
+
+Both Rift offices now take [witnessed mail deliveries](BROWSER-QA.md#box-27). A pilot with two matching scans and a confirmed arrival in the notebook can take that record directly to the receiving bar. The first run pays 1,500 cr on choosing a plan. Installation pays 5,600 cr. Each later witnessed bag leaves 900 cr for pilots who wired the lamps or one unit of Luxury Consumer Goods for pilots who cut keys. Each counter holds one unclaimed delivery.
+
+## Letters across the Rift
+
+In Free Flight or after the campaign, look for Rill Post heading from Slate Gate Station toward the Rift-11 jump hole. Crowfoot runs the other way from Brass Gate Station. Scan a friendly outbound courier and join Formation with **F4**. Stay within 1,100 m of the mouth when it crosses to follow automatically. If flying independently, be within 3 km when it goes through and enter the same hole within 45 seconds. **Leave courier** restores manual flight on exit.
+
+Scan again after crossing. The same hull keeps its own paint, fittings and cargo. Rook records both readings under **Scanned ships**. Stay within sensor range until the ship berths to confirm its arrival. You need separate clearance for your own ship. The next departure has a fresh load. See [Follow the mail](BROWSER-QA.md#follow-the-mail) for playable checkpoints.
+
+## Meridian exchange
+
+Some Longhaul Union convoys departing Cedar Anchor for Verdant Reach continue to Juniper Reach before heading home via Verdant Reach. The published route is in Contacts. Cargo still requires a scan. Look for the fresh loads of alloy and machinery. A second carrier can unload first, and the dealer combines the lots. Each consignment keeps its own clock while you are away. [Fly a full circuit or help the two kitchens](BROWSER-QA.md#night-bread).
+
+## Following a shipment
+
+Scan a freight ship on an Aster route to keep its registration in **Scanned ships**. Follow it across the gate or fly your own route to meet it. Where a local course is available, Freight watch opens the chart and leaves the helm alone. After delivery choose **Pilot log → Signed waybills → Inspect ship** to compare your scan with the receiver’s tally. Even when two ships unload the same goods, each carries its own signature. Rook keeps four slips per Longhaul Union hull and two per other hull. The general log keeps six signatures. [Try both routes](BROWSER-QA.md#registered-freight-ships).
+
+## The second part
+
+[Quiet Reach’s platform bar](RESIDENT-BARS.md#under-the-platforms-at-quiet-reach) shares an instrument with the kitchen at Verdant Reach Station. The supper choice determines the lesson. Take Eben’s recording back to his old teacher, then listen for what comes back from the shift that received it. Both ports retain their regular jobs and trading services.
+
+## The spare chair
+
+Miri Oakes offers [a trip with Iven Kett](BROWSER-QA.md#the-spare-chair) from the Verdant Reach concourse in Red Mesa after the campaign or in Free Flight. Threshold Freight needs to be on speaking terms with Rook. Finish any current assignment before booking.
+
+Windfall carries a real shipment of relay parts to Juniper Reach in Meridian. Fly with Iven or follow him independently. The clerk will still have a signed slip if the dealer has sold out. The scan bonus depends on matching the delivered count. Where you send the chair changes Miri’s letter and details you can find in both bars.
+
+### Friday’s pay
+
+After booking, Miri offers a [second job](BROWSER-QA.md#fridays-pay) if you have room for a sealed case. The night crew’s wages depend on getting a duplicate weighing reversed. Voss has the original. The freight relay has the counterfoil. Merrit needs both to find the right charge. A previous inquiry changes which tug turns up in the register and an appeal changes how Merrit pays the crew. Look for the result in Miri’s letter and at her scales.
+
+The two jobs pay separately. Launch straight away to skip the case. If you beat Iven to Juniper Reach, the concourse board follows his progress from gate clearance to unloading.
+
+### A second chance at the gate
+
+Hail Iven to learn how a chair fits into the cargo manifest. Try again when the ship is underway. He remembers the calls when you meet him at Kit’s counter.
+
+At the assembly point, Iven compares a timed repair with the cost of taking the shuttle around the sheds. If waiting is quicker he holds the ship clear of the doors. A pilot in formation can ask him to divert. If you lose contact after departure, [arrange to meet at the Meridian gate](BROWSER-QA.md#windfall-at-the-gate) through Pilot log. Iven waits off the approach for one minute. Once in range, join formation and close up. If you miss him, take the gate yourself and follow the freight slip.
+
+## Aster freight
+
+In independent flight, join a transport leaving Aster for Silver Landing or Verdant Reach. On arrival you can dock and trade part of its delivery, or wait outside to fly back with it. The receiving desk offers goods the station does not normally sell. The quantity comes from the ship’s actual hold and stays available through Continue until you launch. Regular stock keeps its usual prices and availability.
+
+Scan a departing carrier and let it go ahead. [Freight watch](BROWSER-QA.md#freight-watch) shows the next known connection in your pilot log. Use **Show on chart** to inspect it without changing your flight orders. You can take the Red Mesa jump hole or go through Lens Reach to Four Winds. The transport still comes through its own gate. Depending on your head start, you might intercept it on approach, see it unloading or arrive after it has left.
+
+The game remembers ordinary traffic for six minutes of active flight. Beyond that, it keeps the latest scanned group on each route. On arrival the game estimates the open-space legs, follows the lane profile and runs the port queue for the elapsed time. Goods can spoil until unloading. If that happened more than six minutes before you reached the system, the receiving desk has closed the lot. Expand **Signed waybills** in your log to compare the last six scanned shipments with the counts the station received. The record survives a purchase, launch or reload.
+
+If you [leave the receiving system mid-delivery](BROWSER-QA.md#leave-and-return), **Last seen** links back to the system where you left the scanned ship. The convoy keeps moving while you are away. Its progress resumes from its lane position or assigned place in the port queue. A disrupted ring releases the transport where it was and its repair clock keeps running. Each shipment gets six minutes of cumulative time away before unclaimed goods leave the desk. A second ship delivering the same good gets its own clock.
+
+The returning transport takes a fresh load from the station’s own inventory where its carrier permits it. Scan again on departure. Follow the same hull back to Aster to see the consignment reach the freeport. [Try both branches](BROWSER-QA.md#the-return-load).
+
+## The green sheet
+
+On a crossing where both ships came home after Alder’s distress call, check Iona’s time card too. A signed card leaves a pay stub with one surname written out three times. If the captains took the next watch, two ferry tickets patch the tear in the tally. Carry the tally to Foundry to keep that account in the pilot log. The card is optional and independent of the damage slip.
+
+In The Second Copy, choose **27 · Bridge tally** at Pale Reach. A signed damage report from the crossing leaves a double underline under “escort.” A private letter brings back Alder’s missing button or Iona’s empty envelope. Compare with a pilot who never received a slip. The file still opens normally and carries no added inscription. The saved decision survives the end of the convoy mission. See tests/second-copy.test.mjs for the office copy, private replies and older save path.
+
+## Last orders at Quiet Hollow
+
+[Fly the errand](http://127.0.0.1:8942/pell-ad1c/review-starts.html?start=offer) · [Play the recordings](http://127.0.0.1:8942/pell-ad1c/player.html) · [Flight checks](BROWSER-QA.md#last-orders)
+
+In Hollow Lantern, speak to Oren Pell at the Quiet Hollow bar. Ask about the two rings in the brass. The bartender remembers the sound of his parents playing a tune on their glasses. They kept it up by radio after they took work on separate ships. Each cabin recorder has one part.
+
+Stock nanobots before launch. Accept both bearings and use **Controls → Nav** to plot either wreck. In the dust, keep an eye on hull integrity even with full shields. Use **G** or **Controls → Combat → Nanobots** for repairs. Within 650 m, press **O** or tap **Copy cabin track**. On a phone, hold the screen sideways. Check Nav for the next bearing or **Quiet Hollow · Repairs**. You can dock after one recording and hear what Oren remembers about that parent. The work has no timer. Both wrecks retain their salvage and a paid job stays in your contract slot.
+
+Bring both tracks to Oren. Listen for the hour chimes. Shift the lower strip until they coincide, then set the timing. The amber marks and signal numbers give the same information with the sound off. Choose who hears the duet. On the next landing, ask Oren how it went and look in News. Rook keeps a spare player under **Pilot log → Notebook → Artifacts**.
+
 ## Hearth arrivals · Boiler Court
 
 Pilots who connected the teacher to Mina or Class Two at Night Ferry can pick up a parcel after the reunion. Unpack it at Hearth and open **Mina’s survey glider** under Artifacts. **Under wing** shows the repair. Release the clamp and move the brass weight toward whichever wing is higher. Try again until the tips hang level. Return to the concourse, leave Mina a note and look for a local report in the news. You can leave the job half done and return through the notebook. It costs no credits and takes no contract slot.
@@ -72,9 +140,57 @@ Beryllium is the sole export, at 0.1 of its base price. The operators bid ten ti
 
 ![A Capstan at Beryl Works One after buying ore](https://infinite8looper.github.io/rook-meridian/previews/drift-23-ore-transfer.webp?capture=50a44faee02979ae)
 
-In compiled Chrome, the Capstan crossed from Drift-31 and covered 25.46 km from the receiving gate. The local Ports chart issued the mooring order from the receiving gate. A full page reload two seconds into final approach restored the same pilot position and elapsed docking time. The counter delivered one unit for 12 credits and O recorded ten guns on departure. An independent Anvil Expedition flight bought the same cargo at Works Two after reloading its upper moor. Older airborne saves take the new survey after a clean return to the system. The hull and machinery are project-authored reconstructions. The crew’s outgoing ore shipments and detailed original turret articulation still need comparison.
+In compiled Chrome, the Capstan crossed from Drift-31 and covered 25.46 km from the receiving gate. The local Ports chart issued the mooring order from the receiving gate. A full page reload two seconds into final approach restored the same pilot position and elapsed docking time. The counter delivered one unit for 12 credits and O recorded ten guns on departure. An independent Anvil Expedition flight bought the same cargo at Works Two after reloading its upper moor. Older airborne saves take the new survey after a clean return to the system. The hull and machinery are project-authored reconstructions. Detailed turret articulation still needs comparison.
+
+After the story, open the shift board at Amber Hollow Station or check the pilot log while flying in Drift-23. Glass Finch takes 64 units of water to Works One and returns with 128 units of ore. Salt Bird takes 48 units of oxygen to Works Two and brings back 96 units of ore. These are original routes. The carriers follow opposite sides of the construction lights and share the receiving door. The shipments supply the crews without creating extra lots at the player counter.
+
+Scan within 2 km, join formation and wait for a signature when unloading finishes. Scan the return load separately to keep both receipts on the hull in Rook’s notebook. A fighter can follow the carrier and watch from outside. A large freighter can take the upper mooring and select Transfer camera, then Loading rail, while the carrier works the lower collar. The radiation seam and local patrols remain active. [Flight and gallery checks](BROWSER-QA.md#beryl-works-shift-board)
+
+### Following local traffic
+
+At Amber Hollow, launch and look for Bearing West or Copper Kite under **Pilot log → Local traffic**. If the rail is empty, give the next shift time to arrive. Scan within 2 km, then follow the carrier. Let the pilot land. The clerk signs for whatever cargo made it to the dock. Inspect the ship from **Signed waybills** to compare the counts. On departure a second scan updates the manifest and keeps the signed delivery in Rook’s notebook.
+
+Linen Chest and Ninth Key serve Indigo Gate. Tide Bell, White Ash and Red Net use the three passages to Verdant Gate. Some crews will refuse formation if you are on bad terms. In the two mining fields, recovery skiffs compete for loose cargo. A canister already on your tractor stays yours.
+
+### The relief hand
+
+Look for a letter from Dessa Rhun on the Amber Hollow concourse in independent flight. The Milk Run lost two drivers. Only one appears on the company notice. Launch and follow the bearings in Pilot log. Inspect the blue water rack and the couplings of the train, even if someone has already stripped the cargo. Turn over the shift card in the notebook to see who signed each wagon. No cargo space is required.
+
+Returning to Amber Hollow gets the families a share of the existing payment. The other route follows a hunter’s last recording to Cedar Hollow in Drift-31. You can collect the film and still choose the private settlement. The final signature closes the other route.
+
+Nine storage racks serve the two docks, the unfinished line and the workshops. Each has four numbered bays. Orange lamps indicate empty cradles. Inspect a rack at close range for its load and condition. Physical damage and loose cases persist on return. Pilots saved in flight before this change will see the gantries when they next enter the system.
 
 ## Drift-29 carbon and water works
+
+As you cross into Drift-29, open **Nav map** if the ship warns of a hostile patrol. The amber report lists the ships identified near the exit. Choose **After exit** to queue a flight to the suggested berth, or select your own destination. Leaving a convoy this way breaks formation. Your notebook keeps the last scan at that particular gate or jump hole. Patrols can move on between visits.
+
+Brass Hollow takes in the carbon crews. Look for the six banded condenser stacks above the ring. The lock is between the banks, below the upper service bridges.
+
+In free flight or after the campaign, check Dispatch at Brass Hollow or Juniper Hollow. Launch and open the pilot log. Get within 2 km of a working ship, scan it and join formation. Once the crew has docked, wait for it to clear the loading rail and repeat on the way back. Inspect the signed waybills in Rook’s notebook to find out who gets the first water and what happens to the worn liners. Both signatures belong to the same ship. The lower rail handles the shuttles while a large ship can watch from the upper mooring.
+
+| Crew | Work site | Supplies out | Load home |
+| --- | --- | --- | --- |
+| Red Spindle | Carbon Works Two | 36 Polymers | 114 Hydrocarbons |
+| Sundial | Carbon Works Four | 42 Polymers | 126 Hydrocarbons |
+| Little Rain | Juniper Water Five | 24 Terraforming Gases | 120 Water |
+| Pitcher | Juniper Water Six | 30 Fertilizer | 112 Water |
+| Old Measure | Juniper Water Seven | 28 Terraforming Gases | 96 Water |
+
+### The night register
+
+Tavi Orr has a problem with the water roll. The meter at the old pump stopped moving, and the clerk took eight occupied cabins off the books. Scan Little Rain, Pitcher or Old Measure **on its way out** and choose **Ride with** in the pilot log. Stay within 3 km until the return delivery. If you drift away you have 12 seconds to get back. Wait for the cutter to release the shuttle, then scan its new cargo.
+
+Mara Orr gives you 22 seconds of flight time to answer. The pilot log pauses the clock while you read. You can reserve 640 cr of your 1,800 cr fee for water, promise eight cans from your hold, or refuse and protect the shuttle from the pump watch. Silence also leads to an interception. Whichever you choose, you still need the second scan before delivery.
+
+Wait for both signatures before docking. Collect from Tavi on the Juniper Hollow concourse. If you promised the cans, the pilot log can route you to Lantern Hollow for the balance. You can also let Tavi deduct the purchase from your fee at Juniper. A lost shipment earns nothing. Ask Tavi for another watch if you missed a delivery.
+
+### Tern Post
+
+Eli Rusk is trying to clear his mother's name after a relay sleeve failed. Free pilots and pilots who finished the campaign can witness two loads on a single four-pod transport between Lantern Hollow and Cedar Hollow. Either office can issue the copy. That office pays 3,600 credits once both scales sign. The outbound manifest lists 42 crates of polymer and the return cargo contains 38 replacement collars, in reverse order if you begin at Cedar. Read each clerk's observation in the pilot log and check the signed quantities on the ship in the notebook.
+
+The carrier travels under its own power. Scan within 2 km on each leg before it docks. Following in formation couples to the lanes and requests passage at the gate. Flying manually gives 90 seconds of flight to enter the same gate once the carrier leaves. Skip a scan, miss the crossing, lose the carrier or accept another contract and the witness copy closes. A new sailing is available once the route clears. [Review both directions](BROWSER-QA.md#tern-post).
+
+### Working the rails
 
 Five excavators line the two original buoy chains. Carbon Works Two and Four sit 1,500 m apart. Their two tank banks occupy the gap. In the western methane field, Juniper Water Five, Six and Seven follow a northeast line through three separate ice faces. Each pilot approaches the medium or large aft socket for their hull. In the transfer camera, choose **Cutter watch** to see the two heads reaching their own rock. Return to **Freight coupling** to inspect the transfer. [Eastern installations and storage](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L942-L989) · [Western installations](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L1081-L1125) · [Five ice-carbon faces](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/BW09/bw09.ini#L3115-L3143)
 
@@ -299,8 +415,8 @@ The three numbers in **Encounters / fields / wrecks** count original zones decla
 | Veil-13 (BW05) | 3/3 | 8/8 | 11/11 | 77 / 5 / 11 | port services and traffic |
 | Veil-17 (BW06) | 2/2 | 4/4 | 0/0 | 44 / 1 / 2 | port services and traffic |
 | Veil-19 (BW07) | 2/2 | 6/6 | 16/16 | 73 / 1 / 3 | port services and traffic |
-| Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | independent NPC ore hauls |
-| Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | independent NPC ore hauls |
+| Drift-23 (BW08) | 3/3 | 4/4 | 2/2 | 55 / 8 / 2 | 9 racks, 11 local areas and 7 freight services checked, audit remaining long trade routes |
+| Drift-29 (BW09) | 3/3 | 4/4 | 5/5 | 77 / 7 / 0 | five freight circuits, ten watch areas and Tern Post to Drift-31 checked, other through traffic open |
 | Drift-31 (BW10) | 2/2 | 5/5 | 4/4 | 72 / 1 / 2 | field scavengers and other patrols |
 | Drift-37 (EW01) | 2/2 | 2/2 | 0/0 | 46 / 3 / 2 | port services and traffic |
 | Hollow Dusk (EW02) | 1/1 | 2/2 | 0/0 | 16 / 1 / 4 | port services and traffic |

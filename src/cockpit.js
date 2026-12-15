@@ -44,25 +44,7 @@ function cockpitFit(hull){
 const hullPlots=new WeakMap();
 function hullPlot(hull){
  if(hullPlots.has(hull))return hullPlots.get(hull);
- const mesh=Models.ship(hull.model,hull.livery),points=mesh.p,faces=[];
- let extent=.01;
- for(let i=0;i<points.length;i+=9){
-  const face=[];
-  for(let j=i;j<i+9;j+=3){
-   face.push([points[j],points[j+1],points[j+2]]);
-   extent=Math.max(extent,Math.abs(points[j]),Math.abs(points[j+2]));
-  }
-  faces.push(face);
- }
- const canvas=document.createElement('canvas');canvas.width=canvas.height=160;
- const g=canvas.getContext('2d');g.translate(80,80);g.scale(73/extent,-73/extent);
- faces.sort((a,b)=>a[0][1]+a[1][1]+a[2][1]-b[0][1]-b[1][1]-b[2][1]);
- for(const face of faces){
-  const normal=V.unit(V.cross(V.sub(face[1],face[0]),V.sub(face[2],face[0])));
-  const light=.35+.65*Math.abs(V.dot(normal,[-.46,.8,.38]));
-  g.fillStyle='rgb('+[105,188,186].map(channel=>Math.round(channel*light)).join(',')+')';
-  g.beginPath();g.moveTo(face[0][0],face[0][2]);g.lineTo(face[1][0],face[1][2]);g.lineTo(face[2][0],face[2][2]);g.closePath();g.fill();
- }
+ const canvas=buildHullPlot(Models.ship(hull.model,hull.livery).p,()=>document.createElement('canvas'));
  hullPlots.set(hull,canvas);return canvas;
 }
 
@@ -109,9 +91,13 @@ function reliefTelemetry(){
   const status=watch.standoff?'Hold or engage first':watch.phase==='challenge'?'Boarding demand':count?count+(count===1?' hostile':' hostiles'):'Await clearance';
   return 'Bellwether '+hull+'% · '+status;
  }
+ if(passageWatch()){
+  const lead=passageShip('lead'),wing=passageShip('wing');
+  if(lead)return 'Alder '+convoyHull(lead)+'% · Iona '+(wing?convoyHull(wing)+'%':'lost');
+ }
  if(longMeasureWatch()){
   const transport=bellShip('quill');if(!transport||transport.docked)return '';
-  const hull=longMeasureHull(transport);
+  const hull=convoyHull(transport);
   const escorts=3-(m.lostWatch?.length||0);
   const status=flight.gateQueued?'Jump queued':transport.driveOut?'Drive offline':escorts+'/3 escorts';
   return 'Long Measure '+hull+'% · '+status;
@@ -128,7 +114,17 @@ function reliefTelemetry(){
  if(weakest&&fraction<=.6)return weakest.name+' · Cover requested · '+Math.ceil(fraction*100)+'% hull';
  return crew.name+' · '+(sent-lost.length)+'/'+sent+' flying'+(lost.length?' · Lost '+lost.join(', '):weakest?' · Min hull '+Math.ceil(fraction*100)+'%':' · Hulls intact');
 }
-function cockpitConsole(g,hull,fit,wing,dose){
+function depotBridges(){
+ const s=p?.mission?.passage;
+ if(!s?.convoyOrders||s.phase!=='fight'||!passageWatch())return;
+ return ['lead','wing'].map((role,i)=>{
+  const e=passageShip(role),health=e?convoyHull(e):0,name=i?'Iona':'Alder';
+  return {role,name,health,covered:s.cover===role,available:passageCoverAvailable(e),
+   condition:!e?'lost':health<=30?'critical':health<=80?'damaged':'sound',
+   label:name+' '+(e?health+'%':'lost')};
+ });
+}
+function cockpitConsole(g,hull,fit,wing,dose,bridges){
  const f=flight,ink='#dcf8ef',muted='#83a4a3';
  g.save();
  const bg=g.createLinearGradient(0,0,0,120);
@@ -152,9 +148,15 @@ function cockpitConsole(g,hull,fit,wing,dose){
  g.drawImage(hullPlot(hull),mx-30,28,60,60);
  deckText(g,'1 KM · CONTACTS ›',sx,95,8,muted,'center');deckText(g,'HULL '+Math.round(100*clamp(p.hull/maxHull(),0,1))+'% ›',mx,95,8,muted,'center');
  deckInstrument(g,hull,fit,ink,muted);
- const warn=p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
+ const warn=shieldCaseOffline()?'GENERATOR FAULT':p.shield<=0?'SHIELD OFFLINE':p.hull<maxHull()*.3?'HULL CRITICAL':p.cruiseDisabled>0?'DRIVE DISRUPTED':'SHIELD '+Math.round(p.shield/maxShield()*100)+'%';
  deckText(g,warn,7,114,9,p.shield<=0||p.hull<maxHull()*.3?'#ff9c78':muted);
- if(wing&&!dose.loss&&!chartedFurnace())deckText(g,wing.toUpperCase(),103,114,9,wing.includes('Cover')?'#ffc183':fit.accent,'left',158);
+ if(bridges&&!dose.loss&&!chartedFurnace()){
+  bridges.forEach(({label,condition,covered},i)=>{
+   const ink={sound:fit.accent,damaged:'#ffca80',critical:'#ff8878',lost:'#c1b7ab'}[condition];
+   deckText(g,(covered?'◆ ':'')+label.toUpperCase(),103+i*78,114,9,ink,'left',76);
+  });
+ }
+ else if(wing&&!dose.loss&&!chartedFurnace())deckText(g,wing.toUpperCase(),103,114,9,wing.includes('Cover')?'#ffc183':fit.accent,'left',158);
  else if(dose.loss||chartedFurnace())deckText(g,'☢ '+radiationReport(dose).toUpperCase(),352,114,10,dose.band?'#ffc183':muted,'right',204);
  g.restore();
 }
@@ -193,7 +195,7 @@ function deckInstrument(g,hull,fit,ink,muted){
   const worn=mounts.find(m=>gunSocketWear(m)>0);
   detail=worn?worn.label.toUpperCase()+' · '+ceilCaseReading(100*(1-gunSocketWear(worn)/gunConditionScale(worn.index)))+'% INTEGRITY':limited?limited.label.toUpperCase()+' · '+f.mountAim[limited.key].limit:!mounts.length?'NO GUNS FITTED':mounts.some(m=>weaponEnabled(m.key))?'BANKS ARMED':'BANKS STANDBY';fraction=f.energy/100;
  }else if(fit.role==='survey'){
-  const contact=target();value=contact?displayDistance(dist(pilotSightFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(contact.name).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
+  const contact=target();value=contact?displayDistance(dist(pilotSightFix(contact),f.pos)):'NO FIX';detail=contact?DisplayNames.text(pilotSightName(contact)).toUpperCase():'SCANNER RANGE';fraction=f.energy/100;
  }else{
   value=pilotSpeedReading(f)+' m/s';detail='THROTTLE '+Math.round(f.throttle*100)+'%';fraction=f.throttle;
  }
@@ -432,7 +434,7 @@ function deckRoleAction(role){
 // The receiver replaces the scope during calls. Keep a physical contact key
 // above the scrolling transcript, independent of the canopy projector.
 function radioThreat(e){
- return isFlightVessel(e)&&!(e.cloak>=.99)&&dist(e.pos,flight.pos)<=shipContactRange&&isHostile(e)&&sensorVisible(e);
+ return isFlightVessel(e)&&!passageFreight(e)&&!(e.cloak>=.99)&&dist(e.pos,flight.pos)<=shipContactRange&&isHostile(e)&&sensorVisible(e);
 }
 function receiverActive(){
  return mode==='flight'&&flight.view==='cockpit'&&radio?.time>0&&!flight.consolePage&&!flight.sequence&&!transit&&!warp&&!lookingBack()&&!activeSphereFilm();
@@ -475,6 +477,33 @@ function fitCockpitSwitch(key){
   if(e.pointerType==='touch'&&e.pointerId===secondary)e.stopPropagation();
  });
 }
+// Use the same strip of instrument glass during the distress call.
+// Both switches survive changing percentages and a second finger at the helm.
+function updateBridgeKeys(deck,bridges){
+ if(!bridges){
+  if(deck.bridges){deck.bridges.remove();delete deck.bridges}
+  return;
+ }
+ if(!deck.bridges){
+  const strip=deck.bridges=document.createElement('div');strip.className='deck-bridges';
+  for(const {role} of bridges){
+   const key=document.createElement('button');
+   key.type='button';key.dataset.action='flightcmd:bridge/'+role;
+   fitCockpitSwitch(key);strip.appendChild(key);
+  }
+  deck.receiverRoll.appendChild(strip);
+ }
+ bridges.forEach(({label,condition,covered,available},i)=>{
+  const key=deck.bridges.children[i];
+  const text=(covered?'◆ ':'')+label+' ›';
+  if(key.textContent!==text){
+   key.textContent=text;key.dataset.condition=condition;
+   key.title=label+(covered?' · Kade covering':'')+' · Open convoy roster';
+   key.setAttribute('aria-label',key.title);
+  }
+  if(key.disabled===available)key.disabled=!available;
+ });
+}
 // Inboard knurled caps on the 700 × 394 fighter plate. The next cap out on
 // the port console carries the throttle. Both halves turn the same spindle.
 const fighterRotors=[
@@ -505,7 +534,7 @@ function fighterRotorReadings(){
  const rows=e?.scanReport;
  const mounts=key==null?[]:targetFittingRows(e);
  const fitting=mounts.findIndex(m=>m.key===key)+1;
- fighterRotorState={e,key,report:rows,steps:[contact,fitting],readings:[e?.name||'No contact',(key!=null&&targetFittingLabel(e))||(e?'Hull':'No contact')]};
+ fighterRotorState={e,key,report:rows,steps:[contact,fitting],readings:[e?pilotSightName(e):'No contact',(key!=null&&targetFittingLabel(e))||(e?'Hull':'No contact')]};
  return fighterRotorState;
 }
 function paintFighterRotors(g,im,compact,width,height,state){
@@ -632,10 +661,14 @@ function installDeck(){
   lamp.title=['Engage Go To or return to manual flight','Engage or disengage cruise','Inspect ship status and acknowledge caution','Flash the ship’s signal lamp (])'][i];
   lamp.setAttribute('aria-label',lamp.title);stage.appendChild(lamp);return lamp;
  });
+ // Paint before attaching the scope. Resolving its first canvas fonts
+ // against the live DOM can lay out all the new controls mid-mount.
+ const canvas=stage.querySelector('.deck-center canvas');
+ canvas.remove();
  ui.appendChild(stage);
  const center=stage.querySelector('.deck-center'),port=stage.querySelector('.port'),starboard=stage.querySelector('.starboard');
  const rail=stage.querySelector('.deck-keys');
- const deck={stage,center,port,starboard,rail,throttle,lamps,receiverRoll:center.querySelector('.deck-radio'),roleKey:center.querySelector('.instrument-role'),notice:center.querySelector('.deck-notice'),canvas:center.querySelector('canvas'),fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
+ const deck={stage,center,port,starboard,rail,throttle,lamps,receiverRoll:center.querySelector('.deck-radio'),roleKey:center.querySelector('.instrument-role'),notice:center.querySelector('.deck-notice'),canvas,fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
  for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail],['.flight-console',center]]){
   const node=ui.querySelector(selector);if(!node)continue;
   const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
@@ -652,7 +685,7 @@ function installDeck(){
  const clock=stage.querySelector('.courier-clock');
  if(clock){
   deck.clock=clock;deck.clockHome=clock.parentElement;deck.clockNext=clock.nextSibling;
-  deck.clockPortrait=false;
+  deck.clockInboard=false;
  }
  // The radio can cover the entire center instrument during a long exchange.
  // Keep a separate fault lamp on the port glass, beside both tab controls.
@@ -667,7 +700,7 @@ function leaveDeck(){
  clearHaulerHolds(deck);
  if(deck.stage.isConnected){
   if(deck.linkTab)ui.appendChild(deck.receiver);
-  if(deck.clockPortrait)deck.clockHome.insertBefore(deck.clock,deck.clockNext);
+  if(deck.clockInboard)deck.clockHome.insertBefore(deck.clock,deck.clockNext);
   for(const [node,mark] of deck.moves)mark.replaceWith(node);
   deck.stage.remove();
  }
@@ -677,7 +710,9 @@ function deckPage(key){
  const deck=ui.deck;if(!deck||!['ship','orders','target','weapons'].includes(key)&&!(key==='link'&&deck.linkTab))return;
  const side=key==='ship'||key==='orders'?'port':'starboard';deck.pages[side]=key;
  for(const button of deck[side].querySelectorAll('nav button[data-action^="deckpage:"]'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
- deck[side].dataset.page=key;deck[side].querySelector('.deck-scroll').scrollTop=0;
+ const previous=deck[side].dataset.page;
+ deck[side].dataset.page=key;
+ if(previous)deck[side].querySelector('.deck-scroll').scrollTop=0;
 }
 function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary){
  const deck=ui.deck?.stage.isConnected?ui.deck:installDeck();
@@ -721,9 +756,10 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
   lamps.forEach(([x,y],i)=>{deck.lamps[i].style.left=x/7+'%';deck.lamps[i].style.top=y/394*100+'%'});
  }
  updateHaulerDrive(deck,fit,fit.frame==='hauler'?haulerDriveBox(portrait,width,height):null,portrait);
- if(deck.clock&&deck.clockPortrait!==(w<h)){
-  deck.clockPortrait=w<h;
-  if(deck.clockPortrait)deck.center.appendChild(deck.clock);
+ const clockInboard=portrait||h<=540&&!!globalThis.matchMedia?.('(pointer:coarse)').matches;
+ if(deck.clock&&deck.clockInboard!==clockInboard){
+  deck.clockInboard=clockInboard;
+  if(deck.clockInboard)deck.center.appendChild(deck.clock);
   else deck.clockHome.insertBefore(deck.clock,deck.clockNext);
  }
  if(deck.fit!==fit){
@@ -742,8 +778,13 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  }
  deck.stage.style.transform='translate('+w/2+'px,'+h/2+'px) rotate('+roll+'rad) translate('+left+'px,'+top+'px) scale('+width/1000+','+height/600+')';
  // Allow two screen pixels for perspective at the far edge of a 44 px touch target.
- // The open console can rise over at most three fifths of the viewport.
- const unit=Math.max(1e-3,deck.glassHeight*height/200),touch=Math.ceil(46/unit),room=Math.round(.6*h/unit);
+ // A landscape phone needs a tab strip and four full rows of switches.
+ // Reserve a view ahead even when browser toolbars reduce the usable height.
+ const unit=Math.max(1e-3,deck.glassHeight*height/200),touch=Math.ceil(46/unit);
+ // Let the open panel use the space above its usual top edge on short
+ // screens. Leave room for the glass bezel and scroll on smaller heights.
+ const room=Math.round(phoneDisplay()&&w>h?
+  Math.min(.93*h/unit,Math.max(.8*h/unit,5*touch+34)):.6*h/unit);
  if(deck.touch!==touch||deck.room!==room){deck.touch=touch;deck.room=room;deck.stage.style.setProperty('--deck-touch',touch+'px');deck.stage.style.setProperty('--deck-room',room+'px')}
  const throttle=Math.round(flight.throttle*100);if(deck.throttle.valueAsNumber!==throttle)deck.throttle.value=String(throttle);
  deck.throttle.disabled=mode!=='flight'||!!(transit||warp||flight.sequence);
@@ -768,7 +809,9 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const text=visible?notice.text:radio?.time?'':downriverRadio(p.mission?.expeditionState);
  if(deck.notice.textContent!==text)deck.notice.textContent=text;
  const wing=reliefTelemetry();
- const convoy=!!wing&&longMeasureWatch();
+ const convoy=!!wing&&convoyWatch();
+ const bridges=convoy&&depotBridges();
+ updateBridgeKeys(deck,bridges);
  if(wing!==deck.lastWing||deck.convoy.hidden===convoy){
   deck.convoy.hidden=!convoy;
   if(convoy)deck.convoy.textContent=wing+' ›';
@@ -784,7 +827,8 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const density=Math.max(width*deck.glassWidth/360,height*deck.glassHeight/120)*(devicePixelRatio||1);
  const scale=clamp(Math.ceil(density),2,4);
  if(deck.canvas.width!==360*scale){deck.canvas.width=360*scale;deck.canvas.height=120*scale}
- const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit,wing,dose);
+ const g=deck.canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);cockpitConsole(g,ship(),fit,wing,dose,bridges);
+ if(!deck.canvas.parentNode)deck.center.prepend(deck.canvas);
 }
 // Cache one coated plate. The original alpha still cuts every window and the
 // soft-light paint preserves shadows, fasteners and wear in the yard's finish.
@@ -797,6 +841,12 @@ function coatedCanopy(im,fit){
  g.fillStyle=fit.accent;g.fillRect(0,0,plate.width,plate.height);
  g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);
  cachedCanopy={fit,image:im,plate};return plate;
+}
+function auxiliaryLayout(w,h,fit){
+ if(fit.frame==='fighter')return fighterRotorLayout(w,h,fit);
+ if(fit.frame==='scout')return scoutTractorCompact(w,h,fit);
+ if(fit.frame==='courier')return courierAuxiliaryBank(w,h,fit);
+ return false;
 }
 function pilotPlateFrame(w,h){
  const f=flight;if(f.view!=='cockpit')return null;
@@ -841,32 +891,31 @@ function pilotPlateFrame(w,h){
  const spanX=(w*c+h*s)/2+1,spanY=(h*c+w*s)/2+1;
  width=Math.max(width,2*spanX);height=Math.max(height,2*spanY);
  left=clamp(left,spanX-width,-spanX);top=clamp(top,spanY-height,-spanY);
- return {fit,im,width,height,left,top,roll};
+ const auxiliary=auxiliaryLayout(w,h,fit);
+ // Measure the hardware before scaling the glass raster for a large screen.
+ const controls=projectorControls({fit,width,height},w<h?'portrait':auxiliary);
+ return {fit,im,width,height,left,top,roll,auxiliary,controls};
 }
 // Summed opacity on the painted plate lets labels find clear glass without
 // reading the flight canvas or testing every character on every frame.
 const windshieldMasks=new WeakMap();
+function windshieldMask(im){
+ if(!windshieldMasks.has(im)){
+  const mask=buildWindshieldMask(im,()=>document.createElement('canvas'));
+  if(!mask)return null;
+  windshieldMasks.set(im,mask);
+ }
+ return windshieldMasks.get(im);
+}
 function windshieldBox(w,h,frame){
  if(!frame)return null;
  const {im,width,height,left,top,roll}=frame,cols=160,rows=90,stride=cols+1;
- let mask=windshieldMasks.get(im);
- if(!mask){
-  const canvas=document.createElement('canvas');canvas.width=cols;canvas.height=rows;
-  const g=canvas.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,cols,rows);
-  const alpha=g.getImageData(0,0,cols,rows)?.data;if(!alpha)return null;
-  mask=new Uint16Array(stride*(rows+1));
-  for(let y=0;y<rows;y++){
-   let solid=0;for(let x=0;x<cols;x++){
-    if(alpha[(y*cols+x)*4+3]>100)solid++;
-    mask[(y+1)*stride+x+1]=mask[y*stride+x+1]+solid;
-   }
-  }
-  windshieldMasks.set(im,mask);
- }
+ const mask=windshieldMask(im);if(!mask)return null;
  const cos=Math.cos(roll),sin=Math.sin(roll);
- // The four portrait brackets are painted after the canopy texture. Test
- // their castings in the same coordinates as the rotated glass mask.
- const sill=w<h&&!frame.aft&&frame.fit?sillInserts(frame.fit,width,height).map(([x,y,span])=>[
+ // Compact controls are painted after the canopy texture, including the
+ // two raised switch banks on landscape phones. Reserve their full width.
+ const controls=frame.controls??(w<h&&!frame.aft&&frame.fit?sillInserts(frame.fit,width,height):null);
+ const sill=controls?.length?controls.map(([x,y,span])=>[
   x*cols/700-6*cols/width,(x+span)*cols/700+6*cols/width,y*rows/394-7*rows/height
  ]):null;
  return (x,y,half,tall)=>{
@@ -881,7 +930,104 @@ function windshieldBox(w,h,frame){
   return mask[y1+x1]-mask[y1+x0]-mask[y0+x1]+mask[y0+x0]===0;
  };
 }
-const projectorMasks=new WeakMap(),projectorArcs=[],projectorMinorArcs=[];
+const projectorMasks=new WeakMap();
+// This only warms caches. A quick launch still builds the missing parts
+// on demand, and the worker must never replace a mask already in use.
+function warmGlassStencils(im,fit,aft,current){
+ return new Promise(resolve=>{
+  let worker,timer;
+  const hull=ship();
+  const finish=()=>{
+   clearTimeout(timer);worker?.terminate();resolve();
+  };
+  try{
+   worker=new Worker(new URL('src/glass-worker.js',document.baseURI));
+   timer=setTimeout(finish,4000);
+   worker.onmessage=({data})=>{
+    const shell=data?.shell;
+    try{
+     if(data?.plot){
+      if(current()&&ship()===hull&&!hullPlots.has(hull))hullPlots.set(hull,data.plot);
+      else data.plot.close();
+     }
+     if(!shell)return;
+     if(!current()||projectorMasks.has(im)){
+      for(const key of ['edge','core','sight','field','metal'])shell[key].close();
+      return;
+     }
+     if(!windshieldMasks.has(im))windshieldMasks.set(im,data.glass);
+     projectorMasks.set(im,shell);
+    }finally{finish()}
+   };
+   worker.onmessageerror=finish;
+   worker.onerror=event=>{event.preventDefault();finish()};
+   // Transfer a copy. The original mesh must remain available for the
+   // inspection camera and the live hangar while the pilot waits.
+   const points=!aft&&!hullPlots.has(hull)?new Float32Array(Models.ship(hull.model,hull.livery).p):null;
+   // A refit can reuse the windshield. Only the silhouette changes.
+   const url=points&&projectorMasks.has(im)?null:im.currentSrc||im.src;
+   worker.postMessage({url,deck:flightDecks[fit.frame],aft,points},points?[points.buffer]:[]);
+  }catch{finish()}
+ });
+}
+// Decode the glass and read its fixed stencils between frames. Work on
+// the forward plate at port so release doesn't stall for a canvas read.
+// A launch, turn or refit can still request either stencil on demand.
+const flightGlassPending=new WeakSet();
+async function prepareFlightGlass(im,fit,aft,home=false){
+ if(!im?.decode||flightGlassPending.has(im))return;
+ // Masks are keyed by the glass, paint by fit, and the scope by hull.
+ // purchaseShip starts preloading before assigning the new registry.
+ if(windshieldMasks.has(im)&&projectorMasks.has(im)&&
+    (aft||cachedCanopy?.image===im&&cachedCanopy.fit===fit&&hullPlots.has(ship())))return;
+ flightGlassPending.add(im);
+ const idle=()=>new Promise(resolve=>{
+  if(typeof requestIdleCallback==='function')requestIdleCallback(resolve,{timeout:200});
+  else setTimeout(resolve,32);
+ });
+ try{
+  try{await im.decode()}catch{return}
+  // On the title screen ship() supplies the starter hull. Only the static
+  // glass is shared if the chosen pilot has a different hull in that class.
+  const current=()=>(p||home&&mode==='home')&&cockpitFit(ship()).frame===fit.frame&&im.naturalWidth;
+  if(current()&&(home||p?.port||aft)&&im.src&&
+   (!projectorMasks.has(im)||!aft&&!hullPlots.has(ship()))&&typeof Worker!=='undefined'&&
+   typeof OffscreenCanvas!=='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap){
+   await warmGlassStencils(im,fit,aft,current);
+   if(!current())return;
+  }
+  if(!windshieldMasks.has(im)){
+   await idle();if(!current())return;
+   windshieldMask(im);
+  }
+  if(!projectorMasks.has(im)){
+   await idle();if(!current())return;
+   projectorMask({im,fit,aft});
+  }
+  // The starter hull is also available on the title screen. Prepaint
+  // only its own finish. A refit sharing the glass needs its own plate.
+  const canPaint=()=>current()&&(p?.port||home&&mode==='home')&&cockpitFit(ship())===fit;
+  if(!aft&&canPaint()){
+   await idle();
+   if(canPaint()){
+    const plate=coatedCanopy(im,fit);
+    if(plate&&fit.frame==='courier'){
+     await idle();
+     if(canPaint()&&cachedCanopy?.plate===plate)courierLeverSprites(plate);
+    }
+   }
+  }
+ }finally{
+  flightGlassPending.delete(im);
+  // The yard may have changed hulls during decode or worker transfer.
+  // A second request for this same image was coalesced above.
+  if(!aft&&p?.port){
+   const next=cockpitFit(ship());
+   if(next!==fit&&next.frame===fit.frame)prepareFlightGlass(im,next,false);
+  }
+ }
+}
+let projectorNet={bow:1,major:[],minor:[]};
 // Cockpit coordinates are metres relative to the pilot's eye. The shell fits
 // inside the canopy in every hull, including when the pilot looks aft.
 const projectorRadius=.28;
@@ -895,10 +1041,26 @@ function shellPoint(az,el){
  const level=projectorRadius*Math.cos(el);
  return [level*Math.sin(az),projectorRadius*Math.sin(el),level*Math.cos(az)];
 }
+// A phone sees only the middle of a latitude. Give the moving scan the
+// same horizontal span as the windings. Squeeze only the pattern on the
+// shell, never the camera lens or the bearing of a projected contact.
+function projectorScanSpan(){
+ const [sx,sy]=renderer.lens;
+ return clamp(sy/sx,1,Math.sqrt(5));
+}
 const projectorRows=[];
+let projectorRowSpan=1;
 function projectorRasterRow(address){
  const index=(address+128)%128,el=(index/127-.5)*Math.PI;
- return projectorRows[index]??=Array.from({length:73},(_,i)=>shellPoint(i*Math.PI/36,el));
+ const span=projectorScanSpan();
+ // Ignore roundoff in the lens ratio while the field of view is moving.
+ if(Math.abs(projectorRowSpan-span)>1e-9){projectorRows.length=0;projectorRowSpan=span}
+ return projectorRows[index]??=Array.from({length:73},(_,i)=>{
+  const p=shellPoint(i*Math.PI/36,el);
+  if(span===1)return p;
+  p[0]/=span;
+  return V.mul(V.unit(p),projectorRadius);
+ });
 }
 function strokeProjectorArc(ctx,arc,optics){
  ctx.beginPath();let drawing=false;
@@ -954,8 +1116,12 @@ function disturbProjectorInk(ctx,source,w,h,optics,factor,{hit,strength,start,sh
  if(hit>0){ctx.fillStyle='rgba(0,0,0,'+(.30*hit)+')';ctx.fillRect(0,0,w,h)}
  ctx.restore();
 }
-function projectorGraticule(minor=false){
- const arcs=minor?projectorMinorArcs:projectorArcs;
+function projectorGraticule(minor=false,bow=1){
+ // A portrait pane only samples the flat middle of the desktop winding.
+ // Compensate for its narrower tangent span in both families together.
+ // Keep one pair in memory even through a continuous window resize.
+ if(projectorNet.bow!==bow)projectorNet={bow,major:[],minor:[]};
+ const arcs=minor?projectorNet.minor:projectorNet.major;
  if(arcs.length)return arcs;
  // Seen from inside a sphere, great circles project to straight lines.
  // Form a curved net on the shell by compressing the tangent plane
@@ -972,7 +1138,7 @@ function projectorGraticule(minor=false){
    const x=vertical?offset:side,y=vertical?side:offset;
    // Bow both arms of the winding, including the side windows.
    // Keep the exponent below .5 so radius increases even at the rim.
-   const depth=Math.abs(z)<1e-8?0:z*(1+(1.54*x*x+1.32*y*y)/(z*z))**.38;
+   const depth=Math.abs(z)<1e-8?0:z*(1+(1.54*bow*x*x+1.32*y*y)/(z*z))**.38;
    const r=projectorRadius/Math.hypot(depth,side,offset);
    return [r*x,r*y,r*depth];
   }));
@@ -1009,8 +1175,28 @@ function projectorCrownPass(boot){
  if(!boot)return null;
  const t=boot.age-.72;
  if(t<=0||t>=1.46)return null;
- // Meet below the switches, then discharge together before lettering starts.
+ // Meet below the switches. The moving cores die before lettering starts.
  return {index:75-150*Math.min(1,t/1.36),power:smoothStep(Math.min(1,t/.14,(1.46-t)/.15))};
+}
+// The two fronts meet 2.08 s after first light. Leave one fading charge
+// on the shared rail through the first interlaced pass of the lettering.
+function projectorJoinLight(boot){
+ if(!boot)return 0;
+ const t=boot.age-2.08;
+ return smoothStep(clamp(t/.085,0,1))*(1-smoothStep(clamp((t-.085)/.33,0,1)));
+}
+function lightProjectorJoin(field,optics,aft,factor,rail,power){
+ const join=optics.field(projectorScalePoint(1,-75,aft));
+ if(!join)return;
+ const width=Math.min(optics.width,optics.height)*.24;
+ const glow=field.createRadialGradient(...join,0,...join,width);
+ glow.addColorStop(0,'#ffeac2');glow.addColorStop(.18,'#b7f6ff');
+ glow.addColorStop(.62,'#60ccff80');glow.addColorStop(1,'#60ccff00');
+ // Follow the projected line itself. No wash over the bank of switches.
+ field.save();field.globalCompositeOperation='lighter';field.strokeStyle=glow;
+ field.globalAlpha=.21*power;field.lineWidth=11/factor;field.stroke(rail);
+ field.globalAlpha=.85*power;field.lineWidth=2.4/factor;field.stroke(rail);
+ field.restore();
 }
 function lightProjectorRails(field,optics,aft,factor,pass,radius){
  const {index,power}=pass;
@@ -1164,14 +1350,15 @@ function projectorIgnition(at=flight.projectorLaunchAt){
  return {age:elapsed-.2,front:projectorChargeAngle(major),readback:projectorChargeAngle(1-minor),
   focus:major,minor,labels,wires};
 }
-// Project a constant latitude around the viewing axis. The same angular
-// front visits the glass and the lower-resolution returns at the same time.
+// In the scan plane x/z = tan(azimuth)/span. Undo that spacing to
+// recover the latitude at each column. Use the same angular front for
+// windshield lettering and the lower-resolution returns below the sill.
 function projectorScanRow(w,h,fraction){
- const [sx,sy]=renderer.lens;
+ const [sx,sy]=renderer.lens,scanWidth=sx*projectorScanSpan();
  const slope=Math.tan((1-2*fraction)*Math.atan(sy*1.12))/sy;
  return Array.from({length:49},(_,i)=>{
   const u=i/24-1;
-  return [w*i/48,h*.5*(1-slope*Math.hypot(1,u*sx))];
+  return [w*i/48,h*.5*(1-slope*Math.hypot(1,u*scanWidth))];
  });
 }
 // Each four-field alignment drives one slower verification pass over the
@@ -1337,90 +1524,10 @@ function projectorOccluder(plate,layout){
  sillStencil={im,frame:fit.frame,w,h,canvas};
  return canvas;
 }
-// Estimate where the starter's light catches a raised lip or a rivet from
-// the local highlights on this particular casting. Sample the metal before
-// filling the screen apertures. No blue veil over space or instrument text.
-function projectorMetalResponse(plate,displays,out){
- const {data:p,width:w,height:h}=plate;
- const luma=i=>(p[i]+2*p[i+1]+p[i+2])*.25;
- for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
-  const k=y*w+x,i=k*4;
-  if(p[i+3]<240||displays?.[k])continue;
-  const light=luma(i),base=.25*(luma(i-8)+luma(i+8)+luma(i-8*w)+luma(i+8*w));
-  const lip=clamp((light-base-3)/42,0,1);
-  const bright=clamp((light-60)/120,0,1);
-  out[i]=112+lip*96;out[i+1]=209+lip*39;out[i+2]=255;
-  out[i+3]=Math.round(35*bright+162*lip);
- }
-}
 function projectorMask(frame,layout){
  const {fit}=frame,im=projectorOccluder(frame,layout);
  if(projectorMasks.has(im))return projectorMasks.get(im);
- const mask=document.createElement('canvas');mask.width=700;mask.height=394;
- const g=mask.getContext('2d',{willReadFrequently:true}),deck=flightDecks[fit.frame];
- g.drawImage(im,0,0,700,394);
- // Keep a narrow unlit gasket around each aperture when the low-resolution
- // phosphor image is magnified to the full windshield.
- g.globalCompositeOperation='destination-in';
- for(const [x,y] of [[-2,0],[2,0],[0,-2],[0,2]])g.drawImage(im,x,y,700,394);
- // Instruments and their bezels also obscure the world, including where an
- // aperture in the art accepts a live DOM display. The shell passes in front.
- const plate=g.getImageData(0,0,mask.width,mask.height);
- for(let i=3;i<plate.data.length;i+=4)plate.data[i]=clamp((plate.data[i]-175)*4,0,255);
- g.globalCompositeOperation='source-over';g.fillStyle='white';
- const traceDisplays=ctx=>{
-  ctx.beginPath();
-  for(const name of ['center','port','starboard','rail']){
-   for(const [i,[x,y]] of deck[name].entries())ctx[i?'lineTo':'moveTo'](x,y);
-   ctx.closePath();
-  }
- };
- if(!frame.aft){
-  // Readouts remain behind the shell. Reserve their lettering and a small
-  // gutter for captions only, without cutting holes in the wire returns.
-  g.clearRect(0,0,mask.width,mask.height);traceDisplays(g);
-  g.lineWidth=14;g.stroke();g.fill();
-  const pixels=g.getImageData(0,0,mask.width,mask.height).data;
-  mask.displays=new Uint8Array(mask.width*mask.height);
-  for(let i=0;i<mask.displays.length;i++)mask.displays[i]=pixels[4*i+3];
- }
- g.putImageData(plate,0,0);
- if(!frame.aft)g.fill();
- // Sights must meet the glass exactly. The wireframe's inset gasket would
- // otherwise cut off a bracket lying just below the lip of the window.
- mask.sight=document.createElement('canvas');mask.sight.width=mask.width;mask.sight.height=mask.height;
- const sight=mask.sight.getContext('2d');
- sight.drawImage(im,0,0,700,394);
- if(!frame.aft){traceDisplays(sight);sight.fill()}
- mask.field=document.createElement('canvas');mask.field.width=mask.width;mask.field.height=mask.height;
- const field=mask.field.getContext('2d');
- // Reduce gain along the line of sight and let the outer glass carry a
- // stronger curve. The surface behind the lettering remains transparent.
- const gain=field.createRadialGradient(350,197,20,350,197,390);
- gain.addColorStop(0,'rgba(255,255,255,.20)');gain.addColorStop(.42,'rgba(255,255,255,.41)');
- gain.addColorStop(1,'rgba(255,255,255,.96)');
- field.fillStyle=gain;field.fillRect(0,0,mask.width,mask.height);
- field.globalAlpha=.76;field.drawImage(mask,0,0);
- // Separate the narrow strip bordering a window or instrument. Optical
- // softness and slight misregistration belong only to that strip.
- const copy=()=>{const c=document.createElement('canvas');c.width=mask.width;c.height=mask.height;return c};
- mask.metal=copy();
- const metal=mask.metal.getContext('2d'),response=metal.createImageData(mask.width,mask.height);
- projectorMetalResponse(plate,mask.displays,response.data);
- metal.putImageData(response,0,0);
- mask.coverage=g.getImageData(0,0,mask.width,mask.height).data;
- mask.core=copy();const core=mask.core.getContext('2d');
- core.drawImage(mask,0,0);core.globalCompositeOperation='destination-in';
- for(const [x,y] of [[-4,0],[4,0],[0,-4],[0,4]])core.drawImage(mask,x,y);
- mask.edge=copy();const edge=mask.edge.getContext('2d');
- edge.drawImage(mask,0,0);edge.globalCompositeOperation='destination-out';edge.drawImage(mask.core,0,0);
- // The wire image is still in front of the readouts. Reduce its gain on
- // the lit glass only. Do this after extracting the rim so a readout
- // doesn't acquire a second, blurred wire image.
- if(!frame.aft){
-  traceDisplays(core);
-  core.globalCompositeOperation='destination-out';core.globalAlpha=.39;core.fill();
- }
+ const mask=buildProjectorMask(im,flightDecks[fit.frame],frame.aft,()=>document.createElement('canvas'));
  projectorMasks.set(im,mask);return mask;
 }
 // The painted mask is cached by canopy image. Switches that move inboard
@@ -1439,8 +1546,29 @@ function projectorControls(plate,layout){
  else if(fit.frame==='scout')boxes.push(scoutScanBox(layout,width,height),scoutTractorBox(layout,width,height));
  return boxes;
 }
+// Use the detached caption buffer to exercise the same raster, font and
+// glass composite as the first live label. It is cleared before use and
+// never copied to either display during the grid sweeps.
+function prepareProjectorLabels(w,h,sw,sh){
+ if(projectorCaptions?.width===sw&&projectorCaptions.height===sh&&
+    canopyProjection?.layer.width===overlay.width&&canopyProjection.layer.height===overlay.height)return;
+ projectorCaptions??=document.createElement('canvas');
+ projectorCaptions.width=sw;projectorCaptions.height=sh;
+ const ink=windshieldInk(w,h),back=projectorCaptions.getContext('2d');
+ drawFlightInstruments(w,h,ink);
+ back.save();back.scale(sw/w,sh/h);
+ exposeWindshield(w,h,null,.5,back);
+ back.restore();back.clearRect(0,0,sw,sh);
+}
 function drawCockpitProjector(w,h,frame,layout=false){
- if(!projectorOnline()||!renderer.canvas.width){if(projectorLayer)projectorLayer.hidden=true;projectorSample=null;return}
+ const boot=projectorIgnition();
+ // The shell spends 200 ms dark. Give the seat its first frame before
+ // allocating the raster layers and projecting thousands of vertices.
+ // Warm them in the second half of that interval, before the first spark.
+ if(!projectorOnline()||!renderer.canvas.width||boot?.age<-.1){
+  if(projectorLayer)projectorLayer.hidden=true;
+  projectorSample=null;return;
+ }
  const plate=frame;
  if(plate.ink)({w,h,frame}=plate.ink);
  if(!projectorLayer){
@@ -1457,7 +1585,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  }
  const g=projectorLayer.getContext('2d',{willReadFrequently:!renderer.gl}),mask=projectorMask(plate,layout);
  const cos=Math.cos(frame.roll),sin=Math.sin(frame.roll);
- const controls=projectorControls(plate,layout);
+ const controls=plate.controls??projectorControls(plate,layout);
  const coverage=(x,y,caption=false)=>{
   const dx=x-w/2,dy=y-h/2;
   const u=Math.floor(((dx*cos+dy*sin)-frame.left)*mask.width/frame.width);
@@ -1475,11 +1603,15 @@ function drawCockpitProjector(w,h,frame,layout=false){
  };
  g.save();g.clearRect(0,0,width,height);g.scale(width/w,height/h);
  const optics=cockpitOptics(w,h,frame),field=projectorField.getContext('2d',{willReadFrequently:!renderer.gl});
- const boot=projectorIgnition(),integrity=projectorIntegrity(),tick=Math.floor(simTime*(14+16*integrity));
+ const integrity=projectorIntegrity(),tick=Math.floor(simTime*(14+16*integrity));
  // Store one vector scan at the emitter's native resolution. The flight
  // controls and the view through the glass still update every frame.
  projectorReturns??=document.createElement('canvas');
  const nativeScale=Math.min(factor,1440/w,900/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
+ if(boot&&boot.labels===0&&boot.age>.36){
+  if(boot.minor>0)prepareProjectorLabels(w,h,sw,sh);
+  else prepareNextProjectorHull(w,h);
+ }
  const glass=frame.glassLabels?[...frame.glassLabels].join(','):'';
  const tracked=boot||flight.sequence?.surfaceAge!=null?null:projectorTrackedHull(frame.glassLabels);
  if(!projectorSample||projectorSample.panels!==frame.panelBounds||projectorSample.tracked!==tracked||projectorSample.glass!==glass||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
@@ -1493,8 +1625,9 @@ function drawCockpitProjector(w,h,frame,layout=false){
    if(projectorCaptions.width!==sw||projectorCaptions.height!==sh){projectorCaptions.width=sw;projectorCaptions.height=sh}
    const labels=projectorCaptions.getContext('2d');
    labels.clearRect(0,0,sw,sh);labels.save();labels.scale(sw/w,sh/h);labels.lineWidth=1.2;
-   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels,frame.harborSignal);
-   rasterProjectorInk(returns,w,h,boot.wires,true);rasterProjectorInk(labels,w,h,boot.labels);labels.restore();
+   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels,frame.harborSignal,{captionsOnly:!boot.wires});
+   if(boot.wires)rasterProjectorInk(returns,w,h,boot.wires,true);
+   rasterProjectorInk(labels,w,h,boot.labels);labels.restore();
    returns.drawImage(projectorCaptions,0,0,w,h);
   }
   returns.restore();
@@ -1512,7 +1645,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  g.restore();
  field.save();field.clearRect(0,0,width,height);field.scale(width/w,height/h);
  // Continuous winding with a broken higher-energy return down its middle.
- const windings=projectorGraticule();
+ const bow=clamp((h/w)**2,1,5),windings=projectorGraticule(false,bow);
  // Cache the fine winding in the pilot's reference frame. System heading
  // can change every frame without moving the eye relative to the windings.
  const minorPose=optics.axes.flatMap(axis=>axis.map(v=>Math.round(v*2000)));
@@ -1520,7 +1653,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  const minorKey=minorPose.join(',');
  if(projectorField.minorKey!==minorKey){
   const path=new Path2D(),spines=new Path2D();
-  for(const arc of [...projectorGraticule(true),...windings]){
+  for(const arc of [...projectorGraticule(true,bow),...windings]){
    const stroke=windings.includes(arc)?spines:path;
    let drawing=false;
    for(const p of arc){
@@ -1530,6 +1663,11 @@ function drawCockpitProjector(w,h,frame,layout=false){
   }
   projectorField.minorKey=minorKey;projectorField.minorPath=path;projectorField.spines=spines;
   projectorField.scales=projectorScales(optics,frame.aft);
+ }
+ if(boot?.front===0){
+  // No photons can pass the ignition mask yet. Leave the freshly
+  // cleared layer transparent and both context stacks balanced.
+  field.restore();g.restore();return;
  }
  const fine=boot?.minor??1;
  const motion=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1559,6 +1697,15 @@ function drawCockpitProjector(w,h,frame,layout=false){
  horizon.addColorStop(0,'rgba(135,223,255,0)');horizon.addColorStop(.46,'rgba(135,223,255,.02)');
  horizon.addColorStop(.83,'rgba(135,223,255,.13)');horizon.addColorStop(1,'rgba(135,223,255,.29)');
  field.lineWidth=3.1/factor;field.strokeStyle=horizon;field.stroke(projectorField.spines);
+ // The wide cockpit's gain mask is cropped in portrait. Restore the
+ // grazing response on the curved grid alone, away from the sight.
+ const narrow=(bow-1)/4;
+ if(narrow>0){
+  const sides=field.createLinearGradient(0,0,w,0);
+  for(const [x,a] of [[0,.74],[.16,.43],[.38,0],[.62,0],[.84,.43],[1,.74]])
+   sides.addColorStop(x,'rgba(149,224,244,'+a*narrow+')');
+  field.strokeStyle=sides;field.lineWidth=1.4/factor;field.stroke(projectorField.spines);
+ }
  field.save();
  // A narrow filament inside a broader glow gives the glass a lit edge.
  // Taper before reaching the switches, never fill the area between tracks.
@@ -1573,21 +1720,23 @@ function drawCockpitProjector(w,h,frame,layout=false){
  field.strokeStyle=filament;
  field.lineWidth=11/factor;field.globalAlpha=.055+.06*striking;field.stroke(rail);
  field.lineWidth=5/factor;field.globalAlpha=.10+.14*striking;field.stroke(rail);
- field.lineWidth=1.55/factor;field.globalAlpha=.61+.34*striking;field.stroke(rail);
+ field.lineWidth=1.55/factor;field.globalAlpha=.61+.34*striking-.14*narrow*fine;field.stroke(rail);
  field.lineWidth=2/factor;field.globalAlpha=.75+.25*striking;field.stroke(taps);
  field.restore();
  const crown=motion&&projectorCrownPass(boot);
  if(crown)lightProjectorRails(field,optics,frame.aft,factor,crown,Math.min(w,h)*.14);
+ const residual=motion&&projectorJoinLight(boot);
+ if(residual)lightProjectorJoin(field,optics,frame.aft,factor,rail,residual);
  // Hand off to the slower perimeter check as the two side pulses fade.
  if(motion&&fine>.7&&!crown){
   const age=simTime-(flight.projectorLaunchAt??0),period=projectorStartupSeconds;
   const angle=Math.PI/2+2*Math.PI*(Math.max(0,Math.min(age,period)-2.4)/(period-2.4)+Math.max(0,age-period)/10);
   const pulse=optics.field(projectorScalePoint(frame.aft?-1:1,-angle*150/Math.PI,frame.aft));
   if(pulse){
-   const width=Math.min(w,h)*.42,crest=field.createRadialGradient(...pulse,0,...pulse,width);
+   const width=Math.min(w,h)*(.42+.14*narrow),crest=field.createRadialGradient(...pulse,0,...pulse,width);
    crest.addColorStop(0,'#c9f7ff');crest.addColorStop(.46,'#8eeaff75');crest.addColorStop(1,'#80dbff00');
    field.save();field.globalCompositeOperation='lighter';field.strokeStyle=crest;
-   const power=.54*smoothStep((fine-.7)/.3);
+   const power=(.54+.24*narrow)*smoothStep((fine-.7)/.3);
    field.globalAlpha=.24*power;field.lineWidth=6/factor;field.stroke(projectorField.spines);
    field.globalAlpha=power;field.lineWidth=1.6/factor;field.stroke(projectorField.spines);
    field.lineWidth=2/factor;field.stroke(rail);field.stroke(taps);
@@ -1612,12 +1761,14 @@ function drawCockpitProjector(w,h,frame,layout=false){
  }
  // The transmitter steps through latitude addresses. The two falling
  // exposures immediately behind the active winding are residual phosphor.
- if(boot&&motion&&boot.labels>0)projectorReadback(field,w,h,boot,factor);
- const row=Math.floor(simTime*(64+32*integrity))%128;
- const checking=flight.projectorCheckUntil>simTime;
- for(const [lag,power] of [[0,.40],[1,.17],[3,.065]]){
-  field.strokeStyle='rgba(186,212,192,'+(power*(checking?1.55:1))+')';
-  field.lineWidth=(lag===0?1.2:1)/factor;strokeProjectorArc(field,projectorRasterRow(row-lag),optics);
+ if(motion){
+  if(boot&&boot.labels>0)projectorReadback(field,w,h,boot,factor);
+  const row=Math.floor(simTime*(64+32*integrity))%128;
+  const checking=flight.projectorCheckUntil>simTime;
+  for(const [lag,power] of [[0,.40],[1,.17],[3,.065]]){
+   field.strokeStyle='rgba(186,212,192,'+(power*(checking?1.55:1))+')';
+   field.lineWidth=(lag===0?1.2:1)/factor;strokeProjectorArc(field,projectorRasterRow(row-lag),optics);
+  }
  }
  field.restore();
  // The emitter has a fine pixel pitch. Cut gaps out of the vector ink
@@ -1755,7 +1906,7 @@ function aftLampCenters(w,h,frame,lx,ly,size,blocked=[]){
   return nearest;
  });
 }
-const aftObstaclePanels='.hudtop,.external-instruments,.maneuvers,.gear,.tele,.comms,.police-demand,.obj';
+const aftObstaclePanels='.hudtop,.external-instruments,.maneuvers,.gear,.tele,.comms,.police-demand,.obj,#rell-link,#toast';
 function clearAftObstacleCache(){
  const cache=ui.aftLayout;if(!cache)return;
  cache.mutations?.disconnect();cache.resize?.disconnect();ui.removeEventListener?.('scroll',cache.invalidate,true);
@@ -1773,17 +1924,37 @@ function aftWarningObstacles(w,h){
      if(el===ui||el?.closest?.(aftObstaclePanels)){cache.invalidate();return}
     }
    };
+   cache.changed=changed;
    cache.mutations=new MutationObserver(changed);
    cache.mutations.observe(ui,{subtree:true,attributes:true,childList:true,characterData:true});
+   // Flight notices are siblings of the HUD, outside its observer.
+   const toast=document.getElementById?.('toast');
+   if(toast)cache.mutations.observe(toast,{subtree:true,attributes:true,childList:true,characterData:true});
    cache.resize=new ResizeObserver(cache.invalidate);
    ui.addEventListener('scroll',cache.invalidate,true);
   }
  }
+ // A new radio line or clearance can be posted on this very flight tick.
+ if(!cache.dirty&&cache.mutations?.takeRecords)cache.changed(cache.mutations.takeRecords());
  if(cache.mutations&&!cache.dirty&&cache.w===w&&cache.h===h)return cache.boxes;
  // A long station name can widen the target card after the range updates.
  // Resolve queued aliases before measuring its edge for this scan.
  DisplayNames.flush();
- const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .hudtop .hudlocation, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > .obj'));
+ const nodes=new Set(ui.querySelectorAll(':scope > .hudtop button, :scope > .hudtop .hudlocation, :scope > .external-instruments > *, :scope > .maneuvers, :scope > .gear, :scope > .tele, :scope > .comms:not(.hidden), :scope > .police-demand:not([hidden]), :scope > #rell-link:not([hidden]), :scope > .obj'));
+ const notice=document.getElementById?.('toast');
+ if(notice?.classList.contains('show'))nodes.add(notice);
+ else if(notice){
+  // The class comes off at the start of the fade. Keep the clearance
+  // until the actual opacity transition finishes or is interrupted.
+  const fade=notice.getAnimations?.().find(a=>a.transitionProperty==='opacity');
+  if(fade){
+   nodes.add(notice);
+   if(fade!==cache.fade){
+    cache.fade=fade;
+    fade.finished.then(cache.invalidate,cache.invalidate);
+   }
+  }
+ }
  const boxes=[];
  for(const e of nodes){
   if(!cache.nodes.has(e))cache.resize?.observe(e);
@@ -1798,6 +1969,10 @@ function aftWarningObstacles(w,h){
 function aftControlStyle(button,key,value){
  if(button.style[key]!==value)button.style[key]=value;
 }
+function aftWarningPoints(w,h,frame,boxes,sillBox){
+ const layout=aftSeatLayouts[frame.fit.frame],[lx,ly]=layout.lamp;
+ return aftLampCenters(w,h,frame,lx,ly,frame.height*layout.size,sillBox?[...boxes,sillBox]:boxes);
+}
 function updateAftWarningLamps(g,w,h,frame,warning,sillBox){
  if(!warning.active){for(const button of ui.aftLamps||[])if(!button.hidden)button.hidden=true;return}
  if(!ui.aftLamps?.every(b=>b.isConnected)){
@@ -1811,9 +1986,8 @@ function updateAftWarningLamps(g,w,h,frame,warning,sillBox){
    ui.appendChild(button);return button;
   });
  }
- const layout=aftSeatLayouts[frame.fit.frame],[lx,ly]=layout.lamp,size=frame.height*layout.size;
- const boxes=aftWarningObstacles(w,h);
- const points=aftLampCenters(w,h,frame,lx,ly,size,sillBox?[...boxes,sillBox]:boxes);
+ const size=frame.height*aftSeatLayouts[frame.fit.frame].size;
+ const points=frame.lampPoints??aftWarningPoints(w,h,frame,aftWarningObstacles(w,h),sillBox);
  g.save();g.translate(w/2,h/2);g.globalCompositeOperation='screen';
  g.globalAlpha=warning.acknowledged ? .34 : .38+.55*(.5+.5*Math.cos(simTime*6));
  const reasons=[];
@@ -1843,14 +2017,36 @@ function prepareAftSeat(w,h,frame){
  const py=h/2+(left+width*.5)*Math.sin(roll)+(top+height*y)*Math.cos(roll);
  const sill=Math.round(h-py+26);
  if(ui.aftSill!==sill){ui.aftLayout?.invalidate();ui.aftSill=sill;ui.setAttribute('data-aft','');ui.style.setProperty('--aft-sill',sill+'px')}
- frame.sill={x,py};
+ // The painted sill and both touch targets turn with the seat. Reserve
+ // the whole strip even when the warning divides it into ACK and FWD.
+ const scale=clamp(height/720,1.1,1.45),sillWidth=134*scale;
+ const c=Math.abs(Math.cos(roll)),s=Math.abs(Math.sin(roll)),dx=sillWidth*c/2+22*s,dy=sillWidth*s/2+22*c;
+ const box={left:x-w/2-dx,right:x-w/2+dx,top:py-h/2-dy,bottom:py-h/2+dy};
+ frame.sill={x,py,scale,sillWidth,box};
+}
+function aftProjectorObstacles(w,h,frame){
+ const boxes=aftWarningObstacles(w,h),cache=ui.aftLayout;
+ const moving=[frame.sill.box];
+ frame.warning=aftSeatWarning();
+ if(frame.warning.active){
+  frame.lampPoints=aftWarningPoints(w,h,frame,boxes,frame.sill.box);
+  for(const point of frame.lampPoints)if(point){
+   const [x,y]=point;moving.push({left:x-22,right:x+22,top:y-22,bottom:y+22});
+  }
+ }
+ // Preserve the scan cache while a switch stays within the same pixel.
+ // Round outward so each region includes the full clickable area.
+ const reserved=moving.map(b=>({left:Math.floor(b.left),right:Math.ceil(b.right),top:Math.floor(b.top),bottom:Math.ceil(b.bottom)}));
+ const last=cache.reserved;
+ if(cache.cards===boxes&&last.length===reserved.length&&reserved.every((b,i)=>
+  b.left===last[i].left&&b.right===last[i].right&&b.top===last[i].top&&b.bottom===last[i].bottom))return cache.obstacles;
+ cache.cards=boxes;cache.reserved=reserved;
+ return cache.obstacles=boxes.concat(reserved);
 }
 function paintAftSeat(w,h,frame){
- const {fit,im,width,height,left,top,roll,sill:{x,py}}=frame,g=pen;
+ const {fit,im,width,height,left,top,roll,sill:{x,py,scale,sillWidth,box}}=frame,g=pen;
  g.save();g.translate(w/2,h/2);g.rotate(roll);g.drawImage(im,left,top,width,height);g.restore();
- const warning=aftSeatWarning(),{contact,threat:risk}=warning;
- // A handset's frame is short. Keep the sill legend large enough to read.
- const scale=clamp(height/720,1.1,1.45);
+ const warning=frame.warning??aftSeatWarning(),{contact,threat:risk}=warning;
  g.save();g.translate(x,py);g.rotate(roll);g.scale(scale,scale);
  g.fillStyle='#101a1de6';g.fillRect(-67,-11,134,21);
  g.fillStyle=warning.active?'#ff996e':fit.accent;g.fillRect(-63,-6,2,12);
@@ -1876,7 +2072,6 @@ function paintAftSeat(w,h,frame){
   });
   ui.appendChild(button);ui.aftReturn=button;
  }
- const sillWidth=Math.max(134*scale,120);
  // During a warning the illuminated text and FWD are separate controls.
  // Both follow the same bank pivot as their painted legends.
  const forwardWidth=warning.active?44:sillWidth;
@@ -1898,10 +2093,7 @@ function paintAftSeat(w,h,frame){
   aftControlStyle(ack,'width',(sillWidth-forwardWidth)+'px');aftControlStyle(ack,'transform','translate(-50%,-50%) rotate('+roll+'rad)');
  }else if(ack&&!ack.hidden)ack.hidden=true;
  aftControlStyle(button,'transform','translate(-50%,-50%) rotate('+roll+'rad)');
- // The sill turns with the seat. Its screen box follows directly from the
- // transform above, so measuring it never forces a layout in a banked turn.
- const c=Math.abs(Math.cos(roll)),s=Math.abs(Math.sin(roll)),dx=sillWidth*c/2+22*s,dy=sillWidth*s/2+22*c;
- updateAftWarningLamps(g,w,h,frame,warning,{left:x-w/2-dx,right:x-w/2+dx,top:py-h/2-dy,bottom:py-h/2+dy});
+ updateAftWarningLamps(g,w,h,frame,warning,box);
  drawCockpitProjector(w,h,frame);
 
 }
@@ -1917,7 +2109,7 @@ function paintPilot(w,h,frame){
  const seat=()=>{g.translate(w/2,h/2);g.rotate(roll);g.translate(left,top);g.scale(width,height)};
  g.save();seat();g.drawImage(coatedCanopy(im,fit),0,0,1,1);
  const maneuvers=fit.frame==='courier'?courierManeuverReadings():null;
- const auxiliary=fit.frame==='fighter'?fighterRotorLayout(w,h,fit):fit.frame==='scout'?scoutTractorCompact(w,h,fit):maneuvers&&courierAuxiliaryBank(w,h,fit);
+ const auxiliary=frame.auxiliary??auxiliaryLayout(w,h,fit);
  cockpitHardware(g,fit,w<h,im,width,height,maneuvers,auxiliary);g.restore();
  drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary);
  drawCockpitProjector(w,h,frame,w<h?'portrait':auxiliary);

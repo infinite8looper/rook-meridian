@@ -60,7 +60,7 @@ function projectileImpact(b,from,to,pilotFrom=null,pilotFraction=1,travel=0){
  let nearest=guidedFuseImpact(b,from,to,pilotFrom,pilotFraction,travel);
  const delta=V.sub(to,from),length=V.len(delta),axis=length>=1e-8?V.mul(delta,1/length):null;
  let best=nearest?nearest.fraction*length:length+1e-7;
- for(const e of world){
+ for(const e of nearbyFlightScene(from,length+1e-7)){
   // The Forge perimeter has hundreds of fixed hazards and slip members.
   // Match the radius in kesselFrameContact, including its three metres
   // of clearance. Keep moving vessels and special gate geometry below.

@@ -1,5 +1,80 @@
 # Voice production
 
+## Night bread
+
+Ten lines in `night-bread` await recording and review. Use Kit Avra’s existing voice at Verdant Reach. Cast Eli Verret once for all his Juniper Reach appearances. Check the beat between the screwdriver and the apron, then listen to the two halves of the joke on the tin. Keep the written responses available while the takes are missing.
+
+## A lift of her own
+
+The `lift-test` scene has 52 new catalogue entries. Keep Uli Sorn’s existing direction. Check the changing speakers at the hoist phone and give Pia the same voice at both posts. Mo’s two replies should sound like he has had time to miss his daughter or to start sharing an office. The lines still need recordings.
+
+## The second part
+
+Listen to [Nessa at the kettle](voice-auditions/second-part/nessa-brel.mp3) and [Leda making a berth](voice-auditions/second-part/leda-vale.mp3). The first takes are distinct. Nessa’s lower, measured delivery leaves a breath before “wait for the express”. Leda speaks quickly and quietly, then leaves room for each of the last two gestures. Both passed a listening check and an independent offline transcription. The regional accents are faint in both. Keep these as comparison samples when casting the group. The MP3s and adjacent JSON files are audition material only.
+
+[Dora Hest](voice-auditions/second-part/dora-hest.mp3) has a low, grainy voice and gives the retirement line a dry pause. [Basil Lent](voice-auditions/second-part/basil-lent.mp3) takes a conspicuous breath between the toast and the explanation. The words came through in both listening and offline transcription. Compare Basil with another take before casting. His Welsh inflection is hard to hear.
+
+Pell’s first audition (seed 1741768311) delivered every word, but the high, bright read was far from the clerk’s intended register. Keep it out of the voice bank. [Pell’s second take](voice-auditions/second-part/pell-dain.mp3) uses a lower, matter-of-fact reading with a dry pause before the breakfast orders. It passed listening and offline transcription. The Midlands accent remains light.
+
+Ora’s first take has a long pause and an unclear “darn”. The warmer take (seed 412509) adds syllables before “these little holes”. Listening and offline transcription both caught the false start. The pickup (seed 864157, 6.32 seconds) got the words and Talla’s name right. It leaves a long pause and rises into a question at the end. The voice also sounds too masculine for the intended part. Keep all three out of the bank. Try a warmer read with a level, unhurried ending.
+
+The `return-half` scene adds seven lines for Ora, Dora and Pell. Use the same speaker references as the platform. Replay Ora’s testimony in her own voice when Rook returns to the issuer’s offer. Check both the filing and verdict responses. The `second-seat` scene has 46 entries for Rook, Nessa, Kit, Ora and two passenger roles. The warrant supplies the name on the radio. Keep the same passenger performance through the initial hail, the conversation in the second seat and the transfer to the other ship. The passenger roles are scripted and await casting. Until recording and review, play these scenes using the text.
+
+The `second-part` scene has 57 lines across nine people. Six new roles have directions in `src/voice-bank.js`. Audition them separately from Kit Avra, Eben Hale and Talla Saye, whose existing `verdant-counter` voices should carry over. Use the reviewed synthetic references for recording. Check every take against the reference and the script before installation. The instrument, valve noise and knocks use Web Audio and can be tested without voices.
+
+```sh
+node scripts/voice-catalog.cjs
+python scripts/audition-voices.py --output voice-production/second-part-audition --limit 6 --speaker "Nessa Brel" --speaker "Leda Vale" --speaker "Dora Hest" --speaker "Basil Lent" --speaker "Pell Dain" --speaker "Ora Linn"
+```
+
+## Greyhaven quay
+
+All eight greetings passed listening and transcription checks. Alongside Wynn, the installed recordings include [Kit Hobb](voice-auditions/quay-bakery/kit-hobb.mp3) at 8.96 seconds, [Sella Dunn](voice-auditions/quay-bakery/sella-dunn.mp3) at 5.12 seconds, [Bryn Marsh](voice-auditions/quay-bakery/bryn-marsh.mp3) at 5.28 seconds, [Jory Ness](voice-auditions/quay-bakery/jory-ness.mp3) at 6.72 seconds, [Alys Fen](voice-auditions/quay-bakery/alys-fen.mp3) at 6.08 seconds, [Lio Greaves](voice-auditions/quay-bakery/lio-greaves.mp3) at 5.84 seconds and [Hal Cors](voice-auditions/quay-bakery/hal-cors.mp3) at 6.72 seconds. The third Hal take gets the article right and gives him a lower, quieter delivery. The second Lio take separates “cup aboard” clearly. Alys and Hal sound more American than their regional English directions. Use the selected recording for continuity. Wynn’s [5.76 second receipt](../assets/voices/a211b619c001efab2fb6.mp3) uses her installed greeting as the reference. Listening and the local transcript both match the line about the letter by the till. Her [pie tin reply](../assets/voices/90022a98de24d5749d3b.mp3) lasts 4.56 seconds and passed the same checks. Her [flour strike story](../assets/voices/51af29c101e971a62455.mp3) lasts 6.8 seconds. The transcript heard “flower” for “flour” and the delivery matches the text. Wynn’s [first loaf](../assets/voices/9a5dcbb0455a1a773e11.mp3) lasts 7.2 seconds. The recording and transcript both match the line about steam on the watch office windows. The [letter to the factor](../assets/voices/d65fa6efaf07e5807a14.mp3) lasts 5.6 seconds. Listening confirmed “flour mill” and the transcript rendered the homophone “flower.” The [slate](../assets/voices/92fc18ce529bd3e2d02d.mp3) uses seed offset 1 and lasts 5.28 seconds. The first recording sounded like “all me.” The second take and the transcript agree on “it’s on me.” Wynn’s [watch office application](../assets/voices/93d74112557d15553697.mp3) lasts 4.88 seconds. The listening check and transcript agree. Her [freight licence tip](../assets/voices/2cf0d3724d314445b9f9.mp3) lasts 5.28 seconds. Listening matched the line, with the transcript using the US spelling of licence. Her [reply about the old key](../assets/voices/2ae2396ad84e2f2acb96.mp3) lasts 4.56 seconds. Listening and transcription both matched the script. In the 4.16 second [signed paper](../assets/voices/54c7f26a765619267c56.mp3) reply, the adjacent s sounds in “sergeant’s signed” merge in speech. The transcript reads “sergeant signed.” Wynn’s 4.16 second [carrier reply](../assets/voices/03f5f040404557f805a3.mp3) about the scales matched the script in listening and transcription. The 6.56 second [second payment](../assets/voices/eb3f865df5124b910349.mp3) take about two pairs of boots also matched in both checks. Her 6.56 second [crate and pie reply](../assets/voices/8e04d56a656b909eda82.mp3) also passed both checks. [Eight separate receipts](../assets/voices/ec18fe223959f814e921.mp3) runs 5.84 seconds. Wynn’s delivery matches the reference and the transcript matches the full line about Tobin. I also checked Wynn’s [bill for the pies](../assets/voices/6d3a671064ad638f90bc.mp3), [apprentices](../assets/voices/ef9d71965f394a238a48.mp3), [pit office](../assets/voices/07f40b2aca83d3dbc8f3.mp3) and [cage timing](../assets/voices/4f1b453c313fef34516b.mp3) against the audio and local transcripts. The latter two mentions of the apprentices sound like “Ee-vee” and “Sole”. Hold back the alternate Golden Anchor introduction b091ea8fb21eefee5346. The place name and Evi’s name sound different there, and the transcript loses both apprentices’ names. Retake that line with the selected Wynn greeting and pronunciation guidance. Keep the original captions. The [reference for the pit](../assets/voices/35f272ebd91ebe692f99.mp3) runs 5.04 seconds. [One hook on the board](../assets/voices/90fe56463b71c7dda50f.mp3) runs 8.16 seconds. Both match Wynn’s greeting and the offline transcripts reproduce the words. The second starts with an upward inflection on “board”. The remaining 59 lines await review or recording. Preserve the reference MP3 and JSON pairs.
+
+The `quay-bakery` scene adds eight speaking parts and 87 lines. The catalog includes the three breakfast replies, the receipt and both later reports. The game only offers playback for installed clips. [Wynn’s opening line](voice-auditions/quay-bakery/wynn-bell.mp3) is the 5.76 second VoiceDesign take, also installed as c515c3789ed247571b51. Preserve the selected files. Use the first command in a fresh directory to recast from scratch. Check all eight references before starting the second command. It skips installed lines.
+
+```sh
+python scripts/audition-voices.py --speaker 'Wynn Bell' --speaker 'Kit Hobb' --speaker 'Sella Dunn' --speaker 'Bryn Marsh' --speaker 'Jory Ness' --speaker 'Lio Greaves' --speaker 'Alys Fen' --speaker 'Hal Cors' --limit 8 --output docs/voice-auditions/quay-bakery
+python scripts/record-qwen.py --missing-only --scene-cast --scene quay-bakery --references docs/voice-auditions/quay-bakery --limit 87 --output voice-production/quay-bakery
+```
+
+## Two bells
+
+The notebook demonstration uses Ruth’s existing 6.64 second take `9c12dcdd5590ffd14c96.mp3`. The recording clock triggers a left stroke at 4.01 seconds and both strokes at 5.86 seconds. The arm takes 140 ms to hit the rim and the second hand trails by 54 ms. If the take changes, check the ends of “hello” and “way” before retiming the demonstration in src/scholar-residents.js. Test the button during a phone turn. Each rim has a different pitch, with a split resonance and two shorter overtones.
+
+The [university bar](voice-review.html?scene=university-bar) now has 130 clips. Ten new lines for Ruth and one for each of the six guests add 107.4 seconds, bringing the game to 3,430 clips. The local Qwen3 run used the same synthetic voices and reference directories described below. Transcription returned two spelling differences, tyres/tires and licence/license. Acting and mix still need listening. Repeat with `--scene university-bar` for all seven speakers.
+
+## The seventh paper
+
+The university cast has [15 night class recordings](voice-review.html?scene=night-class), [114 pub recordings](voice-review.html?scene=university-bar) and [12 follow-up recordings](voice-review.html?scene=seventh-paper). The 70 new takes cover all seven speakers and run for 354.7 seconds. Their reference performances are the existing synthetic [tutor](voice-auditions/night-class/) and [regulars](voice-auditions/university-bar/).
+
+Run `node scripts/voice-catalog.cjs`, then use `scripts/record-qwen.py --speaker "Ruth Denby" --scene seventh-paper --references docs/voice-auditions/night-class --limit 20 --output /tmp/rook-ruth-paper` in the MLX voice environment. For guests, substitute their names, the university-bar reference directory and separate output paths. Check assets/voice-takes.json for the selected seeds. The recording pass used offline Qwen3 TTS Base with the existing cast. Local transcription flagged ambiguous words. Alternate seeds and four revised lines reduced mismatches. Similar-sounding words like ferry and fairy remain a listening check. Review tone, timing and the bar mix by ear before signing off.
+
+## Mina and Jori Olt
+
+[Listen to the eight recordings](voice-review.html?scene=borrowed-suit). The two independently designed Qwen3 voices use the prompts, model and seed in [borrowed-suit](voice-auditions/borrowed-suit/). The shared seed is 40556. The second takes of Mina’s call and Jori’s turned-back ferry line kept their endings. The other six use the first take. Keep the final “it” on the line about Jori’s foot. The catalog now contains 3,344 clips.
+
+In [the flight check](BROWSER-QA.md#a-borrowed-suit) compare the field scan with the signal on the landing apron. The same six valve times drive the pressure sounds and the trace. Check the pause after the third puff at ordinary music volume. Listen for the family call after returning from the rescue and the appropriate opening at Hearth. The automated runs check playback clocks with Chrome muted. Listen on physical speakers before signing off on the mix.
+
+## Milo Rell at idle
+
+The first reading of “engines cold” cut off the final consonant. The replacement in [Sunward interception](voice-review.html?scene=sunward-interception) uses Milo’s existing synthetic reference. From the repository root, use the Qwen environment and an empty output directory.
+
+~~~sh
+python scripts/record-qwen.py --references docs/voice-auditions/supporting-cast \
+  --scene sunward-interception --speaker 'Milo Rell' --seed-offset 1 \
+  --line 'I’ve sent it twice. Rook, I can see their launch doors open. I’m sitting here with my engines cold.' \
+  --output voice-production/rell-audition
+~~~
+
+The installed take is 1843a6b5bf1650399b4a.mp3, seed 407086774. See assets/voice-takes.json for the reference hash and model revision. It measures 7.04 s. Keep the original slot of 7.27 s followed by two seconds to answer. Shear One’s recording has 309 ms below −60 dB at the start. The player hears it from 220 ms in, with 89 ms of quiet left. A mid-order save remembers the cue. Older saves seek from zero plus elapsed time. [Listen in the game mix](BROWSER-QA.md#the-sixth-fare).
+
+## Last orders
+
+[Oren Pell’s ten lines](voice-review.html?scene=last-orders) use his existing synthetic reference under docs/voice-auditions/supporting-cast. Export the voice catalog and run scripts/record-qwen.py with `--speaker 'Oren Pell' --scene last-orders --limit 10 --references docs/voice-auditions/supporting-cast`. Choose a fresh output directory. The first two readings of the ship name transcribed as “granite”. Oren now says “the survey ship”. The recorded cards, hashes and seeds match the revised script.
+
+Listen for the difference between finding his mother’s track first and finding his father’s. Check the ending again after another landing. The duet uses two synthesized glass rims, each with a slight beating between the fundamental modes and a shorter overtone. The hour chimes come from the same track positions as the amber marks. They drop out of the finished duet. A player with voices off can still hear and align the two parts.
+
 ## The last cup
 
 Review [Ward’s five takes](voice-review.html?scene=last-cup) in the mess and on the runway. The offline Qwen recording pass used Ellis Ward and scene `last-cup`. The selected family line uses `--seed-offset 14` and a spoken override of “Pell-ah’s” for “Pella’s”. Check that name and “a round” by ear. The local transcription still joined the latter and wrote the name phonetically. The other four takes matched after punctuation normalization. Confirm the change from the table voice to the injured hand, the pause before Kade interrupts, and playback from the work order.
@@ -50,7 +125,9 @@ Export the catalog with `node scripts/voice-catalog.cjs`. Use `scripts/record-qw
 
 ## The third eyelet
 
-[Listen to the eleven lines](voice-review.html?scene=third-eyelet) from Copper Reach and the replies at Hearth. The recordings use Strider’s supporting cast reference and Rook’s natural voice. The first pass misread “arrivals counter”. The replacement passed a local transcription check. Listen to the change of speaker after the question, the stresses in “round myself” and “pencil too”, and the two readings at Hearth. Leave performance approval open until heard alongside the canteen conversation.
+The three later Rook takes recall the cup, the spoon and the token rubbing. Generate missing lines only with `scripts/record-qwen.py --references docs/voice-auditions/rook-natural --scene third-eyelet --missing-only`. The reference matches the original fare line. Check seeds and hashes in assets/voice-takes.json. The installed takes were heard individually. Compare the three deliveries in context before performance sign-off.
+
+[Listen to the fourteen lines](voice-review.html?scene=third-eyelet) from Copper Reach and the replies at Hearth. The recordings use Strider’s supporting cast reference and Rook’s natural voice. The first pass misread “arrivals counter”. The replacement passed a local transcription check. Listen to the change of speaker after the question, the stresses in “round myself” and “pencil too”, and the two readings at Hearth. Leave performance approval open until heard alongside the canteen conversation.
 
 ## A cup for the crossing
 

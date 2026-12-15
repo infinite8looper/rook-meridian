@@ -116,8 +116,8 @@ test('the room listens to Senet on three different cues, with planted feet and n
  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),n:0,system:p.system,quillRevision:1,wickPassage:true};
  mountViewer=()=>{counter.view=null};spawnLocal();showExpeditionRoom();
  for(let i=0;i<tobinHomeLines.indexOf('shopClear');i++)expeditionRoomAction('next');
- let clockSample=0,poses;
- AudioDeck.recordedTime=()=>clockSample;
+ let doorSampleTime=0,poses;
+ AudioDeck.recordedTime=()=>doorSampleTime;
  renderer.mesh=(key,build,pos,scale,axes,material)=>{
   if(key.startsWith('arrival head '))poses[key.slice(13)]={pos,front:axes[2],up:axes[1],jaw:material.jaw};
   if(key.includes('boot'))poses.feet.push(pos);
@@ -127,7 +127,7 @@ test('the room listens to Senet on three different cues, with planted feet and n
  // Advance the camera and the recording together. Holding the scene at
  // time zero leaves Senet facing the yard, even as the dialogue plays.
  const sample=t=>{
-  clockSample=t;p.mission.shopVisit.age=t;p.mission.shopVisit.doorCamera=clamp(t/.90,0,1);
+  doorSampleTime=t;p.mission.shopVisit.age=t;p.mission.shopVisit.doorCamera=clamp(t/.90,0,1);
   poses={feet:[],boots:[],hips:[]};renderTobinHome(0);return poses
  };
  const resting=sample(.4),again=sample(8.12);

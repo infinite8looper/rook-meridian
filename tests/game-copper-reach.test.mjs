@@ -276,6 +276,67 @@ test('surveyed convoy triggers at physical buoys, takes one mine hit and retains
  `);
  for(const key of ['entranceHeld','checkpoint','firstHeld','secondHeld','quiet','deployed','responded','oneHit','limit','retry','clear','escorts'])assert.ok(run(key),key);
 });
+test('crossfire is recorded, but only a direct hit closes a formation slot through the Pale Reach approach and Continue',()=>{
+ for(const alternate of ['available','lost','refused']){
+  const run=game(true);
+  run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1,port:null});
+   p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+   spawnLocal();enterFlight();
+   Object.assign(passageState(),{phase:'travel',mark:6,convoyOrders:true,entrance:true,relief:true});
+   buildStage(false);
+   const lead=()=>passageShip('lead'),wing=()=>passageShip('wing');
+   const reload=()=>{save();startPilot('classic')};
+   lead().pos=V.add(defenseStation().pos,[4200,0,0]);
+   flight.pos=V.add(lead().pos,[50,10,-90]);wing().pos=V.add(lead().pos,[50,-50,0]);
+   maneuver('formation',lead());
+   hurt(lead(),4,4,'laser',true,true);
+   updatePassage(.1);`);
+  assert.ok(run("flight.auto===lead().id&&!isHostile(lead())&&!passageRefusal(lead())"));
+  assert.equal(run("savePassage();passageDamageCrew()"),'lead');
+  assert.ok(run("!passageState().poses.lead.aggressed&&passageState().formationRole==='lead'"));
+  run("hurt(lead(),4,4,'laser',true,false);updatePassage(.1)");
+  assert.equal(run("savePassage();passageDamageCrew()"),'lead');
+  assert.ok(run("!flight.auto&&!flight.autoMode&&!passageState().formationRole"));
+  assert.match(run('passageRefusal(lead())'),/Alder refused formation.*Iona/);
+  if(alternate==='lost')run("hurt(wing(),1e5,1e5,'explosive',false)");
+  if(alternate==='refused')run("hurt(wing(),4,4,'laser',true,false)");
+  run(`lead().pos=V.add(defenseStation().pos,[3400,0,0]);updatePassage(.1);
+   maneuver('dock',defenseStation());`);
+  const course=alternate==='available'?"flight.autoMode==='formation'&&flight.auto===wing().id":
+   "flight.autoMode==='goto'&&flight.auto===defenseStation().id";
+  assert.ok(run('flight.berthQueued&&'+course),alternate);
+  run('reload()');
+  assert.ok(run('isHostile(lead())&&flight.berthQueued&&'+course),'resume '+alternate);
+  if(alternate==='available'){
+   run("hurt(wing(),4,4,'laser',true,false);updatePassage(.1);reload()");
+   assert.ok(run("flight.berthQueued&&flight.autoMode==='goto'&&flight.auto===defenseStation().id"));
+  }
+  run('manualFlight();reload()');
+  assert.ok(run('!flight.berthQueued&&!flight.auto'));
+ }
+});
+
+test('a refused bridge still delivers its cargo and retains the assigned collar ahead of Rook across Continue',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1,port:null});
+  p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+  spawnLocal();enterFlight();
+  Object.assign(passageState(),{phase:'hold',mark:6,convoyOrders:true,stationOrders:true,approachCall:true,relief:true});
+  buildStage(false);
+  flight.pos=V.add(defenseStation().pos,[1400,0,0]);
+  hurt(passageShip('lead'),4,4,'laser',true,false);
+  queuePassageBerth(defenseStation());updatePassage(.1);
+  const first=()=>world.find(e=>e.paleArrivalRole==='lead');
+  const check=()=>{
+   const e=first();
+   return e.aggressed&&e.retaliating&&updateNpcPort(e,.05)&&e.npcPort?.ticket<flight.portRequest?.ticket;
+  };`);
+ assert.ok(run('step().convoyStop&&check()'));
+ run("save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic')");
+ assert.ok(run('check()'));
+});
+
 test('Pale Reach patrol challenges at 3.5 km and clearance waits for identification and the pilot’s 1.5 km crossing',()=>{
  for(const damaged of [false,true]){
   const run=game(true);
@@ -283,6 +344,8 @@ test('Pale Reach patrol challenges at 3.5 km and clearance waits for identificat
   p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
   spawnLocal();enterFlight();Object.assign(passageState(),{phase:'travel',mark:6,convoyOrders:true,entrance:true,relief:true});buildStage(false);
   let lab=defenseStation(),lead=passageShip('lead'),s=passageState();
+  const paint=e=>[npcHullIdentity(e),...npcHullFinish(e)].join();
+  const convoyPaint=['lead','wing','kade'].map(role=>paint(passageShip(role))).join('|');
   const near=(pos,n)=>V.add(pos,[-n,0,0]);
   const patrol=passageShip('station0'),anchor=patrol.pos.slice();
   const stationed=dist(anchor,passagePoint(-10599,0,49370))<.01&&!!passageShip('station2')&&dist(defenseVessel('guard').pos,passagePoint(-8467,54,49192))<.01;
@@ -304,13 +367,22 @@ test('Pale Reach patrol challenges at 3.5 km and clearance waits for identificat
   const guard=defenseVessel('guard'),guardCount=world.filter(q=>q.defenseRole==='guard'&&!q.dead).length;
   const permitted=checkDocking(lab)&&!checkDocking(laneRoutePort('California Minor'))&&!checkDocking(borderEntry());
   const released=p.passageArrival==='both'&&guardCount===1&&!!world.find(q=>q.name.startsWith('Nami Kade')&&q.npcPort?.port===lab.id);
+  const ahead=()=>world.filter(e=>e.paleArrivalRole&&e.npcPort?.ticket<flight.portRequest?.ticket).map(e=>e.paleArrivalRole).sort().join();
+  const reserved=flight.portRequest?.port===lab.id&&flight.portRequest.kind==='inbound'&&ahead()==='kade,lead,wing';
+  startNpcPortVisit(world.find(e=>e.paleArrivalRole==='station0'),lab);
   const berthed=world.filter(e=>e.paleArrivalRole&&e.npcPort).map(e=>[e.paleArrivalRole,e.npcPort.phase]);
   save();const dispatch=JSON.stringify(p);readStore=()=>JSON.parse(dispatch);radio=null;startPilot('classic');lab=defenseStation();
   const restored=world.filter(e=>e.paleArrivalRole&&e.npcPort).map(e=>[e.paleArrivalRole,e.npcPort.phase]);
-  const queueRestored=JSON.stringify(berthed)===JSON.stringify(restored)&&berthed.length===3&&flight.auto===lab.id&&flight.autoMode==='dock';
+  const arrivalPaint=['lead','wing','kade'].map(role=>paint(world.find(e=>e.paleArrivalRole===role))).join('|');
+  const queueRestored=reserved&&ahead()==='kade,lead,wing'&&JSON.stringify(berthed)===JSON.stringify(restored)&&berthed.length===4&&flight.auto===lab.id&&flight.autoMode==='dock';
+  const ticket=flight.portRequest?.ticket,inbound=flight.portRequest?.kind==='inbound';
+  stationTransition('dock',lab,()=>{});
+  const hold=inbound&&flight.portRequest?.ticket===ticket&&flight.portRequest.kind==='dock'&&pilotBerthQueue().ahead===3;
+  manualFlight();savePassage();const cancelled=!flight.portRequest&&!p.mission.passage.resumeDock&&!p.mission.passage.berthTicket;
   hurt(defenseVessel('guard'),1e5,1e5,'laser',false);buildStage(false);const casualty=!defenseVessel('guard')&&p.mission.defense.lost.includes('guard');
   `);
-  for(const key of ['stationed','waiting','challenged','queued','resumed','outer','inner','landedOrder','permitted','released','queueRestored','casualty'])assert.ok(run(key),key);
+  for(const key of ['stationed','waiting','challenged','queued','resumed','outer','inner','landedOrder','permitted','released','reserved','queueRestored','hold','cancelled','casualty'])assert.ok(run(key),key);
+  assert.equal(run('arrivalPaint'),run('convoyPaint'));
  }
 });
 test('Sable Passage haulers hold for the escort, expose real manifests and resume a damaged ambush',()=>{
@@ -337,6 +409,44 @@ test('freight receipt requires a scan for physical evidence and remembers the su
  passageDeskAction('continue');const response=passageDeskKey();p=JSON.parse(JSON.stringify(p));
  const locked=passageDeskBody();passageDeskAction('read');`);
  assert.ok(run("blocked&&pilot==='Elias Rook'&&response==='accountLoss'&&p.passageStatement==='listen'&&locked.includes('washers')"));
+});
+
+test('standby needs two survivors and the venting call, independently of who hit Alder',()=>{
+ for(const key of ['leave','pay']){
+  const run=game();
+  run(`Object.assign(p,{chapter:2,system:'California',port:'Willard Research Station',passageArrival:'both',passageStatement:'read'});
+   mode='station';stationPage=()=>{};const balance=p.credits;
+   const lead={health:10,damageContributors:[[17,220],['player',0]]};
+   p.mission={passage:{poses:{lead}}};passageDeskAction('pay')`);
+  assert.ok(run("!p.passageStandby&&!passageStandbySlip()&&!passageDamageCrew()"));
+  run("p.mission.passage.critical=true;p.passageArrival='leader';passageDeskAction('leave')");
+  assert.ok(run("!p.passageStandby&&!passageStandbySlip()"));
+  run("p.passageArrival='both';delete p.passageStatement;passageDeskAction('pay')");
+  assert.ok(run("!p.passageStandby&&!passageStandbySlip()"));
+  assert.match(run("p.passageStatement='read';passageDeskBody()"),/One slip below/);
+  assert.match(run("lead.damageContributors[1][1]=73.35;passageDeskBody()"),/Two slips below/);
+  run(`passageDeskAction('${key}');p=JSON.parse(JSON.stringify(p));passageDeskAction('pay');passageDeskAction('leave');passageDeskAction('crew')`);
+  assert.equal(run('p.passageStandby'),key);
+  assert.ok(run("balance===p.credits&&p.passageDamage.crew==='lead'&&p.passageDamage.copy==='crew'"));
+  assert.doesNotMatch(run('passageDeskBody()'),/slips? below|freightdesk:pay|freightdesk:leave/);
+ }
+});
+test('the damage slip needs a statement and a surviving crew that reports a hit, and seals only once',()=>{
+ const run=game();
+ run(`Object.assign(p,{chapter:2,system:'California',port:'Willard Research Station',passageArrival:'both',mission:null});
+ mode='station';stationPage=()=>{};const balance=p.credits;
+ const poses={lead:{health:10},wing:{health:5,aggressed:true}};
+ p.mission={passage:{poses}};passageDeskAction('crew');`);
+ assert.ok(run("!p.passageDamage&&!passageDamageSlip()"));
+ assert.equal(run("p.passageStatement='listen';passageDamageCrew()"),'wing');
+ assert.equal(run("p.passageArrival='leader';passageDamageSlip()"),'');
+ assert.equal(run("p.passageArrival='both';poses.wing.aggressed=false;passageDamageSlip()"),'');
+ assert.ok(run("passageDeskAction('office');!p.passageDamage"));
+ assert.match(run("poses.lead.aggressed=poses.wing.aggressed=true;passageDeskBody()"),/Write to Alder and Iona/);
+ run("passageDeskAction('crew');p=JSON.parse(JSON.stringify(p));p.mission=null;passageDeskAction('office')");
+ assert.ok(run("p.passageDamage.crew==='both'&&p.passageDamage.copy==='crew'&&balance===p.credits"));
+ assert.match(run("passageDeskBody()"),/second envelope/);
+ assert.doesNotMatch(run("passageDeskBody()"),/freightdesk:office/);
 });
 
 test('the first Pale Reach relaunch intercepts any course at 6.5 km and sends Kade to the moon after the 8 km and 5 km calls',()=>{
@@ -901,8 +1011,20 @@ test('the convoy reports threats to each carrier without taking the pilot’s se
  assert.ok(run("obj()===a"));
  run("move(b,wing,80);updatePassage(1.1)");
  assert.ok(run("target()===decoy&&obj()===b&&passageOrders()[1].includes('closing on Iona')"));
+ run('navigator.maxTouchPoints=5');
+ assert.match(run('passageOrders()[1]'),/Nav → Objective/);
  run("missionTarget()");
  assert.ok(run("target()===b"));
+ run('findTarget(true,0)');
+ assert.ok(run('target()===decoy&&obj()===b&&nearest(world.filter(radioThreat))===decoy'));
+ run("hurt(lead,4,4,'laser',true,false);findTarget(true,0)");
+ assert.ok(run("isHostile(lead)&&!radioThreat(lead)&&!sensedHostiles().includes(lead)&&target()===decoy"));
+ run("missionTarget()");
+ assert.ok(run('target()===b'));
+ run("maneuver('formation',wing);missionTarget();keyFlight('F4',{})");
+ assert.ok(run("target()===b&&currentManeuver()==='manual'"));
+ run("keyFlight('F4',{})");
+ assert.ok(run("!flight.auto&&target()===b"));
 });
 
 test('the Orders scanner records Iona’s manifest only in range and keeps Alder in formation',()=>{
@@ -932,6 +1054,10 @@ test('Sable crossfire damages the escort without treating an intercepted shot as
  focusId=foe.id;const shield=kade.shield,shot=aimingAtPatrolEnemy(flight.pos,[0,0,1],gun());
  focusId=kade.id;hurt(kade,4,4,'laser',true,shot);`);
  assert.ok(run("shot&&kade.shield<shield&&!isHostile(kade)&&patrolWingmate(linden)&&!patrolWingmate(foe)"));
+ run(`const lead=passageShip('lead'),prior=lead.shield;
+  const slew=aimingAtPatrolEnemy(flight.pos,[.6,0,.8],gun(),foe);
+  hurt(lead,4,4,'laser',true,slew)`);
+ assert.ok(run("slew&&lead.shield<prior&&!isHostile(lead)"));
  assert.ok(run("!aimingAtPatrolEnemy(flight.pos,[1,0,0],gun(),foe)&&!aimingAtPatrolEnemy(flight.pos,null,{},kade)"));
  run("hurt(kade,4,4,'laser',true,aimingAtPatrolEnemy(flight.pos,null,{},kade))");
  assert.ok(run("isHostile(kade)&&kade.aggressed"));
@@ -945,4 +1071,182 @@ test('the Pale Reach concourse reports the arrivals without borrowing Willow Rea
  assert.match(run("p.chapter=4;sunwardConcourse()"),/freight collars/);
  assert.match(run("p.port='California Minor';sunwardConcourse()"),/seed vaults/);
  assert.equal(run("p.port='Los Angeles';sunwardConcourse()"),undefined);
+});
+
+test('Sable roster follows the three working ships and keeps the inspected bridge across Continue',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:null,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:6};
+ const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+ spawnLocal();enterFlight();const s=passageState();buildStage(false);
+ const roster=()=>bandContacts('Convoy').map(e=>e.passageRole).join(',');
+ const lead=()=>passageShip('lead'),wing=()=>passageShip('wing');
+ const reload=()=>{save();startPilot('classic')};`);
+ assert.ok(run("!convoyWatch()&&!roster()&&!consoleMarkup('Nav').includes('Convoy roster')"));
+ run("s.phase='travel';s.convoyOrders=true;s.mark=2;buildStage(false);flight.pos=V.add(lead().pos,[0,0,985])");
+ assert.equal(run('roster()'),'lead,wing,kade');
+ assert.ok(run("passageOrders()[0].includes('waiting')&&consoleMarkup('Nav').includes('Convoy roster')"));
+ run("lead().retaliating=true;lead().aggressed=true;reload()");
+ assert.ok(run('lead().aggressed&&lead().retaliating&&convoyFormation(wing())'));
+ assert.ok(run("!convoyFormation(lead())&&passageOrders()[1].includes('Iona → Form up')"));
+ run("delete lead().retaliating;delete lead().aggressed");
+ run(`flight.pos=V.add(lead().pos,[0,0,250]);wing().health=170;focusId=lead().id;
+  maneuver('formation',lead());focusId=wing().id;scanPassageCargo();reload()`);
+ assert.ok(run("p.passageScanned&&target()===wing()&&flight.autoMode==='formation'&&flight.auto===lead().id"));
+ assert.ok(run("passageOrders()[1].includes('In formation')&&!passageOrders()[1].includes('Form up')"));
+ assert.match(run('reliefTelemetry()'),/Alder 100% · Iona 50%/);
+ assert.match(run('sensorReadout()'),/HULL 50%/);
+ run("manualFlight();reload()");
+ assert.ok(run("!flight.auto&&!p.mission.passage.formationRole"));
+ run("Object.assign(passageState(),{phase:'fight',mark:4,relief:true});buildStage(false);const lost=wing();lost.dead=true;passageLoss(lost,false)");
+ assert.equal(run("roster()"),'lead,kade');
+ assert.ok(run("!convoyFormation(passageShip('raider1'))&&!convoyFormation(passageShip('linden0'))&&reliefTelemetry().includes('Iona lost')"));
+ run("p.mission.step=4");
+ assert.ok(run("!convoyWatch()&&!roster()&&!receiverBands().includes('Convoy')"));
+});
+
+test('the bridges can redirect cover under attack without diverting Rook or drawing every escort after the same decoy',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:null,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:6};
+ const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{phase:'fight',convoyOrders:true,mark:4,relief:true});buildStage(false);
+ const pick=role=>{focusId=passageShip(role).id},cover=()=>consoleCommand('cover');
+ const assign=()=>['kade','linden0','linden1','linden2'].map(role=>passageOpponent(passageShip(role)).passageRole).join(',');
+ for(const e of world.filter(q=>q.passageRole))e.pos=V.add(flight.pos,[0,0,e.passageFoe?3000:100]);
+ const place=(i,r)=>passageShip('raider'+i).pos=V.add(flight.pos,[0,0,r]);
+ place(0,150);place(1,600);place(3,650);
+ pick('lead');cover();`);
+ assert.ok(run('!s.cover'));
+ assert.equal(run('assign()'),'raider3,raider1,raider1,raider0');
+ run(`flight.consolePage='Returns';flight.sensorBand='Convoy';pick('kade');cover()`);
+ assert.ok(run("!s.cover&&consoleMarkup('Returns').includes('Call cover')"));
+ run(`maneuver('formation',passageShip('lead'));pick('wing');const before=[flight.auto,focusId,objectiveId].join();cover()`);
+ assert.ok(run("s.cover==='wing'&&convoyReading(target()).startsWith('Cover')&&[flight.auto,focusId,objectiveId].join()===before"));
+ assert.equal(run('assign()'),'raider3,raider3,raider1,raider3');
+ run("pick('lead');cover();save();startPilot('classic')");
+ assert.equal(run('passageState().cover'),'lead');
+ assert.equal(run('assign()'),'raider1,raider1,raider3,raider1');
+ run("place(6,690)");
+ assert.equal(run('assign()'),'raider1,raider1,raider3,raider6');
+ run(`const report=()=>consoleCommand('report');
+ flight.consolePage='Returns';flight.sensorBand='Convoy';pick('kade');report();
+ const ignored=target()===passageShip('kade');
+ pick('wing');const escort=[flight.auto,objectiveId].join();report();`);
+ assert.ok(run("ignored&&target()===passageShip('raider3')&&!flight.consolePage&&[flight.auto,objectiveId].join()===escort"));
+ run("flight.consolePage='Returns';pick('lead');place(6,380);report()");
+ assert.ok(run("target()===passageShip('raider6')"));
+ run("flight.consolePage='Returns';pick('lead');passageShip('raider6').dead=true;report()");
+ assert.ok(run("target()===passageShip('raider1')"));
+ run("flight.consolePage='Returns';flight.sensorBand='Convoy';pick('lead');cover()");
+ assert.ok(run("!passageState().cover"));
+ run("pick('wing');cover();const gone=target();gone.dead=true;passageLoss(gone,false)");
+ assert.ok(run("!passageState().cover&&!passageCoverAvailable(gone)"));
+ run("pick('lead');passageState().phase='travel';cover()");
+ assert.ok(run("!passageState().cover&&!consoleMarkup('Returns').includes('Call cover')"));
+});
+
+test('the two receiver switches select the calling bridge without dropping formation or changing the assigned raider',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',port:null,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,n:0,system:p.system,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{phase:'fight',convoyOrders:true,mark:4});buildStage(false);
+ const lead=passageShip('lead'),wing=passageShip('wing');
+ lead.pos=V.add(flight.pos,[60,0,80]);wing.pos=V.add(flight.pos,[120,0,80]);
+ lead.health=lead.maxHealth*.8;wing.health=wing.maxHealth*.3;
+ maneuver('formation',lead);const order=objectiveId;
+ // This VM has no DOM children. The browser driver tests the rendered rows.
+ updateLiveReturns=()=>{};
+ const tap=role=>consoleCommand('bridge/'+role);tap('wing');`);
+ assert.ok(run("flight.consolePage==='Returns'&&flight.sensorBand==='Convoy'&&target()===wing&&flight.auto===lead.id&&objectiveId===order"));
+ assert.equal(run("depotBridges().map(b=>b.condition).join()"),'damaged,critical');
+ run("consoleCommand('cover');consoleCommand('report')");
+ assert.ok(run("!flight.consolePage&&target().passageFoe&&passageOpponent(target())===wing&&depotBridges()[1].covered"));
+ run("tap('lead')");
+ assert.ok(run("target()===lead&&flight.auto===lead.id&&objectiveId===order"));
+ run("wing.dead=true;tap('wing')");
+ assert.ok(run("target()===lead&&depotBridges()[1].condition==='lost'&&!depotBridges()[1].available"));
+ run("s.phase='travel';flight.consolePage=null;tap('lead')");
+ assert.ok(run("!flight.consolePage&&!depotBridges()"));
+});
+
+for(const [loss,cover] of [['lead','wing'],['kade','lead'],['pilot','split']]){
+ test('the depot recorder holds the loss of '+loss+' through Continue and retries with '+cover+' cover',()=>{
+  const run=game(true);
+  run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1,projectorIntegrity:.84,mounts:[0]});
+   p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+   const slots=new Map();localStorage.getItem=k=>slots.get(k)||null;localStorage.setItem=(k,v)=>slots.set(k,v);
+   spawnLocal();enterFlight();
+   Object.assign(passageState(),{phase:'fight',mark:4,convoyOrders:true,entrance:true});
+   buildStage(false);
+   const lead=()=>passageShip('lead'),wing=()=>passageShip('wing');
+   flight.pos=V.add(lead().pos,[50,10,-90]);maneuver('formation',lead());
+   const atStart=p.missiles,initial=lead().health,kit=p.mounts.slice();
+   const s=passageState();recordPassageCheckpoint(s);
+   s.cover='lead';
+   for(let i=0;i<=73;i++){
+    s.age=i;sampleDepot(s);sampleDepot(s);
+   }
+   p.missiles-=2;p.projectorIntegrity=.1;p.mounts=[];
+   lead().health=initial*.5;
+   const role='${loss}';
+   if(role==='pilot'){p.shield=0;takeHit(1e6,'laser')}
+   else hurt(passageShip(role),1e6,1e6,'laser',false);
+   const tape=passageState().depotLoss;`);
+  assert.equal(run('mode'),'dead');
+  assert.equal(run('tape.role'),loss);
+  assert.equal(run('tape.frames.length'),61);
+  assert.equal(run('tape.frames[0].at'),13);
+  assert.equal(run('tape.frames.at(-1)[role]'),0);
+  assert.ok(run('Number.isFinite(tape.frames.at(-1).gap)'));
+  assert.equal(run('tape.missiles'),2);
+  assert.ok(run("tape.frames.at(-1).cover==='lead'&&passageState().formationRole==='lead'"));
+  run("startPilot('classic')");
+  assert.ok(run("mode==='dead'&&page==='loss'&&ui.innerHTML.includes('Cover Iona')"));
+  assert.equal(run('JSON.stringify(passageState().depotLoss)'),run('JSON.stringify(tape)'));
+  run("AudioDeck.unlock=()=>{};doAction('depotretry:bad')");
+  assert.equal(run('mode'),'dead');
+  run(cover==='split'?'back()':"doAction('depotretry:"+cover+"')");
+  assert.ok(run("mode==='flight'&&flight.autoMode==='formation'&&flight.auto===lead().id"));
+  assert.ok(run("p.missiles===atStart&&p.projectorIntegrity===.84&&p.mounts.join()===kit.join()&&lead().health===initial"));
+  assert.equal(run("passageState().cover||'split'"),cover);
+  assert.ok(run("!passageState().depotLoss&&!passageState().depotTape"));
+  run("save();startPilot('classic')");
+  assert.ok(run("mode==='flight'&&flight.auto===lead().id&&!passageState().depotLoss"));
+  assert.equal(run("passageState().cover||'split'"),cover);
+  run("p.mounts.length=0;p.bats=0;takeHit(1e6,'laser')");
+  assert.ok(run("mode==='dead'&&passageState().depotLoss.role==='pilot'&&p.mounts.join()===kit.join()"));
+  run("doAction('respawn')");
+  assert.ok(run("mode==='flight'&&p.bats===passageState().restartStores.bats&&!passageState().cover"));
+ });
+}
+
+test('damage reports keep the distress call in order, then use the first quiet gap for critical warnings',()=>{
+ const run=game(true);
+ run(`p=newPilot('classic');Object.assign(p,{system:'California',chapter:2,copperSurvey:1,borderSurvey:1});
+ p.mission={source:'story',index:2,step:3,system:p.system,n:0,willardRevision:6};
+ spawnLocal();enterFlight();
+ const s=passageState();Object.assign(s,{phase:'fight',mark:4,convoyOrders:true,entrance:true,mineGone:true});
+ buildStage(false);
+ const lead=passageShip('lead'),wing=passageShip('wing');
+ flight.pos=V.add(lead.pos,[75,0,0]);
+ s.calls=['attack','damage'];lead.health=110;wing.health=85;
+ updatePassageConvoy(s,lead);
+ `);
+ assert.equal(run("s.calls.join()"),'attack,critical,wingCritical');
+ assert.ok(run("Number.isFinite(s.ventAt)&&s.ventAt===s.age"));
+ assert.ok(run("const onset=s.ventAt;s.age+=.5;updatePassageConvoy(s,lead);s.ventAt===onset"));
+ run("updatePassageRadio(s,0)");
+ assert.ok(run("s.requestSent&&radio.line===barreraRadio.attack[1]"));
+ run(`s.calls.unshift('relief');
+ const tick=n=>{updateRadio(n);updatePassageRadio(s,n)};
+ tick(2);const early=radio.line;
+ AudioDeck.isSpeaking=()=>true;tick(4);const speaking=radio.line;
+ AudioDeck.isSpeaking=()=>false;tick(.1)`);
+ assert.ok(run("early===barreraRadio.attack[1]&&speaking===early&&radio.line===barreraRadio.critical[1]"));
+ assert.equal(run('s.calls.join()'),'relief,wingCritical');
+ run("hurt(wing,1e6,1e6,'laser',false)");
+ assert.equal(run("s.calls.join()"),'relief,loss');
 });

@@ -158,7 +158,7 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
  if(sockets.has(id))return sockets.get(id);
  const {lo,hi}=contactTree(mesh),width=hi[0]-lo[0],depth=hi[2]-lo[2];
  const preferred=mesh.hardpoints?.[slot];
- const pad=launcher===true?mesh.launcherPads?.port:launcher==='starboard'?mesh.launcherPads?.starboard:null;
+ const pad=launcher===true?mesh.launcherPads?.port:launcher==='starboard'?mesh.launcherPads?.starboard:launcher==='tractor'?mesh.tractorPad:null;
  const x=pad?.[0]??(launcher?lo[0]+width*(launcher==='tractor'||launcher==='thruster'?.5:launcher==='shield'?.70:launcher==='mine'?.28:launcher==='countermeasure'?.75:launcher==='starboard'?.83:.17):preferred?.[0]??lo[0]+width*(slot%2?.68:.32));
  const z=pad?.[1]??(launcher?lo[2]+depth*(launcher==='tractor'?.78:launcher==='thruster'?.15:launcher==='shield'?.4:launcher==='mine'||launcher==='countermeasure'?.22:.66):preferred?.[2]??lo[2]+depth*(.72-.115*Math.floor(slot/2)));
  const sign=launcher?-1:1,down=[0,-sign,0];let best=null;
@@ -168,6 +168,10 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
  if(launcher==='mine'||launcher==='countermeasure')previous.push(fixedSocket(model,0,'shield').surface);
  if(launcher==='shield'||launcher==='mine'||launcher==='countermeasure')previous.push(fixedSocket(model,0,'thruster').surface,fixedSocket(model,0,true).surface,turretSocket(model,1).surface);
  function probe(px,pz){
+  // A more distant point cannot win once its distance alone exceeds
+  // the best score. The other terms penalize tilt and overlap.
+  const offset=Math.hypot(px-x,pz-z);
+  if(best&&offset>best.score+1e-12)return;
   const start=[px,sign>0?hi[1]+1:lo[1]-1,pz],hit=meshContact(mesh,start,down);
   if(!hit)return;
   const surface=V.add(start,V.mul(down,hit.distance)),normal=hit.normal;
@@ -175,7 +179,7 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
   const seat=meshContact(mesh,V.add(surface,V.mul(normal,.1)),V.mul(normal,-1),.102);
   if(!seat||Math.abs(seat.distance-.1)>.002)return;
   const gap=previous.reduce((near,other)=>Math.min(near,dist(surface,other)),Infinity);
-  const score=Math.hypot(px-x,pz-z)+.28*(1-normal[1]*sign)+Math.max(0,.25-gap)*12;
+  const score=offset+.28*(1-normal[1]*sign)+Math.max(0,.25-gap)*12;
   if(!best||score<best.score)best={surface,normal,score};
  }
  for(const dx of [0,-.06,.06,-.15,.15])for(const dz of [0,-.05,.05,-.12,.12])probe(x+width*dx,z+depth*dz);
@@ -195,7 +199,6 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
  const base={surface:best.surface,normal:up,basis:[right,up,V.cross(right,up)]};
  const socket=launcher?base:gunShoeSeat(mesh,base,1,previous);sockets.set(id,socket);return socket;
 }
-function mountToWorld(local,pos,basis,scale){return V.add(pos,V.add(V.mul(basis[0],local[0]*scale),V.add(V.mul(basis[1],local[1]*scale),V.mul(basis[2],local[2]*scale))))}
 function weaponSocketFrame(model,slot,turret,pos,basis,scale,mesh,mountedSocket){
  const body=mesh||shipMesh(model),socket=mountedSocket||(turret?turretSocket(model,slot,body):fixedSocket(model,slot,false,body));
  const shoe=gunShoeCasting(body,socket,scale,socket.ventral||turret&&!socket.bore&&slot%2===1),deck=mountToWorld(socket.surface,pos,basis,scale);
@@ -314,9 +317,9 @@ function fittedShieldFrame(craft,modelId,craftScale,generator,mount){
  return {mesh,scale,basis,center:V.add(foot,V.mul(basis[1],-contactTree(mesh).lo[1]*scale-.02))};
 }
 function visitFittedShield(r,craft,modelId,craftScale,generator,label=null,mount){
- if(!generator.frame)return;
+ if(generator===emptyShield)return;
  const frame=fittedShieldFrame(craft,modelId,craftScale,generator,mount);
- r.fitting?.(label);r.mesh('mounted-shield-'+generator.id,()=>frame.mesh,frame.center,frame.scale,frame.basis);
+ r.fitting?.(label);r.mesh('mounted-shield-'+generator.id+(generator.caseStage?'-wear'+generator.caseStage:''),()=>frame.mesh,frame.center,frame.scale,frame.basis);
 }
 function npcShieldMount(e){
  if(!(e.writFit||e.cutterFit||e.lanternHeavy||e.commandFit||patrolDefenderFit(e)))return null;
@@ -373,7 +376,8 @@ function visitPlayerEquipment(craft,r){
  renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r,pose.shoe);
  const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
- visitFittedShield(r,craft,ship().model,pilotHullScale,hardwareSpec('shield'),'Shield generator');
+ const generator=hardwareSpec('shield'),caseStage=p.shieldCases?Math.floor((fittedShieldCase(generator)?.wear||0)*4):0;
+ visitFittedShield(r,craft,ship().model,pilotHullScale,caseStage?{...generator,caseStage}:generator,'Shield generator');
  for(const type of ['mine','countermeasure']){
   if(!hardwareSpec(type).cartridge)continue;
   const rack=ordnanceRack(type,craft);

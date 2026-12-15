@@ -1,17 +1,4 @@
 'use strict';
-const V = {
- add:(a,b)=>a.map((v,i)=>v+b[i]), sub:(a,b)=>a.map((v,i)=>v-b[i]), mul:(a,s)=>a.map(v=>v*s),
- dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len:a=>Math.hypot(...a),
- unit(a){const n=Math.hypot(...a)||1;return a.map(v=>v/n)},
- cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
- mix:(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),
- basis(yaw=0,pitch=0,roll=0){
-  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
-  const r=[cy,0,-sy],u=[-sy*sp,cp,-cy*sp];
-  return [V.add(V.mul(r,cr),V.mul(u,sr)),V.add(V.mul(r,-sr),V.mul(u,cr)),[sy*cp,sp,cy*cp]]
- }
-};
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Row 33 of the fitted head crosses the seam between the lips, in head coordinates.
 const crewLipY=1.335+.346*29/90-1.392;
 function crewJawWeight(x,y,z,edge){
@@ -138,6 +125,46 @@ function growCanvasFaces(count){
 }
 const canvasHex=Array.from({length:256},(_,i)=>(i<16?'0':'')+i.toString(16));
 const canvasInk=colour=>'#'+canvasHex[colour>>16]+canvasHex[colour>>8&255]+canvasHex[colour&255];
+// Busy ports can have several complete trains and their fittings in view.
+// For opaque, untextured metal entirely in front of the near plane the
+// painter can submit straight triangles without the clipping, atlas, lamp
+// and reflection machinery. Keep the same painter order and subpixel grid.
+function projectCanvasMetal(o,facing,stride,eye,matrix,offset,light,sx,sy,w,h,tile,sampled,slot,fog,visibility,total,at){
+ const {p,n,c,e,wearFaces}=o.obj.m,{scale,finish}=o;
+ const {xy,first,size,depth,shade,ink,textureAt,lightInk,part}=canvasFaces;
+ const [[m00,m01,m02],[m10,m11,m12],[m20,m21,m22]]=matrix;
+ const [ox,oy,oz]=offset,[ex,ey,ez]=eye,[lx,ly,lz]=light;
+ const {min,max,round,hypot}=Math;
+ for(let i=0,j=0;i<p.length;i+=9,j+=stride){
+  const ax=p[i],ay=p[i+1],az=p[i+2];
+  if(facing[j]*(ex-ax)+facing[j+1]*(ey-ay)+facing[j+2]*(ez-az)<0)continue;
+  const bx=p[i+3],by=p[i+4],bz=p[i+5],cx=p[i+6],cy=p[i+7],cz=p[i+8];
+  const za=oz+m20*ax+m21*ay+m22*az,zb=oz+m20*bx+m21*by+m22*bz,zc=oz+m20*cx+m21*cy+m22*cz;
+  const x0=w*.5+(ox+m00*ax+m01*ay+m02*az)*sx/za,y0=h*.5-(oy+m10*ax+m11*ay+m12*az)*sy/za;
+  const x1=w*.5+(ox+m00*bx+m01*by+m02*bz)*sx/zb,y1=h*.5-(oy+m10*bx+m11*by+m12*bz)*sy/zb;
+  const x2=w*.5+(ox+m00*cx+m01*cy+m02*cz)*sx/zc,y2=h*.5-(oy+m10*cx+m11*cy+m12*cz)*sy/zc;
+  if(!tile){
+   if(max(x0,x1,x2)<0||min(x0,x1,x2)>w||max(y0,y1,y2)<0||min(y0,y1,y2)>h)continue;
+  }else if(sampled&&total>=32&&CanvasPatches.missesSamples(min(x0,x1,x2),max(x0,x1,x2),min(y0,y1,y2),max(y0,y1,y2)))continue;
+  const nx=n[i],ny=n[i+1],nz=n[i+2],length=hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
+  const value=.38+.82*max(0,(nx*lx+ny*ly+nz*lz)/length)+max(0,e[i/3]||0);
+  const tag=finish&&wearFaces?.[i/9],tone=tag?hullFinishTones[hullPlateTone(tag,finish)]:null;
+  let r=min(1,max(0,c[i]*(tone?tone[0]:1)*value));
+  let g=min(1,max(0,c[i+1]*(tone?tone[1]:1)*value));
+  let blue=min(1,max(0,c[i+2]*(tone?tone[2]:1)*value));
+  if(fog){
+   r=fog[0]+(r-fog[0])*visibility;
+   g=fog[1]+(g-fog[1])*visibility;
+   blue=fog[2]+(blue-fog[2])*visibility;
+  }
+  xy[at]=x0;xy[at+1]=y0;xy[at+2]=x1;xy[at+3]=y1;xy[at+4]=x2;xy[at+5]=y2;
+  first[total]=at;size[total]=3;depth[total]=(za+zb+zc)/3;shade[total]=value;
+  textureAt[total]=lightInk[total]=-1;part[total]=slot;
+  ink[total]=round(r*255)<<16|round(g*255)<<8|round(blue*255);
+  at+=6;total++;
+ }
+ return total;
+}
 // Far-to-near order of the first count records: the same order as a stable
 // sort((a,b)=>b.depth-a.depth). Positive doubles order as their bit patterns,
 // so a byte-wise radix pass per differing byte replaces the comparisons.
@@ -166,6 +193,24 @@ function sortCanvasFaces(count,positive){
  }
  return order;
 }
+// At a fixed heading a point at depth z moves by (dz*x - dx*f)/(z-dz)
+// along a screen axis measured from the centre. Half the largest possible
+// inverse depth minimises the worst error over the whole visible wall.
+// Always start from the last real painting, never a resampled copy.
+function canvasWallView(old,view){
+ if(!old||old.mesh!==view.mesh||old.material!==view.material||old.key!==view.key||
+    Math.abs(old.visibility-view.visibility)>.0015)return null;
+ const {w,h,sx,sy,offset}=view;
+ const dx=old.offset[0]-offset[0],dy=old.offset[1]-offset[1],dz=old.offset[2]-offset[2];
+ const x=dz*w*.5,y=dz*h*.5,tx=sx*dx,ty=sy*dy;
+ // The new frustum must stay inside the previous one, including the
+ // nearest spires. Retreat and strafe would expose unpainted borders.
+ if(dz<0||Math.abs(tx)>x||Math.abs(ty)>y||old.nearest<=dz)return null;
+ const k=.5/(old.nearest-dz);
+ if(Math.hypot(x+Math.abs(tx),y+Math.abs(ty))*k>.45)return null;
+ return [-(x+tx)*k,(ty-y)*k,w*(1+dz*k),h*(1+dz*k)];
+}
+
 // The Canvas orbital backdrop samples the same world rays as the WebGL sky shader.
 // Interpolate short scanline spans except at the poles, where longitude is singular.
 function projectCanvasPanorama(source,sw,sh,output,w,h,basis,lens){
@@ -243,7 +288,7 @@ class SpaceRenderer{
   // Use the regional sky's painted dust as the local cloud field. Both
   // surfaces and empty space converge to the same color along a sightline.
   const cloudLight=gloamingGL+`
-  uniform sampler2D interstellarMap;uniform float interstellarMix,cloudScatter,skyFogPath;uniform vec4 clearPocket,sheetEye;uniform mat3 sheet;
+  uniform sampler2D interstellarMap;uniform float interstellarMix,cloudScatter,skyFogPath,orbitalColumn;uniform vec4 clearPocket,sheetEye;uniform mat3 sheet;
   float cloudPath(vec3 ray,float distanceToHull){
     if(sheetEye.w>0.){
       vec3 v=sheet*ray;
@@ -336,6 +381,8 @@ class SpaceRenderer{
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform vec4 bellSkips;
+  uniform vec3 scale;
+  uniform vec2 caseFinish;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
@@ -376,15 +423,45 @@ class SpaceRenderer{
     return mix(base,painted,closeness*hasRelief);
   }
   uniform bool outerPlate;
-  uniform float cityTime;
+  uniform float cityTime,wickAlarm;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
    for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;diffuse+=starRGB[i]*max(0.,dot(n,starRay[i]));}
    return diffuse;
   }
+  float caseGrain(vec2 p){
+   vec2 f=fract(p),i=floor(p);
+   f=f*f*(3.-2.*f);
+   vec4 x=fract((i.x+vec4(0.,1.,0.,1.))*.1031);
+   vec4 y=fract((i.y+vec4(0.,0.,1.,1.))*.11369);
+   vec4 a=fract((x+y+19.19)*(x*y+7.13));
+   return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
+  }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
-   if(mode==38){
+   if(mode==40){
+     // Spun brass, blue enamel and worn leather under the counter lamps.
+     // The instrument turns under the window, the fine scoring turns with it.
+     vec3 xdir=normalize(cross(vec3(0.,1.,0.),view));
+     vec3 ydir=cross(view,xdir);
+     vec3 key=normalize(.6*view+.8*ydir-.72*xdir);
+     float shell=step(.25,loc.y)*step(abs(loc.x),.91);
+     float grip=step(.95,abs(loc.x))*(1.-step(1.56,abs(loc.x)));
+     float grain=caseGrain((loc.xy+loc.zy*.57)*134.)-.5;
+     float brushed=sin(592.*loc.y+1.5*grain)*shell;
+     vec3 n=normalize(nn+vec3(.007*grain,.004*brushed,.012*grain));
+     vec3 ray=reflect(-view,n);
+     vec3 v=vec3(dot(ray,xdir),dot(ray,ydir),dot(ray,view));
+     float edge=pow(1.-clamp(dot(view,n),0.,1.),3.);
+     float lamp=pow(max(0.,dot(ray,key)),34.);
+     float skylight=exp(-26.*pow(abs(v.x+.59),2.)-6.*pow(abs(v.y-.28),2.))*smoothstep(-.45,.25,v.z);
+     float strip=exp(-90.*pow(abs(v.y-.49),2.))*smoothstep(-.35,.45,v.x);
+     float grime=.78+.22*smoothstep(.25,.32,loc.y);
+     float gloss=1.-.89*grip;
+     result=col*grime*(.52+.53*max(0.,dot(key,n))+.16*grain+.023*brushed)+
+       gloss*(vec3(.44,.69,.83)*(skylight+.42*strip)+
+       (.38*edge+1.31*lamp)*sqrt(col)*vec3(1.,.94,.8));
+   }else if(mode==38){
      // Galley enamel. The inspection lamp and tall window stay beside
      // the viewer. The flecks and the dark interior turn with the cup.
      vec3 up=vec3(0.,1.,0.);
@@ -913,6 +990,39 @@ class SpaceRenderer{
     }
     if(surfaceUV.x>=0.&&atlasReady>0.)albedo=pow(texture2D(surfaceAtlas,surfaceUV).rgb*(.91+.13*mat),vec3(2.2));
     float caseMetal=.18*(1.-rock);
+    // Four paired pressure cases. In model space each lid sits .20 above
+    // its centre and the lock rods lie .166 either side of the door split.
+    // Let the high frequencies die away before a streak is subpixel.
+    if(caseFinish.x>0.&&abs(loc.x)>.49&&loc.z> -1.27&&loc.z<1.02&&em==0.){
+     float row=floor((loc.z+1.305)/.59);
+     float u=loc.z+1.01-.59*row,h=loc.y-.035;
+     float range=length(fromEye)/scale.x;
+     if(abs(u)<.26&&h>-.208&&h<.222&&range<11.){
+      float v=h+clamp(h*14.,-1.,1.)*max(0.,.90-abs(loc.x));
+      vec2 seed=caseFinish*.47+vec2(17.*row,37.*sign(loc.x));
+      vec2 p=mat2(.8,.6,-.6,.8)*vec2(u,v);
+      float broad=caseGrain(p*14.+seed),dust=caseGrain(p*58.+seed.yx);
+      float fine=(caseGrain(p*274.+seed)-.5)*(1.-smoothstep(1.5,4.8,range));
+      float lock=abs(abs(u)-.166),seal=abs(abs(h)-.071);
+      float gutter=min(abs(abs(u)-.214),min(seal,lock));
+      float wet=caseGrain(vec2(u,v)*vec2(145.,8.)+seed*.19);
+      float trail=wet*(1.-smoothstep(.005,.047,lock))*(1.-smoothstep(-.20,.03,h));
+      float worn=(1.-smoothstep(.001,.015,gutter))*smoothstep(.43,.83,dust+fine*.86);
+      float stain=smoothstep(.49,.87,broad*.52+dust*.26+fine*.56+trail*.77);
+      float weight=(1.-smoothstep(3.5,11.,range))*(1.-smoothstep(.74,.94,min(col.r,min(col.g,col.b))));
+      // The large hull tile has conduit runs. Keep its fine relief but
+      // let the actual hinges and castings define the edges on these pods.
+      vec3 enamel=pow(max(col,vec3(.001)),vec3(2.2));
+      vec3 paint=mix(albedo,enamel,.84)*(.68+.35*broad+.18*wet+.40*fine);
+      paint=mix(paint,vec3(.069,.034,.021),stain*.84);
+      paint=mix(paint,vec3(.33,.25,.17),worn*.69);
+      albedo=mix(albedo,paint,weight);
+      n2=normalize(mix(n2,nn,weight*.79));
+      ao=mix(ao,1.,weight*.72);
+      rough=clamp(rough+weight*(stain*.3-worn*.23+.17*fine),.14,.93);
+      caseMetal+=.48*worn*weight;
+     }
+    }
     vec3 serviceLight=vec3(0.);
     if(mode==7&&shellSignal.w>0.){
      // Carved shell. Read the grain in object space so it stays fixed
@@ -1004,7 +1114,17 @@ class SpaceRenderer{
     }
     // Fighter glazing has its own smooth loft normals. The plate relief and
     // chipped metal colour belong on the frame around the window.
-    if(mode==34){n2=nn;rough=.58;ao=1.;}
+    if(mode==34){
+     // The relief sampler holds the apron shadow map here. Recover
+     // fine scratches and an uneven finish from the worn steel tile.
+     n2=nn;rough=.58;ao=1.;
+     if(atlasReady>0.&&em==0.){
+      vec2 worn=vec2(.502,.004)+fract(tuv*9.6)*vec2(.496,.992);
+      float grain=texture2D(surfaceAtlas,worn).r;
+      rough=clamp(.26+grain*.82,.34,.73);
+      albedo*=clamp(.19+grain*2.7,.53,1.38);
+     }
+    }
     if(mode==0&&em<-.5){n2=nn;rough=.085;albedo=pow(max(col,vec3(.001)),vec3(2.2));}
     vec3 refl=reflect(-view,n2);vec2 envUV=vec2(atan(refl.x,refl.z)/6.283185+.5,.5-asin(clamp(refl.y,-1.,1.))/3.14159);vec3 env=pow(texture2D(envTex,envUV).rgb,vec3(2.2));
     if(cloudReflection>0.)env=pow(fogColor,vec3(2.2));
@@ -1048,6 +1168,22 @@ class SpaceRenderer{
      }
      linear=mix(sectorLit,linear,systemAmbient.a);
     }
+    if(mode==34){
+     // The survey deck sits in shadow under its pressure shell. Admit
+     // starlight down the launch lane and spill the alarm onto the wall.
+     vec3 bay=(loc-vec3(1.09,-.0325,.92))*48.;
+     float lane=abs(bay.x+7.3);
+     float sky=smoothstep(7.,34.,bay.z)*(1.-smoothstep(10.,17.,lane));
+     linear*=mix(vec3(.058,.082,.106),vec3(.43,.57,.75),sky);
+     env*=.18;
+     float foot=exp(-.48*abs(bay.y-.4));
+     float strip=exp(-.41*abs(bay.y-5.)-.23*min(abs(bay.z-32.5),abs(abs(bay.x)-28.)));
+     linear+=albedo*(vec3(.36,.23,.13)*strip+vec3(.02,.042,.062)*foot);
+     vec3 bulb=vec3(abs(lane-13.50),abs(bay.y-5.32)-3.20,bay.z-32.02);
+     float flash=1./(1.+dot(bulb,bulb)*.19);
+     float hoist=1./(1.+dot(bay-vec3(-10.,5.65,17.),bay-vec3(-10.,5.65,17.))*.12);
+     linear+=vec3(1.,.078,.009)*wickAlarm*(2.4*flash+.95*hoist)*(.12+albedo);
+    }
     linear+=env*(f0+(1.-f0)*rim)*(.5+.5*(1.-rough))*(1.-rock*.85)+albedo*max(em,0.)*3.+serviceLight;
     if(em<-.5){
      float fresnel=.09+.85*pow(1.-nv,3.);
@@ -1057,6 +1193,34 @@ class SpaceRenderer{
       for(int i=0;i<${maxSystemLightRays};i++){if(i>=starCount)break;linear+=starRGB[i]*pow(max(dot(n2,normalize(starRay[i]+view)),0.),180.)*.78;}
       linear=mix(sectorGlass,linear,systemAmbient.a);
      }else linear=sectorGlass;
+     if(mode==0&&abs(em+1.25)<.01){
+      // The pressure carrier's repeater panels and rail are behind the
+      // glazing. Project both depths in ship space, across adjacent panes.
+      vec3 ray=view*orient;
+      float depth=1./max(.25,nv);
+      vec3 back=loc-ray*(.083*depth),nearRail=loc-ray*(.033*depth);
+      float roof=.47-.059*(loc.z-1.04)-.336*max(0.,loc.z-1.55);
+      float across=abs(localN.z)>.9?back.x:back.z;
+      float bay=floor(across*7.5),station=fract(across*7.5);
+      float y=(back.y-roof)*10.+.045*mod(bay,3.);
+      float rail=1.-smoothstep(.002,.004,abs(nearRail.y-roof+.077));
+      float bar=abs(fract(nearRail.z*3.75+nearRail.x*3.75)-.5);
+      rail=max(rail,(1.-smoothstep(.008,.016,bar))*step(nearRail.y,roof-.077));
+      float bezel=max(abs(station-.5)*2.6,abs(y+1.)*5.6);
+      float panel=1.-smoothstep(.89,1.,bezel);
+      float gain=1.-smoothstep(.72,.77,bezel);
+      float cell=fract(station*11.);
+      float lamps=step(.16,cell)*step(.49,station)*(1.-smoothstep(.013,.025,abs(y+.95)));
+      float traces=step(.18,fract(y*22.))*step(.17,cell)*step(station,.45);
+      float dial=abs(length(vec2((station-.59)*1.32,y+1.04))-.048);
+      float fade=smoothstep(.13,.5,nv)*(1.-smoothstep(1.6,9.,length(fromEye)/scale.x));
+      vec3 inside=mix(vec3(.019,.035,.046),vec3(.011,.014,.021),smoothstep(.22,.8,-y));
+      inside=mix(inside,vec3(.003,.006,.008),panel);
+      vec3 console=mix(vec3(.012,.053,.066),vec3(.055,.032,.018),step(2.,mod(bay,4.)));
+      inside+=gain*(console*(.6+traces)+lamps*vec3(.7,.34,.085)+vec3(.12,.32,.32)*(1.-smoothstep(.006,.013,dial)));
+      inside=mix(inside,vec3(.004,.008,.012),rail);
+      linear+=inside*fade;
+     }
     }
     if(mode==22||mode==23){
      // Backscatter from the amber bank and the pilot's close inspection lamp.
@@ -1147,14 +1311,30 @@ class SpaceRenderer{
     if(threshold<meshDissolve)discard;
    }
    result+=vec3(.30,.67,.94)*(1.-smoothstep(0.,.15,revealDistance));
-   if(fogDensity>0.)result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*.65*cloudPath(-view,length(fromEye))));
+   if(fogDensity>0.){
+    float column=.65*cloudPath(-view,length(fromEye));
+    if(mode==1&&orbitalColumn>0.)column=min(column,orbitalColumn);
+    result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*column));
+   }
    float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==29?(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:em):mode==15?.12+.42*col.r:1.;
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
   uniform vec3 cloudAxis;
   uniform float greenwater;
+  uniform vec2 skyOverlap;
   ${cloudLight}
+  // Use the original texels on both sides of the longitude seam. Match
+  // the Canvas panorama's overlap without painting and reading a new sky
+  // on the main thread each time we fly into a different region.
+  vec3 panorama(sampler2D art,vec2 uv,float overlap){
+   float width=1.-overlap;
+   uv.x*=width;
+   vec3 front=texture2D(art,uv).rgb;
+   if(uv.x>=overlap)return front;
+   vec3 last=texture2D(art,uv+vec2(width,0.)).rgb;
+   return mix(last,front,smoothstep(0.,overlap,uv.x));
+  }
   // Two banks at different inclinations. Sample in direction space so the
   // dust holds still through a banked turn, including over the sky seam.
   vec3 raceCloud(vec3 sky,vec3 d){
@@ -1175,12 +1355,12 @@ class SpaceRenderer{
    vec2 plateUV=plateRect.xy+vec2(xy.x+1.,1.-xy.y)*.5*plateRect.zw;
    gl_FragColor=vec4(mix(vec3(.16,.23,.28),texture2D(tex,clamp(plateUV,0.,1.)).rgb,hasTex),1.);return;
   }
-  vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,texture2D(tex,uv).rgb,hasTex);
+  vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,panorama(tex,uv,skyOverlap.x),hasTex);
   if(atmospheric>.5){gl_FragColor=vec4(sky*backgroundGain,1.);return;}
   float city=cityHere;
   if(portalRadius>0.&&abs(d.z)>.000001){
    float depth=(portalZ-eye.z)/d.z;
-   if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius){sky=texture2D(throughSky,uv).rgb;city=cityThrough;}
+   if(depth>0.&&length(eye.xy+d.xy*depth)<portalRadius){sky=panorama(throughSky,uv,skyOverlap.y);city=cityThrough;}
   }
   if(greenwater>.5&&interstellarMix>0.)sky=raceCloud(sky,d);
   if(city<.5)sky=nebulaLight(sky,d)*skyExposure;
@@ -1249,16 +1429,13 @@ class SpaceRenderer{
     float a=pow(max(0.,1.-abs(edge)),1.4);
     gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);
    }`);
-  this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec3 profile;varying vec3 fuel,section;
-   void main(){gl_Position=projectRelative(aP);fuel=aC;section=profile;}`,`precision mediump float;varying vec3 fuel,section;uniform float corePass;
-   void main(){float t=section.y,radial=exp(-4.8*section.x*section.x)*(1.-smoothstep(.77,1.,abs(section.x)));
-    float compression=.78+.22*cos(32.*t)*exp(-3.*t);
-    vec3 heat=mix(fuel,vec3(.90,.96,1.),.77*exp(-7.*t)*radial);
-    if(corePass>0.){
-     float hot=exp(-18.*section.x*section.x)*(1.-smoothstep(.12,.70,t));
-     gl_FragColor=vec4(mix(fuel,vec3(1.,.82,.85),hot*.83),clamp(section.z*2.,0.,1.)*radial*(1.-smoothstep(.60,1.,t)));
-    }
-    else gl_FragColor=vec4(heat,radial*pow(1.-t,1.17)*compression);}`);
+  this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec4 profile;varying vec3 fuel;varying vec4 packet;
+   void main(){gl_Position=projectRelative(aP);fuel=aC;packet=profile;}`,`precision mediump float;varying vec3 fuel;varying vec4 packet;uniform float corePass;
+   void main(){
+    float d=dot(packet.xy,packet.xy);
+    float opacity=packet.z*exp(-4.5*d)*(1.-smoothstep(.7,1.,d));
+    gl_FragColor=vec4(fuel,opacity*(corePass>0.?packet.w:1.));
+   }`);
   this.jetBuf=gl.createBuffer();
   this.rayBuf=gl.createBuffer();
   this.makeRiftBand=()=>riftBandProgram(program,commonGL);
@@ -1373,9 +1550,57 @@ class SpaceRenderer{
   this.quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);this.fxBuf=gl.createBuffer();
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
+ prepareSkyTexture(path){this.prepareTextureBytes(path,'skyJob')}
+ // Gate cladding can be the first large upload directly in front of
+ // the bay. Its decode must never cancel an unfinished sky or vice versa.
+ prepareTextureBytes(path,slot){
+  if(this[slot]?.path===path)return;
+  this[slot]?.stop();
+  if(this.images.has(path))return;
+  if(!this.gl||typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'){
+   Art.cache(path);return;
+  }
+  let worker,timer;
+  const stop=()=>{
+   clearTimeout(timer);worker?.terminate();
+   if(this[slot]?.stop===stop)this[slot]=null;
+  };
+  const fallback=()=>{
+   if(this[slot]?.stop!==stop)return;
+   stop();Art.cache(path);
+  };
+  this[slot]={path,stop};
+  try{
+   worker=new Worker(new URL('src/sky-worker.js',document.baseURI));
+   worker.onerror=event=>{event.preventDefault();fallback()};
+   worker.onmessageerror=fallback;
+   worker.onmessage=({data})=>{
+    const job=this[slot];
+    if(job?.stop!==stop)return;
+    if(!(data?.width>0&&data.height>0&&data.pixels?.byteLength===4*data.width*data.height))return fallback();
+    clearTimeout(timer);worker.terminate();worker=null;
+    job.ready={width:data.width,height:data.height,rgba:new Uint8Array(data.pixels)};
+   };
+   timer=setTimeout(fallback,1200);
+   worker.postMessage({raw:true,url:new URL(Art.url(path),document.baseURI).href});
+  }catch{fallback()}
+ }
  tex(path){if(!path)return null;if(this.images.has(path))return this.images.get(path);
- let img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);
+ // At a busy viewing window, several large maps can finish decoding
+ // together. Keep cached maps available, but spread new uploads across
+ // draws. A still-loading image must not consume the next upload.
+ const budget=this.apronUploads;
+ if(budget&&budget.remaining<=0)return null;
+ const start=budget&&performance.now();
+ const sky=path.startsWith('art/sky-');
+ if(path==='art/built-gate-cladding.webp'&&this.gl&&!this.showroom&&!Art.images.has(path)&&!Art.faults.has(path))
+  this.prepareTextureBytes(path,'gateJob');
+ const pending=sky?this.skyJob:this.gateJob;
+ const job=pending?.path===path?pending:null;
+ if(job&&!job.ready)return null;
+ let img=job?job.ready:path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):sky&&!this.gl?Art.panorama(path):Art.image(path);
  if(!img||!this.gl)return img;
+ if(sky&&img.width>1)(this.skyOverlaps??=new Map()).set(path,skyOverlap(img.width)/img.width);
  // Each removable drive cover uses a single quadrant of this 1254px sheet.
  // WebGL 1 needs a power-of-two upload to filter those details at flight distance.
  if(path==='art/hearth-motor-pool-metals.webp'&&(img.width!==1024||img.height!==1024)){
@@ -1383,7 +1608,12 @@ class SpaceRenderer{
   const ctx=sheet.getContext('2d');ctx.imageSmoothingQuality='high';
   ctx.drawImage(img,0,0,sheet.width,sheet.height);img=sheet;
  }
- const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
+ const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ if(job){
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,img.width,img.height,0,gl.RGBA,gl.UNSIGNED_BYTE,img.rgba);
+  job.stop();
+ }else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+ for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
   const globe=path.includes('planet-')||path.startsWith('art/worlds/');
   if(powerOfTwo&&globe)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
   if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'||holeTunnelWalls.some(layer=>layer.material===path)){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){
@@ -1391,7 +1621,9 @@ class SpaceRenderer{
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
    if(this.surfaceAnisotropy>1&&(path==='art/planetary-berth-panels.webp'||path==='art/greyhaven-counter-materials.webp'||path==='art/greyhaven-wet-stone.webp'||path==='art/greyhaven-jamb-enamel.webp'||path==='art/senet-garment-materials.webp'||path==='art/senet-sleeve-twill.webp'))
     gl.texParameterf(gl.TEXTURE_2D,this.anisotropicFilter.TEXTURE_MAX_ANISOTROPY_EXT,this.surfaceAnisotropy);
-  }trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
+  }trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);
+  if(budget)budget.remaining-=performance.now()-start;
+  return t}
  loc(program,name,attribute=false){
   let cache=this.locations.get(program);
   if(!cache){cache={attributes:new Map(),uniforms:new Map()};this.locations.set(program,cache)}
@@ -1425,7 +1657,55 @@ class SpaceRenderer{
   }else density=Math.min(dpr,1.8)*q;
   const w=Math.max(1,Math.round(c.clientWidth*density)),h=Math.max(1,Math.round(c.clientHeight*density));
   if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  this.lens=[Math.tan(this.cam.fov/2)*w/h,Math.tan(this.cam.fov/2)];
+  const vertical=Math.tan(this.cam.fov/2),horizontal=vertical*w/h;
+  // Crop both axes by the same factor when a window limits the view.
+  this.lens=horizontal>this.cam.maxHorizontalLens?
+   [this.cam.maxHorizontalLens,this.cam.maxHorizontalLens*h/w]:[horizontal,vertical];
+ }
+ // Prepare only the full-resolution texels. The pilot can still turn,
+ // look aft or resize the window while crossing the gate.
+ async prepareArrivalSky(path){
+  if(this.gl||typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'||
+     this.arrivalJob?.path===path||this.arrivalSky?.path===path)return;
+  this.arrivalJob?.worker.terminate();
+  this.arrivalJob=null;
+  let worker;
+  try{
+   const url=file=>new URL(file,document.baseURI).href;
+   worker=new Worker(url('src/sky-worker.js'));
+   this.arrivalJob={path,worker};
+   const finish=data=>{
+    worker.terminate();
+    if(this.arrivalJob?.worker!==worker)return;
+    this.arrivalJob=null;
+    if(data?.width>0&&data.height>0&&data.pixels?.byteLength===data.width*data.height*4)
+     this.arrivalSky={path,width:data.width,height:data.height,skyPixels:new Uint32Array(data.pixels)};
+    else Art.cache(path);
+   };
+   worker.onerror=event=>{event.preventDefault();finish(null)};
+   const clouds='art/nebula-filaments.webp';
+   Art.cache(clouds);
+   const filaments=Art.images.get(clouds);
+   await filaments.decode();
+   if(this.arrivalJob?.worker!==worker)return;
+   // The worker measures the joined panorama so only it needs the large
+   // image. Filter the tiny cloud stamp from the HTML image, exactly as
+   // in the ordinary painter. A late stamp belongs to the old flight.
+   worker.onmessage=async({data})=>{
+    if(this.arrivalJob?.worker!==worker)return;
+    if(!data?.stamp){finish(data);return}
+    try{
+     const stamp=await createImageBitmap(skyCloudStamp(data.width,data.height,filaments));
+     if(this.arrivalJob?.worker===worker)worker.postMessage(stamp,[stamp]);
+     else stamp.close();
+    }catch{finish(null)}
+   };
+   worker.postMessage(url(Art.url(path)));
+  }catch{
+   worker?.terminate();
+   if(this.arrivalJob?.worker===worker)this.arrivalJob=null;
+   Art.cache(path);
+  }
  }
  drawCanvasPanorama(image){
   const w=this.canvas.width,h=this.canvas.height;
@@ -1436,9 +1716,9 @@ class SpaceRenderer{
   this.projectedSkies??=new Map();
   let view=this.projectedSkies.get(image);
   if(!view){
-   const source=image.getContext('2d').getImageData(0,0,image.width,image.height);
+   const pixels=image.skyPixels||new Uint32Array(image.getContext('2d').getImageData(0,0,image.width,image.height).data.buffer);
    const canvas=document.createElement('canvas');
-   view={pixels:new Uint32Array(source.data.buffer),canvas,ctx:canvas.getContext('2d',{willReadFrequently:true})};
+   view={pixels,canvas,ctx:canvas.getContext('2d',{willReadFrequently:true})};
    // Two skies may each have a plain and a detailed source during the
    // aperture's short texture fade. Keep all four until the fade completes.
    if(this.projectedSkies.size>=4)this.projectedSkies.delete(this.projectedSkies.keys().next().value);
@@ -1463,6 +1743,12 @@ class SpaceRenderer{
   const width=Math.min(1,screenAspect/photoAspect)*(camera.surfaceZoom||1),height=width*photoAspect/screenAspect;
   const plate=camera.surfacePan==null?null:[(1-width)*camera.surfacePan,(1-height)*(camera.surfaceTilt??.54),width,height];
   this.surfacePlateRect=plate;
+  // A late worker must never swap skies in the middle of a flight.
+  if(this.arrivalJob&&this.arrivalJob.path===sky){this.arrivalJob.worker.terminate();this.arrivalJob=null}
+  const prepared=this.arrivalSky;
+  if(prepared?.used&&prepared.path!==sky&&!plate){
+   this.projectedSkies?.delete(prepared);this.arrivalSky=null;
+  }
   if(life&&surfaceTime!==null)animatePortHorizon(life,surfaceTime,life.continuousTraffic&&!gl?plate:null);
   if(life?.skyline)image=life.skyline.works?paintCopperfieldSkyline(life,surfaceTime):paintEmberSkyline(life,surfaceTime);
   let tex;
@@ -1480,6 +1766,8 @@ class SpaceRenderer{
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,band?band.top:0,gl.RGBA,gl.UNSIGNED_BYTE,band?band.strip:image);
    }
    this.horizonFrame=life.last;this.horizonWeather=life.weatherTick;
+  }else if(prepared&&prepared.path===sky&&!plate&&!portal&&!camera.greenwater){
+   prepared.used=true;tex=prepared;
   }else tex=this.tex(sky);
   const surfaceSky=plate||sky==='art/sky-golden-canyon.webp',other=portal&&this.tex(portal.sky),cityHere=sky==='art/sky-dyson.webp',cityThrough=portal?.sky==='art/sky-dyson.webp';
   const districtPath='art/sphere-district.webp',district=(cityHere||cityThrough)&&this.tex(districtPath);
@@ -1489,6 +1777,7 @@ class SpaceRenderer{
   if(!gl){
    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
    const paint=(image,city,orbital)=>{
+    if(image.skyPixels){this.drawCanvasPanorama(image);return}
     // The orbital filament pattern is stationary in panorama coordinates. Bake it
     // once at full resolution instead of soft-light blending it every camera frame.
     let baked=null;
@@ -1496,22 +1785,8 @@ class SpaceRenderer{
      this.canvasSkies??=new Map();
      const key=camera.greenwater?'race-cloud':image;
      if(!this.canvasSkies.has(key)){
-      const layer=document.createElement('canvas');layer.width=image.width;layer.height=image.height;
-      const g=layer.getContext('2d',{willReadFrequently:true});
-      // Resample one cloud tile to its actual sky footprint before repeating it.
-      const tile=document.createElement('canvas');tile.width=Math.ceil(layer.width/14);tile.height=Math.ceil(layer.height/7);
-      tile.getContext('2d',{willReadFrequently:true}).drawImage(filaments,0,0,tile.width,tile.height);
-      g.drawImage(image,0,0);g.scale(layer.width/(14*tile.width),layer.height/(7*tile.height));
-      g.globalCompositeOperation='soft-light';g.globalAlpha=.87;g.fillStyle=g.createPattern(tile,'repeat');
-      g.fillRect(0,0,14*tile.width,7*tile.height);
-      if(camera.greenwater){
-       g.resetTransform();g.globalCompositeOperation='screen';g.globalAlpha=.46;
-       const color=g.createLinearGradient(0,0,0,layer.height);
-       for(const [at,tint] of [[0,'#000'],[.37,'#14081d'],[.49,'#087950'],[.6,'#551e4a'],[.7,'#000']])color.addColorStop(at,tint);
-       g.fillStyle=color;g.fillRect(0,0,layer.width,layer.height);
-       g.globalCompositeOperation='overlay';g.globalAlpha=.85;
-       g.drawImage(filaments,0,0,layer.width,layer.height);
-      }
+      const tile=skyCloudStamp(image.width,image.height,filaments);
+      const layer=paintSkyClouds(image,tile,camera.greenwater?filaments:null);
       if(this.canvasSkies.size>=2)this.canvasSkies.delete(this.canvasSkies.keys().next().value);
       this.canvasSkies.set(key,layer);
      }
@@ -1620,6 +1895,7 @@ class SpaceRenderer{
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
   gl.uniform1f(this.loc(this.sky,'backgroundGain'),camera.backgroundGain??1);
+  gl.uniform2f(this.loc(this.sky,'skyOverlap'),this.skyOverlaps?.get(sky)||0,this.skyOverlaps?.get(portal?.sky)||0);
   if(camera.cloudAxis)gl.uniform3fv(this.loc(this.sky,'cloudAxis'),camera.cloudAxis);
   gl.uniform1f(this.loc(this.sky,'giantPhase'),star?.giant?(worldClock*.00015)%1:-1);
   gl.uniform1f(this.loc(this.sky,'stellarThrough'),this.fog?.veil19Sun?.depth||0);
@@ -1654,6 +1930,7 @@ class SpaceRenderer{
    while(lamps.length<12)lamps.push(0,0,0,0);
    gl.uniform1f(this.loc(this.geo,'enclosedWorkroom'),camera.enclosedWorkroom?1:0);
    gl.uniform1f(this.loc(this.geo,'wetYardTime'),camera.wetYardTime??-1);
+   gl.uniform1f(this.loc(this.geo,'wickAlarm'),camera.wickAlarm??0);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
   gl.uniform1f(this.loc(this.geo,'cloudReflection'),systemLighting?.unlitSky?1:0);
@@ -1669,20 +1946,8 @@ class SpaceRenderer{
   }
   return result;
  }
- mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
-  const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,performance=material?.performance,jaw=performance?1:material?.jaw||0;
-  if(material)mode=material.mode;
-  if(this.systemLighting?.lamps&&(mode===6||mode===20))mode=32;
-  if((mode===15||mode===25||mode===29)&&this.gl&&this.ringMeshes){
-   this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
-  }
-  if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
-  const gl=this.gl,individual=!gl&&typeof key==='object';
-  if(individual){
-   const r=1.6*Math.max(...scale);
-   if(proj.z < -r||proj.z>r&&(Math.abs(proj.x-.5)>.65+r/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+r/proj.z/this.lens[1]))return;
-  }
-  const meshes=individual?(this.individualMeshes??=new WeakMap()):this.cache;let obj=meshes.get(key);
+ prepareMesh(key,build,meshes=this.cache){
+  const gl=this.gl;let obj=meshes.get(key);
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
@@ -1700,6 +1965,24 @@ class SpaceRenderer{
     }
     obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
    }meshes.set(key,obj)}
+  return obj;
+ }
+ mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
+  const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,performance=material?.performance,jaw=performance?1:material?.jaw||0;
+  if(material)mode=material.mode;
+  if(this.systemLighting?.lamps&&(mode===6||mode===20))mode=32;
+  if((mode===15||mode===25||mode===29)&&this.gl&&this.ringMeshes){
+   this.ringMeshes.push([key,build,pos,scale,basis,mode]);return;
+  }
+  if(!Array.isArray(scale))scale=[scale,scale,scale];basis=basis||V.basis();const proj=this.project(pos);
+  const gl=this.gl,individual=!gl&&typeof key==='object';
+  if(individual){
+   const r=1.6*Math.max(...scale);
+   if(proj.z < -r||proj.z>r&&(Math.abs(proj.x-.5)>.65+r/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+r/proj.z/this.lens[1]))return;
+  }
+  const meshes=individual?(this.individualMeshes??=new WeakMap()):this.cache;
+  const obj=this.prepareMesh(key,build,meshes);
+  if(!obj)return;
   if(mode===0&&obj.m.surfaceTexture){mode=7;texture=obj.m.surfaceTexture}
   const rad=obj.radius*Math.max(...scale);
   if(proj.z < -rad|| (proj.z>rad&& (Math.abs(proj.x-.5)> .65+rad/proj.z/this.lens[0]||Math.abs(proj.y-.5)>.65+rad/proj.z/this.lens[1])))return;
@@ -1718,7 +2001,7 @@ class SpaceRenderer{
   const lights=material?.lights||(mode===3&&this.bankLight)||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
   if(!gl&&mode===37)mode=5;
   const bellSkips=material?.bellSkips;
-  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance});return}
+  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance,signal:material?.signal});return}
   const p=this.geo;
   if(bellSkips||this.hadSkips){
    gl.uniform4fv(this.loc(p,'bellSkips'),bellSkips||[0,0,0,0]);this.hadSkips=!!bellSkips;
@@ -1748,6 +2031,9 @@ class SpaceRenderer{
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
   if(finish||this.hullFinishActive){gl.uniform2f(this.loc(p,'hullFinish'),finish?.[0]||0,finish?.[1]||0);this.hullFinishActive=!!finish}
+  const cases=mode===0&&!!obj.m.pressureOutlets;
+  if(cases||this.caseFinishActive)gl.uniform2f(this.loc(p,'caseFinish'),cases?(finish?.[0]||1):0,cases?(finish?.[1]||0):0);
+  this.caseFinishActive=cases;
   if(rotation||this.flexedJoint){
    gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
   }
@@ -1831,7 +2117,10 @@ class SpaceRenderer{
   }
   gl.bindTexture(gl.TEXTURE_2D,rel||this.white);gl.uniform1i(this.loc(p,'relief'),2);
   gl.uniform1f(this.loc(p,'hasRelief'),rel?(orbital?Art.opacity(reliefPath):1):0);
-  if(mode===1)gl.uniform1f(this.loc(p,'cloudCover'),0);
+  if(mode===1){
+   gl.uniform1f(this.loc(p,'cloudCover'),0);
+   gl.uniform1f(this.loc(p,'orbitalColumn'),this.fog?.orbitalColumn||0);
+  }
   let firstLayers;
   if(orbital){
    const cloudBlend=orbital[2]?Art.opacity(orbital[2]):1;
@@ -1984,7 +2273,9 @@ class SpaceRenderer{
    const side=2**clamp(Math.round(.5*Math.log2(pixels)),4,10);
    if(side<material.image.width){
     if(!material.levels[side]){
-     const image=orbitalTile(side,side),g=image.getContext('2d');
+     // The mip will be sampled on both the main software surface and
+     // the wall layer. Keep its immutable bitmap CPU-readable.
+     const image=orbitalTile(side,side),g=image.getContext('2d',{willReadFrequently:true});
      g.imageSmoothingQuality='high';g.drawImage(material.image,0,0,side,side);
      material.levels[side]={image,pattern:orbitalTilePattern(ctx,image)};
     }
@@ -2004,7 +2295,7 @@ class SpaceRenderer{
   }else if(brightness<.98){ctx.fillStyle='rgba(0,0,0,'+(1-brightness)+')';ctx.fill()}
   if(haze){ctx.fillStyle=haze;ctx.fill()}
  }
- drawCanvasMesh(o,body=null){
+ drawCanvasMesh(o,body=null,assembly=null){
   const {obj,pos,scale,basis}=o,m=obj.m,ctx=this.ctx,w=this.canvas.width,h=this.canvas.height,near=.21;
   const chamber=o.mode===32,plated=(o.mode===7||o.mode===17)&&!!m.canvasTileScale;
   const panels=m.canvasDeckRuns?lensDeckUV(m):m.canvasPanelUV,cliff=o.mode===16&&!!m.canvasTileScale;
@@ -2050,18 +2341,39 @@ class SpaceRenderer{
   // A distant hull can project thousands of triangles onto a handful of
   // pixels. Rasterize the same faces into a small tile and reuse it while
   // the camera-space hull, its lighting and its fog stay subpixel-stable.
-  const bound=obj.radius*Math.max(...scale),depth=offset[2],focal=Math.max(sx,sy);
+  let bound=obj.radius*Math.max(...scale);
+  if(assembly)for(const part of assembly)bound=Math.max(bound,dist(part.pos,pos)+part.obj.radius*Math.max(...part.scale));
+  const depth=offset[2],focal=Math.max(sx,sy);
   const worldSize=bound/(depth-bound),offAxis=Math.max(Math.abs(offset[0]/depth),Math.abs(offset[1]/depth));
   const extent=depth>bound?worldSize*focal*(1+offAxis):Infinity;
+  let wall;
+  if(m.canvasSummit!=null&&!body&&!lighting&&material&&o.mode===8&&
+     (o.opacity??1)===1&&o.revealZ==null&&eye[1]-m.canvasSummit>2000){
+   // Maximum possible descent per unit of camera depth, at a corner
+   // of the viewport. No visible piece can be nearer than this bound.
+   const descent=(Math.abs(matrix[0][1])*this.lens[0]+Math.abs(matrix[1][1])*this.lens[1]-matrix[2][1])/scale[1]**2;
+   if(descent>0){
+    const nearest=(eye[1]-m.canvasSummit)/descent;
+    const key=[w,h,sx,sy,...matrix.flat(),...light,...(fog||[])].join(',');
+    const view={mesh:m,material,offset,nearest,w,h,sx,sy,key,visibility};
+    const target=canvasWallView(this.wallView,view);
+    // On turns or at cruise speed, draw directly. Only allocate a
+    // separate pass when successive frames can actually share it.
+    if(canvasWallView(this.lastWallPose,view))wall=view;
+    this.lastWallPose=view;
+    if(target){ctx.drawImage(this.wallView.image,...target);return false}
+   }
+  }
   // A long, oblique wall can hide its own glazing when sorted by face
   // centres. Keep the normal scene order and depth-test just this hull.
   if(m.canvasDepth&&extent>=50&&!body&&!lighting&&(o.opacity??1)===1&&o.revealZ==null){
    const ratio=Math.min(1,1440/w,900/h),tw=Math.round(w*ratio),th=Math.round(h*ratio);
    if(!this.hullRaster||this.hullRaster.width!==tw||this.hullRaster.height!==th)this.hullRaster=new DeckRaster(tw,th);
-   this.hullRaster.drawSolid(this,o,light,haze,extent,offset);
-   return false;
+   this.hullRaster.drawSolid(this,o,light,haze,extent,offset,assembly,lamp);
+   return !!assembly;
   }
-  let tile=null,left=0,top=0,side=0,views=null,picture=null;
+  if(assembly)return false;
+  let tile=null,left=0,top=0,side=0,views=null,picture=null,viewKey=obj;
   // The second pass of a body only reaches meshes that are painted directly.
   if(body?.phase!==2&&o.mode!==15&&o.revealZ==null&&extent<50&&m.p.length>=540){
    const px=w*.5+sx*offset[0]/depth,py=h*.5-sy*offset[1]/depth;
@@ -2071,13 +2383,27 @@ class SpaceRenderer{
    const owner=o.owner||obj;this.canvasMeshViews??=new WeakMap();
    views=this.canvasMeshViews.get(owner);
    if(!views){views=new Map();this.canvasMeshViews.set(owner,views)}
+   // Four doors share a mesh but face different ways. Give repeated
+   // parts of one body independent pictures so they don't evict one
+   // another every frame. Depth order can change, so the usual pose,
+   // lighting and footprint tests still apply to every slot.
+   if(body){
+    const counts=body.viewCounts??=new Map(),slot=counts.get(obj)||0;
+    counts.set(obj,slot+1);
+    if(slot>0&&slot<8){
+     const slots=this.canvasViewSlots??=new WeakMap();
+     let keys=slots.get(obj);
+     if(!keys){keys=[];slots.set(obj,keys)}
+     viewKey=keys[slot]??={};
+    }
+   }
    const factor=obj.radius*focal/depth;
    const shape=matrix.flat().map(v=>v*factor);
    shape.push(extent*offset[0]/depth,extent*offset[1]/depth);
    const direction=V.unit(eye);
    const beam=lighting?[...lighting.rays.flatMap((ray,i)=>[...sourceAxes[i],...ray.rgb]),...lighting.ambient,lighting.weight??1]:basis.map(axis=>V.dot(axis,lamp));
    const tint=o.mode+'/'+o.color+'/'+(fog?this.fog.color:'')+'/'+!!material+'/'+(o.finish||'')+'/'+!!lighting;
-   const cached=views.get(obj);
+   const cached=views.get(viewKey);
    const footprint=canvasFootprint(matrix,offset,sx,sy,obj.radius);
    // Even a tiny target must reveal the correct face as it turns.
    if(cached&&cached.tint===tint&&Math.abs(cached.visibility-visibility)<.004&&
@@ -2092,9 +2418,9 @@ class SpaceRenderer{
     }
    }
    const pad=Math.ceil(extent)+2;left=Math.floor(px)-pad;top=Math.floor(py)-pad;side=2*pad+2;
-   // A single rotating rock can repaint its own tile. Joined parts may
-   // still have a pending draw, so they always get a fresh surface.
-   tile=!body&&o.mode===3&&cached?.tile?.width===side?cached.tile:orbitalTile(side,side);
+   // The current picture can still be waiting in a joined body's draw
+   // list. Take only surfaces retired after their final draw.
+   tile=this.retiredTiles?.get(side)?.pop()??orbitalTile(side,side);
    picture={dx:left-px,dy:top-py,visibility,shape,beam,tint,footprint,direction};
   }
   // A mesh that shares its body with others is painted with them: the first
@@ -2111,8 +2437,15 @@ class SpaceRenderer{
   const {xy,first,size,depth:depths,ink,textureAt,shade,styles,part}=faces;
   const ox=offset[0],oy=offset[1],oz=offset[2],[m00,m01,m02]=matrix[0],[m10,m11,m12]=matrix[1],[m20,m21,m22]=matrix[2];
   const halfW=w*.5,halfH=h*.5,inspection=(o.mode===22||o.mode===23)?.20+.42/(1+fogDistance*fogDistance*.00008):0;
+  // For a distant opaque hull entirely ahead of the near plane the patch
+  // renderer samples a fixed grid. Only skip work once the first 32 faces
+  // have guaranteed the patch path. Small meshes still use native paths.
+  const sampledTile=tile&&!material&&!ring&&depth-bound>near&&typeof ImageData!=='undefined';
   let total=joined?body.total:0,at=joined?body.at:0,positive=joined?body.positive:true;
-  for(let i=0,j=0;i<p.length;i+=9,j+=faceStride){
+  if(o.mode===0&&!material&&!lighting&&!reveal&&!o.bellSkips&&!this.apronProbe&&depth-bound>near){
+   const end=projectCanvasMetal(o,facing,faceStride,eye,matrix,offset,light,sx,sy,w,h,tile,sampledTile,slot,fog,visibility,total,at);
+   at+=6*(end-total);total=end;
+  }else for(let i=0,j=0;i<p.length;i+=9,j+=faceStride){
    if(!ring&&facing[j]*(eye[0]-p[i])+facing[j+1]*(eye[1]-p[i+1])+facing[j+2]*(eye[2]-p[i+2])<0)continue;
    const nx=cliff?n[i]+n[i+3]+n[i+6]:n[i],ny=cliff?n[i+1]+n[i+4]+n[i+7]:n[i+1],nz=cliff?n[i+2]+n[i+5]+n[i+8]:n[i+2];
    let x=p[i],y=p[i+1],z=p[i+2];
@@ -2127,6 +2460,7 @@ class SpaceRenderer{
     // Whole triangle ahead of the near plane: project without building a polygon.
     const x0=halfW+ax*sx/az,y0=halfH-ay*sy/az,x1=halfW+bx*sx/bz,y1=halfH-by*sy/bz,x2=halfW+cx*sx/cz,y2=halfH-cy*sy/cz;
     minX=Math.min(x0,x1,x2);maxX=Math.max(x0,x1,x2);minY=Math.min(y0,y1,y2);maxY=Math.max(y0,y1,y2);
+    if(sampledTile&&total>=32&&CanvasPatches.missesSamples(minX,maxX,minY,maxY))continue;
     if(!tile&&(maxX<0||minX>w||maxY<0||minY>h))continue;
     xy[at]=x0;xy[at+1]=y0;xy[at+2]=x1;xy[at+3]=y1;xy[at+4]=x2;xy[at+5]=y2;
     depth=(az+bz+cz)/3;clear=az>near+.01&&bz>near+.01&&cz>near+.01;
@@ -2187,10 +2521,13 @@ class SpaceRenderer{
     redLight*=shade;greenLight*=shade;blueLight*=shade;
    }
    let red=clamp((tint?tint[0]:c[i])*redLight,0,1),green=clamp((tint?tint[1]:c[i+1])*greenLight,0,1),blue=clamp((tint?tint[2]:c[i+2])*blueLight,0,1);
-   if(this.apronProbe&&o.mode===0&&m.e[i/3]===-1){
-    const localNormal=[0,1,2].map(k=>(n[i+k]+n[i+3+k]+n[i+6+k])/scale[k]);
+   if(this.apronProbe&&o.mode===0&&(m.e[i/3]===-1||m.e[i/3]===-1.25)){
+    // Capture the offset only for reflective glass. Capturing the loop
+    // counter in either callback creates a scope for every triangle.
+    const start=i;
+    const localNormal=[0,1,2].map(k=>(n[start+k]+n[start+3+k]+n[start+6+k])/scale[k]);
     const normal=worldWeaponAxis(localNormal,basis);
-    const center=[0,1,2].map(k=>scale[k]*(p[i+k]+p[i+3+k]+p[i+6+k])/3);
+    const center=[0,1,2].map(k=>scale[k]*(p[start+k]+p[start+3+k]+p[start+6+k])/3);
     const view=V.unit(V.sub(this.cam.eye,mountToWorld(center,pos,basis,1))),nv=clamp(V.dot(view,normal),0,1);
     const ray=V.sub(V.mul(normal,2*nv),view),probe=this.apronProbe;
     const u=Math.atan2(ray[0],ray[2])/(Math.PI*2)+.5,v=.5-Math.asin(clamp(ray[1],-1,1))/Math.PI;
@@ -2253,6 +2590,22 @@ class SpaceRenderer{
     CanvasPatches.rockTexture(material):null;
    body.parts.push({material,uv,haze,pointFog:chamber&&fog,rockTile});return false;
   }
+  if(wall){
+   const prev=this.wallView;
+   if(prev?.w===w&&prev.h===h)wall.image=prev.image;
+   else{
+    wall.image=document.createElement('canvas');
+    wall.image.width=w;wall.image.height=h;
+   }
+   // This is a write-only pattern layer. Forcing CPU readback here
+   // stalls on each accelerated texture used by the tiled surface.
+   const layer=wall.image.getContext('2d');
+   layer.clearRect(0,0,w,h);
+   this.paintCanvasFaces(layer,total,sortCanvasFaces(total,positive),[{material,uv,haze}],null);
+   this.wallView=wall;
+   ctx.drawImage(wall.image,0,0);
+   return false;
+  }
   const paint=tile?tile.getContext('2d',{willReadFrequently:true}):ctx;
   const order=sortCanvasFaces(total,positive);
   // The same four-sample raster works for distant metalwork with opaque
@@ -2261,7 +2614,6 @@ class SpaceRenderer{
   if(patch)for(let i=0;i<total;i++)if(size[i]!==3||ink[i]<0||textureAt[i]>=0){patch=false;break}
   if(patch){
    (this.patches??=new CanvasPatches()).paint(paint,order,0,total,left,top,side,side,true);
-   if(!body)picture.tile=tile;
   }else if(!tile&&o.mode===17&&total>=1500&&typeof ImageData!=='undefined'&&
     (this.patches??=new CanvasPatches()).opaque(paint,order,0,total)===total){
    // Distant trusses can otherwise require thousands of path fills per frame.
@@ -2271,13 +2623,23 @@ class SpaceRenderer{
    this.paintCanvasFaces(paint,total,order,[{material,uv,haze,pointFog:chamber&&fog}],null);
   }
   if(tile){
-   picture.image=picture.tile||tile.transferToImageBitmap?.()||tile;
+   picture.image=tile;
    // Two fittings of one body can share a mesh and so a picture slot: a
    // replaced picture may still be waiting in the body's list to be drawn.
-   const old=views.get(obj);if(body&&old)body.stale.push(old.image);else old?.image.close?.();views.set(obj,picture);
+   const old=views.get(viewKey);
+   if(old){if(body)body.stale.push(old.image);else this.retireCanvasTile(old.image)}
+   views.set(viewKey,picture);
    if(body)body.pictures.push([picture.image,left,top,depth]);else ctx.drawImage(picture.image,left,top);
   }
   return false;
+ }
+ retireCanvasTile(tile){
+  // Squares range from 6 to 106 pixels. Limit each size to 24 tiles
+  // and 64k pixels, regardless of the number of ships in a formation.
+  const pools=this.retiredTiles??=new Map(),side=tile.width;
+  if(!pools.has(side))pools.set(side,[]);
+  const pool=pools.get(side);
+  if(pool.length<24&&(pool.length+1)*side*side<=65536)pool.push(tile);
  }
  paintCanvasFaces(paint,total,order,parts,pictures){
   const {xy,first,size,ink,textureAt,shade,styles,part}=canvasFaces;
@@ -2312,6 +2674,11 @@ class SpaceRenderer{
  // far-to-near list. A fitting small enough for a cached picture joins the
  // list as a single item at its own depth.
  drawCanvasBody(members){
+  // A transport's fittings must share the door skins' depth test. Drawing
+  // the emblem or equipment separately would show the far side through it.
+  const hull=members.find(o=>o.obj?.m.canvasAssembly);
+  if(hull&&members.every(o=>o.obj&&!o.lights&&o.revealZ==null&&(o.opacity??1)===1)
+     &&this.drawCanvasMesh(hull,null,members))return;
   const body={phase:1,total:0,at:0,positive:true,pictures:[],parts:[],stale:[]},direct=[];let count=0;
   for(const o of members){
    if(o.card)body.pictures.push(o);
@@ -2326,7 +2693,7 @@ class SpaceRenderer{
    faces.first[total]=i;faces.size[total]=0;faces.depth[total]=depth;if(!(depth>0))positive=false;total++;
   }
   this.paintCanvasFaces(this.ctx,total,sortCanvasFaces(total,positive),body.parts,body.pictures);
-  for(const image of body.stale)image.close?.();
+  for(const image of body.stale)this.retireCanvasTile(image);
  }
  // Meshes queued for one world object and centred inside its largest mesh are
  // painted together, at that mesh's place in the far-to-near order.
@@ -2405,6 +2772,7 @@ class SpaceRenderer{
   g.restore();
  }
  finish(opaqueDeck=false){const gl=this.gl;
+ if(!gl)this.canvasDrawn=true;
  if(!gl&&opaqueDeck){
   const maxWidth=this.cam.closeupDetail?1920:960,maxHeight=this.cam.closeupDetail?1080:720;
   const ratio=this.cam.closeupDetail&&(this.nativePixels||this.displayCloseup)?1:Math.min(1,maxWidth/this.canvas.width,maxHeight/this.canvas.height);

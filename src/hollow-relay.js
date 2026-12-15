@@ -10,12 +10,17 @@ const hollowLanes=[
  {from:'Freeport 6',to:'Nago Station',rings:[[1149,25498],[7832,22094],[14516,18691],[21199,15288]]},
  {from:'Nago Station',to:'gate:Kyushu',rings:[[23476,12979],[25567,5776],[27658,-1426],[29749,-8629],[31840,-15832]]}
 ];
+const hollowChannels={
+ water:{receiver:'Shinkaku Station',fleet:'juniperWorks',label:'Juniper',side:-1,
+  lights:[[-21806,0,262],[-23152,0,-2419],[-24498,0,-5100],[-25844,0,-7781],[-27190,0,-10462]]},
+ carbon:{receiver:'Nago Station',fleet:'carbonWorks',label:'Carbon works',side:1,
+  lights:[[22584,16,13477],[21685,48,10615],[20786,80,7753],[19887,111,4891],[18988,143,2029]]}
+};
 function placeHollowSurvey(){
  placeSurveyPorts(hollowPorts);
  Object.assign(laneRoutePort('Shinkaku Station'),{hollowRelay:true,r:125});
- const lamps=[['Juniper',[[-21806,0,262],[-23152,0,-2419],[-24498,0,-5100],[-25844,0,-7781],[-27190,0,-10462]]],
-  ['Carbon works',[[22584,16,13477],[21685,48,10615],[20786,80,7753],[19887,111,4891],[18988,143,2029]]]];
- for(const [channel,lights] of lamps)for(const [i,pos] of lights.entries()){
+ if(p.hollowSurvey>=2)Object.assign(laneRoutePort('Nago Station'),{model:6,scale:51,r:130});
+ for(const {label:channel,lights} of Object.values(hollowChannels))for(const [i,pos] of lights.entries()){
   add('waypoint',channel+' mining channel light '+(i+1),pos,{channelLamp:true,oreAid:true,scale:9,r:18});
  }
 }

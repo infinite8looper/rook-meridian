@@ -2,6 +2,25 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('lateral handles bracket the drift meter and read velocity along the banked pilot axis',()=>{
+ const {run}=game();
+ run(`flight.direction=V.basis(.4,.7,1.3);
+ flight.vel=V.add(V.mul(flight.direction[0],-51),V.mul(flight.direction[2],328));`);
+ const html=run("consoleMarkup('Helm')");
+ assert.match(html,/flighthold:KeyA.*lateral-display.*flighthold:KeyD/);
+ assert.equal(html.match(/flighthold:Key[AD]/g).length,2);
+ assert.equal(run('lateralReading(null).value'),'← 51 M/S');
+ run('flight.vel=V.mul(flight.direction[0],17)');
+ assert.equal(run('lateralReading(null).value'),'→ 17 M/S');
+});
+
+test('the short windshield can carry a full echo above the sight with the lower glass blocked',()=>{
+ const {run}=game();
+ const slot=run(`echoCaptionSlot(667,375,102,(x,y,half,tall)=>
+  y+tall<75&&x-half>12&&x+half<655,[{x:333,y:26,half:40}])`);
+ assert.ok(slot&&slot.y<66&&Math.abs(slot.x-333)>142);
+});
+
 test('Backspace closes each open panel and reopens both from folded flight',()=>{
  const {run}=game();
  run("const berth=world.find(e=>e.kind==='station');focusId=berth.id;maneuver('goto',berth);flight.showSchematic=true;flight.weaponPanel=true");
@@ -268,4 +287,24 @@ test('the exposure warning avoids the selected hull, sight and solid cockpit fra
  assert.ok(run('left[0]<400&&right[0]>600&&left[1]===right[1]'));
  assert.ok(run('narrow[0]===500&&Math.abs(narrow[1]-300)>25'));
  assert.ok(run('place(lock,()=>false).join()==="500,300"'));
+});
+
+test('a banked coast shows transverse drift separately from signed axial speed and yields to powered flight',()=>{
+ const {run}=game();
+ run(`const axes=flight.direction=V.basis(.4,.9,1.2);
+  flight.engineKill=true;
+  flight.vel=V.add(V.mul(axes[0],-115),V.mul(axes[2],-16.5));
+  const marks=[],glass=new Proxy({fillText:text=>marks.push(text)},{get:(o,k)=>o[k]??(()=>{})});
+  drawFlightInstruments(1440,900,glass);`);
+ assert.equal(run("pilotSpeedReading()"),-16);
+ assert.equal(run('pilotDriftReading()'),'← 115 m/s');
+ assert.ok(run("marks.includes('AXIAL -16 m/s')&&marks.includes('DRIFT ← 115 m/s')"));
+ run("flight.vel=V.add(V.mul(axes[0],30),V.mul(axes[1],30))");
+ assert.equal(run('pilotSpeedReading()'),0);
+ assert.match(run('flightDriveStatus()'),/ENGINE KILL · ↗ 42 m\/s/);
+ run('flight.vel=V.mul(axes[1],-62)');
+ assert.equal(run('pilotDriftReading()'),'↓ 62 m/s');
+ run('flight.boost=true');assert.equal(run('pilotDriftReading()'),'');
+ run('flight.boost=false;adjustPilotThrottle(.75);marks.length=0;drawFlightInstruments(1440,900,glass)');
+ assert.ok(run("!pilotDriftReading()&&marks.includes('THR 75%')&&!flightDriveStatus().includes('↓')"));
 });

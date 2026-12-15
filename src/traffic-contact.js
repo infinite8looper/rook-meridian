@@ -1,4 +1,46 @@
 'use strict';
+// The field streamer appends hundreds of fixed rocks to the flight scene.
+// Keep the flight order intact for ties. Only the ordinary static fragments
+// are partitioned here. Gas pockets, drifting stones and wrecks stay live.
+let flightIndex=null;
+function flightSceneIndex(){
+ if(world.length<96){flightIndex=null;return null}
+ if(flightIndex?.scene===world&&flightIndex.count===world.length)return flightIndex;
+ const actors=[],groups=[];
+ let group;
+ for(const e of world){
+  if(e.kind!=='rock'||!e.outerRockCell||!e.fieldRock){
+   actors.push(e);group=null;continue;
+  }
+  if(!group||group.rocks.length>=12){
+   group={at:actors.length,rocks:[],min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
+   groups.push(group);
+  }
+  group.rocks.push(e);
+  const extent=Math.max(e.r,4*e.scale);
+  for(let i=0;i<3;i++){
+   group.min[i]=Math.min(group.min[i],e.pos[i]-extent);
+   group.max[i]=Math.max(group.max[i],e.pos[i]+extent);
+  }
+ }
+ return flightIndex={scene:world,count:world.length,actors:groups.length?actors:world,groups};
+}
+function flightActors(){return flightSceneIndex()?.actors||world}
+function nearbyFlightScene(pos,reach){
+ const scene=flightSceneIndex();
+ if(!scene?.groups.length)return world;
+ let results=null,cursor=0;
+ const [x,y,z]=pos;
+ for(const {min,max,at,rocks} of scene.groups){
+  if(x+reach<min[0]||x-reach>max[0]||y+reach<min[1]||y-reach>max[1]||z+reach<min[2]||z-reach>max[2])continue;
+  results??=[];
+  while(cursor<at)results.push(scene.actors[cursor++]);
+  for(const rock of rocks)results.push(rock);
+ }
+ if(!results)return scene.actors;
+ while(cursor<scene.actors.length)results.push(scene.actors[cursor++]);
+ return results;
+}
 function isFlightVessel(e){
  return !e.dead&&!e.docked&&!e.structure&&!e.spherePart&&!e.lairCell&&!e.rescueDish&&
   !e.depot&&!e.yardBattery&&e.archFeed===undefined&&e.wagerPlatform===undefined&&
@@ -76,7 +118,7 @@ function inverseTrafficMass(e){
  if(e.cruiserFragment)return 1/e.cruiserFragment.mass;
  if(e===flight)return 1/ship().hull;
  if(onTrafficTrack(e))return 0;
- const rating=U.ships[e.hullIndex??e.model]?.hull||100;
+ const rating=npcHullSpec(e)?.hull||hullForModel(e.model)?.hull||100;
  return 1/(rating*(e.scale/pilotHullScale)**3);
 }
 function onTrafficTrack(e){return e.foundryWreck||e.mission||e.npcPort||e.npcLane||e.claimVisit||e.asterVisit&&['approach','service','release'].includes(e.asterVisit.phase)}
@@ -126,7 +168,7 @@ function resolveMovingTraffic(records,playerFrom,dt){
   else{flight.vel=V.sub(initial,otherVelocity);resolveHullImpact(start,V.unit(V.sub(end,start)),hit);flight.vel=V.add(flight.vel,otherVelocity)}
   shareTrafficImpulse(flight,e,V.sub(flight.pos,end),V.sub(flight.vel,initial),hit.normal);
   sweepFlightSolids(end,flight.pos);flight.speed=V.len(flight.vel);
-  if(e.trialRival)interruptBoardTrial(p.mission?.trial?.variant===hollisHeatIndex?'Contact with Hollis':'Contact with Sayer');
+  if(e.trialRival)interruptBoardTrial(isWagerTrial(p.mission?.trial)?'Contact with Hollis':'Contact with Sayer');
  }
  // Retain authored rendezvous between two scripted ships. Civilian traffic
  // still yields to them and to a ship that holds a port clearance.
@@ -161,7 +203,8 @@ function trafficConflict(e,pilot,course,speed,horizon,held=false,margin=8){
  // A wingmate turns with its leader. Projecting an instant change of
  // heading for just the leader can put the same wing across every new
  // course. Check actual relative motion while the slot is tracking.
- const wing=pilot===flight&&e.slotLeader==='pilot'&&simTime-e.slotTime<.15;
+ const wing=simTime-e.slotTime<.15&&(pilot===flight?e.slotLeader==='pilot':
+  pilot.saffronPatrol&&pilot.id!=null&&e.slotLeader===pilot.id&&pilot.patrolGroup===e.patrolGroup);
  const velocity=e.vel||[0,0,0],closing=V.sub(wing?pilot.vel:V.mul(course,speed),velocity),rate=V.dot(closing,closing);
  if(rate<1)return null;
  const radius=trafficClearance(e)+trafficClearance(pilot)+margin;
@@ -183,7 +226,7 @@ function trafficClearance(e){return e===flight?pilotModelRadius():Math.max(e.r||
 // A repaired lane can catch up to a pilot still coasting inside its bore.
 // Uncouple the rider before contact while it can still steer around the pilot.
 function laneBlockedByPilot(e,pose,dt){
- if(transit||warp||mode!=='flight'||dt<=0)return false;
+ if(e.dispatchLag!=null||transit||warp||mode!=='flight'||dt<=0)return false;
  const travel=dist(e.pos,pose.pos);
  if(travel<=160*dt)return false; // ordinary capture and release speeds
  const lane=e.npcLane,look=Math.min(.35,lane.duration-lane.age);
@@ -227,8 +270,8 @@ function civilianTrafficCourse(ship,course,speed,distance){
   if(conflict.yield&&e.kind==='traffic'&&e.routeDestination&&!onTrafficTrack(e)&&ship.id<e.id)return;
   first=conflict;other=key;
  }
- if(!transit&&!flight.sequence)consider(flight,'pilot');
- for(const e of world)if(e!==ship&&isFlightVessel(e))consider(e,e.id);
+ if(ship.dispatchLag==null&&!transit&&!flight.sequence)consider(flight,'pilot');
+ for(const e of flightActors())if(e!==ship&&isFlightVessel(e))consider(e,e.id);
  if(!first)return null;
  if(first.yield){ship.trafficHold=other;return course;}
  const right=V.unit(V.cross(Math.abs(course[1])>.95?[0,0,1]:[0,1,0],course));

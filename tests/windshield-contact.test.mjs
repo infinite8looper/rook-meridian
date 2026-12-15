@@ -96,3 +96,27 @@ test('the tracked ship leaves no old wire or duplicate caption in a slow scan',(
  assert.ok(run('trace({only:picked}).strokes.length===0'));
  assert.ok(run('focusId=null;projectorTrackedHull(names)===null'));
 });
+
+test('the first sweep fits one visible hull at a time and stamps the same captions without wire strokes',()=>{
+ const {run}=game();
+ run(`flight.pos=[0,0,0];renderer.cam={eye:flight.pos,basis:V.basis()};renderer.lens=[1,1];renderer.project=SpaceRenderer.prototype.project;
+ const fleet=[[-50,0,-200],[0,20,200],[40,-50,200]].map((pos,i)=>add('traffic','Packet '+i,pos,{mission:true,r:10,model:7,scale:4}));
+ world=fleet;focusId=fleet[1].id;objectiveId=null;
+ const shapes=fleet.map(()=>({mesh:{p:[0,0,-1,1,0,1,0,1,1]},basis:V.basis(),radius:10,scale:[4,4,4]}));
+ renderer.projectorContacts=new Map(fleet.map((e,i)=>[e,shapes[i]]));
+ const prepared=()=>shapes.map(s=>Number(projectorHullSections.has(s.mesh))).join('');
+ const shot=captionsOnly=>{
+  const text=[],lines=[],make=log=>new Proxy({
+   measureText:()=>({width:85}),fillText:value=>text.push(value),stroke:()=>log.push('stroke'),strokeRect:()=>log.push('rect')
+  },{get:(o,k)=>o[k]??(()=>{})});
+  drawProjectorContacts(make(lines),800,600,()=>1,{contact:q=>[q.x*800,q.y*600]},make([]),new Set(),null,{captionsOnly});
+  return [text.join('|'),lines.length];
+ };
+ prepareNextProjectorHull(800,600)`);
+ assert.equal(run('prepared()'),'010');
+ assert.equal(run('prepareNextProjectorHull(800,600);prepared()'),'011');
+ assert.ok(run('shapes.every(s=>!s.rows)'));
+ run('const labels=shot(true),complete=shot(false)');
+ assert.match(run('labels[0]'),/Packet 1/);
+ assert.ok(run('labels[0]===complete[0]&&!labels[1]&&complete[1]>0'));
+});

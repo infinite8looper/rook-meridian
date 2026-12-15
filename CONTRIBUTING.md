@@ -18,6 +18,8 @@ npm test
 npm run build
 ```
 
+For repeated local checks, use `npm run build:verify`. It builds the complete game, leaves `dist/` alone and removes its own temporary directory on success or failure. When you need a playable copy, run `node scripts/build.mjs --output "$site"` directly in an empty review directory. Keep any pilots, logs or recordings you want to retain outside temporary builds.
+
 The full test command uses two Node workers, the same allowance as the Pages validator. For a focused check, run a topic file directly, for example `node --test --test-name-pattern='every charted planet' tests/game-orbits-flight.test.mjs`. The two complete campaign walkthroughs live in `tests/game-campaign-walkthrough.test.mjs`, which also supplies the chapter seed tool. New simulation tests can go in the corresponding topic file or a separate focused suite.
 
 ## Starting points for a contribution
@@ -39,6 +41,10 @@ These prompts can serve as briefs for a human contributor or a coding assistant.
 - **New location.** “Add a refinery moon with an inhabited docking gallery. Give its inbound ring a clear approach, show local traffic through the windows, and add a notebook entry when the pilot actually finds it. Test arrival and departure from both camera views.”
 
 In the pull request, describe what a pilot can do, how another person can reach it, and what you verified. Include before-and-after captures for visible changes. Keep asset source or generation details with new media. The repository includes its [MIT license](LICENSE) and separate [font notices](assets/FONT-LICENSES.txt).
+
+## Check publishing size
+
+The Pages workflow reports file sizes after assembling the freshly recorded previews. On the next successful deployment, `site-size.txt` at the root of the published site will show the source revision, total size, free space and a breakdown by asset type. Compare the revision with `previews/captures.json` before using those numbers to plan a move. The publishing step rejects a staging directory containing private review pilots. It warns at 900 MB to leave room for changing video sizes under [GitHub’s 1 GB site limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Run `node scripts/pages-size.mjs <site-directory>` against a clean staging directory. The report also shows how much space the game uses without captures and how much would stay on Pages if only the preview videos moved. A game-only build omits the generated media. A development directory containing local review files will count those too.
 
 ## Capture the published game previews
 

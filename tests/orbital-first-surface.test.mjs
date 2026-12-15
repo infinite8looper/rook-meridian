@@ -60,3 +60,23 @@ test('the ordinary sun illuminates Canvas geography and leaves the night side at
  })()`);
  assert.deepEqual([...values],[255,28]);
 });
+
+test('a distant rear view keeps the named map and cloud layer without making mirrored close-up tiles',()=>{
+ const {run}=game();
+ run(`
+  const paints=[],r={ctx:{save(){},restore(){}},canvas:{width:300,height:240},cam:{eye:[0,0,0]},project:()=>({z:-1,x:0,y:0})};
+  Art.opacity=()=>1;
+  orbitalPaint=(renderer,path,mirror)=>{paints.push([path,mirror]);return {}};
+  orbitalRidgePaint=()=>[];
+  function surface(kind,range){
+   paints.length=0;
+   const texture=planetSurfacePath({name:'Lookout',texture:kind},'Test'),mat=orbitalMaterials[texture];
+   drawCanvasPlanetSurface(r,{texture,pos:[0,0,range],scale:[100,100,100],basis:V.basis(0,0,0)});
+   return [paints.some(([path])=>path===texture),paints.some(([path])=>path===mat[2]),paints.filter(([,mirror])=>mirror).length].join();
+  }
+ `);
+ for(const kind of ['ice','terran']){
+  assert.equal(run(`surface('${kind}',265)`),'true,true,0');
+  assert.equal(run(`surface('${kind}',250)`),'true,true,'+(kind==='ice'?1:2));
+ }
+});

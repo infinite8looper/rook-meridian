@@ -40,20 +40,47 @@ function laneCorridor(from,to,clearance=140){
  }
  return null;
 }
-function setupAuthoredLanes(){
+// Three separate freight platforms around the Four Winds exchange. The
+// Lens Reach and Aster lines skirt opposite sides of Ember Landing. Keep
+// traffic clear of the station berth and release it short of gate control.
+function fourWindsLanes(){
+ if(p.system!=='Shikoku'||!independentPassageFlight())return;
+ const from='Deshima Station',hub=laneRoutePort(from);
+ if(!hub)return;
+ const lanes=[];
+ for(const [name,dx,dz] of [['Galileo',1650,270],['Kepler',-640,930],['New Tokyo',-480,-405]]){
+  const to='gate:'+name,gate=laneRoutePort(to);
+  if(!gate?.builtGate)continue;
+  const start=[hub.pos[0]+dx,0,hub.pos[2]+dz],length=dist(start,gate.pos)-1800;
+  if(length<7500)continue;
+  const step=V.mul(V.unit(V.sub(gate.pos,start)),length);
+  const spans=Math.ceil(length/7500),rings=[];
+  for(let i=0;i<=spans;i++){
+   const [x,,z]=V.add(start,V.mul(step,i/spans));
+   rings.push([x,z]);
+  }
+  lanes.push({from,to,rings});
+ }
+ return lanes.length?lanes:null;
+}
+function setupAuthoredLanes(restore,arrival){
  if(surveyedSilentArch())return;
  const native=chartedOuterWrecks()&&(chartedVeil19Clouds()?veil19MinerRoute:nativeWreckCharts[p.system]?.lanes);
  const texas=p.system==='Texas'&&p.texasLaneSurvey,verdant=chartedIronmereCarbon()&&p.ironmereWaterSurvey;
- const survey=native||(verdant?(p.ironmereLaneTrafficSurvey?ironmereFreightLanes:[verdantIceLane]):texas?texasLanes:chartedWalker()?walkerLanes:chartedTidehaven()?tidehavenLanes:chartedForge()?forgeLanes:chartedEisenmark()?eisenmarkLanes:chartedVeil()?veilLanes:chartedHeartwater()?heartwaterLanes:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinLanes:p.system==='Kyushu'&&p.azureSurvey?azureLanes:p.system==='Tau-29'&&p.hollowSurvey?hollowLanes:p.system==='Tau-31'&&p.cedarSurvey?cedarLanes:p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null);
- const routes=survey?survey.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
+ const survey=native||fourWindsLanes()||(verdant?(p.ironmereLaneTrafficSurvey?ironmereFreightLanes:[verdantIceLane]):texas?texasLanes:chartedWalker()?walkerLanes:chartedTidehaven()?tidehavenLanes:chartedForge()?forgeLanes:chartedEisenmark()?eisenmarkLanes:chartedVeil()?veilLanes:chartedHeartwater()?heartwaterLanes:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinLanes:p.system==='Kyushu'&&p.azureSurvey?azureLanes:p.system==='Tau-29'&&p.hollowSurvey?hollowLanes:p.system==='Tau-31'&&p.cedarSurvey?cedarLanes:p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null);
+ let routes=survey?survey.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
+ const express=glassHarborLane(restore,arrival);
+ if(express)routes=[...routes,[express.from,express.to]];
  if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target;
-  const chart=survey?.find(lane=>lane.from===source&&lane.to===target);
+  const chart=express?.to===target?express:survey?.find(lane=>lane.from===source&&lane.to===target);
   const rings=chart?chart.rings.map(([x,z])=>native?nativeWreckPoint(p.system,[x,0,z]):[x,0,z]):null;
   // The Foundry freight line carries three transports abreast with a pilot
   // riding on the outside wing. Leave room at the terminal to assemble.
   const freightLine=source==='Fort Bush'&&target==='Pittsburgh'&&!(p.mission?.foundryRevision<4);
-  const scale=texas||verdant?250:freightLine?66:16,radius=texas||verdant?85:freightLine?148:42;
+  // Greyhaven takes an escorted transporter and up to three watches.
+  // Changing the steelwork does not extend the coupling trigger.
+  const scale=texas||verdant?250:freightLine?66:survey===greyhavenLanes?44:16,radius=texas||verdant?85:freightLine?148:42;
   const grid=rings?[rings[0],rings.at(-1)]:copperRoadPath(source,target)||juniperLanePath(routeName)||redMesaLanePath(routeName),path=grid||laneCorridor(from,to,freightLine?640:140);if(!path)continue;
   // The Foundry run has a relay where the convoy can be forced out and
   // couple to the downstream section after the ring comes back online.

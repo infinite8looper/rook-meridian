@@ -324,11 +324,12 @@ function holdFieldPassage(s,hole){
  if(!r.waiting){r.waiting=true;notify('Holding at the Drift-23 hole for Shear’s flight');save()}
  return true;
 }
-function saveFieldHelm(r){
- if(mode!=='flight'||transit)return;
+function saveFieldHelm(r,includeMenu=false){
+ if(transit||mode!=='flight'&&!(includeMenu&&mode==='menu'&&!p.port))return;
  const auto=getE(flight.auto);
  r.helm={role:auto?.expeditionRole,mark:auto?.expeditionMark,buoy:auto?.forgeBuoy,light:auto?.forgeMark,portal:auto?.destination,portalKind:auto?.destination?auto.kind:null,lane:auto?.gridRings?escortLaneMarker(auto):null,port:auto?.kind==='planet'||auto?.kind==='station'?auto.name:null,mode:flight.autoMode,vel:flight.vel.slice(),throttle:flight.throttle,charge:flight.charge,cruise:flight.cruise};
  if(auto?.portalIndex!=null)r.helm.portalIndex=auto.portalIndex;
+ if(auto?.bellRole)r.helm.bellRole=auto.bellRole;
  if(auto?.lairCell)r.helm.lairCell=true;
  if(auto?.constructionFrame)r.helm.frame=auto.constructionFrame;
  if(p.mission?.yardPatients){
@@ -340,7 +341,7 @@ function saveFieldHelm(r){
 function resumeFieldHelm(r){
  const h=r.helm;if(!h)return;
  const pod=name=>world.find(q=>q.yardPatient===name&&q.yardTow&&!q.dead);
- const e=h.podCourse?pod(h.podCourse):h.frame?world.find(q=>q.constructionFrame===h.frame):
+ const e=h.bellRole?bellShip(h.bellRole):h.podCourse?pod(h.podCourse):h.frame?world.find(q=>q.constructionFrame===h.frame):
   h.lairCell?world.find(q=>q.lairCell&&!q.dead):h.role?expeditionShip(h.role):h.buoy?world.find(q=>q.forgeBuoy===h.buoy&&q.forgeMark===h.light):h.mark?world.find(q=>q.expeditionMark===h.mark):h.portal?(h.portalIndex!=null?world.find(q=>q.kind===h.portalKind&&q.destination===h.portal&&q.portalIndex===h.portalIndex):h.portalKind?expeditionPortal(h.portalKind,h.portal):krellPortal()):h.lane?resolveEscortLane(h.lane):h.port?laneRoutePort(h.port):null;
  if(e&&h.mode)maneuver(h.mode,e);
  // A pilot can select one suit while the helm is flying toward another.

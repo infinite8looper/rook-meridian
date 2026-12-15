@@ -1,37 +1,80 @@
 'use strict';
 // Cache a median-split tree over each rendered mesh. Rays and distances are in mesh space.
 const meshContactTrees=new WeakMap();
-function partitionMeshFaces(faces,start=0,end=faces.length){
- const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
- for(let i=start;i<end;i++){
-  const tri=faces[i];
-  for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],tri.lo[k]);hi[k]=Math.max(hi[k],tri.hi[k]);}
+// Many meshes are only queried near a few sockets. Keep offsets into the
+// immutable vertex list, unpacking (and reusing) just the leaves we visit.
+class ContactLeaf{
+ constructor(lo,hi,p,offsets){
+  this.lo=lo;this.hi=hi;this.p=p;this.offsets=offsets;
  }
- if(end-start<=14)return {lo,hi,faces:faces.slice(start,end)};
- const sizes=V.sub(hi,lo),axis=sizes.indexOf(Math.max(...sizes)),mid=(start+end)>>>1;
- // Find the median in place. Each child needs its half of the faces, in any order.
- let left=start,right=end-1;
- while(left<right){
-  const ref=faces[(left+right)>>>1],pivot=ref.lo[axis]+ref.hi[axis];let i=left,j=right;
-  while(i<=j){
-   while(faces[i].lo[axis]+faces[i].hi[axis]<pivot)i++;
-   while(faces[j].lo[axis]+faces[j].hi[axis]>pivot)j--;
-   if(i<=j){const swap=faces[i];faces[i++]=faces[j];faces[j--]=swap;}
+ get faces(){
+  if(!this.triangles){
+   const p=this.p;
+   this.triangles=Array.from(this.offsets,i=>{
+    const tri=[p.slice(i,i+3),p.slice(i+3,i+6),p.slice(i+6,i+9)];
+    tri.lo=tri[0].map((a,k)=>Math.min(a,tri[1][k],tri[2][k]));
+    tri.hi=tri[0].map((a,k)=>Math.max(a,tri[1][k],tri[2][k]));
+    return tri;
+   });
   }
-  if(mid<=j)right=j;else if(mid>=i)left=i;else break;
+  return this.triangles;
  }
- return {lo,hi,children:[partitionMeshFaces(faces,start,mid),partitionMeshFaces(faces,mid,end)]};
+}
+// Keep only a face index and the mesh's own vertices for cold regions.
+// A range or radius check should not build either half of the ship.
+// The two children own disjoint slices, so the order in which a pilot
+// visits them cannot change which triangle wins a tie.
+class ContactBranch{
+ constructor(lo,hi,p,order){
+  this.lo=lo;this.hi=hi;this.p=p;this.order=order;
+ }
+ get children(){
+  if(this.branches)return this.branches;
+  const {p,order,lo,hi}=this,sizes=V.sub(hi,lo),axis=sizes.indexOf(Math.max(...sizes)),mid=order.length>>>1;
+  const centres=new Float64Array(order.length);
+  const {min,max}=Math;
+  for(let i=0;i<order.length;i++){
+   const j=order[i]+axis,a=p[j],b=p[j+3],c=p[j+6];
+   centres[i]=min(a,b,c)+max(a,b,c);
+  }
+  let left=0,right=order.length-1;
+  while(left<right){
+   const pivot=centres[(left+right)>>>1];let i=left,j=right;
+   while(i<=j){
+    while(centres[i]<pivot)i++;
+    while(centres[j]>pivot)j--;
+    if(i<=j){
+     const face=order[i],centre=centres[i];
+     order[i]=order[j];centres[i++]=centres[j];
+     order[j]=face;centres[j--]=centre;
+    }
+   }
+   if(mid<=j)right=j;else if(mid>=i)left=i;else break;
+  }
+  this.branches=[partitionMeshFaces(p,order.subarray(0,mid)),partitionMeshFaces(p,order.subarray(mid))];
+  this.order=this.p=null;
+  return this.branches;
+ }
+}
+function partitionMeshFaces(p,order){
+ const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],{min,max}=Math;
+ for(let i=0;i<order.length;i++){
+  const at=order[i];
+  for(let k=0;k<3;k++){
+   const j=at+k,a=p[j],b=p[j+3],c=p[j+6];
+   lo[k]=min(lo[k],a,b,c);hi[k]=max(hi[k],a,b,c);
+  }
+ }
+ return order.length<=14?new ContactLeaf(lo,hi,p,order):new ContactBranch(lo,hi,p,order);
 }
 function contactTree(mesh){
  let tree=meshContactTrees.get(mesh);
  if(!tree){
-  const faces=[],p=mesh.p;
-  for(let i=0;i<p.length;i+=9){
-   const tri=[p.slice(i,i+3),p.slice(i+3,i+6),p.slice(i+6,i+9)];
-   tri.lo=tri[0].map((a,k)=>Math.min(a,tri[1][k],tri[2][k]));tri.hi=tri[0].map((a,k)=>Math.max(a,tri[1][k],tri[2][k]));
-   faces.push(tri);
-  }
-  tree=partitionMeshFaces(faces);tree.radius=Math.hypot(...tree.lo.map((v,i)=>Math.max(-v,tree.hi[i])));meshContactTrees.set(mesh,tree);
+  const p=mesh.p,order=new Uint32Array(p.length/9);
+  for(let i=0;i<order.length;i++)order[i]=i*9;
+  tree=partitionMeshFaces(p,order);
+  tree.radius=Math.hypot(...tree.lo.map((v,i)=>Math.max(-v,tree.hi[i])));
+  meshContactTrees.set(mesh,tree);
  }
  return tree;
 }
@@ -39,20 +82,32 @@ function loadingArmContact(e,against){
  return against(Landmarks.abandonedLoadingArm(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
 }
 function meshContact(mesh,origin,axis,limit=Infinity){
- const tree=contactTree(mesh);
+ const tree=contactTree(mesh),{min,max,abs}=Math;
+ const [dx,dy,dz]=axis;
  let best=limit,normal=null;
  function visit(node){
-  let near=0,far=best;for(let i=0;i<3;i++){
-   if(Math.abs(axis[i])<1e-9){if(origin[i]<node.lo[i]||origin[i]>node.hi[i])return;continue}
+  let near=0,far=best;
+  for(let i=0;i<3;i++){
+   if(abs(axis[i])<1e-9){if(origin[i]<node.lo[i]||origin[i]>node.hi[i])return;continue}
    const a=(node.lo[i]-origin[i])/axis[i],b=(node.hi[i]-origin[i])/axis[i];
-   near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));if(near>far)return;
+   near=max(near,min(a,b));far=min(far,max(a,b));if(near>far)return;
   }
-  if(node.children){for(const child of node.children)visit(child);return}
+  const children=node.children;
+  if(children){visit(children[0]);visit(children[1]);return}
+  // Möller–Trumbore, in the same order as the vector operations. Only
+  // allocate a normal on a hit. A single mounting probe can test thousands
+  // of triangles when the ray runs just above a riveted panel.
   for(const [a,b,c] of node.faces){
-   const ab=V.sub(b,a),ac=V.sub(c,a),h=V.cross(axis,ac),det=V.dot(ab,h);if(Math.abs(det)<1e-8)continue;
-   const q=V.sub(origin,a),u=V.dot(q,h)/det;if(u< -1e-9||u>1+1e-9)continue;
-   const cross=V.cross(q,ab),v=V.dot(axis,cross)/det;if(v< -1e-9||v+u>1+1e-9)continue;
-   const t=V.dot(ac,cross)/det;if(t<0||t>best)continue;best=t;normal=V.unit(V.cross(ab,ac));if(V.dot(normal,axis)>0)normal=V.mul(normal,-1);
+   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+   const hx=dy*vz-dz*vy,hy=dz*vx-dx*vz,hz=dx*vy-dy*vx;
+   const det=ux*hx+uy*hy+uz*hz;if(abs(det)<1e-8)continue;
+   const x=origin[0]-a[0],y=origin[1]-a[1],z=origin[2]-a[2];
+   const u=(x*hx+y*hy+z*hz)/det;if(u< -1e-9||u>1+1e-9)continue;
+   const cx=y*uz-z*uy,cy=z*ux-x*uz,cz=x*uy-y*ux;
+   const v=(dx*cx+dy*cy+dz*cz)/det;if(v< -1e-9||v+u>1+1e-9)continue;
+   const t=(vx*cx+vy*cy+vz*cz)/det;if(t<0||t>best)continue;
+   best=t;normal=V.unit([uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx]);
+   if(V.dot(normal,axis)>0)normal=V.mul(normal,-1);
   }
  }
  visit(tree);return normal?{distance:best,normal}:null;
@@ -307,6 +362,7 @@ function warmFlightContacts(craft){
   }
   for(const build of builders.values())jobs.push(()=>contactTree(build()));
  }];
+ if(p?.mission?.expeditionState?.gateSortie&&renderer?.tex)queueGateArrival(jobs,renderer);
  function schedule(){
   if(typeof requestIdleCallback==='function')requestIdleCallback(next,{timeout:250});
   else setTimeout(next,24);
@@ -405,10 +461,16 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   if(!globe&&!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!isBorderHardware(e)&&!isFreightCase(e))continue;
   const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:globe?(e.avoidRadius||e.r):e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
-  if(!moving&&!port)continue;
-  if(moving)sweep??=probe?probePilotSweep(from,to,probe.craft,probe.radius):fittedPilotSweep(from,to);
-  let hit;
   if(e.bellStation&&dt>0)hoist=bellHoistContact(e,from,to,dt,pilotBound);
+  // A rig can be both a berth and a solid mining installation. A stopped
+  // pilot still holds the doors and can be hit by a moving hoist, but
+  // there is no path to intersect with any of the fixed meshes.
+  if(!moving){
+   if(port)berthPilotContact(e,from,to,travel,null,dt===0,!probe);
+   continue;
+  }
+  sweep??=probe?probePilotSweep(from,to,probe.craft,probe.radius):fittedPilotSweep(from,to);
+  let hit;
   if(globe)hit=sweep.sphere(e.pos,bound);
   else if(trial)hit=sweep.mesh(Landmarks.wagerFrame(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(e.plasmaBattery)hit=choirDefenseSurface(e,sweep.mesh);

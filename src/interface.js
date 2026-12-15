@@ -80,7 +80,7 @@ function setStoryBackdrop(art){
 function setBackdrop(cls,port=null){
  if(portMotion?.drawRoom)portMotion=null;
  storyBackdrop=null;dockVista=null;
- backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.willow-saloon,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
+ backdrop.querySelectorAll('.story-dissolve,.story-camera,.wick-frame,.rift-canteen,.willow-saloon,.port-apron,.apron-stencil,.apron-shadows,.apron-craft').forEach(el=>el.remove());
  backdrop.className=cls;backdrop.style.backgroundImage='';backdrop.style.display=cls?'block':'none';
  overlay.style.display=cls?'none':'block';
  $('#space').style.visibility=['home','dock','bar'].includes(cls)?'hidden':'visible';
@@ -92,7 +92,10 @@ function inputStatusLabel(){if(padActive)return 'CONTROLLER CONNECTED';return gl
 function fullscreenAvailable(){const el=document.documentElement;return !!(el.requestFullscreen||el.webkitRequestFullscreen)}
 function fullscreen(){const el=document.documentElement;try{let v;if(document.fullscreenElement||document.webkitFullscreenElement){v=document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen()}else if(el.requestFullscreen)v=el.requestFullscreen();else if(el.webkitRequestFullscreen)v=el.webkitRequestFullscreen();else notify('Use the green fullscreen button on your Mac window.');if(v?.catch)v.catch(()=>notify('Use the green fullscreen button on your Mac window.'))}catch{notify('Use the green fullscreen button on your Mac window.')}}
 function showHome(){mode='home';page='home';stack.length=0;flight&&(flight.auto=null);resetFlightPointer();setBackdrop('home');ui.className='';ui.innerHTML='<div class="shell"><div class="topline"><div class="mark"><i></i>SIRIUS SECTOR</div><div class="util">'+button(prefs.music?'♪  Music on':'♪  Music off','musichome','iconbtn','Toggle music')+button(prefs.voice?'Voices on':'Voices off','voicehome','iconbtn','Toggle dialogue voices')+(fullscreenAvailable()?button('⛶  Fullscreen','full','iconbtn','Toggle fullscreen'):'')+'</div></div><div class="homebody"><div class="overline">Spaceflight simulator</div><h1 class="wordmark">Rook Meridian</h1><div class="menustack">'+[['Campaign','campaigns','▸',true],['Free flight','slot:free','✧'],['Saved pilots','saves','≡'],['Flight manual','manual','≡'],['Options','options','⚙']].map(([s,a,g,pri])=>'<button class="menubtn '+(pri?'primary':'')+'" data-action="'+a+'"><span class="glyph">'+g+'</span>'+s+'</button>').join('')+'</div></div><footer class="footline"><div><i class="led"></i> <a class="studio-credit" href="https://infinite8looper.github.io/" target="_blank" rel="noopener">infinite8looper studios</a></div><div><span id="inputstatus">'+inputStatusLabel()+'</span> &nbsp; '+button('About','about','smallBtn')+'</div></footer></div>';ensurePadFocus()}
-function shell(label,title,body,foot='',tabs='',bg='menu'){setBackdrop(bg);ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1></div><div class="row">'+(p&&mode!=='home'&&page!=='campaigns'?' <span class="wealth">'+num(p.credits)+' cr</span>':'')+button(mode==='station'?'Launch':'Back',mode==='station'?'launch':'back','back')+'</div></header>'+tabs+'<div class="panelmain">'+body+'</div>'+(foot?'<footer class="panelFoot">'+foot+'</footer>':'')+'</section>';ensurePadFocus()}
+function serviceNavigation(){
+ return '<button type="button" class="smallBtn bay-menu" data-action="baymenu" aria-expanded="false">Station menu</button>';
+}
+function shell(label,title,body,foot='',tabs='',bg='menu'){setBackdrop(bg);ui.className='';ui.innerHTML='<section class="panel"><header class="viewhead"><div><div class="eyebrow">'+esc(label)+'</div><h1>'+esc(title)+'</h1></div><div class="row">'+(p&&mode!=='home'&&page!=='campaigns'?' <span class="wealth">'+num(p.credits)+' cr</span>':'')+(mode==='station'&&body?.includes?.('data-service-inspection')?serviceNavigation():'')+button(mode==='station'?'Launch':'Back',mode==='station'?'launch':'back','back')+'</div></header>'+tabs+'<div class="panelmain">'+body+'</div>'+(foot?'<footer class="panelFoot">'+foot+'</footer>':'')+'</section>';ensurePadFocus()}
 function descriptor(){return mode==='station'?'station:'+lastPortTab:mode==='menu'?page:mode}
 function openPage(key,push=true){
  if(page==='notebook')releaseNotebookOrbit();
@@ -110,9 +113,11 @@ function openPage(key,push=true){
   if(radio.terminalClosing.recording)radio.terminalPaused=true;
  }
  resetFlightPointer();AudioDeck.stopVoice();mode='menu';page=key;
+ if(key==='tradeBids'){tradeBidsPage();return}
  if(key==='saves')pilotSavesPage();else if(key==='cargo')cargoPage();else if(key==='campaigns')campaignPage();else if(key==='pause')pausePage();else if(key==='manual')manualPage();else if(key==='options')optionsPage();else if(key==='map'){mapChoice=mapChoice&&systemByName(mapChoice)?mapChoice:routeEnd||p.system;mapPage()}else if(key==='targetstatus')targetStatusPage();else if(key==='contacts'){if(push){navChoice=target()?.id||world[0]?.id;contactBand='All'}contactsPage()}else if(key==='notebook')notebookPage();else if(key==='recorder'){if(push)recorderOffset=0;recorderPage()}else if(key==='log')logPage();else if(key==='addresses')addressBookPage(push);else if(key==='about'||key==='references')referencePage()}
 function back(){
- if(page==='log')AudioDeck.stopConversation();
+ if(mode==='station'&&flight.portRequest?.kind==='launch'){doAction('launch');return}
+ if(page==='log'||page==='addresses')AudioDeck.stopConversation();
  if(page==='notebook')releaseNotebookOrbit();
  if(mode==='station'&&counter.view?.apron){closeApronInspection();return}if(mode==='station'&&ui.classList.contains('apron-view')){toggleApronView();return}if(page==='shipExchange'){stationPage('ships');return}if(page==='wagerStart'){acceptWagerStart();return}if(page==='podLoss'){showHome();return}if(mode==='cine'){advanceScene(true);return}if(mode==='flight'){openPage('pause');return}if(mode==='station'){if(lastPortTab!=='concourse')stationPage('concourse');else openPage('pause');return}if(mode==='dead'){respawn();return}let prev=stack.pop()||'home';if(prev==='flight'){enterFlight(true,true);return}if(prev==='home'){showHome();return}if(prev.startsWith('station:')){stationPage(prev.slice(8));return}openPage(prev,false)}
 function campaignPage(){let parts=[['classic','The Hollow Choir','Haven Seven cost Elias Rook his ship. The man who owes him a fortune is in hospital. Nami Kade has a convoy job for him.'],['register','The Second Register','A dead tug captain calls Kade to collect on a drink. Trace a fleet of vanished ships through a new thirteen-chapter mystery.']];
@@ -132,15 +137,25 @@ function changeOption(k){let lists={sens:[.75,1,1.25,1.5],difficulty:['Cadet','P
 function stationTabs(){
  const destinations=[['concourse','Concourse'],['dispatch','Dispatch'],['market','Commodity market'],['ships','Ship dealer'],['outfit','Equipment'],['bar','Bar'],['news','News']];
  const tabs=destinations.map(([id,n])=>button(n,'dock:'+id,'tab '+(id===lastPortTab?'active':''))).join('');
- const repairs=p.hull<maxHull()||projectorIntegrity()<1||p.thrusterLocker?.cases?.some(c=>c.wear>0)||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
+ const repairs=p.hull<maxHull()||projectorIntegrity()<1||p.shieldCases&&shieldCaseList().some(c=>c.wear>0)||p.thrusterLocker?.cases?.some(c=>c.wear>0)||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
  const wrench=!projectorOnline()?button('Repair HUD','service','tab holo-repair','Open repair service · cockpit projector offline'):
-  repairs?button('🔧︎ Repairs','service','tab','Open repair service for damaged hull, projector or weapons'):'';
+  repairs?button('🔧︎ Repairs','service','tab','Open repair service for hull, projector and equipment'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
 function stationPage(tab,receipt){
+ if(p.system==='Leeds')startShiftLines();
+ if(p.system==='Tau-23')startBerylHaulage();
+ if(p.system==='Cambridge'){startCampusFerry();startMillShift()}
+ if(mailEnds[p.system])startLonghand();
+ if(p.system==='Tau-29')startHollowHaulage();
  const previousTab=lastPortTab,previousPool=portMotion?.drawRoom===drawSablePool?portMotion:null;
+ // A direct visit still starts the interview. Give the counter, its
+ // terminals and Continue a way back into the same room without signing on.
+ const atCounter=tab==='universityCounter'||tab==='bar'&&residentVisit()?.regulars;
+ if(tab==='universityCounter')tab='bar';
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(previousTab==='nightList'&&tab!=='nightList')AudioDeck.stopVoice();
+ if(previousTab!==tab&&(previousTab==='dispatch'||previousTab==='paleWatch'))AudioDeck.stopConversation();
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}
@@ -167,7 +182,7 @@ function stationPage(tab,receipt){
  if(bellRoom()&&['bell','bar','outfit'].includes(tab)){showBellRoom();return}
  if(canMeetHollis()&&['bar','wager'].includes(tab)){startMission('story',5);return}
  if(wagerRoom()&&['bar','wager'].includes(tab)){showWagerRoom();return}
- if(canMeetVoss()&&['bar','expedition'].includes(tab)){startMission('story',4);return}
+ if(canMeetVoss()&&(tab==='expedition'||tab==='bar'&&!atCounter)){startMission('story',4);return}
  if(expeditionRoom()&&(tab==='expedition'||tab==='bar'&&expeditionRoom()==='pub'||tab==='outfit'&&expeditionRoom()==='shop')){showExpeditionRoom();return}
  if(outlawRoom()&&(tab==='refuge'||tab==='outfit'&&outlawRoom()==='tobin')){showOutlawRoom();return}
  if(atBeckford()){showBeckford();return}
@@ -184,7 +199,7 @@ function stationPage(tab,receipt){
   const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
   const shift=showShift?nightShiftCard():'',car=lastCarPost();
-  const post=tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
+  const post=chairDesk(receipt)+asterLandingCard()+quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
   body=post+(watch?plasmaDeckNote()+nightListInvitation():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
    button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
@@ -213,13 +228,25 @@ function stationPage(tab,receipt){
  if(tab==='concourse'&&surveyedSilentArch()&&p.port==='Ryuku Base')body=button('Visit the ore lift desk','dock:silverWindow-lift','act')+body;
  if(tab==='concourse'&&chartedBrassSpire()&&p.port==='Kyoto Base')body=button('Visit the watch gallery','dock:spireWindow-quay','act')+body;
  if(tab==='concourse'&&p.port==='Bellwether Mine')body=button('Visit the weighhouse','dock:bellWindow-hoist','act')+body;
- if(tab==='concourse'&&p.port==='Battleship Wager')body=wagerCourseDesk()+openHeatDesk()+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
+ if(tab==='concourse'&&p.port==='Battleship Wager'){
+  const lamps=quayLampCard(true),heats=openHeatDesk();
+  body=wagerCourseDesk()+(p.quayPair?.lamps?.vote?heats+lamps:lamps+heats)+button('Visit the observation deck','dock:wagerWindow-grid','act')+body;
+ }
  if(tab==='concourse'&&(canMeetHollis()||wagerRoom()))body='<article class="leftcard section"><h2>'+(wagerRoom()==='winner'?'Hollis is on the landing deck':'The Wager’s observation lounge')+'</h2>'+button(wagerRoom()==='winner'?'Meet Hollis beside his ship':'Visit the lounge bar','dock:wager','act primary')+'</article>'+body;
- if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){const room=quillRooms[expeditionRoom()||'pub'];body='<article class="leftcard section"><h2>'+esc(room.title)+'</h2>'+button('Visit '+room.title,'dock:expedition','act primary')+'</article>'+body}
- if(tab==='concourse')body=nightClassDesk()+body;
+ if(tab==='concourse'&&(expeditionRoom()||canMeetVoss())){
+  const room=quillRooms[expeditionRoom()||'pub'];
+  body='<article class="leftcard section"><h2>'+esc(room.title)+'</h2><div class="actions">'+
+   button(canMeetVoss()?'Join Kade at the table':'Visit '+room.title,'dock:expedition','act primary')+
+   (canMeetVoss()?button('Talk to the regulars','dock:universityCounter','act'):'')+'</div></article>'+body;
+ }
+ if(tab==='concourse')body=paperDesk()+nightClassDesk()+chalkDesk()+pumpDesk()+clockDesk()+body;
  if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
- if(tab==='borderBrief'&&borderBriefingAvailable())body=borderBriefingBody();
+ if(tab==='borderBrief'&&borderBriefingAvailable()){
+  clearTimeout(notify.timer);$('#toast').classList.remove('show');
+  shell(p.system+' / '+sys().house,p.port,borderBriefingBody(),'','','landing');
+  mountViewer();return;
+ }
  if(tab==='news')body=portNewsBody();
  if(tab==='dispatch')body=pumpReceiptBody()+dispatchBody();if(tab==='market')body=counterBody('goods')+baseInformationBody();if(tab==='ships')body=counterBody('ship');if(tab==='outfit')body=['upgrades','hardware','ammo'].includes(armTab)?outfitBody():counterBody(armTab==='secondary'?'launcher':'gun');if(tab==='bar')body=residentRoom()?quietBarBody():barBody();
  if((tab==='concourse'||tab==='bar')&&yardVisit())body='<article class="leftcard section"><h2>'+yardVisitRoom.title+'</h2>'+button(yardVisit()==='punch'?'Show Sumi the time punch':yardVisit()==='wake'?'Share supper with Sumi':'Visit Sumi after shift','dock:yardVisit','act')+'</article>'+body;
@@ -229,7 +256,7 @@ function stationPage(tab,receipt){
   body='<article class="leftcard section"><h2>'+d.title+'</h2>'+button(d.button,'dock:arch','act primary')+'</article>'+body;
  }
  if(['concourse','bar'].includes(tab)){
-  if(tab==='concourse'&&!watch)body=nightListInvitation()+body;
+  if(tab==='concourse'&&!watch)body=nightListInvitation()+greyfinMail()+body;
   if(atGreyfinDesk())body=greyfinDesk()+body;
   else if(receipt==='greyfin'&&p.port==='Manhattan'&&greyfinMemory())body=greyfinReceipt(tab)+body;
  }
@@ -239,7 +266,14 @@ function stationPage(tab,receipt){
  if(tab==='bar'||tab==='concourse')body=weighHouseBody(tab)+body;
  if(tab==='bar')body=lampBody()+eyeletDesk()+body;
  if(['bar','concourse'].includes(tab))body=swimBody(tab)+breakfastBody(tab)+kestrelBody(tab)+secondCopyBody(tab)+(atSupper?'':fennCounter(tab))+body;
+ if(tab==='concourse'){
+  const shift=hollowDesk(),clerk=registerDesk();
+  const post=ternDesk()+longhandDesk(),freight=couplingDesk()+berylDesk()+millDesk()+campusDesk()+(p.nightRegister?clerk+shift:shift+clerk);
+  body=(p.ternPost&&p.ternPost.phase!=='paid'?post+freight:freight+post)+breadDesk()+liftDesk()+body;
+ }
+ if(tab==='concourse'||tab==='bar'&&!residentVisit()?.selected)body=letterDesk(tab)+body;
  if(tab==='bar'&&residentRoom()===anchorRoom&&!residentVisit()?.selected)body=anchorWatchDesk()+body;
+ if(tab==='bar'&&canMeetVoss()&&!residentVisit()?.selected)body='<div class="actions">'+button('Join Kade at the table','dock:expedition','act primary')+'</div>'+body;
  if(passageDeskAvailable()&&['bar','concourse'].includes(tab))body=passageDeskBody()+body;
  if(atDeparturePad()&&['concourse','dispatch'].includes(tab))body='<article class="leftcard section"><h2>Kade is waiting on the apron</h2>'+button('Return to the ship','departure:open','act primary')+'</article>'+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===3&&p.port==='Manhattan'&&tab==='concourse'&&!waitingForDeparture())body=departureDispatch()+body;
@@ -250,6 +284,9 @@ function stationPage(tab,receipt){
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
  if(tab==='concourse')body=schoolParcelCard()+wardInbox()+laundryDesk()+body;
  if(tab==='nightList')body=nightListDesk();
+ const canteen=tab==='bar'&&riftRoomAt(p.system,p.port);
+ if(canteen)body='<div class="actions rift-actions">'+button('Look around '+canteen.title,'apron','smallBtn willow-look')+
+  (!residentVisit()?.selected&&letterStop()>=0?letterButton('Meet the shift','crew',false,'smallBtn willow-look'):'')+'</div>'+body;
  if(atWillowSaloon(tab))body=button('Look out over Azure Coast','apron','smallBtn willow-look')+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
   (!projectorOnline()?'<strong class="holo-warning" role="status">HUD offline · No sights or contact labels</strong>':'')+
@@ -257,13 +294,26 @@ function stationPage(tab,receipt){
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
  if(atWillowSaloon(tab))openWillowSaloon();
+ if(canteen)openRiftBar(canteen);
  if(tab==='bar'&&p.system==='Galileo'&&p.port==='Padua Base')openSablePool(previousPool);
  if(tab==='bar'&&previousTab!=='bar')playSwimSpeech();
  if(tab==='dispatch'){
   paintBountyCharts();
   if(p.mission?.def?.tideBoard&&surveyDeskReady())mountTideTable(p.mission);
  }
- mountViewer();
+ if(tab==='bar'&&residentVisit()?.glasses&&ordersAtBar()){
+  if(counter.view?.key!==glassDeckId)Object.assign(counter,glassDeckAngle);
+  mountViewer({type:'artifact',id:glassDeckId});
+ }else mountViewer();
+ // On a short screen, return to the open case after a witness or a
+ // reload. Keep unrelated greetings and the original lesson in place.
+ if(tab==='bar'&&residentRoom()===scholarRoom&&residentVisit()?.selected==='denby'&&globalThis.innerHeight<=540){
+  const paper=paperClass()?.paper;
+  if(paper&&!paper.finish&&(!paper.route||paperReady(paper)))
+   ui.querySelector('.paper-case')?.scrollIntoView?.({block:'center',behavior:'instant'});
+  else if(p.bicycle?.started&&!p.bicycle.sent&&!p.bicycle.ending&&bicyclePhase()!=='return')
+   ui.querySelector('.bicycle-case')?.scrollIntoView?.({block:'center',behavior:'instant'});
+ }
 }
 function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=['Bounty','Salvage','Escort','Courier','Survey','Recon sweep','Installation strike','Time trial','Assassination','Prisoner recovery','Contraband destruction','Border interdiction'];let picks=[[0,1,3,4,7][Math.floor(rand()*5)],0,0];picks[1]=(picks[0]+1+Math.floor(rand()*2))%kinds.length;picks[2]=Array.from({length:kinds.length},(_,i)=>i).filter(k=>!picks.slice(0,2).includes(k))[Math.floor(rand()*(kinds.length-2))];if(onMeridianPermit()){
  // Early warrants cover the home system. Keep representative local offers at every port.
@@ -320,7 +370,8 @@ function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=[
   }
  }
  const extra=berthInquiry()||paleSearchJob()||noonCopyJob()||birthdayJob()||tideBoardJob();
- return extra?[extra,...offers]:offers;
+ const payroll=chairPayrollJob();
+ return [payroll,extra,...offers].filter(Boolean);
 }
 function canCharterToMission(){
  const m=p.mission;
@@ -401,7 +452,7 @@ function serviceBody(){
    button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn',label+(lvl>=5?' · Maximum':' · '+num(price)+' cr'),lvl>=5||price>p.credits)+'</div>';
  }).join('');
  const sockets=(p.mounts||[p.gun]).filter(Number.isInteger).length;
- const worn=weakestFitting(),parts=gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true);
+ const worn=weakestFitting(),parts=shieldCaseRows()+gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true);
  const needsService=offers.repair[1]>0||!!parts;
  return '<div class="bay-panels"><section class="bay-work bay-inspection" data-service-inspection>'+
   '<div class="bay-vessel">'+modelViewerControls(hull.name)+'</div>'+
@@ -500,10 +551,11 @@ function recorderPage(){
  const foot=(recorderOffset?button('Newer calls','commnew','act'):'')+(entries.length>recorderOffset+limit?button('Older calls','commold','act'):'');
  shell('Pilot log','Radio recordings',(recorderOffset?'':wickRecordings())+'<div class="cards">'+rows+'</div>',foot);
 }
-function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+winterLog()+cylinderLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+supperLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
+function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',letterLog()+longhandLog()+ternLog()+couplingLog()+driftWatchLog()+registerLog()+worksLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+ivoryLog()+clockLog()+chalkLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(d?.title||'Independent flight')+'</h3><p>'+esc(d?step().text:'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
 function deathPage(){
+ if(p.mission?.passage?.depotLoss&&passageWatch()){depotRecorderPage(p.mission.passage.depotLoss);return}
  const deck=lairDeckRecord();
  if(deck)return lairRecoveryPage(deck);
  if(p.mission?.expeditionState?.innerCheckpoint){page='loss';shell('Inner city flight recorder','Ship lost inside the sphere',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.outerCheckpoint){page='loss';shell('Sphere flight recorder','Ship lost at the outer wall',sphereRetryOptions(p.mission.expeditionState));return}if(p.mission?.expeditionState?.sortieCheckpoint){page='loss';shell('Night Ferry flight recorder','Ship lost on the gate sortie',button('Retry from the carrier','respawn','act primary'));return}if(p.mission?.expeditionState?.liftCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the evacuation flight',button(p.mission.expeditionState.liftRun.arrival?'Retry the carrier approach':'Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.ridgeCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost on the orbital line',button('Retry from the launch ring','respawn','act primary'));return}if(p.mission?.expeditionState?.colonyCheckpoint){page='loss';shell('Juniper flight recorder','Ship lost during the return to Juniper Beacon',button('Retry from the folding passage','respawn','act primary'));return}if(p.mission?.expeditionState?.coreCheckpoint){page='loss';shell('Core flight recorder','Ship lost on the recovery flight',button('Retry from the inner airlock','respawn','act primary'));return}if(p.mission?.expeditionState?.homeCheckpoint){
@@ -566,6 +618,11 @@ function deathPage(){
 function exportPilot(){save();let u=URL.createObjectURL(new Blob([JSON.stringify({format:'rook-meridian-pilot-3',pilot:p},null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='Rook-Meridian-'+p.slot+'-pilot.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 function restorePilot(){const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.onchange=async()=>{try{const file=input.files[0];if(!file||file.size>1000000)throw Error('Choose a Sirius pilot backup.');let v=JSON.parse(await file.text()),s=v.pilot;if(!['sirius-pilot-3','rook-meridian-pilot-3'].includes(v.format)||!['classic','register','free'].includes(s?.slot)||!systemByName(s.system)||!U.ships[s.ship]||!U.guns[s.gun]||!Number.isFinite(s.credits)||s.credits<0||!s.up||!Array.isArray(s.visited)||!Array.isArray(s.log)||!s.cargo||!s.gunOwned?.every(i=>U.guns[i])||!(s.chapter>=0&&s.chapter<=13))throw Error('This backup is not a recognized pilot record.');if(readStore(slotKey(s.slot),null)&&!confirm('Replace your '+s.slot+' pilot with this backup?'))return;localStorage.setItem(slotKey(s.slot),JSON.stringify(s));p=null;showHome();notify('Pilot restored. Choose the matching campaign to continue.')}catch(e){notify(e.message||'Unable to read pilot file.')}};input.click()}
 function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
+ if(a==='tradebid'){tradeBidAction(k);return}
+ if(a==='depotretry'){retryDepot(k);return}
+ if(a==='depotpeak'&&mode==='dead'&&p.mission?.passage?.depotLoss){
+  const bar=$('#depotTimebar');bar.value=bar.dataset.peak;bar.oninput();bar.focus();return;
+ }
  if(a==='aproninspect'){if(k==='back')closeApronInspection();else if(k==='prev'||k==='next')changeApronPart(k==='next'?1:-1);else openApronInspection();return}
  if(a==='apron'){toggleApronView();return}
  if(mode==='station'&&flight.portRequest?.kind==='launch'){
@@ -577,9 +634,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='sync'){tunePatrolClock(k);return}
  if(a==='rell'){rellLinkAction(k);return}
  if(a==='weigh'){weighHouseAction(k);return}
+ if(a==='brass'){willowChangeAction(k);return}
  if(a==='kestrel'){kestrelAction(k);return}
  if(a==='copycourse'){plotSecondCopy();return}
  if(a==='swim'){swimAction(k);return}
+ if(a==='glass'){orderAction(k);return}
  if(a==='lamplog'){lampAction(k);return}
  if(a==='breakfast'){breakfastAction(k);return}
  if(a==='coat'){coatAction(k);return}
@@ -587,10 +646,32 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='winter'){winterAction(k);return}
  if(a==='glider'){schoolBenchAction(k);return}
  if(a==='classplate'){nightClassAction(k);return}
+ if(a==='bicycle'){bicycleAction(k);return}
+ if(a==='chair'){chairAction(k);return}
+ if(a==='quay'){quayAction(k);return}
+ if(a==='paper'){seventhAction(k);return}
  if(a==='cylinder'){cylinderAction(k);return}
  if(a==='sorn'){knockAction(k);return}
  if(a==='anchorwatch'){anchorWatchAction(k);return}
+ if(a==='lift'){liftAction(k);return}
+ if(a==='relief'){couplingAction(k);return}
+ if(a==='box27'){letterAction(k);return}
+ if(a==='longhand'){longhandAction(k);return}
+ if(a==='tern'){ternAction(k);return}
+ if(a==='register'){registerAction(k);return}
+ if(a==='driftscan'){scanDriftWorker(+k);return}
+ if(a==='clock'){clockAction(k);return}
+ if(a==='pump'){pumpAction(k);return}
+ if(a==='escorthelm'){greyhavenEscortHelm(k);return}
+ if(a==='pumphelm'){pumpHelm(k);return}
+ if(a==='chalk'){chalkAction(k);return}
+ if(a==='mill'){if(k==='receipt')collectMillFee();else millOrder(k);return}
+ if(a==='campus'){campusChoice(k);return}
+ if(a==='shiftscan'||a==='campusscan'||a==='berylscan'||a==='hollowscan'){scanWorksFreight(+k);return}
+ if(a==='bread'){breadAction(k);return}
  if(a==='supper'){supperAction(k);return}
+ if(a==='bellows'){bellowsAction(k);return}
+ if(a==='mailcheck'){platformAction(k);return}
  if(a==='anchorbell'){anchorBellAction(k);return}
  if(a==='copydesk'){secondCopyAction(k);return}
  if(a==='larch'){larchAction(k);return}
@@ -604,6 +685,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='wardTransfer'){traceWardTransfer();return}
  if(a==='wardroll'){wardRollAction(k);return}
  if(a==='yardbell'){yardBellAction(k);return}
+ if(a==='ivory'){ivoryAction(k);return}
  if(a==='laundry'){laundryAction(k);return}
  if(a==='wardfollow'){followWardSignal();return}
  if(page==='log'&&a==='silverroll'&&silverRollRows(p.notebook?.[ondaBookKey]).length){
@@ -623,9 +705,20 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='ticket'){ticketAction(k);return}
  if(a==='watchcard'){watchCardAction(k);return}
  if(a==='lastcar'){lastCarAction(k);return}
+ if(a==='flyleaf'){greyfinBookAction(k);return}
  if(page==='notebook'){
   if(a==='pumpplay'){playPumpArchive();return}
   if(a==='hollispin'){markHollisFix(Number(k));return}
+  if(a==='shiprecord'){
+   const link=relatedShipEntry(p.notebook[notebookChoice]);
+   if(!link)return;
+   notebookChoice=link.key;notebookGroup=p.notebook[link.key].type;
+   notebookPage();
+   $('.notebook-layout .catalogItem.active')?.scrollIntoView?.({block:'nearest'});
+   $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+   setFocusAction('booklist');
+   return;
+  }
   if(a==='bookgroup'){notebookGroup=k;notebookPage();return}
   if(a==='booklist'){
    const row=$('.notebook-layout .catalogItem.active');
@@ -634,7 +727,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='bookentry'&&notebookRows[+k]){
    const y=$('.catalogList').scrollTop;
    notebookChoice=notebookRows[+k][0];notebookPage();$('.catalogList').scrollTop=y;
-   if(innerWidth<=760){
+   if(innerWidth<=760||$('.notebook-layout .notebook-return')?.offsetWidth){
     setFocusAction('booklist',true);
     $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
    }else setFocusAction(action);
@@ -646,7 +739,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='arrestreceipt'){signArrestReceipt(k);return}
  if(a==='warrantreceipt'){fileWarrantDrum();return}
  if(a==='trialreceipt'){fileTrialReceipt();return}
- if(a==='hollisheat'){enterOpenHeat();return}
+ if(a==='hollisheat'){enterOpenHeat(k);return}
  if(a==='strikereceipt'){strikeReceipt();return}
  if(a==='courierdesk'){courierDeskAction(k);return}
  if(a==='courierseal'){transmitCourierSeal();return}
@@ -654,6 +747,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='birthday'){birthdayAction(k);return}
  if(a==='postreply'){postBirthdayReply();return}
  if(a==='surveyhandoff'){surveyHandoff(k);return}
+ if(a==='olt'){replayOltMessage(k);return}
  if(a==='reliefsearch'){searchAction(k);return}
  if(a==='patrolmail'){filePatrolMail(k);return}
  if(a==='tidemail'&&mode==='station'&&lastPortTab==='concourse'&&tideLetterWaiting()){
@@ -721,6 +815,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='buybaseinfo'){if(buyBaseInformation(k))stationPage(lastPortTab);return}
  if(a==='buyfix'){if(buyPassageTip(k))stationPage('bar');return}
  if(a==='thruster'){const [command,key]=k.split('/');if(servicePilotThruster(command,key))refreshStation();return}
+ if(a==='baymenu'&&mode==='station'){
+  const toggle=ui.querySelector('.bay-menu');
+  if(!toggle)return;
+  const open=toggle.getAttribute('aria-expanded')!=='true';
+  toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'Back to repairs':'Station menu';
+  return;
+ }
+ if(a==='shieldcase'){const [command,key]=k.split('/');if(shieldCaseOrder(command,key))refreshStation();return}
  if(a==='unmountshield'){unmountShield(k);refreshStation();return}
  if(a==='refitfactoryshield'){installShield(shieldFallback.id,false);refreshStation();return}
  if(a==='buychart'){buyChart(decodeURIComponent(k));stationPage('bar');return}if(a==='reconcile'){reconcileFaction(decodeURIComponent(k));stationPage(lastPortTab==='concourse'&&carrierBroker(p.port)?'concourse':'bar');return}if(a==='hardwaresection'&&Object.hasOwn(hardwareSections,k)){hardwareSection=k;hardwareInventory='dealer';inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='hardwarestock'&&['dealer','ammo','workshop','locker'].includes(k)){hardwareInventory=k;inspectedHardware=null;stationPage('outfit');setFocusAction(action);return}if(a==='inspecthardware'){inspectedHardware=k;refreshCounter();setFocusAction(action);return}if(a==='nullround'){nullRoundTrade(k==='sell');return}if(a==='sellhardware'){
@@ -737,6 +839,24 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   const quantity=Number(document.getElementById('eject-quantity-'+index)?.value??1);
   jettison(index,quantity);cargoPage();return;
  }
+ if(a==='freightbook'&&mode==='menu'&&page==='log'){
+  const registration=p.asterWaybills?.[+k]?.registration;
+  if(p.notebook?.[registration]?.waybills){
+   notebookGroup='vessel';notebookChoice=registration;openPage('notebook');
+   $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+  }
+  return;
+ }
+ if(a==='freightfix'&&mode==='menu'&&(page==='log'||page==='notebook')){
+  const entry=page==='notebook'&&p.notebook?.[notebookChoice];
+  if(page==='notebook'&&!entry?.waybills)return;
+  const fix=asterFreightFixes(entry?.name).get(+k);
+  if(fix)showClassDestination(fix.dest);
+  return;
+ }
+ if(a==='manifestlot'&&mode==='station'&&U.goods[+k]&&buybackLot(U.goods[+k])?.carrier){
+  counter.stock='dealer';counter.selected.goods=+k;counter.qty=1;stationPage('market');return;
+ }
  if(navigationAction(a,k))return;if(['stock','pickware','lot','orbit','fit','unfit','sellware','transact'].includes(a)&&mode==='station'){checkout(a,k);return}
  if(weaponBankAction(a,k))return;
  if(a==='savepilot'){createNamedPilotSave($('#saveName')?.value);pilotSavesPage();return}if(a==='loadpilot'){loadNamedPilotSave(k);return}if(a==='deletepilot'){deleteNamedPilotSave(k);pilotSavesPage();return}
@@ -751,7 +871,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  }
  if(a==='resumecourse'||a==='dropcourse'){releasedCourseAction(a==='resumecourse');return}
  if(a==='skipapproach'){finishApproach();return}if(a.startsWith('hud')&&pilotControls.some(([id])=>id===a.slice(3))){pilotCommand(a.slice(3));return}
- if(a==='slot'){stack.length=0;startPilot(k);return}if(a==='about'||a==='references'){referencePage();return}if(['saves','cargo','campaigns','manual','options','map','contacts','log','addresses','notebook','recorder','pause','references','about'].includes(a)){openPage(a);return}
+ if(a==='slot'){
+  stack.length=0;startPilot(k);
+  // A busy apron can take longer to build than a traffic step. Start its
+  // clock once the saved scene is ready, with the crew still on the rail.
+  if(mode==='station'&&dockVista&&globalThis.performance?.now)lastRender=performance.now();
+  return;
+ }
+ if(a==='about'||a==='references'){referencePage();return}if(['saves','cargo','campaigns','manual','options','map','contacts','log','addresses','notebook','recorder','pause','references','about'].includes(a)){openPage(a);return}
  if(a==='voicehome'){prefs.voice=!prefs.voice;cfg();showHome();if(prefs.voice)AudioDeck.speak('Voice channel ready.','Ship computer');return}if(a==='testvoice'){if(!prefs.voice){prefs.voice=true;cfg();optionsPage()}const sample=Object.keys(VoiceBank.clips).find(key=>key.startsWith('Ward\n'))||Object.keys(VoiceBank.clips)[0];if(sample){const split=sample.indexOf('\n');AudioDeck.speak(sample.slice(split+1),sample.slice(0,split))}else notify('No recorded dialogue available.');return}if(a==='full'){fullscreen();return}if(a==='back'){back();return}if(a==='home'){save();p=null;showHome();return}if(a==='musichome'){prefs.music=!prefs.music;cfg();showHome();return}if(a==='option'){changeOption(k);return}
  if(a==='next'||a==='skip'){advanceScene(a==='skip');return}if(a==='service'){armTab='upgrades';stationPage('outfit');return}if(a==='dock'){if(lastPortTab!==k){counter.stock='dealer';counter.qty=1}stationPage(k);return}if(a==='launch'){launch();return}if(a==='export'){exportPilot();return}if(a==='restore'){restorePilot();return}
  if(a==='silverhull'){inspectSilverHull();return}
@@ -774,12 +901,13 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='fenn'){fennClaimAction(k);return}
  if(a==='readnews'||a==='clipnews'){portNewsAction(a,k);return}
  if(a==='rumor'||a==='round'){barRoundAction(a);return}
- if(a==='addressmap'||a==='addressview'){addressBookAction(a,k);return}
+ if(a==='addressmap'||a==='addressview'||a==='addressplay'){addressBookAction(a,k);return}
  if(a==='veilreturn'){callVeilPilot(k);return}
  if(a==='presstow'){towPressPilot(k);return}
  if(a==='system'){const sc=$('.listbox')?.scrollTop||0;mapChoice=k;mapPage();$('.listbox').scrollTop=sc;setFocusAction(action);return}if(a==='route'){if(!chartedPath(p.system,mapChoice).length){notify('No charted route. Visit a survey broker or explore connected systems.');return}cancelMailCourses();routeEnd=mapChoice;let e=routeTarget();if(e)focusId=e.id;save();notify('Course plotted · '+routeEnd);back();return}if(a==='clearroute'){if(chart.level==='local')manualFlight();else{routeEnd=null;cancelMailCourses();}save();mapPage();return}
  if(a==='localcourse'||a==='lanedock'){
   const destination=getE(+k),dock=a==='lanedock';
+  if(transit?.passagePhase)return queueArrivalOrder(destination,a);
   if(dock&&(page!=='map'||!canRouteToBerth(destination)))return;
   stack.length=0;enterFlight();plotLocalCourse(destination,dock);return
  }
@@ -808,6 +936,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='contactscan'){const e=getE(+k);if(scanShip(e))sound('scan');if(page==='targetstatus')targetStatusPage();else contactsPage();return}
  if(a==='contact'){selectContact(k);return}
  if(a==='contactdock'||a==='contactwing'||a==='goto'||a==='lock'){
+  if(transit?.passagePhase&&(a==='goto'||a==='contactdock'))return queueArrivalOrder(getE(+k),a);
   const e=getE(+k);if(!e||!(a==='goto'?chartContactVisible(e):sensorVisible(e))){notify('Contact is outside sensor range');return}
   stack.length=0;
   if(a==='contactdock'||a==='contactwing'){enterFlight();maneuver(a==='contactdock'?'dock':'formation',e);return}

@@ -116,8 +116,8 @@ function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
  if(surveyedHolePassage(e)&&flight.auto===e.id&&(flight.autoMode==='dock'||flight.autoMode==='use'))return holeDockMount(e);
  if(twinLaneRelay(e))return texasLaneApproach(e,flight.pos);
- if(e.texasSun||e.gammaStar||e.veil19Star!=null){
-  const star=e.veil19Star!=null?veil19Suns[e.veil19Star]:e.gammaStar?gammaStars[e.gammaStar]:texasSun;
+ if(e.ashwick||e.daybell||e.texasSun||e.gammaStar||e.veil19Star!=null){
+  const star=e.ashwick?ashwick:e.daybell?daybell:e.veil19Star!=null?veil19Suns[e.veil19Star]:e.gammaStar?gammaStars[e.gammaStar]:texasSun;
   const axis=V.unit(V.sub(flight.pos,e.pos));
   return V.add(e.pos,V.mul(V.len(axis)?axis:[0,1,0],star.atmosphere+800));
  }
@@ -481,7 +481,11 @@ function dockingRoute(port,craft){
  const outboundTurn=(port.lensDocks||port.rift5Docks||isGasRefinery(port))&&angle>.05;
  const stagedEntry=port.newgatePrison||isFragmentDock(port)||surveyedOreMoor(port);
  const stand=outboundTurn?Math.max(frame.mouthRadius,orbit):stagedEntry?frame.mouthRadius:onAxis?radius:close?Math.max(radius,frame.mouthRadius+10):orbit;
- const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(1.1,Math.max(radius,stand)*angle/(frame.planet?140:76),Math.abs(radius-stand)/58);
+ // The eased arc peaks at 1.5 times its average pace. Leave a long
+ // arriving transport enough time to bring the stern around the gallery.
+ const heavy=craft.kind==='traffic'&&craft.r>=30&&port.name===asterDeliveryPort(p.system);
+ const arcTime=(stagedEntry?dist(arcStart,frame.exit)<.1:onAxis)?0:Math.max(heavy?2:1.1,
+  Math.max(radius,stand)*angle/(frame.planet?140:heavy?56:76),Math.abs(radius-stand)/(heavy?42:58));
  const startFinal=stagedEntry?frame.exit:onAxis?arcStart:V.add(frame.origin,V.mul(axis,stand)),remaining=dist(startFinal,frame.inside);
  const lastTime=Math.max(1.55,remaining/(frame.planet?30:27));
  const entrySpeed=arcTime?Math.min(20,remaining/lastTime):0;
@@ -545,10 +549,15 @@ function dockingAttitude(route,age,startYaw,startPitch,startRoll){
  }
  const s=route,b=s.frame.basis,inward=s.frame.sternFirst?b:[V.mul(b[0],-1),b[1],V.mul(b[2],-1)];
  const initial=V.basis(startYaw,startPitch,startRoll),arc=t=>smoothStep(clamp(t,0,1));
- const forward=dockingRoutePose(s,Math.min(s.duration,age+.14)).vel;
+ const lookAhead=.14;
+ const forward=dockingRoutePose(s,Math.min(s.duration,age+lookAhead)).vel;
  const moving=V.len(forward)>.1?lookAt([0,0,0],forward).basis:initial;
  const rotate=(a,b,t)=>blendCamera({eye:[0,0,0],basis:a,fov:1},{eye:[0,0,0],basis:b,fov:1},t).basis;
- const travel=rotate(initial,moving,arc(age/1.05));
+ // The incoming and orbital tangents can be almost opposite at the
+ // braking point. Start the turn when the look-ahead reaches the arc,
+ // so a zero-speed hold cannot consume the turn before it even begins.
+ const turnAt=s.align?0:Math.max(0,s.brake+s.hold-lookAhead);
+ const travel=rotate(initial,moving,arc((age-turnAt)/1.05));
  const lockAt=s.align?s.align.duration+s.hold:s.brake+s.hold+(s.escape?.duration||0)+s.arcTime;
  const settle=Math.min(lockAt,1.1,Math.max(.5,lockAt*.45));
  const basis=rotate(travel,inward,arc((age-lockAt+settle)/settle));

@@ -108,7 +108,7 @@ function renderWalkerTransfer(port,dt){
  const frame=walkerMoorFrame(port),b=frame.basis,axis=V.mul(frame.axis,-1);
  Object.assign(flight,{pos:frame.inside.slice(),yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),roll:-deckRoll(b),
   direction:[V.mul(b[0],-1),b[1],axis],vel:[0,0,0],speed:0,throttle:0});
- const camera=freightPatrolMoor(port)&&lastPortTab==='skidWindow'?cedarProcessCamera(port):equippedExcavator(port)&&lastPortTab==='cutWindow'?drift29CutterCamera(port):walkerTransferCamera(port);
+ const camera=freightPatrolMoor(port)&&lastPortTab==='skidWindow'?(port.berylRig||port.hollowRig?berylRailCamera(port):cedarProcessCamera(port)):equippedExcavator(port)&&lastPortTab==='cutWindow'?drift29CutterCamera(port):walkerTransferCamera(port);
  renderWorld(camera,true,r=>drawPilotHull(r));
 }
 function walkerJawClosure(e,side){
@@ -196,8 +196,9 @@ function showWalkerMoor(port,tab){
  if(view){
   setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting';
   const collar=surveyedOreMoor(port)?button(close?'Transfer camera':'Coupler close-up','dock:'+(close?'moorWindow':'collarWindow'),'act'):'';
-  const angle=collar+((hasCutters||process)?button(cutting||process?'Freight coupling':'Cutter watch','dock:'+(cutting||process?'moorWindow':'cutWindow'),'act'):'')+(freightPatrolMoor(port)&&!process?button('Process skid','dock:skidWindow','act'):'')+(process&&hasCutters?button('Cutter watch','dock:cutWindow','act'):'');
-  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(process?'Process skid':cutting?'Cutter watch':close?'Coupler close-up':'Transfer camera')+'</span><h1>'+esc(port.name)+'</h1></div></header><nav class="wager-windows">'+angle+button('Commodity exchange','dock:market','act')+button('Release mooring','launch','act primary')+'</nav>';ensurePadFocus();
+  const detail=port.berylRig||port.hollowRig?'Loading rail':'Process skid';
+  const angle=collar+((hasCutters||process)?button(cutting||process?'Freight coupling':'Cutter watch','dock:'+(cutting||process?'moorWindow':'cutWindow'),'act'):'')+(freightPatrolMoor(port)&&!process?button(detail,'dock:skidWindow','act'):'')+(process&&hasCutters?button('Cutter watch','dock:cutWindow','act'):'');
+  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(process?detail:cutting?'Cutter watch':close?'Coupler close-up':'Transfer camera')+'</span><h1>'+esc(port.name)+'</h1></div></header><nav class="wager-windows">'+angle+button('Commodity exchange','dock:market','act')+button('Release mooring','launch','act primary')+'</nav>';ensurePadFocus();
  }else{shell('Freight transfer',port.name,body,foot,tabs,'');overlay.style.display='none';mountViewer()}
  renderWalkerTransfer(port,0);
 }
@@ -244,9 +245,43 @@ function walkerArms(e,t,basis){
  });
 }
 function miningClock(e){return (e.furnaceMiner?p.furnaceShiftTime:p.walkerGasTime)||0}
+let minerBuild=null;
+function prepareDistantMiners(){
+ minerBuild?.end();
+ if(!renderer?.gl||typeof Worker==='undefined')return;
+ const pending=world.filter(e=>!e.dead&&Number.isInteger(e.walkerRig)&&!e.walkerPlatform&&
+  !Landmarks.preparedMiner(e.walkerRig,e.saffronStacked));
+ if(!pending.length)return;
+ let worker,timer;
+ function end(){
+  clearTimeout(timer);worker?.terminate();
+  if(minerBuild?.end===end)minerBuild=null;
+ }
+ function next(){
+  const e=pending.pop();
+  if(!e)return end();
+  const id=e.walkerRig,stacked=!!e.saffronStacked,site=ashenwaldMachine.get(id);
+  if(Landmarks.preparedMiner(id,stacked))return next();
+  worker.postMessage({id,stacked,assay:site&&{product:site.product,paint:site.paint}});
+ }
+ try{
+  worker=new Worker(new URL('src/miner-worker.js',document.baseURI));
+  minerBuild={end};
+  timer=setTimeout(end,12000);
+  worker.onerror=event=>{event.preventDefault();end()};
+  worker.onmessageerror=end;
+  worker.onmessage=({data})=>{
+   if(minerBuild?.end!==end)return;
+   Landmarks.preparedMiner(data.id,data.stacked,data.geometry);
+   next();
+  };
+  next();
+ }catch{end()}
+}
+function minerHullKey(e){return 'walker excavator '+e.walkerRig+(e.saffronStacked?' stacked':'')}
 function visitWalkerRig(e,r,basis,t=miningClock(e)){
  if(e.walkerPlatform){r.mesh('walker service deck',Landmarks.walkerServiceDeck,e.pos,1,basis,23);drawDefenseBattery(e,r,t);return}
- r.mesh('walker excavator '+e.walkerRig+(e.saffronStacked?' stacked':''),()=>Landmarks.walkerMiner(e.walkerRig,e.saffronStacked),e.pos,1,basis,23);
+ r.mesh(minerHullKey(e),()=>Landmarks.walkerMiner(e.walkerRig,e.saffronStacked),e.pos,1,basis,23);
  if(e.ironRig)visitIronmereProcess(e,r,basis,t);
  if(e.furnaceMiner)r.mesh('furnace assay hoppers',Landmarks.assayHoppers,e.pos,1,basis,23);
  if(surveyedOreMoor(e))visitOreTransfer(e,r,basis);

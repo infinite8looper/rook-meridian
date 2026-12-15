@@ -6,6 +6,29 @@
 .viewhead .eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--signal)}
 .viewhead .eyebrow:before{content:"";width:22px;height:3px;background:var(--navigation);box-shadow:0 0 12px #ffbb6040}
 .viewhead h1{letter-spacing:-.025em;text-shadow:0 3px 18px #0008}
+#ui .viewhead:has(.launch-order)>div:first-child{display:none}
+#ui .viewhead:has(.launch-order)>.row{flex-shrink:0}
+.launch-order{order:-1;min-width:0;flex:1;display:grid;gap:3px;color:var(--signal);font-size:13px}
+.launch-order strong{color:var(--navigation);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.launch-order span{font-variant-numeric:tabular-nums}
+.launch-order i{height:3px;overflow:hidden;background:#9ee9e229}
+.launch-order i:before{content:"";display:block;height:100%;background:var(--signal);transform-origin:left;transform:scaleX(var(--cleared));transition:transform .18s linear}
+/* Keep the traffic window open while the preceding ship clears. The
+   queue sits over the deck, below the horizon, even on short phones. */
+#ui .panel:has(>.viewhead>.window-order){background:transparent;box-shadow:none}
+#ui .panel:has(>.viewhead>.launch-order.window-order)>:not(.viewhead),
+#ui .panel:has(>.viewhead>.window-order):before,
+#ui .viewhead:has(>.window-order) .wealth{display:none}
+#ui .panel>.viewhead:has(>.launch-order.window-order){
+ position:absolute;inset:auto max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ display:flex;align-items:center;gap:12px;max-width:720px;margin:0 auto;padding:6px 9px 6px 12px;
+ background:linear-gradient(100deg,#06141ef7,#081822e8);border:1px solid #9ac9cd66;box-shadow:0 5px 18px #0008
+}
+#ui .viewhead:has(>.window-order) button{min-height:44px;white-space:nowrap}
+@media(max-width:850px),(max-height:480px){
+ #ui .viewhead:has(.launch-order) .wealth{display:none}
+ .launch-order,.launch-order strong{font-size:12px}
+}
 .card,.leftcard,.catalog,.product,.glasscard,.navside,.aboutbox{border-color:var(--line);border-radius:2px;background:linear-gradient(145deg,#192b37ed,#09131eec);box-shadow:inset 0 1px #d5f7ff12,0 8px 25px #0003}
 .card{border-top:2px solid #9ddedb70}.card h2,.card h3{color:#edf7f6}.card .eyebrow{color:var(--signal)}
 @media(max-height:510px) and (orientation:landscape){
@@ -100,7 +123,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(max-width:750px){.panel:before{inset:7px}.viewhead{padding-bottom:12px}.wealth{padding:5px}.maneuvers button:before{display:none}#ui.flight .targetpanel{min-width:0;padding:6px 9px}.card{padding:16px}}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
 .flight-broadcast{display:none}
-#ui.flight[data-broadcast="true"] + #toast{opacity:0}
+#ui.flight[data-broadcast="true"] ~ #toast{visibility:hidden}
 .flight[data-broadcast="true"] > :not(.flight-broadcast):not(.comms):not(#rell-link){visibility:hidden}
 #rell-link:not([hidden]){position:absolute;top:max(72px,11%);left:4%;width:max-content;max-width:min(320px,90%);display:grid;gap:6px;z-index:17;pointer-events:auto;padding:9px 12px;color:#d8f7f0;font:600 12px/1.4 var(--mono);background:linear-gradient(105deg,#061924f5,#071520cb);border-left:2px solid var(--signal);box-shadow:0 1px 14px #040b1188}
 #rell-link small{font:14px/1.35 var(--sans);color:#d2e2ea}
@@ -111,6 +134,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #rell-link .patrol-clocks .received{color:#c1f6ed;background:#15353f;border-color:#548c94;opacity:1}
 #ui .starboard #rell-link .patrol-clocks{grid-template-columns:1fr}
 #rell-link button:first-child{color:#ffdfa6;border-color:#ffcf8777}
+#rell-link [data-rell-clock]{color:#ffdfa6;white-space:nowrap;font-variant-numeric:tabular-nums}
 #ui .starboard:not([data-page=link]) #rell-link,#ui .starboard[data-page=link] .deck-scroll>:not(#rell-link){display:none}
 #ui .starboard #rell-link:not([hidden]){position:static;width:100%;max-width:none;background:none;box-shadow:none;border:0;padding:0;gap:4px;color:var(--deck-ink);font:600 12px/1.15 var(--mono)}
 #ui .starboard #rell-link small{font:13px/1.15 var(--sans)}
@@ -129,6 +153,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-top nav{display:flex;gap:.5rem}
 .hearth-dialogue{align-self:center;width:min(100%,820px);padding:18px 22px 20px;background:#08141eef;border-inline-start:3px solid var(--amber)}
 .hearth-dialogue p{font-size:clamp(16px,1.35vw,22px);line-height:1.46;margin:.4rem 0 1rem;color:#f4f4ef}
+#ui.wick-deck{background:linear-gradient(156deg,#020c16ed,transparent 31%)}
+.wick-deck .hearth-dialogue{display:flex;align-items:center;gap:1.25rem}
+.wick-deck .hearth-dialogue p{margin:.22rem 0 0}
+.wick-deck button{min-height:44px}
+.wick-deck .primary{flex:none;min-width:7rem}
+@media(max-height:520px){
+ #ui.wick-deck{padding:12px max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+ .wick-deck .hearth-dialogue{padding:9px 13px;gap:12px}
+ .wick-deck .hearth-dialogue p{font-size:14px;line-height:1.25}
+}
 #ui.wager-start{justify-content:flex-end}
 #ui.wager-start .hearth-dialogue{width:min(100%,640px);margin-inline:auto;border:1px solid #79aeb18a;border-top:3px solid var(--amber)}
 #ui.wager-start h2{font:650 clamp(22px,3vw,32px) var(--display);margin:.3rem 0 .6rem}
@@ -323,7 +357,31 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 #backdrop .story-dissolve{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}
 
-#archroute[hidden],#carrier-scan[hidden]{display:none}
+#archroute[hidden],#carrier-scan[hidden],#pump-helm[hidden]{display:none}
+#ui.flight #pump-helm:not([hidden]){
+ display:block;width:100%;min-height:32px;padding:4px 3px;margin:0 0 3px;pointer-events:auto;
+ font:700 12px/1.12 var(--mono);color:#ffe0a8;letter-spacing:0;text-transform:none;
+ background:linear-gradient(#453821,#231f18);border:1px solid #bc985f
+}
+#ui.flight #pump-helm:is(:hover,:focus-visible){color:white;border-color:#ffdc99}
+#ui.flight .deck-stage #pump-helm:not([hidden])~#objectivebox .minilabel{display:none}
+/* Keep the demand clear of the aiming point. Rear glass has a separate sill. */
+#ui.flight:not([data-aft]):has(.deck-stage)>.police-demand{
+ top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));transform:none;
+ max-width:min(42vw,350px);padding:9px 12px;border-color:#86cdd684;border-left:2px solid #e5ba72;
+ background:linear-gradient(115deg,#0c2531f5,#071522e8);box-shadow:0 2px 18px #0007,inset 0 0 14px #69c0df14;
+ font:13px/1.35 var(--mono)
+}
+#ui.flight .police-demand button.police-caller{
+ display:block;max-width:100%;padding:3px 5px;margin:0;border-color:transparent;background:none;text-align:left;
+ font:600 12px/1.15 var(--mono);color:#ffd391
+}
+#ui.flight .police-demand button.police-caller:is(:hover,:focus-visible,[aria-pressed=true]){border-color:#8bd6df80;color:#aff7ff}
+@media(max-height:440px) and (orientation:landscape){
+ #ui.flight:not([data-aft]):has(.deck-stage)>.police-demand{top:max(4px,env(safe-area-inset-top));padding:3px 7px;font-size:12px;max-width:46vw}
+ #ui.flight .police-demand p{margin:0}
+ #ui.flight .police-demand .smallBtn{margin:2px 2px 0 0;font-size:11px;padding-inline:5px}
+}
 
 #backdrop{overflow:hidden}
 .story-camera{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:var(--subject,50%) 44%;transform:scale(var(--framing,1.035));transition:transform 5s ease-out,transform-origin 3s ease-in-out}
@@ -455,6 +513,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight .deck-stage .hudtop .iconbtn{font:10px var(--mono);padding:2px;min-width:0;min-height:17px;background:transparent;border:0;color:#a7c7c5}
 #ui.flight .deck-stage .meter{font:9px var(--mono);grid-template-columns:40px 1fr 31px;margin-top:3px;min-height:0}
 #ui.flight .deck-stage .speed{font-size:12px;margin-top:4px;padding-top:2px;line-height:1.1}
+#ui.flight .deck-stage .speed>small:first-child{display:inline;line-height:1.1}
+#ui.flight .deck-stage .speed>.hazardStatus{margin-top:3px;line-height:1.15;color:#f8c58c}
 .deck-stage :is(.targetpanel,.gear,.obj) :is(b,small){display:block;font-size:13px;line-height:1.22;margin:2px 0}
 .deck-stage .minilabel{font:600 10px var(--mono);color:var(--deck-ink)}
 .deck-no-target{color:#8aa7a8;font:13px var(--mono)}
@@ -546,6 +606,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .flight-console button{min-width:0;min-height:0;white-space:normal;font:inherit;color:inherit;background:#112526;border:1px solid #3f5b58;border-radius:2px;padding:4px 5px;line-height:1.12;touch-action:manipulation}
 .flight-console button:is(:active,[aria-pressed=true]){color:#f8ddaa;background:#354039;border-color:#bf9c60}
 .flight-console .console-open{letter-spacing:.04em;text-transform:uppercase}
+.flight-console button.echo-helm{color:#ffdb99;border-color:#e4b267;background:#382818;box-shadow:inset 0 0 8px #ffaf4326,0 0 7px #ffc67230}
 #ui.flight .external-instruments>.flight-console[data-open=true]{width:min(460px,94vw);max-height:68vh;background:#07191cef;border:1px solid #50716d;padding:5px;box-shadow:0 5px 20px #0008}
 .deck-center .flight-console{position:relative;grid-area:2/2;justify-self:end;margin:3px 5px;z-index:2}
 .deck-center .flight-console[data-open=true]{position:absolute;grid-area:auto;justify-self:stretch;inset:0;margin:0;padding:5px;background:linear-gradient(150deg,#11292b,#071719);display:flex;flex-direction:column}
@@ -554,9 +615,30 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .flight-console .console-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:auto;touch-action:pan-y;align-content:start;max-height:52vh}
 .deck-center .console-grid{flex:1;min-height:0;max-height:none}
 .console-grid>button,.console-mount button{min-height:36px}
+.track-scope{grid-column:span 2;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:1px .5em;min-width:0;padding:2px 6px;background:#06181b;color:#bddad3;font-size:14px}
+.track-scope span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-scope strong{grid-column:2;white-space:nowrap;color:#f4d29b;font-variant-numeric:tabular-nums}
+.track-scope::before{content:"";flex:none;width:.57em;height:.57em;border-radius:50%;background:#3e5553}
+.track-scope[data-state=held]::before{background:#a07548}
+.track-scope[data-state=pulse]::before{background:#ffe7ab;box-shadow:0 0 6px 2px #fdad53}
 .console-grid button[data-stock]::after{content:' ×' attr(data-stock);color:#e9c887}
 .console-grid button[data-discharge]::after{content:' ' attr(data-discharge) ' of ' attr(data-stock);white-space:nowrap}
-.console-grid [data-action^="flighthold:"]{touch-action:none;user-select:none;-webkit-user-select:none}
+.flight-console [data-action^="flighthold:"]{touch-action:none;user-select:none;-webkit-user-select:none}
+.console-lateral{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:4px;flex:none;margin-bottom:4px}
+.console-lateral button{color:#abe4d8;min-height:36px;padding:2px 0}
+.lateral-display{display:grid;align-content:center;text-align:center;color:#a5d9d2;background:#061519;border:1px solid #37585b;font:600 14px/1.12 var(--mono);font-variant-numeric:tabular-nums}
+.lateral-display span{font-size:.86em;letter-spacing:.05em}
+.lateral-display[data-state=move]{color:#ffcd83}
+.lateral-display[data-state=urgent]{color:#ff9673}
+.lateral-display[data-state=clear]{color:#99ffdb}
+.lateral-display:not([data-state=drift]){background:linear-gradient(to right,currentColor var(--escape,0%),#354443 0) left bottom/100% 2px no-repeat,#05151a}
+@media(pointer:coarse){
+ .console-lateral button{min-height:var(--deck-touch,44px)}
+ .deck-center .lateral-display{font-size:clamp(15px,calc(var(--deck-touch,44px)*.33),20px)}
+ .flight-console .console-lateral+.console-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .flight-console .console-lateral+.console-grid>button{padding-inline:1px}
+ .flight-console .console-lateral+.console-grid>[data-action=tiltcenter]{grid-column:span 2}
+}
 .console-power,.console-mount{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-height:30px}
 .console-power input{flex:1;min-width:0;accent-color:#a8d5cb}
 .console-power output{width:4em;text-align:right}
@@ -581,7 +663,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  }
  .deck-center .console-open{padding-inline:7px;font-size:21px}
 }
-@media(orientation:portrait){
+@media(orientation:portrait),(orientation:landscape) and (max-height:540px){
  .deck-center .flight-console[data-open=false]:has(.console-sensor){grid-column:1/-1;justify-self:center;display:flex;align-items:stretch;gap:5px;width:88%;justify-content:center}
  .deck-center .flight-console .console-sensor{color:#bfebda;font-size:19px;min-height:44px;flex:1;max-width:238px;padding:3px 5px}
  .deck-center .flight-console .console-bearing{padding:0;flex:0 0 184px;background:#06151b}
@@ -634,6 +716,20 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .courier-waybill h3{margin:.55rem 0;font-size:1.22rem}
 .courier-waybill dl{display:grid;grid-template-columns:auto 1fr;gap:.3em .9em;margin:.6em 0;line-height:1.4}
 .courier-waybill dt{color:#a5bfbb}.courier-waybill dd{margin:0;overflow-wrap:anywhere}
+.trial-result>header{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.trial-result>header h2,.heat-board h2{margin:0}
+.trial-result strong{font:600 16px/1.35 var(--mono,monospace);color:var(--amber)}
+.trial-result>header button,.heat-board button{min-height:44px;margin:0;white-space:normal}
+.heat-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:8px;max-width:820px;margin-bottom:10px}
+.heat-board .leftcard,.trial-result.leftcard{border-top:2px solid var(--amber);font-variant-numeric:tabular-nums}
+@media(max-height:540px){
+ .trial-result.leftcard,.heat-board .leftcard{padding:6px 10px}
+ .trial-result>header h2,.heat-board .leftcard h2{font-size:18px;line-height:1.15}
+ .trial-result.leftcard>p,.heat-board .leftcard p{font-size:15px;line-height:1.2;margin:4px 0}
+ .trial-result .courier-waybill{padding:5px 9px;margin:6px 0 0;font-size:15px}
+ .trial-result .courier-waybill dl{margin:4px 0;gap:2px 12px}
+ .heat-board .act,.trial-result .act{padding:5px 10px}
+}
 .courier-waybill p{border-top:1px dashed #63807e;padding-top:.55rem;margin:.65rem 0 0;color:#d6c799}
 
 .courier-clock{color:#dfc584;background:#152328;border:1px solid #817955;font:600 12px var(--mono);padding:.3em .55em;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -701,6 +797,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .status-part>span{grid-row:1/3;text-align:center;border:1px solid #6caa99;font-size:12px;border-radius:3px}.status-part small{grid-column:2;color:#a6c0b8}.status-part strong{grid-column:3;grid-row:1/3;color:#9ce1bc;font-variant-numeric:tabular-nums}.status-part:disabled strong{color:#f09884}
 @media(max-width:720px){.status-layout{grid-template-columns:minmax(0,1fr)}.status-instrument>header{flex-wrap:wrap}.status-plot .status-pin{min-width:23px;height:23px}.status-layout .contact-bands button{padding:5px 7px}}
 
+/* Keep a complete, undistorted plot beside the fitting list on short phones.
+   Leave the readings below it in the ordinary panel scroll. */
+@media(min-width:570px) and (max-height:460px) and (orientation:landscape){
+ #ui .panel:has(.status-layout){gap:6px;padding:6px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+ #ui .panel:has(.status-layout) .viewhead{padding-bottom:4px}
+ #ui .panel:has(.status-layout) .viewhead h1{font-size:20px;margin:0}
+ .status-layout{grid-template-columns:minmax(0,1.5fr) minmax(218px,1fr);gap:8px}
+ .status-layout :is(.status-instrument,.status-equipment){padding:6px}
+ .status-layout .status-instrument>header{gap:4px;margin-bottom:4px;font-size:12px}
+ .status-layout .contact-bands button{padding:5px;font-size:12px}
+ .status-layout .status-plot{max-width:calc(200dvh - 210px);margin-inline:auto}
+ .status-layout .status-equipment h2{font-size:16px;margin:2px 0}
+ .status-layout .status-manifest h3{font:600 12px var(--mono);color:#9abeb4;margin:6px 0 0}
+ .status-layout .status-manifest p{font-size:12px;margin:2px 0;line-height:1.25}
+ .status-layout .status-part{gap:0 6px;font-size:13px}
+ #ui:has(.status-layout)~#toast{top:auto;bottom:8px;left:auto;right:14px;transform:none;width:35vw;font-size:11px;padding:6px 8px}
+}
+
 .console-target{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(90px,1fr);align-items:start;gap:8px}
 .console-target>.status-plot{max-width:none}.console-target>div:last-child{display:flex;align-items:start;align-content:start;gap:4px;flex-wrap:wrap}
 .fitting-selector{display:flex;align-items:center;justify-content:space-between;gap:.3rem;width:100%;min-width:0;color:#f0cd8d}
@@ -724,6 +838,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .console-returns:has([data-action="flightcmd:convoywing"]) .live-returns button{padding-block:1px}
 .return-tools{display:flex;gap:5px}.return-tools button{flex:1}
 
+.sable-plan p b{color:#a1ebdf}
+.sable-plan p+p b{color:#edb76d}
+.panel:has(.panelmain>.sable-plan) .viewhead .back{display:none}
+.leftcard.sable-plan{width:min(100%,960px);max-width:none;display:grid;gap:16px 26px;grid-template-columns:1.25fr 1fr;align-items:center}
+.sable-plan h2{margin:6px 0 14px}
+.sable-plan .actions{grid-column:1/-1}
+.border-orders p{line-height:1.5;margin:0 0 12px}
+@media(max-width:760px) and (orientation:portrait),(max-width:565px){
+ .leftcard.sable-plan{grid-template-columns:1fr;gap:12px;padding:12px}
+ .border-orders p{font-size:15px;line-height:1.38}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .panel:has(.panelmain>.sable-plan) .viewhead{display:none}
+ .leftcard.sable-plan{padding:12px;gap:12px 16px;margin:auto}
+ .border-orders p{font-size:14px;line-height:1.34;margin:0 0 8px}
+ .sable-plan .actions{justify-content:space-between}
+}
+.border-brief.sable-plan svg{max-height:none;height:auto}
 .border-brief svg{display:block;width:100%;max-height:35vh;background-color:#091c26;background-image:linear-gradient(#6ea6ba19 1px,transparent 1px),linear-gradient(90deg,#6ea6ba19 1px,transparent 1px);background-size:8% 16%;border:1px solid #416371;border-radius:4px}
 .modelbox.paper-desk{
  background:radial-gradient(ellipse at 37% 16%,#bd965241,transparent 74%),
@@ -732,9 +864,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 }
 .paper-desk canvas{filter:drop-shadow(5px 12px 8px #090401a6)}
 /* Keep the signatures readable even on short displays. */
+.suit-trace{display:block;width:min(100%,430px);margin:5px 0 8px;color:#8edae5;background:linear-gradient(90deg,#bdf2ff12 1px,transparent 1px) 0 0/5% 100%,#05141b}
 .notebook-layout .modelbox.paper-desk{overflow:visible;margin-bottom:61px}
 .notebook-layout .paper-desk .viewCmd{inset:calc(100% + 7px) 0 auto;justify-content:center}
 .notebook-layout .paper-desk .viewCmd button{min-width:44px;min-height:44px;padding:0;font-size:18px}
+.notebook-layout .product:has(#fare-note,#shoe-note) .modelbox{height:clamp(195px,min(39vh,59vw),460px)}
+@media(orientation:landscape) and (max-height:510px) and (min-width:560px){
+ .notebook-layout .product:has(#fare-note,#shoe-note){display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:6px 12px}
+ .notebook-layout .product:has(#fare-note,#shoe-note) .modelbox{grid-area:1/1/5/2;min-height:0;height:clamp(130px,42vh,205px)}
+ .notebook-layout .product:has(#fare-note,#shoe-note) .prodhead{margin:0;min-width:0}
+ .notebook-layout .product:has(#fare-note,#shoe-note) .prodhead h2{font-size:20px}
+ .notebook-layout .product:has(#fare-note,#shoe-note)>:is(h3,p){grid-column:1/-1}
+ .notebook-layout .product:has(#fare-note,#shoe-note) button{margin:0;min-height:44px}
+}
 .notebook-layout .product:has(#school-balance) .modelbox{
  height:clamp(178px,min(35vh,56vw),465px);
  background:repeating-linear-gradient(0deg,#88bace0d 0 1px,transparent 1px 21px),
@@ -808,8 +950,40 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 @media(prefers-reduced-motion:reduce){#backdrop.wick-alarm:after{animation:none;opacity:.4}}
 
 #ui>.wick-instruments{position:absolute;pointer-events:none}
-/* A longer notebook entry rises across the light table's dated print. */
-#ui.wick-visit.golden-inspection .hearth-dialogue{position:relative;z-index:1}
+/* The dated print is part of the table. Keep it behind every subtitle. */
+#ui.wick-visit :is(.hearth-dialogue,.hearth-top){position:relative;z-index:1}
+@media(orientation:landscape) and (max-height:520px){
+ /* Fit the painting, its window and both hotspots to the same rectangle.
+    Keep the text beside it even with browser controls taking up height. */
+ #game:has(.wick-visit){
+  --wick-panel:clamp(250px,36vw,340px);
+  --wick-edge:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --wick-width:calc(100vw - var(--wick-panel) - 2 * var(--wick-edge) - 8px);
+ }
+ #game:has(.wick-visit) :is(#backdrop,#space,.wick-instruments){
+  left:calc(var(--wick-edge) + var(--wick-width) / 2);
+  top:calc(50% + 22px);
+  width:min(var(--wick-width),calc((100vh - 48px) * 1.7769));
+  height:min(calc(var(--wick-width) * .5628),calc(100% - 48px));
+ }
+ #ui.hearth-meeting.wick-visit{
+  display:grid;grid-template-columns:minmax(0,1fr) var(--wick-panel);
+  grid-template-rows:44px minmax(0,1fr);gap:0 8px;padding:0 var(--wick-edge) max(4px,env(safe-area-inset-bottom))
+ }
+ #ui.wick-visit .hearth-top{grid-area:1/1;padding:0;align-items:center;gap:4px}
+ #ui.wick-visit .hearth-top .eyebrow{display:none}
+ #ui.wick-visit .hearth-top h1{font-size:clamp(15px,2.7vw,21px);margin:0}
+ #ui.wick-visit .modelbox{grid-area:2/1;width:100%;height:100%;min-height:0;max-height:none}
+ #ui.wick-visit .hearth-dialogue{
+  grid-area:1/2/3/3;max-height:100%;align-self:center;padding:10px;
+  display:flex;flex-direction:column;gap:8px;overflow:auto
+ }
+ #ui.wick-visit .hearth-dialogue p{font-size:14px;line-height:1.3;margin:0;overflow:auto;min-height:3.9em}
+ #ui.wick-visit .actions{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+ #ui.wick-visit button{min-height:44px}
+ #ui.wick-visit .act{flex:1 0 42%;font-size:14px;line-height:1.15;padding:5px 6px;white-space:normal}
+ #ui.wick-visit .primary{flex-basis:100%;text-align:center}
+}
 .wick-control{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:44px;height:44px;border:0;border-radius:50%;background:radial-gradient(circle,#061015aa 18%,transparent 69%);color:#ffe4a4;font-size:18px;cursor:pointer}
 .wick-control:focus-visible,.wick-control:hover{outline:1px solid #ffca70}
 .wick-receive{left:79.6%;top:60%}
@@ -1059,7 +1233,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 /* A handset on its side has no height for a right-hand stack of target, radio, Controls and
    armament. Radio text goes under the heading tape and the Controls switch joins the top row. */
 @media(orientation:landscape) and (max-height:520px) and (max-width:960px){
- #ui.flight>.comms{top:104px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(360px,40vw);max-width:none}
+ #ui.flight:not([data-broadcast=true])>.comms{top:104px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(360px,40vw);max-width:none}
+ /* The forward receiver sits above the port switches. Keep the middle
+    window free for the ship, heading tape and projected contact name. */
+ #ui.flight:has(.deck-stage)>#rell-link:not([hidden]){
+  top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));
+  max-width:min(29vw,235px);padding:5px 7px;gap:4px
+ }
+ #ui.flight:has(.deck-stage)>#rell-link small{font-size:12px;line-height:1.2}
+ #ui.flight:has(.deck-stage)>#rell-link div:not(.patrol-clocks){display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #ui.flight:has(.deck-stage)>#rell-link button{font-size:12px;line-height:1.15;padding:3px;white-space:normal}
  #ui.flight>.obj{max-width:26vw}
  #ui.flight>.external-instruments>.flight-console[data-open=false]{position:absolute;top:-45px;right:250px}
  #ui.flight>.gear small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1094,6 +1277,68 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  #ui.flight[data-aft]>.external-instruments>.flight-console[data-open=false]{top:-52px;right:230px}
  #ui.flight[data-aft]~#toast{top:60px;width:44vw;padding:5px 8px;font-size:11px}
  #ui.flight[data-aft]:has(>.comms:not(.hidden))~#toast{visibility:hidden}
+}
+
+/* Keep incoming calls beside the mission order and out of the radio transcript.
+   A call mounted on the forward instrument panel already has its own recess. */
+@media(min-width:961px){
+ #ui.flight[data-aft]>#rell-link:not([hidden]){left:50%;transform:translateX(-50%);top:max(85px,11dvh)}
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))~#toast{
+  top:auto;bottom:20%;max-width:min(540px,36vw)
+ }
+}
+@media(max-width:960px){
+ #ui.flight[data-aft]>:is(#rell-link,.police-demand):not([hidden]){
+  left:50%;transform:translateX(-50%);padding:6px 10px;gap:4px;background:#081a24
+ }
+ #ui.flight[data-aft]>#rell-link:not([hidden]) small{font-size:12px}
+ #ui.flight[data-aft]>.police-demand button{margin:3px 3px 0 0;padding-inline:8px}
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.comms{
+  overflow-y:auto;pointer-events:auto;touch-action:pan-y
+ }
+}
+@media(max-width:960px) and (orientation:portrait){
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden])){--call-top:calc(50dvh - 145px)}
+ #ui.flight[data-aft]>:is(#rell-link,.police-demand):not([hidden]){
+  top:var(--call-top);max-width:94vw
+ }
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.comms{
+  top:max(67px,env(safe-area-inset-top));left:8px;right:auto;width:54vw;
+  max-height:calc(var(--call-top) - 74px)
+ }
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.external-instruments{top:67px;right:8px}
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden])) .external-instruments>.targetpanel{
+  max-width:40vw;max-height:calc(var(--call-top) - 127px);padding:6px
+ }
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden])) .targetpanel b{font-size:13px}
+}
+@media(max-width:960px) and (orientation:landscape) and (max-height:520px){
+ #ui.flight[data-aft]>:is(#rell-link,.police-demand):not([hidden]){top:62px;max-width:46vw}
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.comms{
+  top:62px;left:8px;transform:none;width:24vw;padding:6px;font-size:11px;max-height:calc(50dvh - 66px)
+ }
+ #ui.flight[data-aft]:has(>:is(#rell-link,.police-demand):not([hidden]))>.tele{max-height:calc(50dvh - 12px)}
+}
+
+/* The caller is normally centred in the aft window. Leave that sight line
+   open, including while a thumb is choosing whether to surrender freight. */
+@media(orientation:landscape) and (max-height:520px) and (max-width:960px){
+ #ui.flight[data-aft]>#policeDemand.police-demand:not([hidden]){
+  left:max(8px,env(safe-area-inset-left));top:52px;transform:none;width:clamp(178px,29vw,240px);
+  max-height:min(136px,calc(100dvh - 108px));padding:4px 6px;overflow:auto;touch-action:pan-y;
+  font:12px/1.25 var(--mono);border-left:2px solid #e5ba72;background:linear-gradient(115deg,#0c2531fa,#071522ed)
+ }
+ #ui.flight[data-aft]>.police-demand .police-caller{
+  width:100%;margin:0;padding:2px 0;white-space:normal;overflow-wrap:anywhere;font-size:11px
+ }
+ #ui.flight[data-aft]>.police-demand .police-time{font-size:11px;color:#acd1d5}
+ #ui.flight[data-aft]>.police-demand>div{display:flex;gap:4px}
+ #ui.flight[data-aft]>#policeDemand>div button{margin:2px 0 0;padding:3px 1px;flex:1;font-size:11px;text-align:center;line-height:1.2}
+ #ui.flight[data-aft]:has(>#policeDemand.police-demand:not([hidden]))>.tele{max-height:max(40px,calc(100dvh - 204px))}
+ #ui.flight[data-aft]:has(>#policeDemand.police-demand:not([hidden]))>.comms,
+ #ui.flight[data-aft]:has(>#policeDemand.police-demand:not([hidden]))~#toast{
+  left:52%;top:52px;transform:translateX(-50%);width:35vw;max-height:22dvh
+ }
 }
 
 .commodity-rating::before{content:"";display:inline-block;width:.55em;height:.55em;border:1px solid currentColor;background:currentColor;margin-right:.4em;vertical-align:.08em}
@@ -1183,6 +1428,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .apron-inspection select{max-width:100%;color:inherit;background:#142933;font:inherit;border:1px solid var(--edge)}
 .apron-inspection .modelbox{width:100%;height:100%;min-height:0;touch-action:none}
 .apron-inspection>button{justify-self:end}
+:is(.apron-inspection,.bay-vessel) .modelbox::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 46%,#07142155,#04111cb5 98%),
+ var(--inspection-room,none) var(--inspection-frame,50%) 84%/cover no-repeat,
+ var(--inspection-view,none) var(--inspection-pan,50%) 54%/cover no-repeat,#142432;
+ transform:scaleX(var(--inspection-side,1));filter:blur(2px) saturate(.8);clip-path:inset(0)
+}
 
 .apron-part{display:flex;align-items:center;gap:.2rem;max-width:100%}.apron-part select{min-width:0}.apron-part button{min-width:44px}
 
@@ -1326,6 +1578,55 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .panelmain>.starplot{flex:1 0 240px;min-height:240px;grid-template-rows:minmax(0,1fr)}
  .starplot>.navsurface{height:100%;min-height:0}
  .starplot>.navside{min-height:0;max-height:100%}
+}
+/* On a phone the map and its selected contact share a row. The chart
+   captures drag gestures, so only the directory should need to scroll. */
+@media(orientation:landscape) and (max-height:520px){
+ #ui .panel:has(#chart){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px minmax(0,1fr);
+  padding:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:4px 10px
+ }
+ #ui .panel:has(#chart) .viewhead{grid-area:1/1;padding:0;gap:5px;flex-direction:row-reverse;justify-content:flex-end;border:none;box-shadow:none}
+ #ui .panel:has(#chart) .viewhead :is(.eyebrow,.wealth){display:none}
+ #ui .panel:has(#chart) .viewhead h1{font-size:19px;margin:0}
+ #ui .panel:has(#chart) .panelFoot{grid-area:1/2;max-width:52vw;border:none;padding:0;gap:6px;flex-wrap:nowrap}
+ #ui .panel:has(#chart) .panelFoot .small{font-size:11px;line-height:15px;max-height:44px;overflow:auto}
+ #ui .panel:has(#chart) button{min-height:44px;min-width:44px;padding:4px 6px;font-size:12px;line-height:1.12;text-align:center}
+ #ui .panel:has(#chart) .panelFoot button{flex:none}
+ #ui .panelmain:has(>.starplot){
+  display:grid;grid-area:2/1/3/-1;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+  gap:4px;padding:0;min-width:0
+ }
+ #ui .panelmain:has(>.starplot)>.tabs{display:flex;flex-wrap:nowrap;gap:3px;min-width:0;margin:0;overflow-x:auto}
+ #ui .panelmain:has(>.starplot)>.tabs button{white-space:normal}
+ #ui .panelmain>.starplot{
+  grid-area:2/1/3/-1;grid-template-columns:minmax(0,1fr) clamp(235px,39%,340px);
+  grid-template-rows:minmax(0,1fr);gap:6px;min-height:0;margin:0
+ }
+ #ui .starplot>.navsurface{height:100%;min-height:0;padding-block:8px}
+ #ui .starplot :is(.chartTools,.chartlegend){left:0;right:0;gap:3px;justify-content:safe center;flex-wrap:nowrap;overflow-x:auto}
+ #ui .starplot .chartTools{top:0}
+ #ui .starplot .chartlegend{bottom:0}
+ #ui .starplot .legend{font-size:10px;padding:4px}
+ #ui .starplot>.navside{padding:6px 8px;min-height:0;max-height:100%;overflow-wrap:anywhere}
+ #ui .navside>.eyebrow{font-size:10px}
+ #ui .navside h2{font-size:18px;margin:3px 0}
+ #ui .navside p{font-size:13px;line-height:1.2;margin:3px 0}
+ #ui .navside .navdata{grid-template-columns:auto minmax(0,1fr);gap:3px 6px;font-size:11px;padding:4px 0}
+ /* Local system is already the heading. Keep the jump row in reach. */
+ #ui .panelmain:has([data-action=navmining]) .navside>.navdata>:nth-child(-n+2){display:none}
+ #ui .navside .actions{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0}
+ #ui .navside details{margin-top:3px}
+ #ui .navside summary{margin:0;font-size:14px}
+ #ui .navside .navlist{max-height:none}
+ #ui .navside .navlist button{text-align:left}
+}
+@media(orientation:landscape) and (max-height:350px){
+ /* On the shortest screens put course commands directly below the
+    chosen destination. Long operator names can add several lines. */
+ #ui .starplot>.navside:has(>.actions){display:flex;flex-direction:column}
+ #ui .navside:has(>.actions)>*{flex:none}
+ #ui .navside:has(>.actions)>:is(.navdata,#chartMiningStatus,details){order:1}
 }
 
 /* Onda's original pencil marks stay in the coordinate space of the paper. */
@@ -1481,9 +1782,60 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  transform:rotate(-.4deg)
 }
 .hearth-letter.carbon{color:#203c52;background-color:#c4d4d5;transform:rotate(.5deg)}
-.section .hearth-letter p{color:inherit;line-height:1.45;margin:0 0 .8em}
-.section .hearth-letter p:last-child{margin:0}
+.section .hearth-letter p,#flyleaf .hearth-letter p{color:inherit;line-height:1.45;margin:0 0 .8em}
+.section .hearth-letter p:last-child,#flyleaf .hearth-letter p:last-child{margin:0}
+#flyleaf .hearth-letter{padding:16px;font:17px/1.45 Georgia,serif}
+#flyleaf .actions{margin-bottom:12px}
+@media(min-width:1160px){
+ .notebook-layout .product:has(>#flyleaf){display:grid;grid-template-columns:1fr 1fr;gap:0 1rem;align-items:start}
+ .notebook-layout .product:has(>#flyleaf)>.prodhead{grid-column:1/-1}
+ .notebook-layout .product>#flyleaf{grid-area:2/2/6/3;min-width:0}
+}
+@media(max-width:650px){
+ .notebook-layout .product:has(>#flyleaf) .modelbox{height:clamp(170px,57vw,290px);min-height:0}
+}
 .hearth-letter.carbon p:last-child{font-style:italic}
+/* Open the printer’s proof like a book. The left leaf holds the actual
+   object, while the right leaf carries the readable text and reply. */
+@media(orientation:landscape) and (min-width:560px) and (max-width:960px) and (max-height:540px){
+ .panel:has(#flyleaf) .viewhead{padding-bottom:5px;margin-bottom:6px}
+ .panel:has(#flyleaf) .viewhead .eyebrow{display:none}
+ .notebook-layout:has(#flyleaf){
+  grid-template-columns:1fr;
+  &>.catalog{position:static}
+  &>.product{
+   display:grid;grid-template-columns:minmax(244px,47%) minmax(0,1fr);
+   grid-template-rows:auto 1fr;align-items:start;gap:0 12px;
+   padding:10px;scroll-margin-top:2px;overflow-anchor:none;
+   --proof-height:clamp(134px,40vh,218px);
+   &>.modelbox{grid-area:1/1/3/2;min-height:0;height:var(--proof-height)}
+   &>.notebook-return{grid-area:1/1/3/2;display:inline-flex;justify-self:center;margin:calc(var(--proof-height) + 57px) 0 0;min-height:44px}
+   &>.prodhead{grid-area:1/2;margin:0 0 6px}
+   &>.prodhead .eyebrow{display:none}
+   &>.prodhead h2{font-size:18px;line-height:1.15;margin:0}
+   &>h3,&>p{grid-column:1/-1}
+   /* After posting, keep the confirmation next to the chosen cover. */
+   &:has(>#flyleaf>details):not(:has(#flyleaf :is(.hearth-letter,.actions))){
+    grid-template-rows:auto auto auto 1fr;
+    &>.modelbox,&>.notebook-return{grid-row:1/5}
+    &>h3{grid-area:2/2;margin:6px 0}
+    &>#flyleaf-note{grid-area:3/2;margin:0 0 10px}
+    &>#flyleaf{grid-area:4/2}
+   }
+  }
+  & .paper-desk .viewCmd{gap:2px}
+ }
+ .notebook-layout .product>#flyleaf{
+  grid-area:2/2/3/3;min-width:0;
+  & .hearth-letter{padding:10px 12px;margin:0 0 6px;font:16px/1.25 Georgia,serif}
+  & .hearth-letter p{font:inherit;line-height:1.25;margin:0}
+  & .hearth-letter p+p{margin-top:8px}
+  & button{min-height:44px}
+  &>button{margin:0 0 6px;width:100%}
+  & .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  & .actions button{padding:4px;font-size:14px;white-space:normal}
+ }
+}
 @media(prefers-reduced-motion:no-preference){
  .hearth-letter{animation:hearth-page-in .35s ease-out}
  @keyframes hearth-page-in{from{opacity:.15;translate:0 -9px}}
@@ -2151,3 +2503,260 @@ button.ward-row i{right:auto;left:-11px}
 #ui.flight .deck-center:has(>.linnet-key) .minilabel{margin-bottom:3px}
 #ui.flight .deck-center:has(>.linnet-key){grid-template-columns:minmax(0,1fr) auto}
 #ui.flight .deck-center .linnet-key{min-width:0;white-space:normal;font-size:16px;letter-spacing:0}
+
+/* Sable Passage flight recorder */
+.depot-review{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:16px;align-items:start;max-width:1280px;margin:auto}
+.depot-review .card{gap:10px;align-items:stretch;min-width:0;min-height:0;height:auto;padding:clamp(14px,2vw,28px);font-variant-numeric:tabular-nums}
+.depot-review h2{margin:.5em 0}
+.depot-review p{margin:.45em 0 0;line-height:1.45}
+.depot-readings,.depot-time,.depot-retry{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.depot-readings,.depot-time{justify-content:space-between}
+.depot-readings{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0}
+.depot-readings span{white-space:nowrap}
+.depot-review .smallBtn{align-self:flex-start}
+.depot-time{color:#abc5cd;font-size:13px}
+.depot-time strong{font-size:20px;color:#fff}
+.depot-review svg{display:block;width:100%;height:clamp(90px,20vh,210px);background:#04111899;fill:none}
+.depot-review svg>*{vector-effect:non-scaling-stroke}
+.depot-review polyline{stroke-width:2;stroke-linejoin:round}
+#depotTimebar{width:100%;margin:0;height:34px;accent-color:#ffc486;cursor:ew-resize}
+@media(max-width:850px){.depot-review{grid-template-columns:minmax(0,1fr)}.depot-retry{gap:5px}.depot-retry button{font-size:13px;padding:8px}}
+
+@media(max-width:520px){.depot-readings{grid-template-columns:repeat(2,1fr)}.depot-review .card{gap:6px}.depot-review svg{height:14vh}}
+@media(max-height:480px){.depot-review .card{gap:2px;padding:8px 12px}.depot-review svg{height:64px}.depot-readings{margin:0}.depot-time strong{font-size:15px}.depot-review p{font-size:13px}.depot-review #depotTimebar{height:26px}}
+
+/* The nearest hostile keeps its own key above the transcript. */
+.deck-radio .deck-bridges,.deck-radio:has(.deck-bridges) .comms:not(.hidden)~.deck-convoy:not([hidden]){display:none}
+.deck-radio .comms:not(.hidden)~.deck-bridges{display:flex;gap:6px;flex:none;margin:0 12px 4px}
+.deck-bridges button{flex:1;min-width:0;min-height:32px;padding:5px 0;font:600 16px/1.12 var(--mono);letter-spacing:0;
+ color:var(--deck-ink);border:1px solid #427070;background:#0e282b;pointer-events:auto;touch-action:manipulation}
+.deck-bridges [data-condition="damaged"]{color:#ffda96;background:#3b2915;border-color:#bb9056}
+.deck-bridges [data-condition="critical"]{color:#ffe4df;background:#622922;border-color:#ff8878;box-shadow:inset 4px 0 #ff8878}
+.deck-bridges button:is(:hover,:focus-visible){border-color:white}
+
+/* The phone can rotate either way. Keep the cue outside the flight UI so
+   a radio update or station page change cannot replace it. */
+#phone-turn:not([open]){display:none}
+#phone-turn[open]{
+ position:fixed;inset:0;margin:0;border:0;padding:0;max-width:none;max-height:none;
+ width:100%;height:100%;overflow:auto;background:#06101a;color:#edf7f6;text-align:center;
+ background-image:linear-gradient(180deg,#0312216b,#041320e6 47%,#050f19 82%),url("../assets/art/title.webp");
+ background-size:cover;background-position:center top;overscroll-behavior:contain
+}
+#phone-turn::backdrop{background:#06101a}
+.rotate-deck{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:clamp(10px,2.4vh,24px);padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom))}
+#phone-turn .rotate-id{font-size:13px;letter-spacing:.27em;font-weight:700;color:#ffcd91}
+#phone-turn svg{color:#90ebe5;filter:drop-shadow(0 0 12px #56d5ef65)}
+#phone-turn h1{font-size:clamp(23px,6.4vw,32px);line-height:1.15;max-width:14em;margin:0;color:inherit}
+#phone-turn p{max-width:18em;line-height:1.5;margin:0;font-size:17px}
+#phone-turn .turn-help{color:#a2bcc9;font-size:14px}
+#turn-fullscreen[hidden]{display:none}
+#turn-fullscreen{
+ min-height:46px;padding:10px 22px;border:1px solid #8de6e2;border-radius:6px;
+ font:700 16px/1.25 var(--sans,system-ui);color:#abfff7;background:#12313f;
+ box-shadow:inset 0 0 16px #53edff14,0 0 18px #56d5ef18;touch-action:manipulation
+}
+#turn-fullscreen:active{color:#06101a;background:#8de6e2}
+@media(max-height:400px){
+ #phone-turn .rotate-deck{padding-block:12px;gap:7px}
+ #phone-turn .rotate-id{display:none}
+ #phone-turn svg{width:88px;height:76px}
+}
+@media(max-height:350px){
+ #phone-turn:has(#turn-fullscreen:not([hidden])) svg{display:none}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:540px){
+ /* Keep the selector in the same place as the pilot changes pages.
+    Long lists scroll below it. The throttle takes a full row like a key. */
+ .deck-center .flight-console[data-open=true]{height:calc(5 * var(--deck-touch,46px) + 34px)}
+ .deck-center .flight-console>.console-grid{flex:1 1 auto}
+ .deck-center .flight-console>.console-grid:not(:has(section)){align-content:stretch}
+ .deck-center .console-power{min-height:var(--deck-touch,46px)}
+ .deck-center .console-power input{height:var(--deck-touch,46px);margin-block:0;touch-action:none}
+ /* Split the lower row between the active deadline and Controls. Keep
+    both touch targets on the glass even while Dispatch is speaking. */
+ .deck-center:has(>.courier-clock:not([hidden])):has(.flight-console[data-open=false]){
+  grid-template-columns:1fr 1fr;
+  &>.flight-console[data-open=false]:not(:has(.console-sensor)){grid-column:1;right:auto;justify-self:stretch}
+  & .console-open{width:100%}
+  &>.courier-clock{position:static;grid-area:2/2;min-height:var(--deck-touch,44px);margin:3px 5px;
+   align-self:stretch;font-size:24px;min-width:0;white-space:normal;padding:3px}
+  &>.deck-notice:not(:empty){grid-area:1/1/2/-1;inset:0 0 auto}
+  &:has(.comms:not(.hidden))>.deck-notice{display:none}
+ }
+ .deck-center:has(.flight-console[data-open=true])>.courier-clock{display:none}
+ .deck-center .flight-console[data-open=false]:has(.console-sensor){
+  width:96%;
+  & button{min-width:var(--deck-touch,44px);text-align:center;font-size:clamp(19px,calc(.22 * var(--deck-touch,90px)),31px);padding-inline:3px;letter-spacing:0}
+  & .console-sensor:enabled:not(.console-bearing){color:#ffe1a4;border:2px solid #d69e56;background:linear-gradient(#423628,#211e18)}
+  & .console-bearing{flex:0 1 155px;min-width:var(--deck-touch,44px)}
+ }
+ .deck-center:has(.flight-console[data-open=false] .console-sensor):has(>.courier-clock:not([hidden])){
+  grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+  &>.flight-console[data-open=false]:has(.console-sensor){grid-column:1;width:auto;justify-self:stretch}
+  & .console-open{width:auto}
+  /* With three actions plus the clock, the bearing remains available
+     under Ship → Target schematic. Give the live sensor command priority here. */
+  & .console-bearing:has(+.console-sensor){display:none}
+  & .console-bearing{flex:1;min-width:0}
+  &>.courier-clock{font-size:clamp(19px,calc(.22 * var(--deck-touch,90px)),31px)}
+ }
+}
+
+/* Keep the bid, difference and action together on short landscape decks. */
+.trade-bids{max-width:970px;margin:auto;font-variant-numeric:tabular-nums}
+.trade-bids header,.trade-bids li{display:grid;align-items:center;gap:12px}
+.trade-bids header{grid-template-columns:minmax(0,1fr) auto;padding:12px;border-bottom:1px solid var(--line);background:#0d2534d9}
+.trade-bids header p,.trade-lead p{margin:.4em 0;line-height:1.4}
+.trade-bids header p,.trade-bids small{color:#bdced6;font-size:14px}
+.trade-bids .actions{display:flex;gap:6px}
+.trade-bids ol{padding:0;margin:0;list-style:none}
+.trade-bids li{grid-template-columns:minmax(0,1fr) auto minmax(88px,auto);border-bottom:1px solid var(--line);padding:8px 12px;background:#081621d9}
+.trade-bids li:nth-child(2n){background:#0e2431d9}
+.trade-bids small{display:block;margin-top:4px}
+.trade-bids b{color:#9defd3}
+.trade-bids b.loss{color:#ffac91}
+.trade-bids button,.trade-lead button,.compare-bids{min-height:44px;white-space:normal}
+.trade-lead{border-left:2px solid var(--amber);margin-block:8px;font-variant-numeric:tabular-nums}
+.freight-watch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(105deg,#123349eb,#091823db)}
+.freight-watch:first-child{margin-top:0}
+.freight-watch h3{margin:4px 0;font-size:19px}
+.freight-watch small{display:block;color:#bed2dc;font-size:14px;line-height:1.25}
+.freight-bills{margin:8px 0;background:#081923ba;border-left:2px solid #e8b87c}
+.freight-bills summary{cursor:pointer;color:#ffcf8d;min-height:44px;box-sizing:border-box;padding:12px 14px}
+.freight-bills section{padding:10px 14px;border-top:1px solid #a5d9f52b;line-height:1.4;font-variant-numeric:tabular-nums}
+.freight-bills h3,.freight-bills p{margin:0 0 4px}
+.freight-bills small{color:#ffc58e}
+@media(max-width:520px){
+ .freight-watch{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+ .trade-bids header{grid-template-columns:1fr;gap:4px}
+ .trade-bids li{gap:8px;padding:6px}
+ .trade-bids .actions button{flex:1}
+}
+@media(min-width:560px) and (max-height:460px){
+ #ui .freight-watch{gap:6px;padding:6px 9px}
+ #ui .freight-watch h3{font-size:17px;margin:2px 0}
+ #ui .freight-watch p{font-size:14px;margin:2px 0;line-height:1.25}
+ #ui .freight-watch button{padding-inline:10px}
+ .trade-bids header{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:4px 6px}
+ .trade-bids header p{margin:2px 0 0;line-height:1.25}
+ .trade-bids .actions{margin:0;flex-wrap:nowrap}
+ .trade-bids .actions button{flex:none;padding-inline:9px}
+ .trade-bids li{padding:4px 6px}
+ .trade-bids small{margin-top:2px}
+}
+@media(max-width:520px){
+ .trade-bids li{grid-template-columns:minmax(0,1fr) auto}
+ .trade-bids li div{grid-column:1/-1}
+}
+
+/* In short landscape, give the fitted hull its own column. The job list
+   scrolls independently, even while a fitting is being inspected. */
+.bay-menu{display:none}
+@media(orientation:landscape) and (min-width:550px) and (max-height:520px){
+ #ui .panel:has(.bay-menu){gap:5px;padding-block:5px max(5px,env(safe-area-inset-bottom))}
+ #ui .panel:has(.bay-menu) .viewhead{padding:0;gap:6px}
+ #ui .panel:has(.bay-menu) .viewhead>div:first-child{min-width:0}
+ #ui .panel:has(.bay-menu) .viewhead h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px}
+ #ui .panel:has(.bay-menu) .viewhead .row{gap:5px;flex-wrap:nowrap;flex:none}
+ #ui .panel:has(.bay-menu) .wealth{font-size:13px;padding:4px}
+ #ui .panel .bay-menu{display:block;min-height:44px;font-size:13px;white-space:nowrap}
+ #ui .panel:has(.bay-menu[aria-expanded=false])>:is(.tabs,.panelFoot),
+ #ui .panelmain:has(>.bay-panels .bay-inspection)>h2,
+ #ui .panel:has(.bay-menu[aria-expanded=false]) .panelmain>.tabs,
+ #ui .panel:has(.bay-menu[aria-expanded=true]) .bay-panels{display:none}
+ #ui .panel:has(.bay-menu[aria-expanded=true]) .panelmain>.tabs button{min-height:44px}
+ #ui .panel:has(.bay-menu[aria-expanded=false]) .panelmain{
+  display:grid;grid-template-columns:minmax(250px,44%) minmax(0,1fr);
+  gap:8px;align-items:start;padding:0 4px 0 0;container-type:size
+ }
+ #ui .panel:has(.bay-menu[aria-expanded=false]) :is(.bay-panels,.bay-inspection){display:contents}
+ #ui .bay-vessel{grid-column:1;grid-row:1/4;position:sticky;top:0;padding-bottom:48px}
+ #ui .bay-vessel .modelbox{height:calc(100vh - 112px);height:calc(100cqh - 48px);min-height:112px}
+ #ui .bay-vessel .viewCmd{inset:calc(100% + 4px) 0 auto;gap:4px}
+ #ui .bay-vessel .vlabel{font-size:11px;padding:2px 4px;top:4px;left:4px}
+ #ui .service-pin{font-size:11px;white-space:nowrap}
+ #ui .bay-damage,#ui .bay-work:not(.bay-inspection){grid-column:2;background:#081923f5;border:1px solid #48636f;padding:7px 9px}
+ #ui .bay-condition{margin:0 0 3px;padding-bottom:4px}
+ #ui .bay-meter{font-size:13px;padding:3px 0 8px}
+ #ui .bay-work .equiprow{font-size:13px;padding:5px 0;line-height:1.25}
+ #ui .bay-work button{min-height:44px;padding:6px}
+ #ui .bay-work h2{font-size:15px;margin:3px 0 0}
+ #ui .bay-damage .equiprow{padding-block:4px}
+}
+
+/* Keep the selected consignment and its controls together above the model.
+   The catalog and the inspection area can scroll independently. */
+@media(orientation:landscape) and (min-width:550px) and (max-height:520px){
+ #ui .receiving-desk{display:grid;grid-template-columns:1fr minmax(165px,42%);gap:3px 10px;align-items:center;padding:8px 10px;background:#071522d9;border-left:2px solid var(--amber);margin:0 0 8px}
+ #ui .receiving-desk h2{margin:0;font-size:21px}
+ #ui .receiving-desk p{font-size:14px;line-height:1.25;margin:0}
+ #ui .receiving-desk>div{grid-area:1/2/4/3;display:grid;gap:5px}
+ #ui .receiving-desk button{white-space:normal;min-height:44px;line-height:1.3}
+ #ui .retail:has(.trade-lot){grid-template-columns:minmax(148px,29%) minmax(0,1fr);align-items:start;gap:6px}
+ #ui .retail:has(.trade-lot) .catalog{padding:3px;position:sticky;top:0;min-width:0}
+ #ui .retail:has(.trade-lot) .catalog>.eyebrow,#ui .product:has(.trade-lot) .prodhead .eyebrow{display:none}
+ #ui .retail:has(.trade-lot) .catalogList{max-height:max(64px,calc(100dvh - 208px))}
+ #ui .retail:has(.trade-lot) .countertabs{display:grid;grid-template-columns:1fr 1fr;margin:0 0 3px}
+ #ui .retail:has(.trade-lot) .tab{min-height:44px;font-size:13px;padding:3px 4px;white-space:normal}
+ #ui .retail:has(.trade-lot) .catalogItem{padding:6px;font-size:14px;min-height:44px}
+ #ui .product:has(.trade-lot){min-width:0;padding:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px}
+ #ui .product:has(.trade-lot)>*{grid-column:1/-1;min-width:0}
+ #ui .product:has(.trade-lot)>.prodhead{grid-area:1/1;justify-content:center}
+ #ui .product:has(.trade-lot) h2{font-size:17px;line-height:1.1;margin:0}
+ #ui .product>.tradequote{grid-area:1/2;font-size:13px;margin:0;gap:5px;white-space:nowrap}
+ #ui .product>.arrival-carrier{grid-row:2;margin:0;line-height:1.25;font-size:13px;color:#f6cf9c}
+ #ui .product>.trade-lot{grid-row:3;display:grid;grid-template-columns:minmax(172px,1fr) auto;gap:5px}
+ #ui .trade-lot .lot{margin:0;gap:3px;flex-wrap:nowrap}
+ #ui .trade-lot input{min-width:24px;width:0;flex:1;min-height:44px}
+ #ui .trade-lot button{padding:3px 6px;min-width:44px;min-height:44px;margin:0;font-size:14px}
+ #ui .trade-lot label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+
+/* The Rift forwarding office keeps a perforated copy of each waybill. */
+.box27 header{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;margin-bottom:6px}
+.box27 header :is(h2,.eyebrow){margin:0}
+.box27-stamp{
+ position:relative;padding:9px 19px;margin:8px 0;border-block:1px dashed #d7b57980;
+ background:linear-gradient(100deg,#ce954724,#edc5890a);
+ color:#e9cb99;line-height:1.55;font-variant-numeric:tabular-nums;
+}
+.box27-stamp::before,.box27-stamp::after{
+ content:"";position:absolute;inset:0 auto 0 3px;width:7px;
+ background:radial-gradient(circle,#060f16 1.5px,transparent 2px) 0 0/7px 9px;
+}
+.box27-stamp::after{left:auto;right:3px}
+.box27 .actions{flex-wrap:wrap;align-items:start}
+.box27 .actions>p,.box27 .actions>.box27-stamp{flex-basis:100%}
+.box27-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(236px,100%),1fr));gap:9px;flex-basis:100%}
+.box27-paths section{display:flex;flex-direction:column;padding:10px;background:#041722b3;border:1px solid #609db34a}
+.box27-paths strong{color:#ffe0aa;letter-spacing:.05em}
+.box27-paths button{margin-top:auto;white-space:normal}
+@media (max-height:480px),(max-width:700px){
+ #ui .box27 .actions button{min-height:44px;white-space:normal;font-size:13px;padding:6px}
+ #ui .box27{padding:9px 12px}
+ #ui .box27 header h2{font-size:18px}
+ #ui .box27 header .eyebrow{font-size:11px}
+ #ui .box27 p{margin-block:6px;font-size:14px;line-height:1.32}
+ #ui .box27 .actions{margin-block:5px}
+ .box27-stamp{font-size:13px;padding-block:5px}
+}
+
+/* Cut the glazing out of the room in its own pixel coordinates. An
+   opaque painting is also the fallback if motion or masking is off. */
+.rift-canteen{position:absolute;left:75%;top:48%;transform:translate(-75%,-48%);width:max(100vw,177.6833vh);aspect-ratio:1672/941;container-type:inline-size}
+.rift-canteen img{display:block;width:100%;height:100%}
+.rift-canteen::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#09111c99,transparent 65%),linear-gradient(0deg,#09111c88,transparent 22%)}
+#backdrop.bar:has(.rift-canteen.live){background-color:transparent;box-shadow:none}
+.end-stool.live img{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 941'%3E%3Cpath fill-rule='evenodd' d='M0 0H1672V941H0Z M1106 318 A191 196 -10 1 1 1488 314 A191 196 -10 1 1 1106 318Z'/%3E%3C/svg%3E") center/100% 100%}
+.red-kettle.live img{mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1672 941'%3E%3Cpath fill-rule='evenodd' d='M0 0H1672V941H0Z M910 193Q910 164 940 163L1516 136Q1550 136 1550 172V321Q1550 350 1519 351L940 357Q910 357 910 327Z'/%3E%3C/svg%3E") center/100% 100%}
+.rift-signal{position:absolute;top:30%;left:49%;transform:skewY(-5deg);width:4.5cqw;height:2.55cqw;background:linear-gradient(#665342,#332a20 20%,#181513);border:.13cqw solid #15120e;border-radius:.32cqw;box-shadow:inset 0 .1cqw #ba9066,.1cqw .25cqw .34cqw #080604;display:flex;align-items:center;justify-content:space-evenly;color:#dcc9a2;font:bold 1.06cqw monospace}
+.red-kettle .rift-signal{top:27.2%;left:43.1%;height:2.05cqw;transform:skewY(-2deg)}
+#backdrop:has(.rift-canteen)+#ui .viewhead .wealth{background:#0b141fee;color:#ffe6aa}
+.rift-signal i{width:1.38cqw;height:1.38cqw;border-radius:50%;box-shadow:0 0 0 .12cqw #9a774e,0 0 0 .28cqw #140f0c;background:radial-gradient(circle at 37% 29%,#ffedbf 3%,#825428 20%,#321808 70%)}
+.rift-signal.lamps.waiting i{background:radial-gradient(#fffcd2,#ffaf35 65%,#ae5111);box-shadow:0 0 .7cqw #ff9d00,0 0 2.4cqw #ed771aaa}
+.rift-signal.keys i{background:linear-gradient(85deg,#867054,#ba9064 37%,#130d0a 40% 59%,#9d835e 62%,#725939)}
+.rift-signal.keys.waiting i::after{content:"";position:absolute;right:.6cqw;bottom:-.8cqw;height:1.8cqw;width:.33cqw;background:#ae3720;transform:rotate(-15deg);box-shadow:.1cqw .15cqw .2cqw #080604}

@@ -133,3 +133,46 @@ test('Broadback cargo, fixtures and drive positions agree in flight and the comp
  assert.deepEqual(run('full.runningLights'),run('small.runningLights'));
  assert.deepEqual(run('full.exhaust'),run('small.exhaust'));
 });
+
+test('transport fragments keep the area of every original panel and its wear ID',()=>{
+ const {run}=game();
+ for(const model of [48,49]){
+  const [intact,...parts]=run(`[Models.ship(${model}),...['bow','stern'].map(part=>Models.transportPart(${model},part))]`);
+  function panels(meshes){
+   const result=new Map();
+   for(const mesh of meshes)mesh.wearFaces.forEach((tag,i)=>{
+    const p=mesh.p,j=i*9;
+    const [x,y,z]=[0,1,2].map(k=>p[j+k+3]-p[j+k]);
+    const [u,v,w]=[0,1,2].map(k=>p[j+k+6]-p[j+k]);
+    const area=.5*Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u);
+    assert.ok(area>0);
+    result.set(tag,(result.get(tag)||0)+area);
+   });
+   return result;
+  }
+  const before=panels([intact]),after=panels(parts);
+  assert.ok(intact.wearFaces.some((tag,i)=>tag&&Math.abs(intact.p[i*9])>.7));
+  assert.equal(before.size,after.size);
+  for(const [tag,area] of before)assert.ok(Math.abs(after.get(tag)-area)<1e-8,'plate '+tag);
+ }
+});
+
+test('the convoy keeps distinct inspectable freight ships through breakup, salvage and reload',()=>{
+ const {run}=game();
+ run(`p=newPilot('classic');spawnLocal();enterFlight();
+  p.mission={source:'story',index:0,step:3,n:0,system:p.system,foundryRevision:4};buildStage(false);
+  const fleet=world.find(e=>e.convoy).freighters,one=fleet[1],two=fleet[2];
+  for(const e of [one,two]){flight.pos=V.add(e.pos,[56,0,0]);scanShip(e)}
+  const entry=e=>p.notebook[JSON.stringify(['vessel',scannedVesselId(e)])],finish=String(npcHullFinish(one));
+  const modeOf=e=>String(notebookModel(e,renderer).mode.hullFinish);
+  const scans=modeOf(entry(one))===finish&&modeOf(entry(two))!==finish;
+  igniteFoundryTransport(one);
+  const fragments=[];
+  visitFoundryBreakup(one,{mesh:(k,b,pos,q,axis,material)=>{if(k.startsWith('transport break'))fragments.push(String(material.hullFinish))}});
+  leaveFoundryWreck(one);save();startPilot('classic');
+  const lost=world.filter(e=>e.foundryWreck===one.name);
+  for(const e of lost)observeContact(e,'Rescue beacon');
+  const drawings=Object.values(p.notebook).filter(e=>e.foundryPart);`);
+ assert.ok(run("scans&&fragments.length===3&&fragments.every(id=>id===finish)"));
+ assert.ok(run("lost.length===2&&drawings.length===2&&drawings.every(e=>modeOf(e)===finish)"));
+});

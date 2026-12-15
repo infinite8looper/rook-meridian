@@ -51,6 +51,11 @@ test('a portrait pilot gets the target action beside Controls with the same scan
  assert.equal(run('centerSensorCommand()'),'');
  run("flight.pickingContact=false;globalThis.innerWidth=1366");
  assert.equal(run('centerSensorCommand()'),'');
+ run("globalThis.screen={width:390,height:844};navigator.maxTouchPoints=5;innerWidth=844;innerHeight=390");
+ assert.match(run('centerSensorCommand()'),/Relay bow fix.*disabled/);
+ run("fragment.pos[2]=350");
+ assert.doesNotMatch(run('centerSensorCommand()'),/disabled/);
+ assert.match(run('centerSensorCommand()'),/sensorcmd:KeyO/);
  run("globalThis.innerWidth=390;fragment.dead=true");
  assert.equal(run('centerSensorCommand()'),'');
 });

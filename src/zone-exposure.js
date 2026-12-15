@@ -8,14 +8,14 @@ const zoneShieldCases=[0,400,548,750,1026,1405,1923,2632,4215,6752,6752];
 const zoneMineCases={mooring:400,heelhook:750,mudpike:1405,gavel:2632,klaxon:6752,scentline:548,wirefin:1026,auger:1923,shears:4215,serration:6752};
 function zonePilotEquipment(){
  const guns=weaponMounts(),launcher=p.secondary!=null&&U.secondaries[p.secondary],hull=ship(),shield=hardwareSpec('shield');
- const frame=U.ships[hull.model],frameHP=frame?.retailHull||hull.hull/.15;
+ const frame=shipyardFrame(hull),frameHP=frame?.retailHull||hull.hull/.15;
  // A flight shield and its generator case are different objects. A mine or
  // decoy magazine running dry does not remove the fitted dispenser.
  const generator=shield===emptyShield?0:zoneShieldCases[shield.tier||1];
  const thruster=hardwareSpec('thruster'),boost=thrusterCaseHP(thruster);
  const mine=zoneMineCases[hardwareSpec('mine').id]||400;
  const attachments=guns.reduce((hp,m)=>hp+pilotGunStrength(m.index)/pilotHullUnits(1),0);
- const total=frameHP+(zoneBodyGroups[hull.model]||0)+generator+boost+mine+1000+attachments+(launcher?.hitPoints||0);
+ const total=frameHP+(zoneBodyGroups[frame.model]||0)+generator+boost+mine+1000+attachments+(launcher?.hitPoints||0);
  return {guns,launcher,total};
 }
 function zonePilotLoss(rate){
@@ -39,6 +39,7 @@ function applyPilotZoneDose(dt,rate){
  hullExposure(ratio>1?p.hull:ship().hull*ratio*gain);
  if(mode!=='flight')return;
  wearPilotThruster(ratio*gain/5);
+ wearPilotShield(ratio*gain/5);
  for(const m of fit.guns)damagePilotGun(m,pilotGunStrength(m.index)*ratio*gain/5,null);
  if(fit.launcher)damagePilotLauncher({index:p.secondary},pilotHullUnits(fit.launcher.hitPoints)*ratio*gain/5,null);
 }

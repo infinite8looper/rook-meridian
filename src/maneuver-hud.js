@@ -80,14 +80,27 @@ function currentManeuver(hold=heldDockOrder()){
 }
 function selectedManeuverTarget(id,selection,hold){
  if(!selection)return true;
+ // Marking a raider leaves the escort slot engaged. F4 can release that
+ // slot without making the pilot select the transport and lose the mark.
+ if(id==='wing'&&selection.passageFoe&&p?.mission?.passage?.phase==='fight')return true;
  if(id==='dock'&&hold)return selection===hold.target;
  return selection.id===flight.auto||id==='dock'&&outerLockTarget(selection);
+}
+// Tracking belongs to a pilot's explicit order. A plotted route, a change
+// of target or a mission marker must never start another pursuit.
+function canTrackContact(e){
+ return !!(e?.vel&&!(e.cloak>=.99)&&sensorVisible(e)&&(
+  e.kind==='rock'&&e.miningDrifter||isFlightVessel(e)&&!e.foundryWreck&&isHostile(e)));
+}
+function approachLabel(selection){
+ if(flight.autoMode==='track'&&flight.auto!=null&&(!selection||selection.id===flight.auto))return 'Release';
+ return canTrackContact(selection)?'Track':'Go To';
 }
 function pilotControlState(id,selection,active,hold=heldDockOrder()){
  const independent=id==='cruise'||id==='mouse';
  const selected=id==='mouse'?flight.mouseFlight:id==='cruise'?!!(flight.cruise||flight.charge>0):id===active;
  const locked=!!warp||!!flight.sequence||!!transit&&!transit.lane;
- let available=!locked;
+ let available=!locked||id==='manual'&&(!!transit?.arrivalOrder||pendingCourier());
  const cancelling=selected&&selectedManeuverTarget(id,selection,hold);
  if(available&&transit)available=id==='manual'||selected&&!independent;
  else if(available&&id==='cruise')available=!p.cruiseDisabled;
@@ -120,6 +133,22 @@ function updateManeuverStrip(){
  for(let i=0;i<buttons.length;i++){
   const button=buttons[i],[id,,key,pad]=pilotControls[i],state=pilotControlState(id,selection,active,hold);
   button.disabled=!state.available;button.setAttribute('aria-pressed',String(state.selected));
+  if(id==='manual'){
+   const label=transit?.arrivalOrder?'Cancel course':pendingCourier()?'Leave courier':pilotControls[i][1],span=button.querySelector('span');
+   if(span&&span.textContent!==label){span.textContent=label;button.setAttribute('aria-label',label)}
+   const hint=transit?.arrivalOrder?'Cancel the course after transit':pendingCourier()?'Fly manually after the crossing':pilotControls[i][4];
+   if(button.title!==hint)button.title=hint;
+  }
+  if(id==='goto'){
+   const label=approachLabel(selection),span=button.querySelector('span');
+   if(span&&span.textContent!==label){span.textContent=label;button.setAttribute('aria-label',label)}
+   const hint=label==='Track'?(selection?.miningDrifter?'Brake and turn toward the cyan lead circle':'Follow this ship through a close pass'):label==='Release'?'Release tracking and fly manually':pilotControls[i][4];
+   if(button.title!==hint)button.title=hint;
+  }
+  if(id==='wing'){
+   const hint=state.selected&&selection?.passageFoe?'Break formation and keep the target':pilotControls[i][4];
+   if(button.title!==hint)button.title=hint;
+  }
   const shortcut=stick.active&&pad?pad:key,kbd=button.querySelector('kbd');if(kbd.textContent!==shortcut)kbd.textContent=shortcut;
  }
 }
@@ -128,13 +157,13 @@ function pilotCommand(id){
  const hold=heldDockOrder(),active=currentManeuver(hold),selection=target(),state=pilotControlState(id,selection,active,hold);
  if(!state.available){
   if(id==='cruise'&&p.cruiseDisabled&&!transit)toggleCruise();
-  else if(!transit&&!warp)notify(id==='wing'?'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
+  else if(!transit&&!warp)notify(id==='wing'?passageRefusal(selection)||'Select a friendly ship to join formation.':id==='dock'?'Select a port, gate or lane to dock.':id==='goto'?'Select a contact first.':'Flight control unavailable');
   return;
  }
  if(id==='mouse'){flight.mouseFlight=!flight.mouseFlight;notify(flight.mouseFlight?'Mouse flight enabled':'Free aim enabled')}
  else if(id==='cruise')toggleCruise();
  else if(id==='manual'||state.selected&&(transit||selectedManeuverTarget(id,selection,hold)))manualFlight();
- else maneuver(id==='wing'?'formation':id,selection);
+ else maneuver(id==='wing'?'formation':id==='goto'&&canTrackContact(selection)?'track':id,selection);
  if(mode==='flight')updateManeuverStrip();
 }
 function drawSteeringCue(g,w,h){

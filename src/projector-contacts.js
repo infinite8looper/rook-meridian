@@ -2,21 +2,33 @@
 // exterior mesh's actual vertices and pose without sampling its materials.
 'use strict';
 const projectorHullSections=new WeakMap();
+const hullSectionX=Float64Array.from({length:8},(_,i)=>Math.cos(i*Math.PI/4));
+const hullSectionY=Float64Array.from({length:8},(_,i)=>Math.sin(i*Math.PI/4));
 function hullWireSections(mesh){
  if(projectorHullSections.has(mesh))return projectorHullSections.get(mesh);
- const vertices=mesh.p,sections=Array.from({length:6},()=>Array(8).fill(null));
+ const vertices=mesh.p,outer=new Float64Array(48).fill(-Infinity),indices=new Uint32Array(48);
  let min=Infinity,max=-Infinity;
  for(let i=2;i<vertices.length;i+=3){min=Math.min(min,vertices[i]);max=Math.max(max,vertices[i]);}
- const axes=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
+ // Keep the first furthest vertex in each direction. Construct points only
+ // for the final silhouette, once all the ribs of the hull have been seen.
+ const span=Math.max(.0001,max-min);
  for(let i=0;i<vertices.length;i+=3){
   const x=vertices[i],y=vertices[i+1],z=vertices[i+2];
-  const row=sections[Math.min(5,Math.floor(6*(z-min)/Math.max(.0001,max-min)))];
+  const row=8*Math.min(5,Math.floor(6*(z-min)/span));
   for(let j=0;j<8;j++){
-   const dot=x*axes[j][0]+y*axes[j][1];
-   if(!row[j]||dot>row[j].dot)row[j]={dot,point:[x,y,z]};
+   const dot=x*hullSectionX[j]+y*hullSectionY[j];
+   if(dot>outer[row+j]){outer[row+j]=dot;indices[row+j]=i}
   }
  }
- const rings=sections.filter(section=>section[0]).map(section=>section.map(sample=>sample.point));
+ const rings=[];
+ for(let row=0;row<48;row+=8){
+  if(outer[row]===-Infinity)continue;
+  const ring=[];
+  for(let j=0;j<8;j++){
+   const i=indices[row+j];ring.push([vertices[i],vertices[i+1],vertices[i+2]]);
+  }
+  rings.push(ring);
+ }
  projectorHullSections.set(mesh,rings);return rings;
 }
 // Renderer shapes live for one frame. Reuse the same transformed sections
@@ -29,13 +41,13 @@ function projectedHullRows(e,shape){
 // The physical filament disappears behind the instrument coaming. Trace its
 // current length on the same shell as the cargo outline. The pulses travel
 // outward until capture, then toward the ship while the cargo comes aboard.
-function projectTractorLinks(g,optics){
- if(!flight.tractorTargets?.size)return;
+function projectTractorLinks(g,optics,draw=drawSalvageTractor){
+ if(!flight.tractorTargets?.size&&!p.policeWatch?.order?.tow)return;
  g.save();
- drawSalvageTractor({beam(from,to,color,width,{loot}){
+ draw({beam(from,to,color,width,{loot,pull=loot.tractor}){
   const line=renderer.clipBeam({from,to});if(!line)return;
   const start=renderer.project(line.from),end=renderer.project(line.to);
-  const hauling=loot.tractor.haul!=null;
+  const hauling=pull.haul!=null;
   g.beginPath();
   // Interpolate in screen space before the lens distortion. Equal distance
   // steps in world space would skip most of the bend close to the eye.
@@ -54,7 +66,7 @@ function projectTractorLinks(g,optics){
    g.setLineDash([]);g.lineWidth=1.8;
    for(let i=0;i<4;i++){
     const a=i*Math.PI/2+simTime*2;
-    g.beginPath();g.arc(center[0],center[1],12+6*loot.tractor.haul,a,a+.92);g.stroke();
+    g.beginPath();g.arc(center[0],center[1],12+6*pull.haul,a,a+.92);g.stroke();
    }
   }
  }});
@@ -74,10 +86,24 @@ function projectorTrackedHull(printed){
  if(!e||!printed?.has(e.id)||!renderer.projectorContacts?.has(e))return null;
  return ['traffic','escort','enemy','racer','salvage','wreck','rock','mine'].includes(e.kind)?e:null;
 }
+// Fit a single visible silhouette per frame while the grid charges. Cache
+// the local ribs only. The ship's pose is taken from the current draw.
+function prepareNextProjectorHull(w,h){
+ if(!renderer.projectorContacts)return;
+ for(const [e,shape] of renderer.projectorContacts){
+  if(projectorHullSections.has(shape.mesh)||!sensorVisible(e)||
+   ['planet','gate','lane','ring','hole'].includes(e.kind))continue;
+  const q=renderer.project(e.pos),r=shape.radius;
+  const extent=r*h/(2*renderer.lens[1]*Math.max(1,q.z));
+  if(extent<4||q.z+r<1||q.z>r&&(Math.abs(q.x-.5)*w>w/2+extent*1.5||Math.abs(q.y-.5)*h>h/2+extent*1.5))continue;
+  hullWireSections(shape.mesh);return;
+ }
+}
 function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pass){
+ const ink=!pass?.captionsOnly;
  // Only the local aircraft and harbor beacon share the pad camera.
  if(flight.sequence?.surfaceAge!=null){
-  if(!signal)return;
+  if(!signal||!ink)return;
   g.save();g.strokeStyle='#a6e6d3';g.globalAlpha=.68;
   const trace=row=>{
    g.beginPath();let drawing=false;
@@ -93,23 +119,23 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   g.restore();return;
  }
  const eye=renderer.cam.eye,selected=target(),candidates=[];
- const slips=new Map(),patrols=[],focusedSlip=projectorSlip(selected);
+ const slips=new Map(),patrols=[],lenses=[],focusedSlip=projectorSlip(selected);
  const globes=world.filter(e=>e.kind==='planet'&&!e.dead);
  const project=pos=>{
   return optics.contact(renderer.project(pos));
  };
  let anchors=[],collar=null,collarPrinted=false;
  function path(points){
-  g.beginPath();let previous=false;
+  if(ink)g.beginPath();let previous=false;
   for(const point of points){
    const q=point&&project(point);
    if(!q||q[0]<-w||q[0]>2*w||q[1]<-h||q[1]>2*h){previous=false;continue}
    const [x,y]=q;
    if(!pass?.only&&anchors.length<24&&x>8&&x<w-8&&y>14&&y<h-12&&coverage(x,y)>.9&&
       anchors.every(p=>Math.abs(x-p[0])+Math.abs(y-p[1])>26))anchors.push(q);
-   g[previous?'lineTo':'moveTo'](x,y);previous=true;
+   if(ink)g[previous?'lineTo':'moveTo'](x,y);previous=true;
   }
-  g.stroke();
+  if(ink)g.stroke();
  }
  function circle(center,u,v,r,n=64){
   return Array.from({length:n+1},(_,i)=>{
@@ -118,6 +144,8 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
  }
  for(const e of pass?.only?[pass.only]:world){
   if(e===pass?.omit||!sensorVisible(e))continue;
+  if(!ink&&printed?.has(e.id)&&e.digQuarter==null&&e.wagerSurveyGate===undefined&&
+   e.wagerGate===undefined&&e.trialGate===undefined)continue;
   const shape=renderer.projectorContacts?.get(e);
   const planet=e.kind==='planet',ring=['gate','ring','lane','hole'].includes(e.kind);
   const radius=planet?e.r:shape?.radius||e.r||1;
@@ -128,7 +156,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   if(globes.some(body=>body!==e&&segmentGap(eye,e.pos,body.pos)<body.r-radius))continue;
   const band=contactDisposition(e);
   const timing=e.wagerSurveyGate!==undefined||e.wagerGate!==undefined||e.trialGate!==undefined;
-  const preview=timing&&wagerFrameSignal(e)==='next';
+  const frame=timing&&wagerFrameSignal(e),preview=frame==='next';
   const masked=primary&&maskedByPlate(e);
   const color=masked?'#ffbd68':preview?'#76dfff':marked?'#e4c98f':band==='Hostile'?'#ec9785':primary?'#e4c98f':band==='Friendly'?'#98c8b2':planet?'#aec4cd':'#a0bdba';
   g.strokeStyle=color;g.globalAlpha=(primary||preview) ? .77 : .56;
@@ -146,6 +174,10 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
    };
    for(let i=0;i<12;i++)path(Array.from({length:49},(_,k)=>surface(i*Math.PI/6,(k/48-.5)*Math.PI)));
    for(let j=-2;j<=2;j++)path(Array.from({length:97},(_,k)=>surface(k*Math.PI/48,j*Math.PI/6)));
+  }else if(ring&&e.choirGate){
+   const axes=shape?.basis||V.basis(e.yaw,e.pitch,e.roll);
+   for(const row of Models.choirGate(true).choirWire)
+    path(row.map(point=>mountToWorld(point,e.pos,axes,e.scale)));
   }else if(ring){
    const axes=shape?.basis||V.basis(e.yaw,e.pitch,e.roll),lane=e.kind==='lane';
    // Match the timing casting and walkway where they cross a window edge.
@@ -157,12 +189,21 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
     for(let i=0;i<64;i+=8)path(front.slice(i,i+5));
    }else path(front);
    path(back);for(let i=0;i<64;i+=8)path([front[i],back[i]]);
+   // The lower lens can pass behind the sill on a short landscape phone.
+   // Share the hardware's mount points and the projector's normal mask.
+   if(frame==='active')visitQuayLamps(e,eye,(_,basis,glass)=>{
+    g.strokeStyle='#fffdeb';
+    path(circle(glass,basis[0],basis[1],e.scale*.043,16));
+    path(circle(glass,basis[0],basis[1],e.scale*.022,12));
+    const centre=project(glass);
+    if(centre&&coverage(...centre)>.9)lenses.push({x:centre[0],y:centre[1],r:Math.max(5,apparent*.05)});
+   });
   }else if(shape&&apparent>=4){
    const rings=projectedHullRows(e,shape);
    for(const row of rings)path([...row,row[0]]);
    for(let i=0;i<8;i+=2)path(rings.map(row=>row[i]));
   }else if(q.z>0){
-   const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;g.strokeRect(x-2,y-2,4,4);
+   const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;if(ink)g.strokeRect(x-2,y-2,4,4);
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
   const joined=e.digQuarter!=null&&!fracturedDigCollar(e);
@@ -185,7 +226,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   // The distant city fills a whole quadrant. Leave the returns intact,
   // but wait for a close pass, a lock or Kade's marks to name equipment.
   if(!primary&&(e.cityGun!=null||e.innerCrystal!=null)&&range>6000)continue;
-  const row={anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary?0:band==='Hostile'?1:2,range,
+  const row={anchors,color,text:DisplayNames.text(pilotSightName(e)),rank:e===selected?-2:e.id===objectiveId?-1:primary||preview?0:band==='Hostile'?1:2,range,
    masked,battery:e.cityGun!=null&&!primary};
   // Four separate meshes share a landing fix. Keep every contour but give
   // the intact collar one caption, anchored to any available quadrant.
@@ -212,10 +253,12 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   candidates.push(nearest);
  }
  candidates.push(...slips.values());
- g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
- for(const ray of renderer.rays||[])path([ray.from,ray.to]);
- for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
- projectTractorLinks(g,optics);
+ if(ink){
+  g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
+  for(const ray of renderer.rays||[])path([ray.from,ray.to]);
+  for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
+  projectTractorLinks(g,optics);
+ }
  g.globalAlpha=1;g=labels;
  g.globalAlpha=.98;g.font='600 12px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
  const placed=[];
@@ -232,6 +275,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   search:for(const dy of rows)for(const [x,y] of anchors)for(const dx of [9,-width-9]){
    const left=x+dx,cy=y+dy;
    if(left<4||left+width>w-4||cy<7||cy>h-7)continue;
+   if(lenses.some(p=>Math.abs(p.y-cy)<p.r+9&&left<p.x+p.r+4&&left+width>p.x-p.r-4))continue;
    if(placed.some(p=>Math.abs(p.y-cy)<15&&left<p.right+4&&left+width>p.left-4))continue;
    if(![left,left+width*.25,left+width*.5,left+width*.75,left+width].every(u=>coverage(u,cy-7,true)>.9&&coverage(u,cy+7,true)>.9))continue;
    // The character row follows the local tangent of the coated shell.
