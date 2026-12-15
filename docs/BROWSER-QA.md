@@ -1,5 +1,22 @@
 # Local browser verification
 
+## Freight runs in Rift-3
+
+Build `4699f2399d5a226e`. Select the highlighted pilot on each page. These local pilots use temporary storage. Reloading the review clears changes.
+
+* [Four units or five](http://127.0.0.1:8942/carrier-603/review-landscape.html?start=willowcost) opens **Compare buyers** at Glass Anchor. Willow Anchor paid a 30 cr spread per unit. With 134 cr in service costs, four units lose 14 cr. Press **+** for a projected gain of 16 cr. Back should keep the new quantity without buying.
+* [After the fight](http://127.0.0.1:8942/carrier-603/review-landscape.html?start=palebill) opens Pale Anchor after the sale. Replace reserves first and watch the net move from +383 to −617 cr. Repair all for 153 cr to reach −770 cr. Try individual repairs on [the Willow landing](http://127.0.0.1:8942/carrier-603/review-landscape.html?start=willowbill).
+* [Paid receipt](http://127.0.0.1:8942/carrier-603/review-landscape.html?start=paleledger) opens the pilot log. Expand **Service receipt** to reconcile 1,153 cr against the purchase lines. On [the return to Glass Anchor](http://127.0.0.1:8942/carrier-603/review-landscape.html?start=palecost), choose **Max**. Even 20 units fall 913 cr short at the same service cost.
+
+Reproduce each round trip in a fresh output directory.
+
+```sh
+node scripts/play/freight-exposure.mjs 3 --region=rift3 --defend=stock --buyer=douglas --return --pilots=dist/review/willow
+node scripts/play/freight-exposure.mjs 3 --region=rift3 --defend=stock --buyer=rugen --reserves --return --pilots=dist/review/pale
+```
+
+Each run leaves Glass Anchor with four H-Fuel and uses the same starter ship. The optional reserves pilot deploys batteries below a quarter shield and nanobots below 45% hull. These are choices in the trial script. Players decide when to use supplies. The market history reads the actual outbound statement after a return flight and reload. Check the estimate and repair controls on a short landscape screen, especially the ship pane and the keyboard focus after changing quantities.
+
 ## Save and restart
 
 Build `bd584e710f49e362`. Choose the highlighted temporary pilot. These local pages keep saves in memory until refresh. The regular game persists checkpoints in browser storage.

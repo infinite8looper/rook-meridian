@@ -1221,7 +1221,8 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [x] Allow named and automatic checkpoints in flight and at port. Restart either campaign or free flight after confirming and backing up the current pilot. Verify a full library cannot discard progress.
 - [ ] Check the [save and restart controls](BROWSER-QA.md#save-and-restart) visually with a keyboard and a landscape phone. Include the on-screen keyboard and a long name.
 - [x] Fly two Hoshin deliveries with active defense, salvage and named reloads. Match the statement to the pilot’s change in credits. Rejoin a pinned local delivery through Nav.
-- [ ] Compare active fights, repairs, commodity recovery and actual net revenue across regions. Run a damaged return through the service desk and compare repair costs on screen.
+- [x] Compare Hoshin with [two Rift-3 runs](BROWSER-QA.md#freight-runs-in-rift-3). Check the damaged landing, individual repairs, full quote, replaced reserves, itemized receipt, cash, return trip and reloaded bid history.
+- [ ] Inspect the quantity controls, cost estimates and service receipt on desktop and a short landscape phone. Fly these routes by hand before drawing balance conclusions from the scripted defense.
 
 ## Docking camera continuity pass
 

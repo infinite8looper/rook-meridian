@@ -139,7 +139,8 @@ function stationTabs(){
  const tabs=destinations.map(([id,n])=>button(n,'dock:'+id,'tab '+(id===lastPortTab?'active':''))).join('');
  const repairs=p.hull<maxHull()||projectorIntegrity()<1||p.shieldCases&&shieldCaseList().some(c=>c.wear>0)||p.thrusterLocker?.cases?.some(c=>c.wear>0)||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
  const wrench=!projectorOnline()?button('Repair HUD','service','tab holo-repair','Open repair service · cockpit projector offline'):
-  repairs?button('🔧︎ Repairs','service','tab','Open repair service for hull, projector and equipment'):'';
+  repairs?button('🔧︎ Repairs','service','tab','Open repair service for hull, projector and equipment'):
+  arrivalReserveOrder()?button('Reserves','service','tab','Replace reserves used on this flight'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
 function stationPage(tab,receipt){
@@ -429,6 +430,30 @@ function conditionMeter(label,value,max){
   return '<div class="bay-meter'+(fraction<.5?' caution':'')+'"><span>'+label+'</span><b>'+Math.floor(fraction*100)+'%</b>'+
    '<i style="--fill:'+fraction*100+'%"></i></div>';
 }
+function billedService(plan){
+ const bill=landedFreight(),restock=arrivalReserveOrder();
+ const quote=plan.total+(restock?.total||0);
+ const total=bill&&freightTotals(bill);
+ const result=(label,value)=>'<div><span>'+label+'</span><b'+(value<0?' class="loss"':'')+'>'+tradeSpread(value)+'</b></div>';
+ let status='';
+ if(bill){
+  if(total.remaining)status='<p>'+num(total.remaining)+(total.remaining===1?' unit':' units')+' still aboard · unsold cargo excluded</p>';
+  if(total.net!==null){
+   status+=result(total.remaining?'Net on settled cargo':'Flight net',total.net);
+   if(quote)status+=result('After '+(plan.total&&restock?'repairs and reserves':restock?'reserves':'repairs'),total.net-quote);
+  }
+  if(bill.repairs||bill.stores)status+='<p>Paid this stop · '+num(bill.repairs+bill.stores)+' cr</p>';
+ }
+ const repair=plan.total?button('Repair all · '+num(plan.total)+' cr','allrepairs:'+plan.token,'smallBtn',
+  'Repair the entire ship and all damaged items in the locker · '+num(plan.total)+' cr',plan.total>p.credits):'';
+ const replace=restock?button('Replace reserves · '+num(restock.total)+' cr','replaceused:'+restock.token,'smallBtn',
+  'Replace reserves used on this flight · '+num(restock.total)+' cr',restock.total>p.credits):'';
+ if(!status&&!repair&&!replace)return '';
+ const detail=[plan.total?'All repairs include locker equipment':'',
+  restock?'To replace · '+restock.items.map(item=>item.label).join(' and '):''].filter(Boolean).join('. ');
+ return '<div class="service-quote">'+status+(detail?'<p>'+esc(detail)+'</p>':'')+
+  (repair||replace?'<nav class="actions">'+repair+replace+'</nav>':'')+'</div>';
+}
 function serviceBody(){
  const offers=supplies(),hull=ship();
  const meter=conditionMeter;
@@ -461,7 +486,7 @@ function serviceBody(){
   '<div class="bay-readings">'+meter('Hull',p.hull,maxHull())+meter('Projector',projectorIntegrity(),1)+'</div>'+
   (worn?meter('Lowest fitted integrity · '+esc(worn.name),worn.integrity,100):'')+
   (!projectorOnline()?'<p class="holo-warning">Projector offline. Repair to restore the launch scan, sights and contact labels.</p>':'')+
-  service('repair')+parts+'</div></section>'+
+  billedService(serviceRepairPlan())+service('repair')+parts+'</div></section>'+
   '<section class="bay-work"><span class="eyebrow">Flight reserves / cr</span>'+stock('bats')+stock('bots')+
   '<h2>Ammunition</h2>'+['missiles','mines','cm'].map(service).join('')+nullRoundCounter()+'</section>'+
   '<section class="bay-work"><span class="eyebrow">Ship systems / Upgrades</span>'+systems+
@@ -490,7 +515,15 @@ function missileSupply(){
  return [count+' rounds · '+item.spec.name+' ('+p.missiles+' aboard)',item.price*count,ammoRestriction(item.spec)||(count?'':'Magazine full'),count];
 }
 function supplies(){return {repair:['Repair hull and cockpit projector',Math.max(0,Math.ceil((maxHull()-p.hull)*2+(1-projectorIntegrity())*120))],missiles:missileSupply(),mines:magazineSupply('mine'),cm:magazineSupply('countermeasure'),bots:repairSupplyRow('bots'),bats:repairSupplyRow('bats')}}
-function equipAction(a,k){if(a==='supply'){let q=supplies()[k];if(!q||q[2]||p.credits<q[1])return;payServiceDesk(q[1],q[0].split(' (')[0],k==='repair'?'repairs':'stores');if(k==='repair'){p.hull=maxHull();p.projectorIntegrity=1}else p[k]+=q[3]??(['bots','bats'].includes(k)?repairSupplyOffer(k).count:{mines:3,cm:6}[k])}
+function equipAction(a,k){
+ if(a==='supply'){
+  if(k==='repair'){if(settleRepairs('hull'))refreshStation();return}
+  const q=supplies()[k];if(!q||q[2]||p.credits<q[1])return;
+  payServiceDesk(q[1],q[0].split(' (')[0],'stores');
+  const count=q[3]??(['bots','bats'].includes(k)?repairSupplyOffer(k).count:{mines:3,cm:6}[k]);
+  if(k==='bots'||k==='bats')recordReservePurchase(k,count);
+  p[k]+=count;
+ }
  else if(a==='upgrade'){const spec=upgrades[k],level=p.up[k],price=spec[2]*(1+level);if(p.credits<price||level>=5)return;payServiceDesk(price,spec[0]+' · '+(level+1));p.up[k]++;if(k==='armor')p.hull=maxHull();if(k==='shield')p.shield=maxShield()}
  sound('select');save();refreshStation()}
 function refreshStation(){const sc=$('.panelmain')?.scrollTop||0,act=document.activeElement?.dataset.action;stationPage(lastPortTab);if($('.panelmain'))$('.panelmain').scrollTop=sc;if(act)setFocusAction(act)}
@@ -900,6 +933,8 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(a==='ammopick'||a==='ammoside'){if(a==='ammopick')ammoDesk.id=k;else ammoDesk.selling=k==='sell';ammoDesk.quantity=1;refreshCounter();setFocusAction(action);return}
   if(a==='ammotrade'){if(tradeRounds(ammoDesk.id,ammoDesk.quantity,ammoDesk.selling))sound('select');refreshCounter();setFocusAction(action);return}
  }
+ if(a==='allrepairs'){if(settleRepairs('all',k))refreshStation();return}
+ if(a==='replaceused'){replaceArrivalReserves(k);return}
  if(a==='onesupply'){buySingleRepairSupply(k);return}
  if(a==='tier'){gunTier=+k;stationPage('outfit');setFocusAction(action);return}if(a==='armtab'){counter.stock='dealer';armTab=k;stationPage('outfit');setFocusAction(action);return}if(a==='sellsupply'){sellRepairSupply(k);return}if(['supply','upgrade'].includes(a)){equipAction(a,k);return}
  if(a==='fenn'){fennClaimAction(k);return}

@@ -192,3 +192,17 @@ test('a pilot can order delivery from a paused manifest without acting on a remo
  run("p.tradeLead=lead;act('log');act(order)");
  assert.ok(run("mode==='flight'&&!stack.length&&flight.localCourse.destination===buyer.id&&flight.localCourse.requestDock"));
 });
+
+test('compare buyers changes the proposed quantity within the same limits as the dealer without purchasing',()=>{
+ const run=market();
+ run("p.credits=432;compare(fuel,1);act('tradebid:near');act('tradebid:lot/near/more')");
+ assert.ok(run("counter.qty===2&&ui.innerHTML.includes('2 / 4 units')&&ui.innerHTML.includes('tradebid:lot/near/max')"));
+ run("act('tradebid:lot/near/max');act('tradebid:lot/near/more')");
+ assert.ok(run("counter.qty===4&&!load()&&p.credits===432&&ui.innerHTML.includes('+72 cr')"));
+ run("act('tradebid:lot/near/less');pin(yard)");
+ assert.ok(run("counter.qty===3&&p.credits===432&&p.tradeLead.port===yard"));
+ run("act('transact');act('stock:hold');act('pickware:'+fuel);act('tradebid:compare');act('tradebid:lot/price/max')");
+ assert.ok(run("p.cargo['H-Fuel']===3&&counter.qty===3&&p.credits===108"));
+ run("act('back');launch();finishApproach();act('cargo');act('tradebid:cargo'+fuel);const count=counter.qty;act('tradebid:lot/price/less')");
+ assert.ok(run("page==='tradeBids'&&counter.qty===count&&!ui.innerHTML.includes('tradebid:lot/')"));
+});

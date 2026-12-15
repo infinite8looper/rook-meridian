@@ -2013,6 +2013,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .bay-vessel .viewCmd{inset:calc(100% + 8px) 0 auto;justify-content:center;gap:5px}
 .bay-vessel .viewCmd button{min-width:44px;min-height:44px;font-size:18px;padding:0}
 .bay-damage{min-width:0}
+.service-quote{margin:.55em 0;padding:.55em .75em;background:#081622ad;border-left:2px solid #73c4d3;font-variant-numeric:tabular-nums}
+.service-quote>div{display:flex;justify-content:space-between;gap:.5em;flex-wrap:wrap;color:#c9dfeb}
+.service-quote b{color:#9aebc7}
+.service-quote .loss{color:#ffac91}
+.bay-work .service-quote p{font-size:.9em;color:#a9c5d3;margin:.25em 0}
+.service-quote .actions{margin:.45em 0 0;gap:6px;flex-wrap:wrap}
 .bay-condition{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid #91bfca40;padding-bottom:10px}
 .bay-condition .eyebrow{margin:0}
 .bay-condition strong{color:#9cebe2;font:600 13px var(--mono)}
@@ -2619,11 +2625,13 @@ button.ward-row i{right:auto;left:-11px}
 .trade-bids header{grid-template-columns:minmax(0,1fr) auto;padding:12px;border-bottom:1px solid var(--line);background:#0d2534d9}
 .trade-bids header p,.trade-lead p{margin:.4em 0;line-height:1.4}
 .trade-bids header p,.trade-bids small{color:#bdced6;font-size:14px}
-.trade-bids .actions{display:flex;gap:6px}
+.trade-bids .actions,.trade-bids .bid-lot{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.trade-bids .bid-lot{margin-top:.5em;font-variant-numeric:tabular-nums}
+.trade-bids .bid-lot button{min-width:44px}
 .trade-bids ol{padding:0;margin:0;list-style:none}
 .trade-bids li{grid-template-columns:minmax(0,1fr) auto minmax(88px,auto);border-bottom:1px solid var(--line);padding:8px 12px;background:#081621d9}
 .trade-bids li:nth-child(2n){background:#0e2431d9}
-.trade-bids small{display:block;margin-top:4px}
+.trade-bids small,.trade-lead small{display:block;margin-top:4px}
 .trade-bids b{color:#9defd3}
 .trade-bids b.loss,.trade-bids .cargo-risk,.trade-lead .cargo-risk{color:#ffac91}
 .trade-bids button,.trade-lead button,.compare-bids{min-height:44px;white-space:normal}

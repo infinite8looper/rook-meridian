@@ -40,5 +40,35 @@ function repairSupplyCanister(k,count,position){if(!repairSupplyPrice[k]||!Numbe
 function recoverRepairSupply(e,instant=true){if(e.dead||!repairSupplyPrice[e.repairSupply])return false;const k=e.repairSupply,n=Math.min(e.amount,Math.max(0,ship().repairCapacity-(p[k]||0)));if(!n){notify('Repair stores full · '+repairSupplyName[k]);return false}p[k]=(p[k]||0)+n;e.amount-=n;e.dead=e.amount===0;if(instant){tractorEffect(e);flight.auto=null}sound('tractor');notify('Recovered '+n+' '+repairSupplyName[k]);save();return true}
 function buySingleRepairSupply(k){
  if(!p.port||!['bots','bats'].includes(k)||repairSupplyOffer(k).count<1||p.credits<repairSupplyPrice[k])return false;
- p[k]=(p[k]||0)+1;payServiceDesk(repairSupplyPrice[k],k==='bots'?'Nanobot canister':'Shield battery','stores');save();sound('select');refreshStation();return true;
+ p[k]=(p[k]||0)+1;recordReservePurchase(k,1);payServiceDesk(repairSupplyPrice[k],k==='bots'?'Nanobot canister':'Shield battery','stores');save();sound('select');refreshStation();return true;
+}
+
+// Replace only the shortfall on arrival. Buying a pack or a single unit
+// counts toward the order. Selling stock afterwards never reopens it.
+function recordReservePurchase(key,count){
+ const reserves=landedFreight()?.reserves;
+ if(reserves&&Number.isSafeInteger(reserves[key]))reserves[key]=Math.max(0,reserves[key]-count);
+}
+function arrivalReserveOrder(){
+ const bill=landedFreight();
+ if(!bill?.reserves)return;
+ const items=[];
+ for(const key of ['bats','bots']){
+  const owed=bill.reserves[key];
+  if(!Number.isSafeInteger(owed)||owed<=0)continue;
+  const count=Math.min(owed,ship().repairCapacity-p[key]);
+  if(count>0)items.push({key,count,price:count*repairSupplyPrice[key],label:count===1?(key==='bots'?'1 nanobot canister':'1 shield battery'):count+' '+repairSupplyName[key]});
+ }
+ if(!items.length)return;
+ const total=items.reduce((sum,item)=>sum+item.price,0);
+ return {items,total,token:String(hash(JSON.stringify([p.system,p.port,p.hullRegistry,items])))};
+}
+function replaceArrivalReserves(token){
+ if(mode!=='station'||lastPortTab!=='outfit'||armTab!=='upgrades')return;
+ const order=arrivalReserveOrder();
+ if(!order||token!==order.token||order.total>p.credits)return;
+ for(const {key,count,label,price} of order.items){
+  p[key]+=count;recordReservePurchase(key,count);payServiceDesk(price,label,'stores');
+ }
+ sound('select');save();refreshStation();
 }

@@ -1,5 +1,19 @@
 # Rook Meridian handoff
 
+## December 15 · Cost of a Rift-3 run
+
+**Gameplay**. 522fbc65 adds a full repair quote including locker equipment, arrival reserve replacement, itemized charges and previous-trip costs in Compare buyers. Changing the proposed quantity commits no purchase. The comparison uses the latest exact route in the five recent records, excluding speculative salvage and awards. Older records lack an origin system and do not supply a route comparison. [Five local starts and reproduction commands](BROWSER-QA.md#freight-runs-in-rift-3) cover both landings and both returns. They use temporary pilots.
+
+**Evidence**. Six starter flights from Glass Anchor, four H-Fuel each, seeds 1 through 3. Pale Anchor yielded +296, +192 and one lost ship. Willow Anchor yielded −166, +23 and −14 cr after repairs. Using batteries and nanobots on seed 3 got both ships home but cost 1,000 cr to replace at each destination. Net was −770 at Pale and −892 at Willow. These runs used the first hostile track and then rejoined the delivery. Do not use that sample alone to tune difficulty or the economy.
+
+**Checks**. The projector test used to pay for station work in space. It now verifies refusal, docks and repairs the damaged projector. All 1,107 checks and 301 simulated starts passed. Exercised the five new starts through quantity changes and settlement in the game scripts. Browser appearance and touch are open. Check the active Pages job before claiming a deployment.
+
+**Next**. Carry the two Glass Anchor routes into the Rift-3 traffic and environmental survey in TASKS.md. Trace the actual patrols, safe approaches and hazards around the freight stops, and verify the ship can break off, rejoin and resume after a save. Preserve the separate user Aster change in src/npc-cargo.js and the unrelated handoff whitespace and authoring files.
+
+## December 15 · Checkpoint release queue
+
+**Published source**. The atomic push and GitHub tree checks passed for main dce85d45 and development 09f859e4. Local main matches. The release merge passed actionlint, the static build, 148 checks, and both delivery runs including the 62-second named reload. [Pages run 49645694499](https://github.com/infinite8looper/rook-meridian/actions/runs/49645694499) was pending behind active recording on 2b386622. It replaces the older pending build and contains its gameplay. Check for actual deployment before reporting it live. Use the [local temporary pilots](BROWSER-QA.md#save-and-restart) for immediate feedback.
+
 ## December 15 · Restart and in-flight checkpoints
 
 **Player controls**. d1291824 adds **F1 → Save / load game**, **Quick save** and **Restart game** in flight or through Flight menu while docked. Blank names use the displayed location and local clock. The old twenty-entry limit is gone. Browser storage is the limit. Restart keeps a named Before restart copy before opening the same mode from the beginning. Recovery on load stays separate. The home screen offers restart through Campaigns or Saved pilots. Test isolation matters. The [local review pilots](BROWSER-QA.md#save-and-restart) use temporary storage that lasts only until refresh.
