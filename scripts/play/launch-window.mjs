@@ -33,6 +33,30 @@ const samples=widths.map(ratio=>{
 tick(`const probe=world.filter(e=>e.npcPort?.port===dockVista.port.id&&e.npcPort.phase==='launchqueue')
  .sort((a,b)=>a.npcPort.ticket-b.npcPort.ticket)[0],cam=dockVista.camera;
 const surf={cam,canvas:{}},vec=p=>cam.basis.map(a=>V.dot(a,p));
+// Include the moving exhaust ribbons, even their transparent fringes.
+const view={cam,canvas:{height:1080},gl:true,cache:new Map(),glow(){},
+ project:SpaceRenderer.prototype.project,lens:[1,Math.tan(cam.fov/2)],
+ mesh(key,build){if(!this.cache.has(key))this.cache.set(key,{m:build()})}};
+function launchExhaust(){
+ const rot=V.basis(probe.yaw,probe.pitch,probe.roll),points=[];
+ view.jets=[];
+ drawShip(probe.model,probe.pos,probe.scale,rot,skinFor(probe),npcDrivePower(probe),view);
+ let gap=Infinity;
+ for(const j of view.jets){
+  let last;
+  for(let i=0;i<exhaustStations.length;i++){
+   const {center,width}=exhaustSection(j,i);
+   gap=Math.min(gap,dist(center,cam.eye)-width);
+   const pair=[-1,1].map(s=>{
+    const offset=V.sub(V.add(center,V.mul(j.side,s*width)),probe.pos);
+    return rot.map(axis=>V.dot(offset,axis)/probe.scale);
+   });
+   if(last)points.push(...last[0],...last[1],...pair[0],...pair[0],...last[1],...pair[1]);
+   last=pair;
+  }
+ }
+ return {points,gap};
+}
 const take=(w,h)=>{
  Object.assign(surf.canvas,{clientWidth:w,clientHeight:h});SpaceRenderer.prototype.resize.call(surf);
  const rot=V.basis(probe.yaw,probe.pitch,probe.roll);
@@ -40,18 +64,21 @@ const take=(w,h)=>{
 }`);
 assert.ok(tick('probe?.deliveryPort===p.port&&probe.model===49'),'Expected a long transport first in line');
 const points=Float64Array.from(tick('vesselHullMesh(probe).p'));
+let closest=Infinity;
 for(let f=0;f<60*8;f+=3){
  tick('for(let j=0;j<3;j++){const prev=worldClock;updatePortDeparture(1/60);updatePortVista(1/60,worldClock===prev)}');
+ if(tick('probe.docked||probe.dead'))continue;
+ const jets=tick('launchExhaust()');
+ closest=Math.min(closest,jets.gap);
  for(const s of samples){
   const {w,h,mask,area}=s;const {o,axes:[a,b,c],lens:[lx,ly]}=tick('take('+w+','+h+')');
-  if(tick('probe.docked||probe.dead'))continue;
   const on=new Uint8Array(w*h);
   const X=[0,0,0],Y=X.slice();let n=0;
-  for(let i=0;i<points.length;i+=9){
+  for(const vertices of [points,jets.points])for(let i=0;i<vertices.length;i+=9){
    // Rasterize each triangle once. Count the union so hidden faces never add area.
    let behind=false;
    for(let j=0;j<3;j++){
-    const k=i+3*j,x=points[k],y=points[k+1],z=points[k+2],d=o[2]+x*a[2]+y*b[2]+z*c[2];if(d<=0){behind=true;break}
+    const k=i+3*j,x=vertices[k],y=vertices[k+1],z=vertices[k+2],d=o[2]+x*a[2]+y*b[2]+z*c[2];if(d<=0){behind=true;break}
     X[j]=(.5+.5*(o[0]+x*a[0]+y*b[0]+z*c[0])/(d*lx))*w;
     Y[j]=(.5-.5*(o[1]+x*a[1]+y*b[1]+z*c[1])/(d*ly))*h;
    }
@@ -76,6 +103,8 @@ for(let f=0;f<60*8;f+=3){
   if(n>5){s.visible++;s.first??=(f+3)/60;s.last=(f+3)/60}
  }
 }
+assert.ok(Number.isFinite(closest)&&closest>25,'Expected live exhaust clear of the viewing bay');
+console.log('Closest exhaust section · '+closest.toFixed(1)+' m');
 for(const s of samples){
  assert.ok(s.first>1&&s.first<2.5,'Watch for an early spawn or a hidden departure');
  assert.equal(s.last,8,'Ship left the aperture before the end of the shot');

@@ -9,12 +9,14 @@ import {captureParts} from '../previews/parts.mjs';
 
 // Injected only in private reviews. Count at most one completed world draw
 // per browser callback, even when a scene renders several passes.
-export function reviewFrameMeter(renderer,document,requestFrame){
+export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play'){
  const label=document.createElement('span');
  label.style.cssText='position:fixed;top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));z-index:2147483647;pointer-events:none;background:#04151eed;color:#b9faf1;font:12px monospace;padding:5px 8px';
+ label.style.whiteSpace='pre-line';
  document.body.append(label);
  const finish=renderer.finish;
  let drew=false,start,last,lastDraw,frames=0,draws=0,worst=0;
+ let first,peak,peakAt,peakPhase,previous;
  renderer.finish=function(...args){
   const result=finish.apply(this,args);
   drew=true;
@@ -22,24 +24,34 @@ export function reviewFrameMeter(renderer,document,requestFrame){
  };
  function reset(){
   last=start=lastDraw=undefined;frames=draws=worst=0;drew=false;
+  first=previous=undefined;peak=0;
   label.textContent='Measuring frame timing…';
  }
  function sample(now){
-  if(!document.hidden){
+  const stage=phase();
+  if(!document.hidden&&stage){
+   first??=now;
    if(last!=null){
     frames++;
     if(drew)draws++;
-    worst=Math.max(worst,now-(lastDraw??start));
+    const gap=now-(lastDraw??first);
+    worst=Math.max(worst,gap);
+    if(gap>peak){
+     peak=gap;peakAt=(now-first)/1000;
+     peakPhase=previous===stage?stage:previous+' → '+stage;
+    }
    }
+   previous=stage;
    if(drew)lastDraw=now;
    last=now;start??=now;
    const elapsed=now-start;
    if(elapsed>=1000){
     const rate=count=>Math.round(count*1000/elapsed);
-    label.textContent=rate(draws)+' draws/s · '+rate(frames)+' ticks/s · '+Math.round(worst)+' ms max gap';
+    label.textContent=rate(draws)+' draws/s · '+rate(frames)+' ticks/s · '+Math.round(worst)+' ms max gap'+
+     '\n'+(renderer.gl?'WebGL':'Canvas')+' · peak '+Math.round(peak)+' ms at '+peakAt.toFixed(1)+' s · '+peakPhase;
     start=now;frames=draws=worst=0;
    }
-  }
+  }else if(last!=null)reset();
   drew=false;
   requestFrame(sample);
  }
@@ -126,7 +138,11 @@ export async function reviewStarts(directory,examples){
      doAction('slot:'+pilot.slot);
      if(action)for(const step of [action].flat())doAction(step);
      if(new URLSearchParams(location.search).get('timing')==='1'){
-      (${reviewFrameMeter})(renderer,document,requestAnimationFrame);
+      (${reviewFrameMeter})(renderer,document,requestAnimationFrame,()=>{
+       if(mode==='station')return dockVista?(flight.portRequest?.kind==='launch'?'queue':'bay'):null;
+       if(mode==='approach')return flight.sequence?.kind||'approach';
+       return mode==='flight'?'flight':null;
+      });
      }
     };
    }

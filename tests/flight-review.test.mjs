@@ -17,11 +17,26 @@ test('the optional review meter separates world draws, browser ticks and hidden 
   if(i%5===0){renderer.finish();assert.equal(renderer.finish(7),7)}
   frame(i*20);
  }
- assert.equal(label.textContent,'10 draws/s · 50 ticks/s · 100 ms max gap');
+ assert.equal(label.textContent,'10 draws/s · 50 ticks/s · 100 ms max gap\nCanvas · peak 100 ms at 0.1 s · play');
  document.hidden=true;reset();frame(60000);
  document.hidden=false;reset();
  for(let i=0;i<=50;i++){renderer.finish();frame(61000+i*20)}
- assert.equal(label.textContent,'50 draws/s · 50 ticks/s · 20 ms max gap');
+ assert.equal(label.textContent,'50 draws/s · 50 ticks/s · 20 ms max gap\nCanvas · peak 20 ms at 0.0 s · play');
+});
+
+test('the launch meter remembers a slow handoff across reporting windows and ignores time in menus',()=>{
+ let frame,phase='queue';
+ const label={style:{}},document={body:{append(){}},createElement:()=>label,addEventListener(){}};
+ const r={gl:{},finish(){}};
+ reviewFrameMeter(r,document,fn=>{frame=fn},()=>phase);
+ const draw=t=>{r.finish();frame(t)};
+ for(let t=0;t<=980;t+=20)draw(t);
+ phase='launch';draw(1120);phase='flight';
+ for(let t=1140;t<=2120;t+=20)draw(t);
+ assert.match(label.textContent,/20 ms max gap\nWebGL · peak 140 ms at 1.1 s · queue → launch/);
+ phase=null;frame(2140);phase='bay';
+ for(let t=50000;t<=51000;t+=20)draw(t);
+ assert.match(label.textContent,/peak 20 ms at 0.0 s · bay/);
 });
 
 test('private starts identify the tested bundle and reject an older script under a fresh index',async t=>{
