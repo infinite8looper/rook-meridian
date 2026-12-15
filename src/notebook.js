@@ -254,6 +254,7 @@ function observeContact(e,source,system=p.system){
  if(e.winterRig){details.winterRig=e.winterRig;if(e.scanned)details.fittingHealth={...e.fittingHealth}}
  if(e.veil13Rig)details.veil13Rig=true;
  if(e.veil19Miner!=null)details.veil19Miner=e.veil19Miner;
+ if(e.greySkyBody){details.greySkyBody=true;details.ashwick=e.ashwick}
  if(e.scholarBody){details.scholarBody=true;details.daybell=e.daybell}
  if(e.texasSun)details.texasSun=true;
  if(e.veil19Star!=null)details.veil19Star=e.veil19Star;
@@ -426,6 +427,7 @@ function observationNote(e){
   const body=copperfieldWorlds.find(w=>w.name===e.name)||copperfieldSatellites.find(w=>w.name===e.name);
   if(body)return body.note;
  }
+ if(e.greySkyBody)return greyhavenSky.find(body=>body.name===e.name)?.note||'Greyhaven survey.';
  if(e.scholarBody&&e.name===chalkMoon.name&&p.chalkClass?.taught)return chalkMoon.note+' '+chalkNote();
  if(e.scholarBody)return scholarSky.find(body=>body.name===e.name)?.note||'From Ruth’s observing book.';
  if(e.gammaStar)return gammaStars[e.gammaStar].note;
@@ -839,6 +841,7 @@ function notebookModel(e,r){
   const star=veil19Suns[e.veil19Star];return {key:star.name,mesh:veil19Photosphere(star),size:2,position:[0,0,0],mode:28};
  }
  if(e.gammaStar)return {key:'Twin Beacon '+e.gammaStar,mesh:gammaPhotosphere(e.gammaStar),size:2,position:[0,0,0],mode:28};
+ if(e.ashwick)return {key:ashwick.name,mesh:ashwickMesh(),size:2,position:[0,0,0],mode:28};
  if(e.daybell)return {key:daybell.name,mesh:daybellMesh(),size:2,position:[0,0,0],mode:28};
  if(e.texasSun)return {key:'Cinder Reach photosphere',mesh:texasPhotosphere(),size:2,position:[0,0,0],mode:28};
  if(e.neutronStar)return {mesh:r.sphere,fieldOnly:true,size:.35,position:[0,0,0],extra:()=>drawRift41Star(r,[0,0,0],.35,gameClock)};

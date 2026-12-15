@@ -90,6 +90,8 @@ const frontierMining={
   {field:'South campus ice',host:'South campus ice',zone:'zone_br03_grasmere_ice_asteroids',pos:[36860,0,46980],axes:[23000,13000,28000],angle:-40,good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice'}
  ]},
  'Leeds':{chart:()=>!!p.greyhavenSurvey,fields:[
+  {field:'Lampblack Bank',zone:'greyhaven_lampblack',enabled:()=>chartedGreyhavenSky(),pos:[-30350,0,-49060],axes:[9200,3200,5800],angle:-22,good:'Hydrocarbons',yield:[1,2],difficulty:6,mobile:[15,150,12,3],rock:'carbon',cells:[400,1400,.45]},
+  {field:'Washhouse Shelf',zone:'greyhaven_washhouse',enabled:()=>chartedGreyhavenSky(),pos:[-35400,0,42200],axes:[11400,3800,6500],angle:34,good:'Water',yield:[1,2],difficulty:5,mobile:[14,150,14,3],rock:'ice',cells:[400,1500,.5]},
   {field:'Greywether Drift',excluded:excavatorMoorOccupied,zone:'zone_br04_stokes_mineable_asteroid_field',pos:[65098,0,-16919],axes:[10000,4000,10000],good:'Niobium',yield:[1,1],difficulty:10,mobile:[30,150,15,3],rock:'ore',cells:[400,1600,.5]}
  ]},
  'Manchester':{chart:()=>chartedIronmereCarbon(),fields:[{field:'Pale Harbor carbon ice',zone:'zone_br02_birmingham_ice_asteroid_field',
@@ -132,7 +134,7 @@ function placeFrontierMining(){
  const set=frontierMining[p.system]||(chartedOuterWrecks()&&nativeWreckCharts[p.system]?.rockFields);
  if(!set||!set.chart())return;
  for(const f of set.fields){
-  if(f.by||p.mission?.source==='story'&&!f.duringStory)continue;
+  if(f.by||f.enabled&&!f.enabled()||p.mission?.source==='story'&&!f.duringStory)continue;
   const pos=V.add(f.pos,miningShift(f.anchor||set.anchor)),angle=(f.angle||0)*Math.PI/180,r=f.radius||Math.max(...f.axes);
   if(f.host&&!hazardZones.some(z=>z.name===f.host&&dist(z.pos,pos)<1))continue;
   const site={...f,pos,r,cos:Math.cos(angle),sin:Math.sin(angle),volume:f.radius?f.radius**3:f.axes[0]*f.axes[1]*f.axes[2]};

@@ -62,27 +62,28 @@ function daybellFraction(d,r){
 const scholarLighting={
  bodies:[chalkMoon,inkMoon],
  sample(pos,linear){
-  const ray=V.sub(daybell.pos,pos),length=V.len(ray),axis=V.unit(ray);
-  let direct=1;
-  for(const body of this.bodies){
-   const delta=V.sub(body.pos,pos),z=V.dot(delta,axis);
-   if(z<=0||z>=length||length<=daybell.radius)continue;
-   const m2=V.dot(delta,delta),r=body.radius;
-   // Most contacts miss even the wide edge of the penumbra.
-   if(m2<=r*r||m2-z*z>(r+z*daybell.radius/length)**2*1.6)continue;
-   const f=chalkReading(pos,body);
-   if(f.phase!=='Open')direct=Math.min(direct,daybellFraction(Math.hypot(f.x,f.y),f.r));
-  }
-  // The reflected blue fill outlasts direct sunlight at totality.
-  const sky=linear?[.048,.069,.11]:[.22,.26,.33];
-  const key=linear?[1,.786,.484]:[1,.89,.70];
-  return {ambient:sky,rays:[{axis,rgb:V.mul(key,linear?direct:Math.sqrt(direct))}]};
+  return sampleDiscLight(pos,linear,daybell,this.bodies,
+   linear?[.048,.069,.11]:[.22,.26,.33],linear?[1,.786,.484]:[1,.89,.70]);
  }
 };
-function chalkReading(pos,body=chalkMoon){
- const star=V.sub(daybell.pos,pos),moon=V.sub(body.pos,pos);
+function sampleDiscLight(pos,linear,source,bodies,sky,key){
+  const ray=V.sub(source.pos,pos),length=V.len(ray),axis=V.unit(ray);
+  let direct=1;
+  for(const body of bodies){
+   const delta=V.sub(body.pos,pos),z=V.dot(delta,axis);
+   if(z<=0||z>=length||length<=source.radius)continue;
+   const m2=V.dot(delta,delta),r=body.radius;
+   // Most contacts miss even the wide edge of the penumbra.
+   if(m2<=r*r||m2-z*z>(r+z*source.radius/length)**2*1.6)continue;
+   const f=chalkReading(pos,body,source);
+   if(f.phase!=='Open')direct=Math.min(direct,daybellFraction(Math.hypot(f.x,f.y),f.r));
+  }
+  return {ambient:sky,rays:[{axis,rgb:V.mul(key,linear?direct:Math.sqrt(direct))}]};
+}
+function chalkReading(pos,body=chalkMoon,source=daybell){
+ const star=V.sub(source.pos,pos),moon=V.sub(body.pos,pos);
  const s=V.unit(star),m=V.unit(moon),y=V.unit(V.cross(s,chalkBaseline)),x=V.cross(y,s);
- const solar=Math.asin(Math.min(1,daybell.radius/V.len(star)));
+ const solar=Math.asin(Math.min(1,source.radius/V.len(star)));
  const lunar=Math.asin(Math.min(1,body.radius/V.len(moon)));
  const separation=Math.acos(clamp(V.dot(s,m),-1,1)),angle=Math.atan2(V.dot(y,m),V.dot(x,m));
  const offset=separation/solar,r=lunar/solar;

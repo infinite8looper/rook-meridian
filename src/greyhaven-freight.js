@@ -21,6 +21,22 @@ const greyhavenFreightSurvey=registerMiningTradePaths('Leeds',()=>!!p.greyhavenE
  zones:[[53769,-17752,85,31846]],heights:[0]
 }]);
 
+// A separate watch flies above the loading faces. Only freight ships
+// consume the dispatch slots on the original single industrial corridor.
+const greyhavenWatches=[
+ watchCircuit('grey/bank','Lampblack watch',[[-35200,-52100],[-26300,-54300],[-25400,-46500],[-33800,-44500]],820),
+ watchCircuit('grey/shelf','Washhouse rescue',[[-39600,38800],[-30000,40500],[-32300,47100],[-41400,44800]],710),
+ watchCircuit('grey/moors','Greywether relief',[[60200,-20700],[71300,-21300],[72600,-13300],[61700,-12300]],940),
+ watchCircuit('grey/ring','Dockers’ watch',[[9300,31600],[15400,31800],[16300,39200],[9100,40500]],760)
+].map(q=>chartPatrolRoute(q,q.translate));
+for(const route of greyhavenWatches)greyhavenFreightSurvey.byKey.set(route.key,route);
+const greyhavenCircuits=[...greyhavenFreightSurvey.routes,...greyhavenWatches];
+greyhavenFreightSurvey.chartRoutes=()=>chartedGreyhavenSky()?greyhavenCircuits:greyhavenFreightSurvey.routes;
+greyhavenFreightSurvey.populate=(routes,state,dt)=>{
+ const freight=updateCedarFreight(routes,state,dt);
+ return chartedGreyhavenSky()&&populateWatchPairs(greyhavenWatches,state,dt)||freight;
+};
+
 saffronFactions.ironMiner=greyhavenMineOwner;
 cedarFreightStops.ironMiner=[['Birmingham Station',2],...ironmereExtractors.map(site=>[site.name,0])];
 const ironmereFreightSurvey=registerMiningTradePaths('Manchester',()=>!!p.ironmereExtractionSurvey&&independentExtractionPilot(),[{

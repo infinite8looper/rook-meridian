@@ -7,7 +7,7 @@ function items(){
 function ensurePadFocus(){if(!padActive)return;requestAnimationFrame(()=>{if(mode==='flight')return;let list=items();if(!list.includes(document.activeElement))list.find(e=>e.classList.contains('primary'))?.focus({preventScroll:true});if(!list.includes(document.activeElement))list[0]?.focus({preventScroll:true})})}
 function moveMenu(delta){let list=items();if(!list.length)return;let i=list.indexOf(document.activeElement);i=(i+delta+list.length)%list.length;list[i].focus({preventScroll:true});list[i].scrollIntoView({block:'nearest',inline:'nearest'})}
 function focusedClick(){let c=document.activeElement;if(!items().includes(c))c=items().find(e=>e.classList.contains('primary'))||items()[0];c?.click()}
-function missionTarget(){let e=obj()||routeTarget()||yardBellTarget()||ivoryTarget()||chalkTarget();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
+function missionTarget(){let e=obj()||routeTarget()||yardBellTarget()||ivoryTarget()||chalkTarget()||clockMark();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
 function changeView(){flight.rearLook=false;flight.view=flight.view==='chase'?'cockpit':'chase';prefs.pilotView=flight.view;cfg();flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}
 function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}

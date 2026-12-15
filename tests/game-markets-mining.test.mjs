@@ -491,7 +491,8 @@ const surveyedMining={
  'Cambridge':[['Proctor seam',[32463,0,-62723],6000,0,'Beryllium',[1,1],10,[10,150,15]],
   ['Rift border ice',[72659,0,-15648],[23000,13000,38000],0,'Water',[1,1],10,[15,100,10]],
   ['South campus ice',[36860,0,46980],[23000,13000,28000],-40,'Water',[1,1],10,[10,150,15]]],
- 'Leeds':[['Greywether Drift',[65098,0,-16919],[10000,4000,10000],0,'Niobium',[1,1],10,[30,150,15]]],
+ 'Leeds':[['Lampblack Bank',[-30350,0,-49060],[9200,3200,5800],-22,'Hydrocarbons',[1,2],6,[15,150,12]],
+  ['Washhouse Shelf',[-35400,0,42200],[11400,3800,6500],34,'Water',[1,2],5,[14,150,14]],['Greywether Drift',[65098,0,-16919],[10000,4000,10000],0,'Niobium',[1,1],10,[30,150,15]]],
  'New Berlin':[['Breaker Shoal',[-55329,0,-25040],12000,0,'Scrap Metal',[1,1],2,[10,150,10]]]
 };
 test('every frontier system and three charted house systems carry their surveyed mining fields at the charted fix, size, commodity, yield and difficulty',()=>{
@@ -512,7 +513,7 @@ test('every frontier system and three charted house systems carry their surveyed
  // Zones another survey already implements are listed, never duplicated.
  assert.deepEqual(JSON.parse(run(`JSON.stringify(Object.entries(miningCensus()).map(([s,rows])=>[s,rows.length,rows.filter(r=>r.by).length]))`)),
   [['Omega-3',5,0],['Omega-7',4,4],['Omega-11',1,1],['Sigma-13',2,0],['Tau-23',4,0],['Tau-29',7,0],['Tau-31',1,0],['Tau-37',3,0],['Omicron Beta',1,1],
-   ['Omicron Theta',3,0],['Omicron Alpha',1,0],['Omicron Gamma',2,0],['Magellan',2,0],['Cortez',3,0],['Cambridge',3,0],['Leeds',1,0],['Manchester',3,3],['New Berlin',1,0],['Texas',6,0]]);
+   ['Omicron Theta',3,0],['Omicron Alpha',1,0],['Omicron Gamma',2,0],['Magellan',2,0],['Cortez',3,0],['Cambridge',3,0],['Leeds',3,0],['Manchester',3,3],['New Berlin',1,0],['Texas',6,0]]);
 });
 test('surveyed fixed rocks stay barren across mineral seams, radiation and debris fields',()=>{
  const run=game();

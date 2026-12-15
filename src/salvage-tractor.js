@@ -1,6 +1,6 @@
 'use strict';
 const tractorReach=1500,tractorReachSpeed=2000,tractorColor='#b3b3ff';
-const looseCargoFields=['good','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints','dallasTow','scavengerSeekers'];
+const looseCargoFields=['good','assaySource','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints','dallasTow','scavengerSeekers'];
 function ordinarySalvage(e){
  return e?.kind==='salvage'&&!e.mission&&e.burialSlot===undefined&&
   (!!e.good||Number.isInteger(e.equipmentIndex)||!!e.repairSupply);
@@ -77,7 +77,9 @@ function takeLooseSalvage(e,elapsed){
  if(wreckSalvage(e))return collectDawnStore(e);
  if(e.repairSupply)return recoverRepairSupply(e,false);
  if(Number.isInteger(e.equipmentIndex))return recoverEquipment(e,false);
- return recoverCommodity(e,false);
+ const recovered=recoverCommodity(e,false);
+ if(recovered&&e.assaySource)clockSample(e);
+ return recovered;
 }
 function startSalvageTractor(e){
  if(mode!=='flight'||transit||warp||e.dead||e.tractor||e.dallasTow||!inTractorRange(e))return;

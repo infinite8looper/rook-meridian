@@ -44,7 +44,7 @@ function chartHelmEntity(ref){
 // destination, never a docking clearance or a position in the queue.
 function directChartOrder(goal,order){
  if(!goal)return false;
- if(goal.waypointKey!=null||goal.chalkCamera||goal.ivoryCamera||bellApproachFix(goal))return order==='goto'||order==='use';
+ if(goal.waypointKey!=null||goal.chalkCamera||goal.clockField||goal.ivoryCamera||bellApproachFix(goal))return order==='goto'||order==='use';
  if(p.mission||transit||flight.sequence||flight.portRequest||goal.dead||goal.docked||goal.mission)return false;
  // Surveyed passages keep their approach and door timing in savedHoleDoorStates.
  if(goal.kind==='hole'||goal.kind==='gate'){

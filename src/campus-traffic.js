@@ -40,16 +40,22 @@ function startCampusFerry(){
 // Patrol paths use the campus altitude datum. The turns sit outside the
 // two lane mouths and above the working faces of the three fields.
 function campusBeat(key,name,points,height){
+ return watchCircuit('campus/'+key,name,points,height);
+}
+function watchCircuit(key,name,points,height){
  const zones=points.map(([x,z],i)=>{
   const [u,v]=points[(i+1)%points.length];
   return [(x+u)/2,(z+v)/2,Math.atan2(u-x,v-z)*180/Math.PI,Math.hypot(u-x,v-z)];
  });
- return {key:'campus/'+key,name,fleet:'campusWatch',closed:true,level:7,flat:true,playerSlot:[56,-40,-110],
+ return {key,name,fleet:'campusWatch',closed:true,level:7,flat:true,playerSlot:[56,-40,-110],
   order:zones.map((_,i)=>i+1),zones,translate:([x,y,z])=>[x,y+height,z],
   build:(route,pos,slot)=>campusShip(route,pos,slot)};
 }
 function campusTraffic(routes,state,dt){
  startCampusFerry();startMillShift();
+ return populateWatchPairs(routes,state,dt);
+}
+function populateWatchPairs(routes,state,dt){
  let onWatch=false;
  for(const route of routes){
   const leg=route.legs.findIndex(line=>insideSaffronLeg(line,flight.pos,3500));
