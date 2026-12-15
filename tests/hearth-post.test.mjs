@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-function flight(){
+function flight(registry){
  const {run}=game();
- run(`mountViewer=()=>{};p=newPilot('classic');
+ run(`mountViewer=()=>{};p=newPilot('classic');${registry==null?'':'p.hullRegistry='+registry+';'}
  Object.assign(p,{chapter:1,rank:2,credits:7532,storyWork:{chapter:1,target:13308},port:'Manhattan',homewardRecorded:true,juniperGrid:1,slateSurvey:1,foundryReturnSurvey:1});
  spawnLocal();stationPage('dispatch');
  const contract=jobs().find(j=>j.kind==='Recon sweep');
@@ -67,8 +67,8 @@ test('the written weather receipt leaves Kade on air when independent work reach
  assert.ok(run("p.ashbyInvited&&p.kestrelTable.delivery==='ward'&&p.log.filter(x=>x.includes('Kade and Ward are waiting')).length===1"));
 });
 
-function letter(){
- const run=flight();
+function letter(registry){
+ const run=flight(registry);
  run(`postCommand('track');hail();ticks(840);
  const laps=now().laps;restore();finish();postCommand('send');ticks(1300);file();
  const act=id=>doAction('postcard:'+id),card=()=>p.hearthPost.card;
@@ -78,19 +78,27 @@ function letter(){
  return run;
 }
 
-test('Bess remembers the observed laps and Haro answers from his actual bar seat, retaining the job board',()=>{
- const run=letter();
+// Registry 23 seats a second teller of Haro's rumor. Hearing it consumes
+// that duplicate, but must not reroll a seat or change an unrelated offer.
+for(const registry of [1,23])test('Bess remembers the observed laps and Haro retains the bar offers · registry '+registry,()=>{
+ const run=letter(registry);
  assert.ok(run("laps>=1&&now().laps===laps&&postWindow().includes('last number in the window was '+laps)"));
  run(`act('take');const refused=!card().taken;act('ask');act('why');act('take');restore();stationPage('bar');
  const account=p.credits;act('plot');const plotted=p.launchTarget;cancelMailCourses();
  const canceled=!p.launchTarget;
- bar('Pittsburgh');const before=JSON.stringify(quietOccupants().map(r=>r.offer));
+ bar('Pittsburgh');const board=()=>quietOccupants().map(({id,seat,offer})=>({id,seat,offer}));
+ const expected=JSON.parse(JSON.stringify(board())),teller=expected.find(q=>q.id===haroSeat);
+ const duplicates=expected.filter(q=>q!==teller&&q.offer?.kind==='rumor'&&q.offer.id===teller.offer?.id);
+ for(const other of duplicates)other.offer=null;
  act('deliver');const unopened=!card().delivered;act('talk');act('deliver');act('answer');`);
  assert.ok(run("refused&&plotted==='Pittsburgh'&&canceled&&unopened&&card().delivered&&!card().wantsStamp"));
  assert.ok(run("residentVisit().selected===haroSeat&&postWindow().includes('blue nose')"));
  run(`act('stairs');doAction('residentleave');act('answer');const away=!card().wantsStamp;act('talk');act('answer');act('reply');
- const same=before===JSON.stringify(quietOccupants().map(r=>r.offer));restore();stationPage('bar');act('plot')`);
- assert.ok(run("away&&same&&p.launchTarget==='Manhattan'&&p.credits===account&&card().reply"));
+ const seated=JSON.stringify(board());restore();stationPage('bar');act('plot')`);
+ assert.equal(run('duplicates.length'),registry===23?1:0);
+ assert.equal(run('seated'),run('JSON.stringify(expected)'));
+ assert.equal(run('JSON.stringify(board())'),run('seated'));
+ assert.ok(run("away&&p.launchTarget==='Manhattan'&&p.credits===account&&card().reply"));
  run("bar('Manhattan');act('give');act('give');act('later');restore()");
  assert.ok(run("card().done&&card().followed&&!card().ships&&postcardLog().includes('sorting lamp')&&p.credits===account"));
  assert.equal(run("p.log.filter(t=>t.includes('boy found his old sorting lamp')).length"),1);
