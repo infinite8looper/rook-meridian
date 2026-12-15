@@ -13,6 +13,14 @@ const driveSeeds=(()=>{
 
 // Remember the moving socket, not the camera. Gas inherits the vessel's
 // velocity at release and keeps its old heading when the helm turns.
+function coolingDrives(r,body,time){
+ if(!body||!r.jets)return false;
+ const wakes=r.driveWakes??=new WeakMap();
+ let ports=wakes.get(body);
+ if(!ports){ports=[];wakes.set(body,ports)}
+ ports.cold=time;
+ return ports.some(h=>h.lastBurn>time-.5&&h.lastBurn<=time);
+}
 function driveWake(r,body,slot,jet){
  const wakes=r.driveWakes??=new WeakMap();
  let ports=wakes.get(body);
@@ -21,11 +29,18 @@ function driveWake(r,body,slot,jet){
  const vel=body.vel||[0,0,0],dt=time-(last?.time??time);
  if(last&&(dt<0||dt>.15||dist(last.origin,jet.origin)>jet.radius*16+dt*(V.len(vel)+V.len(last.velocity))))history.length=0;
  while(history.length&&time-history[0].time>.5)history.shift();
- const sample={time,origin:jet.origin,axis:jet.axis,velocity:vel.slice(),length:jet.length};
+ // A ship entering the frame may already be at full power. Only grow the
+ // stream from the nozzle when we actually witnessed the cold engine.
+ if(!history.length){
+  history.cold=ports.cold<=time&&ports.cold>=time-.15?ports.cold:null;
+  history.lastBurn=-Infinity;
+ }
+ if(jet.flux>0)history.lastBurn=time;
+ const sample={time,origin:jet.origin,axis:jet.axis,velocity:vel.slice(),length:jet.length,flux:jet.flux,right:jet.right};
  if(history.length&&dt===0)history[history.length-1]=sample;else history.push(sample);
  return history;
 }
-function queueDriveJet(r,origin,axis,radius,power,color,phase,spread=1,body=null,slot=0,clock=phase/9){
+function queueDriveJet(r,origin,axis,radius,power,color,phase,spread=1,body=null,slot=0,clock=phase/9,right=null){
  const length=radius*(2.7+4.7*power),pos=V.add(origin,V.mul(axis,length*.5)),proj=r.project(pos);
  if(proj.z+length<.2)return;
  const pixels=radius*(r.canvas?.height||720)/(2*(r.lens?.[1]||.6)*Math.max(.2,proj.z));
@@ -37,13 +52,17 @@ function queueDriveJet(r,origin,axis,radius,power,color,phase,spread=1,body=null
  const coverage=Math.min(1,(pixels-.12)/.55);
  const salt=Math.round(phase-clock*9+slot*53+(body?.id||0)*17);
  const jet={origin,axis,radius:radius*spread,length,core:spread-1,color,coverage,
-  time:clock,salt,pixels};
+  time:clock,salt,pixels,right,flux:smoothStep(clamp(power/.12,0,1))};
  if(body&&pixels>=.6&&spread===1)jet.history=driveWake(r,body,slot,jet);
  if(r.gl)r.jets.push(jet);else r.faces.push({jet,proj});
 }
 function drivePacketSource(jet,age){
  const h=jet.history,when=jet.time-age;
- if(!h||h.length<2||when<h[0].time)return jet;
+ if(!h)return jet;
+ const rise=h.cold==null?1:clamp((when-h.cold)/Math.max(.001,h[0].time-h.cold),0,1);
+ if(h.length<2)return rise===1?jet:{...jet,flux:jet.flux*rise};
+ // For a ship entering the frame under power, extrapolate its oldest
+ // visible velocity until we have a full lifetime of samples.
  let i=h.length-1;
  while(i>1&&h[i-1].time>when)i--;
  const a=h[i-1],b=h[i],t=clamp((when-a.time)/(b.time-a.time),0,1);
@@ -54,7 +73,8 @@ function drivePacketSource(jet,age){
  const advance=V.dot(offset,jet.axis);
  if(advance<0)for(let i=0;i<3;i++)origin[i]-=advance*jet.axis[i];
  const opacity=1-smoothStep(clamp((V.len(offset)/jet.length-.48)/.76,0,1));
- return {origin,axis:V.unit(V.mix(a.axis,b.axis,t)),length:a.length+(b.length-a.length)*t,opacity};
+ return {origin,axis:V.unit(V.mix(a.axis,b.axis,t)),length:a.length+(b.length-a.length)*t,opacity,
+  flux:rise*(a.flux+(b.flux-a.flux)*t),right:a.right&&b.right?V.unit(V.mix(a.right,b.right,t)):null};
 }
 
 // The axial flow is continuous close to the nozzle. Further downstream
@@ -63,7 +83,7 @@ function visitDrivePackets(jet,emit){
  const {radius:r,color,pixels,time,salt,core}=jet;
  const budget=12+52*smoothStep(clamp((pixels-.45)/6,0,1));
  const life=.21+.035*Math.min(3,r);
- const right=V.unit(V.cross(Math.abs(jet.axis[1])>.95?[1,0,0]:[0,1,0],jet.axis));
+ const right=jet.right||V.unit(V.cross(Math.abs(jet.axis[1])>.95?[1,0,0]:[0,1,0],jet.axis));
  const up=V.cross(jet.axis,right);
  // Evenly spaced short-lived packets keep the throat incandescent as
  // the slower, irregular outer stream sheds material downstream.
@@ -73,7 +93,7 @@ function visitDrivePackets(jet,emit){
   const source=drivePacketSource(jet,age*.08547);
   const d=age*source.length*.34;
   const center=V.add(source.origin,V.mul(source.axis,d));
-  const alpha=jet.coverage*Math.min(1,age*9)*(1-age)**2*(source.opacity??1);
+  const alpha=source.flux*jet.coverage*Math.min(1,age*9)*(1-age)**2*(source.opacity??1);
   emit(center,source.axis,r*(.64-.22*age),Math.min(d+.2*r,r*.84+source.length*.05),
    V.mix(hot,color,age),alpha,core,age);
  }
@@ -87,7 +107,10 @@ function visitDrivePackets(jet,emit){
   const source=drivePacketSource(jet,age*period);
   const angle=packet.angle+packet.drift*age;
   const drift=r*packet.radial*(.45+age*age*(mist?2.4:strand?1.3:.85));
-  const cross=V.add(V.mul(right,Math.cos(angle)*drift),V.mul(up,Math.sin(angle)*drift));
+  // Keep the exhaust cone in the nozzle's frame at emission. A vertical
+  // climb must not flip the old gas to the other side of the ship.
+  const x=source.right||right,y=source.right?V.cross(source.axis,x):up;
+  const cross=V.add(V.mul(x,Math.cos(angle)*drift),V.mul(y,Math.sin(angle)*drift));
   const distance=source.length*age*(.86+.14*age)*packet.speed*(strand?1.25:mist?.83:1);
   const center=V.add(source.origin,V.add(cross,V.mul(source.axis,distance)));
   const width=r*packet.size*(strand?.075+.075*age:mist?.94+age:.54+.56*age);
@@ -95,7 +118,7 @@ function visitDrivePackets(jet,emit){
   const hot=(strand?.8:.94)*Math.exp(-4.2*age);
   const rgb=V.mix(color,[.9,.96,1],hot);
   const fade=smoothStep(Math.min(1,age*18))*Math.pow(1-age,mist?1.3:1.05);
-  const alpha=jet.coverage*(source.opacity??1)*clamp(budget-i,0,1)*packet.light*fade*(strand?.7:mist?.12:.32)*Math.sqrt(64/budget);
+  const alpha=source.flux*jet.coverage*(source.opacity??1)*clamp(budget-i,0,1)*packet.light*fade*(strand?.7:mist?.12:.32)*Math.sqrt(64/budget);
   emit(center,source.axis,width,half,rgb,alpha,core,age);
  }
 }
@@ -203,7 +226,7 @@ function drawDriveCollars(r,mesh,pos,scale,basis,power,portDriveOut=false){
   r.mesh('engine-petal-cuff',Models.nozzleCuff,at,[width,width,radius],basis);
   if(opening>0&&socket.throat!=null){
    const center=mountToWorld([socket.x,socket.y,socket.throat],pos,basis,scale);
-   r.mesh('pressure-drive-light',()=>pressureDriveLight(!r.gl),center,radius*(.48+.17*Math.sqrt(opening)),basis);
+   r.mesh('pressure-drive-light',()=>pressureDriveLight(!r.gl),center,radius*(.48+.17*Math.sqrt(opening))*Math.sqrt(smoothStep(Math.min(1,power/.12))),basis);
   }
  }
 }

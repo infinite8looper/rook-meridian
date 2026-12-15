@@ -52,6 +52,54 @@ test('packets inherit launch velocity, heading and throttle at emission across f
  assert.ok(run(`stream(21);stream(21.04);stream(21.08,1,V.add(base,[0,0,500])).history.length===1&&stream(4).history.length===1`));
 });
 
+test('cold starts fill from the mouth, a cutoff drains downstream and a faint burn cannot flash white',()=>{
+ const run=bench();
+ run(`const energy=jet=>packets(jet).reduce((s,p)=>s+p.alpha,0);
+ const hot=energy(stream(.03,1,base,axis,{id:17}));
+ const dim=energy(stream(.03,.006,base,axis,{id:17}));
+ coolingDrives(r,craft,0);
+ const igniting=packets(stream(.03)).filter(q=>q.alpha>.001);
+ for(let i=2;i<=24;i++)stream(i*.02);
+ const lit=energy(stream(.5));
+ const tail=packets(stream(.52,0)).filter(q=>q.alpha>.001);
+ for(let i=27;i<51;i++)stream(i*.02,0);`);
+ assert.ok(run("hot>0&&dim>0&&dim<hot*.01"));
+ assert.ok(run("igniting.length>0&&igniting.every(q=>q.pos[0]-base[0]<1.5)"));
+ assert.ok(run("lit>hot*.6&&tail.length>0&&tail.every(q=>q.pos[0]>base[0])"));
+ assert.ok(run("!coolingDrives(r,craft,1.02)&&energy(stream(1.02,0))===0"));
+});
+
+test('real hulls stop lighting the nozzle while the last packets clear it',()=>{
+ const run=bench();
+ run(`let glows=0;
+ Object.assign(r,{cache:new Map(),mesh(k,build){if(!this.cache.has(k))this.cache.set(k,{m:build()})},glow(){glows++}});
+ function burn(clock,thrust){
+  r.jets=[];glows=0;
+  drawShip(10,base,4.8,V.basis(),null,thrust,r,false,false,clock,null,null,0,craft);
+  return [r.jets.length,glows,r.jets.flatMap(packets).filter(q=>q.alpha>.001).length];
+ }
+ const parked=burn(0,0),start=burn(.016,1);
+ for(let i=2;i<=30;i++)burn(i/60,1);
+ const running=burn(.51,1),cut=burn(.525,0),released=burn(.60,0),off=burn(1.2,0);`);
+ assert.ok(run('parked[0]===0&&off[0]===0&&start[2]>0&&start[2]<running[2]'));
+ assert.ok(run('cut[1]===off[1]&&cut[2]>released[2]'));
+ assert.ok(run('released[1]===off[1]&&released[2]>0&&released[2]<running[2]'));
+});
+
+test('a stream remains with a fast ship entering the frame and keeps its roll through vertical flight',()=>{
+ const run=bench();
+ run(`craft.vel=[0,800,0];
+ stream(.1);
+ const entering=packets(stream(.13,1,V.add(base,[0,24,0])));
+ const axial=(y)=>{
+  const jet=stream(.5,1,base,[0,y,Math.sqrt(1-y*y)],{id:17});
+  jet.right=[1,0,0];return packets(jet);
+ };
+ const before=axial(.94999),after=axial(.95001);`);
+ assert.ok(run('entering.every(q=>Math.abs(q.pos[1]-base[1]-24)<3)'));
+ assert.ok(run('before.every((q,i)=>dist(q.pos,after[i].pos)<.002)'));
+});
+
 test('WebGL batches depth-tested, camera-relative particles and preserves a rear view down the nozzle',()=>{
  const run=bench();
  run(`const draw=[],depth=[];

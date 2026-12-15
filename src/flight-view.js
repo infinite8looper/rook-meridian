@@ -35,21 +35,21 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
   r.glow(mountToWorld([1.28,.535,.15],pos,basis,scale),plume>0?'#83d4ec':'#ff9362',scale*(.08+.14*reading));
  }
  if(cached.exhaust?.some(socket=>socket.cuff))drawDriveCollars(r,cached,pos,scale,basis,plume,portDriveOut);
- if(plume<=0)return;
+ const cooling=plume<=0;
+ if(cooling&&!coolingDrives(r,body,clock))return;
  const sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
  const axis=V.mul(basis[2],-1),eye=V.sub(r.cam.eye,pos),rear=V.dot(V.unit(eye),axis);
  for(const [slot,socket] of sockets.entries()){
   const strength=socketPower?socketPower(slot,sockets):plume;
-  if(strength<=0||portDriveOut&&socket.x<0)continue;
+  if((strength<=0&&(!cooling||!(r.driveWakes.get(body)[slot]?.lastBurn>clock-.5)))||portDriveOut&&socket.x<0)continue;
   const radius=(socket.r||.12)*scale,origin=mountToWorld([socket.x,socket.y,socket.z],pos,basis,scale);
   const fuel=socket.fuel||[.96,.48,.22],phase=clock*9+socket.x*2.4+index;
   if(r.jets){
    // The passage stretches the running drive, even while the helm reads zero thrust.
    const trail=jumpDrive?V.mix(fuel,[1,.055,.17],.91*jumpDrive):fuel;
-   const light=strength<.12&&!jumpDrive?V.mul(trail,smoothStep(strength/.12)):trail;
-   queueDriveJet(r,origin,axis,radius,strength+5.6*jumpDrive,light,phase,1+.52*jumpDrive,body,slot,clock);
+   queueDriveJet(r,origin,axis,radius,strength+5.6*jumpDrive,trail,phase,1+.52*jumpDrive,body,slot,clock,basis[0]);
   }
-  if(rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
+  if(!cooling&&rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
  }
 }
 const pilotHullScale=2.25;

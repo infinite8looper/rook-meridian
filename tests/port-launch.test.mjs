@@ -114,6 +114,41 @@ test('a long transport enters the window from the side and clears the door at di
  assert.ok(run('accel')<3);
 });
 
+test('the departing transport sheds moving gas behind the hull throughout its turn',()=>{
+ const run=departures();
+ const stats=JSON.parse(run(`(()=>{
+  const lens=Math.tan(cam.fov/2);
+  const r={gl:true,cam,jets:[],canvas:{width:1920,height:1080},lens:[lens*16/9,lens],cache:new Map(),
+   project:SpaceRenderer.prototype.project,mesh(k,build){if(!this.cache.has(k))this.cache.set(k,{m:build()})},glow(){}};
+  let frames=0,wrongWay=0,streams=0,first=0,max=0,interrupted=0,previous=null,motion=0;
+  for(let i=0;i<540;i++){
+   watch();
+   const basis=V.basis(lead.yaw,lead.pitch,lead.roll);
+   r.jets=[];
+   drawShip(lead.model,lead.pos,lead.scale,basis,null,npcDrivePower(lead),r,false,false,worldClock,null,null,0,lead);
+   const jet=r.jets[0];
+   if(!jet){previous=null;continue;}
+   streams=Math.max(streams,r.jets.length);
+   let count=0;const offsets=[];
+   visitDrivePackets(jet,(pos,axis,radius,half,tint,alpha,core,age)=>{
+    const d=V.dot(V.sub(pos,jet.origin),jet.axis);
+    const last=previous?.[offsets.length];
+    offsets.push({d,age});
+    if(alpha<.001)return;
+    if(!Number.isFinite(d)||d<-.1*jet.radius||V.dot(axis,basis[2])>-.8)wrongWay++;
+    if(last&&age>last.age&&d>last.d)motion++;
+    count++;
+   });
+   if(count){frames++;first||=i;max=Math.max(max,count)}
+   else if(frames)interrupted++;
+   previous=offsets;
+  }
+  return JSON.stringify({model:lead.model,ports:Models.ship(lead.model).exhaust?.length,frames,wrongWay,streams,first,max,interrupted,motion});
+ })()`,30000));
+ assert.ok(stats.streams===stats.ports&&stats.frames>350&&stats.max>=30,JSON.stringify(stats));
+ assert.ok(stats.motion>2000&&stats.wrongWay===0&&!stats.interrupted,JSON.stringify(stats));
+});
+
 test('fast traffic across the far window stays at display cadence on either side of the near cutoff',()=>{
  const run=departures();
  run(`
