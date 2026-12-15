@@ -663,7 +663,9 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [ ] Survey the remaining Rift-3 star, atmospheric hazards, mining fields, station attachments, traffic and patrols.
 - [x] Reach all three Scholar’s Reach fields from system arrival, find rich drifters and tractor the ore. Reproduce with `node scripts/play/campus-fields.mjs`.
 - [x] Fly the four two-ship patrol circuits and the two-way clinic shuttle. [Twelve moons](BROWSER-QA.md#twelve-moons-at-scholars-reach) lets pilots identify both loads, choose a signal or a slower pass, and see the result in flight.
-- [ ] Complete the Scholar’s Reach celestial bodies and atmospheric hazards. Check campaign departure clearances and finish the remaining civilian and patrol coverage against the local survey. Review the lamp code and ward turn in motion.
+- [x] Give Scholar’s Reach its own star Daybell and two moons, Chalk and Inkpot. Check atmospheric warnings and heat at all four bodies, all five lane alignments, the airborne save transition and the campaign departure with Kade.
+- [x] Fly [Three strips of daylight](BROWSER-QA.md#an-eclipse-at-the-university) in free flight. Keep the three exposures in the notebook. Use the same apparent disc sizes to light ships in the shadow.
+- [ ] Check the telescope placement, shadow crossing, clinic lamps and ward turn in a live browser and on a landscape phone. Complete the remaining civilian and patrol coverage around the yards, mining facility and gates.
 - [ ] Survey Greyhaven’s remaining asteroid workings, ambient freight and patrol population and planetary atmospheric hazards. Verify later story escorts in their own chapters against the surveyed relay entrances.
 - [x] Capture README and documentation screenshots, the gate crossing and both audio demos from the current game on each Pages deployment. Validate preview links and record a content hash for every output.
 - [ ] Compare field difficulty, transmitted lines and cargo visibility under human steering.

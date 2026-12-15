@@ -1,5 +1,16 @@
 # Local browser verification
 
+## An eclipse at the university
+
+Choose the highlighted temporary pilot in local build `87f809e5cb7b2cd7`. Reload to repeat a flight.
+
+* [Borrow Ruth’s telescope](http://127.0.0.1:8942/carrier-562/review-starts.html?start=teachingboat). Take the assignment on the university concourse and launch. Use Objective (N) to select the mark, then Go To (F2). The instrument follows Daybell even when you steer away. Scan (O) within 150 m below 30 m/s.
+* Start at [the first crescent](http://127.0.0.1:8942/carrier-562/review-starts.html?start=firstcrescent) or [fly into the shadow](http://127.0.0.1:8942/carrier-562/review-starts.html?start=halfshadow). Leave autopilot on. Watch the warm light fade on the hull in chase view (F5). Check that the scope stays inside the glass on a phone held in landscape.
+* [At totality](http://127.0.0.1:8942/carrier-562/review-starts.html?start=daybell), expose the second plate with O, fly to the last mark with F2 and expose the third. Use N then F3 to return. [Develop the three plates](http://127.0.0.1:8942/carrier-562/review-starts.html?start=negatives) and look up Chalk in the notebook. The two crescents should face opposite directions.
+* In the campaign, [launch with Kade](http://127.0.0.1:8942/carrier-562/review-starts.html?start=yardlaunch). Wait for her clearance, then use N and F3. Check [the research lane](http://127.0.0.1:8942/carrier-562/review-starts.html?start=universitylane), [the yard reply](http://127.0.0.1:8942/carrier-562/review-starts.html?start=borderhail) and [the ice crossing](http://127.0.0.1:8942/carrier-562/review-starts.html?start=iceflight). Wait for clearance between legs. The gate opens to the flight after Kade breaks away.
+
+To regenerate the free and campaign pilots, run `node scripts/play/eclipse-class.mjs <new-folder>` and `node scripts/play/scholars-departure.mjs <another-new-folder>`. Both scripts drive the game simulation and call the flight key handlers. The saved exposures store the apparent discs measured by the ship. The instrument and developed plates draw those measurements.
+
 ## Twelve moons at Scholar’s Reach
 
 Choose the highlighted temporary pilot in local build `8b4579924f591f06`. Reload to replay. These starts leave your regular saves alone.

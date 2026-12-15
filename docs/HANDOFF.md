@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Three strips of daylight
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Preserve the approved holosphere, phone landscape controls and the single acted scene awaiting review at Tobin’s door. Leave the unrelated Aster cargo change, old handoff spacing and local files alone.
+
+**1a1cedea · [Play at the university](BROWSER-QA.md#an-eclipse-at-the-university).** Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Carrier-562, build 87f809e5cb7b2cd7. Nine fresh starts use dist/review/dec15-eclipse-class70 and dist/review/dec15-scholars-departure70 with /private/tmp/rook-slag107-starts.json. The production build and HTTP 200 passed. All 219 pilots loaded in the game VM. 1,258 selected tests passed. The final two play scripts also passed with keyFlight after switching their maneuver calls to keyboard actions. Browser host unavailable. Visual review remains open for the optics, landing, passing ships and engine stream. If GitHub remains unreachable, dist/review/daybell.bundle is incremental from f711607d.
+
+**Independent flight.** Daybell, Chalk and Inkpot are new Rook Meridian bodies. Keep the displaced 44 km university world, the landing ring and both border lanes. Place bodies and heat only after the orbital frame is final. Older airborne saves without the new chart wait for a safe visit. Go To flew from arrival to Daybell, Chalk, Inkpot and back to the university at full hull. Run node scripts/play/eclipse-class.mjs. Ruth’s night class took 92.4 s at 20 Hz and paid 2,400 cr once. The live finder, three schematic plates and local light sample use the same apparent discs, about 41% sunlight at the outer marks and zero direct light in the middle. The telescope is independently aimed. Check the HUD under partial activation, the F5 hull lighting and Chalk’s notebook after delivery. The light model samples each object, not every point on a large globe.
+
+**Campaign.** Run node scripts/play/scholars-departure.mjs. It seeds an eligible university pilot, plays the interview, takes both lanes after radio clearance, and reloads mid-lane, during the reply and at the gate. The 20 Hz run reached the Rift in 123.8 s with Kade and full hull. Minimum sampled clearance outside the heat warnings for either ship was 854 m. The flight positions matched the pre-sky run at five-second checks without saves.
+
+**Next.** Follow the free-flight traffic from Amber Crossing Command and the mining facility through the freight lanes. Check who currently travels or vanishes at the gates. Use the actual berths, active manifests, persistent hull signatures and cleared routes for the missing independent traffic. Keep Quill escort staging and the clinic shuttle separate. Then audit Greyhaven’s return visit, including the planet and mine workings. Maintain the full visual and campaign backlog in TASKS.md.
+
 ## December 15 · Ignition and cutoff
 
 Continue on expansion/beams-and-discoveries. Preserve the unrelated edits to NPC cargo, older handoff spacing and local files. Read PLAYER-BRIEF.md and TASKS.md. The holosphere is visually approved. Keep the first acted scene awaiting review before spreading its treatment to other scenes.
