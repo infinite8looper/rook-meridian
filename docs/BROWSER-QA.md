@@ -1,5 +1,16 @@
 # Local browser verification
 
+## Box 27
+
+For local review `c780d4a5481ffbd3` choose the highlighted pilot. These temporary saves have good standing at both ports. The [Verdant Reach launch queue](http://127.0.0.1:8942/carrier-533/review-starts.html?start=clearexit) is in the same build.
+
+1. [Meet Nell](http://127.0.0.1:8942/carrier-533/review-landscape.html?start=mailbox) at Slate Gate. Ask about Bess, book Rill Post and launch. Let the courier clear the deck. Open Pilot log.
+2. [Join Rill Post](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailflight) at the first scan. Scan and follow. Stay in formation through the fold. Open Pilot log, scan again and return to flight. Stay in range until the receipt arrives. Dock from the log.
+3. At the bar, ask [Dav](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailchoice) about his daughter or [Nell](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailkeys) about the mess bell. Choose how to distribute mail. Buy the missing parts, book the return and repeat the two scans with those parts aboard.
+4. [Wire the lamps](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailhome) or see [the first keys](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailopen). Visit either bar after another witnessed crossing. Collect the reward before sending another bag to that same office.
+
+Rehearse with `node scripts/play/box-27.mjs dist/review/slate-mail slate lamps post` and `node scripts/play/box-27.mjs dist/review/brass-mail brass keys post`. Each run needs a fresh directory. These are 20 Hz control and save tests with graphics disabled. The two round trips took 308 and 294 simulated seconds. Desktop Chrome also showed the first action at 667 × 275. Check touch targets on hardware separately.
+
 ## Launch clearance and moving escorts
 
 Choose the highlighted pilot in local review `faead730973fb297` under carrier-531. These links open live flight saves in temporary storage. Reload to repeat a departure.

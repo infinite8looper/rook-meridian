@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 15 · Box 27
+
+Continue on expansion/beams-and-discoveries. Keep the original story direction, approved holosphere and landscape controls. Read PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md. Keep Senet as the single approval scene. Latest visual complaint concerns ships passing through the Verdant Reach window and choppy movement. See the previous entry for the camera and motion fixes.
+
+**3fbf60f9 · Local review c780d4a5481ffbd3.** Serve /private/tmp/rook-dec12-tank-replot-site on 127.0.0.1 port 8942. Click the highlighted pilot in [Verdant queue](http://127.0.0.1:8942/carrier-533/review-starts.html?start=clearexit), [Meet Nell](http://127.0.0.1:8942/carrier-533/review-landscape.html?start=mailbox), [Follow Rill Post](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailflight) or [Talk to Dav](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailchoice). Browser checks covered the new phone layout on desktop and the Verdant queue. In the preceding development build I also tried Dav’s conversation, a purchase and a booking. All 177 starts loaded in the simulation. See BROWSER-QA.md for the receipt and counter checks.
+
+**Replays.** scripts/play/box-27.mjs saves the real game at 15 stops per direction including the crossing and reloads through the slot action. Use fresh output paths. The post seed took 308 s from Slate with lamps and 294 s from Brass with keys. Both settled without pilot collisions. See dist/review/dec15-{slate,brass}644. Focused run passed 261 tests in /private/tmp/rook-dec15-reg648.log. Keep seal pairing and the check for actual cargo on the return crossing. Preserve progress for pilots who witnessed a delivery before asking. Free Flight starts hostile to one group so both review pilots have friendly standing.
+
+**Next.** Chrome on carrier-533 measured 120 draws/s but 42 ms at the first cockpit frame. Check overlapping work in launch, particularly the first station mesh, duplicated HUD update and deck. Keep the bay usable right up to departure. Repeat on a real phone when available. Both Rift bars still show the same artwork. Record the clerks when a cast and takes are available. Verify repeat runs and access from normal Free Flight standing. Keep the pre-existing src/npc-cargo.js edit, three blank-line deletions here, .claude/, notes/ and the two shape targets out of commits. The clean test mirror /private/tmp/rook-seat24-check.3sgrV8 uses hardlinks so update with a temporary copy and rename.
+
 ## December 15 · Launch clearance and moving escorts
 
 Continue on expansion/beams-and-discoveries. Keep the user's original requests in PLAYER-BRIEF.md, current work in TASKS.md, story direction in CAMPAIGN-REBUILD.md and exploration in POSTGAME-PORTS.md. Preserve original settings and characters, the approved holosphere and landscape controls. Senet is the single visual approval scene. The latest complaint was choppy launches through the camera at Verdant Reach and elsewhere.
