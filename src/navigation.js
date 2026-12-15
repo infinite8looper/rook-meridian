@@ -1131,7 +1131,7 @@ function coupleFormation(leader,entry){
  const lane=leader.npcLane,f=flight;
  const basis=V.basis(Math.atan2(lane.axis[0],lane.axis[2]),Math.asin(clamp(lane.axis[1],-1,1)));
  transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot:V.add(V.mul(basis[0],entry.gridRings?-9:-36),V.mul(basis[2],-54)),yaw:f.yaw,pitch:f.pitch,roll:f.roll};
- f.auto=null;f.cruise=false;f.charge=0;f.engineKill=false;
+ f.auto=null;f.autoMode='formation';f.cruise=false;f.charge=0;f.engineKill=false;
 }
 function updateFormationLane(dt){
  const t=transit,leader=getE(t.formation),lane=t.path;

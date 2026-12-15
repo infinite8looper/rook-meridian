@@ -125,7 +125,7 @@ test('a blackout during the Four Winds ride releases both ships in place and sur
   for(let i=0;i<80;i++)advance();
   const point=lead().pos.slice();
   reload()`);
- assert.ok(run("transit.formation===lead().id&&lead().npcLane===transit.path&&dist(point,lead().pos)<.01"));
+ assert.ok(run("flight.autoMode==='formation'&&transit.formation===lead().id&&lead().npcLane===transit.path&&dist(point,lead().pos)<.01"));
  assert.ok(run("damageLane(escortRing(ref),200);advance();!transit&&!lead().npcLane&&dist(point,lead().pos)<.01"));
  assert.ok(run(`simTime+=7;reload();
   const offline=escortRing(ref);

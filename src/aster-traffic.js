@@ -222,9 +222,19 @@ function updateAsterTrade(dt,south=true){
  }
  return true;
 }
+// Follow one file from Cedar through Verdant, Juniper, Verdant and home.
+// A saved call retains the next stop. Only a new crossing changes it.
+function asterExchangeGate(e,from){
+ if(e.chairRun||e.faction!=='Universal Shipping')return;
+ if(from==='Kepler'&&p.system==='Colorado')return 'New York';
+ if(from==='Colorado'&&p.system==='New York')return 'Colorado';
+}
+function asterDeliveryPort(system){
+ return {Colorado:'Pueblo Station',Shikoku:'Deshima Station','New York':'Fort Bush',Kepler:'Ames Research Station'}[system];
+}
 function asterTradeGate(e){
  if(e.chairRun&&e.backhaul)return laneRoutePort('gate:New York');
- return laneRoutePort(e.backhaul?'gate:Kepler':e.deliveryPort||(e.asterOutbound?'gate:Colorado':'gate:Shikoku'));
+ return laneRoutePort(e.backhaul?'gate:'+(e.exchangeGate||'Kepler'):e.deliveryPort||(e.asterOutbound?'gate:Colorado':'gate:Shikoku'));
 }
 function flyAsterTrade(e,dt){
  if(e.deliveryPort){flyAsterDelivery(e,dt);return}
@@ -297,7 +307,7 @@ function saveAsterTrade(){
 function restoreAsterTrade(restore,arrival){
  if(arrival){
   const onward=p.asterCrossing?.back;
-  if(onward?.jump&&onward.system==='New York'&&p.system===onward.system&&arrival.previous===onward.from)
+  if(onward?.jump&&onward.system!=='Kepler'&&p.system===onward.system&&arrival.previous===onward.from)
    p.asterCrossing=onward;
   if(!restoreAsterReturn(arrival)){
    restoreAsterDelivery(restore,arrival);
@@ -358,7 +368,7 @@ function resumeAsterFormation(){
 // formation berth. A straggler, a wreck or a ship that turned back stays behind.
 function asterFreightRecord(e){
  return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,
-  chairRun:e.chairRun,
+  chairRun:e.chairRun,exchangeGate:e.exchangeGate,
   slot:e.asterSlot,double:e.asterDouble,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,
   missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
   retaliating:e.retaliating,aggressed:e.aggressed};
@@ -391,9 +401,11 @@ function loadAsterReturn(e,port){
  const goods=asterFreightGoods[asterCarriers.indexOf(e.faction)].filter(g=>stock.includes(g));
  if(goods.length){
   const seed=hash(port.name+'/'+e.hullBirth);
-  e.cargo[goods[seed%goods.length]]=Math.min(64+seed%129,npcHullSpec(e)?.cargo||192);
+  const requested=e.exchangeGate==='New York'?'Super Alloy':e.exchangeGate==='Colorado'?'Construction Machinery':null;
+  e.cargo[goods.includes(requested)?requested:goods[seed%goods.length]]=Math.min(64+seed%129,npcHullSpec(e)?.cargo||192);
  }
- if(e.dispatchLag==null&&mode==='flight'&&dist(e.pos,flight.pos)<2000)notify(e.name+' · Loading complete · Join formation for Aster');
+ if(e.dispatchLag==null&&mode==='flight'&&dist(e.pos,flight.pos)<2000)
+  notify(e.name+' · Loading complete · Join formation for '+DisplayNames.text(e.exchangeGate||'Kepler'));
 }
 function asterAssemblySeat(e){
  if(e.chairRun)return [-340,-180,420];
@@ -519,7 +531,7 @@ function departAsterFreight(e,gate){
  if(!following)return;
  let run=e.backhaul?p.asterCrossing?.back:p.asterCrossing;
  if(run?.group!==e.asterGroup||run.system!==gate.destination){
-  const port=e.chairRun?'Fort Bush':e.backhaul?'Ames Research Station':e.asterOutbound?'Pueblo Station':'Deshima Station';
+  const port=asterDeliveryPort(gate.destination);
   run={group:e.asterGroup,system:gate.destination,from:p.system,port,ships:[]};
   if(e.backhaul){
    if(!p.asterCrossing)return;
@@ -605,6 +617,7 @@ function restoreAsterCall(run,port,entering=false){
   Object.assign(e,ship,{asterLeg:'delivery',deliveryPort:port.name,routeDestination:port.id});
   if(e.backhaul)e.routeDestination=asterTradeGate(e).id;
   if(entering){
+   e.exchangeGate=asterExchangeGate(e,run.from);
    // The pilot is last through. The first ship has cleared the ring
    // furthest, with space between the long hulls for the next release.
    const d=200+(run.ships.length-1-i)*230;

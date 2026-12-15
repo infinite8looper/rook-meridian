@@ -9,7 +9,9 @@ function recordAsterDispatch(e,gate){
  if(isHostile(e)||!surveyedBuiltGate(gate)||concordGateRestriction(gate))return;
  const from=p.system,to=gate.destination;
  const outbound=from==='Kepler'&&asterGateZones[to],inbound=to==='Kepler'&&asterGateZones[from];
- if(!outbound&&!inbound&&!(e.chairRun&&from==='Colorado'&&to==='New York'))return;
+ const exchange=e.backhaul&&e.exchangeGate===to&&e.faction==='Universal Shipping'&&
+  (from==='Colorado'&&to==='New York'||from==='New York'&&to==='Colorado');
+ if(!outbound&&!inbound&&!exchange&&!(e.chairRun&&from==='Colorado'&&to==='New York'))return;
  const list=p.asterDispatches??=[];
  list.push({from,to,age:e.dispatchLag||0,group:e.asterGroup,ship:asterFreightRecord(e)});
  if(e.dispatchLag==null&&e.scanReport&&e.asterSlot===0&&mode==='flight'&&flight.autoMode!=='formation')
@@ -170,7 +172,7 @@ function receiveAsterDispatches(arrival){
  const departures=list.filter(matches);
  const call=calls.find(c=>c.system===p.system&&(!bookedOnly||c.ships.some(ship=>ship.chairRun)));
  if(!departures.length&&!call)return;
- const port=laneRoutePort(home?'Ames Research Station':p.system==='Colorado'?'Pueblo Station':p.system==='New York'?'Fort Bush':'Deshima Station');
+ const port=laneRoutePort(asterDeliveryPort(p.system));
  if(!port)return;
  p.asterDispatches=list.filter(trip=>!matches(trip));
  if(!p.asterDispatches.length)delete p.asterDispatches;
@@ -191,7 +193,7 @@ function receiveAsterDispatches(arrival){
    Object.assign(e,{asterGate:from,asterLeg:'gate-entry',asterDestination:'freeport',asterReceiptDue:true});
   }else{
    p.asterCrossing??={group,port:port.name,system:p.system,received:true,ships:[]};
-   Object.assign(e,{asterLeg:'delivery',deliveryPort:port.name,routeDestination:port.id});
+   Object.assign(e,{asterLeg:'delivery',deliveryPort:port.name,routeDestination:port.id,exchangeGate:asterExchangeGate(e,from)});
   }
   if(e.scanReport)e.scanReport.destination=port.name;
   const remaining=placeDispatchedHull(e,port,home,age,release);
@@ -316,7 +318,7 @@ function asterFreightFixes(carrierName=null){
  for(const e of world){
   if(e.dead||!e.scanReport||!['transport','freighter'].includes(e.asterTrade))continue;
   if(e.asterReceiptDue)track(laneRoutePort('Ames Research Station'),e.name,e.scanReport,'Inbound');
-  else if(e.deliveryPort)track(asterTradeGate(e),e.name,e.scanReport,e.backhaul?(e.chairRun?'Outbound':'Return load'):'Inbound');
+  else if(e.deliveryPort)track(asterTradeGate(e),e.name,e.scanReport,e.backhaul?(e.chairRun||e.exchangeGate?'Outbound':'Return load'):'Inbound');
  }
  const receipt=p.asterReceipt;
  if(receipt?.system===p.system){
@@ -364,7 +366,8 @@ function signAsterWaybill(e,port){
  // after six signatures. A second scan updates the fit, never a signature.
  if(entry?.waybills){
   entry.waybills.unshift(signed);
-  entry.waybills.length=Math.min(2,entry.waybills.length);
+  // The exchange calls at Verdant twice with Juniper between visits.
+  entry.waybills.length=Math.min(e.faction==='Universal Shipping'?4:2,entry.waybills.length);
   bills.unshift({...signed,registration});
   liftSign(registration,signed);
  }else bills.unshift(signed);

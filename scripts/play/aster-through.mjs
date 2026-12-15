@@ -7,7 +7,8 @@ import {game} from './seed-chapter.mjs';
 
 const [direction,folder,group]=process.argv.slice(2);
 assert.ok(['north','south'].includes(direction)&&folder,'Supply north or south and a fresh directory');
-assert.ok(!group||['double','independent'].includes(group),'Optional third argument is double or independent');
+assert.ok(!group||['double','independent','exchange'].includes(group),'Optional third argument is double, independent or exchange');
+if(group==='exchange')assert.equal(direction,'south','Meridian exchange ships fly south first');
 const independent=group==='independent';
 mkdirSync(folder,{recursive:true});
 const {run}=game(),tick=s=>run(s,120000);
@@ -17,9 +18,10 @@ tick(`arrive('Kepler');const outbound=${direction==='south'},double=${group==='d
  const dir=V.unit(V.sub(gate.pos,entry.pos)),frame=V.basis(Math.atan2(dir[0],dir[2]),Math.asin(dir[1]));
  const start=V.add(gate.pos,V.mul(dir,-1200));
  p.asterTraffic={heartbeat:3,next:32};
- const freighter=createAsterTrader(0,'transport',0,31,double,outbound,start);
- if(double)createAsterTrader(0,'transport',1,31,true,outbound,mountToWorld([0,-50,-300],start,frame,1));
- createAsterTrader(0,'escort',double?2:1,31,double,outbound,mountToWorld([72,12,-140],start,frame,1));
+ const company=${group==='exchange'?"asterCarriers.indexOf('Universal Shipping')":0};
+ const freighter=createAsterTrader(company,'transport',0,31,double,outbound,start);
+ if(double)createAsterTrader(company,'transport',1,31,true,outbound,mountToWorld([0,-50,-300],start,frame,1));
+ createAsterTrader(company,'escort',double?2:1,31,double,outbound,mountToWorld([72,12,-140],start,frame,1));
  const freight=()=>world.filter(e=>e.asterGroup===31&&!e.dead);
  for(const q of freight())Object.assign(q,{asterLeg:'gate',vel:V.mul(dir,85),yaw:Math.atan2(dir[0],dir[2]),pitch:Math.asin(dir[1]),roll:0});
  flight.pos=mountToWorld(asterPlayerSeat(freighter),start,frame,1);flight.vel=V.mul(dir,85);flight.speed=85;
