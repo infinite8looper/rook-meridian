@@ -7,6 +7,7 @@ function recordObservation(type,id,name,source,details={},system=p.system){
  const book=p.notebook??={},key=JSON.stringify([type,id]);
  if(Object.hasOwn(book,key)){
   const entry=book[key];if(source==='Landing clearance')entry.landed=true;
+  if(type==='station'&&system==='Tau-29'&&name==='Nago Station'&&details.model===6)entry.model=6;
   if((type==='station'||type==='planet')&&(entry.marketReport||entry.model===undefined)&&details.model!==undefined)Object.assign(entry,details);
   if(type==='station'&&details.carrier){entry.carrier=true;entry.model=details.model}
   if(details.recoveryFerry)entry.recoveryFerry=true;

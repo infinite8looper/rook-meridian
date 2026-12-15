@@ -26,22 +26,30 @@ tick(`mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{}
  const report=()=>watchReport(passageObservation(transit.e));
  const state=()=>JSON.stringify([p.system,transit.e.name,transit.age,report(),transit.arrivalOrder?.target.name]);
  const dt=${+step},collision=resolveHullImpact;
- let elapsed=0,impacts=0,lowHull=p.hull,lowShield=p.shield;
+ let elapsed=0,impacts=0,lowHull=p.hull,lowShield=p.shield,approachSave;
  resolveHullImpact=(...args)=>{impacts++;return collision(...args)};
  function fly(){
   for(let i=0;i*dt<10;i++){
    if(mode!=='flight'&&mode!=='approach')break;
    elapsed+=dt;gameClock+=dt;
    if(mode==='flight')updateFlight(dt);else approachFrame(dt);
+   if(mode==='flight'&&!transit&&!approachSave&&flight.autoMode==='dock'){
+    const target=getE(flight.auto);
+    if(target?.kind==='station'&&dist(flight.pos,berthFrame(target).mouth)<1100){
+     save();approachSave=localStorage.getItem(slotKey(p.slot));
+    }
+   }
    lowHull=Math.min(lowHull,p.hull);lowShield=Math.min(lowShield,p.shield);
   }
   return JSON.stringify({elapsed:+elapsed.toFixed(2),mode,port:p.port,lowHull,lowShield,impacts});
  }`);
+function writePilot(label,record){
+ writeFileSync(join(dir,label+'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot:JSON.parse(record)}),{flag:'wx'});
+}
 function checkpoint(label){
  const before=tick('state()');
  console.log(label,before);
- const pilot=JSON.parse(tick('save();localStorage.getItem(slotKey(p.slot))'));
- writeFileSync(join(dir,label+'.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot}),{flag:'wx'});
+ writePilot(label,tick('save();localStorage.getItem(slotKey(p.slot))'));
  tick("doAction('slot:'+p.slot)");
  assert.equal(tick('state()'),before);
 }
@@ -66,4 +74,6 @@ if(choice==='queue'){
  assert.equal(result.mode,'station');
  assert.equal(result.port,destination);
  assert.equal(result.impacts,0);
+ if(tick('!!approachSave'))writePilot('approach',tick('approachSave'));
+ writePilot('docked',tick('save();localStorage.getItem(slotKey(p.slot))'));
 }

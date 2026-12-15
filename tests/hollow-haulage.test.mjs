@@ -24,6 +24,35 @@ function shift(start=true){
  if(start)run('startHollowHaulage()');
  return code=>run(code,120000);
 }
+test('Brass Hollow has spanning condenser banks, an open approach and a matching notebook hull',()=>{
+ const run=shift(false);
+ run(`
+ const receiver=laneRoutePort('Nago Station'),works=Models.station(receiver.model);
+ const frame=berthFrame(receiver),axes=V.basis(receiver.yaw,receiver.pitch,receiver.roll);
+ const line=(x,y)=>berthSurface(receiver,mountToWorld([x,y,-300],receiver.pos,axes,1),axes[2],500);
+ const bookKey=JSON.stringify(['station',[p.system,receiver.name]]);
+ recordObservation('station',[p.system,receiver.name],receiver.name,'Old report',{model:0});
+ observeContact(receiver,'Landing clearance');
+ const bookView=notebookModel(p.notebook[bookKey],renderer);
+ let maxRadius=0;
+ for(let i=0;i<works.p.length;i+=3)maxRadius=Math.max(maxRadius,Math.hypot(...works.p.slice(i,i+3))*receiver.scale);
+ `);
+ assert.ok(run('bookView.mesh===works&&maxRadius>100&&maxRadius<=frame.body'));
+ assert.ok(run('[-1,1].every(sign=>[.73,1.09,1.45].every(x=>line(sign*x*receiver.scale,.76*receiver.scale)))'));
+ assert.ok(run('!line(95,78)&&line(0,0).distance>300-frame.mouthRadius+20'));
+});
+
+test('an older airborne pilot keeps the original berth until a fresh visit',()=>{
+ const run=shift(false);
+ run(`p.hollowSurvey=1;spawnLocal(true);
+ const terminal=()=>laneRoutePort('Nago Station');
+ const oldMouth=berthFrame(terminal()).mouth;
+ flight.pos=berthFrame(terminal()).exit;restore();`);
+ assert.ok(run('terminal().model===0&&p.hollowSurvey===1&&dist(oldMouth,berthFrame(terminal()).mouth)<.01'));
+ run(`arrive('Kyushu');arrive('Tau-29');restore()`);
+ assert.ok(run('terminal().model===6&&p.hollowSurvey===2&&dist(oldMouth,berthFrame(terminal()).mouth)>70'));
+});
+
 test('all five shuttles complete both loads clear of the other ships, lights, tanks and excavators',()=>{
  const run=shift();
  run(`const ships=boats(),calls=new Set(),obstacles=world.filter(e=>e.channelLamp||e.veilPart||e.kind==='rock'||e.hollowRig);

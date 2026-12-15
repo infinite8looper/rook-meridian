@@ -152,6 +152,10 @@ Nine storage racks serve the two docks, the unfinished line and the workshops. E
 
 ## Drift-29 carbon and water works
 
+As you cross into Drift-29, open **Nav map** if the ship warns of a hostile patrol. The amber report lists the ships identified near the exit. Choose **After exit** to queue a flight to the suggested berth, or select your own destination. Leaving a convoy this way breaks formation. Your notebook keeps the last scan at that particular gate or jump hole. Patrols can move on between visits.
+
+Brass Hollow takes in the carbon crews. Look for the six banded condenser stacks above the ring. The lock is between the banks, below the upper service bridges.
+
 In free flight or after the campaign, check Dispatch at Brass Hollow or Juniper Hollow. Launch and open the pilot log. Get within 2 km of a working ship, scan it and join formation. Once the crew has docked, wait for it to clear the loading rail and repeat on the way back. Inspect the signed waybills in Rook’s notebook to find out who gets the first water and what happens to the worn liners. Both signatures belong to the same ship. The lower rail handles the shuttles while a large ship can watch from the upper mooring.
 
 | Crew | Work site | Supplies out | Load home |

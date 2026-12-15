@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Brass Hollow final approach
+
+Use [the last kilometre](http://127.0.0.1:8942/carrier-505/review-starts.html?start=carbonbay) to see the carbon terminal as the pilot turns in. Let the docking finish, then launch. This is the approach save from the Jade Crossing chart run. [Start at the gate](http://127.0.0.1:8942/carrier-505/review-starts.html?start=jadeexit) for the whole flight. This build also has the latest [Verdant Reach](http://127.0.0.1:8942/carrier-505/review-starts.html?start=departures) and [Silver Landing](http://127.0.0.1:8942/carrier-505/review-starts.html?start=silverpass) viewing bays.
+
+Chrome review `420b46b80bcbaaaf` showed six condensers around an open collar, completed docking, then faced outward through the opening as the holosphere started. The launch peak was 15 ms. Earlier, the first world draw on restoring the pilot took 232 ms and the handoff from approach to the bay had a 169 ms gap. These are separate startup costs. Do a cold run on a physical phone before signing off.
+
+All four flights below were rerun at 50 ms with the larger terminal. Keep the older review for comparison. A pilot already flying the old chart stays on it through Continue. The station changes on the next eligible visit.
+
 ## Drift-29 exit traffic
 
 Select the highlighted pilot. The chart opens during the receiving sequence. Read the amber report and choose **After exit** to request docking. Back keeps the helm free. The pilot can still cancel an order or choose another destination. On a normal flight open Nav map when the warning appears. Check the passage in the notebook afterward. The chart separates the factions seen on the last arrival from those hostile to you today.

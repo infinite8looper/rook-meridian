@@ -2531,6 +2531,55 @@
     for(let i=0;i<6;i++)box(m,[0,.124,-.045+i*.012],[.045,.003,.006],'gun');
     return m;
   }
+  // Brass Hollow. Condensers straddle a pair of insulated headers that
+  // take product back to the hub. Keep the outer rail and -Z lock clear.
+  function carbonWorks(m){
+    const enamel='#c8b898',copper='#ae6840',iron='#475259',lamp='#ffca86';
+    const pipe=(a,b,r,col)=>tube(m,a,b,r,r,col,10);
+    for(const hand of [-1,1]){
+      const at=(x,y,z)=>[hand*x,y,z];
+      for(const y of [-.47,.54]){
+        box(m,at(1,y,0),[1.34,.09,.56],iron);
+        for(const z of [-.25,.25]){
+          pipe(at(.34,y,z),at(1.66,y,z),.045,enamel);
+          pipe(at(.23,y*1.95,z),at(1.56,y,z),.038,'steel');
+          for(let i=0;i<5;i++){
+            const x=.55+.21*i;
+            pipe(at(x,y,z),at(x+.17,y*(1+(1.44-x)*.73),z),.012,copper);
+          }
+        }
+      }
+      for(let bay=0;bay<3;bay++){
+        const x=.73+bay*.36,z=-.04,top=1.16-.12*bay+(hand<0?.08:0);
+        const course=(a,b,r,s,col)=>tube(m,at(x,a,z),at(x,b,z),r,s,col,20);
+        course(-.94,-.78,.05,.145,'gun');
+        course(-.78,top-.11,.145,.145,bay===1?'steel':enamel);
+        course(top-.11,top-.03,.145,.095,enamel);
+        course(top-.03,top,.095,.04,iron);
+        for(const y of [-.78,-.62,-.32,.21,.45,.69,top-.12])course(y,y+.027,.153,.153,copper);
+        // Return elbows and a pressure line on the outer skin.
+        pipe(at(x,top,z),at(x,top,.2),.03,copper);
+        pipe(at(x,top,.2),at(x,.55,.2),.03,copper);
+        pipe(at(x,-.93,z),at(x,-.93,.2),.024,'steel');
+        pipe(at(x,-.93,.2),at(x,-.47,.2),.024,'steel');
+        pipe(at(x,-.65,-.19),at(x,top-.1,-.19),.014,iron);
+        for(const y of [-.58,.31,.64])pipe(at(x,y,-.19),at(x,y,-.14),.024,'steel');
+        box(m,at(x,.53,-.31),[.27,.13,.15],iron);
+        for(let i=-2;i<=2;i++)box(m,at(x+i*.046,.54,-.388),[.031,.048,.012],(i+bay)%3?lamp:'glass',.65);
+      }
+      // Access tower and service bridges behind the ring.
+      const tower=at(1.28,.28,.81);
+      box(m,tower,[.33,1.28,.35],'steel');
+      for(let i=0;i<8;i++){
+        const y=-.32+.155*i;
+        box(m,at(1.28,y,.81),[.39,.032,.4],i%3?iron:copper);
+        for(let j=-1;j<=1;j++)box(m,at(1.28+.092*j,y+.07,.63),[.065,.044,.016],(i+j)%4?'ice':'glass',.54);
+      }
+      for(const y of [-.25,.78])pipe(at(1.28,y,.78),at(1.28,y,.03),.065,iron);
+      pipe(at(1.28,.9,.81),at(1.28,1.32,.81),.019,'edge');
+      box(m,at(1.28,1.32,.81),[.046,.06,.046],'red',.94);
+    }
+  }
   function station(variant=0) {
     const m=mesh(),kind=Math.abs(Math.floor(variant)||0)%3,base=['#bac2bf','#a6b0b5','#b0a48d'][kind],dark='#414c56',stripe=['#e3964b','#83b0c1','#bb7841'][kind];
     const shaft=(a,b,r0,r1,col,n=16)=>tube(m,[0,a,0],[0,b,0],r0,r1,col,n);
@@ -2538,6 +2587,7 @@
     for(const [y,r] of [[-.68,.39],[-.32,.56],[.26,.56],[.48,.53],[.78,.43],[1.13,.28]]){
       shaft(y-.045,y+.045,r,r,'gun'); ring(m,r+.004,.016,.035,24,'amber','y',[0,y,0],0,TAU,.83);
     }
+    if(variant===6)carbonWorks(m);
     if(variant===4){
       // The pressure deck and paired compressor batteries sit above the receiving axis.
       for(const side of [-1,1]){

@@ -19,6 +19,7 @@ const hollowChannels={
 function placeHollowSurvey(){
  placeSurveyPorts(hollowPorts);
  Object.assign(laneRoutePort('Shinkaku Station'),{hollowRelay:true,r:125});
+ if(p.hollowSurvey>=2)Object.assign(laneRoutePort('Nago Station'),{model:6,scale:51,r:130});
  for(const {label:channel,lights} of Object.values(hollowChannels))for(const [i,pos] of lights.entries()){
   add('waypoint',channel+' mining channel light '+(i+1),pos,{channelLamp:true,oreAid:true,scale:9,r:18});
  }

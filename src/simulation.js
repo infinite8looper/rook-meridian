@@ -147,6 +147,9 @@ function placeOuterHorizon(restore,arrival){
  if(worldBody.planetRing)fitPlanetRingBattery(worldBody);
 }
 function spawnLocal(restore=false,arrival=null){
+ // Keep a saved pilot and its freight traffic on the original approach
+ // until the next visit. The new carbon terminal has a longer berth.
+ if(p.system==='Tau-29'&&p.hollowSurvey&&(!restore||arrival)&&surveyPilotEligible()&&!p.mission)p.hollowSurvey=2;
  if(p.asterReceipt&&p.asterReceipt.system!==p.system)delete p.asterReceipt;
  if((p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&(!restore||p.port||arrival))p.zone21Survey=1;
  if(p.system==='Alaska'&&(p.slot==='free'||p.slot==='classic'&&p.chapter>=13)&&(!restore||p.port||arrival))p.prisonSurvey=1;
