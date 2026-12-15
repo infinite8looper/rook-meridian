@@ -101,7 +101,7 @@ function updateIronmereScavengers(dt){
   if(q.dallasTow?.route&&(!eligible||!free.some(e=>e.saffronPatrol===q.dallasTow.route&&e.patrolSlot===q.dallasTow.slot)))delete q.dallasTow;
  }
  for(const e of free){
-  const socket=mountToWorld(fixedSocket(e.model,0,'tractor').surface,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+  const socket=npcTractorOrigin(e);
   const range=Math.min(5000,environmentAt(e.pos).sensorRange);
   let q=parcels.find(q=>q.dallasTow?.route===e.saffronPatrol&&q.dallasTow.slot===e.patrolSlot);
   if(!q){

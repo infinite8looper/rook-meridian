@@ -1087,7 +1087,7 @@ function interact(e=target()||obj(),auto=false){if(requestOuterLock(e))return;if
  case 'ring':if(!auto)navigate(e);break;
  default:break
  }}
-function areaTractorCargo(e){return !e.dead&&e.kind==='salvage'&&!e.tractor&&!e.dallasTow&&inTractorRange(e)}
+function areaTractorCargo(e){return !e.dead&&e.kind==='salvage'&&!e.tractor&&!e.dallasTow&&!demandHasParcel(e)&&inTractorRange(e)}
 function areaTractorWreck(e){
  return !e.dead&&e.kind==='wreck'&&!e.havenSection&&!e.salvaged&&!p.discovered?.[e.entry]&&dist(e.pos,flight.pos)<fieldRange(e);
 }
@@ -1347,6 +1347,16 @@ function pilotSpeedReading(f=flight){
  const speed=transit?.lane||!f.direction||!f.vel?f.speed:V.dot(f.vel,f.direction[2]);
  if(Math.abs(speed)<1)return Math.abs(speed)>1e-5?Math.sign(speed):0;
  return Math.trunc(speed);
+}
+// The normal speed tape is signed along the nose. Resolve the remaining
+// motion in the banked ship frame so a sideways coast never looks stopped.
+function pilotDriftReading(f=flight){
+ if(!f.engineKill||f.boost||f.sequence||f.auto||transit||!f.direction||!f.vel)return '';
+ const x=V.dot(f.direction[0],f.vel),y=V.dot(f.direction[1],f.vel);
+ const slip=Math.round(Math.hypot(x,y));
+ if(slip<2)return '';
+ const octant=(Math.round(Math.atan2(y,x)*4/Math.PI)+8)%8;
+ return '→↗↑↖←↙↓↘'[octant]+' '+slip+' m/s';
 }
 function pilotDriveRecord(){
  const f=flight;return {vel:f.vel.slice(),throttle:f.throttle,thruster:f.thruster,engineKill:f.engineKill,cruise:f.cruise,charge:f.charge};

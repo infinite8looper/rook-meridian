@@ -41,13 +41,13 @@ function projectedHullRows(e,shape){
 // The physical filament disappears behind the instrument coaming. Trace its
 // current length on the same shell as the cargo outline. The pulses travel
 // outward until capture, then toward the ship while the cargo comes aboard.
-function projectTractorLinks(g,optics){
- if(!flight.tractorTargets?.size)return;
+function projectTractorLinks(g,optics,draw=drawSalvageTractor){
+ if(!flight.tractorTargets?.size&&!p.policeWatch?.order?.tow)return;
  g.save();
- drawSalvageTractor({beam(from,to,color,width,{loot}){
+ draw({beam(from,to,color,width,{loot,pull=loot.tractor}){
   const line=renderer.clipBeam({from,to});if(!line)return;
   const start=renderer.project(line.from),end=renderer.project(line.to);
-  const hauling=loot.tractor.haul!=null;
+  const hauling=pull.haul!=null;
   g.beginPath();
   // Interpolate in screen space before the lens distortion. Equal distance
   // steps in world space would skip most of the bend close to the eye.
@@ -66,7 +66,7 @@ function projectTractorLinks(g,optics){
    g.setLineDash([]);g.lineWidth=1.8;
    for(let i=0;i<4;i++){
     const a=i*Math.PI/2+simTime*2;
-    g.beginPath();g.arc(center[0],center[1],12+6*loot.tractor.haul,a,a+.92);g.stroke();
+    g.beginPath();g.arc(center[0],center[1],12+6*pull.haul,a,a+.92);g.stroke();
    }
   }
  }});
@@ -226,7 +226,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   // The distant city fills a whole quadrant. Leave the returns intact,
   // but wait for a close pass, a lock or Kade's marks to name equipment.
   if(!primary&&(e.cityGun!=null||e.innerCrystal!=null)&&range>6000)continue;
-  const row={anchors,color,text:DisplayNames.text(e.name),rank:e===selected?-2:e.id===objectiveId?-1:primary||preview?0:band==='Hostile'?1:2,range,
+  const row={anchors,color,text:DisplayNames.text(pilotSightName(e)),rank:e===selected?-2:e.id===objectiveId?-1:primary||preview?0:band==='Hostile'?1:2,range,
    masked,battery:e.cityGun!=null&&!primary};
   // Four separate meshes share a landing fix. Keep every contour but give
   // the intact collar one caption, anchored to any available quadrant.

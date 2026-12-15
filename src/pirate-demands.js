@@ -77,15 +77,17 @@ function offerPirateParcel(parcel){
 function collectPirateOffer(e,order,dt){
  const parcel=pirateParcels(order)[0];
  if(!parcel){
-  order.parcels=[];
+  order.parcels=[];delete order.tow;
   if(order.phase==='collect')order.phase='demand';
   return false;
  }
- if(dist(e.pos,parcel.pos)>1500){steerPatrol(e,parcel.pos,110,dt);return true}
+ if(!reelDemandParcel(e,parcel,order,dt))return true;
  const taken=takeDemandParcel(e,parcel,order.count-order.received);order.received+=taken;
  order.parcels=order.parcels.filter(name=>name!==parcel.name);
  if(order.received>=order.count||!demandHoldSpace(e)){
-  log(e.name+' took '+order.received+' × '+order.good);clearPoliceOrder();
+  log(e.name+' took '+order.received+' × '+order.good);
+  notify(e.name+' received '+order.received+' × '+order.good+' · Clear to go');
+  clearPoliceOrder();
  }else if(pirateOutstanding(order))order.phase='demand';
  save();return true;
 }

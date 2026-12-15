@@ -288,3 +288,23 @@ test('the exposure warning avoids the selected hull, sight and solid cockpit fra
  assert.ok(run('narrow[0]===500&&Math.abs(narrow[1]-300)>25'));
  assert.ok(run('place(lock,()=>false).join()==="500,300"'));
 });
+
+test('a banked coast shows transverse drift separately from signed axial speed and yields to powered flight',()=>{
+ const {run}=game();
+ run(`const axes=flight.direction=V.basis(.4,.9,1.2);
+  flight.engineKill=true;
+  flight.vel=V.add(V.mul(axes[0],-115),V.mul(axes[2],-16.5));
+  const marks=[],glass=new Proxy({fillText:text=>marks.push(text)},{get:(o,k)=>o[k]??(()=>{})});
+  drawFlightInstruments(1440,900,glass);`);
+ assert.equal(run("pilotSpeedReading()"),-16);
+ assert.equal(run('pilotDriftReading()'),'← 115 m/s');
+ assert.ok(run("marks.includes('AXIAL -16 m/s')&&marks.includes('DRIFT ← 115 m/s')"));
+ run("flight.vel=V.add(V.mul(axes[0],30),V.mul(axes[1],30))");
+ assert.equal(run('pilotSpeedReading()'),0);
+ assert.match(run('flightDriveStatus()'),/ENGINE KILL · ↗ 42 m\/s/);
+ run('flight.vel=V.mul(axes[1],-62)');
+ assert.equal(run('pilotDriftReading()'),'↓ 62 m/s');
+ run('flight.boost=true');assert.equal(run('pilotDriftReading()'),'');
+ run('flight.boost=false;adjustPilotThrottle(.75);marks.length=0;drawFlightInstruments(1440,900,glass)');
+ assert.ok(run("!pilotDriftReading()&&marks.includes('THR 75%')&&!flightDriveStatus().includes('↓')"));
+});

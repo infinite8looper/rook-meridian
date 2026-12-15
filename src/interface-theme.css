@@ -365,6 +365,23 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 }
 #ui.flight #pump-helm:is(:hover,:focus-visible){color:white;border-color:#ffdc99}
 #ui.flight .deck-stage #pump-helm:not([hidden])~#objectivebox .minilabel{display:none}
+/* Keep the demand clear of the aiming point. Rear glass has a separate sill. */
+#ui.flight:not([data-aft]):has(.deck-stage)>.police-demand{
+ top:max(12px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));transform:none;
+ max-width:min(42vw,350px);padding:9px 12px;border-color:#86cdd684;border-left:2px solid #e5ba72;
+ background:linear-gradient(115deg,#0c2531f5,#071522e8);box-shadow:0 2px 18px #0007,inset 0 0 14px #69c0df14;
+ font:13px/1.35 var(--mono)
+}
+#ui.flight .police-demand button.police-caller{
+ display:block;max-width:100%;padding:3px 5px;margin:0;border-color:transparent;background:none;text-align:left;
+ font:600 12px/1.15 var(--mono);color:#ffd391
+}
+#ui.flight .police-demand button.police-caller:is(:hover,:focus-visible,[aria-pressed=true]){border-color:#8bd6df80;color:#aff7ff}
+@media(max-height:440px) and (orientation:landscape){
+ #ui.flight:not([data-aft]):has(.deck-stage)>.police-demand{top:max(4px,env(safe-area-inset-top));padding:3px 7px;font-size:12px;max-width:46vw}
+ #ui.flight .police-demand p{margin:0}
+ #ui.flight .police-demand .smallBtn{margin:2px 2px 0 0;font-size:11px;padding-inline:5px}
+}
 
 #backdrop{overflow:hidden}
 .story-camera{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:var(--subject,50%) 44%;transform:scale(var(--framing,1.035));transition:transform 5s ease-out,transform-origin 3s ease-in-out}

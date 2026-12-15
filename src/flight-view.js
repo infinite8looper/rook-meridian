@@ -769,7 +769,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  }
  const boreButton=$('#archroute');boreButton.hidden=st?.expedition!=='archAttack'||expeditionState().phase!=='siege';
  if(!boreButton.hidden)boreButton.textContent=expeditionState().boreLeg==null?'Plot lower service bore':'Return to generators';
- const film=activeSphereFilm(),message=film?sphereFilmCaption(film.age):radio?.time>0?radio:null;
+ const film=activeSphereFilm(),receipt=demandReceiver();
+ const message=film?sphereFilmCaption(film.age):radio?.time>0&&(!receipt||radio.speaker!==receipt.speaker)?radio:receipt;
  let cm=$('#comms');
  if(message){
   // The radio replaces the orders display while Rusk is calling. Carry the
@@ -1057,6 +1058,14 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  // releases, the pilot needs a full-strength sight on the receiving side.
  g.globalAlpha=transit?1-(jumpPresentation()?.opacity||0):coreLockSignal();
  drawBridgeAir(w,h,g,visible,occupiedLabels);
+ // The shell behind the pillars gets its own pass. Continue the lock
+ // across clear glass, where a head-on beam can be only a pixel long.
+ if(p.policeWatch?.order?.tow&&labelProgress>=1)projectTractorLinks(g,{
+  contact(q){
+   const x=q.x*w,y=q.y*h;
+   return q.z>.2&&(!visible||visible(x,y,2,2))?[x,y]:null;
+  }
+ },drawDemandPull);
  if(!aft&&labelProgress>=1)drawChalkFinder(w,h,g,visible,occupiedLabels);
  if(!aft&&searchActive())drawSearchReceiver(w,h,g,visible,occupiedLabels);
  const lead=!aft&&!flight.cruise&&!flight.charge&&!transit&&drawLead(w,h,g);
@@ -1309,7 +1318,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    spare--;rocks--;continue;
   }
   if(spare&&!printed?.has(e.id)){
-   const name=DisplayNames.text(e.name),half=name.length*3.5+4;
+   const name=DisplayNames.text(pilotSightName(e)),half=name.length*3.5+4;
    // Keep the neutral name underneath close traffic so a bearing displaced
    // above it cannot be mistaken for a second line of its own label.
    const slot=(clearance&&flightCaptionSlot(visible,occupiedLabels,x,y+clearance+18,half,1,false))||
@@ -1551,6 +1560,8 @@ function pilotHoldCaption(){
 function flightDriveStatus(){
  const f=flight,nav=f.auto?(f.trafficHold?'YIELD · '+(getE(f.trafficHold)?.name||'CROSSING TRAFFIC'):f.dockingWait?(pilotBerthQueue()?.status||'AWAITING CLEARANCE'):f.autoMode==='formation'?(asterQueueGate(getE(f.auto))?'GATE QUEUE':'FORMATION'):f.autoMode==='dock'?'DOCKING':f.autoMode==='track'?'TRACK':f.autoMode==='goto'?'GO TO':'AUTOPILOT'):'';
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCKING':'LAUNCH'):p.cruiseDisabled>0?'CRUISE OFFLINE '+Math.ceil(p.cruiseDisabled)+'s':transit?(transit.lane?'TRADE LANE':'JUMP TRANSIT'):holdingCruiseCharge(f)?'CRUISE HELD · DEBRIS':f.charge>0?'CRUISE CHARGING '+f.charge.toFixed(1)+'s':f.cruise?(flyingPatrolCourse(getE(f.auto))?'PATROL CRUISE':'CRUISE'):f.boost?'AFTERBURNER':f.engineKill?'ENGINE KILL':f.view==='turret'?'TURRET VIEW':f.mouseFlight?'MOUSE FLIGHT':'FREE AIM';
+ const drift=pilotDriftReading(f);
+ if(drift)drive+=' · '+drift;
  if(f.boostDrained&&!transit&&!f.cruise&&f.charge<=0)drive+=' · RELEASE BOOST';
  else if(f.thruster<15&&!transit&&!f.cruise&&f.charge<=0)drive+=' · LOW THRUST';
  return (nav?nav+' · ':'')+drive;

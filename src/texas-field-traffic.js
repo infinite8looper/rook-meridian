@@ -70,7 +70,7 @@ function updateDallasScavengers(dt){
    if(parcel)delete parcel.dallasTow;
    continue;
   }
-  const socket=mountToWorld(fixedSocket(e.model,0,'tractor').surface,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+  const socket=npcTractorOrigin(e);
   if(!parcel){
    const free=parcels.filter(q=>!q.dead&&!q.tractor&&!q.dallasTow&&!q.frontierPrize&&!q.furnaceVein&&q.name!==order?.canister&&!order?.parcels?.includes(q.name));
    parcel=nearest(free,socket);
@@ -83,24 +83,14 @@ function updateDallasScavengers(dt){
 function advanceScavengerTow(e,parcel,socket,dt,transfer){
  const pull=parcel.dallasTow,gap=dist(socket,parcel.pos);
  if(gap>tractorReach||parcel.tractor){delete parcel.dallasTow;return}
- let time=dt;
- if(pull.haul===null){
-  const reachTime=Math.max(0,gap-pull.reach)/tractorReachSpeed;
-  if(reachTime>time){pull.reach+=time*tractorReachSpeed;return}
-  time-=reachTime;pull.haul=1;
- }
- const step=Math.min(time,pull.haul);
- parcel.pos=V.mix(parcel.pos,socket,pull.haul?step/pull.haul:1);pull.haul-=step;
- if(pull.haul<=1e-9){transfer(e,parcel);delete parcel.dallasTow;save()}
+ if(advanceNpcPull(pull,parcel,socket,dt)){transfer(e,parcel);delete parcel.dallasTow;save()}
 }
 function drawDallasTractor(e,r){
  if(!e.dallasTow)return;
  const {slot,route}=e.dallasTow;
  const owner=world.find(q=>q.patrolSlot===slot&&(route?q.saffronPatrol===route:q.patrolFleet==='junker')&&!q.dead);
  if(!owner)return;
- const socket=mountToWorld(fixedSocket(owner.model,0,'tractor').surface,owner.pos,V.basis(owner.yaw,owner.pitch,owner.roll),owner.scale);
- const pull=e.dallasTow,gap=dist(socket,e.pos);
- if(gap>.01)r.beam(socket,pull.haul===null?V.mix(socket,e.pos,Math.min(1,pull.reach/gap)):e.pos,tractorColor,5,{owner,loot:e});
+ drawNpcPull(r,owner,e,e.dallasTow);
 }
 function dallasObstacles(){
  return world.filter(q=>!q.dead&&['rock','planet','station','gate','lane','sun'].includes(q.kind));

@@ -41,6 +41,8 @@ function ambient(dt){if(inLairCore()||!localProfile||mode!=='flight'||warp||tran
 // A relay carries its route’s chart name in both directions. Keep the
 // active sight unambiguous when we’re riding the line in reverse.
 function pilotSightName(e){
+ if(e.kind==='salvage'&&p.policeWatch?.order?.tow?.name===e.name)
+  return e.amount+' × '+e.good;
  if(e.kind==='lane'&&transit?.lane&&e.id===objectiveId&&e!==transit.e&&
     p.system==='Leeds'&&p.greyhavenSurvey&&(greyhavenReturn(true)||greyhavenReturn(false))&&
     transit.e.gridRings?.includes(e.id))return 'Greyhaven exit · Relay '+(e.gridIndex+1);

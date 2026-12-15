@@ -195,7 +195,7 @@ function drawFlightInstruments(w,h,g=pen,occupied){
  // Reserve the same moving sight lines for bearing and formation captions.
  if(occupied){
   for(const y of [top-20,top,top+18])occupied.push({x:tapeX,y,half:y===top-20?54:span+12});
-  if(!compact&&f.view==='cockpit')for(const x of [cx-span,cx+span])occupied.push({x,y:h*.55,half:48});
+  if(!compact&&f.view==='cockpit')for(const x of [cx-span,cx+span])occupied.push({x,y:h*.55,half:f.engineKill?66:48});
  }
  g.save();g.strokeStyle='#9ddfd5b0';g.fillStyle='#b9eee5';g.lineWidth=1;g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.shadowColor='#031218';g.shadowBlur=3;
  g.beginPath();g.moveTo(tapeX-span,top);g.lineTo(tapeX+span,top);g.stroke();
@@ -220,7 +220,11 @@ function drawFlightInstruments(w,h,g=pen,occupied){
   g.restore();
  }
  if(!compact&&f.view==='cockpit'){
-  g.font='600 12px ui-monospace,monospace';projectedText(g,'SPD '+pilotSpeedReading(f)+' m/s',cx-span,h*.55);projectedText(g,'THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
+  const drift=pilotDriftReading(f);
+  g.font='600 12px ui-monospace,monospace';
+  projectedText(g,(drift?'AXIAL ':'SPD ')+pilotSpeedReading(f)+' m/s',cx-span,h*.55);
+  if(drift)g.fillStyle='#ffcf8e';
+  projectedText(g,drift?'DRIFT '+drift:'THR '+Math.round(f.throttle*100)+'%',cx+span,h*.55);
  }
  g.restore();
 }
