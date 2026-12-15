@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Convoy release verification
+
+GitHub verified both trees after the atomic push of main 3bb22f30 and development b9c3a963. Local main matches. The regression selection passed 1,178 tests. The merged build passed actionlint, the static build and all 200 release checks. Seed 3 delivered four units to Willow in 232 seconds, spent 134 cr on repairs for a net loss of 14 cr, returned to Glass in 106 seconds and retained the bill.
+
+[Pages run 49653937511](https://github.com/infinite8looper/rook-meridian/actions/runs/49653937511) was pending behind [the active recordings](https://github.com/infinite8looper/rook-meridian/actions/runs/49637056092). Both contain the ffprobe fix. The last deployment found was 8c64d4e1. Check the actual published revision before reporting availability. The normal local game at http://127.0.0.1:8942/carrier-605/ uses persistent browser storage. Review links below use isolated temporary pilots.
+
 ## December 15 · Rift-3 traffic and checkpoints
 
 **Playable changes**. f57a4cf9 adds two regular freight crews, two route patrols and two guild wings. The four civilian starts had been inside the blue primary. Half Measure now lines up upstream before joining the return relay. Nearby pilots used to generate ice in front of the ship and send it in circles. New fragments respect the same clearance as the mail service. Read src/rift-traffic.js and tests/rift-traffic.test.mjs.
