@@ -594,7 +594,7 @@ function prepareTobinRoom(){
  const port=world.find(e=>e.name===p.port&&e.kind==='planet')||{name:p.port,kind:'planet',texture:'greyhaven'};
  if(tobinVisit?.mission!==m){
    const direction=V.basis(-1.08),envelope=parkedEnvelope(direction);
-   tobinVisit={mission:m,direction,envelope,plan:portVistaPlan(sys(),port),camera:{eye:[0,0,-4],basis:V.basis(Math.PI)}};
+   tobinVisit={mission:m,direction,envelope,plan:portVistaPlan(sys(),port)};
  }
  for(const art of ['tobin-back-door','greyhaven-service-yard','greyhaven-counter-materials','greyhaven-door-materials','greyhaven-jamb-enamel','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
  return tobinVisit;
@@ -656,14 +656,31 @@ function advanceTobinBench(dt){
  if(prior<2&&s.travel>=2){recordObservation('consignment','greyhaven-tool-tin','Apprentice tool tin','Tobin’s equipment shop');save()}
  if(s.inside&&prior!==s.travel)updateTobinTinReadout();
 }
+function tobinHorizon(cam,visit,clock,backDoor){
+ // The rain yard has its own geometry. Never project harbour water
+ // or a distant tug onto the other side of the workshop.
+ cam.atmosphere=null;
+ if(backDoor)return 'art/greyhaven-rain-sky.webp';
+ const path=visit.plan.horizon,image=Art.image(path);
+ if(image&&path==='art/horizon-industrial.webp'){
+   if(visit.harbourSource!==image){
+     visit.harbour=prepareAtmosphere(image,portAtmospheres.industrial,'Leeds/Leeds');
+     visit.harbourSource=image;
+   }
+   cam.atmosphere=visit.harbour;
+   visit.harbour.surfaceFlight=harborFlightPose(visit.plan,clock);
+ }
+ return path;
+}
 function drawTobinRoom(cam,clock,entry,backDoor,shadow,receiving=false){
  const r=renderer,v=tobinVisit,up=V.basis();
  cam.enclosedWorkroom=true;cam.wetYardTime=backDoor?clock:null;
  cam.surfacePan=v.plan.pan;cam.surfaceZoom=v.plan.zoom;
  cam.workLamps=[[0,1.947,-.89,1.00],backDoor?[-5.55,2.25,-.92,1.55]:[.49,1.96,.89,1.02],[-3.546,1.578,-.610,backDoor*.79]];
- r.spaceDust=null;r.fog=null;r.begin(cam,backDoor?'art/greyhaven-rain-sky.webp':v.plan.horizon,'#8a999f',prefs.quality,null,{pos:[-510,850,-1050],directional:true});
+ const horizon=tobinHorizon(cam,v,clock,backDoor);
+ r.spaceDust=null;r.fog=null;r.begin(cam,horizon,'#8a999f',prefs.quality,null,{pos:[-510,850,-1050],directional:true},1,null,clock);
  r.mesh(receiving?'Greyhaven east apron':'Greyhaven quay and travelling bridge',receiving?Landmarks.tobinEastQuay:Landmarks.tobinQuay,[0,0,0],1,up,27);
- drawSurfaceTraffic(r,{plan:v.plan,camera:v.camera,elapsed:clock});
+ if(cam.atmosphere?.surfaceFlight&&r.surfacePlateRect)drawSurfaceTraffic(r,{plan:v.plan,camera:cam,elapsed:clock});
  const floor=[1.2,-1.52,-21.4],pos=V.add(floor,[0,v.envelope.clearance,0]),model=ship().model;
  r.mesh('Greyhaven parked gear '+model,()=>Landmarks.parkedUndercarriage(parkedGearSockets(shipMesh(model)),v.envelope.clearance),floor,1,v.direction);
  drawShip(model,pos,pilotHullScale,v.direction,ship().livery||null,0,r);visitPlayerEquipment({pos,direction:v.direction},r);
