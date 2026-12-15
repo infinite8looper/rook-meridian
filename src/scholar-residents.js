@@ -97,7 +97,7 @@ const scholarRoom=(()=>{
  ];
  return {port:'Cambridge',key:'regionalBar',people,byId:new Map(people.map(person=>[person.id,person])),
   publicBroker:true,publicRound:true,density:6,liveBar:anchorBarBody,
-  aside:person=>bicycleBody(person)+(person.id==='denby'&&!paperClass()?.paper?nightClassBody():'')+seventhPaperBody(person),
+  aside:person=>(person.id==='row'&&p.campusLights&&quietCanTalk(person)?'<p><b>Twelve moons</b> · '+esc(campusMessage())+'</p>':'')+bicycleBody(person)+(person.id==='denby'&&!paperClass()?.paper?nightClassBody():'')+seventhPaperBody(person),
   speech:person=>[...bicycleSpeech(person),...(person.id==='denby'?(paperClass()?.paper?[paperLine(person.id)]:nightClassSpeech()):[])],
   weights:[[watch,60],[carrier,10],[exchange,10],[freight,10],[clinic,10]],
   seats:{counter:[1,3,1,0],map:[3,4,0,1],window:[8,5,-1,0],stairs:[7,1,0,1],bench:[4,1,0,1],piano:[6,5,0,-1]},

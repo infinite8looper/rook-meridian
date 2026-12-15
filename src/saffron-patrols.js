@@ -314,6 +314,9 @@ function saveSaffronPatrols(){
   thruster:flight.thruster,charge:flight.charge,cruise:flight.cruise};
  else delete state.guildHelm;
  state.follow=state.hudsonRide?attached.patrolSlot:flight.autoMode==='formation'?getE(flight.auto)?.patrolSlot??null:null;
+ // Manual flight saves exclude active orders. Preserve our own momentum
+ // as well as the leader's, including a partially charged cruise drive.
+ state.formationDrive=state.follow!=null&&!transit&&!p.port&&!flight.sequence?pilotDriveRecord():null;
  state.ships=world.filter(e=>e.saffronPatrol&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.saffronPatrol,fleet:e.patrolFleet,
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.ironmereAssault||e.ironmereScavenger||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
@@ -345,7 +348,7 @@ function restoreSaffronPatrols(restore,arrival){
    if(route.freightKind==='custody'&&e.cedarHaul.job==='escort'&&e.scanReport.role==='Trade escort')e.scanReport.role='Custody escort';
   }
   if(data.newgateBerth)restoreNpcBerth(e,laneRoutePort('BPA Newgate'),data.newgateBerth);
-  if(data.cedarVisit)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
+  if(data.cedarVisit&&!e.cedarHaul?.campus)restoreNpcBerth(e,cedarFreightPort(data.cedarHaul.final?data.cedarHaul.to:data.cedarHaul.from),data.cedarVisit);
   if(data.thetaBerth)restoreNpcBerth(e,laneRoutePort('Freeport 9'),data.thetaBerth);
   if(data.gikkaBerth)restoreNpcBerth(e,gikkaTradeEndpoint(true),data.gikkaBerth);
  }
@@ -356,6 +359,13 @@ function restoreSaffronPatrols(restore,arrival){
 // The station moves to its surveyed position after the roster is restored.
 // Resolving the berth sooner can launch a loaded save from the old map.
 function restoreDriftBerths(){
+ // The campus survey replaces both station positions and the planetary
+ // ring orientation after ships load. Bind the saved rail to that frame.
+ for(const e of world)if(e.cedarHaul?.campus&&e.cedarVisit){
+  const hub=laneRoutePort(e.cedarHaul.final?e.cedarHaul.to:e.cedarHaul.from);
+  if(hub)restoreNpcBerth(e,hub,e.cedarVisit);
+  delete e.cedarVisit;
+ }
  for(const e of world)if(e.driftWorker&&e.driftVisit){
   const service=currentPatrolRoute(e.saffronPatrol)?.service;
   const port=service&&laneRoutePort(service.station);
@@ -396,5 +406,8 @@ function resumeSaffronFormation(){
  if(ride&&leader.npcLane){
   const entry=getE(leader.npcLane.entry);coupleFormation(leader,entry);
   Object.assign(transit,ride.motion);flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
- }else maneuver('formation',leader);
+ }else{
+  maneuver('formation',leader);
+  if(flight.auto===leader.id&&state.formationDrive)restoreManualDrive(state.formationDrive);
+ }
 }

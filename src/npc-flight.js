@@ -216,7 +216,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
   }
   cruiseRange=e.longCruiseLeg&&clearance>500;
  }
- const canCruise=cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
+ const canCruise=!(e.cedarHaul?.window&&!e.cedarHaul.entered)&&cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  advanceNpcCruise(e,dt,canCruise);
  let pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
  if(nearPort)pace=terminalTrafficSpeed(e,ports,pace,stationGap);

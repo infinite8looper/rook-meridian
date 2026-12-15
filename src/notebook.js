@@ -154,7 +154,7 @@ function recordScannedVessel(e,hullIndex,system){
  const courier=courierScan(e,p.notebook[key]?.courier);
  const waybills=freight?p.notebook[key]?.waybills||[]:null;
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
-  ...(courier?{courier}:{}),...(freight?{waybills}:{}),...(e.cedarHaul?.hollow?{hollowShift:e.cedarHaul.hollow}:{}),...(e.driftRun?{driftService:e.saffronPatrol,returning:e.driftRun.returning}:{}),
+  ...(courier?{courier}:{}),...(freight?{waybills}:{}),...(e.cedarHaul?.campus?{campusShift:true}:{}),...(e.cedarHaul?.hollow?{hollowShift:e.cedarHaul.hollow}:{}),...(e.driftRun?{driftService:e.saffronPatrol,returning:e.driftRun.returning}:{}),
   hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
   ...(Models.names[e.model]==='Armored Transport'||e.freightPods||e.driftRun||e.asterTrade==='transport'||e.commandFit||patrolDefenderFit(e)?{shipName:report.ship}:{}),
   fittings:[...report.weapons,...(report.launchers||[]),...(report.dispensers||[]),...(report.generator?[report.generator]:[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
@@ -397,6 +397,7 @@ function observationNote(e){
    if(leg.departure&&leg.arrival&&leg.departure===leg.arrival)return 'Same hull number, same load on both sides of the fold. Someone has chalked a little envelope on the hatch beside the freight seal.';
    return 'They carry letters in the gap behind the freight hatch. The crew at '+DisplayNames.text(leg.to)+' know which shift to wake by the colour of the chalk.';
   }
+  if(e.campusShift)return campusNote(e);
   if(e.hollowShift)return hollowFreightNote(e);
   if(e.driftService)return driftFreightNote(e);
   const ship=e.shipName||U.ships[e.hullIndex]?.name||Models.names[e.model];
