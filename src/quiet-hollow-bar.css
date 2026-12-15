@@ -49,6 +49,16 @@
  .quay-terms p{flex:1 1 230px}
  .quay-terms .act{padding:4px 10px;margin:0}
 }
+/* A landscape phone with the browser bars open has about 133px between
+   the station tabs and the footer. Keep both rows of controls at 44px. */
+@media (orientation:landscape) and (max-height:320px){
+ .quay-roster fieldset{border:0;padding:0}
+ .quay-roster legend{padding:0;line-height:16px}
+ .leftcard.quay-pair .quay-form p{margin:0;font-size:14px;line-height:1.15}
+ .quay-form [role=status]{padding:2px 0}
+ .quay-terms{padding:0;border:0}
+ .quay-terms .act{min-height:44px}
+}
 .quay-letter{margin-block:8px;max-width:42em}
 .quay-letter summary{min-height:44px;cursor:pointer;color:var(--amber);padding:12px 0}
 .quay-letter[open]{border-left:2px solid #dca967;background:#091a22da;padding-inline:14px;padding-bottom:5px}

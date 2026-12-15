@@ -2,11 +2,11 @@
 
 ## Through freight from Aster
 
-[Follow the freighter](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=convoy) · [Leave the gate](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=freight) · [Watch the doors](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=unload) · [Take the southern route](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=redmesa)
+[Follow the freighter](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=convoy) · [Leave the gate](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=freight) · [Watch the doors](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=unload) · [Take the southern route](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=redmesa)
 
 Choose the highlighted temporary pilot. The goal is to follow a working transport to its delivery berth. Keep Formation engaged. Watch the carrier and escort clear Aster, then look for the same ships ahead when the tunnel clears. Check the manifest again. The cargo and hull condition should carry over and the destination should change to the receiving station. Once the transport requests its berth, watch it turn into the doors. Its delivery appears in the log when it docks. Request your own clearance if you want to land.
 
-[Ride with two freighters](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=double) · [Check the second delivery](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=queue)
+[Ride with two freighters](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=double) · [Check the second delivery](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=queue)
 
 The two transports should approach in file, turn successively and receive separate entries in the pilot log. The rear ship may still be en route when the first unloads. A trade lane outage releases both the carrier and the pilot. The remaining repair time should survive Continue.
 
@@ -14,7 +14,7 @@ Repeat with a manual break during the approach and a different destination selec
 
 ### Freight watch
 
-[They left without you](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=watch) · [Catch a delivery in Red Mesa](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=inbound) · [Freight just landed](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=wharf)
+[They left without you](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=watch) · [Catch a delivery in Red Mesa](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=inbound) · [Freight just landed](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=wharf)
 
 Choose the highlighted pilot in the first link. In the pilot log, look for Prism Instruments transport 32–1, carrying 79 units of Construction Machinery. Use **Show on chart** to find the Four Winds gate. Choose your own course. On the other side, open the log again for the destination. The second pilot has already made an independent crossing into Red Mesa. The third pilot can check what actually arrived and locate the station.
 
@@ -22,7 +22,7 @@ Scan a ship before departure to see its manifest. Repeat without a scan and chec
 
 ### Take another route
 
-[Connect in Lens Reach](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=detour) · [Check a signed waybill](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=signed) · [Reach Red Mesa by hole](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=hole)
+[Connect in Lens Reach](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=detour) · [Check a signed waybill](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=signed) · [Reach Red Mesa by hole](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=hole)
 
 From Lens Reach, select **Show on chart** in Freight watch. Request docking clearance at the Four Winds gate. Watch your hull on the way. If the freighter beat you to Silver Landing, expand **Signed waybills** below the notebook controls. Check for 79 scanned and 79 received. Dock to check the dealer's remaining stock. The second start skips the flight. The third pilot reaches Red Mesa while the shipment is still in transit from the Aster gate. The freighter is 23.6 km from your exit in this save. Check for the delivery notice before docking at Verdant Reach.
 
@@ -32,13 +32,23 @@ Checked build ffe3aae7f254247c in desktop Chrome. The initial log hid the chart 
 
 On December 14, desktop Chrome at 667 × 275 opened **Signed waybills** in review 127b604f3538f94f. Silver Landing Station listed Prism Instruments transport 32–1 with 79 scanned and 79 received. The same log offered **Show on chart** for the live lot. The route simulations reached the market after 473.5 seconds via Lens Reach and 221.5 via the Red Mesa hole. These times start at the Aster departure.
 
+### Leave and return
+
+[Turn back at Aster](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=away) · [Catch the same ship](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=again) · [Check the Silver Landing queue](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=busy)
+
+The first pilot saw Prism Instruments transport 32–1 in Red Mesa, then left. Open **Last seen** in Freight watch and chart the Red Mesa gate. Request clearance. In the second save you have just come back. The same hull is carrying 79 units of Construction Machinery. Follow it to Verdant Reach, then check that **Signed waybills** has one entry. In the third save, the ship docked in Four Winds before you got back. Fourteen ships share that run. Check the separate approach and departure clearances and verify the dealer has received the machinery only once.
+
+The revisit check starts inside the receiving tunnel. It cancels the plotted arrival order, takes the gate to Aster and immediately requests its own crossing back. On the northern flight the pilot returned at 53 simulated seconds to find a signed count. In the south the pilot returned at 54 seconds and saw the signature at 148. Times run from the first tunnel. Both runs saved and reloaded during the initial arrival, while away, upon returning and after receipt.
+
+In build 461, desktop Chrome in a 667 × 275 frame showed Prism Instruments transport 32–1 and its 79 units in **Last seen**. **Show on chart** selected the Red Mesa jump gate. All 49 temporary pilots loaded in the simulation checks. Repeat on a physical phone before assessing touch accuracy or load times.
+
 ### The return load
 
-[At the receiving desk](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=desk) · [After buying one unit](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=purchase)
+[At the receiving desk](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=desk) · [After buying one unit](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=purchase)
 
 Try the trade first. At Silver Landing, select **Construction Machinery** under **Just off the freighter** on the concourse. Check the name of the carrier and inspect the lot. Opening the quote should leave all 79 units of Construction Machinery on the counter. Buy one for 100 credits and use Continue. Expect 78 left, one in the hold and 6,400 credits. The second pilot has already made that purchase at Verdant Reach. Launch and land again to check that the dealer released the remaining stock.
 
-[Watch the relaunch](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=load) · [Return in formation](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=homebound) · [Ride into Aster](http://127.0.0.1:8942/carrier-459/review-landscape.html?start=consignment)
+[Watch the relaunch](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=load) · [Return in formation](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=homebound) · [Ride into Aster](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=consignment)
 
 For the other branch stay in space. Watch for the same transport after its 24 seconds at the berth. Scan again to see what the station put aboard. Select the lead and choose **Formation** as the convoy gathers clear of the doors. Follow it through the gate and down the Aster lane. A second entry in the log should appear when the new load reaches the freeport. Try breaking off before gate clearance. An escort still fighting far behind should not pull the pilot away from the gate.
 
@@ -47,6 +57,8 @@ To reproduce the simulation, use fresh output directories.
 ```sh
 node scripts/play/aster-through.mjs north dist/review/independent-north independent
 node scripts/play/aster-through.mjs south dist/review/independent-south independent
+node scripts/play/aster-revisit.mjs dist/review/independent-north/in.json dist/review/revisit-north
+node scripts/play/aster-revisit.mjs dist/review/independent-south/in.json dist/review/revisit-south
 node scripts/play/aster-detour.mjs dist/review/independent-north/departed.json dist/review/detour-north
 node scripts/play/aster-detour.mjs dist/review/independent-south/departed.json dist/review/detour-south
 node scripts/play/aster-through.mjs north dist/review/through-north
@@ -147,9 +159,11 @@ Watch919 and 920 exposed a stale notification after an immediate reload. Keep th
 
 ## Cedar Crossing on a short phone
 
-At the [pit office on this Mac](http://127.0.0.1:8942/clocks-441/landscape.html), open the highlighted pilot. Pick East 23:45 for Evi and West 00:15 for Sol. Check that the warning appears, the clerk refuses to file and neither row moves away. Switch Sol to East 23:55. Keep the selection through both size changes. File and check the instruction to take the brass back to Wynn.
+At the [pit office on this Mac](http://127.0.0.1:8942/carrier-461/review-landscape.html?start=office), open the highlighted pilot. Pick East 23:45 for Evi and West 00:15 for Sol. Check that the warning appears, the clerk refuses to file and neither row moves away. Switch Sol to East 23:55. Keep the selection through both size changes. File and check the instruction to take the brass back to Wynn.
 
 Desktop Chrome in a 667 × 275 frame measured the old card at 395 pixels tall. After a wrong answer the clocks started at y 258 and the warning was off screen. Build 441 measured 191 pixels. Each clock was 93 × 44. After selecting a time the entire filing button, both rows and the warning fit together. The same match survived 667 × 375 and 844 × 390, where the clerk issued the brass. This test used a mouse.
+
+The trial pay button lost its bottom edge at 667 × 275 in build 460. The compact form in 461 retains 44 pixel controls and trims the fieldset and status spacing. With the wrong pair selected, both rosters, warning, trial terms and full disabled button fit together. Correcting Sol’s clock enabled filing and the clerk issued the return instruction. Checked with a mouse in Chrome using game b0bd6a8b6ac6. The full journey from Tobin’s shop and physical touch checks remain open.
 
 For touch, run the separate build’s play driver with `ROOK_PHONE=1 TAP=1 AMBER_PILOT=dist/review/dec14-ink76/checkpoints/home-safe.json`, `--width 667 --height 375 --scenario scripts/play/quay-pair.mjs --max-seconds 1000` and a fresh output directory. The scenario checks the hit areas before scrolling to another control. Repeat with browser bars visible and check the two faces of the brass after turning the phone.
 
