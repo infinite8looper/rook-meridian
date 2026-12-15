@@ -85,13 +85,18 @@ function checkPhotographs(run){
  // distance left by Go To. Test both panes of every selected window.
  run(`const q=Landmarks.lensQuarter('B'),rock=Landmarks.lensFragment('B');
   const cv={el:{clientWidth:450,clientHeight:300},ivory:{index:0}};
-  let draws=0,plates=[];
-  const r={images:new Map(),begin(){plates=[]},mesh(key,make){plates.push(make())},finish(){draws++}};
+  let draws=0,plates=[],view,scale;
+  const r={images:new Map(),begin(cam){plates=[];view=cam;scale=null},
+   mesh(key,make,pos,size){
+    if(scale&&size!==scale)throw Error('Mismatched glass and lamps');
+    plates.push(make());scale=size;
+   },finish(){draws++}};
   for(const [side,{eye,lamps}] of p.ivoryPrint.views.entries()){
    for(const aspect of [.72,1.5,3.7])for(let ci=0;ci<4;ci++){
     const index=side*4+ci,camera=ivoryCamera(eye,index,aspect,q.rooms);
     cv.el.clientWidth=300*aspect;cv.ivory.index=index;
     drawIvoryPrint(cv,r);drawIvoryPrint(cv,r);
+    if(dist(view.eye,V.mul(eye,scale))>.000001)throw Error('Wrong camera scale');
     if(!plates.includes(q)||!plates.includes(rock))throw Error('Missing facade');
     for(let i=side*3;i<side*3+3;i++){
      const lamp=q.rooms[i].light;
@@ -102,6 +107,9 @@ function checkPhotographs(run){
       const dir=V.unit(V.sub(end,eye)),limit=dist(end,eye)-.002;
       if(meshContact(rock,eye,dir,limit)||meshContact(q,eye,dir,limit))throw Error('Hidden pane');
       const [x,y,z]=camera.basis.map(a=>V.dot(a,dir));
+      // Check that 3 cm of relief survives the GPU depth projection.
+      const depth=m=>Math.round((1-.15/(m*z*scale))*(2**24-1));
+      if(depth(limit+.03)<=depth(limit)||limit*z*scale<=.15)throw Error('Unresolved glass depth');
       if(Math.max(Math.abs(x/aspect),Math.abs(y))>=z*Math.tan(camera.fov/2))throw Error('Cropped pane');
      }
     }

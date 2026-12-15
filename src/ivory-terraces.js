@@ -201,12 +201,17 @@ function drawIvoryPrint(cv,r){
  if(cv.ivory.stamp===stamp)return;
  const quarter=Landmarks.lensQuarter('B'),basis=V.basis(),origin=[0,0,0];
  const cam=ivoryCamera(plate.eye,index,width/height,quarter.rooms);
+ // The lamps sit just 3 cm in front of the dark glass. At a range of
+ // 800 m those depths alias in a 24-bit buffer. Scale the camera and
+ // set together while keeping the original local material coordinates.
+ const scale=1/512;
+ cam.eye=V.mul(cam.eye,scale);
  r.begin(cam,sky,'#152634',prefs.quality,null,notebookGlobeLight(cam));
- r.mesh('Lens fragment B',()=>Landmarks.lensFragment('B'),origin,1,basis,16,'#ffffff','art/material-rock.webp');
- r.mesh('Veil habitation B',()=>quarter,origin,1,basis,17,'#ffffff','art/material-hull.webp');
+ r.mesh('Lens fragment B',()=>Landmarks.lensFragment('B'),origin,scale,basis,16,'#ffffff','art/material-rock.webp');
+ r.mesh('Veil habitation B',()=>quarter,origin,scale,basis,17,'#ffffff','art/material-hull.webp');
  for(let j=0;j<3;j++)if(plate.lamps[j]){
   const slot=i*3+j;
-  r.mesh('Veil room B'+slot,()=>quarter.rooms[slot].light,origin,1,basis,17);
+  r.mesh('Veil room B'+slot,()=>quarter.rooms[slot].light,origin,scale,basis,17);
  }
  r.finish();
  cv.ivory.stamp=stamp;
