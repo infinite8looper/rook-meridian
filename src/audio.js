@@ -110,6 +110,8 @@
     if(musicOn && playing && unlocked && !document.hidden&&!turnHeld) attemptPlay(playing);
     updateVolumes();
   }
+  // One interruptible bar performance at a time, including the lesson
+  // box at Quiet Reach. A new key also cuts short the reference take.
   let glassBus=null;
   function stopGlasses(){
     if(!glassBus)return;
@@ -783,6 +785,33 @@
     const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
     const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
     switch(name) {
+      case 'platform-reeds': {
+        stopGlasses();
+        glassBus=gain(.83,effects);
+        const beat=detail.beat,duet=detail.bass.length>0;
+        if(detail.knock){
+          for(const offset of duet?[0,.14]:[0]){
+            air(at+offset,'bandpass',1650,380,.052,.17,1.2,.002,0,glassBus);
+            tone(glassBus,at+offset,'sine',231,143,.1,.09,.004);
+          }
+        }
+        for(const [i,key] of detail.keys.entries()){
+          const start=at+(detail.knock?.32:0)+i*beat,f=hz(key);
+          const length=detail.keys.length===1?.44:i===detail.keys.length-1?.85:beat*1.08;
+          // Slightly detuned reeds share one breath. The valve clicks
+          // just before the pitch settles under bellows pressure.
+          air(start,'bandpass',2400,850,.042,.032,1.8,.003,.18,glassBus);
+          air(start,'lowpass',1260,460,length,.018,.9,.053,.1,glassBus);
+          tone(glassBus,start,'sawtooth',f*.994,f,length,.061,.041,.21,1420);
+          tone(glassBus,start+.012,'triangle',f*1.007,f*1.004,length,.07,.046,.1);
+          if(duet&&i%2===0){
+            const bass=hz(detail.bass[i/2]);
+            tone(glassBus,start,'square',bass*.998,bass,beat*1.76,.065,.063,-.32,510);
+            tone(glassBus,start+beat,'triangle',bass*1.5,bass*1.5,beat*.83,.072,.025,-.23);
+          }
+        }
+        break;
+      }
       case 'glass-song': {
         stopGlasses();
         glassBus=gain(.85,effects);

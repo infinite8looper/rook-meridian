@@ -339,6 +339,16 @@ for(const [speaker,...dialogue] of supper)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='verdant-counter';
 }
+const platform=vm.runInNewContext(['verdant-counter','quiet-reach'].map(name=>
+ fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+`
+ [...bellowsRoom.people.map(person=>[person.name,person.intro,person.returning,
+  ...person.rumors.map(([key])=>bellowsRoom.lines[key]),
+  ...['missionReplies','bribeLines','receipts','reportLines','reportReceipts'].flatMap(k=>Object.values(person[k]||{}))]),
+  ...Object.entries(bellowsLines).map(([id,script])=>[(bellowsRoom.byId.get(id)||verdantRoom.byId.get(id)).name,...Object.values(script)])]`);
+for(const [speaker,...dialogue] of platform)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='second-part';
+}
 const post=vm.runInNewContext(fs.readFileSync('src/hearth-post.js','utf8')+'\n({postRadio,windowLines,haroLines})');
 for(const [cast,linesById] of [['Ira Noll · Night Sort',post.postRadio],['Bess Lask',post.windowLines],['Haro Lask',post.haroLines]]){
  for(const [id,line] of Object.entries(linesById)){

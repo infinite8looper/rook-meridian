@@ -57715,6 +57715,975 @@
     "scene": "verdant-counter"
   },
   {
+    "key": "Nessa Brel\nIf you want tea, wait for the express. I run the kettle off the steam line under platform three.",
+    "line": "If you want tea, wait for the express. I run the kettle off the steam line under platform three.",
+    "speaker": "Nessa Brel",
+    "text": "If you want tea, wait for the express. I run the kettle off the steam line under platform three.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nThe driver gave us an extra minute this morning. Enough for a second pot.",
+    "line": "The driver gave us an extra minute this morning. Enough for a second pot.",
+    "speaker": "Nessa Brel",
+    "text": "The driver gave us an extra minute this morning. Enough for a second pot.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nThe drivers used to whistle for a cup. Then one did it in the tunnel and the whole line stopped for an hour.",
+    "line": "The drivers used to whistle for a cup. Then one did it in the tunnel and the whole line stopped for an hour.",
+    "speaker": "Nessa Brel",
+    "text": "The drivers used to whistle for a cup. Then one did it in the tunnel and the whole line stopped for an hour.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nOur union secretary learnt her scales on that box. I can ask her for a seat at the next meeting.",
+    "line": "Our union secretary learnt her scales on that box. I can ask her for a seat at the next meeting.",
+    "speaker": "Nessa Brel",
+    "text": "Our union secretary learnt her scales on that box. I can ask her for a seat at the next meeting.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nShe’s put you down as my guest. You’ll have to help stack chairs afterwards.",
+    "line": "She’s put you down as my guest. You’ll have to help stack chairs afterwards.",
+    "speaker": "Nessa Brel",
+    "text": "She’s put you down as my guest. You’ll have to help stack chairs afterwards.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Leda Vale\nI used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand.",
+    "line": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand.",
+    "speaker": "Leda Vale",
+    "text": "I used to wake the whole car trying to get the corner of a sheet over a mattress. Watch. One hand.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Leda Vale",
+      "slot": 1367892878,
+      "direction": "Woman in her thirties with a very soft, bright northern English voice. Neat quick delivery, trying not to wake sleeping passengers."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Leda Vale\nI kept your window seat. Someone’s put a little vase of peas on the sill.",
+    "line": "I kept your window seat. Someone’s put a little vase of peas on the sill.",
+    "speaker": "Leda Vale",
+    "text": "I kept your window seat. Someone’s put a little vase of peas on the sill.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Leda Vale",
+      "slot": 1367892878,
+      "direction": "Woman in her thirties with a very soft, bright northern English voice. Neat quick delivery, trying not to wake sleeping passengers."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Leda Vale\nThere’s one bunk on the upper deck with a little hollow in the wall. A cellist paid the carpenter to make it.",
+    "line": "There’s one bunk on the upper deck with a little hollow in the wall. A cellist paid the carpenter to make it.",
+    "speaker": "Leda Vale",
+    "text": "There’s one bunk on the upper deck with a little hollow in the wall. A cellist paid the carpenter to make it.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Leda Vale",
+      "slot": 1367892878,
+      "direction": "Woman in her thirties with a very soft, bright northern English voice. Neat quick delivery, trying not to wake sleeping passengers."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Leda Vale\nWe shut the blinds on the descent. Last year a boy counted all the towns on the night side and kept everybody up.",
+    "line": "We shut the blinds on the descent. Last year a boy counted all the towns on the night side and kept everybody up.",
+    "speaker": "Leda Vale",
+    "text": "We shut the blinds on the descent. Last year a boy counted all the towns on the night side and kept everybody up.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Leda Vale",
+      "slot": 1367892878,
+      "direction": "Woman in her thirties with a very soft, bright northern English voice. Neat quick delivery, trying not to wake sleeping passengers."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Leda Vale\nI’ve got a spare landing circular for Verdant Reach. There’s a freight sheet folded inside.",
+    "line": "I’ve got a spare landing circular for Verdant Reach. There’s a freight sheet folded inside.",
+    "speaker": "Leda Vale",
+    "text": "I’ve got a spare landing circular for Verdant Reach. There’s a freight sheet folded inside.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Leda Vale",
+      "slot": 1367892878,
+      "direction": "Woman in her thirties with a very soft, bright northern English voice. Neat quick delivery, trying not to wake sleeping passengers."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Leda Vale\nThe ink runs if it gets wet. I’ve slipped it into a menu cover for you.",
+    "line": "The ink runs if it gets wet. I’ve slipped it into a menu cover for you.",
+    "speaker": "Leda Vale",
+    "text": "The ink runs if it gets wet. I’ve slipped it into a menu cover for you.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.045,
+      "pitch": 1.04,
+      "id": "Leda Vale",
+      "slot": 1367892878,
+      "direction": "Woman in her thirties with a very soft, bright northern English voice. Neat quick delivery, trying not to wake sleeping passengers."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Basil Lent\nLeave that bit of toast. I’m using the crumbs to find the draught under the door.",
+    "line": "Leave that bit of toast. I’m using the crumbs to find the draught under the door.",
+    "speaker": "Basil Lent",
+    "text": "Leave that bit of toast. I’m using the crumbs to find the draught under the door.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Basil Lent",
+      "slot": 1067784072,
+      "direction": "A middle-aged Welsh man. Light, musical tenor with a dry sense of humour, unhurried and matter of fact."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Basil Lent\nI found the draught. It comes through the keyhole when the cars pull out.",
+    "line": "I found the draught. It comes through the keyhole when the cars pull out.",
+    "speaker": "Basil Lent",
+    "text": "I found the draught. It comes through the keyhole when the cars pull out.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Basil Lent",
+      "slot": 1067784072,
+      "direction": "A middle-aged Welsh man. Light, musical tenor with a dry sense of humour, unhurried and matter of fact."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Basil Lent\nThe brushes on the uphill line wear down on one side. We turn them round and put them on the downhill line.",
+    "line": "The brushes on the uphill line wear down on one side. We turn them round and put them on the downhill line.",
+    "speaker": "Basil Lent",
+    "text": "The brushes on the uphill line wear down on one side. We turn them round and put them on the downhill line.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Basil Lent",
+      "slot": 1067784072,
+      "direction": "A middle-aged Welsh man. Light, musical tenor with a dry sense of humour, unhurried and matter of fact."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Basil Lent\nThe lift operator up at Verdant Reach can hear a loose wire through his boots. I wish I could get him down here.",
+    "line": "The lift operator up at Verdant Reach can hear a loose wire through his boots. I wish I could get him down here.",
+    "speaker": "Basil Lent",
+    "text": "The lift operator up at Verdant Reach can hear a loose wire through his boots. I wish I could get him down here.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Basil Lent",
+      "slot": 1067784072,
+      "direction": "A middle-aged Welsh man. Light, musical tenor with a dry sense of humour, unhurried and matter of fact."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Basil Lent\nI train the new signal crews. Want an introduction to the yard superintendent?",
+    "line": "I train the new signal crews. Want an introduction to the yard superintendent?",
+    "speaker": "Basil Lent",
+    "text": "I train the new signal crews. Want an introduction to the yard superintendent?",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Basil Lent",
+      "slot": 1067784072,
+      "direction": "A middle-aged Welsh man. Light, musical tenor with a dry sense of humour, unhurried and matter of fact."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Basil Lent\nYou’ll find her name beside yours on the next shift sheet.",
+    "line": "You’ll find her name beside yours on the next shift sheet.",
+    "speaker": "Basil Lent",
+    "text": "You’ll find her name beside yours on the next shift sheet.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Basil Lent",
+      "slot": 1067784072,
+      "direction": "A middle-aged Welsh man. Light, musical tenor with a dry sense of humour, unhurried and matter of fact."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Dora Hest\nMy old dog still goes round the luggage racks every morning. He retired three years ago.",
+    "line": "My old dog still goes round the luggage racks every morning. He retired three years ago.",
+    "speaker": "Dora Hest",
+    "text": "My old dog still goes round the luggage racks every morning. He retired three years ago.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Dora Hest\nHe found a whole roast chicken yesterday. We’re discussing his pension.",
+    "line": "He found a whole roast chicken yesterday. We’re discussing his pension.",
+    "speaker": "Dora Hest",
+    "text": "He found a whole roast chicken yesterday. We’re discussing his pension.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Dora Hest\nThere’s a shelf at lost property with a hat from every company on the line. They take it to the schools on career day.",
+    "line": "There’s a shelf at lost property with a hat from every company on the line. They take it to the schools on career day.",
+    "speaker": "Dora Hest",
+    "text": "There’s a shelf at lost property with a hat from every company on the line. They take it to the schools on career day.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Dora Hest\nI’m holding the mail car for your call. How much longer do you reckon?",
+    "line": "I’m holding the mail car for your call. How much longer do you reckon?",
+    "speaker": "Dora Hest",
+    "text": "I’m holding the mail car for your call. How much longer do you reckon?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Dora Hest\nI let the car go. My son was driving it. That’s why I stayed on past the change of shift.",
+    "line": "I let the car go. My son was driving it. That’s why I stayed on past the change of shift.",
+    "speaker": "Dora Hest",
+    "text": "I let the car go. My son was driving it. That’s why I stayed on past the change of shift.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Dora Hest\nWe’ll keep the post here overnight. Can you give me a hand with the bags?",
+    "line": "We’ll keep the post here overnight. Can you give me a hand with the bags?",
+    "speaker": "Dora Hest",
+    "text": "We’ll keep the post here overnight. Can you give me a hand with the bags?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Dora Hest\nThe drivers heard before I did. Tell me first next time.",
+    "line": "The drivers heard before I did. Tell me first next time.",
+    "speaker": "Dora Hest",
+    "text": "The drivers heard before I did. Tell me first next time.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Pell Dain\nWe used to take statements in here. Half the witnesses gave us their breakfast orders too.",
+    "line": "We used to take statements in here. Half the witnesses gave us their breakfast orders too.",
+    "speaker": "Pell Dain",
+    "text": "We used to take statements in here. Half the witnesses gave us their breakfast orders too.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "Man in his late thirties. Midlands English, very precise with a gentle amused lift at the end of a thought."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Pell Dain\nI still remember how some of them took their eggs.",
+    "line": "I still remember how some of them took their eggs.",
+    "speaker": "Pell Dain",
+    "text": "I still remember how some of them took their eggs.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "Man in his late thirties. Midlands English, very precise with a gentle amused lift at the end of a thought."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Pell Dain\nThe station master left his clock five minutes fast for thirty years. He retired on a Tuesday and missed his train on Wednesday.",
+    "line": "The station master left his clock five minutes fast for thirty years. He retired on a Tuesday and missed his train on Wednesday.",
+    "speaker": "Pell Dain",
+    "text": "The station master left his clock five minutes fast for thirty years. He retired on a Tuesday and missed his train on Wednesday.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "Man in his late thirties. Midlands English, very precise with a gentle amused lift at the end of a thought."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Pell Dain\nThe office wants a time for your return. I left that box blank.",
+    "line": "The office wants a time for your return. I left that box blank.",
+    "speaker": "Pell Dain",
+    "text": "The office wants a time for your return. I left that box blank.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "Man in his late thirties. Midlands English, very precise with a gentle amused lift at the end of a thought."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Pell Dain\nSee the girl in the ticket booth? She gave us the lead. I made sure she got paid.",
+    "line": "See the girl in the ticket booth? She gave us the lead. I made sure she got paid.",
+    "speaker": "Pell Dain",
+    "text": "See the girl in the ticket booth? She gave us the lead. I made sure she got paid.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "Man in his late thirties. Midlands English, very precise with a gentle amused lift at the end of a thought."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Pell Dain\nI’ve put a fresh sheet in the machine. Take your time telling me what happened.",
+    "line": "I’ve put a fresh sheet in the machine. Take your time telling me what happened.",
+    "speaker": "Pell Dain",
+    "text": "I’ve put a fresh sheet in the machine. Take your time telling me what happened.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "Man in his late thirties. Midlands English, very precise with a gentle amused lift at the end of a thought."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Pell Dain\nI tore up the carbon. The top copy had already gone upstairs.",
+    "line": "I tore up the carbon. The top copy had already gone upstairs.",
+    "speaker": "Pell Dain",
+    "text": "I tore up the carbon. The top copy had already gone upstairs.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Pell Dain",
+      "slot": 1552488813,
+      "direction": "Man in his late thirties. Midlands English, very precise with a gentle amused lift at the end of a thought."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Ora Linn\nThese little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down.",
+    "line": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down.",
+    "speaker": "Ora Linn",
+    "text": "These little holes in the cuff are where the ticket punch caught me. Talla used to darn them on the way down.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Ora Linn\nI cut the cuffs off in the end. Now I catch my watch strap.",
+    "line": "I cut the cuffs off in the end. Now I catch my watch strap.",
+    "speaker": "Ora Linn",
+    "text": "I cut the cuffs off in the end. Now I catch my watch strap.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Ora Linn\nThe night crew get the back row on the early shuttle. I’ve seen three generations of the same family asleep in that row.",
+    "line": "The night crew get the back row on the early shuttle. I’ve seen three generations of the same family asleep in that row.",
+    "speaker": "Ora Linn",
+    "text": "The night crew get the back row on the early shuttle. I’ve seen three generations of the same family asleep in that row.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Ora Linn\nTalla counts everyone twice when she brings a school party up. Once on the ramp, once when the windows fill up with noses.",
+    "line": "Talla counts everyone twice when she brings a school party up. Once on the ramp, once when the windows fill up with noses.",
+    "speaker": "Ora Linn",
+    "text": "Talla counts everyone twice when she brings a school party up. Once on the ramp, once when the windows fill up with noses.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nThat little accordion belonged to the back row of the night shuttle. Ask Kit at Verdant Reach about the two empty places. One of them’s my old pupil.",
+    "line": "That little accordion belonged to the back row of the night shuttle. Ask Kit at Verdant Reach about the two empty places. One of them’s my old pupil.",
+    "speaker": "Nessa Brel",
+    "text": "That little accordion belonged to the back row of the night shuttle. Ask Kit at Verdant Reach about the two empty places. One of them’s my old pupil.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nEben used to sit on my knee and work the bellows. He gave up when his hands got too big for two of us to play. Try his part before you take the box up.",
+    "line": "Eben used to sit on my knee and work the bellows. He gave up when his hands got too big for two of us to play. Try his part before you take the box up.",
+    "speaker": "Nessa Brel",
+    "text": "Eben used to sit on my knee and work the bellows. He gave up when his hands got too big for two of us to play. Try his part before you take the box up.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nPush and pull give you different notes on the same button. I’ve written the names above the keys. Play the top strip from the left.",
+    "line": "Push and pull give you different notes on the same button. I’ve written the names above the keys. Play the top strip from the left.",
+    "speaker": "Nessa Brel",
+    "text": "Push and pull give you different notes on the same button. I’ve written the names above the keys. Play the top strip from the left.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nTake it to Kit’s counter at Verdant Reach. Ask Eben to put his part on this little spool. I’d like to hear what he sounds like on his own.",
+    "line": "Take it to Kit’s counter at Verdant Reach. Ask Eben to put his part on this little spool. I’d like to hear what he sounds like on his own.",
+    "speaker": "Nessa Brel",
+    "text": "Take it to Kit’s counter at Verdant Reach. Ask Eben to put his part on this little spool. I’d like to hear what he sounds like on his own.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nIs that his hand on the casing at the start? He always gave it a little knock for luck. Let me put the other part on.",
+    "line": "Is that his hand on the casing at the start? He always gave it a little knock for luck. Let me put the other part on.",
+    "speaker": "Nessa Brel",
+    "text": "Is that his hand on the casing at the start? He always gave it a little knock for luck. Let me put the other part on.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nI had to play sitting down. He’s got that lift going so fast now. The fitters sent us a recording of their boots on the floor.",
+    "line": "I had to play sitting down. He’s got that lift going so fast now. The fitters sent us a recording of their boots on the floor.",
+    "speaker": "Nessa Brel",
+    "text": "I had to play sitting down. He’s got that lift going so fast now. The fitters sent us a recording of their boots on the floor.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nOra played it on the way down. Nobody got out at the first stop, so she took them round again.",
+    "line": "Ora played it on the way down. Nobody got out at the first stop, so she took them round again.",
+    "speaker": "Nessa Brel",
+    "text": "Ora played it on the way down. Nobody got out at the first stop, so she took them round again.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nI gave the casing a knock back. I’ll send the spool up to the lift. Tell me if you can hear us when the cage comes up.",
+    "line": "I gave the casing a knock back. I’ll send the spool up to the lift. Tell me if you can hear us when the cage comes up.",
+    "speaker": "Nessa Brel",
+    "text": "I gave the casing a knock back. I’ll send the spool up to the lift. Tell me if you can hear us when the cage comes up.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Nessa Brel\nI gave the casing a knock back. Ora can have the spool when she gets in. Listen for us next time you come down on the shuttle.",
+    "line": "I gave the casing a knock back. Ora can have the spool when she gets in. Listen for us next time you come down on the shuttle.",
+    "speaker": "Nessa Brel",
+    "text": "I gave the casing a knock back. Ora can have the spool when she gets in. Listen for us next time you come down on the shuttle.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Nessa Brel",
+      "slot": 39634605,
+      "direction": "Woman in her early sixties. A warm, slightly husky alto with a soft Dublin accent. A retired music teacher leaning over a counter to tell a friend a story. Quiet and intimate."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Kit Avra\nEben promised the band he’d come back with an instrument. Nessa keeps his little accordion under the tea urn at Quiet Reach.",
+    "line": "Eben promised the band he’d come back with an instrument. Nessa keeps his little accordion under the tea urn at Quiet Reach.",
+    "speaker": "Kit Avra",
+    "text": "Eben promised the band he’d come back with an instrument. Nessa keeps his little accordion under the tea urn at Quiet Reach.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Kit Avra\nThere’s a tune they used to play while they washed up. Nessa at Quiet Reach has the little accordion. We’ve room to play it now the door shuts.",
+    "line": "There’s a tune they used to play while they washed up. Nessa at Quiet Reach has the little accordion. We’ve room to play it now the door shuts.",
+    "speaker": "Kit Avra",
+    "text": "There’s a tune they used to play while they washed up. Nessa at Quiet Reach has the little accordion. We’ve room to play it now the door shuts.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Kit Avra\nEben’s got the box on his knee. He can keep time with the lift or play it slow enough for Talla to sing on the shuttle. Which take shall I keep?",
+    "line": "Eben’s got the box on his knee. He can keep time with the lift or play it slow enough for Talla to sing on the shuttle. Which take shall I keep?",
+    "speaker": "Kit Avra",
+    "text": "Eben’s got the box on his knee. He can keep time with the lift or play it slow enough for Talla to sing on the shuttle. Which take shall I keep?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Kit Avra\nI’ve wound it back to the little knock at the start. Take the spool down to Nessa at Quiet Reach.",
+    "line": "I’ve wound it back to the little knock at the start. Take the spool down to Nessa at Quiet Reach.",
+    "speaker": "Kit Avra",
+    "text": "I’ve wound it back to the little knock at the start. Take the spool down to Nessa at Quiet Reach.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Kit Avra\nThey play it between decks now. I can tell which floor the cage is on by the bit of the tune coming up the shaft.",
+    "line": "They play it between decks now. I can tell which floor the cage is on by the bit of the tune coming up the shaft.",
+    "speaker": "Kit Avra",
+    "text": "They play it between decks now. I can tell which floor the cage is on by the bit of the tune coming up the shaft.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Kit Avra\nThe night shuttle rang up for a copy of the words. I didn’t know there were words.",
+    "line": "The night shuttle rang up for a copy of the words. I didn’t know there were words.",
+    "speaker": "Kit Avra",
+    "text": "The night shuttle rang up for a copy of the words. I didn’t know there were words.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Kit Avra\nI’m going to need a tune for after supper. Nessa keeps a little accordion at the tea urn on Quiet Reach. Ask her about Eben.",
+    "line": "I’m going to need a tune for after supper. Nessa keeps a little accordion at the tea urn on Quiet Reach. Ask her about Eben.",
+    "speaker": "Kit Avra",
+    "text": "I’m going to need a tune for after supper. Nessa keeps a little accordion at the tea urn on Quiet Reach. Ask her about Eben.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Kit Avra\nI’ve put a copy on the night shuttle. I’d give a week’s tips to hear Talla sing it all the way down.",
+    "line": "I’ve put a copy on the night shuttle. I’d give a week’s tips to hear Talla sing it all the way down.",
+    "speaker": "Kit Avra",
+    "text": "I’ve put a copy on the night shuttle. I’d give a week’s tips to hear Talla sing it all the way down.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A brisk diner cook in her late fifties. Warm contralto with a gentle Scottish accent, clear diction and a deadpan sense of humour. Close conversational speech."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Eben Hale\nI thought she’d take the knock out. She put one of her own in right after it.",
+    "line": "I thought she’d take the knock out. She put one of her own in right after it.",
+    "speaker": "Eben Hale",
+    "text": "I thought she’d take the knock out. She put one of her own in right after it.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Eben Hale",
+      "slot": 1460974092,
+      "direction": "English male, late thirties. A soft warm baritone with a west country accent. Quietly amused, takes a breath between thoughts."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Talla Saye\nI can count a whole car without losing my place in the song.",
+    "line": "I can count a whole car without losing my place in the song.",
+    "speaker": "Talla Saye",
+    "text": "I can count a whole car without losing my place in the song.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Talla Saye\nThe lift doors open on the last beat. He spent a week getting that right.",
+    "line": "The lift doors open on the last beat. He spent a week getting that right.",
+    "speaker": "Talla Saye",
+    "text": "The lift doors open on the last beat. He spent a week getting that right.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1.015,
+      "pitch": 0.98,
+      "id": "Talla Saye",
+      "slot": 563565926,
+      "direction": "Woman in her late thirties, clear Irish English. Lively and observant, friendly mid register with an occasional laugh in the voice."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Ora Linn\nThe back row did the high part. You should have seen Talla’s face.",
+    "line": "The back row did the high part. You should have seen Talla’s face.",
+    "speaker": "Ora Linn",
+    "text": "The back row did the high part. You should have seen Talla’s face.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "second-part"
+  },
+  {
+    "key": "Ora Linn\nWe could hear the stamping from the shuttle. I thought a coupling had gone.",
+    "line": "We could hear the stamping from the shuttle. I thought a coupling had gone.",
+    "speaker": "Ora Linn",
+    "text": "We could hear the stamping from the shuttle. I thought a coupling had gone.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Ora Linn",
+      "slot": 1148216383,
+      "direction": "Woman in her forties with a warm, lively Scottish accent. Deep and resonant, laughing quietly at her own story."
+    },
+    "scene": "second-part"
+  },
+  {
     "key": "Lane control\nReading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
     "line": "Reading received. Night Sort, you have the next inbound slot. Rook, keep the original for my desk.",
     "speaker": "Lane control",

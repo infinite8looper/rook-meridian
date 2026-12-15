@@ -1,5 +1,11 @@
 # Station bar residents
 
+## Under the platforms at Quiet Reach
+
+Nessa Brel serves tea at the counter. Three of five regulars sit under the clock, beside the luggage rack, at the platform window or on the stage steps. Dora Hest and Pell Dain issue work, Leda Vale sells a Verdant Reach report, Basil Lent knows the yard superintendent and Ora Linn used to work with Talla. The public broker, round and terminals remain available. A trip to News or Dispatch keeps the shift intact.
+
+[The second part](BROWSER-QA.md#the-second-part) follows the supper at Verdant Reach. Ask Kit about her two guests or ask Nessa about the accordion. Choosing the quiet table or the band determines which tune Eben remembers. After the lesson, take the box to Kit, compare the two takes and bring the spool back to Nessa. Rook’s choice determines which crew gets the duet and which port plays it on future landings. The loan lives in the pilot log alongside regular paid work. The new dialogue is readable while offline recording proceeds.
+
 ## Silver Harbor Shipyard
 
 [When the crews go home](BROWSER-QA.md#when-the-crews-go-home) is available in Free Flight and after the campaign. Evan Arlen stays at the welders’ table. Two guests share the bench and lift seats. Kit Linn can take a registry to the watch officer, Fern Dey can sell the Cedar Harbor landing prices and Bren Yeo knows how the test wire carries sound. All three use the resident history and rumor system. The broker, public board, survey desk and public rumors remain available.

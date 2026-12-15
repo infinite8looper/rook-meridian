@@ -11,6 +11,16 @@ test('two groups of three valve taps cannot overlap on repeated contact requests
  advance(2);run(cue);
  assert.equal(tones.length-before,24);
 });
+test('the platform duet adds the answering knock and bass part at the chosen pace',()=>{
+ const {run,tones,advance}=audio(),before=tones.length;
+ run("AudioDeck.cue('platform-reeds',0,{keys:[62,66],beat:.34,bass:[],knock:true})");
+ assert.deepEqual(tones.slice(before).map(t=>Math.round(t.begin*1000)),[5,325,337,665,677]);
+ advance(2);
+ const offset=tones.length;
+ run("AudioDeck.cue('platform-reeds',0,{keys:[62,66],beat:.46,bass:[50],knock:true})");
+ assert.deepEqual(tones.slice(offset).map(t=>Math.round((t.begin-tones[offset].begin)*1000)),[0,140,320,332,320,780,780,792]);
+});
+
 test('the Silver Harbor cylinder plays the recorded sequence at its mechanical cadence, including before samples load',()=>{
  const cue="AudioDeck.cue('yard-bell',0,{notes:[60,55,64]})";
  const {run,notes}=audio(true);run(cue);

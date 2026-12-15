@@ -2,6 +2,10 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## The second part
+
+[Quiet Reach’s platform bar](RESIDENT-BARS.md#under-the-platforms-at-quiet-reach) shares an instrument with the kitchen at Verdant Reach Station. The supper choice determines the lesson. Take Eben’s recording back to his old teacher, then listen for what comes back from the shift that received it. Both ports retain their regular jobs and trading services.
+
 ## The spare chair
 
 Miri Oakes offers [a trip with Iven Kett](BROWSER-QA.md#the-spare-chair) from the Verdant Reach concourse in Red Mesa after the campaign or in Free Flight. Threshold Freight needs to be on speaking terms with Rook. Finish any current assignment before booking.

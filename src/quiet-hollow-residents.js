@@ -82,6 +82,7 @@ function residentRoomAt(system,port){
  if(system==='Kepler'&&port==='Ames Research Station')return spindleRoom;
  if(system==='Cortez'&&port==='Curacao')return anchorRoom;
  if(system==='Colorado'&&port==='Pueblo Station')return verdantRoom;
+ if(system==='Colorado'&&port==='Denver')return bellowsRoom;
  if(system!=='New York')return null;
  if(port==='Manhattan')return hearthResidentRoom;
  return meridianResidentRoomFor(port);
@@ -160,6 +161,7 @@ function quietEnterRoom(tab){
   const arrival=(counters[arrivalKey]||0)+1;counters[arrivalKey]=arrival;
   if(room===yardBellRoom&&p.yardBells?.ending==='wire')sound('yard-bell',{notes:p.yardBells.pins.map(i=>yardBellKeys[i])});
   if(room===verdantRoom)advanceSupper(arrival);
+  bellowsArrival(room);
   if(room===scholarRoom)nightClassReturn(arrival);
   if(room===quayRoom)quayLetter(arrival);
   if(room===quietResidentRoom&&p.lastOrders?.ending&&!p.lastOrders.encore&&arrival>p.lastOrders.arrival){

@@ -1,5 +1,22 @@
 # Local browser verification
 
+## The second part
+
+[First lesson](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=lesson) · [Wrong note](http://127.0.0.1:8942/carrier-469/review-landscape.html?start=waltz) · [Kit’s two takes](http://127.0.0.1:8942/carrier-469/review-starts.html?start=takes) · [The answering knock](http://127.0.0.1:8942/carrier-469/review-starts.html?start=duet) · [Between decks](http://127.0.0.1:8942/carrier-469/review-starts.html?start=boots)
+
+Select the highlighted temporary pilot. The lesson and lift examples follow the band supper. The wrong note and shuttle duet follow the private supper.
+
+1. At Nessa’s tea urn, press **Hear the tune**. Match the highlighted note using the push or pull row. Check that the strip, keys and feedback fit together at 667 × 275, including the sharp sign. Try again muted. Undo and Start over should keep the keys in place. Leave during a mistake and return through Continue. The three correct notes should still be marked.
+2. At Kit’s counter, hear both tempos. Neither preview should commit a choice. Keep one and fly the spool down to Quiet Reach. The solo starts with one knock. Recording the duet adds the answering knock and Nessa’s low part. Check for clicks or a note continuing after you leave.
+3. After another landing, listen for the duet in its new home. The lift plays it at Verdant Reach Station and the shuttle plays it at Quiet Reach. The comments about the crews should appear only after that landing. A terminal or save reload should leave the room quiet.
+
+The simulation driver used a Free Flight pilot at Verdant Reach with no previous supper booking. It flies the launch, route and final approach in 50 ms steps and resumes each checkpoint through the pilot slot. The lift run reached the next visit at 71 simulated seconds and the shuttle run at 88. These times omit reading and playing the music. Check real sound, frame timing and touch separately.
+
+```sh
+node scripts/play/second-part.mjs dist/review/dec14-detoursouth158/counter.json dist/review/new-lift music lift
+node scripts/play/second-part.mjs dist/review/dec14-detoursouth158/counter.json dist/review/new-shuttle private car
+```
+
 ## Quiet Reach shuttle
 
 [Watch the surface flight](http://127.0.0.1:8942/carrier-468/review-landscape.html?start=skyline&timing=1). Select the highlighted test pilot. The shuttle starts near the center and flies left. Check both edges in landscape. It should disappear beyond the window, with an empty interval before the next pass. The timing readout should follow browser ticks during the pass and drop to the background cadence between flights.
