@@ -21,3 +21,14 @@ test('the Pages report counts generated film, screenshots, demo sound and ordina
  assert.deepEqual(Object.fromEntries(summary.groups),{Voices:80,Art:10,'Other game files':7,'Preview videos':141,'Other previews':20});
  assert.match(formatSize({...summary,remaining:-15_000_000}),/15.00 MB over/);
 });
+
+test('the size report separates the playable site from the cost of keeping preview films on Pages',()=>{
+ const groups=new Map([['Other game files',490e6],['Preview videos',310e6],['Other previews',105e6]]);
+ const report=formatSize({groups,total:905e6,remaining:95e6,files:20});
+ assert.match(report,/905\.00 MB.*95\.00 MB left/);
+ assert.match(report,/Excluding all documentation media.*490\.00 MB/);
+ assert.match(report,/only the preview videos.*595\.00 MB.*405\.00 MB left/);
+ const gameOnly=formatSize({groups:new Map([['Other game files',490e6]]),total:490e6,remaining:510e6,files:9});
+ assert.match(gameOnly,/No documentation captures found/);
+ assert.doesNotMatch(gameOnly,/Hosting only/);
+});

@@ -31,10 +31,16 @@ export async function measureSite(root){
 }
 export function formatSize({total,groups,largest,remaining,files}){
  const mb=n=>(n/1e6).toFixed(2)+' MB';
+ const videos=groups.get('Preview videos')||0,previews=videos+(groups.get('Other previews')||0);
+ const headroom=left=>mb(Math.abs(left))+(left<0?' over':' left in')+' the 1 GB publishing budget.';
  return ['## GitHub Pages footprint','',
-  '**'+mb(total)+'** for '+files+' files. '+mb(Math.abs(remaining))+(remaining<0?' over':' left in')+' the 1 GB publishing budget.',
+  '**'+mb(total)+'** for '+files+' files. '+headroom(remaining),
   '','Category | Size','---|---:',
   ...[...groups].sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' | '+mb(v)),
+  '',
+  ...(previews?['Excluding all documentation media, these files use **'+mb(total-previews)+'**.']:
+    ['No documentation captures found. This total excludes the generated screenshots, audio samples and videos.']),
+  ...(videos?['Hosting only the preview videos separately would leave **'+mb(total-videos)+'** on Pages, with '+headroom(remaining+videos)]:[]),
   '',...(largest?['Largest file is `'+largest.file+'` at '+mb(largest.size)+'.','']:[])].join('\n');
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
