@@ -17,7 +17,10 @@ test('the optional departure profile preserves the render calls and ignores text
   images=new Map();
   tex(path){now+=this.images.has(path)?32:8;this.images.set(path,path);return path}
  }
- const scene={SpaceRenderer,updateFlight(ms){now+=ms},renderWorld(ms){now+=ms;return ms},drawContact(e){now+=e.ms}};
+ const scene={SpaceRenderer,updateFlight(ms){now+=ms},renderWorld(ms,rocks=0){
+  now+=ms;for(let i=0;i<rocks;i++)scene.drawContact({kind:'rock',ms:1});
+  return ms;
+ },drawContact(e){now+=e.ms}};
  for(const name of ['drawHangarInterior','drawHangarShadow','projectorMask','coatedCanopy','windshieldMask','joinSkySeam',
   'getHangarRenderer','openPortVista','prepareGalleryTraffic','parkedLayout','finishApproach','prepareArrivalDeck',
   'stationTransition','approachFrame','overlayFlight','paintPilot','drawCockpitProjector','drawDeckDisplays','showHUD','updateHUD',
@@ -36,6 +39,9 @@ test('the optional departure profile preserves the render calls and ignores text
  assert.match(report(),/New mesh 9.0 ms .* · hauler\nContact 3.0 ms .* · ship/);
  r.showroom=true;r.tex('art/apron.webp');r.tex('art/apron.webp');
  assert.match(report(),/Bay upload 8.0 ms .* · apron.webp/);
+ scene.renderWorld(13,7);
+ scene.renderWorld(3,9);
+ assert.match(report(),/Peak world · rock × 7 · 7.0 ms/);
 });
 
 test('the private meter follows the local freight rail without a station backdrop',()=>{

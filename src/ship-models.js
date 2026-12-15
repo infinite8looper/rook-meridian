@@ -2677,32 +2677,44 @@
       }rings.push(row);
     }
     const base=greenstone?mix('#314d4b','#668278',random()):tailings?mix('#756b57','#a29479',random()):ice?mix('#548ba8','#c9e6ed',random()):mix('#675e57','#7d8185',random());
+    // Adjacent facets share their fractured edge. Keep that topology until
+    // shading is finished instead of reconstructing it from decimal strings.
+    const points=[top,bottom,...rings.flat()],edges=new Map(),corners=[],normals=[];
+    const stride=points.length;
     const midpoint=(a,b)=>{
-      const v=mul(add(a,b),.5),n=unit(v);
+      const key=Math.min(a,b)*stride+Math.max(a,b),found=edges.get(key);
+      if(found!==undefined)return found;
+      const v=mul(add(points[a],points[b]),.5),n=unit(v);
       const fracture=Math.sin(n[0]*17+n[2]*8+phase)*Math.sin(n[1]*11-n[0]*6);
-      return add(v,mul(n,.014+fracture*(greenstone ? .025 : ice?.036:.060)));
+      const index=points.push(add(v,mul(n,.014+fracture*(greenstone ? .025 : ice?.036:.060))))-1;
+      edges.set(key,index);return index;
     };
+    function face(a,b,c){
+      const p=points[a],q=points[b],r=points[c];
+      let normal=cross(sub(q,p),sub(r,p));
+      if(dot(normal,sub(p,middle))<0){const t=b;b=c;c=t;normal=mul(normal,-1)}
+      const length=Math.sqrt(dot(normal,normal));if(length<1e-10)return;
+      normal=mul(normal,1/length);
+      for(const i of [a,b,c]){
+        normals[i]=add(normals[i]||[0,0,0],normal);
+        corners.push(i);m.n.push(...normal);m.e.push(0);
+      }
+    }
     function facet(a,b,c){
       const ab=midpoint(a,b),bc=midpoint(b,c),ca=midpoint(c,a);
-      for(const points of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]])tri(m,...points,base,0,middle);
+      face(a,ab,ca);face(ab,b,bc);face(ca,bc,c);face(ab,bc,ca);
     }
     for(let i=0;i<n;i++){
-      const k=(i+1)%n;facet(top,rings[0][i],rings[0][k]);
-      for(let j=0;j<rings.length-1;j++){
-        facet(rings[j][i],rings[j+1][i],rings[j+1][k]);
-        facet(rings[j][i],rings[j][k],rings[j+1][k]);
+      const k=(i+1)%n;facet(0,2+i,2+k);
+      for(let row=2;row<stride-n;row+=n){
+        facet(row+i,row+n+i,row+n+k);
+        facet(row+i,row+k,row+n+k);
       }
-      facet(bottom,rings.at(-1)[i],rings.at(-1)[k]);
+      facet(1,stride-n+i,stride-n+k);
     }
     // Veins and soft normals continue across shared edges. A small fraction
     // of each face normal retains the highlight on a fracture lip.
-    const sums=new Map(),vertices=[];
-    for(let i=0;i<m.p.length;i+=3){
-      const v=m.p.slice(i,i+3),key=v.join(','),normal=sums.get(key)||[0,0,0];
-      sums.set(key,add(normal,m.n.slice(i,i+3)));vertices.push(key);
-    }
-    for(let i=0;i<vertices.length;i++){
-      const j=i*3,[x,y,z]=m.p.slice(j,j+3),normal=unit(add(unit(sums.get(vertices[i])),mul(m.n.slice(j,j+3),tailings?.52:.16)));
+    const colors=points.map(([x,y,z])=>{
       const layer=Math.sin(y*9+z*3+Math.sin(x*6+phase)*1.4),tone=.85+.105*layer+.055*Math.sin(z*18+y*9+phase);
       let pigment=base;
       if(geology){
@@ -2733,7 +2745,14 @@
         const ore=Math.pow(Math.max(0,Math.cos(seam*2.3+phase)),7);
         pigment=mix(base,seed%3===1?'#799385':'#b28b58',ore*.84);
       }
-      for(let k=0;k<3;k++){m.n[j+k]=normal[k];m.c[j+k]=pigment[k]*tone;}
+      return mul(pigment,tone);
+    });
+    const smooth=normals.map(unit);
+    for(let i=0;i<corners.length;i++){
+      const index=corners[i],j=i*3;
+      const normal=unit(add(smooth[index],mul(m.n.slice(j,j+3),tailings?.52:.16)));
+      m.p.push(...points[index]);m.c.push(...colors[index]);
+      for(let k=0;k<3;k++)m.n[j+k]=normal[k];
     }
     return m;
   }

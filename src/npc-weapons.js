@@ -175,7 +175,9 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
  const basis=V.basis(e.yaw,e.pitch||0,e.roll||0),states=e.mountAim||(e.mountAim={});
  const mounts=npcWeaponMounts(e),error=.018/(1+npcCombatTier(e)*.19);
  for(const mount of mounts){
-  const socket=npcSocket(e,mount,basis);
+  // Returning a fixed mount to neutral only needs its local axes. Leave
+  // surface fitting to the first sighting, contact or tracking request.
+  const socket=axis||targetShip||mount.turret?npcSocket(e,mount,basis):null;
   let track=axis?localWeaponAxis(axis,socket.basis):[0,0,1];
   if(targetShip){
    const spec=U.guns[mount.index],anchor=socket.anchor;
@@ -184,7 +186,7 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
    const phase=simTime*2.1+e.id+mount.slot*.37;
    if(!e.weaponBank?.company)track=V.unit([track[0]+Math.sin(phase)*error,track[1]+Math.sin(phase*.79)*error,track[2]]);
   }
-  if(socket.fixture){
+  if(socket?.fixture){
    states[mount.key]=armoredTurretAim(socket.fixture,states[mount.key],track,dt,U.guns[mount.index].turnRate);continue;
   }
   const state=dampMountAim(states[mount.key]||{yaw:0,pitch:0},track,dt,mount.turret,mount.slot,Math.cos(Math.PI/5),U.guns[mount.index].turnRate);

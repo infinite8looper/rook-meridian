@@ -24,12 +24,21 @@ export function reviewDrawPhase(){
 // A parent draw includes its children. Never add the readings together.
 export function reviewDepartureProfile(now){
  const samples=new Map(),origin=now();
+ let frame=null,slowest=null;
  function measure(name,fn,describe){
   return function(...args){
+   if(name==='World')frame=new Map();
    const start=now(),out=fn.apply(this,args),end=now(),duration=end-start;
+   if(frame&&(name==='Contact'||name==='New mesh'||name==='Texture')){
+    const key=name==='Contact'?args[0].kind:name;
+    const total=frame.get(key)||{count:0,ms:0};
+    total.count++;total.ms+=duration;frame.set(key,total);
+   }
    if(duration>1.5&&duration>(samples.get(name)?.duration||0)){
     samples.set(name,{duration,at:end-origin,detail:describe?.(args[0])});
+    if(name==='World')slowest=frame;
    }
+   if(name==='World')frame=null;
    return out;
   };
  }
@@ -76,7 +85,9 @@ export function reviewDepartureProfile(now){
   return (!path||this.images.has(path)?tex:this.showroom?bayUpload:upload).call(this,path);
  };
  return ()=>[...samples].map(([name,{duration,at,detail}])=>
-  '\n'+name+' '+duration.toFixed(1)+' ms at '+(at/1000).toFixed(2)+' s'+(detail?' · '+detail.slice(0,28):'')).join('');
+  '\n'+name+' '+duration.toFixed(1)+' ms at '+(at/1000).toFixed(2)+' s'+(detail?' · '+detail.slice(0,28):'')).join('')+
+  [...slowest||[]].sort((a,b)=>b[1].ms-a[1].ms).filter(([,v])=>v.ms>1.5)
+   .map(([key,v])=>'\nPeak world · '+key+' × '+v.count+' · '+v.ms.toFixed(1)+' ms').join('');
 }
 
 // Injected only in private reviews. Count at most one completed world draw

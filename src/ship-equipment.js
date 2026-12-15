@@ -168,6 +168,10 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
  if(launcher==='mine'||launcher==='countermeasure')previous.push(fixedSocket(model,0,'shield').surface);
  if(launcher==='shield'||launcher==='mine'||launcher==='countermeasure')previous.push(fixedSocket(model,0,'thruster').surface,fixedSocket(model,0,true).surface,turretSocket(model,1).surface);
  function probe(px,pz){
+  // A more distant point cannot win once its distance alone exceeds
+  // the best score. The other terms penalize tilt and overlap.
+  const offset=Math.hypot(px-x,pz-z);
+  if(best&&offset>best.score+1e-12)return;
   const start=[px,sign>0?hi[1]+1:lo[1]-1,pz],hit=meshContact(mesh,start,down);
   if(!hit)return;
   const surface=V.add(start,V.mul(down,hit.distance)),normal=hit.normal;
@@ -175,7 +179,7 @@ function fixedSocket(model,slot,launcher=false,mesh=shipMesh(model)){
   const seat=meshContact(mesh,V.add(surface,V.mul(normal,.1)),V.mul(normal,-1),.102);
   if(!seat||Math.abs(seat.distance-.1)>.002)return;
   const gap=previous.reduce((near,other)=>Math.min(near,dist(surface,other)),Infinity);
-  const score=Math.hypot(px-x,pz-z)+.28*(1-normal[1]*sign)+Math.max(0,.25-gap)*12;
+  const score=offset+.28*(1-normal[1]*sign)+Math.max(0,.25-gap)*12;
   if(!best||score<best.score)best={surface,normal,score};
  }
  for(const dx of [0,-.06,.06,-.15,.15])for(const dz of [0,-.05,.05,-.12,.12])probe(x+width*dx,z+depth*dz);

@@ -20,42 +20,59 @@ class ContactLeaf{
   return this.triangles;
  }
 }
-function partitionMeshFaces(p,order,bounds,start=0,end=order.length){
- const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
- for(let i=start;i<end;i++){
-  const at=order[i]*6;
+// Keep only a face index and the mesh's own vertices for cold regions.
+// A range or radius check should not build either half of the ship.
+// The two children own disjoint slices, so the order in which a pilot
+// visits them cannot change which triangle wins a tie.
+class ContactBranch{
+ constructor(lo,hi,p,order){
+  this.lo=lo;this.hi=hi;this.p=p;this.order=order;
+ }
+ get children(){
+  if(this.branches)return this.branches;
+  const {p,order,lo,hi}=this,sizes=V.sub(hi,lo),axis=sizes.indexOf(Math.max(...sizes)),mid=order.length>>>1;
+  const centres=new Float64Array(order.length);
+  const {min,max}=Math;
+  for(let i=0;i<order.length;i++){
+   const j=order[i]+axis,a=p[j],b=p[j+3],c=p[j+6];
+   centres[i]=min(a,b,c)+max(a,b,c);
+  }
+  let left=0,right=order.length-1;
+  while(left<right){
+   const pivot=centres[(left+right)>>>1];let i=left,j=right;
+   while(i<=j){
+    while(centres[i]<pivot)i++;
+    while(centres[j]>pivot)j--;
+    if(i<=j){
+     const face=order[i],centre=centres[i];
+     order[i]=order[j];centres[i++]=centres[j];
+     order[j]=face;centres[j--]=centre;
+    }
+   }
+   if(mid<=j)right=j;else if(mid>=i)left=i;else break;
+  }
+  this.branches=[partitionMeshFaces(p,order.subarray(0,mid)),partitionMeshFaces(p,order.subarray(mid))];
+  this.order=this.p=null;
+  return this.branches;
+ }
+}
+function partitionMeshFaces(p,order){
+ const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],{min,max}=Math;
+ for(let i=0;i<order.length;i++){
+  const at=order[i];
   for(let k=0;k<3;k++){
-   lo[k]=Math.min(lo[k],bounds[at+k]);hi[k]=Math.max(hi[k],bounds[at+k+3]);
+   const j=at+k,a=p[j],b=p[j+3],c=p[j+6];
+   lo[k]=min(lo[k],a,b,c);hi[k]=max(hi[k],a,b,c);
   }
  }
- if(end-start<=14)return new ContactLeaf(lo,hi,p,order.subarray(start,end).map(i=>i*9));
- const sizes=V.sub(hi,lo),axis=sizes.indexOf(Math.max(...sizes)),mid=(start+end)>>>1;
- // Find the median in place. Each child needs its half of the faces, in any order.
- const centre=i=>bounds[order[i]*6+axis]+bounds[order[i]*6+axis+3];
- let left=start,right=end-1;
- while(left<right){
-  const pivot=centre((left+right)>>>1);let i=left,j=right;
-  while(i<=j){
-   while(centre(i)<pivot)i++;
-   while(centre(j)>pivot)j--;
-   if(i<=j){const swap=order[i];order[i++]=order[j];order[j--]=swap;}
-  }
-  if(mid<=j)right=j;else if(mid>=i)left=i;else break;
- }
- return {lo,hi,children:[partitionMeshFaces(p,order,bounds,start,mid),partitionMeshFaces(p,order,bounds,mid,end)]};
+ return order.length<=14?new ContactLeaf(lo,hi,p,order):new ContactBranch(lo,hi,p,order);
 }
 function contactTree(mesh){
  let tree=meshContactTrees.get(mesh);
  if(!tree){
-  const p=mesh.p,count=p.length/9,order=new Uint32Array(count),bounds=new Float64Array(count*6);
-  for(let i=0;i<count;i++){
-   order[i]=i;
-   for(let k=0;k<3;k++){
-    const j=i*9+k,a=p[j],b=p[j+3],c=p[j+6];
-    bounds[i*6+k]=Math.min(a,b,c);bounds[i*6+k+3]=Math.max(a,b,c);
-   }
-  }
-  tree=partitionMeshFaces(p,order,bounds);
+  const p=mesh.p,order=new Uint32Array(p.length/9);
+  for(let i=0;i<order.length;i++)order[i]=i*9;
+  tree=partitionMeshFaces(p,order);
   tree.radius=Math.hypot(...tree.lo.map((v,i)=>Math.max(-v,tree.hi[i])));
   meshContactTrees.set(mesh,tree);
  }
@@ -65,20 +82,32 @@ function loadingArmContact(e,against){
  return against(Landmarks.abandonedLoadingArm(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
 }
 function meshContact(mesh,origin,axis,limit=Infinity){
- const tree=contactTree(mesh);
+ const tree=contactTree(mesh),{min,max,abs}=Math;
+ const [dx,dy,dz]=axis;
  let best=limit,normal=null;
  function visit(node){
-  let near=0,far=best;for(let i=0;i<3;i++){
-   if(Math.abs(axis[i])<1e-9){if(origin[i]<node.lo[i]||origin[i]>node.hi[i])return;continue}
+  let near=0,far=best;
+  for(let i=0;i<3;i++){
+   if(abs(axis[i])<1e-9){if(origin[i]<node.lo[i]||origin[i]>node.hi[i])return;continue}
    const a=(node.lo[i]-origin[i])/axis[i],b=(node.hi[i]-origin[i])/axis[i];
-   near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));if(near>far)return;
+   near=max(near,min(a,b));far=min(far,max(a,b));if(near>far)return;
   }
-  if(node.children){for(const child of node.children)visit(child);return}
+  const children=node.children;
+  if(children){visit(children[0]);visit(children[1]);return}
+  // Möller–Trumbore, in the same order as the vector operations. Only
+  // allocate a normal on a hit. A single mounting probe can test thousands
+  // of triangles when the ray runs just above a riveted panel.
   for(const [a,b,c] of node.faces){
-   const ab=V.sub(b,a),ac=V.sub(c,a),h=V.cross(axis,ac),det=V.dot(ab,h);if(Math.abs(det)<1e-8)continue;
-   const q=V.sub(origin,a),u=V.dot(q,h)/det;if(u< -1e-9||u>1+1e-9)continue;
-   const cross=V.cross(q,ab),v=V.dot(axis,cross)/det;if(v< -1e-9||v+u>1+1e-9)continue;
-   const t=V.dot(ac,cross)/det;if(t<0||t>best)continue;best=t;normal=V.unit(V.cross(ab,ac));if(V.dot(normal,axis)>0)normal=V.mul(normal,-1);
+   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+   const hx=dy*vz-dz*vy,hy=dz*vx-dx*vz,hz=dx*vy-dy*vx;
+   const det=ux*hx+uy*hy+uz*hz;if(abs(det)<1e-8)continue;
+   const x=origin[0]-a[0],y=origin[1]-a[1],z=origin[2]-a[2];
+   const u=(x*hx+y*hy+z*hz)/det;if(u< -1e-9||u>1+1e-9)continue;
+   const cx=y*uz-z*uy,cy=z*ux-x*uz,cz=x*uy-y*ux;
+   const v=(dx*cx+dy*cy+dz*cz)/det;if(v< -1e-9||v+u>1+1e-9)continue;
+   const t=(vx*cx+vy*cy+vz*cz)/det;if(t<0||t>best)continue;
+   best=t;normal=V.unit([uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx]);
+   if(V.dot(normal,axis)>0)normal=V.mul(normal,-1);
   }
  }
  visit(tree);return normal?{distance:best,normal}:null;
