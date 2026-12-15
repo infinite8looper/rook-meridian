@@ -91,3 +91,26 @@ test('both rooms share the apron clock and the doctor looks up before turning',(
  assert.ok(run('hearthAfterAdmission(8.6).chestTurn<0&&hearthAfterAdmission(17.8).chestTurn>0'));
  assert.ok(run("portAtmospheres.capital.waterSurvey&&portAtmospheres.capital.windows.length>0"));
 });
+test('both spoken questions drive the correct jaw, then hand the booth back to Kade',()=>{
+ for(const choice of ['lonner','ship']){
+  const run=open(new Map());
+  skip(run);
+  run(`doAction('hearth:skip');
+    let takes,which=0,at=.45;
+    AudioDeck.playConversation=(_,lines)=>{takes=lines};
+    AudioDeck.recordedTime=key=>takes&&which<takes.length&&key===VoiceBank.key(takes[which].line,takes[which].speaker)?at:null;
+    doAction('hearth:${choice}');`);
+  assert.equal(run('takes.length'),2);
+  assert.ok(run("takes.every(t=>hearthSpeech[VoiceBank.key(t.line,t.speaker)]&&VoiceBank.clips[VoiceBank.key(t.line,t.speaker)])"));
+  assert.equal(run('hearthBarVisit.speaker'),'Elias Rook');
+  assert.equal(run('hearthBarVisit.line'),run('hearthConcerns[p.hearthConcern].ask'));
+  run("renderHearthBar(.22)");
+  assert.equal(run('hearthBarVisit.lineAge'),.45);
+  run("which=1;at=.14;renderHearthBar(.08)");
+  assert.equal(run('hearthBarVisit.speaker'),'Kade');
+  assert.equal(run('hearthBarVisit.line'),run('hearthConcerns[p.hearthConcern].answer'));
+  assert.equal(run('hearthBarVisit.lineAge'),.14);
+  run("doAction('dock:outfit');doAction('dock:bar')");
+  assert.equal(run('hearthBarVisit.exchange'),undefined);
+ }
+});

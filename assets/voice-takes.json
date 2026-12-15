@@ -35364,5 +35364,127 @@
     "text": "One hook on the board, two names. I know what that means. My dad used to leave his check on the nail till both men came up.",
     "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
     "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
+  },
+  "6d353e980163923402d6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1832205976,
+    "speaker": "Elias Rook",
+    "text": "Can you get word to Lonner?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "mix": {
+      "gain_db": [
+        [
+          0,
+          0
+        ],
+        [
+          1.12,
+          0
+        ],
+        [
+          1.2,
+          1
+        ],
+        [
+          1.36,
+          1
+        ],
+        [
+          1.45,
+          0
+        ],
+        [
+          1.54,
+          0
+        ],
+        [
+          1.63,
+          1.3
+        ],
+        [
+          2,
+          1.3
+        ]
+      ],
+      "filters": "atrim=start=0.24,asetpts=PTS-STARTPTS,afade=t=out:st=1.746:d=0.014,apad=pad_dur=0.24,loudnorm=I=-18:TP=-2:LRA=7"
+    }
+  },
+  "e43a20f9ef5965c09d03.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3829014777,
+    "speaker": "Elias Rook",
+    "text": "Do you have work for someone without a ship?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "mix": {
+      "gain_db": [
+        [
+          0,
+          0
+        ],
+        [
+          0.39,
+          0
+        ],
+        [
+          0.45,
+          -1.6
+        ],
+        [
+          0.54,
+          -1.6
+        ],
+        [
+          0.64,
+          0
+        ],
+        [
+          0.66,
+          0.7
+        ],
+        [
+          0.8,
+          0.7
+        ],
+        [
+          0.9,
+          0
+        ],
+        [
+          1.18,
+          0
+        ],
+        [
+          1.27,
+          1.4
+        ],
+        [
+          1.51,
+          1.4
+        ],
+        [
+          1.57,
+          0
+        ],
+        [
+          1.62,
+          0
+        ],
+        [
+          1.69,
+          2
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "filters": "atrim=start=0.24,asetpts=PTS-STARTPTS,afade=t=out:st=1.746:d=0.014,apad=pad_dur=0.24,loudnorm=I=-18:TP=-2:LRA=7"
+    }
   }
 }

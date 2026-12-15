@@ -352,6 +352,10 @@ const hearthSpeech={
   "seconds": 4.321,
   "envelope": "#5Zbb=Pb_F#;##VJ#SI#BOP@EMGB98###BJOab]]]Q#EB#6UYXI##A4L7LUTOF?8#######A3[Wb[1J08VSK:##"
  },
+ "Elias Rook\nCan you get word to Lonner?": {
+  "seconds": 2,
+  "envelope": "#############SPC(TL5Obb@#?NINLGCDB5#####"
+ },
  "Kade\nI can leave your name with the night nurse. My mother used to work that desk. If a patient squeezed her hand she wrote down the time, even when the doctors weren’t asking.": {
   "seconds": 7.52,
   "envelope": "###:K#TbbbbH]b`]^bb^X)LPNKO99>:7+########<JMRNNXPH#<GIG##A3#>>2###########>=Q#(JbH#UK$##H`Y5HV=<MPSG##IS[P#LLHM/&8EGKH2-O;ZTSLP=#OH?##@8#=94.63###1,+##"
@@ -363,6 +367,10 @@ const hearthSpeech={
  "Kade\nRemember the pencil I left by Lonner’s bed? The nurse found a list in his handwriting. All names. Rook, when you see him, ask him where he got them.": {
   "seconds": 8.88,
   "envelope": "###E[bbbbbZ<+NbL#K[ba[_F##KZUTWZVV>#8SNNE/###################FZXX`^U###PUTDYPG^_>###OHJ3#(HJ=<B>6=51,##############J^babUMB9,##3ZWD#'#IMKC##]bOWZRE0##9H>##FKIKPR$KI(#=<63%#######"
+ },
+ "Elias Rook\nDo you have work for someone without a ship?": {
+  "seconds": 2,
+  "envelope": "###,CaQC1bb7#9<#DJB[MZV4GJFH)##RW&######"
  },
  "Kade\nI did my first six months on loaners. I still remember sitting in the dispatch hall with my helmet on my lap, hoping the next name off the board was mine. Come see me at Equipment.": {
   "seconds": 8.48,

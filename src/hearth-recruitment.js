@@ -63,7 +63,7 @@ function wardBrief(){
  return 'Nav → Objective (N) → Go To (F2) · Close to 240 m.';
 }
 
-function recruitmentPage(tab){
+function recruitmentPage(tab,question=null){
   const r=p.recruitment;
   const room=tab==='outfit'?'outfit':'bar';
   r.room=room;lastPortTab=room;
@@ -121,7 +121,14 @@ function recruitmentPage(tab){
   if(!bar&&invited)hearthInspectionReadout(r.bayView||'bench');
   ensurePadFocus();
   if(bar&&(place==='entrance'||place==='aisle'))AudioDeck.stopVoice();
-  else AudioDeck.speak(line,speaker);
+  else if(question&&bar){
+    // Bind the exchange to this visit. Returning to a save or the table
+    // repeats only the answer, and leaving the room cancels the queue.
+    const exchange=[{speaker:'Elias Rook',line:question},{speaker,line}];
+    hearthBarVisit.exchange=exchange;
+    AudioDeck.playConversation('Elias Rook',exchange);
+    syncHearthSpeech(hearthBarVisit);
+  }else AudioDeck.speak(line,speaker);
   save();
 }
 
@@ -177,6 +184,7 @@ function hearthAction(action){
   else if(bar&&r.bar===length&&!invited&&Object.hasOwn(hearthConcerns,action)){
     p.hearthConcern=action;
     log('Arrivals bar · '+hearthConcerns[action].ask+' '+hearthConcerns[action].answer);
+    recruitmentPage('bar',hearthConcerns[action].ask);return;
   }else if(action==='accept'&&!bar&&r.outfit>length){
     AudioDeck.stopVoice();
     startMission('story',0);

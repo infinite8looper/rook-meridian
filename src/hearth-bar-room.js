@@ -352,9 +352,28 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  else camera=lookAt([-15.96,1.33,19.49],[-14.05,1.12,20.23],.67);
  return {cast,camera,rag,place,age:clock,lamps:[[-18.44,3.03,15.27,.69],[-14.01,2.97,19.55,.92]]};
 }
+function syncHearthSpeech(view){
+ const exchange=view.exchange;
+ if(exchange){
+   const [ask,answer]=exchange;
+   const asking=AudioDeck.recordedTime?.(VoiceBank.key(ask.line,ask.speaker))!=null;
+   const {speaker,line}=asking?ask:answer;
+   if(!asking)delete view.exchange;
+   if(view.line!==line){
+     view.speaker=speaker;view.line=line;view.lineAge=0;
+     const caption=ui.querySelector('.hearth-dialogue p'),name=ui.querySelector('.hearth-dialogue .eyebrow');
+     if(caption)caption.textContent=line;
+     if(name)name.textContent=speaker;
+   }
+ }
+ // The recording clock stops during buffering and tab suspension.
+ const elapsed=AudioDeck.recordedTime?.(VoiceBank.key(view.line,view.speaker));
+ if(elapsed!=null)view.lineAge=elapsed;
+}
 function renderHearthBar(dt){
  if(!hearthBarVisit||!p?.recruitment||p.recruitment.patrons)return;
  const view=hearthBarVisit;view.age+=dt;view.lineAge+=dt;view.clock+=dt;
+ syncHearthSpeech(view);
  p.recruitment.barMoment={place:view.place,age:view.age,clock:view.clock};
  const room=hearthBarParty(view.place,view.age,view.speaker,view.line,view.lineAge,view.clock);
  if(view.place==='booth'&&p.recruitment.watchingWard){
