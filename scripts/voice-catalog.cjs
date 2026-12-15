@@ -339,6 +339,16 @@ for(const [speaker,...dialogue] of supper)for(const line of dialogue){
  add(line,speaker);
  lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='verdant-counter';
 }
+const lift=vm.runInNewContext(fs.readFileSync('src/lift-test.js','utf8')+`
+ [...[...liftRoom.people,liftOperator].map(person=>[person.name,person.intro,person.returning,
+  ...person.rumors.map(([key])=>liftRoom.lines[key]),
+  ...['missionReplies','bribeLines','receipts','reportLines','reportReceipts'].flatMap(k=>Object.values(person[k]||{}))]),
+  ...Object.entries(liftLines).map(([id,script])=>[id==='uli'?'Uli Sorn':liftRoom.byId.get(id).name,...Object.values(script)])]`,
+ {spindleRoom:{byId:new Map()}});
+for(const [speaker,...dialogue] of lift)for(const line of dialogue){
+ add(line,speaker);
+ lines.find(record=>record.key===VoiceBank.key(line,speaker)).scene='lift-test';
+}
 const platform=vm.runInNewContext(['verdant-counter','quiet-reach'].map(name=>
  fs.readFileSync('src/'+name+'.js','utf8')).join('\n')+`
  [...bellowsRoom.people.map(person=>[person.name,person.intro,person.returning,

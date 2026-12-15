@@ -357,6 +357,7 @@ function signAsterWaybill(e,port){
  if(!lines.length)return;
  const bills=p.asterWaybills??=[];
  const signed={port,carrier:e.name,lines,closed:e.dispatchLag>asterTrafficWindow};
+ if(e.hullBirth!=null)signed.hullBirth=e.hullBirth;
  const registration=JSON.stringify(['vessel',scannedVesselId(e)]);
  const entry=p.notebook?.[registration];
  // Save the receipts on the ship as well. The station ledger rotates
@@ -365,6 +366,7 @@ function signAsterWaybill(e,port){
   entry.waybills.unshift(signed);
   entry.waybills.length=Math.min(2,entry.waybills.length);
   bills.unshift({...signed,registration});
+  liftSign(registration,signed);
  }else bills.unshift(signed);
  bills.length=Math.min(6,bills.length);
 }

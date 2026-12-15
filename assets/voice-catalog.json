@@ -57715,6 +57715,890 @@
     "scene": "verdant-counter"
   },
   {
+    "key": "Mo Rill\nThat hook by the door is for coats. The one above the table takes a quarter of a ton. Please don’t mix them up.",
+    "line": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don’t mix them up.",
+    "speaker": "Mo Rill",
+    "text": "That hook by the door is for coats. The one above the table takes a quarter of a ton. Please don’t mix them up.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Mo Rill",
+      "slot": 2828242357,
+      "direction": "A retired dock examiner in his early sixties. A weathered, quiet Welsh bass with a soft laugh. Patient and proud of his daughter."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mo Rill\nWe’ve put a little notice on the big one. People still hang their coats on it.",
+    "line": "We’ve put a little notice on the big one. People still hang their coats on it.",
+    "speaker": "Mo Rill",
+    "text": "We’ve put a little notice on the big one. People still hang their coats on it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Mo Rill",
+      "slot": 2828242357,
+      "direction": "A retired dock examiner in his early sixties. A weathered, quiet Welsh bass with a soft laugh. Patient and proud of his daughter."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Iri Tan\nI used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself.",
+    "line": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself.",
+    "speaker": "Iri Tan",
+    "text": "I used to sit by the window with a pair of field glasses. Now I get paid to go and see for myself.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Iri Tan",
+      "slot": 3724989345,
+      "direction": "A brisk woman of forty, low Australian alto with a practical clipped delivery. She has a desk full of calls to return."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Iri Tan\nI lent the glasses to the cook. She likes to know how many are coming.",
+    "line": "I lent the glasses to the cook. She likes to know how many are coming.",
+    "speaker": "Iri Tan",
+    "text": "I lent the glasses to the cook. She likes to know how many are coming.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Iri Tan",
+      "slot": 3724989345,
+      "direction": "A brisk woman of forty, low Australian alto with a practical clipped delivery. She has a desk full of calls to return."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Iri Tan\nThe Aster boats leave a receiver on in the canteen. You can hear their pilots call for the loading gang.",
+    "line": "The Aster boats leave a receiver on in the canteen. You can hear their pilots call for the loading gang.",
+    "speaker": "Iri Tan",
+    "text": "The Aster boats leave a receiver on in the canteen. You can hear their pilots call for the loading gang.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Iri Tan",
+      "slot": 3724989345,
+      "direction": "A brisk woman of forty, low Australian alto with a practical clipped delivery. She has a desk full of calls to return."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Iri Tan\nA loaded transport waits outside the door for its escort. That’s when I get close enough to read the hold.",
+    "line": "A loaded transport waits outside the door for its escort. That’s when I get close enough to read the hold.",
+    "speaker": "Iri Tan",
+    "text": "A loaded transport waits outside the door for its escort. That’s when I get close enough to read the hold.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Iri Tan",
+      "slot": 3724989345,
+      "direction": "A brisk woman of forty, low Australian alto with a practical clipped delivery. She has a desk full of calls to return."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Iri Tan\nKeep your receiver on. I’m working the desk until you get back.",
+    "line": "Keep your receiver on. I’m working the desk until you get back.",
+    "speaker": "Iri Tan",
+    "text": "Keep your receiver on. I’m working the desk until you get back.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Iri Tan",
+      "slot": 3724989345,
+      "direction": "A brisk woman of forty, low Australian alto with a practical clipped delivery. She has a desk full of calls to return."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Iri Tan\nI wrote the time down twice. The second time I remembered to stop the clock.",
+    "line": "I wrote the time down twice. The second time I remembered to stop the clock.",
+    "speaker": "Iri Tan",
+    "text": "I wrote the time down twice. The second time I remembered to stop the clock.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Iri Tan",
+      "slot": 3724989345,
+      "direction": "A brisk woman of forty, low Australian alto with a practical clipped delivery. She has a desk full of calls to return."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Iri Tan\nThey sent the relief out. Sit down before you fall down.",
+    "line": "They sent the relief out. Sit down before you fall down.",
+    "speaker": "Iri Tan",
+    "text": "They sent the relief out. Sit down before you fall down.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Iri Tan",
+      "slot": 3724989345,
+      "direction": "A brisk woman of forty, low Australian alto with a practical clipped delivery. She has a desk full of calls to return."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Iri Tan\nI’d already told the desk you were on your way. I had to go myself.",
+    "line": "I’d already told the desk you were on your way. I had to go myself.",
+    "speaker": "Iri Tan",
+    "text": "I’d already told the desk you were on your way. I had to go myself.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1,
+      "pitch": 0.94,
+      "id": "Iri Tan",
+      "slot": 3724989345,
+      "direction": "A brisk woman of forty, low Australian alto with a practical clipped delivery. She has a desk full of calls to return."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Cal Moss\nEvery Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back.",
+    "line": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back.",
+    "speaker": "Cal Moss",
+    "text": "Every Tuesday I issue six pairs of gloves. Every Wednesday I get eleven left ones back.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Cal Moss",
+      "slot": 4116591828,
+      "direction": "An older man with a soft Manchester accent. Dry, a little distracted, continually counting."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Cal Moss\nI’ve started issuing them on a string.",
+    "line": "I’ve started issuing them on a string.",
+    "speaker": "Cal Moss",
+    "text": "I’ve started issuing them on a string.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Cal Moss",
+      "slot": 4116591828,
+      "direction": "An older man with a soft Manchester accent. Dry, a little distracted, continually counting."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Cal Moss\nThe office signs for what actually came off the ship. Keep the scan. You can claim for the difference.",
+    "line": "The office signs for what actually came off the ship. Keep the scan. You can claim for the difference.",
+    "speaker": "Cal Moss",
+    "text": "The office signs for what actually came off the ship. Keep the scan. You can claim for the difference.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Cal Moss",
+      "slot": 4116591828,
+      "direction": "An older man with a soft Manchester accent. Dry, a little distracted, continually counting."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Cal Moss\nI take the roll for the Guild. I can get you a hearing if you put up the bond.",
+    "line": "I take the roll for the Guild. I can get you a hearing if you put up the bond.",
+    "speaker": "Cal Moss",
+    "text": "I take the roll for the Guild. I can get you a hearing if you put up the bond.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Cal Moss",
+      "slot": 4116591828,
+      "direction": "An older man with a soft Manchester accent. Dry, a little distracted, continually counting."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Cal Moss\nThere’s your mark. Pick your gloves up on Tuesday.",
+    "line": "There’s your mark. Pick your gloves up on Tuesday.",
+    "speaker": "Cal Moss",
+    "text": "There’s your mark. Pick your gloves up on Tuesday.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Cal Moss",
+      "slot": 4116591828,
+      "direction": "An older man with a soft Manchester accent. Dry, a little distracted, continually counting."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mei Baird\nThe end of the cable goes in my bag. I take it to the mill so they can see where it wore through.",
+    "line": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through.",
+    "speaker": "Mei Baird",
+    "text": "The end of the cable goes in my bag. I take it to the mill so they can see where it wore through.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Mei Baird",
+      "slot": 2168797293,
+      "direction": "A middle aged Canadian woman. Low husky conversational register, precise and amused."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mei Baird\nThey sent it back polished. It’s a paperweight now.",
+    "line": "They sent it back polished. It’s a paperweight now.",
+    "speaker": "Mei Baird",
+    "text": "They sent it back polished. It’s a paperweight now.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Mei Baird",
+      "slot": 2168797293,
+      "direction": "A middle aged Canadian woman. Low husky conversational register, precise and amused."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mei Baird\nA bit of white wool tied to a stay tells me more about the fans than that whole row of gauges.",
+    "line": "A bit of white wool tied to a stay tells me more about the fans than that whole row of gauges.",
+    "speaker": "Mei Baird",
+    "text": "A bit of white wool tied to a stay tells me more about the fans than that whole row of gauges.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Mei Baird",
+      "slot": 2168797293,
+      "direction": "A middle aged Canadian woman. Low husky conversational register, precise and amused."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mei Baird\nThey play the shift bell over the old hoist phone. If it rings twice, somebody’s still in the cage.",
+    "line": "They play the shift bell over the old hoist phone. If it rings twice, somebody’s still in the cage.",
+    "speaker": "Mei Baird",
+    "text": "They play the shift bell over the old hoist phone. If it rings twice, somebody’s still in the cage.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Mei Baird",
+      "slot": 2168797293,
+      "direction": "A middle aged Canadian woman. Low husky conversational register, precise and amused."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mei Baird\nOur yard takes a reference from any inspector. I can send one in with your fee.",
+    "line": "Our yard takes a reference from any inspector. I can send one in with your fee.",
+    "speaker": "Mei Baird",
+    "text": "Our yard takes a reference from any inspector. I can send one in with your fee.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Mei Baird",
+      "slot": 2168797293,
+      "direction": "A middle aged Canadian woman. Low husky conversational register, precise and amused."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mei Baird\nThey know your call sign now. They’ll still want a look at your cables.",
+    "line": "They know your call sign now. They’ll still want a look at your cables.",
+    "speaker": "Mei Baird",
+    "text": "They know your call sign now. They’ll still want a look at your cables.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 0.94,
+      "id": "Mei Baird",
+      "slot": 2168797293,
+      "direction": "A middle aged Canadian woman. Low husky conversational register, precise and amused."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Orin Dey\nI take water out and bring the empties home. Some days the empties make more noise than the engines.",
+    "line": "I take water out and bring the empties home. Some days the empties make more noise than the engines.",
+    "speaker": "Orin Dey",
+    "text": "I take water out and bring the empties home. Some days the empties make more noise than the engines.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Orin Dey",
+      "slot": 1447937600,
+      "direction": "Man in his early thirties, gentle Irish tenor. Calm and slightly sleepy after a long haul."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Orin Dey\nI turned the empties upside down. Half a bath in the bottom of my hold.",
+    "line": "I turned the empties upside down. Half a bath in the bottom of my hold.",
+    "speaker": "Orin Dey",
+    "text": "I turned the empties upside down. Half a bath in the bottom of my hold.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Orin Dey",
+      "slot": 1447937600,
+      "direction": "Man in his early thirties, gentle Irish tenor. Calm and slightly sleepy after a long haul."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Orin Dey\nOver at Cedar you can watch the water go straight from the freight tanks into the cooling loop.",
+    "line": "Over at Cedar you can watch the water go straight from the freight tanks into the cooling loop.",
+    "speaker": "Orin Dey",
+    "text": "Over at Cedar you can watch the water go straight from the freight tanks into the cooling loop.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Orin Dey",
+      "slot": 1447937600,
+      "direction": "Man in his early thirties, gentle Irish tenor. Calm and slightly sleepy after a long haul."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Orin Dey\nI keep a copy of the prices at Cedar Anchor. Want to see what the motor shop buys?",
+    "line": "I keep a copy of the prices at Cedar Anchor. Want to see what the motor shop buys?",
+    "speaker": "Orin Dey",
+    "text": "I keep a copy of the prices at Cedar Anchor. Want to see what the motor shop buys?",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Orin Dey",
+      "slot": 1447937600,
+      "direction": "Man in his early thirties, gentle Irish tenor. Calm and slightly sleepy after a long haul."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Orin Dey\nKeep that one. I’ll get another from the drivers.",
+    "line": "Keep that one. I’ll get another from the drivers.",
+    "speaker": "Orin Dey",
+    "text": "Keep that one. I’ll get another from the drivers.",
+    "profile": {
+      "names": [
+        "Moira"
+      ],
+      "rate": 1,
+      "pitch": 1.04,
+      "id": "Orin Dey",
+      "slot": 1447937600,
+      "direction": "Man in his early thirties, gentle Irish tenor. Calm and slightly sleepy after a long haul."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Suli Kern\nI’ve got a wedding cake in the cold store and two people with the same claim number.",
+    "line": "I’ve got a wedding cake in the cold store and two people with the same claim number.",
+    "speaker": "Suli Kern",
+    "text": "I’ve got a wedding cake in the cold store and two people with the same claim number.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Suli Kern",
+      "slot": 2454579511,
+      "direction": "Young adult woman. Light American accent, clear and buoyant with a barely suppressed laugh."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Suli Kern\nThey were marrying each other. I had to give them both a slice.",
+    "line": "They were marrying each other. I had to give them both a slice.",
+    "speaker": "Suli Kern",
+    "text": "They were marrying each other. I had to give them both a slice.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Suli Kern",
+      "slot": 2454579511,
+      "direction": "Young adult woman. Light American accent, clear and buoyant with a barely suppressed laugh."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Suli Kern\nThe last cake went out on a passenger tug. They had to buy a seat for it.",
+    "line": "The last cake went out on a passenger tug. They had to buy a seat for it.",
+    "speaker": "Suli Kern",
+    "text": "The last cake went out on a passenger tug. They had to buy a seat for it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Suli Kern",
+      "slot": 2454579511,
+      "direction": "Young adult woman. Light American accent, clear and buoyant with a barely suppressed laugh."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Suli Kern\nI’ve got the rates for Verdant Reach. I marked the goods they can take cold.",
+    "line": "I’ve got the rates for Verdant Reach. I marked the goods they can take cold.",
+    "speaker": "Suli Kern",
+    "text": "I’ve got the rates for Verdant Reach. I marked the goods they can take cold.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Suli Kern",
+      "slot": 2454579511,
+      "direction": "Young adult woman. Light American accent, clear and buoyant with a barely suppressed laugh."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Suli Kern\nThe red pencil smudges. Wait a moment before you fold it.",
+    "line": "The red pencil smudges. Wait a moment before you fold it.",
+    "speaker": "Suli Kern",
+    "text": "The red pencil smudges. Wait a moment before you fold it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.015,
+      "pitch": 1.08,
+      "id": "Suli Kern",
+      "slot": 2454579511,
+      "direction": "Young adult woman. Light American accent, clear and buoyant with a barely suppressed laugh."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nCome up and have a look. If you stand just here, you can see the whole run of the cable.",
+    "line": "Come up and have a look. If you stand just here, you can see the whole run of the cable.",
+    "speaker": "Pia Rill",
+    "text": "Come up and have a look. If you stand just here, you can see the whole run of the cable.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nHands off the little blue lever. It rings the bell in the canteen.",
+    "line": "Hands off the little blue lever. It rings the bell in the canteen.",
+    "speaker": "Pia Rill",
+    "text": "Hands off the little blue lever. It rings the bell in the canteen.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nI’ve moved the lesson indoors till you give us the all clear.",
+    "line": "I’ve moved the lesson indoors till you give us the all clear.",
+    "speaker": "Pia Rill",
+    "text": "I’ve moved the lesson indoors till you give us the all clear.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nYou got the line open in time. I let the youngest one bring your bags in.",
+    "line": "You got the line open in time. I let the youngest one bring your bags in.",
+    "speaker": "Pia Rill",
+    "text": "You got the line open in time. I let the youngest one bring your bags in.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nCome inside. There’s no sense both of us watching that red lamp.",
+    "line": "Come inside. There’s no sense both of us watching that red lamp.",
+    "speaker": "Pia Rill",
+    "text": "Come inside. There’s no sense both of us watching that red lamp.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nI had to let the next shift go. A call would have helped.",
+    "line": "I had to let the next shift go. A call would have helped.",
+    "speaker": "Pia Rill",
+    "text": "I had to let the next shift go. A call would have helped.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mo Rill\nMy daughter can put a pallet through that hatch with an inch to spare. I’m the examiner. They took one look at our surnames and sent the form back.",
+    "line": "My daughter can put a pallet through that hatch with an inch to spare. I’m the examiner. They took one look at our surnames and sent the form back.",
+    "speaker": "Mo Rill",
+    "text": "My daughter can put a pallet through that hatch with an inch to spare. I’m the examiner. They took one look at our surnames and sent the form back.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Mo Rill",
+      "slot": 2828242357,
+      "direction": "A retired dock examiner in his early sixties. A weathered, quiet Welsh bass with a soft laugh. Patient and proud of his daughter."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mo Rill\nI can sign for what came off the ship. For what Pia put on, we need somebody at the other end. Uli used to examine me. He’ll do it.",
+    "line": "I can sign for what came off the ship. For what Pia put on, we need somebody at the other end. Uli used to examine me. He’ll do it.",
+    "speaker": "Mo Rill",
+    "text": "I can sign for what came off the ship. For what Pia put on, we need somebody at the other end. Uli used to examine me. He’ll do it.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Mo Rill",
+      "slot": 2828242357,
+      "direction": "A retired dock examiner in his early sixties. A weathered, quiet Welsh bass with a soft laugh. Patient and proud of his daughter."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mo Rill\nYou’ll get her on the hoist phone. Give it a minute. She has to take her gloves off to press the little button.",
+    "line": "You’ll get her on the hoist phone. Give it a minute. She has to take her gloves off to press the little button.",
+    "speaker": "Mo Rill",
+    "text": "You’ll get her on the hoist phone. Give it a minute. She has to take her gloves off to press the little button.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Mo Rill",
+      "slot": 2828242357,
+      "direction": "A retired dock examiner in his early sixties. A weathered, quiet Welsh bass with a soft laugh. Patient and proud of his daughter."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mo Rill\nShe brought her things up to my office. I went down for a coffee. When I got back my desk was facing the window. I’ve wanted it there for years.",
+    "line": "She brought her things up to my office. I went down for a coffee. When I got back my desk was facing the window. I’ve wanted it there for years.",
+    "speaker": "Mo Rill",
+    "text": "She brought her things up to my office. I went down for a coffee. When I got back my desk was facing the window. I’ve wanted it there for years.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Mo Rill",
+      "slot": 2828242357,
+      "direction": "A retired dock examiner in his early sixties. A weathered, quiet Welsh bass with a soft laugh. Patient and proud of his daughter."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Mo Rill\nShe rang from the spindle shop to ask how to turn on the heat. I let her look for the switch for a bit before I told her to start a lathe.",
+    "line": "She rang from the spindle shop to ask how to turn on the heat. I let her look for the switch for a bit before I told her to start a lathe.",
+    "speaker": "Mo Rill",
+    "text": "She rang from the spindle shop to ask how to turn on the heat. I let her look for the switch for a bit before I told her to start a lathe.",
+    "profile": {
+      "names": [
+        "Karen"
+      ],
+      "rate": 1.03,
+      "pitch": 1.08,
+      "id": "Mo Rill",
+      "slot": 2828242357,
+      "direction": "A retired dock examiner in his early sixties. A weathered, quiet Welsh bass with a soft laugh. Patient and proud of his daughter."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nI was fourteen when Dad let me run the empty hook. The first thing I picked up was his hat. I could hear him laughing all the way up the shaft.",
+    "line": "I was fourteen when Dad let me run the empty hook. The first thing I picked up was his hat. I could hear him laughing all the way up the shaft.",
+    "speaker": "Pia Rill",
+    "text": "I was fourteen when Dad let me run the empty hook. The first thing I picked up was his hat. I could hear him laughing all the way up the shaft.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nHere I’d get the high lift and a class of six on Fridays. I’ve been saving my mistakes in a little book. Enough in there to keep them busy till winter.",
+    "line": "Here I’d get the high lift and a class of six on Fridays. I’ve been saving my mistakes in a little book. Enough in there to keep them busy till winter.",
+    "speaker": "Pia Rill",
+    "text": "Here I’d get the high lift and a class of six on Fridays. I’ve been saving my mistakes in a little book. Enough in there to keep them busy till winter.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nAt Cedar I’d have to catch the pallet off a moving tug. Uli says I’d hate it for about a week. I keep dreaming about the second week.",
+    "line": "At Cedar I’d have to catch the pallet off a moving tug. Uli says I’d hate it for about a week. I keep dreaming about the second week.",
+    "speaker": "Pia Rill",
+    "text": "At Cedar I’d have to catch the pallet off a moving tug. Uli says I’d hate it for about a week. I keep dreaming about the second week.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nOne of the six has already got my hat. I told her I’d pass her if she could put it back.",
+    "line": "One of the six has already got my hat. I told her I’d pass her if she could put it back.",
+    "speaker": "Pia Rill",
+    "text": "One of the six has already got my hat. I told her I’d pass her if she could put it back.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Pia Rill\nI missed the first pallet by a whole arm’s length. The tug came round again. The pilot held his coffee up to the glass and waited till I caught it.",
+    "line": "I missed the first pallet by a whole arm’s length. The tug came round again. The pilot held his coffee up to the glass and waited till I caught it.",
+    "speaker": "Pia Rill",
+    "text": "I missed the first pallet by a whole arm’s length. The tug came round again. The pilot held his coffee up to the glass and waited till I caught it.",
+    "profile": {
+      "names": [
+        "Rishi"
+      ],
+      "rate": 1.045,
+      "pitch": 1,
+      "id": "Pia Rill",
+      "slot": 3493606863,
+      "direction": "A young Welsh woman, a clear lilting mezzo with a slight catch when she laughs. A confident operator with a private worry about leaving home."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Uli Sorn\nThe ship came in loaded and left loaded. She only ran the hook for one of those jobs. Which load am I signing for?",
+    "line": "The ship came in loaded and left loaded. She only ran the hook for one of those jobs. Which load am I signing for?",
+    "speaker": "Uli Sorn",
+    "text": "The ship came in loaded and left loaded. She only ran the hook for one of those jobs. Which load am I signing for?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Uli Sorn\nThat one came off at Silver Landing. I need the count we took off here. She’s been waiting quite long enough. Try again.",
+    "line": "That one came off at Silver Landing. I need the count we took off here. She’s been waiting quite long enough. Try again.",
+    "speaker": "Uli Sorn",
+    "text": "That one came off at Silver Landing. I need the count we took off here. She’s been waiting quite long enough. Try again.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Uli Sorn\nThat’s my mark on the bottom. She’s passed. They’ll pay her fare to either post. You’ve seen both yards. Where would you send a good pair of hands?",
+    "line": "That’s my mark on the bottom. She’s passed. They’ll pay her fare to either post. You’ve seen both yards. Where would you send a good pair of hands?",
+    "speaker": "Uli Sorn",
+    "text": "That’s my mark on the bottom. She’s passed. They’ll pay her fare to either post. You’ve seen both yards. Where would you send a good pair of hands?",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Uli Sorn\nI’ll send her my old chalks. When you see her, ask her to leave a little space on the board for the quiet ones.",
+    "line": "I’ll send her my old chalks. When you see her, ask her to leave a little space on the board for the quiet ones.",
+    "speaker": "Uli Sorn",
+    "text": "I’ll send her my old chalks. When you see her, ask her to leave a little space on the board for the quiet ones.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "lift-test"
+  },
+  {
+    "key": "Uli Sorn\nI’d best clear her a locker. There’s one with a pair of boots still in it. I’ll take them home tonight.",
+    "line": "I’d best clear her a locker. There’s one with a pair of boots still in it. I’ll take them home tonight.",
+    "speaker": "Uli Sorn",
+    "text": "I’d best clear her a locker. There’s one with a pair of boots still in it. I’ll take them home tonight.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.015,
+      "pitch": 0.96,
+      "id": "Uli Sorn",
+      "slot": 2214336646,
+      "direction": "A man in his late forties. Resonant baritone with a mild West Country English accent. An engineer at his workbench. Conversational and matter of fact, softening when he remembers his sister."
+    },
+    "scene": "lift-test"
+  },
+  {
     "key": "Nessa Brel\nIf you want tea, wait for the express. I run the kettle off the steam line under platform three.",
     "line": "If you want tea, wait for the express. I run the kettle off the steam line under platform three.",
     "speaker": "Nessa Brel",

@@ -80,6 +80,7 @@ function residentRoomAt(system,port){
  if(system==='Omicron Theta'&&port==='Freeport 9')return quietResidentRoom;
  if(system==='Galileo'&&port==='Padua Base')return tankRoom;
  if(system==='Kepler'&&port==='Ames Research Station')return spindleRoom;
+ if(system==='Shikoku'&&port===liftRoom.port)return liftRoom;
  if(system==='Cortez'&&port==='Curacao')return anchorRoom;
  if(system==='Colorado'&&port==='Pueblo Station')return verdantRoom;
  if(system==='Colorado'&&port==='Denver')return bellowsRoom;
@@ -187,11 +188,12 @@ function quietEnterRoom(tab){
    const key=visit.key+'/room/'+(++visit.entries),roll=seeded(key);
    const reserved=room===hearthResidentRoom?hearthReservedPlaces():[];
    const seats=Object.keys(room.seats).filter(seat=>seat!=='counter'&&!reserved.includes(seat));
+   const onLift=liftShift(room),crew=onLift?[...room.people,liftOperator]:room.people;
    let pools=room.weights.map(([faction,weight])=>({
-    weight,people:room.people.filter((person,index)=>index>0&&person.faction===faction)
+    weight,people:crew.filter((person,index)=>index>0&&person.faction===faction)
    }));
    visit.regulars=[];
-   const waiting=room===bellowsRoom&&visit.entries===1&&platformGuest();
+   const waiting=onLift&&!p.liftBook.met?liftOperator.id:room===bellowsRoom&&visit.entries===1&&platformGuest();
    for(let i=0;i<room.density-1&&seats.length&&pools.length;i++){
     const guest=i===0&&waiting&&room.byId.get(waiting);
     const group=guest?pools.find(g=>g.people.includes(guest)):quietDraw(pools,g=>g.weight,roll);
@@ -269,6 +271,7 @@ function quietTalk(resident){
   const offers=memory.introductions??=[];
   if(!offers.includes(offer.faction))offers.push(offer.faction);
  }
+ if(person===liftOperator)liftWitness(person);
  if(residentRoom()===verdantRoom)supperVisit(person);
  if(residentRoom()===laundryRoom&&person.id==='hettie'&&['ears','receipt'].includes(laundryStage()))p.wardPost.shown=true;
  if(residentRoom()===scholarRoom&&person.id==='denby'){

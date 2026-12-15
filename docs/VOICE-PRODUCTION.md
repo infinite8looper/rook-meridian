@@ -1,5 +1,9 @@
 # Voice production
 
+## A lift of her own
+
+The `lift-test` scene has 52 new catalogue entries. Keep Uli Sorn’s existing direction. Check the changing speakers at the hoist phone and give Pia the same voice at both posts. Mo’s two replies should sound like he has had time to miss his daughter or to start sharing an office. The lines still need recordings.
+
 ## The second part
 
 Listen to [Nessa at the kettle](voice-auditions/second-part/nessa-brel.mp3) and [Leda making a berth](voice-auditions/second-part/leda-vale.mp3). The first takes are distinct. Nessa’s lower, measured delivery leaves a breath before “wait for the express”. Leda speaks quickly and quietly, then leaves room for each of the last two gestures. Both passed a listening check and an independent offline transcription. The regional accents are faint in both. Keep these as comparison samples when casting the group. The MP3s and adjacent JSON files are audition material only.
@@ -8,7 +12,7 @@ Listen to [Nessa at the kettle](voice-auditions/second-part/nessa-brel.mp3) and 
 
 Pell’s first audition (seed 1741768311) delivered every word, but the high, bright read was far from the clerk’s intended register. Keep it out of the voice bank. [Pell’s second take](voice-auditions/second-part/pell-dain.mp3) uses a lower, matter-of-fact reading with a dry pause before the breakfast orders. It passed listening and offline transcription. The Midlands accent remains light.
 
-Ora’s first take has a long pause and an unclear “darn”. The warmer take (seed 412509) adds syllables before “these little holes”. Listening and offline transcription both caught the false start. Leave both out of the bank and try a clean pickup with the warmth of the second sentence.
+Ora’s first take has a long pause and an unclear “darn”. The warmer take (seed 412509) adds syllables before “these little holes”. Listening and offline transcription both caught the false start. The pickup (seed 864157, 6.32 seconds) got the words and Talla’s name right. It leaves a long pause and rises into a question at the end. The voice also sounds too masculine for the intended part. Keep all three out of the bank. Try a warmer read with a level, unhurried ending.
 
 The `return-half` scene adds seven lines for Ora, Dora and Pell. Use the same speaker references as the platform. Replay Ora’s testimony in her own voice when Rook returns to the issuer’s offer. Check both the filing and verdict responses. The `second-seat` scene has 46 entries for Rook, Nessa, Kit, Ora and two passenger roles. The warrant supplies the name on the radio. Keep the same passenger performance through the initial hail, the conversation in the second seat and the transfer to the other ship. The passenger roles are scripted and await casting. Until recording and review, play these scenes using the text.
 

@@ -66,6 +66,7 @@ function pilotAddresses(){
    const note=memory.introduced===false?'They wouldn’t talk to me.':
     id===haroSeat&&p.hearthPost?.card?.delivered?'He brought the sorting lamp from Hearth. '+postcardNote(p.hearthPost.card):
     room===quietResidentRoom&&person===quietResidents[0]&&p.lastOrders?orderNotes():
+    (person===liftOperator||room===liftRoom&&id==='mo')&&p.liftBook?liftNote():
     room===yardBellRoom&&id==='arlen'&&p.yardBells?yardBellNote():
     room===laundryRoom&&id==='hettie'&&laundryOpen()?laundryNote():
     room===quayRoom&&id==='wynn'&&quayNote()?quayNote():

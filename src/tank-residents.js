@@ -271,11 +271,11 @@ function anchorAside(person){
  // the unrelated tap controls. Both conversations remain available.
  const surveyFirst=person.id==='uli'&&winterOrder()?.scans===7;
  const player=cylinderBody(person);
- return coatBody(person)+blackoutBody(person)+(player&&cylinderState()?player+winter:(surveyFirst?winter+knocks:knocks+winter)+player);
+ return liftAside(person)+coatBody(person)+blackoutBody(person)+(player&&cylinderState()?player+winter:(surveyFirst?winter+knocks:knocks+winter)+player);
 }
 function anchorSpeech(person){
  if(!quietCanTalk(person))return [];
- const lines=[],knocks=knockSpeech(person);
+ const lines=liftSpeech(person),knocks=knockSpeech(person);
  const player=cylinderBody(person,lines);
  if(player&&cylinderState())return lines;
  winterBody(person,lines);

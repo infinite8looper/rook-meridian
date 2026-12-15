@@ -4,6 +4,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] Fly [A lift of her own](BROWSER-QA.md#a-lift-of-her-own) through both postings. Test replacement ships, a wrong tally, one payment and Pia’s first shift.
+- [ ] Check the launch queue, cancellation, witness book, scan and join buttons and both conversations on a landscape phone. Review the new lines before recording.
+
 - [x] Fly [The second seat](BROWSER-QA.md#the-second-seat) from both warrants. Reload during transfer and collection. Verify both contracts and both of Ora’s replies.
 - [ ] Inspect the transfer capsule and beam from both cameras, the case and its release, the two contract buttons and passenger questions on a landscape phone. Cast and record the passenger dialogue.
 - [x] Track inbound and outbound ships through the queue and cockpit handoff at [Verdant Reach](BROWSER-QA.md#verdant-reach-departures). Check the leading hull through the painted aperture and test for repeated positions at speed.

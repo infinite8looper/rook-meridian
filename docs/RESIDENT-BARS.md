@@ -1,5 +1,11 @@
 # Station bar residents
 
+## Silver Landing canteen
+
+Mo Rill tends the counter. Three regulars rotate among the other seats. Iri Tan offers Guild jobs. Cal Moss and Mei Baird handle introductions. Orin Dey sells a Cedar Anchor market report. Suli Kern knows what went missing from the cold store. Public work and rounds remain available.
+
+[A lift of her own](BROWSER-QA.md#a-lift-of-her-own) gives Mo a reason to ask a pilot for help. His daughter Pia needs an independent examiner. Look for Mo on the concourse or at the counter. Once the book holds both signatures, look for Uli at Cedar Anchor. On the first later landing at the recommended port, Pia has a seat until you meet her on speaking terms. After that she rotates like the other regulars. Her personal offers use the same Guild standing and job history as other residents.
+
 ## Under the platforms at Quiet Reach
 
 [The return half](BROWSER-QA.md#the-return-half) is an optional way through a live prisoner recovery offered by Dora or Pell. Ora Linn trusts pilots on neutral or better terms with Universal Shipping. Her stub belongs to the posting on the table. Leaving for the market before signing loses it. After signing, it travels with the job. The departure record supplies three possible receipts. Only one agrees with both details. The pilot will hear one proposal and still needs a safe ride home. The issuer takes a seat on the first shift after delivery and again after the hearing. The first filed case with a recoverable hull stays in the register. An older save without a hull can take a new case after the hearing closes. A return without Ora’s evidence pays normally and creates no hearing entry.
