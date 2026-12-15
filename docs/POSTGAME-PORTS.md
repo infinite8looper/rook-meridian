@@ -14,6 +14,12 @@ After booking, Miri offers a [second job](BROWSER-QA.md#fridays-pay) if you have
 
 The two jobs pay separately. Launch straight away to skip the case. If you beat Iven to Juniper Reach, the concourse board follows his progress from gate clearance to unloading.
 
+### A second chance at the gate
+
+Hail Iven to learn how a chair fits into the cargo manifest. Try again when the ship is underway. He remembers the calls when you meet him at Kit’s counter.
+
+At the assembly point, Iven compares a timed repair with the cost of taking the shuttle around the sheds. If waiting is quicker he holds the ship clear of the doors. A pilot in formation can ask him to divert. If you lose contact after departure, [arrange to meet at the Meridian gate](BROWSER-QA.md#windfall-at-the-gate) through Pilot log. Iven waits off the approach for one minute. Once in range, join formation and close up. If you miss him, take the gate yourself and follow the freight slip.
+
 ## Aster freight
 
 In independent flight, join a transport leaving Aster for Silver Landing or Verdant Reach. On arrival you can dock and trade part of its delivery, or wait outside to fly back with it. The receiving desk offers goods the station does not normally sell. The quantity comes from the ship’s actual hold and stays available through Continue until you launch. Regular stock keeps its usual prices and availability.

@@ -4,6 +4,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] Fly [Windfall at the gate](BROWSER-QA.md#windfall-at-the-gate) through a timed repair, a requested diversion, a rendezvous and a missed clearance. Check the two recorded hail paths, give up the slot on an early jump and bring the case and tag home on each full flight.
+- [ ] Review the one-minute timer and Iven’s spoken response from the cockpit. At the shortest landscape height, check that Hail, Scan, Join and the diversion button are reachable. Confirm independent travel after a missed gate on a phone.
 - [x] Finish [Friday’s pay](BROWSER-QA.md#fridays-pay) alongside Windfall, reload during the crossing and return Miri’s tag. Fly ahead on a second run and wait for the delivery from inside Juniper Reach.
 - [ ] Check the loading tender, rendezvous, relay course, live arrivals board and all three payroll entries by touch. Verify that going to the bar and back keeps the same inbound ship and that the signed slip appears without relaunching.
 - [x] Fly [The spare chair](BROWSER-QA.md#the-spare-chair) from Verdant Reach to Juniper Reach and back. Check an early arrival, a long absence, an incorrect slip, both outcomes and the single payment after Continue.

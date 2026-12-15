@@ -55,6 +55,7 @@ function freightCorrespondence(entry){
  return '<h3>Five Bells correspondence</h3>'+rows.join('')+(story.fix&&!knowsFiveBells()?'<p>The intersection is marked on my local chart.</p>':'');
 }
 function hailFreightCrew(e){
+ if(e.chairRun)return hailWindfall(e);
  const role=e.freightCrew,crew=freightCrews[role];if(!crew)return false;
  if(isHostile(e)){say(crew.hostile,crew.speaker,1);return true}
  const story=p.claimStory??={},record=(story[role]??={}),found=knowsFiveBells();

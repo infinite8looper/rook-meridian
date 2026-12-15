@@ -18,6 +18,96 @@ function sailing(){
  return run;
 }
 
+function delayedLaunch(){
+ const run=sailing();
+ assert.ok(run(`release();
+  const main=escortLaneKey(chairDeparturePlan(wind(),origin(),gate()).entry);
+  const ring=()=>escortRing(main),stepOut=()=>musterAsterReturn(wind(),.05);
+  for(let i=0;i<500&&!(wind().musterTime>3);i++)stepOut();
+  flight.pos=V.add(wind().pos,[0,0,-150]);maneuver('formation',wind());
+  damageLane(getE(ring().mate),180);
+  for(let i=0;i<90;i++)stepOut();
+  !wind().formedUp&&chairHold(wind()).delay===30&&chairLog().includes('chair:divert')`));
+ return run;
+}
+
+test('A repair on the far ring holds the booked flight at muster and reopens the direct route',()=>{
+ const run=delayedLaunch();
+ assert.ok(run(`const here=wind().pos.slice(),eta=chairDepartureTime(wind());
+  simTime+=12;reload();stepOut();
+  dist(wind().pos,here)<.1&&Math.abs(chairHold(wind()).delay-18)<.01&&
+  Math.abs(eta-chairDepartureTime(wind())-12)<.01&&chairFlightOrders()[0].includes('18 s')`));
+ assert.ok(run(`simTime+=18.1;updateLaneRepairs();stepOut();reload();
+  !p.chairRun.held&&wind().formedUp&&wind().routeLane===ring().id&&!chairLog().includes('chair:divert')`));
+});
+
+test('Only a pilot flying with Iven can ask him to take the shuttle while the main line is down',()=>{
+ const run=delayedLaunch();
+ assert.ok(run(`manualFlight(false);openPage('log');order('divert');
+  !wind().formedUp&&!ui.innerHTML.includes('chair:divert')`));
+ assert.ok(run(`order('join');openPage('log');order('divert');reload();
+  wind().formedUp&&flight.auto===wind().id&&!p.chairRun.held&&laneOffline(ring())&&
+  getE(wind().routeLane).laneRoute==='Pueblo Station → Denver'`));
+});
+
+test('A new closure with no useful repair estimate releases the waiting transport',()=>{
+ const run=delayedLaunch();
+ assert.ok(run(`getE(ring().mate).convoyJammed=true;stepOut();
+  wind().formedUp&&!p.chairRun.held&&wind().routeLane!==ring().id`));
+});
+
+function gateBooking(){
+ const run=sailing();
+ assert.ok(run(`release();wind().formedUp=true;
+  const near=()=>V.add(gate().pos,[0,0,-1060]);
+  wind().pos=near();wind().vel=[0,0,0];
+  const wait=()=>flyAsterDelivery(wind(),.05);
+  openPage('log');!sensorVisible(wind())&&!ui.innerHTML.includes('chair:join')&&ui.innerHTML.includes('chair:gate')`));
+ assert.ok(run(`order('gate');reload();flight.localCourse.destination===gate().id&&!flight.localCourse.requestDock&&
+  p.chairRun.gateCall==='coming'&&!sensorVisible(wind())`));
+ assert.ok(run(`manualFlight(false);for(let i=0;i<520&&p.chairRun.gateCall==='coming';i++)wait();
+  const heldAt=wind().pos.slice(),seconds=p.chairRun.waitLeft;reload();
+  seconds>59&&seconds===p.chairRun.waitLeft&&dist(wind().pos,heldAt)<.1&&
+  dist(asterReturnFace(wind(),gate()).fix,heldAt)>380&&!wind().returnMouth`));
+ return run;
+}
+
+test('A requested rendezvous keeps the gate clear until Rook physically rejoins',()=>{
+ const run=gateBooking();
+ assert.ok(run(`flight.pos=V.add(wind().pos,[0,0,-900]);openPage('log');order('join');wait();
+  flight.auto===wind().id&&p.chairRun.gateCall==='waiting'&&!wind().returnMouth`));
+ assert.ok(run(`flight.pos=V.add(wind().pos,[0,0,-110]);wait();reload();
+  p.chairRun.gateCall==='met'&&!p.chairRun.waitPoint&&!!wind().returnMouth&&flight.auto===wind().id`));
+});
+
+test('The gate slot expires once, with no involuntary jump or fresh reservation on Continue',()=>{
+ const run=gateBooking();
+ assert.ok(run(`for(let i=0;i<600;i++)wait();
+  openPage('log');order('gate');p.chairRun.waitLeft<31&&p.chairRun.waitLeft>29`));
+ assert.ok(run(`manualFlight(false);reload();for(let i=0;i<1400&&wind();i++)wait();
+  reload();!wind()&&p.chairRun.gateCall==='missed'&&!transit&&!flight.auto&&
+  p.asterDispatches.filter(t=>t.ship.chairRun).length===1&&chairFix()===gate()`));
+});
+
+test('Leaving through the gate releases the waiting slot and keeps one delivery',()=>{
+ const run=gateBooking();
+ assert.ok(run(`transitStart(gate());while(transit)nextStage();reload();
+  p.chairRun.gateCall==='left'&&!p.chairRun.waitPoint&&chairTrace()==='Colorado'`));
+ assert.ok(run(`dockAt(desk());for(let i=0;i<3000&&p.chairRun.phase==='flight';i++)updatePortDeparture(.05);
+  reload();p.chairRun.phase==='signed'&&!wind()&&!chairTrace()&&p.chairRun.received===p.chairRun.count`));
+});
+
+test('Iven answers the actual hail control and the log, remembers the calls and uses recorded lines',()=>{
+ const run=sailing();
+ assert.ok(run(`release();flight.pos=V.add(wind().pos,[0,0,-150]);focusId=wind().id;keyFlight('KeyP',{});
+  radio.speaker==='Iven Kett'&&radio.line===verdantRoom.lines.copper&&p.chairRun.drums&&
+  p.transmissions.some((_,i)=>recorderEntry(i)?.[1]===radio.line)`));
+ assert.ok(run(`wind().formedUp=true;reload();openPage('log');order('hail');
+  radio.line===verdantRoom.lines.letters&&p.chairRun.mail&&p.transmissions.some((_,i)=>recorderEntry(i)?.[1]===radio.line)`));
+ assert.ok(run(`dockAt(origin());p.chairRun.phase='done';p.chairRun.choice='window';reload();
+  chairLetter(p.chairRun).includes('copper wire')&&chairAside(verdantRoom.byId.get('iven')).includes('writing desk')`));
+});
+
 test('Windfall uses the booked hold, survives both gate tunnels and signs while Rook waits inside',()=>{
  const run=sailing();
  assert.ok(run(`release();reload();const mark=p.chairRun.birth;

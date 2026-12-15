@@ -407,15 +407,8 @@ function musterAsterReturn(e,dt){
   return true;
  }
  e.vel=[0,0,0];e.musterTime=(e.musterTime||0)+dt;
- if(e.chairRun&&e.musterTime<35&&flight.auto!==e.id)return true;
- if(e.chairRun&&e.musterTime>=6){
-  closeChairRendezvous();
-  // Taking the local shuttle lane first would send the long carrier
-  // around the station and across the incoming queue to save a short hop.
-  const gate=asterTradeGate(e);
-  const entry=chairLane(port,gate);
-  if(entry)e.routeLane=entry.id;
- }
+ if(e.chairRun&&e.musterTime<35&&flight.auto!==e.id&&!p.chairRun.held)return true;
+ if(e.chairRun&&e.musterTime>=6&&!clearChairMuster(e,port))return true;
  const members=world.filter(q=>q.deliveryPort===e.deliveryPort&&q.asterGroup===e.asterGroup&&!q.dead&&!q.formedUp);
  if(e.musterTime>55||members.every(q=>q.musterTime>=6))for(const member of members){
   if(member.musterTime)member.formedUp=true;
@@ -451,6 +444,7 @@ function flyAsterDelivery(e,dt){
  if(musterAsterReturn(e,dt))return;
  const lead=asterTradeLeader(e),port=asterTradeGate(e);
  if(e.backhaul&&(e.returnMouth||dist(e.pos,port.pos)<1100)){
+  if(e.chairRun&&waitAtChairGate(e,port,dt))return;
   enterAsterReturnGate(e,port,dt);
   return;
  }

@@ -5,9 +5,14 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 
-const [input,folder,option]=process.argv.slice(2);
-const payroll=option==='--payroll',ahead=option==='--ahead';
-assert.ok(!option||payroll||ahead,'Choose --payroll or --ahead');
+const [input,folder,...options]=process.argv.slice(2);
+const payroll=options.includes('--payroll'),ahead=options.includes('--ahead');
+const divert=options.includes('--divert'),repair=options.includes('--repair');
+const miss=options.includes('--miss'),catchup=options.includes('--catch-up')||miss;
+assert.ok(options.every(option=>['--payroll','--ahead','--repair','--divert','--catch-up','--miss'].includes(option))&&
+ (!miss||payroll&&!options.includes('--catch-up'))&&
+ !(ahead&&payroll)&&[ahead,repair,divert,catchup].filter(Boolean).length<=1,
+ 'Use --ahead alone, or combine --payroll with one of --repair, --divert, --catch-up or --miss');
 assert.ok(input&&folder,'Supply a Verdant Reach pilot and a fresh output directory');
 const {pilot}=JSON.parse(readFileSync(input,'utf8'));
 mkdirSync(folder,{recursive:true});
@@ -85,8 +90,48 @@ if(ahead){
 }else{
  flyUntil('!!chairShip()&&!chairShip().npcPort&&canScanShip(chairShip())',100);
  record('join');
+ if(catchup)assert.ok(tick("openPage('log');doAction('chair:hail');mode==='flight'&&p.chairRun.drums&&radio.speaker==='Iven Kett'"));
  assert.ok(tick("openPage('log');doAction('chair:scan');doAction('chair:join');mode==='flight'&&flight.auto===chairShip().id&&!!chairShip().scanReport"));
  record('formation');
+ if(catchup){
+  tick('manualFlight(false);flight.throttle=0');
+  flyUntil("chairGateCall(chairShip())==='offer'",100);
+  record('separated');
+  assert.ok(tick("openPage('log');doAction('chair:gate');p.chairRun.gateCall==='coming'&&!flight.localCourse.requestDock"));
+  flyUntil('transit?.lane',100);
+  record('chasing');
+  flyUntil("!transit&&p.chairRun.gateCall==='waiting'&&sensorVisible(chairShip())",160);
+  record('waiting');
+  if(miss){
+   tick('manualFlight(false);flight.throttle=0');
+   flyUntil("!chairShip()",100);
+   record('missed');
+   assert.ok(tick("p.chairRun.gateCall==='missed'&&!flight.auto&&!transit&&chairTrace()==='New York'"));
+   assert.ok(tick("openPage('log');doAction('chair:plot');getE(flight.auto)?.destination==='New York'&&flight.autoMode==='goto'"));
+   flyUntil('!flight.auto',80);
+   tick("maneuver('dock',laneRoutePort('gate:New York'))");
+  }else{
+   tick("openPage('log');doAction('chair:join')");
+   flyUntil("p.chairRun.gateCall==='met'",60);
+   record('rejoined');
+  }
+ }
+ if(repair||divert){
+  // Supply one external fault while the ship is assembling. Leave
+  // launch, repairs, route selection and lane coupling to the game.
+  flyUntil('chairShip()?.musterTime>=4',45);
+  tick("const route=escortLaneKey(chairDeparturePlan(chairShip(),laneRoutePort('Pueblo Station'),asterTradeGate(chairShip())).entry);damageLane(escortRing(route),180)");
+  flyUntil('!!chairHold(chairShip())',6);
+  record('hold');
+  assert.ok(tick("chairLog().includes('chair:divert')&&laneOffline(escortRing(route))"));
+  if(divert){
+   assert.ok(tick("openPage('log');doAction('chair:divert');mode==='flight'&&chairShip().formedUp&&flight.auto===chairShip().id"));
+   record('diversion');
+  }
+  flyUntil("!!transit?.formation",140);
+  assert.equal(tick("escortRing(route)===transit.e"),repair);
+  record(divert?'shuttle':'repaired');
+ }
  flyUntil("p.chairRun.phase==='signed'",390,()=>{
   const stage=tick("transit?.passagePhase||(transit?.formation?p.system==='Colorado'?'outlane':'inlane':null)");
   if(stage)record(stage);
@@ -129,4 +174,5 @@ flyUntil("mode==='station'",300);
 record('tag');
 assert.ok(tick("doAction('chair:hand');p.chairRun.phase==='done'"));
 record('letter');
-for(const stage of ahead?['early','inside','incoming']:['outlane','out','in','inlane'])assert.ok(seen.has(stage),stage);
+const required=ahead?['early','inside','incoming']:miss?['chasing','missed','out','in']:[catchup?'chasing':'outlane','out','in','inlane'];
+for(const stage of required)assert.ok(seen.has(stage),stage);

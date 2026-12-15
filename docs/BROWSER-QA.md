@@ -1,5 +1,27 @@
 # Local browser verification
 
+## Windfall at the gate
+
+[Hail Iven](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=hailing) · [Main lane down](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=redlight) · [Shuttle diversion](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=shuttle) · [Lost contact](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=straggler) · [One minute at the gate](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=slot) · [Missed clearance](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=missed) · [The mail story](http://127.0.0.1:8942/carrier-466/review-landscape.html?start=mailboat)
+
+Choose the highlighted temporary pilot on this Mac. The log pauses the clock. Return to the cockpit to see traffic move.
+
+1. Use **Hail Iven** or target Windfall and press P. Listen for the copper drums. Check Radio recordings in the log, then scan and join. After assembly, call again to hear about a sack of mail. Check the end of Miri’s letter and look for Iven back at Kit’s counter.
+2. Try the fault twice. Wait in formation as the repair count falls, then reload the review and choose **Take the diversion**. The first route should take the long gate lane directly. The second should circle the sheds via the shuttle lane first. Try Continue at the hold and on the shuttle.
+3. At **Lost contact**, choose **Meet at Meridian gate**. It should plot a course without engaging a jump. Windfall should only appear on the scanner once in range. At the gate the one-minute timer starts when Iven reaches his waiting position. Join formation and close the gap. He should resume his approach and lead the crossing.
+4. Let the full minute elapse in flight. Iven should take the gate alone. From **Missed clearance**, plot the gate course and request docking to follow. The manifest, sealed case and freight credit should each survive once.
+
+Use `node scripts/play/spare-chair.mjs <counter.json> <new-directory> --payroll` plus one flag below. Only the two repair tests introduce a staged lane fault. All four use the real flight and docking controllers, skip approach films and save and reload at checkpoints.
+
+| Flag | First leg | Signed at Juniper Reach | Back at Miri’s desk |
+| --- | --- | ---: | ---: |
+| `--repair` | Wait at assembly | 212 s | 613.5 s |
+| `--divert` | Take the shuttle | 232.5 s | 633.5 s |
+| `--catch-up` | Rejoin at the gate | 224.5 s | 626 s |
+| `--miss` | Follow on a separate clearance | 254 s | 680 s |
+
+The December 14 timings are simulated seconds from the Verdant Reach pilot. Test on a phone before signing off touch size, scrolling, cockpit sightlines or voice mixing.
+
 ## Friday’s pay
 
 [Book a courier job](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=friday) · [Loading tender](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=lighter) · [Rendezvous](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=meeting) · [Freight relay](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=freightrelay) · [Merrit’s desk](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=register) · [Miri’s letter](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=letter)

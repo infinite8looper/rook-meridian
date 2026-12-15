@@ -59,102 +59,6 @@ function cancelChairCharge(s,action){
  }
  save();stationPage('dispatch');return false;
 }
-function chairMeeting(e){
- return e?.backhaul&&!e.formedUp&&p.system==='Colorado'&&!p.port&&!transit&&
-  independentPassageFlight()&&flight.auto!==e.id&&!isHostile(e);
-}
-function chairRendezvous(e){
- const port=laneRoutePort(e.deliveryPort),b=berthFrame(port,e);
- // Offset the pilot from the carrier's climb and the occupied launch corridor.
- const pos=mountToWorld([-525,-190,420],b.exit,b.basis,1);
- const mark=world.find(q=>q.chairMark&&!q.dead)||add('waypoint','Windfall rendezvous',pos,{chairMark:true,r:18});
- focusId=mark.id;maneuver('goto',mark);
-}
-function closeChairRendezvous(){
- const mark=world.find(q=>q.chairMark&&!q.dead);
- if(!mark)return;
- if(flight.auto===mark.id)manualFlight(false);
- mark.dead=true;
- if(focusId===mark.id)focusId=objectiveId;
-}
-function chairLane(port,gate){
- const entry=world.find(q=>q.kind==='lane'&&q.laneRoute==='gate:'+gate.destination+' → '+port.name&&!q.laneForward);
- const exit=getE(entry?.mate);
- if(exit&&!laneOffline(entry)&&!laneOffline(exit))return entry;
-}
-// Calculate a timetable while Red Mesa is still loaded. If Rook returns
-// before gate clearance the saved hull resumes its local flight instead.
-function chairDepartureTime(e){
- const gate=asterTradeGate(e),port=laneRoutePort(e.deliveryPort);
- if(!surveyedBuiltGate(gate)||concordGateRestriction(gate))return;
- let pos=e.pos,seconds=0;
- if(!e.formedUp){
-  const ticket=e.npcPort,b=berthFrame(port,e);
-  if(ticket){
-   seconds+=Math.max(0,ticket.duration-ticket.age)+(ticket.phase==='launch'?0:3);
-   pos=b.exit;
-  }
-  const muster=mountToWorld([-340,-180,420],b.exit,b.basis,1);
-  seconds+=dist(pos,muster)/75+Math.max(0,35-(e.musterTime||0));
-  pos=muster;
- }
- if(e.npcLane){
-  seconds+=e.npcLane.duration-e.npcLane.age;
-  pos=e.npcLane.end;
- }else if(!e.returnMouth){
-  const entry=getE(e.routeLane)||(!e.formedUp&&chairLane(port,gate));
-  const route=entry?[entry.id]:npcLanePlan({...e,pos},gate).entries;
-  for(const id of route){
-   const ring=getE(id),exit=getE(ring?.mate);
-   if(!exit||laneOffline(ring)||laneOffline(exit))continue;
-   const lane=npcLaneFromEntry({...e,pos:ring.pos},ring,exit);
-   seconds+=freightLegTime(dist(pos,ring.pos))+lane.duration;
-   pos=lane.end;
-  }
- }
- if(e.returnMouth?.aligned)return seconds+dist(pos,gate.pos)/105;
- const {fix}=asterReturnFace({...e,pos},gate),gap=dist(pos,fix);
- const approach=Math.min(gap,1100);
- return seconds+freightLegTime(gap-approach)+approach/95+dist(fix,gate.pos)/105;
-}
-function advanceChairPassage(){
- const call=p.asterCalls?.find(c=>c.system==='Colorado'&&c.age>=c.chairDeparture);
- if(call){
-  const index=call.ships.findIndex(ship=>ship.chairRun&&ship.hullBirth===p.chairRun.birth);
-  if(index>=0){
-   const [record]=call.ships.splice(index,1);
-   const {berth,backhaul,musterTime,formedUp,returnMouth,next,used,lane,group,...ship}=record;
-   // The hold is loaded when its launch ticket clears.
-   if(berth&&berth.phase!=='launch')ship.cargo={'Gate/Lane Parts':p.chairRun.count};
-   (p.asterDispatches??=[]).push({from:call.system,to:'New York',group,ship,scheduled:true,age:call.age-call.chairDeparture});
-  }
-  delete call.chairDeparture;
-  if(!call.ships.length&&!call.receipt){
-   p.asterCalls=p.asterCalls.filter(c=>c!==call);
-   if(!p.asterCalls.length)delete p.asterCalls;
-  }
- }
- if(p.system!=='New York'||!independentPassageFlight())return;
- const trip=p.asterDispatches?.find(t=>t.ship.chairRun);
- if(!trip||trip.age<gateJumpLaunch+holeJumpOut)return;
- receiveAsterDispatches(null);
- if(!chairShip())return;
- if(mode==='flight')notify('Windfall cleared the Red Mesa gate · Inbound to Juniper Reach');
-}
-// A saved call is the last place the pilot saw Windfall. Only a signed
-// receipt can establish that she has finished unloading.
-function chairTrace(){
- if(p.asterDispatches?.some(t=>t.ship.chairRun))return 'New York';
- return p.asterCalls?.find(c=>c.ships.some(ship=>ship.chairRun))?.system;
-}
-function chairFix(){
- const phase=p.chairRun?.phase;
- if(!phase||phase==='done'||transit)return;
- const inbound=phase==='signed'||phase==='flight'&&((chairShip()?p.system:chairTrace())==='New York'||
-  p.asterCalls?.some(c=>Number.isFinite(c.chairDeparture)));
- if(phase==='flight'&&chairShip()&&!inbound)return;
- return tradeLeadDestination(inbound?{system:'New York',port:'Fort Bush'}:{system:'Colorado',port:'Pueblo Station'});
-}
 function chairSlip(title,body,actions=''){
  return '<article class="section leftcard quay-pair chair-slip"><header><span class="eyebrow">The spare chair · '+title+
   '</span></header><p>'+esc(body)+'</p>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</article>';
@@ -196,9 +100,15 @@ function chairNote(){
  if(s.phase==='home')return 'You earned '+num(s.paid)+' cr. Bring the signed tag back to Miri at Verdant Reach in Red Mesa. She wants to know where the chair ended up.';
  if(s.phase==='done')return chairLetter(s);
  if(!independentPassageFlight())return 'Finish your current assignment to resume tracking Windfall.';
+ const carrier=chairShip(),hold=chairHold(carrier);
+ if(hold)return chairHoldText(hold)+'. “I can wait here. The shuttle line goes right round the sheds. Your call, Rook.” '+
+  (flight.auto===carrier.id&&flight.autoMode==='formation'?'Stay in formation to wait or take the longer route now.':'Join formation to take the diversion together.');
+ const call=chairGateMessage(chairGateCall(carrier));
+ if(call)return call;
+ if(carrier?.backhaul&&carrier.formedUp&&!sensorVisible(carrier))return 'Windfall has the next clearance. Follow Iven through the Meridian gate and look for him at Juniper Reach.';
  if(chairDestination()&&chairShip())return 'Windfall is still inbound. Stay here at Receiving until the clerk posts the three slips.';
  if(p.system==='New York'&&chairShip())return 'Stay with Windfall until it docks. Ask for your own berth at Juniper Reach, then find the matching freight slip on the concourse.';
- if(chairTrace()==='New York')return 'Windfall took the Meridian gate. Meet Iven at Juniper Reach Station.';
+ if(chairTrace()==='New York')return 'Windfall took the Meridian gate. '+(p.system==='Colorado'?'Request docking at the gate to follow him. ':'')+'Meet Iven at Juniper Reach Station.';
  if(!chairShip()){
   const call=p.asterCalls?.find(c=>Number.isFinite(c.chairDeparture));
   if(call)return 'You flew ahead. Windfall is still in Red Mesa. You can wait on the Juniper Reach concourse.';
@@ -218,14 +128,18 @@ function chairAside(person){
  }
  if(!chairOrigin()||s.phase!=='done')return '';
  if(person.id==='miri')return '<p><i>Miri has pinned the signed tag to her scales. For once the line marked “Weight” is blank.'+esc(chairPayNote(s))+'</i></p>';
- if(person.id==='iven')return s.choice==='home'?'<p><i>Iven picks a flake of green paint from his cuff. There’s more of it under his wedding ring.</i></p>':
-  '<p><i>Iven has another photograph. On the far side of the glass a tiny Windfall is coming in to dock.</i></p>';
+ if(person.id==='iven')return (s.choice==='home'?'<p><i>Iven picks a flake of green paint from his cuff. There’s more of it under his wedding ring.</i></p>':
+  '<p><i>Iven has another photograph. On the far side of the glass a tiny Windfall is coming in to dock.</i></p>')+
+  (s.gateCall==='met'?'<p>“I had a whole minute at that gate to eat my lunch. You turned up just as I took the lid off.”</p>':
+   s.gateCall==='missed'?'<p>“I gave it till the last light. There was a mail boat behind me with a week’s worth of letters aboard.”</p>':'')+
+  (s.mail?'<p>“Remember that sack of mail? I found out what he won. A writing desk.”</p>':'');
  return '';
 }
 function chairLetter(s){
  return (s.choice==='window'
   ?'Alec sent Miri a photograph. The chair faces the window, two small boots on the rung. On the back he wrote, “This time he stayed awake for the whole approach.”'
-  :'Miri saved Iven’s place at the supper table. His youngest has drawn a broad green stripe down the chair back so nobody else will sit there.')+chairPayNote(s);
+  :'Miri saved Iven’s place at the supper table. His youngest has drawn a broad green stripe down the chair back so nobody else will sit there.')+
+  (s.drums?' Rook, Iven says you know about the drums. Look under the seat next time. All those little circles are the ends of copper wire.':'')+chairPayNote(s);
 }
 function chairLog(){
  const s=p.chairRun;
@@ -236,11 +150,15 @@ function chairLog(){
  const dest=chairFix();
  let orders=dest?button('Chart · '+DisplayNames.text(dest.name),'chair:locate','act'):'';
  if(chairMeeting(e)&&(e.npcPort||!canScanShip(e)))orders+=button('Fly to rendezvous','chair:meet');
+ const call=chairGateCall(e);
+ if(chairGateMessage(call)&&!sensorVisible(e))orders+=button(call==='offer'?'Meet at Meridian gate':'Plot course to gate','chair:gate');
  const relay=chairPayrollTarget();
- if(relay)orders+=button(relay.courierRelay?'Plot relay course':'Plot Juniper Reach course','chair:plot');
+ if(relay)orders+=button(relay.kind==='gate'?'Plot Meridian gate course':relay.courierRelay?'Plot relay course':'Plot Juniper Reach course','chair:plot');
  if(!p.port&&independentPassageFlight()&&s.phase==='flight'&&e&&!e.npcPort&&!transit&&sensorVisible(e)&&!isHostile(e)){
   if(!seen&&canScanShip(e))orders+=button('Scan Windfall','chair:scan');
+  if(!s.drums||(!s.mail&&(!e.backhaul||e.formedUp&&s.gateCall!=='waiting')))orders+=button('Hail Iven','chair:hail');
   if(flight.auto!==e.id||flight.autoMode!=='formation')orders+=button('Join formation','chair:join');
+  else if(chairHold(e))orders+=button('Take the diversion','chair:divert');
  }
  return chairSlip('Miri Oakes'+scan,chairNote(),orders);
 }
@@ -281,14 +199,28 @@ function chairDesk(receipt){
  return chairSlip('Miri Oakes',chairNote());
 }
 function chairPayrollTarget(){
- if(!p.port&&!transit&&p.system==='New York'&&p.mission?.def?.chairPayroll)return contractCourseTarget();
+ if(p.port||transit||!p.mission?.def?.chairPayroll)return;
+ if(p.system==='New York')return contractCourseTarget();
+ if(p.system==='Colorado'&&chairTrace()==='New York'){
+  const gate=laneRoutePort('gate:New York');
+  if(surveyedBuiltGate(gate)&&!concordGateRestriction(gate))return gate;
+ }
 }
 function chairFlightOrders(){
  const s=p.chairRun;
  if(!s||transit||flight.localCourse||p.port||p.mission&&!p.mission.def?.chairPayroll)return;
  if(s.phase==='flight'&&p.system==='Colorado'){
   const e=chairShip();
-  if(!e)return;
+  if(!e){
+   if(chairTrace()==='New York')return ['Windfall has crossed to Meridian.', 'Dock with the Meridian gate to follow Iven.'];
+   return;
+  }
+  const hold=chairHold(e);
+  if(hold)return [chairHoldText(hold),'Wait here or choose a diversion in Pilot log.'];
+  const call=chairGateCall(e);
+  if(call==='offer')return ['Windfall is out of sensor range.','Pilot log → Meet at Meridian gate'];
+  if(call==='coming'||call==='waiting')return [call==='coming'?'Meet Windfall at the Meridian gate.':'Windfall holding · '+Math.ceil(s.waitLeft)+' s',
+   flight.auto===e.id?'Closing on Windfall':sensorVisible(e)?'Pilot log → Join formation':'Pilot log → Plot course to gate'];
   if(flight.autoMode==='formation'&&flight.auto===e.id)return ['Fly with Windfall to Meridian.',e.scanReport?'Hold scanned · stay in formation for the gate':'Scan in Pilot log before the ship unloads.'];
   if(!chairMeeting(e))return;
   if(e.npcPort)return ['Windfall is waiting for launch clearance.','Pilot log → Fly to rendezvous'];
@@ -309,10 +241,20 @@ function chairAction(key){
  }
  if(mode==='menu'&&page==='log'&&!p.port&&independentPassageFlight()&&p.chairRun?.phase==='flight'){
   const e=chairShip();
+  if(key==='gate'&&e&&!sensorVisible(e)){requestChairGate(e);return}
   if(key==='meet'&&chairMeeting(e)){
    stack.length=0;enterFlight(true,true);chairRendezvous(e);save();return;
   }
   if(!e||e.npcPort||transit||!sensorVisible(e)||isHostile(e))return;
+  if(key==='hail'){stack.length=0;enterFlight(true,true);focusId=e.id;hailWindfall(e);return}
+  if(key==='divert'&&flight.auto===e.id&&flight.autoMode==='formation'&&chairHold(e)){
+   const route=npcLanePlan(e,asterTradeGate(e)).entries;
+   e.formedUp=true;e.routeLane=route[0];
+   delete e.repairPlan;delete p.chairRun.held;
+   closeChairRendezvous();
+   log('Iven Kett · Left Verdant Reach on the diversion at Rook’s request');
+   stack.length=0;enterFlight(true,true);save();return;
+  }
   if(key==='scan'&&canScanShip(e)){scanShip(e);save();logPage()}
   if(key==='join'){stack.length=0;enterFlight(true,true);closeChairRendezvous();focusId=e.id;maneuver('formation',e);save()}
   return;

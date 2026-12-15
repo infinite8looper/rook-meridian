@@ -38,6 +38,7 @@ function trackedAsterLoad(trip){
 // lane position and berth tickets. A jump order belongs to the pilot and
 // must never be replayed with these ships. One call per receiving system.
 function rememberAsterCall(){
+ if(p.system==='Colorado')releaseChairGate('left');
  if(!asterGateZones[p.system]&&p.system!=='New York')return;
  if(p.mission&&!chairShip())return;
  const ships=world.filter(e=>e.deliveryPort&&(!p.mission||e.chairRun)&&!e.dead&&!e.fleeing&&!isHostile(e));
