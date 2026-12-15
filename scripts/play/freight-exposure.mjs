@@ -79,7 +79,14 @@ for(const seed of seeds){
     }
     if(flight.tractorTargets?.size)return;
     picked=load()-picked;returning=true;
-    act('log');act('tradebid:locate');act('${direct?'contactdock':'lanedock'}:'+chart.selected);
+    if(${direct}){
+     act('log');act('tradebid:locate');act('contactdock:'+chart.selected);
+    }else{
+     setConsolePage('Nav');
+     const button=consoleMarkup('Nav').match(/data-action="(flightcmd:buyer[/][0-9]+)"/);
+     if(!button)throw Error('No return order for the pinned buyer');
+     act(button[1]);
+    }
    }
    if(defend)updateFlightConsole=()=>{};
    for(let tick=0;tick<${(direct?5200:2600)+(defend?3600:0)}&&mode==='flight';tick++){

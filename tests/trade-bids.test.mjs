@@ -168,3 +168,27 @@ test('the pin keeps a buyer-specific receipt across split sales and ignores reje
  run("tradeCommodity(fuel,3,true);act('log')");
  assert.ok(run("p.tradeLead.sold===5&&p.tradeLead.receipts===630&&p.credits===12090&&ui.innerHTML.includes('630 cr received')"));
 });
+
+test('the cockpit rechecks the pinned buyer and remaining cargo after loading a named flight',()=>{
+ const run=market();
+ run(`compare();pin(yard);act('transact');launch();finishApproach();
+  act('pause');act('quicksave');act('saves');act('loadpilot:'+namedPilotSaves()[0].id);
+  updateFlightConsole=()=>{};setConsolePage('Nav');const buyer=laneRoutePort(yard),order='flightcmd:buyer/'+buyer.id;
+  const offered=consoleMarkup('Nav').includes(order),prior=flight.auto;
+  p.cargo['H-Fuel']=0;act(order)`);
+ assert.ok(run("offered&&flight.auto===prior&&!consoleMarkup('Nav').includes(order)"));
+ run("p.cargo['H-Fuel']=6;setConsolePage('Combat');act(order);setConsolePage('Nav');act(order+'0')");
+ assert.ok(run("flight.auto===prior&&flight.consolePage==='Nav'"));
+ run("act(order)");
+ assert.ok(run("!flight.consolePage&&flight.localCourse.destination===buyer.id&&flight.localCourse.requestDock&&!localFreightBuyer()"));
+});
+
+test('a pilot can order delivery from a paused manifest without acting on a removed pin',()=>{
+ const run=market();
+ run(`compare();pin(yard);act('transact');launch();finishApproach();act('cargo');
+  const buyer=laneRoutePort(yard),order='tradebid:fly/'+buyer.id,offered=ui.innerHTML.includes(order);
+  const lead=p.tradeLead;act('tradebid:clear');act(order)`);
+ assert.ok(run("offered&&page==='cargo'&&!flight.auto"));
+ run("p.tradeLead=lead;act('log');act(order)");
+ assert.ok(run("mode==='flight'&&!stack.length&&flight.localCourse.destination===buyer.id&&flight.localCourse.requestDock"));
+});

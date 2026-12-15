@@ -210,6 +210,16 @@ function tradeLeadDestination(bid){
  if(!next)return;
  return world.find(e=>e.destination===next&&['gate','hole'].includes(e.kind)&&canRouteToBerth(e));
 }
+// Only offer a one-touch order to a local buyer with matching cargo. The
+// chart remains the place to inspect other systems and choose a crossing.
+function localFreightBuyer(){
+ const bid=p?.tradeLead;
+ if(!bid||bid.system!==p.system||!p.cargo[bid.good]||typeof bid.port!=='string'||
+    transit||warp||flight.sequence)return;
+ const buyer=tradeLeadDestination(bid);
+ if(buyer&&flight.localCourse?.destination!==buyer.id&&
+    !(flight.auto===buyer.id&&flight.autoMode==='dock'))return buyer;
+}
 function tradeLeadCard(atCounter=false){
  const bid=p.tradeLead;
  if(!bid)return '';
@@ -238,6 +248,7 @@ function tradeLeadCard(atCounter=false){
   (atCounter&&!here?' Open the pilot log after launch for navigation.':'')+'</p>'+
   (bid.sold?'<p>Sold to this buyer · '+num(bid.sold)+(bid.sold===1?' unit':' units')+' · '+num(bid.receipts)+' cr received</p>':'')+ledger+
   '<div class="actions">'+(dest?button('Show '+DisplayNames.text(dest.name)+' on chart','tradebid:locate','act primary'):'')+
+  (dest&&localFreightBuyer()===dest?button('Fly to buyer','tradebid:fly/'+dest.id):'')+
   button('Remove pin','tradebid:clear','smallBtn')+'</div></article>';
 }
 function tradeBidAction(key){
@@ -253,6 +264,11 @@ function tradeBidAction(key){
   delete p.tradeLead;save();
   if(station)refreshCounter();else if(manifest)cargoPage();else logPage();
   return;
+ }
+ if(key.startsWith('fly/')&&logbook){
+  const buyer=localFreightBuyer();
+  if(!buyer||key!=='fly/'+buyer.id)return;
+  stack.length=0;enterFlight();plotLocalCourse(buyer,true);return;
  }
  if(key==='locate'&&logbook&&p.tradeLead){
   const dest=tradeLeadDestination(p.tradeLead);

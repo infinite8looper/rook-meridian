@@ -157,8 +157,10 @@ function consoleMarkup(page,command=''){
    consoleControl('Armed','bank/'+m.key)+consoleControl('Fire','mount/'+m.key,true)+'</div>').join('')||'<span>No weapons fitted</span>';
  }else controls+=consolePages[page].filter(([,code])=>page!=='Helm'||code!=='KeyA'&&code!=='KeyD').map(args=>consoleControl(...args)).join('');
  if(page==='Nav'){
-  const berth=consoleBerth();
-  if(berth)controls=button(berth.destination?'Best path + jump':'Best path + dock','flightcmd:berth/'+berth.id,'receiver-open')+controls;
+  const berth=consoleBerth(),buyer=localFreightBuyer();
+  if(buyer)controls=button('Fly to buyer','flightcmd:buyer/'+buyer.id,'receiver-open',
+   'Best path and dock at '+DisplayNames.text(buyer.name))+controls;
+  if(berth&&berth!==buyer)controls=button(berth.destination?'Best path + jump':'Best path + dock','flightcmd:berth/'+berth.id,'receiver-open')+controls;
   controls=willowNav()+searchNav()+orderNav()+lampNav()+postcardNav()+controls;
  }
  if(page==='Nav'&&swimMailAvailable())controls=button('Freight mail','console:School','receiver-open')+controls;
@@ -220,6 +222,11 @@ function consoleCommand(code){
    setConsolePage('close');pilotCommand('wing');
   }
   return;
+ }
+ if(code.startsWith('buyer/')){
+  const buyer=localFreightBuyer();
+  if(!buyer||flight.consolePage!=='Nav'||code!=='buyer/'+buyer.id)return;
+  setConsolePage('close');plotLocalCourse(buyer,true);return;
  }
  if(code.startsWith('berth/')){
   const e=consoleBerth();
@@ -317,7 +324,7 @@ function updateFlightConsole(){
  if(page==='School'||page==='Nav'&&swimMailAvailable())signature+='/school/'+p.swimSchool.mail;
  if(page==='Cart')signature+='/'+!!flight.cartReverse;
  if(page==='Nav')signature+='/search/'+(searchActive()?p.reliefSearch.phase:'')+'/post/'+postcardLeg()+'/orders/'+orderRoute().join(',')+'/lamp/'+lampRoute().join(',');
- if(page==='Nav')signature+='/berth/'+consoleBerth()?.id+'/letter/'+willowHelmAddress()?.e.id;
+ if(page==='Nav')signature+='/berth/'+consoleBerth()?.id+'/buyer/'+localFreightBuyer()?.id+'/letter/'+willowHelmAddress()?.e.id;
  if(page==='Nav'&&cartReaderAvailable())signature+='/cart';
  if(page==='Larch')signature+=[p.secondCopy.channel,larchOffset(p.secondCopy),!!p.secondCopy.missed,!!p.secondCopy.matched].join('/');
  if(page==='Nav'&&larchReaderAvailable())signature+='/larch';
