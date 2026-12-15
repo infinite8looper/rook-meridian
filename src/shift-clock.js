@@ -124,11 +124,12 @@ function clockAction(key){
   if(f&&clockPending().includes(f))s.next=f.name;
   else if(key!=='home'||s.samples.length!==3)return;
   const target=clockMark();if(!target)return;
+  p.greyhavenWatch='clock';
   stack.length=0;enterFlight();
   plotLocalCourse(target,key==='home');return;
  }
  if(mode!=='station'||lastPortTab!=='concourse'||!clockDesk())return;
- if(key==='take'&&!s){p.shiftClock={samples:[]};placeClockMarks()}
+ if(key==='take'&&!s){p.greyhavenWatch='clock';p.shiftClock={samples:[]};placeClockMarks()}
  else if(['crew','wall'].includes(key)&&s?.samples.length===3&&!s.choice&&p.port==='Leeds'){
   s.choice=key;p.credits+=5200;notify('Timekeeper’s fee · 5,200 cr');
  }else return;

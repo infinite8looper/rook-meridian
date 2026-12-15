@@ -135,6 +135,82 @@ function packShiftLoad(e){
   if(s.choice==='wash')e.cargo={'Food Rations':12,Water:12};
  }
 }
+// Keep the clerk's task on the same cockpit sight as Objective. A
+// docked or distant ship is represented by a public berth, never by
+// its hidden hull. Only a live scan can certify what the ferry carries.
+function pumpGuidance(){
+ const s=p.pumpExchange;
+ if(!s||s.seen||p.port||p.mission||routeEnd||flight.localCourse||!shiftOpen())return;
+ const service=shiftServices[s.rotor?1:0],e=shiftHull(service.key),plan=e?.cedarHaul;
+ const together=e&&(transit?.formation===e.id||flight.autoMode==='formation'&&flight.auto===e.id);
+ if(!together&&(flight.autoMode==='formation'&&flight.auto!=null||p.greyhavenWatch==='clock'&&clockMark()))return;
+ const port=name=>laneRoutePort(name);
+ const note=(target,title,hint,command)=>{
+  if(!target)return;
+  if(command&&target.id!==focusId)command='KeyN';
+  if(transit||warp||flight.sequence||flight.dockingWait||flight.auto===target.id&&['F2','F3'].includes(command))command=null;
+  return {target,title,hint,command};
+ };
+ if(s.received&&!s.choice){
+  const landing=port('Leeds');
+  const action=flight.autoMode==='dock'&&flight.auto===landing?.id?'Docking at Greyhaven':
+   (focusId===landing?.id?'':'Objective (N) · ')+'Dock (F3)';
+  return note(landing,'Pump received · 3,600 cr',action+' · Meet Nell on the concourse','F3');
+ }
+ const name=service.name,phase=e?.npcPort?.phase;
+ const unsigned=s.rotor&&!s.received&&(s.caseAt==='Leeds'||plan?.pump&&plan.to===shiftHub);
+ const from=s.choice||unsigned?'Leeds':service.site.name;
+ const to=from===service.site.name?service.receiver:service.site.name;
+ const desk=port(from),destination=port(to);
+ const title=unsigned?'Unsigned · '+name:s.choice?(s.choice==='wash'?'Washhouse':'Bakery')+' · '+name:
+  s.seal?name+' · '+s.seal:s.lost?'Spare · '+name:name+' · Eight cases';
+ const waiting=phase==='docked'||phase==='launchqueue';
+ if(!e||waiting||plan.to!==to||s.rotor&&!s.choice&&!plan.pump){
+  const where=DisplayNames.text(from);
+  if(waiting&&plan.to===from&&desk&&dist(flight.pos,navigationPoint(desk))<3800){
+   const seconds=Math.ceil(e.npcPort.duration-e.npcPort.age);
+   return note(desk,title,(phase==='docked'&&seconds>0?'Loading · '+seconds+'s':'Awaiting clearance')+' · Select '+name+' (N) after launch');
+  }
+  return note(desk,title,'Meet '+name+' at '+where+' · Objective (N) · '+(e?'Go To (F2)':'Dock (F3)'),e?'F2':'F3');
+ }
+ if(phase==='launch')return note(port(from),title,'Stand clear of the launch rail · Objective (N) once '+name+' clears');
+ const where=DisplayNames.text(to),seen=sensorVisible(e);
+ if(phase==='approach'||phase==='queue')return note(destination,title,
+  (phase==='queue'?'Holding for a berth':'Docking at '+where)+' · Wait for the receipt');
+ if(!seen||e.npcLane&&!together)return note(destination,title,'Meet the shipment at '+where+' · Objective (N) · Go To (F2)','F2');
+ const pick=focusId===e.id?'':'Objective (N) · ';
+ const report=e.scanReport,load=report?.cargo;
+ const signed=s.choice?load?.['Food Rations']===(s.choice==='wash'?12:24)&&(s.choice!=='wash'||load.Water===12):
+  s.rotor?(unsigned?load?.['Food Rations']===23:load?.['Basic Alloy']===16)&&load['Engine Components']===1&&report.seal===s.seal:
+  load?.['Engine Components']===8;
+ if(!signed){
+  if(transit)return note(e,title,'Scan after lane exit · Before '+where+' unloads');
+  if(!canScanShip(e))return note(e,title,pick+'Close to 2 km · Scan (O)',together?null:'F2');
+  return note(e,title,pick+(report?'Check load · Scan again (O)':'Scan (O)'+(together?' before unloading':' · Formation (F4)')),'KeyO');
+ }
+ const cargo=unsigned?'1 pump + 23 rations':s.choice?(s.choice==='wash'?'12 water + 12 rations':'24 rations'):s.rotor?'1 pump + 16 alloy':'8 engine parts';
+ if(isHostile(e))return note(destination,title,'Escort refused · Meet the shipment at '+where,'F2');
+ return note(e,title,cargo+' · '+(together?'Stay with '+name+' to '+where:pick+'Formation (F4)'),together?null:'F4');
+}
+// Keep the actual control alive while the range and clock change. Validate
+// both the command and contact again if the berth changed during a press.
+function pumpControl(order){
+ if(!order?.command)return;
+ const {target,command}=order;
+ const label=({KeyN:'Select '+DisplayNames.text(target.name),KeyO:'Scan '+target.name,F4:'Join '+target.name,F2:'Go To',F3:'Dock'})[command];
+ return {label,action:'pumphelm:'+command+'/'+target.id};
+}
+function pumpHelm(key){
+ if(mode!=='flight')return;
+ const live=pumpControl(pumpGuidance());
+ if(live&&live.action==='pumphelm:'+key)keyFlight(key.split('/')[0],{});
+}
+function pumpWatchButton(){
+ const s=p.pumpExchange;
+ if(!s||s.seen||!shiftOpen()||!clockMark()||p.port||flight.localCourse||flight.autoMode==='formation'||transit||warp||flight.sequence)return '';
+ const clock=p.greyhavenWatch==='clock';
+ return button(clock?'Show pump orders':'Show sample orders',clock?'pump:case':'pump:samples','smallBtn');
+}
 function pendingPumpLog(){
  if(!p.pumpExchange||p.pumpExchange.seen||!surveyPilotEligible())return '';
  return '<article class="card"><h3>Before the whistle · Greyhaven</h3><p>'+esc(shiftBrief())+'</p></article>';
@@ -169,7 +245,7 @@ function pumpDesk(){
   const memory=clock==='wall'?'Dad’s clock is still hanging over the pay window. Someone winds it every morning. ':
    clock==='crew'?'I spent the back pay you got us on a secondhand pump. ':'I’m Nell Moss. I fix the pumps on the night shift. ';
   text=memory+'One of those eight crates on Crosshead holds my rotor. Last time it went round the belt twice and came back here with a different address. Will you see it through?';
-  controls='<p>Launch here. Open the Pilot log, scan Crosshead within 2 km and join formation. At Cobalt, switch to Ovenbird and repeat. Follow both loads through unloading, then land at Greyhaven for 3,600 cr.</p>'+button('Take the two delivery slips','pump:book','act');
+  controls='<p>Launch and open Orders. Select Crosshead, scan within 2 km and join formation. At Cobalt wait for Ovenbird to launch, then repeat. Follow both loads through unloading, then land at Greyhaven for 3,600 cr.</p>'+button('Take the two delivery slips','pump:book','act');
  }else if(s.choice)text=s.seen?(s.choice==='wash'?'You should have seen Dad. He came out of the showers with white hair. All this time I thought it was grey.':
   'The cook keeps putting me down for two breakfasts. I take the second one along to Dad. He still wakes up at four.') :
   'I set the valve for '+(s.choice==='wash'?'the washhouse':'the bakery')+'. '+shiftBrief();
@@ -180,11 +256,14 @@ function pumpDesk(){
  return '<article class="leftcard section"><span class="eyebrow">Nell Moss · Pump fitter</span><h2>Before the whistle</h2><p>'+esc(text)+'</p>'+controls+'</article>';
 }
 function pumpAction(key){
+ if(mode==='menu'&&page==='log'&&pumpWatchButton()&&(key==='case'||key==='samples')){
+  p.greyhavenWatch=key==='case'?'pump':'clock';save();logPage();return;
+ }
  if(mode!=='station'||lastPortTab!=='concourse'||!pumpDesk())return;
  const s=p.pumpExchange;
- if(!s&&key==='book')p.pumpExchange={};
+ if(!s&&key==='book'){p.pumpExchange={};p.greyhavenWatch='pump'}
  else if(s?.received&&!s.choice&&p.port==='Leeds'&&['wash','oven'].includes(key)){
-  s.choice=key;p.credits+=3600;
+  s.choice=key;p.greyhavenWatch='pump';p.credits+=3600;
   notify('Two signed slips · 3,600 cr');
  }else return;
  log('Before the whistle · '+shiftBrief());save();stationPage('concourse');

@@ -153,7 +153,7 @@ function worksLog(){
   rows.push({range,html:'<section><b>'+route.name+'</b>'+distance+' · '+status+' '+esc(DisplayNames.text(e.cedarHaul.to))+report+
    (controls?'<div class="actions">'+controls+'</div>':'')+'</section>'});
  }
- const tip=shift?esc(shiftBrief()):mill?esc(millReport())+(campus?' '+esc(campusMessage()):''):campus?esc(campusMessage())+(p.campusLights?.ready?'':' Scan within 2 km on each leg and follow the ship until the porter signs.'):hollow?'Brass Hollow runs the carbon line. Juniper Hollow runs the water line. Scan within 2 km and join formation. Scan again after release for the return signature.':
+ const tip=shift?esc(shiftBrief())+pumpWatchButton():mill?esc(millReport())+(campus?' '+esc(campusMessage()):''):campus?esc(campusMessage())+(p.campusLights?.ready?'':' Scan within 2 km on each leg and follow the ship until the porter signs.'):hollow?'Brass Hollow runs the carbon line. Juniper Hollow runs the water line. Scan within 2 km and join formation. Scan again after release for the return signature.':
   'Scan a passing carrier within 2 km. Follow it until the shift signs your copy in the notebook. Scan again on the return trip. The seam is radioactive and patrols can intercept you.';
  return pending+'<details class="freight-bills" open><summary>'+(shift?'Greyhaven exchange':mill?'Lantern exchange':campus?'Campus dispensary':hollow?'Drift-29':'Beryl Works')+' · Shift board</summary>'+
   '<section>'+tip+'</section>'+rows.sort((a,b)=>a.range-b.range).map(row=>row.html).join('')+'</details>';

@@ -5,8 +5,10 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 
-const [, , folder,choice='wash',scenario='direct']=process.argv;
+const [, , folder,choice='wash',scenario='direct',controls='log']=process.argv;
 assert.ok(['wash','oven'].includes(choice));
+assert.ok(['log','cockpit','orders'].includes(controls));
+const cockpit=controls!=='log';
 assert.ok(['direct','outage','miss'].includes(scenario));
 if(folder)mkdirSync(folder,{recursive:true});
 const {run}=game(),tick=code=>run(code,180000);
@@ -45,16 +47,40 @@ function click(action){
  assert.ok(tick('ui.innerHTML.includes('+JSON.stringify(action)+')'),action);
  tick('doAction('+JSON.stringify(action)+')');
 }
+function objective(action){
+ const guide=tick('pumpGuidance()?.hint');
+ const button=controls==='orders';
+ if(button){
+  if(!tick('target()===pumpGuidance()?.target')){
+   assert.equal(tick('pumpGuidance()?.command'),'KeyN',guide);
+   tick('doAction(pumpControl(pumpGuidance()).action)');
+  }
+ }else tick("keyFlight('KeyN',{})");
+ assert.ok(tick("target()===pumpGuidance()?.target"),guide);
+ console.log('Objective',tick('target()?.name'),guide);
+ // Deliberately miss a signature with a manual formation order.
+ if(button&&!(scenario==='miss'&&action==='F4'&&tick("!ferry().scanReport"))){
+  assert.equal(tick("pumpGuidance()?.command"),action,guide);
+  tick("doAction(pumpControl(pumpGuidance()).action)");
+ }else tick("keyFlight("+JSON.stringify(action)+",{})");
+}
+function joinCarrier(){
+ if(cockpit){
+  objective('F4');
+  assert.ok(tick("flight.auto===ferry().id&&flight.autoMode==='formation'"));
+ }else click('contactwing:'+tick('ferry().id'));
+}
 function ride(name,cargo){
  reach("mode==='flight'&&worksInReach(ferry())&&canScanShip(ferry())");
  record(name);
- tick("doAction('log')");
+ if(!cockpit)tick("doAction('log')");
  if(cargo){
-  click('shiftscan:'+tick('ferry().id'));
+  if(cockpit)objective('KeyO');
+  else click('shiftscan:'+tick('ferry().id'));
   assert.deepEqual(JSON.parse(tick('JSON.stringify(ferry().scanReport.cargo)')),cargo);
   if(cargo['Engine Components']===1)assert.ok(tick('ferry().scanReport.seal===p.pumpExchange.seal&&!!p.pumpExchange.seal'));
  }
- click('contactwing:'+tick('ferry().id'));
+ joinCarrier();
  reach("transit?.formation===ferry().id&&transit.age>5");
  record(name+'-line');
  if(scenario==='outage'&&name==='rotor'){
@@ -63,7 +89,7 @@ function ride(name,cargo){
   assert.ok(tick('!flight.auto&&laneOffline(gridRing([shiftService(ferry()).lane,3]))'));
   record('outage');
   assert.ok(tick('laneOffline(gridRing([shiftService(ferry()).lane,3]))'));
-  tick("doAction('contactwing:'+ferry().id)");
+  if(cockpit)joinCarrier();else tick("doAction('contactwing:'+ferry().id)");
   reach('transit?.formation===ferry().id');
   assert.ok(tick('getE(ferry().npcLane.entry).throughRelay'));
   record('rejoin');
@@ -78,6 +104,7 @@ click('pump:book');tick("doAction('launch')");
 ride('parts',{'Engine Components':8});
 assert.ok(tick('p.pumpExchange.rotor&&!p.pumpExchange.received'));
 record('handover');tick("key='bread'");
+if(cockpit)assert.ok(tick("pumpGuidance().target===laneRoutePort(shiftHub)&&pumpGuidance().hint.includes('Loading')"));
 if(scenario==='miss'){
  ride('unsigned',null);
  assert.ok(tick("!p.pumpExchange.received&&p.pumpExchange.caseAt==='Leeds'"));
@@ -88,7 +115,8 @@ if(scenario==='miss'){
 }
 ride('rotor',{'Basic Alloy':16,'Engine Components':1});
 assert.ok(tick('p.pumpExchange.received&&!p.pumpExchange.choice'));
-tick("doAction('contactdock:'+laneRoutePort('Leeds').id)");
+if(cockpit)objective('F3');
+else tick("doAction('contactdock:'+laneRoutePort('Leeds').id)");
 reach("mode==='station'&&p.port==='Leeds'");
 record('choice');
 const credits=tick('p.credits');
@@ -100,4 +128,5 @@ record('valve');tick("doAction('launch')");
 ride('followup',choice==='wash'?{'Food Rations':12,Water:12}:{'Food Rations':24});
 assert.ok(tick('p.pumpExchange.seen'));
 record('signed');
+assert.ok(tick('!pumpGuidance()'));
 assert.equal(tick('contacts'),0);
