@@ -99,7 +99,7 @@ const Art={
 function preloadFlightDeck(hull){
  const fit=cockpitFit(hull);
  Art.cache(fit.path);
- if(p?.port)prepareFlightGlass(Art.images.get(fit.path),fit,false);
+ if(p?.port||mode==='home'||mode==='menu')prepareFlightGlass(Art.images.get(fit.path),fit,false,mode==='home');
  const rear='art/cockpit-aft-'+fit.frame+'.webp';
  Art.cache(rear);
  prepareFlightGlass(Art.images.get(rear),fit,true);
@@ -111,12 +111,13 @@ function loadFlightArt(){
  if(mode==='home'&&renderer?.gl&&!hangarRenderer){
   warmBayMaterials(getHangarRenderer(),renderer);
   const fit=cockpitFit(ship());
+  Art.cache(fit.path);
   prepareFlightGlass(Art.images.get(fit.path),fit,false,true);
  }
  if(!p)return;
  const sky='art/sky-'+regionArt()+'.webp';
- Art.cache(sky);
- Art.images.get(sky)?.decode?.().catch(()=>{});
+ if(renderer?.gl&&renderer.prepareSkyTexture)renderer.prepareSkyTexture(sky);
+ else Art.cache(sky);
  prepareDistantMiners();
  preloadFlightDeck(ship());
  if(world.some(body=>body.holeChart||body.builtGate))prefetchHoleTunnel();

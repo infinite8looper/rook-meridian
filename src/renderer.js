@@ -1566,6 +1566,38 @@ class SpaceRenderer{
   this.quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);this.fxBuf=gl.createBuffer();
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
+ prepareSkyTexture(path){
+  if(this.skyJob?.path===path)return;
+  this.skyJob?.stop();
+  if(this.images.has(path))return;
+  if(!this.gl||typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||typeof createImageBitmap==='undefined'){
+   Art.cache(path);return;
+  }
+  let worker,timer;
+  const stop=()=>{
+   clearTimeout(timer);worker?.terminate();
+   if(this.skyJob?.stop===stop)this.skyJob=null;
+  };
+  const fallback=()=>{
+   if(this.skyJob?.stop!==stop)return;
+   stop();Art.cache(path);
+  };
+  this.skyJob={path,stop};
+  try{
+   worker=new Worker(new URL('src/sky-worker.js',document.baseURI));
+   worker.onerror=event=>{event.preventDefault();fallback()};
+   worker.onmessageerror=fallback;
+   worker.onmessage=({data})=>{
+    const job=this.skyJob;
+    if(job?.stop!==stop)return;
+    if(!(data?.width>0&&data.height>0&&data.pixels?.byteLength===4*data.width*data.height))return fallback();
+    clearTimeout(timer);worker.terminate();worker=null;
+    job.ready={width:data.width,height:data.height,rgba:new Uint8Array(data.pixels)};
+   };
+   timer=setTimeout(fallback,1200);
+   worker.postMessage({raw:true,url:new URL(Art.url(path),document.baseURI).href});
+  }catch{fallback()}
+ }
  tex(path){if(!path)return null;if(this.images.has(path))return this.images.get(path);
  // At a busy viewing window, several large maps can finish decoding
  // together. Keep cached maps available, but spread new uploads across
@@ -1574,7 +1606,9 @@ class SpaceRenderer{
  if(budget&&budget.remaining<=0)return null;
  const start=budget&&performance.now();
  const sky=path.startsWith('art/sky-');
- let img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):sky&&!this.gl?Art.panorama(path):Art.image(path);
+ const job=this.skyJob?.path===path?this.skyJob:null;
+ if(job&&!job.ready)return null;
+ let img=job?job.ready:path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):sky&&!this.gl?Art.panorama(path):Art.image(path);
  if(!img||!this.gl)return img;
  if(sky&&img.width>1)(this.skyOverlaps??=new Map()).set(path,skyOverlap(img.width)/img.width);
  // Each removable drive cover uses a single quadrant of this 1254px sheet.
@@ -1584,7 +1618,12 @@ class SpaceRenderer{
   const ctx=sheet.getContext('2d');ctx.imageSmoothingQuality='high';
   ctx.drawImage(img,0,0,sheet.width,sheet.height);img=sheet;
  }
- const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
+ const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ if(job){
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,img.width,img.height,0,gl.RGBA,gl.UNSIGNED_BYTE,img.rgba);
+  job.stop();
+ }else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+ for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const powerOfTwo=(img.width&(img.width-1))===0&&(img.height&(img.height-1))===0;
   const globe=path.includes('planet-')||path.startsWith('art/worlds/');
   if(powerOfTwo&&globe)gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
   if(powerOfTwo&&path!=='art/transit-filaments.webp'&&(!globe||this.planetGradients)){if(path==='art/nebula-filaments.webp'||holeTunnelWalls.some(layer=>layer.material===path)){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);}else if(path==='art/sphere-district.webp'||path==='art/deck-twill.webp'||path.startsWith('art/orbital-')){

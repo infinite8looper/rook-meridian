@@ -673,6 +673,29 @@ function hangarLayoutKey(width,height,finish){
 // Keep the flight view live while the next deck is prepared. Never
 // attach the upcoming canvas to the display or serialize it into a save.
 const arrivalDecks=new WeakMap();
+// Collect only immutable geometry. Visiting a whole second scene during
+// docking would also run effects, animate cargo and disturb the HUD scan.
+function galleryAssets(port,plan,space){
+ const camera=portApronCamera(port,plan),lens=[camera.maxHorizontalLens,Math.tan(camera.fov/2)];
+ const builds=new Map(),miners=[],maps=new Set();
+ const mesh=(key,build)=>{if(!space.cache.has(key))builds.set(key,build)};
+ for(const e of world){
+  if(e===port||e.dead||e.docked||e.mission||distantContactOutside(e,camera,lens))continue;
+  if(Number.isInteger(e.walkerRig)&&!e.walkerPlatform){
+   miners.push(e);
+   if(surveyedOreMoor(e))for(const size of ['medium','large'])
+    mesh('ore transfer head '+size,()=>Landmarks.oreTransferHead(size==='large'));
+  }else if(e.kind==='gate'&&surveyedBuiltGate(e)){
+   for(const part of ['body','rotor','leaf'])mesh('built-jump-gate-'+part,()=>Models.builtGate(part));
+   maps.add('art/built-gate-cladding.webp');
+  }else if(e.kind==='traffic'&&isFlightVessel(e)&&!e.capital&&Number.isInteger(e.model)){
+   const index=e.model,tint=skinFor(e);
+   mesh('h'+index+(tint||''),()=>shipMesh(index,tint||undefined));
+  }
+ }
+ for(const path of maps)if(!space.images.has(path))Art.cache(path);
+ return {buffers:[...builds],miners,maps};
+}
 function prepareArrivalDeck(port){
  const r=hangarRenderer;
  if(!r?.gl||!renderer?.gl||port.kind!=='station')return;
@@ -724,13 +747,16 @@ function prepareArrivalDeck(port){
  // The window looks back along the approach. Stage one completed hull
  // at a time in the space context, never in the separate parked-ship GL.
  if(renderer.prepareMesh){
-  if(!v.miners){
-   const camera=portApronCamera(port,v.plan);
-   const lens=[camera.maxHorizontalLens,Math.tan(camera.fov/2)];
-   v.miners=world.filter(e=>Number.isInteger(e.walkerRig)&&!e.dead&&!e.walkerPlatform&&
-    !distantContactOutside(e,camera,lens));
+  const gallery=v.gallery??=galleryAssets(port,v.plan,renderer);
+  while(gallery.buffers.length){
+   const [key,build]=gallery.buffers.pop();
+   if(!renderer.cache.has(key)){renderer.prepareMesh(key,build);return}
   }
-  for(const e of v.miners){
+  for(const path of gallery.maps)if(!renderer.images.has(path)){
+   if(Art.image(path)){renderer.tex(path);return}
+   pending=true;
+  }
+  for(const e of gallery.miners){
    const key=minerHullKey(e);
    if(renderer.cache.has(key))continue;
    const hull=Landmarks.preparedMiner(e.walkerRig,e.saffronStacked);

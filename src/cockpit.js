@@ -992,13 +992,16 @@ async function prepareFlightGlass(im,fit,aft,home=false){
    await idle();if(!current())return;
    projectorMask({im,fit,aft});
   }
-  if(!aft&&p?.port&&cockpitFit(ship())===fit){
+  // The starter hull is also available on the title screen. Prepaint
+  // only its own finish. A refit sharing the glass needs its own plate.
+  const canPaint=()=>current()&&(p?.port||home&&mode==='home')&&cockpitFit(ship())===fit;
+  if(!aft&&canPaint()){
    await idle();
-   if(current()&&p.port&&cockpitFit(ship())===fit){
+   if(canPaint()){
     const plate=coatedCanopy(im,fit);
     if(plate&&fit.frame==='courier'){
      await idle();
-     if(current()&&p.port&&cachedCanopy?.plate===plate)courierLeverSprites(plate);
+     if(canPaint()&&cachedCanopy?.plate===plate)courierLeverSprites(plate);
     }
    }
   }

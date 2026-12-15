@@ -46,6 +46,29 @@ function arrival(){
  `);
  return run;
 }
+test('the WebGL sky worker transfers unjoined pixels once and releases its full-size buffer',()=>{
+ const run=arrival();
+ run(`const uploads=[],gpu=Object.assign(Object.create(SpaceRenderer.prototype),{
+  gl:{createTexture:()=>({}),bindTexture(){},texImage2D(...args){uploads.push(args)},texParameteri(){}},images:new Map()});
+  gpu.prepareSkyTexture(path);gpu.prepareSkyTexture(path);`);
+ assert.ok(run("skyJobs.length===1&&skyJobs[0].sent.raw&&skyJobs[0].sent.url.endsWith('/sky-frontier.webp')"));
+ assert.ok(run("!gpu.tex(path)&&!Art.images.has(path)&&!uploads.length"));
+ assert.ok(run(`const data={width:20,height:10,pixels:new ArrayBuffer(800)};
+  skyJobs[0].deliver(data);gpu.tex(path)===gpu.tex(path)&&uploads.length===1&&
+  uploads[0][3]===20&&uploads[0][4]===10&&uploads[0][8].buffer===data.pixels&&
+  !gpu.skyJob&&gpu.skyOverlaps.get(path)===.1&&skyJobs[0].closed`));
+ assert.ok(run('gpu.prepareSkyTexture(path);skyJobs.length===1'));
+});
+test('a flight change discards stale GPU pixels and a failed or timed-out worker restores ordinary loading',()=>{
+ const run=arrival();
+ run(`const gpu=Object.assign(Object.create(SpaceRenderer.prototype),{gl:{},images:new Map()});
+  let timeout;globalThis.setTimeout=fn=>{timeout=fn};
+  gpu.prepareSkyTexture(path);const stale=timeout;gpu.prepareSkyTexture(other);
+  stale();skyJobs[0].deliver();`);
+ assert.ok(run('skyJobs[0].closed&&gpu.skyJob.path===other&&!gpu.skyJob.ready&&!Art.images.has(path)'));
+ assert.ok(run('skyJobs[1].deliver({...delivered,width:7});!gpu.skyJob&&Art.images.has(other)'));
+ assert.ok(run('gpu.prepareSkyTexture(path);timeout();skyJobs[2].deliver();!gpu.skyJob&&Art.images.has(path)'));
+});
 test('the receiving sky is prepared once, used on arrival and released at departure',async()=>{
  const run=arrival();
  await run('viewer.prepareArrivalSky(path)');

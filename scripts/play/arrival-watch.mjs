@@ -5,7 +5,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {game} from './seed-chapter.mjs';
 
-const [dir,side,choice='queue',step='0.05']=process.argv.slice(2);
+const [dir,side,choice='queue',step='0.05',fit='starter']=process.argv.slice(2);
 const passages={
  cut:['Tau-31','hole','Shinkaku Station'],oxygen:['Tau-23','hole','Tau-29 I'],
  jade:['Kyushu','gate','Nago Station'],west:['Tau-31','gate','Freeport 6']
@@ -18,12 +18,23 @@ const departure=JSON.stringify(side||'');
 const system=scenario?.[0]||tick(`Object.keys(builtGateCharts).find(key=>builtGateCharts[key].some(r=>r[1]===${departure}))||
  Object.keys(jumpHoleCharts).find(key=>jumpHoleCharts[key].some(r=>r.nickname===${departure}))`);
 assert.ok(dir&&system&&['queue','wait','peace','return'].includes(choice)&&
- +step>=.01&&+step<=.1,'node scripts/play/arrival-watch.mjs output-directory cut|oxygen|jade|west|chart-id [queue|wait|peace|return] [tick]');
+ +step>=.01&&+step<=.1&&['starter','kite','brigade'].includes(fit),
+ 'node scripts/play/arrival-watch.mjs output-directory cut|oxygen|jade|west|chart-id [queue|wait|peace|return] [tick] [starter|kite|brigade]');
 const turnBack=choice==='return';
 const kind=scenario?.[1];
 mkdirSync(dir,{recursive:true});
 tick(`mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{};
  Math.random=seeded('watch');
+ const setup=${JSON.stringify(fit)};
+ if(setup!=='starter'){
+  p.ship=U.ships.findIndex(h=>h.registry==='Eagle');p.shipyardFittings=true;
+  if(setup==='brigade'){
+   const spec=shieldModel('positron-10-heavy');
+   if(!spec?.rank||!hardwareFits(spec))throw Error('Incompatible field generator');
+   p.hardware.shield=spec.id;p.hardwareOwned.shield=[spec.id];
+  }
+  restoreShieldCases();p.hull=maxHull();p.shield=maxShield();
+ }
  arrive(${JSON.stringify(system)});
  const initial=p.system,preset=${!!scenario};
  if(preset)p.rep['${kind==='gate'?'Bounty Hunters Guild':'Outcasts'}']=${choice==='peace'?20:-90};
@@ -33,7 +44,8 @@ tick(`mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{}
  while(transit&&transit.passagePhase!=='in')updateTransit(transit.duration-transit.age);
  updateTransit(1.65);
  const report=()=>watchReport(passageObservation(transit.e));
- const state=()=>JSON.stringify([p.system,transit.e.name,transit.age,report(),transit.arrivalOrder?.target.name]);
+ const state=()=>JSON.stringify([p.system,transit.e.name,transit.age,report(),transit.arrivalOrder?.target.name,
+  ship().name,hardwareSpec('shield').id,p.hull,p.shield]);
  const dt=${+step},collision=resolveHullImpact;
  let elapsed=0,impacts=0,lowHull=p.hull,lowShield=p.shield,approachSave;
  resolveHullImpact=(...args)=>{impacts++;return collision(...args)};

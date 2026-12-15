@@ -80,3 +80,23 @@ test('only the opaque receiving tunnel can defer contacts, even on a late restor
   !receivingWarmup({...tunnel,passagePhase:'out'},glPass)&&!receivingWarmup(null,glPass)`));
  assert.ok(run('tunnel.age=holeTunnelIn;!receivingWarmup(tunnel,glPass)'));
 });
+
+test('the viewing bay prepares only the visible gate, transfer heads and passing hulls',()=>{
+ const {run}=game();
+ run(`arrive('Tau-29');
+  const port=laneRoutePort('Nago Station'),gate=world.find(surveyedBuiltGate);
+  const rig=world.find(e=>e.walkerRig===132),craft=world.find(e=>e.kind==='traffic'&&!e.structure&&isFlightVessel(e)&&Number.isInteger(e.model));
+  const camera={basis:V.basis(),eye:[0,0,0],fov:1.03,maxHorizontalLens:1.22};
+  portApronCamera=()=>camera;
+  const space={cache:new Map(),images:new Map()};
+  const gather=()=>galleryAssets(port,{},space);
+  world=[port,gate,rig,craft];
+  for(const e of [gate,rig,craft])e.pos=[0,0,30000];`);
+ assert.ok(run(`const first=gather(),assets=new Map(first.buffers);
+  first.miners[0]===rig&&first.maps.has('art/built-gate-cladding.webp')&&
+  assets.has('ore transfer head large')&&assets.has('built-jump-gate-rotor')&&
+  assets.has('h'+craft.model+(skinFor(craft)||''))&&
+  assets.get('built-jump-gate-body')()===Models.builtGate('body')`));
+ assert.ok(run('space.cache=assets;!gather().buffers.length'));
+ assert.ok(run('space.cache.clear();camera.basis=V.basis(Math.PI);const hidden=gather();!hidden.buffers.length&&!hidden.miners.length&&!hidden.maps.size'));
+});

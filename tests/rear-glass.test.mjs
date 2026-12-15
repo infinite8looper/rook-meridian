@@ -155,3 +155,22 @@ test('an unavailable worker releases the idle fallback for the forward and rear 
   return terminated===2&&prepared===4;
  })()`));
 });
+
+test('the home deck prepaints its own courier levers and drops pending work on pilot selection',async()=>{
+ const run=game();
+ assert.ok(await run(`(async()=>{
+  mode='home';p=null;
+  const fit=cockpitFit(ship()),marks=[];
+  globalThis.requestIdleCallback=fn=>fn();
+  windshieldMask=()=>{};
+  projectorMask=()=>{};
+  coatedCanopy=(im,fit)=>{marks.push('plate');cachedCanopy={fit,image:im,plate:{}};return cachedCanopy.plate};
+  courierLeverSprites=im=>{if(im===cachedCanopy.plate)marks.push('levers')};
+  const plate=()=>({naturalWidth:1600,decode:async()=>{}});
+  await prepareFlightGlass(plate(),fit,false,true);
+  if(marks.join()!=='plate,levers')return false;
+  globalThis.requestIdleCallback=fn=>{mode='flight';fn()};
+  await prepareFlightGlass(plate(),fit,false,true);
+  return marks.length===2;
+ })()`));
+});
