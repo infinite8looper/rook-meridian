@@ -22,6 +22,20 @@ For repeated local checks, use `npm run build:verify`. It builds the complete ga
 
 The full test command uses two Node workers, the same allowance as the Pages validator. For a focused check, run a topic file directly, for example `node --test --test-name-pattern='every charted planet' tests/game-orbits-flight.test.mjs`. The two complete campaign walkthroughs live in `tests/game-campaign-walkthrough.test.mjs`, which also supplies the chapter seed tool. New simulation tests can go in the corresponding topic file or a separate focused suite.
 
+## Rehearse an opening or workshop scene
+
+Use a fresh, disposable build. The review launcher embeds seven temporary pilots and isolates the browser’s saved games. Each pilot is checked by loading it through the game before the launcher is written. Some pilots jump to a later story step for review. These checks do not establish that the intervening missions were completed.
+
+```sh
+review_dir=$(mktemp -d)
+node scripts/build.mjs --output "$review_dir/site"
+node scripts/play/review-opening.mjs "$review_dir/site"
+server="$PWD/scripts/previews/static-server.mjs"
+(cd "$review_dir/site" && node "$server" 8081)
+```
+
+Open [the temporary pilots](http://127.0.0.1:8081/review-starts.html) and select a scene. Refresh to try another branch. For the dialogue check, run `node scripts/audit-voice-coverage.mjs`. See [voice production](docs/VOICE-PRODUCTION.md) for the longer campaign trace and [the continuity audit](docs/CAMPAIGN-CONTINUITY.md) for expected player actions.
+
 ## Starting points for a contribution
 
 | Change | Where to start |

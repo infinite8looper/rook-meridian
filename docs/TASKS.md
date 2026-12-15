@@ -5,7 +5,7 @@ For the original player requests, concrete implementation approaches and visual 
 ## Campaign clarity, cast and sound
 
 - [x] Carry the reason for meeting Kade through to the ship handover and first orders. Add controls and named delivery locations in the Vale campaign. See the [continuity audit](CAMPAIGN-CONTINUITY.md).
-- [ ] Play each remaining handoff from a fresh pilot and a cold restore. Record where a player first becomes unsure why they are there or how to act. Start with the first payout and Ward’s search patrol.
+- [ ] Play each remaining handoff from a fresh pilot and a cold restore. Record where a player first becomes unsure why they are there or how to act. Start with the handoff from the search patrol to Cinder 19 and verify the new payout instructions during a complete flight.
 - [ ] Review the spoken questions and remaining missing calls against actual gameplay. Direct contrast, pause and stress in the context of each reply. Track unlisted runtime lines separately from missing catalogue files.
 - [ ] Obtain [Senet visual sign-off](BROWSER-QA.md#opening-first-orders-and-service-door) before propagating the cast changes. Check [the chest and cloth measurements](HUMAN-ANIMATION-RESEARCH.md) in motion. Audit every animated window for water, steam, traffic, city lights and people still baked into the background. Keep each scene fully alive or fully still.
 

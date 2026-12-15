@@ -129,6 +129,7 @@ function assignmentText(){
    return currentDef().brief+' '+st.text+' '+next;
  }
  if(st?.kind==='meet'&&p.system===p.mission.system)return wardBrief();
+ if(st?.kind==='sweep'&&p.system===p.mission.system)return foundryPatrolBrief();
  if(st?.kind==='incident'&&p.system===p.mission.system&&!p.port)return st.text+' '+isarHint();
  if(st?.convoy&&st.kind!=='kill'&&p.mission.convoy&&!p.port)return st.text+' '+foundryHint();
  return st?.text;

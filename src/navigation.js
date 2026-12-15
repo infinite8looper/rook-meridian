@@ -740,7 +740,7 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  const route=dock&&berth?dockingRoute(port,f):null;
  if(dock&&berth&&!route){f.auto=null;f.throttle=0;f.cruise=false;f.charge=0;notify('Hull clearance too tight · move away from the gantry and request docking again');return;}
  if(dock&&p.policeWatch?.order)clearPoliceOrder();
- if(dock&&!silentPrison(port))say(port.kind==='planet'?'Entry corridor confirmed. Landing control has your approach.':'Docking clearance granted. Proceed to the marked berth.',port.name);
+ if(dock&&!silentPrison(port))say(port.kind==='planet'?VoiceBank.clearance.planet:VoiceBank.clearance.station,port.name,0,null,'Lane control');
  const near=berth?berth.inside:V.add(port.pos,V.mul(axis,port.r+18)),far=berth?berth.exit:V.add(port.pos,V.mul(axis,port.r+145));
  const heading=V.mul(axis,dock?-1:1),endYaw=Math.atan2(heading[0],heading[2]),endPitch=Math.asin(clamp(heading[1],-1,1));
  const mooring=port.newgatePrison&&berth?.newgateSlot!=='A'?(ship().mooring==='large'?1:-1):isFragmentDock(port)&&externalBay(port,cobaltBaySlot(flight,port))?(ship().mooring==='large'?1:-1):guildMoor(port)?(ship().mooring==='large'?1:-1):0,camera=renderer.cam;

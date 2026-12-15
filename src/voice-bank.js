@@ -12,6 +12,9 @@ globalThis.VoiceBank={clips:{},
   cloud:'Visibility reduced. Check your instruments.',
   general:'Local hazard detected. Check your chart.'
  },
+ // Stations sign their own transmissions. The two standard traffic
+ // clearances use the same recorded controller at every landing site.
+ clearance:{planet:'Entry corridor confirmed. Landing control has your approach.',station:'Docking clearance granted. Proceed to the marked berth.'},
  key:(line,speaker='')=>String(speaker).trim()+'\n'+String(line).trim(),
  canonical(speaker=''){return ({'Ira Noll · Night Sort':'Ira Noll','Wick perimeter channel':'Hanne Voll','Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker},
  selectVoice(speaker,voices){const profile=this.profile(speaker),pool=voices.filter(v=>/^en(\b|[-_])/i.test(v.lang)).sort((a,b)=>a.name.localeCompare(b.name));return profile.names.map(name=>pool.find(v=>v.name.includes(name))).find(Boolean)||pool[profile.slot%pool.length]||null},

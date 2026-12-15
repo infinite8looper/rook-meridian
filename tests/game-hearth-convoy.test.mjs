@@ -9,8 +9,14 @@ test('the Foundry payment and conversation survive reload and change the next br
  let stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');`);
  assert.equal(run('p.credits-before'),1500);
  assert.equal(run('wardOnPad()'),true);
+ assert.match(run('assignmentText()'),/answer Ward before launch/);
+ assert.match(run('wardBriefingBody()'),/Escort payment received · 1,500 cr/);
  run("launch()");assert.equal(run('mode'),'station');
- run("answerWard('crew');answerWard('warn');stored=JSON.stringify(p);startPilot('classic');launch();finishApproach()");
+ run("answerWard('crew');answerWard('warn');stored=JSON.stringify(p);startPilot('classic')");
+ assert.match(run('assignmentText()'),/Launch to help Ward/);
+ run("launch();finishApproach()");
+ assert.match(run('assignmentText()'),/260 m/);
+ assert.doesNotMatch(run('wardLogEntry()'),/answer Ward before launch/);
  assert.ok(run('wardLogEntry().includes(wardReplies.crew.answer)'));assert.equal(run('p.wardReply'),'crew');assert.equal(run('mode'),'flight');
  assert.equal(run('step().kind'),'sweep');
  run("while(step().kind==='sweep'){flight.pos=obj().pos.slice();updateLocalWorld(.1)}");

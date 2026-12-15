@@ -15,6 +15,7 @@ def main():
     cast = parser.add_mutually_exclusive_group()
     cast.add_argument('--speaker', default='Elias Rook')
     cast.add_argument('--scene-cast', action='store_true', help='Record all speakers in one named scene with a single model load')
+    parser.add_argument('--cpu', action='store_true', help='Use MLX CPU when the Metal compiler is unavailable')
     parser.add_argument('--limit', type=int, default=3)
     parser.add_argument('--line', help='Re-record one exact catalog line for this speaker')
     parser.add_argument('--seed-offset', type=int, default=0, help='Choose another repeatable performance of the same line')
@@ -54,6 +55,8 @@ def main():
     if args.dry_run:
         print(json.dumps([{'key':r['key'],'speaker':r['profile']['id'],'text':r['text'],'reference_sha256':references[r['profile']['id']][2]} for r in records],indent=2));return
     import mlx.core as mx
+    if args.cpu:
+        mx.set_default_device(mx.cpu)
     import numpy as np
     import soundfile as sf
     from huggingface_hub import snapshot_download
@@ -69,6 +72,8 @@ def main():
         seed=(int(name[:8],16)+args.seed_offset) % (2**32)
         identity=r['profile']['id'];reference,reftext,refhash=references[identity]
         recipe={'engine':'qwen3-tts','model':MODEL,'revision':Path(snapshot).name,'seed':seed,'speaker':identity,'text':r['text'],'reference_sha256':refhash,'reference_text':reftext}
+        if args.cpu:
+            recipe['device']='cpu'
         if args.spoken_text:
             recipe['spoken_text']=args.spoken_text
         destination=args.output/(name+'.mp3')

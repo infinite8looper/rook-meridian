@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · First flight voices and Foundry
+
+**Review the current game.** Start at [these seven rehearsals](BROWSER-QA.md#opening-first-orders-and-service-door) on local port 8942, carrier-615, fingerprint cea580465a13011d. Select the highlighted temporary pilot. Rebuild from a fresh checkout with [the rehearsal script](../CONTRIBUTING.md#rehearse-an-opening-or-workshop-scene). It recreates and cold-loads every start, including the chapter-four front counter and chapter-five service door. All seven passed locally. There is no browser, physical phone, visual or final listening sign-off. Keep further cast rollout gated on Jeremy’s assessment of Senet’s doorway. Compare with the full painting, including water, rain, background people, shoulders, clothing and mouth motion.
+
+**Since main 8e3a701f.** 971917cf distinguishes receipt, mandatory reply, launch and search formation. 68da1538 runs the industrial harbour outside Tobin’s public counter and keeps it out of the rear yard. a5103fd4 adds three recorded rendezvous calls and three controller clips. Use the local port as the caption and Lane control as performer. Accepted briefing lines go into the pilot log without raising radio priority. Priority 1 suppressed 17 later lines in a fast-forward test that does not run the radio clock. Compare the actual lists, not only counts. cb45fe73 documents the repeatable process. A release build verified 3,466 mapped recordings, 357 assets and 536 documentation links.
+
+**Continue here.** 247 catalogue gaps remain, including 16 in the Isar sequence and 231 across six secondary scenes. Use [the recording directions and audit](VOICE-PRODUCTION.md) and report any extra uncatalogued lines separately. Listen to Ward’s handover, Rook’s emphasis and the controller’s first word on station approach. Test the Cinder 19 diversion, changes of objective during the patrol and the transition to Ashby following independent work. Keep [the continuity audit](CAMPAIGN-CONTINUITY.md) up to date. Check GitHub Pages separately from git refs. Publication waits for older capture work.
+
 ## December 15 · Opening and cast audit
 
 **Start here.** [Opening, first orders and service door](BROWSER-QA.md#opening-first-orders-and-service-door) links five temporary pilots in carrier-611. Revision 40f51c5d35096d6b contains d77915a7. All 311 review starts loaded in the VM. The browser host was unavailable for a visual pass. Jeremy’s sign-off on Senet’s turn, clothing, proportions and matching the painting is still outstanding. See [the measured change](HUMAN-ANIMATION-RESEARCH.md) and [active requests](TASKS.md). Keep the project moving across context changes.

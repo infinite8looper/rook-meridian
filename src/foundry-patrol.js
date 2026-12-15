@@ -50,18 +50,33 @@ function foundryRescueNote(){
   slips.map(s=>'<p>'+esc(s)+'</p>').join('');
 }
 
+function foundryPatrolBrief(){
+ const m=p.mission;
+ if(wardOnPad()){
+  if(!p.wardReply)return 'Go to the Concourse and answer Ward before launch.';
+  return 'Launch to help Ward search the approaches for the raiders.';
+ }
+ if(p.port)return 'Launch and return to Ward’s search patrol above Foundry.';
+ const following=flight.autoMode==='formation'&&getE(flight.auto)?.patrolRole==='ward';
+ if(!m.patrol?.met)return following?'Joining Ward · Close to 260 m':'Objective (N) → Formation (F4) · Close to 260 m';
+ return following?'Hold formation · Stay within 650 m of Ward':'Stay within 650 m of Ward · Objective (N) → Formation (F4)';
+}
+
 function wardBriefingBody() {
   const reply = Object.hasOwn(wardReplies, p.wardReply) && wardReplies[p.wardReply];
   const response = reply
     ? '<p><b>Rook</b> “' + esc(reply.label) + '”</p><p><b>' + esc(reply.speaker || 'Ward') + '</b> “' + esc(reply.answer) + '”</p>'
     : '<div class="actions">' + Object.entries(wardReplies).map(([id, line]) => button(line.label, 'wardreply:' + id)).join('') + '</div>';
   return '<article class="leftcard"><span class="eyebrow">Landing pad · USV Alder</span><h2>Freight money</h2>' +
+    (wardOnPad()?'<p><b>Escort payment received · '+num(p.mission.advancePaid||0)+' cr</b></p>'+
+      '<p>'+esc(foundryPatrolBrief())+'</p>':'')+
     '<p>The captain counts the sealed freight cases as they come off the ramp. Ward gives her a receipt. She tears the patrol insignia off the top before she signs.</p>' +
     foundryRescueNote()+
     '<p><b>Captain</b> “We said one trip, Ellis. Next week this is a flour boat again.”</p>' +
     '<p><b>Rook</b> “She knew they’d come. You paid her to draw them out?”</p>' +
     '<p><b>Ward</b> “Someone’s been selling convoy schedules. Only three desks got this one. The Alder gets her hazard pay and you get yours.”</p>' +
-    '<p>A deckhand in a second-watch jacket lifts the switch cover. Two green bulbs sit underneath. Rook recognizes her voice from the lane.</p>' +
+    '<p>Ward lays a search chart beside the receipt. The other wings have the far side of Foundry. He needs Rook on the near side to find where the raiders came from.</p>' +
+    '<p>Iona, a deckhand on the second watch, lifts the switch cover. Two green bulbs sit underneath. Rook recognizes her voice from the lane.</p>' +
     response + (reply ? '<p><b>Ward</b> “Get your ship squared away. The search wings are assembling outside the debris field. Meet me up there when you’re ready.”</p>' : '') + '</article>';
 }
 

@@ -1,5 +1,13 @@
 # Voice production
 
+## Ward and traffic control
+
+The first three lines of the rendezvous are recorded in [Isar flight](voice-review.html?scene=isar-flight). On the first launch Ward’s greeting lasts 8.56 s, Rook’s question starts at 12 s and lasts 4.32 s, and Ward’s reply starts at 19 s and lasts 6.48 s. The encounter lasts 32 s. All three accepted transmissions are available in the pilot log. Give these lines normal priority so they do not suppress the subsequent approach traffic.
+
+[Traffic control](voice-review.html?scene=traffic-control) covers disrupted lanes and both standard landing clearances. Keep the actual port as the caption and pass the recorded controller as the performer. Listen for clarity on “docking” and for the short gap between authorization and instructions.
+
+Use the individual `--line` option and the default reference directory for Ward and Rook. Use `--references docs/voice-auditions/supporting-cast` for Lane control. On a machine without access to the Metal compiler add `--cpu` before recording. The 16 remaining Isar flight lines include scripted recovery and retry calls outside the normal walkthrough. Give the patrol, cruiser and cutter distinct auditions before recording them. Review pronunciation in context and time each line against the next cue.
+
 ## The night desk
 
 Both of Rook’s questions in the arrivals bar are recorded. Rebuild the catalogue before recording. Use the default synthetic Elias Rook reference, scene `hearth` and the two exact question strings in `hearthConcerns`. Keep the WAVs and takes.json in one raw directory. The shipped reads used the default hash seeds. `python3 scripts/master-hearth-questions.py RAW MASTER` adjusts the stress on “word” and “without a ship”, moves 240 ms of leading silence to the reply gap and preserves the two-second length. Verify the waveform before applying these curves to any new generation. The installer and `node scripts/sample-speech-motion.mjs` must use the finished recordings. Check both readings with Kade’s reply in [the booth](BROWSER-QA.md#opening-first-orders-and-service-door).
