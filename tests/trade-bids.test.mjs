@@ -84,6 +84,29 @@ test('a pin points to a gate first and to the orbital ring in the buyer’s syst
  assert.ok(run("p.tradeLead.price===112&&p.cargo['Optical Chips']===6&&p.credits===11520"));
 });
 
+test('a recovered paid canister and free salvage use the actual cost of the mixed lot through resale',()=>{
+ const run=market();
+ run(`const name='H-Fuel',take=qty=>recoverCommodity(add('salvage',name+' canister',flight.pos.slice(),{amount:qty,good:name,r:3,scale:2}));
+  tradeCommodity(fuel,4,false);launch();finishApproach();
+  jettison(fuel,2);save();startPilot('free');take(2);`);
+ assert.ok(run("p.credits===11568&&p.cargo[name]===4&&p.basis[name]===54"));
+ run(`recoverCommodity(world.find(e=>e.good===name&&!e.dead));doAction('cargo');doAction('tradebid:cargo'+fuel)`);
+ assert.ok(run("p.cargo[name]===6&&p.basis[name]===72&&ui.innerHTML.includes('+324 cr')"));
+ run(`act('back');act('back');dockAt(world.find(e=>e.name===yard));tradeCommodity(fuel,6,true)`);
+ assert.ok(run("p.credits===12324&&!p.cargo[name]&&p.basis[name]===undefined"));
+ run("launch();finishApproach();take(1)");
+ assert.equal(run('p.basis[name]'),0);
+});
+
+test('unpriced stock stays unpriced through a purchase and a jettisoned parcel reload',()=>{
+ const run=market();
+ run(`p.cargo['H-Fuel']=1;tradeCommodity(fuel,2,false);launch();finishApproach();
+  jettison(fuel,3);save();startPilot('free');
+  recoverCommodity(world.find(e=>e.good==='H-Fuel'&&!e.dead));
+  act('cargo');act('tradebid:cargo'+fuel)`);
+ assert.ok(run("p.cargo['H-Fuel']===3&&ui.innerHTML.includes('Gross return for 3 units')"));
+});
+
 test('the pin keeps a buyer-specific receipt across split sales and ignores rejected deals',()=>{
  const run=market();
  run(`compare();pin(yard);act('transact');

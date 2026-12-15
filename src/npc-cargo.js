@@ -253,7 +253,11 @@ function dropNpcCargo(e,eligible=playerEarnedPhantomLoot(e)){
 }
 function recoverCommodity(e,instant=true){if(e.dead||!U.goods.some(g=>g.name===e.good))return false;const available=e.amount??1,count=Math.min(available,Math.max(0,holdSize()-load()));if(!count){notify('Cargo hold full');return false}
  if(PERISHABLE_SECONDS[e.good]){p.cargoAge=p.cargoAge||{};p.cargoAge[e.good]=Math.max(p.cargo[e.good]>0?p.cargoAge[e.good]||0:0,e.cargoAge||0)}
- if(instant)tractorEffect(e);p.cargo[e.good]=(p.cargo[e.good]||0)+count;e.amount=available-count;e.dead=e.amount===0;
+ if(instant)tractorEffect(e);
+ // Salvage costs nothing to acquire. Our own jettisoned lots keep their
+ // original cost, even when the hold has room for only part of a canister.
+ receiveCommodity(e.good,count,e.unitPaid===undefined?0:e.unitPaid);
+ e.amount=available-count;e.dead=e.amount===0;
  if(e.furnaceVein&&e.dead){delete p.furnaceDiamonds[e.furnaceVein];observeCargo(e.good,'Cinder Assay prospecting')}
  sound('tractor');notify('Tractored · '+count+' × '+e.good);save();return true;
 }

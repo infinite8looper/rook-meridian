@@ -1,6 +1,6 @@
 'use strict';
 const tractorReach=1500,tractorReachSpeed=2000,tractorColor='#b3b3ff';
-const looseCargoFields=['good','assaySource','amount','cargoAge','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints','dallasTow','scavengerSeekers'];
+const looseCargoFields=['good','assaySource','amount','cargoAge','unitPaid','repairSupply','equipmentIndex','weaponWear','furnaceVein','frontierPrize','rellTurret','blastHitPoints','dallasTow','scavengerSeekers'];
 function ordinarySalvage(e){
  return e?.kind==='salvage'&&!e.mission&&e.burialSlot===undefined&&
   (!!e.good||Number.isInteger(e.equipmentIndex)||!!e.repairSupply);

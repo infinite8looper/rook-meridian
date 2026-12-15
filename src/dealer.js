@@ -76,8 +76,7 @@ function tradeCommodity(index,quantity,selling){
    if(!visitBuybackLots())p.commodityBuyback={system:p.system,port:p.port,lots:{}};
    p.commodityBuyback.lots[name]={...lot,count:(lot?.count||0)+quantity,price};
   }
-  p.cargo[name]=aboard-quantity;
-  if(!p.cargo[name]&&p.cargoAge)delete p.cargoAge[name];
+  handOverCargo(name,quantity);
   if(breakfastPilot()&&!p.anchorBreakfast&&p.system==='Cortez'&&p.port==='Curacao'&&name==='Luxury Consumer Goods'){
    p.anchorSupplied=true;
   }
@@ -92,9 +91,8 @@ function tradeCommodity(index,quantity,selling){
    if(!Object.keys(p.commodityBuyback.lots).length)delete p.commodityBuyback;
   }
   if(!aboard&&p.cargoAge)delete p.cargoAge[name];
-  p.basis=p.basis||{};
-  p.basis[name]=((p.basis[name]??price)*aboard+quantity*price)/(aboard+quantity);
-  p.credits-=quantity*price;p.cargo[name]=aboard+quantity;
+  receiveCommodity(name,quantity,price);
+  p.credits-=quantity*price;
  }
  log((selling?'Sold ':'Bought ')+quantity+' × '+name+' · '+num(quantity*price)+' cr');
  return true;

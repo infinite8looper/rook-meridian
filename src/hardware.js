@@ -280,6 +280,15 @@ function cargoPage(){const entries=U.goods.map((g,i)=>[g,i,p.cargo[g.name]||0]).
   slider.oninput=()=>{button.textContent='Jettison '+slider.value};
  }
 }
+function receiveCommodity(name,count,unitPaid){
+ const held=p.cargo[name]||0,prices=p.basis??={};
+ // A partial purchase cannot establish the cost of older, unpriced goods.
+ // Keep the gross-return display until the unknown lot is cleared.
+ if(Number.isFinite(unitPaid)&&unitPaid>=0&&(!held||Number.isFinite(prices[name])))
+  prices[name]=((held?prices[name]*held:0)+unitPaid*count)/(held+count);
+ else delete prices[name];
+ p.cargo[name]=held+count;
+}
 function handOverCargo(name,n){
  p.cargo[name]-=n;
  if(!p.cargo[name]){
@@ -290,8 +299,8 @@ function handOverCargo(name,n){
 function ejectCommodity(name,quantity,canisterName){
  if(!p||p.port||!['flight','menu'].includes(mode)||!Number.isSafeInteger(quantity)||quantity<1||!(p.cargo[name]>=quantity))return null;
  const pod=add('salvage',canisterName||name+' canister',forwardPoint(-24,14),{good:name,amount:quantity,r:3,scale:2,cargoAge:p.cargoAge?.[name]||0});
- p.cargo[name]-=quantity;
- if(!p.cargo[name]&&p.cargoAge)delete p.cargoAge[name];
+ pod.unitPaid=p.basis?.[name]??null;
+ handOverCargo(name,quantity);
  return pod;
 }
 function jettison(index,quantity=1){

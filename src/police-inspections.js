@@ -225,7 +225,7 @@ function reelDemandParcel(e,parcel,order,dt){
   // Leave the surplus at the drop site, away from the collector's hull.
   if(parcel.amount>amount){
    add('salvage',order.good+' canister',parcel.pos.slice(),{good:order.good,amount:parcel.amount-amount,
-    cargoAge:parcel.cargoAge,r:parcel.r,scale:parcel.scale});
+    cargoAge:parcel.cargoAge,unitPaid:parcel.unitPaid,r:parcel.r,scale:parcel.scale});
    order.excess=(order.excess||0)+parcel.amount-amount;
    parcel.amount=amount;
   }
