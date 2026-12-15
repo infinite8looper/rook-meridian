@@ -2,6 +2,53 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('surface lighters clear both edges before repeating and follow the slope of the pass',()=>{
+ const {run}=game();
+ const samples=run(`(()=>{
+  const camera={eye:[3,5,7],basis:V.basis(.8,.3,.1),fov:1.03};
+  const original=drawShip,checks=[];
+  let seen;
+  drawShip=(model,pos,scale,basis)=>{seen={pos,basis}};
+  try{
+   for(const handed of [-1,1])for(const shipZ of [47,87])for(const aspect of [16/9,844/390,667/275,4]){
+    const plan={horizon:'art/horizon-ice.webp',handed,shipZ,ship:4,trafficPhase:0};
+    const r={lens:[Math.tan(camera.fov/2)*aspect]};
+    const at=elapsed=>{seen=null;drawSurfaceTraffic(r,{camera,plan,elapsed});return seen};
+    if(at(.001)||at(78.999)||at(79.001))throw Error('visible wrap');
+    const a=at(34),b=at(34.01);
+    const direction=V.unit(V.sub(b.pos,a.pos));
+    if(V.dot(a.basis[2],direction)<.99999||V.dot(a.basis[1],camera.basis[1])<.99)throw Error('wrong attitude');
+    checks.push(dist(a.pos,b.pos)/.01);
+   }
+  }finally{drawShip=original}
+  return checks;
+ })()`);
+ assert.equal(samples.length,16);
+ assert.ok(samples.every(speed=>speed>6&&speed<12));
+});
+
+test('the active lighter draws every frame and the empty surface returns to idle cadence',()=>{
+ const {run}=game();
+ run(`
+ let draws=0;
+ mountViewer=()=>{};
+ renderPortVista=()=>draws++;
+ arrive('Colorado');
+ dockAt(laneRoutePort('Denver'));
+ const view=dockVista;
+ drawShip=()=>{};
+ const drawAt=phase=>{
+  view.elapsed=(1+phase-view.plan.trafficPhase)*79;
+  drawSurfaceTraffic({lens:[1]},view);
+  draws=0;view.clock=0;
+  for(let i=0;i<60;i++)updatePortVista(1/60,true);
+  return draws;
+ };
+ `);
+ assert.equal(run('drawAt(.5)'),60);
+ assert.equal(run('drawAt(.01)'),12);
+});
+
 test('waterfront air services enter and leave offscreen, bank along their courses and clear the vessel masts',()=>{
  const {run}=game();
  const services=run(`Object.entries(harborAirRoutes).map(([horizon,route])=>{

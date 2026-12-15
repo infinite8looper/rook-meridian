@@ -1,5 +1,9 @@
 # Local browser verification
 
+## Quiet Reach shuttle
+
+[Watch the surface flight](http://127.0.0.1:8942/carrier-468/review-landscape.html?start=skyline&timing=1). Select the highlighted test pilot. The shuttle starts near the center and flies left. Check both edges in landscape. It should disappear beyond the window, with an empty interval before the next pass. The timing readout should follow browser ticks during the pass and drop to the background cadence between flights.
+
 ## Verdant Reach departures
 
 [Watch departures](http://127.0.0.1:8942/carrier-467/review-starts.html?start=departures) · [Launch behind the freighter](http://127.0.0.1:8942/carrier-467/review-landscape.html?start=clearexit)

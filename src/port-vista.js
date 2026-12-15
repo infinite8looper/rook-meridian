@@ -236,11 +236,19 @@ function drawSurfaceTraffic(r,v){
  if(harborAirRoutes[v.plan.horizon])return;
  const {plan,camera}=v,basis=camera.basis;
  const at=(x,y,z)=>mountToWorld([x,y,z],camera.eye,basis,1);
- // An assigned lighter makes a slow transfer behind the outer quay.
+ // The whole lighter must clear the widest window before the next pass.
+ // Keep the same course when switching between a phone and desktop.
  const phase=(plan.trafficPhase+v.elapsed/79)%1;
- const dir=plan.handed;
- const shipBasis=[V.mul(basis[2],-dir),basis[1],V.mul(basis[0],dir)];
- drawShip(plan.ship,at(dir*(phase-.5)*355,3+Math.sin(phase*Math.PI)*2,plan.shipZ+80),2.2,shipBasis,null,.24,r);
+ const dir=plan.handed,z=plan.shipZ+80;
+ const span=2*((z+10)*Math.max(2.1,r.lens[0])+18);
+ const x=dir*(phase-.5)*span;
+ v.lighterVisible=Math.abs(x)<=(z+10)*r.lens[0]+16;
+ if(!v.lighterVisible)return;
+ const rise=2*Math.PI*Math.cos(phase*Math.PI);
+ const nose=V.unit(V.add(V.mul(basis[0],dir*span),V.mul(basis[1],rise)));
+ const right=V.mul(basis[2],-dir);
+ const shipBasis=[right,V.cross(nose,right),nose];
+ drawShip(plan.ship,at(x,3+Math.sin(phase*Math.PI)*2,z),2.2,shipBasis,null,.24,r);
 }
 // Clear deck rectangles and floor vanishing heights, measured on the 1672 × 941
 // plates. Stay inside the cable runs, planter, rails and pit equipment at the edges.
@@ -707,9 +715,12 @@ function updatePortVista(dt,advanceTraffic){
  if(dockVista.plan.surface)p.quayClock=dockVista.elapsed;
  // At 8 Hz a transport covered over six metres between consecutive
  // views of the same door. Present nearby flight on every display frame.
- if(dockVista.camera.atmosphere?.continuousTraffic||!dockVista.plan.surface&&
-    world.some(e=>isFlightVessel(e)&&(e.npcPort?.port===dockVista.port.id||
-     dist(e.pos,dockVista.camera.eye)<Math.max(1200,e.r*32)))){
+ const active=dockVista.plan.surface?
+  dockVista.lighterVisible||dockVista.camera.atmosphere?.continuousTraffic||
+   dockVista.camera.atmosphere?.surfaceFlight:
+  world.some(e=>isFlightVessel(e)&&(e.npcPort?.port===dockVista.port.id||
+   dist(e.pos,dockVista.camera.eye)<Math.max(1200,e.r*32)));
+ if(active){
   dockVista.clock=0;renderPortVista();return;
  }
  const interval=dockVista.camera.atmosphere?.water||dockVista.camera.atmosphere?.boat?1/24:dockVista.plan.surface?1/12:1/24;
