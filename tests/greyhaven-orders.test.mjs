@@ -83,3 +83,23 @@ test('Continue restores the inspected lighter independently of formation and dro
   localStorage.setItem(slotKey(p.slot),JSON.stringify(stale));doAction('slot:'+p.slot)`);
  assert.ok(run("target()!==shiftHull('rotor')&&!flight.auto"));
 });
+
+test('a hull’s first scan links to its updated registration and ambiguous legacy names stay separate',()=>{
+ const run=exchange();
+ run(`press();press();
+  const hullKey=JSON.stringify(['ship',lighter.hullIndex??7]),hullPage=p.notebook[hullKey];
+  const first=hullPage.scan.cargo,reg=hullPage.scan.registration;
+  const view=()=>p.notebook[notebookChoice],visit=()=>doAction('shiprecord');
+  lighter.scanReport.cargo={'Food Rations':4};
+  observeContact(lighter,'Ship scan');
+  notebookChoice=hullKey;notebookGroup='ship';openPage('notebook')`);
+ assert.ok(run("ui.innerHTML.includes('Latest scan · Crosshead')&&hullPage.scan.cargo===first"));
+ run('visit()');
+ assert.ok(run("notebookChoice===reg&&notebookGroup==='vessel'&&view().cargo.includes('Food Rations')"));
+ run("visit();p.notebook.duplicate={...p.notebook[reg]}");
+ assert.ok(run("notebookChoice===hullKey&&notebookGroup==='ship'&&relatedShipEntry(view()).key===reg"));
+ run('delete hullPage.scan.registration;visit()');
+ assert.ok(run('notebookChoice===hullKey&&!relatedShipEntry(view())'));
+ run('delete p.notebook.duplicate;visit()');
+ assert.equal(run('notebookChoice===reg'),true);
+});

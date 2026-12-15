@@ -239,7 +239,7 @@ function observeContact(e,source,system=p.system){
   const index=e.hullIndex??U.ships.findIndex(s=>s.model===e.model),added=observeWare('ship',index,source,system);
   const entry=p.notebook?.[JSON.stringify(['ship',index])];
   if(entry&&e.scanReport&&!entry.scan){
-   entry.scan={name:e.name,system,faction:e.scanReport.faction,weapon:e.scanReport.weapon,cargo:scanCargoText(e.scanReport)};
+   entry.scan={name:e.name,system,registration:JSON.stringify(['vessel',scannedVesselId(e,system)]),faction:e.scanReport.faction,weapon:e.scanReport.weapon,cargo:scanCargoText(e.scanReport)};
   }
   if(entry&&source==='Ship scan'&&e.scanReport)return recordScannedVessel(e,index,system)||added;
   return added;
@@ -523,7 +523,7 @@ function observationNote(e){
  if(e.type==='consignment')return e.shape==='assay'?'The depot seal is wired through both handles. The needle was still inside the green band when I brought the tank aboard.':e.shape==='disposal'?['The two igniters share a lifting cage. I could see the bottle collars through the side rails.','The cold boxes carry the same pharmacy mark. The serial on the seal tells me which batch the clinic signed for.','The witness roll fits inside a single spindle. I saw how little room it took to put those people at risk.'][e.variant]:e.shape==='drum'?'The tow rails are scarred. The seal on the recording head still matches the one in my warrant file.':e.shape==='timing'?'I kept the recorder in its field casing until the receiver confirmed the reading.':e.shape==='pod'?'A live transponder inside a sealed pressure shell. Keep a unit of hold space free.':'I copied the seal from the case. Dispatch wants the physical original at the receiving desk.';
  const item=wares(e.type)?.[e.id];
  if(e.type==='ship'){
-  if(e.scan)return 'I got a clean read on '+e.scan.name+' in '+e.scan.system+'. The scanner picked out '+e.scan.weapon+'. I copied the manifest before the contact slipped astern: '+e.scan.cargo+'.';
+  if(e.scan)return 'The first one I scanned was '+e.scan.name+' in '+e.scan.system+'. I picked up '+e.scan.weapon+' on the scanner. The manifest that day read '+e.scan.cargo+'.';
   if(e.id===0)return 'I know the Waylark by the view over her nose. She only carries twenty units. I leave one space empty when I take a recovery job. I once had the right case on the tractor and nowhere to put it.';
   if(item.role.toLowerCase().includes('freighter'))return 'The hold takes '+item.cargo+' units. I counted '+item.mounts+' forward mounts. Coming up astern, I look for the turret before I close on a freighter like this.';
   return 'I sketched the '+item.role.toLowerCase()+' profile beside the cargo figures. '+item.cargo+' units in the hold, '+item.mounts+' forward mounts. That is the combination I want to remember at the dealer.';
@@ -712,6 +712,29 @@ function readHookStamp(){
  note.textContent=bunkHookNote();
  save();
 }
+// The hull page holds Rook's first impression. The vessel page tracks
+// later scans, fitting damage and signed loads for that registration.
+function relatedShipEntry(e){
+ if(e?.type==='vessel'){
+  const key=JSON.stringify(['ship',e.hullIndex]),hull=p.notebook[key];
+  if(hull?.type==='ship'&&validNotebookEntry(hull))return {key,label:'Hull notes · '+hull.name};
+ }
+ if(e?.type!=='ship'||!e.scan)return;
+ const match=v=>v?.type==='vessel'&&v.hullIndex===e.id&&v.name===e.scan.name&&validNotebookEntry(v);
+ let key=e.scan.registration;
+ if(key==null){
+  // Older logs recorded a name and system only. Never guess between
+  // two registrations with the same call sign.
+  const rows=Object.entries(p.notebook).filter(([,v])=>match(v)&&v.system===e.scan.system);
+  if(rows.length!==1)return;
+  key=rows[0][0];
+ }
+ if(Object.hasOwn(p.notebook,key)&&match(p.notebook[key]))return {key,label:'Latest scan · '+e.scan.name};
+}
+function shipRecordButton(e){
+ const link=relatedShipEntry(e);
+ return link?button(link.label,'shiprecord','smallBtn'):'';
+}
 function notebookPage(){
  notebookReconcile();const entries=Object.entries(p.notebook).filter(([,r])=>validNotebookEntry(r));
  if(!entries.some(([,r])=>r.type===notebookGroup))notebookGroup='all';
@@ -742,7 +765,7 @@ function notebookPage(){
  (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+
  '<details class="mine-watch-roll"><summary>Read the inscription</summary><p>'+salInscription().join(' ')+'</p></details>':'')+(e.id===watchCard.id&&hasWatchCard()?'<section id="watch-card-actions">'+watchCardActions()+'</section>':'')+(e.id===kezTicket.id?button('Turn the ticket over','ticket:turn','smallBtn'):e.id===lastCarLog.id?button('Turn the log over','lastcar:turn','smallBtn'):'')+
  '<h3>Rook’s notes</h3><p'+(e.id===shoeDrawingId?' id="shoe-note" aria-live="polite"':e.id===reliefStubId?' id="fare-note" aria-live="polite"':e.id===willowScaleId?' id="brass-note"':e.id===greyfinProofId?' id="flyleaf-note" aria-live="polite"':e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id===schoolModelId?' id="school-note"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
- watchNotebook(e)+
+ shipRecordButton(e)+watchNotebook(e)+
  (e.type==='artifact'&&(e.id===lastCarEvidence()||e.id===lastCarLog.id&&p.lastCar?.matched)?'<section id="last-car">'+lastCarContents()+'</section>':'')+
  (e.id===watchCard.id&&hasWatchCard()?bellLandingCard()+bellMailArchive():'')+
  (e.id==='night-cylinder'&&cylinderState()?cylinderPanel(cylinderState()):'')+

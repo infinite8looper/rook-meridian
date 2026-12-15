@@ -78,7 +78,7 @@
         frame(ida, "Six hours before they left port.", "signal")
       ]),
     chapter(4, "The Bidder", "New London", "Thames freight exchange",
-      "A Bretonian underwriter has put the disputed cargo back up for sale. Read the auction relay while the bids are still live.", 7800,
+      "A Crown League underwriter has put the disputed cargo back up for sale. Read the auction relay while the bids are still live.", 7800,
       [
         frame(aster, "If you're here about the convoy, you've been quoted the wrong price.", "station"),
         frame(juni, "I'm here for the passenger manifest, Ms Yarrow.", "ship"),

@@ -708,6 +708,16 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(page==='notebook'){
   if(a==='pumpplay'){playPumpArchive();return}
   if(a==='hollispin'){markHollisFix(Number(k));return}
+  if(a==='shiprecord'){
+   const link=relatedShipEntry(p.notebook[notebookChoice]);
+   if(!link)return;
+   notebookChoice=link.key;notebookGroup=p.notebook[link.key].type;
+   notebookPage();
+   $('.notebook-layout .catalogItem.active')?.scrollIntoView?.({block:'nearest'});
+   $('.notebook-layout .product')?.scrollIntoView?.({block:'start'});
+   setFocusAction('booklist');
+   return;
+  }
   if(a==='bookgroup'){notebookGroup=k;notebookPage();return}
   if(a==='booklist'){
    const row=$('.notebook-layout .catalogItem.active');
