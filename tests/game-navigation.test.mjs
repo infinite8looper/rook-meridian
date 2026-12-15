@@ -9,6 +9,15 @@ test('nearby formation couples without teleporting and resumes following at lane
  assert.equal(run('transit.formation'),run('leader.id'));assert.ok(run('dist(before,flight.pos)')<1e-9);
  run('for(let i=0;i<600&&transit;i++)updateFlight(1/120)');assert.equal(run('transit'),null);assert.equal(run('leader.npcLane'),null);assert.equal(run('flight.auto'),run('leader.id'));assert.equal(run('flight.autoMode'),'formation');assert.ok(run('dist(V.sub(flight.pos,leader.pos),[-36,0,-54])')<1e-6);assert.ok(run('dist(flight.vel,leader.vel)')<1e-6);
 });
+test('a fractional final tick releases both ships together without advancing just the leader',()=>{
+ const run=game();
+ run(formationLaneFixture+`startNpcLane(leader,entry);
+ const ride=leader.npcLane,dt=1/120;
+ ride.age=ride.duration-dt-1e-14;
+ updateFlight(dt);`);
+ assert.ok(run('ride.age===ride.duration&&!transit&&!leader.npcLane&&flight.auto===leader.id'));
+ assert.ok(run('dist(leader.pos,ride.end)<1e-8&&dist(flight.vel,leader.vel)<1e-8'));
+});
 test('formation lane disruption releases player and leader at their current positions',()=>{
  const run=game();run(formationLaneFixture+`startNpcLane(leader,entry);for(let i=0;i<80;i++)updateFlight(1/120);let playerBefore=flight.pos.slice(),leaderBefore=leader.pos.slice();damageLane(exit,999);updateFlight(1/120)`);
  assert.equal(run('transit'),null);assert.equal(run('leader.npcLane'),null);assert.ok(run('dist(playerBefore,flight.pos)')<1e-9);assert.ok(run('dist(leaderBefore,leader.pos)')<1e-9);assert.equal(run('flight.auto'),null);

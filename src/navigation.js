@@ -1152,7 +1152,7 @@ function coupleFormation(leader,entry){
 function updateFormationLane(dt){
  const t=transit,leader=getE(t.formation),lane=t.path;
  if(!leader||!getE(lane.entry)||!getE(lane.exit)||laneOffline(t.e)||leader.npcLane!==lane&&lane.age<lane.duration){releaseDisruptedLane();return true;}
- t.age=Math.min(lane.duration,lane.age+dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
+ t.age=nextLaneAge(lane,dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
  f.pos=V.add(pose.pos,V.mix(t.offset,t.slot,blend));f.vel=V.add(pose.vel,V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6));f.speed=V.len(f.vel);
  f.yaw=t.yaw+normAngle(pose.yaw-t.yaw)*blend;f.pitch=t.pitch+(pose.pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;

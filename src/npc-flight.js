@@ -335,6 +335,12 @@ function releaseNpcLane(e){
  e.npcLane=null;e.cruise=false;e.cruiseCharge=0;e.vel=V.mul(axis,90);
  return true;
 }
+// The player samples this same lane before its leader advances. Snap both
+// clocks together even if the last addition lands a few ulps short.
+function nextLaneAge(lane,dt){
+ const next=lane.age+dt;
+ return next>=lane.duration-1e-9?lane.duration:next;
+}
 function updateNpcLane(e,dt){
  const lane=e.npcLane;if(!lane)return false;
  const entry=getE(lane.entry),exit=getE(lane.exit);
@@ -343,8 +349,7 @@ function updateNpcLane(e,dt){
   return true;
  }
  if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos))return releaseNpcLane(e);
- const next=lane.age+dt;
- lane.age=next>=lane.duration-1e-9?lane.duration:next;
+ lane.age=nextLaneAge(lane,dt);
  const pose=npcLanePose(lane,lane.age);
  if(laneBlockedByPilot(e,pose,dt))return releaseNpcLane(e);
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
