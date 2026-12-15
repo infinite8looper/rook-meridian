@@ -75,8 +75,17 @@ function flyAsterGuard(e,dt){
   if(dist(e.pos,point)<95){e.guardLeg=(e.guardLeg+1)%4;point=asterGuardPoint(e.asterGroup,e.guardLeg,center)}
  }
  const delta=V.sub(point,e.pos),gap=V.len(delta),detour=npcSceneryDetour(e,null,V.unit(delta),gap);
- const speed=leader===e?75:Math.min(115,V.len(leader?.vel||[0,0,0])+.65*gap);
- steerPatrol(e,detour?V.add(e.pos,V.mul(detour,160)):point,speed,dt);
+ // Chasing a moving point at full speed made the escorts overshoot
+ // and reverse in a single frame. Match the leader's drift and close
+ // the last few metres gently, even while the group rounds a corner.
+ if(leader&&leader!==e&&!detour){
+  followWingSlot(e,dt,asterZonerSeats[e.asterSlot-1],leader,null,40);return;
+ }
+ delete e.slotLeader;delete e.slotTime;
+ const course=detour||V.unit(delta);
+ e.vel=V.mix(e.vel,V.mul(course,75),1-Math.exp(-dt*3.2));
+ e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ alignWingSlot(e,dt,gap,lookAt(e.pos,V.add(e.pos,course)).basis);
 }
 function asterLaneEnd(south,gateward){
  const name=(south?'gate:Colorado':'gate:Shikoku')+' → Ames Research Station';

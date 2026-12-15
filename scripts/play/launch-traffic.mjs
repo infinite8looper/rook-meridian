@@ -25,12 +25,12 @@ for(const file of files){
   const saved=${JSON.stringify(pilot)},hz=${hz},dt=1/hz;
   localStorage.setItem(slotKey(saved.slot),JSON.stringify(saved));
   doAction('slot:'+saved.slot);
-  if(mode==='station'&&!dockVista)doAction('dock:concourse');
-  if(!dockVista||dockVista.plan.surface)throw Error('Expected a docked pilot at a space station');
-  const watch=${watch},track=new Map();
+  const watch=${watch},track=new Map(),rig=mode==='station'&&dockedWalkerRig();
+  if(mode==='station'&&!dockVista&&!rig)doAction('dock:concourse');
+  if(!rig&&(!dockVista||dockVista.plan.surface))throw Error('Expected a docked pilot at a space station');
   const halfHeight=${height}/2;
   if(watch){
-   doAction('apron');
+   doAction(rig?'dock:skidWindow':'apron');
    renderer={canvas:{height:halfHeight*2}};
   }
   let peakStep=0,peakChange=0,fastest,skipped=0;
@@ -47,11 +47,15 @@ for(const file of files){
    if(mode==='station'){
     const t=worldClock;
     updatePortDeparture(dt);
-    if(mode==='station')updatePortVista(dt,t===worldClock);
+    if(mode==='station'&&rig){
+     if(t===worldClock){worldClock+=dt;advanceDockedClaimTraffic(dt)}
+     renderWalkerTransfer(rig,dt);
+    }else if(mode==='station')updatePortVista(dt,t===worldClock);
    }else if(mode==='approach')approachFrame(dt);
    else throw Error('Unexpected mode '+mode);
    const presented=!!camera;
    if(camera)frames++;
+   else if(watch&&rig)throw Error('Missed a loading rail frame');
    else if(watch)camera=dockVista.camera;
    else continue;
    for(const [e,prev,speed] of before){

@@ -118,43 +118,57 @@ function rejoinRiftPacket(t){
   if(flight.auto===e.id)notify(e.name+' · Rejoined for '+DisplayNames.text(packetRoute(e).hub));
  }
 }
+// Match the incoming velocity as the ship lines up. Keep the final
+// approach and the first metre of the crossing on one continuous clock.
+function advancePacketPassage(e,fold,dt){
+ const s=e.packetPassage;
+ if(s.align>0){
+  const used=Math.min(dt,s.align);
+  s.align-=used;dt-=used;
+  const blend=smoothStep(1-s.align),yaw=Math.atan2(s.axis[0],s.axis[2]),pitch=Math.asin(s.axis[1]);
+  e.yaw=s.yaw+normAngle(yaw-s.yaw)*blend;e.pitch=s.pitch+(pitch-s.pitch)*blend;e.roll=s.roll*(1-blend);
+  const capture={duration:1,from:s.alignFrom,end:s.from,startVelocity:s.alignVelocity||[0,0,0],
+   finishVelocity:s.startVelocity,brakeTime:.35};
+  Object.assign(e,playerLanePose(capture,1-s.align));
+  if(!dt)return;
+ }
+ s.age=Math.min(s.duration,s.age+dt);
+ const pose=playerLanePose(s,s.age),axis=s.axis||V.unit(pose.vel);
+ Object.assign(e,pose,{yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(clamp(axis[1],-1,1))});
+ if(s.age>=s.duration){departRiftPacket(e,fold);burst(fold.pos,'#e4bd8d',12,25);soundAt('jump',fold.pos,{transit:'hole'})}
+}
 function flyWalkerPacket(e,dt){
  const route=packetRoute(e),hub=laneRoutePort(route.hub),fold=laneRoutePort(route.fold);
  if(!hub||!fold)return;
- if(e.packetPassage||e.packetOutbound&&e.packetLeg>=route.segments.length)holdHoleTerminal(fold,e.pos);
  if(e.packetPassage){
-  const s=e.packetPassage;
-  if(s.align>0){
-   s.align=Math.max(0,s.align-dt);
-   const blend=smoothStep(1-s.align),yaw=Math.atan2(s.axis[0],s.axis[2]),pitch=Math.asin(s.axis[1]);
-   e.yaw=s.yaw+normAngle(yaw-s.yaw)*blend;e.pitch=s.pitch+(pitch-s.pitch)*blend;e.roll=s.roll*(1-blend);
-   e.pos=V.mix(s.alignFrom,s.from,blend);e.vel=[0,0,0];return;
-  }
-  s.age=Math.min(s.duration,s.age+dt);
-  const pose=playerLanePose(s,s.age),axis=s.axis||V.unit(pose.vel);
-  Object.assign(e,pose,{yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(clamp(axis[1],-1,1))});
-  if(s.age>=s.duration){departRiftPacket(e,fold);burst(fold.pos,'#e4bd8d',12,25);soundAt('jump',fold.pos,{transit:'hole'})}
-  return;
+  holdHoleTerminal(fold,e.pos);
+  advancePacketPassage(e,fold,dt);return;
  }
  if(e.routePrevious===hub.id){
   e.routePrevious=null;e.packetOutbound=true;e.packetLeg=0;
  }
  const sign=e.packetOutbound?1:-1;
- const segment=route.segments[e.packetLeg];
+ // Passing a route fix consumes no simulation time. Spend this tick
+ // steering toward the next leg, even when two terminal fixes overlap.
+ let segment=route.segments[e.packetLeg];
+ while(segment&&dist(e.pos,segment[e.packetOutbound?1:0])<85){
+  e.packetLeg+=sign;
+  segment=route.segments[e.packetLeg];
+ }
+ if(!segment&&e.packetOutbound)holdHoleTerminal(fold,e.pos);
  if(!segment&&!e.packetOutbound){updateNpcRoute(e,dt,hub);return}
  const axis=gateTravelAxis(fold,V.sub(fold.pos,route.segments.at(-1)[1]),e.vel);
  const allowance=Math.max(85,(fold.scale||20)*2.4),entry=V.sub(fold.pos,V.mul(axis,allowance));
  const point=segment?segment[e.packetOutbound?1:0]:entry;
- if(dist(e.pos,point)<(segment?85:24)){
-  if(segment){e.packetLeg+=sign;return}
-  e.packetPassage={age:0,duration:Math.max(1.6,(allowance+30)/110),align:1,axis,alignFrom:e.pos.slice(),
+ if(!segment&&dist(e.pos,point)<24){
+  e.packetPassage={age:0,duration:Math.max(1.6,(allowance+30)/110),align:1,axis,alignFrom:e.pos.slice(),alignVelocity:e.vel.slice(),
    yaw:e.yaw,pitch:e.pitch||0,roll:e.roll||0,from:entry,startVelocity:[0,0,0],
    end:V.add(fold.pos,V.mul(axis,25)),finishVelocity:V.mul(axis,140)};
   if(flight.autoMode==='formation'&&flight.auto===e.id){
    if(!riftPacketLink(e,fold)||isHostile(e)){manualFlight();flight.throttle=0}
    notify('Formation leader entering the fold');
   }
-  advanceNpcCruise(e,dt,false);return;
+  advanceNpcCruise(e,dt,false);advancePacketPassage(e,fold,dt);return;
  }
  const fix={id:route.id+'/'+e.packetLeg,pos:point,offLane:true,escortCheckpoint:true,r:0};
  if(chartedFurnace()){e.speed=V.len(e.vel);const pass=walkerPassage(fix,e,point);if(pass)fix.pos=pass}

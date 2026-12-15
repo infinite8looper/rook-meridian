@@ -2,6 +2,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {courierFlight} from '../scripts/play/rift-courier.mjs';
 
+test('freight keeps moving on the tick of a route turn and as it catches the fold',()=>{
+ for(const hz of [30,60,120]){
+  const run=courierFlight('rill');
+  run(`const e=leader(),stepTime=1/${hz},bend=route.segments[0][1];
+   e.packetLeg=0;e.pos=bend.slice();
+   e.vel=V.mul(V.unit(V.sub(bend,route.segments[0][0])),90);
+   flyWalkerPacket(e,stepTime);`);
+  assert.ok(run("e.packetLeg===1&&dist(e.pos,bend)>70*stepTime"));
+  run(`const start=V.sub(origin,V.mul(axis,19));
+   e.packetLeg=route.segments.length;e.pos=start.slice();e.vel=V.mul(axis,28);
+   flyWalkerPacket(e,stepTime);`);
+  assert.ok(run("dist(e.pos,start)>23*stepTime&&V.dot(e.vel,axis)>21"));
+  run(`flyWalkerPacket(e,.987-stepTime);reload();flyWalkerPacket(leader(),.03)`);
+  assert.ok(run("Math.abs(leader().packetPassage.age-.017)<1e-7&&V.dot(leader().vel,axis)>0"));
+ }
+});
+
 function enterFold(run){
  run(`for(let i=0;i<100&&leader();i++)flyWalkerPacket(leader(),dt);
   const mouth=laneRoutePort(route.fold);
