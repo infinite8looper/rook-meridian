@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 381691367,
+  "record": {
+    "key": "Basil Lent\nLeave that bit of toast. I\u2019m using the crumbs to find the draught under the door.",
+    "line": "Leave that bit of toast. I\u2019m using the crumbs to find the draught under the door.",
+    "speaker": "Basil Lent",
+    "text": "Leave that bit of toast. I\u2019m using the crumbs to find the draught under the door.",
+    "profile": {
+      "names": [
+        "Daniel"
+      ],
+      "rate": 1.03,
+      "pitch": 1.06,
+      "id": "Basil Lent",
+      "slot": 1067784072,
+      "direction": "A middle-aged Welsh man. Light, musical tenor with a dry sense of humour, unhurried and matter of fact."
+    },
+    "scene": "second-part",
+    "audition_seed": 381691367
+  }
+}

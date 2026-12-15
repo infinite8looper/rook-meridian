@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 2591651904,
+  "record": {
+    "key": "Dora Hest\nMy old dog still goes round the luggage racks every morning. He retired three years ago.",
+    "line": "My old dog still goes round the luggage racks every morning. He retired three years ago.",
+    "speaker": "Dora Hest",
+    "text": "My old dog still goes round the luggage racks every morning. He retired three years ago.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1.045,
+      "pitch": 0.96,
+      "id": "Dora Hest",
+      "slot": 2730597508,
+      "direction": "Canadian woman in her fifties. Clear low voice with a slight rasp. A tired transit officer talking to a regular after work."
+    },
+    "scene": "second-part",
+    "audition_seed": 2591651904
+  }
+}
