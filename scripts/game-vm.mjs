@@ -15,6 +15,8 @@ const root=process.env.GAME_ROOT?path.resolve(process.env.GAME_ROOT):path.resolv
 // Inserted into both pilot VMs, where the active system owns the set
 // of cloud maps. The first view through a launch door can see them.
 export function cloudCard(path){
+ // Ship vents use Art's three procedural smoke textures in every system.
+ if(/^vent-smoke[/][012]$/.test(path))return;
  if(!hazardZones.some(zone=>zone.banks&&['0','1','2','3','core'].some(i=>
   path===(zone.bankArt?zone.bankArt+i:'art/aster-cloud-'+i+'.webp'))))
   throw Error('Unexpected world billboard '+path);
