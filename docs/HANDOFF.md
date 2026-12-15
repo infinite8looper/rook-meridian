@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 15 · Checkpoint release queue
+
+**Published source**. The atomic push and GitHub tree checks passed for main dce85d45 and development 09f859e4. Local main matches. The release merge passed actionlint, the static build, 148 checks, and both delivery runs including the 62-second named reload. [Pages run 49645694499](https://github.com/infinite8looper/rook-meridian/actions/runs/49645694499) was pending behind active recording on 2b386622. It replaces the older pending build and contains its gameplay. Check for actual deployment before reporting it live. Use the [local temporary pilots](BROWSER-QA.md#save-and-restart) for immediate feedback.
+
 ## December 15 · Restart and in-flight checkpoints
 
 **Player controls**. d1291824 adds **F1 → Save / load game**, **Quick save** and **Restart game** in flight or through Flight menu while docked. Blank names use the displayed location and local clock. The old twenty-entry limit is gone. Browser storage is the limit. Restart keeps a named Before restart copy before opening the same mode from the beginning. Recovery on load stays separate. The home screen offers restart through Campaigns or Saved pilots. Test isolation matters. The [local review pilots](BROWSER-QA.md#save-and-restart) use temporary storage that lasts only until refresh.
