@@ -128,6 +128,20 @@ test('a short load keeps both counts on the signed page after a new scan and a c
  assert.ok(r("notebookNote(p.notebook[notebookChoice]).includes('I counted 48 on the way in. The clerk signed for 41.')"));
 });
 
+test('a returning carrier keeps its own book when the next arrival takes its old slot',()=>{
+ const r=drift();
+ r(`const scanNear=e=>{flight.pos=V.add(e.pos,[0,0,100]);scanShip(e)};
+ const first=addCrew('amber/company');scanNear(first);
+ const key=JSON.stringify(['vessel',scannedVesselId(first)]);
+ receiveDriftWorker(first,laneRoutePort(berylReceiver));
+ arrive('Tau-31');arrive('Tau-23');
+ const other=addCrew('amber/engineers');scanNear(other);
+ const again=addCrew('amber/company');scanNear(again);`);
+ assert.ok(r("other.patrolSlot===first.patrolSlot&&first.model===other.model&&again.patrolSlot!==first.patrolSlot"));
+ assert.ok(r("p.notebook[key].name==='Bearing West'&&p.notebook[key].waybills.length===1&&JSON.stringify(['vessel',scannedVesselId(again)])===key"));
+ assert.ok(r("p.notebook[JSON.stringify(['vessel',scannedVesselId(other)])].waybills.length===0"));
+});
+
 test('all three station desks carry their registered stock and each freight order matches actual local demand',()=>{
  const r=drift();
  const checks=r(`const problems=[];
