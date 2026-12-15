@@ -12,10 +12,12 @@ import {builtGameFingerprint} from '../scripts/previews/build-fingerprint.mjs';
 test('the optional departure profile preserves the render calls and ignores texture cache hits',()=>{
  let now=0;
  class SpaceRenderer{
+  cache=new Map();
+  mesh(key,ms){now+=ms;this.cache.set(key,true);return key}
   images=new Map();
   tex(path){now+=this.images.has(path)?32:8;this.images.set(path,path);return path}
  }
- const scene={SpaceRenderer,renderWorld(ms){now+=ms;return ms}};
+ const scene={SpaceRenderer,renderWorld(ms){now+=ms;return ms},drawContact(e){now+=e.ms}};
  for(const name of ['drawHangarInterior','drawHangarShadow','projectorMask','coatedCanopy','windshieldMask','joinSkySeam',
   'stationTransition','approachFrame','overlayFlight','paintPilot','drawCockpitProjector','drawDeckDisplays','showHUD','updateHUD',
   'installDeck','cockpitConsole','deckPage','cockpitHardware','resizeOverlay'])scene[name]=()=>{};
@@ -25,6 +27,10 @@ test('the optional departure profile preserves the render calls and ignores text
  scene.renderWorld(2);
  assert.equal(r.tex('sky'),'sky');r.tex('sky');
  assert.match(report(),/World 12.0 ms at 0.01 s\nTexture 8.0 ms at 0.02 s/);
+ assert.equal(r.mesh('hauler',9),'hauler');
+ r.mesh('hauler',35);
+ scene.drawContact({kind:'ship',ms:3});
+ assert.match(report(),/New mesh 9.0 ms .* · hauler\nContact 3.0 ms .* · ship/);
 });
 
 test('the private meter follows the local freight rail without a station backdrop',()=>{

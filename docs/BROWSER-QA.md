@@ -2,6 +2,14 @@
 
 ## Freight traffic through the viewing bay
 
+Try the lower gallery at [Verdant Reach](http://127.0.0.1:8942/carrier-503/review-starts.html?start=departures) and [Silver Landing](http://127.0.0.1:8942/carrier-503/review-starts.html?start=silverpass). Choose the highlighted pilot. Check the bow as it appears beside the jamb, then watch the stern clear the aperture while the ship turns away. The camera stays on the lower deck. The actual flight path and clearance time are unchanged.
+
+In review `3e8b215ad44ccac1`, 65 seconds of traffic at 30, 60 and 120 Hz kept at least 46 m between the lens and the nearest traffic bounding sphere in these two starts. At 60 Hz and 1080p the largest bow or stern movement fell from 13.17 to 10.29 px per frame at Verdant and from 15.20 to 11.58 at Silver. Separately, the parked long hull stayed entirely outside the view in both orientations at all 166 tested stations.
+
+With `&timing=1&profile=1` in Chrome, the recurring 29 ms world draw at 4.89 s included 27.6 ms on one ship entering equipment detail range. Preparing the fittings at bay setup removed that spike. At 5.06 s the new mesh took 2.0 ms. Both windows reported 120 draws/s in later samples with 12–13 ms gaps. First texture uploads still caused gaps of 36 ms at Verdant and 30 ms at Silver. Check physical phones separately. The contact and mesh lines report the slowest individual calls, which can occur in different frames.
+
+### Earlier camera and helm checks
+
 Try [Verdant Reach](http://127.0.0.1:8942/carrier-500/review-starts.html?start=departures), [Silver Landing](http://127.0.0.1:8942/carrier-500/review-starts.html?start=silverpass) or the [cockpit queue](http://127.0.0.1:8942/carrier-500/review-landscape.html?start=clearexit). Select the highlighted card. In build `883cf049931b879a` watch the long hulls steer past the opening at 12–24 seconds. A transport used to reverse its turn in one frame. The helm now passes through neutral and the inbound crew has more time to swing the stern around.
 
 The 65-second simulated replays of both bays at 30, 60 and 120 Hz saw no stalls, camera strikes or skipped draws during visible motion. At 60 Hz the peak change of projected travel at either end of the bounding radius at Verdant fell from 11.08 to 2.07 pixels/frame² at 1080p. Peak tip movement fell from 20.98 to 13.17 pixels/frame. To repeat, use `node scripts/play/launch-traffic.mjs 60 --watch dist/review/dec14-chair171/booked.json dist/review/dec14-lift318/phone.json`. Earlier build `611167e00162b2c7` in desktop Chrome at Verdant showed 120 draws/s with 10–13 ms gaps in the sampled later windows. It had a 44 ms gap 0.2 s after startup. Check real presentation separately from simulated movement.

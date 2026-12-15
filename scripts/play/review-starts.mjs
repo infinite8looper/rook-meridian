@@ -24,16 +24,25 @@ export function reviewDrawPhase(){
 // A parent draw includes its children. Never add the readings together.
 export function reviewDepartureProfile(now){
  const samples=new Map(),origin=now();
- function measure(name,fn){
+ function measure(name,fn,describe){
   return function(...args){
    const start=now(),out=fn.apply(this,args),end=now(),duration=end-start;
    if(duration>1.5&&duration>(samples.get(name)?.duration||0)){
-    samples.set(name,{duration,at:end-origin});
+    samples.set(name,{duration,at:end-origin,detail:describe?.(args[0])});
    }
    return out;
   };
  }
  renderWorld=measure('World',renderWorld);
+ drawContact=measure('Contact',drawContact,e=>e.name||e.kind);
+ const proto=SpaceRenderer.prototype;
+ proto.begin=measure('Sky pass',proto.begin);
+ proto.finish=measure('Effects',proto.finish);
+ const mesh=proto.mesh;
+ const prepare=measure('New mesh',mesh,key=>typeof key==='string'?key:'instance');
+ proto.mesh=function(key,...rest){
+  return (this.cache.has(key)?mesh:prepare).call(this,key,...rest);
+ };
  drawHangarInterior=measure('Deck',drawHangarInterior);
  drawHangarShadow=measure('Shadow',drawHangarShadow);
  projectorMask=measure('Projector',projectorMask);
@@ -58,8 +67,8 @@ export function reviewDepartureProfile(now){
  SpaceRenderer.prototype.tex=function(path){
   return (!path||this.images.has(path)?tex:upload).call(this,path);
  };
- return ()=>[...samples].map(([name,{duration,at}])=>
-  '\n'+name+' '+duration.toFixed(1)+' ms at '+(at/1000).toFixed(2)+' s').join('');
+ return ()=>[...samples].map(([name,{duration,at,detail}])=>
+  '\n'+name+' '+duration.toFixed(1)+' ms at '+(at/1000).toFixed(2)+' s'+(detail?' · '+detail.slice(0,28):'')).join('');
 }
 
 // Injected only in private reviews. Count at most one completed world draw

@@ -77,8 +77,8 @@ test('a long transport enters the window from the side and clears the door at di
  assert.equal(run('visible'),0);
  assert.equal(run('inWindow(lead.pos)'),true);
  assert.equal(run('draws'),270);
- assert.ok(run('clearance')>100);
- assert.ok(run('firstFrame>=30&&firstFrame<120&&span>560&&span<820&&pixelStep<14'),
+ assert.ok(run('clearance')>175);
+ assert.ok(run('firstFrame>=30&&firstFrame<120&&span>560&&span<750&&pixelStep<12'),
   run('JSON.stringify({firstFrame,span,pixelStep})'));
  assert.ok(run('turn')<.05);
  assert.ok(run('accel')<3);
@@ -148,6 +148,26 @@ test('a transport reversing its turn carries angular momentum and eases through 
   const residual=1.5*.82**2/2.8;
   assert.ok(Math.abs(result[2]-residual)<.002&&result[3]<-.8);
  }
+});
+
+test('a passing hull enters detail range with its deck fittings already located',()=>{
+ const run=departures();
+ run(`
+ const visitor={kind:'traffic',name:'Incoming',model:6,scale:2.25,yaw:0,pitch:0,roll:0,
+  pos:mountToWorld([0,0,915],cam.eye,cam.basis,1)};
+ world=[visitor];
+ const skin=shipMesh(visitor.model),before=JSON.stringify(visitor);
+ prepareGalleryTraffic(cam);
+ const unchanged=before===JSON.stringify(visitor);
+ const drawReceiver={cam,mesh(){parts++}};
+ let parts=0;
+ renderNpcEquipment(visitor,drawReceiver);
+ const distant=parts;
+ visitor.pos=mountToWorld([0,0,640],cam.eye,cam.basis,1);
+ meshContact=()=>{throw Error('Recomputed deck seat on entry')};
+ renderNpcEquipment(visitor,drawReceiver);
+ `);
+ assert.ok(run('unchanged&&fixedSockets.has(skin)&&!distant&&parts>0'));
 });
 
 test('a passing delivery leaves the gallery and inspection camera open until the pilot returns',()=>{

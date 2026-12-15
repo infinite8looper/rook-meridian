@@ -186,17 +186,24 @@ function portApronCamera(port,plan){
  // of the concourse. The stern crosses the side of the aperture more
  // slowly while the pilot can still see the turn into the muster line.
  const express=port.name===asterDeliveryPort(p.system);
- const inward=express ? .40 : plan.structure==='built' ? .26 : .16;
+ const inward=express ? .42 : plan.structure==='built' ? .33 : .24;
  // Some mooring collars project out of the door instead of stopping
  // inside it. Extend the near side of the widest viewing cone to the
  // far end of a 59 m stern, allowing 14 m either side of the rail.
  const maxHorizontalLens=1.22,setback=3;
  const reach=V.dot(V.sub(berth.inside,sill),berth.axis)+setback+59;
- const sideSlope=(maxHorizontalLens+inward)/(1-maxHorizontalLens*inward);
- const lateral=Math.max(express?180:plan.structure==='built'?130:92,14+reach*sideSlope);
+ // The concourse is a lower deck. Looking up slightly keeps outbound
+ // traffic in the opening while cross traffic passes above the observer.
+ const drop=express?88:plan.structure==='built'?56:40,tilt=.20+.03*plan.pan;
+ // Pitch adds projected depth at the top of a tall ship. Keep the
+ // upper corner behind the same jamb as the keel, even at shallow locks.
+ const edge=((maxHorizontalLens+inward)*reach+maxHorizontalLens*tilt*(drop+14))/(1-maxHorizontalLens*inward);
+ // Leave room to see the bow clear the jamb before the rest of the
+ // carriage swings out. Preserve the real flight and clearance clocks.
+ const lateral=Math.max(express?244:plan.structure==='built'?168:126,14+edge);
  for(const side of [gallery,-gallery]){
-  const origin=mountToWorld([side*lateral,-9,-setback],sill,berth.basis,1);
-  const ray=V.unit(mountToWorld([-side*inward,.05*plan.pan,1],[0,0,0],berth.basis,1));
+  const origin=mountToWorld([side*lateral,-drop,-setback],sill,berth.basis,1);
+  const ray=V.unit(mountToWorld([-side*inward,tilt,1],[0,0,0],berth.basis,1));
   let clearance=.7;
   for(const body of bodies){
    const delta=V.sub(body.pos,origin);
@@ -211,6 +218,17 @@ function portApronCamera(port,plan){
 }
 
 let dockVista=null,hangarRenderer=null;
+// Locate the fittings on passing hulls during setup. Otherwise a ship
+// entering the 650 m detail range can stall the whole window as the
+// first deck probes build the surface tree and fit each mounting shoe.
+function prepareGalleryTraffic(camera){
+ const collect={mesh(){}};
+ for(const e of world){
+  if(e.kind!=='traffic'||e.mission||e.capital||!isFlightVessel(e)||!Number.isInteger(e.model))continue;
+  const range=dist(e.pos,camera.eye);
+  if(range>650&&range<=1400&&!e.claimTrain)visitNpcEquipment(e,collect);
+ }
+}
 // The apron and the saloon are mutually exclusive. Move one transparent
 // surface between the two so repeated visits never allocate a WebGL context.
 function getHangarRenderer(){
@@ -241,6 +259,7 @@ function openPortVista(receivingPort=null){
  const shadows=document.createElement('canvas');shadows.className='apron-shadows';backdrop.appendChild(shadows);
  if(renderer?.canvas?.getContext){
   backdrop.appendChild(getHangarRenderer().canvas);
+  if(camera.interiorPort)prepareGalleryTraffic(camera);
  }
  Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
  if(port.name==='Stuttgart'&&plan.surface)Art.cache('art/copperfield-works.webp');
