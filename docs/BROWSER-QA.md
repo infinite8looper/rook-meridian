@@ -1,5 +1,13 @@
 # Local browser verification
 
+## A missed convoy and gate clearance
+
+Choose a highlighted temporary pilot in local build `a8a1e6758a2e6017`. Reload to repeat a flight.
+
+* [Northbound diversion](http://127.0.0.1:8942/carrier-559/review-starts.html?start=divertnorth) and [southbound diversion](http://127.0.0.1:8942/carrier-559/review-starts.html?start=divertsouth) start with 26 seconds of repairs left. Keep the formation order. The carrier slows outside the lane, passes the oncoming group at Cedar Anchor and takes the next working relay. F5 shows the chase view.
+* Jump straight to [the gate queue](http://127.0.0.1:8942/carrier-559/review-starts.html?start=queueaster) or [the return crossing](http://127.0.0.1:8942/carrier-559/review-starts.html?start=queuereturn). Watch the count as the escorts pass. The pilot should hold beside the approach and line up only when the last ship clears. Try taking the helm before clearance to stay in Aster.
+* In [Left behind](http://127.0.0.1:8942/carrier-559/review-starts.html?start=leftbehind) the other lane failed. The faster convoy has left sensor range. The pilot has braked and can fly manually. Wait for the departure notice or [open the Pilot log at the notice](http://127.0.0.1:8942/carrier-559/review-starts.html?start=catchup). Choose **Show on chart** for the scanned load, then **Best path + jump**. On arrival open the Pilot log again, follow the same load to its receiving station with **Show on chart** and **Plot best path**, and wait for a signed waybill.
+
 ## Inspect a ship and watch its engines
 
 Choose the highlighted temporary pilot in local build `4bb5f47b070b61c6`. Reload to repeat a flight.
@@ -16,7 +24,7 @@ Select the highlighted pilot in local review `d8ac6ebe9c31b773`. Reload for anot
 * [Cedar Anchor freight window](http://127.0.0.1:8942/carrier-556/review-starts.html?start=aproncrew) looks across two levels of berths. At about three seconds look for the upper transport and two escorts. Watch again from 24 to 33 seconds. The upper hull should reverse away from the jaws before turning. The lower ships should clear the arms above their doors.
 * Leave the controls alone for [the crossing from the south](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainsouth) or [the reverse trip](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainnorth). Follow the freight through the junction and out the gate. Look for lost momentum or a hull filling the windscreen. Try [cruise charging](http://127.0.0.1:8942/carrier-556/review-starts.html?start=traincharge) and [second coupling](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainjoin) to isolate the two handoffs.
 
-Rebuild all eleven Aster saves in a fresh directory. For the two opposing flights the pilot matches speed, presses F4 and reloads two seconds later before crossing the junction. The script stages a convoy, presses F4 and flies both crossings through the normal flight controller with four reloads per trip. It also advances the freight window through 35 seconds of docked traffic. The Verdant Reach save comes from [Friday’s pay](#verdant-reach-departures).
+Rebuild all seventeen Aster saves in a fresh directory. Two opposing flights start at matched speed and reload after two seconds. The slower departures use a four-second checkpoint with one relay down. Both gate queues reload after a change of leader. The missed convoy also has a Pilot log checkpoint after departure. The script stages a convoy, presses F4 and flies both crossings through the normal flight controller with four reloads per trip. It also advances the freight window through 35 seconds of docked traffic. The Verdant Reach save comes from [Friday’s pay](#verdant-reach-departures).
 
 ```sh
 out=$(mktemp -d)

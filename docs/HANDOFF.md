@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Missed connections at Cedar Anchor
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Keep the approved holosphere, landscape controls and Senet as the first acted scene awaiting visual sign-off. Preserve the unrelated NPC cargo edit, older handoff spacing and local files.
+
+**2087a78a · Play it.** [Six new Aster review starts](BROWSER-QA.md#a-missed-convoy-and-gate-clearance) in carrier-559, build a8a1e6758a2e6017. Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Use /private/tmp/rook-slag107-starts.json and dist/review/dec15-aster24. Earlier links remain available. The clean production build and local HTTP check passed. Loaded 204 temporary pilots in the game VM. Browser access host unavailable. Still check spacing, display legibility and frame delivery in the actual browser and on a landscape phone.
+
+**Flight evidence.** A pilot at 75 m/s missed a fast carrier. A relay outage ahead slowed the convoy enough to rejoin. The other outage left the pilot out of range. Brake on loss instead of returning full throttle. Hold civilians outside an occupied lane and brake express ships behind a slower ship recaptured mid-lane. Park the pilot off-axis while escorts pass through the gate. Previously the helm doubled back across the moving leaves and registered 25 contacts. Both diversion flights now arrived without contact. The HUD reports repairs, crossing level and gate queue. Verified 30 and 60 Hz outages, with 1,001 selected tests passing in the clean mirror.
+
+**Reproduce.** Run scripts/play/aster-interchange.mjs with a fresh directory for all 17 pilots. Continue during the outage and again when the first ship has jumped. The two diversions reached the next system in 98.00 and 97.87 s at 30 Hz. A separate pilot missed the convoy and followed the scanned departure via Pilot log and two chart actions. Verified the same hull on arrival and its signed waybill at 156.07 s from the missed save.
+
+**Next.** Move on to the independent and campaign flight at Scholar’s Reach. Check TASKS.md and CAMPAIGN-REBUILD.md around the university and the yard departure. Three mining fields in frontier-mining.js and two ice zones in scholars-reach.js are already present. Verify their actual access and departures before addressing remaining civilian and patrol gaps. Preserve mission-specific approaches. GitHub DNS still failed on push. The incremental dist/review/cedar-clearance.bundle requires f711607d.
+
 ## December 15 · Drive exhaust and opposing freight
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Keep the approved holosphere, phone landscape controls and the single acted scene review. Leave unrelated local files, the older handoff spacing and the NPC cargo edit alone.
