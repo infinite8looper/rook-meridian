@@ -1550,6 +1550,7 @@ function updateFlight(dt){
  // Go To should hand the pilot a view through gate one, even on grids
  // where the launch bay is off to the side. Turn in place while braking.
  const d=dist(intended,f.pos);
+ const outgoing=dock&&port&&!awaitingBerth&&finalBerthTraffic(auto,intended,d);
  const gridAim=stationary&&auto.trialGrid&&!avoid&&d<auto.r+74&&p.mission?.trial?.phase==='grid'&&p.mission.trial.gates[0].pos;
  const to=V.sub(gridAim||(holding?holding.mouth:avoid||aim),f.pos),aimD=V.len(to);
  if(holding)berthUp=holding.up||holding.basis[1];
@@ -1615,7 +1616,8 @@ function updateFlight(dt){
   const coast=f.miningDetour&&(stationary||dock)&&d>3500&&desiredSpeed>=model.speed*.8;
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation')),coast);
   if(awaitingBerth){desiredSpeed=0;f.charge=0;f.cruise=false}
-  if(!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock||relayDock?inInteractionRange(auto,f.pos):!avoid&&(auto.recoveryFerry?nearRecoveryFerry(auto,f.pos):d<(port?48:fieldRange(auto))))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
+  if(outgoing){desiredSpeed=0;f.trafficHold=outgoing.id;f.charge=0;f.cruise=false}
+  if(!outgoing&&!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock||relayDock?inInteractionRange(auto,f.pos):!avoid&&(auto.recoveryFerry?nearRecoveryFerry(auto,f.pos):d<(port?48:fieldRange(auto))))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
  const thrust=hardwareSpec('thruster'),boostCommand=pilotHeld('Tab')||keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.boost;
  if(!boostCommand)f.boostDrained=false;

@@ -3,6 +3,21 @@ let portQueueTicket=0;
 function npcUsesExternalMoor(port,e){
  return ironmereMoorShip(port,e)||freightPatrolMoor(port)||isFragmentDock(port)&&externalBay(port,cobaltBaySlot(e,port))||port.newgatePrison&&newgateSlot(e)!=='A';
 }
+// The navigation fix doubles as the end of the outgoing rail. Waiting
+// until the 48 m capture sphere to join the queue can put a braking pilot
+// directly in the path of a launch. Keep the existing order of tickets.
+function finalBerthTraffic(port,exit,distance){
+ if(distance>360||!hasFixedBerth(port)||isFragmentDock(port)||guildMoor(port)||
+    port.newgatePrison||port.asterFreeport||freightPatrolMoor(port))return null;
+ const slot=port.planetRing?planetRingSlot(port):port.saffronTerminal?saffronBaySlot(port):null;
+ return world.find(e=>{
+  const s=e.npcPort;
+  if(!s||s.port!==port.id||e.dead||slot!=null&&e.harborBay!==slot)return false;
+  if(!flight.portRequest)flight.portRequest={port:port.id,kind:'inbound',ticket:++portQueueTicket};
+  if(s.phase==='launchqueue')return s.ticket<flight.portRequest.ticket;
+  return s.phase==='launch'&&dist(s.end,exit)<trafficClearance(e)+pilotModelRadius()+40;
+ });
+}
 function portCorridorBusy(port,ship=null){
  if(ironmereMoorShip(port,ship)){
   const ticket=ship.npcPort?.ticket??Infinity;

@@ -47,10 +47,28 @@ test('a long transport enters the window from the side and clears the door at di
   if(inWindow(mountToWorld([x*sign,y,z*sign],lead.pos,b.basis,lead.scale)))visible++;
  }
  draws=0;
- let clearance=Infinity,turn=0,accel=0;
+ // Project corners, face centres and edge midpoints. A continuous path
+ // can still jump half the width of a cockpit window at grazing angles.
+ const samples=[];
+ for(const x of [hull.lo[0],0,hull.hi[0]])for(const y of [hull.lo[1],0,hull.hi[1]])
+ for(const z of [hull.lo[2],0,hull.hi[2]])samples.push({pt:[x,y,z]});
+ let clearance=Infinity,turn=0,accel=0,pixelStep=0,span=0,firstFrame=null;
  for(let i=0;i<270;i++){
   const yaw=lead.yaw,vel=lead.vel.slice();
   watch();
+  const basis=V.basis(lead.yaw,lead.pitch,lead.roll),focal=540/lens;
+  let left=Infinity,right=-Infinity;
+  for(const sample of samples){
+   const pos=mountToWorld(sample.pt,lead.pos,basis,lead.scale);
+   const z=view(pos,2),x=focal*view(pos,0)/z,y=focal*view(pos,1)/z;
+   if(inWindow(pos)){
+    firstFrame??=i;
+    left=Math.min(left,x);right=Math.max(right,x);
+    if(sample.z>0)pixelStep=Math.max(pixelStep,Math.hypot(x-sample.x,y-sample.y));
+   }
+   Object.assign(sample,{x,y,z});
+  }
+  span=Math.max(span,right-left);
   clearance=Math.min(clearance,dist(lead.pos,cam.eye)-lead.r);
   turn=Math.max(turn,Math.abs(normAngle(lead.yaw-yaw)));
   accel=Math.max(accel,dist(lead.vel,vel));
@@ -59,7 +77,9 @@ test('a long transport enters the window from the side and clears the door at di
  assert.equal(run('visible'),0);
  assert.equal(run('inWindow(lead.pos)'),true);
  assert.equal(run('draws'),270);
- assert.ok(run('clearance')>25);
+ assert.ok(run('clearance')>100);
+ assert.ok(run('firstFrame>=30&&firstFrame<120&&span>560&&span<820&&pixelStep<14'),
+  run('JSON.stringify({firstFrame,span,pixelStep})'));
  assert.ok(run('turn')<.05);
  assert.ok(run('accel')<3);
  run(`
@@ -305,4 +325,34 @@ test('Canvas stall recovery covers a busy apron and its launch but ignores idle 
  assert.equal(run("mode='station';renderPortVista=()=>{};frame(300);frame(300);reads"),2);
  assert.equal(run('renderer.resolveCanvas'),false);
  assert.equal(run('document.hidden=true;renderPortVista=()=>renderer.finish();frame(300);frame(300);reads'),2);
+});
+
+for(const first of ['inbound','outbound','cancel'])test('Amber Hollow shared exit · '+first,()=>{
+ const {run}=game();
+ run(`Math.random=seeded('meeting');
+ mountViewer=renderWorld=renderPortVista=overlayFlight=resizeOverlay=()=>{};
+ arrive('Tau-23');const port=laneRoutePort(berylReceiver),b=berthFrame(port);
+ const e=world.find(o=>o.kind==='traffic'&&!o.mission&&!o.cedarHaul&&!o.structure&&!o.patrol);
+ Object.assign(e,{pos:b.inside.slice(),docked:true,vel:[0,0,0],npcPort:{
+  phase:'docked',port:port.id,age:0,duration:1.25,axis:b.axis,berthRoute:{frame:b}}});
+ const first='${first}';
+ if(first==='outbound')updateNpcPort(e,1.26);
+ const axis=V.mul(b.basis[0],-1);
+ Object.assign(flight,{pos:V.add(b.exit,V.mul(axis,-340)),vel:V.mul(axis,160),speed:160,
+  yaw:Math.atan2(axis[0],axis[2]),pitch:0,roll:0});
+ flight.direction=V.basis(flight.yaw);
+ maneuver('dock',port);updateFlight(.05);
+ const reserved=flight.portRequest?.kind==='inbound',yielded=flight.trafficHold===e.id;
+ let closestPass=Infinity;
+ if(first==='cancel'){manualFlight();updateNpcPort(e,2)}
+ else for(let i=0;i<260&&mode==='flight';i++){
+  updateFlight(.05);
+  if(!e.docked)closestPass=Math.min(closestPass,dist(flight.pos,e.pos)-trafficClearance(e)-pilotModelRadius());
+ }`,120000);
+ assert.ok(run('reserved'));
+ if(first==='cancel')return assert.ok(run("!flight.portRequest&&e.npcPort.phase==='launch'"));
+ assert.equal(run('yielded'),first==='outbound');
+ assert.ok(run("mode==='approach'&&flight.sequence.kind==='dock'"));
+ if(first==='inbound')assert.equal(run('e.npcPort.phase'),'launchqueue');
+ else assert.ok(run('closestPass>30&&closestPass<Infinity'),run('closestPass'));
 });

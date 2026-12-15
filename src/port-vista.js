@@ -178,9 +178,15 @@ function portApronCamera(port,plan){
  const bodies=world.filter(e=>e.kind==='planet'&&e.r/dist(berth.inside,e.pos)>.18);
  let eye,direction,best=-Infinity;
  const gallery=plan.mirror?1:-1;
+ // At the through-freight terminals, look diagonally from the far end
+ // of the concourse. The stern crosses the side of the aperture more
+ // slowly while the pilot can still see the turn into the muster line.
+ const express=port.name===asterDeliveryPort(p.system);
+ const lateral=express?180:plan.structure==='built'?130:92;
+ const inward=express ? .40 : plan.structure==='built' ? .26 : .16;
  for(const side of [gallery,-gallery]){
-  const origin=mountToWorld([side*92,-9,-3],sill,berth.basis,1);
-  const ray=V.unit(mountToWorld([-side*.16,.05*plan.pan,1],[0,0,0],berth.basis,1));
+  const origin=mountToWorld([side*lateral,-9,-3],sill,berth.basis,1);
+  const ray=V.unit(mountToWorld([-side*inward,.05*plan.pan,1],[0,0,0],berth.basis,1));
   let clearance=.7;
   for(const body of bodies){
    const delta=V.sub(body.pos,origin);
