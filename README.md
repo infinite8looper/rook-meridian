@@ -113,6 +113,8 @@ At a port, open **Repairs** to see the ship and the fitting in worst condition. 
 
 In **Rift-3**, look for **Half Measure** or **Pearl Diver** near Glass Anchor. Hail the captain to hear where the load is going. Scan the hold on both legs of the trip. Kit takes fuel to Pale Anchor and brings diamonds back. Sella delivers fuel to Willow Anchor and returns with beryllium.
 
+In free flight or after The Hollow Choir, **Pale Anchor** and **Willow Anchor** have local patrols. If a raider closes to within 1.8 km while you’re within 3.5 km of either station, flash **Signal lamp** on the Nav console (press `]`) to call for help. You can also select the station and press **P** to hail it. Keep moving. A patrol has to reach the raider before it can draw the pursuit away, and you may find that neither ship is available.
+
 Select the freighter and use **Formation** (**F4**) before it enters a relay. You can [save inside the lane](#named-pilot-checkpoints) and resume alongside the same ship.
 
 At a commodity counter, choose a quantity and tap **Compare buyers**. You can also compare goods already in **Cargo**. Sort by bid or distance. A local offer shows the approximate distance along the plotted route and the number of trade lanes. Distant offers show the number of known jumps. A purchased market report reveals only the port it covers.

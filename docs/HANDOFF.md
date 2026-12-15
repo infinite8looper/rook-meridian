@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Rift-3 distress calls
+
+**Free flight and postgame**. b8006e23 gives each of two port watches a distress channel. Within 3.5 km of Pale or Willow, a hostile local raider within 1.8 km can be reported via the Nav lamp or by hailing the station. The assigned pair breaks from its current patrol leg. Only a ship that gets within 500 m and is engaging the raider can distract it. The call keeps the patrol group, raider slot, responding ship and remaining time through named saves. No player immunity or extra patrol spawn.
+
+**Verification**. [Calling the freight watch](BROWSER-QA.md#calling-the-freight-watch) gives reproduction steps and three temporary pilots on carrier-607, build 5949900804eb644a. All 306 local starts passed the script checks. The game-script trial reloaded after 2.75 seconds and observed the raider turn on a patrol ship at 20.55 seconds at Pale and 17.95 seconds at Willow. Neither responder touched the station during those approaches. With the player in formation and mining cells active, both loaded return ships reached Glass Anchor after F4 release and rejoin. Half Measure used two lanes in 254 seconds. Pearl Diver took 154 seconds. These are sampled flights, not guarantees about future encounters.
+
+**Next**. Browser host still unavailable. Review the call and rejoin visually when possible. Continue the Rift-3 station attachments and environmental survey, including the star approach and all five fields. Preserve the earlier visual review gates and the handoff’s broader game requirements.
+
 ## December 15 · Convoy release verification
 
 GitHub verified both trees after the atomic push of main 3bb22f30 and development b9c3a963. Local main matches. The regression selection passed 1,178 tests. The merged build passed actionlint, the static build and all 200 release checks. Seed 3 delivered four units to Willow in 232 seconds, spent 134 cr on repairs for a net loss of 14 cr, returned to Glass in 106 seconds and retained the bill.

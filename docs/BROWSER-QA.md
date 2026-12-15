@@ -1,5 +1,15 @@
 # Local browser verification
 
+## Calling the freight watch
+
+Choose the highlighted temporary pilot in local build `5949900804eb644a`. The three flights start paused. These pages keep checkpoints only until refresh.
+
+* [Pale Anchor](http://127.0.0.1:8942/carrier-607/review-landscape.html?start=palelamp) starts with a raider selected. Resume and flash **Signal lamp** in **Nav** or press `]`. The selection should stay put. Check the range report on the radio. Save and load while Cutters’ watch is still coming in.
+* [Willow Anchor](http://127.0.0.1:8942/carrier-607/review-landscape.html?start=willowhail) starts with the station selected. Resume and hail it with **P** or **Nav → Hail**. Pump watch should leave its circuit and approach the raider. Repeat the call to check progress.
+* [The interception](http://127.0.0.1:8942/carrier-607/review-landscape.html?start=palerelief) begins as Cutters’ watch closes. Resume and fly away without shooting. Watch the attacker turn toward a patrol ship. Check for a clean return to the circuit after the threat is gone.
+
+Generate the pilots with `node scripts/play/rift-watch.mjs dist/review/watch` in an unused output folder. The encounter checks use the regular raider spawner, a named save and a fresh game session. They check station clearance until interception. Generate a full return flight with `node scripts/play/rift-return.mjs pale` or `node scripts/play/rift-return.mjs willow`. Each starts the player behind a loaded freighter after its actual port visit, releases and rejoins with F4, and follows it through the live mining fields to Glass Anchor.
+
 ## Saving in formation
 
 Build `fbd03e2ba00b4243`. Choose the highlighted pilot. These local review pages keep saves only until you refresh. For a lasting checkpoint use the normal game on the same site and browser where you started your pilot.
