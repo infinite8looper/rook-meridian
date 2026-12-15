@@ -4,6 +4,8 @@ For the original player requests, concrete implementation approaches and visual 
 
 ## Landscape phone flight
 
+- [x] Finish [Friday’s pay](BROWSER-QA.md#fridays-pay) alongside Windfall, reload during the crossing and return Miri’s tag. Fly ahead on a second run and wait for the delivery from inside Juniper Reach.
+- [ ] Check the loading tender, rendezvous, relay course, live arrivals board and all three payroll entries by touch. Verify that going to the bar and back keeps the same inbound ship and that the signed slip appears without relaunching.
 - [x] Fly [The spare chair](BROWSER-QA.md#the-spare-chair) from Verdant Reach to Juniper Reach and back. Check an early arrival, a long absence, an incorrect slip, both outcomes and the single payment after Continue.
 - [ ] Check the revised freight slips at 667 × 275 and in both phone orientations in landscape. Keep the instruction, all choices and the wrong-slip response together. Verify the scan and formation buttons by touch while Windfall clears the berth.
 - [x] Follow [Aster through freight](BROWSER-QA.md#through-freight-from-aster) across either gate in independent flight. Keep the manifest, hull condition and formation through Continue. Verify both delivery tracks with one and two freighters in simulation. Check that a damaged Four Winds lane releases the formation and retains the repair countdown across Continue.

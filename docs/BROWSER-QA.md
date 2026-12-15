@@ -1,5 +1,20 @@
 # Local browser verification
 
+## Friday’s pay
+
+[Book a courier job](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=friday) · [Loading tender](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=lighter) · [Rendezvous](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=meeting) · [Freight relay](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=freightrelay) · [Merrit’s desk](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=register) · [Miri’s letter](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=letter)
+
+Choose the highlighted temporary pilot on this Mac. A tug crew paid twice for the same load. Prove which entry to reverse and deliver the correction before taking Miri’s tag home.
+
+1. Choose **Review Friday’s pay** and accept the 2,650 cr dispatch with one free cargo unit. Use **Go To** on the loading tender. Hail with P within 700 m, wait for release and tractor the case with Shift+B. Windfall should launch only when you have the case.
+2. Open **Pilot log** and choose **Fly to rendezvous**. Once Windfall has cleared the doors, reopen the log to scan and join. Stay with Iven to Juniper Reach. After he unloads, use **Plot relay course**, scan the relay with O within 520 m, then use **Plot Juniper Reach course** and request docking.
+3. In Dispatch, call Merrit Fenn. Keep the first weighing and the unrelated charge. Try each wrong entry and verify the balance stays at 6,500 cr. This pilot’s duplicate is 02:32 · F-4132. Cancelling it once should bring the balance to 9,150 cr. Continue and check that the register stays closed.
+4. At the concourse find the drum with six trays of twelve and three loose parts. Choose a home for the chair. The scan brings the balance to 10,150 cr. Return to Verdant Reach and give Miri the tag. Check her letter for both outcomes.
+
+For a separate run, [arrive before Iven](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=firstin) or [catch him in the lane](http://127.0.0.1:8942/carrier-465/review-landscape.html?start=pullingup). Stay on the concourse. Watch the gate estimate change to the distance from Juniper Reach and then the berth status. The three slips should appear without relaunching. This pilot earns 800 cr for the unscanned run.
+
+Run `node scripts/play/spare-chair.mjs <counter.json> <empty-directory> --payroll` or use `--ahead` with a separate directory. Both start at the Verdant Reach landing below. On December 14 the courier round trip took 584.5 simulated seconds. The independent pilot docked at 134 seconds, got the slip at 189 and returned home at 300.5. The simulation skips the approach film. Check the cockpit, the register and the live board separately in a browser.
+
 ## The spare chair
 
 [Book with Miri](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=chair) · [Join Windfall](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=windfall) · [Match a slip](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=trays) · [Return the tag](http://127.0.0.1:8942/carrier-464/review-landscape.html?start=returntag)

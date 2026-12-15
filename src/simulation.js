@@ -1278,7 +1278,7 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
   handOffLostTarget(e,selected,oldObjective);
 }
 function destroyShip(e,playerCredit){
- if(e.chairRun&&p.chairRun?.phase==='flight')p.chairRun.phase='lost';
+ if(e.chairRun&&p.chairRun?.phase==='flight'){closeChairRendezvous();p.chairRun.phase='lost'}
  if(e.fennPilot)failContract('Merrit’s beacon is down. Rescue is on its way.');
  if(e.hearthPacket)losePost();
  if(e.searchFor){

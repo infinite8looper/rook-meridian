@@ -83,3 +83,122 @@ test('The same carrier waits through a save at another port and survives a long 
   receiveAsterDispatches({previous:'Kepler',e:laneRoutePort('gate:Kepler')});
   chairTrace()==='New York'&&p.asterDispatches.filter(t=>t.ship.hullBirth===mark).length===1`));
 });
+
+function payroll(){
+ const run=sailing();
+ assert.ok(run(`const cash=p.credits;
+  order('brief');lastPortTab==='dispatch'&&ui.innerHTML.includes('Friday’s pay')&&ui.innerHTML.includes('job:0')&&jobs()[0].chairPayroll`));
+ assert.ok(run(`doAction('job:0');while(mode==='station'&&flight.portRequest)updatePortDeparture(.05);
+  if(mode==='approach')finishApproach();reload();
+  p.mission.def.chairPayroll&&p.mission.courier.variant===0&&p.mission.surveyedPassages&&
+  !wind()&&p.chairRun.phase==='booked'&&chairNote().includes('loading tender')`));
+ run(`const near=e=>{flight.pos=V.add(e.pos,[0,0,-50]);focusId=e.id};
+  const collectSeal=()=>{near(obj());hail();updateCourier(1);near(obj());collect(true);updateSalvageTractor(1.1)}`);
+ return run;
+}
+
+test('Friday’s pay leaves the ordinary jobs in place and waits for a released cargo unit',()=>{
+ const run=sailing();
+ assert.ok(run(`const held=p.chairRun,normal=()=>jobs().filter(j=>!j.chairPayroll).map(j=>j.title).join('/');
+  const offered=normal();delete p.chairRun;const same=offered===normal();p.chairRun=held;
+  p.cargo={grain:holdSize()};order('brief');doAction('job:0');
+  same&&!p.mission&&p.chairRun.phase==='booked'&&contractRestriction(jobs()[0]).includes('cargo unit')`));
+ assert.ok(run(`p.cargo={};p.fennClaim={inquiry:{tug:'Marigold'}};jobs()[0].brief.includes('Marigold')`));
+});
+
+test('A paid courier case and a signed shipment survive the same crossing and settle independently',()=>{
+ const run=payroll();
+ assert.ok(run(`collectSeal();reload();wind().docked&&courierLoad()===1&&p.chairRun.phase==='flight'&&chairFlightOrders()[1].includes('rendezvous')`));
+ assert.ok(run(`openPage('log');order('meet');reload();getE(flight.auto).chairMark&&flight.autoMode==='goto'`));
+ assert.ok(run(`for(let i=0;i<600&&wind().npcPort;i++)updateNpcPort(wind(),.05);
+  near(wind());openPage('log');order('scan');order('join');reload();
+  !world.some(e=>e.chairMark&&!e.dead)&&getE(flight.auto)===wind()&&wind().scanReport.cargo['Gate/Lane Parts']>0`));
+ assert.ok(run(`jump();reload();getE(flight.auto)===gate()&&courierLoad()===1`));
+ assert.ok(run(`transitStart(gate());while(transit){nextStage();reload()}
+  p.system==='New York'&&wind()===getE(flight.auto)&&obj().courierRelay&&p.mission.step===1`));
+ assert.ok(run(`manualFlight();openPage('log');order('plot');flight.localCourse.destination===obj().id`));
+ assert.ok(run(`manualFlight();near(obj());scanTarget();reload();const code=p.mission.courier.counterfoil;
+  code.startsWith('F-')&&obj()===desk()&&courierLoad()===1`));
+ assert.ok(run(`wind().pos=berthFrame(desk(),wind()).exit;wind().vel=[0,0,0];dockAt(desk());
+  for(let i=0;i<600&&wind();i++)updatePortDeparture(.05);
+  reload();courierDeskReady()&&p.chairRun.phase==='signed'&&!wind()`));
+ assert.ok(run(`doAction('dock:dispatch');doAction('courierdesk:call');doAction('courierdesk:F-0');
+  p.credits===cash&&!p.chairRun.payroll&&p.mission.courier.called`));
+ assert.ok(run(`const charges=chairCharges(p.mission.courier),valid=charges.filter(row=>row.code===code);
+  const cancel=row=>doAction('courierdesk:cancel-'+row.time);
+  cancel(charges.find(row=>row.code!==code));ui.innerHTML.includes('Different counterfoil')&&p.credits===cash`));
+ assert.ok(run(`cancel(valid[0]);reload();p.mission.courier.dispute.includes('first weighing')&&!p.chairRun.payroll`));
+ assert.ok(run(`doAction('dock:dispatch');cancel(valid[1]);cancel(valid[1]);reload();
+  p.credits===cash+2650&&!p.mission&&courierLoad()===0&&p.chairRun.payroll.code===code`));
+ assert.ok(run(`doAction('dock:concourse');order('slip'+p.chairRun.scan);order('home');reload();
+  p.credits===cash+3650&&chairLetter(p.chairRun).includes(code)&&chairLetter(p.chairRun).includes('green stripe')`));
+});
+
+test('Breaking a courier seal before castoff leaves the unpaid booking at Verdant Reach',()=>{
+ const run=payroll();
+ assert.ok(run(`near(obj());hail();updateCourier(1);damageCourierPacket(obj(),100);reload();
+  !p.mission&&!wind()&&p.credits===cash&&chairNote().includes('held your booking')`));
+ assert.ok(run(`dockAt(origin());release();reload();!!wind()&&!p.chairRun.payroll`));
+});
+
+test('A separate courier assignment cannot leave a dispatched ship stranded on the far side',()=>{
+ const run=sailing();
+ assert.ok(run(`release();jump();dockAt(origin());let job;
+  for(boardSeed=0;!job&&boardSeed<350;boardSeed++)job=jobs().find(d=>d.kind==='Courier'&&d.system==='New York'&&!contractRestriction(d));
+  startMission('job',0,job);finishApproach();ageAsterDispatches(180);transitStart(gate());while(transit)nextStage();reload();
+  p.mission.def.title===job.title&&p.chairRun.phase==='signed'&&!chairTrace()&&!wind()`));
+ assert.ok(run("abandonContract();reload();!p.mission&&p.chairRun.phase==='signed'&&!p.chairRun.payroll"));
+});
+
+test('A pilot who beats Windfall to Juniper Reach can wait at Receiving through Continue',()=>{
+ const run=sailing();
+ assert.ok(run(`release();const mark=wind().hullBirth;flight.pos=V.add(wind().pos,[0,0,-150]);scanShip(wind());
+  const count=wind().scanReport.cargo['Gate/Lane Parts'];
+  transitStart(gate());while(transit)nextStage();reload();
+  const call=p.asterCalls.find(c=>c.system==='Colorado'),until=call.chairDeparture-call.age;
+  !wind()&&until>30&&until<200&&chairFix()===desk()&&chairNote().includes('flew ahead')`));
+ assert.ok(run(`dockAt(desk());reload();ui.innerHTML.includes('expected gate clearance')`));
+ assert.ok(run(`ageAsterDispatches(until+.1);reload();
+  chairTrace()==='New York'&&p.asterDispatches[0].scheduled&&!wind()&&!ui.innerHTML.includes('chair:slip')`));
+ assert.ok(run(`for(let i=0;i<240&&!wind();i++)updatePortDeparture(.05);
+  reload();wind().hullBirth===mark&&!wind().backhaul&&!chairTrace()&&wind().scanReport.cargo['Gate/Lane Parts']===count`));
+ assert.ok(run(`for(let i=0;i<3200&&wind();i++)updatePortDeparture(.05);
+  !wind()&&p.chairRun.phase==='signed'&&p.chairRun.scan===count&&
+  ui.innerHTML.includes('chair:slip'+count)&&p.asterWaybills.filter(b=>b.carrier.includes('Windfall')).length===1`));
+});
+
+test('Taking the gate back before the booked clearance cancels the timetable and resumes the same hull',()=>{
+ const run=sailing();
+ assert.ok(run(`release();const mark=wind().hullBirth;
+  transitStart(gate());while(transit)nextStage();ageAsterDispatches(4);reload();
+  transitStart(laneRoutePort('gate:Colorado'));while(transit)nextStage();reload();
+  p.system==='Colorado'&&wind().hullBirth===mark&&!chairTrace()`));
+ assert.ok(run(`ageAsterDispatches(700);!p.asterDispatches&&world.filter(q=>q.chairRun&&!q.dead).length===1`));
+});
+
+test('Booking first and accepting an unrelated commission still releases one Windfall',()=>{
+ const run=sailing();
+ assert.ok(run(`let j;
+  for(boardSeed=0;!j&&boardSeed<350;boardSeed++)j=jobs().find(d=>!d.chairPayroll&&d.kind==='Courier'&&d.system==='New York'&&!contractRestriction(d));
+  startMission('job',0,j);finishApproach();reload();
+  !!wind()&&p.chairRun.phase==='flight'&&p.mission.def.title===j.title&&obj().courierRole==='loader'`));
+ assert.ok(run(`const id=wind().hullBirth;abandonContract();reload();
+  !p.mission&&wind().hullBirth===id&&world.filter(q=>q.chairRun&&!q.dead).length===1`));
+});
+
+test('Continuing a pre-fix pilot stranded at Juniper Reach settles the old dispatch once',()=>{
+ const run=sailing();
+ assert.ok(run(`release();flight.pos=V.add(wind().pos,[0,0,-100]);scanShip(wind());jump();
+  const deferred=p.asterDispatches;delete p.asterDispatches;
+  transitStart(gate());while(transit)nextStage();
+  dockAt(desk());
+  !!p.chairRun.birth`));
+ // Reproduce the on-disk record directly so a new traffic tick cannot
+ // resolve the dispatch before the load path is exercised.
+ assert.ok(run(`save();const old=JSON.parse(localStorage.getItem(slotKey('free')));
+  old.chairRun.phase='flight';old.asterDispatches=deferred;old.asterDispatches[0].age=700;
+  delete old.asterCrossing;delete old.asterWaybills;
+  localStorage.setItem(slotKey('free'),JSON.stringify(old));startPilot('free');
+  !chairTrace()&&!wind()&&p.chairRun.phase==='signed'&&ui.innerHTML.includes('chair:slip')`));
+ assert.ok(run("reload();p.asterWaybills.length===1&&p.chairRun.scan===p.chairRun.received"));
+});

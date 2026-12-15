@@ -310,6 +310,10 @@ function restoreAsterTrade(restore,arrival){
   return;
  }
  restoreAsterDelivery(restore,arrival);
+ // Older pilots could arrive on a commission that deferred their booked
+ // delivery. Resume at the gate the ship used, even if Rook is now docked.
+ if(restore&&p.chairRun?.phase==='flight'&&!chairShip()&&chairTrace()===p.system)
+  receiveAsterDispatches(null);
  const state=p.asterTraffic;if(!state)return;
  if(!chartedAster()||!restore){delete p.asterTraffic;return}
  for(const {key,hull,remaining} of state.rings||[]){
@@ -405,11 +409,12 @@ function musterAsterReturn(e,dt){
  e.vel=[0,0,0];e.musterTime=(e.musterTime||0)+dt;
  if(e.chairRun&&e.musterTime<35&&flight.auto!==e.id)return true;
  if(e.chairRun&&e.musterTime>=6){
+  closeChairRendezvous();
   // Taking the local shuttle lane first would send the long carrier
   // around the station and across the incoming queue to save a short hop.
   const gate=asterTradeGate(e);
-  const entry=world.find(q=>q.kind==='lane'&&q.laneRoute==='gate:'+gate.destination+' → '+port.name&&!q.laneForward);
-  if(entry&&!laneOffline(entry))e.routeLane=entry.id;
+  const entry=chairLane(port,gate);
+  if(entry)e.routeLane=entry.id;
  }
  const members=world.filter(q=>q.deliveryPort===e.deliveryPort&&q.asterGroup===e.asterGroup&&!q.dead&&!q.formedUp);
  if(e.musterTime>55||members.every(q=>q.musterTime>=6))for(const member of members){
@@ -475,7 +480,7 @@ function flyAsterDelivery(e,dt){
 function departAsterFreight(e,gate){
  if(e.dead)return;
  const leader=getE(flight.auto);
- const following=!p.mission&&!p.port&&!transit&&mode==='flight'&&flight.autoMode==='formation'&&
+ const following=(!p.mission||e.chairRun&&p.mission.def?.chairPayroll&&p.mission.courier?.aboard)&&!p.port&&!transit&&mode==='flight'&&flight.autoMode==='formation'&&
   leader?.asterTrade&&leader.asterGroup===e.asterGroup&&!isHostile(leader)&&!isHostile(e)&&
   dist(flight.pos,gate.pos)<1100&&surveyedBuiltGate(gate)&&!concordGateRestriction(gate);
  recordAsterDispatch(e,gate);
@@ -518,7 +523,7 @@ function checkAsterClearance(run){
 }
 function saveAsterDelivery(){
  const run=p.asterCrossing;if(!run)return;
- if((p.port&&p.port!==run.port||p.mission)&&!chairShip()){delete p.asterCrossing;return}
+ if((p.port&&p.port!==run.port||p.mission)&&!chairShip()&&!run.back?.ships.some(e=>e.chairRun)){delete p.asterCrossing;return}
  if(p.system==='Kepler'){
   checkAsterClearance(run);
   if(!transit)run.drive=pilotDriveRecord();
@@ -531,7 +536,8 @@ function saveAsterDelivery(){
  const follow=getE(transit?.formation??(flight.autoMode==='formation'?flight.auto:null));
  run.follow=follow?.deliveryPort?follow.asterSlot:null;
  run.followGroup=follow?.deliveryPort?follow.asterGroup:null;
- run.drive=(run.follow!=null||run.back?.jump)&&!transit?pilotDriveRecord():null;
+ run.meet=flight.autoMode==='goto'&&getE(flight.auto)?.chairMark;
+ run.drive=(run.follow!=null||run.back?.jump||run.meet)&&!transit?pilotDriveRecord():null;
  run.ride=transit?.formation&&run.follow!=null?surveyedRideRecord():null;
  snapshotAsterCall(run,ships);
 }
@@ -549,7 +555,8 @@ function restoreAsterDelivery(restore,arrival){
  const run=p.asterCrossing;if(!run)return;
  if(restore&&p.system==='Kepler'&&!run.received)return;
  const port=laneRoutePort(run.port),entering=arrival?.previous===(run.from||'Kepler')&&arrival.e.kind==='gate'&&run.jump;
- if((p.port&&p.port!==run.port||p.mission)&&!run.ships.some(ship=>ship.chairRun)||!port||p.system!==run.system||!(entering||restore&&run.received)){
+ const booked=run.ships.some(ship=>ship.chairRun)||run.back?.ships.some(ship=>ship.chairRun);
+ if((p.port&&p.port!==run.port||p.mission)&&!booked||!port||p.system!==run.system||!(entering||restore&&run.received)){
   delete p.asterCrossing;return;
  }
  run.received=true;
@@ -622,6 +629,9 @@ function finishAsterCrossing(t){
 function resumeAsterDelivery(){
  const run=p.asterCrossing;
  if(!run||transit)return;
+ if(run.meet&&chairMeeting(chairShip())){
+  chairRendezvous(chairShip());restoreManualDrive(run.drive);return;
+ }
  if(p.system==='Kepler'||run.back?.jump){
   const crossing=run.back||run;
   if(crossing.jump)maneuver('dock',laneRoutePort('gate:'+crossing.system));

@@ -616,6 +616,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.stationDefense&&!off)[text,hint]=defenseOrders();
  if(st?.barrera&&!off)[text,hint]=passageOrders();
  if(p.mission?.courier&&!off)[text,hint]=courierOrders();
+ if(p.chairRun){const orders=chairFlightOrders();if(orders)[text,hint]=orders}
  if(st?.kind==='escortRun'&&!off)[text,hint]=boardEscortOrders();
  if(!off&&p.mission?.recovery&&(st?.kind==='freightRecovery'||st?.kind==='dock'))[text,hint]=recoveryOrders();
  if(st?.kind==='boardStrike'&&!off)[text,hint]=strikeOrders();

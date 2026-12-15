@@ -70,11 +70,18 @@ function updatePortDeparture(dt){
  const silver=surveyedSilentArch()&&p.port==='Ryuku Base';
  const spire=chartedBrassSpire()&&p.port==='Kyoto Base';
  const ring=p.port&&world.find(e=>(e.planetRing||e.newgatePrison||freightPatrolMoor(e))&&e.name===p.port);
- const incoming=p.chairRun?.phase==='flight'&&chairDestination()&&chairShip();
- if(!request&&!mine&&!relief&&!spire&&!silver&&!ring&&!incoming)return;
- const port=request?getE(request.port):ring||(incoming?laneRoutePort(p.port):relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort());
+ const receiving=p.chairRun?.phase==='flight'&&chairDestination();
+ if(!request&&!mine&&!relief&&!spire&&!silver&&!ring&&!receiving)return;
+ const port=request?getE(request.port):ring||(receiving?laneRoutePort(p.port):relief?defenseStation():silver?laneRoutePort('Ryuku Base'):spire?yardPort():bellPort());
  if(!port||port.name!==p.port){clearPortRequest();return;}
  worldClock+=dt;updateMineWatch(dt);
+ // Advancing this clock suppresses the vista's usual traffic update.
+ // The pilot may already be inside when Windfall clears the far gate.
+ if(receiving){
+  ageAsterDispatches(dt);
+  if(Math.floor(worldClock*4)!==Math.floor((worldClock-dt)*4))updateChairBoard();
+ }
+ const incoming=receiving&&chairShip();
  for(const npc of world){
   if(npc.dead||npc.mineWatchSlot!=null)continue;
   if(npc===incoming){

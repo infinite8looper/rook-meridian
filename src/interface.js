@@ -354,7 +354,8 @@ function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=[
   }
  }
  const extra=berthInquiry()||paleSearchJob()||noonCopyJob()||birthdayJob()||tideBoardJob();
- return extra?[extra,...offers]:offers;
+ const payroll=chairPayrollJob();
+ return [payroll,extra,...offers].filter(Boolean);
 }
 function canCharterToMission(){
  const m=p.mission;

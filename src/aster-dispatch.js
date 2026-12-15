@@ -17,8 +17,8 @@ function recordAsterDispatch(e,gate){
 }
 function ageAsterDispatches(dt){
  if(p.asterCalls)for(const call of p.asterCalls)call.age+=dt;
- const list=p.asterDispatches;if(!list)return;
- for(let i=list.length-1;i>=0;i--){
+ const list=p.asterDispatches;
+ for(let i=(list?.length||0)-1;i>=0;i--){
   const trip=list[i];
   trip.age+=dt;
   if(trip.age<=asterTrafficWindow||trip.ship.chairRun)continue;
@@ -27,7 +27,8 @@ function ageAsterDispatches(dt){
   if(!trackedAsterLoad(trip)||list.some((other,j)=>j>i&&other.from===trip.from&&
    other.to===trip.to&&other.group!==trip.group&&trackedAsterLoad(other)))list.splice(i,1);
  }
- if(!list.length)delete p.asterDispatches;
+ if(list&&!list.length)delete p.asterDispatches;
+ if(p.chairRun?.phase==='flight'&&p.system!=='Colorado')advanceChairPassage();
 }
 function trackedAsterLoad(trip){
  return trip.ship.scanReport&&['transport','freighter'].includes(trip.ship.role);
@@ -44,6 +45,8 @@ function rememberAsterCall(){
  if((!ships.length&&!receipt)||p.asterCalls?.some(c=>c.system===p.system))return;
  const call={system:p.system,age:0,receipt};
  snapshotAsterCall(call,ships);
+ const booked=ships.find(e=>e.chairRun&&e.backhaul);
+ if(booked)call.chairDeparture=chairDepartureTime(booked);
  (p.asterCalls??=[]).push(call);
 }
 // The dealer shows a single price and quantity per good. Each delivery
@@ -80,21 +83,24 @@ function resumeAsterCall(call,port,visits){
 // Reconstruct the head start without simulating several thousand frames
 // on a phone. Use the local route planner and the actual lane profile.
 // Return the remaining time at the holding fix for the port controller.
+const freightCruiseSpeed=565;
+function freightLegTime(gap){
+ // Allow time for the drive to spool up and slow down.
+ return gap/freightCruiseSpeed+Math.min(9,gap/100);
+}
 function advanceDispatchedHull(e,port,home,entries,time){
- const cruise=565;
  for(const id of [...entries,null]){
   const entry=id==null?null:getE(id);
   if(entry&&laneOffline(entry))return;
   const goal=entry?.pos||(port.kind==='gate'?asterReturnFace(e,port).fix:asterPortHolding(port,e));
   const gap=dist(e.pos,goal),dir=V.unit(V.sub(goal,e.pos));
-  // Allow time for the drive to spool up and slow down.
-  const duration=gap/cruise+Math.min(9,gap/100);
+  const duration=freightLegTime(gap);
   if(time<duration||!entry){
    const t=duration?Math.min(1,time/duration):1;
    e.pos=V.mix(e.pos,goal,t);
    e.yaw=Math.atan2(dir[0],dir[2]);e.pitch=Math.asin(clamp(dir[1],-1,1));e.roll=0;
    e.cruise=time>4&&duration-time>4;
-   e.vel=V.mul(dir,t===1?0:e.cruise?cruise:85);
+   e.vel=V.mul(dir,t===1?0:e.cruise?freightCruiseSpeed:85);
    if(entry&&!home)e.routeLane=entry.id;
    return Math.max(0,time-duration);
   }
@@ -136,7 +142,7 @@ function placeDispatchedHull(e,port,home,age,release){
 function asterDispatchRelease(from,arrival){
  const gate=laneRoutePort('gate:'+from);
  if(!gate?.builtGate)return;
- if(arrival.e.kind==='gate'&&arrival.previous===from&&gate.portalIndex===arrival.e.portalIndex)return flight;
+ if(arrival?.e.kind==='gate'&&arrival.previous===from&&gate.portalIndex===arrival.e.portalIndex)return flight;
  const basis=V.basis(gate.yaw,gate.pitch,gate.roll);
  const yaw=normAngle((gate.yaw||0)+Math.PI),pitch=-(gate.pitch||0),roll=-(gate.roll||0);
  return {pos:solarReleasePosition(gate,basis),direction:V.basis(yaw,pitch,roll),yaw,pitch,roll};
@@ -151,13 +157,17 @@ function receiveAsterDispatches(arrival){
   for(const trip of list)state.next=Math.max(state.next,trip.group+1);
   for(const call of calls)for(const ship of call.ships)state.next=Math.max(state.next,ship.group+1);
  }
- if(p.mission||!['gate','hole'].includes(arrival.e.kind))return;
+ if(!independentPassageFlight()||arrival&&!['gate','hole'].includes(arrival.e.kind))return;
+ // Only the booked carrier may enter a job's active site. Preserve
+ // unrelated dispatches until the pilot returns on independent clearance.
+ const bookedOnly=!!p.mission||!arrival;
  const releases=new Map();
  for(const {from,to} of list)if(to===p.system&&!releases.has(from))
   releases.set(from,asterDispatchRelease(from,arrival));
- const matches=trip=>trip.to===p.system&&releases.get(trip.from);
+ const matches=trip=>trip.to===p.system&&(!bookedOnly||trip.ship.chairRun)&&
+  (!trip.scheduled||trip.age>=gateJumpLaunch+holeJumpOut)&&releases.get(trip.from);
  const departures=list.filter(matches);
- const call=calls.find(c=>c.system===p.system);
+ const call=calls.find(c=>c.system===p.system&&(!bookedOnly||c.ships.some(ship=>ship.chairRun)));
  if(!departures.length&&!call)return;
  const port=laneRoutePort(home?'Ames Research Station':p.system==='Colorado'?'Pueblo Station':p.system==='New York'?'Fort Bush':'Deshima Station');
  if(!port)return;

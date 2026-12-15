@@ -8,6 +8,12 @@ Miri Oakes offers [a trip with Iven Kett](BROWSER-QA.md#the-spare-chair) from th
 
 Windfall carries a real shipment of relay parts to Juniper Reach in Meridian. Fly with Iven or follow him independently. The clerk will still have a signed slip if the dealer has sold out. The scan bonus depends on matching the delivered count. Where you send the chair changes Miri’s letter and details you can find in both bars.
 
+### Friday’s pay
+
+After booking, Miri offers a [second job](BROWSER-QA.md#fridays-pay) if you have room for a sealed case. The night crew’s wages depend on getting a duplicate weighing reversed. Voss has the original. The freight relay has the counterfoil. Merrit needs both to find the right charge. A previous inquiry changes which tug turns up in the register and an appeal changes how Merrit pays the crew. Look for the result in Miri’s letter and at her scales.
+
+The two jobs pay separately. Launch straight away to skip the case. If you beat Iven to Juniper Reach, the concourse board follows his progress from gate clearance to unloading.
+
 ## Aster freight
 
 In independent flight, join a transport leaving Aster for Silver Landing or Verdant Reach. On arrival you can dock and trade part of its delivery, or wait outside to fly back with it. The receiving desk offers goods the station does not normally sell. The quantity comes from the ship’s actual hold and stays available through Continue until you launch. Regular stock keeps its usual prices and availability.
