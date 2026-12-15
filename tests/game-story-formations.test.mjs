@@ -63,11 +63,16 @@ test('Juniper relays keep the right travel direction after disruption and hold t
  run(`flight.pos=one.pos.slice();transitStart(one);updateTransit(7);updateAshbyGate(.05);
  const rel=getE(one.gridRings[2]);damageLane(rel,200);updateTransit(.05);updateAshbyGate(.05);`);
  assert.ok(run('!transit&&laneOffline(last)&&s.leg===0&&ashbyDepartureTarget().throughRelay'));
+ assert.match(run('assignmentText()'),/Rejoin the Juniper lane.*Dock/);
  run(`simTime+=31;const rejoin=ashbyDepartureTarget();flight.pos=rejoin.pos.slice();transitStart(rejoin);
  updateAshbyGate(.05);updateTransit(transit.duration+1);`);
  assert.ok(run('!transit&&s.leg===1&&ashbyDepartureTarget()===two'));
+ assert.match(run('assignmentText()'),/Change lanes at Juniper.*Red Mesa.*Dock/);
  run('flight.pos=two.pos.slice();transitStart(two);updateAshbyGate(.05);updateTransit(transit.duration+1);flight.pos=gate.pos.slice();updateAshbyGate(8)');
  assert.ok(run('s.leg===2&&s.request&&!p.mission.gateCleared'));
+ run("transitStart(gate)");
+ assert.match(run('assignmentText()'),/Jump queued/);
+ assert.doesNotMatch(run('assignmentText()'),/Dock \(F3\)/);
  run('updateAshbyGate(8)');assert.ok(run('p.mission.gateCleared'));
 });
 
@@ -106,7 +111,11 @@ test('Fenn runs at the refusal, can surrender at half hull and keeps his record 
  snapshotCustoms();p.loc={pos:flight.pos.slice()};const record=JSON.stringify(p);p=JSON.parse(record);spawnLocal(true);fenn=watchShip('survey');
  const resumed=p.mission.customs.breakaway&&Math.abs(p.mission.customs.runTime-7.1)<.01;
  hurt(fenn,fenn.maxHealth*.52+fenn.shield,undefined,'pulse');const alive=!fenn.dead&&fenn.driveOut&&p.mission.customs.phase==='statement';
- for(let i=0;i<59;i++)updateCustoms(1);`);
+ const beforeIdentity=assignmentText();for(let i=0;i<23;i++)updateCustoms(1);
+ const afterIdentity=assignmentText();for(let i=23;i<59;i++)updateCustoms(1);`);
+ assert.doesNotMatch(run('beforeIdentity'),/Merrit|Fenn/);
+ assert.match(run('afterIdentity'),/Merrit Fenn/);
+ assert.match(run('assignmentText()'),/Fenn had a valid license.*Verdant Reach/);
  assert.deepEqual(Array.from(run('[ran,resumed,alive,p.fennTestimony,p.mission.customs.phase]')),[true,true,true,true,'relief']);
 });
 
@@ -229,7 +238,9 @@ test('Ashby holds at the surveyed intercept and the live pod survives reload wit
  hurt(ash,ash.maxHealth*.151);const ejected=step().livePod&&Math.abs(dist(ash.pos,obj().pos)-50)<.01;
  maneuver('goto',obj());updatePodRecovery(60);save();startPilot('classic');s=p.mission.hunt;
  const podCourse=flight.auto===obj().id&&target()===obj();
+ const rescueAdvice=assignmentText();
  flight.pos=V.add(obj().pos,[0,0,-620]);focusId=objectiveId;p.cargo.Water=holdSize();collect(true);
+ const towingAdvice=assignmentText();
  const full=step().livePod&&!p.mission.prisoner&&s.recoveryTime===60&&s.fieldCalls.minute&&sensorReadout().includes('AIR 2:00');
  updatePodRecovery(60);const warning=s.fieldCalls.reserve&&holdRecoveryDeparture(hole);updatePodRecovery(60);
  const lost=mode==='menu'&&page==='podLoss'&&s.recoveryTime===180&&!p.mission.prisoner;
@@ -238,6 +249,8 @@ test('Ashby holds at the surveyed intercept and the live pod survives reload wit
  ash.shield=0;hurt(ash,ash.maxHealth);flight.pos=obj().pos.slice();focusId=objectiveId;p.cargo.Water=holdSize();collect(true);updateSalvageTractor(1.1);
  const recovered=load()===holdSize()&&p.mission.prisoner&&step().custodyCrossing&&p.mission.slateReleased&&!p.mission.recoveryCheckpoint;
  `);
+ assert.match(run('rescueAdvice'),/Air 2:00.*Tractor \(B\)/);
+ assert.match(run('towingAdvice'),/Tractor attached/);
  assert.ok(Math.abs(run('first')-25608.874)<.01);assert.ok(Math.abs(run('second')-5410.882)<.01);assert.equal(run('count'),4);
  for(const check of ['held','warned','ejected','podCourse','full','warning','lost','persisted','retry','recovered'])assert.ok(run(check),check);
 });
@@ -266,6 +279,7 @@ test('the return fix and two gate approach orders follow the recovering pilot ac
  updateCustodyCrossing(1);const silent=!h.onAir;updateCustodyCrossing(1);
  const opening=h.onAir==='relieve'&&!h.checkIn&&obj()===homeboundWing();
  for(let i=0;i<24;i++){updateRadio(20);updateCustodyCrossing(20)}
+ const gateFix=assignmentText();
  const held=h.marked&&!h.checkIn&&!h.docking&&obj()===gate&&!h.spoken.includes('challenge');
  flight.pos=V.add(gate.pos,[15000,0,0]);updateCustodyCrossing(.1);
  const called=h.checkIn&&radio.homeward==='check'&&!h.docking;
@@ -275,6 +289,8 @@ test('the return fix and two gate approach orders follow the recovering pilot ac
  const resumed=getE(flight.auto)===gate&&flight.speed===132&&flight.vel[2]===128&&radio.homeward==='check';
  flight.pos=V.add(gate.pos,[2000,0,0]);updateCustodyCrossing(.1);
  const docking=h.docking&&obj()===gate&&homeboundOrders()[0].includes('Dock')&&!concordGateRestriction(gate);`);
+ assert.match(run('gateFix'),/Objective .*Go To/);
+ assert.match(run('assignmentText()'),/Dock \(F3\)/);
  for(const check of ['silent','opening','held','called','resumed','docking'])assert.ok(run(check),check);
 });
 

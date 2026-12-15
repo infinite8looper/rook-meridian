@@ -202,15 +202,18 @@ function ashbyDepartureHud(){
  const m=outboundAshby();if(!m)return null;
  const s=m.outbound;
  if(s.leg===2){
-  const live=departurePending(s);
-  if(flight.gateQueued&&live)return ['Hold for the Vigilant’s clearance.','Jump queued · Ward will signal when both ships can cross.'];
-  return ['Approach the Red Mesa jump gate.',m.gateCleared&&!live?'Both ships cleared · dock with the gate':'Listen for the Vigilant’s identification check.'];
+  const gate=obj(),range=gate&&dist(flight.pos,gate.pos);
+  if(transit?.e===gate&&gate)return ['Crossing to Red Mesa.','Ward is on your wing.'];
+  if(gate&&flight.gateQueued&&range<=fieldRange(gate))return ['Hold for the Vigilant’s clearance.','Jump queued · Ward will signal when both ships can cross.'];
+  if(gate&&range>3200)return ['Approach the Red Mesa jump gate.','Objective (N) → Dock (F3) · Ward will call the Vigilant'];
+  return ['Red Mesa jump gate',m.gateCleared&&!departurePending(s)?'Both ships cleared · Objective (N) → Dock (F3)':'Ward is on the channel · Dock (F3) to queue the jump'];
  }
+ if(s.rejoin&&!transit?.lane)return ['Rejoin the '+(s.leg?'Red Mesa':'Juniper')+' lane.','Marked relay · Objective (N) → Dock (F3)'];
  if(transit?.lane&&s.boarded){
   const ring=obj(),end=ashbyLaneRing(s.leg,true),km=(dist(flight.pos,end.pos)/1000).toFixed(1);
   return [s.leg?'Ride the Red Mesa lane.':'Ride the Juniper lane.',km+' km to release · '+(ring?.throughRelay?'next relay':'exit ring')];
  }
- return s.leg===0?['Take the Hearth lane to Juniper Reach.','Dock with the marked lane or fly formation with Ward.']:['Change lanes at Juniper Reach.','Cross the junction and dock with the Red Mesa lane.'];
+ return s.leg===0?['Take the Hearth lane to Juniper Reach.','Objective (N) → Dock (F3) or join Ward’s formation']:['Change lanes at Juniper Reach.','Red Mesa lane · Objective (N) → Dock (F3)'];
 }
 
 // Capture from the actual approach velocity, settle onto the ring axis, then
