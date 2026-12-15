@@ -37,9 +37,9 @@ test('the running lights show a long pulse down and two short pulses up without 
  assert.equal(run("campusFlash({docked:true,cedarHaul:{signal:true}},.1)"),false);
 });
 
-test('watch pairs complete the campus and all three field circuits with clearance',()=>{
+test('watch pairs complete the campus, gates, freight ports and field circuits with clearance',()=>{
  const run=onCampus();
- for(const key of ['steps','assay','south','border']){
+ for(const key of ['steps','assay','south','border','lantern','amber','crown','rift']){
   const result=JSON.parse(run(`(()=>{
    const route=currentPatrolRoute('campus/${key}'),[a,b]=route.legs[0];
    flight.pos=V.add(V.mix(a,b,.6),[0,80,0]);flight.vel=[0,0,0];

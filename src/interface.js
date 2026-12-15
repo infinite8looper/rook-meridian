@@ -144,7 +144,7 @@ function stationTabs(){
 }
 function stationPage(tab,receipt){
  if(p.system==='Tau-23')startBerylHaulage();
- if(p.system==='Cambridge')startCampusFerry();
+ if(p.system==='Cambridge'){startCampusFerry();startMillShift()}
  if(p.system==='Tau-29')startHollowHaulage();
  const previousTab=lastPortTab,previousPool=portMotion?.drawRoom===drawSablePool?portMotion:null;
  // A direct visit still starts the interview. Give the counter, its
@@ -266,7 +266,7 @@ function stationPage(tab,receipt){
  if(['bar','concourse'].includes(tab))body=swimBody(tab)+breakfastBody(tab)+kestrelBody(tab)+secondCopyBody(tab)+(atSupper?'':fennCounter(tab))+body;
  if(tab==='concourse'){
   const shift=hollowDesk(),clerk=registerDesk();
-  const post=ternDesk(),freight=couplingDesk()+berylDesk()+campusDesk()+(p.nightRegister?clerk+shift:shift+clerk);
+  const post=ternDesk(),freight=couplingDesk()+berylDesk()+millDesk()+campusDesk()+(p.nightRegister?clerk+shift:shift+clerk);
   body=(p.ternPost&&p.ternPost.phase!=='paid'?post+freight:freight+post)+breadDesk()+liftDesk()+body;
  }
  if(tab==='concourse'||tab==='bar'&&!residentVisit()?.selected)body=letterDesk(tab)+body;
@@ -658,6 +658,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='register'){registerAction(k);return}
  if(a==='driftscan'){scanDriftWorker(+k);return}
  if(a==='chalk'){chalkAction(k);return}
+ if(a==='mill'){if(k==='receipt')collectMillFee();else millOrder(k);return}
  if(a==='campus'){campusChoice(k);return}
  if(a==='campusscan'||a==='berylscan'||a==='hollowscan'){scanWorksFreight(+k);return}
  if(a==='bread'){breadAction(k);return}

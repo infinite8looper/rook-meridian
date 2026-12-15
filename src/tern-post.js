@@ -145,16 +145,23 @@ function ternEvidence(s){
   '42 sealed crates. The weigh ticket says “net resin”. The loader marked four of the crates EMPTY RETURNS.':
   '38 relay collars. One crate of resin per collar, according to the machinist. No rejects.')).join(' ');
 }
-function saveTernLane(e){
+function saveFreightLane(e){
  const lane=e.npcLane;
- return {next:gridKey(getE(e.routeLane)),used:(e.routeLaneUsed||[]).map(id=>gridKey(getE(id))).filter(Boolean),
+ const planned=e.plannedLane&&e.plannedLane.entry===e.routeLane?gridKey(getE(e.plannedLane.exit)):null;
+ return {next:gridKey(getE(e.routeLane)),planned,used:(e.routeLaneUsed||[]).map(id=>gridKey(getE(id))).filter(Boolean),
   lane:lane&&{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}};
 }
 function restoreTernLane(){
- const e=ternShip(),record=e?.ternLane;
- if(!record)return;
- delete e.ternLane;
+ const e=ternShip();if(!e?.ternLane)return;
+ restoreFreightLane(e,e.ternLane);delete e.ternLane;
+}
+function restoreFreightLane(e,record){
  e.routeLane=gridRing(record.next)?.id;
+ const exit=gridRing(record.planned);
+ if(e.routeLane!=null&&exit&&e.tern){
+  const dest=driftDestination(e,currentPatrolRoute(ternKey));
+  if(dest)e.plannedLane={entry:e.routeLane,exit:exit.id,destination:dest.id};
+ }
  e.routeLaneUsed=record.used.map(k=>gridRing(k)?.id).filter(id=>id!=null);
  const lane=record.lane;
  if(lane){

@@ -176,7 +176,8 @@ function updateNpcRoute(e,dt,assignedPort=null){
   // The route has not moved the ship this tick. Transfer that interval
   // to the new controller so a moving hull never repeats the entry pose.
   if(entry){
-   if(startNpcLane(e,entry)&&transit?.formation!==e.id)updateNpcLane(e,dt);
+   const exit=e.plannedLane?.entry===entry.id&&e.plannedLane.destination===destination.id?getE(e.plannedLane.exit):null;
+   if(startNpcLane(e,entry,exit)&&transit?.formation!==e.id)updateNpcLane(e,dt);
    return true;
   }
   if(destination.escortCheckpoint){advanceNpcCruise(e,dt,false);e.vel=[0,0,0];return true}
@@ -284,12 +285,12 @@ function npcLanePlan(e,destination,bothWays=false,rememberDirect=false){
   at=edge.from;
  }
  const direct=dist(start,end),couple=cost[1]<direct-laneSaving;
- if(bothWays)return couple?{entries,exits,cost:cost[1]}:{entries:[],exits:[],cost:direct};
  if(rememberDirect&&!couple){
   const rings=new Map();
   for(const ring of lanes)rings.set(ring.id,{pos:ring.pos.slice(),mate:ring.mate});
   directFlights.set(e,{start:start.slice(),end:end.slice(),best:cost[1],rings});
  }
+ if(bothWays)return couple?{entries,exits,cost:cost[1]}:{entries:[],exits:[],cost:direct};
  return couple?{entries,cost:cost[1]}:{entries:[],cost:direct};
 }
 function directFlightStillBest(e,start,end,direct,last){
@@ -314,14 +315,17 @@ function npcRouteLane(e,destination){
   if(!e.routeItinerary||e.routeItinerary.length)e.routeItinerary=[];
   return null;
  }
- const plan=npcLanePlan(e,destination,false,true);
+ // On a through relay, the arrival bearing need not point at the
+ // lower-cost exit. Retain the actual bore chosen by the planner.
+ const plan=npcLanePlan(e,destination,true,true);
+ e.plannedLane=plan.entries.length?{entry:plan.entries[0],exit:plan.exits[0],destination:destination.id}:null;
  e.routeItinerary=plan.entries;
  return plan.entries.length?getE(plan.entries[0]):null;
 }
 function startNpcLane(e,entry,assignedExit=null){
  const exit=assignedExit||coupledExit(entry,V.sub(entry.pos,e.pos));if(!exit||laneOffline(entry))return false;
  e.npcLane=npcLaneFromEntry(e,entry,exit);
- e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.cruise=false;e.cruiseCharge=0;joinFormationLane(e,entry);return true;
+ e.routeLaneUsed=[...(e.routeLaneUsed||[]),entry.id,exit.id];e.routeLane=null;e.plannedLane=null;e.cruise=false;e.cruiseCharge=0;joinFormationLane(e,entry);return true;
 }
 function npcLaneFromEntry(e,entry,exit){
  const axis=V.unit(V.sub(exit.pos,entry.pos));

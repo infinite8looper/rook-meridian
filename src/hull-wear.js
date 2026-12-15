@@ -21,7 +21,7 @@ function npcHullIdentity(e){
  if(e.packetHome)return 'packetSlot/'+e.packetHome.slot;
  // The arrival roll can put a different carrier in this slot next visit.
  if(e.driftRun&&e.saffronPatrol)return e.saffronPatrol;
- if(e.cedarHaul?.campus)return e.saffronPatrol;
+ if(e.cedarHaul?.campus||e.cedarHaul?.mill)return e.saffronPatrol;
  if(e.cedarHaul?.hollow)return 'hollow/'+e.cedarHaul.hollow;
  if(e.cedarHaul?.beryl)return 'beryl/'+e.cedarHaul.beryl;
  if(e.bountyRegistry)return 'bounty/'+e.bountyRegistry;

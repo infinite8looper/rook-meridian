@@ -317,7 +317,7 @@ function asterFreightFixes(carrierName=null){
  }
  for(const e of world){
   if(e.dead||!e.scanReport)continue;
-  if(worksCarrier(e)&&(e.patrolReverse||e.cedarHaul.campus))track(laneRoutePort(e.cedarHaul.to),e.name,e.scanReport,'Inbound');
+  if(worksCarrier(e)&&(e.patrolReverse||e.cedarHaul.campus||e.cedarHaul.mill))track(laneRoutePort(e.cedarHaul.to),e.name,e.scanReport,'Inbound');
   if(e.driftRun&&!e.driftRun.returning)track(driftDestination(e,currentPatrolRoute(e.saffronPatrol)),e.name,e.scanReport,'Inbound');
   if(!['transport','freighter'].includes(e.asterTrade))continue;
   if(e.asterReceiptDue)track(laneRoutePort('Ames Research Station'),e.name,e.scanReport,'Inbound');

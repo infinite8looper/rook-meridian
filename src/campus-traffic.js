@@ -49,7 +49,7 @@ function campusBeat(key,name,points,height){
   build:(route,pos,slot)=>campusShip(route,pos,slot)};
 }
 function campusTraffic(routes,state,dt){
- startCampusFerry();
+ startCampusFerry();startMillShift();
  let onWatch=false;
  for(const route of routes){
   const leg=route.legs.findIndex(line=>insideSaffronLeg(line,flight.pos,3500));
@@ -83,6 +83,10 @@ registerFrontierPatrolSurvey('Cambridge',campusSurveyed,[
  campusBeat('steps','College steps',[[-10500,35400],[-5950,35000],[-5450,40100],[-10400,40500]],540),
  campusBeat('assay','Assay patrol',[[26500,-61600],[32700,-66600],[37300,-60500],[30700,-57800]],410),
  campusBeat('south','South ice search',[[19700,23900],[23800,21700],[38300,45200],[34100,47300]],375),
+ campusBeat('lantern','Lantern relief',[[3370,-40700],[7850,-41050],[8800,-36600],[3810,-37100]],610),
+ campusBeat('amber','Amber pilot guard',[[35300,4960],[40150,5230],[40500,9760],[34700,10100]],740),
+ campusBeat('crown','West gate watch',[[-81300,-47400],[-76600,-47500],[-75700,-42700],[-81200,-42100]],560),
+ campusBeat('rift','East gate watch',[[75700,-19500],[80900,-19300],[80000,-14400],[75800,-14700]],680),
  campusBeat('border','Border ice watch',[[51300,-2000],[56600,-4800],[77700,-16400],[70700,-9300]],520)
 ],campusTraffic);
 frontierPatrolSurveys.get('Cambridge').byKey.set(campusService.route.key,campusService.route);
@@ -105,6 +109,10 @@ function signCampusRun(e,port){
 }
 function campusOrders(){
  const e=getE(flight.auto),plan=e?.cedarHaul;
+ if(plan?.mill){
+  const order=plan.case?'Case nine · '+plan.case:e.patrolReverse?'Beryllium':'Mining machinery';
+  return ['Turnstile · '+DisplayNames.text(plan.to),!e.scanReport?'Scan within 2 km':millOffer(e)?'Answer Nel in the Pilot log':order+' · Hold formation'];
+ }
  if(!plan?.campus)return;
  const course='Second Sight · '+DisplayNames.text(plan.to);
  if(plan.signal)return [course,e.patrolReverse?'Two short flashes · Lenses':'One long flash · Medicine'];
