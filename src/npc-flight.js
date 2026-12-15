@@ -374,6 +374,9 @@ function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,clos
   const desired=V.add(leader.vel,correction);
   ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2));
   ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));
+  alignWingSlot(ship,dt,gap,basis);
+}
+function alignWingSlot(ship,dt,gap,basis){
   // At the formation slot, look along the leader's nose. Chasing the last
   // few centimeters of error used to flip a stopped wingman through 180°.
   const moving=V.len(ship.vel)>1?V.unit(ship.vel):basis[2];

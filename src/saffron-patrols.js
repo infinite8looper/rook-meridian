@@ -244,7 +244,26 @@ function currentPatrolRoute(key){
  if(!chartedFurnace())return saffronRouteByKey.get(key);
  return furnaceRouteByKey.get(key)||(String(key).startsWith('bw04/area/')?furnaceAreaRoute(key):undefined);
 }
+// The leader has already moved this tick. Match its velocity and close
+// the remaining spacing error in the moving frame. Steering straight at
+// the slot snaps a wingman to 220 m/s when the lead drops out of cruise,
+// and can spin it around when a turn carries the slot behind the ship.
+function flyPatrolWing(e,leader,delta,dt){
+ if(!(dt>0))return;
+ const spacing=V.sub(delta,V.mul(leader.vel,dt));
+ const request=V.add(leader.vel,V.mul(spacing,1.6));
+ const speed=V.len(request),limit=e.cruise?650:220;
+ const target=speed>limit?V.mul(request,limit/speed):request;
+ const response=1-Math.exp(-6*dt);
+ e.vel=V.mix(e.vel,target,response);
+ e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ e.slotLeader=leader.id;e.slotTime=simTime;
+ alignWingSlot(e,dt,V.len(spacing),V.basis(leader.yaw,leader.pitch,leader.roll));
+}
 function flySaffronPatrol(e,dt){
+ // At a station simTime stands still. Drop the previous slot before a
+ // detour or promotion can leave a detached ship marked as following.
+ if(e.slotLeader!=null&&e.slotLeader!=='pilot'){delete e.slotLeader;delete e.slotTime}
  if(e.tern){flyTern(e,dt);return}
  if(e.ironmereScavenger&&flyIronmereLoot(e,dt))return;
  if(e.ironmereAssault)e.ironmereEngaged=false;
@@ -283,7 +302,8 @@ function flySaffronPatrol(e,dt){
  const delta=V.sub(point,e.pos),gap=V.len(delta);
  const avoid=gap>1&&npcSceneryDetour(e,leader,V.mul(delta,1/gap),gap);
  advanceNpcCruise(e,dt,(leader.cruise||leader.cruiseCharge>0)&&!avoid);
- steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,150)):point,Math.min(e.cruise?650:220,V.len(leader.vel)+gap*.85),dt);
+ if(avoid)steerPatrol(e,V.add(e.pos,V.mul(avoid,150)),Math.min(220,V.len(leader.vel)+gap*.85),dt);
+ else flyPatrolWing(e,leader,delta,dt);
 }
 function saveSaffronPatrols(){
  const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;

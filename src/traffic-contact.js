@@ -203,7 +203,8 @@ function trafficConflict(e,pilot,course,speed,horizon,held=false,margin=8){
  // A wingmate turns with its leader. Projecting an instant change of
  // heading for just the leader can put the same wing across every new
  // course. Check actual relative motion while the slot is tracking.
- const wing=pilot===flight&&e.slotLeader==='pilot'&&simTime-e.slotTime<.15;
+ const wing=simTime-e.slotTime<.15&&(pilot===flight?e.slotLeader==='pilot':
+  pilot.saffronPatrol&&pilot.id!=null&&e.slotLeader===pilot.id&&pilot.patrolGroup===e.patrolGroup);
  const velocity=e.vel||[0,0,0],closing=V.sub(wing?pilot.vel:V.mul(course,speed),velocity),rate=V.dot(closing,closing);
  if(rate<1)return null;
  const radius=trafficClearance(e)+trafficClearance(pilot)+margin;

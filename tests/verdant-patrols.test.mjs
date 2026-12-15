@@ -8,6 +8,41 @@ function verdantFlight() {
   return run;
 }
 
+test('escorts coast out of cruise, hold their slots and face forward as the patrol stops',()=>{
+ const run=verdantFlight();
+ for(const hz of [20,60,120]){
+  const result=run(`(()=>{
+   const route=routes[1],dt=1/${hz},offset=saffronWingOffset(1,route);
+   const lead={id:31,saffronPatrol:route.key,patrolGroup:321,patrolPlace:0,pos:[0,0,0],vel:[0,0,565],yaw:0,pitch:0,roll:0};
+   const wing={...lead,id:32,patrolPlace:1,pos:offset.slice(),cruise:true,vel:lead.vel.slice()};
+   world=[lead,wing];
+   let maxBrake=0,maxError=0;
+   for(let i=0;i<10*${hz};i++){
+    const prev=wing.vel;
+    lead.vel=V.mul(lead.vel,Math.exp(-dt*2.4));
+    lead.pos=V.add(lead.pos,V.mul(lead.vel,dt));
+    flySaffronPatrol(wing,dt);
+    maxBrake=Math.max(maxBrake,dist(prev,wing.vel)/dt);
+    maxError=Math.max(maxError,dist(wing.pos,V.add(lead.pos,offset)));
+   }
+   return {maxBrake,maxError,error:dist(wing.pos,V.add(lead.pos,offset)),yaw:wing.yaw,cruise:wing.cruise};
+  })()`);
+  assert.ok(result.maxBrake<2150&&result.maxError<100,JSON.stringify(result));
+  assert.ok(!result.cruise&&result.error<.01&&Math.abs(result.yaw)<.01,JSON.stringify(result));
+ }
+});
+
+test('patrol leaders distinguish a tracking escort from a real crossing or a detached ship',()=>{
+ const run=verdantFlight();
+ run(`const guide={id:31,pos:[0,0,0],vel:[0,0,100],r:6,saffronPatrol:routes[0].key,patrolGroup:321};
+ const escort={...guide,id:32,pos:[45,0,0],slotLeader:31,slotTime:simTime};
+ const conflict=()=>trafficConflict(escort,guide,[1,0,0],100,600);`);
+ assert.equal(run('conflict()'),null);
+ assert.ok(run('escort.vel=[-100,0,100];conflict()'));
+ assert.ok(run('escort.vel=[0,0,0];escort.slotTime-=1;conflict()'));
+ assert.ok(run('escort.slotTime=simTime;escort.patrolGroup++;conflict()'));
+});
+
 test('Drift-23 chart joins seventeen flat-ended cylinders on four patrol paths',()=>{
   const run=verdantFlight();
   assert.equal(run("routes.map(r=>r.key+':'+r.order.join(',')).join(' ')"),

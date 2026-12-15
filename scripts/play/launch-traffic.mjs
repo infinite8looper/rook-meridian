@@ -10,12 +10,15 @@ const watch=files[0]==='--watch';
 if(watch)files.shift();
 const height=watch&&files[0]==='--4k'?2160:1080;
 if(height===2160)files.shift();
-assert.ok(hz>=15&&hz<=240&&files.length,'node scripts/play/launch-traffic.mjs 60 [--watch [--4k]] booked.json [other-port.json ...]');
+const seed=files[0]?.startsWith('--seed=')?files.shift().slice(7):null;
+assert.ok(hz>=15&&hz<=240&&files.length,'node scripts/play/launch-traffic.mjs 60 [--watch [--4k]] [--seed=name] booked.json [other-port.json ...]');
 for(const file of files){
  const {pilot}=JSON.parse(readFileSync(file,'utf8'));
  const {run}=game();
  const result=run(`(()=>{
   let camera;
+  const replaySeed=${JSON.stringify(seed)};
+  if(replaySeed)Math.random=seeded(replaySeed);
   renderWorld=cam=>{camera=cam};
   mountViewer=overlayFlight=resizeOverlay=()=>{};
   renderPortVista=()=>{camera=dockVista.camera};
