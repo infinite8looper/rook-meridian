@@ -167,6 +167,22 @@ test('A pilot who beats Windfall to Juniper Reach can wait at Receiving through 
   ui.innerHTML.includes('chair:slip'+count)&&p.asterWaybills.filter(b=>b.carrier.includes('Windfall')).length===1`));
 });
 
+test('Receiving holds the unscanned drum without pulling Rook out of the bar or issuing a scan receipt',()=>{
+ const run=sailing();
+ assert.ok(run(`release();const mark=wind().hullBirth;
+  transitStart(gate());while(transit)nextStage();dockAt(desk());
+  doAction('dock:market');lastPortTab==='market'&&!wind()`));
+ assert.ok(run(`for(let i=0;i<4800&&!wind();i++)updatePortDeparture(.05);
+  lastPortTab==='market'&&wind()?.hullBirth===mark`));
+ assert.ok(run(`doAction('dock:bar');
+  for(let i=0;i<3200&&wind();i++)updatePortDeparture(.05);
+  lastPortTab==='bar'&&p.chairRun.phase==='signed'&&!ui.innerHTML.includes('chair:slip')`));
+ assert.ok(run(`doAction('dock:concourse');const count=p.chairRun.received;
+  ui.innerHTML.includes('chair:slip'+count)&&count>0`));
+ assert.ok(run(`reload();!wind()&&p.chairRun.scan==null&&p.chairRun.received===count&&
+  !p.asterWaybills?.some(b=>b.carrier.includes('Windfall'))&&ui.innerHTML.includes('chair:slip'+count)`));
+});
+
 test('Taking the gate back before the booked clearance cancels the timetable and resumes the same hull',()=>{
  const run=sailing();
  assert.ok(run(`release();const mark=wind().hullBirth;
