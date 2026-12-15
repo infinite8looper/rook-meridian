@@ -2,6 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('the inspection window layers the same local bay and horizon as the apron',()=>{
+ const {run}=game();
+ run(`const vars={},box={style:{setProperty(key,value){vars[key]=value}}};
+  arrive('Colorado');const port=laneRoutePort('Pueblo Station');
+  const plan=portVistaPlan(sys(),port);
+  inspectionBackdrop(box,plan);`);
+ assert.ok(run("vars['--inspection-room'].includes(plan.plate)&&vars['--inspection-view'].includes('sky-'+regionArt()+'.webp')"));
+ assert.ok(run("vars['--inspection-side']===(plan.mirror?'-1':'1')"));
+ run(`const surface=world.find(q=>q.kind==='planet'&&!q.gasGiant);
+  p.port=surface.name;dockVista=null;inspectionBackdrop(box);
+  const expected=portVistaPlan(sys(),surface,portVistaRecord(surface.name));`);
+ assert.ok(run("vars['--inspection-room'].includes(expected.plate)&&vars['--inspection-view'].includes(expected.horizon)"));
+});
+
 test('the initial fitting bearing clears the fitted hull, including recessed guns on Mainspring and Tempest',()=>{
  const {run}=game();
  const blocked=Array.from(run(`(()=>{

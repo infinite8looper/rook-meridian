@@ -335,6 +335,7 @@ function mountViewer(entry=null){let el=$('#modelbox');if(!el){counter.view=null
  }
  const service=!entry&&!!el.closest?.('[data-service-inspection]');
  if(service){
+  inspectionBackdrop(el);
   entry={type:'ship',id:p.ship,name:ship().name};
   // Open broadside even when the pilot was last inspecting a tiny item.
   // A purchase remounts the panel. Keep the angle and zoom in that case.

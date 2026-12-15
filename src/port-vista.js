@@ -84,6 +84,21 @@ function apronInspectionParts(craft){
   return {label,center,orbitEnvelope};
  });
 }
+// Keep the model canvas transparent. A separate, defocused layer lets
+// the inspector remain legible without blurring fittings or their controls.
+function inspectionBackdrop(el,plan=dockVista?.plan){
+ if(!plan){
+  const port=world.find(q=>q.name===p.port&&(q.kind==='planet'||q.kind==='station'));
+  if(port)plan=portVistaPlan(sys(),port,portVistaRecord(port.name));
+ }
+ if(!el.style?.setProperty)return;
+ const image=path=>'url('+JSON.stringify(Art.url(path))+')';
+ el.style.setProperty('--inspection-room',image(plan?.plate||'art/dock.webp'));
+ el.style.setProperty('--inspection-view',image(plan?.horizon||'art/sky-'+regionArt()+'.webp'));
+ el.style.setProperty('--inspection-frame',(plan?.frameX??.5)*100+'%');
+ el.style.setProperty('--inspection-pan',(plan?.pan??.5)*100+'%');
+ el.style.setProperty('--inspection-side',plan?.mirror?'-1':'1');
+}
 function openApronInspection(){
  const v=dockVista,actions=ui.querySelector('.apron-actions');
  if(!v?.parked||!actions||counter.view?.apron||!ui.classList.contains('apron-view'))return;
@@ -95,6 +110,7 @@ function openApronInspection(){
  actions.hidden=true;
  ui.insertAdjacentHTML('beforeend','<section class="apron-inspection" aria-label="Ship inspection"><header><h2>'+esc(ship().name)+'</h2><div class="apron-part">'+button('‹','aproninspect:prev','smallBtn','Previous fitting')+'<select aria-label="Inspect a fitting">'+options+'</select>'+button('›','aproninspect:next','smallBtn','Next fitting')+'</div></header>'+modelViewerControls('Hangar inspection')+button('Back to apron','aproninspect:back','smallBtn')+'</section>');
  const section=ui.querySelector('.apron-inspection'),el=section.querySelector('.modelbox');
+ inspectionBackdrop(el,v.plan);
  attachModelCanvas(el);
  if(modelRenderer.cache.size>6)modelRenderer.clearMeshes();
  bindModelControls(el);

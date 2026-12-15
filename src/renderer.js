@@ -1429,16 +1429,13 @@ class SpaceRenderer{
     float a=pow(max(0.,1.-abs(edge)),1.4);
     gl_FragColor=vec4(mix(col,vec3(1.),pow(a,5.)*.8),a);
    }`);
-  this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec3 profile;varying vec3 fuel,section;
-   void main(){gl_Position=projectRelative(aP);fuel=aC;section=profile;}`,`precision mediump float;varying vec3 fuel,section;uniform float corePass;
-   void main(){float t=section.y,radial=exp(-4.8*section.x*section.x)*(1.-smoothstep(.77,1.,abs(section.x)));
-    float compression=.78+.22*cos(32.*t)*exp(-3.*t);
-    vec3 heat=mix(fuel,vec3(.90,.96,1.),.77*exp(-7.*t)*radial);
-    if(corePass>0.){
-     float hot=exp(-18.*section.x*section.x)*(1.-smoothstep(.12,.70,t));
-     gl_FragColor=vec4(mix(fuel,vec3(1.,.82,.85),hot*.83),clamp(section.z*2.,0.,1.)*radial*(1.-smoothstep(.60,1.,t)));
-    }
-    else gl_FragColor=vec4(heat,radial*pow(1.-t,1.17)*compression);}`);
+  this.jetShader=program(commonGL+`attribute vec3 aP,aC;attribute vec4 profile;varying vec3 fuel;varying vec4 packet;
+   void main(){gl_Position=projectRelative(aP);fuel=aC;packet=profile;}`,`precision mediump float;varying vec3 fuel;varying vec4 packet;uniform float corePass;
+   void main(){
+    float d=dot(packet.xy,packet.xy);
+    float opacity=packet.z*exp(-4.5*d)*(1.-smoothstep(.7,1.,d));
+    gl_FragColor=vec4(fuel,opacity*(corePass>0.?packet.w:1.));
+   }`);
   this.jetBuf=gl.createBuffer();
   this.rayBuf=gl.createBuffer();
   this.makeRiftBand=()=>riftBandProgram(program,commonGL);

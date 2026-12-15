@@ -1,121 +1,173 @@
 'use strict';
 
-// The axial section stays fixed to the physical nozzle. Light falls off across
-// the jet and downstream. Its length and compression cells follow engine power.
-const exhaustStations=[0,.12,.28,.42,.62,.82,1];
-const exhaustWidths=[.76,.92,.55,.70,.44,.32,.02];
-function exhaustSection(j,i){
- const t=exhaustStations[i];
- return {center:V.add(j.origin,V.mul(j.axis,t*j.length)),width:j.radius*exhaustWidths[i]*(1+.045*Math.sin(j.phase+t*12))};
+// Each packet gets its own birth time, velocity and cone angle. The emitter
+// clock is simulation time, so a paused game or second view emits nothing extra.
+const driveSeeds=(()=>{
+ const samples=[],random=seeded('Meridian exhaust');
+ for(let i=0;i<256;i++)samples.push({
+  angle:random()*Math.PI*2,radial:Math.sqrt(random()),speed:.76+.45*random(),
+  size:.7+.64*random(),light:.68+.62*random(),drift:random()-.5
+ });
+ return samples;
+})();
+
+// Remember the moving socket, not the camera. Gas inherits the vessel's
+// velocity at release and keeps its old heading when the helm turns.
+function driveWake(r,body,slot,jet){
+ const wakes=r.driveWakes??=new WeakMap();
+ let ports=wakes.get(body);
+ if(!ports){ports=[];wakes.set(body,ports)}
+ const history=ports[slot]??=[],last=history.at(-1),time=jet.time;
+ const vel=body.vel||[0,0,0],dt=time-(last?.time??time);
+ if(last&&(dt<0||dt>.15||dist(last.origin,jet.origin)>jet.radius*16+dt*(V.len(vel)+V.len(last.velocity))))history.length=0;
+ while(history.length&&time-history[0].time>.5)history.shift();
+ const sample={time,origin:jet.origin,axis:jet.axis,velocity:vel.slice(),length:jet.length};
+ if(history.length&&dt===0)history[history.length-1]=sample;else history.push(sample);
+ return history;
 }
-function queueDriveJet(r,origin,axis,radius,power,color,phase,spread=1){
- const length=radius*(2.7+4.7*power)*(1+.027*Math.sin(phase));
- const pos=V.add(origin,V.mul(axis,length*.5)),proj=r.project(pos);
+function queueDriveJet(r,origin,axis,radius,power,color,phase,spread=1,body=null,slot=0,clock=phase/9){
+ const length=radius*(2.7+4.7*power),pos=V.add(origin,V.mul(axis,length*.5)),proj=r.project(pos);
  if(proj.z+length<.2)return;
  const pixels=radius*(r.canvas?.height||720)/(2*(r.lens?.[1]||.6)*Math.max(.2,proj.z));
  if(pixels<.12)return;
+ if(r.lens&&proj.z>length*2){
+  const span=(length*1.6+radius*4)/(2*(proj.z-length*1.6));
+  if(Math.abs(proj.x-.5)>.5+span/r.lens[0]||Math.abs(proj.y-.5)>.5+span/r.lens[1])return;
+ }
  const coverage=Math.min(1,(pixels-.12)/.55);
- const view=V.unit(V.sub(r.cam.eye,pos)),side=V.cross(view,axis);
- const jet={origin,axis,radius:radius*spread,length,core:spread-1,color:V.mul(color,coverage),phase,side:V.len(side)<.0001?r.cam.basis[0]:V.unit(side)};
+ const salt=Math.round(phase-clock*9+slot*53+(body?.id||0)*17);
+ const jet={origin,axis,radius:radius*spread,length,core:spread-1,color,coverage,
+  time:clock,salt,pixels};
+ if(body&&pixels>=.6&&spread===1)jet.history=driveWake(r,body,slot,jet);
  if(r.gl)r.jets.push(jet);else r.faces.push({jet,proj});
 }
+function drivePacketSource(jet,age){
+ const h=jet.history,when=jet.time-age;
+ if(!h||h.length<2||when<h[0].time)return jet;
+ let i=h.length-1;
+ while(i>1&&h[i-1].time>when)i--;
+ const a=h[i-1],b=h[i],t=clamp((when-a.time)/(b.time-a.time),0,1);
+ const inherited=s=>V.add(s.origin,V.mul(s.velocity,jet.time-s.time));
+ const origin=V.mix(inherited(a),inherited(b),t),offset=V.sub(origin,jet.origin);
+ // A lane brake can outrun the dissipating gas. Let it disperse before
+ // crossing back through the engine, even during a high-speed release.
+ const advance=V.dot(offset,jet.axis);
+ if(advance<0)for(let i=0;i<3;i++)origin[i]-=advance*jet.axis[i];
+ const opacity=1-smoothStep(clamp((V.len(offset)/jet.length-.48)/.76,0,1));
+ return {origin,axis:V.unit(V.mix(a.axis,b.axis,t)),length:a.length+(b.length-a.length)*t,opacity};
+}
+
+// The axial flow is continuous close to the nozzle. Further downstream
+// its dense core separates into expanding gas and fine, faster streaks.
+function visitDrivePackets(jet,emit){
+ const {radius:r,color,pixels,time,salt,core}=jet;
+ const budget=12+52*smoothStep(clamp((pixels-.45)/6,0,1));
+ const life=.21+.035*Math.min(3,r);
+ const right=V.unit(V.cross(Math.abs(jet.axis[1])>.95?[1,0,0]:[0,1,0],jet.axis));
+ const up=V.cross(jet.axis,right);
+ // Evenly spaced short-lived packets keep the throat incandescent as
+ // the slower, irregular outer stream sheds material downstream.
+ const hot=V.mix(color,[.94,.98,1],.68);
+ for(let i=0;i<8;i++){
+  const u=(time*11.7+salt*.37+i/8)%1,age=u<0?u+1:u;
+  const source=drivePacketSource(jet,age*.08547);
+  const d=age*source.length*.34;
+  const center=V.add(source.origin,V.mul(source.axis,d));
+  const alpha=jet.coverage*Math.min(1,age*9)*(1-age)**2*(source.opacity??1);
+  emit(center,source.axis,r*(.64-.22*age),Math.min(d+.2*r,r*.84+source.length*.05),
+   V.mix(hot,color,age),alpha,core,age);
+ }
+ for(let i=0;i<budget;i++){
+  const strand=i%4===2,mist=i%4===3;
+  const seed=driveSeeds[(i*41+salt)&255];
+  const period=life*(strand?.87:mist?1.15:1)/(i%2?1:seed.speed);
+  const cycle=time/period+(i*.61803398875+salt*.38196601125);
+  const birth=Math.floor(cycle),age=cycle-birth;
+  const packet=driveSeeds[(birth*31+i*47+salt)&255];
+  const source=drivePacketSource(jet,age*period);
+  const angle=packet.angle+packet.drift*age;
+  const drift=r*packet.radial*(.45+age*age*(mist?2.4:strand?1.3:.85));
+  const cross=V.add(V.mul(right,Math.cos(angle)*drift),V.mul(up,Math.sin(angle)*drift));
+  const distance=source.length*age*(.86+.14*age)*packet.speed*(strand?1.25:mist?.83:1);
+  const center=V.add(source.origin,V.add(cross,V.mul(source.axis,distance)));
+  const width=r*packet.size*(strand?.075+.075*age:mist?.94+age:.54+.56*age);
+  const half=Math.min(distance+.09*r,width+source.length*packet.size*(strand?.055:mist?.095:.115));
+  const hot=(strand?.8:.94)*Math.exp(-4.2*age);
+  const rgb=V.mix(color,[.9,.96,1],hot);
+  const fade=smoothStep(Math.min(1,age*18))*Math.pow(1-age,mist?1.3:1.05);
+  const alpha=jet.coverage*(source.opacity??1)*clamp(budget-i,0,1)*packet.light*fade*(strand?.7:mist?.12:.32)*Math.sqrt(64/budget);
+  emit(center,source.axis,width,half,rgb,alpha,core,age);
+ }
+}
+
 function drawDriveJets(r){
  if(!r.jets?.length)return;
- const gl=r.gl,p=r.jetShader,data=[];
- for(const jet of r.jets){
-  let previous;
-  for(let i=0;i<exhaustStations.length;i++){
-   const {center,width}=exhaustSection(jet,i),t=exhaustStations[i];
-   const pair=[-1,1].map(edge=>[...V.add(center,V.mul(jet.side,edge*width)),...jet.color,edge,t,jet.core||0]);
-   if(previous)for(const v of [previous[0],previous[1],pair[0],pair[0],previous[1],pair[1]])data.push(...v);
-   previous=pair;
+ // One upload for the whole flight. Subtract the camera before rounding
+ // to float so that distant systems retain sub-centimetre nozzle motion.
+ const gl=r.gl,p=r.jetShader,eye=r.cam.eye;
+ const capacity=r.jets.length*72*6*10;
+ if(!r.jetData||r.jetData.length<capacity)r.jetData=new Float32Array(capacity);
+ const data=r.jetData;let cursor=0;
+ for(const jet of r.jets)visitDrivePackets(jet,(center,axis,radius,half,color,alpha,core)=>{
+  if(alpha<.001)return;
+  const view=V.unit(V.sub(r.cam.eye,center)),normal=V.cross(view,axis);
+  const sin=V.len(normal),side=sin>.0001?V.mul(normal,1/sin):r.cam.basis[0];
+  const length=Math.hypot(half*sin,radius*V.dot(view,axis));
+  const down=V.mul(V.cross(side,view),length),across=V.mul(side,radius);
+  function corner(x,y){
+   for(let i=0;i<3;i++)data[cursor++]=center[i]-eye[i]+across[i]*x+down[i]*y;
+   data[cursor++]=color[0];data[cursor++]=color[1];data[cursor++]=color[2];
+   data[cursor++]=x;data[cursor++]=y;data[cursor++]=alpha;data[cursor++]=core;
   }
- }
- r.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,r.jetBuf);gl.bufferData(gl.ARRAY_BUFFER,relativeVertexBuffer(data,9,r.cam.eye),gl.DYNAMIC_DRAW);
- r.attr(p,'aP',3,36,0);r.attr(p,'aC',3,36,12);r.attr(p,'profile',3,36,24);
+  corner(-1,-1);corner(1,-1);corner(-1,1);corner(-1,1);corner(1,-1);corner(1,1);
+ });
+ r.use(p);gl.bindBuffer(gl.ARRAY_BUFFER,r.jetBuf);gl.bufferData(gl.ARRAY_BUFFER,data.subarray(0,cursor),gl.DYNAMIC_DRAW);
+ r.attr(p,'aP',3,40,0);r.attr(p,'aC',3,40,12);r.attr(p,'profile',4,40,24);
  gl.enable(gl.BLEND);gl.depthMask(false);
  if(r.jets.some(j=>j.core>0)){
   gl.uniform1f(r.loc(p,'corePass'),1);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  gl.drawArrays(gl.TRIANGLES,0,data.length/9);gl.uniform1f(r.loc(p,'corePass'),0);
+  gl.drawArrays(gl.TRIANGLES,0,cursor/10);gl.uniform1f(r.loc(p,'corePass'),0);
  }
- gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.TRIANGLES,0,data.length/9);
+ gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.drawArrays(gl.TRIANGLES,0,cursor/10);
  gl.depthMask(true);gl.disable(gl.BLEND);
 }
+
 function drawCanvasDriveJet(r,jet,deck=null){
  const ctx=r.ctx,w=r.canvas.width,h=r.canvas.height;
- const at=point=>{const v=r.project(point);return {x:v.x*w,y:v.y*h,z:v.z}};
- const tip=V.add(jet.origin,V.mul(jet.axis,jet.length));
- const root=at(jet.origin),end=at(tip),near=.25;
- if(root.z<=near&&end.z<=near)return;
- // A long trail can cross the camera. Preserve its visible portion down to the near plane.
- const startT=root.z<near?(near-root.z)/(end.z-root.z):0;
- const endT=end.z<near?(near-root.z)/(end.z-root.z):1;
- const along=t=>at(V.mix(jet.origin,tip,t));
- const a=startT?along(startT):root,b=endT<1?along(endT):end;
- const visible=[];
- for(let i=1;i<exhaustStations.length;i++){
-  const from=exhaustStations[i-1],to=exhaustStations[i],lo=Math.max(from,startT),hi=Math.min(to,endT);
-  if(hi<=lo)continue;
-  const section=t=>{
-   const z=t===0?root.z:t===1?end.z:root.z+(end.z-root.z)*t;
-   const part=(t-from)/(to-from);
-   const width=jet.radius*(exhaustWidths[i-1]*(1-part)+exhaustWidths[i]*part)*(1+.045*Math.sin(jet.phase+t*12));
-   return {x:(t-startT)/(endT-startT)*b.z/z,y:width*h/(2*r.lens[1]*z)};
-  };
-  if(!visible.length)visible.push(section(lo));visible.push(section(hi));
- }
- const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
- if(length<.3)return;
- const rgb=jet.color.map(c=>Math.round(c*255)).join(',');
- ctx.save();
- if(deck){
-  // Clip the small exhaust sprite against the hardware, wing and deck at each
-  // raster sample. Reciprocal depth varies linearly along the projected jet.
-  const sx=w/deck.width,sy=h/deck.height,pad=jet.radius*h/(2*r.lens[1]*Math.min(a.z,b.z))+2;
-  const left=Math.max(0,Math.floor((Math.min(a.x,b.x)-pad)/sx)),right=Math.min(deck.width-1,Math.ceil((Math.max(a.x,b.x)+pad)/sx));
-  const top=Math.max(0,Math.floor((Math.min(a.y,b.y)-pad)/sy)),bottom=Math.min(deck.height-1,Math.ceil((Math.max(a.y,b.y)+pad)/sy));
-  ctx.beginPath();
-  for(let row=top;row<=bottom;row++){
-   let first=-1;
-   for(let col=left;col<=right+1;col++){
-    const t=clamp((((col+.5)*sx-a.x)*dx+((row+.5)*sy-a.y)*dy)/(length*length),0,1);
-    const visible=col<=right&&deck.depth[row*deck.width+col]<=(1-t)/a.z+t/b.z;
-    if(visible&&first<0)first=col;
-    if(!visible&&first>=0){ctx.rect(first*sx,row*sy,(col-first)*sx,sy);first=-1}
+ const [right,up]=r.cam.basis;
+ visitDrivePackets(jet,(center,axis,radius,half,color,alpha,core)=>{
+  const p=r.project(center);if(p.z<.25)return;
+  const x=p.x*w,y=p.y*h,scale=h/(2*r.lens[1]*p.z);
+  const dx=V.dot(axis,right),dy=-V.dot(axis,up),sin=Math.hypot(dx,dy);
+  const width=Math.max(.42,radius*scale),length=Math.max(.42,Math.hypot(half*sin,radius*V.dot(r.cam.basis[2],axis))*scale);
+  const pad=Math.max(width,length)+1;
+  if(x+pad<0||y+pad<0||x-pad>w||y-pad>h||alpha<.001)return;
+  ctx.save();
+  if(deck){
+   // Clip each puff to the same depth samples as the hardware and deck.
+   const sx=w/deck.width,sy=h/deck.height;
+   const left=Math.max(0,Math.floor((x-pad)/sx)),right=Math.min(deck.width-1,Math.ceil((x+pad)/sx));
+   const top=Math.max(0,Math.floor((y-pad)/sy)),bottom=Math.min(deck.height-1,Math.ceil((y+pad)/sy));
+   ctx.beginPath();
+   for(let row=top;row<=bottom;row++){
+    let first=-1;
+    for(let col=left;col<=right+1;col++){
+     const clear=col<=right&&deck.depth[row*deck.width+col]<=1/p.z;
+     if(clear&&first<0)first=col;
+     if(!clear&&first>=0){ctx.rect(first*sx,row*sy,(col-first)*sx,sy);first=-1}
+    }
    }
+   ctx.clip();
   }
-  ctx.clip();
- }
- ctx.translate(a.x,a.y);ctx.rotate(Math.atan2(dy,dx));
- function ribbon(width){
-  ctx.beginPath();
-  for(const edge of [1,-1])for(let n=0;n<visible.length;n++){
-   const q=visible[edge>0?n:visible.length-1-n],x=q.x*length,y=edge*width*q.y;
-   if(edge===1&&!n)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-  }
-  ctx.closePath();ctx.fill();
- }
- if(jet.core){
-  // Hot gas in the core can obscure the bright tunnel behind it. Its halo adds light.
-  for(let i=0;i<5;i++){
-   const grad=ctx.createLinearGradient(0,0,length,0),alpha=jet.core*(.12+.1*i);
-   const hot=i>=3?'255,208,220':rgb;
-   grad.addColorStop(0,'rgba('+hot+','+alpha*(1-startT)+')');
-   grad.addColorStop(1,'rgba('+rgb+','+alpha*(1-endT)+')');
-   ctx.fillStyle=grad;ribbon(.97-i*.13);
-  }
- }
- ctx.globalCompositeOperation='screen';
- // Narrow, overlapping tapered layers keep the centre luminous and the edge soft.
- for(let layer=0;layer<8;layer++){
-  const width=1-layer*.118,opacity=.03+.026*layer;
-  const grad=ctx.createLinearGradient(0,0,length,0);
-  grad.addColorStop(0,'rgba(240,249,255,'+opacity+')');
-  grad.addColorStop(.27,'rgba('+rgb+','+opacity+')');
-  grad.addColorStop(1,'rgba('+rgb+','+(opacity*(1-endT))+')');
-  ctx.fillStyle=grad;ribbon(width);
- }
- ctx.restore();
+  ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx));ctx.scale(length,width);
+  const rgb=color.map(c=>Math.round(c*255)).join(',');
+  const g=ctx.createRadialGradient(0,0,0,0,0,1);
+  for(const t of [0,.25,.5,.75,1])g.addColorStop(t,'rgba('+rgb+','+(t===1?0:Math.min(1,alpha*Math.exp(-4.5*t*t)))+')');
+  ctx.fillStyle=g;
+  if(core){ctx.globalAlpha=core;ctx.fillRect(-1,-1,2,2);ctx.globalAlpha=1}
+  ctx.globalCompositeOperation='screen';ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+ });
 }
 
 // A luminous face just inside a pressure carrier's throat. The permanent
