@@ -107,11 +107,17 @@ In a radiation cloud the field can still read full while the generator underneat
 
 At a port, open **Repairs** to see the ship and the fitting in worst condition. Turn the hull to follow the marker. Pay for the generator repair or choose **Fit spare · free** if a compatible spare is aboard. The failed unit stays in the locker. On a short landscape screen, scroll the repair list beside the ship and use **Station menu** for the other counters.
 
+**Repair all** includes the hull, cockpit projector, fitted equipment and damaged items in the locker. You can still repair each part separately. On a freight run, **Replace reserves** buys only the batteries and nanobots missing from the departure load. The quote updates after each purchase. Open **Service receipt** in the pilot log for an itemized bill.
+
 ## Finding a buyer
 
 At a commodity counter, choose a quantity and tap **Compare buyers**. You can also compare goods already in **Cargo**. Sort by bid or distance. A local offer shows the approximate distance along the plotted route and the number of trade lanes. Distant offers show the number of known jumps. A purchased market report reveals only the port it covers.
 
+Use **−**, **+** or **Max** on the buyer list to try a different quantity. The counter remembers the change and waits for you to confirm the transaction. If you recently flew from this port to a listed buyer, the comparison shows the last trip time and service bill. The second figure estimates what the selected load would earn at today’s prices with those delays and expenses. It excludes combat awards and salvage.
+
 **Pin bid** keeps one buyer in the pilot log. After launch, open the log and show the next gate or destination on the chart. Choose **Best path + jump** or **Best path + dock**. If you choose a course while emerging from a gate or jump hole, the helm waits for the exit. **Cancel course** leaves you at the exit. Check landing rights and prices before selling. The log adds up payments from that buyer, including partial deliveries.
+
+After a detour, open **Nav** or the cargo manifest and choose **Fly to buyer** to deliver a pinned shipment in the current system. The pilot log keeps the five latest freight statements, including cargo sales, losses, combat awards, repairs and supplies. The net excludes equipment purchases and unsold cargo.
 
 ## Surviving a firefight
 
@@ -1492,8 +1498,6 @@ Press **F1** in flight or choose **Flight menu** at a port. You can save in a la
 - **Saved pilots** on the title screen lets you load checkpoints and restart existing pilots. Loading keeps a recovery copy of the pilot it replaces.
 
 Checkpoints use this browser’s storage for this site. The game keeps them until you delete them or clear that storage. Use **Export pilot** for a backup you can move between browsers.
-
-After a detour, open **Nav** or the cargo manifest and choose **Fly to buyer** to deliver a pinned shipment in the current system. The pilot log keeps the five latest freight statements, including cargo sales, losses, combat awards, repairs and supplies. The net excludes equipment purchases and unsold cargo.
 
 ![The pilot checkpoint console](https://infinite8looper.github.io/rook-meridian/previews/pilot-checkpoints.webp?capture=a576618b0f24fa82)
 
