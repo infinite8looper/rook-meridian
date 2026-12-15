@@ -929,6 +929,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  flight.gateQueued=false;flight.berthQueued=false;
  if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach}
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
+ if(kind==='formation'&&e.asterTrade&&e.npcLane&&catchAsterFormation(e))return true;
  if(kind==='dock'){
   // checkDocking already issued or denied clearance. An authorized berth
   // must not broadcast the system faction's refusal over a private call.
@@ -1149,6 +1150,26 @@ function autopilotDriveSpeed(requested,allowCruise,coast=false){
 function canCoupleFormation(leader,entry){
  return mode==='flight'&&!transit&&!warp&&!laneOffline(entry)&&!isHostile(leader)&&flight.autoMode==='formation'&&flight.auto===leader.id&&dist(flight.pos,leader.pos)<=150&&dist(flight.pos,twinLaneRelay(entry)&&leader.hudsonOrder?texasLaneBore(entry,leader.npcLane?.axis||V.sub(entry.pos,leader.pos)):entry.pos)<=200;
 }
+// A late F4 request can still catch the capture field. Beyond it, only
+// ships already alongside at lane speed can share the ride. Never pull
+// a slow pilot across the map to a departing carrier.
+function catchAsterFormation(leader){
+ const lane=leader.npcLane,entry=getE(lane.entry),f=flight;
+ if(!entry?.gridRings||!chartedAster()||!asterCivilianFlight()||transit||warp||
+    laneOffline(entry)||isHostile(leader)||lane.duration-lane.age<.7)return false;
+ const offset=V.sub(f.pos,leader.pos);
+ if(V.len(offset)>150||V.dot(offset,lane.axis)>0)return false;
+ const capture=lane.age<=lane.gridRide.capture.duration&&canCoupleFormation(leader,entry);
+ const relative=V.sub(f.vel,leader.vel);
+ if(!capture&&(V.len(relative)>45||V.dot(f.vel,lane.axis)<160))return false;
+ coupleFormation(leader,entry);
+ // Match the arriving ship's velocity before falling in astern. Keep
+ // lateral separation until the nose is past the carrier's tail.
+ transit.joinDrift=relative;
+ if(capture){populateAsterLaneEnd(entry,getE(lane.exit));rememberLocation(entry)}
+ sound('jump',{transit:'lane'});say('Lane coupling confirmed. Maintain formation.','Lane control');
+ return true;
+}
 function joinFormationLane(leader,entry){
  const lane=leader.npcLane;
  if(!lane||lane.age>.6||!canCoupleFormation(leader,entry))return false;
@@ -1177,7 +1198,14 @@ function updateFormationLane(dt){
  const t=transit,leader=getE(t.formation),lane=t.path;
  if(!leader||!getE(lane.entry)||!getE(lane.exit)||laneOffline(t.e)||leader.npcLane!==lane&&lane.age<lane.duration){releaseDisruptedLane();return true;}
  t.age=nextLaneAge(lane,dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
- f.pos=V.add(pose.pos,V.mix(t.offset,t.slot,blend));f.vel=V.add(pose.vel,V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6));f.speed=V.len(f.vel);
+ let offset=V.mix(t.offset,t.slot,blend),drift=V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6);
+ if(t.joinDrift&&a<1){
+  const delta=V.sub(t.slot,t.offset),side=V.sub(delta,V.mul(t.axis,V.dot(delta,t.axis)));
+  const delay=a*a*(1-a)*(1-a),rate=2*a*(1-a)*(1-2*a)/.6;
+  offset=V.add(V.sub(offset,V.mul(side,2*delay)),V.mul(t.joinDrift,elapsed*(1-a)**2));
+  drift=V.add(V.sub(drift,V.mul(side,2*rate)),V.mul(t.joinDrift,(1-a)*(1-3*a)));
+ }
+ f.pos=V.add(pose.pos,offset);f.vel=V.add(pose.vel,drift);f.speed=V.len(f.vel);
  f.yaw=t.yaw+normAngle(pose.yaw-t.yaw)*blend;f.pitch=t.pitch+(pose.pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;
  if(t.age>=lane.duration){rememberIronmereLaneExit(t.e,getE(lane.exit));transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);exitAshbyLane(t.e);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e);exitBellLane(t.e);save();}

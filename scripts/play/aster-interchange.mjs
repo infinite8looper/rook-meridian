@@ -62,6 +62,50 @@ export function interchange(south,folder,hz=30){
  assert.equal(tick('contacts.length'),0,tick('JSON.stringify(contacts.slice(0,3))'));
  return tick('elapsed');
 }
+// Put the pilot alongside a running file, with another train approaching
+// the interchange from the other direction. Exercise F4, then reload the
+// actual review save before flying the rest of the way to the next system.
+export function opposingInterchange(south,folder,hz=30){
+ const {run}=game();
+ run(`Math.random=seeded('cedar sightline');
+  mountViewer=overlayFlight=resizeOverlay=renderWorld=renderPortVista=()=>{};
+  arrive('Kepler');spawnClock=1e6;
+  const dt=1/${hz},state=p.asterTraffic={wait:1e6,northWait:1e6,portWait:1e6,next:11};
+  function fromGate(south,pick){
+   const entry=asterLaneEnd(south,true),exit=asterLaneEnd(south,false);
+   const rng=Math.random;let rolls=[pick,.85,south?.9:.1,.1,.9];Math.random=()=>rolls.shift()??.4;
+   const out=V.unit(V.sub(exit.pos,entry.pos));
+   spawnAsterTrade(state,6,south,false,V.sub(exit.pos,V.mul(out,5600)));Math.random=rng;
+  }
+  fromGate(${south},.71);fromGate(${!south},.33);
+  const train=world.find(e=>e.asterGroup===11),frame=V.basis(train.yaw,train.pitch,train.roll);
+  flight.pos=mountToWorld(asterPlayerSeat(train),train.pos,frame,1);
+  Object.assign(flight,{vel:train.vel.slice(),direction:frame,speed:V.len(train.vel),yaw:train.yaw,pitch:train.pitch,roll:0,throttle:0,controlBank:0});
+  focusId=train.id;scanShip(train);keyFlight('F4',{});
+  let hits=0;const hit=resolveHullImpact,share=shareTrafficImpulse;
+  resolveHullImpact=(...args)=>{hits++;return hit(...args)};
+  shareTrafficImpulse=(a,b,...args)=>{
+   if([11,12].includes(a.asterGroup)||[11,12].includes(b.asterGroup))hits++;
+   return share(a,b,...args);
+  };
+  const leaderBirth=train.hullBirth;
+  for(let i=0;i<${hz*2};i++)updateFlight(dt);`,120000);
+ assert.ok(run("transit?.formation===train.id&&world.filter(e=>[11,12].includes(e.asterGroup)&&!e.dead).length===8"));
+ const save=run("save();localStorage.getItem(slotKey(p.slot))");
+ if(folder)writeFileSync(join(folder,south?'below.json':'above.json'),JSON.stringify({format:'rook-meridian-pilot-3',pilot:JSON.parse(save)})+'\n',{flag:'wx'});
+ run("startPilot('free')");
+ assert.ok(run("getE(transit.formation).hullBirth===leaderBirth"));
+ run(`let elapsed=2,otherLane=false;
+  while(mode==='flight'&&p.system==='Kepler'&&elapsed<125){
+   updateFlight(dt);elapsed+=dt;
+   if(transit?.formation&&getE(transit.formation)?.hullBirth===leaderBirth&&
+     getE(transit.formation)?.asterLeg==='${south?'north':'south'}')otherLane=true;
+  }`,120000);
+ assert.equal(run('p.system'),south?'Shikoku':'Colorado');
+ assert.ok(run('otherLane'));assert.equal(run('hits'),0);
+ return run('elapsed');
+}
+
 // Seed two loaded freighters and their escorts, then watch from the concourse.
 export function freightWindow(folder){
  const {run}=game();
@@ -85,5 +129,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  assert.ok(folder,'Supply an empty local review directory');
  mkdirSync(folder,{recursive:true});
  freightWindow(folder);
+ for(const south of [true,false])console.log(south?'Below':'Above',opposingInterchange(south,folder).toFixed(2)+' s');
  for(const south of [true,false])console.log(south?'From south':'From north',interchange(south,folder).toFixed(2)+' s');
 }

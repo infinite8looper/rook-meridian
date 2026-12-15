@@ -11,6 +11,77 @@ test('a patrol turning across the gate at 60 Hz clears the escort and the pilot 
  assert.ok(interchange(true,null,60)<120);
 });
 
+test('opposing four-ship files clear the interchange and both single bores, even after a late arrival',()=>{
+ for(const delay of [-7,0,20]){
+  const {run}=game();
+  run(`Math.random=seeded('rush');arrive('Kepler');flight.pos=[0,17000,0];
+   const state=p.asterTraffic={wait:1e6,northWait:1e6,portWait:1e6,next:44};
+   const dt=1/30,delay=${delay};
+   function spawn(south){
+    const rng=Math.random;let rolls=[.71,.85,south?.9:.1,.1,.9];Math.random=()=>rolls.shift()??.4;
+    spawnAsterTrade(state,6,south,false,south?asterTradeCenter:asterNorthCenter);Math.random=rng;
+   }
+   const ships=()=>world.filter(e=>e.asterTrade&&e.asterGroup>=44&&!e.dead);
+   const stages=new Set();let minimum=Infinity,departed=0;
+   for(let i=0;i*dt<155;i++){
+    if(i===30*Math.max(0,-delay))spawn(true);
+    if(i===30*Math.max(0,delay))spawn(false);
+    if(i===30*(Math.abs(delay)+1)){save();startPilot('free')}
+    const all=ships();
+    if(!all.length&&departed===8)break;
+    simTime+=dt;worldClock+=dt;
+    const from=all.map(e=>e.pos.slice());
+    for(const e of all){
+     if(!updateNpcLane(e,dt))flyAsterTrade(e,dt);
+     if(e.npcLane)stages.add(e.asterSerial+'/'+e.asterLeg);
+     if(e.dead)departed++;
+    }
+    for(let j=0;j<all.length;j++)for(let k=j+1;k<all.length;k++){
+     const e=all[j],o=all[k];if(e.dead||o.dead)continue;
+     const delta=V.sub(o.pos,from[k]);
+     const gap=segmentGap(V.add(from[j],delta),e.pos,o.pos);
+     minimum=Math.min(minimum,gap);
+     if(gap<vesselReach(e)+vesselReach(o)&&movingVesselHit(o,from[j],e.pos,delta,e))
+      throw Error('Contact at '+i*dt+' between '+e.name+' and '+o.name);
+    }
+   }`,120000);
+  assert.ok(run('departed===8&&stages.size===16&&minimum>90'),run('JSON.stringify({delay,minimum,departed,rides:stages.size})'));
+ }
+});
+
+test('F4 catches a departing grid after 0.6 seconds and a matched wing at speed without snapping',()=>{
+ for(const time of [.72,4]){
+  const {run}=game();
+  run(`Math.random=seeded('coupling');arrive('Kepler');
+   const entry=asterLaneEnd(true,true),exit=asterLaneEnd(true,false),axis=V.unit(V.sub(exit.pos,entry.pos));
+   p.asterTraffic={wait:1e6,northWait:1e6,portWait:1e6,next:45};
+   let train=createAsterTrader(3,'transport',0,44,false,false,entry.pos.slice());
+   Object.assign(train,{vel:V.mul(axis,90),yaw:Math.atan2(axis[0],axis[2]),pitch:0,roll:0});
+   startNpcLane(train,entry,exit);train.npcLane.age=${time};
+   Object.assign(train,npcLanePose(train.npcLane,${time}));
+   const frame=V.basis(train.yaw,train.pitch);
+   flight.pos=mountToWorld(${time<1?'[0,0,-96]':'[26,50,-13]'},train.pos,frame,1);
+   Object.assign(flight,{vel:train.vel.slice(),direction:frame,speed:V.len(train.vel),yaw:train.yaw,pitch:train.pitch,roll:0});
+   focusId=train.id;const start=flight.pos.slice();keyFlight('F4',{});`);
+  assert.ok(run("transit?.formation===train.id&&dist(start,flight.pos)===0"));
+  run(`for(let i=0;i<48;i++){
+    const before=flight.pos,old=train.pos;
+    updateFormationLane(1/60);updateNpcLane(train,1/60);
+    if(movingVesselHit(train,before,flight.pos,V.sub(train.pos,old)))throw Error('Contact on join at '+i);
+    if(i===12){
+     const drift=JSON.stringify([flight.pos,flight.vel,transit.joinDrift]);
+     save();startPilot('free');train=getE(transit.formation);
+     if(drift!==JSON.stringify([flight.pos,flight.vel,transit.joinDrift]))throw Error('Lost velocity on reload');
+    }
+   }`);
+  assert.ok(run('dist(V.sub(flight.pos,train.pos),transit.slot)<.001&&dist(flight.vel,train.vel)<.001'));
+  if(time>1){
+   run("manualFlight(false);flight.vel=[0,0,0];focusId=train.id;keyFlight('F4',{})");
+   assert.ok(run('!transit&&flight.auto===train.id'));
+  }
+ }
+});
+
 function crossing(south,scenario,hz,group=0){
  const {run}=game();
  run(`Math.random=seeded('tug');

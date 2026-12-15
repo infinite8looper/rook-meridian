@@ -179,6 +179,8 @@ function spawnAsterTrade(state,capacity,south=true,zoner=false,requestPos=flight
  if(roles.length>capacity)return;
  const entry=asterLaneEnd(south,!gateward),exit=asterLaneEnd(south,gateward);
  if(!entry||!exit)return;
+ // Do not materialise a second train in the path of an occupied bore.
+ if(world.some(q=>!q.dead&&q.asterTrade&&q.npcLane?.exit===entry.id))return;
  const offline=laneOffline(entry);
  if(offline&&!zoner)return;
  // Corporate ships arrive on the lane. The Zoner formation allows all arrivals,
@@ -298,6 +300,23 @@ function coastAsterTrain(e,dt){
  }
 }
 
+// Both single-bore lanes meet at Cedar Anchor. Take opposing files
+// above and below the junction while the other train clears its ring.
+// A stationary guard on the far side must never reserve a through route.
+function asterClearance(e,target){
+ const leg=e.asterOutbound?'south':'north';
+ let occupied=false,opposed=false;
+ for(const q of flightActors()){
+  if(q===e||!q.asterTrade||q.asterOutbound===e.asterOutbound||q.dead||q.docked||q.fleeing)continue;
+  if(q.asterLeg===leg||q.npcLane?.exit===target.id)occupied=true;
+  else if(q.asterLeg==='cross'){
+   opposed=true;
+   if(dist(q.pos,target.pos)<300)occupied=true;
+  }
+ }
+ return {occupied,opposed:opposed||occupied};
+}
+
 // The same narrow ring receives whole trains and single fighters. Stay in
 // file across the short interchange instead of reforming abreast and then
 // steering every escort back into the transport's path.
@@ -322,6 +341,24 @@ function approachAsterRing(e,target,dt,allowCruise=true){
  // When a pilot blocks a relay the train releases upstream. Steer
  // around the pilot before committing to another ring.
  let direction=avoid||dir;
+ if(e.asterLeg==='cross'){
+  const {occupied,opposed}=asterClearance(e,target);
+  if(opposed&&!avoid){
+   const side=e.asterOutbound?1:-1;
+   const rise=target.pos[1]+side*235*(occupied?1:smoothStep(clamp((gap-150)/660,0,1)))-e.pos[1];
+   direction=V.unit([dir[0],clamp(rise/310,-.7,.7),dir[2]]);
+   if(occupied){
+    pace=Math.min(pace,Math.max(0,(gap-560)*1.25));
+    // A late arrival can find a pilot already braking near the rim.
+    // Keep the lift jets active independently of forward thrust.
+    if(gap<740){
+     const desired=V.mul(direction,pace);
+     desired[1]=clamp(rise*1.8,-95,95);
+     pace=V.len(desired);direction=V.unit(desired);
+    }
+   }
+  }
+ }
  if(!transit&&!warp&&mode==='flight'&&flight.auto!==e.id&&dist(flight.pos,e.pos)<1200){
   const traffic=trafficConflict(flight,e,dir,Math.max(90,pace),gap);
   if(traffic?.center){
@@ -371,7 +408,7 @@ function flyAsterTrade(e,dt){
  if(e.asterLeg==='guard'||e.asterLeg==='gate-guard'||e.asterLeg==='hole-guard'){flyAsterGuard(e,dt);return}
  if(e.asterLeg==='cross'){
   const target=asterLaneEnd(e.asterOutbound,false);
-  if(dist(e.pos,target.pos)>=22){approachAsterRing(e,target,dt);return}
+  if(dist(e.pos,target.pos)>=22||asterClearance(e,target).occupied){approachAsterRing(e,target,dt);return}
   e.asterLeg=e.asterOutbound?'south':'north';
   if(enterAsterLane(e,target,asterLaneEnd(e.asterOutbound,true),dt))return;
  }
