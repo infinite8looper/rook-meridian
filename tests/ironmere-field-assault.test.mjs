@@ -67,8 +67,18 @@ test('Continue resumes F2 on the same moving hostile hunter, including the pilot
  const e=createSaffronPatroller(route,'hunter',0,0,0,0,false,V.add(flight.pos,[800,100,0]));
  p.rep[e.faction]=-65;focusId=e.id;keyFlight('F2',{});flight.vel=[30,8,50];flight.throttle=.55;
  const before=JSON.stringify([e.pos,e.vel,e.health,e.thetaJob]);save();startPilot('free');const after=getE(flight.auto);
- const held=flight.autoMode==='goto'&&after?.patrolSlot===0&&isHostile(after)&&before===JSON.stringify([after.pos,after.vel,after.health,after.thetaJob])&&flight.vel.join()==='30,8,50'&&flight.throttle===.55;
+ const held=flight.autoMode==='track'&&after===target()&&after?.patrolSlot===0&&isHostile(after)&&before===JSON.stringify([after.pos,after.vel,after.health,after.thetaJob])&&flight.vel.join()==='30,8,50'&&flight.throttle===.55;
  manualFlight();save();startPilot('free');held&&!flight.auto&&!p.saffronPatrols.guildHelm`));
+});
+
+test('saving between a change of selection and the next tick cannot restart a pursuit',()=>{
+ const r=visit();
+ r(`const z=fieldZones[4],route=ironmereGuildHunts.get(z);flight.pos=z.center.slice();
+ const e=createSaffronPatroller(route,'hunter',0,0,0,0,false,V.add(flight.pos,[800,100,0]));
+ p.rep[e.faction]=-65;focusId=e.id;keyFlight('F2',{})`);
+ assert.equal(r('flight.autoMode'),'track');
+ r("focusId=null;save();startPilot('free')");
+ assert.ok(r("!flight.auto&&!p.saffronPatrols.guildHelm"));
 });
 
 test('F4 restores the saved pilot velocity on a friendly field captain',()=>{

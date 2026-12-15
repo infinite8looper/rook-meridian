@@ -310,7 +310,10 @@ function saveSaffronPatrols(){
  const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
  const attached=transit?.formation&&getE(transit.formation);
  state.hudsonRide=attached?.hudsonOrder||attached?.tern||attached?.longhand||attached?.cedarHaul?.mill||attached?.cedarHaul?.shift?surveyedRideRecord():null;
- const hunt=['goto','formation'].includes(flight.autoMode)&&!p.port&&!transit&&!flight.sequence&&getE(flight.auto);
+ // F2 tracks a visible hostile. Preserve that explicit order only while
+ // it still owns the sight, even if a save precedes the next flight tick.
+ const tracking=flight.autoMode==='track'&&flight.auto===focusId&&canTrackContact(target());
+ const hunt=(tracking||['goto','formation'].includes(flight.autoMode))&&!p.port&&!transit&&!flight.sequence&&getE(flight.auto);
  if(hunt?.ironmereAssault)state.guildHelm={mode:flight.autoMode,slot:hunt.patrolSlot,vel:flight.vel.slice(),throttle:flight.throttle,
   thruster:flight.thruster,charge:flight.charge,cruise:flight.cruise};
  else delete state.guildHelm;
@@ -406,7 +409,8 @@ function resumeSaffronFormation(){
  const approach=state.guildHelm;
  if(approach){
   const ship=world.find(e=>e.ironmereAssault&&e.patrolSlot===approach.slot&&!e.dead&&!e.docked);
-  if(ship&&sensorVisible(ship)&&(approach.mode==='goto'||approach.mode==='formation'&&!isHostile(ship))){
+  if(ship&&sensorVisible(ship)&&(approach.mode==='goto'||approach.mode==='formation'&&!isHostile(ship)||
+     approach.mode==='track'&&canTrackContact(ship))){
    maneuver(approach.mode,ship);if(flight.auto===ship.id)restoreManualDrive(approach);
   }
   return;
