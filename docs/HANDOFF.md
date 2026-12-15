@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · First cockpit frame
+
+Continue work on expansion/beams-and-discoveries. Keep Rook's universe original. Follow PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md. Preserve the approved holosphere and landscape controls. Senet remains the only visual approval scene. The immediate request concerns launch traffic coming through the camera and moving in jerks. Prior entry points and earlier five-station measurements are below.
+
+**Review f9949f410d5be404.** Serve /private/tmp/rook-dec12-tank-replot-site at 127.0.0.1 port 8942. Click the highlighted pilot in [Verdant Reach](http://127.0.0.1:8942/carrier-537/review-starts.html?start=departures), [Launch](http://127.0.0.1:8942/carrier-537/review-starts.html?start=clearexit), [Landscape](http://127.0.0.1:8942/carrier-537/review-landscape.html?start=clearexit) or [Box 27](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailbox). See BROWSER-QA.md for timing and story checkpoints. There are 180 starts in /private/tmp/rook-slag107-starts.json. All loaded in the simulation on this code, see /private/tmp/quay86-vm657.log. Generate another local set with scripts/play/review-starts.mjs after building into a fresh directory.
+
+**5688293a and 61dc1214.** Draw the seat on the final queue tick with no double integration. Stage the station hull on the space context. Decode gate cladding separately from the sky. Leave the first dark 100 ms for the cockpit and prepare grid paths during the second dark 100 ms. Desktop Chrome instrumented queue peak 42 → 36 → 29 ms. A desktop 667 × 275 preview reached 29 ms too. Timed before the broker-only edits. Regular flight windows sampled 118–120 draws/s. The desktop instrument draw at the first label scan still took up to 19.1 ms.
+
+**c821de13.** Repeat the two Box 27 rehearsals with the optional repeat argument. Both delivered and claimed again through actual controls, 464 s and 454 s, with no pilot collisions. dist/review/dec15-{slate,brass}654. The public broker at Slate Gate works. At ordinary starting standing, verify the local Ash Legion quote without purchase. The test grants funds only for a separate settlement check. Browser verified quote navigation and the uninstrumented Verdant window on carrier-536, then fixed the broker’s accessible faction name. 456 focused tests passed in /private/tmp/rook-dec15-reg656.log, followed by 19 overlapping tests after the accessible wording in unit657.log.
+
+**Next.** Check on a physical phone when available. Investigate first label work without moving the approved ignition timing. Follow the Box 27 character and scene tasks and the wider gameplay tracker. Keep the pre-existing src/npc-cargo.js edit, three blank-line deletions here, .claude/, notes/ and two female shape targets separate. Test mirror /private/tmp/rook-seat24-check.3sgrV8 uses hardlinks. Replace via temp copy and rename. GitHub push has failed on DNS. The incremental backup dist/review/first-seat.bundle needs f711607d.
+
 ## December 15 · Box 27
 
 Continue on expansion/beams-and-discoveries. Keep the original story direction, approved holosphere and landscape controls. Read PLAYER-BRIEF.md, TASKS.md, CAMPAIGN-REBUILD.md and POSTGAME-PORTS.md. Keep Senet as the single approval scene. Latest visual complaint concerns ships passing through the Verdant Reach window and choppy movement. See the previous entry for the camera and motion fixes.

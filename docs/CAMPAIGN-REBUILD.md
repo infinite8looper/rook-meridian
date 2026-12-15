@@ -2,6 +2,10 @@
 
 Use the [December 12 direction](PLAYER-BRIEF.md#the-campaign-and-the-world-after-it) when reading the earlier research below. First establish what makes a section engaging and whether Rook’s campaign sustains that depth. Write the equivalent dramatic function in the terms of this world. A change to an event should follow from a character’s motives or a rule the player can learn. Keep a record of what the player actually does between conversations and what changes on the next visit.
 
+## An address between ships
+
+[Box 27](BROWSER-QA.md#box-27) starts with a signature from a dead woman. Nell Arco brought the chairs to Bess’s funeral. Her son Dav cut thirty keys to Bess’s box. Follow actual mail before deciding whether to broadcast the arrival of each bag or let each worker hold a private key. Ask why Nell cut the bell wire or how Dav missed six months of letters. Each has good reasons to choose differently. The pilot pays for the parts and escorts the reply. The choice affects both bars and what crews leave for future deliveries.
+
 ## The night watch
 
 [Play Night bread](BROWSER-QA.md#night-bread) in Free Flight or after the campaign. The exchange runs even if Rook never meets Kit. Her story starts with thirteen people and one heel of bread. Eli remembers how she gave him his first apron. Let the player solve the supply problem by shopping at the source or following a shipment and buying part of it at the receiving port. Both cooks remember who got the first trays. Check that a return flight to an earlier stop carries different goods and a different reason to visit.

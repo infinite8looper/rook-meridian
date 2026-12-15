@@ -1,15 +1,23 @@
 # Local browser verification
 
+## First frame at clearance
+
+Click the highlighted pilot in [Watch departures](http://127.0.0.1:8942/carrier-537/review-starts.html?start=departures), [Join the queue](http://127.0.0.1:8942/carrier-537/review-starts.html?start=clearexit) or [Landscape launch](http://127.0.0.1:8942/carrier-537/review-landscape.html?start=clearexit). At clearance, the last view of the moving transport should give way directly to the pilot’s seat. The major lines, minor lines, text and wireframes still start in sequence. The first 200 ms of the projector remain dark.
+
+For timing add `&timing=1&profile=1` to the queue URL. In desktop Chrome the longest observed gap at clearance went from 42 ms to 36 ms with the immediate seat draw and prepared hull, then 29 ms with delayed projector work. The short landscape preview on desktop measured 35 then 29 ms. The largest texture preparation in the last two runs was 1.8 ms. Previous gate cladding samples took 15–17 ms. Those timings came from individual runs before the final broker copy change. The timing overlay counts completed draws and can itself add overhead. Test separately on a physical phone.
+
 ## Box 27
 
-For local review `c780d4a5481ffbd3` choose the highlighted pilot. These temporary saves have good standing at both ports. The [Verdant Reach launch queue](http://127.0.0.1:8942/carrier-533/review-starts.html?start=clearexit) is in the same build.
+For local review `f9949f410d5be404` choose the highlighted pilot. These temporary saves have good standing at both ports. The [Verdant Reach launch queue](http://127.0.0.1:8942/carrier-537/review-starts.html?start=clearexit) is in the same build.
 
-1. [Meet Nell](http://127.0.0.1:8942/carrier-533/review-landscape.html?start=mailbox) at Slate Gate. Ask about Bess, book Rill Post and launch. Let the courier clear the deck. Open Pilot log.
-2. [Join Rill Post](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailflight) at the first scan. Scan and follow. Stay in formation through the fold. Open Pilot log, scan again and return to flight. Stay in range until the receipt arrives. Dock from the log.
-3. At the bar, ask [Dav](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailchoice) about his daughter or [Nell](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailkeys) about the mess bell. Choose how to distribute mail. Buy the missing parts, book the return and repeat the two scans with those parts aboard.
-4. [Wire the lamps](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailhome) or see [the first keys](http://127.0.0.1:8942/carrier-533/review-starts.html?start=mailopen). Visit either bar after another witnessed crossing. Collect the reward before sending another bag to that same office.
+1. [Meet Nell](http://127.0.0.1:8942/carrier-537/review-landscape.html?start=mailbox) at Slate Gate. Ask about Bess, book Rill Post and launch. Let the courier clear the deck. Open Pilot log.
+2. [Join Rill Post](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailflight) at the first scan. Scan and follow. Stay in formation through the fold. Open Pilot log, scan again and return to flight. Stay in range until the receipt arrives. Dock from the log.
+3. At the bar, ask [Dav](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailchoice) about his daughter or [Nell](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailkeys) about the mess bell. Choose how to distribute mail. Buy the missing parts, book the return and repeat the two scans with those parts aboard.
+4. [Wire the lamps](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailhome) or see [the first keys](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailopen). Visit either bar after another witnessed crossing. Collect the reward before sending another bag to that same office.
 
 Rehearse with `node scripts/play/box-27.mjs dist/review/slate-mail slate lamps post` and `node scripts/play/box-27.mjs dist/review/brass-mail brass keys post`. Each run needs a fresh directory. These are 20 Hz control and save tests with graphics disabled. The two round trips took 308 and 294 simulated seconds. Desktop Chrome also showed the first action at 667 × 275. Check touch targets on hardware separately.
+
+Append `repeat` after the seed to fly a third leg and claim the resulting fee or parcel. Full runs took 464 and 454 simulated seconds respectively with no pilot collisions. Start at [Dav’s counter](http://127.0.0.1:8942/carrier-537/review-starts.html?start=maillamp) or [Nell’s counter](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailparcel) to collect. At [ordinary standing](http://127.0.0.1:8942/carrier-537/review-starts.html?start=mailflag), choose **Review broker terms**. Check that the local Ash Legion offer opens with no deduction. A new Free Flight pilot has 6,500 cr and starts at −45 with that faction. A 100,000 cr introduction brings standing to +60, while any standing above −40 clears this particular restriction.
 
 ## Launch clearance and moving escorts
 

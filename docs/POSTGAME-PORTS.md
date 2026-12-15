@@ -2,6 +2,10 @@
 
 Free Flight and a completed Hollow Choir pilot each instantiate all **166 named retail port identities and all 220 directed ordinary intersystem passages**. Counting named bases alone concealed a practical gap. Several source mining ships share one anonymous base record but provide physically separate freight berths. **All 57** such installations now have a corresponding player moor at the surveyed position in both pilot modes. The table measures placement and availability. Per-coupling approach, market and clearance checks are tracked separately. [Retail universe registry](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/universe.ini) · [Passage survey](PASSAGE-SURVEY.md)
 
+## Box 27
+
+Both Rift offices now take [witnessed mail deliveries](BROWSER-QA.md#box-27). A pilot with two matching scans and a confirmed arrival in the notebook can take that record directly to the receiving bar. The first run pays 1,500 cr on choosing a plan. Installation pays 5,600 cr. Each later witnessed bag leaves 900 cr for pilots who wired the lamps or one unit of Luxury Consumer Goods for pilots who cut keys. Each counter holds one unclaimed delivery.
+
 ## Letters across the Rift
 
 In Free Flight or after the campaign, look for Rill Post heading from Slate Gate Station toward the Rift-11 jump hole. Crowfoot runs the other way from Brass Gate Station. Scan a friendly outbound courier and join Formation with **F4**. Stay within 1,100 m of the mouth when it crosses to follow automatically. If flying independently, be within 3 km when it goes through and enter the same hole within 45 seconds. **Leave courier** restores manual flight on exit.

@@ -2,7 +2,15 @@
 
 For the original player requests, concrete implementation approaches and visual or playable acceptance checks, read [Jeremy’s player brief](PLAYER-BRIEF.md).
 
+## Box 27
+
+- [x] Let either clerk start [Box 27](BROWSER-QA.md#box-27), honor prior evidence, carry the parts with the reply and remember the decision in both ports.
+- [x] Fly third deliveries on both routes, collect each reward, and verify the local broker with ordinary standing. Check an unaffordable offer and reload after a funded introduction.
+- [ ] Give Slate Gate and Brass Gate distinct bar interiors. Both currently show the same waterfront through the window. Match exterior activity and the signed decision inside. Respect the single-scene art review before wider conversion. Cast and record both clerks.
+
 ## Launch motion
+
+- [x] [Draw the cockpit on the clearance tick](BROWSER-QA.md#first-frame-at-clearance). Move the gate texture decode off the main thread. Stagger projector preparation during the initial dark interval.
 
 - [x] Uncover the launch window, give the pilot a visible cancellation control, smooth patrol braking and replay five stations with the same random seed. See [launch clearance and moving escorts](BROWSER-QA.md#launch-clearance-and-moving-escorts).
 - [x] Compare hull probes, fittings and asteroid data with the previous output before measuring the cold Brass Gate approach. Retain the detailed surfaces.
