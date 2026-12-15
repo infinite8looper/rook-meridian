@@ -77,7 +77,7 @@ jobs:
       - name: Verify and assemble the complete capture from this build
         run: node scripts/assemble-previews.mjs capture-parts dist
       - name: Report site size including all gameplay footage
-        run: node scripts/pages-size.mjs dist
+        run: node scripts/pages-size.mjs dist --publish
       - id: names
         run: |
           echo "receipt=verified-receipt-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"

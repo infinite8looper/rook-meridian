@@ -1,6 +1,6 @@
 // Measure the directory actually handed to upload-pages-artifact, including
 // generated media. Logical bytes are independent of compression and APFS clones.
-import {appendFile,readdir,stat} from 'node:fs/promises';
+import {appendFile,readFile,readdir,stat,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
@@ -43,8 +43,28 @@ export function formatSize({total,groups,largest,remaining,files}){
   ...(videos?['Hosting only the preview videos separately would leave **'+mb(total-videos)+'** on Pages, with '+headroom(remaining+videos)]:[]),
   '',...(largest?['Largest file is `'+largest.file+'` at '+mb(largest.size)+'.','']:[])].join('\n');
 }
+// Publish the same figures as the workflow summary so a reader can check a
+// deployed build without Actions access. Count the report itself on disk.
+export async function publishSize(root,expectedRevision){
+ const {revision}=JSON.parse(await readFile(join(root,'previews/captures.json'),'utf8'));
+ if(!/^[0-9a-f]{40}$/.test(revision)||expectedRevision&&revision!==expectedRevision)
+  throw Error('The capture receipt must match the publishing revision');
+ const entries=await readdir(root);
+ if(entries.some(name=>name==='review'||name.startsWith('review-')))
+  throw Error('Remove private review files from the Pages staging directory');
+ let summary=await measureSite(root);
+ for(let pass=0;pass<4;pass++){
+  const report='Rook Meridian · '+revision+'\n\n'+formatSize(summary);
+  await writeFile(join(root,'site-size.txt'),report);
+  const measured=await measureSite(root);
+  if(formatSize(measured)===formatSize(summary))return measured;
+  summary=measured;
+ }
+ throw Error('The Pages staging directory changed during size reporting');
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- const summary=await measureSite(process.argv[2]||'dist');
+ const root=process.argv[2]||'dist';
+ const summary=process.argv.includes('--publish')?await publishSize(root,process.env.GITHUB_SHA):await measureSite(root);
  const report=formatSize(summary);
  console.log(report);
  if(process.env.GITHUB_STEP_SUMMARY)await appendFile(process.env.GITHUB_STEP_SUMMARY,report+'\n');

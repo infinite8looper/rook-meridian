@@ -1,9 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,dirname} from 'node:path';
-import {measureSite,formatSize} from '../scripts/pages-size.mjs';
+import {measureSite,formatSize,publishSize} from '../scripts/pages-size.mjs';
+
+test('the public footprint follows the capture revision, includes itself and refuses private pilots',async t=>{
+ const root=await mkdtemp(join(tmpdir(),'rook-footprint-'));
+ t.after(()=>rm(root,{recursive:true,force:true}));
+ const revision='a'.repeat(40);
+ await mkdir(join(root,'previews'));
+ await writeFile(join(root,'previews/captures.json'),JSON.stringify({revision}));
+ await writeFile(join(root,'previews/flight.mp4'),Buffer.alloc(14900));
+ await assert.rejects(publishSize(root,'b'.repeat(40)),/revision/);
+ const summary=await publishSize(root,revision);
+ assert.equal(summary.files,3);
+ assert.deepEqual(summary,await measureSite(root));
+ const report=await readFile(join(root,'site-size.txt'),'utf8');
+ assert.equal(report,'Rook Meridian · '+revision+'\n\n'+formatSize(summary));
+ assert.deepEqual(await publishSize(root,revision),summary);
+ await mkdir(join(root,'review'));
+ await assert.rejects(publishSize(root,revision),/private review/);
+});
 
 test('the Pages report counts generated film, screenshots, demo sound and ordinary game assets once',async t=>{
  const root=await mkdtemp(join(tmpdir(),'rook-pages-check-'));

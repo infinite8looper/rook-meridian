@@ -44,7 +44,7 @@ In the pull request, describe what a pilot can do, how another person can reach 
 
 ## Check publishing size
 
-The Pages workflow reports file sizes after assembling the freshly recorded previews. It warns at 900 MB to leave room for changing video sizes under [GitHub’s 1 GB site limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Run `node scripts/pages-size.mjs <site-directory>` against a clean staging directory. The report also shows how much space the game uses without captures and how much would stay on Pages if only the preview videos moved. A game-only build omits the generated media. A development directory containing local review files will count those too.
+The Pages workflow reports file sizes after assembling the freshly recorded previews. On the next successful deployment, `site-size.txt` at the root of the published site will show the source revision, total size, free space and a breakdown by asset type. Compare the revision with `previews/captures.json` before using those numbers to plan a move. The publishing step rejects a staging directory containing private review pilots. It warns at 900 MB to leave room for changing video sizes under [GitHub’s 1 GB site limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Run `node scripts/pages-size.mjs <site-directory>` against a clean staging directory. The report also shows how much space the game uses without captures and how much would stay on Pages if only the preview videos moved. A game-only build omits the generated media. A development directory containing local review files will count those too.
 
 ## Capture the published game previews
 
