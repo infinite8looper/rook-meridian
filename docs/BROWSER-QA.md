@@ -1,5 +1,16 @@
 # Local browser verification
 
+## Room 12 and the through post
+
+Choose a highlighted temporary pilot in local build `002a46c5a5cb8c1f`. Reload the page to repeat. Allow about seven minutes to follow Longhand between the two Glass stations. This is a free-flight route, also open after the campaign.
+
+* To see a ship arrive, watch [the Crownwell gate](http://127.0.0.1:8942/carrier-564/review-starts.html?start=postwest) or [the Rift gate](http://127.0.0.1:8942/carrier-564/review-starts.html?start=posteast) from inside Scholar’s Reach. Wait for the gate to open. Longhand should emerge in line with its centre and turn toward the next relay. Open the Pilot log to scan and join.
+* Read [the letter at Glass Harbor](http://127.0.0.1:8942/carrier-564/review-starts.html?start=roomtwelve). Launch and wait for the post to clear the berth. You can also [join the outbound run](http://127.0.0.1:8942/carrier-564/review-starts.html?start=postscan) or [start in the opposite direction](http://127.0.0.1:8942/carrier-564/review-starts.html?start=roomreturn). Scan Longhand within 2 km and join formation. The ship takes 32 consumer goods out and carries 28 copper on the way back.
+* [Follow through the first gate](http://127.0.0.1:8942/carrier-564/review-starts.html?start=crosspost) or [watch arrival from Rift-3](http://127.0.0.1:8942/carrier-564/review-starts.html?start=inletpost). Leave the helm alone to rejoin. An arrival order replaces formation. If you separate before the jump, take the same gate within 90 seconds.
+* [On the middle line](http://127.0.0.1:8942/carrier-564/review-starts.html?start=secondstamp), check the forwarding stamps in the Pilot log. Stay until the third stamp, follow the second jump, wait outside for unloading, then dock at the destination. [Choose who gets the original](http://127.0.0.1:8942/carrier-564/review-starts.html?start=roomslip). Check the reply, notebook and one 4,800 cr payment.
+
+To regenerate either direction, run `node scripts/play/longhand.mjs <new-folder> "New London"` or replace the system argument with `Omega-3`. Use `node scripts/play/watch-post.mjs <another-new-folder> "New London"` or `Omega-3` for the two gates. The scripts place a temporary pilot, run the simulation and reload the saves. Review the release angle, engine trails and motion on a real display.
+
 ## The ninth case
 
 Choose the highlighted temporary pilot in local build `5a2402fcebe3cbd2`. Reload to repeat a flight. The regular service runs even if you leave Nel’s question unanswered.

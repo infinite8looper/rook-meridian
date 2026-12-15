@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 15 · Room 12 and the through post
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Preserve the approved holosphere and landscape controls. Keep Senet at Tobin’s service door as the single acted scene awaiting visual sign-off. Leave the Aster cargo edit in npc-cargo.js, older handoff spacing changes and unrelated local files alone.
+
+**1e36001f · [Review Room 12](BROWSER-QA.md#room-12-and-the-through-post).** Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Carrier-564, build 002a46c5a5cb8c1f. Nine new starts in /private/tmp/rook-slag107-starts.json use dist/review/dec15-post-west104 and east104 and dist/review/dec15-watchpost-west106 and east106. The static build passed, HTTP 200 checked and all 235 temporary pilots loaded in the game VM. 1,417 selected tests passed plus four later operations tests. This does not establish visual quality in motion. Check the gate door, turn after release, smoothness of the exhaust and formation rejoin in a live browser and on a landscape phone. Current Inspect ship and engine starts remain inspectbay, departures and highpass. The incremental backup dist/review/longhand.bundle requires f711607d.
+
+**Follow the ship.** In scripts/play/longhand.mjs, a free pilot takes Longhand between Glass Harbor in Crownwell and Glass Anchor in Rift-3. First release waits for launch. Five lanes, two gate passages and the three forwarding stamps work in both orders. Run with either system argument per BROWSER-QA. At 20 Hz the two runs took 397.65 and 397.95 s in simulation. Both had full hull and no recorded pilot or mail ship contacts. Check the receipt, the single 4,800 cr payment, and the door and table replies. The script reloads both sides of both gates, all five lanes and the two desks. Preserve the older airborne chart guard and the ice-free final approach to Glass Anchor. In watch-post.mjs, both gates opened before release. The closest sampled centre separation was 584 m. A pilot in the exit blocks it. Missing the 90-second handoff leaves the pilot behind. This operator has a cross-system schedule. Ordinary local crews still turn back.
+
+**Next.** Audit Greyhaven. Read greyhaven.js, greyhaven-extractors.js, greyhaven-freight.js and the Leeds entry in frontier-mining.js. Two Greywether moors and their freight wing already exist. Test actual approaches to the remaining workings, environmental hazards and local patrols. Check older flight saves, Kade’s chart-centre distance calls and both landings before shifting any bodies. Continue to prioritize original Rook Meridian stories with consequences and real flights across systems.
+
 ## December 15 · Turnstile at Lantern Crossing
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Keep the approved holosphere and landscape phone controls. Tobin’s door is the first acted scene and still needs sign-off. Preserve the unrelated Aster cargo change in npc-cargo.js, three old handoff spacing edits and untracked local work.
