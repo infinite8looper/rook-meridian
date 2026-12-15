@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 15 · Drive exhaust and opposing freight
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Keep the approved holosphere, phone landscape controls and the single acted scene review. Leave unrelated local files, the older handoff spacing and the NPC cargo edit alone.
+
+**Local review 4bb5f47b070b61c6.** [Inspect ship, Repairs, departures and both moving formations](BROWSER-QA.md#inspect-a-ship-and-watch-its-engines) use carrier-558 on port 8942 under /private/tmp/rook-dec12-tank-replot-site. Keep older links. The temporary pilot list is /private/tmp/rook-slag107-starts.json. New pilots are in dist/review/dec15-traffic782. Clean production build, HTTP 200, all 198 starts loaded in the game VM, 999 selected tests passed. Browser host unavailable. Visual review remains open.
+
+**30848074.** The user wanted gas streaming behind each drive and an image behind the inspection model. drive-exhaust.js samples socket history in simulation time, carries the velocity and heading at emission into each packet and disperses older gas. WebGL batches the particles, Canvas clips them to the deck. Compare turns, throttle, jump and pauses at 30, 60 and 120 Hz. Inspect ship and Repairs now use the port’s hangar and exterior art. Verified the inspector actions with the full hull, a fitted part and Back to apron.
+
+**408f1941.** Two Aster freight groups now separate vertically and wait clear of the occupied bore. Eight arrival offsets passed moving hull checks. Simultaneous traffic went from 15 hull contacts to zero. F4 catches the capture field or a matched ship alongside. Continue retains entry drift. The two new pilots reloaded after two seconds, crossed the junction and reached Shikoku in 56.03 s and Colorado in 68.40 s. Disabling either inner relay at eight times each still let all eight ships depart without contact. One 27 s outage produced 15 lane rides as a ship could finish off-lane.
+
+**Next.** Check real frame delivery, particle density, background crops and cockpit clearance on desktop and a physical landscape phone. Fly a slow pilot through a two-train diversion. Continue the original campaign and scene work in TASKS.md. Preserve history on push. If GitHub DNS fails, dist/review/drive-streams.bundle is incremental from f711607d.
+
 ## December 15 · Verdant Reach and the Aster interchange
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Preserve the approved holosphere, landscape controls and Senet as the single acted scene for sign-off. Preserve the existing NPC cargo edit, older handoff spacing and unrelated local files.

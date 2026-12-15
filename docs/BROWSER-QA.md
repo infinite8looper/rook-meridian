@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Inspect a ship and watch its engines
+
+Choose the highlighted temporary pilot in local build `4bb5f47b070b61c6`. Reload to repeat a flight.
+
+* [Inspect ship at Verdant Reach](http://127.0.0.1:8942/carrier-558/review-starts.html?start=inspectbay). Rotate the ship, select a fitting and return to the apron. Compare the hangar and the view through its opening with [Repairs at Crimson Gate](http://127.0.0.1:8942/carrier-558/review-starts.html?start=repair). The background should stay put as the hull turns and the selection changes.
+* [Watch departures](http://127.0.0.1:8942/carrier-558/review-starts.html?start=departures). Follow one nozzle as the transport turns away from the rail. Look for a bright mouth, a stream that breaks up downstream and released gas continuing along the previous heading. Check for gaps at the nozzle or gas showing through the deck.
+* Ride the [upper crossing](http://127.0.0.1:8942/carrier-558/review-starts.html?start=highpass) or the [lower crossing](http://127.0.0.1:8942/carrier-558/review-starts.html?start=lowpass). Press F5 for chase view and leave formation engaged. Four ships should pass on the other level as your group approaches the next ring. Look for sudden jumps in the exhaust on lane release, or a ship passing through another hull.
+
 ## Crossing Aster in formation
 
 Select the highlighted pilot in local review `d8ac6ebe9c31b773`. Reload for another run. These are temporary pilots.
@@ -8,7 +16,7 @@ Select the highlighted pilot in local review `d8ac6ebe9c31b773`. Reload for anot
 * [Cedar Anchor freight window](http://127.0.0.1:8942/carrier-556/review-starts.html?start=aproncrew) looks across two levels of berths. At about three seconds look for the upper transport and two escorts. Watch again from 24 to 33 seconds. The upper hull should reverse away from the jaws before turning. The lower ships should clear the arms above their doors.
 * Leave the controls alone for [the crossing from the south](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainsouth) or [the reverse trip](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainnorth). Follow the freight through the junction and out the gate. Look for lost momentum or a hull filling the windscreen. Try [cruise charging](http://127.0.0.1:8942/carrier-556/review-starts.html?start=traincharge) and [second coupling](http://127.0.0.1:8942/carrier-556/review-starts.html?start=trainjoin) to isolate the two handoffs.
 
-Rebuild all nine Aster saves in a fresh directory. The script stages a convoy, presses F4 and flies both crossings through the normal flight controller with four reloads per trip. It also advances the freight window through 35 seconds of docked traffic. The Verdant Reach save comes from [Friday’s pay](#verdant-reach-departures).
+Rebuild all eleven Aster saves in a fresh directory. For the two opposing flights the pilot matches speed, presses F4 and reloads two seconds later before crossing the junction. The script stages a convoy, presses F4 and flies both crossings through the normal flight controller with four reloads per trip. It also advances the freight window through 35 seconds of docked traffic. The Verdant Reach save comes from [Friday’s pay](#verdant-reach-departures).
 
 ```sh
 out=$(mktemp -d)

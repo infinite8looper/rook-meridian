@@ -19,7 +19,9 @@ For the original player requests, concrete implementation approaches and visual 
 
 - [x] [Replay Verdant Reach and Cedar Anchor](BROWSER-QA.md#crossing-aster-in-formation) at 30, 60 and 120 Hz. Ease a long hull’s change of pitch, feed in the side jets after release and bring the waiting escort up to speed.
 - [x] Hold opposite traffic clear of an occupied Aster lane. Test the junction, a disabled ring, berth service, the gate approach and four formation reloads each way.
-- [ ] Inspect the two live gallery replays for frame pacing and cockpit clearance on desktop and phone. Test independent convoys arriving at the junction together and F4 after the entry window closes.
+- [x] Emit moving streams from each nozzle in WebGL and Canvas. Give Inspect ship and Repairs the local hangar backdrop.
+- [x] Separate opposing convoys arriving together at Cedar Anchor. Allow a late F4 request during ring capture or alongside a moving formation at matched speed. Verify both directions through Continue.
+- [ ] [Check the live gallery, crossing and inspection views](BROWSER-QA.md#inspect-a-ship-and-watch-its-engines) on desktop and a landscape phone. Watch frame pacing, cockpit clearance, nozzle attachment through turns, deck occlusion and background cropping. Fly a slow pilot falling behind while both trains divert around a disabled relay.
 
 - [x] [Check 17 galleries and freight windows](BROWSER-QA.md#watching-a-departure). Carry the current tick across route changes, ease into fold alignment and match escort velocity to the lead ship.
 
