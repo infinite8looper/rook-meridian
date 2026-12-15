@@ -646,6 +646,11 @@ function updateFighterBanks(deck,fit,compact,width,height){
   else{delete button.dataset.action;button.removeAttribute('aria-keyshortcuts')}
  }
 }
+function initialPortDisplay(){
+ // Keep the first set of flying instructions in view even when the deck
+ // mounts on the launch animation, before Ward's fighter has spawned.
+ return flight.portDisplay||(p?.mission&&step()?.kind==='meet'?'orders':'ship');
+}
 function installDeck(){
  const stage=document.createElement('div');stage.className='deck-stage';
  stage.innerHTML=panelMarkup('port',[['ship','Ship'],['orders','Orders']])+panelMarkup('starboard',[['target','Target'],['weapons','Weapons']])+
@@ -668,7 +673,7 @@ function installDeck(){
  ui.appendChild(stage);
  const center=stage.querySelector('.deck-center'),port=stage.querySelector('.port'),starboard=stage.querySelector('.starboard');
  const rail=stage.querySelector('.deck-keys');
- const deck={stage,center,port,starboard,rail,throttle,lamps,receiverRoll:center.querySelector('.deck-radio'),roleKey:center.querySelector('.instrument-role'),notice:center.querySelector('.deck-notice'),canvas,fit:null,moves:[],pages:{port:'ship',starboard:'target'}};
+ const deck={stage,center,port,starboard,rail,throttle,lamps,receiverRoll:center.querySelector('.deck-radio'),roleKey:center.querySelector('.instrument-role'),notice:center.querySelector('.deck-notice'),canvas,fit:null,moves:[],pages:{port:initialPortDisplay(),starboard:'target'}};
  for(const [selector,host] of [['.hudtop',port],['.tele',port],['.obj',port],['.targetpanel',starboard],['.gear',starboard],['.comms',center.querySelector('.deck-radio')],['.maneuvers',rail],['.flight-console',center]]){
   const node=ui.querySelector(selector);if(!node)continue;
   const mark=document.createComment(selector);node.before(mark);deck.moves.push([node,mark]);
@@ -711,6 +716,7 @@ function deckPage(key){
  const side=key==='ship'||key==='orders'?'port':'starboard';deck.pages[side]=key;
  for(const button of deck[side].querySelectorAll('nav button[data-action^="deckpage:"]'))button.setAttribute('aria-pressed',String(button.dataset.action==='deckpage:'+key));
  const previous=deck[side].dataset.page;
+ if(side==='port'&&previous&&previous!==key)flight.portDisplay=key;
  deck[side].dataset.page=key;
  if(previous)deck[side].querySelector('.deck-scroll').scrollTop=0;
 }

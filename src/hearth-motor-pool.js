@@ -339,7 +339,7 @@ function motorPoolParty(record,view){
    camera=lookAt(V.mix([90.45,1.54,3.25],[89.27,1.86,3.82],q),[85.51,1.68,-.78],.91);
  }else camera=lookAt([95.34,1.45,3.48],[93.53,1.26,3.16],.82);
  return {motorPool:true,camera,cast,tag,pos,direction,battery,cartAxes,push,age:view.clock,clearance,
-   occupants:new Set(cast.map(a=>a.role)),lamps:[[93.82,2.12,1.63,.50],[93.82,2.12,4.75,.65]]};
+   lamps:[[93.82,2.12,1.63,.50],[93.82,2.12,4.75,.65]]};
 }
 function drawParkedLoaner(room){
  const r=renderer,pose={pos:room.pos,direction:room.direction};

@@ -632,7 +632,7 @@ function startMission(source,index,def){const d=source==='story'?allStory()[inde
   save();return;
  }
  if(source==='story'&&index===0&&p.recruitment){
-  delete p.recruitment;
+  delete p.recruitment;hearthHarbour=null;
   stationPage('concourse');save();
   notify('Waylark released · launch to meet Ellis Ward');
   return;

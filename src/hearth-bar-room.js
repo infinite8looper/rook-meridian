@@ -350,8 +350,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  }else if(crossing)camera=lookAt([rook[0]+.56,1.62,rook[2]-.83],[-14.51,1.1,20.31],.92);
  else if(speaker==='Elias Rook')camera=lookAt([-15.78,1.38,19.75],[-14.90,1.17,18.82],.76);
  else camera=lookAt([-15.96,1.33,19.49],[-14.05,1.12,20.23],.67);
- return {cast,camera,rag,place,age:clock,lamps:[[-18.44,3.03,15.27,.69],[-14.01,2.97,19.55,.92]],
-   occupants:new Set(cast.map(actor=>actor.role))};
+ return {cast,camera,rag,place,age:clock,lamps:[[-18.44,3.03,15.27,.69],[-14.01,2.97,19.55,.92]]};
 }
 function renderHearthBar(dt){
  if(!hearthBarVisit||!p?.recruitment||p.recruitment.patrons)return;

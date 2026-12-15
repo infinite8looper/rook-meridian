@@ -151,6 +151,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;text-shadow:0 1px 8px #031018}
 .hearth-top h1{font:650 clamp(24px,3vw,46px) var(--display);margin:.25rem 0}
 .hearth-top nav{display:flex;gap:.5rem}
+.hearth-brief p{max-width:44ch;margin:0;padding:.4rem .8rem;background:#06141fe0;border-inline-start:2px solid var(--amber);color:#fff1cb;line-height:1.35}
+@media(orientation:landscape) and (max-height:520px){
+ #ui.hearth-meeting:has(.hearth-brief){padding:8px max(14px,env(safe-area-inset-left),env(safe-area-inset-right));gap:6px}
+ .hearth-brief{gap:.4rem}
+ .hearth-brief .eyebrow{display:none}
+ .hearth-brief h1{font-size:17px;margin:0 0 3px}
+ .hearth-brief p{font-size:13px;max-width:none;padding:3px 7px}
+ .hearth-brief nav{flex:none}
+ .hearth-brief+.hearth-dialogue{padding:7px 11px}
+ .hearth-brief+.hearth-dialogue p{margin:.2rem 0 .4rem;font-size:14px;line-height:1.25}
+ .hearth-brief+.hearth-dialogue .actions{gap:5px}
+ .hearth-brief+.hearth-dialogue button{padding:7px 9px;font-size:13px}
+}
 .hearth-dialogue{align-self:center;width:min(100%,820px);padding:18px 22px 20px;background:#08141eef;border-inline-start:3px solid var(--amber)}
 .hearth-dialogue p{font-size:clamp(16px,1.35vw,22px);line-height:1.46;margin:.4rem 0 1rem;color:#f4f4ef}
 #ui.wick-deck{background:linear-gradient(156deg,#020c16ed,transparent 31%)}

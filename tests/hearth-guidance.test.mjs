@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function open(storage){
+ const {run}=game({storage,startFree:false});
+ run("mountViewer=()=>{};renderPortVista=()=>{};showHome();doAction('campaigns');doAction('slot:classic')");
+ return run;
+}
+const screen=run=>run("DisplayNames.text(ui.innerHTML.replace(/<[^>]*>/g,' '))");
+function skip(run){
+ run("doAction('skip');if(mode==='cine')doAction('skip')");
+ assert.equal(run("p.recruitment?.barPlace"),'entrance');
+}
+
+test('Haven survivors have a next step before signing up, through detours and a cold resume',()=>{
+ const storage=new Map(),run=open(storage);
+ skip(run);
+ assert.match(screen(run),/Ask the bartender/);
+ assert.match(screen(run),/Silas Lonner/);
+ assert.doesNotMatch(screen(run),/Kade/);
+ run("doAction('pause')");
+ assert.match(screen(run),/Ask the bartender/);
+ run("doAction('log')");
+ assert.match(screen(run),/Dr Ilyan/);
+ assert.match(screen(run),/Ask the bartender/);
+ run("stationPage('outfit')");
+ assert.match(screen(run),/Go to the bar/);
+ run("doAction('dock:bar');doAction('hearth:next')");
+ assert.match(screen(run),/Walk to Kade’s table/);
+ run("doAction('hearth:next');doAction('hearth:residents')");
+ assert.match(screen(run),/Return to the arrivals bar/);
+ run("doAction('hearth:residents-back')");
+ const cold=open(storage);
+ assert.match(screen(cold),/Sit with Kade/);
+ cold("doAction('hearth:next');doAction('hearth:window')");
+ assert.match(screen(cold),/Tell Kade about Silas/);
+ cold("doAction('hearth:skip');doAction('hearth:ship')");
+ assert.match(screen(cold),/Follow Kade to Equipment/);
+});
+
+test('skipping both discussions still explains the loan and the advertised controls reach Ward',()=>{
+ const storage=new Map(),run=open(storage);
+ skip(run);
+ run("doAction('hearth:skip')");
+ assert.match(screen(run),/missing freight/);
+ run("doAction('hearth:lonner')");
+ assert.match(screen(run),/Meet her at Equipment/);
+ run("doAction('dock:outfit');doAction('hearth:view-gun')");
+ assert.match(screen(run),/optional/);
+ run("doAction('hearth:skip');doAction('hearth:next')");
+ assert.match(screen(run),/escort three freighters with Ellis Ward/);
+ run("doAction('hearth:accept')");
+ assert.match(screen(run),/Launch to meet Ellis Ward above Hearth/);
+ const fly=open(storage);
+ assert.match(screen(fly),/Launch to meet Ellis Ward above Hearth/);
+ fly("doAction('launch')");
+ assert.equal(fly('initialPortDisplay()'),'orders');
+ fly("finishApproach()");
+ assert.match(fly('wardBrief()'),/Objective .*Go To .*240 m/);
+ fly("missionTarget();pilotCommand('goto')");
+ assert.equal(fly("getE(flight.auto)?.isarGuide"),true);
+ assert.match(fly('wardBrief()'),/Closing on Ward/);
+ fly("for(let i=0;i<800&&!p.mission.meeting?.met;i++)updateFlight(.05)");
+ assert.equal(fly('p.mission.meeting?.met'),true);
+ assert.match(fly('wardBrief()'),/Formation/);
+ fly("pilotCommand('wing')");
+ assert.match(fly('wardBrief()'),/On Ward’s wing/);
+ fly("for(let i=0;i<650&&step()?.kind==='meet';i++)updateFlight(.05)");
+ assert.equal(fly("step().kind"),'incident');
+ assert.equal(fly("obj()?.isarRole"),'cruiser');
+ // On Ward's wing the approach can complete in the same tick.
+ assert.match(fly("isarHint({phase:'approach'})"),/720 m/);
+ if(fly("p.mission.isar.phase==='approach'")){
+   fly("missionTarget();pilotCommand('goto');for(let i=0;i<1500&&p.mission.isar.phase==='approach';i++)updateFlight(.05)");
+ }
+ assert.equal(fly("p.mission.isar.phase"),'arrival');
+ assert.match(fly("assignmentText()"),/Wait/);
+ assert.match(fly("isarHint({phase:'search',time:19.3})"),/10 s/);
+ assert.match(fly("isarHint({phase:'lane'})"),/Dock/);
+});
+
+test('both rooms share the apron clock and the doctor looks up before turning',()=>{
+ const run=open(new Map());
+ skip(run);
+ run("renderHearthBar(4);doAction('dock:outfit');renderMotorPool(3)");
+ assert.equal(run("hearthApronTime({motorPool:true,age:motorPoolVisit.clock})"),7);
+ run("doAction('dock:bar');renderHearthBar(2)");
+ assert.equal(run("hearthApronTime({age:hearthBarVisit.clock})"),9);
+ assert.ok(run('hearthAfterAdmission(7.15).eyeTravel>hearthAfterAdmission(7.15).lookTravel'));
+ assert.ok(run('hearthAfterAdmission(8.6).chestTurn<0&&hearthAfterAdmission(17.8).chestTurn>0'));
+ assert.ok(run("portAtmospheres.capital.waterSurvey&&portAtmospheres.capital.windows.length>0"));
+});
