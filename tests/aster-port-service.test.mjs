@@ -68,6 +68,30 @@ test('the formation pilot can watch either exposed berth clear without sitting o
  })`));
 });
 
+test('a formation pilot released at each external bay can see both ends of the launch without steering',()=>{
+ for(const slot of ['E','F']){
+  const run=harbor();
+  run(`const e=createAsterTrader(0,'transport',0,0,false,false,port.pos);
+   const b=asterDockFrame(port,'${slot}',e);
+   e.asterLeg='port-inbound';e.asterVisit={phase:'outer',slot:'${slot}'};
+   e.pos=mountToWorld([250,320,450],b.exit,b.basis,1);
+   const axes=lookAt(e.pos,b.exit).basis;
+   e.yaw=Math.atan2(axes[2][0],axes[2][2]);e.pitch=Math.asin(axes[2][1]);e.roll=0;
+   flight.pos=mountToWorld(asterPlayerSeat(e),e.pos,axes,1);
+   maneuver('formation',e)`);
+  assert.ok(run("flight.auto===e.id&&until(()=>e.asterVisit?.phase==='service',800)"));
+  const result=run(`(()=>{
+   const ends=[b.inside,b.exit].map(pos=>flight.direction.map(a=>V.dot(a,V.unit(V.sub(pos,flight.pos)))));
+   let gap=Infinity;
+   for(let i=0;i<440;i++){
+    updateFlight(.05);gap=Math.min(gap,dist(e.pos,flight.pos)-e.r);
+   }
+   return {ends,gap,auto:flight.auto};
+  })()`);
+  assert.ok(result.auto==null&&result.gap>45&&result.ends.every(([x,y,z])=>z>.89&&Math.abs(y)<.23),slot+' '+JSON.stringify(result));
+ }
+});
+
 test('Cedar closes its jaws on the stationary bow, then opens them before the transport moves',()=>{
  const run=harbor();
  assert.ok(run(`const grip=t=>asterJawClosure({phase:'service',time:t});
