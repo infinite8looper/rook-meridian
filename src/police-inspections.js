@@ -51,6 +51,10 @@ function savePoliceWatch(){
   if(watch.order?.slot===cargoDemandSlot(e)&&(e.docked||e.npcPort||e.npcLane))clearPoliceOrder();
   if(e.ambientRaider)record.raider=combatShipSnapshot(e);
   record.drive=npcDriveSnapshot(e);
+  if(e.demandReceipt){
+   record.receipt={...e.demandReceipt};
+   record.tracking=target()===e&&!e.docked&&!warp&&!transit&&!flight.sequence;
+  }else if(record.receipt){delete record.receipt;delete record.tracking}
   if(e.regionalSlot!=null)record.route=savedOfficerRoute(e);
   record.damageId=e.damageId;record.damageContributors=e.damageContributors;
   record.cargoAge={...e.cargoAge};
@@ -76,6 +80,10 @@ function restorePoliceWatch(restore,arrival){
   e.fittingHealth={...record.fittingHealth};
   if(record.missileStock!=null)e.missileStock=record.missileStock;
   if(record.disruptorStock!=null)e.disruptorStock=record.disruptorStock;
+  if(record.receipt&&record.receipt.hull===npcHullIdentity(e)&&record.receipt.model===e.model){
+   e.demandReceipt={...record.receipt};
+   if(record.tracking&&sensorVisible(e))focusId=e.id;
+  }
   if(watch.order?.slot===cargoDemandSlot(e))flight.inspector=e;
  }
  if(!flight.inspector)clearPoliceOrder();
@@ -146,6 +154,11 @@ function takeDemandParcel(e,parcel,limit=parcel.amount){
   e.cargoAge??={};e.cargoAge[parcel.good]=Math.max(cargo[parcel.good]>0?e.cargoAge[parcel.good]||0:0,parcel.cargoAge||0);
  }
  cargo[parcel.good]=(cargo[parcel.good]||0)+taken;parcel.amount-=taken;if(!parcel.amount)parcel.dead=true;
+ const order=p.policeWatch?.order;
+ if(order&&e===flight.inspector&&(order.pirate?order.parcels.includes(parcel.name):order.canister===parcel.name)){
+  e.demandReceipt={hull:npcHullIdentity(e),model:e.model,pirate:!!order.pirate,good:parcel.good,count:(order.received||0)+taken};
+  if(e.scanReport)e.scanReport.beforeTransfer=true;
+ }
  return taken;
 }
 // Send the requested stack out on the receiving ship's side. A standard

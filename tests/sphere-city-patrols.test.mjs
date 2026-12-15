@@ -99,8 +99,10 @@ test('a city patrol saves its remaining repair canisters, repair delay and three
  run(`delete r().population.arrival;cityCruiseFormation(state(),true,rng);
   const group=r().raids[0],e=wings()[0],role=e.expeditionRole,get=()=>expeditionShip(role);
   e.health=.2*e.maxHealth;scanShip(e);
+  const scannedWing=Object.values(p.notebook).find(v=>v.type==='vessel'&&v.name===e.name);
   moveInnerActor(e,state(),.02);moveInnerActor(e,state(),.10);
   const full=e.guardBots,delay=e.weaponBank.guard.repairDelay;reopen();
+  if(!validNotebookEntry(scannedWing)||scannedWing.shipName!=='Choir interceptor')throw Error('Missing first scan of city patrol');
   const hull=get().health;moveInnerActor(get(),state(),.11);
   const healed=get().health,stock=get().guardBots,reading=get().scanReport.magazines;
   r().raids[0].joined.push(0);get().cruise=false;

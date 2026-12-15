@@ -134,6 +134,7 @@ function courierHistory(entry){
 }
 function recordScannedVessel(e,hullIndex,system){
  const id=scannedVesselId(e,system),report=e.scanReport;
+ p.notebook??={};
  const key=JSON.stringify(['vessel',id]),fresh=!Object.hasOwn(p.notebook,key);
  const guns=npcWeaponMounts(e).map(({index,slot,key,turret})=>({index,slot,key,turret}));
  const launchers=npcLauncherMounts(e).map(({index,key})=>({index,key}));
@@ -156,7 +157,8 @@ function recordScannedVessel(e,hullIndex,system){
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
   ...(courier?{courier}:{}),...(freight?{waybills}:{}),...(e.cedarHaul?.shift?{greyLine:e.cedarHaul.shift}:{}),...(e.cedarHaul?.campus?{campusShift:true}:{}),...(e.cedarHaul?.hollow?{hollowShift:e.cedarHaul.hollow}:{}),...(e.driftRun?{driftService:e.saffronPatrol,returning:e.driftRun.returning}:{}),
   hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
-  ...(Models.names[e.model]==='Armored Transport'||e.freightPods||e.driftRun||e.asterTrade==='transport'||e.commandFit||patrolDefenderFit(e)?{shipName:report.ship}:{}),
+  ...(e.demandReceipt?{demandReceipt:{...e.demandReceipt}}:{}),
+  ...(hullIndex==null||Models.names[e.model]==='Armored Transport'||e.freightPods||e.driftRun||e.asterTrade==='transport'||e.commandFit||patrolDefenderFit(e)?{shipName:report.ship}:{}),
   fittings:[...report.weapons,...(report.launchers||[]),...(report.dispensers||[]),...(report.generator?[report.generator]:[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
  return fresh;
 }
@@ -236,7 +238,13 @@ function observeContact(e,source,system=p.system){
  }
  if(['traffic','racer','escort','enemy'].includes(e.kind)){
   if(e.structure||e.capital&&!Number.isInteger(e.hullIndex))return false;
-  const index=e.hullIndex??U.ships.findIndex(s=>s.model===e.model),added=observeWare('ship',index,source,system);
+  const index=e.hullIndex??U.ships.findIndex(s=>s.model===e.model);
+  if(index<0){
+   // A deliberate scan can identify an individual utility hull without
+   // granting a discovery for an unrelated buyable ship.
+   return source==='Ship scan'&&!!e.scanReport&&!!Models.names[e.model]&&recordScannedVessel(e,undefined,system);
+  }
+  const added=observeWare('ship',index,source,system);
   const entry=p.notebook?.[JSON.stringify(['ship',index])];
   if(entry&&e.scanReport&&!entry.scan){
    entry.scan={name:e.name,system,registration:JSON.stringify(['vessel',scannedVesselId(e,system)]),faction:e.scanReport.faction,weapon:e.scanReport.weapon,cargo:scanCargoText(e.scanReport)};
@@ -394,6 +402,10 @@ function observationNote(e){
  if(e.veil13Rig)return 'The number is painted on both sides of the pressure hull. Four hoses take medium freighters. I can buy Guild fuel here without running all the way back to the gas yard.';
  if(e.veil19Miner!=null)return e.veil19Miner?'I counted four freight couplings and eight turret seats. Hydrogen leaves through the side hoses. The two end caps are blind.':'I followed the green lamps into the Guild terminal. Fighters use the pressure doors at either end. The four side arms are for medium tankers.';
  if(e.type==='vessel'){
+  if(e.demandReceipt){
+   const {pirate,count,good}=e.demandReceipt;
+   return (pirate?'I watched their beam take ':'They took ')+count+' × '+good+(pirate?'. I kept the lock until I could read their hold.':' as evidence. I copied the hull number while they were still in range.');
+  }
   if(e.courier?.[0]){
    const leg=e.courier[0];
    if(leg.departure&&leg.arrival&&leg.departure===leg.arrival)return 'Same hull number, same load on both sides of the fold. Someone has chalked a little envelope on the hatch beside the freight seal.';
@@ -657,7 +669,7 @@ function validNotebookEntry(e){
  if(!e||!Object.hasOwn(notebookGroups,e.type)||typeof e.name!=='string')return false;
  if(e.type==='consignment'&&e.shape==='critical')return Number.isInteger(e.criticalId)&&!!criticalFreight[e.criticalId];
  if(e.type==='cartridge')return cartridges.has(e.id);
- if(e.type==='vessel')return (!!U.ships[e.hullIndex]||Models.names[e.model]==='Armored Transport')&&Number.isInteger(e.model)&&!!Models.names[e.model]&&
+ if(e.type==='vessel')return (!!U.ships[e.hullIndex]||Models.names[e.model]==='Armored Transport'||e.hullIndex==null&&typeof e.shipName==='string'&&!!e.shipName)&&Number.isInteger(e.model)&&!!Models.names[e.model]&&
   Number.isFinite(e.fit?.scale)&&e.fit.scale>0&&Array.isArray(e.fit.guns)&&e.fit.guns.every(m=>U.guns[m?.index]&&Number.isInteger(m.slot))&&
   Array.isArray(e.fit.launchers)&&e.fit.launchers.every(m=>U.secondaries[m?.index]);
  const list=wares(e.type);return !list||Number.isInteger(e.id)&&!!list[e.id];
@@ -665,7 +677,8 @@ function validNotebookEntry(e){
 function scannedFittings(e){
  if(e.type!=='vessel')return '';
  const rows=(e.fittings||[]).map(m=>'<tr><th scope="row">'+esc(m.label)+'</th><td>'+esc(m.name)+'</td><td>'+esc(m.condition===0?'Destroyed':m.condition+'%')+'</td></tr>').join('');
- return courierHistory(e)+freightHistory(e)+'<section class="notebook-scan"><h3>Scanner record</h3><p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
+ const receipt=e.demandReceipt?'<p>'+esc(e.shipName||U.ships[e.hullIndex]?.name||e.name)+' · Last hold scan</p><p>'+esc(e.cargo)+'</p>':'';
+ return courierHistory(e)+freightHistory(e)+'<section class="notebook-scan"><h3>Scanner record</h3>'+receipt+'<p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
 }
 // A loose slip or an inscribed surface should open facing the pilot, even
 // when the model in the previous entry was spinning or highly magnified.

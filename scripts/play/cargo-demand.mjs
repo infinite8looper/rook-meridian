@@ -33,8 +33,9 @@ for(const pirate of [false,true]){
   run("doAction('slot:free')");
   assert.equal(run('state()'),before);
   console.log(id,label,before);
+  return pilot;
  }
- record('call');
+ const call=record('call');
  run(`doAction('police:mark');
   if(pirate){
    flight.engineKill=true;flight.vel=V.mul(flight.direction[0],-115);flight.speed=115;
@@ -49,4 +50,28 @@ for(const pirate of [false,true]){
  run("fly(18)");
  assert.ok(run("!order()&&!p.cargo[good]&&npcCargo(recipient())[good]===initial+amount"));
  record('clear');
+ assert.ok(run("target()===recipient()&&recipient().demandReceipt.count===amount"));
+ run("keyFlight('KeyO',{})");
+ assert.ok(run("recipient().scanReport.cargo[good]===initial+amount"));
+ record('scan');
+ assert.ok(run("Object.values(p.notebook).some(v=>v.type==='vessel'&&v.demandReceipt?.count===amount&&validNotebookEntry(v))"));
+
+ // Replay the same encounter from the call. No position changes or
+ // artificial cooldown resets between refusal and leaving sensor range.
+ run("localStorage.setItem(slotKey('free'),"+JSON.stringify(JSON.stringify(call))+");startPilot('free')");
+ run(`Math.random=seeded('Inspection');doAction('police:mark');keyFlight('F8',{});
+  const port=world.find(e=>['planet','station'].includes(e.kind)&&dockingAllowed(e));
+  const pursuit=order()?.phase==='hostile'&&isHostile(recipient());
+  adjustPilotThrottle(1);keys.add('Tab');
+  let elapsed=0;
+  for(;elapsed<1400&&order()&&mode==='flight';elapsed++){
+   if(elapsed===75)keys.delete('Tab');
+   if(elapsed>=75&&!flight.cruise&&!flight.charge&&p.cruiseDisabled<=0)keyFlight('KeyC',{});
+   fly(1);
+  }
+  keys.delete('Tab');`);
+ console.log(id,'escape',run("JSON.stringify([elapsed/20,mode,order()?.phase,dist(recipient().pos,flight.pos),p.hull])"));
+ assert.ok(run("pursuit&&mode==='flight'&&!order()&&!isHostile(recipient())&&p.cargo[good]===amount&&checkDocking(port)"));
+ run("save();startPilot('free')");
+ assert.ok(run("!order()&&p.cargo[good]===amount&&!isHostile(recipient())"));
 }

@@ -108,3 +108,32 @@ test('Silt and Shelf encounter batches retain separate wings across a saved dema
   assert.ok(run('groups.size===2&&attacked.length>=2&&attacked.every(e=>e.raidGroup===squad)&&flight.inspector.raidGroup===squad&&ships().every(e=>isHostile(e)===(e.raidGroup===squad))'),system);
  }
 });
+
+test('a salvage ship has its own scan, model and receipts without a spurious shipyard discovery',()=>{
+ const run=london();
+ run(`doAction('police:mark');const actor=caller(),mesh=actor.model;
+  const entries=()=>Object.values(p.notebook).filter(v=>v.type==='vessel');
+  const before=observeContact(actor,'Sighted');
+  keyFlight('KeyO',{});const first=entries()[0],original=first.cargo;`);
+ assert.ok(run("!before&&Models.names[mesh]==='CSV'&&actor.scanReport.role==='Salvage ship'&&first.shipName==='Cargo salvage vehicle'"));
+ assert.ok(run("validNotebookEntry(first)&&!relatedShipEntry(first)&&first.model===mesh&&first.fit.guns.length===npcWeaponMounts(actor).length"));
+ assert.ok(run("!Object.values(p.notebook).some(v=>v.type==='ship'&&v.id===mesh)"));
+ run("keyFlight('F7',{});fly(2.1)");
+ assert.ok(run("!order()&&actor.demandReceipt.count===5&&actor.scanReport.beforeTransfer&&entries()[0].cargo===original&&!entries()[0].demandReceipt"));
+ assert.match(run('scanReportBody(actor)'),/Before transfer.*Refresh scan/);
+ assert.match(run('sensorReadout()'),/CARGO CHANGED/);
+ run("reload();keyFlight('KeyO',{});const updated=entries()[0]");
+ assert.ok(run("target()===raider()&&!raider().scanReport.beforeTransfer&&entries().length===1&&updated.cargo.includes('5 × Gold')"));
+ assert.match(run('notebookNote(updated)'),/beam take 5 × Gold/);
+ assert.match(run('scannedFittings(updated)'),/Cargo salvage vehicle · Last hold scan.*5 × Gold/);
+ run("focusId=null;reload()");
+ assert.ok(run("target()!==raider()&&entries().length===1&&validNotebookEntry(entries()[0])"));
+});
+
+test('scanner resolves mesh-only hulls past the service craft and respects assigned shipyard variants',()=>{
+ const run=london();
+ assert.ok(run(`U.ships.every((s,i)=>scannedHull({hullIndex:i,model:s.model})===s&&
+  scannedHull({model:s.model})===U.ships.find(ship=>ship.model===s.model))`));
+ assert.equal(run("scannedHull({model:31,vesselClass:'Rescue tender'}).name"),'Rescue tender');
+ assert.equal(run("scannedHull({model:31,npcHull:{name:'Freight tender'}}).name"),'Freight tender');
+});

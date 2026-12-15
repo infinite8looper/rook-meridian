@@ -28,13 +28,27 @@ function scanWeaponRows(e,heavy=twinBatteryShip(e)){
   return {key:m.key,label:m.label,index:m.index,name:g.name,tier:g.tier,rate,range:g.range,condition:remaining==null?undefined:ceilCaseReading(100*remaining/npcFittingConditionScale(m))};
  });
 }
+// Mesh numbers and shipyard indices diverge after the original hulls.
+// Keep authored identities, including the service craft with no dealer page.
+function scannedHull(e){
+ if(e.npcHull||e.hullIndex!=null)return npcHullSpec(e);
+ const hull=U.ships.find(s=>s.model===e.model);
+ if(hull)return hull;
+ if(Models.names[e.model]==='CSV')return {name:e.vesselClass||'Cargo salvage vehicle',role:'Salvage ship'};
+ return {name:e.vesselClass||e.name,role:contactClass(e)};
+}
+function cargoReading(e){
+ const report=e.scanReport;
+ if(report?.beforeTransfer)return 'Before transfer · '+scanCargoText(report)+' · Refresh scan';
+ return scanCargoText(report);
+}
 function scanShip(e){
  if(!canScanShip(e)){notify('Scan unavailable · select a ship within '+displayDistance(cargoScannerRange));return false}
  if(armedDockSolar(e))return scanBuiltGate(e);
  if(isWalkerRig(e))return scanWalkerRig(e);
  if(e.stationGuns||e.shelfBattery||e.shelfBerth)return scanShelfWorks(e);
  if(!e.tidalGuns)prepareNpc(e);
- const hull=npcHullSpec(e);
+ const hull=scannedHull(e);
  const heavy=twinBatteryShip(e);
  const weapons=scanWeaponRows(e,heavy);
  const gun=weapons.find(m=>m.condition!==0);
@@ -179,7 +193,7 @@ function scanReportBody(e){
  rows.push(['Shield',Math.ceil(report.shield)+' · '+report.shieldType]);
  if(report.maxHull!=null)rows.push(['Hull condition',Math.ceil(report.hull)+' / '+Math.ceil(report.maxHull)]);
  if(report.activity)rows.push(['Work order',report.activity]);
- if(!isWalkerRig(e)&&!e.shelfBattery&&!e.shelfBerth)rows.push(['Cargo',scanCargoText(report)]);
+ if(!isWalkerRig(e)&&!e.shelfBattery&&!e.shelfBerth)rows.push(['Cargo',cargoReading(e)]);
  if(report.locator)rows.push(['Hull transmitter',report.locator]);
  if(report.driveSerial)rows.push(['Drive registration',report.driveSerial]);
  if(report.bond)rows.push(['Customs seal',report.bond]);

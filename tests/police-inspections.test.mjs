@@ -162,3 +162,19 @@ test('a marked caller survives Continue without steering or accepting a demand',
  run("doAction('police:mark');save();startPilot('free')");
  assert.ok(run("target()!==officer()&&order().phase==='demand'&&!flight.auto"));
 });
+
+test('a marked patrol keeps the receipt and selection on Continue, with the hold confirmed only by rescanning',()=>{
+ const run=pilot();
+ run(`fly(4.3);doAction('police:mark');const patrol=officer();
+  const record=()=>Object.values(p.notebook).find(e=>e.type==='vessel');
+  keyFlight('KeyO',{});const initial=record().cargo;
+  keyFlight('F7',{});fly(.05);`);
+ assert.ok(run('!patrol.demandReceipt&&!patrol.scanReport.beforeTransfer'));
+ run('fly(2)');
+ assert.ok(run("patrol.demandReceipt.count===3&&!order()&&patrol.scanReport.beforeTransfer&&record().cargo===initial"));
+ run("save();startPilot('free')");
+ assert.ok(run("target()?.name===patrol.name&&target().demandReceipt.good==='Artifacts'&&!record().demandReceipt"));
+ run("keyFlight('KeyO',{});save();startPilot('free')");
+ assert.ok(run("record().cargo.includes('3 × Artifacts')&&validNotebookEntry(record())&&relatedShipEntry(record())!=null"));
+ assert.match(run('notebookNote(record())'),/3 × Artifacts as evidence/);
+});
