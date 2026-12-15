@@ -195,11 +195,12 @@ function drawCanvasDriveJet(r,jet,deck=null){
 
 // A luminous face just inside a pressure carrier's throat. The permanent
 // metal underneath stays cold when either engine is isolated.
-function pressureDriveLight(canvas=false){
+function pressureDriveLight(canvas=false,cool=false){
  const m={p:[],n:[],c:[],e:[],materialScale:.006};
  // Cool from a white centre through the copper lining. The small radial
  // notches belong to the liner and therefore rotate with the ship.
- const bands=[[0,1,.97,.91,1.55],[.33,1,.83,.63,1.28],[.57,1,.48,.21,.96],
+ const bands=cool?[[0,.91,.99,1,1.55],[.33,.68,.92,1,1.28],[.57,.31,.73,1,.96],
+  [.79,.14,.46,.75,.54],[1,.058,.155,.30,.04]]:[[0,1,.97,.91,1.55],[.33,1,.83,.63,1.28],[.57,1,.48,.21,.96],
   [.79,.79,.29,.10,.54],[1,.29,.13,.08,.04]];
  const point=(i,j)=>{
   const a=Math.PI*i/16,[r,red,g,b,em]=bands[j];
@@ -208,7 +209,7 @@ function pressureDriveLight(canvas=false){
   m.n.push(0,0,-1);
   // The software rasterizer interpolates illumination but holds the
   // pigment constant per triangle. Interpolate only heat on that path.
-  if(canvas){m.c.push(.88,.45,.22);m.e.push(1.6*em*em*shade)}
+  if(canvas){if(cool)m.c.push(.25,.66,.91);else m.c.push(.88,.45,.22);m.e.push(1.6*em*em*shade)}
   else {m.c.push(red,g,b);m.e.push(em*shade)}
  };
  for(let j=1;j<bands.length;j++)for(let i=0;i<32;i++){
@@ -226,7 +227,7 @@ function drawDriveCollars(r,mesh,pos,scale,basis,power,portDriveOut=false){
   r.mesh('engine-petal-cuff',Models.nozzleCuff,at,[width,width,radius],basis);
   if(opening>0&&socket.throat!=null){
    const center=mountToWorld([socket.x,socket.y,socket.throat],pos,basis,scale);
-   r.mesh('pressure-drive-light',()=>pressureDriveLight(!r.gl),center,radius*(.48+.17*Math.sqrt(opening))*Math.sqrt(smoothStep(Math.min(1,power/.12))),basis);
+   r.mesh(socket.cool?'cool-drive-light':'pressure-drive-light',()=>pressureDriveLight(!r.gl,socket.cool),center,radius*(.48+.17*Math.sqrt(opening))*Math.sqrt(smoothStep(Math.min(1,power/.12))),basis);
   }
  }
 }

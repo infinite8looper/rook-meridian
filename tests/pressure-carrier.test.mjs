@@ -2,22 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-test('the throat is open across its lit face and a disabled port drive leaves one hot core',()=>{
+for(const [model,lightKey] of [[33,'pressure-drive-light'],[10,'cool-drive-light']])
+test(`hull ${model} has open throats and a disabled port drive leaves one hot core`,()=>{
  const {run}=game();
  run(`const pos=[20,-76,205],basis=V.basis(.41,.33,-.2),lights=[],collars=[];
  function draw(software,power,offline){
   const r={gl:software?null:{},cache:new Map(),cam:{eye:[0,0,0]},glow(){},
    mesh(key,build,at,size){
     const m=build();this.cache.set(key,{m});
-    if(key==='pressure-drive-light')lights.push({m,at,size});
+    if(key==='${lightKey}')lights.push({m,at,size});
     if(key==='engine-petal-cuff')collars.push({at,size});
    }};
   lights.length=collars.length=0;
-  drawShip(33,pos,19,basis,null,power,r,offline);
+  drawShip(${model},pos,19,basis,null,power,r,offline);
  }`);
  for(const compact of [false,true]){
   assert.ok(run(`(()=>{
-   const hull=Models.ship(33,undefined,${compact});
+   const hull=Models.ship(${model},undefined,${compact});
+   if(hull.exhaust.length!==2||hull.exhaust.some(s=>!!s.cool!==${model===10}))return false;
    for(const socket of hull.exhaust)for(let i=0;i<16;i++){
     const a=Math.PI*i/8,r=socket.cuff*.64;
     const from=[socket.x+Math.cos(a)*r,socket.y+Math.sin(a)*r,socket.throat];
@@ -31,6 +33,7 @@ test('the throat is open across its lit face and a disabled port drive leaves on
    if(lights.length!==1||light.size<=idle||collars[0].size[0]>=width||collars[1].size[0]<=width||
     dist(light.at,mountToWorld([socket.x,socket.y,socket.throat],pos,basis,19))>1e-6||
     !m.e.every(Number.isFinite)||m.p.length!==m.e.length*3||m.p.length!==m.c.length)return false;
+   if((m.c[2]>m.c[0])!==${model===10})return false;
    draw(${compact},0,false);
    return !lights.length&&collars.length===2;
   })()`));
@@ -126,4 +129,20 @@ test('Alder vents only at the damaged freight deck and the jet runs out after tw
  active.cards.every(([,pos])=>V.dot(normal,V.sub(pos,source))>0)&&
  active.glows.every(([pos])=>V.dot(normal,V.sub(pos,source))>=0)`));
  assert.ok(run('!sample(53.1).cards.length&&!sample(53.1).glows.length&&sample(54.45).glows.length===1'));
+});
+
+test('Cleveland Bay has six rounded pressure drums and a glazed bridge in both renderers',()=>{
+ const {run}=game();
+ for(const compact of [true,false]){
+  run(`var bayHull=Models.ship(10,undefined,${compact})`);
+  assert.ok(run('bayHull.wearPanelCount>=30&&bayHull.runningLights.length===2'));
+  assert.ok(run(`bayHull.e.some((em,i)=>em===-1.25&&bayHull.p[3*i+2]>1.65&&bayHull.p[3*i+1]>.30)`));
+  for(const side of [-1,1])for(let j=0;j<3;j++){
+   const z=-1.27+j*2.36/3;
+   const radius=dz=>run(`1.4-meshContact(bayHull,[1.4*${side},.035,${z+dz}],[-1*${side},0,0]).distance-.73`);
+   assert.ok(radius(.052)<.26);
+   assert.ok(radius(.17)>.295);
+   assert.ok(radius(.30)>.28);
+  }
+ }
 });
