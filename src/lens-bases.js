@@ -504,6 +504,59 @@ function lensRoomLit(room,t){
  const length=room.duty+.16*Math.sin(cycle*13.78+room.start);
  return (t+room.start)-cycle*room.period<room.period*length;
 }
+const lensPreparation=new Map();
+function prepareLensDeparture(port,space){
+ const type=port.lensDocks;
+ if(lensPreparation.has(type)||!space?.prepareMesh)return;
+ const keys=['Lens fragment '+type,'Veil habitation '+type,'Lens turret foundations '+type];
+ const upload=parts=>{
+  if(!space.gl)return;
+  if(space!==renderer||!world.includes(port))return;
+  // Only retain local geometry. Flight still computes shutter travel,
+  // lighting, latch state and object transforms at the time of the draw.
+  const pending=new Map();
+  function mesh(key,build){if(!space.cache.has(key))pending.set(key,build)}
+  keys.forEach((key,i)=>mesh(key,parts[i]));
+  visitCobaltDocks(port,{mesh});
+  parts[1].rooms.forEach((room,i)=>mesh('Veil room '+type+i,room.light));
+  if(!pending.size)return;
+  lensPreparation.set(type,pending);
+  function next(){
+   if(space===renderer&&world.includes(port)){
+    const start=performance.now();
+    for(const [key,part] of pending){
+     pending.delete(key);
+     if(!space.cache.has(key))space.prepareMesh(key,part);
+     if(performance.now()-start>=2)break;
+    }
+    if(pending.size){requestAnimationFrame(next);return}
+   }
+   lensPreparation.delete(type);
+  }
+  requestAnimationFrame(next);
+ };
+ const ready=Landmarks.preparedLens(type);
+ if(ready){upload(ready);return}
+ if(typeof Worker==='undefined')return;
+ let worker,timer;
+ function finish(){
+  clearTimeout(timer);worker?.terminate();lensPreparation.delete(type);
+ }
+ try{
+  worker=new Worker(new URL('src/lens-worker.js',document.baseURI));
+  lensPreparation.set(type,worker);
+  timer=setTimeout(finish,12000);
+  worker.onerror=event=>{event.preventDefault();finish()};
+  worker.onmessageerror=finish;
+  worker.onmessage=({data})=>{
+   finish();
+   // A quick launch, a collision test or a notebook preview may have
+   // already requested one of these meshes. Retain each original.
+   if(data?.length===3&&Array.isArray(data[1]?.rooms)&&data.every(m=>m?.p?.length))upload(Landmarks.preparedLens(type,data));
+  };
+  worker.postMessage(type);
+ }catch{finish()}
+}
 function visitLensBase(port,r,basis){
  const type=port.lensDocks;
  r.mesh('Lens fragment '+type,()=>Landmarks.lensFragment(type),port.pos,1,basis,16,'#ffffff','art/material-rock.webp');

@@ -245,6 +245,7 @@ function portVistaRecord(name){
 // draw. Put its own hull in the flight renderer before that first frame
 // out of the door. Do not submit geometry or touch the apron's lighting.
 function stageDepartureHull(port,space){
+ if(port.lensDocks){prepareLensDeparture(port,space);return}
  if(!space?.gl||!space.prepareMesh||port.kind!=='station'||!Number.isInteger(port.model)||
   port.carrier||port.wagerShip||port.special==='arch'||port.newgatePrison||port.prisonWard||
   port.beckford||port.yardGantry||port.saffronTerminal||port.lanternMine||isResearchBerth(port))return;

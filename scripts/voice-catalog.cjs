@@ -68,7 +68,8 @@ const hunting=vm.runInNewContext(fs.readFileSync('src/ashby-pursuit.js','utf8')+
 for(const [speaker,line] of hunting)add(line,speaker);
 const escape=vm.runInNewContext(fs.readFileSync('src/hearth-blockade.js','utf8')+'\nObject.values(escapeRadio)');
 const beckford=vm.runInNewContext(fs.readFileSync('src/beckford.js','utf8')+'\nObject.values(beckfordTalk).flatMap(value=>Array.isArray(value[0])?value:[value])');
-const sphere=vm.runInNewContext(fs.readFileSync('src/renderer.js','utf8')+'\n'+fs.readFileSync('src/sphere-assault.js','utf8')+'\nObject.values(sphereTalk)');
+const flightMath=fs.readFileSync('src/flight-math.js','utf8');
+const sphere=vm.runInNewContext(flightMath+'\n'+fs.readFileSync('src/sphere-assault.js','utf8')+'\nObject.values(sphereTalk)');
 for(const [speaker,line] of sphere)add(line,speaker);
 const evacuation=vm.runInNewContext(fs.readFileSync('src/juniper-evacuation.js','utf8')+'\nObject.entries(evacuationTalk)');
 for(const [key,[speaker,line]] of evacuation){
@@ -147,7 +148,7 @@ for(const [speaker,line] of eyelets){
 const barrera=vm.runInNewContext(fs.readFileSync('src/barrera-convoy.js','utf8')+'\n[...Object.values(barreraRadio),...Object.values(passageDeskLines)]');
 for(const [speaker,line] of barrera){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='sable-passage'}
 // The lighter's escort track is computed when the module loads.
-const vectors=vm.runInNewContext(fs.readFileSync('src/renderer.js','utf8')+'\nV');
+const vectors=vm.runInNewContext(flightMath+'\nV');
 const sunward=vm.runInNewContext(fs.readFileSync('src/sunward-witness.js','utf8')+'\nObject.values(witnessRadio)',{V:vectors});
 for(const [speaker,line] of sunward){add(line,speaker);lines.find(r=>r.key===VoiceBank.key(line,speaker)).scene='sunward-interception'}
 const copper=vm.runInNewContext(fs.readFileSync('src/lonner-warning.js','utf8')+'\nObject.values(copperRoadRadio)');

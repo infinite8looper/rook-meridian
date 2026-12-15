@@ -1,17 +1,4 @@
 'use strict';
-const V = {
- add:(a,b)=>a.map((v,i)=>v+b[i]), sub:(a,b)=>a.map((v,i)=>v-b[i]), mul:(a,s)=>a.map(v=>v*s),
- dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], len:a=>Math.hypot(...a),
- unit(a){const n=Math.hypot(...a)||1;return a.map(v=>v/n)},
- cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
- mix:(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),
- basis(yaw=0,pitch=0,roll=0){
-  const sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
-  const r=[cy,0,-sy],u=[-sy*sp,cp,-cy*sp];
-  return [V.add(V.mul(r,cr),V.mul(u,sr)),V.add(V.mul(r,-sr),V.mul(u,cr)),[sy*cp,sp,cy*cp]]
- }
-};
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Row 33 of the fitted head crosses the seam between the lips, in head coordinates.
 const crewLipY=1.335+.346*29/90-1.392;
 function crewJawWeight(x,y,z,edge){

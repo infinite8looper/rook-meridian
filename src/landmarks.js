@@ -10962,6 +10962,11 @@
   globalThis.Landmarks=Object.freeze({
     // An immediate look aft or a contact query can beat the background
     // build. Preserve the identity of any mesh already used for collision.
+    preparedLens(type,parts){
+      const keys=['lens fragment ','lens quarter ','lens foundations '].map(prefix=>prefix+type);
+      if(parts)keys.forEach((key,i)=>{cache[key]??=parts[i]});
+      if(keys.every(key=>cache[key]))return keys.map(key=>cache[key]);
+    },
     preparedMiner(id,stacked,geometry){
       const key='walker-miner-'+id+(stacked?' stacked':'');
       if(geometry)cache[key]??=geometry;

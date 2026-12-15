@@ -657,7 +657,7 @@ function aimAt(frame,spec,origin){
 function intercept(e,speed,from){const rel=V.sub(e.pos,from),v=e.vel||[0,0,0],a=V.dot(v,v)-speed*speed,b=2*V.dot(rel,v),c=V.dot(rel,rel),disc=b*b-4*a*c;if(disc<0)return null;const ts=Math.abs(a)<1e-7?[-c/(b||1)]:[(-b-Math.sqrt(disc))/(2*a),(-b+Math.sqrt(disc))/(2*a)];const t=Math.min(...ts.filter(v=>v>0));return Number.isFinite(t)&&t<4?V.add(e.pos,V.mul(v,t)):null}
 function fireFrame(){if(renderer?.cam&&renderer?.project)return renderer;const b=flight.direction,eye=flight.pos,lens=[1,.6];return {cam:{eye,basis:b},lens,project(q){const d=V.sub(q,eye),z=V.dot(d,b[2]);return {x:.5+.5*V.dot(d,b[0])/(lens[0]*Math.max(z,.01)),y:.5-.5*V.dot(d,b[1])/(lens[1]*Math.max(z,.01)),z}}}}
 function muzzleWorld(frame,side){return V.add(forwardPoint(4),V.mul(flight.direction[0],side))}
-const smoothStep=t=>t*t*(3-2*t);
+
 function approachPose(s,q){
  const f=flight,dock=s.kind==='dock',movingTime=s.duration-(s.launchDelay||0)-(s.orbitClimb?.duration||0);
  if(s.orbitClimb){
@@ -765,9 +765,19 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  // showHUD populates the instruments as it mounts them. Select the
  // berth before that pass so there is no intermediate target or redraw.
  focusId=port.id;hudClock=0;
- if(!ui.classList.contains('flight'))showHUD();
- else updateHUD();
- ui.classList.add('approaching');
+ // A launch can start on a click or on the last queue tick. Size the
+ // two canvases without laying out the external HUD first. Mount the
+ // controls on the glass and restore them before the browser paints.
+ const display=ui.style.display;
+ if(!dock)ui.style.display='none';
+ try{
+  if(!ui.classList.contains('flight'))showHUD();
+  else updateHUD();
+  ui.classList.add('approaching');
+  if(!dock)renderBerthView(f.sequence,0);
+ }finally{
+  if(!dock)ui.style.display=display;
+ }
 }
 function startLaunchSeat(elapsed){
  delete flight.launchFeed;

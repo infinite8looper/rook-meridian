@@ -557,3 +557,31 @@ test('the apron prepares the hidden station hull once without drawing it',()=>{
  run('stageDepartureHull(port,space);stageDepartureHull(port,space)');
  assert.ok(run("built.length===1&&built[0]==='s'+port.model&&space.cache.get(built[0])===Models.station(port.model)"));
 });
+
+test('direct clearance paints the outward cockpit once before revealing the mounted controls',()=>{
+ const {run}=game();
+ run(`
+ arrive('Colorado');
+ const hub=laneRoutePort('Pueblo Station');
+ p.port=hub.name;mode='station';portCorridorBusy=()=>false;
+ ui.style.display='grid';
+ const trace=[],beforeClock=worldClock;
+ showHUD=()=>trace.push(['hud',ui.style.display]);
+ renderWorld=camera=>trace.push(['world',ui.style.display,V.dot(camera.basis[2],berthFrame(hub).axis)]);
+ resizeOverlay=overlayFlight=()=>{};
+ stationTransition('launch',hub,finishLaunch);
+ `);
+ assert.equal(run('trace.length'),2);
+ assert.equal(run('trace[0].join()'),'hud,none');
+ assert.equal(run('trace[1].slice(0,2).join()'),'world,none');
+ assert.ok(run('trace[1][2]>.999'));
+ assert.equal(run('ui.style.display'),'grid');
+ assert.ok(run('flight.sequence.t===0&&worldClock===beforeClock'));
+});
+
+test('the review renderer accepts only local cloud maps through the launch window',()=>{
+ const {run}=game();
+ run("arrive('Kepler');renderer.card('art/aster-cloud-core.webp')");
+ assert.throws(()=>run("renderer.card('art/object-rock0.webp')"),/Unexpected world billboard/);
+ assert.throws(()=>run("renderer.card('veil19-cloud/foreign/core')"),/Unexpected world billboard/);
+});

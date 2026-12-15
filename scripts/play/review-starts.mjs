@@ -20,6 +20,77 @@ export function reviewDrawPhase(){
  return dockVista?(flight.portRequest?.kind==='launch'?'queue':'bay'):null;
 }
 
+// Separate first-time DOM work from the rail. Only the private mount
+// diagnostic forces style and layout, after the finished frame. Never
+// compare its total with a normal launch without accounting for that read.
+export function reviewMountProfile(now){
+ let active=false,started,done=false,actionAt;
+ const rows=[];
+ // Count only a launch released inside the action itself. Queue time
+ // is intentional and an idle gallery can be up to one redraw old.
+ const action=doAction;
+ doAction=function(name,...args){
+  if(done||name!=='launch'||actionAt!=null)return action.call(this,name,...args);
+  actionAt=now();
+  try{return action.call(this,name,...args)}finally{actionAt=undefined}
+ };
+ function record(name,fn){
+  return function(...args){
+   if(!active)return fn.apply(this,args);
+   const start=now(),result=fn.apply(this,args);
+   rows.push([name,now()-start]);
+   return result;
+  };
+ }
+ const mount=showHUD;
+ showHUD=function(...args){
+  if(!done&&flight.sequence?.kind==='launch'&&flight.sequence.surfaceAge==null){
+   active=true;started=now();
+  }
+  const result=mount.apply(this,args);
+  if(active)rows.push(['Mount HUD',now()-started]);
+  return result;
+ };
+ setBackdrop=record('Backdrop',setBackdrop);
+ maneuverStrip=record('Strip markup',maneuverStrip);
+ updateHUD=record('Update HUD',updateHUD);
+ updateManeuverStrip=record('Strip',updateManeuverStrip);
+ updateTargetPanel=record('Target',updateTargetPanel);
+ updateFlightPanelControls=record('Panel keys',updateFlightPanelControls);
+ updateWeaponHUD=record('Equipment',updateWeaponHUD);
+ updateFlightConsole=record('Console keys',updateFlightConsole);
+ const proto=SpaceRenderer.prototype;
+ chaseCam=record('Camera',chaseCam);
+ proto.resize=record('Scene size',proto.resize);
+ renderWorld=record('World',renderWorld);
+ resizeOverlay=record('Overlay size',resizeOverlay);
+ installDeck=record('Panel markup',installDeck);
+ cockpitHardware=record('Switches',cockpitHardware);
+ cockpitConsole=record('Console',cockpitConsole);
+ drawDeckDisplays=record('Panels',drawDeckDisplays);
+ overlayFlight=record('Instruments',overlayFlight);
+ const rail=renderBerthView;
+ renderBerthView=function(...args){
+  if(!active)return rail.apply(this,args);
+  const start=now(),result=rail.apply(this,args);
+  const painted=now(),direct=actionAt;
+  rows.push(['Rail',painted-start],['First view',painted-started]);
+  if(direct!=null)rows.push(['Action to draw',painted-direct]);
+  queueMicrotask(()=>{
+   const style=now();
+   getComputedStyle(ui).display;
+   const layout=now();
+   ui.getBoundingClientRect();
+   const ready=now();
+   rows.push(['Pending style',layout-style],['Pending layout',ready-layout]);
+   if(direct!=null)rows.push(['Action through layout',ready-direct]);
+  });
+  active=false;done=true;
+  return result;
+ };
+ return ()=>rows.filter(([,ms])=>ms>=.15).map(([name,ms])=>'\n'+name+' '+ms.toFixed(2)+' ms').join('');
+}
+
 // Optional, local-only timings for the first seconds after a pilot loads.
 // A parent draw includes its children. Never add the readings together.
 export function reviewDepartureProfile(now){
@@ -240,11 +311,14 @@ export async function reviewStarts(directory,examples){
      menu.remove();
      const before=performance.now();
      doAction('slot:'+pilot.slot);
+     const options=new URLSearchParams(location.search),now=()=>performance.now();
+     const timed=options.get('timing')==='1';
+     // An empty berth can release the ship synchronously from a review action.
+     const mount=timed&&options.get('profile')==='mount'?(${reviewMountProfile})(now):null;
      if(action)for(const step of [action].flat())doAction(step);
-     const options=new URLSearchParams(location.search);
-     if(options.get('timing')==='1'){
-      const setup=performance.now()-before,now=()=>performance.now();
-      const profile=options.get('profile')==='1'?(${reviewDepartureProfile})(now):null;
+     if(timed){
+      const setup=performance.now()-before;
+      const profile=mount||(options.get('profile')==='1'?(${reviewDepartureProfile})(now):null);
       (${reviewFrameMeter})(renderer,document,requestAnimationFrame,${reviewDrawPhase},
        {now,setup,profile});
      }

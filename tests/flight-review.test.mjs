@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {writeFlightReview} from '../scripts/play/flight-review.mjs';
 import {createHash} from 'node:crypto';
-import {reviewStarts,reviewFrameMeter,reviewDrawPhase,reviewDepartureProfile} from '../scripts/play/review-starts.mjs';
+import {reviewStarts,reviewFrameMeter,reviewDrawPhase,reviewDepartureProfile,reviewMountProfile} from '../scripts/play/review-starts.mjs';
 import vm from 'node:vm';
 import {builtGameFingerprint} from '../scripts/previews/build-fingerprint.mjs';
 
@@ -245,4 +245,30 @@ test('comparison registers a cropped portrait camera before magnifying the refer
   assert.equal(html.match(/object-position:/g).length,1);
   camera.focusX=NaN;
   assert.throws(()=>writeFlightReview(dir,frames,'Port',view),/Invalid reference camera/);
+});
+
+test('mount diagnostics separate the first draw from pending layout, once per replay',()=>{
+ let clock=0,after;
+ const stamps=[];
+ const scene={flight:{},ui:{getBoundingClientRect(){stamps.push('layout');clock+=2}},
+  doAction(){clock+=4;scene.showHUD();return scene.renderBerthView()},
+  getComputedStyle(){stamps.push('style');clock++;return {display:'grid'}},
+  SpaceRenderer:class{},queueMicrotask(fn){after=fn},
+  showHUD(){clock+=3},renderBerthView(){scene.renderWorld();return 42},renderWorld(){clock+=5}};
+ for(const name of ['setBackdrop','maneuverStrip','updateHUD','updateManeuverStrip','updateTargetPanel',
+  'updateFlightPanelControls','updateWeaponHUD','updateFlightConsole','chaseCam','resizeOverlay',
+  'installDeck','cockpitHardware','cockpitConsole','drawDeckDisplays','overlayFlight'])scene[name]=()=>{};
+ const report=vm.runInNewContext('('+reviewMountProfile+')',scene)(()=>clock);
+ scene.doAction('launch');
+ assert.equal(report(),'');
+ scene.flight.sequence={kind:'launch'};
+ assert.equal(scene.doAction('launch'),42);
+ assert.equal(report(),'\nMount HUD 3.00 ms\nWorld 5.00 ms\nRail 5.00 ms\nFirst view 8.00 ms\nAction to draw 12.00 ms');
+ assert.deepEqual(stamps,[]);
+ after();
+ assert.deepEqual(stamps,['style','layout']);
+ const complete=report();
+ assert.ok(complete.endsWith('\nPending style 1.00 ms\nPending layout 2.00 ms\nAction through layout 15.00 ms'));
+ scene.showHUD();scene.renderBerthView();
+ assert.equal(report(),complete);
 });

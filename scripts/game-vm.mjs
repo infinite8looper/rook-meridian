@@ -12,6 +12,14 @@ import {fileURLToPath} from 'node:url';
 
 // GAME_ROOT points the loader at another checkout (for before/after comparisons).
 const root=process.env.GAME_ROOT?path.resolve(process.env.GAME_ROOT):path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+// Inserted into both pilot VMs, where the active system owns the set
+// of cloud maps. The first view through a launch door can see them.
+export function cloudCard(path){
+ if(!hazardZones.some(zone=>zone.banks&&['0','1','2','3','core'].some(i=>
+  path===(zone.bankArt?zone.bankArt+i:'art/aster-cloud-'+i+'.webp'))))
+  throw Error('Unexpected world billboard '+path);
+}
+
 let gameScripts=null;
 function scripts(){
  if(gameScripts)return gameScripts;
@@ -33,7 +41,7 @@ export function game(){
  run(`AudioDeck={setSystem(){},speak(){},cue(){},stopVoice(){},playConversation(){},stopConversation(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false}};
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};save=()=>{};
  p=newPilot('free');spawnLocal();enterFlight();
- renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card(){throw Error('World billboard used')},finish(){}};`);
+ renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card:${cloudCard},finish(){}};`);
  run.context=context;
  return run;
 }
