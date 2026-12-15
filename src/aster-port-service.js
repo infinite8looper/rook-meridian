@@ -61,11 +61,35 @@ function asterViewingPosition(e){
  return {point:mountToWorld([v.viewSide*205,125,-40],b.exit,b.basis,1),sight:V.mix(b.inside,b.exit,.5),up:b.basis[1]};
 }
 function approachAsterFix(e,point,dt){
- const gap=dist(e.pos,point);if(gap<.1)return true;
+ const gap=dist(e.pos,point);
+ if(gap<.12&&V.len(e.vel)<1){e.pos=point.slice();e.vel=[0,0,0];return true}
  const dir=V.unit(V.sub(point,e.pos)),detour=npcSceneryDetour(e,null,dir,gap);
- const launch=e.asterVisit?.phase==='rally'?V.len(e.vel)+dt*28:160;
- const speed=Math.min(launch,160,Math.max(18,gap*.7),Math.sqrt(24*gap));
- return steerPatrol(e,detour?V.add(e.pos,V.mul(detour,160)):point,speed,dt)&&!detour;
+ const speed=Math.min(160,Math.sqrt(24*gap),gap*1.6);
+ e.vel=V.mix(e.vel,V.mul(detour||dir,speed),1-Math.exp(-dt*3.2));
+ e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ alignWingSlot(e,dt,gap,lookAt(e.pos,point).basis);
+ return false;
+}
+// The smaller ships need to come around the ends of the two upper
+// freight rails. Use the same clearance curve on the way back up.
+function asterApronPath(e,b,from,end){
+ const delta=V.sub(end,from),length=V.len(delta);
+ const side=V.dot(V.sub(e.asterVisit.phase==='outer'?from:end,b.exit),b.basis[0]);
+ const bow=e.mooring?0:Math.min(160,length*.31);
+ const bend=V.mul(b.basis[0],side<0?-bow:bow);
+ return {from:from.slice(),end,delta,bend,age:0,duration:Math.max(2,1.9*Math.hypot(length,2*bow)/160)};
+}
+function flyAsterApron(e,v,dt){
+ const path=v.transfer;
+ path.age+=dt;
+ const t=Math.min(path.age/path.duration,1);
+ const q=t*t*t*(10+t*(-15+6*t)),dq=30*t*t*(1-t)*(1-t)/path.duration;
+ e.pos=V.add(V.mix(path.from,path.end,q),V.mul(path.bend,4*q*(1-q)));
+ const tangent=V.add(path.delta,V.mul(path.bend,4-8*q));
+ e.vel=V.mul(tangent,dq);
+ alignWingSlot(e,dt,0,lookAt([0,0,0],tangent).basis);
+ if(t<1)return false;
+ delete v.transfer;return true;
 }
 // Keep the manoeuvre with the berth ticket across a save. At the outer
 // marker the whole ship can turn without swinging its tail into the lock.
@@ -113,7 +137,9 @@ function flyAsterPortVisit(e,dt){
   return;
  }
  if(v.phase==='inbound'||v.phase==='rally'){
-  if(!approachAsterFix(e,asterPortHolding(port,e),dt))return;
+  // A pilot saved before clearance curves may already be on the return leg.
+  const arrived=v.transfer?flyAsterApron(e,v,dt):approachAsterFix(e,asterPortHolding(port,e),dt);
+  if(!arrived)return;
   e.vel=[0,0,0];
   if(v.phase==='rally'){v.phase='ready';return}
   v.phase='queue';v.ticket=p.asterTraffic.portTicket=(p.asterTraffic.portTicket||0)+1;
@@ -124,7 +150,10 @@ function flyAsterPortVisit(e,dt){
  }
  const b=asterDockFrame(port,v.slot,e);
  if(v.phase==='outer'){
-  if(!approachAsterFix(e,b.exit,dt))return;
+  if(dist(e.pos,b.exit)>.01||v.transfer){
+   v.transfer??=asterApronPath(e,b,e.pos,b.exit);
+   if(!flyAsterApron(e,v,dt))return;
+  }
   if(flight.auto===e.id&&flight.autoMode==='formation'){
    manualFlight();flight.throttle=0;notify('Formation leader docking · hold clear');
   }
@@ -151,8 +180,10 @@ function flyAsterPortVisit(e,dt){
   }
   v.phase='service';v.time=6;e.docked=v.slot<'E';return;
  }
- if(!asterBerthTurn(e,v,lookAt(e.pos,asterPortHolding(port,e)).basis,dt))return;
- delete v.slot;v.phase='rally';
+ const path=v.departure??=asterApronPath(e,b,e.pos,asterPortHolding(port,e));
+ const out=V.add(path.delta,V.mul(path.bend,4));
+ if(!asterBerthTurn(e,v,lookAt([0,0,0],out).basis,dt))return;
+ delete v.slot;delete v.departure;v.phase='rally';v.transfer=path;
 }
 function spawnAsterPortArrival(state,roles,fleet,double,outbound,port){
  const ring=asterLaneEnd(!outbound,false),axis=V.unit(V.sub(port.pos,ring.pos));

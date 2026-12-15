@@ -71,10 +71,11 @@ test('a long transport enters the window from the side and clears the door at di
  const samples=[];
  for(const x of [hull.lo[0],0,hull.hi[0]])for(const y of [hull.lo[1],0,hull.hi[1]])
  for(const z of [hull.lo[2],0,hull.hi[2]])samples.push({pt:[x,y,z]});
- let clearance=Infinity,turn=0,accel=0,pixelStep=0,span=0,firstFrame=null;
+ let jetStart=null,clearance=Infinity,turn=0,accel=0,pixelStep=0,span=0,firstFrame=null;
  for(let i=0;i<270;i++){
-  const yaw=lead.yaw,vel=lead.vel.slice();
+  const yaw=lead.yaw,vel=lead.vel.slice(),cleared=!lead.npcPort;
   watch();
+  if(cleared&&jetStart===null)jetStart=dist(lead.vel,vel);
   const basis=V.basis(lead.yaw,lead.pitch,lead.roll),focal=540/lens;
   let left=Infinity,right=-Infinity;
   for(const sample of samples){
@@ -100,6 +101,7 @@ test('a long transport enters the window from the side and clears the door at di
  assert.ok(run('firstFrame>=30&&firstFrame<120&&span>560&&span<750&&pixelStep<12'),
   run('JSON.stringify({firstFrame,span,pixelStep})'));
  assert.ok(run('turn')<.05);
+ assert.ok(run('jetStart>0&&jetStart<.1'));
  assert.ok(run('accel')<3);
  run(`
  for(let i=0;i<450&&!lead.musterTime;i++){
@@ -193,6 +195,23 @@ test('a transport reversing its turn carries angular momentum and eases through 
   // Ramp from rest once and cross the entire range on reversal.
   const residual=1.5*.82**2/2.8;
   assert.ok(Math.abs(result[2]-residual)<.002&&result[3]<-.8);
+ }
+});
+
+test('a long hull changes elevation smoothly while turning across the window',()=>{
+ const run=departures();
+ for(const hz of [30,60,120]){
+  assert.ok(run(`(()=>{
+   const dt=1/${hz},ship={r:59};
+   let previous=0,peak=0;
+   for(let i=0;i<2*${hz};i++){
+    berthHelm(ship,1,dt);
+    const turn=berthHelm(ship,i<${hz}?1:-1,dt,true);
+    peak=Math.max(peak,Math.abs(turn-previous)/(dt*dt));previous=turn;
+   }
+   const saved=npcDriveSnapshot(ship);
+   return peak<=2.801&&saved.berthPitchRate<-.8&&saved.berthYawRate>.8;
+  })()`));
  }
 });
 

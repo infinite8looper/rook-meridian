@@ -1537,7 +1537,7 @@ function updateFlight(dt){
  const liftSlot=f.autoMode==='formation'&&auto.evacTransport;
  const testSlot=f.autoMode==='formation'&&auto.fennPilot;
  const relaySlot=f.autoMode==='formation'&&auto.witnessRole==='lighter'&&witnessAssignment()?.witness?.surveyed;
- const deliverySlot=f.autoMode==='formation'&&(auto.deliveryPort||worksCarrier(auto)||auto.asterLeg==='gate-entry'&&auto.asterDestination==='freeport');
+ const deliverySlot=f.autoMode==='formation'&&(auto.deliveryPort||worksCarrier(auto)||auto.asterTrade&&['gate-entry','gate','cross','north','south'].includes(auto.asterLeg));
  const packetSlot=f.autoMode==='formation'&&!!auto.walkerPacket;
  const leadSlot=packetSlot||liftSlot||testSlot||relaySlot||deliverySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);

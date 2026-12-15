@@ -100,6 +100,7 @@ function asterPlayerSeat(e){
  // On the receiving side even a double transport files aft. Leave
  // enough room off the lead hull to accelerate together under cruise.
  if(e.deliveryPort)return [55,-40,-80];
+ if(e.asterTrade==='transport'&&['cross','gate','gate-entry'].includes(e.asterLeg))return [28,16,-88];
  if(e.asterCobalt||e.asterHacker||e.asterTrade==='naval'||e.faction==='Zoners')return [0,-50,-105];
  return e.asterDouble?[26,50,-13]:[55,-40,-80];
 }
@@ -245,47 +246,155 @@ function asterTradeGate(e){
  if(e.chairRun&&e.backhaul)return laneRoutePort('gate:New York');
  return laneRoutePort(e.backhaul?'gate:'+(e.exchangeGate||'Kepler'):e.deliveryPort||(e.asterOutbound?'gate:Colorado':'gate:Shikoku'));
 }
+// Regional patrols can ask for the same bore in reverse while the rear
+// half of a freight train is still under power. Hold off the lane plane
+// until the last hull clears, keeping the original route for re-entry.
+function asterLaneHoldingPoint(e,entry){
+ if(!entry.gridRings||dist(e.pos,entry.pos)>1450)return;
+ const busy=flightActors().some(q=>q!==e&&q.asterTrade&&!q.dead&&!q.docked&&
+  (q.npcLane?.exit===entry.id||!q.npcLane&&dist(q.pos,entry.pos)<420&&
+    ['cross','gate','north','south','port-inbound'].includes(q.asterLeg)));
+ if(!busy)return;
+ const index=e.regionalSlot??e.id;
+ const y=e.pos[1]<entry.pos[1]?-1:1;
+ const pos=V.add(entry.pos,[(index%3-1)*120,y*(260+Math.floor(index%12/3)*65),0]);
+ return {pos,offLane:true,escortCheckpoint:true};
+}
+
+// A ship released early may still be coasting through the next bore.
+// A trailing train must not accelerate through it when a relay reopens.
+function asterLaneOccupied(e,end,axis,limit=Infinity){
+ const length=Math.min(limit,V.dot(V.sub(end.pos,e.pos),axis));
+ for(const other of flightActors()){
+  if(other===e||!other.asterTrade||other.npcLane||other.dead||other.docked||
+     other.asterLeg!==e.asterLeg||other.asterOutbound!==e.asterOutbound)continue;
+  const delta=V.sub(other.pos,e.pos),ahead=V.dot(delta,axis);
+  if(ahead>0&&ahead<length&&V.len(V.cross(delta,axis))<trafficClearance(other)+trafficClearance(e)+18)return true;
+ }
+ return false;
+}
+
+// A loss of lane power sheds the field over a short braking stroke.
+// Reserve clearance for a crossing pilot, including their closing speed.
+function releaseAsterTrain(e,dt){
+ const {axis}=e.npcLane,from=e.pos.slice(),startVelocity=e.vel.slice(),speed=V.len(startVelocity);
+ releaseNpcLane(e);
+ const clear=dist(from,flight.pos)-vesselReach(e)-pilotModelRadius()-8;
+ const duration=Math.min(.15,Math.max(0,clear)/(speed+V.len(flight.vel)+90));
+ if(duration>0&&speed>160){
+  const finishVelocity=e.vel,end=V.add(from,V.mul(V.add(startVelocity,finishVelocity),duration/2));
+  e.asterBrake={from,end,startVelocity,finishVelocity,age:0,duration};
+  coastAsterTrain(e,dt);
+ }else if(clear>90*dt)e.pos=V.add(from,V.mul(axis,90*dt));
+ return true;
+}
+function coastAsterTrain(e,dt){
+ const s=e.asterBrake;
+ s.age+=dt;
+ Object.assign(e,playerLanePose(s,s.age));
+ if(s.age>=s.duration){
+  e.pos=V.add(e.pos,V.mul(e.vel,s.age-s.duration));
+  delete e.asterBrake;
+ }
+}
+
+// The same narrow ring receives whole trains and single fighters. Stay in
+// file across the short interchange instead of reforming abreast and then
+// steering every escort back into the transport's path.
+function approachAsterRing(e,target,dt,allowCruise=true){
+ const delta=V.sub(target.pos,e.pos),gap=V.len(delta),dir=V.unit(delta);
+ const avoid=npcSceneryDetour(e,target,dir,gap);
+ advanceNpcCruise(e,dt,allowCruise&&!avoid&&gap>650);
+ let pace=e.cruise?565:90;
+ for(const other of flightActors()){
+  if(!other.asterTrade||other===e||other.dead||other.docked||other.fleeing||other.asterGroup!==e.asterGroup)continue;
+  if(other.npcLane||other.asterLeg!==e.asterLeg)continue;
+  const left=dist(other.pos,target.pos);
+  if(left>gap||left===gap&&other.asterSlot>e.asterSlot)continue;
+  // Cap closing speed as the file slows, including ships approaching
+  // from different angles. A transport needs the length of both hulls
+  // and a little more than a second between couplings.
+  const spacing=Math.max(108,trafficClearance(e)+trafficClearance(other)+12);
+  if(gap-left>spacing+600)continue;
+  const inbound=V.dot(other.vel,V.unit(V.sub(target.pos,other.pos)));
+  pace=Math.min(pace,Math.max(0,inbound+(gap-left-spacing)*1.2));
+ }
+ // When a pilot blocks a relay the train releases upstream. Steer
+ // around the pilot before committing to another ring.
+ let direction=avoid||dir;
+ if(!transit&&!warp&&mode==='flight'&&flight.auto!==e.id&&dist(flight.pos,e.pos)<1200){
+  const traffic=trafficConflict(flight,e,dir,Math.max(90,pace),gap);
+  if(traffic?.center){
+   const right=V.unit(V.cross([0,1,0],dir));
+   const side=V.dot(right,V.sub(traffic.center,e.pos))>0?-1:1;
+   direction=V.unit(V.add(dir,V.mul(right,side*.75)));
+  }
+ }
+ // Gate traffic can turn back across a departing train after yielding
+ // to the pilot. Pass above or below its track without cutting across
+ // the adjacent file. The roll-off keeps thrust continuous at clearance.
+ if(target.kind==='gate'&&gap<1600&&pace>1){
+  let nearest=null;
+  for(const other of flightActors()){
+   if(!isFlightVessel(other)||other.asterGroup===e.asterGroup||dist(e.pos,other.pos)>900)continue;
+   const risk=trafficConflict(other,e,dir,pace,gap,false,28);
+   if(risk&&(!nearest||risk.time<nearest.time))nearest=risk;
+  }
+  if(nearest){
+   const up=V.unit(V.cross(dir,V.cross([0,1,0],dir)));
+   const side=V.dot(up,V.sub(nearest.center,e.pos))>1?-1:1;
+   direction=V.unit(V.add(direction,V.mul(up,side*1.4*smoothStep(clamp(2-nearest.time,0,1)))));
+  }
+ }
+ e.vel=V.mix(e.vel,V.mul(direction,pace),1-Math.exp(-dt*3.2));
+ e.pos=V.add(e.pos,V.mul(e.vel,dt));
+ alignWingSlot(e,dt,gap,lookAt(e.pos,target.pos).basis);
+}
+
+function enterAsterLane(e,entry,exit,dt){
+ if(asterLaneOccupied(e,exit,V.unit(V.sub(exit.pos,entry.pos)))||!startNpcLane(e,entry,exit))return false;
+ // The pilot has already moved. Advance the haul and start its
+ // formation clock at the offset actually reached on this tick.
+ updateNpcLane(e,dt);
+ if(transit?.formation===e.id&&e.npcLane){
+  transit.age=transit.startAge=e.npcLane.age;
+  transit.offset=V.sub(flight.pos,e.pos);
+ }
+ return true;
+}
 function flyAsterTrade(e,dt){
+ if(e.asterBrake){coastAsterTrain(e,dt);return}
  if(e.deliveryPort){flyAsterDelivery(e,dt);return}
  if(e.asterLeg==='port-inbound'){flyAsterPortVisit(e,dt);return}
  if(e.asterLeg==='gate-entry'){flyAsterGateEntry(e,dt);return}
  if(e.asterLeg==='hole-trade'){flyAsterHoleTrade(e,dt);return}
  if(e.asterLeg==='guard'||e.asterLeg==='gate-guard'||e.asterLeg==='hole-guard'){flyAsterGuard(e,dt);return}
- const gate=asterTradeGate(e),south=e.asterLeg==='south',cross=e.asterLeg==='cross';
- const gateward=south===e.asterOutbound,end=cross?asterLaneEnd(e.asterOutbound,true):asterLaneEnd(south,gateward);
- let target=gate;
- if(south||e.asterLeg==='north'){
+ if(e.asterLeg==='cross'){
+  const target=asterLaneEnd(e.asterOutbound,false);
+  if(dist(e.pos,target.pos)>=22){approachAsterRing(e,target,dt);return}
+  e.asterLeg=e.asterOutbound?'south':'north';
+  if(enterAsterLane(e,target,asterLaneEnd(e.asterOutbound,true),dt))return;
+ }
+ if(e.asterLeg==='south'||e.asterLeg==='north'){
+  const south=e.asterLeg==='south',gateward=south===e.asterOutbound,end=asterLaneEnd(south,gateward);
   if(dist(e.pos,end.pos)<110){
    e.asterLeg=gateward?'gate':e.asterDestination==='freeport'?'port-inbound':'cross';
-   return;
+   // No elapsed time has been spent on the old course this tick.
+   flyAsterTrade(e,dt);return;
   }
   // A disabled ring released this ship early. Continue to the next healthy
   // ring in the same direction, or finish off-lane if there is none left.
   const ids=end.gridRings,axis=V.unit(V.sub(end.pos,getE(end.mate).pos));
-  target=ids.map(getE).filter(r=>V.dot(V.sub(r.pos,e.pos),axis)>-12&&!laneOffline(r))
+  const blocked=r=>!transit&&mode==='flight'&&flight.auto!==e.id&&
+   segmentGap(r.pos,V.add(r.pos,V.mul(axis,180)),flight.pos)<vesselReach(e)+pilotModelRadius()+12;
+  const target=asterLaneOccupied(e,end,axis)?end:ids.map(getE).filter(r=>V.dot(V.sub(r.pos,e.pos),axis)>-12&&!laneOffline(r)&&!blocked(r))
    .sort((a,b)=>dist(a.pos,e.pos)-dist(b.pos,e.pos))[0]||end;
-  if(target!==end&&dist(e.pos,target.pos)<22&&startNpcLane(e,target,end))return;
- }else if(cross){
-  target=asterLaneEnd(e.asterOutbound,false);
-  if(dist(e.pos,target.pos)<22){
-   e.asterLeg=e.asterOutbound?'south':'north';
-   if(!laneOffline(target))startNpcLane(e,target,end);
-   return;
-  }
- }else if(dist(e.pos,gate.pos)<22){
-  departAsterFreight(e,gate);return;
+  if(target!==end&&dist(e.pos,target.pos)<22&&enterAsterLane(e,target,end,dt))return;
+  approachAsterRing(e,target,dt);return;
  }
- const distance=dist(e.pos,target.pos),leader=asterTradeLeader(e);
- let point=target.pos;
- if((cross||e.asterLeg==='gate'||e.faction==='Zoners')&&leader!==e&&leader?.asterLeg===e.asterLeg&&!leader.npcLane&&distance>400&&dist(leader.pos,point)>380){
-  point=mountToWorld(asterWingSeat(e),leader.pos,V.basis(leader.yaw,leader.pitch,leader.roll),1);
- }
- const direction=V.unit(V.sub(point,e.pos));
- const avoid=npcSceneryDetour(e,target,direction,dist(e.pos,point));
- const course=avoid?V.add(e.pos,V.mul(avoid,160)):point;
- advanceNpcCruise(e,dt,!avoid&&distance>650);
- const speed=e.cruise?565:90;
- steerPatrol(e,course,point===target.pos?speed:Math.min(speed*1.2,V.len(leader.vel)+dist(e.pos,point)*.8),dt);
+ const gate=asterTradeGate(e);
+ if(dist(e.pos,gate.pos)<22){departAsterFreight(e,gate);return}
+ approachAsterRing(e,gate,dt);
 }
 function saveAsterTrade(){
  saveAsterDelivery();
@@ -304,10 +413,13 @@ function saveAsterTrade(){
  }else delete state.playerRide;
  state.follow=followed?.asterTrade?[followed.asterGroup,followed.asterSlot]:null;
  state.coupled=!!(state.follow&&transit?.formation);
+ // A manual-drive record excludes autopilot. Between rings, a lost
+ // charge can leave the pilot hundreds of metres behind the same ship.
+ state.formationDrive=state.follow&&!transit?pilotDriveRecord():null;
  state.ships=world.filter(e=>e.asterTrade&&!e.dead).map(e=>{
   const lane=e.npcLane;
   return {...combatShipSnapshot(e),fleet:asterCarriers.indexOf(e.faction),role:e.asterTrade,slot:e.asterSlot,group:e.asterGroup,double:e.asterDouble,outbound:e.asterOutbound,
-   asterReceiptDue:e.asterReceiptDue,slotWait:e.slotWait,
+   asterReceiptDue:e.asterReceiptDue,slotWait:e.slotWait,asterBrake:e.asterBrake,
    asterGate:e.asterGate,asterLeg:e.asterLeg,asterDestination:e.asterDestination,asterHackerGood:e.asterHackerGood,cobaltGood:e.cobaltGood,harborBay:e.harborBay,cobaltBerth:e.npcPort&&getE(e.npcPort.port)?.name==='Nome Base'?savedNpcBerth(e):undefined,asterVisit:e.asterVisit?{...e.asterVisit}:undefined,guardLeg:e.guardLeg,cargo:{...npcCargo(e)},cargoAge:e.cargoAge,retaliating:e.retaliating,aggressed:e.aggressed,fleeing:e.fleeing,asterRetreatBearing:e.asterRetreatBearing,maxShield:e.maxShield,cruise:e.cruise,missileStock:e.missileStock,mineStock:e.mineStock,mineDelay:e.mineDelay,
    npcLane:lane?{...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))}:null};
  });
@@ -370,7 +482,10 @@ function resumeAsterFormation(){
    flight.vel=ride.velocity.slice();flight.speed=V.len(flight.vel);flight.boost=transit.age>0;
   }
  }
- else {flight.auto=e.id;flight.autoMode='formation';focusId=e.id}
+ else {
+  if(s.formationDrive)restoreManualDrive(s.formationDrive);
+  flight.auto=e.id;flight.autoMode='formation';focusId=e.id;
+ }
 }
 
 // Keep a file of the ships that actually crossed while the player held a
@@ -434,7 +549,7 @@ function asterAssemblySeat(e){
  }
  return [(e.asterSlot%2?-1:1)*(250+210*e.musterRow),110+130*e.asterSlot,340];
 }
-function steerToAssembly(e,fix,gap,dt){
+function steerToAssembly(e,fix,gap,dt,exit){
  // Leave the rail at its actual 35 m/s exit velocity. Blend toward
  // the lateral course and turn the hull with the velocity vector.
  const before=e.vel||[0,0,0],course=V.unit(V.sub(fix,e.pos));
@@ -442,8 +557,11 @@ function steerToAssembly(e,fix,gap,dt){
  // Brake along the final straight. v² / 2d brings the ship to rest
  // exactly at its assigned position, even at short frame intervals.
  const brake=speed*speed/(2*gap);
+ // Feed in the side jets over the first twelve metres past the rail.
+ // Use the midpoint of the step so a reload at the lip also moves.
+ const thrust=smoothStep(clamp((dist(e.pos,exit)+Math.max(speed,35)*dt*.5)/12,0,1));
  const after=brake>=45?V.mul(course,Math.max(0,speed-brake*dt)):
-  V.mix(before,V.mul(course,75),1-Math.exp(-dt*2.4));
+  V.mix(before,V.mul(course,75),1-Math.exp(-dt*2.4*thrust));
  const move=V.mul(V.add(before,after),dt*.5);
  e.pos=V.len(move)>gap?fix:V.add(e.pos,move);
  e.vel=after;
@@ -460,7 +578,7 @@ function musterAsterReturn(e,dt){
  const fix=mountToWorld(seat,b.exit,b.basis,1);
  const gap=dist(e.pos,fix);
  if(gap>.05){
-  steerToAssembly(e,fix,gap,dt);
+  steerToAssembly(e,fix,gap,dt,b.exit);
   return true;
  }
  e.vel=[0,0,0];e.musterTime=(e.musterTime||0)+dt;
@@ -468,7 +586,7 @@ function musterAsterReturn(e,dt){
  if(e.chairRun&&e.musterTime>=6&&!clearChairMuster(e,port))return true;
  const members=world.filter(q=>q.deliveryPort===e.deliveryPort&&q.asterGroup===e.asterGroup&&!q.dead&&!q.formedUp);
  if(e.musterTime>55||members.every(q=>q.musterTime>=6))for(const member of members){
-  if(member.musterTime)member.formedUp=true;
+  if(member.musterTime){member.formedUp=true;member.wingRelease=0}
  }
  return true;
 }
@@ -494,11 +612,15 @@ function enterAsterReturnGate(e,gate,dt,depart=departAsterFreight){
 function followAsterFile(e,lead,dt){
  // Leave the pilot a clear starboard berth as the file turns into a ring.
  const slot=e.asterSlot;
- followWingSlot(e,dt,[slot%2?-94:94,25,-155*slot],lead);
+ // A waiting escort has no angular momentum. Ease both the jets and
+ // the helm into the moving slot as the leader leaves the station.
+ const power=e.wingRelease==null?1:smoothStep(clamp((e.wingRelease+dt*.5)/.65,0,1));
+ followWingSlot(e,dt,[slot%2?-94:94,25,-155*slot],lead,null,180,power);
  e.cruise=lead.cruise;e.cruiseCharge=lead.cruiseCharge;
 }
 function flyAsterDelivery(e,dt){
  if(musterAsterReturn(e,dt))return;
+ if(e.wingRelease!=null&&(e.wingRelease+=dt)>=.65)delete e.wingRelease;
  const lead=asterTradeLeader(e),port=asterTradeGate(e);
  if(e.backhaul&&(e.returnMouth||dist(e.pos,port.pos)<1100)){
   if(e.chairRun&&waitAtChairGate(e,port,dt))return;
@@ -597,7 +719,7 @@ function snapshotAsterCall(run,ships){
   .map(e=>({key:escortLaneKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
  run.ships=ships.map(e=>{
   const lane=e.npcLane;
-  return {...asterFreightRecord(e),group:e.asterGroup,berth:savedNpcBerth(e),backhaul:e.backhaul,musterRow:e.musterRow,musterTime:e.musterTime,formedUp:e.formedUp,returnMouth:e.returnMouth,
+  return {...asterFreightRecord(e),group:e.asterGroup,berth:savedNpcBerth(e),backhaul:e.backhaul,musterRow:e.musterRow,musterTime:e.musterTime,formedUp:e.formedUp,wingRelease:e.wingRelease,returnMouth:e.returnMouth,
    next:escortLaneKey(getE(e.routeLane)),used:(e.routeLaneUsed||[]).map(id=>escortLaneKey(getE(id))),
    lane:lane?{...lane,entry:escortLaneKey(getE(lane.entry)),exit:escortLaneKey(getE(lane.exit))}:null};
  });

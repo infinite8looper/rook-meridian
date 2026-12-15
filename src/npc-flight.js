@@ -121,10 +121,11 @@ function terminalTrafficSpeed(e,ports,pace,clearance=stationTrafficClearance(e,p
 // A change of right of way can flip the requested bearing in a single
 // frame. Slew the helm through neutral first. On a long hull a full-speed
 // reversal otherwise kicks the stern sideways by several metres.
-function berthHelm(e,error,dt){
+function berthHelm(e,error,dt,vertical=false){
+ const key=vertical?'berthPitchRate':'berthYawRate';
  const heavy=e.r>=30,rate=heavy?.82:1.3,acceleration=heavy?2.8:6;
- const target=clamp(error*3,-rate,rate),before=e.berthYawRate||0;
- const after=e.berthYawRate=before+clamp(target-before,-acceleration*dt,acceleration*dt);
+ const target=clamp(error*(vertical?2:3),-rate,rate),before=e[key]||0;
+ const after=e[key]=before+clamp(target-before,-acceleration*dt,acceleration*dt);
  return (before+after)*.5*dt;
 }
 function coastAtWaypoint(e,destination,dt){
@@ -159,6 +160,10 @@ function updateNpcRoute(e,dt,assignedPort=null){
  if(destination.planetRing&&e.harborDestination!==destination.id){nominatePlanetRing(destination,e);e.harborDestination=destination.id}
  if(destination.saffronTerminal&&e.harborDestination!==destination.id){assignSaffronBay(destination,e);e.harborDestination=destination.id}
  if(!entry&&!destination.offLane){entry=npcRouteLane(e,destination);if(entry)e.routeLane=entry.id;}
+ if(entry&&!assignedPort&&chartedAster()){
+  const wait=asterLaneHoldingPoint(e,entry);
+  if(wait){destination=wait;entry=null}
+ }
  const packetBerth=destination.planetRing||isGasRefinery(destination)||e.walkerPacket&&hasFixedBerth(destination);
  const orbitalEntry=!entry&&(packetBerth||destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
  const waypoint=entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
@@ -190,10 +195,11 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const yaw=Math.atan2(direction[0],direction[2]),pitch=Math.atan2(direction[1],Math.hypot(direction[0],direction[2])),error=normAngle(yaw-e.yaw);
  const stationGap=assignedPort?Infinity:stationTrafficClearance(e,ports);
  const nearPort=stationGap<950;
- if(!nearPort&&e.berthYawRate!=null)delete e.berthYawRate;
+ if(!nearPort&&e.berthYawRate!=null){delete e.berthYawRate;delete e.berthPitchRate}
  const turn=nearPort?berthHelm(e,error,dt):clamp(error,-dt*1.3,dt*1.3);
  e.yaw=normAngle(e.yaw+turn);
- e.pitch=(e.pitch||0)+(pitch-(e.pitch||0))*(1-Math.exp(-dt*2));
+ const rise=pitch-(e.pitch||0);
+ e.pitch=(e.pitch||0)+(nearPort?berthHelm(e,rise,dt,true):rise*(1-Math.exp(-dt*2)));
  const bank=nearPort?-e.berthYawRate*.25:clamp(-error*.3,-.5,.5);
  e.roll=(e.roll||0)+(bank-(e.roll||0))*(1-Math.exp(-dt*3));
  const slowTurn=obstacle&&!e.orbitalDetour;
@@ -243,7 +249,7 @@ function npcCruiseGoalKey(goal){
 }
 function npcDriveSnapshot(e){
  const drive={};
- for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseGoal','longCruiseLeg','berthYawRate']){
+ for(const key of ['fleeing','cruise','cruiseCharge','cruiseDisabled','cruiseGoal','longCruiseLeg','berthYawRate','berthPitchRate']){
   if(e[key]!==undefined)drive[key]=e[key];
  }
  return drive;
@@ -348,10 +354,12 @@ function updateNpcLane(e,dt){
   if(stepBeringCoast(e,lane,dt)){e.npcLane=null;if(e.hudsonOrder)e.hudsonOrder.lane=false}
   return true;
  }
- if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos))return releaseNpcLane(e);
+ const freight=e.asterTrade&&(e.asterLeg==='south'||e.asterLeg==='north');
+ if(!entry||!exit||laneOffline(entry)||foundryJammedAhead(entry,lane.axis,e.pos)||
+    freight&&asterLaneOccupied(e,exit,lane.axis,2500*(.35+dt)+160))return freight?releaseAsterTrain(e,dt):releaseNpcLane(e);
  lane.age=nextLaneAge(lane,dt);
  const pose=npcLanePose(lane,lane.age);
- if(laneBlockedByPilot(e,pose,dt))return releaseNpcLane(e);
+ if(laneBlockedByPilot(e,pose,dt))return freight?releaseAsterTrain(e,dt):releaseNpcLane(e);
  e.pos=pose.pos;e.vel=pose.vel;e.yaw=pose.yaw;e.pitch=pose.pitch;e.roll=(e.roll||0)*Math.exp(-dt*3);
  if(beringExitHere(entry,lane.axis,e.pos)){beginBeringCoast(e,lane,lane.raidEntrySpeed??lane.startSpeed);return true}
  if(lane.age>=lane.duration){rememberIronmereLaneExit(entry,exit);e.npcLane=null}return true;
@@ -370,16 +378,16 @@ function npcLanePose(lane,age){
  };
 }
 
-function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,closingSpeed=180) {
+function followWingSlot(ship,dt,offset=[-65,0,-75],leader=flight,frame=null,closingSpeed=180,power=1) {
   ship.slotLeader=leader===flight?'pilot':leader.id;ship.slotTime=simTime;
   const basis=frame||leader.direction||V.basis(leader.yaw,leader.pitch,leader.roll);
   const slot=mountToWorld(offset,leader.pos,basis,1);
   const delta=V.sub(slot,ship.pos),gap=V.len(delta);
   const correction=V.mul(delta,Math.min(1.3,closingSpeed/Math.max(1,gap)));
   const desired=V.add(leader.vel,correction);
-  ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2));
+  ship.vel=V.mix(ship.vel,desired,1-Math.exp(-dt*3.2*power));
   ship.pos=V.add(ship.pos,V.mul(ship.vel,dt));
-  alignWingSlot(ship,dt,gap,basis);
+  alignWingSlot(ship,dt*power,gap,basis);
 }
 function alignWingSlot(ship,dt,gap,basis){
   // At the formation slot, look along the leader's nose. Chasing the last

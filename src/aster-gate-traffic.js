@@ -81,10 +81,8 @@ function flyAsterGateEntry(e,dt){
    e.slotWait=(e.slotWait||0)+dt;e.vel=[0,0,0];advanceNpcCruise(e,dt,false);return;
   }
   e.asterLeg=south?'south':'north';
-  if(!laneOffline(entry))startNpcLane(e,entry,exit);
+  if(!enterAsterLane(e,entry,exit,dt))flyAsterTrade(e,dt);
   return;
  }
- const delta=V.sub(entry.pos,e.pos),gap=V.len(delta),avoid=npcSceneryDetour(e,entry,V.unit(delta),gap);
- advanceNpcCruise(e,dt,!avoid&&gap>650&&(!paired||dist(flight.pos,e.pos)<190));
- steerPatrol(e,avoid?V.add(e.pos,V.mul(avoid,160)):entry.pos,e.cruise?565:90,dt);
+ approachAsterRing(e,entry,dt,!paired||dist(flight.pos,e.pos)<190);
 }

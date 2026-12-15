@@ -77,8 +77,8 @@ function flyAsterHoleTrade(e,dt){
  const zone=e.asterCobalt?asterCobaltPocket:asterGalileoPocket,portward=e.asterDestination===zone.inbound;
  const at=laneRoutePort(portward?zone.port:'hole:'+zone.hole);
  const delta=V.sub(at.pos,e.pos),gap=V.len(delta);
- if(portward&&e.asterCobalt&&gap<720){startNpcPortVisit(e,at);return}
- if(portward&&!e.asterCobalt&&gap<1200){e.asterLeg='port-inbound';return}
+ if(portward&&e.asterCobalt&&gap<720){startNpcPortVisit(e,at,dt);return}
+ if(portward&&!e.asterCobalt&&gap<1200){e.asterLeg='port-inbound';flyAsterPortVisit(e,dt);return}
  if(!portward&&gap<22){e.dead=true;releasePatrolLeader(e);return}
  const detour=npcSceneryDetour(e,at,V.unit(delta),gap);
  advanceNpcCruise(e,dt,!detour&&gap>650);
