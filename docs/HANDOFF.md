@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 15 · Ignition and cutoff
+
+Continue on expansion/beams-and-discoveries. Preserve the unrelated edits to NPC cargo, older handoff spacing and local files. Read PLAYER-BRIEF.md and TASKS.md. The holosphere is visually approved. Keep the first acted scene awaiting review before spreading its treatment to other scenes.
+
+**a9861221 · [Inspect and watch the engines](BROWSER-QA.md#inspect-a-ship-and-watch-its-engines).** Serve /private/tmp/rook-dec12-tank-replot-site on port 8942. Carrier-561, build 3a6a2f478b47ca4a, has the same 210 temporary pilots as carrier-560. Production build, local HTTP 200, all pilots in the game VM and 1,170 selected tests passed. A subsequent 41-test focused run includes one new test on the moving transport. Browser host unavailable. The user still needs a chance to review motion on screen. GitHub DNS failed at the last push. The local ignition.bundle in dist/review requires f711607d.
+
+**Why.** The user asked for actual moving gas and a background in Inspect ship. See 30848074 for the bay image and individual jets. This pass fades all light at ignition, including the white throat, preserves roll through vertical flight, and carries released gas past cutoff for its remaining life. The nine-second Verdant test measured 419 frames of visible exhaust from the transport’s single nozzle, no reversed packets and a peak of 72 particles. It checks simulation and draw data, not browser frame pacing. Review F5, engine kill and restart, and compare Inspect with the local apron. Check the phone in landscape.
+
+**Next.** Continue the Scholar’s Reach horizon, atmosphere and campaign yard departure checks in scholars-reach.js. See the clinic and field scripts below. Keep the saved airborne, free-flight and active campaign cases distinct. Check both lanes and the university approach in flight before changing positions.
+
 ## December 15 · Twelve moons at Scholar’s Reach
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Preserve the approved holosphere, landscape controls and Senet as the first acted scene awaiting sign-off. Leave the unrelated Aster cargo change, older handoff spacing and local files alone.

@@ -20,11 +20,13 @@ Choose a highlighted temporary pilot in local build `a8a1e6758a2e6017`. Reload t
 
 ## Inspect a ship and watch its engines
 
-Choose the highlighted temporary pilot in local build `4bb5f47b070b61c6`. Reload to repeat a flight.
+Choose the highlighted temporary pilot in local build `3a6a2f478b47ca4a`. Reload to repeat a flight.
 
-* [Inspect ship at Verdant Reach](http://127.0.0.1:8942/carrier-558/review-starts.html?start=inspectbay). Rotate the ship, select a fitting and return to the apron. Compare the hangar and the view through its opening with [Repairs at Crimson Gate](http://127.0.0.1:8942/carrier-558/review-starts.html?start=repair). The background should stay put as the hull turns and the selection changes.
-* [Watch departures](http://127.0.0.1:8942/carrier-558/review-starts.html?start=departures). Follow one nozzle as the transport turns away from the rail. Look for a bright mouth, a stream that breaks up downstream and released gas continuing along the previous heading. Check for gaps at the nozzle or gas showing through the deck.
-* Ride the [upper crossing](http://127.0.0.1:8942/carrier-558/review-starts.html?start=highpass) or the [lower crossing](http://127.0.0.1:8942/carrier-558/review-starts.html?start=lowpass). Press F5 for chase view and leave formation engaged. Four ships should pass on the other level as your group approaches the next ring. Look for sudden jumps in the exhaust on lane release, or a ship passing through another hull.
+* [Inspect ship at Verdant Reach](http://127.0.0.1:8942/carrier-561/review-starts.html?start=inspectbay). Rotate the ship, select a fitting and return to the apron. Compare the hangar and the view through its opening with [Repairs at Crimson Gate](http://127.0.0.1:8942/carrier-561/review-starts.html?start=repair). The background should stay put as the hull turns and the selection changes.
+* [Watch departures](http://127.0.0.1:8942/carrier-561/review-starts.html?start=departures). Follow one nozzle as the transport turns away from the rail. Look for a bright mouth, a stream that breaks up downstream and released gas continuing along the previous heading. Check for gaps at the nozzle or gas showing through the deck.
+* Ride the [upper crossing](http://127.0.0.1:8942/carrier-561/review-starts.html?start=highpass) or the [lower crossing](http://127.0.0.1:8942/carrier-561/review-starts.html?start=lowpass). Press F5 for chase view and leave formation engaged. Four ships should pass on the other level as your group approaches the next ring. Look for sudden jumps in the exhaust on lane release, or a ship passing through another hull.
+
+For a manual check, release formation in clear space and use Z to cut the engines. Watch the last gas move away after the nozzle goes dark. Restore thrust and check that the fresh stream starts at the nozzle. Pitch through vertical and look for a sudden sideways flip.
 
 ## Crossing Aster in formation
 
