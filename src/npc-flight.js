@@ -60,7 +60,7 @@ function npcSceneryDetour(e,destination,direction,distance){
  let obstacle=null,nearest=Infinity;
  const padding=(e.r||6)+35;e.orbitalDetour=false;
  const primary=frontierPrimary();
- for(const sun of primary?[primary]:chartedFurnace()?[furnaceSun]:chartedDawnWorlds()?[dawnSun]:chartedTidehaven()?[tidehavenSun]:chartedForge()?[forgeSun]:chartedEisenmark()?[eisenmarkSun]:chartedVeil()?veilSuns:[]){
+ for(const sun of primary?[primary]:p.system==='Omega-3'&&p.riftSurvey?[riftSun]:chartedFurnace()?[furnaceSun]:chartedDawnWorlds()?[dawnSun]:chartedTidehaven()?[tidehavenSun]:chartedForge()?[forgeSun]:chartedEisenmark()?[eisenmarkSun]:chartedVeil()?veilSuns:[]){
   const center=sun.lethalCenter||sun.pos;
   const radius=sun===furnaceSun?sun.lethalRadius+80:sun.atmosphere;
   const hit=raySphere(e.pos,direction,center,radius+padding);
@@ -148,6 +148,10 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const ports=flightActors().filter(o=>!o.dead&&(!isGasRefinery(o)||veil19MinerAdmits(o,e.mooring))&&!o.uninhabited&&!o.gasGiant&&['station','planet','gate'].includes(o.kind));
  if(!assignedPort&&ports.length<2)return false;
  let destination=assignedPort||getE(e.routeDestination);
+ if(!destination&&e.riftLine){
+  destination=riftDestination(e);
+  if(destination){e.routeDestination=destination.id;e.routeLaneUsed=[]}
+ }
  if(!destination){const choices=ports.filter(o=>o.id!==e.routePrevious);destination=choices[(hash(e.name)+(e.routeLeg||0))%choices.length];e.routeDestination=destination.id;e.routeLaneUsed=[];}
  if(e.routeWait>0)return coastAtWaypoint(e,destination,dt);
  // Keep the assigned itinerary intact while the freight controller has
@@ -166,13 +170,14 @@ function updateNpcRoute(e,dt,assignedPort=null){
  }
  const packetBerth=destination.planetRing||isGasRefinery(destination)||e.walkerPacket&&hasFixedBerth(destination);
  const orbitalEntry=!entry&&(packetBerth||destination.saffronTerminal||destination.landingRing||destination.shelfBerth||isFerryBerth(destination));
- const waypoint=entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
+ const lineUp=entry&&e.riftLine&&riftLaneApproach(e,entry);
+ const waypoint=lineUp||entry?.pos||(packetBerth||destination.saffronTerminal?berthFrame(destination,e).exit:orbitalEntry?navigationPoint(destination):destination.pos);
  const delta=V.sub(waypoint,e.pos),distance=V.len(delta),clearance=distance-(entry||orbitalEntry||destination.offLane?0:destination.r+90);
  if(assignedPort&&entry&&clearance<24&&!canCoupleFormation(e,entry)){
   e.waitingForSlot=true;e.vel=[0,0,0];e.cruise=false;e.cruiseCharge=0;return true;
  }
  e.waitingForSlot=false;
- if(clearance<(entry?24:20)){
+ if(!lineUp&&clearance<(entry?24:20)){
   // The route has not moved the ship this tick. Transfer that interval
   // to the new controller so a moving hull never repeats the entry pose.
   if(entry){
@@ -204,7 +209,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const bank=nearPort?-e.berthYawRate*.25:clamp(-error*.3,-.5,.5);
  e.roll=(e.roll||0)+(bank-(e.roll||0))*(1-Math.exp(-dt*3));
  const slowTurn=obstacle&&!e.orbitalDetour;
- const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol||e.deliveryPort)&&flight.autoMode==='formation'&&flight.auto===e.id;
+ const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol||e.deliveryPort||e.riftLine)&&flight.autoMode==='formation'&&flight.auto===e.id;
  const escortGap=forming?dist(e.pos,flight.pos):0;
  let cruiseRange=clearance>(e.cruise?500:800);
  if(!assignedPort){

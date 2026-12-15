@@ -1,5 +1,14 @@
 # Local browser verification
 
+## Saving in formation
+
+Build `fbd03e2ba00b4243`. Choose the highlighted pilot. These local review pages keep saves only until you refresh. For a lasting checkpoint use the normal game on the same site and browser where you started your pilot.
+
+* [Save on the relay](http://127.0.0.1:8942/carrier-605/review-landscape.html?start=riftcoupled) opens **Save / load game** while following Half Measure. Enter a name and save. Load the new entry. Look for Kit’s ship ahead as you emerge from the relay. You should still be in formation. Repeat with an empty name and check for Rift-3 and the local time.
+* [Restart on approach](http://127.0.0.1:8942/carrier-605/review-landscape.html?start=riftwing) opens the flight menu on the way out of Glass Anchor. Select **Restart game**, then **Cancel**. Try again and select **Save and restart**. After the new flight starts, press **F1** and load **Before restart** from **Save / load game**. Hail Half Measure and scan the hold. Kit is taking 48 drums of fuel to Pale Anchor.
+
+Generate both pilots from a new flight with `node scripts/play/rift-traffic.mjs dist/review/rift-traffic` in an unused output directory. Run `node --test tests/pilot-restart.test.mjs tests/rift-traffic.test.mjs` for restart, library and formation checks.
+
 ## Freight runs in Rift-3
 
 Build `4699f2399d5a226e`. Select the highlighted pilot on each page. These local pilots use temporary storage. Reloading the review clears changes.

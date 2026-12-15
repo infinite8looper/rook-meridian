@@ -431,6 +431,10 @@ function pilotModelRadius(){
 function probePilotSweep(from,to,craft,bound){
  const motion=V.sub(to,from);
  let fitted;
+ // Traffic probes use the vessel's own hull, fittings and orientation.
+ const assemble=()=>craft?.kind==='traffic'
+  ?fittedShipSweep(from,to,part=>visitVesselSolids(craft,part))
+  :fittedPilotSweep(from,to,craft);
  return {
   mesh(mesh,pos,basis,scale){
    const start=basis.map(v=>V.dot(V.sub(from,pos),v)/scale),delta=basis.map(v=>V.dot(motion,v)/scale);
@@ -438,19 +442,19 @@ function probePilotSweep(from,to,craft,bound){
     return segmentNearBounds(start,delta,node,bound/scale,1)&&(!node.children||node.children.some(near));
    }
    if(!near(contactTree(mesh)))return null;
-   fitted??=fittedPilotSweep(from,to,craft);
+   fitted??=assemble();
    return fitted.mesh(mesh,pos,basis,scale);
   },
   sphere(pos,radius){
    if(segmentGap(from,to,pos)>radius+bound)return null;
-   fitted??=fittedPilotSweep(from,to,craft);
+   fitted??=assemble();
    return fitted.sphere(pos,radius);
   }
  };
 }
 function sweepFlightSolids(from,to,dt=0,probe=null){
  const travel=dist(from,to),moving=travel>1e-6;
- const pilotBound=Math.max(16,pilotModelRadius()+4);
+ const pilotBound=Math.max(16,pilotModelRadius()+4,probe?.radius||0);
  let sweep=null,first=null,hoist=null;
  for(const e of probe?.solids||world){
   if(e.dead)continue;

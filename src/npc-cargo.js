@@ -150,6 +150,12 @@ function scanShip(e){
  if(e.tidalGuns||e.tidalPursuit||e.recoveryCapital&&cedarGunLayout(e))Object.assign(e.scanReport,{ship:e.vesselClass,role:'Capital ship',shieldType:e.shield>0?e.scanReport.shieldType:'No shield fitted',capacitor:null});
  if(e.prisonBatteries)Object.assign(e.scanReport,{ship:e.vesselClass,role:'Prison transport',shieldType:'No shield fitted'});
  if(e.freightPods)Object.assign(e.scanReport,{ship:e.vesselClass,role:e.convoy||e.freightSlot!==undefined?'Convoy transport':'Freight transport',destination:DisplayNames.text(getE(e.routeDestination)?.name||'Pittsburgh')});
+ if(e.riftLine){
+  const line=riftRoute(e);
+  e.scanReport.role=line.loads?'Freight pilot':'Route patrol';
+  e.scanReport.pilot=line.speaker||e.name;
+  e.scanReport.destination=riftDestination(e)?.name;
+ }
  if(e.freightCrew)e.scanReport.pilot=freightCrews[e.freightCrew].speaker;
  if(e.walkerPacket)e.scanReport.destination=e.packetOutbound||e.npcPort?.phase==='launch'?laneRoutePort(packetRoute(e).fold)?.name:packetRoute(e).hub;
  if(e.plasmaFeed)describePlasmaFeed(e);
