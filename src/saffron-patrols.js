@@ -156,7 +156,7 @@ function createSaffronPatroller(route,fleet,slot,group,place,leg,reverse,pos,esc
   if(fleet==='zoner'&&!place){e.turretLoadout=Array(5).fill(e.turretLoadout[0]);e.personality='merchant';e.scale=4.8}
  }
  return Object.assign(e,{saffronPatrol:route.key,pilotLevel:(route.leaderLevel??route.level)-(place>0&&!route.flat&&e.thetaJob!=='escort_leader_job'?1:0),patrolFleet:fleet,patrolSlot:slot,patrolGroup:group,patrolPlace:place,
-  patrolLeg:leg,patrolReverse:reverse,name:route.callsign||route.name+' '+(group+1)+'–'+(place+1)});
+  patrolLeg:leg,patrolReverse:reverse,name:route.callsigns?.[place]||route.callsign||route.name+' '+(group+1)+'–'+(place+1)});
 }
 function saffronWingOffset(place,route){
  if(route?.wingOffsets)return route.wingOffsets[place];
@@ -341,6 +341,7 @@ const saffronEnemies={
  corsair:['Liberty Navy','Liberty Security Force','Liberty Police, Inc.','Bretonia Armed Forces','Bretonia Police','Kusari Naval Forces','Kusari State Police','Rheinland Military','Rheinland Police','Farmers Alliance','LWB','Mollys','Outcasts','Red Hessians','Unioners','Xenos','Gas Miners Guild','Nomads','Independent Miners Guild','Bounty Hunters Guild']
 };
 function saffronOpponent(e,fleet){
+ if(p.nightRegister?.phase==='guard'){const rival=registerTarget(e);if(rival)return rival}
  const rivals=saffronEnemies[fleet]||factionRivals(e.faction);
  return nearest(world.filter(q=>isFlightVessel(q)&&rivals.includes(q.faction)&&dist(q.pos,e.pos)<(e.patrolTargetRange??1200)&&
   (!e.ironmereGuard||ironmereWatchCandidate(e,q.pos))),e.pos)||null;

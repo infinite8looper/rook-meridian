@@ -280,6 +280,13 @@ function cargoPage(){const entries=U.goods.map((g,i)=>[g,i,p.cargo[g.name]||0]).
   slider.oninput=()=>{button.textContent='Jettison '+slider.value};
  }
 }
+function handOverCargo(name,n){
+ p.cargo[name]-=n;
+ if(!p.cargo[name]){
+  if(p.cargoAge)delete p.cargoAge[name];
+  if(p.basis)delete p.basis[name];
+ }
+}
 function ejectCommodity(name,quantity,canisterName){
  if(!p||p.port||!['flight','menu'].includes(mode)||!Number.isSafeInteger(quantity)||quantity<1||!(p.cargo[name]>=quantity))return null;
  const pod=add('salvage',canisterName||name+' canister',forwardPoint(-24,14),{good:name,amount:quantity,r:3,scale:2,cargoAge:p.cargoAge?.[name]||0});

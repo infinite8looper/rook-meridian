@@ -121,13 +121,6 @@ function breadCard(person){
  return '<section class="quay-letter night-bread"><h3>Night bread</h3><p>'+esc(lines[0])+'</p><p>'+
   esc(DisplayNames.text(breadNote()))+'</p><div class="actions">'+actions+'</div></section>';
 }
-function useBreadStock(name,n){
- p.cargo[name]-=n;
- if(!p.cargo[name]){
-  if(p.cargoAge)delete p.cargoAge[name];
-  if(p.basis)delete p.basis[name];
- }
-}
 function breadAction(key){
  if(mode==='menu'&&page==='log'){
   const order=p.nightBread&&breadStops[p.nightBread.leg];
@@ -166,7 +159,7 @@ function breadAction(key){
     observeCargo(order.good,'Kitchen order');
    }else{
     if(!present||!give)return;
-    useBreadStock(order.good,give);s.given+=give;
+    handOverCargo(order.good,give);s.given+=give;
     if(s.given===order.need){
      s.given=0;s.leg++;speak=true;p.credits+=order.pay;
      notify('Night bread · '+num(order.pay)+' cr paid');
@@ -180,7 +173,7 @@ function breadAction(key){
    const n=p.cargo['Luxury Food']||0;
    const basis=p.basis??={};
    basis['Luxury Food']=((basis['Luxury Food']||0)*n+(basis['Food Rations']||0)*2)/(n+2);
-   useBreadStock('Food Rations',2);p.cargo['Luxury Food']=n+2;
+   handOverCargo('Food Rations',2);p.cargo['Luxury Food']=n+2;
    if(!n&&p.cargoAge)delete p.cargoAge['Luxury Food'];
    (s.baked??={})[p.port]=v.key;
    observeCargo('Luxury Food','Night bread');notify('Two tins packed · Luxury Food');

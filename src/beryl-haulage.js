@@ -52,6 +52,8 @@ function receiveWorksCarrier(e,port){
   signAsterWaybill(e,port.name);
   if(!p.port)notify(e.name+' · Delivery signed at '+DisplayNames.text(port.name));
  }
+ // A clerk's instruction replaces the generic receipt message on a job.
+ if(e.cedarHaul.hollow)registerDelivery(e,port);
  // Supplies feed the rig, and the works process the return shipment.
  // Neither consignment is a second buyback lot.
  e.cargo={};e.cargoAge={};delete e.scanReport;e.scanned=false;
@@ -106,6 +108,7 @@ function scanWorksFreight(id){
 function worksLog(){
  const hollow=p.saffronPatrols?.hollowShift&&hollowShiftEligible();
  if(!hollow&&(p.system!=='Tau-23'||!p.saffronPatrols?.berylShift))return '';
+ const watch=hollow&&registerContact();
  const rows=[];
  for(const {route} of hollow?hollowServices:berylServices){
   const e=world.find(q=>q.saffronPatrol===route.key&&!q.dead);
@@ -116,9 +119,11 @@ function worksLog(){
   let controls='',range=Infinity;
   if(worksInReach(e)){
    range=dist(flight.pos,e.pos);
-   const near=canScanShip(e);
-   if(!e.scanReport)controls+=button(near?'Scan '+route.name:'Scan within 2 km',(hollow?'hollowscan:':'berylscan:')+e.id,'smallBtn','',!near);
-   if(!isHostile(e)&&flight.auto!==e.id)controls+=button('Join formation','contactwing:'+e.id,'smallBtn');
+   if(e!==watch){
+    const near=canScanShip(e);
+    if(!e.scanReport)controls+=button(near?'Scan '+route.name:'Scan within 2 km',(hollow?'hollowscan:':'berylscan:')+e.id,'smallBtn','',!near);
+    if(!isHostile(e)&&flight.auto!==e.id)controls+=button('Join formation','contactwing:'+e.id,'smallBtn');
+   }
    controls+=button('Select','lock:'+e.id,'smallBtn');
   }
   const distance=Number.isFinite(range)?' · '+displayDistance(range):'';
