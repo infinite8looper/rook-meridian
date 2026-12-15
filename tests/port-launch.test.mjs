@@ -285,3 +285,24 @@ test('clearance displays only the active transit time and follows each ship thro
  assert.ok(run("next.ahead===1&&next.ship===second.name&&next.progress<.1"));
  assert.ok(run("!flight.portRequest&&!pilotBerthQueue()&&mode==='station'"));
 });
+
+test('Canvas stall recovery covers a busy apron and its launch but ignores idle or hidden frames',()=>{
+ const run=departures();
+ run(`
+ let now=10,reads=0;
+ globalThis.performance={now:()=>now};
+ renderer=Object.create(SpaceRenderer.prototype);
+ Object.assign(renderer,{ctx:{getImageData(){reads++}},faces:[],groupCanvasBodies(){},drawCanvasGlows(){},drawBeams(){}});
+ renderPortVista=()=>renderer.finish();
+ animatePort=viewerFrame=tickSoundtrack=()=>{};
+ function frame(ms){now+=ms;gameLoop(now)}
+ for(let i=0;i<8;i++)frame(16);
+ frame(250);frame(16);
+ `);
+ assert.equal(run('reads'),0);
+ assert.equal(run('frame(210);frame(240);reads'),1);
+ assert.equal(run("mode='approach';approachFrame=()=>renderer.finish();frame(20);reads"),2);
+ assert.equal(run("mode='station';renderPortVista=()=>{};frame(300);frame(300);reads"),2);
+ assert.equal(run('renderer.resolveCanvas'),false);
+ assert.equal(run('document.hidden=true;renderPortVista=()=>renderer.finish();frame(300);frame(300);reads'),2);
+});

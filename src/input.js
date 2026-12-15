@@ -244,6 +244,7 @@ function timedHearthPerformance(){
 function gameLoop(now){
  if(turningPhone){lastRender=0;requestAnimationFrame(gameLoop);return}
  const canvasWait=renderer.canvasFrameEnd==null?0:performance.now()-renderer.canvasFrameEnd;
+ if(!renderer.gl)renderer.canvasDrawn=false;
  const film=mode==='flight'&&activeSphereFilm();
  const opening=timedHearthPerformance();
  // Recorded calls run in real time. A slow frame in either opening scene has
@@ -271,7 +272,10 @@ function gameLoop(now){
  if(mode==='flight'&&activeSphereFilm()&&!document.hidden)playSphereFilmSound(activeSphereFilm());
  else{silenceSphereFilm((mode==='menu'||mode==='flight')&&!!activeSphereFilm());tickSoundtrack(dt)}
  if(!renderer.gl){
-  if(mode==='flight'&&!document.hidden)renderer.presentCanvasFrame(canvasWait);
+  // A deferred Canvas backend can stall before the cockpit opens too.
+  // Never count an idle apron interval as time spent presenting a frame.
+  const transfer=renderer.canvasDrawn&&(mode==='station'||mode==='approach');
+  if((mode==='flight'||transfer)&&!document.hidden)renderer.presentCanvasFrame(canvasWait);
   else {renderer.canvasFrameEnd=null;renderer.lateCanvasFrames=0;renderer.resolveCanvas=false}
  }
  requestAnimationFrame(gameLoop)

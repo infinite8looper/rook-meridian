@@ -2700,6 +2700,7 @@ class SpaceRenderer{
   g.restore();
  }
  finish(opaqueDeck=false){const gl=this.gl;
+ if(!gl)this.canvasDrawn=true;
  if(!gl&&opaqueDeck){
   const maxWidth=this.cam.closeupDetail?1920:960,maxHeight=this.cam.closeupDetail?1080:720;
   const ratio=this.cam.closeupDetail&&(this.nativePixels||this.displayCloseup)?1:Math.min(1,maxWidth/this.canvas.width,maxHeight/this.canvas.height);
