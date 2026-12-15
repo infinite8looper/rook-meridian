@@ -1,12 +1,21 @@
 # Local browser verification
 
+## Mixed freight
+
+Local build `e0d7db41e6300d12`. Select the highlighted temporary pilot. These are separate checkpoints in a single delivery.
+
+* [Recover the loose canister](http://127.0.0.1:8942/carrier-596/review-landscape.html?start=mixpull). At 667 × 275 the button and Brass Landing’s offer should both be visible. Select **Tractor 2 units** here or in **Target status**. Let the beam finish. Open the flight menu and choose **Cargo manifest**. Expect six H-Fuel at an average of 72 credits each.
+* [Compare the mixed lot](http://127.0.0.1:8942/carrier-596/review-landscape.html?start=mixquote). The 150-credit buyer denies landing. Brass Landing Shipyard offers 126 each and a 324-credit margin. Pin that bid and plot the two-lane trip from the log.
+* [Sell at Brass Landing](http://127.0.0.1:8942/carrier-596/review-landscape.html?start=mixsale). Choose **Max**. Check the 756-credit sale, 324-credit margin and 12,324-credit balance after selling.
+* Run `node scripts/play/mixed-freight.mjs <empty-directory>` to regenerate these pilots. The script stages two free units, buys four at the counter, reloads with two paid units adrift, recovers those by beam and follows the pinned route through docking and sale.
+
 ## Cold freight
 
-Local build `4291d3caf78aaec9`. Each link starts an independent review pilot. Select the highlighted flight to open it. The four luxury food cases cost 640 credits together. The ship has 38 seconds before one spoils.
+Local build `e0d7db41e6300d12`. Each link starts an independent review pilot. Select the highlighted flight to open it. The four luxury food cases cost 640 credits together. The ship has 38 seconds before one spoils.
 
-* [Compare offers](http://127.0.0.1:8942/carrier-593/review-landscape.html?start=chilled). Amber Landing should show an estimated three of four arriving, with a margin of 2,720 credits. Check both sorting tabs. The estimate uses the mapped lanes and assumes a clear approach. The clock pauses in menus.
-* [Sell the three surviving cases](http://127.0.0.1:8942/carrier-593/review-starts.html?start=chilledsale). Check that the margin updates as you drag the amount control. A single unit yields 960 credits above cost. Selling all three yields 2,880 before counting the 160-credit case that spoiled.
-* [Read the final receipt](http://127.0.0.1:8942/carrier-593/review-landscape.html?start=chilledbook). Look for 3,360 credits received and a net of 2,720. Verify the short view scrolls through all lines and actions.
+* [Compare offers](http://127.0.0.1:8942/carrier-596/review-landscape.html?start=chilled). Amber Landing should show an estimated three of four arriving, with a margin of 2,720 credits. Check both sorting tabs. The estimate uses the mapped lanes and assumes a clear approach. The clock pauses in menus.
+* [Sell the three surviving cases](http://127.0.0.1:8942/carrier-596/review-landscape.html?start=chilledsale). Check that the margin updates as you drag the amount control. A single unit yields 960 credits above cost. Selling all three yields 2,880 before counting the 160-credit case that spoiled.
+* [Read the final receipt](http://127.0.0.1:8942/carrier-596/review-landscape.html?start=chilledbook). Look for 3,360 credits received and a net of 2,720. Verify the short view scrolls through all lines and actions.
 * Recreate the pilots with `node scripts/play/cold-freight.mjs <empty-directory>`. The script starts with a preloaded paid lot. After pinning the bid it uses chart navigation and a real lane ride through docking, sells one case, reloads and sells the other two.
 
 ## Working salvage hulls

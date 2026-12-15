@@ -1214,7 +1214,9 @@ Browser note: native Chrome automation follows the active window. Keep the game 
 - [ ] Repeat the aft calls on a physical phone with touch controls and tilt. Check long caller names, safe areas, timing, and the lower telemetry scroll region.
 - [x] [Estimate perishable deliveries](BROWSER-QA.md#cold-freight) using the lane route, active drive and actual cargo clock. Carry spoiled costs into a pinned receipt through split sales and Continue.
 - [x] Compare staged salvage payouts across early, middle and frontier markets. Reload an active tractor pull with a short hold, make room and retrieve the outstanding units. Confirm one sale after Continue.
-- [ ] Check the mixed lot and cold freight at the dealer and in-flight comparison screens in a browser. Test the quantity slider with touch. Check the risk and payout of ordinary unstaged encounters.
+- [x] Check mixed freight and perishable sales in Chrome, including in-flight comparisons and the short landscape dealer. See BROWSER-QA.md for both flights.
+- [x] Show capacity, perishability and a local buyer that allows docking on loose commodity contacts. Start a selected tractor pull from either Contacts or Target status.
+- [ ] Check the slider and pickup controls by touch on a physical landscape phone. Check risk, frequency and payout of ordinary unstaged encounters.
 
 ## Docking camera continuity pass
 
