@@ -18,6 +18,7 @@ function pilotHullFinish(){
 }
 const npcHullFinishes=new WeakMap();
 function npcHullIdentity(e){
+ if(e.packetHome)return 'packetSlot/'+e.packetHome.slot;
  // The arrival roll can put a different carrier in this slot next visit.
  if(e.driftRun&&e.saffronPatrol)return e.saffronPatrol;
  if(e.cedarHaul?.hollow)return 'hollow/'+e.cedarHaul.hollow;
@@ -40,6 +41,7 @@ function vollWingSlot(e){
  return null;
 }
 function hullRegistrySystem(e,system=p.system){
+ if(e.packetHome)return e.packetHome.system;
  if(e.tern)return 'Tau-29';
  if(e.asterSerial!=null)return 'Kepler';
  return vollWingSlot(e)!=null?'Cambridge':system;

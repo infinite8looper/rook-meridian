@@ -16,13 +16,107 @@ function walkerPacketManifest(slot,outbound,route){
  const seed=hash((route?.id.startsWith('bw04/')?route.id:'claim manifest')+' '+slot+'/'+Number(outbound)),name=names[seed%names.length];
  return {[name]:7+seed%39};
 }
-function walkerPacket(route,slot,pos,leg,outbound,fleet='hessian'){
- const e=fitSaffronFighter(fleet,saffronFactions[fleet],pos,slot,route.id.startsWith('bw04/')?furnacePatrolFitting(fleet,0):saffronFittings[fleet]);
- return Object.assign(e,{walkerPacket:route.id,pilotLevel:route.id.startsWith('bw04/')?13:12,packetFleet:fleet,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,
-  name:route.name+' '+(slot+1),personality:'merchant',cargo:walkerPacketManifest(slot,outbound,route)});
+function walkerPacket(route,slot,pos,leg,outbound,fleet='hessian',home=null){
+ // A visiting ship keeps its own fittings and registry. The local traffic
+ // slot only schedules its route and identifies its mines in this system.
+ const furnace=home?home.system==='Omega-11':route.id.startsWith('bw04/');
+ const e=fitSaffronFighter(fleet,saffronFactions[fleet],pos,slot,furnace?furnacePatrolFitting(fleet,0):saffronFittings[fleet]);
+ return Object.assign(e,{walkerPacket:route.id,pilotLevel:furnace?13:12,packetFleet:fleet,packetSlot:slot,packetLeg:leg,packetOutbound:outbound,
+  packetHome:home,name:home?.name||route.name+' '+(slot+1),personality:'merchant',cargo:walkerPacketManifest(slot,outbound,route)});
 }
 function localPacketRoutes(){return chartedFurnace()?furnacePackets:walkerPacketRoutes}
 function packetRoute(e){return localPacketRoutes().find(r=>r.id===e.walkerPacket)}
+// Keep a navigable cut around both bends. The release ring can put a
+// pilot 500 m either side of the axis, so leave room to join at the mouth.
+function packetChannel(route,pos,r){
+ return dist(pos,route.segments.at(-1)[1])<830+r||
+  route.segments.some(([a,b])=>segmentGap(a,b,pos)<215+r);
+}
+// Rill Post and Crowfoot meet on opposite sides of the same hole.
+function riftPacketLink(e,fold){
+ return !p.mission&&surveyPilotEligible()&&surveyedHolePassage(fold)&&
+  (e.walkerPacket==='east'&&fold.holeChart.nickname==='Bw03_to_Bw04_hole'||
+   e.walkerPacket==='bw04/hessians3'&&fold.holeChart.nickname==='Bw04_to_Bw03_hole');
+}
+function pendingCourier(){
+ return !!transit&&(p.walkerTraffic?.rejoin!=null||
+  Array.isArray(p.riftPackets)&&p.riftPackets.some(item=>item?.follow));
+}
+function validRiftPacket(item){
+ const {from,to,age,home,hull,fleet}=item||{};
+ return Number.isFinite(age)&&age>=0&&age<=45&&['Omega-7','Omega-11'].includes(from)&&
+  (from==='Omega-7'?to==='Omega-11':to==='Omega-7')&&['hessian','corsair'].includes(fleet)&&
+  [from,to].includes(home?.system)&&Number.isSafeInteger(home.slot)&&home.slot>=0&&typeof home.name==='string'&&
+  Number.isFinite(hull?.health)&&hull.health>0&&hull.cargo&&typeof hull.cargo==='object';
+}
+function packetSnapshot(e){
+ return {...combatShipSnapshot(e),cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
+  retaliating:e.retaliating,aggressed:e.aggressed};
+}
+function departRiftPacket(e,fold){
+ const following=flight.autoMode==='formation'&&flight.auto===e.id;
+ e.dead=true;
+ if(!riftPacketLink(e,fold)||p.port||mode!=='flight'||transit||dist(flight.pos,fold.pos)>3000)return;
+ const follow=following&&!isHostile(e)&&dist(flight.pos,fold.pos)<1100&&!concordGateRestriction(fold);
+ const home=e.packetHome||{system:p.system,slot:e.packetSlot,name:e.name};
+ const hull=packetSnapshot(e);
+ if(!Array.isArray(p.riftPackets))p.riftPackets=[];
+ p.riftPackets.push({from:p.system,to:fold.destination,home,hull,fleet:e.packetFleet,age:0,follow});
+ if(follow){
+  maneuver('dock',fold);
+  notify(e.name+' · Crossing in formation. Cancel docking for manual flight.');
+ }else if(e.scanned)notify(e.name+' entered the fold · Follow within 45 seconds to catch up.');
+}
+function ageRiftPackets(dt){
+ if(!p.riftPackets)return;
+ if(!Array.isArray(p.riftPackets)||p.port||p.mission){delete p.riftPackets;return}
+ if(transit)return;
+ p.riftPackets=p.riftPackets.filter(item=>validRiftPacket(item)&&item.from===p.system&&item.age+dt<=45);
+ for(const item of p.riftPackets){
+  item.age+=dt;
+  if(flight.autoMode!=='dock'||getE(flight.auto)?.destination!==item.to)item.follow=false;
+ }
+ if(!p.riftPackets.length)delete p.riftPackets;
+}
+function receiveRiftPackets(previous,fold){
+ const packets=p.riftPackets;
+ delete p.riftPackets;
+ if(!Array.isArray(packets)||!fold||p.mission||!surveyPilotEligible()||!surveyedHolePassage(fold))return;
+ const route=localPacketRoutes().find(r=>r.fold==='hole:'+previous);
+ if(!route||!riftPacketLink({walkerPacket:route.id},fold)||!laneRoutePort(route.hub))return;
+ for(const item of packets){
+  if(!validRiftPacket(item)||item.from!==previous||item.to!==p.system)continue;
+  const {home,hull,fleet,age,follow}=item;
+  // Clear the pilot's release corridor, including the final brake stroke.
+  // An earlier departure is farther down the receiving leg.
+  const [end,start]=route.segments.at(-1),axis=V.unit(V.sub(end,start)),side=V.cross([0,1,0],axis);
+  let pos;
+  for(let i=0;i<12;i++){
+   const offset=(i%2?-1:1)*(85+65*Math.floor(i/2));
+   const point=V.add(start,V.add(V.mul(axis,240+age*75),V.mul(side,offset)));
+   if(segmentGap(fold.pos,flight.pos,point)<80)continue;
+   if(!world.some(o=>!o.dead&&!o.docked&&dist(o.pos,point)<(o.r||0)+45)){pos=point;break}
+  }
+  if(!pos)continue;
+  const state=p.walkerTraffic??={system:p.system,next:0,wait:{}};
+  if(home.system===p.system)state.next=Math.max(state.next,home.slot+1);
+  const e=walkerPacket(route,state.next++,pos,route.segments.length-1,false,fleet,home);
+  Object.assign(e,packetSnapshot(hull),{pos,yaw:Math.atan2(axis[0],axis[2]),pitch:0,roll:0,vel:V.mul(axis,75),cruise:false,cruiseCharge:0});
+  delete e.cruiseGoal;
+  if(e.scanReport)e.scanReport.destination=DisplayNames.text(route.hub);
+  if(follow)state.rejoin=e.packetSlot;
+ }
+}
+function rejoinRiftPacket(t){
+ const state=p.walkerTraffic;
+ if(state?.rejoin==null)return;
+ const e=world.find(o=>o.walkerPacket&&o.packetSlot===state.rejoin&&!o.dead&&!o.docked);
+ delete state.rejoin;
+ if(!t.arrivalOrder&&e&&!isHostile(e)){
+  focusId=e.id; maneuver('formation',e);
+  if(flight.auto===e.id)notify(e.name+' · Rejoined for '+DisplayNames.text(packetRoute(e).hub));
+ }
+}
 function flyWalkerPacket(e,dt){
  const route=packetRoute(e),hub=laneRoutePort(route.hub),fold=laneRoutePort(route.fold);
  if(!hub||!fold)return;
@@ -38,7 +132,7 @@ function flyWalkerPacket(e,dt){
   s.age=Math.min(s.duration,s.age+dt);
   const pose=playerLanePose(s,s.age),axis=s.axis||V.unit(pose.vel);
   Object.assign(e,pose,{yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(clamp(axis[1],-1,1))});
-  if(s.age>=s.duration){e.dead=true;burst(fold.pos,'#e4bd8d',12,25);soundAt('jump',fold.pos,{transit:'hole'})}
+  if(s.age>=s.duration){departRiftPacket(e,fold);burst(fold.pos,'#e4bd8d',12,25);soundAt('jump',fold.pos,{transit:'hole'})}
   return;
  }
  if(e.routePrevious===hub.id){
@@ -55,7 +149,10 @@ function flyWalkerPacket(e,dt){
   e.packetPassage={age:0,duration:Math.max(1.6,(allowance+30)/110),align:1,axis,alignFrom:e.pos.slice(),
    yaw:e.yaw,pitch:e.pitch||0,roll:e.roll||0,from:entry,startVelocity:[0,0,0],
    end:V.add(fold.pos,V.mul(axis,25)),finishVelocity:V.mul(axis,140)};
-  if(flight.autoMode==='formation'&&flight.auto===e.id){manualFlight();flight.throttle=0;notify('Formation leader entering the fold')}
+  if(flight.autoMode==='formation'&&flight.auto===e.id){
+   if(!riftPacketLink(e,fold)||isHostile(e)){manualFlight();flight.throttle=0}
+   notify('Formation leader entering the fold');
+  }
   advanceNpcCruise(e,dt,false);return;
  }
  const fix={id:route.id+'/'+e.packetLeg,pos:point,offLane:true,escortCheckpoint:true,r:0};
@@ -101,7 +198,7 @@ function saveWalkerPackets(){
  const s=p.walkerTraffic;if(!s||!(chartedWalker()||chartedFurnace()))return;
  s.follow=flight.autoMode==='formation'?getE(flight.auto)?.packetSlot??null:null;
  s.ships=world.filter(e=>e.walkerPacket&&!e.dead).map(e=>({...combatShipSnapshot(e),route:e.walkerPacket,fleet:e.packetFleet,slot:e.packetSlot,leg:e.packetLeg,outbound:e.packetOutbound,
-  passage:e.packetPassage,harborBay:e.harborBay,returned:e.routePrevious===laneRoutePort(packetRoute(e).hub)?.id,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
+  home:e.packetHome,passage:e.packetPassage,harborBay:e.harborBay,returned:e.routePrevious===laneRoutePort(packetRoute(e).hub)?.id,cargo:{...e.cargo},mineStock:e.mineStock,mineDelay:e.mineDelay,
   aggressed:e.aggressed,retaliating:e.retaliating,cruise:e.cruise,cruiseCharge:e.cruiseCharge,
   port:savedNpcBerth(e)}));
  s.mines=world.filter(e=>e.packetMine&&!e.dead).map(e=>({type:e.packetMine,slot:e.packetOwner,...mineFlightRecord(e)}));
@@ -110,9 +207,9 @@ function restoreWalkerPackets(restore,arrival){
  const state=p.walkerTraffic;if(!state)return;
  if((state.system||'Omega-7')!==p.system||!(chartedFurnace()||chartedWalker())||arrival||!restore){delete p.walkerTraffic;return}
 
- for(const {route,fleet,slot,leg,outbound,passage,returned,port,...data} of state.ships||[]){
+ for(const {route,fleet,slot,leg,outbound,passage,returned,port,home,...data} of state.ships||[]){
   const path=localPacketRoutes().find(r=>r.id===route),hub=path&&laneRoutePort(path.hub);if(!hub||!data.pos?.every(Number.isFinite))continue;
-  const e=Object.assign(walkerPacket(path,slot,data.pos,leg,outbound,saffronFactions[fleet]?fleet:'hessian'),data,{packetPassage:passage,routePrevious:returned?hub.id:null});
+  const e=Object.assign(walkerPacket(path,slot,data.pos,leg,outbound,saffronFactions[fleet]?fleet:'hessian',home),data,{packetPassage:passage,routePrevious:returned?hub.id:null});
   if(port)restoreNpcBerth(e,hub,port);
  }
  for(const m of state.mines||[]){const spec=Hardware.mine.find(s=>s.id===m.type);if(spec)restorePatrolMine(spec,m,m.slot,'packet')}

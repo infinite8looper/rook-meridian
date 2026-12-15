@@ -87,7 +87,40 @@ function recordPilotInventory(){
 // A through ship carries one registration across the gate. The last
 // observation still records the actual system, fit and loaded cargo.
 function scannedVesselId(e,system=p.system){
- return [e.tern||e.asterSerial!=null?hullRegistrySystem(e,system):system,e.model,npcHullIdentity(e)];
+ return [e.tern||e.asterSerial!=null||e.packetHome?hullRegistrySystem(e,system):system,e.model,npcHullIdentity(e)];
+}
+// Keep the last two legs of this specific hull. A scan is evidence of
+// cargo. Seeing it take a berth only confirms the arrival.
+function courierScan(e,prior){
+ if(!e.walkerPacket)return null;
+ const route=packetRoute(e);
+ if(!route||!riftPacketLink(e,laneRoutePort(route.fold)))return null;
+ const leaving=e.packetOutbound||e.npcPort?.phase==='launch'||e.routePrevious===laneRoutePort(route.hub)?.id;
+ const peer=route.id==='east'?furnacePackets[2]:walkerPacketRoutes[1];
+ const from=leaving?route.hub:peer.hub,to=leaving?peer.hub:route.hub;
+ const logs=Array.isArray(prior)?prior.slice(0,2):[];
+ if(logs[0]?.to!==to||logs[0].berthed)logs.unshift({from,to});
+ const leg=logs[0],load=scanCargoText(e.scanReport);
+ if(leaving)leg.departure=load;
+ else leg.arrival=load;
+ e.scanReport.destination=DisplayNames.text(to)+(leaving?' via '+DisplayNames.text(laneRoutePort(route.fold).name):'');
+ return logs.slice(0,2);
+}
+function confirmCourierBerth(e,port){
+ if(!e.walkerPacket||!e.packetHome||!sensorVisible(e))return;
+ const entry=p.notebook?.[JSON.stringify(['vessel',scannedVesselId(e)])],leg=entry?.courier?.[0];
+ if(!leg||leg.berthed||leg.to!==port.name)return;
+ leg.berthed=true;
+ notify(e.name+' · Berth confirmed at '+DisplayNames.text(port.name)+' · Notebook updated');
+}
+function courierHistory(entry){
+ if(!Array.isArray(entry.courier))return '';
+ const rows=entry.courier.map(leg=>'<h4>'+esc(DisplayNames.text(leg.from))+' → '+esc(DisplayNames.text(leg.to))+'</h4>'+
+  (leg.departure?'<p>Outbound scan · '+esc(leg.departure)+'</p>':'')+
+  (leg.arrival?'<p>Inbound scan · '+esc(leg.arrival)+'</p>':'')+
+  (leg.berthed?'<p>Berth confirmed</p>':'')).join('');
+ return '<section class="notebook-scan"><h3>Rift courier</h3>'+rows+
+  '<p>Select a friendly outbound courier and join Formation (F4) to follow through the fold. Scan again on the far side to compare the load. Stay within sensor range to see it berth.</p></section>';
 }
 function recordScannedVessel(e,hullIndex,system){
  const id=scannedVesselId(e,system),report=e.scanReport;
@@ -108,9 +141,10 @@ function recordScannedVessel(e,hullIndex,system){
   if(e[field]!=null)fit[field]=field==='escortFit'?JSON.parse(JSON.stringify(e[field])):e[field];
  }
  const freight=!!e.driftRun||!!worksCarrier(e)||['transport','freighter'].includes(e.asterTrade);
+ const courier=courierScan(e,p.notebook[key]?.courier);
  const waybills=freight?p.notebook[key]?.waybills||[]:null;
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
-  ...(freight?{waybills}:{}),...(e.cedarHaul?.hollow?{hollowShift:e.cedarHaul.hollow}:{}),...(e.driftRun?{driftService:e.saffronPatrol,returning:e.driftRun.returning}:{}),
+  ...(courier?{courier}:{}),...(freight?{waybills}:{}),...(e.cedarHaul?.hollow?{hollowShift:e.cedarHaul.hollow}:{}),...(e.driftRun?{driftService:e.saffronPatrol,returning:e.driftRun.returning}:{}),
   hullFinish:npcHullFinish(e).slice(),paint:skinFor(e),fit,faction:report.faction,cargo:scanCargoText(report),
   ...(Models.names[e.model]==='Armored Transport'||e.freightPods||e.driftRun||e.asterTrade==='transport'||e.commandFit||patrolDefenderFit(e)?{shipName:report.ship}:{}),
   fittings:[...report.weapons,...(report.launchers||[]),...(report.dispensers||[]),...(report.generator?[report.generator]:[])].map(m=>({label:m.label,name:m.name,condition:m.condition??100}))};
@@ -348,6 +382,11 @@ function observationNote(e){
  if(e.veil13Rig)return 'The number is painted on both sides of the pressure hull. Four hoses take medium freighters. I can buy Guild fuel here without running all the way back to the gas yard.';
  if(e.veil19Miner!=null)return e.veil19Miner?'I counted four freight couplings and eight turret seats. Hydrogen leaves through the side hoses. The two end caps are blind.':'I followed the green lamps into the Guild terminal. Fighters use the pressure doors at either end. The four side arms are for medium tankers.';
  if(e.type==='vessel'){
+  if(e.courier?.[0]){
+   const leg=e.courier[0];
+   if(leg.departure&&leg.arrival&&leg.departure===leg.arrival)return 'Same hull number, same load on both sides of the fold. Someone has chalked a little envelope on the hatch beside the freight seal.';
+   return 'They carry letters in the gap behind the freight hatch. The crew at '+DisplayNames.text(leg.to)+' know which shift to wake by the colour of the chalk.';
+  }
   if(e.hollowShift)return hollowFreightNote(e);
   if(e.driftService)return driftFreightNote(e);
   const ship=e.shipName||U.ships[e.hullIndex]?.name||Models.names[e.model];
@@ -609,7 +648,7 @@ function validNotebookEntry(e){
 function scannedFittings(e){
  if(e.type!=='vessel')return '';
  const rows=(e.fittings||[]).map(m=>'<tr><th scope="row">'+esc(m.label)+'</th><td>'+esc(m.name)+'</td><td>'+esc(m.condition===0?'Destroyed':m.condition+'%')+'</td></tr>').join('');
- return freightHistory(e)+'<section class="notebook-scan"><h3>Scanner record</h3><p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
+ return courierHistory(e)+freightHistory(e)+'<section class="notebook-scan"><h3>Scanner record</h3><p>'+esc(e.faction)+'</p>'+(rows?'<table><thead><tr><th>Mount</th><th>Equipment</th><th>Condition</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+'</section>';
 }
 // A loose slip or an inscribed surface should open facing the pilot, even
 // when the model in the previous entry was spinning or highly magnified.

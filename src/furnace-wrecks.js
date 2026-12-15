@@ -90,6 +90,7 @@ const furnaceFields=[
   reach:lava?1600:1400,empty:.4,clear:clear.map(([x,z,r])=>({pos:furnacePoint([x,0,z]),r})),cuts,lava};
 });
 function furnaceClearing(site,pos,r){
+ if(site.field==='Widow Shelf'&&packetChannel(furnacePackets[2],pos,r))return true;
  return site.clear.some(gap=>dist(gap.pos,pos)<gap.r+r)||site.cuts.some(cut=>{
   const offset=V.sub(pos,cut.pos);
   return cut.half.every((n,i)=>Math.abs(V.dot(offset,cut.basis[i]))<=n+r);

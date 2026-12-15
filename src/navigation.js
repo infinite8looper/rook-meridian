@@ -267,6 +267,7 @@ function queueArrivalOrder(e,kind){
  if(transit.passagePhase!=='in'||page!=='map'||!e||arrivalDestination(order)!==e){
   notify('Wait for transit to finish, then check the local chart.');return;
  }
+ if(p.walkerTraffic)delete p.walkerTraffic.rejoin;
  transit.arrivalOrder=order;
  stack.length=0;enterFlight(true);save();
  notify('After exit · '+DisplayNames.text(e.name)+' · Cancel course to stay here');
@@ -299,6 +300,7 @@ function updateSolarPassage(t,dt){
    if(t.arrivalOrder)startArrivalOrder(t.arrivalOrder);
    finishAsterCrossing(t);
    if(p.ternPost)rejoinTern(t);
+   rejoinRiftPacket(t);
    save();
   }
  }else if(t.age>=t.duration-1e-10){
@@ -377,6 +379,7 @@ function finishPortalTransit(t){
   populateAsterArrival(flight.pos);populateIronmereLaneArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);populateHollowWatch(flight.pos);
   populateGikkaHoleArrival(previous);
   const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);
+  receiveRiftPackets(previous,receiving);
   if(surveyedHolePassage(receiving)||surveyedBuiltGate(receiving)){
    recordArrivalWatch(receiving,t.e,previous);
    transit=solarPassage(receiving,'in',flight.pos.slice(),t.tunnelSeed);
@@ -927,6 +930,14 @@ function engageFlightManeuver(kind,e,keepCourse){
  return true;
 }
 function manualFlight(announce=true){
+ const leaving=pendingCourier();
+ if(p.walkerTraffic)delete p.walkerTraffic.rejoin;
+ if(Array.isArray(p.riftPackets))for(const courier of p.riftPackets)if(courier)courier.follow=false;
+ if(leaving&&!transit.arrivalOrder){
+  save();updateManeuverStrip();
+  if(announce)notify('Courier released · manual flight after transit');
+  return;
+ }
  if(transit?.arrivalOrder){
   delete transit.arrivalOrder;save();updateManeuverStrip();
   if(announce)notify('Exit course cancelled · manual flight after transit');

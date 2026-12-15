@@ -876,6 +876,7 @@ function arrive(dest,arrival=null){
  if(dest!==p.system){delete p.planetRingVisit;delete p.planetRingVisits;delete p.planetRingBay}
  if(dest!==p.system)rememberCourierPacket(true);rememberRepairShips();const inFlight=mode==='flight',steering=flight.mouseFlight;if(step()?.arrestReceipt)rememberArrest();if(step()?.borderReceipt)rememberBorder();if(dest!==p.system){saveWitness();saveWitnessDeparture()}if(dest!==p.system&&borderActive())failContract('The patrol left the active inspection.');if(dest!==p.system)interruptBoardTrial('Left the race system');if(dest!==p.system&&arrestInDanger())failContract('The prisoner was left in the encounter system.');if(dest!==p.system&&disposalActive())failContract('The cargo flight left the search net.');if(dest!==p.system&&warrantInDanger())failContract('The warrant flight was abandoned before confirmation.');if(dest!==p.system&&strikeActive())failContract('The strike flight lost cover on system departure.');if(dest!==p.system&&boardEscortActive())failContract('The convoy was left behind.');if(dest!==p.system&&recoveryInDanger())failContract('The recovery flight left the active sector.');if(dest!==p.system&&p.mission?.bounty?.active)failContract('Intercept abandoned on system departure.');if(wagerIsRunning()&&dest!==p.system&&wagerState().phase==='lap')wagerLose(true);if(dest!==p.system&&p.mission?.source==='job'&&p.system===p.mission.system&&['assassinate','capture'].includes(step()?.kind))failContract('Search area abandoned before the warrant was secured.');if(dest!==p.system)saveDeployedMines(true);p.system=dest;p.port=null;p.loc=null;if(!p.visited.includes(dest))p.visited.push(dest);const mailPort=secondCopyArrival(dest);if(routeEnd===dest)routeEnd=null;spawnLocal(false,arrival);flight.mouseFlight=steering;enterFlight(false,false,inFlight);if(p.mission?.system===dest||step()?.arrestReceipt||step()?.borderReceipt)buildStage(true);else{const g=routeTarget()||(mailPort&&laneRoutePort(mailPort));if(g)focusId=g.id;if(!arrival?.holePassage)say(VoiceBank.arrivalLine(dest),'Ship computer')}save()}
 function dockAt(e){if(wagerIsRunning()&&(wagerState().payout||wagerState().regrid||wagerState().closed)&&holdWagerBerth(e))return;observeContact(e,'Landing clearance');interruptBoardTrial('Left the course to land');if(borderActive())failContract('Landing ended the active border watch.');if(arrestInDanger())failContract('The arrest flight was abandoned before pickup.');if(disposalActive())failContract('The cargo flight broke contact while its pursuer landed.');if(warrantInDanger())failContract('The command flight cleared the sector while its pursuer was docked.');if(strikeActive())failContract('The strike flight lost cover when its pilot landed.');if(boardEscortActive())failContract('The escort landed before the freighter docked.');if(recoveryInDanger())failContract('The recovery flight landed before securing the consignment.');if(p.mission?.bounty?.active)failContract('Intercept abandoned on landing.');flight.auto=null;flight.cruise=false;p.port=e.name;
+ delete p.riftPackets;
  if(p.nightRegister)registerLanding();
  if(fennAtCounter())cancelFennCourse();
  if(p.platformHearing&&!p.platformHearing.closed&&p.port!=='Denver')p.platformHearing.away=true;
@@ -1468,6 +1469,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
  f.direction=V.basis(f.yaw,f.pitch,f.roll);
 }
 function updateFlight(dt){
+ ageRiftPackets(dt);
  if(p.ternPost)checkTern(dt);
  ageAsterDispatches(dt);
  if(p.asterCrossing&&p.system==='Kepler')checkAsterClearance(p.asterCrossing);
@@ -1536,7 +1538,8 @@ function updateFlight(dt){
  const testSlot=f.autoMode==='formation'&&auto.fennPilot;
  const relaySlot=f.autoMode==='formation'&&auto.witnessRole==='lighter'&&witnessAssignment()?.witness?.surveyed;
  const deliverySlot=f.autoMode==='formation'&&(auto.deliveryPort||worksCarrier(auto)||auto.asterLeg==='gate-entry'&&auto.asterDestination==='freeport');
- const leadSlot=liftSlot||testSlot||relaySlot||deliverySlot;
+ const packetSlot=f.autoMode==='formation'&&!!auto.walkerPacket;
+ const leadSlot=packetSlot||liftSlot||testSlot||relaySlot||deliverySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);
  const viewing=patrolSlot&&asterViewingPosition(auto);
  if(viewing)intended=viewing.point;
@@ -1622,10 +1625,10 @@ function updateFlight(dt){
   if(approach&&d<3500)desiredSpeed=Math.min(desiredSpeed,model.speed*1.55);
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
-  const chargingTogether=(liftSlot||deliverySlot)&&(auto.cruiseCharge>0||auto.cruise);
+  const chargingTogether=(packetSlot||liftSlot||deliverySlot)&&(auto.cruiseCharge>0||auto.cruise);
   const coast=f.miningDetour&&(stationary||dock)&&d>3500&&desiredSpeed>=model.speed*.8;
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation')),coast);
-  if(awaitingBerth){desiredSpeed=0;f.charge=0;f.cruise=false}
+  if(awaitingBerth||f.autoMode==='formation'&&auto.packetPassage){desiredSpeed=0;f.charge=0;f.cruise=false}
   if(outgoing){desiredSpeed=0;f.trafficHold=outgoing.id;f.charge=0;f.cruise=false}
   if(!outgoing&&!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock||relayDock?inInteractionRange(auto,f.pos):!avoid&&(auto.recoveryFerry?nearRecoveryFerry(auto,f.pos):d<(port?48:fieldRange(auto))))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
@@ -1808,12 +1811,17 @@ function updateLocalWorld(dt,playerFrom){
   if(updateNpcLane(e,dt))continue;
   if(!e.commandFit&&!patrolDefenderFit(e))updateNpcCountermeasures(e,dt);
   if(e.asterTrade==='escort'||e.asterTrade==='freighter'||(e.asterHacker||e.asterCobalt)&&e.mineStock)layPatrolMine(e,dt,'mooring');
-  if(e.claimTrain||e.asterTrade==='transport'||worksCarrier(e)||e.tern){
+  // A friendly mail flight keeps to its timetable under fire. Use its
+  // defensive mounts without pursuing a patrol away from the shipping cut.
+  const mailRun=e.walkerPacket&&!e.packetPassage&&!isHostile(e)&&(e.packetHome||
+   flight.autoMode==='formation'&&flight.auto===e.id&&riftPacketLink(e,laneRoutePort(packetRoute(e).fold)));
+  if(e.claimTrain||e.asterTrade==='transport'||worksCarrier(e)||e.tern||mailRun){
    if(e.asterTrade==='transport'&&updateNpcEscape(e,dt)){defendNpcRetreat(e,dt);continue}
    const victim=npcOpponent(e)||(isHostile(e)&&range<1400?flight:null);
    const axis=victim?V.unit(V.sub(victim.pos,e.pos)):null;updateNpcEquipment(e,axis,dt,victim);
    if(victim&&range<3000)fireNpcGuns(e,axis,victim===flight?null:victim,true,victim.pos,dt);
-   if(e.tern)flyTern(e,dt);
+   if(mailRun)flyWalkerPacket(e,dt);
+   else if(e.tern)flyTern(e,dt);
    else if(worksCarrier(e))flyWorksCarrier(e,dt);
    else if(e.asterTrade)flyAsterTrade(e,dt);else flyClaimTrain(e,dt);
    continue;

@@ -86,13 +86,16 @@ function arrivalWatchPanel(){
  if(transit?.passagePhase!=='in'||p.mission||!surveyPilotEligible())return '';
  const crews=watchReport(passageObservation(transit.e));
  const count=crews&&arrivalWatchCount(crews);
- if(!count)return '';
+ if(!count){
+  if(!pendingCourier())return '';
+  return '<section class="arrival-watch"><strong>Courier formation</strong><p>Rejoining on exit. Choosing another course leaves courier formation.</p></section>';
+ }
  const order=transit.arrivalOrder;
  let action;
  if(order)action='Queued · '+esc(DisplayNames.text(order.target.name));
  else{
   const next=exitPortOptions(transit.end)[0],mouth=transit.e;
-  const note=p.ternPost?.rejoin?'Leaves Tern formation. ':
+  const note=p.walkerTraffic?.rejoin!=null?'Leaves courier formation. ':p.ternPost?.rejoin?'Leaves Tern formation. ':
    p.asterTraffic?.rejoin!=null||p.asterCrossing?.received&&p.asterCrossing.jump?'Leaves convoy formation. ':'';
   action=note?'<p>'+note+'</p>':'';
   if(count>=5)action+='<p><strong>Heavy patrol</strong> · Autopilot will fly the route under fire. It won’t evade.</p>';
