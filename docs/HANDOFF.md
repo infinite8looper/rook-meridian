@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 14 · Inbound traffic during launch
+
+Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original story, gameplay and visual work remain in progress. Preserve Jeremy’s approval of the holosphere, landscape phone direction and the one-scene Senet review. Keep the development server on 8942 and dist/review intact.
+
+**Review on this Mac.** [Verdant Reach departures with timing](http://127.0.0.1:8942/carrier-474/review-starts.html?start=departures&timing=1) · [Cockpit launch](http://127.0.0.1:8942/carrier-474/review-landscape.html?start=clearexit) · [After the hearing](http://127.0.0.1:8942/carrier-474/review-landscape.html?start=secondseat) · [Passenger](http://127.0.0.1:8942/carrier-474/review-starts.html?start=passenger) · [Between ships](http://127.0.0.1:8942/carrier-474/review-starts.html?start=capsule) · [Blue case](http://127.0.0.1:8942/carrier-474/review-starts.html?start=bluecase). Select the highlighted temporary pilot. Build 212dc0f406365bc0, game 1837eaa2e352. See [the flying instructions](BROWSER-QA.md#the-second-seat). Save list in /private/tmp/rook-slag107-starts.json. Use a fresh output directory for new builds.
+
+**1049287d.** Replayed the actual booked checkpoint during the pilot launch as well as from the concourse. The Kishiro transport and escort from group 36 froze in view for 179 of 180 queue steps and 312 of 313 protected launch steps before resuming at full speed. Their assigned destination was known but they had no ticket yet. advanceBerthTraffic now includes arrivals with this destination or delivery port alongside ships that just cleared the door. Keep using the real freight and lane controllers. From the same pilot at 30, 60 and 120 Hz there were no repeated visible positions at speeds above 3 m/s. The nearest collision radius stayed 33.4 m from the station camera and 65.0 m from the cockpit. Run tests/port-launch.test.mjs and the launch-window script below. All 370 selected tests passed in the isolated tree, plus all 88 review starts through the game harness. The local server returned HTTP 200. Browser access host still unavailable. Visual pacing, GPU performance and physical phone checks remain open.
+
+**Publication.** Verified the development branch still points at f711607d through GitHub and HTTPS. The system resolver failed on this Mac. A fresh DNS lookup with dig and per-command Git http.curloptResolve got as far as HTTPS with ordinary certificate checks. Push then failed for missing Git authentication. The GitHub integration returned 403 on create_blob. Automatic approval review denied checking credential sources. Do not probe them. Keep the local commits intact. The verified incremental backup dist/review/inbound-traffic.bundle requires f711607d. No update to main or Pages.
+
+**Continue.** See the second seat entry below for gameplay and cast work. Preserve unrelated edits to src/npc-cargo.js, handoff spacing, .claude, notes and target files. Use build:verify for intermediate checks. Keep the active reviews and voice files.
+
 ## December 14 · The second seat
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md, CAMPAIGN-REBUILD.md, POSTGAME-PORTS.md and TASKS.md. The original story, gameplay and visual work remain in progress. Preserve Jeremy’s approval of the holosphere, landscape phone direction and the one-scene Senet review. Keep the development server on 8942 and dist/review intact.
