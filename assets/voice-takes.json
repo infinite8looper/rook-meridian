@@ -35284,5 +35284,15 @@
     "text": "You\u2019re the one who paid the bill. Tobin came down and paid it again. I\u2019ve put his money towards two pairs of boots.",
     "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
     "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
+  },
+  "8e04d56a656b909eda82.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2382681450,
+    "speaker": "Wynn Bell",
+    "text": "That crate of yours is still up there. I offered to bake the contents in a pie. Tobin went quite pale.",
+    "reference_sha256": "a0ff3d00da9006073275e35db4cb7f68d5ca5de9c47d689d4b50bc782fb1d4e3",
+    "reference_text": "Mind that stool. I put the dough there to rise and I never remember till somebody sits down."
   }
 }
