@@ -68,13 +68,14 @@ function checkTern(dt){
   }
  }else if(!ternShip())closeTern('Lost contact with the Tern. No signed delivery.');
 }
-function flyTern(e,dt){
+function flyTern(e,dt){flyPostShip(e,dt,departTern)}
+function flyPostShip(e,dt,depart){
  if(e.npcPort){updateNpcPort(e,dt);return}
  if(e.npcLane){updateNpcLane(e,dt);return}
- const route=currentPatrolRoute(ternKey),dest=driftDestination(e,route);
+ const route=currentPatrolRoute(e.saffronPatrol),dest=driftDestination(e,route);
  if(!dest)return;
  if(dest.kind==='gate'&&(e.returnMouth||dist(e.pos,dest.pos)<950)){
-  enterAsterReturnGate(e,dest,dt,departTern);return;
+  enterAsterReturnGate(e,dest,dt,depart);return;
  }
  if(dest.kind==='station'&&dist(e.pos,berthFrame(dest,e).exit)<140&&queueNpcBerth(e,dest,true,dt))return;
  e.routeDestination=dest.id;
@@ -158,8 +159,8 @@ function restoreTernLane(){
 function restoreFreightLane(e,record){
  e.routeLane=gridRing(record.next)?.id;
  const exit=gridRing(record.planned);
- if(e.routeLane!=null&&exit&&e.tern){
-  const dest=driftDestination(e,currentPatrolRoute(ternKey));
+ if(e.routeLane!=null&&exit&&(e.tern||e.longhand)){
+  const dest=driftDestination(e,currentPatrolRoute(e.saffronPatrol));
   if(dest)e.plannedLane={entry:e.routeLane,exit:exit.id,destination:dest.id};
  }
  e.routeLaneUsed=record.used.map(k=>gridRing(k)?.id).filter(id=>id!=null);

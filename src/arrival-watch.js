@@ -95,7 +95,7 @@ function arrivalWatchPanel(){
  if(order)action='Queued · '+esc(DisplayNames.text(order.target.name));
  else{
   const next=exitPortOptions(transit.end)[0],mouth=transit.e;
-  const note=p.walkerTraffic?.rejoin!=null?'Leaves courier formation. ':p.ternPost?.rejoin?'Leaves Tern formation. ':
+  const note=p.walkerTraffic?.rejoin!=null?'Leaves courier formation. ':p.ternPost?.rejoin?'Leaves Tern formation. ':p.mailRejoin?'Leaves Longhand formation. ':
    p.asterTraffic?.rejoin!=null||p.asterCrossing?.received&&p.asterCrossing.jump?'Leaves convoy formation. ':'';
   action=note?'<p>'+note+'</p>':'';
   if(count>=5)action+='<p><strong>Heavy patrol</strong> · Autopilot will fly the route under fire. It won’t evade.</p>';

@@ -43,6 +43,7 @@ function vollWingSlot(e){
 }
 function hullRegistrySystem(e,system=p.system){
  if(e.packetHome)return e.packetHome.system;
+ if(e.longhand)return 'New London';
  if(e.tern)return 'Tau-29';
  if(e.asterSerial!=null)return 'Kepler';
  return vollWingSlot(e)!=null?'Cambridge':system;

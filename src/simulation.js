@@ -229,7 +229,7 @@ function spawnLocal(restore=false,arrival=null){
   add('wreck','Cresset Relay',relaySite,{cressetRelay:true,supplyArm:true,entry:'New York/Cresset Relay',salvaged:!!p.discovered['New York/Cresset Relay'],loot:'Scrap Metal',amount:4,r:55,scale:17});
   if(p.slot==='classic'&&p.chapter>=3&&!p.beckfordDestroyed)add('station','Beckford Research Station',beckfordSite(),{beckford:true,collectorBerth:!!p.cressetSurvey,r:83,scale:32,model:2});
  }
- placeJuniperPorts();placeWayfarerPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();placeTexasLanes(restore,arrival);placeFerryAnchorage();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();placeGreyhavenPorts();placeGenericJumpHoles(unplacedHoles);placeBuiltGates(gateCandidates);placeFrontierBatteries();setupAuthoredLanes();if(restore)restoreTexasRings();restoreRellTurret();restoreWaypoints();regionalTraffic();restoreMineWatch();placeLanternBatteries();restoreWitnessDeparture();spawnArtifacts();placeGammaStars(restore,arrival);placeTexasWorlds(restore,arrival);setupEnvironment();restoreIsarWreck();restoreFoundryWrecks();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
+ placeJuniperPorts();placeWayfarerPorts();placeHearthOrbit();placeRedMesaGate();placeBeckfordWreck();expeditionSector();wagerSector();bellSector();krellSector();yardSector();archSector();kesselSector();placeTexasLanes(restore,arrival);placeFerryAnchorage();rescueSector();populateSilvertonField();setupPassage();placeCopperRoad();placeGreyhavenPorts();placeGenericJumpHoles(unplacedHoles);placeBuiltGates(gateCandidates);placeFrontierBatteries();setupAuthoredLanes(restore,arrival);if(restore)restoreTexasRings();restoreRellTurret();restoreWaypoints();regionalTraffic();restoreMineWatch();placeLanternBatteries();restoreWitnessDeparture();spawnArtifacts();placeGammaStars(restore,arrival);placeTexasWorlds(restore,arrival);setupEnvironment();restoreIsarWreck();restoreFoundryWrecks();setupLairSector();evacuationSector();sphereSector();for(const record of p.strikeSites||[])if(record.system===p.system)restoreStrikeSite(record);
  if(p.hearthPost)restorePost();
  if(restore&&!arrival&&(p.planetRingVisit||p.planetRingVisits))restorePlanetRingPort();
  placeHearthHorizon(restore,arrival);placeGreyhavenHorizon(restore,arrival);placeScholarsHorizon(restore,arrival);placeScholarSky(restore,arrival);placeGoldenHorizon(restore,arrival);placeFrontierHorizon(restore,arrival);
@@ -1011,6 +1011,7 @@ function finishLaunch(announce=false){startChairRun();delete flight.broadcastRet
  if(p.yardCourse&&!p.mission)plotHoshinLanes();
  buildStage(announce||departingPatrol||departingHearth);prepareWagerCall(true);wagerDeparture();
  if(p.ternPost)releaseTern();
+ if(p.saffronPatrols?.mailShift)releaseLonghand();
  if(p.box27?.booking!=null)releaseLetterBoat();
  populateNewgateDeparture();populateAsterArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);populateHollowWatch(flight.pos);
  if(departingHearth&&outboundAshby()&&!p.mission.outbound.met){
@@ -1471,6 +1472,7 @@ function steerPilot(f,yaw,pitch,bank,dt){
 function updateFlight(dt){
  ageRiftPackets(dt);
  if(p.ternPost)checkTern(dt);
+ if(p.mailCrossing||mailEnds[p.system]||p.system==='Cambridge')checkLonghand(dt);
  ageAsterDispatches(dt);
  if(p.asterCrossing&&p.system==='Kepler')checkAsterClearance(p.asterCrossing);
  else if(p.asterCrossing?.back)checkAsterClearance(p.asterCrossing.back);
@@ -1815,13 +1817,14 @@ function updateLocalWorld(dt,playerFrom){
   // defensive mounts without pursuing a patrol away from the shipping cut.
   const mailRun=e.walkerPacket&&!e.packetPassage&&!isHostile(e)&&(e.packetHome||
    flight.autoMode==='formation'&&flight.auto===e.id&&riftPacketLink(e,laneRoutePort(packetRoute(e).fold)));
-  if(e.claimTrain||e.asterTrade==='transport'||worksCarrier(e)||e.tern||mailRun){
+  if(e.claimTrain||e.asterTrade==='transport'||worksCarrier(e)||e.tern||e.longhand||mailRun){
    if(e.asterTrade==='transport'&&updateNpcEscape(e,dt)){defendNpcRetreat(e,dt);continue}
    const victim=npcOpponent(e)||(isHostile(e)&&range<1400?flight:null);
    const axis=victim?V.unit(V.sub(victim.pos,e.pos)):null;updateNpcEquipment(e,axis,dt,victim);
    if(victim&&range<3000)fireNpcGuns(e,axis,victim===flight?null:victim,true,victim.pos,dt);
    if(mailRun)flyWalkerPacket(e,dt);
    else if(e.tern)flyTern(e,dt);
+   else if(e.longhand)flyLonghand(e,dt);
    else if(worksCarrier(e))flyWorksCarrier(e,dt);
    else if(e.asterTrade)flyAsterTrade(e,dt);else flyClaimTrain(e,dt);
    continue;

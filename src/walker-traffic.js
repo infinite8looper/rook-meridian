@@ -39,7 +39,7 @@ function riftPacketLink(e,fold){
    e.walkerPacket==='bw04/hessians3'&&fold.holeChart.nickname==='Bw04_to_Bw03_hole');
 }
 function pendingCourier(){
- return !!transit&&(p.walkerTraffic?.rejoin!=null||
+ return !!transit&&(p.mailRejoin||p.walkerTraffic?.rejoin!=null||
   Array.isArray(p.riftPackets)&&p.riftPackets.some(item=>item?.follow));
 }
 function validRiftPacket(item){

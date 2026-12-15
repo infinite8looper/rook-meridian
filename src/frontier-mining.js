@@ -8,11 +8,19 @@
 // top speed, top spin]. `host` names an older field that already fills the same
 // volume. `cells` is [cube size, fill distance, empty share] for a field that
 // streams its own barren static rock. `by` marks a zone another file implements.
+// Keep the ice traffic outside the approach. This includes the wing
+// position and the turn from the station door to the last relay.
+function glassAnchorChannel(pos,r){
+ if(!mailChart())return false;
+ const landing=riftLanes[0].rings.at(-1);
+ return segmentGap([landing[0],0,landing[1]],[-17702,30,-15510],pos)<230+r;
+}
+
 const frontierMining={
  'Omega-3':{chart:()=>!!p.riftSurvey,fields:[
   {field:'Wick Sound ice cloud',host:'Wick Sound ice cloud',zone:'zone_bw01_graham_ice_asteroid_field',pos:[-38660,0,5199],axes:[24000,4000,12000],angle:-65,good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice'},
   {field:'Cold Lathe',zone:'zone_bw01_wilkes_ice_asteroid_field',pos:[22652,0,-15504],axes:[15000,5000,15000],good:'Water',yield:[1,1],difficulty:10,mobile:[10,150,15,3],rock:'ice',cells:[400,1600,.5]},
-  {field:'Needlework',zone:'zone_bw01_burgess_ice_crystal_field',pos:[-19842,0,-29336],axes:[13000,5000,15000],good:'Water',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice',cells:[400,1500,.5]},
+  {field:'Needlework',excluded:glassAnchorChannel,zone:'zone_bw01_burgess_ice_crystal_field',pos:[-19842,0,-29336],axes:[13000,5000,15000],good:'Water',yield:[1,1],difficulty:2,mobile:[10,150,15,3],rock:'ice',cells:[400,1500,.5]},
   {field:'Sootfall',zone:'zone_bw01_coombe_carbon_asteroid_field',pos:[0,0,35978],axes:[17000,8000,16000],good:'Hydrocarbons',yield:[1,1],difficulty:3,mobile:[10,150,15,3],rock:'carbon',cells:[400,1400,.3]},
   {field:'Lampblack Reach',zone:'zone_bw01_roth_carbon_asteroid_field',pos:[27779,0,22140],axes:[12000,7000,14000],good:'Hydrocarbons',yield:[1,1],difficulty:4,mobile:[10,150,15,3],rock:'carbon',cells:[400,1300,.2]}
  ]},
@@ -200,7 +208,7 @@ function updateFrontierMining(dt){
    }
    if(old[i]?.entity)old[i].entity.dead=true;
    if(!insideMining(site,piece.pos)||site.excluded?.(piece.pos,piece.size)||world.some(e=>!e.dead&&(
-    worksCarrier(e)||e.tern?berylChipConflict(e,piece.pos,piece.size):
+    worksCarrier(e)||e.tern||e.longhand?berylChipConflict(e,piece.pos,piece.size):
     ['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2)))continue;
    const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=site.yield&&rand()<1/site.difficulty;
    const ore=rich?site.yield[0]+Math.floor(rand()*(site.yield[1]-site.yield[0]+1)):0;

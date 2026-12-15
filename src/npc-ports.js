@@ -110,9 +110,10 @@ function clearPortRequest(){
 // Restored freight can know its destination before it gets a local ID.
 function advanceBerthTraffic(e,port,dt){
  if(e.kind!=='traffic'||e.mission||e.structure||e.docked||e.npcPort||e.dead)return false;
- if(!e.tern&&e.routePrevious==null&&e.routeDestination==null&&!e.npcLane&&e.slateQueue==null&&e.deliveryPort!==port.name)return false;
+ if(!e.tern&&!e.longhand&&e.routePrevious==null&&e.routeDestination==null&&!e.npcLane&&e.slateQueue==null&&e.deliveryPort!==port.name)return false;
  if(updateNpcLane(e,dt))return true;
  if(e.tern)flyTern(e,dt);
+ else if(e.longhand)flyLonghand(e,dt);
  else if(e.asterTrade)flyAsterTrade(e,dt);
  else if(e.walkerPacket)flyWalkerPacket(e,dt);
  else if(e.shelfRole)sailShelfPilot(e,dt);

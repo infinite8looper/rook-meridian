@@ -63,15 +63,17 @@ function fourWindsLanes(){
  }
  return lanes.length?lanes:null;
 }
-function setupAuthoredLanes(){
+function setupAuthoredLanes(restore,arrival){
  if(surveyedSilentArch())return;
  const native=chartedOuterWrecks()&&(chartedVeil19Clouds()?veil19MinerRoute:nativeWreckCharts[p.system]?.lanes);
  const texas=p.system==='Texas'&&p.texasLaneSurvey,verdant=chartedIronmereCarbon()&&p.ironmereWaterSurvey;
  const survey=native||fourWindsLanes()||(verdant?(p.ironmereLaneTrafficSurvey?ironmereFreightLanes:[verdantIceLane]):texas?texasLanes:chartedWalker()?walkerLanes:chartedTidehaven()?tidehavenLanes:chartedForge()?forgeLanes:chartedEisenmark()?eisenmarkLanes:chartedVeil()?veilLanes:chartedHeartwater()?heartwaterLanes:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinLanes:p.system==='Kyushu'&&p.azureSurvey?azureLanes:p.system==='Tau-29'&&p.hollowSurvey?hollowLanes:p.system==='Tau-31'&&p.cedarSurvey?cedarLanes:p.system==='Magellan'&&p.wayfarerSurvey?wayfarerLanes:p.system==='Leeds'&&p.greyhavenSurvey?greyhavenLanes:p.system==='Cambridge'&&p.scholarsReachSurvey?scholarsReachLanes:p.system==='Omega-3'&&p.riftSurvey?riftLanes:null);
- const routes=survey?survey.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
+ let routes=survey?survey.map(lane=>[lane.from,lane.to]):authoredLaneRoutes[p.system];if(!routes)return;
+ const express=glassHarborLane(restore,arrival);
+ if(express)routes=[...routes,[express.from,express.to]];
  if(p.system!=='California')world=world.filter(e=>e.kind!=='lane');
  for(const [source,target] of routes){const from=laneRoutePort(source),to=laneRoutePort(target);if(!from||!to)continue;const routeName=source+' → '+target;
-  const chart=survey?.find(lane=>lane.from===source&&lane.to===target);
+  const chart=express?.to===target?express:survey?.find(lane=>lane.from===source&&lane.to===target);
   const rings=chart?chart.rings.map(([x,z])=>native?nativeWreckPoint(p.system,[x,0,z]):[x,0,z]):null;
   // The Foundry freight line carries three transports abreast with a pilot
   // riding on the outside wing. Leave room at the terminal to assemble.

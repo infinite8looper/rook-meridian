@@ -300,6 +300,7 @@ function updateSolarPassage(t,dt){
    if(t.arrivalOrder)startArrivalOrder(t.arrivalOrder);
    finishAsterCrossing(t);
    if(p.ternPost)rejoinTern(t);
+   if(p.mailRejoin)rejoinLonghand(t);
    rejoinRiftPacket(t);
    save();
   }
@@ -376,6 +377,7 @@ function finishPortalTransit(t){
   if(t.passagePhase==='out'&&!p.mission&&surveyPilotEligible())observeContact(t.e,'Outbound passage');
   arrive(destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
   if(p.ternPost)receiveTern(previous,t.e);
+  if(p.mailCrossing)receiveLonghand(previous,t.e);
   populateAsterArrival(flight.pos);populateIronmereLaneArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);populateHollowWatch(flight.pos);
   populateGikkaHoleArrival(previous);
   const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);
@@ -950,6 +952,7 @@ function engageFlightManeuver(kind,e,keepCourse){
 }
 function manualFlight(announce=true){
  const leaving=pendingCourier();
+ if(p.mailRejoin)delete p.mailRejoin;
  if(p.walkerTraffic)delete p.walkerTraffic.rejoin;
  if(Array.isArray(p.riftPackets))for(const courier of p.riftPackets)if(courier)courier.follow=false;
  if(leaving&&!transit.arrivalOrder){

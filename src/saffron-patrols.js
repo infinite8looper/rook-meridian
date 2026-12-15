@@ -213,7 +213,7 @@ function updateSaffronPatrols(dt){
  if(p.mission&&!thetaJob&&!(p.mission.source==='job'&&chartedNewgateWatch())&&(p.system!=='Texas'||!texasCivilianFlight()))return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const e of world)if(e.saffronPatrol&&!e.dead){
-  if(!e.tern&&!worksCarrier(e)&&dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
+  if(!e.tern&&!e.longhand&&!worksCarrier(e)&&dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
   else layPatrolMine(e,dt,'mooring');
  }
  if(p.saffronPatrols?.furnaceClock!=null&&chartedFurnace())return false;
@@ -265,6 +265,7 @@ function flySaffronPatrol(e,dt){
  // detour or promotion can leave a detached ship marked as following.
  if(e.slotLeader!=null&&e.slotLeader!=='pilot'){delete e.slotLeader;delete e.slotTime}
  if(e.tern){flyTern(e,dt);return}
+ if(e.longhand){flyLonghand(e,dt);return}
  if(e.ironmereScavenger&&flyIronmereLoot(e,dt))return;
  if(e.ironmereAssault)e.ironmereEngaged=false;
  const route=currentPatrolRoute(e.saffronPatrol);
@@ -308,7 +309,7 @@ function flySaffronPatrol(e,dt){
 function saveSaffronPatrols(){
  const state=p.saffronPatrols;if(!state||!activePatrolRoutes())return;
  const attached=transit?.formation&&getE(transit.formation);
- state.hudsonRide=attached?.hudsonOrder||attached?.tern||attached?.cedarHaul?.mill?surveyedRideRecord():null;
+ state.hudsonRide=attached?.hudsonOrder||attached?.tern||attached?.longhand||attached?.cedarHaul?.mill?surveyedRideRecord():null;
  const hunt=['goto','formation'].includes(flight.autoMode)&&!p.port&&!transit&&!flight.sequence&&getE(flight.auto);
  if(hunt?.ironmereAssault)state.guildHelm={mode:flight.autoMode,slot:hunt.patrolSlot,vel:flight.vel.slice(),throttle:flight.throttle,
   thruster:flight.thruster,charge:flight.charge,cruise:flight.cruise};
@@ -321,7 +322,7 @@ function saveSaffronPatrols(){
   slot:e.patrolSlot,group:e.patrolGroup,place:e.patrolPlace,leg:e.patrolLeg,reverse:e.patrolReverse,
   ...(e.wanderOrder?{wanderOrder:e.wanderOrder}:{}),...((e.newgateDuty||e.ironmereAssault||e.ironmereScavenger||e.saffronPatrol.startsWith('li04/')||e.saffronPatrol.startsWith('bw07/')||e.saffronPatrol.startsWith('ew04/'))&&e.cargo?{cargo:{...e.cargo},cargoAge:{...e.cargoAge}}:{}),
   ...(e.tern?{ternLane:saveFreightLane(e)}:{}),
-  ...(e.cedarHaul?.mill?{millLane:saveFreightLane(e)}:{}),
+  ...(e.cedarHaul?.mill||e.longhand?{millLane:saveFreightLane(e)}:{}),
   ...(e.driftWorker?{cargo:{...e.cargo},cargoAge:{...e.cargoAge},driftRun:e.driftRun,returnMouth:e.returnMouth,driftVisit:savedNpcBerth(e)}:{}),
   ...(e.newgateDuty&&e.npcPort?{newgateBerth:savedNpcBerth(e)}:{}),
   ...(e.ironmereRecovered?{ironmereRecovered:e.ironmereRecovered}:{}),

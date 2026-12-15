@@ -68,6 +68,7 @@ function createDriftWorker(route,pos,slot){
  return e;
 }
 function driftDestination(e,route){
+ if(e.longhand)return mailDestination(e);
  return laneRoutePort(e.driftRun.returning?route.service.via:route.service.station);
 }
 function describeDriftWorker(e,route){
@@ -83,6 +84,7 @@ function describeDriftWorker(e,route){
 }
 function receiveDriftWorker(e,port){
  if(e.tern)signTern(e,port);
+ if(e.longhand)signLonghand(e,port);
  if(e.scanReport){
   signAsterWaybill(e,port.name);
   if(!p.port)notify(e.name+' · Receipt signed at '+DisplayNames.text(port.name));
@@ -91,6 +93,7 @@ function receiveDriftWorker(e,port){
 }
 function loadDriftWorker(e){
  if(e.tern)loadTern(e);
+ if(e.longhand)loadLonghand(e);
  const {outbound,quantity}=currentPatrolRoute(e.saffronPatrol).service;
  e.driftRun.returning=true;e.cargo={[outbound]:quantity};e.cargoAge={};
 }
@@ -160,6 +163,7 @@ function populateDriftWatch(pos){
 // Keep the last observation readable after leaving the system, when neither
 // the ship nor the local route is present in the pilot's current sky.
 function driftFreightNote(entry){
+ if(entry.driftService===longhandKey)return entry.cargo+'. '+glassPostStory();
  if(entry.driftService===ternKey){
   const signed=entry.waybills||[];
   return entry.cargo+'. '+(signed.length>=2?'Two scales, two slips. The difference was the weight of the packing. Eli wanted his mother’s name off the fault report.':
