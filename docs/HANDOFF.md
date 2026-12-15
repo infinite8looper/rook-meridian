@@ -1,5 +1,21 @@
 # Rook Meridian handoff
 
+## December 15 · Free flight and pursuit saves
+
+**Current release policy**. Supersedes the cancellation guidance below. Keep playable merges going to main and intermediate changes on expansion/beams-and-discoveries. 301e687f lets active main recordings finish and queues the latest pending release. Check the GitHub Actions jobs and the public capture revision before reporting a live update. Keep the user's unrelated local changes intact.
+
+**Gameplay**. d7669786 varies the timing and angle of free encounters, checks clearance and keeps the pending timer with the pilot. The old Continue changed the timer from 126 seconds to 44 and erased a pursuing interceptor. Active ships now retain their own slots, condition, cargo, selection and lane targets, including across a brief landing and relaunch. This does not replay every projectile or every future random decision.
+
+**Checks**. The wider Node run passed 887 tests before the final relay and slot fixes. All 34 targeted checks then passed on the final game build. The static build, 291 earlier pilot starts and [two new pursuit saves](BROWSER-QA.md#brass-landing-pursuit) passed locally. The 62-second save opens Ships with the hostile about 200 metres away. Back retains the docking order and all four units arrived. Direct and lane flights took 174 and 75 seconds for seed 1 to Brass Landing, with two and one hostiles nearby. The computer-use service failed to start twice. The visual pass on carrier-599, physical phone checks and active combat economy remain open. Start with TASKS.md and the player brief. Keep the single acted scene review gate.
+
+## December 15 · Published branches and route observations
+
+**GitHub**. Verified main at 2b386622 and development at fd2ea22e after an atomic push. Local main now matches GitHub. Both delivery simulations and the static build passed on the actual merge. [Pages run 49637056092](https://github.com/infinite8looper/rook-meridian/actions/runs/49637056092) began validation, superseding the earlier test run before recording. The [public receipt](https://infinite8looper.github.io/rook-meridian/previews/captures.json) still reported 8c64d4e1 at 15:19 Eastern. Confirm deployment and live receipt before claiming the update is public. Development adds the following diagnostic only. Leave the ongoing release running.
+
+**Route sample**. Run `node scripts/play/freight-exposure.mjs 1 2 3` for six independent Best path runs using the starter ship and four purchased H-Fuel. No enemies or drops were placed and the pilot never fought back. Brass Landing netted 72 credits before repairs in 75 seconds. All three runs met a hostile at 60.05 seconds and passed within 98 metres. Lowest shield values were 51.65, 14.93 and zero out of 90. The last pilot took 1.85 hull damage. Amber Landing netted 48 in 44 seconds and all three flights were quiet. No canister was available to pull on either route.
+
+**Next**. Investigate why free flight starts with a fixed 44-second encounter clock in spawnLocal and a fixed arrival offset in updateFlight. Compare lane and direct paths, save and Continue, regional patrol exclusions and multiple security levels. Preserve authored encounters. Before tuning risk, sample genuine patrol fights, recovery, repair costs and resale. These six passive flights establish neither combat drop rates nor galaxy-wide encounter frequency.
+
 ## December 15 · Freight recovery and phone counters
 
 **Playable changes**. 59fd8d37 keeps the dealer quote, lot controls and average cost together on short phones. 6f5e34ce adds a selected canister pull, capacity, expiry clock and the best visible open local buyer. Selecting a canister rechecks claims, range and space. Transfer still waits for the actual haul. No changes to the launch or the approved holosphere.

@@ -1,5 +1,14 @@
 # Local browser verification
 
+## Brass Landing pursuit
+
+Build `e23adae06e6ac5ae`. Select the highlighted temporary pilot. Both checkpoints came from a Best path delivery with the starter ship and four units of H-Fuel. The game supplied the interceptor. Its timing and bearing vary on other departures.
+
+* [Last relay](http://127.0.0.1:8942/carrier-599/review-landscape.html?start=brasslane) opens in the final lane. Look for a clear exit and a single hostile contact on the way to the yard.
+* [Under pursuit](http://127.0.0.1:8942/carrier-599/review-landscape.html?start=brasspursuit) opens in Contacts about six seconds later. Ships should list a hostile interceptor about 200 metres away. Choose Back to keep flying to Brass Landing. Targeting the contact is optional. Check that the shipyard approach continues and the cockpit remains readable during the attack.
+
+Regenerate the checkpoints in separate runs of `node scripts/play/freight-exposure.mjs 1 --resume=56 --pilots=dist/review/flight` and the same command with `--resume=62`. The script exports a pilot only if the flight is still underway at the requested time. Add `--direct` to fly without the trade lanes. Prices exclude repair costs.
+
 ## Mixed freight
 
 Local build `e0d7db41e6300d12`. Select the highlighted temporary pilot. These are separate checkpoints in a single delivery.

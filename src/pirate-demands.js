@@ -20,6 +20,51 @@ const pirateScanGoods={
  'Farmers Alliance':['Basic Alloy','Boron','Engine Components','Gold','High-Temperature Alloy','Optronics','Polymers','Hull Panels','Super Alloy','Consumer Goods','H-Fuel','Oxygen','Pharmaceuticals','Water'],
  'Liberty Rogues':['Artifacts','Cardamine','Diamonds','Gold','Luxury Consumer Goods','Niobium','Silver','Cobalt','Consumer Goods','Engine Components','H-Fuel','Optronics','Pharmaceuticals','Hull Panels','Food Rations','Oxygen','Scrap Metal','Toxic Waste','Water'],
 };
+// Each free flight has its own timetable. Saving in a trade lane can
+// leave a meeting due as soon as the ship is clear of the exit.
+function beginRaiderWatch(saved){
+ if(p.mission){spawnClock=60;return}
+ if(saved?.system===p.system&&Number.isFinite(saved.remaining)&&Number.isSafeInteger(saved.seed)){
+  flight.raiderSeed=saved.seed;spawnClock=clamp(saved.remaining,-1,140);return;
+ }
+ if(!p.port)p.raiderVisit=(p.raiderVisit||0)+1;
+ flight.raiderSeed=hash([p.hullRegistry,p.system,p.raiderVisit||0]);
+ const roll=seeded('arrival/'+flight.raiderSeed);
+ spawnClock=28+16*localProfile.security+roll()*(24+16*localProfile.security);
+}
+function savedRaiderClock(){
+ if(p.mission||!Number.isSafeInteger(flight.raiderSeed))return {};
+ return {raiderClock:{system:p.system,seed:flight.raiderSeed,remaining:Math.max(-1,spawnClock)}};
+}
+function raiderApproach(roll){
+ // Vary the bearing around the pilot's track. Reject a blocked approach
+ // instead of materializing inside a dock, relay or asteroid.
+ const angle=roll()*Math.PI*2,side=145+roll()*210,ahead=400+roll()*340;
+ for(let i=0;i<8;i++){
+  const a=angle+i*2.4,point=forwardPoint(ahead,side*Math.cos(a),side*Math.sin(a));
+  const clear=world.every(e=>{
+   if(e.dead||e.docked||!e.pos)return true;
+   if(e.kind==='station'||e.kind==='planet')return segmentGap(flight.pos,point,e.pos)>Math.max(e.r||0,berthOuterRadius(e)||0)+25;
+   if(['rock','gate','lane','wreck','installation'].includes(e.kind))return segmentGap(flight.pos,point,e.pos)>(e.r||0)+25;
+   return dist(point,e.pos)>(e.r||0)+40;
+  });
+  if(clear)return point;
+ }
+ return null;
+}
+function introduceRaider(){
+ if(warp||transit||flight.sequence)return;
+ const roll=seeded('bearing/'+flight.raiderSeed);
+ const point=raiderApproach(roll);
+ flight.raiderSeed=hash('next/'+flight.raiderSeed);
+ if(!point){spawnClock=3;return}
+ spawnClock=32+localProfile.security*59+roll()*42;
+ const en=makeEnemy(point);en.ambientRaider=true;
+ if(isHostile(en)){
+  if(!target()||target().kind==='traffic')focusId=en.id;
+  say(systemRadio('hostile','hostile'),localProfile.rival);
+ }
+}
 function cargoDemandSlot(e){
  if(e.policeSlot!=null)return e.policeSlot;
  if(!pirateScanGoods[e.faction])return;

@@ -39,17 +39,42 @@ function restoreOfficerRoute(e,s){
  const berth=s.berth&&port(s.berth.name);
  if(berth&&!e.npcPort){e.harborBay=s.berth.slot;restoreNpcBerth(e,berth,s.berth.visit)}
 }
+// A hostile interceptor can be in pursuit without ever asking for cargo.
+// Give it a stable save slot too, without making it eligible for police scans.
+function watchSlot(e){return e.ambientRaider?e.pirateSlot:cargoDemandSlot(e)}
+function registerRaider(e,watch){
+ // A short port visit clears the watch while ships outside keep their slots.
+ if(!e.pirateSlot){
+  let slot;
+  do{
+   watch.nextRaider=(watch.nextRaider||0)+1;slot='raider/'+watch.nextRaider;
+  }while(watch.ships[slot]||world.some(q=>q.pirateSlot===slot));
+  e.pirateSlot=slot;
+ }
+ watch.ships[e.pirateSlot]??={};
+}
 function savePoliceWatch(){
+ if(!p.port&&!p.mission)for(const e of world){
+  if(e.ambientRaider&&!e.dead&&!e.docked)registerRaider(e,p.policeWatch??={system:p.system,ships:{}});
+ }
  const watch=p.policeWatch;if(!watch)return;
  if(p.port||p.mission||watch.system!==p.system){delete p.policeWatch;return}
  if(transit||warp||flight.sequence?.kind==='dock')clearPoliceOrder();
  else keepPiratePursuit(watch.order);
  if(watch.order)watch.order.marked=!!flight.inspector&&target()===flight.inspector;
  for(const [slot,record] of Object.entries(watch.ships)){
-  const e=world.find(q=>String(cargoDemandSlot(q))===slot);
+  const e=world.find(q=>String(watchSlot(q))===slot);
+  if((!e||e.dead||e.docked)&&record.raider){
+   if(String(watch.order?.slot)===slot)clearPoliceOrder();
+   delete watch.ships[slot];continue;
+  }
   if(!e||e.dead){record.gone=true;delete record.cargo;if(String(watch.order?.slot)===slot)clearPoliceOrder();continue}
   if(watch.order?.slot===cargoDemandSlot(e)&&(e.docked||e.npcPort||e.npcLane))clearPoliceOrder();
-  if(e.ambientRaider)record.raider=combatShipSnapshot(e);
+  if(e.ambientRaider){
+   record.raider=combatShipSnapshot(e);
+   record.relay=escortLaneKey(getE(e.laneTarget))??null;
+   record.selected=target()===e&&!warp&&!transit&&!flight.sequence;
+  }
   record.drive=npcDriveSnapshot(e);
   if(e.demandReceipt){
    record.receipt={...e.demandReceipt};
@@ -85,7 +110,7 @@ function restorePoliceWatch(restore,arrival){
  const watch=p.policeWatch;if(!watch)return;
  if(!restore||arrival||p.port||p.mission||watch.system!==p.system){delete p.policeWatch;return}
  for(const [slot,record] of Object.entries(watch.ships)){
-  let e=world.find(q=>String(cargoDemandSlot(q))===slot);
+  let e=world.find(q=>String(watchSlot(q))===slot);
   if(record.gone){if(e)e.dead=true;continue}
   if(!e&&record.raider){
    e=makeEnemy(record.pos,false,0,{model:record.raider.model});
@@ -96,14 +121,18 @@ function restorePoliceWatch(restore,arrival){
   Object.assign(e,{pos:record.pos.slice(),vel:record.vel.slice(),yaw:record.yaw,pitch:record.pitch,roll:record.roll,
    damageId:record.damageId,damageContributors:record.damageContributors,policeSeen:record.seen,health:record.health,shield:record.shield,aggressed:record.aggressed,retaliating:record.retaliating,cargo:{...record.cargo},cargoAge:{...record.cargoAge}});
   e.fittingHealth={...record.fittingHealth};
-  if(record.raider)restoreSalvageFitting(e);
+  if(record.raider){
+   restoreSalvageFitting(e);
+   if(record.relay!==undefined)e.laneTarget=escortRing(record.relay)?.id;
+   if(record.selected&&sensorVisible(e))focusId=e.id;
+  }
   if(record.missileStock!=null)e.missileStock=record.missileStock;
   if(record.disruptorStock!=null)e.disruptorStock=record.disruptorStock;
   if(record.receipt&&record.receipt.hull===npcHullIdentity(e)&&record.receipt.model===e.model){
    e.demandReceipt={...record.receipt};
    if(record.tracking&&sensorVisible(e))focusId=e.id;
   }
-  if(watch.order?.slot===cargoDemandSlot(e))flight.inspector=e;
+  if(watch.order&&watch.order.slot===cargoDemandSlot(e))flight.inspector=e;
  }
  if(!flight.inspector)clearPoliceOrder();
  else if(watch.order?.marked)focusId=flight.inspector.id;
@@ -127,7 +156,7 @@ function findPoliceScan(){
   if(e.policeSeen||isHostile(e)||!policeReach(e,cargoScannerRange)||e.fleeing)continue;
   if(pirate&&(factionDisposition(factionStanding(e.faction))==='Friendly'||npcOpponent(e)||seniorPirate(e)))continue;
   const watch=p.policeWatch??={system:p.system,ships:{}};
-  if(e.ambientRaider&&!e.pirateSlot){watch.nextRaider=(watch.nextRaider||0)+1;e.pirateSlot='raider/'+watch.nextRaider}
+  if(e.ambientRaider)registerRaider(e,watch);
   watch.ships[cargoDemandSlot(e)]??={};e.policeSeen=true;
   if(Math.random()>=.30)continue;
   if(!pirate){startPoliceScan(e);break}
