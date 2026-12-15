@@ -1525,7 +1525,7 @@ function updateFlight(dt){
  const liftSlot=f.autoMode==='formation'&&auto.evacTransport;
  const testSlot=f.autoMode==='formation'&&auto.fennPilot;
  const relaySlot=f.autoMode==='formation'&&auto.witnessRole==='lighter'&&witnessAssignment()?.witness?.surveyed;
- const deliverySlot=f.autoMode==='formation'&&(auto.deliveryPort||auto.asterLeg==='gate-entry'&&auto.asterDestination==='freeport');
+ const deliverySlot=f.autoMode==='formation'&&(auto.deliveryPort||auto.cedarHaul?.beryl||auto.asterLeg==='gate-entry'&&auto.asterDestination==='freeport');
  const leadSlot=liftSlot||testSlot||relaySlot||deliverySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);
  const viewing=patrolSlot&&asterViewingPosition(auto);
@@ -1671,6 +1671,7 @@ function updateLocalWorld(dt,playerFrom){
  if(depotCases)updateColdStoreCases(dt,depotCases);
  if(p.system==='Texas')updateDallasScavengers(dt);
  if(p.system==='Manchester'&&p.ironmereScavengerSurvey)updateIronmereScavengers(dt);
+ if(p.system==='Tau-23')startBerylHaulage();
  updateAsterPopulation(dt);
  const f=flight,scene=world,traffic=[],retailMines=[],flyingFlares=[];updateFoundryBounty();advancePittsburghCargo(dt);updateMineWatch(dt);updateLanternClearance(dt);updateGreyhavenArrival();
  if(p.system==='Omega-3'&&p.digFractureAge<16){
@@ -1793,12 +1794,14 @@ function updateLocalWorld(dt,playerFrom){
   if(updateNpcLane(e,dt))continue;
   if(!e.commandFit&&!patrolDefenderFit(e))updateNpcCountermeasures(e,dt);
   if(e.asterTrade==='escort'||e.asterTrade==='freighter'||(e.asterHacker||e.asterCobalt)&&e.mineStock)layPatrolMine(e,dt,'mooring');
-  if(e.claimTrain||e.asterTrade==='transport'){
+  if(e.claimTrain||e.asterTrade==='transport'||e.cedarHaul?.beryl){
    if(e.asterTrade==='transport'&&updateNpcEscape(e,dt)){defendNpcRetreat(e,dt);continue}
    const victim=npcOpponent(e)||(isHostile(e)&&range<1400?flight:null);
    const axis=victim?V.unit(V.sub(victim.pos,e.pos)):null;updateNpcEquipment(e,axis,dt,victim);
    if(victim&&range<3000)fireNpcGuns(e,axis,victim===flight?null:victim,true,victim.pos,dt);
-   if(e.asterTrade)flyAsterTrade(e,dt);else flyClaimTrain(e,dt);continue;
+   if(e.cedarHaul?.beryl)flyBerylCarrier(e,dt);
+   else if(e.asterTrade)flyAsterTrade(e,dt);else flyClaimTrain(e,dt);
+   continue;
   }
   if(e.packetPassage){flyWalkerPacket(e,dt);continue}
   if(e.frontierGroup!=null&&flyFrontierPatrol(e,dt))continue;

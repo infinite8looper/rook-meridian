@@ -169,7 +169,8 @@ function spawnSaffronPatrol(route,leg,state,near){
   // Only the lead ship carries class_patroller. A surviving wing takes its place.
   const occupied=new Set();
   for(const e of world){
-   if(!e.saffronPatrol||e.dead||occupied.has(e.patrolGroup))continue;
+   // Ore shuttles share the route controller but never reserve a patrol beat.
+   if(!e.saffronPatrol||e.cedarHaul?.beryl||e.dead||occupied.has(e.patrolGroup))continue;
    occupied.add(e.patrolGroup);
    if(insideSaffronLeg(route.legs[leg],e.pos))return;
   }
@@ -212,7 +213,7 @@ function updateSaffronPatrols(dt){
  if(p.mission&&!thetaJob&&!(p.mission.source==='job'&&chartedNewgateWatch())&&(p.system!=='Texas'||!texasCivilianFlight()))return false;
  const state=p.saffronPatrols??={system:p.system,next:0,wait:{}};
  for(const e of world)if(e.saffronPatrol&&!e.dead){
-  if(dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
+  if(!e.cedarHaul?.beryl&&dist(e.pos,flight.pos)>22500){e.dead=true;releasePatrolLeader(e)}
   else layPatrolMine(e,dt,'mooring');
  }
  if(p.saffronPatrols?.furnaceClock!=null&&chartedFurnace())return false;
@@ -249,6 +250,7 @@ function flySaffronPatrol(e,dt){
  const leader=world.find(q=>q.saffronPatrol&&q.patrolGroup===e.patrolGroup&&q.patrolPlace<e.patrolPlace&&!q.dead);
  if(e.newgateDuty&&e.npcPort){updateNpcPort(e,dt);return}
  if(beringRaidHold(e,route))return;
+ if(e.cedarHaul?.beryl){flyBerylCarrier(e,dt);return}
  if(e.cedarHaul&&cedarFreightOrder(e,route,leader,dt))return;
  if(e.aldrinOrder){flyAldrinTrade(e,leader,dt);return}
  if(e.hudsonOrder){flyHudsonFreight(e,route,leader,dt);return}

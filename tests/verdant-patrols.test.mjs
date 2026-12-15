@@ -4,7 +4,7 @@ import { game } from '../scripts/play/seed-chapter.mjs';
 
 function verdantFlight() {
   const {run}=game();
-  run("arrive('Tau-23');const routes=activePatrolRoutes(),crews=()=>world.filter(e=>e.saffronPatrol&&!e.dead)");
+  run("arrive('Tau-23');const routes=activePatrolRoutes(),crews=()=>world.filter(e=>e.saffronPatrol&&!e.cedarHaul&&!e.dead)");
   return run;
 }
 

@@ -106,7 +106,7 @@ function recordScannedVessel(e,hullIndex,system){
  for(const field of ['launcherIndex','disruptorIndex','missileStock','disruptorStock','torpedoStock','rackFeed','depotTube','selvedgeTube','escortFit']){
   if(e[field]!=null)fit[field]=field==='escortFit'?JSON.parse(JSON.stringify(e[field])):e[field];
  }
- const freight=['transport','freighter'].includes(e.asterTrade);
+ const freight=!!e.cedarHaul?.beryl||['transport','freighter'].includes(e.asterTrade);
  const waybills=freight?p.notebook[key]?.waybills||[]:null;
  p.notebook[key]={type:'vessel',id,name:e.name,system,source:'Ship scan',hullIndex,model:e.model,
   ...(freight?{waybills}:{}),

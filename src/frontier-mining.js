@@ -199,7 +199,9 @@ function updateFrontierMining(dt){
     continue;
    }
    if(old[i]?.entity)old[i].entity.dead=true;
-   if(!insideMining(site,piece.pos)||site.excluded?.(piece.pos,piece.size)||world.some(e=>!e.dead&&['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2))continue;
+   if(!insideMining(site,piece.pos)||site.excluded?.(piece.pos,piece.size)||world.some(e=>!e.dead&&(
+    e.cedarHaul?.beryl?berylChipConflict(e,piece.pos,piece.size):
+    ['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2)))continue;
    const rand=seeded(site.field+'/'+piece.pos.join('/')),rich=site.yield&&rand()<1/site.difficulty;
    const ore=rich?site.yield[0]+Math.floor(rand()*(site.yield[1]-site.yield[0]+1)):0;
    piece.entity=add('rock',ore?kind.rich:kind.barren,piece.pos,{miningDrifter:site.field,fieldRock:true,model:(i+3*piece.cycle)%(site.rock==='ore'?24:12),

@@ -432,10 +432,16 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   if(!globe&&!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!isBorderHardware(e)&&!isFreightCase(e))continue;
   const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:globe?(e.avoidRadius||e.r):e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
-  if(!moving&&!port)continue;
-  if(moving)sweep??=probe?probePilotSweep(from,to,probe.craft,probe.radius):fittedPilotSweep(from,to);
-  let hit;
   if(e.bellStation&&dt>0)hoist=bellHoistContact(e,from,to,dt,pilotBound);
+  // A rig can be both a berth and a solid mining installation. A stopped
+  // pilot still holds the doors and can be hit by a moving hoist, but
+  // there is no path to intersect with any of the fixed meshes.
+  if(!moving){
+   if(port)berthPilotContact(e,from,to,travel,null,dt===0,!probe);
+   continue;
+  }
+  sweep??=probe?probePilotSweep(from,to,probe.craft,probe.radius):fittedPilotSweep(from,to);
+  let hit;
   if(globe)hit=sweep.sphere(e.pos,bound);
   else if(trial)hit=sweep.mesh(Landmarks.wagerFrame(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(e.plasmaBattery)hit=choirDefenseSurface(e,sweep.mesh);

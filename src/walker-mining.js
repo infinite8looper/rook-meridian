@@ -108,7 +108,7 @@ function renderWalkerTransfer(port,dt){
  const frame=walkerMoorFrame(port),b=frame.basis,axis=V.mul(frame.axis,-1);
  Object.assign(flight,{pos:frame.inside.slice(),yaw:Math.atan2(axis[0],axis[2]),pitch:Math.asin(axis[1]),roll:-deckRoll(b),
   direction:[V.mul(b[0],-1),b[1],axis],vel:[0,0,0],speed:0,throttle:0});
- const camera=freightPatrolMoor(port)&&lastPortTab==='skidWindow'?cedarProcessCamera(port):equippedExcavator(port)&&lastPortTab==='cutWindow'?drift29CutterCamera(port):walkerTransferCamera(port);
+ const camera=freightPatrolMoor(port)&&lastPortTab==='skidWindow'?(port.berylRig?berylRailCamera(port):cedarProcessCamera(port)):equippedExcavator(port)&&lastPortTab==='cutWindow'?drift29CutterCamera(port):walkerTransferCamera(port);
  renderWorld(camera,true,r=>drawPilotHull(r));
 }
 function walkerJawClosure(e,side){
@@ -196,8 +196,9 @@ function showWalkerMoor(port,tab){
  if(view){
   setBackdrop('');overlay.style.display='none';ui.className='hearth-meeting';
   const collar=surveyedOreMoor(port)?button(close?'Transfer camera':'Coupler close-up','dock:'+(close?'moorWindow':'collarWindow'),'act'):'';
-  const angle=collar+((hasCutters||process)?button(cutting||process?'Freight coupling':'Cutter watch','dock:'+(cutting||process?'moorWindow':'cutWindow'),'act'):'')+(freightPatrolMoor(port)&&!process?button('Process skid','dock:skidWindow','act'):'')+(process&&hasCutters?button('Cutter watch','dock:cutWindow','act'):'');
-  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(process?'Process skid':cutting?'Cutter watch':close?'Coupler close-up':'Transfer camera')+'</span><h1>'+esc(port.name)+'</h1></div></header><nav class="wager-windows">'+angle+button('Commodity exchange','dock:market','act')+button('Release mooring','launch','act primary')+'</nav>';ensurePadFocus();
+  const detail=port.berylRig?'Loading rail':'Process skid';
+  const angle=collar+((hasCutters||process)?button(cutting||process?'Freight coupling':'Cutter watch','dock:'+(cutting||process?'moorWindow':'cutWindow'),'act'):'')+(freightPatrolMoor(port)&&!process?button(detail,'dock:skidWindow','act'):'')+(process&&hasCutters?button('Cutter watch','dock:cutWindow','act'):'');
+  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(process?detail:cutting?'Cutter watch':close?'Coupler close-up':'Transfer camera')+'</span><h1>'+esc(port.name)+'</h1></div></header><nav class="wager-windows">'+angle+button('Commodity exchange','dock:market','act')+button('Release mooring','launch','act primary')+'</nav>';ensurePadFocus();
  }else{shell('Freight transfer',port.name,body,foot,tabs,'');overlay.style.display='none';mountViewer()}
  renderWalkerTransfer(port,0);
 }

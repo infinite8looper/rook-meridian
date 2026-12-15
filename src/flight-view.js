@@ -172,6 +172,9 @@ function npcDrivePower(e){
   // The lock holds the main engines cold. Spool up on release, then
   // ease off as the launch rail hands the ship over to free flight.
   if(visit.phase==='launch'){
+   // An external freight moor pushes a ship out backwards. The main
+   // drive would fire into the work yard until the hull has turned.
+   if(visit.berthRoute&&surveyedOreMoor(getE(visit.port)))return 0;
    const age=visit.age-(visit.launchDelay||0),left=visit.duration-visit.age;
    const spool=smoothStep(clamp(age/.52,0,1)),boost=smoothStep(clamp(left/1.65,0,1));
    return spool*(normal+.65*boost)*smoothStep(clamp(speed/6,0,1));
@@ -180,6 +183,7 @@ function npcDrivePower(e){
   if(visit.phase==='approach')return normal*smoothStep(clamp((visit.duration-visit.age-.35)/1.5,0,1));
   if(visit.phase==='launchqueue'||visit.phase==='docked')return 0;
  }
+ if(e.cedarHaul?.beryl&&!e.cruise)return normal*smoothStep(clamp(speed/20,0,1));
  if(e.backhaul&&!e.formedUp)return normal*smoothStep(clamp(speed/24,0,1));
  if(e.cruise)return 3.5;
  if(e.passageRole==='lead'||e.passageRole==='wing')return clamp(speed/220,.12,1.4);

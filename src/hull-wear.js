@@ -18,6 +18,7 @@ function pilotHullFinish(){
 }
 const npcHullFinishes=new WeakMap();
 function npcHullIdentity(e){
+ if(e.cedarHaul?.beryl)return 'beryl/'+e.cedarHaul.beryl;
  if(e.bountyRegistry)return 'bounty/'+e.bountyRegistry;
  if(e.freightPods)return 'foundry/'+e.name;
  // Pale Reach rebuilds the chapter two convoy as ordinary port traffic.
