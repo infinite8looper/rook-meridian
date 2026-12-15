@@ -1,5 +1,21 @@
 # Rook Meridian handoff
 
+## December 15 · Signed cases and escort returns
+
+Continue on expansion/beams-and-discoveries. See PLAYER-BRIEF.md and TASKS.md. Keep the older Aster edit, handoff spacing, .claude, notes and cast-shape files separate. Preserve approved holosphere and phone landscape controls. Keep Senet at Tobin’s door as the only acted study pending sign-off. The browser access host was unavailable. Check real-time flight motion and the engine and bay reviews on desktop and a physical phone when possible.
+
+**Local review.** Serve /private/tmp/rook-dec12-tank-replot-site at 127.0.0.1:8942. [Carrier-569](BROWSER-QA.md#greyhaven-escort-approaches), build df46e4ad2457e35f. Static build and HTTP 200 verified. All 262 review pilots loaded in the game VM. Manifest /private/tmp/rook-slag107-starts.json. New pilots live under dist/review/dec15-{miss139,outage154,escort148,escort154}. See BROWSER-QA for regeneration instructions. Do not publish these temporary pilot menus.
+
+**e100de3f** [The unsigned case](BROWSER-QA.md#the-unsigned-case). Missed scans now put the same sealed case on the return ferry with 23 rations. A system departure recalls it to Cobalt. Loss needs a fresh signed shipment. At 20 Hz the second pass after refusal took the whole trip to 476.90 s. The broken relay flight rejoined at a working ring and finished at 310.30 s. Full hull and no recorded contacts on either. The broad pass before the escort work passed 1,456 tests.
+
+**a47a1318** The two story returns lost Dock on Continue and momentarily lost lane speed. The chapter fixtures now reload in the Pilot log on approach and in transit, then land with full hull in 149.70 s with Senet and 78.20 s with Quill. A focused run passed 215 tests. The walkthrough exposed a separate VM failure for vent-smoke/0. Both test renderers now accept only variants 0–2 of that effect. Launch, guard and escort rerun passed 36 tests. After a65b10a4 both classic and register completed the fast-forward walkthrough. These scripts skip manual play and incoming damage.
+
+**e4d7b898** Continue had been silently repairing every broken relay in this sector. The shared damage ledger now persists partial hull and the remaining repair interval. Interrupted two seconds into the rides, Quill landed at 121.50 s and Senet at 193.35 s, both with full pilot hull. Both waited for repair, rode again and reloaded after re-entry. The freight run above also verifies the outage after reload. The last focused pass including the three affected traffic regions passed 200 tests.
+
+**Publication.** Public dev tip confirmed f711607d over Git HTTPS using per-command http.curloptResolve for the address returned by dig and the installed CA. DNS still fails by default. The push, including an explicit gh credential helper, stopped at authentication before any Git pack was sent. Jeremy’s normal Terminal login works. Do not request a token or another login. See the preceding entry. Keep TLS verification enabled. Verify the incremental backup dist/review/greyhaven-returns.bundle against f711607d. No hosting changes. Build 569 without the three local review pages measures 485,605,877 bytes before fresh documentation captures. Check the actual Pages report before any move.
+
+**Next.** Check the alternate Pike radio path in actual flight with Pike lost. Test a late interruption near the final relay, where turning the whole convoy around for the original entrance could add a long detour. Check that NPCs and the player can catch a nearby working relay or fly the remaining distance under their own power. Then inspect manual prospecting and smog visibility in Greyhaven. The VM checks do not constitute visual acceptance or a full campaign flight. Retain the single acted scene review gate and active-work cleanup cadence.
+
 ## December 15 · Before the whistle
 
 Continue on expansion/beams-and-discoveries. Read PLAYER-BRIEF.md and TASKS.md. Keep existing local changes to the Aster cargo line, older handoff spacing, .claude, notes and cast shapes separate. Preserve the approved holosphere and landscape controls. Senet at Tobin’s door remains the single acted scene awaiting review. Keep checking temporary build storage about every two hours during active work. The local play-driver cleanup and its exclusions are described below.

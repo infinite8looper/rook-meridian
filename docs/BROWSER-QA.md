@@ -1,12 +1,34 @@
 # Local browser verification
 
+## Greyhaven escort approaches
+
+[Local flight review](http://127.0.0.1:8942/carrier-569/review-starts.html?start=senetturn) · build `df46e4ad2457e35f`. Pick the highlighted temporary pilot. All four starts are already flying. The previous freight starts are also on this build.
+
+* [Senet on approach](http://127.0.0.1:8942/carrier-569/review-starts.html?start=senetturn) starts in chapter five with Dock active on relay three. Let the radio exchange finish. The freighter should stay with you. [Inside the lane](http://127.0.0.1:8942/carrier-569/review-starts.html?start=senetline), check that the ships are moving in the same direction. Wait for the landing objective before ordering Dock at Greyhaven.
+* [Quill on approach](http://127.0.0.1:8942/carrier-569/review-starts.html?start=quillturn) starts in chapter six with the Long Measure and two surviving escorts. [Inside the lane](http://127.0.0.1:8942/carrier-569/review-starts.html?start=quillline), listen for Quill’s last letter and check that each ship clears the exit. Select Greyhaven and dock when asked.
+* Try an emergency release with [Senet](http://127.0.0.1:8942/carrier-569/review-starts.html?start=senetdrop) or [Quill](http://127.0.0.1:8942/carrier-569/review-starts.html?start=quilldrop). The convoy has just dropped out. The repair takes about 30 seconds of flight. Dock with the marked relay once the line is back. Continue should preserve the time left on the repair.
+* Try cancelling Dock, then reselect the highlighted relay and use Dock again. Use the temporary pilots for review only. Reloading the chooser discards that run.
+
+Reproduce with `node scripts/play/greyhaven-escorts.mjs <new-directory>`. Each fixture starts at the passage into Greyhaven with the campaign step and survey flags set. The driver orders Dock once, reloads from the log on approach and again during lane flight, then docks at the planet. It checks the actual motion and radio history immediately across each reload. For the two emergency releases add `outage` after a fresh directory. The tests in `tests/greyhaven-escorts.test.mjs` also exercise formation and cancellation. A full campaign playthrough with manual steering, listening and visual review is separate.
+
+## The unsigned case
+
+[Open Greyhaven](http://127.0.0.1:8942/carrier-569/review-starts.html?start=whistle) in local build `df46e4ad2457e35f`. The goal is to deliver Nell’s numbered rotor to the fitter at Greyhaven and choose the first shift. The clerk checks the scan against what actually arrives. You can stray from the flight plan without starting a new pilot.
+
+* [Missing receipt](http://127.0.0.1:8942/carrier-569/review-starts.html?start=caseback) starts just after Ovenbird arrived without a scan. Wait outside for departure or go straight to [the return load](http://127.0.0.1:8942/carrier-569/review-starts.html?start=boundcase). Scan the ferry in the Pilot log. It carries 23 ration crates and NM-431. Join formation to Cobalt.
+* [Second chance](http://127.0.0.1:8942/carrier-569/review-starts.html?start=caseagain) starts on the next trip down. Scan again. Check for the same seal with 16 units of alloy, then join formation. At Greyhaven wait until unloading, land and talk to Nell. The fee remains 3,600 cr.
+* [Broken relay](http://127.0.0.1:8942/carrier-569/review-starts.html?start=ferrydown) opens at the moment of interruption. Choose Join formation on Ovenbird. The ferry coasts while repairs are underway and then [picks up a working relay](http://127.0.0.1:8942/carrier-569/review-starts.html?start=nextrelay). Look for the original scan after release.
+* Leave the system with the pump still unsigned and check the Pilot log. Nell recalls the shipment to Cobalt. Losing the loaded ferry or the pump instead means meeting Crosshead at Silver Crossing for a spare with a fresh seal.
+
+Run `node scripts/play/before-whistle.mjs <new-directory> wash miss` and `node scripts/play/before-whistle.mjs <another-new-directory> oven outage`. These runs use the flight simulation, including docking and reloads. The outage run deliberately damages one relay. The loss, recall and old save cases are covered separately by `node --test tests/greyhaven-lines.test.mjs`.
+
 ## Before the whistle
 
-The [Greyhaven flight review](http://127.0.0.1:8942/carrier-566/review-starts.html?start=whistle) uses live build `9ed5bb88c811c3b0`. Select the highlighted pilot. Reload the page to try another outcome. Allow about five minutes for both ships and the follow-up.
+The [Greyhaven flight review](http://127.0.0.1:8942/carrier-569/review-starts.html?start=whistle) uses live build `df46e4ad2457e35f`. Select the highlighted pilot. Reload the page to try another outcome. Allow about five minutes for both ships and the follow-up.
 
-* Meet Nell at Silver Crossing and take the two slips. Launch and open the Pilot log. [Scan Crosshead](http://127.0.0.1:8942/carrier-566/review-starts.html?start=crosshead) within 2 km. Check for eight engine components and join formation. [Ride the line to Cobalt](http://127.0.0.1:8942/carrier-566/review-starts.html?start=pumpturn) and stay through unloading.
-* [Wait at the receiving door](http://127.0.0.1:8942/carrier-566/review-starts.html?start=pumpcrate). Ovenbird takes the rotor and sixteen units of alloy. [Scan the new manifest](http://127.0.0.1:8942/carrier-566/review-starts.html?start=ovenbird) and join the ferry before it leaves. The clerk signs at Greyhaven’s ring. Take your own ship down to the concourse.
-* [Choose the first shift](http://127.0.0.1:8942/carrier-566/review-starts.html?start=hotwater). The payment is 3,600 cr. Launch and scan Ovenbird on the return flight. Compare [the washhouse](http://127.0.0.1:8942/carrier-566/review-starts.html?start=washrun) with [the bakery](http://127.0.0.1:8942/carrier-566/review-starts.html?start=ovenrun). Stay for the crew’s reply after the delivery at Cobalt.
+* Meet Nell at Silver Crossing and take the two slips. Launch and open the Pilot log. [Scan Crosshead](http://127.0.0.1:8942/carrier-569/review-starts.html?start=crosshead) within 2 km. Check for eight engine components and join formation. [Ride the line to Cobalt](http://127.0.0.1:8942/carrier-569/review-starts.html?start=pumpturn) and stay through unloading.
+* [Wait at the receiving door](http://127.0.0.1:8942/carrier-569/review-starts.html?start=pumpcrate). Ovenbird takes the rotor and sixteen units of alloy. [Scan the new manifest](http://127.0.0.1:8942/carrier-569/review-starts.html?start=ovenbird) and join the ferry before it leaves. The clerk signs at Greyhaven’s ring. Take your own ship down to the concourse.
+* [Choose the first shift](http://127.0.0.1:8942/carrier-569/review-starts.html?start=hotwater). The payment is 3,600 cr. Launch and scan Ovenbird on the return flight. Compare [the washhouse](http://127.0.0.1:8942/carrier-569/review-starts.html?start=washrun) with [the bakery](http://127.0.0.1:8942/carrier-569/review-starts.html?start=ovenrun). Stay for the crew’s reply after the delivery at Cobalt.
 
 Reproduce with `node scripts/play/before-whistle.mjs <new-directory> wash` and `node scripts/play/before-whistle.mjs <another-new-directory> oven`. The pilot uses the ordinary desk and log actions and reloads during all three lane rides and berth approaches. The runs include the first visit to Nell without the clock job. For the alternate opening, finish Soot on the clock and visit Silver Crossing on the same pilot.
 
