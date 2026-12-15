@@ -264,7 +264,7 @@ function updateFrontierMining(dt){
    }
    if(old[i]?.entity)old[i].entity.dead=true;
    if(!insideMining(site,piece.pos)||site.excluded?.(piece.pos,piece.size)||world.some(e=>!e.dead&&(
-    worksCarrier(e)||e.tern||e.longhand?berylChipConflict(e,piece.pos,piece.size):
+    worksCarrier(e)||e.tern||e.longhand||e.riftLine||e.saffronPatrol?.startsWith('rift/')?berylChipConflict(e,piece.pos,piece.size):
     ['wreck','station','gate','hole','rock','planet','lane'].includes(e.kind)&&dist(e.pos,piece.pos)<e.r+piece.size+2)))continue;
    addMiningDrifter(site,piece,i,piece.pos);
   }

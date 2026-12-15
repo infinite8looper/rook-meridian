@@ -243,6 +243,7 @@ function updateNpcPort(e,dt){
   if(portCorridorBusy(port,e))return true;
   e.cargo=null;e.cargoAge={};e.cargoReleased=false;e.routeLeg=(e.routeLeg||0)+1;
   if(e.deliveryPort)loadAsterReturn(e,port);
+  else if(e.riftLine)loadRiftFreight(e);
   else if(e.newgateDuty)e.cargo={};
   else if(worksCarrier(e))loadWorksCarrier(e);
   else if(e.cedarHaul)launchCedarFreight(e);
