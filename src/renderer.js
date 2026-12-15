@@ -1555,6 +1555,12 @@ class SpaceRenderer{
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
  tex(path){if(!path)return null;if(this.images.has(path))return this.images.get(path);
+ // At a busy viewing window, several large maps can finish decoding
+ // together. Keep cached maps available, but spread new uploads across
+ // draws. A still-loading image must not consume the next upload.
+ const budget=this.apronUploads;
+ if(budget&&budget.remaining<=0)return null;
+ const start=budget&&performance.now();
  let img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);
  if(!img||!this.gl)return img;
  // Each removable drive cover uses a single quadrant of this 1254px sheet.
@@ -1572,7 +1578,9 @@ class SpaceRenderer{
   }gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
    if(this.surfaceAnisotropy>1&&(path==='art/planetary-berth-panels.webp'||path==='art/greyhaven-counter-materials.webp'||path==='art/greyhaven-wet-stone.webp'||path==='art/greyhaven-jamb-enamel.webp'||path==='art/senet-garment-materials.webp'||path==='art/senet-sleeve-twill.webp'))
     gl.texParameterf(gl.TEXTURE_2D,this.anisotropicFilter.TEXTURE_MAX_ANISOTROPY_EXT,this.surfaceAnisotropy);
-  }trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);return t}
+  }trimOrbitalCache(this.images,path,old=>gl.deleteTexture(old));this.images.set(path,t);
+  if(budget)budget.remaining-=performance.now()-start;
+  return t}
  loc(program,name,attribute=false){
   let cache=this.locations.get(program);
   if(!cache){cache={attributes:new Map(),uniforms:new Map()};this.locations.set(program,cache)}

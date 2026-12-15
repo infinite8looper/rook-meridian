@@ -38,7 +38,12 @@ function receiveAsterLots(){
    price:prior?.price??quoteAt(good).sell,carrier:load.carrier};
  }
  if(mode==='station'&&lastPortTab==='market')refreshCounter();
- else if(mode==='station'&&lastPortTab==='concourse')refreshStation();
+ else if(mode==='station'&&lastPortTab==='concourse'){
+  // Unloading changes the ledger immediately. Rebuilding the hidden
+  // concourse here would close the viewing bay or ship inspector.
+  if(dockVista&&ui.classList.contains('apron-view'))dockVista.pendingReceipt=true;
+  else refreshStation();
+ }
 }
 function asterLandingCard(){
  if(!visitBuybackLots())return '';

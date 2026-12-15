@@ -111,6 +111,45 @@ test('fast traffic across the far window stays at display cadence on either side
  assert.equal(run('place(950,2200);far.vel=V.mul(cam.basis[2],565);apronTrafficMoving(dockVista,far)'),true);
 });
 
+test('unscheduled traffic eases through the terminal even when bound for another system',()=>{
+ const run=departures();
+ run(`
+ const vessel={pos:[]};
+ function limit(gap,pace=565){
+  vessel.pos=V.add(port.pos,[0,0,port.r+gap]);
+  return terminalTrafficSpeed(vessel,[port],pace);
+ }
+ const speeds=Array.from({length:1001},(_,i)=>limit(i));
+ `);
+ assert.equal(run('limit(200,35)'),35);
+ assert.equal(run('limit(300,90)'),52);
+ assert.equal(run('limit(450)'),52);
+ assert.equal(run('limit(950)'),565);
+ assert.ok(run('speeds.every((v,i)=>!i||v>=speeds[i-1]&&v-speeds[i-1]<1.55)'));
+ assert.ok(run('limit(451)-limit(450)<.01&&limit(950)-limit(949)<.01'));
+ assert.equal(run('terminalTrafficSpeed(vessel,[],565)'),565);
+});
+
+test('a passing delivery leaves the gallery and inspection camera open until the pilot returns',()=>{
+ const run=departures();
+ run(`
+ let open=true,refreshes=0;
+ ui.classList.contains=k=>k==='apron-view'&&open;
+ ui.classList.toggle=()=>open=!open;
+ refreshStation=()=>refreshes++;
+ const good=U.goods.find((g,i)=>!standardDealerStock('goods').includes(i));
+ function unload(){
+  p.asterReceipt={port:p.port,system:p.system,lots:{[good.name]:{count:4,carrier:'Test ship'}}};
+  receiveAsterLots();
+ }
+ const view=dockVista;
+ unload();counter.view={apron:view};unload();
+ `);
+ assert.ok(run('dockVista===view&&open&&counter.view.apron===view&&!refreshes&&buybackLot(good).count===8'));
+ assert.ok(run('counter.view=null;toggleApronView();!open&&refreshes===1&&asterLandingCard().includes(good.name)'));
+ assert.ok(run('unload();refreshes===2&&buybackLot(good).count===12'));
+});
+
 test('resizing the viewing bay never exposes a parked transport, even stern first on ultrawide',()=>{
  const run=departures();
  run(`

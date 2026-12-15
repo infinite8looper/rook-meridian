@@ -102,6 +102,17 @@ function npcSceneryDetour(e,destination,direction,distance){
  if(obstacle){let away=V.unit(V.sub(e.pos,obstacle.pos)),side=V.cross(direction,[0,1,0]);if(V.len(side)<.1)side=[1,0,0];return V.unit(V.add(V.mul(side,1.5),V.add(away,[0,.35,0])));}
  return null;
 }
+// Unscheduled traffic can cross a freight terminal on the way to a
+// different destination. Keep it at manoeuvring speed in the roadstead.
+// An inbound ship needs room to shed its cruise velocity before the rail.
+function terminalTrafficSpeed(e,ports,pace){
+ const name=asterDeliveryPort(p.system);
+ const terminal=name&&ports.find(port=>port.name===name&&port.kind==='station');
+ if(!terminal||pace<=52)return pace;
+ const clearance=dist(e.pos,terminal.pos)-terminal.r;
+ const blend=clamp((clearance-450)/500,0,1);
+ return 52+(pace-52)*smoothStep(blend);
+}
 function updateNpcRoute(e,dt,assignedPort=null){
  if(e.npcPort&&updateNpcPort(e,dt))return true;
  if((!assignedPort&&(e.kind!=='traffic'||e.mission))||e.dead||e.fleeing)return false;
@@ -161,7 +172,8 @@ function updateNpcRoute(e,dt,assignedPort=null){
  }
  const canCruise=cruiseRange&&(!forming||flight.cruise||escortGap<160)&&(!forming||escortGap<360)&&!slowTurn&&!detour&&Math.abs(error)<.2&&Math.abs(pitch-e.pitch)<.2;
  advanceNpcCruise(e,dt,canCruise);
- const pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
+ let pace=forming&&escortGap>230?normal*.45:e.cruise?(inGlass?liftLeadSpeed:565):normal;
+ if(!assignedPort)pace=terminalTrafficSpeed(e,ports,pace);
  const speed=e.trafficHold?0:Math.min(clearance*.8,pace)*((slowTurn||detour) ? .6 : clamp(1-Math.abs(error)*.4,.15,1));
  const from=e.pos;
  e.vel=V.mix(e.vel||[0,0,0],V.mul(V.basis(e.yaw,e.pitch)[2],speed),1-Math.exp(-dt*2.4));e.pos=V.add(e.pos,V.mul(e.vel,dt));

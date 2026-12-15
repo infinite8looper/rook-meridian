@@ -63,6 +63,21 @@ test('the chart renders at display density and a scrolled map still picks the vi
  assert.deepEqual(JSON.parse(run('JSON.stringify([canvas.width,canvas.height])')),[1053,1083]);
 });
 
+test('a busy gallery defers new GPU uploads without dropping existing maps or delaying flight',()=>{
+ const {run}=game();
+ run(`
+ let ms=0,uploads=0;
+ globalThis.performance={now:()=>ms};
+ const gl={createTexture:()=>({id:++uploads}),bindTexture(){},texImage2D(){ms+=6},texParameteri(){}};
+ const surface=Object.assign(Object.create(SpaceRenderer.prototype),{gl,images:new Map(),apronUploads:{remaining:3}});
+ Art.image=path=>path==='loading'?null:{width:15,height:15};
+ `);
+ assert.ok(run("!surface.tex('loading')&&surface.tex('deck').id===1&&!surface.tex('ship')"));
+ assert.equal(run("surface.tex('deck').id"),1);
+ assert.ok(run("surface.apronUploads={remaining:3};surface.tex('ship').id===2"));
+ assert.ok(run("surface.apronUploads=null;surface.tex('rock').id===3&&surface.tex('planet').id===4"));
+});
+
 test('a parked ship repaints at the new display density and when its visible missile rack changes',()=>{
  const {run}=game();
  const sizes=JSON.parse(run(`JSON.stringify((()=>{

@@ -5,9 +5,25 @@ import os from 'node:os';
 import path from 'node:path';
 import {writeFlightReview} from '../scripts/play/flight-review.mjs';
 import {createHash} from 'node:crypto';
-import {reviewStarts,reviewFrameMeter,reviewDrawPhase} from '../scripts/play/review-starts.mjs';
+import {reviewStarts,reviewFrameMeter,reviewDrawPhase,reviewDepartureProfile} from '../scripts/play/review-starts.mjs';
 import vm from 'node:vm';
 import {builtGameFingerprint} from '../scripts/previews/build-fingerprint.mjs';
+
+test('the optional departure profile preserves the render calls and ignores texture cache hits',()=>{
+ let now=0;
+ class SpaceRenderer{
+  images=new Map();
+  tex(path){now+=this.images.has(path)?32:8;this.images.set(path,path);return path}
+ }
+ const scene={SpaceRenderer,renderWorld(ms){now+=ms;return ms}};
+ for(const name of ['drawHangarInterior','drawHangarShadow','projectorMask','coatedCanopy','windshieldMask','joinSkySeam'])scene[name]=()=>{};
+ const report=vm.runInNewContext('('+reviewDepartureProfile+')',scene)(()=>now);
+ const r=new SpaceRenderer();
+ assert.equal(scene.renderWorld(12),12);
+ scene.renderWorld(2);
+ assert.equal(r.tex('sky'),'sky');r.tex('sky');
+ assert.match(report(),/World 12.0 ms at 0.01 s\nTexture 8.0 ms at 0.02 s/);
+});
 
 test('the private meter follows the local freight rail without a station backdrop',()=>{
  const visit={npcPort:{port:17,phase:'docked'}};

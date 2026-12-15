@@ -20,6 +20,35 @@ export function reviewDrawPhase(){
  return dockVista?(flight.portRequest?.kind==='launch'?'queue':'bay'):null;
 }
 
+// Optional, local-only timings for the first seconds after a pilot loads.
+// A parent draw includes its children. Never add the readings together.
+export function reviewDepartureProfile(now){
+ const samples=new Map(),origin=now();
+ function measure(name,fn){
+  return function(...args){
+   const start=now(),out=fn.apply(this,args),end=now(),duration=end-start;
+   if(duration>1.5&&duration>(samples.get(name)?.duration||0)){
+    samples.set(name,{duration,at:end-origin});
+   }
+   return out;
+  };
+ }
+ renderWorld=measure('World',renderWorld);
+ drawHangarInterior=measure('Deck',drawHangarInterior);
+ drawHangarShadow=measure('Shadow',drawHangarShadow);
+ projectorMask=measure('Projector',projectorMask);
+ coatedCanopy=measure('Canopy',coatedCanopy);
+ windshieldMask=measure('Glass',windshieldMask);
+ joinSkySeam=measure('Sky',joinSkySeam);
+ const tex=SpaceRenderer.prototype.tex;
+ const upload=measure('Texture',tex);
+ SpaceRenderer.prototype.tex=function(path){
+  return (!path||this.images.has(path)?tex:upload).call(this,path);
+ };
+ return ()=>[...samples].map(([name,{duration,at}])=>
+  '\n'+name+' '+duration.toFixed(1)+' ms at '+(at/1000).toFixed(2)+' s').join('');
+}
+
 // Injected only in private reviews. Count at most one completed world draw
 // per browser callback, even when a scene renders several passes.
 export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play',timing){
@@ -67,7 +96,7 @@ export function reviewFrameMeter(renderer,document,requestFrame,phase=()=> 'play
     label.textContent=rate(draws)+' draws/s · '+rate(frames)+' ticks/s · '+Math.round(worst)+' ms max gap'+
      '\n'+(renderer.gl?'WebGL':'Canvas')+' · peak '+Math.round(peak)+' ms at '+peakAt.toFixed(1)+' s · '+peakPhase+
      (timing?'\nPilot setup '+Math.round(timing.setup)+' ms'+
-      (launchPeak?' · launch peak '+Math.round(launchPeak)+' ms':''):'');
+      (launchPeak?' · launch peak '+Math.round(launchPeak)+' ms':''):'')+(timing?.profile?.()||'');
     start=now;frames=draws=worst=0;
    }
   }else if(last!=null)reset();
@@ -157,9 +186,12 @@ export async function reviewStarts(directory,examples){
      const before=performance.now();
      doAction('slot:'+pilot.slot);
      if(action)for(const step of [action].flat())doAction(step);
-     if(new URLSearchParams(location.search).get('timing')==='1'){
+     const options=new URLSearchParams(location.search);
+     if(options.get('timing')==='1'){
+      const setup=performance.now()-before,now=()=>performance.now();
+      const profile=options.get('profile')==='1'?(${reviewDepartureProfile})(now):null;
       (${reviewFrameMeter})(renderer,document,requestAnimationFrame,${reviewDrawPhase},
-       {now:()=>performance.now(),setup:performance.now()-before});
+       {now,setup,profile});
      }
     };
    }

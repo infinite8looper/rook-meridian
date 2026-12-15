@@ -47,7 +47,11 @@ function toggleApronView(){
   ui.querySelector('.apron-return').focus({preventScroll:true});
  }else{
   ui.querySelector('.apron-actions')?.remove();
-  panel.querySelector('[data-action="apron"]')?.focus({preventScroll:true});
+  if(dockVista?.pendingReceipt){
+   delete dockVista.pendingReceipt;
+   refreshStation();
+  }
+  ui.querySelector('[data-action="apron"]')?.focus({preventScroll:true});
  }
 }
 // Measure fittings in the same metre coordinate system and pose used on the pad.
@@ -715,6 +719,12 @@ function renderPortVista(){
   const clip=drawSurfaceTraffic(renderer,v);renderer.finish();
   if(clip)clip.restore();
   if(climbing)return drawSurfaceClimb(v,flight.sequence,climb);
+ }else if(v.parked&&renderer.gl&&mode==='station'&&!surfaceShot&&globalThis.performance?.now){
+  // The two WebGL contexts share the same frame. A static repaint of
+  // the parked hull can wait while the moving scene uploads its maps.
+  const uploads=renderer.apronUploads={remaining:3};
+  try{renderWorld(v.camera,true)}finally{renderer.apronUploads=null}
+  if(uploads.remaining<=0)return;
  }else renderWorld(v.camera,true);
  if(surfaceShot)drawCopperfieldLanding(v,stage);else drawHangarInterior(v);
 }
