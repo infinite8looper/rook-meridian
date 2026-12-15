@@ -8,7 +8,9 @@ import {game} from './seed-chapter.mjs';
 const [rate,...files]=process.argv.slice(2),hz=Number(rate);
 const watch=files[0]==='--watch';
 if(watch)files.shift();
-assert.ok(hz>=15&&hz<=240&&files.length,'node scripts/play/launch-traffic.mjs 60 [--watch] booked.json [other-port.json ...]');
+const height=watch&&files[0]==='--4k'?2160:1080;
+if(height===2160)files.shift();
+assert.ok(hz>=15&&hz<=240&&files.length,'node scripts/play/launch-traffic.mjs 60 [--watch [--4k]] booked.json [other-port.json ...]');
 for(const file of files){
  const {pilot}=JSON.parse(readFileSync(file,'utf8'));
  const {run}=game();
@@ -23,7 +25,11 @@ for(const file of files){
   if(mode==='station'&&!dockVista)doAction('dock:concourse');
   if(!dockVista||dockVista.plan.surface)throw Error('Expected a docked pilot at a space station');
   const watch=${watch},track=new Map();
-  if(watch)doAction('apron');
+  const halfHeight=${height}/2;
+  if(watch){
+   doAction('apron');
+   renderer={canvas:{height:halfHeight*2}};
+  }
   let peakStep=0,peakChange=0,fastest,skipped=0;
   let tipStep=0,tipChange=0;
   const ends=new Map();
@@ -60,10 +66,12 @@ for(const file of files){
       const point=V.add(rel,V.mul(axis,end*e.r));
       const [u,v,w]=camera.basis.map(a=>V.dot(a,point));
       if(w<=0||Math.abs(u)>w*1.22||Math.abs(v)>w*lens)continue;
-      const key=e.id+'/'+end,old=ends.get(key),q={frame:i,x:540*u/(w*lens),y:540*v/(w*lens)};
+      const key=e.id+'/'+end,old=ends.get(key),q={frame:i,x:halfHeight*u/(w*lens),y:halfHeight*v/(w*lens)};
       if(old?.frame===i-1){
        q.dx=q.x-old.x;q.dy=q.y-old.y;
-       tipStep=Math.max(tipStep,Math.hypot(q.dx,q.dy));
+       const step=Math.hypot(q.dx,q.dy);
+       tipStep=Math.max(tipStep,step);
+       if(step>.5&&!presented)skipped++;
        if(old.dx!=null)tipChange=Math.max(tipChange,Math.hypot(q.dx-old.dx,q.dy-old.dy));
       }
       ends.set(key,q);
@@ -72,7 +80,7 @@ for(const file of files){
     // A bounding sphere can enter the cone long before the hull centre.
     // Only measure projected motion when the centre is actually on screen.
     if(watch&&z>0&&Math.abs(x)<z*1.22&&Math.abs(y)<z*Math.tan(camera.fov/2)){
-     const focal=540/Math.tan(camera.fov/2),old=track.get(e);
+     const focal=halfHeight/Math.tan(camera.fov/2),old=track.get(e);
      const q={frame:i,x:focal*x/z,y:focal*y/z};
      if(old?.frame===i-1){
       q.dx=q.x-old.x;q.dy=q.y-old.y;
@@ -94,7 +102,7 @@ for(const file of files){
  const {port,mode,frames,count,clearance,nearestShip,gaps}=result;
  console.log(port,hz+' Hz',frames+' draws',count+' in cone',nearestShip?clearance.toFixed(1)+' m to '+nearestShip:'no traffic',JSON.stringify(gaps));
  if(watch){
-  console.log('1080p peak',result.peakStep.toFixed(2),'px per frame for',result.fastest||'no crossings',
+  console.log(height+'p peak',result.peakStep.toFixed(2),'px per frame for',result.fastest||'no crossings',
    '· largest change',result.peakChange.toFixed(2),'px per frame²');
   console.log('Bow and stern peak',result.tipStep.toFixed(2),'px per frame · largest change',result.tipChange.toFixed(2),'px per frame²');
   assert.equal(result.skipped,0,'Visible motion skipped a redraw at '+port);

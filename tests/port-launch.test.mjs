@@ -113,6 +113,25 @@ test('fast traffic across the far window stays at display cadence on either side
  assert.equal(run('far.vel=V.mul(cam.basis[0],30);apronTrafficMoving(dockVista,far)'),false);
 });
 
+test('a distant tug turning in place, an expanding bow and a 4K crossing redraw before the idle tick',()=>{
+ const run=departures();
+ run(`
+ const far={kind:'traffic',pos:mountToWorld([0,0,3200],cam.eye,cam.basis,1),r:70,vel:[0,0,0],yaw:Math.PI-.05};
+ world=[far];draws=0;dockVista.clock=0;
+ updatePortVista(1/120,false);
+ for(let i=0;i<36;i++){
+  far.yaw=normAngle(far.yaw+.012);
+  updatePortVista(1/120,false);
+ }`);
+ assert.equal(run('draws'),36);
+ assert.equal(run('updatePortVista(1/120,false);draws'),36);
+ assert.equal(run('far.vel=V.mul(cam.basis[2],-565);apronTrafficMoving(dockVista,far)'),false);
+ assert.ok(run('far.r=40;far.pos=mountToWorld([0,0,1320],cam.eye,cam.basis,1);apronTrafficMoving(dockVista,far)'));
+ run('far.pos=mountToWorld([0,0,2300],cam.eye,cam.basis,1);far.vel=V.mul(cam.basis[0],20);renderer={canvas:{height:1080}}');
+ assert.equal(run('apronTrafficMoving(dockVista,far)'),false);
+ assert.equal(run('renderer.canvas.height=2160;apronTrafficMoving(dockVista,far)'),true);
+});
+
 test('unscheduled traffic eases through the terminal even when bound for another system',()=>{
  const run=departures();
  run(`

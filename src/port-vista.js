@@ -920,8 +920,23 @@ function apronTrafficMoving(v,e){
  if(Math.abs(x)>z*maxHorizontalLens+2*r||Math.abs(y)>z*lens+2*r)return false;
  const radial=V.dot(e.vel,basis[2])/z;
  const dx=V.dot(e.vel,basis[0])-x*radial,dy=V.dot(e.vel,basis[1])-y*radial;
- // More than half a pixel per idle frame at 1080p.
- return Math.hypot(dx,dy)*540>12*lens*z;
+ // More than half a pixel per idle draw, including the expanding
+ // silhouette of an oncoming hull. Keep native 4K windows smooth too.
+ const limit=12*lens*Math.max(1,z-r)/(Math.max(1080,renderer?.canvas?.height||0)/2);
+ if(Math.hypot(dx,dy)+Math.abs(radial)*r>limit)return true;
+ // A tug can turn almost in place. Estimate how far the ends swept
+ // even when its velocity is zero. Only sample slow, visible ships.
+ const poses=v.slowTraffic??=new WeakMap(),old=poses.get(e),now=v.elapsed;
+ const yaw=e.yaw||0,pitch=e.pitch||0,roll=e.roll||0;
+ if(!old){
+  poses.set(e,{now,yaw,pitch,roll});
+  return false;
+ }
+ const dt=now-old.now;
+ if(!(dt>0))return false;
+ const sweep=r*Math.hypot(normAngle(yaw-old.yaw),pitch-old.pitch,normAngle(roll-old.roll));
+ old.now=now;old.yaw=yaw;old.pitch=pitch;old.roll=roll;
+ return sweep>limit*dt;
 }
 function updatePortVista(dt,advanceTraffic){
  if(!dockVista)return;
