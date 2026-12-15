@@ -794,7 +794,8 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   if(e.slateConvoy){if(e.npcLane)updateNpcLane(e,dt);else updateNpcRoute(e,dt);continue}
   if(e.saffronPatrol){flySaffronPatrol(e,dt);continue}
   if(e.claimTrain||e.claimEscort){advanceParkedClaim(e,dt);continue}
-  if(e.npcPort)updateNpcPort(e,dt)}
+  if(e.npcPort)updateNpcPort(e,dt);
+  else if(s.kind==='launch')advanceOutgoingTraffic(e,s.port,dt)}
  ageNpcCruiseDisruptions(dt);s.t+=dt;const q=clamp(s.t/s.duration,0,1);approachPose(s,q);
  if(s.kind==='launch'){
   // Stream the same nearby geometry and instrument readings as free flight.

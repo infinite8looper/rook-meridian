@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function departures(){
+ const {run}=game();
+ run(`
+ let draws=0;
+ mountViewer=renderWorld=overlayFlight=resizeOverlay=()=>{};
+ renderPortVista=()=>draws++;
+ arrive('Colorado');
+ const port=laneRoutePort('Pueblo Station');
+ dockAt(port);
+ const b=berthFrame(port),cam=dockVista.camera;
+ function booked(group){
+  const e=createAsterTrader(1,'transport',0,group,false,true,b.inside.slice());
+  return Object.assign(e,{deliveryPort:port.name,asterLeg:'delivery',docked:true,
+   npcPort:{phase:'launchqueue',age:0,duration:3,port:port.id,axis:b.axis,ticket:++portQueueTicket,berthRoute:{frame:b}}});
+ }
+ const lead=booked(32);
+ const frameDt=1/60;
+ function watch(){
+  const previous=worldClock;
+  updatePortDeparture(frameDt);
+  updatePortVista(frameDt,previous===worldClock);
+ }
+ watch();
+ `);
+ return run;
+}
+
+test('a long transport enters the window from the side and clears the door at display cadence',()=>{
+ const run=departures();
+ assert.equal(run("lead.npcPort.phase"),'launch');
+ // Test the bounding box of the rendered hull, including the longer stern
+ // facing out on arrival. Project into a wide landscape phone viewport.
+ run(`
+ const hull=contactTree(vesselHullMesh(lead)),lens=Math.tan(cam.fov/2);
+ const view=(pos,k)=>V.dot(V.sub(pos,cam.eye),cam.basis[k]);
+ function inWindow(pos){
+  const z=view(pos,2);
+  return z>0&&Math.abs(view(pos,0))<z*lens*844/390&&Math.abs(view(pos,1))<z*lens;
+ }
+ let visible=0;
+ for(const x of [hull.lo[0],hull.hi[0]])for(const y of [hull.lo[1],hull.hi[1]])
+ for(const z of [hull.lo[2],hull.hi[2]])for(const sign of [-1,1]){
+  if(inWindow(mountToWorld([x*sign,y,z*sign],lead.pos,b.basis,lead.scale)))visible++;
+ }
+ draws=0;
+ let clearance=Infinity,turn=0,accel=0;
+ for(let i=0;i<270;i++){
+  const yaw=lead.yaw,vel=lead.vel.slice();
+  watch();
+  clearance=Math.min(clearance,dist(lead.pos,cam.eye)-lead.r);
+  turn=Math.max(turn,Math.abs(normAngle(lead.yaw-yaw)));
+  accel=Math.max(accel,dist(lead.vel,vel));
+ }
+ `,30000);
+ assert.equal(run('visible'),0);
+ assert.equal(run('inWindow(lead.pos)'),true);
+ assert.equal(run('draws'),270);
+ assert.ok(run('clearance')>25);
+ assert.ok(run('turn')<.05);
+ assert.ok(run('accel')<3);
+ run(`
+ for(let i=0;i<450&&!lead.musterTime;i++){
+  const vel=lead.vel.slice();
+  watch();
+  accel=Math.max(accel,dist(lead.vel,vel));
+ }
+ `,30000);
+ assert.ok(run('lead.musterTime>0'));
+ assert.ok(run('accel')<3);
+});
+
+test('an incoming ship turns continuously as the braking leg gives way to the arc',()=>{
+ const run=departures();
+ run(`
+ const craft={pos:mountToWorld([185,20,80],b.exit,b.basis,1),vel:V.mul(b.basis[0],25)};
+ const route=dockingRoute(port,craft);
+ const facing=t=>dockingAttitude(route,t,Math.atan2(craft.vel[0],craft.vel[2]),0,0).basis[2];
+ let swing=0;
+ for(let t=0;t<route.duration;t+=frameDt){
+  swing=Math.max(swing,Math.acos(clamp(V.dot(facing(t),facing(t+frameDt)),-1,1)));
+ }
+ `);
+ assert.ok(run('route.arcTime>0'));
+ assert.ok(run('swing')<.09);
+ assert.ok(run('V.dot(facing(route.duration),b.axis)')<-.999);
+});
+
+test('departures keep moving through the pilot queue and cockpit handoff',()=>{
+ const run=departures();
+ run(`
+ const other=booked(34);
+ doAction('launch');
+ let clearance=Infinity;
+ for(let i=0;i<900&&mode!=='flight';i++){
+  if(mode==='station')watch();
+  else approachFrame(frameDt);
+  if(mode==='station')continue;
+  for(const e of [lead,other])clearance=Math.min(clearance,dist(e.pos,flight.pos)-e.r);
+ }
+ `,30000);
+ assert.equal(run('mode'),'flight');
+ assert.ok(run('clearance')>60);
+ assert.equal(run('lead.npcPort||other.npcPort'),null);
+ assert.ok(run('dist(lead.pos,other.pos)>lead.r+other.r'));
+ assert.notEqual(run('lead.musterRow'),run('other.musterRow'));
+ assert.ok(run('dist(other.pos,b.exit)')>250);
+ run('for(let i=0;i<240;i++){flyAsterTrade(lead,frameDt);flyAsterTrade(other,frameDt)}');
+ assert.ok(run('lead.musterTime>0&&other.musterTime>0'));
+ assert.ok(run('dist(lead.pos,other.pos)')>200);
+});

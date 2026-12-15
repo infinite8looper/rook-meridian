@@ -90,7 +90,7 @@ function chairDepartureTime(e){
    seconds+=Math.max(0,ticket.duration-ticket.age)+(ticket.phase==='launch'?0:3);
    pos=b.exit;
   }
-  const muster=mountToWorld([-340,-180,420],b.exit,b.basis,1);
+  const muster=mountToWorld(asterAssemblySeat(e),b.exit,b.basis,1);
   seconds+=dist(pos,muster)/75+Math.max(0,(p.chairRun.held?6:35)-(e.musterTime||0));
   pos=muster;
   const plan=chairDeparturePlan(e,port,gate,pos,seconds);

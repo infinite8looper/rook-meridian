@@ -395,15 +395,51 @@ function loadAsterReturn(e,port){
  }
  if(e.dispatchLag==null&&mode==='flight'&&dist(e.pos,flight.pos)<2000)notify(e.name+' · Loading complete · Join formation for Aster');
 }
+function asterAssemblySeat(e){
+ if(e.chairRun)return [-340,-180,420];
+ // More than one freight group can be assembling outside the same door.
+ // Reserve a separate file for each group until its last ship leaves.
+ if(e.musterRow==null){
+  const used=new Set();
+  for(const q of world){
+   if(q.dead||q.formedUp||q.deliveryPort!==e.deliveryPort||q.musterRow==null)continue;
+   if(q.asterGroup===e.asterGroup){e.musterRow=q.musterRow;break}
+   used.add(q.musterRow);
+  }
+  if(e.musterRow==null){
+   e.musterRow=0;
+   while(used.has(e.musterRow))e.musterRow++;
+  }
+ }
+ return [(e.asterSlot%2?-1:1)*(250+210*e.musterRow),110+130*e.asterSlot,340];
+}
+function steerToAssembly(e,fix,gap,dt){
+ // Leave the rail at its actual 35 m/s exit velocity. Blend toward
+ // the lateral course and turn the hull with the velocity vector.
+ const before=e.vel||[0,0,0],course=V.unit(V.sub(fix,e.pos));
+ const speed=V.len(before);
+ // Brake along the final straight. v² / 2d brings the ship to rest
+ // exactly at its assigned position, even at short frame intervals.
+ const brake=speed*speed/(2*gap);
+ const after=brake>=45?V.mul(course,Math.max(0,speed-brake*dt)):
+  V.mix(before,V.mul(course,75),1-Math.exp(-dt*2.4));
+ const move=V.mul(V.add(before,after),dt*.5);
+ e.pos=V.len(move)>gap?fix:V.add(e.pos,move);
+ e.vel=after;
+ const turn=1-Math.exp(-dt*4);
+ const facing=V.len(after)>1?after:course;
+ e.yaw+=normAngle(Math.atan2(facing[0],facing[2])-e.yaw)*turn;
+ e.pitch+=(Math.atan2(facing[1],Math.hypot(facing[0],facing[2]))-e.pitch)*turn;
+}
 function musterAsterReturn(e,dt){
  if(!e.backhaul||e.formedUp)return false;
  const port=laneRoutePort(e.deliveryPort),b=berthFrame(port,e);
  // Stay clear of the exit and give the next ship time to take its place.
- const seat=e.chairRun?[-340,-180,420]:[e.asterSlot%2?-250:250,110+130*e.asterSlot,340];
+ const seat=asterAssemblySeat(e);
  const fix=mountToWorld(seat,b.exit,b.basis,1);
  const gap=dist(e.pos,fix);
- if(gap>2){
-  steerPatrol(e,fix,Math.min(75,gap*.9+6),dt);
+ if(gap>.05){
+  steerToAssembly(e,fix,gap,dt);
   return true;
  }
  e.vel=[0,0,0];e.musterTime=(e.musterTime||0)+dt;
@@ -540,7 +576,7 @@ function snapshotAsterCall(run,ships){
   .map(e=>({key:escortLaneKey(e),hull:e.laneHull,remaining:Math.max(0,(e.disabledUntil||0)-simTime)}));
  run.ships=ships.map(e=>{
   const lane=e.npcLane;
-  return {...asterFreightRecord(e),group:e.asterGroup,berth:savedNpcBerth(e),backhaul:e.backhaul,musterTime:e.musterTime,formedUp:e.formedUp,returnMouth:e.returnMouth,
+  return {...asterFreightRecord(e),group:e.asterGroup,berth:savedNpcBerth(e),backhaul:e.backhaul,musterRow:e.musterRow,musterTime:e.musterTime,formedUp:e.formedUp,returnMouth:e.returnMouth,
    next:escortLaneKey(getE(e.routeLane)),used:(e.routeLaneUsed||[]).map(id=>escortLaneKey(getE(id))),
    lane:lane?{...lane,entry:escortLaneKey(getE(lane.entry)),exit:escortLaneKey(getE(lane.exit))}:null};
  });

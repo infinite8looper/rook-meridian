@@ -545,10 +545,15 @@ function dockingAttitude(route,age,startYaw,startPitch,startRoll){
  }
  const s=route,b=s.frame.basis,inward=s.frame.sternFirst?b:[V.mul(b[0],-1),b[1],V.mul(b[2],-1)];
  const initial=V.basis(startYaw,startPitch,startRoll),arc=t=>smoothStep(clamp(t,0,1));
- const forward=dockingRoutePose(s,Math.min(s.duration,age+.14)).vel;
+ const lookAhead=.14;
+ const forward=dockingRoutePose(s,Math.min(s.duration,age+lookAhead)).vel;
  const moving=V.len(forward)>.1?lookAt([0,0,0],forward).basis:initial;
  const rotate=(a,b,t)=>blendCamera({eye:[0,0,0],basis:a,fov:1},{eye:[0,0,0],basis:b,fov:1},t).basis;
- const travel=rotate(initial,moving,arc(age/1.05));
+ // The incoming and orbital tangents can be almost opposite at the
+ // braking point. Start the turn when the look-ahead reaches the arc,
+ // so a zero-speed hold cannot consume the turn before it even begins.
+ const turnAt=s.align?0:Math.max(0,s.brake+s.hold-lookAhead);
+ const travel=rotate(initial,moving,arc((age-turnAt)/1.05));
  const lockAt=s.align?s.align.duration+s.hold:s.brake+s.hold+(s.escape?.duration||0)+s.arcTime;
  const settle=Math.min(lockAt,1.1,Math.max(.5,lockAt*.45));
  const basis=rotate(travel,inward,arc((age-lockAt+settle)/settle));

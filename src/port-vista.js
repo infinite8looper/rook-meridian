@@ -170,20 +170,23 @@ function renderApronInspection(cv){
 function portApronCamera(port,plan){
  if(plan.surface&&port.texture==='dyson')return {eye:[0,0,0],basis:V.basis(plan.face*2*Math.PI,.08,0),fov:1.03};
  if(plan.surface)return {eye:[0,0,0],basis:V.basis(),fov:1.03,surfacePan:plan.pan,surfaceZoom:plan.zoom};
- const berth=port.unmapped?{axis:flight.direction[2],basis:flight.direction,inside:flight.pos}:berthFrame(port),eye=berth.inside.slice();
- // The coaming is the interior surface of this berth. Look out through the
- // mouth, with enough latitude to keep large nearby planets at the periphery.
- const bodies=world.filter(e=>e.kind==='planet'&&e.r/dist(eye,e.pos)>.18);
- let direction=berth.axis,best=-Infinity;
- for(const offset of [0,.32,-.32,.58,-.58]){
-  const angle=(plan.face-.5)*.35+offset;
-  const ray=V.unit(mountToWorld([Math.sin(angle),(plan.pan-.4)*.13,Math.cos(angle)],[0,0,0],berth.basis,1));
+ const berth=port.unmapped?{axis:flight.direction[2],basis:flight.direction,inside:flight.pos}:berthFrame(port);
+ // The doors in the painting belong to an adjacent viewing bay. Never
+ // stand on the launch rail. The long freighter's stern extends 59 m
+ // beyond the pad when docking, so it must clear the jamb in reverse too.
+ const sill=berth.mouth||berth.inside;
+ const bodies=world.filter(e=>e.kind==='planet'&&e.r/dist(berth.inside,e.pos)>.18);
+ let eye,direction,best=-Infinity;
+ const gallery=plan.mirror?1:-1;
+ for(const side of [gallery,-gallery]){
+  const origin=mountToWorld([side*92,-9,-3],sill,berth.basis,1);
+  const ray=V.unit(mountToWorld([-side*.16,.05*plan.pan,1],[0,0,0],berth.basis,1));
   let clearance=.7;
   for(const body of bodies){
-   const delta=V.sub(body.pos,eye);
+   const delta=V.sub(body.pos,origin);
    clearance=Math.min(clearance,Math.acos(clamp(V.dot(ray,V.unit(delta)),-1,1))-Math.asin(clamp(body.r/V.len(delta),0,1)));
   }
-  if(clearance>best){direction=ray;best=clearance}
+  if(clearance>best){eye=origin;direction=ray;best=clearance}
   if(clearance>=.7)break;
  }
  return {...lookAt(eye,V.add(eye,direction),1.03,berth.basis[1]),interiorPort:port};
@@ -702,10 +705,14 @@ function updatePortVista(dt,advanceTraffic){
  if(dockVista.port.saffronTerminal)p.walkerGasTime=(p.walkerGasTime||0)+dt;
  dockVista.elapsed+=dt;dockVista.clock+=dt;
  if(dockVista.plan.surface)p.quayClock=dockVista.elapsed;
- if(dockVista.camera.atmosphere?.continuousTraffic){
+ // At 8 Hz a transport covered over six metres between consecutive
+ // views of the same door. Present nearby flight on every display frame.
+ if(dockVista.camera.atmosphere?.continuousTraffic||!dockVista.plan.surface&&
+    world.some(e=>isFlightVessel(e)&&(e.npcPort?.port===dockVista.port.id||
+     dist(e.pos,dockVista.camera.eye)<Math.max(1200,e.r*32)))){
   dockVista.clock=0;renderPortVista();return;
  }
- const interval=dockVista.camera.atmosphere?.water||dockVista.camera.atmosphere?.boat?1/24:dockVista.plan.surface?1/12:.125;
+ const interval=dockVista.camera.atmosphere?.water||dockVista.camera.atmosphere?.boat?1/24:dockVista.plan.surface?1/12:1/24;
  if(dockVista.clock+1e-9>=interval){dockVista.clock=Math.max(0,dockVista.clock-interval)%interval;renderPortVista()}
 }
 
