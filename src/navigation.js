@@ -762,8 +762,12 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
  if(!surfaceLaunch)reserveShutters(port,f.sequence.duration);
  mode='approach';page='';f.auto=null;f.cruise=false;f.charge=0;releaseInputs();
  if(surfaceLaunch){f.sequence.surfaceAge=0;focusId=port.id;openCopperfieldLanding(f.sequence);return}
+ // showHUD populates the instruments as it mounts them. Select the
+ // berth before that pass so there is no intermediate target or redraw.
+ focusId=port.id;hudClock=0;
  if(!ui.classList.contains('flight'))showHUD();
- ui.classList.add('approaching');focusId=port.id;updateHUD();
+ else updateHUD();
+ ui.classList.add('approaching');
 }
 function startLaunchSeat(elapsed){
  delete flight.launchFeed;
@@ -814,6 +818,17 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
   // The protected departure still defers damage and mission events.
   if(liveMining.length)updateMiningCells();
  }
+ renderBerthView(s,dt);
+ if(q<1&&s.kind==='dock'&&!s.mooring)prepareArrivalDeck(s.port);
+ if(q>=1){
+  if(s.kind==='dock'&&hasCopperfieldLanding(s.port)){
+   s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
+  }else finishApproach();
+ }
+}
+// The last queue tick can change the camera. Paint that first seat view
+// immediately without stepping the ship, the shutters or the traffic twice.
+function renderBerthView(s,dt){
  // A return through the shelter must clear the radiation warning as well.
  // Sample the instruments without applying another damage tick.
  environment=environmentAt(flight.pos);
@@ -841,12 +856,6 @@ function approachFrame(dt){const s=flight.sequence;if(!s)return;
  const timeToHandoff=s.duration-s.t;
  const seatChange=s.aftAt!=null&&!s.forwardSeat?1-smoothStep(clamp(Math.abs(s.t-s.aftAt)/.18,0,1)):0;
  transitionCover(s.mooring||s.kind==='launch'?0:Math.max(seatChange,1-smoothStep(clamp(timeToHandoff/.8,0,1))));
- if(q<1&&s.kind==='dock'&&!s.mooring)prepareArrivalDeck(s.port);
- if(q>=1){
-  if(s.kind==='dock'&&hasCopperfieldLanding(s.port)){
-   s.surfaceAge=0;releaseShutters(s.port);openCopperfieldLanding(s);
-  }else finishApproach();
- }
 }
 function patrolFormationLeader(member){
  if(member.asterTrade)return asterTradeLeader(member);

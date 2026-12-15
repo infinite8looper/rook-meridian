@@ -241,6 +241,16 @@ function getHangarRenderer(){
 function portVistaRecord(name){
  return [...(sys().ports||[]),...campaignPortRecords()].find(o=>o.name===name);
 }
+// The station enclosing the camera is deliberately absent from the bay
+// draw. Put its own hull in the flight renderer before that first frame
+// out of the door. Do not submit geometry or touch the apron's lighting.
+function stageDepartureHull(port,space){
+ if(!space?.gl||!space.prepareMesh||port.kind!=='station'||!Number.isInteger(port.model)||
+  port.carrier||port.wagerShip||port.special==='arch'||port.newgatePrison||port.prisonWard||
+  port.beckford||port.yardGantry||port.saffronTerminal||port.lanternMine||isResearchBerth(port))return;
+ const model=port.model,key='s'+model;
+ if(!space.cache.has(key))space.prepareMesh(key,()=>Models.station(model));
+}
 function openPortVista(receivingPort=null){
  const name=receivingPort?.name||p.port||sys().base,record=portVistaRecord(name);
  // Old saves can still name a planetary port since removed from the flight chart.
@@ -265,7 +275,10 @@ function openPortVista(receivingPort=null){
  const shadows=deck?.shadows||document.createElement('canvas');shadows.className='apron-shadows';backdrop.appendChild(shadows);
  if(renderer?.canvas?.getContext){
   backdrop.appendChild(getHangarRenderer().canvas);
-  if(camera.interiorPort)prepareGalleryTraffic(camera);
+  if(camera.interiorPort){
+   prepareGalleryTraffic(camera);
+   stageDepartureHull(port,renderer);
+  }
  }
  Art.cache(plan.plate);if(plan.horizon)Art.cache(plan.horizon);
  if(port.name==='Stuttgart'&&plan.surface)Art.cache('art/copperfield-works.webp');

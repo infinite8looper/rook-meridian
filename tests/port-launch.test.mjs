@@ -528,3 +528,32 @@ for(const first of ['inbound','outbound','cancel'])test('Amber Hollow shared exi
  if(first==='inbound')assert.equal(run('e.npcPort.phase'),'launchqueue');
  else assert.ok(run('closestPass>30&&closestPass<Infinity'),run('closestPass'));
 });
+
+test('clearance draws the cockpit on the last queue tick without stepping the departure rail',()=>{
+ const run=departures();
+ run(`animatePort=viewerFrame=tickSoundtrack=()=>{};
+ let seatFrames=0,firstView,hudUpdates=0;
+ // The simulation stubs out showHUD. Preserve its call to updateHUD.
+ showHUD=()=>updateHUD();updateHUD=()=>hudUpdates++;
+ renderWorld=camera=>{seatFrames++;firstView=camera};
+ doAction('launch');let now=lastRender;
+ for(let i=0;i<400&&mode==='station';i++)gameLoop(now+=1000/60)`);
+ assert.equal(run('mode'),'approach');
+ assert.equal(run('seatFrames'),1);
+ assert.equal(run('hudUpdates'),1);
+ assert.ok(run(`flight.sequence.t===0&&focusId===port.id&&flight.view==='cockpit'&&
+  V.dot(firstView.basis[2],b.axis)>.999&&dist(firstView.eye,flight.pos)<10`));
+ run('gameLoop(now+=1000/60)');
+ assert.ok(run('seatFrames===2&&Math.abs(flight.sequence.t-frameDt)<1e-8'));
+});
+
+test('the apron prepares the hidden station hull once without drawing it',()=>{
+ const run=departures();
+ run(`const built=[],space={cache:new Map(),gl:{},prepareMesh(k,build){built.push(k);this.cache.set(k,build())}};
+ for(const change of [{kind:'planet'},{carrier:true},{lanternMine:true},{special:'arch'},{prisonWard:true}])
+  stageDepartureHull({...port,...change},space);
+ stageDepartureHull(port,{...space,gl:null})`);
+ assert.equal(run('built.length'),0);
+ run('stageDepartureHull(port,space);stageDepartureHull(port,space)');
+ assert.ok(run("built.length===1&&built[0]==='s'+port.model&&space.cache.get(built[0])===Models.station(port.model)"));
+});
