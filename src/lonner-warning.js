@@ -212,7 +212,7 @@ function kadeIntervalOrders(){
 }
 
 function independentBrief(){
- const orders=kadeIntervalOrders();
+ const orders=kadeIntervalOrders()||departureIntervalOrders();
  if(!orders)return ashbyIntervalBrief();
  const work=currentStoryWork();
  const note=work?.target!=null&&!work.earned&&!p.willardInvited&&!p.willardBookmark&&!p.copperWork?

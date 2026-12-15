@@ -588,7 +588,8 @@ function defenseOrders(){
  if(d.phase==='inbound')return ['Answer the Pale Reach distress call.',sunwardFlight().squadron?'Fly within 3 km of the station.':'Fly within 1.2 km of the station.'];
  const foes=defenseHostiles(),bombers=foes.filter(e=>e.bombRun).length,s=p.mission.sunwardFlight;
  if(s?.squadron?.stationAssault&&s.phase==='assembly')return ['Pale Reach is under fire.','Rendezvous with Greyfin · '+(s.squadron.ward?'close to 1 km.':'close to 10 km.')];
- const condition=s?.squadron?.stationAssault?'Exterior fire damage '+Math.round((1-d.hull/1200)*100)+'%':'Pressure hull '+Math.ceil(d.hull/900*100)+'%';
+ const armor=d.hull>0?'Outer armor '+Math.ceil(d.hull/1200*100)+'%':'Outer armor gone · pressure hull intact';
+ const condition=s?.squadron?.stationAssault?armor:'Pressure hull '+Math.ceil(d.hull/900*100)+'%';
  return [bombers?'Intercept the torpedo bombers.':'Protect the station and its defenders.',
  condition+' · '+foes.length+' hostile · '+d.torpedoes.length+' torpedoes in flight'];
 }

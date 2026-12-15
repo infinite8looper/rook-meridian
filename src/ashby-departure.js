@@ -71,6 +71,8 @@ function addLaneRelays(entry,exit,count,positions){
 }
 function coupledExit(entry,delta){
  if(!entry.throughRelay)return getE(entry.mate);
+ // The border clearance is one-way, even when the pilot overshot the last relay.
+ if(entry.laneRoute===passageRoute&&surveyedBorder()&&p.mission.passage?.phase==='border'&&p.mission.passage.boarded)return getE(entry.mate);
  if(expeditionLeg()==='kesselCapital'&&chartedEisenmark()&&entry===eisenmarkInboundRelay())return getE(entry.gridRings[0]);
  if(expeditionLeg()==='coastLane'&&p.mission.expeditionState?.azureFlight&&entry===azureEntry(expeditionState()))return getE(entry.gridRings.at(-1));
  if(expeditionLeg()==='homeward'&&greyhavenEscortRing(false)===entry)return getE(entry.gridRings[0]);

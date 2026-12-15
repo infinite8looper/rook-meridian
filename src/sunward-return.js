@@ -466,14 +466,31 @@ function updateSunwardFlight(dt){
 function returnOrders(){
  const s=sunwardFlight();
  if(step().kind==='cruiserRun'){
+  if(s.squadron){
+   const greyfin=returnShip('cruiser0'),gap=greyfin?dist(flight.pos,greyfin.pos):Infinity;
+   const following=greyfin&&flight.auto===greyfin.id&&flight.autoMode==='formation';
+   if(s.phase==='relief')return ['Escort Strider to Pale Reach Station.',following?'Holding formation with Greyfin.':(gap>1400&&!s.squadron.pilotAhead?'Greyfin is waiting · ':'')+'Objective (N) → Formation (F4)'];
+   if(s.phase==='recall'||gap<=1000)return ['Hold near Greyfin.','Listen on Strider’s private channel.'];
+   return ['Meet Greyfin beyond Copper Reach.','Objective (N) → Formation (F4) · close to 1 km'];
+  }
   if(s.phase==='relief')return ['Escort Strider to Pale Reach Station.','Select CNS Greyfin · F4 holds formation'];
   return ['Meet Strider’s cruiser squadron.',s.phase==='recall'?'Monitor the private squadron channel.':'Fly to the Greyfin beyond the far side of Copper Reach.'];
+ }
+ if(s.shortcut){
+  if(s.phase==='hails')return ['Hold fire while Kade challenges the patrol.',s.patrolAnchor?'Optional · record the patrol clocks within 700 m.':'Wait for a reply on the naval channel.'];
+  if(s.phase==='combat'&&s.outside)return ['Return to Kade’s wing.','Close to 3 km · '+returnFighters().length+' fighters left'];
+  if(s.phase==='crossing'&&!s.routeGiven)return ['Wait for Kade’s shortcut coordinates.','Listen on the departure frequency.'];
+  if(s.phase==='crossing'||s.phase==='report'){
+   const queued=flight.berthQueued,course=flight.auto===returnPorts().moon.id;
+   if(s.inner)return ['Wait for Kade’s landing call.',queued?'Berth queued · stay on the private channel.':'Stay on the private channel.'];
+   return [s.phase==='report'?'Close to 8 km of Copper Reach for Kade’s report.':'Take Kade’s shortcut to Copper Reach.',
+    queued&&course?'On course · moon berth queued.':'Objective (N) → Dock (F3) to request a berth'];
+  }
  }
  if(s.phase==='hails')return ['Identify the flight on intercept course.','Kade is transmitting on the naval channel.'];
  if(s.phase==='combat')return ['Defend yourself and Kade.','Directorate fighters remaining · '+returnFighters().length];
  if(s.phase==='report')return ['Return to Copper Reach.','Stay on Kade’s private frequency.'];
- if(s.shortcut&&!s.routeGiven)return ['Meet Kade outside Pale Reach.','Monitor the departure frequency for the shortcut coordinates.'];
- return ['Take the short crossing to Copper Reach.',s.shortcut?'Go to the moon’s landing ring and monitor Kade’s channel.':'Fly to the navigation fix and monitor Kade’s channel.'];
+ return ['Take the short crossing to Copper Reach.','Fly to the navigation fix and monitor Kade’s channel.'];
 }
 function returnCameraActive(){
  const s=p?.mission?.sunwardFlight;return step()?.kind==='returnPatrol'&&p.system==='California'&&s?.phase==='hails'&&!s.manualCamera&&!!returnFighters()[0];
