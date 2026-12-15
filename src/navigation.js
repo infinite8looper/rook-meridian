@@ -291,6 +291,7 @@ function updateSolarPassage(t,dt){
   }
  }else if(t.passagePhase==='in'){
   placeReceivingPilot(t);
+  watchWarning(t);
   if(previousAge<holeTunnelIn+holeBrake&&t.age>=holeTunnelIn+holeBrake)
    say(VoiceBank.arrivalLine(p.system),'Ship computer');
   if(t.age>=t.duration-1e-10){
@@ -370,12 +371,14 @@ function finishPortalTransit(t){
   if(bellCrossing(t.e))finishBellLeg(destination);
   else if(expeditionCrossing(t.e))finishExpeditionLeg(destination);
   else if(ashbyCrossing(t.e)||outlawCrossing(t.e))progressStage(destination);
+  if(t.passagePhase==='out'&&!p.mission&&surveyPilotEligible())observeContact(t.e,'Outbound passage');
   arrive(destination,{e:t.e,previous,axis:t.axis,holePassage:t.passagePhase==='out'});
   if(p.ternPost)receiveTern(previous,t.e);
   populateAsterArrival(flight.pos);populateIronmereLaneArrival(flight.pos);populateHudsonArrival(flight.pos);populateFurnaceArrival(flight.pos);populateShelfArrival(flight.pos);populateDriftWatch(flight.pos);populateHollowWatch(flight.pos);
   populateGikkaHoleArrival(previous);
   const receiving=t.passagePhase==='out'&&world.find(e=>e.kind===t.e.kind&&e.destination===previous&&e.portalIndex===t.e.portalIndex);
   if(surveyedHolePassage(receiving)||surveyedBuiltGate(receiving)){
+   recordArrivalWatch(receiving,t.e,previous);
    transit=solarPassage(receiving,'in',flight.pos.slice(),t.tunnelSeed);
    delete flight.holeArrivalRest;placeReceivingPilot(transit);
   }else jumpArrival={age:0,phase:t.duration,hole:t.hole};

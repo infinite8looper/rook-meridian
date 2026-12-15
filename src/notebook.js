@@ -684,6 +684,7 @@ function notebookPage(){
  (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+
  '<details class="mine-watch-roll"><summary>Read the inscription</summary><p>'+salInscription().join(' ')+'</p></details>':'')+(e.id===watchCard.id&&hasWatchCard()?'<section id="watch-card-actions">'+watchCardActions()+'</section>':'')+(e.id===kezTicket.id?button('Turn the ticket over','ticket:turn','smallBtn'):e.id===lastCarLog.id?button('Turn the log over','lastcar:turn','smallBtn'):'')+
  '<h3>Rook’s notes</h3><p'+(e.id===shoeDrawingId?' id="shoe-note" aria-live="polite"':e.id===reliefStubId?' id="fare-note" aria-live="polite"':e.id===willowScaleId?' id="brass-note"':e.id===greyfinProofId?' id="flyleaf-note" aria-live="polite"':e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id===schoolModelId?' id="school-note"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
+ watchNotebook(e)+
  (e.type==='artifact'&&(e.id===lastCarEvidence()||e.id===lastCarLog.id&&p.lastCar?.matched)?'<section id="last-car">'+lastCarContents()+'</section>':'')+
  (e.id===watchCard.id&&hasWatchCard()?bellLandingCard()+bellMailArchive():'')+
  (e.id==='night-cylinder'&&cylinderState()?cylinderPanel(cylinderState()):'')+

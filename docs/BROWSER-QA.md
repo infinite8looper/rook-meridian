@@ -1,5 +1,22 @@
 # Local browser verification
 
+## Drift-29 exit traffic
+
+Select the highlighted pilot. The chart opens during the receiving sequence. Read the amber report and choose **After exit** to request docking. Back keeps the helm free. The pilot can still cancel an order or choose another destination. On a normal flight open Nav map when the warning appears. Check the passage in the notebook afterward. The chart separates the factions seen on the last arrival from those hostile to you today.
+
+The following 50 ms Waylark replays count from the receiving checkpoint 1.65 s into the exit. Each resumed twice, before the order and with docking queued. No ship collisions occurred. These are single seeded flights. Enemy tactics and damage can vary with timing.
+
+| Approach | Hostile patrol | Suggested berth | Elapsed | Lowest hull |
+| --- | --- | --- | ---: | ---: |
+| [Blind Cut](http://127.0.0.1:8942/carrier-504/review-starts.html?start=cutexit) | 2 Castaways | Juniper Hollow | 67.0 s | 100% |
+| [Oxygen Sound](http://127.0.0.1:8942/carrier-504/review-starts.html?start=oxygenexit) | 3 Castaways | Silver Hollow | 101.85 s | 94.7% |
+| [Jade Crossing](http://127.0.0.1:8942/carrier-504/review-starts.html?start=jadeexit) | 2 Warrant Guild | Brass Hollow | 52.4 s | 97.3% |
+| [West Crossing](http://127.0.0.1:8942/carrier-504/review-starts.html?start=westexit) | 2 Warrant Guild | Lantern Hollow | 50.8 s | 100% |
+
+Repeat with `node scripts/play/arrival-watch.mjs dist/review/another-jade jade queue`. Use an empty output directory for each run. Choose cut, oxygen, jade or west. Replace queue with wait to leave the pilot stationary, or peace to try a friendly standing. Waiting at the two hostile gates ended in destruction at 18.0 s and 24.8 s respectively. The peaceful Jade replay retained full shields through 30 s.
+
+Desktop Chrome review `f6e0b5286bf89e08` reached Brass Hollow from the actual chart button with 100% hull. The cold return from the map to the cockpit took 324 ms in the world renderer including mesh preparation. Check that separately from steady-state flight. The small central station tower is difficult to distinguish behind the receiving collar.
+
 ## Freight traffic through the viewing bay
 
 Try the lower gallery at [Verdant Reach](http://127.0.0.1:8942/carrier-503/review-starts.html?start=departures) and [Silver Landing](http://127.0.0.1:8942/carrier-503/review-starts.html?start=silverpass). Choose the highlighted pilot. Check the bow as it appears beside the jamb, then watch the stern clear the aperture while the ship turns away. The camera stays on the lower deck. The actual flight path and clearance time are unchanged.

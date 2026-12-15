@@ -651,7 +651,8 @@ The [scene construction register](SCENE-DETAIL.md) lists the reference pictures,
 - [x] Fly Pitcher and Old Measure through the pump interception. Verify both signatures belong to the selected ship and the cashier pays once after reloading.
 - [x] Fly [Tern Post](BROWSER-QA.md#tern-post) from each receiving office. Verify the booked ship stays on its surveyed rail after reload and both cargo scans reach the same notebook entry across two gates and four lane rides.
 - [x] Measure projected bow and stern travel in the Verdant and Silver replays. Remove the single-frame helm reversal and slow long hulls rounding the berth.
-- [ ] Vary reputation to include hostile arrivals through the outer patrols and audit inter-system traffic separately from work shuttles.
+- [x] Compare [Drift-29 hostile arrivals](BROWSER-QA.md#drift-29-exit-traffic) through four passages. Save and reload at the receiving end, inspect the flight chart and verify optional exit courses reach each port.
+- [ ] Audit other systems’ hostile arrivals and inter-system traffic separately from work shuttles. Profile the first world draw after restoring into a gate and opening the chart.
 - [x] Project the long transport in both orientations at 166 free-flight station views. Keep the whole hull behind the side of the opening even at projecting fuel collars.
 - [x] Fly the two independent Drift-23 freight runs between Amber Hollow and Beryl Works, watch a lower-rail release from the upper mooring, and retain both signed loads across a reload. See [Beryl Works](BROWSER-QA.md#beryl-works-shift-board).
 - [ ] Review the loading rail and Verdant Reach departure on real displays. Check cold and warm starts, engine glow, camera clearance, motion at the turn and actual frame timing on desktop and landscape phone.
