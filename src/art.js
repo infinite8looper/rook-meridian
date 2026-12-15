@@ -83,11 +83,14 @@ const Art={
  opacity(path,now=Date.now()){if(!this.image(path))return 0;if(!this.readyAt.has(path))this.readyAt.set(path,now);const q=clamp((now-this.readyAt.get(path))/450,0,1);return q*q*(3-2*q)},
  cache(path){this.image(path)},
  panoramas:new Map(),
- panorama(path){
+ panorama(path,readback=true){
   if(this.panoramas.has(path))return this.panoramas.get(path);
   const img=this.image(path);if(!img)return null;
-  const sky=joinSkySeam(img);
-  this.panoramas.set(path,sky);return sky;
+  const sky=joinSkySeam(img,undefined,readback);
+  // WebGL caches the uploaded texture. Retaining its full-size canvas as
+  // well ties up another backing store for every sky visited by the pilot.
+  if(readback)this.panoramas.set(path,sky);
+  return sky;
  },
  glowCache:new Map(),
  glow(color){let key=Array.isArray(color)?color.map(v=>Math.round(255*v)).join(','):color,bitmap=this.glowCache.get(key);if(bitmap)return bitmap;

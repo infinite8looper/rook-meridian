@@ -1561,7 +1561,7 @@ class SpaceRenderer{
  const budget=this.apronUploads;
  if(budget&&budget.remaining<=0)return null;
  const start=budget&&performance.now();
- let img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):path.startsWith('art/sky-')?Art.panorama(path):Art.image(path);
+ let img=path.endsWith(firstOrbitalSuffix)?firstOrbitalImage(path):path.startsWith('art/sky-')?Art.panorama(path,!this.gl):Art.image(path);
  if(!img||!this.gl)return img;
  // Each removable drive cover uses a single quadrant of this 1254px sheet.
  // WebGL 1 needs a power-of-two upload to filter those details at flight distance.

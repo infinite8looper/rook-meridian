@@ -4,6 +4,23 @@ import { game } from '../scripts/play/seed-chapter.mjs';
 
 const {run}=game();
 const project=run('projectCanvasPanorama'),basis=run('V.basis');
+test('the viewing bay can upload the joined sky without keeping a second full-resolution copy',()=>{
+ const {run}=game();
+ run(`
+ const path='art/sky-frontier.webp',reads=[];
+ Art.image=()=>({width:2000,height:1000});
+ document.createElement=()=>({getContext(type,options){
+  reads.push(options.willReadFrequently);
+  return {drawImage(){},fillRect(){},createLinearGradient:()=>({addColorStop(){}})};
+ }});
+ const gl={createTexture:()=>({}),bindTexture(){},texImage2D(){},texParameteri(){}};
+ const gpu=Object.assign(Object.create(SpaceRenderer.prototype),{gl,images:new Map()});
+ `);
+ assert.ok(run('gpu.tex(path)===gpu.tex(path)&&!Art.panoramas.has(path)'));
+ assert.ok(run('Art.panorama(path).width===1830&&Art.panoramas.has(path)'));
+ assert.deepEqual(Array.from(run('reads')),[false,false,true,true]);
+});
+
 function arrival(){
  const {run}=game();
  run(`
