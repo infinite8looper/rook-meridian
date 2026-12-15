@@ -56,12 +56,16 @@ function witnessLetterBag(entry,leg,e){
   return 'Box 27 · '+proof.ship+' delivered '+proof.load+'. Take the two scans to '+letterOffices[proof.to].clerk+' at the bar.';
  }
 }
-function letterRestriction(){
- const group=letterOffices.map(v=>v.owner).find(k=>factionDisposition(factionStanding(k))==='Hostile'||policeHostileTo(k)||wantedByConcord(k));
+function letterBlocker(){
+ return letterOffices.map(v=>v.owner).find(k=>factionDisposition(factionStanding(k))==='Hostile'||policeHostileTo(k)||wantedByConcord(k));
+}
+function letterRestriction(group=letterBlocker()){
  if(!group)return '';
- const office=Object.keys(factionBrokerRows).find(port=>brokerOffers(port).includes(group));
- return DisplayNames.text(group)+' has flagged your ship. Clear your record before joining the mail run.'+
-  (office?' Ask the bar broker at '+DisplayNames.text(office)+' about introductions.':'');
+ const flag=DisplayNames.text(group)+' has flagged your ship. ';
+ if(policeHostileTo(group)||wantedByConcord(group))return flag+'Clear the outstanding order before joining the mail run.';
+ const raise='Raise your standing from '+standingText(factionStanding(group))+' to above '+(-factionThreshold())+'.';
+ if(p.port&&brokerOffers().includes(group))return flag+raise+' The broker here also offers an introduction for '+num(reconciliationCost(group))+' cr.';
+ return flag+raise;
 }
 // Book a place in the departure queue, never a ship at the far mouth.
 // Only the real launch consumes the reservation, so a cancelled launch
@@ -155,8 +159,9 @@ function letterReceipt(proof){
 function letterOptions(i,s){
  if(s?.booking===i)return '<p>Mail flight booked. Launch first, then open Pilot log as the courier leaves the dock.</p>'+
   button('Launch','launch')+letterButton('Release booking','cancel',false,'smallBtn');
- const block=letterRestriction();
- if(block)return '<p>'+esc(block)+'</p>';
+ const group=letterBlocker();
+ if(group)return '<p>'+esc(letterRestriction(group))+'</p>'+
+  (brokerOffers().includes(group)&&!policeHostileTo(group)&&!wantedByConcord(group)?letterButton('Review broker terms','broker'):'');
  const route=localPacketRoutes().find(r=>r.id===letterOffices[i].route);
  if(!route||!riftPacketLink({walkerPacket:route.id},laneRoutePort(route.fold)))return '<p>Cross into this system again to survey the mail route.</p>';
  return letterButton('Book '+route.name+' to '+DisplayNames.text(letterOffices[1-i].port),'book');
@@ -284,6 +289,16 @@ function letterAction(key){
   return;
  }
  if(mode!=='station'||p.port!==stop.port||lastPortTab!=='bar')return;
+ if(key==='broker'){
+  const group=letterBlocker();
+  if(!group||!brokerOffers().includes(group))return;
+  const offer=ui.querySelector('[data-action="reconcile:'+encodeURIComponent(group)+'"]');
+  const row=offer?.closest?.('.introduction-desk'),list=row?.closest('details');
+  if(list){
+   list.open=true;row.tabIndex=-1;row.focus({preventScroll:true});row.scrollIntoView({block:'center'});
+  }
+  return;
+ }
  let line;
  if(!s&&key==='ask'){
   p.box27={phase:'watch'};

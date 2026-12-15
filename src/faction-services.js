@@ -58,8 +58,9 @@ function terminalVendorPlans(){
   return draw();
  });
 }
+function factionThreshold(){return p.arrivalStandings?60:40}
 function factionDisposition(value){
- const threshold=p.arrivalStandings?60:40;
+ const threshold=factionThreshold();
  return value<=-threshold?'Hostile':value>=threshold?'Friendly':'Neutral';
 }
 function factionAccord(a,b){const i=activeFactionIndex(a),j=activeFactionIndex(b);return i==null||j==null?0:factionAccordRows[i][j]}
@@ -231,7 +232,7 @@ function brokerBody(){
  const rows=eligible.map(f=>{
   const cost=reconciliationCost(f);
   return '<div class="equiprow introduction-desk"><div><b>'+esc(f)+'</b>'+introductionTerms(f,cost)+'</div>'+
-   button(num(cost)+' cr','reconcile:'+encodeURIComponent(f),'smallBtn','Pay '+num(cost)+' credits for +60 standing with '+f,p.credits<cost)+'</div>';
+   button(num(cost)+' cr','reconcile:'+encodeURIComponent(f),'smallBtn','Pay '+num(cost)+' credits for +60 standing with '+DisplayNames.text(f),p.credits<cost)+'</div>';
  }).join('');
  const known=p.arrivalStandings?knownFactionStandings().map(([name])=>name):Object.keys(p.rep);
  const away=known.filter(f=>factionStanding(f)<0&&!offers.includes(f)).sort();

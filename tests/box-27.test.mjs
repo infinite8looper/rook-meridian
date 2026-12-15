@@ -105,3 +105,16 @@ for(const plan of ['keys','lamps'])test(plan+' leaves only one claim per port af
  assert.ok(run("!p.box27.waiting[0]"));
  assert.ok(run(plan==='keys'?"p.cargo['Luxury Consumer Goods']===1&&p.credits===funds":"p.credits===funds+900"));
 });
+
+test('Slate offers the local introduction at actual standing and never charges for reading terms',()=>{
+ const run=office();
+ run(`act('ask');const group='Red Hessians',cost=reconciliationCost(group),before=p.credits;
+  const buttonKey='reconcile:'+encodeURIComponent(group)`);
+ assert.match(run("letterDesk('bar')"),/Ash Legion.*-45.*above -40.*100,000 cr.*Review broker terms/s);
+ assert.ok(run('ui.innerHTML.includes(buttonKey)&&before<cost'));
+ assert.match(run('brokerBody()'),/standing with Ash Legion/);
+ run(`act('broker');doAction(buttonKey)`);
+ assert.ok(run('p.credits===before&&letterBlocker()===group'));
+ run('p.credits=cost;doAction(buttonKey);reload()');
+ assert.ok(run("p.credits===0&&factionStanding(group)===60&&!letterBlocker()&&letterDesk('bar').includes('Book Rill Post')"));
+});

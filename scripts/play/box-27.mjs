@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {game} from './seed-chapter.mjs';
-const [dir,from='slate',choice='lamps',seed='post']=process.argv.slice(2);
-assert.ok(dir&&['slate','brass'].includes(from)&&['lamps','keys'].includes(choice),
- 'node scripts/play/box-27.mjs output-directory [slate|brass] [lamps|keys] [seed]');
+const [dir,from='slate',choice='lamps',seed='post',repeat]=process.argv.slice(2);
+assert.ok(dir&&(!repeat||repeat==='repeat')&&['slate','brass'].includes(from)&&['lamps','keys'].includes(choice),
+ 'node scripts/play/box-27.mjs output-directory [slate|brass] [lamps|keys] [seed] [repeat]');
 mkdirSync(dir,{recursive:true});
 const {run}=game();
 run(`mountViewer=renderPortVista=renderWorld=overlayFlight=resizeOverlay=()=>{};
@@ -49,7 +49,7 @@ function press(key){
 record('counter');
 press('dock:bar');
 press('box27:ask');
-for(const trip of ['out','back']){
+for(const trip of repeat?['out','back','again']:['out','back']){
  if(run("lastPortTab!=='bar'"))press('dock:bar');
  press('box27:book');
  record(trip+'-booked');
@@ -68,7 +68,7 @@ for(const trip of ['out','back']){
  press('box27:scan');
  run("doAction('back')");
  record(trip+'-inbound');
- waitFor("['receipt','install'].includes(job().phase)");
+ waitFor(trip==='again'?"job().waiting[letterStop()]":"['receipt','install'].includes(job().phase)");
  record(trip+'-berth');
  run("doAction('log')");
  press('box27:dock');
@@ -81,6 +81,14 @@ for(const trip of ['out','back']){
   press('box27:buy');
   assert.equal(run('letterLoad(job()).due'),0);
   record('packed');
+ }else if(trip==='again'){
+  const cash=run('p.credits'),parcels=run("p.cargo['Luxury Consumer Goods']||0");
+  assert.ok(run('job().waiting[letterStop()].seal>job().openedAt'));
+  press('box27:claim');
+  record('collected');
+  assert.ok(run("job().phase==='open'&&!job().waiting[letterStop()]"));
+  assert.equal(run('p.credits'),cash+(choice==='lamps'?900:0));
+  assert.equal(run("p.cargo['Luxury Consumer Goods']||0"),parcels+(choice==='keys'?1:0));
  }else{
   press('box27:install');
   assert.ok(run("job().phase==='open'&&job().proof.to!==job().reply.to&&letterStop()===origin"));
