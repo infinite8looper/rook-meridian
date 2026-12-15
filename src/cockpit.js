@@ -1526,6 +1526,20 @@ function projectorControls(plate,layout){
  else if(fit.frame==='scout')boxes.push(scoutScanBox(layout,width,height),scoutTractorBox(layout,width,height));
  return boxes;
 }
+// Use the detached caption buffer to exercise the same raster, font and
+// glass composite as the first live label. It is cleared before use and
+// never copied to either display during the grid sweeps.
+function prepareProjectorLabels(w,h,sw,sh){
+ if(projectorCaptions?.width===sw&&projectorCaptions.height===sh&&
+    canopyProjection?.layer.width===overlay.width&&canopyProjection.layer.height===overlay.height)return;
+ projectorCaptions??=document.createElement('canvas');
+ projectorCaptions.width=sw;projectorCaptions.height=sh;
+ const ink=windshieldInk(w,h),back=projectorCaptions.getContext('2d');
+ drawFlightInstruments(w,h,ink);
+ back.save();back.scale(sw/w,sh/h);
+ exposeWindshield(w,h,null,.5,back);
+ back.restore();back.clearRect(0,0,sw,sh);
+}
 function drawCockpitProjector(w,h,frame,layout=false){
  const boot=projectorIgnition();
  // The shell spends 200 ms dark. Give the seat its first frame before
@@ -1574,6 +1588,10 @@ function drawCockpitProjector(w,h,frame,layout=false){
  // controls and the view through the glass still update every frame.
  projectorReturns??=document.createElement('canvas');
  const nativeScale=Math.min(factor,1440/w,900/h),sw=Math.max(1,Math.round(w*nativeScale)),sh=Math.max(1,Math.round(h*nativeScale));
+ if(boot&&boot.labels===0&&boot.age>.36){
+  if(boot.minor>0)prepareProjectorLabels(w,h,sw,sh);
+  else prepareNextProjectorHull(w,h);
+ }
  const glass=frame.glassLabels?[...frame.glassLabels].join(','):'';
  const tracked=boot||flight.sequence?.surfaceAge!=null?null:projectorTrackedHull(frame.glassLabels);
  if(!projectorSample||projectorSample.panels!==frame.panelBounds||projectorSample.tracked!==tracked||projectorSample.glass!==glass||projectorSample.tick!==tick||projectorSample.flight!==flight||projectorSample.aft!==frame.aft||
@@ -1587,8 +1605,9 @@ function drawCockpitProjector(w,h,frame,layout=false){
    if(projectorCaptions.width!==sw||projectorCaptions.height!==sh){projectorCaptions.width=sw;projectorCaptions.height=sh}
    const labels=projectorCaptions.getContext('2d');
    labels.clearRect(0,0,sw,sh);labels.save();labels.scale(sw/w,sh/h);labels.lineWidth=1.2;
-   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels,frame.harborSignal);
-   rasterProjectorInk(returns,w,h,boot.wires,true);rasterProjectorInk(labels,w,h,boot.labels);labels.restore();
+   drawProjectorContacts(returns,w,h,coverage,optics,labels,frame.glassLabels,frame.harborSignal,{captionsOnly:!boot.wires});
+   if(boot.wires)rasterProjectorInk(returns,w,h,boot.wires,true);
+   rasterProjectorInk(labels,w,h,boot.labels);labels.restore();
    returns.drawImage(projectorCaptions,0,0,w,h);
   }
   returns.restore();

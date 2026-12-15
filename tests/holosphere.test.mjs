@@ -311,3 +311,17 @@ test('the lower winding closes below the switch bank and stays in view under thr
  for(const size of ['390,844','1600,900','2560,1440'])for(const aft of [true,false])
   for(const bank of [-1,0,1])assert.ok(run('lowerCheck('+size+','+aft+','+bank+')'),[size,aft,bank].join());
 });
+
+test('warming the display during the grid pass never puts a test bearing on the windshield',()=>{
+ const run=game();
+ run(`let charts=0,copies=0,showing=false;
+ const ctx={save(){},restore(){},scale(){},clearRect(){showing=false}};
+ document.createElement=()=>({getContext:()=>ctx});
+ windshieldInk=()=>{canopyProjection={layer:{width:overlay.width,height:overlay.height}};return {}};
+ drawFlightInstruments=()=>charts++;
+ exposeWindshield=(w,h,frame,progress,output)=>{if(output!==ctx)throw Error('Visible test label');copies++;showing=true};
+ prepareProjectorLabels(800,500,800,500);
+ prepareProjectorLabels(800,500,800,500);`);
+ assert.ok(run('charts===1&&copies===1&&!showing'));
+ assert.ok(run('prepareProjectorLabels(640,320,640,320);charts===2&&copies===2&&!showing'));
+});

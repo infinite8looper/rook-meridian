@@ -800,7 +800,7 @@ function windshieldInk(w,h){
  ink.setTransform(layer.width/w,0,0,layer.height/h,0,0);ink.clearRect(0,0,w,h);
  return ink;
 }
-function exposeWindshield(w,h,frame,progress){
+function exposeWindshield(w,h,frame,progress,output=pen){
  const {layer,ink,mask}=canopyProjection;
  rasterProjectorInk(ink,w,h,progress);
  const fault=projectorInterference();
@@ -808,8 +808,8 @@ function exposeWindshield(w,h,frame,progress){
  ink.save();ink.globalCompositeOperation='destination-in';ink.fillStyle=mask;ink.fillRect(0,0,w,h);ink.restore();
  // The second, slightly displaced image is a reflection in the outer ply.
  // The primary reticle stays registered to the weapon solution.
- pen.save();pen.globalAlpha=.19;pen.drawImage(layer,1.7,1.15,w,h);
- pen.globalAlpha=.96;pen.drawImage(layer,0,0,w,h);pen.restore();
+ output.save();output.globalAlpha=.19;output.drawImage(layer,1.7,1.15,w,h);
+ output.globalAlpha=.96;output.drawImage(layer,0,0,w,h);output.restore();
 }
 // Shared by the animation loop and footage capture. A remote camera has its
 // own caption and cuts away from the seat, instruments and projected contacts.

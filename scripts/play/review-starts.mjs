@@ -69,6 +69,16 @@ export function reviewDepartureProfile(now){
  stationTransition=measure('Clearance',stationTransition);
  approachFrame=measure('Rail',approachFrame);
  overlayFlight=measure('Instruments',overlayFlight);
+ drawFlightSymbology=measure('Glass labels',drawFlightSymbology);
+ windshieldInk=measure('Label canvas',windshieldInk);
+ exposeWindshield=measure('Glass composite',exposeWindshield);
+ drawProjectorContacts=measure('Hidden returns',drawProjectorContacts);
+ rasterProjectorInk=measure('Scan reveal',rasterProjectorInk);
+ const wire=hullWireSections;
+ const newSections=measure('Contour',wire,mesh=>Math.round(mesh.p.length/9)+' triangles');
+ hullWireSections=function(mesh){
+  return (projectorHullSections.has(mesh)?wire:newSections)(mesh);
+ };
  paintPilot=measure('Seat',paintPilot);
  drawCockpitProjector=measure('Hologram',drawCockpitProjector);
  drawDeckDisplays=measure('Panels',drawDeckDisplays);

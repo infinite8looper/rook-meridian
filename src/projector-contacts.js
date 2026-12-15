@@ -86,10 +86,24 @@ function projectorTrackedHull(printed){
  if(!e||!printed?.has(e.id)||!renderer.projectorContacts?.has(e))return null;
  return ['traffic','escort','enemy','racer','salvage','wreck','rock','mine'].includes(e.kind)?e:null;
 }
+// Fit a single visible silhouette per frame while the grid charges. Cache
+// the local ribs only. The ship's pose is taken from the current draw.
+function prepareNextProjectorHull(w,h){
+ if(!renderer.projectorContacts)return;
+ for(const [e,shape] of renderer.projectorContacts){
+  if(projectorHullSections.has(shape.mesh)||!sensorVisible(e)||
+   ['planet','gate','lane','ring','hole'].includes(e.kind))continue;
+  const q=renderer.project(e.pos),r=shape.radius;
+  const extent=r*h/(2*renderer.lens[1]*Math.max(1,q.z));
+  if(extent<4||q.z+r<1||q.z>r&&(Math.abs(q.x-.5)*w>w/2+extent*1.5||Math.abs(q.y-.5)*h>h/2+extent*1.5))continue;
+  hullWireSections(shape.mesh);return;
+ }
+}
 function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pass){
+ const ink=!pass?.captionsOnly;
  // Only the local aircraft and harbor beacon share the pad camera.
  if(flight.sequence?.surfaceAge!=null){
-  if(!signal)return;
+  if(!signal||!ink)return;
   g.save();g.strokeStyle='#a6e6d3';g.globalAlpha=.68;
   const trace=row=>{
    g.beginPath();let drawing=false;
@@ -112,16 +126,16 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
  };
  let anchors=[],collar=null,collarPrinted=false;
  function path(points){
-  g.beginPath();let previous=false;
+  if(ink)g.beginPath();let previous=false;
   for(const point of points){
    const q=point&&project(point);
    if(!q||q[0]<-w||q[0]>2*w||q[1]<-h||q[1]>2*h){previous=false;continue}
    const [x,y]=q;
    if(!pass?.only&&anchors.length<24&&x>8&&x<w-8&&y>14&&y<h-12&&coverage(x,y)>.9&&
       anchors.every(p=>Math.abs(x-p[0])+Math.abs(y-p[1])>26))anchors.push(q);
-   g[previous?'lineTo':'moveTo'](x,y);previous=true;
+   if(ink)g[previous?'lineTo':'moveTo'](x,y);previous=true;
   }
-  g.stroke();
+  if(ink)g.stroke();
  }
  function circle(center,u,v,r,n=64){
   return Array.from({length:n+1},(_,i)=>{
@@ -130,6 +144,8 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
  }
  for(const e of pass?.only?[pass.only]:world){
   if(e===pass?.omit||!sensorVisible(e))continue;
+  if(!ink&&printed?.has(e.id)&&e.digQuarter==null&&e.wagerSurveyGate===undefined&&
+   e.wagerGate===undefined&&e.trialGate===undefined)continue;
   const shape=renderer.projectorContacts?.get(e);
   const planet=e.kind==='planet',ring=['gate','ring','lane','hole'].includes(e.kind);
   const radius=planet?e.r:shape?.radius||e.r||1;
@@ -187,7 +203,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
    for(const row of rings)path([...row,row[0]]);
    for(let i=0;i<8;i+=2)path(rings.map(row=>row[i]));
   }else if(q.z>0){
-   const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;g.strokeRect(x-2,y-2,4,4);
+   const projected=optics.contact(q);if(!projected)continue;const [x,y]=projected;if(ink)g.strokeRect(x-2,y-2,4,4);
    if(coverage(x,y)>.9)anchors.push([x,y]);
   }
   const joined=e.digQuarter!=null&&!fracturedDigCollar(e);
@@ -237,10 +253,12 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   candidates.push(nearest);
  }
  candidates.push(...slips.values());
- g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
- for(const ray of renderer.rays||[])path([ray.from,ray.to]);
- for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
- projectTractorLinks(g,optics);
+ if(ink){
+  g.globalAlpha=.65;g.strokeStyle='#c9bc9d';
+  for(const ray of renderer.rays||[])path([ray.from,ray.to]);
+  for(const bolt of bolts)path([bolt.pos,V.sub(bolt.pos,V.mul(bolt.vel,.025))]);
+  projectTractorLinks(g,optics);
+ }
  g.globalAlpha=1;g=labels;
  g.globalAlpha=.98;g.font='600 12px ui-monospace, monospace';g.textBaseline='middle';g.textAlign='left';
  const placed=[];

@@ -24,7 +24,13 @@ test('the optional departure profile preserves the render calls and ignores text
  for(const name of ['drawHangarInterior','drawHangarShadow','projectorMask','coatedCanopy','windshieldMask','joinSkySeam',
   'getHangarRenderer','openPortVista','prepareGalleryTraffic','parkedLayout','finishApproach','prepareArrivalDeck',
   'stationTransition','approachFrame','overlayFlight','paintPilot','drawCockpitProjector','drawDeckDisplays','showHUD','updateHUD',
-  'installDeck','cockpitConsole','deckPage','cockpitHardware','resizeOverlay'])scene[name]=()=>{};
+  'installDeck','cockpitConsole','deckPage','cockpitHardware','resizeOverlay','drawFlightSymbology',
+  'windshieldInk','exposeWindshield','drawProjectorContacts','rasterProjectorInk'])scene[name]=()=>{};
+ scene.projectorHullSections=new WeakMap();
+ scene.hullWireSections=mesh=>{
+  now+=scene.projectorHullSections.has(mesh)?90:5;
+  scene.projectorHullSections.set(mesh,4);return 4;
+ };
  const report=vm.runInNewContext('('+reviewDepartureProfile+')',scene)(()=>now);
  const r=new SpaceRenderer();
  assert.equal(scene.renderWorld(12),12);
@@ -42,6 +48,10 @@ test('the optional departure profile preserves the render calls and ignores text
  scene.renderWorld(13,7);
  scene.renderWorld(3,9);
  assert.match(report(),/Peak world · rock × 7 · 7.0 ms/);
+ const mesh={p:Array(27)};
+ assert.equal(scene.hullWireSections(mesh),4);
+ assert.equal(scene.hullWireSections(mesh),4);
+ assert.match(report(),/Contour 5.0 ms .* · 3 triangles/);
 });
 
 test('the private meter follows the local freight rail without a station backdrop',()=>{
