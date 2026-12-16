@@ -2,6 +2,22 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('the projected radio keeps the pilot’s reading position until the next line',()=>{
+ const {run,updateFlightHud}=game();
+ run(`mode='flight';updateFlightConsole=()=>{};
+   const pane=$('#comms');let writes=0,shown='';
+   Object.defineProperty(pane,'innerHTML',{get:()=>shown,set:value=>{writes++;shown=value}});
+   radio={time:5,speaker:'Kade',line:'I took the first transport out.'};`);
+ updateFlightHud();
+ assert.match(run('shown'),/Kade.*first transport/);
+ run('pane.scrollTop=37;radio.time=4');
+ updateFlightHud();
+ assert.ok(run('writes===1&&pane.scrollTop===37'));
+ run("radio.line='Look for the <signal>.'");
+ updateFlightHud();
+ assert.ok(run("writes===2&&pane.scrollTop===0&&shown.includes('&lt;signal&gt;')"));
+});
+
 test('lateral handles bracket the drift meter and read velocity along the banked pilot axis',()=>{
  const {run}=game();
  run(`flight.direction=V.basis(.4,.7,1.3);

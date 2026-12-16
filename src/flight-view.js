@@ -763,7 +763,15 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='witness'&&!off)[text,hint]=witnessOrders();
  const copperTarget=(st?.kind==='witness'||st?.willardMeeting)&&copperTravelTarget();
  if(st?.kind==='witness'&&off&&p.system==='New York')hint='Copper Reach rendezvous · Objective (N) → Dock (F3) at the Sunward gate';
- if(copperTarget)[text,hint]=copperTravelOrders(copperTarget);
+ if(copperTarget){
+  [text,hint]=copperTravelOrders(copperTarget);
+  // The button already names the plotted route. Leave room on the
+  // Orders glass for the direct-flight alternative.
+  if(copperHelmControl()?.key==='course'){
+   text=copperTarget.destination?'Follow Kade to Copper Reach.':'Meet Kade at the canteen.';
+   hint='Direct flight · N → F3';
+  }
+ }
  if(['returnPatrol','cruiserRun'].includes(st?.kind)&&!off)[text,hint]=returnOrders();
  if(st?.bellFlight&&!off)[text,hint]=bellOrders();
  if(st?.bellRoom==='mine'&&!off)[text,hint]=bellLandingOrders();
@@ -858,8 +866,15 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   // launch name on the receiver for a pilot facing away from the boats.
   const boat=downriverRadio(p.mission?.expeditionState);
   cm.classList.remove('hidden');
-  cm.innerHTML='<span class="minilabel">'+(boat?'':'COMMS / ')+esc(message.speaker)+
+  // Keep the same glyphs and scroll position while a transmission plays.
+  const markup='<span class="minilabel">'+(boat?'':'COMMS / ')+esc(message.speaker)+
    (boat?' <span class="boat-call">· '+esc(boat)+'</span>':'')+'</span>'+esc(message.line);
+  if(cm.lastCallMarkup!==markup){
+   cm.innerHTML=markup;cm.lastCallMarkup=markup;
+   const roll=ui.deck?.receiverRoll;
+   if(roll)roll.scrollTop=0;
+   cm.scrollTop=0;
+  }
  }else cm.classList.add('hidden');
  updateRadioThreat(ui.deck?.threat);
  updateEvacuationKey(p.mission?.expeditionState);

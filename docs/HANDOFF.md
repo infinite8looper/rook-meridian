@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Cockpit caption check
+
+**Current review.** [Plot the Sunward course](http://127.0.0.1:8942/carrier-775/review-ashby.html?start=milogate) · [Hearth objects and painting](http://127.0.0.1:8942/carrier-775/review-hearth.html?start=askkade) · [Vale](http://127.0.0.1:8942/carrier-775/review-vale.html?start=valecopy) · [campaign](http://127.0.0.1:8942/carrier-775/review-campaign.html?start=nextsurvey). All 310 pilots restored, a22feb3e72460ee7. Firefox showed only the tops of the letters in Kade’s transmission in 771. The adjusted projection in 773 showed all three lines. In 775 the route button, goal and direct shortcut all fit while the flight log played. e1b6d745 passed 202 checks including repeated radio text and scrolling. Verify Pages independently of git.
+
+**Continue** from the canteen files below. Keep visual review to Hearth pending feedback. The room props, people, atmosphere, movement, ship and field of view need much more work against the painting. Verify phone and software rendering, then continue the convoy audit. Preserve unrelated HANDOFF whitespace, npc-cargo and untracked files.
+
 ## December 16 · Milo’s hail and the canteen
 
 **Play.** [49 starts from Ashby through both reports](http://127.0.0.1:8942/carrier-771/review-ashby.html?start=milohail) · [Vale](http://127.0.0.1:8942/carrier-771/review-vale.html?start=valecopy) · [campaign](http://127.0.0.1:8942/carrier-771/review-campaign.html?start=nextsurvey) · [Hearth comparison](http://127.0.0.1:8942/carrier-771/review-hearth.html?start=askkade). HTTP bundle fa32afe55189c328, all 310 starts restored. [Route, decisions, tests and limits](CAMPAIGN-CONTINUITY.md#milos-hail-and-kades-receiver). The single-scene visual review below remains open.
