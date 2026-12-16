@@ -84,7 +84,7 @@ function showCommissionBrief(index){
  if(!job)return;
  const restriction=contractRestriction(job);
  const body='<article class="commission-brief leftcard"><span class="eyebrow">'+esc(job.kind)+' · Local contract</span>'+
-  '<h2>'+esc(job.title)+'</h2><p>'+esc(job.brief)+'</p>'+commissionChart(job)+
+  '<h2>'+esc(job.title)+'</h2><p>'+esc(job.brief)+'</p>'+custodyPrep(job)+commissionChart(job)+
   '<dl><div><dt>Employer</dt><dd>'+esc(job.employer)+'</dd></div><div><dt>Destination system</dt><dd>'+esc(job.system)+'</dd></div>'+
   '<div><dt>Pilot rank</dt><dd>'+job.rankRequired+'</dd></div><div><dt>Payment</dt><dd>'+num(job.reward)+' cr</dd></div></dl>'+
   (restriction?'<p>'+esc(restriction)+'</p>':'')+
