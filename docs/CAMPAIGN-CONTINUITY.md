@@ -149,6 +149,12 @@ The relief pilot had 28,269 cr, 32,445 cr of net worth and a 39,445 cr target. T
 
 **Checks.** The lab tests carry the ticket through the lamp comparison and a save, and the ladder account through a visit without the bench exam. Both reach the alarm. The approach, gate queue and Lantern landing use separate fixtures. Fly this stretch continuously to judge timing and narrative pacing.
 
+**Paid pilot through the repair press.** Start at Beckford with 34,869 cr, three crew groups delivered, Kez’s ticket, Ada’s launch sent and her answer outstanding. Turn the stone, dim the lamp, reload and light it again. The notebook keeps the comparison. The alarm leads to the lower collar. Follow Orders to form up, then break when the inspection turns hostile. The unattended launch drifted beyond 3 km and died. The surviving attempt strafed and used three repairs before the ring, reaching the escape order at about 136 seconds with 76% hull. Lead Kade to the ring and let the queued crossing finish.
+
+**Wayfarer.** Follow Kade through the ice until the hail releases formation. The first attempt died with seven hunters left. The successful retry from the saved challenge tracked individual ships, strafed and fired. Mair’s invitation unlocked the lower collar. A reload on the approach continued to Lantern Anchor. From the Concourse choose **Go to the repair press** and continue twice. The traffic desk now names Ada’s tug, the rescued crews or Beckford according to what the pilot knows. The unsigned enquiry survived reload. It is still waiting for a reply. Firefox also showed the sealed option. Compare both after the defence.
+
+The temporary checkpoints are /tmp/rook-{agreed726,dark730,alarm730,collar730,launch730,attack734,breach735,waiting736,ice736,hail737,writ737,retreat739,invite740,hoist740,bench740,askada742,desk742,lantern742}.json. Test controls and stale clicks with tests/wayfarer-orders.test.mjs. Review the [desk](http://127.0.0.1:8942/carrier-811/review-ashby.html?start=adawire) or [refit](http://127.0.0.1:8942/carrier-811/review-ashby.html?start=wireaway).
+
 ## Lantern Anchor → Greyhaven
 
 | Moment | What Rook knows | Player action and verification |

@@ -212,7 +212,7 @@ function arrivalActor(actor,t){
    // The wrist and the palm have distinct orientations when a hand rests
    // on the table. Solve to the heel and let the fingers lie along the wood.
    const tool=actor.toolHands?.(side),writing=actor.writingHand===side;
-   let palmBasis=writing?V.basis():tool?tool.map(axis=>root.map(parent=>V.dot(axis,parent))):V.basis(actor.palmYaw?actor.palmYaw(side)-yaw:-side*(role==='bartender'?.12:.18),0,side>0?actor.wipeRoll||0:0);
+   let palmBasis=writing?V.basis():tool?tool.map(axis=>root.map(parent=>V.dot(axis,parent))):V.basis(actor.palmYaw?actor.palmYaw(side)-yaw:-side*(role==='bartender'?.12:.18),actor.palmPitch?.(side)??0,side>0?actor.wipeRoll||0:0);
    const cup=side===1&&actor.cup;
    if(cup)palmBasis=cup.axes.map(axis=>root.map(parent=>V.dot(axis,parent)));
    if(actor.grips){

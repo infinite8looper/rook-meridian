@@ -263,9 +263,51 @@ function lanternBrief(){
  if(!outlawRoom())return 'Launch to reach Lantern Anchor with Bell.';
  const press=p.mission.seatPress;
  if(press?.inside)return (press.travel>=3?'Both marks are aligned. ':'Optional repair · Work the press until both gauge marks align. ')+'Choose Return to Mair to resume.';
- if(press?.atDesk)return 'Optional · Check the missing flights. Choose Return to Mair to resume.';
+ if(press?.atDesk){
+  if(lanternInquiryReady())return 'Optional · Ask about '+lanternInquirySubject()+'. Send an unsigned enquiry now or carry the sealed slip to Greyhaven. Return to Mair to continue.';
+  if(p.lanternInquiry)return lanternInquiryNote()+' Choose Return to Mair.';
+  return 'Optional · Check the missing flights. Choose Return to Mair to resume.';
+ }
+ if(lastPortTab!=='refuge'&&mode==='station')return 'Kade’s seat jammed in the escape. On the Concourse choose Go to the repair press to meet Mair Bell.';
+ if(lanternInquiryReady())return 'Optional · Visit the traffic desk to ask about '+lanternInquirySubject()+' before you finish with Mair. '+(p.mission.refugeLine===roomDialogue('lantern').length-1?'Choose Stay and refit to reach the Concourse.':'Choose Continue to hear Mair’s plan.');
  if(p.mission.refugeLine===roomDialogue('lantern').length-1)return 'Mair has two ways out of the ice. Choose Stay and refit to reach the Concourse.';
  return 'Continue with Mair at the repair press. Inspecting the press and visiting the traffic desk are optional.';
+}
+// Bind each command to the current leg and contact. The gate and
+// Lantern collar both hold queued pilots until Kade clears the way.
+function wayfarerHelmControl(){
+ const m=p?.mission,s=m?.outlaw,st=m&&step();
+ if(!s||(!st?.wayfarer&&st?.refugeRoom!=='lantern')||p.system!==m.system||
+    mode!=='flight'||p.port||warp||transit||flight.sequence||flight.localCourse||
+    flight.berthQueued||flight.gateQueued||flight.dockingWait||heldDockOrder())return;
+ const order=(key,label,e)=>{
+  const active=currentManeuver();
+  if(!e||e.dead||e.docked||e.id===flight.auto&&active===key||key==='dock'&&concordGateRestriction(e)||
+     !pilotControlState(key,e,active).available)return;
+  return {key,label,id:e.id,action:['wayfarerhelm:'+key,m.step,s.leg,e.id].join('/')};
+ };
+ if(st.refugeRoom==='lantern'){
+  if(!s.ice?.waiting)return order('dock','Dock at Lantern Anchor',laneRoutePort('Mactan Base'));
+  return;
+ }
+ const kade=outlawShip('kade');
+ if(s.collector){
+  if(s.collector.waiting)return;
+  if(s.open)return order('dock','Take the survey gate',surveyGate('Magellan'));
+  if(!s.collector.attack)return order('wing','Form up with Kade',kade);
+  if(s.collector.struck==null&&collectorFormationRisk(kade))
+   return {key:'manual',label:'Break formation',id:kade.id,action:'wayfarerhelm:manual/'+m.step+'/'+kade.id};
+  return;
+ }
+ if(s.ice&&!s.ice.hail&&!s.ice.departure&&!s.engaged)return order('wing','Follow Kade through the ice',kade);
+ if(s.ice?.battle&&!s.ice.departure){
+  if(s.ice.far>0)return order('goto','Return to Kade',kade);
+  const selected=target();
+  const mark=selected?.icePilot&&selected.outlawFoe&&canTrackContact(selected)?selected:
+   nearest(outlawGroup().filter(e=>e.icePilot&&e.outlawFoe&&canTrackContact(e)));
+  if(mark)return order('goto','Track '+mark.name,mark);
+ }
+ if(s.raid&&s.open)return order('dock','Jump to Greyhaven',surveyGate('Leeds'));
 }
 function outlawOrders(){
  const s=outlawState();
@@ -284,16 +326,29 @@ function outlawOrders(){
   return ['Defend Lantern Anchor · '+foes.length+' left','Stay within 6 km of Kade. Cover Bell’s cutters.'];
  }
  if(s.collector?.waiting)return ['Hold at the survey gate.','Kade goes first. Your ship will follow automatically.'];
- if(s.collector&&!s.collector.attack&&!s.open)return ['Stay with Kade at the lower collar.','Listen while Van Esch answers the patrol.'];
+ if(s.collector&&!s.collector.attack&&!s.open){
+  const kade=outlawShip('kade'),joined=kade&&flight.auto===kade.id&&flight.autoMode==='formation';
+  return ['Stay with Kade at the lower collar.',joined?'In formation · listen for the patrol’s decision.':'Select Kade → Formation (F4) while Van Esch answers.'];
+ }
  if(s.collector?.attack&&!s.open&&s.collector.struck==null)return ['Cover Kade’s turn at the collar.','Break formation and keep moving within 2.5 km of Kade.'];
+ if(s.collector&&!s.open&&s.collector.struck!=null)return ['Stand clear of Beckford.','The lab has been hit. Stay near Kade for an escape route.'];
  if(s.collector&&s.open){
   const gate=surveyGate('Magellan'),following=gate&&flight.auto===gate.id&&flight.autoMode==='dock';
   return [s.collector.leadEscape&&!s.collector.atGate?'Lead Kade to the old survey gate.':'Cross into Wayfarer.',
    following?'Approaching the survey gate.':s.collector.cleared?'Cleared · Objective (N) → Dock (F3)':'Objective (N) → Dock (F3) · Kade crosses first.'];
  }
  if(s.leg==='siege')return s.open?['Take the old survey gate to Wayfarer.','Couple to Van Esch’s gate under pursuit.']:['Cover Kade at the lower collar.','Draw the patrol off while she tries to reach Van Esch.'];
+ if(s.ice&&!s.ice.hail&&!s.engaged&&!s.ice.departure){
+  const kade=outlawShip('kade'),joined=kade&&flight.auto===kade.id&&flight.autoMode==='formation';
+  return ['Head for repairs at Slate Anchor.',joined?'Following Kade through the ice.':'Select Kade → Formation (F4) to cross the ice.'];
+ }
  if(s.ice?.hail&&!s.engaged)return ['Identify the warrant flight.','Listen to the challenge. Keep Kade in sight.'];
  if(s.ice?.departure)return ['Follow the Lantern cutters.','Listen for Mair’s berth invitation.'];
+ if(s.ice?.battle){
+  const left=outlawGroup().filter(e=>e.outlawFoe).length;
+  if(s.ice.far>0)return ['Return within 6 km of Kade · '+Math.ceil(10-s.ice.far)+' s','Break off and close on Kade.'];
+  return ['Break the warrant wing · '+left+' left',flight.autoMode==='track'?'Tracking · strafe and fire. Stay near Kade.':'Track a warrant ship, strafe and fire. Protect Kade and Bell.'];
+ }
  if(s.leg==='hunters')return s.engaged?['Break the warrant wing.','Keep Kade and Bell alive.']:['Head for repairs at Slate Anchor.','Stay with Kade through the ice field.'];
  return s.open?['Leave for Greyhaven through the marked jump hole.','Kade is taking a separate route to find Quill.']:['Defend Lantern Anchor.','Intercept the Directorate heavy fighters with Bell.'];
 }

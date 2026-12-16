@@ -6,6 +6,14 @@ The columns below describe what to build or inspect. An illustration in this reg
 
 The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
 
+## Hearth · the light behind Kade
+
+[Review the updated booth](http://127.0.0.1:8942/carrier-811/review-hearth.html?start=askkade). Select **Hearth · Ask Kade** and **Hide game interface**. Keep the entire table visible. Compare with [the earlier framing](http://127.0.0.1:8942/carrier-805/review-hearth.html?start=askkade). Restore the interface, ask about Lonner and choose **Look out at admissions** to check the sightline over the rack.
+
+* First locate each subject in depth. In the painting the small amber lamp and tall drink sit in the gap behind the two pilots. Move the light source, the glass and its reflection together. The game uses a return on the bench rail where the painting has a further occupied table. Firefox showed an overbright rack and a nearly opaque orange cylinder in 807. In 811 the glass has a darker interior, bright heel, distinct fill line and moving highlights. The shader approximates transmission. Inspect the actual rolled lip, liquid level, fasteners, shelf support and remaining abrupt changes in the light.
+* Pose the wrists before judging the fingers. The first folded pose in 809 left a gap under the upper palm. Adjust palm pitch and solve the elbow again. In 811 the nearest samples between hands are about 2 mm apart in eight poses. This is a sampled check, not a complete intersection test. Repeat through the sit, the switch of speaker and both choices.
+* The human models and objects still need work. Kade’s fingers stay straight and the cuff opening looks hollow. Rook’s arm still floats above part of the table. The angular hair, faces, neck seams, stiff shoulder joints, bottle labels, backrest, bright shelf edges and flat industrial backdrop are far from the painting. The rear patrons, counter depth and layered apron lighting are missing. Keep this room open for Jeremy’s review before applying the approach elsewhere.
+
 ## Hearth · rolled steel and admission band
 
 [Current comparison](http://127.0.0.1:8942/carrier-803/review-hearth.html?start=askkade). Select **Hearth · Ask Kade**, then **Match booth detail**. The initial close-up compares the mug and hand. **Whole room** restores normal framing.

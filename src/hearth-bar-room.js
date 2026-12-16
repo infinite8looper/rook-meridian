@@ -28,6 +28,7 @@ const hearthNightStock=[
  [21.006,.273,.037,2],[21.092,.308,.038,0],[21.181,.302,.036,1]
 ];
 const hearthRackTop=1.085;
+const hearthWindowLight={x:-13.057,y:hearthRackTop,z:20.245,glassZ:20.359};
 
 // Build the shelf and its contact map from the same placements.
 const hearthBarShelves=[1.13,1.94,2.59];
@@ -320,6 +321,43 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
      }
    }
    for(const [z,h,r,i] of hearthNightStock)bottle(x,y,z,h,r,i,false,Math.PI);
+ }
+ // The far light belongs on the narrow return behind the bench. Two
+ // saddles clamp it to the back rail, clear of the ward sightline.
+ function windowReturn(){
+   const {x,y,z,glassZ}=hearthWindowLight;
+   board([x,y-.018,20.25],[.195,.036,.668]);
+   rod([x-.098,y-.008,19.916],[x-.098,y-.008,20.585],.006,brass);
+   for(const at of [19.968,20.528]){
+     box(m,[x,.994,at],[.032,.146,.034],iron);
+     rod([x,.927,at],[-13.152,1.048,at],.008,brass);
+     rod([-13.22,1.056,at-.014],[-13.22,1.056,at+.014],.021,iron,24);
+     rod([-13.22,1.056,at],[x,1.056,at],.009,iron);
+     rod([x-.022,1.015,at],[x+.022,1.015,at],.008,brass,6);
+   }
+   tableLamp(x,z,y);
+   // Pressed amber tumbler. Carry the profile over a polished lip and
+   // back into the well. A separate meniscus catches the pane at the rim.
+   const ring=(h,r)=>Array.from({length:48},(_,i)=>{
+     const a=i*Math.PI/24;
+     return [x+r*Math.cos(a),y+h,glassZ+r*Math.sin(a)];
+   });
+   const rows=[[0,.031],[.002,.035],[.006,.036],[.014,.036],[.018,.035],
+     [.096,.039],[.141,.041],[.144,.0405],[.145,.039],[.144,.038],[.14,.0375],[.095,.0355]];
+   const rings=rows.map(row=>ring(...row)),start=m.p.length;
+   for(let i=1;i<rings.length;i++){
+     const a=rings[i-1],b=rings[i];
+     for(let j=0;j<a.length;j++){
+       const k=(j+1)%a.length;
+       const inside=i<9?[x,y+.07,glassZ]:[2*a[j][0]-x,y+.07,2*a[j][2]-glassZ];
+       quad(m,a[j],a[k],b[k],b[j],i<6?'#80401e':'#8d989a',-12,inside);
+     }
+   }
+   turn(start,1,glassZ,x);
+   const pool=ring(.0935,.032);
+   join(m,rings.at(-1),pool,'#854016',-9);
+   cap(m,pool,'#4f2410',-9,[x,y,glassZ]);
+   cap(m,rings[0],iron,0,[x,y+.01,glassZ]);
  }
  function boothTable(x,z){
    // Continuous oak grain over an eased edge with rounded plan corners.
@@ -735,7 +773,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
        m.p[i]=x-v;m.p[i+2]=z+u;m.n[i]=-m.n[i+2];m.n[i+2]=n;
      }
      nightRack();
-     tableLamp(-14.04,20.29,.780);
+     windowReturn();
      for(const cup of hearthBoothCups)mug(cup.x,.780,cup.z,cup.tone,cup.angle,true);
    }else{
      tableLamp(x+.48,z,.780);mug(x-.25,.780,z+.23,'#7c8176',1.78);mug(x-.48,.780,z-.23,'#9e9381',1.96);
@@ -776,18 +814,17 @@ function hearthBarFurnitureLight(room){
    const w=288,h=476,density=40,base=new Uint8Array(w*h).fill(255);
    const map={w,h,density,x0:-19.75-ox,z0:9.10-oz,base,pixels:new Uint8Array(base),revision:0};
    const stain=(x,z,rx,rz,opacity)=>shadeDeckFootprint(map,base,x-ox,z-oz,rx,rz,opacity);
-   stain(-14.04,20.29,.096,.091,.86);
-   // The dark contact under the rolled foot is tighter than the shadow
-   // cast away from the pane. The oil light pushes a shorter shadow to
-   // the outside of each cup. Let all three fall together on the oak.
+   const light=hearthWindowLight;
+   stain(light.x,light.z,.082,.081,.89);
+   stain(light.x,light.glassZ,.054,.057,.84);
+   for(const [z,,r] of hearthNightStock)stain(light.x,z,r*1.44,r*1.44,.82);
    for(const {x,z} of hearthBoothCups){
-     const side=Math.sign(z-20.29);
+     const side=Math.sign(z-light.z);
      stain(x,z,.093,.093,.91);
      stain(x-.05,z,.137,.083,.43);
      stain(x-.036,z+.063*side,.082,.133,.32);
      stain(x,z+side*.078,.041,.068,.49);
    }
-   stain(-14.096,20.29,.159,.093,.59);
    for(const z of [11.48,15.28]){
      stain(-13.86,z,.096,.091,.86);stain(-14.59,z+.23,.086,.086,.60);
      stain(-14.82,z-.23,.086,.086,.60);
@@ -847,7 +884,7 @@ function hearthBarFurnitureLight(room){
      const amount=actor.gripWeight??1;
      for(const d of [-.095,-.039,.012,.061]){
        const x=at[0]+d*Math.sin(angle),z=at[2]+d*Math.cos(angle);
-       shade(x,z,.079,.067,.44*amount);
+       shade(x,z,.079,.067,.44*amount*clamp(1-(at[1]-.805)*7,.33,1));
        if(actor.tableEdge)shade(x-.02,z,.094,.068,.17*amount);
      }
    }
@@ -882,7 +919,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const reachTable=arrivalEase(t,1.46,2.48);
  const cup=atBooth?hearthCupReach(t):null;
  const rook=atDoor?door:atBooth?V.mix(edge,booth,slide):moving;
- const barman=[-19.54,0,15.58],kade=[-13.56,0,19.90];
+ const barman=[-19.54,0,15.58],kade=[-13.56,0,19.874];
  const eyes=(p,height)=>V.add(p,[0,height,0]);
  // Let the cloth settle while Olin gives Rook the warning. The line
  // clock follows the recording, including after the bar walk finishes.
@@ -931,10 +968,12 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     wipeRoll:.009*(1-slow)*Math.cos(clock*1.24),
     jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
    {role:'kade',pos:kade,yaw:-1.37,coatWidth:1.10,neckLimit:.56,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
-    seatLean:-.16-.254*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:.005*Math.sin(clock*1.53),
-    tableEdge:-13.88,elbowAt:s=>[s>0?-13.86:-13.83,s>0?.86:.90,kade[2]+.38*s],chestTurn:.05,headTilt:.092,eyeLead:atBooth,
+    seatLean:-.16-.38*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:.005*Math.sin(clock*1.53),
+    tableEdge:-13.88,elbowAt:s=>[-13.966,.86,kade[2]+.39*s],chestTurn:.05,headTilt:.092,eyeLead:atBooth,
     lookFrom:atBooth?[-14.172,.81,20.014]:null,lookTravel:arrivalEase(t,.18,.97),eyeTravel:arrivalEase(t,0,.49),
-    look:atBooth?V.mix(eyes(rook,1.62-.385*sit),[-14.154,.822,20.875],wrist):[-17.72,1.50,19.88],palmYaw:s=>-Math.PI/2-s*.74,grips:s=>[s>0?-14.172:-14.212,.8049,kade[2]+s*.114]},
+    look:atBooth?V.mix(eyes(rook,1.62-.385*sit),[-14.154,.822,20.875],wrist):[-17.72,1.50,19.88],// Lay her right forearm along the wood. Rest the other hand
+    // across the cuff, fingers facing back toward Rook.
+    palmYaw:s=>s>0?-2.81:-.36,palmPitch:s=>s<0?-.37:0,grips:s=>s>0?[-14.063,.8049,kade[2]+.052]:[-14.13,.8475,kade[2]+.064]},
    {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,
     grips:s=>[-14.37-s*.15,.807,15.62]},
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},
@@ -964,7 +1003,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  camera.enclosedWorkroom=true;
  camera.boothLight=atBooth?1:crossing?arrivalEase(t,4.25,6.6):0;
  return {cast,camera,rag,place,age:clock,lamps:[atBooth?[-12.84,1.35,21.46,1.64]:[-18.44,3.03,15.27,1.12],atBooth?[-12.52,1.87,19.69,1.43]:[-14.01,2.97,19.55,1.37],
-  atCounter?[-18.59,1.94,16.22,.52]:[-14.04,.852,20.29,.36]]};
+  atCounter?[-18.59,1.94,16.22,.52]:[hearthWindowLight.x,hearthWindowLight.y+.072,hearthWindowLight.z,.36]]};
 }
 function syncHearthSpeech(view){
  const exchange=view.exchange;
