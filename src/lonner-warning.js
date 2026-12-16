@@ -212,6 +212,10 @@ function kadeIntervalOrders(){
 }
 
 function independentBrief(){
+ if(p?.slot==='register'&&!p.mission){
+  const next=valeDispatch();
+  return next?DisplayNames.text(valeNotes[p.chapter-1])+' '+next.hint:null;
+ }
  if(p&&presidentialRoom()==='brief')return flightLineBrief();
  if(p&&!p.mission&&evacuationRoom()==='offer')return evacuationBrief('offer');
  if(p&&!p.mission&&lairRoom()==='offer')return lairRoomBrief('offer');

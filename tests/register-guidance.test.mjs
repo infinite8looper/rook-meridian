@@ -28,3 +28,61 @@ test('each Second Register delivery names its berth and all forty steps have fli
  assert.ok(run("stages.filter(s=>s.kind==='dock').every(s=>DisplayNames.text(s.text).includes(DisplayNames.text(s.targetName)))"));
  assert.ok(run("stages.every(s=>registerHint(s).length>0)"));
 });
+
+test('the Vale case keeps evidence after reload without revealing the next chapter or changing other pilots',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('register');p.chapter=1;p.port='Manhattan';
+ spawnLocal();stationPage('concourse');save();startPilot('register');stationPage('concourse')`);
+ assert.match(run('ui.innerHTML'),/twenty-seven.*Open Dispatch.*Second Shift/);
+ run("openPage('log')");
+ assert.match(run('ui.innerHTML'),/Rook’s notes.*A Minute Missing.*twenty-seven/);
+ assert.doesNotMatch(run('ui.innerHTML'),/Nell|coffee stain|pencil|Baby/);
+ assert.equal(run("valeNotes.length"),run("Story.length"));
+ run("p.chapter=Story.length");
+ assert.match(run("valeLog()"),/619 people.*Earlier evidence.*twenty-seven/);
+ assert.equal(run("valeDispatch()"),undefined);
+ run("p=newPilot('classic');p.chapter=4");
+ assert.equal(run("valeLog()"),'');
+ assert.equal(run("valeDispatch()"),undefined);
+});
+
+test('the helm follows the selected assignment and rejects a stale beacon command',()=>{
+ const {run}=game({startFree:false});
+ run(`mountViewer=()=>{};renderPortVista=()=>{};showHome();doAction('campaigns');doAction('slot:register');doAction('skip');
+  const tap=()=>doAction(valeHelmControl().action);focusId=null;tap();const scan=valeHelmControl().action;tap()`);
+ assert.ok(run("target()===obj()&&flight.autoMode==='use'&&!valeHelmControl()"));
+ run("for(let i=0;i<600&&step().kind==='scan';i++)updateFlight(.05);focusId=null;doAction(scan)");
+ assert.ok(run("!target()&&valeHelmControl().key==='KeyR'"));
+ run("tap()");
+ assert.equal(run("target()?.kind"),'enemy');
+ run("hurt(obj(),9999);doAction(scan)");
+ assert.ok(run("valeHelmControl()?.key==='F3'&&!flight.auto"));
+ run("tap()");
+ assert.ok(run("flight.autoMode==='dock'&&!valeHelmControl()"));
+});
+
+test('each Vale chapter ending in space offers Dispatch or a radio briefing and respects manual routes',()=>{
+ const {run}=game();
+ const endings=[...run("Story.filter(d=>d.steps.at(-1).kind!=='dock').map(d=>d.number)")];
+ assert.deepEqual(endings,[4,6,9,11,12]);
+ for(const n of endings){
+  run(`p=newPilot('register');p.chapter=${n};p.system=Story[p.chapter-1].system;p.port=null;p.visited.push(p.system);
+    spawnLocal();enterFlight();routeEnd=null;focusId=null;`);
+  if(n===12){
+   assert.equal(run("valeBerth()"),undefined);
+   assert.match(run("independentBrief()"),/Accept by radio.*In Good Order/);
+   run("const radioOffer=valeHelmControl().action;routeEnd='New York';doAction(radioOffer)");
+   assert.ok(run("!p.mission&&!valeHelmControl()"));
+   run("routeEnd=null;doAction(radioOffer);doAction('skip');save();startPilot('register')");
+   assert.ok(run("p.chapter===12&&p.mission.index===12&&obj()?.destination&&chartedPath(p.system,p.mission.system).length>1"));
+   assert.equal(run("valeHelmControl().key"),'F3');
+   continue;
+  }
+  assert.match(run("independentBrief()"),/Dock at a port and open Dispatch/);
+  assert.equal(run("valeHelmControl()?.key"),'port','after chapter '+n);
+  run("doAction(valeHelmControl().action)");
+  assert.ok(run("dockingAllowed(target())&&valeHelmControl().key==='F3'"));
+  run("routeEnd='New York'");
+  assert.equal(run("valeHelmControl()"),undefined);
+ }
+});

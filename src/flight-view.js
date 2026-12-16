@@ -674,6 +674,35 @@ function resizeOverlay(cockpit=false){
 }
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
 function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip docking','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="pump-helm" class="smallBtn" hidden></button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
+function valeBerth(){
+ const berth=e=>e&&!e.dead&&!e.mission&&['station','planet'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&dockingAllowed(e);
+ return berth(target())?target():nearest(world.filter(berth));
+}
+function valeHelmControl(dispatch=valeDispatch()){
+ if(p?.slot!=='register'||mode!=='flight'||p.port||transit||warp||flight.sequence||flight.dockingWait)return;
+ const m=p.mission,st=step();
+ const control=(key,label,e)=>({key,label,id:e.id,action:'valehelm:'+key+'/'+p.chapter+'/'+(m?.step??'port')+'/'+e.id});
+ if(!m){
+  if(!dispatch||routeEnd||flight.auto!=null||flight.localCourse)return;
+  const e=dispatch.berth;
+  if(!e)return {key:'radio',label:'Accept by radio',action:'valehelm:radio/'+p.chapter+'/'+p.system};
+  return target()===e?control('F3','Dock for Dispatch',e):control('port','Select '+DisplayNames.text(e.name),e);
+ }
+ if(m.source!=='story'||!st)return;
+ const e=obj(),off=m.system!==p.system;
+ if(!e||e.dead||e.tractor)return;
+ if(!off&&st.kind==='kill'){
+  if(target()?.kind!=='enemy')return control('KeyR','Select hostile',e);
+  return;
+ }
+ const order=off?['F3','Cross to '+DisplayNames.text(e.destination)]:{
+  scan:['KeyE','Scan target'],salvage:['KeyE','Recover cargo'],escort:['F4','Join formation'],dock:['F3','Dock at '+DisplayNames.text(e.name)]
+ }[st.kind];
+ if(!order||off&&!e.destination)return;
+ if(target()!==e)return control('KeyN','Select '+DisplayNames.text(e.name),e);
+ if(flight.auto===e.id&&flight.autoMode===({F3:'dock',KeyE:'use',F4:'formation'})[order[0]])return;
+ return control(order[0],order[1],e);
+}
 function registerHint(st){
  const following=flight.auto!=null&&flight.auto===objectiveId;
  switch(st.kind){
@@ -698,7 +727,9 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  $('#missiles').textContent=(U.secondaries[p.secondary]?U.secondaries[p.secondary].name+' × '+p.missiles:'No launcher fitted')+'  /  BOTS '+p.bots+'  BAT '+p.bats;
  let text=off?'Reach '+p.mission.system:st?st.text:routeEnd?'Navigate to '+routeEnd:'Independent flight';
  let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.patrol?patrolHint(st):st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?wardBrief():st.kind==='incident'?isarHint():st.kind==='kill'?'R selects a hostile · hold fire to engage':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?(p.mission.courierCourse&&!p.mission.n?'Cross the starting gate to start the clock':'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds'):st.kind==='escort'?'E joins formation · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'E engages docking autopilot';
- if(!off&&st&&p.slot==='register'&&p.mission.source==='story')hint=registerHint(st)||hint;
+ if(st&&p.slot==='register'&&p.mission.source==='story')hint=off?'Objective (N) → Cross the marked gate (F3)':registerHint(st)||hint;
+ const dispatch=!routeEnd&&!flight.localCourse&&valeDispatch();
+ if(dispatch){text=dispatch.title;hint=dispatch.hint}
  if(!p.mission&&(p.ashbyCourse||p.departureCourse||p.quillCourse&&routeEnd==='Cambridge'||p.wagerCourse&&routeEnd==='Dublin'||p.krellCourse&&routeEnd==='Leeds'||p.yardCourse&&routeEnd==='New Tokyo'||!routeEnd&&flight.autoMode!=='formation')){
   const orders=ashbyIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders()||ondaIntervalOrders()||kesselIntervalOrders();if(orders)[text,hint]=orders;
  }
@@ -774,6 +805,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');
  const control=escort?.control||
+  (p.slot==='register'&&valeHelmControl(dispatch))||
   (!p.mission&&p.yardCourse&&text===hasumiIntervalOrders()?.[0]&&slateHelmControl())||
   (!off&&st?.kind==='wagerRace'&&wagerControl())||
   (!off&&st?.krell&&krellFlightGuide()?.control)||

@@ -125,7 +125,7 @@ function campaignPage(){let parts=[['classic','The Hollow Choir','Haven Seven co
 function assignmentText(){
  const st=step();
  if(p.slot==='register'&&p.mission?.source==='story'&&st){
-   const next=p.port?'Launch to resume the assignment.':p.system!==p.mission.system?'Follow the marked route to '+p.mission.system+'.':registerHint(st);
+   const next=p.port?'Launch to resume the assignment.':p.system!==p.mission.system?'Follow the marked route to '+p.mission.system+' (N → F3).':registerHint(st);
    return currentDef().brief+' '+st.text+' '+next;
  }
  if(st?.fieldHandoff&&surveyDeskReady())return surveyDeliveryBrief();
@@ -686,7 +686,38 @@ function recorderPage(){
  const foot=(recorderOffset?button('Newer calls','commnew','act'):'')+(entries.length>recorderOffset+limit?button('Older calls','commold','act'):'');
  shell('Pilot log','Radio recordings',(recorderOffset?'':wickRecordings())+'<div class="cards">'+rows+'</div>',foot);
 }
-function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',letterLog()+longhandLog()+ternLog()+couplingLog()+driftWatchLog()+registerLog()+worksLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+freightStatement()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+ivoryLog()+clockLog()+chalkLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(p.recruitment?'No ship assigned':ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(p.recruitment?'After Haven Seven':d?.title||'Independent flight')+'</h3><p>'+esc(p.recruitment?hearthBrief():d?assignmentText():independentBrief()||'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
+// Derive the evidence from completed chapters. Older pilots keep their
+// notes even after the last fifty flight history entries have rolled off.
+const valeNotes=[
+ 'Vale called the morning after his death notice. A whole minute was missing from the beacon. Kade heard another engine behind his. Vale counted twenty-seven.',
+ 'We got Second Shift through with her crew. Ada says someone paid for the salvage rights before the first shot. She used to repair claims buoys. She wants the pieces.',
+ 'One stamp for twenty-eight ships. The underwriter sold them together six hours before they left port. I want to see the auction sheet.',
+ 'Lot seven includes the launch Vale’s niece sailed on. Yarrow asked where he sent it. He said Leeds, then admitted he’d lied on the form.',
+ 'Families rode for half fare as spare pumps. No names in the public book. Vale says the night shift kept a second register in pencil. Ask Ena Senda.',
+ 'Ena found the loose plate on the infirmary launch in a gate recording. Vale asked her to play it again. The launch made the crossing under its own power.',
+ 'The convoy went into quarantine. Customs got coordinates. Nobody sent a medical team.',
+ 'Four crossbars on a pair of sevens. Vale recognized his niece Nell’s handwriting. She signed the transfer herself and got everyone out ahead of the cutters.',
+ 'The coffee stain repeats on every order. Yarrow guaranteed the freight. If those ships stay missing, the auction covers her bond.',
+ 'We put the archive on the weather channel. Families called in. Then we heard Nell herself. The launch is short of drinking water.',
+ 'The condenser is running. Vale offered a tow home. The reply from the refuge was two words. “Bring cups.”',
+ 'All twenty-eight ships made the crossing in two columns. Kade put her own name down to answer for their entry.',
+ 'Twenty-eight hulls and 619 people on the register at last. The newest passenger is down as “Baby”. Vale still owes me that drink.'
+];
+function valeDispatch(){
+ if(p?.slot!=='register'||p.mission||!p.chapter)return;
+ const next=Story[p.chapter];
+ if(!next)return;
+ const berth=p.port?null:valeBerth();
+ const where=p.port?'Open Dispatch':berth?'Dock at a port and open Dispatch':'No known berth available. Accept by radio';
+ return {berth,title:next.title,hint:where+' → '+next.title+' · '+DisplayNames.text(next.system)+'.'};
+}
+function valeLog(){
+ if(p?.slot!=='register'||!p.chapter)return '';
+ const notes=valeNotes.slice(0,p.chapter).map((note,i)=>'<h3>'+esc(Story[i].title)+'</h3><p>'+esc(DisplayNames.text(note))+'</p>').reverse();
+ return '<article class="card section"><span class="eyebrow">The Second Register · Rook’s notes</span>'+notes[0]+
+  (notes.length>1?'<details><summary>Earlier evidence</summary>'+notes.slice(1).join('')+'</details>':'')+'</article>';
+}
+function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',letterLog()+longhandLog()+ternLog()+couplingLog()+driftWatchLog()+registerLog()+worksLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+freightStatement()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+ivoryLog()+clockLog()+chalkLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(p.recruitment?'No ship assigned':ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(p.recruitment?'After Haven Seven':d?.title||'Independent flight')+'</h3><p>'+esc(p.recruitment?hearthBrief():d?assignmentText():independentBrief()||'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+valeLog()+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
 function spireLossPage(s){
@@ -817,6 +848,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='serpenthelm'){serpentHelm(k);return}
+ if(a==='valehelm'){
+  const control=valeHelmControl();
+  if(control?.action!==action)return;
+  if(control.key==='radio')startMission('story',p.chapter);
+  else if(control.key==='port')focusId=control.id;
+  else keyFlight(control.key,{});
+  return;
+ }
  if(a==='surveyhelm'){
   const control=surveyHelmControl();
   if(control?.action!==action)return;
