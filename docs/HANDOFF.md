@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Window bench and admissions cart
+
+**One room for feedback.** [Hearth at the window](http://127.0.0.1:8942/carrier-732/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. [Before](http://127.0.0.1:8942/carrier-726/review-hearth.html?start=askkade). See [process and outstanding differences](HUMAN-ANIMATION-RESEARCH.md#window-bench-and-admissions-cart). 8f4f43be passed 186 focused checks. Firefox showed the revised conversation and close-up, then the revised admissions framing and the cart clear of the bench. HTTP comparison verified 87995628ff8fdf20. Keep these review pages available. No wider rollout until feedback.
+
+**Continue campaign work.** Main 3cb435a8 passed 710 checks and was pushed. Check the latest merge and the actual Pages fingerprint separately. The [137 starts](http://127.0.0.1:8942/carrier-726/review-campaign.html?start=ochre) use that evacuation build. Resume the same pilot inside the outer wall operation as documented below. Preserve the unresolved voice and scene work.
+
 ## December 16 · Runway to the sphere
 
 **Review.** 26d8e923 passed 172 focused checks. [137 campaign starts](http://127.0.0.1:8942/carrier-726/review-campaign.html?start=restocked) restored in the game harness. [Evacuation route, limits and controls](CAMPAIGN-CONTINUITY.md#amber-flight-to-the-ochre-moon). HTTP comparison verified the game bundle dfa7c870646dddab, review files and art. Keep [Hearth](http://127.0.0.1:8942/carrier-726/review-hearth.html?start=askkade) as the single visual sample. Evaluate props, background and the people together. See the previous entry. Wider art decisions await Jeremy’s review.
