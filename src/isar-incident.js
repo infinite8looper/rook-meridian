@@ -14,7 +14,7 @@ const isarControlCalls={
   bridge:['Ward','The bridge is gone. Rook, take the ships crossing our bow!'],
   relief:['Waystation patrol','Patrol on station. We have your wing on scope, Ward.'],
   corridor:['Waystation Nine','Scope is clear. Recovery flight, you have the corridor. Check both pieces of the hull.'],
-  sweep:['Recovery cutter','No pod lights on the bridge section. Sweeping aft now.'],
+  sweep:['Recovery cutter','No sign of escape pods near the bridge. Checking the stern now.'],
   debris:['Recovery cutter','We have debris and an open carrier. Nobody answering. We’ll keep looking.'],
   depot:['Ward','Nothing else we can do here. Take the marked lane from Manhattan to Fort Bush. Our convoy is waiting at the other end.'],
   reset:['Flight control','Wing leader lost. Rendezvous checkpoint restored.'],
@@ -37,7 +37,7 @@ function isarCall(key){
 function isarArrivalKey(at){return 'arrival'+(at===17?18:at)}
 const isarChannelLines={...isarControlCalls,...Object.fromEntries(
  isarTrafficCalls.map(([at,speaker,line])=>[isarArrivalKey(at),[speaker,line]]))};
-const isarCaptionSeconds={bridge:3.7,relief:3.5,corridor:5.6,sweep:4,debris:5.6,depot:8};
+const isarCaptionSeconds={bridge:3.7,relief:3.5,corridor:5.6,sweep:5.44,debris:5.6,depot:8};
 for(let i=0;i<isarTrafficCalls.length;i++){
  const at=isarTrafficCalls[i][0],next=isarTrafficCalls[i+1]?.[0]??46;
  isarCaptionSeconds[isarArrivalKey(at)]=next-at-.65;

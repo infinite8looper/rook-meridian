@@ -46039,10 +46039,10 @@
     "scene": "isar-flight"
   },
   {
-    "key": "Recovery cutter\nNo pod lights on the bridge section. Sweeping aft now.",
-    "line": "No pod lights on the bridge section. Sweeping aft now.",
+    "key": "Recovery cutter\nNo sign of escape pods near the bridge. Checking the stern now.",
+    "line": "No sign of escape pods near the bridge. Checking the stern now.",
     "speaker": "Recovery cutter",
-    "text": "No pod lights on the bridge section. Sweeping aft now.",
+    "text": "No sign of escape pods near the bridge. Checking the stern now.",
     "profile": {
       "names": [
         "Moira"
