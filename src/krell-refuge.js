@@ -236,6 +236,28 @@ const krellRooms={
 };
 function waitingForHasumi(){return p.slot==='classic'&&p.chapter===7&&p.metHasumi&&belowDispatchRank(14)}
 function atKrellOffer(){return p.slot==='classic'&&p.chapter===6&&!p.mission&&p.system==='Leeds'&&p.port==='Leeds'}
+function hasumiIntervalOrders(){
+ if(p?.slot!=='classic'||p.chapter!==7||p.mission||!p.metHasumi)return;
+ const work=currentStoryWork();
+ if(!work?.earned){
+  const legacy=Number.isFinite(p.hasumiWorth)?Math.min(rankThresholds[13],p.hasumiWorth+14000):rankThresholds[13];
+  const left=(work?.target??legacy)-pilotWorth();
+  if(left>0&&(work?.target!=null||p.rank<14))return ['Earn '+num(left)+' cr more in net worth for rank 14.',
+   'Hasumi is tracing the museum case. Take a contract at Dispatch, trade or sell salvage.'];
+ }
+ const title=p.yardDeferred?'Onda is holding your place.':'Meet Kade at Slate Landing in Hoshin.';
+ if(p.port==='Shinagawa Station'&&p.system==='New Tokyo')return [title,slateOfferBrief()];
+ if(flight?.sequence?.kind==='dock'&&flight.sequence.port?.name==='Shinagawa Station')return [title,'Landing at Slate Landing. Take the stairs below arrivals.'];
+ const plotted=p.yardCourse&&(!routeEnd||routeEnd==='New Tokyo');
+ if(p.port)return [title,plotted?'Launch to follow the marked course.':'Dispatch → Plot a course to Slate Landing'];
+ if(!plotted)return [title,p.yardCalled?'Dock and plot the route from Dispatch.':'Listen for Kade’s call.'];
+ if(transit)return [title,transit.lane?'Stay coupled to the exit relay.':'Wait for the crossing to finish.'];
+ const e=slateRouteObjective();
+ if(!e)return [title,'Dock and plot the route from Dispatch.'];
+ if(e.kind==='lane'&&laneOffline(e))return [title,'Relay offline. Wait for the lane to reopen.'];
+ if(flight.auto===e.id&&flight.autoMode==='dock')return [title,'Docking autopilot engaged.'];
+ return [title,'Objective (N) → Dock (F3) at '+(e.kind==='lane'?'the marked relay.':e.name==='Shinagawa Station'?'Slate Landing.':'the marked crossing.')];
+}
 function krellIntervalOrders(){
  if(p?.slot!=='classic'||p.chapter!==6||p.mission||!p.quillReturned)return;
  if(atKrellOffer()){
@@ -292,6 +314,22 @@ function krellDepartureBrief(st){
  if(st.expedition==='fleetRun'){
   if(p.port)return (p.krellWire==='ink'?'Anja sent Senet’s reading.':'Anja sent word about the photograph.')+' Launch to meet Krell’s people at the edge of the field.';
   return krellOrders().join(' ');
+ }
+ if(st.expedition==='coastRun'||st.expedition==='coastLane'){
+  if(p.port)return 'Launch with Kade to reach Hasumi at Azure Coast.';
+  return krellOrders().join(' ');
+ }
+ if(st.krellRoom==='ferry'){
+  if(krellRoom()){
+   if(lastPortTab!=='krell')return 'Concourse → Meet Lord Hasumi in the ferry bar. Ask him to trace the Meridian Folio.';
+   const line=p.mission.krellLine||0;
+   if(line>=4)return 'Return to the port. Hasumi needs time to reach his contact.';
+   if(line>=3)return 'The museum case and register page are missing. Find out who else can help.';
+   return 'Stay with Kade. Hasumi knew her father and may know where the Folio went.';
+  }
+  if(p.port)return 'Launch and return to Azure Coast to meet Hasumi.';
+  if(mode==='approach'||flight?.autoMode==='dock'&&getE(flight.auto)?.name===st.targetName)return 'Landing at Azure Coast. Meet Hasumi in the ferry bar.';
+  return 'The harbour watch cleared both ships. Objective (N) → Dock (F3) at Azure Coast to meet Hasumi.';
  }
  if(st.expedition==='relayRun'&&!p.port)return krellOrders().join(' ');
  if(st.krellRoom==='farewell'&&krellRoom())return krellFarewellBrief();
@@ -901,10 +939,10 @@ function krellCasualty(e){
 // several transmissions before the pilot hears the reason for the change.
 function krellFlightGuide(){
  const leg=expeditionLeg();
- if(!['greyRun','iceRun','relayRun','fleetRun','refugeRun'].includes(leg)||p.port||p.mission.system!==p.system)return;
+ if(!['greyRun','iceRun','relayRun','fleetRun','refugeRun','coastRun','coastLane'].includes(leg)||p.port||p.mission.system!==p.system)return;
  const s=expeditionState(),{phase,examinerFlight:exam,exchangeFlight:exchange,driftBlockade:watch,cedarFlight:cedar}=s;
  const field=s.fieldDeparture;
- if(!exam&&!exchange&&!watch&&!cedar&&!s.hollowFlight&&!s.verdantApproach&&!field)return;
+ if(!exam&&!exchange&&!watch&&!cedar&&!s.hollowFlight&&!s.verdantApproach&&!field&&!s.coastGuide&&!s.azureFlight)return;
  const e=krellObjective(),auto=e&&flight.auto===e.id&&flight.autoMode;
  const order=(title,hint,key,label)=>{
   const guide={title,hint};
@@ -923,6 +961,33 @@ function krellFlightGuide(){
   if(auto==='dock')return order('Joining the lane to '+place+'.','Autopilot is lining up with the relay.');
   return order('Take the lane to '+place+'.','Objective (N) → Dock (F3) at the relay.','F3','Join lane');
  };
+ if(s.coastGuide){
+  const r=s.coastGuide;
+  if(transit)return order('Crossing to Azure Coast.','Kade is following you through.');
+  if(!r.course)return order('Stay with Shear One.','Wait for his bearing to the Azure Coast hole.');
+  if(r.waiting)return order('Jump queued.',r.turning?'Shear is turning home. Hold for Kade’s clearance.':'Hold at the pilot light for Shear and Kade.');
+  const clear=phase==='open';
+  if(auto==='dock')return order('Approaching the Azure Coast hole.',clear?'You go first. Kade will follow.':r.turning?'Shear is heading home. Wait for Kade.':'Autopilot will hold for clearance.');
+  return order(clear?'Take the Azure Coast hole.':'Fly to the Azure Coast hole.',
+    clear?'Objective (N) → Dock (F3). Kade will follow.':'Objective (N) → Dock (F3) to queue the jump.','F3',clear?'Jump to Azure Coast':'Queue jump');
+ }
+ if(s.azureFlight){
+  const r=s.azureFlight;
+  if(!r.course)return order('Stay with Kade.','Wait for the ferry frequency.');
+  if(s.route<2){
+   const change=s.route===1;
+   if(transit?.lane)return order(change?'Ride the harbour line to Azure Coast.':'Ride the factory line to Willow Landing.',
+     change?'Watch for the orbital ring at the end of the line.':'Change for Azure Coast at the next stop.');
+   const relay=change?'harbour':'factory';
+   if(laneOffline(e))return order('Relay offline.','Wait for the '+relay+' line to reopen.');
+   if(auto==='dock')return order('Joining the '+relay+' line.',change?'Next stop · Azure Coast.':'Change at Willow Landing.');
+   return order(change?'Change lanes at Willow Landing.':'Join the factory lane at the marked relay.',
+    'Objective (N) → Dock (F3) for '+(change?'Azure Coast.':'Willow Landing.'),'F3','Join '+relay+' line');
+  }
+  if(r.waiting)return order('Landing queued.','Hold at the orbital ring for Kade’s clearance.');
+  if(auto==='dock')return order('Approaching the orbital ring.',r.harbour?'Stand by for the harbour watch.':'Kade will call the harbour watch.');
+  return order('Land at Azure Coast.','Objective (N) → Dock (F3) at the orbital ring.','F3','Request landing');
+ }
  if(s.verdantApproach){
   const v=s.verdantApproach;
   if(!v.marked)return order('Stay with Shear One.','Wait for his bearing through the belt.');
@@ -993,13 +1058,5 @@ function krellOrders(){
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
  fleetRun:{start:'Lead the convoy into the Juniper methane field.',clearing:'Cross open space to Shear’s contact fix.',fleet:'Defeat the Directorate fleet with Shear wing.',rally:'Regroup at the survey fix.',open:'Jump to Drift-23.'},
  relayRun:{start:'Escort the transports to Juniper Hollow.'},refugeRun:{start:'Follow Shear to Verdant Gate.'},coastRun:{start:'Fly with Shear One.',open:'Take the Azure Coast hole.'},coastLane:{start:'Take the approach lane to Azure Coast.'}};
- if(s.azureFlight){
-  const r=s.azureFlight;
-  if(!r.course)return ['Stay with Kade.','Listen for the ferry frequency.'];
-  if(transit?.lane&&s.route<2)return [s.route?'Ride the harbour line to Azure Coast.':'Ride the factory line to Willow Landing.',s.route?'Watch for the orbital ring at the end of the line.':'Kade is on the ferry frequency.'];
-  if(s.route<2)return [s.route?'Change lanes at Willow Landing.':'Join the factory lane at the marked relay.',s.route?'Take the eastbound line toward Azure Coast.':'Approach the relay from the Drift-23 hole.'];
-  return [r.harbour?'Request the capital’s orbital ring.':'Fly to the orbital landing ring.','Kade will call the harbour watch.'];
- }
- if(s.coastGuide)return [s.phase==='open'?'Take the Azure Coast hole.':s.coastGuide.course?'Fly to the Azure Coast hole.':'Join Shear One outside the colony.',s.coastGuide.turning?'Shear is returning to Verdant Gate.':'Kade and Shear are on your wing.'];
  return [orders[leg][s.phase],['pit','fleet','blockade','agents','rearguard'].includes(s.phase)?expeditionHostiles().filter(a=>a.cloak<.95).length+' hostile contacts · keep the transports safe':e?.name||'Stay in formation'];
 }

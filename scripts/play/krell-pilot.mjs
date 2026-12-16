@@ -117,3 +117,33 @@ export async function rehearseShear(run,visit,wire='ink',question='debt'){
  run(`doAction('krell:'+ ${JSON.stringify(question)});for(let i=0;i<6;i++)doAction('krell:next');resume()`);
  await visit('folio');
 }
+
+// Keep flying the pilot who has just left the chart room. No new pilot
+// or simulated travel. The final invitation alone uses supplied earnings.
+export async function rehearseCoast(run,visit){
+ run(`doAction('launch');for(let i=0;i<1200&&mode==='station'&&flight.portRequest;i++)updatePortDeparture(.1);
+ finishApproach();
+ const coastState=()=>expeditionState(),coastNow=()=>coastState().coastGuide||coastState().azureFlight;
+ advanceUntil(()=>coastNow()?.course,55);resume()`);
+ await visit('pilotlight');
+ run("tapHelm();tapHelm();advanceUntil(()=>coastNow()?.waiting||!!transit,150)");
+ await visit('shearhold');
+ run("resume();advanceUntil(()=>!!transit,90);advanceUntil(()=>false,.7);resume()");
+ await visit('tidehole');
+ run("advanceUntil(()=>coastState().azureFlight?.course,80)");
+ await visit('factoryline');
+ for(const [ride,exit] of [['vesperride','willowchange'],['harbourride','coastring']]){
+  run("tapHelm();tapHelm();advanceUntil(()=>!!transit,235);advanceUntil(()=>false,.7);resume()");
+  await visit(ride);
+  run("advanceUntil(()=>!transit,90)");
+  await visit(exit);
+ }
+ run("tapHelm();tapHelm();advanceUntil(()=>coastNow()?.waiting,260)");
+ await visit('harbourhold');
+ run("resume();advanceUntil(()=>false,170);if(mode==='approach')finishApproach()");
+ await visit('ferrybar');
+ run("doAction('dock:krell');for(let i=0;i<5;i++)doAction('krell:next');resume()");
+ await visit('tracingcase');
+ run("p.credits+=p.storyWork.target-pilotWorth();pilotRank();resume()");
+ await visit('noodlemail');
+}

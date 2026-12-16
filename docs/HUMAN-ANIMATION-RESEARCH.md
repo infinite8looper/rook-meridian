@@ -137,6 +137,14 @@ Keep observations for each iteration. An early shader used a reserved GLSL ident
 
 Still compare Rook’s jacket and hair, patrons near the entrance, lamp bands, the shuttle hull and the blank back wall with the painting. Check clearances during the walk as well as at the endpoint. No approval yet for the scene or broader adoption.
 
+### Inspect objects in the live shot
+
+Run the [local rehearsal](../CONTRIBUTING.md#rehearse-an-opening-or-workshop-scene) and open `review-hearth.html`. The left pane loads a fresh game. Hide the interface after entering the bar and restore it to move. The painting has six framing options. The lens and blocking differ from the game, so compare silhouettes, relative size, light direction and contact one object at a time. Check the same detail in motion before suggesting a fix.
+
+The Firefox booth comparison exposed three problems. The opaque lamp bands compete with the speaker. Kade’s shoulder reads as stacked plates and the upright neck and torso do little to suggest weight on the table. The view through the arch frames a broad blank shutter and the cut-off nose of a shuttle. For the next pass, trace the lamp frame and diffusion, check which forearm carries weight and block the exterior sightline from both seats before adding detail. Repeat with the dialogue visible. The panel can cover a hand or a mug even when the prop is well placed.
+
+At the counter, select **Lamp and glass**. The cage reads clearly but its flat yellow fill loses the white core, amber edges and local reflections of the painting. The bottles appear spaced for display. The broad cloudy streak on the counter looks painted on. Check what moves when the camera approaches, then isolate direct light, glass response and the varnish in separate comparisons. Keep the green tile and taps visible between groups of near and far bottles. Inspect the join between Olin’s fingers and wrist against the white towel as well as the dark wood.
+
 ### Next comparison after feedback on Olin
 
 * **Hands.** The minimum across an entire palm can pass if just one finger touches the table. Record the signed distance of each fingertip pad, thumb, heel and knuckle to the counter and the moving towel. Mark the pads intended to carry pressure separately from those that should clear the surface. Compare their trajectories at the two stroke reversals. [ContactOpt](https://openaccess.thecvf.com/content/CVPR2021/papers/Grady_ContactOpt_Optimizing_Contact_To_Improve_Grasps_CVPR_2021_paper.pdf) provides an example of fitting a pose to a contact pattern. Use the existing CC0 hand and original poses.

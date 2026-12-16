@@ -699,8 +699,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  let text=off?'Reach '+p.mission.system:st?st.text:routeEnd?'Navigate to '+routeEnd:'Independent flight';
  let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.patrol?patrolHint(st):st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?wardBrief():st.kind==='incident'?isarHint():st.kind==='kill'?'R selects a hostile · hold fire to engage':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?(p.mission.courierCourse&&!p.mission.n?'Cross the starting gate to start the clock':'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds'):st.kind==='escort'?'E joins formation · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'E engages docking autopilot';
  if(!off&&st&&p.slot==='register'&&p.mission.source==='story')hint=registerHint(st)||hint;
- if(!p.mission&&(p.ashbyCourse||p.departureCourse||p.quillCourse&&routeEnd==='Cambridge'||p.wagerCourse&&routeEnd==='Dublin'||p.krellCourse&&routeEnd==='Leeds'||!routeEnd&&flight.autoMode!=='formation')){
-  const orders=ashbyIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders();if(orders)[text,hint]=orders;
+ if(!p.mission&&(p.ashbyCourse||p.departureCourse||p.quillCourse&&routeEnd==='Cambridge'||p.wagerCourse&&routeEnd==='Dublin'||p.krellCourse&&routeEnd==='Leeds'||p.yardCourse&&routeEnd==='New Tokyo'||!routeEnd&&flight.autoMode!=='formation')){
+  const orders=ashbyIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders();if(orders)[text,hint]=orders;
  }
  if(!p.mission&&!routeEnd&&flight.autoMode==='formation'){
   const orders=asterFormationOrders()||campusOrders()||longhandOrders();if(orders)[text,hint]=orders;
@@ -773,6 +773,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');
  const control=escort?.control||
+  (!p.mission&&p.yardCourse&&text===hasumiIntervalOrders()?.[0]&&slateHelmControl())||
   (!off&&st?.kind==='wagerRace'&&wagerControl())||
   (!off&&st?.krell&&krellFlightGuide()?.control)||
   (!off&&st?.bellFlight&&bellConvoyGuide()?.control)||

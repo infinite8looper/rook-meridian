@@ -165,6 +165,7 @@ function assignmentText(){
   const brief=krellDepartureBrief(st);
   if(brief)return brief;
  }
+ if(st?.briefing==='yard'&&yardRoom()==='offer')return slateOfferBrief();
  if(st?.briefing==='ashby')return ashbyBrief();
  if(st&&p.mission.source==='story'&&p.slot==='classic'&&p.mission.index===1&&p.system===p.mission.system){
   if(p.port){
@@ -755,6 +756,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='clock'){clockAction(k);return}
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
+ if(a==='slatehelm'){slateHelm(k);return}
  if(a==='krellhelm'){krellHelm(k);return}
  if(a==='convoyhelm'){bellConvoyHelm(k);return}
  if(a==='minehelm'){bellMineHelm(k);return}

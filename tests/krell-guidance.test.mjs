@@ -137,3 +137,73 @@ test('Verdant Gate keeps the first berth and both debrief questions clear across
   assert.match(run('brief()'),/both keys.*Launch.*Hasumi/);
  }
 });
+
+test('the outbound pilot can queue the crossing and change ferry lines from the HUD',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Tau-23',port:null,chapter:6,mission:{source:'story',step:9,index:6,n:0,system:'Tau-23',krellRevision:3}});
+ spawnLocal();enterFlight();const departure=expeditionState(),escort=departure.coastGuide;`);
+ assert.ok(run("helmButton().hidden&&brief().includes('Shear One')"));
+ run("escort.heard.push('coastLead');updateCoastDeparture(departure);clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Queue jump');
+ run("const queueJump=helmButton().dataset.action;tapHelm()");
+ assert.ok(run("flight.auto===krellPortal().id&&brief().includes('Approaching')"));
+ run("flight.pos=krellPortal().pos.slice();holdExpedition(krellPortal());doAction(queueJump)");
+ assert.ok(run("helmButton().hidden&&brief().includes('Jump queued')"));
+ run(`p=newPilot('classic');Object.assign(p,{system:'Kyushu',port:null,chapter:6,mission:{source:'story',step:10,index:6,n:0,system:'Kyushu',krellRevision:3}});
+ spawnLocal(false,{e:{kind:'hole'},previous:'Tau-23',axis:[0,0,1]});enterFlight();
+ const ferry=expeditionState();ferry.azureFlight.heard.push('azureArrival');updateAzureFlight(ferry);`);
+ for(const label of ['Join factory line','Join harbour line']){
+  run('clearFlightTarget();tapHelm()');
+  assert.equal(run('helmButton().textContent'),label);
+  run('tapHelm()');
+  assert.ok(run("flight.auto===azureEntry(ferry).id&&flight.autoMode==='dock'"));
+  run('manualFlight();exitKrellLane(azureEntry(ferry))');
+ }
+ run("ferry.azureFlight.tides=true;clearFlightTarget();tapHelm()");
+ assert.equal(run('helmButton().textContent'),'Request landing');
+ run("tapHelm();flight.pos=berthFrame(krellPort()).exit.slice();holdAzureBerth(ferry,krellPort())");
+ assert.ok(run("brief().includes('Landing queued')&&helmButton().hidden"));
+});
+
+test('the Folio lead survives the ferry meeting, earnings and the invitation to Slate Landing',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Kyushu',port:'Kyushu',chapter:6,rank:12,mission:{source:'story',step:11,index:6,n:0,system:'Kyushu',krellRevision:3}});
+ spawnLocal();stationPage('concourse');`);
+ assert.match(run('brief()'),/Concourse.*Hasumi.*Folio/);
+ run("doAction('dock:krell');for(let i=0;i<3;i++)doAction('krell:next')");
+ assert.match(run('brief()'),/museum case and register/);
+ run("doAction('krell:next');doAction('krell:next');resume()");
+ assert.match(run("brief()"),/36,?000 cr more.*rank 14.*Hasumi/);
+ run('p.credits+=1200;resume()');
+ assert.match(run("brief()"),/34,?800 cr more/);
+ run("p.credits+=p.storyWork.target-pilotWorth();pilotRank();resume()");
+ assert.match(run("brief()"),/Dispatch.*Plot a course to Slate Landing/);
+ run("doAction('acceptstory');resume()");
+ assert.match(run("brief()"),/Launch to follow/);
+ run('delete p.storyWork;p.rank=13;p.credits=0;p.hasumiWorth=pilotWorth()');
+ assert.match(run("brief()"),/14,?000 cr more/);
+});
+
+test('Slate Landing controls follow the current relay and remember Onda’s offer',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{system:'New Tokyo',chapter:7,rank:14,port:null,metHasumi:true,yardCourse:true,yardRoute:['Kyushu','New Tokyo'],yardLaneLegs:{}});
+ spawnLocal(false,{e:{kind:'gate'},previous:'Kyushu',axis:[1,0,0]});enterFlight();clearFlightTarget();tapHelm()`);
+ assert.equal(run('helmButton().textContent'),'Join lane');
+ run('const oldRelay=helmButton().dataset.action;tapHelm()');
+ assert.ok(run('flight.auto===yardApproachLane().id'));
+ run('manualFlight();exitYardApproach(yardApproachLane());doAction(oldRelay)');
+ assert.ok(run('!flight.auto&&oldRelay!==helmButton().dataset.action'));
+ run("p.port='Shinagawa Station';stationPage('concourse')");
+ assert.match(run('brief()'),/Join Kade/);
+ run("doAction('dock:yard');for(let i=0;i<5;i++)doAction('yard:next')");
+ assert.match(run('brief()'),/gate pass/);
+ run("doAction('yard:turn')");
+ assert.match(run('brief()'),/six pencil marks/);
+ run("for(let i=0;i<3;i++)doAction('yard:next')");
+ assert.match(run('brief()'),/Warn.*roll/);
+ run("doAction('yard:roll');doAction('yard:next');doAction('yard:next');doAction('yard:later');resume()");
+ assert.ok(run('p.ondaMarks&&p.yardPromise==="roll"&&p.yardDeferred'));
+ assert.match(run("brief()"),/holding your place/);
+ run("doAction('dock:yard');doAction('yard:next');doAction('yard:next');doAction('yard:sign')");
+ assert.match(run('brief()'),/Return to the port after the toast/);
+});
