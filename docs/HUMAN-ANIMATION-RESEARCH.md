@@ -123,6 +123,12 @@ For an interactive comparison, use [the quick bar rehearsal](../CONTRIBUTING.md#
 
 For review, capture `hearth-first-bar-visit` with the normal preview command. At 2 seconds watch the counter wipe. At 12 seconds follow Rook between the booths. At 20 seconds inspect the approach to the seat, weight transfer and hands arriving on the table. At 28 seconds watch Kade's reply. At 34 seconds Rook looks through the window and at 36 seconds returns to her. Keep this review open for Jeremy, including the hair silhouette, skin at the jaw hinge, sleeve bulk and contact with the tabletop.
 
+### Contact through a whole wipe
+
+Run `node scripts/play/counter-contact.mjs --check` or use `--json` for the individual frames. Sample the two hand transforms at 12 Hz for the first 12 seconds, including the pause. Test each pad, the heel and the whole underside against the actual moving towel triangles or the oak. A single point near zero can mask the other four fingers floating. Before fitting, the ring fingers cleared their surfaces by 10.9 and 11.7 mm. With two fitted poses and wrist roll the four long fingers clear the cloth by 0.1–1.4 mm and the oak by 0.2–1.3 mm. Deepest sampled overlap is 0.4 mm at the thumb on cloth and 0.3 mm on wood. The rolled wrist shifts pressure. There is no soft tissue or fabric simulation.
+
+Compare the wide approach and the settled shot at [the counter](http://127.0.0.1:8942/carrier-olin-d/review-starts.html?start=nightdesk). The wrist seam is still sharp and the fingers move together. Check collar and shoulders, repetition on the shelves, empty wall area and the relationship between lamp light and local shadows before applying this treatment elsewhere.
+
 ### Next comparison after feedback on Olin
 
 * **Hands.** The minimum across an entire palm can pass if just one finger touches the table. Record the signed distance of each fingertip pad, thumb, heel and knuckle to the counter and the moving towel. Mark the pads intended to carry pressure separately from those that should clear the surface. Compare their trajectories at the two stroke reversals. [ContactOpt](https://openaccess.thecvf.com/content/CVPR2021/papers/Grady_ContactOpt_Optimizing_Contact_To_Improve_Grasps_CVPR_2021_paper.pdf) provides an example of fitting a pose to a contact pattern. Use the existing CC0 hand and original poses.

@@ -542,6 +542,9 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     lookFrom:speaking?(changeLook?[-18.88,1.09,15.15]:eyes(kade,1.25)):null,
     lookTravel:1-beat(0),eyeTravel:1-beat(.11),eyeLead:speaking,
     shoulderRise:.004*Math.sin(clock*1.61)-.009*slow,headTilt:.031*slow,chestTurn:-.064*beat(0)+.032*Math.sin(clock*1.24)*(1-slow),
+    // Shift pressure from thumb to little finger as the wipe reverses.
+    // The working wrist settles when Olin stops to deliver the warning.
+    wipeRoll:.009*(1-slow)*Math.cos(clock*1.24),
     jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
    {role:'kade',pos:kade,yaw:-2.82,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
     look:atBooth?eyes(rook,1.22):[-4.2,1.14,21.72],grips:s=>[kade[0]-s*.19,.807,19.87]},

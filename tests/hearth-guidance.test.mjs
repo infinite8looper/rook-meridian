@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {game} from '../scripts/play/seed-chapter.mjs';
+
+test('Olin keeps each finger on its support as he wipes and pauses',()=>{
+ const script=fileURLToPath(new URL('../scripts/play/counter-contact.mjs',import.meta.url));
+ execFileSync(process.execPath,[script,'--check']);
+});
 
 function open(storage){
  const {run,context,updateFlightHud}=game({storage,startFree:false});
