@@ -49,6 +49,39 @@ const departureTalk={
     ['Elias Rook','All right. I’ll be on your wing.']
   ]
 };
+function departureBrief(){
+ if(!atDeparturePad())return p.port?'Launch to meet Kade on the Hearth apron.':'Meet Kade on the Hearth apron. Objective (N) → Dock (F3).';
+ const s=p.mission.departure;
+ if(!s)return 'Meet Kade beside your ship on the Hearth landing apron.';
+ const action=s.onApron?'':'Concourse → Return to the ship. ';
+ const last=s.line===departureDialogue(s).length-1;
+ switch(s.room){
+  case 'ledger':
+   return (s.line>0?'The casualty roll says Greyfin went down five years ago. You flew with Strider yesterday. ':'Kade has a casualty report for you. ')+action+
+    (last?'Read Kade’s flight plan.':'Read the report with Kade.');
+  case 'reoffer':return 'Kade still needs a witness who flew with Greyfin. '+action+'Review her flight plan.';
+  case 'offer':return 'Trace Greyfin to her last berth in Sunward. '+action+
+   (s.message?'Tune the rescue cradle or go back to the flight plan.':'Sign the flight plan or decline and return later. The 7,000 cr is a proposed fee.');
+  case 'decline':return 'Kade is holding the plan for you. '+action+'Finish the conversation to take independent work.';
+  case 'accepted':return 'You agreed to trace Greyfin. '+action+'Collect your copy of the plan from Kade.';
+  case 'witness':
+   if(!s.line)return 'Kade is getting her flight bag. '+action+'Wait by the ship.';
+   return 'Kez Marr survived Haven Seven. '+action+(last&&!s.question?'Ask how he found you or who wanted the stone.':'Hear his account before leaving.');
+  case 'officer':return action+(last?'Stow Kez’s stone and return to the ship.':'Stay by the ladder and follow the exchange with the patrol officer.');
+ }
+}
+function escapeBrief(){
+ if(p.port){
+  const clue=p.havenStone?.evidence==='ticket'?'You have half the buyer’s tailor ticket. ':
+   p.havenStone?.evidence==='ladder'?'Another survivor identified your ship by a bent ladder rung. ':'';
+  return clue+'Kez is dead and the officer had orders to take you too. The search for Greyfin has to wait. Launch with Kade to take the stone to a scientist in the badlands.';
+ }
+ const s=p.mission.escapeFlight;
+ const reason=s?.phase==='launch'?'Take Kez’s stone to the scientist in the badlands. ':
+  s?.phase==='siege'?'The warrant closed Juniper. Kade is trying to get help at the academy ring. ':
+  s?.phase==='rescue'?'Strider answered despite the warrant. The academy ring stays closed while the Resolute blocks it. ':'';
+ return reason+escapeOrders().join(' ');
+}
 function atDeparturePad(){return step()?.briefing==='departure'&&p.port==='Manhattan'&&p.system==='New York'}
 function departureIntervalOrders(){
  if(p?.slot!=='classic'||p.chapter!==3||p.mission)return null;

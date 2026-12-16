@@ -23,7 +23,9 @@ def main():
     parser.add_argument('--missing-only', action='store_true', help='Record only lines without an installed clip')
     parser.add_argument('--scene', help='Limit the session to lines tagged with this scene in the catalog')
     parser.add_argument('--catalog', type=Path, default=ROOT/'assets'/'voice-catalog.json')
-    parser.add_argument('--references', type=Path, default=ROOT/'docs'/'voice-auditions')
+    reference = parser.add_mutually_exclusive_group()
+    reference.add_argument('--references', type=Path, default=ROOT/'docs'/'voice-auditions')
+    reference.add_argument('--installed-reference', metavar='CLIP', help='Use an installed synthetic audition for the same character, e.g. 4a6fc88d1b93cf9d0632.mp3')
     parser.add_argument('--output', type=Path, default=ROOT/'voice-production'/'qwen-recordings')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
@@ -32,6 +34,18 @@ def main():
     if args.scene_cast and (not args.scene or args.line):
         parser.error('--scene-cast requires --scene and cannot be used with --line')
     records = json.loads(args.catalog.read_text())
+    installed = None
+    if args.installed_reference:
+        if args.scene_cast:
+            parser.error('--installed-reference requires a single speaker')
+        name = args.installed_reference
+        source = next((row for row in records if hashlib.sha256(row['key'].encode()).hexdigest()[:20]+'.mp3' == name), None)
+        recipe = json.loads((ROOT/'assets'/'voice-takes.json').read_text()).get(name,{})
+        if not source or recipe.get('engine')!='qwen3-tts' or 'VoiceDesign' not in recipe.get('model',''):
+            parser.error('Expected a catalogued synthetic VoiceDesign clip')
+        if recipe.get('speaker')!=source['profile']['id'] or recipe.get('text')!=source['text']:
+            parser.error('The installed audition no longer matches the catalog')
+        installed = source
     if not args.scene_cast:
         identity = next((r['profile']['id'] for r in records if args.speaker in (r['speaker'],r['profile']['id'])),None)
         records = [r for r in records if r['profile']['id']==identity]
@@ -48,10 +62,14 @@ def main():
         identity = r['profile']['id'];slug = identity.lower().replace(' ','-')
         if identity in references:
             continue
-        meta = json.loads((args.references/(slug+'.json')).read_text())
-        audio = args.references/(slug+'.mp3')
-        if meta['record']['profile']['id']!=identity: raise ValueError('Reference identity mismatch')
-        references[identity] = (audio,meta['record']['text'],hashlib.sha256(audio.read_bytes()).hexdigest())
+        if installed:
+            ref = installed
+            audio = ROOT/'assets'/'voices'/args.installed_reference
+        else:
+            ref = json.loads((args.references/(slug+'.json')).read_text())['record']
+            audio = args.references/(slug+'.mp3')
+        if ref['profile']['id']!=identity: raise ValueError('Reference identity mismatch')
+        references[identity] = (audio,ref['text'],hashlib.sha256(audio.read_bytes()).hexdigest())
     if args.dry_run:
         print(json.dumps([{'key':r['key'],'speaker':r['profile']['id'],'text':r['text'],'reference_sha256':references[r['profile']['id']][2]} for r in records],indent=2));return
     import mlx.core as mx

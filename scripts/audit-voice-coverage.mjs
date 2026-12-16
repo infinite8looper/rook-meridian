@@ -56,8 +56,45 @@ function opening(){
  }
  return trace(spoken);
 }
-const intro=opening();
+// Run the receiver at flight cadence. The accelerated campaign driver can
+// reach the next step before every transmission has had time to play.
+function firstFlight(){
+ const spoken=[];
+ const {run}=game({startFree:false,spoken});
+ run(`mountViewer=()=>{};renderPortVista=()=>{};showHome();
+   doAction('campaigns');doAction('slot:classic');doAction('skip');if(mode==='cine')doAction('skip');
+   doAction('hearth:skip');doAction('hearth:lonner');doAction('dock:outfit');
+   doAction('hearth:skip');doAction('hearth:next');doAction('hearth:accept');`);
+ spoken.length=0;
+ run(`doAction('launch');finishApproach();missionTarget();pilotCommand('goto');
+   for(let i=0;i<800&&!p.mission.meeting?.met;i++)updateFlight(.05);
+   pilotCommand('wing');
+   for(let i=0;i<700&&step()?.kind==='meet';i++)updateFlight(.05);
+   if(step()?.kind!=='incident')throw Error('First flight did not reach the cruiser');
+   if(p.mission.isar.phase==='approach'){
+    missionTarget();pilotCommand('goto');
+    for(let i=0;i<1500&&p.mission.isar.phase==='approach';i++)updateFlight(.05);
+   }
+   // Isolate the recovery handoff from combat difficulty and exercise
+   // the race between the patrol and corridor calls on a quick clear.
+   for(let i=0;i<2400&&p.mission.isar.phase!=='lane';i++){
+    if(p.mission.isar.phase==='combat')for(const ship of world.filter(e=>e.isarFoe&&!e.dead))hurt(ship,1e6);
+    updateRadio(.05);updateIsarIncident(.05);
+   }
+   if(p.mission.isar.phase!=='lane')throw Error('First flight did not reach the depot lane');
+   for(let i=0;i<300&&p.mission.isar.channel?.calls.length;i++){updateRadio(.05);updateIsarIncident(.05)}
+   if(p.mission.isar.channel?.calls.length)throw Error('First flight radio stalled');`);
+ const expected=JSON.parse(run(`JSON.stringify([
+   ...['greeting','reception','escort'].map(k=>isarControlCalls[k]),
+   ...isarTrafficCalls.map(([,speaker,line])=>[speaker,line]),
+   ...['bridge','relief','corridor','sweep','debris','depot'].map(k=>isarControlCalls[k])
+ ])`));
+ const calls=new Set(spoken.map(row=>key(row.line,row.speaker)));
+ const skipped=expected.filter(([speaker,line])=>!calls.has(key(line,speaker)));
+ return {...trace(spoken.map(row=>({...row,chapter:1}))),skipped};
+}
+const intro=opening(),flight=firstFlight();
 const traces=process.argv.slice(2).map(file=>({file,...trace(read(file).lines)}));
 console.log(JSON.stringify({catalog:catalog.length,mapped:Object.keys(clips).length,missing,broken,
- openingThroughLoan:intro,traces,unlisted:[...unlisted.values()],pending:[...pending.values()]},null,2));
-if(broken.length||intro.silent||intro.uncatalogued)process.exitCode=1;
+ openingThroughLoan:intro,firstFlightThroughRecovery:flight,traces,unlisted:[...unlisted.values()],pending:[...pending.values()]},null,2));
+if(broken.length||intro.silent||intro.uncatalogued||flight.skipped.length)process.exitCode=1;

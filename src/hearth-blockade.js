@@ -664,13 +664,13 @@ function escapeOrders(){
   const pilot=a.flank?'Five':'Four';
   return [a.open?'Couple to the Cresset lane.':'Cross the academy approach with Kade.',a.flank<2?'Optional · stay near Larch '+pilot+' and draw patrol fire.':'The covering flight has broken contact.'];
  }
- if(phase==='launch')return ['Depart Hearth with Kade.','Head for the Juniper trade lane.'];
- if(phase==='siege')return ['Survive the naval cordon.','The Resolute is blocking the academy ring.'];
+ if(phase==='launch')return ['Approach Juniper with Kade.',s.pursuit?'Warrant issued · Stay with Kade and listen for a diversion.':'Objective (N) → Go To (F2) · Listen for Kade’s call.'];
+ if(phase==='siege')return ['Survive the naval cordon.','The Resolute blocks the academy ring · Stay near Kade until help arrives.'];
  if((phase==='rescue'||phase==='academy')&&s.boats?.some(b=>!b.aboard))
   return [phase==='academy'?'Escape through the academy lane.':'Break the blockade with Strider.',lifeboatReceiver()?
    'Lifeboats · Shift + N or Controls → Nav · tractor within 1.5 km.':'Optional · tractor the drifting lifeboats within 1.5 km.'];
  if(phase==='rescue')return ['Break the blockade with Strider.','Attack the Resolute or draw fighters away from the cruisers.'];
- if(phase==='academy')return ['Escape through the academy lane.','Dock with the marked ring. Ward and Kade will follow.'];
+ if(phase==='academy')return ['Escape through the academy lane.',transit?.lane?'Stay coupled. Ward and Kade will follow.':'Objective (N) → Dock (F3) with the marked ring.'];
  if(phase==='relay')return ['Take the Cresset trade lane.','Cover the flank ships or run for the old relay.'];
  const fix=p.cressetSurvey&&beckfordApproach[s.approachFix||0];
  return ['Lead Kade into the badlands.',fix?'Fly to '+fix[0]+' on the Beckford approach.':'Fly to Beckford on the quiet side of the relay.'];

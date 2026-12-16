@@ -142,6 +142,8 @@ function assignmentText(){
   const brief=researchBrief(st);
   if(brief)return brief;
  }
+ if(st?.briefing==='departure')return departureBrief();
+ if(st?.escapeFlight&&p.system===p.mission.system)return escapeBrief();
  if(st?.briefing==='ashby')return ashbyBrief();
  if(st&&p.mission.source==='story'&&p.slot==='classic'&&p.mission.index===1&&p.system===p.mission.system){
   if(p.port){

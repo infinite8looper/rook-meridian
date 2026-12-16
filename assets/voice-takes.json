@@ -35552,5 +35552,36 @@
     "reference_sha256": "c9460170cfb101806c8b995f01c8264c60895faced665187cc58702fee26a117",
     "reference_text": "Lane coupling confirmed. Maintain formation.",
     "device": "cpu"
+  },
+  "19797f28416514333280.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 427392808,
+    "speaker": "Elias Rook",
+    "text": "That little shuttle under her keel. Is that the admiral?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "device": "cpu"
+  },
+  "4a6fc88d1b93cf9d0632.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 3433031492,
+    "device": "cpu",
+    "speaker": "Isar",
+    "direction": "A veteran female officer, low clear contralto, precise British English. Formal, brisk and unhurried. Emphasize inner berth. Address a familiar station controller over a clean intercom.",
+    "text": "Waystation Nine, our passenger is due at the summit. Request the inner berth for transfer."
+  },
+  "bd51cc07769602aa53cf.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 1989489812,
+    "device": "cpu",
+    "speaker": "Waystation Nine",
+    "direction": "Male, mid thirties, clear North American English with a slight Canadian lift. Bright midrange and dry, clipped air traffic phrasing. Stress six and clear. Calm and conversational.",
+    "text": "Berth six is yours. Escort ships, keep the freight corridor clear."
   }
 }

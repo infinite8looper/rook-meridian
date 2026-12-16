@@ -69,6 +69,16 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** One simulation started at Milo’s arrival, filed the permit, declined and resumed the offer, flew the lane, joined Alder, queued both berths, chose the duty reply and flew with Greyfin into the defense. Both groups of opponents were removed at contact to isolate progression. The flight used accelerated landing transitions. It does not establish difficulty or visual quality. [Regression tests](../tests/research-guidance.test.mjs) cover an interrupted lane, loss of Iona, payment, scan receipts, a queued berth through reload, Strider’s table, station armor and the rank threshold. The two post-combat review starts use separate fixtures.
 
+## Hearth casualty report and escape
+
+| Moment | What changes | Action and verification |
+| --- | --- | --- |
+| Casualty roll → private plan | The roll lists Greyfin as lost five years ago. Rook spoke with Strider yesterday. Rook remembers either his civilian frequency or the signature on Strider’s orders. | Read the plan to trace the cruiser from Copper Reach. A proposed fee of 7,000 cr is distinct from the rank requirement already met. Declining leaves the contract slot free. Return to Kade by the ship. |
+| Kez → officer | Kez was on the rescue boat. The stone was hidden in his coat. Asking about the buyer yields half a tailor’s ticket. Asking how he found Rook yields the bent ladder rung. | After a detour use Concourse → Return to the ship. Stow the stone after the confrontation. The pilot log retains the chosen clue and explains why the trip to Sunward has to wait. |
+| Warrant → diversion | Kade knows someone in the badlands who can examine the stone. The Navy closes Juniper and the Resolute blocks the academy ring. | Go To the Juniper approach with Kade. The ring refuses coupling. Stay with her until Strider answers. Check which reply from the canteen he remembers. |
+
+**Checks.** Both Strider replies reached the diversion through a postponed plan and a save after Kez’s question. A separate flight continued to Strider’s relief. The paired review starts begin with the civilian frequency. The second uses the deferred route back to Kade with Milo alive. A full escape and comparison at Beckford remain to be reviewed.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

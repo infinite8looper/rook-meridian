@@ -151,6 +151,17 @@ try{
     sunwardFlight:{shortcut:true,phase:'report',age:0,line:0,poses:{},lost:[],paid:[],calls:[],visitedCanteenPort:true}};
    spawnLocal();stationPage('concourse')`);
  await capture(captain,'stridertable','Copper Reach · Meet Strider','Kade challenged the patrol before you fired. Hear Strider’s offer, try both answers and find his flagship.',"atCaptainTable()&&assignmentText().includes('Meet the cruiser captain')");
+ const apron=rehearsal();
+ apron(`p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,port:'Manhattan',system:'New York',
+  striderReply:'freedom',sunwardWitness:'saved'});
+  spawnLocal();startMission('story',3)`);
+ await capture(apron,'greyfinroll','Hearth · The casualty roll','You flew alongside Greyfin and kept your civilian frequency. Read Kade’s report. Try declining the plan, leaving and coming back.',"atDeparturePad()&&p.mission.departure.room==='ledger'&&p.striderReply==='freedom'");
+ apron(`const followApron=when=>{for(let i=0;i<18&&!when();i++)departureAction('next')};
+  const lastLine=()=>p.mission.departure.line===departureDialogue(p.mission.departure).length-1;
+  followApron(lastLine);departureAction('review');departureAction('later');followApron(()=>!p.mission);
+  doAction('acceptstory');followApron(lastLine);departureAction('review');departureAction('join');
+  followApron(()=>p.mission.departure.room==='witness');followApron(lastLine);`);
+ await capture(apron,'kezladder','Hearth · The man at the ladder','Choose what to ask Kez. Return to the Concourse, check what changed in the log and follow the first diversion.',"atDeparturePad()&&p.mission.departure.room==='witness'&&assignmentText().includes('Ask how he found you')");
  const vale=rehearsal();
  vale("doAction('campaigns');doAction('slot:register');doAction('skip')");
  await capture(vale,'valeclock','The Second Register · A Minute Missing','Resume. On Nav choose Objective, then Interact.',"mode==='flight'&&step().kind==='scan'&&initialPortDisplay()==='orders'",['pause']);
