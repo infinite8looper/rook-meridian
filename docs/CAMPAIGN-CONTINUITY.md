@@ -60,6 +60,20 @@ These are resumed simulation legs with scripted flight inputs, the earlier work 
 
 **Checks.** A simulation followed the 5,200 cr interval, a reload one credit short, Kade’s course, the landing apron, the bartender and the job-board detour. A separate branch activated the link, flew through the appeal, relayed the permit and docked with the resulting record. The [review starts](BROWSER-QA.md#opening-first-orders-and-service-door) deliberately skip the intervening travel. Keep the Rell and Willow decisions separate in the review.
 
+### From the receipt to Lonner on earned credits
+
+Follow the camera lead pilot in the [38 temporary starts](http://127.0.0.1:8942/carrier-761/review-ashby.html?start=receipt). The first interval before Ashby was supplied. The second was flown on the existing pilot, in separate simulation runs with no credit edits.
+
+| Checkpoint | Next action | Observed result |
+| --- | --- | --- |
+| [Receipt](http://127.0.0.1:8942/carrier-761/review-ashby.html?start=receipt) | Buy repairs, three nanobots, three batteries and four rounds. | 20,346 cr became 18,754 cr. The hull and projector cost 292 cr. Supplies retain inventory value. The 5,200 cr gap became 5,492 cr. |
+| [Loading tender](http://127.0.0.1:8942/carrier-761/review-ashby.html?start=tender) | Hail inside 700 m. Wait for the clamps, then tractor just the marked case. Follow the Sunward gate course and dock. Read the relay within 520 m. | The weighbill stayed outside until the tow completed. The counterfoil matched Fenn’s original. |
+| [Receiving desk](http://127.0.0.1:8942/carrier-761/review-ashby.html?start=payroll) | Open Dispatch, call Fenn, then file the matching code. | 2,800 cr paid. After a reload, 2,692 cr remained to earn. |
+| [Deep-field echoes](http://127.0.0.1:8942/carrier-761/review-ashby.html?start=firstpost) | Take the North, Deep and Rim bearings. Scan the missing buoy at the intersection. Return to Pale Reach and file the weather archive. | 3,350 cr paid. The account held 24,904 cr and the pilot was worth 27,098 cr against a target of 26,440 cr. |
+| [Return leg](http://127.0.0.1:8942/carrier-761/review-ashby.html?start=returngate) | Route and dock at each mark. Docking clears the leg. The landing apron is first at Hearth. | Reached [Lonner](http://127.0.0.1:8942/carrier-761/review-ashby.html?start=lonner) with 100 hull and 24,904 cr. |
+
+The same launch save took 351.90 simulation seconds using Objective and Dock and 223.05 using known lanes, in 50 ms steps up to the final landing sequence. Manual flight, the choice of witness and which receipt to file remain with the pilot. Repeat on desktop and phone with live graphics and radio. Check the perceived wait on each leg and whether an unfamiliar pilot finds the gate request.
+
 ## Research convoy and return to Copper Reach
 
 | Moment | What Rook knows | Action and recovery |

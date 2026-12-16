@@ -128,6 +128,7 @@ function assignmentText(){
    const next=p.port?'Launch to resume the assignment.':p.system!==p.mission.system?'Follow the marked route to '+p.mission.system+' (N → F3).':registerHint(st);
    return currentDef().brief+' '+st.text+' '+next;
  }
+ if(st&&p.mission.courier&&!p.mission.def.chairPayroll)return courierBrief(st);
  if(st?.fieldHandoff&&surveyDeskReady())return surveyDeliveryBrief();
  if(!p.port&&st&&p.system===p.mission.system){
   if(st.kind==='fieldSurvey')return surveyOrders().join(' ');
@@ -919,6 +920,18 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   else if(control.key==='radio')startMission('story',p.chapter);
   else if(control.key==='port')focusId=control.id;
   else keyFlight(control.key,{});
+  return;
+ }
+ if(a==='kadereturn'){
+  if(kadeReturnControl()?.action===action)plotLocalCourse(obj(),true);
+  return;
+ }
+ if(a==='courierhelm'){
+  const control=courierHelmControl();
+  if(control?.action!==action)return;
+  if(control.key==='course')plotLocalCourse(obj());
+  else if(control.key==='nav')setConsolePage('Nav');
+  else keyFlight(control.key,{shiftKey:control.key==='KeyB'});
   return;
  }
  if(a==='surveyhelm'){

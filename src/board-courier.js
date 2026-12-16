@@ -276,11 +276,85 @@ function courierDeskAction(action){
  }else if(s.variant===0?action!==s.counterfoil:action!=='sign'){notify('Counterfoil mismatch · check the entry from the freight relay');return}
  log(courierJobs[s.variant].recipient+' signed for '+courierJobs[s.variant].item+' · seal '+s.seal);progressStage();
 }
+// Keep the same objective as Nav across a lane transfer. Approaching
+// and requesting clearance are separate decisions on a bonded run.
+function courierHelmControl(){
+ const m=p?.mission,s=m?.courier,st=step(),e=obj();
+ if(!s||!st||!e||e.dead||e.tractor||m.def?.chairPayroll||mode!=='flight'||p.port||
+    flight.sequence||warp||transit||flight.gateQueued||flight.dockingWait)return;
+ const control=(key,label,contact=e)=>({key,label,action:['courierhelm:'+key,s.seal,m.step,contact.id].join('/')});
+ const select=name=>target()!==e?control('KeyN','Select '+name):undefined;
+ const approach=(name,label)=>select(name)||(flight.auto!==e.id?control('F2',label):undefined);
+ const enRoute=flight.localCourse?.destination===e.id;
+ const plot=label=>!enRoute&&flight.auto!==e.id&&contractCourseTarget()===e&&chartContactVisible(e)?control('course',label):undefined;
+ if(m.system!==p.system||st.courierReceipt){
+  if(!e.destination&&!(st.courierReceipt&&hasFixedBerth(e)))return;
+  if((enRoute&&flight.localCourse.nextLane)||(flight.auto===e.id&&flight.autoMode==='dock'))return;
+  const name=DisplayNames.text(e.name);
+  if(dist(flight.pos,navigationPoint(e))>2400)return plot('Plot course to '+name);
+  return select(name)||control('F3','Dock at '+name);
+ }
+ if(st.kind==='courierLoad'){
+  if(!s.release&&e.courierRole==='loader'){
+   if(dist(flight.pos,e.pos)>700)return approach('loading tender','Close to 700 m');
+   return select('loading tender')||control('KeyP','Hail loading tender');
+  }
+  if(!e.courierPacket||courierPickupBlock(e))return;
+  if(!inTractorRange(e))return approach('case','Approach case');
+  return select('case')||control('KeyB','Tractor sealed case');
+ }
+ if(st.kind!=='courierCheck')return;
+ if(!s.onStation)return plot('Plot courier course');
+ if(s.variant===0&&e.courierRelay){
+  if(dist(flight.pos,e.pos)>520)return approach('freight relay','Close to 520 m');
+  return select('freight relay')||control('KeyO','Read counterfoil');
+ }
+ if(s.variant===1&&e.courierRole==='medical'){
+  if(flight.auto===e.id&&flight.autoMode==='formation')return;
+  return select('medical launch')||control('F4','Join medical launch');
+ }
+ // The pilot decides who gets the seal. Never select a witness or
+ // transmit on their behalf, even after hearing the correct phrase.
+ if(s.variant===2){
+  const ship=target();
+  if(ship?.courierRole?.startsWith('witness')){
+   const heard=s.heard[Number(ship.courierRole.slice(-1))];
+   if(dist(flight.pos,ship.pos)>(heard?500:700)){
+    if(flight.auto!==ship.id)return control('F2','Close with '+ship.name,ship);
+    return;
+   }
+   if(!heard)return control('KeyP','Hail '+ship.name,ship);
+   if(s.heard[0]&&s.heard[1]){
+    if(flight.consolePage!=='Nav')return control('nav','Review seal in Nav',ship);
+    return;
+   }
+  }
+  return control('KeyL','Open launch contacts');
+ }
+}
+
+function courierBrief(st){
+ const s=p.mission.courier,job=courierJobs[s.variant];
+ if(courierDeskReady()){
+  const sign=s.variant===0?'File the matching counterfoil '+s.counterfoil+'.':'Sign for the '+job.item.toLowerCase()+'.';
+  return 'Open Dispatch → '+(s.called?sign:'Call '+job.recipient+' for a countersignature.');
+ }
+ if(p.system!==p.mission.system)return (s.aboard?job.item+' aboard. ':'Return to the loading tender. ')+(p.port?'Launch. ':'')+
+  'Plot the marked gate course, then Dock (F3) to continue to '+DisplayNames.text(p.mission.system)+'.';
+ if(p.port)return 'Launch to resume the delivery. '+DisplayNames.text(st.text);
+ return DisplayNames.text(courierOrders().join(' '));
+}
+
 function courierOrders(){
  const m=p.mission,s=m.courier,st=step();
  if(!s)return [st.text,'Dispatch · bonded courier service'];
- if(st.kind==='courierLoad')return [st.text,s.release?'Select the case and use Tractor target':'Select Objective, approach the tender and hail within 700 m'];
- if(st.courierReceipt)return [st.text,courierCover(s)+' · receiving desk at Dispatch'];
- if(!s.onStation)return [st.text,'Controls → Nav → Plot courier course'];
+ if(st.kind==='courierLoad'){
+  if(!s.release)return [st.text,'Approach the tender (N → F2) · Hail (P) within 700 m'];
+  const e=obj();
+  if(e?.tractor)return [st.text,'Tractor attached · Stay in range until the case is aboard'];
+  return [st.text,(e&&courierPickupBlock(e))||'Select the case (N) · Tractor target (Shift+B)'];
+ }
+ if(st.courierReceipt)return [st.text,courierCover(s)+' · Dock (F3), then open Dispatch'];
+ if(!s.onStation)return [st.text,flight.localCourse&&flight.localCourse.destination===obj()?.id?'Following courier course':'Controls → Nav → Plot courier course'];
  return [st.text,['Scan the marked relay within 520 m','Join the medical launch in Formation · '+s.lock.toFixed(1)+' / 4 s',courierCover(s)+' · select each registry launch in Contacts, hail, then transmit via Nav'][s.variant]];
 }

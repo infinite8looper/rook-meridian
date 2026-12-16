@@ -161,6 +161,21 @@ test('Sunward interception restores surviving ships and resolves through trackin
  `);assert.ok(run("freightModel==='Freighter'&&moved&&restored&&tracked&&p.sunwardWitness==='silence'&&step().targetName==='California Minor'"));
 });
 
+test('Kade’s return button routes the marked leg and leaves manual courses alone',()=>{
+ const run=game(true);
+ run(`AudioDeck.unlock=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,system:'California',
+  port:'Willard Research Station',rank:5,concordClearance:true,storyWork:{chapter:2,target:1,earned:true}});
+  spawnLocal();plotKadeMeeting();launch();finishApproach();
+  const control=()=>kadeReturnControl(),gateButton=control().action;
+  doAction(gateButton);doAction(gateButton)`);
+ // Undiscovered lanes leave a new pilot on a direct docking approach.
+ assert.ok(run("!control()&&(flight.localCourse?flight.localCourse.requestDock&&flight.localCourse.destination===obj().id:flight.autoMode==='dock'&&flight.auto===obj().id)"));
+ run("arrive('New York');enterFlight();doAction(gateButton)");
+ assert.ok(run("!flight.localCourse&&obj().name==='Manhattan'&&control().label.includes('Hearth')"));
+ run("const home=control().action;routeEnd='Colorado';doAction(home)");
+ assert.ok(run('!flight.localCourse&&!control()'));
+});
+
 test('the Slate Reach handoff explains the next 5,200 cr, Kade’s call and the conversations at Hearth',()=>{
  const run=game(true);
  run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{chapter:2,port:'Battleship Platte',ashbyQuestion:'windows'});
