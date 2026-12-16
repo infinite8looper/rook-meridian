@@ -864,11 +864,13 @@ test('the bartender and seated patrons rest their open hands on the cloth and ta
     const parts={};renderer.mesh=(key,build,pos,scale,basis)=>{parts[key]={pos,basis,scale,build}};
     arrivalActor(actor,time);
     for(const side of [-1,1]){
-     const palm=parts[(actor.role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side];
+     const gripping=side===1&&actor.cup;
+     const palm=parts[gripping?'booth cup grip':(actor.role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side];
      const arm=parts['arrival forearm '+actor.role+side+(actor.barCollar&&side===1?' rolled':'')];
      if(actor.tableEdge)alignment=Math.min(alignment,-V.dot(arm.basis[1],palm.basis[2]));
      seam=Math.max(seam,dist(palm.pos,mountToWorld([0,-.241,0],arm.pos,arm.basis,arm.scale)));
      const floor=actor.role==='bartender'?(side===1?1.088:1.081):.780;
+     if(gripping)continue; // The rolled grip is checked against the full strap in hearth-guidance.
      const points=palm.build().p;let lowest=Infinity;
      for(let j=0;j<points.length;j+=3)lowest=Math.min(lowest,mountToWorld(points.slice(j,j+3),palm.pos,palm.basis,palm.scale)[1]);
      clearance=Math.min(clearance,lowest-floor);high=Math.max(high,lowest-floor);
