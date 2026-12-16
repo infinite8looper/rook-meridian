@@ -864,7 +864,7 @@ test('the bartender and seated patrons rest their open hands on the cloth and ta
     const parts={};renderer.mesh=(key,build,pos,scale,basis)=>{parts[key]={pos,basis,scale}};
     arrivalActor(actor,time);
     for(const [i,side] of [-1,1].entries()){
-     const palm=parts['resting hand '+side],arm=parts['arrival forearm '+actor.role+side];
+     const palm=parts[(actor.role==='bartender'?'Marr hand ':'resting hand ')+side],arm=parts['arrival forearm '+actor.role+side];
      seam=Math.max(seam,dist(palm.pos,mountToWorld([0,-.241,0],arm.pos,arm.basis,arm.scale)));
      const floor=actor.role==='bartender'?(side===1?1.088:1.081):.780;
      const points=palms[i].p;let lowest=Infinity;

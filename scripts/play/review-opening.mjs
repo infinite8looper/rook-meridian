@@ -11,6 +11,8 @@ import {rehearseKrell,rehearseCedar} from './krell-pilot.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
 const site=process.argv[2];
+const justBar=process.argv[3]==='--bar';
+if(process.argv.length>4||process.argv[3]&&!justBar)throw Error('Expected a build directory and optional --bar');
 if(!site)throw Error('Supply the path to a disposable game build');
 const temporary=await mkdtemp(join(tmpdir(),'rook-rehearsal-'));
 const starts=[];
@@ -33,12 +35,13 @@ async function capture(run,id,title,note,expected,action=[]){
  starts.push({file,id,title,note,action});
 }
 
-try{
+async function preparePilots(){
  const run=rehearsal();
  run("doAction('campaigns');doAction('slot:classic');doAction('skip');if(mode==='cine')doAction('skip')");
  await capture(run,'nightdesk','Hearth · The night desk','Visit Equipment early. Return to the counter and check the pilot log.',"p.recruitment.barPlace==='entrance'");
  run("doAction('hearth:skip')");
  await capture(run,'askkade','Hearth · Ask Kade','Choose either question. Listen through Kade’s answer and watch the harbour.',"p.recruitment.barPlace==='booth'&&!p.hearthConcern");
+ if(justBar)return;
  run("doAction('hearth:lonner');doAction('dock:outfit');doAction('hearth:skip');doAction('hearth:next');doAction('dock:bar')");
  await capture(run,'openoffer','Hearth · The open offer','You asked about Lonner, heard the terms and left the bay. Check your ship in the log, find the job again and see what changes once you sign.',"p.recruitment.room==='bar'&&hearthBrief().includes('still open')");
  run("doAction('dock:outfit');doAction('hearth:accept')");
@@ -345,6 +348,10 @@ try{
   privatewire:['Juniper Hollow · A private line','What can you tell Krell without giving names? Try each answer and check the battery receipt.',"krellRoom()==='relay'&&p.mission.krellLine===2",['dock:krell']]
  };
  await rehearseCedar(wager,id=>capture(wager,id,...iceStops[id]));
+}
+
+try{
+ await preparePilots();
  await reviewStarts(site,starts);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{

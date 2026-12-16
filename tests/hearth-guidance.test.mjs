@@ -203,3 +203,40 @@ test('the arrivals host uses his own recording and gestures on its clock',()=>{
    return true;
  }))`));
 });
+
+test('bar glass and metal stay rounded and each shelf carries its own contact shadows',()=>{
+ const run=open(new Map());
+ skip(run);
+ run(`const barMesh=Landmarks.hearthBarRoom(),lighting=hearthBarFurnitureLight(hearthBarParty('counter',5,'','',0));
+ const shadowAt=(x,z)=>{
+   const u=Math.floor((x-hearthBarOrigin[0]-lighting.x0)*lighting.density);
+   const v=Math.floor((z-hearthBarOrigin[2]-lighting.z0)*lighting.density);
+   return lighting.lamps[v*lighting.w+u];
+ };`);
+ assert.ok(run(`barMesh.p.every(Number.isFinite)&&barMesh.n.length===barMesh.p.length&&barMesh.n.every(Number.isFinite)`));
+ assert.ok(run(`hearthBarShelves.every((y,level)=>{
+   const stock=[];
+   stockHearthShelf(level,(x,height,z)=>stock.push([x,height,z]));
+   return stock.length>0&&stock.every(([x,height,z])=>height===y&&shadowAt(-19.51+(x+21.54)*.5+level*.47,z)<150);
+ })`));
+ assert.ok(run('shadowAt(-17.56,14.59)<100&&shadowAt(-16.44,14.59)===255'));
+ // Every side normal on the long part of the boiler should radiate
+ // from its axis. The end plates and raised fittings are separate parts.
+ assert.ok(run(`(()=>{
+   let seen=0;
+   for(let i=0;i<barMesh.p.length;i+=3){
+     const x=barMesh.p[i]+hearthBarOrigin[0]+21.5,y=barMesh.p[i+1]+hearthBarOrigin[1]-1.51;
+     if(Math.abs(Math.hypot(x,y)-.175)>.00001||Math.abs(barMesh.n[i+2])>.001||barMesh.e[i/3]!==-4)continue;
+     if(Math.abs(Math.abs(barMesh.p[i+2]+hearthBarOrigin[2]-12.87)-.47)>.00001)continue;
+     if(x*barMesh.n[i]+y*barMesh.n[i+1]<.17499)return false;
+     seen++;
+   }
+   return seen>=84;
+ })()`));
+ assert.ok(run(`[-1,1].every(s=>{
+   const wrist=Landmarks.hearthSleeve('forearm','bartender',s).wrist;
+   const hand=Landmarks.restingCrewHand(s,true);
+   return hand!==Landmarks.restingCrewHand(s)&&[wrist,hand].every(m=>m.uv.length===m.p.length*2/3&&
+     m.uv.every((v,i)=>i%2?v>0&&v<.5:v>.5&&v<1));
+ })`));
+});

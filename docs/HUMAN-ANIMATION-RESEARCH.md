@@ -114,6 +114,13 @@ Kade, the bartender, Rook and Doctor Ilyan use the MakeHuman Community's CC0 hm0
 
 From the project root, run `python3.11 scripts/fit-hearth-heads.py /path/to/base.obj` and `python3.11 scripts/fit-crew-hands.py /path/to/base.obj`. Both verify the source checksum above. The head bake uses NumPy, SciPy and Pillow with WebP support. It writes indexed geometry and four fitted skin maps. The hand bake uses NumPy and writes the single hand the game mirrors. The generated files ship with the game on Pages. The front and profile references are in `assets/art/hearth-bar-cast.webp` and `assets/art/arrival-faces.webp`.
 
+For an interactive comparison, use [the quick bar rehearsal](../CONTRIBUTING.md#rehearse-an-opening-or-workshop-scene) with `--bar`. Start at the door each time at the same viewport and compare the same points in the performance. Use `hearth-bar.webp` for the materials, lamp falloff and bustle of the room. Use `hearth-bar-cast.webp` for individual faces and `hearth-bar-workwear.webp` to check garment seams against the posed body. The painting looks towards the windows. The counter reverse angle looks at the shelves.
+
+1. At the entrance check the ceiling join, the wall plates on the shelf braces, the stool feet on the tile, and whether light moves across the taps and counter as the camera moves.
+2. At “your change” follow Olin’s gaze past his wiping hand. Check that the skin on both sides of the wrist samples his portrait. Watch the collar on the turn, hair over the ear and waistcoat under the raised arm.
+3. During the warning check the brewer silhouette, the coins beside the mug and contact shadows. Look for a broad false reflection beneath Olin. Check the fingers through a whole wipe after the line ends.
+4. Compare the two directions of the Kade conversation with the painting. Record discrepancies in staging, anatomy, lighting, motion and object density separately. Leave visual sign-off to Jeremy.
+
 For review, capture `hearth-first-bar-visit` with the normal preview command. At 2 seconds watch the counter wipe. At 12 seconds follow Rook between the booths. At 20 seconds inspect the approach to the seat, weight transfer and hands arriving on the table. At 28 seconds watch Kade's reply. At 34 seconds Rook looks through the window and at 36 seconds returns to her. Keep this review open for Jeremy, including the hair silhouette, skin at the jaw hinge, sleeve bulk and contact with the tabletop.
 
 ## Greyhaven shipwright fitting and performance
