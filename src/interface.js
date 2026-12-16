@@ -142,6 +142,8 @@ function assignmentText(){
   const brief=researchBrief(st);
   if(brief)return brief;
  }
+ if(st?.briefing==='departure')return departureBrief();
+ if(st?.escapeFlight&&p.system===p.mission.system)return escapeBrief();
  if(st?.briefing==='ashby')return ashbyBrief();
  if(st&&p.mission.source==='story'&&p.slot==='classic'&&p.mission.index===1&&p.system===p.mission.system){
   if(p.port){
@@ -153,7 +155,7 @@ function assignmentText(){
  }
  if(st?.kind==='meet'&&p.system===p.mission.system)return wardBrief();
  if(st?.patrol&&p.system===p.mission.system)return st.text+' '+patrolHint(st);
- if(st?.kind==='incident'&&p.system===p.mission.system&&!p.port)return st.text+' '+isarHint();
+ if(st?.kind==='incident'&&p.system===p.mission.system&&!p.port)return isarBrief(st);
  if(st?.convoy&&st.kind!=='kill'&&p.mission.convoy&&!p.port)return st.text+' '+foundryHint();
  return st?.text;
 }

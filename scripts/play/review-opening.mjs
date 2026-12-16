@@ -38,6 +38,15 @@ try{
  await capture(run,'askkade','Hearth · Ask Kade','Choose either question. Listen through Kade’s answer and watch the harbour.',"p.recruitment.barPlace==='booth'&&!p.hearthConcern");
  run("doAction('hearth:lonner');doAction('dock:outfit');doAction('hearth:skip');doAction('hearth:next');doAction('hearth:accept')");
  await capture(run,'wardlaunch','Waylark · First launch','Launch. Use Objective, Go To and Formation. Check the radio recordings after the briefing.',"p.port==='Manhattan'&&step().kind==='meet'");
+ // Fly a separate copy of the accepted job so its radio and formation
+ // can be reviewed again without touching the payment rehearsal.
+ const arrival=rehearsal();
+ arrival(`localStorage.setItem(slotKey('classic'),JSON.stringify(${run("JSON.stringify(p)")}));
+  doAction('slot:classic');doAction('launch');finishApproach();missionTarget();pilotCommand('goto');
+  for(let i=0;i<800&&!p.mission.meeting?.met;i++)updateFlight(.05);
+  pilotCommand('wing');
+  for(let i=0;i<650&&p.mission.meeting?.elapsed<26;i++)updateFlight(.05)`);
+ await capture(arrival,'isararrival','Waystation Nine · Diplomatic traffic','Resume and listen to Ward. Follow the arrival and check why the freighters must wait. Open the pilot log after the attack.',"step()?.kind==='meet'&&p.mission.meeting?.elapsed>=26&&p.mission.meeting.elapsed<27",['pause']);
  // Seed the first payout via dockAt so the payment and reply gate are real.
  run("launch();finishApproach();p.mission.step=currentDef().steps.findIndex(s=>s.landingBrief);buildStage(false);dockAt(obj())");
  await capture(run,'freightpay','Foundry · Freight money','Try launching, answer Ward, check the payment and launch again.',"wardOnPad()&&!p.wardReply");
@@ -142,6 +151,17 @@ try{
     sunwardFlight:{shortcut:true,phase:'report',age:0,line:0,poses:{},lost:[],paid:[],calls:[],visitedCanteenPort:true}};
    spawnLocal();stationPage('concourse')`);
  await capture(captain,'stridertable','Copper Reach · Meet Strider','Kade challenged the patrol before you fired. Hear Strider’s offer, try both answers and find his flagship.',"atCaptainTable()&&assignmentText().includes('Meet the cruiser captain')");
+ const apron=rehearsal();
+ apron(`p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,port:'Manhattan',system:'New York',
+  striderReply:'freedom',sunwardWitness:'saved'});
+  spawnLocal();startMission('story',3)`);
+ await capture(apron,'greyfinroll','Hearth · The casualty roll','You flew alongside Greyfin and kept your civilian frequency. Read Kade’s report. Try declining the plan, leaving and coming back.',"atDeparturePad()&&p.mission.departure.room==='ledger'&&p.striderReply==='freedom'");
+ apron(`const followApron=when=>{for(let i=0;i<18&&!when();i++)departureAction('next')};
+  const lastLine=()=>p.mission.departure.line===departureDialogue(p.mission.departure).length-1;
+  followApron(lastLine);departureAction('review');departureAction('later');followApron(()=>!p.mission);
+  doAction('acceptstory');followApron(lastLine);departureAction('review');departureAction('join');
+  followApron(()=>p.mission.departure.room==='witness');followApron(lastLine);`);
+ await capture(apron,'kezladder','Hearth · The man at the ladder','Choose what to ask Kez. Return to the Concourse, check what changed in the log and follow the first diversion.',"atDeparturePad()&&p.mission.departure.room==='witness'&&assignmentText().includes('Ask how he found you')");
  const vale=rehearsal();
  vale("doAction('campaigns');doAction('slot:register');doAction('skip')");
  await capture(vale,'valeclock','The Second Register · A Minute Missing','Resume. On Nav choose Objective, then Interact.',"mode==='flight'&&step().kind==='scan'&&initialPortDisplay()==='orders'",['pause']);

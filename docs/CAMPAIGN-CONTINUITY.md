@@ -13,6 +13,7 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 | Launch → Ward | Ward is Gamma Six. He wants Rook alongside before heading to the transports. | The left screen starts on Orders. On Nav choose Objective (N) then Go To (F2). The hail starts within 240 m. Formation (F4) follows him during the briefing. The simulation regression flies this leg with autopilot. |
 | Ward → diplomatic arrival | The freighters are loading. A diplomatic escort has right of way. | The 32-second briefing is automatic once Ward hails you. If still outside the approach, close on the Isar to within 720 m of the rendezvous site. Wait for the escort. The formation route can reach the site during the briefing. |
 | Interception → recovery → lane | The convoy is still at the depot. A recovery team needs the corridor clear. | The order changes from protect to wait. The 29-second search ends on its own. Use Objective and Dock (F3) on the highlighted lane and follow Ward’s next ring call. |
+| Isar radio → depot | Ward identifies the cruiser before it calls the station. After the attack the patrol arrives, then control sends in the cutters. | Check the pilot log during the arrival, combat and search. Radio calls share a saved queue. Even when the last attacker falls before the patrol arrives, both calls must play in order. The search lasts 29 seconds. |
 | Depot → convoy | The transport captains set the departure. | Select a transport and join formation. The normal departure requires closing to 145 m. At Foundry stay for the cargo report. Inspect the damaged or lost transport branch too. |
 | Foundry → search patrol | The convoy’s arrival pays 1,500 cr. Someone leaked its route. Ward wants Rook to search the near side of Foundry. | Answer Ward on the Concourse to release the ship. Launch, close to 260 m and stay within 650 m of him until the patrol call. The first payment and reply survive reload. |
 
@@ -67,6 +68,16 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 | Relief → next call | Kade stays with the rescue crews, then traces Greyfin. | Build another 7,000 cr in net worth. The call needs a quiet channel in independent flight at rank 7. A postponed plan is available again from Dispatch or the Hearth apron. |
 
 **Checks.** One simulation started at Milo’s arrival, filed the permit, declined and resumed the offer, flew the lane, joined Alder, queued both berths, chose the duty reply and flew with Greyfin into the defense. Both groups of opponents were removed at contact to isolate progression. The flight used accelerated landing transitions. It does not establish difficulty or visual quality. [Regression tests](../tests/research-guidance.test.mjs) cover an interrupted lane, loss of Iona, payment, scan receipts, a queued berth through reload, Strider’s table, station armor and the rank threshold. The two post-combat review starts use separate fixtures.
+
+## Hearth casualty report and escape
+
+| Moment | What changes | Action and verification |
+| --- | --- | --- |
+| Casualty roll → private plan | The roll lists Greyfin as lost five years ago. Rook spoke with Strider yesterday. Rook remembers either his civilian frequency or the signature on Strider’s orders. | Read the plan to trace the cruiser from Copper Reach. A proposed fee of 7,000 cr is distinct from the rank requirement already met. Declining leaves the contract slot free. Return to Kade by the ship. |
+| Kez → officer | Kez was on the rescue boat. The stone was hidden in his coat. Asking about the buyer yields half a tailor’s ticket. Asking how he found Rook yields the bent ladder rung. | After a detour use Concourse → Return to the ship. Stow the stone after the confrontation. The pilot log retains the chosen clue and explains why the trip to Sunward has to wait. |
+| Warrant → diversion | Kade knows someone in the badlands who can examine the stone. The Navy closes Juniper and the Resolute blocks the academy ring. | Go To the Juniper approach with Kade. The ring refuses coupling. Stay with her until Strider answers. Check which reply from the canteen he remembers. |
+
+**Checks.** Both Strider replies reached the diversion through a postponed plan and a save after Kez’s question. A separate flight continued to Strider’s relief. The paired review starts begin with the civilian frequency. The second uses the deferred route back to Kade with Milo alive. A full escape and comparison at Beckford remain to be reviewed.
 
 ## Remaining audit
 

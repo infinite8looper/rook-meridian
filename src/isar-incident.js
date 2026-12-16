@@ -31,6 +31,19 @@ function isarCall(key){
  say(line,speaker);
  if(radio!==before&&['greeting','reception','escort'].includes(key))recordTransmission(line,speaker);
 }
+// A fast defense can clear the last contact on the same tick the patrol
+// arrives. Keep the receiver independent of the ship and camera timelines.
+const isarChannelLines={...isarControlCalls,...Object.fromEntries(
+ isarTrafficCalls.map(([at,speaker,line])=>['arrival'+at,[speaker,line]]))};
+const isarCaptionSeconds={bridge:3.7,relief:3.5,corridor:5.6,sweep:4,debris:5.6,depot:8};
+for(let i=0;i<isarTrafficCalls.length;i++){
+ const at=isarTrafficCalls[i][0],next=isarTrafficCalls[i+1]?.[0]??46;
+ isarCaptionSeconds['arrival'+at]=next-at-.65;
+}
+function playIsarChannel(state,key){
+ if(key)queueFlightOrders(state.channel??={heard:[],calls:[]},key);
+ if(state.channel?.calls.length)playFlightOrders(state.channel,isarChannelLines,isarCaptionSeconds);
+}
 const isarVolleyStart = 42, isarImpact = 46;
 const isarScreen = [[-108,28,-56],[105,24,64]];
 const isarStrikeSlots = [[-95,70,90],[-52,38,52],[0,55,0],[62,30,50],[114,62,95]];
@@ -71,10 +84,20 @@ const isarOrders={
   search:'Keep the corridor clear for the recovery cutters.',
   lane:'Join the marked lane to Fort Bush.'
 };
+function isarBrief(st){
+ const s=p.mission.isar;
+ switch(s?.phase){
+  case 'arrival':return 'The freighters are still loading. Ward is giving the admiral’s cruiser right of way. '+isarHint(s);
+  case 'combat':return 'The Vigil hit the Isar before she could dock. '+st.text+' '+isarHint(s);
+  case 'search':return 'The attackers are gone. Rescue crews need room to look for survivors. '+isarHint(s);
+  case 'lane':return 'The cutters found no survivors. Ward’s three freighters are ready at Juniper Reach. '+isarHint(s);
+  default:return st.text+' '+isarHint(s);
+ }
+}
 function isarHint(state=p.mission.isar){
  switch(state?.phase){
   case 'arrival':return 'Wait for the diplomatic escort to pass.';
-  case 'combat':return 'Select nearest hostile (R) · Protect Ward’s flight.';
+  case 'combat':return 'Nearest hostile (R) · Attackers left · '+(5-(state.losses||[]).filter(k=>k.startsWith('strike')).length);
   case 'search':return 'Wait for the cutters’ report · '+Math.max(1,Math.ceil(29-state.time))+' s';
   case 'lane':return transit?'Stay in the lane to Fort Bush.':
    flight.autoMode==='dock'&&flight.auto===objectiveId?'Entering the marked lane to Fort Bush.':'Convoy at Fort Bush · Objective (N) → Dock (F3)';
@@ -179,6 +202,8 @@ function recordIsarLoss(e){
   if(!state||state.losses.includes(e.isarKey))return;
   if(e.isarKey==='ward'){
     state.phase='combat';state.time=0;state.losses=[];state.ships={};state.relief=false;
+    if(radio?.orderBook&&radio.orderBook===state.channel){AudioDeck.stopVoice();radio=null}
+    delete state.channel;
     buildStage(false);isarCall('restore');save();return;
   }
   state.losses.push(e.isarKey);
@@ -209,17 +234,27 @@ function flyIsarSearch(time){
 
 function updateIsarIncident(dt){
   const state=p.mission.isar;
+  playIsarChannel(state);
   if(state.phase==='lane')return;
   if(state.phase==='approach'){
     if(transit||warp||dist(flight.pos,isarSite())>720)return;
     state.phase='arrival';
     flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;
-    say(isarTrafficCalls[0][2],isarTrafficCalls[0][1]);save();
+    // Formation can bring Rook into range on the very tick Ward
+    // identifies the cruiser. Let that recording finish before the camera rolls.
+    if(radio?.speaker==='Ward'&&AudioDeck.isSpeaking())state.introduction=7;
+    else playIsarChannel(state,'arrival0');
+    save();
+  }
+  if(state.introduction){
+    state.introduction-=dt;
+    if(state.introduction>0&&radio?.speaker==='Ward'&&AudioDeck.isSpeaking())return;
+    delete state.introduction;playIsarChannel(state,'arrival0');save();
   }
   const last=state.time;state.time+=dt;
   if(state.phase==='arrival'){
     if(last<18&&state.time>=18)addIncomingIsarWing();
-    for(const [time,speaker,line] of isarTrafficCalls)if(last<time&&state.time>=time)say(line,speaker);
+    for(const [time] of isarTrafficCalls)if(last<time&&state.time>=time)playIsarChannel(state,'arrival'+time);
     const center=isarFormation(state);
     if(state.time<isarImpact)return;
     if(!state.manual)flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};
@@ -228,26 +263,26 @@ function updateIsarIncident(dt){
     world=world.filter(e=>e.kind!=='isarContact');
     state.phase='combat';state.time=0;buildIsarCombatShips(state);
     focusId=objectiveId=world.find(e=>e.isarFoe).id;
-    isarCall('bridge');save();return;
+    playIsarChannel(state,'bridge');save();return;
   }
   if(state.phase==='combat'){
     const clear=state.losses.filter(k=>k.startsWith('strike')).length===5;
     if(!state.relief&&(state.time>=12||clear)){
-      state.relief=true;addIsarRelief(state,isarSite());isarCall('relief');save();
+      state.relief=true;addIsarRelief(state,isarSite());playIsarChannel(state,'relief');save();
     }
     snapshotIsar(state);
     if(!clear)return;
     state.phase='search';state.time=0;focusId=objectiveId=buildIsarSearch(state).id;
-    isarCall('corridor');save();return;
+    playIsarChannel(state,'corridor');save();return;
   }
   flyIsarSearch(state.time);
-  if(last<11&&state.time>=11)isarCall('sweep');
-  if(last<21&&state.time>=21)isarCall('debris');
+  if(last<11&&state.time>=11)playIsarChannel(state,'sweep');
+  if(last<21&&state.time>=21)playIsarChannel(state,'debris');
   if(state.time>=29){
     log('Isar lost at Waystation Nine · recovery flight found no survivors.');
     state.phase='lane';state.leg=0;
     focusId=objectiveId=isarLaneEntry(0).id;
-    isarCall('depot');
+    playIsarChannel(state,'depot');
     save();
   }
 }

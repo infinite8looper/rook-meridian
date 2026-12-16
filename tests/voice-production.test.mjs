@@ -92,3 +92,16 @@ test('alternate casting preserves canonical dialogue while recording direction a
  const [row]=JSON.parse(result.stdout);assert.equal(row.audition_seed,112);assert.equal(row.profile.direction,'Natural conversational delivery.');assert.ok(row.key.startsWith('Elias Rook\n'));assert.ok(row.text.includes('Haven Seven'));
  const invalid=spawnSync('python3',['scripts/audition-voices.py','--direction','Same voice for everyone','--dry-run'],{encoding:'utf8'});assert.notEqual(invalid.status,0);assert.match(invalid.stderr,/exactly one/);
 });
+
+test('the installed Isar audition can voice another Isar line but cannot stand in for the port',()=>{
+ const plan=speaker=>spawnSync('python3',['scripts/record-qwen.py','--dry-run','--scene','isar-flight',
+  '--speaker',speaker,'--installed-reference','4a6fc88d1b93cf9d0632.mp3'],{encoding:'utf8'});
+ const ship=plan('Isar');
+ assert.equal(ship.status,0,ship.stderr);
+ const line=JSON.parse(ship.stdout).find(row=>row.text.startsWith('Helm,'));
+ assert.equal(line.speaker,'Isar');
+ assert.match(line.reference_sha256,/^[a-f0-9]{64}$/);
+ const port=plan('Waystation Nine');
+ assert.notEqual(port.status,0);
+ assert.match(port.stderr,/Reference identity mismatch/);
+});
