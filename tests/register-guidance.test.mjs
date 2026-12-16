@@ -46,6 +46,50 @@ test('the Vale case keeps evidence after reload without revealing the next chapt
  assert.equal(run("valeDispatch()"),undefined);
 });
 
+test('the invitation follows the final filing and stays out of other flights',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('register');p.chapter=12;
+  p.system='Alaska';p.port='Juneau Shipyard';p.visited.push(p.system);
+  spawnLocal();stationPage('dispatch')`);
+ assert.doesNotMatch(run("ui.innerHTML"),/Two drinks/);
+ run("p.chapter=13;stationPage('dispatch')");
+ assert.match(run("ui.innerHTML"),/Two drinks.*After launch.*pilot log/);
+ run("doAction('dock:bar');doAction('valeround:keep')");
+ assert.equal(run('p.valeRound'),undefined);
+ run("p.port=null;enterFlight();openPage('log');const leg=valeRoundLeg()");
+ assert.equal(run('leg?.destination'),'New York');
+ assert.ok(run("ui.innerHTML.includes('valeround:chart/'+leg.id)"));
+ run("doAction('valeround:chart/stale')");
+ assert.equal(run('page'),'log');
+ run("doAction('valeround:chart/'+leg.id)");
+ assert.ok(run("page==='map'&&chart.selected===leg.id&&!p.mission&&!flight.localCourse"));
+ run("back();p.mission={source:'job'}");
+ assert.equal(run('valeRoundLeg()'),undefined);
+ assert.doesNotMatch(run("valeRoundCard('log')"),/valeround:chart/);
+ for(const slot of ['classic','free']){
+   run("p=newPilot('"+slot+"');p.chapter=13;p.system='New York';p.port='Manhattan'");
+   assert.equal(run("valeRoundCard('bar')+valeRoundCard('log')"),'');
+ }
+});
+
+test('both copies of the Hearth bar slip close the debt exactly once and survive reload',()=>{
+ for(const [choice,line] of [['keep',/I kept the carbon/],['give',/Nell tucked the carbon/]]){
+  const {run}=game();
+  run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('register');p.chapter=13;
+    p.system='New York';p.port='Manhattan';spawnLocal();stationPage('concourse');
+    const before=p.credits;doAction('valeround:give')`);
+  assert.ok(run("!p.valeRound&&ui.innerHTML.includes('Meet Vale in the bar')"));
+  run("doAction('dock:bar')");
+  assert.match(run('ui.innerHTML'),/Vale’s wife.*SECOND SHIFT.*Give Nell the copy.*Keep the copy/);
+  run("doAction('valeround:"+choice+"');doAction('valeround:give');doAction('valeround:keep')");
+  assert.ok(run("p.credits===before&&!p.mission&&p.log.filter(t=>t.startsWith('Two drinks ·')).length===1"));
+  run("startPilot('register');openPage('log')");
+  assert.match(run('ui.innerHTML'),line);
+  assert.match(run('ui.innerHTML'),/Paid in full.*619 people.*Vale settled up/);
+  assert.doesNotMatch(run('ui.innerHTML'),/owes me that drink|valeround:/);
+ }
+});
+
 test('the helm follows the selected assignment and rejects a stale beacon command',()=>{
  const {run}=game({startFree:false});
  run(`mountViewer=()=>{};renderPortVista=()=>{};showHome();doAction('campaigns');doAction('slot:register');doAction('skip');

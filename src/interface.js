@@ -386,6 +386,7 @@ function stationPage(tab,receipt){
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
  if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
  if(tab==='concourse')body=schoolParcelCard()+wardInbox()+laundryDesk()+body;
+ if(['concourse','dispatch','bar'].includes(tab))body=valeRoundCard(tab)+body;
  if(tab==='nightList')body=nightListDesk();
  const canteen=tab==='bar'&&riftRoomAt(p.system,p.port);
  if(canteen)body='<div class="actions rift-actions">'+button('Look around '+canteen.title,'apron','smallBtn willow-look')+
@@ -701,7 +702,7 @@ const valeNotes=[
  'We put the archive on the weather channel. Families called in. Then we heard Nell herself. The launch is short of drinking water.',
  'The condenser is running. Vale offered a tow home. The reply from the refuge was two words. “Bring cups.”',
  'All twenty-eight ships made the crossing in two columns. Kade put her own name down to answer for their entry.',
- 'Twenty-eight hulls and 619 people on the register at last. The newest passenger is down as “Baby”. Vale still owes me that drink.'
+ 'Twenty-eight hulls and 619 people on the register at last. The newest passenger is down as “Baby”.'
 ];
 function valeDispatch(){
  if(p?.slot!=='register'||p.mission||!p.chapter)return;
@@ -711,13 +712,67 @@ function valeDispatch(){
  const where=p.port?'Open Dispatch':berth?'Dock at a port and open Dispatch':'No known berth available. Accept by radio';
  return {berth,title:next.title,hint:where+' → '+next.title+' · '+DisplayNames.text(next.system)+'.'};
 }
+// The first call and last invitation frame a small, optional visit.
+// The bar docket is a written keepsake. The route never takes a job slot.
+function valeRoundAvailable(){
+ return p?.slot==='register'&&p.chapter===Story.length;
+}
+function valeRoundMemory(){
+ if(p.valeRound==='keep')return 'I kept the carbon. Nell made me spell my name twice. She says I write like a man who never had to read a passenger list.';
+ if(p.valeRound==='give')return 'Nell tucked the carbon inside the cover of the register. The next time she has to count us, she can start with the people at that table.';
+ return '';
+}
+function valeRoundHome(){
+ return p.system==='New York'&&p.port==='Manhattan';
+}
+function valeRoundLeg(){
+ if(p.port||p.mission||!valeRoundAvailable()||valeRoundMemory())return;
+ return tradeLeadDestination({system:'New York',port:'Manhattan'});
+}
+function valeRoundCard(tab){
+ if(!valeRoundAvailable())return '';
+ const memory=valeRoundMemory(),here=valeRoundHome();
+ if(memory){
+  if(tab!=='log'&&!(tab==='bar'&&here))return '';
+  return '<article class="leftcard section"><span class="eyebrow">Hearth · Bar receipt</span><h3>Paid in full</h3><p>'+memory+'</p></article>';
+ }
+ if(tab==='bar'&&here&&!p.mission){
+  return '<article class="leftcard section"><span class="eyebrow">Hearth · Arrivals bar</span><h2>Two drinks</h2>'+
+   '<p>Vale’s wife pulls up a chair for me. Kade has the bar slip pinned under her thumb. Two drinks on her tab, two on Vale’s. Nell brings a pot of tea and five cups.</p>'+
+   '<p>There’s a blank for the name of the party. Vale prints <strong>SECOND SHIFT</strong>. Nell turns the slip over and starts a list in pencil. She leaves the last line for me.</p>'+
+   '<p class="small">Sign your name. There’s one carbon copy.</p><div class="actions">'+
+   button('Give Nell the copy','valeround:give','act primary')+button('Keep the copy','valeround:keep')+'</div></article>';
+ }
+ if(tab!=='log'&&tab!=='dispatch'&&!(here&&tab==='concourse'))return '';
+ const leg=tab==='log'&&valeRoundLeg();
+ const hint=p.mission?'Finish your current contract first.':here?'Join them in the bar.':
+  p.port?'After launch, open the pilot log for directions.':leg?'Use the chart to fly the next leg. Open the log again after crossing.':'Check the local chart for a passage and landing clearance.';
+ const control=here&&!p.mission&&tab!=='log'?button('Meet Vale in the bar','dock:bar'):
+  leg?button('Chart '+DisplayNames.text(leg.name),'valeround:chart/'+leg.id):'';
+ return '<article class="leftcard section"><span class="eyebrow">Optional visit · Hearth</span><h3>Two drinks</h3>'+
+  '<p>Kojo Vale invited me back to the bar on Hearth. Kade still owes him a round. '+hint+'</p>'+control+'</article>';
+}
+function valeRoundAction(key){
+ if(!valeRoundAvailable()||p.mission||valeRoundMemory())return;
+ if(mode==='menu'&&page==='log'){
+  const leg=valeRoundLeg();
+  if(leg&&key==='chart/'+leg.id)showClassDestination(leg);
+  return;
+ }
+ if(mode!=='station'||lastPortTab!=='bar'||!valeRoundHome()||!['keep','give'].includes(key))return;
+ p.valeRound=key;
+ log('Two drinks · '+valeRoundMemory());
+ save();stationPage('bar');
+}
 function valeLog(){
  if(p?.slot!=='register'||!p.chapter)return '';
- const notes=valeNotes.slice(0,p.chapter).map((note,i)=>'<h3>'+esc(Story[i].title)+'</h3><p>'+esc(DisplayNames.text(note))+'</p>').reverse();
+ const evidence=valeNotes.slice(0,p.chapter);
+ if(valeRoundAvailable())evidence[evidence.length-1]+=valeRoundMemory()?' Vale settled up at Hearth.':' Vale still owes me that drink.';
+ const notes=evidence.map((note,i)=>'<h3>'+esc(Story[i].title)+'</h3><p>'+esc(DisplayNames.text(note))+'</p>').reverse();
  return '<article class="card section"><span class="eyebrow">The Second Register · Rook’s notes</span>'+notes[0]+
   (notes.length>1?'<details><summary>Earlier evidence</summary>'+notes.slice(1).join('')+'</details>':'')+'</article>';
 }
-function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',letterLog()+longhandLog()+ternLog()+couplingLog()+driftWatchLog()+registerLog()+worksLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+freightStatement()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+ivoryLog()+clockLog()+chalkLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(p.recruitment?'No ship assigned':ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(p.recruitment?'After Haven Seven':d?.title||'Independent flight')+'</h3><p>'+esc(p.recruitment?hearthBrief():d?assignmentText():independentBrief()||'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+valeLog()+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
+function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',letterLog()+longhandLog()+ternLog()+couplingLog()+driftWatchLog()+registerLog()+worksLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+freightStatement()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+ivoryLog()+clockLog()+chalkLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(p.recruitment?'No ship assigned':ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(p.recruitment?'After Haven Seven':d?.title||'Independent flight')+'</h3><p>'+esc(p.recruitment?hearthBrief():d?assignmentText():independentBrief()||'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+valeRoundCard('log')+valeLog()+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
 function spireLossPage(s){
@@ -802,6 +857,7 @@ function deathPage(){
 function exportPilot(){save();let u=URL.createObjectURL(new Blob([JSON.stringify({format:'rook-meridian-pilot-3',pilot:p},null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='Rook-Meridian-'+p.slot+'-pilot.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 function restorePilot(){const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.onchange=async()=>{try{const file=input.files[0];if(!file||file.size>1000000)throw Error('Choose a Sirius pilot backup.');let v=JSON.parse(await file.text()),s=v.pilot;if(!['sirius-pilot-3','rook-meridian-pilot-3'].includes(v.format)||!['classic','register','free'].includes(s?.slot)||!systemByName(s.system)||!U.ships[s.ship]||!U.guns[s.gun]||!Number.isFinite(s.credits)||s.credits<0||!s.up||!Array.isArray(s.visited)||!Array.isArray(s.log)||!s.cargo||!s.gunOwned?.every(i=>U.guns[i])||!(s.chapter>=0&&s.chapter<=13))throw Error('This backup is not a recognized pilot record.');if(readStore(slotKey(s.slot),null)&&!confirm('Replace your '+s.slot+' pilot with this backup?'))return;localStorage.setItem(slotKey(s.slot),JSON.stringify(s));p=null;showHome();notify('Pilot restored. Choose the matching campaign to continue.')}catch(e){notify(e.message||'Unable to read pilot file.')}};input.click()}
 function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
+ if(a==='valeround'){valeRoundAction(k);return}
  if(a==='tradebid'){tradeBidAction(k);return}
  if(a==='depotretry'){retryDepot(k);return}
  if(a==='depotpeak'&&mode==='dead'&&p.mission?.passage?.depotLoss){
