@@ -158,17 +158,61 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    rod([x,y+.109,z],[x,y+.112,z],.058,'#817f70',36);
  }
  function tableLamp(x,z,y){
-   profile(x,z,[[y,.074],[y+.007,.097],[y+.016,.099],[y+.021,.092],[y+.030,.088],[y+.039,.064],
-     [y+.055,.038],[y+.068,.031],[y+.073,.035],[y+.083,.034],[y+.09,.021],[y+.191,.015],
-     [y+.20,.024],[y+.209,.026],[y+.219,.021],[y+.237,.041],[y+.245,.043]],brass,36);
-   // Ribbed amber glass with a milled crown, broad lower rim and four stays.
-   const rings=[[.245,.059],[.252,.105],[.261,.109],[.279,.108],[.315,.092],[.349,.066],[.365,.032]].map(([h,r])=>
-     Array.from({length:80},(_,i)=>{const a=i*Math.PI/40,rad=r*(1+.024*Math.cos(20*a));return [x+rad*Math.cos(a),y+h,z+rad*Math.sin(a)]}));
-   for(let j=1;j<rings.length;j++)join(m,rings[j-1],rings[j],'#d6954b',-8);
-   cap(m,rings[0],'#f2cf98',.58,[x,y+.26,z]);cap(m,rings.at(-1),brass,0,[x,y+.35,z]);
-   profile(x,z,[[y+.247,.104],[y+.251,.112],[y+.260,.113],[y+.264,.109]],brass,48);
-   profile(x,z,[[y+.359,.043],[y+.365,.045],[y+.371,.033],[y+.377,.018],[y+.383,.009]],brass);
-   for(let i=0;i<4;i++)for(let j=1;j<rings.length;j++)rod(rings[j-1][i*20],rings[j][i*20],.0028,'#85683c',6);
+   // Low hurricane glass like the light between the two patrons. A
+   // rolled foot, ventilated socket and narrow rim frame the diffuser.
+   const foot=rows=>profile(x,z,rows.map(([h,r])=>[y+h,r]),iron,48);
+   foot([[0,.047],[.002,.052],[.006,.054],[.015,.054],[.018,.052],[.022,.048],[.027,.048]]);
+   rod([x,y+.005,z],[x,y+.008,z],.0545,brass,48);
+   for(let j=0;j<16;j++){
+     const a=j*Math.PI/8,c=Math.cos(a),s=Math.sin(a);
+     rod([x+.047*c,y+.014,z+.047*s],[x+.055*c,y+.014,z+.055*s],.0021,'#241914',8);
+   }
+   // Round the lip back down inside the shade. Leave the opening
+   // uncapped so the well is visible from the standing camera.
+   const ring=(h,r)=>Array.from({length:64},(_,i)=>{
+     const a=i*Math.PI/32,b=r+.00033*Math.cos(16*a);
+     return [x+b*Math.cos(a),y+h,z+b*Math.sin(a)];
+   });
+   const rings=[[.024,.045],[.028,.047],[.032,.048],[.122,.049],[.126,.0485],[.128,.047],
+     [.128,.045],[.126,.0435],[.121,.043],[.032,.042]].map(row=>ring(...row));
+   for(let j=1;j<rings.length;j++){
+     const a=rings[j-1],b=rings[j];
+     for(let i=0;i<64;i++){
+       const k=(i+1)%64;
+       const ref=j<6?[x,y+.076,z]:[x+1.4*(a[i][0]-x),y+.076,z+1.4*(a[i][2]-z)];
+       quad(m,a[i],a[k],b[k],b[i],'#d6954b',-8,ref);
+     }
+   }
+   cap(m,rings.at(-1),'#e9b463',.45,[x,y,z]);
+   profile(x,z,[[y+.029,.023],[y+.048,.024],[y+.071,.018],[y+.079,.008]],'#ffdc96',32,1.1);
+   for(const side of [-1,1]){
+     const a=.67+side*1.57,dx=.049*Math.cos(a),dz=.049*Math.sin(a);
+     rod([x+dx,y+.018,z+dz],[x+dx,y+.123,z+dz],.0018,'#85683c',8);
+   }
+ }
+ function boothTable(x,z){
+   // Continuous oak grain over an eased edge with rounded plan corners.
+   // The brass rubbing strip sits in the darker skirt below the lip.
+   const rim=(y,offset)=>{
+     const points=[];
+     for(let corner=0;corner<4;corner++){
+       const a=corner*Math.PI/2,dx=corner===0||corner===3?.80:-.80,dz=corner<2?.385:-.385;
+       for(let i=0;i<=9;i++){
+         const t=a+i*Math.PI/18;
+         points.push([x+dx+(.075+offset)*Math.cos(t),y,z+dz+(.075+offset)*Math.sin(t)]);
+       }
+     }
+     return points;
+   };
+   const start=m.p.length;
+   const rings=[[.702,-.026],[.708,-.017],[.729,-.017],[.742,-.017],[.749,-.004],
+    [.755,0],[.771,0],[.776,-.002],[.779,-.006],[.780,-.011]].map(row=>rim(...row));
+   const inside=[x,.74,z];
+   for(let i=1;i<rings.length;i++)join(m,rings[i-1],rings[i],wood);
+   cap(m,rings[0],wood,0,inside);cap(m,rings.at(-1),wood,0,inside);
+   mapSurfaceTriangles(m,start,m.p.length,(px,y,pz)=>atlasQuarter(0,.5+.53*(px-x),.5+.12*Math.sin(z*5)-.65*(pz-z)+.62*(.78-y)));
+   const trim=[[.726,-.016],[.728,-.014],[.734,-.014],[.736,-.016]].map(row=>rim(...row));
+   for(let i=1;i<trim.length;i++)join(m,trim[i-1],trim[i],brass,-4);
  }
  function boothCushions(x,end,side){
    // The rolled seat edge and the fluted back catch light in profile.
@@ -181,6 +225,8 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    const rounds=[seat(.447,.916,.318),seat(.460,.944,.346),seat(.489,.958,.355),seat(.517,.934,.345),seat(.524,.89,.309)];
    for(let j=1;j<rounds.length;j++)join(m,rounds[j-1],rounds[j],hide);
    cap(m,rounds[0],hide,0,[x,.48,end]);cap(m,rounds.at(-1),hide,0,[x,.48,end]);
+   mapSurfaceTriangles(m,first,m.p.length,(px,y,z)=>atlasQuarter(1,.50+(px-x)*.48,.50+(z-end)*1.23));
+   const backStart=m.p.length;
    const point=(i,j,lining=false)=>{
      const u=i/48,v=j/8,along=-.949+1.898*u,y=.506+.548*v;
      const padding=.021+.055*Math.sin(Math.PI*v)**.62*(.28+.72*Math.sin(Math.PI*8*u)**2);
@@ -198,7 +244,21 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
      if(j===0)quad(m,a,A,B,b,hide,0,inside);
      if(j===7)quad(m,d,c,C,D,hide,0,inside);
    }
-   mapSurfaceTriangles(m,first,m.p.length,(px,y,z)=>atlasQuarter(1,.50+(px-x)*.48,y>.526?.94-(y-.506)*1.56:.50+(z-end)*1.23));
+   // The end and the top have depth but only one x or y coordinate.
+   // Unwrap each face in its own plane, including the short bottom lip.
+   mapSurfaceTriangles(m,backStart,m.p.length,(px,y,z,mid)=>{
+     const along=.5+(px-x)*.48,vertical=.94-(y-.506)*1.56;
+     const depth=.5+((z-end)*side-.265)*1.55;
+     if(Math.abs(mid[0]-x)>.9489)return atlasQuarter(1,depth,vertical);
+     if(mid[1]>1.0539||mid[1]<.5061)return atlasQuarter(1,along,depth);
+     return atlasQuarter(1,along,vertical);
+   });
+   // Folded leather piping rounds the exposed corners of the back.
+   for(const i of [0,48]){
+     const welt=(j,outer=false)=>add(point(i,j,outer),[(i?1:-1)*.001,0,0]);
+     for(let j=0;j<8;j++)for(const outer of [false,true])rod(welt(j,outer),welt(j+1,outer),.005,'#52332b',8);
+     rod(welt(8),welt(8,true),.005,'#52332b',8);
+   }
    for(let i=1;i<40;i++)rod(rounds[2][i-1],rounds[2][i],.0061,'#765044',8);
    rod(rounds[2].at(-1),rounds[2][0],.0061,'#765044',8);
    for(let i=1;i<8;i++){
@@ -481,8 +541,8 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
      rod([x-.94,1.056,end+side*.34],[x+.94,1.056,end+side*.34],.016,brass,12);
    }
    profile(x,z,[[.006,.270],[.035,.282],[.066,.15],[.11,.066],[.65,.064],[.71,.24]],iron);
-   board([x,.741,z],[1.75,.078,.92]);rod([x-.84,.735,z-.47],[x+.84,.735,z-.47],.014);
-   tableLamp(x+.48,z,.783);mug(x-.25,.783,z+.23,'#7c8176',1.78);mug(x-.48,.783,z-.23,'#9e9381',1.96);
+   boothTable(x,z);
+   tableLamp(x+.48,z,.780);mug(x-.25,.780,z+.23,'#7c8176',1.78);mug(x-.48,.780,z-.23,'#9e9381',1.96);
  }
  // Caged amber pendants light the bar and form a line towards the last booth.
  for(const z of [11.46,15.27,19.55]){
@@ -520,7 +580,7 @@ function hearthBarFurnitureLight(room){
    const map={w,h,density,x0:-19.75-ox,z0:9.10-oz,base,pixels:new Uint8Array(base),revision:0};
    const stain=(x,z,rx,rz,opacity)=>shadeDeckFootprint(map,base,x-ox,z-oz,rx,rz,opacity);
    for(const z of [11.48,15.28,19.55]){
-     stain(-13.86,z,.151,.139,.70);stain(-14.59,z+.23,.086,.086,.60);
+     stain(-13.86,z,.096,.091,.86);stain(-14.59,z+.23,.086,.086,.60);
      stain(-14.82,z-.23,.086,.086,.60);
    }
    for(let i=0;i<6;i++)stain(-18.51,10.10+.157*i,.080,.078,.64);
@@ -607,6 +667,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  // stay ahead of the seat, and the hands settle only after the weight lands.
  const sit=arrivalEase(t,.32,1.56),slide=arrivalEase(t,1.45,2.55);
  const edge=V.mix(route.at(-1),[-15.23,0,18.84],sit);
+ const reachTable=arrivalEase(t,1.46,2.48);
  const rook=atDoor?door:atBooth?V.mix(edge,booth,slide):moving;
  const barman=[-19.54,0,15.58],kade=[-13.98,0,20.31];
  const eyes=(p,height)=>V.add(p,[0,height,0]);
@@ -625,7 +686,9 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    {role:'rook',pos:rook,yaw:atBooth?.38:Math.atan2(heading[0],heading[2]),along:walking?along:0,distance:length,
     seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit)-.145*slide:0,restHands:atBooth,
     look:target,jaw:speaker==='Elias Rook'?jaw:0,phase:.11,
-    gripWeight:arrivalEase(t,1.46,2.48),grips:atBooth?s=>[rook[0]+s*.19,.807,19.20]:null},
+    tableEdge:atBooth?19.09:0,gripWeight:reachTable,
+    wristRetreat:.09*arrivalEase(t,.12,.54)*(1-arrivalEase(t,1.24,1.86)),
+    wristLift:.21*Math.sin(Math.PI*reachTable),grips:atBooth?s=>[rook[0]+s*.19,.807,19.20]:null},
    {role:'bartender',pos:barman,yaw:Math.PI/2,phase:.42,stance:[-.085,.122],restHands:true,
     seatLean:-.134-.057*slow+.019*Math.cos(clock*1.24),look:atCounter?eyes(rook,1.57):rag,
     lookFrom:speaking?(changeLook?[-18.88,1.09,15.15]:eyes(kade,1.25)):null,
@@ -636,10 +699,10 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     wipeRoll:.009*(1-slow)*Math.cos(clock*1.24),
     jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
    {role:'kade',pos:kade,yaw:-2.82,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
-    seatLean:-.16-.043*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:.005*Math.sin(clock*1.53),
-    chestTurn:.075,headTilt:.026,eyeLead:atBooth,
+    seatLean:-.16-.18*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:.005*Math.sin(clock*1.53),
+    tableEdge:-20.01,elbowAt:s=>[kade[0]-.36*s,.86,20.03],chestTurn:.139,headTilt:.067,eyeLead:atBooth,
     lookFrom:atBooth?[-4.2,1.14,21.72]:null,lookTravel:arrivalEase(t,.18,.97),eyeTravel:arrivalEase(t,0,.49),
-    look:atBooth?eyes(rook,1.22):[-4.2,1.14,21.72],grips:s=>[kade[0]-s*.19,.807,19.87]},
+    look:atBooth?eyes(rook,1.22):[-4.2,1.14,21.72],grips:s=>[kade[0]-.09-s*.118,.807,19.79+s*.056]},
    {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,
     grips:s=>[-14.37-s*.15,.807,15.62]},
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},
@@ -658,10 +721,14 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
      V.mix([-14.51,1.10,20.31],[-14.01,1.14,20.31],turn),.92-.10*turn);
  }
  else if(speaker==='Elias Rook')camera=lookAt([-15.65,1.30,20.04],[-14.90,1.12,18.87],.79);
- else camera=lookAt([-15.79,1.29,19.82],[-14.05,1.08,20.16],.73);
+ else{
+   // Look across the table from beside Rook's shoulder. Leave the
+   // glass on the right of frame and the sill below Kade's eyeline.
+   camera=lookAt([-15.18,1.139,19.58],[-14.03,1.088,20.04],.735);
+ }
  camera.enclosedWorkroom=true;
  return {cast,camera,rag,place,age:clock,lamps:[[-18.44,3.03,15.27,1.12],[-14.01,2.97,19.55,1.15],
-  atCounter?[-18.59,1.94,16.22,.52]:[-13.86,1.13,19.55,.53]]};
+  atCounter?[-18.59,1.94,16.22,.52]:[-13.86,.852,19.55,.37]]};
 }
 function syncHearthSpeech(view){
  const exchange=view.exchange;

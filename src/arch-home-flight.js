@@ -73,7 +73,12 @@ function cedarEscortOrders(s){
  if(s.phase==='start')return ['Listen to Hasumi’s launch report.','The roof watch is forming on your ship.'];
  if(s.phase==='contact')return ['Listen on the yard channel.','Two Directorate gunboats are closing on Kade.'];
  if(s.phase==='rendezvous')return ['Reach Kade’s flight.',(dist(flight.pos,expeditionShip('kade').pos)/1000).toFixed(1)+' km · approach within 2.5 km · N → F2'];
- if(s.phase==='rescue')return ['Drive the Directorate ships off Kade’s wing.',archActors('directorate').length+' ships remaining'];
+ if(s.phase==='rescue'){
+  const ships=archActors('directorate'),count=ships.length;
+  const marked=obj(),d=marked?.cedarHunter?dist(flight.pos,marked.pos):0;
+  const hint=d>gun().range?' · N → F2 to close':count?' · N to select the marked ship':'';
+  return ['Drive the Directorate ships off Kade’s wing.',count+(count===1?' ship':' ships')+' remaining'+hint];
+ }
  if(transit?.e===hole)return ['Crossing to Brass Spire.','Stay with Hasumi and Kade.'];
  if(r.waiting)return ['Jump queued. Hold at the western aperture.',cedarLateShips().map(e=>e.name).join(' · ')||'Waiting for Hasumi’s clearance.'];
  if(s.phase==='open')return ['Take the western passage to Brass Spire.','Hasumi has cleared the wing to cross · N → F3'];

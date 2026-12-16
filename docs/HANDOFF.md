@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Hearth booth and the western passage
+
+**Review.** [Booth and reference](http://127.0.0.1:8942/carrier-697/review-hearth.html?start=askkade) · [18 Arch starts](http://127.0.0.1:8942/carrier-697/review-arch.html?start=rescue). Bundle aa53f0f1 · 53ffd2e016bda46e. Verified both launchers and bundle over HTTP. 199 focused checks passed. [Art process, contact checks and visible problems](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact). Firefox showed the sleeve texture improvement and the new light on 695. 697 also unwraps the bench end and adds piping. Keep all broader scene work gated on Jeremy’s visual review. The faces, posture and scene density are still far from the painting. [Flight notes and constraints](CAMPAIGN-CONTINUITY.md#from-the-gallery-to-brass-spire). Flew both gallery approaches in the upgraded Shrike and brought the Folio home from the service bore route, including Kade’s fight and the landing queue. Preceding rank earnings were supplied. No combat tuning.
+
+**Next.** Start with the flown chair save, verify both accounts, audit von Kessel’s address, the Vahls and the next mission using actual controls. Three Kit Avra recordings in voice-production/dec15-kit372 at 00:31, fourth running. Transcription only so far. Listen before installing. Check Pages separately. The gallery jobs on the old 80dc21cf run were still active at 00:37. Never replace live captures with older footage. Leave unrelated local changes alone.
+
 ## December 16 · Hasumi’s invitation
 
 **Current review.** [Hearth and its painting](http://127.0.0.1:8942/carrier-683/review-hearth.html?start=askkade) is still the single-room object review with visual sign-off open. [11 isolated pilots](http://127.0.0.1:8942/carrier-687/review-starts.html?start=shrike) from dd766d5c, f3b6486dc4eef30f, loaded in the simulation and verified over HTTP. [Route, staged scenes and choice checks](CAMPAIGN-CONTINUITY.md#the-service-tag-and-the-empty-chair). Both tag choices and accounts, the Folio handoff, an offer deferred through reload and a subsequent acceptance passed. 328 tests. Main 2671d158 passed 217 merge checks and pushed before this batch. Check GitHub Pages separately. See the next entries for publication and the art review.

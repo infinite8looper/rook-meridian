@@ -274,6 +274,17 @@ The four starts below use **staged station visits**. They verify dialogue and sa
 * [The empty chair](http://127.0.0.1:8942/carrier-687/review-starts.html?start=emptychair) — Sit down with Kade. Tell Sumi what Onda did or what he asked. Hand the Folio to Kade before hearing Hasumi’s next lead.
 * [Hasumi’s offer](http://127.0.0.1:8942/carrier-687/review-starts.html?start=suppertable) — Defer the job, leave the table and reload. Return through the concourse. Confirm that Hasumi still has the address and Kade still has the Folio.
 
+## From the gallery to Brass Spire
+
+[18 local starts](http://127.0.0.1:8942/carrier-697/review-arch.html?start=shrike) from the same build as the [bar review](http://127.0.0.1:8942/carrier-697/review-hearth.html). These supersede the staged gallery and home visits for checking the route.
+
+* **Approach.** Both the high approach and the [service bore](http://127.0.0.1:8942/carrier-697/review-arch.html?start=upperlight) reached the landing gallery in the purchased Shrike. The scripted pilot used the same starting rank and credit allowance described above. It flew with 30 Hz simulation ticks, normal steering, supply, selection and fire inputs. The pilot turned earlier and maintained lateral movement above the rim. Both attempts exhausted the batteries and repair bots. No change to enemies, damage or supplies. Surveyor success and human difficulty remain open.
+* **Take the Folio.** The [valve](http://127.0.0.1:8942/carrier-697/review-arch.html?start=tag) is from the service bore landing. Remember the location, enter the gallery, inspect the museum seal, take the Folio and return through the lift. [Launch with Hasumi](http://127.0.0.1:8942/carrier-697/review-arch.html?start=hasumi). Order the western passage. At 17 km the pilot disengages while Kade gives her position.
+* **Answer Kade.** On the [distress call](http://127.0.0.1:8942/carrier-697/review-arch.html?start=kade) approach within 2.5 km. Select a pursuer and close on it using the HUD or N then F2. F2 toggles tracking for these ships so the HUD drops the approach action once tracking begins. Six ships were present when the pilot reached Kade. The wing assisted through the last contact.
+* **Bring the Folio home.** [Regroup](http://127.0.0.1:8942/carrier-697/review-arch.html?start=regroup), take the western passage and request landing. The pilot checked the [receiving queue](http://127.0.0.1:8942/carrier-697/review-arch.html?start=queue) and landed at Brass Spire with the Folio still in Rook’s custody. [Sit with Kade](http://127.0.0.1:8942/carrier-697/review-arch.html?start=chair) to give Sumi the account.
+
+The route used saved pilots between segments. These were simulated flights with the renderer disabled, including a flight-camera projection for pointer aim. They establish that the route can be flown and resumed. They do not verify the visual result or the time a first-time player would take.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
