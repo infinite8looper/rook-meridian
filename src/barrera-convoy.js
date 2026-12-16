@@ -104,13 +104,17 @@ function borderBriefingBody(){
   label(moon,DisplayNames.text(moon.name),0,-21,'end')+label(border,DisplayNames.text(border.name),-44,-49)+
   label(lab,DisplayNames.text(lab.name),22,54,'middle')+label(convoy,'Meet Alder',-38,62)+
   '<g fill="#8fe1d6">'+label(rings[0],'42',-5,35)+label(rings.at(-1),'51',-5,-17,'end')+'</g></g></svg>';
+ const fitted=(p.mounts||[p.gun]).filter(Number.isInteger).length,capacity=ship().mounts;
+ const prep='<p><b>'+fitted+' of '+capacity+' gun mounts fitted</b> · '+(fitted<capacity?
+  'Expect raiders. In Equipment, choose a gun → Buy to locker → Add to bank. Launch again to return here.':
+  'Expect raiders. Check your shield batteries and nanobots before launch.')+'</p>';
  const plate=foundryLarchLoss()?'<p>Yard transfer · The new Larch carries plate S42. Iona came over from second watch on the Alder. The yard gave her the old call sign. She asked for the old switch as well.</p>':'';
  return '<article class="leftcard section border-brief sable-plan"><div><span class="eyebrow">Concord Security · Flight plan</span><h2>Research convoy</h2>'+plot+'</div>'+
   '<div class="border-orders">'+plate+
   '<p><b>Lane 42 → 51</b> · Dock with ring 42 within 290 seconds of launch. Stay coupled to ring 51 and wait for border control.</p>'+
   '<p><b>Meet Alder</b> · Once cleared, you have 290 seconds to get within 2.5 km. Nav → Convoy roster → Alder → Form up. Escort both ships to Pale Reach.</p>'+
-  '<p><b>Optional evidence</b> · Scan Iona’s cargo within 700&nbsp;m. Under attack, select a carrier on the roster and call for cover.</p></div>'+
-  '<div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
+  '<p><b>Optional evidence</b> · Scan Iona’s cargo within 700&nbsp;m. Under attack, select a carrier on the roster and call for cover.</p>'+prep+'</div>'+
+  '<div class="actions">'+button('Continue to launch','borderlaunch','act primary')+button('Equipment','dock:outfit','act')+button('Return to concourse','dock:concourse','smallBtn')+'</div></article>';
 }
 function borderLaneHold(e){
  if(step()?.convoyStop&&p.mission.passage?.stationOrders){
@@ -256,6 +260,42 @@ function researchBrief(st){
 function researchDockOrders(name){
  const ordered=flight.autoMode==='dock'&&flight.auto===objectiveId||flight.portRequest?.kind==='dock'&&flight.portRequest.port===objectiveId;
  return ['Land at '+name+'.',ordered?'Docking requested · hold for clearance.':'Nav → Objective (N) → Dock (F3)'];
+}
+function passageHelmControl(){
+ const m=p?.mission,s=m?.passage,st=step();
+ if(p?.slot!=='classic'||m?.source!=='story'||m.index!==2||m.system!==p.system||!p.borderSurvey||
+    mode!=='flight'||p.port||warp||transit||flight.sequence||flight.dockingWait||flight.gateQueued||flight.berthQueued||heldDockOrder())return;
+ if(!st?.convoyStop&&(!surveyedBorder()||!s))return;
+ const marked=obj(),selected=target(),active=currentManeuver();
+ function cue(e,key,label){
+  return {id:e.id,key,label,action:['passagehelm:'+key,m.step,s?.phase,e.id].join('/')};
+ }
+ function order(e,id,key,label,name){
+  if(!e||e.dead||e.docked||active===id&&selectedManeuverTarget(id,e)||!pilotControlState(id,e,active).available)return;
+  if(selected!==e)return cue(e,e===marked?'KeyN':'select','Select '+name);
+  return cue(e,key,label);
+ }
+ if(st.convoyStop||s.stationOrders&&s.approachCall){
+  if(marked===defenseStation())return order(marked,'dock','F3',st.convoyStop?'Dock at Pale Reach':'Request berth','Pale Reach');
+  return;
+ }
+ if(s.phase==='border'&&marked?.kind==='lane'&&marked===passageTarget()){
+  const ring='ring '+(42+marked.gridIndex);
+  return order(marked,'dock','F3','Enter '+ring,ring);
+ }
+ const lead=passageShip('lead'),wing=passageShip('wing');
+ if(s.phase==='meet'&&marked===lead)return order(lead,'goto','F2','Go to Alder','Alder');
+ if(s.phase==='fight'&&!s.outside){
+  if(marked?.passageFoe&&!marked.dead&&!selected?.passageFoe)return cue(marked,'KeyN','Select attacker');
+  return;
+ }
+ if(s.phase!=='travel'&&!(s.phase==='fight'&&s.outside))return;
+ if(flight.autoMode==='formation'&&[lead,wing].some(e=>e&&e.id===flight.auto))return;
+ const bridge=passageBridge(lead,wing);
+ if(bridge&&convoyFormation(bridge)){
+  const name=bridge===lead?'Alder':'Iona';
+  return order(bridge,'wing','F4','Form up with '+name,name);
+ }
 }
 function passageOrders(){
  const s=passageState(),lead=passageShip('lead'),wing=passageShip('wing');
@@ -589,6 +629,10 @@ function passageLoss(e,credit){
  if(role==='wing')dropStorySalvage(e,'passage',role,false);
  s.lost.push(role);delete s.poses[role];
  if(role==='wing'){
+  if(flight.autoMode==='formation'&&flight.auto===e.id){
+   if(flight.berthQueued&&s.stationOrders&&s.approachCall)followPassageBerth(defenseStation());
+   else manualFlight(false);
+  }
   if(s.cover==='wing')delete s.cover;
   s.calls=s.calls.filter(key=>key!=='wingCritical'&&barreraRadio[key][0]!=='Iona');
   if(s.convoyOrders&&s.phase==='fight'&&!s.mineGone)s.mineArmed=true;
