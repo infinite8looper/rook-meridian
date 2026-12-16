@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Isar radio and the Hearth warrant
+
+**Current review.** 6b037eed and 9294425e add a saved receiver queue, three synthetic recordings, the casualty roll, Kez’s questions and the warrant diversion. [Local review starts](BROWSER-QA.md#opening-first-orders-and-service-door) use carrier-630 on port 8942, revision 2d7857eb67ef82f5. Verified all 24 pilots by loading them and compared the launcher, listening page and three MP3s over HTTP. The 170 checks passed including both accelerated 13-chapter walkthroughs. Thirteen focused radio and production tests passed after adding the installed-reference option. Both apron paths reached the Juniper diversion. The walkthroughs bypass combat difficulty. Rendered UI, speech emphasis and physical phone review remain open.
+
+**Voice work.** Run node scripts/audit-voice-coverage.mjs. At this revision 3,469 of 3,713 catalogue lines are mapped. All 38 through the loan have audio. Ten silent lines in 18 actual first-flight calls through recovery, no skipped cues. Isar’s other three missing lines cover retries and the next ring. Rook’s question transcribed clearly in isolation. The new Isar and Waystation Nine voices are reusable as described in [voice production](VOICE-PRODUCTION.md). Check voice-production/dec15-isar-{ward,nine,helm,cast-2,cast-3,cast-4,cast-5} for further offline takes before starting more sessions. Patrol (cast-3) transcribed at 4.08 s and is ready for the next batch. Review and verify against the script before installing.
+
+**Continue.** Follow the Cresset fixes into Beckford and check the pending berth, the optical bench and the handoff to Wayfarer. The [continuity audit](CAMPAIGN-CONTINUITY.md) tracks remaining gaps. Preserve the unrelated user changes and the single-scene Senet sign-off. Check the Pages queue directly.
+
 ## December 15 · Research convoy and Pale Reach relief
 
 **Current review.** 8cbd0831 adds [four convoy review starts](BROWSER-QA.md#opening-first-orders-and-service-door) to carrier-626 on port 8942, revision 9f37fd32dab57998. All 21 temporary pilots reloaded through the game and HTTP served the matching launcher. 355 focused tests passed. The [continuity audit](CAMPAIGN-CONTINUITY.md#research-convoy-and-return-to-copper-reach) covers declined and resumed work, both clearances, the lane recovery, evidence, payment, both berths, the 8 km report, Strider, the armor readout and rank 7. A simulation from Milo’s crossing reached the station battle with the duty reply. Enemy losses were supplied to isolate the transitions. The two post-combat review starts are fixtures. No rendered browser, phone or difficulty verdict.
