@@ -47,11 +47,12 @@ function saveBadlandsStores(r){
 }
 function badlandsOrders(s){
  const r=s.vigilAmbush;
+ if(r.waiting)return ['Landing queued. Hold for the wing and Selvedge Two.','Esc to cancel'];
  if(s.phase==='ambush')return [r.heard.includes('ambush')?'Destroy the five fighters guarding the exit.':'Stay with your wing at the exit.',
-  r.outside?'Return within three kilometres of Kade.':(5-expeditionHostiles().length)+' of 5 fighters cleared'];
+  r.outside?'Return within three kilometres of Kade.':(5-expeditionHostiles().length)+' of 5 cleared'+(r.heard.includes('ambush')?' · N → F2 to track, then fire.':'')];
  if(s.phase==='regroup')return ['Rejoin Kade and Ward.','The repair berth is on the far side of the field.'];
- if(s.phase==='approach')return ['Fly to the Badlands repair berth.',r.near?'Listen for Selvedge Two on the approach frequency.':'Watch for the red lamps inside the rock.'];
- return ['Dock at the lower repair berth.','Selvedge Two has opened the landing lights.'];
+ if(s.phase==='approach')return ['Fly to the Badlands repair berth.',r.near?'Listen for Selvedge Two on the approach frequency.':'N → F3 to request landing. Watch for the red lamps inside the rock.'];
+ return ['Dock at the lower repair berth (N → F3).','Selvedge Two has opened the landing lights.'];
 }
 function moveBadlandsPilot(e,s,dt){
  if(e.watchSlot!=null){
@@ -133,9 +134,10 @@ function visitBadlandsQuay(port,r,basis,t=worldClock){
 
 const foldCallSeconds={package:4.56,away:7.84,brim:4.80,dish:8.16,passage:7.68,collector:5.76,silence:4.64,lowEnd:5.36,lowLight:4.48,needle:5.44,quiet:7.44,scramble:6.08,unmask:4.32,blind:8.96,crossingBook:7.28,crossingNames:1.92,crossingBlank:5.92,oldPaint:5.92,permit:4.64,gauge:4.88,lampTest:7.60};
 function badlandsFoldOrders(s){
+ if(transit?.hole)return ['Crossing the inner fold.','Watch for the listening station below.'];
  if(s.phase==='start')return ['Await the departure orders.','Four watch fighters are leaving with the captain.'];
- if(s.phase==='open')return ['Enter the inner Badlands fold.','The far end is five kilometres below this one.'];
- return ['Fly to the inner Badlands fold.','Strider is taking Selvedge flight to collect his cruisers.'];
+ if(s.phase==='open')return ['Enter the inner Badlands fold (N → F3).','The far end is five kilometres below this one.'];
+ return ['Fly to the inner Badlands fold (N → F3).','Strider is taking Selvedge flight to collect his cruisers.'];
 }
 function striderWatchMember(e){
  return e&&(e.expeditionRole==='striderFighter'||(e.expeditionRole&&e.watchSlot!=null));

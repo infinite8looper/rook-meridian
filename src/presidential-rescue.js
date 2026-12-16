@@ -214,9 +214,25 @@ function presidentialRoom(){
  if(!p.mission)return p.chapter===10&&p.system===rescueOriginSystem()&&p.port===ferryName?'brief':null;
  const st=step();return st?.rescueRoom&&p.system===st.system&&p.port===st.targetName?st.rescueRoom:null;
 }
+function rescueRoomBrief(room){
+ if(room==='brief')return flightLineBrief();
+ if(lastPortTab!=='president')return 'Concourse → '+presidentialRooms[room].button+'.';
+ const key=rescueLine(room);
+ if(p.mission.rescuePending?.includes(key))return 'Finish the approach recording to return to the conversation.';
+ if(key===rescueLines(room).at(-1))return 'Return to the concourse.';
+ if(room==='roster'){
+  if(key==='choose')return 'Ask Strider about the missing crew or the laundry ticket. Both questions lead to the prison route.';
+  return 'Speak with Captain Strider at the repair berth. He sent the laundry ticket to Night Ferry.';
+ }
+ if(room==='ward')return key==='alarm'?'Close the visitors’ shutter.':'Stay with Kade in the infirmary. Listen to President Ivers.';
+ if(key==='letters')return 'Slip Strider’s plate into the envelope.';
+ if(key==='linen')return 'Address the reply to the laundry.';
+ return 'Stay on the recovery deck with President Ivers for the handover.';
+}
 function flightLineBrief(){
  if(lastPortTab!=='president')return 'Concourse → Speak to Orrel when you’re ready to leave Night Ferry.';
  const key=rescueLine('brief');
+ if(key==='proof')return 'Match the torn edges of the laundry ticket. Check the signature with Kade.';
  if(key==='offer')return 'Choose “Bring the president home” to join the rescue, or “Let me refit first” to visit the ship dealers.';
  if(key==='lead')return 'Return to the concourse to launch with Kade and Ward.';
  return 'Stay on the flight line. Orrel has news from the prison infirmary.';
@@ -431,6 +447,7 @@ function wardGlass(key,closing){
 function showPresidentialRoom(closing=false){
  const room=presidentialRoom();if(!room)return;
  if(room==='brief'&&!p.mission&&p.ferryCrossed)p.rescueOfferOpen=true;
+ if(room==='ward'||room==='report')p.mission.rescueVisit=room;
  const lines=rescueLines(room),key=rescueLine(room);
  let offset=0;
  if(room==='roster'){
@@ -509,7 +526,7 @@ function presidentialAction(action){
    log('Hearth · Orrel signed a visitor pass. Strider’s sister will leave word at passenger enquiries on the landing concourse.');
   }
  }
- delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
+ delete m.rescueVisit;delete m.rescueLine;delete m.rescuePending;delete m.striderDeckCue;AudioDeck.stopVoice();progressStage();stationPage('concourse');save();
 }
 function plotRescueCourse(){
  p.rescueCourse=true;const dest=rescueOriginSystem(),path=systemPath(p.system,dest);
@@ -802,6 +819,25 @@ function downriverTally(s){
  if(crossing.length)return crossing.join(' · ')+' still crossing';
  return (s.evacuated?.length||0)+' of 3 boats clear'+downriverLosses(s,false);
 }
+function rescueHelmControl(){
+ const s=p.mission?.expeditionState;
+ if(!s||!step()?.president||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
+ const r=s.vigilDeparture||s.vigilAmbush||s.vigilFold;
+ if(!r||r.waiting)return;
+ const e=obj();if(!e||e.dead)return;
+ let key='F3',label;
+ if(s.vigilAmbush){
+  if(s.phase==='ambush'&&r.heard.includes('ambush')&&e.expeditionFoe&&!r.outside){
+   key='F2';label='Track '+DisplayNames.text(e.name);
+  }else if(['approach','berth'].includes(s.phase)&&e===laneRoutePort('Buffalo Base'))label='Request repair berth';
+  else return;
+ }else if(['course','open'].includes(s.phase)&&e===rescuePortal()){
+  label=s.vigilDeparture?'Cross to Meridian':'Take inner fold';
+ }else return;
+ if(flight.auto===e.id&&(key==='F2'||flight.autoMode==='dock'))return;
+ if(target()!==e){key='KeyN';label='Select '+DisplayNames.text(e.name)}
+ return {label,action:'rescuehelm:'+key+'/'+s.leg+'/'+s.phase+'/'+e.id};
+}
 function rescueOrders(){
  const s=expeditionState();
  const tow=littleMayRequest(s);
@@ -834,7 +870,9 @@ function rescueOrders(){
  if(s.vigilArray&&chartedFrostline()&&s.phase==='fence')return ['Escort Strider’s two cruisers through the mine passage.',s.vigilArray.cruiserTurn?'Follow the white stern lights toward the gate.':'Both cruisers are turning onto the surveyed approach.'];
  if(s.vigilDeparture){
   if(s.phase==='start')return ['Await Kade’s call.','Kade and Ward are forming on your wings.'];
-  return [s.phase==='open'?'Take the Meridian jump hole.':'Lead the flight to the Meridian jump hole.',s.vigilDeparture.waiting?'Holding for your wing’s clearance.':rescuePortal().name];
+  if(transit?.hole)return ['Crossing to Meridian.','Watch for the patrol at the Badlands exit.'];
+  if(s.vigilDeparture.waiting)return ['Crossing queued. Hold for Kade and Ward.','Esc to cancel'];
+  return ['Lead the flight to the Meridian jump hole.','N → F3 to cross into the Badlands with Kade and Ward.'];
  }
  const captions={open:'Dock with the cleared passage.',ambush:'Clear the patrol from the Badlands exit.',berth:'Dock at the marked berth.',
   dish:'Approach the listening station.',scramble:'Destroy the tracking dish.',muster:'Join Strider’s cruiser group.',fence:'Follow the marked route between the mines.',
