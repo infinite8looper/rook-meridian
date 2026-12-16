@@ -101,6 +101,16 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** A simulation began 6.1 km away during the raid, verified that the warning preserved an existing lock and used Objective and Go To to return to Kade. A separate reload restored five remaining seconds. The shop tests follow a quiet reply through leaving the counter and a direct reply through reloading a moving tray. The two review pilots use separate setups. The landing and escape still need an uninterrupted human flight.
 
+## Greyhaven → the university
+
+| Moment | What Rook knows | Player action and verification |
+| --- | --- | --- |
+| Leaving Tobin → independent work | Kade is still tracing Quill. The money in the tin was already paid before the new earnings target started. | Increase net worth by 10,000 credits on a current pilot. Compare the log, Orders and Dispatch after each job. Older pilots without a chapter target keep their previous rank threshold. |
+| Rank 9 → private dispatch | Kade has found someone who flew for the university. | While docked choose Dispatch and Plot a course to Scholar’s Reach. In flight, let Kade finish her call. Objective selects the crossing after she marks it. Dock with it. Check the route with and without the known shortcut. |
+| University bar → interview | Kade is holding a seat. The interview is unpaid. | On the Concourse choose Join Kade at the table. Leave, reload and come back. Listen to Voss and check which detail from the docket Rook follows. He returns to Tobin much later with Kade and Senet. |
+
+**Checks.** The threshold regression supplies the earnings in two increments, then uses Dispatch and launch. Separate tests verify the queued call, gate selection during combat, refusal and joining the interview after Continue. Verify the pacing of the earnings interval with actual jobs.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

@@ -195,6 +195,10 @@ try{
    for(let i=0;i<8&&!p.mission.tobinBench.offered;i++)outlawRoomAction('next');
    outlawRoomAction('tin')`);
  await capture(shop,'tobintin','Greyhaven · The apprentice’s pay','Open the tin. Return to Tobin and finish the visit without buying equipment. Compare your credits before and after.',"outlawRoom()==='tobin'&&p.mission.tobinBench.inside&&assignmentText().includes('hasp')");
+ shop(`outlawRoomAction('tin');
+  for(let i=0;i<8&&outlawRoom();i++)outlawRoomAction('next');
+  stationPage('concourse')`);
+ await capture(shop,'quillwork','Greyhaven · While Kade is away','Check the log after leaving Tobin, then compare it with Dispatch. What brings the next call? Do you have to spend the money?', "p.chapter===4&&!p.mission&&waitingForQuill()&&independentBrief().includes('rank 9')");
  const door=rehearsal();
  door(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,greyhavenSurvey:true,senetPanels:'aboard'});
    p.mission={source:'story',index:4,quillRevision:1,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),

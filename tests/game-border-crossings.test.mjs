@@ -594,15 +594,33 @@ test('Rook keeps hold of the working hasp, lid and tray with both sleeves above 
  assert.ok(run('slip<.001&&penetration<.003&&released&&clearLid'),JSON.stringify(run('({slip,penetration,released,clearLid})')));
 });
 
+test('leaving Tobin leads to independent work and the precise university invitation threshold',()=>{
+ const run=game(true);
+ run('AudioDeck.unlock=()=>{}');
+ run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,tobinGift:true});
+ spawnLocal();beginStoryInterval();const starting=independentBrief();
+ p.credits+=9750;const remaining=independentBrief();p.credits+=250;stationPage('dispatch');`);
+ assert.match(run('starting'),/10,000 cr.*rank 9.*Kade.*Quill/);
+ assert.match(run('remaining'),/250 cr/);
+ assert.match(run('independentBrief()'),/Dispatch.*Plot a course/);
+ assert.match(run('ui.innerHTML'),/Plot a course to Scholar’s Reach/);
+ run("doAction('acceptstory')");
+ assert.match(run('independentBrief()'),/Launch to follow/);
+ run("launch();finishApproach()");
+ assert.match(run('independentBrief()'),/Objective.*Dock/);
+});
+
 test('the university summons plots public gates after the transmission and respects a previously discovered shortcut',()=>{
  const run=game(true);run(`mountViewer=()=>{};p=newPilot('classic');
  Object.assign(p,{system:'Edinburgh',chapter:4,rank:9,tobinGift:true,kadeCheckedIn:true,port:null,knownPassages:{},storyWork:{chapter:4,earned:true}});
  spawnLocal();enterFlight();radio=null;contactFromWayfarer();
- const announced=p.quillDispatch&&p.quillPlotPending&&!p.quillCourse;
+ const announced=p.quillDispatch&&p.quillPlotPending&&!p.quillCourse,pendingOrder=independentBrief();
  radio.time=0;contactFromWayfarer();const line=chartedPath(p.system,'Cambridge').join('/');
- const unknown=!knownPassage('Leeds','Cambridge');
+ const plottedOrder=independentBrief(),unknown=!knownPassage('Leeds','Cambridge');
  const unchanged=p.quillPath.slice();p.system='Leeds';const next=chartedPath('Leeds','Cambridge').join('/');
  p.knownPassages[passageKey('Leeds','Cambridge')]=true;plotQuillInvitation();`);
+ assert.match(run('pendingOrder'),/transmission to finish/);
+ assert.match(run('plottedOrder'),/university bar.*Objective.*Dock/);
  for(const expr of ['announced&&unknown',"line==='Edinburgh/Leeds/New London/Cambridge'","next==='Leeds/New London/Cambridge'","p.quillPath.join('/')==='Leeds/Cambridge'"])assert.ok(run(expr),expr);
 });
 
@@ -626,12 +644,13 @@ test('Kade holds the third chair through refusal and reload, and asks again befo
  while(cue()!=='offer')expeditionRoomAction('next');const funds=p.credits;
  const offered=ui.innerHTML.includes('Unpaid')&&backdrop.style.backgroundImage.includes('university-table');
  expeditionRoomAction('later');expeditionRoomAction('next');save();startPilot('classic');
- const restored=lastPortTab==='expedition'&&cue()==='later';expeditionRoomAction('next');const free=!p.mission&&canMeetVoss();
+ const restored=lastPortTab==='expedition'&&cue()==='later';expeditionRoomAction('next');const free=!p.mission&&canMeetVoss(),returnedOrder=independentBrief();
  stationPage('bar');const reoffer=cue()==='backAtTable';expeditionRoomAction('next');expeditionRoomAction('join');
  const joined=cue()==='acceptInterview'&&p.rep['Bretonia Police']===100;
  while(cue()!=='late')expeditionRoomAction('next');const present=backdrop.style.backgroundImage.includes('voss-docket');
  while(expeditionRoom()==='pub')expeditionRoomAction(cue()==='empty'?'paper':'next');
- `);for(const expr of ['offered&&restored&&free','reoffer&&joined&&present',"p.credits===funds&&expeditionLeg()==='yards'"])assert.ok(run(expr),expr);
+ `);assert.match(run('returnedOrder'),/Return to Kade.*Join Kade at the table/);
+ for(const expr of ['offered&&restored&&free','reoffer&&joined&&present',"p.credits===funds&&expeditionLeg()==='yards'"])assert.ok(run(expr),expr);
 });
 
 for(const question of ['paper','pilot'])test('the field number on Voss’s docket survives Continue after asking about '+question,()=>{
