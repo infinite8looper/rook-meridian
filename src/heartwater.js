@@ -100,8 +100,8 @@ function heartwaterObjective(s){
 function heartwaterOrders(s){
  const r=s.heartwaterFlight;
  if(!r.marked)return ['Keep formation in the night watch cloud.','Listen for Haruto’s fix on the governor’s transport.'];
- if(!r.revealed)return ['Find Glass Heron with Onda.','Serpent Four is holding at the oxygen siding.'];
- if(!r.weapons)return ['Close on the cradle with Onda.','Listen to the wing identify the escorts.'];
+ if(!r.revealed)return ['Find Glass Heron with Onda.','Objective (N) → Go To (F2) for the transport beyond the oxygen siding.'];
+ if(!r.weapons)return [r.close?'Hold near Glass Heron.':'Close on the cradle with Onda.','Listen to the wing identify the escorts.'];
  const active=expeditionHostiles(),guns=active.filter(q=>q.yardBattery).length;
  const tally=Math.min(6,s.lost.filter(role=>/^escort[0-7]$/.test(role)).length);
  const clock=r.remaining==null?'':' · '+Math.ceil(r.remaining)+'s pressure reserve';

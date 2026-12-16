@@ -427,7 +427,7 @@ function yardObjective(){
 }
 function yardOrders(){
  if(expeditionState().spireArrival)return spireOrders(expeditionState());
- if(expeditionState().serpentFlight)return serpentOrders(expeditionState());
+ if(expeditionState().serpentFlight)return serpentGuide(expeditionState()).orders;
  if(expeditionState().heronEscort)return heronEscortOrders(expeditionState());
  if(expeditionState().heartwaterFlight)return heartwaterOrders(expeditionState());
  const s=expeditionState(),orders={

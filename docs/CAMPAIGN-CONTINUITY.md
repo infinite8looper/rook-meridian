@@ -231,6 +231,14 @@ The twelve starts from `pilotlight` through `noodlemail` continue the route abov
 
 The last start supplies earnings to reach rank 14. It tests the invitation separately from earning the money. Plot Kade’s course from Dispatch, follow the crossing and inbound relays, then take the stairs below arrivals at Slate Landing. Inspect the pencil marks on Onda’s pass and decide how to protect the workers. Deferring the flight should retain that decision.
 
+### Through the old freight hole
+
+After the toast, launch from Slate Landing. Onda calls for Rook to take point. Join the lane and stay aboard to the last relay. Wait there for his detour, then fly to the assembly point. Using the registered gate would alert the clerks. Kaoru’s challenge identifies the three pilots from the shipyard. When Onda gives the new bearing, queue the freight hole and let the rest of the wing close up.
+
+Listen for Haruto. Approach Glass Heron with Onda. Once the escorts reveal themselves, protect the workers as promised at the noodle counter. Within 650 m, send two long flashes with a cooling interval or read the clock and scan the north radiator for the missing apprentice. Check that the pressure countdown and both parts of the task survive a reload. The shipment and the safety of the shift are separate concerns.
+
+The automated checks cover both signals and a save 0.7 seconds into each freight crossing. Check the actual flight in real time, especially whether there is time to understand the radio and find the controls under pressure. Follow Sumi’s account through the cargo hold and check what Hasumi knows with and without the original inspection slip.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

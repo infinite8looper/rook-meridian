@@ -166,6 +166,11 @@ function assignmentText(){
   if(brief)return brief;
  }
  if(st?.briefing==='yard'&&yardRoom()==='offer')return slateOfferBrief();
+ if(st?.yard&&p.mission.system===p.system){
+  if(st.expedition==='yardOutbound'&&p.port==='Shinagawa Station')return 'Launch from Slate Landing. Take point for Onda and Kade on the way to Glass Heron.';
+  const s=p.mission.expeditionState;
+  if(!p.port&&s?.leg===st.expedition&&(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival))return yardOrders().join(' ');
+ }
  if(st?.briefing==='ashby')return ashbyBrief();
  if(st&&p.mission.source==='story'&&p.slot==='classic'&&p.mission.index===1&&p.system===p.mission.system){
   if(p.port){
@@ -756,6 +761,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='clock'){clockAction(k);return}
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
+ if(a==='serpenthelm'){serpentHelm(k);return}
  if(a==='slatehelm'){slateHelm(k);return}
  if(a==='krellhelm'){krellHelm(k);return}
  if(a==='convoyhelm'){bellConvoyHelm(k);return}

@@ -620,6 +620,9 @@ function snapshotExpedition(){
   s.vigilDeparture&&transit.lane&&transit.e.texasRing)){
   const {e,gate,...motion}=transit;
   s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
+ }else if(step()?.yard&&s.phase==='open'&&transit?.hole&&transit.e===yardPortal()){
+  const {e,gate,...motion}=transit;
+  s.transit={motion,yardPassage:true,drive:pilotDriveRecord()};
  }else if(step()?.krell&&s.phase==='open'&&transit&&!transit.lane&&transit.e===krellPortal()){
   // The queued dock order is gone. Save the crossing itself and bind the
   // gate to its new local id when the pilot returns.
@@ -662,9 +665,9 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
  if(expeditionLeg()==='archDeparture'&&p.mission.expeditionState?.archDeparture)resumeFieldHelm(p.mission.expeditionState.archDeparture);
  if(expeditionLeg()==='yardHome'&&p.mission.expeditionState?.spireArrival)resumeFieldHelm(p.mission.expeditionState.spireArrival);
- if(expeditionLeg()==='yardConvoy'&&p.mission.expeditionState?.heronEscort)resumeFieldHelm(p.mission.expeditionState.heronEscort);
+ if(!state?.transit?.yardPassage&&expeditionLeg()==='yardConvoy'&&p.mission.expeditionState?.heronEscort)resumeFieldHelm(p.mission.expeditionState.heronEscort);
  if(expeditionLeg()==='yardRaid'&&p.mission.expeditionState?.heartwaterFlight)resumeFieldHelm(p.mission.expeditionState.heartwaterFlight);
- if(expeditionLeg()==='yardOutbound'&&p.mission.expeditionState?.serpentFlight)resumeFieldHelm(p.mission.expeditionState.serpentFlight);
+ if(!state?.transit?.yardPassage&&expeditionLeg()==='yardOutbound'&&p.mission.expeditionState?.serpentFlight)resumeFieldHelm(p.mission.expeditionState.serpentFlight);
  if(expeditionLeg()==='fleetRun'&&p.mission.expeditionState?.fieldDeparture)resumeFieldHelm(p.mission.expeditionState.fieldDeparture);
  if(expeditionLeg()==='coastRun'&&p.mission.expeditionState?.coastGuide)resumeFieldHelm(p.mission.expeditionState.coastGuide);
  const convoy=state?.driftBlockade||state?.cedarFlight||state?.hollowFlight||state?.verdantApproach||state?.azureFlight;
@@ -677,8 +680,8 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='breakout'&&p.mission.expeditionState?.wickAssault?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='ice'&&p.mission.expeditionState?.escapeCollar?.following)maneuver('formation',expeditionShip('kade'));
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
- const passage=t.krellPassage||t.driftGate;
- const e=passage?krellPortal():resolveEscortLane(t);if(!e)return;
+ const passage=t.yardPassage||t.krellPassage||t.driftGate;
+ const e=t.yardPassage?yardPortal():passage?krellPortal():resolveEscortLane(t);if(!e)return;
  transit={...t.motion,e,gate:e.id};
  if(passage){restoreManualDrive(t.drive);flight.boost=transit.age>=transit.align;return}
  if(state.homeFlight)markGreyhavenExit();
