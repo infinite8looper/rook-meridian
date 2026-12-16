@@ -263,6 +263,17 @@ Both pilots started at the shield line with the same Surveyor and ten batteries.
 
 Next check the final approach with the Surveyor and a better equipped pilot. Land, follow the gallery conversation and try Hasumi’s departure. Test Kade’s diversion during flight as well as with the targeted regression. The return to Brass Spire and debrief still need a continuous run.
 
+## The service tag and the empty chair
+
+[Return with the Shrike](http://127.0.0.1:8942/carrier-687/review-starts.html?start=shrike) or [pick up at the upper light](http://127.0.0.1:8942/carrier-687/review-starts.html?start=upperlight). The same rank 16 pilot traded at Brass Spire for a Shrike with four Violet Lance IV mounts and three reactor upgrades. Of the supplied balance of 50,480 cr, 12,396 cr remained. The flight reached the formation break with three wing losses. The upper light was reached at full shield with no batteries left. A scripted climb put two generators out before ship loss. A landing still needs verification.
+
+The four starts below use **staged station visits**. They verify dialogue and saves separately from the flight.
+
+* [The valve](http://127.0.0.1:8942/carrier-687/review-starts.html?start=valve) — Choose a photograph or remember the location for Sumi. Open the museum, inspect the seal and take the Folio. Check the pressure door prompt after restoring.
+* [The landing deck](http://127.0.0.1:8942/carrier-687/review-starts.html?start=restraint) — Secure the Folio and launch with Hasumi. The service lift is behind you.
+* [The empty chair](http://127.0.0.1:8942/carrier-687/review-starts.html?start=emptychair) — Sit down with Kade. Tell Sumi what Onda did or what he asked. Hand the Folio to Kade before hearing Hasumi’s next lead.
+* [Hasumi’s offer](http://127.0.0.1:8942/carrier-687/review-starts.html?start=suppertable) — Defer the job, leave the table and reload. Return through the concourse. Confirm that Hasumi still has the address and Kade still has the Folio.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

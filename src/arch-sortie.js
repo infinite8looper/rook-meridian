@@ -158,6 +158,28 @@ function archRoom(){
  if(!p.mission)return p.chapter===8&&!waitingForOnda()&&atOndaMeeting()?'map':null;
  const st=step();return st?.archRoom&&p.system===st.system&&p.port===st.targetName?st.archRoom:null;
 }
+function folioRoomBrief(room){
+ const m=p.mission,i=m.archLine||0,key=archLines(room)[i];
+ if(lastPortTab!=='arch')return 'Concourse → '+archRooms[room].button+'.';
+ if(room==='home'){
+  if(i<m.archRecalled?.length)return 'Listen to the rest of the receiving mast recording with Kade.';
+  if(key==='choose')return 'Choose what Sumi should tell the families about Onda.';
+  if(key==='names'&&silverRescueWire())return m.readSilverWire?'Fold Yae’s reply into the chart.':'Read the lift desk reply or file it with the chart.';
+  if(key==='read')return 'Give the Folio to Kade for the scientists.';
+  if(key==='contact'||key==='lead')return 'Kade has the Folio. Hear Hasumi’s news, then return to the concourse.';
+  return 'Tell Kade what happened to Onda at the pressure door.';
+ }
+ if(key==='cedarMark')return 'Photograph the service tag for Sumi or remember the valve’s location.';
+ if(key==='cedarDesk')return 'Open the museum door with Onda.';
+ if(key==='glass')return 'Inspect the museum seal.';
+ if(key==='take')return 'Take the Meridian Folio from Onda.';
+ if(key==='hand')return 'Get through the pressure door with the Folio.';
+ if(key==='shut'&&m.cedarVisit)return 'Take the service lift to the landing deck.';
+ if(key==='cedarRestraint')return 'Latch the Folio and launch with Hasumi.';
+ if(m.cedarVisit?.location==='deck')return 'Listen to Hasumi on the landing deck before launch.';
+ if(p.folioCustody==='Rook')return 'Keep the Folio with you. Follow Onda’s directions at the pressure door.';
+ return m.cedarVisit?.location==='corridor'?'Follow Onda down the receiving corridor.':'Stay with Onda in the governor’s gallery.';
+}
 function ondaTableBrief(){
  if(lastPortTab!=='arch')return 'Concourse → Speak to Onda in private at the chart table.';
  const m=p.mission,key=archLines('map')[m?.archLine??p.archBookmark??0];
@@ -182,10 +204,13 @@ function ondaIntervalOrders(){
  }
  const title=p.archDeferred?'Onda is holding your chart.':'Meet Onda at Brass Spire.';
  if(atOndaMeeting())return [title,ondaTableBrief()];
- if(p.port)return [title,p.ondaCourse&&(!routeEnd||routeEnd==='Chugoku')?'Launch and follow the course to Brass Spire.':'Dispatch → Plot a course to Brass Spire.'];
+ return spireMeetingOrders(title,p.ondaCourse);
+}
+function spireMeetingOrders(title,course){
+ if(p.port)return [title,course&&(!routeEnd||routeEnd==='Chugoku')?'Launch and follow the course to Brass Spire.':'Dispatch → Plot a course to Brass Spire.'];
  if(transit)return [title,transit.lane?'Ride the lane to the exit.':'Wait for the crossing to finish.'];
  if(flight?.sequence?.kind==='dock'&&flight.sequence.port?.name==='Kyoto Base')return [title,'Landing at Brass Spire.'];
- if(p.ondaCourse&&(!routeEnd||routeEnd==='Chugoku')&&obj()&&obj()===(routeTarget()||invitedPort()))
+ if(course&&(!routeEnd||routeEnd==='Chugoku')&&obj()&&obj()===(routeTarget()||invitedPort()))
   return [title,'Objective (N) → Dock (F3) at '+(obj()===invitedPort()?'Brass Spire.':'the marked passage.')];
  return [title,'Dock and plot a course from Dispatch.'];
 }

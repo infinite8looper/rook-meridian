@@ -127,3 +127,61 @@ test('the gallery marker picks an exposed generator and respects the plotted bor
  run("doAction('archroute');flight.pos=[-38315.33,2805.35,20706.03];keyFlight('KeyN',{})");
  assert.ok(run("archActors('feed').every(e=>!galleryFeedHidden(port,e))&&obj()===expeditionShip('feed0')"));
 });
+
+function folioVisit(home=false){
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:8,system:${home?"'Chugoku'":"'Tohoku'"},port:${home?"'Kyoto Base'":JSON.stringify("Takase's Arch")},
+  mission:{source:'story',index:8,step:${home?6:3},n:0,archRevision:2}});
+  p.mission.system=p.system;
+  if(p.mission.step===3)p.mission.cedarVisit={location:'corridor'};
+  else Object.assign(p,{ondaFell:true,archFolio:true,folioCustody:'Rook',cedarTagChoice:'remember'});
+  spawnLocal();stationPage('concourse');
+  const roomKey=()=>archLines(archRoom())[p.mission.archLine||0];
+  const through=key=>{for(let i=0;i<30&&roomKey()!==key;i++)doAction('arch:next');if(roomKey()!==key)throw Error(key)};
+ `);
+ return run;
+}
+
+for(const choice of ['photograph','remember']){
+ test('the gallery keeps the next physical action through the '+choice+' choice and reloads',()=>{
+  const run=folioVisit();
+  assert.match(run("brief()"),/Concourse.*governor’s gallery/);
+  run("doAction('dock:arch');through('cedarMark');resume()");
+  assert.match(run("brief()"),/Photograph.*remember/);
+  run(`doAction('arch:${choice}');through('cedarDesk')`);
+  assert.match(run("brief()"),/museum door/);
+  run("doAction('arch:galleryDoor');resume()");
+  assert.match(run("brief()"),/museum seal/);
+  run("through('take')");
+  assert.match(run("brief()"),/Take the Meridian Folio/);
+  run("doAction('arch:next');through('hand');resume()");
+  assert.ok(run("p.folioCustody==='Rook'&&brief().includes('pressure door')"));
+  run("through('shut')");
+  assert.match(run("brief()"),/service lift/);
+  run("doAction('arch:backLift');through('cedarRestraint');resume()");
+  assert.match(run("brief()"),/Latch the Folio and launch/);
+ });
+}
+
+for(const answer of ['handle','hearing']){
+ test('the empty chair, Folio handoff and Hasumi’s offer keep their order after '+answer,()=>{
+  const run=folioVisit(true);
+  assert.match(run('brief()'),/Concourse.*Sit down with Kade/);
+  run("doAction('dock:arch');through('choose');resume();doAction('dock:arch')");
+  assert.match(run('brief()'),/Sumi.*families/);
+  run(`doAction('arch:${answer}');through('read')`);
+  assert.match(run('brief()'),/Give the Folio to Kade/);
+  run("doAction('arch:next');resume();doAction('dock:arch')");
+  assert.ok(run("p.folioCustody==='Kade'&&brief().includes('Kade has the Folio')"));
+  run("doAction('arch:next');doAction('arch:next');resume()");
+  assert.match(run('brief()'),/Concourse.*Meet Hasumi and Kade/);
+  run("doAction('dock:kessel');const goToOffer=()=>{for(let i=0;i<20&&!['offer','choiceAgain'].includes(kesselCurrent('map'));i++)doAction('kessel:next')};goToOffer();resume()");
+  assert.match(run('brief()'),/bring von Kessel out/);
+  run("doAction('kessel:later');resume()");
+  assert.match(run('brief()'),/leave the table/);
+  run("for(let i=0;i<5&&lastPortTab==='kessel';i++)doAction('kessel:next');resume()");
+  assert.match(run('brief()'),/holding the address/);
+  run("doAction('dock:kessel');goToOffer();doAction('kessel:sign')");
+  assert.ok(run("p.mission?.index===9&&p.folioCustody==='Kade'"));
+ });
+}

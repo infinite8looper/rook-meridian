@@ -184,6 +184,16 @@ const kesselRooms={
  shop:{place:'Amber Rest Station',title:'Two copies',art:'amber-print-room',button:'Find the rebel print room'},
  deck:{place:'Battleship Night Ferry',title:'The pressure test',art:'night-ferry-deck',button:'Meet the flight deck crew'}
 };
+function kesselIntervalOrders(){
+ if(p.slot!=='classic'||p.chapter!==9||p.mission)return;
+ const title=p.kesselConversation==='return'?'Hasumi is holding the address.':'Meet Hasumi and Kade at Brass Spire.';
+ if(!atOndaMeeting())return spireMeetingOrders(title,p.kesselCourse);
+ if(!p.kesselAtTable)return [title,'Concourse → Meet Hasumi and Kade at the chart table.'];
+ const key=kesselCurrent('map');
+ if(key==='offer'||key==='choiceAgain')return ['Decide whether to bring von Kessel out.','Ask for time to finish business here, or accept the flight.'];
+ if(['decline','deferAgain'].includes(p.kesselConversation))return ['Hasumi will wait.','Finish the conversation, then leave the table.'];
+ return ['Listen to Hasumi’s proposal.','Kade has the Folio for the scientists.'];
+}
 function openKesselInvitation(){
  if(p.kesselInvited)return;
  setCampaignStandings([['Blood Dragons',65]],'Hasumi’s invitation to Brass Spire');
