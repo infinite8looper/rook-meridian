@@ -180,6 +180,16 @@ The temporary checkpoints are /tmp/rook-{agreed726,dark730,alarm730,collar730,la
 
 **Checks.** The threshold regression supplies the earnings in two increments, then uses Dispatch and launch. Separate tests verify the queued call, gate selection during combat, refusal and joining the interview after Continue. A separate market simulation bought 20 units of Pharmaceuticals on Greyhaven and sold them at Cedar Crossing Station for 800 credits profit per trip. At 9,600 earned, the log showed 400 remaining. At 10,400 it offered the university course. The test used the actual counters and accelerated travel between ports. It caught an old Ashby summary leaking into later chapters. Compare the pacing of mixed jobs with this repeated route in real flight.
 
+### A paid flight via Els’s sorting office
+
+Use the same classic Waylark that left Tobin with 55,443 credits. In **Three seconds to noon** fly the listening posts and retrieve the buoy register. Continue during the outward trip and try the wrong clock first. The deep post recorded 12:00:05 with an eight-second delay. [File 11:59:57](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=teacups). The 4,800 credit receipt leaves 5,200 to earn.
+
+1. [Read Dead letters](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=registered) at Dispatch. Plot intercept in Orders and follow the lane. At the [sorting office](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=elslist), approach and **Scan for Els** before destroying the platform. Without that scan Els can only return the letters. Continuing after the scan preserves the list.
+2. The contract paid 5,500. Three missiles cost 75 in net worth. Rook had 65,743 credits and a ship and inventory worth another 7,807. Kade called at rank 9. In [Orders](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=piproute), choose the jump for Crownwell, then the [university crossing](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=secondgate), then [the landing](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=studycourse). The plotted route uses known passages. Each crossing waits for the pilot.
+3. Alternatively, at the first choice use Controls → Nav to collect Pip’s cards. At Greyhaven take **Four birthdays** from local Dispatch. Fly to [Juniper Crossing](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=postflight). At [the desk](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=piporr) follow Broom store, Wash house, Clock loft, Pilot steps. A wrong mark and a reload after two correct marks preserved the trail. [Offer the phone or carry Pip’s reply](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=postchoice). The latter paid 2,100 credits. Controls → Nav offered the return to [Els in the bar](http://127.0.0.1:8942/carrier-823/review-ashby.html?start=mailbar). After delivery, Continue and launch restored the route to Kade. The phone ending and loss of the list have automated coverage.
+
+These legs used the live simulation, normal pilot controls and 50 ms steps. Checkpoint restores use isolated browser storage. Check actual reading time, combat pressure and speech separately in the browser.
+
 ## From Voss’s interview to Senet’s evacuation
 
 | Moment | What Rook knows | Action to verify |

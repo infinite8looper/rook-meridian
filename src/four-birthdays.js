@@ -28,6 +28,24 @@ function carryingReply(){
  const d=p.noonCopy?.delivery;
  return d?.choice==='reply'&&!d.returned&&p.system==='Leeds';
 }
+function birthdayDiversion(){
+ if(mode!=='flight'||p.port||p.mission||(!birthdayAvailable()&&!carryingReply())||
+    warp||transit||flight.sequence||flight.auto||flight.localCourse||flight.berthQueued||
+    flight.gateQueued||flight.dockingWait||heldDockOrder())return;
+ const e=laneRoutePort('Leeds');
+ if(!canRouteToBerth(e))return;
+ const reply=carryingReply();
+ return {id:e.id,label:reply?'Bring Pip’s reply to Greyhaven':'Collect Pip’s cards at Greyhaven',
+  action:'postroute:'+(reply?'reply/':'cards/')+e.id};
+}
+function birthdayHelm(){
+ if(mode!=='flight'||p.port||p.mission?.source!=='job'||!p.mission.def?.birthdays||
+    !step()?.birthdayHandoff||p.system!==p.mission.system||warp||transit||flight.sequence||
+    flight.localCourse||flight.auto||flight.dockingWait||flight.berthQueued||flight.gateQueued||heldDockOrder())return;
+ const e=obj();
+ if(!e||e.dead||e!==laneRoutePort(birthdayCounter)||!dockingAllowed(e))return;
+ return {id:e.id,label:'Dock · '+DisplayNames.text(e.name),action:'postdock:'+e.id};
+}
 function birthdayOffice(){
  const reply=carryingReply();
  if(!birthdayAvailable()&&!reply)return '';

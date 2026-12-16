@@ -6047,6 +6047,76 @@
     });
   }
 
+  // The night watch can see the medical lane over the workshop roof.
+  // Put the cab above the dividing wall, well behind the shuttle circuit.
+  function hearthWatchGallery(m){
+    const x=77.35,z=6.55,roof=6.85,frame='#344451',trim='#74818a',pane='#578ca6';
+    const strut=(a,b,r=.052,tone=frame)=>tube(m,a,b,r,r,tone,6);
+    const deck=(lo,hi,a,b,c)=>tube(m,[x,lo,z],[x,hi,z],a,b,c,12,0,Math.PI/12);
+    deck(roof,7.17,2.08,1.87,frame);
+    deck(7.17,9.12,1.42,1.24,steel);
+    deck(8.48,9.14,1.31,2.36,frame);
+    deck(9.14,9.27,2.46,2.46,trim);
+    deck(9.27,9.57,1.82,1.91,frame);
+    deck(9.57,10.93,1.91,2.28,'#24333e');
+    deck(10.93,11.09,2.46,2.46,frame);
+    deck(11.09,11.2,2.36,2.12,trim);
+    deck(11.2,11.48,1.76,1.12,frame);
+    const p=(i,y,r)=>[x+r*Math.cos((i+.5)*Math.PI/6),y,z+r*Math.sin((i+.5)*Math.PI/6)];
+    for(let j=0;j<12;j++){
+      const a=p(j,9.58,1.93),b=p(j,10.94,2.30);
+      quad(m,a,p(j+1,9.58,1.93),p(j+1,10.94,2.30),b,j%3?pane:'#f8cc86',j%4===0?.13:.72,[x,10,z]);
+      strut(a,b,.062);
+      strut(p(j,10.65,2.25),p(j+1,10.65,2.25),.033);
+      strut(p(j,9.23,2.4),p(j,10.11,2.4),.033,trim);
+      if(j!==2)for(const h of [9.72,10.11])strut(p(j,h,2.4),p(j+1,h,2.4),.029,trim);
+      if(j%2)strut(p(j,7.05,1.62),p(j,9.17,2.24),.11);
+    }
+    for(const [dx,dz,top] of [[0,0,13.56],[-.8,.58,12.48],[.49,-.79,12.04]]){
+      const foot=x+dx,at=z+dz;
+      strut([foot,11.3,at],[foot,top,at],.057);
+      for(const y of [11.66,top-.26])strut([foot,y,at-.28],[foot,y,at+.28],.033);
+      tube(m,[foot,top-.08,at],[foot,top+.08,at],.097,.085,'#ff544a',8,1.5);
+    }
+    // Open steel stair from the lift head to the watch floor. The
+    // stringers, tread nosings and handrails share the same pitch.
+    const start=17.45,run=8.63,at=(i,dx,dy)=>[x+dx,7.08+2.19*i/14+dy,start-run*i/14];
+    box(m,[x,9.2,9.03],[1.71,.14,.64],trim);
+    box(m,[x,6.965,18.09],[2.22,.23,1.37],frame);
+    for(let i=0;i<14;i++)box(m,at(i,0,-.055),[1.68,.11,.618],i%2?steel:trim);
+    for(const side of [-.86,.86]){
+      for(const dy of [-.17,.47,.95])strut(at(0,side,dy),at(14,side,dy),dy<0?.119:.042);
+      for(let i=0;i<=14;i+=2){
+        const foot=at(i,side,-.17);
+        strut(foot,at(i,side,.95),.041);
+        if(i%4===0){
+          strut([foot[0],roof,foot[2]],foot,.084);
+          box(m,at(i,side,.15),[.09,.105,.23],'#ffd181',1.25);
+        }
+      }
+    }
+    // A drain and a maintenance walk break up the long shutter.
+    for(const y of [5.31,6.72])box(m,[69.37,y,13],[.64,.14,13.06],frame);
+    for(const end of [6.74,19.24]){
+      strut([69.42,0,end],[69.42,6.78,end],.118,trim);
+      for(let i=0;i<5;i++)box(m,[69.49,.62+1.26*i,end],[.42,.093,.33],frame);
+    }
+    for(let i=0;i<7;i++){
+      const at=7.57+i*1.8;
+      box(m,[69.459,6.02,at],[.04,.67,1.57],i%3===2?'#ffce88':pane,[.72,.09,.82,.33,.46,.11,.8][i]);
+      for(const dz of [-.36,.36])box(m,[69.422,6,at+dz],[.048,.74,.054],frame);
+      box(m,[69.42,5.89,at],[.06,.06,1.60],frame);
+      if(i%2===0){
+        box(m,[69.32,5.19,at],[.32,.18,.92],frame);
+        box(m,[69.15,5.14,at],[.047,.088,.74],'#ffe1a1',1.37);
+      }
+    }
+    for(let j=0;j<4;j++){
+      const at=9.05+j*2.62;
+      box(m,[69.834,3.46,at],[.058,.58,2.28],frame);
+      for(const dz of [-.72,0,.72])box(m,[69.79,3.46,at+dz],[.04,.41,.62],j===2?'#edbc72':pane,j===1?.09:.51);
+    }
+  }
   function hearthArrivalHall(){
     const m=mesh(),sand='#a98a68',copper='#82694a',paint='#536964',lamp='#ffe2a2';
     m.surfaceAtlas='art/hearth-apron-materials.webp';m.closedSolids=true;
@@ -6101,6 +6171,7 @@
         tube(m,[x-.87,4.23,z+1.2],[x-.87,2.83,z+1.2],.026,.026,charcoal,8);
       }
     }
+    hearthWatchGallery(m);
     for(let z=-17;z<22;z+=1.35){
       for(const x of [-1.27,1.27])box(m,[x,.002,z],[.075,.008,.82],'#b8a05e');
       for(const x of [19.7,30.7])box(m,[x,.019,z],[.26,.06,.49],'#c7e3db',.56);

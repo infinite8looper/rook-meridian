@@ -822,6 +822,24 @@ class SpaceRenderer{
     float workLight=exp(-.017*dot(loc.xz-vec2(-4.,-2.),loc.xz-vec2(-4.,-2.)));
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=paint*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
+    if(mode==5&&cityTime>=0.){
+     // Wet steel across the lane picks up blue haze. Rectangular lights
+     // under the canopy spill onto the closed shutter, fading to the sill.
+     if(loc.x>68.9&&loc.x<80.&&loc.z>3.9&&loc.z<19.65&&loc.y>.0){
+      vec3 yard=paint*(.72+.36*grain)*vec3(.235,.342,.478)*(.7+.3*nn.y);
+      float bulb=mod(loc.z-7.57+1.8,3.6)-1.8;
+      float height=5.14-loc.y;
+      float spill=exp(-2.8*bulb*bulb/(1.+.66*abs(height))-max(height,0.)*.74);
+      yard+=paint*vec3(1.,.63,.25)*spill*smoothstep(-.16,.48,height);
+      float lit=em;
+      if(em>1.45)lit*=.27+1.66*pow(.5+.5*cos(cityTime*3.1),8.);
+      yard+=vec3(.018,.047,.095)+col*lit;
+      float bay=smoothstep(6.35,6.69,loc.z)*(1.-smoothstep(19.24,19.65,loc.z));
+      float amount=max(bay,smoothstep(6.65,6.85,loc.y))*smoothstep(.0,.58,loc.y);
+      result=mix(result,yard,amount*boothLight);
+      if(em>1.45)result+=col*(lit-em)*(1.-boothLight);
+     }
+    }
     if(boothLight>0.){
      // The ward return is inside the arcade roof, away from direct sun.
      // Bounce from the lane fades toward the blind corner behind Rook.
@@ -903,6 +921,7 @@ class SpaceRenderer{
     // east windows and warm, local illumination from its six pendants.
     bool mapped=surfaceUV.x>=0.&&atlasReady>0.;
     vec3 paint=mapped?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    mapped=mapped&&em!= -11.; // Separate print sheet, outside the furniture atlas.
     bool wood=mapped&&surfaceUV.x<.5&&surfaceUV.y<.5;
     bool hide=mapped&&surfaceUV.x>.5&&surfaceUV.y<.5;
     bool brass=(mapped&&surfaceUV.x<.5&&surfaceUV.y>.5)||em== -4.;
@@ -922,7 +941,7 @@ class SpaceRenderer{
      // Uncoated bottle stock picks up stains at a much coarser scale
      // than the grain of the paper itself.
      vec2 paper=vec2(loc.z-.36*loc.x,loc.y);
-     paint*=.64+.21*caseGrain(paper*73.)+.17*caseGrain(paper*615.);
+     paint*=.82+.18*caseGrain(paper*73.)+.15*caseGrain(paper*615.);
     }
     // The atlas's scuffed brass also supplies pits and polish breakup.
     // Project from solid coordinates so the wear stays put during a walk.
@@ -1047,13 +1066,17 @@ class SpaceRenderer{
        float fibre=caseGrain(vec2(board.x*158.+warp*3.3,board.y*8.+2.*wear));
        float rough=.35*wear+.19*fibre+.27*patina+.19*warp;
        float openGrain=smoothstep(.59,.79,rough);
-       float split=abs(fract(5.8*board.x+.012*(warp-.5)+.24)-.5);
+       float split=abs(fract(4.1*board.x+.016*(warp-.5)+.24)-.5);
        float joint=1.-smoothstep(.003,.016,split);
        float drag=caseGrain(board*vec2(154.,6.)+vec2(0.,warp));
        float abrasion=smoothstep(.76,.95,drag)*smoothstep(.42,.76,wear);
        float ring=abs(length(board-vec2(-.133,-.211))-.054);
        float mark=(1.-smoothstep(.0004,.0036,ring))*smoothstep(.29,.65,fibre);
-       linear*=vec3(1.16,.86,.71)*(.70+.50*rough);
+       // Wear through the varnish where forearms and cups slide.
+       float rubbed=caseGrain(board*vec2(9.,6.)+.42*warp);
+       float honey=smoothstep(.21,.79,.57*rubbed+.43*fibre);
+       vec3 oak=mix(vec3(.026,.012,.008),vec3(.12,.053,.021),honey);
+       linear=mix(linear*vec3(1.14,.91,.69),oak,.36)*(.54+.84*rough);
        linear+=vec3(.12,.067,.031)*(openGrain+.41*mark+.59*abrasion);
        // Trace window ribs and the caged lamp in the same directions seen
        // from the camera. A scuffed surface breaks up each long highlight.
@@ -1074,7 +1097,7 @@ class SpaceRenderer{
        float metal=1.-smoothstep(.044,.077,width);
        glint=mix(glint,vec3(.008,.006,.005)+vec3(.23,.134,.054)*smoothstep(.035,.069,width),metal*mask);
        linear+=fresnel*lacquer*glint;
-       linear*=1.-.61*joint;
+       linear*=1.-.34*joint;
       }
       float across=dot(miss,vec2(along.y,-along.x))+.024*(wear-.5);
       vec2 footprint=vec2(across/.066,dot(miss,along)/spread);
@@ -1144,6 +1167,7 @@ class SpaceRenderer{
     if(loc.x>3.81&&loc.x<4.17&&loc.z>5.09&&loc.z<5.80&&loc.y> -1.116&&loc.y<-.58){
      float lit=smoothstep(-1.11,-1.06,loc.y)*(1.-smoothstep(-.79,-.65,loc.y));
      linear*=vec3(.25,.22,.20)*(.55+.45*lit);
+     if(em== -11.)linear+=albedo*vec3(.061,.043,.024)*lit;
      if(glass)linear+=vec3(.72,.31,.057)*pow(max(0.,1.-abs(reflected.z+.78)),34.)*lit;
     }
     if(steel){
@@ -2395,8 +2419,8 @@ class SpaceRenderer{
    }
   }
   if(mode===31)gl.uniform2fv(this.loc(p,'refineryFinish'),material.refinery);
-  if(mode===8){
-   gl.uniform1i(this.loc(p,'outerPlate'),key==='sphereShell');
+  if(mode===8)gl.uniform1i(this.loc(p,'outerPlate'),key==='sphereShell');
+  if(mode===8||mode===5){
    gl.uniform1f(this.loc(p,'cityTime'),material?.cityTime??-1);
   }
   if(lights){

@@ -972,9 +972,16 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   else{focusId=control.id;pilotCommand(control.key)}
   return;
  }
- if(a==='departurehelm'){
-  const control=departureHelmControl();
-  if(control?.action===action)plotLocalCourse(getE(control.id),true);
+ if(a==='postdock'){
+  const control=birthdayHelm();
+  if(control?.action===action){focusId=control.id;pilotCommand('dock')}
+  return;
+ }
+ if(a==='postroute'||a==='university'||a==='departurehelm'){
+  const control=a==='postroute'?birthdayDiversion():a==='university'?universityControl():departureHelmControl();
+  if(control?.action!==action)return;
+  if(a==='postroute')setConsolePage('close');
+  plotLocalCourse(getE(control.id),true);
   return;
  }
  if(a==='patrolhelm'){
@@ -982,6 +989,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(control?.action!==action)return;
   if(control.key==='course')consoleCommand('intercept');
   else if(control.key==='select')focusId=control.id;
+  else if(control.key==='goto')pilotCommand('goto');
   else scanShip(target());
   return;
  }

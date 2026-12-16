@@ -797,7 +797,14 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(arrestJob()&&(!off||st.arrestReceipt))[text,hint]=arrestOrders();
  if(st?.kind==='boardDisposal'&&!off)[text,hint]=disposalOrders();
  if(st?.kind==='boardWarrant'&&!off)[text,hint]=warrantOrders();
- if(st?.kind==='bounty'&&!off)[text,hint]=bountyOrders();
+ if(st?.kind==='bounty'&&!off){
+  [text,hint]=bountyOrders();
+  const s=p.mission.bounty;
+  if(p.mission.def.patrolCall?.mail&&s?.active&&!s.away&&!s.warned&&patrolSortingOffice(st)){
+   text='Destroy the platform.';
+   hint='Optional · Scan for Els first (O) · '+displayDistance(cargoScannerRange);
+  }
+ }
  if(st?.kind==='terminalClosing')[text,hint]=[st.text,'Mission terminal'];
  if(st?.kind==='fennFlight'&&!off)[text,hint]=fennOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
@@ -816,6 +823,12 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   if(queue){text=queue.text;hint=queue.hint}
  }
  if(flight.sequence){const s=flight.sequence;text=(s.kind==='dock'?'Docking at ':'Launching from ')+s.port.name;hint=s.kind==='launch'?'Departure clearance granted':s.berthRoute&&s.t<s.berthRoute.brake+s.berthRoute.arcTime?'Port control aligning the ship':'Final approach · clearance granted';}
+ // Keep both choices above the cockpit bezel. The log retains the full brief.
+ const university=!p.mission&&p.quillCourse&&text===quillIntervalOrders()?.[0]&&universityControl();
+ if(university&&birthdayDiversion()){
+  text='Kade · University bar';
+  hint=(carryingReply()?'Pip’s reply':'Pip’s cards')+' (optional) · Controls → Nav';
+ }
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');
  const control=escort?.control||
@@ -825,6 +838,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (copperTarget&&copperHelmControl())||
   (!p.mission&&p.willardCourse&&kadeReturnControl())||
   (!p.mission&&p.chapter===3&&departureHelmControl())||
+  university||
+  (!off&&st?.birthdayHandoff&&birthdayHelm())||
   (!p.mission&&p.yardCourse&&text===hasumiIntervalOrders()?.[0]&&slateHelmControl())||
   (!off&&st?.kind==='wagerRace'&&wagerControl())||
   (!off&&st?.krell&&krellFlightGuide()?.control)||
