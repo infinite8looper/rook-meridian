@@ -153,6 +153,10 @@ function assignmentText(){
     p.mission.outlaw?.raid&&p.mission.outlaw.open?'Split up to lose the patrol. Kade will look for Quill. Take shelter with Tobin. ':'';
   return purpose+outlawOrders().join(' ');
  }
+ if(st&&p.slot==='classic'&&p.mission.source==='story'&&p.mission.index===4&&p.mission.system===p.system){
+  const brief=quillBrief(st);
+  if(brief)return brief;
+ }
  if(st?.briefing==='ashby')return ashbyBrief();
  if(st&&p.mission.source==='story'&&p.slot==='classic'&&p.mission.index===1&&p.system===p.mission.system){
   if(p.port){
@@ -743,6 +747,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='clock'){clockAction(k);return}
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
+ if(a==='quillhelm'){quillHelm(k);return}
  if(a==='pumphelm'){pumpHelm(k);return}
  if(a==='chalk'){chalkAction(k);return}
  if(a==='mill'){if(k==='receipt')collectMillFee();else millOrder(k);return}

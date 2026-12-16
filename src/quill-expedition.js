@@ -314,7 +314,7 @@ function expeditionRoomAction(action){
   log('University public house · Kade kept the seat by the door. I can come back when I’m ready.');
   stationPage('concourse');save();return;
  }
- if(room==='pub')log('Voss’s blue docket · a museum delegation has already asked for the Golden Anchor excavation.');
+ if(room==='pub')log('Voss’s blue docket · Golden Anchor, Rift-3 · GA 4716. '+(p.vossQuestion==='paper'?'Voss rescued the docket from the fire.':'Senet testified for Voss at his licence hearing.')+' She may know who visited Quill. Two museum visitors have already asked for her.');
  if(room==='dig'){p.senetPrint=true;log('Golden Anchor · Senet identified the missing Pryce stone. Its markings differ from the original field print.')}
  if(room==='shop'){if(p.senetPanels==='aboard'){p.senetPanels='delivered';log('Tobin’s shop · Nell’s panel rack signed over to Mara Senet.')}p.senetSheltered=true;p.rank=Math.max(10,p.rank||1);log('Greyhaven · Senet has the prints and a room at Tobin’s. Quill’s old pilot is in Greenwater.')}
  progressStage();
@@ -325,6 +325,36 @@ function expeditionRoomAction(action){
  if(room==='dig'){launch();return}stationPage('concourse');save();
 }
 function waitingForHollis(){return p.slot==='classic'&&p.chapter===5&&p.senetSheltered&&belowDispatchRank(11)}
+function universityBrief(){
+ const m=p.mission;
+ if(!p.port)return 'Kade found a pilot who knew Quill. Objective (N) → Dock (F3) at Scholar’s Reach.';
+ if(!expeditionRoom())return 'Launch and head for Scholar’s Reach to meet Kade.';
+ if(lastPortTab!=='expedition')return 'Kade is waiting at the university bar. On the Concourse, choose Visit University public house.';
+ const key=expeditionLines('pub')[m.quillLine||0];
+ if(m.quillDeclining)return key==='later'?'Return to the concourse. When you’re ready, choose Join Kade at the table.':'Continue to hear where Kade will wait.';
+ switch(key){
+  case 'offer':return 'Voss may know where Rowan Quill went. Join the interview or come back later. This is unpaid.';
+  case 'acceptInterview':case 'cover':return 'Continue with Kade. Agree on a cover story before Voss arrives.';
+  case 'late':case 'pilot':return 'Listen to Voss. He flew samples for the university before the fire.';
+  case 'empty':return 'Ask Voss about the burnt docket or about flying with Senet. Either question keeps the interview going.';
+  case 'askPaper':case 'paper':return 'Continue to hear how Voss got the blue copy during the fire.';
+  case 'askPilot':case 'trust':return 'Continue to hear why Voss trusts Mara Senet.';
+  case 'found':case 'warning':return 'Quill missed his appointment. Continue to hear what Voss knows about his disappearance.';
+  case 'destination':return 'Senet may know who called on Quill. '+(m.docketBack?'Two visitor stamps. Read the field number to turn the docket back.':'Golden Anchor · GA 4716. Turn the docket over to inspect the stamps.')+' Continue when ready.';
+  case 'museum':return 'Two museum visitors got there first. Continue with Kade to plan the flight to Golden Anchor.';
+  case 'leave':return 'Find Mara Senet at Golden Anchor, field GA 4716. Return to the landing pad, then launch with Kade.';
+  default:return 'Kade found a pilot who knew Quill. Continue with her at the university table.';
+ }
+}
+function quillBrief(st){
+ if(st.quillRoom==='pub')return universityBrief();
+ if(st.quillRoom==='dig')return goldenBrief();
+ if(!['yards','field'].includes(st.expedition))return null;
+ const lead='Senet may know who visited Quill before the fire. ';
+ if(p.port)return lead+'Launch with Kade to reach Golden Anchor in Rift-3.';
+ const s=p.mission.expeditionState;
+ return (st.expedition==='yards'?lead:s?.phase==='approach'?'Voss’s docket puts Senet at field GA 4716. ':'')+expeditionOrders().join(' ');
+}
 function quillIntervalOrders(){
  if(p?.slot!=='classic'||p.chapter!==4||p.mission||!p.tobinGift)return null;
  const work=currentStoryWork();
@@ -1350,6 +1380,63 @@ function updateExpedition(dt){
   }
  }
 }
+// Orders, the pilot log and the touch control all use the same live clearance.
+// The action includes the objective id so a second tap cannot cancel an approach
+// or engage a freshly selected ring while the HUD is updating.
+function quillRouteGuide(s,e){
+ const note=(title,hint)=>({title,hint});
+ const navigate=(title,label,approach=false)=>{
+  const active=e&&flight.auto===e.id&&flight.autoMode===(approach?'goto':'dock');
+  const guide=note(title,active?(approach?'Approaching the marked fix.':'Docking autopilot engaged.'):
+   approach?'Objective (N) → Go To (F2)':'Objective (N) → Dock (F3)');
+  if(!active&&e&&obj()===e&&mode==='flight'&&!transit&&!warp&&!flight.sequence&&!flight.dockingWait){
+   const select=target()!==e;
+   guide.control={label:select?'Select objective':label,action:'quillhelm:'+(select?'KeyN':approach?'F2':'F3')+'/'+e.id};
+  }
+  return guide;
+ };
+ if(!s)return navigate('Land at Golden Anchor.','Dock at Golden Anchor');
+ if(transit?.lane)return note(s.leg==='field'?'Inbound to Glass Anchor.':s.route?'Riding the border lane.':'Passing the research yards.',
+  'Stay coupled. Wait for the next call.');
+ if(transit?.e?.kind==='gate')return note('Crossing into Rift-3.','Kade will meet you beyond the gate.');
+ if(s.leg==='yards'){
+  const d=s.departure;
+  if(d&&d.cleared<s.route){
+   if(!s.route)return note('Wait for Kade’s launch call.','The first lane will be marked automatically.');
+   if(s.route===2)return note('Wait for Kade to leave formation.','Gate clearance in '+Math.ceil(d.gateWait||0)+' s');
+   if(d.heard.includes('watchReport'))return note('Border crossing approved.','Wait for Kade to mark the second lane.');
+   return note('Hold for the battleship’s reply.',d.heard.includes('researchHail')?'Kade is requesting border clearance.':'Listen to the watch on Amber Crossing.');
+  }
+  if(s.route===2)return navigate('Take the Rift-3 jump gate.','Dock with Rift gate');
+  return navigate(s.route?'Take the second lane off the battleship’s bow.':'Take the first lane past the research yards.',s.route?'Dock with second lane':'Dock with first lane');
+ }
+ const c=s.glassContact;
+ if(c&&!c.open)return note('Hold at the Rift gate.','Kade will mark the lane to Glass Anchor.');
+ if(s.phase==='start')return navigate('Take the lane to Glass Anchor.','Dock with Glass lane');
+ if(s.phase==='clearance'){
+  if(!c.hailed)return navigate('Close to 3 km of Glass Anchor.','Go To Glass Anchor',true);
+  if(c.heard.includes('glassAnswer'))return note('No patrols beyond Glass Anchor.','Wait for Kade to send the landing fix.');
+  if(c.heard.includes('glassHold'))return note('Commercial traffic is grounded.','Hold here while Kade explains the university flight.');
+  return note('Listen to Glass Anchor traffic control.','Wait for the university flight to be cleared.');
+ }
+ if(s.phase==='approach')return navigate('Approach Golden Anchor’s landing ring.','Go To landing ring',true);
+ if(s.phase==='reveal')return s.digListening?
+  note('Hold above the landing ring.','Wait for Kade to finish calling the ground.'):
+  note('Watch the landing ring.','Wait for the contacts to appear.');
+ if(s.phase==='regroup')return note('Wait for Kade to rejoin you.','Landing clearance follows her report.');
+ const count=expeditionHostiles().length;
+ return count?note('Clear the landing ring · '+count+' left','Objective (N) selects a hostile contact.'):note('Hold above Golden Anchor.','Wait for Kade’s report.');
+}
+function quillFlightGuide(){
+ const st=step();
+ if(!st||p.port||p.system!==p.mission.system||p.slot!=='classic'||p.mission.index!==4||p.mission.source!=='story')return;
+ if(st.quillRoom==='dig')return quillRouteGuide(null,laneRoutePort('Sprague'));
+ if(st.expedition==='yards'||st.expedition==='field')return quillRouteGuide(expeditionState(),expeditionObjective());
+}
+function quillHelm(key){
+ if(mode!=='flight'||quillFlightGuide()?.control?.action!=='quillhelm:'+key)return;
+ keyFlight(key.split('/')[0],{});
+}
 function expeditionOrders(){
  if(step()?.sphere)return sphereOrders();
  if(step()?.evac)return evacuationOrders();
@@ -1360,11 +1447,9 @@ function expeditionOrders(){
  if(step()?.yard)return yardOrders();
  if(step()?.krell)return krellOrders();
  const s=expeditionState(),e=expeditionObjective();
- if(s.departure&&s.departure.cleared<s.route)return [s.route===1?'Listen to the battleship’s hail.':s.route===2?'Follow Kade out of the lane.':'Form up with Kade.','Stand by for the next flight instruction.'];
- if(s.leg==='yards')return [s.route<2?'Fly the Scholar’s Reach trade lanes.':'Take the Rift-3 jump gate.',e?.name||'Keep Kade in sight.'];
- if(s.glassContact&&!s.glassContact.open)return ['Form up with Kade at the gate.','Stand by for the Glass Anchor lane.'];
- if(s.phase==='clearance'&&s.glassContact)return [s.glassContact.hailed?'Listen to Glass Anchor traffic control.':'Approach Glass Anchor for traffic information.','Kade has the university cargo papers.'];
- if(s.leg==='field')return [({start:'Take the lane to Glass Anchor.',approach:'Fly to the excavation’s landing shelf.',reveal:'Identify the contacts near the landing ring.',fight:'Destroy the four Directorate fighters.',regroup:'Rejoin Kade above the landing ring.'})[s.phase],s.phase==='fight'?expeditionHostiles().length+' hostile contacts':'Escort Kade to Golden Anchor.'];
+ if(s.leg==='yards'||s.leg==='field'){
+  const guide=quillRouteGuide(s,e);return [guide.title,guide.hint];
+ }
  if(s.escapeCollar&&!s.escapeCollar.route)return ['Clear the orbital collar with Senet.','Stand by for a course into the ice.'];
  if(s.leg==='ice')return [({start:'Escape with Senet into the ice.',listen:'Stay with Senet in the quiet pocket.',shelter:'Fly to Wick Sound Survey Station.'})[s.phase],'Keep the Dapple Mare with you.'];
  if(s.wickAssault&&s.phase==='clear')return ['Check the Dapple Mare for damage.','Listen for Senet’s route out of the cloud.'];
