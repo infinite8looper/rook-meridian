@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · The old freight hole
+
+**Review.** [Hearth alongside the painting](http://127.0.0.1:8942/carrier-675/review-hearth.html) remains the single-room art review. See the next entry for voice, model and object review. 20f5cb17 on main passed 275 tests. The public Pages build lagged while five capture jobs from the earlier run were still recording. Verify deployment separately.
+
+**Glass Heron.** 880053bc · [Eight additional starts](http://127.0.0.1:8942/carrier-676/review-starts.html?start=nightroll), 3f23aedcaa8d475f, launcher and code compared over HTTP. A temporary rehearsal from the previous invitation using the roll promise. These eight are separate from the 120 in the checked-in launcher. Rehearse via the [itinerary](CAMPAIGN-CONTINUITY.md#through-the-old-freight-hole). In the simulation flew from Slate Landing through the three pilots’ challenge, queued the hole, restored mid-crossing and followed the mark to the time clock. Confirmed the old build lost the crossing at 0.7 s. Tests now restore at that time in both directions and finish in the destination system. Checked both watch choices, delayed taps and Brass Spire’s permit. 195 tests passed and both yard files passed again with the new permit check (12 tests).
+
+**Next.** Add repeatable starts to the normal rehearsal from noodlemail. Check real-time difficulty under pressure. Audit the boarding car, workers, rescue and pursuit to the receiving mast with a single pilot. Follow the hold conversation through both slip decisions and the rank 16 return. A seeded stage or supplied credits cannot establish full campaign playability. Keep art sign-off open.
+
 ## December 15 · Azure Coast and Slate Landing
 
 **Jeremy’s review.** [Live Hearth beside the reference](http://127.0.0.1:8942/carrier-675/review-hearth.html), [Kade’s booth](http://127.0.0.1:8942/carrier-675/review-hearth.html?start=askkade), [Olin’s five recordings](http://127.0.0.1:8942/carrier-674/docs/voice-review.html?q=Olin%20Marr). Select the highlighted pilot, walk to the counter and hide the interface. The detail buttons zoom only the painting. Verified in desktop Firefox at the booth on 672 and at the counter on 675 including restore. [Object and character issues](HUMAN-ANIMATION-RESEARCH.md#inspect-objects-in-the-live-shot) remain open, as do listening, phone and visual sign-off. Hold broader art rollout until feedback. Keep the separate Senet review.
