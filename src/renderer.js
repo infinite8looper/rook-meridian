@@ -900,7 +900,7 @@ class SpaceRenderer{
     // Caged wall lights between the bottle racks, on the customer side
     // of the shelf edge. Keep the warmth local to the lamp and its backing.
     if(loc.x< -1.1){
-     vec3 source=vec3(-4.035,-.54,loc.z<-.025?-1.55:1.50);
+     vec3 source=vec3(-4.035,-.58,loc.z<-.025?-1.55:1.50);
      vec3 delta=source-loc;
      float d2=dot(delta,delta);
      float lambert=max(0.,dot(nn,normalize(delta)));
@@ -955,7 +955,14 @@ class SpaceRenderer{
      // Olin stands between the two light sources and the oak.
      float atApron=loc.z+reflected.z*((-2.44-loc.x)/reflected.x);
      float glint=(1.-smoothstep(0.,.108,miss))*smoothstep(.17,.37,abs(atApron-.09));
-     linear+=vec3(1.,.50,.18)*glint*glint*gloss*.67*(1.-smoothstep(4.18,4.44,abs(atShelf.z-.19)));
+     linear+=vec3(1.,.50,.18)*glint*glint*gloss*(.25+.43*patina)*(1.-smoothstep(4.18,4.44,abs(atShelf.z-.19)));
+     // Reflect the two narrow mantles in the rubbed oak, with Olin
+     // interrupting the ray between the worktop and the rack.
+     vec3 lamp=loc+reflected*((-4.035-loc.x)/reflected.x);
+     float dr=min(abs(lamp.z+1.55),abs(lamp.z-1.50));
+     float smear=length(vec2(dr, .49*(lamp.y+.58)));
+     float visible=smoothstep(.18,.38,abs(atApron-.09));
+     linear+=vec3(1.,.51,.16)*visible*(1.-smoothstep(.035,.25,smear))*patina*.36;
     }
     if(brass||glass||steel){
      float stripe=pow(max(0.,1.-abs(reflected.y-.35)),9.);
@@ -984,6 +991,18 @@ class SpaceRenderer{
      float source=1.-smoothstep(.08,.62,abs(loc.z-(loc.z<-.025?-1.55:1.50)));
      linear=linear*(.27+.70*edge)+vec3(1.,.46,.12)*(.033+source*.24)*(edge+.73*curve);
     }
+    if(steel){
+     // The long mullions and lit shelves break up the dark steel.
+     float band=pow(max(0.,1.-abs(reflected.x-.64)),18.);
+     float warm=pow(max(0.,1.-abs(reflected.z+.34)),15.);
+     float grain=.68+.78*(patina-.33);
+     linear=linear*.63+grain*(vec3(.33,.42,.53)*band+vec3(.47,.23,.07)*warm);
+    }
+    if(em== -9.){
+     float grazing=pow(1.-clamp(dot(nn,view),0.,1.),5.);
+     float panel=smoothstep(.1,.56,reflected.x);
+     linear=vec3(.018,.006,.002)+(.015+grazing*.24)*mix(vec3(.68,.35,.18),vec3(.54,.70,.86),panel);
+    }
     // Glazed oak reflects the pendants through a broken layer of polish.
     if(wood&&nn.y>.89&&abs(loc.y+1.1195)<.002&&reflected.y>.05){
      vec3 lamp=loc+reflected*((.84-loc.y)/reflected.y);
@@ -993,12 +1012,17 @@ class SpaceRenderer{
      float focus=1.-smoothstep(.055,.53,length(vec2(dx*.61,dz)));
      linear+=vec3(1.,.46,.143)*focus*focus*polish*.87;
     }
-    float emission=max(0.,em);
-    if(em>0.&&loc.x>3.09&&loc.x<3.39&&loc.y> -1.18&&loc.y< -1.05){
-     float fade=1.-smoothstep(.006,.078,abs(loc.y+1.126));
-     emission=.26+.53*fade;
-    }
-    linear+=albedo*emission*3.2;
+    if(em== -7.||em== -8.){
+     // Diffusing glass wraps a hot core. The rim has a longer path
+     // through amber glass. The flutes keep their own moving highlights.
+     bool wall=em== -7.;
+     float height=abs(loc.y+(wall?.58:1.126))/(wall?.108:.060);
+     float face=clamp(dot(nn,view),0.,1.);
+     float heat=(1.-smoothstep(.10,1.02,height))*smoothstep(.18,.99,face);
+     vec3 mantle=mix(vec3(.67,.118,.016),vec3(2.3,1.36,.82),heat);
+     float streak=pow(max(0.,1.-abs(reflected.z-.28)),25.);
+     linear=linear*.055+mantle*(wall?1.:.82)+vec3(.48,.54,.62)*streak*(1.-heat);
+    }else linear+=albedo*max(0.,em)*3.2;
     float height=loc.y+2.2;
     if(hasRelief>0.&&nn.y>.85){
      float shelf=height<1.5?0.:height<2.3?1.:2.;

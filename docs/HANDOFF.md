@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Hearth counter and booth inspection
+
+**Jeremy’s review.** [Compare the live bar and the painting](http://127.0.0.1:8942/carrier-683/review-hearth.html) or [sit at Kade’s table](http://127.0.0.1:8942/carrier-683/review-hearth.html?start=askkade) · dfb029d98e43aed0. Select the highlighted start. At the counter choose Lamp and glass. At the booth choose Mug and hand. Hide the interface to inspect, show it to move. Firefox verified the rack lights on 682 and the revised mug on 683. 77 checks passed. [What changed and what to compare](HUMAN-ANIMATION-RESEARCH.md#counter-and-booth-material-check). This room is a sample. Keep broader rollout pending feedback. The hands do not yet hold the mug, Kade’s posture and shoulders still need work and the background is far below the painting. Keep the Senet sign-off separate.
+
+**Campaign.** 5b3d7bb2 verified on GitHub main with 211 merge checks. At 23:55 the Pages build was still 1c3ab203e3eca5d9. The two rehearsal links below remain usable locally. Continue the landing gallery audit. Check Kit’s CPU run before starting other recordings. Keep unrelated user changes in src/npc-cargo.js, docs/HANDOFF.md, local notes and shape files separate.
+
 ## December 15 · Glass Heron to the chart table
 
 **Flight.** 95eb907a · [138 isolated pilots](http://127.0.0.1:8942/carrier-678/review-starts.html?start=bridgepods) · b74d5b9bb2075e29. All 138 restored in the rehearsal. Matched 143 QA links with no missing or unreferenced pilots, fixed a duplicate pilot name, verified the launcher and bundle over HTTP. The 18 new starts are from the same pilot. See [rescue and earnings](CAMPAIGN-CONTINUITY.md#the-two-names-on-the-roll). Verified both slip decisions separately, payout across reload and Onda’s chart. Scripted aim and supplied earlier earnings leave difficulty, manual controls and earned progression open.

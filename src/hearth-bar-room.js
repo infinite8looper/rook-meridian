@@ -115,7 +115,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    }
    if(i===1||i===0)band(.125,.145,1.009,ink);
  }
- function mug(x,y,z,tone='#7c8176'){
+ function mug(x,y,z,tone='#7c8176',angle=.24+.32*Math.sin(z*9)){
    // Rolled steel lip, inset liquid and a worn foot ring.
    const start=m.p.length;
    const shell=[[y,.044],[y+.004,.048],[y+.010,.052],[y+.026,.053],[y+.104,.057],
@@ -130,10 +130,14 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
      }
    }
    turn(start,1,z,x);
-   cap(m,rings.at(-1),'#25180f',-5,[x,y+.108,z]);
+   // The drink darkens away from the window. Give the meniscus a
+   // separate sloped rim so that a narrow glint moves with the eye.
+   const drink=circle(y+.1135,.0498);
+   join(m,drink,rings.at(-1),'#462412',-9);
+   cap(m,drink,'#25180f',-9,[x,y+.108,z]);
    // A continuous rolled strap with a returned end at each rivet.
    // Form its cross-sections perpendicular to the tangent of the bend.
-   const angle=.24+.32*Math.sin(z*9),c=Math.cos(angle),s=Math.sin(angle);
+   const c=Math.cos(angle),s=Math.sin(angle);
    const point=(u,v,w)=>[x+c*u-s*w,y+v,z+s*u+c*w];
    const handle=[[.051,.103],[.078,.103],[.087,.101],[.094,.095],[.097,.087],
      [.096,.052],[.093,.042],[.087,.035],[.08,.032],[.048,.032]];
@@ -160,7 +164,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    // Ribbed amber glass with a milled crown, broad lower rim and four stays.
    const rings=[[.245,.059],[.252,.105],[.261,.109],[.279,.108],[.315,.092],[.349,.066],[.365,.032]].map(([h,r])=>
      Array.from({length:80},(_,i)=>{const a=i*Math.PI/40,rad=r*(1+.024*Math.cos(20*a));return [x+rad*Math.cos(a),y+h,z+rad*Math.sin(a)]}));
-   for(let j=1;j<rings.length;j++)join(m,rings[j-1],rings[j],'#d6954b',.54);
+   for(let j=1;j<rings.length;j++)join(m,rings[j-1],rings[j],'#d6954b',-8);
    cap(m,rings[0],'#f2cf98',.58,[x,y+.26,z]);cap(m,rings.at(-1),brass,0,[x,y+.35,z]);
    profile(x,z,[[y+.247,.104],[y+.251,.112],[y+.260,.113],[y+.264,.109]],brass,48);
    profile(x,z,[[y+.359,.043],[y+.365,.045],[y+.371,.033],[y+.377,.018],[y+.383,.009]],brass);
@@ -367,11 +371,12 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    }
    rod([x,1.1,z],[x,1.91,z],.026,iron,20);
    profile(x,z,[[1.443,.033],[1.469,.044],[1.487,.083],[1.502,.088],[1.516,.082]],brass,32);
-   profile(x,z,[[1.514,.056],[1.523,.065],[1.548,.067],[1.713,.067],[1.729,.056]],'#ffb04a',32,.91);
+   profile(x,z,[[1.514,.056],[1.523,.065],[1.548,.067],[1.713,.067],[1.729,.056]],'#ffb04a',48,-7);
    profile(x,z,[[1.726,.087],[1.74,.091],[1.754,.086],[1.764,.055],[1.781,.049],[1.805,.031]],brass,32);
    for(let j=0;j<8;j++){
      const a=j*Math.PI/4,dx=.079*Math.cos(a),dz=.079*Math.sin(a);
-     rod([x+dx,1.51,z+dz],[x+dx,1.73,z+dz],.005,iron,6);
+     rod([x+dx,1.51,z+dz],[x+dx,1.73,z+dz],.0036,iron,8);
+     for(const h of [1.526,1.713])rod([x+dx,h-.006,z+dz],[x+dx,h+.006,z+dz],.0068,brass,12);
    }
    for(const h of [1.558,1.668])for(let j=0;j<20;j++){
      const at=i=>[x+.079*Math.cos(i*Math.PI/10),h,z+.079*Math.sin(i*Math.PI/10)];
@@ -445,7 +450,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    rod([x,1.087,z],[x,1.088,z],r*.81,'#85683c',24);
    rod([x,1.088,z],[x,1.089,z],r*.55,brass,6);
  }
- mug(-18.90,1.081,14.93,'#82796e');
+ mug(-18.90,1.081,14.93,'#82796e',-.62);
  for(let j=0;j<6;j++)mug(counterX+.18,1.081,10.10+.157*j);
  for(const z of [12.01,14.59,16.20,19.14]){
    const x=counterX+1.13;
@@ -477,7 +482,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    }
    profile(x,z,[[.006,.270],[.035,.282],[.066,.15],[.11,.066],[.65,.064],[.71,.24]],iron);
    board([x,.741,z],[1.75,.078,.92]);rod([x-.84,.735,z-.47],[x+.84,.735,z-.47],.014);
-   tableLamp(x+.48,z,.783);mug(x-.25,.783,z+.23);mug(x-.48,.783,z-.23,'#9e9381');
+   tableLamp(x+.48,z,.783);mug(x-.25,.783,z+.23,'#7c8176',1.78);mug(x-.48,.783,z-.23,'#9e9381',1.96);
  }
  // Caged amber pendants light the bar and form a line towards the last booth.
  for(const z of [11.46,15.27,19.55]){
