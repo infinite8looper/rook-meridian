@@ -314,14 +314,16 @@ test('the lower winding closes below the switch bank and stays in view under thr
 
 test('warming the display during the grid pass never puts a test bearing on the windshield',()=>{
  const run=game();
- run(`let charts=0,copies=0,showing=false;
+ run(`let charts=0,copies=0,showing=false,glass=false;
  const ctx={save(){},restore(){},scale(){},clearRect(){showing=false}};
+ const ink={save(){},restore(){},setTransform(){},clearRect(){glass=false}};
  document.createElement=()=>({getContext:()=>ctx});
- windshieldInk=()=>{canopyProjection={layer:{width:overlay.width,height:overlay.height}};return {}};
- drawFlightInstruments=()=>charts++;
- exposeWindshield=(w,h,frame,progress,output)=>{if(output!==ctx)throw Error('Visible test label');copies++;showing=true};
+ windshieldInk=()=>{canopyProjection={layer:{width:overlay.width,height:overlay.height},ink};return ink};
+ drawFlightInstruments=()=>{charts++;glass=true};
+ exposeWindshield=(w,h,frame,progress,output)=>{if(output!==ctx||!glass)throw Error('Wrong test surface');copies++;showing=true};
  prepareProjectorLabels(800,500,800,500);
  prepareProjectorLabels(800,500,800,500);`);
- assert.ok(run('charts===1&&copies===1&&!showing'));
- assert.ok(run('prepareProjectorLabels(640,320,640,320);charts===2&&copies===2&&!showing'));
+ assert.ok(run('charts===1&&copies===1&&!showing&&!glass'));
+ assert.ok(run('prepareProjectorLabels(640,320,640,320);charts===2&&copies===2&&!showing&&!glass'));
+ assert.ok(run('glass=true;startLaunchSeat(0);!glass'));
 });
