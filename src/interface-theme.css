@@ -568,6 +568,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight .deck-center .comms:not(.hidden){padding:10px 13px;pointer-events:auto;font:19px/1.3 var(--sans);color:#dcebe3}
 .deck-radio[data-wing]:has(.comms:not(.hidden))::after{content:attr(data-wing);display:block;margin:0 13px 6px;padding:6px 0;border-top:1px solid #416164;color:var(--deck-ink);font:600 16px/1.2 var(--mono);letter-spacing:.3px}
 .deck-radio[data-wing*="Cover"]:has(.comms:not(.hidden))::after{color:#ffc183}
+/* Composite the lettering together before the perspective transform.
+   Firefox otherwise clips the lower strokes of successive lines. */
+.deck-center .deck-radio .comms:not(.hidden){filter:drop-shadow(0 0 1px #94eee52e)}
 .deck-center .comms .minilabel{display:block;font:600 12px var(--mono);margin-bottom:5px}
 #ui.flight .comms .boat-call{color:#91e8ec;letter-spacing:.04em}
 #ui.flight .linnet-key{
