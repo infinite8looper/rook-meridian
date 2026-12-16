@@ -76,6 +76,41 @@ function buildCedarFleet(s){
   if(e.expeditionRole.startsWith('rearGun'))e.cloak=0;
  }
 }
+// At the pump watch the Drift-29 *gate* is the decoy route. A8 has no
+// coil. Move the Dock control to A7 only when Tobin finishes identifying it.
+function cedarOrders(s,e,auto,order,lane){
+ const run=s.cedarFlight;
+ const go=(title,hint,label)=>auto==='goto'?order(title,'Autopilot · '+hint):order(title,'Objective (N) → Go To (F2).','F2',label);
+ switch(s.phase){
+ case 'start':
+  return run.laneOpen?lane('Cedar Hollow'):order('Stay with the convoy.','Kade is clearing the first relay to Cedar Hollow.');
+ case 'approach':
+  if(!run.outbound)return order('Wait for the pump watch.',run.pumpWatch?'Tobin is calling Cedar Hollow on the tow frequency.':'Give Sunday Best room to clear the last relay.');
+  return go('Check the Drift-29 gate approach.',run.hailAge!=null?'Listen for an answer on the gate line.':'Watch the navigation lights ahead.','Check gate line');
+ case 'divert':
+  if(transit?.lane)return order('Stay coupled behind the scientists.','Watch the work lights for the end of the powered section.');
+  if(run.waiting)return order('Coupling queued at A7.','Let Kade and both transports go first.');
+  if(!run.constructionOpen){
+   if(run.inspected)return order('Hold at the bare frame.','Tobin is identifying the first working coil.');
+   return go('Leave the gate line. Head to frame A8.','Follow the work lights to the unfinished lane.','Go to A8');
+  }
+  if(laneOffline(e))return order('A7 is offline.','Wait for the relay to recover.');
+  if(auto==='dock')return order('Approaching coil A7.','The science transports get the first coupling.');
+  return order('Take coil A7 on the construction line.','Objective (N) → Dock (F3). Follow the transports.','F3','Join at A7');
+ case 'rearguard':{
+  const guns=Number(!!expeditionShip('rearGun0'))+Number(!!expeditionShip('rearGun1'));
+  if(!guns)return order('Stay with Sunday Best.','Both gunboats are down. Wait for Quill to call you clear.');
+  return order('Cover the escape with Tobin.',(guns===2?'Two gunboats astern.':'One gunboat left.')+' Select with N. Hold until the scientists are clear.');
+ }
+ case 'rally':
+  if(krellArrived(cedarRallyPoint(),1000))return order('Hold at the ice rendezvous.','Stay close for roll call and the crossing order.');
+  if(dist(flight.pos,cedarRallyPoint())<1000)return order('Hold at the ice rendezvous.','Wait for both science transports to arrive.');
+  return go('Rejoin Quill and Senet in the ice.','Leave the patrol behind.','Rejoin convoy');
+ case 'open':
+  if(auto==='dock')return order('Approaching the Drift-29 hole.','Keep both transports close.');
+  return order('Take the Drift-29 hole.','Objective (N) → Dock (F3) to cross with the convoy.','F3','Take jump hole');
+ }
+}
 function cedarObjective(s){
  const run=s.cedarFlight;
  if(s.phase==='start'&&!run.laneOpen||s.phase==='approach'&&!run.outbound)return expeditionShip('tobin');

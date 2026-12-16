@@ -201,6 +201,18 @@ Follow Quill and let his rendezvous call finish on the surveyed route. Take the 
 
 The rehearsal flies the HUD with normal radio and navigation time. It supplies combat outcomes. Both promises lead to relief. The save check covers a coupled lane, a queued jump and an active crossing. A save half a second inside the gate used to restart the transit. Verify the actual battles and the timing of the reveal by ear.
 
+## Through the ice to Anja’s counter
+
+| Transition | Why the order changes | What the pilot does |
+| --- | --- | --- |
+| Ice water → pump watch | Tobin used to haul water here. Silence on a usually reliable channel worries him. | Ride to Cedar Hollow. Let Sunday Best hail the pump watch. Use Go To on the gate approach when Kade marks it. |
+| Silent gate → construction line | The direct way to Drift-29 is blocked. Tobin knows which parts of the unfinished line have power. | Use Go To at bare frame A8. Wait for Tobin’s reading. Dock at coil A7 and give both research boats priority. Stay coupled through the last working light. |
+| Forced exit → ice rendezvous | Two gunboats follow Rook while the rest of the fleet is occupied at the gate. | Stay with Tobin until the transports get clear. Rejoin Quill in the ice. Wait for roll call. Take the jump hole he found. |
+| Drift-29 → receiving gallery | Quill used the station to contact his father. He wants to speak privately to Krell. | Wait for the station fix. Dock to request a place behind Long Measure. The queued approach releases once Quill lands. |
+| Concourse → methane field | Anja needs something Krell will recognize. Rook can rely on the photograph or Senet’s work on the stone. | Ask the operator for Krell. Choose the detail to transmit. Return to port for Kade’s battery delivery and launch for the reply. Check that Quill reports the chosen detail before the coordinates become available. |
+
+The ice rehearsal supplies the two pursuer losses. A save 0.7 seconds inside the hole previously returned Rook to Drift-31 with no active crossing. The rehearsal reloads at that point and again in the station queue and at the choice of messages. Verify timing and difficulty in manual flight, including the escape with both gunboats still active.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -209,7 +221,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | --- | --- |
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Review these transitions in the rendered game. Fly the defense through the casualty report and Hearth invitation. Can a returning player identify why loyalties change and which ports remain safe? |
-| Krell’s Refuge | Check the relief call and repairs in flight. From Cedar Hollow follow the silent watch, construction lane, rearguard and rendezvous. Continue through the visit to Krell. |
+| Krell’s Refuge | Check the relief call, repairs and gunboat pursuit in manual flight. From Anja’s counter follow both messages through the methane field, Shear’s intervention and the visit to Krell. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
 | The Second Register | The first beacon test confirms the skipped briefing, approach, scan and handoff to the named berth. All 40 steps have a control hint. Verify the return to port, Vale’s explanation and every subsequent chapter transition in order. |

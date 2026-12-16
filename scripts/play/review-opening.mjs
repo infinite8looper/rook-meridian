@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 import {rehearseEscort,rehearseTobin} from './long-measure.mjs';
 import {wagerVisit,rehearseWager,rehearseMine} from './wager-pilot.mjs';
-import {rehearseKrell} from './krell-pilot.mjs';
+import {rehearseKrell,rehearseCedar} from './krell-pilot.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
 const site=process.argv[2];
@@ -328,6 +328,23 @@ try{
   cedarwake:['Drift-31 · Pump frequency','Wait for Kade to clear the first relay. Check whether the new course makes sense.',"expeditionLeg()==='iceRun'&&assignmentText().includes('Cedar Hollow')"]
  };
  await rehearseKrell(wager,id=>capture(wager,id,...gateStops[id]));
+ const iceStops={
+  pumpchannel:['Drift-31 · Ice water','Take the first relay. Check which of the two transport pilots knows this system.',"expeditionState().cedarFlight.laneOpen&&assignmentText().includes('Dock')"],
+  silentwatch:['Cedar Hollow · The silent watch','The pump watch usually answers. Use Orders to check the gate line.',"expeditionState().cedarFlight.outbound&&assignmentText().includes('Go To')"],
+  bareframe:['Cedar Hollow · The bare frame','Turn away from the gate. Check what Tobin wants you to do at A8.',"expeditionState().phase==='divert'&&assignmentText().includes('A8')"],
+  worklights:['Cedar Hollow · Work lights','Why does a relay marked for another system make sense here? Take the live coil.',"expeditionState().cedarFlight.constructionOpen&&assignmentText().includes('A7')"],
+  towline:['Cedar Hollow · On the tow line','Stay coupled through the work lights. Watch what happens to the last coil.',"transit?.lane&&assignmentText().includes('Stay coupled')"],
+  gunboats:['Cedar Hollow · Rearguard','Count the immediate pursuers. Watch who stays behind with you.',"assignmentText().includes('Two gunboats')"],
+  onegone:['Cedar Hollow · One left','Watch the count after the first gunboat goes down. How long do you need to stay?', "assignmentText().includes('One gunboat')"],
+  icerally:['Drift-31 · Clear of the patrol','Follow the scientists into the ice. What route did Quill find?', "expeditionState().phase==='rally'&&assignmentText().includes('Rejoin')"],
+  iceroll:['Drift-31 · Roll call','Check which way to cross and where to send a message to Krell.',"expeditionState().phase==='open'&&assignmentText().includes('Drift-29 hole')"],
+  icecrossing:['Drift-31 · Inside the hole','Resume partway through the crossing. The convoy should emerge together.',"transit?.hole&&transit.age>.67&&assignmentText().includes('Crossing to Drift-29')"],
+  channelmarks:['Juniper Hollow · Channel lights','Follow the station fix. Try requesting a berth before you reach the gallery.',"expeditionState().hollowFlight.marked&&assignmentText().includes('Dock')"],
+  galleryqueue:['Juniper Hollow · Receiving gallery','Wait behind the Long Measure. Check whether the approach resumes automatically.', "expeditionState().hollowFlight.waiting&&assignmentText().includes('Berth queued')"],
+  junipercounter:['Juniper Hollow · The operator','Find the counter Quill used when he last wrote to his father.', "krellRoom()==='relay'&&assignmentText().includes('Ask the operator')"],
+  privatewire:['Juniper Hollow · A private line','What can you tell Krell without giving names? Try each answer and check the battery receipt.',"krellRoom()==='relay'&&p.mission.krellLine===2",['dock:krell']]
+ };
+ await rehearseCedar(wager,id=>capture(wager,id,...iceStops[id]));
  await reviewStarts(site,starts);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{
