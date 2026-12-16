@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Ward’s guarantee
+
+**Review.** [Compare Hearth with its painting](http://127.0.0.1:8942/carrier-717/review-hearth.html?start=askkade) and [89 campaign starts](http://127.0.0.1:8942/carrier-715/review-starts.html?start=cup) are served from the same verified bdd260ff7d5fb7fc bundle. The bar is the single art sample, awaiting feedback on the object and character pass. [Process and remaining gaps](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact). The six rejected Kit recordings are separate from [the alternate audition](http://127.0.0.1:8942/carrier-711/audition/index.html). Check /tmp/rook-dec16-kit399.log before starting more voice work. No changes installed in the voice bank.
+
+**Next.** 8dc48054 restores the mess, runway and reader including the spare cup, print rotation and tape cue. Same simulated Shrike chose pocket, dealer, repairs and six battery purchases, then signed. Total cost 3,787 credits. Both coffee choices tested. [Launch in the cloud](http://127.0.0.1:8942/carrier-715/review-starts.html?start=plasma) with 28,185 credits, 388.5 hull and 26 of each reserve. Continue with Kade and Ward, recover the cell, test the collapse and both paths through Senet’s reader using real controls. The remaining endgame, aftermath and balance need live review. Latest prior merge dc908124 passed 542 checks. Check GitHub Pages separately from main. Preserve shared launchers.
+
 ## December 16 · Through Frostline with the three boats
 
 **Review.** [Hearth booth with painting](http://127.0.0.1:8942/carrier-713/review-hearth.html?start=askkade) and [85 temporary starts](http://127.0.0.1:8942/carrier-711/review-starts.html?start=linnet) share bundle 76a5a8621d452a61, checked over HTTP. Select Hearth · Ask Kade, then Hide game interface. Keep the visual rollout to this sample until Jeremy reviews the people and props. [Known gaps](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact) include faces, hands, elbow seams, room population and lighting. The review rebuild uses the current code. No further art change since 697.
