@@ -35658,5 +35658,28 @@
     "reference_sha256": "d90e4259ae833d1d331111b373519323463c0b27e67169d31826693ed3d4d542",
     "reference_text": "Berth six is yours. Escort ships, keep the freight corridor clear.",
     "device": "cpu"
+  },
+  "4421ee6081f3d8f57bf0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1143074413,
+    "speaker": "Ellis Ward",
+    "text": "Nothing else we can do here. Take the marked lane from Hearth to Juniper Reach Station. Our convoy is waiting at the other end.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "device": "cpu",
+    "spoken_text": "Nothing else we can do here. Take the marked lane from Harth to Juniper Reach Station. Our convoy is waiting at the other end."
+  },
+  "96db8c11342bf49cfe81.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2530970641,
+    "speaker": "Recovery cutter",
+    "text": "We have debris and an open carrier. Nobody answering. We\u2019ll keep looking.",
+    "reference_sha256": "2d831845df5ce1f00e78837a31c17fb46b7bc29eba9755f1ba8be75b195f82b1",
+    "reference_text": "No pod lights on the bridge section. Sweeping aft now.",
+    "device": "cpu"
   }
 }
