@@ -56,9 +56,9 @@ test('the helm follows the selected assignment and rejects a stale beacon comman
  run("tap()");
  assert.equal(run("target()?.kind"),'enemy');
  run("hurt(obj(),9999);doAction(scan)");
- assert.ok(run("valeHelmControl()?.key==='F3'&&!flight.auto"));
- run("tap()");
- assert.ok(run("flight.autoMode==='dock'&&!valeHelmControl()"));
+ assert.ok(run("valeHelmControl()?.key==='route'&&!flight.auto&&canRouteToBerth(obj())"));
+ run("keyFlight('F3',{})");
+ assert.ok(run("flight.autoMode==='dock'&&!flight.localCourse&&!valeHelmControl()"));
 });
 
 test('each Vale chapter ending in space offers Dispatch or a radio briefing and respects manual routes',()=>{
@@ -85,4 +85,20 @@ test('each Vale chapter ending in space offers Dispatch or a radio briefing and 
   run("routeEnd='New York'");
   assert.equal(run("valeHelmControl()"),undefined);
  }
+});
+
+test('a long Vale crossing resumes its requested gate and never redirects an unrelated trip',()=>{
+ const {run}=game();
+ run(`mountViewer=()=>{};p=newPilot('register');p.hoshinSurvey=1;p.chapter=8;arrive('New Tokyo');
+  p.mission={source:'story',index:8,n:0,step:0,system:'New Berlin'};
+  learnMissionRoutes();buildStage(false);
+  const other=laneRoutePort('gate:Kyushu');flight.pos=V.add(other.pos,[240,0,0]);
+  focusId=obj().id;const planned=valeHelmControl();`);
+ assert.ok(run("planned.key==='route'&&obj().destination==='Honshu'&&canRouteToBerth(obj())&&!canRouteToBerth(other)"));
+ run("doAction(planned.action);doAction(planned.action)");
+ assert.ok(run("flight.localCourse?.requestDock&&flight.localCourse.itinerary.length===4&&!valeHelmControl()"));
+ run("save();startPilot('register')");
+ assert.ok(run("flight.localCourse?.requestDock&&flight.localCourse.destination===obj().id&&getE(flight.auto)?.kind==='lane'"));
+ run("manualFlight();const dest=obj();p.mission.source='job';p.mission.def=Story[8]");
+ assert.ok(run("!canRouteToBerth(dest)&&!valeHelmControl()"));
 });

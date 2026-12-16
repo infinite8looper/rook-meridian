@@ -4,7 +4,25 @@ Jeremy wants the live scene to hold up beside its illustrated counterpart. Check
 
 The columns below describe what to build or inspect. An illustration in this register identifies a reference. Registration of a screenshot establishes that the game can capture a view. Neither establishes Jeremy’s visual approval. The opening, Hearth medical arrival, bar, motor pool, Slate handover and Beckford lab have live capture evidence in the handoff. Verify each later set through its own gameplay route. [Current handoff](HANDOFF.md) · [Gameplay capture generator](../scripts/generate-previews.mjs)
 
-The [Senet doorway shot study](SENET-DOOR-STUDY.md) records the camera measurements, rejected iterations, full-resolution comparison and motion checks for the one scene currently under visual review.
+The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-738/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
+
+## Measuring objects from the pilot’s seat
+
+Choose **Hearth · Ask Kade**, hide the interface, then bring it back to choose **Look out at admissions**. Compare both angles with the illustration and the [earlier room](http://127.0.0.1:8942/carrier-726/review-hearth.html?start=askkade). Check the conversation with the controls showing as well. From the entrance stop at Olin’s counter to see the cloth. See the [window seat fitting notes](HUMAN-ANIMATION-RESEARCH.md#window-bench-and-admissions-cart) for the walk, hands and lighting.
+
+Run `node scripts/play/hearth-object-study.mjs` and `node scripts/play/hearth-object-study.mjs 844 390` from the repository root. The script calls the game’s bar renderer at the counter after six seconds and at the settled booth after three. It captures each submitted mesh and its transform, then uses the renderer’s own lens and projection. These rectangles bound the vertices within the frame **before occlusion**. Walls, actors and other objects can hide some or all of a rectangle. Check the actual image and motion with the local review. The smaller viewport simulates framing only.
+
+| Item and camera | Triangles | 1600 × 1000 | 844 × 390 | First thing to check |
+| --- | ---: | ---: | ---: | --- |
+| Relief boat at admissions | 5,316 | 702 × 267 | 301 × 104 | Cabin silhouette, cockpit surround, window recesses, door threshold |
+| Ward cart at admissions | 4,764 | 362 × 201 | 141 × 78 | Wheel contact, case latches, separation from bench |
+| Boarding stair at admissions | 1,836 | 124 × 125 | 48 × 49 | Top landing meeting sill, feet meeting deck, handrail visibility |
+| Ambulance trolley at admissions | 1,620 | 235 × 90 | 102 × 35 | Wheels, bedding and patient alignment through the doorway |
+| Cloth at the counter | 784 | 133 × 40 | 52 × 16 | Edge thickness and compression under Olin’s fingers |
+
+The first object to revisit after feedback is the 28.38 m relief boat. In `src/landmarks.js` the cabin in `havenBoat()` joins seven eight-sided sections. Flat pairs of boxes repeat down the window row. Trace the roof curve and the window depth against the reference before adding small fittings. Give the windows a recessed gasket, inner wall and cabin depth. Check reflected light moving over the corners during the arrival shot. Keep the hatch and stair together and both runners in contact with the apron. Check the same hull in the Haven escape before accepting a shared change. A triangle count helps locate large simple shapes. It cannot establish whether the surface looks convincing.
+
+For the smaller props, compare the visible outer edge and the shadow under the contact point first. Check that details still read as the camera settles and that highlights stay stable on the smaller viewport. Record the object, shot, time, visible mismatch and proposed correction. Repeat the measurements and look at the moving shot with the same camera and viewport after each change.
 
 ## Arrival and early contracts
 

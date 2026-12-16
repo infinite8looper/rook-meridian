@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Around Hoshin
+
+**Current local review.** [Hearth at the window](http://127.0.0.1:8942/carrier-741/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. Show it again to choose Look out at admissions. Keep this room available for Jeremy’s review before extending art changes to other sets. [Prop measurements and specific fixes](SCENE-DETAIL.md#measuring-objects-from-the-pilots-seat) cover the boat, cart, stair, trolley and cloth. 161b189b measures desktop and landscape projections. This is a diagnostic only. Keep shared links. [Vale trade lanes](http://127.0.0.1:8942/carrier-741/review-campaign.html?start=valechain) is one of 204 temporary pilots restored in simulation, HTTP bundle 358c11127dfdb863.
+
+**Campaign.** [Chapters seven through nine](CAMPAIGN-CONTINUITY.md#the-hoshin-crossing). b0bd2f9b avoids active stellar hazards. 633f5513 offers a best path to the active crossing or delivery. 260 targeted tests passed. Local /tmp/rook-{seventh478,eighth482,step1d486,courier487,refit499,ninth500,berth500}.json. Continue with Proof of Life from berth500 on the Kingfisher, then the water tender and return to the reception corridor. Check the chapter 12 radio option in context. First eight flights used the Waylark. See the earlier notes for the VM workflow and manual gaps. f37a25c4 passed 847 checks on the merge and reached GitHub main. Verify current main and Pages independently.
+
 ## December 16 · Keeping Vale’s evidence
 
 **Review.** [Vale’s recording](http://127.0.0.1:8942/carrier-738/review-campaign.html?start=valerecord), [Rook’s notes](http://127.0.0.1:8942/carrier-738/review-campaign.html?start=valenotes), [the auction receipt](http://127.0.0.1:8942/carrier-738/review-campaign.html?start=valereceipt). All 192 temporary pilots restored in the simulation with their own slot and chapter, HTTP bundle c0d8a737e302e7d1. Same [Hearth art comparison](http://127.0.0.1:8942/carrier-738/review-hearth.html?start=askkade). Await Jeremy’s feedback before wider art changes. Retain shared links. The people, props and distant ship remain below the painting. See [scene process](HUMAN-ANIMATION-RESEARCH.md#window-bench-and-admissions-cart).

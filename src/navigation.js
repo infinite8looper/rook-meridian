@@ -1063,14 +1063,17 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   first=entry;f.orbitalDetour=globe;f.miningDetour=false;
   return true;
  }
- const primary=frontierPrimary();if(primary)skirt(primary.lethalCenter||primary.pos,primary.atmosphere,null,null,true);
- if(chartedFurnace())skirt(furnaceSun.lethalCenter,furnaceSun.lethalRadius+80,null,null,true);
- if(chartedDawnWorlds())skirt(dawnSun.pos,dawnSun.atmosphere,null,null,true);
- if(chartedTidehaven())skirt(tidehavenSun.pos,tidehavenSun.atmosphere,null,null,true);
- if(chartedForge())skirt(forgeSun.pos,forgeSun.atmosphere,null,null,true);
- if(chartedEisenmark())skirt(eisenmarkSun.pos,eisenmarkSun.atmosphere,null,null,true);
- if(chartedVeil())for(const sun of veilSuns)skirt(sun.lethalCenter,sun.atmosphere,null,null,true);
- if(p.system==='Omega-3'&&p.riftSurvey)skirt(riftSun.pos,riftSun.atmosphere);
+ // Use the active atmosphere list so secondary stars and newly surveyed
+ // systems get the same protection as the primary. Some damage centres
+ // are offset from the visible disc. The Furnace route runs inside its
+ // warning envelope and must stay clear of the smaller lethal sphere.
+ for(const zone of hazardZones){
+  const sun=zone.star;
+  if(!sun||zone.kind!=='stellar atmosphere')continue;
+  const center=sun.lethalCenter||zone.pos;
+  const radius=sun===furnaceSun?sun.lethalRadius+80:zone.r;
+  skirt(center,radius,null,null,true);
+ }
  for(const e of world){
   if(e.dead||e===auto&&goal===auto.pos||chartedWalker()&&(e.outerRockCell||e.walkerDrifter||e.walkerOutcrop))continue;
   if(isFlightVessel(e)&&plannedSpeed>1){
@@ -1250,7 +1253,11 @@ function canRouteToLocalPort(){
 function canRouteToBerth(e){
  // A lane route may finish at the same gate as a manual approach.
  // Recheck the campaign permit both here and on the final leg.
- return !p.port&&!p.mission&&canRouteToLocalPort()&&e&&!e.dead&&!e.mission&&
+ // Register pilots can use a lane chain for the marked crossing or
+ // delivery. Revalidate the objective when the final lane releases.
+ const allowed=p.mission?p.slot==='register'&&p.mission.source==='story'&&e===obj()&&
+  (p.system!==p.mission.system?!!e?.destination:step()?.kind==='dock'):canRouteToLocalPort();
+ return !p.port&&allowed&&e&&!e.dead&&!e.mission&&
   ['station','planet','gate','hole'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&
   (e.destination?!concordGateRestriction(e):dockingAllowed(e));
 }

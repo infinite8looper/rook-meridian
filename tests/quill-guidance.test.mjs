@@ -142,22 +142,27 @@ test('Orders waits for Kade, identifies Voll from testimony and leads the freigh
  spawnLocal();launch();finishApproach();
  const taps=[],reports=new Set();
  let early=false,spoiler=false;
- for(let i=0;i<580&&mode==='flight'&&expeditionLeg()!=='homeward';i++){
-  const s=expeditionState(),tap=helmButton(),report=brief();
-  reports.add(report);
-  if(s.wickReturn&&!s.wickReturn.heard.includes('vollWitness')&&report.includes('Senet recognized'))spoiler=true;
-  if(!tap.hidden){
-   if(s.wickAssault&&!s.wickAssault.heard.includes('wickFirst')&&tap.textContent==='Dock with survey hole')early=true;
-   taps.push(tap.textContent);doAction(tap.dataset.action);
-  }
-  for(let j=0;j<20&&mode==='flight';j++){
-   // Supply combat losses after the station breaks up and during the
-   // second wave. Leave both flight paths and the recorded calls intact.
-   if(p.wickDestroyed&&s.leg==='breakout'&&s.phase==='start'||s.leg==='defectors'&&s.phase==='battle')
-    for(const foe of expeditionHostiles())hurt(foe,1e6,1e6,'pulse',false);
-   updateFlight(.05);
+ function approachHome(){
+  for(let i=0;i<29&&mode==='flight'&&expeditionLeg()!=='homeward';i++){
+   const s=expeditionState(),tap=helmButton(),report=brief();
+   reports.add(report);
+   if(s.wickReturn&&!s.wickReturn.heard.includes('vollWitness')&&report.includes('Senet recognized'))spoiler=true;
+   if(!tap.hidden){
+    if(s.wickAssault&&!s.wickAssault.heard.includes('wickFirst')&&tap.textContent==='Dock with survey hole')early=true;
+    taps.push(tap.textContent);doAction(tap.dataset.action);
+   }
+   for(let j=0;j<20&&mode==='flight';j++){
+    // Supply combat losses after the station breaks up and during the
+    // second wave. Leave both flight paths and the recorded calls intact.
+    if(p.wickDestroyed&&s.leg==='breakout'&&s.phase==='start'||s.leg==='defectors'&&s.phase==='battle')
+     for(const foe of expeditionHostiles())hurt(foe,1e6,1e6,'pulse',false);
+    updateFlight(.05);
+   }
   }
  }`);
+ // Keep all 580 simulated seconds in the same pilot. Each evaluation
+ // stays under the VM watchdog on shared CI runners.
+ for(let batch=0;batch<20;batch++)run("approachHome()");
  assert.ok(run('!early&&!spoiler'));
  assert.equal(run("taps.filter(t=>t!=='Select objective').join('|')"),'Dock with survey hole|Go To relay|Go To passage|Dock with passage');
  for(const text of ['Hold at the survey hole','Two pilots say','Senet recognized','Wait for Voll’s pass'])
