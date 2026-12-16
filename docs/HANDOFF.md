@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Shear’s flight and the counter wipe
+
+**Review.** [Hearth counter](http://127.0.0.1:8942/carrier-olin-d/review-starts.html?start=nightdesk) e495c98b3279f2f6, two pilots. Walk to the counter. Checked approach and settled view in desktop Chrome. 123 tests passed before adding the [contact check](HUMAN-ANIMATION-RESEARCH.md#contact-through-a-whole-wipe) and all 11 Hearth guidance tests passed after. HTTP comparison includes the executable bundle and Olin’s greeting. Wrist seams, shoulders, repetitive bottles, empty wall and light response remain concerns. No visual, listening or phone sign-off. Keep the rest of the visual rollout gated.
+
+**Flight.** abef734f, [108 temporary pilots](http://127.0.0.1:8942/carrier-668/review-starts.html?start=vigilquestion), 2ac8bf37538c781b before the hand adjustment. All links and restores checked. 108 tests including both campaign walks passed. Flew both promises to the chart room with losses supplied in the VM, reloaded 0.7 seconds into the Drift-23 crossing, waited for the Long Measure, took both Krell questions. Check combat manually. Next audit from folio to the Azure Coast hole, the guide’s turn, Willow Landing, Hasumi and next invitation. Three Olin follow-ups ready for audio review, fourth recording underway.
+
 ## December 15 · Review the Hearth counter
 
 **Visual review requested.** 832df422, [nightdesk](http://127.0.0.1:8942/carrier-olin-c/review-starts.html?start=nightdesk) → Hearth · The night desk → Walk to the counter. Same bundle e02a72d361c9ef95 as [all 95 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) on carrier-666. Checked all links, restores and HTTP responses, plus the two bar pilots and privatewire. Rebuild with `--bar` as described in CONTRIBUTING. 201 tests passed. Desktop Chrome review only. No physical phone, listening or visual sign-off.
