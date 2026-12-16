@@ -10149,19 +10149,20 @@
     }
   },
   {
-    "key": "Bartender\nPilot. Same stool, same view. You still keeping that bit of change I gave you?",
-    "line": "Pilot. Same stool, same view. You still keeping that bit of change I gave you?",
-    "speaker": "Bartender",
-    "text": "Pilot. Same stool, same view. You still keeping that bit of change I gave you?",
+    "key": "Olin Marr\nPilot. Same stool, same view. You’re still keeping that bit of change I gave you?",
+    "line": "Pilot. Same stool, same view. You’re still keeping that bit of change I gave you?",
+    "speaker": "Olin Marr",
+    "text": "Pilot. Same stool, same view. You’re still keeping that bit of change I gave you?",
     "profile": {
       "names": [
-        "Tessa"
+        "Daniel",
+        "Google UK English Male"
       ],
-      "rate": 1.045,
-      "pitch": 0.98,
-      "id": "Bartender",
-      "slot": 4029805703,
-      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+      "rate": 0.98,
+      "pitch": 0.92,
+      "id": "Olin Marr",
+      "slot": 69729394,
+      "direction": "Man in his late forties. Warm, low, slightly gravelly baritone, clear conversational American English. A tired bartender speaking quietly to a pilot across the counter. A hint of dry humor, followed by a sincere warning. Natural pauses between sentences."
     }
   },
   {
@@ -45219,19 +45220,20 @@
     }
   },
   {
-    "key": "Bartender\nIf it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.",
+    "key": "Olin Marr\nIf it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.",
     "line": "If it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.",
-    "speaker": "Bartender",
+    "speaker": "Olin Marr",
     "text": "If it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.",
     "profile": {
       "names": [
-        "Tessa"
+        "Daniel",
+        "Google UK English Male"
       ],
-      "rate": 1.045,
-      "pitch": 0.98,
-      "id": "Bartender",
-      "slot": 4029805703,
-      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+      "rate": 0.98,
+      "pitch": 0.92,
+      "id": "Olin Marr",
+      "slot": 69729394,
+      "direction": "Man in his late forties. Warm, low, slightly gravelly baritone, clear conversational American English. A tired bartender speaking quietly to a pilot across the counter. A hint of dry humor, followed by a sincere warning. Natural pauses between sentences."
     }
   },
   {
@@ -45253,19 +45255,20 @@
     }
   },
   {
-    "key": "Bartender\nI saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.",
+    "key": "Olin Marr\nI saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.",
     "line": "I saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.",
-    "speaker": "Bartender",
+    "speaker": "Olin Marr",
     "text": "I saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.",
     "profile": {
       "names": [
-        "Tessa"
+        "Daniel",
+        "Google UK English Male"
       ],
-      "rate": 1.045,
-      "pitch": 0.98,
-      "id": "Bartender",
-      "slot": 4029805703,
-      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+      "rate": 0.98,
+      "pitch": 0.92,
+      "id": "Olin Marr",
+      "slot": 69729394,
+      "direction": "Man in his late forties. Warm, low, slightly gravelly baritone, clear conversational American English. A tired bartender speaking quietly to a pilot across the counter. A hint of dry humor, followed by a sincere warning. Natural pauses between sentences."
     }
   },
   {
@@ -45287,19 +45290,20 @@
     }
   },
   {
-    "key": "Bartender\nA place. The terraforming station on California Minor. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?",
+    "key": "Olin Marr\nA place. The terraforming station on California Minor. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?",
     "line": "A place. The terraforming station on California Minor. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?",
-    "speaker": "Bartender",
+    "speaker": "Olin Marr",
     "text": "A place. The terraforming station on Copper Reach. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?",
     "profile": {
       "names": [
-        "Tessa"
+        "Daniel",
+        "Google UK English Male"
       ],
-      "rate": 1.045,
-      "pitch": 0.98,
-      "id": "Bartender",
-      "slot": 4029805703,
-      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+      "rate": 0.98,
+      "pitch": 0.92,
+      "id": "Olin Marr",
+      "slot": 69729394,
+      "direction": "Man in his late forties. Warm, low, slightly gravelly baritone, clear conversational American English. A tired bartender speaking quietly to a pilot across the counter. A hint of dry humor, followed by a sincere warning. Natural pauses between sentences."
     }
   },
   {

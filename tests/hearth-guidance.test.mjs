@@ -198,6 +198,11 @@ test('the arrivals host uses his own recording and gestures on its clock',()=>{
  assert.equal(run('hearthBarVisit.speaker'),'Olin Marr');
  assert.equal(run("VoiceBank.profile(host).id"),'Olin Marr');
  assert.ok(run("VoiceBank.clips[marrKey]&&!VoiceBank.clips[VoiceBank.key(greeting,'Bartender')]"));
+ assert.ok(run(`(()=>{
+   const visits=[hearthMeetings.bar[0],warningRooms.bar[0],warningRooms.bar[2],warningRooms.bar[4],sphereTalk.toast];
+   const paths=visits.map(([speaker,line])=>VoiceBank.clips[VoiceBank.key(line,speaker)]);
+   return visits.every(([speaker])=>speaker===host)&&paths.every(Boolean)&&new Set(paths).size===5&&VoiceBank.profile('Bartender').id!==host;
+ })()`));
  assert.ok(run('hearthSpeech[marrKey].seconds>9.6&&hostAt(.38).jaw>0&&hostAt(2.2).jaw===0&&hostAt(11).jaw===0'));
  assert.ok(run('hostAt(.9).lookFrom[2]>20&&hostAt(3.35).lookFrom[1]<1.12&&hostAt(3.35).lookTravel===0&&hostAt(6).lookTravel===1'));
  assert.ok(run(`['sleeve','forearm'].every(part=>[-1,1].every(side=>{

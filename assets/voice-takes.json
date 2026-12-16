@@ -3639,36 +3639,6 @@
     "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
     "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
   },
-  "b20bd59ed87f8aa400a9.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2987120030,
-    "speaker": "Bartender",
-    "text": "If it\u2019s Nami you\u2019re looking for, you just missed her. I\u2019ve still got her change sitting here.",
-    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
-    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
-  },
-  "57df97a94f6f122abfaa.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1474271145,
-    "speaker": "Bartender",
-    "text": "I saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.",
-    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
-    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
-  },
-  "1e413967ad22eae8f02d.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 507591015,
-    "speaker": "Bartender",
-    "text": "A place. The terraforming station on Copper Reach. Said you\u2019d know why she couldn\u2019t say it on an open channel. Want something for the ride?",
-    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
-    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
-  },
   "c52fe543e8c815d02560.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -13258,16 +13228,6 @@
     "text": "President Ivers has signed full pardons for flight officer Nami Kade and civilian pilot Elias Rook. Both have received the solitary star for conduct during the evacuation. The citations identify no destination for their last flight.",
     "reference_sha256": "07158d26246fdf2ae2d6931ab8a78958494b30986c1ec24c85b019848c25414c",
     "reference_text": "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth."
-  },
-  "30637592bc3b52ad4e41.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 811824530,
-    "speaker": "Bartender",
-    "text": "Pilot. Same stool, same view. You still keeping that bit of change I gave you?",
-    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
-    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
   },
   "9c46200d90ca4c0f14f9.mp3": {
     "engine": "qwen3-tts",
@@ -35692,5 +35652,50 @@
     "speaker": "Olin Marr",
     "direction": "Man in his late forties. Warm, low, slightly gravelly baritone, clear conversational American English. A tired bartender speaking quietly to a pilot across the counter. A hint of dry humor, followed by a sincere warning. Natural pauses between sentences.",
     "text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
+  },
+  "b3cd09fd3dbd1cf74b96.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 174310780,
+    "speaker": "Olin Marr",
+    "text": "Pilot. Same stool, same view. You\u2019re still keeping that bit of change I gave you?",
+    "reference_sha256": "fd1b941d725b454c69fcb36ae5f99dd5c965e948f9715648f3e85e793ef973f5",
+    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
+    "device": "cpu",
+    "synthesis_text": "Pilot. Same stool, same view. You still keeping that bit of change I gave you?"
+  },
+  "10e645b1dd5720bc2b78.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 283526577,
+    "speaker": "Olin Marr",
+    "text": "If it\u2019s Nami you\u2019re looking for, you just missed her. I\u2019ve still got her change sitting here.",
+    "reference_sha256": "fd1b941d725b454c69fcb36ae5f99dd5c965e948f9715648f3e85e793ef973f5",
+    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
+    "device": "cpu"
+  },
+  "731a0c9afd394a909066.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1931087002,
+    "speaker": "Olin Marr",
+    "text": "I saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.",
+    "reference_sha256": "fd1b941d725b454c69fcb36ae5f99dd5c965e948f9715648f3e85e793ef973f5",
+    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
+    "device": "cpu"
+  },
+  "9df016f0ad8a1b39a53e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2649757424,
+    "speaker": "Olin Marr",
+    "text": "A place. The terraforming station on Copper Reach. Said you\u2019d know why she couldn\u2019t say it on an open channel. Want something for the ride?",
+    "reference_sha256": "fd1b941d725b454c69fcb36ae5f99dd5c965e948f9715648f3e85e793ef973f5",
+    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
+    "device": "cpu"
   }
 }

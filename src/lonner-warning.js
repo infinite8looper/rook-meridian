@@ -12,11 +12,11 @@ const warningRooms={
     ['Silas Lonner','The people buying those stones knew which beds to empty at Haven. Get out of Concord space while your name still opens a gate. Please let me go.']
   ],
   bar:[
-    ['Bartender','If it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.'],
+    ['Olin Marr','If it’s Nami you’re looking for, you just missed her. I’ve still got her change sitting here.'],
     ['Elias Rook','Somebody from Haven was out on the apron. Did he come in through here? Gray coat, favoring one leg.'],
-    ['Bartender','I saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.'],
+    ['Olin Marr','I saw a coat go by the kitchen window. I kept washing my glasses. Sometimes all a man wants is to get to the street.'],
     ['Elias Rook','Did Kade leave a number?'],
-    ['Bartender','A place. The terraforming station on California Minor. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?'],
+    ['Olin Marr','A place. The terraforming station on California Minor. Said you’d know why she couldn’t say it on an open channel. Want something for the ride?'],
     ['Elias Rook','I’d better get going. Keep the change for her. She’ll come looking for it.']
   ]
 };
@@ -93,7 +93,7 @@ function warningInvitation(tab){
   const label=moon?'Meet Kade at the terraforming station':bar?'Ask the bartender about Kade':'Speak to Lonner on the apron';
   if(p.mission.willardRevision>=4&&(bar||moon)){
     if(tab!=='bar')return button(moon?'Visit the terraformers’ canteen':'Visit the arrivals bar','dock:bar','act');
-    return '<article class="leftcard section"><h2>'+esc(moon?'Nami Kade':'Bartender')+'</h2>'+button(label,'warning:open','act primary')+'</article>';
+    return '<article class="leftcard section"><h2>'+esc(moon?'Nami Kade':'Olin Marr · Bartender')+'</h2>'+button(label,'warning:open','act primary')+'</article>';
   }
   return '<article class="leftcard section"><span class="eyebrow">Kade’s rendezvous</span><h2>'+label+'</h2>'+button('Continue','warning:open','act primary')+'</article>';
 }
