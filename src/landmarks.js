@@ -7044,20 +7044,20 @@
     // shorter waves follow the temples. Tips finish against the photographed
     // hairline and stack in thin layers over the curved scalp.
     const hairStart=m.e.length;
-    for(let i=0;i<(pilot?154:fieldworker?168:lookout?124:shipwright?153:fitter?147:scientist?135:kade?118:marr?146:90);i++){
+    for(let i=0;i<(pilot?154:fieldworker?168:lookout?124:shipwright?153:fitter?147:scientist?135:kade?218:marr?146:90);i++){
       const a=i*2.39996+random()*.23,front=(1+Math.cos(a))*.5;
       const end=(pilot?1.450+.181*front**2.1-.039*Math.sin(a)*front:
         kade?1.461+.165*front**1.8-.042*Math.sin(a)*front:
         marr?1.538+.099*front**2+.005*Math.sin(a*4):
         fieldworker?1.502+.124*front**2.1-.014*Math.sin(a+.40)*front:shipwright?1.448+.202*front**1.65:scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
       const start=1.653+.023*random(),phase=random()*TAU;
-      const thick=(kade?.0016:.00125)*(.7+.5*random()),wide=(kade?.0061:marr?.0031:.0045)*(.72+.55*random());
+      const thick=(kade?.0011:.00125)*(.7+.5*random()),wide=(kade?.0031:marr?.0031:.0045)*(.72+.55*random());
       const shift=fieldworker?.78*normAngle(Math.PI-a):pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):marr?.56*Math.sin(a+.91):.19*Math.sin(a+.9);
       const rows=Array.from({length:13},(_,j)=>{
         const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(fieldworker?.25:pilot?.12:scientist||fitter||lookout||shipwright?.17:marr?.12:.026)*Math.sin(phase+(scientist?9:fieldworker?11+3*Math.cos(phase):6)*t);
         const out=unit([Math.sin(az),clamp((y-1.561)/.085,-.2,1.5),Math.cos(az)]);
         const full=.06+.94*Math.sin(Math.PI*t)**.63;
-        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.008+.007*Math.sin(phase+13*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006:doctor?.001:marr?.009+.0045*Math.cos(phase+9*t):.002;
+        const volume=pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.008+.007*Math.sin(phase+13*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006+.0026*Math.cos(phase+5*t):doctor?.001:marr?.009+.0045*Math.cos(phase+9*t):.002;
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
@@ -7327,6 +7327,14 @@
     const hem=pilot?.86:doctor?.79:.81,rows=[[hem,.151,.106,-.005],[hem+.025,.169,.116,-.005],
       [.895,.171,.117],[.962,.164,.112],[1.02,.155,.109],[1.10,.162,.112,.004],
       [1.19,.179,.119,.009],[1.27,.201,.119,.004],[1.317,.195,.092],[1.344,.164,.081],[1.379,.075,.058]];
+    if(role==='kade'){
+      // Pattern the patrol coat over the ribs, from the narrow belt to
+      // the armholes. Keep the harness and its clips on this same surface.
+      rows.splice(2,rows.length-2,[.903,.163,.115],[.977,.146,.104],[1.028,.145,.107,.004],
+        [1.095,.158,.118,.009],[1.153,.171,.135,.016],[1.196,.181,.141,.019],
+        [1.24,.192,.135,.013],[1.28,.195,.119,.004],[1.314,.193,.097],
+        [1.342,.164,.085],[1.365,.111,.074],[1.379,.083,.066]);
+    }
     if(role==='bartender'){
       rows.splice(2,rows.length-2,[.895,.174,.125],[.962,.170,.124,.006],[1.02,.165,.126,.011],
         [1.10,.176,.127,.012],[1.19,.192,.134,.013],[1.25,.199,.131,.011],
@@ -7347,7 +7355,7 @@
         // The side of a torso meets the armhole in the photograph. Using
         // the full tile here duplicated its shoulder shell across the chest.
         const level=clamp((1.379-y)/(1.379-hem),0,1);
-        const width=role==='bartender'?.128+.061*smoothStep(clamp(level/.25,0,1)):.128+.108*smoothStep(clamp(level/.25,0,1));
+        const width=role==='bartender'?.128+.061*smoothStep(clamp(level/.25,0,1)):.124+.064*smoothStep(clamp(level/.25,0,1))-.014*Math.sin(Math.PI*level);
         return atlasQuarter(panel+(front?0:1),.5+(front?-1:1)*width*Math.sin(angle),.08+.86*level);
       }
       const u=.5+(front?-1:1)*angle/Math.PI;
@@ -7400,12 +7408,14 @@
         const inner=[],outer=[];
         for(let j=0;j<=20;j++){
           const a=s*(.15+j*(Math.PI-.15)/20),edge=Math.max(0,Math.cos(a))**4;
-          outer.push([.080*Math.sin(a),1.395-.019*edge,-.003+.067*Math.cos(a)]);
-          inner.push([.103*Math.sin(a),1.361-.012*edge,-.003+.076*Math.cos(a)]);
+          outer.push([.081*Math.sin(a),1.412-.029*edge,-.003+.076*Math.cos(a)]);
+          inner.push([.109*Math.sin(a),1.36-.012*edge,-.003+.085*Math.cos(a)]);
         }
         for(let j=0;j<20;j++){
           const face=[inner[j],inner[j+1],outer[j+1],outer[j]];
-          havenPlate(m,face,[-.003*s,0,-.002],'#383a39');
+          const at=m.p.length;
+          havenPlate(m,face,[-.005*Math.sin(s*j*Math.PI/20),-.002,-.005*Math.cos(j*Math.PI/20)],'#383a39');
+          mapSurfaceTriangles(m,at,m.p.length,(x,y,z)=>atlasQuarter(1,.52+x*.69,.028+(1.412-y)*1.03));
           tube(m,outer[j],outer[j+1],.0018,.0018,'#585852',6);
         }
       }else{
@@ -7446,7 +7456,12 @@
           const y=1.020+i*.038,x=s*(.10+.026*i/8);
           strap.push([breast(x-.017,y,.009),breast(x+.017,y,.009)]);
         }
-        for(let i=1;i<strap.length;i++)havenPlate(m,[...strap[i-1],strap[i][1],strap[i][0]],[0,0,-.008],'#524e42');
+        for(let i=1;i<strap.length;i++){
+          const start=m.p.length;
+          havenPlate(m,[...strap[i-1],strap[i][1],strap[i][0]],[0,0,-.008],'#524e42');
+          mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(0,.689-(y-1.02)*.125+.62*(Math.abs(x)-.10-.026*(y-1.02)/.304),.49-(y-1.02)*1.17));
+          for(let k=0;k<2;k++)tube(m,strap[i-1][k],strap[i][k],.0012,.0012,'#514736',6);
+        }
         const clip=breast(s*.116,1.19,.015);
         for(const dx of [-.022,.022])tube(m,add(clip,[dx,-.013,0]),add(clip,[dx,.013,0]),.003,.003,titanium,8);
         for(const dy of [-.013,.013])tube(m,add(clip,[-.022,dy,0]),add(clip,[.022,dy,0]),.003,.003,titanium,8);
@@ -7477,6 +7492,21 @@
         havenPlate(m,[[side*.026,1.389,.078],[side*.079,1.391,.04],breast(side*.064,1.321,.006),breast(side*.047,1.335,.008)],[0,0,-.006],'#98867b');
         mapSurfaceTriangles(m,edge,m.p.length,(x,y,z)=>atlasQuarter(2,.806+.82*(Math.abs(x)-.02),.248+(1.39-y)*2.1));
       }
+    }else if(role==='kade'){
+      // A joined zip follows the front seam. Above the slider the tapes
+      // separate and meet the two flared edges of the standing collar.
+      for(const s of [-1,1]){
+        let previous=breast(.003*s,.91,.003);
+        for(let i=1;i<=44;i++){
+          const y=.91+.0105*i;
+          const at=breast(s*(.003+.012*smoothStep(clamp((y-1.283)/.089,0,1))),y,.003);
+          tube(m,previous,at,.00165,.00165,i%2?'#806f52':'#524839',6);
+          previous=at;
+        }
+      }
+      const slider=breast(0,1.277,.007);
+      box(m,slider,[.012,.014,.006],titanium);
+      box(m,add(slider,[0,-.012,.005]),[.007,.021,.005],'#958464');
     }else for(const y of [.878,.958,1.045,1.138,1.223])
       tube(m,[.004,y,.12],[.004,y,.131],.008,.008,'#969b85',10);
     return m;
