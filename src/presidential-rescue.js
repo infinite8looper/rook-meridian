@@ -822,11 +822,32 @@ function downriverTally(s){
 function rescueHelmControl(){
  const s=p.mission?.expeditionState;
  if(!s||!step()?.president||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
- const r=s.vigilDeparture||s.vigilAmbush||s.vigilFold;
- if(!r||r.waiting)return;
+ const r=s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn;
+ if(!r||r.waiting||r.requested)return;
  const e=obj();if(!e||e.dead)return;
  let key='F3',label;
- if(s.vigilAmbush){
+ if(s.prisonReturn){
+  if(s.phase==='pursuit'&&e.expeditionMark===recoveryMouthName){key='F2';label='Follow the white lights'}
+  else if(r.heard.includes('carrierInvitation')&&e===laneRoutePort(ferryName))label='Land on Night Ferry';
+  else return;
+ }else if(s.prisonArrival){
+  if(!e.prisonWard||r.orderedAt==null&&!r.heard.includes('port'))return;
+  if(e===rescueBerth())label='Request visitors’ berth';
+  else if(!inInteractionRange(e,flight.pos)){key='F2';label='Follow the beacons'}
+  else return;
+ }else if(s.vigilArray||s.prisonEscape){
+  if(s.phase==='open'&&e===rescueGate())label=s.prisonEscape?'Return to Meridian':'Cross to Frostline';
+  else if(s.prisonEscape){
+   if(e!==rescueGate()||!r.heard.includes('wakeLights')||r.heard.includes('guardDownriver')||flight.autoMode==='formation')return;
+   key='F2';label='Follow Greyfin';
+  }
+  else if(s.phase==='dish'&&e.rescueDish){key='F2';label='Approach collector'}
+  else if(s.phase==='muster'&&e===expeditionShip('strider')&&dist(flight.pos,e.pos)>=1000){key='F2';label='Approach Greyfin'}
+  else if(s.phase==='fence'&&chartedFrostline()&&flight.autoMode!=='formation'){key='F2';label='Follow cleared passage'}
+  else if((s.phase==='scramble'&&(e.rescueDish||e.arrayAce)||s.phase==='prototypes'&&r.breakAt!=null&&e.gateOriginal||s.phase==='codes'&&r.unlockedAt==null&&e.frostlineGuard)&&isHostile(e)){
+   key='F2';label=e.rescueDish?'Approach receiver':'Track '+DisplayNames.text(e.name);
+  }else return;
+ }else if(s.vigilAmbush){
   if(s.phase==='ambush'&&r.heard.includes('ambush')&&e.expeditionFoe&&!r.outside){
    key='F2';label='Track '+DisplayNames.text(e.name);
   }else if(['approach','berth'].includes(s.phase)&&e===laneRoutePort('Buffalo Base'))label='Request repair berth';
@@ -840,10 +861,20 @@ function rescueHelmControl(){
 }
 function rescueOrders(){
  const s=expeditionState();
+ if((s.vigilArray||s.prisonEscape)&&s.phase==='open'&&transit?.e===rescueGate())return s.prisonEscape?
+  ['Crossing to Meridian.','Kade has the president aboard.']:['Crossing to Frostline.','Wait for Greyfin to regroup beyond the gate.'];
+ if(s.prisonEscape&&s.phase==='open')return ['Return to Meridian (N → F3).','Follow Kade through the gate.'];
  const tow=littleMayRequest(s);
  if(tow)return [tow.fired==null?'Pull Little May free with the tractor (B).':'Hold within 1,500 m until the cable parts.',downriverTally(s)];
+ if(s.prisonEscape){
+  const light=linnetRequest(s);
+  if(light){
+   const signal=light.replyAt!=null?(s.prisonEscape.clock<light.replyAt?'Wait for Linnet’s reply.':'Flash once to guide Linnet.'):light.count?'Flash again to guide Linnet.':'Flash twice to guide Linnet.';
+   return [signal,'Use the signal lamp (]) · '+Math.ceil(light.until-s.prisonEscape.clock)+' s left'];
+  }
+ }
  if(s.prisonReturn)return recoveryFlightOrders(s);
- if(s.prisonEscape&&(['start','run'].includes(s.phase)||s.phase==='blockade'&&!s.prisonEscape.heard.includes('guardDownriver')))return [s.prisonEscape.heard.includes('wakeLights')?'Follow Greyfin to the return gate.':'Listen to Ward and Strider.',s.prisonEscape.secondPair?'Keep the Choir pursuit off the cruisers.':'The president is aboard Kade’s fighter.'];
+ if(s.prisonEscape&&(['start','run'].includes(s.phase)||s.phase==='blockade'&&!s.prisonEscape.heard.includes('guardDownriver')))return [s.prisonEscape.heard.includes('wakeLights')?'Follow Greyfin to the return gate.':'Listen to Ward and Strider.',s.prisonEscape.secondPair?'Keep the Choir pursuit off the cruisers.':s.prisonEscape.heard.includes('wakeLights')?'N → F2 to follow the beacons back to the gate.':'The president is aboard Kade’s fighter.'];
  if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',downriverTally(s)];
  if(s.prisonEscape&&s.phase==='evacuate'){
   const active=downriverCrossing().length;
@@ -851,23 +882,29 @@ function rescueOrders(){
  }
  if(s.prisonEscape&&s.phase==='sacrifice')return [p.striderFell?'Stand by for gate clearance.':'Stay clear of Greyfin’s bow.',p.striderFell?'Kade has the president aboard.':'October is across the gate.'];
  if(s.prisonArrival){
-  if(s.phase==='berth')return ['Dock at the visitors’ ward.','Kade has cleared the visitors’ entrance.'];
-  if(s.prisonArrival.heard.includes('port'))return ['Dock at the visitors’ ward.','Hold for Kade to clear the visitors’ entrance.'];
-  if(s.prisonArrival.orderedAt!=null)return ['Fly to the prison station.','The four rows of beacons mark the clear passage.'];
+  if(s.prisonArrival.waiting)return ['Landing queued. Hold for Kade.','Esc to cancel'];
+  if(s.phase==='berth')return ['Dock at the visitors’ ward.','N → F3. Kade has cleared the visitors’ entrance.'];
+  if(s.prisonArrival.heard.includes('port'))return ['Dock at the visitors’ ward.',s.phase==='landing'?'N → F3 to queue behind Kade.':'Approach with N → F2 and wait for Kade at the entrance.'];
+  if(s.prisonArrival.orderedAt!=null)return ['Fly to the prison station.','N → F2 to follow the beacons. Wait for docking clearance.'];
   return ['Monitor Greyfin’s frequency.','Await the captain’s course through the ice.'];
  }
  if(s.vigilAmbush)return badlandsOrders(s);
  if(s.vigilFold)return badlandsFoldOrders(s);
  if(s.vigilArray&&arrayEngagement(s.phase))return arrayOrders(s);
- if(s.vigilArray?.gateWatch&&s.phase==='prototypes')return [s.vigilArray.breakAt==null?'Listen to the Frostline gate watch.':'Clear the two sentries and six test fighters.',expeditionShips().filter(e=>e.gateOriginal).length+' gate defenders remaining'];
+ if(s.vigilArray&&s.phase==='muster'&&chartedFrostline())return ['Join Strider’s cruiser group.',dist(flight.pos,expeditionShip('strider')?.pos||flight.pos)<1000?'Hold alongside Greyfin for the convoy order.':'N → F2 to approach Greyfin.'];
+ if(s.vigilArray?.gateWatch&&s.phase==='prototypes'){
+  const count=expeditionShips().filter(e=>e.gateOriginal).length;
+  return [s.vigilArray.breakAt==null?'Listen to the Frostline gate watch.':'Clear the two sentries and six test fighters.',count+' of 8 remaining'+(s.vigilArray.breakAt!=null?' · N → F2 to track.':'')];
+ }
  if(s.vigilArray?.gateWatch&&s.phase==='codes'){
   const r=s.vigilArray;
+  if(r.requested)return ['Crossing queued. Defend Strider’s ships.','Wait for Kade’s clearance · Esc to cancel'];
   if(!r.heard.includes('codes'))return ['Hold at the Frostline gate.','Listen to Ward and Kade.'];
   const progress=Math.floor(100*clamp((r.clock-r.hackAt)/frostlineHackSeconds,0,1));
   return ['Defend Strider’s ships.',r.unlockedAt==null?'Kade entering gate codes · '+progress+'%':'Codes accepted · wait for Kade’s clearance.'];
  }
- if(s.vigilArray?.gateWatch&&s.phase==='open')return ['Take the Frostline gate.',rescueGate().name];
- if(s.vigilArray&&chartedFrostline()&&s.phase==='fence')return ['Escort Strider’s two cruisers through the mine passage.',s.vigilArray.cruiserTurn?'Follow the white stern lights toward the gate.':'Both cruisers are turning onto the surveyed approach.'];
+ if(s.vigilArray?.gateWatch&&s.phase==='open')return ['Take the Frostline gate.','N → F3. Kade has cleared the crossing.'];
+ if(s.vigilArray&&chartedFrostline()&&s.phase==='fence')return ['Escort Strider’s two cruisers through the mine passage.',flight.autoMode==='formation'||flight.auto===obj()?.id?'Follow the white stern lights toward the gate.':'N → F2 to follow the cleared route to the gate.'];
  if(s.vigilDeparture){
   if(s.phase==='start')return ['Await Kade’s call.','Kade and Ward are forming on your wings.'];
   if(transit?.hole)return ['Crossing to Meridian.','Watch for the patrol at the Badlands exit.'];

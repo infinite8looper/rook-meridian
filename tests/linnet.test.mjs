@@ -34,13 +34,17 @@ test('a working radio needs no intervention and a late hit cannot reopen the lau
 test('the lamp needs two distinct flashes, the answering light, and a final signal',()=>{
  const r=outbound();
  assert.ok(r("boat()&&linnetRequest(s)&&radio.flightOrder==='linnetLight'"));
+ assert.match(r('assignmentText()'),/Flash twice to guide Linnet/);
  r('signal();signal();const start=boat().pos.slice();waitLight(1);resume()');
+ assert.match(r('assignmentText()'),/Flash again/);
  assert.equal(r('r.linnet.count'),1);
  assert.ok(r('dist(start,boat().pos)>90'));
  r('signal();waitLight(.95);signal()');
+ assert.match(r('assignmentText()'),/Wait for Linnet/);
  assert.ok(r('!r.linnet.outcome&&!boat().signalFlash'));
  r('waitLight(1.2);resume();waitLight(.08)');
  assert.ok(r('boat().signalFlash'));
+ assert.match(r('assignmentText()'),/Flash once/);
  r('signal();waitLight(.1)');
  assert.ok(r("r.linnet.outcome==='guided'&&!boat().signalFlash&&!linnetRequest(s)"));
  r('resume();waitLight(20);waitLight(20)');

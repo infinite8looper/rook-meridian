@@ -5,8 +5,13 @@ import {wagerVisit} from '../scripts/play/wager-pilot.mjs';
 function visit(index){
  const run=wagerVisit();
  run(`p=newPilot('classic');Object.assign(p,{chapter:10,port:null,ferryCrossed:true,vigilSurvey:1,hearthSurvey:1,
-  system:${index}===1?'Texas':${index}===7?'Alaska':'New York'});
+  system:${index}===1?'Texas':[6,7,8].includes(${index})?'Alaska':'New York'});
   p.mission={source:'story',index:10,step:${index},n:0,system:p.system,ferryOrigin:'Texas',rescueRevision:1};
+  if(${index}===5){p.zone21Survey=1;p.mission.foldCrossed=true}
+  if([6,8].includes(${index})){
+   p.prisonSurvey=1;p.rep['Liberty Navy']=-90;
+   p.mission.prisonWing=Object.fromEntries(['strider','tender','kade','ward','cruiserEscort0','cruiserEscort1','cruiserEscort2','selvedge0','selvedge1','selvedge2','selvedge3'].map(id=>[id,{}]));
+  }
   if(step().rescueRoom)p.port=step().targetName;
   spawnLocal();if(p.port)stationPage('concourse');else enterFlight();
   const now=()=>expeditionState(),nextLine=()=>doAction('president:next')`);
@@ -73,3 +78,56 @@ for(const [index,key,hint] of [[7,'alarm',/Close the visitors’ shutter/],[10,'
   assert.ok(run("lastPortTab==='concourse'&&!p.mission.rescueVisit"));
  });
 }
+
+test('the collector approach yields to the identification call and the cruisers',()=>{
+ const run=visit(5);
+ run("const s=now(),r=s.vigilArray;r.deployed=8;r.watchArrived=10;r.clock=15;rescuePhase('dish');clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Approach collector');
+ run("const order=helmButton().dataset.action;rescuePhase('challenge');doAction(order)");
+ assert.ok(run("helmButton().hidden&&!flight.auto"));
+ run("r.departed=r.clock;rescuePhase('muster');flight.pos=arrayFix();clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Approach Greyfin');
+ run("r.convoyAt=r.clock;r.gateWatch=true;rescuePhase('fence');clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Follow cleared passage');
+ run("tapHelm()");
+ assert.ok(run("flight.autoMode==='goto'&&helmButton().hidden"));
+});
+
+for(const index of [5,8]){
+ test('the Frostline gate restores drive and transit time on '+(index===5?'entry':'return'),()=>{
+  const run=visit(index);
+  run(`const s=now(),gate=rescueGate();
+   if(s.vigilArray)Object.assign(s.vigilArray,{gateWatch:true,clock:210,deployed:8,watchArrived:10,convoyAt:110});
+   rescuePhase('open');flight.pos=V.add(gate.pos,[0,90,0]);clearFlightTarget();tapHelm()`);
+  assert.equal(run("helmButton().textContent"),index===5?'Cross to Frostline':'Return to Meridian');
+  run("tapHelm();advanceUntil(()=>!!transit,18);advanceUntil(()=>false,.7);const speed=flight.speed;resume()");
+  assert.ok(run("transit?.age===.7&&transit.e===rescueGate()&&transit.gate===transit.e.id"));
+  assert.ok(run("helmButton().hidden&&Math.abs(speed-flight.speed)<.001"));
+  assert.match(run('brief()'),index===5?/Crossing to Frostline/:/Crossing to Meridian/);
+ });
+}
+
+test('an inbound pilot uses Go To until Kade opens the private berth',()=>{
+ const run=visit(6);
+ run(`const s=now(),r=s.prisonArrival,prison=laneRoutePort('Prison Station Mitchell');
+  r.orderedAt=12;flight.pos=rescueGate().pos.slice();rescuePhase('approach');clearFlightTarget();tapHelm()`);
+ assert.match(run('brief()'),/N → F2/);
+ assert.equal(run("helmButton().textContent"),'Follow the beacons');
+ run("tapHelm()");
+ assert.ok(run("flight.auto===prison.id&&flight.autoMode==='goto'"));
+ run("r.heard.push('port');rescuePhase('landing');clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Request visitors’ berth');
+ run("flight.pos=berthFrame(prison).mouth.slice();tapHelm();resume()");
+ assert.ok(run("now().prisonArrival.waiting&&helmButton().hidden"));
+ assert.match(run("brief()"),/Landing queued/);
+});
+
+test('the report leads to the watch mess and the Folio',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:11,system:'New York',port:ferryName,
+ campaignPorts:[{name:ferryName,system:'New York',type:'station',carrier:true,owner:'The Order'}]});
+ spawnLocal();stationPage('concourse')`);
+ assert.match(run("brief()"),/Join Ward in the mess.*Folio/);
+ run("doAction('dock:lair')");
+ assert.match(run("brief()"),/Stay with Ward/);
+});

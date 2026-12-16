@@ -1,0 +1,22 @@
+{
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "seed": 161216,
+  "record": {
+    "key": "Kit Avra\nMind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "line": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "speaker": "Kit Avra",
+    "text": "Mind the end of the counter. The freight lift comes up through it. Nearly lost a perfectly good pie that way.",
+    "profile": {
+      "names": [
+        "Samantha"
+      ],
+      "rate": 1,
+      "pitch": 1.08,
+      "id": "Kit Avra",
+      "slot": 3912949870,
+      "direction": "A woman from Glasgow, aged fifty-eight. She speaks English with a natural Scottish accent. A warm, resonant female voice with clear vowels and a slightly grainy edge. She is warning a customer in her kitchen, then remembering a near miss with a pie. Conversational and brisk. Leave a beat before the last sentence and let the dry humour come through."
+    },
+    "scene": "verdant-counter",
+    "audition_seed": 161216
+  }
+}

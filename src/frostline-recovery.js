@@ -60,9 +60,10 @@ function recoveryScore(r){
 }
 function recoveryFlightOrders(s){
  const r=s.prisonReturn;
- if(r.heard.includes('carrierInvitation'))return ['Dock aboard Night Ferry.',s.phase==='berth'?'The carrier has opened the berth.':'Wait for Kade’s landing light.'];
+ if(r.waiting)return ['Landing queued. Hold for Kade.','Esc to cancel'];
+ if(r.heard.includes('carrierInvitation'))return ['Dock aboard Night Ferry (N → F3).',s.phase==='berth'?'The carrier has opened the berth.':'Wait for Kade’s landing light.'];
  if(r.heard.includes('askIvers'))return ['Protect Kade and the president.','Hold off the ships at the mouth of the passage.'];
- if(r.heard.includes('homePursuit'))return ['Get the president out of the mine passage.',r.mouthAt!=null?'Three cruisers and a dreadnought are marked in the passage.':'Follow the white lights to the mouth of the passage.'];
+ if(r.heard.includes('homePursuit'))return ['Get the president out of the mine passage.',r.mouthAt!=null?'Three cruisers and a dreadnought are marked in the passage.':'N → F2 to follow the white lights out of the passage.'];
  return ['Stay with the surviving escort.','Listen for Ward on the far side of the gate.'];
 }
 function updateFrostlineRecovery(s,dt){
