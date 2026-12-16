@@ -129,6 +129,10 @@ function assignmentText(){
    return currentDef().brief+' '+st.text+' '+next;
  }
  if(st&&p.mission.courier&&!p.mission.def.chairPayroll)return courierBrief(st);
+ if(p.mission?.trial){
+  const guide=trialGuide();
+  if(guide)return guide.title+' '+guide.hint;
+ }
  if(arrestJob()){
   const guide=custodyGuide();
   return guide.title+' '+guide.hint;
@@ -998,12 +1002,17 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   else scanShip(target());
   return;
  }
+ if(a==='wagercoursehelm'){
+  const leg=wagerCourseControl();
+  if(leg?.action===action)keyFlight(leg.key,{});
+  return;
+ }
  if(a==='shiftberth'){
   if(nightShiftApproach()?.control?.action===action)keyFlight('F3',{});
   return;
  }
- if(a==='recoveryhelm'||a==='custodyhelm'){
-  const guide=a==='custodyhelm'?custodyGuide():recoveryGuide();
+ if(a==='recoveryhelm'||a==='custodyhelm'||a==='trialhelm'){
+  const guide=a==='trialhelm'?trialGuide():a==='custodyhelm'?custodyGuide():recoveryGuide();
   const control=guide?.control;
   if(control?.action!==action)return;
   if(control.key==='route')plotLocalCourse(obj());

@@ -52,6 +52,50 @@ test('Recovery Orders follow the log, carrier, individual seals and return berth
  assert.equal(run('helmText()'),'Plot return course');
 });
 
+test('The timing grid waits out the count and rejects a cruise command from the previous attempt',()=>{
+ const run=pilot();
+ run(`p.port=pumpPort;stationPage('dispatch');
+ const course={title:boardTrials[2].name,reward:5550,steps:trialSteps(2,pumpPort,p.system),system:p.system};
+ startMission('job',0,course);finishApproach()`);
+ assert.equal(run('helmText()'),'Go to the grid');
+ run('tapOrders();resumePilot()');
+ assert.ok(run('getE(flight.auto)?.trialGrid&&!helmText()'));
+ run('const stageGrid=()=>{nearMark(obj(),0);flight.speed=0;updateBoardTrial(.1)};stageGrid()');
+ assert.ok(run("p.mission.trial.phase==='countdown'&&!helmText()"));
+ run('updateBoardTrial(3)');
+ assert.equal(run('helmText()'),'Engage cruise');
+ run(`const prior=helmButton().dataset.action;
+ updateBoardTrial(trialDeadline(p.mission.trial)+1);stageGrid();updateBoardTrial(3);doAction(prior)`);
+ assert.ok(run("p.mission.trial.attempt===2&&!flight.charge&&!flight.cruise"));
+ run('tapOrders()');
+ assert.ok(run('flight.charge&&!helmText()'));
+ run(`while(p.mission.trial.phase==='lap'){
+  const gate=trialMark(p.mission.trial);
+  flight.pos=V.add(gate.pos,gate.gateAxis);
+  updateBoardTrial(.1,V.sub(gate.pos,gate.gateAxis));
+ }
+ resumePilot()`);
+ assert.equal(run('helmText()'),'Dock at Cobalt Crossing Station');
+ run('tapOrders()');
+ assert.ok(run("flight.autoMode==='dock'&&!helmText()"));
+});
+
+test('Plotting the Wager course at Dispatch still plays Kade’s call once before relay controls appear',()=>{
+ const run=pilot();
+ run(`p.rank=11;p.storyWork.earned=true;stationPage('dispatch');doAction('acceptstory');
+ const plotted=p.wagerPath.join('/');
+ launch();finishApproach();updateWagerCall(11.9)`);
+ assert.ok(run("p.wagerCourse&&p.wagerDispatch?.fromPort&&!p.hollisCalled&&!helmText()"));
+ run("resumePilot();updateWagerCall(.11)");
+ assert.ok(run("p.hollisCalled&&radio?.flightOrder==='summons'&&!helmText()"));
+ run("radio.time=0;updateWagerCall(.01);prepareWagerCall(true)");
+ assert.ok(run("!p.wagerDispatch&&p.wagerPath.join('/')===plotted"));
+ run("if(helmText().startsWith('Select '))tapOrders()");
+ assert.match(run("helmText()"),/Enter the relay|Cross to/);
+ run('tapOrders()');
+ assert.ok(run("flight.auto===obj().id&&flight.autoMode==='dock'&&!helmText()"));
+});
+
 test('Payroll offers let the pilot prepare before signing and distinguish a crossing from docking',()=>{
  const run=pilot();
  run(`p.pumpReceipt={system:p.system,port:pumpPort,filed:true,heard:true};
