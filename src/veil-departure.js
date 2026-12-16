@@ -23,10 +23,15 @@ function buildVeilWing(s){
 
 function veilDepartureOrders(s){
  const r=s.veilDeparture;
- if(s.phase==='open')return ['Cross to Veil-13.','The scout has cleared the far side.'];
+ if(transit?.e===kesselPortal())return ['Crossing to Veil-13.','Stay with Hasumi’s wing.'];
+ if(r.waiting)return ['Crossing queued. Hold for Hasumi.','The scout goes first · Esc to cancel'];
+ if(s.phase==='open')return ['Cross to Veil-13.','Scout clear · N → F3 · cross before the passage closes'];
  if(r.breakaway!=null)return ['Stand by at the unregistered passage.',r.scoutAcross?'Hasumi is reading back the clearance.':'Watch the scout enter below the ring.'];
- if(r.formed)return ['Lead the wing to the Veil-13 passage.','Fly your own bearing or select Hasumi and join formation.'];
- return ['Rendezvous with Hasumi.','The five strike pilots and the scout are assembling outside Brass Spire.'];
+ if(r.formed){
+  if(flight.autoMode==='formation')return ['Follow Hasumi to the Veil-13 passage.','Stay in formation until the scout clears the crossing.'];
+  return ['Lead the wing to the Veil-13 passage.','N → F3 · the scout will cross first'];
+ }
+ return ['Rendezvous with Hasumi.','Select Hasumi and join formation · N → F4'];
 }
 
 function updateVeilDeparture(s,dt){

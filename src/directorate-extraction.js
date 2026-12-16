@@ -194,6 +194,26 @@ function kesselIntervalOrders(){
  if(['decline','deferAgain'].includes(p.kesselConversation))return ['Hasumi will wait.','Finish the conversation, then leave the table.'];
  return ['Listen to Hasumi’s proposal.','Kade has the Folio for the scientists.'];
 }
+function kesselTableBrief(room){
+ const key=kesselCurrent(room),atTable=lastPortTab==='kessel'||lastPortTab==='bar'&&p.kesselAtTable;
+ if(!atTable)return 'Concourse → '+kesselRooms[room].button+'.';
+ if(key.startsWith('radio/'))return 'Finish the approach recording to return to the conversation.';
+ if(room==='map'){
+  if(key==='passport'&&p.mission.kesselRevision>=2)return p.mission.addressCopied?'Take Kade’s copy of the Eisenmark address.':'Take the folded address from Hasumi.';
+  if(key==='address'){
+   const face=p.mission.addressBack?'Read the address again':'Turn it over to see the call record';
+   return face+' or slip the paper into your pocket. You can read it again in the pilot log.';
+  }
+  if(key==='recognition')return 'Remember number six on Bellfoundry Row, above the scales in Eisenmark.';
+  if(key==='collar')return 'Return to the concourse and launch with Hasumi.';
+  return 'Finish your conversation with Kade. She’s taking the Folio to Quill.';
+ }
+ if(key==='read')return 'Ask what Emil remembers, or take your hand back. Either choice lets you continue.';
+ if(key==='slate')return 'Read Emil’s reply on the slate, then continue with Greta.';
+ if(key==='terrace')return 'Remember the green stairs to the pump on Juniper Rest. Listen for your pilot’s name.';
+ if(key==='rings')return 'Return to the concourse. Marta will meet you above the landing ring.';
+ return 'Speak with the Vahls at the scales to find out where von Kessel went.';
+}
 function openKesselInvitation(){
  if(p.kesselInvited)return;
  setCampaignStandings([['Blood Dragons',65]],'Hasumi’s invitation to Brass Spire');
@@ -399,7 +419,8 @@ function returnAmberKey(){
 }
 function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
- if(room==='map'){p.kesselAtTable=true;if(!p.mission)openKesselInvitation()}
+ if(room==='map'||room==='scales')p.kesselAtTable=true;
+ if(room==='map'&&!p.mission)openKesselInvitation();
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
  if(room==='scales'&&key==='slate')return showEmilReply('kessel',kesselRooms.scales,false);
  if(room==='shop'&&key==='manifest'&&chartedForge())return showPrintManifest();
@@ -414,7 +435,7 @@ function showKesselRoom(turning=false){
  let buttons=act(last?'Return to the concourse':key==='copies'?'Hand the plans to Hasumi':'Continue','next',true);
  if(key==='offer'||key==='choiceAgain')buttons=act('Bring von Kessel out','sign',true)+act('Give me some time','later');
  if(last&&['decline','deferAgain'].includes(p.kesselConversation))buttons=act('Leave the table','next',true);
- if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act('Take the folded address','next',true);
+ if(key==='passport'&&p.mission?.kesselRevision>=2)buttons=act(p.mission.addressCopied?'Take Kade’s copy':'Take the folded address','next',true);
  if(key==='read')buttons=act('Ask what Emil remembers','yes',true)+act('Take your hand back','stop');
  if(room==='deck'&&key==='copies'&&Array.isArray(p.amberWatches?.aboard)){
   return showPortDialogue('kessel',{...kesselRooms.deck,paper:nightFerryRegister()},talk[key],buttons);
@@ -715,6 +736,38 @@ function kesselObjective(){
    return kesselNavFix();
   case 'kesselFerry':if(s.tidalFlight)return s.phase==='reveal'?laneRoutePort('Battleship Night Ferry'):s.phase==='trap'?expeditionShip('pursuit'):expeditionShip('otto');return kesselNavFix();
  }
+}
+function kesselHelmControl(){
+ const s=p.mission?.expeditionState;
+ if(!s||!step()?.kessel||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
+ const r=s.veilDeparture||s.veilFleet||s.eisenmarkApproach||s.eisenmarkInspection,e=obj();
+ if(!r||r.waiting||!e||e.dead)return;
+ let key,label;
+ if(s.eisenmarkApproach){
+  if(s.phase==='lane'&&e===eisenmarkInboundRelay())label='Take relay 50';
+  else if(s.phase==='berth'&&e===kesselBerth())label='Land on Eisenmark';
+  else return;
+  if(flight.auto===e.id&&flight.autoMode==='dock')return;
+  key='F3';
+ }else if(s.eisenmarkInspection){
+  if(s.phase==='lane'&&e===kesselLane()){key='F3';label='Take relay 40'}
+  else if(s.phase==='inspect'&&!r.hailed&&e===kesselPortal()){key='F2';label='Approach inspection'}
+  else if(s.phase==='open'&&e===kesselPortal()){key='F3';label='Cross to Forge Vale'}
+  else return;
+  if(flight.auto===e.id||flight.autoMode==='formation'&&s.phase!=='open')return;
+ }else if(e===kesselPortal()){
+  key='F3';label=s.phase==='open'?'Cross to '+(s.veilDeparture?'Veil-13':'Eisenmark'):'Request crossing';
+  if(flight.auto===e.id&&flight.autoMode==='dock')return;
+  if(s.veilDeparture&&s.phase!=='open'&&flight.autoMode==='formation')return;
+ }else if(s.veilDeparture&&!r.formed&&e===expeditionShip('hasumi')){
+  key='F4';label='Join Hasumi';
+  if(flight.auto===e.id&&flight.autoMode==='formation')return;
+ }else if(s.veilFleet&&!r.engaged){
+  key='F2';label='Fly to the clearing';
+  if(flight.auto===e.id||flight.autoMode==='formation')return;
+ }else return;
+ if(target()!==e){key='KeyN';label='Select '+DisplayNames.text(e.name)}
+ return {label,action:'kesselhelm:'+key+'/'+s.leg+'/'+s.phase+'/'+e.id};
 }
 function kesselOrders(){
  const s=expeditionState(),e=kesselObjective();
