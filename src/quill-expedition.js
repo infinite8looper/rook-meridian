@@ -325,6 +325,25 @@ function expeditionRoomAction(action){
  if(room==='dig'){launch();return}stationPage('concourse');save();
 }
 function waitingForHollis(){return p.slot==='classic'&&p.chapter===5&&p.senetSheltered&&belowDispatchRank(11)}
+function quillIntervalOrders(){
+ if(p?.slot!=='classic'||p.chapter!==4||p.mission||!p.tobinGift)return null;
+ const work=currentStoryWork();
+ if(!work?.earned){
+  const left=(work?.target??rankThresholds[8])-pilotWorth();
+  if(left>0&&(work?.target!=null||p.rank<9))return ['Earn '+num(left)+' cr more in net worth for rank 9.',
+   'Kade is tracing Quill. Take work at Dispatch, trade or sell salvage.'];
+ }
+ const title=p.quillBookmark!=null?'Return to Kade about the interview.':'Meet Kade at the university bar on Scholar’s Reach.';
+ if(p.system==='Cambridge'&&p.port==='Cambridge')return [title,'Concourse → Join Kade at the table'];
+ if(p.port)return [title,p.quillCourse?'Launch to follow the plotted route.':'Dispatch → Plot a course to Scholar’s Reach'];
+ if(p.quillPlotPending)return [title,'Wait for Kade’s transmission to finish. The course will be marked.'];
+ if(p.quillCourse){
+  if(p.system==='Cambridge'&&obj()===laneRoutePort('Cambridge'))return [title,'Objective (N) → Dock (F3) at Scholar’s Reach'];
+  if(routeEnd==='Cambridge'&&obj()?.destination)return [title,'Objective (N) → Dock (F3) at the marked crossing'];
+  return [title,'Dock and open Dispatch to plot Kade’s route again.'];
+ }
+ return [title,p.quillDispatch?'Dock and open Dispatch to plot Kade’s course.':'Listen for Kade or dock and open Dispatch.'];
+}
 function canMeetVoss(){return p.slot==='classic'&&p.chapter===4&&!p.mission&&!waitingForQuill()&&p.system==='Cambridge'&&p.port==='Cambridge'}
 function dispatchItinerary(from,to){
  return systemPath(from,to,(a,b)=>{
