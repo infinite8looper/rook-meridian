@@ -805,6 +805,65 @@ class SpaceRenderer{
      vec3 shade=result*vec3(.90,.82,.76)+bounce+kicker+cold;
      vec3 high=normalize(vec3(-.52,.72,.46));
      shade+=garment*vec3(.202,.129,.083)*max(0.,dot(nn,high));
+     if(fittedSpeech>.5&&em> -6.5&&atlas.x>=0.){
+      // Work in face coordinates. The lids keep their occlusion while
+      // the iris and its darker limbus turn independently under them.
+      bool iris=surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70;
+      bool pilot=col.r>.7;
+      vec2 skin=loc.xy+vec2(.58,-.39)*loc.z;
+      if(iris){
+       vec2 center=vec2(sign(loc.x)*(pilot?.039:.036),.144);
+       vec2 pupil=(loc.xy-center-pupilShift*.012)/.0063;
+       float r=length(pupil);
+       float lid=smoothstep(-.002,.004,.148-loc.y);
+       float spokes=caseGrain(normalize(pupil+vec2(.0001))*26.);
+       vec3 eyeColor=pilot?vec3(.24,.31,.34):vec3(.26,.143,.077);
+       eyeColor*=.68+.49*spokes;
+       eyeColor*=smoothstep(.37,.51,r)*(1.-.75*smoothstep(.73,.99,r));
+       vec3 white=vec3(.59,.50,.44)*(.7+.3*max(0.,nn.y));
+       vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
+       float glint=1.-smoothstep(.09,.23,length(pupil-vec2(.27,.39)));
+       shade=globe*(.24+.61*lid)+vec3(.84,.78,.64)*glint;
+      }else{
+       float pore=caseGrain(skin*875.)-.5;
+       float spot=caseGrain(skin.yx*380.)-.5;
+       float beard=(1.-smoothstep(.06,.114,loc.y))*smoothstep(.04,.082,loc.z);
+       float brow=1.-smoothstep(.003,.010,abs(loc.y-.165+.004*sin(95.*abs(loc.x))));
+       brow*=smoothstep(.012,.023,abs(loc.x))*(1.-smoothstep(.047,.068,abs(loc.x)))*smoothstep(.069,.097,loc.z);
+       float cheek=exp(-340.*dot(loc.xy-vec2(sign(loc.x)*.054,.112),loc.xy-vec2(sign(loc.x)*.054,.112)));
+       vec3 skinLight=garment*vec3(.30,.22,.19)*(.42+.58*nn.y);
+       shade=shade*vec3(.85,.90,.94)+.51*skinLight;
+       shade*=1.+pore*(pilot?.096+.127*beard:.074)+.096*spot;
+       shade+=vec3(.035,.007,.003)*cheek;
+       shade*=1.-brow*.45;
+       if(pilot){
+        float cut=loc.x-.07+(loc.y-.108)*.85;
+        float line=1.-smoothstep(.0005,.0025,abs(cut+.0008*spot));
+        line*=(1.-smoothstep(.008,.018,abs(loc.y-.108)))*smoothstep(.033,.067,loc.z);
+        shade*=1.-vec3(.33,.53,.61)*line;
+       }
+      }
+     }
+     if(fittedSpeech>.5&&em== -10.){
+      // Broad areas fall into shadow between waves. Thin strands pick up
+      // the amber backlight, with a second cool lobe towards the skylight.
+      float fibre=caseGrain(atlas*vec2(155.,1720.));
+      float band=caseGrain(atlas*vec2(29.,104.));
+      float sheen=pow(max(0.,dot(nn,normalize(view+high))),14.);
+      float halo=pow(max(0.,dot(nn,key)),2.)*edge;
+      vec3 base=garment*vec3(.58,.50,.46)*(.34+band*.47+fibre*.58);
+      shade=base*(.53+max(0.,dot(nn,high)))+(.23+.77*fibre)*(
+        vec3(.29,.22,.17)*sheen*band+vec3(1.,.49,.157)*halo+cold);
+     }
+     // Carry the practical along the crests of Rook’s bent leather sleeves.
+     if(em== -12.&&fittedSpeech<.5&&surfaceUV.x>=0.){
+      vec3 relief=garment-texture2D(tex,atlas,2.4).rgb;
+      float facingLamp=max(0.,dot(nn,key));
+      float ridge=pow(max(0.,dot(nn,normalize(view+key))),9.);
+      float nick=caseGrain(loc.xy*495.+loc.z*vec2(180.,264.));
+      shade=shade*vec3(.91,.98,1.10)+relief*.85+
+       vec3(.87,.43,.174)*(.27+.94*nick)*(ridge*.41+edge*facingLamp);
+     }
      if(em< -14.9&&em> -15.1){
       // The same grain and warm bounce bridge the two skinned pieces.
       vec2 skin=loc.xy+vec2(.53,-.83)*loc.z;
@@ -1103,7 +1162,7 @@ class SpaceRenderer{
        vec3 glint=vec3(.029,.046,.092)*glaze+vec3(1.63,.74,.21)*streak;
        glint*=.13+1.65*bloom;
        // The cup blocks the sky and returns a dark, broken reflection.
-       vec2 cup=vec2(2.815,5.085)-loc.xz;
+       vec2 cup=vec2(2.815,4.985)-loc.xz;
        float u=dot(cup,along);
        float width=abs(dot(cup,vec2(-along.y,along.x)))+.026*(wear-.5);
        float depth=u*reflected.y/max(.01,length(reflected.xz));
