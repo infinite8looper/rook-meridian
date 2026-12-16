@@ -1253,7 +1253,11 @@ function canRouteToLocalPort(){
 function canRouteToBerth(e){
  // A lane route may finish at the same gate as a manual approach.
  // Recheck the campaign permit both here and on the final leg.
- return !p.port&&!p.mission&&canRouteToLocalPort()&&e&&!e.dead&&!e.mission&&
+ // Register pilots can use a lane chain for the marked crossing or
+ // delivery. Revalidate the objective when the final lane releases.
+ const allowed=p.mission?p.slot==='register'&&p.mission.source==='story'&&e===obj()&&
+  (p.system!==p.mission.system?!!e?.destination:step()?.kind==='dock'):canRouteToLocalPort();
+ return !p.port&&allowed&&e&&!e.dead&&!e.mission&&
   ['station','planet','gate','hole'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&
   (e.destination?!concordGateRestriction(e):dockingAllowed(e));
 }

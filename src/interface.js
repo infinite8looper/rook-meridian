@@ -851,7 +851,8 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='valehelm'){
   const control=valeHelmControl();
   if(control?.action!==action)return;
-  if(control.key==='radio')startMission('story',p.chapter);
+  if(control.key==='route')plotLocalCourse(obj(),true);
+  else if(control.key==='radio')startMission('story',p.chapter);
   else if(control.key==='port')focusId=control.id;
   else keyFlight(control.key,{});
   return;
