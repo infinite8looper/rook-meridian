@@ -620,11 +620,11 @@ function snapshotExpedition(){
   s.vigilDeparture&&transit.lane&&transit.e.texasRing)){
   const {e,gate,...motion}=transit;
   s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
- }else if(s.driftBlockade&&s.phase==='open'&&transit&&!transit.lane&&transit.e===krellPortal()){
+ }else if(step()?.krell&&s.phase==='open'&&transit&&!transit.lane&&transit.e===krellPortal()){
   // The queued dock order is gone. Save the crossing itself and bind the
   // gate to its new local id when the pilot returns.
   const {e,gate,...motion}=transit;
-  s.transit={motion,driftGate:true,drive:pilotDriveRecord()};
+  s.transit={motion,krellPassage:true,drive:pilotDriveRecord()};
  }else if(transit?.lane&&!transit.formation){
   const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)};
   if(s.homeFlight)s.transit.drive=pilotDriveRecord();
@@ -677,9 +677,10 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='breakout'&&p.mission.expeditionState?.wickAssault?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='ice'&&p.mission.expeditionState?.escapeCollar?.following)maneuver('formation',expeditionShip('kade'));
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
- const e=t.driftGate?krellPortal():resolveEscortLane(t);if(!e)return;
+ const passage=t.krellPassage||t.driftGate;
+ const e=passage?krellPortal():resolveEscortLane(t);if(!e)return;
  transit={...t.motion,e,gate:e.id};
- if(t.driftGate){restoreManualDrive(t.drive);flight.boost=transit.age>=transit.align;return}
+ if(passage){restoreManualDrive(t.drive);flight.boost=transit.age>=transit.align;return}
  if(state.homeFlight)markGreyhavenExit();
  if(state.homeFlight&&t.drive){restoreManualDrive(t.drive);flight.boost=transit.age>0}
  // Early Drift saves captured the blockade before the ride and wing orders.

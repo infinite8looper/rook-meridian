@@ -257,9 +257,36 @@ function krellFarewellBrief(opening=false){
  if(p.tobinPromise)return p.tobinPromise==='call'?'You asked Tobin to call the tug crews. Say goodbye.':'You asked Tobin to close the shop. Say goodbye.';
  return 'You agreed to fly with Kade. Find out what Tobin will do when you leave.';
 }
+function krellRelayBrief(opening=false){
+ const key=krellLines('relay')[p.mission.krellLine||0];
+ if(!opening&&lastPortTab!=='krell')return 'Concourse → Ask the operator for Krell. Quill knows Anja at the ship-to-shore counter.';
+ if(key==='word')return 'Send a detail Krell will recognize. Choose Quill’s photograph or Senet’s reading of the stone. Either can vouch for the crew.';
+ if(key==='stir')return 'Return to port. Kade will bring any spare shield batteries to your ship.';
+ if(p.krellWire)return (p.krellWire==='ink'?'Senet gave Anja her reading.':'Quill described the photograph.')+' Hear Anja’s reply before leaving the counter.';
+ return 'Quill knows the operator from his survey days. Ask Anja to reach Krell on a private line.';
+}
 function krellDepartureBrief(st){
+ if(st.krellRoom==='relay'){
+  if(krellRoom())return krellRelayBrief();
+  if(mode==='approach'||flight?.autoMode==='dock'&&getE(flight.auto)?.name===st.targetName)return 'Docking at Juniper Hollow. Meet Anja at the ship-to-shore counter.';
+  return 'Quill has the first berth. Dock (F3) at Juniper Hollow to meet Anja at the ship-to-shore counter.';
+ }
+ if(st.expedition==='fleetRun'){
+  if(p.port)return (p.krellWire==='ink'?'Anja sent Senet’s reading.':'Anja sent word about the photograph.')+' Launch to meet Krell’s people at the edge of the field.';
+  return krellOrders().join(' ');
+ }
+ if(st.expedition==='relayRun'&&!p.port)return krellOrders().join(' ');
  if(st.krellRoom==='farewell'&&krellRoom())return krellFarewellBrief();
- if(st.expedition==='iceRun'&&!p.port)return krellOrders().join(' ');
+ if(st.expedition==='iceRun'&&!p.port){
+  const task=krellOrders().join(' '),s=expeditionState(),run=s.cedarFlight;
+  if(!run)return task;
+  if(run.heard.includes('cedarHome'))return task+' We need a working transmitter to call Krell. Quill knows a relay at Juniper Hollow.';
+  if(run.heard.includes('away'))return task+' Quill found a way through the ice. We can bypass the gate.';
+  if(run.heard.includes('works'))return task+' A battleship blocks the Drift-29 gate. Tobin knows a powered stretch of the unfinished line where the convoy can escape.';
+  if(s.phase==='divert')return task+' No one answered the pump watch. Tobin is looking for a way around the gate.';
+  if(run.heard.includes('quiet'))return task+' The pump watch usually answers Tobin. We need to see what happened to the gate line.';
+  return task;
+ }
  if(st.expedition!=='greyRun')return;
  if(p.port==='Glasgow Outpost')return 'Finish repairs and launch to take both scientists through the Drift-31 gate.';
  if(p.port)return 'Quill has Krell’s address. Launch to escort both scientists out of Greyhaven with Kade.';
@@ -271,6 +298,7 @@ function krellDepartureBrief(st){
  if(b?.heard.includes('help'))return task+' '+(p.tobinPromise==='call'?
   'Tobin made the call I asked for. The Sunday crew brought their tugs.':
   'I asked Tobin to lock up. He brought the Sunday crew to get us through instead.');
+ if(b?.cleared)return task+' The outpost held. Both science boats need clearance on the same flight sheet.';
  if(b?.heard.includes('gateTerms'))return task+' The Registry has orders to stop both science boats.';
  if(s.exchangeFlight?.heard.includes('cobaltDemand'))return task+' The examiners sent our warrant ahead to Cobalt Crossing.';
  if(s.examinerFlight.heard.includes('warrant'))return task+' They have Quill’s drive signature. He and Senet need to reach Krell before the Directorate takes the stone.';
@@ -309,7 +337,7 @@ function showKrellRoom(visit=false){
  }
  if(key==='choice')buttons=act('Ask about the missing people','names',true)+act('Ask about the pilots who helped','debt');
  const caption=actor==='Bartender'?'Anja · Relay operator':actor;
- showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons,0,caption,null,room==='farewell'?krellFarewellBrief(true):'');
+ showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons,0,caption,null,room==='farewell'?krellFarewellBrief(true):room==='relay'?krellRelayBrief(true):'');
 }
 // Arrival can interrupt the last calls on approach. Play them in order
 // from the flight log without presenting them as speech in the room.
@@ -855,9 +883,10 @@ function krellCasualty(e){
 // several transmissions before the pilot hears the reason for the change.
 function krellFlightGuide(){
  const leg=expeditionLeg();
- if(!['greyRun','iceRun'].includes(leg)||p.port||p.mission.system!==p.system)return;
+ if(!['greyRun','iceRun','relayRun','fleetRun'].includes(leg)||p.port||p.mission.system!==p.system)return;
  const s=expeditionState(),{phase,examinerFlight:exam,exchangeFlight:exchange,driftBlockade:watch,cedarFlight:cedar}=s;
- if(!exam&&!exchange&&!watch&&!cedar)return;
+ const field=s.fieldDeparture&&phase==='start'?s.fieldDeparture:null;
+ if(!exam&&!exchange&&!watch&&!cedar&&!s.hollowFlight&&!field)return;
  const e=krellObjective(),auto=e&&flight.auto===e.id&&flight.autoMode;
  const order=(title,hint,key,label)=>{
   const guide={title,hint};
@@ -876,10 +905,20 @@ function krellFlightGuide(){
   if(auto==='dock')return order('Joining the lane to '+place+'.','Autopilot is lining up with the relay.');
   return order('Take the lane to '+place+'.','Objective (N) → Dock (F3) at the relay.','F3','Join lane');
  };
+ if(field){
+  if(!field.course)return order('Rendezvous outside Juniper Hollow.','Wait for Quill to confirm the reply from the relay.');
+  if(dist(flight.pos,e.pos)<=500)return order('Hold at the coordinates.','Stay with the scientists and listen to Senet.');
+  if(auto==='goto')return order('Flying to Krell’s coordinates.',field.near?'Watch the outline against the stars.':'Autopilot · keep both science boats in sight.');
+  return order('Fly to Krell’s coordinates.','Objective (N) → Go To (F2) through the methane field.','F2','Fly to coordinates');
+ }
  if(transit&&!transit.lane)return order(cedar?'Crossing to Drift-29.':'Crossing to Drift-31.','Stay with the science transports.');
- if(cedar){
-  if(phase==='start')return cedar.laneOpen?lane('Cedar Hollow'):order('Stay with the convoy.','Kade is clearing the first relay to Cedar Hollow.');
-  return;
+ if(cedar)return cedarOrders(s,e,auto,order,lane);
+ if(s.hollowFlight){
+  const run=s.hollowFlight;
+  if(!run.marked)return order('Stay with Kade.','Quill needs a private line to Krell. Wait for the station fix.');
+  if(run.waiting)return order('Berth queued at Juniper Hollow.',run.landing?'The Long Measure is docking first.':'Wait for the receiving gallery to clear both ships.');
+  if(auto==='dock')return order('Approaching Juniper Hollow.',run.hailed?'Give Quill room to land first.':'Follow the channel lights to the relay station.');
+  return order('Escort the transports to Juniper Hollow.','Objective (N) → Dock (F3) to follow Quill into the station.','F3','Dock at relay');
  }
  if(exam&&phase==='start'){
   if(!exam.launched||auto==='formation')return order('Fly on Kade’s wing.','Formation will guide you and both scientists out of Greyhaven.');
@@ -943,17 +982,5 @@ function krellOrders(){
  if(s.coastGuide)return [s.phase==='open'?'Take the Azure Coast hole.':s.coastGuide.course?'Fly to the Azure Coast hole.':'Join Shear One outside the colony.',s.coastGuide.turning?'Shear is returning to Verdant Gate.':'Kade and Shear are on your wing.'];
  if(s.fieldDeparture&&s.phase==='fleet'&&!s.fieldDeparture.battle)return ['Hold with Kade.',s.fieldDeparture.shear?'Watch Shear’s run on the Sundial.':'Identify the contacts across the clearing.'];
  if(s.fieldDeparture&&s.phase==='open')return [s.fieldDeparture.jumpCleared?'Take the Drift-23 hole.':'Fly to the Drift-23 hole.','Keep the science boats close and listen for Shear’s clearance.'];
- if(s.fieldDeparture&&s.phase==='start'){
-  if(!s.fieldDeparture.course)return ['Rendezvous outside Juniper Hollow.','Listen for Quill’s reply from the relay.'];
-  return ['Fly to Krell’s transmitted coordinates.',s.fieldDeparture.near?'Keep Senet’s reflection on the nose.':'Stay with the scientists through the methane field.'];
- }
- if(s.hollowFlight){
-  if(!s.hollowFlight.marked)return ['Stay with Kade.','Listen for the course to Juniper Hollow.'];
-  if(s.hollowFlight.landing)return ['Follow Long Measure to Juniper Hollow.','Quill has the first berth. Dock to queue behind him.'];
- }
- if(s.cedarFlight){
-  if(s.phase==='approach'&&!s.cedarFlight.outbound)return ['Wait for the pump watch.','Tobin is calling Cedar Hollow on the tow frequency.'];
-  if(s.phase==='divert'&&!s.cedarFlight.constructionOpen)return ['Fly to unfinished relay A8.','Tobin knows which coils still have power.'];
- }
  return [orders[leg][s.phase],['pit','fleet','blockade','agents','rearguard'].includes(s.phase)?expeditionHostiles().filter(a=>a.cloak<.95).length+' hostile contacts · keep the transports safe':e?.name||'Stay in formation'];
 }
