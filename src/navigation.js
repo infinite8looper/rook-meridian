@@ -805,6 +805,14 @@ function startLaunchSeat(elapsed){
 }
 function finishApproach(){const s=flight.sequence;if(!s)return;
  if(s.kind==='launch'&&s.surfaceAge!=null){leaveCopperfieldSurface(s);return}
+ // A launch skip carries Rook to the berth exit. Let ships that have
+ // already cleared that exit fly the omitted seconds too. Leave the
+ // shutter cycle and queued launches under port control.
+ if(s.kind==='launch'&&s.port.bellStation&&s.t<s.duration){
+  for(const e of world)if(e.bellDeparture&&!e.npcPort&&!e.docked&&!e.dead){
+   for(let left=s.duration-s.t;left>0;left-=1/30)advanceBellDeparture(e,Math.min(left,1/30));
+  }
+ }
  advanceCourierClock(Math.max(0,s.duration-s.t));approachPose(s,1);releaseShutters(s.port);flight.sequence=null;
  if(s.surfaceAge!=null){
   const remaining=Math.max(0,surfacePadDuration(s)-s.surfaceAge);
