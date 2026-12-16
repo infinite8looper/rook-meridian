@@ -346,9 +346,10 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
        if(y<.803||y>.909)return false;
        lamps.add([11.48,15.28,20.29].find(center=>Math.hypot(x+(center===20.29?14.04:13.86),z-center)<.050));
      }
-     if(Math.abs(x+14.23)>.13||Math.abs(z-20.68)>.13)continue;
+     const cup=hearthBoothCups[0];
+     if(Math.abs(x-cup.x)>.13||Math.abs(z-cup.z)>.13)continue;
      if(material===-9)drink.add(Math.round(y*1000));
-     if(material===-4&&z>20.77&&z<20.81&&y>.83&&y<.89)handle=true;
+     if(material===-4&&z>cup.z+.09&&z<cup.z+.13&&y>.83&&y<.89)handle=true;
    }
    return rack.size===2&&!rack.has(undefined)&&lamps.size===3&&!lamps.has(undefined)&&drink.has(894)&&drink.has(896)&&handle;
  })()`));
@@ -373,11 +374,33 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
  })`));
 });
 
+test('pressure panes fit the clear bays, face into the bar and use their own depth pass',()=>{
+ const run=open(new Map());
+ const report=run(`(()=>{
+   const panes=Landmarks.hearthBarRoom().panes,areas=[0,0,0,0];
+   for(let j=0;j<panes.p.length;j+=9){
+     const pt=k=>V.add(panes.p.slice(j+3*k,j+3*k+3),hearthBarOrigin);
+     const a=pt(0),b=pt(1),c=pt(2),center=(a[2]+b[2]+c[2])/3;
+     const index=[10.48,13.52,17.48,20.52].findIndex(z=>Math.abs(z-center)<1.47);
+     if(index<0||a[0]>=-12.155||a[0]<=-12.437||panes.n[j]>-.999||panes.e[j/3]!==-2)throw Error('misplaced pane');
+     areas[index]+=.5*V.len(V.cross(V.sub(b,a),V.sub(c,a)));
+   }
+   const room=hearthBarParty('booth',4,'Kade','',0,8);
+   const map=hearthBarFurnitureLight(room),cup=hearthBoothCups[0];
+   const shade=(x,z)=>map.base[Math.floor((z-hearthBarOrigin[2]-map.z0)*map.density)*map.w+Math.floor((x-hearthBarOrigin[0]-map.x0)*map.density)];
+   return {areas,center:shade(cup.x,cup.z),outside:shade(cup.x-.1,cup.z),inside:shade(cup.x+.1,cup.z)};
+ })()`);
+ const area=2*1.47*(2.70-.822)+Math.PI*1.47**2*.65/2;
+ assert.ok(report.areas.every(a=>Math.abs(a-area)<.01),JSON.stringify(report));
+ assert.ok(report.center<report.outside&&report.outside<report.inside,JSON.stringify(report));
+});
+
 test('both pilots clear the booth edge while sitting and the cuffs rest on the oak',()=>{
  const run=open(new Map());
  const stats=run(`(()=>{
-   let fingers=1,cup=1,bulb=1,compression=0,poses=0;
-   for(const t of [0,.75,.8,.9,1.6,1.98,2.11,2.21,2.25,2.3,2.35,2.4,2.49,3.6,5]){
+   let fingers=1,cup=1,bulb=1,compression=0,poses=0,spacing=1;
+   for(const t of [0,.75,.8,.9,1.6,1.98,2.083,2.11,2.167,2.21,2.25,2.3,2.35,2.4,2.49,3.6,5]){
+     let rookEdge=Infinity,kadeEdge=-Infinity;
      const room=hearthBarParty('booth',t,'Kade','',0,t);
      for(const actor of room.cast.filter(a=>a.role==='rook'||a.role==='kade')){
        renderer.mesh=(key,build,pos,scale,basis,material)=>{
@@ -389,8 +412,15 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
          for(let i=0;i<mesh.p.length;i+=3){
            const local=mesh.p.slice(i,i+3);
            const [x,y,z]=mountToWorld(local,pos,basis,scale);
+           if(actor.role==='rook')rookEdge=Math.min(rookEdge,z);
+           else kadeEdge=Math.max(kadeEdge,z);
            if(y>=.78&&y<.911){
-             for(const centre of [20.68,19.90])cup=Math.min(cup,Math.hypot(x+14.23,z-centre)-.061);
+             for(const vessel of hearthBoothCups){
+               cup=Math.min(cup,Math.hypot(x-vessel.x,z-vessel.z)-.061);
+               if(y>.798&&y<.891)for(const r of [.07,.08,.09,.097]){
+                 cup=Math.min(cup,Math.hypot(x-vessel.x-r*Math.cos(vessel.angle),z-vessel.z-r*Math.sin(vessel.angle))-.008);
+               }
+             }
              bulb=Math.min(bulb,Math.hypot(x+14.04,z-20.29)-.055);
            }
            if(Math.abs(x+14.34)>.46||Math.abs(z-20.30)>.875)continue;
@@ -405,9 +435,11 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
        };
        arrivalActor(actor,t);
      }
+     if(t>=1.98)spacing=Math.min(spacing,rookEdge-kadeEdge);
    }
-   return {fingers,cup,bulb,compression,poses};
+   return {fingers,cup,bulb,compression,poses,spacing};
  })()`);
+ assert.ok(stats.spacing>.025,JSON.stringify(stats));
  assert.ok(stats.poses>25&&stats.fingers<.005&&stats.fingers>=0,JSON.stringify(stats));
  assert.ok(stats.cup>.002&&stats.bulb>.01&&stats.compression>0&&stats.compression<.025,JSON.stringify(stats));
 });
@@ -428,7 +460,7 @@ test('the aisle camera holds both pilots, cups and lamp as Rook sits and keeps h
        facing:V.dot(right,basis[2])};
    };
    for(const who of cast.filter(a=>a.role==='rook'||a.role==='kade'))arrivalActor(who,t);
-   return {...heads,table:[[-14.23,.78,19.90],[-14.23,.78,20.68],[-14.04,.78,20.29]].map(project)};
+   return {...heads,table:[...hearthBoothCups.map(c=>[c.x,.78,c.z]),[-14.04,.78,20.29]].map(project)};
  }`);
  for(const time of [0,.5,1,1.55,2.1,2.5,4]){
    const shot=run("boothFrame("+time+",'Kade')");

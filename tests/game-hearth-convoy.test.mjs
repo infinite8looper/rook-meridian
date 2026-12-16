@@ -857,26 +857,29 @@ test('the bartender and seated patrons rest their open hands on the cloth and ta
  const run=game();
  const check=run(`(()=>{
   let clearance=Infinity,high=0,seam=0,strokes=[];
-  const palms=[-1,1].map(s=>Landmarks.restingCrewHand(s));
+  let alignment=1;
   for(const time of [3,3.6,4.2,5]){
    const room=hearthBarParty('booth',time,'Kade','',0,time);
    for(const actor of room.cast.filter(a=>a.restHands)){
-    const parts={};renderer.mesh=(key,build,pos,scale,basis)=>{parts[key]={pos,basis,scale}};
+    const parts={};renderer.mesh=(key,build,pos,scale,basis)=>{parts[key]={pos,basis,scale,build}};
     arrivalActor(actor,time);
-    for(const [i,side] of [-1,1].entries()){
-     const palm=parts[(actor.role==='bartender'?'Marr hand ':'resting hand ')+side],arm=parts['arrival forearm '+actor.role+side];
+    for(const side of [-1,1]){
+     const palm=parts[(actor.role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side];
+     const arm=parts['arrival forearm '+actor.role+side+(actor.barCollar&&side===1?' rolled':'')];
+     if(actor.tableEdge)alignment=Math.min(alignment,-V.dot(arm.basis[1],palm.basis[2]));
      seam=Math.max(seam,dist(palm.pos,mountToWorld([0,-.241,0],arm.pos,arm.basis,arm.scale)));
      const floor=actor.role==='bartender'?(side===1?1.088:1.081):.780;
-     const points=palms[i].p;let lowest=Infinity;
-     for(let j=1;j<points.length;j+=3)lowest=Math.min(lowest,palm.pos[1]+points[j]*palm.scale);
+     const points=palm.build().p;let lowest=Infinity;
+     for(let j=0;j<points.length;j+=3)lowest=Math.min(lowest,mountToWorld(points.slice(j,j+3),palm.pos,palm.basis,palm.scale)[1]);
      clearance=Math.min(clearance,lowest-floor);high=Math.max(high,lowest-floor);
      if(actor.role==='bartender'&&side===1)strokes.push({p:palm.pos,cloth:room.rag});
     }
    }
   }
   const drag=strokes.at(-1).p[2]-strokes[0].p[2],cloth=strokes.at(-1).cloth[2]-strokes[0].cloth[2];
-  return {clearance,high,seam,drag,cloth};
+  return {clearance,high,seam,drag,cloth,alignment};
  })()`);
+ assert.ok(check.alignment>Math.cos(Math.PI/8),JSON.stringify(check));
  assert.ok(check.clearance>=-.001&&check.high<.007&&check.seam<1e-6,JSON.stringify(check));
  assert.ok(Math.abs(check.cloth)>.05&&Math.abs(check.drag-check.cloth)<1e-5,JSON.stringify(check));
 });

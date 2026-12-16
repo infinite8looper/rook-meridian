@@ -439,7 +439,7 @@ class SpaceRenderer{
     return mix(base,painted,closeness*hasRelief);
   }
   uniform bool outerPlate;
-  uniform float cityTime,wickAlarm;
+  uniform float cityTime,wickAlarm,paneTime,boothLight;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
@@ -790,6 +790,20 @@ class SpaceRenderer{
       }
      }
     }
+    if(boothLight>0.){
+     // Keep the faces legible in spill from the table, but let the
+     // lower sleeves and the underside of the hands fall into shade.
+     vec3 lamp=workLamps[2].xyz+fromEye;
+     float facing=max(0.,dot(nn,normalize(lamp)));
+     float under=smoothstep(.03,.070,.072-lamp.y);
+     vec3 key=normalize(workLamps[0].xyz+fromEye);
+     float edge=pow(1.-clamp(dot(nn,view),0.,1.),2.);
+     vec3 bounce=garment*vec3(.24,.106,.033)*facing/(1.+3.*dot(lamp,lamp));
+     vec3 kicker=vec3(.29,.16,.077)*edge*max(0.,dot(nn,key));
+     vec3 cold=vec3(.055,.095,.16)*edge*max(0.,dot(nn,normalize(workLamps[1].xyz+fromEye)));
+     vec3 shade=result*vec3(.79,.74,.72)+bounce+kicker+cold;
+     result=mix(result,shade*(.80+.20*under),boothLight);
+    }
    }
    else if(mode==5||mode==37){
     vec3 grain=detail(loc*.13,normalize(localN));
@@ -797,6 +811,12 @@ class SpaceRenderer{
     float workLight=exp(-.017*dot(loc.xz-vec2(-4.,-2.),loc.xz-vec2(-4.,-2.)));
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=paint*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
+    if(boothLight>0.){
+     // The ward return is inside the arcade roof, away from direct sun.
+     // Bounce from the lane fades toward the blind corner behind Rook.
+     float returnWall=smoothstep(21.87,22.,loc.z)*(1.-smoothstep(-11.9,-4.,loc.x));
+     result*=mix(vec3(1.),vec3(.39,.44,.53),returnWall*boothLight);
+    }
     if(mode==37){
      // Cedar's caged lamps are spaced every 3.5 m along the two walls.
      // Shade in room metres so the lobes stay attached as the ship rolls.
@@ -1057,7 +1077,10 @@ class SpaceRenderer{
     if(em== -9.){
      float grazing=pow(1.-clamp(dot(nn,view),0.,1.),5.);
      float panel=smoothstep(.1,.56,reflected.x);
-     linear=vec3(.018,.006,.002)+(.015+grazing*.24)*mix(vec3(.68,.35,.18),vec3(.54,.70,.86),panel);
+     // The far lip masks most of the reflected window. Only the
+     // raised meniscus catches an uninterrupted strip of light.
+     float rim=1.-smoothstep(.60,.98,nn.y);
+     linear=vec3(.010,.003,.001)+(.004+grazing*(.036+.28*rim))*mix(vec3(.68,.35,.18),vec3(.54,.70,.86),panel);
     }
     // Glazed oak reflects the pendants through a broken layer of polish.
     if(wood&&nn.y>.89&&abs(loc.y+1.1195)<.002&&reflected.y>.05){
@@ -1101,7 +1124,35 @@ class SpaceRenderer{
     float facing=dot(nn,view);if(facing<=0.)discard;
     vec3 reflection=reflect(-view,nn);
     vec2 skyUV=vec2(atan(reflection.x,reflection.z)/6.283185+.5,.5-asin(clamp(reflection.y,-1.,1.))/3.14159);
-    result=col*.57+.71*texture2D(envTex,skyUV).rgb;
+    if(em< -1.5){
+     // Condensation is anchored to the pressure panes, in metres. Thin
+     // runs gather droplets as they descend. They fade on distant panes.
+     vec2 p=loc.zy;
+     float wet=caseGrain(p*vec2(128.,6.));
+     float marks=caseGrain(p*vec2(56.,2.8));
+     float closePane=1.-smoothstep(4.8,9.,length(fromEye));
+     float haze=.16*marks+.08*wet;
+     float trail=0.;
+     for(int band=0;band<2;band++){
+      vec2 cell=p*(band==0?vec2(24.,5.):vec2(13.,2.))+float(band)*7.37;
+      float seed=caseGrain(vec2(floor(cell.x),12.+float(band)));
+      cell.y+=paneTime*(.036+.16*seed)+seed*46.;
+      float coin=caseGrain(floor(cell));
+      vec2 d=fract(cell)-vec2(.17+.66*coin,.23+.47*seed);
+      d.x+=.047*(wet-.5);
+      float head=1.-smoothstep(.05,.176,length(d*vec2(1.,4.)));
+      float tail=(1.-smoothstep(.004,.055,abs(d.x)))*smoothstep(-.02,.04,d.y)*(1.-smoothstep(.05,.28,d.y));
+      trail+=smoothstep(.51,.89,coin)*(head+.42*tail);
+     }
+     // Reflect the actual reading light across the plane and continue
+     // its image through the glass as the camera walks up the aisle.
+     vec2 lamp=vec2(5.97,-.85)-p+view.zy*(.428/max(.1,facing));
+     float flare=1./(1.+102.*dot(lamp,lamp));
+     float cage=1.-smoothstep(.043,.078,length(lamp*vec2(1.,.76)));
+     result=vec3(.012,.047,.092)+vec3(.15,.22,.28)*haze;
+     result+=closePane*vec3(.26,.44,.62)*(.66*trail+.09*smoothstep(.61,.85,wet));
+     result+=vec3(1.,.49,.16)*(.47*flare+.46*cage);
+    }else result=col*.57+.71*texture2D(envTex,skyUV).rgb;
    }
    else if(mode==28){
     vec3 p=normalize(loc);
@@ -1517,6 +1568,7 @@ class SpaceRenderer{
     result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*column));
    }
    float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==29?(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:em):mode==15?.12+.42*col.r:1.;
+   if(mode==25&&em< -1.5)alpha=.44+.33*pow(1.-clamp(dot(nn,view),0.,1.),3.);
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
@@ -2131,6 +2183,8 @@ class SpaceRenderer{
    gl.uniform1f(this.loc(this.geo,'enclosedWorkroom'),camera.enclosedWorkroom?1:0);
    gl.uniform1f(this.loc(this.geo,'wetYardTime'),camera.wetYardTime??-1);
    gl.uniform1f(this.loc(this.geo,'wickAlarm'),camera.wickAlarm??0);
+   gl.uniform1f(this.loc(this.geo,'paneTime'),camera.paneTime??0);
+   gl.uniform1f(this.loc(this.geo,'boothLight'),camera.boothLight??0);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
   gl.uniform1f(this.loc(this.geo,'cloudReflection'),systemLighting?.unlitSky?1:0);
