@@ -151,7 +151,7 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 | Service door → receipt | Senet saw the crew onto the tram. The rack is still on Rook’s ship and the panels must stay in order. | Inspect GA 4716 if you have the copy. Reload while reading it. Sign the panels over. Reload again to confirm Senet has them. |
 | Return to the Concourse → next call | Senet needs somewhere safe to read the panels. Kade will trace the pilot who flew Quill. Eight people need feeding. | Increase net worth by 16,000 cr on a new pilot. Take contracts, trade or sell salvage. At rank 11 look for the Wager in Dispatch. When qualifying at a port, wait for Kade’s launch call to finish before docking again. |
 
-**Checks.** A simulated flight following the Wick departure reached Greyhaven, docked and opened the shop. Before the fix the Concourse log continued to tell the player to land. The regression follows the rack through signing and the end of the chapter. A separate pilot receives two simulated credits of 7,500 and 8,500. Verify the remaining amount on reload and compare a postponed invitation at the Wager. Check the actual earning pace and make sure the repeatable local jobs fit the urgency of the search.
+**Checks.** A simulated flight following the Wick departure reached Greyhaven, docked and opened the shop. Before the fix the Concourse log continued to tell the player to land. The regression follows the rack through signing and the end of the chapter. A separate pilot receives two simulated payments of 7,500 and 8,500 credits. Verify the remaining amount on reload and compare a postponed invitation at the Wager. Check the actual earning pace and make sure the repeatable local jobs fit the urgency of the search.
 
 ## Remaining audit
 
