@@ -22,8 +22,10 @@ for(const [route,leaf,line] of [['pocket','traced','bunk'],['desk','passed','cla
   assert.equal(run('key()'),leaf==='traced'?'schoolTrace':'schoolPage');
   assert.ok(run("!p.schoolCall&&ui.innerHTML.includes('evac:knock')"));
   run("act('knock');act('knock');resume()");
+  assert.match(run("assignmentText()"),/1 more tap\./);
   assert.ok(run("p.schoolCall.taps===2&&ui.innerHTML.includes('2 sent')&&!p.schoolCall.line"));
   run("act('knock');act('knock');resume()");
+  assert.match(run("assignmentText()"),/Take the call/);
   assert.ok(run("p.schoolCall.taps===3&&!ui.innerHTML.includes('evac:knock')"));
   run("next();act('knock');resume()");
   assert.ok(run("key()==='schoolLine'&&ui.innerHTML.includes('evac:class')"));

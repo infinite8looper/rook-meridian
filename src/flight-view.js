@@ -781,6 +781,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (!off&&st?.kessel&&kesselHelmControl())||
   (!off&&st?.president&&rescueHelmControl())||
   (!off&&st?.lair&&lairHelmControl())||
+  (!off&&st?.evac&&evacuationHelmControl())||
   (!off&&st?.bellFlight&&bellConvoyGuide()?.control)||
   (!off&&(st?.bellFlight==='station'||st?.bellRoom==='mine')&&bellMineControl(st))||
   (!off&&text===st?.text&&wardControl(st))||
