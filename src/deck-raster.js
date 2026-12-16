@@ -469,7 +469,7 @@ class DeckRaster {
    if(glass){
     const toward=V.unit([localEye[0]-p[i],localEye[1]-p[i+1],localEye[2]-p[i+2]]);
     const facing=clamp(toward[0]*n[i]+toward[1]*n[i+1]+toward[2]*n[i+2],0,1);
-    opacity=.16+.57*(1-facing)**3;
+    opacity=e[i/3]<-1.5?.44+.33*(1-facing)**3:.16+.57*(1-facing)**3;
    }
    const tag=obj.finish&&mesh.wearFaces?.[i/9];
    const tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;

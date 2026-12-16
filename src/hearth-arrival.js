@@ -182,10 +182,11 @@ function arrivalActor(actor,t){
        cuffEdge:[...axes.map(v=>-v[0]),(joint[0]-actor.tableEdge)/scale]};
    }
    if(tailored&&(jacket||part==='forearm')){
-     const key='arrival '+part+' '+role+side;
-     const sleeve=Landmarks.hearthSleeve(part,role,side);
+     const rolled=!jacket&&actor.barCollar&&role==='rook'&&side===1;
+     const key='arrival '+part+' '+role+side+(rolled?' rolled':'');
+     const sleeve=rolled?Landmarks.admissionsSleeve():Landmarks.hearthSleeve(part,role,side);
      r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',fieldworker&&jacket?'art/senet-sleeve-twill.webp':clothes);
-     if(sleeve.wrist)r.mesh(key+' wrist',sleeve.wrist,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
+     if(sleeve.wrist)r.mesh(key+' wrist',sleeve.wrist,world(at),scale,worldAxes(basis),rolled?material:24,'#ffffff',portrait);
      if(sleeve.elbow)r.mesh(key+' elbow',sleeve.elbow,world(at),scale,worldAxes(basis),24,'#ffffff',clothes);
      if(!jacket&&!actor.restHands)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      return;
@@ -211,7 +212,7 @@ function arrivalActor(actor,t){
    // The wrist and the palm have distinct orientations when a hand rests
    // on the table. Solve to the heel and let the fingers lie along the wood.
    const tool=actor.toolHands?.(side),writing=actor.writingHand===side;
-   let palmBasis=writing?V.basis():tool?tool.map(axis=>root.map(parent=>V.dot(axis,parent))):V.basis(-side*(role==='bartender'?.12:.18),0,side>0?actor.wipeRoll||0:0);
+   let palmBasis=writing?V.basis():tool?tool.map(axis=>root.map(parent=>V.dot(axis,parent))):V.basis(actor.palmYaw?actor.palmYaw(side)-yaw:-side*(role==='bartender'?.12:.18),0,side>0?actor.wipeRoll||0:0);
    if(actor.grips){
      const local=V.sub(actor.grips(side),pos);
      let target=root.map(axis=>V.dot(axis,local)/scale);
@@ -244,7 +245,7 @@ function arrivalActor(actor,t){
    const wrist=V.add(shoulder,V.mul(axis,span));
    const [sleeve,forearm]=arrivalLimbAxes(body,shoulder,elbow,wrist);
    limb('sleeve',shoulder,sleeve,side);limb('forearm',elbow,forearm,side);
-   if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':role==='bartender'?'Marr hand ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):Landmarks.restingCrewHand(side,role==='bartender'),world(wrist),scale,
+   if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):actor.tableEdge?Landmarks.boothHand(side):Landmarks.restingCrewHand(side,role==='bartender'),world(wrist),scale,
      worldAxes(palmBasis),24,'#ffffff',portrait);
    else if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);
  }
@@ -347,6 +348,7 @@ function renderHearthArrival(t,bar=null){
  // the closed doors and Rook is already in the selected room.
  const actors=bar?[hearthAfterAdmission(clock)]:hearthArrivalCast(t,cart);
  camera.surfacePan=clamp(.47+Math.atan2(camera.basis[2][0],camera.basis[2][2])*.14,0,1);camera.surfaceZoom=.78;
+ if(bar&&!bar.motorPool)camera.paneTime=clock;
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
  const horizon='art/horizon-capital.webp',image=Art.image(horizon);
  if(image){
@@ -356,6 +358,7 @@ function renderHearthArrival(t,bar=null){
  r.fog=null;r.spaceDust=null;r.begin(camera,horizon,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,t+clock);
  r.mesh('Hearth eastern apron',Landmarks.hearthArrivalHall,[0,0,0],1,up,5,'#ffffff',null,hearthApronLight(t,cart,actors));
  r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&!bar.motorPool&&hearthBarFurnitureLight(bar));
+ if(bar&&!bar.motorPool)r.mesh('Hearth pressure glass',()=>Landmarks.hearthBarRoom().panes,hearthBarOrigin,1,up,25);
  r.mesh('Hearth motor pool',Landmarks.hearthMotorPool,motorPoolOrigin,1,up,17);
  r.mesh('Hearth motor pool deck',()=>Landmarks.hearthMotorPool().floor,motorPoolOrigin,1,up,5,'#ffffff',null,motorPoolFloorLight(bar?.motorPool?bar:null));
  r.mesh('Hearth loaner bench',()=>Landmarks.hearthMotorPool().bench,motorPoolOrigin,1,up,17);
