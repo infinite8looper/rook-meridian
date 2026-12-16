@@ -957,6 +957,13 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   else keyFlight(control.key,{shiftKey:control.key==='KeyB'});
   return;
  }
+ if(a==='wayfarerhelm'){
+  const control=wayfarerHelmControl();
+  if(control?.action!==action)return;
+  if(control.key!=='manual')focusId=control.id;
+  pilotCommand(control.key);
+  return;
+ }
  if(a==='escapehelm'){
   const control=escapeHelmControl();
   if(control?.action!==action)return;

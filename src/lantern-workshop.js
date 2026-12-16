@@ -583,6 +583,9 @@ function beginLanternWorkshop(line,speaker,spoken){
 }
 // The lookout writes on the back of the traffic tally. The inquiry records
 // only what Rook could vouch for at the time, even if he later finds the log.
+function lanternInquirySubject(){
+ return p.wardLaunch?.sent?'Ada’s tug':p.resoluteBoatCrews?'the rescued crews':'Beckford';
+}
 function lanternInquiryReady(){
  return p.beckfordDestroyed&&p.mission.refugeLine>=2&&!p.lanternInquiry;
 }
@@ -658,7 +661,7 @@ function lanternPressControls(){
    actions.innerHTML=button('Take up slack','refuge:stroke','smallBtn')+button('Return to Mair','refuge:inspect','act primary');
    updateLanternReadout();
  }else actions.innerHTML=button(s.line===roomDialogue('lantern').length-1?'Stay and refit':'Continue','refuge:next','act primary')+
-   button('Inspect seat press','refuge:inspect','smallBtn')+button('Visit traffic desk','refuge:desk','smallBtn');
+   button('Inspect seat press','refuge:inspect','smallBtn')+button(lanternInquiryReady()?'Traffic desk · Ask about '+lanternInquirySubject():'Visit traffic desk','refuge:desk','smallBtn');
 }
 function updateLanternReadout(){
  const s=p.mission.seatPress,stage=Math.min(3,Math.floor(s.travel||0)),done=stage===3;
