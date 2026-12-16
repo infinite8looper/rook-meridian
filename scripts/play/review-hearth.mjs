@@ -15,12 +15,76 @@ function boothLenses(game,controls){
   'Patrons and apron':[[-13.34,1.36,20.32],.245]
  };
  game.hearthBarParty=function(place,...args){
+  // Only the frame being measured returns to the four-second mark.
+  // Preserve the live line, and leave the pilot and all clocks alone.
+  if(place==='booth'&&controls.capture){args[0]=args[3]=args[4]=4}
   const room=original(place,...args),shot=shots[controls.label];
   if(place==='booth'&&controls.enabled&&shot){
    const eye=[-16.24,1.188,20.04+controls.shift];
    Object.assign(room.camera,game.lookAt(eye,...shot));
   }
   return room;
+ };
+}
+
+// Review only. Read the actual flight canvas in the same draw call,
+// before WebGL releases the back buffer. Never save a frame in the site.
+function compareFrame(game,controls,source){
+ const sample=document.getElementById('sample'),panel=document.getElementById('comparison');
+ if(typeof game.renderHearthArrival!=='function'||!sample)return;
+ const draw=game.renderHearthArrival;
+ const display=document.getElementById('proof'),slider=document.getElementById('split');
+ const delta=document.getElementById('delta'),score=document.getElementById('error');
+ const painting=new Image();painting.src=source;
+ const width=1672,height=941;
+ const context=canvas=>{canvas.width=width;canvas.height=height;return canvas.getContext('2d')};
+ const output=context(display),live=context(document.createElement('canvas'));
+ let difference;
+ function paint(){
+  if(delta.checked){output.putImageData(difference,0,0);return}
+  const x=Math.round(width*Number(slider.value)/100);
+  output.drawImage(live.canvas,0,0);
+  if(x<width)output.drawImage(painting,x,0,width-x,height,x,0,width-x,height);
+  if(x&&x<width){output.fillStyle='#ffce89';output.fillRect(x,0,1,height)}
+ }
+ function measure(canvas){
+  live.drawImage(canvas,0,0,width,height);
+  output.drawImage(painting,0,0,width,height);
+  const actual=live.getImageData(0,0,width,height).data;
+  difference=output.getImageData(0,0,width,height);
+  const data=difference.data;
+  for(let i=0;i<data.length;i+=4)for(let c=i;c<i+3;c++)data[c]=Math.abs(actual[c]-data[c]);
+  const mean=(x,y,w,h)=>{
+   let sum=0;
+   for(let j=y;j<y+h;j++)for(let i=(j*width+x)*4,end=i+w*4;i<end;i+=4)sum+=data[i]+data[i+1]+data[i+2];
+   return (sum/(w*h*3)).toFixed(1);
+  };
+  score.textContent='Mean absolute RGB error out of 255  ·  Rook '+mean(340,112,290,320)+'  ·  Kade '+mean(1104,128,296,318)+'  ·  Full frame '+mean(0,0,width,height)+'  ·  Source '+canvas.width+' × '+canvas.height;
+  for(let i=0;i<data.length;i+=4)for(let c=i;c<i+3;c++)data[c]*=3;
+  panel.hidden=false;paint();panel.scrollIntoView({block:'start'});
+ }
+ slider.oninput=paint;
+ delta.onchange=()=>{slider.disabled=delta.checked;paint()};
+ document.getElementById('back').onclick=()=>{panel.hidden=true;sample.focus()};
+ sample.onclick=()=>{
+  if(!painting.naturalWidth)return;
+  document.querySelector('[data-view]').click();
+  controls.capture=true;
+ };
+ game.renderHearthArrival=function(t,room){
+  sample.disabled=room?.place!=='booth'||!painting.naturalWidth;
+  if(!controls.capture||room?.place!=='booth')return draw.apply(this,arguments);
+  const canvas=game.document.getElementById('space'),style=canvas.style.cssText;
+  const density=canvas.width/Math.max(1,canvas.clientWidth);
+  try{
+   canvas.style.width=Math.round(width/density)+'px';
+   canvas.style.height=Math.round(height/density)+'px';
+   const result=draw.apply(this,arguments);
+   measure(canvas);
+   return result;
+  }finally{
+   controls.capture=false;canvas.style.cssText=style;
+  }
  };
 }
 
@@ -67,6 +131,7 @@ p{max-width:75ch;margin:.8em 0}
 <iframe title="Play the arrivals bar" allowfullscreen></iframe>
 <nav><button id="hud" disabled>Hide game interface</button>
 <button id="match" aria-pressed="false" disabled>Match booth detail</button>
+<button id="sample" disabled>Compare at 4 s</button>
 <label id="slide" hidden>Camera angle <input id="shift" type="range" min="-40" max="40" step="1" value="0"></label></nav>
 <p>Select the highlighted pilot. From the entrance, walk to the counter and then to Kade’s table. From the booth, choose either question.</p>
 <p>For feedback, name the stop, the object and what looks wrong. Does it change when the camera moves?</p></section>
@@ -77,6 +142,14 @@ p{max-width:75ch;margin:.8em 0}
 <nav aria-label="Inspect the painting">${buttons}</nav>
 <p>Choose a painted detail. At the booth, use <b>Match booth detail</b> to inspect the same subject in 3D. Slide the camera to check contact and depth. Choose <b>Game camera</b> to see the normal shot again.</p></section>
 </main>
+<section id="comparison" hidden>
+<h2>BOOTH AT FOUR SECONDS · LIVE CAPTURE ON THE LEFT · PAINTING ON THE RIGHT</h2>
+<nav><label>Split <input type="range" id="split" min="0" max="100" value="50"></label>
+<label><input type="checkbox" id="delta"> Show differences at 3× brightness</label>
+<button id="back">Back to game</button></nav>
+<p id="error"></p>
+<canvas id="proof" style="width:100%;height:auto" aria-label="Captured game frame compared with the painting"></canvas>
+</section>
 <script>
 const start=new URLSearchParams(location.search).get('start')==='askkade'?'askkade':'nightdesk';
 const frame=document.querySelector('iframe'),hud=document.getElementById('hud');
@@ -94,6 +167,7 @@ frame.onload=()=>{
  hud.textContent='Hide game interface';
  if(!ui)return;
  (${boothLenses})(frame.contentWindow,lens);
+ (${compareFrame})(frame.contentWindow,lens,'${painting}?v=${art}');
  match.disabled=!frame.contentWindow?.hearthBarParty;
  match.onclick=()=>{
   if(!lens.enabled&&lens.label==='Whole room')views[2].click();

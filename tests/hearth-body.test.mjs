@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+test('both adult fits follow the same anatomical landmarks and have continuous seams',()=>{
+ const {run}=game({startFree:false});
+ const results=run(`(()=>{
+  const output={};
+  for(const role of ['rook','kade']){
+   const fit=boothBuilds[role],body=crewBodies[fit.base];
+   if(body.face.length*8!==hearthHeadVertices.length*3)throw Error('face index mismatch');
+   for(const section of ['torso','sleeve','forearm','shin','thigh']){
+    const grid=body[section];
+    if(grid.some(row=>row.some(x=>!Number.isFinite(x)||x<=0)))throw Error(section);
+    for(let j=0;j<grid.length;j+=.25){
+     const a=crewSection(grid,j,Math.PI),b=crewSection(grid,j,-Math.PI);
+     if(Math.abs(a-b)>1e-5)throw Error(section+' seam');
+    }
+   }
+   const coat=Landmarks.hearthCoat(role,true),head=Landmarks.boothHead(role);
+   const leg=Landmarks.crewTrousers('thigh',1,1,role);
+   const arm=Landmarks.boothSleeve('sleeve',role,1);
+   for(const surface of [coat,head,leg,arm,...(role==='kade'?[arm.plate]:[])]){
+    if(surface.p.length!==surface.n.length||surface.p.length!==3*surface.e.length)throw Error('missing surface');
+    if(!surface.p.every(Number.isFinite)||!surface.n.every(Number.isFinite))throw Error('invalid position');
+    for(let i=0;i<surface.n.length;i+=3){
+     const len=Math.hypot(surface.n[i],surface.n[i+1],surface.n[i+2]);
+     if(Math.abs(len-1)>.005)throw Error(role+' normal '+i+' '+len);
+    }
+   }
+   const ring=y=>Math.max(...coat.p.filter((_,i)=>i%3===0&&coat.e[i/3]===-1&&Math.abs(coat.p[i+1]-y)<.014));
+   output[role]=[ring(1.04),ring(1.19),ring(1.317)];
+  }
+  return output;
+ })()`);
+ for(const q of Object.values(results))assert.ok(q[0]>.10&&q[1]>q[0]&&q[2]>q[1],JSON.stringify(q));
+ assert.ok(results.rook[0]>results.kade[0]);
+ assert.notEqual(results.rook[0]/results.kade[0],results.rook[1]/results.kade[1]);
+});
+
+test('the five digit chains stay within the working curl through the mug grip',()=>{
+ const {run}=game({startFree:false});
+ // Eight nearest skin samples at each MPFB finger joint, in the vertex
+ // order of fit-crew-hands.py. Centroids estimate each phalanx axis.
+ const report=run(`(()=>{
+ const groups=[
+  [[1558,1483,1630,1639,1559,1638,1601,1593],[1551,1550,1554,1274,1549,1294,1295,1544],[830,838,811,814,808,770,885,835],[782,779,869,879,876,850,862,877]],
+  [[1234,1230,1206,1259,1202,1204,1232,1237],[915,106,7,893,107,77,93,72],[186,927,183,185,82,60,909,83],[29,32,140,171,141,178,1082,55]],
+  [[933,205,1093,358,1491,934,210,214],[359,347,237,1092,1109,296,267,329],[308,345,316,346,1108,354,1115,279],[247,221,361,224,351,332,363,352]],
+  [[397,1247,972,1216,1356,1296,973,590],[533,547,488,460,459,529,478,539],[471,531,508,535,546,504,464,988],[413,553,416,524,555,563,525,544]],
+  [[1231,1223,1011,588,1255,1224,1254,1226],[651,1023,582,1031,670,649,668,596],[727,700,1182,726,692,723,663,1178],[631,735,605,745,716,608,718,736]]
+ ];
+
+ return groups.map(finger=>{
+  const max=[0,0,0];
+  for(let step=0;step<=60;step++){
+   const nodes=finger.map(ids=>[0,1,2].map(j=>ids.reduce((sum,i)=>sum+crewHandVertices[6*i+j]*(1-step/60)+crewCupHand[6*i+j]*step/60,0)/ids.length));
+   const axis=nodes.map((p,i)=>V.unit(V.sub(p,nodes[i-1]||[0,0,0])));
+   for(let j=0;j<3;j++)max[j]=Math.max(max[j],Math.acos(clamp(V.dot(axis[j],axis[j+1]),-1,1))*180/Math.PI);
+  }
+  return max;
+ });
+ })()`);
+ for(const [i,angles] of report.entries()){
+   const limits=i===0?[50,55,75]:[90,100,80];
+   for(let j=0;j<3;j++)assert.ok(angles[j]<=limits[j],i+' '+JSON.stringify(angles));
+ }
+});
+
+test('spine, neck, shoulders, hip, knee and ankle remain in range throughout the bar visit',()=>{
+ const {run}=game({startFree:false});
+ const result=run(`(()=>{
+  const d=180/Math.PI,angle=(a,b)=>Math.acos(clamp(V.dot(a,b),-1,1))*d;
+  let minHeight=1,maxHeel=0,poses=0;
+  for(const role of ['rook','kade'])for(const place of ['entrance','counter','aisle','booth']){
+   for(let i=0;i<=60*(place==='entrance'?1:place==='booth'?13:7);i++){
+    const t=i/60;
+    const actor=hearthBarParty(place,t,'Kade',hearthCounterLines.concern[1],t,t).cast.find(a=>a.role===role);
+    const parts={};
+    renderer.mesh=(k,build,pos,scale,basis)=>{parts[k]={pos,scale,basis}};
+    arrivalActor(actor,t);
+    const body=parts['arrival uniform '+role+' bar'].basis,head=parts['arrival head '+role+' booth'].basis,root=V.basis(actor.yaw);
+    function check(key,v){
+     const [low,high]=crewMotion[key];
+     if(!Number.isFinite(v)||v<low-.05||v>high+.05)throw Error([role,place,t,key,v].join(' '));
+    }
+    check('spine',angle(body[1],root[1]));
+    check('neckYaw',Math.atan2(V.dot(head[2],body[0]),V.dot(head[2],body[2]))*d);
+    check('neckPitch',Math.asin(V.dot(head[2],body[1]))*d);
+    check('neckRoll',Math.asin(V.dot(head[0],body[1]))*d);
+    for(const s of [-1,1]){
+     const part=k=>parts['arrival '+k+' '+role+s+' bar'];
+     const thigh=part('thigh').basis,shin=part('shin').basis,boot=part('boot');
+     const arm=parts['arrival sleeve '+role+s+' booth'].basis;
+     check('hip',Math.atan2(-V.dot(thigh[1],root[2]),V.dot(thigh[1],root[1]))*d);
+     check('knee',angle(thigh[1],shin[1]));
+     check('ankle',Math.atan2(V.dot(shin[1],boot.basis[2]),V.dot(shin[1],boot.basis[1]))*d);
+     check('shoulder',Math.atan2(-V.dot(arm[1],body[2]),V.dot(arm[1],body[1]))*d);
+     check('abduction',Math.asin(-s*V.dot(arm[1],body[0]))*d);
+     const hand=parts['resting hand oak '+s]||parts['booth walking hand '+s]||parts['booth cup grip'];
+     const fore=parts['arrival forearm '+role+s+(actor.barCollar&&s===1?' rolled':' booth')].basis;
+     const hinge=V.unit(V.cross(arm[1],fore[1])),axis=V.mul(fore[1],-1);
+     const transverse=swingDeckBone([hand.basis[0],hand.basis[2]],axis)[0];
+     check('elbow',angle(arm[1],fore[1]));
+     check('wristBend',angle(axis,hand.basis[2]));
+     check('wristSide',90-angle(axis,hand.basis[0]));
+     check('shoulderRoll',angle(V.mul(arm[0],-1),hinge));
+     check('forearmRoll',angle(V.mul(V.cross(axis,hinge),s),transverse));
+     const toe=mountToWorld([0,-.128,.170],boot.pos,boot.basis,boot.scale);
+     const heel=mountToWorld([0,-.128,-.052],boot.pos,boot.basis,boot.scale);
+     minHeight=Math.min(minHeight,toe[1],heel[1]);
+     maxHeel=Math.max(maxHeel,heel[1]-toe[1]);poses++;
+    }
+   }
+  }
+  return {minHeight,maxHeel,poses};
+ })()`);
+ assert.ok(result.minHeight>0&&result.maxHeel>.05&&result.poses>6000,JSON.stringify(result));
+});
