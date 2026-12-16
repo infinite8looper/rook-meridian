@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Review the Hearth counter
+
+**Visual review requested.** 832df422, [nightdesk](http://127.0.0.1:8942/carrier-olin-c/review-starts.html?start=nightdesk) → Hearth · The night desk → Walk to the counter. Same bundle e02a72d361c9ef95 as [all 95 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) on carrier-666. Checked all links, restores and HTTP responses, plus the two bar pilots and privatewire. Rebuild with `--bar` as described in CONTRIBUTING. 201 tests passed. Desktop Chrome review only. No physical phone, listening or visual sign-off.
+
+**Process.** See [the shot checklist](HUMAN-ANIMATION-RESEARCH.md#fitted-heads-and-hands-at-the-hearth-bar). Compared the approach and settled view in Chrome against carrier-662 and the Hearth painting. New geometry, contact shadows and material wear. A showed an overbright unbroken reflection. B showed hair spikes over the ear, exposed vest background and a lamp blocking the boiler. C corrected those. The fingers remain rigid, wrist joints visible, lighting too clean and the room sparser than the painting. Keep the visual pass restricted pending Jeremy’s feedback. The broader people and object request includes every location and vehicle. Preserve the Senet approval gate.
+
+**In progress.** Two of four Olin return takes generated. Whisper heard “You’re still” in the toast where the line reads “You still”. Verify by listening. Do not replace until checked. See the Olin entry below. From privatewire on the reading route the flight reached Tau-23 after a reload 0.7 seconds into the crossing. Supplied hostile losses. The radio, log and controls still disagree after the sighting, notably during the jump. Continue both promises and Verdant Gate.
+
 ## December 15 · The working coils and the relay
 
 **Review.** fb7161d7, [95 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) at localhost port 8942 carrier-664 revision fc7594f8e5ed07f3. All restored, all links and the 14 new opening actions checked. HTTP launcher, wrapper, bundle, index, voice review and four recordings matched. 146 tests passed including campaign walkthrough and reload during the Drift-29 jump. Rehearsal with gunboat losses supplied reached Anja, saved on her choice and took Senet’s reading for five batteries. Confirm combat and mobile manually. Fleet reveal now waits for the sighting.
