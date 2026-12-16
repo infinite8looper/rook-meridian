@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Two pilots in frame
+
+**Visual review.** [Hearth two-shot](http://127.0.0.1:8942/carrier-724/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. [Before](http://127.0.0.1:8942/carrier-719/review-hearth.html?start=askkade). d82d02fd passed 94 focused tests. I checked the two-shot, Rook’s question and the window in Firefox. [Measurements, repeatable steps and unresolved art issues](HUMAN-ANIMATION-RESEARCH.md#booth-framing-and-light-placement). Await feedback on this room before any wider visual rollout. Preserve shared local review sites.
+
+**Continue.** [113 campaign starts](http://127.0.0.1:8942/carrier-724/review-campaign.html?start=ridgeflight) rebuilt from the same 5281f575fff35066 game as the art sample and checked over HTTP. Start with repair and resupply on the signed Juniper pilot and fly Amber’s defense. See the previous entry for pilot files and the two Folio branches. Check the second Night Bread take before another synthesis. First alternate still shifts accent. Prior main 4ae19c3b passed 700 checks and was pushed. Check actual Pages deployment separately.
+
 ## December 16 · The lower lock and Juniper Beacon
 
 **Review.** [Hearth and painting](http://127.0.0.1:8942/carrier-719/review-hearth.html?start=askkade) and [113 campaign starts](http://127.0.0.1:8942/carrier-719/review-campaign.html?start=powercell) use the same ef611b151e9a25f8 bundle, verified over local HTTP. Only the single booth art sample awaits feedback. Select Hearth · Ask Kade and Hide game interface. [People, props and remaining gaps](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact). Keep shared launchers. Kit’s first alternate Night Bread take in voice-production/kit-bread-399 reads cleanly but the accent shifts. Check /tmp/rook-dec16-kit399.log for the second before recording again. No takes installed.
