@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Hearth pressure glass and wrist fit
+
+**Art review pending.** [Hearth with painting](http://127.0.0.1:8942/carrier-757/review-hearth.html?start=askkade) · [earlier booth](http://127.0.0.1:8942/carrier-751/review-hearth.html?start=askkade). Choose Hearth · Ask Kade, hide the interface, then show it for the question and Look out at admissions. [Method, measurements and remaining faults](SCENE-DETAIL.md#hearth--the-window-seat). Desktop Firefox checked both camera angles and the work question. Wrist direction, the rolled cuff and bracelet, contacts, panes and cast light changed. Hands are still flat and expressions stiff. The painting has much denser activity. Do not expand this art pass to other rooms before feedback.
+
+**Continue play.** 197 focused checks for 1f0f988e passed. Local HTTP build 6085c5525af3a8cc has [Ashby](http://127.0.0.1:8942/carrier-757/review-ashby.html?start=receipt), [Vale](http://127.0.0.1:8942/carrier-757/review-vale.html?start=valecopy) and [campaign](http://127.0.0.1:8942/carrier-757/review-campaign.html?start=nextsurvey) with 23, 57 and 204 validated starts. Continue the [Copper Reach audit](CAMPAIGN-CONTINUITY.md#the-hollow-choir--from-slate-reach-to-the-terraformers-canteen) from /tmp/rook-signed549.json. Check fresh GitHub main and Pages independently. Run 49750052553 on f37a25c4 failed only the Quill VM timeout addressed by bd5ccd1a. Run 49758663430 on e81f83e1 was validating at 04:14 ET. Keep unrelated edits separate.
+
 ## December 16 · Customs and the Slate receipt
 
 **Review.** [23 Ashby starts](http://127.0.0.1:8942/carrier-751/review-ashby.html?start=grayescort), [Hearth](http://127.0.0.1:8942/carrier-751/review-hearth.html?start=askkade), [Vale](http://127.0.0.1:8942/carrier-751/review-vale.html?start=valecopy), [broader campaign](http://127.0.0.1:8942/carrier-751/review-campaign.html?start=nextsurvey). Select a temporary pilot. Bundle 25b27435a4809184, 206 tests for 9d4efa85. [Flight and limits](CAMPAIGN-CONTINUITY.md#remaining-audit). Firefox confirmed Scan declaration and Follow the escort. Local pilots /tmp/rook-{grayescort528,wardstop529,screen540,chase543,alive548,way7s546,kade549,signed549}.json. The passenger list pilot counterfactual553 has only the question changed. Check deployment separately from git.
