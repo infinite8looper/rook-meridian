@@ -215,7 +215,7 @@ function independentBrief(){
  const orders=kadeIntervalOrders()||departureIntervalOrders()||quillIntervalOrders();
  if(!orders)return ashbyIntervalBrief();
  const work=currentStoryWork();
- const note=work?.target!=null&&!work.earned&&!p.willardInvited&&!p.willardBookmark&&!p.copperWork?
+ const note=p.chapter===2&&work?.target!=null&&!work.earned&&!p.willardInvited&&!p.willardBookmark&&!p.copperWork?
    'Ashby is in custody. Kade is following up on his buyers. ':'';
  return note+orders.join(' ');
 }

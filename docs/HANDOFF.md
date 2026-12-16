@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · Trade check and latest review
+
+**Current build.** dd2545d8, port 8942 carrier-642 revision 9edaf64927b51e46. All [30 review pilots](BROWSER-QA.md#opening-first-orders-and-service-door) loaded. The launcher, game bundle, index and voice review matched over HTTP. 104 interval, voice and flight checks and 71 Ashby and Copper Reach checks passed. A market simulation from the Greyhaven counter using actual prices, purchases and sales, with travel accelerated, unlocked rank 9 after 13 full holds of Pharmaceuticals sold at Cedar Crossing. It caught the Ashby custody note appearing during Quill’s investigation. Restricted that note to the earlier chapter and added a regression.
+
+**Next.** Test pacing with mixed work and travel on screen. The earnings trigger itself is verified. Follow Voss’s interview into the expedition as described below. Preserve the review gate on Senet and check Ward’s local takes before starting any more offline recordings. See the [continuity audit](CAMPAIGN-CONTINUITY.md) and check the Pages queue before assuming the public build matches.
+
 ## December 15 · Dispatch to the university
 
 **First review.** 0d84d23e adds the rank 9 interval and meeting guidance. Use [the 30 review starts](BROWSER-QA.md#opening-first-orders-and-service-door) at port 8942 carrier-640 revision 30be3def949f50fc. The opening starts nightdesk, askkade, openoffer, wardlaunch and isararrival are the priority for player feedback. The latest start quillwork follows the tin through the counter and leaves Rook on the Concourse. 104 focused tests passed. The preceding merged Lantern build passed 165 tests. Verified all 30 pilots restored in the game script harness and compared the launcher, bundle, index and audio review over HTTP. No rendered browser or listening verdict. Chrome terminated on launch and the computer preview host was unavailable.
