@@ -37,6 +37,12 @@ test('only an armed ship loss triggers victory, and the independent 60-second bo
  assert.equal(early("at()==='standDown'&&!d().bombers"),true);
  early(`updateDefense(1);again();const leadBomber=defenseVessel('bomber0'),before=leadBomber.pos.slice();moveDefenseShip(leadBomber,.1)`);
  assert.equal(early("at()==='standDown'&&defenseHostiles().length===3&&dist(before,leadBomber.pos)>0"),true);
+ assert.match(early("defenseOrders().join(' ')"),/3 bombers.*Optional.*cruisers/);
+ assert.ok(early("defenseHostiles().every(paleBattleMarked)&&obj()===defenseStation()"));
+ early("hurt(leadBomber,1e6);hurt(defenseVessel('bomber1'),1e6);again()");
+ assert.match(early("defenseOrders()[0]"),/One bomber/);
+ assert.ok(early("paleBattleMarked(defenseVessel('bomber2'))&&obj()===defenseStation()"));
+ assert.match(early("clearWing();defenseOrders()[0]"),/Hold for the damage report/);
 });
 
 test('old active saves with the fleet already gone settle once; a loose round can cross payment and strike after Continue',()=>{
