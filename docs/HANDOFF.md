@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Orrel and the inner fold
+
+**Current review.** [Hearth comparison](http://127.0.0.1:8942/carrier-707/review-hearth.html?start=askkade) and [60 campaign starts](http://127.0.0.1:8942/carrier-705/review-starts.html?start=vigil) share bundle 0e643dcb1c5235ac. Verified both over HTTP. The booth is unchanged from 697. Hold the wider art rollout for Jeremy’s feedback. Use the painting crops, hide the interface and inspect hands, clothing volume, posture, finish, lighting and the sparse room. See [Hearth process and gaps](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact). Rebuild this pair of pilots with scripts/play/review-opening.mjs SITE --bar.
+
+**Next.** a5a067b4 aligns rescue guidance and helm controls. 183 focused tests passed. [Flight notes](CAMPAIGN-CONTINUITY.md#night-ferry-to-the-inner-fold) cover the refit, both crossings, the five pickets and both questions. Continue at [the listening station](http://127.0.0.1:8942/carrier-705/review-starts.html?start=array). The pilot has full reserves and the ticket choice. Review the cruiser rendezvous, gate, prison and return with damage active. The shutter and letter now reopen on the actual action in isolated tests. Still need live pacing and input checks. Check Kit Avra’s sixth take, then listen to all six before installing. Confirm the Pages deployment separately from pushes.
+
 ## December 16 · Amber Rest and Night Ferry
 
 **Review.** [Hearth booth and painting](http://127.0.0.1:8942/carrier-697/review-hearth.html?start=askkade) remains the single art comparison for Jeremy. Hold broader art changes for feedback. People, props and room detail remain below the target. [47 isolated pilots](http://127.0.0.1:8942/carrier-703/review-starts.html?start=pods), bundle cb42aa8fcebac652, extend the flight through Amber Rest and Night Ferry. See [the exact inputs and outcomes](CAMPAIGN-CONTINUITY.md#amber-rest-and-night-ferry). 5131997b fixed room, tug, landing, rescue and mid-crossing continuity. 220 focused checks passed before the final passage fix, then all 19 veil-guidance tests passed. Verified the launcher, HTML and game bundle over HTTP. No real-time human difficulty or voice sign-off.

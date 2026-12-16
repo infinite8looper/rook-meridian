@@ -166,7 +166,9 @@ function assignmentText(){
   if(brief)return brief;
  }
  if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
- if(st?.rescueRoom==='brief'&&presidentialRoom()==='brief')return flightLineBrief();
+ if(st?.rescueRoom&&presidentialRoom()===st.rescueRoom)return rescueRoomBrief(st.rescueRoom);
+ if(st?.expedition==='rescueShortcut'&&p.port==='Buffalo Base')return 'Launch from the repair berth. Wait for Strider to split the flight before taking the inner fold.';
+ if(st?.president&&!p.port&&p.mission.system===p.system&&p.mission.expeditionState?.leg===st.expedition)return rescueOrders().join(' ');
  if(st?.expedition==='rescueDeparture'&&p.port===ferryName)return 'Launch from Night Ferry. Follow Kade and Ward to the Badlands passage.';
  if(st?.kesselRoom&&kesselRoom()===st.kesselRoom)return kesselTableBrief(st.kesselRoom);
  if(st?.kessel&&p.mission.system===p.system){
@@ -239,6 +241,7 @@ function stationPage(tab,receipt){
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(previousTab==='nightList'&&tab!=='nightList')AudioDeck.stopVoice();
  if(previousTab!==tab&&(previousTab==='dispatch'||previousTab==='paleWatch'))AudioDeck.stopConversation();
+ if(p.mission?.rescueVisit&&!['bar','president'].includes(tab)){delete p.mission.rescueVisit;AudioDeck.stopVoice();save()}
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}
  if(p.mission?.captainSeated&&tab!=='captain'){delete p.mission.captainSeated;AudioDeck.stopVoice();save()}
@@ -798,6 +801,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='serpenthelm'){serpentHelm(k);return}
+ if(a==='rescuehelm'){if(rescueHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='kesselhelm'){if(kesselHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='archhelm'){if(archHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='slatehelm'){slateHelm(k);return}
