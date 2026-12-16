@@ -93,3 +93,43 @@ test('a flight on the Orders controls reaches the dig, with the four combat outc
  assert.match(run('brief()'),/Eight workers.*panels.*Continue to launch/);
  assert.equal(run('p.docketCustody'),'tally');
 });
+
+// Use the same loadout and route as a fresh pilot here. Supply no damage,
+// destination changes or combat outcomes during the pursuit.
+test('the ice escape and darkroom keep the print, ticket and crew straight through Continue',()=>{
+ const run=interview();
+ run(`Math.random=seeded("ice cloud");p=newPilot('classic');
+ Object.assign(p,{system:'Omega-3',chapter:4,rank:9,senetPanels:'aboard',port:'Sprague',riftSurvey:1,havenStone:{evidence:'ticket',witness:'Kez Marr'}});
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(st=>st.expedition==='ice'),n:0,system:p.system,quillRevision:1,escapeCollar:true};
+ spawnLocal();launch();finishApproach();
+ const taps=[],reports=new Set();
+ for(let i=0;i<220&&mode==='flight';i++){
+  const tap=helmButton();reports.add(brief());
+  if(!tap.hidden){
+   taps.push(tap.textContent);
+   doAction(tap.dataset.action);
+  }
+  for(let j=0;j<20&&mode==='flight';j++)updateFlight(.05);
+ }
+ if(mode==='approach')finishApproach();`);
+ assert.equal(run("taps.filter(x=>x!=='Select objective').join('|')"),'Go To Quiet pocket|Dock at Wick Sound');
+ for(const state of ['Evade','Hold in the Quiet pocket','Formation engaged','confirm the berth'])
+  assert.ok(run("[...reports].some(t=>t.includes('"+state+"'))"),state);
+ assert.ok(run("mode==='station'&&expeditionRoom()==='darkroom'&&p.hull>0"));
+ assert.match(run("brief()"),/light table/);
+ run("for(const a of ['print','next','next','next'])expeditionRoomAction(a)");
+ assert.match(run("brief()"),/Compare Kez’s stone.*observation window/);
+ run("expeditionRoomAction('compare');resume()");
+ assert.match(run("brief()"),/nick against the stripe/);
+ run("ticketAction('open');resume()");
+ assert.match(run("brief()"),/Put the ticket away/);
+ run("ticketAction('close');expeditionRoomAction('window');expeditionRoomAction('next');expeditionRoomAction('next')");
+ assert.match(run("brief()"),/perimeter receiver/);
+ run("expeditionRoomAction('receive');resume()");
+ assert.match(run("brief()"),/Pressure alarm/);
+ run("expeditionRoomAction('next')");
+ assert.match(run("brief()"),/Carry the print/);
+ run("expeditionRoomAction('deck');resume()");
+ assert.match(run("brief()"),/You have Senet’s print.*Launch/);
+ assert.ok(run("p.log.some(t=>t.includes('I took Senet’s field print'))&&lastPortTab==='wickDeck'"));
+});

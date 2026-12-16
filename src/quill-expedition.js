@@ -349,6 +349,13 @@ function universityBrief(){
 function quillBrief(st){
  if(st.quillRoom==='pub')return universityBrief();
  if(st.quillRoom==='dig')return goldenBrief();
+ if(st.quillRoom==='darkroom')return wickBrief();
+ if(st.expedition==='breakout'&&p.port==='Wick Sound Survey Station'&&p.mission.wickPrint)
+  return 'You have Senet’s print. The crew are aboard the Dapple Mare. Launch to meet Kade at the outer hatch.';
+ if(st.expedition==='ice'){
+  if(p.port)return 'Launch with Senet’s freighter and Kade.';
+  return (p.senetPanels==='aboard'?'You carry the panels. Senet has the crew. ':'')+expeditionOrders().join(' ');
+ }
  if(!['yards','field'].includes(st.expedition))return null;
  const lead='Senet may know who visited Quill before the fire. ';
  if(p.port)return lead+'Launch with Kade to reach Golden Anchor in Rift-3.';
@@ -1395,7 +1402,25 @@ function quillRouteGuide(s,e){
   }
   return guide;
  };
- if(!s)return navigate('Land at Golden Anchor.','Dock at Golden Anchor');
+ if(!s)return e?.wick||step()?.quillRoom==='darkroom'?
+  navigate('Dock at Wick Sound for the darkroom.','Dock at Wick Sound'):
+  navigate('Land at Golden Anchor.','Dock at Golden Anchor');
+ if(s.leg==='ice'){
+  const run=s.escapeCollar;
+  if(run&&!run.route)return run.attack?
+   note('Evade the pursuit near Senet.','More ships will come. Senet is plotting an escape.') :
+   note('Clear the ring with the Dapple Mare.','Stay near Senet’s freighter.');
+  if(s.phase==='start')return navigate('Lose the pursuit in the Quiet pocket.','Go To Quiet pocket',true);
+  const following=flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade';
+  if(s.phase==='listen'&&!run?.formation)return note('Hold in the Quiet pocket.',run?
+   'Kade will take the lead automatically.':'Listen for Senet’s route.');
+  if(s.phase==='listen')return following?
+   note('Follow Kade through the ice.','Formation engaged. Listen to Senet.'):
+   note('Wait for Senet’s next fix.','The freighter has cleared the pursuit.');
+  if(run&&dist(flight.pos,wickSite())<=1500)return note('Hold outside Wick Sound.','Wait for Senet to confirm the berth.');
+  if(following)return note('Follow Kade to Wick Sound.','Formation engaged. Wait for the berth.');
+  return navigate('Catch up with Senet at Wick Sound.','Go To Wick Sound',true);
+ }
  if(transit?.lane)return note(s.leg==='field'?'Inbound to Glass Anchor.':s.route?'Riding the border lane.':'Passing the research yards.',
   'Stay coupled. Wait for the next call.');
  if(transit?.e?.kind==='gate')return note('Crossing into Rift-3.','Kade will meet you beyond the gate.');
@@ -1430,8 +1455,8 @@ function quillRouteGuide(s,e){
 function quillFlightGuide(){
  const st=step();
  if(!st||p.port||p.system!==p.mission.system||p.slot!=='classic'||p.mission.index!==4||p.mission.source!=='story')return;
- if(st.quillRoom==='dig')return quillRouteGuide(null,laneRoutePort('Sprague'));
- if(st.expedition==='yards'||st.expedition==='field')return quillRouteGuide(expeditionState(),expeditionObjective());
+ if(st.quillRoom==='dig'||st.quillRoom==='darkroom')return quillRouteGuide(null,laneRoutePort(st.targetName));
+ if(st.expedition==='yards'||st.expedition==='field'||st.expedition==='ice')return quillRouteGuide(expeditionState(),expeditionObjective());
 }
 function quillHelm(key){
  if(mode!=='flight'||quillFlightGuide()?.control?.action!=='quillhelm:'+key)return;
@@ -1447,11 +1472,9 @@ function expeditionOrders(){
  if(step()?.yard)return yardOrders();
  if(step()?.krell)return krellOrders();
  const s=expeditionState(),e=expeditionObjective();
- if(s.leg==='yards'||s.leg==='field'){
+ if(s.leg==='yards'||s.leg==='field'||s.leg==='ice'){
   const guide=quillRouteGuide(s,e);return [guide.title,guide.hint];
  }
- if(s.escapeCollar&&!s.escapeCollar.route)return ['Clear the orbital collar with Senet.','Stand by for a course into the ice.'];
- if(s.leg==='ice')return [({start:'Escape with Senet into the ice.',listen:'Stay with Senet in the quiet pocket.',shelter:'Fly to Wick Sound Survey Station.'})[s.phase],'Keep the Dapple Mare with you.'];
  if(s.wickAssault&&s.phase==='clear')return ['Check the Dapple Mare for damage.','Listen for Senet’s route out of the cloud.'];
  if(s.wickAssault?.calls&&s.phase==='hole'&&!s.wickAssault.open)return ['Follow Kade to the survey hole.','Stay on her wing until she clears you to go through.'];
  if(s.wickReturn&&s.phase==='start'&&!s.wickReturn.route)return ['Rendezvous with the survey crew.','Stand by for the first Amber Crossing relay.'];

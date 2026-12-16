@@ -10,14 +10,14 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 | Counter → last table | The last table overlooks admissions but someone is sitting there. The bartender identifies her. A patrol officer might put Rook on a roster the hospital can call. | Walk to the counter, then sit with Kade. Visit Equipment before the introduction, speak to a patron or look through the window. Return to the conversation without losing your place. |
 | Kade → Equipment | Kade handles missing freight. Both dialogue choices lead to the loaner, with a different personal callback. | Hear the chosen question and her reply. Go to Equipment regardless of which concern came first. The ship inspection is optional. |
 | Handover → launch | Kade will lend Rook the Waylark for an escort assignment. Ward and three civilian freighters are waiting. | Ask to see the assignment before accepting. Choose Come back later, reload at the bar and return to Equipment. The log keeps the hospital request and shows No ship assigned until you sign. Accepting returns to the concourse. Launch is the next action. |
-| Launch → Ward | Ward is Gamma Six. He wants Rook alongside before heading to the transports. | The left screen starts on Orders. On Nav choose Objective (N) then Go To (F2). The hail starts within 240 m. Formation (F4) follows him during the briefing. The simulation regression flies this leg with autopilot. |
+| Launch → Ward | Ward is Gamma Six. He wants Rook alongside before heading to the transports. | The left screen starts on Orders. Use its button to select Ward if needed, then Go To Ward. His hail starts within 240 m. Join Ward’s formation when he calls. Nav and keyboard equivalents are Objective (N), Go To (F2) and Formation (F4). |
 | Ward → diplomatic arrival | The freighters are loading. A diplomatic escort has right of way. | The 32-second briefing is automatic once Ward hails you. If still outside the approach, close on the Isar to within 720 m of the rendezvous site. Wait for the escort. The formation route can reach the site during the briefing. |
-| Interception → recovery → lane | The convoy is still at the depot. A recovery team needs the corridor clear. | The order changes from protect to wait. The 29-second search ends on its own. Use Objective and Dock (F3) on the highlighted lane and follow Ward’s next ring call. |
+| Interception → recovery → lane | The convoy is still at the depot. A recovery team needs the corridor clear. | The order changes from protect to wait. Ward releases Rook after 29 seconds. The cutters keep searching. Use the Orders button or Objective and Dock (F3) on the highlighted lane. The current depot route has one leg. Do not wait for another ring call. |
 | Isar radio → depot | Ward identifies the cruiser before it calls the station. After the attack the patrol arrives, then control sends in the cutters. | Check the pilot log during the arrival, combat and search. Radio calls share a saved queue. Even when the last attacker falls before the patrol arrives, both calls must play in order. The search lasts 29 seconds. |
 | Depot → convoy | The transport captains set the departure. | Select a transport and join formation. The normal departure requires closing to 145 m. At Foundry stay for the cargo report. Inspect the damaged or lost transport branch too. |
 | Foundry → search patrol | The convoy’s arrival pays 1,500 cr. Someone leaked its route. Ward wants Rook to search the near side of Foundry. | Answer Ward on the Concourse to release the ship. Launch, close to 260 m and stay within 650 m of him until the patrol call. The first payment and reply survive reload. |
 
-**Verified scope.** The tests in `tests/hearth-guidance.test.mjs` exercise the introduction, both choices, detours, reloading, the first rendezvous and the diplomatic arrival. The landing payment, reply, reload and search are exercised in `tests/game-hearth-convoy.test.mjs`. Other entries describe the code paths. An uninterrupted human playthrough is still required, particularly for radio overlap and whether instructions fit a small cockpit display.
+**Verified scope.** The tests in `tests/hearth-guidance.test.mjs` exercise the introduction, both choices, detours, reloading, the first rendezvous and the diplomatic arrival. The landing payment, reply, reload and search are exercised in `tests/game-hearth-convoy.test.mjs`. Other entries describe the code paths. The first flight regression takes a new pilot to the convoy using the actual Orders actions, including stale and repeated taps. It supplies the combat outcomes. An uninterrupted human playthrough is still required, particularly for radio overlap and whether instructions fit a small cockpit display.
 
 ## The Hollow Choir · from the patrol to the customs key
 
@@ -122,6 +122,16 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** The automated route reads the Orders button and invokes its action, including selection and clearance waits. An old lane button must do nothing after the objective changes. Separate checks cover both questions and returning to the interview. The simulation skips cinematic playback and supplies combat losses once the attack begins. Still check whether the instructions are readable alongside the actual radio calls and whether a first-time pilot knows when to wait.
 
+## From the broken ring to Wick Sound
+
+| Moment | Why it matters | Orders and fallback |
+| --- | --- | --- |
+| Pursuit → Quiet pocket | Senet has eight people in the Dapple Mare. Rook carries the panels. More interceptors replace any destroyed wave. | Evade while Senet finds a way through the ice. Once the mark appears, use Go To Quiet pocket. |
+| Listening stop → berth | Kade listens for pursuit. Senet knows a survey station with a darkroom. | Hold. Formation starts automatically. If you disengage, wait for the fix and use Go To Wick Sound. Within 1.5 km wait for Senet’s berth report. Dock when the button changes. |
+| Darkroom → alarm | The photograph dates the find. Someone substituted river stones of the same weight. Quill’s notes may explain the bearings. | Place the print, optionally compare the nick on Kez’s stone and examine the half-ticket, then join Senet at the window. Listen to the receiver. Rook takes the print back to the deck. The crew is aboard Senet’s ship. |
+
+**Checks.** A simulated flight survived from launch through docking with the starting loadout, using only the Orders buttons and no supplied combat outcomes. A second run broke formation and used Go To to recover. Continue restored the comparison, open ticket, pressure alarm and launch deck. Check the time under fire in a live playthrough. In the simulation the route appeared after 47 seconds, with hull down to 55 percent when the pilot waited in place.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -130,7 +140,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | --- | --- |
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Review these transitions in the rendered game. Fly the defense through the casualty report and Hearth invitation. Can a returning player identify why loyalties change and which ports remain safe? |
-| Golden Anchor through Krell’s Refuge | Trace custody of the panels, the reason for visiting Tobin, the stakes of Hollis’s wager and the reason to return to the shop. Check declined invitations. |
+| Wick Sound through Krell’s Refuge | Trace the print and panels after launch, the reason for visiting Tobin, the stakes of Hollis’s wager and the reason to return to the shop. Check declined invitations. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
 | The Second Register | The first beacon test confirms the skipped briefing, approach, scan and handoff to the named berth. All 40 steps have a control hint. Verify the return to port, Vale’s explanation and every subsequent chapter transition in order. |

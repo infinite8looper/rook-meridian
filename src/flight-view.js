@@ -770,7 +770,11 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  }
  if(flight.sequence){const s=flight.sequence;text=(s.kind==='dock'?'Docking at ':'Launching from ')+s.port.name;hint=s.kind==='launch'?'Departure clearance granted':s.berthRoute&&s.t<s.berthRoute.brake+s.berthRoute.arcTime?'Port control aligning the ship':'Final approach · clearance granted';}
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
- const helm=$('#pump-helm'),control=escort?.control||quill&&text===quill.title&&quill.control||pump&&text===pump.title&&pumpControl(pump);
+ const helm=$('#pump-helm');
+ const control=escort?.control||
+  (!off&&text===st?.text&&wardControl(st))||
+  (quill&&text===quill.title&&quill.control)||
+  (pump&&text===pump.title&&pumpControl(pump));
  if(helm){
   helm.hidden=!control;
   if(control){
