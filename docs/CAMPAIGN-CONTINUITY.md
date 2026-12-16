@@ -168,6 +168,12 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Review coverage.** The local starts from the watch through the ore loader use one seeded visit to the Wager. The script flies the race, docks, takes the survey route and waits through the radio challenge. It supplies the successful defense outcome before docking at Bellwether. The outer circuit, evidence variants and reloads have separate checks. Review the crew’s delivery and pacing with sound, especially Rook’s answer about Senet. Check the full defense under player control.
 
+## The Long Measure’s departure
+
+Wait for the shared launch corridor. Quill leaves first. Both a full launch and skipping should show him clear of Rook’s path. Before the fix, skipping put both ships at the same exit coordinates on both charts. The full sequence moved Quill toward the ore loader. Skipping now flies the remaining seconds for departing ships that have cleared port control.
+
+Follow Quill and let his rendezvous call finish on the surveyed route. Take the lead to the survey fix. Check that the first sign of trouble is the loss of the transport’s drive. The pilot log should only identify the gunboat once the contacts appear. The checks in `tests/long-measure-departure.test.mjs` include a cold restore, immediate and partial skips and the ambush handoff.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

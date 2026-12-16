@@ -1172,6 +1172,7 @@ function bellOrders(){
  }
  if(s.separated&&q)return ['Return to the Long Measure.','Quill’s range '+num(dist(flight.pos,q.pos))+' m'];
  if(s.surveyConvoy&&s.phase==='ambush'&&!bellFoes().length)return ['Regroup with the Long Measure.','Listen for the convoy’s departure order.'];
+ if(s.surveyConvoy&&s.phase==='ambush'&&!s.pump&&!bellFoes().some(sensorVisible))return ['Stay with the Long Measure.','Quill’s drive is down. Watch for contacts.'];
  if(s.surveyConvoy&&s.phase==='start')return ['Meet Quill at the ore loader.',s.rendezvousAnswered||s.completedCall==='rendezvous'?'Bring your ship within 500 m of the Long Measure.':'Listen for the Long Measure on the convoy channel.'];
  if(s.surveyInbound&&!s.laneOrdered)return ['Hold formation with the Long Measure.','Listen for Quill’s approach clearance.'];
  if(s.leg==='inbound')return greyhavenRecoveryOrders(true)||['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
