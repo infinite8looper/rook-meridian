@@ -296,9 +296,9 @@ const hearthSpeech={
   "seconds": 1.84,
   "envelope": "#####/^a3:b_NI#)#######DbVTUDPK##9?2#"
  },
- "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": {
-  "seconds": 8.48,
-  "envelope": "###8bNZbY^XSH\\YF_KUbVVP\\UTH##'2NZUMI<'########U^:#Sa(#3abXTBAY;#:GTM2#6FEB<;1######Ub_[U:##=UUSSID>QG\\S'##JT[WTU]MXNOQOD#(0KNO<@PG5######JbbbVQbL#2T_SF'WO<###AE=91#######"
+ "Olin Marr\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": {
+  "seconds": 10.16,
+  "envelope": "#abObbV^WNU`bYJJZBLD96AA>@;###,LM@9./#)$##################8bb=#bb>#(QaX[SJ?)=bb##789/#3;980.''$###############Ib]QP5##?ZTNLH>9BD=S]5%.LWWBHDC=6=BA-*BWOH6'/NF;-#############5N7K:'DG@:0JNH0+'#9@?780#'######"
  },
  "Elias Rook\nYou work the patrol desk? The hospital says I need a local address before they’ll tell me anything about my passenger.": {
   "seconds": 6.96,

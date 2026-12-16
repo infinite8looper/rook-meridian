@@ -189,6 +189,18 @@ Follow Quill and let his rendezvous call finish on the surveyed route. Take the 
 
 **Coverage.** The new review starts use the same Waylark as the race, with Greyhaven surveyed. The rehearsal supplies battle outcomes, loses Pike and chooses the tug crews. Separate tests exercise an intact escort, the other promise, the timers, interrupted flight and both routes. Verify manually flown combat, radio pacing and the readability of the header on small landscape screens.
 
+## Greyhaven to the Drift gate
+
+| Transition | Why the order changes | What the pilot does |
+| --- | --- | --- |
+| Shop → intercept | Quill and Senet have the stone and Krell’s offer of shelter. They need two ships. Kade spots the wakes while Quill explains the route. | Formation engages on launch. If you break away, use Orders to select Kade and rejoin. Hold fire through the examiner’s final warning. |
+| Long Measure → Cobalt Crossing | The examiner has Quill’s drive signature. When one ship goes down, the other breaks contact. | Stay with the transports. When Kade calls the lane, select the marked relay and Dock. During the ride the timer replaces the boarding instruction. |
+| Freight ledger → second lane | The glass receipt gives Quill a reason to be here. A warrant for both ships has reached the exchange. | Stay clear of the exit. Protect both transports when Kade calls. Two ships cloak after two losses. Let them go and wait for the outbound line. |
+| Registry → Sunday Best | One wing guards the cruiser while another attacks the freight gallery. The tow frequency brings back the choice at the shop. | Watch the outpost. Clear the cruiser and the remaining fighters. Tobin’s identity appears with his call. Rook’s log and his reply distinguish asking him to call his crew from telling him to close up. |
+| Flight sheet → Drift-31 | The outpost can clear both transports and offer repairs. | Select the outpost for repairs or Dock at the gate. An early request waits for roll call and the other ships. On the far side, wait for the first Cedar Hollow relay. |
+
+The rehearsal flies the HUD with normal radio and navigation time. It supplies combat outcomes. Both promises lead to relief. The save check covers a coupled lane, a queued jump and an active crossing. A save half a second inside the gate used to restart the transit. Verify the actual battles and the timing of the reveal by ear.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -197,7 +209,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | --- | --- |
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Review these transitions in the rendered game. Fly the defense through the casualty report and Hearth invitation. Can a returning player identify why loyalties change and which ports remain safe? |
-| Krell’s Refuge | Fly from the examiners’ challenge through Cobalt Crossing and the Drift blockade. Verify how the crew explains each change of course and the consequences of Tobin’s choice. Continue through the visit to Krell. |
+| Krell’s Refuge | Check the relief call and repairs in flight. From Cedar Hollow follow the silent watch, construction lane, rearguard and rendezvous. Continue through the visit to Krell. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
 | The Second Register | The first beacon test confirms the skipped briefing, approach, scan and handoff to the named berth. All 40 steps have a control hint. Verify the return to port, Vale’s explanation and every subsequent chapter transition in order. |

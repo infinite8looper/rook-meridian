@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 import {rehearseEscort,rehearseTobin} from './long-measure.mjs';
 import {wagerVisit,rehearseWager,rehearseMine} from './wager-pilot.mjs';
+import {rehearseKrell} from './krell-pilot.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
 const site=process.argv[2];
@@ -312,6 +313,21 @@ try{
   twoescorts:['Greyhaven · Two notebooks','Who is leaving with you? Launch, wait for Kade and check formation.',"step().expedition==='greyRun'&&assignmentText().includes('Launch')"]
  };
  await rehearseTobin(wager,id=>capture(wager,id,...shopStops[id]));
+ const gateStops={
+  twowakes:['Greyhaven · Two wakes','Stay on Kade’s wing. What alerted her before you could see anything?', "expeditionState().phase==='challenge'&&assignmentText().includes('two wakes')"],
+  lastwarning:['Greyhaven · Final warning','Check the order while the examiner is speaking and when the transmission ends.',"assignmentText().includes('Hold fire')"],
+  cobaltline:['Greyhaven · First light to port','Kade has called the first relay. Use Orders to lead Quill and Senet out.',"expeditionState().phase==='firstLane'&&assignmentText().includes('Dock')"],
+  cobaltride:['Cobalt Crossing · A crate of glass','The transport ledger goes back twenty years. Watch the time to the exit as Quill explains.',"transit?.lane&&assignmentText().includes('Stay coupled')"],
+  cobaltwatch:['Cobalt Crossing · Inbound traffic','Where did the fighters come from? Check the count as they turn for the transports.',"expeditionState().exchangeFlight.engaged&&assignmentText().includes('still attacking')"],
+  cobaltescape:['Cobalt Crossing · Two empty returns','Two escorts just went dark. Check when it is safe to take the next lane.',"assignmentText().includes('Let the survivors go')"],
+  driftline:['Cobalt Crossing · Gate line','Take the second relay. What is happening at the outpost beside the gate?', "expeditionState().phase==='secondLane'&&assignmentText().includes('Dock')"],
+  registry:['Drift gate · The Registry','The outpost and the transports both need help. Check who is calling and what blocks the gate.',"expeditionState().driftBlockade.engaging&&assignmentText().includes('Defend')"],
+  sundaybest:['Drift gate · Sunday Best','Listen for the answer to Rook’s request at the shop. Watch the objective as the cruiser breaks up.',"assignmentText().includes('Tobin')"],
+  gatequeue:['Drift gate · Flight sheet','The jump is queued. Wait for roll call without touching Dock again.',"expeditionState().driftBlockade.waiting&&assignmentText().includes('Jump queued')"],
+  driftpassage:['Drift gate · Crossing','Already inside the gate. Check the view as the convoy enters Drift-31.',"transit?.age>.69&&transit.e===krellPortal()"],
+  cedarwake:['Drift-31 · Pump frequency','Wait for Kade to clear the first relay. Check whether the new course makes sense.',"expeditionLeg()==='iceRun'&&assignmentText().includes('Cedar Hollow')"]
+ };
+ await rehearseKrell(wager,id=>capture(wager,id,...gateStops[id]));
  await reviewStarts(site,starts);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{

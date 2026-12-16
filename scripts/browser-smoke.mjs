@@ -252,7 +252,8 @@ try{
      updateHearthArrival(3.1,false);click('next');
      if(cinema.frames[cinema.index].speaker!=='Meridian Wire'||cinema.index!==2)throw Error('Arrival dialogue did not advance');
      click('skip');
-     const audio=await fetch(VoiceBank.clips[VoiceBank.key(hearthMeetings.bar[0][1],'Bartender')]);
+     const [host,greeting]=hearthMeetings.bar[0];
+     const audio=await fetch(VoiceBank.clips[VoiceBank.key(greeting,host)]);
      const pcm=await new OfflineAudioContext(1,1,24000).decodeAudioData(await audio.arrayBuffer());
      for(const place of ['counter','aisle','booth']){
        click('hearth:next');

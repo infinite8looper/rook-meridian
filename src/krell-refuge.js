@@ -259,9 +259,22 @@ function krellFarewellBrief(opening=false){
 }
 function krellDepartureBrief(st){
  if(st.krellRoom==='farewell'&&krellRoom())return krellFarewellBrief();
+ if(st.expedition==='iceRun'&&!p.port)return krellOrders().join(' ');
  if(st.expedition!=='greyRun')return;
+ if(p.port==='Glasgow Outpost')return 'Finish repairs and launch to take both scientists through the Drift-31 gate.';
  if(p.port)return 'Quill has Krell’s address. Launch to escort both scientists out of Greyhaven with Kade.';
- return krellOrders().join(' ');
+ const task=krellOrders().join(' '),s=expeditionState();
+ if(!s.examinerFlight)return task;
+ // Keep a reminder in the log when a pilot comes back mid-conversation.
+ // The cockpit keeps the shorter instruction and the live helm control.
+ const b=s.driftBlockade;
+ if(b?.heard.includes('help'))return task+' '+(p.tobinPromise==='call'?
+  'Tobin made the call I asked for. The Sunday crew brought their tugs.':
+  'I asked Tobin to lock up. He brought the Sunday crew to get us through instead.');
+ if(b?.heard.includes('gateTerms'))return task+' The Registry has orders to stop both science boats.';
+ if(s.exchangeFlight?.heard.includes('cobaltDemand'))return task+' The examiners sent our warrant ahead to Cobalt Crossing.';
+ if(s.examinerFlight.heard.includes('warrant'))return task+' They have Quill’s drive signature. He and Senet need to reach Krell before the Directorate takes the stone.';
+ return task+' Krell offered shelter. Quill is flying the Long Measure and Senet has the Dapple Mare.';
 }
 function krellRoom(){const st=step();return st?.krellRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.krellRoom:atKrellOffer()?'farewell':null}
 function krellVisit(){
@@ -838,7 +851,78 @@ function krellCasualty(e){
  buildExpedition();for(const [i,ship] of expeditionShips().filter(a=>!a.expeditionFoe).entries())ship.pos=V.add(flight.pos,[(i%2?1:-1)*(50+30*i),50,120]);
  selectExpedition();save();notify(e.name+' lost · convoy regrouped at the last fix');return true;
 }
+// Use the flight's own orders for the log and the helm. A phase can change
+// several transmissions before the pilot hears the reason for the change.
+function krellFlightGuide(){
+ const leg=expeditionLeg();
+ if(!['greyRun','iceRun'].includes(leg)||p.port||p.mission.system!==p.system)return;
+ const s=expeditionState(),{phase,examinerFlight:exam,exchangeFlight:exchange,driftBlockade:watch,cedarFlight:cedar}=s;
+ if(!exam&&!exchange&&!watch&&!cedar)return;
+ const e=krellObjective(),auto=e&&flight.auto===e.id&&flight.autoMode;
+ const order=(title,hint,key,label)=>{
+  const guide={title,hint};
+  if(!key||!e||e.dead||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||obj()!==e)return guide;
+  const select=target()!==e;
+  guide.control={label:select?'Select '+DisplayNames.text(e.name):label,
+   action:'krellhelm:'+(select?'KeyN':key)+'/'+leg+'/'+phase+'/'+e.id};
+  return guide;
+ };
+ const lane=place=>{
+  if(transit?.lane){
+   const left=Math.max(1,Math.ceil(transit.duration-transit.age));
+   return order('Riding to '+place+'.','Stay coupled · '+left+' s to the exit.');
+  }
+  if(laneOffline(e))return order('Relay offline.','Stay clear of the hoop until the lane reopens.');
+  if(auto==='dock')return order('Joining the lane to '+place+'.','Autopilot is lining up with the relay.');
+  return order('Take the lane to '+place+'.','Objective (N) → Dock (F3) at the relay.','F3','Join lane');
+ };
+ if(transit&&!transit.lane)return order(cedar?'Crossing to Drift-29.':'Crossing to Drift-31.','Stay with the science transports.');
+ if(cedar){
+  if(phase==='start')return cedar.laneOpen?lane('Cedar Hollow'):order('Stay with the convoy.','Kade is clearing the first relay to Cedar Hollow.');
+  return;
+ }
+ if(exam&&phase==='start'){
+  if(!exam.launched||auto==='formation')return order('Fly on Kade’s wing.','Formation will guide you and both scientists out of Greyhaven.');
+  return order('Rejoin Kade’s wing.','Objective (N) → Formation (F4).','F4','Join formation');
+ }
+ if(exam&&phase==='challenge'){
+  if(!exam.heard.includes('stokes'))return order('Stay with Kade.','Quill is explaining the route for both transports.');
+  if(!exam.heard.includes('signal'))return order('Hold with the transports.','Kade is checking two wakes ahead.');
+  return order('Hold fire.','The examiners want the stone. Wait for their final warning.');
+ }
+ if(exam&&phase==='agents')return s.withdraw?
+  order('Stay with Quill and Senet.','Let the examiner go. Wait for Kade’s lane call.'):
+  order('Drive the examiners off the Long Measure.','Protect both transports · Objective (N) selects an examiner.');
+ if(phase==='firstLane')return lane('Cobalt Crossing');
+ if(exchange&&phase==='pit'){
+  if(exchange.escapeAge!=null)return order('Hold at Cobalt Crossing.','Let the survivors go. Wait for clearance on the gate line.');
+  if(!exchange.engaged)return order('Guard both transports at Cobalt Crossing.','Stay clear of the exit. Watch the inbound relay for Kade’s signal.');
+  return order('Keep interceptors off Senet and Quill.',(4-exchange.losses)+' still attacking · Objective (N) selects a fighter.');
+ }
+ if(phase==='secondLane')return lane('the Drift-31 gate');
+ if(!watch)return;
+ if(!watch.cleared){
+  if(!watch.engaging)return order('Stay close to the transports.','The gate is blocked. Listen to the outpost and Kade.');
+  const foes=expeditionHostiles();
+  if(!foes.length)return order('Hold at the gate.','Wait for the outpost to account for both transports.');
+  const helped=watch.heard.includes('help')||radio?.orderBook===watch&&radio.flightOrder==='help'||watch.orderRecording?.key==='help';
+  const title=helped?'Clear the gate with Tobin.':'Defend the transports and the outpost.';
+  return order(title,foes.some(ship=>ship.expeditionRole==='cruiser')?'Objective (N) selects the cruiser blocking the gate.':
+   'Cruiser down · '+foes.length+' fighter'+(foes.length===1?'':'s')+' left. Select with N.');
+ }
+ const berth=laneRoutePort('Glasgow Outpost');
+ if(watch.waiting)return order(watch.waiting==='berth'?'Repair berth queued.':'Jump queued.',
+  phase==='open'?'Waiting for Quill and Senet to reach the gate.':'The outpost will release you after roll call.');
+ if(auto==='dock')return order('Approaching the Drift-31 gate.','Both transports must arrive before you cross.');
+ if(berth&&flight.auto===berth.id&&flight.autoMode==='dock')return order('Approaching the repair berth.','Launch after repairs to finish the crossing.');
+ if(berth&&target()===berth)return order('Repair before crossing?','Dock (F3) for repairs or select the gate with N.','KeyN','Select gate');
+ return order('Take the Drift-31 gate.','Objective (N) → Dock (F3). For repairs, select the outpost first.','F3',phase==='open'?'Take gate':'Queue jump');
+}
+function krellHelm(key){
+ if(krellFlightGuide()?.control?.action==='krellhelm:'+key)keyFlight(key.split('/')[0],{});
+}
 function krellOrders(){
+ const guide=krellFlightGuide();if(guide)return [guide.title,guide.hint];
  const s=expeditionState(),leg=s.leg,e=krellObjective();
  const orders={greyRun:{start:'Lead the scientists to the departure beacon.',challenge:'Listen to the examiners.',agents:'Engage the two examiners.',firstLane:'Take the lane to Cobalt Crossing.',pit:'Protect the transports at the ore exchange.',secondLane:'Take the Drift-31 gate lane.',blockade:'Break the cruiser blockade with Tobin.',open:'Take the Drift-31 gate.'},
  iceRun:{start:'Take the lane to Cedar Hollow.',approach:'Approach the Drift-29 gate lane.',divert:'Run for the construction lane.',rearguard:'Hold the gunboats while the scientists escape.',rally:'Rejoin the scientists in the ice.',open:'Take the Drift-29 hole.'},
@@ -868,25 +952,8 @@ function krellOrders(){
   if(s.hollowFlight.landing)return ['Follow Long Measure to Juniper Hollow.','Quill has the first berth. Dock to queue behind him.'];
  }
  if(s.cedarFlight){
-  if(s.phase==='start'&&!s.cedarFlight.laneOpen)return ['Stay with the convoy.','Kade is clearing the first relay to Cedar Hollow.'];
   if(s.phase==='approach'&&!s.cedarFlight.outbound)return ['Wait for the pump watch.','Tobin is calling Cedar Hollow on the tow frequency.'];
   if(s.phase==='divert'&&!s.cedarFlight.constructionOpen)return ['Fly to unfinished relay A8.','Tobin knows which coils still have power.'];
- }
- if(s.driftBlockade&&s.phase==='blockade'){
-  if(s.driftBlockade.cleared){
-   const held=s.driftBlockade.waiting;
-   return [held?held==='berth'?'Repair berth queued.':'Jump queued.':'Request the Drift-31 gate or a repair berth.',
-    'The outpost is clearing your flight through.'];
-  }
-  if(!s.driftBlockade.engaging)return ['Approach the gate watch.','The outpost is transmitting on the convoy channel.'];
- }
- if(s.exchangeFlight&&s.phase==='pit'){
-  if(s.exchangeFlight.escapeAge!=null)return ['Hold at Cobalt Crossing.','Wait for the exchange watch to clear the gate line.'];
-  if(!s.exchangeFlight.engaged)return ['Protect the transports at Cobalt Crossing.','Watch the inbound gate relay.'];
- }
- if(s.examinerFlight&&leg==='greyRun'){
-  if(s.phase==='start')return ['Fly on Kade’s wing.','Follow the scientists out of Greyhaven.'];
-  if(s.phase==='agents'&&s.withdraw)return ['Hold with Kade.','The surviving examiner has broken contact.'];
  }
  return [orders[leg][s.phase],['pit','fleet','blockade','agents','rearguard'].includes(s.phase)?expeditionHostiles().filter(a=>a.cloak<.95).length+' hostile contacts · keep the transports safe':e?.name||'Stay in formation'];
 }

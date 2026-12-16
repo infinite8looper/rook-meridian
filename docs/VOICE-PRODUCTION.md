@@ -1,5 +1,11 @@
 # Voice production
 
+## Olin Marr at Hearth
+
+The [arrivals counter recording](../assets/voices/d0ae8210f47aafb631bd.mp3) uses the host’s name in both the script and the catalog. Other ports still use their own roles. The old generic Bartender profile also supplied a relay operator. Do not recast unrelated speakers by changing that shared profile.
+
+The installed VoiceDesign take is the synthetic reference for later visits. To reproduce it, use `scripts/audition-voices.py --speaker 'Olin Marr' --seed 361012 --cpu` with the opening line selected in the catalog. For subsequent lines use `scripts/record-qwen.py --speaker 'Olin Marr' --installed-reference d0ae8210f47aafb631bd.mp3 --cpu` with the matching scene or exact line. Check the name, transcript and timing before installation. Rebuild the jaw track with `node scripts/sample-speech-motion.mjs` whenever the opening changes. The glance towards Kade, the glance down at the change and the pause in wiping are keyed in `hearthBarParty` to the recording clock. Review at the night desk and select Walk to the counter.
+
 ## Ward and traffic control
 
 The first three lines of the rendezvous are recorded in [Isar flight](voice-review.html?scene=isar-flight). On the first launch Ward’s greeting lasts 8.56 s, Rook’s question starts at 12 s and lasts 4.32 s, and Ward’s reply starts at 19 s and lasts 6.48 s. The encounter lasts 32 s. All three accepted transmissions are available in the pilot log. Give these lines normal priority so they do not suppress the subsequent approach traffic.

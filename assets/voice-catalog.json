@@ -46232,19 +46232,20 @@
     "scene": "traffic-control"
   },
   {
-    "key": "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
+    "key": "Olin Marr\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
     "line": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
-    "speaker": "Bartender",
+    "speaker": "Olin Marr",
     "text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
     "profile": {
       "names": [
-        "Tessa"
+        "Daniel",
+        "Google UK English Male"
       ],
-      "rate": 1.045,
-      "pitch": 0.98,
-      "id": "Bartender",
-      "slot": 4029805703,
-      "direction": "A distinctive adult English-speaking voice, higher middle register, clear articulation and measured conversational delivery."
+      "rate": 0.98,
+      "pitch": 0.92,
+      "id": "Olin Marr",
+      "slot": 69729394,
+      "direction": "Man in his late forties. Warm, low, slightly gravelly baritone, clear conversational American English. A tired bartender speaking quietly to a pilot across the counter. A hint of dry humor, followed by a sincere warning. Natural pauses between sentences."
     },
     "scene": "hearth"
   },

@@ -4,7 +4,7 @@
 // either counter and return to the same line, even after loading the game.
 const hearthMeetings={
   bar:[
-    ['Bartender','The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.'],
+    ['Olin Marr','The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.'],
     ['Elias Rook','You work the patrol desk? The hospital says I need a local address before they’ll tell me anything about my passenger.'],
     ['Kade','I work missing freight. That wristband is from the Haven shuttle. What was your passenger’s name?'],
     ['Elias Rook','Silas Lonner. We weren’t on my ship when it happened. I’d just signed over the load. He was reaching for his pen.'],
@@ -147,7 +147,7 @@ function recruitmentPage(tab,question=null){
   ui.className='hearth-meeting';
   ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
     (bar?'Arrivals bar':'Equipment bay')+'</h1><p aria-live="polite">'+esc(hearthBrief())+'</p></div><nav>'+button(bar?'Equipment':'Bar',bar?'dock:outfit':'dock:bar','smallBtn')+
-    button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+
+    button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker==='Olin Marr'?'Olin Marr · Bartender':speaker)+
     '</span><p>'+esc(line)+'</p>'+(!bar&&invited?'<strong class="hearth-inspection-readout" aria-live="polite"></strong>':'')+
     '<div class="actions">'+actions+'</div></section>';
   if(!bar&&invited)hearthInspectionReadout(r.bayView||'bench');

@@ -755,6 +755,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='clock'){clockAction(k);return}
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
+ if(a==='krellhelm'){krellHelm(k);return}
  if(a==='convoyhelm'){bellConvoyHelm(k);return}
  if(a==='minehelm'){bellMineHelm(k);return}
  if(a==='wagerhelm'){wagerHelm(k);return}
