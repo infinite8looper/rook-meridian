@@ -129,6 +129,21 @@ function buildForgeGarrison(){
   }
  }
 }
+function forgeConvoyOrders(s){
+ if(s.forgeConvoy.waiting)return ['Landing queued. Wait for Tin Kettle.','Docking follows Marta’s clearance · Esc to cancel'];
+ if(s.phase==='berth')return ['Land on Juniper Rest.','N → F3 · look for the pump up the green stairs'];
+ if(s.phase==='approach'){
+  const d=dist(flight.pos,berthFrame(laneRoutePort('Holstein')).mouth);
+  if(d<5000)return ['Hold at the landing ring.','Wait for Marta’s landing call on the freight frequency.'];
+  return ['Fly with Marta to the Juniper Rest landing ring.',(d/1000).toFixed(1)+' km · N → F2'];
+ }
+ if(s.phase==='lane'){
+  const second=s.route===1;
+  if(transit?.lane)return [second?'Ride the second lane with Marta.':'Ride the first lane to Brass Rest.',second?'The final approach is in open space.':'Watch for the second lane at the exit.'];
+  return [second?'Take the second freight lane.':'Take the first freight lane to Brass Rest.','N → F3 · lane '+(second?'2':'1')+' of 2'];
+ }
+ return ['Listen to Marta on the freight frequency.','Tin Kettle will mark the first lane.'];
+}
 function updateForgeConvoy(s){
  if(mode!=='flight')return;
  const r=s.forgeConvoy,coast=laneRoutePort('Holstein'),ring=berthFrame(coast).mouth;

@@ -285,6 +285,16 @@ The four starts below use **staged station visits**. They verify dialogue and sa
 
 The route used saved pilots between segments. These were simulated flights with the renderer disabled, including a flight-camera projection for pointer aim. They establish that the route can be flown and resumed. They do not verify the visual result or the time a first-time player would take.
 
+## The folded address and the two freight lanes
+
+[30 local review starts](http://127.0.0.1:8942/carrier-701/review-starts.html?start=offer) follow the same Shrike pilot from Brass Spire. The original rank interval was supplied. These are segmented simulation flights with saved pilots, ordinary controls and combat damage active. Test the visuals, radio timing, first-time comprehension and mobile controls separately.
+
+1. At [Hasumi’s offer](http://127.0.0.1:8942/carrier-701/review-starts.html?start=offer), accept for [the original](http://127.0.0.1:8942/carrier-701/review-starts.html?start=original) or defer, leave and come back for [Kade’s copy](http://127.0.0.1:8942/carrier-701/review-starts.html?start=copy). Turn it over. Read the Sunday tally, pocket the address and check the log. The handwritten six leads to the scales.
+2. [Join Hasumi](http://127.0.0.1:8942/carrier-701/review-starts.html?start=hasumi) with N then F4. Stay in formation through the scout’s signal. Select the opening and cross with N then F3. In [the clearing](http://127.0.0.1:8942/carrier-701/review-starts.html?start=fleet), keep Hasumi within 6 km. The test pilot broke the screen via eight fighters. Wait for the withdrawal order. [Fly for Eisenmark](http://127.0.0.1:8942/carrier-701/review-starts.html?start=recall).
+3. Take [relay 50](http://127.0.0.1:8942/carrier-701/review-starts.html?start=inbound), then dock at the receiving ring before the countdown expires. At [the Vahls’ scales](http://127.0.0.1:8942/carrier-701/review-starts.html?start=choice), both answers lead to a written reply. Reloading now returns to that reply. Check the text after accepting or withdrawing consent.
+4. Launch with Marta. Take [relay 40](http://127.0.0.1:8942/carrier-701/review-starts.html?start=outbound) to relay 46 and [wait for Salt Wren](http://127.0.0.1:8942/carrier-701/review-starts.html?start=manifest). After clearance, cross to Forge Vale. The launcher checks that the Veil passage, inbound lane and waterworks gate saves restore 0.7 s into the ride with the helm action hidden.
+5. Fly [the first lane](http://127.0.0.1:8942/carrier-701/review-starts.html?start=brassrest) and [the second lane](http://127.0.0.1:8942/carrier-701/review-starts.html?start=sheds). For the last 8.5 km, approach the [landing ring](http://127.0.0.1:8942/carrier-701/review-starts.html?start=shore) with N then F2. Listen for Marta. Dock with N then F3, climb the green stairs and meet [von Kessel at the pump](http://127.0.0.1:8942/carrier-701/review-starts.html?start=coat). The new checkpoint ends on [launch for Amber Rest](http://127.0.0.1:8942/carrier-701/review-starts.html?start=amber).
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

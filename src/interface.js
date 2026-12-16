@@ -166,6 +166,14 @@ function assignmentText(){
   if(brief)return brief;
  }
  if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
+ if(['map','scales','terrace'].includes(st?.kesselRoom)&&kesselRoom()===st.kesselRoom)return kesselTableBrief(st.kesselRoom);
+ if(st?.kessel&&p.mission.system===p.system){
+  if(st.expedition==='kesselRelief'&&p.port==='Holstein')return 'Launch from Juniper Rest. Meet von Kessel above the terraces for the flight to Amber Rest.';
+  if(st.expedition==='kesselPapers'&&p.port==='New Berlin')return 'Launch from Eisenmark and listen for Marta Seifert aboard Tin Kettle.';
+  if(st.expedition==='kesselDepart'&&p.port==='Kyoto Base')return 'Launch from Brass Spire. Join Hasumi outside the port for the crossing to Veil-13.';
+  const s=p.mission.expeditionState;
+  if(!p.port&&s?.leg===st.expedition&&(s.veilDeparture||s.veilFleet||s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy))return kesselOrders().join(' ');
+ }
  if(st?.archRoom&&archRoom()===st.archRoom)return st.archRoom==='map'?ondaTableBrief():folioRoomBrief(st.archRoom);
  if(st?.briefing==='yard'&&yardRoom()==='offer')return slateOfferBrief();
  if(st?.arch&&p.mission.system===p.system){
@@ -787,6 +795,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='serpenthelm'){serpentHelm(k);return}
+ if(a==='kesselhelm'){if(kesselHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='archhelm'){if(archHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='slatehelm'){slateHelm(k);return}
  if(a==='krellhelm'){krellHelm(k);return}

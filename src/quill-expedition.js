@@ -620,6 +620,9 @@ function snapshotExpedition(){
   s.vigilDeparture&&transit.lane&&transit.e.texasRing)){
   const {e,gate,...motion}=transit;
   s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
+ }else if((s.veilDeparture||s.veilFleet||s.eisenmarkInspection)&&s.phase==='open'&&transit&&!transit.lane&&transit.e===kesselPortal()){
+  const {e,gate,...motion}=transit;
+  s.transit={motion,kesselPassage:true,drive:pilotDriveRecord()};
  }else if(step()?.arch&&s.phase==='open'&&transit?.hole&&transit.e===archPortal()){
   const {e,gate,...motion}=transit;
   s.transit={motion,archPassage:true,drive:pilotDriveRecord()};
@@ -662,8 +665,8 @@ function resumeExpeditionLane(){
   const selected=key&&world.find(e=>(e.expeditionRole===key||e.spherePart===key)&&!(e.cloak>=.99)&&sensorVisible(e));
   focusId=selected?.id??null;
  }
- const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch)resumeFieldHelm(watch);
- const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil)resumeFieldHelm(veil);
+ const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch&&!state.transit?.kesselPassage)resumeFieldHelm(watch);
+ const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil&&!state.transit?.kesselPassage)resumeFieldHelm(veil);
  if(state?.cedarEscort&&!state.transit?.archPassage)resumeFieldHelm(state.cedarEscort);
  if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
  if(expeditionLeg()==='archDeparture'&&state?.archDeparture&&!state.transit?.archPassage)resumeFieldHelm(state.archDeparture);
@@ -683,8 +686,8 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='breakout'&&p.mission.expeditionState?.wickAssault?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='ice'&&p.mission.expeditionState?.escapeCollar?.following)maneuver('formation',expeditionShip('kade'));
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
- const passage=t.archPassage||t.yardPassage||t.krellPassage||t.driftGate;
- const e=t.archPassage?archPortal():t.yardPassage?yardPortal():passage?krellPortal():resolveEscortLane(t);
+ const passage=t.kesselPassage||t.archPassage||t.yardPassage||t.krellPassage||t.driftGate;
+ const e=t.kesselPassage?kesselPortal():t.archPassage?archPortal():t.yardPassage?yardPortal():passage?krellPortal():resolveEscortLane(t);
  if(!e)return;
  transit={...t.motion,e,gate:e.id};
  if(passage){restoreManualDrive(t.drive);flight.boost=transit.age>=transit.align;return}

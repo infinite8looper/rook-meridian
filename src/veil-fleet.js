@@ -102,10 +102,16 @@ function veilFlightCard(live){
 }
 function veilFightOrders(s){
  const r=s.veilFleet;
- if(s.phase==='open')return ['Jump alone to Eisenmark.','Hasumi and the scout have turned for home.'];
- if(r.recalled)return ['Leave the clearing and fly to the Eisenmark hole.','Hasumi will cover the approach.'];
- if(r.engaged)return ['Break the fleet screen.','8 fighters, 4 cruisers or 1 battleship · Pilot log to recall wingmates.'];
- return ['Lead the strike wing through Veil-13.','Set course for the fleet clearing. You can also form on Hasumi.'];
+ if(transit?.hole&&transit.e===kesselPortal())return ['Crossing to Eisenmark.','Hasumi and the scout have turned for home.'];
+ if(r.waiting)return ['Crossing queued. Hold for Hasumi.','Wait for the border call · Esc to cancel'];
+ if(s.phase==='open')return ['Jump alone to Eisenmark.','N → F3 · Hasumi and the scout have turned for home.'];
+ if(r.recalled)return ['Leave the clearing and fly to the Eisenmark hole.','N → F3 · Hasumi will cover the approach.'];
+ if(r.engaged){
+  if(r.recallAge!=null)return ['Screen broken. Stay with Hasumi.','Listen for the order to withdraw.'];
+  const cruisers=s.lost.filter(id=>/^line[2-5]$/.test(id)).length;
+  return ['Break the fleet screen.','Stay within 6 km of Hasumi · '+(r.screenLosses||0)+'/8 fighters, '+cruisers+'/4 cruisers or 1 battleship · Pilot log to recall wingmates.'];
+ }
+ return ['Lead the strike wing through Veil-13.','N → F2 to reach the clearing, or form on Hasumi.'];
 }
 function veilFightObjective(s){
  const r=s.veilFleet;
