@@ -174,6 +174,21 @@ Wait for the shared launch corridor. Quill leaves first. Both a full launch and 
 
 Follow Quill and let his rendezvous call finish on the surveyed route. Take the lead to the survey fix. Check that the first sign of trouble is the loss of the transport’s drive. The pilot log should only identify the gunboat once the contacts appear. The checks in `tests/long-measure-departure.test.mjs` include a cold restore, immediate and partial skips and the ambush handoff.
 
+## The Long Measure, the return to Greyhaven and Krell’s invitation
+
+| Moment | What the player needs to know | Verification |
+| --- | --- | --- |
+| Quill takes the radio → survey fix | The instruments are aboard the Long Measure. Quill needs Rook to lead. | Hold alongside until the call ends, then use Go To. A recall on the outbound run changes Objective to Quill beyond 5 km. Rejoin to get the route back. A separately selected contact stays selected. |
+| Drive failure → new heading | The first contact interferes with Quill’s drive. Even after the drive restarts the convoy is exposed. | Check the interceptors after the restart. When Pike has been lost, wait for Quill to give the departure order. Go To leads to the passage approach. |
+| Reinforcements → passage | Clearing the hole gives Quill a chance to synchronize both ships. | Dock can queue before the call ends. If you stay outside 2.3 km on the surveyed route, the second warning period expires after 25 more seconds. Inside that range the second timer holds. Come within 1 km to join. The outer route uses the ordinary crossing without that window. |
+| Jump → planetary relay | The gate request and the actual transfer are separate save states. | Continue after requesting the jump and again while crossing. Both should reach Greyhaven without another Dock. Use the planet-bound relay after Quill’s order. |
+| Concourse → reunion | The delivery pays at landing. Senet believes Quill died. | Select Go to the equipment shop. Compare the names of any missing watch pilots with the flight. Hear why Quill stayed away and what Krell told him. Check that the log follows the examiners at the door. |
+| Scientists’ escape → departure | The examiners are watching both exits. Krell offered shelter. | Hear Kade’s plan. Finish business here keeps the offer open under Speak to Tobin. Signing commits Rook. Choose the tug crews or ask Tobin to close. Return to port and launch. The ship joins Kade automatically. |
+
+**Reproduction.** A save half a second into the outer crossing restored in Greenwater without a jump. Waiting 90 seconds did nothing. The save now carries the motion and resolves the mouth in the new world. A separate failure occurred when the new cockpit button sent its label instead of F3. The test uses the actual Orders button and a cold restore to catch either failure.
+
+**Coverage.** The new review starts use the same Waylark as the race, with Greyhaven surveyed. The rehearsal supplies battle outcomes, loses Pike and chooses the tug crews. Separate tests exercise an intact escort, the other promise, the timers, interrupted flight and both routes. Verify manually flown combat, radio pacing and the readability of the header on small landscape screens.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -182,7 +197,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | --- | --- |
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Review these transitions in the rendered game. Fly the defense through the casualty report and Hearth invitation. Can a returning player identify why loyalties change and which ports remain safe? |
-| The Long Measure through Krell’s Refuge | Follow Quill’s transport from the ore loader to the shop. Check how the crew responds to escort losses. Check declined invitations. |
+| Krell’s Refuge | Fly from the examiners’ challenge through Cobalt Crossing and the Drift blockade. Verify how the crew explains each change of course and the consequences of Tobin’s choice. Continue through the visit to Krell. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
 | The Second Register | The first beacon test confirms the skipped briefing, approach, scan and handoff to the named berth. All 40 steps have a control hint. Verify the return to port, Vale’s explanation and every subsequent chapter transition in order. |
