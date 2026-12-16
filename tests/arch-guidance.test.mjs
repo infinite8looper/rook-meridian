@@ -69,3 +69,61 @@ test('the ore lift, patrol recall and formation controls follow the live objecti
  run("leader.pos=V.add(flight.pos,[2100,0,0]);updateSilverBattle(s,.1)");
  assert.ok(run("archActors('advance').includes(obj())&&brief().includes('Stay within 3 km')"));
 });
+
+test('the recorder offers the actual lift and regroup saves without nesting or charging recovery',()=>{
+ const run=archPilot(2);
+ run(`const atLift=laneRoutePort('Ryuku Base'),wing=s.silverFlight;
+  flight.pos=V.add(atLift.pos,[0,1100,0]);wing.heard.push('silverBearing','silverChart');updateSilverApproach(s,.1);
+  const lose=()=>{p.hull=0;mode='dead';deathPage()};
+  const balance=p.credits;lose()`);
+ assert.match(run('ui.innerHTML'),/Retry from Silver Spire ore lift/);
+ assert.doesNotMatch(run('ui.innerHTML'),/Recover ship|retrygallery/);
+ run(`doAction('respawn');
+   flight.pos=V.add(archPort().pos,[-14749,0,0]);updateArchFlight(.1);
+   for(const e of archActors('advance'))hurt(e,9999,9999,'pulse',false);
+   p.bots=2;p.bats=1;p.credits+=550;updateArchFlight(.1);
+   const stateNow=()=>expeditionState();resume()`);
+ assert.ok(run("stateNow().phase==='ridge'&&stateNow().galleryRecord&&stateNow().silverCheckpoint"));
+ assert.ok(run("!stateNow().galleryRecord.pilot.mission.expeditionState.silverCheckpoint"));
+ run("p.bots=0;p.bats=0;p.credits=0;doAction('retrygallery')");
+ assert.equal(run('p.credits'),0);
+ run('lose()');
+ assert.match(run('ui.innerHTML'),/Nanobots 2 · Shield batteries 1.*Retry from Cedar Spire formation.*Retry from Silver Spire ore lift/);
+ for(let i=0;i<2;i++){
+  run("doAction('retrygallery')");
+  assert.ok(run("mode==='flight'&&stateNow().phase==='ridge'&&!archActors('advance').length&&getE(flight.auto)===expeditionShip('onda')"));
+  assert.ok(run("!stateNow().sphereRecord&&p.bots===2&&p.bats===1&&p.credits===balance+550"));
+  run("resume();lose()");
+ }
+ run("doAction('respawn')");
+ assert.ok(run("mode==='flight'&&stateNow().phase==='approach'&&!stateNow().galleryRecord&&p.credits===balance"));
+});
+
+test('leaving the gallery has its own retry without the ore lift or a fee',()=>{
+ const run=archPilot(4);
+ run("updateCedarEscort(s);const funds=p.credits;p.hull=0;mode='dead';deathPage()");
+ assert.match(run('ui.innerHTML'),/Retry from gallery escape/);
+ assert.doesNotMatch(run('ui.innerHTML'),/250 cr|retrygallery|ore lift/);
+ run("doAction('respawn')");
+ assert.ok(run("mode==='flight'&&p.hull>0&&p.credits===funds&&expeditionLeg()==='archEscape'"));
+});
+
+test('the gallery marker picks an exposed generator and respects the plotted bore',()=>{
+ const run=archPilot(2);
+ // Two positions sampled at the formation break and the upper light.
+ run(`p.retreatSurvey=1;spawnLocal();enterFlight();const port=archPort();
+  flight.pos=[-42525.10,1978.75,16407.61];archPhase('siege');
+  const east=expeditionShip('feed1'),south=expeditionShip('feed3')`);
+ assert.ok(run("port.cedarRetreat&&dist(flight.pos,south.pos)<dist(flight.pos,east.pos)"));
+ assert.ok(run("galleryFeedHidden(port,south)&&!galleryFeedHidden(port,east)&&obj()===east"));
+ run("objectiveId=focusId=south.id");
+ assert.match(run("brief()"),/Rock blocks/);
+ run("tapHelm()");
+ assert.ok(run("obj()===east&&target()===east"));
+ run("tapHelm()");
+ assert.ok(run("flight.auto===east.id&&flight.autoMode==='goto'"));
+ run("doAction('archroute');keyFlight('KeyN',{})");
+ assert.ok(run("target().archRoute&&helmButton().hidden"));
+ run("doAction('archroute');flight.pos=[-38315.33,2805.35,20706.03];keyFlight('KeyN',{})");
+ assert.ok(run("archActors('feed').every(e=>!galleryFeedHidden(port,e))&&obj()===expeditionShip('feed0')"));
+});

@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Cedar Spire gallery
+
+**Review.** [Live booth and mug next to the painting](http://127.0.0.1:8942/carrier-683/review-hearth.html?start=askkade) from 888398de, details in the next entry. [Gallery pilot](http://127.0.0.1:8942/carrier-685/review-starts.html?start=gallery) from a27306f8 · c79566172fcc7388. Five pilots restored, bundle and launcher verified over HTTP. [Flight notes](CAMPAIGN-CONTINUITY.md#at-the-landing-gallery). Cleared patrol with scripted aim, reloaded, verified the newer retry restores formation with three losses, and tested both sides of the gallery. Both approaches still need a successful landing to verify the difficulty. The bore route itself completed. 281 tests passed plus 17 holosphere tests. The old queued capture failures in 49690743316 were both early windshield ink on 80dc21cf. Main already includes 95bbf356. Check the next run before reporting deployment.
+
+**Next.** Continue the flight from the gallery without skipping combat. Try upgrades available before taking Onda’s passage. Compare the east contact, manual lift above the rim, wing help and final leg to the gallery. Then Hasumi’s escape, both choices at Kade’s table and the next rank interval. Retain the art sign-off gate. Kit Avra CPU run under voice-production/dec15-kit372 was on the second take at 00:08. The first 11.04 s clip transcribed correctly with faster-whisper base. Check all six and listen before installing. Recording and transcribing alone do not verify emphasis.
+
 ## December 15 · Hearth counter and booth inspection
 
 **Jeremy’s review.** [Compare the live bar and the painting](http://127.0.0.1:8942/carrier-683/review-hearth.html) or [sit at Kade’s table](http://127.0.0.1:8942/carrier-683/review-hearth.html?start=askkade) · dfb029d98e43aed0. Select the highlighted start. At the counter choose Lamp and glass. At the booth choose Mug and hand. Hide the interface to inspect, show it to move. Firefox verified the rack lights on 682 and the revised mug on 683. 77 checks passed. [What changed and what to compare](HUMAN-ANIMATION-RESEARCH.md#counter-and-booth-material-check). This room is a sample. Keep broader rollout pending feedback. The hands do not yet hold the mug, Kade’s posture and shoulders still need work and the background is far below the painting. Keep the Senet sign-off separate.

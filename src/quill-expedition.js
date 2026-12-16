@@ -1328,7 +1328,7 @@ function retryExpeditionFlight(key,record=null){
  const point=p.mission.expeditionState[key];
  p=restoreStoryCombatPilot(record?.pilot||point);
  p.mission.expeditionState[key]=point;
- if(record)p.mission.expeditionState.sphereRecord=record;
+ if(record)p.mission.expeditionState[key==='silverCheckpoint'?'galleryRecord':'sphereRecord']=record;
  radio=null;AudioDeck.stopVoice();warp=null;stack.length=0;routeEnd=p.route;
  spawnLocal(true);enterFlight();if(key==='innerCheckpoint'||key==='outerCheckpoint'||key==='sortieCheckpoint'||key==='liftCheckpoint'||key==='ridgeCheckpoint'||key==='colonyCheckpoint'||key==='coreCheckpoint'||key==='homeCheckpoint'||key==='prisonCheckpoint'||key==='frostlineCheckpoint'||key==='tidalCheckpoint'||key==='forgeCheckpoint'||key==='amberCheckpoint'||key==='veilBattleCheckpoint'||key==='veilCheckpoint'||key==='cedarEscapeCheckpoint'||key==='silverCheckpoint'||key==='hollowCheckpoint'||key==='fieldCheckpoint'||key==='verdantCheckpoint'||key==='serpentCheckpoint'||key==='heartwaterCheckpoint')resumeExpeditionLane();selectExpedition();save();
 }

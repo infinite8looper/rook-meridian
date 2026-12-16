@@ -398,6 +398,15 @@ function buildArchFlight(){
  }else if(leg==='archReturn'){archActor('kade','Nami Kade',6,V.add(origin,[110,60,130]),720);archWing('rescue',3,origin,false)}
  return archObjective();
 }
+function galleryFeedHidden(port,feed){
+ if(!port?.cedarRetreat||!feed?.cedarGenerator)return false;
+ const delta=V.sub(feed.pos,flight.pos),limit=V.len(delta)-feed.r;
+ return limit>0&&!!berthSurface(port,flight.pos,V.unit(delta),limit);
+}
+function galleryFeedTarget(port){
+ const feeds=archActors('feed').sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos));
+ return feeds.find(feed=>!galleryFeedHidden(port,feed))||feeds[0];
+}
 function archObjective(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
  if(s.cedarEscort)return cedarEscortObjective(s);
@@ -414,7 +423,7 @@ function archObjective(){
   if(phase==='ridge'&&s.silverFlight?.battle)return expeditionShip('onda')||archPort();
   if(phase==='ridge')return expeditionMark('Cedar Spire approach',V.add(archSites().gallery,[-900,220,-1040]));
   if(phase==='siege'&&s.boreLeg!=null)return archRouteFix(s.boreLeg);
-  if(phase==='siege')return archActors('feed').sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0]||archPort();
+  if(phase==='siege')return galleryFeedTarget(archPort())||archPort();
   return archPort();
  }
  if(leg==='archEscape')return phase==='start'?expeditionMark('Far side rendezvous',archSites().breakout):archActors('hunters')[0]||expeditionShip('hasumi');
@@ -473,7 +482,12 @@ function archOrders(){
  if(s.boreLeg!=null)return ['Fly the lower service bore.',archRouteFix(s.boreLeg).name+' · return to the generators above the shaft'];
  let hint='Stay on the wing frequency.';
  if(phase==='patrol'||['contact','rescue'].includes(phase))hint=expeditionHostiles().length+' interceptors remaining';
- if(phase==='siege')hint=archActors('feed').length+' live generators · open approach or lower service bore';
+ if(phase==='siege'){
+  const n=archActors('feed').length;
+  const title=n===4?orders[s.leg][phase]:n===1?'Destroy the last shield generator.':'Destroy the remaining shield generators.';
+  if(galleryFeedHidden(archPort(),obj()))return [title,'Rock blocks the marker. Press N to check for a clear target or climb above the rim.'];
+  return [title,n+(n===1?' live generator':' live generators')+' · keep moving above the rim or plot the lower service bore'];
+ }
  if(phase==='berth')hint='Select the berth and request docking clearance.';
  return [orders[s.leg][phase],hint];
 }

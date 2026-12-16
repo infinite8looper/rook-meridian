@@ -659,7 +659,25 @@ function recorderPage(){
 function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',letterLog()+longhandLog()+ternLog()+couplingLog()+driftWatchLog()+registerLog()+worksLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+freightStatement()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+ivoryLog()+clockLog()+chalkLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(p.recruitment?'No ship assigned':ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(p.recruitment?'After Haven Seven':d?.title||'Independent flight')+'</h3><p>'+esc(p.recruitment?hearthBrief():d?assignmentText():independentBrief()||'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
+function spireLossPage(s){
+ if(!s)return false;
+ const entry=s.silverCheckpoint||s.cedarEscapeCheckpoint||s.heartwaterCheckpoint||s.serpentCheckpoint;
+ if(!entry)return false;
+ const place=s.silverCheckpoint?'Silver Spire ore lift':s.cedarEscapeCheckpoint?'gallery escape':
+  s.heartwaterCheckpoint?(entry.mission.expeditionState.phase==='watch'?'yard roll call':'old freight hole'):'Slate Landing launch';
+ const regroup=s.silverCheckpoint&&s.leg==='archAttack'&&s.galleryRecord?.pilot;
+ const card=(pilot,title,action,primary)=>'<article class="leftcard"><h2>'+title+'</h2>'+
+  conditionMeter('Hull',pilot.hull,maxHull())+conditionMeter('Shield',pilot.shield,maxShield())+
+  '<p>Nanobots '+pilot.bots+' · Shield batteries '+pilot.bats+'</p>'+
+  button('Retry from '+title,action,primary?'act primary':'act')+'</article>';
+ page='loss';
+ shell('Flight recorder','Ship lost · restore a flight recording',
+  '<p>Retry restores your ship, cargo, credits and wing to the saved point at no charge.</p>'+
+  (regroup?card(regroup,'Cedar Spire formation','retrygallery',true):'')+card(entry,place,'respawn',!regroup));
+ return true;
+}
 function deathPage(){
+ if(spireLossPage(p.mission?.expeditionState))return;
  if(p.mission?.passage?.depotLoss&&passageWatch()){depotRecorderPage(p.mission.passage.depotLoss);return}
  const deck=lairDeckRecord();
  if(deck)return lairRecoveryPage(deck);
@@ -1005,7 +1023,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='clearhold'){sellRecoveryLot(k);return}
  if(a==='commission'){showCommissionBrief(Number(k));return}
  if(a==='lairdeck'){restartLairRaid(true);return}
- if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
+ if(a==='retryashbypod'){retryAshbyRecovery();return}if(a==='retrysphere'){retrySphereProgress();return}if(a==='retrygallery'){retryGalleryFlight();return}if(a==='respawn'){respawn();return}if(a==='refreshjobs'){inspectedPosting=0;boardSeed++;if(p.dispatchRevision||p.arrivalStandings){p.dispatchRefresh=(p.dispatchRefresh||0)+1;save()}stationPage('dispatch');return}if(a==='job'){const offer=jobs()[+k];if(offer)startMission('job',0,offer);return}if(a==='abandon'){if(abandonContract())stationPage('dispatch');return}
  if(a==='charterstory'||a==='acceptstory'){const d=allStory()[p.chapter];if(!d||waitingForQuill()||waitingForHollis()||waitingForHasumi()||waitingForOnda())return;if(a==='charterstory'&&!d.steps[0]?.briefing&&!returningToOnda()){p.system=d.system;p.port=null;p.loc=null;if(!p.visited.includes(d.system))p.visited.push(d.system);spawnLocal()}startMission('story',p.chapter);return}
  if(a==='transfer'){if(canCharterToMission())arrive(p.mission.system);return}
 

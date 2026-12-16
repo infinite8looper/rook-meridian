@@ -41,6 +41,11 @@ function archHelmControl(){
   if(s.phase==='refuge'&&!r.inside&&e===laneRoutePort('Ryuku Base'))return command('F2','Approach ore lift');
   if(s.phase==='approach'&&e===archPort())return command('F2','Fly to Cedar Spire');
   if(e===expeditionShip('onda')&&(s.phase==='ridge'||s.phase==='patrol'&&r.battle?.warning))return command('F4','Join Onda');
+  if(s.phase==='siege'&&s.boreLeg==null&&e.cedarGenerator){
+   if(galleryFeedHidden(archPort(),e))return {label:'Check clear targets',action:'archhelm:KeyN/'+s.leg+'/'+s.phase+'/'+e.id};
+   if(target()!==e)return command('KeyN','Select generator');
+   if(dist(flight.pos,e.pos)>gun().range)return command('F2','Approach generator');
+  }
   if(s.phase==='berth'&&e===archPort())return command('F3','Dock at gallery');
  }
  if(!s.cedarEscort)return;

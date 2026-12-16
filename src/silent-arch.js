@@ -345,6 +345,20 @@ function clearSilverRecall(r){
  r.calls=r.calls.filter(k=>!silverRecallCalls.includes(k));r.heard=r.heard.filter(k=>!silverRecallCalls.includes(k));
  if(radio?.orderBook===r&&silverRecallCalls.includes(radio.flightOrder)){AudioDeck.stopVoice();radio=null}
 }
+// Save the regroup before committing to either gallery approach. Keep the
+// lift as a separate choice in case the pilot needs the earlier reserves.
+function recordGalleryFlight(s){
+ save();
+ if(!s.silverCheckpoint||mode!=='flight'||p.hull<=0||s.galleryRecord)return;
+ const pilot=JSON.parse(JSON.stringify(p,(k,v)=>k==='silverCheckpoint'||k==='galleryRecord'?undefined:v));
+ s.galleryRecord={pilot};
+ save();
+}
+function retryGalleryFlight(){
+ const s=p.mission?.expeditionState;
+ if(mode!=='dead'||!s?.silverCheckpoint||!s.galleryRecord||s.leg!=='archAttack')return;
+ retryExpeditionFlight('silverCheckpoint',s.galleryRecord);
+}
 function updateSilverBattle(s,dt){
  const r=s.silverFlight,b=r.battle,onda=expeditionShip('onda'),site=archSites().gallery;
  if(s.phase==='patrol'){
@@ -353,7 +367,7 @@ function updateSilverBattle(s,dt){
    for(const role of ['onda','first0','relief0']){
     const pilot=expeditionShip(role);if(pilot)pilot.health=Math.max(pilot.health,pilot.maxHealth*.75);
    }
-   queueFlightOrders(r,'resume');archPhase('ridge');if(onda)maneuver('formation',onda);reportSilverLosses(s);save();return true;
+   queueFlightOrders(r,'resume');archPhase('ridge');if(onda)maneuver('formation',onda);reportSilverLosses(s);recordGalleryFlight(s);return true;
   }
   if(!onda)return true;
   const gap=dist(flight.pos,onda.pos),fort=dist(flight.pos,site);

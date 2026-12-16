@@ -163,3 +163,16 @@ for(const decision of ['lend','copy']){
   assert.ok(run("p.notebook[ondaBookKey].ondaChart.length===2"));
  });
 }
+
+for(const [leg,start,place] of [[1,'updateSerpentFlight(s)','Slate Landing launch'],
+ [2,'updateHeartwaterRaid(s,.1)','old freight hole'],
+ [2,"s.heartwaterFlight.heard.push('veilGuns');updateHeartwaterRaid(s,.1)",'yard roll call']]){
+ test('the loss page names the free retry at '+place,()=>{
+  const run=yardPilot(leg);
+  run(start+";const funds=p.credits;p.hull=0;mode='dead';deathPage()");
+  assert.match(run('ui.innerHTML'),new RegExp('Retry from '+place));
+  assert.doesNotMatch(run('ui.innerHTML'),/250 cr|retrygallery/);
+  run("doAction('respawn')");
+  assert.ok(run("mode==='flight'&&p.hull>0&&p.credits===funds"));
+ });
+}
