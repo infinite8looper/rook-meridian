@@ -125,13 +125,14 @@ function openWarningRoom(){
   const boardWork=bar&&i===lines.length-1&&m.willardRevision>=4;
   const bench=moon&&canDiscussBench(lines[i]);
   const report=moon&&lines[i]===witnessReport.answer&&!p.rellStatement;
+  const privateNote=report&&p.rellCopy?'<p>Signing sends Kade the account above. Permit '+esc(p.rellCopy)+' stays on your ship either way.</p>':'';
   const next=decision&&i===lines.length-1?(m.canteenPhase==='accepted'?'Meet Kade in orbit':m.canteenPhase==='decline'?'Return to the canteen':'Review the escort contract'):i<lines.length-1?'Continue':moon?'Take the convoy assignment':bar?'Plot the rendezvous':'Go to the arrivals bar';
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(moon?DisplayNames.text('California Minor'):'Hearth spaceport')+'</span><h1>'+(moon?'Terraforming station':bar?'Arrivals bar':'Landing apron')+
     '</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+
     (decision&&!offer&&lines[i][2]?canteenNewsScreen():'')+
     (offer?'<section class="hearth-dialogue"><span class="eyebrow">Concord Security · Escort contract</span><h2>Research convoy</h2><p>Escort two transports carrying the recovered artifacts from the border gate to Pale Reach Research Station.</p><p><b>High risk</b> · Intelligence expects an attack on the convoy.</p><p><b>3,000 credits</b> payable on delivery at Pale Reach.</p><div class="actions">'+button('Accept','warning:accept','act primary')+button('Decline','warning:decline','act')+'</div></section>':
     '<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(DisplayNames.text(line))+'</p>'+
-    (report?'<aside class="rell-record"><b>PERSONAL RECEIVER · N. KADE</b> '+esc(rellAccount())+'</aside>':'')+
+    (report?'<aside class="rell-record"><b>PERSONAL RECEIVER · N. KADE</b> '+esc(rellAccount())+privateNote+'</aside>':'')+
     '<div class="actions">'+button(report?'Sign the account':bench?'Tell Kade the count only':next,bench?'warning:count':'warning:next','act primary')+
     (bench?button('Leave the bench out of it','warning:private','act'):'')+
     (report?button('Keep my copy aboard','warning:withhold','act'):'')+
@@ -328,6 +329,38 @@ function copperJourney(){
  const m=p?.mission,st=step();
  return m?.willardRevision>=4&&(st?.kind==='witness'||st?.willardMeeting==='moon')?m:null;
 }
+// Only the two travel legs have a route button. The receiver owns the
+// encounter itself, including the decision whether to share the permit.
+function copperTravelTarget(){
+ if(p?.slot!=='classic'||!p.copperSurvey||p.port||mode!=='flight'||!copperJourney())return;
+ const st=step(),e=obj();
+ if(!e||e.dead)return;
+ if(st.kind==='witness'&&p.system==='New York'&&e.destination==='California')return e;
+ if(st.willardMeeting==='moon'&&p.system===st.system&&e.name===st.targetName)return e;
+}
+function copperHelmControl(){
+ const e=copperTravelTarget();
+ if(!e||flight.sequence||transit||warp||flight.dockingWait||flight.gateQueued||
+    flight.localCourse?.nextLane||flight.auto===e.id&&flight.autoMode==='dock')return;
+ const name=e.destination?'Sunward gate':'Copper Reach';
+ const control=(key,label)=>({key,label,action:['copperhelm:'+key,p.system,p.mission.step,e.id].join('/')});
+ if(dist(flight.pos,navigationPoint(e))>2400){
+  if(flight.auto!==e.id&&!flight.localCourse&&chartContactVisible(e))return control('course','Plot course to '+name);
+  return;
+ }
+ return target()!==e?control('KeyN','Select '+name):control('F3','Dock at '+name);
+}
+function copperTravelOrders(e){
+ const gate=!!e.destination,name=gate?'the Sunward gate':'Copper Reach';
+ const goal=gate?'Kade left Hearth. Follow her to Copper Reach.':'Meet Kade at the terraformers’ canteen on Copper Reach.';
+ if(gate&&transit&&!transit.lane)return [goal,'Crossing the Sunward gate · Listen for a hail on the far side.'];
+ if(flight.auto===e.id&&flight.autoMode==='dock')return [goal,'Approaching '+name+' · Docking control engaged'];
+ if(flight.localCourse?.destination===e.id&&(flight.localCourse.nextLane||transit?.lane))
+   return [goal,'Following the trade lanes to '+name+' · Esc cancels the course'];
+ const control=copperHelmControl();
+ return [goal,control?.key==='course'?control.label+' or use Objective (N) → Dock (F3).':'Objective (N) → Dock (F3) at '+name+'.'];
+}
+
 function copperComms(m){
  const s=m.copperComms??={heard:[],queue:[]};
  const answer=m.copperOnContract?['move','docket','hold']:['move','apron','private'];

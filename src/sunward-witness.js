@@ -150,6 +150,9 @@ function moveWitness(e,dt){
 }
 function witnessLoss(e,playerCredit){
   if(!e.witnessRole||!witnessAssignment())return false;
+  // The lighter is already excluded from witnessShip by the time the
+  // last radio call finishes. Release only a course tied to this hull.
+  if(e.witnessRole==='lighter'&&flight.auto===e.id)manualFlight(false);
   if(e.witnessRole==='lighter'&&playerCredit){
     delete witnessAssignment().witness;
     world=world.filter(q=>!q.witnessRole);bolts=bolts.filter(b=>!b.witnessVolley);
@@ -323,9 +326,15 @@ function witnessOrders(){
  const s=p.mission.witness;
  if(!s?.surveyed)return ['Answer the lighter near the Meridian gate.',s?.started?
    'Monitor the civilian and naval channels.':'Approach Milo Rell within 1.6 km.'];
+ if(s.ending==='silence')return ['Milo’s lighter is gone.',s.link?.private?
+   'Private permit copy aboard · Listen for the final transmission.':'Listen for the final transmission.'];
+ if(s.ending==='saved')return ['Milo’s lighter survived.',s.link?.filed?
+   'Permit witnessed · No passenger names sent':'Stay on the channel for Milo’s reply.'];
  const title='Follow Milo Rell past the gate.';
  if(!s.started)return [title,'Listen for the lighter’s hail.'];
  const link=s.link;
+ if(s.heard>=7)return ['The patrol has orders to fire.',link?.private?
+   'Your copy is private. Traffic cannot recall the patrol.':'The relay window has closed. Monitor the patrol.'];
  if(link?.filed)return [title,'Permit witnessed · No passenger names sent'];
  if(link?.private)return [title,'Private copy kept · Traffic has no record'];
  if(!rellLinkOpen(s))return [title,'Monitor the civilian and naval channels.'];

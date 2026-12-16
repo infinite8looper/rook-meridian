@@ -74,6 +74,16 @@ Follow the camera lead pilot in the [38 temporary starts](http://127.0.0.1:8942/
 
 The same launch save took 351.90 simulation seconds using Objective and Dock and 223.05 using known lanes, in 50 ms steps up to the final landing sequence. Manual flight, the choice of witness and which receipt to file remain with the pilot. Repeat on desktop and phone with live graphics and radio. Check the perceived wait on each leg and whether an unfamiliar pilot finds the gate request.
 
+### Milo’s hail and Kade’s receiver
+
+Continue [at Hearth](http://127.0.0.1:8942/carrier-771/review-ashby.html?start=milogate) with the paid Waylark. Plot a course to the Sunward gate. At the end of the lane use the selected target to dock. The onward route appears again after the encounter. An old control from the previous leg cannot make a decision for the pilot.
+
+* [Hail](http://127.0.0.1:8942/carrier-771/review-ashby.html?start=milohail) · Fly alongside Milo. Stay within 230 m for six seconds. The permit is copied before the patrol arrives. A copy alone does not summon traffic control.
+* [Open channel](http://127.0.0.1:8942/carrier-771/review-ashby.html?start=plea) · Nine seconds remained on this pilot’s clock both before and after restoring. Relay the permit to recall Shear flight, or retain it privately. Letting the window expire also leaves the patrol free to act.
+* [Traffic receipt](http://127.0.0.1:8942/carrier-771/review-ashby.html?start=canteenlive) · Control witnessed SR–539. Rook tells Kade the pilot got away and warns against naming him. [Private copy](http://127.0.0.1:8942/carrier-771/review-ashby.html?start=canteenloss) · In this run the lighter was destroyed. The lost ship used to stay on the helm in formation and orders continued to say to follow it. The loss now releases that course immediately. The receiver displays what the signature will cover. The private permit stays aboard.
+
+Fixed-step flight simulation, no rendering or sound. Direct flight from Hearth to the crossing took 173.65 s. Using the travel controls and restoring at 45 s took 92.95 s. Onward from the receipt and private outcomes to the landing sequence took 71 and 74.5 s respectively with the same restore point in elapsed time. Actions were dispatched by the test pilot as they became available. This does not measure how long it takes a person to find the controls. Check on desktop and landscape phone. Check the second Ashby lead on its own saved run.
+
 ## Research convoy and return to Copper Reach
 
 | Moment | What Rook knows | Action and recovery |
