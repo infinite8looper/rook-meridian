@@ -2668,7 +2668,7 @@ Object.assign(VoiceBank.clips,{
   "Lane control\nEntry corridor confirmed. Landing control has your approach.": "assets/voices/6fe8635a04efdf8e793b.mp3",
   "Lane control\nDocking clearance granted. Proceed to the marked berth.": "assets/voices/c69bcaf5b4e6d9415c84.mp3",
   "Lane control\nTrade lane disrupted. Emergency release. You have the controls.": "assets/voices/89ae216fe6aaa2091a1b.mp3",
-  "Bartender\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": "assets/voices/22f3e4e625d237deca44.mp3",
+  "Olin Marr\nThe woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.": "assets/voices/d0ae8210f47aafb631bd.mp3",
   "Elias Rook\nYou work the patrol desk? The hospital says I need a local address before they\u2019ll tell me anything about my passenger.": "assets/voices/7e8d96a9782105f04f5a.mp3",
   "Kade\nI work missing freight. That wristband is from the Haven shuttle. What was your passenger\u2019s name?": "assets/voices/5d3aed4db40e932fd81a.mp3",
   "Elias Rook\nSilas Lonner. We weren\u2019t on my ship when it happened. I\u2019d just signed over the load. He was reaching for his pen.": "assets/voices/aaf153646e8fa0a109f8.mp3",

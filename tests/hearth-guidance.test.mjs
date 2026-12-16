@@ -180,3 +180,26 @@ test('Orders carries a new pilot from Hearth to the first convoy formation, with
  assert.match(run("taps.join('|')"),/^Select Ellis Ward.*Go To Ward\|Join Ward’s formation.*Dock with convoy lane.*Join USV Alder$/);
  assert.equal(run("p.mission?.convoy?.phase"),'ride');
 });
+
+test('the arrivals host uses his own recording and gestures on its clock',()=>{
+ const run=open(new Map());
+ skip(run);
+ run(`doAction('hearth:next');
+ const [host,greeting]=hearthMeetings.bar[0],marrKey=VoiceBank.key(greeting,host);
+ const hostAt=time=>hearthBarParty('counter',5,host,greeting,time,5).cast.find(a=>a.role==='bartender');`);
+ assert.match(screen(run),/Olin Marr · Bartender/);
+ assert.equal(run('hearthBarVisit.speaker'),'Olin Marr');
+ assert.equal(run("VoiceBank.profile(host).id"),'Olin Marr');
+ assert.ok(run("VoiceBank.clips[marrKey]&&!VoiceBank.clips[VoiceBank.key(greeting,'Bartender')]"));
+ assert.ok(run('hearthSpeech[marrKey].seconds>9.6&&hostAt(.38).jaw>0&&hostAt(2.2).jaw===0&&hostAt(11).jaw===0'));
+ assert.ok(run('hostAt(.9).lookFrom[2]>20&&hostAt(3.35).lookFrom[1]<1.12&&hostAt(3.35).lookTravel===0&&hostAt(6).lookTravel===1'));
+ assert.ok(run(`['sleeve','forearm'].every(part=>[-1,1].every(side=>{
+   const m=Landmarks.hearthSleeve(part,'bartender',side);
+   if(!m.p.every(Number.isFinite)||!m.n.every(Number.isFinite)||m.p.length!==m.n.length)return false;
+   for(let i=0;i<m.p.length/3;i+=3){
+    const mapped=[0,1,2].filter(j=>m.uv[2*(i+j)]!=null);
+    if(mapped.length!==0&&mapped.length!==3)return false;
+   }
+   return true;
+ }))`));
+});

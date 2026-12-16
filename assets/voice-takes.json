@@ -2269,16 +2269,6 @@
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
-  "22f3e4e625d237deca44.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 586409190,
-    "speaker": "Bartender",
-    "text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
-    "reference_sha256": "fe02be47bfeae6e33431141d7d35c8e5f9eb08186cccccffd9155d32d2e23aac",
-    "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
-  },
   "bc01e02e7631286d31c3.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -35692,5 +35682,15 @@
     "reference_sha256": "2d831845df5ce1f00e78837a31c17fb46b7bc29eba9755f1ba8be75b195f82b1",
     "reference_text": "No pod lights on the bridge section. Sweeping aft now.",
     "device": "cpu"
+  },
+  "d0ae8210f47aafb631bd.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 361012,
+    "device": "cpu",
+    "speaker": "Olin Marr",
+    "direction": "Man in his late forties. Warm, low, slightly gravelly baritone, clear conversational American English. A tired bartender speaking quietly to a pilot across the counter. A hint of dry humor, followed by a sincere warning. Natural pauses between sentences.",
+    "text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it."
   }
 }

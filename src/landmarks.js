@@ -7290,6 +7290,11 @@
     const hem=pilot?.86:doctor?.79:.81,rows=[[hem,.151,.106,-.005],[hem+.025,.169,.116,-.005],
       [.895,.171,.117],[.962,.164,.112],[1.02,.155,.109],[1.10,.162,.112,.004],
       [1.19,.179,.119,.009],[1.27,.201,.119,.004],[1.317,.195,.092],[1.344,.164,.081],[1.379,.075,.058]];
+    if(role==='bartender'){
+      rows.splice(2,rows.length-2,[.895,.174,.125],[.962,.170,.124,.006],[1.02,.165,.126,.011],
+        [1.10,.176,.127,.012],[1.19,.192,.134,.013],[1.25,.199,.131,.011],
+        [1.297,.203,.115,.004],[1.329,.192,.092],[1.347,.152,.079],[1.365,.106,.073],[1.379,.075,.063]);
+    }
     deckContour(m,[0,0,0],rows,base,40,true);
     const uv=(x,y,z,c)=>{
       const front=c[2]>=0,angle=Math.atan2(x,Math.abs(z));
@@ -7424,6 +7429,17 @@
         box(m,[.014*(y-low),y,.121],[.009,.003,.007],'#a79472');
       }
       box(m,[.013,1.115,.131],[.016,.034,.009],'#a79472');
+    }else if(role==='bartender'){
+      // Turned shirt collar and folded points. The fastenings are already
+      // woven into the waistcoat atlas, offset from its centre seam.
+      const collar=m.p.length;
+      deckContour(m,[0,0,0],[[1.342,.092,.079],[1.362,.085,.074],[1.377,.079,.07],[1.38,.076,.066]],'#b29782',42);
+      mapSurfaceTriangles(m,collar,m.p.length,(x,y,z)=>atlasQuarter(2,.746+.057*x/.1,.23+(y-1.346)*3.2));
+      for(const side of [-1,1]){
+        const edge=m.p.length;
+        havenPlate(m,[[side*.025,1.361,.087],[side*.078,1.375,.04],breast(side*.064,1.321,.006),breast(side*.047,1.335,.008)],[0,0,-.006],'#98867b');
+        mapSurfaceTriangles(m,edge,m.p.length,(x,y,z)=>atlasQuarter(2,.806+.82*(Math.abs(x)-.02),.248+(1.39-y)*2.1));
+      }
     }else for(const y of [.878,.958,1.045,1.138,1.223])
       tube(m,[.004,y,.12],[.004,y,.131],.008,.008,'#969b85',10);
     return m;
@@ -7443,7 +7459,55 @@
     mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(1,.857+.020*Math.atan2(x*side,z)/Math.PI,.329-.57*y));
     m.hand=mesh();return m;
   }
+  // Olin works with the sleeves of his shirt turned back. The upper cap
+  // rolls inward over the armhole. Keep the wrist narrow where it leaves
+  // the double fold, so a palm can lie flat without exposing a disk.
+  function marrSleeve(part,side){
+    const m=mesh(),upper=part==='sleeve';
+    m.hand=mesh();m.shoulderSleeve=upper;
+    const rows=upper?[
+      [-.335,.016,.017],[-.322,.042,.041],[-.294,.059,.057],[-.273,.067,.063],
+      [-.255,.061,.056],[-.248,.057,.054],[-.234,.065,.064],[-.22,.059,.060],
+      [-.184,.064,.063],[-.127,.071,.069],[-.083,.079,.077],[-.04,.081,.080],
+      [-.005,.078,.076],[.012,.067,.066],[.024,.051,.052],[.031,.031,.033],[.034,.006,.007]
+    ]:[
+      [-.249,.024,.020],[-.231,.029,.023],[-.203,.031,.027],[-.196,.033,.029],
+      [-.194,.043,.040],[-.188,.046,.042],[-.155,.050,.047],[-.150,.052,.048],
+      [-.144,.051,.046],[-.141,.044,.041],[-.125,.055,.049],[-.113,.053,.047],
+      [-.10,.059,.053],[-.084,.056,.050],[-.062,.061,.054],[-.032,.061,.054],
+      [-.008,.054,.050],[.019,.042,.040],[.031,.014,.014]
+    ];
+    deckContour(m,[0,0,0],rows,'#99867a',36,true);
+    for(let i=0;i<m.p.length;i+=3){
+      const y=m.p[i+1];
+      if(upper){
+        const t=clamp((y+.084)/.118,0,1);
+        m.p[i]-=side*.046*smoothStep(t);
+        const [nx,ny,nz]=m.n.slice(i,i+3);
+        const normal=unit([nx,ny+nx*side*.046*6*t*(1-t)/.118,nz]);
+        m.n[i]=normal[0];m.n[i+1]=normal[1];m.n[i+2]=normal[2];
+      }
+      m.e[i/3]=0;
+    }
+    mapSurfaceTriangles(m,0,m.p.length,(x,y,z,c)=>{
+      if(!upper&&c[1]<-.196)return null;
+      const t=upper?clamp((.034-y)/.35,0,1):clamp((.031-y)/.226,0,1);
+      const v=upper?.145+.38*t:.525+.251*t;
+      const center=upper?.772+.066*t:.838+.024*t;
+      return atlasQuarter(2,center+.044*Math.sin(Math.atan2(x*side,Math.abs(z))),v);
+    });
+    // Keep the UV seam on one whole ring. Mixing untextured triangles
+    // with textured neighbours on a sloping cuff exposed sawtooth edges.
+    if(!upper)for(let i=0;i<m.p.length;i+=9){
+      if(m.uv[2*i/3]!=null)continue;
+      for(let j=i;j<i+9;j+=3){
+        m.c[j]=.59;m.c[j+1]=.396;m.c[j+2]=.32;
+      }
+    }
+    return m;
+  }
   function hearthSleeve(part,role,side){
+    if(role==='bartender')return marrSleeve(part,side);
     if(role==='senet')return buildFieldSleeve(part,side,{mesh,tube,deckContour,fitCrewGarment,restingCrewHand});
     if(role==='tobin'&&part==='forearm')return shipwrightForearm(side);
     const jacket=role==='rook'||role==='kez'||role==='kade'?0:2,source=deckLimb(part,false,side);

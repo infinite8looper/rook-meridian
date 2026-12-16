@@ -9,7 +9,25 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  const metals=new Set([brass,iron,'#957448','#85683c','#817f70','#a9a69a','#7c8176','#89928a','#9e9381']);
  const glassColors=new Set(['#4a6749','#765239','#638182','#7d794f']);
  const finish=tone=>metals.has(tone)?-4:glassColors.has(tone)?-5:0;
- const board=(p,size,swatch=0)=>panel(m,p,size,[wood,hide,brass,glaze][swatch],swatch);
+ const board=(p,size,swatch=0)=>{
+   const tone=[wood,hide,brass,glaze][swatch];
+   if(swatch)return panel(m,p,size,tone,swatch);
+   // Cut the long boards into planks and run the grain down the long edge.
+   // A full tile covers about 1.6 metres, including on the narrow fascias.
+   const axis=size[0]>size[2]?0:2,count=Math.ceil(size[axis]/1.85);
+   for(let i=0;i<count;i++){
+     const at=p.slice(),dims=size.slice(),step=size[axis]/count;
+     at[axis]+=(i+.5-count*.5)*step;dims[axis]=step;
+     const start=m.p.length;box(m,at,dims,tone);
+     mapSurfaceTriangles(m,start,m.p.length,(x,y,z,c)=>{
+       const d=[x,y,z],ratio=c.map((v,k)=>Math.abs(v-at[k])/dims[k]);
+       const face=ratio.indexOf(Math.max(...ratio)),a=face===axis?2-axis:axis,b=3-face-a;
+       const grain=.94/Math.max(1.55,dims[a]),cross=.94/Math.max(1.45,dims[b]);
+       const offset=Math.sin(at[0]*7+at[2]*15+at[1]*21)*(.47-dims[b]*cross*.5);
+       return atlasQuarter(0,.5+grain*(d[a]-at[a]),.5+offset-cross*(d[b]-at[b]));
+     });
+   }
+ };
  const rod=(a,b,r,tone=brass,n=12)=>tube(m,a,b,r,r,tone,n,finish(tone));
  const profile=(x,z,rows,color,n=24,em=finish(color))=>{
    const rings=rows.map(([y,r])=>Array.from({length:n},(_,i)=>{
@@ -21,11 +39,32 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  };
  function bottle(x,y,z,h,r,i){
    const glass=['#4a6749','#765239','#638182','#7d794f'][i%4];
-   const bulb=i%3===1?.51:.64;
-   profile(x,z,[[y,r*.81],[y+.012,r],[y+h*bulb,r],[y+h*.78,r*.53],[y+h*.81,r*.35],[y+h*.94,r*.34],[y+h*.95,r*.40],[y+h,r*.40]],glass,16);
-   tube(m,[x,y+h*.23,z],[x,y+h*.49,z],r*1.023,r*1.023,i%2?'#c2b499':'#967b57',16);
-   tube(m,[x,y+h*.85,z],[x,y+h*.91,z],r*.36,r*.36,i%2?'#c2b499':'#8e5c43',16);
-   tube(m,[x,y+h*.98,z],[x,y+h+.012,z],r*.405,r*.405,i%2?brass:iron,12);
+   const bulb=[.59,.52,.64,.55][i],neck=[.32,.39,.28,.44][i],n=28;
+   const start=m.p.length;
+   profile(x,z,[[0,.80],[.017,.94],[.046,1],[bulb,1],[bulb+.045,.965],[.747,neck+.15],
+     [.79,neck+.025],[.817,neck],[.937,neck],[.949,neck+.07],[.99,neck+.07],[1,neck]]
+     .map(([v,w])=>[y+h*v,r*w]),glass,n);
+   // Preserve the changes in slope but smooth the glass around its axis.
+   for(let j=start;j<m.p.length;j+=3){
+     const radial=Math.hypot(m.n[j],m.n[j+2]);
+     if(radial<.01)continue;
+     const az=Math.atan2(m.p[j+2]-z,m.p[j]-x);
+     m.n[j]=radial*Math.cos(az);m.n[j+2]=radial*Math.sin(az);
+   }
+   const paper=i%2?'#ceba93':'#9d794d',ink=['#343b3c','#793924','#35433d','#534239'][i];
+   const band=(lo,hi,w,tone)=>tube(m,[x,y+h*lo,z],[x,y+h*hi,z],r*w,r*w,tone,n,finish(tone));
+   band(.18,.49,1.017,paper);band(.19,.213,1.023,ink);band(.459,.478,1.023,ink);
+   band(.84,.922,neck+.016,ink);band(.862,.878,neck+.023,brass);
+   band(.985,1.028,neck+.048,i%2?brass:iron);
+   const seal=[x+1.019*r,y+.34*h,z];
+   for(const side of [-1,1])for(let j=0;j<3;j++){
+     const z0=z+side*r*.41,z1=z+side*r*(j===1?.73:.61);
+     const edge=q=>[x+Math.sqrt((r*1.024)**2-(q-z)**2),y+.34*h+.011*(j-1),q];
+     rod(edge(z0),edge(z1),.0018,ink,5);
+   }
+   rod(seal,add(seal,[.002,0,0]),r*.32,ink,14);
+   rod(add(seal,[.002,0,0]),add(seal,[.003,0,0]),r*.19,brass,4+i);
+   band(.125,.145,1.009,ink);
  }
  function mug(x,y,z,tone='#7c8176'){
    // Rolled steel lip, inset liquid and a worn foot ring.
@@ -172,15 +211,20 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    rod([counterX+.008,1.44,z],[counterX+.008,1.35,z],.017);
    rod([counterX-.067,1.46,z],[counterX-.11,1.63,z],.018,i%2?wood:iron);
  }
- const ledges=[1.13,1.83,2.5],bottleTints=[0,1,1,3,2];
+ const ledges=[1.13,1.94,2.59],bottleTints=[0,1,1,3,2];
  for(const [level,y] of ledges.entries()){
    board([-21.54,y-.045,15.68],[.63,.09,8.86]);
+   rod([-21.221,y-.021,11.25],[-21.221,y-.021,20.11],.011);
+   if(level){
+     box(m,[-21.38,y-.093,15.68],[.035,.009,8.76],'#efaf5f',.32);
+     for(let j=0;j<7;j++)rod([-21.38,y-.095,11.37+j*1.42],[-21.38,y-.108,11.37+j*1.42],.014,iron);
+   }
    for(let j=0;j<4;j++)rod([-21.75,y-.38,12.02+j*2.36],[-21.33,y-.06,12.02+j*2.36],.025,iron);
    for(let group=0;group<6;group++){
      if((level===0&&group<3)||(level===1&&group===1))continue;
      const count=2+(group*3+level)%4,type=bottleTints[(group+2*level)%5];
      for(let j=0;j<count;j++){
-       const z=11.53+group*1.44+j*.158+.033*Math.sin(j*4.71+level);
+       const z=11.53+group*1.44+j*.18+.013*Math.sin(j*4.71+level);
        bottle(-21.54+.084*Math.cos(j*3.45+level),y,z,.24+.042*((group+level)%4),.05+.008*type,type);
      }
    }
@@ -199,9 +243,21 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    rod([brewerX+.22,1.448,z-side*.21],[brewerX+.309,1.439,z-side*.15],.014,'#4f463b');
    mug(brewerX+.18,1.314,z-side*.20,'#c8baa0');
  }
+ for(const sign of [-1,1]){
+   const z=brewerZ+sign*.43;
+   for(const dz of [0,.017])rod([brewerX-.02,1.51,z+dz],[brewerX-.02,1.51,z+dz+.009],.18,iron,40);
+   for(let k=0;k<12;k++){
+     const a=k*Math.PI/6,x=brewerX-.02+.155*Math.cos(a),y=1.51+.155*Math.sin(a);
+     rod([x,y,brewerZ+sign*.493],[x,y,brewerZ+sign*.503],.012,iron,6);
+   }
+ }
  const gauge=[brewerX+.16,1.563,brewerZ];
  rod(gauge,[gauge[0]+.017,gauge[1],gauge[2]],.059,brass,28);
  rod([gauge[0]+.017,gauge[1],gauge[2]],[gauge[0]+.020,gauge[1],gauge[2]],.049,'#c9be9d',28);
+ for(let i=-5;i<=5;i++){
+   const a=i*.43;
+   rod(...[.034,.045].map(r=>[gauge[0]+.021,gauge[1]+r*Math.cos(a),gauge[2]+r*Math.sin(a)]),.0017,iron,6);
+ }
  rod([gauge[0]+.023,gauge[1],gauge[2]],[gauge[0]+.023,gauge[1]+.031,gauge[2]-.018],.004,iron,8);
  for(const z of [brewerZ-.12,brewerZ+.12])rod([brewerX-.04,1.68,z],[brewerX-.04,1.727,z],.036,brass);
  rod([brewerX+.10,1.53,brewerZ+.49],[brewerX+.23,1.48,brewerZ+.58],.013,brass);
@@ -219,6 +275,14 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  }
  board([counterX,1.13,17.81],[.44,.10,.51],2);box(m,[counterX-.07,1.28,17.8],[.065,.26,.41],iron);
  box(m,[counterX-.109,1.291,17.8],[.016,.17,.33],'#8cb6a0',.18);
+ // Rook's change is on his side of the rail, away from the wiping hand.
+ const change=[[-18.86,15.11,.024],[-18.92,15.14,.022],[-18.86,15.18,.021]];
+ for(const [x,z,r] of change){
+   profile(x,z,[[1.081,r*.92],[1.082,r],[1.086,r],[1.087,r*.93]],brass);
+   rod([x,1.087,z],[x,1.088,z],r*.81,'#85683c',24);
+   rod([x,1.088,z],[x,1.089,z],r*.55,brass,6);
+ }
+ mug(-18.90,1.081,14.93,'#c3ad87');
  for(let j=0;j<6;j++)mug(counterX+.18,1.081,10.10+.157*j);
  for(const z of [12.01,14.59,16.20,19.14]){
    const x=counterX+1.13;
@@ -275,6 +339,7 @@ function hearthBarFurnitureLight(room){
      stain(-14.82,z-.23,.086,.086,.60);
    }
    for(let i=0;i<6;i++)stain(-18.51,10.10+.157*i,.080,.078,.64);
+   stain(-18.90,14.93,.091,.084,.72);stain(-18.88,15.15,.088,.11,.48);
    stain(-18.69,17.81,.32,.35,.40);stain(-18.69,13.44,.26,.57,.52);
    hearthFurnitureLight=map;
  }
@@ -324,7 +389,14 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const rook=atDoor?door:atBooth?V.mix(edge,booth,slide):moving;
  const barman=[-19.54,0,15.58],kade=[-13.98,0,20.31];
  const eyes=(p,height)=>V.add(p,[0,height,0]);
- const rag=[-19.225+.058*Math.sin(clock*2.1),1.114,15.39+.117*Math.sin(clock*1.24)];
+ // Let the cloth settle while Olin gives Rook the warning. The line
+ // clock follows the recording, including after the bar walk finishes.
+ const speaking=atCounter&&speaker==='Olin Marr';
+ const slow=speaking?arrivalEase(lineAge,4.7,5.6)*(1-arrivalEase(lineAge,10.1,11.8)):0;
+ const rag=[-19.225+.058*(1-slow)*Math.sin(clock*2.1),1.114,15.39+.117*(1-slow)*Math.sin(clock*1.24)];
+ const glance=(from,to,lead=0)=>speaking?arrivalEase(lineAge+lead,from,from+.46)*(1-arrivalEase(lineAge+lead,to,to+.48)):0;
+ const changeLook=lineAge>2.35;
+ const beat=lead=>changeLook?glance(2.65,3.76,lead):glance(.12,1.58,lead);
  const target=atBooth||crossing?eyes(kade,1.25):eyes(barman,1.57);
  const heading=walking&&along<length-.09?V.sub(stops[index+1],stops[index]):V.sub(target,rook);
  const jaw=recordedJaw(hearthSpeech[VoiceBank.key(line,speaker)],lineAge);
@@ -334,7 +406,10 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     look:target,jaw:speaker==='Elias Rook'?jaw:0,phase:.11,
     gripWeight:arrivalEase(t,1.46,2.48),grips:atBooth?s=>[rook[0]+s*.19,.807,19.20]:null},
    {role:'bartender',pos:barman,yaw:Math.PI/2,phase:.42,restHands:true,look:atCounter?eyes(rook,1.57):rag,
-    jaw:speaker==='Bartender'?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
+    lookFrom:speaking?(changeLook?[-18.88,1.09,15.15]:eyes(kade,1.25)):null,
+    lookTravel:1-beat(0),eyeTravel:1-beat(.11),eyeLead:speaking,
+    shoulderRise:.004*Math.sin(clock*1.61)-.009*slow,headTilt:.031*slow,chestTurn:-.064*beat(0),
+    jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
    {role:'kade',pos:kade,yaw:-2.82,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
     look:atBooth?eyes(rook,1.22):[-4.2,1.14,21.72],grips:s=>[kade[0]-s*.19,.807,19.87]},
    {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,
@@ -346,11 +421,13 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  if(atDoor)camera=lookAt([-13.71,1.85,8.88],[-17.89,1.44,15.13],1.02);
  else if(atCounter){
    const q=arrivalEase(t,1.8,4.4);
-   camera=lookAt(V.mix([-15.97,1.66,10.9],[-17.64,1.61,16.57],q),V.mix([-18.59,1.22,13.69],[-19.49,1.41,15.53],q),.89);
+   camera=lookAt(V.mix([-15.97,1.66,10.9],[-17.77,1.55,16.31],q),V.mix([-18.59,1.22,13.69],[-19.49,1.36,15.52],q),.89);
  }else if(crossing)camera=lookAt([rook[0]+.56,1.62,rook[2]-.83],[-14.51,1.1,20.31],.92);
  else if(speaker==='Elias Rook')camera=lookAt([-15.78,1.38,19.75],[-14.90,1.17,18.82],.76);
  else camera=lookAt([-15.96,1.33,19.49],[-14.05,1.12,20.23],.67);
- return {cast,camera,rag,place,age:clock,lamps:[[-18.44,3.03,15.27,.69],[-14.01,2.97,19.55,.92]]};
+ camera.enclosedWorkroom=true;
+ return {cast,camera,rag,place,age:clock,lamps:[[-18.44,3.03,15.27,1.12],[-14.01,2.97,19.55,1.15],
+  atCounter?[-18.59,1.94,16.22,.52]:[-13.86,1.13,19.55,.53]]};
 }
 function syncHearthSpeech(view){
  const exchange=view.exchange;

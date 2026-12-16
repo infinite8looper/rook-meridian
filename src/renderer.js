@@ -863,7 +863,21 @@ class SpaceRenderer{
     vec3 albedo=pow(max(paint,vec3(.001)),vec3(2.2));
     float windowFalloff=clamp((loc.x+5.)*.10,0.,1.);
     vec3 daylight=vec3(.17,.23,.31)*(.29+.71*windowFalloff)*(.6+.4*max(nn.x,0.));
-    vec3 linear=albedo*(vec3(.15,.125,.11)+daylight);
+    vec3 linear=albedo*(vec3(.055,.042,.034)+daylight*.64);
+    // Linear lights recessed under the actual bottle shelves. Mask the
+    // ends and the shelf above, with a narrow warm reflection on glass.
+    if(loc.x< -3.4&&abs(loc.z-.19)<4.55){
+     float h=loc.y+2.2;
+     float level=h<1.85?1.847:2.497;
+     vec2 delta=vec2(-4.28-loc.x,level-h);
+     float d=length(delta);
+     float spill=smoothstep(0.,.09,delta.y)*(1.-smoothstep(.58,.72,delta.y))
+        *(1.-smoothstep(4.18,4.45,abs(loc.z-.19)));
+     float diffuse=max(0.,dot(nn.xy,delta/max(.001,d)));
+     vec3 strip=normalize(vec3(delta,.0001)+d*view);
+     float shine=pow(max(dot(nn,strip),0.),glass?54.:22.);
+     linear+=vec3(1.,.58,.22)*spill*(albedo*(.09+1.45*diffuse)+shine*(glass?.88:brass?.65:.074))/(1.+3.*d*d);
+    }
     float gloss=brass?.65:glass?.38:hide?.036:wood?.105:.084;
     // Trace the broad reflected window against its actual plane. The
     // mullions and lower reveal interrupt the strip on metal and wet oak.
@@ -887,7 +901,8 @@ class SpaceRenderer{
     }
     if(brass||glass){
      float stripe=pow(max(0.,1.-abs(reflected.y-.35)),9.);
-     linear+=vec3(.22,.17,.11)*stripe*(brass?.53:.25);
+     float vertical=pow(max(0.,1.-abs(reflected.z-.28)),19.);
+     linear+=vec3(.50,.32,.14)*stripe*(brass?.75:.35)+vec3(.51,.67,.83)*vertical*(glass?.46:.19);
     }
     linear+=albedo*max(0.,em)*3.2;
     float height=loc.y+2.2;

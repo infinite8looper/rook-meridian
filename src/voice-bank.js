@@ -20,6 +20,7 @@ globalThis.VoiceBank={clips:{},
  selectVoice(speaker,voices){const profile=this.profile(speaker),pool=voices.filter(v=>/^en(\b|[-_])/i.test(v.lang)).sort((a,b)=>a.name.localeCompare(b.name));return profile.names.map(name=>pool.find(v=>v.name.includes(name))).find(Boolean)||pool[profile.slot%pool.length]||null},
  profile(speaker=''){
   speaker=({'Vale':'Kojo Vale','Rook':'Elias Rook','Ward':'Ellis Ward','Kade':'Nami Kade','Quill':'Rowan Quill','Hollis':'Denny Hollis','Senet':'Mara Senet','Ada':'Ada Linn','Ena':'Ena Senda'})[speaker]||speaker;
+  if(speaker==='Olin Marr')return {names:['Daniel','Google UK English Male'],rate:.98,pitch:.92};
   if(/Kade|Nami/i.test(speaker))return {names:['Samantha','Google US English'],rate:1.04,pitch:1.05};
   if(/Ward|Ellis/i.test(speaker))return {names:['Daniel','Google UK English Male'],rate:1.02,pitch:.93};
   if(/Rook|Elias|Kojo/i.test(speaker))return {names:['Rishi','Alex','Google US English'],rate:1.02,pitch:.96};
@@ -31,6 +32,7 @@ globalThis.VoiceBank={clips:{},
 };
 
 (()=>{const original=VoiceBank.profile.bind(VoiceBank),cast=['Elias Rook','Nami Kade','Ellis Ward','Kojo Vale','Ada Linn','Ena Senda','Mara Senet','Rowan Quill','Denny Hollis','Ship computer'];const directions={
+'Olin Marr':'Man in his late forties. Warm, low, slightly gravelly baritone, clear conversational American English. A tired bartender speaking quietly to a pilot across the counter. A hint of dry humor, followed by a sincere warning. Natural pauses between sentences.',
 'Wynn Bell':'Woman in her fifties with a rich, husky northern English voice. Dry good humour. A baker chatting quietly across a counter.',
 'Kit Hobb':'Young man with a light Welsh accent. Warm mid tenor with a trace of embarrassment. He is telling a friend a secret.',
 'Sella Dunn':'Woman in her early thirties with a clear, lilting Irish accent, quick and precise. An off-duty dispatcher sharing a joke.',
