@@ -167,6 +167,7 @@ function assignmentText(){
  }
  if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
  if(st?.rescueRoom&&presidentialRoom()===st.rescueRoom)return rescueRoomBrief(st.rescueRoom);
+ if(st?.expedition==='rescueEscape'&&p.port==='Prison Station Mitchell')return 'Launch from the infirmary. President Ivers is aboard Kade’s fighter. Follow Greyfin to the return gate.';
  if(st?.expedition==='rescueShortcut'&&p.port==='Buffalo Base')return 'Launch from the repair berth. Wait for Strider to split the flight before taking the inner fold.';
  if(st?.president&&!p.port&&p.mission.system===p.system&&p.mission.expeditionState?.leg===st.expedition)return rescueOrders().join(' ');
  if(st?.expedition==='rescueDeparture'&&p.port===ferryName)return 'Launch from Night Ferry. Follow Kade and Ward to the Badlands passage.';

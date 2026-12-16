@@ -217,11 +217,11 @@ function arrayObjective(s){
 }
 function arrayOrders(s){
  if(s.phase==='start'||s.phase==='reception')return ['Await Kade’s bearing.','Regroup outside the lower Badlands fold.'];
- if(s.phase==='dish')return ['Fly to the gas collector.','The naval receiver shares its power plant.'];
+ if(s.phase==='dish')return ['Fly to the gas collector.','N → F2 to approach. The receiver shares its power plant.'];
  if(s.phase==='challenge')return ['Identify the listening station.','Monitor Kade’s frequency.'];
  if(s.phase==='confirmation')return ['Regroup with Kade and Ward.','Listen for confirmation from Ward.'];
  const count=expeditionShips().filter(e=>e.arrayAce).length;
- return [expeditionShip('dish')?'Destroy the wake-tracking receiver.':'Clear the remaining interceptors.',count+' of 6 interceptors remain'];
+ return [expeditionShip('dish')?'Destroy the wake-tracking receiver.':'Clear the remaining interceptors.',count+' of 6 interceptors left · N → F2, then fire.'];
 }
 function arrayFormationShip(role,name,formation,slot,hull,gear,extra={}){
  const e=rescueActor(role,name,U.ships[gear.hullIndex].model,formation.position(slot),hull,!!extra.arrayAce,

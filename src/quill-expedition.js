@@ -620,6 +620,9 @@ function snapshotExpedition(){
   s.vigilDeparture&&transit.lane&&transit.e.texasRing)){
   const {e,gate,...motion}=transit;
   s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
+ }else if((s.vigilArray||s.prisonEscape)&&s.phase==='open'&&transit&&!transit.lane&&transit.e===rescueGate()){
+  const {e,gate,...motion}=transit;
+  s.transit={motion,rescuePassage:true,drive:pilotDriveRecord()};
  }else if((s.veilDeparture||s.veilFleet||s.eisenmarkInspection||s.forgeSortie)&&s.phase==='open'&&transit&&!transit.lane&&transit.e===kesselPortal()){
   const {e,gate,...motion}=transit;
   s.transit={motion,kesselPassage:true,drive:pilotDriveRecord()};
@@ -652,7 +655,7 @@ function resumeExpeditionLane(){
    flight.boost=transit.age>=transit.align;return;
   }
  }
- const vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch||state?.colonyRescue||state?.ridgeFlight||state?.liftRun||state?.gateSortie||state?.outerFlight||state?.innerFlight;if(vigil)resumeFieldHelm(vigil);
+ const vigil=state?.vigilDeparture||state?.vigilAmbush||state?.vigilFold||state?.vigilArray||state?.prisonArrival||state?.prisonEscape||state?.prisonReturn||state?.plasmaWatch||state?.colonyRescue||state?.ridgeFlight||state?.liftRun||state?.gateSortie||state?.outerFlight||state?.innerFlight;if(vigil&&!state.transit?.rescuePassage)resumeFieldHelm(vigil);
  const focus=frostlineTargeting()?.focus;
  if(focus){
   const selected=world.find(e=>frostlineFocusKey(e)===focus&&sensorVisible(e));
@@ -686,8 +689,8 @@ function resumeExpeditionLane(){
  if(expeditionLeg()==='breakout'&&p.mission.expeditionState?.wickAssault?.following)maneuver('formation',expeditionShip('kade'));
  if(expeditionLeg()==='ice'&&p.mission.expeditionState?.escapeCollar?.following)maneuver('formation',expeditionShip('kade'));
  const t=p.mission?.expeditionState?.transit;if(!expeditionLeg()||!t)return;
- const passage=t.kesselPassage||t.archPassage||t.yardPassage||t.krellPassage||t.driftGate;
- const e=t.kesselPassage?kesselPortal():t.archPassage?archPortal():t.yardPassage?yardPortal():passage?krellPortal():resolveEscortLane(t);
+ const passage=t.rescuePassage||t.kesselPassage||t.archPassage||t.yardPassage||t.krellPassage||t.driftGate;
+ const e=t.rescuePassage?rescueGate():t.kesselPassage?kesselPortal():t.archPassage?archPortal():t.yardPassage?yardPortal():passage?krellPortal():resolveEscortLane(t);
  if(!e)return;
  transit={...t.motion,e,gate:e.id};
  if(passage){restoreManualDrive(t.drive);flight.boost=transit.age>=transit.align;return}
