@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · A paid return to Hearth
+
+**Continue from Lonner.** [38 investigation and job starts](http://127.0.0.1:8942/carrier-761/review-ashby.html?start=lonner) · [Hearth art comparison](http://127.0.0.1:8942/carrier-761/review-hearth.html?start=askkade) · [Vale](http://127.0.0.1:8942/carrier-761/review-vale.html?start=valecopy) · [campaign](http://127.0.0.1:8942/carrier-761/review-campaign.html?start=nextsurvey). HTTP bundle bf0a2c444a36170b, all 299 restored. No art changes since the single-room review below. Keep awaiting Jeremy’s visual feedback before extending it.
+
+**Next.** 35a355de passed 198 focused checks. [Earned route and limits](CAMPAIGN-CONTINUITY.md#from-the-receipt-to-lonner-on-earned-credits). Local /tmp/rook-{repaired572,weighbill573,register576,paid576,archive578,funded578,route582,apron585}.json. Fly from apron585 through the bartender to Milo’s appeal, the canteen, convoy and casualty report. Verify both leads, loss and survival, port and saved-flight clarity. Check the courier and return buttons on desktop and landscape phone. The latest cockpit leg used simulation after the browser session expired. Verify deployment independently of main. Preserve the pre-existing HANDOFF whitespace changes, npc-cargo edit and unrelated untracked files.
+
 ## December 16 · Hearth pressure glass and wrist fit
 
 **Art review pending.** [Hearth with painting](http://127.0.0.1:8942/carrier-757/review-hearth.html?start=askkade) · [earlier booth](http://127.0.0.1:8942/carrier-751/review-hearth.html?start=askkade). Choose Hearth · Ask Kade, hide the interface, then show it for the question and Look out at admissions. [Method, measurements and remaining faults](SCENE-DETAIL.md#hearth--the-window-seat). Desktop Firefox checked both camera angles and the work question. Wrist direction, the rolled cuff and bracelet, contacts, panes and cast light changed. Hands are still flat and expressions stiff. The painting has much denser activity. Do not expand this art pass to other rooms before feedback.
