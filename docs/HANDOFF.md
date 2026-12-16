@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Lantern separation and Greyhaven
+
+**Playtest.** c4ef4aac, [29 temporary starts](BROWSER-QA.md#opening-first-orders-and-service-door), port 8942 carrier-638 revision cb4dede96e969b62. Start at nightdesk, openoffer or isararrival for the opening audit. Try lanternsplit, tobinfront and tobintin for the flight to Greyhaven. All starts restored and the launcher, game bundle, index, listening page and two MP3s matched over HTTP. 164 focused tests passed. The follow-up eight Lantern tests include the new 6.1 km recovery simulation. The trigger preserves the current target until Objective is pressed. Verify cockpit legibility, pacing and sound in a rendered browser when available.
+
+**Next audit.** Trace what actually summons Rook back to Tobin after leaving the equipment counter. Verify rank, earnings, flight and contact triggers, who has the stone, how Senet enters the story and why the next journey matters. Follow both replies and an early return. See [continuity notes](CAMPAIGN-CONTINUITY.md). Continue to hold broad art changes until the Senet service door gets visual sign-off.
+
+**Radio.** 3,476 of 3,713 mapped. 38 of 38 through the loan, 15 of 18 on the flight through recovery, zero skipped or broken. Ward’s bridge call and the station’s corridor clearance were checked by transcription and timing. Listen for emphasis, particularly the pause before “Recovery flight”. The cutter’s two lines and Ward’s depot instruction remain silent on that flight. The remaining two retry lines and the next ring are outside it. The local Ward job is producing more candidates in voice-production/dec15-isar-ward. Check takes.json before starting more jobs. The station job has finished. See [voice production](VOICE-PRODUCTION.md). Preserve unrelated working tree edits and check the remote Pages queue directly.
+
 ## December 15 · The open offer
 
 **Review here first.** 517b348c, [27 review starts](BROWSER-QA.md#opening-first-orders-and-service-door), port 8942 carrier-636 revision 5a5b865dff5c5eec. Start with nightdesk. The occupied table connects the survivor’s tip about admissions to the bartender’s introduction. Ask about Lonner or work. The hospital request stays in the log and the log only assigns the ship after acceptance. Try openoffer after Come back later and check the handoff to Ward. Both deferred paths passed on cold reload in 87 focused checks. All 27 pilots reloaded in the script harness. Verified launcher, index, game bundle and listening page over HTTP. The preceding merged Beckford and radio build passed 362 checks including the final Isar call.
