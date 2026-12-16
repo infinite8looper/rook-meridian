@@ -673,5 +673,9 @@ function escapeOrders(){
  if(phase==='academy')return ['Escape through the academy lane.',transit?.lane?'Stay coupled. Ward and Kade will follow.':'Objective (N) → Dock (F3) with the marked ring.'];
  if(phase==='relay')return ['Take the Cresset trade lane.','Cover the flank ships or run for the old relay.'];
  const fix=p.cressetSurvey&&beckfordApproach[s.approachFix||0];
- return ['Lead Kade into the badlands.',fix?'Fly to '+fix[0]+' on the Beckford approach.':'Fly to Beckford on the quiet side of the relay.'];
+ if(flight.berthQueued)return ['Hold at Beckford’s intake.','Berth queued · wait for Kade to identify the flight.'];
+ if(fix)return ['Lead Kade into the badlands.',fix[0]+' · '+(getE(flight.auto)?.beckfordFix&&flight.autoMode==='goto'?'Following the marked approach.':'Objective (N) → Go To (F2)')];
+ const lab=laneRoutePort('Beckford Research Station');
+ if(lab&&dist(flight.pos,lab.pos)<(p.cressetSurvey?2500:1450))return ['Wait for Kade to identify the flight.','Request a berth · Objective (N) → Dock (F3)'];
+ return ['Take Kez’s stone to Beckford.',flight.autoMode==='dock'&&flight.auto===lab?.id?'Approaching the intake.':'Objective (N) → Dock (F3) at Beckford.'];
 }

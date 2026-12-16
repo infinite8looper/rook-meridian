@@ -80,3 +80,18 @@ test('the physical display can release Kade’s formation under fire and explain
  run("delete u().waiting;u().cleared=true");
  assert.ok(run("sensorReadout().includes('CLEARED TO CROSS')&&!outlawOrders()[1].includes('automatically')"));
 });
+
+test('an early gate request confirms the queue, survives Continue and releases on manual control',()=>{
+ const run=siege();
+ run(`s().open=true;p.beckfordDestroyed=true;selectOutlawObjective();
+ let notice='';notify=line=>{notice=line};
+ flight.pos=V.add(surveyGate('Magellan').pos,[0,0,100]);flight.charge=.5;
+ maneuver('dock',surveyGate('Magellan'))`);
+ assert.match(run('notice'),/Crossing queued.*Kade.*automatically/);
+ assert.ok(run('u().waiting&&!flight.charge&&!flight.autoMode'));
+ run('again()');
+ assert.match(run('assignmentText()'),/Kade goes first.*automatically/);
+ run('manualFlight()');
+ assert.ok(run('!u().waiting'));
+ assert.match(run('assignmentText()'),/Objective.*Dock/);
+});

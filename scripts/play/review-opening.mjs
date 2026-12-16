@@ -162,6 +162,14 @@ try{
   doAction('acceptstory');followApron(lastLine);departureAction('review');departureAction('join');
   followApron(()=>p.mission.departure.room==='witness');followApron(lastLine);`);
  await capture(apron,'kezladder','Hearth · The man at the ladder','Choose what to ask Kez. Return to the Concourse, check what changed in the log and follow the first diversion.',"atDeparturePad()&&p.mission.departure.room==='witness'&&assignmentText().includes('Ask how he found you')");
+ const lab=rehearsal();
+ lab(`p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,port:'Beckford Research Station',system:'New York',
+  havenStone:{witness:'Kez Marr',evidence:'ticket'},cressetSurvey:1});
+  p.mission={source:'story',index:3,step:2,n:0,system:p.system,departureRevision:2,escapeFlight:{boats:[{aboard:true}]}};
+  spawnLocal();showBeckford()`);
+ await capture(lab,'beckfordlab','Beckford · The infirmary call','Answer the infirmary or keep talking. Follow the log to the stone and check what Van Esch makes of the ticket.',"atBeckford()&&assignmentText().includes('infirmary')");
+ lab(`for(let i=0;i<beckfordTalk.door.length;i++)beckfordAction('next');beckfordAction('bench')`);
+ await capture(lab,'stonebench','Beckford · The optical bench','Try the lamp at two angles. Check when the notebook changes and whether you can return to the conversation early.',"atBeckford()&&p.mission.labBench?.inspecting");
  const vale=rehearsal();
  vale("doAction('campaigns');doAction('slot:register');doAction('skip')");
  await capture(vale,'valeclock','The Second Register · A Minute Missing','Resume. On Nav choose Objective, then Interact.',"mode==='flight'&&step().kind==='scan'&&initialPortDisplay()==='orders'",['pause']);

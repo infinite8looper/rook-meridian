@@ -35583,5 +35583,58 @@
     "speaker": "Waystation Nine",
     "direction": "Male, mid thirties, clear North American English with a slight Canadian lift. Bright midrange and dry, clipped air traffic phrasing. Stress six and clear. Calm and conversational.",
     "text": "Berth six is yours. Escort ships, keep the freight corridor clear."
+  },
+  "af52ffe7eeb6d2ab1036.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2941452263,
+    "speaker": "Ellis Ward",
+    "text": "He stays on that bridge until the station takes his line. Protocol. Watch those five returns off her port bow.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "device": "cpu"
+  },
+  "76949b93d47890d26e61.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1989450643,
+    "speaker": "Waystation Nine",
+    "text": "Unidentified flight, turn away. You\u2019re crossing a closed approach.",
+    "reference_sha256": "d90e4259ae833d1d331111b373519323463c0b27e67169d31826693ed3d4d542",
+    "reference_text": "Berth six is yours. Escort ships, keep the freight corridor clear.",
+    "device": "cpu"
+  },
+  "ee190f798267b96d9501.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 2463502801,
+    "device": "cpu",
+    "speaker": "Vigil leader",
+    "direction": "A middle aged woman speaking English with a slight German accent. Low, restrained, deliberate, with cold conviction. Emphasize cannot and clear. No shouting.",
+    "text": "That man cannot be allowed into the summit. Clear the channel."
+  },
+  "84eb44fd67a25fa609a9.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+    "revision": "5c390979e4b93af5f2932f90742ca99c7dd04687",
+    "seed": 445104476,
+    "device": "cpu",
+    "speaker": "Waystation patrol",
+    "direction": "A young woman with a bright, focused New Zealand English voice. Brisk professional check-in. Relax on the name Ward.",
+    "text": "Patrol on station. We have your wing on scope, Ward."
+  },
+  "99bb2011e78a10a76020.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2579177489,
+    "speaker": "Isar",
+    "text": "Helm, break docking approach. Escorts, weapons free!",
+    "reference_sha256": "c40771319db98588562a00bd349376dd9c8434e17b215301cf9e3b2314533f94",
+    "reference_text": "Waystation Nine, our passenger is due at the summit. Request the inner berth for transfer.",
+    "device": "cpu"
   }
 }

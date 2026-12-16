@@ -79,6 +79,17 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** Both Strider replies reached the diversion through a postponed plan and a save after Kez’s question. A separate flight continued to Strider’s relief. The paired review starts begin with the civilian frequency. The second uses the deferred route back to Kade with Milo alive. A full escape and comparison at Beckford remain to be reviewed.
 
+## Beckford and the flight to Lantern Anchor
+
+| Moment | What Rook knows | Player action and verification |
+| --- | --- | --- |
+| Cresset → Beckford | Kade knows a scientist who can read Kez’s stone. Survey pilots can take a quiet route through the dust. | Use Objective and Go To on each fix. At the intake use Dock. Once the berth is queued, wait for Kade’s identification. |
+| Lab → alarm | Van Esch needs to see the stone. The infirmary needs an evacuation plan. | Continue the conversation. The patient call and lamp comparison are optional. Return from either and check which account Van Esch heard from Rook. |
+| Lower collar → survey gate | Van Esch has given Rook a lead on Rowan Quill. A patrol has found the lab. | Listen, then cover Kade’s turn. When the gate opens, use Dock and let Kade cross first. Continue should restore the pending crossing. Taking control should cancel it. |
+| Ice → Lantern Anchor | Bell has offered shelter. Kade can only wait so long. | Request a berth. The countdown starts when Kade docks. At the press, check the missing flights or repair the seat before finishing with Mair. Stay and refit leads to the Concourse. Launch to rejoin Kade. |
+
+**Checks.** The lab tests carry the ticket through the lamp comparison and a save, and the ladder account through a visit without the bench exam. Both reach the alarm. The approach, gate queue and Lantern landing use separate fixtures. Fly this stretch continuously to judge timing and narrative pacing.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

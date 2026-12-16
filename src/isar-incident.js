@@ -4,7 +4,7 @@ const isarTrafficCalls = [
   [0,'Isar','Waystation Nine, our passenger is due at the summit. Request the inner berth for transfer.'],
   [6,'Waystation Nine','Berth six is yours. Escort ships, keep the freight corridor clear.'],
   [12,'Elias Rook','That little shuttle under her keel. Is that the admiral?'],
-  [18,'Ward','He stays on that bridge until the station takes his line. Protocol. Watch those five returns off her port bow.'],
+  [17,'Ward','He stays on that bridge until the station takes his line. Protocol. Watch those five returns off her port bow.'],
   [25,'Waystation Nine','Unidentified flight, turn away. You’re crossing a closed approach.'],
   [32,'Vigil leader','That man cannot be allowed into the summit. Clear the channel.'],
   [38,'Isar','Helm, break docking approach. Escorts, weapons free!']
@@ -33,12 +33,14 @@ function isarCall(key){
 }
 // A fast defense can clear the last contact on the same tick the patrol
 // arrives. Keep the receiver independent of the ship and camera timelines.
+// Ward now starts a second earlier. Keep the receiver ID in existing saves.
+function isarArrivalKey(at){return 'arrival'+(at===17?18:at)}
 const isarChannelLines={...isarControlCalls,...Object.fromEntries(
- isarTrafficCalls.map(([at,speaker,line])=>['arrival'+at,[speaker,line]]))};
+ isarTrafficCalls.map(([at,speaker,line])=>[isarArrivalKey(at),[speaker,line]]))};
 const isarCaptionSeconds={bridge:3.7,relief:3.5,corridor:5.6,sweep:4,debris:5.6,depot:8};
 for(let i=0;i<isarTrafficCalls.length;i++){
  const at=isarTrafficCalls[i][0],next=isarTrafficCalls[i+1]?.[0]??46;
- isarCaptionSeconds['arrival'+at]=next-at-.65;
+ isarCaptionSeconds[isarArrivalKey(at)]=next-at-.65;
 }
 function playIsarChannel(state,key){
  if(key)queueFlightOrders(state.channel??={heard:[],calls:[]},key);
@@ -254,7 +256,7 @@ function updateIsarIncident(dt){
   const last=state.time;state.time+=dt;
   if(state.phase==='arrival'){
     if(last<18&&state.time>=18)addIncomingIsarWing();
-    for(const [time] of isarTrafficCalls)if(last<time&&state.time>=time)playIsarChannel(state,'arrival'+time);
+    for(const [time] of isarTrafficCalls)if(last<time&&state.time>=time)playIsarChannel(state,isarArrivalKey(time));
     const center=isarFormation(state);
     if(state.time<isarImpact)return;
     if(!state.manual)flight.broadcastReturn={age:0,started:simTime,cam:renderer.cam};
