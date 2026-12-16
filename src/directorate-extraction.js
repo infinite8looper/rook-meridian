@@ -208,6 +208,10 @@ function kesselTableBrief(room){
   if(key==='collar')return 'Return to the concourse and launch with Hasumi.';
   return 'Finish your conversation with Kade. She’s taking the Folio to Quill.';
  }
+ if(room==='terrace'){
+  if(key==='leave')return 'Return to the concourse. Von Kessel has a ship on the next terrace.';
+  return 'Speak with von Kessel at the pump. Hasumi will meet you at Tidehaven.';
+ }
  if(key==='read')return 'Ask what Emil remembers, or take your hand back. Either choice lets you continue.';
  if(key==='slate')return 'Read Emil’s reply on the slate, then continue with Greta.';
  if(key==='terrace')return 'Remember the green stairs to the pump on Juniper Rest. Listen for your pilot’s name.';
@@ -419,7 +423,7 @@ function returnAmberKey(){
 }
 function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
- if(room==='map'||room==='scales')p.kesselAtTable=true;
+ if(room==='map'||room==='scales'||room==='terrace')p.kesselAtTable=true;
  if(room==='map'&&!p.mission)openKesselInvitation();
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
  if(room==='scales'&&key==='slate')return showEmilReply('kessel',kesselRooms.scales,false);
@@ -740,7 +744,7 @@ function kesselObjective(){
 function kesselHelmControl(){
  const s=p.mission?.expeditionState;
  if(!s||!step()?.kessel||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
- const r=s.veilDeparture||s.veilFleet||s.eisenmarkApproach||s.eisenmarkInspection,e=obj();
+ const r=s.veilDeparture||s.veilFleet||s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy,e=obj();
  if(!r||r.waiting||!e||e.dead)return;
  let key,label;
  if(s.eisenmarkApproach){
@@ -749,6 +753,12 @@ function kesselHelmControl(){
   else return;
   if(flight.auto===e.id&&flight.autoMode==='dock')return;
   key='F3';
+ }else if(s.forgeConvoy){
+  if(s.phase==='lane'&&e===kesselLane()){key='F3';label=s.route?'Take second lane':'Take first lane'}
+  else if(s.phase==='approach'&&dist(flight.pos,e.pos)>=5000){key='F2';label='Approach landing ring'}
+  else if(s.phase==='berth'&&e===kesselBerth()){key='F3';label='Land on Juniper Rest'}
+  else return;
+  if(flight.auto===e.id||flight.autoMode==='formation'&&s.phase!=='berth')return;
  }else if(s.eisenmarkInspection){
   if(s.phase==='lane'&&e===kesselLane()){key='F3';label='Take relay 40'}
   else if(s.phase==='inspect'&&!r.hailed&&e===kesselPortal()){key='F2';label='Approach inspection'}
@@ -779,7 +789,7 @@ function kesselOrders(){
   return ['Fly to Amber Rest with Otto.', 'Join his formation or fly to the marked harbour approach.'];
  }
  if(s.eisenmarkApproach)return eisenmarkOrders(s);
- if(s.forgeConvoy&&s.phase==='approach')return ['Fly with Marta to the Juniper Rest landing ring.','Stay on the freight frequency for landing clearance.'];
+ if(s.forgeConvoy)return forgeConvoyOrders(s);
  if(s.eisenmarkInspection)return eisenmarkInspectionOrders(s);
  if(s.veilDeparture)return veilDepartureOrders(s);
  if(s.veilFleet)return veilFightOrders(s);

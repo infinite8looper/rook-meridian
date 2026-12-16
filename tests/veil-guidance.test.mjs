@@ -4,9 +4,9 @@ import {wagerVisit} from '../scripts/play/wager-pilot.mjs';
 
 function visit(step){
  const run=wagerVisit();
- run(`p=newPilot('classic');p.chapter=9;p.brassSpireSurvey=p.veilSurvey=1;
-   p.system=['Chugoku','Chugoku','Sigma-13','New Berlin','New Berlin','New Berlin'][${step}];
-   p.port=${step===0?"'Kyoto Base'":step===4?"'New Berlin'":'null'};
+ run(`p=newPilot('classic');p.chapter=9;p.brassSpireSurvey=p.veilSurvey=p.forgeSurvey=1;
+   p.system=['Chugoku','Chugoku','Sigma-13','New Berlin','New Berlin','New Berlin','Frankfurt','Frankfurt'][${step}];
+   p.port=${step===0?"'Kyoto Base'":step===4?"'New Berlin'":step===7?"'Holstein'":'null'};
    p.mission={source:'story',index:9,step:${step},n:0,system:p.system,kesselRevision:2,
     ...(${step}===2?{veilCrossing:{serpent0:{health:310,shield:23}}}:{})};
    spawnLocal();if(p.port)stationPage('concourse');else enterFlight();
@@ -110,3 +110,32 @@ for(const answer of ['yes','stop']){
   assert.match(run('brief()'),/Marta/);
  });
 }
+
+test('Marta marks both freight lanes before the final approach and landing call',()=>{
+ const run=visit(6);
+ run("const s=stateNow();s.age=2;updateForgeConvoy(s);clearFlightTarget();tapHelm()");
+ assert.match(run('brief()'),/lane 1 of 2/);
+ assert.equal(run('helmButton().textContent'),'Take first lane');
+ run("const first=helmButton().dataset.action;exitKesselLane();doAction(first);clearFlightTarget();tapHelm()");
+ assert.ok(run("!flight.auto&&target()===kesselLane()"));
+ assert.match(run('brief()'),/lane 2 of 2/);
+ assert.equal(run('helmButton().textContent'),'Take second lane');
+ run("flight.pos=laneRoutePort('Mainz Storage Facility').pos.slice();exitKesselLane();clearFlightTarget();tapHelm()");
+ assert.equal(run('helmButton().textContent'),'Approach landing ring');
+ run("const mark=obj();flight.pos=V.add(mark.pos,[0,900,0]);updateKesselFlight(.1)");
+ assert.ok(run("helmButton().hidden&&brief().includes('Hold at the landing ring')"));
+ run("s.forgeConvoy.heard.push('newPort','wetFarewell');updateForgeConvoy(s);clearFlightTarget();tapHelm()");
+ assert.equal(run('helmButton().textContent'),'Land on Juniper Rest');
+ assert.match(run('brief()'),/green stairs/);
+});
+
+test('the terrace conversation restores at the pump, then sends Rook back to the concourse',()=>{
+ const run=visit(7);
+ assert.match(run('brief()'),/Climb the green stairs/);
+ run("doAction('dock:kessel');nextPaper();resume()");
+ assert.match(run('brief()'),/von Kessel at the pump/);
+ run("for(let i=0;i<4;i++)nextPaper()");
+ assert.match(run('brief()'),/next terrace/);
+ run('nextPaper()');
+ assert.match(run('brief()'),/Launch from Juniper Rest/);
+});
