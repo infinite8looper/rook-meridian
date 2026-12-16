@@ -7,6 +7,7 @@ function heronEscortObjective(s){
  return yardShip('heron');
 }
 function heronEscortOrders(s){
+ if(transit?.hole)return ['Crossing to Brass Spire.','Sumi has the helm of Glass Heron. Listen for the port watch.'];
  const r=s.heronEscort,ship=yardShip('heron'),hole=yardPortal();
  const distance=ship&&hole?(dist(ship.pos,hole.pos)/1000).toFixed(1)+' km to the western hole':'';
  const health=ship?'Glass Heron · '+Math.ceil(100*ship.health/ship.maxHealth)+'% hull':'';

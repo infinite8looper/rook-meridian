@@ -2,14 +2,64 @@
 
 const serpentGateLine='Shinagawa Station → gate:Honshu';
 const serpentWatchPositions=[[79980,0,-1585],[79980,0,-1565],[79980,0,-1545]];
-function serpentOrders(s){
+function serpentGuide(s){
  const r=s.serpentFlight;
- if(!r.marked)return ['Stay alongside Onda.','Listen for the Heartwater gate line.'];
- if(!r.pilotOut)return [transit?.lane?'Ride the gate line with Onda.':'Enter the Heartwater gate line.','The night watch is waiting beyond the final relay.'];
- if(!r.ondaOut)return ['Hold for Onda at the last relay.','His transponder must clear the lane.'];
- if(!r.met)return ['Fly toward the Serpents’ rendezvous.','Kaoru will challenge Onda on the yard frequency.'];
- if(!r.holeMarked)return ['Join the three Serpent pilots.','Listen for Onda’s bearing.'];
- return [r.cleared?'Take the Heartwater freight hole.':'Bring the wing to the freight hole.',r.cleared?'Kaoru has the tail.':'Onda will call from inside eight hundred metres.'];
+ const order=(title,hint)=>({orders:[title,hint]});
+ function course(e,title,hint,key,label){
+  const guide=order(title,hint);
+  if(!e||e.dead||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||obj()!==e)return guide;
+  const select=target()!==e;
+  guide.control={label:select?'Select '+DisplayNames.text(e.name):label,action:'serpenthelm:'+(select?'KeyN':key)+'/'+s.phase+'/'+e.id};
+  return guide;
+ }
+ if(transit?.hole)return order('Crossing to Heartwater.','Listen for Sumi on the night office frequency.');
+ if(!r.marked)return order('Stay alongside Onda.','Wait for him to mark the Heartwater gate line.');
+ if(!r.pilotOut){
+  if(transit?.lane)return order('Ride the gate line with Onda.','Stay coupled to the last relay. Leave the gate to other traffic.');
+  const lane=yardLane();
+  if(lane&&laneOffline(lane))return order('Relay offline.','Wait for the Heartwater lane to reopen.');
+  if(lane&&flight.auto===lane.id&&flight.autoMode==='dock')return order('Approaching the Heartwater gate line.','Onda and Kade will follow you into the lane.');
+  return course(lane,'Enter the Heartwater gate line.','Objective (N) → Dock (F3) at the first relay.','F3','Join gate line');
+ }
+ if(!r.diverted)return order('Hold for Onda at the last relay.',r.ondaOut?'Wait for his new bearing. Stay clear of the gate.':'His transponder must clear the lane.');
+ if(!r.met){
+  const mark=serpentObjective(s);
+  if(flight.auto===mark.id&&flight.autoMode==='goto')return order('Closing on the Serpents’ rendezvous.','Listen for Kaoru on the yard frequency.');
+  return course(mark,'Fly to the Serpents’ rendezvous.','Bypass the gate. Objective (N) → Go To (F2) for the assembly point.','F2','Fly to rendezvous');
+ }
+ if(!r.holeMarked)return order('The three Serpents have joined you.','Wait for Onda to mark the old freight hole.');
+ if(r.waiting)return order('Jump queued.','Hold for the wing at the freight hole. You’ll cross together.');
+ const hole=yardPortal();
+ if(hole&&flight.auto===hole.id&&flight.autoMode==='dock')return order('Approaching the freight hole.','Kaoru will keep watch until the last ship is through.');
+ return course(hole,'Take the Heartwater freight hole.','Objective (N) → Dock (F3) to queue the crossing.','F3','Queue crossing');
+}
+function yardHelmControl(){
+ const s=p.mission?.expeditionState;
+ if(!s||!step()?.yard||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
+ if(s.serpentFlight)return serpentGuide(s).control;
+ const e=obj();
+ if(!e||e.dead)return;
+ const auto=flight.auto===e.id&&flight.autoMode;
+ const command=(key,label)=>{
+  const select=target()!==e;
+  return {label:select?'Select '+DisplayNames.text(e.name):label,
+   action:'serpenthelm:'+(select?'KeyN':key)+'/'+s.phase+'/'+e.id+'/'+(e.yardWatch?watchAddress(s)+(s.heartwaterFlight.firstFlash==null?'':'2'):'')};
+ };
+ if(s.heartwaterFlight){
+  if(s.phase==='watch'&&e.yardWatch){
+   const action=watchNext(s)[0];
+   if(!action)return;
+   if(dist(flight.pos,e.pos)<=650)return command('KeyO',action);
+   if(auto!=='goto')return command('F2','Close to 650 m');
+  }
+  if(s.heartwaterFlight.marked&&!s.heartwaterFlight.weapons&&e===yardShip('heron')&&auto!=='goto'&&!yardNear(e,850))
+   return command('F2','Approach Glass Heron');
+ }
+ if(s.heronEscort&&s.phase==='open'&&!s.heronEscort.waiting&&e===yardPortal()&&auto!=='dock')return command('F3','Cross to Brass Spire');
+ if(s.spireArrival?.permit&&e===yardPort()&&auto!=='dock')return command('F3','Dock at Brass Spire');
+}
+function serpentHelm(key){
+ if(yardHelmControl()?.action==='serpenthelm:'+key)keyFlight(key.split('/')[0],{});
 }
 function serpentObjective(s){
  const r=s.serpentFlight;
