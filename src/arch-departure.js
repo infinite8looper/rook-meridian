@@ -32,7 +32,9 @@ function archHelmControl(){
  const e=obj();
  if(!e||e.dead)return;
  function command(key,label){
-  if(flight.auto===e.id&&flight.autoMode===(key==='F3'?'dock':key==='F4'?'formation':'goto'))return;
+  // F2 toggles tracking on moving contacts. Repeating it releases the ship.
+  const active=key==='F3'?'dock':key==='F4'?'formation':key==='F2'&&canTrackContact(e)?'track':'goto';
+  if(flight.auto===e.id&&flight.autoMode===active)return;
   if(target()!==e){key='KeyN';label='Select '+DisplayNames.text(e.name)}
   return {label,action:'archhelm:'+key+'/'+s.leg+'/'+s.phase+'/'+e.id};
  }
@@ -51,6 +53,10 @@ function archHelmControl(){
  if(!s.cedarEscort)return;
  if(s.leg==='archReturn'&&e===yardPort())return command('F3',s.phase==='berth'?'Dock at Brass Spire':'Request landing');
  if(s.phase==='rendezvous'&&e===expeditionShip('kade'))return command('F2','Approach Kade');
+ if(s.phase==='rescue'&&e.cedarHunter){
+  if(target()!==e)return command('KeyN','Select pursuer');
+  if(dist(flight.pos,e.pos)>gun().range)return command('F2','Close on pursuer');
+ }
  if(['west','regroup','open'].includes(s.phase)&&e===archPortal())return command('F3','Take western passage');
 }
 function archDepartureReady(){

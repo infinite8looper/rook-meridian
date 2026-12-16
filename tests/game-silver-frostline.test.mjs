@@ -173,7 +173,10 @@ test('the western rescue waits for the right transmission, real rendezvous and e
  assert.equal(run('s.phase'),'rendezvous');
  run("flight.pos=V.add(k.pos,[2499,0,0]);tick();hurt(k,1e5,1e5,'laser',false);");
  assert.equal(run('s.phase'),'rescue');assert.equal(run('k.health'),run('k.maxHealth*.9'));
- run("hurt(expeditionShip('cedarWing2'),1e5,1e5,'laser',false);for(const e of archActors('directorate'))hurt(e,1e5,1e5,'laser',false);tick();const still=expeditionShip('kadeWing2');still.shield=7;still.health=102;save();startPilot('classic');refresh();");
+ assert.match(run("cedarEscortOrders(s)[1]"),/^6 ships remaining/);
+ run("hurt(expeditionShip('cedarWing2'),1e5,1e5,'laser',false);for(const e of archActors('directorate').slice(1))hurt(e,1e5,1e5,'laser',false)");
+ assert.match(run("cedarEscortOrders(s)[1]"),/^1 ship remaining/);
+ run("hurt(archActors('directorate')[0],1e5,1e5,'laser',false);tick();const still=expeditionShip('kadeWing2');still.shield=7;still.health=102;save();startPilot('classic');refresh();");
  assert.equal(run('s.phase'),'regroup');assert.equal(run("!!expeditionShip('cedarWing2')"),false);
  run("hear('ranks');flight.pos=hole.pos.slice();const hasumi=expeditionShip('hasumi');hasumi.pos=V.add([-59027,0,16706],[1001,0,0]);tick();");
  assert.equal(run("r.calls.includes('cedarCrossNow')"),false);

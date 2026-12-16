@@ -50,6 +50,15 @@ test('a tap meant for the western passage cannot steer away from Kade’s distre
  assert.equal(run("helmButton().textContent"),"Approach Kade");
  run("tapHelm()");
  assert.ok(run("flight.auto===expeditionShip('kade').id&&flight.autoMode==='goto'"));
+ run(`manualFlight();const lead=expeditionShip('kade');
+     flight.pos=V.add(lead.pos,[0,2490,0]);updateCedarEscort(s);clearFlightTarget();tapHelm()`);
+ assert.ok(run("s.phase==='rescue'&&target()===obj()&&obj().cedarHunter"));
+ assert.match(run("brief()"),/6 ships remaining.*N → F2/);
+ assert.equal(run("helmButton().textContent"),"Close on pursuer");
+ run("const closeOn=helmButton().dataset.action;tapHelm()");
+ assert.ok(run("flight.auto===obj().id&&helmButton().hidden"));
+ run("manualFlight();flight.pos=V.add(obj().pos,[30,0,0]);doAction(closeOn)");
+ assert.ok(run("!flight.auto&&helmButton().hidden&&!brief().includes('F2')"));
 });
 
 test('the ore lift, patrol recall and formation controls follow the live objective',()=>{
