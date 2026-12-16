@@ -86,6 +86,12 @@ Fixed-step flight simulation, no rendering or sound. Direct flight from Hearth t
 
 ## Research convoy and return to Copper Reach
 
+At the [flight plan](http://127.0.0.1:8942/carrier-777/review-ashby.html?start=plan), choose Launch and check the bank. An item in the locker leaves the mount empty until fitted. You can go straight to Equipment and use Launch again to return to the plan.
+
+The paid pilot started with 24,904 cr and a single Writ. Passive formation lost Alder. Active defense with the starter gun also failed in this run. Compare [one gun](http://127.0.0.1:8942/carrier-777/review-ashby.html?start=single) and [a full bank](http://127.0.0.1:8942/carrier-777/review-ashby.html?start=defend). Three Violet Lance I purchases cost 4,470 cr. Flying from the pad, the pilot coupled at 42, restored in transit, reached Alder, scanned Iona and restored formation. Eight raiders paid 680 cr. Alder had 446/460 hull and Iona 340/340. The [ticket](http://127.0.0.1:8942/carrier-777/review-ashby.html?start=ticket) survived reload. Landing paid 3,000 cr for a balance of 24,114 cr. This was a fixed-step simulation with scripted aim. Check difficulty by hand before adjusting the encounter.
+
+Cockpit Orders now follows the lane, rendezvous, formation, reported attacker and berth. A lost wing releases ordinary formation. A pending berth ticket follows a willing bridge or approaches independently. Stale buttons cannot cancel the pilot’s new order.
+
 | Moment | What Rook knows | Action and recovery |
 | --- | --- | --- |
 | Canteen → border | Someone cleared the shipment before Kade filed her route. She needs an independent witness when the lab takes custody. | Decline and return to the table, or accept and launch. The first 290 seconds cover entry at ring 42. Stay coupled to 51. An uncoupled pilot gets the next usable relay and an onward clearance. |
