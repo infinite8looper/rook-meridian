@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Two drinks
+
+**Local review.** [Hearth painting comparison](http://127.0.0.1:8942/carrier-749/review-hearth.html?start=askkade), [57 Second Register starts](http://127.0.0.1:8942/carrier-749/review-vale.html?start=valecopy), [204 broader starts](http://127.0.0.1:8942/carrier-749/review-campaign.html?start=nextsurvey). Temporary pilots, validated restores, HTTP bundle e865f6513c300654. Select the highlighted start. For the ship use Ask Kade, Look out at admissions then Hide game interface. Keep the same single-room visual review pending feedback. No other sets have been reworked in this pass. 60ccdda1 passed 1,020 checks and reached main. Check latest main and deployed Pages separately.
+
+**After Vale.** [Two drinks and a return to work](CAMPAIGN-CONTINUITY.md#two-drinks-and-a-return-to-work). d293c65c adds the optional written bar visit. The end13511 pilot flew back to Hearth and separately finished an 18-gate relay contract with one payout. Local /tmp/rook-{leg0520,leg1520,cup520,nell521,grid524,firstsix525,finished525,timing525,filed525}.json. The bar and log were checked in simulation. Check their actual layout and manual flight, then resume remaining audit. Keep the earlier notes on incomplete visual quality, voice coverage, review links and the two distinct campaigns. Do not overwrite unrelated local edits.
+
 ## December 16 · The admissions stair
 
 **Current visual sample.** [Hearth · Ask Kade](http://127.0.0.1:8942/carrier-747/review-hearth.html?start=askkade) → Look out at admissions → Hide game interface. Compare [the previous view](http://127.0.0.1:8942/carrier-741/review-hearth.html?start=askkade). Firefox desktop verified the angled cockpit, clear door and visible stair. 5cdc1d92, bundle 391958e9414c25d8, 83 focused checks passed. [Construction, revisions and review gaps](SCENE-DETAIL.md#measuring-objects-from-the-pilots-seat). Keep the other rooms and flight models on hold for Jeremy’s review. The people, bench, walls, city, light and materials are still well short of the painting. The next gameplay check is a cold load after Vale’s filing, then free flight and a job. Preserve all linked reviews.
