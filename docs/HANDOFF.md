@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Quill returns and Kade makes her offer
+
+**Review.** 49cd6707, [69 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) on port 8942 carrier-660 revision c4111a9e35dfc301. For Jeremy’s opening report start with nightdesk, askkade, openoffer and wardlaunch. Use leadquill → quillqueue → planetlane → quillhome → pikesletter → examinerdoor → krellchoice → tobinkey → twoescorts for the latest work. All 69 entries restored and all 69 links matched the launcher. Checked the start actions for the new 14. Local HTTP matches the launcher, landscape wrapper, index, game bundle, voice review and three recent cutter and escort recordings. No rendered browser, physical phone or listening verdict. Keep the existing visual sign-off gate.
+
+**Findings.** e6d0ad97 connects both convoy routes to Greyhaven. A save half a second into the outer jump dropped the entire transit. Both charts now retain the trajectory. A button-only rehearsal exposed a jump button sending its label instead of F3. Fixed and exercised the full route through the landing. The log now accounts for the lost watch, Quill’s reunion, the examiners, postponement, signing and the two answers to Tobin. See [continuity](CAMPAIGN-CONTINUITY.md). The 235-check campaign set passed during implementation. All six new checks passed after the final changes. scripts/play/long-measure.mjs uses normal flight updates and the HUD controls and supplies combat results including Pike’s loss. Test both battles manually for balance.
+
+**Next.** Start from twoescorts. Fly the examiners’ challenge, Cobalt Crossing and the blockade of Drift-31, check Kade’s orders and the consequences of both promises to Tobin, then continue through Cedar Hollow and the visit to Krell. Follow the remaining audit and original visual, sound and gameplay requests below. Verify Pages after 49690743316 finishes. That older capture predates the projector fix. Avoid canceling it. Never confuse a pending build with the public game.
+
 ## December 15 · The Long Measure clears the shutter
 
 **Current review.** ed2a120e, [55 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door), port 8942 carrier-658 revision f6110df1fa612881. Use nightdesk, openoffer and wardlaunch for the opening, wagerlights for the race, quillproof on the mine apron, longmeasure for the departure. The [campaign audit](CAMPAIGN-CONTINUITY.md) is the running record. Instructions and mechanisms below still apply.
