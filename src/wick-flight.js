@@ -90,6 +90,45 @@ function updateWickFuse(s){
  addWickGallery();save();
 }
 
+// The hole admits manual traffic before Kade finishes her briefing. Keep
+// Orders on her wing until the instruction to go first has actually played.
+function wickRouteGuide(s,e,note,navigate){
+ const run=s.wickAssault||s.wickReturn;
+ const defend=()=>{
+  const count=expeditionHostiles().length;
+  return count?note('Protect the Dapple Mare · '+count+' left.','Stay near Kade. R selects the nearest hostile.'):
+   note('Stay with the Dapple Mare.','Hold for Kade’s report.');
+ };
+ if(s.wickAssault){
+  if(s.phase==='start')return defend();
+  if(s.phase==='clear')return note('Hold near Senet’s freighter.',run.heard.includes('wickStatus')?
+   'The gate is watched. Wait for Senet’s route.':'Listen for the damage report.');
+  if(run.calls&&!run.released&&(!run.open||!e||dist(flight.pos,e.pos)>2500)){
+   if(flight.autoMode==='formation'&&getE(flight.auto)?.expeditionRole==='kade')
+    return note('Follow Kade to the survey hole.','Formation engaged. Stay on her wing.');
+   return navigate('Close to 2.5 km of the survey hole.','Go To survey hole',true);
+  }
+  if(run.calls&&!run.released)return note('Hold at the survey hole.','Wait for Kade to send you through first.');
+  return navigate('Cross to Scholar’s Reach first.','Dock with survey hole');
+ }
+ if(s.phase==='start'){
+  if(!run.route)return note('Regroup after the crossing.','Wait for Kade to mark the relay.');
+  return navigate('Lead Senet to the Amber Crossing relay.','Go To relay',true);
+ }
+ if(s.phase==='decloak')return note('Hold near the relay.','Two drive wakes to starboard. Wait for Kade.');
+ if(s.phase==='hail'){
+  if(run.heard.includes('vollAgree'))return note('Wait for Voll’s course.','She will mark a passage to Greyhaven.');
+  if(run.heard.includes('vollWitness'))return note('Keep holding fire.','Listen for Kade’s decision.');
+  if(run.heard.includes('defect'))return note('Hold fire and listen.','Two pilots say they refused an order at Wick Sound.');
+  return note('Hold fire.','Wait for the two ships to identify themselves.');
+ }
+ if(s.phase==='guide')return navigate('Follow Voll to the Greyhaven hole.','Go To passage',true);
+ if(s.phase==='intercept'||s.phase==='attack')return note('Hold with Senet’s freighter.',
+  s.margravineRun?.heard?.includes('ambush')?'Wait for Voll’s pass before engaging the escorts.':'Listen to Kade and Voll.');
+ if(s.phase==='battle')return defend();
+ return navigate('Take the cleared passage to Greyhaven.','Dock with passage');
+}
+
 function updateWickPassage(s){
  const run=s.wickAssault,lead=expeditionShip('kade'),hole=expeditionPortal('hole','Cambridge');
  // A pilot who already received the hole clearance in an earlier build keeps it.

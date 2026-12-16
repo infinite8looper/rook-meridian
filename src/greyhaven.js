@@ -385,6 +385,34 @@ function shopCopyNote(){
  if(p.docketCustody==='tally')return 'Six from the trench. Two from the lamps. I can hear Mara saying she watched the last one get on the tram.';
  return 'Two signatures and a burnt corner. There’s nothing here to say how many people came home. I’m glad Mara waited for that tram.';
 }
+function quillHomeBrief(st){
+ if(!p.port){
+  const run=p.mission.expeditionState?.homeFlight;
+  const landing=st.quillRoom==='shop';
+  if(!landing&&!run)return null;
+  const reason=landing||run.heard.includes('homeTobin')?'Tobin can give Senet a safe place to read the panels. ':
+   run.heard.includes('surrender')?'Voll is taking her flight record to the Crown. ':'';
+  const guide=greyhavenEscortGuide();
+  if(guide){
+   const command=guide.control?.action.split(':')[1].split('/')[0];
+   const button=({KeyN:'Objective (N)',F2:'Go To (F2)',F3:'Dock (F3)'})[command];
+   return reason+guide.title+' '+guide.hint+(button?' '+button:'');
+  }
+  return reason+(landing?'Dock at Greyhaven’s landing ring to meet Tobin.':expeditionOrders().join(' '));
+ }
+ if(!expeditionRoom())return 'Launch to rejoin Senet and Kade.';
+ if(lastPortTab!=='expedition')return 'Senet needs a quiet place to work. On the Concourse choose Visit Tobin’s equipment shop.';
+ const visit=p.mission.shopVisit;
+ if(!visit)return 'Continue the introductions at Tobin’s shop.';
+ if(visit.key==='shopRack'){
+  const copy=visit.reading?'Back to the rack closes the notebook. ':broughtBlueCopy()?'Checking GA 4716 is optional. ':'';
+  return 'Nell packed the panels in reading order. '+copy+'Sign the panels over to Senet.';
+ }
+ if(visit.key==='shopLast')return 'Senet has the panels. Return to the concourse and find paying work for the crew.';
+ if(p.senetPanels==='delivered')return 'Senet signed for both panels. Stay to hear what she and Kade need next.';
+ if(p.mission.quillLine<tobinHomeLines.indexOf('shopClear'))return 'Wait for Senet at the service door. She is seeing the crew off the apron.';
+ return 'The crew made it to the tram. Introduce Senet to Tobin and bring her the panel rack.';
+}
 function showTobinHome(reframe=false){
  const m=p.mission,visit=m.shopVisit,key=tobinHomeLines[m.quillLine||0],[actor,line]=quillTalk[key];
  const panel=key==='shopRack',last=key==='shopLast',copy=panel&&broughtBlueCopy(),reading=copy&&visit.reading;

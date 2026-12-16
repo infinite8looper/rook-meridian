@@ -132,6 +132,27 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** A simulated flight survived from launch through docking with the starting loadout, using only the Orders buttons and no supplied combat outcomes. A second run broke formation and used Go To to recover. Continue restored the comparison, open ticket, pressure alarm and launch deck. Check the time under fire in a live playthrough. In the simulation the route appeared after 47 seconds, with hull down to 55 percent when the pilot waited in place.
 
+## Wick Sound perimeter to the Greyhaven passage
+
+| Moment | Information earned | How to check |
+| --- | --- | --- |
+| Station attack → survey hole | An unidentified pilot protests the order to fire on a survey boat. The gate has a customs transmitter. | Clear the pursuit and stay with Senet. Follow Kade automatically or approach the survey hole on ship power. Manual passage is available within 2.5 km. Orders waits for Kade to ask Rook to go first. |
+| Crossing → Amber Crossing relay | All eight made it out. Kade sends the first fix while Senet explains the mark on the rim. | Use Go To relay. Approaching the relay triggers a hail. Hold fire and listen for two pilots to identify themselves. |
+| Voll’s account → trust | Voll says she refused the order. Senet recognizes the voice from Wick Sound. | Before Senet speaks, check that the log only reports the pilots’ claim. Afterwards open Radio recordings to compare the perimeter call, the hail and Senet’s reply. The player does not choose a side here. |
+| Passage → Greyhaven | The Margravine is blocking the route. The Dapple Mare is carrying the crew on auxiliary power. | Use Go To passage. Hold with Senet until Voll completes her pass. Clear the remaining escorts, listen for clearance, then Dock with passage. |
+
+**Checks.** The simulation used the live Orders actions and supplied combat outcomes at Wick Sound and during the second wave. Verified both crossings and that the three calls appear together on the recorder after Senet identifies the speaker. An early crossing by hand can carry pending radio instructions across the jump. Review that route for timing.
+
+## Coming home with the panels
+
+| Moment | What changed | Verify on return |
+| --- | --- | --- |
+| Greyhaven relay → landing | Voll intends to give the Crown the flight record. Kade has arranged to meet Tobin. | Let Kade mark the lane. Take relay three on the Greyhaven side and wait for clearance in orbit. Dock at Greyhaven. The log should immediately direct you to Visit Tobin’s equipment shop on the Concourse. |
+| Service door → receipt | Senet saw the crew onto the tram. The rack is still on Rook’s ship and the panels must stay in order. | Inspect GA 4716 if you have the copy. Reload while reading it. Sign the panels over. Reload again to confirm Senet has them. |
+| Return to the Concourse → next call | Senet needs somewhere safe to read the panels. Kade will trace the pilot who flew Quill. Eight people need feeding. | Increase net worth by 16,000 cr on a new pilot. Take contracts, trade or sell salvage. At rank 11 look for the Wager in Dispatch. When qualifying at a port, wait for Kade’s launch call to finish before docking again. |
+
+**Checks.** A simulated flight following the Wick departure reached Greyhaven, docked and opened the shop. Before the fix the Concourse log continued to tell the player to land. The regression follows the rack through signing and the end of the chapter. A separate pilot receives two simulated credits of 7,500 and 8,500. Verify the remaining amount on reload and compare a postponed invitation at the Wager. Check the actual earning pace and make sure the repeatable local jobs fit the urgency of the search.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -140,7 +161,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | --- | --- |
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Review these transitions in the rendered game. Fly the defense through the casualty report and Hearth invitation. Can a returning player identify why loyalties change and which ports remain safe? |
-| Wick Sound through Krell’s Refuge | Trace the print and panels after launch, the reason for visiting Tobin, the stakes of Hollis’s wager and the reason to return to the shop. Check declined invitations. |
+| The Wager through Krell’s Refuge | Check the stakes of Hollis’s wager and the reason to return to the shop. Check declined invitations. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
 | The Second Register | The first beacon test confirms the skipped briefing, approach, scan and handoff to the named berth. All 40 steps have a control hint. Verify the return to port, Vale’s explanation and every subsequent chapter transition in order. |
