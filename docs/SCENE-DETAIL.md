@@ -6,6 +6,16 @@ The columns below describe what to build or inspect. An illustration in this reg
 
 The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
 
+## Hearth · object and character close views
+
+[Paired close views](http://127.0.0.1:8942/carrier-795/review-hearth.html?start=askkade) · [Earlier gameplay camera](http://127.0.0.1:8942/carrier-777/review-hearth.html?start=askkade). Click **Hearth · Ask Kade**, then **Match booth detail**. Try **Lamp and glass**, **Mug and hand**, both faces and the apron. Move **Camera angle** to check each contact. **Game camera** restores the normal framing. **Show game interface** brings back the conversation. These lenses live only in the local review page. They change the active camera while the game runs. The reference crops identify subjects, not calibrated camera poses.
+
+1. Compare the whole shot first. Identify what is missing and where each prop must sit in relation to the hands, frame, lighting and background. Check from both sides before adding texture.
+2. Use the same handle path for modeling and clearance tests. The current grip comes from fitting five three-segment chains to a CC0 hand in millimetres with smooth weights into the palm. Regenerate using scripts/fit-crew-hands.py with the pinned hm08 source. The shipped arrays retain the original face order for the software and GPU poses.
+3. Check the handle, table and thumb over 85 frames. Also test triangle intersections between the fingers at nine stages of the curl. The initial fit crossed the index and middle fingers. Raising the index 2 mm cleared those intersections. The old flat resting hand still has coincident faces at its compressed underside at zero bend. The new intersection test covers the curl from 10% through full grip.
+4. Give objects their own silhouettes and light paths. Compare the rolled rim and inset drink, wear around the steel cylinder, curved bulb cage and lit bottle shoulders. Inspect the shelf in motion for shimmer and ribbon-like highlights. The shelf labels still use geometric marks. The scuffs on the mug are too coarse up close.
+5. Firefox review of the normal shot and close views still shows narrow fingers, a wrist seam, stiff upper bodies, angular hair clumps and flat lighting. The painting shows patrons, industrial depth and warm reflections missing from this angle. Resolve those in the same room with Jeremy before a wider rollout. No visual sign-off yet.
+
 ## Hearth · Rook’s grip
 
 [Reach and grip](http://127.0.0.1:8942/carrier-777/review-hearth.html?start=askkade) · [Earlier open hand](http://127.0.0.1:8942/carrier-775/review-hearth.html?start=askkade). Choose **Hearth · Ask Kade**, then **Hide game interface** and **Mug and hand**. Check the transition at the table as well as the final silhouette.
