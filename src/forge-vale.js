@@ -216,6 +216,7 @@ function moveAmberShip(e,s,dt){
  }
  return false;
 }
+function amberLosses(s){return s.lost.filter(role=>role.startsWith('assault')||role.startsWith('reserve')).length}
 function updateAmberDefense(s){
  if(mode!=='flight')return;
  const r=s.amberDefense,base=laneRoutePort('Bruchsal Base'),guide=expeditionShip('otto');
@@ -225,7 +226,7 @@ function updateAmberDefense(s){
   r.engaged=true;expeditionPhase('attack');
  }
  if(r.engaged&&s.phase!=='berth'){
-  const down=s.lost.filter(role=>role.startsWith('assault')||role.startsWith('reserve')).length;
+  const down=amberLosses(s);
   const friends=s.lost.filter(role=>role.startsWith('press')).length;
   if(!r.broken&&dist(flight.pos,base.pos)<=3000){
    r.broken=true;queueFlightOrders(r,'yardHelp','pressBreak','pressShutters');
