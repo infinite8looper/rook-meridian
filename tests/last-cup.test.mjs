@@ -40,12 +40,20 @@ test('an unanswered search cannot turn into a clinic report on an already issued
 for(const [choice,route,reply] of [['next','desk','cupDesk'],['pocket','pocket','cupPocket']]){
  test('Ward remembers the '+route+' ticket across the dealer, signing and Juniper handover',()=>{
   const r=mess();
-  r("lairAction('pocket');until('cupHome');reopen()");
+  r("lairAction('pocket');until('cupHome');startPilot('classic')");
+  assert.equal(r("lastPortTab"),'lair');
+  assert.match(r('independentBrief()'),/phone desk.*Ward/);
   assert.ok(r("!p.wardOrder.cup.route&&ui.innerHTML.includes('lair:pocket')"));
-  r(`lairAction('${choice}');lairAction('pocket');until('offer');lairAction('later');reopen()`);
+  r(`lairAction('${choice}');lairAction('pocket');until('offer');lairAction('later');startPilot('classic')`);
+  assert.ok(r("!p.lairVisit&&lastPortTab==='concourse'"));
+  r("stationPage('lair')");
   assert.equal(r('p.wardOrder.cup.route'),route);
   assert.ok(r("!lairLines('offer').includes('cupHome')"));
-  r("until('offer');lairAction('sign');until('aboard');next()");
+  r("until('offer');lairAction('sign');startPilot('classic')");
+  assert.ok(r("lastPortTab==='lair'&&lairLine('offer')==='signed'"));
+  assert.match(r('assignmentText()'),/recovery plan/);
+  r("until('aboard');next();startPilot('classic')");
+  assert.ok(r("!p.lairVisit&&lastPortTab==='concourse'"));
   assert.ok(r("inLairPocket()&&p.wardOrder.condition&&!p.wardOrder.cup.delivered"));
   assert.doesNotMatch(r('wardOrderLog()'),/Ward at the sling/);
   // Isolate the destination scene with the same order in the pilot record.
@@ -58,5 +66,20 @@ for(const [choice,route,reply] of [['next','desk','cupDesk'],['pocket','pocket',
   r("next();next();reopen()");
   assert.ok(r("lairRoom()==='lab'&&p.cellCustody==='Senet'"));
   assert.equal(r('p.wardOrder.cup.route'),route);
+ });
+}
+
+for(const [key,command,prompt] of [['negative','turn',/brass lamp/],['recorder','cue1',/mark her voice/]]){
+ test('Continue restores the '+key+' evidence and respects leaving the laboratory',()=>{
+  const r=mess();
+  r(`p.system='Omicron Minor';p.port='Toledo';p.cellCustody='Senet';p.lairReading='${key}'==='negative'?'print':'tape';
+   p.mission={source:'story',index:11,system:p.system,step:4,lairRevision:1,lairLine:'${key}'};
+   spawnLocal();stationPage('lair');lairAction('${command}');startPilot('classic')`);
+  assert.ok(r("lastPortTab==='lair'&&p.lairVisit==='lab'"));
+  assert.match(r("assignmentText()"),prompt);
+  assert.equal(r(key==='negative'?'p.mission.readerTurn':'p.mission.readerCue'),1);
+  r("stationPage('concourse');startPilot('classic')");
+  assert.ok(r("lastPortTab==='concourse'&&!p.lairVisit"));
+  assert.match(r("assignmentText()"),/Join Senet at the reader/);
  });
 }

@@ -264,8 +264,32 @@ function wardOrderLog(){
   (order.condition?'<p>My turn to ask for something in writing. If the doctors put me on a table, one of the two of them stays by the door.</p>':'')+
   '<div class="ward-copies">'+hearthWorkOrder()+hearthWorkOrder(true,order.condition)+'</div>'+receipt+messCupLog(order.cup)+'</details>';
 }
+function lairRoomBrief(room){
+ if(lastPortTab!=='lair')return room==='offer'?'Night Ferry → Concourse → Join Ward in the mess. The scientists have found a socket in the Folio.':
+  'Juniper Beacon → Concourse → '+lairRooms[room].button+'.';
+ const key=lairLine(room);
+ if(key===lairLines(room).at(-1))return 'Return to the concourse.';
+ if(room==='offer'){
+  if(key==='messDebt')return 'Turn the work order over to see who guaranteed the repairs.';
+  if(key==='messSignature')return 'Put the signed order beside the cups.';
+  if(Object.hasOwn(cupIssuers,key))return 'Send the spare cup to the phone desk or save it for Ward’s next landing.';
+  if(key==='offer')return 'Rig the tractor cradle to take the job, or visit the dealer first.';
+  return p.mission?'Listen to the recovery plan before Night Ferry enters the plasma cloud.':'Stay with Ward in the mess to hear what the scientists need for the Folio.';
+ }
+ if(room==='pad'){
+  if(p.mission.lairRecalled?.includes(key))return 'Listen to the approach recording before unloading the cell.';
+  if(key==='leaf')return p.juniperLeaf?'Give Kade the page.':'Give Kade the page. You can trace the glider first.';
+  return 'Oversee the handover of the cell to Senet at the runway.';
+ }
+ if(key==='choose')return 'Choose the field print or the ward tape to help Senet read the Folio.';
+ if(key==='recorder')return 'Find the president counting occupied beds, then mark her voice. Ivers can help.';
+ if(key==='negative')return 'Turn the print until its gap faces the brass lamp, then set it in the reader. Rowan can help.';
+ if(key==='sound')return 'Sound the glyphs to test the reading.';
+ return 'Stay with Senet and Quill at the reader.';
+}
 function showLairRoom(turnOrder=false){
  const room=lairRoom();if(!room)return;
+ p.lairVisit=room;
  const key=lairLine(room),keys=lairLines(room),act=(label,id,primary=false)=>button(label,'lair:'+id,primary?'act primary':'act');
  if(room==='lab'&&['negative','recorder'].includes(key))return showFolioEvidence(key);
  let actions=act(key===keys.at(-1)?'Return to the concourse':'Continue','next',true);
@@ -344,7 +368,7 @@ function lairAction(action){
   if(room==='lab'&&key==='sound')playFolioIntervals();
   return;
  }
- delete m.lairLine;AudioDeck.stopVoice();
+ delete p.lairVisit;delete m.lairLine;AudioDeck.stopVoice();
  if(room==='offer'){
   // The carrier carries the docked pilot to the isolated lair pocket.
   if(p.lairServicePaid||p.wardOrder?.charges?.length)m.clerkPaid=true;
