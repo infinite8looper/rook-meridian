@@ -208,6 +208,9 @@ function assignmentText(){
  if(st?.briefing==='ashby')return ashbyBrief();
  if(st&&p.mission.source==='story'&&p.slot==='classic'&&p.mission.index===1&&p.system===p.mission.system){
   if(p.port){
+   if(st.ashbyHandoff&&p.mission.transferDeck)return p.mission.custodySigned?
+    'Slate Reach signed for Ashby. Stay for Kade’s reply to your lead from Hearth.':
+    'Ashby is on the receiving deck at Slate Reach. Wait for the medic and the signed transfer.';
    if(outboundAshby()&&p.port==='Manhattan')return 'Kade has your lead on Lonner. Launch with Ward to check bonded cargo at the Red Mesa crossing.';
    return 'Launch to resume the investigation. '+st.text;
   }
@@ -904,6 +907,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='serpenthelm'){serpentHelm(k);return}
+ if(a==='ashbyhelm'){
+  const control=ashbyHelmControl();
+  if(control?.action===action)keyFlight(control.key,{shiftKey:control.key==='KeyB'});
+  return;
+ }
  if(a==='valehelm'){
   const control=valeHelmControl();
   if(control?.action!==action)return;

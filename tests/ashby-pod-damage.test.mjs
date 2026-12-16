@@ -144,3 +144,24 @@ test('a bolt crossing the moving pod before it reaches the socket can destroy it
   assert.ok(run(before?"page==='podLoss'&&p.mission.hunt.podLoss==='destroyed'&&!p.mission.prisoner":'p.mission.prisoner&&step().custodyCrossing'));
  }
 });
+
+test('the live pod offers a selective tow then a formation exit while Ward prepares the crossing',()=>{
+ const run=intercept();
+ run(`AudioDeck.unlock=()=>{};flight.pos=V.add(pod.pos,[20,0,0]);focusId=null;
+  const press=()=>doAction(ashbyHelmControl().action)`);
+ assert.equal(run('ashbyHelmControl().key'),'KeyN');
+ run('press()');
+ assert.equal(run('ashbyHelmControl().key'),'KeyB');
+ run(`const tow=ashbyHelmControl().action;press();doAction(tow)`);
+ assert.ok(run("pod.tractor&&!ashbyHelmControl()"));
+ run(`for(let i=0;i<150&&!step().custodyCrossing;i++)updateFlight(1/30);
+  if(ashbyHelmControl()?.key==='KeyN')press()`);
+ assert.equal(run('ashbyHelmControl()?.key'),'F4');
+ run(`const follow=ashbyHelmControl().action;press();doAction(follow);save();startPilot('classic')`);
+ assert.ok(run("p.mission.prisoner&&getE(flight.auto)===homeboundWing()&&flight.autoMode==='formation'&&!ashbyHelmControl()"));
+ assert.match(run("assignmentText()"),/Flying with Ward/);
+ run(`const h=homeboundState();h.marked=true;markReturnTarget(laneRoutePort('gate:New York'));doAction(follow)`);
+ assert.equal(run("ashbyHelmControl()?.key"),'F2');
+ run("homeboundState().docking=true");
+ assert.equal(run("ashbyHelmControl()?.key"),'F3');
+});

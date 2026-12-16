@@ -810,6 +810,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const helm=$('#pump-helm');
  const control=escort?.control||
   (p.slot==='register'&&valeHelmControl(dispatch))||
+  (!off&&p.mission?.index===1&&ashbyHelmControl())||
   (!p.mission&&p.yardCourse&&text===hasumiIntervalOrders()?.[0]&&slateHelmControl())||
   (!off&&st?.kind==='wagerRace'&&wagerControl())||
   (!off&&st?.krell&&krellFlightGuide()?.control)||

@@ -60,3 +60,68 @@ test('the Watch panel has three live arrival estimates before inspection and kee
  updateCustoms(.1);refresh()`);
  assert.ok(run("rows.every(r=>!r.disabled&&list.children.includes(r))&&bandContacts('Watch').length===3"));
 });
+
+test('the helm follows the customs assignment, rejects duplicate taps and waits for the seal',()=>{
+ const run=crossing();
+ assert.equal(run("ashbyHelmControl().key"),'F2');
+ run(`AudioDeck.unlock=()=>{};const tap=()=>doAction(ashbyHelmControl().action);
+ const first=ashbyHelmControl().action;tap();doAction(first)`);
+ assert.ok(run("flight.auto===obj().id&&flight.autoMode==='goto'&&!ashbyHelmControl()"));
+ run("for(let i=0;i<2000&&p.mission.customs.release==null;i++)updateFlight(.05);focusId=watchShip('tools').id");
+ assert.equal(run("ashbyHelmControl().key"),'KeyN');
+ run("tap();const approach=ashbyHelmControl().action;tap();for(let i=0;i<450&&!inInspectionRange(obj());i++)updateFlight(.05);doAction(approach)");
+ assert.equal(run('ashbyHelmControl().key'),'KeyO');
+ run("const scan=ashbyHelmControl().action;tap();doAction(scan);resume()");
+ assert.match(run("ashbyLogEntry()"),/I read the declaration/);
+ assert.doesNotMatch(run("ashbyLogEntry()"),/Merrit Fenn|Slate Reach/);
+ assert.equal(run("ashbyHelmControl().key"),'F4');
+ run("tap();doAction(scan)");
+ assert.ok(run("flight.autoMode==='formation'&&!ashbyHelmControl()"));
+});
+
+test('Ward’s scan survives a cold start without naming the pilot before he speaks',()=>{
+ const run=crossing();
+ run(`keyFlight('F2',{});for(let i=0;i<3200&&p.mission.customs.phase!=='order';i++)updateFlight(.05);
+  resume()`);
+ assert.ok(run("p.mission.customs.wardScan&&!p.mission.customs.scans.includes('survey')"));
+ assert.match(run('assignmentText()'),/Ward’s scan/);
+ assert.match(run('ashbyLogEntry()'),/Ward sent me his scan/);
+ run("acceptSurveySurrender(watchShip('survey'));updateCustoms(8);updateCustoms(8)");
+ assert.doesNotMatch(run('ashbyLogEntry()'),/Merrit Fenn/);
+ assert.equal(run('ashbyHelmControl()'),undefined);
+ run("updateCustoms(7);resume()");
+ assert.match(run('ashbyLogEntry()'),/Merrit Fenn/);
+ assert.doesNotMatch(run('ashbyLogEntry()'),/tagged the second/);
+});
+
+test('Brasswater preserves the marked picket separately from a deliberately tracked contact',()=>{
+ const run=game(true);
+ run(`AudioDeck.unlock=()=>{};p=newPilot('classic');p.chapter=1;p.system='Colorado';p.ashbyClearance=p.reachWorks=true;
+ p.mission={source:'story',index:1,step:3,n:0,system:p.system,ashbyRevision:9};spawnLocal();enterFlight();
+ for(const e of world.filter(e=>e.huntRole)){e.pos=reachConvoyBerth(e.huntRole);e.vel=[0,0,0]}
+ flight.pos=V.add(huntShip('guard2').pos,[0,0,120]);updateHunt(.05);
+ const other=fieldGuards().find(e=>e!==obj()),marked=obj().huntRole;
+ focusId=other.id;keyFlight('F2',{});
+ const reload=()=>{save();const record=JSON.stringify(p);readStore=()=>JSON.parse(record);startPilot('classic')};
+ reload()`);
+ assert.ok(run("obj().huntRole===marked&&target().huntRole===other.huntRole&&flight.auto===target().id&&flight.autoMode==='track'"));
+ assert.equal(run("ashbyHelmControl().key"),'KeyN');
+ run("doAction(ashbyHelmControl().action);updateFlight(.05);doAction(ashbyHelmControl().action);reload()");
+ assert.ok(run("target()===obj()&&flight.auto===obj().id&&flight.autoMode==='track'&&!ashbyHelmControl()"));
+ run("manualFlight();reload()");
+ assert.ok(run("flight.auto==null&&ashbyHelmControl().key==='F2'"));
+});
+
+test('the transfer receipt keeps only the reply to the lead sent from Hearth',()=>{
+ const run=game();
+ run("p=newPilot('classic');p.ashbyClearance=true;p.ashbyQuestion='windows'");
+ assert.doesNotMatch(run("ashbyLogEntry()"),/Nine seconds|first copy/);
+ run("p.chapter=1;p.concordClearance=true");
+ assert.doesNotMatch(run("ashbyLogEntry()"),/Nine seconds|first copy/);
+ run("p.chapter=2");
+ assert.match(run("ashbyLogEntry()"),/Nine seconds/);
+ assert.doesNotMatch(run("ashbyLogEntry()"),/first copy/);
+ run("p.ashbyQuestion='faces'");
+ assert.match(run("ashbyLogEntry()"),/first copy/);
+ assert.doesNotMatch(run("ashbyLogEntry()"),/Nine seconds/);
+});

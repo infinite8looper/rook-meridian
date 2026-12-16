@@ -88,7 +88,10 @@ function homeboundOrders(){
  if(step()?.custodyCrossing){
   if(h.docking)return ['Dock with the Meridian jump gate.','Objective (N) → Dock (F3) · The pod is cleared to cross'];
   if(h.marked)return ['Carry Ashby to the Meridian gate.',h.checkIn?'Kade has the beacon · Continue to the gate':'Objective (N) → Go To (F2) · Ward is on your port quarter'];
-  return ['Carry the live prisoner home.','Ward is releasing Slate and preparing the Meridian gate fix.'];
+  const ward=homeboundWing();
+  const following=ward&&flight.auto===ward.id&&flight.autoMode==='formation';
+  const hint=!ward?'Wait for the Meridian gate fix.':following?'Flying with Ward · Await the Meridian gate fix.':'Objective (N) → Formation (F4) · Follow Ward out of the field.';
+  return ['Carry the live prisoner home.',hint];
  }
  if(!h.laneMarked)return ['Identify the flight to the Vigilant.','Keep Ward in sight while the watch checks the custody beacon.'];
  return null;
