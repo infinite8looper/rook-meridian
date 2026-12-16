@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Beckford clearance and the Isar voices
+
+**Current review.** 7d97c7db covers the Cresset dust fixes, queued intake, Van Esch and the optional infirmary and bench, the survey gate and the landing timer at Lantern Anchor. See [26 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) on port 8942, carrier-634 revision 20d03378fc4768b7. Start with nightdesk, isararrival, beckfordlab or stonebench. All 26 restore through the game. The launcher, listening page and five new MP3s matched over HTTP. 362 focused checks passed before adding the final cruiser clip. Chrome terminated at launch and the computer preview host was unavailable. The checks use the game scripts without rendering. Check UI, pacing, speech emphasis and phone layout separately.
+
+**Audio.** All seven timed arrival calls have synthetic recordings. Ward’s cue moved earlier with his saved identifier preserved. 3,474 of 3,713 lines mapped. No broken mappings. Five silent calls on the standard 18-call first flight through recovery, no skipped cues. Check voice-production/dec15-isar-{ward,nine}/takes.json for new follow-up takes from existing CPU jobs before recording again. The 7.44 s Ward and 4 s warning are installed. Hold cast-4 and cast-5 for retakes, see [production](VOICE-PRODUCTION.md). Verify words, timing and delivery before release.
+
+**Continue.** Review the [continuity audit](CAMPAIGN-CONTINUITY.md) and follow Mair’s two routes through the next landing and Quill lead. Recheck what a returning pilot knows, who has the stone and which controls move the story. Exercise the full escape in a rendered browser. Preserve the Senet single-scene sign-off, saved-game isolation and unrelated user edits. Check Pages status directly before treating the public site as current.
+
 ## December 15 · Isar radio and the Hearth warrant
 
 **Current review.** 6b037eed and 9294425e add a saved receiver queue, three synthetic recordings, the casualty roll, Kez’s questions and the warrant diversion. [Local review starts](BROWSER-QA.md#opening-first-orders-and-service-door) use carrier-630 on port 8942, revision 2d7857eb67ef82f5. Verified all 24 pilots by loading them and compared the launcher, listening page and three MP3s over HTTP. The 170 checks passed including both accelerated 13-chapter walkthroughs. Thirteen focused radio and production tests passed after adding the installed-reference option. Both apron paths reached the Juniper diversion. The walkthroughs bypass combat difficulty. Rendered UI, speech emphasis and physical phone review remain open.
