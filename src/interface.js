@@ -166,6 +166,8 @@ function assignmentText(){
   if(brief)return brief;
  }
  if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
+ if(st?.lairRoom&&lairRoom()===st.lairRoom)return lairRoomBrief(st.lairRoom);
+ if(st?.expedition==='cellRaid'&&p.port===ferryName)return 'Launch from Night Ferry. Listen for Kade and Ward before entering the plasma cloud.';
  if(st?.rescueRoom&&presidentialRoom()===st.rescueRoom)return rescueRoomBrief(st.rescueRoom);
  if(st?.expedition==='rescueEscape'&&p.port==='Prison Station Mitchell')return 'Launch from the infirmary. President Ivers is aboard Kade’s fighter. Follow Greyfin to the return gate.';
  if(st?.expedition==='rescueShortcut'&&p.port==='Buffalo Base')return 'Launch from the repair berth. Wait for Strider to split the flight before taking the inner fold.';
@@ -242,6 +244,7 @@ function stationPage(tab,receipt){
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(previousTab==='nightList'&&tab!=='nightList')AudioDeck.stopVoice();
  if(previousTab!==tab&&(previousTab==='dispatch'||previousTab==='paleWatch'))AudioDeck.stopConversation();
+ if(p.lairVisit&&!['bar','lair'].includes(tab)){delete p.lairVisit;AudioDeck.stopVoice();save()}
  if(p.mission?.rescueVisit&&!['bar','president'].includes(tab)){delete p.mission.rescueVisit;AudioDeck.stopVoice();save()}
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
  if(p.mission?.departure?.onApron&&tab!=='departure'){delete p.mission.departure.onApron;AudioDeck.stopVoice();save()}

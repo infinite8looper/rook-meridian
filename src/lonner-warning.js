@@ -213,13 +213,7 @@ function kadeIntervalOrders(){
 
 function independentBrief(){
  if(p&&presidentialRoom()==='brief')return flightLineBrief();
- if(p&&!p.mission&&lairRoom()==='offer'){
-  if(lastPortTab!=='lair')return 'Night Ferry → Concourse → Join Ward in the mess. The scientists have found a socket in the Folio.';
-  const key=lairLine('offer');
-  if(key==='offer')return 'Rig the tractor cradle to take the job, or visit the dealer first.';
-  if(Object.hasOwn(cupIssuers,key))return 'Decide where to send the spare cup from the evacuation crew.';
-  return 'Stay with Ward in the mess to hear what the scientists need for the Folio.';
- }
+ if(p&&!p.mission&&lairRoom()==='offer')return lairRoomBrief('offer');
  const orders=kadeIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders()||ondaIntervalOrders()||kesselIntervalOrders();
  if(!orders)return ashbyIntervalBrief();
  const work=currentStoryWork();
