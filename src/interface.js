@@ -167,7 +167,8 @@ function assignmentText(){
  }
  if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
  if(st?.lairRoom&&lairRoom()===st.lairRoom)return lairRoomBrief(st.lairRoom);
- if(st?.expedition==='cellRaid'&&p.port===ferryName)return 'Launch from Night Ferry. Listen for Kade and Ward before entering the plasma cloud.';
+ if(st?.expedition==='cellRaid'&&p.port===ferryName)return 'Launch from Night Ferry into the plasma cloud. Wait for Orrel’s survey fix, then use Go To.';
+ if(st?.lair&&!p.port&&p.mission.system===p.system&&p.mission.expeditionState?.leg===st.expedition)return lairOrders().join(' ');
  if(st?.rescueRoom&&presidentialRoom()===st.rescueRoom)return rescueRoomBrief(st.rescueRoom);
  if(st?.expedition==='rescueEscape'&&p.port==='Prison Station Mitchell')return 'Launch from the infirmary. President Ivers is aboard Kade’s fighter. Follow Greyfin to the return gate.';
  if(st?.expedition==='rescueShortcut'&&p.port==='Buffalo Base')return 'Launch from the repair berth. Wait for Strider to split the flight before taking the inner fold.';
@@ -805,6 +806,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='serpenthelm'){serpentHelm(k);return}
+ if(a==='lairhelm'){
+  const key=k.split('/')[0];
+  if(lairHelmControl()?.action===action)keyFlight(key,{shiftKey:key==='KeyB'});
+  return;
+ }
  if(a==='rescuehelm'){if(rescueHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='kesselhelm'){if(kesselHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='archhelm'){if(archHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}

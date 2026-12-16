@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {wagerVisit} from '../scripts/play/wager-pilot.mjs';
+
+function raid(){
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:11,system:'Omicron Beta',port:null,mission:{
+ source:'story',index:11,step:1,n:0,system:'Omicron Beta',lairRevision:1,lairChart:2}});
+ spawnLocal();enterFlight();
+ const raidState=()=>lairState(),raidWatch=()=>raidState().plasmaWatch;
+ const helmLabel=()=>helmButton().hidden?'':helmButton().textContent;`);
+ return run;
+}
+
+test('Orrel gives the pilot a survey fix, then the helm retires it when the attack begins',()=>{
+ const run=raid();
+ assert.match(run('brief()'),/Orrel.*collapse/);
+ assert.equal(run('helmLabel()'),'');
+ run("raidWatch().heard.push('ferry');updatePlasmaApproach(raidState(),.1);resume();clearFlightTarget()");
+ assert.match(run('helmLabel()'),/Select Plasma survey fix/);
+ run('tapHelm()');
+ assert.equal(run('helmLabel()'),'Fly to survey fix');
+ run('const old=helmButton().dataset.action;tapHelm()');
+ assert.ok(run("flight.auto===obj().id&&helmLabel()===''"));
+ run("flight.pos=plasmaPoint(-1373,100,-2037);updatePlasmaApproach(raidState(),.1);doAction(old)");
+ assert.ok(run('!flight.auto&&!obj()'));
+ assert.match(run('brief()'),/Evade fire/);
+ run('resume()');
+ assert.match(run('brief()'),/Evade fire/);
+ run("const threat=world.find(e=>e.plasmaGuard);threat.cloak=0;threat.pos=V.add(flight.pos,[0,0,200]);clearFlightTarget()");
+ assert.equal(run('helmLabel()'),'Target attacker');
+ run('tapHelm()');
+ assert.ok(run("isHostile(target())&&helmLabel()===''"));
+});
+
+test('the generator tally and next order survive Continue without steering into an in-range target',()=>{
+ const run=raid();
+ run("Object.assign(raidWatch(),{clock:100,foldAt:30,contactAt:80,revealAt:90});cellPhase('feeds');clearFlightTarget()");
+ assert.match(run('brief()'),/3 of 3/);
+ run('tapHelm()');
+ assert.equal(run('helmLabel()'),'Approach generator');
+ run('const first=obj();flight.pos=V.add(first.pos,[0,0,150])');
+ assert.equal(run('helmLabel()'),'');
+ run("hurt(first,1e5);resume()");
+ assert.match(run('brief()'),/2 of 3/);
+ assert.ok(run("obj().lairFeed&&obj().expeditionRole!==first.expeditionRole"));
+});
+
+test('the vent lock suppresses helm input and the chamber offers a tractor only in clear reach',()=>{
+ const run=raid();
+ run(`Object.assign(raidWatch(),{clock:150,foldAt:40,contactAt:105,revealAt:115,shieldsDown:131});
+ p.mission.ferryClear=true;raidState().lost.push('feed0','feed1','feed2');cellPhase('lip');
+ flight.pos=obj().pos.slice();updateLairFlight(.1);resume()`);
+ assert.match(run('brief()'),/vent to open/);
+ assert.equal(run('helmLabel()'),'');
+ run("for(let i=0;i<55;i++)updateLairFlight(.1);clearFlightTarget();tapHelm()");
+ assert.equal(run('helmLabel()'),'Enter chamber');
+ run("flight.pos=V.add(coreCell,[0,0,50]);updateLairFlight(.1);clearFlightTarget();tapHelm()");
+ assert.equal(run('helmLabel()'),'Tractor power cell');
+ run("tapHelm();resume()");
+ assert.match(run('brief()'),/beam clear/);
+ assert.equal(run('helmLabel()'),'');
+ run("updateSalvageTractor(1.1)");
+ assert.ok(run("p.cellCustody==='Rook'&&raidState().phase==='coreExit'"));
+});
+
+test('the lower lock offers a clearance course, then retires it when Ward calls the turn',()=>{
+ const run=raid();
+ run(`Object.assign(raidWatch(),{clock:200,foldAt:40,contactAt:105,revealAt:115,shieldsDown:131,exitAt:195});
+ p.mission.ferryClear=true;p.mission.cellTaken=true;p.cellCustody='Rook';
+ raidState().lost.push('feed0','feed1','feed2');flight.pos=lairOffset([0,-490,0]);
+ cellPhase('keel');resume();clearFlightTarget();tapHelm()`);
+ assert.equal(run('helmLabel()'),'Clear the lower lock');
+ run('const go=helmButton().dataset.action;tapHelm()');
+ assert.ok(run("flight.auto===obj().id&&obj().pos[1]<flight.pos[1]"));
+ run("raidWatch().clock=211;updateLairFlight(.1);doAction(go);clearFlightTarget();tapHelm()");
+ assert.equal(run('helmLabel()'),'Reach passage');
+ run("flight.pos=V.add(cellPortal().pos,[0,0,390]);updateLairFlight(.1)");
+ assert.equal(run('helmLabel()'),'Dock with passage');
+});
+
+test('Juniper marks visible attackers, respects manual selection and switches to landing at the ring',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:11,juniperSurvey:1,system:'Omicron Minor',port:null,cellCustody:'Rook',
+ mission:{source:'story',index:11,step:2,n:0,system:'Omicron Minor',lairRevision:1,lairChart:2,colonyWing:1}});
+ spawnLocal();enterFlight();const homeState=()=>lairState(),helmLabel=()=>helmButton().hidden?'':helmButton().textContent;
+ updateLairFlight(1.1);const ally=expeditionShip('kade'),first=colonyFoes()[0];focusId=ally.id;
+ first.cloak=0;first.pos=V.add(flight.pos,[0,0,1300]);updateLairFlight(.1);`);
+ assert.ok(run("obj()===first&&target()===ally"));
+ assert.match(run('helmLabel()'),/^Select Choir/);
+ run("tapHelm()");
+ assert.equal(run('helmLabel()'),'Pursue fighter');
+ run("const second=colonyFoes()[1];second.cloak=0;second.pos=V.add(flight.pos,[0,0,50]);updateLairFlight(.1)");
+ assert.ok(run('obj()===first'));
+ run("first.fuseAt=2;updateLairFlight(.1)");
+ assert.ok(run("obj()===second"));
+ run("cellPhase('homeward');clearFlightTarget();tapHelm()");
+ assert.match(run('brief()'),/Juniper Beacon/);
+ assert.doesNotMatch(run('brief()'),/Toledo/);
+ assert.equal(run('helmLabel()'),'Approach Juniper Beacon');
+ run("tapHelm();flight.pos=V.add(laneRoutePort('Toledo').landingRing,[0,0,2500]);updateLairFlight(.1)");
+ assert.equal(run('helmLabel()'),'Request landing');
+ run("tapHelm()");
+ assert.ok(run("flight.autoMode==='dock'&&helmLabel()===''"));
+});

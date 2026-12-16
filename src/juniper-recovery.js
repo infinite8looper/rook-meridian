@@ -105,6 +105,8 @@ function applyKesselHit(e,b){
 }
 function colonyObjective(s){
  if(s.phase==='homeward'||s.phase==='berth')return laneRoutePort('Toledo');
+ const current=obj();
+ if(current?.colonyWatch!=null&&!current.dead&&current.cloak<.15&&current.fuseAt==null)return current;
  return nearest(colonyFoes().filter(e=>e.cloak<.15&&e.fuseAt==null),flight.pos)||expeditionShip('kade');
 }
 const colonyCallSeconds={
@@ -132,6 +134,9 @@ function updateColonyRescue(s,dt){
   const fuse=r.fuses?.[e.expeditionRole];
   if(fuse!=null){e.fuseAt=fuse;if(r.clock-fuse>=2)hurt(e,e.health+e.shield+100,1e5,'kinetic',false)}
  }
+ // Kade is the initial rendezvous. Replace her marker on the first
+ // visible attacker and on each burn-out, without stealing manual aim.
+ if((s.phase==='fight'||s.phase==='relief')&&obj()!==colonyObjective(s))selectExpedition(true);
  if(s.phase==='relief'&&!colonyFoes().length){
   for(const q of expeditionShips())q.health=Math.max(q.health,q.maxHealth*.5);
   cellPhase('homeward');queueFlightOrders(r,'clear','owe');selectExpedition();
