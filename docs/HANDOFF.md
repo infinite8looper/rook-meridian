@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 16 · The admissions stair
+
+**Current visual sample.** [Hearth · Ask Kade](http://127.0.0.1:8942/carrier-747/review-hearth.html?start=askkade) → Look out at admissions → Hide game interface. Compare [the previous view](http://127.0.0.1:8942/carrier-741/review-hearth.html?start=askkade). Firefox desktop verified the angled cockpit, clear door and visible stair. 5cdc1d92, bundle 391958e9414c25d8, 83 focused checks passed. [Construction, revisions and review gaps](SCENE-DETAIL.md#measuring-objects-from-the-pilots-seat). Keep the other rooms and flight models on hold for Jeremy’s review. The people, bench, walls, city, light and materials are still well short of the painting. The next gameplay check is a cold load after Vale’s filing, then free flight and a job. Preserve all linked reviews.
+
 ## December 16 · Second Shift comes home
 
 **Review.** [Hearth comparison](http://127.0.0.1:8942/carrier-741/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. Show the interface to choose Look out at admissions. Keep the art review to this sample while awaiting Jeremy’s feedback. [Object study](SCENE-DETAIL.md#measuring-objects-from-the-pilots-seat). Keep shared local builds and unrelated workspace edits.
