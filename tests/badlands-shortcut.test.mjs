@@ -31,7 +31,9 @@ test('Kade and Ward join on the first call; the 4 km fold transmission and the f
  until(()=>fold.heard.includes('lowEnd'));const order=rescueOrders()[0];`);
  assert.ok(run('early&&awaiting&&edge&&quiet&&briefing'));
  assert.deepEqual([...run('first')],['lowEnd']);
- assert.equal(run('order'),'Enter the inner Badlands fold.');
+ assert.equal(run('order'),'Enter the inner Badlands fold (N → F3).');
+ run("focusId=null;keyFlight('KeyN',{})");
+ assert.ok(run("target()===inner&&rescueHelmControl()?.label==='Take inner fold'"));
  assert.ok(run("!fold.heard.includes('silence')"));
 });
 
