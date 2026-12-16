@@ -201,6 +201,18 @@ These legs used the live simulation, normal pilot controls and 50 ms steps. Chec
 
 **Checks.** The automated route reads the Orders button and invokes its action, including selection and clearance waits. An old lane button must do nothing after the objective changes. Separate checks cover both questions and returning to the interview. The simulation skips cinematic playback and supplies combat losses once the attack begins. Still check whether the instructions are readable alongside the actual radio calls and whether a first-time pilot knows when to wait.
 
+### The lamp crew’s count
+
+[Descent](http://127.0.0.1:8942/carrier-833/review-golden.html?start=firstpass) · [Two lights](http://127.0.0.1:8942/carrier-833/review-golden.html?start=receiver) · [The hatch](http://127.0.0.1:8942/carrier-833/review-golden.html?start=rack) · [Escape plan](http://127.0.0.1:8942/carrier-833/review-golden.html?start=escape)
+
+The ridge repeats the ship beacon. Check it to cut the beacon and see which light keeps flashing. Nell counts six people at the trench, then two on the lamp run. Send two to get her text reply. Sending six or eight gives a hint and leaves both the reply and the direct descent available. On an answered run the count comes back in Rook’s panel notes after the last two board. The briefing identifies each ship’s load and shows the current cargo space. The stone travels outside the hold. The pilots with the receipt and with the original docket can both proceed.
+
+The continuous playback reaches the search fix before the receiver opens, then brakes to the pad before Kade speaks about the landing desk. Choosing Skip landing cuts to the work light instead. Test at uneven frame intervals, on Continue and with the older distance-only saves.
+
+[Quiet pocket](http://127.0.0.1:8942/carrier-833/review-golden.html?start=goquiet) · [Field print](http://127.0.0.1:8942/carrier-833/review-golden.html?start=wicktable) · [Comparison](http://127.0.0.1:8942/carrier-833/review-golden.html?start=wickstone) · [Receiver](http://127.0.0.1:8942/carrier-833/review-golden.html?start=wickwatch) · [Launch](http://127.0.0.1:8942/carrier-833/review-golden.html?start=wicklaunch)
+
+In the paid pilot simulation the mark appeared at 47 s, the quiet hold began at 86 s, formation at 116 s, the berth wait at 127 s and docking was offered at 152 s. Continue at the pocket restored the mark. Hull fell from 100 to 68.74. No ammunition was available. The field print, comparison, ticket, pressure alarm and launch deck all survived reloads. Six fighters and the gunboat went down after Wick’s breakup with simulated flight controls, no supplied combat losses. The pilot had 67,843 credits and ten repair bots. Check the approach under live voice timing before changing the difficulty.
+
 ## From the broken ring to Wick Sound
 
 | Moment | Why it matters | Orders and fallback |

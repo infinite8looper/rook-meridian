@@ -6,6 +6,14 @@ The columns below describe what to build or inspect. An illustration in this reg
 
 The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
 
+## Hearth · handling the mug
+
+[Compare the latest booth with the painting](http://127.0.0.1:8942/carrier-833/review-hearth.html?start=askkade) or [open the earlier booth](http://127.0.0.1:8942/carrier-823/review-hearth.html?start=askkade). Choose **Hearth · Ask Kade** and **Hide game interface**. Wait for Rook to take the mug. Select **Mug and hand** and **Match booth detail**, then slide the camera to look along the handle. Return to **Game camera** for the two-shot.
+
+1. Match the physical landmarks first. The first adjustment thickened the digits all the way through the grasp. At 70% closure the fingers crossed, and a pad pressed through the handle. The current generator spreads the pads only on the exposed side, tapers the displacement before the strap and spreads the heel near the wood. Regenerate from the pinned body in [Human animation research](HUMAN-ANIMATION-RESEARCH.md). Compare the pose at multiple weights, then measure handle clearance across the full reach with the actual arm solver. Check the thumb in profile. The other hand can look like an extra fingertip behind the handle.
+2. Look for unmotivated reflections in motion. The first lighting change exposed a grid in the grain. Sample different scales in oblique directions and break up the glints from the window and lamp separately. Check the amber streak against the mug as the camera moves. The glass rack now has two rails, five stem glasses, a place for a missing glass and a lower guard clear of the seals. Check the attachment from below the rail and the shadow at the heel of Rook’s hand.
+3. Firefox confirmed the new shapes and lighting at normal distance and close up. The close-up still shows an abrupt cuff, too much space around the forearm, a stiff grip and a bright rolled lip. The hands, shoulders, hair, expression, bench height and empty space behind the cast still diverge from the painting. **Await Jeremy’s review before extending this visual treatment.** Keep the wider prop audit open for ships, fixtures, tools, vehicles and buildings.
+
 ## Hearth · the night watch and the bottle stock
 
 [Review the booth](http://127.0.0.1:8942/carrier-823/review-hearth.html?start=askkade). Choose Hearth · Ask Kade and Hide game interface. Compare [the earlier view](http://127.0.0.1:8942/carrier-813/review-hearth.html?start=askkade). Restore the UI and choose **Look out at admissions**. Check that the tower stays on the same roof behind the rescue boat.
