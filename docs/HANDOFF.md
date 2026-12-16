@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 16 · The admissions stair
+
+**Current visual sample.** [Hearth · Ask Kade](http://127.0.0.1:8942/carrier-747/review-hearth.html?start=askkade) → Look out at admissions → Hide game interface. Compare [the previous view](http://127.0.0.1:8942/carrier-741/review-hearth.html?start=askkade). Firefox desktop verified the angled cockpit, clear door and visible stair. 5cdc1d92, bundle 391958e9414c25d8, 83 focused checks passed. [Construction, revisions and review gaps](SCENE-DETAIL.md#measuring-objects-from-the-pilots-seat). Keep the other rooms and flight models on hold for Jeremy’s review. The people, bench, walls, city, light and materials are still well short of the painting. The next gameplay check is a cold load after Vale’s filing, then free flight and a job. Preserve all linked reviews.
+
+## December 16 · Second Shift comes home
+
+**Review.** [Hearth comparison](http://127.0.0.1:8942/carrier-741/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. Show the interface to choose Look out at admissions. Keep the art review to this sample while awaiting Jeremy’s feedback. [Object study](SCENE-DETAIL.md#measuring-objects-from-the-pilots-seat). Keep shared local builds and unrelated workspace edits.
+
+**Second Register.** [Final four chapters and manual checks](CAMPAIGN-CONTINUITY.md#the-return-of-second-shift). [48 temporary Vale pilots](http://127.0.0.1:8942/carrier-741/review-vale.html?start=valeradio) verified by restore in the simulation, bundle 358c11127dfdb863. Same pilot through the full story, with losses and retries. Kingfisher earned a refit in Alborada. Continue using the repair command in formation. No friendly port was known at the end of 12. Accepted by radio and flew back to Frostline. Check manual difficulty and repair guidance. Local /tmp/rook-{end10503,berth504,step3d510,step4d510,radio510,step7d511,step9d511,step10d511,end13511}.json. Use the register slot. Test post-story saves, launch and free travel next. b36d3752 reached main after 1,014 focused tests, including the bounded Quill crossing rehearsal from bd5ccd1a. Check Pages separately. Both local Chrome capture binaries failed on launch, use the live browser for visual checks.
+
 ## December 16 · Around Hoshin
 
 **Current local review.** [Hearth at the window](http://127.0.0.1:8942/carrier-741/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. Show it again to choose Look out at admissions. Keep this room available for Jeremy’s review before extending art changes to other sets. [Prop measurements and specific fixes](SCENE-DETAIL.md#measuring-objects-from-the-pilots-seat) cover the boat, cart, stair, trolley and cloth. 161b189b measures desktop and landscape projections. This is a diagnostic only. Keep shared links. [Vale trade lanes](http://127.0.0.1:8942/carrier-741/review-campaign.html?start=valechain) is one of 204 temporary pilots restored in simulation, HTTP bundle 358c11127dfdb863.

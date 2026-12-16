@@ -1322,31 +1322,173 @@
     }
     return m;
   }
-  function havenBoat(){
+  // At Hearth we see the broadside from the admissions window. Leave
+  // the straight part of the cabin open for the recessed window bays.
+  function reliefShoulder(t){
+    // Rolled edges with a flatter middle panel between the two bends.
+    const u=1-t;
+    return [1-.32*t*t*(1+.72*u),1-.54*u*u*(1+.72*t)];
+  }
+  function reliefSection(z,w,h){
+    const side=[ [1,-.45] ];
+    for(let i=0;i<=8;i++)side.push(reliefShoulder(i/8));
+    return [[-.76*w,-h,z],...side.map(([x,y])=>[-x*w,y*h,z]),
+      ...side.reverse().map(([x,y])=>[x*w,y*h,z]),[.76*w,-h,z]];
+  }
+  function reliefCabin(m,A,B){
+    const center=[0,0,0],hull='#bcb7a7',rim='#878e89',rubber='#1d292e';
+    for(let i=0;i<A.length;i++){
+      const j=(i+1)%A.length;
+      if(Math.abs(A[i][0])===5.9&&A[i][0]===A[j][0])continue;
+      quad(m,A[i],A[j],B[j],B[i],hull,0,center);
+    }
+    for(const side of [-1,1]){
+      const wall=(z0,z1,lo,hi,col=hull)=>{
+        const x=side*5.9;
+        quad(m,[x,lo,z0],[x,lo,z1],[x,hi,z1],[x,hi,z0],col,0,center);
+      };
+      const bottom=-.45*3.65,top=.46*3.65;
+      wall(-10,6.9,bottom,-.65);
+      wall(-10,6.9,1.12,top);
+      wall(4.56,6.9,-.65,1.12);
+      for(let i=0;i<7;i++){
+        const z=-8.96+i*2.06,lit=i===2||i===5;
+        // Every ring shares a parameterization, including the rectangular
+        // limits of the skin. Keep the aperture clear down to the glass.
+        const shape=(x,w,h,r,y=.235)=>{
+          const points=[];
+          for(let k=0;k<4;k++)for(let j=0;j<=4;j++){
+            const a=(k+j/4)*Math.PI/2;
+            points.push([side*x,y+(k<2?h-r:r-h)+r*Math.sin(a),
+              z+(k===0||k===3?w-r:r-w)+r*Math.cos(a)]);
+          }
+          return points;
+        };
+        const band=(a,b,c)=>{
+          for(let k=0;k<a.length;k++){
+            const n=(k+1)%a.length;
+            quad(m,a[k],a[n],b[n],b[k],c,0,center);
+          }
+        };
+        const panel=shape(5.9,.98,.885,0),cut=shape(5.9,.95,.834,.28);
+        const outer=shape(5.963,.91,.804,.27),edge=shape(5.975,.845,.736,.24);
+        const seal=shape(5.95,.79,.68,.214),glass=shape(5.68,.72,.605,.18);
+        const start=m.p.length;
+        band(panel,cut,hull);
+        mapSurfaceTriangles(m,start,m.p.length,(x,y,d)=>[.375+(d-z)*.116,.25-(y-.235)*.267]);
+        band(cut,outer,rim);
+        band(outer,edge,'#d7cdb5');
+        band(edge,seal,rubber);
+        recess(m,seal,glass,'#404d4e');
+        // Daylight on the high panes, a warmer light from two occupied bays.
+        const face=m.p.length;
+        cap(m,glass,lit?'#e0b373':'#567480',lit?.21:.035,center);
+        for(let j=face;j<m.p.length;j+=3){
+          const v=(m.p[j+1]-.235)/.605;
+          const gain=lit?.74+.22*v:.83+.33*v+.12*(m.p[j+2]-z);
+          for(let k=0;k<3;k++)m.c[j+k]*=gain;
+        }
+        box(m,[side*5.716,.54,z],[.067,.069,1.47],rubber);
+        box(m,[side*5.725,.08,z+.37],[.08,.89,.057],rim);
+        box(m,[side*5.708,-.309,z],[.052,.095,1.26],lit?'#996644':'#263941');
+        const left=z-.98;
+        wall(i?left-.10:-10,left,-.65,1.12,'#4d5758');
+        const seam=left-.05;
+        box(m,[side*5.91,.235,seam],[.072,1.85,.084],rim);
+        for(const y of [-.42,.89])tube(m,[side*5.946,y,seam],[side*5.978,y,seam],.035,.031,rubber,6);
+        // A narrow raised seam follows the rolled corner all the way up.
+        for(let n=0;n<8;n++){
+          const at=(t,d)=>{const [x,y]=reliefShoulder(t);return [side*(5.9*x+.013),3.65*y+.014,seam+d]};
+          quad(m,at(n/8,-.044),at(n/8,.044),at((n+1)/8,.044),at((n+1)/8,-.044),rim,0,center);
+        }
+      }
+      wall(4.38,4.56,-.65,1.12);
+    }
+  }
+  // Build the bridge windows from the hull sections themselves.
+  // A flat overlay on the rolled forebody disappears into the curve.
+  function reliefForebody(m,A,B){
+    const z=A[0][2],front=B[0][2],center=[0,0,(z+front)/2];
+    const paint='#b1aca0',trim='#515c60',seal='#25313c';
+    const lerp=(a,b,t)=>add(a,scale(sub(b,a),t));
+    const window=z>=8.65&&front<=12.7;
+    const windscreens=z>=10.3&&window;
+    const extent=A.length-1;
+    for(let i=0;i<=extent;i++){
+      const j=(i+1)%A.length,k=Math.min(i,extent-1-i);
+      const corners=[A[i],A[j],B[j],B[i]];
+      const bay=(t,u)=>lerp(lerp(A[i],A[j],t),lerp(B[i],B[j],t),u);
+      const strip=(a,b,col,em=0)=>quad(m,bay(a,0),bay(b,0),bay(b,1),bay(a,1),col,em,center);
+      if(k===1){
+        const reverse=i!==k;
+        const side=(a,b,col,em=0)=>reverse?strip(1-b,1-a,col,em):strip(a,b,col,em);
+        side(0,.048,trim);
+        side(.048,.135,'#a75637');
+        const start=m.p.length;
+        side(.135,.584,paint);
+        mapSurfaceTriangles(m,start,m.p.length,(x,y,d)=>[.256+.238*(d-z)/(front-z),.986-.40*(y+1.22)/1.76]);
+        side(.584,.613,trim);
+        side(.613,1,window?'#243d4b':paint,window?.038:0);
+        if(window){
+          const u=reverse?.387:.613;
+          tube(m,bay(u,0),bay(u,1),.054,.054,seal,8);
+        }
+      }else if(window&&k>=2&&(k<6||windscreens)){
+        strip(0,1,k>=6?'#476775':k>=4?'#385665':'#2b4655',.035);
+        if(k===10){
+          for(const t of [.23,.5,.77])tube(m,bay(t,0),bay(t,1),.065,.058,seal,8);
+        }
+        if(!windscreens&&k===5){
+          const t=i===k?1:0;
+          tube(m,bay(t,0),bay(t,1),.068,.068,seal,8);
+        }
+      }else{
+        const underside=k<=0,start=m.p.length;
+        quad(m,...corners,underside?'#716e66':paint,0,center);
+        if(underside)mapSurfaceTriangles(m,start,m.p.length,(x,y,d)=>[.51+.47*(d-z)/(front-z),.49+.12*y]);
+      }
+      if(k>=0){
+        const seam=window||z===12.7;
+        tube(m,A[i],A[j],seam?.062:.032,seam?.062:.032,seam?seal:trim,6);
+      }
+    }
+  }
+  function havenBoat(landed=false){
     const m=mesh(),steel='#71797a',hull='#bcad8a',sill='#424f54',signal='#b85c38';
     m.surfaceAtlas='art/deck-bay-materials.webp';m.materialScale=.34;
     // A broad pressurised cabin holds benches on either side of a stretcher aisle.
-    const section=(z,w,h)=>[[-.76*w,-h,z],[-w,-.45*h,z],[-w,.46*h,z],[-.68*w,h,z],[.68*w,h,z],[w,.46*h,z],[w,-.45*h,z],[.76*w,-h,z]];
+    const section=landed?reliefSection:(z,w,h)=>[[-.76*w,-h,z],[-w,-.45*h,z],[-w,.46*h,z],[-.68*w,h,z],[.68*w,h,z],[w,.46*h,z],[w,-.45*h,z],[.76*w,-h,z]];
     let A=section(-13.8,3.7,2.6);cap(m,A,steel,0,[0,0,0]);
-    for(const [z,w,h] of [[-12.6,5.4,3.1],[-10,5.9,3.65],[6.9,5.9,3.65],[10.3,5.25,3.4],[12.7,3.95,2.35],[14.2,2.1,1.07]]){
-      const B=section(z,w,h);join(m,A,B,hull);A=B;
+    for(const [z,w,h] of [[-12.6,5.4,3.1],[-10,5.9,3.65],[6.9,5.9,3.65],...(landed?[[8.65,5.74,3.59]]:[]),[10.3,5.25,3.4],[12.7,3.95,2.35],...(landed?[[13.66,2.95,1.68]]:[]),[14.2,2.1,1.07]]){
+      const B=section(z,w,h);
+      if(landed&&z===6.9)reliefCabin(m,A,B);
+      else if(landed&&z>6.9)reliefForebody(m,A,B);
+      else join(m,A,B,hull);
+      A=B;
     }
     cap(m,A,steel,0,[0,0,0]);
     for(const s of [-1,1]){
       for(let i=0;i<7;i++){
+        if(landed){
+          const z=-8.96+i*2.06;
+          havenPanelBox(m,[s*5.912,-.953,z],[1.99,.58,.08],hull,s*Math.PI/2,[3,1,1,2,1,3,1][i]);
+          continue;
+        }
         const z=-8.9+i*2.24;
         box(m,[s*5.91,.23,z],[.14,1.52,1.76],sill);
         box(m,[s*6.00,.26,z],[.074,1.24,1.50],i===5?'#c1b887':'#597b85',i===5?.21:0);
         const plate=[s*5.92,-1.06,z];
         havenPanelBox(m,plate,[2.10,.76,.10],hull,s*Math.PI/2,i%2===0?1:3);
       }
-      box(m,[s*5.89,-1.24,-1.2],[.17,.35,16.5],'#a85d3f');
-      const glass=[[s*.16,3.62,10.02],[s*3.38,3.62,10.02],[s*2.45,2.14,13.36],[s*.16,2.14,13.36]];
-      havenPlate(m,glass,[0,-.14,0],'#294853');
-      for(let i=0;i<4;i++)tube(m,glass[i],glass[(i+1)%4],.095,.095,sill,10);
-      const sideGlass=[[s*5.03,1.37,10.8],[s*3.72,3.27,10.7],[s*2.81,2.05,13.18],[s*3.48,1.0,13.0]];
-      havenPlate(m,sideGlass,[-s*.09,-.10,0],'#365963');
-      for(let i=0;i<4;i++)tube(m,sideGlass[i],sideGlass[(i+1)%4],.076,.076,sill,8);
+      box(m,[s*5.89,landed?-1.415:-1.24,landed?-2.82:-1.2],[.17,landed?.26:.35,landed?14.3:16.5],'#a85d3f');
+      if(!landed){
+        const glass=[[s*.16,3.62,10.02],[s*3.38,3.62,10.02],[s*2.45,2.14,13.36],[s*.16,2.14,13.36]];
+        havenPlate(m,glass,[0,-.14,0],'#294853');
+        for(let i=0;i<4;i++)tube(m,glass[i],glass[(i+1)%4],.095,.095,sill,10);
+        const sideGlass=[[s*5.03,1.37,10.8],[s*3.72,3.27,10.7],[s*2.81,2.05,13.18],[s*3.48,1.0,13.0]];
+        havenPlate(m,sideGlass,[-s*.09,-.10,0],'#365963');
+        for(let i=0;i<4;i++)tube(m,sideGlass[i],sideGlass[(i+1)%4],.076,.076,sill,8);
+      }
       // A recessed boarding door, two rails for ground crew and a folded step.
       havenPanelBox(m,[s*5.97,-.04,5.64],[2.16,2.98,.25],hull,s*Math.PI/2,0);
       for(const z of [4.38,6.90]){
@@ -1358,7 +1500,7 @@
       for(const z of [-8,-4,0,4])tube(m,[s*3.8,-3.5,z],[s*4.3,-4.26,z-.82],.21,.23,steel,10);
       tube(m,[s*4.3,-4.26,-9.45],[s*4.3,-4.26,4.9],.24,.24,sill,12);
       tube(m,[s*4.3,-4.26,4.9],[s*4.0,-3.56,7.9],.24,.165,steel,12);
-      for(const z of [-9.45,-7.25,-5.05,-2.85,-.65,1.55,3.75])tube(m,[s*4.14,3.61,z],[s*5.95,1.67,z],.09,.11,steel,9);
+      if(!landed)for(const z of [-9.45,-7.25,-5.05,-2.85,-.65,1.55,3.75])tube(m,[s*4.14,3.61,z],[s*5.95,1.67,z],.09,.11,steel,9);
       tube(m,[s*4.1,-1.75,-11],[s*5.8,-1.7,-6.5],1.45,1.04,steel,16);
       const x=s*5.05,y=-1.33;
       tube(m,[x,y,-7.5],[x,y,-13.74],1.15,1.69,steel,24);
@@ -11289,7 +11431,7 @@
     tidalFoundation:(width,heights)=>buildTidalFoundation(width,heights,{mesh,tri}),
     tidalGun:(type,part,spec)=>cache['tidal gun '+(spec?.meshId||type)+part]??=buildTidalGun(type,part,{mesh,tube,box,quad,cap},spec),
     winterGasHull:fine=>cache['Winter Lotus pressure works '+fine]??=buildWinterGasHull(fine,{mesh,box,tube,join,cap}),
-    lanternToolHand:side=>cache['tool grip '+side]??=restingCrewHand(side,true),beckfordBulkhead:()=>cache.beckfordBulkhead??=buildBeckfordBulkhead({mesh,box,tube,panel:mappedRoomPanel}),beckfordStage:()=>cache.beckfordStage??=buildBeckfordStage({mesh,tube}),beckfordBulb:(lit=true)=>cache['beckford bulb '+lit]??=buildBeckfordBulb(lit,{mesh,tube}),beckfordLab:()=>cache.beckfordLab??=buildBeckfordLab({mesh,box,tube,quad,join,cap,panel:mappedRoomPanel}),beckfordStone:(stop=0,lit=true)=>cache['beckford stone '+stop+' '+lit]??=buildBeckfordStone(stop,lit,{mesh,tri}),beckfordBulletin:(right=false)=>cache['beckford bulletin '+right]??=buildBeckfordBulletin(right,{mesh,quad}),cartHub:side=>cache['cart hub '+side]??=buildWorkshopHub(side,{mesh,tube}),hearthMotorPool:()=>cache.hearthMotorPool??=buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel:mappedRoomPanel}),loanerTag:()=>cache.loanerTag??=buildLoanerTag({mesh,box,join,cap,tube}),hearthBarTowel:()=>cache.hearthBarTowel??=buildBarTowel({mesh,quad,tube}),hearthBarRoom:()=>cache.hearthBarRoom??=buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel:mappedRoomPanel}),admissionThumb:()=>cache.admissionThumb??=admissionThumb(),admissionReader:state=>cache['arrival reader '+state]??=admissionReader(state),hearthCoat:(role,barCollar=false)=>cache['arrival coat '+role+(barCollar?' bar':'')]??=hearthCoat(role,barCollar),hearthSleeve:(part,role,side)=>cache['arrival sleeve '+part+role+side]??=hearthSleeve(part,role,side),hearthWardLeaf:()=>cache.hearthWardLeaf??=hearthWardLeaf(),hearthArrivalHall:()=>cache.hearthArrivalHall??=hearthArrivalHall(),hearthStretcher:()=>cache.hearthStretcher??=hearthStretcher(),havenBoat:()=>cache.havenBoat??=havenBoat(),havenHub:()=>cache.havenHub??=havenHub(),havenDome:(ward,broken=false)=>cache['haven dome '+ward+' '+broken]??=havenDome(ward,broken),havenBridge:length=>cache['haven bridge '+length]??=havenBridge(length),havenRemnant:(kind,serial)=>cache['haven remnant '+serial]??=havenRemnant(kind,serial),fragmentTurret:()=>cache.fragmentTurret??=fragmentTurret(),newgateHatch:()=>cache.newgateHatch??=newgateHatchPlate({mesh,tri}),newgateSpike:()=>cache.newgateSpike??=newgateSpike({mesh,tube}),newgateStation:()=>cache.newgateStation??=newgateStation({mesh,box,tube,join,cap}),riftSpike:()=>cache.riftSpike??=buildRiftMineSpike({mesh,tube}),lensFragment:type=>cache['lens fragment '+type]??=buildLensFragment(type,{mesh,tri}),lensQuarter:type=>cache['lens quarter '+type]??=buildLensQuarter(type,{mesh,tube,box,quad}),lensFoundations:type=>cache['lens foundations '+type]??=buildLensFoundations(type,{mesh,tri,tube}),lensStationGun:part=>cache['lens station gun '+part]??=buildLensStationGun(part,{mesh,tube,box}),companyPlatform:(serial=0)=>cache['companyPlatform'+serial]??=buildCompanyPlatform({mesh,tube,box,join,cap},serial),companyTurret:()=>cache.companyTurret??=buildCompanyTurret({mesh,tube,box}),rockEmplacement,furnaceWatch,assayHoppers:()=>cache.assayHoppers??=assayHoppers(),manifestPanel:stamp=>cache['manifest panel '+stamp]??=manifestPanel(stamp),harborWheel:()=>cache.harborWheel??=harborWheel(),harborCart:n=>cache['ore cart '+n]??=harborCart(n),saffronHarbor:spec=>cache['saffron harbor '+spec.number]??=saffronHarbor(spec),harborShutter:()=>cache.harborShutter??=harborShutter(),freightCoupler:length=>cache['freight coupling '+length]??=freightCoupler(length),freightJaw:length=>cache['freight jaw '+length]??=freightJaw(length),gloamingLift:()=>cache.gloamingLift??=gloamingLift(),gloamingSeats,veil19Miner:fine=>cache['refinery shell '+fine]??=buildVeil19PressureHull(fine,{mesh,join,recess,quad,tube}),refineryPipework:fine=>cache['refinery plumbing '+fine]??=buildVeil19Pipework(fine,{mesh,box,tube}),
+    lanternToolHand:side=>cache['tool grip '+side]??=restingCrewHand(side,true),beckfordBulkhead:()=>cache.beckfordBulkhead??=buildBeckfordBulkhead({mesh,box,tube,panel:mappedRoomPanel}),beckfordStage:()=>cache.beckfordStage??=buildBeckfordStage({mesh,tube}),beckfordBulb:(lit=true)=>cache['beckford bulb '+lit]??=buildBeckfordBulb(lit,{mesh,tube}),beckfordLab:()=>cache.beckfordLab??=buildBeckfordLab({mesh,box,tube,quad,join,cap,panel:mappedRoomPanel}),beckfordStone:(stop=0,lit=true)=>cache['beckford stone '+stop+' '+lit]??=buildBeckfordStone(stop,lit,{mesh,tri}),beckfordBulletin:(right=false)=>cache['beckford bulletin '+right]??=buildBeckfordBulletin(right,{mesh,quad}),cartHub:side=>cache['cart hub '+side]??=buildWorkshopHub(side,{mesh,tube}),hearthMotorPool:()=>cache.hearthMotorPool??=buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel:mappedRoomPanel}),loanerTag:()=>cache.loanerTag??=buildLoanerTag({mesh,box,join,cap,tube}),hearthBarTowel:()=>cache.hearthBarTowel??=buildBarTowel({mesh,quad,tube}),hearthBarRoom:()=>cache.hearthBarRoom??=buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel:mappedRoomPanel}),admissionThumb:()=>cache.admissionThumb??=admissionThumb(),admissionReader:state=>cache['arrival reader '+state]??=admissionReader(state),hearthCoat:(role,barCollar=false)=>cache['arrival coat '+role+(barCollar?' bar':'')]??=hearthCoat(role,barCollar),hearthSleeve:(part,role,side)=>cache['arrival sleeve '+part+role+side]??=hearthSleeve(part,role,side),hearthWardLeaf:()=>cache.hearthWardLeaf??=hearthWardLeaf(),hearthArrivalHall:()=>cache.hearthArrivalHall??=hearthArrivalHall(),hearthStretcher:()=>cache.hearthStretcher??=hearthStretcher(),havenBoat:()=>cache.havenBoat??=havenBoat(),hearthReliefBoat:()=>cache.hearthReliefBoat??=havenBoat(true),havenHub:()=>cache.havenHub??=havenHub(),havenDome:(ward,broken=false)=>cache['haven dome '+ward+' '+broken]??=havenDome(ward,broken),havenBridge:length=>cache['haven bridge '+length]??=havenBridge(length),havenRemnant:(kind,serial)=>cache['haven remnant '+serial]??=havenRemnant(kind,serial),fragmentTurret:()=>cache.fragmentTurret??=fragmentTurret(),newgateHatch:()=>cache.newgateHatch??=newgateHatchPlate({mesh,tri}),newgateSpike:()=>cache.newgateSpike??=newgateSpike({mesh,tube}),newgateStation:()=>cache.newgateStation??=newgateStation({mesh,box,tube,join,cap}),riftSpike:()=>cache.riftSpike??=buildRiftMineSpike({mesh,tube}),lensFragment:type=>cache['lens fragment '+type]??=buildLensFragment(type,{mesh,tri}),lensQuarter:type=>cache['lens quarter '+type]??=buildLensQuarter(type,{mesh,tube,box,quad}),lensFoundations:type=>cache['lens foundations '+type]??=buildLensFoundations(type,{mesh,tri,tube}),lensStationGun:part=>cache['lens station gun '+part]??=buildLensStationGun(part,{mesh,tube,box}),companyPlatform:(serial=0)=>cache['companyPlatform'+serial]??=buildCompanyPlatform({mesh,tube,box,join,cap},serial),companyTurret:()=>cache.companyTurret??=buildCompanyTurret({mesh,tube,box}),rockEmplacement,furnaceWatch,assayHoppers:()=>cache.assayHoppers??=assayHoppers(),manifestPanel:stamp=>cache['manifest panel '+stamp]??=manifestPanel(stamp),harborWheel:()=>cache.harborWheel??=harborWheel(),harborCart:n=>cache['ore cart '+n]??=harborCart(n),saffronHarbor:spec=>cache['saffron harbor '+spec.number]??=saffronHarbor(spec),harborShutter:()=>cache.harborShutter??=harborShutter(),freightCoupler:length=>cache['freight coupling '+length]??=freightCoupler(length),freightJaw:length=>cache['freight jaw '+length]??=freightJaw(length),gloamingLift:()=>cache.gloamingLift??=gloamingLift(),gloamingSeats,veil19Miner:fine=>cache['refinery shell '+fine]??=buildVeil19PressureHull(fine,{mesh,join,recess,quad,tube}),refineryPipework:fine=>cache['refinery plumbing '+fine]??=buildVeil19Pipework(fine,{mesh,box,tube}),
     refineryWorkshop:(serial,bank,fine)=>cache['refinery workshop '+[serial,bank,fine]]??=buildRefineryWorkshop(serial,bank,fine,{mesh,box,tube,join,cap}),
     oreManifold:low=>cache['ore manifold '+low]??=oreManifold(low),
     oreFeedSection:()=>cache.oreFeedSection??=oreFeedSection(),

@@ -216,6 +216,35 @@ test('the arrivals host uses his own recording and gestures on its clock',()=>{
  }))`));
 });
 
+test('the Hearth boat has fourteen recessed panes clear of the hatch',()=>{
+ const run=open(new Map());
+ assert.ok(run(`(()=>{
+   const {boat}=hearthBoatLanding();
+   if(boat===Landmarks.havenBoat()||!boat.p.every(Number.isFinite))return false;
+   for(const side of [-1,1]){
+     const depth=z=>meshContact(boat,[side*7,.205,z],[-side,0,0])?.distance;
+     for(let i=0;i<7;i++){
+       const z=-8.96+2.06*i;
+       if(!(depth(z)>1.3&&depth(z)<1.34&&depth(z+.835)<1.05))return false;
+     }
+     if(!(depth(5.62)<1&&depth(4.46)>1))return false;
+   }
+   return true;
+ })()`));
+});
+
+test('the rescue stair meets the hatch with a clear path and an outside rail',()=>{
+ const run=open(new Map());
+ assert.ok(run(`(()=>{
+   const {boat,pos,axes,steps,stair}=hearthBoatLanding();
+   const sill=mountToWorld([-6.21,-1.63,5.62],pos,axes,1);
+   const edge=mountToWorld([.365,pos[1]-1.63,.32],stair,axes,1);
+   const rail=x=>meshContact(steps,[x,pos[1],.32],[0,-1,0])?.distance;
+   return dist(sill,edge)<.001&&rail(-.34)<1&&rail(.34)>1.6&&
+     steps.wheelCentres.length===4&&Math.abs(contactTree(steps).lo[1]+stair[1])<.001;
+ })()`));
+});
+
 test('the admissions cart stands on the deck and clears the last family bench',()=>{
  const run=open(new Map());
  const bounds=run(`(()=>{

@@ -4,7 +4,7 @@ Jeremy wants the live scene to hold up beside its illustrated counterpart. Check
 
 The columns below describe what to build or inspect. An illustration in this register identifies a reference. Registration of a screenshot establishes that the game can capture a view. Neither establishes Jeremy’s visual approval. The opening, Hearth medical arrival, bar, motor pool, Slate handover and Beckford lab have live capture evidence in the handoff. Verify each later set through its own gameplay route. [Current handoff](HANDOFF.md) · [Gameplay capture generator](../scripts/generate-previews.mjs)
 
-The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-738/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
+The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-747/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
 
 ## Measuring objects from the pilot’s seat
 
@@ -14,13 +14,15 @@ Run `node scripts/play/hearth-object-study.mjs` and `node scripts/play/hearth-ob
 
 | Item and camera | Triangles | 1600 × 1000 | 844 × 390 | First thing to check |
 | --- | ---: | ---: | ---: | --- |
-| Relief boat at admissions | 5,316 | 702 × 267 | 301 × 104 | Cabin silhouette, cockpit surround, window recesses, door threshold |
+| Relief boat at admissions | 11,012 | 796 × 272 | 310 × 106 | Cabin silhouette, cockpit surround, window recesses, door threshold |
 | Ward cart at admissions | 4,764 | 362 × 201 | 141 × 78 | Wheel contact, case latches, separation from bench |
-| Boarding stair at admissions | 1,836 | 124 × 125 | 48 × 49 | Top landing meeting sill, feet meeting deck, handrail visibility |
+| Boarding stair at admissions | 1,836 | 130 × 127 | 51 × 50 | Top landing meeting sill, feet meeting deck, handrail visibility |
 | Ambulance trolley at admissions | 1,620 | 235 × 90 | 102 × 35 | Wheels, bedding and patient alignment through the doorway |
 | Cloth at the counter | 784 | 133 × 40 | 52 × 16 | Edge thickness and compression under Olin’s fingers |
 
-The first object to revisit after feedback is the 28.38 m relief boat. In `src/landmarks.js` the cabin in `havenBoat()` joins seven eight-sided sections. Flat pairs of boxes repeat down the window row. Trace the roof curve and the window depth against the reference before adding small fittings. Give the windows a recessed gasket, inner wall and cabin depth. Check reflected light moving over the corners during the arrival shot. Keep the hatch and stair together and both runners in contact with the apron. Check the same hull in the Haven escape before accepting a shared change. A triangle count helps locate large simple shapes. It cannot establish whether the surface looks convincing.
+Compare the [old cabin](http://127.0.0.1:8942/carrier-741/review-hearth.html?start=askkade) and the [revised parking position](http://127.0.0.1:8942/carrier-747/review-hearth.html?start=askkade). The old 28.38 m boat occupied 702 × 267 pixels on desktop. Its last window overlapped the doorway. The Haven escape still uses that lighter model. The landed Hearth variant has a rolled shoulder, fourteen apertures with an inner wall between seal and glass, raised seams and a shorter pitch. Tests cast rays from both sides to confirm that the glass sits behind the frame.
+
+Follow the silhouette around to the front. The first Firefox pass showed a strip of dark frame on paint where the previous flat side glass disappeared inside the new curve. The bridge now uses the actual hull sections for the glazing. The second pass showed a pillar hiding the door. Move the parking position, wheel shadows, hull shadow and bystander gaze together. Check the stair from above as well. The old railing crossed the open side. The new landing is centred at the sill with the rail facing the apron. The third Firefox view showed the steps from top to bottom. The hatch is still a closed panel. The broad lower hull, material wear, cockpit reflections, stonework, bench, distant buildings and lighting need review against the painting. A triangle count cannot establish quality. Keep the other sets and in-flight boat out of this trial until feedback.
 
 For the smaller props, compare the visible outer edge and the shadow under the contact point first. Check that details still read as the camera settles and that highlights stay stable on the smaller viewport. Record the object, shot, time, visible mismatch and proposed correction. Repeat the measurements and look at the moving shot with the same camera and viewport after each change.
 
