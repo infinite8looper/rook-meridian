@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Objects in the Hearth review
+
+**Single scene for Jeremy.** [Live booth beside the painting](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade) · [earlier version](http://127.0.0.1:8942/carrier-761/review-hearth.html?start=askkade) · [process, feedback and limits](SCENE-DETAIL.md#hearth--objects-at-the-window). Firefox checked the shelf, table, mug, new case geometry and apron lighting. Keep the review open. Most objects need this attention across the game, and the people still need major work. Do not spread the trial to other scenes before visual feedback.
+
+**Play on.** d69cfed5, HTTP bundle 6fd961213809aa58. [Ashby](http://127.0.0.1:8942/carrier-769/review-ashby.html?start=lonner), [Vale](http://127.0.0.1:8942/carrier-769/review-vale.html?start=valecopy) and [campaign](http://127.0.0.1:8942/carrier-769/review-campaign.html?start=nextsurvey). All 299 starts restored. Continue the paid pilot from /tmp/rook-{seek590,marr590,jobroad590,milogate590,sunward591}.json, the last one just past the gate with Milo 48 m away before his hail. Check guidance, witness choice, disclosure, survival and loss, Kade’s answer and save continuity through Copper Reach. Verify Pages separately. Keep unrelated edits below.
+
 ## December 16 · A paid return to Hearth
 
 **Continue from Lonner.** [38 investigation and job starts](http://127.0.0.1:8942/carrier-761/review-ashby.html?start=lonner) · [Hearth art comparison](http://127.0.0.1:8942/carrier-761/review-hearth.html?start=askkade) · [Vale](http://127.0.0.1:8942/carrier-761/review-vale.html?start=valecopy) · [campaign](http://127.0.0.1:8942/carrier-761/review-campaign.html?start=nextsurvey). HTTP bundle bf0a2c444a36170b, all 299 restored. No art changes since the single-room review below. Keep awaiting Jeremy’s visual feedback before extending it.

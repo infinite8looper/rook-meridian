@@ -4,7 +4,19 @@ Jeremy wants the live scene to hold up beside its illustrated counterpart. Check
 
 The columns below describe what to build or inspect. An illustration in this register identifies a reference. Registration of a screenshot establishes that the game can capture a view. Neither establishes Jeremy’s visual approval. The opening, Hearth medical arrival, bar, motor pool, Slate handover and Beckford lab have live capture evidence in the handoff. Verify each later set through its own gameplay route. [Current handoff](HANDOFF.md) · [Gameplay capture generator](../scripts/generate-previews.mjs)
 
-The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-757/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
+The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
+
+## Hearth · objects at the window
+
+[Current game and painting](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade) · [Previous game and painting](http://127.0.0.1:8942/carrier-761/review-hearth.html?start=askkade). Choose **Hearth · Ask Kade** and **Hide game interface** in each. Let Rook sit. Compare the reflections along the front edge of the oak, the cup, the seat and the area around the reading light. Show the interface again and use **Look out at admissions** for the service cart, bench and relief boat.
+
+Jeremy flagged the quality of most objects across the game. Audit the props in every scene as carefully as the people and ships. Keep these changes at Hearth for review. For each camera, first trace the silhouettes and connected parts, then examine material scale and lighting. Use the actual gameplay pose and angles for review.
+
+* The painting has warm reflections on broken varnish, cool light between them, dark steel and dense shelving at left. The first live table had one strong reflection. The second looked woven and a shelf light grazed Rook’s head. Reduce the contrast of the crossed grain, let the long fibres turn, lift the hood and recess the tube. Check the reflected cup against its base on a camera change. These are approximate WebGL reflections of local objects. They do not include the moving figures. Keep the cup position in the shader aligned with hearthBoothCups.
+* Stock stands on the wood behind the seat. Check bottle spacing, bases and camera clearance against the mesh. The aisle side of the screen now has the light, stock and a softer leather back. The arrangement differs from the painting and still looks orderly. Inspect the bottle printing, seat upholstery and the small disk behind Rook’s arm at full size.
+* From the window, the cart used to have bare box sides and rails through its tires. Check the rubber, axle, channel, deck, bumper, shell, gasket, latches and handle in that order. Cast rays through each 10 mm tire gap. The case faces use the existing engineering texture. The first rebuilt cart looked almost white against the bench. Using the apron shader brought the cases into shadow. They are quite dark. Recheck on a phone. The bench feet now meet the apron at −5 mm with local contact shade.
+
+Desktop Firefox checked both views. The temporary pilot keeps the saved game separate. Landscape hardware, software rendering, arm poses, grip, hair, faces, fabric, lighting, distant activity and the painted room’s density remain open. Continue the single-room comparison before applying the approach elsewhere.
 
 ## Hearth · the window seat
 

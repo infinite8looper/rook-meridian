@@ -279,7 +279,10 @@ function hearthApronLight(t,cart,actors){
    for(const x of [-10.8,9.8])for(const z of [-15,-5,5,15,24]){
      shade(x-.75,z+.58,2.85,1.65,.5);shade(x,z,1.43,1.38,.45);
    }
-   for(const z of [-12,-5,9,15])shade(-7.38,z+.15,.84,1.99,.56);
+   for(const z of [-12,-5,9,15]){
+     shade(-7.38,z+.15,.84,1.99,.56);
+     for(const end of [-1,1])shade(-7.205,z+1.18*end,.51,.30,.91);
+   }
    shade(-3.21,5.38,1.16,1.34,.52);
    for(const [i,[x,z]] of apronSupplies.entries()){
      shade(x-.20,z+.17,1.16,1.34,.52);
@@ -371,7 +374,7 @@ function renderHearthArrival(t,bar=null){
  const shuttle=bar?hearthApronTraffic(clock):havenTrack([64,16,68],[120,23,-80],2.7,t);
  drawShip(5,shuttle.pos,1.65,shuttle.basis,'#948f79',.28,r);
  for(const [i,[x,d,type]] of apronSupplies.entries()){
-   r.mesh('arrival supply '+i,()=>Landmarks.apronServiceCart(type,i),[x,0,d],1,V.basis(.22-i*.13));
+   r.mesh('arrival supply '+i,()=>Landmarks.apronServiceCart(type,i),[x,0,d],1,V.basis(.22-i*.13),type==='ward'?5:0);
  }
  const opening=arrivalEase(t,103,107)*(1-arrivalEase(t,116,119));
  for(const s of [-1,1])r.mesh('Hearth ward door',Landmarks.hearthWardLeaf,[s*(1.19+2.26*opening),0,22.12],1,up,17);

@@ -896,6 +896,11 @@ class SpaceRenderer{
     bool hide=mapped&&surfaceUV.x>.5&&surfaceUV.y<.5;
     bool brass=(mapped&&surfaceUV.x<.5&&surfaceUV.y>.5)||em== -4.;
     bool glass=em== -5.,steel=em== -6.;
+    if(hide){
+     float creases=caseGrain(loc.zy*vec2(108.,151.));
+     paint*=vec3(.53,.59,.63)*(.74+.44*creases);
+     nn=normalize(nn+vec3(.016,.084,.059)*(creases-.5));
+    }
     // Reserve bottles have deep shoulders. Tinted glass attenuates the
     // interior, leaving grazing highlights to the lights.
     if(glass)paint*=vec3(.39,.42,.37);
@@ -981,6 +986,16 @@ class SpaceRenderer{
      float shine=pow(max(0.,dot(nn,normalize(view+normalize(delta)))),38.);
      linear+=vec3(1.,.46,.14)*intensity*(albedo*(.11+direct)+gloss*shine);
     }
+    // The window rack's tube has a narrow pool under its wood hood.
+    if(loc.x>3.76&&loc.z>4.95&&loc.y<-.58){
+     vec3 source=vec3(4.043,-.636,clamp(loc.z,5.154,5.734));
+     vec3 d=source-loc;
+     float amount=smoothstep(-1.21,-1.10,loc.y)*(1.-smoothstep(-.65,-.621,loc.y));
+     float falloff=.057*amount/(.012+dot(d,d));
+     vec3 ray=normalize(d);
+     float strip=pow(max(0.,dot(nn,normalize(view+ray))),34.);
+     linear+=vec3(1.,.49,.20)*falloff*(albedo*(.28+max(0.,dot(nn,ray)))+strip*gloss);
+    }
     // Small oil lamps on the tables warm the leather and the cups.
     if(loc.x>1.25&&loc.y<.05){
      float bay=loc.z< -2.11?-4.01:loc.z<1.92?-.21:4.06;
@@ -1001,20 +1016,46 @@ class SpaceRenderer{
       vec2 grain=mat2(.997,.077,-.077,.997)*loc.xz;
       float wear=.62*caseGrain(grain*vec2(55.,358.))+
                  .38*caseGrain((grain.yx+vec2(.17,-.31))*vec2(207.,146.));
-      // The window seat faces the apron. Broken reflections in
-      // the lacquer stretch away from the glass at low eye heights.
+      // Broken varnish on the window table. Work in metres so the scratches,
+      // water rings and splits between staves stay on the oak during a cut.
       if(bay>2.&&reflected.x>.025){
-       vec3 at=loc+reflected*((4.62-loc.x)/reflected.x);
-       float frame=abs(mod(at.z+1.05+.085*(wear-.5),3.04)-1.52);
+       vec2 board=loc.xz-vec2(2.76,4.81);
+       float warp=caseGrain(board*vec2(13.,2.8));
+       float fibre=caseGrain(vec2(board.x*158.+warp*3.3,board.y*8.+2.*wear));
+       float rough=.35*wear+.19*fibre+.27*patina+.19*warp;
+       float openGrain=smoothstep(.59,.79,rough);
+       float split=abs(fract(5.8*board.x+.012*(warp-.5)+.24)-.5);
+       float joint=1.-smoothstep(.003,.016,split);
+       float drag=caseGrain(board*vec2(154.,6.)+vec2(0.,warp));
+       float abrasion=smoothstep(.76,.95,drag)*smoothstep(.42,.76,wear);
+       float ring=abs(length(board-vec2(-.133,-.211))-.054);
+       float mark=(1.-smoothstep(.0004,.0036,ring))*smoothstep(.29,.65,fibre);
+       linear*=vec3(1.16,.86,.71)*(.70+.50*rough);
+       linear+=vec3(.12,.067,.031)*(openGrain+.41*mark+.59*abrasion);
+       // Trace window ribs and the caged lamp in the same directions seen
+       // from the camera. A scuffed surface breaks up each long highlight.
+       vec3 at=loc+reflected*((4.688-loc.x)/reflected.x);
+       float frame=abs(mod(at.z+1.05+.14*(wear-.5),3.04)-1.52);
        float glaze=smoothstep(.04,.24,frame)*smoothstep(-1.37,-1.16,at.y);
-       float pores=texture2D(surfaceAtlas,surfaceUV).r;
-       float brushed=.12+.43*smoothstep(.12,.69,pores*.7+patina*.26+wear*.04);
-       float fresnel=pow(1.-max(0.,dot(nn,view)),3.);
-       linear+=vec3(.064,.118,.184)*fresnel*brushed*glaze;
+       float fresnel=pow(1.-clamp(dot(nn,view),0.,1.),3.);
+       float lacquer=.065+.97*smoothstep(.16,.79,rough);
+       float crossRay=at.z-5.97-.21*(at.z-loc.z);
+       float streak=exp(-45.*crossRay*crossRay-2.8*(at.y+.85)*(at.y+.85));
+       vec3 glint=vec3(.029,.052,.093)*glaze+vec3(1.95,.86,.24)*streak;
+       // The cup blocks the sky and returns a dark, broken reflection.
+       vec2 cup=vec2(2.754,5.10)-loc.xz;
+       float u=dot(cup,along);
+       float width=abs(dot(cup,vec2(-along.y,along.x)))+.026*(wear-.5);
+       float depth=u*reflected.y/max(.01,length(reflected.xz));
+       float mask=smoothstep(-.02,.01,u)*(1.-smoothstep(.092,.156,depth));
+       float metal=1.-smoothstep(.044,.077,width);
+       glint=mix(glint,vec3(.008,.006,.005)+vec3(.23,.134,.054)*smoothstep(.035,.069,width),metal*mask);
+       linear+=fresnel*lacquer*glint;
+       linear*=1.-.61*joint;
       }
-      float across=dot(miss,vec2(along.y,-along.x))+.019*(wear-.5);
+      float across=dot(miss,vec2(along.y,-along.x))+.024*(wear-.5);
       vec2 footprint=vec2(across/.066,dot(miss,along)/spread);
-      float polish=.18+.72*smoothstep(.18,.84,.26*patina+.74*wear);
+      float polish=.15+1.00*smoothstep(.18,.84,.26*patina+.74*wear);
       linear+=vec3(1.,.43,.108)*exp(-1.24*dot(footprint,footprint))*polish;
      }
     }
@@ -1068,11 +1109,14 @@ class SpaceRenderer{
      float warm=pow(max(0.,1.-abs(reflected.z+.34)),15.);
      // Pitting and darker oxidation collect below the rolled lip.
      float stain=caseGrain(vec2(loc.x+.74*loc.z,loc.y)*83.);
+     float spun=caseGrain(vec2(loc.y*401.,(loc.x+loc.z)*19.));
+     float darkFoot=smoothstep(.78,.826,loc.y+2.2);
      float pits=caseGrain(vec2(loc.x-.63*loc.z,loc.y)*246.);
      float wear=smoothstep(.16,.65,.52*patina+.28*stain+.20*pits);
      float grain=(.32+.80*patina)*(.42+.72*wear);
      linear*=mix(vec3(.41,.27,.18),vec3(1.),wear);
-     linear=linear*.63+grain*(vec3(.33,.42,.53)*band+vec3(.47,.23,.07)*warm);
+     linear=linear*.45+grain*(vec3(.33,.42,.53)*band+vec3(.47,.23,.07)*warm);
+     linear*=(.46+.54*darkFoot)*(.50+.73*spun)*(.31+.85*pits);
     }
     if(em== -9.){
      float grazing=pow(1.-clamp(dot(nn,view),0.,1.),5.);
