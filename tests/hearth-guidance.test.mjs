@@ -284,7 +284,7 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
      if(material===-7)rack.add([13.94,16.99].find(center=>Math.hypot(x+21.135,z-center)<.068));
      if(material===-8){
        if(y<.803||y>.909)return false;
-       lamps.add([11.48,15.28,19.55].find(center=>Math.hypot(x+13.86,z-center)<.050));
+       lamps.add([11.48,15.28,19.55].find(center=>Math.hypot(x+(center===19.55?15.02:13.86),z-center)<.050));
      }
      if(Math.abs(x+14.59)>.13||Math.abs(z-19.78)>.13)continue;
      if(material===-9)drink.add(Math.round(y*1000));
@@ -332,7 +332,7 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
            const [x,y,z]=mountToWorld(local,pos,basis,scale);
            if(y>=.78&&y<.911){
              cup=Math.min(cup,Math.hypot(x+(rook?14.82:14.59),z-(rook?19.32:19.78))-.061);
-             bulb=Math.min(bulb,Math.hypot(x+13.86,z-19.55)-.055);
+             bulb=Math.min(bulb,Math.hypot(x+15.02,z-19.55)-.055);
            }
            if(Math.abs(x+14.34)>.875||Math.abs(z-19.55)>.46)continue;
            if(palm)fingers=Math.min(fingers,y-.780);
@@ -351,4 +351,35 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
  })()`);
  assert.ok(stats.poses>25&&stats.fingers<.005&&stats.fingers>=0,JSON.stringify(stats));
  assert.ok(stats.cup>.002&&stats.bulb>.01&&stats.compression>0&&stats.compression<.025,JSON.stringify(stats));
+});
+
+test('the window camera holds both pilots, cups and lamp as Rook sits and keeps his eyeline on the cut',()=>{
+ const run=open(new Map());
+ run(`function boothFrame(t,speaker){
+   const room=hearthBarParty('booth',t,speaker,'',t,t),{camera,cast}=room,heads={};
+   const [right,up,axis]=camera.basis,lens=Math.tan(camera.fov/2);
+   function project(point){
+     const v=V.sub(point,camera.eye),d=V.dot(v,axis);
+     return [V.dot(v,right)/(1.6*d*lens),V.dot(v,up)/(d*lens),d];
+   }
+   renderer.mesh=(key,build,pos,scale,basis)=>{
+     if(!key.startsWith('arrival head '))return;
+     const nose=mountToWorld([0,.13,.11],pos,basis,scale);
+     heads[key.slice(13)]={nose:project(nose),crown:project(mountToWorld([0,.267,0],pos,basis,scale)),
+       facing:V.dot(right,basis[2])};
+   };
+   for(const who of cast.filter(a=>a.role==='rook'||a.role==='kade'))arrivalActor(who,t);
+   return {...heads,table:[[-14.59,.78,19.78],[-14.82,.78,19.32],[-15.02,.78,19.55]].map(project)};
+ }`);
+ for(const time of [0,.5,1,1.55,2.1,2.5,4]){
+   const shot=run("boothFrame("+time+",'Kade')");
+   const {rook,kade,table}=shot;
+   for(const [x,y,d] of [rook.nose,rook.crown,kade.nose,kade.crown,...table]){
+     assert.ok(d>0&&Math.abs(x)<.97&&Math.abs(y)<.98,time+' '+JSON.stringify(shot));
+   }
+   assert.ok(rook.nose[0]<0&&kade.nose[0]>0);
+   if(time>=2.5)assert.ok(rook.facing>0&&kade.facing<0);
+ }
+ const close=run("boothFrame(4,'Elias Rook')").rook;
+ assert.ok(close.facing>0&&Math.abs(close.nose[0])<.55&&Math.abs(close.crown[1])<.98,JSON.stringify(close));
 });
