@@ -8,7 +8,7 @@ console.log('Hearth mesh bounds at '+width+' × '+height+' before occlusion');
 run(`globalThis.devicePixelRatio=1;p=newPilot('classic');p.recruitment={};renderer.canvas={clientWidth:${width},clientHeight:${height},width:${width},height:${height}};
 const submissions=[];
 renderer.mesh=(id,source,pos,scale=1,basis=V.basis())=>{
- if(!/^(haven relief boat|Hearth rescue boarding stair|arrival supply [0-9]+|Hearth counter cloth|Hearth ambulance trolley)$/.test(id))return;
+ if(!/^(Hearth relief boat|Hearth rescue boarding stair|arrival supply [0-9]+|Hearth counter cloth|Hearth ambulance trolley)$/.test(id))return;
  const mesh=typeof source==='function'?source():source;
  submissions.push({id,mesh,pos,scale,basis});
 };
@@ -40,7 +40,7 @@ function extent({mesh,pos,scale,basis},frame){
 }
 for(const [place,age,ward] of [['counter',6,false],['booth',3,false],['booth',3,true]]){
  const {cam,lens,submissions}=run('capture('+JSON.stringify(place)+','+age+','+ward+')');
- if(!submissions.some(s=>s.id==='haven relief boat')||!submissions.some(s=>s.id==='arrival supply 2'))throw Error('Check the Hearth camera and mesh names');
+ if(!submissions.some(s=>s.id==='Hearth relief boat')||!submissions.some(s=>s.id==='arrival supply 2'))throw Error('Check the Hearth camera and mesh names');
  const frame={cam,lens};
  console.log(ward?'Admissions':place);
  for(const s of submissions){

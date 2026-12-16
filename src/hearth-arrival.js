@@ -254,6 +254,15 @@ function arrivalActor(actor,t){
 // Shared with the apron shadow pass. The last cart parks past the
 // family bench, where both the wheels and handrail clear its end.
 const apronSupplies=[[6.1,-9,'bottles'],[6.7,-6.3,'samples'],[-6.06,18.08,'ward']];
+// The hatch faces the gap between pillars from the window seat. All
+// cameras, shadows and sight lines use the same parking position.
+const hearthBoatStand=[26,0,-1.4],hearthBoatYaw=-.28;
+function hearthBoatLanding(){
+ const boat=Landmarks.hearthReliefBoat(),axes=V.basis(hearthBoatYaw);
+ const pos=V.add(hearthBoatStand,[0,-contactTree(boat).lo[1]-.016,0]);
+ const stair=mountToWorld([-6.21-.365,0,5.62-.32],hearthBoatStand,axes,1);
+ return {boat,pos,axes,stair,steps:Landmarks.boardingStair(pos[1]-1.63,-1)};
+}
 let arrivalFloorLight;
 function hearthApronLight(t,cart,actors){
  const density=8,w=480,h=400,x0=-15,z0=-21;
@@ -280,13 +289,17 @@ function hearthApronLight(t,cart,actors){
      }
    }
    // The runner contact patches sit inside the much wider shadow of the boat.
-   const axes=V.basis(-.28);
+   const {axes,stair,steps}=hearthBoatLanding();
+   for(const wheel of steps.wheelCentres){
+     const q=mountToWorld(wheel,stair,axes,1);
+     shade(q[0],q[2],.19,.18,.88);
+   }
    for(let k=-12;k<=12;k+=2){
-     const q=mountToWorld([0,0,k],[24,0,-3.6],axes,1);
+     const q=mountToWorld([0,0,k],V.add(hearthBoatStand,[-2,0,1.4]),axes,1);
      shade(q[0],q[2],6.4,3.4,.53);
    }
    for(const side of [-1,1])for(let k=-9;k<=5;k+=1){
-     const q=mountToWorld([side*4.3,0,k],[26,0,-5],axes,1);shade(q[0],q[2],.58,.91,.71);
+     const q=mountToWorld([side*4.3,0,k],hearthBoatStand,axes,1);shade(q[0],q[2],.58,.91,.71);
    }
    arrivalFloorLight=map;
  }
@@ -319,7 +332,7 @@ function hearthAfterAdmission(clock){
  // checks the admission pad. The eyes lead the head and the torso catches up last.
  const phase=clock%26;
  const turn=(a,b,duration)=>arrivalEase(phase,a,a+duration)*(1-arrivalEase(phase,b,b+duration));
- const boat=[26,2,-5],lane=[-2.38,1.51,-8];
+ const boat=V.add(hearthBoatStand,[0,2,0]),lane=[-2.38,1.51,-8];
  const board=V.add(admissionPad,[0,.05,0]);
  return {role:'doctor',pos:[-2.11,0,5.87],yaw:2.89,phase:.52,scale:.99,jaw:0,
    stance:[-.075,.10],chestTurn:-.29*turn(7.6,12.6,1.1)+.18*turn(16.7,23.4,.88),
@@ -349,12 +362,9 @@ function renderHearthArrival(t,bar=null){
  const reader=t<84.7?'waiting':t<86.4?'reading':'signed';
  r.mesh('Hearth reader '+reader,()=>Landmarks.admissionReader(reader),[0,0,0],1,up,24);
  if(reader==='reading')r.glow([-2.56,1.088,4.87+.059*Math.sin((t-84.7)*8)],'#efc581',.021);
- const boat=Landmarks.havenBoat(),boatPos=[26,-contactTree(boat).lo[1]-.016,-5],boatAxes=V.basis(-.28);
- r.mesh('haven relief boat',boat,boatPos,1,boatAxes,17);
- const stepHeight=boatPos[1]-1.63;
- const stair=mountToWorld([-6.58,0,5.62],boatPos,boatAxes,1);
- stair[1]=0;
- r.mesh('Hearth rescue boarding stair',()=>Landmarks.boardingStair(stepHeight,1),stair,1,boatAxes,17);
+ const landing=hearthBoatLanding();
+ r.mesh('Hearth relief boat',landing.boat,landing.pos,1,landing.axes,17);
+ r.mesh('Hearth rescue boarding stair',landing.steps,landing.stair,1,landing.axes,17);
  const shuttle=bar?hearthApronTraffic(clock):havenTrack([64,16,68],[120,23,-80],2.7,t);
  drawShip(5,shuttle.pos,1.65,shuttle.basis,'#948f79',.28,r);
  for(const [i,[x,d,type]] of apronSupplies.entries()){
