@@ -24,7 +24,7 @@ The full test command uses two Node workers, the same allowance as the Pages val
 
 ## Rehearse an opening or workshop scene
 
-Use a fresh, disposable build. The review launcher embeds 108 temporary pilots and isolates the browser’s saved games. Each pilot is checked by loading it through the game before the launcher is written. Some pilots jump to a later story step for review. These checks do not establish that the intervening missions were completed.
+Use a fresh, disposable build. The review launcher embeds 120 temporary pilots and isolates the browser’s saved games. Each pilot is checked by loading it through the game before the launcher is written. Some pilots jump to a later story step for review. These checks do not establish that the intervening missions were completed.
 
 ```sh
 review_dir=$(mktemp -d)
@@ -34,7 +34,7 @@ server="$PWD/scripts/previews/static-server.mjs"
 (cd "$review_dir/site" && node "$server" 8081)
 ```
 
-For a quick arrivals bar comparison, append `--bar` to the `review-opening.mjs` command. This generates two pilots from the current game in the disposable build. Choose **Hearth · The night desk** and **Walk to the counter** for the bartender, or **Hearth · Ask Kade** for the booth. Follow the [shot checklist](docs/HUMAN-ANIMATION-RESEARCH.md#fitted-heads-and-hands-at-the-hearth-bar).
+For a quick arrivals bar comparison, append `--bar` to the `review-opening.mjs` command. This generates two pilots from the current game in the disposable build. Choose **Hearth · The night desk** and **Walk to the counter** for the bartender, or **Hearth · Ask Kade** for the booth. Open [the live comparison](http://127.0.0.1:8081/review-hearth.html). The buttons below the reference enlarge details of the painting without moving the game camera. Hide the interface to inspect the set, then restore it to advance. Follow the [shot checklist](docs/HUMAN-ANIMATION-RESEARCH.md#fitted-heads-and-hands-at-the-hearth-bar).
 
 Open [the temporary pilots](http://127.0.0.1:8081/review-starts.html) and select a scene. Refresh to try another branch. For the dialogue check, run `node scripts/audit-voice-coverage.mjs`. See [voice production](docs/VOICE-PRODUCTION.md) for the longer campaign trace and [the continuity audit](docs/CAMPAIGN-CONTINUITY.md) for expected player actions.
 

@@ -272,3 +272,34 @@ test('mount diagnostics separate the first draw from pending layout, once per re
  scene.showHUD();scene.renderBerthView();
  assert.equal(report(),complete);
 });
+
+test('Hearth detail controls zoom the reference without restarting the live pilot',async t=>{
+ const {reviewHearth}=await import('../scripts/play/review-hearth.mjs');
+ const site=fs.mkdtempSync(path.join(os.tmpdir(),'rook-hearth-compare-'));
+ t.after(()=>fs.rmSync(site,{recursive:true,force:true}));
+ fs.mkdirSync(path.join(site,'assets/art'),{recursive:true});
+ fs.writeFileSync(path.join(site,'assets/art/hearth-bar.webp'),'art');
+ fs.writeFileSync(path.join(site,'review-starts.html'),'pilots');
+ await reviewHearth(site);
+ const html=fs.readFileSync(path.join(site,'review-hearth.html'),'utf8');
+ const buttons=[...html.matchAll(/data-view="([^"]+)">([^<]+)/g)].map(([,view,textContent])=>({
+  dataset:{view},textContent,click(){this.onclick()},setAttribute(k,v){this[k]=v}
+ }));
+ for(const start of ['askkade','nightdesk','unknown']){
+  const loads=[],rect={},reference={querySelector:()=>rect,setAttribute(k,v){this[k]=v}};
+  rect.setAttribute=reference.setAttribute;
+  const ui={style:{}},hud={},frame={set src(v){loads.push(v)},contentDocument:{getElementById:key=>key==='ui'?ui:null}};
+  const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>k==='hud'?hud:{},querySelectorAll:()=>buttons};
+  vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1],{URLSearchParams,location:{search:'?start='+start},document});
+  frame.onload();hud.onclick();
+  assert.equal(ui.style.visibility,'hidden');
+  assert.equal(reference.viewBox,'0 0 1672 941');
+  const mug=buttons.find(b=>b.textContent==='Mug and hand');
+  mug.onclick();
+  assert.equal(reference.viewBox,[rect.x,rect.y,rect.width,rect.height].join(' '));
+  assert.ok(+rect.width<600&&mug['aria-pressed']==='true'&&buttons[0]['aria-pressed']==='false');
+  hud.onclick();assert.equal(ui.style.visibility,'');
+  assert.equal(loads.length,1);
+  assert.equal(loads[0],'review-starts.html?v='+createHash('sha256').update('pilots').digest('hex').slice(0,16)+'&start='+(start==='askkade'?start:'nightdesk'));
+ }
+});

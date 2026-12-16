@@ -7,7 +7,8 @@ import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 import {rehearseEscort,rehearseTobin} from './long-measure.mjs';
 import {wagerVisit,rehearseWager,rehearseMine} from './wager-pilot.mjs';
-import {rehearseKrell,rehearseCedar,rehearseShear} from './krell-pilot.mjs';
+import {rehearseKrell,rehearseCedar,rehearseShear,rehearseCoast} from './krell-pilot.mjs';
+import {reviewHearth} from './review-hearth.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
 const site=process.argv[2];
@@ -364,11 +365,27 @@ async function preparePilots(){
   folio:['Verdant Gate · The museum case','Check who is staying and who is going. Where do you need to go next?', "p.krellShelter&&expeditionLeg()==='coastRun'&&assignmentText().includes('Hasumi')"]
  };
  await rehearseShear(wager,id=>capture(wager,id,...fieldStops[id]));
+ const coastStops={
+  pilotlight:['Verdant Gate · Shear One’s last job','Queue the jump. Who is staying behind?', "expeditionState().coastGuide.course&&assignmentText().includes('queue the jump')"],
+  shearhold:['Drift-23 · The pilot light','Wait for Shear to turn and Kade to clear you. Try cancelling and rejoining.', "expeditionState().coastGuide.waiting&&assignmentText().includes('Jump queued')"],
+  tidehole:['Azure Coast · The tide hole','Resume mid-crossing and watch for the ferry frequency.', "transit?.hole&&assignmentText().includes('Azure Coast')"],
+  factoryline:['Azure Coast · The factory line','Which relay has the next ferry connection?', "expeditionState().azureFlight.course&&assignmentText().includes('factory lane')"],
+  vesperride:['Azure Coast · The first ferry','Stay coupled. Read the name of the transfer stop.', "transit?.lane&&assignmentText().includes('Ride the factory')"],
+  willowchange:['Willow Landing · Change lines','Find the harbour relay and listen to Kade at Vesper.', "expeditionState().route===1&&assignmentText().includes('Change lanes')"],
+  harbourride:['Willow Landing · The harbour line','Wait for the ring at the end of this line.', "transit?.lane&&assignmentText().includes('Ride the harbour')"],
+  coastring:['Azure Coast · The orbital ring','Request landing and listen for the harbour watch.', "expeditionState().route===2&&assignmentText().includes('orbital ring')"],
+  harbourhold:['Azure Coast · Two names','Does landing resume after clearance?', "expeditionState().azureFlight.waiting&&assignmentText().includes('Landing queued')"],
+  ferrybar:['Azure Coast · The short table leg','Join Hasumi and ask what happened to the museum case.', "krellRoom()==='ferry'&&assignmentText().includes('Hasumi')"],
+  tracingcase:['Azure Coast · Waiting for a name','Try Dispatch. How much more net worth do you need for rank 14?', "waitingForHasumi()&&independentBrief().includes('rank 14')"],
+  noodlemail:['Hoshin · A seat below arrivals','Earnings supplied for review. Find the route to Kade through Dispatch.', "p.metHasumi&&!waitingForHasumi()&&independentBrief().includes('Slate Landing')"]
+ };
+ await rehearseCoast(wager,id=>capture(wager,id,...coastStops[id]));
 }
 
 try{
  await preparePilots();
  await reviewStarts(site,starts);
+ await reviewHearth(site);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{
  await rm(temporary,{recursive:true,force:true});
