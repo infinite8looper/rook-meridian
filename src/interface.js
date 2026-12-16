@@ -166,6 +166,13 @@ function assignmentText(){
   if(brief)return brief;
  }
  if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
+ if(st?.evac&&p.mission.system===p.system){
+  if(p.port==='Toledo'&&st.expedition==='juniperDefense')return 'Launch from Juniper Beacon. Join Amber flight above the ridge to protect the runway.';
+  if(p.port==='Toledo'&&st.expedition==='juniperLift')return 'Launch from Juniper Beacon and meet the survey lighter carrying Quill and Senet.';
+  if(p.port===ferryName&&st.expedition==='choirIngress')return 'Launch from Night Ferry. Form up within 320 m of Orrel.';
+  if(!p.port&&p.mission.expeditionState?.leg===st.expedition)return evacuationOrders().map(line=>DisplayNames.text(line||'')).join(' ');
+ }
+ if(st?.evacRoom&&evacuationRoom()===st.evacRoom)return evacuationBrief(st.evacRoom);
  if(st?.lairRoom&&lairRoom()===st.lairRoom)return lairRoomBrief(st.lairRoom);
  if(st?.expedition==='cellRaid'&&p.port===ferryName)return 'Launch from Night Ferry into the plasma cloud. Wait for Orrel’s survey fix, then use Go To.';
  if(st?.lair&&!p.port&&p.mission.system===p.system&&p.mission.expeditionState?.leg===st.expedition)return lairOrders().join(' ');
@@ -245,6 +252,7 @@ function stationPage(tab,receipt){
  hullExchange=null;const refinery=dockedVeil19Field();if(refinery){showVeil19FuelCounter(refinery);return}const moor=dockedWalkerRig();if(moor){showWalkerMoor(moor,tab);return}if(tab!=='outfit'&&finishGreyhavenShop())return;mode='station';page='station';lastPortTab=tab;quietEnterRoom(tab);sendAshbyInvitation();resetFlightPointer();flight.auto=null;let body='';
  if(previousTab==='nightList'&&tab!=='nightList')AudioDeck.stopVoice();
  if(previousTab!==tab&&(previousTab==='dispatch'||previousTab==='paleWatch'))AudioDeck.stopConversation();
+ if(p.evacVisit&&!['bar','evac'].includes(tab)){delete p.evacVisit;AudioDeck.stopVoice();save()}
  if(p.lairVisit&&!['bar','lair'].includes(tab)){delete p.lairVisit;AudioDeck.stopVoice();save()}
  if(p.mission?.rescueVisit&&!['bar','president'].includes(tab)){delete p.mission.rescueVisit;AudioDeck.stopVoice();save()}
  if(p.kesselAtTable&&!['bar','kessel'].includes(tab)){delete p.kesselAtTable;AudioDeck.stopVoice();save()}
