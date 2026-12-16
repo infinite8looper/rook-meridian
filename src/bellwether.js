@@ -207,9 +207,10 @@ function showBellRoom(reframe=false){
  const proof=key==='receipt'&&carriesKezTicket();
  if(!ticket&&!proof&&!brake)releaseDocket();
  if(key==='stop')buttons=act('Describe the field print','print',true)+(carriesKezTicket()?button('Examine the half-ticket','ticket:open','act')+act('Show the lift receipt','receipt'):'');
+ if(room==='home'&&key==='next')buttons=act('Hear Kade’s plan','next',true);
  if(room==='mine')buttons+=button('Visit the weighhouse','dock:bellWindow-hoist','act');
  ui.className='hearth-meeting'+(ticket||proof||brake?' golden-inspection':'');
- const note=room==='mine'&&['question','answer','stop','sure'].includes(key)&&!ticket?bellBrief(step()):'';
+ const note=room==='home'&&['lostPike','lostWing','losses','anger','knock','leave'].includes(key)?bellHomeBrief():room==='mine'&&['question','answer','stop','sure'].includes(key)&&!ticket?bellBrief(step()):'';
  ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
   (proof?modelViewerControls('Haven  ·  Lift 04'):'')+
   (brake?bellBrakeViewer(review):ticket?ticketViewer(true):'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+
@@ -471,7 +472,12 @@ function snapshotBell(){
  for(const e of live)s.ships[e.bellRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,bellDeparture:e.bellDeparture,dispatch:bellDispatchSave(e),pendingLane:e.pendingLane||null,
   lane:e.npcLane?{...e.npcLane,...escortLaneMarker(getE(e.npcLane.entry)),exitIndex:getE(e.npcLane.exit)?.gridIndex}:null};
  if(bellPort()&&s.leg==='station'&&s.phase==='battle')s.station=[bellPort().health,bellPort().shield];
- if(transit?.lane){
+ if(transit?.hole&&s.leg==='convoy'&&s.phase==='hole'&&transit.e===bellHole()){
+  // A cleared crossing has left the docking queue. Persist the flight
+  // through the hole, rebinding the mouth id in the restored world.
+  const {e,gate,...motion}=transit;
+  s.transit={motion,drive:pilotDriveRecord(),hole:true};
+ }else if(transit?.lane){
   const {e,gate,...motion}=transit;s.transit={motion,...escortLaneMarker(e)};
   if(s.surveyInbound)s.transit.drive=pilotDriveRecord();
  }else delete s.transit;
@@ -500,6 +506,13 @@ function resumeBellLane(){
   s.section=frames.find(e=>V.dot(V.sub(e.pos,flight.pos),axis)>=0)?.oreFrame??4;
   delete s.transit;flight.auto=null;selectBell();return;
  }
+ if(saved.hole){
+  const mouth=bellHole();
+  if(!mouth||!bellCrossing(mouth)||!saved.motion?.hole)return;
+  transit={...saved.motion,e:mouth,gate:mouth.id};
+  flight.gateQueued=false;flight.auto=flight.autoMode=null;
+  restoreManualDrive(saved.drive);return;
+ }
  const e=resolveEscortLane(saved);if(!e)return;
  transit={...saved.motion,e,gate:e.id};
  if(convoy.surveyInbound)markGreyhavenExit();
@@ -522,6 +535,7 @@ function bellApproachFix(e){
 }
 function bellObjective(){
  const s=bellState();
+ if(s.separated&&bellShip('quill'))return bellShip('quill');
  if(s.leg==='station'){
   if(s.phase==='start')return innerOreCourse()?world.find(e=>e.oreEntry):bellLane();
   if(s.phase==='lamp')return world.find(e=>e.channelLamp&&!e.inshore);
@@ -865,16 +879,26 @@ function updateBellSeparation(s){
  const limit=s.leg==='inbound'||s.phase==='screen'?4000:5000;
  const watching=s.leg==='inbound'?p.mission.bellTether:
   s.surveyConvoy&&(['start','run','screen'].includes(s.phase)||s.phase==='ambush'&&s.time<6);
- if(!watching||!q||transit||q.npcLane||q.npcPort||q.docked){delete s.separated;return}
- const range=dist(flight.pos,q.pos);
- if(range>limit&&!s.separated){
+ const far=watching&&q&&!transit&&!q.npcLane&&!q.npcPort&&!q.docked&&dist(flight.pos,q.pos)>limit;
+ if(!!s.separated===!!far)return;
+ const calls=p.mission.bellCalls??=[];
+ if(far){
   s.separated=true;
-  const calls=p.mission.bellCalls??=[];
   if(!calls.includes('returnToWing'))calls.push('returnToWing');
-  notify('Return to the Long Measure · '+num(range)+' m');save();
- }else if(s.separated&&range<=limit){
-  delete s.separated;p.mission.bellCalls=p.mission.bellCalls.filter(key=>key!=='returnToWing');save();
+  notify('Return to the Long Measure · '+num(dist(flight.pos,q.pos))+' m');
+ }else{
+  delete s.separated;p.mission.bellCalls=calls.filter(key=>key!=='returnToWing');
  }
+ // Objective follows a recall and then returns to the route. Keep a
+ // manually selected contact, and leave lane exit markers alone.
+ if(!transit){
+  const previous=objectiveId,goal=bellObjective();
+  if(goal){
+   objectiveId=goal.id;
+   if(!target()||focusId===previous)focusId=goal.id;
+  }
+ }
+ save();
 }
 function updateBellWindow(s,dt,from){
  if(s.missedWindow){
@@ -1112,7 +1136,26 @@ function updateSurveyedMine(s,from){
   }
  }
 }
+function bellHomeBrief(){
+ if(!p.port){
+  const guide=greyhavenEscortGuide();
+  return guide?guide.title+' '+guide.hint+(guide.control?' Objective (N) → Dock (F3)':''):'Dock at Greyhaven’s landing ring. Senet is waiting at Tobin’s shop.';
+ }
+ if(!bellRoom())return 'Launch and dock at Greyhaven. Senet is waiting at Tobin’s shop.';
+ if(lastPortTab!=='bell')return 'Quill is on Greyhaven. Concourse → Go to the equipment shop to meet Senet.';
+ const key=bellLines('home')[p.mission.bellLine||0];
+ if(['lostPike','lostWing','losses'].includes(key)){
+  const names=bellEscortRoster.filter((e,i)=>p.mission.lostWatch.includes(i)).map(e=>e.name);
+  return 'Lost on the crossing · '+names.join(', ')+'. The families at Bellwether need to hear it from the crew.';
+ }
+ if(['anger','missing','silence','forgive'].includes(key))return 'Senet thought Quill had died. Hear why he never sent word.';
+ if(['marks','ink','mine'].includes(key))return 'The panels are here. Senet and Quill can finally compare their notes.';
+ if(['knock','inquire','refuse','warn'].includes(key))return 'Stay behind the counter with the scientists. Let Tobin answer the door.';
+ if(key==='leave'||key==='next')return 'The examiners are watching the exits. Hear Kade’s plan to get both scientists out.';
+ return 'Quill is back. Senet has the panels from Wick Sound.';
+}
 function bellBrief(st){
+ if(st.bellRoom==='home')return bellHomeBrief();
  const m=p.mission;
  if(st.bellFlight){
   if(!p.port){
@@ -1155,6 +1198,58 @@ function bellMineControl(st){
 function bellMineHelm(key){
  if(bellMineControl(step())?.action==='minehelm:'+key)keyFlight(key.split('/')[0],{});
 }
+function bellConvoyGuide(){
+ const leg=bellLeg();
+ if(!['convoy','inbound'].includes(leg)||p.port||p.system!==p.mission.system)return;
+ const s=bellState(),q=bellShip('quill'),e=obj();
+ const order=(title,hint,key,label)=>{
+  const guide={title,hint};
+  if(!key||!e||transit||warp||flight.sequence||flight.dockingWait||mode!=='flight')return guide;
+  const select=target()!==e;
+  guide.control={label:select?'Select '+DisplayNames.text(e.name):label,
+   action:'convoyhelm:'+(select?'KeyN':key)+'/'+leg+'/'+s.phase+'/'+e.id};
+  return guide;
+ };
+ if(transit?.hole)return order('Crossing to Greyhaven.','Stay with the Long Measure.');
+ const flying=e&&flight.auto===e.id&&flight.autoMode;
+ const approach=(title,hint,label)=>flying==='goto'?order(title,'Autopilot · '+e.name):order(title,hint,'F2',label);
+ if(s.separated&&q){
+  const range=displayDistance(dist(q.pos,flight.pos));
+  return approach('Return to the Long Measure · '+range,'Objective (N) → Go To (F2)','Rejoin Quill');
+ }
+ if(leg!=='convoy'||!q)return;
+ if(s.phase==='start'){
+  const ready=s.surveyConvoy?s.rendezvousAnswered||s.completedCall==='rendezvous':s.time>3;
+  const radius=s.surveyConvoy?500:350;
+  if(q.npcPort||q.docked)return order('Meet Quill at the ore loader.','Wait for the Long Measure to clear the bay.');
+  if(dist(flight.pos,q.pos)<radius&&!ready)return order('Hold alongside Quill.','Listen for the Long Measure on the convoy channel.');
+  return approach('Meet Quill · within '+radius+' m','Objective (N) → Go To (F2)','Go to Quill');
+ }
+ if(s.phase==='run'||s.phase==='approach'){
+  const lead=s.phase==='run';
+  return approach(lead?'Lead Quill to the survey fix.':'Lead Quill to the Greyhaven hole.','Objective (N) → Go To (F2)',lead?'Go to survey fix':'Go to approach');
+ }
+ if(s.phase==='screen'&&s.surveyConvoy&&!bellFoes().length)return s.time<6?
+  order('Guard the Long Measure.','The next contact is coming through the hole.'):
+  order('Hold by the passage.','Wait for the convoy to regroup.');
+ if(s.phase!=='hole')return;
+ if(s.missedWindow)return order('Greyhaven passage lost.','Listen to the Long Measure on the convoy channel.');
+ if(flight.gateQueued)return order('Jump queued · hold for Quill.','The Long Measure is lining up both drives.');
+ if(flying==='dock')return order('Approaching the Greyhaven hole.','Docking autopilot engaged.');
+ let title='Take the Greyhaven jump hole.';
+ if(s.windowEntry&&!s.joinedWindow){
+  if(!s.windowOrdered)title='Queue the jump for Quill’s signal.';
+  else{
+   const range=dist(flight.pos,bellHole().pos);
+   const left=s.warnedWindow?25-s.windowTime:45-s.windowTime;
+   title='Close to 1 km · '+(range<=2300?displayDistance(range):Math.max(0,Math.ceil(left))+' s');
+  }
+ }
+ return order(title,'Objective (N) → Dock (F3)','F3','Dock at jump hole');
+}
+function bellConvoyHelm(key){
+ if(bellConvoyGuide()?.control?.action==='convoyhelm:'+key)keyFlight(key.split('/')[0],{});
+}
 function bellOrders(){
  const s=bellState(),q=bellShip('quill');
  if(s.standoff)return ['Cover the pressure doors.','Hold for the examiner’s order or engage first.'];
@@ -1170,18 +1265,10 @@ function bellOrders(){
    innerOreCourse()?'Follow Hollis’s survey fix to Quill.':'Fly the unpowered ore lane · ring '+(s.section+1)+' of 5.';
   return [title,guided?'Autopilot · '+goal.name:'Objective (N) → Go To (F2)'];
  }
- if(s.separated&&q)return ['Return to the Long Measure.','Quill’s range '+num(dist(flight.pos,q.pos))+' m'];
+ const guide=bellConvoyGuide();if(guide)return [guide.title,guide.hint];
  if(s.surveyConvoy&&s.phase==='ambush'&&!bellFoes().length)return ['Regroup with the Long Measure.','Listen for the convoy’s departure order.'];
  if(s.surveyConvoy&&s.phase==='ambush'&&!s.pump&&!bellFoes().some(sensorVisible))return ['Stay with the Long Measure.','Quill’s drive is down. Watch for contacts.'];
- if(s.surveyConvoy&&s.phase==='start')return ['Meet Quill at the ore loader.',s.rendezvousAnswered||s.completedCall==='rendezvous'?'Bring your ship within 500 m of the Long Measure.':'Listen for the Long Measure on the convoy channel.'];
  if(s.surveyInbound&&!s.laneOrdered)return ['Hold formation with the Long Measure.','Listen for Quill’s approach clearance.'];
  if(s.leg==='inbound')return greyhavenRecoveryOrders(true)||['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
- if(s.windowEntry){
-  if(s.missedWindow)return ['Greyhaven passage lost.','Listen to the Long Measure on the convoy channel.'];
-  if(flight.gateQueued)return ['Jump queued · hold for Quill.','The Long Measure is lining up both drives.'];
-  if(!s.windowOrdered)return ['Approach the Greyhaven hole.','Dock queues the jump until Quill confirms the passage.'];
-  if(s.warnedWindow&&!s.joinedWindow)return ['Return to the Greyhaven jump hole.','Close to 1 km · current range '+num(dist(flight.pos,bellHole().pos))+' m'];
-  if(s.windowOrdered&&!s.joinedWindow)return ['Rendezvous at the Greyhaven jump hole.','Bring your drive within 1 km of the passage.'];
- }
  return [({start:'Meet Quill at the ore loader.',run:'Lead Quill to the survey fix.',ambush:s.pump?'Clear the remaining interceptors.':'Destroy the gunboat disabling Quill’s drive.',approach:'Escort Quill to the Greyhaven hole.',screen:'Drive off the three incoming fighters.',hole:'Take the Greyhaven jump hole.'})[s.phase],'Long Measure hull '+Math.ceil(100*(q?.health||0)/950)+'%'];
 }

@@ -236,6 +236,33 @@ const krellRooms={
 };
 function waitingForHasumi(){return p.slot==='classic'&&p.chapter===7&&p.metHasumi&&belowDispatchRank(14)}
 function atKrellOffer(){return p.slot==='classic'&&p.chapter===6&&!p.mission&&p.system==='Leeds'&&p.port==='Leeds'}
+function krellIntervalOrders(){
+ if(p?.slot!=='classic'||p.chapter!==6||p.mission||!p.quillReturned)return;
+ if(atKrellOffer()){
+  if(lastPortTab==='krell')return [krellFarewellBrief(), ''];
+  return [p.krellDeferred?'Kade is holding your place.':'Krell offered the scientists shelter.', 'Concourse → Speak to Tobin'];
+ }
+ if(p.port)return ['Return to Kade at Tobin’s shop.',p.krellCourse?'Launch for Greyhaven.':'Dispatch → Plot a course to Greyhaven'];
+ if(!p.krellCourse||routeEnd&&routeEnd!=='Leeds')return ['Kade is waiting at Tobin’s shop.','Dock and plot a course to Greyhaven at Dispatch.'];
+ if(transit)return ['Return to Greyhaven.','Wait for the crossing to finish.'];
+ return ['Return to Kade at Tobin’s shop.',p.system==='Leeds'?'Objective (N) → Dock (F3) at Greyhaven':'Objective (N) → Dock (F3) at the marked crossing'];
+}
+function krellFarewellBrief(opening=false){
+ if(!opening&&lastPortTab!=='krell')return 'You agreed to fly with Kade. Concourse → Speak to Tobin before leaving.';
+ const i=p.mission?.krellLine??p.krellBookmark??0,key=krellLines('farewell')[i];
+ if(key==='offer')return 'Fly with Kade to take Senet and Quill across the border, or finish business here and return to Tobin.';
+ if(key==='decide'||key==='address')return 'Quill has a way out. Hear where Krell offered to hide the scientists.';
+ if(key==='key')return 'Tobin is staying. Ask him to close up or to call the tug crews.';
+ if(key==='back')return 'Return to port and Launch to join Kade above Greyhaven.';
+ if(p.tobinPromise)return p.tobinPromise==='call'?'You asked Tobin to call the tug crews. Say goodbye.':'You asked Tobin to close the shop. Say goodbye.';
+ return 'You agreed to fly with Kade. Find out what Tobin will do when you leave.';
+}
+function krellDepartureBrief(st){
+ if(st.krellRoom==='farewell'&&krellRoom())return krellFarewellBrief();
+ if(st.expedition!=='greyRun')return;
+ if(p.port)return 'Quill has Krell’s address. Launch to escort both scientists out of Greyhaven with Kade.';
+ return krellOrders().join(' ');
+}
 function krellRoom(){const st=step();return st?.krellRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.krellRoom:atKrellOffer()?'farewell':null}
 function krellVisit(){
  if(!p.metHasumi)return null;
@@ -269,7 +296,7 @@ function showKrellRoom(visit=false){
  }
  if(key==='choice')buttons=act('Ask about the missing people','names',true)+act('Ask about the pilots who helped','debt');
  const caption=actor==='Bartender'?'Anja · Relay operator':actor;
- showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons,0,caption);
+ showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons,0,caption,null,room==='farewell'?krellFarewellBrief(true):'');
 }
 // Arrival can interrupt the last calls on approach. Play them in order
 // from the flight log without presenting them as speech in the room.
@@ -278,11 +305,11 @@ function showApproachRecording(tab,room,talk,index,count,offset=0,extra=''){
  const next=index+1<count?'Next transmission':'Close the flight log';
  showPortDialogue(tab,room,talk,button(next,tab+':next','act primary')+extra,offset,caption);
 }
-function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,inspection=null){
+function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,inspection=null,note=''){
  $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);frameStorySpeaker(d.art,actor);
  const cedar=d.art==='cedar-receiving-corridor';
  const roomImage=cedar?'<img class="cedar-room-frame" src="'+Art.url('art/'+d.art+'.webp')+'" alt="Onda and Rook stand beside the tagged valve in the Cedar receiving corridor.">':'';
- ui.className=d.paper?'hearth-meeting address-reading':cedar?'hearth-meeting cedar-corridor':inspection?'hearth-meeting golden-inspection':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+(d.paper||'')+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ ui.className=d.paper?'hearth-meeting address-reading':cedar?'hearth-meeting cedar-corridor':inspection?'hearth-meeting golden-inspection':'hearth-meeting';ui.innerHTML='<header class="hearth-top'+(note?' hearth-brief':'')+'"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+(d.paper||'')+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  if(inspection)frameFieldObject(inspection.entry,inspection.heading,1);
  ensurePadFocus();if(offset!==null)AudioDeck.speak(line,actor,offset);save();
 }
