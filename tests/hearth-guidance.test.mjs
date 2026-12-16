@@ -454,6 +454,51 @@ test('pressure panes fit the clear bays, face into the bar and use their own dep
  assert.ok(report.center<report.outside&&report.outside<report.inside,JSON.stringify(report));
 });
 
+// Non-adjacent faces must not pass through one another as fingers curl.
+// Sweep along the palm width, then test both sets of edges against the
+// other triangle. Shared vertices are part of the donor topology.
+function checkFingerClearance({open,closed,faces},weight){
+ const vertices=open.map((x,i)=>x+(closed[i]-x)*weight);
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ function hits(a,b,[x,y,z]){
+  const d=sub(b,a),e=sub(y,x),f=sub(z,x),t=sub(a,x),p=cross(d,f),det=dot(p,e);
+  if(!det)return false;
+  const u=dot(t,p)/det;
+  if(u<0||u>1)return false;
+  const q=cross(t,e),v=dot(q,d)/det;
+  if(v<0||u+v>1)return false;
+  const distance=dot(q,f)/det;
+  return distance>=0&&distance<=1;
+ }
+ const triangles=[];
+ for(let i=0;i<faces.length;i+=3){
+  const ids=faces.slice(i,i+3),p=ids.map(j=>vertices.slice(j*6,j*6+3));
+  const bounds=[0,1,2].map(j=>[Math.min(...p.map(a=>a[j])),Math.max(...p.map(a=>a[j]))]);
+  triangles.push({ids,p,bounds});
+ }
+ triangles.sort((a,b)=>a.bounds[0][0]-b.bounds[0][0]);
+ for(let i=0;i<triangles.length;i++)for(let j=i+1;j<triangles.length;j++){
+  const a=triangles[i],b=triangles[j];
+  if(a.bounds[0][1]<b.bounds[0][0])break;
+  if(a.bounds.some(([lo,hi],k)=>lo>b.bounds[k][1]||hi<b.bounds[k][0]))continue;
+  if(a.ids.some(id=>b.ids.includes(id)))continue;
+  for(let k=0;k<3;k++){
+   const next=(k+1)%3;
+   if(hits(a.p[k],a.p[next],b.p)||hits(b.p[k],b.p[next],a.p))
+    assert.fail('Grip '+weight+' crosses faces '+a.ids+' and '+b.ids);
+  }
+ }
+}
+
+test('the fingers stay separate as Rook curls them around the handle',()=>{
+ const run=open(new Map());
+ const hand=JSON.parse(run('JSON.stringify({open:crewHandVertices,closed:crewCupHand,faces:crewHandFaces})'));
+ assert.equal(hand.open.length,hand.closed.length);
+ for(const weight of [.1,.3,.5,.7,.8,.9,.95,.99,1])checkFingerClearance(hand,weight);
+});
+
 test('Rook reaches around the rolled handle, with the thumb above it and finger pads behind it',()=>{
  const run=open(new Map());
  const result=run(`(()=>{
