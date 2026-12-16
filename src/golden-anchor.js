@@ -46,7 +46,7 @@ function goldenBrief(){
  if(lastPortTab!=='expedition')return 'Choose Visit The western trench on the Concourse to find Senet.';
  if(s?.briefing)return 'Eight workers are aboard Senet’s freighter. Your ship carries the panels. Choose Continue to launch.';
  const key=s?goldenCue():expeditionLines('dig')[p.mission.quillLine||0];
- if(key==='beacon'&&s?.ridge&&!p.goldenLampReply)return 'Optional · Send the lamp crew count after the gap. Track the light below the shelf to descend.';
+ if(key==='beacon'&&s?.ridge&&!p.goldenLampReply)return 'The ridge is a reflection. Track the light below the shelf to descend. Optional · Send the count after the gap.';
  if(key==='beacon')return (s?.ridge||p.mission.ridgeEcho?'The ridge light is a reflection. ':'The entrance is under the shelf. ')+'Track the light below the shelf to descend.';
  if(!s)return key==='away'?'Evacuate the excavation with Senet.':'Continue with Kade and Senet at the dig.';
  if(key==='dig'&&broughtBlueCopy())return 'Senet wants the field number. Hand Senet the blue copy or let Kade answer to keep it.';
