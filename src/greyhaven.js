@@ -71,7 +71,11 @@ function greyhavenBrief(){
  if(!p.port)return 'Kade went to Scholar’s Reach to look for Quill. Rook needs shelter with his old employer. '+greyhavenOrders().join(' ');
  if(p.port!=='Leeds')return 'Launch to reach Greyhaven. Tobin keeps a shop on the surface.';
  if(greyhavenApproach()?.counter)return 'Tobin paid you 25,000 credits. Purchases are optional. Return to the Concourse to finish the visit.';
- if(lastPortTab!=='refuge')return 'Tobin took Rook in as an apprentice. Choose Visit Tobin’s equipment shop on the Concourse.';
+ if(lastPortTab!=='refuge'){
+  const reason=p.lanternInquiry?.relay==='held'?'Lantern lost the reply from Beckford. Tobin has a harbour wire.':
+   p.lanternInquiry?.route==='carry'&&!p.lanternInquiry.delivered?'Tobin can pass on the sealed enquiry.':'Tobin took Rook in as an apprentice.';
+  return reason+' Choose Visit Tobin’s equipment shop on the Concourse.';
+ }
  const m=p.mission,tin=m.tobinBench,i=m.refugeLine||0;
  if(tin?.inside){
   const v=tin.travel||0;

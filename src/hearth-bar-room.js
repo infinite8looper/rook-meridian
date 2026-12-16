@@ -971,7 +971,8 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     seatLean:-.16-.38*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:.005*Math.sin(clock*1.53),
     tableEdge:-13.88,elbowAt:s=>[-13.966,.86,kade[2]+.39*s],chestTurn:.05,headTilt:.092,eyeLead:atBooth,
     lookFrom:atBooth?[-14.172,.81,20.014]:null,lookTravel:arrivalEase(t,.18,.97),eyeTravel:arrivalEase(t,0,.49),
-    look:atBooth?V.mix(eyes(rook,1.62-.385*sit),[-14.154,.822,20.875],wrist):[-17.72,1.50,19.88],// Lay her right forearm along the wood. Rest the other hand
+    look:atBooth?V.mix(eyes(rook,1.62-.385*sit),[-14.154,.822,20.875],wrist):[-17.72,1.50,19.88],
+    // Lay her right forearm along the wood. Rest the other hand
     // across the cuff, fingers facing back toward Rook.
     palmYaw:s=>s>0?-2.81:-.36,palmPitch:s=>s<0?-.37:0,grips:s=>s>0?[-14.063,.8049,kade[2]+.052]:[-14.13,.8475,kade[2]+.064]},
    {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,

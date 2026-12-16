@@ -277,15 +277,18 @@ function lanternBrief(){
 // Lantern collar both hold queued pilots until Kade clears the way.
 function wayfarerHelmControl(){
  const m=p?.mission,s=m?.outlaw,st=m&&step();
- if(!s||(!st?.wayfarer&&st?.refugeRoom!=='lantern')||p.system!==m.system||
+ const ring=m&&greyhavenApproach();
+ if(!ring&&(!s||!(st?.wayfarer||st?.refugeRoom==='lantern')))return;
+ if(!m||p.system!==m.system||
     mode!=='flight'||p.port||warp||transit||flight.sequence||flight.localCourse||
     flight.berthQueued||flight.gateQueued||flight.dockingWait||heldDockOrder())return;
  const order=(key,label,e)=>{
   const active=currentManeuver();
   if(!e||e.dead||e.docked||e.id===flight.auto&&active===key||key==='dock'&&concordGateRestriction(e)||
      !pilotControlState(key,e,active).available)return;
-  return {key,label,id:e.id,action:['wayfarerhelm:'+key,m.step,s.leg,e.id].join('/')};
+  return {key,label,id:e.id,action:['wayfarerhelm:'+key,m.step,ring?'ring':s.leg,e.id].join('/')};
  };
+ if(ring)return order('dock','Dock at Greyhaven',laneRoutePort('Leeds'));
  if(st.refugeRoom==='lantern'){
   if(!s.ice?.waiting)return order('dock','Dock at Lantern Anchor',laneRoutePort('Mactan Base'));
   return;
@@ -307,15 +310,33 @@ function wayfarerHelmControl(){
    nearest(outlawGroup().filter(e=>e.icePilot&&e.outlawFoe&&canTrackContact(e)));
   if(mark)return order('goto','Track '+mark.name,mark);
  }
- if(s.raid&&s.open)return order('dock','Jump to Greyhaven',surveyGate('Leeds'));
+ if(s.raid){
+  if(s.open)return order('dock','Jump to Greyhaven',surveyGate('Leeds'));
+  if(s.raid.far>0&&(!s.raid.incoming||raidFoes().length))return order('goto','Return to Kade',kade);
+  if(!s.raid.incoming)return;
+  const lead=outlawShip('wing0');
+  // Close the distance while the ships are still unidentified. A Go To
+  // request must never turn into Track if the radio changes mid-click.
+  if(!s.engaged){
+   const approach=order('goto','Approach first pair',lead);
+   if(approach)approach.action+='/identify';
+   return approach;
+  }
+  const chosen=target();
+  const mark=!p.lanternGalleryBurned&&lead?lead:
+   chosen?.raidPilot&&chosen.outlawFoe?chosen:nearest(raidFoes());
+  if(mark&&canTrackContact(mark))return order('goto','Track '+mark.name,mark);
+ }
 }
 function outlawOrders(){
  const s=outlawState();
  if(s.raid){
   if(s.open){
    const hole=surveyGate('Leeds'),following=hole&&flight.auto===hole.id&&flight.autoMode==='dock';
+   const relay=p.lanternInquiry?.relay;
+   const news=relay==='held'?'Wire cut. Try Tobin’s shop.':relay==='hoist'?'Beckford reply in Pilot log.':'Kade takes the other route.';
    return [s.raid.exitApproach?'Jump to Greyhaven.':'Fly to the Greyhaven jump hole.',
-    following?'Approaching the jump hole.': 'Objective (N) → Dock (F3) · Kade takes the other route.'];
+    following?'Approaching the jump hole.':'Objective (N) → Dock (F3) · '+news];
   }
   const foes=raidFoes();
   if(s.raid.far>0&&(!s.raid.incoming||foes.length))return ['Return within 6 km of Kade · '+Math.ceil(10-s.raid.far)+' s',
@@ -323,7 +344,14 @@ function outlawOrders(){
   if(!s.engaged)return [s.raid.incoming?'Identify the two incoming pairs.':'Rendezvous with Kade outside the collar.',
    s.raid.launchKade?'Stay within 6 km of Kade. Listen to her call.':'Wait for Kade to launch. Hold clear of the collar.'];
   if(!foes.length)return ['Receive the exit fixes.','Stay on the channel for Kade’s departure orders.'];
-  return ['Defend Lantern Anchor · '+foes.length+' left','Stay within 6 km of Kade. Cover Bell’s cutters.'];
+  const leader=outlawShip('wing0');
+  if(!p.lanternGalleryBurned&&leader){
+   const left=5-(s.raid.hits||0);
+   return ['Protect the traffic gallery · '+left+' hit'+(left===1?'':'s')+' left',
+    drawingLanternLeader(leader)?'Lead diverted onto you. Stay within 6 km of Kade.':'Hit heavy 1 inside 1.3 km to draw it off. Stay near Kade.'];
+  }
+  return ['Defend Lantern Anchor · '+foes.length+' left',
+   (p.lanternGalleryBurned?'Gallery hit. ':'Cover Bell’s cutters. ')+'Stay within 6 km of Kade.'];
  }
  if(s.collector?.waiting)return ['Hold at the survey gate.','Kade goes first. Your ship will follow automatically.'];
  if(s.collector&&!s.collector.attack&&!s.open){
