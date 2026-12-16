@@ -956,7 +956,7 @@ class SpaceRenderer{
     // Small oil lamps on the tables warm the leather and the cups.
     if(loc.x>1.25&&loc.y<.05){
      float bay=loc.z< -2.11?-4.01:loc.z<1.92?-.21:4.06;
-     vec3 delta=vec3(3.24,-1.348,bay)-loc;
+     vec3 delta=vec3(bay>2.?2.08:3.24,-1.348,bay)-loc;
      float d2=dot(delta,delta);
      vec3 ray=normalize(delta);
      float h=max(0.,dot(nn,normalize(ray+view)));
@@ -968,10 +968,14 @@ class SpaceRenderer{
       vec2 miss=reflected.xz*(delta.y/reflected.y)-delta.xz;
       vec2 along=reflected.xz/max(.001,length(reflected.xz));
       float spread=.044+.056*length(reflected.xz)/reflected.y;
-      float wear=caseGrain(loc.xz*vec2(67.,194.));
+      // Fine, staggered abrasion along the oak fibres. Blend two directions
+      // so the lamp doesn't reveal the square interpolation cells.
+      vec2 grain=mat2(.997,.077,-.077,.997)*loc.xz;
+      float wear=.62*caseGrain(grain*vec2(55.,358.))+
+                 .38*caseGrain((grain.yx+vec2(.17,-.31))*vec2(207.,146.));
       float across=dot(miss,vec2(along.y,-along.x))+.019*(wear-.5);
       vec2 footprint=vec2(across/.066,dot(miss,along)/spread);
-      float polish=smoothstep(.16,.74,.62*patina+.38*wear);
+      float polish=.18+.72*smoothstep(.18,.84,.26*patina+.74*wear);
       linear+=vec3(1.,.43,.108)*exp(-1.24*dot(footprint,footprint))*polish;
      }
     }

@@ -129,7 +129,7 @@ function arrivalActor(actor,t){
  const shoulderRise=actor.shoulderRise||0,belt=.995,armhole=1.319;
  const shirtStretch=1+shoulderRise/(armhole-belt);
  const shirtOrigin=V.add(origin,V.mul(body[1],belt*(1-shirtStretch)));
- r.mesh('arrival uniform '+role,()=>tailored?Landmarks.hearthCoat(role):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(shirtOrigin),fit?[scale*chest,scale*shirtStretch,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
+ r.mesh('arrival uniform '+role+(actor.barCollar?' bar':''),()=>tailored?Landmarks.hearthCoat(role,actor.barCollar):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(shirtOrigin),fit?[scale*chest,scale*shirtStretch,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
  const eye=world(V.add(neck,[0,.143,.07]));
  const torsoYaw=weight*.035+(actor.chestTurn||0),neckLimit=actor.neckLimit??1.08;
  function sight(target,limit=neckLimit){
@@ -234,7 +234,7 @@ function arrivalActor(actor,t){
    const lower=actor.restHands?.241:.295;
    const axis=V.unit(V.sub(hand,shoulder)),span=clamp(dist(shoulder,hand),.295-lower+.00001,.295+lower);
    const hint=actor.elbowAt?.(side),relaxed=[side*.35,-.77,-.50];
-   const pole=hint?V.sub(root.map(parent=>V.dot(parent,V.sub(hint,pos))/scale),shoulder):
+   const pole=hint?V.mix(relaxed,V.sub(root.map(parent=>V.dot(parent,V.sub(hint,pos))/scale),shoulder),actor.elbowWeight??1):
      actor.armFollow?V.mix(relaxed,worldWeaponAxis(relaxed,body),actor.armFollow):relaxed;
    const outside=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
    const projection=(span*span+.295**2-lower**2)/(2*span);
