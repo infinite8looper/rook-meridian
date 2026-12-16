@@ -2,6 +2,14 @@
 const hearthBoothCups=[{x:-14.346,z:20.59,tone:'#9e9381',angle:1.37}];
 const hearthBarOrigin=[-17.1,2.2,15.49];
 
+// The window seat carries the bar's night stock behind the seat back,
+// clear of the pressure glass and its lamp.
+const hearthNightStock=[
+ [20.692,.269,.036,3],[20.781,.314,.040,0],[20.902,.245,.042,1],
+ [21.006,.273,.037,2],[21.092,.308,.038,0],[21.181,.302,.036,1]
+];
+const hearthRackTop=1.085;
+
 // Build the shelf and its contact map from the same placements.
 const hearthBarShelves=[1.13,1.94,2.59];
 const hearthBarRisers=[11.13,15.01,18.25,20.23];
@@ -83,7 +91,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    cap(m,rings[0],color,em,inside);cap(m,rings.at(-1),color,em,inside);
    turn(start,1,z,x);
  };
- function bottle(x,y,z,h,r,i,reserve=false){
+ function bottle(x,y,z,h,r,i,reserve=false,face=0){
    const glass=['#4a6749','#765239','#638182','#7d794f'][i%4];
    const bulb=[.59,.52,.64,.55][i],neck=[.32,.39,.28,.44][i],n=reserve?12:24;
    profile(x,z,[[0,.80],[.017,.94],[.046,1],[bulb,1],[bulb+.045,.965],[.747,neck+.15],
@@ -101,7 +109,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    band(low,high,1.017,paper);band(low+.01,low+.027,1.023,ink);band(high-.025,high-.01,1.023,ink);
    band(.84,.922,neck+.016,ink);band(.862,.878,neck+.023,brass);
    band(.985,1.028,neck+.048,i%2?brass:iron);
-   const angle=1.12*Math.sin(72*z+19*y),at=(u,v,w)=>[x+r*u*Math.cos(angle+w),y+h*v,z+r*u*Math.sin(angle+w)];
+   const angle=face+1.12*Math.sin(72*z+19*y),at=(u,v,w)=>[x+r*u*Math.cos(angle+w),y+h*v,z+r*u*Math.sin(angle+w)];
    const seal=at(1.012,.34,0);
    for(const side of [-1,1])for(let j=0;j<3;j++){
      const edge=q=>at(1.035,.34+.034*(j-1),side*q);
@@ -191,6 +199,41 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
      rod([x+dx,y+.018,z+dz],[x+dx,y+.123,z+dz],.0018,'#85683c',8);
    }
  }
+ // The flanged stanchions bolt through the plinth behind the bench.
+ // Two rails retain the bottles when traffic shakes the admissions deck.
+ function nightRack(){
+   const x=-13.057,y=hearthRackTop,mid=20.934;
+   for(const z of [20.615,21.253]){
+     for(const dx of [-.075,.075]){
+       const at=x+dx;
+       rod([at,.001,z],[at,1.632,z],.012,iron);
+       for(const h of [.004,.435,.996,1.091,1.596]){
+         rod([at,h,z],[at,h+.017,z],.019,brass);
+       }
+       rod([at,.001,z],[at,.029,z],.041,iron,20);
+       if(dx<0)rod([at,.458,z],[-13.24,.458,z],.014,brass);
+     }
+     for(const h of [1.165,1.297])rod([x-.075,h,z],[x+.075,h,z],.005,brass,8);
+   }
+   for(const height of [y,1.623]){
+     board([x,height-.018,mid],[.195,.036,.698]);
+     rod([x-.098,height-.008,20.585],[x-.098,height-.008,21.283],.006,brass);
+   }
+   // Recess the diffuser behind an iron lip and secure both ends.
+   box(m,[x,1.58,mid],[.073,.018,.614],iron);
+   tube(m,[x,1.564,20.644],[x,1.564,21.224],.009,.009,'#ffbc72',12,.33);
+   for(const z of [20.645,21.223])box(m,[x,1.563,z],[.05,.041,.019],iron);
+   rod([x-.075,1.566,20.615],[x-.075,1.566,21.253],.016,iron);
+   rod([x-.075,1.547,20.615],[x-.075,1.547,21.253],.004,brass);
+   for(const sign of [-1,1]){
+     const u=x+.075*sign;
+     for(const h of [1.165,1.297]){
+       rod([u,h,20.615],[u,h,21.253],.005,brass);
+       for(const z of [20.615,21.253])rod([u,h-.009,z],[u,h+.009,z],.016,iron);
+     }
+   }
+   for(const [z,h,r,i] of hearthNightStock)bottle(x,y,z,h,r,i,false,Math.PI);
+ }
  function boothTable(x,z){
    // Continuous oak grain over an eased edge with rounded plan corners.
    // The brass rubbing strip sits in the darker skirt below the lip.
@@ -262,7 +305,11 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    }
    for(let i=1;i<40;i++)rod(rounds[2][i-1],rounds[2][i],.0061,'#765044',8);
    rod(rounds[2].at(-1),rounds[2][0],.0061,'#765044',8);
+   // The high rolled edge follows the padded face. The recessed seams
+   // carry their own narrow welt rather than a painted line on the hide.
+   for(let i=0;i<48;i++)rod(point(i,8),point(i+1,8),.008,'#573b29',8);
    for(let i=1;i<8;i++){
+     for(let j=0;j<8;j++)rod(point(i*6,j),point(i*6,j+1),.004,'#40281d',8);
      const p=point(i*6,4);
      tube(m,add(p,[0,0,side*.002]),add(p,[0,0,-side*.006]),.012,.013,'#71493c',12);
    }
@@ -593,6 +640,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
        const u=m.p[i]-x,v=m.p[i+2]-z,n=m.n[i];
        m.p[i]=x-v;m.p[i+2]=z+u;m.n[i]=-m.n[i+2];m.n[i+2]=n;
      }
+     nightRack();
      tableLamp(-14.04,20.29,.780);
      for(const cup of hearthBoothCups)mug(cup.x,.780,cup.z,cup.tone,cup.angle);
    }else{

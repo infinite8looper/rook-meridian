@@ -261,6 +261,65 @@ test('the admissions cart stands on the deck and clears the last family bench',(
  assert.ok(Math.abs(bounds.floor)<1e-6&&bounds.clearance>.35,JSON.stringify(bounds));
 });
 
+test('the night rack supports its stock and leaves the window camera clear',()=>{
+ const run=open(new Map());
+ const data=run(`(()=>{
+   const room=Landmarks.hearthBarRoom(),contact=new Set();
+   let clearance=Infinity;
+   const pilot=hearthBarParty('booth',3,'Kade','',0).cast[0];
+   const eye=V.add(pilot.pos,[.64,1.46,-.33]);
+   for(let i=0;i<room.p.length;i+=3){
+     const pt=V.add(room.p.slice(i,i+3),hearthBarOrigin);
+     const [x,y,z]=pt;
+     if(x< -13.16||x> -12.949||z<20.58||z>21.29)continue;
+     clearance=Math.min(clearance,dist(eye,pt));
+     if(room.e[i/3]!==-5||Math.abs(y-hearthRackTop)>1e-6)continue;
+     for(const [at,h,r] of hearthNightStock){
+       if(Math.hypot(x+13.057,z-at)<=r)contact.add(at);
+     }
+   }
+   let gap=1;
+   for(const [i,[z,h,r]] of hearthNightStock.entries()){
+     gap=Math.min(gap,z-20.615-.019-1.07*r,21.253-z-.019-1.07*r,1.547-hearthRackTop-1.028*h);
+     for(const [other,,radius] of hearthNightStock.slice(i+1))gap=Math.min(gap,other-z-1.07*(radius+r));
+   }
+   return {count:contact.size,stock:hearthNightStock.length,clearance,gap};
+ })()`);
+ assert.equal(data.count,data.stock);
+ assert.ok(data.stock>0&&data.clearance>.20&&data.gap>0,JSON.stringify(data));
+});
+
+test('ward cases sit on the deck, wheels clear the chassis and the bench meets the apron',()=>{
+ const run=open(new Map());
+ const data=run(`(()=>{
+   const m=Landmarks.apronServiceCart('ward',2),bench=Landmarks.hearthArrivalHall();
+   const cases=new Set(),cards=new Set(),feet=new Set();
+   // At the crown of each tire a 10 mm gap separates it from the
+   // carrying deck. Check across the chassis, including the side rail.
+   for(const side of [-1,1])for(const z of [-.65,.65]){
+     const gap=[side*.55,.405,z];
+     for(const direction of [-1,1]){
+       const hit=meshContact(m,gap,[0,direction,0],.02);
+       if(!hit||Math.abs(hit.distance-.005)>1e-5)throw Error('Wheel gap at '+gap);
+     }
+     if(meshContact(m,[side*.70,.405,z],[-side,0,0],.224))throw Error('Blocked wheel at '+gap);
+   }
+   for(let i=0;i<m.p.length;i+=3){
+     const [x,y,z]=m.p.slice(i,i+3);
+     const u=m.uv[2*i/3];
+     if(Math.abs(y-.53)<1e-6&&Math.abs(Math.abs(x)-.461)<1e-6)cases.add(Math.sign(z));
+     if(u>0&&u<.5&&Math.abs(x)>.48&&y>.68)cards.add(Math.sign(x)+'/'+Math.sign(z));
+   }
+   for(let i=0;i<bench.p.length;i+=3){
+     const [x,y,z]=bench.p.slice(i,i+3);
+     if(Math.abs(x+7.205)>.33||Math.abs(y+.005)>1e-6)continue;
+     for(const side of [-1,1])if(Math.abs(z-15-side*1.18)<.13)feet.add(side);
+   }
+   return [cases.size,cards.size,feet.size];
+ })()`);
+ assert.deepEqual(Array.from(data),[2,4,2]);
+});
+
 test('Rook turns into the window seat without snapping around at the cut',()=>{
  const run=open(new Map());
  assert.ok(run(`(()=>{

@@ -6196,12 +6196,24 @@
     // Perforated benches, bolted seats, back rails and dividers for families.
     for(const z of [-12,-5,9,15]){
       for(const dz of [-1.18,1.18]){
-        box(m,[-7.17,.11,z+dz],[.78,.19,.32],copper);
-        tube(m,[-7.17,.14,z+dz],[-7.17,.43,z+dz],.07,.06,steel,10);
+        // The pressed feet span the seat slats. Gussets run from the
+        // mounting flange up to the crosspiece under the seat.
+        box(m,[-7.205,.023,z+dz],[.645,.056,.255],steel);
+        for(const end of [-1,1]){
+          const x=-7.205+end*.24;
+          for(const d of [-.083,.083])tube(m,[x,.05,z+dz+d],[x,.073,z+dz+d],.025,.022,copper,6);
+          tube(m,[-7.205,.154,z+dz],[x,.406,z+dz],.037,.026,copper,12);
+        }
+        tube(m,[-7.205,.047,z+dz],[-7.205,.115,z+dz],.109,.078,copper,20);
+        tube(m,[-7.205,.10,z+dz],[-7.205,.41,z+dz],.07,.055,steel,16);
+        box(m,[-7.205,.401,z+dz],[.617,.047,.109],steel);
       }
       for(let i=0;i<4;i++)box(m,[-7.43+i*.15,.46,z],[.122,.074,3.13],'#9a7556');
       for(const dz of [-1.48,0,1.48]){
-        tube(m,[-7.50,.35,z+dz],[-7.58,.92,z+dz],.035,.035,copper,10);
+        box(m,[-7.265,.406,z+dz],[.57,.038,.047],steel);
+        tube(m,[-7.50,.393,z+dz],[-7.58,.92,z+dz],.035,.035,copper,14);
+        for(const y of [.69,.83])tube(m,[-7.585,y,z+dz],[-7.606,y,z+dz],.019,.015,steel,8);
+        tube(m,[-7.10,.402,z+dz],[-7.10,.63,z+dz],.022,.022,copper,12);
         tube(m,[-7.1,.63,z+dz],[-7.53,.63,z+dz],.024,.024,copper,10);
       }
       for(const y of [.69,.83])box(m,[-7.56,y,z],[.06,.112,3.12],'#916a4b');
@@ -6546,12 +6558,78 @@
     for(const x of [-12,-4,4,12])box(m,[x,.18,.16],[5.7,.28,.09],steel);
     return m;
   }
+  // The two sealed transfer cases on the admissions cart have a deep
+  // drawn shell. The corner radius continues through the bumper and lid.
+  function wardCase(m,z){
+    const gasket='#252e32',edge='#757b73',skin='#526976';
+    const rim=(y,rx,rz,r)=>{
+      const ring=[];
+      for(let j=0;j<4;j++){
+        const cx=(j===1||j===2?-1:1)*(rx-r),cz=(j<2?1:-1)*(rz-r);
+        for(let i=0;i<=5;i++){
+          const a=j*Math.PI/2+i*Math.PI/10;
+          ring.push([cx+r*Math.cos(a),y,z+cz+r*Math.sin(a)]);
+        }
+      }
+      return ring;
+    };
+    function shell(rows,c,tile=false){
+      const start=m.p.length,rings=rows.map(([y,w])=>rim(y,w,w-.125,.058+w-.47));
+      for(let i=1;i<rings.length;i++)join(m,rings[i-1],rings[i],c);
+      const middle=[0,(rows[0][0]+rows.at(-1)[0])*.5,z];
+      cap(m,rings[0],c,0,middle);cap(m,rings.at(-1),c,0,middle);
+      if(tile)mapSurfaceTriangles(m,start,m.p.length,(x,y,d,center)=>{
+        // Unwrap the long and short walls separately. Reserve the upper
+        // atlas strip for the actual service hatches on the case ends.
+        const roof=center[1]>1.0059||Math.abs(center[1]-rows[0][0])<1e-6;
+        const along=Math.abs(center[0])>.418?(d-z)/.69:x/.94;
+        return atlasQuarter(3,.5+.91*(roof?x/.94:along),roof?.60+.67*(d-z)/.69:.32+1.48*(.94-y));
+      });
+    }
+    shell([[.53,.461],[.54,.483],[.565,.483],[.585,.466]],gasket);
+    shell([[.58,.461],[.599,.47],[.913,.47],[.924,.462]],skin,true);
+    shell([[.921,.474],[.939,.474]],gasket);
+    shell([[.937,.476],[.95,.482],[.962,.48],[.968,.465]],edge);
+    shell([[.965,.464],[.989,.464],[1.006,.442]],skin,true);
+    for(const s of [-1,1]){
+      // Recessed catches pivot around the pin below the lid.
+      for(const end of [-1,1]){
+        const d=z+.219*end;
+        box(m,[.474*s,.871,d],[.016,.178,.086],gasket);
+        for(const y of [.826,.935])tube(m,[.492*s,y,d-.042],[.492*s,y,d+.042],.011,.011,edge,12);
+        box(m,[.493*s,.877,d],[.013,.085,.051],titanium);
+        box(m,[.499*s,.839,d],[.009,.021,.052],amber);
+      }
+      // A pressed sleeve holds the faded life support stencil on each
+      // side. The writing faces outward on both left and right walls.
+      const card=m.p.length;
+      box(m,[.473*s,.754,z],[.015,.122,.313],edge);
+      mapSurfaceTriangles(m,card,m.p.length,(x,y,d,mid)=>Math.abs(mid[0])>.480?
+        atlasQuarter(0,.68+.58*s*(d-z)/.313,.541-.22*(y-.754)/.122):null);
+      for(const dx of [-.298,.298]){
+        box(m,[dx,.753,z+s*.346],[.05,.336,.012],edge);
+        box(m,[dx,.99,z],[.051,.043,.666],edge);
+      }
+      for(const h of [.634,.863]){
+        box(m,[0,h,z+s*.35],[.508,.021,.021],gasket);
+        box(m,[0,h+.006,z+s*.36],[.502,.008,.009],steel);
+      }
+      box(m,[.127*s,1.018,z],[.046,.052,.066],steel);
+      tube(m,[s*.099,1.037,z],[s*.16,1.037,z],.025,.025,edge,14);
+    }
+    tube(m,[-.102,1.037,z],[.102,1.037,z],.019,.019,charcoal,16);
+  }
   function apronServiceCart(type,finish){
     const m=mesh(),paint=['#a89871','#7f938d','#a07452','#858d9b'][finish];
     m.surfaceAtlas='art/deck-engineering.webp';
     const ward=type==='ward';
     for(const side of [-1,1]){
-      box(m,[side*.52,.38,0],[.15,.17,1.87],steel);
+      if(ward){
+        // Keep the chassis inboard of the tire. Only the axle reaches
+        // the hub. The two channels sit below the carrying deck.
+        box(m,[side*.405,.352,0],[.119,.118,1.87],steel);
+        box(m,[side*.405,.31,0],[.135,.023,1.87],charcoal);
+      }else box(m,[side*.52,.38,0],[.15,.17,1.87],steel);
       for(const z of [-.65,.65]){
         const at=x=>[side*x,.20,z];
         if(ward){
@@ -6571,7 +6649,10 @@
           tube(m,at(.62),at(.635),.128,.124,steel,12);
           tube(m,at(.636),at(.647),.057,.048,titanium,8);
         }
-        tube(m,at(.50),[side*.50,.42,z-.09],.047,.038,titanium,8);
+        if(ward){
+          tube(m,at(.328),at(.495),.036,.036,steel,16);
+          for(const k of [-1,1])tube(m,at(.404),[side*.404,.34,z+k*.151],.043,.031,titanium,10);
+        }else tube(m,at(.50),[side*.50,.42,z-.09],.047,.038,titanium,8);
       }
       tube(m,[side*.43,.45,.83],[side*.43,1.03,1.0],.035,.035,steel,10);
     }
@@ -6594,33 +6675,22 @@
       if(ward){
         tube(m,[-.37,1.03,1],[.37,1.03,1],.044,.044,charcoal,20);
         for(const s of [-1,1]){
-          box(m,[s*.596,.392,0],[.018,.072,1.86],'#414848');
-          for(const z of [-.79,.79])box(m,[s*.607,.392,z],[.009,.052,.145],'#edbc69');
+          box(m,[s*.563,.469,0],[.022,.093,1.875],'#414848');
+          for(const z of [-.79,.79])box(m,[s*.575,.469,z],[.009,.052,.145],'#edbc69');
+          for(let i=0;i<6;i++){
+            const z=-.58+.232*i;
+            tube(m,[s*.57,.471,z],[s*.584,.471,z],.013,.012,titanium,6);
+          }
         }
       }
       for(const z of [-.47,.40]){
+        if(ward){wardCase(m,z);continue;}
         const panel=m.p.length;
         box(m,[0,.77,z],[.94,.47,.69],paint);
         mapSurfaceTriangles(m,panel,m.p.length,(x,y,pz,c)=>c[1]>1?atlasQuarter(1,.09+.7*(x+.47)/.94,.73+.15*(pz-z+.345)/.69):null);
         for(const x of [-.32,.32]){
           box(m,[x,.78,z],[.045,.49,.71],titanium);
           box(m,[x,.87,z-.36],[.088,.11,.038],'#8e7855');
-        }
-        if(ward){
-          // Gasket, seam, recessed latches and a lower bumper on each case.
-          box(m,[0,.933,z],[.96,.018,.71],charcoal);
-          box(m,[0,.951,z],[.968,.019,.715],steel);
-          box(m,[0,.555,z],[.966,.044,.711],steel);
-          for(const s of [-1,1]){
-            for(const end of [-1,1]){
-              box(m,[.469*s,.75,z+end*.307],[.039,.38,.084],'#5c6057');
-              box(m,[.48*s,.901,z+end*.19],[.023,.118,.074],charcoal);
-              box(m,[.495*s,.914,z+end*.19],[.015,.085,.052],titanium);
-            }
-            box(m,[.122*s,1.024,z],[.052,.044,.073],steel);
-            box(m,[.477*s,.777,z],[.018,.132,.216],'#dbcba7');
-            for(let j=0;j<3;j++)box(m,[.488*s,.814-j*.032,z],[.007,.015,.146-j*.026],charcoal);
-          }
         }
         tube(m,[-.15,1.035,z],[.15,1.035,z],.024,.024,charcoal,10);
       }
