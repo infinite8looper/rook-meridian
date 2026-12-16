@@ -953,10 +953,18 @@ class SpaceRenderer{
      nd*=.36+.64*smoothstep(.17,.83,ray.y);
      linear+=vec3(1.,.70,.39)*(albedo*(.07+.93*nd)+spec*nd)*1.55/(1.+.66*d2);
     }
+    // Spill from the caged reading lamp on the window jamb.
+    if(loc.x>1.25&&loc.z>2.9){
+     vec3 delta=vec3(4.26,-.85,5.97)-loc;
+     float intensity=.22/(.036+dot(delta,delta));
+     float direct=max(0.,dot(nn,normalize(delta)));
+     float shine=pow(max(0.,dot(nn,normalize(view+normalize(delta)))),38.);
+     linear+=vec3(1.,.46,.14)*intensity*(albedo*(.11+direct)+gloss*shine);
+    }
     // Small oil lamps on the tables warm the leather and the cups.
     if(loc.x>1.25&&loc.y<.05){
      float bay=loc.z< -2.11?-4.01:loc.z<1.92?-.21:4.06;
-     vec3 delta=vec3(bay>2.?2.08:3.24,-1.348,bay)-loc;
+     vec3 delta=(bay>2.?vec3(3.06,-1.348,4.80):vec3(3.24,-1.348,bay))-loc;
      float d2=dot(delta,delta);
      vec3 ray=normalize(delta);
      float h=max(0.,dot(nn,normalize(ray+view)));
@@ -973,6 +981,17 @@ class SpaceRenderer{
       vec2 grain=mat2(.997,.077,-.077,.997)*loc.xz;
       float wear=.62*caseGrain(grain*vec2(55.,358.))+
                  .38*caseGrain((grain.yx+vec2(.17,-.31))*vec2(207.,146.));
+      // The window seat faces the apron. Broken reflections in
+      // the lacquer stretch away from the glass at low eye heights.
+      if(bay>2.&&reflected.x>.025){
+       vec3 at=loc+reflected*((4.62-loc.x)/reflected.x);
+       float frame=abs(mod(at.z+1.05+.085*(wear-.5),3.04)-1.52);
+       float glaze=smoothstep(.04,.24,frame)*smoothstep(-1.37,-1.16,at.y);
+       float pores=texture2D(surfaceAtlas,surfaceUV).r;
+       float brushed=.12+.43*smoothstep(.12,.69,pores*.7+patina*.26+wear*.04);
+       float fresnel=pow(1.-max(0.,dot(nn,view)),3.);
+       linear+=vec3(.064,.118,.184)*fresnel*brushed*glaze;
+      }
       float across=dot(miss,vec2(along.y,-along.x))+.019*(wear-.5);
       vec2 footprint=vec2(across/.066,dot(miss,along)/spread);
       float polish=.18+.72*smoothstep(.18,.84,.26*patina+.74*wear);
@@ -1049,11 +1068,11 @@ class SpaceRenderer{
      float focus=1.-smoothstep(.055,.53,length(vec2(dx*.61,dz)));
      linear+=vec3(1.,.46,.143)*focus*focus*polish*.87;
     }
-    if(em== -7.||em== -8.){
+    if(em== -7.||em== -8.||em== -10.){
      // Diffusing glass wraps a hot core. The rim has a longer path
      // through amber glass. The flutes keep their own moving highlights.
      bool wall=em== -7.;
-     float height=abs(loc.y+(wall?.58:1.348))/(wall?.108:.057);
+     float height=abs(loc.y+(em== -10.?.858:wall?.58:1.348))/(em== -10.?.093:wall?.108:.057);
      float face=clamp(dot(nn,view),0.,1.);
      float heat=(1.-smoothstep(.10,1.02,height))*smoothstep(.18,.99,face);
      vec3 mantle=mix(vec3(.67,.118,.016),vec3(2.3,1.36,.82),heat);

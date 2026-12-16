@@ -96,7 +96,7 @@ const arrivalBuilds={
 };
 function arrivalActor(actor,t){
  const {role,pos,yaw,along=0,distance=1,phase=0,look}=actor,fit=arrivalBuilds[role];
- const scale=(actor.scale??1)*(fit?.stature??1),chest=fit?.chest??1;
+ const scale=(actor.scale??1)*(fit?.stature??1),chest=(fit?.chest??1)*(actor.coatWidth??1);
  const r=renderer,root=V.basis(yaw),world=local=>mountToWorld(local,pos,root,scale);
  const worldAxes=local=>local.map(a=>worldWeaponAxis(a,root));
  const seated=Number(actor.seated)||0;
@@ -175,9 +175,11 @@ function arrivalActor(actor,t){
    if(part==='forearm'&&actor.tableEdge&&(actor.gripWeight??1)>.78){
      // The cloth yields at the wrist, while the hand and wrist joint
      // stay together. Express the support plane in forearm coordinates.
-     const axes=worldAxes(basis),joint=world(at),sign=Math.sign(actor.tableEdge);
+     // The open edge of the window table runs along Z. Its top
+     // extends toward the aisle, on the negative X side of the lip.
+     const axes=worldAxes(basis),joint=world(at);
      material={mode:24,cuffPlane:[...axes.map(v=>v[1]),(.780-joint[1])/scale],
-       cuffEdge:[...axes.map(v=>v[2]*sign),(actor.tableEdge-joint[2]*sign)/scale]};
+       cuffEdge:[...axes.map(v=>-v[0]),(joint[0]-actor.tableEdge)/scale]};
    }
    if(tailored&&(jacket||part==='forearm')){
      const key='arrival '+part+' '+role+side;
@@ -249,6 +251,9 @@ function arrivalActor(actor,t){
  aim.bodyYaw=yaw+torsoYaw;
  return aim;
 }
+// Shared with the apron shadow pass. The last cart parks past the
+// family bench, where both the wheels and handrail clear its end.
+const apronSupplies=[[6.1,-9,'bottles'],[6.7,-6.3,'samples'],[-6.06,18.08,'ward']];
 let arrivalFloorLight;
 function hearthApronLight(t,cart,actors){
  const density=8,w=480,h=400,x0=-15,z0=-21;
@@ -265,7 +270,15 @@ function hearthApronLight(t,cart,actors){
      shade(x-.75,z+.58,2.85,1.65,.5);shade(x,z,1.43,1.38,.45);
    }
    for(const z of [-12,-5,9,15])shade(-7.38,z+.15,.84,1.99,.56);
-   for(const [x,z] of [[6.1,-9],[6.7,-6.3],[-6.4,17],[-3.01,5.21]])shade(x-.20,z+.17,1.16,1.34,.52);
+   shade(-3.21,5.38,1.16,1.34,.52);
+   for(const [i,[x,z]] of apronSupplies.entries()){
+     shade(x-.20,z+.17,1.16,1.34,.52);
+     const axes=V.basis(.22-i*.13);
+     for(const side of [-1,1])for(const offset of [-.65,.65]){
+       const wheel=mountToWorld([side*.55,0,offset],[x,0,z],axes,1);
+       shade(wheel[0],wheel[2],.21,.18,.83);
+     }
+   }
    // The runner contact patches sit inside the much wider shadow of the boat.
    const axes=V.basis(-.28);
    for(let k=-12;k<=12;k+=2){
@@ -344,8 +357,7 @@ function renderHearthArrival(t,bar=null){
  r.mesh('Hearth rescue boarding stair',()=>Landmarks.boardingStair(stepHeight,1),stair,1,boatAxes,17);
  const shuttle=bar?hearthApronTraffic(clock):havenTrack([64,16,68],[120,23,-80],2.7,t);
  drawShip(5,shuttle.pos,1.65,shuttle.basis,'#948f79',.28,r);
- for(const [i,[x,d]] of [[6.1,-9],[6.7,-6.3],[-6.4,17]].entries()){
-   const type=i?'samples':'bottles';
+ for(const [i,[x,d,type]] of apronSupplies.entries()){
    r.mesh('arrival supply '+i,()=>Landmarks.apronServiceCart(type,i),[x,0,d],1,V.basis(.22-i*.13));
  }
  const opening=arrivalEase(t,103,107)*(1-arrivalEase(t,116,119));

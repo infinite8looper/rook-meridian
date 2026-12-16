@@ -6407,13 +6407,28 @@
   function apronServiceCart(type,finish){
     const m=mesh(),paint=['#a89871','#7f938d','#a07452','#858d9b'][finish];
     m.surfaceAtlas='art/deck-engineering.webp';
+    const ward=type==='ward';
     for(const side of [-1,1]){
       box(m,[side*.52,.38,0],[.15,.17,1.87],steel);
       for(const z of [-.65,.65]){
         const at=x=>[side*x,.20,z];
-        tube(m,at(.48),at(.62),.20,.20,'#373b39',16);
-        tube(m,at(.62),at(.635),.128,.124,steel,12);
-        tube(m,at(.636),at(.647),.057,.048,titanium,8);
+        if(ward){
+          // Rounded tire shoulders, recessed rim, bearing and lug nuts.
+          const ring=(x,r)=>Array.from({length:32},(_,i)=>[side*x,.20+r*Math.cos(i*TAU/32),z+r*Math.sin(i*TAU/32)]);
+          const rows=[[.48,.14],[.48,.177],[.492,.195],[.505,.20],[.597,.20],[.61,.195],[.62,.176],[.62,.14]];
+          for(let i=1;i<rows.length;i++)join(m,ring(...rows[i-1]),ring(...rows[i]),'#24292a');
+          tube(m,at(.48),at(.622),.142,.142,steel,32);
+          tube(m,at(.622),at(.627),.114,.106,'#384040',32);
+          tube(m,at(.627),at(.648),.068,.049,titanium,20);
+          for(let i=0;i<6;i++){
+            const offset=[0,.088*Math.cos(i*TAU/6),.088*Math.sin(i*TAU/6)];
+            tube(m,add(at(.627),offset),add(at(.639),offset),.012,.012,steel,6);
+          }
+        }else{
+          tube(m,at(.48),at(.62),.20,.20,'#373b39',16);
+          tube(m,at(.62),at(.635),.128,.124,steel,12);
+          tube(m,at(.636),at(.647),.057,.048,titanium,8);
+        }
         tube(m,at(.50),[side*.50,.42,z-.09],.047,.038,titanium,8);
       }
       tube(m,[side*.43,.45,.83],[side*.43,1.03,1.0],.035,.035,steel,10);
@@ -6433,7 +6448,14 @@
         for(const z of [-.42,.27])tube(m,[x,.80,z],[x,.80,z+.044],.231,.231,titanium,16);
         tube(m,[x-.073,.80,.68],[x+.073,.80,.68],.018,.018,'#ad6245',8);
       }
-    }else if(type==='samples'){
+    }else if(type==='samples'||ward){
+      if(ward){
+        tube(m,[-.37,1.03,1],[.37,1.03,1],.044,.044,charcoal,20);
+        for(const s of [-1,1]){
+          box(m,[s*.596,.392,0],[.018,.072,1.86],'#414848');
+          for(const z of [-.79,.79])box(m,[s*.607,.392,z],[.009,.052,.145],'#edbc69');
+        }
+      }
       for(const z of [-.47,.40]){
         const panel=m.p.length;
         box(m,[0,.77,z],[.94,.47,.69],paint);
@@ -6441,6 +6463,22 @@
         for(const x of [-.32,.32]){
           box(m,[x,.78,z],[.045,.49,.71],titanium);
           box(m,[x,.87,z-.36],[.088,.11,.038],'#8e7855');
+        }
+        if(ward){
+          // Gasket, seam, recessed latches and a lower bumper on each case.
+          box(m,[0,.933,z],[.96,.018,.71],charcoal);
+          box(m,[0,.951,z],[.968,.019,.715],steel);
+          box(m,[0,.555,z],[.966,.044,.711],steel);
+          for(const s of [-1,1]){
+            for(const end of [-1,1]){
+              box(m,[.469*s,.75,z+end*.307],[.039,.38,.084],'#5c6057');
+              box(m,[.48*s,.901,z+end*.19],[.023,.118,.074],charcoal);
+              box(m,[.495*s,.914,z+end*.19],[.015,.085,.052],titanium);
+            }
+            box(m,[.122*s,1.024,z],[.052,.044,.073],steel);
+            box(m,[.477*s,.777,z],[.018,.132,.216],'#dbcba7');
+            for(let j=0;j<3;j++)box(m,[.488*s,.814-j*.032,z],[.007,.015,.146-j*.026],charcoal);
+          }
         }
         tube(m,[-.15,1.035,z],[.15,1.035,z],.024,.024,charcoal,10);
       }

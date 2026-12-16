@@ -204,7 +204,7 @@ test('the arrivals host uses his own recording and gestures on its clock',()=>{
    return visits.every(([speaker])=>speaker===host)&&paths.every(Boolean)&&new Set(paths).size===5&&VoiceBank.profile('Bartender').id!==host;
  })()`));
  assert.ok(run('hearthSpeech[marrKey].seconds>9.6&&hostAt(.38).jaw>0&&hostAt(2.2).jaw===0&&hostAt(11).jaw===0'));
- assert.ok(run('hostAt(.9).lookFrom[2]>20&&hostAt(3.35).lookFrom[1]<1.12&&hostAt(3.35).lookTravel===0&&hostAt(6).lookTravel===1'));
+ assert.ok(run('hostAt(.9).lookFrom[2]===hearthBarParty("counter",5,"","",0).cast.find(a=>a.role==="kade").pos[2]&&hostAt(3.35).lookFrom[1]<1.12&&hostAt(3.35).lookTravel===0&&hostAt(6).lookTravel===1'));
  assert.ok(run(`['sleeve','forearm'].every(part=>[-1,1].every(side=>{
    const m=Landmarks.hearthSleeve(part,'bartender',side);
    if(!m.p.every(Number.isFinite)||!m.n.every(Number.isFinite)||m.p.length!==m.n.length)return false;
@@ -214,6 +214,37 @@ test('the arrivals host uses his own recording and gestures on its clock',()=>{
    }
    return true;
  }))`));
+});
+
+test('the admissions cart stands on the deck and clears the last family bench',()=>{
+ const run=open(new Map());
+ const bounds=run(`(()=>{
+   const i=apronSupplies.findIndex(row=>row[2]==='ward');
+   const [x,z,type]=apronSupplies[i],cart=Landmarks.apronServiceCart(type,i),axis=V.basis(.22-i*.13);
+   let floor=Infinity,clearance=Infinity;
+   for(let j=0;j<cart.p.length;j+=3){
+     const v=mountToWorld(cart.p.slice(j,j+3),[x,0,z],axis,1);
+     floor=Math.min(floor,v[1]);
+     clearance=Math.min(clearance,v[2]-(15+3.13/2));
+   }
+   return {floor,clearance};
+ })()`);
+ assert.ok(Math.abs(bounds.floor)<1e-6&&bounds.clearance>.35,JSON.stringify(bounds));
+});
+
+test('Rook turns into the window seat without snapping around at the cut',()=>{
+ const run=open(new Map());
+ assert.ok(run(`(()=>{
+   const pose=t=>hearthBarParty('aisle',t,'','',0).cast[0];
+   let prev=pose(0);
+   for(let i=1;i<=210;i++){
+     const a=pose(i/30);
+     if(Math.abs(normAngle(a.yaw-prev.yaw))>.34)return false;
+     prev=a;
+   }
+   const sit=hearthBarParty('booth',0,'','',0).cast[0];
+   return dist(sit.pos,prev.pos)<.001&&Math.abs(normAngle(sit.yaw-prev.yaw))<.001;
+ })()`));
 });
 
 test('the aisle camera clears Rook and finishes facing through the last window',()=>{
@@ -262,9 +293,9 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
  assert.ok(run(`(()=>{
    let count=0;
    for(let i=0;i<barMesh.p.length;i+=9){
-     if(Math.abs(barMesh.p[i]+hearthBarOrigin[0]+15.289)>1e-5||
-        barMesh.p[i+2]+hearthBarOrigin[2]<20.4||
-        [3,6].some(k=>barMesh.p[i+k]!==barMesh.p[i]))continue;
+     if(Math.abs(barMesh.p[i+2]+hearthBarOrigin[2]-19.351)>1e-5||
+        barMesh.p[i]+hearthBarOrigin[0]<-13.49||
+        [3,6].some(k=>barMesh.p[i+k+2]!==barMesh.p[i+2]))continue;
      const start=i/3*2;
      const [a,b,c,d,e,f]=barMesh.uv.slice(start,start+6);
      if(Math.abs((c-a)*(f-b)-(e-a)*(d-b))<1e-8)return false;
@@ -284,11 +315,11 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
      if(material===-7)rack.add([13.94,16.99].find(center=>Math.hypot(x+21.135,z-center)<.068));
      if(material===-8){
        if(y<.803||y>.909)return false;
-       lamps.add([11.48,15.28,19.55].find(center=>Math.hypot(x+(center===19.55?15.02:13.86),z-center)<.050));
+       lamps.add([11.48,15.28,20.29].find(center=>Math.hypot(x+(center===20.29?14.04:13.86),z-center)<.050));
      }
-     if(Math.abs(x+14.59)>.13||Math.abs(z-19.78)>.13)continue;
+     if(Math.abs(x+14.23)>.13||Math.abs(z-20.68)>.13)continue;
      if(material===-9)drink.add(Math.round(y*1000));
-     if(material===-4&&z>19.87&&z<20&&y>.83&&y<.89)handle=true;
+     if(material===-4&&z>20.77&&z<20.81&&y>.83&&y<.89)handle=true;
    }
    return rack.size===2&&!rack.has(undefined)&&lamps.size===3&&!lamps.has(undefined)&&drink.has(894)&&drink.has(896)&&handle;
  })()`));
@@ -317,10 +348,9 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
  const run=open(new Map());
  const stats=run(`(()=>{
    let fingers=1,cup=1,bulb=1,compression=0,poses=0;
-   for(const t of [0,.75,1.6,1.98,2.11,2.21,2.25,2.3,2.35,2.4,2.49,3.6,5]){
+   for(const t of [0,.75,.8,.9,1.6,1.98,2.11,2.21,2.25,2.3,2.35,2.4,2.49,3.6,5]){
      const room=hearthBarParty('booth',t,'Kade','',0,t);
      for(const actor of room.cast.filter(a=>a.role==='rook'||a.role==='kade')){
-       const rook=actor.role==='rook';
        renderer.mesh=(key,build,pos,scale,basis,material)=>{
          const palm=key.startsWith('resting hand');
          if(!palm&&!key.startsWith('arrival forearm')&&!key.startsWith('arrival sleeve'))return;
@@ -331,10 +361,10 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
            const local=mesh.p.slice(i,i+3);
            const [x,y,z]=mountToWorld(local,pos,basis,scale);
            if(y>=.78&&y<.911){
-             cup=Math.min(cup,Math.hypot(x+(rook?14.82:14.59),z-(rook?19.32:19.78))-.061);
-             bulb=Math.min(bulb,Math.hypot(x+15.02,z-19.55)-.055);
+             for(const centre of [20.68,19.90])cup=Math.min(cup,Math.hypot(x+14.23,z-centre)-.061);
+             bulb=Math.min(bulb,Math.hypot(x+14.04,z-20.29)-.055);
            }
-           if(Math.abs(x+14.34)>.875||Math.abs(z-19.55)>.46)continue;
+           if(Math.abs(x+14.34)>.46||Math.abs(z-20.30)>.875)continue;
            if(palm)fingers=Math.min(fingers,y-.780);
            if(y>=.780)continue;
            if(!plane)throw Error(key+' crosses the tabletop at '+t);
@@ -353,7 +383,7 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
  assert.ok(stats.cup>.002&&stats.bulb>.01&&stats.compression>0&&stats.compression<.025,JSON.stringify(stats));
 });
 
-test('the window camera holds both pilots, cups and lamp as Rook sits and keeps his eyeline on the cut',()=>{
+test('the aisle camera holds both pilots, cups and lamp as Rook sits and keeps his eyeline on the cut',()=>{
  const run=open(new Map());
  run(`function boothFrame(t,speaker){
    const room=hearthBarParty('booth',t,speaker,'',t,t),{camera,cast}=room,heads={};
@@ -369,7 +399,7 @@ test('the window camera holds both pilots, cups and lamp as Rook sits and keeps 
        facing:V.dot(right,basis[2])};
    };
    for(const who of cast.filter(a=>a.role==='rook'||a.role==='kade'))arrivalActor(who,t);
-   return {...heads,table:[[-14.59,.78,19.78],[-14.82,.78,19.32],[-15.02,.78,19.55]].map(project)};
+   return {...heads,table:[[-14.23,.78,19.90],[-14.23,.78,20.68],[-14.04,.78,20.29]].map(project)};
  }`);
  for(const time of [0,.5,1,1.55,2.1,2.5,4]){
    const shot=run("boothFrame("+time+",'Kade')");
