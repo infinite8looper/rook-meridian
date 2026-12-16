@@ -199,6 +199,30 @@ try{
   for(let i=0;i<8&&outlawRoom();i++)outlawRoomAction('next');
   stationPage('concourse')`);
  await capture(shop,'quillwork','Greyhaven · While Kade is away','Check the log after leaving Tobin, then compare it with Dispatch. What brings the next call? Do you have to spend the money?', "p.chapter===4&&!p.mission&&waitingForQuill()&&independentBrief().includes('rank 9')");
+ const interview=rehearsal();
+ interview(`p=newPilot('classic');Object.assign(p,{system:'Cambridge',chapter:4,rank:9,tobinGift:true,kadeCheckedIn:true,
+  port:'Cambridge',storyWork:{chapter:4,earned:true},havenStone:{evidence:'ticket',witness:'Kez Marr'}});
+  spawnLocal();stationPage('bar');
+  const cue=()=>expeditionLines('pub')[p.mission.quillLine||0];
+  const followVoss=to=>{for(let i=0;i<24&&expeditionRoom()==='pub'&&cue()!==to;i++)
+   expeditionRoomAction(cue()==='offer'?'join':cue()==='empty'?'paper':'next')};
+  followVoss('offer')`);
+ await capture(interview,'vossoffer','University · The empty chair','Consider the terms, decline the interview and come back. What does Kade need from you?', "expeditionRoom()==='pub'&&assignmentText().includes('unpaid')");
+ interview("followVoss('destination')");
+ await capture(interview,'bluedocket','University · The burnt docket','Read both sides. Check the notebook, then compare the instructions before and after you return to the landing pad.', "expeditionRoom()==='pub'&&assignmentText().includes('GA 4716')");
+ interview("expeditionRoomAction('turn');followVoss(null)");
+ await capture(interview,'researchyards','University · Outbound with Kade','Launch with Kade. Try the Orders buttons through both lanes and the border crossing. Watch how clearance changes while the crew is talking.', "expeditionLeg()==='yards'&&assignmentText().includes('Launch')");
+ const trench=rehearsal();
+ trench(`p=newPilot('classic');Object.assign(p,{system:'Omega-3',chapter:4,rank:9,port:'Sprague',riftSurvey:1,
+  havenStone:{evidence:'ticket',witness:'Kez Marr'},vossQuestion:'paper',vossStamps:true,quillSigned:true});
+  p.mission={source:'story',index:4,step:3,quillRevision:1,system:p.system,n:0,universityOffer:true};
+  spawnLocal();recordObservation('artifact',blueDocket.id,blueDocket.name,'At the university table with Voss');
+  showExpeditionRoom();
+  const reach=key=>{for(let i=0;i<40&&goldenCue()!==key;i++)expeditionRoomAction(({beacon:'shelf',fieldFootsteps:'walk',stone:'show'})[goldenCue()]||'next')};
+  reach('dig')`);
+ await capture(trench,'senetcopy','Golden Anchor · The field number','Decide who keeps the docket. Compare the notebook and the copy at the loading cut.', "goldenCue()==='dig'&&assignmentText().includes('blue copy')");
+ trench("expeditionRoomAction('give-docket');reach('panelCut')");
+ await capture(trench,'panelcut','Golden Anchor · The shallow cut','Inspect the stone under both lighting angles. Follow the evacuation through the loading cut and check where the panels went.', "goldenCue()==='panelCut'&&assignmentText().includes('Lower the work light')");
  const door=rehearsal();
  door(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,greyhavenSurvey:true,senetPanels:'aboard'});
    p.mission={source:'story',index:4,quillRevision:1,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),

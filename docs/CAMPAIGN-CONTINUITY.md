@@ -111,6 +111,17 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** The threshold regression supplies the earnings in two increments, then uses Dispatch and launch. Separate tests verify the queued call, gate selection during combat, refusal and joining the interview after Continue. A separate market simulation bought 20 units of Pharmaceuticals on Greyhaven and sold them at Cedar Crossing Station for 800 credits profit per trip. At 9,600 earned, the log showed 400 remaining. At 10,400 it offered the university course. The test used the actual counters and accelerated travel between ports. It caught an old Ashby summary leaking into later chapters. Compare the pacing of mixed jobs with this repeated route in real flight.
 
+## From Voss’s interview to Senet’s evacuation
+
+| Moment | What Rook knows | Action to verify |
+| --- | --- | --- |
+| Empty chair → blue docket | A damaged number on the university paperwork may lead to Quill. | Try either question. Turn the docket over, check GA 4716, reload and return to the landing pad. |
+| Research yards → Rift-3 | Kade has to arrange passage. The delay by the battleship is intentional. | Launch. Wait for Kade to mark the first lane. Select Objective and Dock. Wait for the watch to answer, take the second lane, then wait for gate clearance and dock with the gate. |
+| Glass Anchor → landing ring | The commercial grounding order is for the freighters. Kade is asking for university clearance. | Take the marked lane. If out of radio range, use Go To and approach within 3 km of Glass Anchor. Wait for the landing fix. Use Go To for the ring, hold for contact, clear four fighters and let Kade regroup. Dock when cleared. |
+| Field number → evacuation | Senet recognizes the marks. The crew fills the freighter, so Rook has to carry the stone. | Trace the lamp into the cut. Choose who keeps the docket. Lower the work light and compare the incisions. Open the hatch to mount both panels on the service rails. Check that all eight people are accounted for before launch. |
+
+**Checks.** The automated route reads the Orders button and invokes its action, including selection and clearance waits. An old lane button must do nothing after the objective changes. Separate checks cover both questions and returning to the interview. The simulation skips cinematic playback and supplies combat losses once the attack begins. Still check whether the instructions are readable alongside the actual radio calls and whether a first-time pilot knows when to wait.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

@@ -66,6 +66,8 @@ export function game({ storage = new Map(), spoken = null, startFree = true } = 
     requestAnimationFrame: noop, addEventListener: noop, devicePixelRatio: 1, __spoken: spoken || [] });
   for (const script of shippedScripts()) script.runInContext(context);
   const run = (code, timeout = 60000) => vm.runInContext(code, context, { timeout });
+  // Keep the real HUD updater available for individual control checks.
+  const updateFlightHud = run('updateHUD');
   run(`var __chapter=-1,__via=null;
  AudioDeck={setSystem(){},cue(){},stopVoice(){},playConversation(){},stopConversation(){},setVolume(){},setMusic(){},setVoice(){},setVoiceFallback(){},isSpeaking(){return false},tick(){},unlock(){},
   speak(line,speaker=''){__spoken.push({chapterIndex:__chapter,via:__via?'say':'speak',priority:__via?__via.priority:null,speaker:String(speaker),line:String(line),mode,missionIndex:p?.mission?.index??null,step:p?.mission?.step??null,caption:null})}};
@@ -73,7 +75,7 @@ export function game({ storage = new Map(), spoken = null, startFree = true } = 
  showHUD=()=>{};updateHUD=()=>{};notify=()=>{};
  renderer={cam:{eye:[0,5,-15],basis:V.basis(),fov:1.05},lens:[1,.6],canvas:{},project(q){return {x:.5+q[0]/2000,y:.5-q[1]/2000,z:q[2]+15}},cache:new Map(),begin(c){this.cam=c},mesh(){},beam(){},glow(){},card:${cloudCard},finish(){}};
  ${startFree ? "p=newPilot('free');spawnLocal();enterFlight();" : ''}`);
-  return { run, storage, context };
+  return { run, storage, context, updateFlightHud };
 }
 
 // The walkthrough source, taken verbatim from the test file.

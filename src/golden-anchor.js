@@ -11,6 +11,27 @@ const goldenStops={
  trenchLeave:['Return to the ships','ramp'],rackCall:['Open the hatch for the panel rack','stow'],rackRelease:['Launch with Senet','board']
 };
 const senetPanelEntry={type:'artifact',id:'golden-anchor-panels',name:'Golden Anchor research panels'};
+function goldenBrief(){
+ if(!p.port){
+  const docking=flight.sequence?.kind==='dock'||flight.autoMode==='dock'&&flight.auto===laneRoutePort('Sprague')?.id;
+  return 'The landing ring is clear. Find Mara Senet at field GA 4716. '+(docking?'Docking autopilot engaged.':'Objective (N) → Dock (F3) at Golden Anchor.');
+ }
+ if(!expeditionRoom())return 'Launch to reach Golden Anchor with Kade.';
+ const s=p.mission.goldenVisit;
+ if(lastPortTab!=='expedition')return 'Choose Visit The western trench on the Concourse to find Senet.';
+ if(s?.briefing)return 'Eight workers are aboard Senet’s freighter. Your ship carries the panels. Choose Continue to launch.';
+ const key=s?goldenCue():expeditionLines('dig')[p.mission.quillLine||0];
+ if(key==='beacon')return (s?.ridge||p.mission.ridgeEcho?'The ridge light is a reflection. ':'The entrance is under the shelf. ')+'Track the light below the shelf to descend.';
+ if(!s)return key==='away'?'Evacuate the excavation with Senet.':'Continue with Kade and Senet at the dig.';
+ if(key==='dig'&&broughtBlueCopy())return 'Senet wants the field number. Hand Senet the blue copy or let Kade answer to keep it.';
+ if(key==='panelCut')return s.rakingLight?'The light catches a second cut. Choose Trace the shallow correction.':'Lower the work light to see the shallow cut before tracing it.';
+ if(key==='rackCall')return 'Open the hatch for the panel rack. It fits on the service rails even with a full hold.';
+ if(key==='rackRelease')return 'The panels are secure. Choose Launch with Senet to review the evacuation plan.';
+ if(goldenStops[key])return goldenStops[key][0]+'.';
+ if(s.room==='canyon')return 'Stay with Kade on the descent. Watch for a light below the shelf.';
+ if(s.room==='pad')return p.senetPanels==='aboard'?'Nell is counting the crew. The panels are aboard your ship.':'Follow Senet to the loading cut. Watch for Nell’s signal.';
+ return 'Compare the stone with Senet’s field records. Listen or choose Continue.';
+}
 function beginGoldenVisit(){
  const m=p.mission;
  if(m.goldenVisit)return true;
