@@ -213,6 +213,18 @@ The rehearsal flies the HUD with normal radio and navigation time. It supplies c
 
 The ice rehearsal supplies the two pursuer losses. A save 0.7 seconds inside the hole previously returned Rook to Drift-31 with no active crossing. The rehearsal reloads at that point and again in the station queue and at the choice of messages. Verify timing and difficulty in manual flight, including the escape with both gunboats still active.
 
+## Krell’s Refuge · Juniper Hollow to the chart room
+
+| What the pilot knows | What to do |
+| --- | --- |
+| Anja passed on a personal detail. Quill hears two taps. | Use Go To on the coordinates. Hold when Senet calls out movement. The first captain to answer is trying to board Quill. Wait for a second flight to repeat the detail. |
+| Quill recognizes Shear. | Let the transports break away. The combat count begins when Shear hands control back. Use Objective to select a contact. When the count reaches zero, wait for Shear’s all clear. |
+| The scientists have gone on ahead. | Use Go To at the survey fix. Regroup before following Shear. Select the Drift-23 hole and Dock. An early request waits for clearance and both ships. During transit, stay aboard. |
+| Three lights mark the landing watch. | Dock at the rock. Quill’s Long Measure goes first. On the concourse, approach the guard. Quill carried the photograph even if Anja sent Senet’s reading. |
+| Krell offers shelter. | Rejoin the scientists in the chart room. Ask about the missing people or the rescue pilots. After Quill identifies the Meridian Folio, Krell names the museum board member. Kade travels with Rook. Senet and Quill keep the keys. |
+
+The log used to repeat the survey marker’s name without explaining how to reach it and ask for clearance during the crossing. Check the controls, the paused log and a saved crossing. Test through `privatewire` with both messages. The thirteen follow-up starts use the field reading and rescue question. The rehearsal supplies hostile losses after `shearbreak`. A flight through combat under player control remains open.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -221,7 +233,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | --- | --- |
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Review these transitions in the rendered game. Fly the defense through the casualty report and Hearth invitation. Can a returning player identify why loyalties change and which ports remain safe? |
-| Krell’s Refuge | Check the relief call, repairs and gunboat pursuit in manual flight. From Anja’s counter follow both messages through the methane field, Shear’s intervention and the visit to Krell. |
+| Krell’s Refuge | Check the relief call, repairs and gunboat pursuit in manual flight. Play the fleet battle in real time. Follow the Folio lead through the guide’s turn, both Azure Coast lanes, the ferry bar and the next invitation. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
 | The Second Register | The first beacon test confirms the skipped briefing, approach, scan and handoff to the named berth. All 40 steps have a control hint. Verify the return to port, Vale’s explanation and every subsequent chapter transition in order. |

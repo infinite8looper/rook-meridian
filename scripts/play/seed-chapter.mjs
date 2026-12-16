@@ -55,8 +55,11 @@ function shippedScripts() {
 export function game({ storage = new Map(), spoken = null, startFree = true } = {}) {
   const nodes = new Map(), noop = () => {}, pen = new Proxy({}, { get: (_,key) => key==='createLinearGradient'||key==='createRadialGradient' ? () => ({addColorStop:noop}) : noop, set: () => true });
   function node() {
+    const attributes = new Map();
     return { style: { setProperty: noop }, classList: { add: noop, remove: noop, contains: () => false, toggle: noop }, dataset: {}, innerHTML: '', textContent: '',
-      clientWidth: 1280, clientHeight: 800, width: 1280, height: 800, isConnected: true, addEventListener: noop, setAttribute: noop, appendChild: noop,
+      clientWidth: 1280, clientHeight: 800, width: 1280, height: 800, isConnected: true, addEventListener: noop, appendChild: noop,
+      setAttribute: (key,value) => { attributes.set(key,String(value)); },
+      getAttribute: key => attributes.get(key) ?? null, removeAttribute: key => { attributes.delete(key); },
       querySelector: () => node(), querySelectorAll: () => [], getContext: () => pen, remove: noop, focus: noop, scrollTop: 0 };
   }
   const document = { baseURI: 'http://localhost/', querySelector: s => { if (!nodes.has(s)) nodes.set(s, node()); return nodes.get(s); }, querySelectorAll: () => [],

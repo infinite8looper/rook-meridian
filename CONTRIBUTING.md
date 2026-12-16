@@ -24,7 +24,7 @@ The full test command uses two Node workers, the same allowance as the Pages val
 
 ## Rehearse an opening or workshop scene
 
-Use a fresh, disposable build. The review launcher embeds 95 temporary pilots and isolates the browser’s saved games. Each pilot is checked by loading it through the game before the launcher is written. Some pilots jump to a later story step for review. These checks do not establish that the intervening missions were completed.
+Use a fresh, disposable build. The review launcher embeds 108 temporary pilots and isolates the browser’s saved games. Each pilot is checked by loading it through the game before the launcher is written. Some pilots jump to a later story step for review. These checks do not establish that the intervening missions were completed.
 
 ```sh
 review_dir=$(mktemp -d)

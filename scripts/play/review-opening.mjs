@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
 import {rehearseEscort,rehearseTobin} from './long-measure.mjs';
 import {wagerVisit,rehearseWager,rehearseMine} from './wager-pilot.mjs';
-import {rehearseKrell,rehearseCedar} from './krell-pilot.mjs';
+import {rehearseKrell,rehearseCedar,rehearseShear} from './krell-pilot.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
 const site=process.argv[2];
@@ -348,6 +348,22 @@ async function preparePilots(){
   privatewire:['Juniper Hollow · A private line','What can you tell Krell without giving names? Try each answer and check the battery receipt.',"krellRoom()==='relay'&&p.mission.krellLine===2",['dock:krell']]
  };
  await rehearseCedar(wager,id=>capture(wager,id,...iceStops[id]));
+ const fieldStops={
+  redfix:['Juniper · Across the methane field','Check whose reply came back. Follow the coordinates and listen to Senet.',"assignmentText().includes('Go To')&&expeditionState().fieldDeparture.course"],
+  shadowline:['Juniper · A moving shadow','Who speaks first? Check Orders before the captain identifies the ship.',"expeditionState().phase==='fleet'&&!expeditionState().fieldDeparture.shear"],
+  shearreply:['Juniper · An answer in ink','How does Quill know who these pilots are? Wait for the transports to break away.',"expeditionState().fieldDeparture.heard.includes('shearKnow')&&!expeditionState().fieldDeparture.battle"],
+  shearbreak:['Juniper · Below the flagship','Take over from Shear. Check the count and the selected contact.',"expeditionState().fieldDeparture.battle&&expeditionHostiles().length>0"],
+  surveyfix:['Juniper · The survey fix','With the fleet gone, find Quill and Senet beyond the clearing.',"expeditionState().phase==='rally'&&assignmentText().includes('Rejoin')"],
+  darkside:['Juniper · The dark side','Queue the crossing before the radio call. Listen for clearance.',"expeditionState().phase==='open'&&!expeditionState().fieldDeparture.jumpCleared"],
+  shearcrossing:['Drift-23 · With Shear','Resume inside the hole. Is there anything to press while crossing?', "transit?.hole&&transit.e===krellPortal()&&assignmentText().includes('Crossing')"],
+  threelights:['Verdant Gate · Three lights','Use Dock from outside the belt. The crew should recognize the landing watch.',"expeditionState().verdantApproach.marked&&assignmentText().includes('Dock')"],
+  yellowline:['Verdant Gate · Next berth','Wait for Quill’s ship to enter first. Check the order on arrival.',"expeditionState().verdantApproach.waiting&&assignmentText().includes('queued')"],
+  krellguard:['Verdant Gate · The guard','Find the person who controls access to the landing line.',"krellRoom()==='refuge'"],
+  bothkeys:['Verdant Gate · The chart room','Meet the scientists again and ask why Krell expected them.',"krellRoom()==='archive'&&!p.mission.krellLine"],
+  vigilquestion:['Verdant Gate · An answer from Krell','Ask either question. What can Hasumi do for the scientists?', "krellRoom()==='archive'&&p.mission.krellLine===4",['dock:krell']],
+  folio:['Verdant Gate · The museum case','Check who is staying and who is going. Where do you need to go next?', "p.krellShelter&&expeditionLeg()==='coastRun'&&assignmentText().includes('Hasumi')"]
+ };
+ await rehearseShear(wager,id=>capture(wager,id,...fieldStops[id]));
 }
 
 try{

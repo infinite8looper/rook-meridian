@@ -86,3 +86,54 @@ test('the ice convoy exits the unfinished line, saves inside the hole and queues
  run("tapHelm();tapHelm()");
  assert.ok(run("flight.auto===obj().id&&flight.autoMode==='goto'"));
 });
+
+test('Shear’s rescue waits for authentication, then distinguishes clearance, roll call and crossing',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{system:'Tau-29',chapter:6,port:null,krellWire:'brass',hollowSurvey:true,
+  mission:{source:'story',step:5,index:6,n:0,system:'Tau-29',krellRevision:3}});
+ flight=newFlight();spawnLocal();enterFlight();
+ const field=expeditionState(),rescue=field.fieldDeparture;
+ rescue.course=rescue.tobinAway=rescue.sighted=true;krellPhase('fleet',hollowFleetFix());
+ rescue.shear=true;buildFieldShear(field);rescue.heard.push('fleetBoard','fleetLatch');`);
+ assert.match(run('brief()'),/Hold fire/);
+ assert.doesNotMatch(run('brief()'),/Shear/);
+ run("rescue.heard.push('shearCall','shearKnow')");
+ assert.match(run('brief()'),/Shear is covering/);
+ run("rescue.battle=true;rescue.battleAt=0");
+ assert.match(run('brief()'),/12 hostile contacts.*Sundial/);
+ run("krellPhase('rally');flight.pos=hollowFleetFix().slice()");
+ assert.match(run('brief()'),/Rejoin.*Go To/);
+ run("tapHelm();tapHelm()");
+ assert.ok(run("flight.autoMode==='goto'&&flight.auto===obj().id"));
+ run("manualFlight();krellPhase('open');const exitHole=krellPortal();flight.pos=exitHole.pos.slice();holdFieldPassage(field,exitHole)");
+ assert.match(run('brief()'),/Jump queued.*Shear/);
+ run("rescue.jumpCleared=true");
+ assert.match(run('brief()'),/Jump queued.*science boats/);
+ run("for(const role of ['quill','senet'])expeditionShip(role).pos=flight.pos.slice();fieldFight(field,.05)");
+ assert.ok(run('transit?.e===exitHole&&helmButton().hidden'));
+ assert.match(run('brief()'),/Crossing to Drift-23/);
+ assert.doesNotMatch(run('brief()'),/clearance|Dock/);
+});
+
+test('Verdant Gate keeps the first berth and both debrief questions clear across a restore',()=>{
+ for(const question of ['names','debt']){
+  const run=wagerVisit();
+  run(`p=newPilot('classic');Object.assign(p,{system:'Tau-23',chapter:6,port:null,verdantSurvey:true,
+   mission:{source:'story',step:6,index:6,n:0,system:'Tau-23',krellRevision:3}});
+   flight=newFlight();spawnLocal();enterFlight();const approach=expeditionState().verdantApproach;`);
+  assert.match(run('brief()'),/Wait for his bearing/);
+  run('approach.marked=true;selectExpedition();tapHelm();tapHelm()');
+  assert.ok(run("flight.autoMode==='dock'&&flight.auto===krellPort().id"));
+  run("approach.waiting=true;approach.landing=true;resume()");
+  assert.match(run('brief()'),/Berth queued.*Long Measure/);
+  run(`p.port='Cali Base';p.mission.step=7;delete p.mission.expeditionState;stationPage('concourse')`);
+  assert.match(run('brief()'),/Approach the colonel/);
+  run("doAction('dock:krell');for(let i=0;i<6;i++)doAction('krell:next');resume()");
+  assert.match(run('brief()'),/Join the scientists/);
+  run("doAction('dock:krell');for(let i=0;i<4;i++)doAction('krell:next');resume();doAction('dock:krell')");
+  assert.match(run('brief()'),/disappeared.*pilots/);
+  run("doAction('krell:"+question+"');for(let i=0;i<6;i++)doAction('krell:next');resume()");
+  assert.equal(run('p.krellQuestion'),question);
+  assert.match(run('brief()'),/both keys.*Launch.*Hasumi/);
+ }
+});

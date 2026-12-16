@@ -6937,6 +6937,19 @@
     const opening=smoothStep(clamp((y-1.38)/.030,0,1)),outer=smoothStep(clamp((gap+.011)/.022,0,1));
     return add(neck,scale(sub(skull,neck),opening*outer));
   }
+  // Use two supported poses of the same anatomical hand. The towel
+  // bunches up towards the little finger, while the other hand rests
+  // directly on the oak. Distances are in metres in wrist coordinates.
+  function counterPadHeight(x,z,cloth){
+    const curve=(lo,hi,t)=>smoothStep(clamp((t-lo)/(hi-lo),0,1));
+    const thumb=curve(.037,.048,-x);
+    const middle=curve(-.019,-.008,x),ring=curve(.012,.017,x),little=curve(.037,.043,x);
+    const reach=curve(.068,.121,z);
+    const bend=cloth?.0066+.0025*middle+.0011*ring-.0045*little:
+      .0056+.0022*middle+.0028*ring-.0013*little;
+    const thumbPad=cloth?.0009+.00122*(1-curve(.075,.087,z)):.00036;
+    return thumb*thumbPad*curve(.04,.074,z)-(1-thumb)*reach*bend;
+  }
   function restingCrewHand(side,curled=false,writing=false,marr=false){
     const m=mesh(),tone=rgb('#bb896e');m.uv=[];
     for(let i=0;i<crewHandFaces.length;i+=3){
@@ -6951,6 +6964,12 @@
           const r=.035,t=(z-.09)/r,c=Math.cos(t),s=Math.sin(t),rad=r+y;
           m.p.push(side*x,rad*c-r,.09+rad*s);
           m.n.push(...unit([side*v[at+3]*.001,c*ny-s*nz*r/rad,s*ny+c*nz*r/rad]));
+        }else if(marr){
+          const offset=(u,w)=>counterPadHeight(u,w,side===1),delta=.0001;
+          const dx=(offset(x+delta,z)-offset(x-delta,z))/(2*delta);
+          const dz=(offset(x,z+delta)-offset(x,z-delta))/(2*delta);
+          m.p.push(side*x,y+offset(x,z),z);
+          m.n.push(...unit([side*(v[at+3]*.001-ny*dx),ny,nz-ny*dz]));
         }else{
           m.p.push(side*x,y,z);m.n.push(side*v[at+3]*.001,ny,nz);
         }
