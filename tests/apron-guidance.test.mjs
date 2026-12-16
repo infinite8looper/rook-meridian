@@ -4,7 +4,8 @@ import {game} from '../scripts/play/seed-chapter.mjs';
 
 for(const [reply,question,clue] of [['duty','buyer',/tailor ticket/],['freedom','ledger',/bent ladder rung/]]){
  test('Hearth apron follows '+reply+' through a postponed plan, '+question+' and the changed route',()=>{
-  const {run}=game({startFree:false});
+  const {run,context,updateFlightHud}=game({startFree:false});
+  context.refreshOrders=updateFlightHud;
   run(`mountViewer=()=>{};renderPortVista=()=>{};showHome();
    p=newPilot('classic');Object.assign(p,{chapter:3,rank:7,port:'Manhattan',system:'New York',striderReply:'${reply}',sunwardWitness:'saved'});
    spawnLocal();startMission('story',3);
@@ -17,6 +18,8 @@ for(const [reply,question,clue] of [['duty','buyer',/tailor ticket/],['freedom',
   assert.match(run('assignmentText()'),/five years.*yesterday.*Read Kade/);
   run("departureAction('review');departureAction('later');follow(()=>!p.mission)");
   assert.match(run('independentBrief()'),/Concourse.*Meet Kade/);
+  assert.match(run('ui.innerHTML'),/I still have the flight plan/);
+  assert.doesNotMatch(run('ui.innerHTML'),/casualty report I want/);
   run("doAction('acceptstory');endTalk();departureAction('review');resume()");
   assert.match(run('assignmentText()'),/Return to the ship.*decline.*proposed fee/);
   run("departureAction('open');departureAction('join');follow(()=>p.mission.departure.room==='witness');endTalk()");
@@ -25,14 +28,23 @@ for(const [reply,question,clue] of [['duty','buyer',/tailor ticket/],['freedom',
   assert.match(run('assignmentText()'),/Return to the ship.*Hear his account/);
   run("departureAction('open');follow(()=>p.mission.departure.room==='officer');endTalk()");
   assert.match(run('assignmentText()'),/Stow Kez/);
-  run("departureAction('leave');resume()");
+  run("departureAction('leave');p.bats=0;resume()");
+  assert.match(run('assignmentText()'),/no shield batteries.*Restock at Repairs/);
+  run("doAction('service');doAction('supply:bats');stationPage('concourse')");
+  assert.doesNotMatch(run('assignmentText()'),/no shield batteries/);
   assert.match(run('assignmentText()'),clue);
   assert.match(run('assignmentText()'),/Greyfin has to wait.*Launch.*badlands/);
-  run("launch();finishApproach();keyFlight('KeyN',{});keyFlight('F2',{})");
+  run(`updateFlightConsole=()=>{};launch();finishApproach();
+    const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b};
+    const juniper=helm().dataset.action;`);
+  assert.equal(run('helm().textContent'),'Approach Juniper');
+  run("doAction(juniper);doAction(juniper)");
   assert.equal(run("getE(flight.auto)===escapeObjective()&&cordonClosed(escapeObjective())"),true);
   assert.match(run('assignmentText()'),/Go To/);
   run("for(let i=0;i<2100&&escapeState().phase==='launch';i++)updateFlight(.05)");
   assert.match(run('assignmentText()'),/warrant closed Juniper.*Resolute/);
   assert.ok(run("p.havenWarrant&&mode==='flight'&&!escapeState().warned"));
+  assert.equal(run("doAction(juniper);helm().textContent"),'Form up with Kade');
+  assert.ok(run("const wing=helm().dataset.action;doAction(wing);doAction(wing);getE(flight.auto)===escapeShip('kade')&&!helm()"));
  });
 }

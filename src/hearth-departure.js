@@ -74,7 +74,9 @@ function escapeBrief(){
  if(p.port){
   const clue=p.havenStone?.evidence==='ticket'?'You have half the buyer’s tailor ticket. ':
    p.havenStone?.evidence==='ladder'?'Another survivor identified your ship by a bent ladder rung. ':'';
-  return clue+'Kez is dead and the officer had orders to take you too. The search for Greyfin has to wait. Launch with Kade to take the stone to a scientist in the badlands.';
+  const stores=!p.bats&&!p.bots?'shield batteries or nanobots':!p.bats?'shield batteries':!p.bots?'nanobots':'';
+  const reminder=stores&&ship().repairCapacity?' You have no '+stores+' left. Restock at Repairs before launch.':'';
+  return clue+'Kez is dead and the officer had orders to take you too. The search for Greyfin has to wait. Launch with Kade to take the stone to a scientist in the badlands.'+reminder;
  }
  const s=p.mission.escapeFlight;
  const reason=s?.phase==='launch'?'Take Kez’s stone to the scientist in the badlands. ':
@@ -178,7 +180,8 @@ function paleWorkLink(offers,postings){
 }
 function departureDispatch(workLink=''){
  if(waitingForDeparture())return '<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is tracing the Greyfin</h2><p>Trade, sell salvage or fly a contract. Kade will call on a clear channel at pilot rank 7.</p><p>'+esc(progressionSummary())+'</p>'+workLink+'</article>';
- return '<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Hearth landing apron</h2><p>'+esc(ClassicStory[3].steps[0].radio.split(' — ')[1])+'</p>'+button(p.port==='Manhattan'?'Meet Kade by the ship':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
+ const message=p.departureBookmark?'I still have the flight plan. Come back to the apron when you’re ready to trace Greyfin’s last berth with me.':ClassicStory[3].steps[0].radio.split(' — ')[1];
+ return '<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Hearth landing apron</h2><p>'+esc(message)+'</p>'+button(p.port==='Manhattan'?'Meet Kade by the ship':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
 }
 function departureDialogue(s){
  if(s.room==='offer')return [];

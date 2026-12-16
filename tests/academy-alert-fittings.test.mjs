@@ -18,6 +18,20 @@ function academy(legacy=false){
  `);
  return run;
 }
+test('both blockade lanes withhold docking through a disruption and permit re-entry after repair',()=>{
+ for(const phase of ['academy','relay']){
+  const run=academy();
+  if(phase==='relay')run("exit();a.open=true;ring=escapeObjective()");
+  assert.ok(run("const order=escapeHelmControl();order.key==='dock'&&order.id===ring.id"));
+  assert.ok(run("flight.pos=V.add(ring.pos,[0,0,-90]);transitStart(ring);!!transit?.lane&&!escapeHelmControl()"));
+  if(phase==='academy')assert.match(run("s.boats=[{aboard:false}];escapeOrders()[1]"),/Stay coupled/);
+  assert.ok(run("damageLane(ring,200);updateTransit(.05);doAction(order.action);!transit&&!flight.auto&&!escapeHelmControl()"));
+  assert.match(run("escapeOrders()[0]"),/lane disrupted.*30 s/);
+  assert.match(run("simTime+=30.1;updateLaneRepairs();escapeOrders()[0]"),/Rejoin/);
+  assert.ok(run("doAction(escapeHelmControl().action);transit?.e===ring&&flight.autoMode==='dock'"));
+ }
+});
+
 test('four Academy patrols muster with full rotated attitudes, and each two eligible kills draw a separate ace-led reserve',()=>{
  const run=academy();
  run(`const names=['Red','Blue','Gold','Kite'];
