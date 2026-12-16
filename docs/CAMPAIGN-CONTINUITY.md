@@ -153,6 +153,21 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** A simulated flight following the Wick departure reached Greyhaven, docked and opened the shop. Before the fix the Concourse log continued to tell the player to land. The regression follows the rack through signing and the end of the chapter. A separate pilot receives two simulated payments of 7,500 and 8,500 credits. Verify the remaining amount on reload and compare a postponed invitation at the Wager. Check the actual earning pace and make sure the repeatable local jobs fit the urgency of the search.
 
+## The Wager and the road to Bellwether
+
+| Moment | What Rook knows | What to check |
+| --- | --- | --- |
+| Bar → observation deck | Senet needs Quill’s help. Hollis flew Quill to the mines. | Ask about the watch or offer the fare. Neither commits you. Decline, leave and return to the lounge. Check that Hollis remembers Rook. |
+| Wager → starting grid | Winning buys a location. Bringing Quill home is still Rook’s job. | Pick a circuit on the Concourse. Launch and let the autopilot stage the ship, or use Objective and Go To after an interruption. Acknowledge the first Founders’ start to release the clock. |
+| Opening ring → last crossing | The first gate is also the Founders’ finish. | Engage Cruise and use Boost during the charge. Aim at gold, look ahead to blue and keep clear of Hollis. Watch the timer on each gate. After a loss check the outside turn and rematch. |
+| Win → chart | Hollis promised an answer in person. The race has distracted the crowd. | Request docking even while the deck is closed. Wait for clearance. On the deck read the four fixes and copy either approach. Verify the notebook and next orders after Continue. |
+| Chart → pressure doors | The mine is where Quill went to stay off the books. | Follow the surveyed fix or all five outer rings and the channel light. Go To hands off between marks. Listen for the examiner and Pike before the defense begins. Check the pause screen as the speaker changes. |
+| Loading apron → ore loader | Senet sent Rook. Hollis supplied the route. Quill doubts another visitor with an introduction. | Describe the field print or use Kez’s receipt. If the brake log is available compare both dates. Find out why Quill’s transport has to come along. Return to the deck and launch. |
+
+**Reproduction.** The old opening line took Hollis from the left berth through Rook’s path. A recorded steering run drew a foul before gate one. New starts keep him left at gate one. Saved laps that already have a rival position keep their former path. The same Waylark now clears all 22 gates in about 74 simulated seconds and requests a berth while the racers are returning. This checks physical clearance for one racing line. Verify the feel with manual steering.
+
+**Review coverage.** The local starts from the watch through the ore loader use one seeded visit to the Wager. The script flies the race, docks, takes the survey route and waits through the radio challenge. It supplies the successful defense outcome before docking at Bellwether. The outer circuit, evidence variants and reloads have separate checks. Review the crew’s delivery and pacing with sound, especially Rook’s answer about Senet. Check the full defense under player control.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -161,7 +176,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | --- | --- |
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Review these transitions in the rendered game. Fly the defense through the casualty report and Hearth invitation. Can a returning player identify why loyalties change and which ports remain safe? |
-| The Wager through Krell’s Refuge | Check the stakes of Hollis’s wager and the reason to return to the shop. Check declined invitations. |
+| The Long Measure through Krell’s Refuge | Follow Quill’s transport from the ore loader to the shop. Check how the crew responds to escort losses. Check declined invitations. |
 | The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
 | The Second Register | The first beacon test confirms the skipped briefing, approach, scan and handoff to the named berth. All 40 steps have a control hint. Verify the return to port, Vale’s explanation and every subsequent chapter transition in order. |
