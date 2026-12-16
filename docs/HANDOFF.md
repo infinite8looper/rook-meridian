@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Amber Rest and Night Ferry
+
+**Review.** [Hearth booth and painting](http://127.0.0.1:8942/carrier-697/review-hearth.html?start=askkade) remains the single art comparison for Jeremy. Hold broader art changes for feedback. People, props and room detail remain below the target. [47 isolated pilots](http://127.0.0.1:8942/carrier-703/review-starts.html?start=pods), bundle cb42aa8fcebac652, extend the flight through Amber Rest and Night Ferry. See [the exact inputs and outcomes](CAMPAIGN-CONTINUITY.md#amber-rest-and-night-ferry). 5131997b fixed room, tug, landing, rescue and mid-crossing continuity. 220 focused checks passed before the final passage fix, then all 19 veil-guidance tests passed. Verified the launcher, HTML and game bundle over HTTP. No real-time human difficulty or voice sign-off.
+
+**Next.** [Start on Night Ferry](http://127.0.0.1:8942/carrier-703/review-starts.html?start=vigil) with 318 hull, one battery, no bots, the key aboard and 32,396 credits. Test refitting and the Badlands flight with actual inputs, continue the original campaign audit, review the other rescue outcomes. Five of six Kit Avra takes in voice-production/dec15-kit372 passed a transcription check. Check the active recording log before doing more voice work. GitHub Pages was still capturing the earlier gallery. Verify remote status and the deployed bundle separately.
+
 ## December 16 · From Brass Spire to Juniper Rest
 
 **Current review.** [Hearth with painting](http://127.0.0.1:8942/carrier-697/review-hearth.html?start=askkade) remains the object and human review, awaiting Jeremy. Keep the visual work to this sample. [Contact measurements and remaining differences](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact). Main d90ec558 pushed and verified after 352 merge checks. [30 newer pilots](http://127.0.0.1:8942/carrier-701/review-starts.html?start=offer) · e3d27a81 · e404eb84de30f396. [Route and controls](CAMPAIGN-CONTINUITY.md#the-folded-address-and-the-two-freight-lanes). Bundle and review pages verified over HTTP. Both campaign walkthroughs passed at 4a25975e with fast-forward and invulnerability. Separate 30 Hz scripted flights kept damage active and used saves between legs. Tested both replies and both address variants. 205 focused tests after adding the two Forge lanes and the pump.
