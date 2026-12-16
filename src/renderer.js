@@ -860,6 +860,9 @@ class SpaceRenderer{
     bool hide=mapped&&surfaceUV.x>.5&&surfaceUV.y<.5;
     bool brass=(mapped&&surfaceUV.x<.5&&surfaceUV.y>.5)||em== -4.;
     bool glass=em== -5.,steel=em== -6.;
+    // Reserve bottles have deep shoulders. Tinted glass attenuates the
+    // interior, leaving grazing highlights to the lights.
+    if(glass)paint*=vec3(.39,.42,.37);
     // The atlas's scuffed brass also supplies pits and polish breakup.
     // Project from solid coordinates so the wear stays put during a walk.
     float patina=.50;
@@ -872,7 +875,7 @@ class SpaceRenderer{
       paint*=clamp(.52+.97*patina,.44,1.18);
       nn=normalize(nn+vec3(.14,-.095,.055)*(patina-.47));
      }else{
-      paint*=vec3(.74,.79,.86);
+      paint*=vec3(.54,.61,.71);
       nn=normalize(nn+vec3(.071,.008,.046)*(patina-.47));
      }
     }
@@ -906,7 +909,7 @@ class SpaceRenderer{
      if(mapped&&loc.x< -4.77){
       float y=loc.y+2.2;
       float edge=min(abs(y-1.07),min(abs(y-1.89),abs(y-2.54)));
-      linear*=.36+.49*smoothstep(.025,.24,edge);
+      linear*=.24+.51*smoothstep(.025,.24,edge);
      }
     }
     float gloss=steel?.58:brass?.65:glass?.38:hide?.036:wood?.105:.084;
@@ -921,7 +924,9 @@ class SpaceRenderer{
        *(1.-smoothstep(2.98,3.11,abs(bay)))*smoothstep(.018,.058,abs(bay))*(1.-smoothstep(6.91,7.,abs(atWindow.z)));
      float edge=pow(1.-max(0.,dot(nn,view)),4.);
      vec3 sky=vec3(.30,.40,.55)*(.54+.40*clamp(atWindow.y+.75,0.,1.));
-     linear+=sky*aperture*(steel||brass?(.20+.36*edge)*(.18+1.52*patina):glass?(.26+.45*edge):wood?(.032+.19*edge):.02*edge);
+     // A sharp reflection on unvarnished beams read as a hole in the roof.
+     float varnish=wood&&nn.y>.88&&loc.y<-.9?(.014+.105*edge)*(.36+.94*patina):0.;
+     linear+=sky*aperture*(steel||brass?(.20+.36*edge)*(.18+1.52*patina):glass?(.26+.45*edge):varnish);
     }
     for(int j=0;j<3;j++)for(int i=0;i<2;i++){
      vec3 lightAt=vec3(i==0?-1.34:3.,.84,j==0?-4.03:(j==1?-.22:4.06));
@@ -929,7 +934,18 @@ class SpaceRenderer{
      float d2=dot(delta,delta),nd=max(0.,dot(nn,ray));
      float h=max(0.,dot(nn,normalize(ray+view)));
      float spec=gloss*pow(h,brass?75.:wood?48.:28.);
+     nd*=.36+.64*smoothstep(.17,.83,ray.y);
      linear+=vec3(1.,.70,.39)*(albedo*(.07+.93*nd)+spec*nd)*1.55/(1.+.66*d2);
+    }
+    // Small oil lamps on the tables warm the leather and the cups.
+    if(loc.x>1.25&&loc.y<.05){
+     float bay=loc.z< -2.11?-4.01:loc.z<1.92?-.21:4.06;
+     vec3 delta=vec3(3.24,-1.12,bay)-loc;
+     float d2=dot(delta,delta);
+     vec3 ray=normalize(delta);
+     float h=max(0.,dot(nn,normalize(ray+view)));
+     float nd=max(0.,dot(nn,ray));
+     linear+=vec3(1.,.46,.15)*(.16/(.041+d2))*(albedo*(.08+nd)+gloss*pow(h,26.)*nd);
     }
     // Catch the amber shelf strips in the polished public counter.
     // Trace each light to its mounting plane and broaden with roughness.
@@ -946,7 +962,43 @@ class SpaceRenderer{
      float vertical=pow(max(0.,1.-abs(reflected.z-.28)),19.);
      linear+=(vec3(.50,.32,.14)*stripe*(brass?.61:.35)+vec3(.51,.67,.83)*vertical*(glass?.46:.19))*(glass?1.:.13+1.42*patina);
     }
-    linear+=albedo*max(0.,em)*3.2;
+    // Read the projected shadows out of the aisle strip of the red map.
+    // This plane receives all the lights above, including pendant spill.
+    if(mapped&&nn.x>.9&&loc.x< -4.775){
+     float y=loc.y+2.2;
+     float shelfEnd=1.-smoothstep(4.46,4.87,abs(loc.z-.19));
+     float seam=min(abs(y-1.08),min(abs(y-1.90),abs(y-2.54)));
+     float occlusion=.48+.52*smoothstep(.025,.29,seam);
+     if(hasRelief>0.&&y>.74&&y<3.57){
+      vec2 uv=deckLightUV.xy+vec2(-.75+(y-.74)*.82,loc.z)*deckLightUV.zw;
+      float tileShade=texture2D(relief,uv).r;
+      occlusion*=mix(1.,.14+.86*tileShade,smoothstep(.74,.88,y)*(1.-smoothstep(3.31,3.57,y)));
+     }
+     linear*=mix(.42,.67*occlusion,shelfEnd);
+    }
+    if(glass){
+     // Bright paths run through the shoulder and the heavy foot. Preserve
+     // the cooler reflection from the apron on the front of the bottle.
+     float edge=pow(1.-clamp(dot(nn,view),0.,1.),3.);
+     float curve=abs(nn.y);
+     float source=1.-smoothstep(.08,.62,abs(loc.z-(loc.z<-.025?-1.55:1.50)));
+     linear=linear*(.27+.70*edge)+vec3(1.,.46,.12)*(.033+source*.24)*(edge+.73*curve);
+    }
+    // Glazed oak reflects the pendants through a broken layer of polish.
+    if(wood&&nn.y>.89&&abs(loc.y+1.1195)<.002&&reflected.y>.05){
+     vec3 lamp=loc+reflected*((.84-loc.y)/reflected.y);
+     float dz=min(abs(lamp.z+4.03),min(abs(lamp.z+.22),abs(lamp.z-4.06)));
+     float dx=min(abs(lamp.x+1.34),abs(lamp.x-3.));
+     float polish=smoothstep(.14,.59,patina);
+     float focus=1.-smoothstep(.055,.53,length(vec2(dx*.61,dz)));
+     linear+=vec3(1.,.46,.143)*focus*focus*polish*.87;
+    }
+    float emission=max(0.,em);
+    if(em>0.&&loc.x>3.09&&loc.x<3.39&&loc.y> -1.18&&loc.y< -1.05){
+     float fade=1.-smoothstep(.006,.078,abs(loc.y+1.126));
+     emission=.26+.53*fade;
+    }
+    linear+=albedo*emission*3.2;
     float height=loc.y+2.2;
     if(hasRelief>0.&&nn.y>.85){
      float shelf=height<1.5?0.:height<2.3?1.:2.;

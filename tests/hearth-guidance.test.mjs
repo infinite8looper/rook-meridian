@@ -211,6 +211,20 @@ test('the arrivals host uses his own recording and gestures on its clock',()=>{
  }))`));
 });
 
+test('the aisle camera clears Rook and finishes facing through the last window',()=>{
+ const run=open(new Map());
+ assert.ok(run(`(()=>{
+   for(let i=0;i<=168;i++){
+     const {camera,cast}=hearthBarParty('aisle',i/24,'','',0);
+     const [x,,z]=cast[0].pos;
+     if(Math.hypot(camera.eye[0]-x,camera.eye[2]-z)<.38)return false;
+   }
+   const {eye,basis}=hearthBarParty('aisle',7,'','',0).camera;
+   const atWindow=V.add(eye,V.mul(basis[2],(-12.48-eye[0])/basis[2][0]));
+   return atWindow[2]>19.1&&atWindow[2]<21.91&&atWindow[1]>.81;
+ })()`));
+});
+
 test('bar glass and metal stay rounded and each shelf carries its own contact shadows',()=>{
  const run=open(new Map());
  skip(run);
@@ -226,6 +240,17 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
    stockHearthShelf(level,(x,height,z)=>stock.push([x,height,z]));
    return stock.length>0&&stock.every(([x,height,z])=>height===y&&shadowAt(-19.51+(x+21.54)*.5+level*.47,z)<150);
  })`));
+ assert.ok(run(`hearthBarShelves.every((y,level)=>{
+   const bottles=[];
+   stockHearthShelf(level,(x,height,z,h,r,type,reserve)=>bottles.push({x,z,r,reserve}));
+   return bottles.some(b=>b.reserve)&&bottles.every(({x,z,r},i)=>
+    bottles.slice(i+1).every(b=>Math.hypot(b.x-x,b.z-z)>(b.r+r)*1.04)&&
+    hearthBarRisers.every(pipe=>Math.hypot(pipe-z,-21.808-x)>r*1.05+.061));
+ })`));
+ assert.ok(run(`(()=>{
+   const tile=(y,z)=>lighting.base[Math.floor((z-9.1)*40)*lighting.w+Math.floor((1.9+(y-.74)*.82)*40)];
+   return tile(1.37,12.87)<80&&tile(1.45,15.01)<160&&tile(3.18,16.15)===255;
+ })()`));
  assert.ok(run('shadowAt(-17.56,14.59)<100&&shadowAt(-16.44,14.59)===255'));
  // Every side normal on the long part of the boiler should radiate
  // from its axis. The end plates and raised fittings are separate parts.
