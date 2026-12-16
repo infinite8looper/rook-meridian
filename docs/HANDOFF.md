@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Keeping Vale’s evidence
+
+**Review.** [Vale’s recording](http://127.0.0.1:8942/carrier-738/review-campaign.html?start=valerecord), [Rook’s notes](http://127.0.0.1:8942/carrier-738/review-campaign.html?start=valenotes), [the auction receipt](http://127.0.0.1:8942/carrier-738/review-campaign.html?start=valereceipt). All 192 temporary pilots restored in the simulation with their own slot and chapter, HTTP bundle c0d8a737e302e7d1. Same [Hearth art comparison](http://127.0.0.1:8942/carrier-738/review-hearth.html?start=askkade). Await Jeremy’s feedback before wider art changes. Retain shared links. The people, props and distant ship remain below the painting. See [scene process](HUMAN-ANIMATION-RESEARCH.md#window-bench-and-admissions-cart).
+
+**Continue.** [Vale route notes](CAMPAIGN-CONTINUITY.md#following-the-beacon-recording). 4fe6eaa2 adds Rook’s notes and a helm control including Dispatch after the five chapters ending in space. 95 checks plus the Register handler traversal passed. Continue from /tmp/rook-berth476.json, chapter 7 accepted via Dispatch in the next rehearsal. Use scripts/play/wager-pilot.mjs, put the pilot in slotKey('register'), startPilot('register'), save and reload with the same slot. Check the Chapter 12 radio exit in the full route and full combat balance. d5a5e4bc passed 797 tests and reached GitHub main. Check latest main and Pages separately.
+
 ## December 16 · After the pardon
 
 **Where to review.** [Hearth and its painting](http://127.0.0.1:8942/carrier-736/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. Show it and use Look out at admissions for the cart and ship. Same art as 732. Keep the [object and figure review](HUMAN-ANIMATION-RESEARCH.md#window-bench-and-admissions-cart) open with Jeremy before changing the rest of the game. Keep all shared previews. The [weather job](http://127.0.0.1:8942/carrier-736/review-campaign.html?start=nextsurvey) is one of 174 temporary starts, verified in simulation. Local HTTP bundle d56286fc487a25cd.
