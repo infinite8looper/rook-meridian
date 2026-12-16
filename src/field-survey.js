@@ -103,15 +103,41 @@ function surveyFix(s){
  }
  return V.mul(sum,1/pairs);
 }
+function surveyHelmControl(){
+ const m=p.mission,st=step();
+ if(!m?.fieldSurvey||!st||p.port||m.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||flight.surveySample)return;
+ const selected=target(),site=surveySamples[st.phase],objective=obj();
+ const control=(key,label,e)=>({key,label,action:'surveyhelm:'+key+'/'+m.step+'/'+e.id});
+ // Leave the diagnosis to the pilot. Both readings and the release
+ // switch are on the receiver, regardless of which relay is nearer.
+ if(st.kind==='fieldSurvey'&&st.phase==='isolate'){
+  if(objective&&!objective.dead&&flight.consolePage!=='Receiver')return control('Receiver','Compare clocks',objective);
+  return;
+ }
+ const unread=e=>e&&!e.dead&&site?.includes(e.surveySite)&&!m.fieldSurvey.readings[e.surveySite];
+ const e=st.kind==='fieldSurvey'&&unread(selected)?selected:objective;
+ if(!e||e.dead)return;
+ const dock=st.fieldHandoff&&e.name===st.targetName;
+ const tow=st.livePod&&e.physicalPod||st.kind==='fieldSurvey'&&st.phase==='recover'&&e.surveyRecorder;
+ if(!dock&&!tow&&!(st.kind==='fieldSurvey'&&(unread(e)||e.surveyFix)))return;
+ if(e.tractor||flight.auto===e.id&&dock&&flight.autoMode==='dock')return;
+ const name=DisplayNames.text(e.name);
+ if(selected!==e)return control('KeyN','Select '+name,e);
+ if(dock)return control('F3','Dock at '+name,e);
+ if(tow&&inTractorRange(e))return control('KeyB',e.physicalPod?'Tractor pod':'Tractor recorder',e);
+ if(unread(e)&&dist(flight.pos,e.pos)<=surveyReach)return control('KeyO','Scan '+name,e);
+ if(flight.auto!==e.id)return control('F2','Go to '+name,e);
+}
+
 function surveyOrders(){
  const st=step(),s=p.mission.fieldSurvey,e=target(),sampling=flight.surveySample;
  if(!s)return [st.text,'Select the marked site and engage Go To.'];
  if(sampling&&e?.id===sampling.id)return ['Reading '+e.name,'Keep within '+surveyReach+' m · '+Math.min(99,Math.floor(100*sampling.time/surveySeconds))+'% integrated'];
  if(st.phase==='source'&&!s.acquired)return ['Fly to the carrier intersection.','Three bearings plotted · search within 1.2 km for the weather buoy.'];
- if(st.phase==='recover')return [st.text,'Select the recorder · Go To, then Tractor target.'];
- if(st.phase==='isolate')return [st.text,'Standard '+surveyClock(s,'standard')+' ±0.05 · West '+surveyClock(s,'west')+' · East '+surveyClock(s,'east')];
+ if(st.phase==='recover')return [st.text,'N → F2 · Shift+B to tractor within 1.5 km.'];
+ if(st.phase==='isolate')return [st.text+' Nav → Field receiver.','Standard '+surveyClock(s,'standard')+' ±0.05 · West '+surveyClock(s,'west')+' · East '+surveyClock(s,'east')];
  const sites=surveySamples[st.phase],read=sites.filter(key=>s.readings[key]).length;
- return [st.text,(sites.length>1?read+' / '+sites.length+' recorded · ':'')+'Go To a site, then Scan within '+surveyReach+' m.'];
+ return [st.text,(sites.length>1?read+' / '+sites.length+' recorded · ':'')+'N → F2 · Scan within '+surveyReach+' m (O) · hold for '+surveySeconds+' s.'];
 }
 
 function operateSurvey(e,isolate=false){

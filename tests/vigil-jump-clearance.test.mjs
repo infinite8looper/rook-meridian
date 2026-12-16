@@ -45,7 +45,10 @@ test('the pilot can issue a fresh F3 after clearance, wait for a missing wingmat
   expeditionShip('ward').pos=V.add(hole.pos,[500,0,0]);request();`);
  assert.ok(run("r.waiting&&!transit&&expeditionCrossing(hole)&&!r.heard.includes('three')"));
  run(`manualFlight();formUp();waitFor(()=>r.heard.includes('three'));`);
- assert.ok(run("s.phase==='open'&&!r.waiting&&!transit&&rescueOrders()[0].startsWith('Take')"));
- run(`request();jump()`);
+ assert.ok(run("s.phase==='open'&&!r.waiting&&!transit"));
+ assert.match(run("rescueOrders()[1]"),/N → F3.*Kade and Ward/);
+ run("focusId=null;keyFlight('KeyN',{})");
+ assert.ok(run("target()===hole&&rescueHelmControl()?.label==='Cross to Meridian'"));
+ run("keyFlight('F3',{});jump()");
  assert.ok(run("p.system==='New York'&&expeditionLeg()==='rescueAmbush'"));
 });

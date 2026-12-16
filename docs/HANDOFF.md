@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · After the pardon
+
+**Where to review.** [Hearth and its painting](http://127.0.0.1:8942/carrier-736/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. Show it and use Look out at admissions for the cart and ship. Same art as 732. Keep the [object and figure review](HUMAN-ANIMATION-RESEARCH.md#window-bench-and-admissions-cart) open with Jeremy before changing the rest of the game. Keep all shared previews. The [weather job](http://127.0.0.1:8942/carrier-736/review-campaign.html?start=nextsurvey) is one of 174 temporary starts, verified in simulation. Local HTTP bundle d56286fc487a25cd.
+
+**Route.** See [After the pardon](CAMPAIGN-CONTINUITY.md#after-the-pardon). 8cdb3f38 adds the survey helm. Local /tmp/rook-{stand455,level455,letter455,nightlist455,afterdesk455,survey456,scan2457,scan3457,scan4457,file457,paid458}.json. The second run used cockpit buttons to fly the job. 85 checks passed including the two failures from GitHub run 49736072780. 43ad6c77 now tests the actual jump selection and orders. c4d01134 pushed to main. Check subsequent main, Actions and the public bundle separately. Continue the Vale case from a new Register pilot, then return to the manual gaps. Do not infer production deployment, actor approval or campaign-wide parity.
+
 ## December 16 · Both replies at the last booth
 
 **Campaign.** [163 game starts](http://127.0.0.1:8942/carrier-734/review-campaign.html?start=ochre) restored in the harness, HTTP bundle 39d4cc11d2cd0cc7. [Route and limitations](CAMPAIGN-CONTINUITY.md#from-the-sphere-to-free-flight). b2688e10 adds sphere and homecoming guidance. The continuing Shrike reached both Orrel replies, the pardon, free flight and cockpit reload. Some setup and rank intervals were supplied. This does not establish uninterrupted play, real-time balance, the Second Register or campaign-wide parity.

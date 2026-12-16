@@ -131,6 +131,7 @@ function assignmentText(){
  if(st?.fieldHandoff&&surveyDeskReady())return surveyDeliveryBrief();
  if(!p.port&&st&&p.system===p.mission.system){
   if(st.kind==='fieldSurvey')return surveyOrders().join(' ');
+  if(st.fieldHandoff&&p.mission.fieldSurvey)return 'Dock at '+DisplayNames.text(st.targetName)+' (N → F3). '+surveyDeliveryBrief();
   if(st.kind==='bounty')return bountyOrders().join(' ');
  }
  if(st?.willardMeeting)return willardMeetingBrief(st);
@@ -816,6 +817,13 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='serpenthelm'){serpentHelm(k);return}
+ if(a==='surveyhelm'){
+  const control=surveyHelmControl();
+  if(control?.action!==action)return;
+  if(control.key==='Receiver')setConsolePage('Receiver');
+  else keyFlight(control.key,{shiftKey:control.key==='KeyB'});
+  return;
+ }
  if(a==='spherehelm'){
   const control=sphereHelmControl();
   if(control?.action!==action)return;

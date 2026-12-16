@@ -31,6 +31,26 @@ test('the first independent survey points to Dispatch until the weather archive 
  assert.doesNotMatch(run('ui.innerHTML'),/File weather archive/);
 });
 
+test('survey helm respects the selected post, rejects stale controls and leaves sending the forecast optional',()=>{
+ const run=flight();
+ run("focusId=null;const tap=()=>doAction(surveyHelmControl().action);tap();const route=surveyHelmControl().action;tap();doAction(route)");
+ assert.ok(run("flight.auto===obj().id&&!surveyHelmControl()"));
+ run(`manualFlight();const other=world.find(q=>q.surveySite&&q!==obj());focusId=other.id;
+  flight.pos=V.add(other.pos,[0,420,0]);const scan=surveyHelmControl().action;doAction(route);`);
+ assert.ok(run("scan.includes('KeyO')&&!flight.auto&&!flight.surveySample"));
+ run("tap();updateFieldSurvey(2);doAction(scan)");
+ assert.ok(run("!surveyHelmControl()&&flight.surveySample.time===2"));
+ run("updateFieldSurvey(3);flight.pos=obj().pos.slice();doAction(scan)");
+ assert.ok(run("p.mission.fieldSurvey.readings[other.surveySite]&&!flight.surveySample"));
+ run("read(obj());read(obj());restore();keyFlight('KeyN',{});flight.pos=obj().pos.slice()");
+ assert.ok(run("obj().surveyFix&&surveyHelmControl().key==='F2'"));
+ run("updateFieldSurvey(.1);tap();updateFieldSurvey(5);keyFlight('KeyN',{})");
+ assert.ok(run("surveyHelmControl().key==='F3'&&!now().cleared&&postControls().includes('post:send')"));
+ assert.match(run('assignmentText()'),/Dock at Hearth .*File weather archive/);
+ run("tap();doAction(scan)");
+ assert.ok(run("flight.autoMode==='dock'&&!surveyHelmControl()&&!now().cleared"));
+});
+
 test('Night Sort holds through survey stages, uses the filed forecast and lands before payment',()=>{
  const run=flight();
  run(`const start=boat().pos.slice();postCommand('send');postCommand('track');hail();ticks(100);
