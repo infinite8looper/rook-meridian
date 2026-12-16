@@ -56,8 +56,68 @@ function stockHearthShelf(level,bottle){
 
 // The public bar occupies the two glazed bays on the west wall of the
 // rescue apron. Coordinates are shared with admissions, including its ward.
+const hearthPrintLimits=[[.167,.518],[.222,.47],[.121,.478],[.209,.482]];
+// Scale the engraved plate against each actual bottle. A round seal
+// spans the same surface distance along the arc as up the paper.
+function hearthPrintScale(slot){
+ const [,h,r,i]=hearthNightStock[slot],[low,high]=hearthPrintLimits[i];
+ return 4*h*(high-low)/(.964*2*Math.PI*r*1.017);
+}
+// The letters, engraved views and side panels are printed once. Use a
+// power-of-two sheet so small type fades into the ink at aisle distance.
+function hearthBottlePaper(){
+ const sheet=document.createElement('canvas');sheet.width=sheet.height=1024;
+ const g=sheet.getContext('2d');
+ const names=['LANTERN','GREYHAVEN','RED SOUND','NIGHT TIDE'];
+ const stock=['PEAR CORDIAL','ORCHARD BITTER','SPICED CHERRY','SALT & LIME'];
+ const inks=['#123136','#602123','#f5dba3','#f2ce8b'];
+ const papers=['#d6c399','#e1b763','#872c22','#1d3933'];
+ for(const [slot,[,,,i]] of hearthNightStock.entries()){
+   g.save();g.translate(256+512*(slot%2),128+256*Math.floor(slot/2));g.scale(.5,1);
+   const ink=inks[i],paper=papers[i],gold=i<2?'#976020':'#bc8444';
+   g.fillStyle=paper;g.fillRect(-512,-128,1024,256);
+   g.fillStyle=g.strokeStyle=ink;g.textAlign='center';
+   for(const s of [-1,1]){
+     g.fillRect(-512,s*111-4,1024,8);
+     g.fillRect(-512,s*102,1024,2);
+     const center=s*310;
+     g.strokeRect(center-89,-88,178,176);
+     g.font='bold 15px Georgia,serif';
+     g.fillText(s<0?'HEARTH':'BATCH   0'+(7+i),center,-57);
+     g.font='12px Georgia,serif';
+     ['East landing • Night shift','Bottled at the old quay','Return glass to the bar'].forEach((t,j)=>g.fillText(t,center,-24+j*16,158));
+     g.font='italic 21px Georgia,serif';g.fillText('O. Marr',center,60);
+   }
+   g.scale(hearthPrintScale(slot),1);
+   g.fillStyle=gold;
+   for(let j=0;j<32;j++){
+     g.rotate(Math.PI/16);g.fillRect(-1,58,2,13);
+   }
+   g.fillStyle=g.strokeStyle=ink;
+   for(const r of [48,54]){
+     g.lineWidth=r===48?1.5:4;
+     g.beginPath();g.arc(0,0,r,0,2*Math.PI);g.stroke();
+   }
+   // Cut a channel through the engraved water under each harbour tower.
+   for(let j=0;j<6;j++){
+     const half=40-j*3,gap=5+4*Math.cos(j*2);
+     g.fillRect(-half,12+j*4,half-gap,2);
+     g.fillRect(gap,12+j*4,half-gap,2);
+   }
+   g.fillRect(-7,-12,14,21);g.fillRect(-14,-18,28,5);
+   g.fillRect(-2,-38,4,14);g.fillRect(-10,-24,20,5);
+   g.fillRect(-32,5,64,5);
+   g.beginPath();g.moveTo(-12,-14);g.lineTo(-42,-7);g.lineTo(-39,-20);g.fill();
+   g.font='bold 25px Georgia,serif';g.fillText(names[i],0,-72,202);
+   g.font='bold 16px Georgia,serif';g.fillText(stock[i],0,88,204);
+   g.restore();
+ }
+ return sheet;
+}
+
 function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  const m=mesh(),wood='#72563e',brass='#af8c55',iron='#3c443f',hide='#774e43',glaze='#557068';
+ m.labels=mesh();m.labels.uv=[];m.labels.surfaceAtlas='paper/hearth-stock';
  m.panes=mesh();m.surfaceAtlas='art/hearth-bar-materials.webp';m.closedSolids=true;
  const metals=new Set([brass,iron,'#957448','#85683c','#817f70','#a9a69a','#7c8176','#89928a','#9e9381']);
  const glassColors=new Set(['#4a6749','#765239','#638182','#7d794f']);
@@ -111,9 +171,9 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    cap(m,rings[0],color,em,inside);cap(m,rings.at(-1),color,em,inside);
    turn(start,1,z,x);
  };
- function bottle(x,y,z,h,r,i,reserve=false,face=0){
+ function bottle(x,y,z,h,r,i,reserve=false,face=0,slot=-1){
    const glass=['#4a6749','#765239','#638182','#7d794f'][i%4];
-   const bulb=[.59,.52,.64,.55][i],neck=[.32,.39,.28,.44][i],near=x> -14,n=near?40:reserve?12:24;
+   const bulb=[.59,.52,.64,.55][i],neck=[.32,.39,.28,.44][i],near=slot>=0,n=near?40:reserve?12:24;
    const shoulder=near?Array.from({length:10},(_,j)=>{
      const t=(j+1)/11;
      return [bulb+(.79-bulb)*t,1-(1-neck-.025)*t*t*(3-2*t)];
@@ -129,45 +189,41 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
      band(.21,.38,1.016,i===1?'#884b26':'#534036');
      return;
    }
-   const low=[.167,.222,.121,.209][i],high=[.518,.47,.478,.482][i];
+   const [low,high]=hearthPrintLimits[i];
+   const angle=face+(near?.49:1.12)*Math.sin(72*z+19*y),at=(u,v,w)=>[x+r*u*Math.cos(angle+w),y+h*v,z+r*u*Math.sin(angle+w)];
    if(near){
-     // Wrap the label around the glass. Its lower edge curls slightly
-     // clear of the heel. Keep the border and presswork above it.
-     profile(x,z,[[y+h*low,r*1.019],[y+h*(low+.006),r*1.017],[y+h*high,r*1.017]],paper,n,-11);
-   }else band(low,high,1.017,paper);
-   band(low+.01,low+.027,1.023,ink);band(high-.025,high-.01,1.023,ink);
+     const wrap=m.labels;
+     const rows=[[low,1.019],[low+.006,1.017],[high,1.017]];
+     for(let k=1;k<rows.length;k++)for(let j=0;j<n;j++){
+       // Duplicate vertices on the back seam. No face interpolates
+       // across the entire print, even on a turned bottle.
+       const pos=(col,row)=>at(rows[row][1],rows[row][0],2*Math.PI*(col/n-.5));
+       const a=pos(j,k-1),b=pos(j+1,k-1),c=pos(j+1,k),d=pos(j,k);
+       const start=wrap.p.length;
+       quad(wrap,a,d,c,b,paper,-11,[x,y+h*.32,z]);
+       for(let t=start;t<wrap.p.length;t+=3){
+         const dx=wrap.p[t]-x,dz=wrap.p[t+2]-z,len=Math.hypot(dx,dz);
+         const next=Math.hypot(wrap.p[t]-b[0],wrap.p[t+2]-b[2])<r*.01;
+         wrap.n[t]=dx/len;wrap.n[t+1]=0;wrap.n[t+2]=dz/len;
+         const vertical=(high-(wrap.p[t+1]-y)/h)/(high-low);
+         wrap.uv.push((slot%2+(j+Number(next))/n)/2,(Math.floor(slot/2)+.018+.964*vertical)/4);
+       }
+     }
+   }else{
+     band(low,high,1.017,paper);
+     band(low+.01,low+.027,1.023,ink);band(high-.025,high-.01,1.023,ink);
+   }
    band(.84,.922,neck+.016,ink);band(.862,.878,neck+.023,brass);
    band(.985,1.028,neck+.048,i%2?brass:iron);
-   const angle=face+1.12*Math.sin(72*z+19*y),at=(u,v,w)=>[x+r*u*Math.cos(angle+w),y+h*v,z+r*u*Math.sin(angle+w)];
    if(near){
      const foil=i===1?'#dca855':'#b6975e';
-     // Fine rules, a block of type and a series of small raised studs
-     // around the crimp. All dimensions are relative to the bottle.
-     band(low+.031,low+.035,1.024,foil);band(high-.035,high-.031,1.024,foil);
      band(.063,.075,1.004,glass);band(.926,.94,neck+.026,brass);
      band(.978,.99,neck+.093,foil);band(1.022,1.032,neck+.061,iron);
      for(let j=0;j<24;j++){
        const a=j*Math.PI/12;
        rod(at(neck+.05,.996,a),at(neck+.05,1.02,a),.00091,foil,5);
      }
-     const stroke=(v,a,b,width,tone)=>{
-       const count=Math.ceil((b-a)/.16);
-       for(let j=0;j<count;j++){
-         const p=j=>at(1.027,v,a+(b-a)*j/count);
-         rod(p(j),p(j+1),width,tone,5);
-       }
-     };
-     for(const side of [-1,1]){
-       stroke(high-.05,.48*side-.39,.48*side+.39,.00066,ink);
-       for(let j=0;j<6;j++){
-         const x=side*(1.32+.06*Math.sin(i+j*2));
-         stroke(low+.063+.018*j,x-.31,x+.31,.0008,ink);
-       }
-     }
-     for(let j=0;j<12;j++){
-       const a=(j-5.5)*.10,b=a+.065;
-       stroke(low+.061+.003*Math.sin(j*13),a,b,.00146,ink);
-     }
+     return;
    }
    const seal=at(1.012,.34,0);
    for(const side of [-1,1])for(let j=0;j<3;j++){
@@ -320,7 +376,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
        for(const z of [20.615,21.253])rod([u,h-.009,z],[u,h+.009,z],.016,iron);
      }
    }
-   for(const [z,h,r,i] of hearthNightStock)bottle(x,y,z,h,r,i,false,Math.PI);
+   for(const [slot,[z,h,r,i]] of hearthNightStock.entries())bottle(x,y,z,h,r,i,false,Math.PI,slot);
  }
  // The far light belongs on the narrow return behind the bench. Two
  // saddles clamp it to the back rail, clear of the ward sightline.
@@ -795,7 +851,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
      }
    }
  }
- for(const part of [m,m.panes])for(let i=0;i<part.p.length;i++)part.p[i]-=hearthBarOrigin[i%3];
+ for(const part of [m,m.panes,m.labels])for(let i=0;i<part.p.length;i++)part.p[i]-=hearthBarOrigin[i%3];
  return m;
 }
 
@@ -974,7 +1030,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     look:atBooth?V.mix(eyes(rook,1.62-.385*sit),[-14.154,.822,20.875],wrist):[-17.72,1.50,19.88],
     // Lay her right forearm along the wood. Rest the other hand
     // across the cuff, fingers facing back toward Rook.
-    palmYaw:s=>s>0?-2.81:-.36,palmPitch:s=>s<0?-.37:0,grips:s=>s>0?[-14.063,.8049,kade[2]+.052]:[-14.13,.8475,kade[2]+.064]},
+    palmYaw:s=>s>0?-2.81:-.16,palmPitch:s=>s<0?-.30:0,grips:s=>s>0?[-14.063,.8049,kade[2]+.052]:[-14.145,.8294,kade[2]+.118]},
    {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,
     grips:s=>[-14.37-s*.15,.807,15.62]},
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},
