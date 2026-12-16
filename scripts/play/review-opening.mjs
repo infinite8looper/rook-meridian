@@ -5,6 +5,7 @@ import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
+import {rehearseEscort,rehearseTobin} from './long-measure.mjs';
 import {wagerVisit,rehearseWager,rehearseMine} from './wager-pilot.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
@@ -291,6 +292,26 @@ try{
   longmeasure:['Bellwether · The Long Measure','Check what Quill needs to bring home, then launch. Look for his transport by the ore loader.', "p.quillAgreed&&assignmentText().includes('ore loader')"]
  };
  await rehearseMine(wager,id=>capture(wager,id,...mineStops[id]));
+ const escortStops={
+  leadquill:['Long Measure · Taking the lead','Use Orders to fly the survey fix. Compare Objective with what Quill just said.',"bellState().phase==='run'&&assignmentText().includes('Lead Quill')"],
+  quilldrive:['Long Measure · A silent drive','The convoy has made contact. Check the selected ship, the radio and the log.',"bellState().phase==='ambush'&&!bellState().pump"],
+  pumprestart:['Long Measure · The gauge','The gunboat and Pike are gone in this rehearsal. Check who calls for help and what is left to do.',"bellState().pump&&p.mission.lostWatch.includes(0)&&bellFoes().length>0"],
+  takepoint:['Long Measure · In Pike’s place','Quill has the helm again. Lead him to the crossing.',"bellState().phase==='approach'&&assignmentText().includes('Lead Quill')"],
+  threecontacts:['Long Measure · Three returns','The passage is blocked. Check how many contacts are still out there.',"bellState().phase==='screen'&&bellFoes().length>0"],
+  passageopen:['Long Measure · Steady trace','Try Dock early. Watch the order change as Quill brings both ships into alignment.',"bellState().phase==='hole'&&bellState().windowEntry"],
+  quillqueue:['Long Measure · Jump queued','The jump is already queued. Let Quill finish speaking. Do both ships cross without another command?', "flight.gateQueued&&assignmentText().includes('Jump queued')"],
+  planetlane:['Greyhaven · On the planet side','Join the relay. Check what Quill remembers about Senet while you travel.',"bellLeg()==='inbound'&&bellState().laneOrdered"],
+  quillhome:['Greyhaven · Back on the apron','Find the delivery payment and the next meeting. Check the Concourse and log.',"bellRoom()==='home'&&assignmentText().includes('equipment shop')"]
+ };
+ await rehearseEscort(wager,id=>capture(wager,id,...escortStops[id]));
+ const shopStops={
+  pikesletter:['Greyhaven · One name missing','Compare Rook’s account of Pike with the crossing. Whose family needs to hear from the crew?', "bellRoom()==='home'&&bellLines('home')[p.mission.bellLine]==='lostPike'",['dock:bell']],
+  examinerdoor:['Greyhaven · At the back door','Listen to Tobin. Why is the crew about to leave again?', "bellRoom()==='home'&&bellLines('home')[p.mission.bellLine]==='knock'",['dock:bell']],
+  krellchoice:['Greyhaven · Kade’s offer','You postponed the flight. Find Kade again and decide whether to go.',"p.krellDeferred&&independentBrief().includes('Speak to Tobin')"],
+  tobinkey:['Greyhaven · The till key','Kade has your answer. Choose what to tell Tobin before you leave.',"krellRoom()==='farewell'&&krellLines('farewell')[p.mission.krellLine]==='key'",['dock:krell']],
+  twoescorts:['Greyhaven · Two notebooks','Who is leaving with you? Launch, wait for Kade and check formation.',"step().expedition==='greyRun'&&assignmentText().includes('Launch')"]
+ };
+ await rehearseTobin(wager,id=>capture(wager,id,...shopStops[id]));
  await reviewStarts(site,starts);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{

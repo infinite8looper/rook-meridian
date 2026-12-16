@@ -166,7 +166,7 @@ function greyhavenEscortGuide(){
  const stage=step();
  const landing=stage?.bellRoom==='home'||stage?.quillRoom==='shop';
  const bell=!!greyhavenReturn(true),run=greyhavenReturn(bell);
- if(!landing&&!(bell?run.laneOrdered:run?.marked))return;
+ if(!landing&&!(bell?run.laneOrdered&&!run.separated:run?.marked))return;
  const goal=landing?laneRoutePort('Leeds'):greyhavenEscortRing(bell);
  if(!goal)return;
  const held=flight.auto===goal.id&&flight.autoMode;

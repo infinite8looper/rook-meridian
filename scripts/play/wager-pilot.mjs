@@ -6,7 +6,7 @@ export function wagerVisit(){
  const {run,context,updateFlightHud}=game({startFree:false});
  context.refreshOrders=updateFlightHud;
  run(`mountViewer=()=>{};renderPortVista=()=>{};showHome();Math.random=seeded('watchmaker');
-p=newPilot('classic');Object.assign(p,{system:'Dublin',port:'Battleship Wager',chapter:5,rank:11,senetSheltered:true,hollisCalled:true,wagerCourse:true});
+p=newPilot('classic');Object.assign(p,{system:'Dublin',port:'Battleship Wager',chapter:5,rank:11,senetSheltered:true,greyhavenSurvey:true,hollisCalled:true,wagerCourse:true});
 spawnLocal();stationPage('concourse');doAction('dock:wager');
 const reply=k=>doAction('wager:'+k),cue=()=>wagerLines(wagerRoom())[p.mission.wagerLine||0];
 function reach(key){for(let i=0;i<24&&wagerRoom()&&cue()!==key;i++)reply('next')}
