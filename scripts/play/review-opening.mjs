@@ -218,11 +218,22 @@ try{
   p.mission={source:'story',index:4,step:3,quillRevision:1,system:p.system,n:0,universityOffer:true};
   spawnLocal();recordObservation('artifact',blueDocket.id,blueDocket.name,'At the university table with Voss');
   showExpeditionRoom();
-  const reach=key=>{for(let i=0;i<40&&goldenCue()!==key;i++)expeditionRoomAction(({beacon:'shelf',fieldFootsteps:'walk',stone:'show'})[goldenCue()]||'next')};
+  const reach=key=>{for(let i=0;i<40&&goldenCue()!==key;i++)expeditionRoomAction(({beacon:'shelf',fieldFootsteps:'walk',stone:'show',trenchLeave:'ramp'})[goldenCue()]||'next')};
   reach('dig')`);
  await capture(trench,'senetcopy','Golden Anchor · The field number','Decide who keeps the docket. Compare the notebook and the copy at the loading cut.', "goldenCue()==='dig'&&assignmentText().includes('blue copy')");
  trench("expeditionRoomAction('give-docket');reach('panelCut')");
  await capture(trench,'panelcut','Golden Anchor · The shallow cut','Inspect the stone under both lighting angles. Follow the evacuation through the loading cut and check where the panels went.', "goldenCue()==='panelCut'&&assignmentText().includes('Lower the work light')");
+ trench(`expeditionRoomAction('light');expeditionRoomAction('trace');reach('rackCall');expeditionRoomAction('stow');
+  reach('rackRelease');expeditionRoomAction('board')`);
+ await capture(trench,'iceflight','Golden Anchor · Leave the trench','Launch with the crew. Follow the escape orders and see when the berth at Wick Sound opens.', "p.mission.goldenVisit.briefing&&p.senetPanels==='aboard'");
+ const wick=rehearsal();
+ wick(`p=newPilot('classic');Object.assign(p,{system:'Omega-3',chapter:4,rank:9,port:'Wick Sound Survey Station',riftSurvey:1,
+  digRingLost:true,senetPanels:'aboard',senetPrint:true,docketCustody:'tally',havenStone:{evidence:'ticket',witness:'Kez Marr'}});
+  p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(st=>st.quillRoom==='darkroom'),quillRevision:1,system:p.system,n:0,escapeCollar:true};
+  spawnLocal();showExpeditionRoom()`);
+ await capture(wick,'wickprint','Wick Sound · The field print','Check the print against Kez’s stone and ticket. What was in the box? Who has the photograph when the alarm sounds?', "p.mission.wickVisit&&assignmentText().includes('light table')");
+ wick("for(const a of ['print','next','next','next','window','next','next'])expeditionRoomAction(a)");
+ await capture(wick,'wickwindow','Wick Sound · The receiver','Use the receiver. Check what changed outside the station and who is carrying the print.', "assignmentText().includes('perimeter receiver')");
  const door=rehearsal();
  door(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,greyhavenSurvey:true,senetPanels:'aboard'});
    p.mission={source:'story',index:4,quillRevision:1,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),

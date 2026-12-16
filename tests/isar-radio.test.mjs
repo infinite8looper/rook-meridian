@@ -71,5 +71,7 @@ test('formation arrival preserves Ward’s identification and the log explains t
  run('clearWing()');
  assert.match(run('assignmentText()'),/Rescue crews.*29 s/);
  run('clock(29.1)');
- assert.match(run('assignmentText()'),/no survivors.*Juniper Reach.*Dock/);
+ assert.match(run('assignmentText()'),/still searching.*Juniper Reach.*Dock/);
+ assert.match(run('p.log[0]'),/No reply.*cutters are staying to search/);
+ assert.doesNotMatch(run("p.log.join(' ')"),/no survivors/);
 });

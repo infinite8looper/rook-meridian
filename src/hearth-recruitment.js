@@ -62,9 +62,37 @@ function hearthBrief(){
 function wardBrief(){
  if(p.port)return 'Launch to meet Ellis Ward above Hearth. The Waylark is on loan for his convoy escort.';
  if(p.mission.meeting?.met)return flight.autoMode==='formation'&&getE(flight.auto)?.isarGuide?
-   'On Ward’s wing · Listen to his briefing.':'Stay with Ward · Formation (F4) follows him during the briefing.';
+   'On Ward’s wing · Listen to his briefing.':'Stay with Ward · Objective (N) → Formation (F4)';
  if(flight.auto!=null&&getE(flight.auto)?.isarGuide)return 'Closing on Ward · He’ll call within 240 m.';
- return 'Nav → Objective (N) → Go To (F2) · Close to 240 m.';
+ return 'Objective (N) → Go To (F2) · Close to 240 m.';
+}
+
+// The first trip should be flyable directly from Orders. Recompute the
+// action at press time so a late tap cannot cancel formation or start a dock.
+function wardControl(st){
+ if(!st||mode!=='flight'||p.slot!=='classic'||p.mission?.source!=='story'||p.mission.index!==0||
+    p.mission.system!==p.system||transit||warp||flight.sequence||flight.dockingWait)return;
+ const e=obj();
+ if(!e||e.dead)return;
+ const buttonFor=(command,label,auto)=>{
+  if(flight.auto===e.id&&flight.autoMode===auto)return;
+  if(target()!==e)return {label:'Select '+DisplayNames.text(e.name),action:'wardhelm:KeyN/'+e.id};
+  return {label,action:'wardhelm:'+command+'/'+e.id};
+ };
+ if(st.kind==='meet'&&e.isarGuide)return p.mission.meeting?.met?
+  buttonFor('F4','Join Ward’s formation','formation'):buttonFor('F2','Go To Ward','goto');
+ if(st.kind==='incident'){
+  const state=p.mission.isar;
+  if(state?.phase==='approach'&&e.isarRole==='cruiser')return buttonFor('F2','Go To Isar','goto');
+  if(state?.phase==='lane'&&e===isarLaneEntry(state.leg))return buttonFor('F3','Dock with convoy lane','dock');
+ }
+ if(st.convoy&&p.mission.convoy?.phase==='form'&&e.freightSlot!=null){
+  if(flight.autoMode==='formation'&&getE(flight.auto)?.freightSlot!=null)return;
+  return buttonFor('F4','Join '+DisplayNames.text(e.name),'formation');
+ }
+}
+function wardHelm(key){
+ if(mode==='flight'&&wardControl(step())?.action==='wardhelm:'+key)keyFlight(key.split('/')[0],{});
 }
 
 function recruitmentPage(tab,question=null){
@@ -201,7 +229,8 @@ function hearthLogEntry(){
   const concern=Object.hasOwn(hearthConcerns,p.hearthConcern)&&hearthConcerns[p.hearthConcern];
   if(p.slot!=='classic')return '';
   if(!concern&&!p.recruitment)return '';
-  const record='<article class="card"><h3>Haven Seven</h3><p>My ship is gone. Silas Lonner, my trading partner, was hurt in the evacuation. Dr Ilyan needs a local address so the hospital can reach me. Until Silas wakes up, I can’t collect for the cargo.</p></article>';
+  const record='<article class="card"><h3>Haven Seven</h3><p>My ship is gone. Silas Lonner, my trading partner, was hurt in the evacuation. Dr Ilyan needs a local address so the hospital can reach me. Until Silas wakes up, I can’t collect for the cargo.'+
+    (concern&&!p.recruitment?' I signed for Kade’s loaner. Now the hospital can reach me through Ward’s convoy roster.':'')+'</p></article>';
   if(!concern)return record;
   const lines=[...hearthMeetings.bar,hearthCounterLines.concern,['Elias Rook',concern.ask],['Kade',concern.answer]];
   const r=p.recruitment;

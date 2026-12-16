@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · First flight and the Wick Sound print
+
+**Current review.** d60899a9. [38 review starts](BROWSER-QA.md#opening-first-orders-and-service-door) on port 8942 carrier-647 revision 447dfa34a93e35f1. The local launcher, landscape wrapper, index, game bundle and voice review matched the build over HTTP. Prioritize nightdesk → askkade → openoffer → wardlaunch → isararrival. Try the new Orders actions on the real cockpit display. The simulation reached Alder from a fresh pilot with combat outcomes supplied. The recovery search continues when Ward calls Rook back to the convoy. The first test run had a test variable colliding with a game function. Renamed it, then 12 opening and radio checks passed. No rendered browser or listening judgment.
+
+**Wick Sound.** Try iceflight, wickprint and wickwindow. The pilot survived the escape from Golden Anchor without combat shortcuts. Breaking formation and catching up with Go To worked in a separate simulation. Continue restored the stone comparison, ticket, alarm and deck. The log now agrees with the dialogue that Rook carries the print. [Audit and remaining work](CAMPAIGN-CONTINUITY.md). Next trace the breakout with Senet, Voll’s offer, the panels and the reason for going home. Verify the escape timing in real play. Keep Senet’s service-door review gate.
+
+**Voice production.** The next-ring line is unused on the depot route with or without current surveys. The second cutter audition still transcribed “pod” as “part”. Do not install that take. Check offline dec15-isar-{depot-b,debris} and logs rook-dec15-{retake354,debris355}. Confirm the actual Pages deployment after pushing.
+
 ## December 15 · University interview and Golden Anchor
 
 **Current review.** 9ed76910 adds guidance for the interview, flight and evacuation. [35 starts](BROWSER-QA.md#opening-first-orders-and-service-door) on port 8942 carrier-644 revision 2ba0500bb40854a5. Use vossoffer, bluedocket, researchyards, senetcopy or panelcut. The 188 broader tests include two accelerated walkthroughs. All four new guidance tests passed separately. The flight simulation used the Orders button labels and actions through both lanes, the gate and the landing ring. It skips movies and supplies combat losses. No rendered browser, phone or listening verdict. Check how clearly the player can tell when to wait for Kade, especially at Glass Anchor.

@@ -3,7 +3,8 @@ import test from 'node:test';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
 function open(storage){
- const {run}=game({storage,startFree:false});
+ const {run,context,updateFlightHud}=game({storage,startFree:false});
+ context.refreshOrders=updateFlightHud;
  run("mountViewer=()=>{};renderPortVista=()=>{};showHome();doAction('campaigns');doAction('slot:classic')");
  return run;
 }
@@ -146,6 +147,36 @@ for(const choice of ['lonner','ship'])test('the offer stays open after leaving E
  assert.match(screen(cold),/Dr Ilyan.*cargo/);
  cold("stationPage('outfit');doAction('hearth:accept');doAction('pause');doAction('log')");
  assert.match(screen(cold),/Pilot record\s+Waylark/);
+ assert.match(screen(cold),/hospital can reach me through Ward’s convoy roster/);
  assert.match(screen(cold),/Dr Ilyan/);
  assert.doesNotMatch(screen(cold),/No ship assigned/);
+});
+
+test('Orders carries a new pilot from Hearth to the first convoy formation, with Isar combat losses supplied',()=>{
+ const run=open(new Map());
+ skip(run);
+ run(`Math.random=seeded('ward departure');
+ doAction('hearth:skip');doAction('hearth:ship');doAction('dock:outfit');doAction('hearth:skip');
+ doAction('hearth:next');doAction('hearth:accept');doAction('launch');finishApproach();
+ focusId=null;
+ const taps=[];let staleWardTap;
+ for(let i=0;i<330&&mode==='flight'&&p.mission?.convoy?.phase!=='ride';i++){
+  refreshOrders();
+  const tap=$('#pump-helm');
+  if(!tap.hidden){
+   const label=tap.textContent,action=tap.dataset.action;
+   taps.push(label);
+   if(label==='Go To Ward')staleWardTap=action;
+   if(staleWardTap&&label!=='Go To Ward')doAction(staleWardTap);
+   doAction(action);doAction(action);
+  }
+  for(let j=0;j<20&&mode==='flight';j++){
+   if(p.mission?.isar?.phase==='combat'){
+    for(const ship of world.filter(e=>e.isarFoe&&!e.dead))hurt(ship,1e6);
+   }
+   updateFlight(.05);
+  }
+ }`);
+ assert.match(run("taps.join('|')"),/^Select Ellis Ward.*Go To Ward\|Join Ward’s formation.*Dock with convoy lane.*Join USV Alder$/);
+ assert.equal(run("p.mission?.convoy?.phase"),'ride');
 });

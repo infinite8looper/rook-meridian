@@ -92,7 +92,7 @@ function isarBrief(st){
   case 'arrival':return 'The freighters are still loading. Ward is giving the admiral’s cruiser right of way. '+isarHint(s);
   case 'combat':return 'The Vigil hit the Isar before she could dock. '+st.text+' '+isarHint(s);
   case 'search':return 'The attackers are gone. Rescue crews need room to look for survivors. '+isarHint(s);
-  case 'lane':return 'The cutters found no survivors. Ward’s three freighters are ready at Juniper Reach. '+isarHint(s);
+  case 'lane':return 'The cutters are still searching. Rejoin Ward’s three freighters at Juniper Reach. '+isarHint(s);
   default:return st.text+' '+isarHint(s);
  }
 }
@@ -281,7 +281,7 @@ function updateIsarIncident(dt){
   if(last<11&&state.time>=11)playIsarChannel(state,'sweep');
   if(last<21&&state.time>=21)playIsarChannel(state,'debris');
   if(state.time>=29){
-    log('Isar lost at Waystation Nine · recovery flight found no survivors.');
+    log('Isar lost at Waystation Nine · No reply from the wreck. The cutters are staying to search. Ward wants us back with the convoy.');
     state.phase='lane';state.leg=0;
     focusId=objectiveId=isarLaneEntry(0).id;
     playIsarChannel(state,'depot');

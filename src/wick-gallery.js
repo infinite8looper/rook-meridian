@@ -3,6 +3,28 @@
 const wickLines=['photo','shipper','theft','why','map','window','reason','still','siren','run'];
 const wickActions={photo:['Put the field print on the light table','print'],map:['Join Senet at the observation window','window'],still:['Listen to the perimeter receiver','receive'],run:['Carry the print back to the deck','deck']};
 
+function wickBrief(){
+ const m=p.mission;
+ if(!p.port){
+  const station=laneRoutePort('Wick Sound Survey Station');
+  const docking=flight.sequence?.kind==='dock'||flight.autoMode==='dock'&&flight.auto===station?.id;
+  return 'Compare Kez’s stone with Senet’s field print. '+(docking?'Docking autopilot engaged.':'Objective (N) → Dock (F3) at Wick Sound.');
+ }
+ if(!expeditionRoom())return 'Launch to reach Wick Sound with Senet.';
+ if(lastPortTab!=='expedition')return 'Choose Visit Survey darkroom on the Concourse.';
+ if(!m.wickVisit)return 'Continue with Senet in the survey darkroom.';
+ const key=wickLines[m.quillLine||0];
+ if(key==='photo')return 'Check the stone against Senet’s original photograph. Put the field print on the light table.';
+ if(key==='map'){
+  if(m.ticketSide&&carriesKezTicket())return 'Put the ticket away to return to Senet.';
+  return 'Quill’s notes may explain the bearings. '+(m.wickVisit.compare?'Check the nick against the stripe. Put the stone away or join Senet at the observation window.':'Compare Kez’s stone if you like, then join Senet at the observation window.');
+ }
+ if(key==='still')return 'Listen to the perimeter receiver by the window.';
+ if(key==='siren')return 'Pressure alarm. Listen to Senet before leaving the gallery.';
+ if(key==='run')return 'Carry the print back to the deck. Senet will meet you outside.';
+ if(key==='window'||key==='reason')return 'Stay with Senet at the observation window.';
+ return 'The print is dated 14 March at Pryce. Listen to Senet’s account of the shipment.';
+}
 function beginWickVisit(){
  const m=p.mission;
  if(m.wickVisit)return true;
@@ -141,7 +163,7 @@ function wickSceneAction(action){
    ships[role]={pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll};
   }
   delete m.wickVisit;delete m.quillLine;AudioDeck.stopVoice();
-  log('Wick Sound · Senet kept the dated field print. The perimeter receiver picked up more drives.');m.wickPrint=true;
+  log('Wick Sound · I took Senet’s field print back to the deck. The perimeter receiver picked up more drives.');m.wickPrint=true;
   progressStage();Object.assign(expeditionState().ships,ships);showWickDeck();return;
  }
  m.quillLine++;s.lineTime=0;showWickScene();
