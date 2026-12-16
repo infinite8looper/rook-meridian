@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · The working coils and the relay
+
+**Review.** fb7161d7, [95 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) at localhost port 8942 carrier-664 revision fc7594f8e5ed07f3. All restored, all links and the 14 new opening actions checked. HTTP launcher, wrapper, bundle, index, voice review and four recordings matched. 146 tests passed including campaign walkthrough and reload during the Drift-29 jump. Rehearsal with gunboat losses supplied reached Anja, saved on her choice and took Senet’s reading for five batteries. Confirm combat and mobile manually. Fleet reveal now waits for the sighting.
+
+**Next.** Continue from privatewire with both promises through the coordinates, Shear, rally, Verdant Gate and Krell. Keep the earlier sign-off gates. At the nightdesk counter Chrome shows unsupported braces, hard-edged brass and cups, repeated labels, mismatched wrists and a roof gap. Review the next iteration in motion and at rest. First of four return recordings completed, verify against the script before installing. Remaining character and object requests apply across scenes.
+
 ## December 15 · Olin Marr and the Drift gate
 
 **Review.** [81 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) at port 8942 carrier-662 revision d14f6520a3cce62d. All restored, links agree and 12 new actions checked. HTTP launcher, wrapper, index, bundle, voice review and four clips matched. Select nightdesk → Walk to the counter. Chrome was reachable using the native Google Chrome app through computer use despite the browser host being unavailable. Use a separate review window and only close your own. No physical phone verification.
