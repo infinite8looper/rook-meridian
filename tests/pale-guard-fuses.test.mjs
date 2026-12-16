@@ -29,6 +29,14 @@ test('the guard lights the seven timed emitters at the relief launch and every c
  assert.ok(run(`const intact=guard().health;simTime+=7;const mature=JSON.parse(cards());
  mature.some(c=>c[0]==='art/fx-detonation.webp')&&mature.some(c=>c[0].startsWith('vent-smoke/'))&&guard().health===intact`));
 });
+test('the flight harness accepts real burning sockets in the berth view and rejects unrelated sprites',()=>{
+ const run=relief();
+ run('simTime+=8;drawPaleGuardFuses(renderer,guard(),basis(),180)');
+ assert.throws(()=>run("renderer.card('art/fx-detonation.webp',[0,0,0],3,0,1,.5,false)"),/Unexpected world billboard/);
+ run("releaseRepairShips(defenseState());const repairGuard=world.find(e=>e.paleRepairRole==='guard');drawPaleGuardFuses(renderer,repairGuard,V.basis(),180)");
+ assert.throws(()=>run("repairGuard.dead=true;renderer.card('art/fx-detonation.webp',[0,0,0],3,0,1,.5,true)"),/Unexpected world billboard/);
+});
+
 test('a cold Continue and the surviving repair watch retain burn age and socket selection without healing the hull',()=>{
  const run=relief();
  run(`simTime+=3.75;guard().health=313;const saved=savedPaleGuardBurn(guard()),panels=cards();save();startPilot('classic');`);

@@ -734,7 +734,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st&&p.slot==='register'&&p.mission.source==='story')hint=off?'Objective (N) → Cross the marked gate (F3)':registerHint(st)||hint;
  const dispatch=!routeEnd&&!flight.localCourse&&valeDispatch();
  if(dispatch){text=dispatch.title;hint=dispatch.hint}
- if(!p.mission&&(p.ashbyCourse||p.departureCourse||p.quillCourse&&routeEnd==='Cambridge'||p.wagerCourse&&routeEnd==='Dublin'||p.krellCourse&&routeEnd==='Leeds'||p.yardCourse&&routeEnd==='New Tokyo'||!routeEnd&&flight.autoMode!=='formation')){
+ if(!p.mission&&(p.ashbyCourse||p.departureCourse&&routeEnd==='New York'||p.quillCourse&&routeEnd==='Cambridge'||p.wagerCourse&&routeEnd==='Dublin'||p.krellCourse&&routeEnd==='Leeds'||p.yardCourse&&routeEnd==='New Tokyo'||!routeEnd&&flight.autoMode!=='formation')){
   const orders=ashbyIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders()||ondaIntervalOrders()||kesselIntervalOrders();if(orders)[text,hint]=orders;
  }
  if(!p.mission&&!routeEnd&&flight.autoMode==='formation'){
@@ -824,6 +824,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (!off&&(st?.barrera||st?.convoyStop||st?.kind==='returnPatrol'||st?.captainMeeting||st?.kind==='cruiserRun')&&passageHelmControl())||
   (copperTarget&&copperHelmControl())||
   (!p.mission&&p.willardCourse&&kadeReturnControl())||
+  (!p.mission&&p.chapter===3&&departureHelmControl())||
   (!p.mission&&p.yardCourse&&text===hasumiIntervalOrders()?.[0]&&slateHelmControl())||
   (!off&&st?.kind==='wagerRace'&&wagerControl())||
   (!off&&st?.krell&&krellFlightGuide()?.control)||
@@ -835,6 +836,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (!off&&st?.evac&&evacuationHelmControl())||
   (!off&&st?.sphere&&sphereHelmControl())||
   (p.mission?.courier&&courierHelmControl())||
+  (!off&&st?.kind==='bounty'&&patrolHelmControl())||
   (!off&&p.mission?.fieldSurvey&&surveyHelmControl())||
   (!off&&st?.bellFlight&&bellConvoyGuide()?.control)||
   (!off&&(st?.bellFlight==='station'||st?.bellRoom==='mine')&&bellMineControl(st))||

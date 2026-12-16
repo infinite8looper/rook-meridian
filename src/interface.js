@@ -426,6 +426,10 @@ function stationPage(tab,receipt){
    ui.querySelector('.bicycle-case')?.scrollIntoView?.({block:'center',behavior:'instant'});
  }
 }
+// A legacy desk has no resident requirement. An empty list closes hiring.
+function commissionResidents(port){
+ return p.arrivalStandings&&dispatchVendorRows[port]?.[1]>0?dispatchEmployers(port):null;
+}
 function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=['Bounty','Salvage','Escort','Courier','Survey','Recon sweep','Installation strike','Time trial','Assassination','Prisoner recovery','Contraband destruction','Border interdiction'];let picks=[[0,1,3,4,7][Math.floor(rand()*5)],0,0];picks[1]=(picks[0]+1+Math.floor(rand()*2))%kinds.length;picks[2]=Array.from({length:kinds.length},(_,i)=>i).filter(k=>!picks.slice(0,2).includes(k))[Math.floor(rand()*(kinds.length-2))];if(onMeridianPermit()){
  // Early warrants cover the home system. Keep representative local offers at every port.
  const local=[0,1,2,4,5,7];
@@ -437,8 +441,7 @@ function jobs(){const rand=seeded(p.system+p.port+boardSeed+p.contracts),kinds=[
  });
 }
 // The expanded commission desk shares resident issuers at campaign ports.
- const localSponsors=p.arrivalStandings&&dispatchVendorRows[p.port]?.[1]>0;
- const residents=localSponsors?dispatchEmployers():[];
+ const residents=commissionResidents(p.port),localSponsors=residents!==null;
  if(localSponsors&&!residents.length)return [];
  function posting(k,slot,shift=false){
  const boardKey=shift?'night-shift/'+k:[p.system,p.port,boardSeed,p.contracts,k,slot].join('/'),i=shift?2:hash(boardKey)%3;
@@ -496,7 +499,6 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  if(story?.steps[0]?.briefing==='willard'&&p.willardBookmark)main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Terraforming station</h2><p>Kade is waiting aboard California Minor.</p>'+button('Resume the rendezvous','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='willard'&&awaitingKade())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is away on assignment</h2><p>Fly contracts, trade or recover salvage while she follows Ashby’s lead. Your next dispatch opens at pilot rank 5.</p><p>'+esc(progressionSummary())+'</p></article>';
  if(p.copperWork)main='<article class="leftcard section"><h2>Kade’s rendezvous</h2><p>The bartender left you directions to the terraformers’ canteen.</p>'+button('Resume the trip to Copper Reach','acceptstory','act primary')+'</article>';
- if(story?.steps[0]?.briefing==='departure')main=departureDispatch();
  if(story?.steps[0]?.briefing==='ashby')main='<article class="leftcard section"><span class="eyebrow">Chapter 2 · Hearth</span><h2>'+esc(story.title)+'</h2><p>Kade has asked you to meet her in the Hearth arrivals bar about an artifact case.</p>'+button(p.port==='Manhattan'?'Meet Kade in the bar':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
  if(awaitingAshby())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Ward has closed the patrol</h2><p>Take work from the board or a bar contact, trade cargo or bring in salvage. Kade will call when the next assignment is ready.</p><p>'+esc(progressionSummary())+'</p></article>';
  if(story?.steps[0]?.briefing==='quill')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Kade</span><h2>Meet at the university bar</h2><p>'+esc(quillTalk.invitation[1])+'</p>'+button(canMeetVoss()?'Go to the bar':'Plot a course to Scholar’s Reach','acceptstory','act primary')+'</article>';
@@ -514,7 +516,11 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  if(waitingForHollis())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Senet is developing the field prints</h2><p>The darkroom is set up at Tobin’s. Take local work or trade while Senet studies the stone. Kade will call at pilot rank 11.</p><p>'+esc(progressionSummary())+'</p></article>';
  if(waitingForQuill())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is looking for Quill</h2><p>Trade, take a contract or sell salvage while Kade follows the scientist’s lead. Her next dispatch opens at pilot rank 9.</p><p>'+esc(progressionSummary())+'</p></article>';
  const commissions=jobs(),postings=terminalJobs();
- return surveyReceiptBody()+main+nightShiftCard(commissions)+terminalDeskBody(postings)+'<div class="section row" id="commission-heading"><h2>Local contracts</h2>'+button('Refresh board','refreshjobs','smallBtn')+'</div>'+(!commissions.length?'<p>No resident employer will issue a commission at your current standing.</p>':'')+'<div class="cards">'+commissions.map((j,i)=>'<article class="card"><span class="eyebrow">'+esc(j.kind)+' · '+esc(j.employer)+'</span><h3>'+esc(j.title)+'</h3><p>'+esc(j.brief)+'</p>'+commissionChart(j)+'<b class="wealth">'+num(j.reward)+' cr</b>'+'<p class="small">'+esc(contractRestriction(j)||'Pilot rank '+j.rankRequired+' · cleared for acceptance')+'</p>'+(!contractRestriction(j,true)?recoveryPrep(j,i):'')+'<div class="actions">'+button('Read briefing','commission:'+i,'smallBtn')+button('Accept contract','job:'+i,'smallBtn','',!!contractRestriction(j))+'</div></article>').join('')+'</div>'
+ const departure=story?.steps[0]?.briefing==='departure';
+ if(departure)main=departureDispatch(paleWorkLink(commissions,postings));
+ const receipt=surveyReceiptBody();
+ const header=departure&&atPaleWatch()&&!p.paleWatch.rescue?main+receipt:receipt+main;
+ return header+nightShiftCard(commissions)+terminalDeskBody(postings)+'<div class="section row" id="commission-heading"><h2>Local contracts</h2>'+button('Refresh board','refreshjobs','smallBtn')+'</div>'+(!commissions.length?'<p>No resident employer will issue a commission at your current standing.</p>':'')+'<div class="cards">'+commissions.map((j,i)=>'<article class="card"><span class="eyebrow">'+esc(j.kind)+' · '+esc(j.employer)+'</span><h3>'+esc(j.title)+'</h3><p>'+esc(j.brief)+'</p>'+commissionChart(j)+'<b class="wealth">'+num(j.reward)+' cr</b>'+'<p class="small">'+esc(contractRestriction(j)||'Pilot rank '+j.rankRequired+' · cleared for acceptance')+'</p>'+(!contractRestriction(j,true)?recoveryPrep(j,i):'')+'<div class="actions">'+button('Read briefing','commission:'+i,'smallBtn')+button('Accept contract','job:'+i,'smallBtn','',!!contractRestriction(j))+'</div></article>').join('')+'</div>'
 }
 function hullListPrice(i){
  const hull=U.ships[i];return (p.port==='Battleship Night Ferry'||p.port==='Toledo'&&p.slot==='classic'&&p.chapter===12)&&hull.registry==='Anubis'?1100:hull.price;
@@ -949,6 +955,19 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(control.key==='course')plotLocalCourse(obj());
   else if(control.key==='nav')setConsolePage('Nav');
   else keyFlight(control.key,{shiftKey:control.key==='KeyB'});
+  return;
+ }
+ if(a==='departurehelm'){
+  const control=departureHelmControl();
+  if(control?.action===action)plotLocalCourse(getE(control.id),true);
+  return;
+ }
+ if(a==='patrolhelm'){
+  const control=patrolHelmControl();
+  if(control?.action!==action)return;
+  if(control.key==='course')consoleCommand('intercept');
+  else if(control.key==='select')focusId=control.id;
+  else scanShip(target());
   return;
  }
  if(a==='surveyhelm'){
