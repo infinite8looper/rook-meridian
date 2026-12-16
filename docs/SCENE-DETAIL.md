@@ -6,6 +6,10 @@ The columns below describe what to build or inspect. An illustration in this reg
 
 The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
 
+## Greyhaven · defects seen during the campaign check
+
+[Reproduce the shot](http://127.0.0.1:8942/carrier-813/review-ashby.html?start=adareply) by opening **Greyhaven · The reply**. In Firefox the complete note and both actions were readable. The wide shot has severe visual problems. Rook’s far hand looks detached behind his coat, his neck bends abruptly and his shoulder tapers too sharply. Tobin’s upper arms twist away from his chest and the cuffs have visible gaps. The shelf contents repeat on both sides. Exterior buildings look like solid boxes against the distant skyline. Check the tin handle and latch, fabric direction, mat edge, lamp diffuser, panes, yard lighting and ship contact shadows. Inspect the full approach to the tray in profile and trace both chains from clavicle to fingertips against the worktop. This is a recorded defect for the later art pass. Keep Hearth as the single visual trial while Jeremy reviews it.
+
 ## Hearth · the light behind Kade
 
 [Review the updated booth](http://127.0.0.1:8942/carrier-811/review-hearth.html?start=askkade). Select **Hearth · Ask Kade** and **Hide game interface**. Keep the entire table visible. Compare with [the earlier framing](http://127.0.0.1:8942/carrier-805/review-hearth.html?start=askkade). Restore the interface, ask about Lonner and choose **Look out at admissions** to check the sightline over the rack.
