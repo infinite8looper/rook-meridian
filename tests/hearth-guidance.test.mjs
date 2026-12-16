@@ -257,6 +257,23 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
    return tile(1.37,12.87)<80&&tile(1.45,15.01)<160&&tile(3.18,16.15)===255;
  })()`));
  assert.ok(run('shadowAt(-17.56,14.59)<100&&shadowAt(-16.44,14.59)===255'));
+ // Look for the lit glass at both rack lights and three booth lamps.
+ // Check the nearest drink has a raised meniscus and a handle on the
+ // aisle side, with the cup sitting inside the edge of the table.
+ assert.ok(run(`(()=>{
+   const rack=new Set(),lamps=new Set(),drink=new Set();
+   let handle=false;
+   for(let i=0;i<barMesh.e.length;i++){
+     const material=barMesh.e[i];if(material> -4)continue;
+     const x=barMesh.p[3*i]+hearthBarOrigin[0],y=barMesh.p[3*i+1]+hearthBarOrigin[1],z=barMesh.p[3*i+2]+hearthBarOrigin[2];
+     if(material===-7)rack.add([13.94,16.99].find(center=>Math.hypot(x+21.135,z-center)<.068));
+     if(material===-8)lamps.add([11.48,15.28,19.55].find(center=>Math.hypot(x+13.86,z-center)<.113));
+     if(Math.abs(x+14.59)>.13||Math.abs(z-19.78)>.13)continue;
+     if(material===-9)drink.add(Math.round(y*1000));
+     if(material===-4&&z>19.87&&z<20&&y>.83&&y<.89)handle=true;
+   }
+   return rack.size===2&&!rack.has(undefined)&&lamps.size===3&&!lamps.has(undefined)&&drink.has(897)&&drink.has(899)&&handle;
+ })()`));
  // Every side normal on the long part of the boiler should radiate
  // from its axis. The end plates and raised fittings are separate parts.
  assert.ok(run(`(()=>{

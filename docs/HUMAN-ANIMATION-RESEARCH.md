@@ -145,6 +145,15 @@ The Firefox booth comparison exposed three problems. The opaque lamp bands compe
 
 At the counter, select **Lamp and glass**. The cage reads clearly but its flat yellow fill loses the white core, amber edges and local reflections of the painting. The bottles appear spaced for display. The broad cloudy streak on the counter looks painted on. Check what moves when the camera approaches, then isolate direct light, glass response and the varnish in separate comparisons. Keep the green tile and taps visible between groups of near and far bottles. Inspect the join between Olin’s fingers and wrist against the white towel as well as the dark wood.
 
+### Counter and booth material check
+
+Use the same two stops after changing the room. Compare **Lamp and glass** at the counter, then **Mug and hand** after choosing **Ask Kade** directly. Check the short walk too. The reflection should move across the handle when the camera comes around the end of the bench.
+
+* **Rack lights.** The new diffuser shades from warm edges to a hot center. Its cage has small brass collars and the counter reflection accounts for the bartender interrupting the light. Firefox showed a readable core. The shelves are still sparse and the fasteners need more wear. The lamps by the arch are separate fixtures.
+* **Tableware.** The old camera could see the entire mug without seeing its handle. Turned the handles away from the wall, modeled the raised edge of the drink, and separated its finish from the bottle glass. The booth shot now shows the handle in silhouette and warm and cool highlights. The steel still looks too clean. The painting shows a hand actually holding the mug. The game still has hands resting near it.
+* **Geometry check.** Check the cage and shade against their actual centers and radii. Rounding the position of every vertex to a whole metre split three lamps into five groups. Check the handle and the two liquid surface elevations in the mesh. Inspect the resulting silhouettes in a browser too.
+* **Still open.** The booth lamp competes with Kade. Her straight posture, layered shoulders and hand contact, the daylight palette, the shutter across the view and the empty space behind her remain far from the painting. Get feedback before applying these treatments to any other location.
+
 ### Next comparison after feedback on Olin
 
 * **Hands.** The minimum across an entire palm can pass if just one finger touches the table. Record the signed distance of each fingertip pad, thumb, heel and knuckle to the counter and the moving towel. Mark the pads intended to carry pressure separately from those that should clear the surface. Compare their trajectories at the two stroke reversals. [ContactOpt](https://openaccess.thecvf.com/content/CVPR2021/papers/Grady_ContactOpt_Optimizing_Contact_To_Improve_Grasps_CVPR_2021_paper.pdf) provides an example of fitting a pose to a contact pattern. Use the existing CC0 hand and original poses.
