@@ -214,6 +214,47 @@ function acceptCourier(run,variant){
   const cross=()=>{updateCourier(1);near(packet());collect(true);updateSalvageTractor(1.1);arrive(offer.system);enterFlight();};`);
 }
 
+test('courier Orders respect the release clamps, tow, lane route and receiving desk',()=>{
+ const run=game(true);acceptCourier(run,0);
+ run(`const helm=()=>courierHelmControl(),tap=()=>doAction(helm().action);
+   const lighter=obj();near(lighter);const call=helm().action;tap();doAction(call)`);
+ assert.ok(run("!!state().release&&!helm()&&packet()===obj()"));
+ assert.match(run('assignmentText()'),/clamps opening/);
+ run("updateCourier(.8);near(packet());tap()");
+ assert.ok(run("!!packet().tractor&&!helm()"));
+ assert.match(run('assignmentText()'),/Tractor attached/);
+ run('updateSalvageTractor(1.1)');
+ assert.ok(run('state().aboard&&p.system!==p.mission.system'));
+ assert.match(run('assignmentText()'),/gate course/);
+ run("const route=helm().action;tap();doAction(route)");
+ assert.ok(run("flight.localCourse.destination===obj().id&&!helm()"));
+ run("arrive(offer.system);enterFlight();near(obj());updateCourier(.1)");
+ assert.equal(run("helm().key"),'KeyO');
+ run("tap();const dest=escortOrigin(step().targetName);near(dest)");
+ assert.equal(run("helm().key"),'F3');
+ run("dockAt(dest)");
+ assert.match(run('assignmentText()'),/Call Merrit Fenn/);
+ run("doAction('courierdesk:call')");
+ assert.ok(run("assignmentText().includes(state().counterfoil)"));
+});
+
+test('the roster helm joins formation once and the witness helm cannot submit a seal',()=>{
+ const roster=game(true);acceptCourier(roster,1);
+ roster(`near(obj());hail();cross();near(obj());updateCourier(.1);
+   const wing=courierHelmControl().action;doAction(wing);doAction(wing)`);
+ assert.ok(roster("flight.autoMode==='formation'&&!courierHelmControl()"));
+ const run=game(true);acceptCourier(run,2);
+ run(`near(obj());hail();cross();near(obj());updateCourier(.1);
+  const helm=()=>courierHelmControl(),launches=world.filter(e=>e.courierRole?.startsWith('witness'))`);
+ assert.equal(run('helm().key'),'KeyL');
+ run("near(launches[0]);const first=helm().action;near(launches[1]);doAction(first)");
+ assert.ok(run("!state().heard.some(Boolean)&&helm().key==='KeyP'"));
+ run("doAction(helm().action);doAction(first)");
+ assert.ok(run("state().heard.filter(Boolean).length===1&&!state().verified&&helm().key==='KeyL'&&p.mission.step===1"));
+ run("near(launches[0]);doAction(helm().action)");
+ assert.ok(run("helm().key==='nav'&&!state().verified&&p.mission.step===1"));
+});
+
 test('a bonded weighbill ejects once, retains its damage and needs the correct receiving register',()=>{
  const run=game(true);acceptCourier(run,0);
  run(`const lighter=obj(),stowed=packet().pos.slice();near(packet());collect(true);const heldInRack=packet().stowed&&!load();near(lighter);hail();const launchPos=packet().pos.slice();near(packet());collect(true);const clamped=!!packet()&&!load();updateCourier(2);

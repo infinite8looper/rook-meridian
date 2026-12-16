@@ -190,6 +190,20 @@ function warningAction(key){
 
 // Kade can call between contracts, and the pilot can postpone the trip
 // again at the bar or the canteen. Keep those three reasons distinct.
+// Dispatch sets the meeting, while the pilot requests each local leg.
+// A manually plotted destination or another job retains control of Orders.
+function kadeReturnControl(){
+ if(!p?.willardCourse||p.slot!=='classic'||p.chapter!==2||p.mission||p.copperWork||p.port||
+    mode!=='flight'||warp||transit||flight.sequence||flight.dockingWait||flight.gateQueued||flight.localCourse)return;
+ const e=obj(),meeting=kadeMeeting();
+ if(!e||e.dead||flight.auto===e.id&&flight.autoMode==='dock')return;
+ if(p.system===meeting.system){
+  if(routeEnd||e.name!==meeting.targetName)return;
+ }else if(routeEnd!==meeting.system||!e.destination||routeTarget()!==e)return;
+ if(!canRouteToBerth(e))return;
+ return {action:'kadereturn:'+p.system+'/'+e.id,label:'Route and dock · '+DisplayNames.text(e.name)};
+}
+
 function kadeIntervalOrders(){
  if(p?.slot!=='classic'||p.chapter!==2||p.mission)return null;
  if(p.copperWork)return ['The bartender sent you to Copper Reach.',p.port?

@@ -811,6 +811,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const control=escort?.control||
   (p.slot==='register'&&valeHelmControl(dispatch))||
   (!off&&p.mission?.index===1&&ashbyHelmControl())||
+  (!p.mission&&p.willardCourse&&kadeReturnControl())||
   (!p.mission&&p.yardCourse&&text===hasumiIntervalOrders()?.[0]&&slateHelmControl())||
   (!off&&st?.kind==='wagerRace'&&wagerControl())||
   (!off&&st?.krell&&krellFlightGuide()?.control)||
@@ -821,6 +822,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (!off&&st?.lair&&lairHelmControl())||
   (!off&&st?.evac&&evacuationHelmControl())||
   (!off&&st?.sphere&&sphereHelmControl())||
+  (p.mission?.courier&&courierHelmControl())||
   (!off&&p.mission?.fieldSurvey&&surveyHelmControl())||
   (!off&&st?.bellFlight&&bellConvoyGuide()?.control)||
   (!off&&(st?.bellFlight==='station'||st?.bellRoom==='mine')&&bellMineControl(st))||
