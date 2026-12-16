@@ -907,6 +907,9 @@ class SpaceRenderer{
     bool hide=mapped&&surfaceUV.x>.5&&surfaceUV.y<.5;
     bool brass=(mapped&&surfaceUV.x<.5&&surfaceUV.y>.5)||em== -4.;
     bool glass=em== -5.,steel=em== -6.;
+    // Suppress sub-pixel pits on distant steel. Evaluate derivatives
+    // before material branches so adjacent fragments agree on scale.
+    float steelDetail=${this.planetGradients?'1.-smoothstep(.00055,.0018,length(fwidth(loc)))':'1.-smoothstep(1.5,3.5,length(fromEye))'};
     if(hide){
      float creases=caseGrain(loc.zy*vec2(108.,151.));
      paint*=vec3(.53,.59,.63)*(.74+.44*creases);
@@ -1145,11 +1148,20 @@ class SpaceRenderer{
      float spun=caseGrain(vec2(loc.y*401.,(loc.x+loc.z)*19.));
      float darkFoot=smoothstep(.78,.826,loc.y+2.2);
      float pits=mix(caseGrain(loc.xy*312.+stain),caseGrain(loc.zy*312.+stain),blend);
-     float wear=smoothstep(.18,.86,.18*patina+.49*stain+.33*pits);
+     // Fine abrasion breaks up the broad stains without fragmenting
+     // the highlight at playing distance. Distances are in metres.
+     vec2 stock=vec2(loc.x+.74*loc.z,loc.y);
+     float fleck=mix(caseGrain(loc.xy*993.+pits),caseGrain(loc.zy*993.+pits),blend);
+     float scoring=caseGrain(stock*vec2(117.,1283.)+vec2(stain,.42*pits));
+     float wear=smoothstep(.18,.86,.15*patina+.32*stain+.32*pits+.21*mix(.5,fleck,steelDetail));
      vec3 iron=mix(vec3(.014,.007,.005),vec3(.102,.074,.059),wear);
      vec3 reflection=vec3(.064,.088,.12)*band+vec3(.105,.041,.014)*warm;
      linear=.13*linear+iron*(.55+.42*max(0.,nn.y))+(.4+.40*wear)*reflection;
-     linear*=(.37+.63*darkFoot)*(.91+.14*spun)*(.70+.39*pits);
+     float nick=smoothstep(.69,.91,fleck)*smoothstep(.43,.82,pits);
+     float oxide=smoothstep(.68,.89,1.-fleck)*smoothstep(.41,.83,1.-stain);
+     linear*=(.37+.63*darkFoot)*(.91+.14*spun)*(.77+.33*pits);
+     linear*=1.+steelDetail*(.32*(scoring-.5)-.67*oxide);
+     linear+=steelDetail*nick*(vec3(.10,.082,.077)+1.26*reflection);
     }
     if(em== -9.){
      float grazing=pow(1.-clamp(dot(nn,view),0.,1.),5.);
