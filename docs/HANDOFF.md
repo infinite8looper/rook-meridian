@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · The lower lock and Juniper Beacon
+
+**Review.** [Hearth and painting](http://127.0.0.1:8942/carrier-719/review-hearth.html?start=askkade) and [113 campaign starts](http://127.0.0.1:8942/carrier-719/review-campaign.html?start=powercell) use the same ef611b151e9a25f8 bundle, verified over local HTTP. Only the single booth art sample awaits feedback. Select Hearth · Ask Kade and Hide game interface. [People, props and remaining gaps](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact). Keep shared launchers. Kit’s first alternate Night Bread take in voice-production/kit-bread-399 reads cleanly but the accent shifts. Check /tmp/rook-dec16-kit399.log for the second before recording again. No takes installed.
+
+**Campaign.** 4553cc4c and 9bdcc997 passed 169 checks. [Exact orders, outcomes and limitations](CAMPAIGN-CONTINUITY.md#through-the-vent-to-juniper-beacon). Next start at [Amber flight](http://127.0.0.1:8942/carrier-719/review-campaign.html?start=ridgeflight), /tmp/rook-taperidge416.json or /tmp/rook-printridge416.json. The dealer visit left the Shrike unchanged. Repair, restock and test ridge defense, recall, core coupling, the school phone, departure, sphere, homecoming and free flight. Checkpoint pilots are local. Keep visual and human balance review open. Prior main 27915a84 passed 597 checks. Inspect the current Pages run and compare its public bundle before describing anything as live.
+
 ## December 16 · Ward’s guarantee
 
 **Review.** [Compare Hearth with its painting](http://127.0.0.1:8942/carrier-717/review-hearth.html?start=askkade) and [89 campaign starts](http://127.0.0.1:8942/carrier-715/review-starts.html?start=cup) are served from the same verified bdd260ff7d5fb7fc bundle. The bar is the single art sample, awaiting feedback on the object and character pass. [Process and remaining gaps](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact). The six rejected Kit recordings are separate from [the alternate audition](http://127.0.0.1:8942/carrier-711/audition/index.html). Check /tmp/rook-dec16-kit399.log before starting more voice work. No changes installed in the voice bank.

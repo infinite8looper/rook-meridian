@@ -296,8 +296,28 @@ function ferryWatchBoard(key){
    ${posted?'<div class="ferry-outbound"><h2>Home gate · launch order</h2>'+crews+'</div>':''}
   </section></aside>`;
 }
+function evacuationBrief(room){
+ const place=evacuationRooms[room];
+ if(p.evacVisit!==room)return place.place.split(' · ')[0]+' → Concourse → '+place.button+'.';
+ const key=evacuationLine(room);
+ if(key==='benchTape')return 'Listen to the two notes. Mark the answering light on the Folio or ask Senet.';
+ if(key==='benchPhoto')return 'Match the four corners of the field print to a light on the Folio or ask Senet.';
+ if(key==='walk')return 'Take the bearing to the stores counter.';
+ if(['counter','secondLook','glass','wing'].includes(key))return 'Review the flight requisition at the stores counter with Orrel.';
+ if(key==='sign')return 'Check the engine and seal on the requisition before taking it to the runway.';
+ if(['padWind','pump','alarm','leave','key','launch'].includes(key))return 'Stay on the runway for Kade’s launch orders.';
+ if(key==='hull')return 'Accept the flight or visit the dealer before signing.';
+ if(key==='docket')return 'Take your clearance to the runway.';
+ if(key==='confirm')return p.ridgePass?.cleared?'Match the engine on the pass to the ship or load the cradle copy.':'Secure the core.';
+ if(key==='schoolPage'||key==='schoolTrace')return 'Answer the school line with three taps.';
+ if(key==='schoolLine')return 'Choose where to connect the school line.';
+ if(key==='terms')return 'Decide whether to keep Orrel’s private number.';
+ if(key===evacuationLines(room).at(-1))return room==='home'?'Step out onto the concourse.':'Return to the flight line.';
+ return place.place+' · '+place.title;
+}
 function showEvacuationRoom(){
  const room=evacuationRoom();if(!room)return;
+ p.evacVisit=room;
  const keys=evacuationLines(room),key=evacuationLine(room);
  if(room==='home'){
   const news=['bulletin','pardon'].includes(key),booth=['coat','recovery','terms','keep','later','replyKeep','replyLater'].includes(key);
@@ -526,7 +546,7 @@ function evacuationAction(action){
  }
  if(room==='briefing'&&p.juniperFerryChart)m.sortieChart=1;
  if(room==='pad'){m.liftChart=1;p.juniperSurvey=1;p.juniperFerryChart=1;evacuationSector()}
- delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();if(room!=='home')stationPage('concourse');save();
+ delete p.evacVisit;delete m.evacLine;delete m.evacRecalled;AudioDeck.stopVoice();progressStage();if(room!=='home')stationPage('concourse');save();
 }
 
 const evacuationFerry=[-18600,2100,-20900],evacuationGate=[-9000,670,-38500];
@@ -607,6 +627,11 @@ function evacuationObjective(){
 }
 function evacuationOrders(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
+ if(s.ridgeFlight){
+  const orders={start:'Join Amber flight above Juniper Beacon.',screen:'Cover the runway with Amber flight.',capital:'Concentrate fire on the Choir launch vessel.',
+   reinforcement:'Hold the line until Orrel calls you back.',berth:'Break off. Dock at Juniper Beacon for Senet.'};
+  return [orders[phase]||step().text,DisplayNames.text(ridgeObjective(s)?.name||'')];
+ }
  if(s.gateSortie){
   const orders={start:'Form up within 320 m of Orrel.',approach:'Follow Orrel to the gate beyond the bank.',guard:'Destroy the Choir battleship guarding the gate.',open:'Lead the four flights through the alien gate.'};
   const echo=gateEchoReading(s.gateSortie);

@@ -504,7 +504,12 @@ function lairObjective(){
   if(phase==='coreExit')return expeditionMark('Lower airlock',coreOutlet);
   return expeditionMark('Power cell chamber',coreBearing);
  }
- if(phase==='keel')return expeditionShip('kade');
+ if(phase==='keel'){
+  // The lift faces Kade, directly across the bow. Pass below her wing
+  // before Ward calls the turn back toward the aperture.
+  if(p.mission.lairChart>=2)return lairMark('Keel clearance',[-2150,-3400,1800]);
+  return expeditionShip('kade');
+ }
  if(phase==='climb')return expeditionMark('Climb clear of the rim',s.climb);
  if(phase==='lip')return lairMark('Northern vent · approach light',[0,382,-12]);
  if(phase==='throat')return lairMark('Northern vent · inner lip',[0,127,10]);
@@ -513,15 +518,70 @@ function lairObjective(){
  if(phase==='clear')return lairMark('Clear of the lair',[0,390,20]);
  return cellPortal();
 }
+function lairHelmControl(){
+ const s=p.mission?.expeditionState,r=s?.plasmaWatch;
+ if(!s||!step()?.lair||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
+ const action=(key,id)=>'lairhelm:'+key+'/'+s.leg+'/'+s.phase+'/'+id;
+ const e=obj();
+ if(s.colonyRescue){
+  if(!e||e.dead)return;
+  const port=e===laneRoutePort('Toledo'),landing=port&&s.phase==='berth';
+  if(port?s.phase!=='homeward'&&!landing:e.colonyWatch==null||e.cloak>=.15||e.fuseAt!=null)return;
+  if(flight.auto===e.id&&(!landing||flight.autoMode==='dock'))return;
+  if(target()!==e)return {label:'Select '+DisplayNames.text(e.name),action:action('KeyN',e.id)};
+  if(!port&&dist(e.pos,flight.pos)<=gun().range)return;
+  const label=landing?'Request landing':port?'Approach Juniper Beacon':'Pursue fighter';
+  return {label,action:action(landing?'F3':'F2',e.id)};
+ }
+ if(!r||r.lock||!inLairPocket())return;
+ if(s.phase==='approach'&&r.contactAt!=null){
+  // The survey bearing vanishes before Kade can mark the live generators.
+  const threat=nearestCombatTarget();
+  if(threat&&(!target()||target().dead||!isHostile(target())))return {label:'Target attacker',action:action('KeyR',threat.id)};
+  return;
+ }
+ if(!e||e.dead||e.tractor)return;
+ const routes={keel:'Clear the lower lock',approach:'Fly to survey fix',feeds:'Approach generator',climb:'Climb clear',lip:'Reach north vent',passage:'Enter chamber',core:'Approach cell',coreExit:'Leave chamber',open:'Reach passage'};
+ let label=routes[s.phase],key='F2';
+ if(!label)return;
+ if(s.phase==='open'&&r.dockOrder){key='F3';label='Dock with passage'}
+ if(s.phase==='core'&&inTractorRange(e)&&clearCoreTowSight(e,tractorOrigin())){key='KeyB';label='Tractor power cell'}
+ if(target()!==e){key='KeyN';label='Select '+DisplayNames.text(e.name)}
+ else if(key==='F2'&&(flight.auto===e.id||e.lairFeed&&dist(e.pos,flight.pos)<=gun().range))return;
+ else if(key==='F3'&&flight.autoMode==='dock')return;
+ return {label,action:action(key,e.id)};
+}
 function lairOrders(){
  const s=lairState(),text={approach:'Fly to the survey bearing in the cloud.',feeds:'Destroy the three shield generators.',climb:'Climb clear of the outer rim.',lip:'Fly over the open northern vent.',throat:'Descend through the vent.',core:'Tractor the cell from its collar.',rise:'Climb back through the throat.',clear:'Clear the lip before turning for the hole.',open:'Reach the folding passage.',jam:'Stay with the flight. The carrier channel is jammed.',fight:'Hold off the Choir pursuit.',relief:'Clear the pursuit with von Kessel’s flight.',berth:'Land at Juniper Beacon with the cell.'};
- if(s.colonyRescue){text.fight='Engage the fighters around the recovery aperture.';text.relief='Assist von Kessel against the Choir.';text.homeward='Escort the recovery flight to Juniper Beacon.'}
+ if(s.colonyRescue){
+  text.start='Stay with Kade. Check the aperture behind you.';
+  text.fight='Fight off the Choir at the recovery aperture.';
+  text.relief='Help von Kessel clear the remaining fighters.';
+  text.homeward='Use Go To for Juniper Beacon. Approach the landing ring.';
+ }
  text.keel='Cover the flight beneath the lair.';if(s.plasmaWatch?.dockOrder)text.open='Dock with the folding passage.';
  text.passage='Follow the passage to the cell chamber.';text.coreExit='Fly to the lower airlock with the cell.';
  const countdown=apertureTime(s);
- if(p.mission.lairChart>=2&&s.leg==='cellRaid'&&(s.phase==='start'||s.phase==='approach'&&s.plasmaWatch.contactAt!=null))return ['',countdown];
+ if(p.mission.lairChart>=2&&s.leg==='cellRaid'){
+  const r=s.plasmaWatch;
+  if(r.lock)return [r.lock.exit?'Hold for the lower airlock.':'Hold for the vent to open.',countdown];
+  if(s.phase==='start')return ['Stay near Night Ferry. Wait for Orrel’s survey fix.',countdown];
+  if(s.phase==='approach'&&r.contactAt!=null)return ['Evade fire while Kade marks the generators.',countdown];
+  text.approach='Use Go To on the survey fix. Watch for fighters.';
+  if(s.phase==='feeds'){
+   const left=lairFoes('feed').length;
+   text.feeds=left?'Strafe and fire at the marked generator. '+left+' of 3 live.':'Generators down. Clear the rim.';
+  }
+  if(s.phase==='core'){
+   const cell=lairObjective();
+   text.core=cell?.tractor?'Keep the beam clear until the cell locks in.':
+    cell&&inTractorRange(cell)&&clearCoreTowSight(cell,tractorOrigin())?'Tractor the power cell into the cradle.':'Approach the cell with a clear line of sight.';
+  }
+  if(s.phase==='keel')text.keel='Clear the lower lock. Ward will call the turn.';
+  if(s.phase==='open'&&!r.dockOrder)text.open='Use Go To until the passage clears you to dock.';
+ }
  const time=s.leg==='cellRaid'&&(s.phase!=='start'||s.plasmaWatch)?countdown+' · ':'';
- return [text[s.phase]||step().text,time+(lairObjective()?.name||'')];
+ return [text[s.phase]||step().text,time+DisplayNames.text(lairObjective()?.name||'')];
 }
 function recoverLairCell(e){
  const s=lairState();if(s.phase!=='core'||e.dead||p.mission.cellTaken)return;
