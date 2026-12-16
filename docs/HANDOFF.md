@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · The open offer
+
+**Review here first.** 517b348c, [27 review starts](BROWSER-QA.md#opening-first-orders-and-service-door), port 8942 carrier-636 revision 5a5b865dff5c5eec. Start with nightdesk. The occupied table connects the survivor’s tip about admissions to the bartender’s introduction. Ask about Lonner or work. The hospital request stays in the log and the log only assigns the ship after acceptance. Try openoffer after Come back later and check the handoff to Ward. Both deferred paths passed on cold reload in 87 focused checks. All 27 pilots reloaded in the script harness. Verified launcher, index, game bundle and listening page over HTTP. The preceding merged Beckford and radio build passed 362 checks including the final Isar call.
+
+**Next.** Continue the [audit](CAMPAIGN-CONTINUITY.md) at Lantern Anchor while retaining the opening for a first-time playtest. Check the two local voice jobs described below for candidate files. Restored pilots and transcripts cannot establish visual fidelity, pacing or inflection. Keep the service door art review scoped to Senet until Jeremy signs off. Verify Pages and keep unrelated local files out of release commits.
+
 ## December 15 · Beckford clearance and the Isar voices
 
 **Current review.** 7d97c7db covers the Cresset dust fixes, queued intake, Van Esch and the optional infirmary and bench, the survey gate and the landing timer at Lantern Anchor. See [26 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) on port 8942, carrier-634 revision 20d03378fc4768b7. Start with nightdesk, isararrival, beckfordlab or stonebench. All 26 restore through the game. The launcher, listening page and five new MP3s matched over HTTP. 362 focused checks passed before adding the final cruiser clip. Chrome terminated at launch and the computer preview host was unavailable. The checks use the game scripts without rendering. Check UI, pacing, speech emphasis and phone layout separately.

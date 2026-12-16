@@ -128,3 +128,24 @@ test('the controller speaks clearance under the local port’s name',()=>{
   assert.ok(run("VoiceBank.clips[VoiceBank.key(radio.line,'Lane control')]"));
  }
 });
+
+for(const choice of ['lonner','ship'])test('the offer stays open after leaving Equipment and the log remembers the hospital · '+choice,()=>{
+ const storage=new Map(),run=open(storage);
+ skip(run);
+ assert.match(screen(run),/last table.*admissions door/);
+ run("doAction('hearth:skip');doAction('hearth:"+choice+"')");
+ if(choice==='lonner')assert.match(screen(run),/hospital calls/);
+ run("doAction('dock:outfit');doAction('hearth:skip')");
+ assert.match(run('hearthBrief()'),/Ask to see the assignment/);
+ assert.doesNotMatch(run('hearthBrief()'),/Accept/);
+ run("doAction('hearth:next');doAction('dock:bar')");
+ const cold=open(storage);
+ assert.match(screen(cold),/escort job is still open/);
+ cold("doAction('pause');doAction('log')");
+ assert.match(screen(cold),/No ship assigned/);
+ assert.match(screen(cold),/Dr Ilyan.*cargo/);
+ cold("stationPage('outfit');doAction('hearth:accept');doAction('pause');doAction('log')");
+ assert.match(screen(cold),/Pilot record\s+Waylark/);
+ assert.match(screen(cold),/Dr Ilyan/);
+ assert.doesNotMatch(screen(cold),/No ship assigned/);
+});
