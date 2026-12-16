@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--speaker', action='append', help='Repeat for each canonical character to audition')
     parser.add_argument('--direction', help='Override performance direction for the selected character')
     parser.add_argument('--seed', type=int, help='Explicit seed for repeatable alternate casting')
+    parser.add_argument('--cpu', action='store_true', help='Use MLX CPU when the Metal compiler is unavailable')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
     if args.direction and len(args.speaker or []) != 1:
@@ -36,6 +37,8 @@ def main():
     if args.dry_run:
         print(json.dumps(records, indent=2)); return
     import mlx.core as mx
+    if args.cpu:
+        mx.set_default_device(mx.cpu)
     import numpy as np
     import soundfile as sf
     from mlx_audio.tts.utils import load_model

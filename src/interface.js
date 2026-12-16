@@ -153,7 +153,7 @@ function assignmentText(){
  }
  if(st?.kind==='meet'&&p.system===p.mission.system)return wardBrief();
  if(st?.patrol&&p.system===p.mission.system)return st.text+' '+patrolHint(st);
- if(st?.kind==='incident'&&p.system===p.mission.system&&!p.port)return st.text+' '+isarHint();
+ if(st?.kind==='incident'&&p.system===p.mission.system&&!p.port)return isarBrief(st);
  if(st?.convoy&&st.kind!=='kill'&&p.mission.convoy&&!p.port)return st.text+' '+foundryHint();
  return st?.text;
 }

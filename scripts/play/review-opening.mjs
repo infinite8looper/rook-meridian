@@ -38,6 +38,15 @@ try{
  await capture(run,'askkade','Hearth · Ask Kade','Choose either question. Listen through Kade’s answer and watch the harbour.',"p.recruitment.barPlace==='booth'&&!p.hearthConcern");
  run("doAction('hearth:lonner');doAction('dock:outfit');doAction('hearth:skip');doAction('hearth:next');doAction('hearth:accept')");
  await capture(run,'wardlaunch','Waylark · First launch','Launch. Use Objective, Go To and Formation. Check the radio recordings after the briefing.',"p.port==='Manhattan'&&step().kind==='meet'");
+ // Fly a separate copy of the accepted job so its radio and formation
+ // can be reviewed again without touching the payment rehearsal.
+ const arrival=rehearsal();
+ arrival(`localStorage.setItem(slotKey('classic'),JSON.stringify(${run("JSON.stringify(p)")}));
+  doAction('slot:classic');doAction('launch');finishApproach();missionTarget();pilotCommand('goto');
+  for(let i=0;i<800&&!p.mission.meeting?.met;i++)updateFlight(.05);
+  pilotCommand('wing');
+  for(let i=0;i<650&&p.mission.meeting?.elapsed<26;i++)updateFlight(.05)`);
+ await capture(arrival,'isararrival','Waystation Nine · Diplomatic traffic','Resume and listen to Ward. Follow the arrival and check why the freighters must wait. Open the pilot log after the attack.',"step()?.kind==='meet'&&p.mission.meeting?.elapsed>=26&&p.mission.meeting.elapsed<27",['pause']);
  // Seed the first payout via dockAt so the payment and reply gate are real.
  run("launch();finishApproach();p.mission.step=currentDef().steps.findIndex(s=>s.landingBrief);buildStage(false);dockAt(obj())");
  await capture(run,'freightpay','Foundry · Freight money','Try launching, answer Ward, check the payment and launch again.',"wardOnPad()&&!p.wardReply");
