@@ -350,8 +350,19 @@ function quillBrief(st){
  if(st.quillRoom==='pub')return universityBrief();
  if(st.quillRoom==='dig')return goldenBrief();
  if(st.quillRoom==='darkroom')return wickBrief();
+ if(st.quillRoom==='shop'||st.expedition==='homeward')return quillHomeBrief(st);
  if(st.expedition==='breakout'&&p.port==='Wick Sound Survey Station'&&p.mission.wickPrint)
   return 'You have Senet’s print. The crew are aboard the Dapple Mare. Launch to meet Kade at the outer hatch.';
+ if(!p.port&&(st.expedition==='breakout'||st.expedition==='defectors')){
+  const s=expeditionState();
+  if(s.wickAssault||s.wickReturn){
+   const reason=s.wickAssault?'Senet has the crew. You have the field print. ':
+    s.wickReturn.heard.includes('vollWitness')?'Senet recognized the pilot who tried to stop the attack at Wick Sound. ':
+    s.wickReturn.heard.includes('wickRegroup')?'All eight made it out. Kade wants to take Senet to Tobin’s shop in Greyhaven. ':
+    s.wickReturn.heard.includes('wickAcross')?'All eight made it through the survey hole. ':'';
+   return reason+expeditionOrders().join(' ');
+  }
+ }
  if(st.expedition==='ice'){
   if(p.port)return 'Launch with Senet’s freighter and Kade.';
   return (p.senetPanels==='aboard'?'You carry the panels. Senet has the crew. ':'')+expeditionOrders().join(' ');
@@ -1405,6 +1416,7 @@ function quillRouteGuide(s,e){
  if(!s)return e?.wick||step()?.quillRoom==='darkroom'?
   navigate('Dock at Wick Sound for the darkroom.','Dock at Wick Sound'):
   navigate('Land at Golden Anchor.','Dock at Golden Anchor');
+ if(s.wickAssault||s.wickReturn)return wickRouteGuide(s,e,note,navigate);
  if(s.leg==='ice'){
   const run=s.escapeCollar;
   if(run&&!run.route)return run.attack?
@@ -1452,11 +1464,16 @@ function quillRouteGuide(s,e){
  const count=expeditionHostiles().length;
  return count?note('Clear the landing ring · '+count+' left','Objective (N) selects a hostile contact.'):note('Hold above Golden Anchor.','Wait for Kade’s report.');
 }
+function guidedExpedition(s){
+ return s.leg==='yards'||s.leg==='field'||s.leg==='ice'||s.wickAssault||s.wickReturn;
+}
 function quillFlightGuide(){
  const st=step();
  if(!st||p.port||p.system!==p.mission.system||p.slot!=='classic'||p.mission.index!==4||p.mission.source!=='story')return;
  if(st.quillRoom==='dig'||st.quillRoom==='darkroom')return quillRouteGuide(null,laneRoutePort(st.targetName));
- if(st.expedition==='yards'||st.expedition==='field'||st.expedition==='ice')return quillRouteGuide(expeditionState(),expeditionObjective());
+ if(!st.expedition)return;
+ const s=p.mission.expeditionState;
+ if(s&&s.leg===st.expedition&&guidedExpedition(s))return quillRouteGuide(s,expeditionObjective());
 }
 function quillHelm(key){
  if(mode!=='flight'||quillFlightGuide()?.control?.action!=='quillhelm:'+key)return;
@@ -1472,13 +1489,9 @@ function expeditionOrders(){
  if(step()?.yard)return yardOrders();
  if(step()?.krell)return krellOrders();
  const s=expeditionState(),e=expeditionObjective();
- if(s.leg==='yards'||s.leg==='field'||s.leg==='ice'){
+ if(guidedExpedition(s)){
   const guide=quillRouteGuide(s,e);return [guide.title,guide.hint];
  }
- if(s.wickAssault&&s.phase==='clear')return ['Check the Dapple Mare for damage.','Listen for Senet’s route out of the cloud.'];
- if(s.wickAssault?.calls&&s.phase==='hole'&&!s.wickAssault.open)return ['Follow Kade to the survey hole.','Stay on her wing until she clears you to go through.'];
- if(s.wickReturn&&s.phase==='start'&&!s.wickReturn.route)return ['Rendezvous with the survey crew.','Stand by for the first Amber Crossing relay.'];
- if(s.wickReturn&&s.phase==='decloak')return ['Hold position near the relay.','Two drive wakes off the starboard side.'];
  if(s.leg==='breakout')return [s.phase==='hole'?'Take the survey hole back to Scholar’s Reach.':'Protect Senet and clear the station attack.',s.phase==='hole'?'Couple to the marked jump hole.':expeditionHostiles().length+' hostile contacts'];
  if(s.leg==='defectors')return [({start:'Head for the Amber Crossing lane.',hail:'Listen to the two Directorate pilots.',guide:'Follow Voll to the Greyhaven hole.',intercept:'Hold with Senet while Voll approaches the Margravine.',attack:'Cover the cloaked torpedo run.',battle:'Eliminate the battleship’s escorts.',hole:'Jump to Greyhaven with Senet.'})[s.phase],e?.name||'Stay with the freighter.'];
  if(s.homeFlight){

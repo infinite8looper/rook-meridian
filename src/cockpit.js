@@ -1565,10 +1565,15 @@ function prepareProjectorLabels(w,h,sw,sh){
  projectorCaptions??=document.createElement('canvas');
  projectorCaptions.width=sw;projectorCaptions.height=sh;
  const ink=windshieldInk(w,h),back=projectorCaptions.getContext('2d');
- drawFlightInstruments(w,h,ink);
- back.save();back.scale(sw/w,sh/h);
- exposeWindshield(w,h,null,.5,back);
- back.restore();back.clearRect(0,0,sw,sh);
+ back.save();
+ try{
+  drawFlightInstruments(w,h,ink);
+  back.scale(sw/w,sh/h);
+  exposeWindshield(w,h,null,.5,back);
+ }finally{
+  back.restore();back.clearRect(0,0,sw,sh);
+  clearWindshieldBuffer();
+ }
 }
 function drawCockpitProjector(w,h,frame,layout=false){
  const boot=projectorIgnition();

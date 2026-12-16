@@ -234,6 +234,29 @@ try{
  await capture(wick,'wickprint','Wick Sound · The field print','Check the print against Kez’s stone and ticket. What was in the box? Who has the photograph when the alarm sounds?', "p.mission.wickVisit&&assignmentText().includes('light table')");
  wick("for(const a of ['print','next','next','next','window','next','next'])expeditionRoomAction(a)");
  await capture(wick,'wickwindow','Wick Sound · The receiver','Use the receiver. Check what changed outside the station and who is carrying the print.', "assignmentText().includes('perimeter receiver')");
+ wick("for(const a of ['receive','next','deck'])expeditionRoomAction(a)");
+ await capture(wick,'wickexit','Wick Sound · The open channel','Launch. Listen for a voice on the station perimeter. Who was she protecting?', "lastPortTab==='wickDeck'&&p.mission.wickPrint&&expeditionHostiles().length===7");
+ // Follow the actual calls, formation, crossing and approach. Only the
+ // seven combat outcomes at the station are supplied for these pilots.
+ wick(`Math.random=seeded('wick return');launch();finishApproach();
+  const followCrew=until=>{
+   for(let i=0;i<4800&&mode==='flight';i++){
+    const s=expeditionState();
+    if(until(s))return;
+    if(p.wickDestroyed&&s.leg==='breakout'&&s.phase==='start')
+     for(const e of expeditionHostiles())hurt(e,1e6,1e6,'pulse',false);
+    if(i%10===0){
+     const order=quillFlightGuide()?.control;
+     if(order)doAction(order.action);
+    }
+    updateFlight(.05);
+   }
+   throw Error('Could not reach the next Wick Sound call');
+  };
+  followCrew(s=>s.wickAssault?.open&&!s.wickAssault.released)`);
+ await capture(wick,'surveyhole','Wick Sound · The survey hole','Wait for Kade’s call. When should you take the lead? Use Orders to get through and approach the relay.', "assignmentText().includes('Hold at the survey hole')");
+ wick("followCrew(s=>s.phase==='hail'&&s.wickReturn?.heard.includes('defect'))");
+ await capture(wick,'vollhail','Amber Crossing · A familiar voice','Hear both pilots out. Check the radio recordings after Senet speaks. What makes Kade trust them?', "expeditionState().phase==='hail'&&assignmentText().includes('refused an order')");
  const door=rehearsal();
  door(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,greyhavenSurvey:true,senetPanels:'aboard'});
    p.mission={source:'story',index:4,quillRevision:1,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),
@@ -241,6 +264,13 @@ try{
    spawnLocal();showExpeditionRoom();
    for(let i=0;i<tobinHomeLines.indexOf('shopClear');i++){updateTobinHome(3);expeditionRoomAction('next')}`);
  await capture(door,'senetdoor','Greyhaven · Senet at the service door','Compare the collar and silhouette to the painting. Check her turn and hand placement.',"lastPortTab==='expedition'&&p.mission.shopVisit.key==='shopClear'");
+ door(`p.docketCustody='tally';
+  recordObservation('artifact',blueDocket.id,blueDocket.name,'At the university table with Voss');
+  for(let i=0;i<18&&p.mission.shopVisit.key!=='shopRack';i++)expeditionRoomAction('next')`);
+ await capture(door,'tobinreceipt','Greyhaven · The panel receipt','Read the tally. Who takes custody of the panels? Check the log after signing.', "p.mission.shopVisit.key==='shopRack'&&assignmentText().includes('GA 4716')");
+ door(`expeditionRoomAction('receipt');
+  for(let i=0;i<24&&p.mission?.shopVisit;i++)expeditionRoomAction('next')`);
+ await capture(door,'payingflight','Greyhaven · Eight breakfasts','Senet has the rack. Compare the next task in the log and on the Concourse. Try a contract at Dispatch.', "p.chapter===5&&p.senetPanels==='delivered'&&independentBrief().includes('rank 11')");
  await reviewStarts(site,starts);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{

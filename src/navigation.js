@@ -797,6 +797,7 @@ function stationTransition(kind,port,done,selectedBay=false){if(!port||flight.se
 }
 function startLaunchSeat(elapsed){
  delete flight.launchFeed;
+ clearWindshieldBuffer();
  Object.assign(flight,{view:'cockpit',rearLook:false,consoleLean:0,cam:null,projectorLaunchAt:simTime-elapsed});
  overlay.style.opacity=ui.style.opacity='';
  if(projectorLayer)projectorLayer.style.opacity='';

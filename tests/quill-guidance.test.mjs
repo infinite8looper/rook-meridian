@@ -133,3 +133,73 @@ test('the ice escape and darkroom keep the print, ticket and crew straight throu
  assert.match(run("brief()"),/You have Senet’s print.*Launch/);
  assert.ok(run("p.log.some(t=>t.includes('I took Senet’s field print'))&&lastPortTab==='wickDeck'"));
 });
+
+test('Orders waits for Kade, identifies Voll from testimony and leads the freighter through both crossings',()=>{
+ const run=interview();
+ run(`Math.random=seeded('wick return');p=newPilot('classic');
+ Object.assign(p,{system:'Omega-3',chapter:4,rank:9,senetPanels:'aboard',port:'Wick Sound Survey Station',riftSurvey:1,greyhavenSurvey:1,docketCustody:'tally'});
+ p.mission={source:'story',index:4,step:ClassicStory[4].steps.findIndex(st=>st.expedition==='breakout'),n:0,system:p.system,quillRevision:1,wickPrint:true};
+ spawnLocal();launch();finishApproach();
+ const taps=[],reports=new Set();
+ let early=false,spoiler=false;
+ for(let i=0;i<580&&mode==='flight'&&expeditionLeg()!=='homeward';i++){
+  const s=expeditionState(),tap=helmButton(),report=brief();
+  reports.add(report);
+  if(s.wickReturn&&!s.wickReturn.heard.includes('vollWitness')&&report.includes('Senet recognized'))spoiler=true;
+  if(!tap.hidden){
+   if(s.wickAssault&&!s.wickAssault.heard.includes('wickFirst')&&tap.textContent==='Dock with survey hole')early=true;
+   taps.push(tap.textContent);doAction(tap.dataset.action);
+  }
+  for(let j=0;j<20&&mode==='flight';j++){
+   // Supply combat losses after the station breaks up and during the
+   // second wave. Leave both flight paths and the recorded calls intact.
+   if(p.wickDestroyed&&s.leg==='breakout'&&s.phase==='start'||s.leg==='defectors'&&s.phase==='battle')
+    for(const foe of expeditionHostiles())hurt(foe,1e6,1e6,'pulse',false);
+   updateFlight(.05);
+  }
+ }`);
+ assert.ok(run('!early&&!spoiler'));
+ assert.equal(run("taps.filter(t=>t!=='Select objective').join('|')"),'Dock with survey hole|Go To relay|Go To passage|Dock with passage');
+ for(const text of ['Hold at the survey hole','Two pilots say','Senet recognized','Wait for Voll’s pass'])
+  assert.ok(run("[...reports].some(t=>t.includes('"+text+"'))"),text);
+ assert.equal(run('expeditionLeg()'),'homeward');
+ assert.ok(run("p.system==='Leeds'&&p.senetPanels==='aboard'&&!!wickRecordings()"));
+ run(`const homeTaps=[];
+ for(let i=0;i<220&&mode==='flight';i++){
+  const tap=helmButton();
+  if(!tap.hidden){homeTaps.push(tap.textContent);doAction(tap.dataset.action)}
+  for(let j=0;j<20&&mode==='flight';j++)updateFlight(.05);
+ }
+ if(mode==='approach')finishApproach();`);
+ assert.match(run("homeTaps.join('|')"),/Dock with relay.*Dock at Greyhaven/);
+ assert.match(run("brief()"),/Concourse.*Visit Tobin’s equipment shop/);
+ run(`recordObservation('artifact',blueDocket.id,blueDocket.name,'At the university');
+ doAction('dock:expedition');
+ for(let i=0;i<20&&p.mission.shopVisit.key!=='shopRack';i++)expeditionRoomAction('next')`);
+ assert.match(run("brief()"),/GA 4716.*Sign the panels/);
+ run("expeditionRoomAction('copy');resume()");
+ assert.match(run("brief()"),/Back to the rack/);
+ run("expeditionRoomAction('receipt');resume()");
+ assert.match(run("brief()"),/signed for both/);
+ run("for(let i=0;i<20&&p.mission.shopVisit.key!=='shopLast';i++)expeditionRoomAction('next')");
+ assert.match(run("brief()"),/Return to the concourse.*paying work/);
+ run("expeditionRoomAction('next')");
+ assert.ok(run("p.chapter===5&&p.senetSheltered&&p.senetPanels==='delivered'"));
+});
+
+test('paying work after the receipt leads to the Wager dispatch and distinguishes a postponed meeting',()=>{
+ const run=interview();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:5,senetSheltered:true,senetPanels:'delivered',system:'Leeds',port:'Leeds'});
+ spawnLocal();beginStoryInterval();stationPage('concourse')`);
+ assert.match(run("independentBrief()"),/16,000 cr.*rank 11.*tracing Quill/);
+ run("p.credits+=7500;pilotRank();resume()");
+ assert.match(run("independentBrief()"),/8,500 cr/);
+ run("p.credits+=8500;pilotRank();stationPage('concourse')");
+ assert.match(run("independentBrief()"),/Dispatch.*Plot a course to the Wager/);
+ run("launch();finishApproach();updateWagerCall(10)");
+ assert.match(run("independentBrief()"),/Wait for the call/);
+ run("updateWagerCall(3);radio.time=0;updateWagerCall(.01)");
+ assert.match(run("independentBrief()"),/Objective .*Dock/);
+ run("p.system='Dublin';p.port='Battleship Wager';p.hollisBookmark=0");
+ assert.match(run("independentBrief()"),/Return to Hollis.*Visit the lounge bar/);
+});

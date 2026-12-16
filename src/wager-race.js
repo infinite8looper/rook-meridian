@@ -107,6 +107,26 @@ function wagerSay(key){const [speaker,line]=wagerTalk[key];say(line,speaker,1)}
 function atWager(){return p.slot==='classic'&&p.chapter===5&&p.system==='Dublin'&&p.port==='Battleship Wager'}
 function wagerRoom(){return atWager()&&step()?.wagerRoom}
 function canMeetHollis(){return atWager()&&!p.mission&&!waitingForHollis()}
+function wagerIntervalOrders(){
+ if(p?.slot!=='classic'||p.chapter!==5||p.mission||!p.senetSheltered)return null;
+ const work=currentStoryWork();
+ if(!work?.earned){
+  const left=(work?.target??rankThresholds[10])-pilotWorth();
+  if(left>0&&(work?.target!=null||p.rank<11))return ['Earn '+num(left)+' cr more in net worth for rank 11.',
+   'Kade is tracing Quill’s pilot. Take work at Dispatch, trade or sell salvage.'];
+ }
+ const title=p.hollisBookmark!=null?'Return to Hollis at the Wager.':'Find Quill’s pilot on the Battleship Wager.';
+ if(atWager())return [title,'Concourse → Visit the lounge bar'];
+ if(p.port)return [title,p.wagerCourse?'Launch to follow Kade’s course.':'Dispatch → Plot a course to the Wager'];
+ if(p.wagerDispatch?.fromPort)return ['Incoming dispatch from Kade.','Wait for the call to finish before docking.'];
+ if(!p.wagerCourse)return ['Listen for Kade’s dispatch.','Her route will appear on your chart.'];
+ if(transit?.lane)return [title,'Stay coupled until the exit relay.'];
+ if(routeEnd&&routeEnd!=='Dublin')return [title,'Dock and open Dispatch to plot the course again.'];
+ const goal=obj();
+ if(!goal)return [title,'Dock and open Dispatch to restore the route.'];
+ if(flight.autoMode==='dock'&&flight.auto===goal.id)return [title,'Docking autopilot engaged.'];
+ return [title,'Objective (N) → Dock (F3) at '+(goal.kind==='lane'?'the marked relay':goal.name==='Battleship Wager'?'the Wager':'the marked crossing')];
+}
 function plotWagerCourse(){
  const path=dispatchItinerary(p.system,'Dublin');
  if(!path.length){notify('No charted route to Greenwater');return}
