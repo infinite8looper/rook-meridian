@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · The traffic desk
+
+**Review** [Hearth and the painting](http://127.0.0.1:8942/carrier-811/review-hearth.html?start=askkade) · [Lab lamp](http://127.0.0.1:8942/carrier-811/review-ashby.html?start=stoneglass) · [Break formation](http://127.0.0.1:8942/carrier-811/review-ashby.html?start=turnaway) · [Escape](http://127.0.0.1:8942/carrier-811/review-ashby.html?start=surveyexit) · [Warrant flight](http://127.0.0.1:8942/carrier-811/review-ashby.html?start=writfight) · [Ask about Ada](http://127.0.0.1:8942/carrier-811/review-ashby.html?start=adawire). HTTP bundle e21e9f33bef2deaf, 388 pilot restores and two Hearth starts. 147 focused tests passed. Firefox verified the new placement, wrist slope and traffic desk choices. See SCENE-DETAIL for remaining prop and character problems. Jeremy wants much higher quality across all objects. Keep art trials in this room until he reviews it.
+
+**Continue** from /tmp/rook-lantern742.json or [the concourse](http://127.0.0.1:8942/carrier-811/review-ashby.html?start=wireaway). Same paid pilot, 34,869 cr, hull repaired, supplies depleted. Restock using the station, fly the defence, check whether the hoist wire actually delivers Ada’s reply and enter Greyhaven. Also try the sealed slip from /tmp/rook-askada742.json. Review the damaged gallery and lost cutter variations. See CAMPAIGN-CONTINUITY for steps, choices and reloads. Keep unrelated files intact. Check the Pages runs independently of the Git branches.
+
 ## December 16 · Ada’s night launch
 
 **Review** [Hearth booth and painting](http://127.0.0.1:8942/carrier-805/review-hearth.html?start=askkade) · [Kez](http://127.0.0.1:8942/carrier-805/review-ashby.html?start=kez) · [Kade’s diversion](http://127.0.0.1:8942/carrier-805/review-ashby.html?start=diversion) · [Three taps](http://127.0.0.1:8942/carrier-805/review-ashby.html?start=taps) · [Infirmary](http://127.0.0.1:8942/carrier-805/review-ashby.html?start=tug) · [Back to the lab](http://127.0.0.1:8942/carrier-805/review-ashby.html?start=tugaway). Verified HTTP bundle d8762082a61fe22d, 375 pilot restores plus two Hearth starts. See SCENE-DETAIL for the open review of human and prop quality. Keep art trials at Hearth until Jeremy has reviewed the direction. Gameplay can proceed.
