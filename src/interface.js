@@ -135,6 +135,9 @@ function assignmentText(){
   if(st.fieldHandoff&&p.mission.fieldSurvey)return 'Dock at '+DisplayNames.text(st.targetName)+' (N → F3). '+surveyDeliveryBrief();
   if(st.kind==='bounty')return bountyOrders().join(' ');
  }
+ if(st?.willardMeeting||st?.kind==='witness'){
+  const travel=copperTravelTarget();if(travel)return copperTravelOrders(travel).join(' ');
+ }
  if(st?.willardMeeting)return willardMeetingBrief(st);
  if(st?.kind==='witness'){
   if(p.port||p.system!==p.mission.system)return 'The bartender sent you to Copper Reach. '+(p.port?'Launch and follow the marked route.':'Objective (N) → Dock (F3) at the Sunward gate.');
@@ -919,6 +922,13 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(control.key==='route')plotLocalCourse(obj(),true);
   else if(control.key==='radio')startMission('story',p.chapter);
   else if(control.key==='port')focusId=control.id;
+  else keyFlight(control.key,{});
+  return;
+ }
+ if(a==='copperhelm'){
+  const control=copperHelmControl();
+  if(control?.action!==action)return;
+  if(control.key==='course')plotLocalCourse(obj());
   else keyFlight(control.key,{});
   return;
  }

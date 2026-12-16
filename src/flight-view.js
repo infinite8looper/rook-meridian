@@ -761,7 +761,9 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if((!p.mission||p.slot==='register'&&p.mission.source==='story')&&flight.localCourse){const destination=getE(flight.localCourse.destination);text='Best path · '+(destination?.name||'Destination');hint=(flight.localCourse.itinerary.length?'Following trade lanes':'Final approach')+' · Esc cancels the course';}
  if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
  if(st?.kind==='witness'&&!off)[text,hint]=witnessOrders();
+ const copperTarget=(st?.kind==='witness'||st?.willardMeeting)&&copperTravelTarget();
  if(st?.kind==='witness'&&off&&p.system==='New York')hint='Copper Reach rendezvous · Objective (N) → Dock (F3) at the Sunward gate';
+ if(copperTarget)[text,hint]=copperTravelOrders(copperTarget);
  if(['returnPatrol','cruiserRun'].includes(st?.kind)&&!off)[text,hint]=returnOrders();
  if(st?.bellFlight&&!off)[text,hint]=bellOrders();
  if(st?.bellRoom==='mine'&&!off)[text,hint]=bellLandingOrders();
@@ -811,6 +813,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const control=escort?.control||
   (p.slot==='register'&&valeHelmControl(dispatch))||
   (!off&&p.mission?.index===1&&ashbyHelmControl())||
+  (copperTarget&&copperHelmControl())||
   (!p.mission&&p.willardCourse&&kadeReturnControl())||
   (!p.mission&&p.yardCourse&&text===hasumiIntervalOrders()?.[0]&&slateHelmControl())||
   (!off&&st?.kind==='wagerRace'&&wagerControl())||

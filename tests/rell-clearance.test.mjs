@@ -73,6 +73,35 @@ test('Orders follow Milo’s live link, preserve the decision and point to the c
  assert.match(run('assignmentText()'),/terraformers’ canteen.*flight record/);
 });
 
+test('a lost lighter releases its formation immediately, even across a reload',()=>{
+ const run=crossing();
+ run("waitFor(6);near(150);tend('keep');waitFor(7)");
+ assert.match(run('assignmentText()'),/orders to fire/);
+ run('const lost=lighter();lost.dead=true;witnessLoss(lost,false)');
+ assert.ok(run("!flight.auto&&!flight.autoMode&&!link().wing"));
+ assert.match(run('assignmentText()'),/lighter is gone.*Private permit copy/);
+ run('reload()');
+ assert.ok(run("!flight.auto&&!flight.autoMode&&!copperHelmControl()"));
+ assert.doesNotMatch(run('assignmentText()'),/Follow Milo/);
+});
+
+test('Copper Reach travel controls hand off to the receiver and return for the landing ring',()=>{
+ const run=crossing();
+ assert.ok(run('!copperHelmControl()'));
+ run("waitFor(6);near(120);tend('file');finish();const plot=copperHelmControl()");
+ assert.equal(run('plot.label'),'Plot course to Copper Reach');
+ run('doAction(plot.action);const course=flight.localCourse;doAction(plot.action)');
+ assert.ok(run('course&&course===flight.localCourse&&course.destination===obj().id&&!copperHelmControl()'));
+ assert.match(run('assignmentText()'),/trade lanes/);
+ run(`manualFlight(false);
+   flight.pos=V.add(navigationPoint(obj()),[0,1600,0]);focusId=null;doAction(plot.action);`);
+ assert.ok(run("!flight.localCourse&&copperHelmControl().key==='KeyN'"));
+ run('doAction(copperHelmControl().action)');
+ assert.equal(run('copperHelmControl().label'),'Dock at Copper Reach');
+ run('doAction(copperHelmControl().action)');
+ assert.ok(run("flight.auto===obj().id&&flight.autoMode==='dock'&&!copperHelmControl()"));
+});
+
 test('the clearance clock survives restoring the lighter during Milo’s plea and the final open channel',()=>{
  const run=crossing();
  run(`waitFor(6);near(120);
@@ -116,6 +145,11 @@ for(const result of ['private','late'])test('the patrol proceeds without a timel
  assert.ok(run('link().seal&&!link().filed'));
  run('finish()');
  assert.ok(run("p.sunwardWitness==='silence'&&!p.rellReceipt&&step().willardMeeting==='moon'"));
+ assert.ok(run("!flight.auto&&!flight.autoMode&&copperHelmControl()?.key==='course'"));
+ assert.equal(run('!!p.rellCopy'),result==='private');
+ run("dockAt(obj());stationPage('bar');doAction('warning:open');doAction('warning:next');doAction('warning:next')");
+ assert.ok(run("ui.innerHTML.includes('Sign the account')"));
+ assert.equal(run("ui.innerHTML.includes('Permit '+p.rellCopy+' stays on your ship')"),result==='private');
 });
 
 for(const sign of [true,false])test('the personal receiver keeps the pilot’s '+(sign?'signed':'private')+' account across a declined roster',()=>{
