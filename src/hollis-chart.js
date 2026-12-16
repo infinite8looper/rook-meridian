@@ -70,7 +70,8 @@ function showHollisPayout(speaker,key){
   camera.appendChild(ink);fitHollisChart();
  }
  ui.className='hearth-meeting golden-visit hollis-payout';
- const place='<header class="hearth-top"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>Landing deck</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>';
+ const task=chart?'Read the four fixes to choose an approach. Copy the route before leaving.':last?wagerBrief(step()):'';
+ const place='<header class="hearth-top hearth-brief"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>Landing deck</h1>'+(task?'<p>'+esc(task)+'</p>':'')+'</div>'+button('Flight menu','pause','smallBtn')+'</header>';
  ui.innerHTML=place+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(wagerTalk[key][1])+'</p>'+plot+'<div class="actions">'+button(chart?'Copy the route into Rook’s notebook':last?'Return to the landing deck':'Continue','wager:next','act primary')+'</div></section>';
  visit.wagerLine??=0;visit.payoutAge=0;ensurePadFocus();AudioDeck.speak(wagerTalk[key][1],speaker);save();
 }

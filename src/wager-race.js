@@ -213,6 +213,40 @@ function holdWagerCall(e){
  if(!p.wagerDispatch?.fromPort||p.mission||!['station','planet','gate','hole','lane'].includes(e?.kind))return false;
  notify('Incoming dispatch · docking clearance will follow');return true;
 }
+function wagerBrief(st){
+ const m=p.mission;
+ if(st.kind==='wagerRace'){
+  if(p.port)return 'Hollis will name Quill’s hiding place if you win. '+(atWager()?
+   (foundersRace()?'Founders’ circuit':'Long circuit')+' selected. Change circuits on the Concourse or Launch to race.':'Return to the Wager to race Hollis.');
+  return wagerOrders().join(' ');
+ }
+ if(st.bellFlight==='station'&&atWager()){
+  const route=p.oreApproach==='outer'?'the outer five-ring lane':'the surveyed approach';
+  return m.wagerRevision>=4?'Quill is at Bellwether Mine. Launch and follow '+route+'. Hollis’s map is in the notebook under Bellwether Mine.':st.text;
+ }
+ if(!st.wagerRoom)return;
+ const winner=st.wagerRoom==='winner';
+ if(!atWager())return p.port?'Launch and return to the Wager.':(winner?'Hollis owes you Quill’s location. ':'')+'Objective (N) → Dock (F3) at the Wager.';
+ if(lastPortTab!=='wager'){
+  if(lastPortTab?.startsWith('wagerWindow-'))return 'Choose Return to Hollis to continue the conversation.';
+  return winner?'Concourse → Meet Hollis beside his ship.':'Concourse → Visit the lounge bar to find Quill’s pilot.';
+ }
+ const key=wagerLines(st.wagerRoom)[m.wagerLine||0];
+ if(winner){
+  if(key==='fix')return 'Hollis marked Bellwether Mine. Read the four fixes to change approaches. Copy '+(m.oreChoice==='outer'?'the outer five-ring lane':'the surveyed approach')+' into Rook’s notebook.';
+  if(key==='parting')return 'Return to the landing deck and Launch for Bellwether Mine.';
+  if(p.notebook?.[hollisChartKey]?.oreChart)return 'The route is in the notebook. Hear Hollis out before leaving the deck.';
+  return 'Hollis promised to name Quill’s hiding place in person. Continue on the landing deck.';
+ }
+ if(m.wagerDeclining)return 'Hollis will hold your place. Finish the conversation to leave the table.';
+ if(key==='door')return 'Offer the fare or ask about Hollis’s watch. Neither choice commits you to the race.';
+ if(key==='offer')return 'Win one lap for Quill’s location. Take the wager or leave the table and come back later.';
+ if(key==='sign'||key==='announce')return 'You entered the race. Finish the announcement and return to the landing deck.';
+ if(key==='tender'||key==='returnTender')return 'Walk to the observation windows. Look for Hollis and his stopped watch.';
+ if(m.wagerReoffer)return 'Hollis kept your place on the grid. Hear his terms again.';
+ if(key==='bar')return 'Senet needs Quill to read the panels. Ask the bartender for the pilot who flew him to the mines.';
+ return 'Find out why Hollis is keeping Quill’s whereabouts private.';
+}
 function wagerLines(room){
  if(room==='winner'&&p.mission.wagerRevision>=4)return ['private','lapPraise',p.hollisQuestion==='watch'?'paidClock':'paidFare','aboard','passage','miners','offBook','why','reason','fix','gap','uniform','sport','answerSport','openBerth','parting'];
  if(room==='winner')return ['private',p.hollisQuestion==='watch'?'paidClock':'paidFare','address','why','reason'];
@@ -253,8 +287,8 @@ function showWagerRoom(){
  if(key==='door')buttons=act('Offer the fare','fare',true)+act('Ask about the watch','watch');
  if(key==='offer')buttons=act('Take the wager','sign',true)+act('Leave the table','later');
  if(room!=='winner'&&!atBar&&key!=='offer')buttons+=button('Look out at the course','dock:wagerWindow-grid','act');
- const terms=key==='offer'?'<h2>Hollis’s wager</h2><dl><dt>Assignment</dt><dd>Beat Denny Hollis in one lap. Find Rowan Quill and bring him back to Greyhaven.</dd><dt>Difficulty</dt><dd>Unknown</dd><dt>Reward</dt><dd>Quill’s lead on the artifact</dd></dl>':'';
- ui.className=terms?'hearth-meeting apron-offer wager-terms':'hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>'+ (room==='winner'?'Wager landing deck':atBar?'The lounge bar':'Observation deck')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ const terms=key==='offer'?'<h2>Hollis’s wager</h2><dl><dt>Stakes</dt><dd>Beat Hollis and he’ll tell you where Quill is, in person.</dd><dt>Rules</dt><dd>One lap, 22 gates in order. No firing or ship contact.</dd><dt>After a win</dt><dd>Meet Hollis on the Wager’s landing deck. Senet still needs you to find Quill and bring him back to Greyhaven.</dd></dl>':'';
+ ui.className=terms?'hearth-meeting apron-offer wager-terms':'hearth-meeting';ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>'+ (room==='winner'?'Wager landing deck':atBar?'The lounge bar':'Observation deck')+'</h1>'+(terms?'':'<p>'+esc(wagerBrief(step()))+'</p>')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 function wagerRoomAction(action){
@@ -594,7 +628,7 @@ function renderWagerStart(){
 function showWagerStart(){
  releaseInputs();renderWagerStart();
  mode='menu';page='wagerStart';ui.className='hearth-meeting wager-start';
- ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>Engage cruise at the signal. Hold boost while the drive charges, then fly through the gold frame. Blue lights mark the next turn. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
+ ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>Engage Cruise (C) at the signal. Hold Boost (Tab) while charging. Hollis starts on the left. Aim through the gold frame, then turn toward blue. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
  ensurePadFocus();
 }
 function acceptWagerStart(){
@@ -603,7 +637,7 @@ function acceptWagerStart(){
 }
 function startWagerLap(s){
  s.difficulty??=prefs.difficulty;
- s.rivalArc=0;
+ s.rivalArc=0;s.portStart=true;
  s.phase='lap';s.time=0;s.gateStart=0;s.previous=flight.pos.slice();delete s.rivalFinish;selectWager();wagerClaim('go');save();
 }
 function wagerStartViolation(s,key){
@@ -647,7 +681,7 @@ function wagerWeaponDischarge(){interruptBoardTrial('Weapons discharge');if(wage
 function wagerLose(foul=false,expired=false){
  const s=wagerState();if(s.phase!=='lap')return;
  s.phase='retry';s.time=0;s.attempt++;flight.auto=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
- if(expired)s.failure='expired';
+ s.failure=expired?'expired':foul?'foul':'outrun';
  if(s.attempt===2&&surveyedWagerStart()&&s.gallery){
   const calls=expired?['expired']:foul?['foul']:['firstFlag','lose','keptSlip','pencil'];
   s.regrid={leg:'turn',calls:[...calls,'turnCall','coat','pocket','stitching','drinks','emptySeat','secondLamp'],heard:[]};
@@ -749,9 +783,14 @@ function slagRivalLeg(leg,difficulty){
  path.bankIn=bank(leg-1);path.bankOut=bank(leg);
  return path;
 }
-function foundersRivalLeg(leg,difficulty='Pilot'){
- const apex=i=>{const gate=foundersGate(i);return V.add(gate.pos,V.mul(V.basis(gate.yaw,gate.pitch,gate.roll)[0],31))};
- const point=i=>i<0?wagerSurveyPosition([-10908,0,-11488]):apex(i);
+function foundersRivalLeg(leg,difficulty='Pilot',portStart=true){
+ // Hollis starts to port. Crossing Rook’s line to take a starboard
+ // apex at the first lamp can foul a straight launch before gate one.
+ const apex=i=>{
+  const gate=foundersGate(i),right=V.basis(gate.yaw,gate.pitch,gate.roll)[0];
+  return V.add(gate.pos,V.mul(right,portStart&&i===0?-31:31));
+ };
+ const point=i=>i<0?hollisGrid():apex(i);
  // Carry speed across the timing line. Hollis brakes for tight bends and
  // takes the battery straight at half speed, independent of Rook's position.
  function speed(i){
@@ -768,7 +807,9 @@ function foundersRivalLeg(leg,difficulty='Pilot'){
  return timedRaceLeg(leg,t=>foundersSpline(leg,start,end,t),speed(leg-1),speed(leg));
 }
 function flyFoundersRival(h,s,dt){
- flyTimedRival(h,s,dt,foundersRivalLeg);
+ // Keep the original arc under a ship already moving in a pre-change save.
+ const portStart=s.portStart??=!s.rivalPos;
+ flyTimedRival(h,s,dt,(leg,difficulty)=>foundersRivalLeg(leg,difficulty,portStart));
 }
 function flyTimedRival(h,s,dt,makeLeg){
  let time=Math.max(0,(s.elapsed??s.time)-dt);
@@ -1022,14 +1063,47 @@ function wagerGridCamera(chase){
  const shot=blendCamera(s.gridCameraEntry||chase,lookAt(eye,target,.90),smoothStep(clamp(s.time/2,0,1)));
  return blendCamera(chase,shot,smoothStep(clamp((23-s.time)/2,0,1)));
 }
+function wagerControl(){
+ if(mode!=='flight'||!wagerIsRunning()||transit||warp||flight.sequence||flight.dockingWait)return;
+ const s=wagerState(),e=wagerObjective();
+ if(!e||e.dead||s.closed)return;
+ const offer=(key,label)=>({label,action:'wagerhelm:'+key+'/'+s.attempt+'/'+s.phase+'/'+e.id});
+ if(s.phase==='lap'){
+  if(!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0)&&s.missed!==s.passed)return offer('KeyC','Engage cruise');
+  return;
+ }
+ const home=s.phase==='won'||s.phase==='retry'&&s.attempt>2;
+ if(home){
+  if(flight.auto===e.id&&(flight.autoMode==='dock'||flight.berthQueued))return;
+ }else{
+  if(!['grid','retry'].includes(s.phase)||flight.auto===e.id||dist(e.pos,flight.pos)<50||s.regrid&&!s.regrid.started)return;
+ }
+ if(target()!==e)return offer('KeyN','Select '+DisplayNames.text(e.name));
+ if(home)return offer('F3',s.payout&&!s.payout.clear?'Request a berth':'Dock at the Wager');
+ return offer('F2',s.regrid?.leg==='turn'?'Go to the outside turn':'Go to the grid');
+}
+function wagerHelm(key){
+ if(wagerControl()?.action==='wagerhelm:'+key)keyFlight(key.split('/')[0],{});
+}
 function wagerOrders(){
  const s=wagerState();
  if(s.closed)return ['Final heat closed','Hollis is returning to the Wager.'];
- if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),(s.missed===s.passed?'Return to the approach side of the lit frame.':s.time.toFixed(1)+' s · cruise through the lit frame')+(surveyedWagerStart()?' · '+Math.max(0,Math.ceil(30-s.time+(s.gateStart||0)))+' s to gate':'')];
+ if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),(s.missed===s.passed?'Return to the approach side of the lit frame.':s.time.toFixed(1)+' s · '+(flight.cruise?'Fly through the lit frame':flight.charge?'Boost (Tab) while charging':'Cruise (C) through the lit frame'))+(surveyedWagerStart()?' · '+Math.max(0,Math.ceil(30-s.time+(s.gateStart||0)))+' s to gate':'')];
  if(s.phase==='countdown'){const go=s.attempt===1&&!s.falseStarts?33:surveyedWagerStart()?15:10,beat=surveyedWagerStart()?3:2.4;return ['Hold on the grid',s.time>=go-3*beat?String(Math.max(1,Math.ceil((go-s.time)/beat))):'Race control has the channel']}
  if(s.phase==='grid'&&s.falseStarts)return ['False start · return to the grid','A second early crossing disqualifies your ship.'];
- if(s.phase==='grid'&&s.gallery)return ['Form up with Hollis',s.detached?'Hold at the starting grid.':'Follow the marked approach to the starting grid.'];
- if(s.phase==='retry')return s.attempt>2?['Return to the Wager','Dock to restart the event from the landing deck.']:['Hollis offers a rematch',s.regrid?.leg==='turn'?'Fly the marked outside turn.':'Return to the starting grid.'];
- if(s.phase==='won')return ['Rook wins · '+s.finish.toFixed(1)+' s',s.payout&&!s.payout.clear?'Follow Hollis back to the Wager.':'Land on the Wager for the promised information.'];
+ if(s.phase==='grid'&&s.gallery){
+  if(dist(flight.pos,wagerGrid())<=50)return ['Hold at the starting grid.','Wait for Hollis and the starting call.'];
+  const left=Math.max(0,Math.ceil(65-(s.gridAway||0)));
+  return ['Reach the grid · '+left+' s',flight.auto===wagerObjective()?.id?'Autopilot is taking you to the grid.':'Objective (N) → Go To (F2)'];
+ }
+ if(s.phase==='retry')return s.attempt>2?['Return to the Wager','Dock to restart the event from the landing deck.']:[(s.failure==='expired'?'Gate timed out':s.failure==='foul'?'Foul':'Hollis won')+' · Rematch',s.regrid?.leg==='turn'?'Follow the outside turn back to the grid.':'Return to the starting grid.'];
+ if(s.phase==='clearance')return ['Acknowledge and race to start the clock.','Cruise (C) · Boost (Tab) while charging.'];
+ if(s.phase==='won'){
+  const win='Rook wins · '+s.finish.toFixed(1)+' s',u=s.payout;
+  if(u&&!u.clear&&flight.berthQueued&&getE(flight.auto)?.wagerShip)return [win,'Berth requested. Wait for deck clearance.'];
+  if(flight.autoMode==='dock'&&getE(flight.auto)?.wagerShip)return [win,'Docking to meet Hollis on the deck.'];
+  if(u?.away>0)return ['Return within 2.2 km · '+Math.max(0,Math.ceil(25-u.away))+' s','Objective (N) → Dock (F3) at the Wager'];
+  return [win,u&&!u.clear?'Request a berth · Objective (N) → Dock (F3)':'Meet Hollis · Objective (N) → Dock (F3)'];
+ }
  return ['Meet Hollis at the grid','Fly alongside his ship.'];
 }

@@ -2659,6 +2659,7 @@ Object.assign(VoiceBank.clips,{
   "Ward\nThe bridge is gone. Rook, take the ships crossing our bow!": "assets/voices/df174fc8f17b980e5ced.mp3",
   "Waystation patrol\nPatrol on station. We have your wing on scope, Ward.": "assets/voices/84eb44fd67a25fa609a9.mp3",
   "Waystation Nine\nScope is clear. Recovery flight, you have the corridor. Check both pieces of the hull.": "assets/voices/0bfd1c414e425c90dfd2.mp3",
+  "Recovery cutter\nNo sign of escape pods near the bridge. Checking the stern now.": "assets/voices/c56599028cff8bb6aec4.mp3",
   "Recovery cutter\nWe have debris and an open carrier. Nobody answering. We\u2019ll keep looking.": "assets/voices/96db8c11342bf49cfe81.mp3",
   "Ward\nNothing else we can do here. Take the marked lane from Manhattan to Fort Bush. Our convoy is waiting at the other end.": "assets/voices/4421ee6081f3d8f57bf0.mp3",
   "Ward\nRook? Good. Kade said you could fly. The freighters are still taking on cargo at the depot. Come up on my wing.": "assets/voices/383e20a26a12d6465fdb.mp3",

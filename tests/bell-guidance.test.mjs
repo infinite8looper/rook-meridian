@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {rehearseMine,wagerVisit} from '../scripts/play/wager-pilot.mjs';
+
+function chart(){
+ const run=wagerVisit();
+ run(`reach('door');reply('fare');reach('offer');reply('sign');reach(null);
+ doAction('launch');finishApproach();p.mission.wagerRevision=4;
+ wagerState().phase='won';dockAt(laneRoutePort('Battleship Wager'));reach('fix')`);
+ return run;
+}
+
+test('the surveyed flight reveals the hail, releases docking and brings Quill back to the instruments',async()=>{
+ const run=chart();
+ await rehearseMine(run,id=>{
+  switch(id){
+   case 'oredeparture':
+    assert.match(run('brief()'),/Quill.*Launch.*surveyed/);break;
+   case 'minehail':
+    assert.match(run('brief()'),/distress call.*on hold/);
+    assert.ok(run('helmButton().hidden'));
+    run("advanceUntil(()=>bellState().onAir==='refuseBoarding',45)");
+    assert.match(run('brief()'),/Pike’s reply/);break;
+   case 'minelock':
+    assert.equal(run('helmButton().textContent'),'Dock at Bellwether');
+    assert.match(run('brief()'),/loading apron.*Dock/);break;
+   case 'quillproof':
+    assert.match(run('brief()'),/Describe her field print\.$/);
+    run("doAction('dock:bellWindow-hoist')");
+    assert.match(run('brief()'),/Return to Quill/);
+    run("doAction('dock:bell')");
+    assert.match(run('brief()'),/proof/);break;
+   case 'longmeasure':
+    assert.match(run('brief()'),/instruments.*Launch.*Long Measure/);break;
+  }
+ });
+});
+
+test('the outer route keeps its own rings, guide and stale button protection',()=>{
+ const run=chart();
+ run("reply('chartRoute');reach(null);resume();doAction('launch');finishApproach()");
+ assert.match(run('brief()'),/ring 1 of 5.*Go To/);
+ assert.doesNotMatch(run('brief()'),/defend|gunboat|survey fix/i);
+ run("const firstTap=helmButton().dataset.action;tapHelm();advanceUntil(()=>bellState().section===1,45)");
+ assert.match(run('brief()'),/ring 2 of 5.*Autopilot/);
+ run("keyFlight('Escape',{});doAction(firstTap)");
+ assert.ok(run('!flight.auto'));
+ run("tapHelm();tapHelm();advanceUntil(()=>bellState().phase==='lamp',80)");
+ assert.match(run('brief()'),/channel light/);
+});
+
+test('Quill can compare Kez’s receipt with the matching brake log after Continue',()=>{
+ const run=chart();
+ run(`reach(null);p.port='Bellwether Mine';p.mission.step=ClassicStory[5].steps.findIndex(s=>s.bellRoom==='mine');
+ p.havenStone={evidence:'ticket',witness:'Kez Marr'};p.lastCar={matched:true};spawnLocal();stationPage('bell');doAction('bell:next')`);
+ assert.match(run('brief()'),/Senet sent Rook.*Hollis supplied the route/);
+ run("for(let i=0;i<4;i++)doAction('bell:next');resume()");
+ assert.match(run('brief()'),/or show the lift receipt/);
+ run("doAction('ticket:open')");
+ assert.match(run('brief()'),/Compare the brake log/);
+ run("doAction('bell:compare')");
+ assert.match(run('brief()'),/Show Quill both papers/);
+ run("doAction('bell:both');doAction('bell:next')");
+ assert.match(run('brief()'),/Return to Quill/);
+});
