@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Review the full Hearth visit
+
+**Jeremy’s visual review.** [The night desk](http://127.0.0.1:8942/carrier-olin-i/review-starts.html?start=nightdesk) includes the booth and [all five Olin Marr recordings](http://127.0.0.1:8942/carrier-olin-i/docs/voice-review.html?q=Olin%20Marr). Bundle 80a0e368a680379a. Both temporary pilots restored, launcher, executable and recordings matched over HTTP. 165 tests passed. 5eba7564 reviewed in Firefox at door and counter (H), aisle, booth and ward (G, before the reflection adjustment). Browser launch for the headless preview failed locally before loading. See [iteration notes](HUMAN-ANIMATION-RESEARCH.md#inspect-the-room-from-the-door-to-the-last-table). Desktop only. Keep the visual rollout to this one room pending feedback. Rook’s hair, wrists, faces, other patrons, plain rear wall, apron shuttle, light and motion are still short of the reference. Keep Senet’s sign-off separate.
+
+**Audio.** Olin now has a single synthetic reference across the three visits. Replaced four generic recordings and checked their transcriptions and timing. Listen to Nami, Copper Reach and the toast before sign-off, see [production notes](VOICE-PRODUCTION.md#olin-marr-at-hearth). Keep the remaining 234 missing cues and the line delivery audit open. Do not change Anja’s shared profile for Olin.
+
+**Next.** Continue the original campaign audit on the Folio flight per the entry below. Check Pages status before describing anything as live. a50b26ed passed 342 tests and pushed, public build lagged at 1c3ab203e3eca5d9.
+
 ## December 15 · Shear’s flight and the counter wipe
 
 **Review.** [Hearth counter](http://127.0.0.1:8942/carrier-olin-d/review-starts.html?start=nightdesk) e495c98b3279f2f6, two pilots. Walk to the counter. Checked approach and settled view in desktop Chrome. 123 tests passed before adding the [contact check](HUMAN-ANIMATION-RESEARCH.md#contact-through-a-whole-wipe) and all 11 Hearth guidance tests passed after. HTTP comparison includes the executable bundle and Olin’s greeting. Wrist seams, shoulders, repetitive bottles, empty wall and light response remain concerns. No visual, listening or phone sign-off. Keep the rest of the visual rollout gated.
