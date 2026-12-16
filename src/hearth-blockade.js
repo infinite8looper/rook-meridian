@@ -424,9 +424,12 @@ function protectCordonHull(e,previousHull=e.health){
 function lifeboatReceiver(){
  return !!p.paleWatch?.receiver&&!!step()?.escapeFlight&&['rescue','academy'].includes(p.mission.escapeFlight?.phase);
 }
+function nearestLifeboat(){
+ return nearest(world.filter(e=>e.boatIndex!==undefined&&!e.dead&&!e.tractor&&sensorVisible(e)));
+}
 function locateLifeboat(){
  if(!lifeboatReceiver()||warp||transit||flight.sequence)return;
- const boat=nearest(world.filter(e=>e.boatIndex!==undefined&&!e.dead&&!e.tractor&&sensorVisible(e)));
+ const boat=nearestLifeboat();
  if(!boat){notify('Rescue cradle · No free lifeboat signal in range');return}
  focusId=boat.id;
  playSuitValve(V.dot(flight.direction[0],V.unit(V.sub(boat.pos,flight.pos))));
@@ -654,9 +657,63 @@ function updateEscapeFlight(dt){
   }
  }
 }
+// Keep the ship, waypoint and stage on the command. When the warrant
+// diverts the flight, an old Juniper action must not chase the flagship.
+function escapeHelmControl(){
+ const m=p?.mission,s=m?.escapeFlight;
+ if(!s||!step()?.escapeFlight||p.system!==m.system||mode!=='flight'||p.port||warp||transit||flight.sequence||
+    flight.localCourse||flight.berthQueued||flight.gateQueued||flight.dockingWait||heldDockOrder())return;
+ const {phase,academyRun:run}=s;
+ const control=(key,label,e)=>({key,label,id:e.id,action:['escapehelm:'+key,m.step,phase,e.id].join('/')});
+ const order=(key,label,e)=>{
+  if(!e||e.dead||e.tractor||e.id===flight.auto&&currentManeuver()===key||
+     !pilotControlState(key,e,currentManeuver()).available)return;
+  return control(key,label,e);
+ };
+ const kade=escapeShip('kade');
+ if(cordonCheckpoint()&&s.warned)return order('wing','Return to Kade',kade);
+ if(phase==='launch'){
+  if(s.pursuit||flight.auto)return;
+  return order('goto','Approach Juniper',escapeObjective());
+ }
+ if(phase==='siege'&&p.hearthSurvey)return order('wing','Form up with Kade',kade);
+ if((phase==='rescue'||phase==='academy')&&s.boats?.some(b=>!b.aboard)){
+  const e=target();
+  if(e?.boatIndex!==undefined&&!e.dead&&!e.tractor&&sensorVisible(e)){
+   if(inTractorRange(e))return control('tow','Tractor lifeboat '+(e.boatIndex+1),e);
+   return order('goto','Approach lifeboat '+(e.boatIndex+1),e);
+  }
+  if(phase==='rescue'&&lifeboatReceiver()){
+   const boat=nearestLifeboat();
+   if(boat)return control('locate','Locate lifeboat',boat);
+  }
+ }
+ if(phase==='academy'||phase==='relay'){
+  if(run?.pendingDock)return;
+  const entry=escapeObjective();
+  if(entry?.kind==='lane'&&laneRepairUntil(entry)>simTime)return;
+  if(entry?.kind==='lane')return order('dock',phase==='academy'?'Join academy lane':run&&!run.open?'Request Cresset lane':'Join Cresset lane',entry);
+ }
+ if(phase==='dust'){
+  const e=escapeObjective();
+  if(e?.beckfordFix)return order('goto','Go to '+e.name,e);
+  if(e?.beckford)return order('dock','Dock at Beckford',e);
+ }
+}
 function escapeOrders(){
  const s=escapeState(),phase=s.phase;
  if(cordonCheckpoint()&&s.warned)return ['Return to Kade’s wing.','Blockade limit · '+displayDistance(Math.max(0,cordonClearance()))+' remaining'];
+ if((phase==='academy'||phase==='relay')&&!transit){
+  const ring=escapeObjective(),wait=ring?.kind==='lane'?laneRepairUntil(ring)-simTime:0;
+  const lane=phase==='academy'?'Academy':'Cresset';
+  if(wait>0)return [lane+' lane disrupted · '+Math.ceil(wait)+' s to repair',
+   s.academyRun?.tether>=30?'Return within 1 km · '+Math.ceil(90-s.academyRun.tether)+' seconds remaining.':'Evade the patrol. Rejoin the marked ring when it reopens.'];
+  if(s.academyRun?.pendingDock)return ['Waiting for Kade’s clearance.','Cresset coupling requested · stay near the entry ring.'];
+  // A ride records that the escort boarded once. Damage or a manual
+  // release can leave Rook outside the lane before the final crossing.
+  if(phase==='relay'?s.academyRun?.secondRide:s.academyRun?.firstRide)
+   return ['Rejoin the '+lane+' lane.',flight.auto===ring?.id?'Approaching the coupling ring.':'Objective (N) → Dock (F3) at the marked ring.'];
+ }
  if(s.academyRun?.tether>=30)return ['Return to the coupling ring.','Stay within 1 km · '+Math.ceil(90-s.academyRun.tether)+' seconds remaining.'];
  if(phase==='relay'&&s.academyRun){
   const a=s.academyRun;
@@ -665,17 +722,19 @@ function escapeOrders(){
   return [a.open?'Couple to the Cresset lane.':'Cross the academy approach with Kade.',a.flank<2?'Optional · stay near Larch '+pilot+' and draw patrol fire.':'The covering flight has broken contact.'];
  }
  if(phase==='launch')return ['Approach Juniper with Kade.',s.pursuit?'Warrant issued · Stay with Kade and listen for a diversion.':'Objective (N) → Go To (F2) · Listen for Kade’s call.'];
- if(phase==='siege')return ['Survive the naval cordon.','The Resolute blocks the academy ring · Stay near Kade until help arrives.'];
+ if(phase==='siege')return ['Survive the naval cordon.',p.hearthSurvey&&getE(flight.auto)===escapeShip('kade')&&flight.autoMode==='formation'?
+  'On Kade’s wing · Evade the Resolute and watch your shields.':'The Resolute blocks the academy ring · Stay near Kade until help arrives.'];
+ if(phase==='academy'&&transit?.lane)return ['Escape through the academy lane.','Stay coupled. Ward and Kade will follow.'];
  if((phase==='rescue'||phase==='academy')&&s.boats?.some(b=>!b.aboard))
   return [phase==='academy'?'Escape through the academy lane.':'Break the blockade with Strider.',lifeboatReceiver()?
    'Lifeboats · Shift + N or Controls → Nav · tractor within 1.5 km.':'Optional · tractor the drifting lifeboats within 1.5 km.'];
  if(phase==='rescue')return ['Break the blockade with Strider.','Attack the Resolute or draw fighters away from the cruisers.'];
- if(phase==='academy')return ['Escape through the academy lane.',transit?.lane?'Stay coupled. Ward and Kade will follow.':'Objective (N) → Dock (F3) with the marked ring.'];
+ if(phase==='academy')return ['Escape through the academy lane.',flight.autoMode==='dock'&&flight.auto===escapeObjective()?.id?'Approaching the coupling ring.':'Objective (N) → Dock (F3) with the marked ring.'];
  if(phase==='relay')return ['Take the Cresset trade lane.','Cover the flank ships or run for the old relay.'];
  const fix=p.cressetSurvey&&beckfordApproach[s.approachFix||0];
  if(flight.berthQueued)return ['Hold at Beckford’s intake.','Berth queued · wait for Kade to identify the flight.'];
  if(fix)return ['Lead Kade into the badlands.',fix[0]+' · '+(getE(flight.auto)?.beckfordFix&&flight.autoMode==='goto'?'Following the marked approach.':'Objective (N) → Go To (F2)')];
  const lab=laneRoutePort('Beckford Research Station');
- if(lab&&dist(flight.pos,lab.pos)<(p.cressetSurvey?2500:1450))return ['Wait for Kade to identify the flight.','Request a berth · Objective (N) → Dock (F3)'];
+ if(lab&&dist(flight.pos,lab.pos)<(p.cressetSurvey?2500:1450))return ['Wait for Kade to identify the flight.',flight.autoMode==='dock'&&flight.auto===lab.id?'Approaching the intake.':'Request a berth · Objective (N) → Dock (F3)'];
  return ['Take Kez’s stone to Beckford.',flight.autoMode==='dock'&&flight.auto===lab?.id?'Approaching the intake.':'Objective (N) → Dock (F3) at Beckford.'];
 }

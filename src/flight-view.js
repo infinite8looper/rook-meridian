@@ -836,6 +836,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (!off&&st?.evac&&evacuationHelmControl())||
   (!off&&st?.sphere&&sphereHelmControl())||
   (p.mission?.courier&&courierHelmControl())||
+  (!off&&st?.escapeFlight&&escapeHelmControl())||
   (!off&&st?.kind==='bounty'&&patrolHelmControl())||
   (!off&&p.mission?.fieldSurvey&&surveyHelmControl())||
   (!off&&st?.bellFlight&&bellConvoyGuide()?.control)||

@@ -957,6 +957,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   else keyFlight(control.key,{shiftKey:control.key==='KeyB'});
   return;
  }
+ if(a==='escapehelm'){
+  const control=escapeHelmControl();
+  if(control?.action!==action)return;
+  if(control.key==='locate')locateLifeboat();
+  else if(control.key==='tow')collect(true);
+  else{focusId=control.id;pilotCommand(control.key)}
+  return;
+ }
  if(a==='departurehelm'){
   const control=departureHelmControl();
   if(control?.action===action)plotLocalCourse(getE(control.id),true);

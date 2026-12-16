@@ -29,6 +29,19 @@ test('the evacuation radio releases three distinct drifting boats; target-only, 
  assert.ok(run('s.boats[0].aboard&&!boat(0)&&!s.boats[1].aboard&&!s.boats[2].aboard&&load()===holdSize()'));
 });
 
+test('the cradle finds a loose crew, then Orders tractors only that boat and can still leave',()=>{
+ const run=cordon();
+ assert.ok(run("!escapeHelmControl()"));
+ assert.equal(run("p.paleWatch={receiver:true};const press=()=>doAction(escapeHelmControl().action);escapeHelmControl().label"),'Locate lifeboat');
+ assert.ok(run("press();const firstBoat=target(),tow=escapeHelmControl();tow.key==='tow'&&firstBoat.boatIndex!==undefined"));
+ assert.ok(run("focusId=objectiveId;doAction(tow.action);!firstBoat.tractor"));
+ assert.ok(run("press();press();doAction(tow.action);firstBoat.tractor&&flight.tractorTargets.size===1"));
+ assert.ok(run("fly(10);reload();escapeHelmControl().key==='locate'"));
+ assert.ok(run("fly(60);s.boats.filter(b=>b.aboard).length===1"));
+ assert.ok(run("press();const other=target(),old=escapeHelmControl().action;park(V.add(other.pos,[0,0,-1830]));doAction(old);!other.tractor&&escapeHelmControl().key==='goto'"));
+ assert.ok(run("s.phase='academy';focusId=objectiveId;escapeHelmControl().key==='dock'"));
+});
+
 test('all three beams advance independently and a snapped boat coasts from its last hauled position',()=>{
  const run=cordon();
  run(`const emitter=tractorOrigin();pull(1,true);fly(25);const starts=[0,1,2].map(i=>boat(i).tractor?.haul);
