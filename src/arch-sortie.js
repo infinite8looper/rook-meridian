@@ -158,6 +158,37 @@ function archRoom(){
  if(!p.mission)return p.chapter===8&&!waitingForOnda()&&atOndaMeeting()?'map':null;
  const st=step();return st?.archRoom&&p.system===st.system&&p.port===st.targetName?st.archRoom:null;
 }
+function ondaTableBrief(){
+ if(lastPortTab!=='arch')return 'Concourse → Speak to Onda in private at the chart table.';
+ const m=p.mission,key=archLines('map')[m?.archLine??p.archBookmark??0];
+ if(key==='pocket'){
+  if(m?.ondaCopied)return 'Bearing copied. Return to the port and launch with Onda.';
+  if(m?.ondaSheet)return 'Copy bearing to helm to keep the eastern channel in your notebook, or return to port.';
+  return easternChannel()?'Read the chart to copy Onda’s bearing, or return to the port.':'Return to the port and launch with Onda.';
+ }
+ if(m)return 'Hear why Onda wants to leave Kade behind before you launch.';
+ if(key==='offer')return 'Fly with Onda to recover the Folio, or finish business here and return to this table.';
+ if(['news','price','seat'].includes(key))return 'Ask how Onda plans to reach Takase at the Arch.';
+ return 'Find out what Hasumi learned from '+(p.yardSlip==='copy'?'the anonymous berth code.':'the signed inspection slip.');
+}
+function ondaIntervalOrders(){
+ if(!returningToOnda())return;
+ const work=currentStoryWork();
+ if(!work?.earned){
+  const legacy=Number.isFinite(p.yardWorth)?Math.min(rankThresholds[15],p.yardWorth+18000):rankThresholds[15];
+  const left=(work?.target??legacy)-pilotWorth();
+  if(left>0&&(work?.target!=null||p.rank<16))return ['Earn '+num(left)+' cr more in net worth for rank 16.',
+   'Onda’s scouts are tracing the Folio. Take a contract at Dispatch, trade or sell salvage.'];
+ }
+ const title=p.archDeferred?'Onda is holding your chart.':'Meet Onda at Brass Spire.';
+ if(atOndaMeeting())return [title,ondaTableBrief()];
+ if(p.port)return [title,p.ondaCourse&&(!routeEnd||routeEnd==='Chugoku')?'Launch and follow the course to Brass Spire.':'Dispatch → Plot a course to Brass Spire.'];
+ if(transit)return [title,transit.lane?'Ride the lane to the exit.':'Wait for the crossing to finish.'];
+ if(flight?.sequence?.kind==='dock'&&flight.sequence.port?.name==='Kyoto Base')return [title,'Landing at Brass Spire.'];
+ if(p.ondaCourse&&(!routeEnd||routeEnd==='Chugoku')&&obj()&&obj()===(routeTarget()||invitedPort()))
+  return [title,'Objective (N) → Dock (F3) at '+(obj()===invitedPort()?'Brass Spire.':'the marked passage.')];
+ return [title,'Dock and plot a course from Dispatch.'];
+}
 function archLines(room){
  if(room==='map'&&p.archDeferred)return ['returnChart','returnNames','offer','ask','alone','reply','pocket'];
  if(room==='map')return ['sheet',p.yardSlip==='copy'?'rubbing':'original','news','price','seat','offer','ask','alone','reply','pocket'];

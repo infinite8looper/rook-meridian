@@ -37,6 +37,9 @@ function yardHelmControl(){
  const s=p.mission?.expeditionState;
  if(!s||!step()?.yard||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
  if(s.serpentFlight)return serpentGuide(s).control;
+ const ready=yardRescueTargets(s);
+ if(ready.length)return {label:ready.length===1?'Rescue '+ready[0].yardPatient:'Rescue both workers',
+  action:'serpenthelm:rescue/'+s.leg+'/'+ready.map(pod=>pod.id).join('/')};
  const e=obj();
  if(!e||e.dead)return;
  const auto=flight.auto===e.id&&flight.autoMode;
@@ -55,11 +58,21 @@ function yardHelmControl(){
   if(s.heartwaterFlight.marked&&!s.heartwaterFlight.weapons&&e===yardShip('heron')&&auto!=='goto'&&!yardNear(e,850))
    return command('F2','Approach Glass Heron');
  }
+ if(s.heronEscort&&s.phase==='intercept'&&flight.autoMode==='formation'&&flight.auto!=null)
+  return {label:'Break formation',action:'serpenthelm:release/'+s.phase+'/'+flight.auto};
+ if((s.heronEscort||s.spireArrival?.inbound)&&e===yardShip('heron')&&auto!=='formation'&&s.phase!=='intercept')
+  return command('F4','Join Glass Heron');
  if(s.heronEscort&&s.phase==='open'&&!s.heronEscort.waiting&&e===yardPortal()&&auto!=='dock')return command('F3','Cross to Brass Spire');
  if(s.spireArrival?.permit&&e===yardPort()&&auto!=='dock')return command('F3','Dock at Brass Spire');
 }
 function serpentHelm(key){
- if(yardHelmControl()?.action==='serpenthelm:'+key)keyFlight(key.split('/')[0],{});
+ if(yardHelmControl()?.action!=='serpenthelm:'+key)return;
+ const cmd=key.split('/')[0];
+ if(cmd==='rescue'){
+  for(const pod of yardRescueTargets(expeditionState()))interact(pod);
+  save();
+ }else if(cmd==='release')manualFlight();
+ else keyFlight(cmd,{});
 }
 function serpentObjective(s){
  const r=s.serpentFlight;

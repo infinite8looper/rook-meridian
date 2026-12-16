@@ -165,6 +165,8 @@ function assignmentText(){
   const brief=krellDepartureBrief(st);
   if(brief)return brief;
  }
+ if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
+ if(st?.archRoom==='map'&&archRoom()==='map')return ondaTableBrief();
  if(st?.briefing==='yard'&&yardRoom()==='offer')return slateOfferBrief();
  if(st?.yard&&p.mission.system===p.system){
   if(st.expedition==='yardOutbound'&&p.port==='Shinagawa Station')return 'Launch from Slate Landing. Take point for Onda and Kade on the way to Glass Heron.';

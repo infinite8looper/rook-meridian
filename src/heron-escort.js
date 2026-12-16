@@ -16,9 +16,14 @@ function heronEscortOrders(s){
   const margin=Math.ceil(yardRescueMargin(ship));
   return [margin>0?'Lock the pods before Glass Heron clears 2.4 km · '+margin+' m left.':'Hold the tractor lines.',pods];
  }
- if(s.phase==='intercept')return ['Break formation and defend Glass Heron.',expeditionHostiles().filter(e=>e.heronPursuer).length+' pursuing fighters · '+health];
+ if(s.phase==='intercept'){
+  const n=expeditionHostiles().filter(e=>e.heronPursuer).length;
+  return [flight.autoMode==='formation'&&flight.auto!=null?'Break formation and defend Glass Heron.':'Defend Glass Heron. Objective (N) → Track (F2).',
+   n+(n===1?' pursuing fighter':' pursuing fighters')+' · '+health];
+ }
  if(s.phase==='open')return ['Cross to Brass Spire with Onda, Kade and Glass Heron.',r.waiting?'Holding for the convoy to reach the aperture.':health];
- if(r.cleared)return ['Form up for the western freight hole.',distance+' · '+health];
+ if(ship&&(flight.auto!==ship.id||flight.autoMode!=='formation'))
+  return ['Stay with Glass Heron. Objective (N) → Formation (F4).',distance+' · '+health];
  return [r.siding?'Escort Glass Heron through the outer cloud.':'Stay with Glass Heron as Sumi rounds the siding.',distance+' · '+health];
 }
 function buildHeronPursuit(s){

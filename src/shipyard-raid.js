@@ -277,6 +277,19 @@ function yardRoomAction(action){
  }
  progressStage();stationPage('concourse');save();
 }
+function heronHoldBrief(){
+ const m=p.mission;
+ if(lastPortTab!=='yard')return 'Concourse → Go down to the cargo hold. '+(m.yardLine?'Rejoin Kade and Sumi.':'Check the museum case with Kade.');
+ const key=yardLines('hold')[m.yardLine||0];
+ if(key==='slip'||key==='record')return (m.inspectionBack??(key==='record'))?
+  'Note the outbound berth on the inspection slip. Check the signature or continue.':
+  'Read the back of the inspection slip for a lead on the Folio.';
+ if(key==='choiceEnd')return 'Send Hasumi the signed slip as proof, or send just the berth code to protect the worker’s name.';
+ if(key==='lend'||key==='copy'||key==='rest')return 'Finish the debrief. Onda will explain where to meet him after the search.';
+ if(['rememberRoll','rememberWarn','bothSafe','masuSafe','iriSafe','namesLost','request'].includes(key))
+  return 'Check the night shift’s roll with Sumi before deciding who gets the slip.';
+ return 'Open the museum case with Kade and check for the Meridian Folio.';
+}
 function slateOfferBrief(){
  const key=yardLines('offer')[p.mission?.yardLine??p.yardBookmark??0];
  if(key==='toast')return 'Return to the port after the toast. Launch to join Onda.';
@@ -463,6 +476,10 @@ function yardRollCall(){
 const yardDepartureRange=2400;
 function yardRescueMargin(heron){
  return yardDepartureRange-dist(heron.pos,yardBerth());
+}
+function yardRescueTargets(s){
+ if(!(s.heartwaterFlight||s.heronEscort)||!p.mission?.yardPatients)return [];
+ return world.filter(e=>e.yardTow&&!e.dead&&!e.tractor&&inTractorRange(e)&&tractorRoom(e));
 }
 function yardPodReadings(){
  return (p.mission?.yardPatients||[]).filter(w=>w.state==='adrift').map(w=>{

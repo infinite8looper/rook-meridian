@@ -8,6 +8,7 @@ import {game,portableFormat} from './seed-chapter.mjs';
 import {rehearseEscort,rehearseTobin} from './long-measure.mjs';
 import {wagerVisit,rehearseWager,rehearseMine} from './wager-pilot.mjs';
 import {rehearseKrell,rehearseCedar,rehearseShear,rehearseCoast} from './krell-pilot.mjs';
+import {rehearseYard} from './yard-pilot.mjs';
 import {reviewHearth} from './review-hearth.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
@@ -24,6 +25,7 @@ function rehearsal(){
  return run;
 }
 async function capture(run,id,title,note,expected,action=[]){
+ if(starts.some(start=>start.id===id))throw Error('Duplicate review pilot '+id+' at '+title);
  run('save()');
  const pilot=JSON.parse(run('JSON.stringify(p)'));
  const restore=rehearsal();
@@ -380,6 +382,27 @@ async function preparePilots(){
   noodlemail:['Hoshin · A seat below arrivals','Earnings supplied for review. Find the route to Kade through Dispatch.', "p.metHasumi&&!waitingForHasumi()&&independentBrief().includes('Slate Landing')"]
  };
  await rehearseCoast(wager,id=>capture(wager,id,...coastStops[id]));
+ const yardStops={
+  noodles:['Slate Landing · Noodle counter','Earnings supplied for the invitation. Compare the local outfitter, then talk to Kade and inspect Onda’s pass.',"yardRoom()==='offer'"],
+  slatepoint:['Slate Landing · Take point','The pilot bought a Surveyor and promised to check the roll. Enter the gate line.',"expeditionState().serpentFlight.marked"],
+  serpents:['Hoshin · Off the record','Wait for Onda’s detour. Find Kaoru beyond the last relay.',"expeditionState().serpentFlight.diverted"],
+  tailwatch:['Hoshin · Kaoru’s watch','Does the queued crossing wait for the other pilots?', "expeditionState().serpentFlight.waiting"],
+  freighthole:['Heartwater · The old freight hole','Resume in the crossing and listen for Sumi on the yard frequency.',"transit?.hole&&transit.age===.7"],
+  siding:['Quiet Landing · Oxygen siding','Approach Glass Heron with Onda. Why does Four stay behind?', "expeditionState().heartwaterFlight.marked"],
+  nightroll:['Quiet Landing · Missing from the roll','Compare Sumi’s list with the clock. Is anyone still inside?', "obj()?.watchAddress==='clock'"],
+  radiator:['Quiet Landing · One heat trace','Find the apprentice. Which part of the yard is obscured by the gantry?', "obj()?.watchAddress==='radiator'"],
+  bridgepods:['Quiet Landing · Two transponders','Try the rescue button. Save during the tow and check both air clocks.', "yardPodReadings().length===2"],
+  bridgecar:['Quiet Landing · The pressure bridge','Protect the boarding car. Check the escort count and wait for Sumi.',"expeditionState().phase==='board'&&yardRollCall()==='bothSafe'"],
+  heronwing:['Quiet Landing · Out of the cradle','Join Glass Heron. Stay with Sumi through the cloud.',"!!expeditionState().heronEscort"],
+  pursuit:['Heartwater · Aft contact','Break formation. Check the four pursuers and Glass Heron’s hull.',"expeditionState().phase==='intercept'&&expeditionHostiles().length===4"],
+  rejoinheron:['Heartwater · All clear','Rejoin Sumi and ride out to the western freight hole.',"expeditionState().heronEscort.fought"],
+  spirewatch:['Brass Spire · Three flashes','Listen to Miki and wait for the receiving mast. Who does she recognize?', "!!expeditionState().spireArrival"],
+  heronhold:['Brass Spire · The museum case','Check the arrival payment. Meet Kade in the hold to look for the Folio.',"yardRoom()==='hold'&&p.mission.spireSettlement"],
+  scaleticket:['Brass Spire · Under the lid','Return to the cargo hold. Read the back of the inspection slip.', "yardLines('hold')[p.mission.yardLine]==='slip'"],
+  sendticket:['Brass Spire · A worker’s signature','Return to the hold. Choose what to send to Hasumi and check the recovery bonus.',"yardLines('hold')[p.mission.yardLine]==='choiceEnd'"],
+  ondaswait:['Brass Spire · Scouts away','The pilot sent only the berth code. Check the log and earn the next dispatch.',"waitingForOnda()&&p.yardSlip==='copy'&&independentBrief().includes('rank 16')"]
+ };
+ await rehearseYard(wager,id=>capture(wager,id,...yardStops[id]));
 }
 
 try{
