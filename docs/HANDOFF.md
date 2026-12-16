@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Both replies at the last booth
+
+**Campaign.** [163 game starts](http://127.0.0.1:8942/carrier-734/review-campaign.html?start=ochre) restored in the harness, HTTP bundle 39d4cc11d2cd0cc7. [Route and limitations](CAMPAIGN-CONTINUITY.md#from-the-sphere-to-free-flight). b2688e10 adds sphere and homecoming guidance. The continuing Shrike reached both Orrel replies, the pardon, free flight and cockpit reload. Some setup and rank intervals were supplied. This does not establish uninterrupted play, real-time balance, the Second Register or campaign-wide parity.
+
+**Next.** [Check the parcel](http://127.0.0.1:8942/carrier-734/review-campaign.html?start=freecontact) and compare [the other log](http://127.0.0.1:8942/carrier-734/review-campaign.html?start=freelater). Local /tmp/rook-{terms451,freephone451,freedefer451,released454}.json. Fly a poststory job on this pilot. Review the earlier gaps in the route audit and carry on with the Second Register. Keep the [single Hearth art comparison](http://127.0.0.1:8942/carrier-734/review-hearth.html?start=askkade) available and await Jeremy’s visual feedback before a broader rollout. Keep shared previews. fe40392b passed 712 checks and was pushed. Check latest main and Pages separately.
+
 ## December 16 · Window bench and admissions cart
 
 **One room for feedback.** [Hearth at the window](http://127.0.0.1:8942/carrier-732/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. [Before](http://127.0.0.1:8942/carrier-726/review-hearth.html?start=askkade). See [process and outstanding differences](HUMAN-ANIMATION-RESEARCH.md#window-bench-and-admissions-cart). 8f4f43be passed 186 focused checks. Firefox showed the revised conversation and close-up, then the revised admissions framing and the cart clear of the bench. HTTP comparison verified 87995628ff8fdf20. Keep these review pages available. No wider rollout until feedback.
