@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · Glass Heron to the chart table
+
+**Flight.** 95eb907a · [138 isolated pilots](http://127.0.0.1:8942/carrier-678/review-starts.html?start=bridgepods) · b74d5b9bb2075e29. All 138 restored in the rehearsal. Matched 143 QA links with no missing or unreferenced pilots, fixed a duplicate pilot name, verified the launcher and bundle over HTTP. The 18 new starts are from the same pilot. See [rescue and earnings](CAMPAIGN-CONTINUITY.md#the-two-names-on-the-roll). Verified both slip decisions separately, payout across reload and Onda’s chart. Scripted aim and supplied earlier earnings leave difficulty, manual controls and earned progression open.
+
+**Arch.** aa6f66e9 · [Five more simulation saves](http://127.0.0.1:8942/carrier-680/review-starts.html?start=orelift) · 344ae5b4d189add0. Loaded each pilot and compared over HTTP. [Eastern bearing](CAMPAIGN-CONTINUITY.md#the-eastern-bearing) has the itinerary. Both jumps restore at 0.7 seconds and arrive. Corrected an ore lift test that started too close to its destination. 340 tests passed, including both campaign walks, guidance and scene checks. Next fly both approaches to the gallery, the service bore, escape, Kade’s diversion and the return from Silent Arch before continuing the campaign audit.
+
+**Art and sound.** Compare [Hearth and painting](http://127.0.0.1:8942/carrier-678/review-hearth.html) and [Olin’s takes](http://127.0.0.1:8942/carrier-678/docs/voice-review.html?q=Olin%20Marr). Keep visual sign-off open before wider changes. See the object and cast checklist below. All 70 Glass Heron radio cues have local recordings within 0.2 s of the scripted durations. Delivery and emphasis still need listening. 3,479 installed, 234 outstanding. Kit Avra’s six Night Bread candidates started on CPU, see voice-production/dec15-kit372 and /tmp/rook-dec15-kit372.log. Check progress and transcribe before installing. Eli Verret still needs a consistent cast. Check Pages separately before saying changes are public.
+
 ## December 15 · The old freight hole
 
 **Review.** [Hearth alongside the painting](http://127.0.0.1:8942/carrier-675/review-hearth.html) remains the single-room art review. See the next entry for voice, model and object review. 20f5cb17 on main passed 275 tests. The public Pages build lagged while five capture jobs from the earlier run were still recording. Verify deployment separately.
