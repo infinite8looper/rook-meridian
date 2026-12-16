@@ -370,6 +370,14 @@ One new Second Register pilot completed the first six chapters in the simulation
 4. [Collect the capsules](http://127.0.0.1:8942/carrier-738/review-campaign.html?start=valenote), read the transmitter and defend the array. [Ena’s recording](http://127.0.0.1:8942/carrier-738/review-campaign.html?start=valepitch) led to a research station and The Third Vale with 46,677 credits.
 5. Chapters 4, 6, 9, 11 and 12 end in flight. The helm offers a selected or nearby known berth that will admit the ship. A chapter 12 test found two hostile ports and no known exit. Accept by radio now opens the next briefing in that situation, charts its route and leaves the pilot in place for the first crossing. A manual route takes precedence. Test this again with the reputation earned in the actual journey.
 
+## The Hoshin crossing
+
+The same Register pilot escorted the [customs tender](http://127.0.0.1:8942/carrier-741/review-campaign.html?start=valetender), took the report to Slate Landing, then recovered three cases from the [intake buoy](http://127.0.0.1:8942/carrier-741/review-campaign.html?start=valeintake). The handwriting on the transfer order answers the last chapter’s missing medical team. At Azure Coast the pilot had 71,448 credits, 68 hull and an offline projector.
+
+- On the [Hoshin leg](http://127.0.0.1:8942/carrier-741/review-campaign.html?start=valesun) use N then F3 for direct travel. The original route destroyed the ship 9,991 m from the star with shields full. The active stellar atmosphere list now supplies the obstacles. The same pilot reached Heartwater with 100 hull and 90 shield. A separate reverse test, started by the opposite gate, stayed at least 11,096 m from the centre.
+- Press **Best path** for the lane route. A Waylark reached Heartwater in 149 simulated seconds including a save and reload 4.27 seconds into the first lane. The direct crossing was still in progress after 325 seconds. Check the [Kingfisher at the same departure](http://127.0.0.1:8942/carrier-741/review-campaign.html?start=valechain). The helm offers this option over 12 km for the current Register crossing or delivery. It uses the ordinary planner and can go direct where lanes would cost more.
+- The Waylark was lost twice at [the bond courier](http://127.0.0.1:8942/carrier-741/review-campaign.html?start=valebond). From the previous chapter’s [Azure Coast save](http://127.0.0.1:8942/carrier-741/review-campaign.html?start=valenell), the pilot bought a [Kingfisher](http://127.0.0.1:8942/carrier-741/review-campaign.html?start=valefit), serviced it and fitted one armor and one shield upgrade. The pilot had 52,898 credits on leaving, then 68,022 credits and 206 hull after recovering the bearer seal and docking in Eisenmark. The equipment, use of reserves and approach differed. Test manual play before changing difficulty.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -381,6 +389,6 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | Krell’s Refuge | Check the relief call, repairs and gunboat pursuit in manual flight. Play the fleet battle in real time. Check the ferry route on a landscape phone. Earn the next rank through actual work and verify the invitation. |
 | Silent Arch through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
-| The Second Register | Follow the same pilot from the customs tender to the reception corridor. Review the escort pace and the evidence at each handoff. |
+| The Second Register | Follow the same pilot from the public relay to the reception corridor. Review the escort pace and the evidence at each handoff. |
 
 For each section, capture the actual player-facing names, briefing, radio, cockpit Orders, pause screen and log on a fresh pilot and a cold restore. Record an exact reproducible failure before changing a gate or timing. Preserve original characters, consequences and discoveries. Review the connective dialogue and pacing separately from the number of objectives.
