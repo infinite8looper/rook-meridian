@@ -165,7 +165,14 @@ function assignmentText(){
   const brief=krellDepartureBrief(st);
   if(brief)return brief;
  }
+ if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
+ if(st?.archRoom==='map'&&archRoom()==='map')return ondaTableBrief();
  if(st?.briefing==='yard'&&yardRoom()==='offer')return slateOfferBrief();
+ if(st?.arch&&p.mission.system===p.system){
+  if(st.expedition==='archDeparture'&&p.port==='Kyoto Base')return 'Launch from Brass Spire. Listen to Onda on the old yard frequency for the eastern passage.';
+  const s=p.mission.expeditionState;
+  if(!p.port&&s?.leg===st.expedition&&(s.archDeparture||s.cedarEscort||s.silverFlight))return archOrders().join(' ');
+ }
  if(st?.yard&&p.mission.system===p.system){
   if(st.expedition==='yardOutbound'&&p.port==='Shinagawa Station')return 'Launch from Slate Landing. Take point for Onda and Kade on the way to Glass Heron.';
   const s=p.mission.expeditionState;
@@ -762,6 +769,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='serpenthelm'){serpentHelm(k);return}
+ if(a==='archhelm'){if(archHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='slatehelm'){slateHelm(k);return}
  if(a==='krellhelm'){krellHelm(k);return}
  if(a==='convoyhelm'){bellConvoyHelm(k);return}

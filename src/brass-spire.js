@@ -145,8 +145,10 @@ function moveSpireWing(e,s,dt){
  followWingSlot(e,dt,slot,h);return true;
 }
 function spireOrders(s){
+ if(flight?.sequence?.kind==='dock'&&flight.sequence.port?.name==='Kyoto Base')
+  return ['Landing at Brass Spire.','Meet Kade in the cargo hold after docking.'];
  if(s.spireArrival.permit)return ['Land at Brass Spire when ready.','Receiving doors cleared · approach the signal mast'];
- if(s.spireArrival.inbound)return ['Accompany Glass Heron to the receiving mast.',(dist(flight.pos,yardPort().pos)/1000).toFixed(1)+' km to Brass Spire'];
+ if(s.spireArrival.inbound)return [flight.auto===yardShip('heron')?.id&&flight.autoMode==='formation'?'Accompany Glass Heron to the receiving mast.':'Escort Glass Heron to the receiving mast. Objective (N) → Formation (F4).',(dist(flight.pos,yardPort().pos)/1000).toFixed(1)+' km to Brass Spire'];
  return ['Hold with Glass Heron while Onda identifies the convoy.','Miki Ito · border watch'];
 }
 const spireCommercialFactions=['ALG Waste Disposal','Border World Exports','Bretonia Mining and Manufacturing','Gateway Shipping',

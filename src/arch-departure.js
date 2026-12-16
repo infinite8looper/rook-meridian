@@ -17,9 +17,36 @@ function copiedChannelCourse(){
 }
 function archDepartureOrders(s){
  const r=s.archDeparture,hole=archPortal();
- if(s.phase==='open')return ['Take the passage to Silent Arch with Onda.',r.waiting?'Holding the aperture for Onda.':'Silver Spire flight is on the far side.'];
- if(r.marked)return ['Fly to the Silent Arch passage with Onda.',(dist(flight.pos,hole.pos)/1000).toFixed(1)+' km · eastern rock channel'];
- return ['Launch and establish contact with Onda.','Brass Spire · old yard frequency'];
+ if(transit?.e===hole)return ['Crossing to Silent Arch.','Meet the Silver Spire flight on the far side.'];
+ if(r.waiting)return ['Jump queued. Hold for Onda at the eastern aperture.','Crossing starts on clearance · Esc to cancel'];
+ if(!r.marked)return ['Listen to Onda on the old yard frequency.','Wait for the eastern bearing.'];
+ const range=(dist(flight.pos,hole.pos)/1000).toFixed(1)+' km · eastern rock channel';
+ return [flight.auto===hole.id&&flight.autoMode==='dock'?'Approaching the passage to Silent Arch.':'Take the passage to Silent Arch. Objective (N) → Dock (F3).',range];
+}
+// A tap from the western approach must expire when Kade diverts the flight.
+function archHelmControl(){
+ const s=p.mission?.expeditionState;
+ if(!s||!step()?.arch||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
+ const r=s.archDeparture||s.cedarEscort||s.silverFlight;
+ if(!r||r.waiting)return;
+ const e=obj();
+ if(!e||e.dead)return;
+ function command(key,label){
+  if(flight.auto===e.id&&flight.autoMode===(key==='F3'?'dock':key==='F4'?'formation':'goto'))return;
+  if(target()!==e){key='KeyN';label='Select '+DisplayNames.text(e.name)}
+  return {label,action:'archhelm:'+key+'/'+s.leg+'/'+s.phase+'/'+e.id};
+ }
+ if(s.archDeparture&&r.marked&&e===archPortal())return command('F3','Cross to Silent Arch');
+ if(s.silverFlight){
+  if(s.phase==='refuge'&&!r.inside&&e===laneRoutePort('Ryuku Base'))return command('F2','Approach ore lift');
+  if(s.phase==='approach'&&e===archPort())return command('F2','Fly to Cedar Spire');
+  if(e===expeditionShip('onda')&&(s.phase==='ridge'||s.phase==='patrol'&&r.battle?.warning))return command('F4','Join Onda');
+  if(s.phase==='berth'&&e===archPort())return command('F3','Dock at gallery');
+ }
+ if(!s.cedarEscort)return;
+ if(s.leg==='archReturn'&&e===yardPort())return command('F3',s.phase==='berth'?'Dock at Brass Spire':'Request landing');
+ if(s.phase==='rendezvous'&&e===expeditionShip('kade'))return command('F2','Approach Kade');
+ if(['west','regroup','open'].includes(s.phase)&&e===archPortal())return command('F3','Take western passage');
 }
 function archDepartureReady(){
  const s=p.mission?.expeditionState,onda=expeditionShip('onda'),hole=archPortal();

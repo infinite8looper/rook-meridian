@@ -89,9 +89,77 @@ test('Brass Spire holds the dock button until the port watch clears the convoy',
   const arrival=expeditionState().spireArrival,port=yardPort();`);
  assert.ok(run("helmButton().hidden&&brief().includes('border watch')"));
  run("arrival.heard.push('spireCourse');updateYardFlight(.1)");
- assert.ok(run("helmButton().hidden&&brief().includes('receiving mast')"));
+ assert.ok(run("!helmButton().hidden&&brief().includes('receiving mast')"));
+ run('tapHelm();tapHelm()');
+ assert.ok(run("flight.auto===yardShip('heron').id&&flight.autoMode==='formation'&&helmButton().hidden"));
  run("flight.pos=V.add(port.pos,[0,0,1900]);updateYardFlight(.1);clearFlightTarget();tapHelm()");
  assert.equal(run("helmButton().textContent"),'Dock at Brass Spire');
  run("tapHelm()");
  assert.ok(run("flight.auto===port.id&&flight.autoMode==='dock'&&helmButton().hidden"));
 });
+
+test('the service hall shields the far side and Orders sends a rescue beam only to the two workers',()=>{
+ const run=yardPilot(2);
+ run(`p.yardPromise='roll';
+  flight.pos=[-35053.66,61.98,-25950.96];
+  yardShip('onda').pos=V.add(heronCradle,[900,30,60]);
+  s.heartwaterFlight.heard.push('harbourOrder','veilGuns');updateYardFlight(.1);
+  signalYardWatch(yardObjective());signalYardWatch(yardObjective());`);
+ assert.ok(run("behindHeartwaterYard(yardShip('battery0'))&&!behindHeartwaterYard(yardShip('battery1'))"));
+ assert.equal(run('obj()?.expeditionRole'),'battery1');
+ run("hurt(yardShip('battery1'),5000);updateYardFlight(.1)");
+ assert.match(run("brief()"),/blocks the marked battery.*1 battery ·/);
+ run("const extra=add('salvage','Spare cargo',V.add(flight.pos,[0,0,40]),{good:U.goods[0].name,r:3,scale:1})");
+ assert.equal(run('helmButton().textContent'),'Rescue both workers');
+ run('const rescueButton=helmButton().dataset.action;tapHelm();doAction(rescueButton)');
+ assert.ok(run("!extra.tractor&&yardPodReadings().every(q=>q.tow==='locking')&&helmButton().hidden"));
+ run("resume();advanceUntil(()=>p.mission.yardPatients.every(w=>w.state==='aboard'),8)");
+ assert.equal(run('yardRollCall()'),'bothSafe');
+ run('flight.pos[1]+=600');
+ assert.doesNotMatch(run('brief()'),/blocks the marked battery/);
+});
+
+test('the escort button releases formation at interception and rejoins the freighter after pursuit',()=>{
+ const run=yardPilot(3);
+ run("clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Join Glass Heron');
+ run("const wingAction=helmButton().dataset.action;tapHelm();s.phase='intercept';doAction(wingAction)");
+ assert.equal(run('helmButton().textContent'),'Break formation');
+ run("tapHelm()");
+ assert.ok(run("!flight.auto&&brief().includes('Track (F2)')"));
+ run("s.phase='run';selectExpedition();tapHelm();tapHelm()");
+ assert.ok(run("flight.autoMode==='formation'&&flight.auto===yardShip('heron').id"));
+});
+
+for(const decision of ['lend','copy']){
+ test('the debrief, evidence and chart survive a return to Brass Spire after '+decision,()=>{
+  const run=wagerVisit();
+  run(`p=newPilot('classic');Object.assign(p,{chapter:7,system:'Chugoku',port:'Kyoto Base',yardPromise:'roll',brassSpireSurvey:true,credits:17280,
+   mission:{source:'story',index:7,step:5,n:0,system:'Chugoku',yardRevision:2,spireSettlement:true,balancePaid:10000,legacyReward:13200,
+    yardPatients:[{name:'Masu',state:'aboard'},{name:'Iri',state:'aboard'}]}});
+   spawnLocal();stationPage('concourse');
+   const nextIn=(room,n)=>{for(let i=0;i<n;i++)doAction(room+':next')}`);
+  assert.match(run('brief()'),/Go down to the cargo hold/);
+  run("doAction('dock:yard');nextIn('yard',5)");
+  assert.match(run('brief()'),/Read the back/);
+  run("doAction('yard:tag');resume();doAction('dock:yard')");
+  assert.match(run('brief()'),/outbound berth/);
+  run("nextIn('yard',5)");
+  assert.match(run('brief()'),/protect the worker/);
+  run(`doAction('yard:${decision}');nextIn('yard',2);resume();resume()`);
+  assert.equal(run("p.credits"),20480);
+  assert.equal(run("p.yardSlip"),decision);
+  assert.match(run('brief()'),/30,?000 cr more.*rank 16/);
+  run("p.credits+=30000;pilotRank();resume()");
+  assert.match(run('brief()'),/Speak to Onda in private/);
+  run("doAction('dock:arch');nextIn('arch',1)");
+  assert.match(run('brief()'),decision==='lend'?/signed inspection slip/:/anonymous berth code/);
+  run("nextIn('arch',4);doAction('arch:later');resume()");
+  assert.match(run("brief()"),/holding your chart/);
+  run("doAction('dock:arch');nextIn('arch',2);doAction('arch:sign');nextIn('arch',3)");
+  assert.match(run('brief()'),/Read the chart/);
+  run("doAction('arch:trace');doAction('arch:copy');resume();doAction('dock:arch')");
+  assert.match(run("brief()"),/Bearing copied/);
+  assert.ok(run("p.notebook[ondaBookKey].ondaChart.length===2"));
+ });
+}

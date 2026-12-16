@@ -239,6 +239,22 @@ Listen for Haruto. Approach Glass Heron with Onda. Once the escorts reveal thems
 
 The automated checks cover both signals and a save 0.7 seconds into each freight crossing. Check the actual flight in real time, especially whether there is time to understand the radio and find the controls under pressure. Follow Sumi’s account through the cargo hold and check what Hasumi knows with and without the original inspection slip.
 
+## The two names on the roll
+
+The [yard rehearsal](../scripts/play/yard-pilot.mjs) carries one pilot from Kade’s invitation to the return of the scouts’ dispatch condition. Earlier earnings are supplied. At Slate Landing the pilot spends 42,020 cr on a Surveyor, three Violet Lance I mounts and upgrades, leaving 7,280 cr. Follow the reroute, wait for the wing to cross, then compare the time clock with Sumi’s roll and scan the radiator.
+
+At the radiator one shot towards a battery 546 m away hit the service hall after 156 m. The tracker now checks the yard geometry before recommending a side. Move clear of the gantry if the marked battery is obscured. The rescue control retrieves the two workers even near unrelated cargo. Check both clocks, guard the boarding car, form up on Glass Heron, break away for the four pursuers, then rejoin for the receiving mast. Scripted aim cannot establish how forgiving the fight is for a new pilot.
+
+The pilot arrived with both workers. The 10,000 cr settlement and 3,200 cr recovery payment left 20,480 cr after the hold scene, including after reload. Compare sending the worker’s signature with copying only the berth code. Both decisions were checked separately. The rehearsal ends with the latter and the rank 16 dispatch still due. A separate check supplied the required earnings and followed Onda back to the chart table to copy the eastern bearing. Still fly the intervening contracts without supplied earnings.
+
+## The eastern bearing
+
+The [launch pilot](http://127.0.0.1:8942/carrier-680/review-starts.html?start=bearing) copied the bearing at the chart table. The rank interval was supplied. Listen on the yard channel. Take the marked passage with Objective and Dock. The [queued jump](http://127.0.0.1:8942/carrier-680/review-starts.html?start=ondahold) can be cancelled with Escape. Loading 0.7 seconds into either crossing now keeps the ship in transit. The return test stages the wing at the western aperture.
+
+At the [eastern exit](http://127.0.0.1:8942/carrier-680/review-starts.html?start=orelift), wait for Onda’s bearing, use Go To and get within 1.5 km of the lift. Wait for the chart before leaving for Cedar Spire. The simulation reached the ore lift at 1,497 m, saved, reloaded, heard the relief pilots, and flew to the [seven contacts](http://127.0.0.1:8942/carrier-680/review-starts.html?start=intercept). At 3 km Onda calls his flight back. Select him and rejoin until within 2.5 km. The marker returns to a fighter without taking away a selected target. The same pilot with scripted aim reached the [landing gallery approach](http://127.0.0.1:8942/carrier-680/review-starts.html?start=gallery) after three wing losses. These five additional starts are local snapshots of a simulation run.
+
+Next fly the exposed approach and the lower service bore, confirm the shield indicators, then check the gallery conversation and Hasumi’s departure. Test Kade’s diversion during flight as well as with the targeted regression. The return to Brass Spire and debrief still need a continuous run.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.
@@ -248,7 +264,7 @@ The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40
 | Ashby’s investigation | Review all three starts on desktop and landscape phone. Fly the second half in one sitting and check Ward’s fallback. Verify that Kade’s response to each lead connects to the next investigation. |
 | The Pale Reach Incident through Out of Concord | Review these transitions in the rendered game. Fly the defense through the casualty report and Hearth invitation. Can a returning player identify why loyalties change and which ports remain safe? |
 | Krell’s Refuge | Check the relief call, repairs and gunboat pursuit in manual flight. Play the fleet battle in real time. Check the ferry route on a landscape phone. Earn the next rank through actual work and verify the invitation. |
-| The Glass Heron through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
+| Silent Arch through Forge Vale | Follow each clue to the next person, room or flight deck. Explain access to restricted routes before a launch. |
 | Into Frostline through The Hypergate | Identify what the crew needs from each operation, who received the last delivery and what remains available after the ending. |
 | The Second Register | The first beacon test confirms the skipped briefing, approach, scan and handoff to the named berth. All 40 steps have a control hint. Verify the return to port, Vale’s explanation and every subsequent chapter transition in order. |
 

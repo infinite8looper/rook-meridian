@@ -91,11 +91,20 @@ function buildHeartwaterGuard(s){
   });
  }
 }
+// The watch sockets face opposite sides of the yard. Use the actual
+// service hall and gantry silhouette from the pilot's current position.
+function behindHeartwaterYard(platform){
+ if(!platform?.heartwaterPlatform)return false;
+ const port=laneRoutePort('Yukawa Shipyard'),delta=V.sub(platform.pos,flight.pos);
+ const range=V.len(delta)-platform.r;
+ return !!(port&&range>0&&weaponRayContact(flight.pos,V.unit(delta),port,range));
+}
 function heartwaterObjective(s){
  const r=s.heartwaterFlight,heron=yardShip('heron');
  if(!r.marked)return yardShip('onda');
  if(!r.weapons||s.phase==='release')return heron;
- return expeditionHostiles().find(q=>q.yardBattery)||expeditionHostiles().find(q=>q.yardScreen&&isHostile(q))||heron;
+ const active=expeditionHostiles(),guns=active.filter(q=>q.yardBattery);
+ return guns.find(q=>!behindHeartwaterYard(q))||guns[0]||active.find(q=>q.yardScreen&&isHostile(q))||heron;
 }
 function heartwaterOrders(s){
  const r=s.heartwaterFlight;
@@ -106,9 +115,10 @@ function heartwaterOrders(s){
  const tally=Math.min(6,s.lost.filter(role=>/^escort[0-7]$/.test(role)).length);
  const clock=r.remaining==null?'':' · '+Math.ceil(r.remaining)+'s pressure reserve';
  const pods=yardPodOrders();
- const detail=[guns+' batteries · '+tally+'/6 guards driven off'+clock,pods].filter(Boolean).join(' · ');
+ const detail=[guns+(guns===1?' battery':' batteries')+' · '+tally+'/6 guards driven off'+clock,pods].filter(Boolean).join(' · ');
  if(s.phase==='watch')return [watchOrders(s),detail];
  if(s.phase==='release')return ['Cover Glass Heron as she clears the cradle.',pods||'Sumi has the helm.'];
+ if(guns&&behindHeartwaterYard(obj()))return ['Shipyard blocks the marked battery. Rise above the gantry or go below it.',detail];
  return [guns?'Silence the yard batteries.':tally<6?'Hold the pressure bridge against the yard guard.':'Cover the boarding car.',detail];
 }
 function moveHeartwaterGuard(e,s,dt){

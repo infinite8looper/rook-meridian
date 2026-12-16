@@ -24,7 +24,9 @@ The full test command uses two Node workers, the same allowance as the Pages val
 
 ## Rehearse an opening or workshop scene
 
-Use a fresh, disposable build. The review launcher embeds 120 temporary pilots and isolates the browser’s saved games. Each pilot is checked by loading it through the game before the launcher is written. Some pilots jump to a later story step for review. These checks do not establish that the intervening missions were completed.
+Use a fresh, disposable build. The review launcher embeds 138 temporary pilots and isolates the browser’s saved games. Each pilot is checked by loading it through the game before the launcher is written. Some pilots jump to a later story step for review. These checks do not establish that the intervening missions were completed.
+
+Allow several minutes for the full rehearsal. From the invitation at Slate Landing, [the yard pilot](scripts/play/yard-pilot.mjs) spends supplied earnings at the local dealer, flies the route, rescues the workers and returns to Brass Spire using the simulation. The pilot aims automatically. Check difficulty separately by flying the encounter yourself.
 
 ```sh
 review_dir=$(mktemp -d)
