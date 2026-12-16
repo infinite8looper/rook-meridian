@@ -213,6 +213,8 @@ function arrivalActor(actor,t){
    // on the table. Solve to the heel and let the fingers lie along the wood.
    const tool=actor.toolHands?.(side),writing=actor.writingHand===side;
    let palmBasis=writing?V.basis():tool?tool.map(axis=>root.map(parent=>V.dot(axis,parent))):V.basis(actor.palmYaw?actor.palmYaw(side)-yaw:-side*(role==='bartender'?.12:.18),0,side>0?actor.wipeRoll||0:0);
+   const cup=side===1&&actor.cup;
+   if(cup)palmBasis=cup.axes.map(axis=>root.map(parent=>V.dot(axis,parent)));
    if(actor.grips){
      const local=V.sub(actor.grips(side),pos);
      let target=root.map(axis=>V.dot(axis,local)/scale);
@@ -245,7 +247,8 @@ function arrivalActor(actor,t){
    const wrist=V.add(shoulder,V.mul(axis,span));
    const [sleeve,forearm]=arrivalLimbAxes(body,shoulder,elbow,wrist);
    limb('sleeve',shoulder,sleeve,side);limb('forearm',elbow,forearm,side);
-   if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):actor.tableEdge?Landmarks.boothHand(side):Landmarks.restingCrewHand(side,role==='bartender'),world(wrist),scale,
+   if(cup)r.mesh('booth cup grip',Landmarks.boothCupHand,world(wrist),scale,worldAxes(palmBasis),{mode:24,poseWeight:cup.bend},'#ffffff',portrait);
+   else if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):actor.tableEdge?Landmarks.boothHand(side):Landmarks.restingCrewHand(side,role==='bartender'),world(wrist),scale,
      worldAxes(palmBasis),24,'#ffffff',portrait);
    else if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);
  }

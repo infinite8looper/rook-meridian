@@ -59,7 +59,7 @@
       [
         action("dock", "Meet Kade and Ward at the Hearth arrivals bar.", "Kade — Ward has the customs key. I’ll meet you downstairs at the Hearth bar.", {system:"New York",targetName:"Manhattan",briefing:"ashby"}),
         action("crossing", "Take Ward through the Colorado jump gate.", "Ward — I’ll take your wing. Fly us out to the Colorado gate and I’ll call the controller when we get there.", {system:"New York",destination:"Colorado"}),
-        action("scan", "Take the customs watch and investigate the arriving convoy.", "Ward — Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.", {targetName:"Suspect transport",bondedManifest:true}),
+        action("scan", "Take the customs watch and investigate the arriving convoy.", "Ward — Read the papers first. Plenty of honest pilots get nervous when a patrol pulls alongside.", {targetName:"Suspect transport",bondedManifest:true}),
         action("hunt", "Follow the tagged cargo and bring Ashby in alive.", "Ward — Pueblo tagged their ship. Ashby's running the Silverton field in a Lurcher."),
         action("salvage", "Tractor in Ashby's escape pod.", "Ward — His ship's gone. We've got a live transmitter on the pod. Bring him aboard.", {count:1,targetName:"Ashby's pod",livePod:true}),
         action("crossing", "Carry the prisoner to the Meridian gate.", "Ward — His beacon is steady in your hold. Set course for the Meridian gate. Kade still wants us at Hearth.", {system:"Colorado",destination:"New York",custodyCrossing:true}),
@@ -82,8 +82,8 @@
         say("Elias Rook", "Who had the authority to do that?", "ship"),
         say("Kade", "People in my own building. That’s why I asked for you. My commander wants an outsider’s account of the delivery. I’m flying it with you.", "station"),
         {...say("Meridian Wire", "Concord Security has identified the man it calls Orrel. Officials say he was killed crossing the border. They have released his civilian name. Silas Lonner, a freight broker from Hearth.", "signal"),bulletin:true},
-        say("Elias Rook", "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.", "planet"),
-        say("Kade", "You spoke to him today? Then remember the time. Write down which hand he held against the ship. If the notice changes tomorrow, I want something we can put beside it.", "station"),
+        say("Elias Rook", "Silas? I just spoke to him on the apron at Hearth. He could barely walk. How did he get to the border?", "planet"),
+        say("Kade", "Today? Write down the time, and every word you can remember. If they change that notice tomorrow, I want your account beside it.", "station"),
         {...say("Kade", "Willard has the instruments to examine Ashby's cargo. Come with me. I'd like one person there whose report I can trust.", "station"),escortOffer:true},
         say("Strider", "California patrol to incoming convoy. I'll keep a channel open for you.", "convoy")
       ],

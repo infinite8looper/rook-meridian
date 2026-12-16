@@ -6,6 +6,14 @@ The columns below describe what to build or inspect. An illustration in this reg
 
 The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
 
+## Hearth · Rook’s grip
+
+[Reach and grip](http://127.0.0.1:8942/carrier-777/review-hearth.html?start=askkade) · [Earlier open hand](http://127.0.0.1:8942/carrier-775/review-hearth.html?start=askkade). Choose **Hearth · Ask Kade**, then **Hide game interface** and **Mug and hand**. Check the transition at the table as well as the final silhouette.
+
+* Mark the attachment points of the strap on the cup and the clear space inside it. Place the wrist from that grip, turn the palm as Rook sits and solve the elbow from the shoulder and wrist. Gather the fingers and place the thumb over the top return. The hand uses the existing MakeHuman-derived geometry. WebGL and software use the same position and normal deltas.
+* Sample the sitting motion from 0 through 2.8 s at 30 Hz. Check the table, cup body, elliptical strap, thumb, fingertips and software vertex positions in tests/hearth-guidance.test.mjs. Check the other arm, lamp, cuff support and wrist seam too. The first attempt went through the top return. The left hand and sleeve separately collided with the mug and lamp.
+* Firefox showed a high wrist even after those checks passed. The revised wrist settles lower. The fingers still look thin and spread, the arm needs more weight against the oak and the lip and drink still read too flat. The painting has fuller knuckles, a closer grip and a less prominent lamp. Review from both cameras. Vertex samples cannot establish contact over the full triangles or visual approval. Check a real phone and a software-rendered frame.
+
 ## Hearth · objects at the window
 
 [Current game and painting](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade) · [Previous game and painting](http://127.0.0.1:8942/carrier-761/review-hearth.html?start=askkade). Choose **Hearth · Ask Kade** and **Hide game interface** in each. Let Rook sit. Compare the reflections along the front edge of the oak, the cup, the seat and the area around the reading light. Show the interface again and use **Look out at admissions** for the service cart, bench and relief boat.

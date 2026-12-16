@@ -189,16 +189,6 @@
     "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
-  "3f1755c74ff48794fe27.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 1058493895,
-    "speaker": "Ellis Ward",
-    "text": "Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.",
-    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
-    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time."
-  },
   "a00e8de466a8bde14465.mp3": {
     "engine": "qwen3-tts",
     "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
@@ -228,16 +218,6 @@
     "text": "Prisoner transfer is ready. I'll meet the transport myself.",
     "reference_sha256": "231f0bfe7b019428bb29f5509adaac2341499356cd4314ed70fec80f070fc9dc",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
-  },
-  "9821f4c5d794f3395e0d.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 2552362181,
-    "speaker": "Elias Rook",
-    "text": "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
-    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
-    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark."
   },
   "2494dcfaf59ae92d54c0.mp3": {
     "engine": "qwen3-tts",
@@ -3906,16 +3886,6 @@
     "seed": 4167307315,
     "speaker": "Nami Kade",
     "text": "People in my own building. That\u2019s why I asked for you. My commander wants an outsider\u2019s account of the delivery. I\u2019m flying it with you.",
-    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
-    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
-  },
-  "c4317e32d2645c1287db.mp3": {
-    "engine": "qwen3-tts",
-    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
-    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
-    "seed": 3291577906,
-    "speaker": "Nami Kade",
-    "text": "You spoke to him today? Then remember the time. Write down which hand he held against the ship. If the notice changes tomorrow, I want something we can put beside it.",
     "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
     "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake."
   },
@@ -35696,6 +35666,39 @@
     "text": "A place. The terraforming station on Copper Reach. Said you\u2019d know why she couldn\u2019t say it on an open channel. Want something for the ride?",
     "reference_sha256": "fd1b941d725b454c69fcb36ae5f99dd5c965e948f9715648f3e85e793ef973f5",
     "reference_text": "The woman by the window is Kade. Take your change with you, pilot. Last man who left money on my counter never came back for it.",
+    "device": "cpu"
+  },
+  "95fc9280568e8e506ae0.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2516357760,
+    "speaker": "Elias Rook",
+    "text": "Silas? I just spoke to him on the apron at Hearth. He could barely walk. How did he get to the border?",
+    "reference_sha256": "eeef66828c7e081046284852284f99fb2459b6bc14f111df88291980d549d9e0",
+    "reference_text": "Last thing I remember from Haven Seven was a glass rolling uphill across the bar. Then the whole room went dark.",
+    "device": "cpu"
+  },
+  "8ffda6684546bfc2fb48.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2415765113,
+    "speaker": "Nami Kade",
+    "text": "Today? Write down the time, and every word you can remember. If they change that notice tomorrow, I want your account beside it.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "device": "cpu"
+  },
+  "5a2da05d2b1a91be4062.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1512939630,
+    "speaker": "Ellis Ward",
+    "text": "Read the papers first. Plenty of honest pilots get nervous when a patrol pulls alongside.",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
     "device": "cpu"
   }
 }

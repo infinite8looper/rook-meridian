@@ -1,5 +1,11 @@
 # Voice production
 
+## Copper Reach bulletin and customs
+
+The bulletin now reminds Rook that Silas could barely walk at Hearth. Kade asks for the time and words of their encounter. Ward refers to a patrol. Three replacement Qwen3 takes reuse the cast’s synthetic references. Use docs/voice-auditions for Rook and Ward, its kade-natural directory for Kade, CPU mode and seed offsets 0, 17 and 17 for Rook, Kade and Ward respectively. Recipes are in assets/voice-takes.json.
+
+Whisper base and tiny recovered Rook (7.04 s) and Ward (6.48 s). On Kade (6.00 s) base heard “in” where tiny heard “and” after “time”. Check delivery and emphasis in the [canteen](http://127.0.0.1:8942/carrier-777/review-ashby.html?start=wire). Automated transcription cannot judge the acting. The coverage audit counts 3,479 of 3,713 keys recorded and no broken mappings. Seven later scenes still need 234 lines.
+
 ## Olin Marr at Hearth
 
 The [arrivals counter recording](../assets/voices/d0ae8210f47aafb631bd.mp3) uses the host’s name in both the script and the catalog. Other ports still use their own roles. The old generic Bartender profile also supplied a relay operator. Do not recast unrelated speakers by changing that shared profile.

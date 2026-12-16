@@ -1043,7 +1043,7 @@ class SpaceRenderer{
        float streak=exp(-45.*crossRay*crossRay-2.8*(at.y+.85)*(at.y+.85));
        vec3 glint=vec3(.029,.052,.093)*glaze+vec3(1.95,.86,.24)*streak;
        // The cup blocks the sky and returns a dark, broken reflection.
-       vec2 cup=vec2(2.754,5.10)-loc.xz;
+       vec2 cup=vec2(2.815,5.085)-loc.xz;
        float u=dot(cup,along);
        float width=abs(dot(cup,vec2(-along.y,along.x)))+.026*(wear-.5);
        float depth=u*reflected.y/max(.01,length(reflected.xz));
@@ -1116,7 +1116,7 @@ class SpaceRenderer{
      float grain=(.32+.80*patina)*(.42+.72*wear);
      linear*=mix(vec3(.41,.27,.18),vec3(1.),wear);
      linear=linear*.45+grain*(vec3(.33,.42,.53)*band+vec3(.47,.23,.07)*warm);
-     linear*=(.46+.54*darkFoot)*(.50+.73*spun)*(.31+.85*pits);
+     linear*=(.46+.54*darkFoot)*(.85+.16*spun)*(.19+1.12*pits);
     }
     if(em== -9.){
      float grazing=pow(1.-clamp(dot(nn,view),0.,1.),5.);
@@ -2249,7 +2249,8 @@ class SpaceRenderer{
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
-    const fields=m.speechShape?18:m.uv?12:10,data=new Float32Array(obj.count*fields);
+    const shape=m.poseShape||m.speechShape;
+    const fields=shape?18:m.uv?12:10,data=new Float32Array(obj.count*fields);
     for(let i=0;i<obj.count;i++){
      // A single large hull has hundreds of thousands of vertices. Copy
      // directly into its GPU buffer without three temporary arrays per vertex.
@@ -2258,7 +2259,7 @@ class SpaceRenderer{
      data[at+3]=m.n[j];data[at+4]=m.n[j+1];data[at+5]=m.n[j+2];
      data[at+6]=m.c[j];data[at+7]=m.c[j+1];data[at+8]=m.c[j+2];
      const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
-     if(m.speechShape&&6*i<m.speechShape.length)for(let k=0;k<6;k++)data[at+12+k]=m.speechShape[i*6+k];
+     if(shape&&6*i<shape.length)for(let k=0;k<6;k++)data[at+12+k]=shape[i*6+k];
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }
     obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
@@ -2266,7 +2267,7 @@ class SpaceRenderer{
   return obj;
  }
  mesh(key,build,pos,scale=1,basis=null,mode=0,color='#ffffff',texture=null,deckLight=null,revealZ=null,paintCenter=null,geology=null){
-  const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,performance=material?.performance,jaw=performance?1:material?.jaw||0;
+  const material=typeof mode==='object'?mode:null,rotation=material?.neck||material?.shoulder,eyes=material?.eyes,performance=material?.performance,jaw=performance?1:material?.poseWeight||material?.jaw||0;
   if(material)mode=material.mode;
   if(this.systemLighting?.lamps&&(mode===6||mode===20))mode=32;
   if((mode===15||mode===25||mode===29)&&this.gl&&this.ringMeshes){
@@ -2355,7 +2356,7 @@ class SpaceRenderer{
   }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
   gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);
   this.attr(p,'aP',3,obj.stride,0);this.attr(p,'aN',3,obj.stride,12);this.attr(p,'aC',3,obj.stride,24);this.attr(p,'aE',1,obj.stride,36);
-  const fitted=!!obj.m.speechShape;
+  const fitted=!!(obj.m.speechShape||obj.m.poseShape);
   if(fitted||this.speechInputs){
    if(performance){
     obj.facePose??=new SenetFacePose(obj.m);

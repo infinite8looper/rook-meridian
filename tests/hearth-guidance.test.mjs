@@ -454,6 +454,48 @@ test('pressure panes fit the clear bays, face into the bar and use their own dep
  assert.ok(report.center<report.outside&&report.outside<report.inside,JSON.stringify(report));
 });
 
+test('Rook reaches around the rolled handle, with the thumb above it and finger pads behind it',()=>{
+ const run=open(new Map());
+ const result=run(`(()=>{
+  const mesh=Landmarks.boothCupHand(),{x,z,angle}=hearthBoothCups[0];
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const indices=[...new Map(crewHandFaces.map((id,i)=>[id,i])).values()];
+  const skin=new DeckJointSkin(mesh);
+  let gap=Infinity,closest=Infinity,cup=Infinity,edge=Infinity,tips=0,thumb=0;
+  for(let frame=0;frame<=84;frame++){
+   const t=frame/30,actor=hearthBarParty('booth',t,'Kade','',0,t).cast[0];
+   renderer.mesh=(key,build,pos,scale,basis,material)=>{
+    if(key!=='booth cup grip')return;
+    const bent=material.poseWeight;
+    const cpu=skin.pose([0,0,0,1],bent);
+    for(const i of indices){
+     const q=mesh.p.slice(i*3,i*3+3).map((v,j)=>v+bent*mesh.poseShape[i*6+j]);
+     if(q.some((v,j)=>Math.abs(v-cpu.p[i*3+j])>1e-6))throw Error('Software grip differs at frame '+frame);
+     const [a,y,b]=mountToWorld(q,pos,basis,scale);
+     if(a< -13.88&&Math.abs(b-20.30)<.875)edge=Math.min(edge,y-.78);
+     const u=(a-x)*c+(b-z)*s,w=-(a-x)*s+(b-z)*c,v=y-.78;
+     cup=Math.min(cup,Math.max(Math.hypot(u,w)-.061,y-.911));
+     if(v>.15||u>.14||u<.045||Math.abs(w)>.025)continue;
+     if(frame===84&&w<-.010&&u<.112&&v<.105&&v>.025)tips++;
+     if(frame===84&&v>.121&&u<.109&&Math.abs(w)<.01)thumb++;
+     for(let j=1;j<hearthCupHandle.length;j++){
+      const [h,k]=hearthCupHandle[j-1],[l,m]=hearthCupHandle[j],dx=l-h,dy=m-k;
+      const r=clamp(((u-h)*dx+(v-k)*dy)/(dx*dx+dy*dy),0,1);
+      // Distance in units of the elliptical cross section of the strap.
+      const clearance=Math.hypot(Math.hypot(u-h-dx*r,v-k-dy*r)/.0048,w/.010)-1;
+      gap=Math.min(gap,clearance);
+      if(frame===84)closest=Math.min(closest,clearance);
+     }
+    }
+   };
+   arrivalActor(actor,t);
+  }
+  return {edge,cup,gap,closest,tips,thumb};
+ })()`);
+ assert.ok(result.cup>.002&&result.edge>=0&&result.gap>0,JSON.stringify(result));
+ assert.ok(result.closest<.20&&result.tips>15&&result.thumb>0,JSON.stringify(result));
+});
+
 test('both pilots clear the booth edge while sitting and the cuffs rest on the oak',()=>{
  const run=open(new Map());
  const stats=run(`(()=>{

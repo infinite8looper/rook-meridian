@@ -925,6 +925,13 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   else keyFlight(control.key,{});
   return;
  }
+ if(a==='passagehelm'){
+  const control=passageHelmControl();
+  if(control?.action!==action)return;
+  if(control.key==='select')focusId=control.id;
+  else keyFlight(control.key,{});
+  return;
+ }
  if(a==='copperhelm'){
   const control=copperHelmControl();
   if(control?.action!==action)return;

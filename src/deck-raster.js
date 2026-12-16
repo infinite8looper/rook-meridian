@@ -4,6 +4,12 @@
 class DeckJointSkin {
  constructor(mesh){
   this.rest=mesh;this.p=Float32Array.from(mesh.p);this.n=Float32Array.from(mesh.n);
+  // A single hand pose uses the same position and normal deltas as the GPU.
+  if(mesh.poseShape){
+   this.bands=[];
+   this.speech=Array.from({length:mesh.p.length/3},(_,i)=>i*3);
+   return;
+  }
   const bands=new Map();
   for(let i=0;i<mesh.p.length;i+=3){
    const y=mesh.p[i+1],z=mesh.p[i+2];
@@ -79,7 +85,7 @@ class DeckJointSkin {
     for(let k=0;k<3;k++)this.n[i+k]/=length;
    }
   }else if(jaw&&this.speech){
-   const d=this.rest.speechShape;
+   const d=this.rest.poseShape||this.rest.speechShape;
    for(const i of this.speech){
     const a=i*2;
     for(let k=0;k<3;k++){this.p[i+k]+=jaw*d[a+k];this.n[i+k]+=jaw*d[a+3+k]}
@@ -302,9 +308,9 @@ class DeckRaster {
   const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
   this.eyes=obj.eyes;this.fittedEyes=!!mesh.speechShape;
   let shape=mesh;
-  if(obj.rotation){
+  if(obj.rotation||mesh.poseShape){
    if(!this.joints.has(mesh))this.joints.set(mesh,new DeckJointSkin(mesh));
-   shape=this.joints.get(mesh).pose(obj.rotation,obj.jaw,obj.performance);
+   shape=this.joints.get(mesh).pose(obj.rotation||[0,0,0,1],obj.jaw,obj.performance);
   }
   const {p,n}=shape;
   const relative=V.sub(obj.pos,camera.eye),off=camera.basis.map(axis=>V.dot(axis,relative));
@@ -326,7 +332,7 @@ class DeckRaster {
   const localEye=mesh.closedSolids||collar||glass||actor&&lamps?.[2]?.[3]>0?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
   const planes=p.length>=deckBlockSize?deckClipPlanes(matrix,off,this.width/(2*this.sx),this.height/(2*this.sy),near):null;
   let blocks=null;
-  if(planes){
+  if(planes&&!mesh.poseShape){
    if(!this.blocks.has(mesh))this.blocks.set(mesh,deckBlockBounds(mesh.p,!!obj.rotation,mesh.shoulderSleeve));
    blocks=this.blocks.get(mesh);
   }
