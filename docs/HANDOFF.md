@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Desktop receipt check
+
+**Latest check.** [Hearth with reference](http://127.0.0.1:8942/carrier-749/review-hearth.html?start=askkade) and [Two drinks](http://127.0.0.1:8942/carrier-749/review-vale.html?start=valecopy). Select the highlighted temporary pilot. Firefox desktop, build e865f6513c300654, Meet Vale in the bar → Keep the copy → Pilot log showed Paid in full, the carbon and the updated passenger entry. 237 focused checks passed for cb3eeadc, including the save and restart, guidance, contracts, residents and homecoming sets. Preview workflow 49750052553 was still testing an older revision at 03:39 ET. Verify GitHub main and Pages separately.
+
+**Next.** Keep the Hearth comparison available for Jeremy before extending the render treatment. Continue the [remaining story audit](CAMPAIGN-CONTINUITY.md#remaining-audit) with the early Ashby investigation, manual clarity and a return from a save. See the next two entries for the checkpoint collections and outstanding object quality. Existing unrelated edits in docs/HANDOFF.md and src/npc-cargo.js, untracked notes, Claude directory and cast shapes must stay separate.
+
 ## December 16 · Two drinks
 
 **Local review.** [Hearth painting comparison](http://127.0.0.1:8942/carrier-749/review-hearth.html?start=askkade), [57 Second Register starts](http://127.0.0.1:8942/carrier-749/review-vale.html?start=valecopy), [204 broader starts](http://127.0.0.1:8942/carrier-749/review-campaign.html?start=nextsurvey). Temporary pilots, validated restores, HTTP bundle e865f6513c300654. Select the highlighted start. For the ship use Ask Kade, Look out at admissions then Hide game interface. Keep the same single-room visual review pending feedback. No other sets have been reworked in this pass. 60ccdda1 passed 1,020 checks and reached main. Check latest main and deployed Pages separately.
