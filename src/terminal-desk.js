@@ -51,10 +51,11 @@ function terminalDeskBody(offers){
 }
 
 function terminalDeskAction(action,key){
- if(action!=='readposting'&&action!=='takeposting')return false;
+ const ferry=action==='reviewferry';
+ if(!ferry&&action!=='readposting'&&action!=='takeposting')return false;
  if(mode!=='station'||lastPortTab!=='dispatch'||p.mission)return true;
  const index=Number(key),offers=terminalJobs();
- if(!Number.isInteger(index)||!offers[index])return true;
+ if(!Number.isInteger(index)||!offers[index]||ferry&&!offers[index].patrolCall?.ward)return true;
  if(action==='takeposting')startMission('job',0,offers[index]);
  else{
   inspectedPosting=index;
@@ -63,6 +64,7 @@ function terminalDeskAction(action,key){
   const list=ui.querySelector('.posting-scroll');
   if(list)list.scrollTop=scroll;
   setFocusAction('readposting:'+index,true);
+  if(ferry)ui.querySelector('.posting-detail')?.scrollIntoView?.({block:'nearest'});
  }
  return true;
 }

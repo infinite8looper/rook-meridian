@@ -83,13 +83,46 @@ function escapeBrief(){
  return reason+escapeOrders().join(' ');
 }
 function atDeparturePad(){return step()?.briefing==='departure'&&p.port==='Manhattan'&&p.system==='New York'}
+// A lead for an independent pilot, never an assigned waypoint. Leave
+// manually plotted routes, other contracts and a pending dispatch alone.
+function paleRescueLead(){
+ if(p?.slot!=='classic'||p.chapter!==3||p.system!=='California'||!p.paleWatch||p.paleWatch.rescue||
+    p.mission||p.departureBookmark||p.departureCourse||p.departureInvited||routeEnd||
+    p.port||mode!=='flight'||flight.localCourse||flight.auto||flight.sequence||warp||transit)return;
+ const work=currentStoryWork();
+ if(work?.earned||work?.target==null||pilotWorth()>=work.target)return;
+ const port=defenseStation();
+ if(port&&dist(flight.pos,port.pos)<=12000&&canRouteToBerth(port)&&commissionResidents(port.name)?.length!==0)return port;
+}
+function departureHelmControl(){
+ if(p?.slot!=='classic'||p.chapter!==3||p.mission||p.port||mode!=='flight'||warp||transit||flight.sequence||
+    flight.dockingWait||flight.berthQueued||flight.gateQueued||heldDockOrder()||flight.localCourse||flight.auto)return;
+ let e,label;
+ if(!p.departureCourse){
+  e=paleRescueLead();
+  if(!e)return;
+  label='Dock for rescue work';
+ }else{
+  e=obj();
+  if(!e||!canRouteToBerth(e))return;
+  if(p.system==='New York'){
+   if(routeEnd||e!==invitedPort())return;
+  }else if(routeEnd!=='New York'||!e.destination||e!==routeTarget())return;
+  label='Route and dock · '+DisplayNames.text(e.name);
+ }
+ return {label,id:e.id,action:'departurehelm:'+p.system+'/'+e.id};
+}
 function departureIntervalOrders(){
  if(p?.slot!=='classic'||p.chapter!==3||p.mission)return null;
  const work=currentStoryWork();
  if(!p.departureBookmark&&!p.departureInvited&&!work?.earned){
   const left=(work?.target??rankThresholds[6])-pilotWorth();
-  if(left>0&&(work?.target!=null||p.rank<7))return ['Earn '+num(left)+' cr more in net worth for pilot rank 7.',
-   'Kade is tracing Greyfin · take contracts, trade cargo or sell salvage.'];
+  if(left>0&&(work?.target!=null||p.rank<7)){
+   const title='Earn '+num(left)+' cr more in net worth for pilot rank 7.';
+   if(atPaleWatch()&&!p.paleWatch.rescue&&commissionResidents(p.port)?.length!==0)return [title,'Kade is tracing Greyfin. Dispatch → A borrowed suit · optional rescue.'];
+   if(paleRescueLead())return [title,'Kade is tracing Greyfin. Pale Reach has an unclaimed suit signal.'];
+   return [title,'Kade is tracing Greyfin · take contracts, trade cargo or sell salvage.'];
+  }
  }
  const title=p.departureBookmark?'Return to Kade about her private flight plan.':'Meet Kade on the Hearth landing apron.';
  if(p.system==='New York'&&p.port==='Manhattan')return [title,'Concourse → Meet Kade by the ship'];
@@ -129,8 +162,22 @@ function updateDepartureInvitation(dt){
  say(ClassicStory[3].steps[0].radio,undefined,1);
  radio.hearthPilot=p;radio.voiced=AudioDeck.isSpeaking();save();
 }
-function departureDispatch(){
- if(waitingForDeparture())return '<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is tracing the Greyfin</h2><p>Local contracts, cargo sales and salvage count toward pilot rank 7.</p><p>'+esc(progressionSummary())+'</p></article>';
+function paleWorkLink(offers,postings){
+ if(!atPaleWatch()||p.mission)return '';
+ const search=offers.findIndex(job=>job.paleSearch);
+ if(search>=0){
+  const job=offers[search];
+  return '<p>The rescue desk has one suit signal left. The woman it was issued to is already here.</p>'+
+   button(job.title+' · '+num(job.reward)+' cr','commission:'+search,'act');
+ }
+ const flight=postings.findIndex(job=>job.patrolCall?.ward);
+ if(flight<0)return '';
+ const job=postings[flight];
+ return '<p>Mina and Jori are booked on '+esc(job.patrolCall.ship)+'. The ferry has two conflicting clearances.</p>'+
+  button('Review ferry patrol · '+num(job.reward)+' cr','reviewferry:'+flight,'act');
+}
+function departureDispatch(workLink=''){
+ if(waitingForDeparture())return '<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Kade is tracing the Greyfin</h2><p>Trade, sell salvage or fly a contract. Kade will call on a clear channel at pilot rank 7.</p><p>'+esc(progressionSummary())+'</p>'+workLink+'</article>';
  return '<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Hearth landing apron</h2><p>'+esc(ClassicStory[3].steps[0].radio.split(' — ')[1])+'</p>'+button(p.port==='Manhattan'?'Meet Kade by the ship':'Plot a course to Hearth','acceptstory','act primary')+'</article>';
 }
 function departureDialogue(s){

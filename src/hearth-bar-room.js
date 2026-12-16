@@ -2,7 +2,7 @@
 const hearthBoothCups=[{x:-14.285,z:20.575,tone:'#9e9381',angle:.996}];
 // The short returns on the pressed strap leave an 89 mm opening.
 // Model, hand target and clearance probes all use the same centreline.
-const hearthCupHandle=[[.051,.116],[.084,.116],[.092,.114],[.099,.108],[.102,.099],
+const hearthCupHandle=[[.056,.116],[.084,.116],[.092,.114],[.099,.108],[.102,.099],
   [.102,.034],[.099,.025],[.092,.019],[.084,.017],[.048,.017]];
 function hearthCupReach(t){
  const {x,z,angle}=hearthBoothCups[0],c=Math.cos(angle),s=Math.sin(angle);
@@ -184,24 +184,43 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  }
  function mug(x,y,z,tone='#7c8176',angle=.24+.32*Math.sin(z*9),gripped=false){
    // Rolled steel lip, inset liquid and a worn foot ring.
-   const start=m.p.length;
    const shell=[[y,.044],[y+.004,.048],[y+.010,.052],[y+.026,.053],[y+.104,.057],
      [y+.122,.058],[y+.124,.0598],[y+.127,.0602],[y+.129,.0598],[y+.1302,.059],[y+.131,.0576],[y+.1306,.056],[y+.129,.055],[y+.126,.055],[y+.116,.053]];
    const sides=gripped?88:36,TAU=Math.PI*2;
    const circle=(h,r)=>Array.from({length:sides},(_,i)=>[x+r*Math.cos(i*TAU/sides),h,z+r*Math.sin(i*TAU/sides)]);
    const rings=shell.map(([h,r])=>circle(h,r));cap(m,rings[0],tone,0,[x,y+.04,z]);
+   // Follow the sheet over the crown and down the inner wall. A reference
+   // point on the cylinder axis flips the winding at the top of the roll.
+   const normals=shell.map(([h,r],i)=>{
+     const a=shell[Math.max(0,i-1)],b=shell[Math.min(i+1,shell.length-1)];
+     const dh=b[0]-a[0],dr=b[1]-a[1],len=Math.hypot(dh,dr);
+     return [dh/(len*r),-dr/len];
+   });
    for(let i=1;i<rings.length;i++){
-     if(i<11)join(m,rings[i-1],rings[i],i>5?'#a9a69a':tone,i>5?-4:-6);
-     else for(let j=0;j<sides;j++){
-       const k=(j+1)%sides,a=rings[i-1],b=rings[i];
-       quad(m,a[j],a[k],b[k],b[j],'#38312d',i<13?-4:0,[x+1.15*(a[j][0]-x),a[j][1]-.001,z+1.15*(a[j][2]-z)]);
+     const from=m.p.length,a=rings[i-1],b=rings[i];
+     for(let j=0;j<sides;j++){
+       const k=(j+1)%sides;
+       quad(m,a[j],b[j],b[k],a[k],i>10?'#38312d':i>5?'#a9a69a':tone,i<6?-6:i<13?-4:0);
+     }
+     for(let j=from;j<m.p.length;j+=3){
+       const [scale,ny]=normals[m.p[j+1]===shell[i][0]?i:i-1];
+       m.n[j]=(m.p[j]-x)*scale;m.n[j+1]=ny;m.n[j+2]=(m.p[j+2]-z)*scale;
      }
    }
-   turn(start,1,z,x);
    // The drink darkens away from the window. Give the meniscus a
    // separate sloped rim so that a narrow glint moves with the eye.
    const drink=circle(y+.1135,.0498);
-   join(m,drink,rings.at(-1),'#462412',-9);
+   // The liquid climbs the wall. Face the triangles inward and up so
+   // the software camera sees the same highlight as the GPU.
+   let inner=drink;
+   for(const outer of [circle(y+.1138,.0514),circle(y+.1146,.0524),rings.at(-1)]){
+     const from=m.p.length;
+     for(let j=0;j<sides;j++){
+       const k=(j+1)%sides;
+       quad(m,inner[j],inner[k],outer[k],outer[j],'#462412',-9);
+     }
+     turn(from,1,z,x);inner=outer;
+   }
    cap(m,drink,'#25180f',-9,[x,y+.108,z]);
    // A continuous rolled strap with a returned end at each rivet.
    // Form its cross-sections perpendicular to the tangent of the bend.
@@ -209,16 +228,25 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    const point=(u,v,w)=>[x+c*u-s*w,y+v,z+s*u+c*w];
    const handle=gripped?hearthCupHandle:[[.051,.103],[.078,.103],[.087,.101],[.094,.095],[.097,.087],
      [.096,.052],[.093,.042],[.087,.035],[.08,.032],[.048,.032]];
+   const sections=gripped?24:10;
    const strip=handle.map(([u,v],i)=>{
      const a=handle[Math.max(0,i-1)],b=handle[Math.min(handle.length-1,i+1)];
      const phi=Math.atan2(b[1]-a[1],b[0]-a[0]);
-     return Array.from({length:10},(_,j)=>{
-       const h=.0048*Math.cos(j*Math.PI/5);
-       return point(u-h*Math.sin(phi),v+h*Math.cos(phi),.010*Math.sin(j*Math.PI/5));
+     return Array.from({length:sections},(_,j)=>{
+       const h=.0048*Math.cos(j*TAU/sections);
+       return point(u-h*Math.sin(phi),v+h*Math.cos(phi),.010*Math.sin(j*TAU/sections));
      });
    });
    for(let j=1;j<strip.length;j++)join(m,strip[j-1],strip[j],'#817f70',-4);
-   for(const [u,v] of [handle[0],handle.at(-1)]){
+   // Swaged sockets and two concentric beads where the handle meets
+   // the wall. Keep them inside the existing rivet head and hand gap.
+   if(gripped)for(const [,v] of [handle[0],handle.at(-1)]){
+     const seat=v>.1?.057:.052;
+     tube(m,point(seat-.001,v,0),point(seat+.001,v,0),.012,.0105,iron,32,-4);
+     tube(m,point(seat+.001,v,0),point(seat+.002,v,0),.0105,.0085,'#a9a69a',32,-4);
+   }
+   for(const [end,v] of [handle[0],handle.at(-1)]){
+     const u=gripped&&v>.1?.051:end;
      rod(point(u+.005,v,0),point(u+.011,v,0),.0085,iron,20);
      rod(point(u+.011,v,0),point(u+.014,v,0),.006,brass,10);
    }

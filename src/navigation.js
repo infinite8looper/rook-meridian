@@ -1248,7 +1248,7 @@ function canRouteToLocalPort(){
  // Kade can hold a place at the table while Rook trades. Older pilots
  // can have the bookmark without a rank target for this chapter.
  return p.slot==='free'||p.chapter>=13||currentStoryWork()?.target!=null||
-  p.slot==='classic'&&p.chapter===2&&!!p.willardBookmark;
+  p.slot==='classic'&&(p.chapter===2&&!!p.willardBookmark||p.chapter===3&&!!p.departureCourse);
 }
 function canRouteToBerth(e){
  // A lane route may finish at the same gate as a manual approach.

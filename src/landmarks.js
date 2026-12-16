@@ -7879,7 +7879,13 @@
       [-.064,.061,.059,-.009],[-.057,.063,.062,-.010],[-.038,.059,.059,-.009],
       [-.023,.057,.056,-.006],[.011,.049,.051],[.033,.034,.036]
     ],'#593b27',36,true);
-    mapSurfaceTriangles(coat,0,coat.p.length,(x,y,z)=>atlasQuarter(1,.67+.087*Math.atan2(x,z)/Math.PI,.62-y*.85));
+    // Unwrap each face on its own side of the back seam. Interpolating
+    // from +pi to -pi used to smear a full sleeve over one triangle.
+    mapSurfaceTriangles(coat,0,coat.p.length,(x,y,z,center)=>{
+      let a=Math.atan2(x,z);
+      if(z<0&&x*center[0]<=0)a=center[0]<0?-Math.abs(a):Math.abs(a);
+      return atlasQuarter(1,.67+.087*a/Math.PI,.62-y*.85);
+    });
     deckContour(wrist,[0,0,0],[
       [-.256,.020,.016],[-.246,.026,.020],[-.236,.029,.021],[-.222,.030,.023],
       [-.208,.031,.025],[-.194,.032,.026],[-.178,.034,.029,-.001],
@@ -7889,28 +7895,42 @@
     wrist.e.fill(-15);
     // Paper over a polymer lining. The printing and crimp are part of
     // the bracelet, independent of the portrait atlas on the skin.
-    deckContour(wrist,[0,0,0],[[-.222,.031,.025],[-.221,.033,.027],[-.198,.035,.029],[-.197,.033,.027]],'#d5c9af',48);
-    for(let i=0;i<18;i++){
-      const a=TAU*i/18;
-      const point=(angle,y)=>[(.0348+.085*(y+.210))*Math.cos(angle),y,(.0288+.085*(y+.210))*Math.sin(angle)];
-      if(i===3||i===12){
-        const [x,y,z]=point(a,-.210);
-        tube(wrist,[x,y,z],[x*1.045,y,z*1.045],.003,.003,'#807567',12);
-      }else{
-        const width=i%3?.036:.082;
-        quad(wrist,point(a,-.216),point(a,-.202),point(a+width,-.202),point(a+width,-.216),'#60554c',0,[0,-.21,0]);
+    deckContour(wrist,[0,0,0],[[-.222,.031,.025],[-.221,.033,.027],[-.198,.035,.029],[-.197,.033,.027]],'#d5c9af',96);
+    // Project print onto the same tapered ellipse as the paper. The
+    // offset is smaller than a sheet of card, even at the narrow end.
+    const wrap=(a,y,lift=.00014)=>{
+      const radius=.033+.002*(y+.221)/.023+lift;
+      return [radius*Math.cos(a),y,(radius-.006)*Math.sin(a)];
+    };
+    const ink=(a,w,y,h,color='#453c36')=>{
+      const n=Math.ceil(w/.047);
+      for(let j=0;j<n;j++){
+        const l=a+w*j/n,r=a+w*(j+1)/n;
+        quad(wrist,wrap(l,y),wrap(l,y+h),wrap(r,y+h),wrap(r,y),color,0,[0,-.21,0]);
       }
-    }
-    // Readable density of a hospital issue band. The stock number is
-    // printed on the lining, following the taper of the wrist.
-    const print=(a,y)=>[(.0355+.085*(y+.210))*Math.cos(a),y,(.0295+.085*(y+.210))*Math.sin(a)];
+    };
+    // Repeat the Haven Seven mark, machine bars and tear guide so a
+    // reader can identify the band from either side of the wrist.
     for(let j=0;j<3;j++){
-      let a=TAU*(j+.19)/3;
+      const start=TAU*j/3;
+      for(let k=0;k<12;k++)ink(start+.174*k,.092,-.2196,.00052,'#978873');
+      ink(start+.25,1.65,-.2006,.0006,'#847366');
+      const letters=['1010111','1010001','1110010','1010010','1010100'];
+      letters.forEach((line,row)=>[...line].forEach((cell,k)=>{
+        if(cell==='1')ink(start+.268+k*.032,.032,-.208-row*.0011,.0011);
+      }));
+      let a=start+.591;
       for(let i=0;i<26;i++){
         const width=.011+.009*((i*7+j*3)%4);
-        const end=a+width;
-        quad(wrist,print(a,-.214),print(end,-.214),print(end,-.204),print(a,-.204),'#34291e',0,[0,-.21,0]);
-        a=end+.017+.006*(i%3);
+        ink(a,width,-.217,.010);
+        if(i%3!==1)ink(a,width,-.2056,.0018,'#786c5d');
+        a+=width+.017+.006*(i%3);
+      }
+      if(j===0){
+        const pin=d=>wrap(start+.09,-.21,d);
+        tube(wrist,pin(-.0007),pin(.0005),.0039,.0039,'#82796d',24);
+        tube(wrist,pin(.0005),pin(.0012),.0035,.0029,'#bcb3a5',24);
+        tube(wrist,pin(.0012),pin(.0014),.0014,.0013,'#514940',16);
       }
     }
     return coat;

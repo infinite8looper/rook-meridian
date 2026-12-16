@@ -329,14 +329,16 @@ function bountyOrders(){
  if(!s.active)return [st.text,'Controls → Nav → Plot intercept · '+displayDistance(dist(flight.pos,s.sites[st.leg]))+' to contact sector'];
  if(s.away)return ['Return to the interception sector.',Math.ceil(35-s.away)+' s until dispatch recalls the contract'];
  const remaining=world.filter(e=>e.bountyLeg===st.leg&&!e.dead).length;
- const crew=p.mission.def.patrolCrew;
+ const {patrolCrew:crew,patrolCall:call}=p.mission.def;
+ if(call?.ward&&!s.warned&&!s.relief)return ['Warn '+call.ship+' before reinforcements arrive.',
+  'Scan a marked ship within '+displayDistance(cargoScannerRange)+' (O) · '+remaining+' remaining'];
  if(crew){
   const {sent,lost}=patrolRoll(p.mission);
   const support=sent?(sent-lost.length)+' of '+sent+' still flying':patrolArrival(st.terminalSupport);
   const extra=st.reserve&&!s.relief?' · '+st.reserve+' in reserve':'';
-  return ['Clear the marked flight · '+remaining+' remaining',crew.name+' · '+support+extra];
+  const status=call?.ward?call.ship+(s.warned?' warned':' turned back')+' · ':'';
+  return ['Clear the marked flight · '+remaining+' remaining',status+crew.name+' · '+support+extra];
  }
- const call=p.mission.def.patrolCall;
  if(call?.mail)return [st.text,s.warned?'Els has the forwarding list':'Scan the platform for Els before it goes down'];
  const hint=call?(s.warned?call.ship+' warned · '+(s.relief?'second flight on station':st.reserve+' inbound'):
   s.relief?call.ship+' turned back':'Scan a marked ship to warn '+call.ship+' before reinforcements arrive'):st.site+' · '+p.mission.def.targetFaction;
@@ -360,12 +362,14 @@ function briefLocalPatrol(job,index,seed,crewIndex=0){
   job.brief+=' '+(st.terminalSupport?'A relief wing will join you.':'You’ll be flying alone.');
   return;
  }
+ const ward=atPaleWatch()&&p.paleWatch.rescue&&!p.paleWatch.transfer&&!p.paleWatch.ferry&&index===0;
+ // A relief wing can cover the pilot while the ferry waits for clearance.
+ // Keep the vendor's formation, timing, pay and named crew on the offer.
  if(st.terminalSupport){
   briefPatrolCrew(job,hash(seed)+crewIndex);
-  return;
+  if(!ward)return;
  }
  if(!st.reserve||st.wing<2)return;
- const ward=atPaleWatch()&&p.paleWatch.rescue&&!p.paleWatch.transfer&&!p.paleWatch.ferry&&index===0;
  const routes=[
   ['First Chair','The school ferry has a clearance for a closed lane. Twelve children are already strapped in.','The class made the crossing. Their teacher sent me a drawing of my ship with twelve pilots in it.','The ferry turned back. The class spent the night in the ticket hall.'],
   ['Salt Glass','The cold store sent two different berths to the ice boat. Her pumps have six hours left.','The ice boat unloaded with frost on the hatches. The fish market opens at dawn.','The ice boat missed the auction. The crew spent the night salting the catch.'],
@@ -386,7 +390,9 @@ function briefLocalPatrol(job,index,seed,crewIndex=0){
  const [brief,early,late]=(calls.length&&returnClearance(ship,calls,near.name))||opening;
  job.patrolCall={ship,early,late,ward:!!ward};
  job.title=ship+' · False clearance';
- job.brief=brief+' Clear the marked flight. Scan any of its first '+st.wing+' ships before reinforcements arrive to warn '+ship+'.';
+ const warning='Scan any of its first '+st.wing+' ships before reinforcements arrive to warn '+ship+'.';
+ job.brief=job.patrolCrew?brief+' Scan a marked ship before reinforcements arrive to warn '+ship+'. '+job.brief:
+  brief+' Clear the marked flight. '+warning;
 }
 
 function returnClearance(ship,calls,mark){
@@ -456,6 +462,24 @@ function briefDeadLetters(jobs){
   late:'Els bought a box of envelopes. She’s sending the letters back with a note in each one to say where she looked.'};
 }
 
+function patrolHelmControl(){
+ const m=p?.mission,s=m?.bounty,st=step();
+ if(mode!=='flight'||!s||st?.kind!=='bounty'||m.system!==p.system||m.terminalClosing||p.port||
+    warp||transit||flight.localCourse||flight.sequence||flight.dockingWait||flight.berthQueued||flight.gateQueued||heldDockOrder())return;
+ const offer=(key,label,e)=>({key,label,id:e.id,action:'patrolhelm:'+key+'/'+m.step+'/'+e.id});
+ if(!s.active){
+  const fix=contractCourseTarget();
+  if(fix?.bountyFix&&!fix.dead&&!flight.auto)return offer('course','Plot intercept',fix);
+  return;
+ }
+ const call=m.def.patrolCall;
+ if(!call||call.mail||s.warned||s.relief||s.away)return;
+ const eligible=e=>e?.bountyLeg===st.leg&&e.bountySlot<st.wing&&canScanShip(e);
+ const selected=target();
+ if(eligible(selected))return offer('scan','Scan for '+call.ship,selected);
+ const ship=nearest(world.filter(eligible));
+ if(ship)return offer('select','Select ship to scan',ship);
+}
 function interceptPatrolCall(e){
  const m=p.mission,s=m?.bounty,call=m?.def?.patrolCall,st=step();
  if(!call||!s?.active||st?.kind!=='bounty'||e.bountyLeg!==st.leg||e.bountySlot>=st.wing)return false;

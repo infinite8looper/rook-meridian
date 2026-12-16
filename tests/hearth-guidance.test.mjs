@@ -412,6 +412,28 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
    }
    return rack.size===2&&!rack.has(undefined)&&lamps.size===3&&!lamps.has(undefined)&&drink.has(894)&&drink.has(896)&&handle;
  })()`));
+ // A low eye can see the far edge of the drink. Both its geometric
+ // winding and shading normals must face up, including the curved edge.
+ assert.ok(run(`(()=>{
+   const {x,z}=hearthBoothCups[0],{p:pos,n,e}=barMesh;
+   const slopes=new Set();let crown=0,liquid=0;
+   for(let i=0;i<pos.length;i+=9){
+     const dx=pos[i]+hearthBarOrigin[0]-x,dz=pos[i+2]+hearthBarOrigin[2]-z;
+     if(Math.hypot(dx,dz)>.062)continue;
+     const y=pos[i+1]+hearthBarOrigin[1];
+     // The handle socket used to show through the far inner wall.
+     if(e[i/3]===-4&&y>.895&&y<.905&&Math.hypot(dx,dz)<.055)return false;
+     if(e[i/3]===-4&&Math.abs(y-.911)<1e-6){
+       if(n[i+1]<.99)return false;
+       crown++;
+     }
+     if(e[i/3]!==-9)continue;
+     const up=(pos[i+5]-pos[i+2])*(pos[i+6]-pos[i])-(pos[i+3]-pos[i])*(pos[i+8]-pos[i+2]);
+     if(up<=0||n[i+1]<=0)return false;
+     slopes.add(Math.round(n[i+1]*100));liquid++;
+   }
+   return slopes.size>=4&&liquid>=600&&crown>=88;
+ })()`));
  // Every side normal on the long part of the boiler should radiate
  // from its axis. The end plates and raised fittings are separate parts.
  assert.ok(run(`(()=>{
@@ -491,6 +513,27 @@ function checkFingerClearance({open,closed,faces},weight){
   }
  }
 }
+
+test('Haven Seven ink follows the tapered band and cuff sides stop at the back seam',()=>{
+ const run=open(new Map());
+ const check=run(`(()=>{
+  const {wrist,p,uv}=Landmarks.admissionsSleeve();
+  let distance=0,marks=0,span=0;
+  for(let i=0;i<wrist.p.length;i+=3){
+   if(Math.abs(wrist.c[i]-0x45/255)>1e-6||Math.abs(wrist.c[i+1]-0x3c/255)>1e-6)continue;
+   const [x,y,z]=wrist.p.slice(i,i+3),r=.033+.002*(y+.221)/.023;
+   distance=Math.max(distance,Math.abs(Math.hypot(x/r,z/(r-.006))-1)*r);
+   marks++;
+  }
+  for(let i=0;i<p.length;i+=9){
+   if(p[i+1]===p[i+4]&&p[i+1]===p[i+7])continue;
+   const j=i/3*2,u=[uv[j],uv[j+2],uv[j+4]];
+   span=Math.max(span,Math.max(...u)-Math.min(...u));
+  }
+  return {distance,marks,span};
+ })()`);
+ assert.ok(check.marks>300&&check.distance<.0002&&check.span<.012,JSON.stringify(check));
+});
 
 test('the fingers stay separate as Rook curls them around the handle',()=>{
  const run=open(new Map());
