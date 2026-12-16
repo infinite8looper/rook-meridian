@@ -159,7 +159,7 @@ function arrivalActor(actor,t){
  // excursion so the dark iris reaches her scene partner before the head.
  const eyes=actor.eyeLead?[eyeYaw*(fieldworker?1.15:1),eyePitch]:null;
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
- const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker?.003:.018)):neck;
+ const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker||role==='bartender'?.003:.018)):neck;
  r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:actor.performance,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
  const trouserTile=['senet','mair','van-esch','doctor','lookout'].includes(role)?0:1;
  const workHips=fit?.chest??1;
@@ -176,6 +176,7 @@ function arrivalActor(actor,t){
      const key='arrival '+part+' '+role+side;
      const sleeve=Landmarks.hearthSleeve(part,role,side);
      r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',fieldworker&&jacket?'art/senet-sleeve-twill.webp':clothes);
+     if(sleeve.wrist)r.mesh(key+' wrist',sleeve.wrist,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      if(sleeve.elbow)r.mesh(key+' elbow',sleeve.elbow,world(at),scale,worldAxes(basis),24,'#ffffff',clothes);
      if(!jacket&&!actor.restHands)r.mesh(key+' hand',sleeve.hand,world(at),scale,worldAxes(basis),24,'#ffffff',portrait);
      return;
@@ -232,7 +233,7 @@ function arrivalActor(actor,t){
    const wrist=V.add(shoulder,V.mul(axis,span));
    const [sleeve,forearm]=arrivalLimbAxes(body,shoulder,elbow,wrist);
    limb('sleeve',shoulder,sleeve,side);limb('forearm',elbow,forearm,side);
-   if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):Landmarks.restingCrewHand(side),world(wrist),scale,
+   if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':role==='bartender'?'Marr hand ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):Landmarks.restingCrewHand(side,role==='bartender'),world(wrist),scale,
      worldAxes(palmBasis),24,'#ffffff',portrait);
    else if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);
  }

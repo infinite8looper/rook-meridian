@@ -34,6 +34,8 @@ server="$PWD/scripts/previews/static-server.mjs"
 (cd "$review_dir/site" && node "$server" 8081)
 ```
 
+For a quick arrivals bar comparison, append `--bar` to the `review-opening.mjs` command. This generates two pilots from the current game in the disposable build. Choose **Hearth · The night desk** and **Walk to the counter** for the bartender, or **Hearth · Ask Kade** for the booth. Follow the [shot checklist](docs/HUMAN-ANIMATION-RESEARCH.md#fitted-heads-and-hands-at-the-hearth-bar).
+
 Open [the temporary pilots](http://127.0.0.1:8081/review-starts.html) and select a scene. Refresh to try another branch. For the dialogue check, run `node scripts/audit-voice-coverage.mjs`. See [voice production](docs/VOICE-PRODUCTION.md) for the longer campaign trace and [the continuity audit](docs/CAMPAIGN-CONTINUITY.md) for expected player actions.
 
 ## Starting points for a contribution

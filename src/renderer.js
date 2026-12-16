@@ -859,7 +859,23 @@ class SpaceRenderer{
     bool wood=mapped&&surfaceUV.x<.5&&surfaceUV.y<.5;
     bool hide=mapped&&surfaceUV.x>.5&&surfaceUV.y<.5;
     bool brass=(mapped&&surfaceUV.x<.5&&surfaceUV.y>.5)||em== -4.;
-    bool glass=em== -5.;
+    bool glass=em== -5.,steel=em== -6.;
+    // The atlas's scuffed brass also supplies pits and polish breakup.
+    // Project from solid coordinates so the wear stays put during a walk.
+    float patina=.50;
+    if((steel||brass||wood)&&atlasReady>0.){
+     vec2 grain=vec2(loc.z+.65*loc.x,loc.y+.21*loc.x-.14*loc.z);
+     vec2 scratch=fract(grain*(steel?3.3:1.26));
+     vec2 sampleAt=.5-abs(scratch-.5);
+     patina=texture2D(surfaceAtlas,vec2(.008,.508)+.968*sampleAt).g;
+     if(steel||brass){
+      paint*=clamp(.52+.97*patina,.44,1.18);
+      nn=normalize(nn+vec3(.14,-.095,.055)*(patina-.47));
+     }else{
+      paint*=vec3(.74,.79,.86);
+      nn=normalize(nn+vec3(.071,.008,.046)*(patina-.47));
+     }
+    }
     vec3 albedo=pow(max(paint,vec3(.001)),vec3(2.2));
     float windowFalloff=clamp((loc.x+5.)*.10,0.,1.);
     vec3 daylight=vec3(.17,.23,.31)*(.29+.71*windowFalloff)*(.6+.4*max(nn.x,0.));
@@ -878,7 +894,23 @@ class SpaceRenderer{
      float shine=pow(max(dot(nn,strip),0.),glass?54.:22.);
      linear+=vec3(1.,.58,.22)*spill*(albedo*(.09+1.45*diffuse)+shine*(glass?.88:brass?.65:.074))/(1.+3.*d*d);
     }
-    float gloss=brass?.65:glass?.38:hide?.036:wood?.105:.084;
+    // Caged wall lights between the bottle racks, on the customer side
+    // of the shelf edge. Keep the warmth local to the lamp and its backing.
+    if(loc.x< -1.1){
+     vec3 source=vec3(-4.035,-.54,loc.z<-.025?-1.55:1.50);
+     vec3 delta=source-loc;
+     float d2=dot(delta,delta);
+     float lambert=max(0.,dot(nn,normalize(delta)));
+     float shine=pow(max(0.,dot(nn,normalize(view+normalize(delta)))),42.);
+     linear+=vec3(1.,.45,.13)*(albedo*(.23+lambert)+shine*(brass||steel||glass?.38:.04))*.18/(d2+.029);
+     if(mapped&&loc.x< -4.77){
+      float y=loc.y+2.2;
+      float edge=min(abs(y-1.07),min(abs(y-1.89),abs(y-2.54)));
+      linear*=.36+.49*smoothstep(.025,.24,edge);
+     }
+    }
+    float gloss=steel?.58:brass?.65:glass?.38:hide?.036:wood?.105:.084;
+    if(steel||brass||wood)gloss*=.18+1.52*patina;
     // Trace the broad reflected window against its actual plane. The
     // mullions and lower reveal interrupt the strip on metal and wet oak.
     vec3 reflected=reflect(-view,nn);
@@ -889,7 +921,7 @@ class SpaceRenderer{
        *(1.-smoothstep(2.98,3.11,abs(bay)))*smoothstep(.018,.058,abs(bay))*(1.-smoothstep(6.91,7.,abs(atWindow.z)));
      float edge=pow(1.-max(0.,dot(nn,view)),4.);
      vec3 sky=vec3(.30,.40,.55)*(.54+.40*clamp(atWindow.y+.75,0.,1.));
-     linear+=sky*aperture*(brass?(.34+.40*edge):glass?(.31+.52*edge):wood?(.032+.19*edge):.02*edge);
+     linear+=sky*aperture*(steel||brass?(.20+.36*edge)*(.18+1.52*patina):glass?(.26+.45*edge):wood?(.032+.19*edge):.02*edge);
     }
     for(int j=0;j<3;j++)for(int i=0;i<2;i++){
      vec3 lightAt=vec3(i==0?-1.34:3.,.84,j==0?-4.03:(j==1?-.22:4.06));
@@ -899,16 +931,37 @@ class SpaceRenderer{
      float spec=gloss*pow(h,brass?75.:wood?48.:28.);
      linear+=vec3(1.,.70,.39)*(albedo*(.07+.93*nd)+spec*nd)*1.55/(1.+.66*d2);
     }
-    if(brass||glass){
+    // Catch the amber shelf strips in the polished public counter.
+    // Trace each light to its mounting plane and broaden with roughness.
+    if(wood&&nn.y>.9&&abs(loc.y+1.1195)<.002&&reflected.x<-.05){
+     vec3 atShelf=loc+reflected*((-4.28-loc.x)/reflected.x);
+     float miss=min(abs(atShelf.y+.353),abs(atShelf.y-.297));
+     // Olin stands between the two light sources and the oak.
+     float atApron=loc.z+reflected.z*((-2.44-loc.x)/reflected.x);
+     float glint=(1.-smoothstep(0.,.108,miss))*smoothstep(.17,.37,abs(atApron-.09));
+     linear+=vec3(1.,.50,.18)*glint*glint*gloss*.67*(1.-smoothstep(4.18,4.44,abs(atShelf.z-.19)));
+    }
+    if(brass||glass||steel){
      float stripe=pow(max(0.,1.-abs(reflected.y-.35)),9.);
      float vertical=pow(max(0.,1.-abs(reflected.z-.28)),19.);
-     linear+=vec3(.50,.32,.14)*stripe*(brass?.75:.35)+vec3(.51,.67,.83)*vertical*(glass?.46:.19);
+     linear+=(vec3(.50,.32,.14)*stripe*(brass?.61:.35)+vec3(.51,.67,.83)*vertical*(glass?.46:.19))*(glass?1.:.13+1.42*patina);
     }
     linear+=albedo*max(0.,em)*3.2;
     float height=loc.y+2.2;
+    if(hasRelief>0.&&nn.y>.85){
+     float shelf=height<1.5?0.:height<2.3?1.:2.;
+     float top=shelf==0.?1.13:shelf==1.?1.94:2.59;
+     bool ledge=loc.x< -4.12&&abs(height-top)<.002;
+     if((height<.003&&loc.x> -1.18)||ledge){
+      vec2 at=loc.xz;
+      if(ledge)at.x=-2.41+(loc.x+4.44)*.5+.47*shelf;
+      vec2 uv=deckLightUV.xy+at*deckLightUV.zw;
+      if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))linear*=texture2D(relief,uv).a;
+     }
+    }
     if(hasRelief>0.&&nn.y>.35&&((height>.49&&height<.526)||(height>.778&&height<.782)||(height>1.078&&height<1.084))){
      vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
-     if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))linear*=pow(texture2D(relief,uv).r,1.8);
+     if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))linear*=pow(texture2D(relief,uv).r,2.35);
     }
     result=pow(clamp(linear,0.,1.),vec3(1./2.2));
    }
