@@ -775,7 +775,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(['returnPatrol','cruiserRun'].includes(st?.kind)&&!off)[text,hint]=returnOrders();
  if(st?.bellFlight&&!off)[text,hint]=bellOrders();
  if(st?.bellRoom==='mine'&&!off)[text,hint]=bellLandingOrders();
- if(st?.kind==='boardTrial'&&!off&&p.mission.trial)[text,hint]=trialOrders(p.mission.trial);
+ const trial=!off&&p.mission?.trial&&trialGuide();
+ if(trial){text=trial.title;hint=trial.hint}
  if(st?.kind==='wagerRace'&&!off)[text,hint]=wagerOrders();
  const quill=!off&&quillFlightGuide();
  if(quill){text=quill.title;hint=quill.hint}
@@ -833,11 +834,13 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  }
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');
- const shift=!p.mission&&nightShiftApproach();
+ const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
  const control=escort?.control||
   (shift&&text===shift.title&&shift.control)||
+  (wagerLeg&&text===wagerLeg.title&&wagerLeg)||
   (freight&&text===freight.title&&freight.control)||
   (custody&&text===custody.title&&custody.control)||
+  (trial&&text===trial.title&&trial.control)||
   (p.slot==='register'&&valeHelmControl(dispatch))||
   (!off&&p.mission?.index===1&&ashbyHelmControl())||
   (!off&&(st?.barrera||st?.convoyStop||st?.kind==='returnPatrol'||st?.captainMeeting||st?.kind==='cruiserRun')&&passageHelmControl())||

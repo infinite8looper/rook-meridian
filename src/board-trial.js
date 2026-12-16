@@ -165,6 +165,44 @@ function trialOrders(s){
  return ['Gate '+(s.passed+1)+' / '+s.gates.length+' · '+split+' '+left.toFixed(1)+' s',
   s.missed===s.passed?'Missed frame · return to the approach side.':isWagerTrial(s)?(s.passed>s.rivalPassed?'Rook leads':s.passed<s.rivalPassed?'Hollis leads':'Same timing sector'):s.variant===0?(gate.length-dist(flight.pos,gate.pos)>=s.elapsed*s.pace?'Rook leads':'Sayer leads'):'Clear opening '+Math.round(gate.radius*2)+' m'];
 }
+// The course remains hand-flown. Grid approach, cruise and the signed
+// return card use the same flight inputs as the pilot's keyboard.
+function trialGuide(){
+ const s=p.mission?.trial,st=step();
+ if(!s||p.mission.system!==p.system||!(st?.kind==='boardTrial'||st?.trialDesk))return;
+ const home=!!st.trialDesk,goal=home?obj():trialMark(s);
+ const offer=(title,hint,key,label)=>{
+  const active=key&&mode==='flight'&&!p.port&&goal&&!goal.dead&&!transit&&!warp&&!flight.sequence&&!flight.dockingWait;
+  const control=active?{label,key,action:'trialhelm:'+s.attempt+'/'+s.phase+'/'+s.passed+'/'+goal.id+'/'+key}:null;
+  return {title,hint,control};
+ };
+ if(home){
+  const name=DisplayNames.text(st.targetName);
+  const title='Finish '+s.finish.toFixed(2)+' s · '+name;
+  if(trialDeskReady())return offer(title,'Dispatch → File timing card to collect '+num(p.mission.def.reward)+' cr.');
+  if(!goal||p.port)return offer(title,'Return to '+name+' and file the timing card.');
+  if(flight.auto===goal.id&&(flight.autoMode==='dock'||flight.berthQueued))
+   return offer(title,'Approaching the berth · file the card at Dispatch.');
+  if(target()!==goal)return offer(title,'Objective (N) → Dock (F3)','KeyN','Select receiving berth');
+  return offer(title,'Dock (F3) · file the card at Dispatch.','F3','Dock at '+name);
+ }
+ const [title,hint]=trialOrders(s);
+ if(p.port)return offer(title,'Launch, then use Go To (F2) for the timing grid.');
+ if(!goal||s.phase==='countdown')return offer(title,hint);
+ if(s.phase==='grid'){
+  if(flight.auto===goal.id||flight.localCourse?.destination===goal.id)
+   return offer(title,'Approaching grid · let the ship slow before the count.');
+  if(dist(flight.pos,s.grid)<100&&flight.speed<45)return offer(title,hint);
+  if(target()!==goal)return offer(title,hint,'KeyN','Select timing grid');
+  return offer(title,hint,'F2','Go to the grid');
+ }
+ if(s.phase==='lap'){
+  if(target()!==goal)return offer(title,hint,'KeyN','Select gate '+(s.passed+1));
+  if(s.missed!==s.passed&&!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0))
+   return offer(title,'Steer through the marked gate · Cruise (C)','KeyC','Engage cruise');
+ }
+ return offer(title,hint);
+}
 function updateBoardTrial(dt,from){
  const s=p.mission.trial;
  if(s.phase==='grid'){

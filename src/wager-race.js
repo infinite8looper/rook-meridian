@@ -129,6 +129,18 @@ function wagerIntervalOrders(){
  if(flight.autoMode==='dock'&&flight.auto===goal.id)return [title,'Docking autopilot engaged.'];
  return [title,'Objective (N) → Dock (F3) at '+(goal.kind==='lane'?'the marked relay':goal.name==='Battleship Wager'?'the Wager':'the marked crossing')];
 }
+function wagerCourseControl(){
+ if(mode!=='flight'||!p.wagerCourse||p.mission||p.wagerDispatch||p.port||transit||warp||
+    flight.sequence||flight.localCourse||flight.dockingWait||flight.auto||routeEnd&&routeEnd!=='Dublin')return;
+ const goal=obj();
+ if(!goal||goal.dead||!['gate','hole','lane','station'].includes(goal.kind))return;
+ const title=wagerIntervalOrders()?.[0];
+ if(!title)return;
+ const name=goal.kind==='lane'?'the relay':goal.destination?DisplayNames.text(goal.destination):DisplayNames.text(goal.name);
+ const selected=target()===goal,key=selected?'F3':'KeyN';
+ const label=selected?(goal.kind==='lane'?'Enter the relay':goal.destination?'Cross to '+name:'Dock at the Wager'):'Select '+name;
+ return {title,key,label,action:'wagercoursehelm:'+p.system+'/'+goal.id+'/'+key};
+}
 function plotWagerCourse(){
  const path=dispatchItinerary(p.system,'Dublin');
  if(!path.length){notify('No charted route to Greenwater');return}
@@ -195,7 +207,12 @@ function beginWagerCall(fromPort){
 function prepareWagerCall(atLaunch){
  if(p.slot!=='classic'||p.chapter!==5||p.mission||p.wagerDispatch||waitingForHollis())return;
  if(p.hollisBookmark!=null){if(atLaunch||!p.wagerCourse)plotWagerCourse();return}
- if(p.wagerCourse)return;
+ // Reading Dispatch can pre-plot the course. The radio call has its
+ // own receipt and must still run on the first departure.
+ if(p.wagerCourse){
+  if(atLaunch&&!p.hollisCalled)beginWagerCall(true);
+  return;
+ }
  if(p.hollisCalled){plotWagerCourse();return}
  beginWagerCall(atLaunch);
 }
