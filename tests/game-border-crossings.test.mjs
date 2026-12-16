@@ -523,12 +523,16 @@ test('Greyhaven reports the warrant two kilometres from the inlet, clears the ri
  flight.pos[0]+=2;updateGreyhavenArrival();const first=a.calls.includes('outlawNews');
  flight.pos=V.add(chartOrigin(planet),[5001,0,0]);updateGreyhavenArrival();const waiting=!a.clearance;
  flight.pos[0]-=2;updateGreyhavenArrival();const cleared=a.clearance&&p.rep['Rheinland Military']===-60&&p.rep['Lane Hackers']===0;
- dockAt(planet);const unpaid=p.credits===before;stationPage('outfit');const paid=p.credits===before+25000;
+ const clearedOrder=assignmentText();dockAt(planet);const unpaid=p.credits===before,landedOrder=assignmentText();stationPage('outfit');const paid=p.credits===before+25000;
  for(let i=0;i<3;i++)outlawRoomAction('next');outlawRoomAction('quiet');save();startPilot('classic');
- const remembered=p.tobinReply==='quiet'&&lastPortTab==='refuge';
+ const remembered=p.tobinReply==='quiet'&&lastPortTab==='refuge',afterReply=assignmentText();
  while(outlawRoom())outlawRoomAction('next');save();startPilot('classic');
- const browsing=p.mission.greyhavenArrival.counter&&p.chapter===3&&lastPortTab==='outfit'&&p.credits===before+25000;
+ const leaving=assignmentText(),browsing=p.mission.greyhavenArrival.counter&&p.chapter===3&&lastPortTab==='outfit'&&p.credits===before+25000;
  stationPage('concourse');const settled=p.chapter===4&&!p.mission&&p.rep['Lane Hackers']===20;`);
+ assert.match(run('clearedOrder'),/look for Quill.*ring cleared.*Dock/);
+ assert.match(run('landedOrder'),/Visit Tobin’s equipment shop/);
+ assert.match(run('afterReply'),/Continue with Tobin/);
+ assert.match(run('leaving'),/25,000 credits.*optional.*Concourse/);
  for(const expr of ['silent&&first&&waiting&&cleared','unpaid&&paid&&remembered&&browsing&&settled'])assert.ok(run(expr),expr);
 });
 
@@ -539,10 +543,10 @@ test('the old apprentice tin opens in two stages, clears its rim and restores th
  for(let i=0;i<3;i++)outlawRoomAction('next');outlawRoomAction('tell');
  while(!p.mission.tobinBench.offered)outlawRoomAction('next');
  const line=p.mission.refugeLine;outlawRoomAction('tin');outlawRoomAction('lift');renderTobinWorkshop(.36);outlawRoomAction('lift');
- const first=p.mission.tobinBench.travel,inFlight=p.mission.tobinBench.target===1;
+ const movingHint=assignmentText(),first=p.mission.tobinBench.travel,inFlight=p.mission.tobinBench.target===1;
  const serialized=JSON.stringify(p);readStore=()=>JSON.parse(serialized);startPilot('classic');
  const restored=outlawRoom()==='tobin'&&p.mission.tobinBench.inside&&p.mission.tobinBench.travel===first;
- renderTobinWorkshop(2);outlawRoomAction('lift');
+ renderTobinWorkshop(2);const liftHint=assignmentText();outlawRoomAction('lift');
  let crossed=false,clear=true;
  for(let i=0;i<48;i++){
    renderTobinWorkshop(.05);
@@ -550,10 +554,13 @@ test('the old apprentice tin opens in two stages, clears its rim and restores th
    if(pose.across>0&&pose.across<1){crossed=true;clear&&=pose.tray[1]>pose.at[1]+.15&&pose.lid>Math.PI/2}
  }
  const s=p.mission.tobinBench,pose=tobinTinPose(s.slide,s.travel),entry=p.notebook[JSON.stringify(['consignment','greyhaven-tool-tin'])];
- const onMat=Math.abs(pose.tray[1]-pose.at[1])<.0001;
+ const onMat=Math.abs(pose.tray[1]-pose.at[1])<.0001,finishedHint=assignmentText();
  outlawRoomAction('next');const held=line===p.mission.refugeLine;
  outlawRoomAction('tin');outlawRoomAction('next');const progressed=line+1===p.mission.refugeLine;
  const view=notebookModel(entry,renderer);view.extra();`);
+ assert.match(run('movingHint'),/Wait for the mechanism/);
+ assert.match(run('liftHint'),/Lift the parts tray/);
+ assert.match(run('finishedHint'),/first engine rebuild.*Back to Tobin/);
  for(const condition of ['restored&&inFlight&&first>0','clear&&crossed&&onMat&&held&&progressed','view.mesh===Landmarks.tobinTin("box")&&p.credits===initial+25000'])assert.ok(run(condition),condition);
 });
 

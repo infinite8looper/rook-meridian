@@ -90,6 +90,17 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 
 **Checks.** The lab tests carry the ticket through the lamp comparison and a save, and the ladder account through a visit without the bench exam. Both reach the alarm. The approach, gate queue and Lantern landing use separate fixtures. Fly this stretch continuously to judge timing and narrative pacing.
 
+## Lantern Anchor → Greyhaven
+
+| Moment | What Rook knows | Player action and verification |
+| --- | --- | --- |
+| Launch → incoming pairs | Mair provided two fixes. Kade must clear the collar and brief Rook. | Hold near the mine. From 14 seconds into the sortie, going beyond 6 km from Kade starts a ten-second loss timer when she is in flight. Use Objective and Go To to rejoin. The countdown clears on return or on the last hostile loss. |
+| Bell’s farewell → separate routes | Flying together would give away their escape. Kade will look for Quill. Rook knows someone on Greyhaven who can shelter him. | Wait for Kade’s instructions. The plotted hole leads to Greyhaven. Select Objective and Dock. At Greyhaven use Dock on the planetary ring. |
+| Concourse → Tobin’s shop | Rook lived above the shop as Tobin’s apprentice. The harbour watch came looking for him twice. | Visit the equipment shop. Tell Tobin about Van Esch or take a minute. The station ledger changes the first reply. Inspecting the tin is optional. |
+| Tool tin → counter | Tobin set aside Rook’s share of their first rebuild. | Release the hasp and lift the tray. Back to Tobin resumes the conversation. Open the counter, then return to the Concourse. The 25,000 credits are granted once on first entry to this shop, even when the pilot does not open the tin or buy anything. |
+
+**Checks.** A simulation began 6.1 km away during the raid, verified that the warning preserved an existing lock and used Objective and Go To to return to Kade. A separate reload restored five remaining seconds. The shop tests follow a quiet reply through leaving the counter and a direct reply through reloading a moving tray. The two review pilots use separate setups. The landing and escape still need an uninterrupted human flight.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

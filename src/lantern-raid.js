@@ -185,10 +185,13 @@ function updateLanternRaid(s,dt){
  updateLanternExit(s);
  // wait_for_launch arms the distance clock at 14 s, before the raiders enter.
  // Destruction of the last raider cancels it even if the departure calls are still playing.
+ const separated=u.far>0;
  if(s.age>=14&&kade&&!s.open&&(!u.incoming||foes.length)){
   u.far=dist(flight.pos,kade.pos)>6000?(u.far||0)+Math.min(dt,s.age-14):0;
   if(u.far>=10){kade.health=0;destroyShip(kade,false);return}
- }
+ }else u.far=0;
+ // Change the route marker without pulling the current firing lock onto Kade.
+ if(separated!==(u.far>0))objectiveId=outlawObjective()?.id;
  playFlightOrders(u,wayfarerTalk,raidLineSeconds,finishLanternRaidOrder);s.cue=u.heard.length;
 }
 function retryLanternRaid(){
