@@ -563,7 +563,8 @@ function observationNote(e){
  if(e.type==='goods'&&item.name==='Water')return 'A tank of water is an unremarkable thing until you meet a station on short rations. I keep the delivery port beside the price in my freight book.';
  if(e.type==='goods')return 'I copied the freight designation exactly as it appeared on the manifest. '+item.name+' is quoted by the unit at the commodity exchange.';
  if(e.id==='golden-anchor-panels'){
-  const field='Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.';
+  const reply=p.goldenLampReply?' Nell sent six flashes, then two. '+(p.goldenLampReply==='aboard'?'I counted the same gap again as the last two came up the ramp.':'She left the lamp on so we could find the shelf.'):'';
+  const field='Mara made me look along the face, with the light low. The shallow stroke inside the third crescent was cut later. Somebody once came back to correct their work. I have made worse mistakes on a freight docket.'+reply;
   if(p.senetPanels!=='delivered')return field;
   const receipt=' At Tobin’s, Mara signed for both panels in the order Nell packed them.';
   const print=p.wickComparison?' I wish I’d held the stone up to the light like that before I saw the print at Wick.':'';

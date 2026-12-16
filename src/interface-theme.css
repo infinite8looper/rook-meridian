@@ -951,6 +951,44 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .golden-ground-art .story-camera{transition:none}
 }
 
+/* The receiver sits beside the forward view. The speaker and route
+   remain available while the pilot checks the two returns. */
+#ui.golden-receiver{
+ display:grid;grid-template-columns:minmax(16rem,24rem) minmax(0,1fr);
+ grid-template-rows:auto 1fr;gap:clamp(12px,2vw,32px);align-items:end
+}
+.golden-receiver .hearth-top{grid-column:1/-1}
+#ui.golden-receiver .hearth-dialogue{align-self:end;justify-self:end;width:min(100%,34rem)}
+.cut-scope{
+ background:linear-gradient(135deg,#061621f7,#0b2431ed);
+ border:1px solid #76bec68a;box-shadow:0 10px 32px #0007,inset 0 2px #8ddbd49c;
+ padding:1rem;color:#dceae9
+}
+.cut-scope header,.cut-channel{font:600 12px/1.25 var(--mono);display:flex;align-items:center;gap:10px}
+.cut-scope header{color:#a0c2c2;justify-content:space-between;text-transform:uppercase;padding-bottom:.65rem}
+.cut-scope header b{color:var(--amber);text-align:right}
+.cut-channel{border-top:1px solid #528e913d;padding:6px 0;color:#aee1de}
+.cut-channel span:first-child{min-width:12ch}
+.cut-channel span:last-child{min-width:6ch;text-align:right}
+.cut-channel svg{flex:1;width:0;height:26px;background:repeating-linear-gradient(90deg,#75e5da18 0 1px,transparent 1px 10%),#06131c}
+.cut-channel path{stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke;fill:none}
+.cut-channel:nth-child(4){color:#ffcc84}
+.cut-scope p{font-size:15px;line-height:1.4;margin:.65rem 0 .1rem}
+.cut-scope .actions{gap:5px;margin-top:.8rem}
+.cut-scope .act{padding:8px;min-height:44px;flex:1}
+@media(max-width:690px) and (orientation:portrait){
+ #ui.golden-receiver{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #ui.golden-receiver{padding:8px max(12px,env(safe-area-inset-left),env(safe-area-inset-right));gap:7px;grid-template-columns:1.15fr 1fr}
+ .golden-receiver .hearth-top .eyebrow{display:none}
+ .golden-receiver .hearth-top h1{font-size:18px}
+ .golden-receiver .cut-scope,#ui.golden-receiver .hearth-dialogue{padding:9px}
+ .golden-receiver .hearth-dialogue p,.cut-scope p{font-size:14px;line-height:1.3;margin:.3rem 0}
+ .cut-channel{padding:3px 0}.cut-channel svg{height:18px}
+ .cut-scope .actions,.cut-scope header{margin:0;padding:0}
+ .golden-receiver .act{font-size:13px;padding:6px}
+}
 #ui.golden-briefing{align-items:center;justify-content:center;overflow:auto}
 .golden-briefing .border-brief{width:min(620px,98%);max-height:100%;overflow:auto;margin:auto;background:linear-gradient(130deg,#091823f2,#132329ec)}
 
