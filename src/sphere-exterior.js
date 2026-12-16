@@ -236,7 +236,7 @@ function maskedByPlate(e,from=flight.pos){
 function outerObjective(s){
  const r=s.outerFlight;
  if(r.cutAt!=null||s.phase==='cross')return expeditionMark(s.aligned?'Enter the airlock':'Outer airlock · approach',s.aligned?[0,-440,0]:[0,330,0]);
- if(r.feedsMarked)return nearest(expeditionShips().filter(e=>e.feedIndex!=null),flight.pos)||expeditionMark('Outer airlock · approach',[0,330,0]);
+ if(r.feedsMarked||r.earlyStrike)return nearest(expeditionShips().filter(e=>e.feedIndex!=null),flight.pos)||expeditionMark('Outer airlock · approach',[0,330,0]);
  if(r.wingsAt!=null)return r.course?expeditionShip('kade'):null;
  return r.course?expeditionMark('Approach beyond the ochre moon',outerMoonFix):null;
 }
@@ -337,7 +337,11 @@ function recordOuterGeneratorLoss(s){
  if(r.wingsAt!=null)for(let n=previous+1;n<=total;n++){
   const watched=n-(r.moonLosses||0);
   if(watched<1)continue;
-  if(watched===1&&!r.centre)r.earlyStrike=true;
+  if(watched===1&&!r.centre){
+   // Kade skips her assignment if the pilot already found the feeds.
+   // Supply the next mark here without stealing a manual selection.
+   r.earlyStrike=true;selectExpedition(true);
+  }
   if(watched===2||watched===4)repairEvacuationWing();
   queueFlightOrders(r,lines[watched-1]);
   if(watched===4)queueFlightOrders(r,'outerDoor','outerReply');

@@ -194,10 +194,10 @@ const innerCoupling=V.add(innerCity,[0,520,0]);
 function innerOrders(s){
  const r=s.innerFlight;
  if(r.opened!=null)return ['Stand by on the core channel.',s.phase==='watch'?'Regroup with Kade':'Hypergate coupling'];
- if(s.phase==='feeds')return ['Break two of the city’s power supplies.',innerSupplyLosses(s)+' / 2 disabled'];
+ if(s.phase==='feeds')return ['Break two city power crystals. N selects the next mark.',innerSupplyLosses(s)+' / 2 disabled'];
  if(r.first&&r.briefingCancelled)return ['Break one more city power crystal.','1 / 2 disabled'];
  if(r.near!=null&&r.bearing)return ['Stay mobile while Ward draws off the patrol.',r.marked?'Watch for Kade’s five marks.':'Change height above the perimeter.'];
- return [r.bearing?'Fly to Ward’s coordinates.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
+ return [r.bearing?'Fly to Ward’s coordinates. N → F2 to approach the city.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
 }
 function updateInnerSphere(s,dt){
  if(s.phase==='portalFilm'){advanceSphereFilm(s,dt);return}

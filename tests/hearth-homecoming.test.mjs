@@ -22,6 +22,13 @@ for(const choice of ['keep','later']){
    assert.equal(run('ui.innerHTML'),screen,'restoring '+line);
    assert.equal(run('lastPortTab'),'evac');
    assert.equal(run('p.credits'),credits);
+   const brief=run('assignmentText()');
+   if(line==='bulletin')assert.match(brief,/Meridian Wire/);
+   if(line==='pardon')assert.match(brief,/Join Kade and Ward/);
+   if(line==='terms')assert.match(brief,/private number/);
+   if(line===choice)assert.match(brief,/last booth/);
+   if(line==='introduction')assert.match(brief,/Petra Ilan/);
+   if(line==='free')assert.match(brief,/concourse/);
    const history=run('hearthReunionLog()');
    if(['bulletin','pardon'].includes(line))assert.equal(history,'');
    else {

@@ -166,6 +166,8 @@ function assignmentText(){
   if(brief)return brief;
  }
  if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
+ if(st?.sphere&&!p.port&&p.mission.system===p.system&&p.mission.expeditionState?.leg===st.expedition)
+  return sphereOrders().filter(Boolean).map(line=>DisplayNames.text(line)).join(' ');
  if(st?.evac&&p.mission.system===p.system){
   if(p.port==='Toledo'&&st.expedition==='juniperDefense')return 'Launch from Juniper Beacon. Join Amber flight above the ridge to protect the runway.';
   if(p.port==='Toledo'&&st.expedition==='juniperLift')return 'Launch from Juniper Beacon and meet the survey lighter carrying Quill and Senet.';
@@ -814,6 +816,14 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='serpenthelm'){serpentHelm(k);return}
+ if(a==='spherehelm'){
+  const control=sphereHelmControl();
+  if(control?.action!==action)return;
+  if(control.key==='wing')focusId=expeditionShip('kade').id;
+  if(control.key==='manual'||control.key==='wing')pilotCommand(control.key);
+  else keyFlight(control.key,{});
+  return;
+ }
  if(a==='evachelm'){if(evacuationHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='lairhelm'){
   const key=k.split('/')[0];
