@@ -327,10 +327,39 @@ class SpaceRenderer{
   }`;
   const hazeColour=index=>'vec3('+orbitalHazeColours[index].map(channel=>channel.toFixed(2)).join(',')+')';
   this.geo=program(commonGL+`
-  attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
+  attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; varying vec3 portraitUV; uniform float portraitFit; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation,cuffPlane,cuffEdge;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
+   portraitUV=vec3(0.);
+   if(portraitFit==3.&&aE== -14.){
+    // Follow the throat into the V, up to the underside of the jaw.
+    float level=clamp((aP.y-1.234)/.188,0.,1.);
+    vec2 px=vec2(491.-aP.x*1260.-8.*level,585.-level*181.);
+    portraitUV=vec3(px/vec2(1672.,941.),-1.);
+   }else if(portraitFit>2.5){
+    // Small swatches from the actual leather, patrol canvas and ceramic.
+    // Each wraps the local sleeve at a constant physical weave density.
+    bool plate=portraitFit>4.5,leather=portraitFit<3.5;
+    vec2 center=plate?vec2(1060.,442.):leather?vec2(757.,583.):vec2(1100.,649.);
+    vec2 span=plate?vec2(25.,22.):leather?vec2(47.,50.):vec2(40.,30.);
+    vec2 weave=vec2(aP.x-aP.z*.74,aP.y+.31*aP.z);
+    vec2 px=center+span*sin(weave*(plate?39.:23.)+vec2(1.,.7));
+    portraitUV=vec3(px/vec2(1672.,941.),aUV.x>=0.?portraitFit:0.);
+   }else if(portraitFit>.5&&aE== -10.){
+    // Bind the sweep of the illustrated locks in scalp coordinates.
+    // The face keeps its own unwrapped atlas and moving eye islands.
+    bool rook=portraitFit<1.5;
+    vec3 q=rook?mat3(-626.,168.,-.334,16.,-958.,-.103,761.,158.,-.272)*aP
+               :mat3(-789.,-226.,.261,-9.,-933.,-.169,-623.,299.,-.328)*aP;
+    vec2 px=((rook?vec2(-325.,-59.5):vec2(420.,-32.5))+q.xy)/(1.+q.z)+vec2(836.,470.5);
+    vec2 center=rook?vec2(474.,217.):vec2(1268.,219.);
+    vec2 uv=(px-center)/(rook?vec2(133.,100.):vec2(122.,88.));
+    px=center+(px-center)*.82;
+    float weight=(1.-smoothstep(.81,1.18,length(uv)))*
+      smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
+    portraitUV=vec3(px/vec2(1672.,941.),weight);
+   }
    if(aE<=-16.&&hullFinish.x>0.){
     float tag=-16.-aE,roll=mod(floor(tag*.5)*hullFinish.x+hullFinish.y,127.);
     roll=mod(roll*roll,127.);
@@ -395,7 +424,7 @@ class SpaceRenderer{
    }
    vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
-  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
+  (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 portraitUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform vec4 bellSkips;
   uniform vec3 scale;
   uniform vec2 caseFinish;
@@ -813,14 +842,14 @@ class SpaceRenderer{
       vec2 skin=loc.xy+vec2(.58,-.39)*loc.z;
       if(iris){
        vec2 center=vec2(sign(loc.x)*(pilot?.039:.036),.144);
-       vec2 pupil=(loc.xy-center-pupilShift*.012)/.0063;
+       vec2 pupil=(loc.xy-center-pupilShift*.008)/.0069;
        float r=length(pupil);
        float lid=smoothstep(-.002,.004,.148-loc.y);
        float spokes=caseGrain(normalize(pupil+vec2(.0001))*26.);
        vec3 eyeColor=pilot?vec3(.24,.31,.34):vec3(.26,.143,.077);
        eyeColor*=.68+.49*spokes;
        eyeColor*=smoothstep(.37,.51,r)*(1.-.75*smoothstep(.73,.99,r));
-       vec3 white=vec3(.59,.50,.44)*(.7+.3*max(0.,nn.y));
+       vec3 white=vec3(.43,.36,.32)*(.7+.3*max(0.,nn.y));
        vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
        float glint=1.-smoothstep(.09,.23,length(pupil-vec2(.27,.39)));
        shade=globe*(.24+.61*lid)+vec3(.84,.78,.64)*glint;
@@ -835,7 +864,14 @@ class SpaceRenderer{
        shade=shade*vec3(.85,.90,.94)+.51*skinLight;
        shade*=1.+pore*(pilot?.096+.127*beard:.074)+.096*spot;
        shade+=vec3(.035,.007,.003)*cheek;
-       shade*=1.-brow*.45;
+       shade*=1.-brow*.32;
+       float underJaw=1.-smoothstep(.001,.054,loc.y);
+       shade*=mix(vec3(1.),vec3(.70,.57,.52),underJaw);
+       float warm=pow(max(0.,dot(nn,normalize(view+high))),34.);
+       shade+=vec3(.09,.049,.034)*warm*(.74+.27*pore);
+       float lip=1.-smoothstep(.006,.011,abs(loc.y-.064-.2*abs(loc.x)));
+       lip*=smoothstep(.09,.11,loc.z)*(1.-smoothstep(.024,.040,abs(loc.x)));
+       shade=mix(shade,vec3(.315,.136,.108)*(.55+.55*max(0.,nn.y)+.14*pore),.57*lip);
        if(pilot){
         float cut=loc.x-.07+(loc.y-.108)*.85;
         float line=1.-smoothstep(.0005,.0025,abs(cut+.0008*spot));
@@ -851,7 +887,7 @@ class SpaceRenderer{
       float band=caseGrain(atlas*vec2(29.,104.));
       float sheen=pow(max(0.,dot(nn,normalize(view+high))),14.);
       float halo=pow(max(0.,dot(nn,key)),2.)*edge;
-      vec3 base=garment*vec3(.58,.50,.46)*(.34+band*.47+fibre*.58);
+      vec3 base=min(garment,vec3(.36,.25,.18))*vec3(.58,.50,.46)*(.34+band*.47+fibre*.58);
       shade=base*(.53+max(0.,dot(nn,high)))+(.23+.77*fibre)*(
         vec3(.29,.22,.17)*sheen*band+vec3(1.,.49,.157)*halo+cold);
      }
@@ -873,6 +909,32 @@ class SpaceRenderer{
       shade=mix(shade,vec3(.54,.30,.19)*(.52+.52*max(0.,nn.y)),.44);
       shade*=1.+.13*pores+.104*marks;
       shade+=vec3(.165,.111,.062)*ridge*(.9+pores);
+     }
+     if(portraitUV.z<0.){
+      float grain=caseGrain(loc.xy*1100.)-.5;
+      float shadow=smoothstep(1.205,1.283,loc.y)*(1.-smoothstep(1.309,1.39,loc.y));
+      vec3 throat=mix(vec3(.32,.164,.108),texture2D(relief,portraitUV.xy).rgb,hasRelief);
+      shade=throat*(.82+.34*shadow+.19*grain+.22*max(0.,dot(nn,key)));
+     }
+     if(portraitUV.z>2.5&&hasRelief>0.){
+      vec3 detail=texture2D(relief,portraitUV.xy).rgb;
+      vec3 normalLight=normalize(vec3(.38,.62,.78));
+      float falloff=clamp(.55+.41*dot(nn,normalLight)+.18*nn.y,.24,1.);
+      float nick=caseGrain(loc.xy*764.+loc.z*vec2(483.,332.));
+      float shine=pow(max(0.,dot(nn,normalize(view+normalLight))),16.);
+      float rimLight=pow(max(0.,1.-abs(dot(nn,view))),2.)*max(0.,nn.z);
+      bool plate=portraitUV.z>4.5,leather=portraitUV.z<3.5;
+      vec3 cloth=mix(shade,detail*falloff*(plate?1.16:1.38),plate?.40:.57);
+      cloth+=vec3(.88,.45,.17)*rimLight*(.14+.62*nick);
+      cloth+=vec3(.26,.23,.24)*shine*(.12+.68*nick);
+      if(leather)cloth+=vec3(.28,.14,.071)*smoothstep(.72,.94,nick)*falloff;
+      shade=mix(shade,cloth,hasRelief);
+     }else if(portraitUV.z>0.&&hasRelief>0.){
+      vec3 ink=texture2D(relief,portraitUV.xy).rgb;
+      // Retain the lamp response and break up the larger waves with
+      // the fine colour variation in the illustrated locks.
+      vec3 lit=ink*(.82+.25*max(0.,dot(nn,high)))+.22*(kicker+cold);
+      shade=mix(shade,lit,portraitUV.z*.58*hasRelief);
      }
      result=mix(result,shade*(.80+.20*under),boothLight);
     }
@@ -2591,7 +2653,12 @@ class SpaceRenderer{
   }
   if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
   const orbital=mode===1?orbitalMaterials[texture]:null;
-  const reliefPath=orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
+  const surface=obj.m.boothSurface;
+  const portraitFit=obj.m.boothPortrait||(surface==='leather'?3:surface==='canvas'?4:surface==='ceramic'?5:0);
+  if(portraitFit||this.portraitFit){
+   gl.uniform1f(this.loc(p,'portraitFit'),portraitFit);this.portraitFit=portraitFit;
+  }
+  const reliefPath=portraitFit?'art/hearth-bar.webp':orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
   if(mode===12)deckLight=obj.m.sunMap;
   if((mode===5||mode===37||mode===26||mode===27||mode===12||mode===34)&&deckLight){

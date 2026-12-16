@@ -289,10 +289,10 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   const loads=[],rect={},reference={querySelector:()=>rect,setAttribute(k,v){this[k]=v}};
   rect.setAttribute=reference.setAttribute;
   const match={setAttribute:reference.setAttribute},slide={},shift={},ui={style:{}},hud={};
-  const game={lookAt:(eye,at,fov)=>({eye,at,fov}),hearthBarParty:(place,t)=>({place,t,camera:{fov:.43,boothLight:1}})};
+  const game={lookAt:(eye,at,fov)=>({eye,at,fov}),hearthBarParty:(place,t,...line)=>({place,t,line,camera:{fov:.43,boothLight:1}})};
   const frame={set src(v){loads.push(v)},contentWindow:game,contentDocument:{getElementById:key=>key==='ui'?ui:null}};
   const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>({hud,match,slide,shift}[k]||{}),querySelectorAll:()=>buttons};
-  vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1],{URLSearchParams,location:{search:'?start='+start},document});
+  const lens=vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1]+'\nlens',{URLSearchParams,location:{search:'?start='+start},document});
   frame.onload();hud.onclick();
   assert.equal(ui.style.visibility,'hidden');
   assert.equal(reference.viewBox,'0 0 1672 941');
@@ -302,6 +302,13 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   assert.ok(+rect.width<600&&mug['aria-pressed']==='true'&&buttons[0]['aria-pressed']==='false');
   const shot=(place='booth')=>game.hearthBarParty(place,2.63);
   assert.equal(shot().camera.fov,.43);
+  const dialogue=place=>game.hearthBarParty(place,12,'Elias Rook','Ask Kade',2,54);
+  lens.capture=true;
+  assert.deepEqual(dialogue('booth').line,['','',4,4]);
+  assert.equal(dialogue('booth').t,4);
+  assert.equal(dialogue('counter').t,12);
+  lens.capture=false;
+  assert.deepEqual(dialogue('booth').line,['Elias Rook','Ask Kade',2,54]);
   match.onclick();
   assert.equal(match['aria-pressed'],'true');
   assert.equal(shot().camera.fov,.135);
