@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 15 · University interview and Golden Anchor
+
+**Current review.** 9ed76910 adds guidance for the interview, flight and evacuation. [35 starts](BROWSER-QA.md#opening-first-orders-and-service-door) on port 8942 carrier-644 revision 2ba0500bb40854a5. Use vossoffer, bluedocket, researchyards, senetcopy or panelcut. The 188 broader tests include two accelerated walkthroughs. All four new guidance tests passed separately. The flight simulation used the Orders button labels and actions through both lanes, the gate and the landing ring. It skips movies and supplies combat losses. No rendered browser, phone or listening verdict. Check how clearly the player can tell when to wait for Kade, especially at Glass Anchor.
+
+**Next.** Track Senet from the collar to Wick Sound and through the darkroom. Continue the [audit](CAMPAIGN-CONTINUITY.md), keep the single-scene approval requirement and check the recording candidates under voice-production/dec15-isar-{ward,cutter-b,depot-b}. Ward’s first depot take needs a clearer “Hearth”. Verify which pilots actually hear the second ring. Check the Pages run separately from git push.
+
 ## December 15 · Trade check and latest review
 
 **Current build.** dd2545d8, port 8942 carrier-642 revision 9edaf64927b51e46. All [30 review pilots](BROWSER-QA.md#opening-first-orders-and-service-door) loaded. The launcher, game bundle, index and voice review matched over HTTP. 104 interval, voice and flight checks and 71 Ashby and Copper Reach checks passed. A market simulation from the Greyhaven counter using actual prices, purchases and sales, with travel accelerated, unlocked rank 9 after 13 full holds of Pharmaceuticals sold at Cedar Crossing. It caught the Ashby custody note appearing during Quill’s investigation. Restricted that note to the earlier chapter and added a regression.
