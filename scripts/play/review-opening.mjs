@@ -36,7 +36,9 @@ try{
  await capture(run,'nightdesk','Hearth · The night desk','Visit Equipment early. Return to the counter and check the pilot log.',"p.recruitment.barPlace==='entrance'");
  run("doAction('hearth:skip')");
  await capture(run,'askkade','Hearth · Ask Kade','Choose either question. Listen through Kade’s answer and watch the harbour.',"p.recruitment.barPlace==='booth'&&!p.hearthConcern");
- run("doAction('hearth:lonner');doAction('dock:outfit');doAction('hearth:skip');doAction('hearth:next');doAction('hearth:accept')");
+ run("doAction('hearth:lonner');doAction('dock:outfit');doAction('hearth:skip');doAction('hearth:next');doAction('dock:bar')");
+ await capture(run,'openoffer','Hearth · The open offer','You asked about Lonner, heard the terms and left the bay. Check your ship in the log, find the job again and see what changes once you sign.',"p.recruitment.room==='bar'&&hearthBrief().includes('still open')");
+ run("doAction('dock:outfit');doAction('hearth:accept')");
  await capture(run,'wardlaunch','Waylark · First launch','Launch. Use Objective, Go To and Formation. Check the radio recordings after the briefing.',"p.port==='Manhattan'&&step().kind==='meet'");
  // Fly a separate copy of the accepted job so its radio and formation
  // can be reviewed again without touching the payment rehearsal.

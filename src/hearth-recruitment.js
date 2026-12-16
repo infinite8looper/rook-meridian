@@ -43,13 +43,17 @@ function hearthBrief(){
  const r=p.recruitment,invited=Object.hasOwn(hearthConcerns,p.hearthConcern);
  if(r.patrons)return 'Return to the arrivals bar when you’re ready to '+(invited?'meet Kade at Equipment.':'ask about the ward.');
  if(r.room==='outfit'){
-   if(!invited)return 'You need a requisition. Go to the bar and ask for Kade.';
-   if(r.outfit>=hearthMeetings.outfit.length)return 'Borrow the Waylark to escort three freighters with Ellis Ward. Choose whether to take the job.';
+   if(!invited)return 'Go to the bar to find Kade. She can sign out a ship for you.';
+   if(r.outfit===hearthMeetings.outfit.length)return 'Ask to see the assignment. Ellis Ward needs an escort for three freighters.';
+   if(r.outfit>hearthMeetings.outfit.length)return 'Borrow the Waylark to escort three freighters with Ellis Ward. Accept or come back later.';
    return 'Continue with Kade to arrange a loaner. Inspecting the ship is optional.';
  }
- if(invited)return p.hearthConcern==='lonner'?'Kade can reach the ward. Meet her at Equipment about a loaner.':'Follow Kade to Equipment to see which ship she can lend you.';
- if(r.bar>=hearthMeetings.bar.length)return 'Kade handles missing freight. Choose what to ask about first.';
- if(r.barPlace==='entrance')return 'Ask the bartender where the night nurse can reach you.';
+ if(invited){
+   if(r.outfit>hearthMeetings.outfit.length)return 'Ward’s escort job is still open. Meet Kade at Equipment to accept it.';
+   return p.hearthConcern==='lonner'?'Kade can get hospital calls to you on duty. Meet her at Equipment about a loaner.':'Follow Kade to Equipment to see which ship she can lend you.';
+ }
+ if(r.bar>=hearthMeetings.bar.length)return 'Kade handles missing freight. Ask about Lonner or a ship. Either way, you can hear her offer.';
+ if(r.barPlace==='entrance')return 'Ask the bartender who’s sitting at the last table.';
  if(!r.bar)return 'Walk to Kade’s table by the window overlooking admissions.';
  if(r.barPlace==='aisle')return 'Sit with Kade to find a way to stay in touch with the ward.';
  return 'Tell Kade about Silas Lonner and the evacuation from Haven Seven.';
@@ -80,10 +84,10 @@ function recruitmentPage(tab,question=null){
   const script=hearthMeetings[room];
   let speaker,line,actions;
   if(bar&&place==='entrance'){
-    speaker='Arrivals bar';line='Silas Lonner is in the ward. Until he wakes up, I can’t collect for our last shipment. My ship went down with Haven Seven. What do I put down for a local address?';
+    speaker='Arrivals bar';line='My ship went down with Haven Seven. I can’t collect for our cargo until Silas Lonner wakes up. The nurse needs somewhere to call. That last table overlooks the admissions door, but it’s taken.';
     actions=button('Walk to the counter','hearth:next','act primary')+button('Skip conversation','hearth:skip','smallBtn');
   }else if(bar&&place==='aisle'){
-    speaker='The last table';line='A patrol badge. Maybe Kade can put me on a duty roster. That would give the night desk somewhere to call.';
+    speaker='The last table';line='A patrol badge. If Kade puts me on a duty roster, the night nurse can reach me even when I’m flying.';
     actions=button('Sit with Kade','hearth:next','act primary')+button('Skip conversation','hearth:skip','smallBtn');
   }else if(!bar&&!invited){
     [speaker,line]=hearthCounterLines.waiting;
@@ -196,7 +200,9 @@ function hearthAction(action){
 function hearthLogEntry(){
   const concern=Object.hasOwn(hearthConcerns,p.hearthConcern)&&hearthConcerns[p.hearthConcern];
   if(p.slot!=='classic')return '';
-  if(!concern)return p.recruitment?'<article class="card"><h3>Haven Seven</h3><p>My ship is gone. Silas Lonner, my trading partner, was hurt in the evacuation. Dr Ilyan needs a local address so the ward can reach me.</p></article>':'';
+  if(!concern&&!p.recruitment)return '';
+  const record='<article class="card"><h3>Haven Seven</h3><p>My ship is gone. Silas Lonner, my trading partner, was hurt in the evacuation. Dr Ilyan needs a local address so the hospital can reach me. Until Silas wakes up, I can’t collect for the cargo.</p></article>';
+  if(!concern)return record;
   const lines=[...hearthMeetings.bar,hearthCounterLines.concern,['Elias Rook',concern.ask],['Kade',concern.answer]];
   const r=p.recruitment;
   if(!r||r.visitedBay){
@@ -204,6 +210,6 @@ function hearthLogEntry(){
     if(!r||r.outfit>=hearthMeetings.outfit.length)lines.push(['Kade',concern.returnLine]);
     if(!r||r.outfit>hearthMeetings.outfit.length)lines.push(hearthCounterLines.offer);
   }
-  return '<details class="section"><summary>Hearth · Meeting Nami Kade</summary>'+
+  return (r||p.chapter===0?record:'')+'<details class="section"><summary>Hearth · Meeting Nami Kade</summary>'+
     lines.map(([speaker,line])=>'<p><b>'+esc(speaker)+'</b> '+esc(line)+'</p>').join('')+'</details>';
 }
