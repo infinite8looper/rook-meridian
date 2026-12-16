@@ -78,3 +78,42 @@ export async function rehearseCedar(run,visit){
  run("doAction('dock:krell');doAction('krell:next');doAction('krell:next');resume();doAction('dock:krell')");
  await visit('privatewire');
 }
+
+// Continue the same temporary pilot from Anja's choice. Supply only the
+// outcome of the fleet battle. Travel, orders and both queues run in game.
+export async function rehearseShear(run,visit,wire='ink',question='debt'){
+ run(`doAction('krell:'+ ${JSON.stringify(wire)});
+ for(let i=0;i<3;i++)doAction('krell:next');
+ resume();doAction('launch');
+ for(let i=0;i<1200&&mode==='station'&&flight.portRequest;i++)updatePortDeparture(.1);
+ finishApproach();
+ const fieldNow=()=>expeditionState().fieldDeparture;
+ advanceUntil(()=>fieldNow().course,55)`);
+ await visit('redfix');
+ run("tapHelm();tapHelm();advanceUntil(()=>expeditionState().phase==='fleet',250)");
+ await visit('shadowline');
+ run("advanceUntil(()=>fieldNow().heard.includes('shearKnow'),110)");
+ await visit('shearreply');
+ run("advanceUntil(()=>fieldNow().battle,170)");
+ await visit('shearbreak');
+ run(`if(!fieldNow().battle)throw Error('Shear did not release the flight');
+ for(const foe of expeditionHostiles().slice())hurt(foe,1e5);
+ advanceUntil(()=>expeditionState().phase==='rally',95)`);
+ await visit('surveyfix');
+ run("tapHelm();tapHelm();advanceUntil(()=>expeditionState().phase==='open',160)");
+ await visit('darkside');
+ run("tapHelm();tapHelm();advanceUntil(()=>!!transit,220);advanceUntil(()=>false,.7);resume()");
+ await visit('shearcrossing');
+ run("advanceUntil(()=>expeditionState().verdantApproach?.marked,65);resume()");
+ await visit('threelights');
+ run("tapHelm();tapHelm();advanceUntil(()=>expeditionState().verdantApproach?.waiting,150);resume()");
+ await visit('yellowline');
+ run("advanceUntil(()=>false,160);if(mode==='approach')finishApproach();resume()");
+ await visit('krellguard');
+ run("doAction('dock:krell');for(let i=0;i<6;i++)doAction('krell:next');resume()");
+ await visit('bothkeys');
+ run("doAction('dock:krell');for(let i=0;i<4;i++)doAction('krell:next');resume();doAction('dock:krell')");
+ await visit('vigilquestion');
+ run(`doAction('krell:'+ ${JSON.stringify(question)});for(let i=0;i<6;i++)doAction('krell:next');resume()`);
+ await visit('folio');
+}

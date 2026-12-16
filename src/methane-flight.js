@@ -168,6 +168,35 @@ function drawSundialScars(s,flag,r,b,range){
   }
  }
 }
+// Match the pilot's actions to what the convoy has actually heard.
+// The camera watches the rescue before control returns for combat.
+function fieldOrders(s,e,auto,order){
+ const r=s.fieldDeparture;
+ if(s.phase==='fleet'){
+  if(!r.battle){
+   if(r.running)return order('Hold with Kade.','Let both transports get clear of the fleet.');
+   if(r.shear&&r.heard.includes('shearKnow'))return order('Hold with Kade.','Shear is covering the transports. Wait for the break.');
+   if(r.heard.includes('fleetBoard'))return order('Hold fire.','The Sundial wants to board Quill’s ship. Wait for Kade.');
+   return order('Hold with Kade.','Watch the outline ahead. Let the other ship speak first.');
+  }
+  const count=expeditionHostiles().length;
+  if(!count)return order('Stay with Shear.','Wait for the all clear and a fix on the scientists.');
+  return order('Cover the scientists’ escape with Shear.',count+' hostile contact'+(count===1?'':'s')+' left · Objective (N) selects '+(e?DisplayNames.text(e.name):'a contact')+'.');
+ }
+ if(s.phase==='rally'){
+  const q=expeditionShip('quill');
+  if(r.heard.includes('fieldAlive')||q&&dist(q.pos,flight.pos)<=1000&&r.heard.includes('fieldSlow'))return order('Stay with the scientists.','Wait for Kade to call the crossing.');
+  if(dist(flight.pos,e.pos)<=500)return order('Hold at Shear’s survey fix.','Wait for both science boats to catch up.');
+  if(auto==='goto')return order('Flying to Shear’s survey fix.','Regroup with Quill and Senet beyond the fleet.');
+  return order('Rejoin the scientists.','Objective (N) → Go To (F2) at Shear’s survey fix.','F2','Rejoin scientists');
+ }
+ if(s.phase==='open'){
+  if(transit?.hole)return order('Crossing to Drift-23.','Shear One will meet you on the far side.');
+  if(r.waiting&&inInteractionRange(e,flight.pos))return order('Jump queued at Drift-23.',r.jumpCleared?'Wait for both science boats to catch up.':'Wait for Shear to clear the crossing.');
+  if(auto==='dock')return order('Approaching the Drift-23 hole.',r.jumpCleared?'Shear cleared the crossing. Stay with the science boats.':'The jump will wait for Shear’s signal.');
+  return order(r.jumpCleared?'Take the Drift-23 hole.':'Follow Shear to the Drift-23 hole.','Objective (N) → Dock (F3). '+(r.jumpCleared?'Shear cleared the crossing.':'The jump waits for clearance.'),'F3',r.jumpCleared?'Take jump hole':'Queue jump');
+ }
+}
 function fieldFight(s,dt){
  const r=s.fieldDeparture;
  if(s.phase==='fleet'){

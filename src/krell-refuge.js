@@ -265,7 +265,25 @@ function krellRelayBrief(opening=false){
  if(p.krellWire)return (p.krellWire==='ink'?'Senet gave Anja her reading.':'Quill described the photograph.')+' Hear Anja’s reply before leaving the counter.';
  return 'Quill knows the operator from his survey days. Ask Anja to reach Krell on a private line.';
 }
+function verdantBrief(room,opening=false){
+ if(!p.port){
+  if(mode==='approach'||flight?.autoMode==='dock'&&getE(flight.auto)?.name===step()?.targetName)return 'Following Quill into Verdant Gate. Meet the guard on the landing line.';
+  return 'Quill is inside. Dock (F3) at Verdant Gate to meet Krell.';
+ }
+ const showing=opening||lastPortTab==='krell';
+ if(room==='refuge')return showing?'Stay with Quill at the landing line. He needs to see Krell in person.':'Concourse → Approach the colonel’s guard. Shear brought the scientists here for shelter.';
+ if(!showing)return 'Concourse → Join the scientists and Krell. Find out who can help read the stone.';
+ const line=p.mission.krellLine||0;
+ if(line===4)return 'Ask Krell about the people who disappeared or the pilots who got you out.';
+ if(line>=9)return 'Hasumi can get you closer to the Meridian Folio. Kade and Rook will take the request to Azure Coast.';
+ if(line>=8)return 'The missing instruction is in the Meridian Folio. Find out who can open the museum case.';
+ if(line>=5)return p.krellQuestion==='debt'?'Find out who helped the scientists escape.':'Find out whose names are still unaccounted for.';
+ return 'Find a safe place for the stone and learn why Krell was expecting the scientists.';
+}
 function krellDepartureBrief(st){
+ if(['refuge','archive'].includes(st.krellRoom))return verdantBrief(st.krellRoom);
+ if(st.expedition==='refugeRun'&&!p.port)return krellOrders().join(' ');
+ if(st.expedition==='coastRun'&&p.port&&p.krellShelter)return 'Quill and Senet have both keys to the chart room. Launch with Kade to find Hasumi at Azure Coast. Shear One will show you the way.';
  if(st.krellRoom==='relay'){
   if(krellRoom())return krellRelayBrief();
   if(mode==='approach'||flight?.autoMode==='dock'&&getE(flight.auto)?.name===st.targetName)return 'Docking at Juniper Hollow. Meet Anja at the ship-to-shore counter.';
@@ -337,7 +355,7 @@ function showKrellRoom(visit=false){
  }
  if(key==='choice')buttons=act('Ask about the missing people','names',true)+act('Ask about the pilots who helped','debt');
  const caption=actor==='Bartender'?'Anja · Relay operator':actor;
- showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons,0,caption,null,room==='farewell'?krellFarewellBrief(true):room==='relay'?krellRelayBrief(true):'');
+ showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons,0,caption,null,room==='farewell'?krellFarewellBrief(true):room==='relay'?krellRelayBrief(true):['refuge','archive'].includes(room)?verdantBrief(room,true):'');
 }
 // Arrival can interrupt the last calls on approach. Play them in order
 // from the flight log without presenting them as speech in the room.
@@ -883,10 +901,10 @@ function krellCasualty(e){
 // several transmissions before the pilot hears the reason for the change.
 function krellFlightGuide(){
  const leg=expeditionLeg();
- if(!['greyRun','iceRun','relayRun','fleetRun'].includes(leg)||p.port||p.mission.system!==p.system)return;
+ if(!['greyRun','iceRun','relayRun','fleetRun','refugeRun'].includes(leg)||p.port||p.mission.system!==p.system)return;
  const s=expeditionState(),{phase,examinerFlight:exam,exchangeFlight:exchange,driftBlockade:watch,cedarFlight:cedar}=s;
- const field=s.fieldDeparture&&phase==='start'?s.fieldDeparture:null;
- if(!exam&&!exchange&&!watch&&!cedar&&!s.hollowFlight&&!field)return;
+ const field=s.fieldDeparture;
+ if(!exam&&!exchange&&!watch&&!cedar&&!s.hollowFlight&&!s.verdantApproach&&!field)return;
  const e=krellObjective(),auto=e&&flight.auto===e.id&&flight.autoMode;
  const order=(title,hint,key,label)=>{
   const guide={title,hint};
@@ -905,6 +923,14 @@ function krellFlightGuide(){
   if(auto==='dock')return order('Joining the lane to '+place+'.','Autopilot is lining up with the relay.');
   return order('Take the lane to '+place+'.','Objective (N) → Dock (F3) at the relay.','F3','Join lane');
  };
+ if(s.verdantApproach){
+  const v=s.verdantApproach;
+  if(!v.marked)return order('Stay with Shear One.','Wait for his bearing through the belt.');
+  if(v.waiting)return order('Berth queued at Verdant Gate.',v.landing?'The Long Measure is going in first.':'Hold for the landing watch.');
+  if(auto==='dock')return order('Approaching Verdant Gate.',v.hailed?'Stand by while Shear calls the landing watch.':'Stay with the transports through the three lookouts.');
+  return order('Escort the scientists to Verdant Gate.','Objective (N) → Dock (F3) at the station inside the rock.','F3','Dock at Verdant Gate');
+ }
+ if(field&&phase!=='start')return fieldOrders(s,e,auto,order);
  if(field){
   if(!field.course)return order('Rendezvous outside Juniper Hollow.','Wait for Quill to confirm the reply from the relay.');
   if(dist(flight.pos,e.pos)<=500)return order('Hold at the coordinates.','Stay with the scientists and listen to Senet.');
@@ -974,13 +1000,6 @@ function krellOrders(){
   if(s.route<2)return [s.route?'Change lanes at Willow Landing.':'Join the factory lane at the marked relay.',s.route?'Take the eastbound line toward Azure Coast.':'Approach the relay from the Drift-23 hole.'];
   return [r.harbour?'Request the capital’s orbital ring.':'Fly to the orbital landing ring.','Kade will call the harbour watch.'];
  }
- if(s.verdantApproach){
-  const r=s.verdantApproach;
-  if(!r.marked)return ['Form up with Shear One.','Listen for his course through the asteroid belt.'];
-  return [r.cleared?'Land at Verdant Gate.':'Escort the scientists to Verdant Gate.',r.hailed?'Keep the channel clear for the landing watch.':'Stay with the science boats through the three lookouts.'];
- }
  if(s.coastGuide)return [s.phase==='open'?'Take the Azure Coast hole.':s.coastGuide.course?'Fly to the Azure Coast hole.':'Join Shear One outside the colony.',s.coastGuide.turning?'Shear is returning to Verdant Gate.':'Kade and Shear are on your wing.'];
- if(s.fieldDeparture&&s.phase==='fleet'&&!s.fieldDeparture.battle)return ['Hold with Kade.',s.fieldDeparture.shear?'Watch Shear’s run on the Sundial.':'Identify the contacts across the clearing.'];
- if(s.fieldDeparture&&s.phase==='open')return [s.fieldDeparture.jumpCleared?'Take the Drift-23 hole.':'Fly to the Drift-23 hole.','Keep the science boats close and listen for Shear’s clearance.'];
  return [orders[leg][s.phase],['pit','fleet','blockade','agents','rearguard'].includes(s.phase)?expeditionHostiles().filter(a=>a.cloak<.95).length+' hostile contacts · keep the transports safe':e?.name||'Stay in formation'];
 }
