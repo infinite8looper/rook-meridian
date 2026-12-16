@@ -600,7 +600,8 @@ test('leaving Tobin leads to independent work and the precise university invitat
  run(`mountViewer=()=>{};p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,tobinGift:true});
  spawnLocal();beginStoryInterval();const starting=independentBrief();
  p.credits+=9750;const remaining=independentBrief();p.credits+=250;stationPage('dispatch');`);
- assert.match(run('starting'),/10,000 cr.*rank 9.*Kade.*Quill/);
+ assert.match(run('starting'),/^Earn 10,000 cr.*rank 9.*Kade.*Quill/);
+ assert.doesNotMatch(run('remaining'),/Ashby|buyers/);
  assert.match(run('remaining'),/250 cr/);
  assert.match(run('independentBrief()'),/Dispatch.*Plot a course/);
  assert.match(run('ui.innerHTML'),/Plot a course to Scholar’s Reach/);

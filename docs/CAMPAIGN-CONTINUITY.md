@@ -109,7 +109,7 @@ Jeremy found the opening confusing after a few minutes. For every handoff, ask w
 | Rank 9 → private dispatch | Kade has found someone who flew for the university. | While docked choose Dispatch and Plot a course to Scholar’s Reach. In flight, let Kade finish her call. Objective selects the crossing after she marks it. Dock with it. Check the route with and without the known shortcut. |
 | University bar → interview | Kade is holding a seat. The interview is unpaid. | On the Concourse choose Join Kade at the table. Leave, reload and come back. Listen to Voss and check which detail from the docket Rook follows. He returns to Tobin much later with Kade and Senet. |
 
-**Checks.** The threshold regression supplies the earnings in two increments, then uses Dispatch and launch. Separate tests verify the queued call, gate selection during combat, refusal and joining the interview after Continue. Verify the pacing of the earnings interval with actual jobs.
+**Checks.** The threshold regression supplies the earnings in two increments, then uses Dispatch and launch. Separate tests verify the queued call, gate selection during combat, refusal and joining the interview after Continue. A separate market simulation bought 20 units of Pharmaceuticals on Greyhaven and sold them at Cedar Crossing Station for 800 credits profit per trip. At 9,600 earned, the log showed 400 remaining. At 10,400 it offered the university course. The test used the actual counters and accelerated travel between ports. It caught an old Ashby summary leaking into later chapters. Compare the pacing of mixed jobs with this repeated route in real flight.
 
 ## Remaining audit
 
