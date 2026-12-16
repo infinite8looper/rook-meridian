@@ -784,8 +784,9 @@ class SpaceRenderer{
          result+=relief*1.24;
         }
        }
-       float gloss=cornea?1.6:twill?.19:lock?.30:em< -9.5?.62:em< -8.5?.21:.19;
-       float hardness=cornea?128.:twill?22.:em< -9.5?56.:em< -8.5?40.:24.;
+       bool grip=em< -14.9&&em> -15.1;
+       float gloss=cornea?1.6:twill?.19:lock?.30:grip?.116:em< -9.5?.62:em< -8.5?.21:.19;
+       float hardness=cornea?128.:twill?22.:grip?17.:em< -9.5?56.:em< -8.5?40.:24.;
        result+=vec3(1.,.86,.71)*gloss*pow(halfCos,hardness)*workLamps[i].w/(1.+.55*dot(delta,delta));
       }
      }
@@ -802,6 +803,16 @@ class SpaceRenderer{
      vec3 kicker=vec3(.29,.16,.077)*edge*max(0.,dot(nn,key));
      vec3 cold=vec3(.055,.095,.16)*edge*max(0.,dot(nn,normalize(workLamps[1].xyz+fromEye)));
      vec3 shade=result*vec3(.79,.74,.72)+bounce+kicker+cold;
+     if(em< -14.9&&em> -15.1){
+      // The same grain and warm bounce bridge the two skinned pieces.
+      vec2 skin=loc.xy+vec2(.53,-.83)*loc.z;
+      float pores=caseGrain(skin*1050.)-.5;
+      float marks=caseGrain((skin.yx+vec2(-.31,.28))*290.)-.5;
+      float ridge=pow(max(0.,dot(nn,normalize(view+vec3(-.6,.73,.28)))),12.);
+      shade=mix(shade,vec3(.54,.30,.19)*(.52+.52*max(0.,nn.y)),.44);
+      shade*=1.+.13*pores+.104*marks;
+      shade+=vec3(.165,.111,.062)*ridge*(.9+pores);
+     }
      result=mix(result,shade*(.80+.20*under),boothLight);
     }
    }
@@ -904,6 +915,12 @@ class SpaceRenderer{
     // Reserve bottles have deep shoulders. Tinted glass attenuates the
     // interior, leaving grazing highlights to the lights.
     if(glass)paint*=vec3(.39,.42,.37);
+    if(em== -11.){
+     // Uncoated bottle stock picks up stains at a much coarser scale
+     // than the grain of the paper itself.
+     vec2 paper=vec2(loc.z-.36*loc.x,loc.y);
+     paint*=.64+.21*caseGrain(paper*73.)+.17*caseGrain(paper*615.);
+    }
     // The atlas's scuffed brass also supplies pits and polish breakup.
     // Project from solid coordinates so the wear stays put during a walk.
     float patina=.50;
@@ -1102,21 +1119,37 @@ class SpaceRenderer{
      float curve=abs(nn.y);
      float source=1.-smoothstep(.08,.62,abs(loc.z-(loc.z<-.025?-1.55:1.50)));
      linear=linear*(.27+.70*edge)+vec3(1.,.46,.12)*(.033+source*.24)*(edge+.73*curve);
+     if(loc.x>3.76&&loc.z>4.95){
+      // Backlight the contents with the strip under the rack hood.
+      // The bottle sides, punt and neck concentrate transmitted light.
+      float facing=clamp(dot(nn,view),0.,1.);
+      float path=1.-smoothstep(.59,.98,facing);
+      float heel=exp(-120.*abs(loc.y+1.103));
+      float shoulder=smoothstep(.04,.39,curve)*(1.-smoothstep(.62,.97,curve));
+      float hot=pow(max(0.,1.-abs(reflected.z+.55)),23.);
+      vec3 tint=pow(col,vec3(1.46))*vec3(1.28,.75,.28);
+      linear+=tint*(.073+.46*path+.43*shoulder+.85*heel);
+      linear+=vec3(1.,.60,.26)*(.48*hot+.37*shoulder)*(.29+.71*path);
+      linear+=vec3(.22,.33,.49)*pow(max(0.,1.-abs(reflected.z-.2)),32.);
+     }
     }
     if(steel){
      // The long mullions and lit shelves break up the dark steel.
      float band=pow(max(0.,1.-abs(reflected.x-.64)),18.);
      float warm=pow(max(0.,1.-abs(reflected.z+.34)),15.);
      // Pitting and darker oxidation collect below the rolled lip.
-     float stain=caseGrain(vec2(loc.x+.74*loc.z,loc.y)*83.);
+     // Blend orthogonal projections around the cylinder. A single
+     // planar projection stretches into a stripe at the tangent.
+     float blend=nn.x*nn.x;
+     float stain=mix(caseGrain(loc.xy*91.),caseGrain(loc.zy*91.),blend);
      float spun=caseGrain(vec2(loc.y*401.,(loc.x+loc.z)*19.));
      float darkFoot=smoothstep(.78,.826,loc.y+2.2);
-     float pits=caseGrain(vec2(loc.x-.63*loc.z,loc.y)*246.);
-     float wear=smoothstep(.16,.65,.52*patina+.28*stain+.20*pits);
-     float grain=(.32+.80*patina)*(.42+.72*wear);
-     linear*=mix(vec3(.41,.27,.18),vec3(1.),wear);
-     linear=linear*.45+grain*(vec3(.33,.42,.53)*band+vec3(.47,.23,.07)*warm);
-     linear*=(.46+.54*darkFoot)*(.85+.16*spun)*(.19+1.12*pits);
+     float pits=mix(caseGrain(loc.xy*312.+stain),caseGrain(loc.zy*312.+stain),blend);
+     float wear=smoothstep(.18,.86,.18*patina+.49*stain+.33*pits);
+     vec3 iron=mix(vec3(.014,.007,.005),vec3(.102,.074,.059),wear);
+     vec3 reflection=vec3(.064,.088,.12)*band+vec3(.105,.041,.014)*warm;
+     linear=.13*linear+iron*(.55+.42*max(0.,nn.y))+(.4+.40*wear)*reflection;
+     linear*=(.37+.63*darkFoot)*(.91+.14*spun)*(.70+.39*pits);
     }
     if(em== -9.){
      float grazing=pow(1.-clamp(dot(nn,view),0.,1.),5.);
@@ -1144,6 +1177,11 @@ class SpaceRenderer{
      float heat=(1.-smoothstep(.10,1.02,height))*smoothstep(.18,.99,face);
      vec3 mantle=mix(vec3(.67,.118,.016),vec3(2.3,1.36,.82),heat);
      float streak=pow(max(0.,1.-abs(reflected.z-.28)),25.);
+     if(em== -10.){
+      vec2 dust=vec2(loc.z+.31*loc.x,loc.y);
+      float film=caseGrain(dust*vec2(97.,22.))*.61+caseGrain(dust*274.)*.39;
+      mantle*=vec3(1.,.92,.75)*(.62+.58*film+.20*heat);
+     }
      linear=linear*.055+mantle*(wall?1.:.82)+vec3(.48,.54,.62)*streak*(1.-heat);
     }else linear+=albedo*max(0.,em)*3.2;
     float height=loc.y+2.2;

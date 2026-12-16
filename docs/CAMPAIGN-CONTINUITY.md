@@ -103,6 +103,14 @@ Cockpit Orders now follows the lane, rendezvous, formation, reported attacker an
 
 **Checks.** One simulation started at Milo’s arrival, filed the permit, declined and resumed the offer, flew the lane, joined Alder, queued both berths, chose the duty reply and flew with Greyfin into the defense. Both groups of opponents were removed at contact to isolate progression. The flight used accelerated landing transitions. It does not establish difficulty or visual quality. [Regression tests](../tests/research-guidance.test.mjs) cover an interrupted lane, loss of Iona, payment, scan receipts, a queued berth through reload, Strider’s table, station armor and the rank threshold. The two post-combat review starts use separate fixtures.
 
+### Continuous pilot check through Greyfin’s diversion
+
+Use [private channel](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=private), [patrol clocks](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=clocks), [report](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=brant), [Strider](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=strider), [Greyfin](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=reliefship) or [station defense](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=palegate). Each uses the Waylark pilot who brought both transports through and scanned Iona.
+
+* In the simulation the pilot took both freight desk choices in separate runs. The countersigned run waited for Kade’s coordinates, recorded all three clocks without firing first, restored during the first reading and defeated the patrol using flight controls. Pursuit canceled the queued berth. Orders now offers **Request berth** again once the patrol is clear. Reloading during the inner call kept the request. The pilot landed with 24,369 cr.
+* At the table a wrong clock and a wrong eyelet survived reload. The player could still choose Brant, obtain the signature and mark the right shoe. Both the civilian reply with the sent drawing and the duty question with the pocketed drawing retained the correct records and unlocked the relief flight.
+* The civilian pilot used **Form up with Greyfin** from 10.56 km. The simulation reached the private call at 970 m, restored formation through reload, heard the diversion at 84.5 seconds and entered the defense at 130.9 seconds. Outer armor had already failed. Verify the battle, pressure hull timing and rescue aftermath with this equipment. Automated flight does not establish player difficulty.
+
 ## Hearth casualty report and escape
 
 | Moment | What changes | Action and verification |

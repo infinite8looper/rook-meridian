@@ -7233,35 +7233,15 @@
   // Close the scanned hand about the vertical strap. Keep the thenar
   // pad above the top return and the four finger pads inside the loop.
   function boothCupHand(){
-    const m=restingCrewHand(1),d=.0001;
-    const [,axis,knuckle]=hearthGripCenter;
-    function close(x,y,z){
-      const thumb=smoothStep(clamp((-x-.036)/.009,0,1));
-      const gather=smoothStep(clamp((z-.035)/.072,0,1));
-      const width=x-(.15*x+.006)*gather;
-      const dz=Math.max(0,z-knuckle),angle=dz/.025;
-      const r=Math.max(.012,y-axis-.32*y);
-      const open=y+gather*(Math.max(.012,y-axis-.32*y)+axis-y);
-      const finger=[width,dz>0?axis+r*Math.cos(angle):open,Math.min(z,knuckle)+r*Math.sin(angle)];
-      const point=V.mix(finger,[-.058+.44*(x+.050),y-.009,z+.029],thumb);
-      // The wrist settles on the table while the knuckles stay on the strap.
-      point[0]-=hearthWristDrop*smoothStep(clamp((z+.012)/.082,0,1));
-      return point;
-    }
-    const shapes=[];
-    for(let j=0;j<crewHandVertices.length;j+=6){
-      const v=crewHandVertices.slice(j,j+3).map(n=>n*.0001);
-      const normal=crewHandVertices.slice(j+3,j+6).map(n=>n*.001);
-      const axes=v.map((_,i)=>{
-        const a=v.slice(),b=v.slice();a[i]+=d;b[i]-=d;
-        return V.sub(close(...a),close(...b));
-      });
-      const [a,b,c]=axes,[nx,ny,nz]=normal;
-      const n=unit(V.add(V.mul(V.cross(b,c),nx),V.add(V.mul(V.cross(c,a),ny),V.mul(V.cross(a,b),nz))));
-      shapes.push([...V.sub(close(...v),v),...V.sub(n,normal)]);
-    }
+    const m=restingCrewHand(1);
+    m.e.fill(-15);
     m.poseShape=[];
-    for(const index of crewHandFaces)m.poseShape.push(...shapes[index]);
+    for(const index of crewHandFaces){
+      for(let j=0;j<6;j++){
+        const at=index*6+j;
+        m.poseShape.push((crewCupHand[at]-crewHandVertices[at])*(j<3?.0001:.001));
+      }
+    }
     return m;
   }
   function hearthFittedHead(role){
@@ -7906,6 +7886,7 @@
       [-.145,.040,.035,-.002],[-.115,.045,.041,-.004],[-.093,.046,.042,-.004]
     ],'#ad7454',36);
     mapSurfaceTriangles(wrist,0,wrist.p.length,(x,y,z)=>atlasQuarter(0,.611+.53*x,.486-.36*(y+.16)-.20*z));
+    wrist.e.fill(-15);
     // Paper over a polymer lining. The printing and crimp are part of
     // the bracelet, independent of the portrait atlas on the skin.
     deckContour(wrist,[0,0,0],[[-.222,.031,.025],[-.221,.033,.027],[-.198,.035,.029],[-.197,.033,.027]],'#d5c9af',48);
@@ -7918,6 +7899,18 @@
       }else{
         const width=i%3?.036:.082;
         quad(wrist,point(a,-.216),point(a,-.202),point(a+width,-.202),point(a+width,-.216),'#60554c',0,[0,-.21,0]);
+      }
+    }
+    // Readable density of a hospital issue band. The stock number is
+    // printed on the lining, following the taper of the wrist.
+    const print=(a,y)=>[(.0355+.085*(y+.210))*Math.cos(a),y,(.0295+.085*(y+.210))*Math.sin(a)];
+    for(let j=0;j<3;j++){
+      let a=TAU*(j+.19)/3;
+      for(let i=0;i<26;i++){
+        const width=.011+.009*((i*7+j*3)%4);
+        const end=a+width;
+        quad(wrist,print(a,-.214),print(end,-.214),print(end,-.204),print(a,-.204),'#34291e',0,[0,-.21,0]);
+        a=end+.017+.006*(i%3);
       }
     }
     return coat;

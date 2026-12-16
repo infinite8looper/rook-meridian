@@ -2,10 +2,8 @@
 const hearthBoothCups=[{x:-14.285,z:20.575,tone:'#9e9381',angle:.996}];
 // The short returns on the pressed strap leave an 89 mm opening.
 // Model, hand target and clearance probes all use the same centreline.
-const hearthCupHandle=[[.051,.116],[.094,.116],[.102,.114],[.109,.108],[.112,.099],
-  [.112,.034],[.109,.025],[.102,.019],[.094,.017],[.048,.017]];
-const hearthGripCenter=[0,-.029,.093];
-const hearthWristDrop=.023;
+const hearthCupHandle=[[.051,.116],[.084,.116],[.092,.114],[.099,.108],[.102,.099],
+  [.102,.034],[.099,.025],[.092,.019],[.084,.017],[.048,.017]];
 function hearthCupReach(t){
  const {x,z,angle}=hearthBoothCups[0],c=Math.cos(angle),s=Math.sin(angle);
  const across=[-s,0,c],front=[-c,0,-s],up=[0,1,0];
@@ -14,10 +12,12 @@ function hearthCupReach(t){
   V.add(V.mul(up,Math.cos(roll)),V.mul(across,Math.sin(roll))),front];
  // Approach the near face of the strap before closing the fingers behind it.
  const bend=arrivalEase(t,2.26,2.78),reach=arrivalEase(t,2.09,2.64);
- const handle=[x+.112*c,.848,z+.112*s];
- const at=V.add(V.sub(handle,V.mul(front,hearthGripCenter[2]-.085+.048*(1-reach))),V.mul(across,.037+.051*(1-bend)-.088*bend*(1-bend)));
- at[1]-=hearthWristDrop*bend;
- return {axes,at,bend,handle};
+ // The palm heel sits 30 mm over the oak. The arm solver locates
+ // the wrist 85 mm behind the grip reference on the palm axis.
+ const heel=[x+.214*c,.81,z+.214*s];
+ const at=V.add(V.add(heel,V.mul(front,.085-.061*(1-reach))),V.mul(across,.024+.081*(1-bend)));
+ at[1]+=.050*(1-bend);
+ return {axes,at,bend};
 }
 const hearthBarOrigin=[-17.1,2.2,15.49];
 
@@ -112,8 +112,12 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  };
  function bottle(x,y,z,h,r,i,reserve=false,face=0){
    const glass=['#4a6749','#765239','#638182','#7d794f'][i%4];
-   const bulb=[.59,.52,.64,.55][i],neck=[.32,.39,.28,.44][i],n=reserve?12:24;
-   profile(x,z,[[0,.80],[.017,.94],[.046,1],[bulb,1],[bulb+.045,.965],[.747,neck+.15],
+   const bulb=[.59,.52,.64,.55][i],neck=[.32,.39,.28,.44][i],near=x> -14,n=near?40:reserve?12:24;
+   const shoulder=near?Array.from({length:10},(_,j)=>{
+     const t=(j+1)/11;
+     return [bulb+(.79-bulb)*t,1-(1-neck-.025)*t*t*(3-2*t)];
+   }):[[bulb+.045,.965],[.747,neck+.15]];
+   profile(x,z,[[0,.80],[.017,.94],[.046,1],[bulb,1],...shoulder,
      [.79,neck+.025],[.817,neck],[.937,neck],[.949,neck+.07],[.99,neck+.07],[1,neck]]
      .map(([v,w])=>[y+h*v,r*w]),glass,n);
    const paper=['#cbc6af','#d7b578','#843628','#344a3e'][i],ink=['#153f46','#642822','#edce8b','#dbc594'][i];
@@ -125,10 +129,45 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
      return;
    }
    const low=[.167,.222,.121,.209][i],high=[.518,.47,.478,.482][i];
-   band(low,high,1.017,paper);band(low+.01,low+.027,1.023,ink);band(high-.025,high-.01,1.023,ink);
+   if(near){
+     // Wrap the label around the glass. Its lower edge curls slightly
+     // clear of the heel. Keep the border and presswork above it.
+     profile(x,z,[[y+h*low,r*1.019],[y+h*(low+.006),r*1.017],[y+h*high,r*1.017]],paper,n,-11);
+   }else band(low,high,1.017,paper);
+   band(low+.01,low+.027,1.023,ink);band(high-.025,high-.01,1.023,ink);
    band(.84,.922,neck+.016,ink);band(.862,.878,neck+.023,brass);
    band(.985,1.028,neck+.048,i%2?brass:iron);
    const angle=face+1.12*Math.sin(72*z+19*y),at=(u,v,w)=>[x+r*u*Math.cos(angle+w),y+h*v,z+r*u*Math.sin(angle+w)];
+   if(near){
+     const foil=i===1?'#dca855':'#b6975e';
+     // Fine rules, a block of type and a series of small raised studs
+     // around the crimp. All dimensions are relative to the bottle.
+     band(low+.031,low+.035,1.024,foil);band(high-.035,high-.031,1.024,foil);
+     band(.063,.075,1.004,glass);band(.926,.94,neck+.026,brass);
+     band(.978,.99,neck+.093,foil);band(1.022,1.032,neck+.061,iron);
+     for(let j=0;j<24;j++){
+       const a=j*Math.PI/12;
+       rod(at(neck+.05,.996,a),at(neck+.05,1.02,a),.00091,foil,5);
+     }
+     const stroke=(v,a,b,width,tone)=>{
+       const count=Math.ceil((b-a)/.16);
+       for(let j=0;j<count;j++){
+         const p=j=>at(1.027,v,a+(b-a)*j/count);
+         rod(p(j),p(j+1),width,tone,5);
+       }
+     };
+     for(const side of [-1,1]){
+       stroke(high-.05,.48*side-.39,.48*side+.39,.00066,ink);
+       for(let j=0;j<6;j++){
+         const x=side*(1.32+.06*Math.sin(i+j*2));
+         stroke(low+.063+.018*j,x-.31,x+.31,.0008,ink);
+       }
+     }
+     for(let j=0;j<12;j++){
+       const a=(j-5.5)*.10,b=a+.065;
+       stroke(low+.061+.003*Math.sin(j*13),a,b,.00146,ink);
+     }
+   }
    const seal=at(1.012,.34,0);
    for(const side of [-1,1])for(let j=0;j<3;j++){
      const edge=q=>at(1.035,.34+.034*(j-1),side*q);
@@ -147,14 +186,15 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    // Rolled steel lip, inset liquid and a worn foot ring.
    const start=m.p.length;
    const shell=[[y,.044],[y+.004,.048],[y+.010,.052],[y+.026,.053],[y+.104,.057],
-     [y+.122,.058],[y+.126,.061],[y+.130,.060],[y+.131,.057],[y+.127,.054],[y+.116,.052]];
-   const circle=(h,r)=>Array.from({length:36},(_,i)=>[x+r*Math.cos(i*Math.PI/18),h,z+r*Math.sin(i*Math.PI/18)]);
+     [y+.122,.058],[y+.124,.0598],[y+.127,.0602],[y+.129,.0598],[y+.1302,.059],[y+.131,.0576],[y+.1306,.056],[y+.129,.055],[y+.126,.055],[y+.116,.053]];
+   const sides=gripped?88:36,TAU=Math.PI*2;
+   const circle=(h,r)=>Array.from({length:sides},(_,i)=>[x+r*Math.cos(i*TAU/sides),h,z+r*Math.sin(i*TAU/sides)]);
    const rings=shell.map(([h,r])=>circle(h,r));cap(m,rings[0],tone,0,[x,y+.04,z]);
    for(let i=1;i<rings.length;i++){
-     if(i<8)join(m,rings[i-1],rings[i],i>5?'#a9a69a':tone,i>5?-4:-6);
-     else for(let j=0;j<36;j++){
-       const k=(j+1)%36,a=rings[i-1],b=rings[i];
-       quad(m,a[j],a[k],b[k],b[j],'#443b32',0,[x+1.15*(a[j][0]-x),a[j][1]-.001,z+1.15*(a[j][2]-z)]);
+     if(i<11)join(m,rings[i-1],rings[i],i>5?'#a9a69a':tone,i>5?-4:-6);
+     else for(let j=0;j<sides;j++){
+       const k=(j+1)%sides,a=rings[i-1],b=rings[i];
+       quad(m,a[j],a[k],b[k],b[j],'#38312d',i<13?-4:0,[x+1.15*(a[j][0]-x),a[j][1]-.001,z+1.15*(a[j][2]-z)]);
      }
    }
    turn(start,1,z,x);
@@ -179,10 +219,10 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    });
    for(let j=1;j<strip.length;j++)join(m,strip[j-1],strip[j],'#817f70',-4);
    for(const [u,v] of [handle[0],handle.at(-1)]){
-     rod(point(u,v,0),point(u+.011,v,0),.011,iron,14);
+     rod(point(u+.005,v,0),point(u+.011,v,0),.0085,iron,20);
      rod(point(u+.011,v,0),point(u+.014,v,0),.006,brass,10);
    }
-   rod([x,y+.007,z],[x,y+.012,z],.0525,iron,32);
+   rod([x,y+.007,z],[x,y+.012,z],.0525,iron,sides);
    join(m,circle(y+.109,.058),circle(y+.112,.058),'#817f70',-4);
  }
  function tableLamp(x,z,y){
@@ -420,13 +460,20 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    rod([x,1.53,pivot],[x,1.70,z+.09],.009,brass);
    rod([x,1.456,z],[x,1.73,z],.022,brass);
    profile(x,z,[[1.443,.078],[1.45,.088],[1.46,.084],[1.492,.04],[1.512,.036]],iron,36);
-   profile(x,z,[[1.25,.052],[1.27,.068],[1.405,.068],[1.436,.054]],'#f4bc76',36,-10);
-   profile(x,z,[[1.189,.018],[1.213,.024],[1.238,.079],[1.25,.082],[1.262,.061]],brass,36);
+   profile(x,z,[[1.229,.028],[1.237,.042],[1.252,.058],[1.267,.066],[1.282,.068],
+     [1.403,.068],[1.419,.064],[1.436,.054],[1.445,.043]],'#f4bc76',48,-10);
+   profile(x,z,[[1.176,.012],[1.179,.016],[1.2,.016],[1.203,.022],[1.212,.022],
+     [1.218,.035],[1.226,.038],[1.231,.036]],iron,36);
+   rod([x,1.186,z],[x,1.19,z],.018,brass,32);
+   rod([x,1.441,z],[x,1.448,z],.092,brass,48);
    for(let i=0;i<8;i++){
      const a=i*Math.PI/4,u=x+.078*Math.cos(a),v=z+.078*Math.sin(a);
-     rod([u,1.24,v],[u,1.457,v],.0043,iron,8);
+     const loop=[[.027,1.218],[.049,1.224],[.066,1.237],[.075,1.251],[.078,1.27],[.078,1.448]];
+     const point=([r,y])=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
+     for(let j=1;j<loop.length;j++)rod(point(loop[j-1]),point(loop[j]),.0036,iron,10);
+     rod([u,1.429,v],[u,1.445,v],.006,brass,12);
    }
-   for(const y of [1.248,1.307,1.392,1.442])for(let i=0;i<24;i++){
+   for(const y of [1.268,1.321,1.387,1.439])for(let i=0;i<24;i++){
      const at=j=>[x+.079*Math.cos(j*Math.PI/12),y,z+.079*Math.sin(j*Math.PI/12)];
      rod(at(i),at(i+1),.0038,iron,6);
    }

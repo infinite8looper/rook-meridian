@@ -265,15 +265,30 @@ function passageHelmControl(){
  const m=p?.mission,s=m?.passage,st=step();
  if(p?.slot!=='classic'||m?.source!=='story'||m.index!==2||m.system!==p.system||!p.borderSurvey||
     mode!=='flight'||p.port||warp||transit||flight.sequence||flight.dockingWait||flight.gateQueued||flight.berthQueued||heldDockOrder())return;
- if(!st?.convoyStop&&(!surveyedBorder()||!s))return;
+ const joining=st?.kind==='cruiserRun',returning=st?.kind==='returnPatrol'||st?.captainMeeting||joining;
+ const leg=returning?m.sunwardFlight:s;
+ if(!returning&&!st?.convoyStop&&(!surveyedBorder()||!s))return;
  const marked=obj(),selected=target(),active=currentManeuver();
  function cue(e,key,label){
-  return {id:e.id,key,label,action:['passagehelm:'+key,m.step,s?.phase,e.id].join('/')};
+  return {id:e.id,key,label,action:['passagehelm:'+key,m.step,leg?.phase,e.id].join('/')};
  }
  function order(e,id,key,label,name){
   if(!e||e.dead||e.docked||active===id&&selectedManeuverTarget(id,e)||!pilotControlState(id,e,active).available)return;
   if(selected!==e)return cue(e,e===marked?'KeyN':'select','Select '+name);
   return cue(e,key,label);
+ }
+ if(joining){
+  if(!leg?.squadron||!['assembly','relief'].includes(leg.phase))return;
+  const leader=returnShip('cruiser0');
+  if(!leader||leg.phase==='assembly'&&dist(flight.pos,leader.pos)<=1000)return;
+  return order(leader,'wing','F4','Form up with Greyfin','Greyfin');
+ }
+ if(returning){
+  // The patrol interrupts the route. A combat pursuit can cancel a
+  // queued berth, so offer a fresh order once Kade calls for the report.
+  if(!leg?.shortcut||!(st.captainMeeting||leg.phase==='crossing'&&leg.routeGiven||leg.phase==='report'&&!leg.inner))return;
+  if(marked===returnPorts().moon)return order(marked,'dock','F3',st.captainMeeting?'Dock at Copper Reach':'Request berth','Copper Reach');
+  return;
  }
  if(st.convoyStop||s.stationOrders&&s.approachCall){
   if(marked===defenseStation())return order(marked,'dock','F3',st.convoyStop?'Dock at Pale Reach':'Request berth','Pale Reach');

@@ -288,8 +288,10 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
  for(const start of ['askkade','nightdesk','unknown']){
   const loads=[],rect={},reference={querySelector:()=>rect,setAttribute(k,v){this[k]=v}};
   rect.setAttribute=reference.setAttribute;
-  const ui={style:{}},hud={},frame={set src(v){loads.push(v)},contentDocument:{getElementById:key=>key==='ui'?ui:null}};
-  const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>k==='hud'?hud:{},querySelectorAll:()=>buttons};
+  const match={setAttribute:reference.setAttribute},slide={},shift={},ui={style:{}},hud={};
+  const game={lookAt:(eye,at,fov)=>({eye,at,fov}),hearthBarParty:(place,t)=>({place,t,camera:{fov:.43,boothLight:1}})};
+  const frame={set src(v){loads.push(v)},contentWindow:game,contentDocument:{getElementById:key=>key==='ui'?ui:null}};
+  const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>({hud,match,slide,shift}[k]||{}),querySelectorAll:()=>buttons};
   vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1],{URLSearchParams,location:{search:'?start='+start},document});
   frame.onload();hud.onclick();
   assert.equal(ui.style.visibility,'hidden');
@@ -298,7 +300,21 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   mug.onclick();
   assert.equal(reference.viewBox,[rect.x,rect.y,rect.width,rect.height].join(' '));
   assert.ok(+rect.width<600&&mug['aria-pressed']==='true'&&buttons[0]['aria-pressed']==='false');
+  const shot=(place='booth')=>game.hearthBarParty(place,2.63);
+  assert.equal(shot().camera.fov,.43);
+  match.onclick();
+  assert.equal(match['aria-pressed'],'true');
+  assert.equal(shot().camera.fov,.135);
+  assert.equal(shot().camera.boothLight,1);
+  assert.equal(shot().t,2.63);
+  assert.equal(shot('counter').camera.fov,.43);
+  const initial=shot().camera.eye[2];
+  shift.value='26';shift.oninput();
+  assert.equal(shot().camera.eye[2],initial+.26);
+  assert.equal(slide.hidden,false);
   hud.onclick();assert.equal(ui.style.visibility,'');
+  assert.equal(shot().camera.fov,.43);
+  assert.equal(slide.hidden,true);
   assert.equal(loads.length,1);
   assert.equal(loads[0],'review-starts.html?v='+createHash('sha256').update('pilots').digest('hex').slice(0,16)+'&start='+(start==='askkade'?start:'nightdesk'));
  }
