@@ -11,6 +11,31 @@ const goldenStops={
  trenchLeave:['Return to the ships','ramp'],rackCall:['Open the hatch for the panel rack','stow'],rackRelease:['Launch with Senet','board']
 };
 const senetPanelEntry={type:'artifact',id:'golden-anchor-panels',name:'Golden Anchor research panels'};
+// Each narrow group on the lamp circuit is a separate muster point.
+// Keep the trace readable without animation or colour discrimination.
+const goldenMuster={trench:6,lamps:2};
+function goldenReceiver(s){
+ const tested=s.ridge,answered=p.goldenLampReply,wrong=s.lampMiss;
+ const train=(start,count,pitch)=>Array.from({length:count},(_,j)=>start+j*pitch);
+ const ship=train(4,3,6).concat(train(54,3,6));
+ const lamp=train(5,goldenMuster.trench,7).concat(train(75,goldenMuster.lamps,7));
+ const channel=(name,peaks,summary)=>'<div class="cut-channel"><span>'+name+'</span>'+
+  '<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">'+
+  '<path d="M0 8 '+peaks.map(x=>'H'+x+'l1 -6h2l1 6').join(' ')+' H100"/></svg><span>'+summary+'</span></div>';
+ const answer=(n,label)=>button(label,'expedition:lamp-'+n,'act');
+ const total=goldenMuster.trench+goldenMuster.lamps;
+ const readout=answered?'NELL IVES · Two of us on the lamp run, confirmed. I’ll keep the lower light on for you.':
+  !tested?'Find the light with its own power. Check the ridge by cutting your beacon for one sweep.':
+  wrong?'No match. The first group counts the trench. Send only the flashes after the gap.':
+  'Crew check · Trench first, lamp run second. How many workers are on the lamp run?';
+ return '<section class="cut-scope" aria-label="Survey receiver"><header>GA 4716 · Survey receiver<b>'+
+  (answered?'Reply received':tested?'Beacon cut':'Live sweep')+'</b></header>'+
+  channel('Ship beacon',tested?[]:ship,tested?'Off':'3 + 3')+
+  channel('Upper ridge',tested?[]:ship.map(x=>x+2),tested?'Echo':'3 + 3')+
+  channel('Low shelf',lamp,goldenMuster.trench+' + '+goldenMuster.lamps)+
+  '<p role="status">'+readout+'</p>'+
+  (tested&&!answered?'<div class="actions">'+answer(6,'Send six')+answer(2,'Send two')+answer(total,'Send eight')+'</div>':'')+'</section>';
+}
 function goldenBrief(){
  if(!p.port){
   const docking=flight.sequence?.kind==='dock'||flight.autoMode==='dock'&&flight.auto===laneRoutePort('Sprague')?.id;
@@ -21,6 +46,7 @@ function goldenBrief(){
  if(lastPortTab!=='expedition')return 'Choose Visit The western trench on the Concourse to find Senet.';
  if(s?.briefing)return 'Eight workers are aboard Senet’s freighter. Your ship carries the panels. Choose Continue to launch.';
  const key=s?goldenCue():expeditionLines('dig')[p.mission.quillLine||0];
+ if(key==='beacon'&&s?.ridge&&!p.goldenLampReply)return 'Optional · Send the lamp crew count after the gap. Track the light below the shelf to descend.';
  if(key==='beacon')return (s?.ridge||p.mission.ridgeEcho?'The ridge light is a reflection. ':'The entrance is under the shelf. ')+'Track the light below the shelf to descend.';
  if(!s)return key==='away'?'Evacuate the excavation with Senet.':'Continue with Kade and Senet at the dig.';
  if(key==='dig'&&broughtBlueCopy())return 'Senet wants the field number. Hand Senet the blue copy or let Kade answer to keep it.';
@@ -51,7 +77,7 @@ function goldenBackdrop(room,key){
  return goldenRooms.trench.lines.indexOf(key)<goldenRooms.trench.lines.indexOf('ink')||key==='ticket'||key==='ladder'?'senet-field':'golden-anchor-lintel';
 }
 function broughtBlueCopy(){return !!p.notebook?.[JSON.stringify([blueDocket.type,blueDocket.id])]}
-function showGoldenScene(){
+function showGoldenScene(reframe=false){
  const m=p.mission,s=m.goldenVisit;
  if(s.briefing){mode='station';page='station';lastPortTab='expedition';goldenEscapeBrief();return}
  const key=goldenCue(),art=goldenBackdrop(s.room,key),inspection=key==='panelCut';
@@ -65,20 +91,21 @@ function showGoldenScene(){
   camera?.style.setProperty('--subject',(subjects[actor]||50)+'%');camera?.style.setProperty('--framing',1.065);
  }else{setBackdrop('');overlay.style.display='none'}
  const shortcut=(label,id)=>button(label,'expedition:'+id,'act');
- ui.className='hearth-meeting golden-visit'+(inspection||present||tally?' golden-inspection':'');
+ ui.className='hearth-meeting golden-visit'+(key==='beacon'?' golden-receiver':'')+(inspection||present||tally?' golden-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Golden Anchor</span><h1>'+goldenRooms[s.room].title+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
+  (key==='beacon'?goldenReceiver(s):'')+
   (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls('Western trench · the third crescent'):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
   (key==='beacon'&&!s.ridge?shortcut('Check the ridge reflection','ridge'):'')+
   (inspection?shortcut(s.rakingLight?'Raise the work light':'Lower the work light','light'):'')+
   (present?shortcut('Hand Senet the blue copy','give-docket'):'')+
-  button(present?'Let Kade answer':action[0],'expedition:'+action[1],'act primary','',inspection&&!s.rakingLight)+'</div></section>';
+  button(present?'Let Kade answer':key==='canyonGear'&&(s.travel||0)<895?'Skip landing':action[0],'expedition:'+action[1],'act primary','',inspection&&!s.rakingLight)+'</div></section>';
  if(present||tally)frameDocket(tally);
  if(inspection){
   frameFieldObject(senetPanelEntry,.06,1.24);
   if(counter.view){counter.view.raking=!!s.rakingLight;viewerFrame(0)}
  }
  if(!art)renderGoldenCanyon(s);
- ensurePadFocus();AudioDeck.speak(line,actor);save();
+ ensurePadFocus();if(!reframe)AudioDeck.speak(line,actor);save();
 }
 function goldenAction(action){
  const m=p.mission,s=m.goldenVisit,key=goldenCue(),stop=goldenStops[key];
@@ -88,6 +115,13 @@ function goldenAction(action){
   progressStage();launch();return;
  }
  if(key==='beacon'&&action==='ridge'&&!s.ridge){s.ridge=true;s.time=0;showGoldenScene();return}
+ if(key==='beacon'&&s.ridge&&!p.goldenLampReply&&['lamp-2','lamp-6','lamp-8'].includes(action)){
+  if(action==='lamp-'+goldenMuster.lamps){
+   p.goldenLampReply='answered';delete s.lampMiss;
+   log('Golden Anchor · Six in the trench, two on the lamp run. Nell Ives answered from below the shelf.');
+  }else s.lampMiss=true;
+  showGoldenScene(true);return;
+ }
  if(key==='panelCut'&&action==='light'){
   s.rakingLight=!s.rakingLight;if(counter.view)counter.view.raking=s.rakingLight;
   ui.querySelector('[data-action="expedition:light"]').textContent=s.rakingLight?'Raise the work light':'Lower the work light';
@@ -102,6 +136,7 @@ function goldenAction(action){
  if(key==='panelCut')recordObservation('artifact',senetPanelEntry.id,senetPanelEntry.name,'Read the lintel with Mara Senet');
  if(key==='rackCall'&&p.senetPanels!=='aboard'){p.senetPanels='aboard';log('Golden Anchor · two research panels secured to the service rails.');sound('dock')}
  if(key==='trenchReply'||key==='shock')sound('explosion',{size:65});
+ if(key==='rackCount'&&p.goldenLampReply)p.goldenLampReply='aboard';
  if(key==='rackCount'&&p.docketCustody==='senet'){
   p.docketCustody='tally';p.vossStamps=true;
   log('Golden Anchor · Nell returned the blue copy with the roll call pencilled below the two visitor stamps.');
@@ -111,26 +146,59 @@ function goldenAction(action){
   s.briefing=true;AudioDeck.stopVoice();
   log('Golden Anchor · Nell counted all eight workers aboard. Senet is carrying her field print.');goldenEscapeBrief();return;
  }
+ // Continue doubles as an explicit skip. Cut while the survey
+ // insert is up or on the landing shot, never during timed playback.
  if(key==='beacon')s.travel=Math.max(s.travel||0,525);
- if(key==='canyonGear')s.travel=895;
+ if(key==='canyonGear'&&s.travel<895){s.travel=895;s.settled=2.2;s.parkCut=true}
  if(m.quillLine+1===goldenLines().length){s.room=s.room==='canyon'?'trench':'pad';m.quillLine=0}
  else m.quillLine++;
  s.time=0;showGoldenScene();
+}
+// Integrate by shot time rather than dialogue length. Brake into the
+// receiver fix and accelerate out of the hover. Travel is also saved,
+// so old pilots can recover the clock by inverting the same curve.
+function goldenFlightPath(inbound,t){
+ if(inbound){
+  const brake=3,cruise=14,v=525/(cruise+brake/2);
+  if(t<=cruise)return v*t;
+  return 525-.5*v*Math.max(0,cruise+brake-t)**2/brake;
+ }
+ return 525+370*smoothStep(clamp(t/12.8,0,1));
+}
+function advanceGoldenFlight(s,inbound,dt){
+ if(s.inbound!==inbound||!Number.isFinite(s.pathTime)){
+  s.inbound=inbound;
+  let lo=0,hi=inbound?17:12.8;
+  const distance=s.travel||0;
+  if(distance>(inbound?0:525)){
+   for(let i=0;i<24;i++){
+    const mid=(lo+hi)*.5;
+    if(goldenFlightPath(inbound,mid)<distance)lo=mid;else hi=mid;
+   }
+  }
+  s.pathTime=lo;
+ }
+ s.pathTime+=dt;s.shotTime=(s.shotTime||0)+dt;
+ s.travel=Math.max(s.travel||0,goldenFlightPath(inbound,s.pathTime));
+ if(s.travel>=895)s.settled=(s.settled||0)+dt;
 }
 function updateGoldenScene(dt){
  const s=p.mission.goldenVisit,key=goldenCue();
  if(s.briefing)return;
  s.time+=dt;
  if(s.room==='canyon'&&key!=='beacon'){
-  const inbound=p.mission.quillLine<4,remaining=895-(s.travel||0);
-  const speed=inbound?Math.max(2,Math.min(32,(555-(s.travel||0))*.15)):Math.min(47,Math.sqrt(18.4*remaining));
-  s.travel=Math.min(895,(s.travel||0)+dt*speed);s.shotTime+=dt;
-  if(s.travel===895)s.settled=(s.settled||0)+dt;
+  const landed=s.travel>=895;
+  advanceGoldenFlight(s,p.mission.quillLine<4,dt);
+  if(!landed&&s.travel>=895&&key==='canyonGear'){
+   const next=ui.querySelector('[data-action="expedition:next"]');
+   if(next)next.textContent='Continue';
+  }
   worldClock+=dt;renderGoldenCanyon(s);
  }
  if(key==='panelCut'||key==='dig'||key==='rackRelease')viewerFrame(dt);
  // The spoken question can end before the pilot finishes examining the copy.
  if(key==='dig'&&broughtBlueCopy())return;
+ if(key==='descent'&&s.travel<525||key==='canyonGear'&&s.travel<895)return;
  const line=quillTalk[key][1];
  if(!goldenStops[key]&&s.time>=Math.max(3.5,line.length*.065)&&!AudioDeck.isSpeaking())goldenAction('next');
 }
@@ -202,7 +270,7 @@ function renderGoldenCanyon(s){
  const eye=V.add(at,V.mix([-26+sweep*5,8,-44],[34+sweep*5,11,-33],smoothStep(clamp((z-455)/175,0,1))));
  const r=renderer;r.fog=null;r.spaceDust=null;
  const settle=smoothStep(clamp((z-775)/120,0,1)),cx=course(last);
- const onFoot=park&&goldenCue()==='fieldFootsteps';
+ const onFoot=park&&(s.parkCut||goldenCue()==='fieldFootsteps');
  // Cut on Kade opening the hatch. The next camera is at standing eye height
  // beside the worktable, facing the rig and the path to Senet's trench.
  const camera=onFoot?lookAt([cx-8.0,1.79,899.4+Math.min(1,s.time*.15)*.16],[cx-9.09,1.29,901.70],.95):
@@ -247,7 +315,9 @@ function goldenEscapeBrief(){
  setStoryBackdrop('golden-anchor-loading-cut');ui.className='hearth-meeting golden-visit golden-briefing';
  ui.innerHTML='<article class="leftcard section border-brief"><span class="eyebrow">Rift-3 · Mission briefing</span><h2>Escape from Golden Anchor</h2>'+
   '<svg viewBox="0 0 500 300" role="img" aria-label="Golden Anchor and Glass Anchor on the Rift-3 trade-lane chart">'+lanes+ports+'</svg>'+
-  '<p>The Directorate has found the excavation. Get Doctor Senet and her crew clear of the planet. Their freighter has eight passengers. The two research panels are aboard your ship.</p>'+
+  '<p>Stay near Senet’s freighter and evade the Directorate patrol. When Senet calls the route, use Orders to reach the Quiet pocket.</p>'+
+  '<p><b>Dapple Mare</b> · Eight workers aboard'+(p.goldenLampReply==='aboard'?' · Nell’s count matches your signal. Six from the trench, two from the lamps.':'')+'<br>'+
+  '<b>'+esc(ship().name)+'</b> · Two panels on the service rails · Hold '+load()+' / '+holdSize()+'</p>'+
   '<p><b>Expected contact</b> · Armed ships above the landing ring<br><b>Reward</b> · Survival</p>'+
   button('Continue to launch','expedition:depart','act primary')+'</article>';
  ensurePadFocus();save();
