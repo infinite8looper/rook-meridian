@@ -212,6 +212,7 @@ function kadeIntervalOrders(){
 }
 
 function independentBrief(){
+ if(p&&presidentialRoom()==='brief')return flightLineBrief();
  const orders=kadeIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders()||ondaIntervalOrders()||kesselIntervalOrders();
  if(!orders)return ashbyIntervalBrief();
  const work=currentStoryWork();

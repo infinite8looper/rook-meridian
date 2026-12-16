@@ -67,9 +67,10 @@ function buildTidehavenFlight(s){
  restoreSoundingRounds(r);
 }
 function tidehavenOrders(s){
- if(s.phase==='berth')return ['Land aboard Night Ferry.',s.tidalFlight.landed?'Otto is aboard. The approach lamps are yours.':'Follow Otto below the gun line.'];
+ if(s.tidalFlight.waiting)return ['Landing queued. Hold for Otto.','Esc to cancel'];
+ if(s.phase==='berth')return ['Land aboard Night Ferry (N → F3).',s.tidalFlight.landed?'Otto is aboard. The approach lamps are yours.':'Follow Otto below the gun line.'];
  if(s.phase==='reveal')return ['Hold below the carrier’s guns.','Hasumi is transmitting the landing instructions.'];
- if(s.phase==='trap')return ['Stay with Otto and evade the Directorate battleship.','The passage behind you is closed.'];
+ if(s.phase==='trap')return ['Evade the battleship. Stay within 6 km of Otto.','The passage behind you is closed.'];
  return ['Stay with Otto at the jump hole.','Listen for the response to your signal.'];
 }
 function moveTidehavenShip(e,s,dt){

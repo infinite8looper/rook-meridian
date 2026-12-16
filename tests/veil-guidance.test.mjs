@@ -5,8 +5,8 @@ import {wagerVisit} from '../scripts/play/wager-pilot.mjs';
 function visit(step){
  const run=wagerVisit();
  run(`p=newPilot('classic');p.chapter=9;p.brassSpireSurvey=p.veilSurvey=p.forgeSurvey=1;
-   p.system=['Chugoku','Chugoku','Sigma-13','New Berlin','New Berlin','New Berlin','Frankfurt','Frankfurt'][${step}];
-   p.port=${step===0?"'Kyoto Base'":step===4?"'New Berlin'":step===7?"'Holstein'":'null'};
+   p.system=['Chugoku','Chugoku','Sigma-13','New Berlin','New Berlin','New Berlin','Frankfurt','Frankfurt','Frankfurt','Frankfurt','Frankfurt','Hamburg','Hamburg'][${step}];
+   p.port=${step===0?"'Kyoto Base'":step===4?"'New Berlin'":step===7?"'Holstein'":step===9?"'Bruchsal Base'":step===12?"'Battleship Night Ferry'":'null'};
    p.mission={source:'story',index:9,step:${step},n:0,system:p.system,kesselRevision:2,
     ...(${step}===2?{veilCrossing:{serpent0:{health:310,shield:23}}}:{})};
    spawnLocal();if(p.port)stationPage('concourse');else enterFlight();
@@ -138,4 +138,127 @@ test('the terrace conversation restores at the pump, then sends Rook back to the
  assert.match(run('brief()'),/next terrace/);
  run('nextPaper()');
  assert.match(run('brief()'),/Launch from Juniper Rest/);
+});
+
+for(const lost of [[],['press1','press3']]){
+ test('the print room restores both sides of the tug order with '+lost.length+' missing',()=>{
+  const run=visit(9);
+  assert.match(run('brief()'),/Find the rebel print room/);
+  run(`p.mission.kesselLost=${JSON.stringify(lost)};doAction('dock:kessel');nextPaper();nextPaper();resume()`);
+  assert.equal(run('lastPortTab'),'kessel');
+  assert.match(run('brief()'),lost.length?/2, 4.*Pass the search order/:/All five answered.*Send the tug/);
+  run("nextPaper();resume();resume()");
+  assert.ok(run("lastPortTab==='kessel'&&p.mission.kesselLine==='plot'"));
+  assert.match(run('brief()'),/signed copy/);
+  assert.equal(run('JSON.stringify(p.amberWatches.missing)'),lost.length?'[2,4]':'[]');
+  assert.equal(run('p.log.filter(x=>x.includes("tug")).length'),1);
+  run("stationPage('concourse');resume()");
+  assert.ok(run("lastPortTab==='concourse'&&!p.kesselAtTable"));
+  run("doAction('dock:kessel');for(let i=0;i<12&&p.mission.kesselLine!=='carbon';i++)nextPaper();resume()");
+  assert.match(run("brief()"),/Return to the concourse with Anja/);
+  run("nextPaper();resume()");
+  assert.ok(run("p.kesselPlans==='Rook'&&!p.kesselAtTable"));
+  assert.match(run("brief()"),/Launch from Amber Rest/);
+ });
+}
+
+test('the Night Ferry handover restores the signed plans and the unmade choice about Niko’s key',()=>{
+ const run=visit(12);
+ run(`p.kesselPlans='Rook';p.kesselShipTotal=p.kesselShipsDestroyed=6;p.kesselAnjaLost=true;
+  p.mission.kesselLost=['anja'];p.mission.tidalBoarded=true;doAction('dock:kessel');
+  for(let i=0;i<4;i++)nextPaper();resume()`);
+ assert.match(run("brief()"),/Hand the plans to Hasumi/);
+ run('nextPaper();resume()');
+ assert.ok(run("p.kesselPlans==='Vigil'&&lastPortTab==='kessel'&&!p.amberKey"));
+ assert.match(run("brief()"),/Niko’s key/);
+ run("doAction('kessel:carry');resume()");
+ assert.ok(run("p.amberKey==='aboard'&&p.mission.kesselLine==='reunion'"));
+ assert.match(run("brief()"),/Ward and Orrel/);
+ run("for(let i=0;i<18&&kesselRoom();i++)nextPaper()");
+ assert.ok(run("!p.kesselAtTable&&!p.mission"));
+});
+
+test('Amber Rest changes the approach control to tracking and then docking',()=>{
+ const run=visit(8);
+ run("const s=stateNow(),r=s.amberDefense;clearFlightTarget();tapHelm()");
+ assert.equal(run('helmButton().textContent'),'Approach harbour');
+ run(`const approach=helmButton().dataset.action;tapHelm();
+  const base=laneRoutePort('Bruchsal Base');flight.pos=V.add(base.pos,[1800,0,0]);
+  expeditionShip('otto').pos=V.add(flight.pos,[0,0,100]);
+  updateAmberDefense(s);manualFlight();clearFlightTarget();doAction(approach)`);
+ assert.ok(run("!flight.auto&&r.broken"));
+ run('tapHelm()');
+ assert.match(run('helmButton().textContent'),/^Track Directorate/);
+ run('tapHelm()');
+ assert.ok(run("flight.autoMode==='track'&&helmButton().hidden"));
+ run("s.lost.push('assault0','assault1','press2');updateAmberDefense(s)");
+ assert.match(run('brief()'),/6 km.*2 of 10/);
+ run("s.lost.push('assault2','assault3','assault4',...Array.from({length:5},(_,i)=>'reserve'+i));updateAmberDefense(s);clearFlightTarget();tapHelm()");
+ assert.equal(run('helmButton().textContent'),'Dock at Amber Rest');
+ assert.match(run('brief()'),/N → F3.*Anja/);
+});
+
+test('the mine lights leave formation alone and the tractor works before the first prototype falls',()=>{
+ const run=visit(10);
+ run(`const s=stateNow();updateKesselFlight(.05);kesselPhase('inbound')`);
+ assert.ok(run("helmButton().hidden&&brief().includes('stay with Otto')"));
+ run("manualFlight();clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Approach light 1');
+ run("tapHelm();resume()");
+ assert.ok(run("getE(flight.auto)?.forgeMark===0&&helmButton().hidden"));
+ run(`manualFlight();kesselPhase('attack');const pilot=expeditionShip('rebel2');
+  pilot.pos=V.add(flight.pos,[60,0,80]);releasePressPod(pilot)`);
+ assert.match(run("brief()"),/Tractor.*1 adrift.*90 s/);
+ assert.match(run("helmButton().textContent"),/Tractor all.*Voigt/);
+ run("const firstTow=helmButton().dataset.action;tapHelm();doAction(firstTow)");
+ assert.ok(run("yardPodReadings()[0].tow&&!stateNow().forgeSortie.firstSlip"));
+ run("clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Track prototype');
+ run("kesselPhase('outbound');clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Approach light 1');
+ run("stateNow().forgeSortie.exitSurveyed=true");
+ assert.ok(run("helmButton().hidden&&brief().includes('Hold at the last light')"));
+ run("kesselPhase('open');clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Cross to Tidehaven');
+ run("stateNow().forgeSortie.waiting=true");
+ assert.ok(run("helmButton().hidden&&brief().includes('Hold for Otto')"));
+});
+
+test('Otto gets the first berth and a queued landing consumes the Night Ferry control',()=>{
+ const run=visit(11);
+ run("const s=stateNow();s.tidalFlight.clock=10;kesselPhase('reveal')");
+ assert.ok(run("helmButton().hidden"));
+ run("kesselPhase('berth');clearFlightTarget();tapHelm()");
+ assert.equal(run("helmButton().textContent"),'Land on Night Ferry');
+ run("flight.pos=berthFrame(kesselBerth()).mouth.slice();tapHelm();resume()");
+ assert.ok(run("helmButton().hidden&&brief().includes('Landing queued')"));
+});
+
+test('taking time to refit leaves a way back to Orrel before the rescue',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:10,system:'Texas',port:ferryName,ferryCrossed:true,
+  campaignPorts:[{name:ferryName,system:'Texas',type:'station',carrier:true,owner:'The Order'}]});
+  spawnLocal();stationPage('concourse')`);
+ assert.match(run("brief()"),/prison infirmary/);
+ run("for(let i=0;i<10;i++)doAction('president:next');resume()");
+ assert.match(run("brief()"),/Let me refit first/);
+ run("doAction('president:later');resume()");
+ assert.match(run("brief()"),/Speak to Orrel/);
+ run("doAction('dock:president');doAction('president:sign');resume()");
+ assert.match(run("brief()"),/Return to the concourse/);
+ run("doAction('president:next');resume()");
+ assert.match(run("brief()"),/Launch from Night Ferry/);
+});
+
+test('Tidehaven restores the timed passage through the second aperture',()=>{
+ const run=visit(10);
+ run(`const s=stateNow(),hole=forgeEscapeHole();s.forgeSortie.launched=true;kesselPhase('open');
+   flight.pos=V.add(hole.pos,[0,80,0]);expeditionShip('otto').pos=V.add(hole.pos,[100,50,80]);
+   clearFlightTarget();tapHelm();tapHelm();advanceUntil(()=>!!transit,12);advanceUntil(()=>false,.7);
+   const speed=flight.speed;resume()`);
+ assert.ok(run("transit?.age===.7&&transit.e===forgeEscapeHole()&&transit.e.portalIndex===1&&transit.gate===transit.e.id"));
+ assert.ok(run("Math.abs(flight.speed-speed)<.001&&helmButton().hidden"));
+ assert.match(run("brief()"),/Crossing to Tidehaven/);
+ run("advanceUntil(()=>!transit,20)");
+ assert.ok(run("p.system==='Hamburg'&&stateNow().leg==='kesselFerry'"));
 });

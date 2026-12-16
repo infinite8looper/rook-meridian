@@ -212,6 +212,21 @@ function kesselTableBrief(room){
   if(key==='leave')return 'Return to the concourse. Von Kessel has a ship on the next terrace.';
   return 'Speak with von Kessel at the pump. Hasumi will meet you at Tidehaven.';
  }
+ if(room==='shop'){
+  if(key==='manifest'&&chartedForge()){
+   const {missing}=amberWatch();
+   return (missing.length?'No reply from '+missing.join(', ')+'. ':'All five answered. ')+amberTugOrder(missing)+'.';
+  }
+  if(key==='carbon')return 'Return to the concourse with Anja’s signed copy of the yard plans.';
+  if(p.amberWatches)return 'Stay with Anja and Otto to get a signed copy of the yard plans.';
+  return 'Talk to Anja Reiss and Otto about the yard plans.';
+ }
+ if(room==='deck'){
+  if(key==='copies')return 'Hand the plans to Hasumi. Anja’s signature is on the copy.';
+  if(key==='missing'&&amberKeyOffer())return 'Decide how Niko’s key will reach Anja’s sister. Mail it or carry it back to Amber Rest.';
+  if(key==='invitation')return 'Return to the concourse to collect your flight pay.';
+  return p.kesselPlans==='Vigil'?'Stay for the flight deck briefing with Ward and Orrel.':'Meet Hasumi on the flight deck to deliver both sets of plans.';
+ }
  if(key==='read')return 'Ask what Emil remembers, or take your hand back. Either choice lets you continue.';
  if(key==='slate')return 'Read Emil’s reply on the slate, then continue with Greta.';
  if(key==='terrace')return 'Remember the green stairs to the pump on Juniper Rest. Listen for your pilot’s name.';
@@ -360,6 +375,7 @@ function nightFerryRegister(){
  return '<article class="eisenmark-slip press-sheet"><span>Night Ferry &nbsp; / &nbsp; Receiving desk</span>'+
   '<strong>Yard flight</strong><ol>'+rows+'</ol><p>'+note+'</p><small>Copy for the families</small><i>E. Rook</i></article>';
 }
+function amberTugOrder(missing){return missing.length?'Pass the search order to the tug':'Send the tug to the lift'}
 function showPrintManifest(){
  const {missing,answering}=amberWatch();
  const names=pressFlightNames.map((name,i)=>'<li>'+esc(name)+'<b>Press '+(i+1)+'</b></li>').join('');
@@ -380,7 +396,7 @@ function showPrintManifest(){
   '<small>Proof &nbsp; / &nbsp; Wednesday</small><i>A. Reiss</i></article>'+
   '<section class="hearth-dialogue"><span class="eyebrow">'+(missing.length?'Anja’s handwriting':'In the margin')+'</span><p>'+note+
   ' Below it Anja has written, “If my crew have to eject in the yard, use your tractor. The bottles hold ninety seconds.”'+
-  '</p><div class="actions">'+button(missing.length?'Pass the search order to the tug':'Send the tug to the lift','kessel:next','act primary')+'</div></section>';
+  '</p><div class="actions">'+button(amberTugOrder(missing),'kessel:next','act primary')+'</div></section>';
  ensurePadFocus();save();
 }
 function amberKeyOffer(){
@@ -423,7 +439,7 @@ function returnAmberKey(){
 }
 function showKesselRoom(turning=false){
  const room=kesselRoom();if(!room)return;
- if(room==='map'||room==='scales'||room==='terrace')p.kesselAtTable=true;
+ p.kesselAtTable=true;
  if(room==='map'&&!p.mission)openKesselInvitation();
  const key=kesselCurrent(room),lines=kesselLines(room),talk=room==='deck'?kesselDeckTalk:kesselTalk;
  if(room==='scales'&&key==='slate')return showEmilReply('kessel',kesselRooms.scales,false);
@@ -489,7 +505,7 @@ function kesselRoomAction(action){
   p.kesselConversation='return';delete p.kesselBookmark;
   AudioDeck.stopVoice();stationPage('concourse');save();return;
  }
- delete m.kesselLine;delete m.kesselRecalled;AudioDeck.stopVoice();
+ delete p.kesselAtTable;delete m.kesselLine;delete m.kesselRecalled;AudioDeck.stopVoice();
  progressStage();if(room!=='deck')stationPage('concourse');save();
 }
 function migrateKesselContract(){
@@ -744,10 +760,32 @@ function kesselObjective(){
 function kesselHelmControl(){
  const s=p.mission?.expeditionState;
  if(!s||!step()?.kessel||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
- const r=s.veilDeparture||s.veilFleet||s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy,e=obj();
+ const r=s.veilDeparture||s.veilFleet||s.eisenmarkApproach||s.eisenmarkInspection||s.forgeConvoy||s.amberDefense||s.forgeSortie||s.tidalFlight,e=obj();
  if(!r||r.waiting||!e||e.dead)return;
  let key,label;
- if(s.eisenmarkApproach){
+ if(s.forgeSortie){
+  if(r.legacyStrike)return;
+  if(s.phase==='attack'||s.phase==='outbound'){
+   const pod=yardPodReadings().find(q=>q.ready);
+   if(pod)return {label:'Tractor all · '+pod.name,action:'kesselhelm:KeyB/'+s.leg+'/'+s.phase+'/'+pod.name};
+  }
+  if(flight.auto===e.id)return;
+  if(s.phase==='survey'&&flight.autoMode!=='formation'&&dist(flight.pos,e.pos)>=1950){key='F2';label='Approach staging light'}
+  else if((s.phase==='inbound'&&flight.autoMode!=='formation')||(s.phase==='outbound'&&!r.exitSurveyed)){
+   key='F2';label='Approach light '+(s.section+1);
+  }else if(s.phase==='attack'&&!r.firstSlip&&e.kesselHull){key='F2';label='Track prototype'}
+  else if(s.phase==='open'&&e===forgeEscapeHole()){key='F3';label='Cross to Tidehaven'}
+  else return;
+ }else if(s.tidalFlight){
+  if(s.phase!=='berth'||e!==kesselBerth()||flight.auto===e.id&&flight.autoMode==='dock')return;
+  key='F3';label='Land on Night Ferry';
+ }else if(s.amberDefense){
+  if(s.phase==='berth'&&e===kesselBerth()){key='F3';label='Dock at Amber Rest'}
+  else if(!r.broken&&flight.autoMode!=='formation'){key='F2';label='Approach harbour'}
+  else if(r.broken&&e.expeditionFoe){key='F2';label='Track '+DisplayNames.text(e.name)}
+  else return;
+  if(flight.auto===e.id)return;
+ }else if(s.eisenmarkApproach){
   if(s.phase==='lane'&&e===eisenmarkInboundRelay())label='Take relay 50';
   else if(s.phase==='berth'&&e===kesselBerth())label='Land on Eisenmark';
   else return;
@@ -784,9 +822,9 @@ function kesselOrders(){
  if(s.tidalFlight)return tidehavenOrders(s);
  if(s.forgeSortie){const orders=forgeSortieOrders(s);if(orders)return orders}
  if(s.amberDefense){
-  if(s.phase==='berth')return ['Dock at Amber Rest.','The surviving interceptors are returning to the print works.'];
-  if(s.amberDefense.broken)return ['Cover the print shop interceptors.',expeditionHostiles().length+' hostile fighters in the harbour'];
-  return ['Fly to Amber Rest with Otto.', 'Join his formation or fly to the marked harbour approach.'];
+  if(s.phase==='berth')return ['Dock at Amber Rest (N → F3).','Meet Anja Reiss in the print room.'];
+  if(s.amberDefense.broken)return ['Defend the harbour. Stay within 6 km of Otto.',amberLosses(s)+' of 10 down · N → F2 to track, fire to engage.'];
+  return ['Fly to Amber Rest with Otto.',flight.autoMode==='formation'?'Stay in formation until Otto breaks away.':'N → F2 to approach the harbour. Stay within 6 km of Otto.'];
  }
  if(s.eisenmarkApproach)return eisenmarkOrders(s);
  if(s.forgeConvoy)return forgeConvoyOrders(s);

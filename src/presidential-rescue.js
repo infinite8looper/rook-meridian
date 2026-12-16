@@ -214,6 +214,13 @@ function presidentialRoom(){
  if(!p.mission)return p.chapter===10&&p.system===rescueOriginSystem()&&p.port===ferryName?'brief':null;
  const st=step();return st?.rescueRoom&&p.system===st.system&&p.port===st.targetName?st.rescueRoom:null;
 }
+function flightLineBrief(){
+ if(lastPortTab!=='president')return 'Concourse → Speak to Orrel when you’re ready to leave Night Ferry.';
+ const key=rescueLine('brief');
+ if(key==='offer')return 'Choose “Bring the president home” to join the rescue, or “Let me refit first” to visit the ship dealers.';
+ if(key==='lead')return 'Return to the concourse to launch with Kade and Ward.';
+ return 'Stay on the flight line. Orrel has news from the prison infirmary.';
+}
 function vigilOfferPlaying(){
  if(!p?.ferryCrossed||presidentialRoom()!=='brief')return false;
  if(p.mission)return p.mission.rescueLine==='lead';

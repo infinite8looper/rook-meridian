@@ -620,7 +620,7 @@ function snapshotExpedition(){
   s.vigilDeparture&&transit.lane&&transit.e.texasRing)){
   const {e,gate,...motion}=transit;
   s.transit={motion,...(transit.hole?{mouth:e.rescueMouth}:escortLaneMarker(e)),velocity:flight.vel.slice()};
- }else if((s.veilDeparture||s.veilFleet||s.eisenmarkInspection)&&s.phase==='open'&&transit&&!transit.lane&&transit.e===kesselPortal()){
+ }else if((s.veilDeparture||s.veilFleet||s.eisenmarkInspection||s.forgeSortie)&&s.phase==='open'&&transit&&!transit.lane&&transit.e===kesselPortal()){
   const {e,gate,...motion}=transit;
   s.transit={motion,kesselPassage:true,drive:pilotDriveRecord()};
  }else if(step()?.arch&&s.phase==='open'&&transit?.hole&&transit.e===archPortal()){
