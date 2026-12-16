@@ -28,7 +28,7 @@ Run `node scripts/audit-voice-coverage.mjs` from the repository root to compare 
 
 ## Night bread
 
-Ten lines in `night-bread` await recording and review. Use Kit Avra’s existing voice at Verdant Reach. Cast Eli Verret once for all his Juniper Reach appearances. Check the beat between the screwdriver and the apron, then listen to the two halves of the joke on the tin. Keep the written responses available while the takes are missing.
+Ten lines in Night Bread still need approved recordings. The six Kit takes in voice-production/dec15-kit372 were reviewed and held back. The voice changed noticeably between the tray count and the seniority line. Compare [the original](voice-auditions/verdant-counter/kit-avra.mp3) with [the new audition](voice-auditions/night-bread/kit-avra.mp3). The new read leaves a beat before the pie joke, though the Scottish accent is slight. The [recipe](voice-auditions/night-bread/kit-avra.json) includes the exact text, direction and seed. Check two longer lines from this reference in voice-production/kit-bread-399. Keep Kit consistent across all appearances before installing. Cast Eli Verret once for all his Juniper Reach appearances. Check the beat between the screwdriver and the apron, then listen to the two halves of the joke on the tin. Keep the written responses available while the takes are missing.
 
 ## A lift of her own
 

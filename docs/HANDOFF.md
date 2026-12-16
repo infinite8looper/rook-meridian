@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Through Frostline with the three boats
+
+**Review.** [Hearth booth with painting](http://127.0.0.1:8942/carrier-713/review-hearth.html?start=askkade) and [85 temporary starts](http://127.0.0.1:8942/carrier-711/review-starts.html?start=linnet) share bundle 76a5a8621d452a61, checked over HTTP. Select Hearth · Ask Kade, then Hide game interface. Keep the visual rollout to this sample until Jeremy reviews the people and props. [Known gaps](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact) include faces, hands, elbow seams, room population and lighting. The review rebuild uses the current code. No further art change since 697.
+
+**Next.** 3ecefd11 covers the receiver through both gate crossings, infirmary, evacuation and return. [Controls and checkpoints](CAMPAIGN-CONTINUITY.md#the-prison-and-the-three-boats) include the denied early docking request and its fix. 160 Frostline checks and 40 follow-up checks passed. Continue from [Ward’s mess](http://127.0.0.1:8942/carrier-711/review-starts.html?start=mess) with the three boats safe, ticket choice, 311 hull, 26 bots, eight batteries and 31,972 credits. Try other evacuation outcomes. This remains a segmented simulation. Verify playability, audio and difficulty in the browser. Check GitHub Pages independently of main. [Kit audition comparison](http://127.0.0.1:8942/carrier-711/audition/index.html) is pending. Six earlier takes rejected. Check /tmp/rook-dec16-kit399.log and voice-production/kit-bread-399 for two new takes before starting another CPU run. See [voice notes](VOICE-PRODUCTION.md#night-bread).
+
 ## December 16 · Orrel and the inner fold
 
 **Current review.** [Hearth comparison](http://127.0.0.1:8942/carrier-707/review-hearth.html?start=askkade) and [60 campaign starts](http://127.0.0.1:8942/carrier-705/review-starts.html?start=vigil) share bundle 0e643dcb1c5235ac. Verified both over HTTP. The booth is unchanged from 697. Hold the wider art rollout for Jeremy’s feedback. Use the painting crops, hide the interface and inspect hands, clothing volume, posture, finish, lighting and the sparse room. See [Hearth process and gaps](HUMAN-ANIMATION-RESEARCH.md#booth-light-and-seated-contact). Rebuild this pair of pilots with scripts/play/review-opening.mjs SITE --bar.
