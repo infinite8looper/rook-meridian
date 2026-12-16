@@ -6,6 +6,14 @@ The columns below describe what to build or inspect. An illustration in this reg
 
 The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
 
+## Hearth · rolled steel and admission band
+
+[Current comparison](http://127.0.0.1:8942/carrier-803/review-hearth.html?start=askkade). Select **Hearth · Ask Kade**, then **Match booth detail**. The initial close-up compares the mug and hand. **Whole room** restores normal framing.
+
+* Trace the profile over the rim and down the inner wall. Interpolate normals from neighbouring sections. The drink rises at the edge and its winding must face up even at a low viewing angle. Reduce fine wear when a scratch falls below a pixel. Check vertices against the *inside* radius too. Firefox exposed the socket and the handle end inside the far wall in 801. Moving both outward cleared it in 803.
+* Measure the wrist taper once. Lay the H7 mark, tear guide, crimp and machine bars along the same ellipse. Test the ink offset and the spread of texture coordinates across individual sleeve triangles. Firefox shows the mark following the band. The wrist seam and stretched skin remain visible.
+* Compare the full shot before choosing the next detail. In 803 the camera shows stiff upright figures, splayed hands, angular hair and a large bright table lamp. The reference has weight on the elbows, closer fingers, a darker foreground, warm light from the side, people in the gap and a layered industrial apron. The shirt, booth button, bottle rack, glass, light falloff and reflection still look simplified. Check actual occlusion, silhouettes and camera depth before adding surface detail. Keep this room as the visual pilot pending Jeremy’s review.
+
 ## Hearth · object and character close views
 
 [Paired close views](http://127.0.0.1:8942/carrier-795/review-hearth.html?start=askkade) · [Earlier gameplay camera](http://127.0.0.1:8942/carrier-777/review-hearth.html?start=askkade). Click **Hearth · Ask Kade**, then **Match booth detail**. Try **Lamp and glass**, **Mug and hand**, both faces and the apron. Move **Camera angle** to check each contact. **Game camera** restores the normal framing. **Show game interface** brings back the conversation. These lenses live only in the local review page. They change the active camera while the game runs. The reference crops identify subjects, not calibrated camera poses.
