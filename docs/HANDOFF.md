@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Milo’s hail and the canteen
+
+**Play.** [49 starts from Ashby through both reports](http://127.0.0.1:8942/carrier-771/review-ashby.html?start=milohail) · [Vale](http://127.0.0.1:8942/carrier-771/review-vale.html?start=valecopy) · [campaign](http://127.0.0.1:8942/carrier-771/review-campaign.html?start=nextsurvey) · [Hearth comparison](http://127.0.0.1:8942/carrier-771/review-hearth.html?start=askkade). HTTP bundle fa32afe55189c328, all 310 starts restored. [Route, decisions, tests and limits](CAMPAIGN-CONTINUITY.md#milos-hail-and-kades-receiver). The single-scene visual review below remains open.
+
+**Next.** From /tmp/rook-{land601,land602,receipt603,loss603}.json check the canteen signature, declining and returning, news screen and convoy offer. Check the briefing, control availability, actual approach and survival at each escort leg, reload including formation and the casualty report back at Hearth. Earlier files /tmp/rook-{milogate590,miloStart597,miloplea597,relay597,private599,without599,midcourse600,midcourse601}.json. Desktop/phone playtest the new buttons separately from simulation. Verify Pages apart from the GitHub push. Preserve unrelated changes.
+
 ## December 16 · Objects in the Hearth review
 
 **Single scene for Jeremy.** [Live booth beside the painting](http://127.0.0.1:8942/carrier-769/review-hearth.html?start=askkade) · [earlier version](http://127.0.0.1:8942/carrier-761/review-hearth.html?start=askkade) · [process, feedback and limits](SCENE-DETAIL.md#hearth--objects-at-the-window). Firefox checked the shelf, table, mug, new case geometry and apron lighting. Keep the review open. Most objects need this attention across the game, and the people still need major work. Do not spread the trial to other scenes before visual feedback.
