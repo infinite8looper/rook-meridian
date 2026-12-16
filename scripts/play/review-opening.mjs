@@ -5,6 +5,7 @@ import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
+import {wagerVisit,rehearseWager} from './wager-pilot.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
 const site=process.argv[2];
@@ -271,6 +272,17 @@ try{
  door(`expeditionRoomAction('receipt');
   for(let i=0;i<24&&p.mission?.shopVisit;i++)expeditionRoomAction('next')`);
  await capture(door,'payingflight','Greyhaven · Eight breakfasts','Senet has the rack. Compare the next task in the log and on the Concourse. Try a contract at Dispatch.', "p.chapter===5&&p.senetPanels==='delivered'&&independentBrief().includes('rank 11')");
+ const wager=wagerVisit();
+ const stops={
+  holliswatch:['Wager · The stopped watch','Ask about the watch or offer the fare. What would you win?', "wagerRoom()&&assignmentText().includes('Neither choice')"],
+  hollisagain:['Wager · The held place','After walking away, find Hollis again. Check what he remembers.', "p.hollisBookmark&&independentBrief().includes('Visit the lounge bar')"],
+  wagergrid:['Wager · The race entry','Check the course choice on the Concourse, then Launch. Try taking back the controls and rejoining the grid.', "atWager()&&wagerIsRunning()&&foundersRace()"],
+  wagerlights:['Wager · Under the lights','Acknowledge the signal, engage cruise and aim through the gold frame. Check how close Hollis comes.', "page==='wagerStart'&&wagerState().phase==='clearance'"],
+  wagerfinish:['Wager · The finish line','Request a berth before clearance. Check the orders while following Hollis home.', "wagerState().passed===22&&assignmentText().includes('Request a berth')"],
+  wagerdeck:['Wager · Beside the ship','Hollis has a debt to settle. Listen for the watch and who needs the passenger kept off the books.', "wagerRoom()==='winner'&&lastPortTab==='wager'"],
+  orechart:['Wager · The ore chart','Read the four fixes. Change approach, copy the chart and compare the notebook with your next orders.', "wagerRoom()==='winner'&&assignmentText().includes('surveyed approach')"]
+ };
+ await rehearseWager(wager,id=>capture(wager,id,...stops[id]));
  await reviewStarts(site,starts);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{

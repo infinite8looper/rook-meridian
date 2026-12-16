@@ -177,7 +177,7 @@ function updateBoardTrial(dt,from){
   if(dist(flight.pos,s.grid)>110){resetBoardTrial(s,'False start');return}
   const prior=Math.ceil(s.countdown);s.countdown=Math.max(0,s.countdown-dt);
   if(!s.countdown){
-   s.phase='lap';const gate=trialMark(s);objectiveId=focusId=gate.id;wagerSay('go');save();
+   s.phase='lap';s.portStart=true;const gate=trialMark(s);objectiveId=focusId=gate.id;wagerSay('go');save();
   }else if(Math.ceil(s.countdown)!==prior)wagerSay(s.countdown>1?'two':'one');
   return;
  }

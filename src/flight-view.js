@@ -772,6 +772,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');
  const control=escort?.control||
+  (!off&&st?.kind==='wagerRace'&&wagerControl())||
   (!off&&text===st?.text&&wardControl(st))||
   (quill&&text===quill.title&&quill.control)||
   (pump&&text===pump.title&&pumpControl(pump));
