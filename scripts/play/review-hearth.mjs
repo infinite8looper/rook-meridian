@@ -16,8 +16,9 @@ function boothLenses(game,controls){
  };
  game.hearthBarParty=function(place,...args){
   // Only the frame being measured returns to the four-second mark.
-  // Preserve the live line, and leave the pilot and all clocks alone.
-  if(place==='booth'&&controls.capture){args[0]=args[3]=args[4]=4}
+  // Use the quiet two-shot. An active speaker can cut to a close-up.
+  // Leave the actual conversation and all clocks alone.
+  if(place==='booth'&&controls.capture)args=[4,'','',4,4];
   const room=original(place,...args),shot=shots[controls.label];
   if(place==='booth'&&controls.enabled&&shot){
    const eye=[-16.24,1.188,20.04+controls.shift];
@@ -72,7 +73,7 @@ function compareFrame(game,controls,source){
   controls.capture=true;
  };
  game.renderHearthArrival=function(t,room){
-  sample.disabled=room?.place!=='booth'||!painting.naturalWidth;
+  sample.disabled=room?.place!=='booth'||!room.cast?.some(a=>a.role==='rook')||!painting.naturalWidth;
   if(!controls.capture||room?.place!=='booth')return draw.apply(this,arguments);
   const canvas=game.document.getElementById('space'),style=canvas.style.cssText;
   const density=canvas.width/Math.max(1,canvas.clientWidth);

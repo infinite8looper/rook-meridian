@@ -98,10 +98,10 @@ const arrivalBuilds={
 // dressed adults, with some travel left before the anatomical extremes.
 // Unarticulated axes are fixed by the rig. See docs/CREW-MOTION.md.
 const crewMotion={
- spine:[0,38],neckYaw:[-70,70],neckPitch:[-45,50],neckRoll:[-35,35],
+ spine:[0,38],spineYaw:[-25,25],neckYaw:[-70,70],neckPitch:[-45,50],neckRoll:[-35,35],
  shoulder:[-55,155],abduction:[-32,145],shoulderRoll:[-90,90],elbow:[22,138],forearmRoll:[-78,78],
  wristBend:[-35,35],wristSide:[-17,17],
- hip:[-18,118],knee:[0,132],ankle:[-40,18],
+ hip:[-18,118],hipSide:[-15,35],knee:[0,132],ankle:[-40,18],ankleSide:[-10,10],
 };
 const crewRadians=degrees=>degrees*Math.PI/180;
 // Carry the palm with the forearm until the hand is ready to reach.
@@ -135,7 +135,7 @@ function boothWristAxes(upper,forearm,palm,side,reach){
 // Rock onto the toe before the trailing shin reaches the limit of
 // dorsiflexion. Rotate around the welt, then re-solve the knee. Doing
 // this in reverse would push the boot through the deck.
-function boothStep(hip,ankle){
+function boothStep(hip,ankle,lateral){
  const limit=crewRadians(crewMotion.ankle[1]);
  const solve=roll=>{
    const c=Math.cos(roll),s=Math.sin(roll);
@@ -145,7 +145,7 @@ function boothStep(hip,ankle){
    const support=1-arrivalEase((ankle[1]-.13)/Math.max(.001,lift),0,1.55);
    const y=ankle[1]+Math.max(lift-(ankle[1]-.13),lift*support);
    const z=ankle[2]+(.170*(1-c)+.128*s)*support;
-   const [a,b]=deckJointAngles(hip-y,z,.405,1);
+   const [a,b]=deckJointAngles(Math.hypot(hip-y,lateral),z,.405,1);
    return {a,b,y,z,roll};
  };
  let step=solve(0);
@@ -201,9 +201,10 @@ function arrivalActor(actor,t){
  for(let i=0;i<2;i++){feet[i].lift*=1-seated;feet[i].reach+=(.32+.07*i-feet[i].reach)*seated}
  const gait=clamp(Math.min(along,distance-along)/.42,0,1);
  const weight=gait*Math.sin((along+phase)*Math.PI*2/1.3);
- const highHip=Math.min(.924+.011*plant+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,(.80+.007*plant)**2-f.reach**2))));
+ const lateral=weight*.025+(actor.hipShift||0);
+ const highHip=Math.min(.924+.011*plant+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,(.80+.007*plant)**2-f.reach**2-(actor.boothPortrait?lateral:actor.hipShift||0)**2))));
  const hip=highHip+((actor.seatHeight??.60)-highHip)*seated;
- const lateral=weight*.025,lean=(role==='porter'?-.095:-.022)+(actor.seatLean||0),breath=.0023*Math.sin(t*1.56+phase*4);
+ const lean=(role==='porter'?-.095:-.022)+(actor.seatLean||0),breath=.0023*Math.sin(t*1.56+phase*4);
  const body=V.basis(weight*.035+(actor.chestTurn||0),lean,weight*.012),waist=[lateral,hip+.034+breath,0];
  const origin=V.sub(waist,V.mul(body[1],.88)),neck=mountToWorld([0,1.392,0],origin,body,1);
  const family=role==='father'||role==='daughter';
@@ -300,8 +301,8 @@ function arrivalActor(actor,t){
  };
  for(const side of [-1,1]){
    const f=feet[side<0?0:1],thigh=[side*.108*workHips+lateral,hip,0],ankle=[side*.108*workHips,.13+f.lift,f.reach];
-   const step=actor.boothPortrait?boothStep(hip,ankle):null;
-   const [a,b]=step?[step.a,step.b]:deckJointAngles(hip-ankle[1],f.reach,.405,1);
+   const step=actor.boothPortrait?boothStep(hip,ankle,lateral):null;
+   const [a,b]=step?[step.a,step.b]:deckJointAngles(Math.hypot(hip-ankle[1],actor.hipShift||0),f.reach,.405,1);
    if(step){ankle[1]=step.y;ankle[2]=step.z}
    const tilt=V.basis(0,0,-Math.atan2(lateral,hip-ankle[1]));
    const leg=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));

@@ -72,48 +72,67 @@ test('spine, neck, shoulders, hip, knee and ankle remain in range throughout the
  const result=run(`(()=>{
   const d=180/Math.PI,angle=(a,b)=>Math.acos(clamp(V.dot(a,b),-1,1))*d;
   let minHeight=1,maxHeel=0,poses=0;
-  for(const role of ['rook','kade'])for(const place of ['entrance','counter','aisle','booth']){
-   for(let i=0;i<=60*(place==='entrance'?1:place==='booth'?13:7);i++){
+  const boots={};
+  for(const place of ['entrance','counter','aisle','booth']){
+   for(let i=0;i<=60*(place==='entrance'?1:place==='counter'?16:place==='booth'?13:7);i++){
     const t=i/60;
-    const actor=hearthBarParty(place,t,'Kade',hearthCounterLines.concern[1],t,t).cast.find(a=>a.role===role);
-    const parts={};
-    renderer.mesh=(k,build,pos,scale,basis)=>{parts[k]={pos,scale,basis}};
-    arrivalActor(actor,t);
-    const body=parts['arrival uniform '+role+' bar'].basis,head=parts['arrival head '+role+' booth'].basis,root=V.basis(actor.yaw);
-    function check(key,v){
-     const [low,high]=crewMotion[key];
-     if(!Number.isFinite(v)||v<low-.05||v>high+.05)throw Error([role,place,t,key,v].join(' '));
+    const speaker=place==='counter'?'Olin Marr':'Kade';
+    const room=hearthBarParty(place,t,speaker,hearthCounterLines.concern[1],t,t);
+    for(const actor of room.cast){
+     const role=actor.role,bar=actor.boothPortrait?' bar':'',booth=actor.boothPortrait?' booth':'';
+     const parts={};
+     renderer.mesh=(k,build,pos,scale,basis)=>{parts[k]={pos,scale,basis}};
+     arrivalActor(actor,t);
+     const body=parts['arrival uniform '+role+bar].basis,head=parts['arrival head '+role+booth].basis,root=V.basis(actor.yaw);
+     function check(key,v){
+      const [low,high]=crewMotion[key];
+      if(!Number.isFinite(v)||v<low-.05||v>high+.05)throw Error([role,place,t,key,v].join(' '));
+     }
+     check('spine',angle(body[1],root[1]));
+     check('spineYaw',Math.atan2(V.dot(body[2],root[0]),V.dot(body[2],root[2]))*d);
+     check('neckYaw',Math.atan2(V.dot(head[2],body[0]),V.dot(head[2],body[2]))*d);
+     check('neckPitch',Math.asin(V.dot(head[2],body[1]))*d);
+     check('neckRoll',Math.asin(V.dot(head[0],body[1]))*d);
+     for(const s of [-1,1]){
+      const part=k=>parts['arrival '+k+' '+role+s+bar];
+      const thigh=part('thigh').basis,shin=part('shin').basis,boot=part('boot');
+      const arm=parts['arrival sleeve '+role+s+booth].basis;
+      check('hipSide',Math.asin(-s*V.dot(thigh[1],root[0]))*d);
+      check('ankleSide',Math.asin(V.dot(shin[1],boot.basis[0]))*d);
+      check('hip',Math.atan2(-V.dot(thigh[1],root[2]),V.dot(thigh[1],root[1]))*d);
+      check('knee',angle(thigh[1],shin[1]));
+      check('ankle',Math.atan2(V.dot(shin[1],boot.basis[2]),V.dot(shin[1],boot.basis[1]))*d);
+      check('shoulder',Math.atan2(-V.dot(arm[1],body[2]),V.dot(arm[1],body[1]))*d);
+      check('abduction',Math.asin(-s*V.dot(arm[1],body[0]))*d);
+      const hand=parts['Marr hand '+s]||parts['resting hand '+s]||parts['resting hand oak '+s]||parts['booth walking hand '+s]||parts['booth cup grip'];
+      const fore=parts['arrival forearm '+role+s+(actor.barCollar&&s===1?' rolled':booth)].basis;
+      const hinge=V.unit(V.cross(arm[1],fore[1])),axis=V.mul(fore[1],-1);
+      check('elbow',angle(arm[1],fore[1]));
+      check('shoulderRoll',angle(V.mul(arm[0],-1),hinge));
+      // The family in the distance have rigid hands built into their cuffs.
+      if(role!=='father'&&role!=='daughter'){
+        const transverse=swingDeckBone([hand.basis[0],hand.basis[2]],axis)[0];
+        check('wristBend',angle(axis,hand.basis[2]));
+        check('wristSide',90-angle(axis,hand.basis[0]));
+        check('forearmRoll',angle(V.mul(V.cross(axis,hinge),s),transverse));
+      }
+      if(role==='bartender'){
+        boots[s]??=boot.pos;
+        if(dist(boots[s],boot.pos)>1e-6)throw Error('boot slide');
+        const palm=mountToWorld([0,0,.085],hand.pos,hand.basis,hand.scale);
+        if(dist(palm,actor.grips(s))>1e-6)throw Error('palm missed counter');
+      }
+      const ankle=mountToWorld([0,-.405,0],part('shin').pos,shin,boot.scale);
+      if(dist(ankle,boot.pos)>.001)throw Error([role,place,t,'ankle gap',dist(ankle,boot.pos)].join(' '));
+      const toe=mountToWorld([0,-.128,.170],boot.pos,boot.basis,boot.scale);
+      const heel=mountToWorld([0,-.128,-.052],boot.pos,boot.basis,boot.scale);
+      minHeight=Math.min(minHeight,toe[1],heel[1]);
+      maxHeel=Math.max(maxHeel,heel[1]-toe[1]);poses++;
     }
-    check('spine',angle(body[1],root[1]));
-    check('neckYaw',Math.atan2(V.dot(head[2],body[0]),V.dot(head[2],body[2]))*d);
-    check('neckPitch',Math.asin(V.dot(head[2],body[1]))*d);
-    check('neckRoll',Math.asin(V.dot(head[0],body[1]))*d);
-    for(const s of [-1,1]){
-     const part=k=>parts['arrival '+k+' '+role+s+' bar'];
-     const thigh=part('thigh').basis,shin=part('shin').basis,boot=part('boot');
-     const arm=parts['arrival sleeve '+role+s+' booth'].basis;
-     check('hip',Math.atan2(-V.dot(thigh[1],root[2]),V.dot(thigh[1],root[1]))*d);
-     check('knee',angle(thigh[1],shin[1]));
-     check('ankle',Math.atan2(V.dot(shin[1],boot.basis[2]),V.dot(shin[1],boot.basis[1]))*d);
-     check('shoulder',Math.atan2(-V.dot(arm[1],body[2]),V.dot(arm[1],body[1]))*d);
-     check('abduction',Math.asin(-s*V.dot(arm[1],body[0]))*d);
-     const hand=parts['resting hand oak '+s]||parts['booth walking hand '+s]||parts['booth cup grip'];
-     const fore=parts['arrival forearm '+role+s+(actor.barCollar&&s===1?' rolled':' booth')].basis;
-     const hinge=V.unit(V.cross(arm[1],fore[1])),axis=V.mul(fore[1],-1);
-     const transverse=swingDeckBone([hand.basis[0],hand.basis[2]],axis)[0];
-     check('elbow',angle(arm[1],fore[1]));
-     check('wristBend',angle(axis,hand.basis[2]));
-     check('wristSide',90-angle(axis,hand.basis[0]));
-     check('shoulderRoll',angle(V.mul(arm[0],-1),hinge));
-     check('forearmRoll',angle(V.mul(V.cross(axis,hinge),s),transverse));
-     const toe=mountToWorld([0,-.128,.170],boot.pos,boot.basis,boot.scale);
-     const heel=mountToWorld([0,-.128,-.052],boot.pos,boot.basis,boot.scale);
-     minHeight=Math.min(minHeight,toe[1],heel[1]);
-     maxHeel=Math.max(maxHeel,heel[1]-toe[1]);poses++;
     }
    }
   }
   return {minHeight,maxHeel,poses};
  })()`);
- assert.ok(result.minHeight>0&&result.maxHeel>.05&&result.poses>6000,JSON.stringify(result));
+ assert.ok(result.minHeight>0&&result.maxHeel>.05&&result.poses>25000,JSON.stringify(result));
 });

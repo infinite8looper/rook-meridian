@@ -983,6 +983,8 @@ function showHearthBar(place,speaker='',line=''){
  setBackdrop('');overlay.style.display='none';
  renderHearthBar(0);
 }
+// The compressed folds must stay under the same fingertips as the palm turns.
+const clothTurn=-.42;
 function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const atDoor=place==='entrance',atCounter=place==='counter',crossing=place==='aisle',atBooth=place==='booth';
  const door=[-16.61,0,9.41],counter=[-17.72,0,15.45],booth=[-13.604,0,20.702];
@@ -1053,6 +1055,10 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     shoulderRise:.004*Math.sin(clock*1.61)-.009*slow,headTilt:.031*slow,chestTurn:-.064*beat(0)+.032*Math.sin(clock*1.24)*(1-slow),
     // Shift pressure from thumb to little finger as the wipe reverses.
     // The working wrist settles when Olin stops to deliver the warning.
+    // Follow the towel with the pelvis and working elbow. A fixed
+    // shoulder forced the wrist sideways on the return stroke.
+    hipShift:-.60*(rag[2]-15.39),palmYaw:s=>Math.PI/2+(s>0?clothTurn-.12:.50),
+    elbowAt:s=>[-19.51,1.12,s>0?rag[2]-.16:15.95],
     wipeRoll:.009*(1-slow)*Math.cos(clock*1.24),
     jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
    {role:'kade',pos:kade,yaw:-1.37,coatWidth:1.10+.10*reachTable,boothPortrait:true,neckLimit:.38,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
@@ -1131,12 +1137,12 @@ function renderHearthBar(dt){
 
 // A folded wiping cloth sits between the bartender's right palm and the oak.
 function buildBarTowel({mesh,quad,tube}){
- const m=mesh(),w=.185,d=.136,rows=8,columns=12;
+ const m=mesh(),w=.185,d=.136,rows=8,columns=12,axes=V.basis(clothTurn);
  const point=(i,j)=>{
    const u=i/columns,v=j/rows;
-   return [(u-.5)*w+.009*Math.sin(v*6.2),
+   return mountToWorld([(u-.5)*w+.009*Math.sin(v*6.2),
      .004+.003*(1+Math.cos(u*23+v*3))*(.25+v*.75)+.008*Math.exp(-(((u-.72)/.11)**2)),
-     (v-.5)*d+.007*Math.sin(u*6.5+.5*v)];
+     (v-.5)*d+.007*Math.sin(u*6.5+.5*v)],[0,0,0],axes,1);
  };
  for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
    const a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),e=point(i,j+1);
