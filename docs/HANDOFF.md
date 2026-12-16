@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 15 · The Long Measure clears the shutter
+
+**Current review.** ed2a120e, [55 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door), port 8942 carrier-658 revision f6110df1fa612881. Use nightdesk, openoffer and wardlaunch for the opening, wagerlights for the race, quillproof on the mine apron, longmeasure for the departure. The [campaign audit](CAMPAIGN-CONTINUITY.md) is the running record. Instructions and mechanisms below still apply.
+
+**Resolved the two departure findings below.** 47edf0cc advances traffic that already left the bay when Rook skips. With the longmeasure pilot, after a 4.5 s queue, the transport was 314 m from Rook at release with the full animation and 312 m with an immediate skip, previously zero. Checked both routes and a partial skip. Both surveyed runs reached the ambush with the drive failure shown before sensor contact. 145 launch, escort and related checks passed. No rendered or listening sign-off. GitHub was still capturing 80dc21cf, public bundle 1c3ab203e3eca5d9. Check the latest main workflow once the older run finishes.
+
+**Next.** Follow the ambush through the Greyhaven passage on both charts. Test the survey route after loss of the escort leader, separation, drive restart, passage timing and cold saves. Verify what the pilot must do during the conversation at the shop and the transition to Krell. Inspect actual first minutes, projector captures and vocal emphasis when a rendered browser and audio review are available.
+
 ## December 15 · Hollis’s wager, Quill’s evidence and the mine
 
 **Review here.** 1f55ddc9, [55 temporary pilots](BROWSER-QA.md#opening-first-orders-and-service-door) on port 8942 carrier-656 revision 7ef135923fe43828. For the first minutes try nightdesk, openoffer, wardlaunch. New starts holliswatch through longmeasure use the same simulated visit. Fire up wagerlights for the starting signal, wagerfinish to request an early berth, orechart to switch routes and quillproof to answer Quill. See [the continuity audit](CAMPAIGN-CONTINUITY.md) and scripts/play/wager-pilot.mjs. Same single-scene review gate for visual work. No browser, phone or listening verdict here.
