@@ -7462,9 +7462,17 @@
           mapSurfaceTriangles(m,start,m.p.length,(x,y,z)=>atlasQuarter(0,.689-(y-1.02)*.125+.62*(Math.abs(x)-.10-.026*(y-1.02)/.304),.49-(y-1.02)*1.17));
           for(let k=0;k<2;k++)tube(m,strap[i-1][k],strap[i][k],.0012,.0012,'#514736',6);
         }
-        const clip=breast(s*.116,1.19,.015);
-        for(const dx of [-.022,.022])tube(m,add(clip,[dx,-.013,0]),add(clip,[dx,.013,0]),.003,.003,titanium,8);
-        for(const dy of [-.013,.013])tube(m,add(clip,[-.022,dy,0]),add(clip,[.022,dy,0]),.003,.003,titanium,8);
+        // Follow the chest curvature at both edges of the webbing. A
+        // flat buckle on this surface floated off the outboard edge.
+        const clasp=(dx,dy,lift=.015)=>breast(s*(.10+.026*(.17+dy)/.304)+dx,1.19+dy,lift);
+        for(const dx of [-.021,.021])tube(m,clasp(dx,-.014),clasp(dx,.014),.003,.003,'#776f5e',12);
+        for(const dy of [-.014,0,.014]){
+          const pin=dy===0;
+          for(let j=0;j<4;j++){
+            const at=k=>clasp((k-2)*.0105,dy,pin?.017:.015);
+            tube(m,at(j),at(j+1),.0027,.0027,pin?'#62503a':'#9a968c',10);
+          }
+        }
         continue;
       }
       pocketLayer(x,py,.108,.129,false);pocketLayer(x,py+.054,.113,.039,true);
@@ -7595,19 +7603,29 @@
         dest.c.push(...source.c.slice(j,j+3));dest.e.push(0);
         const pub=role==='kade'||role==='bartender';
         const sleeveV=(part==='sleeve'?(role==='kade'?.384:.25):.62)-py*(part==='sleeve'?.98:.85);
-        const u=pub?.795+.097*sleeveV+.03*Math.atan2(x*side,z)/Math.PI:.67+.087*Math.atan2(x*side,z)/Math.PI;
+        const u=.67+.087*Math.atan2(x*side,z)/Math.PI;
         const mairV=part==='sleeve'?.12+.23*clamp(-py/.295,0,1):.35+.155*clamp(-py/.245,0,1);
         const clerkV=(part==='sleeve'?.17:.56)+clamp(-py/(part==='sleeve'?.295:.245),0,1)*(part==='sleeve'?.39:.32);
-        const uv=role==='tobin'?atlasQuarter(1,.710+.145*clamp(-py/.30,0,1)+.025*Math.atan2(x*side,z)/Math.PI,.12+.24*clamp(-py/.30,0,1)):
+        // Front and back of the workwear atlas each contain a full
+        // sleeve. Choose the half per triangle so no UV crosses the seam.
+        let jacketUV;
+        if(role==='kade'&&!palm){
+          const front=source.p[i+2]+source.p[i+5]+source.p[i+8]>=0;
+          const v=part==='sleeve'?clamp(.347-py*.89,.29,.634):clamp(.611-py*1.374,.57,.958);
+          const mid=.751+.164*v,half=.059-.016*smoothStep(clamp((v-.60)/.35,0,1));
+          const across=2*Math.atan2(x*side,Math.abs(z))/Math.PI;
+          jacketUV=atlasQuarter(front?0:1,mid+half*across,v);
+        }
+        const uv=jacketUV|| (role==='tobin'?atlasQuarter(1,.710+.145*clamp(-py/.30,0,1)+.025*Math.atan2(x*side,z)/Math.PI,.12+.24*clamp(-py/.30,0,1)):
           role==='lookout'&&!palm?atlasQuarter(1,.683+.26*clerkV+.024*Math.atan2(x*side,z)/Math.PI,clerkV):
           role==='mair'&&!palm?atlasQuarter(1,.613+.39*mairV+.016*Math.atan2(x*side,z)/Math.PI,mairV):
           role==='van-esch'||role==='mair'?(palm?atlasQuarter(0,.62+.57*x,.49+.18*z):atlasQuarter(1,.807+.068*sleeveV+.024*Math.atan2(x*side,z)/Math.PI,sleeveV)):
-          palm?atlasQuarter(role==='rook'||role==='kez'||role==='father'||role==='kade'?0:1,.477+x*.57,.731+(py+.28)*.41+z*.17):atlasQuarter(jacket+(pub?0:1),u,sleeveV);
+          palm?atlasQuarter(role==='rook'||role==='kez'||role==='father'||role==='kade'?0:1,.477+x*.57,.731+(py+.28)*.41+z*.17):atlasQuarter(jacket+(pub?0:1),u,sleeveV));
         (dest.uv??=[]).push(...uv);
       }
     }
     if(role==='kade'&&part==='sleeve'){
-      // Form each ceramic plate on the sleeved arm. The cloth already
+      // Fit the ceramic shoulder to the sleeved arm. The cloth already
       // includes the inward slope from the humeral head to the clavicle.
       const cloth={p:m.p.slice()},center=[-side*.032,-.048,0];
       function fitted(polar,azimuth,height){
@@ -7616,40 +7634,59 @@
         const radius=hit ? .30-hit.distance : .083;
         return add(center,scale(ray,radius+height));
       }
-      for(let plate=0;plate<3;plate++){
-        const rows=[],inner=[],columns=18;
-        for(let j=0;j<=5;j++){
-          const top=[],lining=[],v=j/5;
-          for(let i=0;i<=columns;i++){
-            const u=2*i/columns-1,azimuth=1.40*u;
-            const polar=.30+plate*.46+v*.51+.145*Math.abs(u)**4*(1-2*v);
-            const roll=.004+.005*Math.sin(Math.PI*v)+.003*(1-u*u);
-            top.push(fitted(polar,azimuth,roll));lining.push(fitted(polar,azimuth,.0008));
-          }
-          rows.push(top);inner.push(lining);
+      // A single pressed shell follows the deltoid. Turn the bottom
+      // edge up near the armhole and cut two steps into the lower skirt.
+      const rows=[],inner=[],columns=28,bands=16;
+      for(let j=0;j<=bands;j++){
+        const top=[],lining=[],v=j/bands;
+        for(let i=0;i<=columns;i++){
+          const u=2*i/columns-1,azimuth=1.42*u;
+          const edge=Math.abs(u),corner=.28*edge**6;
+          const hem=1.77-.17*smoothStep(clamp((edge-.36)*7,0,1))-corner;
+          const polar=(.23+corner)*(1-v)+hem*v;
+          const bevel=Math.min(1,j,bands-j,i,columns-i);
+          const roll=.0065+.004*bevel+.005*Math.sin(Math.PI*v)*(1-u*u);
+          const p=fitted(polar,azimuth,roll);
+          top.push(p);
+          lining.push(add(p,scale(unit(sub(p,center)),.0008-roll)));
         }
-        const at=m.p.length;
-        for(let j=0;j<5;j++)for(let i=0;i<columns;i++){
-          const front=[rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i]];
-          const back=[inner[j][i],inner[j][i+1],inner[j+1][i+1],inner[j+1][i]];
-          quad(m,...front,'#b5b1a3',0,center);
-          quad(m,...back,'#665e50',0,add(mean(front),scale(unit(sub(mean(front),center)),.04)));
-        }
-        mapSurfaceTriangles(m,at,m.p.length,(x,y,z)=>atlasQuarter(0,.225+.028*z/.10,.126+plate*.032-.11*y));
-        function rim(j,i,k,l,inside){
-          quad(m,rows[j][i],rows[k][l],inner[k][l],inner[j][i],'#6f685d',0,inside);
-        }
-        for(let i=0;i<columns;i++){
-          rim(0,i,0,i+1,rows[1][i]);rim(5,i,5,i+1,rows[4][i]);
-        }
-        for(let j=0;j<5;j++){
-          rim(j,0,j+1,0,rows[j][1]);rim(j,columns,j+1,columns,rows[j][columns-1]);
-        }
-        for(let i=0;i<columns;i++)tube(m,rows[5][i],rows[5][i+1],.0014,.0014,'#716b5a',7);
-        for(const i of [2,columns-2]){
-          const foot=rows[3][i],n=unit(sub(foot,center));
-          tube(m,foot,add(foot,scale(n,.0028)),.004,.0034,'#746e61',10);
-        }
+        rows.push(top);inner.push(lining);
+      }
+      const at=m.p.length;
+      for(let j=0;j<bands;j++)for(let i=0;i<columns;i++){
+        const front=[rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i]];
+        const back=[inner[j][i],inner[j][i+1],inner[j+1][i+1],inner[j+1][i]];
+        quad(m,...front,'#b5b1a3',0,center);
+        quad(m,...back,'#665e50',0,add(mean(front),scale(unit(sub(mean(front),center)),.04)));
+      }
+      // Use separate axes for the wrap and the fall of the plate. A
+      // height projection crushed the texture at the top of the shoulder.
+      mapSurfaceTriangles(m,at,m.p.length,(x,y,z)=>{
+        const dx=(x-center[0])*side;
+        const a=Math.atan2(z,dx),v=Math.atan2(Math.hypot(dx,z),y-center[1]);
+        return atlasQuarter(0,.225+.021*a,.116+.055*v);
+      });
+      function rim(j,i,k,l,inside){
+        quad(m,rows[j][i],rows[k][l],inner[k][l],inner[j][i],'#5e5547',0,inside);
+        tube(m,inner[j][i],inner[k][l],.0022,.0022,'#252320',7);
+      }
+      for(let i=0;i<columns;i++){
+        rim(0,i,0,i+1,rows[1][i]);rim(bands,i,bands,i+1,rows[bands-1][i]);
+      }
+      for(let j=0;j<bands;j++){
+        rim(j,0,j+1,0,rows[j][1]);rim(j,columns,j+1,columns,rows[j][columns-1]);
+      }
+      for(const i of [3,columns-3])for(const j of [5,13]){
+        const foot=rows[j][i],n=unit(sub(foot,center));
+        const post=h=>add(foot,scale(n,h));
+        tube(m,post(-.001),post(.0015),.0056,.0051,'#453f34',16);
+        tube(m,post(.0015),post(.0024),.0038,.0033,'#91856f',12);
+        tube(m,post(.0024),post(.0026),.0017,.0017,'#2a2624',6);
+      }
+      // Two short painted bars wrap around the outside of the sleeve.
+      const ink=(j,i)=>add(rows[j][i],scale(unit(sub(rows[j][i],center)),.00048));
+      for(const row of [8,11])for(let j=row;j<row+2;j++)for(let i=11;i<17;i++){
+        quad(m,ink(j,i),ink(j,i+1),ink(j+1,i+1),ink(j+1,i),'#28323c',0,center);
       }
     }
     if(role==='kez'&&side<0&&part==='forearm'){

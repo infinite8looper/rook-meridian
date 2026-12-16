@@ -328,7 +328,7 @@ class SpaceRenderer{
   const hazeColour=index=>'vec3('+orbitalHazeColours[index].map(channel=>channel.toFixed(2)).join(',')+')';
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
+  uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation,cuffPlane,cuffEdge;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    if(aE<=-16.&&hullFinish.x>0.){
@@ -362,6 +362,22 @@ class SpaceRenderer{
     n=normalize((1.+dot(gradient,flex))*n-dot(flex,n)*gradient);
     point+=2.*cross(q.xyz,cross(q.xyz,point)+q.w*point);
     n+=2.*cross(q.xyz,cross(q.xyz,n)+q.w*n);
+   }
+   if(dot(cuffPlane.xyz,cuffPlane.xyz)>.5){
+    // Ease the underside into contact over 14 mm. The derivative
+    // of the rounded transition also rotates the fabric normals.
+    vec3 up=cuffPlane.xyz;
+    float h=dot(point,up)-cuffPlane.w;
+    if(h<.014){
+     float t=clamp(h/.014,0.,1.);
+     float edge=clamp(1.+(dot(point,cuffEdge.xyz)-cuffEdge.w)/.046,0.,1.);
+     float contact=edge*edge*(3.-2.*edge);
+     float lift=mix(.0002,.014,t*t*(3.-2.*t))-.014*t*t*(1.-t)-h;
+     float slope=t*((6.*.0138/.014)*(1.-t)+3.*t-2.);
+     vec3 gradient=up*(slope-1.)*contact+cuffEdge.xyz*(lift*6.*edge*(1.-edge)/.046);
+     point+=up*lift*contact;
+     n=normalize(max(.02,1.+dot(gradient,up))*n-dot(n,up)*gradient);
+    }
    }
    if(jawOpen>0.&&fittedSpeech>.5){
     point+=jawOpen*aSpeech;n=normalize(n+jawOpen*aSpeechN);
@@ -940,12 +956,24 @@ class SpaceRenderer{
     // Small oil lamps on the tables warm the leather and the cups.
     if(loc.x>1.25&&loc.y<.05){
      float bay=loc.z< -2.11?-4.01:loc.z<1.92?-.21:4.06;
-     vec3 delta=vec3(3.24,-1.12,bay)-loc;
+     vec3 delta=vec3(3.24,-1.348,bay)-loc;
      float d2=dot(delta,delta);
      vec3 ray=normalize(delta);
      float h=max(0.,dot(nn,normalize(ray+view)));
      float nd=max(0.,dot(nn,ray));
-     linear+=vec3(1.,.46,.15)*(.16/(.041+d2))*(albedo*(.08+nd)+gloss*pow(h,26.)*nd);
+     linear+=vec3(1.,.46,.15)*(.092/(.022+d2))*(albedo*(.08+nd)+gloss*pow(h,26.)*nd);
+     if(wood&&nn.y>.93&&abs(loc.y+1.42)<.002&&reflected.y>.02){
+      // Intersect the reflected sightline with the little hurricane
+      // glass. Vary the width and polish with the grain on the table.
+      vec2 miss=reflected.xz*(delta.y/reflected.y)-delta.xz;
+      vec2 along=reflected.xz/max(.001,length(reflected.xz));
+      float spread=.044+.056*length(reflected.xz)/reflected.y;
+      float wear=caseGrain(loc.xz*vec2(67.,194.));
+      float across=dot(miss,vec2(along.y,-along.x))+.019*(wear-.5);
+      vec2 footprint=vec2(across/.066,dot(miss,along)/spread);
+      float polish=smoothstep(.16,.74,.62*patina+.38*wear);
+      linear+=vec3(1.,.43,.108)*exp(-1.24*dot(footprint,footprint))*polish;
+     }
     }
     // Catch the amber shelf strips in the polished public counter.
     // Trace each light to its mounting plane and broaden with roughness.
@@ -995,7 +1023,12 @@ class SpaceRenderer{
      // The long mullions and lit shelves break up the dark steel.
      float band=pow(max(0.,1.-abs(reflected.x-.64)),18.);
      float warm=pow(max(0.,1.-abs(reflected.z+.34)),15.);
-     float grain=.68+.78*(patina-.33);
+     // Pitting and darker oxidation collect below the rolled lip.
+     float stain=caseGrain(vec2(loc.x+.74*loc.z,loc.y)*83.);
+     float pits=caseGrain(vec2(loc.x-.63*loc.z,loc.y)*246.);
+     float wear=smoothstep(.16,.65,.52*patina+.28*stain+.20*pits);
+     float grain=(.32+.80*patina)*(.42+.72*wear);
+     linear*=mix(vec3(.41,.27,.18),vec3(1.),wear);
      linear=linear*.63+grain*(vec3(.33,.42,.53)*band+vec3(.47,.23,.07)*warm);
     }
     if(em== -9.){
@@ -1016,7 +1049,7 @@ class SpaceRenderer{
      // Diffusing glass wraps a hot core. The rim has a longer path
      // through amber glass. The flutes keep their own moving highlights.
      bool wall=em== -7.;
-     float height=abs(loc.y+(wall?.58:1.126))/(wall?.108:.060);
+     float height=abs(loc.y+(wall?.58:1.348))/(wall?.108:.057);
      float face=clamp(dot(nn,view),0.,1.);
      float heat=(1.-smoothstep(.10,1.02,height))*smoothstep(.18,.99,face);
      vec3 mantle=mix(vec3(.67,.118,.016),vec3(2.3,1.36,.82),heat);
@@ -2180,6 +2213,11 @@ class SpaceRenderer{
   this.caseFinishActive=cases;
   if(rotation||this.flexedJoint){
    gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
+  }
+  if(material?.cuffPlane||this.cuffContact){
+   gl.uniform4fv(this.loc(p,'cuffPlane'),material?.cuffPlane||[0,0,0,0]);
+   if(material?.cuffPlane)gl.uniform4fv(this.loc(p,'cuffEdge'),material.cuffEdge);
+   this.cuffContact=!!material?.cuffPlane;
   }
   const sleeveJoint=!!material?.shoulder;
   if(sleeveJoint!==this.sleeveJoint){gl.uniform1f(this.loc(p,'sleeveJoint'),Number(sleeveJoint));this.sleeveJoint=sleeveJoint}

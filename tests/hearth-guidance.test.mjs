@@ -257,6 +257,21 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
    return tile(1.37,12.87)<80&&tile(1.45,15.01)<160&&tile(3.18,16.15)===255;
  })()`));
  assert.ok(run('shadowAt(-17.56,14.59)<100&&shadowAt(-16.44,14.59)===255'));
+ // The exposed end of the last bench used to sample a single column of
+ // leather. Verify that both dimensions survive on every mapped triangle.
+ assert.ok(run(`(()=>{
+   let count=0;
+   for(let i=0;i<barMesh.p.length;i+=9){
+     if(Math.abs(barMesh.p[i]+hearthBarOrigin[0]+15.289)>1e-5||
+        barMesh.p[i+2]+hearthBarOrigin[2]<20.4||
+        [3,6].some(k=>barMesh.p[i+k]!==barMesh.p[i]))continue;
+     const start=i/3*2;
+     const [a,b,c,d,e,f]=barMesh.uv.slice(start,start+6);
+     if(Math.abs((c-a)*(f-b)-(e-a)*(d-b))<1e-8)return false;
+     count++;
+   }
+   return count>=16;
+ })()`));
  // Look for the lit glass at both rack lights and three booth lamps.
  // Check the nearest drink has a raised meniscus and a handle on the
  // aisle side, with the cup sitting inside the edge of the table.
@@ -267,12 +282,15 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
      const material=barMesh.e[i];if(material> -4)continue;
      const x=barMesh.p[3*i]+hearthBarOrigin[0],y=barMesh.p[3*i+1]+hearthBarOrigin[1],z=barMesh.p[3*i+2]+hearthBarOrigin[2];
      if(material===-7)rack.add([13.94,16.99].find(center=>Math.hypot(x+21.135,z-center)<.068));
-     if(material===-8)lamps.add([11.48,15.28,19.55].find(center=>Math.hypot(x+13.86,z-center)<.113));
+     if(material===-8){
+       if(y<.803||y>.909)return false;
+       lamps.add([11.48,15.28,19.55].find(center=>Math.hypot(x+13.86,z-center)<.050));
+     }
      if(Math.abs(x+14.59)>.13||Math.abs(z-19.78)>.13)continue;
      if(material===-9)drink.add(Math.round(y*1000));
      if(material===-4&&z>19.87&&z<20&&y>.83&&y<.89)handle=true;
    }
-   return rack.size===2&&!rack.has(undefined)&&lamps.size===3&&!lamps.has(undefined)&&drink.has(897)&&drink.has(899)&&handle;
+   return rack.size===2&&!rack.has(undefined)&&lamps.size===3&&!lamps.has(undefined)&&drink.has(894)&&drink.has(896)&&handle;
  })()`));
  // Every side normal on the long part of the boiler should radiate
  // from its axis. The end plates and raised fittings are separate parts.
@@ -293,4 +311,44 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
    return hand!==Landmarks.restingCrewHand(s)&&[wrist,hand].every(m=>m.uv.length===m.p.length*2/3&&
      m.uv.every((v,i)=>i%2?v>0&&v<.5:v>.5&&v<1));
  })`));
+});
+
+test('both pilots clear the booth edge while sitting and the cuffs rest on the oak',()=>{
+ const run=open(new Map());
+ const stats=run(`(()=>{
+   let fingers=1,cup=1,bulb=1,compression=0,poses=0;
+   for(const t of [0,.75,1.6,1.98,2.11,2.21,2.25,2.3,2.35,2.4,2.49,3.6,5]){
+     const room=hearthBarParty('booth',t,'Kade','',0,t);
+     for(const actor of room.cast.filter(a=>a.role==='rook'||a.role==='kade')){
+       const rook=actor.role==='rook';
+       renderer.mesh=(key,build,pos,scale,basis,material)=>{
+         const palm=key.startsWith('resting hand');
+         if(!palm&&!key.startsWith('arrival forearm')&&!key.startsWith('arrival sleeve'))return;
+         const mesh=typeof build==='function'?build():build;
+         const plane=material.cuffPlane,edge=material.cuffEdge;
+         if(plane)poses++;
+         for(let i=0;i<mesh.p.length;i+=3){
+           const local=mesh.p.slice(i,i+3);
+           const [x,y,z]=mountToWorld(local,pos,basis,scale);
+           if(y>=.78&&y<.911){
+             cup=Math.min(cup,Math.hypot(x+(rook?14.82:14.59),z-(rook?19.32:19.78))-.061);
+             bulb=Math.min(bulb,Math.hypot(x+13.86,z-19.55)-.055);
+           }
+           if(Math.abs(x+14.34)>.875||Math.abs(z-19.55)>.46)continue;
+           if(palm)fingers=Math.min(fingers,y-.780);
+           if(y>=.780)continue;
+           if(!plane)throw Error(key+' crosses the tabletop at '+t);
+           // Only material facing the inside of the rim may be compressed.
+           const h=V.dot(local,plane)-plane[3],inset=V.dot(local,edge)-edge[3];
+           if(Math.abs(h*scale-(y-.780))>1e-6||inset<0)throw Error(key+' support plane');
+           compression=Math.max(compression,.78-y);
+         }
+       };
+       arrivalActor(actor,t);
+     }
+   }
+   return {fingers,cup,bulb,compression,poses};
+ })()`);
+ assert.ok(stats.poses>25&&stats.fingers<.005&&stats.fingers>=0,JSON.stringify(stats));
+ assert.ok(stats.cup>.002&&stats.bulb>.01&&stats.compression>0&&stats.compression<.025,JSON.stringify(stats));
 });

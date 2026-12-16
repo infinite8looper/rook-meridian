@@ -171,7 +171,14 @@ function arrivalActor(actor,t){
        world(at),scale,worldAxes(basis),24,'#ffffff','art/deck-workwear.webp');return;
    }
    const jacket=part==='sleeve';
-   const material=jacket?sleeveMaterial(basis,body):24;
+   let material=jacket?sleeveMaterial(basis,body):24;
+   if(part==='forearm'&&actor.tableEdge&&(actor.gripWeight??1)>.78){
+     // The cloth yields at the wrist, while the hand and wrist joint
+     // stay together. Express the support plane in forearm coordinates.
+     const axes=worldAxes(basis),joint=world(at),sign=Math.sign(actor.tableEdge);
+     material={mode:24,cuffPlane:[...axes.map(v=>v[1]),(.780-joint[1])/scale],
+       cuffEdge:[...axes.map(v=>v[2]*sign),(actor.tableEdge-joint[2]*sign)/scale]};
+   }
    if(tailored&&(jacket||part==='forearm')){
      const key='arrival '+part+' '+role+side;
      const sleeve=Landmarks.hearthSleeve(part,role,side);
@@ -218,6 +225,8 @@ function arrivalActor(actor,t){
      }
      if(actor.restHands)target=V.sub(target,writing?[-side*.031,-.037,.117]:tool?mountToWorld([0,-.035,.09],[0,0,0],palmBasis,1):V.mul(palmBasis[2],.085));
      hand=V.mix(hand,target,actor.gripWeight??1);
+     if(actor.wristLift)hand[1]+=actor.wristLift;
+     if(actor.wristRetreat)hand[2]-=actor.wristRetreat;
    }else if(actor.hand&&side===actor.hand.side){
      const local=V.sub(actor.hand.at,pos);
      hand=V.mix(hand,root.map(axis=>V.dot(axis,local)/scale),actor.hand.weight);
