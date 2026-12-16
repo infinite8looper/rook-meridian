@@ -791,10 +791,12 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(p.reliefHand){const orders=couplingOrders();if(orders)[text,hint]=orders}
  if(p.chairRun){const orders=chairFlightOrders();if(orders)[text,hint]=orders}
  if(st?.kind==='escortRun'&&!off)[text,hint]=boardEscortOrders();
- if(!off&&p.mission?.recovery&&(st?.kind==='freightRecovery'||st?.kind==='dock'))[text,hint]=recoveryOrders();
+ const freight=!off&&p.mission?.recovery&&recoveryGuide();
+ if(freight){text=freight.title;hint=freight.hint}
  if(st?.kind==='boardStrike'&&!off)[text,hint]=strikeOrders();
  if(borderJob()&&(!off||st.borderReceipt))[text,hint]=borderOrders();
- if(arrestJob()&&(!off||st.arrestReceipt))[text,hint]=arrestOrders();
+ const custody=arrestJob()&&custodyGuide();
+ if(custody){text=custody.title;hint=custody.hint}
  if(st?.kind==='boardDisposal'&&!off)[text,hint]=disposalOrders();
  if(st?.kind==='boardWarrant'&&!off)[text,hint]=warrantOrders();
  if(st?.kind==='bounty'&&!off){
@@ -831,7 +833,11 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  }
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');
+ const shift=!p.mission&&nightShiftApproach();
  const control=escort?.control||
+  (shift&&text===shift.title&&shift.control)||
+  (freight&&text===freight.title&&freight.control)||
+  (custody&&text===custody.title&&custody.control)||
   (p.slot==='register'&&valeHelmControl(dispatch))||
   (!off&&p.mission?.index===1&&ashbyHelmControl())||
   (!off&&(st?.barrera||st?.convoyStop||st?.kind==='returnPatrol'||st?.captainMeeting||st?.kind==='cruiserRun')&&passageHelmControl())||

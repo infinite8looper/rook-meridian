@@ -205,21 +205,82 @@ function updateRecovery(dt){
   e.yaw=e.recoveryCase+.07*s.age;e.roll=.05*s.age;
  }
 }
-function recoveryOrders(){
- const s=p.mission.recovery,st=step();
- if(s.phase==='return'){
-  const berth=obj(),approach=berth&&dist(flight.pos,contactFix(berth))<3200;
-  const route=flight.localCourse;
-  const hint=berth&&flight.auto===berth.id&&flight.autoMode==='dock'?'Docking · sign for the freight at Dispatch':
-   approach?'Select the berth and request Dock · F3':route&&route.destination===berth?.id?
-    (route.nextLane?'Following trade lanes':'Closing on the berth')+' · request Dock on arrival':'Controls → Nav → Plot return course';
-  return [st.text,hint];
+// Orders, the pilot log and the touch control all consult the same live fix.
+// Rebuild the command on activation, including its phase and target. The
+// previous case can be aboard by the time the pilot lifts a finger.
+function recoveryGuide(){
+ const m=p.mission,s=m?.recovery,st=step();
+ if(!s||m.system!==p.system||!['freightRecovery','dock'].includes(st?.kind))return;
+ const job=m.def.steps[0],ship=recoveryGoods[job.variant].hull;
+ if(p.port){
+  if(atFreightDesk()){
+   const caller=recoveryLogs[job.variant]?.[0];
+   const call=caller&&!s.heardReply?'Call '+caller+' before signing to hear back, or ':'';
+   return {title:'Receiving · '+ship,hint:'Dispatch → '+call+(call?'sign':'Sign')+' delivery for '+num(m.def.reward)+' cr.'};
+  }
+  return {title:st.text,hint:'Launch to '+(s.phase==='return'?'return to '+DisplayNames.text(st.targetName):'resume the recovery')+'.'};
  }
- if(s.phase==='log')return [st.text,'Controls → Nav → Plot recovery course · scan within 520 m'];
- if(s.phase==='trail')return ['Follow the freighter’s last contact report.','Plot recovery course · '+displayDistance(dist(flight.pos,s.sites[1]))+' to the second fix'];
- if(s.phase==='intercept')return [s.identified?'Recover the cargo from Pilgrim Six.':'Identify the carrier or intercept it by force.',
-  s.identified?'After its shield drops or its escort goes down, hail the carrier within 900 m.':'Scan within 700 m to identify its hold.'];
- return [st.criticalId?'Recover '+recoveryItem(st)+'.':'Tractor the sealed freight · '+s.aboard.length+' / '+s.units,st.variant===1?'Emergency cooling · '+Math.ceil(180-s.age)+' s remaining':'Approach each moving case and use Tractor target or Tractor all.'];
+ const selected=target(),goal=obj();
+ const guide=(title,hint,key,label,e=goal)=>{
+  const active=key&&e&&mode==='flight'&&!transit&&!warp&&!flight.sequence&&!flight.dockingWait;
+  const control=active?{label,key,action:'recoveryhelm:'+s.phase+'/'+key+'/'+e.id}:null;
+  return {title,hint,control};
+ };
+ const course=e=>e&&flight.localCourse?.destination===e.id;
+ const closing=e=>e&&(flight.auto===e.id||course(e));
+ const routeHint=flight.localCourse?.nextLane?'Following trade lanes':'Closing on the mark';
+ if(s.phase==='return'){
+  const name=DisplayNames.text(st.targetName);
+  if(!goal)return guide(st.text,'Check the return berth on the chart.');
+  if(flight.auto===goal.id&&flight.autoMode==='dock')return guide(st.text,'Docking · sign for the freight at Dispatch');
+  if(!course(goal)&&dist(flight.pos,contactFix(goal))>=3200&&!closing(goal))
+   return guide(st.text,'Plot return course · sign at Dispatch','route','Plot return course');
+  if(course(goal)&&dist(flight.pos,contactFix(goal))>=3200)return guide(st.text,routeHint+' · request Dock on arrival');
+  if(selected!==goal)return guide(st.text,'Objective (N) → Dock (F3)','KeyN','Select return berth');
+  return guide(st.text,'Dock (F3) · sign at Dispatch','F3','Dock at '+name);
+ }
+ if(s.phase==='log'||s.phase==='trail'){
+  const log=s.phase==='log',title=log?st.text:'Follow the freighter’s last contact report.';
+  if(!goal)return guide(title,'Check the recovery mark on the chart.');
+  const distance=dist(flight.pos,goal.pos);
+  if(log&&distance<=520){
+   if(selected!==goal)return guide(title,'Objective (N) → Scan (O)','KeyN','Select '+ship);
+   return guide(title,'Read the freight register · Scan (O)','KeyO','Read freight log');
+  }
+  const hint=log?'Scan within 520 m':displayDistance(distance)+' to the second fix';
+  if(closing(goal))return guide(title,routeHint+' · '+hint);
+  return guide(title,'Plot recovery course · '+hint,'route','Plot recovery course');
+ }
+ if(s.phase==='intercept'){
+  const title=s.identified?'Recover the cargo from Pilgrim Six.':'Identify the carrier or intercept it by force.';
+  if(!goal||goal.recoveryRole!=='carrier')return guide(title,'Locate the carrier on Contacts.');
+  const range=dist(flight.pos,goal.pos),surrender=goal.shield<=0||s.ships.escort?.down;
+  if(s.identified&&!surrender){
+   const hint='Drop the carrier’s shield or stop its escort, then hail Pilgrim Six.';
+   if(!selected||selected!==goal&&!isHostile(selected))return guide(title,hint,'KeyN','Select Pilgrim Six');
+   return guide(title,hint,selected===goal&&!closing(goal)&&range>900?'F2':null,'Follow Pilgrim Six');
+  }
+  if(selected!==goal)return guide(title,'Objective (N) · Select the carrier','KeyN','Select Pilgrim Six');
+  if(!s.identified&&inInspectionRange(goal))return guide(title,'Scan (O) to match the seals.','KeyO','Scan the hold');
+  if(s.identified&&range<=900)return guide(title,'Hail (P) for a handover.','KeyP','Hail Pilgrim Six');
+  return guide(title,s.identified?'Close within 900 m to hail.':'Scan within 700 m to identify its hold.',
+   closing(goal)?null:'F2','Follow Pilgrim Six');
+ }
+ if(s.phase!=='pickup')return;
+ const title=st.criticalId?'Recover '+recoveryItem(st)+'.':'Tractor the sealed freight · '+s.aboard.length+' / '+s.units;
+ const time=st.variant===1?'Cooling · '+Math.max(0,Math.ceil(180-s.age))+' s · ':'';
+ const e=selected?.recoveryCase!==undefined?selected:goal;
+ if(e?.recoveryCase===undefined)return guide(title,time+'Find the remaining seals on Contacts.');
+ if(e.tractor)return guide(title,time+'Drawing seal '+(e.recoveryCase+1)+' aboard.');
+ if(!tractorRoom(e))return guide(title,time+'Hold full · make room for a sealed case.');
+ const seal='seal '+(e.recoveryCase+1);
+ if(e!==selected)return guide(title,time+'Objective (N) · select the next case','KeyN','Select '+seal);
+ if(inTractorRange(e))return guide(title,time+'Shift+B · tractor the selected case','KeyB','Tractor '+seal,e);
+ return guide(title,time+'Approach the case · '+displayDistance(dist(flight.pos,e.pos)),closing(e)?null:'F2','Go to '+seal,e);
+}
+function recoveryOrders(){
+ const guide=recoveryGuide();
+ return guide?[guide.title,guide.hint]:[step()?.text||'',''];
 }
 
 function atFreightDesk(){
@@ -232,6 +293,7 @@ function freightDeskBody(){
   '<p>'+esc(recoveryGoods[v].hull)+' · '+esc(recoveryItem(st))+'</p>'+
   [...s.aboard].sort((a,b)=>a-b).map(i=>'<div class="equiprow"><b>Seal '+(i+1)+'</b><span>'+ (v===1?'Cold chain intact':'Serial matched')+'</span></div>').join('')+
   '<p class="small">'+(s.surrendered?'Pilgrim Six surrendered the cargo.':'Cases recovered from the carrier wreckage.')+'</p>'+
+  (v===2&&!s.heardReply?'<p>Optional · Call Voss before signing to keep the pump-room line open.</p>':'')+
   (st.criticalId?'<p>'+esc(criticalFreight[st.criticalId][1])+'</p>':s.heardReply?'<p>'+esc(speaker)+' · “'+esc(recoveryReplies[v])+'”</p>':'')+
   '<div class="actions">'+(speaker?button('Call '+speaker,'recoveryhandoff:call'):'')+button('Sign delivery · '+num(m.def.reward)+' cr','recoveryhandoff:deliver','act primary')+'</div></article>';
 }

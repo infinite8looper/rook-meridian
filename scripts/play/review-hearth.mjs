@@ -9,9 +9,9 @@ function boothLenses(game,controls){
  const original=game.hearthBarParty;
  const shots={
   'Lamp and glass':[[-12.94,1.345,21.21],.176],
-  'Mug and hand':[[-14.23,.855,20.69],.135],
+  'Mug and hand':[[-14.23,.855,20.59],.135],
   'Rook':[[-13.80,1.185,20.65],.225],
-  'Kade':[[-13.82,1.173,19.94],.225],
+  'Kade':[[-13.82,1.173,19.80],.225],
   'Patrons and apron':[[-13.34,1.36,20.32],.245]
  };
  game.hearthBarParty=function(place,...args){
@@ -47,17 +47,17 @@ header,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 header{justify-content:space-between}
 h1{margin:0;font-size:24px}
 h2{margin:12px 0 6px;color:#eec692;font:600 13px/1.5 monospace;letter-spacing:.09em}
-main{display:grid;grid-template-columns:3fr 2fr;gap:1.5vw}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw}
 section{min-width:0}
 iframe,svg{display:block;width:100%;border:1px solid #334856;background:#060c11}
-iframe{aspect-ratio:16/10;min-height:390px}
-svg{height:auto;aspect-ratio:16/10;overflow:hidden}
+iframe{aspect-ratio:1672/941}
+svg{height:auto;aspect-ratio:1672/941;overflow:hidden}
 button,a{padding:8px 12px;background:#152b36;color:#beeee8;border:1px solid #3c5c68;border-radius:5px;font:600 14px/1.4 system-ui}
 button{cursor:pointer}
 button[aria-pressed=true],button:hover,a:hover{border-color:#eab477;color:#ffcf8c}
 nav{margin-top:12px}
 p{max-width:75ch;margin:.8em 0}
-@media(max-width:1120px){main{grid-template-columns:1fr}svg{max-height:62vh}iframe{min-height:min(390px,65vw)}}
+@media(max-width:1120px){main{grid-template-columns:1fr}svg{max-height:62vh}}
 </style>
 <header><h1>Hearth · Arrivals bar</h1><nav aria-label="Start over">
 <a href="?start=nightdesk">From the entrance</a><a href="?start=askkade">At the booth</a>

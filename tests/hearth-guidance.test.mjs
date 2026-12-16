@@ -677,6 +677,41 @@ test('Kade rests her upper fingers on her other hand through the lean',()=>{
  assert.ok(measures.every(gap=>gap>=0&&gap<=3),JSON.stringify(measures));
 });
 
+
+test('The settled Hearth camera keeps both faces and the cup registered to the painting',()=>{
+ const run=open(new Map());
+ const report=run(`(()=>{
+   renderer.canvas={width:1672,height:941};
+   const {camera,cast}=hearthBarParty('booth',4,'','',0);
+   const [right,up,axis]=camera.basis,f=470.5/Math.tan(camera.fov/2);
+   function pixel(pt){
+     const delta=V.sub(pt,camera.eye),k=f/V.dot(delta,axis);
+     return [Math.round(836+k*V.dot(delta,right)),Math.round(470.5-k*V.dot(delta,up))];
+   }
+   const cup=hearthBoothCups[0],marks={mug:pixel([cup.x,.85,cup.z])};
+   for(const actor of cast.filter(a=>a.boothPortrait)){
+     renderer.mesh=(key,build,pos,scale,basis)=>{
+       if(!key.startsWith('arrival head '))return;
+       const head=build(),project=q=>pixel(mountToWorld(q,pos,basis,scale));
+       marks[actor.role]=project([0,.115,.123]);
+       let top=Infinity;
+       for(let i=0;i<head.e.length;i++)if(head.e[i]===-10){
+         top=Math.min(top,project(head.p.slice(3*i,3*i+3))[1]);
+       }
+       marks[actor.role+'Crown']=top;
+     };
+     arrivalActor(actor,4);
+   }
+   return marks;
+ })()`);
+ // Painted centres in hearth-bar.webp. Bounds stop a camera or pose
+ // regression. A matching anchor says nothing about skin or expression.
+ for(const [id,x,y] of [['rook',619,327],['kade',1191,367],['mug',630,699]]){
+   assert.ok(Math.hypot(report[id][0]-x,report[id][1]-y)<55,JSON.stringify(report));
+ }
+ assert.ok(Math.abs(report.rookCrown-115)<24&&Math.abs(report.kadeCrown-132)<24,JSON.stringify(report));
+});
+
 test('the aisle camera holds both pilots, the mug and the rear lamp as Rook sits and keeps his eyeline on the cut',()=>{
  const run=open(new Map());
  run(`function boothFrame(t,speaker){
@@ -689,7 +724,7 @@ test('the aisle camera holds both pilots, the mug and the rear lamp as Rook sits
    renderer.mesh=(key,build,pos,scale,basis)=>{
      if(!key.startsWith('arrival head '))return;
      const nose=mountToWorld([0,.13,.11],pos,basis,scale);
-     heads[key.slice(13)]={nose:project(nose),crown:project(mountToWorld([0,.267,0],pos,basis,scale)),
+     heads[key.slice(13).split(' ')[0]]={nose:project(nose),crown:project(mountToWorld([0,.267,0],pos,basis,scale)),
        facing:V.dot(right,basis[2])};
    };
    for(const who of cast.filter(a=>a.role==='rook'||a.role==='kade'))arrivalActor(who,t);

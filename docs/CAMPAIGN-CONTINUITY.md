@@ -244,6 +244,20 @@ In the paid pilot simulation the mark appeared at 47 s, the quiet hold began at 
 
 **Checks.** A simulated flight following the Wick departure reached Greyhaven, docked and opened the shop. Before the fix the Concourse log continued to tell the player to land. The regression follows the rack through signing and the end of the chapter. A separate pilot receives two simulated payments of 7,500 and 8,500 credits. Verify the remaining amount on reload and compare a postponed invitation at the Wager. Check the actual earning pace and make sure the repeatable local jobs fit the urgency of the search.
 
+## Cobalt Crossing · the optional night shift
+
+[Try the optional chain](http://127.0.0.1:8942/carrier-843/review-night.html?start=nightport) after returning to Greyhaven. The station invitation follows the selected chart target. It yields when the pilot chooses another destination. It never signs a contract for the player.
+
+| Moment | What the pilot knows | Check in play |
+| --- | --- | --- |
+| Low Water | The bearings for Voss’s pump were on a freighter which stopped reporting. | Plot the two fixes, read the freight log and match the carrier’s hold. Orders should allow a handover after the carrier yields. |
+| Three seals | All three cases belong at the issuing station. | Select any case first. Reload during a tractor pull and on the return lane. Calling Voss **before** signing keeps the line open. Signing directly still pays. |
+| The recording | The pump is running. Voss recognizes his old pay number on a sheet the company still uses. | Patch the line through at Dispatch and file the recording. Read the clerk’s offer. The original document is optional. |
+| Bring them back | A living passenger can testify. Custody and the signed sheet have different requirements. | Follow the lead to Ironmere. Use the flight record, respond during surrender, recover the capsule and return. The receiving desk lets the pilot decide who keeps the sheet. |
+| The drawer | The clerk finds twelve tokens with the court copy. Giving it to the company changes the witness note. | Compare the two station notebook entries. Both live handovers pay 8,150 cr. The independent earnings interval continues. |
+
+The same paid pilot finished both contracts with flight inputs, including three seals and the optional sheet. Branch the save at the receiving desk to compare both outcomes. Cash after either is 73,810 cr. Net worth is 83,342 cr, leaving 6,076 cr for rank 11.
+
 ## The Wager and the road to Bellwether
 
 | Moment | What Rook knows | What to check |

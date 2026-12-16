@@ -463,6 +463,27 @@ function nightShiftLead(){
  if(p.shiftDelivered||!waitingForHollis())return '';
  return 'bearings';
 }
+// The note is an invitation, not an accepted contract. Follow it only while
+// the pilot has picked the station itself. A different selection, assignment
+// or plotted route keeps its own Orders and controls.
+function nightShiftApproach(){
+ if(p?.chapter!==5||p.mission||routeEnd||!waitingForHollis())return;
+ const selected=p.port?p.launchTarget:target()?.name;
+ if(selected!==pumpPort||p.port===pumpPort)return;
+ const lead=nightShiftLead();
+ if(!lead)return;
+ const desk=lead==='bearings'?'Lost consignment':lead==='recording'?'Outer pump':'Bring them back';
+ const title='Night shift · '+DisplayNames.text(pumpPort);
+ if(p.port)return {title,hint:'Launch, then dock for Dispatch → '+desk+'.'};
+ const station=target();
+ if(station.kind!=='station'||flight.localCourse||transit||warp||flight.sequence||flight.dockingWait||
+    flight.autoMode==='formation'||flight.auto&&flight.auto!==station.id)return;
+ if(!dockingAllowed(station))return {title,hint:'Docking refused. Check your standing with the station.'};
+ if(flight.autoMode==='dock'&&flight.auto===station.id)return {title,hint:'Docking · Dispatch → '+desk};
+ const name=DisplayNames.text(pumpPort);
+ return {title,hint:'Dock (F3) · Dispatch → '+desk,
+  control:mode==='flight'?{label:'Dock at '+name,action:'shiftberth:'+station.id+'/'+lead}:null};
+}
 function nightShiftPosting(job,lead){
  const kind=lead==='bearings'?'freightRecovery':lead==='payroll'?'boardPrisoner':null;
  return kind&&job.steps[0].kind===kind&&job.steps[0].variant===2;

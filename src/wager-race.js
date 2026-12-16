@@ -109,6 +109,8 @@ function wagerRoom(){return atWager()&&step()?.wagerRoom}
 function canMeetHollis(){return atWager()&&!p.mission&&!waitingForHollis()}
 function wagerIntervalOrders(){
  if(p?.slot!=='classic'||p.chapter!==5||p.mission||!p.senetSheltered)return null;
+ const shift=nightShiftApproach();
+ if(shift)return [shift.title,shift.hint];
  const work=currentStoryWork();
  if(!work?.earned){
   const left=(work?.target??rankThresholds[10])-pilotWorth();

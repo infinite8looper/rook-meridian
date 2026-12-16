@@ -248,6 +248,85 @@ function arrestOrders(){
  if(st.variant===0&&s.offered)return ['Hail '+st.pilot+' to accept surrender.','Approach within 700 m · keep the capsule intact'];
  return ['Intercept '+st.pilot+' and recover the pilot alive.','Stop the tug and tractor the pilot.'];
 }
+function custodyPrep(job){
+ const st=job.steps[0];
+ if(st.kind!=='boardPrisoner'||st.variant!==2)return '';
+ const ready=U.secondaries[p.secondary]?.kind==='disruptor'&&p.missiles>0;
+ const note=ready?'Your cruise disruptor is loaded. Hail the courier while the drive is down.':
+  'For the signed sheet, fit a cruise disruptor and load its rounds before accepting. Check Equipment → Launchers and Ammunition.';
+ return '<p><b>Optional · Original payroll</b><br>'+note+' Returning the pilot alive still pays without the document.</p>';
+}
+function custodyGuide(){
+ const st=arrestJob();
+ if(!st)return;
+ const m=p.mission,s=m.arrest,goal=obj(),selected=target();
+ const [title,hint]=arrestOrders();
+ const give=(text,detail,key,label,e=goal)=>{
+  const control=key&&e&&mode==='flight'&&!transit&&!warp&&!flight.sequence&&!flight.dockingWait?
+   {key,label,action:'custodyhelm:'+(s?.phase||'outbound')+'/'+key+'/'+e.id}:null;
+  return {title:text,hint:detail,control};
+ };
+ if(p.port){
+  if(arrestDeskReady())return give(title,s.paySheet?'Dispatch → Choose who gets the original sheet.':'Dispatch → Sign the live custody transfer.');
+  return give(title,'Launch to resume the custody flight.');
+ }
+ if(!goal)return give(title,hint);
+ const distance=dist(flight.pos,goal.pos),tracking=flight.auto===goal.id;
+ const course=flight.localCourse?.destination===goal.id;
+ const select=()=>give(title,'Objective (N) · '+DisplayNames.text(goal.name),'KeyN','Select objective');
+ if(p.system!==m.system||s?.phase==='aboard'){
+  const crossing=p.system!==m.system;
+  const name=DisplayNames.text(crossing?goal.destination||m.system:st.issuer);
+  const route=crossing?'Cross to '+name:'Dock at '+name;
+  const reason=crossing&&s?.phase!=='aboard'?st.clue+' · '+st.pilot:title;
+  if(tracking&&flight.autoMode==='dock'||flight.dockingWait||flight.sequence?.kind==='dock')
+   return give(reason,crossing?'Crossing to '+name+' · '+displayDistance(distance):'Docking · '+name);
+  if(!crossing&&hasFixedBerth(goal)&&dist(flight.pos,contactFix(goal))>3200){
+   if(course||tracking)return give(reason,'Approaching the receiving berth.');
+   return give(reason,'Plot custody course · return to '+name,'route','Plot custody course');
+  }
+  if(!goal.destination&&crossing)return give(reason,'Follow the marked route to '+DisplayNames.text(m.system)+'.');
+  if(selected!==goal)return give(reason,'Objective (N) → '+route,'KeyN','Select objective');
+  return give(reason,route+' (F3)','F3',route);
+ }
+ if(!s)return give(title,hint);
+ if(s.phase==='lead'||s.phase==='travel'){
+  const watch=goal.arrestRole==='watch';
+  if(s.phase==='lead'&&distance<=700+goal.r){
+   if(selected!==goal)return select();
+   return watch?give(title,'Hail (P) for the last known position.','KeyP','Hear watch officer'):
+    give(title,'Scan (O) to read the flight record.','KeyO','Read flight record');
+  }
+  if(course||tracking){
+   const progress=course&&flight.localCourse.nextLane?'Following trade lanes':displayDistance(distance)+' to the mark';
+   return give(title,progress+(s.phase==='lead'?' · '+(watch?'hail':'scan')+' within 700 m':''));
+  }
+  return give(title,hint,'route','Plot custody course');
+ }
+ if(s.phase==='pod'){
+  if(!goal.arrestPod||goal.tractor)return give(title,hint);
+  if(selected!==goal)return give(title,hint,'KeyN','Select capsule');
+  if(inTractorRange(goal))return give(title,hint,'KeyB','Tractor capsule');
+  return give(title,hint,tracking?null:'F2','Go to capsule');
+ }
+ if(s.phase!=='contact'||goal.arrestRole!=='subject')return give(title,hint);
+ if(st.variant===1&&s.contact){
+  if(selected!==goal)return give(title,hint,'KeyN','Select transport');
+  if(!tracking&&pilotControlState('wing',goal,currentManeuver()).available)
+   return give(title,hint,'F4','Match transport');
+  return give(title,hint);
+ }
+ const hail=st.variant===1||s.offered||platformHailReady()||st.variant===2&&goal.cruiseDisabled>0;
+ if(hail){
+  if(selected!==goal)return give(title,hint,'KeyN','Select '+st.pilot);
+  if(distance<=700+goal.r)return give(title,hint,'KeyP',st.variant===1?'Open transfer channel':
+   platformHailReady()?'Send receipt':'Accept surrender');
+ }
+ if(selected&&selected!==goal&&isHostile(selected))return give(title,hint);
+ if(selected!==goal)return give(title,hint,'KeyN','Select '+st.pilot);
+ if(!tracking&&!flight.localCourse&&distance>700+goal.r)return give(title,hint,'F2',st.variant===1?'Follow transport':'Follow '+st.pilot);
+ return give(title,hint);
+}
 function arrestDeskReady(){return !!step()?.arrestReceipt&&!p.mission.def?.terminal&&p.mission.prisoner&&p.port===step().targetName&&p.system===step().system}
 function arrestRegister(){
  const st=arrestJob(),s=p.mission?.arrest;if(!st)return '';

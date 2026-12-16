@@ -153,14 +153,16 @@ function arrivalActor(actor,t){
   aim.gazeYaw=clamp(blend(start.gazeYaw+offset,aim.gazeYaw,actor.eyeTravel),-neckLimit-.42,neckLimit+.42);
   aim.gazePitch=blend(start.gazePitch,aim.gazePitch,actor.eyeTravel);
  }
- const head=V.basis(torsoYaw+aim.headYaw,aim.headPitch,.01*weight+(actor.headTilt||0));
- const eyeYaw=clamp(aim.gazeYaw-aim.headYaw,-.42,.42),eyePitch=clamp(aim.gazePitch-aim.headPitch,-.20,.20);
+ const nod=actor.boothPortrait?(role==='rook'?-.090*seated:.015):0;
+ const head=V.basis(torsoYaw+aim.headYaw,aim.headPitch+nod,.01*weight+(actor.headTilt||0));
+ const eyeYaw=clamp(aim.gazeYaw-aim.headYaw,-.42,.42),eyePitch=clamp(aim.gazePitch-aim.headPitch-nod,-.20,.20);
  // Senet's portrait has a wide rectangular eye island. Scale the texture
  // excursion so the dark iris reaches her scene partner before the head.
  const eyes=actor.eyeLead?[eyeYaw*(fieldworker?1.15:1),eyePitch]:null;
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
  const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker||role==='bartender'?.003:.018)):neck;
- r.mesh('arrival head '+role,()=>Landmarks.deckHead(role),world(headOrigin),scale*(fit?.head??(role==='daughter'?1.16:1)),worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:actor.performance,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
+ const portraitScale=actor.boothPortrait?(role==='rook'?.999:1.026):fit?.head??(role==='daughter'?1.16:1);
+ r.mesh('arrival head '+role+(actor.boothPortrait?' booth':''),()=>actor.boothPortrait?Landmarks.boothHead(role):Landmarks.deckHead(role),world(headOrigin),scale*portraitScale,worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:actor.performance,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
  const trouserTile=['senet','mair','van-esch','doctor','lookout'].includes(role)?0:1;
  const workHips=fit?.chest??1;
  if(fit)r.mesh('arrival trouser seat '+role,()=>Landmarks.crewTrousers('pelvis',1,trouserTile),
@@ -183,8 +185,8 @@ function arrivalActor(actor,t){
    }
    if(tailored&&(jacket||part==='forearm')){
      const rolled=!jacket&&actor.barCollar&&role==='rook'&&side===1;
-     const key='arrival '+part+' '+role+side+(rolled?' rolled':'');
-     const sleeve=rolled?Landmarks.admissionsSleeve():Landmarks.hearthSleeve(part,role,side);
+     const key='arrival '+part+' '+role+side+(rolled?' rolled':actor.boothPortrait?' booth':'');
+     const sleeve=rolled?Landmarks.admissionsSleeve():actor.boothPortrait?Landmarks.boothSleeve(part,role,side):Landmarks.hearthSleeve(part,role,side);
      r.mesh(key,sleeve,world(at),scale,worldAxes(basis),material,'#ffffff',fieldworker&&jacket?'art/senet-sleeve-twill.webp':clothes);
      if(sleeve.wrist)r.mesh(key+' wrist',sleeve.wrist,world(at),scale,worldAxes(basis),rolled?material:24,'#ffffff',portrait);
      if(sleeve.elbow)r.mesh(key+' elbow',sleeve.elbow,world(at),scale,worldAxes(basis),24,'#ffffff',clothes);
