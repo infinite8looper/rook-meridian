@@ -158,7 +158,7 @@ function assignmentText(){
   if(brief)return brief;
  }
  if(st&&p.slot==='classic'&&p.mission.source==='story'&&p.mission.index===5&&p.mission.system===p.system){
-  const brief=wagerBrief(st);
+  const brief=wagerBrief(st)||bellBrief(st);
   if(brief)return brief;
  }
  if(st?.briefing==='ashby')return ashbyBrief();
@@ -751,6 +751,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='clock'){clockAction(k);return}
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
+ if(a==='minehelm'){bellMineHelm(k);return}
  if(a==='wagerhelm'){wagerHelm(k);return}
  if(a==='wardhelm'){wardHelm(k);return}
  if(a==='quillhelm'){quillHelm(k);return}

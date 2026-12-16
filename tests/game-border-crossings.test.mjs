@@ -859,7 +859,7 @@ test('Hollis holds the other berth through refusal, independent flight and a rep
  spawnLocal();stationPage('bar');
  while(cue()!=='offer')wagerRoomAction(cue()==='door'?'watch':'next');
  `);
- assert.ok(run("ui.innerHTML.includes('Unknown')&&ui.innerHTML.includes('bring him back to Greyhaven')&&!accepted()"));
+ assert.ok(run("ui.innerHTML.includes('22 gates in order')&&ui.innerHTML.includes('tell you where Quill is')&&ui.innerHTML.includes('bring him back to Greyhaven')&&!accepted()"));
  run("wagerRoomAction('later');startPilot('classic')");
  assert.ok(run("lastPortTab==='wager'&&cue()==='decline'&&!accepted()"));
  run("wagerRoomAction('next');wagerRoomAction('next');startPilot('classic')");

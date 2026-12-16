@@ -5,7 +5,7 @@ import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {game,portableFormat} from './seed-chapter.mjs';
-import {wagerVisit,rehearseWager} from './wager-pilot.mjs';
+import {wagerVisit,rehearseWager,rehearseMine} from './wager-pilot.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
 const site=process.argv[2];
@@ -283,6 +283,14 @@ try{
   orechart:['Wager · The ore chart','Read the four fixes. Change approach, copy the chart and compare the notebook with your next orders.', "wagerRoom()==='winner'&&assignmentText().includes('surveyed approach')"]
  };
  await rehearseWager(wager,id=>capture(wager,id,...stops[id]));
+ const mineStops={
+  oredeparture:['Wager · The copied chart','Compare the route in the log to the notebook. Launch and use Go To.', "p.notebook[hollisChartKey].oreChart.length===4&&assignmentText().includes('surveyed approach')"],
+  minehail:['Bellwether · The distress call','Listen to the watch, examiner and Pike before acting. Check the log during each call.', "bellState().phase==='challenge'&&assignmentText().includes('Docking is on hold')"],
+  minelock:['Bellwether · Pressure lock','The defenders have prevailed in this rehearsal. Request docking and listen to Quill’s first question.', "step().bellRoom==='mine'&&!p.port&&assignmentText().includes('Dock (F3)')"],
+  quillproof:['Bellwether · Proof for Quill','How can Rook prove he knows Senet? Visit the weighhouse and return before answering.', "bellRoom()==='mine'&&assignmentText().includes('field print')"],
+  longmeasure:['Bellwether · The Long Measure','Check what Quill needs to bring home, then launch. Look for his transport by the ore loader.', "p.quillAgreed&&assignmentText().includes('ore loader')"]
+ };
+ await rehearseMine(wager,id=>capture(wager,id,...mineStops[id]));
  await reviewStarts(site,starts);
  console.log('Verified '+starts.length+' temporary pilots in '+join(site,'review-starts.html'));
 }finally{

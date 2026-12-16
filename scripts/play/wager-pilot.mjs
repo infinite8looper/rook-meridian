@@ -56,3 +56,22 @@ export async function rehearseWager(run,visit){
  run("reach('fix')");
  await visit('orechart');
 }
+
+// The guide and autopilot fly to the mine. Supply only the defense outcome
+// after the radio releases the encounter, then fly the normal docking path.
+export async function rehearseMine(run,visit){
+ run("reach(null);resume()");
+ await visit('oredeparture');
+ run("doAction('launch');finishApproach();tapHelm();advanceUntil(()=>bellState().phase==='challenge',60)");
+ await visit('minehail');
+ run("advanceUntil(()=>bellState().weaponsFree,70)");
+ if(!run('bellState().weaponsFree'))throw Error('Bellwether defense did not start');
+ run("for(const e of bellFoes())hurt(e,1e6);advanceUntil(()=>!bellLeg(),6)");
+ await visit('minelock');
+ run("tapHelm();tapHelm();advanceUntil(()=>false,120);if(mode==='approach')finishApproach()");
+ if(!run("bellRoom()==='mine'"))throw Error('Bellwether landing did not reach Quill');
+ run("for(let i=0;i<5;i++)doAction('bell:next')");
+ await visit('quillproof');
+ run("doAction('bell:print');resume();for(let i=0;i<12&&bellRoom();i++)doAction('bell:next')");
+ await visit('longmeasure');
+}

@@ -729,6 +729,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='witness'&&off&&p.system==='New York')hint='Copper Reach rendezvous · Objective (N) → Dock (F3) at the Sunward gate';
  if(['returnPatrol','cruiserRun'].includes(st?.kind)&&!off)[text,hint]=returnOrders();
  if(st?.bellFlight&&!off)[text,hint]=bellOrders();
+ if(st?.bellRoom==='mine'&&!off)[text,hint]=bellLandingOrders();
  if(st?.kind==='boardTrial'&&!off&&p.mission.trial)[text,hint]=trialOrders(p.mission.trial);
  if(st?.kind==='wagerRace'&&!off)[text,hint]=wagerOrders();
  const quill=!off&&quillFlightGuide();
@@ -773,6 +774,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const helm=$('#pump-helm');
  const control=escort?.control||
   (!off&&st?.kind==='wagerRace'&&wagerControl())||
+  (!off&&(st?.bellFlight==='station'||st?.bellRoom==='mine')&&bellMineControl(st))||
   (!off&&text===st?.text&&wardControl(st))||
   (quill&&text===quill.title&&quill.control)||
   (pump&&text===pump.title&&pumpControl(pump));

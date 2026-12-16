@@ -209,7 +209,8 @@ function showBellRoom(reframe=false){
  if(key==='stop')buttons=act('Describe the field print','print',true)+(carriesKezTicket()?button('Examine the half-ticket','ticket:open','act')+act('Show the lift receipt','receipt'):'');
  if(room==='mine')buttons+=button('Visit the weighhouse','dock:bellWindow-hoist','act');
  ui.className='hearth-meeting'+(ticket||proof||brake?' golden-inspection':'');
- ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+ const note=room==='mine'&&['question','answer','stop','sure'].includes(key)&&!ticket?bellBrief(step()):'';
+ ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">'+(room==='mine'?'Bellwether Mine':'Greyhaven')+'</span><h1>'+(room==='mine'?'The loading apron':atDoor?'A customer at the door':'Tobin’s equipment shop')+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+
   (proof?modelViewerControls('Haven  ·  Lift 04'):'')+
   (brake?bellBrakeViewer(review):ticket?ticketViewer(true):'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p>'+
    (proof?'<small>Lift 04 · Stamped 31 April. April has thirty days.</small>':'')+bellLossCaption(key)+'<div class="actions">'+buttons+'</div></section>');
@@ -1111,12 +1112,64 @@ function updateSurveyedMine(s,from){
   }
  }
 }
+function bellBrief(st){
+ const m=p.mission;
+ if(st.bellFlight){
+  if(!p.port){
+   const guide=greyhavenEscortGuide();
+   return guide?[guide.title,guide.hint].join(' '):bellOrders().join(' ');
+  }
+  if(st.bellFlight==='convoy'&&p.port==='Bellwether Mine')return 'Quill needs his instruments to read Senet’s panels. Launch and meet his transport, the Long Measure, at the ore loader.';
+  return;
+ }
+ if(st.bellRoom!=='mine')return;
+ if(!p.port)return bellLandingOrders().join(' ');
+ if(!bellRoom())return 'Launch and dock at Bellwether Mine to find Quill.';
+ if(lastPortTab?.startsWith('bellWindow-'))return 'Choose Return to Quill to continue on the loading apron.';
+ if(lastPortTab!=='bell')return 'Concourse → Meet the mine crew. Ask for Rowan Quill.';
+ const key=bellLines('mine')[m.bellLine||0];
+ if(key==='stop'){
+  if(m.ticketSide&&m.brakeSide)return 'Compare the dates on both papers. Show Quill both papers or go back to the ticket.';
+  if(m.ticketSide)return 'Turn the ticket over. '+(p.lastCar?.matched?'Compare the brake log or put the ticket away.':'Put the ticket away to choose what to show Quill.');
+  return 'Quill needs proof you know Senet. Describe her field print'+(carriesKezTicket()?' or show the lift receipt.':'.');
+ }
+ if(key==='thumbprint')return 'Read the brake log, then choose Return to Quill.';
+ if(key==='sure')return 'Quill will fly his own transport. Return to the landing deck and Launch to escort him to Greyhaven.';
+ if(['receipt','print','ask','safe','agree'].includes(key))return 'Senet has the panels at Tobin’s shop. Find out what Quill needs to come to Greyhaven.';
+ if(key==='challenge'||key==='stayed')return 'Quill thinks Rook is another examiner. He needs more than Senet’s name.';
+ return 'Senet sent Rook to bring Quill home. Hollis supplied the route to Bellwether.';
+}
+function bellLandingOrders(){
+ const docking=flight.autoMode==='dock'&&getE(flight.auto)?.bellStation;
+ return ['Meet Quill on the loading apron.',docking?'Docking at Bellwether Mine.':'Objective (N) → Dock (F3) at Bellwether Mine'];
+}
+function bellMineControl(st){
+ if(mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||p.system!==p.mission?.system)return;
+ const dock=st?.bellRoom==='mine';
+ if(!dock&&(st?.bellFlight!=='station'||!['start','lamp','approach'].includes(bellState().phase)))return;
+ const e=obj();
+ if(!e||e.dead||(dock?!e.bellStation:!bellApproachFix(e))||flight.auto===e.id&&flight.autoMode===(dock?'dock':'goto'))return;
+ const select=target()!==e,key=select?'KeyN':dock?'F3':'F2';
+ return {label:select?'Select '+DisplayNames.text(e.name):dock?'Dock at Bellwether':'Go to '+DisplayNames.text(e.name),action:'minehelm:'+key+'/'+e.id};
+}
+function bellMineHelm(key){
+ if(bellMineControl(step())?.action==='minehelm:'+key)keyFlight(key.split('/')[0],{});
+}
 function bellOrders(){
  const s=bellState(),q=bellShip('quill');
  if(s.standoff)return ['Cover the pressure doors.','Hold for the examiner’s order or engage first.'];
  if(s.leg==='station'&&s.clearTime!=null)return ['Hold for Bellwether docking clearance.','The pressure lock is cycling.'];
- if(s.leg==='station'&&innerOreCourse()&&s.phase==='start')return ['Fly to the old ore lane survey fix.','Bellwether also monitors direct approaches.'];
- if(s.leg==='station')return [({start:'Fly the unpowered ore lane · ring '+(s.section+1)+' of 5.',lamp:'Find the light in the minefield.',approach:'Fly to Bellwether Mine.',challenge:'Listen to the gunboat’s demand.',battle:'Defend the mine’s pressure doors.'})[s.phase],s.phase==='battle'?bellFoes().length+' hostile contacts · station hull '+Math.ceil((bellPort()?.health||0)/18)+'%':'Keep the channel lights in sight.'];
+ if(s.leg==='station'){
+  if(s.phase==='battle')return ['Defend the mine’s pressure doors.',bellFoes().length+' hostile contacts · station hull '+Math.ceil((bellPort()?.health||0)/18)+'%'];
+  if(s.phase==='challenge'){
+   const title=s.onAir==='refuseBoarding'?'Listen to Pike’s reply.':s.onAir==='demand'||!p.bellSurvey?'Listen to the gunboat’s demand.':'Listen for Bellwether’s distress call.';
+   return [title,'Stay near the pressure doors. Docking is on hold.'];
+  }
+  const goal=bellObjective(),guided=goal&&flight.auto===goal.id&&flight.autoMode==='goto';
+  const title=s.phase==='lamp'?'Follow the channel light past the mines.':s.phase==='approach'?'Approach Bellwether’s pressure doors.':
+   innerOreCourse()?'Follow Hollis’s survey fix to Quill.':'Fly the unpowered ore lane · ring '+(s.section+1)+' of 5.';
+  return [title,guided?'Autopilot · '+goal.name:'Objective (N) → Go To (F2)'];
+ }
  if(s.separated&&q)return ['Return to the Long Measure.','Quill’s range '+num(dist(flight.pos,q.pos))+' m'];
  if(s.surveyConvoy&&s.phase==='ambush'&&!bellFoes().length)return ['Regroup with the Long Measure.','Listen for the convoy’s departure order.'];
  if(s.surveyConvoy&&s.phase==='start')return ['Meet Quill at the ore loader.',s.rendezvousAnswered||s.completedCall==='rendezvous'?'Bring your ship within 500 m of the Long Measure.':'Listen for the Long Measure on the convoy channel.'];

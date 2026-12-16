@@ -287,7 +287,7 @@ function showWagerRoom(){
  if(key==='door')buttons=act('Offer the fare','fare',true)+act('Ask about the watch','watch');
  if(key==='offer')buttons=act('Take the wager','sign',true)+act('Leave the table','later');
  if(room!=='winner'&&!atBar&&key!=='offer')buttons+=button('Look out at the course','dock:wagerWindow-grid','act');
- const terms=key==='offer'?'<h2>Hollis’s wager</h2><dl><dt>Stakes</dt><dd>Beat Hollis and he’ll tell you where Quill is, in person.</dd><dt>Rules</dt><dd>One lap, 22 gates in order. No firing or ship contact.</dd><dt>After the race</dt><dd>Meet Hollis on the Wager’s landing deck.</dd></dl>':'';
+ const terms=key==='offer'?'<h2>Hollis’s wager</h2><dl><dt>Stakes</dt><dd>Beat Hollis and he’ll tell you where Quill is, in person.</dd><dt>Rules</dt><dd>One lap, 22 gates in order. No firing or ship contact.</dd><dt>After a win</dt><dd>Meet Hollis on the Wager’s landing deck. Senet still needs you to find Quill and bring him back to Greyhaven.</dd></dl>':'';
  ui.className=terms?'hearth-meeting apron-offer wager-terms':'hearth-meeting';ui.innerHTML='<header class="hearth-top hearth-brief"><div><span class="eyebrow">Battleship Wager · Greenwater</span><h1>'+ (room==='winner'?'Wager landing deck':atBar?'The lounge bar':'Observation deck')+'</h1>'+(terms?'':'<p>'+esc(wagerBrief(step()))+'</p>')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span>'+terms+'<p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
