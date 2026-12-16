@@ -101,6 +101,22 @@ def cup_pose(vertices, chains):
     palm[:,2]*=.97
     weights=np.vstack([*weights,.00001+1.1*(1-t)**2])
     result=np.einsum("ij,ijk->jk",weights/weights.sum(axis=0),np.stack([*poses,palm]))
+    # The fingers close against one another on the exposed side of
+    # the strap. Broaden the soft pads about each proximal joint.
+    # Taper to zero inside the loop and at the thumb and wrist.
+    height=.030-result[:,0]
+    depth=.024+result[:,1]
+    rise=np.clip(np.minimum(height-.023,.111-height)/.011,0,1)
+    front=np.clip((depth-.014)/.015,0,1)
+    across=np.clip((result[:,2]-.042)/.043,0,1)
+    joints=np.array([.023,.035,.0445,.054,.0645,.075,.087,.099,.111])
+    phase=np.interp(height,joints,np.arange(len(joints)))
+    result[:,0]+=.0026*np.sin(phase*np.pi)*front*rise*across
+    # Spread the heel against the table and ease the hard hollow
+    # beneath the little finger without shifting the wrist joint.
+    pad=np.clip((.050-height)/.027,0,1)*np.exp(-((result[:,2]-.048)/.026)**2)
+    result[:,0]+=np.minimum(np.maximum(height-.0006,0)*.76,.007)*pad
+    result[:,1]+=.003*pad
     return result
 
 

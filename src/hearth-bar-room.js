@@ -28,6 +28,9 @@ const hearthNightStock=[
  [21.006,.273,.037,2],[21.092,.308,.038,0],[21.181,.302,.036,1]
 ];
 const hearthRackTop=1.085;
+// The slot beside the riser is empty. The feet sit across the brass
+// rails and the bowls clear the seals of the tallest bottles below.
+const hearthStemware=[20.683,20.777,20.963,21.058,21.154];
 const hearthWindowLight={x:-13.057,y:hearthRackTop,z:20.245,glassZ:20.359};
 
 // Build the shelf and its contact map from the same placements.
@@ -357,7 +360,7 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
        rod([at,.001,z],[at,.029,z],.041,iron,20);
        if(dx<0)rod([at,.458,z],[-13.24,.458,z],.014,brass);
      }
-     for(const h of [1.165,1.297])rod([x-.075,h,z],[x+.075,h,z],.005,brass,8);
+     for(const h of [1.119,1.275])rod([x-.075,h,z],[x+.075,h,z],.005,brass,8);
    }
    for(const height of [y,1.623]){
      board([x,height-.018,mid],[.195,.036,.698]);
@@ -371,10 +374,26 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
    rod([x-.075,1.547,20.615],[x-.075,1.547,21.253],.004,brass);
    for(const sign of [-1,1]){
      const u=x+.075*sign;
-     for(const h of [1.165,1.297]){
+     for(const h of [1.119,1.275]){
        rod([u,h,20.615],[u,h,21.253],.005,brass);
        for(const z of [20.615,21.253])rod([u,h-.009,z],[u,h+.009,z],.016,iron);
      }
+   }
+   // Rounded feet, stem collars, cut bowls and a fire-polished edge.
+   for(const dir of [-1,1]){
+     const u=x+dir*.017;
+     rod([u,1.532,20.635],[u,1.532,21.233],.003,brass);
+     for(const z of [20.641,21.227]){
+       rod([u,1.532,z],[u,1.591,z],.003,brass);
+       rod([u,1.580,z],[u,1.591,z],.008,iron);
+     }
+   }
+   for(const z of hearthStemware){
+     profile(x,z,[[1.437,.027],[1.439,.028],[1.444,.028],[1.456,.031],[1.465,.031],
+       [1.474,.028],[1.481,.022],[1.488,.009],[1.492,.005],[1.496,.003],
+       [1.521,.003],[1.526,.005],[1.530,.009],[1.534,.021],[1.535,.026],
+       [1.537,.026],[1.538,.024]],'#638182',32,-13);
+     rod([x,1.443,z],[x,1.4445,z],.0285,brass,32);
    }
    for(const [slot,[z,h,r,i]] of hearthNightStock.entries())bottle(x,y,z,h,r,i,false,Math.PI,slot);
  }
@@ -938,6 +957,12 @@ function hearthBarFurnitureLight(room){
    for(const side of [-1,1]){
      const at=actor.grips(side),angle=actor.palmYaw?.(side)??actor.yaw-side*(actor.role==='bartender'?.12:.18);
      const amount=actor.gripWeight??1;
+     if(side===1&&actor.cup){
+       // Follow the weight transfer to the little-finger side of
+       // Rook's palm as his thumb settles on the handle.
+       const heel=V.sub(at,V.mul(actor.cup.axes[2],.062));
+       shade(heel[0],heel[2],.067,.09,.86*actor.cup.bend);
+     }
      for(const d of [-.095,-.039,.012,.061]){
        const x=at[0]+d*Math.sin(angle),z=at[2]+d*Math.cos(angle);
        shade(x,z,.079,.067,.44*amount*clamp(1-(at[1]-.805)*7,.33,1));

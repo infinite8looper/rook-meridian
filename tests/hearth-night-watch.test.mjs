@@ -27,6 +27,33 @@ test('Hearth prints each label at bottle scale, without a stretched back seam',(
  })()`));
 });
 
+test('the hanging stemware sits on both rails, clear of the lamp and the bottle seals',()=>{
+ const {run}=game();
+ const check=run(`(()=>{
+   const {p,e}=Landmarks.hearthBarRoom();
+   const stockTop=hearthRackTop+Math.max(...hearthNightStock.map(([,h])=>h*1.04));
+   const rack=hearthStemware.map(z=>({z,feet:new Set(),bottom:2,top:0,width:0}));
+   const rails=new Set();
+   for(let i=0;i<e.length;i++){
+     const [x,y,z]=V.add(p.slice(i*3,i*3+3),hearthBarOrigin),dx=x+13.057;
+     if(Math.abs(dx)>.05||y<1.41||z<20.62||z>21.25)continue;
+     if(e[i]===-4&&Math.abs(y-1.535)<1e-5&&Math.abs(Math.abs(dx)-.017)<1e-5)
+       rails.add(Math.sign(dx)+':'+Math.round(z*1000));
+     if(e[i]!==-13)continue;
+     const glass=rack.find(g=>Math.abs(g.z-z)<.033);
+     if(!glass)return false;
+     glass.bottom=Math.min(glass.bottom,y);
+     glass.top=Math.max(glass.top,y);
+     glass.width=Math.max(glass.width,Math.abs(z-glass.z));
+     if(Math.abs(y-1.535)<1e-5&&Math.abs(dx)>.02)glass.feet.add(Math.sign(dx));
+   }
+   return rails.size===4&&rack.length===5&&rack.every((g,i)=>
+    g.bottom>stockTop&&g.top<1.547-.004&&g.feet.size===2&&g.width>.025&&
+    (!i||g.z-rack[i-1].z>g.width+rack[i-1].width));
+ })()`);
+ assert.ok(check);
+});
+
 test('the workshop roof carries the watch cab below the clinic shuttle circuit',()=>{
  const {run}=game();
  assert.ok(run(`(()=>{
