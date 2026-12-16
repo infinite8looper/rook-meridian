@@ -166,7 +166,7 @@ function assignmentText(){
   if(brief)return brief;
  }
  if(st?.yardRoom==='hold'&&yardRoom()==='hold')return heronHoldBrief();
- if(st?.archRoom==='map'&&archRoom()==='map')return ondaTableBrief();
+ if(st?.archRoom&&archRoom()===st.archRoom)return st.archRoom==='map'?ondaTableBrief():folioRoomBrief(st.archRoom);
  if(st?.briefing==='yard'&&yardRoom()==='offer')return slateOfferBrief();
  if(st?.arch&&p.mission.system===p.system){
   if(st.expedition==='archDeparture'&&p.port==='Kyoto Base')return 'Launch from Brass Spire. Listen to Onda on the old yard frequency for the eastern passage.';
