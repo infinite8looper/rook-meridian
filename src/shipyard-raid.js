@@ -277,6 +277,33 @@ function yardRoomAction(action){
  }
  progressStage();stationPage('concourse');save();
 }
+function slateOfferBrief(){
+ const key=yardLines('offer')[p.mission?.yardLine??p.yardBookmark??0];
+ if(key==='toast')return 'Return to the port after the toast. Launch to join Onda.';
+ if(lastPortTab!=='yard')return 'Concourse → Join Kade at the noodle counter below arrivals.';
+ if(key==='fired')return p.yardPassBack?'Read the six pencil marks. Turn back to the clock stamp or continue.':'Turn over Onda’s gate pass to inspect the marks, or continue his account.';
+ if(key==='choice')return 'Choose how to protect the night shift. Warn the scaffold crews or check the roll.';
+ if(key==='offer'||key==='returnOffer')return 'Fly with the Serpents to reach the governor’s transport, or return to this counter later.';
+ if(['warn','warnReply','roll','rollReply','returnLamp','returnRoll'].includes(key))return 'Hear how Onda will get the workers clear before deciding whether to fly.';
+ return 'Hear why Hasumi needs Onda’s help to reach the museum shipment.';
+}
+function slateRouteObjective(){
+ const e=obj();
+ return e&&!e.dead&&e===(routeTarget()||invitedPort())?e:null;
+}
+function slateHelmControl(){
+ if(!p?.yardCourse||p.slot!=='classic'||p.chapter!==7||p.mission||!p.metHasumi||p.port||mode!=='flight'||
+    transit||warp||flight.sequence||flight.dockingWait||flight.autoMode==='formation'||routeEnd&&routeEnd!=='New Tokyo')return;
+ const e=slateRouteObjective();
+ if(!e||flight.auto===e.id&&flight.autoMode==='dock'||e.kind==='lane'&&laneOffline(e))return;
+ const select=target()!==e,key=select?'KeyN':'F3';
+ const what=e.kind==='lane'?'relay':e.name==='Shinagawa Station'?'Slate Landing':'crossing';
+ const label=select?'Select '+what:e.kind==='lane'?'Join lane':e.name==='Shinagawa Station'?'Dock at Slate Landing':'Take crossing';
+ return {label,action:'slatehelm:'+key+'/'+p.system+'/'+e.id};
+}
+function slateHelm(key){
+ if(slateHelmControl()?.action==='slatehelm:'+key)keyFlight(key.split('/')[0],{});
+}
 function plotYardInvitation(){
  const continuing=p.yardCourse&&p.yardRoute?.includes(p.system);
  p.yardCourse=true;const path=systemPath(p.system,'New Tokyo');learnPassagePath(path);
