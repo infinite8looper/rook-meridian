@@ -821,7 +821,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const control=escort?.control||
   (p.slot==='register'&&valeHelmControl(dispatch))||
   (!off&&p.mission?.index===1&&ashbyHelmControl())||
-  (!off&&(st?.barrera||st?.convoyStop)&&passageHelmControl())||
+  (!off&&(st?.barrera||st?.convoyStop||st?.kind==='returnPatrol'||st?.captainMeeting||st?.kind==='cruiserRun')&&passageHelmControl())||
   (copperTarget&&copperHelmControl())||
   (!p.mission&&p.willardCourse&&kadeReturnControl())||
   (!p.mission&&p.yardCourse&&text===hasumiIntervalOrders()?.[0]&&slateHelmControl())||
