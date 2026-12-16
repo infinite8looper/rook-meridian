@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Relief settlement
+
+**Latest build** [Hearth](http://127.0.0.1:8942/carrier-797/review-hearth.html?start=askkade) · [Pale Reach defense](http://127.0.0.1:8942/carrier-797/review-ashby.html?start=palegate) · [Incoming bombers](http://127.0.0.1:8942/carrier-797/review-ashby.html?start=reportwing) · [After payment](http://127.0.0.1:8942/carrier-797/review-ashby.html?start=dispatchopen). Local bundle 9c302cfa18bb2997, 342 restored pilots plus two Hearth starts. 382 merged tests passed before the late bomber warning and 162 targeted tests passed with it. For the visual review and remaining work see Inspecting Hearth below.
+
+**Continue** from /tmp/rook-beyond677.json in independent flight after the rescue. Check ways to earn 7,000 cr in net worth and the quiet channel requirement for Kade’s rank 7 call. Earlier battle states are /tmp/rook-{late676,post676,stand677}.json. The player cleared the initial attackers before the 60 s bomber call. Reloading during the report preserved all three optional threat markers, the station objective, all cruisers, the signed patrol strip, the sent drawing and 28,269 cr after payment. See CAMPAIGN-CONTINUITY for context. Keep earlier branches and the outstanding visual review available.
+
 ## December 16 · Inspecting Hearth
 
 **Review.** [Booth and live close views](http://127.0.0.1:8942/carrier-795/review-hearth.html?start=askkade) · [Return flight](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=private) · [Clock comparison](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=signedstrip) · [Relief flight](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=reliefship) · [Defense](http://127.0.0.1:8942/carrier-795/review-ashby.html?start=palegate). Verified HTTP build f7f53aa9fe4ff631 with 338 pilot restores plus two Hearth starts. On the local review page choose Hearth · Ask Kade and Match booth detail. Camera angle checks the live geometry. Firefox compared the same booth code in carrier-791. Jeremy still needs to judge the people and objects. See SCENE-DETAIL for the method, findings and limitations. Keep the art pilot confined to this room pending feedback. Continue gameplay work independently.

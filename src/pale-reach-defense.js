@@ -102,6 +102,9 @@ function paleBattleMarked(e){
  if(e.returnRole)return (st?.stationDefense||st?.kind==='cruiserRun')&&(e.returnRole==='kade'||e.returnRole==='cruiser0');
  if(!st?.stationDefense)return false;
  const d=m.defense;
+ // A fast clearance can leave a later bomber flight inbound while
+ // Strider reads the report. Keep the station as the berth objective.
+ if(st.kind==='standDown')return !!(d?.rosterCleared&&e.defenseFoe&&e.bombRun);
  if(!e.defenseFoe||d?.phase!=='battle')return false;
  return e.bombRun||!!(e.gunboat?d.marks?.gunboats:d.marks?.screen);
 }
@@ -584,7 +587,12 @@ function updateDefense(dt){
 function defenseOrders(){
  const d=defenseState();
  if(d.commandLoss)return [d.commandLoss.name+' lost.','Monitor the relief channel.'];
- if(step().kind==='standDown')return ['Hold for the damage report.','Monitor Strider and the station rescue channel.'];
+ if(step().kind==='standDown'){
+  const incoming=d.rosterCleared&&d.bombers?defenseHostiles().filter(e=>e.bombRun).length:0;
+  if(incoming)return [incoming===1?'One bomber still closing on the fleet.':incoming+' bombers closing on the fleet.',
+   'Optional · cover the cruisers while Strider reports.'];
+  return ['Hold for the damage report.','Monitor Strider and the station rescue channel.'];
+ }
  if(d.phase==='inbound')return ['Answer the Pale Reach distress call.',sunwardFlight().squadron?'Fly within 3 km of the station.':'Fly within 1.2 km of the station.'];
  const foes=defenseHostiles(),bombers=foes.filter(e=>e.bombRun).length,s=p.mission.sunwardFlight;
  if(s?.squadron?.stationAssault&&s.phase==='assembly')return ['Pale Reach is under fire.','Rendezvous with Greyfin · '+(s.squadron.ward?'close to 1 km.':'close to 10 km.')];
