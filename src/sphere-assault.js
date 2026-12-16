@@ -347,15 +347,50 @@ function sphereObjective(){
  if(s.phase==='cross')return s.aligned?expeditionMark('Lead Alpha through the well',[0,0,570]):expeditionMark('Entrance approach',[0,0,-690]);
  return expeditionMark('Hypergate coupling',sphereLock);
 }
+function sphereHelmControl(){
+ const s=p.mission?.expeditionState,r=s?.outerFlight;
+ if(!s||!step()?.sphere||s.leg!==step().expedition||p.port||p.mission.system!==p.system||
+    mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||activeSphereFilm())return;
+ const e=obj(),control=(label,key,mark=e)=>({label,key,action:'spherehelm:'+key+'/'+s.leg+'/'+s.phase+'/'+mark.id});
+ if(r){
+  if(r.lock)return;
+  if(r.cutAt!=null||s.phase==='cross'){
+   if(!outerLockTarget(e)||r.dockRequested&&(s.phase!=='cross'||outerLockTarget(getE(flight.auto))))return;
+   return target()===e?control('Dock at outer airlock','F3'):control('Select outer airlock','KeyN');
+  }
+  if(!(r.feedsMarked||r.earlyStrike)){
+   const lead=expeditionShip('kade');
+   if(r.centre&&flight.autoMode==='formation'&&flight.auto!=null&&lead)return control('Break formation','manual',lead);
+   if(r.centre||!lead||flight.auto===lead.id&&flight.autoMode==='formation')return;
+   if(pilotControlState('wing',lead,currentManeuver()).available)return control('Join Kade’s formation','wing',lead);
+   return;
+  }
+  if(flight.autoMode==='formation'&&flight.auto!=null&&e)return control('Break formation','manual');
+  if(e?.feedIndex!=null&&target()!==e)return control('Select '+e.name,'KeyN');
+ }else if(s.innerFlight&&e&&s.innerFlight.opened==null){
+  const city=e.spherePart==='sphereCity';
+  if(s.innerFlight.near!=null&&getE(flight.auto)?.spherePart==='sphereCity')return control('Take manual control','manual');
+  if(e.innerCrystal!=null&&target()!==e)return control('Select '+e.name,'KeyN');
+  if(city&&s.innerFlight.near==null&&flight.auto!==e.id){
+   if(target()!==e)return control('Select city','KeyN');
+   if(pilotControlState('goto',e,currentManeuver()).available)return control('Approach city perimeter','F2');
+  }
+ }
+}
 function sphereOrders(){
  const s=expeditionState(),barrier=s.leg==='sphereBarrier',lost=s.lost.filter(k=>k.startsWith('feed')).length;
  if(s.innerFlight)return innerOrders(s);
  if(s.outerFlight){
   const r=s.outerFlight;
-  if(s.phase==='cross')return ['Enter the outer airlock.',outerObjective(s)?.name];
-  if(r.cutAt!=null)return ['Approach the outer airlock.','Entrance shield draining'];
-  if(r.feedsMarked||r.earlyStrike)return ['Destroy the entrance generators.',lost+' / 4 generators disabled'];
-  return [r.wingsAt!=null?'Cover Kade as she locates the airlock.':'Follow the flight down past the ochre moon.',outerObjective(s)?.name];
+  if(r.lock)return ['Entering the airlock.','Automatic alignment and descent.'];
+  if(s.phase==='cross')return [r.dockRequested&&outerLockTarget(getE(flight.auto))?'Approaching the outer airlock.':'Dock at the outer airlock. N → F3.',outerObjective(s)?.name];
+  if(r.cutAt!=null)return [r.dockRequested?'Docking clearance received.':'Request docking at the airlock. N → F3.','Entrance shield draining'];
+  if(r.feedsMarked||r.earlyStrike)return [flight.autoMode==='formation'&&flight.auto!=null?'Break formation. Fly manually to the marked generators.':'Destroy the entrance generators. N selects the next mark.',lost+' / 4 generators disabled'];
+  if(r.centre)return ['Cover Kade at the airlock.',flight.autoMode==='formation'&&flight.auto!=null?
+   'Break formation and keep moving.':'Stay mobile until she marks the generators.'];
+  const paired=flight.autoMode==='formation'&&flight.auto===expeditionShip('kade')?.id;
+  return [r.wingsAt!=null?'Cover Kade as she locates the airlock.':'Follow the flight down past the ochre moon.',
+   paired?'In formation with Kade.':'Go To offline. Fly manually or select Kade and press F4.'];
  }
  return [({start:barrier?'Follow the four signals down to the sphere.':'Fly with Alpha to the city on the inner surface.',
   feeds:barrier?'Destroy the entrance generators.':'Break any two city power crystals.',

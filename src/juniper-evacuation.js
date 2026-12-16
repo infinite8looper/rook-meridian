@@ -315,7 +315,15 @@ function evacuationBrief(room){
   return taps?'Send '+(3-taps)+' more '+(taps===2?'tap.':'taps.'):'Answer the school line with three taps.';
  }
  if(key==='schoolLine')return 'Choose where to connect the school line.';
- if(key==='terms')return 'Decide whether to keep Orrel’s private number.';
+ if(room==='home'){
+  if(key==='bulletin')return 'Hearth · Listen to the ceasefire bulletin on Meridian Wire.';
+  if(key==='pardon')return 'Join Kade and Ward at the arrivals bar.';
+  if(key==='glance')return 'Meet Orrel in the last booth.';
+  if(key==='coat'||key==='recovery')return 'Listen to Orrel’s report from the recovery wards.';
+  if(key==='terms')return 'Decide whether to keep Orrel’s private number.';
+  if(['keep','later','replyKeep','replyLater'].includes(key))return 'Finish speaking with Orrel in the last booth.';
+  if(key==='envoy'||key==='introduction')return 'Meet Petra Ilan from the border delegation.';
+ }
  if(key===evacuationLines(room).at(-1))return room==='home'?'Step out onto the concourse.':'Return to the flight line.';
  return place.place+' · '+place.title;
 }

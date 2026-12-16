@@ -113,7 +113,10 @@ test('old damage to a wall turret stays on its gun and a destroyed tower returns
 
 test('a first watched loss before Kade locates the lock skips her assignment and still lets her arrive',()=>{
  const run=outerFlight();
- run(`moon();lose(2);reload();center();`);
+ run(`moon();lose(2);`);
+ assert.ok(run("obj()?.feedIndex!=null&&obj().feedIndex!==2"));
+ run("reload();center()");
+ assert.ok(run("obj()?.feedIndex!=null&&obj().feedIndex!==2"));
  assert.ok(run("r().earlyStrike&&r().centre&&!r().feedsMarked&&lines().includes('outerOne')&&!lines().includes('outerLock')&&!lines().includes('outerAssign')"));
  assert.equal(run('sphereOrders()[1]'),'1 / 4 generators disabled');
  run(`ward().health=.1*ward().maxHealth;p.hull=31;const kade=expeditionShip('kade');kade.health=.6*kade.maxHealth;
