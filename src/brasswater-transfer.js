@@ -32,7 +32,7 @@ function playFieldChannel(s){
 function rememberFieldFlight(s){
   const role=e=>e?.caseWing?'ward':e?.rescuePod?'pod':e?.huntRole;
   const {speed,throttle,cruise,charge,energy,vel}=flight;
-  s.helm={speed,throttle,cruise,charge,energy,vel:vel.slice(),mode:flight.autoMode,leader:role(getE(flight.auto)),selected:role(target())};
+  s.helm={speed,throttle,cruise,charge,energy,vel:vel.slice(),mode:flight.autoMode,leader:role(getE(flight.auto)),selected:role(target()),objective:role(obj())};
   s.broadcast=radio?.time>0?radio.fieldKey:null;
 }
 function resumeFieldFlight(){
@@ -41,9 +41,15 @@ function resumeFieldFlight(){
   const contact=role=>role==='ward'?world.find(e=>e.caseWing&&!e.dead):role==='pod'?world.find(e=>e.rescuePod&&!e.dead):role&&huntShip(role);
   const h=s.helm;
   if(h&&h.vel?.length===3&&h.vel.every(Number.isFinite)){
-    const leader=contact(h.leader),selected=contact(h.selected);
+    const leader=contact(h.leader),selected=contact(h.selected),marked=contact(h.objective);
+    // Rebuilding the screen chooses the first surviving picket. Retain
+    // the actual case marker independently of the contact being tracked.
+    if(s.phase==='screen'&&marked?.huntFoe&&marked.huntRole.startsWith('guard'))objectiveId=marked.id;
     if(leader&&['goto','formation','pursuit'].includes(h.mode)){flight.auto=leader.id;flight.autoMode=h.mode}
     if(selected)focusId=selected.id;
+    if(h.mode==='track'&&leader&&selected===leader&&canTrackContact(leader)){
+      flight.auto=leader.id;flight.autoMode='track';
+    }
     for(const key of ['speed','throttle','charge','energy'])if(Number.isFinite(h[key]))flight[key]=h[key];
     flight.vel=h.vel.slice();flight.cruise=!!h.cruise;
   }

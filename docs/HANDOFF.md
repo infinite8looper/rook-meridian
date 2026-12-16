@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Customs and the Slate receipt
+
+**Review.** [23 Ashby starts](http://127.0.0.1:8942/carrier-751/review-ashby.html?start=grayescort), [Hearth](http://127.0.0.1:8942/carrier-751/review-hearth.html?start=askkade), [Vale](http://127.0.0.1:8942/carrier-751/review-vale.html?start=valecopy), [broader campaign](http://127.0.0.1:8942/carrier-751/review-campaign.html?start=nextsurvey). Select a temporary pilot. Bundle 25b27435a4809184, 206 tests for 9d4efa85. [Flight and limits](CAMPAIGN-CONTINUITY.md#remaining-audit). Firefox confirmed Scan declaration and Follow the escort. Local pilots /tmp/rook-{grayescort528,wardstop529,screen540,chase543,alive548,way7s546,kade549,signed549}.json. The passenger list pilot counterfactual553 has only the question changed. Check deployment separately from git.
+
+**Next.** Continue from signed549 through the work interval and Pale Reach. Keep the Hearth booth as the art sample for Jeremy before extending changes. Firefox at the booth showed fingertips sinking into the table, weak mug shadows, rigid arms, harsh daylight behind the heads and a large empty wall compared with the painting. Preserve previous links and unrelated edits below.
+
 ## December 16 · Desktop receipt check
 
 **Latest check.** [Hearth with reference](http://127.0.0.1:8942/carrier-749/review-hearth.html?start=askkade) and [Two drinks](http://127.0.0.1:8942/carrier-749/review-vale.html?start=valecopy). Select the highlighted temporary pilot. Firefox desktop, build e865f6513c300654, Meet Vale in the bar → Keep the copy → Pilot log showed Paid in full, the carbon and the updated passenger entry. 237 focused checks passed for cb3eeadc, including the save and restart, guidance, contracts, residents and homecoming sets. Preview workflow 49750052553 was still testing an older revision at 03:39 ET. Verify GitHub main and Pages separately.

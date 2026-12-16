@@ -101,7 +101,7 @@ function ashbyCaseNote(st){
  const m=p.mission,s=m.customs;
  if(st.bondedManifest&&s){
   if(s.phase==='post'||s.phase==='inspect')return 'Kade thinks Ashby’s buyers can wave freight through customs. Your key lets you compare a ship’s declaration with its hold.';
-  if(s.phase==='order'||s.phase==='disable')return 'The fighter is carrying twenty excavation pieces. Ward wants the pilot alive to explain the license.';
+  if(s.phase==='order'||s.phase==='disable')return (s.wardScan?'Ward’s scan':'Your scan')+' found twenty excavation pieces. Ward wants the pilot alive to explain the license.';
   if(s.phase==='statement')return s.line>=(surveyedRedMesa()?3:2)?
    'The name on the license is Merrit Fenn. Ward called him Ashby. Fenn says his wife signed for the cargo.':
    'The gray fighter has stopped. Ward still needs to identify the pilot.';
@@ -117,6 +117,70 @@ function ashbyCaseNote(st){
  if(st.kind==='custody'||st.ashbyHandoff)return 'The prisoner transport never arrived at Hearth. Kade moved the handoff to the battleship at Slate Reach.';
  if(outboundAshby())return 'Kade has your lead on Lonner. She needs an independent pilot to check the freight coming through Red Mesa.';
  return '';
+}
+
+// The customs receiver can be looking at a freighter while Ward has a
+// different ship marked. Select the case objective first. Each later tap
+// must still belong to this step, phase and contact when it reaches input.
+function ashbyHelmControl(){
+ const m=p?.mission;
+ if(p?.slot!=='classic'||m?.source!=='story'||m.index!==1||m.system!==p.system||
+    mode!=='flight'||p.port||warp||transit||flight.sequence||flight.dockingWait||flight.gateQueued)return;
+ const st=step(),e=obj();
+ if(!st||!e||e.dead||e.tractor)return;
+ const c=m.customs,h=m.hunt,t=m.transport,home=homeboundState();
+ const phase=st.bondedManifest?c?.phase:st.kind==='hunt'?h?.phase:t?.phase??st.kind;
+ const control=(key,label)=>({key,label,action:['ashbyhelm:'+key,m.step,phase,e.id].join('/')});
+ const select=label=>target()!==e?control('KeyN','Select '+label):undefined;
+ function order(key,label,contact){
+   const id=key==='F3'?'dock':key==='F4'?'wing':'goto';
+   const hold=heldDockOrder(),active=currentManeuver(hold);
+   if(active===id&&selectedManeuverTarget(id,e,hold))return;
+   if(!pilotControlState(id,e,active,hold).available)return;
+   return select(contact)||control(key,label);
+ }
+ function interceptControl(label){
+   if(target()!==e)return select(label);
+   if(canTrackContact(e))return order('F2','Track '+label,label);
+ }
+ const dock=()=>order('F3',e.kind==='lane'?'Enter lane':'Dock at '+DisplayNames.text(e.name),e.kind==='lane'?'marked relay':DisplayNames.text(e.name));
+ if(st.briefing==='ashby'||st.ashbyHandoff||outboundAshby())return dock();
+ if(st.bondedManifest&&c){
+   if(c.phase==='post'&&dist(flight.pos,watchAxes().post)>(surveyedRedMesa()?200:310))return order('F2','Go to customs','customs post');
+   if(c.phase==='inspect'&&e.watchRole&&e.watchArrival==null&&(!surveyedRedMesa()||c.release!=null)){
+     const label=e.watchRole==='survey'?'gray escort':'freighter';
+     if(target()!==e)return select(label);
+     if(inInspectionRange(e))return control('KeyO','Scan declaration');
+     return order('F2','Close to 700 m',label);
+   }
+   if(c.phase==='order'&&!c.breakaway)return order('F4','Follow the escort','gray escort');
+   if(c.phase==='disable'||c.phase==='order'&&c.breakaway){
+     // Wait for the first movement update to establish the breakaway.
+     if(c.breakaway&&c.runTime===0)return;
+     return order('F2',canTrackContact(e)?'Track the escort':'Follow the escort','gray escort');
+   }
+   if(c.phase==='relief')return dock();
+   if(c.phase==='defend'&&e.watchRaider)return interceptControl('station attacker');
+   return;
+ }
+ if(st.kind==='hunt'){
+   if(phase==='signal'||phase==='reacquire')return order('F2','Go to tracker','tracker');
+   if(phase==='trail')return order('F4','Follow the cargo','tagged freighter');
+   if(phase==='screen'&&e.huntFoe)return interceptControl('picket');
+   if(phase==='chase'||phase==='duel')return order('F2','Track Ashby','Ashby');
+ }
+ if(st.livePod){
+   if(inTractorRange(e))return select('live pod')||control('KeyB','Tractor live pod');
+   return order('F2','Approach live pod','live pod');
+ }
+ if(st.custodyCrossing){
+   if(home&&!home.marked)return e.caseWing?order('F4','Follow Ward','Ward'):undefined;
+   return home&&!home.docking?order('F2','Approach gate','Meridian gate'):dock();
+ }
+ if(st.kind==='custody'&&t){
+   if(t.phase==='ambush'&&e.kind==='enemy')return interceptControl('interceptor');
+   if(!t.leg&&(t.phase==='outbound'||t.phase==='inbound'&&(!home||home.laneMarked)))return dock();
+ }
 }
 
 function ashbyFlightOrders(st){
@@ -257,12 +321,33 @@ function holdAtAshbyGate(e){
   notify(step().custodyCrossing?'Hold for prisoner beacon clearance':'Hold for the customs key check');return true;
 }
 
+// Derive the file from the surviving case state. In particular a license
+// alone does not prove who was in the cockpit when Ward made the stop.
+function ashbyEvidence(){
+ const m=p.mission?.source==='story'&&p.mission.index===1?p.mission:null;
+ const s=m?.customs,notes=[];
+ if(p.fennTestimony){
+   notes.push('Ward detained Merrit Fenn by mistake. His license covered all twenty pieces. Kade spotted Ashby at Verdant Reach while we were taking Fenn’s statement.');
+ }else if(s?.phase==='statement'&&s.line>=(surveyedRedMesa()?3:2)){
+   notes.push('The pilot gave his name as Merrit Fenn. Ward is checking his account against the license.');
+ }else if(m?.bondedReport){
+   notes.push((s?.wardScan?'Ward sent me his scan.':'I read the declaration.')+' Twenty excavation pieces in a fighter. We still need to hear from the pilot.');
+ }
+ const tagged=m?.hunt&&(!s||s.phase==='report'&&s.line>=5);
+ if(tagged||m?.prisoner||p.fennTestimony&&p.concordClearance)
+   notes.push('Verdant Reach was watching the lane. The transports came in under the works. A deckhand on the tug tagged the second ship for us.');
+ if(m?.prisoner||p.concordClearance)notes.push(p.concordClearance?'Ashby arrived alive at Slate Reach Command. The medic signed for the pod.':'Ashby is aboard. His pod number is on the same page as Fenn’s repair claim.');
+ return notes.map(note=>'<p>'+note+'</p>').join('');
+}
+
 function ashbyLogEntry(){
   if(!p.ashbyClearance)return '';
   const choice=Object.hasOwn(ashbyQuestions,p.ashbyQuestion)&&ashbyQuestions[p.ashbyQuestion];
+  const reply=choice&&p.chapter>=2&&p.concordClearance&&ashbyHandoff[p.ashbyQuestion];
   return '<details class="section"><summary>Hearth · Ashby investigation</summary><p>Customs key issued for the Colorado gate. Bonded manifests and the rescue transponder are available.</p>'+
     (p.concordClearance?'<p>All Concord domestic gate codes released on prisoner transfer.</p>':'')+
-    (choice?'<p><b>Elias Rook</b> '+esc(choice.ask)+'</p><p><b>Silas Lonner</b> '+esc(choice.reply)+'</p>':'')+'</details>';
+    (choice?'<p><b>Elias Rook</b> '+esc(choice.ask)+'</p><p><b>Silas Lonner</b> '+esc(choice.reply)+'</p>':'')+
+    ashbyEvidence()+(reply?'<p><b>Kade · Slate Reach</b> '+esc(reply[1])+'</p>':'')+'</details>';
 }
 
 function onMeridianPermit(){

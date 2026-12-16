@@ -536,7 +536,8 @@ function customsOrders(){
     }
   }
   return {
-    order:['Intercept the gray fighter.','Follow the ship while Ward orders the pilot to stop.'],
+    order:s.breakaway?['The gray fighter is running.','Track (F2) · Hold fire until Ward gives the order.']:
+      ['Intercept the gray fighter.',(flight.auto===obj()?.id&&flight.autoMode==='formation'?'In formation':'Formation (F4)')+' · Follow the ship while Ward orders the pilot to stop.'],
     disable:['Disable the fighter’s drive.','Fire from behind the ship or use a cruise disruptor · drive '+Math.ceil(s.drive/surveyDriveHull*100)+'%'],
     statement:s.line>=(surveyedRedMesa()?3:2)?
       ['Hold fire. This is Merrit Fenn.','Ward is recording his statement · Stay on the channel.']:
