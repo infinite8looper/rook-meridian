@@ -243,6 +243,26 @@ function outlawLoss(e,credit){
  }
  if(e.id===objectiveId||e.id===focusId)selectOutlawObjective();save();return true;
 }
+function lanternOrders(){
+ const ice=p.mission.outlaw?.ice,port=laneRoutePort('Mactan Base');
+ if(ice?.waiting)return ['Hold for Lantern Anchor.','Berth queued · docking resumes when Kade arrives.'];
+ const docking=port&&flight.autoMode==='dock'&&flight.auto===port.id;
+ const next=docking?'Docking autopilot engaged.':'Objective (N) → Dock (F3)';
+ if(ice?.kadeDockedAt!=null&&ice.berthOpen){
+  const left=Math.max(0,Math.ceil(66-(ice.homeAge-ice.kadeDockedAt)));
+  return ['Land at Lantern Anchor for repairs.',next+' · '+left+' s before Kade departs'];
+ }
+ return ['Follow Bell to Lantern Anchor.',next];
+}
+function lanternBrief(){
+ if(!p.port)return 'Bell offered shelter from the warrant flight. '+lanternOrders().join(' ');
+ if(!outlawRoom())return 'Launch to reach Lantern Anchor with Bell.';
+ const press=p.mission.seatPress;
+ if(press?.inside)return (press.travel>=3?'Both marks are aligned. ':'Optional repair · Work the press until both gauge marks align. ')+'Choose Return to Mair to resume.';
+ if(press?.atDesk)return 'Optional · Check the missing flights. Choose Return to Mair to resume.';
+ if(p.mission.refugeLine===roomDialogue('lantern').length-1)return 'Mair has two ways out of the ice. Choose Stay and refit to reach the Concourse.';
+ return 'Continue with Mair at the repair press. Inspecting the press and visiting the traffic desk are optional.';
+}
 function outlawOrders(){
  const s=outlawState();
  if(s.raid){
@@ -250,8 +270,13 @@ function outlawOrders(){
   if(!s.engaged)return [s.raid.incoming?'Identify the two incoming pairs.':'Rendezvous with Kade outside the collar.','Hold near the mine and listen to Kade’s transmission.'];
  }
  if(s.collector?.waiting)return ['Hold at the survey gate.','Kade goes first. Your ship will follow automatically.'];
+ if(s.collector&&!s.collector.attack&&!s.open)return ['Stay with Kade at the lower collar.','Listen while Van Esch answers the patrol.'];
  if(s.collector?.attack&&!s.open&&s.collector.struck==null)return ['Cover Kade’s turn at the collar.','Break formation and keep moving within 2.5 km of Kade.'];
- if(s.collector?.leadEscape&&s.open&&!s.collector.atGate)return ['Lead Kade to the old survey gate.','Fly toward the marked Wayfarer gate with Kade on your wing.'];
+ if(s.collector&&s.open){
+  const gate=surveyGate('Magellan'),following=gate&&flight.auto===gate.id&&flight.autoMode==='dock';
+  return [s.collector.leadEscape&&!s.collector.atGate?'Lead Kade to the old survey gate.':'Cross into Wayfarer.',
+   following?'Approaching the survey gate.':s.collector.cleared?'Cleared · Objective (N) → Dock (F3)':'Objective (N) → Dock (F3) · Kade crosses first.'];
+ }
  if(s.leg==='siege')return s.open?['Take the old survey gate to Wayfarer.','Couple to Van Esch’s gate under pursuit.']:['Cover Kade at the lower collar.','Draw the patrol off while she tries to reach Van Esch.'];
  if(s.ice?.hail&&!s.engaged)return ['Identify the warrant flight.','Listen to the challenge. Keep Kade in sight.'];
  if(s.ice?.departure)return ['Follow the Lantern cutters.','Listen for Mair’s berth invitation.'];
@@ -315,6 +340,9 @@ function holdOutlawRoute(e){
  if(leg==='siege'&&outlawState().collector&&e===surveyGate('Magellan')&&outlawState().open){
   if(dist(flight.pos,e.pos)>fieldRange(e))return false;
   outlawState().collector.waiting=true;
+  flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=0;
+  notify('Crossing queued · Kade goes first. Your ship will follow automatically.');
+  save();return true;
  }
  flight.auto=null;flight.cruise=false;flight.throttle=0;notify(port?'Berth unavailable while your wing is under pursuit':'Stay with your wing · follow Kade’s flight plan');return true;
 }

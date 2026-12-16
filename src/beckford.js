@@ -46,6 +46,26 @@ const beckfordTalk={
 function beckfordLines(){
  return [...beckfordTalk.door,...beckfordTalk.stone,p.havenStone?.evidence==='ticket'?beckfordTalk.ticket:beckfordTalk.ladder,...beckfordTalk.alarm];
 }
+function beckfordBrief(){
+ if(!atBeckford()){
+  if(p.port)return 'Launch and take Kez’s stone to Beckford Research Station.';
+  if(flight.autoMode==='dock'&&flight.auto===objectiveId)return 'Beckford has cleared you. Stay on docking autopilot for Van Esch’s lab.';
+  return 'Kade knows a scientist who can examine the stone. Objective (N) → Dock (F3) at Beckford Research Station.';
+ }
+ const m=p.mission,i=m.labLine||0,bench=m.labBench,lines=beckfordLines();
+ if(m.wardOpen){
+  const w=p.wardLaunch;
+  if(w?.line==='repeat')return 'The tug has your request. Hang up to return to Van Esch.';
+  if(w?.sent)return 'The tug has your request. Finish the call or choose Back to the lab.';
+  return 'Optional rescue · Match each patient’s needs to a room on the tug. Choose Back to the lab to resume with Van Esch.';
+ }
+ if(bench?.inspecting)return 'Optional examination · '+beckfordReading(bench,bench.position||0).replace(/\.$/,'')+'. Choose Return to Van Esch to continue.';
+ if(i===lines.length-1)return 'Van Esch sent the Wayfarer coordinates. Take the lower collar to launch with Kade.';
+ if(i>=lines.length-beckfordTalk.alarm.length)return 'A patrol is closing on Beckford. Continue to hear Van Esch’s escape plan.';
+ const main=i<beckfordTalk.door.length?'Continue with Van Esch to show him Kez’s stone.':
+  'Continue with Van Esch. You can also choose Examine the stone to use the optical bench.';
+ return main+(wardAvailable()&&!p.wardLaunch?.sent?' Optional · '+(p.wardLaunch?'Resume the infirmary call':'Answer the infirmary')+' before you leave.':'');
+}
 function atBeckford(){return !!step()?.labMeeting&&p.system==='New York'&&p.port==='Beckford Research Station'}
 const wardRooms=[
  {key:'warm',name:'Drying room',detail:'Heated coils',boat:2},

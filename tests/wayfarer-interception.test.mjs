@@ -188,3 +188,12 @@ test('the eighth warrant loss repairs only Kade. A later Continue or repeated de
  const single=outlawShip('kade').health===after;`);
  assert.ok(run('beforeFinal&&patched&&single'));
 });
+
+test('Lantern orders distinguish the queued collar from the timed invitation after Kade lands',()=>{
+ const run=reachLantern();
+ assert.match(run('assignmentText()'),/Bell.*Lantern Anchor.*Dock/);
+ run("flight.pos=frame.exit.slice();guide('kade').pos=V.add(port.pos,[3100,0,0]);holdLanternBerth(port);save();startPilot('classic')");
+ assert.match(run('assignmentText()'),/queued.*Kade arrives/);
+ run("const ice=p.mission.outlaw.ice;ice.waiting=false;ice.berthOpen=true;ice.kadeDockedAt=0;ice.homeAge=34.01");
+ assert.match(run('assignmentText()'),/32 s before Kade departs/);
+});

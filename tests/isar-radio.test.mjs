@@ -32,10 +32,10 @@ test('a fast interception queues the relief call before the cutters without dela
 
 test('a recorded call can run past a cue and resume from its playhead without losing the next speaker',()=>{
  const run=incident();
- run(`clock(17);let busy=false;
+ run(`clock(16);let busy=false;
  const capture=AudioDeck.speak;AudioDeck.speak=(...args)=>{busy=args[0]===isarTrafficCalls[3][2];capture(...args)};
  AudioDeck.isSpeaking=()=>busy;AudioDeck.recordedTime=()=>5.75;
- clock(8.2);save();const saved=JSON.stringify(p);`);
+ clock(9.2);save();const saved=JSON.stringify(p);`);
  assert.equal(run('radio.flightOrder'),'arrival18');
  assert.equal(run("channel().calls.join(',')"),'arrival18,arrival25');
  run(`readStore=()=>JSON.parse(saved);startPilot('classic');clock(.1)`);
