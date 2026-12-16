@@ -32,7 +32,11 @@ function buildRidgeDefense(s){
 }
 function ridgeObjective(s){
  if(s.phase==='berth')return laneRoutePort('Toledo');
- return expeditionShip('flagship')||expeditionShip('secondHeavy')||nearest(expeditionHostiles().filter(e=>e.cloak<.85),flight.pos)||expeditionShip('ward');
+ const heavy=expeditionShip('flagship')||expeditionShip('secondHeavy');
+ if(heavy)return heavy;
+ const marked=obj();
+ if(marked?.ridgePatrol!=null&&marked.cloak<.85)return marked;
+ return nearest(expeditionHostiles().filter(e=>e.cloak<.85),flight.pos)||expeditionShip('ward');
 }
 function ridgeVictim(e,s){
  const r=s.ridgeFlight,role=e.expeditionRole,flag=expeditionShip(r.sunkAt==null?'flagship':'secondHeavy');
@@ -70,6 +74,7 @@ function updateRidgeDefense(s,dt){
    r.waves[g]++;r.waveAt[g]=r.clock;buildRidgePatrol(s,g);
   }
  }
+ if(s.phase==='screen'&&obj()!==ridgeObjective(s))selectExpedition(target()!==expeditionShip('ward'));
  if(r.heard.includes('amber'))r.leadAt??=r.clock;
  if(r.leadAt!=null&&r.clock>=r.leadAt+15&&r.heavyAt==null){
   r.heavyAt=r.clock;queueFlightOrders(r,'kilnHeavy','shadow','amberTurn','kilnTurn');

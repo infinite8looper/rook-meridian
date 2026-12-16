@@ -814,6 +814,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='pump'){pumpAction(k);return}
  if(a==='escorthelm'){greyhavenEscortHelm(k);return}
  if(a==='serpenthelm'){serpentHelm(k);return}
+ if(a==='evachelm'){if(evacuationHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='lairhelm'){
   const key=k.split('/')[0];
   if(lairHelmControl()?.action===action)keyFlight(key,{shiftKey:key==='KeyB'});

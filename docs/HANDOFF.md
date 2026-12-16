@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 16 · Runway to the sphere
+
+**Review.** 26d8e923 passed 172 focused checks. [137 campaign starts](http://127.0.0.1:8942/carrier-726/review-campaign.html?start=restocked) restored in the game harness. [Evacuation route, limits and controls](CAMPAIGN-CONTINUITY.md#amber-flight-to-the-ochre-moon). HTTP comparison verified the game bundle dfa7c870646dddab, review files and art. Keep [Hearth](http://127.0.0.1:8942/carrier-726/review-hearth.html?start=askkade) as the single visual sample. Evaluate props, background and the people together. See the previous entry. Wider art decisions await Jeremy’s review.
+
+**Continue.** Start at /tmp/rook-inside431.json, or /tmp/rook-ingress430.json during the crossing. Fly outer airlock, inner city and aftermath on this Shrike, check HUD against log and reload, then verify free flight. The sphere log currently gives just the overall objective. The teacher call, lighter, gate battle and restoration used scripted controls and did not establish real-time playability. Kit Avra’s two further takes in voice-production/kit-bread-399 passed the word check and sound mutually consistent. Their accent still differs from installed Kit. Kept out of the game. Review the entire part before replacing those lines. Last verified main push 9fda1a43. Check Actions and the public bundle separately.
+
 ## December 16 · Two pilots in frame
 
 **Visual review.** [Hearth two-shot](http://127.0.0.1:8942/carrier-724/review-hearth.html?start=askkade) → Hearth · Ask Kade → Hide game interface. [Before](http://127.0.0.1:8942/carrier-719/review-hearth.html?start=askkade). d82d02fd passed 94 focused tests. I checked the two-shot, Rook’s question and the window in Firefox. [Measurements, repeatable steps and unresolved art issues](HUMAN-ANIMATION-RESEARCH.md#booth-framing-and-light-placement). Await feedback on this room before any wider visual rollout. Preserve shared local review sites.

@@ -309,7 +309,11 @@ function evacuationBrief(room){
  if(key==='hull')return 'Accept the flight or visit the dealer before signing.';
  if(key==='docket')return 'Take your clearance to the runway.';
  if(key==='confirm')return p.ridgePass?.cleared?'Match the engine on the pass to the ship or load the cradle copy.':'Secure the core.';
- if(key==='schoolPage'||key==='schoolTrace')return 'Answer the school line with three taps.';
+ if(key==='schoolPage'||key==='schoolTrace'){
+  const taps=p.schoolCall?.taps||0;
+  if(taps===3)return 'Three taps sent. Take the call to connect the school line.';
+  return taps?'Send '+(3-taps)+' more '+(taps===2?'tap.':'taps.'):'Answer the school line with three taps.';
+ }
  if(key==='schoolLine')return 'Choose where to connect the school line.';
  if(key==='terms')return 'Decide whether to keep Orrel’s private number.';
  if(key===evacuationLines(room).at(-1))return room==='home'?'Step out onto the concourse.':'Return to the flight line.';
@@ -625,6 +629,31 @@ function evacuationObjective(){
  if(phase==='guard')return expeditionHostiles()[0]||evacGate();
  return phase==='open'?evacGate():expeditionMark('Home gate · outer bearing',V.add(evacGate()?.pos||evacuationGate,[290,100,1150]));
 }
+function evacuationHelmControl(){
+ const s=p.mission?.expeditionState,e=obj();
+ if(!s||!step()?.evac||s.leg!==step().expedition||p.port||mode!=='flight'||p.mission.system!==p.system||
+    transit||warp||flight.sequence||flight.dockingWait||!e||e.dead||e.docked)return;
+ let key='F2',label;
+ if(s.ridgeFlight){
+  if(s.phase==='berth'&&e===laneRoutePort('Toledo')){key='F3';label='Land at Juniper Beacon'}
+  else if(e.expeditionFoe&&e.cloak<.85&&isHostile(e))label=e.expeditionRole==='secondHeavy'?'Approach reinforcement':e.evacHeavy?'Approach launch vessel':'Pursue interceptor';
+  else return;
+ }else if(s.liftRun){
+  if(s.phase==='berth'&&e===laneRoutePort(ferryName)){key='F3';label='Land on Night Ferry'}
+  else if(s.lightDocked&&!s.liftRun.arrival&&e===laneRoutePort(ferryName))label='Approach Night Ferry';
+  else if(e===expeditionShip('lighter')&&!s.liftRun.arrival)label=s.phase==='start'?'Meet survey lighter':'Follow survey lighter';
+  else return;
+ }else if(s.gateSortie){
+  if(s.phase==='open'&&e===evacGate()){key='F3';label='Lead Alpha through'}
+  else if(s.phase==='guard'&&s.gateSortie.marked&&e===expeditionShip('gateCapital'))label='Close on battleship';
+  else if(e===expeditionShip('orrel')&&s.phase!=='guard')label=s.phase==='start'?'Meet Orrel':'Follow Orrel';
+  else return;
+ }else return;
+ if(target()!==e){key='KeyN';label='Select '+DisplayNames.text(e.name)}
+ else if(key==='F3'&&flight.auto===e.id&&flight.autoMode==='dock')return;
+ else if(key==='F2'&&(flight.auto===e.id||e.expeditionFoe&&dist(e.pos,flight.pos)<=gun().range))return;
+ return {label,action:'evachelm:'+key+'/'+s.leg+'/'+s.phase+'/'+e.id};
+}
 function evacuationOrders(){
  const s=expeditionState(),phase=s.phase,leg=s.leg;
  if(s.ridgeFlight){
@@ -633,13 +662,18 @@ function evacuationOrders(){
   return [orders[phase]||step().text,DisplayNames.text(ridgeObjective(s)?.name||'')];
  }
  if(s.gateSortie){
-  const orders={start:'Form up within 320 m of Orrel.',approach:'Follow Orrel to the gate beyond the bank.',guard:'Destroy the Choir battleship guarding the gate.',open:'Lead the four flights through the alien gate.'};
+  const orders={start:'Form up within 320 m of Orrel.',approach:'Follow Orrel to the gate beyond the bank.',guard:s.gateSortie.marked?'Destroy the Choir battleship guarding the gate.':'Wait for Orrel to mark the battleship.',open:'Lead the four flights through the alien gate.'};
   const echo=gateEchoReading(s.gateSortie);
   return [orders[phase],echo?.text||sortieObjective(s)?.name||''];
  }
  if(s.liftRun){
   const lighter=expeditionShip('lighter'),ferry=laneRoutePort(ferryName);
-  return [s.phase==='berth'?'The scientists are aboard. Land on Night Ferry.':s.liftRun.arrival?'Hold outside the stern until the lighter clears the bay.':s.phase==='start'?'Rendezvous within 300 m of the survey lighter.':'Escort Quill and Senet to Night Ferry.',lighter?'Lighter hull '+Math.ceil(100*lighter.health/lighter.maxHealth)+'% · '+num(dist(lighter.pos,ferry.pos)/1000)+' km to carrier':ferry.name];
+  if(phase==='berth')return ['The scientists are aboard. Land on Night Ferry.',''];
+  if(s.lightDocked)return ['The lighter is aboard. Close to within 1 km of Night Ferry.',''];
+  const order=s.liftRun.arrival?'Hold outside the stern until the lighter clears the bay.':
+   phase==='start'?'Rendezvous within 300 m of the survey lighter.':
+   s.liftRun.waitForEscort?'Close within 350 m so the lighter can use cruise.':'Stay within 800 m of Quill and Senet’s lighter.';
+  return [order,lighter?'Lighter hull '+Math.ceil(100*lighter.health/lighter.maxHealth)+'% · '+displayDistance(dist(lighter.pos,ferry.pos))+' to carrier':''];
  }
  const text=leg==='juniperDefense'?{start:'Join Amber flight above Juniper Beacon.',screen:'Hold the orbital line with Amber flight.',capital:'Concentrate fire on the Choir launch vessel.',mop:'Drive the remaining fighters away from the runway.',reinforcement:'A second heavy has decloaked. Listen for orders.',berth:'Break off and return to Juniper Beacon.'}:leg==='juniperLift'?{start:'Rendezvous with the scientists’ lighter.',run:'Cover the lighter to Night Ferry.',berth:'The lighter is aboard. Land on Night Ferry.'}:{start:'Form up with Orrel outside the carrier.',approach:'Lead the flights out of the cloud.',guard:'Clear the home gate for the bomber flight.',open:'Take Alpha through the home gate.'};
  const lighter=expeditionShip('lighter');return [text[phase],phase==='run'&&lighter?'Lighter hull '+Math.ceil(100*lighter.health/lighter.maxHealth)+'% · '+num(dist(lighter.pos,evacuationFerry)/1000)+' km to carrier':evacuationObjective()?.name||''];
