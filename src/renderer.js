@@ -1019,12 +1019,15 @@ class SpaceRenderer{
     // Small oil lamps on the tables warm the leather and the cups.
     if(loc.x>1.25&&loc.y<.05){
      float bay=loc.z< -2.11?-4.01:loc.z<1.92?-.21:4.06;
-     vec3 delta=(bay>2.?vec3(3.06,-1.348,4.80):vec3(3.24,-1.348,bay))-loc;
+     // The last lamp sits on the return above the seat back. Trace
+     // its reflection to that higher plane, including the rail shadow.
+     vec3 delta=(bay>2.?vec3(4.043,-1.043,4.755):vec3(3.24,-1.348,bay))-loc;
      float d2=dot(delta,delta);
      vec3 ray=normalize(delta);
      float h=max(0.,dot(nn,normalize(ray+view)));
      float nd=max(0.,dot(nn,ray));
-     linear+=vec3(1.,.46,.15)*(.092/(.022+d2))*(albedo*(.08+nd)+gloss*pow(h,26.)*nd);
+     float clear=bay>2.&&loc.x<3.88?smoothstep(-1.18,-1.111,loc.y+delta.y*(3.88-loc.x)/delta.x):1.;
+     linear+=vec3(1.,.46,.15)*clear*(.092/(.022+d2))*(albedo*(.08+nd)+gloss*pow(h,26.)*nd);
      if(wood&&nn.y>.93&&abs(loc.y+1.42)<.002&&reflected.y>.02){
       // Intersect the reflected sightline with the little hurricane
       // glass. Vary the width and polish with the grain on the table.
@@ -1076,7 +1079,7 @@ class SpaceRenderer{
       float across=dot(miss,vec2(along.y,-along.x))+.024*(wear-.5);
       vec2 footprint=vec2(across/.066,dot(miss,along)/spread);
       float polish=.15+1.00*smoothstep(.18,.84,.26*patina+.74*wear);
-      linear+=vec3(1.,.43,.108)*exp(-1.24*dot(footprint,footprint))*polish;
+      linear+=vec3(1.,.43,.108)*clear*exp(-1.24*dot(footprint,footprint))*polish;
      }
     }
     // Catch the amber shelf strips in the polished public counter.
@@ -1136,6 +1139,13 @@ class SpaceRenderer{
       linear+=vec3(.22,.33,.49)*pow(max(0.,1.-abs(reflected.z-.2)),32.);
      }
     }
+    // The upper rail cuts the light across the back row. Leave the
+    // narrow transmitted glints on the shoulders and the heavy heel.
+    if(loc.x>3.81&&loc.x<4.17&&loc.z>5.09&&loc.z<5.80&&loc.y> -1.116&&loc.y<-.58){
+     float lit=smoothstep(-1.11,-1.06,loc.y)*(1.-smoothstep(-.79,-.65,loc.y));
+     linear*=vec3(.25,.22,.20)*(.55+.45*lit);
+     if(glass)linear+=vec3(.72,.31,.057)*pow(max(0.,1.-abs(reflected.z+.78)),34.)*lit;
+    }
     if(steel){
      // The long mullions and lit shelves break up the dark steel.
      float band=pow(max(0.,1.-abs(reflected.x-.64)),18.);
@@ -1180,19 +1190,41 @@ class SpaceRenderer{
      float focus=1.-smoothstep(.055,.53,length(vec2(dx*.61,dz)));
      linear+=vec3(1.,.46,.143)*focus*focus*polish*.87;
     }
+    if(em== -12.){
+     // The pale upper band of the tumbler transmits cool window light.
+     // A longer path through the cordial absorbs the blue at the edges.
+     float h=loc.y+1.115;
+     float edge=pow(1.-clamp(dot(nn,view),0.,1.),3.);
+     float rim=smoothstep(.139,.145,h)+1.-smoothstep(.006,.02,h);
+     float strip=pow(max(0.,1.-abs(reflected.z+.60)),14.);
+     float beer=(1.-smoothstep(.094,.097,h))*smoothstep(.013,.021,h);
+     float film=caseGrain(loc.zy*vec2(164.,51.));
+     float facing=clamp(dot(view,nn),0.,1.);
+     float line=1.-smoothstep(.001,.004,abs(h-.095));
+     float vertical=pow(max(0.,1.-abs(reflected.z-.42)),18.);
+     float pane=pow(max(0.,1.-abs(reflected.z+.17)),8.);
+     float caustic=exp(-130.*abs(h-.021+.004*film));
+     vec3 amber=vec3(.50,.114,.008)*(.19+.81*caustic)*(.26+.74*facing);
+     vec3 clearGlass=vec3(.013,.023,.036)+vec3(.064,.12,.18)*pane;
+     linear=.022*linear+mix(clearGlass,amber,beer)
+       +vec3(1.,.48,.10)*(.54*strip+.15*rim+.09*line+.14*caustic)
+       +vec3(.36,.48,.61)*(.47*edge+.72*vertical+.12*rim);
+     linear*=.72+.39*film;
+    }
     if(em== -7.||em== -8.||em== -10.){
      // Diffusing glass wraps a hot core. The rim has a longer path
      // through amber glass. The flutes keep their own moving highlights.
      bool wall=em== -7.;
-     float height=abs(loc.y+(em== -10.?.858:wall?.58:1.348))/(em== -10.?.093:wall?.108:.057);
+     float height=abs(loc.y+(em== -10.?.858:wall?.58:loc.z>2.?1.043:1.348))/(em== -10.?.093:wall?.108:.057);
      float face=clamp(dot(nn,view),0.,1.);
      float heat=(1.-smoothstep(.10,1.02,height))*smoothstep(.18,.99,face);
      vec3 mantle=mix(vec3(.67,.118,.016),vec3(2.3,1.36,.82),heat);
      float streak=pow(max(0.,1.-abs(reflected.z-.28)),25.);
-     if(em== -10.){
+     if(em== -10.||em== -8.){
       vec2 dust=vec2(loc.z+.31*loc.x,loc.y);
       float film=caseGrain(dust*vec2(97.,22.))*.61+caseGrain(dust*274.)*.39;
       mantle*=vec3(1.,.92,.75)*(.62+.58*film+.20*heat);
+      if(em== -8.)mantle*=.29+.71*heat;
      }
      linear=linear*.055+mantle*(wall?1.:.82)+vec3(.48,.54,.62)*streak*(1.-heat);
     }else linear+=albedo*max(0.,em)*3.2;
@@ -1208,7 +1240,7 @@ class SpaceRenderer{
       if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))linear*=texture2D(relief,uv).a;
      }
     }
-    if(hasRelief>0.&&nn.y>.35&&((height>.49&&height<.526)||(height>.778&&height<.782)||(height>1.078&&height<1.084))){
+    if(hasRelief>0.&&nn.y>.35&&((height>.49&&height<.526)||(height>.778&&height<.782)||(height>1.078&&height<1.086))){
      vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
      if(all(greaterThanEqual(uv,vec2(0.)))&&all(lessThanEqual(uv,vec2(1.))))linear*=pow(texture2D(relief,uv).r,2.35);
     }

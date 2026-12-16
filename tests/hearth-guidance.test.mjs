@@ -395,22 +395,28 @@ test('bar glass and metal stay rounded and each shelf carries its own contact sh
  // Check the nearest drink has a raised meniscus and a handle on the
  // aisle side, with the cup sitting inside the edge of the table.
  assert.ok(run(`(()=>{
-   const rack=new Set(),lamps=new Set(),drink=new Set();
+   const rack=new Set(),lamps=new Set(),drink=new Set(),glass=new Set();
+   const {x:lx,y:ly,z:lz,glassZ}=hearthWindowLight;
    let handle=false;
    for(let i=0;i<barMesh.e.length;i++){
      const material=barMesh.e[i];if(material> -4)continue;
      const x=barMesh.p[3*i]+hearthBarOrigin[0],y=barMesh.p[3*i+1]+hearthBarOrigin[1],z=barMesh.p[3*i+2]+hearthBarOrigin[2];
      if(material===-7)rack.add([13.94,16.99].find(center=>Math.hypot(x+21.135,z-center)<.068));
      if(material===-8){
-       if(y<.803||y>.909)return false;
-       lamps.add([11.48,15.28,20.29].find(center=>Math.hypot(x+(center===20.29?14.04:13.86),z-center)<.050));
+       const base=z>19?ly:.78;
+       if(y-base<.023||y-base>.129)return false;
+       lamps.add([11.48,15.28,lz].find(center=>Math.hypot(x-(center===lz?lx:-13.86),z-center)<.050));
+     }
+     if(material===-12){
+       if(Math.hypot(x-lx,z-glassZ)>.0411||Math.hypot(x-lx,z-lz)<.055)return false;
+       glass.add(Math.round((y-ly)*1000));
      }
      const cup=hearthBoothCups[0];
      if(Math.abs(x-cup.x)>.13||Math.abs(z-cup.z)>.13)continue;
      if(material===-9)drink.add(Math.round(y*1000));
      if(material===-4&&z>cup.z+.09&&z<cup.z+.13&&y>.83&&y<.89)handle=true;
    }
-   return rack.size===2&&!rack.has(undefined)&&lamps.size===3&&!lamps.has(undefined)&&drink.has(894)&&drink.has(896)&&handle;
+   return glass.has(0)&&glass.has(145)&&rack.size===2&&!rack.has(undefined)&&lamps.size===3&&!lamps.has(undefined)&&drink.has(894)&&drink.has(896)&&handle;
  })()`));
  // A low eye can see the far edge of the drink. Both its geometric
  // winding and shading normals must face up, including the curved edge.
@@ -610,7 +616,10 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
                  cup=Math.min(cup,Math.hypot(x-vessel.x-r*Math.cos(vessel.angle),z-vessel.z-r*Math.sin(vessel.angle))-.008);
                }
              }
-             bulb=Math.min(bulb,Math.hypot(x+14.04,z-20.29)-.055);
+             }
+           const light=hearthWindowLight;
+           if(y>=light.y&&y<light.y+.145){
+             bulb=Math.min(bulb,Math.hypot(x-light.x,z-light.z)-.055,Math.hypot(x-light.x,z-light.glassZ)-.041);
            }
            if(Math.abs(x+14.34)>.46||Math.abs(z-20.30)>.875)continue;
            if(palm)fingers=Math.min(fingers,y-.780);
@@ -633,7 +642,42 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
  assert.ok(stats.cup>.002&&stats.bulb>.01&&stats.compression>0&&stats.compression<.025,JSON.stringify(stats));
 });
 
-test('the aisle camera holds both pilots, cups and lamp as Rook sits and keeps his eyeline on the cut',()=>{
+test('Kade rests her upper fingers on her other hand through the lean',()=>{
+ const run=open(new Map());
+ const measures=run(`(()=>{
+   const results=[];
+   for(const t of [0,.73,1.35,1.56,1.94,2.12,4.3,5.2]){
+    const hands={};
+    renderer.mesh=(key,build,pos,scale,basis)=>{
+     if(!key.startsWith('resting hand oak '))return;
+     const mesh=typeof build==='function'?build():build;
+     const points=hands[key.endsWith('-1')?'upper':'lower']=[];
+     for(let i=0;i<mesh.p.length;i+=3){
+      const q=mountToWorld(mesh.p.slice(i,i+3),pos,basis,scale);
+      points.push(q.map(v=>Math.round(v*1000)));
+     }
+    };
+    arrivalActor(hearthBarParty('booth',t,'Kade','',0,t).cast.find(c=>c.role==='kade'),t);
+    // Compare the two skins in millimetre cells. Adjacent samples
+    // may be up to three cells apart on the donor mesh.
+    const bins=new Map();
+    for(const [x,y,z] of hands.lower){
+     const k=x*100000+z;
+     bins.set(k,Math.max(bins.get(k)||0,y));
+    }
+    let gap=Infinity;
+    for(const [x,y,z] of hands.upper)for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
+     const h=bins.get((x+i)*100000+z+j);
+     if(h)gap=Math.min(gap,y-h);
+    }
+    results.push(gap);
+   }
+   return results;
+ })()`);
+ assert.ok(measures.every(gap=>gap>=0&&gap<=3),JSON.stringify(measures));
+});
+
+test('the aisle camera holds both pilots, the mug and the rear lamp as Rook sits and keeps his eyeline on the cut',()=>{
  const run=open(new Map());
  run(`function boothFrame(t,speaker){
    const room=hearthBarParty('booth',t,speaker,'',t,t),{camera,cast}=room,heads={};
@@ -649,7 +693,7 @@ test('the aisle camera holds both pilots, cups and lamp as Rook sits and keeps h
        facing:V.dot(right,basis[2])};
    };
    for(const who of cast.filter(a=>a.role==='rook'||a.role==='kade'))arrivalActor(who,t);
-   return {...heads,table:[...hearthBoothCups.map(c=>[c.x,.78,c.z]),[-14.04,.78,20.29]].map(project)};
+   return {...heads,table:[...hearthBoothCups.map(c=>[c.x,.78,c.z]),room.lamps[2].slice(0,3)].map(project)};
  }`);
  for(const time of [0,.5,1,1.55,2.1,2.5,4]){
    const shot=run("boothFrame("+time+",'Kade')");
