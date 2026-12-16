@@ -247,6 +247,14 @@ At the radiator one shot towards a battery 546 m away hit the service hall after
 
 The pilot arrived with both workers. The 10,000 cr settlement and 3,200 cr recovery payment left 20,480 cr after the hold scene, including after reload. Compare sending the worker’s signature with copying only the berth code. Both decisions were checked separately. The rehearsal ends with the latter and the rank 16 dispatch still due. A separate check supplied the required earnings and followed Onda back to the chart table to copy the eastern bearing. Still fly the intervening contracts without supplied earnings.
 
+## The eastern bearing
+
+The [launch pilot](http://127.0.0.1:8942/carrier-680/review-starts.html?start=bearing) copied the bearing at the chart table. The rank interval was supplied. Listen on the yard channel. Take the marked passage with Objective and Dock. The [queued jump](http://127.0.0.1:8942/carrier-680/review-starts.html?start=ondahold) can be cancelled with Escape. Loading 0.7 seconds into either crossing now keeps the ship in transit. The return test stages the wing at the western aperture.
+
+At the [eastern exit](http://127.0.0.1:8942/carrier-680/review-starts.html?start=orelift), wait for Onda’s bearing, use Go To and get within 1.5 km of the lift. Wait for the chart before leaving for Cedar Spire. The simulation reached the ore lift at 1,497 m, saved, reloaded, heard the relief pilots, and flew to the [seven contacts](http://127.0.0.1:8942/carrier-680/review-starts.html?start=intercept). At 3 km Onda calls his flight back. Select him and rejoin until within 2.5 km. The marker returns to a fighter without taking away a selected target. The same pilot with scripted aim reached the [landing gallery approach](http://127.0.0.1:8942/carrier-680/review-starts.html?start=gallery) after three wing losses. These five additional starts are local snapshots of a simulation run.
+
+Next fly the exposed approach and the lower service bore, confirm the shield indicators, then check the gallery conversation and Hasumi’s departure. Test Kade’s diversion during flight as well as with the targeted regression. The return to Brass Spire and debrief still need a continuous run.
+
 ## Remaining audit
 
 The initial inventory found 121 defined steps in 13 Hollow Choir chapters and 40 in 13 Second Register chapters. These counts exclude internal phases, optional errands and opportunities between chapters. They cannot establish playtime or quality.

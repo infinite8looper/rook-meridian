@@ -360,8 +360,8 @@ function updateSilverBattle(s,dt){
   if(b.warning===3&&r.heard.includes('silverAbort')){
    retryExpeditionFlight('silverCheckpoint');notify('Flight scattered · restored at the Silver Spire ore lift');return true;
   }
-  if(b.warning&&b.warning<3&&gap<2500){clearSilverRecall(r);save();return true}
-  if(!b.warning&&gap>3000){b.warning=1;b.elapsed=0;queueFlightOrders(r,'silverRecall');save()}
+  if(b.warning&&b.warning<3&&gap<2500){clearSilverRecall(r);selectExpedition(true);save();return true}
+  if(!b.warning&&gap>3000){b.warning=1;b.elapsed=0;queueFlightOrders(r,'silverRecall');selectExpedition(true);save()}
   else if(b.warning&&b.warning<3){
    b.elapsed+=dt;
    if(b.elapsed>=30||fort<(b.warning===1?8500:7500)){

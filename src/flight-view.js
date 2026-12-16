@@ -777,6 +777,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (!off&&st?.kind==='wagerRace'&&wagerControl())||
   (!off&&st?.krell&&krellFlightGuide()?.control)||
   (!off&&st?.yard&&yardHelmControl())||
+  (!off&&st?.arch&&archHelmControl())||
   (!off&&st?.bellFlight&&bellConvoyGuide()?.control)||
   (!off&&(st?.bellFlight==='station'||st?.bellRoom==='mine')&&bellMineControl(st))||
   (!off&&text===st?.text&&wardControl(st))||

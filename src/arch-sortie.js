@@ -410,8 +410,8 @@ function archObjective(){
   if(phase==='start')return expeditionShip('onda');
   if(phase==='refuge')return expeditionMark('Silver Spire relief flight',V.add(archSites().refuge,[160,95,250]));
   if(phase==='approach')return expeditionMark('Outer patrol line',archSites().patrol);
-  if(phase==='patrol')return archActors('advance')[0]||expeditionShip('onda');
-  if(phase==='ridge'&&s.silverFlight?.battle)return archPort();
+  if(phase==='patrol')return s.silverFlight?.battle?.warning?expeditionShip('onda'):archActors('advance')[0]||expeditionShip('onda');
+  if(phase==='ridge'&&s.silverFlight?.battle)return expeditionShip('onda')||archPort();
   if(phase==='ridge')return expeditionMark('Cedar Spire approach',V.add(archSites().gallery,[-900,220,-1040]));
   if(phase==='siege'&&s.boreLeg!=null)return archRouteFix(s.boreLeg);
   if(phase==='siege')return archActors('feed').sort((a,b)=>dist(a.pos,flight.pos)-dist(b.pos,flight.pos))[0]||archPort();
@@ -449,9 +449,22 @@ function archOrders(){
  const s=expeditionState(),phase=s.phase;
  if(s.cedarEscort)return cedarEscortOrders(s);
  if(s.archDeparture)return archDepartureOrders(s);
- if(s.silverFlight?.battle&&phase==='patrol')return [s.silverFlight.battle.warning?'Return to Onda’s flight.':'Break the seven-ship interception.',archActors('advance').length+' fighters · '+(dist(flight.pos,expeditionShip('onda').pos)/1000).toFixed(1)+' km to Onda'];
- if(s.silverFlight&&s.phase==='refuge')return [s.silverFlight.inside?'Listen to the Silver Spire lift desk.':'Fly to Silver Spire outpost.',(dist(flight.pos,archSites().refuge)/1000).toFixed(1)+' km · ore lift'];
- if(s.silverFlight&&s.phase==='approach')return ['Fly to the governor’s retreat.',(dist(flight.pos,archSites().gallery)/1000).toFixed(1)+' km · Cedar Spire'];
+ if(s.silverFlight){
+  const b=s.silverFlight.battle,onda=expeditionShip('onda');
+  if(phase==='start')return ['Listen to Onda at the passage exit.','Wait for the bearing to the Silver Spire ore lift.'];
+  if(phase==='refuge'){
+   if(s.silverFlight.inside)return ['Listen to the Silver Spire lift desk.','Wait for the relief pilots to mark the retreat.'];
+   return ['Approach Silver Spire outpost. Objective (N) → Go To (F2).',(dist(flight.pos,laneRoutePort('Ryuku Base').pos)/1000).toFixed(1)+' km · within 1.5 km of the ore lift'];
+  }
+  if(phase==='approach')return ['Fly to the governor’s retreat. Objective (N) → Go To (F2).',(dist(flight.pos,archSites().gallery)/1000).toFixed(1)+' km · Cedar Spire'];
+  if(b&&phase==='patrol'&&onda){
+   const gap=(dist(flight.pos,onda.pos)/1000).toFixed(1)+' km to Onda',left=archActors('advance').length;
+   if(b.warning)return ['Return to Onda’s flight. Objective (N) → Formation (F4).',gap+' · close to 2.5 km'];
+   return ['Protect the wing. Stay within 3 km of Onda.',left+(left===1?' fighter':' fighters')+' remaining · '+gap];
+  }
+  if(b&&phase==='ridge')return ['Follow Onda to Cedar Spire.','Stay in formation to the shield line · N → F4'];
+  if(phase==='berth')return ['Dock at the landing gallery while the wing covers you.','Objective (N) → Dock (F3)'];
+ }
  const orders={
   archDeparture:{start:'Rendezvous with Onda outside Brass Spire.',open:'Fly to the Silent Arch jump hole with Onda.'},
   archAttack:{start:'Join the Serpent fighters at the hole.',refuge:'Meet the relief flight outside Silver Spire.',approach:'Fly ahead to the outer patrol line.',patrol:'Break the advance patrol.',ridge:'Fly to the governor’s retreat.',siege:'Destroy the four shield feeds protecting the landing gallery.',berth:'Dock with the gallery while the wing covers you.'},
