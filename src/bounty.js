@@ -330,6 +330,11 @@ function bountyOrders(){
  if(s.away)return ['Return to the interception sector.',Math.ceil(35-s.away)+' s until dispatch recalls the contract'];
  const remaining=world.filter(e=>e.bountyLeg===st.leg&&!e.dead).length;
  const {patrolCrew:crew,patrolCall:call}=p.mission.def;
+ if(call?.mail){
+  const office=patrolSortingOffice(st);
+  if(!office)return ['Clear the marked flight · '+remaining+' remaining',s.warned?'Els has the forwarding list':'The forwarding list went down with the platform'];
+  return [st.text,s.warned?'Els has the forwarding list':'Optional · Scan the platform (O) within '+displayDistance(cargoScannerRange)+' for Els before it goes down'];
+ }
  if(call?.ward&&!s.warned&&!s.relief)return ['Warn '+call.ship+' before reinforcements arrive.',
   'Scan a marked ship within '+displayDistance(cargoScannerRange)+' (O) · '+remaining+' remaining'];
  if(crew){
@@ -339,7 +344,6 @@ function bountyOrders(){
   const status=call?.ward?call.ship+(s.warned?' warned':' turned back')+' · ':'';
   return ['Clear the marked flight · '+remaining+' remaining',status+crew.name+' · '+support+extra];
  }
- if(call?.mail)return [st.text,s.warned?'Els has the forwarding list':'Scan the platform for Els before it goes down'];
  const hint=call?(s.warned?call.ship+' warned · '+(s.relief?'second flight on station':st.reserve+' inbound'):
   s.relief?call.ship+' turned back':'Scan a marked ship to warn '+call.ship+' before reinforcements arrive'):st.site+' · '+p.mission.def.targetFaction;
  return ['Clear the marked flight · '+remaining+' remaining',hint];
@@ -462,6 +466,9 @@ function briefDeadLetters(jobs){
   late:'Els bought a box of envelopes. She’s sending the letters back with a note in each one to say where she looked.'};
 }
 
+function patrolSortingOffice(st){
+ return world.find(e=>e.bountyLeg===st.leg&&e.bountySlot===0&&e.structure&&!e.dead&&!e.docked);
+}
 function patrolHelmControl(){
  const m=p?.mission,s=m?.bounty,st=step();
  if(mode!=='flight'||!s||st?.kind!=='bounty'||m.system!==p.system||m.terminalClosing||p.port||
@@ -473,7 +480,16 @@ function patrolHelmControl(){
   return;
  }
  const call=m.def.patrolCall;
- if(!call||call.mail||s.warned||s.relief||s.away)return;
+ if(!call||s.warned||s.away)return;
+ if(call.mail){
+  const office=patrolSortingOffice(st);
+  if(!office||!sensorVisible(office)||flight.auto&&flight.auto!==office.id)return;
+  if(target()!==office)return offer('select','Select sorting office',office);
+  if(canScanShip(office))return offer('scan','Scan for Els',office);
+  if(!flight.auto)return offer('goto','Approach sorting office',office);
+  return;
+ }
+ if(s.relief)return;
  const eligible=e=>e?.bountyLeg===st.leg&&e.bountySlot<st.wing&&canScanShip(e);
  const selected=target();
  if(eligible(selected))return offer('scan','Scan for '+call.ship,selected);

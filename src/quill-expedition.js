@@ -373,6 +373,20 @@ function quillBrief(st){
  const s=p.mission.expeditionState;
  return (st.expedition==='yards'?lead:s?.phase==='approach'?'Voss’s docket puts Senet at field GA 4716. ':'')+expeditionOrders().join(' ');
 }
+// Kade marks a route without taking the helm. Each press authorizes
+// just the current crossing or the final approach to the university.
+function universityControl(){
+ if(p?.slot!=='classic'||p.chapter!==4||!p.tobinGift||p.mission||p.port||
+    !p.quillCourse||p.quillPlotPending||mode!=='flight'||warp||transit||flight.sequence||
+    flight.localCourse||flight.auto||flight.dockingWait||flight.berthQueued||flight.gateQueued||heldDockOrder())return;
+ const e=obj();
+ if(!e||!canRouteToBerth(e))return;
+ if(p.system==='Cambridge'){
+  if(routeEnd||e!==laneRoutePort('Cambridge'))return;
+ }else if(routeEnd!=='Cambridge'||!e.destination||e!==routeTarget())return;
+ const label=e.destination?'Jump to '+DisplayNames.text(e.destination):'Dock at '+DisplayNames.text(e.name);
+ return {id:e.id,label,action:'university:'+p.system+'/'+e.id};
+}
 function quillIntervalOrders(){
  if(p?.slot!=='classic'||p.chapter!==4||p.mission||!p.tobinGift)return null;
  const work=currentStoryWork();
@@ -383,11 +397,23 @@ function quillIntervalOrders(){
  }
  const title=p.quillBookmark!=null?'Return to Kade about the interview.':'Meet Kade at the university bar on Scholar’s Reach.';
  if(p.system==='Cambridge'&&p.port==='Cambridge')return [title,'Concourse → Join Kade at the table'];
+ if(p.port==='Leeds'&&(birthdayAvailable()||carryingReply()))return [title,carryingReply()?
+  'Optional · Bar → Give Els the reply. Launch for Kade.':'Optional · Dispatch → Four birthdays. Launch for Kade.'];
  if(p.port)return [title,p.quillCourse?'Launch to follow the plotted route.':'Dispatch → Plot a course to Scholar’s Reach'];
  if(p.quillPlotPending)return [title,'Wait for Kade’s transmission to finish. The course will be marked.'];
  if(p.quillCourse){
+  if(birthdayAvailable()||carryingReply()){
+   const port=laneRoutePort('Leeds');
+   if(port&&(flight.localCourse?.destination===port.id||flight.auto===port.id&&flight.autoMode==='dock')){
+    return carryingReply()?['Return Pip’s letter to Greyhaven.','Bar → Give Els the reply. Kade can wait.']:
+     ['Collect Pip’s birthday cards at Greyhaven.','Dispatch → Four birthdays. Kade can wait.'];
+   }
+  }
   if(p.system==='Cambridge'&&obj()===laneRoutePort('Cambridge'))return [title,'Objective (N) → Dock (F3) at Scholar’s Reach'];
-  if(routeEnd==='Cambridge'&&obj()?.destination)return [title,'Objective (N) → Dock (F3) at the marked crossing'];
+  if(routeEnd==='Cambridge'&&obj()?.destination){
+   const diversion=birthdayDiversion();
+   return [title,diversion?'Optional · Controls → Nav → '+diversion.label:'Objective (N) → Dock (F3) at the marked crossing'];
+  }
   return [title,'Dock and open Dispatch to plot Kade’s route again.'];
  }
  return [title,p.quillDispatch?'Dock and open Dispatch to plot Kade’s course.':'Listen for Kade or dock and open Dispatch.'];

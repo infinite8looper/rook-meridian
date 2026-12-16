@@ -163,6 +163,10 @@ function consoleMarkup(page,command=''){
   if(berth&&berth!==buyer)controls=button(berth.destination?'Best path + jump':'Best path + dock','flightcmd:berth/'+berth.id,'receiver-open')+controls;
   controls=willowNav()+searchNav()+orderNav()+lampNav()+postcardNav()+controls;
  }
+ if(page==='Nav'){
+  const delivery=birthdayDiversion();
+  if(delivery)controls=button(delivery.label,delivery.action,'receiver-open')+controls;
+ }
  if(page==='Nav'&&swimMailAvailable())controls=button('Freight mail','console:School','receiver-open')+controls;
  if(page==='Nav'&&cartReaderAvailable())controls=button('Cart slip','console:Cart','receiver-open')+controls;
  if(page==='Nav'&&larchReaderAvailable())controls=button('Larch tally','console:Larch','receiver-open')+controls;
@@ -332,7 +336,7 @@ function updateFlightConsole(){
  if(page==='Returns'){signature+='/'+!!inspectionReceiver()+'/'+(flight.sensorBand==='Loot')+'/'+(flight.sensorBand==='Convoy');if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
- if(page==='Nav')signature+=[p.mission?.border?.phase,flight.autoMode==='trail',!!survey,!!p.mission?.trial,contractCourseTarget()?.id,contractCourseLabel(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');
+ if(page==='Nav')signature+=[p.mission?.border?.phase,flight.autoMode==='trail',!!survey,!!p.mission?.trial,birthdayDiversion()?.action,contractCourseTarget()?.id,contractCourseLabel(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');
  if(page==='Receiver')signature+=[p.system,p.mission.step,!!survey.acquired,surveyPost()?.cleared,surveyPost()?.arrived,surveyPost()?.lost,Object.keys(survey.readings)].join('/');
 
  if(host._page!==signature){
