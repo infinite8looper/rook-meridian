@@ -564,10 +564,10 @@
     }
   },
   {
-    "key": "Ward\nRead its papers first. Plenty of innocent pilots sweat when they see an LSF wing.",
-    "line": "Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.",
+    "key": "Ward\nRead the papers first. Plenty of honest pilots get nervous when a patrol pulls alongside.",
+    "line": "Read the papers first. Plenty of honest pilots get nervous when a patrol pulls alongside.",
     "speaker": "Ward",
-    "text": "Read its papers first. Plenty of innocent pilots sweat when they see an LSF wing.",
+    "text": "Read the papers first. Plenty of honest pilots get nervous when a patrol pulls alongside.",
     "profile": {
       "names": [
         "Daniel",
@@ -735,10 +735,10 @@
     }
   },
   {
-    "key": "Elias Rook\nThe news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
-    "line": "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
+    "key": "Elias Rook\nSilas? I just spoke to him on the apron at Hearth. He could barely walk. How did he get to the border?",
+    "line": "Silas? I just spoke to him on the apron at Hearth. He could barely walk. How did he get to the border?",
     "speaker": "Elias Rook",
-    "text": "The news says Lonner was Orrel, and the LSF shot him. I knew him. The man could barely run a bar tab.",
+    "text": "Silas? I just spoke to him on the apron at Hearth. He could barely walk. How did he get to the border?",
     "profile": {
       "names": [
         "Rishi",
@@ -753,10 +753,10 @@
     }
   },
   {
-    "key": "Kade\nYou spoke to him today? Then remember the time. Write down which hand he held against the ship. If the notice changes tomorrow, I want something we can put beside it.",
-    "line": "You spoke to him today? Then remember the time. Write down which hand he held against the ship. If the notice changes tomorrow, I want something we can put beside it.",
+    "key": "Kade\nToday? Write down the time, and every word you can remember. If they change that notice tomorrow, I want your account beside it.",
+    "line": "Today? Write down the time, and every word you can remember. If they change that notice tomorrow, I want your account beside it.",
     "speaker": "Kade",
-    "text": "You spoke to him today? Then remember the time. Write down which hand he held against the ship. If the notice changes tomorrow, I want something we can put beside it.",
+    "text": "Today? Write down the time, and every word you can remember. If they change that notice tomorrow, I want your account beside it.",
     "profile": {
       "names": [
         "Samantha",
