@@ -62,6 +62,27 @@ function placeGreyhavenSmog(){
 function greyhavenApproach(){
  return p?.system==='Leeds'&&step()?.refugeRoom==='tobin'&&p.mission.greyhavenArrival;
 }
+function greyhavenOrders(){
+ const planet=laneRoutePort('Leeds'),following=planet&&flight.auto===planet.id&&flight.autoMode==='dock';
+ return [greyhavenApproach()?.clearance?'Greyhaven · ring cleared.':'Make for Greyhaven’s planetary ring.',
+  following?'Docking autopilot engaged.':'Objective (N) → Dock (F3) · Tobin’s shop is on the surface.'];
+}
+function greyhavenBrief(){
+ if(!p.port)return 'Kade went to Scholar’s Reach to look for Quill. Rook needs shelter with his old employer. '+greyhavenOrders().join(' ');
+ if(p.port!=='Leeds')return 'Launch to reach Greyhaven. Tobin keeps a shop on the surface.';
+ if(greyhavenApproach()?.counter)return 'Tobin paid you 25,000 credits. Purchases are optional. Return to the Concourse to finish the visit.';
+ if(lastPortTab!=='refuge')return 'Tobin took Rook in as an apprentice. Choose Visit Tobin’s equipment shop on the Concourse.';
+ const m=p.mission,tin=m.tobinBench,i=m.refugeLine||0;
+ if(tin?.inside){
+  const v=tin.travel||0;
+  const action=v>=2?'The tray holds your share of the first engine rebuild.':
+   (tin.target||0)>v+.0001?'Wait for the mechanism to stop.':v>=1?'Lift the parts tray.':'Release the hasp.';
+  return action+' Choose Back to Tobin to resume.';
+ }
+ if(i===3)return 'Tobin wants to know what happened. Tell him about Van Esch or ask him for a minute.';
+ if(i===roomDialogue('tobin').length-1)return 'Choose Open the equipment counter. You can keep your ship and the money.';
+ return 'Continue with Tobin.'+(tin?.offered?' Examining the tool tin is optional.':'');
+}
 function updateGreyhavenArrival(){
  const approach=greyhavenApproach();if(!approach||p.port)return;
  const planet=laneRoutePort('Leeds');

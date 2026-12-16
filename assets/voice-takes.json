@@ -35636,5 +35636,27 @@
     "reference_sha256": "c40771319db98588562a00bd349376dd9c8434e17b215301cf9e3b2314533f94",
     "reference_text": "Waystation Nine, our passenger is due at the summit. Request the inner berth for transfer.",
     "device": "cpu"
+  },
+  "df174fc8f17b980e5ced.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 3742846920,
+    "speaker": "Ellis Ward",
+    "text": "The bridge is gone. Rook, take the ships crossing our bow!",
+    "reference_sha256": "149bfaa92b15e43aa36b93550dc536e766b87d601b2b4de8896743bb8812b50c",
+    "reference_text": "Foundry has its supplies. That ore convoy might actually ship on time.",
+    "device": "cpu"
+  },
+  "0bfd1c414e425c90dfd2.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 201137217,
+    "speaker": "Waystation Nine",
+    "text": "Scope is clear. Recovery flight, you have the corridor. Check both pieces of the hull.",
+    "reference_sha256": "d90e4259ae833d1d331111b373519323463c0b27e67169d31826693ed3d4d542",
+    "reference_text": "Berth six is yours. Escort ships, keep the freight corridor clear.",
+    "device": "cpu"
   }
 }

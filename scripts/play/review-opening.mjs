@@ -176,12 +176,25 @@ try{
  vale("doAction('campaigns');doAction('slot:register');doAction('skip')");
  await capture(vale,'valeclock','The Second Register · A Minute Missing','Resume. On Nav choose Objective, then Interact.',"mode==='flight'&&step().kind==='scan'&&initialPortDisplay()==='orders'",['pause']);
 
+ const split=rehearsal();
+ split(`p=newPilot('classic');Object.assign(p,{system:'Magellan',chapter:3,rank:7,wayfarerSurvey:1,port:null});
+ p.mission={source:'story',index:3,step:6,system:p.system,n:0,departureRevision:2,lanternDeparture:{branch:'after'}};
+ spawnLocal();enterFlight();const raid=outlawState(),u=raid.raid;u.launchKade=u.incoming=true;u.incomingAt=0;buildLanternRaid(raid);
+ const kade=outlawShip('kade')||raidShips().find(e=>e.outlawRole==='kade');
+ kade.docked=false;delete kade.npcPort;kade.pos=V.add(raidPort().pos,[400,25,560]);flight.pos=V.add(kade.pos,[40,10,-50]);
+ armLanternRaid(raid);for(const e of raidFoes())hurt(e,1e6,1e6,'pulse',false);
+ for(let i=0;i<8000&&radio?.flightOrder!=='farewell';i++){updateRadio(.05);updateOutlaw(.05)}`);
+ await capture(split,'lanternsplit','Lantern Anchor · Separate routes','Resume after the last attackers fall. Listen to Bell and Kade. Which route should you take and who is waiting on the other side?', "mode==='flight'&&assignmentText().includes('exit fixes')",['pause']);
  const shop=rehearsal();
  shop(`p=newPilot('classic');Object.assign(p,{system:'Leeds',chapter:3,port:'Leeds',greyhavenSurvey:1});
    p.mission={source:'story',index:3,step:allStory()[3].steps.findIndex(s=>s.refugeRoom==='tobin'),
     system:'Leeds',n:0,departureRevision:2,greyhavenArrival:{calls:[],heard:[]}};
    spawnLocal();showOutlawRoom();`);
  await capture(shop,'tobinfront','Greyhaven · Public counter','Check the near rain, water, reflections and traffic beyond the workshop.',"outlawRoom()==='tobin'&&p.mission.tobinBench");
+ shop(`for(let i=0;i<3;i++)outlawRoomAction('next');outlawRoomAction('tell');
+   for(let i=0;i<8&&!p.mission.tobinBench.offered;i++)outlawRoomAction('next');
+   outlawRoomAction('tin')`);
+ await capture(shop,'tobintin','Greyhaven · The apprentice’s pay','Open the tin. Return to Tobin and finish the visit without buying equipment. Compare your credits before and after.',"outlawRoom()==='tobin'&&p.mission.tobinBench.inside&&assignmentText().includes('hasp')");
  const door=rehearsal();
  door(`p=newPilot('classic');Object.assign(p,{system:'Leeds',port:'Leeds',chapter:4,greyhavenSurvey:true,senetPanels:'aboard'});
    p.mission={source:'story',index:4,quillRevision:1,step:ClassicStory[4].steps.findIndex(s=>s.quillRoom==='shop'),

@@ -146,9 +146,11 @@ function assignmentText(){
  if(st?.escapeFlight&&p.system===p.mission.system)return escapeBrief();
  if(st?.labMeeting&&p.system===p.mission.system)return beckfordBrief();
  if(st?.refugeRoom==='lantern'&&p.system===p.mission.system)return lanternBrief();
+ if(st?.refugeRoom==='tobin'&&p.system===p.mission.system)return greyhavenBrief();
  if(st?.wayfarer==='raid'&&p.port==='Mactan Base')return 'Mair gave you two routes out. Make any repairs now, then launch to rejoin Kade outside Lantern Anchor.';
  if(st?.wayfarer&&!p.port&&p.system===p.mission.system){
-  const purpose=st.wayfarer==='siege'?'Van Esch referred you to Rowan Quill. The patrol has found the lab. ':'';
+  const purpose=st.wayfarer==='siege'?'Van Esch referred you to Rowan Quill. The patrol has found the lab. ':
+    p.mission.outlaw?.raid&&p.mission.outlaw.open?'Split up to lose the patrol. Kade will look for Quill. Take shelter with Tobin. ':'';
   return purpose+outlawOrders().join(' ');
  }
  if(st?.briefing==='ashby')return ashbyBrief();

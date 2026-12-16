@@ -170,7 +170,11 @@ function buildOutlawGroup(){
 }
 function outlawObjective(){
  const s=outlawState();
- if(s.raid)return s.open?surveyGate('Leeds'):raidFoes()[0]||outlawShip('kade')||raidPort();
+ if(s.raid){
+  if(s.open)return surveyGate('Leeds');
+  if(s.raid.far>0&&(!s.raid.incoming||raidFoes().length))return outlawShip('kade')||raidPort();
+  return raidFoes()[0]||outlawShip('kade')||raidPort();
+ }
  if(s.collector)return s.open?surveyGate('Magellan'):outlawShip('kade');
  if(s.leg==='siege')return s.open?surveyGate('Magellan'):outlawShip('patrol0')||outlawGroup().find(e=>e.outlawFoe&&!e.capital)||outlawShip('kade');
  if(s.leg==='hunters'&&!s.engaged&&!s.ice?.hail)return laneRoutePort('Freeport 4');
@@ -266,8 +270,18 @@ function lanternBrief(){
 function outlawOrders(){
  const s=outlawState();
  if(s.raid){
-  if(s.open)return [s.raid.exitApproach?'Jump to Greyhaven.':'Fly to the Greyhaven jump hole.','Kade is travelling to Scholar’s Reach via Ironmere.'];
-  if(!s.engaged)return [s.raid.incoming?'Identify the two incoming pairs.':'Rendezvous with Kade outside the collar.','Hold near the mine and listen to Kade’s transmission.'];
+  if(s.open){
+   const hole=surveyGate('Leeds'),following=hole&&flight.auto===hole.id&&flight.autoMode==='dock';
+   return [s.raid.exitApproach?'Jump to Greyhaven.':'Fly to the Greyhaven jump hole.',
+    following?'Approaching the jump hole.': 'Objective (N) → Dock (F3) · Kade takes the other route.'];
+  }
+  const foes=raidFoes();
+  if(s.raid.far>0&&(!s.raid.incoming||foes.length))return ['Return within 6 km of Kade · '+Math.ceil(10-s.raid.far)+' s',
+   flight.autoMode==='goto'&&getE(flight.auto)?.outlawRole==='kade'?'Closing on Kade.':'Objective (N) → Go To (F2)'];
+  if(!s.engaged)return [s.raid.incoming?'Identify the two incoming pairs.':'Rendezvous with Kade outside the collar.',
+   s.raid.launchKade?'Stay within 6 km of Kade. Listen to her call.':'Wait for Kade to launch. Hold clear of the collar.'];
+  if(!foes.length)return ['Receive the exit fixes.','Stay on the channel for Kade’s departure orders.'];
+  return ['Defend Lantern Anchor · '+foes.length+' left','Stay within 6 km of Kade. Cover Bell’s cutters.'];
  }
  if(s.collector?.waiting)return ['Hold at the survey gate.','Kade goes first. Your ship will follow automatically.'];
  if(s.collector&&!s.collector.attack&&!s.open)return ['Stay with Kade at the lower collar.','Listen while Van Esch answers the patrol.'];
@@ -281,11 +295,6 @@ function outlawOrders(){
  if(s.ice?.hail&&!s.engaged)return ['Identify the warrant flight.','Listen to the challenge. Keep Kade in sight.'];
  if(s.ice?.departure)return ['Follow the Lantern cutters.','Listen for Mair’s berth invitation.'];
  if(s.leg==='hunters')return s.engaged?['Break the warrant wing.','Keep Kade and Bell alive.']:['Head for repairs at Slate Anchor.','Stay with Kade through the ice field.'];
- if(s.raid){
-  if(s.open&&s.raid.exitApproach)return ['Jump to Greyhaven.','Couple to the marked jump hole. Kade has the other fix.'];
-  if(!s.engaged&&!s.raid.incoming)return ['Rendezvous with Kade outside Lantern Anchor.','Hold clear of the collar while she launches.'];
-  if(s.engaged&&!raidFoes().length&&!s.open)return ['Receive the exit fixes.','Stay on the channel for Kade’s departure orders.'];
- }
  return s.open?['Leave for Greyhaven through the marked jump hole.','Kade is taking a separate route to find Quill.']:['Defend Lantern Anchor.','Intercept the Directorate heavy fighters with Bell.'];
 }
 function outlawCue(sequence){

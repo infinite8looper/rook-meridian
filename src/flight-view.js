@@ -732,7 +732,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='boardTrial'&&!off&&p.mission.trial)[text,hint]=trialOrders(p.mission.trial);
  if(st?.kind==='wagerRace'&&!off)[text,hint]=wagerOrders();
  if(st?.expedition&&!off)[text,hint]=expeditionOrders();
- if(greyhavenApproach()&&!p.port)[text,hint]=p.mission.greyhavenArrival.clearance?['Dock at Greyhaven’s planetary ring.','Tobin keeps his shop at the equipment counter.']:['Set course for Greyhaven.','Stay on Kade’s channel as you leave the jump hole.'];
+ if(greyhavenApproach()&&!p.port)[text,hint]=greyhavenOrders();
  if(st?.wayfarer&&!off)[text,hint]=outlawOrders();
  if(st?.refugeRoom==='lantern'&&!off)[text,hint]=lanternOrders();
  if(st?.escapeFlight&&!off)[text,hint]=escapeOrders();
