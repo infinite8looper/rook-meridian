@@ -43,6 +43,8 @@ function raidActor(s,role,name,pos,model,health,options={}){
  if(!e)return;
  const saved=s.ships[role];
  if(saved?.visit||launch&&!saved)lanternDispatch(e,raidPort(),saved?.visit);
+ if(saved?.drawingFire)e.returnFireUntil=simTime+saved.drawingFire;
+ delete e.drawingFire;
  delete e.visit;
 }
 function buildLanternRaid(s){
@@ -70,7 +72,8 @@ function buildLanternRaid(s){
 function saveLanternRaid(s){
  const ships=raidShips(),port=raidPort();if(!ships.length||!port)return;
  for(const e of ships){
-  s.ships[e.outlawRole]={...storyCombatCondition(e),...(e.cutterFit?iceStores(e):e.lanternHeavy?lanternHeavyStores(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,docked:!!e.docked,
+  s.ships[e.outlawRole]={...storyCombatCondition(e),
+   ...(e.outlawRole==='wing0'?{drawingFire:Math.max(0,(e.returnFireUntil||0)-simTime)}:{}),...(e.cutterFit?iceStores(e):e.lanternHeavy?lanternHeavyStores(e):{}),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,pass:e.pass,docked:!!e.docked,
    ...(e.npcPort?{visit:{...e.npcPort,port:undefined}}:{})};
  }
  if(s.raid.heavyFit)saveLanternHeavyRounds(s.raid);
@@ -83,10 +86,16 @@ function armLanternRaid(s){
  s.engaged=true;u.alarmAt=s.age;u.launched=1;
  queueFlightOrders(u,'second','scramble','artifact');buildLanternRaid(s);selectOutlawObjective();save();
 }
+// Only the lead attacks the gallery. A nearby pilot can draw it off
+// by scoring hits, but a distant shot cannot lure it out of the battle.
+function drawingLanternLeader(e){
+ return e?.outlawRole==='wing0'&&e.returnFireUntil>simTime&&dist(e.pos,flight.pos)<1300;
+}
 function raidOpponent(e,s){
  if(!s.engaged)return null;
  if(e.outlawFoe){
   const port=raidPort();
+  if(!p.lanternGalleryBurned&&drawingLanternLeader(e))return flight;
   if(e.passSlot===0)return p.lanternGalleryBurned?nearest(raidShips().filter(q=>!q.outlawFoe&&!q.docked),e.pos)||port:port;
   if(e.passSlot===1)return outlawShip('kade')||port;
   return null;

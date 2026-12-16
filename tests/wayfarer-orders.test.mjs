@@ -53,12 +53,57 @@ test('the Lantern berth can be requested once and the desk names the missing peo
  assert.ok(run("!p.wardLaunch.answered&&p.lanternInquiry.crews===3"));
 });
 
+test('protecting the gallery draws the lead off the station only while Rook is close and scoring hits',()=>{
+ const run=pilot(6);
+ run(`let s=outlawState(),u=s.raid;
+ u.launchKade=u.incoming=true;u.incomingAt=0;u.heavyFit=true;buildLanternRaid(s);
+ const lead=()=>outlawShip('wing0'),pilotHit=()=>hurt(lead(),1,1,'pulse',true);
+ flight.pos=V.add(lead().pos,[0,0,600]);const identify=helm().dataset.action;
+ armLanternRaid(s);doAction(identify)`);
+ assert.ok(run("!flight.auto&&raidOpponent(lead(),s)===raidPort()"));
+ assert.match(run('assignmentText()'),/gallery.*5 hits.*1.3 km/);
+ run("doAction(helm().dataset.action);pilotHit()");
+ assert.ok(run("flight.auto===lead().id&&flight.autoMode==='track'&&raidOpponent(lead(),s)===flight"));
+ run("save();startPilot('classic');s=outlawState();u=s.raid");
+ assert.match(run('assignmentText()'),/Lead diverted/);
+ run("flight.pos=V.add(lead().pos,[1300,0,0])");
+ assert.ok(run("raidOpponent(lead(),s)===raidPort()"));
+ run("flight.pos=V.add(lead().pos,[0,0,500]);simTime+=6.1");
+ assert.ok(run("raidOpponent(lead(),s)===raidPort()"));
+ run("for(let i=0;i<4;i++)lanternGalleryHit(raidPort(),{source:lead().id})");
+ assert.match(run("assignmentText()"),/1 hit left/);
+ run("lanternGalleryHit(raidPort(),{source:lead().id})");
+ assert.match(run("assignmentText()"),/Gallery hit/);
+});
+
+for(const burned of [false,true])test('the '+(burned?'damaged':'intact')+' gallery tells the pilot where to find the reply',()=>{
+ const run=pilot(6);
+ run(`const s=outlawState();p.wardLaunch={sent:true,patched:7};p.lanternInquiry={route:'wire',crews:3};
+ p.lanternGalleryBurned=${burned};s.raid.heard.push('split');updateLanternExit(s);`);
+ assert.match(run('assignmentText()'),burned?/Wire cut.*Tobin/:/Beckford reply in Pilot log/);
+ assert.equal(run("!!p.wardLaunch.answered"),!burned);
+ assert.equal(run("helm().textContent"),'Jump to Greyhaven');
+});
+
+test('the Greyhaven planetary ring command survives the split without an active wing',()=>{
+ const run=pilot(7);
+ assert.equal(run('helm()?.textContent'),'Dock at Greyhaven');
+ run("const ring=helm().dataset.action;doAction(ring);doAction(ring);save();startPilot('classic')");
+ assert.ok(run("!helm()&&flight.autoMode==='dock'&&getE(flight.auto)===laneRoutePort('Leeds')"));
+ run("p.port='Leeds';lastPortTab='concourse';p.lanternInquiry={route:'wire',relay:'held'}");
+ assert.match(run("assignmentText()"),/Tobin has a harbour wire/);
+ run("p.lanternInquiry={route:'carry'}");
+ assert.match(run("assignmentText()"),/sealed enquiry/);
+});
+
 function pilot(stage){
  const {run,context,updateFlightHud}=game({startFree:false});
  context.refreshOrders=updateFlightHud;
  run(`mountViewer=()=>{};updateFlightConsole=()=>{};p=newPilot('classic');
- Object.assign(p,{chapter:3,port:null,system:${stage===3?"'New York'":"'Magellan'"},beckfordReferral:true,hearthSurvey:1,cressetSurvey:1,wayfarerSurvey:1});
+ Object.assign(p,{chapter:3,port:null,system:${JSON.stringify(stage===3?'New York':stage===7?'Leeds':'Magellan')},beckfordReferral:true,hearthSurvey:1,cressetSurvey:1,wayfarerSurvey:1});
  p.mission={source:'story',index:3,step:${stage},n:0,system:p.system,collectorSurvey:true,departureRevision:2};
+ if(${stage}===6)p.mission.lanternDeparture={branch:'after'};
+ if(${stage}===7){p.greyhavenSurvey=1;p.mission.greyhavenArrival={calls:[],heard:[]}}
  if(${stage}===5)p.mission.outlaw={leg:'hunters',ice:{departure:true,heard:[],calls:[]},lost:[],ships:{}};
  spawnLocal();enterFlight();
  if(${stage}===3){flight.pos=slateSurveyPoint(-10157,150,77236);updateOutlaw(.05)}
