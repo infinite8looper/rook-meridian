@@ -756,7 +756,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='terminalClosing')[text,hint]=[st.text,'Mission terminal'];
  if(st?.kind==='fennFlight'&&!off)[text,hint]=fennOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
- if(st?.fieldHandoff&&!off)hint='Objective (N) → Dock (F3) · Open Dispatch to file the report';
+ if(st?.fieldHandoff&&!off)hint='N → F3 · '+surveyDeliveryBrief();
+ if(st?.livePod&&!off&&p.mission?.fieldSurvey)hint='N → F2 · Shift+B to tractor within 1.5 km.';
  if(st&&!off&&p.slot==='classic'&&p.mission.source==='story'&&p.mission.index===1){
   const orders=ashbyFlightOrders(st);if(orders)[text,hint]=orders;
  }
@@ -783,6 +784,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (!off&&st?.lair&&lairHelmControl())||
   (!off&&st?.evac&&evacuationHelmControl())||
   (!off&&st?.sphere&&sphereHelmControl())||
+  (!off&&p.mission?.fieldSurvey&&surveyHelmControl())||
   (!off&&st?.bellFlight&&bellConvoyGuide()?.control)||
   (!off&&(st?.bellFlight==='station'||st?.bellRoom==='mine')&&bellMineControl(st))||
   (!off&&text===st?.text&&wardControl(st))||

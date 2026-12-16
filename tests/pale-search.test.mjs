@@ -24,7 +24,7 @@ for(const [lost,origin] of [[true,'Bellwether'],[false,'the lab']]){
   assert.ok(run("surveyReceiverHTML().includes('surveyplot:pod')&&surveyReceiverHTML().includes('Tractor pod')"));
   run("surveyPlot('pod')");
   assert.ok(run("flight.autoMode==='goto'&&flight.auto===obj().id&&target()===obj()"));
-  run(`flight.pos=V.add(obj().pos,[0,0,740]);collect(true);updateSalvageTractor(.55);
+  run(`flight.pos=V.add(obj().pos,[0,0,740]);doAction(surveyHelmControl().action);updateSalvageTractor(.55);
    const haul=obj().tractor.haul;reload()`);
   assert.ok(run('haul>0&&obj().tractor?.haul===haul&&!p.mission.fieldSurvey.survivor'));
   run("updateSalvageTractor(10);reload()");
