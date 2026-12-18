@@ -426,7 +426,7 @@ function updateDefenseBattery(e,victim,dt){
  if(e.lensDocks){updateLensBaseGuns(e,victim,dt);return}
  e.fire=Math.max(0,(e.fire??1)-dt);e.batteries??=[];
  e.batteryReload??=[0,0];e.batteryFlash??=[];e.batteryTube??=[0,1];
- const industrial=isWalkerRig(e),base=U.guns[e.gunIndex],defaultWeapon=e.shelfBattery||e.shelfBerth||e.stationGuns?shelfWeapon(e,base):e.cityGun!=null?{...base,range:3000,projectileSpeed:1500}:base;
+ const industrial=isWalkerRig(e),base=e.perimeterGun||U.guns[e.gunIndex],defaultWeapon=e.shelfBattery||e.shelfBerth||e.stationGuns?shelfWeapon(e,base):e.cityGun!=null?{...base,range:3000,projectileSpeed:1500}:base;
  const defaultDamage=e.rockPlatform?defaultWeapon.damage:e.foundryBattery?base.damage:e.shelfBerth?26.35:e.shelfBattery?13.18:e.cityGun!=null?15:e.escapeBattery&&!e.blockadeFoe?42:e.gunboat?7:10;
 
  for(let i=0;i<defenseGunCount(e);i++){
@@ -480,6 +480,7 @@ function drawDefenseBattery(e,r,t,cut=null){
    continue;
   }
   r.mesh('cruiser-gun-cradle',Landmarks.cruiserCradle,anchor,size,b,0,'#ffffff',null,0,cut);
+  if(e.perimeterWatch&&e.fittingHealth?.['t'+i]===0)continue;
   if(e.rockPlatform){
    if(e.fittingHealth?.['t'+i]===0)continue;
    r.fitting?.(rockGunMounts[i]);

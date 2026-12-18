@@ -113,6 +113,53 @@ test('a fitted weapons platform holds its published coordinates through combat a
  assert.ok(run("!p.mission&&p.credits===cash+posting.job.reward"));
 });
 
+test('a terminal platform covers long-range guns and loses the individual barrels struck by the pilot',()=>{
+ const {run}=terminal('free','Omicron Gamma','Crete');
+ run(`p.rep.Corsairs=60;
+ const post=findPosting(j=>j.terminalType==='installation'&&j.terminalZone.id==='zone_Hi02_destroy_vignette_4');
+ signPosting(post);flight.pos=obj().pos.slice();updateBounty(.03);
+ const base=()=>world.find(e=>e.bountySlot===0&&!e.dead);
+ const battery=base(),axes=V.basis(battery.yaw,battery.pitch,battery.roll);
+ const testRange=1450;
+ flight.pos=V.add(battery.pos,V.mul(axes[2],testRange));flight.vel=[0,0,0];
+ const range=battery.perimeterGun.range,stock=U.guns[battery.gunIndex];
+ const tubes=()=>npcWeaponMounts(base()),keysBefore=()=>targetFittingRows(base()).map(m=>m.key).join();
+ focusId=null;const select=patrolHelmControl();doAction(select.action);`);
+ assert.ok(run("select.label==='Select platform'&&target()===battery"));
+ run(`const scan=patrolHelmControl();flight.pos=V.add(battery.pos,V.mul(axes[2],2150));
+ doAction(scan.action);`);
+ assert.ok(run("scan.label==='Scan turrets'&&!battery.scanReport&&!patrolHelmControl()"));
+ run("flight.pos=V.add(battery.pos,V.mul(axes[2],testRange));doAction(scan.action)");
+ assert.ok(run("flight.showSchematic&&battery.scanReport.weapons.length===4&&!patrolHelmControl()"));
+ assert.equal(run('keysBefore()'),'t0,t1,t2,t3');
+ assert.ok(run('stock.range<testRange&&testRange<range&&range<2000&&scanWeaponRows(battery).every(w=>w.range===range&&w.rate===stock.rate)'));
+ assert.ok(run("bountyOrders()[0]===step().text&&bountyOrders()[1].includes(displayDistance(range))&&post.job.brief.includes(displayDistance(range))"));
+ run(`for(let i=0;i<120;i++)updateDefenseBattery(battery,flight,1/30);
+ const fired=bolts.filter(b=>b.source===battery.id),poses=schematicMounts(battery);
+ const exposed=tubes().find(m=>{
+  selectTargetFitting(battery,m);
+  const axis=V.unit(V.sub(aimSolution(battery),flight.pos));
+  return weaponRayContact(flight.pos,axis,battery,range)?.mount?.key===m.key;
+ });
+ const aim=V.unit(V.sub(aimSolution(battery),flight.pos)),pin=poses[exposed.slot];
+ const paint=()=>{let n=0;drawDefenseBattery(base(),{mesh:k=>{if(k==='cruiser-gun-barrels')n++}},0);return n};`);
+ assert.ok(run('fired.length&&fired.every(b=>b.ttl*V.len(b.vel)>testRange)'));
+ assert.ok(run('paint()===4&&dist(pin.anchor,defenseMount(battery,exposed.slot).anchor)<.001'));
+ run(`const beam={...gun(),range,damage:36,shieldDamage:4,kind:'laser'};
+ fireBeam(flight.pos,aim,beam,0);`);
+ assert.ok(run('battery.shield>0&&!battery.fittingHealth?.[exposed.key]'));
+ run(`battery.shield=0;const before=battery.health;
+ fireBeam(flight.pos,aim,beam,0);`);
+ assert.ok(run('battery.health===before&&targetFittingRows(battery)[exposed.slot].integrity===50'));
+ run(`launchBolt(flight.pos,V.mul(aim,1600),{who:'player',damage:36,weaponKind:'laser',ttl:1});
+ updateProjectile(bolts.at(-1),1);`);
+ assert.ok(run('!battery.trackedGun&&battery.fittingHealth[exposed.key]===0&&tubes().length===3&&paint()===3'));
+ run("save();doAction('slot:free')");
+ assert.ok(run("paint()===3&&tubes().length===3&&keysBefore()==='t0,t1,t2,t3'&&bountyOrders()[1].startsWith('3 / 4')"));
+ run(`bolts.length=0;for(let i=0;i<120;i++)updateDefenseBattery(base(),flight,1/30);`);
+ assert.ok(run('bolts.length&&bolts.every(b=>b.mount!==exposed.key)'));
+});
+
 test('fully enclosed sites are omitted before sale and a prior signed flight is lifted to the surface once',()=>{
  const {run}=terminal('free','Omicron Gamma','Crete');
  run(`delete p.gammaOrbitSurvey;spawnLocal();p.rep.Corsairs=60;const source=dispatchObjectiveSites(p.system);
@@ -438,6 +485,7 @@ for(const read of [true,false])test('Greyhaven dead letters · '+(read?'send the
  const platform=()=>world.find(e=>e.bountySlot===0&&!e.dead);
  const resume=()=>{save();doAction('slot:classic')};`);
  assert.ok(run("offers.filter(j=>j.patrolCall?.mail).length===1&&job.patrolFix&&job.title==='Dead letters'"));
+ assert.doesNotMatch(run('job.brief'),/individual guns/);
  assert.ok(run("JSON.stringify(original.map(plan))===JSON.stringify(offers.map(plan))"));
  run(`signPosting({i,job});flight.pos=obj().pos.slice();updateBounty(.02);
  const readAt=d=>{flight.pos=V.add(platform().pos,[0,0,d]);focusId=platform().id;scanTarget()};

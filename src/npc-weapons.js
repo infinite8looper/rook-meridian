@@ -66,8 +66,11 @@ function npcWeaponMounts(e,includeDestroyed=false){
  if(e.companyPlatform)return companyPlatformMounts(e,false,includeDestroyed);
  if(e.rockPlatform)return rockGunMounts.filter(m=>m.slot<defenseGunCount(e)&&(includeDestroyed||e.fittingHealth?.[m.key]!==0));
  if(cedarGunLayout(e))return cedarBatteryMounts(e,includeDestroyed);
- if(e.foundryBattery)return Landmarks.foundryBattery().seats.map((seat,slot)=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,
-  label:(seat[1]>0?'Upper':'Keel')+' carriage '+(slot+1)}));
+ if(e.foundryBattery)return Landmarks.foundryBattery().seats.map((seat,slot)=>({
+  index:e.gunIndex,slot,key:'t'+slot,turret:true,label:(seat[1]>0?'Upper':'Keel')+' carriage '+(slot+1),
+  // The exposed carriage drive has one tenth the armor of a complete yard gun.
+  ...(e.perimeterGun?{spec:e.perimeterGun,hitPoints:e.perimeterGun.hitPoints/10}:{})
+ })).filter(m=>includeDestroyed||e.fittingHealth?.[m.key]!==0);
  if(twinBatteryShip(e))return [0,1].map(slot=>({index:e.gunIndex,slot,key:'t'+slot,turret:true,label:slot?'Port battery':'Starboard battery'}));
  const hull=npcHullSpec(e),count=e.structure||e.capital?1:e.gunSlots===0?0:Math.max(1,Math.min(e.gunSlots??Infinity,hull?.mounts||1)),primary=U.guns[e.gunIndex||0]?e.gunIndex||0:0;
  const pool=localCombatGuns(e,hull);
@@ -126,7 +129,7 @@ function npcFittingConditionScale(mount){
 function hasTargetableFittings(e){
  if(e.cityGun!=null||e.recoveryCapital&&cedarGunLayout(e))return true;
  if(e.tidalPursuit||e.companyPlatform||isGasRefinery(e)||e.rift5Docks||armedDockSolar(e))return true;
- if(e.rockPlatform)return true;
+ if(e.rockPlatform||e.perimeterWatch)return true;
  return (e.kind==='enemy'||e.kind==='traffic'||e.kind==='escort'&&e.depotTube)&&isFlightVessel(e)&&
   !e.capital&&!e.prisonTransport&&!e.kesselHull&&!twinBatteryShip(e)&&!!npcHullSpec(e);
 }
@@ -198,9 +201,12 @@ function updateNpcEquipment(e,axis,dt,targetShip=null){
  }
 }
 function npcMountPose(e,mount,mounts,fallback){
- if(e.cityGun!=null||e.outerBattery!=null||e.plasmaBattery){
+ if(e.cityGun!=null||e.outerBattery!=null||e.plasmaBattery||e.perimeterWatch){
   const pose=defenseBatteryPose(e,mount.slot);
-  return {...pose,center:pose.breech,targetPoint:V.mix(pose.breech,pose.muzzle,.55),socketBasis:pose.b};
+  // Stay on the same barrel's reinforcing band as the two tubes alternate.
+  // A line from the pivot to the active muzzle can pass between the tubes.
+  const targetPoint=e.perimeterWatch?mountToWorld([-.24,.19,1.38],pose.breech,pose.aim,pose.size):V.mix(pose.breech,pose.muzzle,.55);
+  return {...pose,center:pose.breech,targetPoint,socketBasis:pose.b};
  }
  if(armedDockSolar(e))return builtGateGunPose(e,mount);
  if(isGasRefinery(e)||e.rift5Docks)return rift5StationGunPose(e,mount);

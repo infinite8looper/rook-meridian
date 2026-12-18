@@ -210,7 +210,6 @@ function terminalOffer(plan,usedZones,search){
   kind=platform?'Installation strike':'Combat patrol';
   title=platform?'Silence the weapons platform':'Intercept the hostile flight';
   brief=platform?'Follow the nav fix and destroy the '+targetFaction+' weapons platform.':'A '+targetFaction+' flight is operating in '+DisplayNames.text(system)+'. Fly to the marked sector and destroy the assigned ships.';
-  if(stage.perimeterWatch)brief+=' The watch reports two rotating carriages above the deck and two below.';
  }else if(type==='leader'){
   steps=warrantSteps(Math.floor(roll()*2),origin,issuer,system,key);
   kind='Assassination';title='Warrant for '+steps[0].commander;
@@ -269,6 +268,10 @@ function terminalJobs(){
   if(job.patrolCall)calls++;
  }
  briefDeadLetters(jobs);
+ for(const job of jobs){
+  if(!job.steps[0]?.perimeterWatch||job.patrolCall?.mail)continue;
+  job.brief+=' Two turrets above the deck, two below. Range '+displayDistance(perimeterRange(job.difficultyLevel))+'. Strafe across the fire or target individual guns in the schematic.';
+ }
  return jobs;
 }
 
