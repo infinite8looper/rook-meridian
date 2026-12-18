@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {game as pilotGame} from '../scripts/play/seed-chapter.mjs';
 import {game} from './helpers/legacy-game.mjs';
 import {warrant, takeRecovery, openDisposal} from './helpers/flight-fixtures.mjs';
 
@@ -287,6 +288,28 @@ test('medical formation requires four continuous seconds and the sailing deadlin
  assert.ok(run('step().courierReceipt&&first>30&&state().remaining===first-10&&load()===1'));
  run(`const port=escortOrigin(step().targetName);near(port);stationTransition('dock',port,()=>dockAt(port));state().remaining=.25;finishApproach();`);
  assert.ok(run('!p.mission&&!p.contracts&&load()===0'));
+});
+
+test('a diplomatic interview keeps its reply, target and course without choosing a recipient',()=>{
+ const {run}=pilotGame();acceptCourier(run,2);
+ run(`near(obj());hail();cross();near(obj());updateCourier(.05);
+ const witness=i=>world.find(e=>e.courierRole==='witness'+i);
+ const select=i=>{focusId=witness(i).id;flight.pos=V.add(target().pos,[620,0,0])};
+ const press=()=>doAction(courierHelmControl().action);
+ const reload=()=>{save();startPilot(p.slot)};
+ select(1);press();reload()`);
+ assert.ok(run("target()===witness(1)&&courierHelmControl().key==='KeyL'"));
+ assert.match(run('assignmentText()'),/Seven replied.*hail registry launch Four/);
+ assert.match(run('contactSummary(witness(0))'),/No reply recorded/);
+ assert.match(run('contactSummary(witness(1))'),/Reply · /);
+ assert.doesNotMatch(run('courierCargoBody()'),/Launch Four/);
+ run('select(0);press();press();reload()');
+ assert.ok(run("getE(flight.auto)===witness(0)&&target()===witness(0)&&!state().verified"));
+ assert.match(run('courierCargoBody()'),/Launch Four.*Launch Seven/);
+ assert.match(run('assignmentText()'),/Four replied.*Close to 500 m/);
+ run("near(witness(0));press()");
+ assert.ok(run("flight.consolePage==='Nav'&&!state().verified&&target()===witness(0)"));
+ assert.match(run('assignmentText()'),/transmit if matched/);
 });
 
 test('the diplomatic signature requires the heard countersign, proximity and the accredited launch',()=>{

@@ -121,7 +121,7 @@ function pullContact(id){
 function contactSummary(e){
  const faction=e.scanReport?.faction||e.faction||((e.kind==='station'||e.kind==='planet')&&e.owner);
  const affiliation=faction?'<p>'+esc(faction)+' · '+contactDisposition(e)+'</p>':'';
- return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(contactFix(e),flight.pos))+' from your ship.</p>'+affiliation+exchangeNotice(e)+freightReadout(e,looseFreight(e))+
+ return '<span class="eyebrow">'+esc(contactClass(e))+'</span><h2>'+esc(e.name)+'</h2><p>'+displayDistance(dist(contactFix(e),flight.pos))+' from your ship.</p>'+affiliation+registryContact(e)+exchangeNotice(e)+freightReadout(e,looseFreight(e))+
  button('Target status','status:'+e.id,'act primary')+button('Go to contact','goto:'+e.id,'smallBtn')+
  (e.destination||guildMoor(e)||['lane','station'].includes(e.kind)||e.kind==='planet'&&hasFixedBerth(e)?button(e.destination?'Use passage':guildMoor(e)?'Request freight mooring':'Dock','contactdock:'+e.id,'smallBtn',null,guildMoor(e)&&!dockingAllowed(e)):'')+
  (!isWalkerRig(e)&&!e.shelfBattery&&!e.companyPlatform&&['traffic','escort'].includes(e.kind)?button('Join formation','contactwing:'+e.id,'smallBtn'):'')+button('Target only','lock:'+e.id,'smallBtn')+scanReportBody(e);
