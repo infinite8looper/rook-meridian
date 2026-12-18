@@ -62,6 +62,23 @@ test('the cockpit compares actual common crossings, holds the split over reload 
  assert.ok(run('!s.lapClock.rook.length&&!s.lapClock.hollis.length'));
 });
 
+test('a missed gate behind or below the windshield still has a numbered bearing on clear glass',()=>{
+ const run=heat();
+ run(`gridRace();const gate=wagerGate(0);
+ s.missed=s.passed;flight.pos=V.add(gate.pos,V.mul(gate.gateAxis,400));
+ const guide=missedFrameGuide(),ink=[];
+ const brush={save(){},restore(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},fill(){},
+  translate(){},rotate(){},fillText:(text,x,y)=>ink.push({text,x,y})};
+ const glass=(x,y,dx,dy)=>x-dx>60&&x+dx<940&&y-dy>36&&y+dy<370;
+ renderer.cam={eye:V.add(guide.point,[0,120,400]),basis:V.basis()};
+ for(const z of [-400,400]){
+  renderer.project=()=>({x:.5,y:.79,z});
+  drawCourseGuide(1000,600,brush,guide,[],glass,new Set());
+ }`);
+ assert.equal(run("ink.filter(t=>t.text==='1'&&glass(t.x,t.y,16,16)).length"),2);
+ assert.equal(run("ink.filter(t=>t.text==='Gate 1 entry').length"),2);
+});
+
 test('missed plane recovery survives reload, rejects a reverse pass and preserves the original deadline',()=>{
  const run=heat();
  run(`gridRace();const gate=wagerGate(0),axis=gate.gateAxis,side=V.basis(gate.yaw,gate.pitch)[0];

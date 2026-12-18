@@ -1198,10 +1198,56 @@ function bellMineControl(st){
 function bellMineHelm(key){
  if(bellMineControl(step())?.action==='minehelm:'+key)keyFlight(key.split('/')[0],{});
 }
+// Use the same assignments as the raiders. Orders can offer a new lock,
+// but changing formation or losing a pilot must never pull the trigger or
+// take a manual selection away from the player.
+function bellDefenseGuide(s){
+ if(s.separated||s.standoff||s.clearTime!=null)return;
+ const mine=s.leg==='station'&&s.phase==='battle';
+ if(!mine&&!(s.leg==='convoy'&&['ambush','screen'].includes(s.phase)))return;
+ const asset=mine?bellPort():bellShip('quill');
+ if(!asset)return;
+ const foes=bellFoes().filter(e=>sensorVisible(e)&&isHostile(e));
+ if(!foes.length)return;
+ const hull=(mine?'Mine':'Long Measure')+' '+convoyHull(asset)+'%';
+ const gunboat=foes.find(e=>e.gunboat);
+ const count=foes.length;
+ const title=mine?'Defend the pressure doors · '+count+' hostile'+(count===1?'':'s'):
+  gunboat?'Destroy the gunboat disabling Quill’s drive.':
+  s.phase==='ambush'&&count>1?'Clear the remaining interceptors · '+count:
+  'Protect Quill · '+count+' interceptor'+(count===1?'':'s')+' on scope';
+ // After the disruptor, cover the most damaged ship under attack. Keep
+ // the current lock on ties, otherwise take the nearer of two attackers.
+ let mark,cover,best=Infinity;
+ for(const foe of foes){
+  if(gunboat&&foe!==gunboat)continue;
+  const victim=bellOpponent(foe);
+  const risk=victim?convoyHull(victim):101;
+  if(risk>best)continue;
+  if(risk===best){
+   if(mark===target())continue;
+   if(foe!==target()&&dist(mark.pos,flight.pos)<=dist(foe.pos,flight.pos))continue;
+  }
+  mark=foe;cover=victim;best=risk;
+ }
+ const name=mark.gunboat?'gunboat':(mine?'fighter ':'interceptor ')+(mark.bellSlot+1);
+ const wing=cover&&cover!==asset?cover.name.split(' · ')[0]:null;
+ const gap=dist(flight.pos,mark.pos),range=displayDistance(gap);
+ const hint=wing?'Cover '+wing+' · '+best+'% hull · '+name+' at '+range:
+  hull+' · '+name+' · '+range+(gap>gun().range?' · Close in':'');
+ const shortHint=(wing?'Cover '+wing+' '+best+'%':hull)+' · '+range.replace(' ','\u00a0');
+ const guide={title,hint,shortHint};
+ if(mark!==target()&&mode==='flight'&&!transit&&!warp&&!flight.sequence&&!flight.dockingWait){
+  guide.control={label:'Target '+name,action:'convoyhelm:cover/'+s.leg+'/'+s.phase+'/'+mark.id};
+ }
+ return guide;
+}
 function bellConvoyGuide(){
  const leg=bellLeg();
- if(!['convoy','inbound'].includes(leg)||p.port||p.system!==p.mission.system)return;
- const s=bellState(),q=bellShip('quill'),e=obj();
+ if(!leg||p.port||p.system!==p.mission.system)return;
+ const s=bellState(),defense=bellDefenseGuide(s);
+ if(defense||leg==='station')return defense;
+ const q=bellShip('quill'),e=obj();
  const order=(title,hint,key,label)=>{
   const guide={title,hint};
   if(!key||!e||transit||warp||flight.sequence||flight.dockingWait||mode!=='flight')return guide;
@@ -1248,9 +1294,15 @@ function bellConvoyGuide(){
  return order(title,'Objective (N) → Dock (F3)','F3','Dock at jump hole');
 }
 function bellConvoyHelm(key){
- if(bellConvoyGuide()?.control?.action==='convoyhelm:'+key)keyFlight(key.split('/')[0],{});
+ if(bellConvoyGuide()?.control?.action!=='convoyhelm:'+key)return;
+ const [code,,,id]=key.split('/');
+ if(code==='cover'){
+  const contact=getE(+id);
+  if(contact){focusId=contact.id;notify(contact.name,1200)}
+ }else keyFlight(code,{});
 }
-function bellOrders(){
+function bellOrders(guide=bellConvoyGuide()){
+ if(guide)return [guide.title,guide.hint];
  const s=bellState(),q=bellShip('quill');
  if(s.standoff)return ['Cover the pressure doors.','Hold for the examiner’s order or engage first.'];
  if(s.leg==='station'&&s.clearTime!=null)return ['Hold for Bellwether docking clearance.','The pressure lock is cycling.'];
@@ -1265,10 +1317,9 @@ function bellOrders(){
    innerOreCourse()?'Follow Hollis’s survey fix to Quill.':'Fly the unpowered ore lane · ring '+(s.section+1)+' of 5.';
   return [title,guided?'Autopilot · '+goal.name:'Objective (N) → Go To (F2)'];
  }
- const guide=bellConvoyGuide();if(guide)return [guide.title,guide.hint];
  if(s.surveyConvoy&&s.phase==='ambush'&&!bellFoes().length)return ['Regroup with the Long Measure.','Listen for the convoy’s departure order.'];
  if(s.surveyConvoy&&s.phase==='ambush'&&!s.pump&&!bellFoes().some(sensorVisible))return ['Stay with the Long Measure.','Quill’s drive is down. Watch for contacts.'];
  if(s.surveyInbound&&!s.laneOrdered)return ['Hold formation with the Long Measure.','Listen for Quill’s approach clearance.'];
  if(s.leg==='inbound')return greyhavenRecoveryOrders(true)||['Join the Greyhaven approach lane.','Bring the Long Measure home.'];
- return [({start:'Meet Quill at the ore loader.',run:'Lead Quill to the survey fix.',ambush:s.pump?'Clear the remaining interceptors.':'Destroy the gunboat disabling Quill’s drive.',approach:'Escort Quill to the Greyhaven hole.',screen:'Drive off the three incoming fighters.',hole:'Take the Greyhaven jump hole.'})[s.phase],'Long Measure hull '+Math.ceil(100*(q?.health||0)/950)+'%'];
+ return [({start:'Meet Quill at the ore loader.',run:'Lead Quill to the survey fix.',ambush:s.pump?'Clear the remaining interceptors.':'Destroy the gunboat disabling Quill’s drive.',approach:'Escort Quill to the Greyhaven hole.',screen:'Guard the Long Measure at the hole.',hole:'Take the Greyhaven jump hole.'})[s.phase],'Long Measure hull '+Math.ceil(100*(q?.health||0)/950)+'%'];
 }

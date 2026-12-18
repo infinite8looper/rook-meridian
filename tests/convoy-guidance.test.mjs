@@ -61,6 +61,54 @@ test('recalling Rook changes the objective, then restores the survey fix without
  assert.match(run('brief()'),/Lead Quill/);
 });
 
+test('the attack board counts live contacts and offers a lock without changing the mission target',()=>{
+ const run=atLoader('outer');
+ run(`embark();setBellPhase('screen');
+ const marked=obj(),transport=bellShip('quill'),attacker=bellShip('screen-2');
+ focusId=transport.id;const protect=helmButton().dataset.action`);
+ assert.match(run('brief()'),/3 interceptors.*Long Measure.*interceptor 3/);
+ assert.equal(run('helmButton().textContent'),'Target interceptor 3');
+ assert.ok(run('target()===transport'));
+ run('tapHelm()');
+ assert.ok(run('target()===attacker&&obj()===marked&&helmButton().hidden'));
+ run("hurt(attacker,1e6);focusId=transport.id;doAction(protect)");
+ assert.ok(run('target()===transport'));
+ assert.match(run('brief()'),/2 interceptors/);
+ run("hurt(bellShip('screen-1'),1e6);resume()");
+ assert.match(run('brief()'),/1 interceptor on scope/);
+ assert.doesNotMatch(run('__spoken.at(-1).line'),/Flight log restored/);
+ run('clearFlightTarget();tapHelm()');
+ assert.equal(run('target()?.bellRole'),'screen-0');
+});
+
+test('Orders names a wing pilot under attack and drops the suggestion when the attacker breaks off',()=>{
+ const run=atLoader('outer');
+ run(`embark();setBellPhase('screen');
+ const pike=bellShip('pike0'),guard=bellShip('screen-1'),quill=bellShip('quill');
+ pike.pos=V.add(quill.pos,[2100,0,0]);pike.health=pike.maxHealth*.25;
+ guard.pos=V.add(pike.pos,[120,0,0]);focusId=quill.id;
+ const oldLock=helmButton().dataset.action`);
+ assert.match(run('brief()'),/Cover Orla Pike.*25% hull.*interceptor 2/);
+ run("guard.pos=V.add(pike.pos,[950,0,0]);doAction(oldLock)");
+ assert.ok(run('target()===quill'));
+ assert.equal(run('helmButton().textContent'),'Target interceptor 3');
+});
+
+test('the ambush guide waits for the disruptor to uncloak and counts only the visible wave',()=>{
+ const run=atLoader();
+ run("embark();setBellPhase('ambush');clearFlightTarget()");
+ assert.ok(run('helmButton().hidden'));
+ assert.doesNotMatch(run('brief()'),/gunboat|interceptor/);
+ run("advanceUntil(()=>bellState().time>=2,3);clearFlightTarget()");
+ assert.equal(run('helmButton().textContent'),'Target gunboat');
+ run("tapHelm()");
+ assert.ok(run("target()===bellShip('ambush-gun')"));
+ run("hurt(target(),1e6);updateBell(.1)");
+ assert.match(run('brief()'),/remaining interceptors · 3/);
+ run("advanceUntil(()=>bellState().time>=7,6)");
+ assert.match(run('brief()'),/remaining interceptors · 5/);
+});
+
 test('an active outer passage continues across a cold reload without a second docking command',()=>{
  const run=atLoader('outer');
  run(`embark();setBellPhase('hole');
