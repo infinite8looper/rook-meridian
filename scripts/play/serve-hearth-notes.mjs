@@ -7,14 +7,16 @@ import {join,resolve} from 'node:path';
 import {homedir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {digest} from './reference-set.mjs';
-import {reviewFrames} from './hearth-neutral-page.mjs';
+import {reviewFrames,fittingHTML} from './hearth-neutral-page.mjs';
 
 export function reviewServer(site,directory){
  const manifest=readFileSync(join(site,'neutral.json'));
  const data=JSON.parse(manifest),{ids,angles,framing}=data;
  const hashes=reviewFrames(site,data),id=digest(manifest).slice(0,16);
  const frame=n=>hashes['still-'+n.role+'-'+n.angle+'-'+n.crop+'.png'];
- const html=readFileSync(join(site,'neutral.html'),'utf8').replace('data-store="browser"','data-store="disk"');
+ // Upgrade the archived editor in memory. Leave the private originals intact.
+ const page=data.reference?readFileSync(join(site,'neutral.html'),'utf8'):fittingHTML(manifest,hashes);
+ const html=page.replace('data-store="browser"','data-store="disk"');
  mkdirSync(directory,{recursive:true,mode:0o700});
  const filename=join(directory,'hearth-'+id+'.json');
  const read=()=>existsSync(filename)?JSON.parse(readFileSync(filename)):

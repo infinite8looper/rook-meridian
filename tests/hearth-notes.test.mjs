@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {once} from 'node:events';
 import {spawnSync} from 'node:child_process';
 import {Script} from 'node:vm';
+import {digest} from '../scripts/play/reference-set.mjs';
 import {writeFittingPage} from '../scripts/play/hearth-neutral-page.mjs';
 import {reviewServer} from '../scripts/play/serve-hearth-notes.mjs';
 
@@ -32,10 +33,26 @@ test('a missing angle digest cannot silently disable pin isolation',t=>{
  assert.throws(()=>writeFittingPage(site),/Missing render digest for still-rook-quarter-face/);
 });
 
+test('the archived fitting cannot be replaced with unverified images by dropping the hash table',t=>{
+ const site=mkdtempSync(join(tmpdir(),'rook-legacy-test-'));
+ t.after(()=>rmSync(site,{recursive:true,force:true}));
+ const manifest={ids:{rook:'same-fit'},angles:{front:0},framing:{face:[512,512]}};
+ writeFileSync(join(site,'neutral.json'),JSON.stringify(manifest));
+ writeFileSync(join(site,'still-rook-front-face.png'),'different lighting');
+ assert.throws(()=>reviewServer(site,site),/altered pre-hash fitting/);
+ assert.throws(()=>writeFittingPage(site),/altered pre-hash fitting/);
+});
+
 test('neutral feedback is local, tied to a fitting and safe from stale tabs',async t=>{
  const site=mkdtempSync(join(tmpdir(),'rook-fitting-test-'));
  const ids={rook:'aa',kade:'bb',bartender:'cc'};
- const manifest={ids,angles:{front:0,quarter:40},framing:{face:[1160,1160,1.549,.56]}};
+ const frames={};
+ for(const role of Object.keys(ids))for(const angle of ['front','quarter']){
+   const file='still-'+role+'-'+angle+'-face.png';
+   frames[file]=digest(file);
+   writeFileSync(join(site,file),file);
+ }
+ const manifest={ids,angles:{front:0,quarter:40},framing:{face:[1160,1160,1.549,.56]},frames};
  writeFileSync(join(site,'neutral.json'),JSON.stringify(manifest));
  writeFittingPage(site);
  const {server,filename}=reviewServer(site,site);
@@ -50,7 +67,7 @@ test('neutral feedback is local, tied to a fitting and safe from stale tabs',asy
  assert.match(html,/data-store="disk"/);
  assert.match(readFileSync(join(site,'neutral.html'),'utf8'),/data-store="browser"/);
  new Script(html.split('<script>')[1].split('</script>')[0]);
- const entry={id:'note-1',role:'kade',fit:'bb',angle:'quarter',crop:'face',
+ const entry={id:'note-1',role:'kade',fit:'bb',angle:'quarter',crop:'face',render:frames['still-kade-quarter-face.png'],
    x:.275,y:.625,part:'cheek',kind:'keep',text:'Keep this contour'};
  const snapshot=await read(),update={...snapshot,notes:[entry]};
  assert.equal((await send(update,'https://example.com')).status,403);
@@ -74,7 +91,6 @@ test('a material change with identical geometry and camera starts an empty revie
  const site=mkdtempSync(join(tmpdir(),'rook-material-test-'));
  const servers=[];
  t.after(()=>{for(const s of servers)s.close();rmSync(site,{recursive:true,force:true})});
- const {digest}=await import('../scripts/play/reference-set.mjs');
  const image='still-rook-front-face.png',path=join(site,image);
  const generate=async bytes=>{
    writeFileSync(path,bytes);

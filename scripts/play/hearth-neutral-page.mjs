@@ -6,13 +6,19 @@ import {digest} from './reference-set.mjs';
 // Recover each digest without changing the study ID or moving any feedback.
 export function reviewFrames(site,{ids,reference,angles,framing,frames}){
  if(!reference){
-   // Only the original archived format omitted the whole frame table.
-   if(frames===undefined)return {};
+   // The original Hearth fitting predates per-frame hashes. Its mesh IDs
+   // cannot distinguish two lighting passes. Only recognize the 36 PNGs
+   // checked against the original review, in manifest order.
+   const legacy=frames===undefined,verified={};
    for(const role of Object.keys(ids))for(const angle of Object.keys(angles))for(const crop of Object.keys(framing)){
      const file='still-'+role+'-'+angle+'-'+crop+'.png';
-     if(!/^[0-9a-f]{64}$/.test(frames?.[file]))throw Error('Missing render digest for '+file);
+     if(legacy)verified[file]=digest(readFileSync(join(site,file)));
+     else if(!/^[0-9a-f]{64}$/.test(frames?.[file]))throw Error('Missing render digest for '+file);
    }
-   return frames;
+   if(!legacy)return frames;
+   if(digest(JSON.stringify(verified))!=='741803416b8259d3e823d6be31f52708fde4e27b2d659648972bdc494e0177b8')
+     throw Error('Unknown or altered pre-hash fitting. Generate a separate study.');
+   return verified;
  }
  const sheets={};
  for(const crop of Object.keys(framing)){
@@ -25,12 +31,17 @@ export function reviewFrames(site,{ids,reference,angles,framing,frames}){
 
 export function writeFittingPage(site,art){
  const manifest=readFileSync(join(site,'neutral.json'));
- const data=JSON.parse(manifest),{ids,framing,reference,frames}=data;
- const hashes=reviewFrames(site,data);
+ const hashes=reviewFrames(site,JSON.parse(manifest));
+ const output=join(site,'neutral.html');
+ writeFileSync(output,fittingHTML(manifest,hashes,art));
+ console.log('Wrote',output);
+}
+
+export function fittingHTML(manifest,hashes,art){
+ const {ids,framing,reference}=JSON.parse(manifest);
  const cast=reference?{[reference]:art.title}:{rook:'Elias Rook',kade:'Kade',bartender:'Olin Marr'};
- const output=name=>join(site,name);
  const title=art?.model?art.title:reference?cast[reference]+' · Reference art':'Neutral fittings';
-writeFileSync(output('neutral.html'),`<!doctype html>
+ return `<!doctype html>
 <html lang="en" data-store="browser"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · Rook Meridian</title>
 <style>
@@ -132,7 +143,7 @@ const reference=${JSON.stringify(reference||null)},framing=${JSON.stringify(fram
 const who={all:'All three',...cast},sizes=${JSON.stringify(art?.sheets||{body:'Full body',face:'Head & shoulders'})};
 const angles=reference?{sheet:'${art?.model?'Model':'Reference art'}'}:{front:'Front',quarter:'40°',profile:'90°',back:'Back',reverse:'−90°',other:'−40°'};
 const el=id=>document.getElementById(id);
-const disk=document.documentElement.dataset.store==='disk',key='rook.fittings.'+Object.values(ids).join('.')+'${frames?'.'+Object.values(frames).join('.'):''}';
+const disk=document.documentElement.dataset.store==='disk',key='rook.fittings.'+Object.values(ids).join('.')+'${!reference?'.'+Object.values(hashes).join('.'):''}';
 const study='${digest(manifest).slice(0,16)}',hashes=${JSON.stringify(hashes)};
 const labels={keep:'Keep',change:'Change',question:'Unsure'};
 const describe=n=>cast[n.role]+' · '+sizes[n.crop]+' · '+angles[n.angle];
@@ -296,6 +307,5 @@ function show(){
 addEventListener('hashchange',show);
 show();init();
 </script>
-</html>`);
-console.log('Wrote',output('neutral.html'));
+</html>`;
 }
