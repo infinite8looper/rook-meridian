@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Neutral Rook collar fit
+
+**Current study** · [Pin Rook](http://127.0.0.1:8961/#rook/body-1/sheet) · [Rear 1](http://127.0.0.1:8961/inspect.html?mode=outline#rear-1) · [Front portrait](http://127.0.0.1:8961/inspect.html#face-1). To reopen, run node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-5bd058ad53" 8961. Study ffb4713a6244fbc2 has its own pin file. Never apply pins from a prior render to revised work.
+
+**Development 6187fd1d** · --facing-control and --facing-fit. Read the end of REFERENCE-FITTING.md for the calibration, process, observed regressions and commands. One mesh, new neck and cotton insert, corrected local gaze, and shared portrait camera translation. Optically rolled standing obliques are frozen for control and fit. Approved art untouched. All eight standing views improved over --hem-fit. Portraits 1, 2 and 4 regressed. Pooled outline 95.68%, individual 94.44–96.88%. Exact frame pixels 15,706 / 4,717,920, subject 1,521 / 1,955,727. Zero of 14 at 99.5%. Build, 92 focused checks and additional camera tests passed. Shape and outline counts, hashes and stale URL handling verified from the served page via DOM harness.
+
+**Next** · Keep working on the same neutral Rook. Shape comes first. Rear 1 and 2 still have 14,982 and 14,275 excess pixels, concentrated on the limbs, head and boots. Check hidden layers under the silhouette before pulling single edge triangles inward. Inspect back hair, temple fractures, nape streaks, collar and shirt boundaries. Keep the same new control cameras. No posing, other cast rollout or scene rollout until Jeremy reviews. 99.5% per angle is the minimum for review. Keep exact RGBA and shape overlap separate.
+
 ## December 18 · Neutral Rook cuffs and boots
 
 **Current review** · [Pin Rook](http://127.0.0.1:8960/#rook/body-1/sheet) · [Rear shape errors](http://127.0.0.1:8960/inspect.html?mode=outline#rear-2) · [Profile](http://127.0.0.1:8960/inspect.html#body-5). Reopen with node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-ff9a2b0ab9" 8960. Preserve the earlier reviews. Pins belong to their exact renders. Only the artwork was approved. Continue with neutral Rook alone until the 99.5% minimum for each angle and user review. Shape is the priority. Measure actual RGBA separately. Posing, other cast, scenes and production rollout follow later.
