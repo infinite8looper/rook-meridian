@@ -614,6 +614,7 @@ function snapshotExpedition(){
  }
  if(s.ridgeFlight){const kade=expeditionShip('kade');if(kade?.npcPort)s.ridgeFlight.kadePort=escortPortVisit(kade)}
  if(s.colonyRescue){
+  if(mode==='flight')s.colonyRescue.combatFocus=visibleColonyFoe(target())?target().expeditionRole:null;
   s.colonyRescue.portVisits=Object.fromEntries(ships.filter(e=>e.npcPort).map(e=>[e.expeditionRole,escortPortVisit(e)]));
  }
  if(s.vigilAmbush||s.vigilArray)saveBadlandsStores(s.vigilAmbush||s.vigilArray);
@@ -694,6 +695,10 @@ function resumeExpeditionLane(){
  if(focus){
   const selected=world.find(e=>frostlineFocusKey(e)===focus&&sensorVisible(e));
   if(selected)focusId=selected.id;
+ }
+ if(state?.colonyRescue&&['fight','relief'].includes(state.phase)){
+  const role=state.colonyRescue.combatFocus,lock=role?expeditionShip(role):target();
+  if(visibleColonyFoe(lock))focusId=objectiveId=lock.id;
  }
  if(state?.vigilAmbush&&state.phase==='ambush'){
   const role=state.vigilAmbush.combatFocus,lock=role?expeditionShip(role):target();

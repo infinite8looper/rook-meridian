@@ -69,3 +69,16 @@ test('the clear pocket lights both channel lips as the feed wakes and fades with
    strength(warm)>strength(faint)&&strength(faint)>0&&
    V.dot(warm.rays[2].axis,basis[2])>.999&&V.dot(warm.rays[3].axis,basis[2])<-.999`));
 });
+
+test('a proximity fuse crosses the open groove but triggers at the flange on all three generators',()=>{
+ const run=field();
+ assert.ok(run(`[0,1,2].every(i=>{
+  const e=feed(i),axes=V.basis(e.yaw,e.pitch,e.roll);
+  const line=(y,z)=>mountToWorld([58,y,z],e.pos,axes,1);
+  const trace=z=>guidedFuseImpact({who:'player',warhead:{fuse:1}},line(-100,z),line(100,z),flight.pos,1,.2);
+  const hit=trace(-12);
+  return hit?.entity===e&&hit.proximity&&hit.fraction>0&&hit.fraction<.5&&!trace(0);
+ })`));
+ const old=field(false);
+ assert.ok(old(`let body;visitGuidedFuseBody(feed(1),m=>body=m,()=>{});body===lairFeedMesh(feed(1))`));
+});

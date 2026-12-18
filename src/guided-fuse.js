@@ -58,7 +58,7 @@ function visitGuidedFuseBody(e,mesh,sphere){
  else if(e.arrayInstallation)arraySurface(e,mesh);
  else if(e.cedarGenerator)mesh(Landmarks.cedarGenerator(),e.pos,basis,1);
  else if(e.plasmaBattery)choirDefenseSurface(e,mesh);
- else if(e.lairFeed)mesh(Landmarks.lairEmitter(),e.pos,basis,1);
+ else if(e.lairFeed)mesh(lairFeedMesh(e),e.pos,basis,1);
  else if(e.spherePart){if(e.spherePart!=='cityField')visitSphereHardware(e,mesh)}
  else if(e.wickPart!==undefined)wickHullContact(e,mesh);
  else if(fracturedDigCollar(e))digQuarterContact(e,mesh);

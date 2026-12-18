@@ -41,9 +41,14 @@ test('the generator tally and next order survive Continue without steering into 
  assert.equal(run('helmLabel()'),'Approach generator');
  run('const first=obj();flight.pos=V.add(first.pos,[0,0,150])');
  assert.equal(run('helmLabel()'),'');
+ run("hurt(first,3750)");
+ assert.match(run("brief()"),/Strafe and fire · 50% hull/);
  run("hurt(first,1e5);resume()");
  assert.match(run('brief()'),/2 of 3/);
  assert.ok(run("obj().lairFeed&&obj().expeditionRole!==first.expeditionRole"));
+ run("for(const e of lairFoes('feed'))hurt(e,1e5)");
+ assert.equal(run("helmLabel()"),'');
+ assert.doesNotMatch(run("brief()"),/Kade|live/);
 });
 
 test('the vent lock suppresses helm input and the chamber offers a tractor only in clear reach',()=>{
@@ -89,11 +94,18 @@ test('Juniper marks visible attackers, respects manual selection and switches to
  assert.ok(run("obj()===first&&target()===ally"));
  assert.match(run('helmLabel()'),/^Select Choir/);
  run("tapHelm()");
- assert.equal(run('helmLabel()'),'Pursue fighter');
+ assert.ok(run('first.capital'));
+ assert.equal(run('helmLabel()'),'Track gunboat');
  run("const second=colonyFoes()[1];second.cloak=0;second.pos=V.add(flight.pos,[0,0,50]);updateLairFlight(.1)");
  assert.ok(run('obj()===first'));
  run("first.fuseAt=2;updateLairFlight(.1)");
  assert.ok(run("obj()===second"));
+ run("tapHelm()");
+ assert.equal(run("helmLabel()"),'Pursue fighter');
+ assert.match(run('brief()'),/F2 to track/);
+ run("const chase=helmButton().dataset.action;tapHelm();doAction(chase)");
+ assert.ok(run("getE(flight.auto)===second&&helmLabel()===''"));
+ assert.match(run('brief()'),/Aim and fire/);
  run("cellPhase('homeward');clearFlightTarget();tapHelm()");
  assert.match(run('brief()'),/Juniper Beacon/);
  assert.doesNotMatch(run('brief()'),/Toledo/);
@@ -102,4 +114,18 @@ test('Juniper marks visible attackers, respects manual selection and switches to
  assert.equal(run('helmLabel()'),'Request landing');
  run("tapHelm()");
  assert.ok(run("flight.autoMode==='dock'&&helmLabel()===''"));
+});
+
+test('a manually chosen Juniper fighter remains the contact after Continue and other losses',()=>{
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:11,juniperSurvey:1,system:'Omicron Minor',port:null,cellCustody:'Rook',
+ mission:{source:'story',index:11,step:2,n:0,system:'Omicron Minor',lairRevision:1,lairChart:2,colonyWing:1}});
+ spawnLocal();enterFlight();advanceUntil(()=>lairState().colonyRescue.clock>4,5);
+ const pick=()=>expeditionShip('colony-0-4');
+ focusId=pick().id;updateLairFlight(.03);tapHelm();resume()`);
+ assert.ok(run("target()===pick()&&obj()===pick()&&getE(flight.auto)===pick()"));
+ run("hurt(expeditionShip('colony-0-1'),1e5);updateLairFlight(.03)");
+ assert.ok(run("target()===pick()&&obj()===pick()"));
+ run("pick().fuseAt=5;updateLairFlight(.03)");
+ assert.ok(run("obj()!==pick()&&visibleColonyFoe(obj())"));
 });
