@@ -4,6 +4,20 @@ import {silhouetteReport,meetsReviewTarget} from '../scripts/play/studio-silhoue
 import {pixelReport} from '../scripts/play/compare-reference.mjs';
 import {fitNeutralRook} from '../scripts/play/rook-neutral-shape.mjs';
 
+test('interior color excludes background and unmatched edges, with the crop offset applied',()=>{
+ const sheet=Uint8Array.from([100,25,25,25,25,100,100].flatMap(x=>[x,x,x,255]));
+ const frame=sheet.slice(4,24),subject={};
+ frame[4]+=3;
+ frame[11]=254;
+ frame[16]=0;
+ const coverage=new Uint8Array([128,255,255,127,255]);
+ const shape=silhouetteReport(sheet,7,[1,0,5,1],frame,null,coverage,subject);
+ assert.deepEqual(subject,{pixels:3,exact:1,meanAbsoluteRGB:1/3});
+ assert.deepEqual(shape,{shared:3,extra:1,missing:1,iou:.6});
+ silhouetteReport(sheet,7,[1,0,5,1],frame,null,coverage.fill(0),subject);
+ assert.deepEqual(subject,{pixels:0,exact:0,meanAbsoluteRGB:null});
+});
+
 test('silhouettes compare the same native crop without credit for empty background',()=>{
  const row=pattern=>Uint8Array.from([...pattern].flatMap(c=>c==='x'?[51,33,18,255]:[111,108,108,255]));
  const art=row('xxxxx.....'+'xx.xxxx...'),model=row('..xxxx..');

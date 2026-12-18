@@ -75,7 +75,8 @@ export function compareSet(directory,renders,html,embedded=html?{}:null){
      if(role==='rook'){
        const spans=embedded?[]:null;
        const alpha=readCoverage(capture,filename.slice(0,-4),hash,row.pixels);
-       row.silhouette=silhouetteReport(sheet,image.width,cell,frame,spans,alpha);
+       if(alpha)row.subject={};
+       row.silhouette=silhouetteReport(sheet,image.width,cell,frame,spans,alpha,row.subject);
        if(alpha){
         row.coverageHash=digest(alpha);
         row.paperEstimate=silhouetteReport(sheet,image.width,cell,frame);

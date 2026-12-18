@@ -239,3 +239,16 @@ Repeat the neutral capture command with `--portrait-fit` and compare with a sepa
 | Ear | face-3 | 190, 148, 99, 117 | 27.47 | 24.32 |
 
 Every portrait outline improved by 0.57 to 1.25 percentage points. Seven standing angles lost 0.07 to 0.21 points and one gained 0.008. Pooled overlap rose from 94.68% to 94.96%. Exact RGBA agreement rose from 15,300 to 15,362 of 4,717,920 pixels. Every view remains below 99.5%. The temple patch regressed. In profile the sideburn and ear still look compressed, the nape has stiff ends and the shirt lacks the reference collar construction. Retain the same comparison for subsequent work.
+
+## Rook · Trouser rise and standing contours
+
+[Compare the front](http://127.0.0.1:8957/inspect.html?mode=outline#body-1) · [Check the weakest view](http://127.0.0.1:8957/inspect.html?mode=outline#rear-2) · [Pin this study](http://127.0.0.1:8957/#rook/body-1/sheet) · [Per-view counts](art-reference/hearth/rook-01/garment-fit.json)
+
+Run the same capture with `--garment-fit`. Keep `--portrait-fit` as the control. Study 100ea80767257648 lives in the local review directory ending in `rook-af60ce8b42`.
+
+1. Read the measured coverage along horizontal rows. In the front image the first gap wider than two pixels near the center of the legs occurred at row 391 in the control and 414 in the artwork. In rear-1 it first occurred at 872 and 807 respectively. The two poses in projection call for opposite corrections. Widening the inner thighs to open up the rear silhouette hurt the other oblique. A 9 mm field provided little improvement over the 14 mm field in trial projections.
+2. Lengthen the center seam by up to 58 mm with smooth falloff around the rise. Preserve the seat, sewn edges and outside contours. Recompute the normals and check that the vertical derivative stays positive. Give the rear angles greater weight in a final eight-step 14 mm fit below the shoulder. The solver only takes observations below 1,285 mm. Apply one common spatial deformation to the body and its clothing. Keep the previous head fit and cameras.
+3. Compare all 14 native images again. All eight standing silhouettes gained 0.11 to 0.48 percentage points. The six portraits have identical PNG hashes. Pooled silhouette overlap is 95.16%, ranging from 93.57% to 97.18%. 35,310 foreground pixels are missing and 64,060 extend past the reference. Neither test passes at 99.5% in any view.
+4. The inspector now separates exact matches on the overlapping subject from the counts on the full studio frame. Of 4,717,920 full-frame pixels, 15,446 match exactly. Of 1,952,017 shared foreground pixels, only 1,316 match exactly. Mean absolute foreground RGB error is 20.83 on a 0–255 scale. Keep the full-image requirement in force. The separate subject count shows how much work remains on interior features even if the paper were perfectly matched.
+
+Look at the sleeve-to-torso join, cuff-to-hand gap, inner thighs, trouser hems, boots and the rear shoulder seam. The visible structure and surface of the garments still differ sharply from the paintings. Internal edges need their own landmark comparisons. A better outer mask alone cannot fix them.

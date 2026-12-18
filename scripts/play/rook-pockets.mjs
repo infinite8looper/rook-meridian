@@ -1,3 +1,30 @@
+// Lengthen the centre seam between the two thigh sections without
+// moving either hip. Keep the derivative along the rise positive.
+export function finishRise(draw){
+ const {pos,scale,basis,obj:{m}}=draw;
+ if(!draw.key.includes('trouser seat')||scale.some(x=>x!==1)||basis.some((v,i)=>v[i]!==1))throw Error('Expected a standing trouser panel');
+ const p=m.p.slice(),n=m.n.slice();
+ for(let i=0;i<p.length;i+=3){
+  const x=(pos[0]+p[i])*1000,y=(pos[1]+p[i+1])*1000,z=(pos[2]+p[i+2])*1000;
+  if(Math.abs(x)>=78||Math.abs(z)>=76||y<=645||y>=904)continue;
+  const h=inseam(x,y,z);
+  const dx=(inseam(x+.01,y,z)-h)*100,dy=(inseam(x,y+.01,z)-h)*100,dz=(inseam(x,y,z+.01)-h)*100;
+  if(!(dy>.37))throw Error('Folded trouser rise');
+  p[i+1]=h*.001-pos[1];
+  n[i+1]/=dy;n[i]-=dx*n[i+1];n[i+2]-=dz*n[i+1];
+  const length=Math.hypot(n[i],n[i+1],n[i+2])||1;
+  for(let j=0;j<3;j++)n[i+j]/=length;
+ }
+ draw.obj.m={...m,p,n};
+}
+// Extend the narrow centre seam while keeping the front crease
+// and side outlines untouched.
+function ease(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+function inseam(x,y,z){
+ const weight=ease(645,785,y)*ease(904,825,y)*ease(78,0,Math.abs(x))*ease(76,16,Math.abs(z));
+ return y-58*weight;
+}
+
 // Cut rear pockets on the finished seat. The old patches follow a fixed
 // number of angular slices as two leg sections join into a single waist.
 // Cut in millimetres and find the actual depth on each triangle instead.

@@ -115,6 +115,27 @@ test('both grid scales cover the actor and have independent strides and limits',
  assert.doesNotThrow(()=>coarse.readGrid([[103,8,0,0]]));
 });
 
+test('the trouser rise extends the centre seam without reversing its surface or shifting the pocket',async()=>{
+ const {finishRise}=await import('../scripts/play/rook-pockets.mjs');
+ const src={p:[],n:[],uv:[]};
+ for(let y=610;y<=960;y++){
+  src.p.push(0,y/1000-.92,0);src.n.push(0,1,0);
+ }
+ src.p.push(.032,-.10,-.12,.042,-.13,.03);src.n.push(0,0,-1,0,1,0);
+ const d={key:'trouser seat',pos:[0,.92,0],scale:[1,1,1],basis:[[1,0,0],[0,1,0],[0,0,1]],obj:{m:src}};
+ finishRise(d);
+ const {p,n,uv}=d.obj.m;
+ assert.notEqual(p,src.p);
+ assert.equal(uv,src.uv);
+ assert.ok(Math.abs(p[(790-610)*3+1]-(.790-.92-.058))<1e-12);
+ for(let i=4;i<p.length-6;i+=3)assert.ok(p[i]-p[i-3]>.00037);
+ assert.deepEqual(p.slice(-6,-3),src.p.slice(-6,-3));
+ assert.ok(Math.abs(Math.hypot(...n.slice(-3))-1)<1e-10);
+ assert.ok(n.at(-3)<0&&n.at(-1)<0);
+ assert.throws(()=>finishRise({...d,key:'sleeve'}),/standing trouser/);
+ assert.throws(()=>solveFit([],{},null,'',{garments:true}),/fine lattice/);
+});
+
 test('the rear pockets follow a sloping seat with turned edges on both sides',async()=>{
  const {trouserPockets}=await import('../scripts/play/rook-pockets.mjs');
  // Two rear panel triangles. A constant shift in the backing surface

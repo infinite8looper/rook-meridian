@@ -14,12 +14,12 @@ import {game} from './seed-chapter.mjs';
 import {writeFittingPage} from './hearth-neutral-page.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 import {fitNeutralRook} from './rook-neutral-shape.mjs';
-import {trouserPockets} from './rook-pockets.mjs';
+import {finishRise,trouserPockets} from './rook-pockets.mjs';
 import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -31,7 +31,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const tailored=variant==='--tailor-fit'||variant==='--portrait-fit';
+const portraitFit=variant==='--portrait-fit'||variant==='--garment-fit';
+const tailored=variant==='--tailor-fit'||portraitFit;
 const twoPass=variant==='--refine-fit'||tailored;
 const refined=variant==='--refine-control'||twoPass;
 const volume=refined||variant==='--volume-fit'||variant==='--volume-control';
@@ -164,7 +165,12 @@ for(const role of roles){
        applyVolume(draws,solveFit(draws,original,setup,source));
        if(twoPass)applyVolume(draws,solveFit(draws,original,setup,source,{volume:fine}),fine);
        if(tailored)trouserPockets(draws.find(d=>d.key.includes('trouser seat')));
-       if(variant==='--portrait-fit'){
+       if(variant==='--garment-fit'){
+         finishRise(draws.find(d=>d.key.includes('trouser seat')));
+         const rows=solveFit(draws,original,setup,source,{volume:fine,steps:8,stiffness:.015,garments:true});
+         applyVolume(draws.filter(d=>!d.key.includes('arrival head')),rows,fine);
+       }
+       if(portraitFit){
          const head=draws.find(d=>d.key.includes('arrival head rook'));
          portrait(head);
          const rows=solveFit([head],original,setup,source,{volume:crown,steps:6,stiffness:.058});

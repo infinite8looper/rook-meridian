@@ -31,9 +31,10 @@ function coverageSpan(alpha,offset,width){
  return spans;
 }
 
-export function silhouetteReport(sheet,stride,[left,top,width,height],render,rows,alpha){
+export function silhouetteReport(sheet,stride,[left,top,width,height],render,rows,alpha,subject){
  if(alpha&&alpha.length!==width*height)throw Error('Unexpected coverage dimensions');
  let shared=0,missing=0,extra=0;
+ let exact=0,error=0;
  const mask=new Uint8Array(width);
  for(let y=0;y<height;y++){
   const a=studioSpan(sheet,4*((top+y)*stride+left),width,false);
@@ -42,12 +43,24 @@ export function silhouetteReport(sheet,stride,[left,top,width,height],render,row
   mask.fill(0);
   for(let i=0;i<a.length;i+=2)mask.fill(1,a[i],a[i+1]);
   for(let i=0;i<b.length;i+=2)for(let x=b[i];x<b[i+1];x++)mask[x]+=2;
-  for(const v of mask){
-   if(v===3)shared++;
+  for(let x=0;x<width;x++){
+   const v=mask[x];
+   if(v===3){
+    shared++;
+    if(subject){
+     const src=4*((y+top)*stride+x+left),dst=4*(y*width+x);
+     const rgb=Math.abs(sheet[src]-render[dst])+Math.abs(sheet[src+1]-render[dst+1])+Math.abs(sheet[src+2]-render[dst+2]);
+     error+=rgb;
+     if(!rgb&&sheet[src+3]===render[dst+3])exact++;
+    }
+   }
    if(v===1)missing++;
    if(v===2)extra++;
   }
  }
+ // Isolate material and interior errors from blank studio pixels.
+ // This diagnostic never affects the full-frame or outline threshold.
+ if(subject)Object.assign(subject,{pixels:shared,exact,meanAbsoluteRGB:shared?error/(3*shared):null});
  const union=shared+missing+extra;
  return {shared,missing,extra,iou:union?shared/union:0};
 }

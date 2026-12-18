@@ -117,9 +117,9 @@ function scan(view,src,index,vertical,observe){
 
 // Solve the linearized point-to-plane residuals. Penalize both motion
 // away from the input and abrupt changes between adjacent controls.
-function equations(volume){
+function equations(volume,garments){
  const {stencil,count,position,strides,hasPrevious,spacing}=volume;
- const maxStep=(volume===crown?.36:volume===fine?.255:.415)*spacing;
+ const maxStep=(garments?.387:volume===crown?.36:volume===fine?.255:.415)*spacing;
  const {set,index,weight}=stencil();
  const rows=[];
  const observe=(x,y,z,nx,ny,nz,error,importance)=>{
@@ -208,27 +208,31 @@ function equations(volume){
 const weights={'face-3':4,'face-5':3,'face-4':2.5,'body-6':1.35,'rear-1':1.2,'rear-2':1.2};
 const fineWeights={...weights,'face-2':2.5,'face-6':5.5,'rear-2':1.5};
 
-export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13}={}){
+export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false}={}){
+ if(garments&&volume!==fine)throw Error('Use the fine lattice for garments');
  const {count,displacement,readGrid}=volume;
  const influence=volume===crown?{}:volume===fine?fineWeights:weights;
  const {points,index}=surface(draws);
  // The profile, nape and oblique views share edges with more densely
  // sampled front views. Retain their influence during the joint fit.
- const targets=referenceViews(volume===crown?{images:ref.images.filter(im=>im.name==='face')}:ref,cameras,folder);
+ const selected=ref.images.filter(im=>garments?im.name!=='face':volume!==crown||im.name==='face');
+ const targets=referenceViews({images:selected},cameras,folder);
  const grid=new Float64Array(count*3),moved=points.slice(),move=displacement(grid),tmp=[];
  const residual=(a,b,t,u,v,w,d,weight)=>{
   const value=j=>points[a+j]+(points[b+j]-points[a+j])*t;
+  if(garments&&value(1)>1285)return;
   if(volume===crown&&(value(1)<1504||value(1)<1643&&value(2)>22&&Math.abs(value(0))<86))return;
-  system.observe(value(0),value(1),value(2),u,v,w,d,weight/Math.hypot(1,d/(volume===fine?4:pass<3?18:5)));
+  system.observe(value(0),value(1),value(2),u,v,w,d,weight/Math.hypot(1,d/(garments?9:volume===fine?4:pass<3?18:5)));
  };
  let system,pass;
  for(pass=0;pass<=steps;pass++){
-  system=equations(volume);
+  system=equations(volume,garments);
   if(pass)for(let j=0;j<points.length;j+=3){
    move(points[j],points[j+1],points[j+2],tmp);moved.set(tmp,j);
   }
   const scores=targets.map(view=>{
    view.weight=influence[view.name]??1;
+   if(garments)view.weight=view.name.startsWith('rear-')?2.45:view.name==='body-6'?1.5:1;
    const score=scan(view,moved,index,false,residual);
    if(pass<steps)scan(view,moved,index,true,residual);
    return (100*score).toFixed(1);
