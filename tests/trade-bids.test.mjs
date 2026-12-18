@@ -183,6 +183,41 @@ test('the cockpit rechecks the pinned buyer and remaining cargo after loading a 
  assert.ok(run("!flight.consolePage&&flight.localCourse.destination===buyer.id&&flight.localCourse.requestDock&&!localFreightBuyer()"));
 });
 
+test('Max uses the available cargo on each sale, including after a partial delivery',()=>{
+ const run=market();
+ run("compare();act('back');act('transact');act('stock:hold');act('pickware:'+fuel);act('lot:max');act('lot:-1');act('transact')");
+ assert.equal(run("p.cargo['H-Fuel']"),1);
+ run("act('lot:max');act('transact')");
+ assert.equal(run("p.cargo['H-Fuel']"),0);
+});
+
+test('Orders offers a pinned buyer with cargo and rechecks the bid before plotting the local dock',()=>{
+ const run=market();
+ run(`compare();pin(yard);act('transact');launch();finishApproach();resume();
+ const guide=tradeHelmGuide(),order=guide.control.action,lead=p.tradeLead,local=laneRoutePort(yard);`);
+ assert.ok(run("guide.control.label==='Fly to buyer'&&guide.dest===local&&guide.title.includes('6 × H-Fuel')"));
+ run(`p.tradeLead={...lead,good:'Water'};p.cargo.Water=1;act(order);
+ p.tradeLead=lead;p.cargo['H-Fuel']=0;act(order);`);
+ assert.ok(run('!flight.localCourse&&!flight.auto&&!tradeHelmGuide()'));
+ run(`p.cargo['H-Fuel']=6;routeEnd='Kyushu';act(order);routeEnd=null;
+ p.mission={source:'job'};act(order);delete p.mission;`);
+ assert.ok(run('!flight.localCourse&&!flight.auto'));
+ run('act(order)');
+ assert.ok(run('flight.localCourse.destination===local.id&&flight.localCourse.requestDock&&!tradeHelmGuide()?.control'));
+});
+
+test('a trade pin during the Hasumi interval opens the next crossing on the chart and yields to the earned dispatch',()=>{
+ const run=market('classic');
+ run(`p.chapter=7;p.metHasumi=true;p.storyWork={chapter:7,target:150000};
+ p.visited.push('Kyushu');p.tradeLead={system:'Kyushu',port:'Kyushu',good:'H-Fuel',price:150};
+ receiveCommodity('H-Fuel',3,100);launch();finishApproach();
+ const offer=tradeHelmGuide(),cross=offer.control.action;act(cross);`);
+ assert.ok(run("offer.control.label==='Show crossing'&&offer.hint.includes('next dispatch')&&page==='map'&&getE(chart.selected).destination==='Kyushu'"));
+ assert.ok(run('!flight.localCourse&&!flight.auto&&!routeEnd'));
+ run("act('back');p.storyWork.earned=true;act(cross)");
+ assert.ok(run("mode==='flight'&&!tradeHelmGuide()&&!flight.auto"));
+});
+
 test('a pilot can order delivery from a paused manifest without acting on a removed pin',()=>{
  const run=market();
  run(`compare();pin(yard);act('transact');launch();finishApproach();act('cargo');
