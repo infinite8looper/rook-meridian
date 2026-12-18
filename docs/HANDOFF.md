@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth hair and nose fitting
+
+**People first** · [Hearth 938 on this Mac](http://127.0.0.1:8942/carrier-938/review-hearth.html?start=askkade) → Rook head-on → Match booth detail → Pose 4.00 s → sweep Camera angle. Compare at 4 s → Rook’s face → Wipe detail. Keep 937 available. Jeremy has not signed off on expanding to other scenes.
+
+**774481b4** · Refit the painted nostrils and far ear, cover the temples with layered geometry and give the hair directional highlights. Updated both rendering paths. The projected window and skin were contaminating the hair. See SCENE-DETAIL for comparison method and mixed results, especially the crown and far curl. Sideburns and texture at the part still need work.
+
+**Verification** · 247 selected tests passed. Linked scene shaders with and without gradients. Built and checked the served bundle, controls, painting and 10 voice files. Inspected the booth and both profiles through DeckRaster. WebGL playback, sound and human review remain open. Next compare the eyelids and gaze against the painting and check complete blinks before changing dialogue or props.
+
 ## December 18 · Hearth frontal views and speech
 
 **People first** · [Hearth 937 on this Mac](http://127.0.0.1:8942/carrier-937/review-hearth.html?start=askkade) → Rook head-on → Match booth detail → Pose at 4.00 s. Try Kade head-on and use Camera angle. For a speaking pose, select the line before choosing head-on. Compare at 4 s → Rook’s lips and teeth → Wipe detail uses the original booth camera. Keep 936 for comparison. Visual review pending, limited to the two pilots on expansion/beams-and-discoveries. Main unchanged.
