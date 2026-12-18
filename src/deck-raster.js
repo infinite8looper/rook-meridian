@@ -201,17 +201,24 @@ function caseEnamel(){
 function boothEyePixel(pixels,at,role,x,y,eyes){
  const pilot=role===1;
  const orbit=y-(pilot?boothEyeHeight.rook:boothEyeHeight.kade);
- const u=(x-Math.sign(x)*(pilot?.044:.040)-.009*(eyes?.[0]||0))/.0092;
- const v=(orbit-.008*(eyes?.[1]||0))/.0092;
+ const dx=x-Math.sign(x)*(pilot?.044:.040);
+ const u=(dx-.009*(eyes?.[0]||0))/.0078;
+ const v=(orbit-.008*(eyes?.[1]||0))/.0078;
  const ease=t=>smoothStep(clamp(t,0,1)),r=Math.hypot(u,v);
  const lid=ease((.006-orbit)/.006),white=ease((r-.95)/.13);
- const iris=(.17+.83*ease((r-.34)/.16))*(1-.65*ease((r-.69)/.28))*(1-white);
- const light=(.30+.70*lid)*(.72+.28*ease((orbit+.007)/.005))*(pilot?.75:.64);
+ // Pool the light below the pupil and shade both corners under the
+ // eyelids. Fibres follow the iris, the socket shadow stays on the head.
+ const side=ease((Math.abs(dx)-.004)/.014);
+ const a=Math.atan2(v,u),fibres=.94+.13*Math.sin(39*a+r*4)*Math.sin(23*a-r);
+ const iris=(.15+.85*ease((r-.30)/.15))*(1-.71*ease((r-.69)/.29))*(1-white)
+   *fibres*(1-.32*clamp(v,-1,1));
+ const light=(.23+.77*lid)*(.61+.39*ease((orbit+.007)/.005))*(pilot?.81:.73);
+ const sclera=white*(1-.60*side)*(.70+.30*ease((.003-orbit)/.004));
  const glint=lid*(1-ease((Math.hypot(u-(pilot?.21:-.21),v-.19)-.038)/.142));
  const pane=lid*(1-ease((Math.hypot((u+.05)*.26,v+.18)-.05)/.14));
- pixels[at]=light*((pilot?61:66)*iris+69*white)+97*glint+9*pane;
- pixels[at+1]=light*((pilot?79:36)*iris+55*white)+89*glint+15*pane;
- pixels[at+2]=light*((pilot?87:20)*iris+52*white)+82*glint+22*pane;
+ pixels[at]=light*((pilot?68:77)*iris+102*sclera)+108*glint+9*pane;
+ pixels[at+1]=light*((pilot?85:43)*iris+79*sclera)+99*glint+15*pane;
+ pixels[at+2]=light*((pilot?99:22)*iris+72*sclera)+93*glint+22*pane;
  pixels[at+3]=255;
 }
 function boothEyeUV(uv,j){
@@ -585,7 +592,9 @@ class DeckRaster {
        else if(e[k]===-7){
         // Limit the bounce to the visible front of the dental arch.
         const reach=smoothStep(clamp((z-.086)/.025,0,1));
-        q[5]=(.40+.44*reach)*(.78+.22*Math.abs(nz));
+        // The software path stores one tint per triangle. Recover
+        // per-vertex lip occlusion before interpolating illumination.
+        q[5]=(.40+.44*reach)*(.78+.22*Math.abs(nz))*c[j]/Math.max(.001,c[i]);
         q[8]*=.16*reach;
        }else q[5]+=.30*camera.boothLight;
      }

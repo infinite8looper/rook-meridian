@@ -77,6 +77,24 @@ test('the moving booth eyes and dental arches keep their own materials in softwa
  })()`));
 });
 
+test('booth eyes shade the sclera in both corners while the pupils move',()=>{
+ const run=game();
+ const colors=run(`[1,2].map(role=>{
+   const pilot=role===1,y=pilot?boothEyeHeight.rook:boothEyeHeight.kade;
+   const eye=pilot?.044:.040;
+   function sample(offset){
+     const rgba=new Uint8ClampedArray(4);
+     boothEyePixel(rgba,0,role,eye+offset,y,[0,0]);
+     return rgba[0]+rgba[1]+rgba[2];
+   }
+   return [sample(-.016),sample(-.009),sample(0),sample(.009),sample(.016)];
+ })`);
+ for(const [left,inner,pupil,outer,right] of colors){
+   assert.ok(inner>left&&outer>right);
+   assert.ok(pupil<left&&pupil<right);
+ }
+});
+
 test('freight enamel reuses one tile with a filtered value for every smaller footprint',()=>{
  const run=game();
  assert.ok(run(`(()=>{

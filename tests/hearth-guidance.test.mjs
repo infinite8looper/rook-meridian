@@ -897,6 +897,11 @@ test('the booth camera sees enamel only through parted lips and no exposed eyes 
            };
            const back=upperEdge(570,577),front=upperEdge(591,599);
            if(back-front<2||back-front>9)throw Error('smile slope '+back+' to '+front);
+           // At 4 s there should be shade below the upper incisors.
+           // A nearly solid strip extending onto the lip reads as a plate.
+           let edge=0;
+           for(let x=579;x<=591;x++)for(let y=370;y<=372;y++)edge+=visible[(y-top)*width+x-left];
+           if(edge>10)throw Error('incisors reach the lip at '+edge+' samples');
          }
          return visible.reduce((a,b)=>a+b,0);
        }

@@ -7729,7 +7729,11 @@
       // Keep Senet's upper incisors seated just inside the upper lip and let
       // the lower arch recede below the lip during quiet conversation.
       const lift=lowerFace(v[i+1]*.0001,v[i+2]*.0001);
-      m.p.push(v[i]*.0001*width,v[i+1]*.0001+.0105*lift-(crown?(tissue===0?.0013:.0018):0),
+      // Rook's upper arch is fixed to the skull. Set it high enough to
+      // leave a narrow crescent of shadow above the lower lip at rest.
+      const upper=booth&&pilot&&tissue===0;
+      const seat=upper?.00255-.001*smoothStep(clamp(Math.abs(v[i])/220,0,1)):0;
+      m.p.push(v[i]*.0001*width,v[i+1]*.0001+seat+.0105*lift-(crown?(tissue===0?.0013:.0018):0),
         v[i+2]*.0001*depth+.004*lift-(crown?.0015:booth&&pilot&&tissue!==2?.004:0));
       m.n.push(...unit([v[i+3]/width,v[i+4],v[i+5]/depth]));
       m.speechShape.push(v[i+6]*.0001*width,v[i+7]*.0001,v[i+8]*.0001*depth,
@@ -7738,7 +7742,11 @@
       // tongue. Both renderers shade these occluded surfaces with the scene lamps.
       const front=clamp((v[i+2]-770)/300,0,1);
       const light=tissue===2?.32+.38*front:.43+.53*front;
-      m.c.push(...scale(mouthTones[tissue],light));m.e.push(fieldworker||booth?-7:0);m.uv.push(-1,0);
+      // Occlusion under the lip and between crowns. Use the donor
+      // normals so this follows each tooth through both render paths.
+      const shade=upper?(.72+.28*smoothStep(clamp((v[i+5]+50)/940,0,1)))
+        *(1-.56*smoothStep(clamp((v[i+1]-615)/73,0,1))):1;
+      m.c.push(...scale(mouthTones[tissue],light*shade));m.e.push(fieldworker||booth?-7:0);m.uv.push(-1,0);
     }
     const rim=hearthNeckHem.map(index=>{
       const at=index*8,v=hearthHeadVertices,y=v[at+1]*.0001,c=fieldworker?smoothStep(clamp(-y/.092,0,1)):0;

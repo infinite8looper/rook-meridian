@@ -873,14 +873,16 @@ class SpaceRenderer{
        // globe centre in the three-quarter shot. Fit each limbus to
        // that opening, retaining the gaze offset through a head turn.
        vec2 center=vec2(sign(loc.x)*(pilot?.044:.040),eyeY);
-       vec2 pupil=(loc.xy-center-pupilShift*vec2(.009,.008))/.0092;
+       vec2 pupil=(loc.xy-center-pupilShift*vec2(.009,.008))/.0078;
        float r=length(pupil);
        float lid=smoothstep(-.002,.004,.004-orbit);
-       float spokes=caseGrain(normalize(pupil+vec2(.0001))*26.);
-       vec3 eyeColor=pilot?vec3(.24,.31,.34):vec3(.26,.143,.077);
-       eyeColor*=.68+.49*spokes;
-       eyeColor*=smoothstep(.37,.51,r)*(1.-.75*smoothstep(.73,.99,r));
-       vec3 white=vec3(.34,.268,.255)*(.65+.35*max(0.,nn.y));
+       float a=atan(pupil.y,pupil.x+.00001);
+       float fibres=.94+.13*sin(39.*a+r*4.)*sin(23.*a-r);
+       vec3 eyeColor=pilot?vec3(.267,.333,.388):vec3(.302,.169,.086);
+       eyeColor*=fibres*(1.-.32*clamp(pupil.y,-1.,1.));
+       eyeColor*=(.15+.85*smoothstep(.30,.45,r))*(1.-.71*smoothstep(.69,.98,r));
+       float side=smoothstep(.004,.018,abs(loc.x-center.x));
+       vec3 white=vec3(.40,.310,.282)*(1.-.60*side)*(.70+.30*smoothstep(0.,.004,.003-orbit));
        vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
        // Small lamp reflection and a broader streak of cold window
        // light on the cornea. Fade both as the upper lid comes down.
@@ -888,7 +890,7 @@ class SpaceRenderer{
        float glint=1.-smoothstep(.038,.18,length(reflection));
        float pane=1.-smoothstep(.05,.19,length((pupil+vec2(.05,.18))*vec2(.26,1.)));
        float waterline=smoothstep(-.007,-.002,orbit);
-       shade=globe*(.30+.70*lid)*(.72+.28*waterline)*(pilot?.87:.73)+lid*(vec3(.38,.35,.32)*glint+vec3(.036,.060,.085)*pane);
+       shade=globe*(.23+.77*lid)*(.61+.39*waterline)*(pilot?.81:.73)+lid*(vec3(.424,.388,.365)*glint+vec3(.036,.060,.085)*pane);
       }else{
        float pore=caseGrain(skin*875.)-.5;
        float spot=caseGrain(skin.yx*380.)-.5;
