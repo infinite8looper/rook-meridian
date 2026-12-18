@@ -8465,7 +8465,24 @@
     for(let i=1;i<m.p.length;i+=3)m.p[i]-=1.392;
     return m;
   }
-  function hearthCoat(role,barCollar=false){
+  // A separate rolled binding closes the back of the neckline even when
+  // the outer lapels stand clear of the shoulders.
+  function hearthBinding(role){
+    const m=mesh(),rook=role==='rook';
+    deckContour(m,[0,0,0],[
+      [1.328,.113,.100,-.005],[1.352,.107,.092,-.003],[1.373,.091,.082,-.005],
+      [1.391,.080,.073,-.006],[1.407,.071,.067,-.009],[1.412,.070,.065,-.010],
+      [1.414,.072,.067,-.010],[1.418,.071,.066,-.010],[1.420,.065,.061,-.010],
+      [1.418,.046,.043,-.012]
+    ],rook?'#61422b':'#27242b',64,true);
+    for(let i=0;i<m.p.length;i+=3){
+      const y=m.p[i+1],z=m.p[i+2];
+      m.p[i+1]-=.020*smoothStep(clamp((z+.064)/.13,0,1));
+    }
+    mapSurfaceTriangles(m,0,m.p.length,(x,y,z)=>hearthBindingUV(rook,x,y,z));
+    return m;
+  }
+  function hearthCoat(role,barCollar=false,standing=false){
     if(role==='senet')return buildFieldShirt({mesh,quad,tube,cap,havenPlate});
     const m=mesh(),pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',base=pilot?'#714c35':doctor?'#838e79':scientist?'#a38866':'#686852';
     const panel=pilot||role==='kez'||role==='kade'?0:2,trim=pilot?'#5d4434':'#737c69';
@@ -8747,7 +8764,7 @@
       // Open the shirt to the sternum. Carry the throat into the V under
       // the jaw, and turn two separate sewn plackets back over the edge.
       m.wingStart=m.e.length;
-      for(const side of [-1,1])boothLapel(m,side,breast,quad,tube);
+      for(const side of [-1,1])boothLapel(m,side,breast,quad,tube,standing);
       m.wingEnd=m.e.length;
       const top=1.422,bottom=1.239;
       // The open shirt pulls across the chest as he leans on the
@@ -12875,7 +12892,7 @@
     tidalFoundation:(width,heights)=>buildTidalFoundation(width,heights,{mesh,tri}),
     tidalGun:(type,part,spec)=>cache['tidal gun '+(spec?.meshId||type)+part]??=buildTidalGun(type,part,{mesh,tube,box,quad,cap},spec),
     winterGasHull:fine=>cache['Winter Lotus pressure works '+fine]??=buildWinterGasHull(fine,{mesh,box,tube,join,cap}),
-    lanternToolHand:side=>cache['tool grip '+side]??=restingCrewHand(side,true),beckfordBulkhead:()=>cache.beckfordBulkhead??=buildBeckfordBulkhead({mesh,box,tube,panel:mappedRoomPanel}),beckfordStage:()=>cache.beckfordStage??=buildBeckfordStage({mesh,tube}),beckfordBulb:(lit=true)=>cache['beckford bulb '+lit]??=buildBeckfordBulb(lit,{mesh,tube}),beckfordLab:()=>cache.beckfordLab??=buildBeckfordLab({mesh,box,tube,quad,join,cap,panel:mappedRoomPanel}),beckfordStone:(stop=0,lit=true)=>cache['beckford stone '+stop+' '+lit]??=buildBeckfordStone(stop,lit,{mesh,tri}),beckfordBulletin:(right=false)=>cache['beckford bulletin '+right]??=buildBeckfordBulletin(right,{mesh,quad}),cartHub:side=>cache['cart hub '+side]??=buildWorkshopHub(side,{mesh,tube}),hearthMotorPool:()=>cache.hearthMotorPool??=buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel:mappedRoomPanel}),loanerTag:()=>cache.loanerTag??=buildLoanerTag({mesh,box,join,cap,tube}),hearthBarTowel:()=>cache.hearthBarTowel??=buildBarTowel({mesh,quad,tube}),hearthBarRoom:()=>cache.hearthBarRoom??=buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel:mappedRoomPanel}),admissionThumb:()=>cache.admissionThumb??=admissionThumb(),admissionReader:state=>cache['arrival reader '+state]??=admissionReader(state),hearthCoat:(role,barCollar=false)=>cache['arrival coat '+role+(barCollar?' bar':'')]??=hearthCoat(role,barCollar),admissionsSleeve:()=>cache.admissionsSleeve??=admissionsSleeve(),
+    lanternToolHand:side=>cache['tool grip '+side]??=restingCrewHand(side,true),beckfordBulkhead:()=>cache.beckfordBulkhead??=buildBeckfordBulkhead({mesh,box,tube,panel:mappedRoomPanel}),beckfordStage:()=>cache.beckfordStage??=buildBeckfordStage({mesh,tube}),beckfordBulb:(lit=true)=>cache['beckford bulb '+lit]??=buildBeckfordBulb(lit,{mesh,tube}),beckfordLab:()=>cache.beckfordLab??=buildBeckfordLab({mesh,box,tube,quad,join,cap,panel:mappedRoomPanel}),beckfordStone:(stop=0,lit=true)=>cache['beckford stone '+stop+' '+lit]??=buildBeckfordStone(stop,lit,{mesh,tri}),beckfordBulletin:(right=false)=>cache['beckford bulletin '+right]??=buildBeckfordBulletin(right,{mesh,quad}),cartHub:side=>cache['cart hub '+side]??=buildWorkshopHub(side,{mesh,tube}),hearthMotorPool:()=>cache.hearthMotorPool??=buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel:mappedRoomPanel}),loanerTag:()=>cache.loanerTag??=buildLoanerTag({mesh,box,join,cap,tube}),hearthBarTowel:()=>cache.hearthBarTowel??=buildBarTowel({mesh,quad,tube}),hearthBarRoom:()=>cache.hearthBarRoom??=buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel:mappedRoomPanel}),admissionThumb:()=>cache.admissionThumb??=admissionThumb(),admissionReader:state=>cache['arrival reader '+state]??=admissionReader(state),hearthBinding:role=>cache['crew binding '+role]??=hearthBinding(role),hearthCoat:(role,barCollar=false,standing=false)=>cache['arrival coat '+role+(barCollar?' bar':'')+(standing?' standing':'')]??=hearthCoat(role,barCollar,standing),admissionsSleeve:()=>cache.admissionsSleeve??=admissionsSleeve(),
     boothSleeve:(part,role,side)=>cache['booth sleeve '+part+role+side]??=hearthSleeve(part,role,side,false,true),
     boothHead:role=>cache['booth head '+role]??=hearthFittedHead(role,true),
     hearthSleeve:(part,role,side)=>cache['arrival sleeve '+part+role+side]??=hearthSleeve(part,role,side),hearthWardLeaf:()=>cache.hearthWardLeaf??=hearthWardLeaf(),hearthArrivalHall:()=>cache.hearthArrivalHall??=hearthArrivalHall(),hearthStretcher:()=>cache.hearthStretcher??=hearthStretcher(),havenBoat:()=>cache.havenBoat??=havenBoat(),hearthReliefBoat:()=>cache.hearthReliefBoat??=havenBoat(true),havenHub:()=>cache.havenHub??=havenHub(),havenDome:(ward,broken=false)=>cache['haven dome '+ward+' '+broken]??=havenDome(ward,broken),havenBridge:length=>cache['haven bridge '+length]??=havenBridge(length),havenRemnant:(kind,serial)=>cache['haven remnant '+serial]??=havenRemnant(kind,serial),fragmentTurret:()=>cache.fragmentTurret??=fragmentTurret(),newgateHatch:()=>cache.newgateHatch??=newgateHatchPlate({mesh,tri}),newgateSpike:()=>cache.newgateSpike??=newgateSpike({mesh,tube}),newgateStation:()=>cache.newgateStation??=newgateStation({mesh,box,tube,join,cap}),riftSpike:()=>cache.riftSpike??=buildRiftMineSpike({mesh,tube}),lensFragment:type=>cache['lens fragment '+type]??=buildLensFragment(type,{mesh,tri}),lensQuarter:type=>cache['lens quarter '+type]??=buildLensQuarter(type,{mesh,tube,box,quad}),lensFoundations:type=>cache['lens foundations '+type]??=buildLensFoundations(type,{mesh,tri,tube}),lensStationGun:part=>cache['lens station gun '+part]??=buildLensStationGun(part,{mesh,tube,box}),companyPlatform:(serial=0)=>cache['companyPlatform'+serial]??=buildCompanyPlatform({mesh,tube,box,join,cap},serial),companyTurret:()=>cache.companyTurret??=buildCompanyTurret({mesh,tube,box}),rockEmplacement,furnaceWatch,assayHoppers:()=>cache.assayHoppers??=assayHoppers(),manifestPanel:stamp=>cache['manifest panel '+stamp]??=manifestPanel(stamp),harborWheel:()=>cache.harborWheel??=harborWheel(),harborCart:n=>cache['ore cart '+n]??=harborCart(n),saffronHarbor:spec=>cache['saffron harbor '+spec.number]??=saffronHarbor(spec),harborShutter:()=>cache.harborShutter??=harborShutter(),freightCoupler:length=>cache['freight coupling '+length]??=freightCoupler(length),freightJaw:length=>cache['freight jaw '+length]??=freightJaw(length),gloamingLift:()=>cache.gloamingLift??=gloamingLift(),gloamingSeats,veil19Miner:fine=>cache['refinery shell '+fine]??=buildVeil19PressureHull(fine,{mesh,join,recess,quad,tube}),refineryPipework:fine=>cache['refinery plumbing '+fine]??=buildVeil19Pipework(fine,{mesh,box,tube}),

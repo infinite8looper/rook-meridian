@@ -899,3 +899,52 @@ test('spine, neck, shoulders, hip, knee and ankle remain in range throughout the
  })()`);
  assert.ok(result.minHeight>0&&result.maxHeel>.05&&result.poses>25000,JSON.stringify(result));
 });
+
+test('neutral Hearth fittings keep shared geometry intact and stand on the same floor',()=>{
+ const {run}=game({startFree:false});
+ assert.throws(()=>run('hearthRestActor("unknown")'),/No neutral fitting/);
+ const sample=run(`role=>{
+   const actor=hearthRestActor(role);
+   const original=role==='bartender'?Landmarks.deckHead(role):Landmarks.boothHead(role);
+   const originalHead=original.p.slice(),originalHand=Landmarks.restingCrewHand(1);
+   const before=originalHand.p.slice();
+   function collect(){
+     const parts=new Map();
+     renderer.mesh=(name,build,pos,scale,basis,material)=>{
+       if(!name.startsWith('fitting '))throw Error('Shared production key '+name);
+       const m=typeof build==='function'?build():build;
+       parts.set(name.slice(8),{m,pos,basis,scale,material});
+     };
+     arrivalActor(actor,0);
+     return parts;
+   }
+   const first=collect(),again=collect();
+   const find=key=>Array.from(first).find(([s])=>s.startsWith(key))[1];
+   const head=find('arrival head '),a=find('arrival boot '+role+'-1'),b=find('arrival boot '+role+'1');
+   const left=find('resting hand neutral '+role+'-1'),right=find('resting hand neutral '+role+'1');
+   const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+   for(const [name,{m,pos,basis}] of first){
+     const v=again.get(name);
+     if(!same(m.p,v.m.p)||!same(m.n,v.m.n)||!same(v.pos,pos)||!same(v.basis.flat(),basis.flat()))throw Error('Unstable '+name);
+     if(!m.p.every(Number.isFinite)||!m.n.every(Number.isFinite)||m.p.length!==m.n.length)throw Error('Invalid geometry '+name);
+   }
+   return {
+     unchanged:same(originalHead,original.p)&&same(before,originalHand.p),
+     jaw:head.material.jaw,
+     forward:head.basis[2][2],
+     level:Math.abs(a.pos[1]-b.pos[1])+Math.abs(a.pos[2]-b.pos[2]),
+     symmetry:Math.abs(left.pos[0]+right.pos[0])+Math.abs(left.pos[1]-right.pos[1]),
+     palm:left.basis[1][0]*right.basis[1][0],
+     belowWaist:Math.max(left.pos[1],right.pos[1])<find('arrival trouser seat ').pos[1],
+     crown:head.pos[1]+head.scale*head.m.p.reduce((v,q,i)=>i%3===1?Math.max(v,q):v,0)
+   };
+ }`);
+ for(const role of ['rook','kade','bartender']){
+   const s=sample(role);
+   assert.ok(s.unchanged,role+' changed a source mesh');
+   assert.equal(s.jaw,0);
+   assert.ok(s.forward>.9999&&s.level<1e-6&&s.symmetry<1e-6,role+' standing alignment');
+   assert.ok(s.palm<-.85&&s.belowWaist,role+' wrist frames');
+   assert.ok(s.crown>1.68&&s.crown<1.84,role+' changed scale');
+ }
+});

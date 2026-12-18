@@ -723,7 +723,7 @@ function boothHarness(m,side,breast,quad,tube){
 
 // The long side of each wing folds over the jacket shoulder. Its inner
 // edge runs behind the neck and tucks back into the original collar stand.
-function boothLapel(m,side,breast,quad,tube){
+function boothLapel(m,side,breast,quad,tube,standing=false){
  const along=(x,y,z)=>[side*x,y,z];
  const inner=along(.079,1.329,.127),tip=along(side>0?.189:.157,1.375,.087);
  // Rook turns over his left clavicle. Fold that wing back
@@ -731,6 +731,18 @@ function boothLapel(m,side,breast,quad,tube){
  const nape=side<0?along(.116,1.428,-.070):along(.094,1.437,-.014);
  const roll=side<0?along(.122,1.389,.034):along(.071,1.413,.044);
  const point=(u,v)=>{
+   if(standing){
+     // The open side is supported by the shirt facing. Both ends of the
+     // collar turn down onto the actual chest instead of hanging over it.
+     const x=.069+.086*u,y=1.303+.033*u;
+     const seam=breast(side*x,y,.004);
+     const lip=along(.073+.025*u,1.415-.025*u,.038-.102*u);
+     const p=V.mix(seam,lip,v);
+     const bow=Math.sin(Math.PI*v);
+     p[0]+=side*.008*bow;
+     p[2]+=(.016+.012*u)*bow;
+     return p;
+   }
    const p=V.mix(V.mix(inner,tip,u),V.mix(roll,nape,u),v);
    const fold=Math.sin(v*Math.PI),round=Math.sin(u*Math.PI);
    p[0]+=side*(.009*fold-.004*round);
@@ -960,4 +972,107 @@ function dressBoothModel(mesh,role,part,side=1){
  }
  if(torso&&role==='rook')boothYoke(mesh);
  return mesh;
+}
+
+// Stature is applied once by arrivalActor. All measurements here are in
+// metres in the character's local frame, including the wrist targets.
+const hearthFittings=Object.freeze({
+ rook:Object.freeze({head:.836,upperArm:.298,forearm:1.085,coatWidth:1.025,sleeve:.835,cuff:.865,legs:1.02}),
+ kade:Object.freeze({head:.847,upperArm:.285,forearm:1.025,coatWidth:1.016,sleeve:.91,cuff:.945,legs:.919}),
+ bartender:Object.freeze({head:.844,upperArm:.295,forearm:1.045,coatWidth:1,sleeve:.93,cuff:.97,legs:1.04})
+});
+function hearthRestActor(role){
+ if(!Object.hasOwn(hearthFittings,role))throw Error('No neutral fitting for '+role);
+ const fitting=hearthFittings[role],scale=arrivalBuilds[role].stature;
+ const target=1.412-fitting.upperArm-.241*fitting.forearm+.016;
+ return {role,fitting,pos:[0,0,0],yaw:0,stance:[0,0],seatLean:.022,
+   look:[0,1.628*scale,1],jaw:0,boothPortrait:role!=='bartender',
+   barCollar:role==='rook',upperArm:fitting.upperArm,coatWidth:fitting.coatWidth,
+   grips:s=>V.mul([s*.285,target,.052],scale),
+   elbowAt:s=>V.mul([s*.26,1.13,-.095],scale)};
+}
+
+// Deform a private copy of the bind mesh. UVs stay attached to the same
+// vertices. Never tailor the shared production mesh or a projected frame.
+const hearthCutCache=new WeakMap();
+function hearthBindingUV(rook,x,y,z){
+ return atlasQuarter(rook?2:1,.33+x*.77,.49+(1.37-y)*1.2-.32*z);
+}
+function hearthCut(mesh,role,part){
+ let cuts=hearthCutCache.get(mesh);
+ if(!cuts)hearthCutCache.set(mesh,cuts=new Map());
+ const key=role+' '+part;
+ if(cuts.has(key))return cuts.get(key);
+ const fit=hearthFittings[role],kade=role==='kade',rook=role==='rook';
+ const ramp=(a,b,x)=>smoothStep(clamp((x-a)/(b-a),0,1));
+ const cut=(x,y,z)=>{
+   if(part==='thigh'||part==='shin'){
+     // Ease the calf back to the boot diameter. The knee ends of both
+     // pieces have the same allowance and a little cloth over the joint.
+     const thigh=part==='thigh',knee=thigh?y+.405:y;
+     const ankle=thigh?1:ramp(-.34,-.19,y);
+     const girth=1+(fit.legs-1)*ankle+.065*(1-ramp(0,.065,Math.abs(knee)));
+     return [x*girth,y,z*girth];
+   }
+   if(part==='head'){
+     // The cheek change stops below the orbit. Recess the dental arch
+     // with the lips, keeping the nose tip and the corners of the jaw.
+     const lower=ramp(.002,.050,y)*(1-ramp(.099,.138,y))*ramp(.035,.091,z);
+     const pad=ramp(.023,.054,Math.abs(x))*(1-ramp(.060,.087,Math.abs(x)));
+     const jaw=ramp(-.010,.043,y)*(1-ramp(.062,.088,y))*ramp(.050,.107,z);
+     const chin=ramp(-.005,.022,y)*(1-ramp(.036,.071,y))*ramp(.029,.083,z);
+     const mouth=ramp(.024,.052,y)*(1-ramp(.080,.106,y))*ramp(.042,.099,z);
+     return [x-(kade?.006:.0014)*Math.sign(x)*pad*lower+(kade?.002:.001)*clamp(x/.023,-1,1)*chin,
+       y+(kade?.002:-.004)*chin-.001*jaw,
+       z-(kade?.004:.007)*jaw-(kade?.004:.002)*lower*pad-(kade?.004:.001)*mouth];
+   }
+   if(part==='hand'){
+     // The scanned palm tapers inside the wrist. Broaden the heel and
+     // centre it on the forearm before letting the fingers curl inwards.
+     const heel=(1-ramp(-.008,.042,z))*ramp(-.040,-.001,z);
+     const curl=Math.max(0,z-.084);
+     return [x*(1+.23*heel),y*(1+.23*heel)+.007*(1-ramp(.00,.05,z))-2.3*curl*curl,z-.5*curl*curl];
+   }
+   if(part==='coat'){
+     const neck=ramp(1.314,1.421,y);
+     if(role==='bartender')return [x,y+neck*(.023-.018*ramp(-.045,.070,z)),z];
+     const chest=ramp(1.02,1.21,y)*(1-ramp(1.215,1.345,y));
+     const height=Math.max(0,y-1.364);
+     return [x*(1-neck*(kade?.16:.104)),
+       y-height*(kade?(.14+.28*ramp(.00,.1,x)):.23),
+       z*(1-.11*neck)-ramp(0,.13,z)*chest*(kade?.031:.011)];
+   }
+   const sleeve=part==='sleeve';
+   const width=sleeve?fit.sleeve:fit.cuff;
+   // Keep the seam under the armhole and grade the sleeve down the
+   // outside of the upper arm. Wrist jewellery follows the same cut.
+   const factor=1+(width-1)*(sleeve?1-ramp(.022,.105,Math.abs(x))*(1-ramp(.018,.15,-y)):ramp(-.235,-.135,y));
+   return [x*factor,y,z*(sleeve?fit.sleeve:width)];
+ };
+ const m={...mesh,p:mesh.p.slice(),n:mesh.n.slice(),openCloth:part==='coat'};
+ const h=.0001;
+ for(let i=0;i<m.p.length;i+=3){
+   const x=mesh.p[i],y=mesh.p[i+1],z=mesh.p[i+2],at=cut(x,y,z);
+   const a=V.sub(cut(x+h,y,z),at),b=V.sub(cut(x,y+h,z),at),c=V.sub(cut(x,y,z+h),at);
+   const n=V.unit(V.add(V.add(V.mul(V.cross(b,c),mesh.n[i]),V.mul(V.cross(c,a),mesh.n[i+1])),V.mul(V.cross(a,b),mesh.n[i+2])));
+   for(let j=0;j<3;j++){m.p[i+j]=at[j];m.n[i+j]=n[j]}
+ }
+ if(part==='coat'&&mesh.panelUV&&mesh.e.includes(-14)){
+   m.e=m.e.slice();m.uv=m.uv.slice();m.panelUV=m.panelUV.slice();
+   // Use an unbroken textile insert in place of the seated skin patch.
+   for(let j=0;j<m.e.length;j++)if(m.e[j]===-14){
+     const uv=hearthBindingUV(rook,m.p[3*j],m.p[3*j+1],m.p[3*j+2]);
+     m.e[j]=-1;m.panelUV[3*j+2]=0;
+     m.uv[2*j]=uv[0];m.uv[2*j+1]=uv[1];
+   }
+ }
+ if(part==='hand'&&role==='bartender'){
+   m.uv=m.uv.slice();
+   for(let i=0;i<m.e.length;i++){
+     const uv=atlasQuarter(1,.493+.73*m.p[i*3],.714+.48*m.p[i*3+2]-.32*m.p[i*3+1]);
+     m.uv[2*i]=uv[0];m.uv[2*i+1]=uv[1];
+   }
+ }
+ cuts.set(key,m);
+ return m;
 }

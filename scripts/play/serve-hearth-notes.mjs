@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+// Local review only. Serve just the fitting sheets and their own notes.
+// Never expose the working tree, pilot saves or notes from other studies.
+import {createServer} from 'node:http';
+import {readFileSync,writeFileSync,mkdirSync,renameSync,createReadStream,existsSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {homedir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+
+export function reviewServer(site,directory){
+ const manifest=readFileSync(join(site,'neutral.json'));
+ const {ids,angles,framing}=JSON.parse(manifest);
+ const id=createHash('sha256').update(manifest).digest('hex').slice(0,16);
+ mkdirSync(directory,{recursive:true,mode:0o700});
+ const filename=join(directory,'hearth-'+id+'.json');
+ const read=()=>existsSync(filename)?JSON.parse(readFileSync(filename)):
+   {study:id,revision:0,ids,notes:[]};
+ const files=new Map([['neutral.json','application/json'],['assets/art/hearth-bar-cast.webp','image/webp'],['assets/art/arrival-faces.webp','image/webp']]);
+ for(const role of Object.keys(ids))for(const angle of Object.keys(angles))for(const crop of Object.keys(framing)){
+   files.set('still-'+role+'-'+angle+'-'+crop+'.png','image/png');
+ }
+ const valid=n=>n&&typeof n.id==='string'&&/^[a-z0-9-]{1,64}$/i.test(n.id)&&
+   Object.hasOwn(ids,n.role)&&ids[n.role]===n.fit&&Object.hasOwn(angles,n.angle)&&Object.hasOwn(framing,n.crop)&&
+   [n.x,n.y].every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&
+   ['keep','change','question'].includes(n.kind)&&typeof n.text==='string'&&n.text.trim()&&n.text.length<=3000&&
+   typeof n.part==='string'&&n.part.length<=90;
+ const server=createServer(async(req,res)=>{
+   const host='127.0.0.1:'+server.address().port;
+   res.setHeader('X-Content-Type-Options','nosniff');
+   res.setHeader('X-Frame-Options','DENY');
+   res.setHeader('Cache-Control','no-store');
+   const send=(code,data)=>res.writeHead(code,{'Content-Type':'application/json'}).end(JSON.stringify(data));
+   if(req.headers.host!==host||req.headers.origin&&req.headers.origin!=='http://'+host)return send(403,'Local only');
+   try{
+     const path=new URL(req.url,'http://'+host).pathname.slice(1);
+     if(path==='notes'){
+       if(req.method==='GET')return send(200,read());
+       if(req.method!=='PUT'||req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403,'Use the local editor');
+       let data='';
+       req.setEncoding('utf8');
+       for await(const chunk of req){
+         data+=chunk;
+         if(data.length>2000000)return send(413,'Export a backup first');
+       }
+       const {study,revision,notes}=JSON.parse(data);
+       if(!Array.isArray(notes)||!notes.every(valid)||new Set(notes.map(n=>n.id)).size!==notes.length)return send(400,'Invalid note');
+       const current=read();
+       if(study!==id||revision!==current.revision)return send(409,'Refresh this review');
+       const next={study:id,revision:revision+1,ids,updated:new Date().toISOString(),notes};
+       writeFileSync(filename+'.tmp',JSON.stringify(next,null,2)+'\n',{mode:0o600});
+       renameSync(filename+'.tmp',filename);
+       return send(200,next);
+     }
+     if(!['GET','HEAD'].includes(req.method))return send(405,'Read only');
+     if(!path||path==='neutral.html'){
+       const html=readFileSync(join(site,'neutral.html'),'utf8').replace('data-store="browser"','data-store="disk"');
+       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html);return;
+     }
+     if(!files.has(path)||!existsSync(join(site,path)))return send(404,'No such image');
+     res.writeHead(200,{'Content-Type':files.get(path)});
+     createReadStream(join(site,path)).on('error',()=>res.destroy()).pipe(res);
+   }catch(error){send(error instanceof SyntaxError?400:500,'Could not read or save review')}
+ });
+ return {server,filename};
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const [site,port='8947',directory=join(homedir(),'Library','Application Support','Rook Meridian','Reviews')]=process.argv.slice(2);
+ if(!site)throw Error('Usage: node scripts/play/serve-hearth-notes.mjs <neutral study> [port] [notes directory]');
+ const {server,filename}=reviewServer(resolve(site),directory);
+ server.listen(Number(port),'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port+'/\n'+filename));
+}

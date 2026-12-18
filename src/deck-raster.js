@@ -545,7 +545,7 @@ class DeckRaster {
   // Fade the painted highlights as the head turns away from the
   // registered portrait, retaining the local swatch and lamp response.
   let hairLight=.91;
-  if(panels&&mesh.boothPortrait){
+  if(panels&&mesh.boothPortrait&&!camera.studio){
     const axis=mesh.boothPortrait===1?[.795,.318,.516]:[-.613,.384,.693];
     const view=basis.map(b=>-V.dot(b,relative));
     const alignment=V.dot(view,axis)/(Math.hypot(...view)||1);
@@ -578,7 +578,7 @@ class DeckRaster {
    // A smoothed vertex normal can point behind the ear or lip even
    // when the triangle covers visible skin. Let the depth buffer resolve
    // those folds as it does in WebGL. Retain culling for the hair locks.
-   if(localEye&&!obj.cuffPlane&&mesh.boothSurface!=='skin'&&(mesh.counterPortrait?e[i/3]===-5.5:!mesh.boothPortrait||e[i/3]===-10)&&
+   if(localEye&&!obj.cuffPlane&&!mesh.openCloth&&mesh.boothSurface!=='skin'&&(mesh.counterPortrait?e[i/3]===-5.5:!mesh.boothPortrait||e[i/3]===-10)&&
       n[i]*(localEye[0]-p[i])+n[i+1]*(localEye[1]-p[i+1])+n[i+2]*(localEye[2]-p[i+2])<0)continue;
    let behind=0;
    for(let v=0;v<3;v++){
