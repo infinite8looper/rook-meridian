@@ -74,6 +74,16 @@ test('two triangle edges follow a translated target with the camera locked',t=>{
  for(const y of [868,932])assert.ok(Math.abs(shift(0,y,0,[])[1]-y-6)<1);
  const limited=solveFit([draw],ref,camera,dir,{steps:1,band:[1100,1400]});
  assert.deepEqual(limited,[]);
+ // An inset layer can still extend beyond the art. Visible edge
+ // observations alone do not reach it across 120 mm of separation.
+ const layer=p.map((v,i)=>i%3===2?-.12:i%3===0?v*.96:v);
+ const folded={...draw,obj:{m:{p:[...p,...layer]}}};
+ const drift=hull=>{
+  const fit=solveFit([folded],ref,camera,dir,{steps:1,hull});
+  return 30.72-displacement(readGrid(fit))(30.72,868,-120,[])[0];
+ };
+ assert.ok(Math.abs(drift())<1e-6);
+ assert.ok(drift({'test-1':2})>1);
 });
 
 test('camera control only turns the four standing obliques',()=>{

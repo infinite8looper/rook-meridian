@@ -23,6 +23,49 @@ export function referenceViews(ref,cameras,folder){
  });
 }
 
+// Silhouette correspondences alone can pull just the foremost fold
+// inward. The next fold then becomes the edge. Keep compact groups of
+// underlying surface samples behind the measured outer boundary too.
+function hullSamples(view,src,rest,observe,pressure){
+ const {width:w,height:h,cos,sin,level,center,scale,mask,rollCos,rollSin}=view;
+ const borders=view.borders??=Array.from({length:h},(_,y)=>{
+  const row=mask.subarray(y*w,(y+1)*w);
+  const l=row.indexOf(1),r=row.lastIndexOf(1)+1;
+  // Keep the space between the legs. Ignore gaps too close
+  // to the outside to represent two separate trouser legs.
+  let gap=0,a=0,b=0;
+  for(let i=l+1;i<r;i++){
+   if(row[i])continue;
+   const start=i;
+   while(i<r&&!row[i])i++;
+   if(i-start>gap&&start-l>w*.035&&r-i>w*.035){gap=i-start;a=start;b=i}
+  }
+  return [l,r,a,b];
+ });
+ const cells=new Map();
+ for(let j=0;j<src.length;j+=3){
+  const x=src[j],y=src[j+1],z=src[j+2];
+  if(y>1250||y<45)continue;
+  const s=8000/(8000-x*sin-z*cos);
+  const u=(center-w/2+scale*(z*sin-x*cos))*s,v=(level-y)*scale*s;
+  const px=w/2+(u*rollCos-v*rollSin),py=h/2+(v*rollCos+u*rollSin);
+  const row=Math.floor(py);
+  if(row<1||row>=h-1)continue;
+  const [l,r,a,b]=borders[row];
+  if(l<0||r-l<.14*w)continue;
+  const target=y<740&&b-a>6&&px>a&&px<b?(px-a<b-px?a:b):Math.min(r,Math.max(l,px));
+  const miss=target-px;
+  if(Math.abs(miss)<.35||Math.abs(miss)>scale*34)continue;
+  // One extreme per 5 mm cell keeps tessellation density from
+  // changing the relative influence of fingers, seams and boot laces.
+  const step=5;
+  const key=Math.floor(rest[j]/step)+128*Math.floor(rest[j+2]/step)+16384*Math.floor(rest[j+1]/step);
+  if(cells.has(key)&&Math.abs(cells.get(key).miss)>=Math.abs(miss))continue;
+  const dz=(px-w*.5)/(8000*scale);
+  cells.set(key,{j,miss,delta:miss/(s*scale),nx:-rollCos*cos+dz*sin,ny:rollSin,nz:rollCos*sin+dz*cos});
+ }
+ for(const {j,delta,nx,ny,nz} of cells.values())observe(j,j,0,nx,ny,nz,delta,pressure);
+}
 function surface(draws){
  const points=[],index=[],xyz=[];
  for(const d of draws){
@@ -212,7 +255,7 @@ function equations(volume,garments){
 const weights={'face-3':4,'face-5':3,'face-4':2.5,'body-6':1.35,'rear-1':1.2,'rear-2':1.2};
 const fineWeights={...weights,'face-2':2.5,'face-6':5.5,'rear-2':1.5};
 
-export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={},maxHeight=1285,band}={}){
+export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={},maxHeight=1285,band,hull}={}){
  if(garments&&volume!==fine&&volume!==lowerLeg)throw Error('Use the fine lattice for garments');
  const {count,displacement,readGrid}=volume;
  const influence=volume===crown?{}:volume===fine?fineWeights:weights;
@@ -239,6 +282,7 @@ export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===
    view.weight=influence[view.name]??1;
    if(garments)view.weight=view.name.startsWith('rear-')?2.45:view.name==='body-6'?1.5:1;
    view.weight=viewWeights[view.name]??view.weight;
+   if(pass<steps&&hull?.[view.name])hullSamples(view,moved,points,residual,hull[view.name]);
    const score=scan(view,moved,index,false,residual);
    if(pass<steps)scan(view,moved,index,true,residual);
    return (100*score).toFixed(1);
