@@ -139,3 +139,14 @@ test('a missing or foreign deck record cannot replace a pilot on recovery',()=>{
  r("delete run.deckPilot;deathPage();doAction('lairdeck')");
  assert.ok(r("mode==='dead'&&!ui.innerHTML.includes('lairdeck')"));
 });
+
+test('the Night Ferry work order leads to a firing test before spending credits',()=>{
+ const r=lostFlight();
+ r("lose();doAction('lairdeck')");
+ assert.match(r('ui.innerHTML'),/data-action="armtab:guns"[^>]*>Visit equipment dealer/);
+ r("const loadout=()=>JSON.stringify([p.credits,p.mounts,p.weaponStandby,p.gunStock]),before=loadout();doAction('armtab:guns')");
+ assert.ok(r("lastPortTab==='outfit'&&counter.type==='gun'"));
+ r("doAction('stock:hold');doAction('pickware:'+p.gun)");
+ assert.match(r('ui.innerHTML'),/20 s firing test/);
+ assert.ok(r('before===loadout()'));
+});

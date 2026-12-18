@@ -321,6 +321,9 @@ function reactorRechargePercent(hull){
  const {capacity,recharge}=ShieldMarkets.powerPlant(hull);
  return 100*recharge/capacity;
 }
+function pilotReactorRate(){
+ return reactorRechargePercent(ship())+4*p.up.reactor;
+}
 function updateShieldRecovery(dt){
  const spec=hardwareSpec('shield'),max=maxShield();
  if(!max){resetShieldField();return}
