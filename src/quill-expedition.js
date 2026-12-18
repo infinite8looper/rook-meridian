@@ -612,7 +612,11 @@ function snapshotExpedition(){
   if(lighter?.npcPort)s.liftRun.berth=escortPortVisit(lighter);
   if(port?.shutterCycle){const c=port.shutterCycle;s.liftRun.shutters={from:c.from,elapsed:worldClock-c.start,remaining:c.until-worldClock}}
  }
- if(s.ridgeFlight){const kade=expeditionShip('kade');if(kade?.npcPort)s.ridgeFlight.kadePort=escortPortVisit(kade)}
+ if(s.ridgeFlight){
+  const kade=expeditionShip('kade');
+  if(kade?.npcPort)s.ridgeFlight.kadePort=escortPortVisit(kade);
+  if(mode==='flight'&&s.phase==='screen')s.ridgeFlight.combatFocus=ridgeInterceptor(target())?target().expeditionRole:null;
+ }
  if(s.colonyRescue){
   if(mode==='flight')s.colonyRescue.combatFocus=visibleColonyFoe(target())?target().expeditionRole:null;
   s.colonyRescue.portVisits=Object.fromEntries(ships.filter(e=>e.npcPort).map(e=>[e.expeditionRole,escortPortVisit(e)]));
@@ -695,6 +699,10 @@ function resumeExpeditionLane(){
  if(focus){
   const selected=world.find(e=>frostlineFocusKey(e)===focus&&sensorVisible(e));
   if(selected)focusId=selected.id;
+ }
+ if(state?.ridgeFlight?.combatFocus&&state.phase==='screen'){
+  const lock=expeditionShip(state.ridgeFlight.combatFocus);
+  if(ridgeInterceptor(lock))focusId=objectiveId=lock.id;
  }
  if(state?.colonyRescue&&['fight','relief'].includes(state.phase)){
   const role=state.colonyRescue.combatFocus,lock=role?expeditionShip(role):target();

@@ -30,12 +30,16 @@ function buildRidgeDefense(s){
  if(r.sunkAt!=null)evacHeavy('secondHeavy','Choir reinforcement',juniperFix(6350,0,-5080),{cloak:1});
  return ridgeObjective(s);
 }
+function ridgeInterceptor(e){
+ return e?.ridgePatrol!=null&&e.cloak<.85&&!e.dead&&!e.docked;
+}
 function ridgeObjective(s){
  if(s.phase==='berth')return laneRoutePort('Toledo');
  const heavy=expeditionShip('flagship')||expeditionShip('secondHeavy');
  if(heavy)return heavy;
- const marked=obj();
- if(marked?.ridgePatrol!=null&&marked.cloak<.85)return marked;
+ const chosen=target(),marked=obj();
+ if(s.phase==='screen'&&ridgeInterceptor(chosen))return chosen;
+ if(ridgeInterceptor(marked))return marked;
  return nearest(expeditionHostiles().filter(e=>e.cloak<.85),flight.pos)||expeditionShip('ward');
 }
 function ridgeVictim(e,s){
@@ -65,6 +69,18 @@ function moveRidgeShip(e,s,dt){
  if(target)return false;
  if(role==='kade')followWingSlot(e,dt,[85,25,120]);return true;
 }
+const ridgeAttackCalls=new Set(['kilnHeavy','shadow','amberTurn','kilnTurn','amberClose','kilnClose','ridgeCross','quarter','wound','dim','lastLight']);
+function updateRidgeRecall(s){
+ const r=s.ridgeFlight,second=expeditionShip('secondHeavy');
+ if(second&&second.cloak<.85&&s.phase==='reinforcement')queueFlightOrders(r,'second');
+ // A fast kill can leave several damage reports waiting behind other radio
+ // traffic. Finish the current transmission, even across a save and restore.
+ for(let i=r.calls.length-1;i>=0;i--){
+  const key=r.calls[i];
+  if(r.orderRecording?.key===key||radio?.orderBook===r&&radio.flightOrder===key)continue;
+  if(ridgeAttackCalls.has(key)||key==='second'&&(!second||s.phase==='berth'))r.calls.splice(i,1);
+ }
+}
 function updateRidgeDefense(s,dt){
  const r=s.ridgeFlight;r.clock+=dt;
  if(!s.ridgeCheckpoint&&mode==='flight'){save();s.ridgeCheckpoint=JSON.parse(JSON.stringify(p));save()}
@@ -91,10 +107,10 @@ function updateRidgeDefense(s,dt){
  if(r.heavyAt!=null&&!heavy&&r.sunkAt==null){
   r.sunkAt=r.clock;queueFlightOrders(r,'sunk');expeditionPhase('reinforcement');
  }
- if(r.sunkAt!=null&&r.clock-r.sunkAt>=25)queueFlightOrders(r,'second');
  if(r.sunkAt!=null&&r.clock-r.sunkAt>=40&&s.phase!=='berth'){
   queueFlightOrders(r,'breakoff','ridgeReceipt','ridgePad','run');expeditionPhase('berth');
  }
+ if(r.sunkAt!=null)updateRidgeRecall(s);
  if(s.phase==='berth'&&dist(flight.pos,laneRoutePort('Toledo').landingRing)<=300)queueFlightOrders(r,'ridgeFirst');
  playFlightOrders(r,evacuationTalk,ridgeCallSeconds);
 }
