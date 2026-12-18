@@ -138,3 +138,15 @@ test('the lighter escort uses formation, keeps a hostile mark and lets the trans
  assert.ok(run("!flight.auto&&!flight.throttle&&!flight.cruise&&target()===mark"));
  assert.match(run('brief()'),/Hold outside/);
 });
+
+test('Alpha flies a separate escort slot until the guard forms at the gate',()=>{
+ const run=flightVisit(5,'sortieChart');
+ run("const leader=expeditionShip('orrel');focusId=leader.id;const old=evacuationHelmControl().action");
+ assert.match(run('old'),/F4/);
+ run("tapHelm();flight.pos=V.add(leader.pos,alphaEscortOffset);updateEvacuationFlight(.1)");
+ assert.ok(run("flight.auto===leader.id&&flight.autoMode==='formation'&&helmButton().hidden"));
+ assert.ok(run("expeditionShips().filter(e=>e.sortieSlot).every(e=>dist(alphaEscortOffset,e.sortieSlot)>60)"));
+ assert.match(run('brief()'),/Orrel 147 m.*to gate/);
+ run("flight.pos=V.add(evacGate().pos,[0,0,2400]);updateEvacuationFlight(.1);doAction(old)");
+ assert.ok(run("state().phase==='guard'&&!flight.auto&&!flight.cruise&&!flight.throttle"));
+});

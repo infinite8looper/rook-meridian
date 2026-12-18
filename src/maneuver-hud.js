@@ -177,7 +177,7 @@ function drawManeuverDirector(w,h,g=pen){
  const hold=heldDockOrder(),e=transit?.e||hold?.target||(flight.auto!=null&&getE(flight.auto));if(!e||transit?.lane||jumpPresentation()?.opacity>.1)return;
  const active=currentManeuver(hold);let point=e.pos;
  if(active==='wing'){
-  const basis=V.basis(e.yaw,e.pitch);point=mountToWorld(e.evacTransport?surveyEscortOffset:[-36,0,-54],e.pos,basis,1);
+  const basis=V.basis(e.yaw,e.pitch);point=mountToWorld(e.evacTransport?surveyEscortOffset:leadingAlpha(e)?alphaEscortOffset:[-36,0,-54],e.pos,basis,1);
  }else if(transit?.entry&&transit.age<transit.align)point=transit.pre;
  else point=navigationPoint(e);
  const projection=renderer.project(point);if(projection.z<1||projection.x<.04||projection.x>.96||projection.y<.1||projection.y>.9)return;

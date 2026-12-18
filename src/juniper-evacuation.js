@@ -315,6 +315,12 @@ function evacuationBrief(room){
   return taps?'Send '+(3-taps)+' more '+(taps===2?'tap.':'taps.'):'Answer the school line with three taps.';
  }
  if(key==='schoolLine')return 'Choose where to connect the school line.';
+ if(key==='schoolDesk'||key==='schoolPocket'||key==='schoolStairs')return 'Stay with Ward and Kade to reach Mina’s transport.';
+ if(key==='schoolBunk'||key==='schoolClass')return 'Join the briefing after the teacher finishes her call.';
+ if(key==='deckSeat')return 'Follow Kade from the mess to the flight briefing.';
+ if(key==='board'||key==='deckRoll')return 'Check the deck count with Orrel. Six places are still open.';
+ if(key==='alpha'||key==='deckWait'||key==='deckPromise')return 'Review the launch order. Lead Alpha through the gate. The bombers will wait for your signal.';
+ if(key==='ask'||key==='answer')return 'Finish speaking with Otto before returning to the flight line.';
  if(room==='home'){
   if(key==='bulletin')return 'Hearth · Listen to the ceasefire bulletin on Meridian Wire.';
   if(key==='pardon')return 'Join Kade and Ward at the arrivals bar.';
@@ -657,7 +663,10 @@ function evacuationHelmControl(){
  }else if(s.gateSortie){
   if(s.phase==='open'&&e===evacGate()){key='F3';label='Lead Alpha through'}
   else if(s.phase==='guard'&&s.gateSortie.marked&&e===expeditionShip('gateCapital'))label='Close on battleship';
-  else if(e===expeditionShip('orrel')&&s.phase!=='guard')label=s.phase==='start'?'Meet Orrel':'Follow Orrel';
+  else if(leadingAlpha(e)){
+   if(flight.auto===e.id&&flight.autoMode==='formation')return;
+   key='F4';label=s.phase==='start'?'Meet Orrel':'Form up with Orrel';
+  }
   else return;
  }else return;
  if(target()!==e){key='KeyN';label='Select '+DisplayNames.text(e.name)}
@@ -684,7 +693,16 @@ function evacuationOrders(){
  if(s.gateSortie){
   const orders={start:'Form up within 320 m of Orrel.',approach:'Follow Orrel to the gate beyond the bank.',guard:s.gateSortie.marked?'Destroy the Choir battleship guarding the gate.':'Wait for Orrel to mark the battleship.',open:'Lead the four flights through the alien gate.'};
   const echo=gateEchoReading(s.gateSortie);
-  return [orders[phase],echo?.text||sortieObjective(s)?.name||''];
+  const contact=sortieObjective(s);
+  if(echo)return [echo.clear?'Stay clear and fire on the battleship.':'Strafe out of the echo. Hold A or D, or use Helm.',echo.text];
+  if(phase==='guard'&&s.gateSortie.marked&&contact?.evacHeavy){
+   return [orders[phase],displayDistance(dist(contact.pos,flight.pos))+' · '+Math.ceil(100*contact.health/contact.maxHealth)+'% hull'];
+  }
+  if(contact&&leadingAlpha(contact)){
+   const gap=displayDistance(dist(contact.pos,flight.pos));
+   return [orders[phase],'Orrel '+gap+(phase==='approach'?' · '+displayDistance(dist(evacGate().pos,flight.pos))+' to gate':'')];
+  }
+  return [orders[phase],contact?.name||''];
  }
  if(s.liftRun){
   const lighter=expeditionShip('lighter'),ferry=laneRoutePort(ferryName);

@@ -5,6 +5,12 @@ const sortiePairs=[
  ['Cinder',[25170,0,-20050],[-105,40,-140]],['Kiln',[25070,0,-20050],[160,95,-205]],
  ['Lantern',[25470,0,-20050],[-205,-110,-290]],['Amber',[25670,0,-20050],[250,-45,-340]]
 ];
+// Leave Ward's port quarter and Otto's low starboard station clear.
+const alphaEscortOffset=[0,64,-132];
+function leadingAlpha(e){
+ const state=p.mission?.expeditionState;
+ return e.expeditionRole==='orrel'&&state?.gateSortie&&(state.phase==='start'||state.phase==='approach');
+}
 const sortieOfficers=[
  ['orrel','Orrel · flight commander',[24961,0,-20300],'Anubis',[0,0,0]],
  ['kade','Nami Kade',[25210,0,-20090],'Defender',[75,32,-55]],
@@ -253,6 +259,9 @@ function updateGateSortie(s,dt){
   r.seenAt=r.clock;buildGateSortie(s);queueFlightOrders(r,'gateStone','gateSilence','gateLook');save();
  }
  if((s.phase==='approach'||s.phase==='start')&&d<2500){
+  if(leader&&flight.auto===leader.id){
+   manualFlight(false);flight.throttle=0;
+  }
   r.ambushAt=r.clock;r.guardHull=sphereInterceptorHull();
   queueFlightOrders(r,'gateHeavy','gateVolley');expeditionPhase('guard');
  }
