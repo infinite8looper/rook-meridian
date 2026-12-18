@@ -593,7 +593,9 @@ class DeckRaster {
          const toward=(vx*nx+vy*ny+vz*nz)/(Math.sqrt(vx*vx+vy*vy+vz*vz)||1);
          const highlight=Math.max(0,.71*toward+.69*towardSky)**8;
          const groove=smoothStep(clamp((.53-toward)/.50,0,1));
-         q[5]+=.32*highlight-.25*groove;
+         const nail=c[j+1],edge=c[j+2];
+         q[5]+=(.32+.26*nail)*highlight-.25*groove;
+         q[5]+=.17*nail+.12*edge;
          q[5]=Math.max(.18,q[5]);
        }
        if(grip){
@@ -603,8 +605,8 @@ class DeckRaster {
        if(crossed){
          const h=obj.pos[1]+basis[0][1]*x*scale[0]+basis[1][1]*y*scale[1]+basis[2][1]*z*scale[2]-.780;
          const cuff=.64+.36*smoothStep(clamp((z+.004)/.057,0,1));
-         const shade=c[j]*cuff*(.61+.39*smoothStep(clamp(h/.022,0,1)));
-         q[5]=(.70+.29*q[5])*shade;
+         const shade=c[j]*(.5+.5*c[j])*cuff*(.61+.39*smoothStep(clamp(h/.022,0,1)));
+         q[5]=(.48+.47*q[5])*shade;
          q[8]*=shade;q[6]*=shade;
        }
      }

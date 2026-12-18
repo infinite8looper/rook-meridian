@@ -502,6 +502,42 @@ test('the fitted grip preserves all five fingertip lengths through half bend',()
  }
 });
 
+test('nail beds and free edges stay bound to each digit through the grip and both crossed poses',()=>{
+ const {run}=game({startFree:false});
+ const {counts,far,errors}=run(`(()=>{
+   const tips=${JSON.stringify(fingerSamples.map(chain=>chain[3]))};
+   const centers=tips.map(ids=>[0,1,2].map(k=>ids.reduce((s,id)=>s+crewHandVertices[6*id+k],0)/ids.length));
+   const counts=centers.map(()=>[0,0]);
+   let far=0;
+   for(let id=0;id<crewNails.length/2;id++){
+     if(!crewNails[2*id])continue;
+     const distances=centers.map(p=>Math.hypot(...p.map((v,k)=>v-crewHandVertices[6*id+k])));
+     const d=Math.min(...distances),group=counts[distances.indexOf(d)];
+     far=Math.max(far,d);
+     if(crewNails[2*id]>127)group[0]++;
+     if(crewNails[2*id+1]>31)group[1]++;
+   }
+   let errors=0;
+   for(const mesh of [Landmarks.boothCupHand(),Landmarks.crossedHand(-1),Landmarks.crossedHand(1)]){
+     const seen=new Set();
+     for(let i=0;i<mesh.skinFaces.length;i++){
+       const id=mesh.skinFaces[i];
+       for(let k=0;k<2;k++){
+         const value=mesh.c[3*i+1+k];
+         if(!(value>=0&&value<=1))errors++;
+         if(id<crewNails.length/2&&Math.abs(value-crewNails[2*id+k]/255)>1e-6)errors++;
+       }
+       seen.add(id);
+     }
+     for(let id=0;id<crewNails.length/2;id++)if(crewNails[2*id]&&!seen.has(id))errors++;
+   }
+   return {counts,far,errors};
+ })()`);
+ assert.equal(errors,0);
+ assert.ok(far<=160,'each nail stays within 16 mm of the fingertip');
+ for(const [bed,edge] of counts)assert.ok(bed>=4&&edge>=2);
+});
+
 test('the crossed hands keep the baked contact pose and rounded finger pads',()=>{
  const {run}=game({startFree:false});
  const result=run(`(()=>{

@@ -54,6 +54,7 @@ function compareFrame(game,controls,source){
  const crops={rook:[288,76,400,400],kade:[1052,82,400,400],
   jacket:[167,311,624,325],patrol:[968,318,586,338],
   mug:[180,543,546,282],hands:[1086,527,514,242],
+  fist:[377,611,198,165],fingers:[1235,582,286,175],
   collar:[294,345,390,264],neck:[1100,322,340,207],cuff:[30,542,393,234],
   smile:[465,302,182,123],lips:[554,356,54,19],armor:[1377,360,236,163],stripes:[966,360,184,172],
   jaw:[436,392,124,59],seam:[1224,417,80,70],ear:[1304,366,29,54]};
@@ -220,6 +221,8 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <button data-pair="patrol" aria-pressed="false">Kade’s harness</button>
 <button data-pair="mug" aria-pressed="false">Rook’s grip</button>
 <button data-pair="hands" aria-pressed="false">Kade’s hands</button>
+<button data-pair="fist" aria-pressed="false">Rook’s fingers</button>
+<button data-pair="fingers" aria-pressed="false">Kade’s fingers</button>
 <button data-pair="smile" aria-pressed="false">Rook’s smile</button>
 <button data-pair="lips" aria-pressed="false">Rook’s lips and teeth</button>
 <button data-pair="collar" aria-pressed="false">Rook’s collar</button>

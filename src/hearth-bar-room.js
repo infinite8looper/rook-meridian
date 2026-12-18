@@ -1232,7 +1232,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     elbowAt:s=>[-19.51,1.12,s>0?rag[2]-.16:15.95],
     wipeRoll:.009*(1-slow)*Math.cos(clock*1.24),
     jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
-   {role:'kade',watchBand:band,pos:kade,yaw:-1.37,upperArm:.273,coatWidth:1.106,boothPortrait:true,neckLimit:.491,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
+   {role:'kade',watchBand:band,pos:kade,yaw:-1.37,upperArm:.271,coatWidth:1.106,boothPortrait:true,neckLimit:.491,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
     seatLean:-.43-.11*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:collarRise+.003+.006*reachTable,collarRise,
     tableEdge:-13.88,elbowAt:s=>[s<0?-13.823:-13.966,s<0?.868:.86,kade[2]+.39*s],chestTurn:-.013-.04*reachTable,headTilt:.194,eyeLead:atBooth,
     lookFrom:atBooth?[-14.172,.81,20.014]:null,lookTravel:arrivalEase(t,.18,.97),eyeTravel:arrivalEase(t,0,.49),

@@ -8626,7 +8626,11 @@
       const seam=.0018*Math.exp(-((Math.sin(line)/.087)**2));
       const taper=upper?smoothStep(clamp((-y-.09)/.18,0,1)):0;
       const easeAtElbow=upper?1-.055*taper:1;
-      const radius=r*(rook?(upper?1.032:1):.918)*easeAtElbow+
+      // The underside of Kade's supporting sleeve is cut flatter at
+      // the elbow. Leave the cuff and the outside of the arm full.
+      const rest=!rook&&!upper&&side>0?smoothStep(clamp((y+.194)/.085,0,1))*
+        smoothStep(clamp((.85*c-.53*s-.33)/.51,0,1)):0;
+      const radius=r*(rook?(upper?1.032:1):.918)*easeAtElbow*(1-.202*rest)+
         pressed*(drape+seam+.0018*Math.cos(3*a+side*y*8));
       if(rook&&upper){
         // Tuck the front of the sleeve below the turned lapel. Leave

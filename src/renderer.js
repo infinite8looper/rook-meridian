@@ -1087,8 +1087,16 @@ class SpaceRenderer{
         // Contact light is baked on the pair of crossed hands. Apply
         // it after the skin detail so the print cannot fill the shadow.
         float cuff=.64+.36*smoothstep(-.004,.053,loc.z);
-        shade*=col.r*cuff;
+        shade*=col.r*(.5+.5*col.r)*cuff;
        }else shade*=col.r;
+       if(portraitUV.z<6.5&&col.g>0.){
+        // The curved nail carries a soft highlight from the window.
+        float bed=smoothstep(.28,.68,col.g);
+        float gloss=pow(max(0.,dot(nn,normalize(view+vec3(-.30,.85,-.31)))),22.);
+        float edge=smoothstep(.22,.80,col.b);
+        shade*=mix(vec3(1.),vec3(1.08,1.14,1.16),bed);
+        shade+=vec3(.14,.114,.099)*col.r*(bed*gloss+.46*edge);
+       }
       }
      }else if(portraitUV.z>2.5&&hasRelief>0.){
       vec3 detail=texture2D(relief,portraitUV.xy).rgb;

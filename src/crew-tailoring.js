@@ -181,6 +181,7 @@ function refineBoothHand(m,mirror){
      const p=m.p.slice(3*corner,3*corner+3),n=m.n.slice(3*corner,3*corner+3);
      const v={id,p,n,uv:m.uv.slice(2*corner,2*corner+2)};
      v.light=palmLight[id]/255;
+     v.nail=crewNails[id*2]/255;v.edge=crewNails[id*2+1]/255;
      if(curl){
        v.q=p.map((x,k)=>x+m.poseShape[6*corner+k]);
        v.r=n.map((x,k)=>x+m.poseShape[6*corner+3+k]);
@@ -211,6 +212,7 @@ function refineBoothHand(m,mirror){
      n:V.unit(V.add(a.n,b.n)),uv:[(a.uv[0]+b.uv[0])/2,(a.uv[1]+b.uv[1])/2]};
    if(curl){v.q=midpoint(a.q,b.q,a.r,b.r);v.r=V.unit(V.add(a.r,b.r))}
    v.light=(a.light+b.light)/2;
+   v.nail=(a.nail+b.nail)/2;v.edge=(a.edge+b.edge)/2;
    edges.set(key,v);
    return v;
  };
@@ -221,7 +223,7 @@ function refineBoothHand(m,mirror){
      out.p.push(...v.p);out.n.push(...v.n);out.uv.push(...v.uv);
      // Interpolate the posed occlusion over new edges. The cup hand
      // fades into this lighting only as its fingers come together.
-     out.c.push(v.light,v.light,v.light);
+     out.c.push(v.light,v.nail,v.edge);
      out.e.push(-15);out.skinFaces.push(v.id);
      if(curl)out.poseShape.push(...V.sub(v.q,v.p),...V.sub(v.r,v.n));
    }
