@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth expressions and individual fingers
+
+**Review 907** · [Hearth · Ask Kade](http://127.0.0.1:8942/carrier-907/review-hearth.html?start=askkade) → Compare at 4 s → either face or either hand. For motion, choose Crossed hands → Match booth detail → Replay at ¼ speed before choosing a question. Previous [review 899](http://127.0.0.1:8942/carrier-899/review-hearth.html?start=askkade) is still available. [Detailed process and unresolved visual issues](SCENE-DETAIL.md#hearth--matching-the-four-second-frame). Single Hearth pilot, people first, awaiting Jeremy’s visual sign-off. Do not extend this approach to other rooms yet.
+
+**edca2bad and 38f7348b** · Fitted the smile from the visible tooth slope, moved lids and eyes together with a small nod, trimmed Rook’s fringe, refit Kade’s crossed hands and added contact shadows. Measured the upper index, middle, ring and little fingertips at about 2.4, 1.2, 1.3 and 9.3 mm above the table in the quiet four-second pose. Thumb rests on her other hand. The nearest-point test previously hid a 29.5 mm gap on the little finger. 212 targeted tests passed in the isolated build. Firefox checked two portraits, the new camera, recorded poses at several angles and a four-second replay. Mean absolute RGB error was 18.6 for Rook, 23.7 for Kade, 30.4 overall. The full-frame score is slightly worse than 899’s 30.3. No real-time audio or complete campaign run this pass. Keep these experimental changes off main.
+
+**Next** · Match Kade’s lower palm and sleeve silhouette. Give her elbow more support on the table. Check Rook’s expression, pointed nape, iris highlights and open shirt, then speech and motion. Keep the remaining art and Silver Spire campaign work below in scope. Preserve unrelated local edits and untracked files.
+
 ## December 18 · Portrait hair and eye focus
 
 **Current visual review** · [Hearth arrivals bar](http://127.0.0.1:8942/carrier-899/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s → either face or either hand detail. To see the first four seconds in motion, use Back to game and Replay at ¼ speed. [Rebuild instructions, process and visual differences](SCENE-DETAIL.md#hearth--matching-the-four-second-frame). People come first. Jeremy has not approved these actors. Keep this study on expansion/beams-and-discoveries. Do not propagate the changes into other rooms.
