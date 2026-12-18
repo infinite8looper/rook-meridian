@@ -331,6 +331,8 @@ test('the booth detail wipe registers both crops against one fresh game frame',a
  assert.equal(proof.height,19);
  select('armor');
  assert.deepEqual(copies.at(-1).slice(1),[-1377,-360]);
+ select('stripes');
+ assert.deepEqual(copies.at(-1).slice(1),[-966,-360]);
  select('jaw');
  assert.deepEqual(copies.at(-1).slice(1),[-436,-392]);
  assert.match(elements.error.textContent,/Selected area 0\.0/);

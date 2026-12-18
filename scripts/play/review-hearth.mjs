@@ -55,7 +55,7 @@ function compareFrame(game,controls,source){
   jacket:[167,311,624,325],patrol:[968,318,586,338],
   mug:[180,543,546,282],hands:[1086,527,514,242],
   collar:[294,345,390,264],neck:[1100,322,340,207],cuff:[30,542,393,234],
-  smile:[465,302,182,123],lips:[554,356,54,19],armor:[1377,360,236,163],
+  smile:[465,302,182,123],lips:[554,356,54,19],armor:[1377,360,236,163],stripes:[966,360,184,172],
   jaw:[436,392,124,59],seam:[1224,417,80,70],ear:[1304,366,29,54]};
  const choices=panel.querySelectorAll('[data-pair]');
  let difference,focus='',summary='';
@@ -226,6 +226,7 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <button data-pair="cuff" aria-pressed="false">Rook’s cuff</button>
 <button data-pair="neck" aria-pressed="false">Kade’s neckline</button>
 <button data-pair="armor" aria-pressed="false">Kade’s armor</button>
+<button data-pair="stripes" aria-pressed="false">Striped shoulder</button>
 <button data-pair="jaw" aria-pressed="false">Rook’s jaw</button>
 <button data-pair="seam" aria-pressed="false">Kade’s collar seam</button>
 <button data-pair="ear" aria-pressed="false">Below Kade’s ear</button>

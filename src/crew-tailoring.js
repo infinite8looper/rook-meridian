@@ -111,7 +111,7 @@ const boothPanels={
  kadeLeftCuff:[[755,182],[-380,127,.429],[962,50,.169],[0,-1025,.062],
    [[608,1427,1584],[630,1418,1620],[663,1424,1635],[691,1508,1635],[719,1519,1614]]],
  plateRight:[[260,-13],[-775,80,.088],[62,-627,.224],[-203,-495,-.269],
-   [[394,1050,1083],[418,1016,1104],[444,1004,1116],[465,995,1081],[492,990,1042]]],
+   [[394,1048,1090],[418,1014,1109],[444,997,1118],[457,994,1103],[468,992,1090],[483,989,1072],[492,988,1047]]],
  plateLeft:[[608,-8],[-623,513,.096],[-340,-605,.208],[-439,-259,-.297],
    [[388,1408,1426],[407,1408,1466],[441,1412,1493],[452,1432,1504],[480,1493,1518]]]
 };
@@ -488,8 +488,8 @@ function fitBoothPanel(m,name){
      // Bind both shoulder caps in their actual, differently rotated
      // arm frames. Roll the glaze over the edge before fading to lining.
      const left=name==='plateLeft';
-     v=left?403+(v-399)*.94:405+(v-398)*.79;
-     u=left?1457+(u-1474)*.77:1052+(u-1065)*.98;
+     v=left?414+(v-414)*.72:433+(v-433)*.77;
+     u=left?1453+(u-1458)*.78:1054+(u-1054)*.93;
      mask=ease((m.n[i]*eye[0]+m.n[i+1]*eye[1]+m.n[i+2]*eye[2]+.24)/.39);
    }
    mask*=plate?ease((v-lo+24)/30)*ease((hi+24-v)/30):ease((v-lo+21)/46)*ease((hi+21-v)/46);
@@ -508,7 +508,13 @@ function fitBoothPanel(m,name){
      u=center+half*across/Math.pow(1+across**6,1/6);
    }else{
      mask*=plate?ease((half+65-Math.abs(u-center))/64):ease((half+34-Math.abs(u-center))/42);
-     u=center+half*Math.tanh((u-center)/half);
+     const across=(u-center)/half;
+     // Fold the edge of the glaze back across a strip of intact
+     // enamel. Clamping here dragged one scratch all around the rim.
+     if(plate){
+       const edge=Math.abs(across);
+       u=center+Math.sign(across)*half*(edge<=.92?edge:.92-.65*Math.min(1.4,edge-.92));
+     }else u=center+half*Math.tanh(across);
    }
   }
   panel[i]=u/1672;panel[i+1]=v/941;panel[i+2]=m.uv?.[j]>=0?mask:0;

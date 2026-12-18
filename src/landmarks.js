@@ -8759,13 +8759,30 @@
       // includes the inward slope from the humeral head to the clavicle.
       const cloth={p:m.p.slice()},center=booth?[-side*.008,-.044,0]:[-side*.032,-.048,0];
       const shoulderAt=m.e.length;
-      function fitted(polar,azimuth,height){
+      const hemSeats=[];
+      // Angular cutting patterns around the humerus. The two arm rolls
+      // differ at the table. Carry the outer edge past the deltoid, then
+      // turn it up along the harness. Angles are in the upper arm frame.
+      const skirt=side>0?
+        [[-1.84,1.41],[-1,1.54],[.14,1.86],[.49,1.98],[.84,2.21],[1.12,2.34],[1.25,2.23],[1.45,2.25],[1.77,1.95],[2.02,1.78]]:
+        [[-1.84,1.06],[-.95,1.19],[-.42,.99],[.38,.98],[.64,1.24],[.81,2.02],[.98,2.29],[1.10,2.11],[1.19,1.79],[1.4,1.55],[1.66,1.30]];
+      function skirtAngle(a){
+        let i=1;
+        while(i<skirt.length-1&&a>skirt[i][0])i++;
+        const [start,y]=skirt[i-1],[end,z]=skirt[i];
+        return y+(z-y)*(a-start)/(end-start);
+      }
+      function fitted(polar,azimuth,height,hemSeat){
         const ray=[side*Math.sin(polar)*Math.cos(azimuth),Math.cos(polar),Math.sin(polar)*Math.sin(azimuth)];
         const from=add(center,scale(ray,.30)),hit=meshContact(cloth,from,scale(ray,-1),.34);
         const radius=hit ? .30-hit.distance : .083;
+        if(hemSeat)hemSeats.push(add(center,scale(ray,hit?radius-.003:.045)));
         // Leave space for the cloth to slide as the arm turns under the shell.
         const fit=booth?Math.max(radius,.089+.005*Math.max(0,ray[1])):radius;
-        return add(center,scale(ray,fit+height));
+        // The outside cheek of the near shell continues past the
+        // deltoid. Fade the padded spacer before reaching the armhole.
+        const spacer=booth&&side>0?.026*smoothStep(clamp(ray[0],0,1))*smoothStep(clamp((ray[1]+.64)/.34,0,1)):0;
+        return add(center,scale(ray,fit+height+spacer));
       }
       // A single pressed shell follows the deltoid. Turn the bottom
       // edge up near the armhole and cut two steps into the lower skirt.
@@ -8775,19 +8792,18 @@
         for(let i=0;i<=columns;i++){
           // Her left arm folds farther across the chest. Shorten the
           // inboard skirt there so it clears the shoulder webbing.
-          const u=2*i/columns-1,azimuth=(booth?side<0&&u>0?1.53:1.84:1.42)*u;
+          const u=2*i/columns-1;
+          const extent=u>0?skirt.at(-1)[0]:-skirt[0][0];
+          const azimuth=(booth?extent:1.42)*u;
           const edge=Math.abs(u),corner=.28*edge**6;
-          const step=booth?.15*smoothStep(clamp((edge-.51)*13,0,1)):0;
-          // The port shoulder rolls inboard across her chest. Taper
-          // the outer skirt there, leaving room below it for the sleeve.
-          const taper=booth&&side<0?.39*(1-smoothStep(clamp((u-.14)/.47,0,1))):0;
-          const hem=(booth?2.23:1.77)-.17*smoothStep(clamp((edge-.36)*7,0,1))-corner-step-taper;
+          const hem=booth?skirtAngle(azimuth):1.77-.17*smoothStep(clamp((edge-.36)*7,0,1))-corner;
           const polar=((booth?.035:.23)+corner)*(1-v)+hem*v;
           const bevel=Math.min(1,j,bands-j,i,columns-i);
           const roll=(booth?.014:.0065)+.004*bevel+.005*Math.sin(Math.PI*v)*(1-u*u);
           const crown=booth?(side<0?.012:.009)*Math.sin(v*Math.PI)*
             smoothStep(clamp((u+.14)/.54,0,1))*(1-smoothStep(clamp((edge-.62)/.38,0,1))):0;
-          const p=fitted(polar,azimuth,roll+crown);
+          const pad=booth?(side>0?.005:.008)*Math.sin(v*Math.PI)*smoothStep(clamp((u+.03)/.52,0,1)):0;
+          const p=fitted(polar,azimuth,roll+crown+pad,booth&&j===bands);
           top.push(p);
           lining.push(add(p,scale(unit(sub(p,center)),.0008-roll-crown)));
         }
@@ -8819,6 +8835,21 @@
         rim(j,0,j+1,0,rows[j][1]);rim(j,columns,j+1,columns,rows[j][columns-1]);
       }
       if(booth){
+        // Bind the floating edge to the sleeve. The rolled pad follows
+        // the real cloth contact along each ray, including at the notch.
+        const binding=['#18141a','#312a2b','#171319'];
+        const seat=inner[bands].map((p,i)=>{
+          const down=unit(sub(p,inner[bands-1][i]));
+          return [p,add(V.mix(p,hemSeats[i],.15),scale(down,.003)),
+            add(V.mix(p,hemSeats[i],.48),scale(down,.004)),hemSeats[i]];
+        });
+        for(let i=0;i<columns;i++){
+          const a=seat[i],b=seat[i+1];
+          for(let k=0;k<3;k++){
+            quad(m,a[k],a[k+1],b[k+1],b[k],binding[k],-5,inner[bands-1][i]);
+          }
+          tube(m,a[1],b[1],.0007,.0007,'#494041',5,-5);
+        }
         // Two shallow press lines and a turned, weathered lip follow
         // the real skirt. Keep these below the bolt seats and off the
         // inboard flat where the shell passes close to the harness.
