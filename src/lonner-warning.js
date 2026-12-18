@@ -227,7 +227,7 @@ function kadeIntervalOrders(){
 }
 
 function independentBrief(){
- const search=p&&!p.mission&&wreckLeadGuide();
+ const search=p&&!p.mission&&(orderFlightGuide()||wreckLeadGuide());
  if(search)return search.title+' · '+search.hint;
  if(p?.slot==='register'&&!p.mission){
   const next=valeDispatch();

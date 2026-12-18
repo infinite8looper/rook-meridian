@@ -122,7 +122,7 @@ function orderPanel(){
   !s.mixed?(orderMissing().length?'<p>'+esc(orderNotes())+'</p>':''):s.ending?'<p>'+esc(orderNotes())+'</p>':
   '<p>When should the bar play the duet?</p><div class="actions">'+orderButton('First light','dawn')+orderButton('Last orders','close')+'</div>';
  return '<article class="leftcard glass-desk"><span class="eyebrow">Oren Pell · Quiet Hollow</span><h2>Last orders</h2>'+
-  '<div class="glass-layout"><div class="glass-machine">'+modelViewerControls('Pell · Two channels')+'</div><div><p>“'+lastOrdersLines[orderStage()]+'”</p>'+controls+(s&&(s.east||s.south)?orderMixer(s):'')+
+  '<div class="glass-layout"><div class="glass-machine">'+modelViewerControls('Pell · Two channels')+'</div><div><p>“'+lastOrdersLines[orderStage()]+'”</p>'+controls+orderLaunchChoices()+(s&&(s.east||s.south)?orderMixer(s):'')+
   '<div class="actions">'+(prefs.voice?orderButton('Replay Oren','voice'):'')+orderButton('Back to the bar','back')+'</div></div></div></article>';
 }
 function orderTransport(key){
@@ -142,9 +142,55 @@ function orderTransport(key){
   void player.offsetWidth;player.classList.add('playing');
  }
 }
+// The bartender's bearings are optional. Use the normal chart target and
+// flight controls so selecting another contact immediately returns the helm.
+function orderLaunchChoices(){
+ if(p.mission||!orderPilot()||!atQuietHollow()||!p.lastOrders||p.lastOrders.ending)return '';
+ const missing=orderMissing();
+ if(!missing.length)return '';
+ return '<div class="actions">'+missing.map(t=>{
+  const selected=p.launchTarget===t.name;
+  return orderButton((selected?'Launch target · ':'Select for launch · ')+t.name,'launch/'+t.key,selected);
+ }).join('')+'</div>';
+}
+function orderLanding(){
+ if(!atQuietHollow()||!orderPilot()||!p.lastOrders||p.lastOrders.ending||p.mission)return '';
+ const missing=orderMissing();
+ const line=!missing.length?(p.lastOrders.mixed?'Choose when to play the duet.':'Both tracks saved. Line up the hour signals at the bar.'):
+  (missing.length===1?'One track saved. Play it at the bar. ':'')+'Check repairs and nanobots before flying into the dust.';
+ return '<article class="leftcard section"><h2>Last orders · Oren Pell</h2><p>'+esc(line)+'</p>'+
+  orderButton('Visit Oren at the bar','visit')+orderLaunchChoices()+'</article>';
+}
+function orderFlightGuide(){
+ const s=p.lastOrders;
+ if(!s||s.ending||!orderPilot()||p.mission||p.port||routeEnd||mode!=='flight'||warp||transit||
+    flight.sequence||flight.dockingWait||flight.berthQueued||flight.gateQueued||heldDockOrder()||flight.autoMode==='formation')return;
+ const e=target();
+ if(!e?.outerWreck||flight.localCourse&&flight.localCourse.destination!==e.id||flight.auto&&flight.auto!==e.id)return;
+ const track=orderTracks.find(t=>orderHull(t)===e);
+ if(!track)return;
+ const action=(label,key)=>({label,action:'glass:helm/'+e.id+'/'+key});
+ const hazard=radiationReading(),warning=hazard.loss?radiationRate(hazard.loss)+' hull/min':'Radioactive dust';
+ if(!s[track.key]){
+  const range=orderScanRange(e),d=dist(flight.pos,e.pos),near=d<=range;
+  return {title:track.name+' · '+displayDistance(d),hint:(near?'O · Copy cabin track':'Scan within '+Math.floor(range)+' m')+' · '+warning,
+   control:near?action('Copy cabin track','scan'):flight.auto===e.id?null:action('Approach recorder',track.key)};
+ }
+ const other=orderMissing()[0],home=laneRoutePort('Freeport 9');
+ const repairs=other&&p.hull<maxHull()*.6&&home&&canRouteToBerth(home);
+ const title=other?track.name+' · track saved':'Both tracks saved';
+ if(other&&!repairs)return {title,hint:warning+' · Nav → Quiet Hollow for repairs',control:action('Plot '+other.name,other.key)};
+ return {title,hint:repairs?'Hull low · Repair before '+other.name:'Quiet Hollow · Play the duet with Oren',
+  control:home&&canRouteToBerth(home)?action('Return to Quiet Hollow','bar'):null};
+}
 function orderAction(k){
  if(mode==='flight'){
-  if(flight.consolePage!=='Nav'||warp||transit||!orderRoute().includes(k))return;
+  if(k.startsWith('helm/')){
+   if(orderFlightGuide()?.control?.action!=='glass:'+k)return;
+   k=k.split('/')[2];
+   if(k==='scan'){scanTarget();return}
+  }else if(flight.consolePage!=='Nav')return;
+  if(warp||transit||!orderRoute().includes(k))return;
   const berth=k==='bar',e=berth?laneRoutePort('Freeport 9'):orderHull(orderTracks.find(t=>t.key===k));
   if(!e||!chartContactVisible(e)||berth&&!canRouteToBerth(e)){notify('Check the chart and local clearance.');return}
   setConsolePage('close');focusId=e.id;plotLocalCourse(e,berth);return;
@@ -152,6 +198,17 @@ function orderAction(k){
  if(mode==='menu'&&page==='notebook'&&counter.view?.key===glassDeckId&&p.lastOrders?.ending){
   if(k==='play'||k==='stop')orderTransport(k);
   return;
+ }
+ if(mode==='station'&&atQuietHollow()&&orderPilot()&&p.lastOrders&&!p.lastOrders.ending&&!p.mission){
+  if(k==='visit'&&lastPortTab==='concourse'){
+   stationPage('bar');quietBarAction('talkresident',quietResidents[0].id);orderAction('ask');return;
+  }
+  if(k.startsWith('launch/')&&(lastPortTab==='concourse'||lastPortTab==='bar'&&ordersAtBar()&&residentVisit().glasses)){
+   const track=orderMissing().find(t=>k==='launch/'+t.key);
+   if(!track||!orderHull(track))return;
+   cancelMailCourses();routeEnd=null;p.launchTarget=track.name;save();stationPage(lastPortTab);
+   notify('Launch target · '+track.name);return;
+  }
  }
  if(mode!=='station'||lastPortTab!=='bar'||!ordersAtBar())return;
  const visit=residentVisit(),s=p.lastOrders;
@@ -164,6 +221,7 @@ function orderAction(k){
  else if(!s){
   if(k!=='take')return;
   for(const t of orderTracks)rememberLocation(orderHull(t),'Oren Pell',true);
+  if(!p.mission&&!routeEnd&&!p.launchTarget)p.launchTarget=orderTracks[0].name;
   p.lastOrders={trim:0};log('Last orders · '+orderNotes());
  }else if(k==='play'&&(s.east||s.south)){
   orderTransport(k);return;

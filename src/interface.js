@@ -326,7 +326,7 @@ function stationPage(tab,receipt){
   const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
   const shift=showShift?nightShiftCard():'',car=lastCarPost();
-  const post=chairDesk(receipt)+asterLandingCard()+quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
+  const post=orderLanding()+chairDesk(receipt)+asterLandingCard()+quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
   body=post+(watch?plasmaDeckNote()+nightListInvitation():silverDepartureDesk()?silverDepartureNote():post&&!notice?'':welcome)+'<div class="dockgrid">'+
    '<div class="card"><span class="eyebrow">Hangar</span><h2>'+esc(ship().name)+'</h2><p>Hull '+num(100*p.hull/maxHull())+'% · Cargo '+load()+' / '+holdSize()+' units</p>'+
    button('Repair & resupply','service','smallBtn')+button('View apron','apron','smallBtn')+'</div>'+
