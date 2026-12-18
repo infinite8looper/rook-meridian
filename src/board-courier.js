@@ -35,15 +35,27 @@ function courierState(){
  return m.courier??={variant:first.variant,seal:1000+serial%8000,word:(serial>>>4)%2,accredited:(serial>>>9)%2,aboard:false,elapsed:0,lock:0,heard:[]};
 }
 function courierLoad(){return p?.mission?.courier?.aboard?1:0}
+const registryLaunches=['Four','Seven'],registryPhrases=['Salt under the sill','A lamp in the stairwell'];
+function registryReply(s,i){
+ if(!s?.heard?.[i])return '';
+ return registryPhrases[i===s.accredited?s.word:1-s.word];
+}
+function registryContact(e){
+ const s=p.mission?.courier;
+ if(s?.variant!==2||!e.courierRole?.startsWith('witness'))return '';
+ const reply=registryReply(s,Number(e.courierRole.slice(-1)));
+ return '<p>'+esc(courierCover(s))+'</p><p>'+esc(reply?'Reply · '+reply:'No reply recorded · target and hail within 700 m')+'</p>';
+}
 function courierCover(s){
- if(s.variant===2)return 'Countersign · '+['Salt under the sill','A lamp in the stairwell'][s.word];
+ if(s.variant===2)return 'Countersign · '+registryPhrases[s.word];
  if(s.variant===1&&Number.isFinite(s.remaining))return courierDeskReady()?'Received with '+Math.ceil(s.remaining)+' seconds to spare':'Launch sails in '+Math.ceil(s.remaining)+' flight seconds';
  return s.counterfoil?'Matched counterfoil · '+s.counterfoil:'Case seal · '+s.seal;
 }
 function courierWaybill(s){
  const [source,,receipt]=p.mission.def.steps,job=courierJobs[s.variant];
+ const replies=s.variant===2?registryLaunches.map((name,i)=>s.heard[i]?'<p>Launch '+name+' · '+esc(registryReply(s,i))+'</p>':'').join(''):'';
  return '<section class="courier-waybill" aria-label="Courier waybill"><header><span class="eyebrow">Bonded dispatch · 1 hold unit</span><b>Seal '+s.seal+'</b></header>'+
-  '<h3>'+esc(job.item)+'</h3><dl><dt>Consignor</dt><dd>'+esc(job.sender)+' · '+esc(source.issuer)+'</dd><dt>Consignee</dt><dd>'+esc(job.recipient)+' · '+esc(receipt.targetName)+'</dd></dl><p>'+esc(courierCover(s))+'</p></section>';
+  '<h3>'+esc(job.item)+'</h3><dl><dt>Consignor</dt><dd>'+esc(job.sender)+' · '+esc(source.issuer)+'</dd><dt>Consignee</dt><dd>'+esc(job.recipient)+' · '+esc(receipt.targetName)+'</dd></dl><p>'+esc(courierCover(s))+'</p>'+replies+'</section>';
 }
 function courierCargoBody(){const s=p.mission?.courier;return s?.aboard?courierWaybill(s):''}
 function courierLoadingPoint(port){
@@ -131,7 +143,7 @@ function buildCourier(st){
  const beacon=add('beacon',['Freight counterfoil relay','Medical launch rendezvous','Consular rendezvous'][s.variant],s.site.slice(),{courierRelay:true,mission:true,scale:4,r:12});
  const roles=s.variant===1?['medical']:s.variant===2?['witness0','witness1']:[];
  for(const [i,role] of roles.entries()){
-  const e=addCourierVessel(role==='medical'?'Relief tender':'Registry launch '+(i?'Seven':'Four'),role,s.site.slice(),role==='medical'?7:6+i);
+  const e=addCourierVessel(role==='medical'?'Relief tender':'Registry launch '+registryLaunches[i],role,s.site.slice(),role==='medical'?7:6+i);
   moveCourierVessel(e,s);
  }
  if(s.variant===1&&s.onStation)return world.find(e=>e.courierRole==='medical');
@@ -157,7 +169,7 @@ function hailCourier(e){
  }else if(role==='medical')courierCall('tender');
  else{
   const i=Number(role.slice(-1)),word=i===s.accredited?s.word:1-s.word;
-  if(!s.heard[i])log(e.name+' answered · '+(word?'A lamp in the stairwell':'Salt under the sill'));
+  if(!s.heard[i])log(e.name+' answered · '+registryPhrases[word]);
   s.heard[i]=true;courierCall(word?'lamp':'salt');save();
  }
  return true;
@@ -202,11 +214,33 @@ function transmitCourierSeal(){
  s.verified=true;log('Witness signature verified · seal '+s.seal);progressStage();courierCall('verified');
 }
 function rememberCourierFormation(){
- const s=p.mission?.courier;if(!s||s.variant!==1)return;
+ const s=p.mission?.courier;if(!s)return;
+ if(s.variant===2){
+  // Use the pilot's selection, never the accreditation flag. Entity IDs
+  // can change when the system is rebuilt.
+  const witness=e=>e?.courierRole?.startsWith('witness')?e.courierRole:null;
+  const here=step()?.kind==='courierCheck'&&p.system===p.mission.system&&!p.port&&!warp&&!transit;
+  s.witnessFocus=here?witness(target()):null;
+  s.witnessCourse=here&&flight.autoMode==='goto'?witness(getE(flight.auto)):null;
+  s.witnessDrive=s.witnessCourse?pilotDriveRecord():null;
+  return;
+ }
+ if(s.variant!==1)return;
  s.inFormation=step()?.kind==='courierCheck'&&flight.autoMode==='formation'&&getE(flight.auto)?.courierRole==='medical';
 }
 function resumeCourierFormation(){
- const s=p.mission?.courier;if(!s?.inFormation||step()?.kind!=='courierCheck')return;
+ const s=p.mission?.courier;if(!s||step()?.kind!=='courierCheck'||p.system!==p.mission.system)return;
+ if(s.variant===2){
+  const find=role=>role&&world.find(e=>e.courierRole===role&&!e.dead);
+  const focus=find(s.witnessFocus),course=find(s.witnessCourse);
+  if(focus)focusId=focus.id;
+  if(course){
+   flight.auto=course.id;flight.autoMode='goto';
+   if(s.witnessDrive)restoreManualDrive(s.witnessDrive);
+  }
+  return;
+ }
+ if(!s.inFormation)return;
  const e=world.find(q=>q.courierRole==='medical');if(e){flight.auto=e.id;flight.autoMode='formation';focusId=e.id}
 }
 function updateCourierClock(){
@@ -319,6 +353,9 @@ function courierHelmControl(){
   const ship=target();
   if(ship?.courierRole?.startsWith('witness')){
    const heard=s.heard[Number(ship.courierRole.slice(-1))];
+   // Hailing takes 700 m. Only close to 500 m for a transmission once
+   // both interviews are complete. The pilot chooses the recipient.
+   if(heard&&!(s.heard[0]&&s.heard[1]))return control('KeyL','Open launch contacts');
    if(dist(flight.pos,ship.pos)>(heard?500:700)){
     if(flight.auto!==ship.id)return control('F2','Close with '+ship.name,ship);
     return;
@@ -342,7 +379,7 @@ function courierBrief(st){
  if(p.system!==p.mission.system)return (s.aboard?job.item+' aboard. ':'Return to the loading tender. ')+(p.port?'Launch. ':'')+
   'Plot the marked gate course, then Dock (F3) to continue to '+DisplayNames.text(p.mission.system)+'.';
  if(p.port)return 'Launch to resume the delivery. '+DisplayNames.text(st.text);
- return DisplayNames.text(courierOrders().join(' '));
+ return DisplayNames.text(courierOrders().join(' · '));
 }
 
 function courierOrders(){
@@ -354,7 +391,23 @@ function courierOrders(){
   if(e?.tractor)return [st.text,'Tractor attached · Stay in range until the case is aboard'];
   return [st.text,(e&&courierPickupBlock(e))||'Select the case (N) · Tractor target (Shift+B)'];
  }
- if(st.courierReceipt)return [st.text,courierCover(s)+' · Dock (F3), then open Dispatch'];
+ if(st.courierReceipt){
+  const proof=s.verified?'Seal '+s.seal+' verified':courierCover(s);
+  return [st.text,proof+' · Dock (F3), then open Dispatch'];
+ }
  if(!s.onStation)return [st.text,flight.localCourse&&flight.localCourse.destination===obj()?.id?'Following courier course':'Controls → Nav → Plot courier course'];
- return [st.text,['Scan the marked relay within 520 m','Join the medical launch in Formation · '+s.lock.toFixed(1)+' / 4 s',courierCover(s)+' · select each registry launch in Contacts, hail, then transmit via Nav'][s.variant]];
+ if(s.variant===2){
+  const e=target(),i=e?.courierRole?.startsWith('witness')?Number(e.courierRole.slice(-1)):null;
+  const missing=registryLaunches.filter((_,j)=>!s.heard[j]);
+  const title=courierCover(s);
+  if(i!==null&&!s.heard[i])return [title,'Launch '+registryLaunches[i]+' · Hail (P) within 700 m'];
+  if(missing.length){
+   const reply=i!==null?registryLaunches[i]+' replied “'+registryReply(s,i)+'” · ':'';
+   return [title,reply+'Contacts → hail '+(missing.length===2?'launches ':'registry launch ')+missing.join(' and ')];
+  }
+  if(i===null)return [title,'Contacts → compare replies and target a launch'];
+  const cue=dist(flight.pos,e.pos)>500?'Close to 500 m':'Nav → transmit if matched';
+  return [title,registryLaunches[i]+' replied “'+registryReply(s,i)+'” · '+cue];
+ }
+ return [st.text,s.variant===0?'Scan the marked relay within 520 m':'Join the medical launch in Formation · '+s.lock.toFixed(1)+' / 4 s'];
 }

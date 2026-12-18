@@ -60,7 +60,7 @@ export function game({ storage = new Map(), spoken = null, startFree = true } = 
       clientWidth: 1280, clientHeight: 800, width: 1280, height: 800, isConnected: true, addEventListener: noop, appendChild: noop,
       setAttribute: (key,value) => { attributes.set(key,String(value)); },
       getAttribute: key => attributes.get(key) ?? null, removeAttribute: key => { attributes.delete(key); },
-      querySelector: () => node(), querySelectorAll: () => [], getContext: () => pen, remove: noop, focus: noop, scrollTop: 0 };
+      querySelector: selector => selector === '[data-helm-throttle]' ? {nextElementSibling:node()} : node(), querySelectorAll: () => [], getContext: () => pen, remove: noop, focus: noop, scrollTop: 0 };
   }
   const document = { baseURI: 'http://localhost/', querySelector: s => { if (!nodes.has(s)) nodes.set(s, node()); return nodes.get(s); }, querySelectorAll: () => [],
     getElementById: s => document.querySelector('#' + s), documentElement: node(), body: node(), createElement: () => node(), addEventListener: noop, hidden: false, activeElement: null };
