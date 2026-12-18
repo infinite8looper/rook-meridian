@@ -683,7 +683,7 @@ class DeckRaster {
    const first=levels[0],texels=Math.abs((b[3]-a[3])*(c[4]-a[4])-(c[3]-a[3])*(b[4]-a[4]))*first.w*first.h;
    const lod=Math.min(levels.length-1,Math.max(0,Math.round(.5*Math.log2(Math.max(1,texels/Math.abs(area))))));
    map=levels[lod];
-   magnified=this.closeupDetail&&!grain&&texels<Math.abs(area);
+   magnified=(this.closeupDetail||panels)&&!grain&&texels<Math.abs(area);
   }
   if(levels||iris){
    duX=dx(ua,b[3]*zb,c[3]*zc);duY=dy(ua,b[3]*zb,c[3]*zc);

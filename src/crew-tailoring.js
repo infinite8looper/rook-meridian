@@ -88,9 +88,9 @@ const boothPanels={
    [[612,1011,1082],[642,994,1161],[664,1002,1245],[722,1012,1232]]],
  kadeLeftCuff:[[738,212],[-231,-58,.446],[994,30,.105],[43,-1019,-.022],
    [[608,1427,1584],[630,1418,1620],[663,1424,1635],[691,1508,1635],[719,1519,1614]]],
- plateRight:[[251,-2],[-836,-185,.113],[307,-610,.258],[-53,-625,-.285],
+ plateRight:[[238,-2],[-807,-97,.111],[232,-598,.262],[-102,-590,-.283],
    [[394,1050,1083],[418,1016,1104],[444,1004,1116],[465,995,1081],[492,990,1042]]],
- plateLeft:[[620,4],[-794,441,.096],[-182,-642,.293],[-454,-513,-.284],
+ plateLeft:[[588,4],[-540,677,.085],[-415,-492,.288],[-564,-286,-.293],
    [[388,1408,1426],[407,1408,1466],[441,1412,1493],[452,1432,1504],[480,1493,1518]]]
 };
 // The forearm rotates into a palm measured in a different frame. Let
@@ -311,6 +311,24 @@ function boothJawLight(line,x,y,z){
  return .60+.40*smoothStep(clamp((Math.sqrt(d2)-.006)/.046,0,1));
 }
 
+// The pressed outer shell and its liner have distinct positions.
+// Share lighting normals within each. Leave the cut rim, hardware
+// and seams sharp by attaching them after this pass.
+function smoothBoothShell(m,first){
+ const normals=new Map(),indices=[];
+ for(let i=first;i<m.p.length;i+=3){
+   const key=m.p.slice(i,i+3).join(',');
+   let n=normals.get(key);
+   if(!n)normals.set(key,n=[0,0,0]);
+   for(let j=0;j<3;j++)n[j]+=m.n[i+j];
+   indices.push(n);
+ }
+ for(let i=0;i<indices.length;i++){
+   const n=indices[i],length=Math.hypot(...n);
+   if(length>1e-7)for(let j=0;j<3;j++)m.n[first+3*i+j]=n[j]/length;
+ }
+}
+
 function fitBoothPanel(m,name){
  const [origin,x,y,z,edges]=boothPanels[name];
  const chest=!edges,rook=name.startsWith('rook');
@@ -374,8 +392,16 @@ function fitBoothPanel(m,name){
    if(name==='rookRight')u-=39;
    if(name==='rookRoll')u-=45;
    if(name==='rookCuff'||name==='rookLeft')u-=34;
-   if(name.startsWith('plate'))v-=12;
-   mask*=ease((v-lo+21)/46)*ease((hi+21-v)/46);
+   const plate=name.startsWith('plate');
+   if(plate){
+     // Bind both shoulder caps in their actual, differently rotated
+     // arm frames. Roll the glaze over the edge before fading to lining.
+     const left=name==='plateLeft';
+     v=left?405+(v-400)*.76:414+(v-409)*.83;
+     u=left?1457+(u-1446)*.79:1052+(u-1045)*.86;
+     mask=ease((m.n[i]*eye[0]+m.n[i+1]*eye[1]+m.n[i+2]*eye[2]+.24)/.39);
+   }
+   mask*=plate?ease((v-lo+24)/30)*ease((hi+24-v)/30):ease((v-lo+21)/46)*ease((hi+21-v)/46);
    v=clamp(v,lo,hi);
    let k=1;while(edges[k][0]<v)k++;
    const l=edges[k-1],r=edges[k],t=(v-l[0])/(r[0]-l[0]);
@@ -383,7 +409,7 @@ function fitBoothPanel(m,name){
    // Roll off the print around the sides without stretching a single
    // column of the painting across the side of the sleeve.
    const center=(start+end)*.5,half=(end-start)*.5;
-   mask*=ease((half+34-Math.abs(u-center))/42);
+   mask*=plate?ease((half+65-Math.abs(u-center))/64):ease((half+34-Math.abs(u-center))/42);
    u=center+half*Math.tanh((u-center)/half);
   }
   panel[i]=u/1672;panel[i+1]=v/941;panel[i+2]=m.uv?.[j]>=0?mask:0;

@@ -8626,7 +8626,7 @@
       }
       // A single pressed shell follows the deltoid. Turn the bottom
       // edge up near the armhole and cut two steps into the lower skirt.
-      const rows=[],inner=[],columns=28,bands=16;
+      const rows=[],inner=[],columns=booth?56:28,bands=booth?32:16;
       for(let j=0;j<=bands;j++){
         const top=[],lining=[],v=j/bands;
         for(let i=0;i<=columns;i++){
@@ -8635,13 +8635,18 @@
           const u=2*i/columns-1,azimuth=(booth?side<0&&u>0?1.53:1.84:1.42)*u;
           const edge=Math.abs(u),corner=.28*edge**6;
           const step=booth?.15*smoothStep(clamp((edge-.51)*13,0,1)):0;
-          const hem=(booth?2.23:1.77)-.17*smoothStep(clamp((edge-.36)*7,0,1))-corner-step;
+          // The port shoulder rolls inboard across her chest. Taper
+          // the outer skirt there, leaving room below it for the sleeve.
+          const taper=booth&&side<0?.39*(1-smoothStep(clamp((u-.14)/.47,0,1))):0;
+          const hem=(booth?2.23:1.77)-.17*smoothStep(clamp((edge-.36)*7,0,1))-corner-step-taper;
           const polar=((booth?.035:.23)+corner)*(1-v)+hem*v;
           const bevel=Math.min(1,j,bands-j,i,columns-i);
           const roll=(booth?.014:.0065)+.004*bevel+.005*Math.sin(Math.PI*v)*(1-u*u);
-          const p=fitted(polar,azimuth,roll);
+          const crown=booth?(side<0?.012:.009)*Math.sin(v*Math.PI)*
+            smoothStep(clamp((u+.14)/.54,0,1))*(1-smoothStep(clamp((edge-.62)/.38,0,1))):0;
+          const p=fitted(polar,azimuth,roll+crown);
           top.push(p);
-          lining.push(add(p,scale(unit(sub(p,center)),.0008-roll)));
+          lining.push(add(p,scale(unit(sub(p,center)),.0008-roll-crown)));
         }
         rows.push(top);inner.push(lining);
       }
@@ -8652,6 +8657,7 @@
         quad(m,...front,'#b5b1a3',0,center);
         quad(m,...back,'#665e50',0,add(mean(front),scale(unit(sub(mean(front),center)),.04)));
       }
+      if(booth)smoothBoothShell(m,at);
       // Use separate axes for the wrap and the fall of the plate. A
       // height projection crushed the texture at the top of the shoulder.
       mapSurfaceTriangles(m,at,m.p.length,(x,y,z)=>{
@@ -8669,7 +8675,48 @@
       for(let j=0;j<bands;j++){
         rim(j,0,j+1,0,rows[j][1]);rim(j,columns,j+1,columns,rows[j][columns-1]);
       }
-      for(const i of [3,columns-3])for(const j of [5,13]){
+      if(booth){
+        // Two shallow press lines and a turned, weathered lip follow
+        // the real skirt. Keep these below the bolt seats and off the
+        // inboard flat where the shell passes close to the harness.
+        const wear=grow(side>0?4193:8711);
+        const raised=(j,i,d)=>{
+          const p=rows[j][i];
+          return add(p,scale(unit(sub(p,center)),d));
+        };
+        function seam(j,i,k,l){
+          const a=raised(j,i,.00024),b=raised(k,l,.00024);
+          tube(m,a,b,.00084,.00084,'#544233',5);
+          if(wear()>.30)tube(m,raised(j,i,.001),raised(k,l,.001),.00023,.00023,'#d8c9aa',4);
+        }
+        for(let i=3;i<columns-3;i++){
+          seam(bands-2,i,bands-2,i+1);
+          const chip=wear();
+          tube(m,raised(bands,i,0),raised(bands,i+1,0),.0013,.0013,
+            chip<.14?'#a79577':chip<.31?'#554b3e':'#7e7159',7);
+        }
+        for(const edge of [3,columns-3]){
+          for(let j=8;j<bands-2;j++)seam(j,edge,j+1,edge);
+        }
+        // Dirt settles against the lip and around the heads of the
+        // recessed fasteners. Use a fixed seed per physical plate.
+        for(const i of [7,20,39,48]){
+          tube(m,raised(bands-3,i,0),raised(bands-3,i,.001),.0036,.0031,'#4c4336',10);
+          tube(m,raised(bands-3,i,.001),raised(bands-3,i,.0015),.0023,.0019,'#baaa8c',9);
+          tube(m,raised(bands-3,i,.0015),raised(bands-3,i,.0017),.00094,.00094,'#382d22',6);
+        }
+        for(let j=10;j<bands;j++)for(let i=4;i<columns-4;i++){
+          if(wear()>(j>bands-6?.245:.095))continue;
+          const p=raised(j,i,.00026);
+          const a=sub(raised(j,i+1,.00026),p),b=sub(raised(j+1,i,.00026),p);
+          const chip=(s,t)=>add(p,add(scale(a,s),scale(b,t)));
+          const length=.09+.46*wear(),width=.07+.24*wear();
+          quad(m,p,chip(length*.72,-.04),chip(length,width*.72),chip(.06,width),
+            wear()<.21?'#d5c8ad':'#645244',0,center);
+        }
+      }
+      const stride=booth?2:1;
+      for(const i of [3*stride,columns-3*stride])for(const j of [5*stride,13*stride]){
         const foot=rows[j][i],n=unit(sub(foot,center));
         const post=h=>add(foot,scale(n,h));
         tube(m,post(-.001),post(.0015),.0056,.0051,'#453f34',16);
@@ -8678,7 +8725,7 @@
       }
       // Two short painted bars wrap around the outside of the sleeve.
       const ink=(j,i)=>add(rows[j][i],scale(unit(sub(rows[j][i],center)),.00048));
-      for(const row of [8,11])for(let j=row;j<row+2;j++)for(let i=11;i<17;i++){
+      for(const row of [8*stride,11*stride])for(let j=row;j<row+2*stride;j++)for(let i=11*stride;i<17*stride;i++){
         quad(m,ink(j,i),ink(j,i+1),ink(j+1,i+1),ink(j+1,i),'#28323c',0,center);
       }
       if(booth){

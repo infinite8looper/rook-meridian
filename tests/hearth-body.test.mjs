@@ -124,6 +124,31 @@ test('the throat shadow tracks both chins as the pilots settle and turn',()=>{
  }
 });
 
+test('ceramic shoulder caps share normals across the dome and keep the trim off the painted skin',()=>{
+ const {run}=game({startFree:false});
+ const result=run(`[-1,1].map(side=>{
+   const plate=Landmarks.boothSleeve('sleeve','kade',side).plate,edges=new Map();
+   let smooth=0,paint=0,rim=0;
+   for(let k=0;k<plate.e.length;k++){
+     const i=k*3,weight=plate.panelUV[i+2];
+     if(plate.uv[k*2]==null){
+       if(weight!==0)throw Error('Ceramic mapped onto a fitting');
+       rim++;
+       continue;
+     }
+     const n=plate.n.slice(i,i+3),id=plate.p.slice(i,i+3).join(',');
+     if(edges.has(id)){
+       if(V.dot(edges.get(id),n)<.9999)throw Error('Split normal at '+id);
+       smooth++;
+     }
+     if(weight>.7)paint++;
+     edges.set(id,n);
+   }
+   return {smooth,paint,rim};
+ })`);
+ for(const fit of result)assert.ok(fit.paint>0&&fit.smooth>0&&fit.rim>0,JSON.stringify(fit));
+});
+
 test('Kade’s shoulder plates clear the upper harness as she leans over the table',()=>{
  const {run}=game({startFree:false});
  const frames=run(`(()=>{
