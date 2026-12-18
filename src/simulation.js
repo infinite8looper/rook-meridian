@@ -1587,7 +1587,8 @@ function updateFlight(dt){
  // Best path ends with Go To. Capture the same axis as Dock so a
  // pilot accepting clearance on arrival is already looking into the ring.
  const intercept=dock&&auto.lanternMine||(stationary||dock)&&auto.orbitalChart?.berthOrigin;
- const approach=intercept?berthInterceptCourse(auto,f,intended):null;
+ const gallery=port&&auto.cedarRetreat&&(stationary||dock);
+ const approach=gallery?cedarApproach(auto,f,intended):intercept?berthInterceptCourse(auto,f,intended):null;
  // Aim one second ahead of the moving slot. The vector to that point
  // gives both course and speed, including braking if we overtake Quill.
  const aim=leadSlot&&!viewing?V.add(intended,auto.vel):approach?.point||intended;
@@ -1654,11 +1655,34 @@ function updateFlight(dt){
   // At a surveyed wreck's stand-off point the ship is already in position. Debris
   // between this point and the centre of the hull can still obstruct the longer ray.
   const atWreck=auto.kind==='wreck'&&locationKnown(auto)&&d>=auto.r;
+  let galleryReady=!gallery;
+  if(gallery&&approach?.final&&!avoid&&!awaitingBerth){
+   // Point into the lock, then remove the lateral error with thrusters.
+   // Crossing the clearance sphere on an outbound leg is not a landing.
+   const inward=V.mul(approach.axis,-1),[yaw,pitch]=pilotAimError(frame,inward);
+   yawInput=clamp(yaw*3,-1.8,1.8);pitchInput=clamp(pitch*3,-1.8,1.8);
+   desiredSpeed=clamp(V.dot(to,frame[2]),-.2*fullDrive,fullDrive);
+   strafe=clamp(V.dot(to,frame[0])/67,-1,1);
+   lift=clamp(V.dot(to,frame[1])/64,-1,1);
+   galleryReady=d<2&&f.speed<4&&V.dot(frame[2],inward)>.9999;
+  }
   if((gridAim||arriving&&holding)&&V.dot(frame[2],to)<.999995*aimD){
    desiredSpeed=0;f.throttle=0;f.cruise=false;f.charge=0;
-  }else if(stationary&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
+  }else if(galleryReady&&stationary&&d<stop+18&&(!avoid||atWreck)){f.auto=null;f.autoMode=null;f.throttle=0;desiredSpeed=0;const routed=!!f.localCourse;f.localCourse=null;notify((routed?'Best path complete · ':'Go To complete · ')+auto.name)}
   if(avoid&&!f.orbitalDetour)desiredSpeed=Math.min(desiredSpeed,f.trafficHold?0:170);
+  if(gallery&&!approach){
+   // Never substitute a mountain-wide tangent when the fitted ship has
+   // no clear leg. Stop thrust and give manual control back immediately.
+   manualFlight(false);desiredSpeed=yawInput=pitchInput=0;f.throttle=0;
+   notify('Gallery approach blocked · back away from the structure and request docking again');
+  }
   if(approach&&d<3500)desiredSpeed=Math.min(desiredSpeed,model.speed*1.55);
+  if(gallery&&approach&&!approach.final&&!avoid&&aimD>0){
+   // Brake at each bend. Wait for the nose to clear the masonry before
+   // applying forward thrust, including the turn onto the final axis.
+   const heading=V.dot(frame[2],to)/aimD;
+   desiredSpeed=Math.min(desiredSpeed,aimD*.95)*smoothStep(clamp((heading-.78)/.21,0,1));
+  }
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
   const chargingTogether=(packetSlot||liftSlot||deliverySlot)&&(auto.cruiseCharge>0||auto.cruise);
@@ -1666,7 +1690,7 @@ function updateFlight(dt){
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation')),coast);
   if(awaitingBerth||f.autoMode==='formation'&&auto.packetPassage){desiredSpeed=0;f.charge=0;f.cruise=false}
   if(outgoing){desiredSpeed=0;f.trafficHold=outgoing.id;f.charge=0;f.cruise=false}
-  if(!outgoing&&!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock||relayDock?inInteractionRange(auto,f.pos):!avoid&&(auto.recoveryFerry?nearRecoveryFerry(auto,f.pos):d<(port?48:fieldRange(auto))))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
+  if(galleryReady&&!outgoing&&!awaitingBerth&&!stationary&&f.autoMode!=='formation'&&(holeDock||builtDock||relayDock?inInteractionRange(auto,f.pos):!avoid&&(auto.recoveryFerry?nearRecoveryFerry(auto,f.pos):d<(port?48:fieldRange(auto))))&&(guildMoor(auto)||['wreck','beacon','salvage','station','planet','lane','gate','hole'].includes(auto.kind))){f.auto=null;interact(auto,true);if(mode!=='flight'||warp||transit)return}
  }else if(f.cruise)desiredSpeed=565*(1+p.up.drive*.06);
  const thrust=hardwareSpec('thruster'),boostCommand=pilotHeld('Tab')||keys.has('ShiftLeft')||keys.has('ShiftRight')||stick.boost;
  if(!boostCommand)f.boostDrained=false;

@@ -194,3 +194,30 @@ for(const answer of ['handle','hearing']){
   assert.ok(run("p.mission?.index===9&&p.folioCustody==='Kade'"));
  });
 }
+
+test('gallery helm threads the arch and lines up facing inward before requesting a berth',()=>{
+ const run=archPilot(2);
+ run(`p.retreatSurvey=1;p.ship=U.ships.findIndex(h=>h.name==='Lintel');p.hull=706;spawnLocal();enterFlight();
+   const port=archPort(),frame=berthFrame(port);
+   // Isolate navigation from the live siege in this steering fixture.
+   const liveHit=takeHit;takeHit=(amount,type,...args)=>{if(type!=='laser')liveHit(amount,type,...args)};p.mission.galleryOpen=true;archPhase('berth');selectExpedition();
+   const startAt=pos=>{
+     flight.pos=pos;flight.vel=[0,0,0];flight.speed=0;flight.auto=null;
+     flight.yaw=port.yaw;flight.pitch=0;flight.roll=0;flight.direction=V.basis(flight.yaw);
+   };
+   // A pilot emerging from the service bore passes the entrance facing out.
+   startAt(cedarLocalPoint(port,[0,-105,95]));
+   maneuver('goto',port);advanceUntil(()=>flight.auto==null,24)`);
+ assert.ok(run("mode==='flight'&&flight.auto==null&&dist(flight.pos,frame.exit)<3&&V.dot(flight.direction[2],frame.axis)<-.999"));
+ run(`// Recorded position after the last generator fell. The receiving
+   // hall blocks the straight line, and a radial climb hits a pavilion.
+   startAt([-38306.9,2804.6,20852.9]);selectExpedition();
+   const directBlocked=!cedarClearLeg(port,frame,flight.pos,frame.exit,6);
+   const hull=p.hull;tapHelm();`);
+ assert.ok(run("directBlocked&&flight.auto===port.id&&flight.autoMode==='dock'"));
+ run("advanceUntil(()=>mode!=='flight',24)");
+ assert.ok(run("mode==='approach'&&flight.sequence.port===port&&p.hull===hull"));
+ assert.ok(run("dist(flight.pos,frame.exit)<2&&V.dot(flight.direction[2],frame.axis)<-.9999"));
+ run("for(let i=0;i<300&&mode==='approach';i++)approachFrame(.05)");
+ assert.ok(run("mode==='station'&&p.port===port.name&&p.mission.step===3&&archRoom()==='chamber'"));
+});
