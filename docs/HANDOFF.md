@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth hand contact and sleeves
+
+**People first** · [Review 920 on this Mac](http://127.0.0.1:8942/carrier-920/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s. Start on the faces, then Rook’s grip and Kade’s hands. In the live camera try Mug and hand or Crossed hands. Watch 2.09–2.78 s and rotate the camera. Keep this a one-scene study on expansion/beams-and-discoveries for Jeremy to review before any broader rollout. See docs/SCENE-DETAIL.md for how to reproduce the comparison.
+
+**43aa0e1d** · Rounded the exposed hand meshes, fitted skin from the reference to the grip, forearm and crossed hands, sewed raised cuffs and matched the software cloth compression to WebGL. Tested the actual rendered triangles for contact and checked the GPU data layout. 227 targeted tests passed. Both generated scene shader variants compiled and linked using glslang 16.7.0. Verified the static build, two temporary pilots, HTTP game bundle, painting and all ten takes. Inspected software renders with the table and mug at several angles and during the reach. Browser host and offscreen display unavailable, so final WebGL and audio playback remain unverified.
+
+**Next** · Rook’s hand still shows a join where the palm meets the wrist. Work on the continuous skin transition through the moving joint. Compare the finger spacing and thumb at 2.4 s, Kade’s nail beds and shading where the hands overlap. Her jaw and eye line, Rook’s smile and both shoulders still need scrutiny at gameplay scale. Keep the prior campaign, character and environment work in the backlog.
+
 ## December 18 · Hearth speech review
 
 **Current review** · People first. [Review 919 on this Mac](http://127.0.0.1:8942/carrier-919/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s. Return to the game, choose a Performance and select Play voice. Rebuild from expansion/beams-and-discoveries using docs/SCENE-DETAIL.md. Keep the pilot on this branch until Jeremy has reviewed both leads in motion.
