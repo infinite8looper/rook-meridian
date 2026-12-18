@@ -319,6 +319,14 @@ function greyfinPostLog(){
    '<p>Orrel signed a visitor pass for Hearth. It covers the family visit between jobs and expires when I send my page. My police record still stands.</p>')+'</details>';
 }
 const downriverNames=['Dipper','Linnet','Little May'];
+function downriverManifest(s){
+ const boats={escaped:[...(s.evacuated||[])],lost:s.lost.filter(role=>/^boat[0-2]$/.test(role)).map(role=>Number(role.slice(4)))};
+ // Keep the last fix if Linnet needs a search. Little May only needs a
+ // record of the successful tow, never the tractor's live timer or position.
+ if(s.prisonEscape.linnet)boats.linnet=s.prisonEscape.linnet;
+ if(s.prisonEscape.may?.outcome==='free'&&boats.escaped.includes(2))boats.mayTowed=true;
+ return boats;
+}
 function downriverReturns(){
  // Ward reads them in launch order. Both saved lists hold zero-based boat
  // numbers, not arrival order. A missing return is no proof of a loss.
@@ -331,11 +339,18 @@ function downriverReturns(){
  });
 }
 function downriverBoatLog(){
- const rows=downriverReturns().map(({name,status})=>{
+ const returns=downriverReturns();
+ const rows=returns.map(({name,status})=>{
   const search=p.downriverDesk?.answer?'found by the search crew':'missing in the ice';
   return status==='unknown'?'':'<li>'+name+' · '+(status==='clear'?'through the gate':status==='missing'?search:'lost')+'</li>';
  }).join('');
- return rows?'<p>I copied the names of Downriver’s boats into my book. I’ll want them when I get asked who came through.</p><ul>'+rows+'</ul>':'';
+ if(!rows)return '';
+ let book='<p>I copied the names of Downriver’s boats into my book. I’ll want them when I get asked who came through.</p><ul>'+rows+'</ul>';
+ if(returns[1].status==='clear'&&p.downriverBoats.linnet?.outcome==='guided')
+  book+='<p>Two flashes for Linnet. I had my thumb on the switch for a third when she blinked back. One more from me and she turned for the gate.</p>';
+ if(returns[2].status==='clear'&&p.downriverBoats.mayTowed===true)
+  book+='<p>I thought I’d lost Little May when the tractor went slack. Then Ward spotted her running lights pulling ahead of us.</p>';
+ return book;
 }
 function vigilRescueLog(){
  const signed=p.mission?.source==='story'&&p.mission.index===10;

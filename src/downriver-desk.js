@@ -146,7 +146,11 @@ function nightListInvitation(){
 function nightListReport(i,returns){
  const crew=nightListCrew[i],boat=returns[crew.boat];
  const result={clear:'Through the gate',missing:p.downriverDesk.answer?'Found · Silver Harbor clinic':'Last seen in the ice · Search open',lost:'Boat lost · Search open',unknown:'Record incomplete · Check requested'}[boat.status];
- const note=boat.status==='clear'?crew.reply:crew.trace;
+ let note=boat.status==='clear'?crew.reply:crew.trace;
+ if(boat.status==='clear'&&crew.boat===1&&p.downriverBoats.linnet?.outcome==='guided')
+  note+=' Pella asked me to tell the pilot with the lamp that her nephew has learnt the signal. He keeps turning the kitchen light off.';
+ if(boat.status==='clear'&&crew.boat===2&&p.downriverBoats.mayTowed===true)
+  note+=' Then Lew came back on. “Tell Dad it was the reel that stuck. The knot was fine.” He wanted the name of the pilot on the tractor.';
  return '<h3>'+crew.name+' · '+boat.name+'</h3><b>'+result+'</b>'+
   (p.downriverDesk.read&(1<<i)?'<p>'+note+'</p>':'');
 }
