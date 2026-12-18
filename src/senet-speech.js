@@ -144,6 +144,8 @@ class SenetFacePose {
   }
   this.fitted=['smile','brow'].filter(name=>mesh[name]).map(name=>[name,mesh[name]]);
   for(const [,rows] of this.fitted)for(let i=0;i<rows.length;i+=7)affected.add(rows[i]);
+  this.lashBlink=mesh.lashBlink;
+  if(this.lashBlink)for(let i=0;i<this.lashBlink.length;i+=7)affected.add(this.lashBlink[i]);
   this.active=Int32Array.from(affected);this.unique=new Float32Array((baseCount+(edges?.length||0)/2)*6);
   this.buffer=new Float32Array(size);
   this.weights={jaw:0,round:0,spread:0,press:0,bite:0,tongue:0,blink:0};
@@ -168,6 +170,10 @@ class SenetFacePose {
      // The neutral aperture is wider than the donor’s. As Rook
      // smiles the lower lid rises, shortening the closing stroke.
      weight*=this.boothPortrait===1?1.34-.235*(pose.smile||0):1.32;
+   }
+   if(name==='blink'&&this.lashBlink){
+     const lashes=this.lashBlink;
+     for(let i=0;i<lashes.length;i+=7)for(let k=0;k<3;k++)buffer[lashes[i]+k]=weight*lashes[i+k+1];
    }
    for(let i=0;i<rows.length;i+=7)for(let k=0;k<6;k++)unique[rows[i]+k]+=weight*rows[i+k+1];
   }

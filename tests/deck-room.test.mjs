@@ -70,7 +70,7 @@ test('the moving booth eyes and dental arches keep their own materials in softwa
    if(!eye||!mouth||!hair||!face)return false;
    const y=boothEyeHeight[role],x=role==='rook'?.042:.040;
    const p=new Uint8ClampedArray(12);
-   const travel=role==='rook'?.012:.009;
+   const travel=role==='rook'?.012:.010;
    for(let i=0;i<3;i++)boothEyePixel(p,4*i,m.boothPortrait,x+(i===2?travel:0),y,[i?1:0,0]);
    if(p[0]>=p[4]||p[0]!==p[8]||p[3]!==255)return false;
   }

@@ -69,6 +69,41 @@ test('Rook tracks Kade’s eyes in the tilted head frame as they lean and speak'
  for(const [yaw,pitch] of samples)assert.ok(Math.hypot(yaw,pitch)<.001,JSON.stringify({yaw,pitch}));
 });
 
+test('Kade’s lashes stay rooted in the moving upper eyelids and sweep down on closure',()=>{
+ const run=observe();
+ const report=run(`(()=>{
+   const m=Landmarks.boothHead('kade'),skin=new DeckJointSkin(m);
+   const first=m.e.indexOf(-7.5),last=m.e.lastIndexOf(-7.5)+1;
+   if(first<0||(last-first)%9)throw Error('incomplete lash ribbons');
+   // Find actual edges of the upper eyelid in the fitted surface.
+   const edges=[];
+   for(let i=0;i<hearthHeadFaces.length;i+=3)for(let j=0;j<3;j++){
+     const a=i+j,b=i+(j+1)%3;
+     if([a,b].every(k=>m.uv[2*k]>.44&&m.uv[2*k]<.455&&m.p[3*k+1]>.153))edges.push([a,b]);
+   }
+   let gap=0,least=Infinity;
+   const tips=[],count=[0,0];
+   for(const blink of [0,.197,.4,.69,.32,0]){
+     const p=skin.pose([0,0,0,1],1,{jaw:.47,blink}).p;
+     const read=i=>p.slice(3*i,3*i+3);
+     const rim=edges.map(([a,b])=>[read(a),V.sub(read(b),read(a))]);
+     for(let i=first;i<last;i+=9){
+       const root=V.mix(read(i),read(i+1),.5),tip=read(i+8);
+       const d=Math.min(...rim.map(([a,v])=>{
+         const t=clamp(V.dot(V.sub(root,a),v)/V.dot(v,v),0,1);
+         return dist(root,V.add(a,V.mul(v,t)));
+       }));
+       gap=Math.max(gap,d);
+       if(!tips[i]){tips[i]=tip;count[Number(root[0]>0)]++}
+       if(blink===.69)least=Math.min(least,tips[i][1]-tip[1]);
+       if(blink===0&&dist(tips[i],tip)>1e-6)throw Error('lash drift after blink');
+     }
+   }
+   return {gap,least,count};
+ })()`);
+ assert.ok(report.count.every(n=>n>=30)&&report.gap<.0002&&report.least>.003,JSON.stringify(report));
+});
+
 test('Kade’s lids follow the band without changing her blink cues',()=>{
  const run=observe();
  const samples=run(`[2.14,2.55,4].map(t=>{

@@ -773,6 +773,9 @@ class SpaceRenderer{
       if(portraitFit==2.&&em> -6.5){
        float side=smoothstep(.020,.076,loc.x)*smoothstep(0.,.046,.177-loc.y);
        lampColor*=1.-.57*side;
+       float sheltered=smoothstep(.012,.023,loc.x)*smoothstep(.053,.079,loc.z)*
+         (1.-smoothstep(.085,.124,loc.y));
+       lampColor*=1.-.86*sheltered;
       }
       if(portraitFit==1.&&em==0.&&i==2){
        float bridge=smoothstep(0.,.028,.024-loc.x)*smoothstep(.030,.091,loc.z)*
@@ -884,6 +887,7 @@ class SpaceRenderer{
      shade+=garment*vec3(.202,.129,.083)*max(0.,dot(nn,high));
      // The teeth and tongue are sheltered from the backlight, even when
      // seen edge-on through the slit between the lips.
+     if(fittedSpeech>.5&&em== -7.5)shade=col*.86;
      if(fittedSpeech>.5&&em== -7.){
       float reach=smoothstep(.086,.111,loc.z);
       float exposed=smoothstep(.26,.84,abs(dot(nn,view)));
@@ -903,7 +907,7 @@ class SpaceRenderer{
        // that opening, retaining the gaze offset through a head turn.
        vec2 center=vec2(sign(loc.x)*(pilot?.042:.040),eyeY);
        float drop=pilot?0.:max(0.,-pupilShift.y);
-       vec2 pupil=(loc.xy-center-pupilShift*vec2(pilot?.012:.009,.008)+vec2(0.,.005*drop))/.0078;
+       vec2 pupil=(loc.xy-center-pupilShift*vec2(pilot?.012:.010,.008)+vec2(0.,.0075*drop))/.0078;
        float r=length(pupil);
        float lid=smoothstep(-.002,.004,.004-orbit-.012*drop);
        float a=atan(pupil.y,pupil.x+.00001);
@@ -920,7 +924,8 @@ class SpaceRenderer{
        float glint=1.-smoothstep(.036,.127,length(reflection));
        float pane=1.-smoothstep(.05,.19,length((pupil+vec2(.05,.18))*vec2(.26,1.)));
        float waterline=smoothstep(-.007,-.002,orbit);
-       shade=globe*(.23+.77*lid)*(.61+.39*waterline)*(pilot?.81:.73)+lid*(vec3(.655,.592,.522)*glint+vec3(.036,.060,.085)*pane);
+       float hood=1.-.27*smoothstep(0.,.29,drop);
+       shade=globe*(.23+.77*lid)*(.61+.39*waterline)*(pilot?.81:.73)*hood+lid*(vec3(.655,.592,.522)*glint*hood*hood+vec3(.036,.060,.085)*pane);
       }else{
        float pore=caseGrain(skin*875.)-.5;
        float spot=caseGrain(skin.yx*380.)-.5;
@@ -956,11 +961,22 @@ class SpaceRenderer{
        // Fine crease above the upper lid, with the lower lid catching
        // a trace of the warm table light on the side facing the lamp.
        float fold=1.-smoothstep(.0006,.0028,abs(orbit-line-.0043));
-       shade*=1.-.23*cover*fold;
+       if(pilot)shade*=1.-.23*cover*fold;
+       else{
+        float crease=surfaceUV.x-roots;
+        float ridge=1.-smoothstep(0.,.005,abs(crease+.007));
+        float upper=1.-smoothstep(0.,.005,abs(crease+.016));
+        shade*=1.+front*(1.-smoothstep(.010,.020,abs(along)))*(.29*ridge-.39*upper);
+       }
        shade+=cover*lidEdge*vec3(.046,.021,.015);
        float underJaw=1.-smoothstep(.001,.043,loc.y);
        shade+=vec3(.084,.046,.036)*underJaw*(1.-front);
        if(pilot)shade+=vec3(.054,.031,.021)*front*(1.-smoothstep(.030,.069,loc.y));
+       else{
+        float window=smoothstep(.029,.053,loc.x)*smoothstep(.033,.062,loc.y)*
+          (1.-smoothstep(.142,.176,loc.y))*smoothstep(.053,.072,loc.z);
+        shade+=window*(1.-smoothstep(0.,.41,abs(dot(nn,view))))*vec3(.43,.25,.13);
+       }
        shade*=mix(vec3(1.),vec3(.88,.79,.76),underJaw);
        float warm=pow(max(0.,dot(nn,normalize(view+high))),34.);
        shade+=vec3(.09,.049,.034)*warm*(.74+.27*pore);
@@ -985,11 +1001,11 @@ class SpaceRenderer{
         float ridge=smoothstep(.004,.019,-edgeLip);
         float under=1.-smoothstep(0.,.013,abs(edgeLip-.010));
         tissue+=vec3(.067,.049,.034)*ridge;
-        tissue*=1.-.30*under;
+        tissue*=1.-.21*under;
        }
        shade=mix(shade,tissue,lip*(.58+.25*centre));
        if(pilot){
-        if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)shade*=.28;
+        if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)shade*=vec3(.37,.30,.30);
         float sideburn=smoothstep(.053,.097,-loc.x)*smoothstep(.081,.174,loc.y);
         shade*=1.-.43*sideburn;
         float cut=loc.x-.07+(loc.y-.108)*.35;

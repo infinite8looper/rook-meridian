@@ -292,7 +292,7 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
    // Follow the eye after resolving pitch in skull space. Preserve
    // the existing blink peak and leave the cast's timed cues intact.
    if(actor.watchBand&&faceMotion&&eyes[1]<0){
-     const follow=.72*w*-eyes[1];
+     const follow=.99*w*-eyes[1];
      faceMotion={...faceMotion,blink:faceMotion.blink+(.69-faceMotion.blink)*follow};
    }
  }

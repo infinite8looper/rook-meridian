@@ -7634,6 +7634,29 @@
     const bedMesh={p:m.p.slice(0,(m.headFaces||hearthHeadFaces).length*3).concat(m.p.slice(first))};
     boothFringe(m,bedMesh,rook,grow(rook?749:251));
     if(rook)boothTempleWaves(m,grow(8861));
+    else{
+      // Tuck the ends behind the ears. Overlap soft locks from the
+      // temple to the nape so the background cannot split the hairline.
+      const random=grow(554);
+      for(const side of [-1,1])for(let i=0;i<34;i++){
+        const a=(i+random())/34,phase=random()*TAU;
+        const fine=i%3===0,fall=.010*random();
+        const rows=Array.from({length:14},(_,j)=>{
+          const t=j/13,curl=Math.sin(t*Math.PI);
+          const y=.186-(.096+fall-.007*a)*t+.004*Math.sin(a*8+t*3);
+          // Pass behind the widest part of the helix before curling
+          // forward to the nape. Keep shorter locks inside the hair bed.
+          const turn=smoothStep(clamp((.154-y)/.065,0,1));
+          const z=-.032+.035*turn-.059*a+.002*Math.sin(phase+t*6);
+          const x=.087+.010*curl-.015*t-.017*a+.009*turn+
+            .004*Math.sin(phase+5*t)*curl;
+          const out=[side*.95,.02,-.31];
+          const w=(fine?.00053:.0058)*(.014+.986*Math.sin(Math.PI*(.11+.89*t))**.98);
+          return {p:[side*x,y,z],out,w,d:w*.62,soft:.6};
+        });
+        deckHairLock(m,rows,3,[.650,.859+.077*random(),.30],fine?3:5);
+      }
+    }
     for(const side of [-1,1])for(let i=0;i<43;i++){
       const q=(i+random()*.67)/43;
       const heavy=side===1,fringe=1-smoothStep(clamp(q*3.5,0,1));
@@ -7813,8 +7836,20 @@
           m.p[m.p.length-3]+=.0074*cheekPad*Math.sign(x)-.127*x*lips;
           const lift=lowerFace(y,z);
           const chin=Math.exp(-((x/.037)**2+((y-.018)/.018)**2))*smoothStep(clamp((z-.062)/.036,0,1));
-          m.p[m.p.length-2]+=.0105*lift+.0048*chin;
+          // Carry the chin pad across the jaw instead of ending at a
+          // point. Fade before the lower lip and the dental cavity.
+          const jaw=smoothStep(clamp((.069-y)/.031,0,1))*smoothStep(clamp((y+.014)/.034,0,1))
+            *smoothStep(clamp((z-.039)/.050,0,1))*smoothStep(clamp((.062-Math.abs(x))/.032,0,1));
+          m.p[m.p.length-3]+=.0058*jaw*clamp(x/.025,-1,1);
+          m.p[m.p.length-2]+=.0105*lift+.0054*chin-.0014*jaw*smoothStep(clamp(Math.abs(x)/.023,0,1));
           m.p[m.p.length-1]+=.0046*cheekPad+.004*lift;
+          // Turn the lobe toward the jaw without moving the temple.
+          const ear=smoothStep(clamp((Math.abs(x)-.075)/.016,0,1))
+            *smoothStep(clamp((.029-z)/.019,0,1))*smoothStep(clamp((z+.038)/.017,0,1));
+          const lobe=ear*smoothStep(clamp((.140-y)/.042,0,1))*smoothStep(clamp((y-.077)/.016,0,1));
+          m.p[m.p.length-1]+=.006*ear+.013*lobe;
+          m.p[m.p.length-2]+=.004*ear-.002*lobe;
+          m.p[m.p.length-3]-=Math.sign(x)*.003*ear;
         }
       }
       m.n.push(...unit([(v[at+3]+age*shape[edit+3])/width,v[at+4]+age*shape[edit+4],(v[at+5]+age*shape[edit+5])/depth]));
@@ -7841,6 +7876,19 @@
         skinU+=ear*(clamp(.440+2.72*(.147-sy),.435,.582)-skinU);
         skinV+=ear*(clamp(.681-2.27*sz+1.56*(sx-.094),.69,.78)-skinV);
       }
+      if(booth&&kade){
+        // The outer rim of each ear was sampling hair. Use the helix,
+        // concha and lobe of the skin atlas on the corresponding folds.
+        const ear=smoothStep(clamp((Math.abs(x)-.080)/.011,0,1))
+          *smoothStep(clamp((.026-z)/.016,0,1))*smoothStep(clamp((z+.036)/.012,0,1))
+          *smoothStep(clamp((.161-y)/.012,0,1))*smoothStep(clamp((y-.079)/.015,0,1));
+        const h=clamp((.151-y)/.056,0,1);
+        const across=clamp((.012-z-.014*h*h)/.034,0,1);
+        const u=.426+.118*h;
+        const v=.710+(.064-.040*h*h)*across;
+        skinU+=ear*(u-skinU);
+        skinV+=ear*((x<0?v:1-v)-skinV);
+      }
       m.uv.push(skinU,skinV);
       m.c.push(...(booth&&pilot?[.74,skin[1],skin[2]]:skin));
       // Keep the material boundary above the forehead and under the
@@ -7862,7 +7910,7 @@
     if(booth)fitBoothNormals(m);
     if(booth)m.brow=boothExpression(m,true);
     if(booth&&pilot)m.smile=boothExpression(m);
-    const mouthTones=[booth&&pilot?'#c79e87':'#bcad9b','#9f8978','#714247'].map(rgb);
+    const mouthTones=[booth&&pilot?'#cba38c':'#bcad9b','#9f8978',booth&&pilot?'#993237':'#714247'].map(rgb);
     for(const index of crewMouthFaces){
       const v=crewMouthVertices,i=index*13;
       const tissue=v[i+12],crown=fieldworker&&tissue!==2;
@@ -7875,7 +7923,18 @@
       // Shorten the point of the near canine. Blend into the sides
       // of the crown and leave the incisor edges and roots in place.
       const tip=upper?Math.exp(-(((Math.abs(v[i])-201)/22)**2))*smoothStep(clamp((644-v[i+1])/24,0,1)):0;
-      const seat=upper?.0026-.0014*smoothStep(clamp((v[i]-75)/127,0,1))+.00115*tip:0;
+      // The central and lateral incisors have a flatter cutting edge
+      // than the canines. Bring the rounded corners down to that edge,
+      // leaving a shallow notch and the gum line untouched.
+      const lateral=smoothStep(clamp((Math.abs(v[i])-83)/26,0,1));
+      const cutting=upper?(1-smoothStep(clamp((Math.abs(v[i])-147)/31,0,1)))*
+        (1-smoothStep(clamp((v[i+1]-624)/39,0,1))):0;
+      const corner=.0001*cutting*Math.min(15,Math.max(0,v[i+1]-605-14*lateral));
+      // Slightly lengthen the far incisor and its neighbour, keeping
+      // the root fixed where the arch turns back under the upper lip.
+      const far=upper?.0013*smoothStep(clamp((21-v[i])/95,0,1))*
+        (1-smoothStep(clamp((v[i+1]-623)/54,0,1))):0;
+      const seat=upper?.00283-.0014*smoothStep(clamp((v[i]-75)/127,0,1))+.00115*tip-corner-far:0;
       const recess=crown?.0015:upper?.00136:booth&&pilot&&tissue===1?.004:0;
       // Seat Kade’s two arches together, clearing the inner lip at rest
       // and the lower lip on an open vowel without changing the bite.
@@ -7890,7 +7949,10 @@
       const front=clamp((v[i+2]-770)/300,0,1);
       // In the three-quarter smile the lower row sits in the shadow of
       // the upper arch. Keep it attached to the moving jaw during speech.
-      const light=tissue===2?.32+.38*front:upper?.70+.18*front:booth&&pilot?.26+.39*front:.43+.53*front;
+      // The exposed tongue picks up warm light reflected from the lip.
+      // Keep that bounce off the teeth and the back of the throat.
+      const tongue=booth&&pilot?.31+.77*smoothStep(clamp((v[i+2]-792)/196,0,1)):.32+.38*front;
+      const light=tissue===2?tongue:upper?.78+.11*front:booth&&pilot?.26+.39*front:.43+.53*front;
       // Occlusion under the lip and between crowns. Use the donor
       // normals so this follows each tooth through both render paths.
       const shade=upper?(.56+.44*smoothStep(clamp((v[i+5]+50)/940,0,1)))
@@ -7898,6 +7960,17 @@
       m.c.push(...scale(mouthTones[tissue],light*shade));m.e.push(fieldworker||booth?-7:0);m.uv.push(-1,0);
     }
     if(booth&&pilot)refineBoothMouth(m);
+    if(booth&&kade){
+      boothLashes(m);
+      // Seat the bezel on the outer lobe, along its fitted normal.
+      // All three sections share the rigid part of the head rotation.
+      const anchor=3*hearthHeadFaces.indexOf(2081);
+      const root=m.p.slice(anchor,anchor+3),axis=m.n.slice(anchor,anchor+3);
+      const pin=h=>add(root,scale(axis,h));
+      tube(m,pin(-.0013),pin(.0003),.0016,.0024,'#462c20',14,-9);
+      tube(m,pin(.0003),pin(.0011),.0024,.0017,'#967655',14,-9);
+      tube(m,pin(.0011),pin(.00155),.00155,.00085,'#514036',12,-9);
+    }
     const rim=hearthNeckHem.map(index=>{
       const at=index*8,v=hearthHeadVertices,y=v[at+1]*.0001,c=fieldworker?smoothStep(clamp(-y/.092,0,1)):0;
       return [v[at]*.0001*width*(1-.32*c),y-.030*c,v[at+2]*.0001*depth*(1-.20*c)];

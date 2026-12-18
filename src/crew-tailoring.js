@@ -155,6 +155,47 @@ function refineBoothMouth(m){
  for(const key of ['headFaces','mouthFaces','faceEdges'])out[key]=Uint16Array.from(out[key]);
  Object.assign(m,out);
 }
+// Anchor the lash line to the upper lid margin of the fitted Kade mesh.
+// Each pair of source vertices follows the blink, including at the corners.
+// Tilt the ends down as the lid rolls forward over the globe.
+function boothLashes(m){
+ const rims=[[63,59,54,2,1,1203,1201,1199,1195],[2436,2432,2427,2375,2376,3503,3501,3499,3497]];
+ const blink=senetExpressionShapes.blink,random=seeded('kade upper lashes');
+ const deltas=new Map(),stroke=[];
+ for(let i=0;i<blink.length;i+=7)deltas.set(blink[i],[
+   blink[i+1]*.0001*m.faceFit[0],blink[i+2]*.0001,blink[i+3]*.0001*m.faceFit[1]
+ ]);
+ for(const [eye,ids] of rims.entries()){
+   const side=eye?1:-1;
+   const anchors=ids.map(id=>{
+     const i=hearthHeadFaces.indexOf(id);
+     if(i<0||!deltas.has(id))throw Error('Missing upper lid landmark '+id);
+     return {p:m.p.slice(3*i,3*i+3),d:deltas.get(id)};
+   });
+   for(let j=0;j<44;j++){
+     const group=Math.floor(j/3),fan=j%3-1;
+     const u=(group*3+1.28+.78*fan+.36*random())/44;
+     const v=u*(anchors.length-1),k=Math.floor(v),a=anchors[k],b=anchors[k+1];
+     const root=V.mix(a.p,b.p,v-k),delta=V.mix(a.d,b.d,v-k);
+     const length=(.0026+.0047*Math.sin(Math.PI*u))*(.61+.46*random());
+     const width=.00021+.00015*random();
+     const sweep=side*(.66*u-.15+.12*Math.sin(2.4*group)-.074*fan+.08*random());
+     const curl=.31+.27*random();
+     const emit=(t,s)=>{
+       const h=t*length,w=width*s*(1-t);
+       m.p.push(root[0]+h*sweep+w,root[1]+h*(curl*t-.36),root[2]+h-.00016);
+       m.n.push(0,0,1);m.uv.push(-1,0);m.e.push(-7.5);m.c.push(.108,.061,.049);
+       stroke.push(m.speechShape.length,delta[0],delta[1]-.66*h,delta[2]-.17*h,0,0,0);
+       m.speechShape.push(0,0,0,0,0,0);
+     };
+     emit(0,-1);emit(0,1);emit(.5,1);
+     emit(0,-1);emit(.5,1);emit(.5,-1);
+     emit(.5,-1);emit(.5,1);emit(1,0);
+   }
+ }
+ m.lashBlink=Float32Array.from(stroke);
+}
+
 // The painting is 1672 by 941. Each row of a garment panel gives y
 // and its left and right cut edges. The head, hands and table stay out
 // of the cloth. Retain the original unwrap around the back and seams.
