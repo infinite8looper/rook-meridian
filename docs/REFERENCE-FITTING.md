@@ -20,6 +20,8 @@ Build an inventory for each view. Mark identity features, silhouette breaks, sma
 
 Show the original sheets for feedback first. Read Keep, Change and Unsure pins only on the exact render the reviewer saw. A comment on a previous revision describes that revision. Reassess fixes on the new images without transferring pins, judgments or approvals. Resolve contradictory geometry against the source and reviewer, or regenerate the conflicting reference. A yaw estimate, a shifted light and a changed face require different corrections. Independent generated views can disagree, making exact agreement with one physical model impossible. Keep a record of unresolved differences.
 
+For every changed render, generate into a fresh directory. Keep each old review and its notes together. The local server checks the PNG against the study before serving it. New notes include the PNG’s SHA-256 digest in `render`, alongside the role, angle, framing and study ID. A lighting or material change can invalidate a pin even when the geometry is identical. If a file no longer matches, restore the original review from its own capture or leave it archived. Never rewrite a note to use a new digest.
+
 ## 2. Fit one model or scene
 
 1. Place scale anchors and record the camera transform, lens or orthographic extent, near and far planes, exposure, lights, time, material settings and exact output rectangle for each image. Register from fixed physical landmarks such as eye centers, soles, docking lips and corners. Set those cameras before judging details. Fit perspective in 3D. Avoid post-render warping, rescaling, mirroring or view-specific geometry.

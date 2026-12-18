@@ -45,3 +45,48 @@ test('neutral feedback is local, tied to a fitting and safe from stale tabs',asy
  assert.equal((await send({...await read(),notes:[]})).status,200);
  assert.deepEqual((await read()).notes,[]);
 });
+
+test('a material change with identical geometry and camera starts an empty review',async t=>{
+ const site=mkdtempSync(join(tmpdir(),'rook-material-test-'));
+ const servers=[];
+ t.after(()=>{for(const s of servers)s.close();rmSync(site,{recursive:true,force:true})});
+ const {digest}=await import('../scripts/play/reference-set.mjs');
+ const image='still-rook-front-face.png',path=join(site,image);
+ const generate=async bytes=>{
+   writeFileSync(path,bytes);
+   const manifest={ids:{rook:'same-fit'},angles:{front:0},framing:{face:[512,512]},frames:{[image]:digest(bytes)}};
+   writeFileSync(join(site,'neutral.json'),JSON.stringify(manifest));
+   writeFittingPage(site);
+   const {server}=reviewServer(site,site);
+   servers.push(server);
+   server.listen(0,'127.0.0.1');
+   await once(server,'listening');
+   const origin='http://127.0.0.1:'+server.address().port;
+   return {get:()=>fetch(origin+'/'+image),read:async()=>await (await fetch(origin+'/notes')).json(),
+     put:data=>fetch(origin+'/notes',{method:'PUT',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify(data)})};
+ };
+ const first=await generate('old lighting');
+ const entry={id:'note-1',role:'rook',fit:'same-fit',angle:'front',crop:'face',x:.5,y:.2,part:'hair',kind:'change',text:'Check the highlights'};
+ assert.equal((await first.put({...await first.read(),notes:[entry]})).status,200);
+ const saved=await first.read();
+ assert.equal(saved.notes[0].render,digest('old lighting'));
+ const next=await generate('new lighting');
+ assert.equal((await first.get()).status,409);
+ assert.equal(await (await next.get()).text(),'new lighting');
+ const empty=await next.read();
+ assert.notEqual(empty.study,saved.study);
+ assert.deepEqual(empty.notes,[]);
+ assert.equal((await next.put({...empty,notes:saved.notes})).status,400);
+ assert.equal((await next.put({...saved,revision:0,notes:[entry]})).status,409);
+ assert.deepEqual(await first.read(),saved);
+ assert.deepEqual(await next.read(),empty);
+});
+
+test('an altered sheet cannot be served under the approved reference ID',()=>{
+ const site=mkdtempSync(join(tmpdir(),'rook-sheet-test-'));
+ try{
+  writeFileSync(join(site,'neutral.json'),JSON.stringify({reference:'rook',ids:{rook:'different'},angles:{sheet:0},framing:{front:[1,1]}}));
+  writeFileSync(join(site,'still-rook-sheet-front.png'),'changed');
+  assert.throws(()=>reviewServer(site,site),/images have changed/);
+ }finally{rmSync(site,{recursive:true,force:true})}
+});

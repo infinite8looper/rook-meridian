@@ -1,8 +1,24 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {digest} from './reference-set.mjs';
+
+// Older reference manifests already commit to the ordered set of PNGs.
+// Recover each digest without changing the study ID or moving any feedback.
+export function reviewFrames(site,{ids,reference,framing,frames}){
+ if(!reference)return frames||{};
+ const sheets={};
+ for(const crop of Object.keys(framing)){
+   const file='still-'+reference+'-sheet-'+crop+'.png';
+   sheets[file]=digest(readFileSync(join(site,file)));
+ }
+ if(digest(Object.values(sheets).join(''))!==ids[reference])throw Error('Review images have changed. Generate a separate study.');
+ return sheets;
+}
 
 export function writeFittingPage(site,art){
- const {ids,framing,reference,frames}=JSON.parse(readFileSync(join(site,'neutral.json')));
+ const manifest=readFileSync(join(site,'neutral.json'));
+ const data=JSON.parse(manifest),{ids,framing,reference,frames}=data;
+ const hashes=reviewFrames(site,data);
  const cast=reference?{[reference]:art.title}:{rook:'Elias Rook',kade:'Kade',bartender:'Olin Marr'};
  const output=name=>join(site,name);
  const title=art?.model?art.title:reference?cast[reference]+' · Reference art':'Neutral fittings';
@@ -88,7 +104,7 @@ ${art?.model?'<footer>Neutral model · feedback stays with these renders · use 
 <form id="editor"><fieldset id="fields">
 <header><b id="which"></b><button type="button" id="zoom">1× / 2×</button></header>
 <div id="detail" title="Click to refine the pin"></div>
-<p>Click inside the detail view to move the pin.</p>
+<p>Click inside the detail view to move the pin. Notes stay with this render.</p>
 <header class="kinds">
 <label><input type="radio" name="kind" value="keep"> Keep</label>
 <label><input type="radio" name="kind" value="change"> Change</label>
@@ -109,6 +125,7 @@ const who={all:'All three',...cast},sizes=${JSON.stringify(art?.sheets||{body:'F
 const angles=reference?{sheet:'${art?.model?'Model':'Reference art'}'}:{front:'Front',quarter:'40°',profile:'90°',back:'Back',reverse:'−90°',other:'−40°'};
 const el=id=>document.getElementById(id);
 const disk=document.documentElement.dataset.store==='disk',key='rook.fittings.'+Object.values(ids).join('.')+'${frames?'.'+Object.values(frames).join('.'):''}';
+const study='${digest(manifest).slice(0,16)}',hashes=${JSON.stringify(hashes)};
 const labels={keep:'Keep',change:'Change',question:'Unsure'};
 const describe=n=>cast[n.role]+' · '+sizes[n.crop]+' · '+angles[n.angle];
 const fileFor=n=>'still-'+n.role+'-'+n.angle+'-'+n.crop+'.png';
@@ -120,8 +137,9 @@ async function init(){
      const reply=await fetch('notes');
      if(!reply.ok)throw Error();
      review=await reply.json();
-     if(Object.keys(ids).some(role=>review.ids[role]!==ids[role]))throw Error();
+     if(review.study!==study||Object.keys(ids).some(role=>review.ids[role]!==ids[role]))throw Error();
    }else review=JSON.parse(localStorage.getItem(key)||'null')||{notes:[],ids};
+   if(review.notes.some(n=>n.render&&n.render!==hashes[fileFor(n)]))throw Error();
    refresh();
  }catch{
    review=null;
@@ -190,19 +208,19 @@ el('detail').onclick=e=>{
 };
 el('zoom').onclick=()=>{zoom=zoom===1?2:1;magnify()};
 async function save(remove){
- const n={...draft,id:draft.id||crypto.randomUUID(),kind:el('editor').elements.kind.value,
+ const n={...draft,render:hashes[fileFor(draft)],id:draft.id||crypto.randomUUID(),kind:el('editor').elements.kind.value,
    part:el('part').value.trim(),text:el('comment').value.trim()};
  if(!remove&&!n.text){el('warning').textContent='Write a note first.';return}
  const notes=review.notes.slice(),i=notes.findIndex(x=>x.id===n.id);
  if(remove)notes.splice(i,1);
  else if(i<0)notes.push(n);
  else notes[i]=n;
- const next={...review,notes};
+ const next={...review,study,notes};
  el('fields').disabled=true;
  try{
    if(disk){
      const reply=await fetch('notes',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)});
-     if(reply.status===409)throw Error('Another tab saved a note. Copy your text and reload before saving.');
+     if(reply.status===409)throw Error('The review changed. Copy your text and reload before saving.');
      if(!reply.ok)throw Error('Could not save. Keep the editor open and retry.');
      review=await reply.json();
    }else{
@@ -224,7 +242,7 @@ el('count').onclick=()=>{if(review)el('notebook').showModal()};
 el('export').onclick=()=>{
  const link=document.createElement('a');
  link.href=URL.createObjectURL(new Blob([JSON.stringify(review,null,2)],{type:'application/json'}));
- link.download='hearth-notes.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+ link.download='hearth-notes-'+study+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
 };
 
 function show(){
