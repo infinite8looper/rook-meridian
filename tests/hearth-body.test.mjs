@@ -20,6 +20,25 @@ test('both adult fits follow the same anatomical landmarks and have continuous s
    const coat=Landmarks.hearthCoat(role,true),head=Landmarks.boothHead(role);
    const leg=Landmarks.crewTrousers('thigh',1,1,role);
    const arm=Landmarks.boothSleeve('sleeve',role,1);
+   const panels=[coat];
+   for(const side of [-1,1]){
+     const sleeve=Landmarks.boothSleeve('sleeve',role,side);
+     panels.push(sleeve,role==='rook'&&side===1?Landmarks.admissionsSleeve():Landmarks.boothSleeve('forearm',role,side));
+     if(role==='kade')panels.push(sleeve.plate);
+   }
+   for(const m of panels){
+     if(m.panelUV.length!==m.p.length||m.poseShape||m.speechShape)throw Error('garment vertex layout');
+     let painted=0;
+     for(let j=0;j<m.panelUV.length;j+=3){
+       const u=m.panelUV[j],v=m.panelUV[j+1],weight=m.panelUV[j+2];
+       if(!Number.isFinite(u+v+weight)||weight<0||weight>1)throw Error('invalid garment coordinate');
+       if(weight>0){
+         if(u<0||u>1||v<0||v>1)throw Error('garment outside painting');
+         painted++;
+       }
+     }
+     if(!painted)throw Error(role+' unpainted garment '+m.boothSurface);
+   }
    for(const surface of [coat,head,leg,arm,...(role==='kade'?[arm.plate]:[])]){
     if(surface.p.length!==surface.n.length||surface.p.length!==3*surface.e.length)throw Error('missing surface');
     if(!surface.p.every(Number.isFinite)||!surface.n.every(Number.isFinite))throw Error('invalid position');

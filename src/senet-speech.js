@@ -87,9 +87,12 @@ class SenetFacePose {
     this.jaw.push(i);affected.add(i);
    }
   }
+  this.smile=mesh.smile;
+  if(this.smile)for(let i=0;i<this.smile.length;i+=7)affected.add(this.smile[i]);
   this.active=Int32Array.from(affected);this.unique=new Float32Array(hearthHeadVertices.length/8*6);
   this.buffer=new Float32Array(size);
   this.weights={jaw:0,round:0,spread:0,press:0,bite:0,tongue:0,blink:0};
+  if(this.smile)this.weights.smile=0;
   this.revision=0;
  }
  sample(pose){
@@ -113,6 +116,10 @@ class SenetFacePose {
    for(let k=0;k<6;k++)buffer[at+k]=unique[source+k];
   }
   for(const at of this.jaw)for(let k=0;k<6;k++)buffer[at+k]+=pose.jaw*base[at+k];
+  if(this.smile&&pose.smile)for(let i=0;i<this.smile.length;i+=7){
+   const at=this.smile[i];
+   for(let k=0;k<6;k++)buffer[at+k]+=pose.smile*this.smile[i+1+k];
+  }
   if(pose.tongue)for(let i=0;i<this.tongue.length;i+=2){
    const at=this.tongue[i],w=pose.tongue*this.tongue[i+1];
    buffer[at+1]+=.0045*w;buffer[at+2]+=.006*w;

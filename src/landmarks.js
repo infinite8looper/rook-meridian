@@ -7364,7 +7364,7 @@
         }else{
           m.p.push(side*x,y,z);m.n.push(side*v[at+3]*.001,ny,nz);
         }
-        m.c.push(...tone);m.e.push(0);
+        m.c.push(...tone);m.e.push(crossed?-15:0);
         // A clean patch of each cast portrait supplies skin colour and grain.
         m.uv.push(...(marr?atlasQuarter(1,.493+.73*x,.714+.48*z-.32*y):atlasQuarter(0,.611+.53*x,.486+.36*z-.20*y)));
       }
@@ -7424,13 +7424,36 @@
         deckHairLock(m,rows,3,[.65,.838+.102*random(),.30],fine?3:7);
       }
     }
+    // Smaller locks slip out from the raised wave above the temples.
+    // Start inside the mass of hair and taper the ends over the brow.
+    // Carry fine fibres past the broad cards so the edge breaks up.
+    for(const side of [-1,1])for(let i=0;i<16;i++){
+      const q=(i+random()*.42)/16,root=part+side*(.12+.48*q);
+      const azimuth=side*(.72+.84*q)+part*.30;
+      const end=1.602-.044*q-.023*random()+(rook?.003:.021);
+      const phase=random()*TAU,depth=.007+.010*random();
+      for(let k=0;k<5;k++){
+        const offset=(random()-.5)*.075;
+        const len=k?.86+.22*random():1;
+        const rows=Array.from({length:16},(_,j)=>{
+          const s=j/15,t=s*len,wave=Math.sin(s*Math.PI);
+          const angle=root+(azimuth-root)*smoothStep(t)+side*.19*Math.sin(phase+t*6)*wave+offset;
+          const y=1.632+(end-1.632)*t+.021*Math.sin(3.94*t);
+          const out=unit([Math.sin(angle),clamp((y-1.57)*10,-.12,1),Math.cos(angle)]);
+          const p=add(scalp(angle,y),scale(out,.0016+(depth+.006)*wave+.00047*k));
+          const w=(k?.00027:.0035)*(.014+.986*wave**.77);
+          return {p,out,w,d:w*.56,soft:.51};
+        });
+        deckHairLock(m,rows,3,[.65,.838+.102*random(),.30],k?3:5);
+      }
+    }
   }
   function hearthFittedHead(role,booth=false){
     const m=mesh(),skin=rgb('#a37c62'),kade=role==='kade',pilot=role==='rook',doctor=role==='doctor',scientist=role==='van-esch',fitter=role==='mair',lookout=role==='lookout',shipwright=role==='tobin',fieldworker=role==='senet';
-    const width=pilot?(booth?1.077:1.04):fieldworker?.96:doctor?.96:lookout?.96:fitter?.97:kade?.95:1.06,depth=doctor?.96:pilot?1.035:fieldworker?.97:1;
+    const width=pilot?(booth?1.077:1.04):fieldworker?.96:doctor?.96:lookout?.96:fitter?.97:kade?(booth?1.015:.95):1.06,depth=doctor?.96:pilot?1.035:fieldworker?.97:1;
     const marr=role==='bartender',age=shipwright?1:fitter?.77:scientist?.49:marr?.52:0;
     m.uv=[];m.speechSeam=true;m.speechShape=[];
-    if(fieldworker)m.faceFit=[width,depth];
+    if(fieldworker||booth)m.faceFit=[width,depth];
     const bodyShape=booth?crewBodies[boothBuilds[role].base].face:null;
     for(const index of hearthHeadFaces){
       const at=index*8,v=hearthHeadVertices;
@@ -7454,10 +7477,19 @@
       // The zygomatic pull is strongest at the commissures. Carry the chin
       // forward below the lip without moving the lip seal or the dentures.
       const chin=booth&&pilot?Math.exp(-((x/.041)**2+((y-.030)/.024)**2))*smoothStep(clamp((z-.060)/.037,0,1)):0;
-      m.p.push(x*width*(1-.32*collar+.18*smile),y+seal-.030*collar+.003*smile-.23*lid*(y-.143),
+      m.p.push(x*width*(1-.32*collar+.18*smile),y+seal-.030*collar+.003*smile-(pilot?.13:.275)*lid*(y-.143),
         z*depth*(1-.20*collar)-.001*smile-.004*lower+.007*chin);
       if(bodyShape){
         for(let axis=0;axis<3;axis++)m.p[m.p.length-3+axis]+=.000063*bodyShape[index*3+axis];
+        if(kade){
+          // Fill the lower cheek behind the corner of the mouth. Fade
+          // below the socket so neither eyeball nor lid changes shape.
+          const cheek=Math.exp(-(((Math.abs(x)-.054)/.026)**2+((y-.094)/.038)**2));
+          const cheekPad=cheek*smoothStep(clamp((.136-y)/.025,0,1))
+            *smoothStep(clamp((z-.017)/.050,0,1))*smoothStep(clamp((Math.abs(x)-.025)/.019,0,1));
+          m.p[m.p.length-3]+=.0083*cheekPad*Math.sign(x);
+          m.p[m.p.length-1]+=.0046*cheekPad;
+        }
       }
       m.n.push(...unit([(v[at+3]+age*shape[edit+3])/width,v[at+4]+age*shape[edit+4],(v[at+5]+age*shape[edit+5])/depth]));
       m.uv.push(v[at+6]*.0001,v[at+7]*.0001);
@@ -7466,6 +7498,7 @@
       m.e.push(roots?-10:y<=crewLipY&&z>.053?-3:fieldworker?-8:0);
     }
     if(booth)fitBoothNormals(m);
+    if(booth&&pilot)m.smile=boothSmile(m);
     const mouthTones=['#bcad9b','#9f8978','#714247'].map(rgb);
     for(const index of crewMouthFaces){
       const v=crewMouthVertices,i=index*13;

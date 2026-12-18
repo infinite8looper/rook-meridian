@@ -43,8 +43,29 @@ function compareFrame(game,controls,source){
  const width=1672,height=941;
  const context=canvas=>{canvas.width=width;canvas.height=height;return canvas.getContext('2d')};
  const output=context(display),live=context(document.createElement('canvas'));
- let difference;
+ // Draw matched parts of one captured frame, keeping both subjects
+ // at the same pixel scale even as the live conversation continues.
+ const crops={rook:[288,76,400,400],kade:[1052,82,400,400],
+  mug:[180,543,546,282],hands:[1086,527,514,242]};
+ const choices=panel.querySelectorAll('[data-pair]');
+ let difference,focus='';
+ for(const choice of choices)choice.onclick=()=>{
+  focus=choice.dataset.pair;
+  for(const button of choices)button.setAttribute('aria-pressed',String(choice===button));
+  slider.disabled=!!focus||delta.checked;
+  delta.disabled=!!focus;
+  paint();
+ };
  function paint(){
+  if(focus){
+   const [x,y,w,h]=crops[focus];
+   display.width=w*2+2;display.height=h;
+   output.drawImage(live.canvas,x,y,w,h,0,0,w,h);
+   output.drawImage(painting,x,y,w,h,w+2,0,w,h);
+   output.fillStyle='#ffce89';output.fillRect(w,0,2,h);
+   return;
+  }
+  if(display.width!==width||display.height!==height)context(display);
   if(delta.checked){output.putImageData(difference,0,0);return}
   const x=Math.round(width*Number(slider.value)/100);
   output.drawImage(live.canvas,0,0);
@@ -52,6 +73,7 @@ function compareFrame(game,controls,source){
   if(x&&x<width){output.fillStyle='#ffce89';output.fillRect(x,0,1,height)}
  }
  function measure(canvas){
+  context(display);
   live.drawImage(canvas,0,0,width,height);
   output.drawImage(painting,0,0,width,height);
   const actual=live.getImageData(0,0,width,height).data;
@@ -143,7 +165,7 @@ p{max-width:75ch;margin:.8em 0}
 <label id="slide" hidden>Camera angle <input id="shift" type="range" min="-40" max="40" step="1" value="0"></label></nav>
 <fieldset id="reach" disabled><legend>Booth motion</legend>
 <button id="slow">Replay at ¼ speed</button>
-<label>Pose <input id="scrub" type="range" min="0" max="180" step="1" value="0"></label>
+<label>Pose <input id="scrub" type="range" min="0" max="240" step="1" value="0"></label>
 <output id="instant" for="scrub">Live</output>
 <button id="live" disabled>Return to live</button>
 </fieldset>
@@ -158,6 +180,13 @@ p{max-width:75ch;margin:.8em 0}
 </main>
 <section id="comparison" hidden>
 <h2>BOOTH AT FOUR SECONDS · LIVE CAPTURE ON THE LEFT · PAINTING ON THE RIGHT</h2>
+<nav aria-label="Matched crops at four seconds">
+<button data-pair="" aria-pressed="true">Full frame</button>
+<button data-pair="rook" aria-pressed="false">Rook’s face</button>
+<button data-pair="kade" aria-pressed="false">Kade’s face</button>
+<button data-pair="mug" aria-pressed="false">Rook’s grip</button>
+<button data-pair="hands" aria-pressed="false">Kade’s hands</button>
+</nav>
 <nav><label>Split <input type="range" id="split" min="0" max="100" value="50"></label>
 <label><input type="checkbox" id="delta"> Show differences at 3× brightness</label>
 <button id="back">Back to game</button></nav>

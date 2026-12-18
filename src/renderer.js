@@ -345,7 +345,7 @@ class SpaceRenderer{
     // Bind detail once in the local, unspeaking face at the four-second
     // seat pose. Neither the moving camera nor the deformed jaw drives UVs.
     bool rook=portraitFit<1.5;
-    vec3 q=rook?mat3(-520.,195.,-.366,48.,-950.,-.116,836.,176.,-.221)*aP
+    vec3 q=rook?mat3(-538.,259.,-.352,7.,-934.,-.141,825.,177.,-.229)*aP
                :mat3(-758.,-228.,.280,-42.,-927.,-.176,-661.,320.,-.309)*aP;
     vec2 px=((rook?vec2(-325.,-59.5):vec2(430.,-32.5))+q.xy)/(1.+q.z)+vec2(836.,470.5);
     float weight;
@@ -358,7 +358,7 @@ class SpaceRenderer{
     }else{
      vec3 facing=rook?vec3(.85,.21,.47):vec3(-.64,.25,.72);
      weight=smoothstep(.09,.52,dot(aN,facing))*smoothstep(.002,.035,aP.y);
-     px+=rook?vec2(-9.,5.):vec2(-6.,-2.);
+     px+=rook?vec2(-2.,1.):vec2(-6.,-2.);
      // Keep the reference eyes and teeth out of the actor's skin.
      vec2 nearEye=rook?vec2(551.,291.):vec2(1255.,336.);
      vec2 farEye=rook?vec2(605.,280.):vec2(1176.,316.);
@@ -844,7 +844,7 @@ class SpaceRenderer{
      shade+=garment*vec3(.202,.129,.083)*max(0.,dot(nn,high));
      // The teeth and tongue are sheltered from the backlight, even when
      // seen edge-on through the slit between the lips.
-     if(fittedSpeech>.5&&em== -7.)shade=result*.83+bounce*.28;
+     if(fittedSpeech>.5&&em== -7.)shade=(result*.92+bounce*.38)*(.61+.39*smoothstep(.28,.88,abs(dot(nn,view))));
      if(fittedSpeech>.5&&em> -6.5&&atlas.x>=0.){
       // Work in face coordinates. The lids keep their occlusion while
       // the iris and its darker limbus turn independently under them.
@@ -853,17 +853,18 @@ class SpaceRenderer{
       vec2 skin=loc.xy+vec2(.58,-.39)*loc.z;
       if(iris){
        vec2 center=vec2(sign(loc.x)*(pilot?.039:.036),.144);
-       vec2 pupil=(loc.xy-center-pupilShift*.008)/.0069;
+       vec2 pupil=(loc.xy-center-pupilShift*.012)/.0076;
        float r=length(pupil);
        float lid=smoothstep(-.002,.004,.148-loc.y);
        float spokes=caseGrain(normalize(pupil+vec2(.0001))*26.);
        vec3 eyeColor=pilot?vec3(.24,.31,.34):vec3(.26,.143,.077);
        eyeColor*=.68+.49*spokes;
        eyeColor*=smoothstep(.37,.51,r)*(1.-.75*smoothstep(.73,.99,r));
-       vec3 white=vec3(.43,.36,.32)*(.7+.3*max(0.,nn.y));
+       vec3 white=vec3(.37,.30,.255)*(.7+.3*max(0.,nn.y));
        vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
-       float glint=1.-smoothstep(.09,.23,length(pupil-vec2(.27,.39)));
-       shade=globe*(.24+.61*lid)+vec3(.84,.78,.64)*glint;
+       float glint=1.-smoothstep(.044,.133,length(pupil-vec2(.27,.28)));
+       float waterline=smoothstep(.138,.143,loc.y);
+       shade=globe*(.24+.56*lid)*(.52+.48*waterline)+vec3(.62,.56,.45)*glint;
       }else{
        float pore=caseGrain(skin*875.)-.5;
        float spot=caseGrain(skin.yx*380.)-.5;
@@ -872,9 +873,14 @@ class SpaceRenderer{
        brow*=smoothstep(.012,.023,abs(loc.x))*(1.-smoothstep(.047,.068,abs(loc.x)))*smoothstep(.069,.097,loc.z);
        float cheek=exp(-340.*dot(loc.xy-vec2(sign(loc.x)*.054,.112),loc.xy-vec2(sign(loc.x)*.054,.112)));
        vec3 skinLight=garment*vec3(.30,.22,.19)*(.42+.58*nn.y);
-       shade=shade*vec3(.85,.90,.94)+.51*skinLight;
+       shade=shade*vec3(.87,.94,.98)+.67*skinLight;
        shade*=1.+pore*(pilot?.096+.127*beard:.074)+.096*spot;
-       shade+=vec3(.035,.007,.003)*cheek;
+       // Fill the lower face with light scattered back off the table.
+       float front=smoothstep(.025,.095,loc.z);
+       float soft=front*smoothstep(.004,.063,loc.y)*(1.-smoothstep(.134,.152,loc.y));
+       shade+=vec3(.035,.007,.003)*cheek+vec3(.078,.049,.031)*soft;
+       shade*=1.-.23*front*(1.-smoothstep(.002,.006,abs(loc.y-.139)))
+         *(1.-smoothstep(.014,.022,abs(abs(loc.x)-.037)));
        shade*=1.-brow*.32;
        float underJaw=1.-smoothstep(.001,.054,loc.y);
        shade*=mix(vec3(1.),vec3(.88,.79,.76),underJaw);
@@ -898,9 +904,16 @@ class SpaceRenderer{
       float band=caseGrain(atlas*vec2(29.,104.));
       float sheen=pow(max(0.,dot(nn,normalize(view+high))),14.);
       float halo=pow(max(0.,dot(nn,key)),2.)*edge;
+      float sideLight=pow(max(0.,dot(nn,normalize(vec3(.61,.56,.55)))),2.);
+      float filament=smoothstep(.42,.81,fibre)*(.27+.73*band);
       vec3 base=min(garment,vec3(.36,.25,.18))*vec3(.58,.50,.46)*(.34+band*.47+fibre*.58);
       shade=base*(.53+max(0.,dot(nn,high)))+(.23+.77*fibre)*(
         vec3(.29,.22,.17)*sheen*band+vec3(1.,.49,.157)*halo+cold);
+      shade+=vec3(.61,.332,.125)*filament*sideLight*(.60+1.60*edge);
+      // Warm grazing light breaks along the raised outer strands.
+      float glancing=pow(1.-clamp(abs(dot(nn,view)),0.,1.),2.);
+      float comb=caseGrain(loc.xy*vec2(363.,657.)+loc.z*vec2(535.,211.));
+      shade+=vec3(.56,.30,.124)*glancing*max(0.,nn.z)*(.31+.69*comb);
      }
      // Carry the practical along the crests of Rook’s bent leather sleeves.
      if(em== -12.&&fittedSpeech<.5&&surfaceUV.x>=0.){
@@ -920,6 +933,14 @@ class SpaceRenderer{
       shade=mix(shade,vec3(.54,.30,.19)*(.52+.52*max(0.,nn.y)),.44);
       shade*=1.+.13*pores+.104*marks;
       shade+=vec3(.165,.111,.062)*ridge*(.9+pores);
+      if(fittedSpeech<.5){
+       // The cuff and the overlapping palm interrupt the amber edge.
+       float knuckle=exp(-pow(abs(loc.z-.095)/.018,2.));
+       float sleeve=smoothstep(-.004,.053,loc.z);
+       float down=smoothstep(-.84,.12,nn.y);
+       shade*=mix(vec3(.49,.40,.36),vec3(1.03,1.02,.99),sleeve)*(.64+.36*down);
+       shade+=vec3(.047,.012,.006)*knuckle;
+      }
      }
      if(portraitUV.z<0.){
       float grain=caseGrain(loc.xy*1100.)-.5;
@@ -952,10 +973,15 @@ class SpaceRenderer{
        // reverse side and the animated eye islands use the unwrap alone.
        float socket=length((abs(loc.xy)-vec2(.039,.144))/vec2(.023,.012));
        float lips=length((loc.xy-vec2(0.,.066))/vec2(.051,.022));
-       lit=mix(shade,ink*(.89+.25*max(0.,dot(nn,high)))+.13*(kicker+cold),
+       lit=mix(shade,ink*(.94+.25*max(0.,dot(nn,high)))+.13*(kicker+cold),
          smoothstep(.82,1.25,min(socket,lips)));
       }
-      shade=mix(shade,lit,portraitUV.z*(hair?.58:.74)*hasRelief);
+      shade=mix(shade,lit,portraitUV.z*(hair?.62:.71)*hasRelief);
+      if(!hair){
+       float side=clamp((abs(loc.x)-.021)/.032,0.,1.);
+       float cheek=side*smoothstep(.039,.080,loc.y)*(1.-smoothstep(.116,.144,loc.y));
+       shade+=vec3(.055,.035,.022)*cheek*smoothstep(.04,.08,loc.z);
+      }
      }
      result=mix(result,shade*(.80+.20*under),boothLight);
     }

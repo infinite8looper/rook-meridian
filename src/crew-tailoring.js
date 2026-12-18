@@ -28,6 +28,32 @@ function fitBoothNormals(m){
    if(length>1e-12)for(let k=0;k<3;k++)m.n[i*3+k]=accum[j+k]/length;
  }
 }
+// Lift the corner and cheek together. Form this on the fitted skin, so
+// the two sides of a texture seam follow the same point and normal.
+// The lip opening, teeth and tongue remain on the separate speech rig.
+function boothSmile(m){
+ const size=hearthHeadFaces.length*3;
+ const pose={p:m.p.slice(0,size),n:m.n.slice(0,size)};
+ for(let j=0;j<size;j+=3){
+   const x=m.p[j],y=m.p[j+1],z=m.p[j+2];
+   const ramp=smoothStep(clamp((z-.047)/.046,0,1));
+   const oval=(u,v,w,h)=>Math.exp(-(((Math.abs(x)-u)/w)**2+((y-v)/h)**2));
+   const corner=oval(.036,.071,.022,.027),cheek=oval(.056,.104,.027,.023);
+   const pull=ramp*(x>0?1:.76);
+   const lip=oval(0,.070,.026,.010);
+   pose.p[j]+=pull*(.0039*corner+.0018*cheek)*clamp(x/.022,-1,1);
+   pose.p[j+1]+=pull*(.0045*corner+.0053*cheek+.0031*lip);
+   pose.p[j+2]+=pull*(-.002*corner+.0028*cheek);
+ }
+ fitBoothNormals(pose);
+ const changes=[];
+ for(let i=0;i<size;i+=3){
+   const delta=[0,1,2].map(j=>pose.p[i+j]-m.p[i+j]);
+   if(Math.max(...delta.map(Math.abs))<.000001)continue;
+   changes.push(i*2,...delta,...[0,1,2].map(j=>pose.n[i+j]-m.n[i+j]));
+ }
+ return Float32Array.from(changes);
+}
 // The painting is 1672 by 941. Each row of a garment panel gives y
 // and its left and right cut edges. The head, hands and table stay out
 // of the cloth. Retain the original unwrap around the back and seams.

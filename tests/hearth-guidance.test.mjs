@@ -709,7 +709,7 @@ test('Kade rests her upper fingers on her other hand through the lean',()=>{
 });
 
 
-test('the booth camera sees enamel only through parted lips on both fitted heads',()=>{
+test('the booth camera sees enamel only through parted lips and no exposed eyes at peak blink',()=>{
  const run=open(new Map());
  const report=run(`(()=>{
    renderer.canvas={width:1672,height:941};
@@ -721,9 +721,10 @@ test('the booth camera sees enamel only through parted lips on both fitted heads
      renderer.mesh=(key,build,pos,scale,basis,material)=>{
        if(!key.startsWith('arrival head '))return;
        const head=build(),skin=new DeckJointSkin(head);
-       const width=96,height=72,left=actor.role==='rook'?548:1152,top=actor.role==='rook'?330:370;
-       function expose(jaw){
-         const p=skin.pose(material.neck,jaw).p;
+       const rook=actor.role==='rook';
+       function expose(jaw,performance,eyes=false){
+         const width=174,height=89,left=rook?475:1130,top=(rook?249:266)+(eyes?0:80);
+         const p=skin.pose(material.neck,jaw,performance).p;
          function project(i){
            const v=V.sub(mountToWorld(p.slice(3*i,3*i+3),pos,basis,scale),camera.eye);
            const inv=1/V.dot(v,axis);
@@ -731,7 +732,7 @@ test('the booth camera sees enamel only through parted lips on both fitted heads
          }
          // Sample the actual two-shot. A straight-on view misses the outer
          // crowns when the head turns toward the other pilot.
-         const depth=new Float32Array(width*height),enamel=new Uint8Array(depth.length);
+         const depth=new Float32Array(width*height),visible=new Uint8Array(depth.length);
          for(let i=0;i<mouthEnd;i+=3){
            const [ax,ay,az]=project(i),[bx,by,bz]=project(i+1),[cx,cy,cz]=project(i+2);
            const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
@@ -745,19 +746,32 @@ test('the booth camera sees enamel only through parted lips on both fitted heads
              const z=az+b*(bz-az)+c*(cz-az),index=y*width+x;
              if(z<depth[index])continue;
              depth[index]=z;
-             enamel[index]=i>=headEnd&&crewMouthVertices[13*crewMouthFaces[i-headEnd]+12]!==2?1:0;
+             const globe=head.uv[i*2]>.819&&head.uv[i*2+1]>.51&&head.uv[i*2+1]<.70;
+             const enamel=i>=headEnd&&crewMouthVertices[13*crewMouthFaces[i-headEnd]+12]!==2;
+             visible[index]=Number(eyes?globe:enamel);
            }
          }
-         return enamel.reduce((a,b)=>a+b,0);
+         return visible.reduce((a,b)=>a+b,0);
        }
-       report[actor.role]=[0,.338,.83].map(expose);
+       const at=rook?1.78:2.55;
+       const blink=hearthBarParty('booth',4,'','',0,at).cast.find(a=>a.role===actor.role).performance;
+       const smile=material.performance;
+       const neutral=[0,.338,.83].map(jaw=>expose(jaw));
+       // Raising the upper lip exposes enamel independently of jaw angle.
+       // Compare apertures at the same cheek and lip pose.
+       report[actor.role]=[...neutral,expose(1,{...smile,jaw:0}),expose(1,smile),
+         expose(1,{...smile,jaw:.83}),expose(1,smile,true),expose(1,blink,true),expose(1,smile,true)];
      };
      arrivalActor(actor,4);
    }
    return report;
  })()`);
  for(const [role,counts] of Object.entries(report)){
-   const [closed,parted,open]=counts;
+   const [closed,parted,open,sealed,smiling,wide,looking,blink,again]=counts;
+   assert.equal(sealed,0,role+' smile with closed jaw');
+   if(role==='rook')assert.ok(smiling>30&&smiling<wide,JSON.stringify(counts));
+   assert.ok(looking>50&&looking===again,role+' eye must reopen');
+   assert.equal(blink,0,role+' at full closure');
    assert.equal(closed,0,role+' at rest');
    assert.ok(parted>0&&open>parted,role+' '+counts);
  }

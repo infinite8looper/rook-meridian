@@ -327,6 +327,9 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   assert.equal(shot().camera.fov,.135);
   lens.capture=true;assert.equal(shot().t,4);lens.capture=false;
   assert.equal(shot().t,121/60);
+  scrub.value=240;scrub.oninput();
+  assert.equal(shot().t,4);
+  assert.equal(instant.textContent,'4.00 s');
   live.onclick();
   assert.equal(shot().t,2.63);
   slow.onclick();clock+=13000;

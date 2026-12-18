@@ -1165,7 +1165,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const cast=[
    {role:'rook',barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
     seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit)-.501*slide:0,restHands:atBooth,
-    coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.145*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.914:crossing?1.08-.166*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.14+.198*(1-arrivalEase(t,7.7,9.2)))*slide:0,phase:.11,
+    coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.214*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.894:crossing?1.08-.186*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.06+.387*(1-arrivalEase(t,5.2,8.6)))*slide:0,phase:.11,
     elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.12,.825,rook[2]+.66]:[-14.11,.784,rook[2]-.323]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
     // Draw the wrists behind the near corner, then lift the hanging
     // hands clear of the cushion before sliding along the bench.
@@ -1203,6 +1203,15 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},
    {role:'daughter',pos:[-14.60,.13,10.70],yaw:0,seated:true,scale:.77,phase:.18,look:[-14.65,1.2,12.26],jaw:0}
  ];
+ // Stagger closures around the shift from the band to the other pilot.
+ // The continuous room clock keeps the lids moving during a long choice.
+ for(const actor of cast)if(actor.boothPortrait){
+   const pilot=actor.role==='rook',period=pilot?10.74:12.18,phase=clock%period;
+   const blink=at=>arrivalEase(phase,at-.079,at)*(1-arrivalEase(phase,at+.014,at+.156));
+   const smile=pilot&&atBooth?slide*(1-.78*arrivalEase(t,5.2,8.6))*(speaker==='Elias Rook'?.26:1):0;
+   actor.performance={jaw:actor.jaw,smile,
+     blink:(pilot?.73:.58)*Math.max(blink(pilot?1.78:2.55),blink(pilot?6.83:8.71))};
+ }
  let camera;
  if(atDoor)camera=lookAt([-13.71,1.85,8.88],[-17.89,1.44,15.13],1.02);
  else if(atCounter){
