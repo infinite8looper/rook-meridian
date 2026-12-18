@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 17 · The docket at Slate Landing
+
+**Continue** from `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-ring1033938.json`. 51 campaign saves byte checked. Rank 14, 125,520 cr net worth, 100 hull, no batteries or missiles. Kade has just called and marked a relay. Follow Orders to Slate Landing, resupply, then try the stairs below arrivals. Check the Onda conversation, yard raid and eventual reply about Kez. Jeremy’s Hearth review is still required before wider human scene changes.
+
+**Review** [Pinned crossing](http://127.0.0.1:8942/carrier-874/review-starts.html?start=gate) · [Fly to buyer](http://127.0.0.1:8942/carrier-874/review-starts.html?start=buyer) · [The last car](http://127.0.0.1:8942/carrier-874/review-starts.html?start=ticket) · [Receipt](http://127.0.0.1:8942/carrier-874/review-starts.html?start=market). Local temporary pilots. 3ff14824 adds the pinned freight to Orders with matching cargo and no competing mission. Choose Show crossing, then the jump on the chart. Max now reads the actual lot limit. 194 focused tests passed in the isolated checkout.
+
+**Campaign VM** Restored after the crossing, delivered 9 Optical Chips, read Kade’s reply, rejected 30 APR, matched LIFT 04 / 31 APR and sent Kez’s original to the crews. Both ledgers showed 720 cr. Orders dropped the bid when empty. Paid 368 for 4 missiles. Sparrow patrol took all four and four batteries. Restoring at payment confirmation paid 8,900 once. Kade waited for the channel to clear. These checks exercised the game controls, text and saved states with graphics and audio stubbed. Check voice and motion separately.
+
 ## December 17 · Guns in the Lotus veil
 
 **Continue the campaign** with `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-fixed1023938.json`. All 38 saves byte checked. Full hold at Azure Coast, hull and projector repaired for 128 cr. Need 4,647 cr net worth to rank 14. Check trade bids, follow up on Kade's drawing at Slate Landing in Hoshin and finish the interval with paid work. Restock before combat. Keep Hearth awaiting visual review.
