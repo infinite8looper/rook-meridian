@@ -273,6 +273,64 @@ test('mount diagnostics separate the first draw from pending layout, once per re
  assert.equal(report(),complete);
 });
 
+test('the booth detail wipe registers both crops against one fresh game frame',async t=>{
+ const {reviewHearth}=await import('../scripts/play/review-hearth.mjs');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rook-wipe-test-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ fs.mkdirSync(path.join(dir,'assets/art'),{recursive:true});
+ fs.writeFileSync(path.join(dir,'assets/art/hearth-bar.webp'),'art');
+ fs.writeFileSync(path.join(dir,'review-starts.html'),'pilots');
+ await reviewHearth(dir);
+ const html=fs.readFileSync(path.join(dir,'review-hearth.html'),'utf8');
+ const choices=[...html.matchAll(/data-pair="([^"]*)"/g)].map(([,pair])=>({dataset:{pair},setAttribute(){}}));
+ const draws=[],copies=[];
+ function canvas(){
+   const ctx={drawImage(...args){draws.push(args)},putImageData(...args){copies.push(args)},fillRect(){},
+     getImageData(){return {data:new Uint8ClampedArray(1672*941*4)}}};
+   return ctx.canvas={getContext:()=>ctx};
+ }
+ const live=canvas(),proof=canvas(),split={value:50},wipe={},delta={};
+ const controls={capture:true},comparison={scrollIntoView(){},querySelectorAll:()=>choices};
+ const elements={proof,split,wipe,delta,comparison,error:{},caption:{},back:{},sample:{}};
+ const document={getElementById:id=>elements[id],querySelectorAll:()=>choices,createElement:()=>live};
+ const space={width:1672,height:941,clientWidth:1672,style:{}};
+ let captures=0;
+ const game={renderHearthArrival(){captures++},document:{getElementById:()=>space}};
+ class Image{naturalWidth=1672}
+ const compare=html.match(/function compareFrame\(game,controls,source\)[^]*?\n\}/)[0];
+ vm.runInNewContext(compare+'\ncompareFrame(game,controls,"art")',{document,Image,game,controls});
+ const draw=()=>game.renderHearthArrival(4,{place:'booth',cast:[{role:'rook'}]});
+ draw();
+ assert.equal(controls.capture,false);
+ const select=key=>choices.find(c=>c.dataset.pair===key).onclick();
+ select('smile');
+ assert.equal(proof.width,366);
+ assert.ok(split.disabled);
+ wipe.checked=true;wipe.onchange();
+ assert.equal(proof.width,182);
+ assert.equal(proof.height,123);
+ assert.equal(draws.at(-2)[0],live);
+ assert.deepEqual(draws.at(-2).slice(1),[465,302,91,123,0,0,91,123]);
+ assert.deepEqual(draws.at(-1).slice(1),[556,302,91,123,91,0,91,123]);
+ for(const value of [0,100]){
+   split.value=value;split.oninput();
+   assert.deepEqual(draws.at(-1).slice(1),[465,302,182,123,0,0,182,123]);
+   assert.equal(draws.at(-1)[0]===live,value===100);
+ }
+ delta.checked=true;delta.onchange();
+ assert.deepEqual(copies.at(-1).slice(1),[-465,-302]);
+ select('armor');
+ assert.deepEqual(copies.at(-1).slice(1),[-1377,-360]);
+ delta.checked=false;delta.onchange();
+ assert.equal(split.disabled,false);
+ select('');
+ assert.ok(wipe.disabled&&proof.width===1672&&proof.height===941);
+ assert.equal(captures,1);
+ controls.capture=true;draw();
+ assert.equal(captures,2);
+ assert.equal(draws.filter(args=>args[0]===space).length,2);
+});
+
 test('Hearth detail controls zoom the reference without restarting the live pilot',async t=>{
  const {reviewHearth}=await import('../scripts/play/review-hearth.mjs');
  const site=fs.mkdtempSync(path.join(os.tmpdir(),'rook-hearth-compare-'));

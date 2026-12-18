@@ -44,6 +44,7 @@ function compareFrame(game,controls,source){
  const draw=game.renderHearthArrival;
  const display=document.getElementById('proof'),slider=document.getElementById('split');
  const delta=document.getElementById('delta'),score=document.getElementById('error');
+ const wipe=document.getElementById('wipe'),caption=document.getElementById('caption');
  const painting=new Image();painting.src=source;
  const width=1672,height=941;
  const context=canvas=>{canvas.width=width;canvas.height=height;return canvas.getContext('2d')};
@@ -52,31 +53,38 @@ function compareFrame(game,controls,source){
  // at the same pixel scale even as the live conversation continues.
  const crops={rook:[288,76,400,400],kade:[1052,82,400,400],
   jacket:[167,311,624,325],patrol:[968,318,586,338],
-  mug:[180,543,546,282],hands:[1086,527,514,242]};
+  mug:[180,543,546,282],hands:[1086,527,514,242],
+  collar:[294,345,390,264],neck:[1100,322,340,207],cuff:[30,542,393,234],
+  smile:[465,302,182,123],armor:[1377,360,236,163]};
  const choices=panel.querySelectorAll('[data-pair]');
  let difference,focus='';
  for(const choice of choices)choice.onclick=()=>{
   focus=choice.dataset.pair;
   for(const button of choices)button.setAttribute('aria-pressed',String(choice===button));
-  slider.disabled=!!focus||delta.checked;
-  delta.disabled=!!focus;
   paint();
  };
  function paint(){
-  if(focus){
-   const [x,y,w,h]=crops[focus];
+  const paired=focus&&!wipe.checked&&!delta.checked;
+  wipe.disabled=!focus||delta.checked;
+  slider.disabled=!!paired||delta.checked;
+  caption.textContent=delta.checked?'Absolute differences at 3× brightness':
+    paired?'Game on the left, painting on the right':'Slide to the right to reveal the game or left to reveal the painting.';
+  const [x,y,w,h]=crops[focus]||[0,0,width,height];
+  if(paired){
    display.width=w*2+2;display.height=h;
    output.drawImage(live.canvas,x,y,w,h,0,0,w,h);
    output.drawImage(painting,x,y,w,h,w+2,0,w,h);
    output.fillStyle='#ffce89';output.fillRect(w,0,2,h);
    return;
   }
-  if(display.width!==width||display.height!==height)context(display);
-  if(delta.checked){output.putImageData(difference,0,0);return}
-  const x=Math.round(width*Number(slider.value)/100);
-  output.drawImage(live.canvas,0,0);
-  if(x<width)output.drawImage(painting,x,0,width-x,height,x,0,width-x,height);
-  if(x&&x<width){output.fillStyle='#ffce89';output.fillRect(x,0,1,height)}
+  // Both sides use the same source rectangle and the same pixel
+  // scale. Moving the divider must never refit the face to its half.
+  if(display.width!==w||display.height!==h){display.width=w;display.height=h}
+  if(delta.checked){output.putImageData(difference,-x,-y);return}
+  const split=Math.round(w*Number(slider.value)/100);
+  if(split>0)output.drawImage(live.canvas,x,y,split,h,0,0,split,h);
+  if(split<w)output.drawImage(painting,x+split,y,w-split,h,split,0,w-split,h);
+  if(split&&split<w){output.fillStyle='#ffce89';output.fillRect(split,0,1,h)}
  }
  function measure(canvas){
   context(display);
@@ -96,7 +104,7 @@ function compareFrame(game,controls,source){
   panel.hidden=false;paint();panel.scrollIntoView({block:'start'});
  }
  slider.oninput=paint;
- delta.onchange=()=>{slider.disabled=delta.checked;paint()};
+ wipe.onchange=delta.onchange=paint;
  document.getElementById('back').onclick=()=>{panel.hidden=true;sample.focus()};
  sample.onclick=()=>{
   if(!painting.naturalWidth)return;
@@ -197,7 +205,7 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <p>Choose a painted detail. At the booth, use <b>Match booth detail</b> to inspect the same subject in 3D. Slide the camera to check contact and depth. Choose <b>Game camera</b> to see the normal shot again.</p></section>
 </main>
 <section id="comparison" hidden>
-<h2>BOOTH AT FOUR SECONDS · LIVE CAPTURE ON THE LEFT · PAINTING ON THE RIGHT</h2>
+<h2>BOOTH AT FOUR SECONDS</h2>
 <nav aria-label="Matched crops at four seconds">
 <button data-pair="" aria-pressed="true">Full frame</button>
 <button data-pair="rook" aria-pressed="false">Rook’s face</button>
@@ -206,11 +214,17 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <button data-pair="patrol" aria-pressed="false">Kade’s harness</button>
 <button data-pair="mug" aria-pressed="false">Rook’s grip</button>
 <button data-pair="hands" aria-pressed="false">Kade’s hands</button>
+<button data-pair="smile" aria-pressed="false">Rook’s smile</button>
+<button data-pair="collar" aria-pressed="false">Rook’s collar</button>
+<button data-pair="cuff" aria-pressed="false">Rook’s cuff</button>
+<button data-pair="neck" aria-pressed="false">Kade’s neckline</button>
+<button data-pair="armor" aria-pressed="false">Kade’s armor</button>
 </nav>
-<nav><label>Split <input type="range" id="split" min="0" max="100" value="50"></label>
+<nav><label><input type="checkbox" id="wipe" disabled> Wipe detail</label>
+<label>Split <input type="range" id="split" min="0" max="100" value="50"></label>
 <label><input type="checkbox" id="delta"> Show differences at 3× brightness</label>
 <button id="back">Back to game</button></nav>
-<p id="error"></p>
+<p id="caption" aria-live="polite"></p><p id="error"></p>
 <canvas id="proof" style="width:100%;height:auto" aria-label="Captured game frame compared with the painting"></canvas>
 </section>
 <script>
