@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook shoulder seams
+
+**Latest neutral Rook** · [Front and pins](http://127.0.0.1:8966/#rook/face-1/sheet) · [Quarter turn](http://127.0.0.1:8966/#rook/face-6/sheet) · [Standing](http://127.0.0.1:8966/#rook/body-1/sheet) · [Shape errors](http://127.0.0.1:8966/inspect.html?mode=outline#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-9ecf948142" 8966`. Recheck /notes on 8966 for study 955f6b0be37c135b. The four earlier pins on 8961 stay there. No new notes through 8966 as of generation.
+
+**Development f4a798d3** · Read the final section of REFERENCE-FITTING.md for both steps. The --yoke-fit capture isolates the shoulder and sleeve changes. The --rest-fit capture also balances the jaw, chin, lips and temples. Peak reflected distance fell from 4.43 mm to below 0.001 mm in the sampled regions. Lip colour follows the new shape. The six prototype portraits match the source rebuild byte for byte. All 14 served hashes, shape and outline counts and rejection of stale image requests checked. Build and 101 tests passed. Nine focused tests passed again after adding facial residual logging. The final pooled outline is 96.00%, range 94.60–97.54%. Exact RGBA 15,780 / 4,717,920. Mean subject RGB error 18.32, up from 18.18 in the collar study. None of the 14 views reached 99.5%.
+
+**Next** · Shape first. Compare profile jaw depth and chin, broken fringe, striped temple hair and ear outlines against fixed references. Check the small dark mark on the back shoulder in face-5, the smeared side and waist on rear-2, elbow and boot contours. Retain the symmetry checks. Measure the effect of any changes on all 14 views and verify independent additional angles before sign-off. Keep the live cast, new poses, other residents and scene conversions out of this review until neutral Rook has visual approval.
+
 ## December 18 · Rook shirt and continuous jacket collar
 
 **Latest neutral Rook** · [Front and pins](http://127.0.0.1:8965/#rook/face-1/sheet) · [Shirt opening](http://127.0.0.1:8965/#rook/face-2/sheet) · [Standing](http://127.0.0.1:8965/#rook/body-1/sheet) · [Shape errors](http://127.0.0.1:8965/inspect.html?mode=outline#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-1b38ca2d4f" 8965`. Recheck /notes for study 49dfafd8578b52d9. Preserve the review on 8964, and keep the four original pins on 8961.
