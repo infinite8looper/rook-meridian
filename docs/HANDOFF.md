@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Neutral Rook hand fit
+
+**Neutral Rook is still the priority.** [Pin the new stills](http://127.0.0.1:8959/#rook/body-1/sheet) · [Compare the weakest outline](http://127.0.0.1:8959/inspect.html?mode=outline#rear-2) · [Review the front](http://127.0.0.1:8959/inspect.html#body-1). Only the reference sheets were approved. Require at least 99.5% per angle, shape first and literal native pixels too, then user judgment. No posing or rollout. Pins belong solely to the renders reviewed. Reopen locally with node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-27315a1c3c" 8959.
+
+**Development 88181299** · --hand-fit vs --lapel-fit. Recovered the uncompressed hand from the pinned donor, reshaped both hands, rebuilt the wristband, settled the sleeves and checked hand vertex clearance against the trousers. All eight standing outlines improved by 0.039–0.232 percentage points. Six identical portrait PNGs. Pooled silhouette 95.24%, range 93.80–97.18%. 1,448 exact foreground pixels and 15,586 exact whole-frame pixels, both slightly down. No pass. Build verified, 85 tests passed, source generation reproduced, inspected actual renders, ran DOM and HTTP checks on both overlays and 14 hashes. See REFERENCE-FITTING.md for reproduction and limitations.
+
+**Next** · Inspect rear-2 gaps along trouser seams, hems, boot profile and floor contact. Highest error concentrations in the portrait sheets include collar leaves and shoulder slope at 1.36–1.48 m, plus crown and side locks. The shirt needs separate facings to avoid crossing the neck. Keep the previous hand and wrist clearance checks. Use one fixed rest mesh, cameras and masks for all candidate comparisons. Reserve new angles for an independent check after fitting. The earlier entries preserve outstanding gameplay goals.
+
 ## December 18 · Neutral Rook jacket and foreground measurements
 
 **Review neutral Rook first** · [Pin the new model](http://127.0.0.1:8958/#rook/body-1/sheet) · [Compare against the approved portrait](http://127.0.0.1:8958/inspect.html#face-1) · [Worst shape](http://127.0.0.1:8958/inspect.html?mode=outline#rear-2) · [Process and numbers](REFERENCE-FITTING.md). Study 9e36d85e0ee64cda, private Reviews/rook-870718b69b. No pins at verification. Earlier feedback applies only to the exact renders seen. No model approval. Neutral shape takes precedence over posing, other residents or production rollout.
