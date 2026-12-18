@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Neutral facial landmarks and skin
+
+**Neutral Rook** · [Pin the model](http://127.0.0.1:8956/#rook/face-1/sheet) · [Compare shape](http://127.0.0.1:8956/inspect.html?mode=outline#face-3) · [Method and results](REFERENCE-FITTING.md). Study bc287ba91987dcb9, private Reviews/rook-d44d85f9df. No pins at verification. Keep earlier annotations on their exact PNGs. The approved art is a fitting target. Neutral model review precedes poses and applying this process to Kade or the bartender.
+
+**Development 326e230e** · Use --portrait-fit against --tailor-fit. Resculpted facial landmarks, added swept locks, fit an 8 mm field around the head and bound one skin and hair material to the mesh. All six portraits improved in silhouette. Seven standing images regressed slightly. Fixed cameras, pooled coverage 94.96%, individual range 93.19–97.18%. Exact color 15,362 / 4,717,920. No angle passed both 99.5% tests. Build and 79 tests passed. Verified served hashes and both inspector overlays with a DOM harness. Reviewed native PNGs locally. This is a development study only.
+
+**Next** · Prioritize the shape of the body. Rear-1 and rear-2 alone have 36,129 extra pixels, with big errors near calves, inner thigh, arms and head. Preserve the improved jaw and cheeks. The temple color and ear, loops of hair, rigid nape ends, shirt facing, collar and shoulder caps need further work. Keep the native masks and independent color measurements. Freeze one model before the independent new angles. No artwork, scene or animation sign-off yet.
+
 ## December 18 · Neutral trouser cut and remaining shape work
 
 **Rook first** · [Model and pins](http://127.0.0.1:8955/#rook/body-1/sheet) · [Shape on model](http://127.0.0.1:8955/inspect.html?mode=outline#rear-2) · [Method](REFERENCE-FITTING.md). Study f7c343c9eae4c3b6, private Reviews/rook-65769af971. No pins at the initial check. Keep feedback tied to reviewed pixels only. The art is approved. The model still needs work before sign-off, poses, other people or production transfer.
