@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook hair volume
+
+**Neutral Rook** · [Face](http://127.0.0.1:8963/#rook/face-1/sheet) · [Side](http://127.0.0.1:8963/#rook/face-3/sheet) · [Rear outline](http://127.0.0.1:8963/inspect.html?mode=outline#rear-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-c8de280d7f" 8963`. Study a198feb9da0ac437 has its own notes. Keep the four original pins on 8961. The balancing pass from 8962 is preserved.
+
+**Development 191a1c26** · See the final section of REFERENCE-FITTING.md for --locks-fit and the control. All six portraits improved. Five standing views slipped by up to 0.044 points. 95.82% pooled silhouette, 0/14 at target. All served image hashes and silhouette counts verified. Build and 95 checks passed. No changes to the game cast.
+
+**Next** · Keep refining the neutral form against the fixed sheets. Ears, hairline, shirt and jacket collar are still unlike the references. Keep the original geometry of the paired cheeks intact. No posing or rollout before visual sign-off.
+
 ## December 18 · Rook face and four pin corrections
 
 **New neutral study** · [Face](http://127.0.0.1:8962/#rook/face-1/sheet) · [Elbow](http://127.0.0.1:8962/#rook/rear-2/sheet) · [Forearm](http://127.0.0.1:8962/#rook/body-3/sheet) · [Boots](http://127.0.0.1:8962/#rook/body-1/sheet). Run node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-3c1c36ac3c" 8962 to reopen study 28b029f14679829d. The four feedback pins remain on the older study at 8961. Always verify render hashes and never copy their judgments to new images. Jeremy wants more symmetry in the facial structure. The 229 tested outer face pairs are now laterally balanced. Keep the scar and hair asymmetric.
