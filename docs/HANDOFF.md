@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 17 · The return to Azure Coast
+
+**Continue** from `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-reward1011938.json`. Net worth 108,963 cr, gap 13,184 to rank 14. The prisoner transfer paid 7,600 after returning through an ambush and signing CT-45728 at Dispatch. The independent platform strike paid 8,200 after reloading at payment confirmation. The pilot fired two missiles. All 24 saves are byte checked. The platform fell in just seven seconds with no player shield loss. Use rook-turrets1010938.json to check actual incoming fire and the misleading “Clear the marked flight” label before balancing. Check if the empty shooting lane allows sitting beyond turret range. Try other work and continue the story without adjusting credits.
+
+**Pages** GitHub accepted the pushes. The gallery-5 job of [run 50206348406](https://github.com/infinite8looper/rook-meridian/actions/runs/50206348406) ran out of time preparing tobin-tool-tin, arch-rendezvous and waylark-maneuver-switches. 21cfea43 gives setup and motion commands the five-minute limit used by native shots and advances the courier switch through all twelve ticks before drawing it. 33 capture and courier tests passed. Local Mac Chrome and headless shell still aborted before capture. Verify actual images and deployment from a new hosted run. Keep the rule that every preview comes from the current game.
+
 ## December 17 · Neri’s sailing card
 
 **Campaign** The Chapter 7 pilot filed Eight breakfasts, earned 7,200 cr on The shallow crossing and sent Kade her card. Check for her reply at Slate Landing. Continue from the paid pilot at `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-paid1001938.json` or the next contract’s `rook-launched1004938.json` (Prisoner transfer, Orders → Cross to Hoshin). Use wagerVisit and load the raw JSON via slotKey('classic'). Eleven saves in this directory were byte checked. At 93,347 cr net worth, the gap to rank 14 is 28,800 cr. Use flight controls and paid work, then continue with Onda. Keep Hearth awaiting visual review.
