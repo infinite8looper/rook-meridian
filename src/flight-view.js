@@ -773,7 +773,11 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   }
  }
  if(['returnPatrol','cruiserRun'].includes(st?.kind)&&!off)[text,hint]=returnOrders();
- if(st?.bellFlight&&!off)[text,hint]=bellOrders();
+ const bellGuide=st?.bellFlight&&!off&&bellConvoyGuide();
+ if(st?.bellFlight&&!off){
+  [text,hint]=bellOrders(bellGuide||null);
+  if(bellGuide?.shortHint)hint=bellGuide.shortHint;
+ }
  if(st?.bellRoom==='mine'&&!off)[text,hint]=bellLandingOrders();
  const trial=!off&&p.mission?.trial&&trialGuide();
  if(trial){text=trial.title;hint=trial.hint}
@@ -864,7 +868,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (!off&&st?.escapeFlight&&escapeHelmControl())||
   (!off&&st?.kind==='bounty'&&patrolHelmControl())||
   (!off&&p.mission?.fieldSurvey&&surveyHelmControl())||
-  (!off&&st?.bellFlight&&bellConvoyGuide()?.control)||
+  bellGuide?.control||
   (!off&&(st?.bellFlight==='station'||st?.bellRoom==='mine')&&bellMineControl(st))||
   (!off&&text===st?.text&&wardControl(st))||
   (quill&&text===quill.title&&quill.control)||
@@ -1656,17 +1660,25 @@ function drawCourseGuide(w,h,g,guide,occupied,visible,printed){
  if(!guide)return;const point=guide.point||contactFix(guide.entity),pp=renderer.project(point),d=V.sub(point,renderer.cam.eye);
  let x=pp.x*w,y=pp.y*h,off=pp.z<=0||x<40||x>w-40||y<90||y>h-110;
  g.save();g.strokeStyle='#c99aff';g.fillStyle='#e1caff';g.lineWidth=1.5;
- if(off){const angle=Math.atan2(-V.dot(d,renderer.cam.basis[1]),V.dot(d,renderer.cam.basis[0])),scale=Math.min(w*.37/Math.max(.001,Math.abs(Math.cos(angle))),h*.28/Math.max(.001,Math.abs(Math.sin(angle))));x=w/2+scale*Math.cos(angle);y=h/2+scale*Math.sin(angle);g.save();g.translate(x,y);g.rotate(angle);g.beginPath();g.moveTo(20,0);g.lineTo(13,-4);g.lineTo(13,4);g.closePath();g.fill();g.restore();}
+ if(visible&&guide.recovery&&!visible(x,y,18,18))off=true;
+ if(off){
+  const angle=Math.atan2(-V.dot(d,renderer.cam.basis[1]),V.dot(d,renderer.cam.basis[0]));
+  const dx=Math.cos(angle),dy=Math.sin(angle);
+  const cue=edgeBearing(w,h,dx,dy,visible,true,occupied);
+  x=cue.x;y=cue.y;
+  g.save();g.translate(x,y);g.rotate(angle);g.beginPath();g.moveTo(16,0);g.lineTo(10,-5);g.lineTo(10,5);g.closePath();g.fill();g.restore();
+ }
+ if(guide.recovery)occupied.push({x,y,half:17,clearance:22});
  g.beginPath();g.moveTo(x,y-12);g.lineTo(x+12,y);g.lineTo(x,y+12);g.lineTo(x-12,y);g.closePath();g.stroke();
  g.font='600 11px ui-monospace,monospace';g.textAlign='center';g.textBaseline='middle';g.shadowColor='#01050a';g.shadowBlur=4;g.fillText(String(guide.number),x,y);
  const caption=DisplayNames.text((guide.entry||guide.entity).name);
  const range=guide.action+' · '+displayDistance(dist(flight.pos,point));
  const place=(text,cy,side)=>{
   const half=Math.min(135,text.length*3.7+3);
-  return flightCaptionSlot(visible,occupied,clamp(x,half+6,w-half-6),cy,half,side);
+  return flightCaptionSlot(visible,occupied,clamp(x,half+6,w-half-6),cy,half,side,!guide.recovery);
  };
  let name=place(caption,y-26,-1),distance=place(range,y+32,1);
- if(w<h&&visible&&!distance){
+ if((w<h||guide.recovery)&&visible&&!distance){
   // Stack the exit and its distance on clear glass above the dials.
   // Keep the numbered diamond on the actual bearing.
   name??=place(caption,y-86,-1);

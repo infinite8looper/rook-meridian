@@ -10,6 +10,19 @@ function chart(){
  return run;
 }
 
+test('Bellwether offers the gunboat lock only when weapons are free and preserves the pressure door objective',()=>{
+ const run=chart();
+ run(`reach(null);doAction('launch');finishApproach();
+ const battle=bellState();battle.standoff=true;setBellPhase('battle');
+ const originalOrder=obj(),mine=bellPort();focusId=mine.id`);
+ assert.ok(run('helmButton().hidden'));
+ run('delete battle.standoff;battle.weaponsFree=true');
+ assert.equal(run('helmButton().textContent'),'Target gunboat');
+ assert.match(run('brief()'),/pressure doors.*Mine 100%/);
+ run('tapHelm()');
+ assert.ok(run('target()?.gunboat&&obj()===originalOrder'));
+});
+
 test('the surveyed flight reveals the hail, releases docking and brings Quill back to the instruments',async()=>{
  const run=chart();
  await rehearseMine(run,id=>{

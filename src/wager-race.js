@@ -633,7 +633,7 @@ function frameReturn(s,gate){
  if(along<=-radius*1.35||along<0&&V.len(radial)<radius*.75)return;
  const side=s.missSide||(V.len(radial)>.01?V.unit(radial):V.basis(gate.yaw,gate.pitch)[0]);
  const point=V.add(V.sub(gate.pos,V.mul(axis,radius*2.8)),V.mul(side,radius*1.65));
- return {number:s.passed+1,point,action:'Round the rim',entity:{id:'return-'+gate.id,name:'Gate '+(s.passed+1)+' entry'}};
+ return {number:s.passed+1,point,recovery:true,action:'Round the rim',entity:{id:'return-'+gate.id,name:'Gate '+(s.passed+1)+' entry'}};
 }
 function missedFrameGuide(){
  const s=p.mission?.trial||p.mission?.wagerRace;

@@ -704,6 +704,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .larch-keys button{flex:1;min-height:36px}
 .larch-keys button:disabled{opacity:.46}
 .console-grid .field-receiver{grid-column:1/-1;display:grid;gap:3px;align-content:start}
+.console-grid .race-card{gap:5px;line-height:1.5;font-variant-numeric:tabular-nums}
+.console-grid .race-card output{display:block;min-width:0;padding:1px 4px}
+.console-grid .race-card>button{min-height:var(--deck-touch,36px);line-height:1.4}
+/* Composite the readout before projecting it onto the sloped console.
+   The scroll layer otherwise crops the lower rows at full cockpit zoom. */
+.deck-center .console-grid:has(.race-card){filter:brightness(1.04)}
+.deck-center .race-card{font:600 15px/1.5 var(--sans)}
+.deck-center .race-card .receiver-heading{color:var(--navigation);font-size:15px;letter-spacing:.05em}
+.deck-center .race-card .receiver-heading output{text-align:right}
 .receiver-heading,.receiver-row,.receiver-action{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}
 .receiver-heading{font-size:13px;color:#d6bf90;text-transform:uppercase;padding:2px 0}
 .post-readings summary{cursor:pointer;color:var(--signal);padding:5px 0;border-top:1px solid #375151}

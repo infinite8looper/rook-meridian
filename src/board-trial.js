@@ -275,7 +275,7 @@ function interruptBoardTrial(reason){
 }
 function timingCardAvailable(){return !!p?.mission&&(!!p.mission.trial||wagerIsRunning())}
 function trialInstrumentHTML(){
- return '<div class="field-receiver"><div class="receiver-heading"><b>Timing card</b><output data-trial-clock></output></div><output data-trial-gate></output><output data-trial-split></output>'+
+ return '<div class="field-receiver race-card"><div class="receiver-heading"><b>Timing card</b><output data-trial-clock></output></div><output data-trial-gate></output><output data-trial-split></output>'+
  consoleControl('Select objective','KeyN')+'</div>';
 }
 function trialTiming(s){
