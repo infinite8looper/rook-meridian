@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth hair silhouettes and gaze
+
+**People first** · [941 and 943 beside the painting](http://127.0.0.1:8942/carrier-943/faces.html) · [Moving Ask Kade](http://127.0.0.1:8942/carrier-943/review-hearth.html?start=askkade). Choose Compare at 4 s, then either face and Wipe detail. Inspect both head-on angles, her glance at the band, his smile and their profiles through dialogue. Keep the prototype on expansion pending Jeremy’s sign-off. No other rooms have this pass.
+
+**577c2e35** · Reshaped Rook’s crown and both fringes, replaced crossing locks and added waves behind the ears. Moved Kade’s fringe out of the eye opening, limited stray window colour and faded painted highlights as the head turns. Used gaze angles for lateral iris travel and softened eye reflections. See docs/SCENE-DETAIL.md for reproduction, crop comparisons and geometry costs. Review 942 was discarded. 943 compares directly to 941.
+
+**Verification** · 252 selected tests passed on the isolated build matching the five changed code and test files. Both scene shader variants linked. Verified the local bundle, painting, ten voice files and all 15 comparison panels over HTTP. Reviewed software front, angled and profile renders. No live WebGL playback, audio judgement or phone performance measurement this pass.
+
+**Next** · The measured Rook hair regions improved. Kade’s upper wave is still too flat, the outer highlights too faint and the ear transition too sharp. Thin tips alias and larger locks read as solid ribbons from the side. Both near-eye changes were small. Compare eyelid apertures and lower lid shadows against the reference, then check Rook’s dark mouth corners and Kade’s lip colour during speech. Watch relative head movement and lip sync on device. Profile both heads together before adding more geometry. Retain the body, hands, clothing and scene work below. Preserve unrelated local changes.
+
 ## December 18 · Hearth moving lids and profile
 
 **People first** · [Side-by-side renders and painting](http://127.0.0.1:8942/carrier-941/faces.html) · [Live Ask Kade](http://127.0.0.1:8942/carrier-941/review-hearth.html?start=askkade). Try Taking a seat → Kade eye detail → Match booth detail. Scrub from 2.45 through 2.8 s and check her gaze at 4 s. Compare at 4 s → Rook’s lips and teeth → Wipe detail. Then check both head-on views and the ear during dialogue.

@@ -4,7 +4,7 @@ Jeremy wants the live scene to hold up beside its illustrated counterpart. Check
 
 The columns below describe what to build or inspect. An illustration in this register identifies a reference. Registration of a screenshot establishes that the game can capture a view. Neither establishes Jeremy’s visual approval. The opening, Hearth medical arrival, bar, motor pool, Slate handover and Beckford lab have live capture evidence in the handoff. Verify each later set through its own gameplay route. [Current handoff](HANDOFF.md) · [Gameplay capture generator](../scripts/generate-previews.mjs)
 
-The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-941/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
+The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-943/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
 
 ## Hearth · matching the four-second frame
 
@@ -23,6 +23,25 @@ The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier compariso
 
 11. Use Performance before choosing a question. Select Kade’s “I work missing freight” and check the M at 0.47 s, the F at 0.77 s and the vowel at 0.93 s. At 4.02 s set Camera angle to −37 and check her lifted chin, fringe and brow. The outer hair guides can miss the scalp and end too far forward. Bend those ends around the temple in head coordinates, then vary individual fibres. For Rook’s “Somebody was holding a dressing” compare 2.08 s with 2.20 s. Play voice follows the recording clock. Pose and quarter-speed replay sample the same rig silently. Return to live restores the conversation.
 12. After changing a take, regenerate the amplitude data with `node scripts/sample-speech-motion.mjs` and the booth timing with `python3 scripts/align-hearth-booth.py` from the repo root using PocketSphinx 5.0.4, ffmpeg and Node. Check the word boundaries in `src/hearth-booth-phones.js` against the new performance, then retime the brow and head accents in `boothReaction`. Run `node --test tests/senet-speech.test.mjs tests/hearth-guidance.test.mjs tests/flight-review.test.mjs`. Check clip hashes, lip seals and full blink closure again after any change to the cheeks or eyelids.
+
+**Review 943, the eyes and the hair silhouette.** [Compare 941, 943 and the reference](http://127.0.0.1:8942/carrier-943/faces.html). [Open the moving scene](http://127.0.0.1:8942/carrier-943/review-hearth.html?start=askkade). Use the study command below with the saved 941 frame for the previous column. Review 942 was a discarded intermediate.
+
+1. Mark the turns of each lock in the reference at 1672 × 941. Use the booth camera and the head frame at four seconds to place the guide in depth. Inspect front and side views before committing the millimetre coordinates to `boothRimLocks`. The side views exposed a loop above Kade’s temple and three older locks crossing Rook’s forehead. Check where the tips fall relative to the eye and ear. Grow the shorter back waves along the same surface as the base layer.
+2. Turn the head away from the painted angle. Bright windows can bleed onto the outer curls and a single highlight can stretch along a lock. Reflect texture coordinates inward at each contour and fade the painted light towards the local hair swatch as the angle changes. Compare both `canvasBoothPortrait` and the WebGL path whenever changing the contour. For the eyes, use the existing gaze angles in the head frame and compare both limits of travel, the wristband glance and full blinks.
+3. Inspect the entire head. The automated placement check samples seven locations and the height over Rook’s temple. A vertex near a painted turn can still be behind another lock. These checks cannot certify the silhouette or a convincing performance.
+
+Mean absolute RGB differences in fixed crops, on a 0–255 scale. Coordinates are left, top, width and height. Lower is closer to the painting.
+
+| Area | Crop | 941 | 943 |
+| --- | --- | ---: | ---: |
+| Rook’s crest | 420,132,168,80 | 15.13 | 13.03 |
+| Rook’s far wave | 544,147,65,43 | 16.36 | 14.45 |
+| Kade’s outer wave | 1154,216,52,45 | 14.05 | 13.48 |
+| Kade’s upper wave | 1170,172,102,68 | 13.85 | 13.88 |
+| Rook’s near eye | 539,282,36,19 | 12.38 | 12.02 |
+| Kade’s near eye | 1230,321,49,25 | 14.17 | 14.11 |
+
+The eye changes are small. The upper wave on Kade is slightly worse. Check the dark eye sockets, lip volume, teeth, pointed ends and chunky locks in profile before approving another room. The added geometry takes Rook from 468,777 to 518,331 vertices and Kade from 423,432 to 502,752. Measure frame time and memory on actual devices before expanding this work.
 
 **Review 941, blinking, speech and profile.** [Compare 940, 941 and the painting locally](http://127.0.0.1:8942/carrier-941/faces.html). The diagnostic below needs Node, ffmpeg and ffprobe. First build the bar review as above. Then run `node scripts/play/hearth-face-study.mjs /tmp/rook-local-study` and open [the local comparison](http://127.0.0.1:8092/faces.html). To retain a before view, pass the absolute path of an earlier study’s `current-faces.png` as the second argument. The tool checks the bundle, painting and sampled assets and renders both actors at 4 s from the checkout every time. It isolates the two people and bar furniture through DeckRaster. It omits window scenery, browser texture filtering and compositing. Use the full moving scene for final evaluation and published footage.
 
