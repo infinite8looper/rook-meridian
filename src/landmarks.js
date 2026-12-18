@@ -7707,7 +7707,8 @@
           const lips=Math.exp(-((x/.042)**4+((y-.066)/.019)**2))*smoothStep(clamp((z-.070)/.034,0,1));
           m.p[m.p.length-3]+=.0092*cheekPad*Math.sign(x)-.127*x*lips;
           const lift=lowerFace(y,z);
-          m.p[m.p.length-2]+=.0105*lift;
+          const chin=Math.exp(-((x/.037)**2+((y-.018)/.018)**2))*smoothStep(clamp((z-.062)/.036,0,1));
+          m.p[m.p.length-2]+=.0105*lift+.0048*chin;
           m.p[m.p.length-1]+=.0046*cheekPad+.004*lift;
         }
       }
@@ -8302,11 +8303,11 @@
         const y=bottom+(top-bottom)*t,x=s*(.0006+.060*Math.sin(t*1.68));
         const tendon=.0029*Math.exp(-(((Math.abs(s)-.63)/.23)**2));
         const hollow=.004*Math.exp(-((s/.32)**2));
-        const seam=breast(x,Math.min(1.379,y),.010+t*(.006+tendon-hollow)-s*s*.003);
+        const seam=breast(x,Math.min(1.379,y),.010+t*(.006+tendon-hollow+boothThroat(x,y,.054))-s*s*.003);
         // Continue beyond the last jacket section under the actual head.
         // Looking up the coat profile above its last row wraps to the hem.
         const rise=smoothStep(clamp((y-1.37)/.052,0,1));
-        return [x*(1-.23*rise),y,seam[2]-rise*(.047+.024*s*s)];
+        return [x*(1-.23*rise),y,seam[2]-rise*(.052+.027*s*s)];
       };
       for(let j=0;j<21;j++)for(let i=-10;i<10;i++){
         const s=i/10,t=j/21,a=root(s,t),b=root(s+.1,t);

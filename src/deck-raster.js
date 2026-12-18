@@ -254,6 +254,7 @@ function canvasBoothPortrait(mesh){
      if(boothEyeUV(uv,j*2))continue;
      const facing=rook?.85*n[i]+.21*n[i+1]+.47*n[i+2]:-.64*n[i]+.25*n[i+1]+.72*n[i+2];
      u-=rook?2:6;v+=rook?1:-2;
+     if(!rook)v-=.77*Math.max(0,v-427)*(1-ease((u-1210)/40));
      const near=Math.hypot((u-(rook?551:1255))/30,(v-(rook?291:336))/14);
      const far=Math.hypot((u-(rook?605:1176))/22,(v-(rook?280:316))/13);
      const mouth=Math.hypot((u-(rook?585:1206))/44,(v-(rook?368:402))/22);
@@ -582,8 +583,8 @@ class DeckRaster {
      }
      if(e[k]===-14&&panels){
        // Fall into the shadow of the jaw at the top of the neckline.
-       const shade=smoothStep(clamp((y-1.364)/.046,0,1));
-       q[5]*=1-.64*shade;q[8]*=1-.60*shade;
+       const shade=obj.jawLine?boothJawLight(obj.jawLine,x,y,z):1;
+       q[5]=(.78+.30*q[5])*shade;q[8]*=shade;
      }
      if(mesh.boothPortrait&&camera.boothLight>0){
        // A little table spill reaches the shaded side of both faces.
@@ -642,7 +643,7 @@ class DeckRaster {
    }
    const tag=obj.finish&&mesh.wearFaces?.[i/9];
    const tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris);continue}
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -653,10 +654,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null,panels=null,iris=0){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null,panels=null,iris=0,throat=false){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -818,7 +819,7 @@ class DeckRaster {
      const weight=clamp((pW+row*wY+col*wX)*invZ,0,1);
      const X=Math.floor(tx),Y=Math.floor(ty),fx=tx-X,fy=ty-Y;
      const A=4*(Y*panel.w+X),B=A+(X+1<panel.w?4:0),C=A+(Y+1<panel.h?4*panel.w:0),D=C+(B-A);
-     const exposure=.78+.30*light,p=panel.pixels;
+     const exposure=throat?light:.78+.30*light,p=panel.pixels;
      for(let k=0;k<3;k++){
       const top=p[A+k]+fx*(p[B+k]-p[A+k]),bottom=p[C+k]+fx*(p[D+k]-p[C+k]);
       pixels[at+k]+=weight*(exposure*(top+fy*(bottom-top))-pixels[at+k]);

@@ -290,6 +290,27 @@ function fitBoothSkin(m,name){
  return m;
 }
 
+// Rounded from the underside of the fitted mandible (head vertices
+// 1169 and 3317). The corners move less than the tip during speech.
+function boothJawLine(role,jaw){
+ const rook=role==='rook';
+ const x=rook?.045:.042,y=(rook?.027:.041)-.004*jaw,z=(rook?.057:.063)-.008*jaw;
+ return [[-x,y,z],[0,(rook?.010:.025)-.018*jaw,(rook?.102:.095)-.005*jaw],[x,y,z]];
+}
+
+// Soft occlusion from both sides of the jaw. Depth contributes less
+// than height because the pendant light falls from above and in front.
+function boothJawLight(line,x,y,z){
+ let d2=Infinity;
+ for(let i=0;i<=3;i+=3){
+   const u=x-line[i],v=y-line[i+1],w=.68*(z-line[i+2]);
+   const a=line[i+3]-line[i],b=line[i+4]-line[i+1],c=.68*(line[i+5]-line[i+2]);
+   const t=clamp((a*u+b*v+c*w)/(a*a+b*b+c*c),0,1);
+   d2=Math.min(d2,(u-a*t)**2+(v-b*t)**2+(w-c*t)**2);
+ }
+ return .60+.40*smoothStep(clamp((Math.sqrt(d2)-.006)/.046,0,1));
+}
+
 function fitBoothPanel(m,name){
  const [origin,x,y,z,edges]=boothPanels[name];
  const chest=!edges,rook=name.startsWith('rook');
@@ -304,9 +325,11 @@ function fitBoothPanel(m,name){
   let mask=ease((m.n[i]*eye[0]+m.n[i+1]*eye[1]+m.n[i+2]*eye[2]+.08)/.54);
   if(chest&&m.e[i/3]===-14){
    // Sample the exposed throat independently of the two turned edges.
-   const level=rook?ease((b-1.234)/.188):ease((b-1.308)/.096);
-   panel[i]=(rook?490-a*876-8*level:1290-a*614-10*level)/1672;
-   panel[i+1]=(rook?576-level*162:495-level*62)/941;
+   // Keep the entire patch on bare skin, clear of the two jacket
+   // openings. A larger cut on Kade's right picked up a lapel seam.
+   const level=rook?clamp((b-1.234)/.188,0,1):clamp((b-1.328)/.090,0,1);
+   panel[i]=(rook?491-a*(287+553*level):1283-a*492-6*level)/1672;
+   panel[i+1]=(rook?502-level*98:467-level*46)/941;
    panel[i+2]=1;
    continue;
   }
@@ -492,6 +515,15 @@ function boothLapel(m,side,breast,quad,tube){
  }
 }
 
+// Shallow paired ridges run from the collarbones up toward the
+// ears. Round out the larynx, then recede under the mandible.
+function boothThroat(x,y,width){
+ const h=smoothStep(clamp((y-1.307)/.105,0,1));
+ const tendon=(Math.abs(x)-width*(.22+.74*h))/.010;
+ const hollow=Math.exp(-((x/.014)**2));
+ return .0038*Math.exp(-tendon*tendon)+.003*hollow*Math.exp(-(((y-1.355)/.016)**2))-.002*hollow*(1-h);
+}
+
 // The black facing behind the open zip is part of the garment. Both
 // tapes, teeth and the pull follow the same curved front as the harness.
 function boothZip(m,breast,quad,tube){
@@ -505,12 +537,13 @@ function boothZip(m,breast,quad,tube){
    // A rounded throat rolls back under the jaw. Stagger the ends of
    // the strips so no horizontal cut is visible as Kade looks down.
    const neck=(y,n)=>{
-     const open=smoothStep(clamp((y-1.308)/.084,0,1));
-     const x=side*n*(.0105+.003*smoothStep(clamp((y-1.372)/.031,0,1)))*open;
-     const base=at(Math.min(y,1.379),x,.015+.004*(1-n/4));
-     const rise=smoothStep(clamp((y-1.368)/.049,0,1));
-     const turn=(n/4)**3;
-     return [x,y+rise*.009*(1-n/4),base[2]-(.040+.023*turn)*rise];
+     const open=smoothStep(clamp((y-1.327)/.070,0,1));
+     const x=side*n*(.011+.0028*smoothStep(clamp((y-1.372)/.031,0,1)))*open;
+     const base=at(Math.min(y,1.379),x,.018+.003*(1-n/4));
+     const rise=smoothStep(clamp((y-1.379)/.043,0,1));
+     const turn=(n/4)**2;
+     const muscle=boothThroat(x,y,.045);
+     return [x,y+rise*.009*(1-n/4),base[2]+open*(muscle-.002*turn)-(.049+.023*turn)*rise];
    };
    for(let i=0;i<72;i++){
      const a=1.018+i*.005,b=a+.005;
@@ -518,8 +551,18 @@ function boothZip(m,breast,quad,tube){
        quad(m,facing(a,j),facing(a,j+1),facing(b,j+1),facing(b,j),'#151824',-5,inside);
        // The edge of the undershirt curves down to the hollow at
        // the throat. Carry a narrower skin patch up beneath the chin.
-       if(a>=1.308){
-         const panel=h=>quad(m,neck(h,j),neck(h,j+1),neck(h+.005,j+1),neck(h+.005,j),'#8f5941',-14,inside);
+       if(a>=1.328){
+         const panel=h=>{
+           for(let k=0;k<4;k++){
+             const u=j+k/4;
+             quad(m,neck(h,u),neck(h,u+.25),neck(h+.005,u+.25),neck(h+.005,u),'#8f5941',-14,inside);
+           }
+           if(j===3&&h<1.398){
+             // Fold the edge of the lining up to the neckline.
+             const edge=y=>V.add(neck(y,4),[side*.001,0,.0006]);
+             tube(m,edge(h),edge(h+.005),.002,.002,'#201f26',8,-5);
+           }
+         };
          panel(a);
          if(i===71)for(let k=0;k<8;k++)panel(b+k*.005);
        }

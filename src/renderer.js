@@ -331,12 +331,20 @@ class SpaceRenderer{
   const hazeColour=index=>'vec3('+orbitalHazeColours[index].map(channel=>channel.toFixed(2)).join(',')+')';
   this.geo=program(commonGL+`
   attribute vec3 aP,aN,aC,aSpeech,aSpeechN,aPanel; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; varying vec3 portraitUV; uniform float portraitFit; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation,cuffPlane,cuffEdge;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
+  uniform vec2 hullFinish;uniform vec3 jawLine[3];uniform vec4 fault,grain,jointRotation,cuffPlane,cuffEdge;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    portraitUV=vec3(0.);
    if(portraitFit>2.5&&aE== -14.){
-    portraitUV=vec3(aPanel.xy,-1.);
+    // boothJawLight in crew-tailoring.js, evaluated before interpolation.
+    float d2=1.;
+    for(int i=0;i<2;i++){
+     vec3 u=(aP-jawLine[i])*vec3(1.,1.,.68);
+     vec3 v=(jawLine[i+1]-jawLine[i])*vec3(1.,1.,.68);
+     vec3 diff=u-v*clamp(dot(u,v)/max(.000001,dot(v,v)),0.,1.);
+     d2=min(d2,dot(diff,diff));
+    }
+    portraitUV=vec3(aPanel.xy,-(.60+.40*smoothstep(.006,.052,sqrt(d2))));
    }else if(portraitFit>2.5){
     // Small swatches from the actual leather, patrol canvas and ceramic.
     // Each wraps the local sleeve at a constant physical weave density.
@@ -362,6 +370,9 @@ class SpaceRenderer{
      vec3 facing=rook?vec3(.85,.21,.47):vec3(-.64,.25,.72);
      weight=smoothstep(.09,.52,dot(aN,facing))*smoothstep(.002,.035,aP.y);
      px+=rook?vec2(-2.,1.):vec2(-6.,-2.);
+     // The dark cloth immediately below Kade's chin must not follow
+     // the jaw when she looks up from the wristband.
+     if(!rook)px.y-=.77*max(0.,px.y-427.)*(1.-smoothstep(1210.,1250.,px.x));
      // Keep the reference eyes and teeth out of the actor's skin.
      vec2 nearEye=rook?vec2(551.,291.):vec2(1255.,336.);
      vec2 farEye=rook?vec2(605.,280.):vec2(1176.,316.);
@@ -1037,7 +1048,7 @@ class SpaceRenderer{
       float grain=caseGrain(loc.xy*1100.)-.5;
       float shadow=smoothstep(1.205,1.283,loc.y)*(1.-smoothstep(1.309,1.39,loc.y));
       vec3 throat=mix(vec3(.32,.164,.108),texture2D(relief,portraitUV.xy).rgb,hasRelief);
-      float jawShade=1.-.27*smoothstep(1.364,1.410,loc.y);
+      float jawShade=-portraitUV.z;
       shade=throat*(.82+.34*shadow+.19*grain+.22*max(0.,dot(nn,key)))*jawShade;
      }
      if(portraitUV.z>5.5){
@@ -2774,7 +2785,7 @@ class SpaceRenderer{
   const lights=material?.lights||(mode===3&&this.bankLight)||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
   if(!gl&&mode===37)mode=5;
   const bellSkips=material?.bellSkips;
-  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance,cuffPlane:material?.cuffPlane,cuffEdge:material?.cuffEdge,signal:material?.signal});return}
+  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance,cuffPlane:material?.cuffPlane,cuffEdge:material?.cuffEdge,jawLine:material?.jawLine,signal:material?.signal});return}
   const p=this.geo;
   if(bellSkips||this.hadSkips){
    gl.uniform4fv(this.loc(p,'bellSkips'),bellSkips||[0,0,0,0]);this.hadSkips=!!bellSkips;
@@ -2810,6 +2821,7 @@ class SpaceRenderer{
   if(rotation||this.flexedJoint){
    gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
   }
+  if(material?.jawLine)gl.uniform3fv(this.loc(p,'jawLine[0]'),material.jawLine);
   if(material?.cuffPlane||this.cuffContact){
    gl.uniform4fv(this.loc(p,'cuffPlane'),material?.cuffPlane||[0,0,0,0]);
    if(material?.cuffPlane)gl.uniform4fv(this.loc(p,'cuffEdge'),material.cuffEdge);

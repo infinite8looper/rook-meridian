@@ -222,7 +222,6 @@ function arrivalActor(actor,t){
  const shirtStretch=1+shoulderRise/(armhole-belt);
  const shirtOrigin=V.add(origin,V.mul(body[1],belt*(1-shirtStretch)));
  const wearer=actor.boothPortrait?role:'';
- r.mesh('arrival uniform '+role+(wearer?' bar':''),()=>tailored?Landmarks.hearthCoat(role,!!wearer):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(shirtOrigin),fit?[scale*chest,scale*shirtStretch,scale*fit.depth]:scale,worldAxes(body),24,color,clothes);
  const eye=world(V.add(neck,[0,.143,.07]));
  const torsoYaw=weight*.035+(actor.chestTurn||0),neckLimit=actor.neckLimit??1.08;
  function sight(target,limit=neckLimit){
@@ -257,6 +256,19 @@ function arrivalActor(actor,t){
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
  const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker||role==='bartender'?.003:.018)):neck;
  const portraitScale=actor.boothPortrait?(role==='rook'?1.076:1.092):fit?.head??(role==='daughter'?1.16:1);
+ // The throat is tucked into the shirt. Carry the articulated chin
+ // and both jaw corners into that frame before drawing either mesh.
+ const shirtSize=fit?[chest,shirtStretch,fit.depth]:null;
+ let shirt=24;
+ if(wearer){
+   const jaw=actor.performance?.jaw??actor.jaw??0;
+   const jawLine=boothJawLine(role,jaw).flatMap(point=>{
+     const v=V.sub(mountToWorld(point,headOrigin,head,portraitScale),shirtOrigin);
+     return body.map((axis,k)=>V.dot(v,axis)/shirtSize[k]);
+   });
+   shirt={mode:24,jawLine};
+ }
+ r.mesh('arrival uniform '+role+(wearer?' bar':''),()=>tailored?Landmarks.hearthCoat(role,!!wearer):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(shirtOrigin),fit?V.mul(shirtSize,scale):scale,worldAxes(body),shirt,color,clothes);
  if(actor.watchBand&&eyes){
    // Resolve the gaze in the rolled skull frame. Merely subtracting
    // pitch angles leaves her looking above the wrist on a tilted head.

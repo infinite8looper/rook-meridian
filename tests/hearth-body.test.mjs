@@ -87,6 +87,43 @@ test('the GPU upload keeps skin detail separate from the six moving grip channel
  })()`));
 });
 
+test('the throat shadow tracks both chins as the pilots settle and turn',()=>{
+ const {run}=game({startFree:false});
+ const {error,motion}=run(`(()=>{
+ const error={rook:0,kade:0},motion={rook:[],kade:[]};
+ for(const t of [0,1.8,2.46,3.15,4,6.5,9]){
+   const actors=hearthBarParty('booth',t,'','',0,t).cast;
+   for(const a of actors.filter(a=>a.boothPortrait)){
+     let coat;
+     renderer.mesh=(key,build,pos,scale,basis,material)=>{
+       if(key.startsWith('arrival uniform '))coat={pos,scale,basis,line:material.jawLine};
+       if(!key.startsWith('arrival head '))return;
+       const skin=new DeckJointSkin(build());
+       const {p}=skin.pose(material.neck,1,material.performance);
+       // Compare shadow anchors with the corresponding mesh vertices,
+       // including head roll, counter-rotation and the jaw pose.
+       const {line}=coat;
+       for(const [id,start] of [[1169,3],[3317,6]]){
+         const i=3*hearthHeadFaces.indexOf(id);
+         const face=mountToWorld(p.slice(i,i+3),pos,basis,scale);
+         const mark=mountToWorld(line.slice(start,start+3).map((x,i)=>x*coat.scale[i]),coat.pos,coat.basis,1);
+         error[a.role]=Math.max(error[a.role],dist(face,mark));
+       }
+       motion[a.role].push(boothJawLight(line,0,1.363,.082));
+     };
+     arrivalActor(a,t);
+   }
+ }
+ return {error,motion};
+ })()`);
+ for(const role of ['rook','kade']){
+   assert.ok(error[role]<.002,JSON.stringify(error));
+   const light=motion[role];
+   assert.ok(Math.max(...light)-Math.min(...light)>.05,JSON.stringify(light));
+   assert.ok(light.every(x=>x>=.60&&x<=1));
+ }
+});
+
 test('Kade’s shoulder plates clear the upper harness as she leans over the table',()=>{
  const {run}=game({startFree:false});
  const frames=run(`(()=>{
