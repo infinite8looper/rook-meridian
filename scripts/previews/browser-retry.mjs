@@ -1,3 +1,9 @@
+// Setup can include a full flight, geometry uploads and two complete draws.
+// On hosted software WebGL it can cost more than a single video frame.
+export function captureDeadline(scene,take,stage){
+ return take||scene?.nativePixels||scene?.motion||stage?.startsWith('prepare ')?300000:90000;
+}
+
 export class CaptureCommandTimeout extends Error{
  constructor(scene,method){super('Timeout '+scene+' '+method)}
 }

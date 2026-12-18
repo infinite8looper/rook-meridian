@@ -40,7 +40,10 @@ async function cockpitPreview({ship:hull='Waylark',panel}){
  }else if(panel==='courier-dock'){
   const port=laneRoutePort('Newark Station');focusId=port.id;frame();
   const key=ui.deck.courierLevers.keys[1];key.click();
-  for(let i=0;i<12;i++){updateFlight(1/60);frame()}
+  // Travel is driven by elapsed simulation time. Advance every tick,
+  // then draw the settled latch once for this still.
+  for(let i=0;i<12;i++)updateFlight(1/60);
+  frame();
   if(currentManeuver()!=='dock'||flight.auto!==port.id||key.travel<.99||key.getAttribute('aria-pressed')!=='true')
    throw Error('Dock command did not reach the courier latch');
  }else if(panel==='center'){

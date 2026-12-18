@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {game} from '../scripts/game-vm.mjs';
 import {scenes} from '../scripts/previews/scenes.mjs';
-import {CaptureCommandTimeout,captureStill} from '../scripts/previews/browser-retry.mjs';
+import {CaptureCommandTimeout,captureDeadline,captureStill} from '../scripts/previews/browser-retry.mjs';
 
 test('Hearth stills reach the booth through the real choices before drawing the final camera',()=>{
  for(const name of ['hearth-window-table','hearth-bar-ward-window']){
@@ -101,6 +101,17 @@ test('the Lantern stills advance the press and desk controls before drawing thei
   if(name==='lantern-press-gauge')assert.ok(run('p.mission.seatPress.travel>.63&&p.mission.seatPress.inside'));
   else assert.equal(run('p.mission.seatPress.deskApproach'),1);
  }
+});
+
+test('software WebGL gets time for full preview setup while ordinary still commands stay bounded',()=>{
+ for(const name of ['tobin-tool-tin','arch-rendezvous','waylark-maneuver-switches']){
+  const scene=scenes[name];
+  assert.equal(captureDeadline(scene,null,'prepare '+scene.kind),300000);
+ }
+ assert.equal(captureDeadline(scenes['tobin-tool-tin']),300000);
+ assert.equal(captureDeadline(scenes['arch-rendezvous']),90000);
+ assert.equal(captureDeadline({nativePixels:true}),300000);
+ assert.equal(captureDeadline(undefined,'crossing'),300000);
 });
 
 test('a stalled still gets one new browser while failed content checks and external browsers keep their error',async()=>{
