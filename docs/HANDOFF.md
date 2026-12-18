@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook face and four pin corrections
+
+**New neutral study** · [Face](http://127.0.0.1:8962/#rook/face-1/sheet) · [Elbow](http://127.0.0.1:8962/#rook/rear-2/sheet) · [Forearm](http://127.0.0.1:8962/#rook/body-3/sheet) · [Boots](http://127.0.0.1:8962/#rook/body-1/sheet). Run node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-3c1c36ac3c" 8962 to reopen study 28b029f14679829d. The four feedback pins remain on the older study at 8961. Always verify render hashes and never copy their judgments to new images. Jeremy wants more symmetry in the facial structure. The 229 tested outer face pairs are now laterally balanced. Keep the scar and hair asymmetric.
+
+**Development df90d749** · --balance-fit, measured against facing-fit.json. Read REFERENCE-FITTING.md at the end for the process and remaining issues. All 14 native images and manifest matched between the prototype and clean source capture. Verified build, 94 checks, extra rerun of studio-volume, served shape/outline counts and hashes and isolation of prior pins. Silhouettes 94.62–96.86%, pooled 95.74%. Seven improved, seven regressed. Exact RGBA 15,706 / 4,717,920 with 1,529 / 1,955,735 exact on shared foreground. No angle meets 99.5%.
+
+**Next** · Keep the same neutral Rook, locked cameras and approved references. Revisit ear visibility and the cheek/temple hair boundary after balancing, enlarge the near-empty upper nape region where face-4 has vertical streaks, improve the crown and soften broken curl edges. Look at the front outline and side profile of the boot sole together. Reconsider the rolled sleeve texture and seam. Shape is the priority and each view needs at least 99.5% for Jeremy to judge. Keep exact pixel results separate. Do not advance to poses, other characters or room rollout before visual approval.
+
 ## December 18 · Neutral Rook collar fit
 
 **Current study** · [Pin Rook](http://127.0.0.1:8961/#rook/body-1/sheet) · [Rear 1](http://127.0.0.1:8961/inspect.html?mode=outline#rear-1) · [Front portrait](http://127.0.0.1:8961/inspect.html#face-1). To reopen, run node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-5bd058ad53" 8961. Study ffb4713a6244fbc2 has its own pin file. Never apply pins from a prior render to revised work.
