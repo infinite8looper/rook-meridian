@@ -803,7 +803,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='escortRun'&&!off)[text,hint]=boardEscortOrders();
  const freight=!off&&p.mission?.recovery&&recoveryGuide();
  if(freight){text=freight.title;hint=freight.hint}
- if(st?.kind==='boardStrike'&&!off)[text,hint]=strikeOrders();
+ const strike=!off&&p.mission?.strike&&strikeGuide();
+ if(strike){text=strike.title;hint=strike.hint}
  if(borderJob()&&(!off||st.borderReceipt))[text,hint]=borderOrders();
  const custody=arrestJob()&&custodyGuide();
  if(custody){text=custody.title;hint=custody.hint}
@@ -851,6 +852,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (shift&&text===shift.title&&shift.control)||
   (spireOrders&&text===spireOrders[0]&&hint===spireOrders[1]&&spireOrders[2])||
   (wagerLeg&&text===wagerLeg.title&&wagerLeg)||
+  (strike&&text===strike.title&&hint===strike.hint&&strike.control)||
   (freight&&text===freight.title&&freight.control)||
   (bidGuide&&text===bidGuide.title&&bidGuide.control)||
   warrant?.control||

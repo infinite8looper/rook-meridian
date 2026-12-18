@@ -45,6 +45,10 @@ function chartHelmEntity(ref){
 function directChartOrder(goal,order){
  if(!goal)return false;
  if(goal.waypointKey!=null||goal.chalkCamera||goal.clockField||goal.ivoryCamera||bellApproachFix(goal))return order==='goto'||order==='use';
+ if(step()?.kind==='boardStrike'&&p.mission.system===p.system&&!goal.dead&&!transit&&!flight.sequence){
+  if(order==='formation'&&goal.strikeRole==='support')return true;
+  if(order==='goto'&&(goal.strikeBearing||goal.strikeRole))return true;
+ }
  if(p.mission||transit||flight.sequence||flight.portRequest||goal.dead||goal.docked||goal.mission)return false;
  // Surveyed passages keep their approach and door timing in savedHoleDoorStates.
  if(goal.kind==='hole'||goal.kind==='gate'){
