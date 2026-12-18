@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Neutral Rook cuffs and boots
+
+**Current review** · [Pin Rook](http://127.0.0.1:8960/#rook/body-1/sheet) · [Rear shape errors](http://127.0.0.1:8960/inspect.html?mode=outline#rear-2) · [Profile](http://127.0.0.1:8960/inspect.html#body-5). Reopen with node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-ff9a2b0ab9" 8960. Preserve the earlier reviews. Pins belong to their exact renders. Only the artwork was approved. Continue with neutral Rook alone until the 99.5% minimum for each angle and user review. Shape is the priority. Measure actual RGBA separately. Posing, other cast, scenes and production rollout follow later.
+
+**Development 424c1bd8** · --hem-fit vs --hand-fit. Fixed disappearing calf folds in the study, built turned hems and boot details attached to the instep. REFERENCE-FITTING.md has the repeatable capture and measure-neutral.mjs commands. Six standing outlines improved, two lost under 0.025 percentage points, six portraits identical. 95.29% pooled silhouette (93.93–97.18%), exact RGBA 15,638 / 4,717,920, shared subject 1,482 / 1,952,673. No view passes. Verified build, 86 focused checks plus two measurement tests, native renders, HTTP hashes and DOM harness overlays. Cleaned the two large temporary actor caches. Review folders are separate.
+
+**Next** · Address upper body shape. Examine the 1.36–1.48 m collar and shoulder band against the six portrait masks. Front and back standing shoulders need more height at the sides. The portrait collar is too wide, especially face-6. Rebuild the collar leaves and shirt facing separately and compare internal landmarks. Keep one physical garment seen by every camera. Check the crown, nape, conspicuous rear shoulder joins, hand height and far boot profile. Keep the approved PNGs fixed. Earlier entries retain the broader backlog.
+
 ## December 18 · Neutral Rook hand fit
 
 **Neutral Rook is still the priority.** [Pin the new stills](http://127.0.0.1:8959/#rook/body-1/sheet) · [Compare the weakest outline](http://127.0.0.1:8959/inspect.html?mode=outline#rear-2) · [Review the front](http://127.0.0.1:8959/inspect.html#body-1). Only the reference sheets were approved. Require at least 99.5% per angle, shape first and literal native pixels too, then user judgment. No posing or rollout. Pins belong solely to the renders reviewed. Reopen locally with node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-27315a1c3c" 8959.
