@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 17 · Guns in the Lotus veil
+
+**Continue the campaign** with `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-fixed1023938.json`. All 38 saves byte checked. Full hold at Azure Coast, hull and projector repaired for 128 cr. Need 4,647 cr net worth to rank 14. Check trade bids, follow up on Kade's drawing at Slate Landing in Hoshin and finish the interval with paid work. Restock before combat. Keep Hearth awaiting visual review.
+
+**Review** [Perimeter guns](http://127.0.0.1:8942/carrier-873/review-starts.html?start=guns) · [Transfer collar](http://127.0.0.1:8942/carrier-873/review-starts.html?start=transfer) · [Salvage](http://127.0.0.1:8942/carrier-873/review-starts.html?start=sweep). Firefox on carrier-872 showed all four markers after Scan (O) and a lock on Upper carriage 1. At 750 m passive range in mist the pilot needs the active scan for earlier identification. The final build adds Orders → Scan turrets within 2 km and opens the schematic. 178 tests passed, including checking a beam and a projectile against a moving gun and persistence of its loss.
+
+**Flight checks** c793fdfc gives level 12+ perimeter platforms 1.6 to 1.9 km reach. On the same level 14 approach, flying straight left 27 shield and triggered two batteries. Strafing left 80 and spared both. Tin Roof’s first three, three reserves and two late fighters cost a wingmate, all remaining missiles, ten batteries and three nanobots. The pilot earned 7,200 cr, filled the hold via B, recovered the Bonepicker separately and docked via the chart. See rook-aftertin1019938.json for the reload with three reserves still active. VM dialogue events alone do not verify sound. GitHub run 50216754928 started after cancelling the superseded run which had failed a required gallery job. Verify Pages separately.
+
 ## December 17 · The return to Azure Coast
 
 **Continue** from `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-reward1011938.json`. Net worth 108,963 cr, gap 13,184 to rank 14. The prisoner transfer paid 7,600 after returning through an ambush and signing CT-45728 at Dispatch. The independent platform strike paid 8,200 after reloading at payment confirmation. The pilot fired two missiles. All 24 saves are byte checked. The platform fell in just seven seconds with no player shield loss. Use rook-turrets1010938.json to check actual incoming fire and the misleading “Clear the marked flight” label before balancing. Check if the empty shooting lane allows sitting beyond turret range. Try other work and continue the story without adjusting credits.
