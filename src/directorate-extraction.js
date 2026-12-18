@@ -628,6 +628,16 @@ function kesselAnchor(){
  }
  return s.origin;
 }
+// A short-range shield breaker flies with a lance ship. The other two
+// forward mounts and turret still draw from each system's local supply.
+// Version this per encounter so continuing a fight cannot change a scan
+// or put a different weapon on a half-destroyed mount.
+function directoratePair(slot){
+ const index=name=>U.guns.findIndex(g=>g.registry===name);
+ const ion=index('Ionshear 4'),lance=index('Violet Lance 4');
+ const gunLoadout=slot%2?[lance,ion,index('Longwatch Lance')]:[ion,ion,lance];
+ return {gunIndex:gunLoadout[0],gunLoadout};
+}
 function kesselActor(role,name,model,pos,hull,options={}){
  if(p.mission.kesselLost?.includes(role))return;
  return expeditionActor(role,name,model,pos,hull,!!options.foe,{faction:options.foe?'Rheinland Military':'The Order',health:p.mission.expeditionHull?.[role]??hull,...options});
