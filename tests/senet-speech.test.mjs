@@ -29,6 +29,39 @@ test('Both speakers use the installed takes for every booth line and both choice
  assert.ok(run('boothSample(5,5)[0].jaw===0&&boothSample(5,-.5)[0].spread===0'));
 });
 
+test('Hearth vowels clear the fitted lip seal and return to a full closure',()=>{
+ const {run}=game();
+ const data=run(`(()=>{
+  const open=[1,2].map((index,k)=>{
+    const t=k===0?2.52:1.72;
+    const party=hearthBarParty('booth',4+t,...hearthMeetings.bar[index],t,4+t);
+    return party.cast.find(a=>a.role===(k===0?'rook':'kade')).performance.jaw;
+  });
+  const limits=Object.values(hearthBoothPhones).map(take=>{
+    let peak=0,last=0;
+    for(let i=0;i<=take.seconds*60;i++){
+      const {jaw}=boothArticulation(take,i/60,1);
+      if(!(jaw>=0&&jaw<=1))throw Error('jaw outside fitted shape');
+      // A short glide after an M used to jump by a third of the
+      // fitted range in one frame under a sustained envelope.
+      if(Math.abs(last-jaw)>.265)throw Error('abrupt jaw change at frame '+i);
+      last=jaw;
+      peak=Math.max(peak,jaw);
+    }
+    return peak;
+  });
+  for(const consonant of ['M','B','P']){
+    const take={seconds:1,phones:[[0,'AA'],[40,consonant],[55,'AE']]};
+    const pose=boothArticulation(take,.46,1);
+    if(pose.jaw!==0||pose.press<.65)throw Error(consonant+' lost seal');
+  }
+  return {open,limits};
+ })()`);
+ assert.equal(data.limits.length,10);
+ assert.ok(data.limits.every(peak=>peak>.35));
+ assert.ok(data.open.every(value=>value>.58&&value<.90),JSON.stringify(data.open));
+});
+
 test('aligned Senet consonants, vowels and pauses belong to the installed recording',()=>{
  const {run}=game();
  const [clip,hash,seconds]=run('[senetDoorRecording,senetDoorClipHash,senetDoorSeconds]');

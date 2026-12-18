@@ -526,7 +526,8 @@ class DeckRaster {
        else if(e[k]===-7){
         // Limit the bounce to the visible front of the dental arch.
         const reach=smoothStep(clamp((z-.086)/.025,0,1));
-        q[5]=(.42+.39*reach)*(.67+.33*Math.abs(nz));
+        q[5]=(.40+.44*reach)*(.78+.22*Math.abs(nz));
+        q[8]*=.16*reach;
        }else q[5]+=.30*camera.boothLight;
      }
     }

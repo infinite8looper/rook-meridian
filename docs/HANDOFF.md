@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth speech review
+
+**Current review** · People first. [Review 919 on this Mac](http://127.0.0.1:8942/carrier-919/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s. Return to the game, choose a Performance and select Play voice. Rebuild from expansion/beams-and-discoveries using docs/SCENE-DETAIL.md. Keep the pilot on this branch until Jeremy has reviewed both leads in motion.
+
+**Speech** · The ten existing alignments now drive larger open vowels. Separate jaw and lip release on M, B and P. Sample the changing shape of a diphthong over its duration. In Rook’s “Somebody” take the largest per-frame movement at 60 Hz and a fixed full envelope dropped from 0.32 to 0.14 of the jaw range. Look at 2.06–2.30 s. The software renderer now limits light reaching the teeth.
+
+**Checks and next work** · 225 targeted tests, static build and two temporary pilots. Verified the served bundle, painting and all ten audio files over HTTP. Inspected individual poses with the actual software mesh renderer. Browser host unavailable for final WebGL review or playback. Check those next. Look at Rook’s smile, Kade’s eyeline and jaw, the shoulders and hands at normal speed beside the painting. Continue the character study before any work on props or other rooms.
+
 ## December 18 · Hearth clothing and software portraits
 
 **People first** · Match Rook and Kade to assets/art/hearth-bar.webp. Keep this single pilot scene on expansion/beams-and-discoveries for Jeremy to judge before spreading the approach. [Review 917](http://127.0.0.1:8942/carrier-917/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s. Compare both faces first, then Rook’s jacket, Kade’s harness and their hands. Return to the game to choose a recorded performance and vary the camera angle. Rebuild instructions and checks are in docs/SCENE-DETAIL.md.

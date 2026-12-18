@@ -58,22 +58,37 @@ function senetDoorPerformance(time,take){
 // the same expression. Keep short lip closures legible between open vowels.
 function boothArticulation({phones,seconds},time,energy){
  const shape=[0,0,0,0,0,0];
- let closure=0;
+ let closure=0,jawSeal=0;
  const ramp=t=>smoothStep(clamp(t,0,1));
  const weight=(at,radius)=>ramp(.5+(at-time-.016)/(2*radius));
  for(let i=0;i<phones.length;i++){
   const [start,phone]=phones[i],a=start*.01,b=(phones[i+1]?.[0]??seconds*100)*.01;
   if(b<time-.09||phone==='SIL')continue;
   if(a>time+.12)break;
-  const target=senetPhoneShape(i,time,phones,seconds);
-  const lips=weight(b,.068)-weight(a,.068),jaw=weight(b,.10)-weight(a,.10);
-  shape[0]+=jaw*target[0];
-  for(let k=1;k<shape.length;k++)shape[k]+=lips*target[k];
-  if(target[3]>.5)closure=Math.max(closure,ramp((time-a+.075)/.075)*ramp((b-time+.044)/.063));
+  const lips=weight(b,.068)-weight(a,.068);
+  // The booth actors have a tighter resting lip seal. Give the open
+  // vowel portion of each phone more hinge travel before blending.
+  // Consonants, rounded glides and complete lip closures keep their timing.
+  // A glide changes shape inside a single phone. Sample along it
+  // rather than applying the current pose to its entire duration.
+  const steps=senetDiphthongEnd[phone]?6:1;
+  for(let j=0;j<steps;j++){
+   const start=a+j*(b-a)/steps,end=a+(j+1)*(b-a)/steps;
+   const target=senetPhoneShape(i,(start+end)*.5,phones,seconds);
+   const opening=target[0],vowel=ramp((opening-.30)/.26);
+   shape[0]+=(weight(end,.10)-weight(start,.10))*(opening+.255*vowel);
+   const lipWeight=steps===1?lips:weight(end,.068)-weight(start,.068);
+   for(let k=1;k<shape.length;k++)shape[k]+=lipWeight*target[k];
+  }
+  if(senetPhoneFamily[phone]==='MBP'){
+   const shut=ramp((time-a+.075)/.075);
+   closure=Math.max(closure,shut*ramp((b-time+.044)/.063));
+   jawSeal=Math.max(jawSeal,shut*ramp((b-time+.078)/.101));
+  }
  }
  const [jaw,round,spread,press,bite,tongue]=shape;
  const fade=ramp(time/.065)*ramp((seconds-time)/.085),part=fade*(1-closure);
- return {jaw:jaw*(.65+.35*energy)*part,round:round*part,spread:spread*part,
+ return {jaw:jaw*(.65+.35*energy)*fade*(1-jawSeal),round:round*part,spread:spread*part,
    press:Math.max(press,.70*closure)*fade,bite:bite*part,tongue:tongue*part};
 }
 
