@@ -13,11 +13,12 @@ import {game} from './seed-chapter.mjs';
 import {writeFittingPage} from './hearth-neutral-page.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 import {fitNeutralRook} from './rook-neutral-shape.mjs';
+import {trouserPockets} from './rook-pockets.mjs';
 import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -29,7 +30,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const refined=variant==='--refine-control'||variant==='--refine-fit';
+const twoPass=variant==='--refine-fit'||variant==='--tailor-fit';
+const refined=variant==='--refine-control'||twoPass;
 const volume=refined||variant==='--volume-fit'||variant==='--volume-control';
 const source=fileURLToPath(new URL('../../docs/art-reference/hearth/rook-01/',import.meta.url));
 const original=volume&&referenceSet(source);
@@ -154,9 +156,10 @@ for(const role of roles){
      if(fitted){
        const setup=JSON.parse(readFileSync(join(source,'reference.json'))).camera;
        // The control renders the previous fit with only the new framing.
-       fitCameras(setup,variant==='--refine-fit');
+       fitCameras(setup,twoPass);
        applyVolume(draws,solveFit(draws,original,setup,source));
-       if(variant==='--refine-fit')applyVolume(draws,solveFit(draws,original,setup,source,{volume:fine}),fine);
+       if(twoPass)applyVolume(draws,solveFit(draws,original,setup,source,{volume:fine}),fine);
+       if(variant==='--tailor-fit')trouserPockets(draws.find(d=>d.key.includes('trouser seat')));
      }
    }
  }

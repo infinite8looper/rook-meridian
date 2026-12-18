@@ -114,3 +114,36 @@ test('both grid scales cover the actor and have independent strides and limits',
  assert.throws(()=>fine.readGrid([[103,8,0,0]]),/stretch/);
  assert.doesNotThrow(()=>coarse.readGrid([[103,8,0,0]]));
 });
+
+test('the rear pockets follow a sloping seat with turned edges on both sides',async()=>{
+ const {trouserPockets}=await import('../scripts/play/rook-pockets.mjs');
+ // Two rear panel triangles. A constant shift in the backing surface
+ // must also shift every pocket corner in depth.
+ function panel(shift){
+  const m={p:[],n:[],uv:[],c:[],e:[],panelUV:[]};
+  for(const [x,y] of [[-180,790],[-180,970],[180,970],[-180,790],[180,970],[180,790]]){
+   m.p.push(x/1000,y/1000,(-144+.06*x+shift)/1000);
+   m.n.push(.06,0,-1);m.uv.push(.2,.1);m.c.push(.3,.4,.5);
+   m.panelUV.push(.2,.1,.8);m.e.push(-1);
+  }
+  const d={key:'trouser seat',scale:[1,1,1],pos:[0,0,0],basis:[[1,0,0],[0,1,0],[0,0,1]],obj:{m}};
+  trouserPockets(d);
+  assert.equal(m.e.length,6);
+  return d.obj.m;
+ }
+ const a=panel(0),b=panel(2);
+ assert.equal(a.e.length*3,a.p.length);
+ assert.equal(a.uv.length,a.e.length*2);
+ for(const k of ['n','c','panelUV'])assert.equal(a[k].length,a.p.length);
+ const sides=[0,0],backs=[0,0];
+ for(let i=18;i<a.p.length;i+=3){
+  const x=a.p[i],z=a.p[i+2],side=+(x>0);
+  assert.ok(Math.abs(x)>.03&&Math.abs(x)<.16);
+  assert.ok(Math.abs(b.p[i+2]-z-.002)<1e-8);
+  assert.ok(Math.abs(Math.hypot(a.n[i],a.n[i+1],a.n[i+2])-1)<1e-7);
+  if(z<-.144+.06*x)sides[side]++;
+  else backs[side]++;
+ }
+ assert.ok(sides[0]>0&&sides[0]===sides[1]);
+ assert.ok(backs[0]>0&&backs[0]===backs[1]);
+});

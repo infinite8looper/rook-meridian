@@ -206,3 +206,13 @@ New captures retain the average alpha from four raster samples before compositin
 | Exact RGBA pixels | 15,256 | 15,312 |
 
 The per-view coverage scores in [refined-fit.json](art-reference/hearth/rook-01/refined-fit.json) improved in all 14 comparisons. Read `controlCoverage` and `coverage` for the current method. The `aligned` and `after` fields preserve the paper estimates. The revised range is 93.23% to 96.51%. The 99.5% per-angle target remains unmet.
+
+## Rook · Seat and trouser cut
+
+[Compare the back](http://127.0.0.1:8955/inspect.html#body-4) · [Inspect the weaker rear angle](http://127.0.0.1:8955/inspect.html?mode=outline#rear-2) · [Pin a render](http://127.0.0.1:8955/#rook/rear-2/sheet) · [Counts and fingerprints](art-reference/hearth/rook-01/tailored-fit.json)
+
+Use `--tailor-fit` in place of `--refine-fit` in the capture command above. Keep a separate `--refine-fit` capture for comparison. All 14 cameras remain the same. The new private review folder ends in `Reviews/rook-65769af971`.
+
+The old pocket followed the same angular columns from the waistband to the thigh, which distorted the opening as two legs merged into the seat. The new panels follow a measured cut. Cast each sample onto the final garment, then form the edge, return and seams in 3D. Ease the cloth over the seat and trim the diagonal thigh and calf contours. Check the two sides individually because the leg folds differ.
+
+Both rear obliques improved from 93.71% and 93.23% to 93.79% and 93.31%. The left-facing body profile gained 0.008 percentage points. The five other standing outlines lost less than 0.05 points each. The straight back view has straighter pockets and lower mean RGB error across the waist and seat, from 9.78 to 8.85 for native rows 311 through 389. All six portrait PNGs stayed byte-identical. Overall coverage overlap is 94.68%, mean RGB error 11.09 and exact RGBA 15,300 of 4,717,920, down 12 exact pixels. No angle reaches 99.5%. Treat this as a fitting candidate.
