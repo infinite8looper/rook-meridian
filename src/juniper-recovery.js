@@ -103,11 +103,15 @@ function applyKesselHit(e,b){
  if(r.strikes[role]===3){e.fuseAt=r.clock;(r.fuses??={})[role]=r.clock;effect3D('detonation',e.pos,20);return true}
  return false;
 }
+function visibleColonyFoe(e){
+ return e?.colonyWatch!=null&&!e.dead&&e.cloak<.15&&e.fuseAt==null;
+}
 function colonyObjective(s){
  if(s.phase==='homeward'||s.phase==='berth')return laneRoutePort('Toledo');
- const current=obj();
- if(current?.colonyWatch!=null&&!current.dead&&current.cloak<.15&&current.fuseAt==null)return current;
- return nearest(colonyFoes().filter(e=>e.cloak<.15&&e.fuseAt==null),flight.pos)||expeditionShip('kade');
+ const lock=target(),current=obj();
+ if(visibleColonyFoe(lock))return lock;
+ if(visibleColonyFoe(current))return current;
+ return nearest(colonyFoes().filter(visibleColonyFoe))||expeditionShip('kade');
 }
 const colonyCallSeconds={
  crossing:6.56,jam:7.92,sight:4.08,kessel:8.16,baronWing:5.92,

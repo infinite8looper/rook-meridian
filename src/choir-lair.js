@@ -529,11 +529,11 @@ function lairHelmControl(){
   if(port?s.phase!=='homeward'&&!landing:e.colonyWatch==null||e.cloak>=.15||e.fuseAt!=null)return;
   if(flight.auto===e.id&&(!landing||flight.autoMode==='dock'))return;
   if(target()!==e)return {label:'Select '+DisplayNames.text(e.name),action:action('KeyN',e.id)};
-  if(!port&&dist(e.pos,flight.pos)<=gun().range)return;
-  const label=landing?'Request landing':port?'Approach Juniper Beacon':'Pursue fighter';
+  if(!port&&!canTrackContact(e))return;
+  const label=landing?'Request landing':port?'Approach Juniper Beacon':e.capital?'Track gunboat':'Pursue fighter';
   return {label,action:action(landing?'F3':'F2',e.id)};
  }
- if(!r||r.lock||!inLairPocket())return;
+ if(!r||r.lock||!inLairPocket()||s.phase==='feeds'&&!e?.lairFeed)return;
  if(s.phase==='approach'&&r.contactAt!=null){
   // The survey bearing vanishes before Kade can mark the live generators.
   const threat=nearestCombatTarget();
@@ -558,6 +558,12 @@ function lairOrders(){
   text.fight='Fight off the Choir at the recovery aperture.';
   text.relief='Help von Kessel clear the remaining fighters.';
   text.homeward='Use Go To for Juniper Beacon. Approach the landing ring.';
+  if(s.phase==='fight'||s.phase==='relief'){
+   const e=colonyObjective(s);
+   if(!visibleColonyFoe(e))return ['Stay with Kade.','Watch for ships breaking cloak.'];
+   const cue=target()!==e?'N to select':flight.auto!==e.id?'F2 to track':dist(flight.pos,e.pos)>gun().range?'Closing on target':'Aim and fire';
+   return [text[s.phase],DisplayNames.text(e.name)+' · '+cue];
+  }
  }
  text.keel='Cover the flight beneath the lair.';if(s.plasmaWatch?.dockOrder)text.open='Dock with the folding passage.';
  text.passage='Follow the passage to the cell chamber.';text.coreExit='Fly to the lower airlock with the cell.';
@@ -570,7 +576,12 @@ function lairOrders(){
   text.approach='Use Go To on the survey fix. Watch for fighters.';
   if(s.phase==='feeds'){
    const left=lairFoes('feed').length;
-   text.feeds=left?'Strafe and fire at the marked generator. '+left+' of 3 live.':'Generators down. Clear the rim.';
+   const feed=lairObjective();
+   if(!left||!feed?.lairFeed)return ['Generators down. Clear the rim.',countdown];
+   const gap=Math.ceil(dist(flight.pos,feed.pos)),integrity=Math.ceil(100*feed.health/feed.maxHealth);
+   const cue=target()!==feed?'N to select':gap>gun().range?(flight.auto===feed.id?'Closing · '+gap+' m':'F2 to approach'):
+    'Strafe and fire · '+integrity+'% hull';
+   return [left+' of 3 live · '+cue,countdown+' · '+DisplayNames.text(feed.name)];
   }
   if(s.phase==='core'){
    const cell=lairObjective();
