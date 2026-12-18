@@ -1,0 +1,90 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {Script} from 'node:vm';
+import {referenceSet,digest} from '../scripts/play/reference-set.mjs';
+import {pixelReport} from '../scripts/play/compare-reference.mjs';
+
+const scratch=t=>{
+ const path=mkdtempSync(join(tmpdir(),'rook-art-'));
+ t.after(()=>rmSync(path,{recursive:true,force:true}));
+ return path;
+};
+function review(directory,site){
+ execFileSync(process.execPath,['scripts/play/review-reference.mjs',directory,site],{stdio:'pipe'});
+ const html=readFileSync(join(site,'neutral.html'),'utf8');
+ new Script(html.split('<script>')[1].split('</script>')[0]);
+ return html;
+}
+
+test('Rook review preserves 14 native views and the original feedback namespace',t=>{
+ const dir='docs/art-reference/hearth/rook-01',site=scratch(t);
+ const {images}=referenceSet(dir);
+ assert.deepEqual(images.map(i=>i.cells.length),[6,6,2]);
+ assert.match(review(dir,site),/Elias Rook · Reference art/);
+ assert.equal(digest(readFileSync(join(site,'neutral.json'))).slice(0,16),'d31d9b2477d2f0f9');
+ for(const image of images)assert.deepEqual(readFileSync(join(site,'still-rook-sheet-'+image.name+'.png')),image.bytes);
+});
+
+test('a vehicle can use its own tab names, with protection against changed or clipped references',t=>{
+ const dir=scratch(t),site=scratch(t);
+ const bytes=readFileSync('docs/art-reference/hearth/rook-01/body.png');
+ const ref={role:'scout-3',title:'Scout',sheets:{keel:'Keel view'},hashes:{keel:digest(bytes)}};
+ const save=()=>writeFileSync(join(dir,'reference.json'),JSON.stringify(ref));
+ writeFileSync(join(dir,'keel.png'),bytes);
+ save();
+ assert.match(review(dir,site),/Keel view/);
+ ref.rects={keel:[[100,0,2172,724]]};
+ save();
+ assert.throws(()=>referenceSet(dir),/outside/);
+ delete ref.rects;
+ ref.hashes.keel='stale';
+ save();
+ assert.throws(()=>referenceSet(dir),/differs/);
+});
+
+test('pixel comparisons use native coordinates, including alpha and pixels at the edges',()=>{
+ const sheet=new Uint8Array(4*4*4),rect=[1,2,3,2],image=new Uint8Array(3*2*4);
+ sheet[0]=9;
+ sheet[63]=255;
+ image[23]=255;
+ assert.equal(pixelReport(sheet,4,rect,image).differentPixels,0);
+ image[0]=6;
+ image[23]=1;
+ assert.deepEqual(pixelReport(sheet,4,rect,image),{pixels:6,differentPixels:2,meanAbsoluteRGB:6/18,
+   meanAbsoluteAlpha:254/6,maxDelta:254,worstPixel:[2,1],bounds:[0,0,3,2]});
+ assert.throws(()=>pixelReport(sheet,4,rect,image.slice(1)),/size/);
+});
+
+test('comparison CLI requires every view and rejects a one-channel difference',t=>{
+ if(spawnSync('ffmpeg',['-version']).error)return t.skip('ffmpeg not installed');
+ const dir=scratch(t);
+ function png(name,values){
+   const bytes=execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',values.length/4+'x1',
+     '-i','pipe:0','-frames:v','1','-c:v','png','-f','image2pipe','pipe:1'],{input:Buffer.from(values)});
+   writeFileSync(join(dir,name+'.png'),bytes);
+   return digest(bytes);
+ }
+ const a=[1,2,3,255],b=[5,6,7,255];
+ const hash=png('bay',[...a,...b]);
+ writeFileSync(join(dir,'reference.json'),JSON.stringify({role:'bay',title:'Bay',sheets:{bay:'Bay doors'},
+   hashes:{bay:hash},rects:{bay:[[0,0,1,1],[1,0,1,1]]}}));
+ const run=(...args)=>spawnSync(process.execPath,['scripts/play/compare-reference.mjs',dir,dir,...args],{encoding:'utf8'});
+ png('bay-1',a);
+ assert.equal(run().status,2);
+ png('bay-2',[...b,...b]);
+ assert.match(run().stderr,/must measure/);
+ png('bay-2',b);
+ assert.equal(run().status,0);
+ png('bay-2',[5,6,8,255]);
+ const output=join(dir,'inspection.html');
+ const changed=run(output);
+ const html=readFileSync(output,'utf8');
+ new Script(html.split('<script>')[1].split('</script>')[0]);
+ assert.match(html,/data:image\/png;base64,/);
+ assert.equal(changed.status,1);
+ assert.deepEqual(JSON.parse(changed.stdout).results.map(r=>r.differentPixels),[0,1]);
+});

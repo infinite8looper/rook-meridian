@@ -1,13 +1,14 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
-export function writeFittingPage(site){
- const {ids,framing}=JSON.parse(readFileSync(join(site,'neutral.json')));
- const cast={rook:'Elias Rook',kade:'Kade',bartender:'Olin Marr'};
+export function writeFittingPage(site,art){
+ const {ids,framing,reference}=JSON.parse(readFileSync(join(site,'neutral.json')));
+ const cast=reference?{[reference]:art.title}:{rook:'Elias Rook',kade:'Kade',bartender:'Olin Marr'};
  const output=name=>join(site,name);
+ const title=reference?cast[reference]+' · Reference art':'Neutral fittings';
 writeFileSync(output('neutral.html'),`<!doctype html>
 <html lang="en" data-store="browser"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hearth · Neutral fittings · Rook Meridian</title>
+<title>${title} · Rook Meridian</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10161d;color:#e9edef;font:15px/1.45 system-ui,sans-serif}
@@ -63,18 +64,25 @@ dialog p{font-size:13px;color:#c2d6e3;margin:6px 0}
 #warning,#remove{color:#ffad87}
 #list{margin-top:12px}
 #list button{display:block;white-space:pre-wrap;width:100%;text-align:left;overflow-wrap:anywhere;margin-top:7px}
+.sheets #rack{display:block;min-width:0}
+.sheets .stage img{aspect-ratio:auto;max-height:calc(100svh - 182px)}
+.sheets .stage{background:#151d25}
+.sheets .body:before{display:none}
+.sheets nav:empty{display:none}
+.sheets .stage .surface{margin:auto}
+@media(max-width:760px){.sheets .stage img{max-width:none;max-height:76svh}.sheets .stage,.sheets .surface{width:max-content;max-width:none}}
 </style>
-<main>
-<header><div><small>Rook Meridian &nbsp; / &nbsp; Hearth</small><h1>Neutral fittings</h1></div><nav id="size" aria-label="Framing"></nav></header>
+<main class="${reference?'sheets':''}">
+<header><div><small>Rook Meridian &nbsp; / &nbsp; ${reference?"Art review":"Hearth"}</small><h1>${title}</h1></div><nav id="size" aria-label="Framing"></nav></header>
 <nav id="who" aria-label="Cast"></nav>
 <nav id="angle" aria-label="Camera"></nav>
-<header id="tools"><span>Click a model to pin feedback.</span><span id="status" role="status">Loading notes…</span><button id="count">Notes</button><button id="toggle" aria-pressed="false">Hide pins</button></header>
+<header id="tools"><span>Click ${reference?'the reference':'a model'} to pin feedback.</span><span id="status" role="status">Loading notes…</span><button id="count">Notes</button><button id="toggle" aria-pressed="false">Hide pins</button></header>
 <div id="scroll"><section id="rack"></section></div>
-<footer><span>Fixed pose · shared scale and lights · use ↗ for full resolution</span><span>Fitting IDs appear above each view.</span></footer>
+${reference?'<footer>Imagegen references · use ↗ for the original image · angles are approximate</footer>':`<footer><span>Fixed pose · shared scale and lights · use ↗ for full resolution</span><span>Fitting IDs appear above each view.</span></footer>
 <details><summary>Illustrated references</summary>
 <p>These are the character drawings. Clothing hides some features, and the drawings have different lighting and lenses.</p>
 <section>${Object.entries(cast).map(([role,name])=>`<figure><figcaption>${name}</figcaption><aside>${[0,512].map(y=>`<svg viewBox="${role==='bartender'?512:0} ${y} 512 512" role="img" aria-label="${name} ${y?'profile':'front'}"><image width="1024" height="1024" href="assets/art/${role==='rook'?'arrival-faces':'hearth-bar-cast'}.webp"/></svg>`).join('')}</aside></figure>`).join('')}</section>
-</details>
+</details>`}
 </main>
 <dialog id="note" aria-labelledby="which">
 <form id="editor"><fieldset id="fields">
@@ -96,9 +104,9 @@ dialog p{font-size:13px;color:#c2d6e3;margin:6px 0}
 <div id="list"></div>
 </form></dialog>
 <script>
-const framing=${JSON.stringify(framing)},ids=${JSON.stringify(ids)},cast=${JSON.stringify(cast)};
-const who={all:'All three',...cast},sizes={body:'Full body',face:'Head & shoulders'};
-const angles={front:'Front',quarter:'40°',profile:'90°',back:'Back',reverse:'−90°',other:'−40°'};
+const reference=${JSON.stringify(reference||null)},framing=${JSON.stringify(framing)},ids=${JSON.stringify(ids)},cast=${JSON.stringify(cast)};
+const who={all:'All three',...cast},sizes=${JSON.stringify(art?.sheets||{body:'Full body',face:'Head & shoulders'})};
+const angles=reference?{sheet:'Reference art'}:{front:'Front',quarter:'40°',profile:'90°',back:'Back',reverse:'−90°',other:'−40°'};
 const el=id=>document.getElementById(id);
 const disk=document.documentElement.dataset.store==='disk',key='rook.fittings.'+Object.values(ids).join('.');
 const labels={keep:'Keep',change:'Change',question:'Unsure'};
@@ -124,7 +132,7 @@ function refresh(){
  el('status').textContent=disk?(review.notes.length?'Saved on this Mac':'Saves on this Mac'):'Browser only · export notes to share';
  el('count').textContent='Notes ('+review.notes.length+')';
  el('list').replaceChildren();
- if(!review.notes.length)el('list').textContent='Click any part of a model to leave a note.';
+ if(!review.notes.length)el('list').textContent='Click the image to leave a note.';
  review.notes.forEach((n,i)=>{
    const button=document.createElement('button');
    button.type='button';
@@ -221,21 +229,21 @@ el('export').onclick=()=>{
 
 function show(){
  const [person,crop,view]=location.hash.slice(1).split('/');
- const role=Object.hasOwn(who,person)?person:'all',size=Object.hasOwn(sizes,crop)?crop:'body';
- const single=role!=='all',options=single?{near:'Front to 90°',far:'Front to −90°',rear:'Back and sides'}:angles;
+ const role=reference||(Object.hasOwn(who,person)?person:'all'),size=Object.hasOwn(sizes,crop)?crop:Object.keys(sizes)[0];
+ const single=role!=='all',options=reference?angles:single?{near:'Front to 90°',far:'Front to −90°',rear:'Back and sides'}:angles;
  const angle=Object.hasOwn(options,view)?view:Object.keys(options)[0];
  const url=(p,c,a)=>'#'+p+'/'+c+'/'+a;
  function nav(id,items,selected,link){
    document.getElementById(id).innerHTML=Object.entries(items).map(([key,text])=>
      '<a href="'+link(key)+'" aria-current="'+(selected===key)+'">'+text+'</a>').join('');
  }
- nav('who',who,role,x=>url(x,size,single===(x!=='all')?angle:''));
+ if(!reference)nav('who',who,role,x=>url(x,size,single===(x!=='all')?angle:''));
  nav('size',sizes,size,x=>url(role,x,angle));
- nav('angle',options,angle,x=>url(role,size,x));
+ if(!reference)nav('angle',options,angle,x=>url(role,size,x));
  const set={near:['front','quarter','profile'],far:['front','other','reverse'],rear:['reverse','back','profile']};
- const panels=single?set[angle].map(a=>[role,a]):Object.keys(cast).map(p=>[p,angle]);
+ const panels=reference?[[reference,'sheet']]:single?set[angle].map(a=>[role,a]):Object.keys(cast).map(p=>[p,angle]);
  document.getElementById('rack').innerHTML=panels.map(([p,a])=>{
-   const file='still-'+p+'-'+a+'-'+size+'.png',label=cast[p]+' · '+angles[a];
+   const file='still-'+p+'-'+a+'-'+size+'.png',label=cast[p]+' · '+(reference?sizes[size]:angles[a]);
    return '<figure><figcaption><b>'+label+'</b><a target="_blank" rel="noopener" href="'+file+'">'+ids[p].slice(0,10)+' ↗</a></figcaption><div class="stage '+size+'"><div class="surface" data-file="'+file+'"><img tabindex="0" role="button" data-role="'+p+'" data-angle="'+a+'" src="'+file+'" draggable="false" alt="Add a note · '+label+' · '+sizes[size]+'"></div></div></figure>';
  }).join('');
  for(const image of document.querySelectorAll('.surface img')){

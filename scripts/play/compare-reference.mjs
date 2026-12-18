@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+// Compare native pixels only. Registration is the job of the render camera.
+import {execFileSync} from 'node:child_process';
+import {inspector} from './reference-inspector.mjs';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {pngInfo,referenceSet} from './reference-set.mjs';
+
+function decode(bytes,width,height){
+ const size=width*height*4;
+ const rgba=execFileSync('ffmpeg',['-v','error','-xerror','-f','png_pipe','-i','pipe:0',
+   '-frames:v','1','-pix_fmt','rgba','-f','rawvideo','pipe:1'],{input:bytes,maxBuffer:size+1024});
+ if(rgba.length!==size)throw Error('Unexpected pixel count');
+ return rgba;
+}
+
+export function pixelReport(sheet,stride,[left,top,width,height],render){
+ const pixels=width*height;
+ if(render.length!==pixels*4||left+width>stride||(top+height)*stride*4>sheet.length)throw Error('Frame size mismatch');
+ let differentPixels=0,maxDelta=0,worstPixel=null,totalRGB=0,totalAlpha=0;
+ let minX=width,minY=height,maxX=-1,maxY=-1;
+ for(let y=0;y<height;y++){
+   let ref=((top+y)*stride+left)*4,pos=y*width*4;
+   for(let x=0;x<width;x++,ref+=4,pos+=4){
+     let delta=0;
+     for(let c=0;c<4;c++){
+       const diff=Math.abs(sheet[ref+c]-render[pos+c]);
+       if(c===3)totalAlpha+=diff;
+       else totalRGB+=diff;
+       delta=Math.max(delta,diff);
+     }
+     if(!delta)continue;
+     differentPixels++;
+     if(delta>maxDelta){maxDelta=delta;worstPixel=[x,y]}
+     minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+   }
+ }
+ return {pixels,differentPixels,meanAbsoluteRGB:totalRGB/(pixels*3),meanAbsoluteAlpha:totalAlpha/pixels,
+   maxDelta,worstPixel,bounds:differentPixels?[minX,minY,maxX-minX+1,maxY-minY+1]:null};
+}
+
+export function compareSet(directory,renders,html){
+ const embedded={};
+ function embed(hash,width,bytes){
+   if(html)embedded[hash]={width,url:'data:image/png;base64,'+bytes.toString('base64')};
+ }
+ const {role,title,images}=referenceSet(directory);
+ const results=[];
+ for(const image of images){
+   embed(image.hash,image.width,image.bytes);
+   const sheet=decode(image.bytes,image.width,image.height);
+   for(const [index,cell] of image.cells.entries()){
+     const filename=image.name+'-'+(index+1)+'.png';
+     const bytes=readFileSync(join(renders,filename));
+     const {width,height,hash}=pngInfo(bytes);
+     if(width!==cell[2]||height!==cell[3])throw Error(filename+' must measure '+cell[2]+' × '+cell[3]);
+     embed(hash,width,bytes);
+     results.push({filename,view:image.views?.[index],cell,reference:image.hash,render:hash,
+       ...pixelReport(sheet,image.width,cell,decode(bytes,width,height))});
+   }
+ }
+ const report={role,exact:results.every(r=>r.differentPixels===0),results};
+ if(html)writeFileSync(html,inspector(title,embedded,report),{flag:'wx'});
+ return report;
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ try{
+   if(![4,5].includes(process.argv.length))throw Error('Usage: node scripts/play/compare-reference.mjs <reference folder> <render folder> [new report.html]');
+   const report=compareSet(...process.argv.slice(2));
+   console.log(JSON.stringify(report,null,2));
+   process.exitCode=report.exact?0:1;
+ }catch(error){
+   console.error(error.message);
+   process.exitCode=2;
+ }
+}

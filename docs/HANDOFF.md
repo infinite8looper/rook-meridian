@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 18 · Reference art before fitting
+
+**Review first** · [Rook art](http://127.0.0.1:8949/) · [Existing models](http://127.0.0.1:8947/) · [Reusable process and restart commands](REFERENCE-FITTING.md). Jeremy wants to approve the references before new fitting, then judge the neutral models before movement. Three ImageGen sheets include both profiles, angled and rear views, eight full-length views and six head views. All 14 are fitting candidates. None is a fresh check. Read /notes from both servers and preserve Keep pins. The art study is d31d9b2477d2f0f9. The original neutral study is 332432fd4af914de. Keep both local and unchanged.
+
+**Next** · Resolve inconsistent details with Jeremy. After reference approval calibrate native camera framing to the rectangles in docs/art-reference/hearth/rook-01/reference.json. Render a fresh Rook study for all views, inspect the pixel and overlay reports, iterate and freeze. Generate unseen angles from the approved artwork after freezing. If a check drives an edit it joins the fitting set and requires a replacement check. Use this same approach on Kade, Marr, other people, scenes, ships, equipment and effects. Check motions separately with approved neutral models held fixed. No visual sign-off, matching render series or independent validation yet.
+
+**Drafts** · An unapproved experiment from before the reference review is preserved in ~/Library/Application Support/Rook Meridian/Reviews/neutral-before-reference-01.patch. Never apply blindly. Reassess against the references and personal pins. Check the right wrist seam, shoulder and biceps, natural trouser folds, nape hair, collar seating, zipper contact and jaw silhouette from multiple angles. No draft geometry was promoted.
+
+**Tool checks** · Five tests passed on Node 22.16 with ffmpeg including rejection of a missing view, wrong size and single-channel difference. Checked all three served originals and exercised local feedback separately. DOM inspection verified new view selection, zoom, overlay and difference controls. No browser visual or WebGL approval.
+
+**Gameplay update** · The deferred gallery approach described below was fixed on main at 6146991c and carried into development as 0185aa67. Isolated build and 130 checks passed. In-memory replay of a copy of the stalled Azure pilot reached Takase’s Arch chamber at step 3 without hull loss, with about 11 seconds of guidance and 7 seconds of docking. A pilot already embedded in geometry can still require manual clearance. This change brakes and reports a blocked route when no safe leg exists.
+
 ## December 18 · Neutral cast review
 
 **Current priority** · [Open neutral fittings](http://127.0.0.1:8947/) · [Process and instructions](SCENE-DETAIL.md#hearth--review-947--neutral-fittings). Jeremy wants to judge Rook, Kade and Marr at rest before assessing movement with those models held fixed. New local feedback pins are the first thing to read. Leave these renders unchanged while he reviews. Hold choreography, other people and other rooms until explicit approval. No sign-off yet.

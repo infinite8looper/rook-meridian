@@ -4,7 +4,7 @@ Jeremy wants the live scene to hold up beside its illustrated counterpart. Check
 
 The columns below describe what to build or inspect. An illustration in this register identifies a reference. Registration of a screenshot establishes that the game can capture a view. Neither establishes Jeremy’s visual approval. The opening, Hearth medical arrival, bar, motor pool, Slate handover and Beckford lab have live capture evidence in the handoff. Verify each later set through its own gameplay route. [Current handoff](HANDOFF.md) · [Gameplay capture generator](../scripts/generate-previews.mjs)
 
-The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth neutral fittings](http://127.0.0.1:8947/). Jeremy judges the people standing still first. Keep accepted models fixed when evaluating movement. Defer other characters and spaces until the process passes review.
+The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. Follow [the multi-view fitting process](REFERENCE-FITTING.md) for all assets. Review [Rook’s proposed art](http://127.0.0.1:8949/) before changing the [Hearth neutral fittings](http://127.0.0.1:8947/). Jeremy judges the people standing still first. Keep accepted models fixed when evaluating movement. Defer other characters and spaces until the process passes review.
 
 ## Hearth · review 947 · neutral fittings
 
