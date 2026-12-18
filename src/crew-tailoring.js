@@ -321,6 +321,14 @@ function boothJawLine(role,jaw){
  return [[-x,y,z],[0,(rook?.010:.025)-.018*jaw,(rook?.102:.095)-.005*jaw],[x,y,z]];
 }
 
+// Jaw marks in the two coat frames at the four-second reference pose.
+// Store this illumination with the skin UV so only the change in
+// occlusion from a moving jaw is applied to the shaded painting.
+const boothRestJaw={
+ rook:[-.05860,1.37517,-.00930,-.06574,1.36723,.06531,-.00912,1.39093,.06315],
+ kade:[-.01112,1.41265,.07171,.04384,1.40216,.08553,.06686,1.40741,.02894]
+};
+
 // Soft occlusion from both sides of the jaw. Depth contributes less
 // than height because the pendant light falls from above and in front.
 function boothJawLight(line,x,y,z){
@@ -373,10 +381,20 @@ function fitBoothPanel(m,name){
    // Sample the exposed throat independently of the two turned edges.
    // Keep the entire patch on bare skin, clear of the two jacket
    // openings. A larger cut on Kade's right picked up a lapel seam.
-   const level=rook?clamp((b-1.239)/.183,0,1):clamp((b-1.328)/.090,0,1);
-   panel[i]=(rook?491-a*(287+553*level):1283-a*492-6*level)/1672;
-   panel[i+1]=(rook?541-level*137:467-level*46)/941;
-   panel[i+2]=1;
+   if(rook){
+     const height=clamp((1.390-b)/.151,0,1);
+     const spread=1-.58*ease((height-.24)/.66);
+     u=492-1020*(a-.017)*spread+4*height;
+     // The beard casts a shallow crescent above the larynx.
+     v=401+143*height+10*Math.tanh((u-496)/27);
+   }else{
+     const height=clamp((1.408-b)/.046,0,1);
+     u=1269-663*a+3*height;
+     v=417+46*height+9*Math.tanh((u-1261)/16);
+   }
+   panel[i]=u/1672;
+   panel[i+1]=v/941;
+   panel[i+2]=boothJawLight(rook?boothRestJaw.rook:boothRestJaw.kade,a,b,c);
    continue;
   }
   if(chest){
@@ -387,9 +405,10 @@ function fitBoothPanel(m,name){
      const drop=clamp((1.365-b)/.18,0,1);
      // Keep the sampling islands on either side of the open V.
      const chest=clamp((1.35-b)/.143,0,1);
-     const seam=.06*Math.sin(1.68*clamp((b-1.239)/.183,0,1));
-     const width=clamp((Math.abs(a)-seam)/.044,0,1);
-     panel[i]=(a>=0?426+45*chest-18*width:550-45*chest+13*width)/1672;
+     const open=clamp((b-1.239)/.183,0,1);
+     const seam=.0006+.060*Math.sin(1.68*open),offset=a-(.012+.003*open);
+     const width=clamp((Math.abs(offset)-seam)/.044,0,1);
+     panel[i]=(offset>=0?426+45*chest-18*width:546-40*chest+11*width)/1672;
      panel[i+1]=(466+drop*146)/941;
      panel[i+2]=.95;
      continue;
@@ -583,7 +602,11 @@ function boothLapel(m,side,breast,quad,tube){
    }
  }
  // The open zip tape is sewn down on the other side of the notch.
- const zip=(t,off)=>breast(side*(.064+.013*Math.sin(3.6*t)+off),1.154+.171*t,.013);
+ const zip=(t,off)=>{
+   const spread=smoothStep(clamp((t-.67)/.33,0,1));
+   const turn=side>0?.026*spread:.003*spread;
+   return breast(side*(.064+.013*Math.sin(3.6*t)+turn+off),1.154+.171*t,.013);
+ };
  for(let j=0;j<34;j++){
    const a=j/34,b=(j+1)/34;
    quad(m,zip(a,-.008),zip(a,.008),zip(b,.008),zip(b,-.008),edge,-5,inside);
@@ -614,14 +637,18 @@ function boothZip(m,breast,quad,tube){
    const facing=(y,n)=>at(y,side*radius(y)*n/4,.010+.002*Math.cos(n*Math.PI/2));
    // A rounded throat rolls back under the jaw. Stagger the ends of
    // the strips so no horizontal cut is visible as Kade looks down.
-   const neck=(y,n)=>{
-     const open=smoothStep(clamp((y-1.327)/.070,0,1));
-     const x=side*n*(.011+.0028*smoothStep(clamp((y-1.372)/.031,0,1)))*open;
+   const neck=(row,n)=>{
+     // Her base layer crosses high on the sternum and falls toward
+     // the far clavicle. Both halves share the same offset centreline.
+     const t=(row-1.328)/.090;
+     const open=smoothStep(clamp((t+.035)/.82,0,1));
+     const y=1.362+.056*t+side*(n/4)*.009*Math.sin(Math.PI*t);
+     const x=-.017*(1-open)+side*n*(.011+.0028*smoothStep(clamp((y-1.372)/.031,0,1)))*open;
      const base=at(Math.min(y,1.379),x,.018+.003*(1-n/4));
      const rise=smoothStep(clamp((y-1.379)/.043,0,1));
      const turn=(n/4)**2;
      const muscle=boothThroat(x,y,.045);
-     return [x,y+rise*.009*(1-n/4),base[2]+open*(muscle-.002*turn)-(.049+.023*turn)*rise];
+     return [x,y+rise*.009*(1-n/4),base[2]+open*(muscle-.002*turn)-(.040+.018*turn)*rise];
    };
    for(let i=0;i<72;i++){
      const a=1.018+i*.005,b=a+.005;
@@ -637,8 +664,14 @@ function boothZip(m,breast,quad,tube){
            }
            if(j===3&&h<1.398){
              // Fold the edge of the lining up to the neckline.
-             const edge=y=>V.add(neck(y,4),[side*.001,0,.0006]);
-             tube(m,edge(h),edge(h+.005),.002,.002,'#201f26',8,-5);
+             const edge=(row,w=0)=>{
+               const flare=smoothStep(clamp((row-1.328)/.049,0,1));
+               return V.add(neck(row,4),[side*(.001+flare*w),-(1-flare)*w,.001-.3*w]);
+             };
+             const end=h+.005;
+             quad(m,edge(h),edge(end),edge(end,.009),edge(h,.009),'#23232d',-5,inside);
+             tube(m,edge(h),edge(end),.0017,.0017,'#292835',8,-5);
+             tube(m,edge(h,.006),edge(h+.003,.006),.0005,.0005,'#706660',5,-5);
            }
          };
          panel(a);

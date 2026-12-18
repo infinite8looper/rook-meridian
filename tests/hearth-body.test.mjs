@@ -108,6 +108,101 @@ test('the GPU upload keeps skin detail separate from the six moving grip channel
  })()`));
 });
 
+test('the pilots’ necks turn without folding the skin back through itself',()=>{
+ const {run}=game({startFree:false});
+ const minimum=run(`(()=>{
+   const rigs={},lowest={rook:1,kade:1};
+   for(const t of [0,.34,.8,1,1.4,1.9,2.3,2.7,3,4,7,11,12.5]){
+     for(const actor of hearthBarParty('booth',t,'','',0,t).cast.filter(a=>a.boothPortrait)){
+       const role=actor.role;
+       renderer.mesh=(key,build,pos,scale,basis,m)=>{
+         if(!key.startsWith('arrival head '))return;
+         const rig=rigs[role]??=new DeckJointSkin(build()),p=rig.rest.p,q=m.neck;
+         // Signed volume of the local neck deformation. The rigid
+         // rotation has determinant one, leaving only the bend gradient.
+         for(const {weight:w,gy,gz,indices} of rig.bands){
+           const k=2/(1+2*w*(1-w)*(q[3]-1));
+           for(const i of indices){
+             if(i>=hearthHeadFaces.length*3)continue;
+             const dy=q[2]*p[i]-q[0]*p[i+2],dz=q[0]*p[i+1]-q[1]*p[i];
+             lowest[role]=Math.min(lowest[role],1+k*(gy*dy+gz*dz));
+           }
+         }
+       };
+       arrivalActor(actor,t);
+     }
+   }
+   return lowest;
+ })()`);
+ for(const v of Object.values(minimum))assert.ok(v>.3&&v<.9,JSON.stringify(minimum));
+});
+
+test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
+ const {run}=game({startFree:false});
+ const counts=run(`(()=>{
+   const coat=Landmarks.hearthCoat('kade',true);
+   const skin=new DeckJointSkin(Landmarks.boothHead('kade'));
+   const bounds=pts=>[0,1,2].flatMap(k=>[Math.min(...pts.map(p=>p[k])),Math.max(...pts.map(p=>p[k]))]);
+   // Include the front of the raised collar, its binding and piping.
+   const panels=[];
+   for(let i=0;i<coat.p.length;i+=9){
+    const pts=[0,3,6].map(j=>coat.p.slice(i+j,i+j+3));
+    const box=bounds(pts);
+    if(coat.e[i/3]!==-14&&box[3]>1.399&&box[1]<0&&box[4]>.01)panels.push({pts,box});
+   }
+   // Intersect the three edges of b with the plane of a, then check
+   // barycentric coordinates. Test both directions for a crossing.
+   function intersects(a,b){
+    const [origin,q,r]=a, u=V.sub(q,origin),v=V.sub(r,origin),n=V.cross(u,v);
+    return b.some((p,j)=>{
+      const dir=V.sub(b[(j+1)%3],p),start=V.sub(p,origin);
+      const det=V.dot(n,dir);
+      if(Math.abs(det)<1e-12)return false;
+      const t=-V.dot(n,start)/det;if(t<0||t>1)return false;
+      const d=V.cross(dir,start),x=V.dot(v,d)/det,y=-V.dot(u,d)/det;
+      return x>=0&&y>=0&&x+y<=1;
+    });
+   }
+   let base,checks=0;
+   renderer.mesh=(k,b,p,s,a,m)=>{
+    if(k.startsWith('arrival uniform'))base={p,s,a};
+    if(!k.startsWith('arrival head'))return;
+    const mesh=skin.pose(m.neck,1,m.performance),points=new Map();
+    // Compare both meshes in the coat frame, including the anisotropic fit.
+    const at=i=>{
+      const id=hearthHeadFaces[i];
+      if(!points.has(id)){
+        const q=V.sub(mountToWorld(mesh.p.slice(3*i,3*i+3),p,a,s),base.p);
+        points.set(id,base.a.map((axis,j)=>V.dot(q,axis)/base.s[j]));
+      }
+      return points.get(id);
+    };
+    checks++;
+    for(let i=0;i<hearthHeadFaces.length;i+=3){
+      const tri=[at(i),at(i+1),at(i+2)];
+      if(tri.every(p=>p[1]>1.49)||tri.every(p=>p[2]<0)||tri.every(p=>p[1]<1.34))continue;
+      const box=bounds(tri);
+      for(const part of panels){
+        if([0,2,4].some(k=>part.box[k]>box[k+1]||part.box[k+1]<box[k]))continue;
+        if(intersects(tri,part.pts)||intersects(part.pts,tri)){
+          throw Error('Kade’s jaw touches the collar at triangle '+i/3+' on pose '+checks);
+        }
+      }
+    }
+   };
+   for(const t of [0,.03,.06,.1,.2,.35,.7,1,1.35,1.9,2.4,2.6,3,4,11]){
+     const actor=hearthBarParty('booth',t,'','',0,t).cast.find(a=>a.role==='kade');
+     arrivalActor(actor,t);
+   }
+   for(const line of [2,5]){
+     const actor=hearthBarParty('booth',4,...hearthMeetings.bar[line],2.2,4).cast.find(a=>a.role==='kade');
+     arrivalActor(actor,4);
+   }
+   return [panels.length,checks];
+ })()`);
+ assert.ok(counts[0]>0&&counts[1]===17,JSON.stringify(counts));
+});
+
 test('the throat shadow tracks both chins as the pilots settle and turn',()=>{
  const {run}=game({startFree:false});
  const {error,motion}=run(`(()=>{
@@ -124,6 +219,15 @@ test('the throat shadow tracks both chins as the pilots settle and turn',()=>{
        // Compare shadow anchors with the corresponding mesh vertices,
        // including head roll, counter-rotation and the jaw pose.
        const {line}=coat;
+       if(t===4){
+         // At the painted pose the stored light must cancel the live
+         // shadow, including the high edge where the chin nearly touches.
+         const shirt=Landmarks.hearthCoat(a.role,true);
+         for(let j=0;j<shirt.e.length;j++)if(shirt.e[j]===-14){
+           const light=boothJawLight(line,...shirt.p.slice(3*j,3*j+3));
+           if(Math.abs(light/shirt.panelUV[3*j+2]-1)>.002)throw Error(a.role+' double shadow');
+         }
+       }
        for(const [id,start] of [[1169,3],[3317,6]]){
          const i=3*hearthHeadFaces.indexOf(id);
          const face=mountToWorld(p.slice(i,i+3),pos,basis,scale);

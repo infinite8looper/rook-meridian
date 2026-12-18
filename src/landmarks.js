@@ -8184,9 +8184,12 @@
           // Flare the rear of the open storm collar above the nape.
           // The fronts lie flat along the zipper at the sternum.
           const flap=barCollar?smoothStep(clamp((.96-Math.cos(a))/.80,0,1)):0;
-          outer.push([(.081+.017*flap)*Math.sin(a),1.412-.029*edge+.017*flap,
-            -.003+(.076+.014*flap)*Math.cos(a)]);
-          inner.push([(.109-.017*flap)*Math.sin(a),1.36-.012*edge,-.003+(.085+.015*flap)*Math.cos(a)]);
+          // Kade wears the near side of the storm collar up, with the
+          // other side turned back. Leave clearance for her lowered jaw.
+          const stand=barCollar&&s<0?1-smoothStep(clamp((Math.abs(a)-.81)/1.25,0,1)):0;
+          outer.push([(.081+.017*flap)*Math.sin(a)+.003*stand,1.412-.029*edge+.017*flap+.042*stand,
+            -.003+(.076+.014*flap)*Math.cos(a)+.044*stand]);
+          inner.push([(.109-.017*flap)*Math.sin(a)+.032*stand,1.36-.012*edge,-.003+(.085+.015*flap)*Math.cos(a)+.044*stand]);
         }
         for(let j=0;j<20;j++){
           const face=[inner[j],inner[j+1],outer[j+1],outer[j]];
@@ -8195,6 +8198,26 @@
           havenPlate(m,face,[-.005*Math.sin(barCollar?aMid:s*j*Math.PI/20),-.002,-.005*Math.cos(barCollar?aMid:j*Math.PI/20)],'#383a39');
           mapSurfaceTriangles(m,at,m.p.length,(x,y,z)=>atlasQuarter(1,.52+x*.69,.028+(1.412-y)*1.03));
           tube(m,outer[j],outer[j+1],.0018,.0018,'#585852',6);
+          if(barCollar&&s<0){
+            const lining=t=>V.mix(V.mix(outer[j],inner[j],.085),V.mix(outer[j+1],inner[j+1],.085),t);
+            const thread=t=>add(lining(t),[ .00055*Math.sin(aMid),0,.00055*Math.cos(aMid)]);
+            tube(m,thread(.1),thread(.75),.00054,.00054,'#928677',5,-5);
+          }
+        }
+        if(barCollar&&s<0){
+          // Bind the standing edge down into the facing of the open zip.
+          const end=breast(-.043,1.345,.013);
+          const lip=t=>t<.86?V.mix(outer[0],inner[0],t/.86):V.mix(inner[0],end,(t-.86)/.14);
+          const tab=(t,f)=>add(lip(t),[-.011*f,.003*f,.0017*Math.sin(f*Math.PI)-.007*f]);
+          for(let i=0;i<21;i++){
+            const t=i/21,h=(i+1)/21;
+            for(let j=0;j<3;j++){
+              const a=j/3,b=(j+1)/3;
+              quad(m,tab(t,a),tab(t,b),tab(h,b),tab(h,a),'#252128',-5,[0,1.35,0]);
+            }
+            tube(m,lip(t),lip(h),.0018,.0018,'#15141c',7,-5);
+            tube(m,tab(t,.34),tab(t+.026,.34),.00052,.00052,'#907961',5,-5);
+          }
         }
       }else if(!barCollar||!pilot){
         // Fold the facing back over the actual breast. The notched edge
@@ -8308,8 +8331,11 @@
       // the jaw, and turn two separate sewn plackets back over the edge.
       for(const side of [-1,1])boothLapel(m,side,breast,quad,tube);
       const top=1.422,bottom=1.239;
+      // The open shirt pulls across the chest as he leans on the
+      // counter. Both edges and the throat share the same biased cut.
+      const opening=(s,t)=>.012+.003*t+s*(.0006+.060*Math.sin(t*1.68));
       const root=(s,t)=>{
-        const y=bottom+(top-bottom)*t,x=s*(.0006+.060*Math.sin(t*1.68));
+        const y=bottom+(top-bottom)*t,x=opening(s,t);
         const tendon=.0029*Math.exp(-(((Math.abs(s)-.63)/.23)**2));
         const hollow=.004*Math.exp(-((s/.32)**2));
         const seam=breast(x,Math.min(1.379,y),.010+t*(.006+tendon-hollow+boothThroat(x,y,.054))-s*s*.003);
@@ -8329,8 +8355,8 @@
       for(const side of [-1,1]){
         function shirt(y,f){
           const open=clamp((y-bottom)/(top-bottom),0,1);
-          const edge=.060*Math.sin(1.68*open);
-          const x=side*(edge+(.066-edge)*f);
+          const edge=opening(side,open),outside=side>0?.087:-.073;
+          const x=edge+(outside-edge)*f;
           const wrinkle=.0032*Math.sin(y*112+side*32*x)*Math.sin(f*Math.PI);
           return breast(x,y,.0065+wrinkle+.0036*Math.cos(107*x-13*y)-.002*f);
         }
@@ -8361,9 +8387,17 @@
           tube(m,edge(t,.75),edge(t+.023,.75),.00062,.00062,'#ae8c5c',5);
         }
         if(side>0)for(const h of [.14,.36,.56]){
+          // Seat each press stud along the local fold normal. A raised
+          // rolled rim catches the lamp around a recessed, worn centre.
           const at=edge(h,.5);
-          tube(m,at,add(at,[0,0,.003]),.006,.005,'#352719',16);
-          tube(m,add(at,[0,0,.003]),add(at,[0,0,.004]),.0038,.0036,'#a48553',12);
+          const along=sub(edge(h+.01,.5),edge(h-.01,.5));
+          const normal=unit(cross(sub(edge(h,.6),edge(h,.4)),along));
+          const stud=z=>add(at,scale(normal,z));
+          tube(m,stud(-.002),stud(.001),.0064,.006,'#38261b',20,-5);
+          tube(m,stud(.001),stud(.0026),.006,.0053,'#956c3d',20,-6);
+          tube(m,stud(.0026),stud(.003),.0053,.0047,'#c59861',20,-6);
+          tube(m,stud(.003),stud(.0032),.0046,.0036,'#412b1a',20,-5);
+          tube(m,stud(.0032),stud(.0038),.0036,.0027,'#896a46',16,-6);
         }
       }
     }

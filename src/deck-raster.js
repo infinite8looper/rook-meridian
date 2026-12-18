@@ -12,6 +12,7 @@ class DeckJointSkin {
    return;
   }
   const bands=new Map();
+  const base=mesh.boothPortrait?boothCollar:collarHeight;
   for(let i=0;i<mesh.p.length;i+=3){
    const y=mesh.p[i+1],z=mesh.p[i+2];
    if(mesh.shoulderSleeve){
@@ -23,8 +24,8 @@ class DeckJointSkin {
    }
    if(y>=jawHeight||(mesh.faceFit&&mesh.e[i/3]===-10))continue;
    const f=clamp((z-jawBack)/(jawFront-jawBack),0,1);
-   const roof=jawHeight+(chinHeight-jawHeight)*f*f*(3-2*f),span=roof-collarHeight;
-   const t=clamp((y-collarHeight)/span,0,1);if(t===1)continue;
+   const roof=jawHeight+(chinHeight-jawHeight)*f*f*(3-2*f),span=roof-base;
+   const t=clamp((y-base)/span,0,1);if(t===1)continue;
    const dz=(chinHeight-jawHeight)*6*f*(1-f)/(jawFront-jawBack),dy=-6*t*(1-t)/span;
    const key=t===0?'base':y+'/'+z;
    if(!bands.has(key))bands.set(key,{weight:1-t*t*(3-2*t),gy:dy,gz:-t*dz*dy,indices:[]});
@@ -259,7 +260,22 @@ function canvasBoothPortrait(mesh){
      const near=Math.hypot((u-(rook?551:1255))/30,(v-(rook?291:336))/14);
      const far=Math.hypot((u-(rook?605:1176))/22,(v-(rook?280:316))/13);
      const mouth=Math.hypot((u-(rook?585:1206))/44,(v-(rook?368:402))/22);
-     weight=ease((facing-.09)/.43)*ease((y-.002)/.033)*ease((Math.min(near,far,mouth)-1)/.36);
+     // Keep one strip of skin across the cheek and neck UV islands.
+     // The underside turns away from the lens even with the chin raised.
+     const hinge=ease(((rook?x:-x)-.016)/.021)*ease((z+.002)/.034)
+       *ease(((rook?.061:.080)-y)/.026)*ease((y+.012)/.031);
+     const cheek=Math.max(ease((facing-.09)/.43)*ease((y-.002)/.033),(rook?.65:.94)*hinge);
+     weight=cheek*ease((Math.min(near,far,mouth)-1)/.36);
+     const roll=hinge*ease((.072-z)/.043);
+     u+=(rook?.40*(464-u):.67*(1283-u))*roll;
+     v+=(rook?.43*(400-v):.63*(435-v))*roll;
+     // The painted black stand collar begins just behind Kade's ear.
+     // Roll the last strip of skin toward the side of her neck.
+     if(!rook){
+       const neck=ease((.104-y)/.019)*ease((.079-z)/.029)*ease((z+.012)/.045);
+       weight*=1-.68*neck*ease((u-1297)/14);
+       u-=neck*Math.max(0,u-1292)*.71;
+     }
    }
    fit[i]=u/1672;fit[i+1]=v/941;fit[i+2]=weight;
  }
@@ -509,7 +525,7 @@ class DeckRaster {
     if(iris){q[3]=x;q[4]=y}
     if(panels){
      q[9]=fit[j];q[10]=fit[j+1];
-     q[11]=fit[j+2]*camera.boothLight*(e[k]===-14?1:e[k]===-10?.91:.82);
+     q[11]=camera.boothLight*(e[k]===-14?1:fit[j+2]*(e[k]===-10?.91:.82));
     }
     if(pod){
      q[3]=1.77*(side?z:x)+(obj.finish?.[0]||0)/127;
@@ -593,8 +609,8 @@ class DeckRaster {
        q[5]=(.78+.30*q[5])*shade;q[8]*=shade;
      }
      if(e[k]===-14&&panels){
-       // Fall into the shadow of the jaw at the top of the neckline.
-       const shade=obj.jawLine?boothJawLight(obj.jawLine,x,y,z):1;
+       // The painting already contains the resting chin shadow.
+       const shade=obj.jawLine?boothJawLight(obj.jawLine,x,y,z)/Math.max(.60,fit[j+2]):1;
        q[5]=(.78+.30*q[5])*shade;q[8]*=shade;
      }
      if(mesh.boothPortrait&&camera.boothLight>0){

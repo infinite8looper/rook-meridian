@@ -32,6 +32,9 @@ function sphereMesh(lon=44,lat=26){
 }
 // Heights are local to the crew's neck pivot. Both renderers keep the skin
 // at the collar with the torso and apply the full head turn above the jaw.
+// Start the twist low in the fitted pilots’ necks. A short blend
+// near the hinge folds the skin on the inside of Rook’s turn.
+const boothCollar=-.065;
 const collarHeight=-.006,jawHeight=.072,chinHeight=.008,jawBack=.013,jawFront=.075;
 const shoulderStart=-.095,shoulderEnd=.030;
 const commonGL=`
@@ -344,7 +347,8 @@ class SpaceRenderer{
      vec3 diff=u-v*clamp(dot(u,v)/max(.000001,dot(v,v)),0.,1.);
      d2=min(d2,dot(diff,diff));
     }
-    portraitUV=vec3(aPanel.xy,-(.60+.40*smoothstep(.006,.052,sqrt(d2))));
+    // aPanel.z holds the light at rest for throat skin only.
+    portraitUV=vec3(aPanel.xy,-(.60+.40*smoothstep(.006,.052,sqrt(d2)))/max(.60,aPanel.z));
    }else if(portraitFit>2.5){
     // Small swatches from the actual leather, patrol canvas and ceramic.
     // Each wraps the local sleeve at a constant physical weave density.
@@ -378,7 +382,17 @@ class SpaceRenderer{
      vec2 farEye=rook?vec2(605.,280.):vec2(1176.,316.);
      float eyes=min(length((px-nearEye)/vec2(30.,14.)),length((px-farEye)/vec2(22.,13.)));
      float mouth=length((px-(rook?vec2(585.,368.):vec2(1206.,402.)))/vec2(44.,22.));
-     weight*=smoothstep(1.,1.36,min(eyes,mouth));
+     // Same continuous jaw strip as canvasBoothPortrait.
+     float hinge=smoothstep(.016,.037,rook?aP.x:-aP.x)*smoothstep(-.002,.032,aP.z)*
+       smoothstep(0.,.026,(rook?.061:.080)-aP.y)*smoothstep(-.012,.019,aP.y);
+     weight=max(weight,(rook?.65:.94)*hinge)*smoothstep(1.,1.36,min(eyes,mouth));
+     float roll=hinge*smoothstep(0.,.043,.072-aP.z);
+     px+=(rook?vec2(.40,.43)*(vec2(464.,400.)-px):vec2(.67,.63)*(vec2(1283.,435.)-px))*roll;
+     if(!rook){
+      float neck=smoothstep(0.,.019,.104-aP.y)*smoothstep(0.,.029,.079-aP.z)*smoothstep(-.012,.033,aP.z);
+      weight*=1.-.68*neck*smoothstep(1297.,1311.,px.x);
+      px.x-=neck*max(0.,px.x-1292.)*.71;
+     }
     }
     portraitUV=vec3(px/vec2(1672.,941.),weight);
    }
@@ -395,8 +409,9 @@ class SpaceRenderer{
     // must stay on the skull even at the height of the back of the collar.
     float f=clamp((aP.z-${jawBack})/${jawFront-jawBack},0.,1.);
     float roof=mix(${jawHeight},${chinHeight},f*f*(3.-2.*f));
-    float span=roof-(${collarHeight});
-    float t=clamp((aP.y-(${collarHeight}))/span,0.,1.);
+    float base=portraitFit>.5&&portraitFit<2.5?${boothCollar}:${collarHeight};
+    float span=roof-base;
+    float t=clamp((aP.y-base)/span,0.,1.);
     float weight=1.-t*t*(3.-2.*t);
     // The rotation changes along the neck. Carry the lighting normal with
     // both surface tangents as the head turns over the fixed collar.
