@@ -289,12 +289,18 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   const loads=[],rect={},reference={querySelector:()=>rect,setAttribute(k,v){this[k]=v}};
   rect.setAttribute=reference.setAttribute;
   const match={setAttribute:reference.setAttribute},slide={},shift={},ui={style:{}},hud={};
-  const slow={},live={},scrub={max:"240"},instant={},reach={};
+  const slow={},live={},scrub={max:"240"},instant={},reach={},take={},listen={},transcript={};
+  let audio;
+  class Audio{
+   constructor(clip){audio=this;this.clip=clip;this.currentTime=0}
+   async play(){this.paused=false}
+   pause(){this.paused=true}
+  }
   let clock=100;
   const game={lookAt:(eye,at,fov)=>({eye,at,fov}),hearthBarParty:(place,t,...line)=>({place,t,line,camera:{fov:.43,boothLight:1}})};
   const frame={set src(v){loads.push(v)},contentWindow:game,contentDocument:{getElementById:key=>key==='ui'?ui:null}};
-  const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>({hud,match,slide,shift,slow,live,scrub,instant,reach}[k]||{}),querySelectorAll:()=>buttons};
-  const lens=vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1]+'\nlens',{URLSearchParams,location:{search:'?start='+start},document,performance:{now:()=>clock}});
+  const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>({hud,match,slide,shift,slow,live,scrub,instant,reach,take,listen,transcript}[k]||{}),querySelectorAll:()=>buttons};
+  const lens=vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1]+'\nlens',{Audio,URLSearchParams,location:{search:'?start='+start},document,performance:{now:()=>clock}});
   frame.onload();hud.onclick();
   assert.equal(ui.style.visibility,'hidden');
   assert.equal(reference.viewBox,'0 0 1672 941');
@@ -343,6 +349,26 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   assert.equal(shot('counter').t,2.63);
   assert.equal(shot().t,2.63);
   assert.equal(instant.textContent,'Live');
+  take.value='1';take.onchange();
+  assert.equal(lens.label,'Kade');
+  assert.match(transcript.textContent,/missing freight/);
+  listen.onclick();
+  audio.currentTime=.77;clock+=3000;
+  assert.equal(shot().line[2],.77);
+  assert.equal(shot().line[0],'Kade');
+  assert.equal(shot().camera.fov,.225);
+  lens.capture=true;assert.equal(shot().line[0],'');lens.capture=false;
+  scrub.value=93;scrub.oninput();
+  assert.ok(audio.paused);
+  assert.equal(shot().line[2],1.55);
+  take.value='4';take.onchange();listen.onclick();
+  assert.equal(shot().line[0],'Elias Rook');
+  assert.equal(lens.label,'Rook');
+  live.onclick();assert.ok(audio.paused);
+  assert.equal(shot().t,2.63);
+  assert.equal(lens.enabled,false);
+  buttons.find(b=>b.textContent==='Crossed hands').onclick();
+  match.onclick();
   const initial=shot().camera.eye[2];
   shift.value='26';shift.oninput();
   assert.equal(shot().camera.eye[2],initial+.26);

@@ -13,16 +13,16 @@ const senetArticulation={
  AO:[.48,.74,0,0,0,0], AH:[.39,0,.08,0,0,0],
 };
 const senetPhoneFamily={
- SIL:'SIL',M:'MBP',B:'MBP',P:'MBP',F:'FV',V:'FV',DH:'TH',TH:'TH',
+ SIL:'SIL',Y:'EE',UH:'AO',M:'MBP',B:'MBP',P:'MBP',F:'FV',V:'FV',DH:'TH',TH:'TH',
  S:'S',Z:'S',CH:'CH',JH:'CH',SH:'CH',T:'TD',D:'TD',N:'TD',L:'L',
  K:'KG',G:'KG',NG:'KG',HH:'AH',W:'W',UW:'W',R:'R',ER:'R',
  IH:'EE',IY:'EE',EH:'EH',AE:'AE',AA:'AA',AO:'AO',AH:'AH',
  AY:'AA',AW:'AA',EY:'EH',OW:'AO'
 };
 const senetDiphthongEnd={AY:'EE',AW:'W',EY:'EE',OW:'W'};
-function senetPhoneShape(index,time){
- const [at,phone]=senetDoorPhones[index],start=at*.01;
- const end=(senetDoorPhones[index+1]?.[0]??senetDoorSeconds*100)*.01;
+function senetPhoneShape(index,time,phones=senetDoorPhones,seconds=senetDoorSeconds){
+ const [at,phone]=phones[index],start=at*.01;
+ const end=(phones[index+1]?.[0]??seconds*100)*.01;
  const first=senetArticulation[senetPhoneFamily[phone]],second=senetArticulation[senetDiphthongEnd[phone]];
  if(!second)return first;
  const shift=smoothStep(clamp(((time-start)/(end-start)-.24)/.64,0,1));
@@ -50,6 +50,31 @@ function senetDoorPerformance(time,take){
  const blink=(at,down,up)=>time<at?smoothStep(clamp((time-at+down)/down,0,1)):1-smoothStep(clamp((time-at)/up,0,1));
  return {jaw:jaw*(.65+.35*energy)*tail,round:round*tail,spread:spread*tail,press:press*tail,
   bite:bite*tail,tongue:tongue*tail,blink:Math.max(blink(1.19,.070,.132),blink(5.42,.085,.152))};
+}
+
+// Integrate neighbouring phones over a short interval. The lips anticipate
+// the next sound while the heavier jaw follows through the end of a vowel.
+// Compute from clip time alone so a skipped frame or resumed take lands on
+// the same expression. Keep short lip closures legible between open vowels.
+function boothArticulation({phones,seconds},time,energy){
+ const shape=[0,0,0,0,0,0];
+ let closure=0;
+ const ramp=t=>smoothStep(clamp(t,0,1));
+ const weight=(at,radius)=>ramp(.5+(at-time-.016)/(2*radius));
+ for(let i=0;i<phones.length;i++){
+  const [start,phone]=phones[i],a=start*.01,b=(phones[i+1]?.[0]??seconds*100)*.01;
+  if(b<time-.09||phone==='SIL')continue;
+  if(a>time+.12)break;
+  const target=senetPhoneShape(i,time,phones,seconds);
+  const lips=weight(b,.068)-weight(a,.068),jaw=weight(b,.10)-weight(a,.10);
+  shape[0]+=jaw*target[0];
+  for(let k=1;k<shape.length;k++)shape[k]+=lips*target[k];
+  if(target[3]>.5)closure=Math.max(closure,ramp((time-a+.075)/.075)*ramp((b-time+.044)/.063));
+ }
+ const [jaw,round,spread,press,bite,tongue]=shape;
+ const fade=ramp(time/.065)*ramp((seconds-time)/.085),part=fade*(1-closure);
+ return {jaw:jaw*(.65+.35*energy)*part,round:round*part,spread:spread*part,
+   press:Math.max(press,.70*closure)*fade,bite:bite*part,tongue:tongue*part};
 }
 
 // The donor deltas use indexed vertices. Expand just the affected corners into
@@ -87,12 +112,12 @@ class SenetFacePose {
     this.jaw.push(i);affected.add(i);
    }
   }
-  this.smile=mesh.smile;
-  if(this.smile)for(let i=0;i<this.smile.length;i+=7)affected.add(this.smile[i]);
+  this.fitted=['smile','brow'].filter(name=>mesh[name]).map(name=>[name,mesh[name]]);
+  for(const [,rows] of this.fitted)for(let i=0;i<rows.length;i+=7)affected.add(rows[i]);
   this.active=Int32Array.from(affected);this.unique=new Float32Array(hearthHeadVertices.length/8*6);
   this.buffer=new Float32Array(size);
   this.weights={jaw:0,round:0,spread:0,press:0,bite:0,tongue:0,blink:0};
-  if(this.smile)this.weights.smile=0;
+  for(const [name] of this.fitted)this.weights[name]=0;
   this.revision=0;
  }
  sample(pose){
@@ -116,9 +141,9 @@ class SenetFacePose {
    for(let k=0;k<6;k++)buffer[at+k]=unique[source+k];
   }
   for(const at of this.jaw)for(let k=0;k<6;k++)buffer[at+k]+=pose.jaw*base[at+k];
-  if(this.smile&&pose.smile)for(let i=0;i<this.smile.length;i+=7){
-   const at=this.smile[i];
-   for(let k=0;k<6;k++)buffer[at+k]+=pose.smile*this.smile[i+1+k];
+  for(const [name,rows] of this.fitted)if(pose[name])for(let i=0;i<rows.length;i+=7){
+   const at=rows[i];
+   for(let k=0;k<6;k++)buffer[at+k]+=pose[name]*rows[i+1+k];
   }
   if(pose.tongue)for(let i=0;i<this.tongue.length;i+=2){
    const at=this.tongue[i],w=pose.tongue*this.tongue[i+1];

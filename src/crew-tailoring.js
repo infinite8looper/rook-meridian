@@ -31,13 +31,21 @@ function fitBoothNormals(m){
 // Lift the corner and cheek together. Form this on the fitted skin, so
 // the two sides of a texture seam follow the same point and normal.
 // The lip opening, teeth and tongue remain on the separate speech rig.
-function boothSmile(m){
+function boothExpression(m,brow=false){
  const size=hearthHeadFaces.length*3;
  const pose={p:m.p.slice(0,size),n:m.n.slice(0,size)};
  for(let j=0;j<size;j+=3){
    const x=m.p[j],y=m.p[j+1],z=m.p[j+2];
    const ramp=smoothStep(clamp((z-.047)/.046,0,1));
    const oval=(u,v,w,h)=>Math.exp(-(((Math.abs(x)-u)/w)**2+((y-v)/h)**2));
+   if(brow){
+     // Raise the inner brow more than the tail. Keep this above the
+     // lash line so the speaking actor can still close both eyes.
+     const rise=ramp*smoothStep(clamp((y-.155)/.014,0,1))*oval(.028,.174,.028,.023);
+     pose.p[j+1]+=.0052*rise;
+     pose.p[j+2]+=.0011*rise;
+     continue;
+   }
    const corner=oval(.036,.071,.022,.027),cheek=oval(.056,.104,.027,.023);
    // The camera looks across his right cheek. Pull the far corner
    // higher and keep the near cheek lift above the lip. A symmetric
@@ -45,8 +53,8 @@ function boothSmile(m){
    const far=smoothStep(clamp((.036-x)/.046,0,1));
    const pull=ramp;
    const lip=oval(0,.070,.026,.010),dimple=oval(.045,.072,.010,.013);
-   pose.p[j]+=pull*(-.0004*corner+.0018*cheek)*clamp(x/.022,-1,1);
-   pose.p[j+1]+=pull*((.0032+.0108*far)*corner+.0068*cheek+.0068*lip+.0011*dimple);
+   pose.p[j]+=pull*(.0044*corner+.0031*cheek)*clamp(x/.022,-1,1);
+   pose.p[j+1]+=pull*((.0054+.0103*far)*corner+.0081*cheek+.0055*lip+.0049*dimple);
    pose.p[j+2]+=pull*((.0018-.004*far)*corner+.0032*cheek-.0015*dimple);
  }
  fitBoothNormals(pose);

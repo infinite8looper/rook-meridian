@@ -792,6 +792,12 @@ test('the booth camera sees enamel only through parted lips and no exposed eyes 
        const at=rook?1.78:2.55;
        const blink=hearthBarParty('booth',4,'','',0,at).cast.find(a=>a.role===actor.role).performance;
        const smile=material.performance;
+       // Freeze the camera and neck so we can isolate the lip seal
+       // in “mouth” and “missing”, and the vowel that follows.
+       const spoken=t=>hearthBarParty('booth',4,...hearthMeetings.bar[rook?5:2],t,4)
+         .cast.find(a=>a.role===actor.role).performance;
+       if(expose(1,spoken(rook?2.09:.47)))throw Error(actor.role+' exposed teeth on M');
+       if(!expose(1,spoken(rook?2.16:.93)))throw Error(actor.role+' lost the vowel opening');
        const neutral=[0,.338,.83].map(jaw=>expose(jaw));
        // Raising the upper lip exposes enamel independently of jaw angle.
        // Compare apertures at the same cheek and lip pose.

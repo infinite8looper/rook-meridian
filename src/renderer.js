@@ -864,24 +864,32 @@ class SpaceRenderer{
       float orbit=loc.y-eyeY;
       vec2 skin=loc.xy+vec2(.58,-.39)*loc.z;
       if(iris){
-       vec2 center=vec2(sign(loc.x)*(pilot?.039:.036),eyeY);
-       vec2 pupil=(loc.xy-center-pupilShift*.012)/.0082;
+       // The curved surface seen between the lids is lateral to the
+       // globe centre in the three-quarter shot. Fit each limbus to
+       // that opening, retaining the gaze offset through a head turn.
+       vec2 center=vec2(sign(loc.x)*(pilot?.044:.040),eyeY);
+       vec2 pupil=(loc.xy-center-pupilShift*vec2(.009,.008))/.0092;
        float r=length(pupil);
        float lid=smoothstep(-.002,.004,.004-orbit);
        float spokes=caseGrain(normalize(pupil+vec2(.0001))*26.);
        vec3 eyeColor=pilot?vec3(.24,.31,.34):vec3(.26,.143,.077);
        eyeColor*=.68+.49*spokes;
        eyeColor*=smoothstep(.37,.51,r)*(1.-.75*smoothstep(.73,.99,r));
-       vec3 white=vec3(.26,.207,.193)*(.68+.32*max(0.,nn.y));
+       vec3 white=vec3(.34,.268,.255)*(.65+.35*max(0.,nn.y));
        vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
-       float glint=1.-smoothstep(.024,.102,length(pupil-vec2(.28,.24)));
+       // Small lamp reflection and a broader streak of cold window
+       // light on the cornea. Fade both as the upper lid comes down.
+       vec2 reflection=pupil-vec2(pilot?.21:-.21,.19);
+       float glint=1.-smoothstep(.038,.18,length(reflection));
+       float pane=1.-smoothstep(.05,.19,length((pupil+vec2(.05,.18))*vec2(.26,1.)));
        float waterline=smoothstep(-.007,-.002,orbit);
-       shade=globe*(.32+.68*lid)*(.72+.28*waterline)+vec3(.29,.26,.22)*glint;
+       shade=globe*(.30+.70*lid)*(.72+.28*waterline)*(pilot?.87:.73)+lid*(vec3(.38,.35,.32)*glint+vec3(.036,.060,.085)*pane);
       }else{
        float pore=caseGrain(skin*875.)-.5;
        float spot=caseGrain(skin.yx*380.)-.5;
        float beard=(1.-smoothstep(.06,.114,loc.y))*smoothstep(.04,.082,loc.z);
-       float brow=1.-smoothstep(.003,.010,abs(loc.y-.165+.004*sin(95.*abs(loc.x))));
+       float arch=.165-.004*sin(95.*abs(loc.x));
+       float brow=1.-smoothstep(.002,.007,abs(loc.y-arch));
        brow*=smoothstep(.012,.023,abs(loc.x))*(1.-smoothstep(.047,.068,abs(loc.x)))*smoothstep(.069,.097,loc.z);
        float cheek=exp(-340.*dot(loc.xy-vec2(sign(loc.x)*.054,.112),loc.xy-vec2(sign(loc.x)*.054,.112)));
        vec3 skinLight=garment*vec3(.30,.22,.19)*(.42+.58*nn.y);
@@ -894,12 +902,18 @@ class SpaceRenderer{
        // Keep the lower rim in shadow as the eye turns under the lid.
        float span=1.-smoothstep(.012,.022,abs(abs(loc.x)-.037));
        float lidEdge=1.-smoothstep(.001,.004,abs(orbit+.004));
-       float lashes=1.-smoothstep(.001,.005,abs(orbit-.005));
+       float line=.0042-.0016*pow(clamp(abs(abs(loc.x)-.038)/.016,0.,1.),2.);
+       float lashes=1.-smoothstep(.0006,.0035,abs(orbit-line));
        float cover=span*front*(1.-smoothstep(.006,.013,abs(orbit)));
        vec3 shadow=mix(shade,vec3(.386,.228,.168),.34);
-       shadow*=1.-.22*lidEdge-.34*lashes;
+       shadow*=1.-.16*lidEdge-(pilot?.33:.51)*lashes;
        shade=mix(shade,shadow,cover);
-       shade*=1.-brow*.47;
+       shade*=1.-brow*(pilot?.45:.52);
+       // Fine crease above the upper lid, with the lower lid catching
+       // a trace of the warm table light on the side facing the lamp.
+       float fold=1.-smoothstep(.0006,.0028,abs(orbit-line-.0043));
+       shade*=1.-.23*cover*fold;
+       shade+=cover*lidEdge*vec3(.046,.021,.015);
        float underJaw=1.-smoothstep(.001,.043,loc.y);
        shade+=vec3(.084,.046,.036)*underJaw*(1.-front);
        if(pilot)shade+=vec3(.054,.031,.021)*front*(1.-smoothstep(.030,.069,loc.y));
@@ -916,14 +930,14 @@ class SpaceRenderer{
        float lip=(1.-smoothstep(.020,.025,depthLip))*
          (1.-smoothstep(.028,.042,across))*smoothstep(.075,.099,loc.z);
        float lowerLip=smoothstep(.002,.013,edgeLip);
-       float seam=1.-smoothstep(.006,.013,abs(edgeLip));
+       float seam=1.-smoothstep(.004,.011,abs(edgeLip));
        vec3 colour=pilot?vec3(.404,.172,.151):vec3(.439,.183,.177);
        vec3 tissue=colour*(.65+.22*lowerLip+.21*max(0.,nn.y)+.10*pore);
        tissue+=vec3(.077,.067,.071)*centre*lowerLip;
        tissue*=1.-.66*seam;
        float wet=1.-smoothstep(.001,.004,abs(edgeLip-.016));
        tissue+=vec3(.18,.13,.109)*wet*centre*smoothstep(.04,.46,pore);
-       shade=mix(shade,tissue,lip*(.65+.21*centre));
+       shade=mix(shade,tissue,lip*(.58+.25*centre));
        if(pilot){
         float cut=loc.x-.07+(loc.y-.108)*.35;
         float line=1.-smoothstep(.0005,.0025,abs(cut+.0008*spot));
@@ -1057,11 +1071,14 @@ class SpaceRenderer{
        // Keep expression and highlights from live lighting. Let the
        // reverse side and the animated eye islands use the unwrap alone.
        float socket=length((abs(loc.xy)-vec2(.039,col.r>.7?${boothEyeHeight.rook}:${boothEyeHeight.kade}))/vec2(.022,.009));
-       float lips=length((loc.xy-vec2(0.,.066))/vec2(.051,.022));
+       float lips=length((loc.xy-vec2(0.,.066))/vec2(.047,.019));
        lit=mix(shade,ink*(.94+.25*max(0.,dot(nn,high)))+.13*(kicker+cold),
          smoothstep(.82,1.25,min(socket,lips)));
       }
-      shade=mix(shade,lit,portraitUV.z*(hair?.84:.81)*hasRelief);
+      // Let the darker hair bed show through the lit strands.
+      // Narrow highlights on the crest, diffuse scatter underneath.
+      if(hair)shade=mix(shade,shade*.70+lit*.18,smoothstep(0.,.38,portraitUV.z));
+      shade=mix(shade,lit,portraitUV.z*(hair?.91:.81)*hasRelief);
       if(!hair){
        float side=clamp((abs(loc.x)-.021)/.032,0.,1.);
        float cheek=side*smoothstep(.039,.080,loc.y)*(1.-smoothstep(.116,.144,loc.y));

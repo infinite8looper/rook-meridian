@@ -7426,6 +7426,9 @@
       [1214,210,1196,236,1157,248,1132,266,1127,277],
       [1234,202,1206,230,1161,244,1145,269,1139,297],
       [1269,227,1222,244,1177,270,1154,276,1140,293],
+      [1241,220,1207,248,1162,262,1134,276,1114,305,1104,310],
+      [1216,222,1195,245,1161,259,1132,291,1117,299,1106,294],
+      [1254,199,1202,234,1169,239,1130,259,1111,277,1099,278],
       [1248,218,1227,242,1182,254,1156,283,1129,296],
       [1260,208,1207,237,1168,253,1130,265,1119,291],
       [1214,245,1207,256,1162,275,1137,303,1120,313],
@@ -7463,30 +7466,56 @@
           const a=sample(-1),b=sample(0),c=sample(1),d=sample(2);
           return b+.5*s*(c-a+s*(2*a-5*b+4*c-d+s*(3*(b-c)+d-a)));
         }
-        return root(value(0),value(1));
+        const p=root(value(0),value(1));
+        if(!rook){
+          // A guide beyond the temple misses the scalp. Its tangent
+          // plane can leave the tip 60 mm out in space. Bend the lock
+          // around the side of the skull, then let the end fall.
+          const length=Math.hypot(p[0],p[2]);
+          const side=smoothStep(clamp((p[0]-.030)/.045,0,1));
+          const end=smoothStep(clamp((i/steps-.56)/.44,0,1));
+          const curl=side*smoothStep(clamp((length-.097)/.055,0,1));
+          // Give each guide its own reach, and turn the ends in
+          // different directions rather than forming a blunt edge.
+          const fan=Math.sin(line[0]*1.31+line[1]*2.55);
+          const inset=curl*(length-.131+(.012+.009*fan)*end);
+          p[0]-=inset*.36;
+          p[1]-=(.011+.010*fan)*end*curl;
+          p[2]-=inset*.95;
+        }
+        return p;
       });
       for(let pass=0;pass<4;pass++){
         const src=points.slice();
         for(let j=1;j<steps;j++)points[j]=V.mix(src[j],V.mix(src[j-1],src[j+1],.5),.66);
       }
-      const width=.007+.004*random(),phase=TAU*random();
+      const width=(rook?.007:.005)+.004*random(),phase=TAU*random();
       for(let k=0;k<8;k++){
         const offset=k?(random()-.5)*width*2.6:0;
-        const radius=k?.00027+.00043*random():width;
+        const radius=k?.00024+.00039*random():width;
         const path=points.map((p,i)=>{
           const t=i/steps,wave=Math.sin(Math.PI*t);
           const out=unit(add(unit(sub(p,[0,.18,0])),scale(front,.67)));
           const tangent=unit(sub(points[Math.min(steps,i+1)],points[Math.max(0,i-1)]));
           const across=unit(cross(tangent,out));
-          const lift=(.013+.002*Math.sin(phase+8*t)+(k?.005:0))*wave**.6-.002;
+          const lift=((rook?.013:.008)+.002*Math.sin(phase+8*t)+(k?.004:0))*wave**.6-.002;
           // Let the outer waves follow the skull rather than sticking
           // straight out from the silhouette at the temple.
           const rise=unit(add(front,scale(out,.31)));
           const q=add(add(p,scale(rise,lift)),scale(across,offset*wave*(1+.24*Math.sin(11*t+k))));
+          // Split fine ends away from each other after leaving the
+          // guide. Keep the root fixed to the broad wave underneath.
+          if(k){
+            const tip=smoothStep(clamp((t-.52)/.48,0,1));
+            const bend=phase+2.4*k+5.2*t;
+            q[0]+=.005*tip*Math.cos(bend);
+            q[1]+=.009*tip*Math.sin(bend);
+            q[2]+=.006*tip*Math.cos(bend+1.2);
+          }
           // Scatter the fine ends beyond the mass, but tangle the
           // broad locks back into the temple before the wispy tips.
           const taper=rook?1:smoothStep(clamp((1-t)/.43,0,1));
-          const w=radius*(.006+.994*wave**(k?.66:.95))*(k?1:.25+.75*taper);
+          const w=radius*(.006+.994*wave**(k?.66:.95))*(k?1:.44+.56*taper);
           return {p:q,out,w,d:w*(k?.63:.39),soft:.61};
         });
         deckHairLock(m,path,3,[.65,.838+.102*random(),.30],k?3:7);
@@ -7581,14 +7610,16 @@
       // A changing radius closes the nape as the hair tucks inwards.
       for(const side of [-1,1])for(let j=0;j<27;j++){
         const a=1.80+(j+random()*.7)*1.33/27;
-        const phase=random()*TAU,end=.047+.022*random();
+        const phase=random()*TAU,end=.052+.033*random();
         const path=Array.from({length:16},(_,i)=>{
           const t=i/15,wave=Math.sin(Math.PI*t),y=.212+(end-.212)*t;
-          const angle=side*(a+.11*Math.sin(phase+9*t)+.09*t);
+          const angle=side*(a+.15*Math.sin(phase+9*t)+.045*t);
           const out=unit([Math.sin(angle),.24-t*.58,Math.cos(angle)]);
-          const depth=.115+.026*wave-.018*t+.004*Math.sin(phase+8*t);
+          // Curl the ends back towards the ear. Vary the lower edge so
+          // the nape breaks into locks instead of a single pointed tip.
+          const depth=.110+.019*wave-.026*t+.009*Math.sin(phase+9*t);
           const p=[Math.sin(angle)*depth,y,Math.cos(angle)*depth-.013];
-          const w=.0002+.020*wave**.57;
+          const w=.0002+.014*wave**.78;
           return {p,out,w,d:.42*w,soft:.76};
         });
         deckHairLock(m,path,3,[.65,.838+.102*random(),.30],6);
@@ -7650,12 +7681,13 @@
       // Narrow the upper lid and raise the lower one toward the iris.
       // The socket and brow remain fixed. Ease the cheek up into the smile.
       const lid=booth?Math.exp(-(((Math.abs(x)-.036)/.021)**4+((y-.144)/.012)**2))*smoothStep(clamp((z-.08)/.02,0,1)):0;
+      const nose=booth&&pilot?Math.exp(-((x/.023)**2+((y-.104)/.019)**2))*smoothStep(clamp((z-.103)/.023,0,1)):0;
       const lower=booth&&pilot?smoothStep(clamp((.096-y)/.046,0,1))*smoothStep(clamp((z-.084)/.033,0,1)):0;
       // The zygomatic pull is strongest at the commissures. Carry the chin
       // forward below the lip without moving the lip seal or the dentures.
       const chin=booth&&pilot?Math.exp(-((x/.041)**2+((y-.030)/.024)**2))*smoothStep(clamp((z-.060)/.037,0,1)):0;
-      m.p.push(x*width*(1-.32*collar+.18*smile),y+seal-.030*collar+.003*smile-(pilot?.13:.275)*lid*(y-.143),
-        z*depth*(1-.20*collar)-.001*smile-.002*lower+.009*chin);
+      m.p.push(x*width*(1-.32*collar+.18*smile),y+seal-.030*collar+.003*smile-.0033*nose-(pilot?.16:.17)*lid*(y-.143),
+        z*depth*(1-.20*collar)-.001*smile-.002*lower+.010*chin+.002*nose);
       if(bodyShape){
         // Raise the eye globe, lid margins and lash line as a unit.
         // Fall off across the arch and the upper cheek, leaving the
@@ -7672,9 +7704,10 @@
           const cheek=Math.exp(-(((Math.abs(x)-.054)/.026)**2+((y-.094)/.038)**2));
           const cheekPad=cheek*smoothStep(clamp((.136-y)/.025,0,1))
             *smoothStep(clamp((z-.017)/.050,0,1))*smoothStep(clamp((Math.abs(x)-.025)/.019,0,1));
-          m.p[m.p.length-3]+=.0083*cheekPad*Math.sign(x);
+          const lips=Math.exp(-((x/.042)**4+((y-.066)/.019)**2))*smoothStep(clamp((z-.070)/.034,0,1));
+          m.p[m.p.length-3]+=.0092*cheekPad*Math.sign(x)-.127*x*lips;
           const lift=lowerFace(y,z);
-          m.p[m.p.length-2]+=.009*lift;
+          m.p[m.p.length-2]+=.0105*lift;
           m.p[m.p.length-1]+=.0046*cheekPad+.004*lift;
         }
       }
@@ -7687,7 +7720,8 @@
       m.e.push(roots?-10:y<=crewLipY&&z>.053?-3:fieldworker?-8:0);
     }
     if(booth)fitBoothNormals(m);
-    if(booth&&pilot)m.smile=boothSmile(m);
+    if(booth)m.brow=boothExpression(m,true);
+    if(booth&&pilot)m.smile=boothExpression(m);
     const mouthTones=['#bcad9b','#9f8978','#714247'].map(rgb);
     for(const index of crewMouthFaces){
       const v=crewMouthVertices,i=index*13;
@@ -7695,7 +7729,7 @@
       // Keep Senet's upper incisors seated just inside the upper lip and let
       // the lower arch recede below the lip during quiet conversation.
       const lift=lowerFace(v[i+1]*.0001,v[i+2]*.0001);
-      m.p.push(v[i]*.0001*width,v[i+1]*.0001+.009*lift-(crown?(tissue===0?.0013:.0018):0),
+      m.p.push(v[i]*.0001*width,v[i+1]*.0001+.0105*lift-(crown?(tissue===0?.0013:.0018):0),
         v[i+2]*.0001*depth+.004*lift-(crown?.0015:booth&&pilot&&tissue!==2?.004:0));
       m.n.push(...unit([v[i+3]/width,v[i+4],v[i+5]/depth]));
       m.speechShape.push(v[i+6]*.0001*width,v[i+7]*.0001,v[i+8]*.0001*depth,

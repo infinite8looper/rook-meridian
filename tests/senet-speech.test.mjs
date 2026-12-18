@@ -4,6 +4,31 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('Both speakers use the installed takes for every booth line and both choices',()=>{
+ const {run}=game();
+ const lines=run(`[...hearthMeetings.bar.slice(1),hearthCounterLines.concern,
+   ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])].map(([speaker,line])=>{
+    const key=VoiceBank.key(line,speaker),clip=VoiceBank.clips[key];
+    const {hash,seconds,phones}=hearthBoothPhones[clip];
+    if(seconds!==hearthSpeech[key].seconds)throw Error('stale envelope '+line);
+    for(const [index,[start,phone]] of phones.entries()){
+      if(!senetPhoneFamily[phone]||start>=seconds*100||index&&phones[index-1][0]>=start)
+        throw Error('check '+line+' at '+start);
+    }
+    return {clip,hash};
+  })`);
+ assert.equal(lines.length,10);
+ for(const {clip,hash} of lines)assert.equal(createHash('sha256').update(readFileSync(clip)).digest('hex'),hash);
+ run(`const boothSample=(i,t)=>hearthBarParty('booth',4,...hearthMeetings.bar[i],t,4).cast
+  .filter(a=>a.boothPortrait).map(a=>a.performance)`);
+ assert.ok(run('boothSample(2,.47)[1].press>.65&&boothSample(2,.47)[0].press===undefined'));
+ assert.ok(run('boothSample(2,.77)[1].bite>.73&&boothSample(2,.93)[1].spread>.55'));
+ assert.ok(run('boothSample(2,4.02)[1].brow>.7&&boothSample(2,1.65)[1].brow<.3'));
+ assert.ok(run('boothSample(5,2.09)[0].jaw===0&&boothSample(5,2.32)[0].tongue>.80'));
+ assert.ok(run('boothSample(5,2.71)[0].jaw===0&&boothSample(5,2.71)[0].press===0'));
+ assert.ok(run('boothSample(5,5)[0].jaw===0&&boothSample(5,-.5)[0].spread===0'));
+});
+
 test('aligned Senet consonants, vowels and pauses belong to the installed recording',()=>{
  const {run}=game();
  const [clip,hash,seconds]=run('[senetDoorRecording,senetDoorClipHash,senetDoorSeconds]');

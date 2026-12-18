@@ -1,4 +1,5 @@
 import {readFile,writeFile} from 'node:fs/promises';
+import {game} from './seed-chapter.mjs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 
@@ -18,7 +19,10 @@ function boothLenses(game,controls){
  game.hearthBarParty=function(place,...args){
   // Sample the live rig without changing the pilot, dialogue or audio clock.
   const frame=controls.reviewFrame(place);
-  if(frame!=null)args=[frame,'','',frame,frame];
+  if(frame!=null){
+   const take=controls.take;
+   args=take?[4+frame,take.speaker,take.line,frame,4+frame]:[frame,'','',frame,frame];
+  }
   // Only the frame being measured returns to the four-second mark.
   // Use the quiet two-shot. An active speaker can cut to a close-up.
   // Leave the actual conversation and all clocks alone.
@@ -119,6 +123,12 @@ export async function reviewHearth(site){
  const painting='assets/art/hearth-bar.webp';
  const digest=async file=>createHash('sha256').update(await readFile(join(site,file))).digest('hex').slice(0,16);
  const [art,pilots]=await Promise.all([digest(painting),digest('review-starts.html')]);
+ const {run}=game({startFree:false});
+ const takes=run(`[...hearthMeetings.bar.slice(1),hearthCounterLines.concern,
+   ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])].map(([speaker,line])=>{
+   const clip=VoiceBank.clips[VoiceBank.key(line,speaker)];
+   return {speaker,line,clip,seconds:hearthBoothPhones[clip].seconds};
+ })`);
  const views=[
   ['Whole room',0,0,1672,941],
   ['Lamp and glass',0,0,364,324],
@@ -144,7 +154,8 @@ section{min-width:0}
 iframe,svg{display:block;width:100%;border:1px solid #334856;background:#060c11}
 iframe{aspect-ratio:1672/941}
 svg{height:auto;aspect-ratio:1672/941;overflow:hidden}
-button,a{padding:8px 12px;background:#152b36;color:#beeee8;border:1px solid #3c5c68;border-radius:5px;font:600 14px/1.4 system-ui}
+select{max-width:100%;margin:4px 0}
+button,a,select{padding:8px 12px;background:#152b36;color:#beeee8;border:1px solid #3c5c68;border-radius:5px;font:600 14px/1.4 system-ui}
 button{cursor:pointer}
 button[aria-pressed=true],button:hover,a:hover{border-color:#eab477;color:#ffcf8c}
 nav{margin-top:12px}
@@ -166,13 +177,17 @@ p{max-width:75ch;margin:.8em 0}
 <button id="sample" disabled>Compare at 4 s</button>
 <label id="slide" hidden>Camera angle <input id="shift" type="range" min="-40" max="40" step="1" value="0"></label></nav>
 <fieldset id="reach" disabled><legend>Booth motion</legend>
+<label>Performance <select id="take"><option value="">Taking a seat</option>
+${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+line.split(/[.?!]/)[0]+'</option>').join('')}</select></label>
+<button id="listen" disabled>Play voice</button>
 <button id="slow">Replay at ¼ speed</button>
 <label>Pose <input id="scrub" type="range" min="0" max="240" step="1" value="0"></label>
 <output id="instant" for="scrub">Live</output>
 <button id="live" disabled>Return to live</button>
+<div id="transcript" aria-live="polite"></div>
 </fieldset>
 <p>Select the highlighted pilot. From the entrance, walk to the counter and then to Kade’s table. From the booth, choose either question.</p>
-<p>Before choosing a question, replay the first four seconds or drag Pose. The conversation keeps running. Give the time and camera angle with your feedback.</p></section>
+<p>Before choosing a question, select a performance. Play voice follows the recording. Replay at ¼ speed and Pose are silent. Give the line, time and camera angle with your feedback.</p></section>
 <section><h2>REFERENCE PAINTING</h2>
 <svg viewBox="0 0 1672 941" role="img" aria-label="Painted bar at Hearth">
 <clipPath id="area"><rect width="1672" height="941"/></clipPath>
@@ -202,19 +217,56 @@ const match=document.getElementById('match'),shift=document.getElementById('shif
 const lens={enabled:false,label:'Whole room',shift:0};
 const reach=document.getElementById('reach'),scrub=document.getElementById('scrub'),instant=document.getElementById('instant');
 const slow=document.getElementById('slow'),live=document.getElementById('live');
-let started=null,pose=null;
+const takes=${JSON.stringify(takes).replaceAll('<','\\u003c')};
+const take=document.getElementById('take'),listen=document.getElementById('listen'),transcript=document.getElementById('transcript');
+let started=null,pose=null,voice=null;
+function stopReview(){
+ if(voice){voice.pause();voice=null}
+ started=null;
+ listen.textContent='Play voice';
+}
 function showPose(t){
  pose=t;
  live.disabled=t==null;
  scrub.value=t==null?0:Math.round(t*60);
  instant.textContent=t==null?'Live':t.toFixed(2)+' s';
 }
-live.onclick=()=>{started=null;showPose(null)};
-scrub.oninput=()=>{started=null;showPose(Number(scrub.value)/60)};
-slow.onclick=()=>{started=performance.now();showPose(0)};
+take.onchange=()=>{
+ stopReview();
+ const previous=lens.take;
+ lens.take=takes[take.value]||null;
+ if(lens.take){
+  const actor=lens.take.speaker==='Kade'?'Kade':'Rook';
+  [...views].find(button=>button.textContent===actor).click();
+  if(!lens.enabled)match.onclick();
+ }else if(previous){
+  chooseLens(false);
+  if(hud.textContent==='Show game interface')hud.onclick();
+ }
+ listen.disabled=!lens.take;
+ transcript.textContent=lens.take?.line||'';
+ scrub.max=Math.ceil((lens.take?.seconds||4)*60);
+ showPose(0);
+};
+live.onclick=()=>{take.value='';take.onchange();showPose(null)};
+scrub.oninput=()=>{stopReview();showPose(Number(scrub.value)/60)};
+slow.onclick=()=>{stopReview();started=performance.now();showPose(0)};
+listen.onclick=()=>{
+ if(voice){stopReview();return}
+ stopReview();
+ showPose(0);
+ const audio=voice=new Audio(lens.take.clip);
+ audio.volume=.72;
+ listen.textContent='Stop voice';
+ audio.onended=()=>{if(voice===audio){showPose(lens.take.seconds);stopReview()}};
+ audio.play().catch(()=>{
+  if(voice===audio){stopReview();transcript.textContent='Unable to play '+lens.take.clip}
+ });
+};
 lens.reviewFrame=place=>{
  reach.disabled=place!=='booth';
  if(reach.disabled&&pose!=null)live.onclick();
+ if(voice)showPose(voice.currentTime);
  if(started!=null){
   const duration=Number(scrub.max)/60;
   showPose(Math.min(duration,(performance.now()-started)/4000));

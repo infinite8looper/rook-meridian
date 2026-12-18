@@ -1127,6 +1127,24 @@ function showHearthBar(place,speaker='',line=''){
 }
 // The compressed folds must stay under the same fingertips as the palm turns.
 const clothTurn=-.42;
+// Emphasis follows the question or revelation, independent of volume.
+// Times are relative to the installed takes, including their lead-in.
+function boothReaction(line,t,talking){
+ const bar=hearthMeetings.bar;
+ const beat=(at,width)=>arrivalEase(t,at-width,at)*(1-arrivalEase(t,at,at+width*1.6));
+ let lift=0,dip=0;
+ if(line===bar[1][1])lift=beat(1.67,.52); // patrol desk?
+ if(line===bar[2][1]){dip=beat(1.65,.59);lift=beat(4.02,.63)} // wristband, then name
+ if(line===bar[3][1])dip=beat(1.46,.49)+.58*beat(6.78,.62);
+ if(line===bar[4][1]){lift=beat(.56,.39);dip=beat(4.05,.54)}
+ if(line===bar[5][1])dip=beat(2.51,.76)+.52*beat(3.43,.35);
+ if(line===hearthCounterLines.concern[1])lift=beat(.63,.37);
+ if(line===hearthConcerns.lonner.ask||line===hearthConcerns.ship.ask)lift=beat(1.45,.48);
+ if(line===hearthConcerns.lonner.answer)dip=beat(1.64,.54)+.7*beat(5.35,.70);
+ if(line===hearthConcerns.ship.answer){lift=beat(.92,.51);dip=beat(7.74,.52)}
+ return talking?{brow:.81*lift+.19*dip,pitch:.036*lift-.051*dip}:
+   {brow:.28*dip,pitch:-.018*lift};
+}
 function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const atDoor=place==='entrance',atCounter=place==='counter',crossing=place==='aisle',atBooth=place==='booth';
  const door=[-16.61,0,9.41],counter=[-17.72,0,15.45],booth=[-13.604,0,20.702];
@@ -1183,7 +1201,8 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    }
    yaw=turnTo(yaw,crossing?-1.79:bearing(V.sub(target,rook)),arrivalEase(along,length-(crossing?.54:.28),length));
  }else if(atBooth)yaw=-1.79;
- const jaw=recordedJaw(hearthSpeech[VoiceBank.key(line,speaker)],lineAge);
+ const voiceKey=VoiceBank.key(line,speaker),jaw=recordedJaw(hearthSpeech[voiceKey],lineAge);
+ const dialogue=atBooth&&hearthBoothPhones[VoiceBank.clips[voiceKey]];
  const cast=[
    {role:'rook',admissionBand:band,barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
     seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit)-.501*slide:0,restHands:atBooth,
@@ -1231,8 +1250,17 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    const pilot=actor.role==='rook',period=pilot?10.74:12.18,phase=clock%period;
    const blink=at=>arrivalEase(phase,at-.079,at)*(1-arrivalEase(phase,at+.014,at+.156));
    const smile=pilot&&atBooth?slide*(1-.78*arrivalEase(t,5.2,8.6))*(speaker==='Elias Rook'?.26:1):0;
-   actor.performance={jaw:actor.jaw,smile,
-     blink:(pilot?.73:.58)*Math.max(blink(pilot?1.78:2.55),blink(pilot?6.83:8.71))};
+   const talking=dialogue&&speaker===(pilot?'Elias Rook':'Kade');
+   const mouth=talking?boothArticulation(dialogue,lineAge,jaw):null;
+   if(mouth)actor.jaw=mouth.jaw;
+   const reaction=dialogue?boothReaction(line,lineAge,talking):null;
+   actor.speechPitch=reaction?.pitch||0;
+   // Let the smile fade as he describes the evacuation. Do not bring
+   // back an open grin each time the reply switches back to Kade.
+   const expression=dialogue&&line!==hearthCounterLines.concern[1] ? .14 : 1;
+   if(!talking&&pilot)actor.jaw*=expression;
+   actor.performance={jaw:actor.jaw,...mouth,smile:smile*expression*(1-(mouth?.press||0)),
+     brow:reaction?.brow||0,blink:(pilot?.73:.69)*Math.max(blink(pilot?1.78:2.55),blink(pilot?6.83:8.71))};
  }
  let camera;
  if(atDoor)camera=lookAt([-13.71,1.85,8.88],[-17.89,1.44,15.13],1.02);

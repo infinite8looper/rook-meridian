@@ -249,8 +249,8 @@ function arrivalActor(actor,t){
  // Let Kade lower her chin with the raised wrist. The eyes still
  // lead and remain inside the fitted orbit at the end of the nod.
  const nod=actor.boothPortrait?(role==='rook'?-.155*seated:-.038-.007*(actor.watchBand?.weight||0)):0;
- const head=V.basis(torsoYaw+aim.headYaw,aim.headPitch+nod,.01*weight+(actor.headTilt||0));
- const eyeYaw=clamp(aim.gazeYaw-aim.headYaw,-.42,.42),eyePitch=clamp(aim.gazePitch-aim.headPitch-nod,-.20,.20);
+ const head=V.basis(torsoYaw+aim.headYaw,aim.headPitch+nod+(actor.speechPitch||0),.01*weight+(actor.headTilt||0));
+ const eyeYaw=clamp(aim.gazeYaw-aim.headYaw,-.42,.42),eyePitch=clamp(aim.gazePitch-aim.headPitch-nod-(actor.speechPitch||0),-.20,.20);
  // Senet's portrait has a wide rectangular eye island. Scale the texture
  // excursion so the dark iris reaches her scene partner before the head.
  const eyes=actor.eyeLead?[eyeYaw*(fieldworker?1.15:1),eyePitch]:null;
