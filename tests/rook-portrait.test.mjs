@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {portrait,skinAtlas} from '../scripts/play/rook-portrait.mjs';
 import {crown} from '../scripts/play/studio-volume.mjs';
+import {fitLocks} from '../scripts/play/rook-locks.mjs';
 
 function head(){
  const m={swatch:'face',fineLocks:9,e:[0,0,0,-7,-7,-7,-8,-8,-8],
@@ -19,6 +20,37 @@ test('the fitted head rejects other residents and non-rest frames',()=>{
  assert.throws(()=>portrait({...head(),key:'arrival head kade'}),/neutral Rook/);
  assert.throws(()=>portrait({...head(),scale:[.836,1,.836]}),/neutral Rook/);
  assert.throws(()=>skinAtlas(head(),{w:1536,h:1024,pixels:[]}),/portrait sheet/);
+});
+
+test('the cylindrical hair wrap preserves the face, its paint and the crown island',()=>{
+ const d=head();
+ portrait(d);
+ const old=d.obj.m;
+ old.headFaces=new Uint16Array(6);old.mouthFaces=new Uint16Array(3);
+ const pixels=new Uint8Array(1536*1024*4);
+ for(let i=0;i<pixels.length;i+=4){
+  pixels[i]=140;pixels[i+1]=90;pixels[i+2]=70;pixels[i+3]=255;
+ }
+ const atlas=skinAtlas(d,{pixels,w:1536,h:1024});
+ const before=atlas.pixels.slice();
+ const source={images:[]};
+ assert.throws(()=>fitLocks({...d,key:'kade'},atlas,source),/balanced Rook/);
+ fitLocks(d,atlas,source);
+ const m=d.obj.m;
+ for(const k of ['p','n','panelUV'])assert.deepEqual(m[k].slice(0,27),old[k].slice(0,27));
+ assert.deepEqual(atlas.pixels.subarray(0,500*4*atlas.w),before.subarray(0,500*4*atlas.w));
+ assert.deepEqual(atlas.pixels.subarray(1024*4*atlas.w),before.subarray(1024*4*atlas.w));
+ let mapped=0;
+ for(let i=27;i<m.p.length;i+=3){
+  const u=m.panelUV[i]*atlas.w,v=m.panelUV[i+1]*atlas.h;
+  assert.ok(u>=0&&u<atlas.w&&v>=0&&v<1000);
+  if(v<500)continue;
+  const pixel=4*(Math.floor(u)+Math.floor(v)*atlas.w);
+  assert.equal(atlas.pixels[pixel],140);
+  assert.equal(atlas.pixels[pixel+3],255);
+  mapped++;
+ }
+ assert.ok(mapped>1000);
 });
 
 test('sculpt and locks preserve the source, unit normals, joint materials and crown limits',()=>{

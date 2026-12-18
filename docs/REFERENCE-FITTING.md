@@ -344,3 +344,21 @@ Run the previous capture sequence using `--balance-fit` for the candidate. The c
 5. For the final pass, group underlying surface vertices in 5 mm cells and constrain the most exposed sample in each against the rear outlines and the open interval between trouser legs. This catches a second layer of cloth when moving the visible edge alone exposes it. Keep observations below the portrait crop and above the floor. Apply the bounded field to the whole outfit and both hands.
 
 Pooled shape overlap is 95.74% with 55,530 extra and 31,592 missing pixels. Rear-1 and rear-2 gained 0.18 and 0.33 percentage points. Seven views gained and seven regressed, including a 0.21 point loss on body-4. Shape spans 94.62–96.86%. Exact pixels total 15,706 / 4,717,920 and 1,529 / 1,955,735 on the shared subject. Subject RGB error is 18.75. Every view remains below 99.5%. The cheek is an internal edge, so a more even face can still lose outline overlap. Ear visibility, angular hair edges, back-of-head streaks, the missing depth of the collar, cuff texture and boots all need further work.
+
+### Neutral Rook · hair volume and grain
+
+Study a198feb9da0ac437 uses the same cameras and the balanced cheeks. Reproduce the comparison in a new directory from the repository root.
+
+```sh
+art=docs/art-reference/hearth/rook-01
+run=$(mktemp -d)
+node scripts/play/hearth-neutral-study.mjs "$run/frames" "$art" --locks-fit
+node scripts/play/measure-neutral.mjs "$art" "$run/frames" "$art/balance-fit.json" "$run/measured.json"
+cmp "$run/measured.json" "$art/locks-fit.json"
+```
+
+Fit the independent locks with eight more steps on the 8 mm crown lattice. Restore all 52,011 underlying entries including facial skin, mouth, eyes and throat. On this head the maximum movement of a hair vertex was 4.66 mm. Verify the protected positions, normals and skin atlas independently before inspecting the renders.
+
+For the texture, estimate the hair envelope in rest space on 72 angular bins and 80 rows at 4 mm intervals. Smooth the envelope, register the four fixed swatches against their outer edges, then wrap their grain around the crown and nape. Preserve the overhead island within 34 mm of the pole to avoid fanning the part across the crown. Direct rear projection stretched badly at the sides. Blending planar projections left vertical streaks. Additional helical curls made the temples too wide and looked braided. The cylindrical mapping still leaves sharp tips at the forehead and streaks near the ears.
+
+All six portrait silhouettes improved, as did the mean absolute RGB error in the upper 315 rows of each portrait. Three standing views gained and five lost up to 0.044 percentage points. Overall overlap rose to 95.82% with 55,207 extra and 30,159 missing pixels. Individual views span 94.58–97.26%. Exact RGBA totals are 15,732 / 4,717,920 overall and 1,555 / 1,957,168 on shared foreground. Subject RGB error is 18.39. No view meets 99.5%. Inspect the occluded upper ears, hard line at the temples, sideburns and jacket collar next.
