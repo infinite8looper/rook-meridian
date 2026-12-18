@@ -1003,6 +1003,24 @@ function hearthApronTraffic(clock){
  return {pos:[137-73*cs,20.5-4.5*cs,68-128*sn],
    basis:V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]),.13*sn)};
 }
+// The table map resolves about a fingertip per cell. Gather each
+// patch of skin that approaches the oak once, instead of darkening
+// the same cell for every vertex of a densely modelled fingernail.
+function hearthFingerShadows(actor,side,at,yaw,shade){
+ const points=side<0?kadeUpperHand:kadeLowerHand;
+ const basis=V.basis(yaw,actor.palmPitch(side)),contacts=new Set();
+ for(let i=0;i<points.length;i+=18){
+   const x=side*points[i]*.0001,y=points[i+1]*.0001,z=points[i+2]*.0001-.085;
+   const h=at[1]+basis[0][1]*x+basis[1][1]*y+basis[2][1]*z-.780;
+   if(h>.016)continue;
+   const u=basis[0][0]*x+basis[1][0]*y+basis[2][0]*z;
+   const v=basis[0][2]*x+basis[1][2]*y+basis[2][2]*z;
+   const cell=64*Math.round(u/.021)+Math.round(v/.021);
+   if(contacts.has(cell))continue;
+   contacts.add(cell);
+   shade(at[0]+u,at[2]+v,.031,.032,.43);
+ }
+}
 let hearthFurnitureLight;
 function hearthBarFurnitureLight(room){
  const ox=hearthBarOrigin[0],oz=hearthBarOrigin[2];
@@ -1080,6 +1098,7 @@ function hearthBarFurnitureLight(room){
    for(const side of [-1,1]){
      const at=actor.grips(side),angle=actor.palmYaw?.(side)??actor.yaw-side*(actor.role==='bartender'?.12:.18);
      const amount=actor.gripWeight??1;
+     if(actor.crossed)hearthFingerShadows(actor,side,at,angle,shade);
      if(side===1&&actor.cup){
        // Follow the weight transfer to the little-finger side of
        // Rook's palm as his thumb settles on the handle.
@@ -1168,7 +1187,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const cast=[
    {role:'rook',admissionBand:band,barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
     seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit)-.501*slide:0,restHands:atBooth,
-    coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.214*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.894:crossing?1.08-.186*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.06+.533*(1-arrivalEase(t,5.2,8.6)))*slide:0,phase:.11,
+    coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.214*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.894:crossing?1.08-.186*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.06+.628*(1-arrivalEase(t,5.2,8.6)))*slide:0,phase:.11,
     elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.12,.825,rook[2]+.66]:[-14.11,.784,rook[2]-.323]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
     // Draw the wrists behind the near corner, then lift the hanging
     // hands clear of the cushion before sliding along the bench.
@@ -1199,8 +1218,8 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
       V.mix([-17.72,1.50,19.88],[-14.172,.81,20.014],crossing?arrivalEase(t,5.67,6.8):0),
     // Lay her right forearm along the wood. Rest the other hand
     // across the cuff, fingers facing back toward Rook.
-    crossed:true,palmYaw:s=>s>0?-2.81:-.40,palmPitch:s=>s<0?-.28:0,
-    grips:s=>s>0?[-14.063,.809,kade[2]+.052-.044*reachTable]:[-14.154,.846,kade[2]+.102-.044*reachTable]},
+    crossed:true,palmYaw:s=>s>0?-2.99:-.40,palmPitch:s=>s<0?-.335:0,
+    grips:s=>s>0?[-14.050,.809,kade[2]+.008-.044*reachTable]:[-14.139,.852,kade[2]+.055-.044*reachTable]},
    {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,
     grips:s=>[-14.37-s*.15,.807,15.62]},
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},

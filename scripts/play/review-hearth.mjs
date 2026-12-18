@@ -12,6 +12,7 @@ function boothLenses(game,controls){
   'Mug and hand':[[-14.23,.855,20.59],.135],
   'Rook':[[-13.80,1.185,20.65],.225],
   'Kade':[[-13.82,1.173,19.80],.225],
+  'Crossed hands':[[-14.085,.853,19.764],.137],
   'Patrons and apron':[[-13.34,1.36,20.32],.245]
  };
  game.hearthBarParty=function(place,...args){
@@ -124,6 +125,7 @@ export async function reviewHearth(site){
   ['Mug and hand',305,545,452,307],
   ['Rook',136,63,682,620],
   ['Kade',974,115,684,634],
+  ['Crossed hands',1086,527,514,242],
   ['Patrons and apron',644,0,454,511]
  ];
  const buttons=views.map(([label,...bounds])=>`<button data-view="${bounds.join(' ')}">${label}</button>`).join('');
@@ -170,7 +172,7 @@ p{max-width:75ch;margin:.8em 0}
 <button id="live" disabled>Return to live</button>
 </fieldset>
 <p>Select the highlighted pilot. From the entrance, walk to the counter and then to Kade’s table. From the booth, choose either question.</p>
-<p>Before choosing a question, replay the first three seconds or drag Pose. The conversation keeps running. Give the time and camera angle with your feedback.</p></section>
+<p>Before choosing a question, replay the first four seconds or drag Pose. The conversation keeps running. Give the time and camera angle with your feedback.</p></section>
 <section><h2>REFERENCE PAINTING</h2>
 <svg viewBox="0 0 1672 941" role="img" aria-label="Painted bar at Hearth">
 <clipPath id="area"><rect width="1672" height="941"/></clipPath>
@@ -214,8 +216,9 @@ lens.reviewFrame=place=>{
  reach.disabled=place!=='booth';
  if(reach.disabled&&pose!=null)live.onclick();
  if(started!=null){
-  showPose(Math.min(3,(performance.now()-started)/4000));
-  if(pose>=3)started=null;
+  const duration=Number(scrub.max)/60;
+  showPose(Math.min(duration,(performance.now()-started)/4000));
+  if(pose>=duration)started=null;
  }
  return pose;
 };

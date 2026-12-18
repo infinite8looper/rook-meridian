@@ -1,6 +1,9 @@
 'use strict';
 // Row 33 of the fitted head crosses the seam between the lips, in head coordinates.
 const crewLipY=1.335+.346*29/90-1.392;
+// Heights on the fitted Hearth skull, shared by the sockets, eye
+// shader and admission band sightline. The donor centre is .144 m.
+const boothEyeHeight={rook:.147,kade:.1495};
 function crewJawWeight(x,y,z,edge){
  if(y>crewLipY+.001||Math.abs(y-crewLipY)<.001&&edge!==-3)return 0;
  return smoothStep(clamp((z-.053)/.042,0,1))*(1-smoothStep(clamp((Math.abs(x)-.018)/.032,0,1)))*
@@ -847,27 +850,33 @@ class SpaceRenderer{
      shade+=garment*vec3(.202,.129,.083)*max(0.,dot(nn,high));
      // The teeth and tongue are sheltered from the backlight, even when
      // seen edge-on through the slit between the lips.
-     if(fittedSpeech>.5&&em== -7.)shade=(result*.92+bounce*.38)*(.61+.39*smoothstep(.28,.88,abs(dot(nn,view))));
+     if(fittedSpeech>.5&&em== -7.){
+      float reach=smoothstep(.086,.111,loc.z);
+      float exposed=smoothstep(.26,.84,abs(dot(nn,view)));
+      shade=(result*vec3(1.07,.99,.94)+bounce*.27)*(.39+.61*exposed)*(.55+.55*reach);
+     }
      if(fittedSpeech>.5&&em> -6.5&&atlas.x>=0.){
       // Work in face coordinates. The lids keep their occlusion while
       // the iris and its darker limbus turn independently under them.
       bool iris=surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70;
       bool pilot=col.r>.7;
+      float eyeY=pilot?${boothEyeHeight.rook}:${boothEyeHeight.kade};
+      float orbit=loc.y-eyeY;
       vec2 skin=loc.xy+vec2(.58,-.39)*loc.z;
       if(iris){
-       vec2 center=vec2(sign(loc.x)*(pilot?.039:.036),.144);
+       vec2 center=vec2(sign(loc.x)*(pilot?.039:.036),eyeY);
        vec2 pupil=(loc.xy-center-pupilShift*.012)/.0082;
        float r=length(pupil);
-       float lid=smoothstep(-.002,.004,.148-loc.y);
+       float lid=smoothstep(-.002,.004,.004-orbit);
        float spokes=caseGrain(normalize(pupil+vec2(.0001))*26.);
        vec3 eyeColor=pilot?vec3(.24,.31,.34):vec3(.26,.143,.077);
        eyeColor*=.68+.49*spokes;
        eyeColor*=smoothstep(.37,.51,r)*(1.-.75*smoothstep(.73,.99,r));
-       vec3 white=vec3(.31,.242,.221)*(.7+.3*max(0.,nn.y));
+       vec3 white=vec3(.26,.207,.193)*(.68+.32*max(0.,nn.y));
        vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
-       float glint=1.-smoothstep(.044,.133,length(pupil-vec2(.27,.28)));
-       float waterline=smoothstep(.137,.142,loc.y);
-       shade=globe*(.24+.56*lid)*(.52+.48*waterline)+vec3(.47,.41,.33)*glint;
+       float glint=1.-smoothstep(.024,.102,length(pupil-vec2(.28,.24)));
+       float waterline=smoothstep(-.007,-.002,orbit);
+       shade=globe*(.32+.68*lid)*(.72+.28*waterline)+vec3(.29,.26,.22)*glint;
       }else{
        float pore=caseGrain(skin*875.)-.5;
        float spot=caseGrain(skin.yx*380.)-.5;
@@ -882,8 +891,14 @@ class SpaceRenderer{
        float front=smoothstep(.025,.095,loc.z);
        float soft=front*smoothstep(.004,.063,loc.y)*(1.-smoothstep(.134,.152,loc.y));
        shade+=vec3(.035,.007,.003)*cheek+vec3(.078,.049,.031)*soft;
-       shade*=1.-(pilot?.31:.34)*front*(1.-smoothstep(.002,.006,abs(loc.y-.139)))
-         *(1.-smoothstep(.014,.022,abs(abs(loc.x)-.037)));
+       // Keep the lower rim in shadow as the eye turns under the lid.
+       float span=1.-smoothstep(.012,.022,abs(abs(loc.x)-.037));
+       float lidEdge=1.-smoothstep(.001,.004,abs(orbit+.004));
+       float lashes=1.-smoothstep(.001,.005,abs(orbit-.005));
+       float cover=span*front*(1.-smoothstep(.006,.013,abs(orbit)));
+       vec3 shadow=mix(shade,vec3(.386,.228,.168),.34);
+       shadow*=1.-.22*lidEdge-.34*lashes;
+       shade=mix(shade,shadow,cover);
        shade*=1.-brow*.47;
        float underJaw=1.-smoothstep(.001,.043,loc.y);
        shade+=vec3(.084,.046,.036)*underJaw*(1.-front);
@@ -902,12 +917,12 @@ class SpaceRenderer{
        float lowerLip=smoothstep(.002,.013,edgeLip);
        float seam=1.-smoothstep(.006,.013,abs(edgeLip));
        vec3 colour=pilot?vec3(.404,.172,.151):vec3(.439,.183,.177);
-       vec3 tissue=colour*(.69+.21*lowerLip+.21*max(0.,nn.y)+.10*pore);
-       tissue+=vec3(.101,.047,.046)*centre*lowerLip;
+       vec3 tissue=colour*(.65+.22*lowerLip+.21*max(0.,nn.y)+.10*pore);
+       tissue+=vec3(.077,.067,.071)*centre*lowerLip;
        tissue*=1.-.66*seam;
        float wet=1.-smoothstep(.001,.004,abs(edgeLip-.016));
        tissue+=vec3(.18,.13,.109)*wet*centre*smoothstep(.04,.46,pore);
-       shade=mix(shade,tissue,lip*(.64+.21*centre));
+       shade=mix(shade,tissue,lip*(.65+.21*centre));
        if(pilot){
         float cut=loc.x-.07+(loc.y-.108)*.35;
         float line=1.-smoothstep(.0005,.0025,abs(cut+.0008*spot));
@@ -970,7 +985,15 @@ class SpaceRenderer{
        float sleeve=smoothstep(-.004,.053,loc.z);
        float down=smoothstep(-.84,.12,nn.y);
        shade*=mix(vec3(.49,.40,.36),vec3(1.03,1.02,.99),sleeve)*(.64+.36*down);
-       shade+=vec3(.047,.012,.006)*knuckle;
+       // Cool window fill over the dorsum. Lower surfaces pick up
+       // progressively less light as they settle onto the wood.
+       float height=(eye-fromEye).y-.780;
+       float ambient=smoothstep(.000,.021,height);
+       vec3 flesh=vec3(.56,.355,.279)*(.50+.52*down)*(.91+.13*pores+.11*marks);
+       shade=mix(shade,flesh,.42*sleeve);
+       shade+=vec3(.034,.016,.014)*knuckle;
+       shade*=mix(vec3(.56,.44,.41),vec3(1.),ambient);
+       shade+=vec3(.025,.043,.062)*ridge*ambient;
       }else{
        float occlusion=arm?smoothstep(.111,.165,-loc.y):1.;
        float table=smoothstep(-.90,.23,nn.y);
@@ -1025,7 +1048,7 @@ class SpaceRenderer{
       if(!hair){
        // Keep expression and highlights from live lighting. Let the
        // reverse side and the animated eye islands use the unwrap alone.
-       float socket=length((abs(loc.xy)-vec2(.039,.144))/vec2(.022,.009));
+       float socket=length((abs(loc.xy)-vec2(.039,col.r>.7?${boothEyeHeight.rook}:${boothEyeHeight.kade}))/vec2(.022,.009));
        float lips=length((loc.xy-vec2(0.,.066))/vec2(.051,.022));
        lit=mix(shade,ink*(.94+.25*max(0.,dot(nn,high)))+.13*(kicker+cold),
          smoothstep(.82,1.25,min(socket,lips)));

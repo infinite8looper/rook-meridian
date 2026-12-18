@@ -246,7 +246,9 @@ function arrivalActor(actor,t){
   aim.gazeYaw=clamp(blend(start.gazeYaw+offset,aim.gazeYaw,actor.eyeTravel),-neckLimit-.42,neckLimit+.42);
   aim.gazePitch=blend(start.gazePitch,aim.gazePitch,actor.eyeTravel);
  }
- const nod=actor.boothPortrait?(role==='rook'?-.155*seated:-.038):0;
+ // Let Kade lower her chin with the raised wrist. The eyes still
+ // lead and remain inside the fitted orbit at the end of the nod.
+ const nod=actor.boothPortrait?(role==='rook'?-.155*seated:-.038-.007*(actor.watchBand?.weight||0)):0;
  const head=V.basis(torsoYaw+aim.headYaw,aim.headPitch+nod,.01*weight+(actor.headTilt||0));
  const eyeYaw=clamp(aim.gazeYaw-aim.headYaw,-.42,.42),eyePitch=clamp(aim.gazePitch-aim.headPitch-nod,-.20,.20);
  // Senet's portrait has a wide rectangular eye island. Scale the texture
@@ -258,7 +260,7 @@ function arrivalActor(actor,t){
  if(actor.watchBand&&eyes){
    // Resolve the gaze in the rolled skull frame. Merely subtracting
    // pitch angles leaves her looking above the wrist on a tilted head.
-   const axes=worldAxes(head),centre=mountToWorld([0,.144,.096],world(headOrigin),axes,scale*portraitScale);
+   const axes=worldAxes(head),centre=mountToWorld([0,boothEyeHeight[role],.096],world(headOrigin),axes,scale*portraitScale);
    const ray=V.unit(V.sub(actor.watchBand.at,centre));
    const [x,y,z]=axes.map(axis=>V.dot(axis,ray)),w=actor.watchBand.weight;
    eyes[0]+=w*(clamp(Math.atan2(x,z),-.42,.42)-eyes[0]);
@@ -271,7 +273,7 @@ function arrivalActor(actor,t){
     world([lateral,hip,0]),[scale*workHips,scale,scale],root,24,'#ffffff','art/deck-workwear.webp');
  // Fit the rolled jacket and admission bracelet to the same arm
  // length used by the solver, including during the walk to the seat.
- const forearmFit=actor.barCollar?1.178:1;
+ const forearmFit=actor.barCollar?1.178:actor.crossed?1.076:1;
  const limb=(part,at,basis,side)=>{
    if(fit&&['thigh','shin','boot'].includes(part)){
      r.mesh('arrival '+part+' '+role+side+(wearer?' bar':''),()=>Landmarks.crewTrousers(part,side,trouserTile,wearer),

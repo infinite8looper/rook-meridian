@@ -681,6 +681,22 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
  assert.ok(stats.cup>.002&&stats.bulb>.01&&stats.compression>0&&stats.compression<.025,JSON.stringify(stats));
 });
 
+test('the shadows under Kade’s fingertips move with the reach and clear lifted skin',()=>{
+ const run=open(new Map());
+ const rows=run(`[0,4].map(t=>{
+   const actor=hearthBarParty('booth',t,'','',0,t).cast.find(a=>a.role==='kade');
+   const samples=[],lifted=[];
+   for(const side of [-1,1]){
+     const at=actor.grips(side),yaw=actor.palmYaw(side);
+     hearthFingerShadows(actor,side,at,yaw,(x,z)=>samples.push(z));
+     hearthFingerShadows(actor,side,V.add(at,[0,.1,0]),yaw,(x,z)=>lifted.push(z));
+   }
+   return {count:samples.length,z:samples.reduce((a,b)=>a+b,0)/samples.length,raised:lifted.length};
+ })`);
+ for(const row of rows)assert.ok(row.count>3&&row.raised===0,JSON.stringify(row));
+ assert.ok(Math.abs(rows[0].z-rows[1].z-.044)<.001,JSON.stringify(rows));
+});
+
 test('Kade rests her upper fingers on her other hand through the lean',()=>{
  const run=open(new Map());
  const measures=run(`(()=>{
@@ -758,6 +774,18 @@ test('the booth camera sees enamel only through parted lips and no exposed eyes 
              const enamel=i>=headEnd&&crewMouthVertices[13*crewMouthFaces[i-headEnd]+12]!==2;
              visible[index]=Number(eyes?globe:enamel);
            }
+         }
+         // The painted smile rises toward the incisors. Comparing total
+         // area alone missed a reversed slope that read as a grimace.
+         if(rook&&!eyes&&performance===material.performance){
+           const upperEdge=(x0,x1)=>{
+             for(let y=0;y<height;y++)for(let x=x0;x<=x1;x++){
+               if(visible[y*width+x-left])return y+top;
+             }
+             throw Error('missing visible tooth row at '+x0);
+           };
+           const back=upperEdge(570,577),front=upperEdge(591,599);
+           if(back-front<2||back-front>9)throw Error('smile slope '+back+' to '+front);
          }
          return visible.reduce((a,b)=>a+b,0);
        }

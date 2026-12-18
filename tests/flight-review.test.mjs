@@ -289,7 +289,7 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   const loads=[],rect={},reference={querySelector:()=>rect,setAttribute(k,v){this[k]=v}};
   rect.setAttribute=reference.setAttribute;
   const match={setAttribute:reference.setAttribute},slide={},shift={},ui={style:{}},hud={};
-  const slow={},live={},scrub={},instant={},reach={};
+  const slow={},live={},scrub={max:"240"},instant={},reach={};
   let clock=100;
   const game={lookAt:(eye,at,fov)=>({eye,at,fov}),hearthBarParty:(place,t,...line)=>({place,t,line,camera:{fov:.43,boothLight:1}})};
   const frame={set src(v){loads.push(v)},contentWindow:game,contentDocument:{getElementById:key=>key==='ui'?ui:null}};
@@ -332,8 +332,14 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   assert.equal(instant.textContent,'4.00 s');
   live.onclick();
   assert.equal(shot().t,2.63);
+  buttons.find(b=>b.textContent==='Crossed hands').onclick();
+  assert.equal(reference.viewBox,'1086 527 514 242');
+  assert.equal(shot().camera.fov,.137);
   slow.onclick();clock+=13000;
-  assert.equal(shot().t,3);
+  assert.equal(shot().t,3.25);
+  clock+=4000;
+  assert.equal(shot().t,4);
+  assert.equal(instant.textContent,'4.00 s');
   assert.equal(shot('counter').t,2.63);
   assert.equal(shot().t,2.63);
   assert.equal(instant.textContent,'Live');

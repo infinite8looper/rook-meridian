@@ -32,7 +32,7 @@ test('Kade follows the moving admission band in head space as Rook presents it',
      if(key==='arrival forearm rook1 rolled')band=mountToWorld([0,-.21,0],p,a,s);
      if(key!=='arrival head kade booth')return;
      eyes=m.eyes;
-     const centre=mountToWorld([0,.144,.096],p,a,s);
+     const centre=mountToWorld([0,boothEyeHeight.kade,.096],p,a,s);
      target=V.unit(V.sub(band,centre));
      target=Math.asin(V.dot(target,a[1]));
    };

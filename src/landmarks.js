@@ -7402,11 +7402,11 @@
       [475,222,441,242,401,232,376,250,361,272,338,287],
       [487,227,450,262,413,267,382,275,365,297,350,308],
       [455,254,421,275,391,292,378,327,387,353],
-      [425,261,386,282,370,312,375,350,392,378],
+      [425,261,386,282,370,312,376,334,401,361],
       [411,242,373,259,357,293,363,320,381,342],
       [399,246,377,272,363,305,377,334,388,360],
-      [383,241,366,269,361,301,371,328,394,352],
-      [420,274,400,287,389,316,394,342,405,366],
+      [383,241,366,269,361,301,371,328,403,351],
+      [420,274,400,287,389,316,397,341,413,358],
       [385,241,359,281,370,319,388,335,410,346],
       [407,256,387,281,378,307,392,337,417,348],
       [560,169,580,149,607,158,618,192,612,226],
@@ -7428,7 +7428,7 @@
       [1269,227,1222,244,1177,270,1154,276,1140,293],
       [1248,218,1227,242,1182,254,1156,283,1129,296],
       [1260,208,1207,237,1168,253,1130,265,1119,291],
-      [1214,245,1207,256,1162,275,1137,305,1128,314],
+      [1214,245,1207,256,1162,275,1137,303,1120,313],
       [1319,174,1299,199,1309,235,1347,271,1363,310],
       [1330,176,1318,213,1343,249,1365,270,1378,297],
       [1329,162,1354,178,1363,220,1379,257,1366,303],
@@ -7472,7 +7472,7 @@
       const width=.007+.004*random(),phase=TAU*random();
       for(let k=0;k<8;k++){
         const offset=k?(random()-.5)*width*2.6:0;
-        const radius=k?.00021+.00051*random():width;
+        const radius=k?.00027+.00043*random():width;
         const path=points.map((p,i)=>{
           const t=i/steps,wave=Math.sin(Math.PI*t);
           const out=unit(add(unit(sub(p,[0,.18,0])),scale(front,.67)));
@@ -7483,7 +7483,10 @@
           // straight out from the silhouette at the temple.
           const rise=unit(add(front,scale(out,.31)));
           const q=add(add(p,scale(rise,lift)),scale(across,offset*wave*(1+.24*Math.sin(11*t+k))));
-          const w=radius*(.006+.994*wave**(k?.82:.94));
+          // Scatter the fine ends beyond the mass, but tangle the
+          // broad locks back into the temple before the wispy tips.
+          const taper=rook?1:smoothStep(clamp((1-t)/.43,0,1));
+          const w=radius*(.006+.994*wave**(k?.66:.95))*(k?1:.25+.75*taper);
           return {p:q,out,w,d:w*(k?.63:.39),soft:.61};
         });
         deckHairLock(m,path,3,[.65,.838+.102*random(),.30],k?3:7);
@@ -7578,12 +7581,12 @@
       // A changing radius closes the nape as the hair tucks inwards.
       for(const side of [-1,1])for(let j=0;j<27;j++){
         const a=1.80+(j+random()*.7)*1.33/27;
-        const phase=random()*TAU,end=.042+.026*random();
+        const phase=random()*TAU,end=.047+.022*random();
         const path=Array.from({length:16},(_,i)=>{
           const t=i/15,wave=Math.sin(Math.PI*t),y=.212+(end-.212)*t;
-          const angle=side*(a+.084*Math.sin(phase+6*t)+.15*t);
+          const angle=side*(a+.11*Math.sin(phase+9*t)+.09*t);
           const out=unit([Math.sin(angle),.24-t*.58,Math.cos(angle)]);
-          const depth=.115+.028*wave-.032*t+.003*Math.sin(phase+8*t);
+          const depth=.115+.026*wave-.018*t+.004*Math.sin(phase+8*t);
           const p=[Math.sin(angle)*depth,y,Math.cos(angle)*depth-.013];
           const w=.0002+.020*wave**.57;
           return {p,out,w,d:.42*w,soft:.76};
@@ -7597,7 +7600,7 @@
     for(const side of [-1,1])for(let i=0;i<16;i++){
       const q=(i+random()*.42)/16,root=part+side*(.12+.48*q);
       const azimuth=side*(.72+.84*q)+part*.30;
-      const end=1.602-.044*q-.023*random()+(rook?.003:.021);
+      const end=1.602-.044*q-.023*random()+(rook?.046-.022*q:.021);
       const phase=random()*TAU,depth=.007+.010*random();
       for(let k=0;k<5;k++){
         const offset=(random()-.5)*.075;
@@ -7654,6 +7657,14 @@
       m.p.push(x*width*(1-.32*collar+.18*smile),y+seal-.030*collar+.003*smile-(pilot?.13:.275)*lid*(y-.143),
         z*depth*(1-.20*collar)-.001*smile-.002*lower+.009*chin);
       if(bodyShape){
+        // Raise the eye globe, lid margins and lash line as a unit.
+        // Fall off across the arch and the upper cheek, leaving the
+        // bridge of the nose and the base of the brow in place.
+        const socket=smoothStep(clamp((z-.052)/.033,0,1))
+          *smoothStep(clamp((Math.abs(x)-.004)/.013,0,1))
+          *smoothStep(clamp((.079-Math.abs(x))/.021,0,1))
+          *smoothStep(clamp((.032-Math.abs(y-.144))/.019,0,1));
+        m.p[m.p.length-2]+=(boothEyeHeight[role]-.144)*socket;
         for(let axis=0;axis<3;axis++)m.p[m.p.length-3+axis]+=.000063*bodyShape[index*3+axis];
         if(kade){
           // Fill the lower cheek behind the corner of the mouth. Fade
@@ -7728,7 +7739,8 @@
       // Keep the undergrowth behind the pinna. The fitted outer
       // waves already dress the temple and continue down to the neck.
       const ear=1-smoothStep(clamp((Math.abs(front-.554)-.084)/.254,0,1));
-      const end=booth?Math.max(tip,1.478+.096*ear):tip;
+      const brow=smoothStep(clamp((front-.60)/.22,0,1));
+      const end=booth?Math.max(tip,1.478+.096*ear,1.475+.146*brow):tip;
       const start=1.653+.023*random(),phase=random()*TAU;
       const thick=(kade?.0011:.00125)*(.7+.5*random()),wide=(kade?.0031:marr?.0031:.0045)*(.72+.55*random());
       const shift=fieldworker?.78*normAngle(Math.PI-a):pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):marr?.56*Math.sin(a+.91):.19*Math.sin(a+.9);

@@ -213,7 +213,22 @@ def crossed_pose(vertices, chains, upper):
     if not upper:
         # The soft pad bears on the wood at the underside of the palm.
         result[:, 1] -= .005*np.clip((.006-result[:, 1])/.018,0,1)*np.clip((.089-z)/.034,0,1)
+        # Roll weight onto the hypothenar pad and the outside of the
+        # little finger. Apply a continuous change to the whole surface
+        # so neighbouring digits keep their clearance as the flesh yields.
+        across, high, reach = result.T
+        side = np.clip((across+.009)/.049,0,1)
+        side = side*side*(3-2*side)
+        heel = np.exp(-((reach-.093)/.049)**2)
+        result[:, 1] -= side*heel*(.003+.011*np.clip((.012-high)/.024,0,1))
+        result[:, 1] += .002*np.exp(-((reach-.101)/.022)**2)*np.clip(high/.014,0,1)
         result[:, 1] = -.029 + .003*np.logaddexp(0, (result[:, 1]+.029)/.003)
+    else:
+        # Promote the four extensor ridges on the visible back, keeping
+        # the contact side and pads seated against the opposite hand.
+        across, high, reach = result.T
+        back = np.clip((high-.002)/.016,0,1)*np.exp(-((reach-.060)/.047)**2)
+        result[:, 1] += back*(.004+.0016*np.cos(298*across))
     return result
 
 
