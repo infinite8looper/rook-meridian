@@ -248,6 +248,33 @@ test('Rook’s upper and lower teeth clear the posed mouth during smiles and spe
  assert.equal(poses,15);
 });
 
+test('Rook’s booth hair follows the fibre swatch and his skin landmarks stay on the fitted face',()=>{
+ const {run}=game({startFree:false});
+ const result=run(`(()=>{
+   const m=Landmarks.boothHead('rook'),nostrils=[0,0],temples=[0,0];
+   let fibres=0,rim=0,invalid=0;
+   for(let i=0;i<m.e.length;i++){
+     const j=3*i,x=m.p[j],y=m.p[j+1],z=m.p[j+2],side=x<0?0:1;
+     const u=m.uv[2*i],v=m.uv[2*i+1];
+     if(i<m.headFaces.length){
+       // The crease belongs on the underside of each nasal wing.
+       if(Math.abs(u-.529)<.003&&Math.abs(x)>.012&&Math.abs(x)<.021&&
+           y>.093&&y<.101&&z>.121&&m.n[j+1]<-.65)nostrils[side]++;
+       if(x<-.111&&z<-.019&&y>.13&&y<.15&&v>.74&&v<.79)rim++;
+     }else if(m.e[i]===-10){
+       const length=Math.hypot(2*m.c[j]-1,2*m.c[j+1]-1,2*m.c[j+2]-1);
+       if(!(Math.abs(length-1)<1e-5&&u*1024>=840&&u*1024<=1013&&v*1024>=936&&v*1024<=1011))invalid++;
+       if(Math.abs(x)>.105&&z>.018&&z<.051&&y>.164&&y<.19)temples[side]++;
+       fibres++;
+     }
+   }
+   return {invalid,fibres,nostrils,temples,rim};
+ })()`);
+ assert.equal(result.invalid,0);
+ assert.ok(result.fibres>0&&result.temples.every(n=>n>0));
+ assert.ok(result.rim>0&&result.nostrils.every(n=>n>0));
+});
+
 test('Rook’s lip corners rise together in the head frame and stay stitched during speech',()=>{
  const {run}=game({startFree:false});
  const report=run(`(()=>{

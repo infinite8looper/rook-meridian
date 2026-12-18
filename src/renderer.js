@@ -373,6 +373,16 @@ class SpaceRenderer{
      px.y+=.18*max(0.,(rook?166.:187.)-px.y);
      weight=(1.-smoothstep(.81,1.18,length(uv)))*
        smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
+     // Do not pull a single projected texel down a foreshortened lock.
+     if(rook&&aUV.x>.82&&aUV.y>.914){
+      float axial=abs(dot(2.*aC-1.,vec3(.80,.32,.51)));
+      float crest=smoothstep(545.,595.,px.x)*smoothstep(0.,38.,237.-px.y);
+      float inside=smoothstep(143.,160.,px.y-.35*max(0.,px.x-565.))*(1.-smoothstep(619.,628.,px.x));
+      weight=mix(weight,1.,.82*crest*inside*smoothstep(-.04,.002,dot(aP,vec3(.8,0.,.6))));
+      weight*=1.-crest*(1.-inside);
+      weight*=1.-.78*smoothstep(.85,.996,axial);
+      weight*=1.-smoothstep(187.,214.,px.y)*smoothstep(519.,532.,px.x)*(1.-smoothstep(592.,610.,px.x));
+     }
     }else{
      vec3 facing=rook?vec3(.85,.21,.47):vec3(-.64,.25,.72);
      weight=smoothstep(.09,.52,dot(aN,facing))*smoothstep(.002,.035,aP.y);
@@ -380,6 +390,7 @@ class SpaceRenderer{
      // The dark cloth immediately below Kade's chin must not follow
      // the jaw when she looks up from the wristband.
      if(!rook)px.y-=.77*max(0.,px.y-427.)*(1.-smoothstep(1210.,1250.,px.x));
+     if(rook)px.x-=3.*smoothstep(600.,615.,px.x)*smoothstep(325.,339.,px.y)*smoothstep(0.,12.,353.-px.y);
      // Keep the reference eyes and teeth out of the actor's skin.
      vec2 nearEye=rook?vec2(551.,291.):vec2(1255.,336.);
      vec2 farEye=rook?vec2(605.,280.):vec2(1176.,316.);
@@ -476,6 +487,7 @@ class SpaceRenderer{
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 portraitUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform vec4 bellSkips;
+  uniform float portraitFit;
   uniform vec3 scale;
   uniform vec2 caseFinish;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
@@ -988,6 +1000,8 @@ class SpaceRenderer{
        shade=mix(shade,tissue,lip*(.58+.25*centre));
        if(pilot){
         if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)shade*=.28;
+        float sideburn=smoothstep(.053,.097,-loc.x)*smoothstep(.081,.174,loc.y);
+        shade*=1.-.43*sideburn;
         float cut=loc.x-.07+(loc.y-.108)*.35;
         float line=1.-smoothstep(.0005,.0025,abs(cut+.0008*spot));
         line*=(1.-smoothstep(.008,.018,abs(loc.y-.108)))*smoothstep(.033,.067,loc.z);
@@ -1016,6 +1030,12 @@ class SpaceRenderer{
       float strand=caseGrain(atlas*vec2(24.,2680.));
       float lift=smoothstep(.09,.18,loc.y)*smoothstep(-.035,.036,loc.z);
       shade+=vec3(.32,.226,.133)*lift*pow(strand,3.)*(.41+sheen+.88*edge);
+      if(portraitFit==1.&&surfaceUV.x>.82&&surfaceUV.y>.914){
+       vec3 tangent=normalize(orient*(2.*col-1.));
+       float along=dot(tangent,normalize(view+high));
+       float crest=pow(max(0.,1.-along*along),28.);
+       shade+=vec3(.19,.14,.095)*crest*(.25+.75*strand)*(.45+.55*sheen);
+      }
       shade*=vec3(.86,.84,.90);
      }
      // Carry the practical along the crests of Rook’s bent leather sleeves.

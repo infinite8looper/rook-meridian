@@ -250,6 +250,18 @@ function canvasBoothPortrait(mesh){
      u+=.025*(cx-u);v+=.025*(cy-v);
      v+=.18*Math.max(0,(rook?166:187)-v);
      weight=(1-ease((edge-.81)/.37))*ease((facing+.040)/.065);
+     if(rook&&uv[2*j]>.82&&uv[2*j+1]>.914){
+       const c=mesh.c;
+       const axial=Math.abs(.8*(2*c[i]-1)+.32*(2*c[i+1]-1)+.51*(2*c[i+2]-1));
+       const crest=ease((u-545)/50)*ease((237-v)/38);
+       // The crest meets the blue window just above the far curl.
+       const inside=ease((v-143-.35*Math.max(0,u-565))/17)*(1-ease((u-619)/9));
+       weight+=(1-weight)*.82*crest*inside*ease((facing+.040)/.042);
+       weight*=1-crest*(1-inside);
+       weight*=1-.78*ease((axial-.85)/.146);
+       // Keep the painted forehead off the loose ends of the fringe.
+       weight*=1-ease((v-187)/27)*ease((u-519)/13)*(1-ease((u-592)/18));
+     }
    }else{
      // Keep the iris, eyelids, teeth and the inside of the mouth on
      // their native maps even as the cheeks gather around a smile.
@@ -257,6 +269,8 @@ function canvasBoothPortrait(mesh){
      const facing=rook?.85*n[i]+.21*n[i+1]+.47*n[i+2]:-.64*n[i]+.25*n[i+1]+.72*n[i+2];
      u-=rook?2:6;v+=rook?1:-2;
      if(!rook)v-=.77*Math.max(0,v-427)*(1-ease((u-1210)/40));
+     // Roll the underside of the nose back inside the painted skin.
+     if(rook)u-=3*ease((u-600)/15)*ease((v-325)/14)*ease((353-v)/12);
      const near=Math.hypot((u-(rook?551:1255))/30,(v-(rook?291:336))/14);
      const far=Math.hypot((u-(rook?605:1176))/22,(v-(rook?280:316))/13);
      const mouth=Math.hypot((u-(rook?585:1206))/44,(v-(rook?368:402))/22);
@@ -576,12 +590,19 @@ class DeckRaster {
       q[8]+=Math.max(0,cosine)*1.5*lamp[3]/(1+(mode===27?.55:.030)*d2);
      }
     }
+    const combed=mesh.boothPortrait===1&&e[k]===-10&&q[3]>.82&&q[4]>.914;
     if(gloss){
      const lamp=lamps[2],vx=(localEye[0]-x)*scale[0],vy=(localEye[1]-y)*scale[1],vz=(localEye[2]-z)*scale[2];
      const lx=lamp[0]-x*scale[0],ly=lamp[1]-y*scale[1],lz=lamp[2]-z*scale[2];
      const v=1/(Math.sqrt(vx*vx+vy*vy+vz*vz)||1),l=1/(Math.sqrt(lx*lx+ly*ly+lz*lz)||1);
      const hx=vx*v+lx*l,hy=vy*v+ly*l,hz=vz*v+lz*l;
-     q[6]=clamp(norm*(nx*invScale[0]*hx+ny*invScale[1]*hy+nz*invScale[2]*hz)/(Math.sqrt(hx*hx+hy*hy+hz*hz)||1),0,1);
+     const length=Math.sqrt(hx*hx+hy*hy+hz*hz)||1;
+     q[6]=clamp(norm*(nx*invScale[0]*hx+ny*invScale[1]*hy+nz*invScale[2]*hz)/length,0,1);
+     if(combed){
+       // A cylinder reflects across its fibres, even on the flat side.
+       const along=((2*c[j]-1)*hx+(2*c[j+1]-1)*hy+(2*c[j+2]-1)*hz)/length;
+       q[6]=Math.sqrt(Math.max(0,1-along*along))*(.965+.025*q[6]);
+     }
     }
     if(actor&&camera.enclosedWorkroom){
      q[5]*=.74;q[8]*=.48;
@@ -627,7 +648,10 @@ class DeckRaster {
      if(mesh.boothPortrait&&camera.boothLight>0){
        // A little table spill reaches the shaded side of both faces.
        // Keep the nape and fringe from sparkling at grazing angles.
-       if(e[k]===-10){q[6]*=.91;q[8]=Math.min(q[8],.29)}
+       if(e[k]===-10){
+         if(!combed)q[6]*=.91;
+         q[8]=Math.min(q[8],.29);
+       }
        else if(e[k]===-7){
         // Limit the bounce to the visible front of the dental arch.
         const reach=smoothStep(clamp((z-.086)/.025,0,1));
@@ -637,6 +661,10 @@ class DeckRaster {
         q[8]*=.16*reach;
        }else{
          q[5]+=.30*camera.boothLight;
+         if(mesh.boothPortrait===1&&x<-.053){
+           const shadow=smoothStep(clamp((-x-.053)/.044,0,1))*smoothStep(clamp((y-.081)/.093,0,1));
+           q[5]*=1-.39*shadow;q[8]*=1-.90*shadow;
+         }
          if(mesh.boothPortrait===2&&x>0&&z>.070){
            // Soften the side light beside the bridge and under the brow.
            const recess=smoothStep(clamp(x/.027,0,1))*smoothStep(clamp((y-.090)/.031,0,1))*

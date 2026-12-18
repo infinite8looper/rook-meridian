@@ -7105,6 +7105,9 @@
         return {...s,p:V.mix(s.p,mid,.52)};
       });
     }
+    // Textured locks can carry the local fibre direction in place of
+    // the fallback colour. Encode it in [0,1] on each swept ring.
+    const comb=m.boothPortrait===1;
     const color=rgb('#392d26'),rings=sections.map((s,j)=>{
       const tangent=unit(sub(sections[Math.min(sections.length-1,j+1)].p,sections[Math.max(0,j-1)].p));
       const across=unit(cross(s.out,tangent)),up=unit(cross(tangent,across));
@@ -7116,12 +7119,13 @@
         const weight=(s.soft||0)*Math.max(0,deep);
         const soft=weight?unit(add(scale(normal,1-weight),scale(up,weight))):normal;
         return {p:add(s.p,add(scale(across,s.w*wide),scale(up,s.d*deep))),
-          n:soft,
-          uv:atlasQuarter(panel,patch[0]+patch[2]*j/(sections.length-1),patch[1]+.018*wide)};
+          n:soft,tone:comb?tangent.map(x=>.5+.5*x):color,
+          uv:atlasQuarter(panel,patch[0]+patch[2]*j/(sections.length-1),
+            (comb?.855+.082*clamp((patch[1]-.838)/.105,0,1):patch[1])+.018*wide)};
       });
     });
     function vertex(v){
-      const at=m.p.length/3*2;m.p.push(...v.p);m.n.push(...v.n);m.c.push(...color);m.e.push(0);
+      const at=m.p.length/3*2;m.p.push(...v.p);m.n.push(...v.n);m.c.push(...v.tone);m.e.push(0);
       m.uv[at]=v.uv[0];m.uv[at+1]=v.uv[1];
     }
     for(let j=1;j<rings.length;j++)for(let i=0;i<sides;i++){
@@ -7385,6 +7389,61 @@
     }
     return fitBoothSkin(refineBoothHand(m,false),'grip');
   }
+  // Head-space guides in millimetres. The shorter locks descend in front
+  // of the ear. The longer ones turn behind it, covering the transition
+  // from forehead to scalp even on the side hidden in the booth painting.
+  function boothTempleWaves(m,random){
+    const guides=[
+      [[30,248,86],[53,255,101],[81,222,99],[93,205,83],[100,199,56],[113,172,34]],
+      [[32,248,84],[57,259,106],[84,226,99],[93,211,89],[106,208,58],[113,177,28],[106,154,23]],
+      [[36,253,79],[64,254,104],[81,228,99],[100,213,73],[112,193,56],[108,171,46]],
+      [[44,248,83],[69,253,100],[90,222,90],[111,205,53],[117,191,25],[110,163,9]],
+      [[45,246,82],[69,259,91],[94,233,81],[111,202,47],[118,192,4],[109,176,-28]],
+      [[48,252,73],[79,243,98],[90,216,90],[105,193,67],[117,178,27],[111,177,-21]],
+      [[48,245,72],[72,254,98],[99,225,81],[112,208,49],[119,189,12],[114,173,-33],[97,144,-60]],
+      [[62,246,51],[90,234,80],[107,208,65],[117,198,25],[115,185,-26],[100,158,-55]],
+      [[63,238,44],[89,245,65],[107,219,51],[119,209,14],[119,176,-19],[97,152,-65]],
+      [[69,226,42],[93,216,74],[102,200,60],[112,178,43],[107,161,34],[96,136,39]],
+      [[63,230,51],[88,220,79],[106,192,62],[112,174,38],[114,166,7],[109,151,-18]],
+      [[63,236,56],[96,219,76],[106,199,55],[114,180,31],[115,167,1],[110,164,-28],[102,140,-44]],
+      [[68,238,33],[95,239,47],[110,216,26],[119,201,-7],[110,173,-51],[93,151,-73]]
+    ];
+    // The far part opens further, with shorter, layered sideburns.
+    const far=[
+      [[52,232,67],[79,220,86],[94,204,72],[98,176,56],[102,157,46],[98,142,51]],
+      [[59,224,69],[85,222,85],[98,192,68],[104,171,55],[104,154,35],[98,131,32]],
+      [[67,236,69],[86,214,84],[102,188,65],[106,165,39],[105,144,29],[97,134,19]],
+      [[64,234,61],[84,217,91],[97,193,78],[108,169,52],[108,160,26],[99,138,9]],
+      [[69,229,67],[90,221,86],[99,194,76],[110,177,45],[112,166,11],[110,159,-21]]
+    ];
+    for(const side of [-1,1])for(const guide of side<0?guides.concat(far):guides){
+      const knots=guide.map(([x,y,z])=>[side*x,y+(side<0?4:0)+random()*4-2,z]);
+      const steps=3*(knots.length-1);
+      const sweep=Array.from({length:steps+1},(_,j)=>{
+        const i=Math.min(knots.length-2,Math.floor(j/3)),t=j/3-i;
+        const a=knots[Math.max(i-1,0)],b=knots[i],c=knots[i+1],d=knots[Math.min(knots.length-1,i+2)];
+        const p=b.map((x,k)=>.001*(x+(c[k]-x)*smoothStep(t)+
+          .5*t*(1-t)*((1-t)*(c[k]-a[k])+t*(b[k]-d[k]))));
+        return {p,out:unit([p[0],p[1]-.173,p[2]])};
+      });
+      const width=.006+random()*.003;
+      for(let k=0;k<4;k++){
+        const phase=random()*TAU,spread=(k-2)*.68;
+        const rows=sweep.map(({p,out},j)=>{
+          const t=j/steps,body=.01+.99*Math.sin(Math.PI*t)**.68;
+          const w=k?.00054*body:width*body;
+          if(k){
+            const axis=sub(sweep[Math.min(steps,j+1)].p,sweep[Math.max(0,j-1)].p);
+            const lateral=spread+.20*Math.sin(phase+5*t);
+            p=add(p,scale(unit(cross(out,axis)),width*lateral*(body+t*t*.45)));
+            p=add(p,scale(out,width*((.46-.19*lateral*lateral)*body+.26*t*t)));
+          }
+          return {p,out,w,d:w*(k?.74:.43),soft:.54};
+        });
+        deckHairLock(m,rows,3,[.65,.838+.102*random(),.30],k?3:6);
+      }
+    }
+  }
   // Trace the large waves of each painted part. Resolve the centre of
   // each lock against the actual skin and underlayer once at bind time.
   // Every fibre below is ordinary head-local geometry in both renderers.
@@ -7547,7 +7606,8 @@
       // Sink the front edge into the temples. The donor scalp is
       // wider than the fitted brow here and clips through the fringe.
       const temple=smoothStep(clamp((fore-.46)/.35,0,1));
-      const r=extra-(.003+.020*temple)*(1-mass)-.008*temple*(1-smoothStep(clamp(t*1.9,0,1)));
+      const brow=rook?.012*smoothStep(clamp((fore-.74)/.16,0,1))*(1-smoothStep(clamp((t-.18)/.26,0,1))):0;
+      const r=extra-brow-(.003+.020*temple)*(1-mass)-.008*temple*(1-smoothStep(clamp(t*1.9,0,1)));
       const close=smoothStep(clamp((t-.91)/.09,0,1));
       p[0]=(p[0]+Math.sin(angle)*r)*(1-close);
       p[1]+=(rook?.013:.010)*smoothStep(t);
@@ -7559,10 +7619,12 @@
       const da=sub(foundation(u+.002,t),foundation(u-.002,t));
       const dt=sub(foundation(u,Math.min(1,t+.008)),foundation(u,Math.max(0,t-.008)));
       const n=j===rows?[0,1,0]:unit(cross(da,dt));
-      return {p,n,uv:atlasQuarter(3,.65+.29*t,.85+.067*Math.sin(TAU*u))};
+      // Stay within the fibre swatch (840..1013, 936..1011).
+      const v=rook?.902+.057*Math.sin(TAU*u):.85+.067*Math.sin(TAU*u);
+      return {p,n,tone:rook?unit(dt).map(x=>.5+.5*x):[.18,.12,.09],uv:atlasQuarter(3,.65+.29*t,v)};
     }));
     function vertex(v){
-      m.p.push(...v.p);m.n.push(...v.n);m.c.push(.18,.12,.09);m.e.push(-10);m.uv.push(...v.uv);
+      m.p.push(...v.p);m.n.push(...v.n);m.c.push(...v.tone);m.e.push(-10);m.uv.push(...v.uv);
     }
     for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
       const a=bed[j],b=bed[j+1],k=(i+1)%cols;
@@ -7571,6 +7633,7 @@
     }
     const bedMesh={p:m.p.slice(0,(m.headFaces||hearthHeadFaces).length*3).concat(m.p.slice(first))};
     boothFringe(m,bedMesh,rook,grow(rook?749:251));
+    if(rook)boothTempleWaves(m,grow(8861));
     for(const side of [-1,1])for(let i=0;i<43;i++){
       const q=(i+random()*.67)/43;
       const heavy=side===1,fringe=1-smoothStep(clamp(q*3.5,0,1));
@@ -7717,7 +7780,30 @@
         }
       }
       m.n.push(...unit([(v[at+3]+age*shape[edit+3])/width,v[at+4]+age*shape[edit+4],(v[at+5]+age*shape[edit+5])/depth]));
-      m.uv.push(v[at+6]*.0001,v[at+7]*.0001);
+      let skinU=v[at+6]*.0001;
+      let skinV=v[at+7]*.0001;
+      if(booth&&pilot){
+        // U runs down the nose on this portrait. The dark alar crease
+        // was on the bridge at U=.529, above the modeled nostril at
+        // .543. Ease across the tip and back to the upper lip.
+        const wing=smoothStep(clamp((.033-Math.abs(skinV-.5))/.017,0,1));
+        const tip=smoothStep(clamp((skinU-.496)/.047,0,1));
+        const lip=smoothStep(clamp((.582-skinU)/.039,0,1));
+        skinU-=.014*wing*tip*lip;
+        // The far ear occupied only the top of its painted island. Bind
+        // the helix and lobe in rest space and keep stray curls off the
+        // exposed temple between the ear and the outer eyebrow.
+        const sx=-m.p[m.p.length-3],sy=m.p[m.p.length-2],sz=m.p[m.p.length-1];
+        const ear=smoothStep(clamp((sx-.090)/.011,0,1))*smoothStep(clamp((.013-sz)/.019,0,1))
+          *smoothStep(clamp((.163-sy)/.014,0,1))*smoothStep(clamp((sy-.082)/.016,0,1));
+        const temple=smoothStep(clamp((sx-.063)/.022,0,1))*smoothStep(clamp((sy-.127)/.031,0,1))
+          *smoothStep(clamp((.226-sy)/.026,0,1))*smoothStep(clamp((sz+.019)/.045,0,1));
+        skinV+=temple*(.66-.61*sz-skinV);
+        skinU+=temple*(.466-1.04*(sy-.142)-skinU);
+        skinU+=ear*(clamp(.440+2.72*(.147-sy),.435,.582)-skinU);
+        skinV+=ear*(clamp(.681-2.27*sz+1.56*(sx-.094),.69,.78)-skinV);
+      }
+      m.uv.push(skinU,skinV);
       m.c.push(...(booth&&pilot?[.74,skin[1],skin[2]]:skin));
       // Keep the material boundary above the forehead and under the
       // hair bed. Mixed scalp and skin triangles show as dark wedges.
@@ -7794,6 +7880,7 @@
     // The fringe sweeps from Kade's part across her brow. The bartender's
     // shorter waves follow the temples. Tips finish against the photographed
     // hairline and stack in thin layers over the curved scalp.
+    if(booth)m.boothPortrait=pilot?1:2;
     const hairStart=m.e.length;
     for(let i=0;i<(pilot?154:fieldworker?168:lookout?124:shipwright?153:fitter?147:scientist?135:kade?218:marr?146:90);i++){
       const a=i*2.39996+random()*.23,front=(1+Math.cos(a))*.5;
@@ -7817,11 +7904,13 @@
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(booth?.94:pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
-      deckHairLock(m,rows,3,[.650,.859+.084*random(),.30],6);
+      // Keep the dense undercoat behind the fitted front hairline.
+      const fibre=.859+.084*random();
+      if(booth&&pilot&&front>.91)continue;
+      deckHairLock(m,rows,3,[.650,fibre,.30],6);
     }
     if(booth){
       boothHair(m,scalp,random,pilot);
-      m.boothPortrait=pilot?1:2;
       m.e.fill(-10,hairStart);
     }
     if(fieldworker){
