@@ -764,7 +764,13 @@ function rescueObjective(){
  const first=prefix=>expeditionHostiles().find(q=>q.expeditionRole.startsWith(prefix));
  switch(s.leg){
  case 'rescueDeparture':return s.vigilDeparture?(phase==='start'?null:rescuePortal()):expeditionShip('kade');
- case 'rescueAmbush':return s.vigilAmbush&&phase==='approach'?laneRoutePort('Buffalo Base'):first('watch')||expeditionShip('ward');
+ case 'rescueAmbush':
+  if(s.vigilAmbush&&phase==='approach')return laneRoutePort('Buffalo Base');
+  if(s.vigilAmbush&&phase==='ambush'){
+   if(s.vigilAmbush.outside)return expeditionShip('kade');
+   if(target()?.expeditionFoe)return target();
+  }
+  return first('watch')||expeditionShip('ward');
  case 'rescueShortcut':return s.vigilFold?(phase==='start'?expeditionShip('striderFighter'):rescuePortal()):expeditionShip('ward');
  case 'rescueFence':
   if(s.vigilArray&&arrayEngagement(phase))return arrayObjective(s);
@@ -819,11 +825,41 @@ function downriverTally(s){
  if(crossing.length)return crossing.join(' · ')+' still crossing';
  return (s.evacuated?.length||0)+' of 3 boats clear'+downriverLosses(s,false);
 }
+function rescueFireCue(e=obj(),select='N'){
+ if(!e||target()!==e)return select+' to select';
+ if(dist(flight.pos,e.pos)<=gun().range)return 'In range · Aim and fire';
+ return flight.auto===e.id?'Closing on target':'F2 to track';
+}
+// Keep the blockade ships marked. R acquires the fighter, leaving N for the
+// course out. Lamp and tractor calls have their own time-critical controls.
+function nearbyPrisonFighter(e){
+ return e?.prisonPursuit&&dist(e.pos,flight.pos)<2600;
+}
+function downriverThreat(s){
+ if(!s.prisonEscape?.heard.includes('guardDownriver')||
+    !(s.phase==='blockade'||s.phase==='evacuate'&&downriverCrossing().length)||
+    linnetRequest(s)||littleMayRequest(s))return;
+ const lock=target();
+ if(nearbyPrisonFighter(lock)&&isHostile(lock)&&!(lock.cloak>=.99)&&sensorVisible(lock))return lock;
+ const e=nearestCombatTarget();
+ if(nearbyPrisonFighter(e))return e;
+}
+function downriverOrders(s){
+ const e=downriverThreat(s);
+ return downriverTally(s)+(e?' · '+rescueFireCue(e,'R'):'');
+}
 function rescueHelmControl(){
  const s=p.mission?.expeditionState;
  if(!s||!step()?.president||p.port||p.mission.system!==p.system||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
  const r=s.vigilDeparture||s.vigilAmbush||s.vigilFold||s.vigilArray||s.prisonArrival||s.prisonEscape||s.prisonReturn;
  if(!r||r.waiting||r.requested)return;
+ const fighter=downriverThreat(s);
+ if(fighter){
+  const select=target()!==fighter;
+  if(!select&&flight.auto===fighter.id)return;
+  return {label:(select?'Select ':'Track ')+DisplayNames.text(fighter.name),
+   action:'rescuehelm:'+(select?'KeyR':'F2')+'/'+s.leg+'/'+s.phase+'/'+fighter.id};
+ }
  const e=obj();if(!e||e.dead)return;
  let key='F3',label;
  if(s.prisonReturn){
@@ -848,7 +884,10 @@ function rescueHelmControl(){
    key='F2';label=e.rescueDish?'Approach receiver':'Track '+DisplayNames.text(e.name);
   }else return;
  }else if(s.vigilAmbush){
-  if(s.phase==='ambush'&&r.heard.includes('ambush')&&e.expeditionFoe&&!r.outside){
+  if(s.phase==='ambush'&&r.outside&&e===expeditionShip('kade')){
+   if(flight.auto===e.id&&flight.autoMode==='formation')return;
+   key='F4';label='Rejoin Kade';
+  }else if(s.phase==='ambush'&&r.heard.includes('ambush')&&e.expeditionFoe&&!r.outside){
    key='F2';label='Track '+DisplayNames.text(e.name);
   }else if(['approach','berth'].includes(s.phase)&&e===laneRoutePort('Buffalo Base'))label='Request repair berth';
   else return;
@@ -875,10 +914,10 @@ function rescueOrders(){
  }
  if(s.prisonReturn)return recoveryFlightOrders(s);
  if(s.prisonEscape&&(['start','run'].includes(s.phase)||s.phase==='blockade'&&!s.prisonEscape.heard.includes('guardDownriver')))return [s.prisonEscape.heard.includes('wakeLights')?'Follow Greyfin to the return gate.':'Listen to Ward and Strider.',s.prisonEscape.secondPair?'Keep the Choir pursuit off the cruisers.':s.prisonEscape.heard.includes('wakeLights')?'N → F2 to follow the beacons back to the gate.':'The president is aboard Kade’s fighter.'];
- if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',downriverTally(s)];
+ if(s.prisonEscape&&s.phase==='blockade')return ['Keep the gate fighters off Downriver.',downriverOrders(s)];
  if(s.prisonEscape&&s.phase==='evacuate'){
   const active=downriverCrossing().length;
-  return [active?'Cover the surviving boats.':'Listen to Greyfin’s bridge channel.',downriverTally(s)];
+  return [active?'Cover the surviving boats.':'Listen to Greyfin’s bridge channel.',downriverOrders(s)];
  }
  if(s.prisonEscape&&s.phase==='sacrifice')return [p.striderFell?'Stand by for gate clearance.':'Stay clear of Greyfin’s bow.',p.striderFell?'Kade has the president aboard.':'October is across the gate.'];
  if(s.prisonArrival){
@@ -894,14 +933,16 @@ function rescueOrders(){
  if(s.vigilArray&&s.phase==='muster'&&chartedFrostline())return ['Join Strider’s cruiser group.',dist(flight.pos,expeditionShip('strider')?.pos||flight.pos)<1000?'Hold alongside Greyfin for the convoy order.':'N → F2 to approach Greyfin.'];
  if(s.vigilArray?.gateWatch&&s.phase==='prototypes'){
   const count=expeditionShips().filter(e=>e.gateOriginal).length;
-  return [s.vigilArray.breakAt==null?'Listen to the Frostline gate watch.':'Clear the two sentries and six test fighters.',count+' of 8 remaining'+(s.vigilArray.breakAt!=null?' · N → F2 to track.':'')];
+  return [s.vigilArray.breakAt==null?'Listen to the Frostline gate watch.':'Clear the two sentries and six test fighters.',count+' of 8 remaining'+(s.vigilArray.breakAt!=null&&count?' · '+rescueFireCue():'')];
  }
  if(s.vigilArray?.gateWatch&&s.phase==='codes'){
   const r=s.vigilArray;
   if(r.requested)return ['Crossing queued. Defend Strider’s ships.','Wait for Kade’s clearance · Esc to cancel'];
-  if(!r.heard.includes('codes'))return ['Hold at the Frostline gate.','Listen to Ward and Kade.'];
+  if(r.unlockedAt!=null)return ['Defend Strider’s ships.','Codes accepted · wait for Kade’s clearance.'];
+  if(!r.heard.includes('codes'))return ['Cover Kade at the gate.','Listen to Ward and Kade.'];
   const progress=Math.floor(100*clamp((r.clock-r.hackAt)/frostlineHackSeconds,0,1));
-  return ['Defend Strider’s ships.',r.unlockedAt==null?'Kade entering gate codes · '+progress+'%':'Codes accepted · wait for Kade’s clearance.'];
+  const relief=obj()?.frostlineGuard?rescueFireCue()+' · ':'';
+  return ['Defend Strider’s ships.',relief+'Kade entering gate codes · '+progress+'%'];
  }
  if(s.vigilArray?.gateWatch&&s.phase==='open')return ['Take the Frostline gate.','N → F3. Kade has cleared the crossing.'];
  if(s.vigilArray&&chartedFrostline()&&s.phase==='fence')return ['Escort Strider’s two cruisers through the mine passage.',flight.autoMode==='formation'||flight.auto===obj()?.id?'Follow the white stern lights toward the gate.':'N → F2 to follow the cleared route to the gate.'];

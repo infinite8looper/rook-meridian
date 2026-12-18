@@ -39,3 +39,23 @@ test('the evacuation keeps manual locks and ignores distant and hidden pursuers 
  run("attacker.cloak=0;rescuePhase('sacrifice')");
  assert.ok(run('acquire()===old'));
 });
+
+test('Orders offers R and F2 only during the escort, yielding to the lamp and tractor',()=>{
+ const run=blockade();
+ run(`const control=()=>rescueHelmControl(),tap=()=>doAction(control().action);
+  clearFlightTarget();r.heard.push('guardDownriver');selectExpedition();`);
+ assert.match(run('rescueOrders()[1]'),/R to select/);
+ assert.match(run('control().action'),/^rescuehelm:KeyR/);
+ run('tap()');
+ assert.ok(run('!obj()&&target()===attacker&&marked()'));
+ assert.match(run('control().action'),/^rescuehelm:F2/);
+ run('const stale=control().action;tap();doAction(stale)');
+ assert.ok(run('getE(flight.auto)===attacker&&!control()'));
+ run(`manualFlight();r.boatsAway=3;buildEvacuationBoats();
+  r.linnet={count:0,until:r.clock+22};doAction(stale)`);
+ assert.ok(run('linnetRequest(s)&&!control()&&!flight.auto'));
+ run("r.linnet.outcome='guided';r.may={until:r.clock+22};doAction(stale)");
+ assert.ok(run('littleMayRequest(s)&&!control()&&!flight.auto'));
+ run("r.may.outcome='free';rescuePhase('sacrifice');doAction(stale)");
+ assert.ok(run('!control()&&!flight.auto'));
+});

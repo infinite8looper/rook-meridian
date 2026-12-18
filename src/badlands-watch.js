@@ -48,8 +48,16 @@ function saveBadlandsStores(r){
 function badlandsOrders(s){
  const r=s.vigilAmbush;
  if(r.waiting)return ['Landing queued. Hold for the wing and Selvedge Two.','Esc to cancel'];
- if(s.phase==='ambush')return [r.heard.includes('ambush')?'Destroy the five fighters guarding the exit.':'Stay with your wing at the exit.',
-  r.outside?'Return within three kilometres of Kade.':(5-expeditionHostiles().length)+' of 5 cleared'+(r.heard.includes('ambush')?' · N → F2 to track, then fire.':'')];
+ if(s.phase==='ambush'){
+  const kade=expeditionShip('kade');
+  if(r.outside&&kade){
+   const gap=Math.ceil(dist(flight.pos,kade.pos));
+   return ['Return within three kilometres of Kade.','Kade '+gap+' m · '+(flight.auto===kade.id&&flight.autoMode==='formation'?'Closing in formation.':'N → F4 to join formation.')];
+  }
+  const tally=(5-expeditionHostiles().length)+' of 5 cleared';
+  if(!r.heard.includes('ambush'))return ['Stay with your wing at the exit.',tally];
+  return ['Destroy the five fighters guarding the exit.',tally+' · '+rescueFireCue()];
+ }
  if(s.phase==='regroup')return ['Rejoin Kade and Ward.','The repair berth is on the far side of the field.'];
  if(s.phase==='approach')return ['Fly to the Badlands repair berth.',r.near?'Listen for Selvedge Two on the approach frequency.':'N → F3 to request landing. Watch for the red lamps inside the rock.'];
  return ['Dock at the lower repair berth (N → F3).','Selvedge Two has opened the landing lights.'];
@@ -95,8 +103,11 @@ function updateBadlandsWatch(s,dt){
  if(s.phase==='ambush'){
   if(r.clock>=2)queueFlightOrders(r,'ambush');
   const outside=kade&&dist(flight.pos,kade.pos)>3000;
-  if(outside&&!r.outside)notify('Return to Kade at the debris passage.');
-  r.outside=!!outside;
+  if(!!outside!==!!r.outside){
+   r.outside=!!outside;
+   selectExpedition(r.outside);
+   if(outside)notify('Return to Kade at the debris passage.');
+  }else if(!outside&&target()?.expeditionFoe&&obj()!==target())selectExpedition(true);
   if(!expeditionHostiles().length){queueFlightOrders(r,'ambush','mend');rescuePhase('regroup')}
  }
  if(s.phase==='regroup'&&r.heard.includes('mend')){
@@ -221,7 +232,7 @@ function arrayOrders(s){
  if(s.phase==='challenge')return ['Identify the listening station.','Monitor Kade’s frequency.'];
  if(s.phase==='confirmation')return ['Regroup with Kade and Ward.','Listen for confirmation from Ward.'];
  const count=expeditionShips().filter(e=>e.arrayAce).length;
- return [expeditionShip('dish')?'Destroy the wake-tracking receiver.':'Clear the remaining interceptors.',count+' of 6 interceptors left · N → F2, then fire.'];
+ return [expeditionShip('dish')?'Destroy the wake-tracking receiver.':'Clear the remaining interceptors.',count+' of 6 interceptors left · '+rescueFireCue()];
 }
 function arrayFormationShip(role,name,formation,slot,hull,gear,extra={}){
  const e=rescueActor(role,name,U.ships[gear.hullIndex].model,formation.position(slot),hull,!!extra.arrayAce,

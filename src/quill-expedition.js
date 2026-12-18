@@ -597,6 +597,10 @@ function snapshotExpedition(){
  const ships=expeditionShips();if(!ships.length)return;
  const targeting=frostlineTargeting();
  if(targeting&&mode==='flight')targeting.focus=frostlineFocusKey(target());
+ if(s.vigilAmbush&&s.phase==='ambush'&&mode==='flight'){
+  const lock=target();
+  s.vigilAmbush.combatFocus=lock?.expeditionFoe?lock.expeditionRole:null;
+ }
  if(s.vigilFold&&mode==='flight')s.vigilFold.watchTarget=striderWatchMember(target())?target().expeditionRole:null;
  if(s.innerFlight&&mode==='flight'){const selected=target();s.innerFlight.focus=selected?.expeditionRole||selected?.spherePart||null}
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
@@ -690,6 +694,13 @@ function resumeExpeditionLane(){
  if(focus){
   const selected=world.find(e=>frostlineFocusKey(e)===focus&&sensorVisible(e));
   if(selected)focusId=selected.id;
+ }
+ if(state?.vigilAmbush&&state.phase==='ambush'){
+  const role=state.vigilAmbush.combatFocus,lock=role?expeditionShip(role):target();
+  if(lock?.expeditionFoe&&sensorVisible(lock)){
+   focusId=lock.id;
+   if(!state.vigilAmbush.outside)objectiveId=lock.id;
+  }
  }
  if(state?.vigilFold?.watchTarget){const watch=expeditionShip(state.vigilFold.watchTarget);if(watch)focusId=watch.id}
  // Formation restores its leader to the helm. The pilot may be aiming elsewhere.
