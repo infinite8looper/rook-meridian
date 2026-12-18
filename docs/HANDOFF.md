@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook ear symmetry
+
+**Latest neutral Rook** · [Face](http://127.0.0.1:8964/#rook/face-1/sheet) · [Quarter turn](http://127.0.0.1:8964/#rook/face-6/sheet) · [Standing](http://127.0.0.1:8964/#rook/body-1/sheet) · [Outline](http://127.0.0.1:8964/inspect.html?mode=outline#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-0ba0c5d32d" 8964`. Study fa17c8b8f774b234 has its own note store. Recheck /notes before changes. The original four pins remain on 8961.
+
+**Development a1f18134** · See REFERENCE-FITTING.md for --ear-fit, fixed cameras, control, measurements and reproduction. All 229 cheek pairs stayed fixed. 309 ear pairs now align to within 0.001 mm. Ten silhouettes improved, four declined and mean absolute subject RGB error rose to 18.42. 95.85% pooled overlap, 0/14 at 99.5%. Build and 97 checks passed. The six prototype portraits matched the new capture byte for byte. Verified the served hashes and counts of all 14 views.
+
+**Next** · Stay on neutral Rook. Shape is the priority. Check the hard front edges of the lobes, jaw and temple projection and fringe against the individual sheets. The flat shirt opening, missing collar depth, stretched shoulder grain and boot shapes still stand out. Measure internal landmarks and the full silhouettes. Stick to one shared mesh. Revisit the independent additional angles before sign-off. Do not propagate to poses, other residents, the live game or main until visual review.
+
 ## December 18 · Rook hair volume
 
 **Neutral Rook** · [Face](http://127.0.0.1:8963/#rook/face-1/sheet) · [Side](http://127.0.0.1:8963/#rook/face-3/sheet) · [Rear outline](http://127.0.0.1:8963/inspect.html?mode=outline#rear-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-c8de280d7f" 8963`. Study a198feb9da0ac437 has its own notes. Keep the four original pins on 8961. The balancing pass from 8962 is preserved.
