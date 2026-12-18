@@ -231,8 +231,11 @@ test('the gate echo remembers the original spot across Continue and clears on a 
   const before=gateEchoReading();
   save();startPilot('classic');`);
  assert.ok(run("JSON.stringify(echo())===initial&&before.left===gateEchoReading().left&&gateEchoReading().text.includes('MOVE 105 M')"));
- run(`flight.pos=V.add(way,[0,165,0]);const clear=gateEchoReading();
+ assert.match(run('evacuationOrders().join(" ")'),/Strafe.*105 M/);
+ run(`flight.pos=V.add(way,[0,165,0]);const clear=gateEchoReading(),directive=evacuationOrders()[0];
   const hp=p.hull,power=p.shield;updateEvacuationFlight(4.1);`);
+ assert.match(run("directive"),/Stay clear and fire/);
+ assert.match(run("evacuationOrders()[0]"),/Destroy the Choir battleship/);
  assert.ok(run("clear.clear&&echo().settled&&!gateEchoReading()&&hp===p.hull&&power===p.shield"));
  assert.ok(run("!p.ferryWatch&&expeditionState().gateSortie.echoCleared"));
  run("fileFerryWatch(expeditionState());save();startPilot('classic');p.pardonGranted=true");

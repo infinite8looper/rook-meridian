@@ -32,9 +32,15 @@ for(const [route,leaf,line] of [['pocket','traced','bunk'],['desk','passed','cla
   run(line==='class'?"act('class')":"next()");
   run("act('class');resume()");
   assert.equal(run("p.schoolCall.line"),line);
+  assert.match(run("assignmentText()"),/Join the briefing/);
   assert.ok(run("!p.schoolCall.assisted&&p.log.filter(l=>l.includes('tapped three times')).length===1"));
   run("next();resume()");
   assert.ok(run("key()==='board'&&ui.innerHTML.includes('ferry-board')&&JSON.stringify(p.wardOrder)===before&&!p.wardRollRead"));
+  assert.match(run("assignmentText()"),/Six places/);
+  run("next();next();resume()");
+  assert.match(run("assignmentText()"),/Lead Alpha/);
+  run("next();next();next();resume()");
+  assert.match(run("assignmentText()"),/Otto/);
   run("for(let i=0;i<55;i++)log('Fuel');p.pardonGranted=true");
   assert.match(run("juniperLeafLog()"),line==='class'?/took the roll/:/bunk phone/);
   assert.match(run("hearthReunionLog()"),line==='class'?/teachers on the last page/:/page nine/);

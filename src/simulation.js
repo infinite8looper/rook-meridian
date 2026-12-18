@@ -1571,17 +1571,18 @@ function updateFlight(dt){
  const originalGoal=intended,flagshipSlot=f.autoMode==='formation'&&auto.returnCruiser===1&&p.mission?.sunwardFlight?.squadron;
  const heronSlot=f.autoMode==='formation'&&auto.expeditionRole==='heron'&&(p.mission?.expeditionState?.heronEscort||p.mission?.expeditionState?.spireArrival);
  const liftSlot=f.autoMode==='formation'&&auto.evacTransport;
+ const alphaSlot=f.autoMode==='formation'&&leadingAlpha(auto);
  const testSlot=f.autoMode==='formation'&&auto.fennPilot;
  const relaySlot=f.autoMode==='formation'&&auto.witnessRole==='lighter'&&witnessAssignment()?.witness?.surveyed;
  const deliverySlot=f.autoMode==='formation'&&(auto.riftLine||auto.deliveryPort||worksCarrier(auto)||auto.asterTrade&&['gate-entry','gate','cross','north','south'].includes(auto.asterLeg));
  const packetSlot=f.autoMode==='formation'&&!!auto.walkerPacket;
- const leadSlot=packetSlot||liftSlot||testSlot||relaySlot||deliverySlot;
+ const leadSlot=packetSlot||liftSlot||alphaSlot||testSlot||relaySlot||deliverySlot;
  const patrolSlot=f.autoMode==='formation'&&(auto.asterTrade?asterPlayerSeat(auto):auto.saffronPatrol&&currentPatrolRoute(auto.saffronPatrol)?.playerSlot);
  const viewing=patrolSlot&&asterViewingPosition(auto);
  if(viewing)intended=viewing.point;
  else if(relaySlot)intended=V.add(auto.pos,witnessRelayOffset);
  else if(f.autoMode==='formation'){
-  const slot=patrolSlot||(auto.claimTrain?[-94,23,-128]:flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:testSlot?[-18,5,-90]:liftSlot?surveyEscortOffset:[-36,0,-54]);
+  const slot=patrolSlot||(auto.claimTrain?[-94,23,-128]:flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:testSlot?[-18,5,-90]:liftSlot?surveyEscortOffset:alphaSlot?alphaEscortOffset:[-36,0,-54]);
   intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0,patrolSlot?auto.roll||0:0),1);
  }
  // Best path ends with Go To. Capture the same axis as Dock so a
@@ -1632,6 +1633,9 @@ function updateFlight(dt){
    const closing=V.dot(auto.vel,V.unit(to));
    desiredSpeed=V.dot(frame[2],to)>aimD*.65?clamp((d-stop)*1.1+closing,0,d>1600?570:model.speed*1.55):0;
   }
+  // Orrel flies faster than normal drive. Match his velocity and correct
+  // the remaining error without dropping cruise at the 680 m boundary.
+  if(alphaSlot&&!avoid)desiredSpeed=clamp(V.dot(to,frame[2]),0,570);
   if(viewing&&!avoid&&d<130){
    const [yaw,pitch]=pilotAimError(frame,V.sub(viewing.sight,f.pos));
    yawInput=clamp(yaw*2,-1,1);pitchInput=clamp(pitch*2,-1,1);
