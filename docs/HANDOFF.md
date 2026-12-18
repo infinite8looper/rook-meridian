@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth character fittings
+
+**Review 944** · [943, 944 and the painting, with front and profile studies](http://127.0.0.1:8942/carrier-944/faces.html) · [Moving Ask Kade](http://127.0.0.1:8942/carrier-944/review-hearth.html?start=askkade). Jeremy liked the improved models and flagged Rook’s oversized upper arms and protruding jaw, Kade’s torso, chin and puffy cheeks, and the bartender. Keep Rook, Kade and Olin Marr as the examples to review before applying the method to other people. Finish people before scenes and objects. See [the reproducible process](SCENE-DETAIL.md) under Review 944.
+
+**b81023a7** on expansion/beams-and-discoveries · Tapered both Rook sleeves up to 22 percent through the biceps, widened the jacket below them and fitted Kade’s padded coat, harness and shoulder. Refit the jaws, chin shadows and cheeks and added independent upper lip movement on vowels. A tooth intersection caught during the smiling pose was corrected by keeping the original lip profile above the revised chin. Marr has new jaw and ear contours, temple locks, curl volume and neck clearance. The study now regenerates all three heads from two angles plus a clothed view of Marr.
+
+**Verified** · 254 selected tests passed in the isolated checkout matching the committed source, including the sleeve taper, lip release, dental clearance and motion limits. Both shader variants linked. Built 944, checked the served bundle, reference, ten voice files and 21 gallery crops plus the 13 new figures. Reviewed software renders, including ten speech samples. Live browser host unavailable. WebGL appearance, audio sync and Jeremy’s visual approval remain open. Look again at Rook’s forward elbow, cup grip and mouth interior on wide vowels, Kade’s resting arms and chin, and Marr’s eyes, hairline and collar. Keep this study on the development branch pending review. Preserve unrelated local work in npc-cargo, the older handoff whitespace edits and untracked files.
+
 ## December 18 · Hearth hair silhouettes and gaze
 
 **People first** · [941 and 943 beside the painting](http://127.0.0.1:8942/carrier-943/faces.html) · [Moving Ask Kade](http://127.0.0.1:8942/carrier-943/review-hearth.html?start=askkade). Choose Compare at 4 s, then either face and Wipe detail. Inspect both head-on angles, her glance at the band, his smile and their profiles through dialogue. Keep the prototype on expansion pending Jeremy’s sign-off. No other rooms have this pass.
