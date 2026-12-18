@@ -19,6 +19,13 @@ for(const decision of ['appeal','print'])test('the tug office reopens one arriva
  sample('standard');sample('east');sample('west');
  const compare=surveyHelmControl();doAction(compare.action);`);
  assert.ok(run("compare.label==='Compare clocks'&&flight.consolePage==='Receiver'&&!surveyHelmControl()"));
+ assert.match(run('assignmentText()'),/Standard .*West .*East .*420 m/);
+ assert.match(run('surveyReceiverStatus()'),/West repeater · in range/);
+ run("doAction('surveyplot:east')");
+ assert.match(run('surveyOrders()[0]'),/^Closing on East repeater/);
+ assert.match(run('surveyReceiverStatus()'),/East · .*420 m/);
+ run("doAction('flightcmd:KeyE')");
+ assert.equal(run('step().phase'),'isolate');
  run(`const bad=p.mission.fieldSurvey.faulty;
  const relay=world.find(e=>e.surveySite===bad);flight.pos=relay.pos.slice();focusId=relay.id;interact(relay);
  flight.pos=obj().pos.slice();focusId=obj().id;doAction(surveyHelmControl().action);updateSalvageTractor(2);dockAt(obj());

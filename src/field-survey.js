@@ -129,13 +129,25 @@ function surveyHelmControl(){
  if(flight.auto!==e.id)return control('F2','Go to '+name,e);
 }
 
-function surveyOrders(){
+function surveyIsolationOrders(e,s){
+ const relay=surveySamples.isolate.includes(e?.surveySite);
+ if(relay&&dist(e.pos,flight.pos)<=surveyReach)
+  return [e.name+' · '+surveyClock(s,e.surveySite),'Compare clocks · release only if outside ±0.05 Hz (E)'];
+ if(relay&&flight.auto===e.id)
+  return ['Closing on '+e.name,'Release within '+surveyReach+' m (E) · check ±0.05 Hz'];
+ return ['Find the clock outside ±0.05 Hz','Nav → Field receiver · tap a repeater to fly there.'];
+}
+function surveyOrders(full=false){
  const st=step(),s=p.mission.fieldSurvey,e=target(),sampling=flight.surveySample;
  if(!s)return [st.text,'Select the marked site and engage Go To.'];
  if(sampling&&e?.id===sampling.id)return ['Reading '+e.name,'Keep within '+surveyReach+' m · '+Math.min(99,Math.floor(100*sampling.time/surveySeconds))+'% integrated'];
  if(st.phase==='source'&&!s.acquired)return ['Fly to the carrier intersection.','Three bearings plotted · search within 1.2 km for the weather buoy.'];
  if(st.phase==='recover')return [st.text,'N → F2 · Shift+B to tractor within 1.5 km.'];
- if(st.phase==='isolate')return [st.text+' Nav → Field receiver.','Standard '+surveyClock(s,'standard')+' ±0.05 · West '+surveyClock(s,'west')+' · East '+surveyClock(s,'east')];
+ if(st.phase==='isolate'){
+  const orders=surveyIsolationOrders(e,s);
+  if(full)orders.push('Standard '+surveyClock(s,'standard')+' · West '+surveyClock(s,'west')+' · East '+surveyClock(s,'east')+'. Release the faulty recorder within '+surveyReach+' m (E).');
+  return orders;
+ }
  const sites=surveySamples[st.phase],read=sites.filter(key=>s.readings[key]).length;
  return [st.text,(sites.length>1?read+' / '+sites.length+' recorded · ':'')+'N → F2 · Scan within '+surveyReach+' m (O) · hold for '+surveySeconds+' s.'];
 }
@@ -143,9 +155,11 @@ function surveyOrders(){
 function operateSurvey(e,isolate=false){
  const st=step(),s=p.mission?.fieldSurvey,key=e.surveySite;
  if(st?.kind!=='fieldSurvey'||!s||!world.includes(e)||e.dead)return;
- if(dist(flight.pos,e.pos)>surveyReach){notify('Outside receiver range · use Go To, then Scan within '+surveyReach+' m.');return}
+ if(dist(flight.pos,e.pos)>surveyReach){
+  notify(st.phase==='isolate'?'Tap a repeater in the field receiver. Release within '+surveyReach+' m (E).':'Outside receiver range · use Go To, then Scan within '+surveyReach+' m.');return;
+ }
  if(st.phase==='isolate'&&isolate&&surveySamples.isolate.includes(key)){
-  if(key!==s.faulty){notify(e.name+' is within tolerance. Compare the two readings under Orders.',5000);return}
+  if(key!==s.faulty){notify(e.name+' is within tolerance. Compare each clock with the standard (±0.05 Hz).',5000);return}
   s.ejectAge=0;log('Isolation confirmed · '+e.name+' released its timing recorder.');progressStage();return;
  }
  if(s.readings[key]){notify(e.name+' · '+s.readings[key],4500);return}
@@ -285,6 +299,12 @@ function surveyReceiverStatus(){
  if(sample&&sample.id===e?.id)return Math.min(99,Math.floor(100*sample.time/surveySeconds))+'% integrated';
  if(p.mission.system!==p.system)return 'Return to '+DisplayNames.text(p.mission.system);
  if(step()?.kind==='dock')return 'Ready to deliver';
+ if(step()?.phase==='isolate'){
+  if(!surveySamples.isolate.includes(e?.surveySite))return 'Tap a repeater to fly there';
+  const range=dist(e.pos,flight.pos);
+  if(range<=surveyReach)return e.name+' · in range (E)';
+  return e.name.split(' ')[0]+' · '+displayDistance(range)+' / '+surveyReach+' m';
+ }
  if(e?.surveySite||e?.surveyFix||e?.surveyRecorder||e?.physicalPod)return e.name+' · '+displayDistance(dist(e.pos,flight.pos));
  return 'Select a site';
 }
@@ -305,11 +325,26 @@ function surveyDeskReady(){
  if(m.def.paleSearch)return !!m.fieldSurvey.survivor;
  return m.def.kind==='Survey'?m.fieldSurvey.recorder:!!m.fieldSurvey.readings.source;
 }
+function surveyLandingOrders(st){
+ const port=DisplayNames.text(st.targetName);
+ const docking=mode==='approach'||flight.autoMode==='dock'&&flight.auto===obj()?.id;
+ return [docking?'Docking at '+port:'Dock at '+port+' (N → F3)',surveyDeliveryBrief()];
+}
 function surveyDeliveryBrief(){
  const d=p.mission.def;
  if(d.paleSearch)return 'Open Dispatch and check the name on the survivor’s suit.';
  if(d.noonCopies)return 'Open Dispatch and compare the time on the harbour copies.';
- if(d.tideBoard)return 'Open Dispatch and check the sailing board with Neri.';
+ if(d.tideBoard){
+  const s=p.mission.fieldSurvey,desk=p.port&&lastPortTab==='dispatch';
+  if(s.sailing!=null)return d.tideBoard[s.sailing].time+' sailing verified. '+(desk?'Choose':'Open Dispatch and choose')+' who keeps Kade’s old card.';
+  if(!desk)return 'Open Dispatch and check the sailing board with Neri.';
+  const trial=tideTrial(d.tideBoard,s.missed);
+  if(trial?.failure){
+   const west=trial.failure==='west';
+   return (west?'West ramp at '+trial.start:'East ramp at '+trial.end)+' only '+(trial[trial.failure]/10).toFixed(1)+' m. Try another departure. Both ramps need 2.4 m.';
+  }
+  return 'Test a departure. Look for 2.4 m or more in the west, then in the east one row later.';
+ }
  if(d.berthInquiry)return 'Open Dispatch and match the seal to the recorder.';
  return d.kind==='Survey'?'Open Dispatch → Hand over recorder to collect payment.':'Open Dispatch → File weather archive to collect payment.';
 }
