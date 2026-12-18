@@ -1,5 +1,7 @@
 'use strict';
 
+const surveyEscortOffset=[-32,18,-86];
+
 // The last pair holds in the plasma bank. The other six pairs cover the launch.
 const liftFlights=[
  ['Cinder',[2608,0,-2803]],['Amber',ridgeStations[0]],['Kiln',ridgeStations[1]],
@@ -158,6 +160,8 @@ function updateJuniperLift(s,dt){
  }
  if(lighter&&dist(lighter.pos,ferry.pos)<3000)queueFlightOrders(r,'carrier');
  if(!r.arrival&&dist(flight.pos,ferry.pos)<1000){
+  // Release the escort before the lighter turns into the carrier's bay.
+  if(lighter&&flight.auto===lighter.id){manualFlight(false);flight.throttle=0}
   r.arrival=true;queueFlightOrders(r,'liftFinal','liftGate');saveLiftCheckpoint(s);
  }
  if(!s.lightDocked&&lighter?.docked){s.lightDocked=true;lighter.dead=true;delete s.ships.lighter;delete r.berth;queueFlightOrders(r,'received');selectExpedition();save()}

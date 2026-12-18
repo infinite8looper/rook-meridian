@@ -649,7 +649,10 @@ function evacuationHelmControl(){
  }else if(s.liftRun){
   if(s.phase==='berth'&&e===laneRoutePort(ferryName)){key='F3';label='Land on Night Ferry'}
   else if(s.lightDocked&&!s.liftRun.arrival&&e===laneRoutePort(ferryName))label='Approach Night Ferry';
-  else if(e===expeditionShip('lighter')&&!s.liftRun.arrival)label=s.phase==='start'?'Meet survey lighter':'Follow survey lighter';
+  else if(e===expeditionShip('lighter')&&!s.liftRun.arrival){
+   if(flight.auto===e.id&&flight.autoMode==='formation')return;
+   key='F4';label=s.phase==='start'?'Meet survey lighter':'Join lighter formation';
+  }
   else return;
  }else if(s.gateSortie){
   if(s.phase==='open'&&e===evacGate()){key='F3';label='Lead Alpha through'}
@@ -690,7 +693,7 @@ function evacuationOrders(){
   const order=s.liftRun.arrival?'Hold outside the stern until the lighter clears the bay.':
    phase==='start'?'Rendezvous within 300 m of the survey lighter.':
    s.liftRun.waitForEscort?'Close within 350 m so the lighter can use cruise.':'Stay within 800 m of Quill and Senet’s lighter.';
-  return [order,lighter?'Lighter hull '+Math.ceil(100*lighter.health/lighter.maxHealth)+'% · '+displayDistance(dist(lighter.pos,ferry.pos))+' to carrier':''];
+  return [order,lighter?'Lighter '+displayDistance(dist(lighter.pos,flight.pos))+' · hull '+Math.ceil(100*lighter.health/lighter.maxHealth)+'% · '+displayDistance(dist(lighter.pos,ferry.pos))+' to carrier':''];
  }
  const text=leg==='juniperDefense'?{start:'Join Amber flight above Juniper Beacon.',screen:'Hold the orbital line with Amber flight.',capital:'Concentrate fire on the Choir launch vessel.',mop:'Drive the remaining fighters away from the runway.',reinforcement:'A second heavy has decloaked. Listen for orders.',berth:'Break off and return to Juniper Beacon.'}:leg==='juniperLift'?{start:'Rendezvous with the scientists’ lighter.',run:'Cover the lighter to Night Ferry.',berth:'The lighter is aboard. Land on Night Ferry.'}:{start:'Form up with Orrel outside the carrier.',approach:'Lead the flights out of the cloud.',guard:'Clear the home gate for the bomber flight.',open:'Take Alpha through the home gate.'};
  const lighter=expeditionShip('lighter');return [text[phase],phase==='run'&&lighter?'Lighter hull '+Math.ceil(100*lighter.health/lighter.maxHealth)+'% · '+num(dist(lighter.pos,evacuationFerry)/1000)+' km to carrier':evacuationObjective()?.name||''];
