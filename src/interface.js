@@ -880,6 +880,13 @@ function exportPilot(){save();let u=URL.createObjectURL(new Blob([JSON.stringify
 function restorePilot(){const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.onchange=async()=>{try{const file=input.files[0];if(!file||file.size>1000000)throw Error('Choose a Sirius pilot backup.');let v=JSON.parse(await file.text()),s=v.pilot;if(!['sirius-pilot-3','rook-meridian-pilot-3'].includes(v.format)||!['classic','register','free'].includes(s?.slot)||!systemByName(s.system)||!U.ships[s.ship]||!U.guns[s.gun]||!Number.isFinite(s.credits)||s.credits<0||!s.up||!Array.isArray(s.visited)||!Array.isArray(s.log)||!s.cargo||!s.gunOwned?.every(i=>U.guns[i])||!(s.chapter>=0&&s.chapter<=13))throw Error('This backup is not a recognized pilot record.');if(readStore(slotKey(s.slot),null)&&!confirm('Replace your '+s.slot+' pilot with this backup?'))return;localStorage.setItem(slotKey(s.slot),JSON.stringify(s));p=null;showHome();notify('Pilot restored. Choose the matching campaign to continue.')}catch(e){notify(e.message||'Unable to read pilot file.')}};input.click()}
 function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
  if(a==='valeround'){valeRoundAction(k);return}
+ if(a==='tradehelm'){
+  const offer=tradeHelmGuide();
+  if(offer?.control?.action!==action)return;
+  if(offer.dest.destination)showClassDestination(offer.dest);
+  else plotLocalCourse(offer.dest,true);
+  return;
+ }
  if(a==='tradebid'){tradeBidAction(k);return}
  if(a==='depotretry'){retryDepot(k);return}
  if(a==='depotpeak'&&mode==='dead'&&p.mission?.passage?.depotLoss){

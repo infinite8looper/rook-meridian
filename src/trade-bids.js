@@ -1,8 +1,8 @@
 'use strict';
 
 // One quotation in Rook's log. It has no claim on cargo or on the helm.
-// Prices come from the same counters as the deal. A new fix is selected
-// only when the pilot opens the chart from the log.
+// Prices come from the same counters as the deal. Pinning a buyer never
+// changes course. Orders can open the chart or plot a local delivery.
 function tradeBidKey(bid){return encodeURIComponent(JSON.stringify([bid.system,bid.port]))}
 function tradeSpread(n){return (Math.round(n)>0?'+':'')+num(n)+' cr'}
 function tradePortName(bid){
@@ -259,6 +259,28 @@ function localFreightBuyer(){
  if(buyer&&flight.localCourse?.destination!==buyer.id&&
     !(flight.auto===buyer.id&&flight.autoMode==='dock'))return buyer;
 }
+function tradeHelmGuide(){
+ const bid=p?.tradeLead,work=currentStoryWork();
+ if(!bid||!p.cargo[bid.good]||typeof bid.port!=='string'||typeof bid.system!=='string'||
+    mode!=='flight'||p.port||p.mission||routeEnd||warp||transit||flight.sequence||flight.dockingWait||
+    flight.gateQueued||flight.berthQueued||flight.autoMode==='formation'||heldDockOrder())return;
+ // A ready dispatch takes precedence over a price quotation.
+ const remaining=work?.target!=null&&!work.earned?work.target-pilotWorth():0;
+ const earning=remaining>0;
+ if(p.slot!=='free'&&p.chapter<13&&!earning)return;
+ const dest=tradeLeadDestination(bid);
+ if(!dest)return;
+ const underway=flight.localCourse?flight.localCourse.destination===dest.id&&flight.localCourse.requestDock:
+  flight.auto===dest.id&&flight.autoMode==='dock';
+ if(!underway&&(flight.auto||flight.localCourse))return;
+ const crossing=bid.system!==p.system;
+ const title=p.cargo[bid.good]+' × '+bid.good+' → '+DisplayNames.text(bid.port);
+ const status=crossing?(underway?'Crossing to ':'Via ')+DisplayNames.text(dest.destination):
+  underway?'Approaching buyer':'Pinned bid · '+num(bid.price)+' cr each';
+ const hint=status+(earning?' · '+num(remaining)+' cr to next dispatch':'');
+ const action='tradehelm:'+dest.id+'/'+tradeBidKey(bid)+'/'+encodeURIComponent(bid.good);
+ return {title,hint,dest,control:underway?null:{label:crossing?'Show crossing':'Fly to buyer',action}};
+}
 function tradeLeadCard(atCounter=false){
  const bid=p.tradeLead;
  if(!bid)return '';
@@ -284,7 +306,7 @@ function tradeLeadCard(atCounter=false){
  return '<article class="section trade-lead"><span class="eyebrow">Pinned bid · '+esc(good.name)+'</span>'+
   '<h3>'+esc(tradePortName(bid))+'</h3><p>'+num(live)+' cr each'+change+' · '+count+' aboard'+
   (count&&!estimate?' · '+num(live*count)+(here?' cr here':' cr before losses'):'')+'</p>'+freight+previousDelivery(bid,good,count,p.basis?.[good.name],live)+'<p>'+esc(course)+
-  (atCounter&&!here?' Open the pilot log after launch for navigation.':'')+'</p>'+
+  (atCounter&&!here?(count&&!p.mission?' Check Orders or the pilot log after launch.':' Open the pilot log after launch for navigation.'):'')+'</p>'+
   (bid.sold?'<p>Sold to this buyer · '+num(bid.sold)+(bid.sold===1?' unit':' units')+' · '+num(bid.receipts)+' cr received</p>':'')+ledger+
   '<div class="actions">'+(dest?button('Show '+DisplayNames.text(dest.name)+' on chart','tradebid:locate','act primary'):'')+
   (dest&&localFreightBuyer()===dest?button('Fly to buyer','tradebid:fly/'+dest.id):'')+
