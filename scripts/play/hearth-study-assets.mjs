@@ -29,7 +29,7 @@ export function studyAssets(site,{fromSource=false}={}){
   if(!path)return null;
   // Local neutral materials use the approved swatches. They are never
   // taken from an unseen validation image or served by the game build.
-  const swatch=['rook-fit-face','rook-fit-rear'].includes(path);
+  const swatch=['rook-fit-face','rook-fit-rear','rook-fit-body'].includes(path);
   const file=swatch?source('docs/art-reference/hearth/rook-01/'+path.slice(9)+'.png'):asset(path);
   if(!fromSource&&!swatch&&!readFileSync(file).equals(readFileSync(output('assets/'+path))))stale();
   const [w,h]=execFileSync('ffprobe',['-v','error','-show_entries','stream=width,height','-of','csv=s=x:p=0',file],{encoding:'utf8'}).trim().split('x').map(Number);

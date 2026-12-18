@@ -7,6 +7,7 @@ import {writeFileSync,existsSync,readFileSync,readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {applyVolume,fine,crown} from './studio-volume.mjs';
 import {portrait,skinAtlas} from './rook-portrait.mjs';
+import {outfit} from './rook-lapel.mjs';
 import {solveFit,fitCameras} from './solve-neutral.mjs';
 import {join} from 'node:path';
 import {deflateSync} from 'node:zlib';
@@ -19,7 +20,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -31,7 +32,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const portraitFit=variant==='--portrait-fit'||variant==='--garment-fit';
+const garmentFit=variant==='--garment-fit'||variant==='--lapel-fit';
+const portraitFit=variant==='--portrait-fit'||garmentFit;
 const tailored=variant==='--tailor-fit'||portraitFit;
 const twoPass=variant==='--refine-fit'||tailored;
 const refined=variant==='--refine-control'||twoPass;
@@ -43,7 +45,7 @@ if(volume){
  if(reference.images.every((im,i)=>im.hash===original.images[i]?.hash)&&reference.images.length===original.images.length)fitCameras(cameras,refined);
 }
 const {output,decode}=studyAssets(site,{fromSource:!!art});
-let surface;
+let surface,coat;
 const roles=art?[reference.role]:['rook','kade','bartender'];
 const angles={front:0,quarter:40,profile:90,back:180,reverse:-90,other:-40};
 const framing={body:[940,2000,.91,1.97],face:[1160,1160,1.549,.56]};
@@ -65,6 +67,7 @@ const capture=run(`role=>{
 function fingerprint(draws){
  const hash=createHash('sha256');
  if(surface)hash.update('skinAtlas').update(surface.pixels);
+ if(coat)hash.update('coatAtlas').update(coat.pixels);
  for(const {obj:{m},...transform} of draws){
    if(m.studioEye)hash.update(JSON.stringify(m.studioEye));
    hash.update(JSON.stringify(transform));
@@ -102,7 +105,7 @@ const render=run(`(decode)=>{
    for(const draw of draws)r.mesh(draw,camera);
    return r.frame.data;
  };
-}`)(path=>path==='rook-fit-face'&&surface?[surface]:decode(path));
+}`)(path=>path==='rook-fit-coat'&&coat?[coat]:path==='rook-fit-face'&&surface?[surface]:decode(path));
 
 function encode(filename,data,w,h){
  execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,
@@ -165,7 +168,7 @@ for(const role of roles){
        applyVolume(draws,solveFit(draws,original,setup,source));
        if(twoPass)applyVolume(draws,solveFit(draws,original,setup,source,{volume:fine}),fine);
        if(tailored)trouserPockets(draws.find(d=>d.key.includes('trouser seat')));
-       if(variant==='--garment-fit'){
+       if(garmentFit){
          finishRise(draws.find(d=>d.key.includes('trouser seat')));
          const rows=solveFit(draws,original,setup,source,{volume:fine,steps:8,stiffness:.015,garments:true});
          applyVolume(draws.filter(d=>!d.key.includes('arrival head')),rows,fine);
@@ -175,7 +178,9 @@ for(const role of roles){
          portrait(head);
          const rows=solveFit([head],original,setup,source,{volume:crown,steps:6,stiffness:.058});
          applyVolume([head],rows,crown);
-         surface=skinAtlas(head,decode('rook-fit-face')[0]);
+         const face=decode('rook-fit-face')[0];
+         surface=skinAtlas(head,face);
+         if(variant==='--lapel-fit')coat=outfit(draws,face,decode('rook-fit-rear')[0],decode('rook-fit-body')[0]);
        }
      }
    }
