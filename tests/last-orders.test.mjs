@@ -3,12 +3,16 @@ import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
 function hollow(slot='free',chapter=13){
- const {run}=game();
+ const {run,context,updateFlightHud}=game();
+ context.refreshOrders=updateFlightHud;
  run(`mountViewer=()=>{};renderPortVista=()=>{};p=newPilot('${slot}');
  Object.assign(p,{chapter:${chapter},system:'Omicron Theta',port:'Freeport 9',thetaPatrolChart:1,hullRegistry:3});
  p.visited.push(p.system);spawnLocal();stationPage('bar');
  const act=k=>doAction('glass:'+k),desk=()=>{stationPage('bar');doAction('talkresident:'+quietResidents[0].id);act('ask')};
  const hull=i=>orderHull(orderTracks[i]);
+ const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+ const press=()=>{const a=helm();if(a)doAction(a)};
+ const nearHull=(i,d)=>{const e=hull(i);focusId=e.id;flight.pos=V.add(e.pos,[d,0,0]);flight.vel=[0,0,0];flight.throttle=0};
  const bearing=i=>p.localDiscoveries[locationKey(hull(i))]?.bearingOnly;
  const scan=(i,d)=>{const e=hull(i);focusId=e.id;flight.pos=V.add(e.pos,[d,0,0]);scanTarget()};
  const resume=()=>{save();startPilot(p.slot)};
@@ -103,4 +107,46 @@ test('bringing Oren the first track leaves a signed Guild job, its pay and the c
  run("takeoff();scan(0,600);resume()");
  assert.ok(run("p.lastOrders.east&&!p.lastOrders.south&&p.mission.def.key===contract.key&&p.mission.def.reward===contract.reward&&p.credits===funds"));
  assert.equal(run("p.residentHistory['Freeport 9'][patron.id].missionResult"),'active');
+});
+
+test('both recorder bearings work directly from launch, including a change of plan and a cold load',()=>{
+ const run=hollow('classic');
+ run("desk();act('take')");
+ assert.equal(run('p.launchTarget'),'Gannet Survey');
+ run("act('launch/south');resume();takeoff()");
+ assert.ok(run("target()===hull(1)&&helm().endsWith('/south')&&independentBrief().includes('650 m')"));
+ run("press()");
+ assert.ok(run("flight.auto===hull(1).id&&!helm()"));
+ run("manualFlight();nearHull(1,650);resume()");
+ assert.match(run('helm()'),/\/scan$/);
+ run("const stale=helm();nearHull(1,651);doAction(stale)");
+ assert.ok(run("!p.lastOrders.south"));
+ run("nearHull(0,610);doAction(stale)");
+ assert.ok(run("!p.lastOrders.east"));
+ run("nearHull(1,640);press();resume()");
+ assert.ok(run("p.lastOrders.south&&helm().endsWith('/east')&&salvage()===before"));
+ run("press();manualFlight();nearHull(0,200);press();resume()");
+ assert.ok(run("p.lastOrders.east&&helm().endsWith('/bar')&&independentBrief().includes('Oren')"));
+ run("press()");
+ assert.ok(run("target()===laneRoutePort('Freeport 9')&&flight.autoMode==='dock'"));
+ run("dockAt(laneRoutePort('Freeport 9'));resume()");
+ assert.match(run("ui.innerHTML"),/Both tracks saved/);
+ run("act('visit')");
+ assert.ok(run("ordersAtBar()&&residentVisit().glasses&&ui.innerHTML.includes('glass:set')"));
+ run("act('early');act('early');act('early');act('set');act('dawn');stationPage('concourse')");
+ assert.equal(run("orderLanding()"),'');
+});
+
+test('the recorder course respects a chosen target, diverts for repairs and can resume from the concourse',()=>{
+ const run=hollow();
+ run("p.launchTarget='Freeport 9';desk();act('take')");
+ assert.equal(run('p.launchTarget'),'Freeport 9');
+ run("act('launch/east');takeoff();nearHull(0,270);press();const south=helm();p.hull=maxHull()*.4;doAction(south)");
+ assert.ok(run("!flight.auto&&helm().endsWith('/bar')&&independentBrief().includes('Hull low')"));
+ run("press();dockAt(laneRoutePort('Freeport 9'));resume()");
+ assert.ok(run("ui.innerHTML.includes('glass:launch/south')&&!ui.innerHTML.includes('glass:launch/east')"));
+ run("act('launch/east');act('launch/south');takeoff()");
+ assert.ok(run("target()===hull(1)&&helm().endsWith('/south')"));
+ run("focusId=laneRoutePort('Freeport 9').id");
+ assert.ok(run("!orderFlightGuide()"));
 });
