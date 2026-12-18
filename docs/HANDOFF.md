@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth recorded dialogue
+
+**People first** · Jeremy wants the moving 3D people as close as possible to the reference painting. Keep the experiment confined to the Hearth booth on expansion/beams-and-discoveries pending his visual review. [Review 912](http://127.0.0.1:8942/carrier-912/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s → either face. Back to game → Performance → choose a line → Play voice or scrub Pose. [Repeatable process](SCENE-DETAIL.md#hearth--matching-the-four-second-frame). Keep previous linked builds including 907.
+
+**d1b3eaac** · Ten installed takes now drive fitted lips, jaw and tongue. Eyes, blink, mouth corners, cheek volume, brow, nods and hair were adjusted. Verified a repeatable alignment bake and 213 targeted tests including both branches, clip hashes and the mesh depth check. Firefox compared both faces in 912 and Rook’s “mouth” at 2.08 and 2.20 s. Verified the same player with Kade’s 4.32 s recording and checked the fringe at camera −37, 4.02 s during iteration. Full listening and subjective sign-off are open. Retired disposable builds 908–911.
+
+**Next** · The smile still looks clenched. Rook’s eyes need softer shadows, and Kade’s downward gaze, fringe edges and mouth shape need work. Check them in the game camera as well as in close-up. Then fit collars, harness, open shirt, shoulders and elbow support to the painting and recheck hand contact. Preserve the outstanding room and campaign tasks below. Leave unrelated working tree changes alone.
+
 ## December 18 · Hearth expressions and individual fingers
 
 **Review 907** · [Hearth · Ask Kade](http://127.0.0.1:8942/carrier-907/review-hearth.html?start=askkade) → Compare at 4 s → either face or either hand. For motion, choose Crossed hands → Match booth detail → Replay at ¼ speed before choosing a question. Previous [review 899](http://127.0.0.1:8942/carrier-899/review-hearth.html?start=askkade) is still available. [Detailed process and unresolved visual issues](SCENE-DETAIL.md#hearth--matching-the-four-second-frame). Single Hearth pilot, people first, awaiting Jeremy’s visual sign-off. Do not extend this approach to other rooms yet.
