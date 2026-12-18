@@ -262,3 +262,58 @@ test('Tidehaven restores the timed passage through the second aperture',()=>{
  run("advanceUntil(()=>!transit,20)");
  assert.ok(run("p.system==='Hamburg'&&stateNow().leg==='kesselFerry'"));
 });
+
+function screenFlight(){
+ const run=visit(2);
+ run(`const lead9=()=>expeditionShip('hasumi'),cruiser9=()=>expeditionShip('line2');
+ const separate9=d=>{flight.pos=V.add(lead9().pos,[d,0,0]);updateVeilFleet(stateNow(),.05)};
+ const battle9=stateNow(),fleet9=battle9.veilFleet;
+ flight.pos=veilBattle.slice();lead9().pos=flight.pos.slice();
+ fleet9.heard.push('veilStrike');updateVeilFleet(battle9,.05);clearFlightTarget();`);
+ return run;
+}
+
+test('Veil Orders follow the chosen screen target through losses, active tracking and reload',()=>{
+ const run=screenFlight();
+ assert.match(run('brief()'),/Hasumi 0 m \/ 6 km.*N to select/);
+ run("tapHelm();const oldTrack=helmButton().dataset.action;focusId=cruiser9().id;updateVeilFleet(battle9,.05);doAction(oldTrack)");
+ assert.ok(run("!flight.auto&&obj()===cruiser9()"));
+ assert.match(run('helmButton().textContent'),/Track IDS Salter/);
+ run("const track=helmButton().dataset.action;tapHelm();doAction(track);resume()");
+ assert.ok(run("flight.auto===cruiser9().id&&flight.autoMode==='track'&&target()===cruiser9()&&obj()===target()&&helmButton().hidden"));
+ run("hurt(expeditionShip('picket0'),1e5);updateVeilFleet(stateNow(),.05)");
+ assert.ok(run("obj()===cruiser9()&&target()===obj()"));
+ assert.match(run('brief()'),/1\/8 fighters/);
+ run("hurt(cruiser9(),1e6);updateVeilFleet(stateNow(),.05);doAction(track)");
+ assert.ok(run("obj().veilPicket==='screen'&&obj()===target()"));
+ assert.match(run('brief()'),/1\/4 cruisers/);
+});
+
+test('the return course takes precedence at 4.2 km and stays available until safely back in cover',()=>{
+ const run=screenFlight();
+ run("tapHelm();const old=helmButton().dataset.action;separate9(4199)");
+ assert.equal(run("!!fleet9.rejoin"),false);
+ run('separate9(4200);doAction(old)');
+ assert.ok(run("obj()===lead9()&&!flight.auto"));
+ assert.match(run('brief()'),/Return to Hasumi.*4.2 km.*N → F4/);
+ run("tapHelm()");
+ assert.equal(run('helmButton().textContent'),'Rejoin Hasumi');
+ run("const join9=helmButton().dataset.action;tapHelm();resume();doAction(join9)");
+ assert.ok(run("obj()===lead9()&&flight.auto===lead9().id&&flight.autoMode==='formation'&&helmButton().hidden"));
+ assert.match(run("brief()"),/Closing in formation/);
+ run("separate9(3200);focusId=cruiser9().id;resume()");
+ assert.ok(run("obj()===lead9()&&flight.auto===lead9().id&&target()===cruiser9()"));
+ run('separate9(3000);doAction(join9)');
+ assert.ok(run("!stateNow().veilFleet.rejoin&&obj()===cruiser9()&&flight.auto===lead9().id"));
+ assert.match(run("brief()"),/Break the screen/);
+});
+
+test('a broken screen releases the return order and exposes the solo passage window',()=>{
+ const run=screenFlight();
+ run("separate9(4300);const staleReturn=helmButton().dataset.action;hurt(expeditionShip('line1'),1e6);updateVeilFleet(battle9,6.1);doAction(staleReturn)");
+ assert.ok(run("!fleet9.rejoin&&fleet9.recalled&&obj()===kesselPortal()&&!flight.auto"));
+ run("fleet9.heard.push('border');updateVeilFleet(battle9,1)");
+ assert.match(run('brief()'),/Passage closes in 124 s/);
+ run('resume()');
+ assert.match(run('brief()'),/Passage closes in 124 s/);
+});

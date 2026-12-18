@@ -614,6 +614,10 @@ function snapshotExpedition(){
  }
  if(s.vigilAmbush||s.vigilArray)saveBadlandsStores(s.vigilAmbush||s.vigilArray);
  if(s.veilDeparture||s.veilFleet)saveFieldHelm(s.veilDeparture||s.veilFleet);
+ if(s.veilFleet&&s.phase==='screen'){
+  const lock=target();
+  s.veilFleet.combatFocus=veilScreenTarget(lock)?lock.expeditionRole:null;
+ }
  if(s.archDeparture||s.silverFlight||s.cedarEscort)saveFieldHelm(s.archDeparture||s.silverFlight||s.cedarEscort);
  if(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival)saveFieldHelm(s.serpentFlight||s.heartwaterFlight||s.heronEscort||s.spireArrival);
  if(s.fieldDeparture||s.coastGuide||s.azureFlight)saveFieldHelm(s.fieldDeparture||s.coastGuide||s.azureFlight);
@@ -696,6 +700,15 @@ function resumeExpeditionLane(){
  }
  const watch=p.mission?.expeditionState?.eisenmarkApproach||p.mission?.expeditionState?.eisenmarkInspection||p.mission?.expeditionState?.forgeConvoy||p.mission?.expeditionState?.amberDefense||p.mission?.expeditionState?.forgeSortie||p.mission?.expeditionState?.tidalFlight;if(watch&&!state.transit?.kesselPassage)resumeFieldHelm(watch);
  const veil=p.mission?.expeditionState?.veilDeparture||p.mission?.expeditionState?.veilFleet;if(veil&&!state.transit?.kesselPassage)resumeFieldHelm(veil);
+ // The ship can be in formation with Hasumi while aiming at a cruiser.
+ // Restore by role because local contact IDs change on system rebuild.
+ if(state?.veilFleet&&state.phase==='screen'){
+  const role=state.veilFleet.combatFocus,lock=role?expeditionShip(role):target();
+  if(veilScreenTarget(lock)&&sensorVisible(lock)){
+   focusId=lock.id;
+   if(!state.veilFleet.rejoin)objectiveId=lock.id;
+  }
+ }
  if(state?.cedarEscort&&!state.transit?.archPassage)resumeFieldHelm(state.cedarEscort);
  if(expeditionLeg()==='archAttack'&&p.mission.expeditionState?.silverFlight)resumeFieldHelm(p.mission.expeditionState.silverFlight);
  if(expeditionLeg()==='archDeparture'&&state?.archDeparture&&!state.transit?.archPassage)resumeFieldHelm(state.archDeparture);

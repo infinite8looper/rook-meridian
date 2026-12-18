@@ -803,6 +803,12 @@ function kesselHelmControl(){
   else if(s.phase==='open'&&e===kesselPortal()){key='F3';label='Cross to Forge Vale'}
   else return;
   if(flight.auto===e.id||flight.autoMode==='formation'&&s.phase!=='open')return;
+ }else if(s.veilFleet&&r.engaged&&!r.recalled&&s.phase==='screen'){
+  if(flight.auto===e.id)return;
+  if(r.rejoin&&e===expeditionShip('hasumi')){key='F4';label='Rejoin Hasumi'}
+  else if(r.recallAge==null&&e.veilPicket!=null&&canTrackContact(e)){
+   key='F2';label='Track '+DisplayNames.text(e.name);
+  }else return;
  }else if(e===kesselPortal()){
   key='F3';label=s.phase==='open'?'Cross to '+(s.veilDeparture?'Veil-13':'Eisenmark'):'Request crossing';
   if(flight.auto===e.id&&flight.autoMode==='dock')return;
