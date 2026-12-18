@@ -274,6 +274,12 @@ function arrivalActor(actor,t,{measureEyes=false}={}){
    shirt={mode:24,jawLine};
  }
  r.mesh('arrival uniform '+role+(wearer?' bar':''),()=>tailored?Landmarks.hearthCoat(role,!!wearer):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(shirtOrigin),fit?V.mul(shirtSize,scale):scale,worldAxes(body),shirt,color,clothes);
+ if(wearer==='kade'){
+   // Follow the near jaw corner in jacket space, including speech.
+   const release=smoothStep(clamp((shirt.jawLine[0]+.033)/.020,0,1));
+   r.mesh('arrival storm collar kade',()=>Landmarks.hearthCoat(role,true).stormCollar,
+     world(shirtOrigin),V.mul(shirtSize,scale),worldAxes(body),{mode:24,poseWeight:release},color,clothes);
+ }
  let faceMotion=actor.performance;
  if(eyeTarget&&eyes){
    // Resolve the gaze in the rolled skull frame. Merely subtracting

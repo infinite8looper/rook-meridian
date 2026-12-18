@@ -140,16 +140,12 @@ test('the pilots’ necks turn without folding the skin back through itself',()=
 test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
  const {run}=game({startFree:false});
  const counts=run(`(()=>{
-   const coat=Landmarks.hearthCoat('kade',true);
+   const collar=new DeckJointSkin(Landmarks.hearthCoat('kade',true).stormCollar);
    const skin=new DeckJointSkin(Landmarks.boothHead('kade'));
    const bounds=pts=>[0,1,2].flatMap(k=>[Math.min(...pts.map(p=>p[k])),Math.max(...pts.map(p=>p[k]))]);
    // Include the front of the raised collar, its binding and piping.
-   const panels=[];
-   for(let i=0;i<coat.p.length;i+=9){
-    const pts=[0,3,6].map(j=>coat.p.slice(i+j,i+j+3));
-    const box=bounds(pts);
-    if(coat.e[i/3]!==-14&&box[3]>1.399&&box[1]<0&&box[4]>.01)panels.push({pts,box});
-   }
+   const panels=[],weights=[];
+   // Check the whole upper rim at the ear, including the back of the fold.
    // Intersect the three edges of b with the plane of a, then check
    // barycentric coordinates. Test both directions for a crossing.
    function intersects(a,b){
@@ -166,6 +162,17 @@ test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
    let base,checks=0;
    renderer.mesh=(k,b,p,s,a,m)=>{
     if(k.startsWith('arrival uniform'))base={p,s,a};
+    if(k==='arrival storm collar kade'){
+      if(JSON.stringify(base)!==JSON.stringify({p,s,a}))throw Error('collar detached from jacket');
+      weights.push(m.poseWeight);
+      const coat=collar.pose([0,0,0,1],m.poseWeight);
+      panels.length=0;
+      for(let i=0;i<coat.p.length;i+=9){
+        const pts=[0,3,6].map(j=>coat.p.slice(i+j,i+j+3));
+        const box=bounds(pts);
+        if(box[3]>1.399)panels.push({pts,box});
+      }
+    }
     if(!k.startsWith('arrival head'))return;
     const mesh=skin.pose(m.neck,1,m.performance),points=new Map();
     // Compare both meshes in the coat frame, including the anisotropic fit.
@@ -180,9 +187,11 @@ test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
     checks++;
     for(let i=0;i<hearthHeadFaces.length;i+=3){
       const tri=[at(i),at(i+1),at(i+2)];
-      if(tri.every(p=>p[1]>1.49)||tri.every(p=>p[2]<0)||tri.every(p=>p[1]<1.34))continue;
+      const ear=[i,i+1,i+2].some(k=>skin.rest.p[k*3]<-.080&&skin.rest.p[k*3+1]>.079);
+      if(tri.every(p=>p[1]>1.49)||(!ear&&tri.every(p=>p[2]<0))||tri.every(p=>p[1]<1.34))continue;
       const box=bounds(tri);
       for(const part of panels){
+        if(!ear&&part.box[5]<=0)continue;
         if([0,2,4].some(k=>part.box[k]>box[k+1]||part.box[k+1]<box[k]))continue;
         if(intersects(tri,part.pts)||intersects(part.pts,tri)){
           throw Error('Kade’s jaw touches the collar at triangle '+i/3+' on pose '+checks);
@@ -190,7 +199,7 @@ test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
       }
     }
    };
-   for(const t of [0,.03,.06,.1,.2,.35,.7,1,1.35,1.9,2.4,2.6,3,4,11]){
+   for(const t of [0,.03,.06,.1,.2,.35,.4,.45,.5,.55,.6,.65,.7,.8,.9,1,1.35,1.9,2.4,2.6,3,4,11]){
      const actor=hearthBarParty('booth',t,'','',0,t).cast.find(a=>a.role==='kade');
      arrivalActor(actor,t);
    }
@@ -198,9 +207,17 @@ test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
      const actor=hearthBarParty('booth',4,...hearthMeetings.bar[line],2.2,4).cast.find(a=>a.role==='kade');
      arrivalActor(actor,4);
    }
-   return [panels.length,checks];
+   // The listening tilt a second into Rook's line brings her ear closest.
+   for(const line of [1,2,3,4,5]){
+     const actor=hearthBarParty('booth',4,...hearthMeetings.bar[line],1.05,5.05).cast.find(a=>a.role==='kade');
+     arrivalActor(actor,5.05);
+   }
+   return [panels.length,checks,weights];
  })()`);
- assert.ok(counts[0]>0&&counts[1]===17,JSON.stringify(counts));
+ const [pieces,poses,weights]=counts;
+ assert.ok(pieces>1400&&poses===30&&weights.length===poses,JSON.stringify(counts));
+ assert.equal(weights[0],0);
+ assert.ok(weights[9]>0&&weights[9]<1&&weights[21]>.95);
 });
 
 test('the throat shadow tracks both chins as the pilots settle and turn',()=>{

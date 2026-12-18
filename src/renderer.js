@@ -886,7 +886,7 @@ class SpaceRenderer{
       float exposed=smoothstep(.26,.84,abs(dot(nn,view)));
       shade=(result*vec3(1.07,.99,.94)+bounce*.27)*(.39+.61*exposed)*(.55+.55*reach);
      }
-     if(fittedSpeech>.5&&em> -6.5&&atlas.x>=0.){
+     if(fittedSpeech>.5&&portraitUV.z<2.5&&em> -6.5&&atlas.x>=0.){
       // Work in face coordinates. The lids keep their occlusion while
       // the iris and its darker limbus turn independently under them.
       bool iris=surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70;

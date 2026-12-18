@@ -8172,11 +8172,13 @@
         tube(m,sample(a,.938),sample(a+.67/36,.938),.00068,.00068,'#b28b57',5);
       }
     }
+    const coat=m;
     // Each lapel turns over the breast, with a narrow outer edge and inner facing.
     for(const s of [-1,1]){
       if(role==='kade'){
-        // The flight jacket fastens at the throat. A narrow padded collar
-        // stays with the torso while her head inclines over the instrument.
+        // Only the raised half flexes. Cut the piping, thread and facing
+        // in the same mesh so the turn cannot separate them.
+        const m=barCollar&&s<0?mesh():coat;
         const inner=[],outer=[];
         for(let j=0;j<=20;j++){
           const gap=barCollar?.81:.15;
@@ -8187,7 +8189,9 @@
           // Kade wears the near side of the storm collar up, with the
           // other side turned back. Leave clearance for her lowered jaw.
           const stand=barCollar&&s<0?1-smoothStep(clamp((Math.abs(a)-.81)/1.25,0,1)):0;
-          outer.push([(.081+.017*flap)*Math.sin(a)+.003*stand,1.412-.029*edge+.017*flap+.042*stand,
+          // Leave room for the ear lobe when she tips her head to listen.
+          const flare=barCollar&&s<0?.014*Math.exp(-(((a+1.67)/.41)**2)):0;
+          outer.push([(.081+.017*flap+flare)*Math.sin(a)+.003*stand,1.412-.029*edge+.017*flap+.042*stand,
             -.003+(.076+.014*flap)*Math.cos(a)+.044*stand]);
           inner.push([(.109-.017*flap)*Math.sin(a)+.032*stand,1.36-.012*edge,-.003+(.085+.015*flap)*Math.cos(a)+.044*stand]);
         }
@@ -8197,11 +8201,11 @@
           const at=m.p.length;
           havenPlate(m,face,[-.005*Math.sin(barCollar?aMid:s*j*Math.PI/20),-.002,-.005*Math.cos(barCollar?aMid:j*Math.PI/20)],'#383a39');
           mapSurfaceTriangles(m,at,m.p.length,(x,y,z)=>atlasQuarter(1,.52+x*.69,.028+(1.412-y)*1.03));
-          tube(m,outer[j],outer[j+1],.0018,.0018,'#585852',6);
+          tube(m,outer[j],outer[j+1],.0018,.0018,barCollar&&s<0?'#191726':'#585852',6);
           if(barCollar&&s<0){
             const lining=t=>V.mix(V.mix(outer[j],inner[j],.085),V.mix(outer[j+1],inner[j+1],.085),t);
             const thread=t=>add(lining(t),[ .00055*Math.sin(aMid),0,.00055*Math.cos(aMid)]);
-            tube(m,thread(.1),thread(.75),.00054,.00054,'#928677',5,-5);
+            tube(m,thread(.1),thread(.75),.00054,.00054,'#5c5148',5,-5);
           }
         }
         if(barCollar&&s<0){
@@ -8218,6 +8222,7 @@
             tube(m,lip(t),lip(h),.0018,.0018,'#15141c',7,-5);
             tube(m,tab(t,.34),tab(t+.026,.34),.00052,.00052,'#907961',5,-5);
           }
+          coat.stormCollar=fitStormCollar(m);
         }
       }else if(!barCollar||!pilot){
         // Fold the facing back over the actual breast. The notched edge

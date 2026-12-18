@@ -360,6 +360,27 @@ function smoothBoothShell(m,first){
  }
 }
 
+// The outer lip springs back as the cheek turns away. Pin the base to
+// the zip and fade the bend to zero at the rear seam. Store one rest
+// shape and its normal correction for both rendering paths.
+function fitStormCollar(m){
+ m.boothSurface='canvas';
+ fitBoothPanel(dressBoothModel(m,'kade','torso'),'kadeChest');
+ const delta=m.poseShape=new Float32Array(m.p.length*2);
+ const lift=[.010,.025,.006];
+ for(let i=0;i<m.p.length;i+=3){
+   const height=Math.max(0,(m.p[i+1]-1.358)/.094);
+   const t=clamp((m.p[i+2]-.034)/.054,0,1),front=smoothStep(t);
+   if(!height||!front)continue;
+   const gradient=[0,front/.094,height*6*t*(1-t)/.054];
+   const n=m.n.slice(i,i+3);
+   const normal=V.unit(V.sub(V.mul(n,1+V.dot(lift,gradient)),V.mul(gradient,V.dot(n,lift))));
+   delta.set(V.mul(lift,height*front),2*i);
+   delta.set(V.sub(normal,n),2*i+3);
+ }
+ return m;
+}
+
 function fitBoothPanel(m,name){
  const [origin,x,y,z,edges]=boothPanels[name];
  const chest=!edges,rook=name.startsWith('rook');
