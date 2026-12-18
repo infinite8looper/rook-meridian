@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth sockets, cheeks and smile
+
+**People first, one room only** · [Side by side on this Mac](http://127.0.0.1:8942/carrier-940/faces.html) shows 939, 940 and the reference. These local software studies omit the window background. [Live Hearth 940](http://127.0.0.1:8942/carrier-940/review-hearth.html?start=askkade) → Compare at 4 s → select each face → Wipe detail. For speech select a line, then the head-on camera and Match booth detail. Change the angle to check the side away from the painting. Rebuild the live review using docs/SCENE-DETAIL.md. The extra still comparison is local only.
+
+**14d465b2** · Refit both actors’ orbital depth, cheeks and jaw details, gaze origins, eyelid lighting, oral clearance and the two sides of Kade’s jacket. Register Rook’s skin on the four-second smile. Use the same fixed skin coordinates for software and GPU, and heal Kade’s cheek seams before texture filtering. The process and crop errors are in docs/SCENE-DETAIL.md. Both dental arches and both collar wings now have geometric regression coverage. The first wider collar hit the shoulder clearance limit. The revised wing passes that check as well as the 30 head poses.
+
+**Verification** · 250 selected tests passed. Both shader variants linked. Checked the generated bundle, painting, comparison panels and ten matching voice files over HTTP. Reviewed DeckRaster renders, eyelid coverage and a separate 51-opening Kade dental sweep. The browser preview failed to start, so live WebGL, audio playback and motion quality remain unverified. No visual sign-off yet. Keep these edits on expansion. Keep unrelated local edits intact.
+
+**Next** · Keep working on people in Ask Kade before adding props or moving to another scene. Check Rook’s hard dark tooth gaps and the shadow under his lip, Kade’s lashes and downward gaze, her lip contour and chin, both hair silhouettes and the dark leather below her ear. The neck is clearer but the near collar crop scored worse. Inspect speech in real time and confirm both side angles before asking Jeremy for approval.
+
 ## December 18 · Hearth eye motion
 
 **People first** · [Hearth 939 on this Mac](http://127.0.0.1:8942/carrier-939/review-hearth.html?start=askkade) → Taking a seat → Rook eye detail or Kade eye detail → Match booth detail. Scrub through 1.78 s for Rook and 2.55 s for Kade. Compare at 4 s → Rook’s eyes or Kade’s eyes → Wipe detail. Keep this a single-room development study pending Jeremy’s visual review.
