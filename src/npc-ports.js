@@ -195,7 +195,7 @@ function queueNpcBerth(e,port,committed=false,dt=0){
  const berthSlot=port.newgatePrison?{newgateSlot:newgateSlot(e)}:{};
  e.npcPort={...berthSlot,ticket:++portQueueTicket,port:port.id,committed,phase:'approach',age:0,duration:3.5,axis,start:e.pos.slice(),end:V.add(port.pos,V.mul(axis,port.r*.25)),velocity:(e.vel||[0,0,0]).slice(),yaw:e.yaw||0,pitch:e.pitch||0,roll:e.roll||0};
  if(portCorridorBusy(port,e))e.npcPort.phase='queue';else if(!setNpcBerthRoute(e,port,e.npcPort))return false;
- if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify('Formation leader docking · request your own clearance');}
+ if(flight.auto===e.id&&flight.autoMode==='formation'){manualFlight();flight.throttle=0;notify(e.boardHauler||e.boardTender?'Convoy docking · stay outside and cover the approach':'Formation leader docking · request your own clearance');}
  delete e.berthYawRate;delete e.berthPitchRate;
  e.routeWait=6;e.cruise=false;e.cruiseCharge=0;
  // Pass the unused route step to the harbour controller. Otherwise a

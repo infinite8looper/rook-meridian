@@ -65,17 +65,17 @@ function buildBoardEscort(st){
  if(s.hull){
   Object.assign(hull,s.hull);
   hull.routeLaneUsed=(s.used||[]).map(escortRing).filter(Boolean).map(e=>e.id);
-  if(s.lane){const entry=escortRing(s.entry);if(entry)hull.npcLane={...s.lane,entry:entry.id,exit:entry.mate}}
+  if(s.lane){const entry=escortRing(s.entry);if(entry)hull.npcLane={...s.lane,entry:entry.id,exit:escortRing(s.exit)?.id??entry.mate}}
   if(s.portVisit)hull.npcPort={...s.portVisit,port:port.id,ticket:++portQueueTicket};
  }
  if(st.variant===2){
   const tail=add('escort','Thread Count',mountToWorld([105,20,-105],hull.pos,V.basis(hull.yaw,hull.pitch),1),{boardTender:true,cargo:{'Spinning frames':8},model:32,r:13,scale:4.6,mission:true,maxHealth:360,health:360,yaw:hull.yaw,pitch:hull.pitch});
-  if(s.tail)Object.assign(tail,s.tail);
+  if(s.tail)Object.assign(tail,s.tail,{inTow:!!hull.npcLane});
   if(s.tailVisit)tail.npcPort={...s.tailVisit,port:port.id,ticket:++portQueueTicket};
  }
  if(st.relief&&s.phase==='case')return spawnToolbox(s);
  for(const [slot,saved] of Object.entries(s.ships))if(!saved.down)spawnEscortRaider(hull,Number(slot),saved);
- return hull;
+ return hull.docked&&escortTender()||hull;
 }
 function escortShipPose(h){return {pos:h.pos.slice(),vel:h.vel.slice(),yaw:h.yaw,pitch:h.pitch,roll:h.roll,health:h.health,damageId:h.damageId,damageContributors:h.damageContributors,scanned:h.scanned,scanReport:h.scanReport,docked:!!h.docked,cruise:!!h.cruise,cruiseCharge:h.cruiseCharge||0,cruiseDisabled:h.cruiseDisabled||0}}
 function escortPortVisit(h){
@@ -92,6 +92,21 @@ function escortTender(){return world.find(e=>e.boardTender&&!e.dead)}
 function moveEscortTender(e,dt){
  const leader=escortHauler();if(!leader||e.docked)return;
  if(e.npcPort){updateNpcPort(e,dt);return}
+ const lane=leader.npcLane;
+ if(lane){
+  // The pilot occupies the first 54 m behind the lead. Draw the tender
+  // into the bore behind both ships on the leader's clock, including reload.
+  const tow=lane.tow??={age:lane.age,offset:V.sub(e.pos,leader.pos)};
+  const a=clamp((lane.age-tow.age)/.9,0,1),slot=V.mul(lane.axis,-140);
+  e.pos=V.add(leader.pos,V.mix(tow.offset,slot,smoothStep(a)));
+  e.vel=V.add(leader.vel,V.mul(V.sub(slot,tow.offset),6*a*(1-a)/.9));
+  alignWingSlot(e,dt,0,V.basis(leader.yaw,leader.pitch,leader.roll));
+  e.inTow=true;
+  return;
+ }
+ if(e.inTow){
+  e.inTow=false;e.vel=leader.vel.slice();
+ }
  if(leader.npcPort){
   const port=escortBerth(step().destination);
   if(dist(e.pos,contactFix(port))<(port.landingRing?480:port.r+480)&&queueNpcBerth(e,port,true))return;
@@ -109,14 +124,34 @@ function rememberBoardEscort(){
  if(h.reliefShip)rememberToolbox(s);
  const tail=escortTender();if(tail){s.tail=escortShipPose(tail);s.tailVisit=escortPortVisit(tail)}
  s.formation=flight.autoMode==='formation'&&flight.auto===h.id||transit?.formation===h.id;
+ const returning=getE(flight.auto);
+ s.returning=flight.autoMode==='goto'&&(returning?.boardHauler||returning?.boardTender);
+ s.drive=s.formation||s.returning?pilotDriveRecord():null;
+ const lock=target();
+ s.raiderFocus=lock?.escortRaider??null;
+ s.exit=escortLaneKey(getE(h.npcLane?.exit));
  s.used=(h.routeLaneUsed||[]).map(id=>escortLaneKey(getE(id))).filter(Boolean);
  s.entry=escortLaneKey(getE(h.npcLane?.entry));s.lane=h.npcLane?{...h.npcLane}:null;
  s.portVisit=escortPortVisit(h);
  for(const e of world)if(e.escortRaider!==undefined)s.ships[e.escortRaider]=e.dead?{down:true}:combatShipSnapshot(e);
 }
 function resumeBoardEscort(){
- const s=p.mission?.escortRun,h=escortHauler();if(!s?.formation||!h)return;
+ const s=p.mission?.escortRun,h=escortHauler();if(!s||!h)return;
+ if(s.raiderFocus!=null){
+  const lock=world.find(e=>e.escortRaider===s.raiderFocus&&!e.dead);
+  if(lock)focusId=lock.id;
+ }
+ if(s.returning){
+  const lead=h.docked?escortTender():h;
+  if(lead&&!lead.docked){
+   flight.auto=lead.id;flight.autoMode='goto';
+   if(s.drive)restoreManualDrive(s.drive);
+  }
+  return;
+ }
+ if(!s.formation||h.docked||h.npcPort)return;
  flight.auto=h.id;flight.autoMode='formation';
+ if(s.drive)restoreManualDrive(s.drive);
  if(h.npcLane)coupleFormation(h,getE(h.npcLane.entry));
 }
 function clearEscortInspection(e){
@@ -166,7 +201,7 @@ function moveBoardEscort(h,dt){
   const lane=h.npcLane;
   const flown=dist(h.pos,h.departure);
   if(lane?lane.age>lane.duration*.44:!h.routeLane&&flown>Math.min(5500,dist(h.departure,next.pos)*.42)){
-   if(lane){const entry=getE(lane.entry);damageLane(entry,180);s.blackout={key:escortLaneKey(entry),remaining:30};if(transit?.formation===h.id)releaseDisruptedLane();h.npcLane=null}
+   if(lane){const entry=getE(lane.entry);damageLane(entry,180);s.blackout={key:escortLaneKey(entry),remaining:30};if(transit?.formation===h.id)releaseDisruptedLane();releaseNpcLane(h)}
    s.phase='ambush';h.cruise=false;h.cruiseCharge=0;h.routeLane=null;
    for(let i=0;i<(st.variant===1?1:2);i++)spawnEscortRaider(h,i);
    escortCall('ambush');save();
@@ -188,9 +223,13 @@ function moveBoardEscort(h,dt){
  if(h.npcPort){
   if(!h.docked)updateNpcPort(h,dt);
   const tail=st.variant===2&&escortTender();
-  if(h.docked&&tail&&!tail.docked&&objectiveId===h.id){objectiveId=tail.id;if(!target())focusId=tail.id}
+  if(h.docked&&tail&&!tail.docked){
+   if(objectiveId===h.id)objectiveId=tail.id;
+   if(!target()||focusId===h.id)focusId=tail.id;
+   if(flight.auto===h.id&&flight.autoMode==='goto')flight.auto=tail.id;
+  }
   if(h.docked&&(st.variant!==2||tail?.docked)){
-   if(range>2500)failContract('The freighter reached its berth without cover.');
+   if(dist(flight.pos,(tail||h).pos)>2500)failContract('The freighter reached its berth without cover.');
    else {escortCall('home');progressStage()}
   }
  }else if(!updateNpcLane(h,dt))updateNpcRoute(h,dt,next);
@@ -198,16 +237,77 @@ function moveBoardEscort(h,dt){
 function monitorBoardEscort(dt){
  if(!boardEscortActive()||p.port||mode!=='flight'||flight.sequence)return;
  const s=p.mission.escortRun,h=escortHauler();if(!s||!h||['muster','locate','transfer'].includes(s.phase))return;
- const separated=dist(flight.pos,h.pos)>3600;
+ const covered=h.docked&&escortTender()||h;
+ const separated=dist(flight.pos,covered.pos)>3600;
  if(separated&&!s.away)escortCall('recall');
  s.away=separated?s.away+dt:0;
  if(s.away>=35)failContract('The convoy lost its escort.');
 }
 function boardEscortOrders(){
- const st=step(),s=p.mission.escortRun,h=escortHauler(),integrity=h?Math.round(100*h.health/h.maxHealth):0;
+ const st=step(),s=p.mission.escortRun,h=escortHauler();
  if(st.relief)return reliefOrders(st,s,h);
- if(!s||!h)return [st.ship+' → '+st.destination,'Launch to rendezvous with the freighter'];
- const cues={inspection:'Select Objective and scan the lead ship at the seal checkpoint',muster:'Select Objective, then Formation to depart',outbound:'Hold formation for the convoy crossing',ambush:'Break formation and drive off the raiders',regroup:'Select Objective, then Formation to resume',hold:'Convoy holding · join Formation to resume',inbound:st.inspection&&!s.inspected?'Escort the freight to the seal checkpoint':'Cover the run to port · hail to request a hold',approach:'Cover the freighter until it docks'};
- const tail=escortTender(),hulls=tail?st.ship+' '+integrity+'% · '+tail.name+' '+Math.round(tail.health/tail.maxHealth*100)+'%':'hull '+integrity+'%';
- return [st.ship+' → '+st.destination,(s.away?'Rejoin convoy · '+Math.ceil(35-s.away)+' s remaining':h.waitingForSlot?'Holding at the ring · select Objective and join Formation':cues[s.phase])+' · '+hulls];
+ const destination=DisplayNames.text(st.destination),route=st.ship+' → '+destination;
+ if(!s||!h)return [route,'Launch to rendezvous with the freighter'];
+ const tail=escortTender(),lead=h.docked&&tail?tail:h;
+ const range=dist(flight.pos,lead.pos),gap=displayDistance(range);
+ const hull=e=>e.name+' '+(e.docked?'berthed':Math.ceil(100*e.health/e.maxHealth)+'%');
+ const report=hull(h)+(tail?' · '+hull(tail):'');
+ const formed=flight.autoMode==='formation'&&(flight.auto===lead.id||transit?.formation===lead.id);
+ const offer=(title,hint,key,label,mark=lead)=>{
+  const lines=[title,hint];
+  if(key&&mode==='flight'&&!p.port&&!transit&&!warp&&!flight.sequence&&!flight.dockingWait&&
+     !flight.gateQueued&&!flight.berthQueued&&!mark.docked&&!mark.dead){
+   lines.push({key,label,mark,action:'boardescorthelm:'+s.phase+'/'+mark.id+'/'+key});
+  }
+  return lines;
+ };
+ const join=(title,hint)=>{
+  if(formed||lead.npcPort)return offer(title,hint);
+  if(target()!==lead)return offer(title,hint,'select','Select '+lead.name);
+  return offer(title,hint,'F4','Join '+lead.name);
+ };
+ const approach=s.phase==='approach';
+ if(approach&&range>2000){
+  const title=(range>2500?'Outside cover':'Keep within 2.5 km')+' · '+lead.name+' · '+gap;
+  const hint='Stay in space · F2 to close within 2.5 km';
+  if(formed||flight.auto===lead.id&&flight.autoMode==='goto')return offer(title,'Returning to cover · '+report);
+  if(target()!==lead)return offer(title,hint,'select','Select '+lead.name);
+  return offer(title,hint,'F2','Return to cover');
+ }
+ if(s.away)return join('Return within 3.6 km · '+Math.ceil(35-s.away)+' s',lead.name+' · '+gap);
+ if(s.phase==='muster'||s.phase==='regroup'||s.phase==='hold'||h.waitingForSlot){
+  const cue=s.phase==='muster'?'Depart':s.phase==='hold'?'Resume':h.waitingForSlot?'Enter lane':'Regroup';
+  return join(route,formed?'Closing on '+lead.name+' · '+gap:cue+' · N → F4 with '+lead.name+' · '+gap);
+ }
+ if(s.phase==='inspection'){
+  const title='Check the freight seals · '+gap;
+  if(target()!==h)return offer(title,'N to select '+st.ship+'.','select','Select '+st.ship);
+  const buoy=world.find(e=>e.escortCheckpoint);
+  if(!inInspectionRange(h)||!buoy||dist(flight.pos,buoy.pos)>800)
+   return offer(title,'Close to 700 m and stay within 800 m of the checkpoint.',flight.auto===h.id?null:'F2','Approach '+st.ship);
+  return offer(title,'Scan the lead ship here (O).','KeyO','Read freight seals');
+ }
+ if(s.phase==='ambush'||approach){
+  const raiders=world.filter(e=>e.escortRaider!=null&&!e.dead);
+  const title=approach?'Stay outside · cover within 2.5 km':'Protect the convoy · '+raiders.length+' hostile'+(raiders.length===1?'':'s');
+  if(!raiders.length)return offer(title,report+' · '+gap);
+  if(flight.autoMode==='formation'&&flight.auto!=null)return offer(title,report,'manual','Break formation');
+  if(!raiders.includes(target())){
+   const foe=nearest(raiders.filter(e=>sensorVisible(e)));
+   if(foe)return offer(title,report,'select','Target '+foe.name,foe);
+  }
+  return offer(title,report+(raiders.includes(target())?' · Fire on '+target().name:''));
+ }
+ if(!formed)return join('Rejoin '+lead.name+' · '+gap,report);
+ if(h.npcLane||transit?.formation===h.id)return offer(route,'In the trade lane · '+report);
+ return offer(st.inspection&&!s.inspected?'Escort to the seal checkpoint':route,report+(s.phase==='inbound'&&range<=900&&target()===lead?' · P to hold':''));
+}
+function boardEscortHelm(action){
+ if(!boardEscortActive()||step().relief)return;
+ const control=boardEscortOrders()[2];
+ if(control?.action!==action)return;
+ const {key,mark}=control;
+ if(key==='manual')pilotCommand('manual');
+ else if(key==='select'){focusId=mark.id;notify(mark.name)}
+ else keyFlight(key,{});
 }
