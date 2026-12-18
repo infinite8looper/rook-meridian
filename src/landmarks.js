@@ -7368,7 +7368,7 @@
       const x=(v[at]+age*shape[edit])*.0001,y=(v[at+1]+age*shape[edit+1])*.0001,z=(v[at+2]+age*shape[edit+2])*.0001;
       // Bring the relaxed lower vermilion into contact with the upper lip.
       // The donor's full opening and the fixed upper lip retain their shape.
-      const seal=(booth&&kade?.0032:.0017)*clamp((-speech[edit+1]-50)/65,0,1)*clamp((z-.098)/.012,0,1)
+      const seal=(booth?kade?.0032:.0028:.0017)*clamp((-speech[edit+1]-50)/65,0,1)*clamp((z-.098)/.012,0,1)
         *clamp(1-Math.abs(y-.063)/.008,0,1);
       m.speechShape.push(speech[edit]*.0001*width,speech[edit+1]*.0001-seal,speech[edit+2]*.0001*depth,
         speech[edit+3]*.001/width,speech[edit+4]*.001,speech[edit+5]*.001/depth);
@@ -7381,8 +7381,11 @@
       // The socket and brow remain fixed. Ease the cheek up into the smile.
       const lid=booth?Math.exp(-(((Math.abs(x)-.036)/.021)**4+((y-.144)/.012)**2))*smoothStep(clamp((z-.08)/.02,0,1)):0;
       const lower=booth&&pilot?smoothStep(clamp((.096-y)/.046,0,1))*smoothStep(clamp((z-.084)/.033,0,1)):0;
-      m.p.push(x*width*(1-.32*collar+.21*smile),y+seal-.030*collar+.011*smile-.30*lid*(y-.143),
-        z*depth*(1-.20*collar)-.005*smile-.006*lower);
+      // The zygomatic pull is strongest at the commissures. Carry the chin
+      // forward below the lip without moving the lip seal or the dentures.
+      const chin=booth&&pilot?Math.exp(-((x/.041)**2+((y-.030)/.024)**2))*smoothStep(clamp((z-.060)/.037,0,1)):0;
+      m.p.push(x*width*(1-.32*collar+.18*smile),y+seal-.030*collar+.003*smile-.23*lid*(y-.143),
+        z*depth*(1-.20*collar)-.001*smile-.004*lower+.007*chin);
       if(bodyShape){
         for(let axis=0;axis<3;axis++)m.p[m.p.length-3+axis]+=.000063*bodyShape[index*3+axis];
       }
@@ -7400,7 +7403,7 @@
       // Keep Senet's upper incisors seated just inside the upper lip and let
       // the lower arch recede below the lip during quiet conversation.
       m.p.push(v[i]*.0001*width,v[i+1]*.0001-(crown?(tissue===0?.0013:.0018):0),
-        v[i+2]*.0001*depth-(crown?.0015:0));
+        v[i+2]*.0001*depth-(crown?.0015:booth&&pilot&&tissue!==2?.004:0));
       m.n.push(...unit([v[i+3]/width,v[i+4],v[i+5]/depth]));
       m.speechShape.push(v[i+6]*.0001*width,v[i+7]*.0001,v[i+8]*.0001*depth,
         v[i+9]*.001/width,v[i+10]*.001,v[i+11]*.001/depth);
@@ -7408,7 +7411,7 @@
       // tongue. Both renderers shade these occluded surfaces with the scene lamps.
       const front=clamp((v[i+2]-770)/300,0,1);
       const light=tissue===2?.32+.38*front:.43+.53*front;
-      m.c.push(...scale(mouthTones[tissue],light));m.e.push(fieldworker?-7:0);m.uv.push(-1,0);
+      m.c.push(...scale(mouthTones[tissue],light));m.e.push(fieldworker||booth?-7:0);m.uv.push(-1,0);
     }
     const rim=hearthNeckHem.map(index=>{
       const at=index*8,v=hearthHeadVertices,y=v[at+1]*.0001,c=fieldworker?smoothStep(clamp(-y/.092,0,1)):0;

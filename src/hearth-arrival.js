@@ -246,7 +246,7 @@ function arrivalActor(actor,t){
   aim.gazeYaw=clamp(blend(start.gazeYaw+offset,aim.gazeYaw,actor.eyeTravel),-neckLimit-.42,neckLimit+.42);
   aim.gazePitch=blend(start.gazePitch,aim.gazePitch,actor.eyeTravel);
  }
- const nod=actor.boothPortrait?(role==='rook'?-.129*seated:-.012):0;
+ const nod=actor.boothPortrait?(role==='rook'?-.155*seated:-.038):0;
  const head=V.basis(torsoYaw+aim.headYaw,aim.headPitch+nod,.01*weight+(actor.headTilt||0));
  const eyeYaw=clamp(aim.gazeYaw-aim.headYaw,-.42,.42),eyePitch=clamp(aim.gazePitch-aim.headPitch-nod,-.20,.20);
  // Senet's portrait has a wide rectangular eye island. Scale the texture

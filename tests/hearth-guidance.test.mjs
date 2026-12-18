@@ -709,6 +709,61 @@ test('Kade rests her upper fingers on her other hand through the lean',()=>{
 });
 
 
+test('the booth camera sees enamel only through parted lips on both fitted heads',()=>{
+ const run=open(new Map());
+ const report=run(`(()=>{
+   renderer.canvas={width:1672,height:941};
+   const {camera,cast}=hearthBarParty('booth',4,'','',0,4);
+   const headEnd=hearthHeadFaces.length,mouthEnd=headEnd+crewMouthFaces.length;
+   const [right,up,axis]=camera.basis,f=470.5/Math.tan(camera.fov/2);
+   const report={};
+   for(const actor of cast.filter(a=>a.boothPortrait)){
+     renderer.mesh=(key,build,pos,scale,basis,material)=>{
+       if(!key.startsWith('arrival head '))return;
+       const head=build(),skin=new DeckJointSkin(head);
+       const width=96,height=72,left=actor.role==='rook'?548:1152,top=actor.role==='rook'?330:370;
+       function expose(jaw){
+         const p=skin.pose(material.neck,jaw).p;
+         function project(i){
+           const v=V.sub(mountToWorld(p.slice(3*i,3*i+3),pos,basis,scale),camera.eye);
+           const inv=1/V.dot(v,axis);
+           return [836-left+f*V.dot(v,right)*inv,470.5-top-f*V.dot(v,up)*inv,inv];
+         }
+         // Sample the actual two-shot. A straight-on view misses the outer
+         // crowns when the head turns toward the other pilot.
+         const depth=new Float32Array(width*height),enamel=new Uint8Array(depth.length);
+         for(let i=0;i<mouthEnd;i+=3){
+           const [ax,ay,az]=project(i),[bx,by,bz]=project(i+1),[cx,cy,cz]=project(i+2);
+           const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+           if(Math.abs(det)<1e-7)continue;
+           const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(width-1,Math.max(ax,bx,cx));
+           const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(height-1,Math.max(ay,by,cy));
+           for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+             const b=((x-ax)*(cy-ay)-(y-ay)*(cx-ax))/det;
+             const c=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/det;
+             if(b<0||c<0||b+c>1)continue;
+             const z=az+b*(bz-az)+c*(cz-az),index=y*width+x;
+             if(z<depth[index])continue;
+             depth[index]=z;
+             enamel[index]=i>=headEnd&&crewMouthVertices[13*crewMouthFaces[i-headEnd]+12]!==2?1:0;
+           }
+         }
+         return enamel.reduce((a,b)=>a+b,0);
+       }
+       report[actor.role]=[0,.338,.83].map(expose);
+     };
+     arrivalActor(actor,4);
+   }
+   return report;
+ })()`);
+ for(const [role,counts] of Object.entries(report)){
+   const [closed,parted,open]=counts;
+   assert.equal(closed,0,role+' at rest');
+   assert.ok(parted>0&&open>parted,role+' '+counts);
+ }
+ assert.deepEqual(Object.keys(report).sort(),['kade','rook']);
+});
+
 test('The settled Hearth camera keeps both faces and the cup registered to the painting',()=>{
  const run=open(new Map());
  const report=run(`(()=>{
@@ -738,7 +793,7 @@ test('The settled Hearth camera keeps both faces and the cup registered to the p
  // Painted centres in hearth-bar.webp. Bounds stop a camera or pose
  // regression. A matching anchor says nothing about skin or expression.
  for(const [id,x,y] of [['rook',619,327],['kade',1191,367],['mug',630,699]]){
-   assert.ok(Math.hypot(report[id][0]-x,report[id][1]-y)<55,JSON.stringify(report));
+   assert.ok(Math.hypot(report[id][0]-x,report[id][1]-y)<(id==='mug'?55:20),JSON.stringify(report));
  }
  assert.ok(Math.abs(report.rookCrown-115)<24&&Math.abs(report.kadeCrown-132)<24,JSON.stringify(report));
 });

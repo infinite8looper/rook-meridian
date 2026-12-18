@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 17 · Hearth faces in the booth
+
+**Continue** from the Silver Spire ore lift in the entry below. Also keep improving the one Hearth study pending Jeremy’s visual approval. [Open Ask Kade](http://127.0.0.1:8942/carrier-883/review-hearth.html?start=askkade) → Compare at 4 s. [Reproduction and review procedure](SCENE-DETAIL.md#hearth--the-two-faces-at-four-seconds).
+
+**c81d3758** · Refit head turn, eyelids and chin, bind painted detail in local skin coordinates, seat Rook’s teeth farther inside his mouth. Angled depth tests caught several pixels of enamel through the closed lips missed from the front. Zero at rest on both fitted heads after the fix. Checked Firefox at 1672 × 941 and 161 automated checks in the mirror. Skin, expression, hairline, neck and clothing still need work. Kade’s upper hand needs to drape over her other forearm. Rook’s smile is too restrained. Changing the lip seal alone will not solve this. Check the shoulders, turn and crease around the mouth in motion. Do not apply to other rooms yet.
+
 ## December 17 · The folded chart
 
 **Play from Silver Spire** · `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-lift1065938.json`, 127 saves byte checked. [Temporary pilot](http://127.0.0.1:8942/carrier-881/review-starts.html?start=lift) also offers rank, table, copy and passage. Approach the ore lift 10.1 km out, follow the signal, check the engagement, chamber and return in this same pilot. Keep improving Hearth’s people in the one comparison scene. Jeremy still needs to approve that scene before carrying changes elsewhere.

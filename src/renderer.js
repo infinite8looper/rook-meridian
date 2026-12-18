@@ -346,18 +346,31 @@ class SpaceRenderer{
     vec2 weave=vec2(aP.x-aP.z*.74,aP.y+.31*aP.z);
     vec2 px=center+span*sin(weave*(plate?39.:23.)+vec2(1.,.7));
     portraitUV=vec3(px/vec2(1672.,941.),aUV.x>=0.?portraitFit:0.);
-   }else if(portraitFit>.5&&aE== -10.){
-    // Bind the sweep of the illustrated locks in scalp coordinates.
-    // The face keeps its own unwrapped atlas and moving eye islands.
+   }else if(portraitFit>.5&&aUV.x>=0.){
+    // Bind detail once in the local, unspeaking face at the four-second
+    // seat pose. Neither the moving camera nor the deformed jaw drives UVs.
     bool rook=portraitFit<1.5;
-    vec3 q=rook?mat3(-626.,168.,-.334,16.,-958.,-.103,761.,158.,-.272)*aP
-               :mat3(-789.,-226.,.261,-9.,-933.,-.169,-623.,299.,-.328)*aP;
-    vec2 px=((rook?vec2(-325.,-59.5):vec2(420.,-32.5))+q.xy)/(1.+q.z)+vec2(836.,470.5);
-    vec2 center=rook?vec2(474.,217.):vec2(1268.,219.);
-    vec2 uv=(px-center)/(rook?vec2(133.,100.):vec2(122.,88.));
-    px=center+(px-center)*.82;
-    float weight=(1.-smoothstep(.81,1.18,length(uv)))*
-      smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
+    vec3 q=rook?mat3(-520.,195.,-.366,48.,-950.,-.116,836.,176.,-.221)*aP
+               :mat3(-758.,-228.,.280,-42.,-927.,-.176,-661.,320.,-.309)*aP;
+    vec2 px=((rook?vec2(-325.,-59.5):vec2(430.,-32.5))+q.xy)/(1.+q.z)+vec2(836.,470.5);
+    float weight;
+    if(aE== -10.){
+     vec2 center=rook?vec2(474.,217.):vec2(1268.,219.);
+     vec2 uv=(px-center)/(rook?vec2(133.,100.):vec2(122.,88.));
+     px=center+(px-center)*.82;
+     weight=(1.-smoothstep(.81,1.18,length(uv)))*
+       smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
+    }else{
+     vec3 facing=rook?vec3(.85,.21,.47):vec3(-.64,.25,.72);
+     weight=smoothstep(.09,.52,dot(aN,facing))*smoothstep(.002,.035,aP.y);
+     px+=rook?vec2(-9.,5.):vec2(-6.,-2.);
+     // Keep the reference eyes and teeth out of the actor's skin.
+     vec2 nearEye=rook?vec2(551.,291.):vec2(1255.,336.);
+     vec2 farEye=rook?vec2(605.,280.):vec2(1176.,316.);
+     float eyes=min(length((px-nearEye)/vec2(30.,14.)),length((px-farEye)/vec2(22.,13.)));
+     float mouth=length((px-(rook?vec2(585.,368.):vec2(1206.,402.)))/vec2(44.,22.));
+     weight*=smoothstep(1.,1.36,min(eyes,mouth));
+    }
     portraitUV=vec3(px/vec2(1672.,941.),weight);
    }
    if(aE<=-16.&&hullFinish.x>0.){
@@ -834,6 +847,9 @@ class SpaceRenderer{
      vec3 shade=result*vec3(.90,.82,.76)+bounce+kicker+cold;
      vec3 high=normalize(vec3(-.52,.72,.46));
      shade+=garment*vec3(.202,.129,.083)*max(0.,dot(nn,high));
+     // The teeth and tongue are sheltered from the backlight, even when
+     // seen edge-on through the slit between the lips.
+     if(fittedSpeech>.5&&em== -7.)shade=result*.83+bounce*.28;
      if(fittedSpeech>.5&&em> -6.5&&atlas.x>=0.){
       // Work in face coordinates. The lids keep their occlusion while
       // the iris and its darker limbus turn independently under them.
@@ -866,14 +882,14 @@ class SpaceRenderer{
        shade+=vec3(.035,.007,.003)*cheek;
        shade*=1.-brow*.32;
        float underJaw=1.-smoothstep(.001,.054,loc.y);
-       shade*=mix(vec3(1.),vec3(.70,.57,.52),underJaw);
+       shade*=mix(vec3(1.),vec3(.88,.79,.76),underJaw);
        float warm=pow(max(0.,dot(nn,normalize(view+high))),34.);
        shade+=vec3(.09,.049,.034)*warm*(.74+.27*pore);
        float lip=1.-smoothstep(.006,.011,abs(loc.y-.064-.2*abs(loc.x)));
        lip*=smoothstep(.09,.11,loc.z)*(1.-smoothstep(.024,.040,abs(loc.x)));
        shade=mix(shade,vec3(.315,.136,.108)*(.55+.55*max(0.,nn.y)+.14*pore),.57*lip);
        if(pilot){
-        float cut=loc.x-.07+(loc.y-.108)*.85;
+        float cut=loc.x-.07+(loc.y-.108)*.35;
         float line=1.-smoothstep(.0005,.0025,abs(cut+.0008*spot));
         line*=(1.-smoothstep(.008,.018,abs(loc.y-.108)))*smoothstep(.033,.067,loc.z);
         shade*=1.-vec3(.33,.53,.61)*line;
@@ -934,7 +950,16 @@ class SpaceRenderer{
       // Retain the lamp response and break up the larger waves with
       // the fine colour variation in the illustrated locks.
       vec3 lit=ink*(.82+.25*max(0.,dot(nn,high)))+.22*(kicker+cold);
-      shade=mix(shade,lit,portraitUV.z*.58*hasRelief);
+      bool hair=em< -9.5;
+      if(!hair){
+       // Keep expression and highlights from live lighting. Let the
+       // reverse side and the animated eye islands use the unwrap alone.
+       float socket=length((abs(loc.xy)-vec2(.039,.144))/vec2(.023,.012));
+       float lips=length((loc.xy-vec2(0.,.066))/vec2(.051,.022));
+       lit=mix(shade,ink*(.89+.25*max(0.,dot(nn,high)))+.13*(kicker+cold),
+         smoothstep(.82,1.25,min(socket,lips)));
+      }
+      shade=mix(shade,lit,portraitUV.z*(hair?.58:.74)*hasRelief);
      }
      result=mix(result,shade*(.80+.20*under),boothLight);
     }
