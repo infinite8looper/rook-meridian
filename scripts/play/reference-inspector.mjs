@@ -98,7 +98,7 @@ function select(){
  el('art').src=images[row.reference].url;el('render').src=images[row.render].url;
  drawShape(row);
  const pct=v=>(100*v).toFixed(3)+'%';
- const outline=row.silhouette?' · Estimated silhouette '+pct(row.silhouette.iou):'';
+ const outline=row.silhouette?(row.coverageHash?' · Render coverage vs estimated reference ':' · Estimated silhouette ')+pct(row.silhouette.iou):'';
  el('stats').textContent='Exact RGBA '+pct(1-row.differentPixels/row.pixels)+outline+
   (row.meetsTarget?' · 99.5% target met':' · Below 99.5% target')+' · '+row.differentPixels+' of '+row.pixels+' pixels differ · mean RGB error '+row.meanAbsoluteRGB.toFixed(3)+' · largest channel error '+row.maxDelta+(row.worstPixel?' at ('+row.worstPixel.join(', ')+')':'');
  el('scroll').scrollTo(0,0);adjust();

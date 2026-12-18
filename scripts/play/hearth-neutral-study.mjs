@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {applyVolume,fine} from './studio-volume.mjs';
 import {solveFit,fitCameras} from './solve-neutral.mjs';
 import {join} from 'node:path';
+import {deflateSync} from 'node:zlib';
 import {game} from './seed-chapter.mjs';
 import {writeFittingPage} from './hearth-neutral-page.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
@@ -103,7 +104,7 @@ function encode(filename,data,w,h){
 }
 
 function captureReference(draws,role,id){
- const hashes={},sheets={};
+ const hashes={},sheets={},coverage={};
  for(const {name,cells} of reference.images){
    for(const [i,[,,w,h]] of cells.entries()){
      const [yaw,centerX,centerY,field,elevation=0]=cameras[name][i];
@@ -112,11 +113,13 @@ function captureReference(draws,role,id){
      // subpixel strands, stitching and boot laces in the silhouette.
      const samples=render(draws,yaw,2*w,2*h,centerY,field,centerX*2,elevation);
      const data=new Uint8ClampedArray(w*h*4);
+     const alpha=new Uint8ClampedArray(w*h);
      let covered=0;
      const paper=[111,108,108];
      for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
        const a=8*(y*2*w+x),b=a+4,c=a+8*w,d=c+4;
        const blank=4-(samples[a+3]+samples[b+3]+samples[c+3]+samples[d+3])/255;
+       alpha[k/4]=(4-blank)*255/4;
        covered+=1-blank*.25;
        for(let i=0;i<3;i++){
          data[k+i]=(samples[a+i]+samples[b+i]+samples[c+i]+samples[d+i]+blank*paper[i])*.25;
@@ -126,11 +129,14 @@ function captureReference(draws,role,id){
      const key=name+'-'+(i+1);
      if(covered<w*h*.07)throw Error('Empty '+key);
      hashes[key]=encode(key+'.png',data,w,h);
+     // Preserve area coverage independently of the material and backdrop.
+     // Tie each plane to these exact pixels and this frozen actor.
+     coverage[key]={geometry:id,render:hashes[key],hash:digest(alpha),alpha:deflateSync(alpha).toString('base64')};
      sheets[key]=reference.sheets[name]+' '+(i+1)+' · '+yaw+'°';
      console.log(key,id.slice(0,10),covered);
    }
  }
- writeFileSync(output('reference.json'),JSON.stringify({role,title:reference.title+' · Neutral model',sheets,hashes,cameras,geometry:id},null,2)+'\n');
+ writeFileSync(output('reference.json'),JSON.stringify({role,title:reference.title+' · Neutral model',sheets,hashes,cameras,geometry:id,coverage},null,2)+'\n');
 }
 
 const ids={},frames={};

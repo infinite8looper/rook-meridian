@@ -189,3 +189,20 @@ node scripts/play/compare-reference.mjs "$art" "$run/control" > "$run/control.js
 node scripts/play/review-reference.mjs "$run/fit" "$run/site" "$art"
 node scripts/play/serve-hearth-notes.mjs "$run/site" 8954
 ```
+
+### Coverage measurement supersedes the gray background estimate
+
+The numbers above preserve the historical color-based silhouette comparison. **Use the coverage figures below for new decisions.** The same 28 control and refined PNGs were re-rendered. All 28 PNG hashes matched. The refined actor still has geometry ID `b6cbfa6cd7`. The current review on port 8954 measures geometry independently of color. The reference artwork is opaque, so its own edge remains an estimate.
+
+The previous detector could mistake the reference backdrop for part of the model. For example, the front portrait contains 30,877 disjoint three-pixel runs of reference background where all three pixels would count as model under the flat-paper rule. At 99.5% shape overlap and 150,554 reference pixels, at most 756 extra pixels are possible. At most 252 of those runs could match exactly. The remaining 30,625 runs would each need at least one changed pixel, well above the 1,310 allowed for exact color. This was a conflict in the earlier measurement.
+
+New captures retain the average alpha from four raster samples before compositing onto paper. A pixel belongs to the render when its coverage byte is at least 128. Single pixels and gaps survive. The capture manifest binds each compressed coverage plane to its SHA-256, model fingerprint and frame digest. Reject corrupted or mixed planes. Older captures without planes still use the historical method. Neither method affects the full native RGBA comparison.
+
+| Same cameras and source pixels | Control | Refined |
+| --- | ---: | ---: |
+| Pooled overlap from renderer coverage | 93.91% | 94.66% |
+| Missing foreground pixels | 54,125 | 46,845 |
+| Extra foreground pixels | 71,350 | 62,572 |
+| Exact RGBA pixels | 15,256 | 15,312 |
+
+The per-view coverage scores in [refined-fit.json](art-reference/hearth/rook-01/refined-fit.json) improved in all 14 comparisons. Read `controlCoverage` and `coverage` for the current method. The `aligned` and `after` fields preserve the paper estimates. The revised range is 93.23% to 96.51%. The 99.5% per-angle target remains unmet.

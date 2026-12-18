@@ -3,10 +3,11 @@
 import {execFileSync} from 'node:child_process';
 import {silhouetteReport,meetsReviewTarget} from './studio-silhouette.mjs';
 import {inspector} from './reference-inspector.mjs';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {inflateSync} from 'node:zlib';
 import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {pngInfo,referenceSet} from './reference-set.mjs';
+import {digest,pngInfo,referenceSet} from './reference-set.mjs';
 
 function decode(filename,width,height){
  const size=width*height*4;
@@ -41,11 +42,23 @@ export function pixelReport(sheet,stride,[left,top,width,height],render){
    maxDelta,worstPixel,bounds:differentPixels?[minX,minY,maxX-minX+1,maxY-minY+1]:null};
 }
 
+export function readCoverage(manifest,key,render,pixels){
+ if(!Object.hasOwn(manifest,'coverage'))return null;
+ const plane=manifest.coverage?.[key];
+ if(!plane||!manifest.geometry||manifest.geometry!==plane.geometry||render!==plane.render)
+  throw Error('Coverage belongs to another capture for '+key);
+ const bytes=inflateSync(Buffer.from(plane.alpha,'base64'),{maxOutputLength:pixels});
+ if(bytes.length!==pixels||digest(bytes)!==plane.hash)throw Error('Invalid coverage for '+key);
+ return bytes;
+}
+
 export function compareSet(directory,renders,html,embedded=html?{}:null){
  function embed(hash,width,bytes){
    if(embedded)embedded[hash]={width,url:'data:image/png;base64,'+bytes.toString('base64')};
  }
  const {role,title,images}=referenceSet(directory);
+ const manifest=join(renders,'reference.json');
+ const capture=existsSync(manifest)?JSON.parse(readFileSync(manifest)):{};
  const results=[];
  for(const image of images){
    embed(image.hash,image.width,image.bytes);
@@ -61,7 +74,12 @@ export function compareSet(directory,renders,html,embedded=html?{}:null){
        ...pixelReport(sheet,image.width,cell,frame)};
      if(role==='rook'){
        const spans=embedded?[]:null;
-       row.silhouette=silhouetteReport(sheet,image.width,cell,frame,spans);
+       const alpha=readCoverage(capture,filename.slice(0,-4),hash,row.pixels);
+       row.silhouette=silhouetteReport(sheet,image.width,cell,frame,spans,alpha);
+       if(alpha){
+        row.coverageHash=digest(alpha);
+        row.paperEstimate=silhouetteReport(sheet,image.width,cell,frame);
+       }
        if(spans)embedded[hash].spans=spans;
      }
      row.meetsTarget=meetsReviewTarget(row);

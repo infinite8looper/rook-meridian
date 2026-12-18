@@ -40,3 +40,34 @@ test('the neutral fit changes mesh coordinates, keeps UVs fixed and transforms n
  assert.equal(m.p[0],.04);
  for(let i=0;i<9;i+=3)assert.ok(Math.abs(Math.hypot(...fitted.n.slice(i,i+3))-1)<1e-8);
 });
+
+test('actual coverage is independent of studio paper, including single pixels and gaps',()=>{
+ const art=Buffer.from([31,30,20,255,31,30,20,255,31,30,20,255,110,110,110,255,110,110,110,255]);
+ const gray=Buffer.from(Array(5).fill([111,108,108,255]).flat());
+ const rows=[];
+ const coverage=Buffer.from([255,127,128,0,192]);
+ const shape=silhouetteReport(art,5,[0,0,5,1],gray,rows,coverage);
+ assert.deepEqual(shape,{shared:2,extra:1,missing:1,iou:.5});
+ assert.deepEqual(rows,[[[0,3],[0,1,2,3,4,5]]]);
+ assert.deepEqual(silhouetteReport(art,5,[0,0,5,1],art,null,coverage),shape);
+ assert.equal(silhouetteReport(art,5,[0,0,5,1],gray).iou,0);
+ assert.throws(()=>silhouetteReport(art,5,[0,0,5,1],gray,null,coverage.slice(1)),/dimensions/);
+});
+
+test('coverage is tied to the frozen geometry, frame, decoded bytes and dimensions',async()=>{
+ const {readCoverage}=await import('../scripts/play/compare-reference.mjs');
+ const {digest}=await import('../scripts/play/reference-set.mjs');
+ const {deflateSync}=await import('node:zlib');
+ const data=Buffer.from([0,64,128,191,255]);
+ const plane={geometry:'mesh',render:'frame',hash:digest(data),alpha:deflateSync(data).toString('base64')};
+ const manifest={geometry:'mesh',coverage:{test:plane}};
+ const read=()=>readCoverage(manifest,'test','frame',5);
+ assert.deepEqual(read(),data);
+ assert.equal(readCoverage({},'test','frame',5),null);
+ assert.throws(()=>readCoverage(manifest,'test','other',5),/another capture/);
+ assert.throws(()=>readCoverage(manifest,'missing','frame',5),/another capture/);
+ assert.throws(()=>readCoverage(manifest,'test','frame',6),/Invalid/);
+ assert.throws(()=>readCoverage({...manifest,geometry:'different'},'test','frame',5),/another capture/);
+ plane.hash=digest(Buffer.alloc(5));
+ assert.throws(read,/Invalid/);
+});

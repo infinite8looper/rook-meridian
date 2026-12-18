@@ -17,12 +17,27 @@ export function studioSpan(data,offset,width,paper){
  return spans;
 }
 
-export function silhouetteReport(sheet,stride,[left,top,width,height],render,rows){
+// The four native subpixels resolve to byte alpha before any background
+// is added. At least half the pixel belongs to the model at 128 or more.
+function coverageSpan(alpha,offset,width){
+ const spans=[];
+ let covered=false;
+ for(let x=0;x<width;x++){
+  const hit=alpha[offset+x]>=128;
+  if(hit!==covered)spans.push(x);
+  covered=hit;
+ }
+ if(covered)spans.push(width);
+ return spans;
+}
+
+export function silhouetteReport(sheet,stride,[left,top,width,height],render,rows,alpha){
+ if(alpha&&alpha.length!==width*height)throw Error('Unexpected coverage dimensions');
  let shared=0,missing=0,extra=0;
  const mask=new Uint8Array(width);
  for(let y=0;y<height;y++){
   const a=studioSpan(sheet,4*((top+y)*stride+left),width,false);
-  const b=studioSpan(render,4*y*width,width,true);
+  const b=alpha?coverageSpan(alpha,y*width,width):studioSpan(render,4*y*width,width,true);
   if(rows)rows.push([a,b]);
   mask.fill(0);
   for(let i=0;i<a.length;i+=2)mask.fill(1,a[i],a[i+1]);
