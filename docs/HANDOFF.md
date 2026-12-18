@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth collars, shoulders and comparison controls
+
+**People first** · [Review 926 on this Mac](http://127.0.0.1:8942/carrier-926/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s. Select either face or the new smile, neckline, collar, cuff and armor details. Enable Wipe detail and drag Split. The painting is at 0%, the game at 100%. Back to game → Match booth detail → Replay at ¼ speed or Pose. Use Play voice separately. See docs/SCENE-DETAIL.md for rebuilding, fitting and review. Keep this work on expansion/beams-and-discoveries until Jeremy approves the pilot scene.
+
+**c79e69d3, 9f272180, d8bfbae0, 8818fece** · Reshaped the neck and lining and attached shadow falloff to the moving jaw. Refit Kade’s armor to her actual arm angles with smooth caps and separate hardware. Tailored Rook’s open work shirt, rolled cuff and forearm, adjusted the smile at the cheek and added matched detail controls. The first plate revision lost harness clearance and the first smile lost the slope across the visible teeth. Both were corrected and retested.
+
+**Evidence** · 233 targeted tests passed on Node 22.16 before the review UI change. The updated flight-review suite then passed 14/14 including fresh canvas capture and aligned wipes in a simulated browser. Both shader variants compiled and linked. Checked the static build, two temporary pilots, HTTP game bundle, controls, painting and ten voice clips. Inspected DeckRaster diagnostic images of the pilots, furniture, jaw sections and both shoulders. Firefox headless exited before rendering a page. Live WebGL appearance, frame pacing and audio playback are unverified. Retired only superseded local builds 924 and 925.
+
+**Next** · Review at game scale and while talking. In the software study Rook’s nearer elbow is still farther inboard than the painting and his shoulders sit lower. Measure the shoulder and elbow landmarks together, then adjust the lean and elbow target without moving the planted hand. Check the dark join under the jaw during speech, lip corners, Kade’s gaze, cuff overlap, hair at grazing angles and the hardness of the armor edges. The study still needs visual sign-off. Keep the room, narrative and gameplay backlog and preserve unrelated local changes.
+
 ## December 18 · Hearth eyes, smile and moving grip
 
 **People first** · [Review 923 on this Mac](http://127.0.0.1:8942/carrier-923/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s → Rook’s face and Kade’s face. Try Rook’s grip, then Back to game → Mug and hand → Replay at ¼ speed. Use Pose at 2.09–2.78 s. Use Play voice separately. Rebuild instructions and a repeatable comparison procedure are in docs/SCENE-DETAIL.md. Keep this one-scene study on expansion/beams-and-discoveries for Jeremy’s visual review before any rollout.
