@@ -2,6 +2,69 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from './helpers/legacy-game.mjs';
 
+test('booth detail stays on the garment through near clipping and respects masked hardware',()=>{
+ const run=game();
+ assert.ok(run(`(()=>{
+  const basis=[[1,0,0],[0,1,0],[0,0,1]];
+  const m={p:[-.09,.07,.08,.75,.2,1,.24,-.75,.9],n:[0,0,-1,0,0,-1,0,0,-1],
+   c:Array(9).fill(.18),e:[-5,-5,-5]};
+  const tile=[{w:2,h:2,pixels:Uint8ClampedArray.from({length:16},(_,i)=>i%4===0?220:0)}];
+  Art.image=path=>path;
+  const render=(weight,lit=1,tex=tile)=>{
+   const r=Object.assign(Object.create(DeckRaster.prototype),{width:73,height:41,sx:32,sy:23,
+    texture:path=>path==='art/hearth-bar.webp'?tex:null,
+    vertices:Array.from({length:3},()=>new Float64Array(9)),
+    frame:{data:new Uint8ClampedArray(73*41*4)},depth:new Float32Array(73*41)});
+   m.panelUV=[.2,.2,weight,.9,.1,weight,.7,.8,weight];
+   r.mesh({obj:{m},mode:11,basis,scale:[1,1,1],pos:[0,0,0]}, {basis,eye:[0,0,0],boothLight:lit});
+   return r;
+  };
+  const base=render(1,0),paint=render(1);
+  if(![render(0),render(1,1,null)].every(r=>r.frame.data.every((x,i)=>x===base.frame.data[i])))return false;
+  if(!base.depth.every((z,i)=>z===paint.depth[i])||base.depth.filter(x=>x>0).length<40)return false;
+  return paint.depth.every((z,i)=>z?paint.frame.data[4*i]>paint.frame.data[4*i+1]+70:!paint.frame.data[4*i+3]);
+ })()`));
+});
+
+test('a turned ear stays opaque when its first smoothed normal faces away',()=>{
+ const run=game();
+ assert.ok(run(`(()=>{
+  const basis=[[1,0,0],[0,1,0],[0,0,1]];
+  const m={boothPortrait:1,p:[-.4,-.5,1,.06,.63,1,.55,-.33,1],
+   n:[0,0,1,0,0,-1,0,0,-1],uv:[0,0,0,0,0,0],c:Array(9).fill(.44),e:[0,0,0]};
+  const r=Object.assign(Object.create(DeckRaster.prototype),{width:41,height:41,sx:28,sy:28,
+   texture:()=>null,vertices:Array.from({length:3},()=>new Float64Array(9)),
+   frame:{data:new Uint8ClampedArray(41*41*4)},depth:new Float32Array(41*41)});
+  const camera={eye:[0,0,0],basis,boothLight:1,workLamps:[[0,0,0],[1,1,0],[1,0,0,1]]};
+  r.mesh({obj:{m},mode:24,basis,scale:[1,1,1],pos:[0,0,0]},camera);
+  return r.frame.data[(20*41+20)*4+3]===255;
+ })()`));
+});
+
+test('the moving booth eyes and dental arches keep their own materials in software',()=>{
+ const run=game();
+ assert.ok(run(`(()=>{
+  for(const role of ['rook','kade']){
+   const m=Landmarks.boothHead(role),fit=canvasBoothPortrait(m);
+   if(canvasBoothPortrait(m)!==fit||fit.length!==m.p.length)return false;
+   let eye=0,mouth=0,hair=0,face=0;
+   for(let j=0;j<m.e.length;j++){
+    const w=fit[3*j+2];
+    if(!(w>=0&&w<=1))return false;
+    if(boothEyeUV(m.uv,2*j)){eye++;if(w)return false}
+    else if(m.e[j]===-7){mouth++;if(w)return false}
+    else if(w>.5){if(m.e[j]===-10)hair++;else face++}
+   }
+   if(!eye||!mouth||!hair||!face)return false;
+   const y=boothEyeHeight[role],x=role==='rook'?.044:.040;
+   const p=new Uint8ClampedArray(12);
+   for(let i=0;i<3;i++)boothEyePixel(p,4*i,m.boothPortrait,x+(i===2?.009:0),y,[i?1:0,0]);
+   if(p[0]>=p[4]||p[0]!==p[8]||p[3]!==255)return false;
+  }
+  return true;
+ })()`));
+});
+
 test('freight enamel reuses one tile with a filtered value for every smaller footprint',()=>{
  const run=game();
  assert.ok(run(`(()=>{

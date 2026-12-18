@@ -335,11 +335,8 @@ class SpaceRenderer{
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    portraitUV=vec3(0.);
-   if(portraitFit==3.&&aE== -14.){
-    // Follow the throat into the V, up to the underside of the jaw.
-    float level=clamp((aP.y-1.234)/.188,0.,1.);
-    vec2 px=vec2(491.-aP.x*1260.-8.*level,585.-level*181.);
-    portraitUV=vec3(px/vec2(1672.,941.),-1.);
+   if(portraitFit>2.5&&aE== -14.){
+    portraitUV=vec3(aPanel.xy,-1.);
    }else if(portraitFit>2.5){
     // Small swatches from the actual leather, patrol canvas and ceramic.
     // Each wraps the local sleeve at a constant physical weave density.
@@ -1030,7 +1027,8 @@ class SpaceRenderer{
       float grain=caseGrain(loc.xy*1100.)-.5;
       float shadow=smoothstep(1.205,1.283,loc.y)*(1.-smoothstep(1.309,1.39,loc.y));
       vec3 throat=mix(vec3(.32,.164,.108),texture2D(relief,portraitUV.xy).rgb,hasRelief);
-      shade=throat*(.82+.34*shadow+.19*grain+.22*max(0.,dot(nn,key)));
+      float jawShade=1.-.27*smoothstep(1.364,1.410,loc.y);
+      shade=throat*(.82+.34*shadow+.19*grain+.22*max(0.,dot(nn,key)))*jawShade;
      }
      if(portraitUV.z>2.5&&hasRelief>0.){
       vec3 detail=texture2D(relief,portraitUV.xy).rgb;
@@ -1044,7 +1042,19 @@ class SpaceRenderer{
       vec3 cloth=mix(shade,detail*(.75+.54*falloff),coverage*(plate?.83:.79));
       cloth+=vec3(.88,.45,.17)*rimLight*(.14+.62*nick);
       cloth+=vec3(.26,.23,.24)*shine*(.12+.68*nick);
-      if(leather)cloth+=vec3(.28,.14,.071)*smoothstep(.72,.94,nick)*falloff;
+      if(leather){
+       cloth+=vec3(.22,.116,.061)*smoothstep(.76,.96,nick)*falloff;
+       if(em== -4.)cloth=detail*(.74+.38*falloff)+.09*cloth+vec3(.063,.035,.019)*shine;
+      }
+      if(plate&&surfaceUV.x>=0.){
+       // Weathering on the curved ceramic follows the plate, with
+       // small dark chips and a slightly lighter edge where paint lifts.
+       vec2 shell=loc.xy+vec2(.54,.37)*loc.z;
+       float wear=caseGrain(shell*387.)+.35*caseGrain(shell*191.);
+       float chip=smoothstep(1.10,1.22,wear);
+       cloth*=1.-.59*chip;
+       cloth+=vec3(.084,.067,.058)*smoothstep(1.01,1.11,wear)*(1.-chip);
+      }
       // Cuff binding follows the wrist instead of sampling exposed
       // skin at the end of the painted sleeve.
       if(!leather&&!plate&&sleeveJoint<.5&&loc.y<-.194){
@@ -1059,6 +1069,20 @@ class SpaceRenderer{
        float lining=smoothstep(1.355,1.402,loc.y);
        vec3 serge=vec3(.078,.065,.082)*(.7+.41*nick+.43*falloff);
        cloth=mix(cloth,serge+.24*cloth,lining);
+      }
+      // The webbing is woven along the shoulder strap. Let the
+      // rolled brass catch light separately from the matte binding.
+      if(!plate&&em< -4.5&&em> -6.5){
+       float rib=.5+.5*cos(2540.*(loc.y-.36*loc.z));
+       float fleck=caseGrain(loc.xy*vec2(663.,447.)+loc.z*183.);
+       vec3 reflected=reflect(-view,nn);
+       float sky=pow(max(0.,1.-abs(reflected.y-.29)),9.);
+       if(em> -5.5){
+        cloth=col*(.29+.32*falloff+.064*rib+.23*fleck)+vec3(.064,.062,.074)*shine;
+        if(!leather)cloth+=vec3(.014,.016,.021)*sky;
+       }else{
+        cloth=col*(.18+.34*falloff+.18*nick)+vec3(.46,.36,.24)*shine+vec3(.26,.27,.33)*sky;
+       }
       }
       shade=mix(shade,cloth,hasRelief);
      }else if(portraitUV.z>0.&&hasRelief>0.){

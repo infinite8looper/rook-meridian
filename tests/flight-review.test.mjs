@@ -282,6 +282,8 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
  fs.writeFileSync(path.join(site,'review-starts.html'),'pilots');
  await reviewHearth(site);
  const html=fs.readFileSync(path.join(site,'review-hearth.html'),'utf8');
+ assert.match(html,/data-pair="jacket"[^>]*>Rook’s jacket/);
+ assert.match(html,/data-pair="patrol"[^>]*>Kade’s harness/);
  const buttons=[...html.matchAll(/data-view="([^"]+)">([^<]+)/g)].map(([,view,textContent])=>({
   dataset:{view},textContent,click(){this.onclick()},setAttribute(k,v){this[k]=v}
  }));

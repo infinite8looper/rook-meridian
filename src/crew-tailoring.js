@@ -105,19 +105,49 @@ function fitBoothPanel(m,name){
   let u=836+(origin[0]+x[0]*a+y[0]*b+z[0]*c)/depth;
   let v=470.5+(origin[1]+x[1]*a+y[1]*b+z[1]*c)/depth;
   let mask=ease((m.n[i]*eye[0]+m.n[i+1]*eye[1]+m.n[i+2]*eye[2]+.08)/.54);
+  if(chest&&m.e[i/3]===-14){
+   // Sample the exposed throat independently of the two turned edges.
+   const level=rook?ease((b-1.234)/.188):ease((b-1.308)/.096);
+   panel[i]=(rook?490-a*876-8*level:1290-a*614-10*level)/1672;
+   panel[i+1]=(rook?576-level*162:495-level*62)/941;
+   panel[i+2]=1;
+   continue;
+  }
   if(chest){
    // Two lapels with the undershirt between them. No sampling through
    // the throat or through the other arm across the chest.
    if(rook){
+    if(m.e[i/3]===-4){
+     // A separate cutting pattern for the turned wings. Stay inside
+     // the illustrated leather around the neck, away from skin and hair.
+     const left=a>0,across=ease((Math.abs(a)-.075)/(left?.118:.087));
+     const drop=ease((1.425-b)/.095);
+     u=left?378-83*across:613+69*across;
+     v=(left?391:400)+drop*64-15*across;
+     mask=1;
+     panel[i]=u/1672;panel[i+1]=v/941;panel[i+2]=mask;
+     continue;
+    }
+    // Keep the open centre clear of another printed collar.
+    if(Math.abs(a)<.072&&c>0){
+     u=484-760*a;v=604+29*Math.tanh((1.19-b)*15);
+     mask*=ease((b-1.08)/.06)*ease((.075-Math.abs(a))/.02);
+     panel[i]=u/1672;panel[i+1]=v/941;panel[i+2]=m.uv?.[j]>=0?mask:0;
+     continue;
+    }
     v-=22;
     const left=u<478,center=left?350:616,span=left?51:34;
     mask*=ease((v-(left?342:402))/61)*ease((633-v)/42);
     mask*=ease((span+34-Math.abs(u-center))/43);
     u=center+span*Math.tanh((u-center)/span);
    }else{
-    mask*=ease((v-421)/67)*ease((632-v)/41);
-    mask*=ease((160-Math.abs(u-1267))/44);
-    u=1267+128*Math.tanh((u-1267)/128);v=536+78*Math.tanh((v-536)/78);
+    // Cut the two chest panels from fabric on either side of the
+    // zipper. The hardware is modelled, including the gap at the top.
+    mask*=ease((v-416)/57)*ease((638-v)/41);
+    mask*=ease((165-Math.abs(u-1267))/42);
+    const left=a>0,mid=left?1217:1340;
+    u=mid+(left?29:22)*Math.tanh(((left?1212:1324)-u)/37);
+    v=560+47*Math.tanh((v-551)/57);
    }
   }else{
    const lo=edges[0][0],hi=edges.at(-1)[0];
@@ -139,6 +169,176 @@ function fitBoothPanel(m,name){
   panel[i]=u/1672;panel[i+1]=v/941;panel[i+2]=m.uv?.[j]>=0?mask:0;
  }
  return m;
+}
+
+// One continuous strap follows the chest, rolls over the shoulder and
+// disappears into the back yoke. The web, edge binding and slider bars
+// are attached before dressBoothModel applies the wearer's measurements.
+// Surface codes -5 and -6 keep the fittings out of the jacket print.
+function boothHarness(m,side,breast,quad,tube){
+ const width=.016;
+ const centre=h=>(side>0?.095:.110)+(side>0?.013:-.009)*smoothStep(clamp((h-1.285)/.090,0,1));
+ function at(h,u,lift){
+   const x=side*(centre(h)+u);
+   if(h<=1.335)return breast(x,h,lift+.006*smoothStep(clamp((h-1.23)/.105,0,1)));
+   const start=breast(x,1.335,.006);
+   const turn=clamp((h-1.335)/.200,0,1)*Math.PI;
+   const height=.058-.44*u;
+   // The shoulder slopes away from the neck. Taper into the coat
+   // at the rear attachment instead of leaving a free end behind it.
+   const roll=Math.sin(turn),back=Math.cos(turn);
+   return [x,1.335+(height+lift)*roll-.015*(1-back)**3,
+     (start[2]+lift)*back+.020*(1-back)**2];
+ }
+ const cloth=-5,metal=-6;
+ function web(h,u){
+   const crown=.0022*(1-(u/width)**2);
+   return at(h,u,.009+crown);
+ }
+ const edge='#342c26',face='#393535',binding='#211e20';
+ const levels=[1.021,1.113,1.185,1.234,1.283,1.335,1.535];
+ for(let k=1;k<levels.length;k++){
+   const a=levels[k-1],b=levels[k],count=Math.ceil((b-a)/.008);
+   for(let j=0;j<count;j++){
+     const l=a+(b-a)*j/count,r=a+(b-a)*(j+1)/count;
+     for(let i=-2;i<2;i++){
+       const u=width*i/2,v=u+width/2;
+       const inside=at(l,u,-.010);
+       quad(m,web(l,u),web(l,v),web(r,v),web(r,u),face,cloth,inside);
+     }
+     for(const s of [-1,1]){
+       const u=width*s,lo=web(l,u),hi=web(r,u);
+       quad(m,lo,hi,at(r,u,-.002),at(l,u,-.002),binding,cloth,web(l,0));
+       tube(m,lo,hi,.0014,.0014,edge,5,cloth);
+       if(l>1.16){
+         const stitch=t=>at(t,u*.78,.0102);
+         tube(m,stitch(l),stitch(l+.63*(r-l)),.00058,.00058,'#846d51',4,cloth);
+       }
+     }
+   }
+ }
+ // Low, rolled adjustment frames. Each rung follows the convex breast
+ // rather than bridging through the centre of the webbing.
+ for(const h of [1.261,1.314,1.360]){
+   const half=h===1.314?.006:.012;
+   for(const s of [-1,1]){
+     const u=s*(width+.0016);
+     for(let i=-2;i<2;i++){
+       const point=j=>at(h+half*j/2,u,.014);
+       tube(m,point(i),point(i+1),.0022,.0022,'#625143',8,metal);
+     }
+   }
+   for(const dh of [-half,half]){
+     const join=i=>at(h+dh,i*(width+.0016)/2,.014);
+     for(let i=-2;i<2;i++)tube(m,join(i),join(i+1),.0026,.0026,dh<0?'#948067':'#463b36',9,metal);
+   }
+   // A folded end passes through the upper slot and covers the
+   // middle of the bar. Leave a sliver of metal on either side.
+   for(let j=0;j<4;j++){
+     const tab=(s,i)=>at(h+half-.009+i*.005,s*.014,.013+.005*Math.sin(i*Math.PI/4));
+     quad(m,tab(-1,j),tab(1,j),tab(1,j+1),tab(-1,j+1),'#423a33',cloth,web(h,0));
+   }
+ }
+}
+
+// The long side of each wing folds over the jacket shoulder. Its inner
+// edge runs behind the neck and tucks back into the original collar stand.
+function boothLapel(m,side,breast,quad,tube){
+ const along=(x,y,z)=>[side*x,y,z];
+ const inner=along(.079,1.329,.127),tip=along(side>0?.189:.157,1.375,.087);
+ const nape=along(.094,1.437,-.014),roll=along(.071,1.413,.044);
+ const point=(u,v)=>{
+   const p=V.mix(V.mix(inner,tip,u),V.mix(roll,nape,u),v);
+   const fold=Math.sin(v*Math.PI),round=Math.sin(u*Math.PI);
+   p[0]+=side*(.009*fold-.004*round);
+   p[1]+=.014*round*v-.005*round*(1-v);
+   p[2]+=.022*fold+.008*round;
+   return p;
+ };
+ const start=m.e.length,colour='#563425',edge='#291b17';
+ const inside=along(.058,1.298,-.017);
+ for(let i=0;i<16;i++)for(let j=0;j<12;j++){
+   const a=i/16,b=(i+1)/16,c=j/12,d=(j+1)/12;
+   const panel=[point(a,c),point(b,c),point(b,d),point(a,d)];
+   const lining=panel.map(p=>V.add(p,[0,-.004,-.005]));
+   quad(m,...panel,colour,-4,inside);
+   quad(m,...lining,edge,-5,[0,1.55,.3]);
+   for(const k of [0,1,2,3]){
+     if(![!j,i===15,j===11,!i][k])continue;
+     const l=(k+1)%4;
+     quad(m,panel[k],panel[l],lining[l],lining[k],edge,-5,point(.5,.5));
+   }
+ }
+ for(let i=start;i<m.e.length;i++){
+   if(m.e[i]!==-4)continue;
+   // The amber trim runs along the long axis on the old workwear atlas.
+   const x=m.p[i*3],y=m.p[i*3+1];
+   const uv=atlasQuarter(0,.48+x*1.62,.117+(1.45-y)*1.33);
+   m.uv[2*i]=uv[0];m.uv[2*i+1]=uv[1];
+ }
+ for(const line of [(t,h)=>point(t,h),(t,h)=>point(1-h,t)]){
+   for(let i=0;i<19;i++){
+     const a=i/19,b=(i+1)/19;
+     tube(m,line(a,0),line(b,0),.0021,.0021,'#39261f',7,-5);
+     const stitch=t=>V.add(line(t,.056),[0,.0007,.0006]);
+     tube(m,stitch(a),stitch(a+.034),.00061,.00061,'#b68453',5,-5);
+   }
+ }
+ // The open zip tape is sewn down on the other side of the notch.
+ const zip=(t,off)=>breast(side*(.064+.013*Math.sin(3.6*t)+off),1.154+.171*t,.013);
+ for(let j=0;j<34;j++){
+   const a=j/34,b=(j+1)/34;
+   quad(m,zip(a,-.008),zip(a,.008),zip(b,.008),zip(b,-.008),edge,-5,inside);
+   const tooth=u=>V.add(zip(a,u),[0,0,.002]);
+   tube(m,tooth(-.005),tooth(-.002),.0011,.0011,'#897054',6,-6);
+   tube(m,zip(a,.008),zip(b,.008),.0015,.0015,colour,6,-5);
+ }
+}
+
+// The black facing behind the open zip is part of the garment. Both
+// tapes, teeth and the pull follow the same curved front as the harness.
+function boothZip(m,breast,quad,tube){
+ const split=y=>smoothStep(clamp((y-1.28)/.107,0,1));
+ const radius=y=>.002+.062*split(y);
+ const at=(y,x,z)=>breast(x,y,z);
+ const inside=[0,1.23,0];
+ for(const side of [-1,1]){
+   const tape=(y,w,h)=>at(y,side*(radius(y)+w),h);
+   const facing=(y,n)=>at(y,side*radius(y)*n/4,.010+.002*Math.cos(n*Math.PI/2));
+   // A rounded throat rolls back under the jaw. Stagger the ends of
+   // the strips so no horizontal cut is visible as Kade looks down.
+   const neck=(y,n)=>{
+     const open=smoothStep(clamp((y-1.308)/.084,0,1));
+     const x=side*n*(.0105+.003*smoothStep(clamp((y-1.372)/.031,0,1)))*open;
+     const base=at(Math.min(y,1.379),x,.015+.004*(1-n/4));
+     const rise=smoothStep(clamp((y-1.368)/.049,0,1));
+     const turn=(n/4)**3;
+     return [x,y+rise*.009*(1-n/4),base[2]-(.040+.023*turn)*rise];
+   };
+   for(let i=0;i<72;i++){
+     const a=1.018+i*.005,b=a+.005;
+     if(a>=1.278)for(let j=0;j<4;j++){
+       quad(m,facing(a,j),facing(a,j+1),facing(b,j+1),facing(b,j),'#151824',-5,inside);
+       // The edge of the undershirt curves down to the hollow at
+       // the throat. Carry a narrower skin patch up beneath the chin.
+       if(a>=1.308){
+         const panel=h=>quad(m,neck(h,j),neck(h,j+1),neck(h+.005,j+1),neck(h+.005,j),'#8f5941',-14,inside);
+         panel(a);
+         if(i===71)for(let k=0;k<8;k++)panel(b+k*.005);
+       }
+     }
+     quad(m,tape(a,0,.011),tape(b,0,.011),tape(b,.008,.009),tape(a,.008,.009),'#27212a',-5,inside);
+     tube(m,tape(a,0,.012),tape(a,.0045,.012),.0013,.0013,'#84735b',6,-6);
+     tube(m,tape(a,.008,.009),tape(b,.008,.009),.0011,.0011,'#342d2d',5,-5);
+   }
+ }
+ const top=at(1.279,0,.018),eye=at(1.269,0,.021);
+ tube(m,top,eye,.0058,.004,'#725943',10,-6);
+ for(const side of [-1,1]){
+   const corner=at(1.248,.004*side,.022);
+   tube(m,eye,corner,.0016,.0016,'#655746',7,-6);
+   tube(m,corner,at(1.248,0,.022),.0017,.0017,'#88755d',7,-6);
+ }
 }
 
 const boothBuilds={

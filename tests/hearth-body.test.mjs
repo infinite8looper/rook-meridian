@@ -57,6 +57,60 @@ test('both adult fits follow the same anatomical landmarks and have continuous s
  assert.notEqual(results.rook[0]/results.kade[0],results.rook[1]/results.kade[1]);
 });
 
+test('Kade’s shoulder plates clear the upper harness as she leans over the table',()=>{
+ const {run}=game({startFree:false});
+ const frames=run(`(()=>{
+   const out=[];
+   for(const t of [0,.8,1.5,2.5,4,6,8,11,15]){
+     const actor=hearthBarParty('booth',t,'','',0,t).cast.find(a=>a.role==='kade');
+     let coat;
+     const clearances=[];
+     renderer.mesh=(key,build,pos,scale,basis)=>{
+       if(key==='arrival uniform kade bar')coat={m:build(),pos,scale,basis};
+       if(!key.endsWith(' plate'))return;
+       const side=key.includes('-1')?-1:1;
+       const {p,e}=coat.m;
+       let outer=0,inner=Infinity;
+       for(let j=0;j<e.length;j++){
+         if((e[j]===-5||e[j]===-6)&&p[3*j+1]>1.30)outer=Math.max(outer,side*p[3*j]);
+       }
+       // Undo the nonuniform stretch of the jacket, including the
+       // shoulder lift. The plate moves in the upper arm's own frame.
+       for(let j=0;j<build.p.length;j+=3){
+         const vertex=mountToWorld(build.p.slice(j,j+3),pos,basis,scale);
+         const v=V.sub(vertex,coat.pos);
+         if(V.dot(v,coat.basis[1])/coat.scale[1]<1.30)continue;
+         inner=Math.min(inner,side*V.dot(v,coat.basis[0])/coat.scale[0]);
+       }
+       clearances.push({t,side,inner,outer});
+     };
+     arrivalActor(actor,t);
+     out.push(clearances);
+   }
+   return out;
+ })()`);
+ for(const pair of frames){
+   assert.equal(pair.length,2);
+   for(const fit of pair){
+     assert.ok(fit.outer>.11&&fit.inner-fit.outer>.004&&fit.inner-fit.outer<.03,JSON.stringify(fit));
+   }
+ }
+});
+
+test('Booth fittings stay local to the two costume variants',()=>{
+ const {run}=game({startFree:false});
+ for(const role of ['kade','rook']){
+   const testFit=run(`(()=>{
+     const bar=Landmarks.hearthCoat('${role}',true),standard=Landmarks.hearthCoat('${role}');
+     const count=(m,id)=>m.e.filter(x=>x===id).length;
+     return [count(bar,-14),count(bar,-5),count(bar,-6),count(standard,-5),count(standard,-6)];
+   })()`);
+   const [neck,cloth,brass,otherCloth,otherBrass]=testFit;
+   assert.ok(neck>0&&cloth>0&&brass>0,role);
+   assert.equal(otherCloth+otherBrass,0);
+ }
+});
+
 // Eight nearest skin samples at each MPFB joint in fit-crew-hands.py
 // vertex order. Centroids approximate the axes of successive phalanges.
 const fingerSamples=[

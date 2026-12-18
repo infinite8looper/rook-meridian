@@ -51,6 +51,7 @@ function compareFrame(game,controls,source){
  // Draw matched parts of one captured frame, keeping both subjects
  // at the same pixel scale even as the live conversation continues.
  const crops={rook:[288,76,400,400],kade:[1052,82,400,400],
+  jacket:[167,311,624,325],patrol:[968,318,586,338],
   mug:[180,543,546,282],hands:[1086,527,514,242]};
  const choices=panel.querySelectorAll('[data-pair]');
  let difference,focus='';
@@ -201,6 +202,8 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <button data-pair="" aria-pressed="true">Full frame</button>
 <button data-pair="rook" aria-pressed="false">Rook’s face</button>
 <button data-pair="kade" aria-pressed="false">Kade’s face</button>
+<button data-pair="jacket" aria-pressed="false">Rook’s jacket</button>
+<button data-pair="patrol" aria-pressed="false">Kade’s harness</button>
 <button data-pair="mug" aria-pressed="false">Rook’s grip</button>
 <button data-pair="hands" aria-pressed="false">Kade’s hands</button>
 </nav>

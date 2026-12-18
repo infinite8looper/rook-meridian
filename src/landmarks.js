@@ -8161,22 +8161,24 @@
         // stays with the torso while her head inclines over the instrument.
         const inner=[],outer=[];
         for(let j=0;j<=20;j++){
-          const a=s*(.15+j*(Math.PI-.15)/20),edge=Math.max(0,Math.cos(a))**4;
+          const gap=barCollar?.81:.15;
+          const a=s*(gap+j*(Math.PI-gap)/20),edge=Math.max(0,Math.cos(a))**4;
           // Flare the rear of the open storm collar above the nape.
           // The fronts lie flat along the zipper at the sternum.
           const flap=barCollar?smoothStep(clamp((.96-Math.cos(a))/.80,0,1)):0;
-          outer.push([(.081+.037*flap)*Math.sin(a),1.412-.029*edge+.027*flap,
-            -.003+(.076+.025*flap)*Math.cos(a)]);
-          inner.push([(.109+.009*flap)*Math.sin(a),1.36-.012*edge,-.003+(.085+.019*flap)*Math.cos(a)]);
+          outer.push([(.081+.017*flap)*Math.sin(a),1.412-.029*edge+.017*flap,
+            -.003+(.076+.014*flap)*Math.cos(a)]);
+          inner.push([(.109-.017*flap)*Math.sin(a),1.36-.012*edge,-.003+(.085+.015*flap)*Math.cos(a)]);
         }
         for(let j=0;j<20;j++){
           const face=[inner[j],inner[j+1],outer[j+1],outer[j]];
+          const aMid=s*(.81+(j+.5)*(Math.PI-.81)/20);
           const at=m.p.length;
-          havenPlate(m,face,[-.005*Math.sin(s*j*Math.PI/20),-.002,-.005*Math.cos(j*Math.PI/20)],'#383a39');
+          havenPlate(m,face,[-.005*Math.sin(barCollar?aMid:s*j*Math.PI/20),-.002,-.005*Math.cos(barCollar?aMid:j*Math.PI/20)],'#383a39');
           mapSurfaceTriangles(m,at,m.p.length,(x,y,z)=>atlasQuarter(1,.52+x*.69,.028+(1.412-y)*1.03));
           tube(m,outer[j],outer[j+1],.0018,.0018,'#585852',6);
         }
-      }else{
+      }else if(!barCollar||!pilot){
         // Fold the facing back over the actual breast. The notched edge
         // lies on the fabric at each end and rolls outward between them.
         const end=pilot?1.126:1.223;
@@ -8209,6 +8211,10 @@
         continue;
       }
       if(role==='kade'){
+        if(barCollar){
+          boothHarness(m,s,breast,quad,tube);
+          continue;
+        }
         const strap=[];
         for(let i=0;i<=8;i++){
           const y=1.020+i*.038,x=s*(.10+.026*i/8);
@@ -8233,6 +8239,7 @@
         }
         continue;
       }
+      if(barCollar&&pilot)continue;
       pocketLayer(x,py,.108,.129,false);pocketLayer(x,py+.054,.113,.039,true);
       tube(m,breast(x,py+.049,.016),breast(x,py+.049,.022),.006,.005,pilot?'#a98e62':trim,12);
       if((doctor||scientist||role==='tobin')&&s<0){
@@ -8258,6 +8265,8 @@
         havenPlate(m,[[side*.026,1.389,.078],[side*.079,1.391,.04],breast(side*.064,1.321,.006),breast(side*.047,1.335,.008)],[0,0,-.006],'#98867b');
         mapSurfaceTriangles(m,edge,m.p.length,(x,y,z)=>atlasQuarter(2,.806+.82*(Math.abs(x)-.02),.248+(1.39-y)*2.1));
       }
+    }else if(barCollar&&role==='kade'){
+      boothZip(m,breast,quad,tube);
     }else if(role==='kade'){
       // A joined zip follows the front seam. Above the slider the tapes
       // separate and meet the two flared edges of the standing collar.
@@ -8279,9 +8288,10 @@
       m.boothSurface='leather';
       // Open the shirt to the sternum. Carry the throat into the V under
       // the jaw, and turn two separate sewn plackets back over the edge.
+      for(const side of [-1,1])boothLapel(m,side,breast,quad,tube);
       const top=1.422,bottom=1.234;
       const root=(s,t)=>{
-        const y=bottom+(top-bottom)*t,x=s*(.0006+.049*Math.sin(t*1.68));
+        const y=bottom+(top-bottom)*t,x=s*(.0006+.060*Math.sin(t*1.68));
         const tendon=.0029*Math.exp(-(((Math.abs(s)-.63)/.23)**2));
         const hollow=.004*Math.exp(-((s/.32)**2));
         const seam=breast(x,Math.min(1.379,y),.010+t*(.006+tendon-hollow)-s*s*.003);
@@ -8298,15 +8308,15 @@
       for(const side of [-1,1]){
         const edge=(t,f)=>{
           const [x,y,z]=root(side,t);
-          return [x+side*f*(.011+.003*t),y-.013*f*t,z+.002+.004*Math.sin(f*Math.PI)];
+          return [x+side*f*(.013+.005*t),y-.015*f*t,z+.002+.005*Math.sin(f*Math.PI)];
         };
         for(let i=0;i<20;i++){
           const t=i/27,v=(i+1)/27;
           for(let j=0;j<4;j++){
             const a=j/4,b=(j+1)/4;
-            quad(m,edge(t,a),edge(t,b),edge(v,b),edge(v,a),'#433123',-12,[0,1.27,0]);
+            quad(m,edge(t,a),edge(t,b),edge(v,b),edge(v,a),'#775238',-5,[0,1.27,0]);
           }
-          tube(m,edge(t,0),edge(v,0),.0016,.0016,'#52331f',6);
+          tube(m,edge(t,0),edge(v,0),.0016,.0016,'#52331f',6,-5);
           tube(m,edge(t,.75),edge(t+.023,.75),.00062,.00062,'#ae8c5c',5);
         }
         if(side>0)for(const h of [.28,.55]){
@@ -8572,14 +8582,14 @@
     if(role==='kade'&&part==='sleeve'){
       // Fit the ceramic shoulder to the sleeved arm. The cloth already
       // includes the inward slope from the humeral head to the clavicle.
-      const cloth={p:m.p.slice()},center=[-side*.032,-.048,0];
+      const cloth={p:m.p.slice()},center=booth?[-side*.008,-.044,0]:[-side*.032,-.048,0];
       const shoulderAt=m.e.length;
       function fitted(polar,azimuth,height){
         const ray=[side*Math.sin(polar)*Math.cos(azimuth),Math.cos(polar),Math.sin(polar)*Math.sin(azimuth)];
         const from=add(center,scale(ray,.30)),hit=meshContact(cloth,from,scale(ray,-1),.34);
         const radius=hit ? .30-hit.distance : .083;
         // Leave space for the cloth to slide as the arm turns under the shell.
-        const fit=booth?Math.max(radius,.089-.010*Math.max(0,ray[1])):radius;
+        const fit=booth?Math.max(radius,.089+.005*Math.max(0,ray[1])):radius;
         return add(center,scale(ray,fit+height));
       }
       // A single pressed shell follows the deltoid. Turn the bottom
@@ -8588,10 +8598,13 @@
       for(let j=0;j<=bands;j++){
         const top=[],lining=[],v=j/bands;
         for(let i=0;i<=columns;i++){
-          const u=2*i/columns-1,azimuth=(booth?2.13:1.42)*u;
+          // Her left arm folds farther across the chest. Shorten the
+          // inboard skirt there so it clears the shoulder webbing.
+          const u=2*i/columns-1,azimuth=(booth?side<0&&u>0?1.53:1.84:1.42)*u;
           const edge=Math.abs(u),corner=.28*edge**6;
-          const hem=(booth?2.26:1.77)-.17*smoothStep(clamp((edge-.36)*7,0,1))-corner;
-          const polar=((booth?-.19:.23)+corner)*(1-v)+hem*v;
+          const step=booth?.15*smoothStep(clamp((edge-.51)*13,0,1)):0;
+          const hem=(booth?2.23:1.77)-.17*smoothStep(clamp((edge-.36)*7,0,1))-corner-step;
+          const polar=((booth?.035:.23)+corner)*(1-v)+hem*v;
           const bevel=Math.min(1,j,bands-j,i,columns-i);
           const roll=(booth?.014:.0065)+.004*bevel+.005*Math.sin(Math.PI*v)*(1-u*u);
           const p=fitted(polar,azimuth,roll);
