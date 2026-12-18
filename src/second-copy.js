@@ -209,6 +209,7 @@ function plotSecondCopy(){
 }
 function cancelSecondCopyCourse(){
  const r=p.secondCopy;
+ if(r)delete r.berth;
  if(!r?.course)return;
  if(p.launchTarget===r.departureTarget)delete p.launchTarget;
  if(routeEnd===copyStops[r.course]?.[0])routeEnd=null;
@@ -220,7 +221,35 @@ function secondCopyArrival(dest){
  const stop=p.secondCopy.course;
  cancelSecondCopyCourse();
  if(secondCopyPage()?.stop!==stop||copyStops[stop][0]!==dest)return null;
+ p.secondCopy.berth=stop;
  return copyStops[stop][1];
+}
+// Follow only a forwarding address the pilot chose to plot. The chart
+// retires the intersystem route on entry, leaving one local leg to fly.
+function secondCopyGuide(){
+ const stop=p.secondCopy?.course||p.secondCopy?.berth;
+ if(!stop||p.mission||p.port||mode!=='flight'||transit||warp||flight.sequence||
+    flight.localCourse||flight.autoMode==='formation'||secondCopyPage()?.stop!==stop)return;
+ const [system,port]=copyStops[stop],local=p.system===system;
+ if(local?routeEnd:routeEnd!==system)return;
+ const goal=local?laneRoutePort(port):routeTarget();
+ if(!goal||goal.dead||obj()&&obj()!==goal||flight.auto&&flight.auto!==goal.id)return;
+ const name=DisplayNames.text(local?port:goal.destination);
+ const title='The second copy · '+DisplayNames.text(port);
+ const docking=flight.auto===goal.id&&['use','dock'].includes(flight.autoMode);
+ const hint=docking?(local?'Read the letter at the bar.':'Crossing to '+name+'.'):
+  local?'N → F3 to dock. Ask at the bar.':'N → F3 to cross to '+name+'.';
+ const result={goal,title,hint};
+ if(docking&&larchReaderAvailable()&&!p.secondCopy.matched){
+  result.hint='Optional · Line up the permit strips before landing.';
+  if(flight.consolePage!=='Larch')result.control={label:'Compare Larch tally',action:'console:Larch'};
+ }
+ if(flight.auto||flight.dockingWait)return result;
+ const selected=target()===goal,key=selected?'F3':'KeyN';
+ const label=(selected?(local?'Dock at ':'Cross to '):'Select ')+name;
+ if(!selected||pilotControlState('dock',goal,currentManeuver()).available)
+  result.control={key,label,action:'copyhelm:'+stop+'/'+p.system+'/'+goal.id+'/'+key};
+ return result;
 }
 function secondCopyLog(){
  if(!p.secondCopy||!secondCopyEligible())return '';

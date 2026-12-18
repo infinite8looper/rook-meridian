@@ -313,7 +313,10 @@ function stationPage(tab,receipt){
   const interval=independentBrief(),work=currentStoryWork();
   const waiting=!p.mission&&(waitingForHollis()||!!interval&&work?.target!=null&&!work.earned);
   const next=p.mission?currentDef().title:p.slot==='free'?'Local contracts':waiting?'Independent flight':allStory()[p.chapter]?.title||'Independent contracts';
-  const detail=p.mission?assignmentText():interval||(waiting?progressionSummary():'Review story briefings and local contracts.');
+  const freeCaptain=p.slot==='classic'&&p.chapter===13&&p.pardonGranted;
+  const detail=p.mission?assignmentText():interval||(waiting?progressionSummary():freeCaptain?
+   'Your ship is yours again. Pick up paid work at Dispatch, check personal mail at the bar or launch on your own.':
+   'Review story briefings and local contracts.');
   const notice=p.port&&laneRoutePort(p.port)?.concourseNotice;
   const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
@@ -935,6 +938,11 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='brass'){willowChangeAction(k);return}
  if(a==='kestrel'){kestrelAction(k);return}
  if(a==='copycourse'){plotSecondCopy();return}
+ if(a==='copyhelm'){
+  const control=secondCopyGuide()?.control;
+  if(control?.action===action)keyFlight(control.key,{});
+  return;
+ }
  if(a==='swim'){swimAction(k);return}
  if(a==='glass'){orderAction(k);return}
  if(a==='lamplog'){lampAction(k);return}
