@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 17 · Bellwether and the Wager instruments
+
+**Resume at the Greyhaven approach.** Use `~/Library/Application Support/Rook Meridian/Playtests/Bellwether-DEC17/rook-drive954938.json` (raw pilot, load with wagerVisit as below). Quill survived the ambush. Orders says “Go to approach” at 11.86 km. Follow Orders to the next screen, fight through it with actual flight inputs, then test the hole, reload, Greyhaven and the shop conversation. See scripts/play/long-measure.mjs for the route, skip its combat shortcuts. Preserve the separate Hearth visual review gate and the character fitting, joint limits and animation requirements below. Leave existing local NPC cargo, whitespace, notes, .claude and two cast targets alone.
+
+**Campaign evidence** The same paid Waylark pilot flew the ore route to Bellwether. The first fight cost six missiles and ten shield batteries, leaving 98 hull and the station at 1,384 of 1,800. Rook showed Quill the April 31 receipt, repaired and restocked before the convoy. The next gunboat and five interceptors fell in 102 s. The transport had 602 hull remaining. The pilot had 100 hull and 73 shields with batteries and missiles spent. These were VM input runs, without audiovisual verification. Copied and byte-checked 12 pilot saves and three logs in the folder above, including rook-intercept952938.json just before the convoy fight and rook-miss954938.json at the missed second gate.
+
+**Race changes** e64d7e69 supersedes the grid and recovery tasks below. Orders now waits at the grid, shows a return bearing after a miss and keeps the deadline in both encounter types. The Wager timing card compares shared crossings. 305 tests passed in 13 focused suites including reload and reverse crossing. Deliberate off-center flight through gate 2 produced the correct cancel-cruise instruction. Still inspect the purple diamond and Timing card visually and complete another full heat with the new instruments.
+
+**Publication** Main 7c70cdcb already includes the bar recorder fix and rebalanced preview jobs. 28 preview tests passed. Local Chromium and Chrome aborted at startup. GitHub Pages run 50206348406 was in progress before the race merge. Verify the new main run and actual preview output separately from the git push.
+
 ## December 16 · Hollis and the second heat
 
 **Resume at Hollis’s landing deck.** Playable main 041eb009 includes the Hearth work below. The expansion branch adds these playtest notes. No new gameplay edits since that merge. The GitHub Pages run 49821765211 was pending at last check. Keep the prior unrelated working tree edits intact. Hearth still awaits visual sign-off.

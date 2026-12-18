@@ -174,7 +174,7 @@ function consoleMarkup(page,command=''){
  if(page==='Nav'&&['shadow','listen'].includes(p.mission?.border?.phase))controls+=button(flight.autoMode==='trail'?'Release trail':'Trail at 900 m','flightcmd:trail','receiver-open');
  if(page==='Nav'&&contractCourseTarget())controls+=button(contractCourseLabel(),'flightcmd:intercept','receiver-open');
  if(page==='Nav'&&p.mission?.courier?.variant===2&&step()?.kind==='courierCheck'&&p.mission.system===p.system)controls+=button('Transmit witness seal','courierseal','receiver-open');
- if(page==='Nav'&&p.mission?.trial)controls+=button('Timing card','console:Timing','receiver-open');
+ if(page==='Nav'&&timingCardAvailable())controls+=button('Timing card','console:Timing','receiver-open');
  if(page==='Nav'&&p.mission?.fieldSurvey)controls+=button('Field receiver','console:Receiver','receiver-open');
  if(page==='Nav'&&lifeboatReceiver())controls+=button('Locate lifeboat','flightcmd:lifeboat','receiver-open');
  if((page==='Nav'||page==='Ship')&&convoyWatch())controls=button('Convoy roster','flightcmd:convoy','receiver-open')+controls;
@@ -187,7 +187,7 @@ function consoleMarkup(page,command=''){
   (page==='Helm'?lateralHelm():'')+'<div class="console-grid">'+controls+'</div>';
 }
 function setConsolePage(page){
- if(mode!=='flight'||page!=='close'&&!['Target','Returns'].includes(page)&&!(page==='School'&&swimMailAvailable())&&!(page==='Cart'&&cartReaderAvailable())&&!(page==='Larch'&&larchReaderAvailable())&&!(page==='Timing'&&p.mission?.trial)&&!(page==='Receiver'&&p.mission?.fieldSurvey)&&!Object.hasOwn(consolePages,page))return;
+ if(mode!=='flight'||page!=='close'&&!['Target','Returns'].includes(page)&&!(page==='School'&&swimMailAvailable())&&!(page==='Cart'&&cartReaderAvailable())&&!(page==='Larch'&&larchReaderAvailable())&&!(page==='Timing'&&timingCardAvailable())&&!(page==='Receiver'&&p.mission?.fieldSurvey)&&!Object.hasOwn(consolePages,page))return;
  if(p.mission?.customs)delete p.mission.customs.autoReceiver;
  releaseConsole();flight.consolePage=page==='close'?null:page;
  updateFlightConsole();
@@ -316,7 +316,7 @@ function updateFlightConsole(){
  if(flight.consolePage==='Cart'&&!cartReaderAvailable())flight.consolePage='Nav';
  if(flight.consolePage==='Larch'&&!larchReaderAvailable())flight.consolePage='Nav';
  if(flight.consolePage==='Receiver'&&!p.mission?.fieldSurvey)flight.consolePage='Nav';
- if(flight.consolePage==='Timing'&&!p.mission?.trial)flight.consolePage='Nav';
+ if(flight.consolePage==='Timing'&&!timingCardAvailable())flight.consolePage='Nav';
  const page=flight.consolePage||'',survey=p.mission?.fieldSurvey;
  if(flight.sensorBand==='Convoy'&&!convoyWatch())flight.sensorBand='Important';
  let signature=page||(flight.pickingContact?'pickcontact':'');
@@ -336,7 +336,7 @@ function updateFlightConsole(){
  if(page==='Returns'){signature+='/'+!!inspectionReceiver()+'/'+(flight.sensorBand==='Loot')+'/'+(flight.sensorBand==='Convoy');if(flight.sensorBand==='Watch'&&!inspectionReceiver())flight.sensorBand='Important'}
  if(page==='Target')signature+='/'+(sensorVisible(target())?target().id:'');
  if(page==='Mounts')signature+=weaponMounts().map(m=>m.key+'/'+m.index).join(',');
- if(page==='Nav')signature+=[p.mission?.border?.phase,flight.autoMode==='trail',!!survey,!!p.mission?.trial,birthdayDiversion()?.action,contractCourseTarget()?.id,contractCourseLabel(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');
+ if(page==='Nav')signature+=[p.mission?.border?.phase,flight.autoMode==='trail',!!survey,timingCardAvailable(),birthdayDiversion()?.action,contractCourseTarget()?.id,contractCourseLabel(),step()?.kind==='courierCheck'&&p.mission?.courier?.variant===2&&p.mission.system===p.system].join('/');
  if(page==='Receiver')signature+=[p.system,p.mission.step,!!survey.acquired,surveyPost()?.cleared,surveyPost()?.arrived,surveyPost()?.lost,Object.keys(survey.readings)].join('/');
 
  if(host._page!==signature){

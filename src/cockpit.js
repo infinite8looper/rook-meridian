@@ -427,7 +427,7 @@ const deckRoleActions={
  survey:['contacts','Inspect scanner contacts']
 };
 function deckRoleAction(role){
- if(role==='race'&&p.mission?.trial)return ['Timing','Open circuit timing card'];
+ if(role==='race'&&timingCardAvailable())return ['Timing','Open circuit timing card'];
  if(role==='survey'&&p.mission?.fieldSurvey)return ['Receiver','Open field receiver'];
  return deckRoleActions[role];
 }
