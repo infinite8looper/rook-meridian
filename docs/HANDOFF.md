@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Portrait hair and eye focus
+
+**Current visual review** · [Hearth arrivals bar](http://127.0.0.1:8942/carrier-899/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s → either face or either hand detail. To see the first four seconds in motion, use Back to game and Replay at ¼ speed. [Rebuild instructions, process and visual differences](SCENE-DETAIL.md#hearth--matching-the-four-second-frame). People come first. Jeremy has not approved these actors. Keep this study on expansion/beams-and-discoveries. Do not propagate the changes into other rooms.
+
+**ec1e8893 / ec0e64b8** · Fitted hair, mouth and gaze, Kade’s standing collar and hands, Rook’s wrist and grasp. Firefox shows mean absolute channel error 18.7 for Rook and 23.9 for Kade at 1672 × 941 in build 899. Reviewed faces in 898, hand details and both full frames in 899. Face errors stayed the same after the wrist changes. 210 targeted checks passed in the isolated build including articulated reach, posed finger intersections, eye tracking, blinks and enamel exposure. No full suite or end-to-end speech review this pass. Removed only superseded local iterations 892–898.
+
+**Next character pass** · Start with the expression around Rook’s mouth and Kade’s eyelids, then the silhouettes and hand support listed in the procedure. Her right hand needs to be farther across the table with less separation between fingers. Changing just the finger angles and flattening the whole hand introduced mesh intersections. Check the actual contact through the lean. Continue with the Silver Spire pilot below for gameplay work. Preserve unrelated edits to npc-cargo.js, existing handoff whitespace and local untracked files.
+
 ## December 18 · Matched portraits and hands
 
 **People first.** Jeremy wants the human models to match the reference images as closely as possible. He specifically called out unrealistic motion and proportions, weird textures and a general mismatch of model detail. Continue on the single Hearth study and get his visual sign-off before applying the approach to other rooms. Other objects also need much better modeling, textures and enough variety to make every space feel inhabited. Keep work on the people ahead of that.
