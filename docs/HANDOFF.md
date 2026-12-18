@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth clothing and software portraits
+
+**People first** · Match Rook and Kade to assets/art/hearth-bar.webp. Keep this single pilot scene on expansion/beams-and-discoveries for Jeremy to judge before spreading the approach. [Review 917](http://127.0.0.1:8942/carrier-917/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s. Compare both faces first, then Rook’s jacket, Kade’s harness and their hands. Return to the game to choose a recorded performance and vary the camera angle. Rebuild instructions and checks are in docs/SCENE-DETAIL.md.
+
+**eed2ceb6** · Recut the collars, harness, armor and openings. The software renderer now carries the registered clothing and face detail and renders moving irises. Fixed overlit flyaway hairs and a hole in Rook’s ear at oblique angles. Verified 224 focused checks, the static build, two temporary pilots and HTTP 200 for review, code and painting. Firefox was checked through 914. The browser host went offline. For 917 I inspected direct software renders of the actors alone at rest and during speech. Full-room WebGL, audio sync in motion and Jeremy’s visual sign-off remain open.
+
+**Next** · Check mouth travel near the first Rook line at 2.52 s and first Kade line at 1.72 s. Both openings look tight. Keep the closure of the lips on M, P and B. The jaw to neck transition, Kade’s glance, shoulders and wrist contact still need review in motion. No wider scene rollout yet.
+
 ## December 18 · Hearth recorded dialogue
 
 **People first** · Jeremy wants the moving 3D people as close as possible to the reference painting. Keep the experiment confined to the Hearth booth on expansion/beams-and-discoveries pending his visual review. [Review 912](http://127.0.0.1:8942/carrier-912/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s → either face. Back to game → Performance → choose a line → Play voice or scrub Pose. [Repeatable process](SCENE-DETAIL.md#hearth--matching-the-four-second-frame). Keep previous linked builds including 907.
