@@ -57,6 +57,36 @@ test('both adult fits follow the same anatomical landmarks and have continuous s
  assert.notEqual(results.rook[0]/results.kade[0],results.rook[1]/results.kade[1]);
 });
 
+test('the GPU upload keeps skin detail separate from the six moving grip channels',()=>{
+ const {run}=game({startFree:false});
+ assert.ok(run(`(()=>{
+   let data;
+   const gl={createBuffer:()=>({}),bindBuffer(){},bufferData(_,a){data=a}};
+   const r=Object.assign(Object.create(SpaceRenderer.prototype),{gl,cache:new Map()});
+   for(const m of [Landmarks.boothCupHand(),Landmarks.crossedHand(-1),Landmarks.crossedHand(1),Landmarks.admissionsSleeve().wrist]){
+     const obj=r.prepareMesh(m,m),fields=m.poseShape?21:15;
+     if(obj.stride!==4*fields||obj.count*fields!==data.length)return false;
+     let painted=0;
+     for(let i=0;i<obj.count;i++){
+       const at=i*fields;
+       if(m.poseShape)for(let k=0;k<6;k++){
+         if(data[at+12+k]!==Math.fround(m.poseShape[6*i+k]))return false;
+       }
+       for(let k=0;k<3;k++){
+         const value=data[at+fields-3+k];
+         if(!(value>=0&&value<=1&&value===m.panelUV[3*i+k]))return false;
+       }
+       if(data[at+fields-1]>0){
+         if(m.e[i]!==-15)return false;
+         painted++;
+       }
+     }
+     if(!painted)return false;
+   }
+   return true;
+ })()`));
+});
+
 test('Kade’s shoulder plates clear the upper harness as she leans over the table',()=>{
  const {run}=game({startFree:false});
  const frames=run(`(()=>{

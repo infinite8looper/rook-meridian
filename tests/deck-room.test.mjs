@@ -26,6 +26,18 @@ test('booth detail stays on the garment through near clipping and respects maske
  })()`));
 });
 
+test('the cloth can leave the oak edge without retaining a flattened wrist',()=>{
+ const run=game();
+ assert.ok(run(`(()=>{
+   const m={p:[-.08,-.008,0,0,-.008,0,.1,.045,0],n:[0,-1,0,0,-1,0,0,1,0]};
+   const plane=[0,1,0,0],edge=[1,0,0,0];
+   const flat=deckCuffContact(m,plane,edge);
+   if(Math.abs(flat.p[4]-.0002)>1e-6||Math.abs(flat.p[1]+.008)>1e-6||m.p[4]!==-.008)return false;
+   const up=deckCuffContact(m,[0,1,0,-.10],edge,flat);
+   return up===flat&&up.p.every((v,i)=>v===Math.fround(m.p[i]))&&up.n.every((v,i)=>v===m.n[i]);
+ })()`));
+});
+
 test('a turned ear stays opaque when its first smoothed normal faces away',()=>{
  const run=game();
  assert.ok(run(`(()=>{

@@ -1030,7 +1030,14 @@ class SpaceRenderer{
       float jawShade=1.-.27*smoothstep(1.364,1.410,loc.y);
       shade=throat*(.82+.34*shadow+.19*grain+.22*max(0.,dot(nn,key)))*jawShade;
      }
-     if(portraitUV.z>2.5&&hasRelief>0.){
+     if(portraitUV.z>5.5){
+      if(em== -15.&&hasRelief>0.){
+       vec3 detail=texture2D(relief,portraitUV.xy).rgb;
+       float coverage=clamp((portraitUV.z-6.)/.375,0.,1.);
+       vec3 ink=detail*(.86+.32*max(0.,dot(nn,high)))+.18*(cold+kicker);
+       shade=mix(shade,ink,coverage*.79);
+      }
+     }else if(portraitUV.z>2.5&&hasRelief>0.){
       vec3 detail=texture2D(relief,portraitUV.xy).rgb;
       vec3 normalLight=normalize(vec3(.38,.62,.78));
       float falloff=clamp(.55+.41*dot(nn,normalLight)+.18*nn.y,.24,1.);
@@ -2704,7 +2711,9 @@ class SpaceRenderer{
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
     const shape=m.poseShape||m.speechShape;
-    const fields=shape?18:m.panelUV?15:m.uv?12:10,data=new Float32Array(obj.count*fields);
+    // A posed hand needs both the six morph deltas and three
+    // independent reference coordinates. Never overlap these fields.
+    const fields=(shape?18:m.uv||m.panelUV?12:10)+(m.panelUV?3:0),data=new Float32Array(obj.count*fields);
     for(let i=0;i<obj.count;i++){
      // A single large hull has hundreds of thousands of vertices. Copy
      // directly into its GPU buffer without three temporary arrays per vertex.
@@ -2714,7 +2723,7 @@ class SpaceRenderer{
      data[at+6]=m.c[j];data[at+7]=m.c[j+1];data[at+8]=m.c[j+2];
      const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
      if(shape&&6*i<shape.length)for(let k=0;k<6;k++)data[at+12+k]=shape[i*6+k];
-     if(m.panelUV)for(let k=0;k<3;k++)data[at+12+k]=m.panelUV[j+k];
+     if(m.panelUV)for(let k=0;k<3;k++)data[at+fields-3+k]=m.panelUV[j+k];
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }
     obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
@@ -2755,7 +2764,7 @@ class SpaceRenderer{
   const lights=material?.lights||(mode===3&&this.bankLight)||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
   if(!gl&&mode===37)mode=5;
   const bellSkips=material?.bellSkips;
-  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance,signal:material?.signal});return}
+  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance,cuffPlane:material?.cuffPlane,cuffEdge:material?.cuffEdge,signal:material?.signal});return}
   const p=this.geo;
   if(bellSkips||this.hadSkips){
    gl.uniform4fv(this.loc(p,'bellSkips'),bellSkips||[0,0,0,0]);this.hadSkips=!!bellSkips;
@@ -2811,7 +2820,7 @@ class SpaceRenderer{
   }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
   gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);
   this.attr(p,'aP',3,obj.stride,0);this.attr(p,'aN',3,obj.stride,12);this.attr(p,'aC',3,obj.stride,24);this.attr(p,'aE',1,obj.stride,36);
-  if(obj.m.panelUV)this.attr(p,'aPanel',3,obj.stride,48);
+  if(obj.m.panelUV)this.attr(p,'aPanel',3,obj.stride,obj.stride-12);
   else if(this.panelActive)gl.disableVertexAttribArray(this.loc(p,'aPanel',true));
   this.panelActive=!!obj.m.panelUV;
   const fitted=!!(obj.m.speechShape||obj.m.poseShape);
@@ -2850,7 +2859,7 @@ class SpaceRenderer{
   if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const surface=obj.m.boothSurface;
-  const portraitFit=obj.m.boothPortrait||(surface==='leather'?3:surface==='canvas'?4:surface==='ceramic'?5:0);
+  const portraitFit=obj.m.boothPortrait||(surface==='leather'?3:surface==='canvas'?4:surface==='ceramic'?5:surface==='skin'?6:0);
   if(portraitFit||this.portraitFit){
    gl.uniform1f(this.loc(p,'portraitFit'),portraitFit);this.portraitFit=portraitFit;
   }

@@ -7369,7 +7369,7 @@
         m.uv.push(...(marr?atlasQuarter(1,.493+.73*x,.714+.48*z-.32*y):atlasQuarter(0,.611+.53*x,.486+.36*z-.20*y)));
       }
     }
-    return m;
+    return crossed?fitBoothSkin(refineBoothHand(m,side<0),side>0?'lower':'upper'):m;
   }
   // Close the scanned hand about the vertical strap. Keep the thenar
   // pad above the top return and the four finger pads inside the loop.
@@ -7383,7 +7383,7 @@
         m.poseShape.push((crewCupHand[at]-crewHandVertices[at])*(j<3?.0001:.001));
       }
     }
-    return m;
+    return fitBoothSkin(refineBoothHand(m,false),'grip');
   }
   // Trace the large waves of each painted part. Resolve the centre of
   // each lock against the actual skin and underlayer once at bind time.
@@ -8457,6 +8457,7 @@
         tube(wrist,pin(.0012),pin(.0014),.0014,.0013,'#514940',16);
       }
     }
+    fitBoothSkin(wrist,'arm');
     return fitBoothPanel(coat,'rookRoll');
   }
   // The arm rolls forward over the table. Give the cloth room over
@@ -8519,12 +8520,34 @@
       emit(j-1,i);emit(j,i);emit(j,k);emit(j-1,i);emit(j,k);emit(j-1,k);
     }
     for(const j of [0,last])cap(m,rings[j],rook?'#593b27':'#343445',0,[0,-.121,0]);
+    if(!rook&&!upper){
+      // Turn the cut end of the patrol sleeve back over a knitted
+      // cuff. Two bound edges and raised ribs share its taper.
+      const at=(angle,y,lift)=>{
+        const t=(y+.246)/.038;
+        const radius=.0427+.0014*t+.0015*Math.sin(Math.PI*t)+lift;
+        return [radius*Math.cos(angle),y,.965*radius*Math.sin(angle)];
+      };
+      const center=[0,-.227,0];
+      for(let i=0;i<96;i++){
+        const angle=TAU*i/96,next=TAU*(i+1)/96;
+        for(let j=0;j<4;j++){
+          const y=-.246+.0095*j,h=y+.0095;
+          const a=i%2?.0003:.0013,b=i%2?.0013:.0003;
+          quad(m,at(angle,y,a),at(next,y,b),at(next,h,b),at(angle,h,a),'#252430',-5,center);
+        }
+        quad(m,at(angle,-.246,.001),at(angle,-.249,-.011),at(next,-.249,-.011),at(next,-.246,.001),'#15151e',-5,center);
+        for(const y of [-.246,-.211])tube(m,at(angle,y,.001),at(next,y,.001),.0018,.0018,'#383744',6,-5);
+        if(i%2===0)tube(m,at(angle,-.242,.0016),at(next,-.242,.0016),.00048,.00048,'#6c6562',4,-5);
+      }
+    }
     mapSurfaceTriangles(m,0,m.p.length,(x,y,z,c)=>{
       if(rook){
         let a=Math.atan2(x*side,z);
         if(z<0&&x*c[0]<=0)a=Math.sign(c[0]*side)*Math.abs(a);
         return atlasQuarter(1,.67+.087*a/Math.PI,(upper?.25:.62)-y*.85);
       }
+      if(!upper&&y<-.208)return [-1,0];
       const v=upper?clamp(.347-y*.89,.29,.634):clamp(.611-y*1.374,.57,.958);
       const spread=.059-.016*smoothStep(clamp((v-.60)/.35,0,1));
       return atlasQuarter(c[2]>=0?0:1,.751+.164*v+spread*2*Math.atan2(x*side,Math.abs(z))/Math.PI,v);

@@ -252,6 +252,35 @@ function canvasBoothPortrait(mesh){
  return fit;
 }
 
+// Match the forearm deformation in the vertex shader. Bend only within
+// the table edge. Updating a reusable copy leaves the joint and the
+// original material coordinates intact as the wrist rolls on and off.
+function deckCuffContact(mesh,plane,edge,out={}){
+ const {p,n}=mesh;
+ if(!out.p||out.p.length!==p.length){
+   out.p=new Float32Array(p.length);out.n=new Float32Array(n.length);
+ }
+ out.p.set(p);out.n.set(n);
+ const [ux,uy,uz,height]=plane,[ex,ey,ez,bound]=edge;
+ for(let i=0;i<p.length;i+=3){
+   const x=p[i],y=p[i+1],z=p[i+2],h=x*ux+y*uy+z*uz-height;
+   if(h>=.014)continue;
+   const s=clamp(1+(x*ex+y*ey+z*ez-bound)/.046,0,1);
+   if(!s)continue;
+   const t=Math.max(0,h/.014),w=smoothStep(s);
+   const lift=.0002+.0138*smoothStep(t)-.014*t*t*(1-t)-h;
+   const slope=t*(6*.0138/.014*(1-t)+3*t-2);
+   out.p[i]+=ux*lift*w;out.p[i+1]+=uy*lift*w;out.p[i+2]+=uz*lift*w;
+   const across=lift*6*s*(1-s)/.046,up=(slope-1)*w;
+   const gx=ux*up+ex*across,gy=uy*up+ey*across,gz=uz*up+ez*across;
+   const det=Math.max(.02,1+ux*gx+uy*gy+uz*gz),dot=ux*n[i]+uy*n[i+1]+uz*n[i+2];
+   const a=det*n[i]-dot*gx,b=det*n[i+1]-dot*gy,c=det*n[i+2]-dot*gz;
+   const r=1/(Math.sqrt(a*a+b*b+c*c)||1);
+   out.n[i]=a*r;out.n[i+1]=b*r;out.n[i+2]=c*r;
+ }
+ return out;
+}
+
 class DeckRaster {
  // A flat-lit plate has just 256 possible shades of grain. Use the same
  // clamped byte conversion as ImageData, then copy all four bytes together.
@@ -374,6 +403,11 @@ class DeckRaster {
    if(!this.joints.has(mesh))this.joints.set(mesh,new DeckJointSkin(mesh));
    shape=this.joints.get(mesh).pose(obj.rotation||[0,0,0,1],obj.jaw,obj.performance);
   }
+  if(obj.cuffPlane){
+   const cache=this.cuffs??=new WeakMap();
+   shape=deckCuffContact(shape,obj.cuffPlane,obj.cuffEdge,cache.get(mesh));
+   cache.set(mesh,shape);
+  }
   const {p,n}=shape;
   const relative=V.sub(obj.pos,camera.eye),off=camera.basis.map(axis=>V.dot(axis,relative));
   const matrix=camera.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
@@ -399,7 +433,7 @@ class DeckRaster {
   const localEye=mesh.closedSolids||collar||glass||actor&&lamps?.[2]?.[3]>0?basis.map((axis,i)=>-V.dot(axis,relative)/scale[i]):null;
   const planes=p.length>=deckBlockSize?deckClipPlanes(matrix,off,this.width/(2*this.sx),this.height/(2*this.sy),near):null;
   let blocks=null;
-  if(planes&&!mesh.poseShape){
+  if(planes&&!mesh.poseShape&&!obj.cuffPlane){
    if(!this.blocks.has(mesh))this.blocks.set(mesh,deckBlockBounds(mesh.p,!!obj.rotation,mesh.shoulderSleeve));
    blocks=this.blocks.get(mesh);
   }
@@ -412,7 +446,7 @@ class DeckRaster {
    // A smoothed vertex normal can point behind the ear or lip even
    // when the triangle covers visible skin. Let the depth buffer resolve
    // those folds as it does in WebGL. Retain culling for the hair locks.
-   if(localEye&&(!mesh.boothPortrait||e[i/3]===-10)&&
+   if(localEye&&!obj.cuffPlane&&mesh.boothSurface!=='skin'&&(!mesh.boothPortrait||e[i/3]===-10)&&
       n[i]*(localEye[0]-p[i])+n[i+1]*(localEye[1]-p[i+1])+n[i+2]*(localEye[2]-p[i+2])<0)continue;
    let behind=0;
    for(let v=0;v<3;v++){
@@ -514,6 +548,25 @@ class DeckRaster {
     }
     if(actor&&camera.enclosedWorkroom){
      q[5]*=.74;q[8]*=.48;
+     if(e[k]===-15&&panels){
+       q[8]*=.45;q[5]+=.21;q[6]*=.93;
+       const towardSky=(nx*sky[0]+ny*sky[1]+nz*sky[2])*norm;
+       q[5]+=.20*towardSky;
+       // A broad reflection rolls over the dorsal tendons. The
+       // facing term darkens the valleys as the knuckles turn over.
+       if(mesh.skinFaces&&localEye){
+         const vx=localEye[0]-x,vy=localEye[1]-y,vz=localEye[2]-z;
+         const toward=(vx*nx+vy*ny+vz*nz)/(Math.sqrt(vx*vx+vy*vy+vz*vz)||1);
+         const highlight=Math.max(0,.71*toward+.69*towardSky)**8;
+         const groove=smoothStep(clamp((.53-toward)/.50,0,1));
+         q[5]+=.32*highlight-.25*groove;
+         q[5]=Math.max(.18,q[5]);
+       }
+       if(mesh.skinFaces&&!mesh.poseShape){
+         const h=obj.pos[1]+basis[0][1]*x*scale[0]+basis[1][1]*y*scale[1]+basis[2][1]*z*scale[2]-.780;
+         q[5]*=.61+.39*smoothStep(clamp(h/.022,0,1));
+       }
+     }
      if(e[k]===-14&&panels){
        // Fall into the shadow of the jaw at the top of the neckline.
        const shade=smoothStep(clamp((y-1.364)/.046,0,1));

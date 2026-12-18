@@ -93,6 +93,150 @@ const boothPanels={
  plateLeft:[[620,4],[-794,441,.096],[-182,-642,.293],[-454,-513,-.284],
    [[388,1408,1426],[407,1408,1466],[441,1412,1493],[452,1432,1504],[480,1493,1518]]]
 };
+// Split long edges before binding the paint. A shared curved midpoint
+// keeps the two adjoining triangles watertight. Preserve every original
+// point, especially the pads touching the strap, oak and opposing palm.
+function refineBoothHand(m,mirror){
+ const curl=!!m.poseShape,ids=crewHandFaces;
+ const vertices=new Map(),edges=new Map();
+ const source=corner=>{
+   const flip=mirror&&corner%3!==0;
+   const id=ids[flip?corner+(corner%3===1?1:-1):corner];
+   if(!vertices.has(id)){
+     const p=m.p.slice(3*corner,3*corner+3),n=m.n.slice(3*corner,3*corner+3);
+     const v={id,p,n,uv:m.uv.slice(2*corner,2*corner+2)};
+     if(curl){
+       v.q=p.map((x,k)=>x+m.poseShape[6*corner+k]);
+       v.r=n.map((x,k)=>x+m.poseShape[6*corner+3+k]);
+     }
+     vertices.set(id,v);
+   }
+   return vertices.get(id);
+ };
+ const midpoint=(a,b,na,nb)=>{
+   const d=V.sub(b,a),p=V.mix(a,b,.5);
+   // A cubic Hermite edge bows out over a knuckle. Taper the
+   // correction to zero on the palmar side and around the nail bed.
+   const w=smoothStep(clamp((p[1]+.008)/.019,0,1))*smoothStep(clamp((p[2]+.026)/.052,0,1));
+   const h=V.sub(V.mul(nb,V.dot(nb,d)),V.mul(na,V.dot(na,d)));
+   return V.add(p,V.mul(h,w*Math.min(.125,.00085/(V.len(h)||1))));
+ };
+ const edge=(a,b)=>{
+   const key=Math.min(a.id,b.id)*65536+Math.max(a.id,b.id);
+   if(edges.has(key))return edges.get(key);
+   // The fan that closes the wrist and the flattened underside are
+   // already contact surfaces. Do not add a bow across either one.
+   if(Math.min(a.p[2],b.p[2])<-.012||Math.max(a.p[1],b.p[1])<-.009)return null;
+   if(dist(a.p,b.p)<.0065&&(!curl||dist(a.q,b.q)<.0065))return null;
+   const v={id:crewHandVertices.length/6+edges.size,p:midpoint(a.p,b.p,a.n,b.n),
+     n:V.unit(V.add(a.n,b.n)),uv:[(a.uv[0]+b.uv[0])/2,(a.uv[1]+b.uv[1])/2]};
+   if(curl){v.q=midpoint(a.q,b.q,a.r,b.r);v.r=V.unit(V.add(a.r,b.r))}
+   edges.set(key,v);
+   return v;
+ };
+ const out={p:[],n:[],c:[],e:[],uv:[],skinFaces:[]};
+ if(curl)out.poseShape=[];
+ const emit=(a,b,c)=>{
+   for(const v of [a,b,c]){
+     out.p.push(...v.p);out.n.push(...v.n);out.uv.push(...v.uv);
+     out.c.push(m.c[0],m.c[1],m.c[2]);out.e.push(-15);out.skinFaces.push(v.id);
+     if(curl)out.poseShape.push(...V.sub(v.q,v.p),...V.sub(v.r,v.n));
+   }
+ };
+ for(let i=0;i<ids.length;i+=3){
+   let a=source(i),b=source(i+1),c=source(i+2);
+   let u=edge(a,b),v=edge(b,c),w=edge(c,a);
+   if(!u&&!v&&!w){emit(a,b,c);continue}
+   if(u&&v&&w){emit(a,u,w);emit(u,b,v);emit(w,v,c);emit(u,v,w);continue}
+   // Rotate so AB is split and CA is whole.
+   while(!u||w){[a,b,c]=[b,c,a];[u,v,w]=[v,w,u]}
+   emit(a,u,c);
+   if(v){emit(u,b,v);emit(u,v,c)}else emit(u,b,c);
+ }
+ return Object.assign(m,out);
+}
+
+// Each hand carries its own cutting pattern. Register once in the resting
+// pose at the table. For the cup this is the CLOSED pose, so unfurling a
+// finger carries its own crease with it. The rows keep wood, metal and the
+// other hand out of the samples as the surface turns away from the lamp.
+const boothSkinPatterns={
+ grip:[[-412.411,251.238],[0,1046.341,.031],[-435.625,62.480,-.428],[953.823,28.536,-.195],
+   [[627,521,548],[638,488,554],[646,453,542],[659,414,563],[681,401,559],
+    [701,395,558],[727,394,553],[741,400,550],[753,423,549],[766,455,537]]],
+ arm:[[-649.982,180.148],[-492.111,351.562,-.454],[-1066.248,-245.951,.195],[81.408,-1096.174,-.189],
+   [[643,217,242],[655,204,278],[668,190,334],[688,180,351],[711,170,345],[741,177,342],[749,207,339]]],
+ upper:[[570.576,180.961],[-303.906,-65.192,.447],[-327.197,-974.085,-.074],[-939.895,360.179,-.119],
+   [[600,1363,1383],[610,1343,1396],[631,1310,1390],[647,1286,1377],
+    [670,1272,1353],[691,1262,1336],[715,1257,1328],[726,1258,1320]]],
+ lower:[[446,239.867],[-252.366,63.36,-.434],[0,-997.487,-.029],[967.254,16.531,-.113],
+   [[682,1377,1419],[688,1368,1469],[698,1360,1472],[715,1356,1489],[724,1360,1493]]]
+};
+function fitBoothSkin(m,name){
+ const [origin,x,y,z,rows]=boothSkinPatterns[name],delta=m.poseShape;
+ const eye=V.unit([-x[2],-y[2],-z[2]]);
+ const out=m.panelUV=new Float32Array(m.p.length);
+ m.boothSurface='skin';
+ const ease=n=>smoothStep(clamp(n,0,1));
+ for(let i=0;i<m.p.length;i+=3){
+   if(m.e[i/3]!==-15)continue;
+   const a=m.p[i]+(delta?.[2*i]||0),b=m.p[i+1]+(delta?.[2*i+1]||0),c=m.p[i+2]+(delta?.[2*i+2]||0);
+   const d=1+x[2]*a+y[2]*b+z[2]*c;
+   let u=836+(origin[0]+x[0]*a+y[0]*b+z[0]*c)/d;
+   let v=470.5+(origin[1]+x[1]*a+y[1]*b+z[1]*c)/d;
+   const facing=eye[0]*(m.n[i]+(delta?.[2*i+3]||0))+eye[1]*(m.n[i+1]+(delta?.[2*i+4]||0))+eye[2]*(m.n[i+2]+(delta?.[2*i+5]||0));
+   let weight=ease((facing+.24)/.70);
+   if(name==='grip'){
+     // Wrap each outward knuckle around its own strip of skin. On
+     // the far side of the handle the fingers fold toward the palm.
+     const tip=ease((c-.085)/.025),thumb=ease((-a-.079)/.016);
+     const center=a<-.060?657:a<-.035?690:a<-.011?720:749;
+     u=470+1.06*(u-478);v=622+1.08*(v-618);
+     const strip=center+5*Math.tanh((v-center)/11)+.10*(u-520);
+     v+=tip*((1-thumb)*strip+thumb*633-v);
+     weight*=1-.60*ease((-b-.005)/.019);
+     weight*=1-.54*ease((c-.092)/.028);
+     // Continue the wrist swatch over the heel of the palm so the
+     // joint does not read as two differently coloured skin patches.
+     const heel=1-ease((c+.012)/.055);
+     u+=heel*(clamp(405+780*c,399,445)-u);
+     v+=heel*(clamp(711+.85*(v-722),682,742)-v);
+     weight*=1-.25*heel;
+   }else if(name==='upper'){
+     u-=19;v-=27;
+     // Avoid sampling the gap next to an adjacent finger as each
+     // fingertip curls toward the wood.
+     const tip=ease((c-.083)/.032);
+     const center=a>.015?1258:a>-.011?1279:a>-.032?1301:1323;
+     u+=tip*(center+.22*(721-v)+5*Math.tanh((u-center)/14)-u);
+     v-=tip*6;
+     weight*=1-.39*tip;
+   }else if(name==='lower'){
+     u+=48;v-=17;
+   }else{
+     u=265+1.14*(u-332);v=697+.95*(v-695);
+     // Keep the same stretch of skin on both sides of the bracelet.
+     if(b<=-.222){u=405+780*(-b-.241)+190*a;v=711+.85*(v-722)}
+     else weight*=1-.56*ease((b+.166)/.054);
+   }
+   if(name==='arm'&&b<=-.222){
+     out[i]=clamp(u,399,445)/1672;out[i+1]=clamp(v,682,742)/941;out[i+2]=weight;
+     continue;
+   }
+   const low=rows[0][0],high=rows.at(-1)[0];
+   v=clamp(v,low,high);
+   let k=1;while(v>rows[k][0])k++;
+   const l=rows[k-1],r=rows[k],t=(v-l[0])/(r[0]-l[0]);
+   const left=l[1]+(r[1]-l[1])*t,right=l[2]+(r[2]-l[2])*t;
+   const mid=(left+right)/2,half=(right-left)/2;
+   weight*=.28+.72*ease((half+23-Math.abs(u-mid))/31);
+   const rel=(u-mid)/half;
+   u=mid+half*rel/Math.pow(1+rel**6,1/6);
+   out[i]=u/1672;out[i+1]=v/941;out[i+2]=weight;
+ }
+ return m;
+}
+
 function fitBoothPanel(m,name){
  const [origin,x,y,z,edges]=boothPanels[name];
  const chest=!edges,rook=name.startsWith('rook');
