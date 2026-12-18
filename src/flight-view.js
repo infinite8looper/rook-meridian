@@ -805,7 +805,9 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const custody=arrestJob()&&custodyGuide();
  if(custody){text=custody.title;hint=custody.hint}
  if(st?.kind==='boardDisposal'&&!off)[text,hint]=disposalOrders();
+ const warrant=warrantGuide();
  if(st?.kind==='boardWarrant'&&!off)[text,hint]=warrantOrders();
+ if(warrant?.hint)hint=warrant.hint;
  if(st?.kind==='bounty'&&!off){
   [text,hint]=bountyOrders();
   const s=p.mission.bounty;
@@ -846,6 +848,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (wagerLeg&&text===wagerLeg.title&&wagerLeg)||
   (freight&&text===freight.title&&freight.control)||
   (bidGuide&&text===bidGuide.title&&bidGuide.control)||
+  warrant?.control||
   (custody&&text===custody.title&&custody.control)||
   (trial&&text===trial.title&&trial.control)||
   (p.slot==='register'&&valeHelmControl(dispatch))||

@@ -218,15 +218,67 @@ function damageWarrantDrum(e,damage){
  if(e.dead||p.mission?.warrant?.phase!=='drum')return;
  e.health-=damage;if(e.health<=0){e.dead=true;burst(e.pos,'#ffb26a',18,32);failContract('The original dispatch drum was destroyed.')}
 }
+function warrantGuide(){
+ const st=step();
+ if(st?.kind!=='boardWarrant'&&!st?.warrantReceipt)return;
+ const m=p.mission,s=m.warrant,goal=obj(),local=p.system===m.system,phase=s?.phase||'outbound';
+ if(p.port||!goal||goal.dead||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||
+    flight.gateQueued||flight.berthQueued||heldDockOrder()||flight.autoMode==='formation')return;
+ const distance=dist(flight.pos,goal.pos),range=displayDistance(distance);
+ const tracking=flight.auto===goal.id||flight.localCourse?.destination===goal.id;
+ const offer=(key,label,hint)=>({hint,control:key?{key,label,action:'warranthelm:'+m.step+'/'+phase+'/'+key+'/'+goal.id}:null});
+ const select=label=>offer('KeyN','Select '+label,'Objective (N) · '+DisplayNames.text(goal.name));
+ if(!local||st.warrantReceipt){
+  const name=DisplayNames.text(local?st.targetName:goal.destination||m.system);
+  if(tracking&&(flight.autoMode==='dock'||distance>3200))return offer(null,null,(local?'Approaching ':'Crossing to ')+name+' · '+range);
+  if(contractCourseTarget()===goal&&distance>3200)return offer('course','Plot warrant course','Best path · '+name);
+  if(target()!==goal)return select(local?'port':'crossing');
+  return offer('F3',local?'Dock for delivery':'Take crossing','Dock (F3) · '+name);
+ }
+ if(!s)return;
+ if(phase==='travel'||phase==='lead'&&!inInspectionRange(goal)){
+  if(tracking)return offer(null,null,'Approaching '+DisplayNames.text(goal.name)+' · '+range);
+  if(contractCourseTarget()===goal&&distance>3200)return offer('course','Plot warrant course',DisplayNames.text(goal.name)+' · '+range);
+  if(target()!==goal)return select(phase==='lead'?'source':'sector');
+  return offer('F2','Approach '+(phase==='lead'?'source':'sector'),'Go To (F2) · '+range);
+ }
+ if(phase==='lead'){
+  if(target()!==goal)return select('source');
+  const action=warrantCases[st.variant].action;
+  if(action==='hail')return offer('KeyP','Hail purser','Hail (P) · '+range);
+  return offer('KeyO',action==='relay'?'Read relay':'Scan register','Scan (O) · '+range);
+ }
+ if(phase==='inspect'){
+  if(target()!==goal)return select('next ship');
+  const status=s.scans.length+' cleared · Hold fire';
+  if(inInspectionRange(goal)&&canScanShip(goal))return offer('KeyO','Scan drive',status+' · Scan (O)');
+  return offer(tracking?null:'F2','Approach ship',status+' · Approach within 700 m');
+ }
+ if(phase==='drum'){
+  if(target()!==goal)return select('drum');
+  if(load()>=holdSize())return offer(null,null,'Free one cargo unit for the original drum.');
+  if(inTractorRange(goal))return offer('KeyB','Tractor drum','Tractor selected (Shift+B) · '+range);
+  return offer(tracking?null:'F2','Approach drum','Go To (F2) · '+range);
+ }
+ if((phase==='engage'||phase==='escape')&&target()!==goal&&goal.warrantSlot===s.marked)return select(st.commander);
+}
 function warrantOrders(){
  const st=step(),s=p.mission.warrant,c=warrantCases[st.variant];
  if(!s)return [st.text,'Cross into the search system.'];
  if(s.phase==='lead')return [c.instruction,c.source+' · '+displayDistance(dist(flight.pos,s.sites[0]))];
  if(s.phase==='travel')return ['Intercept the holding flight at '+c.site+'.','Drive '+st.serial+' · Controls → Nav → Plot warrant course'];
- if(s.phase==='inspect')return ['Scan the three drive registrations for '+st.serial+'.',s.scans.length+' cleared · scan within 700 m · hold fire'];
+ if(s.phase==='inspect')return ['Find drive '+st.serial+' in the holding flight.',s.scans.length+' cleared · scan within 700 m · hold fire'];
  if(s.phase==='drum'&&s.tow)return ['Recover the drum from the enemy tractor.','Close within tractor range or break the tow by disabling the hauler.'];
  if(s.phase==='drum')return ['Tractor the recall dispatch drum.','Reserve one cargo unit and return the drum to the issuing port.'];
- if(s.phase==='escape'){const e=world.find(q=>!q.dead&&q.warrantSlot===s.marked);return ['Intercept '+st.commander+' before pickup.',(e?displayDistance(dist(e.pos,warrantActor('pickup')?.pos||s.exit)):'')+' to pickup · disrupt cruise or disable the tender'];}
+ const launcher=U.secondaries[p.secondary],armed=p.missiles>0&&launcher?.kind==='disruptor';
+ if(s.phase==='escape'){
+  const e=world.find(q=>!q.dead&&q.warrantSlot===s.marked);
+  const left=e?displayDistance(dist(e.pos,warrantActor('pickup')?.pos||s.exit))+' to pickup · ':'';
+  const tactic=e?.cruiseDisabled>0?'Drive down '+Math.ceil(e.cruiseDisabled)+' s · fire guns':
+   armed?'Aim at runner · disrupt cruise (Q)':'Chase the runner or disable the tender';
+  return ['Intercept '+st.commander+' before pickup.',left+tactic];
+ }
+ if(armed&&!s.noPickup)return ['Engage '+st.commander+'.','Use guns · save '+launcher.name+' for the getaway.'];
  return ['Engage '+st.commander+'.',s.noPickup?'Extraction tender lost · command ship stranded':'Drive '+st.serial+' confirmed · escorts are secondary'];
 }
 
