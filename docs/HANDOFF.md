@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth frontal views and speech
+
+**People first** · [Hearth 937 on this Mac](http://127.0.0.1:8942/carrier-937/review-hearth.html?start=askkade) → Rook head-on → Match booth detail → Pose at 4.00 s. Try Kade head-on and use Camera angle. For a speaking pose, select the line before choosing head-on. Compare at 4 s → Rook’s lips and teeth → Wipe detail uses the original booth camera. Keep 936 for comparison. Visual review pending, limited to the two pilots on expansion/beams-and-discoveries. Main unchanged.
+
+**faa9f126** · New views follow the actual skull frame. They exposed an asymmetric smile, a lapel through Rook’s cheek and a second eyebrow on Kade. Rebalanced the cheek lift, rounded the opening and upper crowns, carried speech channels through the new triangles, refitted the collar and masked the duplicated feature in both renderers. [Study and measurements](SCENE-DETAIL.md) include a smaller error on the mouth and far eye, and slightly larger differences on the wider smile and collar crops.
+
+**Verification** · 246 selected tests passed. Additional head versus collar sweep covered 81 poses of the seated turn at 20 Hz and 49 samples across four seconds of the reply. Inspected game geometry and software shading in the two-shot, frontal and angled poses including Rook at 2.09 and 2.16 s and Kade at 0.77 s. Both shader variants linked. Verified 937 over HTTP including both new views, game bundle, exact artwork and ten matching audio files. Browser preview host unavailable. No WebGL playback, audio check or visual sign-off claimed.
+
+**Next** · Stay on the people in this scene. Rook’s temple hair stretches, the nostril has a sharp extra fold in the angled light and the cheek and collar texture need work. Check the native texture with the painting blend disabled, then compare the blended head from both sides. Check Kade’s gaze, lower jaw and throat through speech. Recheck the hands and cuffs noted below. Preserve the wider original-game backlog and review requirement.
+
 ## December 18 · Hearth hand and wrist study
 
 **People first** · [Hearth 936 on this Mac](http://127.0.0.1:8942/carrier-936/review-hearth.html?start=askkade) → Compare at 4 s → Rook’s fingers or Kade’s fingers → Wipe detail. For the moving 3D view, choose Crossed hands → Match booth detail → Replay at ¼ speed. Use 934 for the earlier pose. Keep the prototype on expansion/beams-and-discoveries and the review limited to the two Hearth pilots pending Jeremy’s feedback.
