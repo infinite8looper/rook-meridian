@@ -439,11 +439,15 @@ test('recovered contract cargo, orbital hardware and optional artifacts get inte
  })()`));
 });
 
-function openBoardWarrant(run,variant){
+function takeBoardWarrant(run,variant){
  run(`p.rank=8;p.port=world.find(e=>e.kind==='station'&&hasFixedBerth(e)).name;
  const issuer=p.port,origin=p.system;let offer;for(boardSeed=0;!offer&&boardSeed<500;boardSeed++)offer=jobs().find(j=>j.kind==='Assassination'&&j.steps[0].variant===${variant});
  startMission('job',0,offer);finishApproach();arrive(offer.system);const lead=obj(),s=p.mission.warrant;
- const fromLead=dist(flight.pos,lead.pos);focusId=lead.id;
+ const fromLead=dist(flight.pos,lead.pos);focusId=lead.id;`);
+}
+function openBoardWarrant(run,variant){
+ takeBoardWarrant(run,variant);
+ run(`
  function readLead(){if(step().variant===0)hail();else scanTarget()}
  readLead();if(s.phase!=='lead')throw Error('remote witness accepted');flight.pos=V.add(lead.pos,[0,50,0]);readLead();
  const sector=obj();flight.pos=V.add(sector.pos,[0,0,-1950]);updateWarrant(.1);
@@ -451,6 +455,43 @@ function openBoardWarrant(run,variant){
  function scanAt(e){flight.pos=V.add(e.pos,[0,45,0]);focusId=e.id;scanTarget()}
  `);
 }
+test('warrant Orders recheck the source, serial and selection before acting',()=>{
+ for(const variant of [0,1,2]){
+  const run=game();takeBoardWarrant(run,variant);
+  run(`AudioDeck.unlock=()=>{};const warrantButton=()=>warrantGuide()?.control,pressWarrant=()=>doAction(warrantButton().action);
+   const start=flight.pos.slice(),moveNear=e=>flight.pos=V.add(e.pos,[0,45,0])`);
+  assert.equal(run('warrantButton().key'),'course');
+  run('moveNear(lead);const read=warrantButton();flight.pos=start;doAction(read.action)');
+  assert.equal(run('s.phase'),'lead');
+  assert.equal(run('read.key'),variant===0?'KeyP':'KeyO');
+  run('moveNear(lead);pressWarrant()');
+  assert.equal(run('s.phase'),'travel');
+  run(`moveNear(obj());updateWarrant(.1);
+   const marked=world.find(e=>e.warrantSlot===s.marked);
+   const clean=world.find(e=>e.warrantRole==='wing'&&e!==marked);
+   focusId=objectiveId=clean.id;moveNear(clean);const scan=warrantButton();pressWarrant()`);
+  assert.equal(run('s.phase'),'inspect');
+  assert.equal(run('warrantButton().key'),'KeyN');
+  run('pressWarrant();moveNear(obj());doAction(scan.action)');
+  assert.equal(run('s.scans.length'),1);
+  run('pressWarrant();if(s.phase==="inspect"){pressWarrant();moveNear(obj());pressWarrant()}');
+  assert.ok(run("s.phase==='engage'&&target()===marked"));
+  run('p.secondary=U.secondaries.findIndex(e=>e?.kind==="disruptor");p.missiles=2');
+  assert.match(run('warrantOrders()[1]'),/save .* for the getaway/);
+  run('s.engaged=80;updateWarrant(.1)');
+  assert.match(run('warrantOrders()[1]'),/disrupt cruise/);
+  run('disruptNpcCruise(marked)');
+  assert.match(run('warrantOrders()[1]'),/Drive down 5 s/);
+  run('p.missiles=0;marked.cruiseDisabled=0');
+  assert.match(run('warrantOrders()[1]'),/disable the tender/);
+  if(variant===2){
+   run('hurt(marked,10000);moveNear(obj());focusId=obj().id;const collectDrum=warrantButton();p.cargo.Water=holdSize();doAction(collectDrum.action)');
+   assert.ok(run("!s.aboard&&!warrantButton()"));
+   run("delete p.cargo.Water;pressWarrant()");
+   assert.ok(run("s.aboard&&step().warrantReceipt"));
+  }
+ }
+});
 test('new board warrants require local evidence and a positive drive match',()=>{
  for(const variant of [0,1,2]){
   const run=game();openBoardWarrant(run,variant);

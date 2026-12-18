@@ -1021,11 +1021,12 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(nightShiftApproach()?.control?.action===action)keyFlight('F3',{});
   return;
  }
- if(a==='recoveryhelm'||a==='custodyhelm'||a==='trialhelm'){
-  const guide=a==='trialhelm'?trialGuide():a==='custodyhelm'?custodyGuide():recoveryGuide();
+ if(a==='recoveryhelm'||a==='custodyhelm'||a==='trialhelm'||a==='warranthelm'){
+  const guide=a==='warranthelm'?warrantGuide():a==='trialhelm'?trialGuide():a==='custodyhelm'?custodyGuide():recoveryGuide();
   const control=guide?.control;
   if(control?.action!==action)return;
-  if(control.key==='route')plotLocalCourse(obj());
+  if(control.key==='course')consoleCommand('intercept');
+  else if(control.key==='route')plotLocalCourse(obj());
   else keyFlight(control.key,{shiftKey:control.key==='KeyB'});
   return;
  }
