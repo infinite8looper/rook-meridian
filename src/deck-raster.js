@@ -519,6 +519,7 @@ class DeckRaster {
   const grip=!!(mesh.skinFaces&&mesh.poseShape);
   const closure=grip?smoothStep(clamp(((obj.jaw||0)-.55)/.45,0,1)):0;
   this.eyes=obj.eyes;this.fittedEyes=!!mesh.speechShape;
+  this.boothPortrait=camera.boothLight>0?mesh.boothPortrait:0;
   let shape=mesh;
   if(obj.rotation||mesh.poseShape){
    if(!this.joints.has(mesh))this.joints.set(mesh,new DeckJointSkin(mesh));
@@ -731,7 +732,7 @@ class DeckRaster {
          q[6]*=combed?.96:.91;
          q[8]=Math.min(q[8],.29);
        }
-       else if(e[k]===-7.5){q[5]=.86;q[8]=0}
+       else if(e[k]===-7.5){q[5]=.86*c[j]/c[i];q[8]=0}
        else if(e[k]===-7){
         // Limit the bounce to the visible front of the dental arch.
         const reach=smoothStep(clamp((z-.086)/.025,0,1));
@@ -754,7 +755,7 @@ class DeckRaster {
              const t=q[3]-lash;
              const fold=1-smoothStep(clamp(Math.abs(t+.016)/.005,0,1));
              const ridge=1-smoothStep(clamp(Math.abs(t+.007)/.005,0,1));
-             shade*=1+edge*(.29*ridge-.39*fold);
+             shade*=1+edge*(.21*ridge-.33*fold);
            }
            // At oblique angles the pendant cannot light the inside
            // wall of the socket as strongly as the outer lid.
@@ -795,9 +796,19 @@ class DeckRaster {
          }
          // Between the nose and chin the upper lip catches diffuse
          // table light. The lower one stays shaded under the incisors.
-         if(mesh.boothPortrait===1&&q[3]>.819&&q[4]>.70&&q[4]<.90){
+         if(e[k]>-6.5&&q[3]>.819&&q[4]>.70&&q[4]<.90){
            // The inside of the cheeks is sheltered by the dental arch.
            q[5]*=.37;q[8]*=.06;
+         }
+         if(mesh.boothPortrait===2&&z>.08){
+           // Soften the line under the far brow, away from the lamp.
+           const far=smoothStep(clamp((x-.012)/.017,0,1));
+           const brow=1-smoothStep(clamp((Math.abs(q[3]-.422)-.007)/.012,0,1));
+           q[8]*=1-.65*far*brow;
+           const corner=smoothStep(clamp((Math.abs(x)-.015)/.012,0,1))*
+             (1-smoothStep(clamp((Math.abs(q[3]-.614)-.011)/.014,0,1)))*
+             (1-smoothStep(clamp((Math.abs(q[4]-.50)-.036)/.018,0,1)));
+           q[8]*=1-.94*corner;q[6]*=1-.81*corner;
          }
          if(mesh.boothPortrait===1&&z>.088&&Math.abs(q[4]-.50)<.05){
            const t=q[3]-.614;
@@ -1047,6 +1058,21 @@ class DeckRaster {
      const half=(floorU+(x-left)*dfX)*invZ;
      const highlight=(gloss===128?273:gloss===56?105:gloss===40?36:32)*clamp(half,0,1)**gloss;
      pixels[at]+=highlight;pixels[at+1]+=.86*highlight;pixels[at+2]+=.71*highlight;
+    }
+    if(this.boothPortrait===2&&map){
+     const across=Math.abs(v*invZ-.5),along=u*invZ;
+     if(across<.042&&along>.578&&along<.648){
+      const span=1-smoothStep(clamp((across-.015)/.027,0,1));
+      const centre=1-smoothStep(clamp((across-.004)/.020,0,1));
+      const upper=span*smoothStep(clamp((along-.584)/.008,0,1))*(1-smoothStep(clamp((along-.591)/.009,0,1)));
+      const lower=span*smoothStep(clamp((along-.627)/.005,0,1))*(1-smoothStep(clamp((along-.636)/.010,0,1)));
+      const crease=span*(1-smoothStep(clamp((Math.abs(along-.613)-.010)/.009,0,1)));
+      const light=span*(1-smoothStep(clamp((across-.009)/.010,0,1)));
+      const seal=crease*(.39+.35*centre);
+      pixels[at]+=upper*(78-pixels[at])*.32+lower*(10+6*light)+seal*(52-pixels[at]);
+      pixels[at+1]+=upper*(32-pixels[at+1])*.36+lower*(1+6*light)+seal*(13-pixels[at+1]);
+      pixels[at+2]+=upper*(29-pixels[at+2])*.36+lower*(3+8*light)+seal*(10-pixels[at+2]);
+     }
     }
     pixels[at+3]=255;
    }

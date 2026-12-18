@@ -50,12 +50,12 @@ function decode(path){
 }
 
 const {run}=game({startFree:false});
-const draw=run(`(decode,t)=>{
- const width=1672,height=941;
+const draw=run(`(decode,t,role)=>{
+ const counter=role==='counter',portrait=role&&!counter;
+ const width=portrait?512:1672,height=portrait?512:941;
  renderer.canvas={width,height};
- const bar=hearthBarParty('booth',t,'','',0,t),{camera,cast,lamps}=bar;
- camera.workLamps=lamps;
- const f=470.5/Math.tan(camera.fov/2);
+ const bar=portrait?null:hearthBarParty(counter?'counter':'booth',t,'','',0,t);
+ const distance=1.74,f=portrait?width*distance/.437:470.5/Math.tan(bar.camera.fov/2);
  const r=Object.assign(Object.create(DeckRaster.prototype),{width,height,sx:f,sy:f,workLights:true,
    frame:{data:new Uint8ClampedArray(width*height*4)},depth:new Float32Array(width*height),
    joints:new WeakMap(),blocks:new WeakMap(),vertices:Array.from({length:3},()=>new Float64Array(9))});
@@ -69,8 +69,27 @@ const draw=run(`(decode,t)=>{
    }
    return cache.get(path);
  };
+ // The same lens and light positions for all three fittings. Leave
+ // clothing out of these two views so the jaw silhouette is readable.
+ if(portrait){
+   const m=role==='bartender'?Landmarks.deckHead(role):Landmarks.boothHead(role);
+   const output=new Uint8ClampedArray(width*height*8);
+   for(const side of [0,1]){
+     const center=[0,.102,.006];
+     const camera=lookAt(V.add(center,side?[distance,0,0]:[0,0,distance]),center,2*Math.atan(.5*width/f));
+     camera.enclosedWorkroom=true;camera.boothLight=role==='bartender'?0:1;
+     camera.workLamps=[[-.55,.42,.39,.69],[.55,.43,.38,.48],[0,.43,.64,.61]];
+     r.frame.data.fill(0);r.depth.fill(0);
+     r.mesh({obj:{m},pos:[0,0,0],scale:[1,1,1],basis:V.basis(0),mode:24,
+       texture:'art/'+role+'-skin.webp',rotation:[0,0,0,1],jaw:0,eyes:[0,0]},camera);
+     output.set(r.frame.data,width*height*4*side);
+   }
+   return output;
+ }
+ const {camera,cast,lamps}=bar;
+ camera.workLamps=lamps;
  renderer.mesh=(key,build,pos,scale,basis,material,tint,texture)=>{
-   if(!key.startsWith('arrival ')&&!key.startsWith('resting ')&&!key.startsWith('booth '))return;
+   if(!key.startsWith('Marr hand ')&&!key.startsWith('arrival ')&&!key.startsWith('resting ')&&!key.startsWith('booth '))return;
    const m=typeof build==='function'?build():build;
    const mode=material?.mode||material;
    r.mesh({obj:{m},pos,scale:Array.isArray(scale)?scale:[scale,scale,scale],basis,mode,
@@ -78,12 +97,25 @@ const draw=run(`(decode,t)=>{
      performance:material?.performance,eyes:material?.eyes,jawLine:material?.jawLine,cuffPlane:material?.cuffPlane,cuffEdge:material?.cuffEdge},camera);
  };
  r.mesh({obj:{m:Landmarks.hearthBarRoom()},pos:hearthBarOrigin,scale:[1,1,1],basis:[[1,0,0],[0,1,0],[0,0,1]],mode:26,deckLight:hearthBarFurnitureLight(bar)},camera);
- for(const a of cast.filter(a=>a.boothPortrait))arrivalActor(a,t);
+ for(const a of cast.filter(a=>counter?a.role==='bartender':a.boothPortrait))arrivalActor(a,t);
  return r.frame.data;
 }`);
 
 const pixels=draw(decode,4);
-execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size','1672x941','-i','pipe:0','-frames:v','1','-y',output('current-faces.png')],{input:pixels});
+function save(name,input,size='1672x941'){
+ execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',size,'-i','pipe:0','-frames:v','1','-y',output(name)],{input});
+}
+save('current-faces.png',pixels);
+save('counter.png',draw(decode,4,'counter'));
+const cast=[
+ ['rook','Rook','arrival-faces',0],['kade','Kade','hearth-bar-cast',0],
+ ['bartender','Olin Marr','hearth-bar-cast',512]
+];
+for(const [role,,atlas] of cast){
+ const ref='art/'+atlas+'.webp';
+ if(!readFileSync(asset(ref)).equals(readFileSync(output('assets/'+ref))))stale();
+ save(role+'-profile.png',draw(decode,4,role),'512x1024');
+}
 const painting=decode(reference)[0].pixels;
 for(const [name,x,y,w,h] of [
  ['Rook smile',554,356,54,19],['Kade eyes and nose',1158,273,163,139],
@@ -107,14 +139,27 @@ p{color:#bdcad5;max-width:80ch}section{display:grid;grid-template-columns:repeat
 figure{margin:0}figcaption{font-size:clamp(10px,1.2vw,15px);margin:.55em 0}
 figure:nth-child(${panels.length-1}) figcaption{color:#ffd28b}svg{width:100%;display:block;background:#070b0e;outline:1px solid #273745}
 @media(max-width:680px){section{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px}figure{flex:0 0 81vw;scroll-snap-align:start}}
+#profiles section{grid-template-columns:repeat(4,1fr)}
+#profiles section figure:nth-child(odd) figcaption{color:#ffd28b}
+#profiles section figure:nth-child(even) figcaption{color:#a4b8c7}
+#profiles>figure{max-width:430px}
 </style>
 <header><div><small>Rook Meridian &nbsp; / &nbsp; Hearth &nbsp; / &nbsp; 04.00 s</small><h1>Faces at the window</h1></div>
 <a href="review-hearth.html?start=askkade">Open the moving scene ↗</a></header>
 <p>Compare the same crop on each face. Software renders isolate the characters and furniture. Black areas omit the view outside. Use the moving scene to check the full room, blinks and speech.</p>
+<p>Scroll down for front and profile views of Rook, Kade and Olin Marr.</p>
 <main></main>
+<div id="profiles"><h1>Character fittings</h1>
+<p>Neutral poses show the shapes of the cheeks, jaw and hair without the costumes. The reference drawings use different lighting and lenses.</p>
+${cast.map(([role,name,atlas,x])=>`<h2>${name}</h2><section>${[0,512].map(y=>[0,1].map(ref=>{
+ const label=(ref?'Reference':'Model')+(y?' · profile':' · front');
+ return `<figure><figcaption>${label}</figcaption><svg viewBox="${ref?x:0} ${y} 512 410" role="img" aria-label="${name} ${label}"><image width="${ref?1024:512}" height="1024" href="${ref?'assets/art/'+atlas+'.webp':role+'-profile.png'}"/></svg></figure>`;
+}).join('')).join('')}</section>`).join('')}
+<figure><figcaption>Marr · counter lighting</figcaption><svg viewBox="694 208 396 372" role="img" aria-label="Marr at work"><image width="1672" height="941" href="counter.png"/></svg></figure>
+</div>
 <script>
 const panels=${JSON.stringify(panels)};
-for(const [name,rect] of [['Rook','298 104 364 364'],['Kade','1080 104 364 364'],['Rook · gaze and smile','449 240 192 160'],['Kade · gaze and lip seal','1141 267 192 160'],['Kade · ear and collar','1284 274 144 140']]){
+for(const [name,rect] of [['Rook · upper arms','0 310 814 466'],['Kade · torso and harness','942 310 730 466'],['Rook','298 104 364 364'],['Kade','1080 104 364 364'],['Rook · gaze and smile','449 240 192 160'],['Kade · gaze and lip seal','1141 267 192 160'],['Kade · ear and collar','1284 274 144 140']]){
  const title=document.createElement('h2');title.textContent=name;const row=document.createElement('section');
  document.querySelector('main').append(title,row);
  for(const [label,file] of panels){

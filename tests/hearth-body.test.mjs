@@ -137,6 +137,41 @@ test('the pilots’ necks turn without folding the skin back through itself',()=
  for(const v of Object.values(minimum))assert.ok(v>.3&&v<.9,JSON.stringify(minimum));
 });
 
+test('the fitted pilot jacket tapers between a full shoulder and the bent elbow',()=>{
+ const {run}=game({startFree:false});
+ const widths=run(`[-1,1].map(side=>{
+   const m=Landmarks.boothSleeve('sleeve','rook',side);
+   return [-.03,-.16,-.285].map(h=>{
+     let min=Infinity,max=-Infinity;
+     for(let i=0;i<m.p.length;i+=3)if(Math.abs(m.p[i+1]-h)<.006){
+       min=Math.min(min,m.p[i]);max=Math.max(max,m.p[i]);
+     }
+     return max-min;
+   });
+ })`);
+ for(const [cap,arm,elbow] of widths){
+   assert.ok(cap>.182&&elbow>.12,JSON.stringify(widths));
+   assert.ok(arm>elbow&&arm<cap*.84,JSON.stringify(widths));
+ }
+});
+
+test('both speakers lift the upper lip independently of the jaw and release at a seal',()=>{
+ const {run}=game({startFree:false});
+ const lifts=run(`['rook','kade'].map(role=>{
+   const skin=new DeckJointSkin(Landmarks.boothHead(role));
+   const take={seconds:1,phones:[[0,'AA'],[40,'M'],[55,'AE']]};
+   const open=boothArticulation(take,.22,1),shut=boothArticulation(take,.46,1);
+   const sample=pose=>skin.pose([0,0,0,1],1,pose).p;
+   const closed=sample(shut).slice(),base=sample({...open,lipRaise:0}).slice();
+   const p=sample(open);
+   let lift=0;
+   for(let i=1;i<p.length;i+=3)lift=Math.max(lift,p[i]-base[i]);
+   if(sample(shut).some((v,i)=>v!==closed[i]))throw Error(role+' retained vowel pose');
+   return lift;
+ })`);
+ assert.ok(lifts[0]>.004&&lifts[0]<.011&&lifts[1]>.002&&lifts[1]<.006,JSON.stringify(lifts));
+});
+
 const triangleChecks=`
    const bounds=pts=>[0,1,2].flatMap(k=>[Math.min(...pts.map(p=>p[k])),Math.max(...pts.map(p=>p[k]))]);
    // Intersect the three edges of b with the plane of a, then check
@@ -216,7 +251,7 @@ for(const role of ['rook','kade'])test(`${role} upper and lower teeth clear the 
    const role='${role}',rook=role==='rook';
    const skin=new DeckJointSkin(Landmarks.boothHead(role));
    const samples=[0,.338,.688,.83,1].flatMap(jaw=>[0,1].map(smile=>({jaw,smile})));
-   for(const age of rook?[2.09,2.16,2.28,2.45,2.55]:[.4,.47,.64,.8,.93]){
+   for(const age of rook?[2.09,2.16,2.20,2.28,2.45,2.55]:[.4,.47,.64,.8,.93,1.72]){
      const cast=hearthBarParty('booth',4,...hearthMeetings.bar[rook?5:2],age,4).cast;
      samples.push(cast.find(a=>a.role===role).performance);
    }
@@ -246,7 +281,7 @@ for(const role of ['rook','kade'])test(`${role} upper and lower teeth clear the 
    }
    return samples.length;
  })()`);
- assert.equal(poses,15);
+ assert.equal(poses,16);
 });
 
 test('Rook’s booth hair follows the fibre swatch and his skin landmarks stay on the fitted face',()=>{

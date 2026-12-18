@@ -256,7 +256,7 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
  // excursion so the dark iris reaches her scene partner before the head.
  const eyes=actor.eyeLead?[eyeYaw*(fieldworker?1.15:1),eyePitch]:null;
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
- const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker||role==='bartender'?.003:.018)):neck;
+ const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker?.003:.018)):neck;
  const portraitScale=actor.boothPortrait?(role==='rook'?1.076:1.092):fit?.head??(role==='daughter'?1.16:1);
  const eyeTarget=actor.watchBand||actor.partnerGaze;
  const socket=measureEyes||eyeTarget?mountToWorld([0,boothEyeHeight[role],boothEyeDepth[role]],world(headOrigin),worldAxes(head),scale*portraitScale):null;

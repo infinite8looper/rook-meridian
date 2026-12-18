@@ -31,14 +31,27 @@ function fitBoothNormals(m){
 // Lift the corner and cheek together. Form this on the fitted skin, so
 // the two sides of a texture seam follow the same point and normal.
 // The lip opening, teeth and tongue remain on the separate speech rig.
-function boothExpression(m,brow=false){
+function boothExpression(m,channel='smile'){
  const size=hearthHeadFaces.length*3;
  const pose={p:m.p.slice(0,size),n:m.n.slice(0,size)};
  for(let j=0;j<size;j+=3){
    const x=m.p[j],y=m.p[j+1],z=m.p[j+2];
    const ramp=smoothStep(clamp((z-.047)/.046,0,1));
    const oval=(u,v,w,h)=>Math.exp(-(((Math.abs(x)-u)/w)**2+((y-v)/h)**2));
-   if(brow){
+   if(channel==='lipRaise'){
+     // Separate the upper lip from the jaw using the donor hinge weights.
+     // Both UV copies of a seam must receive the same displacement.
+     const above=1-smoothStep(clamp((-m.speechShape[2*j+1]-.003)/.007,0,1));
+     const lip=oval(.008,m.boothPortrait===1?.068:.080,.028,.015);
+     const corner=oval(.029,m.boothPortrait===1?.070:.081,.013,.016);
+     const pull=ramp*above;
+     pose.p[j]+=pull*.0012*corner*Math.sign(x);
+     const raise=m.boothPortrait===1?.0095:.0041;
+     pose.p[j+1]+=pull*(raise*lip+.0015*corner);
+     pose.p[j+2]-=pull*(.22*raise)*lip;
+     continue;
+   }
+   if(channel==='brow'){
      // Raise the inner brow more than the tail. Keep this above the
      // lash line so the speaking actor can still close both eyes.
      const rise=ramp*smoothStep(clamp((y-.155)/.014,0,1))*oval(.028,.174,.028,.023);
@@ -62,7 +75,7 @@ function boothExpression(m,brow=false){
    const bow=oval(.038,.066,.011,.014),arch=oval(.011,.069,.015,.014);
    const relax=oval(.031,.068,.019,.019)*smoothStep(clamp((Math.abs(x)-.007)/.023,0,1));
    pose.p[j]+=ramp*((.0065*corner+.0031*cheek)*clamp(x/.022,-1,1));
-   pose.p[j+1]+=ramp*((.0052+.0022*lead)*corner+.0091*cheek+.0058*lip+.0053*dimple+.0027*bow+.00315*arch-.0023*relax);
+   pose.p[j+1]+=ramp*((.0052+.0022*lead)*corner+.0091*cheek+.0058*lip+.0040*dimple+.0027*bow+.0030*arch-.0023*relax);
    const inside=oval(.018,.065,.019,.018)*smoothStep(clamp(-x/.013,0,1))*smoothStep(clamp((.133-z)/.024,0,1));
    pose.p[j+2]+=ramp*(-.0039*corner+.0042*cheek-.0023*dimple+.0022*inside);
  }
@@ -91,8 +104,8 @@ function splitCrewTriangle(a,b,c,edge,emit){
 // The neutral skin and the open jaw have different curvature. Transfer
 // the change of curvature as part of the jaw shape, including at closure.
 function refineBoothMouth(m){
- const out={p:[],n:[],c:[],uv:[],e:[],speechShape:[],smile:[],brow:[],headFaces:[],mouthFaces:[],faceEdges:[]};
- const fitted=['smile','brow'];
+ const out={p:[],n:[],c:[],uv:[],e:[],speechShape:[],smile:[],brow:[],lipRaise:[],headFaces:[],mouthFaces:[],faceEdges:[]};
+ const fitted=['smile','brow','lipRaise'];
  const shapes=fitted.map(key=>{
    const map=new Map(),rows=m[key];
    for(let i=0;i<rows.length;i+=7)map.set(rows[i]/6,rows.slice(i+1,i+7));
@@ -184,7 +197,9 @@ function boothLashes(m){
      const emit=(t,s)=>{
        const h=t*length,w=width*s*(1-t);
        m.p.push(root[0]+h*sweep+w,root[1]+h*(curl*t-.36),root[2]+h-.00016);
-       m.n.push(0,0,1);m.uv.push(-1,0);m.e.push(-7.5);m.c.push(.108,.061,.049);
+       // A dense root breaks into finer tips as the lashes curl.
+       m.n.push(0,0,1);m.uv.push(-1,0);m.e.push(-7.5);
+       m.c.push(.108+.17*t,.061+.096*t,.049+.064*t);
        stroke.push(m.speechShape.length,delta[0],delta[1]-.66*h,delta[2]-.17*h,0,0,0);
        m.speechShape.push(0,0,0,0,0,0);
      };
@@ -429,15 +444,15 @@ function fitBoothSkin(m,name){
 function boothJawLine(role,jaw){
  const rook=role==='rook';
  const x=rook?.045:.042,y=(rook?.027:.041)-.004*jaw,z=(rook?.057:.063)-.008*jaw;
- return [[-x,y,z],[0,(rook?.010:.025)-.018*jaw,(rook?.102:.095)-.005*jaw],[x,y,z]];
+ return [[-x,y,z],[0,(rook?.01034:.02251)-.018*jaw,(rook?.09671:.09715)-.005*jaw],[x,y,z]];
 }
 
 // Jaw marks in the two coat frames at the four-second reference pose.
 // Store this illumination with the skin UV so only the change in
 // occlusion from a moving jaw is applied to the shaded painting.
 const boothRestJaw={
- rook:[-.05860,1.37517,-.00930,-.06574,1.36723,.06531,-.00912,1.39093,.06315],
- kade:[-.01112,1.41265,.07171,.04384,1.40216,.08553,.06686,1.40741,.02894]
+ rook:[-.05860,1.37517,-.00930,-.06221,1.36664,.06175,-.00912,1.39093,.06315],
+ kade:[-.01112,1.41265,.07171,.04498,1.40032,.08827,.06686,1.40741,.02894]
 };
 
 // Soft occlusion from both sides of the jaw. Depth contributes less
@@ -642,7 +657,7 @@ function fitBoothPanel(m,name){
 // Surface codes -5 and -6 keep the fittings out of the jacket print.
 function boothHarness(m,side,breast,quad,tube){
  const width=.016;
- const centre=h=>(side>0?.095:.110)+(side>0?.013:-.009)*smoothStep(clamp((h-1.285)/.090,0,1));
+ const centre=h=>(side>0?.095:.110)+.009*(1-smoothStep(clamp((h-1.174)/.111,0,1)))+(side>0?.013:-.009)*smoothStep(clamp((h-1.285)/.090,0,1));
  function at(h,u,lift){
    const x=side*(centre(h)+u);
    if(h<=1.335)return breast(x,h,lift+.006*smoothStep(clamp((h-1.23)/.105,0,1)));
@@ -660,7 +675,7 @@ function boothHarness(m,side,breast,quad,tube){
    const crown=.0022*(1-(u/width)**2);
    return at(h,u,.009+crown);
  }
- const edge='#342c26',face='#393535',binding='#211e20';
+ const edge='#473d36',face='#524e4d',binding='#282426';
  const levels=[1.021,1.113,1.185,1.234,1.283,1.335,1.535];
  for(let k=1;k<levels.length;k++){
    const a=levels[k-1],b=levels[k],count=Math.ceil((b-a)/.008);
@@ -904,7 +919,13 @@ function dressBoothModel(mesh,role,part,side=1){
      const baseDepth=hip?98:113+(role==='kade'?25:6)*rib;
      const stock=1/Math.hypot(Math.cos(a)/baseWidth,Math.sin(a)/baseDepth);
      const blend=hip?.60*ramp(-.09,.01,y):.79*ramp(.855,.963,h)*(1-ramp(1.255,1.364,h));
-     return 1+blend*clamp((girth+ease)/stock-1,-.15,.18);
+     // The padded vest spans the space beneath the armholes. Carry
+     // its webbing and hardware on the same surface as the shell.
+     const vest=torso&&role==='kade'?ramp(1.03,1.17,h)*(1-ramp(1.25,1.34,h))
+       *(.12*across+.08*front):0;
+     const jacket=torso&&role==='rook'?ramp(.99,1.102,h)*(1-ramp(1.19,1.30,h))
+       *(.184*across+.043*front):0;
+     return 1+blend*clamp((girth+ease)/stock-1,-.15,.18)+vest+jacket;
    }
    const t=-y/length;
    const weight=ramp(.15,.30,t)*(1-ramp(.76,.92,t));

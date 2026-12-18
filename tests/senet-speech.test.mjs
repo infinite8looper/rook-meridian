@@ -40,7 +40,8 @@ test('Hearth vowels clear the fitted lip seal and return to a full closure',()=>
   const limits=Object.values(hearthBoothPhones).map(take=>{
     let peak=0,last=0;
     for(let i=0;i<=take.seconds*60;i++){
-      const {jaw}=boothArticulation(take,i/60,1);
+      const {jaw,lipRaise}=boothArticulation(take,i/60,1);
+      if(!(lipRaise>=0&&lipRaise<=1))throw Error('lip lift outside fitted shape');
       if(!(jaw>=0&&jaw<=1))throw Error('jaw outside fitted shape');
       // A short glide after an M used to jump by a third of the
       // fitted range in one frame under a sustained envelope.
@@ -53,7 +54,7 @@ test('Hearth vowels clear the fitted lip seal and return to a full closure',()=>
   for(const consonant of ['M','B','P']){
     const take={seconds:1,phones:[[0,'AA'],[40,consonant],[55,'AE']]};
     const pose=boothArticulation(take,.46,1);
-    if(pose.jaw!==0||pose.press<.65)throw Error(consonant+' lost seal');
+    if(pose.jaw!==0||pose.lipRaise!==0||pose.press<.65)throw Error(consonant+' lost seal');
   }
   return {open,limits};
  })()`);

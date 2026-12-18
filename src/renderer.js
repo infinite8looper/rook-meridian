@@ -988,7 +988,7 @@ class SpaceRenderer{
         float crease=surfaceUV.x-roots;
         float ridge=1.-smoothstep(0.,.005,abs(crease+.007));
         float upper=1.-smoothstep(0.,.005,abs(crease+.016));
-        shade*=1.+front*(1.-smoothstep(.010,.020,abs(along)))*(.29*ridge-.39*upper);
+        shade*=1.+front*(1.-smoothstep(.010,.020,abs(along)))*(.21*ridge-.33*upper);
        }
        shade+=cover*lidEdge*vec3(.046,.021,.015);
        float underJaw=1.-smoothstep(.001,.043,loc.y);
@@ -1026,8 +1026,15 @@ class SpaceRenderer{
         tissue*=1.-.21*under;
        }
        shade=mix(shade,tissue,lip*(.58+.25*centre));
+       if(!pilot){
+        float corner=smoothstep(.015,.027,abs(loc.x))*(1.-smoothstep(.011,.025,abs(edgeLip)))*
+          (1.-smoothstep(.036,.054,across));
+        shade*=1.-.35*corner;
+        float farFold=smoothstep(.012,.029,loc.x)*(1.-smoothstep(.007,.019,abs(surfaceUV.x-.422)));
+        shade*=1.-.10*farFold;
+       }
+       if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)shade*=vec3(.37,.30,.30);
        if(pilot){
-        if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)shade*=vec3(.37,.30,.30);
         float sideburn=smoothstep(.053,.097,-loc.x)*smoothstep(.081,.174,loc.y);
         shade*=1.-.43*sideburn;
         float cut=loc.x-.07+(loc.y-.108)*.35;

@@ -93,7 +93,11 @@ function boothArticulation({phones,seconds},time,energy){
  }
  const [jaw,round,spread,press,bite,tongue]=shape;
  const fade=ramp(time/.065)*ramp((seconds-time)/.085),part=fade*(1-closure);
- return {jaw:jaw*(.65+.35*energy)*fade*(1-jawSeal),round:round*part,spread:spread*part,
+ // The upper lip lifts away from the fixed incisors as the jaw drops.
+ // Relax that pull on rounded sounds and release it for a lip closure.
+ const opening=jaw*(.65+.35*energy)*fade*(1-jawSeal);
+ const lipRaise=ramp(opening/.58)*(.83+.17*spread)*(1-.68*round)*(1-.81*bite)*part;
+ return {jaw:opening,lipRaise,round:round*part,spread:spread*part,
    press:Math.max(press,.70*closure)*fade,bite:bite*part,tongue:tongue*part};
 }
 
@@ -142,7 +146,7 @@ class SenetFacePose {
     this.jaw.push(i);affected.add(i);
    }
   }
-  this.fitted=['smile','brow'].filter(name=>mesh[name]).map(name=>[name,mesh[name]]);
+  this.fitted=['smile','brow','lipRaise'].filter(name=>mesh[name]).map(name=>[name,mesh[name]]);
   for(const [,rows] of this.fitted)for(let i=0;i<rows.length;i+=7)affected.add(rows[i]);
   this.lashBlink=mesh.lashBlink;
   if(this.lashBlink)for(let i=0;i<this.lashBlink.length;i+=7)affected.add(this.lashBlink[i]);
