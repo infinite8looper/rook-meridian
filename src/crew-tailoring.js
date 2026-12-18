@@ -68,9 +68,16 @@ function boothExpression(m,brow=false){
    // Carry the lip seam together even when he holds the smile closed.
    const bow=oval(.038,.066,.011,.014),arch=oval(.011,.069,.015,.014);
    const lift=oval(.014,.066,.009,.011)*smoothStep(clamp(-x/.012,0,1));
-   pose.p[j]+=pull*((.0044+.003*near)*corner+.0031*cheek)*clamp(x/.022,-1,1);
-   pose.p[j+1]+=pull*((.0054+.0103*far-.00055*near)*corner+.0091*cheek+.0055*lip+.0053*dimple+.0027*bow+.0013*arch+.0024*lift);
-   pose.p[j+2]+=pull*((.0018-.004*far-.0057*near)*corner+.0042*cheek-.0023*dimple);
+   // Let the near corner relax as the far side curls up. Move both
+   // lip margins together here so consonants can still close the jaw.
+   const relax=oval(.031,.068,.019,.019)*near;
+   const curl=oval(.010,.068,.014,.014)*smoothStep(clamp(-x/.008,0,1));
+   pose.p[j]+=pull*(((.0044+.003*near)*corner+.0031*cheek)*clamp(x/.022,-1,1)-.0026*curl);
+   pose.p[j+1]+=pull*((.0054+.0103*far-.00055*near)*corner+.0091*cheek+.0055*lip+.0053*dimple+.0027*bow+.0025*arch+.0024*lift-.0036*relax+.0026*curl);
+   // The inside of the far lip clears the canine on a broad smile.
+   // Ease the fold before reaching the visible outer vermilion.
+   const inside=oval(.018,.065,.019,.018)*smoothStep(clamp(-x/.013,0,1))*smoothStep(clamp((.133-z)/.024,0,1));
+   pose.p[j+2]+=pull*((.0018-.004*far-.0057*near)*corner+.0042*cheek-.0023*dimple+.0012*curl+.0044*inside);
  }
  fitBoothNormals(pose);
  const changes=[];

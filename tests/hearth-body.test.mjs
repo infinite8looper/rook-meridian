@@ -137,15 +137,8 @@ test('the pilots’ necks turn without folding the skin back through itself',()=
  for(const v of Object.values(minimum))assert.ok(v>.3&&v<.9,JSON.stringify(minimum));
 });
 
-test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
- const {run}=game({startFree:false});
- const counts=run(`(()=>{
-   const collar=new DeckJointSkin(Landmarks.hearthCoat('kade',true).stormCollar);
-   const skin=new DeckJointSkin(Landmarks.boothHead('kade'));
+const triangleChecks=`
    const bounds=pts=>[0,1,2].flatMap(k=>[Math.min(...pts.map(p=>p[k])),Math.max(...pts.map(p=>p[k]))]);
-   // Include the front of the raised collar, its binding and piping.
-   const panels=[],weights=[];
-   // Check the whole upper rim at the ear, including the back of the fold.
    // Intersect the three edges of b with the plane of a, then check
    // barycentric coordinates. Test both directions for a crossing.
    function intersects(a,b){
@@ -159,6 +152,54 @@ test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
       return x>=0&&y>=0&&x+y<=1;
     });
    }
+`;
+
+test('Rook’s upper and lower teeth clear the posed mouth during smiles and speech',()=>{
+ const {run}=game({startFree:false});
+ const poses=run(`(()=>{
+   ${triangleChecks}
+   const skin=new DeckJointSkin(Landmarks.boothHead('rook'));
+   const samples=[0,.338,.688,.83,1].flatMap(jaw=>[0,1].map(smile=>({jaw,smile})));
+   for(const age of [2.09,2.16,2.28,2.45,2.55]){
+     const cast=hearthBarParty('booth',4,...hearthMeetings.bar[5],age,4).cast;
+     samples.push(cast.find(a=>a.role==='rook').performance);
+   }
+   const end=hearthHeadFaces.length;
+   for(const pose of samples){
+     const p=skin.pose([0,0,0,1],1,pose).p;
+     const surface=i=>[0,3,6].map(j=>p.slice(3*i+j,3*i+j+3));
+     const teeth=[];
+     for(let i=0;i<crewMouthFaces.length;i+=3){
+       if(crewMouthVertices[13*crewMouthFaces[i]+12]===2)continue; // tongue
+       const pts=surface(end+i);
+       teeth.push({pts,box:bounds(pts)});
+     }
+     const arch=[0,1,2].flatMap(k=>[Math.min(...teeth.map(t=>t.box[2*k])),Math.max(...teeth.map(t=>t.box[2*k+1]))]);
+     for(let i=0;i<end;i+=3){
+       const tri=surface(i);
+       if([0,1,2].some(k=>tri.every(v=>v[k]<arch[2*k])||tri.every(v=>v[k]>arch[2*k+1])))continue;
+       const box=bounds(tri);
+       for(const part of teeth){
+         if([0,2,4].some(k=>part.box[k]>box[k+1]||part.box[k+1]<box[k]))continue;
+         if(intersects(tri,part.pts)||intersects(part.pts,tri)){
+           throw Error('Tooth crosses head triangle '+i/3+' in '+JSON.stringify(pose));
+         }
+       }
+     }
+   }
+   return samples.length;
+ })()`);
+ assert.equal(poses,15);
+});
+
+test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
+ const {run}=game({startFree:false});
+ const counts=run(`(()=>{
+   const collar=new DeckJointSkin(Landmarks.hearthCoat('kade',true).stormCollar);
+   const skin=new DeckJointSkin(Landmarks.boothHead('kade'));
+   ${triangleChecks}
+   // Check the front, its piping and the entire upper rim at the ear.
+   const panels=[],weights=[];
    let base,checks=0;
    renderer.mesh=(k,b,p,s,a,m)=>{
     if(k.startsWith('arrival uniform'))base={p,s,a};

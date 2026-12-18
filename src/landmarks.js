@@ -7724,10 +7724,21 @@
       const roots=booth&&y>.257+.12*z-.044*Math.abs(x);
       m.e.push(roots?-10:y<=crewLipY&&z>.053?-3:fieldworker?-8:0);
     }
+    if(booth&&pilot){
+      // The base of the mouth follows the mandible during jaw opening.
+      // Fade out below the vermilion and before the external chin.
+      for(let i=0;i<m.p.length;i+=3){
+        const y=m.p[i+1],z=m.p[i+2];
+        if(z<=.055||z>=.112||y<=.010||y>=.062)continue;
+        const floor=smoothStep(clamp((z-.055)/.015,0,1))*smoothStep(clamp((.112-z)/.019,0,1))
+          *smoothStep(clamp((.062-y)/.015,0,1))*smoothStep(clamp((y-.010)/.023,0,1));
+        m.speechShape[i*2+1]-=.006*floor;
+      }
+    }
     if(booth)fitBoothNormals(m);
     if(booth)m.brow=boothExpression(m,true);
     if(booth&&pilot)m.smile=boothExpression(m);
-    const mouthTones=['#bcad9b','#9f8978','#714247'].map(rgb);
+    const mouthTones=[booth&&pilot?'#c79e87':'#bcad9b','#9f8978','#714247'].map(rgb);
     for(const index of crewMouthFaces){
       const v=crewMouthVertices,i=index*13;
       const tissue=v[i+12],crown=fieldworker&&tissue!==2;
@@ -7740,9 +7751,10 @@
       // Shorten the point of the near canine. Blend into the sides
       // of the crown and leave the incisor edges and roots in place.
       const tip=upper?Math.exp(-(((Math.abs(v[i])-201)/22)**2))*smoothStep(clamp((644-v[i+1])/24,0,1)):0;
-      const seat=upper?.0027-.00035*smoothStep(clamp(Math.abs(v[i])/220,0,1))+.00115*tip:0;
+      const seat=upper?.0024-.0015*smoothStep(clamp((v[i]-75)/127,0,1))+.00115*tip:0;
+      const recess=crown?.0015:upper?.001:booth&&pilot&&tissue===1?.004:0;
       m.p.push(v[i]*.0001*width,v[i+1]*.0001+seat+.0105*lift-(crown?(tissue===0?.0013:.0018):0),
-        v[i+2]*.0001*depth+.004*lift-(crown?.0015:booth&&pilot&&tissue!==2?.004:0));
+        v[i+2]*.0001*depth+.004*lift-recess);
       m.n.push(...unit([v[i+3]/width,v[i+4],v[i+5]/depth]));
       m.speechShape.push(v[i+6]*.0001*width,v[i+7]*.0001,v[i+8]*.0001*depth,
         v[i+9]*.001/width,v[i+10]*.001,v[i+11]*.001/depth);
@@ -7751,10 +7763,10 @@
       const front=clamp((v[i+2]-770)/300,0,1);
       // In the three-quarter smile the lower row sits in the shadow of
       // the upper arch. Keep it attached to the moving jaw during speech.
-      const light=tissue===2?.32+.38*front:upper?.45+.60*front:booth&&pilot?.26+.39*front:.43+.53*front;
+      const light=tissue===2?.32+.38*front:upper?.58+.28*front:booth&&pilot?.26+.39*front:.43+.53*front;
       // Occlusion under the lip and between crowns. Use the donor
       // normals so this follows each tooth through both render paths.
-      const shade=upper?(.77+.23*smoothStep(clamp((v[i+5]+50)/940,0,1)))
+      const shade=upper?(.56+.44*smoothStep(clamp((v[i+5]+50)/940,0,1)))
         *(1-.46*smoothStep(clamp((v[i+1]-632)/82,0,1))):1;
       m.c.push(...scale(mouthTones[tissue],light*shade));m.e.push(fieldworker||booth?-7:0);m.uv.push(-1,0);
     }
