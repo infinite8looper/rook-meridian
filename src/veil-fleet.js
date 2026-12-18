@@ -104,19 +104,36 @@ function veilFightOrders(s){
  const r=s.veilFleet;
  if(transit?.hole&&transit.e===kesselPortal())return ['Crossing to Eisenmark.','Hasumi and the scout have turned for home.'];
  if(r.waiting)return ['Crossing queued. Hold for Hasumi.','Wait for the border call · Esc to cancel'];
- if(s.phase==='open')return ['Jump alone to Eisenmark.','N → F3 · Hasumi and the scout have turned for home.'];
+ if(s.phase==='open'){
+  const seconds=Math.max(0,Math.ceil(125-r.windowAge));
+  return ['Jump alone to Eisenmark.',(seconds?'Passage closes in '+seconds+' s':'Final clearance')+' · N → F3'];
+ }
  if(r.recalled)return ['Leave the clearing and fly to the Eisenmark hole.','N → F3 · Hasumi will cover the approach.'];
  if(r.engaged){
-  if(r.recallAge!=null)return ['Screen broken. Stay with Hasumi.','Listen for the order to withdraw.'];
+  const lead=expeditionShip('hasumi'),gap=lead?displayDistance(dist(flight.pos,lead.pos)):'—';
+  if(r.rejoin&&lead){
+   const following=flight.auto===lead.id&&flight.autoMode==='formation';
+   return ['Return to Hasumi · '+gap+' of 6 km',following?'Closing in formation. Resume the attack inside 3 km.':'Break off now. Select Hasumi and join formation · N → F4'];
+  }
+  if(r.recallAge!=null)return ['Screen broken. Stay with Hasumi.','Hasumi '+gap+' · Listen for the order to withdraw.'];
   const cruisers=s.lost.filter(id=>/^line[2-5]$/.test(id)).length;
-  return ['Break the fleet screen.','Stay within 6 km of Hasumi · '+(r.screenLosses||0)+'/8 fighters, '+cruisers+'/4 cruisers or 1 battleship · Pilot log to recall wingmates.'];
+  const e=obj(),tracking=e&&flight.auto===e.id&&flight.autoMode==='track';
+  const action=!e||target()!==e?'N to select':dist(flight.pos,e.pos)<=gun().range?'In range · Aim and fire':tracking?'Closing on target':'F2 to track';
+  return ['Break the screen · Hasumi '+gap+' / 6 km',
+   (r.screenLosses||0)+'/8 fighters, '+cruisers+'/4 cruisers or 1 battleship · '+action+' · Recall via log'];
  }
  return ['Lead the strike wing through Veil-13.','N → F2 to reach the clearing, or form on Hasumi.'];
 }
+function veilScreenTarget(e){return e?.veilPicket==='screen'||e?.veilPicket==='line'}
 function veilFightObjective(s){
  const r=s.veilFleet;
  if(r.recalled||s.phase==='open')return kesselPortal();
- if(r.engaged)return nearest(expeditionHostiles().filter(e=>e.veilPicket==='screen'))||nearest(expeditionHostiles());
+ if(r.engaged){
+  if(r.rejoin)return expeditionShip('hasumi');
+  const lock=target();
+  if(veilScreenTarget(lock))return lock;
+  return nearest(expeditionHostiles().filter(e=>e.veilPicket==='screen'))||nearest(expeditionHostiles());
+ }
  return kesselLocal('Passage through the gas',veilBattle);
 }
 function veilFoeTarget(e,s){
@@ -211,10 +228,22 @@ function updateVeilFleet(s,dt){
   const thresholds=[r.screenLosses===8||lost.includes('line0'),cruisers===4||lost.includes('line1')];
   for(let i=0;i<2;i++)if(thresholds[i]&&!r.reserves[i]){r.reserves[i]=true;buildVeilReserve(i);save()}
   if(!r.recalled){
-   if(lead&&dist(flight.pos,lead.pos)>=6000){veilBattleFailure(s,'separated');return}
+   const gap=lead?dist(flight.pos,lead.pos):0;
+   if(gap>=6000){veilBattleFailure(s,'separated');return}
+   // Leave enough space to turn at cruise. Keep the return marker until
+   // safely back inside cover, even if a fighter dies during the turn.
+   if(!r.rejoin&&gap>=4200){
+    r.rejoin=true;selectExpedition(true);
+    notify('Fighter cover ends at 6 km · Rejoin Hasumi');save();
+   }else if(r.rejoin&&gap<=3000){
+    delete r.rejoin;selectExpedition();save();
+   }else if(!r.rejoin){
+    const locked=target();
+    if(veilScreenTarget(locked))objectiveId=locked.id;
+   }
    if(thresholds.some(Boolean)){
     r.recallAge=(r.recallAge??0)+dt;
-    if(r.recallAge>=6){r.recalled=true;s.phase='withdraw';queueFlightOrders(r,'run');selectExpedition();save()}
+    if(r.recallAge>=6){delete r.rejoin;r.recalled=true;s.phase='withdraw';queueFlightOrders(r,'run');selectExpedition();save()}
    }
   }
  }
