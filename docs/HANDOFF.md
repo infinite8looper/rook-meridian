@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Kade’s crossed hands and gaze
+
+**People first** · [Hearth review 930 on this Mac](http://127.0.0.1:8942/carrier-930/review-hearth.html?start=askkade) → Compare at 4 s → Kade’s hands or Kade’s face → Wipe detail. In game use Crossed hands → Match booth detail → Replay at ¼ speed. Keep this single scene on expansion/beams-and-discoveries for Jeremy’s visual review. Main remains unchanged. See [the scene study](SCENE-DETAIL.md) for the fitting process, including the rejected elbow raise and how to repeat the hand bake.
+
+**a498e50e** · Repositioned Kade’s torso, sleeves, plate and wrists. Both hands now share one contact pose with the lighting bake. At 4 s the opposing palms clear by 1.14 mm. The pads retain volume and the wrist angles stayed under 21° through a seven-second sample at 60 Hz. The upper lids and shadow follow the wristband glance in both renderers. The isolated build passed 238 checks, including the new contact and lid tests. Both scene shader variants linked. Verified the served bundle, painting and ten voice files. Inspected software renders. Browser automation remained unavailable so live WebGL, playback and visual approval are open.
+
+**Next** · Keep working on Rook and Kade before other rooms or props. Check the hard transition from each jaw to the throat, Rook’s teeth, thumb and outside elbow, Kade’s narrow near shoulder plate and both cuffs. Her fingertips still project about 9–13 pixels low in the 1672 × 941 view. Watch the full lean and speech at normal speed and from the detail camera. Keep 928 as the previous comparison.
+
 ## December 18 · Hearth speaking close-up
 
 **Current review** · [Hearth 928 on this Mac](http://127.0.0.1:8942/carrier-928/review-hearth.html?start=askkade) includes the 927 fitting below. Choose Compare at 4 s → Rook’s jacket or Rook’s smile. From the game choose Performance → Rook’s “Somebody was holding a dressing”. Play voice uses the recording. Pose and Replay at ¼ speed are silent.
