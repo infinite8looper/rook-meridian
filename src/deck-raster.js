@@ -202,7 +202,7 @@ function boothEyePixel(pixels,at,role,x,y,eyes){
  const pilot=role===1;
  const orbit=y-(pilot?boothEyeHeight.rook:boothEyeHeight.kade);
  const dx=x-Math.sign(x)*(pilot?.044:.040);
- const u=(dx-.009*(eyes?.[0]||0))/.0078;
+ const u=(dx-(pilot?.012:.009)*(eyes?.[0]||0))/.0078;
  const pitch=eyes?.[1]||0,drop=pilot?0:Math.max(0,-pitch);
  const v=(orbit-.008*pitch+.005*drop)/.0078;
  const ease=t=>smoothStep(clamp(t,0,1)),r=Math.hypot(u,v);

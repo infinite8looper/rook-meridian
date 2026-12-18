@@ -1265,6 +1265,12 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    actor.performance={jaw:actor.jaw,...mouth,smile:smile*expression*(1-(mouth?.press||0)),
      brow:reaction?.brow||0,blink:(pilot?.73:.69)*Math.max(blink(pilot?1.78:2.55),blink(pilot?6.83:8.71))};
  }
+ // As Rook sits, follow her actual face through the lean and the
+ // glance at his band. Measure the head pose without submitting a mesh.
+ if(atBooth&&sit>0){
+   const listener=cast.find(a=>a.role==='kade');
+   cast.find(a=>a.role==='rook').partnerGaze={at:arrivalActor(listener,clock,{measureEyes:true}),weight:sit};
+ }
  let camera;
  if(atDoor)camera=lookAt([-13.71,1.85,8.88],[-17.89,1.44,15.13],1.02);
  else if(atCounter){

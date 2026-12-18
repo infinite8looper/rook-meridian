@@ -46,6 +46,14 @@ function boothExpression(m,brow=false){
      pose.p[j+2]+=.0011*rise;
      continue;
    }
+   // The cheek lifts the lower lid with the smile. Keep the eyeball
+   // fixed and taper out across both corners before reaching the nose.
+   const uv=2*j/3;
+   if(boothEyeUV(m.uv,uv))continue;
+   const lid=oval(.042,boothEyeHeight.rook-.006,.019,.009);
+   const liftLid=lid*smoothStep(clamp((boothEyeHeight.rook+.003-y)/.008,0,1));
+   pose.p[j+1]+=.0026*ramp*liftLid;
+   pose.p[j+2]+=.0007*ramp*liftLid;
    const corner=oval(.036,.071,.022,.027),cheek=oval(.056,.104,.027,.023);
    // The camera looks across his right cheek. Pull the far corner
    // higher and keep the near cheek lift above the lip. A symmetric

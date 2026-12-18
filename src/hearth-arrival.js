@@ -185,7 +185,7 @@ function boothElbow(body,shoulder,axis,pole,projection,upperLength){
  }
  return tryRoll(hi*sign).elbow;
 }
-function arrivalActor(actor,t){
+function arrivalActor(actor,t,{measureEyes=false}={}){
  const {role,pos,yaw,along=0,distance=1,phase=0,look}=actor,fit=arrivalBuilds[role];
  const scale=(actor.scale??1)*(fit?.stature??1),chest=(fit?.chest??1)*(actor.coatWidth??1);
  const r=renderer,root=V.basis(yaw),world=local=>mountToWorld(local,pos,root,scale);
@@ -258,6 +258,9 @@ function arrivalActor(actor,t){
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
  const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker||role==='bartender'?.003:.018)):neck;
  const portraitScale=actor.boothPortrait?(role==='rook'?1.076:1.092):fit?.head??(role==='daughter'?1.16:1);
+ const eyeTarget=actor.watchBand||actor.partnerGaze;
+ const socket=measureEyes||eyeTarget?mountToWorld([0,boothEyeHeight[role],.096],world(headOrigin),worldAxes(head),scale*portraitScale):null;
+ if(measureEyes)return socket;
  // The throat is tucked into the shirt. Carry the articulated chin
  // and both jaw corners into that frame before drawing either mesh.
  const shirtSize=fit?[chest,shirtStretch,fit.depth]:null;
@@ -272,17 +275,16 @@ function arrivalActor(actor,t){
  }
  r.mesh('arrival uniform '+role+(wearer?' bar':''),()=>tailored?Landmarks.hearthCoat(role,!!wearer):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(shirtOrigin),fit?V.mul(shirtSize,scale):scale,worldAxes(body),shirt,color,clothes);
  let faceMotion=actor.performance;
- if(actor.watchBand&&eyes){
+ if(eyeTarget&&eyes){
    // Resolve the gaze in the rolled skull frame. Merely subtracting
    // pitch angles leaves her looking above the wrist on a tilted head.
-   const axes=worldAxes(head),centre=mountToWorld([0,boothEyeHeight[role],.096],world(headOrigin),axes,scale*portraitScale);
-   const ray=V.unit(V.sub(actor.watchBand.at,centre));
-   const [x,y,z]=axes.map(axis=>V.dot(axis,ray)),w=actor.watchBand.weight;
+   const ray=V.unit(V.sub(eyeTarget.at,socket));
+   const [x,y,z]=worldAxes(head).map(axis=>V.dot(axis,ray)),w=eyeTarget.weight;
    eyes[0]+=w*(clamp(Math.atan2(x,z),-.42,.42)-eyes[0]);
    eyes[1]+=w*(clamp(Math.asin(clamp(y,-1,1)),-.31,.20)-eyes[1]);
    // Follow the eye after resolving pitch in skull space. Preserve
    // the existing blink peak and leave the cast's timed cues intact.
-   if(faceMotion&&eyes[1]<0){
+   if(actor.watchBand&&faceMotion&&eyes[1]<0){
      const follow=.72*w*-eyes[1];
      faceMotion={...faceMotion,blink:faceMotion.blink+(.69-faceMotion.blink)*follow};
    }

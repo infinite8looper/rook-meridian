@@ -885,7 +885,7 @@ class SpaceRenderer{
        // that opening, retaining the gaze offset through a head turn.
        vec2 center=vec2(sign(loc.x)*(pilot?.044:.040),eyeY);
        float drop=pilot?0.:max(0.,-pupilShift.y);
-       vec2 pupil=(loc.xy-center-pupilShift*vec2(.009,.008)+vec2(0.,.005*drop))/.0078;
+       vec2 pupil=(loc.xy-center-pupilShift*vec2(pilot?.012:.009,.008)+vec2(0.,.005*drop))/.0078;
        float r=length(pupil);
        float lid=smoothstep(-.002,.004,.004-orbit-.012*drop);
        float a=atan(pupil.y,pupil.x+.00001);

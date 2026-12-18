@@ -49,6 +49,26 @@ test('Kade follows the moving admission band in head space as Rook presents it',
  }
 });
 
+test('Rook tracks Kade’s eyes in the tilted head frame as they lean and speak',()=>{
+ const run=observe();
+ const samples=run(`[1.6,2,2.52,4,8,12.4].map((t,i)=>{
+   const take=i%2?hearthMeetings.bar[2]:['',''];
+   const heads=[];
+   renderer.mesh=(key,b,p,s,a,m)=>{
+     if(!key.startsWith('arrival head ')||!key.endsWith(' booth'))return;
+     const height=key.includes('rook')?boothEyeHeight.rook:boothEyeHeight.kade;
+     heads.push({a,eyes:m.eyes,at:mountToWorld([0,height,.096],p,a,s)});
+   };
+   const party=hearthBarParty('booth',t,...take,1.4,t+7);
+   if(heads.length)throw Error('measuring a look target should not draw the actor');
+   for(const actor of party.cast.filter(a=>a.boothPortrait))arrivalActor(actor,party.age);
+   const [rook,kade]=heads,ray=V.unit(V.sub(kade.at,rook.at));
+   const [x,y,z]=rook.a.map(axis=>V.dot(axis,ray));
+   return [rook.eyes[0]-clamp(Math.atan2(x,z),-.42,.42),rook.eyes[1]-Math.asin(y)];
+ })`);
+ for(const [yaw,pitch] of samples)assert.ok(Math.hypot(yaw,pitch)<.001,JSON.stringify({yaw,pitch}));
+});
+
 test('Kade’s lids follow the band without changing her blink cues',()=>{
  const run=observe();
  const samples=run(`[2.14,2.55,4].map(t=>{
