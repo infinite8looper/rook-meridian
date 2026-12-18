@@ -120,6 +120,29 @@ function boothPalmHeel(p,n,closed){
  for(let i=0;i<3;i++)n[i]=normal[i];
 }
 
+// The grip closes about the local X axis. Interpolating straight through
+// the palm collapsed the middle fingertip at half curl. Bow the path
+// out between the two fitted poses, less along the index by the strap.
+// Keep the same weights in the scene vertex shader.
+function gripArc(x,z){
+ return (.17+.09*smoothStep(clamp((x+.022)/.022,0,1)))*smoothStep(clamp((z-.095)/.072,0,1));
+}
+
+// The counter hand is flattened against the bar. During the reach
+// use the rounded, opposed thumb from the fitted grip and swing it
+// out about its base. Blend only through the web into the open palm.
+function reachThumb({p,n,q,r}){
+ // Stop short of the index finger as it curls behind the strap.
+ const w=smoothStep(clamp((-p[0]-.027)/.022,0,1))*smoothStep(clamp((-p[1]-.002)/.017,0,1))
+   *(1-smoothStep(clamp((p[2]-.103)/.012,0,1)));
+ if(!w)return;
+ const c=Math.cos(.16),s=Math.sin(.16);
+ const swing=([x,y,z])=>[c*x-s*z,y,s*x+c*z];
+ const dest=V.add([-.050,-.024,.051],swing(V.sub(q,[-.076,-.034,.050])));
+ const normal=V.unit(V.mix(n,swing(r),w));
+ for(let i=0;i<3;i++){p[i]+=w*(dest[i]-p[i]);n[i]=normal[i]}
+}
+
 // Split long edges before binding the paint. A shared curved midpoint
 // keeps the two adjoining triangles watertight. Preserve every original
 // point, especially the pads touching the strap, oak and opposing palm.
@@ -135,6 +158,7 @@ function refineBoothHand(m,mirror){
      if(curl){
        v.q=p.map((x,k)=>x+m.poseShape[6*corner+k]);
        v.r=n.map((x,k)=>x+m.poseShape[6*corner+3+k]);
+       reachThumb(v);
        boothPalmHeel(v.p,v.n,false);
        boothPalmHeel(v.q,v.r,true);
      }

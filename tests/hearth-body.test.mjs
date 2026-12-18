@@ -171,6 +171,37 @@ test('the five digit chains stay within the working curl through the mug grip',(
  }
 });
 
+test('the fitted grip preserves all five fingertip lengths through half bend',()=>{
+ const {run}=game({startFree:false});
+ const report=run(`(()=>{
+ const m=Landmarks.boothCupHand(),index=new Map(m.skinFaces.map((id,i)=>[id,i]));
+ const skin=new DeckJointSkin(m),groups=${JSON.stringify(fingerSamples)};
+ const metrics=groups.map(()=>({angles:[0,0,0],min:Infinity,max:0}));
+ for(let step=0;step<=61;step++){
+   const weight=step===61?0:step/60;
+   const {p}=skin.pose([0,0,0,1],weight);
+   if(step===61&&p.some((x,i)=>Math.abs(x-m.p[i])>1e-6))throw Error('Grip did not reopen');
+   groups.forEach((finger,i)=>{
+     const nodes=finger.map(ids=>[0,1,2].map(k=>ids.reduce((s,id)=>s+p[3*index.get(id)+k],0)/ids.length));
+     const axis=nodes.map((p,i)=>V.unit(V.sub(p,nodes[i-1]||[0,0,0])));
+     const sample=metrics[i],length=dist(nodes[3],nodes[2]);
+     sample.min=Math.min(sample.min,length);
+     sample.max=Math.max(sample.max,length);
+     for(let j=0;j<3;j++)sample.angles[j]=Math.max(sample.angles[j],Math.acos(clamp(V.dot(axis[j],axis[j+1]),-1,1))*180/Math.PI);
+   });
+ }
+ return metrics;
+ })()`);
+ for(const [i,{angles,min,max}] of report.entries()){
+   const limits=i===0?[50,55,75]:[90,100,80];
+   for(let j=0;j<3;j++)assert.ok(angles[j]<=limits[j],i+' '+JSON.stringify(angles));
+   // The final two clusters follow the distal segment. A straight
+   // interpolation pinched the middle one from 24 to 11 mm.
+   const minimum=[.030,.020,.020,.020,.016][i];
+   assert.ok(min>minimum&&max-min<(i===0?.001:.004),JSON.stringify({i,min,max}));
+ }
+});
+
 test('Kade’s fingertips settle individually as both arms slide across the table',()=>{
  const {run}=game({startFree:false});
  const frames=run(`(()=>{

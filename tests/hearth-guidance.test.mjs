@@ -485,8 +485,13 @@ test('pressure panes fit the clear bays, face into the bar and use their own dep
 // Non-adjacent faces must not pass through one another as fingers curl.
 // Sweep along the palm width, then test both sets of edges against the
 // other triangle. Shared vertices are part of the donor topology.
-function checkFingerClearance({open,closed,faces,secondHand},weight){
+function checkFingerClearance({open,closed,faces,secondHand,curved},weight){
  const vertices=secondHand?open:open.map((x,i)=>x+(closed[i]-x)*weight);
+ if(curved)for(let i=0;i<open.length;i+=6){
+   const f=4*weight*(1-weight)*open[i+3];
+   vertices[i+1]+=f*(closed[i+2]-open[i+2]);
+   vertices[i+2]-=f*(closed[i+1]-open[i+1]);
+ }
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -550,11 +555,11 @@ function boothSkinGeometry(run,build){
    for(const [i,id] of faces.entries()){
      if(open[id])continue;
      const p=m.p.slice(i*3,i*3+3);
-     open[id]=[...p,0,0,0];
+     open[id]=[...p,m.poseShape?gripArc(p[0],p[2]):0,0,0];
      closed[id]=[...p.map((x,k)=>x+(m.poseShape?.[6*i+k]||0)),0,0,0];
    }
    if(open.flat().length!==open.length*6)throw Error('hole in vertex indices');
-   return {open:open.flat(),closed:closed.flat(),faces};
+   return {open:open.flat(),closed:closed.flat(),faces,curved:!!m.poseShape};
  })())`));
 }
 
@@ -644,11 +649,12 @@ test('Rook keeps the free fingertips outside the other palm as the grip closes',
      if(key!=='booth cup grip'&&key!=='resting hand oak -1')return;
      const m=build(),bend=material.poseWeight||0;
      const hand=[];
+     const surface=m.poseShape?new DeckJointSkin(m).pose([0,0,0,1],bend):m;
      const topology=m.skinFaces||crewHandFaces;
      for(let i=0;i<topology.length;i++){
        const id=topology[i];
        if(hand[id])continue;
-       const local=m.p.slice(3*i,3*i+3).map((v,j)=>v+(bend?bend*m.poseShape[6*i+j]:0));
+       const local=surface.p.slice(3*i,3*i+3);
        hand[id]=[...mountToWorld(local,pos,basis,scale),0,0,0];
      }
      points.push(...hand.flat());
@@ -679,6 +685,8 @@ test('Rook reaches around the rolled handle, with the thumb above it and finger 
     const cpu=skin.pose([0,0,0,1],bent);
     for(const i of indices){
      const q=mesh.p.slice(i*3,i*3+3).map((v,j)=>v+bent*mesh.poseShape[i*6+j]);
+     const f=4*bent*(1-bent)*gripArc(mesh.p[3*i],mesh.p[3*i+2]);
+     q[1]+=f*mesh.poseShape[i*6+2];q[2]-=f*mesh.poseShape[i*6+1];
      if(q.some((v,j)=>Math.abs(v-cpu.p[i*3+j])>1e-6))throw Error('Software grip differs at frame '+frame);
      const [a,y,b]=mountToWorld(q,pos,basis,scale);
      if(a< -13.88&&Math.abs(b-20.30)<.875)edge=Math.min(edge,y-.78);

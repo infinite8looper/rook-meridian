@@ -8,6 +8,7 @@ class DeckJointSkin {
   if(mesh.poseShape){
    this.bands=[];
    this.speech=Array.from({length:mesh.p.length/3},(_,i)=>i*3);
+   if(mesh.boothSurface==='skin')this.arc=Float32Array.from(this.speech,i=>gripArc(mesh.p[i],mesh.p[i+2]));
    return;
   }
   const bands=new Map();
@@ -89,6 +90,11 @@ class DeckJointSkin {
    for(const i of this.speech){
     const a=i*2;
     for(let k=0;k<3;k++){this.p[i+k]+=jaw*d[a+k];this.n[i+k]+=jaw*d[a+3+k]}
+    if(this.arc){
+     const bow=4*jaw*(1-jaw)*this.arc[i/3];
+     this.p[i+1]+=bow*d[a+2];this.p[i+2]-=bow*d[a+1];
+     this.n[i+1]+=bow*d[a+5];this.n[i+2]-=bow*d[a+4];
+    }
     const length=Math.hypot(this.n[i],this.n[i+1],this.n[i+2])||1;
     for(let k=0;k<3;k++)this.n[i+k]/=length;
    }

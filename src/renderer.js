@@ -420,7 +420,15 @@ class SpaceRenderer{
     }
    }
    if(jawOpen>0.&&fittedSpeech>.5){
-    point+=jawOpen*aSpeech;n=normalize(n+jawOpen*aSpeechN);
+    point+=jawOpen*aSpeech;n+=jawOpen*aSpeechN;
+    if(portraitFit>5.5){
+     // gripArc in crew-tailoring.js
+     float arc=mix(.17,.26,smoothstep(-.022,0.,aP.x))*smoothstep(.095,.167,aP.z);
+     float bow=4.*jawOpen*(1.-jawOpen)*arc;
+     point.yz+=bow*vec2(aSpeech.z,-aSpeech.y);
+     n.yz+=bow*vec2(aSpeechN.z,-aSpeechN.y);
+    }
+    n=normalize(n);
    }else if(jawOpen>0.&&aP.y<${crewLipY+.001}&&(abs(aP.y-${crewLipY})>.001||aE== -3.)){
     float weight=smoothstep(.053,.095,aP.z)*(1.-smoothstep(.018,.050,abs(aP.x)))*smoothstep(-.012,.05,aP.y);
     point.yz-=vec2(.012,.003)*jawOpen*weight;
