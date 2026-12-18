@@ -41,7 +41,7 @@ export function reviewServer(site,directory){
    const send=(code,data)=>res.writeHead(code,{'Content-Type':'application/json'}).end(JSON.stringify(data));
    if(req.headers.host!==host||req.headers.origin&&req.headers.origin!=='http://'+host)return send(403,'Local only');
    try{
-     const path=new URL(req.url,'http://'+host).pathname.slice(1);
+     const url=new URL(req.url,'http://'+host),path=url.pathname.slice(1);
      if(path==='notes'){
        if(req.method==='GET')return send(200,read());
        if(req.method!=='PUT'||req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403,'Use the local editor');
@@ -55,8 +55,15 @@ export function reviewServer(site,directory){
        if(!Array.isArray(notes)||!notes.every(valid)||new Set(notes.map(n=>n.id)).size!==notes.length)return send(400,'Invalid note');
        const current=read();
        if(study!==id||revision!==current.revision)return send(409,'Refresh this review');
-       const next={study:id,revision:revision+1,ids,updated:new Date().toISOString(),
-         notes:notes.map(n=>frame(n)?{...n,render:frame(n)}:n)};
+       // Never infer a render from the current server for a pin from another
+       // tab. Older notes can survive unchanged in their original study.
+       const previous=new Map(current.notes.map(n=>[n.id,n]));
+       for(const n of notes){
+         const prior=previous.get(n.id);
+         if(prior&&(prior.role!==n.role||prior.crop!==n.crop||prior.angle!==n.angle))return send(409,'The pin belongs to a different image');
+         if(frame(n)&&!n.render&&(!prior||prior.render))return send(409,'Reload the review before adding pins');
+       }
+       const next={study:id,revision:revision+1,ids,updated:new Date().toISOString(),notes};
        writeFileSync(filename+'.tmp',JSON.stringify(next,null,2)+'\n',{mode:0o600});
        renameSync(filename+'.tmp',filename);
        return send(200,next);
@@ -68,6 +75,8 @@ export function reviewServer(site,directory){
      if(path==='neutral.json')return res.writeHead(200,{'Content-Type':'application/json'}).end(manifest);
      if(!files.has(path)||!existsSync(join(site,path)))return send(404,'No such image');
      // Serve the same bytes we checked, even if a generator replaces the file.
+     const requested=url.searchParams.get('render');
+     if(requested!==null&&requested!==hashes[path])return send(409,'This tab is for a different image.');
      if(hashes[path]){
        const bytes=readFileSync(join(site,path));
        if(digest(bytes)!==hashes[path])return send(409,'This image has changed. Open its new review.');

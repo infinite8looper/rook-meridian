@@ -62,17 +62,21 @@ test('a material change with identical geometry and camera starts an empty revie
    server.listen(0,'127.0.0.1');
    await once(server,'listening');
    const origin='http://127.0.0.1:'+server.address().port;
-   return {get:()=>fetch(origin+'/'+image),read:async()=>await (await fetch(origin+'/notes')).json(),
+   return {get:(query='')=>fetch(origin+'/'+image+query),read:async()=>await (await fetch(origin+'/notes')).json(),
      put:data=>fetch(origin+'/notes',{method:'PUT',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify(data)})};
  };
  const first=await generate('old lighting');
  const entry={id:'note-1',role:'rook',fit:'same-fit',angle:'front',crop:'face',x:.5,y:.2,part:'hair',kind:'change',text:'Check the highlights'};
- assert.equal((await first.put({...await first.read(),notes:[entry]})).status,200);
+ const original={...entry,render:digest('old lighting')};
+ assert.equal((await first.put({...await first.read(),notes:[entry]})).status,409);
+ assert.equal((await first.put({...await first.read(),notes:[original]})).status,200);
  const saved=await first.read();
  assert.equal(saved.notes[0].render,digest('old lighting'));
  const next=await generate('new lighting');
  assert.equal((await first.get()).status,409);
  assert.equal(await (await next.get()).text(),'new lighting');
+ assert.equal((await next.get('?render='+original.render)).status,409);
+ assert.equal((await next.get('?render='+digest('new lighting'))).status,200);
  const empty=await next.read();
  assert.notEqual(empty.study,saved.study);
  assert.deepEqual(empty.notes,[]);

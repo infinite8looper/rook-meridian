@@ -129,6 +129,7 @@ const study='${digest(manifest).slice(0,16)}',hashes=${JSON.stringify(hashes)};
 const labels={keep:'Keep',change:'Change',question:'Unsure'};
 const describe=n=>cast[n.role]+' · '+sizes[n.crop]+' · '+angles[n.angle];
 const fileFor=n=>'still-'+n.role+'-'+n.angle+'-'+n.crop+'.png';
+const imageURL=file=>hashes[file]?file+'?render='+hashes[file]:file;
 let review=null,draft=null,zoom=1;
 
 async function init(){
@@ -167,7 +168,7 @@ function refresh(){
 function pins(){
  for(const frame of document.querySelectorAll('.surface')){
    frame.querySelectorAll('.pin').forEach(b=>b.remove());
-   if(!review)continue;
+   if(!review||!frame.querySelector('img').naturalWidth)continue;
    review.notes.forEach((n,i)=>{
      if(frame.dataset.file!==fileFor(n))return;
      const pin=document.createElement('button');
@@ -182,7 +183,7 @@ function pins(){
 }
 function magnify(){
  const frame=el('detail'),[w,h]=framing[draft.crop];
- frame.style.backgroundImage='url("'+fileFor(draft)+'")';
+ frame.style.backgroundImage='url("'+imageURL(fileFor(draft))+'")';
  frame.style.backgroundSize=w*zoom+'px '+h*zoom+'px';
  frame.style.backgroundPosition='calc(50% + '+((.5-draft.x)*w*zoom)+'px) calc(50% + '+((.5-draft.y)*h*zoom)+'px)';
 }
@@ -208,7 +209,7 @@ el('detail').onclick=e=>{
 };
 el('zoom').onclick=()=>{zoom=zoom===1?2:1;magnify()};
 async function save(remove){
- const n={...draft,render:hashes[fileFor(draft)],id:draft.id||crypto.randomUUID(),kind:el('editor').elements.kind.value,
+ const n={...draft,render:draft.id?draft.render:hashes[fileFor(draft)],id:draft.id||crypto.randomUUID(),kind:el('editor').elements.kind.value,
    part:el('part').value.trim(),text:el('comment').value.trim()};
  if(!remove&&!n.text){el('warning').textContent='Write a note first.';return}
  const notes=review.notes.slice(),i=notes.findIndex(x=>x.id===n.id);
@@ -263,10 +264,19 @@ function show(){
  const panels=reference?[[reference,'sheet']]:single?set[angle].map(a=>[role,a]):Object.keys(cast).map(p=>[p,angle]);
  document.getElementById('rack').innerHTML=panels.map(([p,a])=>{
    const file='still-'+p+'-'+a+'-'+size+'.png',label=cast[p]+' · '+(reference?sizes[size]:angles[a]);
-   return '<figure><figcaption><b>'+label+'</b><a target="_blank" rel="noopener" href="'+file+'">'+ids[p].slice(0,10)+' ↗</a></figcaption><div class="stage '+size+'"><div class="surface" data-file="'+file+'"><img tabindex="0" role="button" data-role="'+p+'" data-angle="'+a+'" src="'+file+'" draggable="false" alt="Add a note · '+label+' · '+sizes[size]+'"></div></div></figure>';
+   const src=imageURL(file);
+   return '<figure><figcaption><b>'+label+'</b><a target="_blank" rel="noopener" href="'+src+'">'+(hashes[file]||ids[p]).slice(0,10)+' ↗</a></figcaption><div class="stage '+size+'"><div class="surface" data-file="'+file+'"><img tabindex="0" role="button" data-role="'+p+'" data-angle="'+a+'" src="'+src+'" draggable="false" alt="Add a note · '+label+' · '+sizes[size]+'"></div></div></figure>';
  }).join('');
  for(const image of document.querySelectorAll('.surface img')){
-   const add=(x,y)=>edit({role:image.dataset.role,angle:image.dataset.angle,crop:size,fit:ids[image.dataset.role],x,y});
+   const add=(x,y)=>{
+     if(!image.complete||!image.naturalWidth)return;
+     edit({role:image.dataset.role,angle:image.dataset.angle,crop:size,fit:ids[image.dataset.role],x,y});
+   };
+   image.onload=pins;
+   image.onerror=()=>{
+     image.alt='Image unavailable. Reopen the original review.';
+     image.parentElement.querySelectorAll('.pin').forEach(b=>b.remove());
+   };
    image.onclick=e=>{
      const box=image.getBoundingClientRect();
      add((e.clientX-box.left)/box.width,(e.clientY-box.top)/box.height);
