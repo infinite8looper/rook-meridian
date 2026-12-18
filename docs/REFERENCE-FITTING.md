@@ -216,3 +216,26 @@ Use `--tailor-fit` in place of `--refine-fit` in the capture command above. Keep
 The old pocket followed the same angular columns from the waistband to the thigh, which distorted the opening as two legs merged into the seat. The new panels follow a measured cut. Cast each sample onto the final garment, then form the edge, return and seams in 3D. Ease the cloth over the seat and trim the diagonal thigh and calf contours. Check the two sides individually because the leg folds differ.
 
 Both rear obliques improved from 93.71% and 93.23% to 93.79% and 93.31%. The left-facing body profile gained 0.008 percentage points. The five other standing outlines lost less than 0.05 points each. The straight back view has straighter pockets and lower mean RGB error across the waist and seat, from 9.78 to 8.85 for native rows 311 through 389. All six portrait PNGs stayed byte-identical. Overall coverage overlap is 94.68%, mean RGB error 11.09 and exact RGBA 15,300 of 4,717,920, down 12 exact pixels. No angle reaches 99.5%. Treat this as a fitting candidate.
+
+## Rook · Neutral portrait and crown
+
+[Pin this model](http://127.0.0.1:8956/#rook/face-1/sheet) · [Inspect the arc of the jaw](http://127.0.0.1:8956/inspect.html?mode=outline#face-3) · [Inspect the weaker rear view](http://127.0.0.1:8956/inspect.html?mode=outline#rear-2) · [All counts and hashes](art-reference/hearth/rook-01/portrait-fit.json)
+
+Repeat the neutral capture command with `--portrait-fit` and compare with a separate `--tailor-fit` run. Both use the same 14 cameras and the same four subpixel samples. The new study ID is bc287ba91987dcb9. The private review directory ends in `rook-d44d85f9df`. Keep all notes in the study in which they were made.
+
+1. Adjust the upper eyelids, cheek volume, ear rim, chin, jaw angle and neck on the fitted head in standing millimetres. Recalculate normals using the deformation derivatives. Check the width of the jaw from the front and chin projection in both profiles.
+2. Sweep tapered locks with finer strands around the temples, forehead and nape. Check gaps with a turn through the obliques. The first trial had conspicuous open loops near both ears. The revised locks have shorter tips, additional roots and more volume behind them.
+3. Refine the head envelope with a local 8 mm lattice and the six original portrait masks. Exclude the lower neck and central face from the observations. This head-only projection omits the clothing, so use the final full renders for scores.
+4. Bind the skin material once in object space with separate triangle islands and bilinear gutters. Blend the cheeks through the oblique swatches. Wrap the hair around an ellipsoid using six overlapping regions. The mouth cavity and irises keep their own materials. Every angle uses one mesh and one atlas. Both contribute to the fingerprint. This large atlas is for the local study only.
+5. Check the edge mask, raw channel errors and actual pixels. The following rectangles are measured in native pixels, from the upper left of the specified cell. Each number is the sum of absolute differences over the three color channels divided by three times the rectangle area. These diagnostics include lighting and texture. They cannot certify the position of an interior feature.
+
+| Feature | Cell | x, y, width, height | Previous error | New error |
+| --- | --- | --- | ---: | ---: |
+| Eyes | face-1 | 193, 155, 186, 53 | 17.99 | 12.15 |
+| Nose | face-1 | 243, 207, 80, 42 | 17.70 | 7.36 |
+| Jaw | face-1 | 196, 253, 180, 91 | 15.07 | 8.57 |
+| Temple | face-1 | 336, 119, 57, 122 | 24.99 | 28.47 |
+| Chin | face-3 | 302, 231, 141, 120 | 13.57 | 11.72 |
+| Ear | face-3 | 190, 148, 99, 117 | 27.47 | 24.32 |
+
+Every portrait outline improved by 0.57 to 1.25 percentage points. Seven standing angles lost 0.07 to 0.21 points and one gained 0.008. Pooled overlap rose from 94.68% to 94.96%. Exact RGBA agreement rose from 15,300 to 15,362 of 4,717,920 pixels. Every view remains below 99.5%. The temple patch regressed. In profile the sideburn and ear still look compressed, the nape has stiff ends and the shirt lacks the reference collar construction. Retain the same comparison for subsequent work.

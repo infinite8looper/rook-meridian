@@ -5,7 +5,8 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {writeFileSync,existsSync,readFileSync,readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {applyVolume,fine} from './studio-volume.mjs';
+import {applyVolume,fine,crown} from './studio-volume.mjs';
+import {portrait,skinAtlas} from './rook-portrait.mjs';
 import {solveFit,fitCameras} from './solve-neutral.mjs';
 import {join} from 'node:path';
 import {deflateSync} from 'node:zlib';
@@ -18,7 +19,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -30,7 +31,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const twoPass=variant==='--refine-fit'||variant==='--tailor-fit';
+const tailored=variant==='--tailor-fit'||variant==='--portrait-fit';
+const twoPass=variant==='--refine-fit'||tailored;
 const refined=variant==='--refine-control'||twoPass;
 const volume=refined||variant==='--volume-fit'||variant==='--volume-control';
 const source=fileURLToPath(new URL('../../docs/art-reference/hearth/rook-01/',import.meta.url));
@@ -40,6 +42,7 @@ if(volume){
  if(reference.images.every((im,i)=>im.hash===original.images[i]?.hash)&&reference.images.length===original.images.length)fitCameras(cameras,refined);
 }
 const {output,decode}=studyAssets(site,{fromSource:!!art});
+let surface;
 const roles=art?[reference.role]:['rook','kade','bartender'];
 const angles={front:0,quarter:40,profile:90,back:180,reverse:-90,other:-40};
 const framing={body:[940,2000,.91,1.97],face:[1160,1160,1.549,.56]};
@@ -60,6 +63,7 @@ const capture=run(`role=>{
 // transforms. This also catches accidental in-place deformation by a view.
 function fingerprint(draws){
  const hash=createHash('sha256');
+ if(surface)hash.update('skinAtlas').update(surface.pixels);
  for(const {obj:{m},...transform} of draws){
    if(m.studioEye)hash.update(JSON.stringify(m.studioEye));
    hash.update(JSON.stringify(transform));
@@ -97,7 +101,7 @@ const render=run(`(decode)=>{
    for(const draw of draws)r.mesh(draw,camera);
    return r.frame.data;
  };
-}`)(decode);
+}`)(path=>path==='rook-fit-face'&&surface?[surface]:decode(path));
 
 function encode(filename,data,w,h){
  execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,
@@ -159,7 +163,14 @@ for(const role of roles){
        fitCameras(setup,twoPass);
        applyVolume(draws,solveFit(draws,original,setup,source));
        if(twoPass)applyVolume(draws,solveFit(draws,original,setup,source,{volume:fine}),fine);
-       if(variant==='--tailor-fit')trouserPockets(draws.find(d=>d.key.includes('trouser seat')));
+       if(tailored)trouserPockets(draws.find(d=>d.key.includes('trouser seat')));
+       if(variant==='--portrait-fit'){
+         const head=draws.find(d=>d.key.includes('arrival head rook'));
+         portrait(head);
+         const rows=solveFit([head],original,setup,source,{volume:crown,steps:6,stiffness:.058});
+         applyVolume([head],rows,crown);
+         surface=skinAtlas(head,decode('rook-fit-face')[0]);
+       }
      }
    }
  }

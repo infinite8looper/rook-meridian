@@ -69,6 +69,7 @@ function lattice(spacing,size,origin){
 
 export const coarse=lattice(24,[35,82,23],[-408,-96,-264]);
 export const fine=lattice(14,[53,135,35],[-364,-56,-238]);
+export const crown=lattice(8,[42,58,44],[-152,1328,-168]);
 
 export function modelPoint(draw,i,out){
  const {basis,scale,pos,obj:{m:{p}}}=draw;

@@ -3,7 +3,7 @@
 import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {studioSpan} from './studio-silhouette.mjs';
-import {modelPoint,coarse,fine} from './studio-volume.mjs';
+import {modelPoint,coarse,fine,crown} from './studio-volume.mjs';
 
 export function referenceViews(ref,cameras,folder){
  return ref.images.flatMap(image=>{
@@ -119,7 +119,7 @@ function scan(view,src,index,vertical,observe){
 // away from the input and abrupt changes between adjacent controls.
 function equations(volume){
  const {stencil,count,position,strides,hasPrevious,spacing}=volume;
- const maxStep=(volume===fine?.255:.415)*spacing;
+ const maxStep=(volume===crown?.36:volume===fine?.255:.415)*spacing;
  const {set,index,weight}=stencil();
  const rows=[];
  const observe=(x,y,z,nx,ny,nz,error,importance)=>{
@@ -130,6 +130,13 @@ function equations(volume){
   const length=grid.length,rhs=new Float64Array(length),lambda=new Float64Array(length);
   const bounds=Array.from({length:count},(_,i)=>{
    const [x,y,z]=position(i);
+   if(volume===crown){
+    // Protect the fitted face and collar. Only let the outer hair
+    // envelope influence the final displacement.
+    const limit=y<1496||y<1640&&z>24&&Math.abs(x)<86?0:9;
+    for(let j=0;j<3;j++)lambda[3*i+j]=stiffness;
+    return [limit,limit,limit];
+   }
    const facial=y>=1450&&z>=38&&Math.abs(x)<90;
    const limit=volume===fine?(facial?1.4:y>1490?6:y<100?5:9):
      facial?2:y>1490?12:y<100?15:y>645&&y<890&&Math.abs(x)>160?15:33;
@@ -203,14 +210,15 @@ const fineWeights={...weights,'face-2':2.5,'face-6':5.5,'rear-2':1.5};
 
 export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13}={}){
  const {count,displacement,readGrid}=volume;
- const influence=volume===fine?fineWeights:weights;
+ const influence=volume===crown?{}:volume===fine?fineWeights:weights;
  const {points,index}=surface(draws);
  // The profile, nape and oblique views share edges with more densely
  // sampled front views. Retain their influence during the joint fit.
- const targets=referenceViews(ref,cameras,folder);
+ const targets=referenceViews(volume===crown?{images:ref.images.filter(im=>im.name==='face')}:ref,cameras,folder);
  const grid=new Float64Array(count*3),moved=points.slice(),move=displacement(grid),tmp=[];
  const residual=(a,b,t,u,v,w,d,weight)=>{
   const value=j=>points[a+j]+(points[b+j]-points[a+j])*t;
+  if(volume===crown&&(value(1)<1504||value(1)<1643&&value(2)>22&&Math.abs(value(0))<86))return;
   system.observe(value(0),value(1),value(2),u,v,w,d,weight/Math.hypot(1,d/(volume===fine?4:pass<3?18:5)));
  };
  let system,pass;
