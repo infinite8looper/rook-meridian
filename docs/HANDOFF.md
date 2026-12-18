@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook coverage and separate color checks
+
+**Latest neutral model** · [Errors on the model](http://127.0.0.1:8954/inspect.html?mode=outline#rear-2) · [Pin comments](http://127.0.0.1:8954/#rook/face-1/sheet) · [Reproduction and results](REFERENCE-FITTING.md). Private Reviews/rook-b6cbfa6cd7, study 4b7b5c3ae5f35cd8. New notes apply to these exact PNGs. No pins at last check. Jeremy wants at least 99.5% and prioritizes shape. The reference sheets have approval. No neutral model, posing or motion sign-off yet.
+
+**Development 1473f9ab and 365ac314** · Two-stage fit and opposite-ray check. Back portrait camera elevated 12 mm based on the artwork. The previous model and new fit were both measured at identical cameras. Direct pre-composite renderer coverage supersedes inferring shape from paper color. See art-reference/hearth/rook-01/refined-fit.json, fields controlCoverage and coverage. All 14 improved, from 93.91% pooled to 94.66%. Individual 93.23–96.51%. Exact native RGBA 15,312 / 4,717,920. No angle meets the minimum. Re-captured 28 matching PNG hashes with independent alpha planes. Verified build, 76 tests and both overlay modes using scripted canvas counts and served hashes. Looked at the actual renders directly. No interactive browser sign-off.
+
+**Next** · Review the rear body outlines against all body angles together. Rear-2 has 18,231 extra pixels and 4,005 missing. Work on sleeve and hip widths, including the distorted pockets, shoulder cap and hand clearance. Preserve material landmarks and avoid stretching the uniform when fitting. Shape inside the outline still matters. Hair, eyes, jaw, throat and shirt edge are visibly different. Rejected a bulkier nape with narrowed eyelids after regressions. Use --refine-fit and --refine-control, keep the camera control separate, retain native color counts and collect fresh unseen views after the next freeze. Keep this work off main until review.
+
 ## December 18 · Simultaneous fitting of Rook’s silhouettes
 
 **People first, still below the requested 99.5% per angle.** [Pin the new Rook](http://127.0.0.1:8953/#rook/face-1/sheet) · [Native shape](http://127.0.0.1:8953/inspect.html?mode=shape#face-4) · [Process and reproduction](REFERENCE-FITTING.md). Geometry 49b102486b, study 7b8cf6879137b207. Only the design sheets have approval. No carries of pins, no posing, other characters or production rollout until neutral review.
