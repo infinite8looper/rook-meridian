@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {applyVolume,fine,crown,lowerLeg,shoulders} from './studio-volume.mjs';
 import {facing,standingRig,settle} from './rook-facing.mjs';
 import {balanceFace,forearm,soles} from './rook-balance.mjs';
+import {fitCollar} from './rook-collar.mjs';
 import {fitLocks} from './rook-locks.mjs';
 import {hems} from './rook-hems.mjs';
 import {portrait,skinAtlas} from './rook-portrait.mjs';
@@ -25,7 +26,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -37,7 +38,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const earFit=variant==='--ear-fit';
+const collarFit=variant==='--collar-fit';
+const earFit=variant==='--ear-fit'||collarFit;
 const locksFit=variant==='--locks-fit'||earFit;
 const balanceFit=variant==='--balance-fit'||locksFit;
 const facingFit=variant==='--facing-fit'||balanceFit;
@@ -252,6 +254,7 @@ for(const role of roles){
                    'rear-1':1.8,'rear-2':1.8,'face-1':4,'face-4':4}});
                applyVolume(clothes(draws),contour,fine);
                if(locksFit)fitLocks(head,surface,original,setup,source,earFit);
+               if(collarFit)fitCollar(draws,surface,original,setup,source);
              }
            }
            console.log('Hand clearance in mm',clearance(draws));
