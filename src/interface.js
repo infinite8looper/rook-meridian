@@ -129,6 +129,10 @@ function assignmentText(){
    return currentDef().brief+' '+st.text+' '+next;
  }
  if(st&&p.mission.courier&&!p.mission.def.chairPayroll)return courierBrief(st);
+ if(p.mission?.strike){
+  const guide=strikeGuide();
+  if(guide)return guide.title+' '+guide.hint;
+ }
  if(p.mission?.trial){
   const guide=trialGuide();
   if(guide)return guide.title+' '+guide.hint;
@@ -1058,8 +1062,8 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(nightShiftApproach()?.control?.action===action)keyFlight('F3',{});
   return;
  }
- if(a==='recoveryhelm'||a==='custodyhelm'||a==='trialhelm'||a==='warranthelm'){
-  const guide=a==='warranthelm'?warrantGuide():a==='trialhelm'?trialGuide():a==='custodyhelm'?custodyGuide():recoveryGuide();
+ if(a==='strikehelm'||a==='recoveryhelm'||a==='custodyhelm'||a==='trialhelm'||a==='warranthelm'){
+  const guide=a==='strikehelm'?strikeGuide():a==='warranthelm'?warrantGuide():a==='trialhelm'?trialGuide():a==='custodyhelm'?custodyGuide():recoveryGuide();
   const control=guide?.control;
   if(control?.action!==action)return;
   if(control.key==='course')consoleCommand('intercept');

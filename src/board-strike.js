@@ -46,6 +46,10 @@ function strikeState(){
 function strikeActive(){return step()?.kind==='boardStrike'&&p.mission?.strike?.engaged}
 function snapshotStrike(){
  const s=p?.mission?.strike;if(!s||p.mission.system!==p.system||step()?.kind!=='boardStrike')return;
+ // buildStage snapshots before rebuilding a loaded system. The empty
+ // scene at that point has no new selection or torpedo to record.
+ if(!world.some(e=>e.strikeRole))return;
+ if(s.engaged&&['flight','menu'].includes(mode)&&!p.port)s.focus=target()?.strikeRole||null;
  if(s.variant===1&&strikeActor('support')){
   s.salvo=bolts.filter(b=>b.strikeTorpedo&&b.age<b.ttl).map(b=>({pos:b.pos.slice(),vel:b.vel.slice(),age:b.age}));
  }
@@ -55,6 +59,11 @@ function snapshotStrike(){
   if(e.yardBattery){data.batteries=e.batteries?.map(axis=>axis.slice());data.batteryReload=e.batteryReload?.slice()}
   s.ships[e.strikeRole]=data;
  }
+}
+function resumeStrikeSight(){
+ const s=p.mission?.strike;
+ if(!s?.engaged||!s.focus||step()?.kind!=='boardStrike'||p.system!==p.mission.system)return;
+ const e=strikeActor(s.focus);if(e)focusId=e.id;
 }
 function strikeFoe(role,name,offset,battery=false){
  const s=p.mission.strike,stored=s.ships[role];if(stored?.down)return;
@@ -166,13 +175,17 @@ function settleStrikeSite(s){
 function strikeObjective(){
  const s=p.mission.strike;
  if(!s.engaged)return strikeActor('approach');
- if(s.phase==='clearance'&&!s.cleared&&s.variant<2)return strikeActor(s.variant===0?'support':'core');
+ if(s.phase==='clearance'){
+  if(s.variant===2&&!s.book)return strikeActor(s.released?'book':'core');
+  if(s.variant<2&&!s.cleared)return strikeActor(s.variant===0?'support':'core');
+ }
  return strikeActor('west')||strikeActor('east')||strikeActor('lead')||strikeActor('wing')||
   strikeActor('book')||strikeActor(s.variant===2?'core':'support');
 }
 function selectStrikeObjective(){
  const e=strikeObjective();objectiveId=e?.id;
- const old=target();if(!old||old.dead||old.strikeRole)focusId=objectiveId;
+ // Automatic reassignment must not steal a live firing solution.
+ const old=target();if(!old||old.strikeRole&&old.kind!=='enemy')focusId=objectiveId;
 }
 function strikeSupportPose(ship,s){
  const center=s.sites[1],t=s.time;
@@ -300,7 +313,7 @@ function updateStrike(dt){
  s.time+=dt;
  const support=strikeActor('support');
  if(support)strikeSupportPose(support,s);
- if(s.variant===0&&s.time>=10&&support&&dist(flight.pos,support.pos)<900)s.cover=(s.cover||0)+dt;
+ if(s.variant===0&&s.time>=10&&support&&dist(flight.pos,support.pos)<900)s.cover=(s.cover||0)+Math.min(dt,s.time-10);
  if(s.variant===1&&!s.destroyed&&support&&s.time>=s.nextRun&&support.vel[2]>0){
   const core=strikeActor('core');
   if(core&&dist(support.pos,core.pos)<550){
@@ -314,20 +327,95 @@ function updateStrike(dt){
  if(s.variant===0&&s.time>=33&&s.cover>=12&&support&&dist(support.pos,flight.pos)<1300||
     s.variant===1&&s.destroyed&&s.time-s.blastTime>=6||s.variant===2&&s.book)finishStrike(s);
 }
-function strikeOrders(){
- const s=p.mission.strike;
- if(s.phase==='bearing')return ['Read the freight listening buoy','Plot strike course · scan within 550 m'];
- if(!s.engaged)return ['Approach '+step().site,'Plot strike course · installation fix acquired'];
- const batteries=Number(!!s.ships.west?.down)+Number(!!s.ships.east?.down);
- if(batteries<2)return ['Silence the gun platforms · '+batteries+'/2',s.screen?'Defensive fighters inbound':'Select either battery · keep clear of its guns'];
- const support=strikeActor('support');
- if(s.phase==='clearance'&&!s.cleared&&s.variant<2)return s.variant===0?['Call the shift launch for departure','Select the launch and hail within 700 m']:['Designate the armored depot for Kiln','Select the depot and scan within 550 m'];
- if(s.variant===0)return ['Cover the shift launch to clear space','Form up on the launch · '+Math.ceil(100*(support?.health||0)/245)+'% hull · clear the hostile fighters'];
- if(s.variant===1){
-  if(s.destroyed)return [strikeActor('lead')||strikeActor('wing')?'Clear the surviving fighters':'Confirm depot breakup','Depot destroyed'];
-  return ['Cover the demolition run','Kiln flight · '+Math.ceil(100*(support?.health||0)/245)+'% hull'];
+// The flight card, log and pause screen describe the same stage. Bind each
+// command to its leg and target, then recheck it when the pilot presses it.
+function strikeGuide(){
+ const m=p.mission,s=m?.strike,st=step();
+ if(!s||!st||m.system!==p.system)return;
+ const goal=obj(),selected=target(),range=e=>dist(flight.pos,e.pos);
+ const tracking=goal&&(flight.auto===goal.id||flight.localCourse?.destination===goal.id);
+ const offer=(title,hint,key,label)=>{
+  const guide={title,hint};
+  if(key&&goal&&mode==='flight'&&!p.port&&!transit&&!warp&&!flight.sequence&&
+     !flight.dockingWait&&!flight.gateQueued&&!flight.berthQueued&&!heldDockOrder()&&!strikeCameraActive()){
+   guide.control={key,label,action:'strikehelm:'+m.step+'/'+s.phase+'/'+goal.id+'/'+key};
+  }
+  return guide;
+ };
+ const select=(title,label,hint)=>offer(title,hint||'N to select '+label+'.','KeyN','Select '+label);
+ if(st.kind==='dock'&&s.book){
+  const name=DisplayNames.text(st.targetName);
+  if(strikeReceiptReady())return offer('File the original with Voss.','Visit Dispatch for the signed receipt.');
+  const title='Deliver the recorder to '+name+'.';
+  if(!goal||p.port)return offer(title,'Launch and return to the issuing port.');
+  if(tracking&&(flight.autoMode==='dock'||dist(navigationPoint(goal),flight.pos)>3200))return offer(title,'Visit Dispatch after landing.');
+  if(!tracking&&dist(navigationPoint(goal),flight.pos)>3200&&contractCourseTarget()===goal&&chartContactVisible(goal))
+   return offer(title,'Use the lanes to return to Dispatch.','course','Plot return course');
+  if(selected!==goal)return select(title,name);
+  return offer(title,'F3 to dock, then visit Dispatch.','F3','Dock at '+name);
  }
- return [s.book?'Clear the defending fighters':s.released?'Tractor the Tally flight recorder':'Scan the Tally signal archive',s.book?'Recorder secured':'Keep the archive and recorder intact'];
+ if(st.kind!=='boardStrike')return;
+ const bearing=s.phase==='bearing';
+ if(!s.engaged){
+  const title=bearing?'Read the freight listening buoy':'Approach '+st.site;
+  if(!goal||p.port)return offer(title,'Launch and plot the strike course.');
+  const d=range(goal);
+  if(bearing&&d<=550){
+   if(selected!==goal)return select(title,'buoy');
+   return offer(title,'In range · O to read the bearing.','KeyO','Read bearing');
+  }
+  const hint=bearing?'Scan within 550 m':'Guns ahead · take manual control at 1.6 km';
+  if(tracking)return offer(title,displayDistance(d)+' · '+hint);
+  if(contractCourseTarget()===goal&&chartContactVisible(goal)&&d>3200)
+   return offer(title,hint,'course','Plot strike course');
+  if(selected!==goal)return select(title,bearing?'buoy':'approach');
+  return offer(title,hint,'F2',bearing?'Go to buoy':'Approach site');
+ }
+ const support=strikeActor('support'),core=strikeActor('core');
+ const hull=support?Math.ceil(100*support.health/support.maxHealth)+'% hull':'';
+ const fighters=[strikeActor('lead'),strikeActor('wing')].filter(Boolean);
+ const loss=Number(!!s.ships.west?.down)+Number(!!s.ships.east?.down);
+ if(dist(flight.pos,s.sites[1])>7200)
+  return offer('Return to the installation · '+Math.max(0,Math.ceil(30-(s.away||0)))+' s','Get within 7.2 km or the flight withdraws.');
+ if(loss<2){
+  const title='Silence the gun platforms · '+loss+'/2';
+  const warning=s.variant===0?'Keep fire off the pump.':s.variant===2?'Keep fire off the archive.':'Protect Kiln.';
+  if(!selected?.yardBattery||!selected.strikeRole)return select(title,'battery',s.screen?'Fighters inbound · '+warning:warning);
+  return offer(title,selected.name+' · '+displayDistance(range(selected))+' · '+warning);
+ }
+ const interact=(title,label,reach,key,action)=>{
+  if(!goal)return offer(title,'Check the objective marker.');
+  if(selected!==goal)return select(title,label);
+  const hint=displayDistance(range(goal))+' · ';
+  if(range(goal)>reach)return offer(title,hint+'Close to '+reach+' m.',tracking?null:'F2','Approach '+label);
+  return offer(title,hint+action+' ('+key.slice(3)+')',key,action);
+ };
+ if(s.variant===0&&!s.cleared)return interact('Call the shift launch for departure','launch',700,'KeyP','Hail launch');
+ if(s.variant===1&&!s.cleared)return interact('Designate the armored depot for Kiln','depot',550,'KeyO','Scan depot');
+ if(s.variant===2&&!s.released)return interact('Release the Tally recorder','archive',550,'KeyO','Scan archive');
+ if(s.variant===2&&!s.book){
+  const title='Recover the Tally recorder';
+  if(load()>=holdSize())return offer(title,'Free one unit of cargo space.');
+  if(selected!==goal)return select(title,'recorder');
+  if(inTractorRange(goal))return offer(title,'Tractor selected · Shift+B','KeyB','Tractor recorder');
+  return offer(title,'Close to the recorder · '+displayDistance(range(goal)),tracking?null:'F2','Approach recorder');
+ }
+ if(fighters.length){
+  const title='Clear the defending fighters · '+(2-fighters.length)+'/2';
+  const hint=s.variant===2?'Recorder secured':(s.variant?'Kiln':'Launch')+' · '+hull;
+  return fighters.includes(selected)?offer(title,hint+' · '+selected.name):select(title,'fighter',hint);
+ }
+ if(s.variant===0&&support){
+  const d=range(support),covered=s.cover||0;
+  const title='Cover the launch · '+hull;
+  const hint=s.time<10?'Follow for '+Math.ceil(10-s.time)+' s until clear of the deck.':covered<12?'Stay within 900 m · '+Math.floor(covered)+'/12 s':
+   'Stay within 1.3 km · '+Math.max(0,Math.ceil(33-s.time))+' s to clear';
+  if(tracking&&flight.autoMode==='formation')return offer(title,hint);
+  if(selected!==support)return select(title,'launch',hint);
+  return offer(title,displayDistance(d)+' · '+hint,'F4','Join launch formation');
+ }
+ if(s.variant===1&&core&&!s.destroyed)return offer('Cover the demolition run','Kiln · '+hull+' · Stay clear of the torpedo path.');
+ return offer(s.variant===1?'Confirm depot breakup':'Recorder secured','Stand by for clearance.');
 }
 
 function strikeCameraActive(){
