@@ -70,6 +70,17 @@ function lattice(spacing,size,origin){
 export const coarse=lattice(24,[35,82,23],[-408,-96,-264]);
 export const fine=lattice(14,[53,135,35],[-364,-56,-238]);
 export const lowerLeg=lattice(9,[59,120,45],[-261,-36,-198]);
+export const shoulders=lattice(9,[77,86,51],[-342,1053,-225]);
+// Full sleeves and the long jacket cross the lower limit of this
+// local field. Keep a zero displacement outside its active region.
+const shoulderField=shoulders.displacement;
+shoulders.displacement=grid=>{
+ const move=shoulderField(grid);
+ return (x,y,z,out)=>{
+  if(y<1063){out[0]=x;out[1]=y;out[2]=z;return out}
+  return move(x,y,z,out);
+ };
+};
 export const crown=lattice(8,[42,58,44],[-152,1328,-168]);
 
 export function modelPoint(draw,i,out){
@@ -82,7 +93,9 @@ export function modelPoint(draw,i,out){
 // Neither fitting nor application touches a camera, UV or source image.
 export function applyVolume(draws,rows,volume=coarse){
  const {displacement,readGrid}=volume;
- const move=displacement(readGrid(rows));
+ transformSurface(draws,displacement(readGrid(rows)));
+}
+export function transformSurface(draws,move){
  const coord=[],q=[],a=[],b=[],c=[],v=[],r=[];
  for(const draw of draws){
   const {basis,scale,pos,obj:{m}}=draw;

@@ -3,13 +3,13 @@
 import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {studioSpan} from './studio-silhouette.mjs';
-import {modelPoint,coarse,fine,crown,lowerLeg} from './studio-volume.mjs';
+import {modelPoint,coarse,fine,crown,lowerLeg,shoulders} from './studio-volume.mjs';
 
 export function referenceViews(ref,cameras,folder){
  return ref.images.flatMap(image=>{
   const bytes=execFileSync('ffmpeg',['-v','error','-i',join(folder,image.name+'.png'),'-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:4*image.width*image.height+1024});
   return image.cells.map(([left,top,width,height],i)=>{
-   const [yaw,center,level,field,tilt]=cameras[image.name][i];
+   const [yaw,center,level,field,tilt,roll=0]=cameras[image.name][i];
    if(tilt)throw Error('Calibration requires level cameras');
    const a=yaw*Math.PI/180;
    const mask=new Uint8Array(width*height);
@@ -18,7 +18,7 @@ export function referenceViews(ref,cameras,folder){
     for(let j=0;j<edges.length;j+=2)mask.fill(1,y*width+edges[j],y*width+edges[j+1]);
    }
    return {cell:image.cells[i],camera:cameras[image.name][i],name:image.name+'-'+(i+1),width,height,center,level:1000*level,scale:height/(1000*field),
-    mask,cos:Math.cos(a),sin:Math.sin(a)};
+    mask,cos:Math.cos(a),sin:Math.sin(a),rollCos:Math.cos(roll*Math.PI/180),rollSin:Math.sin(roll*Math.PI/180)};
   });
  });
 }
@@ -44,13 +44,14 @@ function surface(draws){
 // the edge that touches each end of a run. Vertical scans use the same
 // code with the two axes interchanged.
 function scan(view,src,index,vertical,observe){
- const {width:w,height:h,cos,sin,level,center,scale,mask}=view;
+ const {width:w,height:h,cos,sin,level,center,scale,mask,rollCos,rollSin}=view;
  const width=vertical?h:w,height=vertical?w:h;
  const screen=new Float64Array(src.length);
  for(let j=0;j<src.length;j+=3){
   const x=src[j],y=src[j+1],z=src[j+2],s=8000/(8000-x*sin-z*cos);
-  screen[j+Number(vertical)]=w/2+(center-w/2+scale*(z*sin-x*cos))*s;
-  screen[j+Number(!vertical)]=h/2+(level-y)*scale*s;
+  const u=(center-w/2+scale*(z*sin-x*cos))*s,v=(level-y)*scale*s;
+  screen[j+Number(vertical)]=w/2+(u*rollCos-v*rollSin);
+  screen[j+Number(!vertical)]=h/2+(v*rollCos+u*rollSin);
   screen[j+2]=s;
  }
  const paint=new Int32Array(w*h),end=new Int32Array(w*h);
@@ -109,7 +110,10 @@ function scan(view,src,index,vertical,observe){
    const u=vertical?dy:dx,v=vertical?dx:dy;
    const dz=(u*((vertical?y:x)-w/2)+v*((vertical?x:y)-h/2))/(8000*scale);
    const diff=delta*dx/(scale*s);
-   observe(a,b,g/s,-u*cos+dz*sin,-v,u*sin+dz*cos,diff,Math.abs(dx)/scale*view.weight);
+   // Pull the image normal back through the optical roll. The depth
+   // term above already uses screen coordinates in the rolled frame.
+   const right=rollCos*u+rollSin*v,down=rollCos*v-rollSin*u;
+   observe(a,b,g/s,-right*cos+dz*sin,-down,right*sin+dz*cos,diff,Math.abs(dx)/scale*view.weight);
   }
  }
  return agree/union;
@@ -138,7 +142,7 @@ function equations(volume,garments){
     return [limit,limit,limit];
    }
    const facial=y>=1450&&z>=38&&Math.abs(x)<90;
-   const limit=volume===lowerLeg?(y<100?4:6):volume===fine?(facial?1.4:y>1490?6:y<100?5:9):
+   const limit=volume===shoulders?6:volume===lowerLeg?(y<100?4:6):volume===fine?(facial?1.4:y>1490?6:y<100?5:9):
      facial?2:y>1490?12:y<100?15:y>645&&y<890&&Math.abs(x)>160?15:33;
    for(let j=0;j<3;j++)lambda[3*i+j]=stiffness*(facial?4:.38);
    return [limit,y<=spacing?0:limit*.75,limit];
@@ -208,7 +212,7 @@ function equations(volume,garments){
 const weights={'face-3':4,'face-5':3,'face-4':2.5,'body-6':1.35,'rear-1':1.2,'rear-2':1.2};
 const fineWeights={...weights,'face-2':2.5,'face-6':5.5,'rear-2':1.5};
 
-export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={},maxHeight=1285}={}){
+export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={},maxHeight=1285,band}={}){
  if(garments&&volume!==fine&&volume!==lowerLeg)throw Error('Use the fine lattice for garments');
  const {count,displacement,readGrid}=volume;
  const influence=volume===crown?{}:volume===fine?fineWeights:weights;
@@ -220,6 +224,7 @@ export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===
  const grid=new Float64Array(count*3),moved=points.slice(),move=displacement(grid),tmp=[];
  const residual=(a,b,t,u,v,w,d,weight)=>{
   const value=j=>points[a+j]+(points[b+j]-points[a+j])*t;
+  if(band&&(value(1)<band[0]||value(1)>band[1]))return;
   if(garments&&value(1)>maxHeight)return;
   if(volume===crown&&(value(1)<1504||value(1)<1643&&value(2)>22&&Math.abs(value(0))<86))return;
   system.observe(value(0),value(1),value(2),u,v,w,d,weight/Math.hypot(1,d/(garments?9:volume===fine?4:pass<3?18:5)));

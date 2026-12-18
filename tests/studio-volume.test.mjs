@@ -6,7 +6,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {applyVolume,coarse,fine,modelPoint} from '../scripts/play/studio-volume.mjs';
 import {fitCameras,solveFit} from '../scripts/play/solve-neutral.mjs';
-import {conflictRows,oppositeBox,study} from '../scripts/play/studio-opposites.mjs';
+import {conflictRows,oppositeBox,parallelBox,portraitConflicts,study} from '../scripts/play/studio-opposites.mjs';
+import {portraitRig} from '../scripts/play/rook-facing.mjs';
 const {count,displacement,hasPrevious,node,position,readGrid,spacing,stencil,strides}=coarse;
 
 test('cubic weights reproduce a point and preserve shared positions across cells',()=>{
@@ -67,6 +68,12 @@ test('two triangle edges follow a translated target with the camera locked',t=>{
  for(const x of [-32,32])assert.ok(Math.abs(move(x,900,0,[])[0]-x+6)<1);
  assert.deepEqual(camera.test,[[0,64,.9,.128]]);
  assert.deepEqual(move(0,0,0,[]),[0,0,0]);
+ // Under a quarter roll, the same screen displacement is vertical in 3D.
+ const rolled=solveFit([draw],ref,{test:[[0,64,.9,.128,0,90]]},dir,{steps:3});
+ const shift=displacement(readGrid(rolled));
+ for(const y of [868,932])assert.ok(Math.abs(shift(0,y,0,[])[1]-y-6)<1);
+ const limited=solveFit([draw],ref,camera,dir,{steps:1,band:[1100,1400]});
+ assert.deepEqual(limited,[]);
 });
 
 test('camera control only turns the four standing obliques',()=>{
@@ -94,6 +101,23 @@ test('opposite views reflect the entire pixel and allow cropping and perspective
  b.camera[1]=28;
  assert.equal(conflictRows(a,b,.24).conflicts,0);
  assert.throws(()=>oppositeBox(5,8,a,a,0),/opposite/);
+});
+
+test('parallel coverage includes every camera depth, scale and crop offset',()=>{
+ const a={cell:[0,0,32,32],camera:[90,16,.875,.5]};
+ const b={cell:[0,0,64,64],camera:[90,35,1,.5]};
+ assert.deepEqual(parallelBox(4,6,a,b,0),[11,28,13,30]);
+ assert.deepEqual(parallelBox(4,6,a,b,.25),[10,27,14,31]);
+ assert.throws(()=>parallelBox(0,0,a,b,8),/depth/);
+ assert.throws(()=>parallelBox(0,0,a,{...b,camera:[-90,35,1,.5]},0),/parallel/);
+});
+
+test('one translation for all portrait cameras reduces the two profile conflicts',()=>{
+ const folder='docs/art-reference/hearth/rook-01';
+ const before=portraitConflicts(folder),after=portraitConflicts(folder,portraitRig);
+ assert.deepEqual(before.map(p=>p.conflicts),[0,1723,71,4706,25,647,340,4997]);
+ assert.deepEqual(after.map(p=>p.conflicts),[0,820,0,834,38,682,2,393]);
+ assert.deepEqual(before.map(p=>p.foreground),after.map(p=>p.foreground));
 });
 
 test('the rear camera correction resolves shoulder conflicts on the original art',()=>{

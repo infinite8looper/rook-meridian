@@ -6,6 +6,18 @@ import {join} from 'node:path';
 import {measurement,totals} from '../scripts/play/measure-neutral.mjs';
 
 const art='docs/art-reference/hearth/rook-01';
+test('the facing calibration only accepts the same actor under the recorded camera shift',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'rook-measure-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const {geometry,cameras}=JSON.parse(readFileSync(join(art,'facing-control.json')));
+ const control=join(art,'hem-fit.json');
+ const check=()=>measurement(art,dir,control,true);
+ writeFileSync(join(dir,'reference.json'),JSON.stringify({geometry:'another',cameras}));
+ assert.throws(check,/unchanged model/);
+ cameras.rear[1][5]+=.001;
+ writeFileSync(join(dir,'reference.json'),JSON.stringify({geometry,cameras}));
+ assert.throws(check,/calibrated camera/);
+});
 test('a changed lens invalidates the comparison before counting pixels',t=>{
  const dir=mkdtempSync(join(tmpdir(),'rook-measure-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));

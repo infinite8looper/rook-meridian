@@ -302,3 +302,31 @@ The measurement command checks the camera set, original hashes, view order, nati
 3. Compare against `--hand-fit`. The large rear views gained 0.169 and 0.126 percentage points. Body-5 and body-6 lost 0.015 and 0.024. The four other standing views gained 0.007 to 0.027. The six portrait PNGs stayed identical. All eight standing views remain above the earlier `--lapel-fit` control. Sampled hand clearance is unchanged.
 
 Pooled silhouette overlap is 95.29%. The aggregate has 34,654 missing and 61,822 extra foreground pixels. Exact native matches total 15,638 / 4,717,920 across the whole frames and 1,482 / 1,952,673 on the shared subject. Mean absolute subject RGB error fell from 18.88 to 18.62. Every individual angle remains below 99.5%. Inspect the upper arms, shoulder seams and collar next. The shading across the trouser legs and boot leather is still too soft, and the far boot remains conspicuous in profile.
+
+## Rook · Neck, shirt and portrait registration
+
+[Pin this study](http://127.0.0.1:8961/#rook/body-1/sheet) · [Rear outline](http://127.0.0.1:8961/inspect.html?mode=outline#rear-1) · [Front portrait](http://127.0.0.1:8961/inspect.html#face-1) · [Control](art-reference/hearth/rook-01/facing-control.json) · [Measurements](art-reference/hearth/rook-01/facing-fit.json)
+
+The study ID is ffb4713a6244fbc2. Run in a clean folder with Node 22 and FFmpeg. Reproduce the control first. A mismatched actor invalidates a camera comparison. A mismatched camera invalidates the following shape comparison.
+
+```sh
+art=docs/art-reference/hearth/rook-01
+run=$(mktemp -d)
+mkdir "$run/control" "$run/frames"
+node scripts/play/studio-opposites.mjs
+node scripts/play/hearth-neutral-study.mjs "$run/control" "$art" --facing-control
+node scripts/play/measure-neutral.mjs --register-facing "$art" "$run/control" "$art/hem-fit.json" "$run/control.json"
+cmp "$run/control.json" "$art/facing-control.json"
+node scripts/play/hearth-neutral-study.mjs "$run/frames" "$art" --facing-fit
+node scripts/play/measure-neutral.mjs "$art" "$run/frames" "$art/facing-control.json" "$run/measured.json"
+cmp "$run/measured.json" "$art/facing-fit.json"
+node scripts/play/review-reference.mjs "$run/frames" "$run/review" "$art"
+```
+
+1. Compare the approved portraits to the standing sheet at the same yaw. Sweep each occupied pixel through the depth interval, projecting into the corresponding full-length view. In the profiles, the two head edges differ by roughly 16 mm in depth. The front and nape imply a smaller lateral shift. A common portrait rig translation of −5 mm lateral and +16 mm forward reduces conflicting portrait samples in the two profiles from 4,706 and 4,997 to 834 and 393. The back portrait gets slightly worse, from 647 to 682. These conflicts flag inconsistent framing. They do not give a lower bound on failed pixels.
+2. Check the standing obliques separately. With the new head position, take the difference in midpoint between the outermost occupied pixels of each corresponding row. Exclude empty rows and widths below 16% of the crop. Fit a straight line against signed distance above mid-frame using ten weighted least-squares updates with weights of 1 / hypot(1, residual × 300 / image height). Freeze the rounded intercept and optical roll before the new fit. Body 2 and 6 move left 1 pixel and roll −0.2°. Rear 1 moves left 1 pixel. Rear 2 moves right 3 pixels and rolls +0.9°. The camera basis rotates before rasterization. No reference or render is resampled. All fourteen angles are fitting views. Independent generated views remain outstanding.
+3. Replace the cotton insert with two closed folds. Unwrap each on the throat, then continue the weave below the portrait crop with the standing shirt. Check the transition on the full-length render. The earlier cropped fabric extended into stripes. Carry the head pivot with the skull so the irises stay centred in the eyes. Bend the upper chest into the new position and fit the adjoining garments with 14 mm and 9 mm fields. The latter takes observations only from 1,225 to 1,508 mm. Check the unposed face, fingers and floor again. Minimum horizontal hand-to-trouser clearances sampled at the hand vertices are 9.67 and 4.37 mm.
+
+All 14 outlines beat the camera-only control. That control scored 93.36% pooled because it still has the old head placement. Against the previous published study with its own framing, pooled overlap went from 95.29% to 95.68%. All eight standing views improved, including the two profiles by 1.23 and 2.06 percentage points. Front, right-facing oblique and back portraits (face-1, face-2, face-4) lost 0.15, 0.32 and 0.38 points respectively. Subject RGB error increased from 18.62 to 18.74. The profile improvement includes changes to both posture and clothing.
+
+**Below target in every view.** Individual outline overlap spans 94.44–96.88%. There are 56,648 extra and 31,600 missing foreground pixels. Exact RGBA agreement is 15,706 / 4,717,920, including 1,521 / 1,955,727 on the shared subject. The textured studio backgrounds account for many full-frame differences. The very low subject count is independent of the background. The back hair has vertical streaks and a blunt crown, the shirt opening still cuts sharply against the neck, and the rear jacket, pant legs and hands are too broad in places. Do not propagate to poses, other characters or production.

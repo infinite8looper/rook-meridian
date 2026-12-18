@@ -5,7 +5,8 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {writeFileSync,existsSync,readFileSync,readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {applyVolume,fine,crown,lowerLeg} from './studio-volume.mjs';
+import {applyVolume,fine,crown,lowerLeg,shoulders} from './studio-volume.mjs';
+import {facing,standingRig,settle} from './rook-facing.mjs';
 import {hems} from './rook-hems.mjs';
 import {portrait,skinAtlas} from './rook-portrait.mjs';
 import {outfit} from './rook-lapel.mjs';
@@ -22,7 +23,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -34,7 +35,9 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const handFit=variant==='--hand-fit'||variant==='--hem-fit';
+const registered=variant==='--facing-control'||variant==='--facing-fit';
+const hemFit=variant==='--hem-fit'||registered;
+const handFit=variant==='--hand-fit'||hemFit;
 const lapelFit=variant==='--lapel-fit'||handFit;
 const garmentFit=variant==='--garment-fit'||lapelFit;
 const portraitFit=variant==='--portrait-fit'||garmentFit;
@@ -46,7 +49,10 @@ const source=fileURLToPath(new URL('../../docs/art-reference/hearth/rook-01/',im
 const original=volume&&referenceSet(source);
 if(volume){
  if(reference.role!=='rook')throw Error('This fitting is for Rook only');
- if(reference.images.every((im,i)=>im.hash===original.images[i]?.hash)&&reference.images.length===original.images.length)fitCameras(cameras,refined);
+ if(reference.images.every((im,i)=>im.hash===original.images[i]?.hash)&&reference.images.length===original.images.length){
+  fitCameras(cameras,refined);
+  if(registered)standingRig(cameras);
+ }
 }
 const {output,decode}=studyAssets(site,{fromSource:!!art});
 let surface,coat;
@@ -93,13 +99,18 @@ const render=run(`(decode)=>{
    }
    return cache.get(path);
  }
- return (draws,degrees,width,height,centerY,field,centerX=width/2,elevation=0)=>{
+ return (draws,degrees,width,height,centerY,field,centerX=width/2,elevation=0,roll=0)=>{
    renderer.canvas={width,height};
    const distance=8,angle=degrees*Math.PI/180,offset=(centerX-width/2)*field/height;
    const center=[offset*Math.cos(angle),centerY,-offset*Math.sin(angle)];
    const tilt=elevation*Math.PI/180,range=distance*Math.cos(tilt);
    const eye=V.add(center,[range*Math.sin(angle),distance*Math.sin(tilt),range*Math.cos(angle)]);
    const camera=lookAt(eye,center,2*Math.atan(.5*field/distance));
+   if(roll){
+     const [right,up]=camera.basis,c=Math.cos(roll*Math.PI/180),s=Math.sin(roll*Math.PI/180);
+     camera.basis[0]=right.map((x,i)=>x*c+up[i]*s);
+     camera.basis[1]=up.map((x,i)=>x*c-right[i]*s);
+   }
    camera.studio=true;camera.enclosedWorkroom=true;camera.boothLight=.65;
    camera.workLamps=[[-1.75,2.45,1.45,1.15],[1.45,2.26,1.35,.96],[.57,2.1,-.83,.82]];
    const f=height*distance/field;
@@ -121,11 +132,11 @@ function captureReference(draws,role,id){
  const hashes={},sheets={},coverage={};
  for(const {name,cells} of reference.images){
    for(const [i,[,,w,h]] of cells.entries()){
-     const [yaw,centerX,centerY,field,elevation=0]=cameras[name][i];
-     if(![yaw,centerX,centerY,field,elevation].every(Number.isFinite)||field<=0)throw Error('Invalid camera');
+     const [yaw,centerX,centerY,field,elevation=0,roll=0]=cameras[name][i];
+     if(![yaw,centerX,centerY,field,elevation,roll].every(Number.isFinite)||field<=0)throw Error('Invalid camera');
      // Resolve four evenly spaced samples per native pixel. Keep
      // subpixel strands, stitching and boot laces in the silhouette.
-     const samples=render(draws,yaw,2*w,2*h,centerY,field,centerX*2,elevation);
+     const samples=render(draws,yaw,2*w,2*h,centerY,field,centerX*2,elevation,roll);
      const data=new Uint8ClampedArray(w*h*4);
      const alpha=new Uint8ClampedArray(w*h);
      let covered=0;
@@ -192,7 +203,7 @@ for(const role of roles){
            const rows=solveFit(draws,original,setup,source,{volume:fine,steps:6,stiffness:.018,
              garments:true,viewWeights:{'body-6':2.1,'body-5':1.3}});
            applyVolume(draws.filter(d=>!d.key.includes('arrival head')),rows,fine);
-           if(variant==='--hem-fit'){
+           if(hemFit){
              hems(draws);
              // Let the trousers and attached boot details follow the same
              // displacement. Limit observations to the lower legs.
@@ -204,6 +215,25 @@ for(const role of roles){
                const legRows=solveFit(lower,original,setup,source,{volume,steps,stiffness,garments:true,maxHeight:646,viewWeights});
                applyVolume(lower,legRows,volume);
              }
+           }
+           if(variant==='--facing-fit'){
+             facing(draws,surface,decode('rook-fit-body')[0]);
+             standingRig(setup);
+             settle(draws);
+             // Start the adjustment above the grounded boots. Use the
+             // whole actor for visibility and leave the face rigid.
+             const clothes=parts=>parts.filter(d=>!d.key.includes('arrival head'));
+             const rows=solveFit(draws,original,setup,source,{
+               volume:fine,steps:10,band:[85,1505],stiffness:.016,viewWeights:{
+                 'face-1':10,'face-2':9,'face-3':3,'face-4':12,'face-5':2.6,'face-6':4.9,
+                 'rear-1':2.2,'rear-2':4.1,'body-1':4,'body-2':3,'body-3':3,'body-4':3,'body-5':3,'body-6':4}});
+             applyVolume(clothes(draws),rows,fine);
+             const upper=draws.filter(d=>/arrival (head|uniform|binding|sleeve)|standing placket/.test(d.key));
+             const fineRows=solveFit(upper,original,setup,source,{
+               volume:shoulders,steps:10,band:[1225,1508],stiffness:.008,viewWeights:{
+                 'face-1':4,'face-2':4,'face-3':3,'face-4':8,'face-5':2.6,'face-6':3,
+                 'rear-1':2.2,'rear-2':4.1,'body-1':3,'body-2':3,'body-3':4,'body-4':3,'body-5':6,'body-6':3}});
+             applyVolume(clothes(upper),fineRows,shoulders);
            }
            console.log('Hand clearance in mm',clearance(draws));
          }
