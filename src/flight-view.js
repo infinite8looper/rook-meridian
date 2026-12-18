@@ -734,8 +734,9 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st&&p.slot==='register'&&p.mission.source==='story')hint=off?'Objective (N) → Cross the marked gate (F3)':registerHint(st)||hint;
  const dispatch=!routeEnd&&!flight.localCourse&&valeDispatch();
  if(dispatch){text=dispatch.title;hint=dispatch.hint}
- if(!p.mission&&(p.ashbyCourse||p.departureCourse&&routeEnd==='New York'||p.quillCourse&&routeEnd==='Cambridge'||p.wagerCourse&&routeEnd==='Dublin'||p.krellCourse&&routeEnd==='Leeds'||p.yardCourse&&routeEnd==='New Tokyo'||!routeEnd&&flight.autoMode!=='formation')){
-  const orders=ashbyIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders()||ondaIntervalOrders()||kesselIntervalOrders();if(orders)[text,hint]=orders;
+ let spireOrders;
+ if(!p.mission&&((p.ondaCourse||p.kesselCourse)&&routeEnd==='Chugoku'||p.ashbyCourse||p.departureCourse&&routeEnd==='New York'||p.quillCourse&&routeEnd==='Cambridge'||p.wagerCourse&&routeEnd==='Dublin'||p.krellCourse&&routeEnd==='Leeds'||p.yardCourse&&routeEnd==='New Tokyo'||!routeEnd&&flight.autoMode!=='formation')){
+  const orders=ashbyIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders()||ondaIntervalOrders()||kesselIntervalOrders();if(orders){[text,hint]=orders;if(p.chapter===8||p.chapter===9)spireOrders=orders;}
  }
  const bidGuide=tradeHelmGuide();
  if(bidGuide){text=bidGuide.title;hint=bidGuide.hint}
@@ -845,6 +846,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
  const control=escort?.control||
   (shift&&text===shift.title&&shift.control)||
+  (spireOrders&&text===spireOrders[0]&&hint===spireOrders[1]&&spireOrders[2])||
   (wagerLeg&&text===wagerLeg.title&&wagerLeg)||
   (freight&&text===freight.title&&freight.control)||
   (bidGuide&&text===bidGuide.title&&bidGuide.control)||
