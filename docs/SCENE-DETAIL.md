@@ -4,7 +4,7 @@ Jeremy wants the live scene to hold up beside its illustrated counterpart. Check
 
 The columns below describe what to build or inspect. An illustration in this register identifies a reference. Registration of a screenshot establishes that the game can capture a view. Neither establishes Jeremy’s visual approval. The opening, Hearth medical arrival, bar, motor pool, Slate handover and Beckford lab have live capture evidence in the handoff. Verify each later set through its own gameplay route. [Current handoff](HANDOFF.md) · [Gameplay capture generator](../scripts/generate-previews.mjs)
 
-The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-938/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
+The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier comparison. For the current review use [Hearth at the window](http://127.0.0.1:8942/carrier-939/review-hearth.html?start=askkade). Keep the single-room review open before extending changes elsewhere.
 
 ## Hearth · matching the four-second frame
 
@@ -23,6 +23,12 @@ The [Senet doorway shot study](SENET-DOOR-STUDY.md) records an earlier compariso
 
 11. Use Performance before choosing a question. Select Kade’s “I work missing freight” and check the M at 0.47 s, the F at 0.77 s and the vowel at 0.93 s. At 4.02 s set Camera angle to −37 and check her lifted chin, fringe and brow. The outer hair guides can miss the scalp and end too far forward. Bend those ends around the temple in head coordinates, then vary individual fibres. For Rook’s “Somebody was holding a dressing” compare 2.08 s with 2.20 s. Play voice follows the recording clock. Pose and quarter-speed replay sample the same rig silently. Return to live restores the conversation.
 12. After changing a take, regenerate the amplitude data with `node scripts/sample-speech-motion.mjs` and the booth timing with `python3 scripts/align-hearth-booth.py` from the repo root using PocketSphinx 5.0.4, ffmpeg and Node. Check the word boundaries in `src/hearth-booth-phones.js` against the new performance, then retime the brow and head accents in `boothReaction`. Run `node --test tests/senet-speech.test.mjs tests/hearth-guidance.test.mjs tests/flight-review.test.mjs`. Check clip hashes, lip seals and full blink closure again after any change to the cheeks or eyelids.
+
+**Review 939, Rook and Kade’s eyes.** In **Taking a seat**, choose **Rook eye detail** or **Kade eye detail** and **Match booth detail**. Move through 1.70–1.95 s for Rook and 2.47–2.72 s for Kade. Closure starts near 1.78 and 2.55 s. Change the angle and look for exposed iris, socket light and sliding lash shadows. For dialogue, select a line first, then the eye view. **Compare at 4 s** → **Rook’s eyes** or **Kade’s eyes** gives the quiet frame at the angle of the painting.
+
+1. Check the aperture with and without a smile. Measure visible globe pixels by depth testing actual posed triangles. For both actors the relaxed lids and the seated expression sealed at peak from the front and ±0.61 radians. The old camera alone missed a slit. Fit the lower rim to the iris and reduce upper lid travel as the smiling cheek lifts. Test reopening in reverse as a check on cached pose data.
+2. Tie lash shade to the upper lid’s UV arc and reduce pendant light inside the socket. Scrub before, during and after the peak. The close-ups still show a heavy dark area when closed and a hard lower edge. Compare the far eye and brow placement at the booth angle before doing another pass on colour.
+3. Mean absolute channel differences at four seconds, 938 → 939, were 17.12 → 17.35 and 31.43 → 31.59 on Rook’s eyes (533,271,52,38 and 592,263,29,23). Kade’s were 26.19 → 26.02 and 13.27 → 13.18 (1154,284,53,76 and 1224,301,71,54). Neither the eyelid seal nor the still-frame scores establish visual approval.
 
 **Review 938, Rook’s hair and profile.** Use **Rook head-on**, **Match booth detail**, and the four-second seated pose. Sweep **Camera angle** to each end. Look at the part, the skin over the ear and the nostrils. Return to **Compare at 4 s** and use **Rook’s face** with **Wipe detail**. Approval remains open.
 

@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth eye motion
+
+**People first** · [Hearth 939 on this Mac](http://127.0.0.1:8942/carrier-939/review-hearth.html?start=askkade) → Taking a seat → Rook eye detail or Kade eye detail → Match booth detail. Scrub through 1.78 s for Rook and 2.55 s for Kade. Compare at 4 s → Rook’s eyes or Kade’s eyes → Wipe detail. Keep this a single-room development study pending Jeremy’s visual review.
+
+**a71a603e** · Curved the rim under each iris, adjusted the blink for the lift of Rook’s cheek, attached lash shade to the moving lid and reduced socket glare. Added close-up cameras and matched crops to the review generator. Both actors seal the eyes from three directions. Additional sampled frontal opening and closing sweeps at three smile weights were monotonic and reversible. See SCENE-DETAIL for method and mixed still-frame results.
+
+**Checks and next work** · 247 selected tests passed, then all 14 flight review tests passed again after adding the new lenses. Both shader variants linked. Verified 939’s generated script, controls, reference and ten clips over HTTP. Viewed DeckRaster close-ups and the four-second two-shot. Actual browser WebGL motion and playback remain unverified. Closed lids still read too dark, Rook’s far eye and hair silhouette are off, and the skin needs finer detail. Check the position and spacing of both eyes against the painting before another colour pass. Preserve full blink closure and the 938 profile work.
+
 ## December 18 · Hearth hair and nose fitting
 
 **People first** · [Hearth 938 on this Mac](http://127.0.0.1:8942/carrier-938/review-hearth.html?start=askkade) → Rook head-on → Match booth detail → Pose 4.00 s → sweep Camera angle. Compare at 4 s → Rook’s face → Wipe detail. Keep 937 available. Jeremy has not signed off on expanding to other scenes.
