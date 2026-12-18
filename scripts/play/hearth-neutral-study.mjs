@@ -10,6 +10,7 @@ import {facing,standingRig,settle} from './rook-facing.mjs';
 import {facialResiduals,settleFace,balanceFace,forearm,soles} from './rook-balance.mjs';
 import {fitYoke} from './rook-yoke.mjs';
 import {fitCollar} from './rook-collar.mjs';
+import {dressFringe} from './rook-fringe.mjs';
 import {fitLocks} from './rook-locks.mjs';
 import {hems} from './rook-hems.mjs';
 import {portrait,skinAtlas,settleLips} from './rook-portrait.mjs';
@@ -27,7 +28,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -39,7 +40,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const restFit=variant==='--rest-fit';
+const fringeFit=variant==='--fringe-fit';
+const restFit=variant==='--rest-fit'||fringeFit;
 const yokeFit=variant==='--yoke-fit'||restFit;
 const collarFit=variant==='--collar-fit'||yokeFit;
 const earFit=variant==='--ear-fit'||collarFit;
@@ -264,6 +266,7 @@ for(const role of roles){
                  settleFace(head,donor);
                  console.log('Peak reflected distance in mm',facialResiduals(before,head.obj.m,donor));
                  settleLips(head,surface,face);
+                 if(fringeFit)dressFringe(draws,head,surface,face,setup.face,{original,setup,source});
                }
              }
            }

@@ -255,14 +255,14 @@ function equations(volume,garments){
 const weights={'face-3':4,'face-5':3,'face-4':2.5,'body-6':1.35,'rear-1':1.2,'rear-2':1.2};
 const fineWeights={...weights,'face-2':2.5,'face-6':5.5,'rear-2':1.5};
 
-export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={},maxHeight=1285,band,hull}={}){
+export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={},maxHeight=1285,band,hull,allAngles=false}={}){
  if(garments&&volume!==fine&&volume!==lowerLeg)throw Error('Use the fine lattice for garments');
  const {count,displacement,readGrid}=volume;
  const influence=volume===crown?{}:volume===fine?fineWeights:weights;
  const {points,index}=surface(draws);
  // The profile, nape and oblique views share edges with more densely
  // sampled front views. Retain their influence during the joint fit.
- const selected=ref.images.filter(im=>garments?im.name!=='face':volume!==crown||im.name==='face');
+ const selected=ref.images.filter(im=>garments?im.name!=='face':allAngles||volume!==crown||im.name==='face');
  const targets=referenceViews({images:selected},cameras,folder);
  const grid=new Float64Array(count*3),moved=points.slice(),move=displacement(grid),tmp=[];
  const residual=(a,b,t,u,v,w,d,weight)=>{
