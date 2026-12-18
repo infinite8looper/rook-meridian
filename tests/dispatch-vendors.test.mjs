@@ -65,3 +65,39 @@ test('a resident issuer hires against a local opposing faction and the encounter
  assert.ok(run("!dispatchRivals('Bounty Hunters Guild','Omicron Gamma').includes('Nomads')"));
  assert.ok(run("Object.keys(dispatchPopulationRows).length===systems.length&&Object.values(dispatchPopulationRows).every(row=>new Set(row).size===row.length)"));
 });
+
+function goldenRest(){
+ const {run}=game();
+ run(`mountViewer=()=>{};renderPortVista=()=>{};
+ p=newPilot('classic');Object.assign(p,{chapter:13,pardonGranted:true,system:'Bering',port:'Freeport 2',credits:103101});
+ const guild='Bounty Hunters Guild';
+ p.rep[guild]=-28.92;p.rep.Zoners=0;p.rep.Unioners=-66.08;
+ spawnLocal();stationPage('dispatch')`);
+ return run;
+}
+
+test('Golden Rest distinguishes the landing authority from its sole employer and quotes the live broker price',()=>{
+ const run=goldenRest();
+ assert.match(run('dispatchBody()'),/Landing authority · Free Settlers.*above −20.*Warrant Guild · -28.92.*88,000 cr/);
+ run("p.credits=85000");
+ assert.match(run("dispatchBody()"),/3,000 cr short/);
+ run("p.credits=103101;doAction('dispatchbroker')");
+ assert.ok(run("lastPortTab==='bar'&&p.credits===103101&&factionStanding(guild)===-28.92&&ui.innerHTML.includes('reconcile:Bounty%20Hunters%20Guild')"));
+ run("doAction('reconcile:Bounty%20Hunters%20Guild');doAction('dock:dispatch')");
+ assert.ok(run("p.credits===15101&&factionStanding(guild)===60&&dispatchEmployers().length===1&&jobs().length>0"));
+ assert.doesNotMatch(run('dispatchBody()'),/dispatchbroker|dispatchlead:/);
+});
+
+test('a nearby desk lead respects admission and does not charge, accept work or launch the ship',()=>{
+ const run=goldenRest();
+ run("const mark='dispatchlead:'+alternateDispatch().id");
+ assert.match(run('dispatchBody()'),/Select Quiet Rest for launch/);
+ run("p.rep.Independent=-20;doAction(mark)");
+ assert.ok(run("!p.launchTarget&&!alternateDispatch()"));
+ run("p.rep.Independent=0;doAction(mark);startPilot('classic')");
+ assert.ok(run("p.launchTarget==='Bering I'&&!p.mission&&p.port==='Freeport 2'&&p.credits===103101"));
+ run("launch();finishApproach()");
+ assert.equal(run("target()?.name"),'Bering I');
+ run("dockAt(target())");
+ assert.ok(run("jobs().some(job=>!contractRestriction(job))"));
+});
