@@ -244,6 +244,14 @@ New pilots see their home and its connected transit destinations rather than the
 
 Wrecks, artifact signals and uncharted jump holes now require sensor proximity (provisional 900/1200 units, reduced by interference). Discoveries persist by stable system/location keys; the chart retains known static locations even when live sensors are obscured. Hole-only passages become routable after discovery or supplied route information. A public gate does not automatically disclose a parallel jump hole. Mission objectives remain visible. Ordinary salvaged wrecks stay as empty physical landmarks and are skipped by automatic tractor collection. Original scanner ranges, rumor specificity and exact atlas placement still need auditing; visual chart/sensor checks remain open.
 
+### Dockside searches
+
+After the campaign or in Free Flight, visit the bar at Golden Rest Station in Far Passage, or Glass Gate Station in Veil-17. The mechanic and the freight captain can point you toward a missing pilot. Choose **Mark** on a lead, set the waypoint as your launch target and launch. The marker takes one of your eight local waypoint slots.
+
+Use **Plot search course** and read the last watch within 450 m of the marker. The local chart shows the recorded track when you select the waypoint. Fly the line and look for a hull contact. Interference can narrow sensor coverage. Choose the contact to leave the line, approach the hull, then fire on it to release the equipment. The tractor button retrieves one lot at a time. The final recovery frees the search waypoint. You can remove it sooner on the local chart.
+
+This guided search currently covers Thumbprint, Brood Hen and Strike Plate. Other wrecks still use their local clues and sensor returns. See [search tests](../tests/wreck-search.test.mjs) for what survives a reload.
+
 ## Mine fidelity pass
 
 A retail mine seeks the nearest eligible hull or installation surface within 400 m. The owner can trigger it after four seconds. Another ship can trigger it sooner, and the resulting blast can damage the owner. Its 16 m blast can destroy neighboring mines and cargo cases. The cartridge expires quietly after ten seconds. Player beams and projectiles can intercept mines selected from the HUD. [Source records and browser flight](RESEARCH.md#mine-audit)

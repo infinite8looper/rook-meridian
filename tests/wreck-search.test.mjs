@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {game} from '../scripts/play/seed-chapter.mjs';
+
+function pilot(veil=false){
+ const {run,context,updateFlightHud}=game({spoken:[]});
+ context.refreshOrders=updateFlightHud;
+ run(`mountViewer=()=>{};renderPortVista=()=>{};
+ p.system='${veil?'Sigma-17':'Bering'}';p.port='${veil?'Atka Research Station':'Freeport 2'}';
+ spawnLocal();mode='station';stationPage('bar');
+ const mark=()=>world.find(e=>e.wreckLead);
+ const wreck=name=>world.find(e=>e.outerWreck&&e.name===name);
+ const notes=()=>Object.values(p.notebook||{}).filter(e=>e.type==='wreck');
+ const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+ const press=()=>{const a=helm();if(a)doAction(a)};
+ const reload=()=>{save();startPilot('free')};
+ const embark=()=>{doAction('chartgoto:'+chart.selected);reload();doAction('launch');finishApproach()};
+ const at=(point,offset)=>{flight.pos=V.add(point,offset);flight.vel=[0,0,0];flight.throttle=0};
+ `);
+ return run;
+}
+
+test('a dockside lead preserves unrelated marks and leaves the hull off the chart until the sweep',()=>{
+ const run=pilot();
+ assert.match(run("ui.innerHTML"),/wrecklead:Thumbprint/);
+ run(`const personal=createWaypoint([120,15,930]);
+ doAction('wrecklead:Thumbprint');const start=mark().pos.slice();`);
+ assert.ok(run("page==='map'&&chart.level==='local'&&chart.selected===mark().id&&mark().pos[1]===1050"));
+ assert.match(run("ui.innerHTML"),/Scan the marker within 450 m/);
+ assert.ok(run("!chartContactVisible(wreck('Thumbprint'))&&!notes().some(e=>e.name==='Thumbprint')"));
+ run("back();doAction('wrecklead:Thumbprint')");
+ assert.equal(run("waypointRecords().length"),2);
+ run("embark();const plot=helm();at(mark().pos,[0,451,0]);scanTarget()");
+ assert.ok(run('target()===mark()&&!mark().sweep&&helm()===plot'));
+ run("at(mark().pos,[0,400,0]);doAction(plot)");
+ assert.ok(run("!flight.auto&&helm().endsWith('/scan')"));
+ run("press();reload()");
+ assert.ok(run("target()===mark()&&mark().sweep&&!flight.auto&&dist(start,mark().pos)>5000"));
+ assert.ok(run("!locationKnown(wreck('Thumbprint'))&&world.some(e=>e.channelLamp&&dist(start,e.pos)<200)"));
+ run(`at(start,[0,0,0]);press();for(let i=0;i<900&&!locationKnown(wreck('Thumbprint'));i++)updateFlight(1/30)`);
+ assert.ok(run("target()===mark()&&dist(wreck('Thumbprint').pos,flight.pos)<=900&&helm().endsWith('/target')"));
+ run('press();press();reload()');
+ assert.ok(run("target()===wreck('Thumbprint')&&getE(flight.auto)===target()"));
+ run(`for(let i=0;i<500&&flight.auto;i++)updateFlight(1/30);
+ const hull=target(),index=dawnManifest(hull)[0].index,before=inventoryCounts()[index]||0;
+ damageDawnStores(hull,hull.pos,9999);const take=helm();press();updateFlight(1/30);reload();`);
+ assert.ok(run("target()===wreck('Thumbprint')&&!helm()&&flight.tractorTargets.size===1"));
+ assert.match(run("independentBrief()"),/Tractor attached/);
+ run("doAction(take);updateSalvageTractor(2);reload();doAction(take)");
+ assert.ok(run("target().salvaged&&inventoryCounts()[index]===before+2&&!mark()"));
+ assert.ok(run("waypointRecords().length===1&&waypointRecords()[0].key===personal.waypointKey"));
+ assert.match(run("notebookNote(notes().find(e=>e.name==='Thumbprint'))"),/greasy whorl/);
+ assert.ok(run("Object.values(p.notebook).some(e=>e.type==='gun'&&e.id===index)"));
+});
+
+test('a full chart refuses the lead and removing a mark leaves the rumor available',()=>{
+ const run=pilot();
+ run("for(let i=0;i<MAX_PLAYER_WAYPOINTS;i++)createWaypoint([i*20,0,0]);doAction('wrecklead:Thumbprint')");
+ assert.ok(run("!mark()&&mode==='station'&&waypointRecords().length===MAX_PLAYER_WAYPOINTS"));
+ run("removeWaypoint(world.find(e=>e.waypointKey).id);doAction('wrecklead:Thumbprint');doAction('waypointremove:'+mark().id);back()");
+ assert.ok(run("!mark()&&mode==='station'&&ui.innerHTML.includes('wrecklead:Thumbprint')"));
+});
+
+test('both Glass Gate leads rotate through the public bar and only an active tip can be plotted',()=>{
+ const run=pilot(true);
+ assert.match(run("ui.innerHTML"),/wrecklead:Brood%20Hen/);
+ run("doAction('rumor');doAction('wrecklead:Brood%20Hen')");
+ assert.ok(run("!mark()&&mode==='station'"));
+ run("doAction('rumor');doAction('wrecklead:Brood%20Hen')");
+ assert.ok(run("!mark()&&ui.innerHTML.includes('wrecklead:Strike%20Plate')"));
+ run("doAction('wrecklead:Strike%20Plate');embark();at(mark().pos,[0,0,0]);press()");
+ assert.ok(run("mark().sweep&&!locationKnown(wreck('Strike Plate'))"));
+ run("at(mark().pos,[0,0,0]);press();reload()");
+ assert.ok(run("dist(mark().pos,nativeWreckPoint(p.system,wreckLead('Strike Plate').search.start))<1&&flight.auto===mark().id"));
+ assert.ok(run("!locationKnown(wreck('Brood Hen'))&&!locationKnown(wreck('Strike Plate'))"));
+});

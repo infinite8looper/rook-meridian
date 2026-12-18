@@ -732,7 +732,9 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  let text=off?'Reach '+p.mission.system:st?st.text:routeEnd?'Navigate to '+routeEnd:'Independent flight';
  let hint=off?'Autopilot follows the highlighted jump gate.':!st?'Open Contacts to select a destination.':st.patrol?patrolHint(st):st.convoy&&st.kind!=='kill'?foundryHint():st.kind==='meet'?wardBrief():st.kind==='incident'?isarHint():st.kind==='kill'?'R selects a hostile · hold fire to engage':st.kind==='contraband'?'Fire on marked caches · '+p.mission.n+' / '+st.count+' destroyed':st.kind==='salvage'?'B tractors nearby cargo · E approaches':st.kind==='race'?(p.mission.courierCourse&&!p.mission.n?'Cross the starting gate to start the clock':'Gate '+(p.mission.n+1)+' · '+Math.ceil(ringTime)+' seconds'):st.kind==='escort'?'E joins formation · stay within 500 m':st.kind==='scan'?'E approaches and scans the signal':'E engages docking autopilot';
  if(st&&p.slot==='register'&&p.mission.source==='story')hint=off?'Objective (N) → Cross the marked gate (F3)':registerHint(st)||hint;
- const berthGuide=independentBerthGuide();
+ const wreckGuide=wreckLeadGuide();
+ if(wreckGuide){text=wreckGuide.title;hint=wreckGuide.hint}
+ const berthGuide=!wreckGuide&&independentBerthGuide();
  if(berthGuide){text=berthGuide.title;hint=berthGuide.hint}
  const sectorLeg=sectorLegGuide();
  if(sectorLeg){text=sectorLeg.title;hint=sectorLeg.hint}
@@ -767,7 +769,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(!p.mission&&(p.willardCourse||!routeEnd&&flight.autoMode!=='formation')){
   const orders=kadeIntervalOrders();if(orders)[text,hint]=orders;
  }
- if(!sectorLeg&&(!p.mission||p.slot==='register'&&p.mission.source==='story')&&flight.localCourse){const destination=getE(flight.localCourse.destination);text='Best path · '+DisplayNames.text(destination?.name||'Destination');hint=(flight.localCourse.itinerary.length?'Following trade lanes':'Final approach')+' · Esc cancels the course';}
+ if(!sectorLeg&&!wreckGuide?.control&&(!p.mission||p.slot==='register'&&p.mission.source==='story')&&flight.localCourse){const destination=getE(flight.localCourse.destination);text='Best path · '+DisplayNames.text(destination?.name||'Destination');hint=(flight.localCourse.itinerary.length?'Following trade lanes':'Final approach')+' · Esc cancels the course';}
  if(st?.kind==='crossing'&&!off)hint=p.mission.gateCleared?'Customs key accepted · dock with the Colorado gate':'Fly to the marked gate for the customs check';
  if(st?.kind==='witness'&&!off)[text,hint]=witnessOrders();
  const copperTarget=(st?.kind==='witness'||st?.willardMeeting)&&copperTravelTarget();
@@ -856,6 +858,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   (convoyOrders&&text===convoyOrders[0]&&hint===convoyOrders[1]&&convoyOrders[2])||
   (letter&&text===letter.title&&hint===letter.hint&&letter.control)||
   (sectorLeg&&text===sectorLeg.title&&hint===sectorLeg.hint&&sectorLeg.control)||
+  (wreckGuide&&text===wreckGuide.title&&hint===wreckGuide.hint&&wreckGuide.control)||
   (berthGuide&&text===berthGuide.title&&hint===berthGuide.hint&&berthGuide.control)||
   (shift&&text===shift.title&&shift.control)||
   (spireOrders&&text===spireOrders[0]&&hint===spireOrders[1]&&spireOrders[2])||

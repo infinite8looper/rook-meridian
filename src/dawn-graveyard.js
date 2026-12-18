@@ -242,7 +242,11 @@ function collectDawnStore(pod){
  }
  if(complete){state.claimed|=bit;pod.dead=true}
  sound('tractor');flight.auto=null;
- if(state.claimed===(1<<manifest.length)-1){wreck.salvaged=true;(p.discovered??={})[wreck.entry]=true}
+ if(state.claimed===(1<<manifest.length)-1){
+  wreck.salvaged=true;(p.discovered??={})[wreck.entry]=true;
+  const mark=world.find(q=>q.wreckLead===wreck.name);
+  if(mark)removeWaypoint(mark.id);
+ }
  log('Recovered '+count+' × '+lot.name+' · '+wreck.name);notify(lot.name+' × '+count+' aboard');save();
 }
 function nullRoundTrade(sale){

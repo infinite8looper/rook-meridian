@@ -12,12 +12,22 @@ registerNativeWrecks('Bering',{offset:[-21397,50,-223],orientStations:true,ports
  {from:'gate:Texas',to:'Freeport 2',rings:[[-3006,-38227],[909,-31830],[4823,-25432],[8738,-19035],[12652,-12638],[16567,-6240],[20481,157]]}
 ]},[
  {name:'Thumbprint',hull:'Hawk',pos:[-21322,1000,26467],angles:[54,58,49],gun:'Adv. Tarantula',
+  search:{landmark:'Miners’ Rock',start:[-21600,1000,29800],end:[-21600,1000,23700],bearing:'South sweep',
+   record:'Last watch · running south, 1 km above the shipping plane. Watch for a weak return.'},
   interference:{pos:[-21320,1000,26468],r:1000,loss:.5},
   rumor:'“Try the southern side of the miners’ rock, a kilometre above the shipping plane. Thumbprint used to go quiet there while the patrol passed.”',
   note:'There’s a greasy whorl on the inside of the canopy. The pilot left both particle guns on their rails. Someone took the seat cushion.'}
 ]);
 
 // The dust exclusion is a population boundary. Only the inner 6 km harms a hull.
+// The old survey line passes clear of the claim on its eastern side.
+nativeWreckCharts.Bering.place=()=>{
+ const pieces=[[-22000,1000,29800,170],[-22167,930,30038,65],[-21914,1084,29540,46],[-22221,960,29690,32]];
+ for(const [i,[x,y,z,r]] of pieces.entries()){
+  add('rock',i?'Claim fragment '+i:'Miners’ Rock · old claim',nativeWreckPoint('Bering',[x,y,z]),
+   {model:[4,2,8,5][i],scale:r,r,yaw:i*1.3+.2,roll:i*.84,spin:.002,ore:0,hp:i?140:Infinity,fieldRock:true});
+ }
+};
 nativeWreckCharts.Bering.primary={
  name:'Far Passage primary',pos:nativeWreckPoint('Bering',[0,0,0]),radius:1000,color:'#ffe5a8',
  atmosphere:6000,lethalCenter:nativeWreckPoint('Bering',[9,0,28]),lethalRadius:6000,damage:100
@@ -31,10 +41,14 @@ registerNativeWrecks('Sigma-17',{offset:[12200,50,13028],ports:[
  ['hole:Omicron Theta',15733,14439,0],['hole:Sigma-19',-9401,-21261,-160],['hole:Sigma-13',-22441,-10245,-135],['gate:Sigma-19',7528,-31099,-150]
 ]},[
  {name:'Brood Hen',hull:'Rhino',pos:[20785,0,-2621],angles:[40,0,20],gun:'Heavy Starbeam',turret:['Adv. Starbeam Turret',5],cargo:['Alien Organisms',20],
-  rumor:'“The Brood Hen took twenty live flasks out past the last beacon, with five turrets to mind them. She is a long way east of the station and a little south of its line.”',
+  search:{landmark:'Incubator beacon',start:[17500,0,-2900],end:[23900,0,-2900],bearing:'East sweep',
+   record:'Feed pump still ticking east of the beacon. Stay level. Leave twenty spaces for live cargo.'},
+  rumor:'“The Brood Hen took twenty live flasks out past the last beacon, with five turrets to mind them. She is a long way east of the station and a little north of its line.”',
   note:'The flasks ride in a crate packed with straw, and somebody pencilled a hen on the lid. All five turrets are trained out to starboard. Nothing is trained to port.'},
  {name:'Strike Plate',hull:'Hammerhead',pos:[13065,0,16750],angles:[143,10,57],gun:'BLUE BLAZE',turret:['Gunslinger Mk I Turret',1],warheads:10,
-  rumor:'“A Guild hunter sat off the Hollow Lantern fold for a month with two blue guns no dealer would price. Look south-west of the fold, inside four kilometres.”',
+  search:{landmark:'Guild listening post',start:[14800,0,14900],end:[11100,0,18300],bearing:'Northwest sweep',
+   record:'Watch change · blue muzzle flashes to the northwest. Follow the old patrol track.'},
+  rumor:'“A Guild hunter sat off the Hollow Lantern fold for a month with two blue guns no dealer would price. Look northwest of the fold, inside four kilometres.”',
   note:'She lies nearly on her back. The two guns are a blue I have not seen on any rack, with no plate and a striker worn bright on each. The ten rounds beside them carry the Guild’s thumb-wide bands.'}
 ]);
 

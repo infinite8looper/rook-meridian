@@ -227,6 +227,8 @@ function kadeIntervalOrders(){
 }
 
 function independentBrief(){
+ const search=p&&!p.mission&&wreckLeadGuide();
+ if(search)return search.title+' · '+search.hint;
  if(p?.slot==='register'&&!p.mission){
   const next=valeDispatch();
   return next?DisplayNames.text(valeNotes[p.chapter-1])+' '+next.hint:null;
