@@ -849,13 +849,14 @@ test('the booth camera sees enamel only through parted lips and no exposed eyes 
  const report=run(`(()=>{
    renderer.canvas={width:1672,height:941};
    const {camera,cast}=hearthBarParty('booth',4,'','',0,4);
-   const headEnd=hearthHeadFaces.length,mouthEnd=headEnd+crewMouthFaces.length;
    const [right,up,axis]=camera.basis,f=470.5/Math.tan(camera.fov/2);
    const report={};
    for(const actor of cast.filter(a=>a.boothPortrait)){
      renderer.mesh=(key,build,pos,scale,basis,material)=>{
        if(!key.startsWith('arrival head '))return;
        const head=build(),skin=new DeckJointSkin(head);
+       const mouth=head.mouthFaces||crewMouthFaces;
+       const headEnd=(head.headFaces||hearthHeadFaces).length,mouthEnd=headEnd+mouth.length;
        const rook=actor.role==='rook';
        function expose(jaw,performance,eyes=false){
          const width=174,height=89,left=rook?475:1130,top=(rook?249:266)+(eyes?0:80);
@@ -882,7 +883,7 @@ test('the booth camera sees enamel only through parted lips and no exposed eyes 
              if(z<depth[index])continue;
              depth[index]=z;
              const globe=head.uv[i*2]>.819&&head.uv[i*2+1]>.51&&head.uv[i*2+1]<.70;
-             const enamel=i>=headEnd&&crewMouthVertices[13*crewMouthFaces[i-headEnd]+12]!==2;
+             const enamel=i>=headEnd&&crewMouthVertices[13*mouth[i-headEnd]+12]!==2;
              visible[index]=Number(eyes?globe:enamel);
            }
          }

@@ -55,29 +55,16 @@ function boothExpression(m,brow=false){
    pose.p[j+1]+=.0026*ramp*liftLid;
    pose.p[j+2]+=.0007*ramp*liftLid;
    const corner=oval(.036,.071,.022,.027),cheek=oval(.056,.104,.027,.023);
-   // The camera looks across his right cheek. Pull the far corner
-   // higher and keep the near cheek lift above the lip. A symmetric
-   // lift here tips the visible opening down towards the incisors.
-   const far=smoothStep(clamp((.036-x)/.046,0,1));
-   const pull=ramp;
+   // Apply one continuous lift across both lips. Let the left side
+   // lead slightly, with no sharp change of slope at the philtrum.
+   const lead=smoothStep(clamp((.027-x)/.054,0,1));
    const lip=oval(0,.070,.026,.010),dimple=oval(.045,.072,.010,.013);
-   // Carry the visible corner back toward the ear as the cheek
-   // rises. Leave the centre close to the fixed dental arch.
-   const near=smoothStep(clamp((x-.007)/.023,0,1));
-   // The outer corners lift while the middle of the lower lip drops.
-   // Carry the lip seam together even when he holds the smile closed.
    const bow=oval(.038,.066,.011,.014),arch=oval(.011,.069,.015,.014);
-   const lift=oval(.014,.066,.009,.011)*smoothStep(clamp(-x/.012,0,1));
-   // Let the near corner relax as the far side curls up. Move both
-   // lip margins together here so consonants can still close the jaw.
-   const relax=oval(.031,.068,.019,.019)*near;
-   const curl=oval(.010,.068,.014,.014)*smoothStep(clamp(-x/.008,0,1));
-   pose.p[j]+=pull*(((.0044+.003*near)*corner+.0031*cheek)*clamp(x/.022,-1,1)-.0026*curl);
-   pose.p[j+1]+=pull*((.0054+.0103*far-.00055*near)*corner+.0091*cheek+.0055*lip+.0053*dimple+.0027*bow+.0025*arch+.0024*lift-.0036*relax+.0026*curl);
-   // The inside of the far lip clears the canine on a broad smile.
-   // Ease the fold before reaching the visible outer vermilion.
+   const relax=oval(.031,.068,.019,.019)*smoothStep(clamp((Math.abs(x)-.007)/.023,0,1));
+   pose.p[j]+=ramp*((.0065*corner+.0031*cheek)*clamp(x/.022,-1,1));
+   pose.p[j+1]+=ramp*((.0052+.0022*lead)*corner+.0091*cheek+.0058*lip+.0053*dimple+.0027*bow+.0025*arch-.0036*relax);
    const inside=oval(.018,.065,.019,.018)*smoothStep(clamp(-x/.013,0,1))*smoothStep(clamp((.133-z)/.024,0,1));
-   pose.p[j+2]+=pull*((.0018-.004*far-.0057*near)*corner+.0042*cheek-.0023*dimple+.0012*curl+.0044*inside);
+   pose.p[j+2]+=ramp*(-.0039*corner+.0042*cheek-.0023*dimple+.0022*inside);
  }
  fitBoothNormals(pose);
  const changes=[];
@@ -87,6 +74,86 @@ function boothExpression(m,brow=false){
    changes.push(i*2,...delta,...[0,1,2].map(j=>pose.n[i+j]-m.n[i+j]));
  }
  return Float32Array.from(changes);
+}
+// Bisect the selected edges without T junctions. Each caller shares one
+// midpoint between both triangles and supplies its own set of skin weights.
+function splitCrewTriangle(a,b,c,edge,emit){
+ let u=edge(a,b),v=edge(b,c),w=edge(c,a);
+ if(!u&&!v&&!w){emit(a,b,c);return}
+ if(u&&v&&w){emit(a,u,w);emit(u,b,v);emit(w,v,c);emit(u,v,w);return}
+ // Rotate so AB is split and CA is whole.
+ while(!u||w){[a,b,c]=[b,c,a];[u,v,w]=[v,w,u]}
+ emit(a,u,c);
+ if(v){emit(u,b,v);emit(u,v,c)}else emit(u,b,c);
+}
+
+// Round the lips and visible crowns before the hair and neck are added.
+// The neutral skin and the open jaw have different curvature. Transfer
+// the change of curvature as part of the jaw shape, including at closure.
+function refineBoothMouth(m){
+ const out={p:[],n:[],c:[],uv:[],e:[],speechShape:[],smile:[],brow:[],headFaces:[],mouthFaces:[],faceEdges:[]};
+ const fitted=['smile','brow'];
+ const shapes=fitted.map(key=>{
+   const map=new Map(),rows=m[key];
+   for(let i=0;i<rows.length;i+=7)map.set(rows[i]/6,rows.slice(i+1,i+7));
+   return map;
+ });
+ const end=hearthHeadFaces.length;
+ const source=i=>{
+   const skin=i<end;
+   const id=skin?hearthHeadFaces[i]:crewMouthFaces[i-end];
+   return {id,skin,p:m.p.slice(3*i,3*i+3),n:m.n.slice(3*i,3*i+3),
+     c:m.c.slice(3*i,3*i+3),e:m.e[i],uv:m.uv.slice(2*i,2*i+2),
+     jaw:m.speechShape.slice(6*i,6*i+6),fit:shapes.map(map=>map.get(i))};
+ };
+ const emit=(a,b,c)=>{
+   for(const v of [a,b,c]){
+     const at=out.speechShape.length;
+     out.p.push(...v.p);out.n.push(...v.n);out.c.push(...v.c);out.uv.push(...v.uv);
+     out.e.push(v.e);out.speechShape.push(...v.jaw);
+     (v.skin?out.headFaces:out.mouthFaces).push(v.id);
+     for(let k=0;k<fitted.length;k++)if(v.fit[k])out[fitted[k]].push(at,...v.fit[k]);
+   }
+ };
+ const zero=[0,0,0,0,0,0],edges=new Map();
+ const mean=(a,b)=>a.map((v,i)=>(v+b[i])*.5);
+ const edge=(a,b)=>{
+   const skin=a.skin;
+   const p=mean(a.p,b.p);
+   // Keep the closed seam and all points outside the mouth in place.
+   if(skin){
+     if(p[2]<.094||p[1]<.044||p[1]>.089||Math.abs(p[0])>.048)return null;
+   }else if(crewMouthVertices[13*a.id+12]!==0)return null;
+   if(dist(a.p,b.p)<(skin?.0028:.0017))return null;
+   const key=(skin?1:-1)*(Math.min(a.id,b.id)*65536+Math.max(a.id,b.id));
+   if(edges.has(key))return edges.get(key);
+   // Cubic tangent interpolation, limited at the lip seal and tooth tips.
+   const bend=(da,db)=>{
+     const u=V.unit(V.add(a.n,da.slice(3))),v=V.unit(V.add(b.n,db.slice(3)));
+     const d=V.add(V.sub(b.p,a.p),V.sub(db,da));
+     const h=V.sub(V.mul(v,V.dot(v,d)),V.mul(u,V.dot(u,d)));
+     return V.mul(h,Math.min(.125,(skin?.00042:.00019)/(V.len(h)||1)));
+   };
+   const rest=bend(zero,zero);
+   const delta=(u=zero,v=zero)=>{
+     const q=mean(u,v),change=V.sub(bend(u,v),rest);
+     for(let j=0;j<3;j++)q[j]+=change[j];
+     return q;
+   };
+   // The rigid upper arch only uses the source index to identify the
+   // tissue. Skin edges also need both source IDs for the speech channels.
+   const id=skin?hearthHeadVertices.length/8+out.faceEdges.length/2:a.id;
+   if(skin)out.faceEdges.push(a.id,b.id);
+   const v={id,skin,p:V.add(p,rest),n:V.unit(V.add(a.n,b.n)),c:mean(a.c,b.c),e:a.e,
+     uv:mean(a.uv,b.uv),jaw:delta(a.jaw,b.jaw),
+     fit:a.fit.map((u,k)=>u||b.fit[k]?delta(u,b.fit[k]):null)};
+   edges.set(key,v);
+   return v;
+ };
+ for(let i=0;i<m.e.length;i+=3)splitCrewTriangle(source(i),source(i+1),source(i+2),edge,emit);
+ for(const key of fitted)out[key]=Float32Array.from(out[key]);
+ for(const key of ['headFaces','mouthFaces','faceEdges'])out[key]=Uint16Array.from(out[key]);
+ Object.assign(m,out);
 }
 // The painting is 1672 by 941. Each row of a garment panel gives y
 // and its left and right cut edges. The head, hands and table stay out
@@ -229,14 +296,7 @@ function refineBoothHand(m,mirror){
    }
  };
  for(let i=0;i<ids.length;i+=3){
-   let a=source(i),b=source(i+1),c=source(i+2);
-   let u=edge(a,b),v=edge(b,c),w=edge(c,a);
-   if(!u&&!v&&!w){emit(a,b,c);continue}
-   if(u&&v&&w){emit(a,u,w);emit(u,b,v);emit(w,v,c);emit(u,v,w);continue}
-   // Rotate so AB is split and CA is whole.
-   while(!u||w){[a,b,c]=[b,c,a];[u,v,w]=[v,w,u]}
-   emit(a,u,c);
-   if(v){emit(u,b,v);emit(u,v,c)}else emit(u,b,c);
+   splitCrewTriangle(source(i),source(i+1),source(i+2),edge,emit);
  }
  return Object.assign(m,out);
 }
@@ -600,12 +660,15 @@ function boothHarness(m,side,breast,quad,tube){
 function boothLapel(m,side,breast,quad,tube){
  const along=(x,y,z)=>[side*x,y,z];
  const inner=along(.079,1.329,.127),tip=along(side>0?.189:.157,1.375,.087);
- const nape=along(.094,1.437,-.014),roll=along(.071,1.413,.044);
+ // Rook turns over his left clavicle. Fold that wing back
+ // towards the shoulder to keep the seam below the moving jaw.
+ const nape=side<0?along(.116,1.428,-.070):along(.094,1.437,-.014);
+ const roll=side<0?along(.122,1.389,.034):along(.071,1.413,.044);
  const point=(u,v)=>{
    const p=V.mix(V.mix(inner,tip,u),V.mix(roll,nape,u),v);
    const fold=Math.sin(v*Math.PI),round=Math.sin(u*Math.PI);
    p[0]+=side*(.009*fold-.004*round);
-   p[1]+=.014*round*v-.005*round*(1-v);
+   p[1]+=(side<0?.011:.014)*round*v-.005*round*(1-v);
    p[2]+=.022*fold+.008*round;
    return p;
  };

@@ -185,7 +185,7 @@ function boothElbow(body,shoulder,axis,pole,projection,upperLength){
  }
  return tryRoll(hi*sign).elbow;
 }
-function arrivalActor(actor,t,{measureEyes=false}={}){
+function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
  const {role,pos,yaw,along=0,distance=1,phase=0,look}=actor,fit=arrivalBuilds[role];
  const scale=(actor.scale??1)*(fit?.stature??1),chest=(fit?.chest??1)*(actor.coatWidth??1);
  const r=renderer,root=V.basis(yaw),world=local=>mountToWorld(local,pos,root,scale);
@@ -261,6 +261,7 @@ function arrivalActor(actor,t,{measureEyes=false}={}){
  const eyeTarget=actor.watchBand||actor.partnerGaze;
  const socket=measureEyes||eyeTarget?mountToWorld([0,boothEyeHeight[role],.096],world(headOrigin),worldAxes(head),scale*portraitScale):null;
  if(measureEyes)return socket;
+ if(measureHead)return {origin:world(headOrigin),basis:worldAxes(head),scale:scale*portraitScale};
  // The throat is tucked into the shirt. Carry the articulated chin
  // and both jaw corners into that frame before drawing either mesh.
  const shirtSize=fit?[chest,shirtStretch,fit.depth]:null;

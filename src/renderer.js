@@ -392,6 +392,8 @@ class SpaceRenderer{
      float roll=hinge*smoothstep(0.,.043,.072-aP.z);
      px+=(rook?vec2(.40,.43)*(vec2(464.,400.)-px):vec2(.67,.63)*(vec2(1283.,435.)-px))*roll;
      if(!rook){
+      // Preserve the far brow and cheek from the native skin island.
+      weight*=1.-smoothstep(-.005,.018,aP.x)*smoothstep(.073,.105,aP.y)*smoothstep(0.,.026,.213-aP.y);
       float neck=smoothstep(0.,.019,.104-aP.y)*smoothstep(0.,.029,.079-aP.z)*smoothstep(-.012,.033,aP.z);
       weight*=1.-.68*neck*smoothstep(1297.,1311.,px.x);
       px.x-=neck*max(0.,px.x-1292.)*.71;
@@ -945,7 +947,10 @@ class SpaceRenderer{
        vec3 shadow=mix(shade,vec3(.386,.228,.168),.34);
        shadow*=1.-.16*lidEdge-(pilot?.33:.51)*lashes;
        shade=mix(shade,shadow,cover);
-       shade*=1.-brow*(pilot?.45:.52);
+       // Her far brow moves with the skin texture during an expression.
+       // Keep a second dark arch from staying behind on the forehead.
+       float farBrow=pilot?0.:smoothstep(-.005,.018,loc.x);
+       shade*=1.-brow*(pilot?.45:.52)*(1.-farBrow);
        // Fine crease above the upper lid, with the lower lid catching
        // a trace of the warm table light on the side facing the lamp.
        float fold=1.-smoothstep(.0006,.0028,abs(orbit-line-.0043));
@@ -974,8 +979,15 @@ class SpaceRenderer{
        tissue*=1.-.66*seam;
        float wet=1.-smoothstep(.001,.004,abs(edgeLip-.016));
        tissue+=vec3(.18,.13,.109)*wet*centre*smoothstep(.04,.46,pore);
+       if(pilot){
+        float ridge=smoothstep(.004,.019,-edgeLip);
+        float under=1.-smoothstep(0.,.013,abs(edgeLip-.010));
+        tissue+=vec3(.067,.049,.034)*ridge;
+        tissue*=1.-.30*under;
+       }
        shade=mix(shade,tissue,lip*(.58+.25*centre));
        if(pilot){
+        if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)shade*=.28;
         float cut=loc.x-.07+(loc.y-.108)*.35;
         float line=1.-smoothstep(.0005,.0025,abs(cut+.0008*spot));
         line*=(1.-smoothstep(.008,.018,abs(loc.y-.108)))*smoothstep(.033,.067,loc.z);

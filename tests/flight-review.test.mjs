@@ -386,7 +386,12 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
    pause(){this.paused=true}
   }
   let clock=100;
-  const game={lookAt:(eye,at,fov)=>({eye,at,fov}),hearthBarParty:(place,t,...line)=>({place,t,line,camera:{fov:.43,boothLight:1}})};
+  const game={lookAt:(eye,at,fov,up)=>({eye,at,fov,up}),
+   arrivalActor:({role},age,query)=>{
+    assert.equal(query.measureHead,true);
+    return {origin:[role==='kade'?3:7,age,0],basis:[[1,0,0],[0,1,0],[0,0,1]],scale:1};
+   },
+   hearthBarParty:(place,t,...line)=>({place,t,age:t,line,cast:[{role:'rook'},{role:'kade'}],camera:{fov:.43,boothLight:1}})};
   const frame={set src(v){loads.push(v)},contentWindow:game,contentDocument:{getElementById:key=>key==='ui'?ui:null}};
   const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>({hud,match,slide,shift,slow,live,scrub,instant,reach,take,listen,transcript}[k]||{}),querySelectorAll:()=>buttons};
   const lens=vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1]+'\nlens',{Audio,URLSearchParams,location:{search:'?start='+start},document,performance:{now:()=>clock}});
@@ -446,7 +451,18 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   assert.equal(shot().line[2],.77);
   assert.equal(shot().line[0],'Kade');
   assert.equal(shot().camera.fov,.225);
-  lens.capture=true;assert.equal(shot().line[0],'');lens.capture=false;
+  for(const [label,x] of [['Kade head-on',3],['Rook head-on',7]]){
+   buttons.find(b=>b.textContent===label).onclick();
+   const camera=shot().camera;
+   assert.equal(camera.at[0],x);
+   assert.equal(camera.eye[1],4+.77+.105);
+   assert.equal(camera.eye[0],x);
+   assert.equal(camera.up[1],1);
+   shift.value='36';shift.oninput();
+   assert.ok(shot().camera.eye[0]>x);
+   assert.equal(shot().line[2],.77);
+  }
+  lens.capture=true;assert.equal(shot().line[0],'');assert.equal(shot().camera.fov,.43);lens.capture=false;
   scrub.value=93;scrub.oninput();
   assert.ok(audio.paused);
   assert.equal(shot().line[2],1.55);

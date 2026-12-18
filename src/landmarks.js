@@ -7569,7 +7569,7 @@
       vertex(a[i]);vertex(a[k]);vertex(b[k]);
       if(j+1<rows){vertex(a[i]);vertex(b[k]);vertex(b[i])}
     }
-    const bedMesh={p:m.p.slice(0,hearthHeadFaces.length*3).concat(m.p.slice(first))};
+    const bedMesh={p:m.p.slice(0,(m.headFaces||hearthHeadFaces).length*3).concat(m.p.slice(first))};
     boothFringe(m,bedMesh,rook,grow(rook?749:251));
     for(const side of [-1,1])for(let i=0;i<43;i++){
       const q=(i+random()*.67)/43;
@@ -7674,8 +7674,8 @@
       // Carry the soft lower lip farther than the corners on opening.
       // This delta vanishes at closure, including M, B and P.
       const curl=booth&&pilot?smoothStep(clamp((-speech[edit+1]-75)/65,0,1))*
-        Math.exp(-(((x-.011)/.016)**2+((y-.061)/.011)**2))*smoothStep(clamp((z-.084)/.015,0,1)):0;
-      m.speechShape.push(speech[edit]*.0001*width,speech[edit+1]*.0001-seal-.0036*curl,speech[edit+2]*.0001*depth,
+        Math.exp(-(((Math.abs(x)-.012)/.014)**2+((y-.061)/.011)**2))*smoothStep(clamp((z-.084)/.015,0,1)):0;
+      m.speechShape.push(speech[edit]*.0001*width,speech[edit+1]*.0001-seal-.0044*curl,speech[edit+2]*.0001*depth,
         speech[edit+3]*.001/width,speech[edit+4]*.001,speech[edit+5]*.001/depth);
       // The flared base ends below the turned-up collar in every head pose.
       const collar=fieldworker?smoothStep(clamp(-y/.092,0,1)):0;
@@ -7751,7 +7751,7 @@
       // Shorten the point of the near canine. Blend into the sides
       // of the crown and leave the incisor edges and roots in place.
       const tip=upper?Math.exp(-(((Math.abs(v[i])-201)/22)**2))*smoothStep(clamp((644-v[i+1])/24,0,1)):0;
-      const seat=upper?.0024-.0015*smoothStep(clamp((v[i]-75)/127,0,1))+.00115*tip:0;
+      const seat=upper?.00274-.0015*smoothStep(clamp((v[i]-75)/127,0,1))+.00115*tip:0;
       const recess=crown?.0015:upper?.001:booth&&pilot&&tissue===1?.004:0;
       m.p.push(v[i]*.0001*width,v[i+1]*.0001+seat+.0105*lift-(crown?(tissue===0?.0013:.0018):0),
         v[i+2]*.0001*depth+.004*lift-recess);
@@ -7770,6 +7770,7 @@
         *(1-.46*smoothStep(clamp((v[i+1]-632)/82,0,1))):1;
       m.c.push(...scale(mouthTones[tissue],light*shade));m.e.push(fieldworker||booth?-7:0);m.uv.push(-1,0);
     }
+    if(booth&&pilot)refineBoothMouth(m);
     const rim=hearthNeckHem.map(index=>{
       const at=index*8,v=hearthHeadVertices,y=v[at+1]*.0001,c=fieldworker?smoothStep(clamp(-y/.092,0,1)):0;
       return [v[at]*.0001*width*(1-.32*c),y-.030*c,v[at+2]*.0001*depth*(1-.20*c)];
@@ -8162,12 +8163,14 @@
     }
     // Rook's worn, turned collar at Hearth. The stand wraps the back of
     // the neck. Its folded wings open above the notches of the two lapels.
+    if(barCollar&&pilot)m.collarStart=m.e.length;
     if(barCollar&&pilot)for(const side of [-1,1]){
       const sample=(u,v)=>{
         const angle=.89+(Math.PI-.89)*u,front=Math.cos(angle),flare=Math.pow(1-u,6);
         const fold=Math.sin(Math.PI*v);
-        const x=.114-.022*v+.016*fold+.031*flare;
-        const z=.097-.020*v+.009*fold;
+        const back=smoothStep(clamp((-front+.03)/.66,0,1));
+        const x=.114-.022*v+.016*fold+.031*flare+.026*back;
+        const z=.097-.020*v+.009*fold+(.031+.025*v)*back;
         return [side*x*Math.sin(angle),1.326+.068*v-.055*flare*(1-v)+.006*Math.sin(4*angle)*fold,
           -.008+z*front+.037*flare*(1-v)];
       };
@@ -8184,6 +8187,7 @@
         tube(m,sample(a,.938),sample(a+.67/36,.938),.00068,.00068,'#b28b57',5);
       }
     }
+    if(barCollar&&pilot)m.collarEnd=m.e.length;
     const coat=m;
     // Each lapel turns over the breast, with a narrow outer edge and inner facing.
     for(const s of [-1,1]){
@@ -8346,7 +8350,9 @@
       m.boothSurface='leather';
       // Open the shirt to the sternum. Carry the throat into the V under
       // the jaw, and turn two separate sewn plackets back over the edge.
+      m.wingStart=m.e.length;
       for(const side of [-1,1])boothLapel(m,side,breast,quad,tube);
+      m.wingEnd=m.e.length;
       const top=1.422,bottom=1.239;
       // The open shirt pulls across the chest as he leans on the
       // counter. Both edges and the throat share the same biased cut.

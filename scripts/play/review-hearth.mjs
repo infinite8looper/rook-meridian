@@ -28,7 +28,19 @@ function boothLenses(game,controls){
   // Leave the actual conversation and all clocks alone.
   if(place==='booth'&&controls.capture)args=[4,'','',4,4];
   const room=original(place,...args),shot=shots[controls.label];
-  if(place==='booth'&&controls.enabled&&shot){
+  if(place!=='booth'||controls.capture||!controls.enabled)return room;
+  const role=controls.label==='Rook head-on'?'rook':controls.label==='Kade head-on'?'kade':null;
+  if(role){
+   const actor=room.cast.find(a=>a.role===role);
+   if(!actor)return room;
+   // Stay aligned to the live skull, including head roll. Orbit about
+   // the philtrum without changing the speech, gaze or light sources.
+   const {origin,basis:[side,up,front],scale}=game.arrivalActor(actor,room.age,{measureHead:true});
+   const at=origin.map((v,i)=>v+scale*(.105*up[i]+.101*front[i]));
+   const angle=controls.shift*Math.PI/2;
+   const eye=at.map((v,i)=>v+.79*(Math.cos(angle)*front[i]+Math.sin(angle)*side[i]));
+   Object.assign(room.camera,game.lookAt(eye,at,.405,up));
+  }else if(shot){
    const eye=[-16.24,1.188,20.04+controls.shift];
    Object.assign(room.camera,game.lookAt(eye,...shot));
   }
@@ -151,6 +163,8 @@ export async function reviewHearth(site){
   ['Mug and hand',305,545,452,307],
   ['Rook',136,63,682,620],
   ['Kade',974,115,684,634],
+  ['Rook head-on',288,76,400,400],
+  ['Kade head-on',1052,82,400,400],
   ['Crossed hands',1086,527,514,242],
   ['Patrons and apron',644,0,454,511]
  ];
@@ -209,7 +223,7 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <clipPath id="area"><rect width="1672" height="941"/></clipPath>
 <image clip-path="url(#area)" width="1672" height="941" href="${painting}?v=${art}"/></svg>
 <nav aria-label="Inspect the painting">${buttons}</nav>
-<p>Choose a painted detail. At the booth, use <b>Match booth detail</b> to inspect the same subject in 3D. Slide the camera to check contact and depth. Choose <b>Game camera</b> to see the normal shot again.</p></section>
+<p>Choose a painted detail. At the booth, use <b>Match booth detail</b> to inspect the same subject in 3D. Use a head-on view to check facial symmetry during a line. Slide the camera to check contact and depth. Choose <b>Game camera</b> to see the normal shot again.</p></section>
 </main>
 <section id="comparison" hidden>
 <h2>BOOTH AT FOUR SECONDS</h2>

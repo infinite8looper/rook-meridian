@@ -123,7 +123,7 @@ test('the pilots’ necks turn without folding the skin back through itself',()=
          for(const {weight:w,gy,gz,indices} of rig.bands){
            const k=2/(1+2*w*(1-w)*(q[3]-1));
            for(const i of indices){
-             if(i>=hearthHeadFaces.length*3)continue;
+             if(i>=(rig.rest.headFaces||hearthHeadFaces).length*3)continue;
              const dy=q[2]*p[i]-q[0]*p[i+2],dz=q[0]*p[i+1]-q[1]*p[i];
              lowest[role]=Math.min(lowest[role],1+k*(gy*dy+gz*dz));
            }
@@ -219,13 +219,14 @@ test('Rook’s upper and lower teeth clear the posed mouth during smiles and spe
      const cast=hearthBarParty('booth',4,...hearthMeetings.bar[5],age,4).cast;
      samples.push(cast.find(a=>a.role==='rook').performance);
    }
-   const end=hearthHeadFaces.length;
+   const end=skin.rest.headFaces.length,mouth=skin.rest.mouthFaces;
+   if(end<=hearthHeadFaces.length||mouth.length<=crewMouthFaces.length)throw Error('unrefined smile');
    for(const pose of samples){
      const p=skin.pose([0,0,0,1],1,pose).p;
      const surface=i=>[0,3,6].map(j=>p.slice(3*i+j,3*i+j+3));
      const teeth=[];
-     for(let i=0;i<crewMouthFaces.length;i+=3){
-       if(crewMouthVertices[13*crewMouthFaces[i]+12]===2)continue; // tongue
+     for(let i=0;i<mouth.length;i+=3){
+       if(crewMouthVertices[13*mouth[i]+12]===2)continue; // tongue
        const pts=surface(end+i);
        teeth.push({pts,box:bounds(pts)});
      }
@@ -245,6 +246,95 @@ test('Rook’s upper and lower teeth clear the posed mouth during smiles and spe
    return samples.length;
  })()`);
  assert.equal(poses,15);
+});
+
+test('Rook’s lip corners rise together in the head frame and stay stitched during speech',()=>{
+ const {run}=game({startFree:false});
+ const report=run(`(()=>{
+   const m=Landmarks.boothHead('rook'),skin=new DeckJointSkin(m);
+   const pairs=new Map(),seams=new Map();
+   for(let i=0;i<m.headFaces.length;i++){
+     const [x,y,z]=m.p.slice(3*i,3*i+3);
+     if(z<.094||Math.abs(x)>.05||y<.047||y>.088)continue;
+     // The oral and skin UV islands use different donor IDs.
+     const key=[x,y,z].map(v=>Math.round(v*1e6)).join(',');
+     if(!seams.has(key))seams.set(key,new Map());
+     seams.get(key).set(m.headFaces[i],i);
+     if(Math.abs(x)<.023||Math.abs(y-.069)>.007||z<.106)continue;
+     const mirrored=[Math.abs(x),y,z].map(v=>Math.round(v*1e5)).join(',');
+     if(!pairs.has(mirrored))pairs.set(mirrored,[]);
+     pairs.get(mirrored)[Number(x>0)]=i;
+   }
+   let offset=0,gap=0,count=0;
+   const joins=[...seams.values()].filter(s=>s.size>1);
+   const poses=[{jaw:.688,smile:1},...[2.09,2.16,2.28,2.45,2.55].map(age=>
+     hearthBarParty('booth',4,...hearthMeetings.bar[5],age,4).cast.find(a=>a.role==='rook').performance)];
+   for(const pose of poses){
+     const {p}=skin.pose([0,0,0,1],1,pose);
+     if(pose.smile===1)for(const [i,j] of pairs.values())if(i!=null&&j!=null){
+       offset=Math.max(offset,Math.abs(p[3*i+1]-p[3*j+1]));count++;
+     }
+     for(const seam of joins){
+       const [first,...others]=seam.values();
+       for(const i of others)gap=Math.max(gap,dist(p.slice(i*3,i*3+3),p.slice(first*3,first*3+3)));
+     }
+   }
+   return {count,offset,gap,joins:joins.length};
+ })()`);
+ assert.ok(report.count>12&&report.offset<.004,JSON.stringify(report));
+ assert.ok(report.joins>12&&report.gap<.00001,JSON.stringify(report));
+});
+
+test('Rook clears both jacket wings and the back collar during the turn and reply',()=>{
+ const {run}=game({startFree:false});
+ const count=run(`(()=>{
+ ${triangleChecks}
+ const skin=new DeckJointSkin(Landmarks.boothHead('rook')),coat=Landmarks.hearthCoat('rook',true);
+ const panels=[];
+ let checks=0;
+ for(let i=coat.collarStart;i<coat.wingEnd;i+=3){
+   if(i>=coat.collarEnd&&i<coat.wingStart)continue;
+   const pts=[0,3,6].map(j=>coat.p.slice(3*i+j,3*i+j+3)),box=bounds(pts);
+   if(box[3]<1.29)continue;
+   panels.push({pts,box,group:(i<coat.collarEnd?'stand':'wing')+(pts[0][0]>0?'R':'L')});
+ }
+ if(!panels.length)throw Error('missing collar');
+ const times=[0,.5,1,1.4,1.65,1.8,1.94,2.12,2.3,2.6,3,4,8,12];
+ for(const t of times.concat([2.09,2.16,2.45,2.55])){
+ const bar=checks<times.length?hearthBarParty('booth',t,'','',0,t):hearthBarParty('booth',4+t,...hearthMeetings.bar[5],t,4+t);
+ const actor=bar.cast.find(a=>a.role==='rook');let base;
+ renderer.mesh=(key,b,p,s,r,m)=>{
+   if(key==='arrival uniform rook bar')base={p,s,r};
+   if(!key.startsWith('arrival head'))return;
+   const g=skin.pose(m.neck,1,m.performance),points=new Map();
+   const at=i=>{
+     const k=skin.rest.headFaces[i];
+     if(!points.has(k)){
+       const q=V.sub(mountToWorld(g.p.slice(3*i,3*i+3),p,r,s),base.p);
+       points.set(k,base.r.map((ax,j)=>V.dot(q,ax)/base.s[j]));
+     }
+     return points.get(k);
+   };
+   for(let i=0;i<skin.rest.headFaces.length;i+=3){
+     // Check the jaw and cheeks above the intentional neck seam.
+     if([0,1,2].every(k=>skin.rest.p[3*(i+k)+1]<0))continue;
+     const tri=[at(i),at(i+1),at(i+2)],box=bounds(tri);
+     if(box[2]>1.46||box[3]<1.29)continue;
+     for(const part of panels){
+       const h=part.box;
+       if(h[0]>box[1]||h[1]<box[0]||h[2]>box[3]||h[3]<box[2]||h[4]>box[5]||h[5]<box[4])continue;
+       if(intersects(tri,part.pts)||intersects(part.pts,tri)){
+         throw Error(part.group+' crosses Rook’s head on sample '+checks+' triangle '+i/3);
+       }
+     }
+   }
+   checks++;
+ };
+ arrivalActor(actor,bar.age);
+ }
+ return checks;
+ })()`);
+ assert.equal(count,18);
 });
 
 test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
@@ -342,7 +432,7 @@ test('the throat shadow tracks both chins as the pilots settle and turn',()=>{
          }
        }
        for(const [id,start] of [[1169,3],[3317,6]]){
-         const i=3*hearthHeadFaces.indexOf(id);
+         const i=3*(skin.rest.headFaces||hearthHeadFaces).indexOf(id);
          const face=mountToWorld(p.slice(i,i+3),pos,basis,scale);
          const mark=mountToWorld(line.slice(start,start+3).map((x,i)=>x*coat.scale[i]),coat.pos,coat.basis,1);
          error[a.role]=Math.max(error[a.role],dist(face,mark));

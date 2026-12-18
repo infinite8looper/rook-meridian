@@ -114,17 +114,26 @@ class SenetFacePose {
    channels[name]=Float32Array.from(delta);
   }
   this.channels=channels;
+  const faces=mesh.headFaces||hearthHeadFaces,mouth=mesh.mouthFaces||crewMouthFaces;
+  const edges=mesh.faceEdges,baseCount=hearthHeadVertices.length/8;
+  this.midpoints=[];
+  if(edges)for(let i=0;i<edges.length;i+=2){
+   const a=edges[i],b=edges[i+1],id=baseCount+i/2;
+   if(byIndex.has(a)||byIndex.has(b)){
+    byIndex.add(id);this.midpoints.push(id*6,a*6,b*6);
+   }
+  }
   this.expanded=[];
-  for(let i=0;i<hearthHeadFaces.length;i++){
-   const index=hearthHeadFaces[i];
+  for(let i=0;i<faces.length;i++){
+   const index=faces[i];
    if(byIndex.has(index)){this.expanded.push(i*6,index*6);affected.add(i*6)}
   }
   this.tongue=[];
-  for(let i=0;i<crewMouthFaces.length;i++){
-   const source=crewMouthFaces[i]*13;
+  for(let i=0;i<mouth.length;i++){
+   const source=mouth[i]*13;
    if(crewMouthVertices[source+12]!==2)continue;
    const weight=smoothStep(clamp((crewMouthVertices[source+2]-.073*10000)/350,0,1));
-   if(weight){const offset=(hearthHeadFaces.length+i)*6;this.tongue.push(offset,weight);affected.add(offset)}
+   if(weight){const offset=(faces.length+i)*6;this.tongue.push(offset,weight);affected.add(offset)}
   }
   this.jaw=[];
   for(let i=0;i<size;i+=6){
@@ -134,7 +143,7 @@ class SenetFacePose {
   }
   this.fitted=['smile','brow'].filter(name=>mesh[name]).map(name=>[name,mesh[name]]);
   for(const [,rows] of this.fitted)for(let i=0;i<rows.length;i+=7)affected.add(rows[i]);
-  this.active=Int32Array.from(affected);this.unique=new Float32Array(hearthHeadVertices.length/8*6);
+  this.active=Int32Array.from(affected);this.unique=new Float32Array((baseCount+(edges?.length||0)/2)*6);
   this.buffer=new Float32Array(size);
   this.weights={jaw:0,round:0,spread:0,press:0,bite:0,tongue:0,blink:0};
   for(const [name] of this.fitted)this.weights[name]=0;
@@ -155,6 +164,10 @@ class SenetFacePose {
    const weight=pose[name];
    if(!weight)continue;
    for(let i=0;i<rows.length;i+=7)for(let k=0;k<6;k++)unique[rows[i]+k]+=weight*rows[i+k+1];
+  }
+  for(let i=0;i<this.midpoints.length;i+=3){
+   const at=this.midpoints[i],a=this.midpoints[i+1],b=this.midpoints[i+2];
+   for(let k=0;k<6;k++)unique[at+k]=.5*(unique[a+k]+unique[b+k]);
   }
   for(let i=0;i<this.expanded.length;i+=2){
    const at=this.expanded[i],source=this.expanded[i+1];

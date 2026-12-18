@@ -272,6 +272,9 @@ function canvasBoothPortrait(mesh){
      // The painted black stand collar begins just behind Kade's ear.
      // Roll the last strip of skin toward the side of her neck.
      if(!rook){
+       // Kade's far brow already lives on the portrait. In a frontal
+       // view the projected brow and its nose shadow would appear twice.
+       weight*=1-ease((x+.005)/.023)*ease((y-.073)/.032)*ease((.213-y)/.026);
        const neck=ease((.104-y)/.019)*ease((.079-z)/.029)*ease((z+.012)/.045);
        weight*=1-.68*neck*ease((u-1297)/14);
        u-=neck*Math.max(0,u-1292)*.71;
@@ -632,7 +635,30 @@ class DeckRaster {
         // per-vertex lip occlusion before interpolating illumination.
         q[5]=(.40+.44*reach)*(.78+.22*Math.abs(nz))*c[j]/Math.max(.001,c[i]);
         q[8]*=.16*reach;
-       }else q[5]+=.30*camera.boothLight;
+       }else{
+         q[5]+=.30*camera.boothLight;
+         if(mesh.boothPortrait===2&&x>0&&z>.070){
+           // Soften the side light beside the bridge and under the brow.
+           const recess=smoothStep(clamp(x/.027,0,1))*smoothStep(clamp((y-.090)/.031,0,1))*
+             smoothStep(clamp((.184-y)/.028,0,1));
+           q[8]*=1-.45*recess;
+         }
+         // Between the nose and chin the upper lip catches diffuse
+         // table light. The lower one stays shaded under the incisors.
+         if(mesh.boothPortrait===1&&q[3]>.819&&q[4]>.70&&q[4]<.90){
+           // The inside of the cheeks is sheltered by the dental arch.
+           q[5]*=.28;q[8]*=.06;
+         }
+         if(mesh.boothPortrait===1&&z>.088&&Math.abs(q[4]-.50)<.05){
+           const t=q[3]-.614;
+           const lip=smoothStep(clamp((.048-Math.abs(q[4]-.50))/.019,0,1))*
+             smoothStep(clamp((.038-Math.abs(t))/.015,0,1));
+           const ridge=smoothStep(clamp((-t-.004)/.015,0,1));
+           const under=1-smoothStep(clamp(Math.abs(t-.010)/.013,0,1));
+           q[5]+=(.23*ridge-.22*under)*lip;
+           q[8]*=1-.82*under*lip;
+         }
+       }
      }
     }
     if(mode===27){
