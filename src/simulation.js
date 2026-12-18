@@ -1375,7 +1375,7 @@ function pilotDriveRecord(){
  const f=flight;return {vel:f.vel.slice(),throttle:f.throttle,thruster:f.thruster,engineKill:f.engineKill,cruise:f.cruise,charge:f.charge};
 }
 function manualChartMark(e){
- return e&&!e.mission&&!e.dead&&!e.docked&&(e.waypointKey!=null||e.chalkCamera||e.clockField||e.ivoryCamera||['gate','hole','station','planet','lane'].includes(e.kind));
+ return e&&!e.mission&&!e.dead&&!e.docked&&(e.waypointKey!=null||e.kind==='wreck'&&e.outerWreck&&locationKnown(e)||e.chalkCamera||e.clockField||e.ivoryCamera||['gate','hole','station','planet','lane'].includes(e.kind));
 }
 function savedManualDrive(){
  const f=flight;
@@ -1454,6 +1454,7 @@ function clearFlightTarget(){focusId=null;notify('Target cleared',1200)}
 function scanTarget(){
  flight.scanSwitchTime=simTime;
  const t=target();if(!t){notify('Select a contact first');return}
+ if(t.wreckLead){readWreckLead(t);return}
  if(reliefScan(t)||scanYardBell(t)||scanIvoryMark(t)||scanChalkMark(t)||scanClockField(t))return;
  if(t.watchAddress){signalYardWatch(t);return}
  if(!hasShipManifest(t)||inInspectionRange(t)){

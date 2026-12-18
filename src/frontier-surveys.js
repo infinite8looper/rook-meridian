@@ -114,6 +114,10 @@ function placeOuterWrecks(restore,arrival){
  placeHavenRemains(restore,arrival);
  for(const [index,site] of surveys.entries()){
   if(site.needs&&!p[site.needs])continue;
+  if(site.search){
+   const socket=nativeWreckPoint(p.system,site.search.start);
+   add('waypoint','Watch repeater '+(index+1),V.add(socket,[0,-165,0]),{channelLamp:true,oreAid:true,scale:8,r:16});
+  }
   const model=Models.names.indexOf(site.hull);
   const [pitch,yaw,roll]=solarPose?solarWreckAttitude(site.angles,native.reflectEast):site.angles.map(n=>n*Math.PI/180);
   const wreck=addBurialShip(site.name,chartedFurnace()?furnacePoint(site.pos):native?nativeWreckPoint(p.system,site.pos):site.pos.slice(),model,index+1,site.gun||site.turret?.[0]||site.cargo?.[0],{outerWreck:true,wreckFuseDamage:native?.wreckFuseDamage,podPaint:site.podPaint,fixedTurrets:site.fixedTurrets,walkerWreck:chartedWalker(),scale:site.scale||pilotHullScale,pitch,yaw,roll});

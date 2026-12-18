@@ -82,6 +82,7 @@ function chartBestPath(local){
  return '<span>Best path</span><b>'+(count?count+(count===1?' lane':' lanes')+' · '+displayDistance(gap)+' off lane':'Direct')+'</b>'+warning;
 }
 function chartControl(local){
+ if(local?.wreckLead)return wreckLeadChart(local);
  if(wardSearchMarker(local))return '<span>Last transmission</span><b>Medical launch</b><span>At the marker</span><b>Find the launch on the target display. Tractor its spool into a free cargo space.</b>';
  if(!isChartPort(local)||local.gasGiant||local.uninhabited)return '<span>System authority</span><b>'+esc(Regions.profile(sys()).faction)+'</b>';
  const owner=portOwner(local),value=factionStanding(owner);
@@ -241,6 +242,14 @@ function paintChart(){
   zoneLabels.unshift(...miningLabels);
  }
  const selected=chartSelectedContact();
+ if(selected?.wreckLead&&selected.sweep){
+  const search=wreckLead(selected.wreckLead)?.search;
+  if(search){
+   const [a,b]=[search.start,search.end].map(pos=>coord({pos:nativeWreckPoint(p.system,pos)}));
+   line(a,b,'#63e6d624',[],Math.max(3,1800*metric));
+   line(a,b,'#83eadd',[6,4],1.6);
+  }
+ }
  nodes=world.filter(e=>chartContactVisible(e)&&(['waypoint','installation','wreck','station','planet','gate','hole','lane','enemy','beacon','ring','traffic','escort','salvage'].includes(e.kind))).filter(e=>chart.filter==='all'||(chart.filter==='ports'?isChartPort(e):chart.filter==='transit'?['gate','hole','lane'].includes(e.kind):e.mission||e.id===objectiveId)).map(e=>({e,pt:coord(e),color:isHostile(e)?'#f78376':e.id===objectiveId?'#ffc67e':e.kind==='waypoint'?'#c99aff':e.kind==='planet'?'#78b4d8':e.kind==='hole'?'#c8a5fa':'#8bd1d1',major:e.kind==='planet'||e.id===objectiveId,selected:e===selected}));
  let [x,y]=coord({pos:flight.pos});g.save();g.translate(x,y);g.rotate(flight.yaw);g.fillStyle='#ffbd7c';g.beginPath();g.moveTo(0,-8);g.lineTo(5,5);g.lineTo(0,3);g.lineTo(-5,5);g.fill();g.restore()}
  nodes.sort((a,b)=>(b.selected*4+(b.major?1:0))-(a.selected*4+(a.major?1:0)));projectedNodes=nodes;

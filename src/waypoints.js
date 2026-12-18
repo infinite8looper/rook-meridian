@@ -3,13 +3,19 @@ const MAX_PLAYER_WAYPOINTS=8;
 function waypointRecords(){return Array.isArray(p.waypoints?.[p.system])?p.waypoints[p.system]:[]}
 function waypointPositionValid(pos){return Array.isArray(pos)&&pos.length===3&&pos.every(v=>Number.isFinite(v)&&Math.abs(v)<=Number.MAX_SAFE_INTEGER)}
 function validWaypoint(w){return w&&Number.isSafeInteger(w.key)&&w.key>0&&waypointPositionValid(w.pos)}
-function waypointEntity(w){const transmission=w.source==='ward';return add('waypoint',transmission?'Ward transmission':'Waypoint '+w.key,w.pos.slice(),{r:5,waypointKey:w.key,...(transmission?{wardSignal:true}:{})})}
+function waypointEntity(w){
+ const transmission=w.source==='ward';
+ const site=typeof w.source==='string'&&w.source.startsWith('search/')&&wreckLead(w.source.slice(7));
+ const name=site?wreckLeadLabel(site,w.sweep):transmission?'Ward transmission':'Waypoint '+w.key;
+ return add('waypoint',name,w.pos.slice(),{r:5,waypointKey:w.key,...(transmission?{wardSignal:true}:{}),
+  ...(site?{wreckLead:site.name,sweep:!!w.sweep}:{})});
+}
 function restoreWaypoints(){for(const record of waypointRecords().filter(validWaypoint).slice(0,MAX_PLAYER_WAYPOINTS))if(!world.some(e=>e.kind==='waypoint'&&e.waypointKey===record.key))waypointEntity(record)}
 function createWaypoint(position,source){
  if(!p||!waypointPositionValid(position))return null;
  const records=waypointRecords().filter(validWaypoint);if(records.length>=MAX_PLAYER_WAYPOINTS){notify('Waypoint limit reached · remove a marker first');return null;}
  const existing=Object.values(p.waypoints||{}).flat().filter(validWaypoint).map(w=>w.key),used=new Set(existing);let key=1;while(used.has(key))key++;const record={key,pos:position.slice()};
- if(source==='ward')record.source=source;
+ if(source==='ward'||typeof source==='string'&&source.startsWith('search/')&&wreckLead(source.slice(7)))record.source=source;
  if(!p.waypoints||typeof p.waypoints!=='object'||Array.isArray(p.waypoints))p.waypoints={};p.waypoints[p.system]=[...records,record];const entity=waypointEntity(record);save();return entity;
 }
 function removeWaypoint(id){const entity=getE(id);if(entity?.kind!=='waypoint'||!Number.isInteger(entity.waypointKey)||entity.mission)return false;
@@ -54,6 +60,7 @@ function directChartOrder(goal,order){
  if(goal.kind==='hole'||goal.kind==='gate'){
   return order==='dock'&&!surveyedBuiltGate(goal)&&!surveyedHolePassage(goal)&&canRouteToBerth(goal);
  }
+ if(goal.kind==='wreck'&&goal.outerWreck&&locationKnown(goal))return order==='goto';
  if(!['planet','station'].includes(goal.kind))return false;
  return order==='goto'||order==='dock'&&!goal.gasGiant&&!goal.uninhabited&&dockingAllowed(goal);
 }

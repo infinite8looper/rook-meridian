@@ -690,14 +690,14 @@ function equipAction(a,k){
  sound('select');save();refreshStation()}
 function refreshStation(){const sc=$('.panelmain')?.scrollTop||0,act=document.activeElement?.dataset.action;stationPage(lastPortTab);if($('.panelmain'))$('.panelmain').scrollTop=sc;if(act)setFocusAction(act)}
 function localBarRumor(owner){
- return barIndex%2===0&&discoveryRumor()||Voices.line(sys(),owner,'bar',standing(owner),barIndex);
+ return localSearchRumor()||Voices.line(sys(),owner,'bar',standing(owner),barIndex);
 }
 function barBody(){
  const port=sys().ports?.find(o=>o.name===p.port),owner=port?.owner||localProfile.faction;
  const place=port?.type==='planet'?(p.port==='Kyushu'?'Ferry bar':'Port bar'):'Station bar';
  const rumor=localBarRumor(owner);
  const line=rumor.includes('“')?rumor:'“'+rumor+'”';
- const rep=factionStanding(owner);return '<article class="leftcard"><span class="eyebrow">'+place+' / local channel</span><h2>'+esc(['Dock mechanic','Off-duty pilot','Freight captain','Market broker'][barIndex%4])+'</h2><p>'+esc(line)+'</p><div class="actions">'+button('Job board','dock:dispatch','act')+button('Hear another rumor','rumor','act primary')+barRoundButton()+'</div><p class="small">Standing with '+esc(owner)+' · '+standingText(rep)+'</p></article>'+brokerBody()+chartBrokerBody()}
+ const rep=factionStanding(owner);return '<article class="leftcard"><span class="eyebrow">'+place+' / local channel</span><h2>'+esc(['Dock mechanic','Off-duty pilot','Freight captain','Market broker'][barIndex%4])+'</h2><p>'+esc(line)+'</p><div class="actions">'+button('Job board','dock:dispatch','act')+wreckLeadButton(rumor)+button('Hear another rumor','rumor','act primary')+barRoundButton()+'</div><p class="small">Standing with '+esc(owner)+' · '+standingText(rep)+'</p></article>'+brokerBody()+chartBrokerBody()}
 let recorderOffset=0,recorderLines;
 function recordTransmission(line,speaker){
  if(!p)return;
@@ -1020,6 +1020,8 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(kadeReturnControl()?.action===action)plotLocalCourse(obj(),true);
   return;
  }
+ if(a==='wrecklead'){plotWreckLead(decodeURIComponent(k));return}
+ if(a==='wreckhelm'){wreckLeadHelm(action);return}
  if(a==='boardescorthelm'){boardEscortHelm(action);return}
  if(a==='courierhelm'){
   const control=courierHelmControl();
