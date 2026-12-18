@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Matched portraits and hands
+
+**People first.** Jeremy wants the human models to match the reference images as closely as possible. He specifically called out unrealistic motion and proportions, weird textures and a general mismatch of model detail. Continue on the single Hearth study and get his visual sign-off before applying the approach to other rooms. Other objects also need much better modeling, textures and enough variety to make every space feel inhabited. Keep work on the people ahead of that.
+
+[Ask Kade](http://127.0.0.1:8942/carrier-891/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s → Rook’s face, Kade’s face, Rook’s grip or Kade’s hands. Same scale, live capture left, painting right. [Procedure and outstanding differences](SCENE-DETAIL.md#hearth--matching-the-four-second-frame). **413ac402** and **ebd661ad** are visual prototypes on expansion only. 208 automated checks in the isolated build and four manual comparisons in Firefox. Unapproved. Main stays on the playable track. Do not mistake a passing test or a slightly lower pixel error for realism.
+
+**Campaign continuation after character priority.** Real-pilot simulation through the ore lift. The Waylark had two Violet Lance I guns left and one destroyed mount. A patrol took 55 seconds, six shield batteries and five allies. Died at the upper generator, reloaded and lost again through the lower bore. Back at fixed1063 traded for a 52,800-credit Lintel, bought three levels each of armour, shield and reactor, two Violet Lance IV and stocked 22 batteries and bots, leaving 63,577 credits. The lower bore and four generators took 25 seconds, full 706 hull and no batteries left. No granted gear, money or invulnerability. Resume from ~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-berth1077938.json after armed1075, pack1075, wing1075, siege1076, under1076. Dock via Orders, check the chamber, decisions and escape. Still add a preflight check to Aki’s silverDepartureNote in src/silent-arch.js and src/interface.js. Count mounted guns, flag missing mounts that repairs cannot replace, show consumables and damaged fittings, and link directly to the appropriate outfitter tab without auto-buying. Cover with tests/terminal-missions.test.mjs. Keep that change separate from art experiments.
+
 ## December 17 · Hearth faces in the booth
 
 **Continue** from the Silver Spire ore lift in the entry below. Also keep improving the one Hearth study pending Jeremy’s visual approval. [Open Ask Kade](http://127.0.0.1:8942/carrier-883/review-hearth.html?start=askkade) → Compare at 4 s. [Reproduction and review procedure](SCENE-DETAIL.md#hearth--the-two-faces-at-four-seconds).
