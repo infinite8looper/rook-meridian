@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth eyelines and smile
+
+**Current review** · [Hearth 931 on this Mac](http://127.0.0.1:8942/carrier-931/review-hearth.html?start=askkade) includes 930 below. Choose Compare at 4 s → Rook’s face or Rook’s smile → Wipe detail. Check Kade’s face and hands as well. Use the game camera and quarter-speed replay for the lean. Keep the visual study on expansion/beams-and-discoveries. Jeremy wants people first and a review of this scene before any broader rollout.
+
+**debe03cc** · Measure Kade’s actual eye centre before drawing either actor, transform into Rook’s tilted head frame and keep the horizontal limit. At 4 s his pitch changed from +0.155 to −0.048 radians. The smile now lifts his lower lids. Rounded the pointed canine and softened the shadow on the crowns. The software eye test now checks each pilot’s own pupil travel. Inspected software frames of the full pose, close-up, peak blink and closed M. Verified the served bundle, painting, ten clips and both shader links. 239 checks passed in the isolated build. No live WebGL or sound playback verdict.
+
+**Next** · See [the process and outstanding comparison](SCENE-DETAIL.md). Check the remaining skin seams under the jaw, mouth corners at an angle, Rook’s grip and outer elbow, Kade’s armor width and the low fingertips. The 930 and 928 comparisons remain available. Do not infer visual approval from test counts.
+
 ## December 18 · Kade’s crossed hands and gaze
 
 **People first** · [Hearth review 930 on this Mac](http://127.0.0.1:8942/carrier-930/review-hearth.html?start=askkade) → Compare at 4 s → Kade’s hands or Kade’s face → Wipe detail. In game use Crossed hands → Match booth detail → Replay at ¼ speed. Keep this single scene on expansion/beams-and-discoveries for Jeremy’s visual review. Main remains unchanged. See [the scene study](SCENE-DETAIL.md) for the fitting process, including the rejected elbow raise and how to repeat the hand bake.
