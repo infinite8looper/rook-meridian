@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth pilot expressions and shoulder fit
+
+**People first** · [Hearth 934 on this Mac](http://127.0.0.1:8942/carrier-934/review-hearth.html?start=askkade) → Compare at 4 s → Wipe detail. Use Rook’s lips and teeth, Below Kade’s ear, Striped shoulder and Kade’s armor. Replay the lean and the reply at quarter speed. Preserve 932 as a baseline. Keep the prototype on expansion/beams-and-discoveries until Jeremy reviews the two pilots. Main unchanged.
+
+**42aa3815, 01c6fcbb and 78b5042c** · Kade’s near collar now flexes with her jaw, clears the listening tilt and carries the binding with it. Reshaped Rook’s smile and seated the upper teeth. The floor of his mouth follows the jaw. Fitted Kade’s plates separately to each rotated arm, with a padded lining. See [the 934 study](SCENE-DETAIL.md) for methods, comparison values and limitations.
+
+**Verification** · All 242 selected tests passed including 30 collar poses, 15 dental poses and harness clearance. Additional diagnostic sweeps covered 125 collar poses and 188 mouth poses. Both scene shader variants linked. Built and verified the served game, controls, exact reference and all ten review clips. Visually inspected the posed meshes in the software path. Browser host unavailable, so WebGL playback and sound were not verified. No visual sign-off yet.
+
+**Next** · Stay in this room. The wide shot still shows a stiff upper hand on Kade, thin fingers and a high thumb around Rook’s mug, a dark gap under the striped plate and a high ridge on the opposite one. Check the hands in profile against the table and grip before changing widths. Preserve the pad, wrist and knuckle checks through the reach. Keep the wider game backlog below.
+
 ## December 18 · Hearth jaw and collar study
 
 **People first** · [Hearth 932 on this Mac](http://127.0.0.1:8942/carrier-932/review-hearth.html?start=askkade) → Compare at 4 s → Rook’s jaw, Kade’s collar seam or Below Kade’s ear. Use Wipe detail. Compare the start of the lean and Kade’s turn back from the wristband at quarter speed. Keep the character work on expansion/beams-and-discoveries until Jeremy reviews this scene. Main unchanged.
