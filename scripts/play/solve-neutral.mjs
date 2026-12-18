@@ -208,7 +208,7 @@ function equations(volume,garments){
 const weights={'face-3':4,'face-5':3,'face-4':2.5,'body-6':1.35,'rear-1':1.2,'rear-2':1.2};
 const fineWeights={...weights,'face-2':2.5,'face-6':5.5,'rear-2':1.5};
 
-export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false}={}){
+export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={}}={}){
  if(garments&&volume!==fine)throw Error('Use the fine lattice for garments');
  const {count,displacement,readGrid}=volume;
  const influence=volume===crown?{}:volume===fine?fineWeights:weights;
@@ -233,6 +233,7 @@ export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===
   const scores=targets.map(view=>{
    view.weight=influence[view.name]??1;
    if(garments)view.weight=view.name.startsWith('rear-')?2.45:view.name==='body-6'?1.5:1;
+   view.weight=viewWeights[view.name]??view.weight;
    const score=scan(view,moved,index,false,residual);
    if(pass<steps)scan(view,moved,index,true,residual);
    return (100*score).toFixed(1);

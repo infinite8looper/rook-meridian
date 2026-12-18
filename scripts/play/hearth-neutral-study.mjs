@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {applyVolume,fine,crown} from './studio-volume.mjs';
 import {portrait,skinAtlas} from './rook-portrait.mjs';
 import {outfit} from './rook-lapel.mjs';
+import {hands,clearance} from './rook-hands.mjs';
 import {solveFit,fitCameras} from './solve-neutral.mjs';
 import {join} from 'node:path';
 import {deflateSync} from 'node:zlib';
@@ -20,7 +21,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -32,7 +33,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const garmentFit=variant==='--garment-fit'||variant==='--lapel-fit';
+const lapelFit=variant==='--lapel-fit'||variant==='--hand-fit';
+const garmentFit=variant==='--garment-fit'||lapelFit;
 const portraitFit=variant==='--portrait-fit'||garmentFit;
 const tailored=variant==='--tailor-fit'||portraitFit;
 const twoPass=variant==='--refine-fit'||tailored;
@@ -180,7 +182,16 @@ for(const role of roles){
          applyVolume([head],rows,crown);
          const face=decode('rook-fit-face')[0];
          surface=skinAtlas(head,face);
-         if(variant==='--lapel-fit')coat=outfit(draws,face,decode('rook-fit-rear')[0],decode('rook-fit-body')[0]);
+         if(lapelFit)coat=outfit(draws,face,decode('rook-fit-rear')[0],decode('rook-fit-body')[0]);
+         if(variant==='--hand-fit'){
+           hands(draws,run('crewHandVertices'),run('crewHandFaces'),run('crewNails'));
+           // Settle the sleeves, wrists and adjoining garment together.
+           // Preserve the profiles as the rear hand contours move.
+           const rows=solveFit(draws,original,setup,source,{volume:fine,steps:6,stiffness:.018,
+             garments:true,viewWeights:{'body-6':2.1,'body-5':1.3}});
+           applyVolume(draws.filter(d=>!d.key.includes('arrival head')),rows,fine);
+           console.log('Hand clearance in mm',clearance(draws));
+         }
        }
      }
    }
