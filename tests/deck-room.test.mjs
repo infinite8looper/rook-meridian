@@ -48,8 +48,13 @@ test('a turned ear stays opaque when its first smoothed normal faces away',()=>{
    texture:()=>null,vertices:Array.from({length:3},()=>new Float64Array(9)),
    frame:{data:new Uint8ClampedArray(41*41*4)},depth:new Float32Array(41*41)});
   const camera={eye:[0,0,0],basis,boothLight:1,workLamps:[[0,0,0],[1,1,0],[1,0,0,1]]};
-  r.mesh({obj:{m},mode:24,basis,scale:[1,1,1],pos:[0,0,0]},camera);
-  return r.frame.data[(20*41+20)*4+3]===255;
+  return [false,true].every(counter=>{
+   r.depth.fill(0);r.frame.data.fill(0);
+   m.boothPortrait=counter?0:1;m.counterPortrait=counter;
+   camera.boothLight=counter?0:1;
+   r.mesh({obj:{m},mode:24,basis,scale:[1,1,1],pos:[0,0,0]},camera);
+   return r.frame.data[(20*41+20)*4+3]===255;
+  });
  })()`));
 });
 

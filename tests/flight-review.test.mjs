@@ -378,7 +378,7 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   const loads=[],rect={},reference={querySelector:()=>rect,setAttribute(k,v){this[k]=v}};
   rect.setAttribute=reference.setAttribute;
   const match={setAttribute:reference.setAttribute},slide={},shift={},ui={style:{}},hud={};
-  const slow={},live={},scrub={max:"240"},instant={},reach={},take={},listen={},transcript={};
+  const marrRef={},boothRef={},slow={},live={},scrub={max:"240"},instant={},reach={},take={},listen={},transcript={};
   let audio;
   class Audio{
    constructor(clip){audio=this;this.clip=clip;this.currentTime=0}
@@ -391,11 +391,21 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
     assert.equal(query.measureHead,true);
     return {origin:[role==='kade'?3:7,age,0],basis:[[1,0,0],[0,1,0],[0,0,1]],scale:1};
    },
-   hearthBarParty:(place,t,...line)=>({place,t,age:t,line,cast:[{role:'rook'},{role:'kade'}],camera:{fov:.43,boothLight:1}})};
+   hearthBarParty:(place,t,...line)=>({place,t,age:t,line,cast:[{role:'rook'},{role:'kade'},{role:'bartender'}],camera:{fov:.43,boothLight:1}})};
   const frame={set src(v){loads.push(v)},contentWindow:game,contentDocument:{getElementById:key=>key==='ui'?ui:null}};
-  const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>({hud,match,slide,shift,slow,live,scrub,instant,reach,take,listen,transcript}[k]||{}),querySelectorAll:()=>buttons};
-  const lens=vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1]+'\nlens',{Audio,URLSearchParams,location:{search:'?start='+start},document,performance:{now:()=>clock}});
-  frame.onload();hud.onclick();
+  const document={querySelector:k=>k==='iframe'?frame:reference,getElementById:k=>({marrRef,boothRef,hud,match,slide,shift,slow,live,scrub,instant,reach,take,listen,transcript}[k]||{}),querySelectorAll:()=>buttons};
+  const lens=vm.runInNewContext(html.match(/<script>([^]*?)<\/script>/)[1]+'\nlens',{Audio,URLSearchParams,location:{search:'?start='+start+(start==='askkade'?'&perform=marr':'')},document,performance:{now:()=>clock}});
+  frame.onload();
+  if(start==='askkade'){
+   const preview=game.hearthBarParty('booth',4);
+   assert.equal(preview.place,'counter');
+   assert.equal(preview.line[0],'Olin Marr');
+   assert.equal(instant.textContent,'0.00 s');
+   assert.equal(audio,undefined);
+   live.onclick();
+   assert.equal(game.hearthBarParty('booth',4).place,'booth');
+  }
+  hud.onclick();
   assert.equal(ui.style.visibility,'hidden');
   assert.equal(reference.viewBox,'0 0 1672 941');
   const mug=buttons.find(b=>b.textContent==='Mug and hand');
@@ -471,7 +481,18 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   take.value='4';take.onchange();listen.onclick();
   assert.equal(shot().line[0],'Elias Rook');
   assert.equal(lens.label,'Rook');
+  const boothAudio=audio;
+  take.value='10';take.onchange();
+  assert.ok(boothAudio.paused&&boothRef.hidden&&!marrRef.hidden);
+  assert.equal(shot().place,'counter');
+  assert.equal(shot().line[0],'Olin Marr');
+  assert.equal(shot().camera.fov,.45);
+  listen.onclick();audio.currentTime=6.74;
+  assert.equal(shot().line[2],6.74);
+  lens.capture=true;assert.equal(shot().place,'booth');lens.capture=false;
   live.onclick();assert.ok(audio.paused);
+  assert.ok(!boothRef.hidden&&marrRef.hidden);
+  assert.equal(shot().place,'booth');
   assert.equal(shot().t,2.63);
   assert.equal(lens.enabled,false);
   buttons.find(b=>b.textContent==='Crossed hands').onclick();

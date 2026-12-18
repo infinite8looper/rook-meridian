@@ -27,21 +27,24 @@ function boothLenses(game,controls){
   // Use the quiet two-shot. An active speaker can cut to a close-up.
   // Leave the actual conversation and all clocks alone.
   if(place==='booth'&&controls.capture)args=[4,'','',4,4];
-  const room=original(place,...args),shot=shots[controls.label];
+  // Preview the counter from the temporary booth pilot. The saved
+  // conversation, room clock and comparison capture stay at the booth.
+  const counter=place==='booth'&&!controls.capture&&frame!=null&&controls.take?.speaker==='Olin Marr';
+  const room=original(counter?'counter':place,...args),shot=shots[controls.label];
   if(place!=='booth'||controls.capture||!controls.enabled)return room;
   const eyes=controls.label==='Rook eye detail'||controls.label==='Kade eye detail';
-  const role=eyes||controls.label.endsWith(' head-on')?(controls.label.startsWith('Rook')?'rook':'kade'):null;
+  const role=counter?'bartender':eyes||controls.label.endsWith(' head-on')?(controls.label.startsWith('Rook')?'rook':'kade'):null;
   if(role){
    const actor=room.cast.find(a=>a.role===role);
    if(!actor)return room;
    // Stay aligned to the live skull, including head roll. Orbit about
    // the philtrum or eyes without changing the speech, gaze or light sources.
    const {origin,basis:[side,up,front],scale}=game.arrivalActor(actor,room.age,{measureHead:true});
-   const height=eyes?(role==='rook'?.1454:.154):.105;
+   const height=counter?.127:eyes?(role==='rook'?.1454:.154):.105;
    const at=origin.map((v,i)=>v+scale*(height*up[i]+.101*front[i]));
    const angle=controls.shift*Math.PI/2;
    const eye=at.map((v,i)=>v+.79*(Math.cos(angle)*front[i]+Math.sin(angle)*side[i]));
-   Object.assign(room.camera,game.lookAt(eye,at,eyes?.176:.405,up));
+   Object.assign(room.camera,game.lookAt(eye,at,counter?.45:eyes?.176:.405,up));
   }else if(shot){
    const eye=[-16.24,1.188,20.04+controls.shift];
    Object.assign(room.camera,game.lookAt(eye,...shot));
@@ -156,7 +159,7 @@ export async function reviewHearth(site){
  const [art,pilots]=await Promise.all([digest(painting),digest('review-starts.html')]);
  const {run}=game({startFree:false});
  const takes=run(`[...hearthMeetings.bar.slice(1),hearthCounterLines.concern,
-   ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])].map(([speaker,line])=>{
+   ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]]),hearthMeetings.bar[0]].map(([speaker,line])=>{
    const clip=VoiceBank.clips[VoiceBank.key(line,speaker)];
    return {speaker,line,clip,seconds:hearthBoothPhones[clip].seconds};
  })`);
@@ -203,6 +206,7 @@ p{max-width:75ch;margin:.8em 0}
 </style>
 <header><h1>Hearth · Arrivals bar</h1><nav aria-label="Start over">
 <a href="?start=nightdesk">From the entrance</a><a href="?start=askkade">At the booth</a>
+<a href="?start=askkade&amp;perform=marr">Marr at the counter</a>
 <a id="expand" target="_blank" rel="noopener">Open full size</a></nav></header>
 <main>
 <section><h2>LIVE GAME · TEMPORARY PILOT</h2>
@@ -211,7 +215,7 @@ p{max-width:75ch;margin:.8em 0}
 <button id="match" aria-pressed="false" disabled>Match booth detail</button>
 <button id="sample" disabled>Compare at 4 s</button>
 <label id="slide" hidden>Camera angle <input id="shift" type="range" min="-40" max="40" step="1" value="0"></label></nav>
-<fieldset id="reach" disabled><legend>Booth motion</legend>
+<fieldset id="reach" disabled><legend>Bar performances</legend>
 <label>Performance <select id="take"><option value="">Taking a seat</option>
 ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+line.split(/[.?!]/)[0]+'</option>').join('')}</select></label>
 <button id="listen" disabled>Play voice</button>
@@ -222,13 +226,17 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <div id="transcript" aria-live="polite"></div>
 </fieldset>
 <p>Select the highlighted pilot. From the entrance, walk to the counter and then to Kade’s table. From the booth, choose either question.</p>
-<p>Before choosing a question, select a performance. Play voice follows the recording. Replay at ¼ speed and Pose are silent. Give the line, time and camera angle with your feedback.</p></section>
-<section><h2>REFERENCE PAINTING</h2>
+<p>Before choosing a question, select a performance. Select Olin Marr to visit the counter. Play voice follows the recording. Replay at ¼ speed and Pose are silent. Give the line, time and camera angle with your feedback.</p></section>
+<section id="boothRef"><h2>REFERENCE PAINTING</h2>
 <svg viewBox="0 0 1672 941" role="img" aria-label="Painted bar at Hearth">
 <clipPath id="area"><rect width="1672" height="941"/></clipPath>
 <image clip-path="url(#area)" width="1672" height="941" href="${painting}?v=${art}"/></svg>
 <nav aria-label="Inspect the painting">${buttons}</nav>
 <p>Choose a painted detail. At the booth, use <b>Match booth detail</b> to inspect the same subject in 3D. Select <b>Taking a seat</b> and use the eye detail views to check Rook’s blink at 1.78 s and Kade’s at 2.55 s. Use a head-on view to check facial symmetry during a line. Slide the camera to check contact and depth. Choose <b>Game camera</b> to see the normal shot again.</p></section>
+<section id="marrRef" hidden><h2>OLIN MARR · CHARACTER REFERENCE</h2>
+<svg viewBox="512 0 512 1024" style="aspect-ratio:1/2;max-width:340px" role="img" aria-label="Olin Marr, front and profile">
+<image width="1024" height="1024" href="assets/art/hearth-bar-cast.webp"/></svg>
+<p>Drag Camera angle to see the temples and jaw. Scrub to 4.28 s for “pilot” or 6.74 s for “money”. Return to live to resume at the booth.</p></section>
 </main>
 <section id="comparison" hidden>
 <h2>BOOTH AT FOUR SECONDS</h2>
@@ -267,11 +275,13 @@ const start=new URLSearchParams(location.search).get('start')==='askkade'?'askka
 const frame=document.querySelector('iframe'),hud=document.getElementById('hud');
 const match=document.getElementById('match'),shift=document.getElementById('shift'),slide=document.getElementById('slide');
 const lens={enabled:false,label:'Whole room',shift:0};
+const marrRef=document.getElementById('marrRef'),boothRef=document.getElementById('boothRef');
 const reach=document.getElementById('reach'),scrub=document.getElementById('scrub'),instant=document.getElementById('instant');
 const slow=document.getElementById('slow'),live=document.getElementById('live');
 const takes=${JSON.stringify(takes).replaceAll('<','\\u003c')};
 const take=document.getElementById('take'),listen=document.getElementById('listen'),transcript=document.getElementById('transcript');
 let started=null,pose=null,voice=null;
+let requestMarr=new URLSearchParams(location.search).get('perform')==='marr';
 function stopReview(){
  if(voice){voice.pause();voice=null}
  started=null;
@@ -287,7 +297,13 @@ take.onchange=()=>{
  stopReview();
  const previous=lens.take;
  lens.take=takes[take.value]||null;
- if(lens.take){
+ const counter=lens.take?.speaker==='Olin Marr';
+ marrRef.hidden=!counter;boothRef.hidden=counter;
+ if(counter){
+  views[0].click();
+  lens.label='Olin Marr';
+  match.onclick();
+ }else if(lens.take){
   const actor=lens.take.speaker==='Kade'?'Kade':'Rook';
   [...views].find(button=>button.textContent===actor).click();
   if(!lens.enabled)match.onclick();
@@ -318,6 +334,11 @@ listen.onclick=()=>{
 lens.reviewFrame=place=>{
  reach.disabled=place!=='booth';
  if(reach.disabled&&pose!=null)live.onclick();
+ if(!reach.disabled&&requestMarr){
+  requestMarr=false;
+  take.value=String(takes.findIndex(t=>t.speaker==='Olin Marr'));
+  take.onchange();
+ }
  if(voice)showPose(voice.currentTime);
  if(started!=null){
   const duration=Number(scrub.max)/60;
@@ -328,7 +349,7 @@ lens.reviewFrame=place=>{
 };
 function chooseLens(enabled){
  lens.enabled=enabled;
- match.textContent=enabled?'Game camera':'Match booth detail';
+ match.textContent=enabled?'Game camera':lens.take?.speaker==='Olin Marr'?'Marr close-up':'Match booth detail';
  match.setAttribute?.('aria-pressed',String(enabled));
  slide.hidden=!enabled;
 }

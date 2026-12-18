@@ -1247,6 +1247,16 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},
    {role:'daughter',pos:[-14.60,.13,10.70],yaw:0,seated:true,scale:.77,phase:.18,look:[-14.65,1.2,12.26],jaw:0}
  ];
+ // Follow Marr's recording for articulation and emphasis. Keep
+ // blinking on the room clock while the player considers a reply.
+ const marr=cast.find(a=>a.role==='bartender');
+ const warning=speaking&&hearthBoothPhones[VoiceBank.clips[voiceKey]];
+ const phase=clock%11.64;
+ const close=at=>arrivalEase(phase,at-.086,at)*(1-arrivalEase(phase,at+.012,at+.163));
+ const mouth=warning?boothArticulation(warning,lineAge,jaw):{jaw:marr.jaw};
+ marr.jaw=mouth.jaw;
+ marr.performance={...mouth,blink:Math.max(close(1.37),close(5.04),close(9.92)),
+   brow:warning?.62*glance(.73,1.42)+.37*glance(5.29,5.96):0};
  // Stagger closures around the shift from the band to the other pilot.
  // The continuous room clock keeps the lids moving during a long choice.
  for(const actor of cast)if(actor.boothPortrait){

@@ -4,9 +4,9 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
-test('Both speakers use the installed takes for every booth line and both choices',()=>{
+test('All three speakers use the installed counter and booth takes for both choices',()=>{
  const {run}=game();
- const lines=run(`[...hearthMeetings.bar.slice(1),hearthCounterLines.concern,
+ const lines=run(`[...hearthMeetings.bar,hearthCounterLines.concern,
    ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])].map(([speaker,line])=>{
     const key=VoiceBank.key(line,speaker),clip=VoiceBank.clips[key];
     const {hash,seconds,phones}=hearthBoothPhones[clip];
@@ -17,7 +17,7 @@ test('Both speakers use the installed takes for every booth line and both choice
     }
     return {clip,hash};
   })`);
- assert.equal(lines.length,10);
+ assert.equal(lines.length,11);
  for(const {clip,hash} of lines)assert.equal(createHash('sha256').update(readFileSync(clip)).digest('hex'),hash);
  run(`const boothSample=(i,t)=>hearthBarParty('booth',4,...hearthMeetings.bar[i],t,4).cast
   .filter(a=>a.boothPortrait).map(a=>a.performance)`);
@@ -27,6 +27,30 @@ test('Both speakers use the installed takes for every booth line and both choice
  assert.ok(run('boothSample(5,2.09)[0].jaw===0&&boothSample(5,2.32)[0].tongue>.80'));
  assert.ok(run('boothSample(5,2.71)[0].jaw===0&&boothSample(5,2.71)[0].press===0'));
  assert.ok(run('boothSample(5,5)[0].jaw===0&&boothSample(5,-.5)[0].spread===0'));
+});
+
+test('Marr closes on money and pilot, releases the vowels and blinks on the room clock',()=>{
+ const {run}=game({startFree:false});
+ const samples=run(`(()=>{
+  const pose=(t,clock)=>hearthBarParty('counter',4+t,...hearthMeetings.bar[0],t,clock)
+   .cast.find(a=>a.role==='bartender').performance;
+  const skin=new DeckJointSkin(Landmarks.deckHead('bartender'));
+  const relaxed=pose(2.26,4),shut=pose(2.26,5.04);
+  const sample=p=>skin.pose([0,0,0,1],1,p).p;
+  const base=sample(relaxed).slice(),closed=sample(shut);
+  let down=0;
+  for(let i=0;i<skin.rest.headFaces.length;i++){
+   const j=i*3;
+   if(boothEyeUV(skin.rest.uv,i*2)){
+    if(closed[j+1]!==base[j+1])throw Error('moving eye globe');
+   }else if(base[j+1]>.15&&base[j+1]<.164)down=Math.max(down,base[j+1]-closed[j+1]);
+  }
+  if(sample(relaxed).some((v,i)=>v!==base[i]))throw Error('blink did not release');
+  return {down,relaxed,shut,seal:[pose(4.28,8),pose(6.74,8)],open:pose(7.48,8)};
+ })()`);
+ assert.ok(samples.down>.005&&samples.shut.blink===1&&samples.relaxed.blink===0);
+ for(const p of samples.seal)assert.ok(p.jaw===0&&p.press>=.65&&p.lipRaise===0);
+ assert.ok(samples.open.jaw>.5&&samples.open.lipRaise>.5);
 });
 
 test('Hearth vowels clear the fitted lip seal and return to a full closure',()=>{
@@ -58,7 +82,7 @@ test('Hearth vowels clear the fitted lip seal and return to a full closure',()=>
   }
   return {open,limits};
  })()`);
- assert.equal(data.limits.length,10);
+ assert.equal(data.limits.length,11);
  assert.ok(data.limits.every(peak=>peak>.35));
  assert.ok(data.open.every(value=>value>.58&&value<.90),JSON.stringify(data.open));
 });

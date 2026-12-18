@@ -244,15 +244,16 @@ test('Rook clears the steel strap and rests the outside of the fist on the wood'
  assert.ok(points>=10&&width>.018,JSON.stringify({points,width}));
 });
 
-for(const role of ['rook','kade'])test(`${role} upper and lower teeth clear the posed mouth during smiles and speech`,()=>{
+for(const role of ['rook','kade','bartender'])test(`${role} upper and lower teeth clear the posed mouth during smiles and speech`,()=>{
  const {run}=game({startFree:false});
  const poses=run(`(()=>{
    ${triangleChecks}
    const role='${role}',rook=role==='rook';
-   const skin=new DeckJointSkin(Landmarks.boothHead(role));
+   const counter=role==='bartender';
+   const skin=new DeckJointSkin(counter?Landmarks.deckHead(role):Landmarks.boothHead(role));
    const samples=[0,.338,.688,.83,1].flatMap(jaw=>[0,1].map(smile=>({jaw,smile})));
-   for(const age of rook?[2.09,2.16,2.20,2.28,2.45,2.55]:[.4,.47,.64,.8,.93,1.72]){
-     const cast=hearthBarParty('booth',4,...hearthMeetings.bar[rook?5:2],age,4).cast;
+   for(const age of counter?[.34,1.60,3.48,6.04,6.74,7.48]:rook?[2.09,2.16,2.20,2.28,2.45,2.55]:[.4,.47,.64,.8,.93,1.72]){
+     const cast=hearthBarParty(counter?'counter':'booth',4,...hearthMeetings.bar[counter?0:rook?5:2],age,4).cast;
      samples.push(cast.find(a=>a.role===role).performance);
    }
    const end=(skin.rest.headFaces||hearthHeadFaces).length,mouth=skin.rest.mouthFaces||crewMouthFaces;

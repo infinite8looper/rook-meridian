@@ -151,11 +151,12 @@ figure:nth-child(${panels.length-1}) figcaption{color:#ffd28b}svg{width:100%;dis
 <main></main>
 <div id="profiles"><h1>Character fittings</h1>
 <p>Neutral poses show the shapes of the cheeks, jaw and hair without the costumes. The reference drawings use different lighting and lenses.</p>
-${cast.map(([role,name,atlas,x])=>`<h2>${name}</h2><section>${[0,512].map(y=>[0,1].map(ref=>{
+${cast.map(([role,name,atlas,x])=>`<h2 id="${role}">${name}</h2><section>${[0,512].map(y=>[0,1].map(ref=>{
  const label=(ref?'Reference':'Model')+(y?' · profile':' · front');
  return `<figure><figcaption>${label}</figcaption><svg viewBox="${ref?x:0} ${y} 512 410" role="img" aria-label="${name} ${label}"><image width="${ref?1024:512}" height="1024" href="${ref?'assets/art/'+atlas+'.webp':role+'-profile.png'}"/></svg></figure>`;
 }).join('')).join('')}</section>`).join('')}
-<figure><figcaption>Marr · counter lighting</figcaption><svg viewBox="694 208 396 372" role="img" aria-label="Marr at work"><image width="1672" height="941" href="counter.png"/></svg></figure>
+<a href="review-hearth.html?start=askkade&amp;perform=marr">Review Marr’s warning ↗</a>
+<figure style="margin-top:1.7em"><figcaption>Marr · counter lighting</figcaption><svg viewBox="694 208 396 372" role="img" aria-label="Marr at work"><image width="1672" height="941" href="counter.png"/></svg></figure>
 </div>
 <script>
 const panels=${JSON.stringify(panels)};

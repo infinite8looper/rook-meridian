@@ -1,4 +1,4 @@
-"""Align the English Hearth booth takes. Run from the repo root with
+"""Align the English Hearth counter and booth takes. Run from the repo root with
 PocketSphinx 5.0.4, Node and ffmpeg. No models or audio analysis ship to browsers.
 """
 from hashlib import sha256
@@ -11,7 +11,7 @@ from pocketsphinx import Decoder
 lines = json.loads(subprocess.check_output(["node", "-e", """
 const source=require('fs').readFileSync('src/hearth-recruitment.js','utf8');
 const lines=require('vm').runInNewContext(source + `
- [...hearthMeetings.bar.slice(1),hearthCounterLines.concern,
+ [...hearthMeetings.bar,hearthCounterLines.concern,
  ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])]`);
 console.log(JSON.stringify(lines));
 """]))

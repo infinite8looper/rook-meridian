@@ -12,7 +12,7 @@ class DeckJointSkin {
    return;
   }
   const bands=new Map();
-  const base=mesh.boothPortrait?boothCollar:collarHeight;
+  const base=mesh.boothPortrait||mesh.counterPortrait?boothCollar:collarHeight;
   for(let i=0;i<mesh.p.length;i+=3){
    const y=mesh.p[i+1],z=mesh.p[i+2];
    if(mesh.shoulderSleeve){
@@ -22,7 +22,7 @@ class DeckJointSkin {
     if(!bands.has(key))bands.set(key,{weight:t*t*(3-2*t),gy:6*t*(1-t)/(shoulderEnd-shoulderStart),gz:0,indices:[]});
     bands.get(key).indices.push(i);continue;
    }
-   if(y>=jawHeight||(mesh.faceFit&&mesh.e[i/3]===-10))continue;
+   if(y>=jawHeight||mesh.counterPortrait&&mesh.e[i/3]===-5.5||(mesh.faceFit&&mesh.e[i/3]===-10))continue;
    const f=clamp((z-jawBack)/(jawFront-jawBack),0,1);
    const roof=jawHeight+(chinHeight-jawHeight)*f*f*(3-2*f),span=roof-base;
    const t=clamp((y-base)/span,0,1);if(t===1)continue;
@@ -201,8 +201,9 @@ function caseEnamel(){
 // Keep the catchlight small enough to disappear under a closing eyelid.
 function boothEyePixel(pixels,at,role,x,y,eyes){
  const pilot=role===1;
- const orbit=y-(pilot?boothEyeHeight.rook:boothEyeHeight.kade);
- const dx=x-Math.sign(x)*(pilot?.042:.040);
+ const marr=role===3;
+ const orbit=y-(pilot?boothEyeHeight.rook:marr?boothEyeHeight.bartender:boothEyeHeight.kade);
+ const dx=x-Math.sign(x)*(pilot?.042:marr?.039:.040);
  // Rotate the centre of the limbus about the globe. Both eyes follow
  // the measured gaze, including Kade looking down towards the band.
  const pitch=eyes?.[1]||0,drop=pilot?0:Math.max(0,-pitch);
@@ -218,13 +219,13 @@ function boothEyePixel(pixels,at,role,x,y,eyes){
  const iris=(.10+.90*ease((r-.32)/.12))*(1-.76*ease((r-.69)/.29))*(1-white)
    *fibres*(1-.32*clamp(v,-1,1));
  const hood=1-.27*ease(drop/.29);
- const light=(.23+.77*lid)*(.61+.39*ease((orbit+.007)/.005))*(pilot?.81:.73)*hood;
- const sclera=white*(1-.74*side)*(.58+.42*ease((.003-orbit)/.004));
- const glint=.60*lid*hood*hood*(1-ease(Math.hypot(u-(pilot?.27:-.27),v-.20)/.18));
+ const light=(.23+.77*lid)*(.61+.39*ease((orbit+.007)/.005))*(marr?.91:pilot?.81:.73)*hood;
+ const sclera=white*(1-(marr?.53:.74)*side)*(.58+.42*ease((.003-orbit)/.004));
+ const glint=(marr?.88:.60)*lid*hood*hood*(1-ease(Math.hypot(u-(pilot?.27:-.27),v-.20)/(marr?.215:.18)));
  const pane=lid*(1-ease((Math.hypot((u+.05)*.26,v+.18)-.05)/.14));
- pixels[at]=light*((pilot?68:77)*iris+102*sclera)+167*glint+9*pane;
- pixels[at+1]=light*((pilot?75:43)*iris+79*sclera)+151*glint+15*pane;
- pixels[at+2]=light*((pilot?84:22)*iris+72*sclera)+133*glint+22*pane;
+ pixels[at]=light*((marr?90:pilot?68:77)*iris+(marr?140:102)*sclera)+167*glint+9*pane;
+ pixels[at+1]=light*((marr?56:pilot?75:43)*iris+(marr?122:79)*sclera)+151*glint+15*pane;
+ pixels[at+2]=light*((marr?33:pilot?84:22)*iris+(marr?110:72)*sclera)+133*glint+22*pane;
  pixels[at+3]=255;
 }
 function boothEyeUV(uv,j){
@@ -577,7 +578,7 @@ class DeckRaster {
    // A smoothed vertex normal can point behind the ear or lip even
    // when the triangle covers visible skin. Let the depth buffer resolve
    // those folds as it does in WebGL. Retain culling for the hair locks.
-   if(localEye&&!obj.cuffPlane&&mesh.boothSurface!=='skin'&&(!mesh.boothPortrait||e[i/3]===-10)&&
+   if(localEye&&!obj.cuffPlane&&mesh.boothSurface!=='skin'&&(mesh.counterPortrait?e[i/3]===-5.5:!mesh.boothPortrait||e[i/3]===-10)&&
       n[i]*(localEye[0]-p[i])+n[i+1]*(localEye[1]-p[i+1])+n[i+2]*(localEye[2]-p[i+2])<0)continue;
    let behind=0;
    for(let v=0;v<3;v++){
@@ -602,7 +603,8 @@ class DeckRaster {
     if(actor&&!deckSpanVisible(this,a,b,c))continue;
    }
    const mapped=uv?.[2*i/3]>=0;
-   const iris=mesh.boothPortrait&&camera.boothLight>0&&boothEyeUV(uv,2*i/3)?mesh.boothPortrait:0;
+   const iris=mesh.counterPortrait&&boothEyeUV(uv,2*i/3)?3:
+     mesh.boothPortrait&&camera.boothLight>0&&boothEyeUV(uv,2*i/3)?mesh.boothPortrait:0;
    let floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
    if(mode===27&&obj.deckLight&&n[i+1]>.35&&Math.abs(p[i+1]-(obj.deckLight.planeY??.820))<.0045)floor=obj.deckLight;
    if(mode===26&&obj.deckLight&&n[i+1]>.35){
@@ -686,6 +688,17 @@ class DeckRaster {
     }
     if(actor&&camera.enclosedWorkroom){
      q[5]*=.74;q[8]*=.48;
+     if(mesh.counterPortrait){
+       if(e[k]===-5.5){q[5]=.34+.59*q[5];q[8]*=.30}
+       else if(e[k]===-7){
+         // The first vertex supplies the base tint. Interpolate the
+         // falloff along the tongue and teeth to avoid a flat triangle.
+         const light=.39+.47*smoothStep(clamp((z-.079)/.029,0,1));
+         q[5]=light*c[j]/Math.max(.001,c[i]);q[8]=0;
+       }else if(q[3]>.819&&q[4]>.70&&q[4]<.90){
+         q[5]*=.32;q[8]*=.08;
+       }
+     }
      if(e[k]===-15&&panels){
        q[8]*=.45;q[5]+=.21;q[6]*=.93;
        const towardSky=(nx*sky[0]+ny*sky[1]+nz*sky[2])*norm;

@@ -42,8 +42,8 @@ function boothExpression(m,channel='smile'){
      // Separate the upper lip from the jaw using the donor hinge weights.
      // Both UV copies of a seam must receive the same displacement.
      const above=1-smoothStep(clamp((-m.speechShape[2*j+1]-.003)/.007,0,1));
-     const lip=oval(.008,m.boothPortrait===1?.068:.080,.028,.015);
-     const corner=oval(.029,m.boothPortrait===1?.070:.081,.013,.016);
+     const lip=oval(.008,m.boothPortrait===2?.080:.068,.028,.015);
+     const corner=oval(.029,m.boothPortrait===2?.081:.070,.013,.016);
      const pull=ramp*above;
      pose.p[j]+=pull*.0012*corner*Math.sign(x);
      const raise=m.boothPortrait===1?.0095:.0041;
@@ -105,7 +105,7 @@ function splitCrewTriangle(a,b,c,edge,emit){
 // the change of curvature as part of the jaw shape, including at closure.
 function refineBoothMouth(m){
  const out={p:[],n:[],c:[],uv:[],e:[],speechShape:[],smile:[],brow:[],lipRaise:[],headFaces:[],mouthFaces:[],faceEdges:[]};
- const fitted=['smile','brow','lipRaise'];
+ const fitted=['smile','brow','lipRaise'].filter(name=>m[name]);
  const shapes=fitted.map(key=>{
    const map=new Map(),rows=m[key];
    for(let i=0;i<rows.length;i+=7)map.set(rows[i]/6,rows.slice(i+1,i+7));

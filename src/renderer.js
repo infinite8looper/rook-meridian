@@ -3,7 +3,7 @@
 const crewLipY=1.335+.346*29/90-1.392;
 // Heights on the fitted Hearth skull, shared by the sockets, eye
 // shader and admission band sightline. The donor centre is .144 m.
-const boothEyeHeight={rook:.1454,kade:.154};
+const boothEyeHeight={rook:.1454,kade:.154,bartender:.15};
 const boothEyeDepth={rook:.0855,kade:.107};
 function crewJawWeight(x,y,z,edge){
  if(y>crewLipY+.001||Math.abs(y-crewLipY)<.001&&edge!==-3)return 0;
@@ -417,13 +417,13 @@ class SpaceRenderer{
     ${hullFinishTones.slice(1).map((v,i)=>'if(tone=='+(i+1)+')col*=vec3('+v.map(x=>x.toFixed(3)).join(',')+');').join(' ')}
    }
    // The loose ends at the nape belong to the skull, even below the jaw.
-   bool hairTip=fittedSpeech>.5&&aE== -10.;
+   bool hairTip=fittedSpeech>.5&&(aE== -10.||(portraitFit<0.&&aE== -5.5));
    if(jointRotation.w>0.&&!hairTip&&(sleeveJoint>.5?aP.y>${shoulderStart}:aP.y<${jawHeight})){
     // The jaw descends towards the chin. The lips and the projecting chin
     // must stay on the skull even at the height of the back of the collar.
     float f=clamp((aP.z-${jawBack})/${jawFront-jawBack},0.,1.);
     float roof=mix(${jawHeight},${chinHeight},f*f*(3.-2.*f));
-    float base=portraitFit>.5&&portraitFit<2.5?${boothCollar}:${collarHeight};
+    float base=abs(portraitFit)>.5&&portraitFit<2.5?${boothCollar}:${collarHeight};
     float span=roof-base;
     float t=clamp((aP.y-base)/span,0.,1.);
     float weight=1.-t*t*(3.-2.*t);
@@ -542,6 +542,34 @@ class SpaceRenderer{
    vec4 y=fract((i.y+vec4(0.,0.,1.,1.))*.11369);
    vec4 a=fract((x+y+19.19)*(x*y+7.13));
    return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
+  }
+  vec3 portraitEye(bool pilot,bool marr,float eyeY){
+   float orbit=loc.y-eyeY;
+   // The curved surface seen between the lids is lateral to the
+   // globe centre in the three-quarter shot. Fit each limbus to
+   // that opening, retaining the gaze offset through a head turn.
+   vec2 center=vec2(sign(loc.x)*(pilot?.042:marr?.039:.040),eyeY);
+   float drop=pilot?0.:max(0.,-pupilShift.y);
+   float travel=(pilot?.014:.016)*sin(pupilShift.x)*cos(pupilShift.y);
+   vec2 pupil=(loc.xy-center-vec2(travel,.008*pupilShift.y-.0075*drop))/.0078;
+   float r=length(pupil);
+   float lid=smoothstep(-.002,.004,.004-orbit-.012*drop);
+   float a=atan(pupil.y,pupil.x+.00001);
+   float fibres=.94+.13*sin(39.*a+r*4.)*sin(23.*a-r);
+   vec3 eyeColor=marr?vec3(.354,.218,.131):pilot?vec3(.267,.294,.329):vec3(.302,.169,.086);
+   eyeColor*=fibres*(1.-.32*clamp(pupil.y,-1.,1.));
+   eyeColor*=(.10+.90*smoothstep(.32,.44,r))*(1.-.76*smoothstep(.69,.98,r));
+   float side=smoothstep(.004,.018,abs(loc.x-center.x));
+   vec3 white=(marr?vec3(.55,.48,.43):vec3(.40,.310,.282))*(1.-(marr?.53:.74)*side)*(.58+.42*smoothstep(0.,.004,.003-orbit));
+   vec3 globe=mix(eyeColor,white,smoothstep(.84,1.13,r));
+   // Small lamp reflection and a broader streak of cold window
+   // light on the cornea. Fade both as the upper lid comes down.
+   vec2 reflection=pupil-vec2(pilot?.27:-.27,.20);
+   float glint=(marr?.88:.60)*(1.-smoothstep(0.,marr?.215:.18,length(reflection)));
+   float pane=1.-smoothstep(.05,.19,length((pupil+vec2(.05,.18))*vec2(.26,1.)));
+   float waterline=smoothstep(-.007,-.002,orbit);
+   float hood=1.-.27*smoothstep(0.,.29,drop);
+   return globe*(.23+.77*lid)*(.61+.39*waterline)*(marr?.91:pilot?.81:.73)*hood+lid*(vec3(.655,.592,.522)*glint*hood*hood+vec3(.036,.060,.085)*pane);
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
    if(mode==40){
@@ -923,31 +951,7 @@ class SpaceRenderer{
       float orbit=loc.y-eyeY;
       vec2 skin=loc.xy+vec2(.58,-.39)*loc.z;
       if(iris){
-       // The curved surface seen between the lids is lateral to the
-       // globe centre in the three-quarter shot. Fit each limbus to
-       // that opening, retaining the gaze offset through a head turn.
-       vec2 center=vec2(sign(loc.x)*(pilot?.042:.040),eyeY);
-       float drop=pilot?0.:max(0.,-pupilShift.y);
-       float travel=(pilot?.014:.016)*sin(pupilShift.x)*cos(pupilShift.y);
-       vec2 pupil=(loc.xy-center-vec2(travel,.008*pupilShift.y-.0075*drop))/.0078;
-       float r=length(pupil);
-       float lid=smoothstep(-.002,.004,.004-orbit-.012*drop);
-       float a=atan(pupil.y,pupil.x+.00001);
-       float fibres=.94+.13*sin(39.*a+r*4.)*sin(23.*a-r);
-       vec3 eyeColor=pilot?vec3(.267,.294,.329):vec3(.302,.169,.086);
-       eyeColor*=fibres*(1.-.32*clamp(pupil.y,-1.,1.));
-       eyeColor*=(.10+.90*smoothstep(.32,.44,r))*(1.-.76*smoothstep(.69,.98,r));
-       float side=smoothstep(.004,.018,abs(loc.x-center.x));
-       vec3 white=vec3(.40,.310,.282)*(1.-.74*side)*(.58+.42*smoothstep(0.,.004,.003-orbit));
-       vec3 globe=mix(eyeColor,white,smoothstep(.84,1.13,r));
-       // Small lamp reflection and a broader streak of cold window
-       // light on the cornea. Fade both as the upper lid comes down.
-       vec2 reflection=pupil-vec2(pilot?.27:-.27,.20);
-       float glint=.60*(1.-smoothstep(0.,.18,length(reflection)));
-       float pane=1.-smoothstep(.05,.19,length((pupil+vec2(.05,.18))*vec2(.26,1.)));
-       float waterline=smoothstep(-.007,-.002,orbit);
-       float hood=1.-.27*smoothstep(0.,.29,drop);
-       shade=globe*(.23+.77*lid)*(.61+.39*waterline)*(pilot?.81:.73)*hood+lid*(vec3(.655,.592,.522)*glint*hood*hood+vec3(.036,.060,.085)*pane);
+       shade=portraitEye(pilot,false,eyeY);
       }else{
        float pore=caseGrain(skin*875.)-.5;
        float spot=caseGrain(skin.yx*380.)-.5;
@@ -1245,6 +1249,13 @@ class SpaceRenderer{
       }
      }
      result=mix(result,shade*(.80+.20*under),boothLight);
+    }
+    // Marr is lit by the counter lamps even when the booth is dark.
+    if(portraitFit<0.){
+     if(em== -5.5)result=mix(result,garment*vec3(.90,.91,.97),.48);
+     else if(em== -7.)result=col*(.39+.47*smoothstep(.079,.108,loc.z));
+     else if(surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70)result=portraitEye(false,true,${boothEyeHeight.bartender});
+     else if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)result*=vec3(.32,.28,.28);
     }
    }
    else if(mode==5||mode==37){
@@ -2990,11 +3001,12 @@ class SpaceRenderer{
   if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const surface=obj.m.boothSurface;
-  const portraitFit=obj.m.boothPortrait||(surface==='leather'?3:surface==='canvas'?4:surface==='ceramic'?5:surface==='skin'?(obj.m.boothArm?7:6):0);
+  // The counter uses the same neck blend but its own portrait texture.
+  const portraitFit=obj.m.counterPortrait?-1:obj.m.boothPortrait||(surface==='leather'?3:surface==='canvas'?4:surface==='ceramic'?5:surface==='skin'?(obj.m.boothArm?7:6):0);
   if(portraitFit||this.portraitFit){
    gl.uniform1f(this.loc(p,'portraitFit'),portraitFit);this.portraitFit=portraitFit;
   }
-  const reliefPath=portraitFit?'art/hearth-bar.webp':orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
+  const reliefPath=portraitFit>0?'art/hearth-bar.webp':orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
   if(mode===12)deckLight=obj.m.sunMap;
   if((mode===5||mode===37||mode===26||mode===27||mode===12||mode===34)&&deckLight){

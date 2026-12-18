@@ -7657,7 +7657,7 @@
       }
     }
   }
-  function boothHair(m,scalp,random,rook){
+  function boothHair(m,scalp,random,rook,marr=false){
     const part=rook?-.25:-.33;
     while(m.uv.length<m.e.length*2)m.uv.push(-1,0);
     // Continuous underlayer through the part, temples and crown. Leave
@@ -7667,20 +7667,20 @@
     function foundation(u,t){
       const a=TAU*u,fore=(1+Math.cos(a))*.5,side=Math.sin(a);
       const ear=Math.exp(-((Math.cos(a)/.30)**2));
-      const line=(rook?1.474:1.491)+(.156-(rook?0:.017))*fore**2.8+
+      const line=marr?1.470+.152*fore**2.1+.037*ear+.002*Math.sin(8*a):(rook?1.474:1.491)+(.156-(rook?0:.017))*fore**2.8+
         ear*(rook?.065:.046)-.016*side*fore+.003*Math.sin(a*9);
-      const angle=a+side*.31*Math.sin(Math.PI*t);
+      const angle=a+side*(marr?.095:.31)*Math.sin(Math.PI*t);
       const y=line+(1.679-line)*Math.sin(t*Math.PI*.5);
       const mass=smoothStep(clamp(t*4.8,0,1))*(1-smoothStep(clamp((t-.79)*4.76,0,1)));
       const furrow=.0024*Math.sin(17*angle+10*t)+.0015*Math.sin(28*angle-5*t);
       const back=1-smoothStep(clamp((Math.cos(angle)+.62)/.53,0,1));
-      const extra=mass*((rook?.017:.013)+furrow+.004*fore+(rook?.011:.003)*back);
+      const extra=mass*((rook?.017:marr?.007:.013)+furrow+.004*fore+(rook?.011:.003)*back);
       const p=scalp(angle,y);
       // Sink the front edge into the temples. The donor scalp is
       // wider than the fitted brow here and clips through the fringe.
       const temple=smoothStep(clamp((fore-.46)/.35,0,1));
       const brow=rook?.012*smoothStep(clamp((fore-.74)/.16,0,1))*(1-smoothStep(clamp((t-.18)/.26,0,1))):0;
-      const r=extra-brow-(.003+.020*temple)*(1-mass)-.008*temple*(1-smoothStep(clamp(t*1.9,0,1)));
+      const r=marr?extra-.017*(1-mass)-.010*temple*(1-t):extra-brow-(.003+.020*temple)*(1-mass)-.008*temple*(1-smoothStep(clamp(t*1.9,0,1)));
       const close=smoothStep(clamp((t-.91)/.09,0,1));
       p[0]=(p[0]+Math.sin(angle)*r)*(1-close);
       p[1]+=(rook?.013:.010)*smoothStep(t);
@@ -7693,6 +7693,12 @@
       const dt=sub(foundation(u,Math.min(1,t+.008)),foundation(u,Math.max(0,t-.008)));
       const n=j===rows?[0,1,0]:unit(cross(da,dt));
       // Stay within the fibre swatch (840..1013, 936..1011).
+      if(marr){
+        // Project the salt-and-pepper curls above the painted ear,
+        // avoiding both the skin below it and the cropped texture edges.
+        const a=TAU*u;
+        return {p,n,tone:[.18,.15,.13],uv:[.31-.077*t+.041*Math.sin(a),.22+.056*Math.cos(a)-.048*t]};
+      }
       const v=rook?.902+.057*Math.sin(TAU*u):.85+.067*Math.sin(TAU*u);
       return {p,n,tone:rook?unit(dt).map(x=>.5+.5*x):[.18,.12,.09],uv:atlasQuarter(3,.65+.29*t,v)};
     }));
@@ -7704,6 +7710,7 @@
       vertex(a[i]);vertex(a[k]);vertex(b[k]);
       if(j+1<rows){vertex(a[i]);vertex(b[k]);vertex(b[i])}
     }
+    if(marr)return (a,t)=>foundation(a/TAU,clamp(t,0,1));
     const bedMesh={p:m.p.slice(0,(m.headFaces||hearthHeadFaces).length*3).concat(m.p.slice(first))};
     boothFringe(m,bedMesh,rook,grow(rook?749:251));
     // Comb short overlapping waves into the back of the crop. The
@@ -7831,7 +7838,8 @@
     const width=pilot?(booth?1.077:1.04):fieldworker?.96:doctor?.96:lookout?.96:fitter?.97:kade?(booth?1.015:.95):1.06,depth=doctor?.96:pilot?1.035:fieldworker?.97:1;
     const marr=role==='bartender',age=shipwright?1:fitter?.77:scientist?.49:marr?.52:0;
     m.uv=[];m.speechSeam=true;m.speechShape=[];
-    if(fieldworker||booth)m.faceFit=[width,depth];
+    if(fieldworker||booth||marr)m.faceFit=[width,depth];
+    if(marr)m.counterPortrait=true;
     const bodyShape=booth?crewBodies[boothBuilds[role].base].face:null;
     // Shorten Kade's philtrum without shortening her neck. Move the
     // dental arches, tongue and both lips together through this region.
@@ -7846,7 +7854,7 @@
       const x=(v[at]+age*shape[edit])*.0001,y=(v[at+1]+age*shape[edit+1])*.0001,z=(v[at+2]+age*shape[edit+2])*.0001;
       // Bring the relaxed lower vermilion into contact with the upper lip.
       // The donor's full opening and the fixed upper lip retain their shape.
-      const seal=(booth?kade?.0032:.0028:.0017)*clamp((-speech[edit+1]-50)/65,0,1)*clamp((z-.098)/.012,0,1)
+      const seal=(booth?kade?.0032:.0028:marr?.0032:.0017)*clamp((-speech[edit+1]-50)/65,0,1)*clamp((z-.098)/.012,0,1)
         *clamp(1-Math.abs(y-.063)/.008,0,1);
       // Carry the soft lower lip farther than the corners on opening.
       // This delta vanishes at closure, including M, B and P.
@@ -7947,15 +7955,28 @@
         }
       }
       if(marr){
+        // Raise the orbit together with the globe, lids and brow.
+        // Preserve the donor's lid spacing through the whole blink.
+        const socket=smoothStep(clamp((z-.040)/.046,0,1))
+          *smoothStep(clamp((y-.096)/.032,0,1))*smoothStep(clamp((.238-y)/.048,0,1))
+          *smoothStep(clamp((.084-Math.abs(x))/.021,0,1));
+        m.p[m.p.length-2]+=.006*socket;
         // Marr has a broad jaw below the moustache. Let it turn into
         // the neck under the ear without pulling the mouth or the lids.
         const jaw=smoothStep(clamp((.087-y)/.058,0,1))*smoothStep(clamp((y+.022)/.04,0,1))
           *smoothStep(clamp((z+.021)/.065,0,1));
         const ear=smoothStep(clamp((Math.abs(x)-.073)/.021,0,1))*smoothStep(clamp((.036-z)/.03,0,1));
         const chin=jaw*smoothStep(clamp((.056-y)/.025,0,1))*smoothStep(clamp((z-.054)/.049,0,1));
-        m.p[m.p.length-3]+=.0038*jaw*clamp(x/.039,-1,1)-.006*ear*Math.sign(x);
-        m.p[m.p.length-2]+=.006*chin+ear*(.15*(y-.116)-.001);
-        m.p[m.p.length-1]+=.005*chin+.007*ear;
+        m.p[m.p.length-3]+=.0045*chin*clamp(x/.024,-1,1)-.0012*jaw*clamp(x/.037,-1,1)-.006*ear*Math.sign(x);
+        // Round the underside into the neck. Keep the ear lobe close to
+        // the side of the jaw, particularly in a front view.
+        const under=smoothStep(clamp((.04-y)/.032,0,1))*smoothStep(clamp((y+.042)/.041,0,1))
+          *smoothStep(clamp((z-.008)/.051,0,1));
+        const angle=smoothStep(clamp((Math.abs(x)-.024)/.037,0,1));
+        m.p[m.p.length-2]+=.001*chin+.010*under+.002*jaw*angle+ear*(.11*(y-.116)+.001);
+        m.p[m.p.length-3]-=.006*ear*Math.sign(x)*smoothStep(clamp((.117-y)/.033,0,1));
+        const bridge=Math.exp(-((x/.019)**2+((y-.102)/.025)**2))*smoothStep(clamp((z-.099)/.035,0,1));
+        m.p[m.p.length-1]+=.006*chin+.007*ear+.006*bridge;
       }
       m.n.push(...unit([(v[at+3]+age*shape[edit+3])/width,v[at+4]+age*shape[edit+4],(v[at+5]+age*shape[edit+5])/depth]));
       let skinU=v[at+6]*.0001;
@@ -8001,7 +8022,7 @@
       const roots=booth&&y>.257+.12*z-.044*Math.abs(x);
       m.e.push(roots?-10:y<=crewLipY&&z>.053?-3:fieldworker?-8:0);
     }
-    if(booth&&pilot){
+    if((booth&&pilot)||marr){
       // The base of the mouth follows the mandible during jaw opening.
       // Fade out below the vermilion and before the external chin.
       for(let i=0;i<m.p.length;i+=3){
@@ -8013,8 +8034,8 @@
       }
     }
     if(booth||marr)fitBoothNormals(m);
-    if(booth){
-      m.boothPortrait=pilot?1:2;
+    if(booth||marr){
+      if(booth)m.boothPortrait=pilot?1:2;
       m.brow=boothExpression(m,'brow');
       m.lipRaise=boothExpression(m,'lipRaise');
     }
@@ -8043,8 +8064,9 @@
       // the root fixed where the arch turns back under the upper lip.
       const far=upper?.0013*smoothStep(clamp((21-v[i])/95,0,1))*
         (1-smoothStep(clamp((v[i+1]-623)/54,0,1))):0;
-      const seat=upper?.00291-.0026*smoothStep(clamp((v[i]-110)/103,0,1))+.00058*tip-corner-far:0;
-      const recess=crown?.0015:upper?.00136:booth&&pilot&&tissue===1?.004:0;
+      const seat=upper?.00291-.0026*smoothStep(clamp((v[i]-110)/103,0,1))+.00058*tip-corner-far:
+        marr&&tissue===0?.0026:0;
+      const recess=crown?.0015:marr&&tissue!==2?.0025:upper?.00136:booth&&pilot&&tissue===1?.004:0;
       // Seat Kade’s two arches together, clearing the inner lip at rest
       // and the lower lip on an open vowel without changing the bite.
       const arch=booth&&kade&&tissue!==2;
@@ -8060,22 +8082,22 @@
       // the upper arch. Keep it attached to the moving jaw during speech.
       // The exposed tongue picks up warm light reflected from the lip.
       // Keep that bounce off the teeth and the back of the throat.
-      const tongue=booth&&pilot?.31+.77*smoothStep(clamp((v[i+2]-792)/196,0,1)):.32+.38*front;
+      const tongue=marr?.51+.48*front:booth&&pilot?.31+.77*smoothStep(clamp((v[i+2]-792)/196,0,1)):.32+.38*front;
       // In the booth, the lip corners screen the sides of both arches.
-      const aperture=booth?1-(kade?.64:.36)*smoothStep(clamp((Math.abs(v[i])-94)/170,0,1)):1;
-      const enamel=upper?.70+.09*front:booth&&pilot?.26+.39*front:
+      const aperture=(booth||marr)&&!(marr&&tissue===2)?1-(kade||marr?.64:.36)*smoothStep(clamp((Math.abs(v[i])-94)/170,0,1)):1;
+      const enamel=marr?(tissue===0?.47:.17)+.30*front:upper?.70+.09*front:booth&&pilot?.26+.39*front:
         arch?tissue===1?.20+.35*front:.29+.43*front:.43+.53*front;
       const gum=smoothStep(clamp((v[i+1]-480)/88,0,1));
       const ambient=tissue===2?tongue*(.66+.34*front):
         enamel*(tissue===1?.39+.61*gum:1);
-      const light=booth?aperture*ambient:tissue===2?tongue:enamel;
+      const light=(booth||marr)?aperture*ambient:tissue===2?tongue:enamel;
       // Occlusion under the lip and between crowns. Use the donor
       // normals so this follows each tooth through both render paths.
-      const shade=upper?(.56+.44*smoothStep(clamp((v[i+5]+50)/940,0,1)))
+      const shade=upper||marr&&tissue===0?(.56+.44*smoothStep(clamp((v[i+5]+50)/940,0,1)))
         *(1-.46*smoothStep(clamp((v[i+1]-632)/82,0,1))):1;
-      m.c.push(...scale(mouthTones[tissue],light*shade));m.e.push(fieldworker||booth?-7:0);m.uv.push(-1,0);
+      m.c.push(...scale(mouthTones[tissue],light*shade));m.e.push(fieldworker||booth||marr?-7:0);m.uv.push(-1,0);
     }
-    if(booth&&pilot)refineBoothMouth(m);
+    if((booth&&pilot)||marr)refineBoothMouth(m);
     if(booth&&kade){
       boothLashes(m);
       // Seat the bezel on the outer lobe, along its fitted normal.
@@ -8115,7 +8137,7 @@
       const a=i*2.39996+random()*.23,front=(1+Math.cos(a))*.5;
       const tip=(pilot?1.450+.181*front**2.1-.039*Math.sin(a)*front:
         kade?1.461+.165*front**1.8-.042*Math.sin(a)*front:
-        marr?1.538+.099*front**2+.005*Math.sin(a*4):
+        marr?1.525+.107*front**2+.004*Math.sin(a*4):
         fieldworker?1.502+.124*front**2.1-.014*Math.sin(a+.40)*front:shipwright?1.448+.202*front**1.65:scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
       // Keep the undergrowth behind the pinna. The fitted outer
       // waves already dress the temple and continue down to the neck.
@@ -8129,13 +8151,14 @@
         const t=j/12,y=start+(end-start)*t,az=a+(1-t)*shift+(fieldworker?.25:pilot?.12:scientist||fitter||lookout||shipwright?.17:marr?.12:.026)*Math.sin(phase+(scientist?9:fieldworker?11+3*Math.cos(phase):6)*t);
         const out=unit([Math.sin(az),clamp((y-1.561)/.085,-.2,1.5),Math.cos(az)]);
         const full=.06+.94*Math.sin(Math.PI*t)**.63;
-        const volume=booth?-.001:pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.008+.007*Math.sin(phase+13*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006+.0026*Math.cos(phase+5*t):doctor?.001:marr?.009+.0045*Math.cos(phase+9*t):.002;
+        const volume=booth?-.001:pilot?.016*(.62+.38*Math.sin(phase+4*t)**2):fieldworker?.008+.007*Math.sin(phase+13*t):scientist||fitter||lookout||shipwright?.013+.005*Math.cos(phase+9*t):kade?.006+.0026*Math.cos(phase+5*t):doctor?.001:marr?.005+.003*Math.cos(phase+9*t):.002;
         return {p:add(scalp(az,y),scale(out,.0007+(thick+volume)*full)),out,soft:.67,
           w:(booth?.94:pilot?1.65:kade?1.20:1)*wide*full,d:thick*full};
       });
       // Keep the dense undercoat behind the fitted front hairline.
       const fibre=.859+.084*random();
       if(booth&&pilot&&front>.91)continue;
+      if(marr&&front>.17)continue; // the shorter curls form their own hairline
       deckHairLock(m,rows,3,[.650,fibre,.30],6);
     }
     if(booth){
@@ -8294,35 +8317,47 @@
       m.e.fill(-10,hairStart);
     }
     if(marr){
+      const bed=boothHair(m,scalp,random,false,true);
       // Sweep the greying sideburns back into the dark curls. Sample
       // the silver strands beside the ear in Marr's own skin atlas.
       for(const side of [-1,1])for(let i=0;i<88;i++){
-        const start=1.34+.43*random(),base=1.585+.053*random();
-        const phase=TAU*random(),length=.032+.024*random();
+        const start=.93+.53*random(),base=.10+.187*random();
+        const phase=TAU*random(),length=.40+.41*random();
         const rows=Array.from({length:11},(_,j)=>{
           const t=j/10,bend=Math.sin(t*Math.PI);
-          const a=side*(start-.24*t+.045*Math.sin(phase+6*t)),y=base-length*t;
-          const out=unit([Math.sin(a),.27-.34*t,Math.cos(a)]);
-          const w=.00018+.00155*bend;
-          return {p:add(scalp(a,y),scale(out,.001+.008*bend)),out,w,d:w*.54,soft:.55};
+          const a=side*(start+length*t),h=base+.105*t+.038*bend*Math.sin(phase+7*t);
+          const out=unit([Math.sin(a),.19+.34*t,Math.cos(a)]);
+          const w=.00012+.00174*bend;
+          return {p:add(bed(a,h),scale(out,-.004+.009*bend)),out,w,d:w*.56,soft:.69};
         });
         if(i%3===0)deckHairLock(m,rows,3,[.65,.86+.07*random(),.30],4);
-        else deckHairLock(m,rows,0,[.58,.657+.037*random(),.19],4);
+        else deckHairLock(m,rows,0,[.665,.642+.023*random(),.133],4);
       }
       // Short bent tufts grow tangentially out of the combed layer.
       // Anchor both ends to the scalp so the tips do not hang over the brow.
-      for(let i=0;i<237;i++){
+      for(let i=0;i<326;i++){
         const a=i*2.39996,front=.5+.5*Math.cos(a),phase=TAU*random();
-        const low=1.561+.076*front**2,root=low+random()*(1.658-low);
-        const rise=.013+.012*random(),sweep=.20+.27*random();
+        const temple=Math.sin(a)**2;
+        const root=.06+random()*(.55+.19*front);
+        // Shorter, close-set waves at the temples, deeper overlapping
+        // curls along the brow. Keep their ends rooted under the next curl.
+        const rise=.009+.005*random()-.004*temple,sweep=.28+.34*random();
         const rows=Array.from({length:11},(_,j)=>{
-          const t=j/10,arch=Math.sin(Math.PI*t),az=a+sweep*t+.067*arch*Math.sin(phase+6*t);
-          const y=root+.013*t+.004*arch*Math.cos(phase+6*t);
-          const out=unit([Math.sin(az),clamp((y-1.561)/.082,-.17,1.5),Math.cos(az)]);
-          const w=.00024+.00265*arch;
-          return {p:add(scalp(az,y),scale(out,.0006+rise*arch)),out,w,d:w*.65,soft:.42};
+          const t=j/10,arch=Math.sin(Math.PI*t),az=a+sweep*t+.106*arch*Math.sin(phase+6*t);
+          const h=root+.093*t+.078*arch*Math.cos(phase+6*t);
+          const out=unit([Math.sin(az),1.6*h,Math.cos(az)]);
+          const w=.00014+.00236*arch;
+          return {p:add(bed(az,h),scale(out,-.003+rise*arch)),out,w,d:w*.75,soft:.73};
         });
-        deckHairLock(m,rows,3,[.65,.842+.089*random(),.30],4);
+        if(temple>.64&&i%3===1)deckHairLock(m,rows,0,[.614,.618+.042*random(),.13],5);
+        else deckHairLock(m,rows,3,[.65,.879+.057*random(),.30],5);
+      }
+      // Taper the lamp response across the whole crown, including the
+      // base below the curls, to keep the temple greys cool.
+      m.e.fill(-5.5,hairStart);
+      while(m.uv.length<m.e.length*2)m.uv.push(-1,0);
+      for(let i=hairStart;i<m.e.length;i++){
+        if(m.uv[2*i]<0){m.uv[2*i]=.88;m.uv[2*i+1]=.95;}
       }
     }
     if(doctor||fitter){
