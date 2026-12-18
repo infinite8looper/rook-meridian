@@ -31,6 +31,7 @@ test('handing over the drawings autoplays the Texas carrier offer and keeps unac
  assert.equal(run("p.rep['The Order']"),90);
  assert.equal(run('p.credits'),13400);
  assert.equal(run('vigilRescueLog()'),'');
+ assert.match(run('ui.innerHTML'),/Guns [0-9]+[/][0-9]+ · Batteries .* · Nanobots /);
 });
 
 test('the Chapter Ten handoff preserves an older pilot’s existing promotion',()=>{

@@ -496,7 +496,7 @@ function showPresidentialRoom(closing=false){
  if(room==='report'&&['hand','homeWounded','report','homeAdmiral','name','homePeople','homeHelm'].includes(key))scene={...scene,art:'night-ferry-introduction'};
  const latching=closing&&key==='curtain';
  if(latching)AudioDeck.stopVoice();
- showPortDialogue('president',scene,rescueTalk[key],actions,latching?null:offset);
+ showPortDialogue('president',scene,rescueTalk[key],actions,latching?null:offset,undefined,null,key==='offer'?ferryPreflight():'');
  if(scene.art==='prison-shutter'){
   const camera=backdrop.querySelector('.story-camera');
   if(camera){

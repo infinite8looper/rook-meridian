@@ -588,6 +588,15 @@ function forwardBankCheck(){
   ' empty. Repairs won’t replace lost guns. Fit a spare or buy a replacement.':'';
  return {count:capacity-empty.length,warning};
 }
+// Short enough to share the briefing header with the mission title on a phone.
+// A gun lost in flight needs a separate visit to the dealer even after repairs.
+function ferryPreflight(){
+ const hull=ship(),cap=hull.repairCapacity,{count,warning}=forwardBankCheck();
+ const needsService=p.hull<maxHull()||projectorIntegrity()<1||wornFittings().length||p.bats<cap||p.bots<cap;
+ const visit=[warning&&'Guns',needsService&&'Repairs'].filter(Boolean);
+ return hull.name+' · Guns '+count+'/'+hull.mounts+' · Batteries '+p.bats+'/'+cap+' · Nanobots '+p.bots+'/'+cap+
+  (visit.length?' · Check '+visit.join(' and ')+' before launch.':'');
+}
 function silverPreflight(){
  const {count,warning}=forwardBankCheck(),hull=ship(),cap=hull.repairCapacity;
  const faults=wornFittings().map(part=>part.name+' '+part.integrity+'%');
