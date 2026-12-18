@@ -485,8 +485,8 @@ test('pressure panes fit the clear bays, face into the bar and use their own dep
 // Non-adjacent faces must not pass through one another as fingers curl.
 // Sweep along the palm width, then test both sets of edges against the
 // other triangle. Shared vertices are part of the donor topology.
-function checkFingerClearance({open,closed,faces},weight){
- const vertices=open.map((x,i)=>x+(closed[i]-x)*weight);
+function checkFingerClearance({open,closed,faces,secondHand},weight){
+ const vertices=secondHand?open:open.map((x,i)=>x+(closed[i]-x)*weight);
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -511,6 +511,7 @@ function checkFingerClearance({open,closed,faces},weight){
   const a=triangles[i],b=triangles[j];
   if(a.bounds[0][1]<b.bounds[0][0])break;
   if(a.bounds.some(([lo,hi],k)=>lo>b.bounds[k][1]||hi<b.bounds[k][0]))continue;
+  if(secondHand&&(a.ids[0]<secondHand)===(b.ids[0]<secondHand))continue;
   if(a.ids.some(id=>b.ids.includes(id)))continue;
   for(let k=0;k<3;k++){
    const next=(k+1)%3;
@@ -527,8 +528,8 @@ test('Haven Seven ink follows the tapered band and cuff sides stop at the back s
   let distance=0,marks=0,span=0;
   for(let i=0;i<wrist.p.length;i+=3){
    if(Math.abs(wrist.c[i]-0x45/255)>1e-6||Math.abs(wrist.c[i+1]-0x3c/255)>1e-6)continue;
-   const [x,y,z]=wrist.p.slice(i,i+3),r=.033+.002*(y+.221)/.023;
-   distance=Math.max(distance,Math.abs(Math.hypot(x/r,z/(r-.006))-1)*r);
+   const [x,y,z]=wrist.p.slice(i,i+3),r=.038+.002*(y+.221)/.023;
+   distance=Math.max(distance,Math.abs(Math.hypot(x/r,z/(r-.007))-1)*r);
    marks++;
   }
   for(let i=0;i<p.length;i+=9){
@@ -546,6 +547,36 @@ test('the fingers stay separate as Rook curls them around the handle',()=>{
  const hand=JSON.parse(run('JSON.stringify({open:crewHandVertices,closed:crewCupHand,faces:crewHandFaces})'));
  assert.equal(hand.open.length,hand.closed.length);
  for(const weight of [.1,.3,.5,.7,.8,.9,.95,.99,1])checkFingerClearance(hand,weight);
+});
+
+test('Rook keeps the free fingertips outside the other palm as the grip closes',()=>{
+ const run=open(new Map());
+ const faces=JSON.parse(run("JSON.stringify(crewHandFaces)"));
+ const size=Math.max(...faces)+1;
+ const joined=faces.concat(faces.map(i=>size+i));
+ run(`function palmPair(frame){
+   const t=frame/60,actor=hearthBarParty('booth',t,'Kade','',0,t).cast[0];
+   const points=[];
+   renderer.mesh=(key,build,pos,scale,basis,material)=>{
+     if(key!=='booth cup grip'&&key!=='resting hand oak -1')return;
+     const m=build(),bend=material.poseWeight||0;
+     const hand=[];
+     for(let i=0;i<crewHandFaces.length;i++){
+       const id=crewHandFaces[i];
+       if(hand[id])continue;
+       const local=m.p.slice(3*i,3*i+3).map((v,j)=>v+(bend?bend*m.poseShape[6*i+j]:0));
+       hand[id]=[...mountToWorld(local,pos,basis,scale),0,0,0];
+     }
+     points.push(...hand.flat());
+   };
+   arrivalActor(actor,t);
+   return points;
+ }`);
+ for(const frame of [108,121,144,154,158,161,164,167,170,180]){
+   const points=Array.from(run('palmPair('+frame+')'));
+   assert.equal(points.length,12*size);
+   checkFingerClearance({open:points,faces:joined,secondHand:size},'frame '+frame);
+ }
 });
 
 test('Rook reaches around the rolled handle, with the thumb above it and finger pads behind it',()=>{

@@ -1050,7 +1050,8 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
       .053*arrivalEase(t,.28,.62)*(1-arrivalEase(t,.82,1.12)),
     cup,palmYaw:atBooth?s=>s>0?-Math.PI/2-hearthBoothCups[0].angle:-.428:null,
     wristLift:.139*arrivalEase(t,.73,1.25)*(1-arrivalEase(t,1.46,1.92))+.21*Math.sin(Math.PI*reachHands),
-    grips:atBooth?s=>s>0?cup.at:[-14.10,.8053,rook[2]-.052]:null},
+    // Leave room behind the mug for the other hand’s little finger.
+    grips:atBooth?s=>s>0?cup.at:[-14.062,.8053,rook[2]-.079]:null},
    {role:'bartender',pos:barman,yaw:Math.PI/2,phase:.42,stance:[-.085,.122],restHands:true,
     seatLean:-.134-.057*slow+.019*Math.cos(clock*1.24),look:atCounter?eyes(rook,1.57):rag,
     lookFrom:speaking?(changeLook?[-18.88,1.09,15.15]:eyes(kade,1.25)):null,

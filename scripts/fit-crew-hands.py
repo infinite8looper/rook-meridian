@@ -117,6 +117,33 @@ def cup_pose(vertices, chains):
     pad=np.clip((.050-height)/.027,0,1)*np.exp(-((result[:,2]-.048)/.026)**2)
     result[:,0]+=np.minimum(np.maximum(height-.0006,0)*.76,.007)*pad
     result[:,1]+=.003*pad
+    # Sculpt only the exposed skin. Preserve the palm and the contact
+    # patches inside the handle as the last two joints curl around it.
+    u,v,w=.030-result[:,0],.024+result[:,1],.214-result[:,2]
+    def ease(t):
+        t=np.clip(t,0,1)
+        return t*t*(3-2*t)
+    def bump(x,centre,width):
+        return np.exp(-((x-centre)/width)**2)
+    outer=ease((v-.020)/.015)*ease((u-.003)/.024)
+    # The metacarpals fan out from the wrist toward the four knuckles.
+    # Let a tendon rise under the skin on each line. The middle finger
+    # leads, the little finger sits deeper in the grasp.
+    relief=np.zeros_like(u)
+    for h,z,rise in [(.099,.117,.0052),(.075,.122,.0065),
+                     (.054,.123,.0048),(.035,.120,.0032)]:
+        along=ease((.212-w)/(.212-z))
+        centre=.039+(h-.039)*(.44+.56*along)
+        relief+=rise*bump(u,h,.010)*bump(w,z,.012)
+        relief+=.0022*bump(u,centre,.005)*bump(w,.154,.035)
+        relief+=.0028*bump(u,h,.008)*bump(w,z-.024,.008)
+    # Fill the hollow on the thumb side and round out the ulnar pad.
+    relief+=.006*bump(w,.192,.039)*bump(u,.046,.039)
+    relief+=.004*bump(w,.151,.032)*bump(u,.030,.019)
+    result[:,1]+=outer*relief
+    result[:,0]-=.009*bump(w,.194,.038)*ease((u-.035)/.025)
+    result[:,0]+=.009*bump(w,.138,.035)*bump(u,.028,.019)*outer
+    result[:,0]+=.005*bump(w,.103,.023)*bump(u,.039,.021)*outer
     return result
 
 

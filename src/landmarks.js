@@ -8060,20 +8060,20 @@
       return atlasQuarter(1,.67+.087*a/Math.PI,.62-y*.85);
     });
     deckContour(wrist,[0,0,0],[
-      [-.256,.020,.016],[-.246,.026,.020],[-.236,.029,.021],[-.222,.030,.023],
-      [-.208,.031,.025],[-.194,.032,.026],[-.178,.034,.029,-.001],
-      [-.145,.040,.035,-.002],[-.115,.045,.041,-.004],[-.093,.046,.042,-.004]
+      [-.261,.021,.018],[-.253,.029,.022],[-.245,.033,.025],[-.237,.035,.026],
+      [-.230,.036,.027],[-.222,.035,.027],[-.208,.036,.029],[-.194,.037,.030],
+      [-.178,.039,.032,-.001],[-.145,.043,.038,-.002],[-.115,.047,.043,-.004],[-.093,.046,.042,-.004]
     ],'#ad7454',36);
     mapSurfaceTriangles(wrist,0,wrist.p.length,(x,y,z)=>atlasQuarter(0,.611+.53*x,.486-.36*(y+.16)-.20*z));
     wrist.e.fill(-15);
     // Paper over a polymer lining. The printing and crimp are part of
     // the bracelet, independent of the portrait atlas on the skin.
-    deckContour(wrist,[0,0,0],[[-.222,.031,.025],[-.221,.033,.027],[-.198,.035,.029],[-.197,.033,.027]],'#d5c9af',96);
+    deckContour(wrist,[0,0,0],[[-.222,.036,.029],[-.221,.038,.031],[-.198,.040,.033],[-.197,.038,.031]],'#d5c9af',96);
     // Project print onto the same tapered ellipse as the paper. The
     // offset is smaller than a sheet of card, even at the narrow end.
     const wrap=(a,y,lift=.00014)=>{
-      const radius=.033+.002*(y+.221)/.023+lift;
-      return [radius*Math.cos(a),y,(radius-.006)*Math.sin(a)];
+      const radius=.038+.002*(y+.221)/.023+lift;
+      return [radius*Math.cos(a),y,(radius-.007)*Math.sin(a)];
     };
     const ink=(a,w,y,h,color='#453c36')=>{
       const n=Math.ceil(w/.047);
