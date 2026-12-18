@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook shirt and continuous jacket collar
+
+**Latest neutral Rook** · [Front and pins](http://127.0.0.1:8965/#rook/face-1/sheet) · [Shirt opening](http://127.0.0.1:8965/#rook/face-2/sheet) · [Standing](http://127.0.0.1:8965/#rook/body-1/sheet) · [Shape errors](http://127.0.0.1:8965/inspect.html?mode=outline#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-1b38ca2d4f" 8965`. Recheck /notes for study 49dfafd8578b52d9. Preserve the review on 8964, and keep the four original pins on 8961.
+
+**Development 8a91255b** · The --collar-fit study uses one new cotton and leather pattern, with fixed reference cameras and unchanged facial structure. See the final section of REFERENCE-FITTING.md for process and measurements. All six lower portrait crops improved in average colour error. Pooled silhouette 95.96%, individual 94.59–97.57%. Six silhouettes gained and eight declined. No view reached 99.5%. Build and 98 checks passed. Confirmed all served hashes and outline counts.
+
+**Next** · Continue with neutral Rook only. Compare the shoulder slope and collar width to the fixed front, back and oblique outlines together. The sleeve moved under the leather but the upper chest lost volume, particularly body-1. Improve the inner fabric return on face-2 and test the nape for exposed lining. Check hair tips, jaw, temples, earlobes and boots too. Verify against independent additional angles before visual sign-off. Keep the game and main unchanged pending review.
+
 ## December 18 · Rook ear symmetry
 
 **Latest neutral Rook** · [Face](http://127.0.0.1:8964/#rook/face-1/sheet) · [Quarter turn](http://127.0.0.1:8964/#rook/face-6/sheet) · [Standing](http://127.0.0.1:8964/#rook/body-1/sheet) · [Outline](http://127.0.0.1:8964/inspect.html?mode=outline#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-0ba0c5d32d" 8964`. Study fa17c8b8f774b234 has its own note store. Recheck /notes before changes. The original four pins remain on 8961.
