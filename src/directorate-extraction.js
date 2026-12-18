@@ -334,7 +334,8 @@ function pressWatchLog(active=false){
   const signal=pod?.state==='adrift'&&world.find(e=>!e.dead&&e.yardPatient===pod.name);
   const action=signal&&!transit&&!warp&&!flight.sequence&&!signal.tractor?
    (inTractorRange(signal)?button('Tractor','presstow:'+signal.id,'smallBtn','Recover '+name):
-    button('Target','lock:'+signal.id,'smallBtn','Select '+name+'’s pod')):'';
+    sensorVisible(signal)?'<div class="actions">'+button('Target','lock:'+signal.id,'smallBtn','Select '+name+'’s pod')+
+     button('Fly to pod','goto:'+signal.id,'smallBtn','Approach '+name+'’s pod')+'</div>':'<span>Beyond sensor range</span>'):'';
   const range=signal?' · '+(signal.tractor?'Under tow':displayDistance(dist(tractorOrigin(),signal.pos))):'';
   const status=across?(watch.aboard.includes(i)?'Crossed aboard':'No arrival recorded'):
    pod?.state==='aboard'?'Safe aboard':pod?.state==='adrift'?Math.ceil(pod.oxygen)+' s air'+range:
@@ -345,7 +346,7 @@ function pressWatchLog(active=false){
  return (live?'<section class="section veil-roll"><h2>'+title+'</h2>':'<details class="section veil-roll"><summary>'+title+'</summary>')+
   (amberOrderText()?'<p>'+esc(amberOrderText())+'</p>':'')+
   '<p>Yard flight · Anja Reiss, Riveter</p>'+rows+(live?'<p>Use Tractor All (B) within '+displayDistance(tractorReach)+
-   ' of an escape pod. The air clock keeps running until the pilot is inside. Stay with Otto.</p></section>':'</details>');
+   ' of an escape pod. The air clock keeps running until the pilot is inside. Choose Fly to pod to leave your current course. Use N to return to mission guidance.</p></section>':'</details>');
 }
 function towPressPilot(id){
  if(mode!=='menu'||page!=='log'||!currentPressFlight()||transit||warp||flight.sequence)return;
@@ -369,9 +370,11 @@ function nightFerryRegister(){
   'Palm asked three times what day it was. On the fourth try he asked for six sheets of paper.',
   'Voigt asked about the boy at the lift. I told her what Lea said about the tin on his chair.',
   'Brand made me read the list back. She found two letters the clerk had set upside down.',
-  'Stern keeps reaching for his key. I told him I’d seen Anja put it in her pocket.'
+  'Stern kept reaching for his key. I showed him the red cord on Otto’s copy of the plans.'
  ];
- const note=notes[aboard[0]]||'The receiving clerk drew a line through the spaces. Otto made him rub it out.';
+ const note=aboard.length===pressFlightNames.length?
+  'All five signed. Jens left a sixth line for Anja and made the clerk promise to keep the pen there.':
+  notes[aboard[0]]||'The receiving clerk drew a line through the spaces. Otto made him rub it out.';
  return '<article class="eisenmark-slip press-sheet"><span>Night Ferry &nbsp; / &nbsp; Receiving desk</span>'+
   '<strong>Yard flight</strong><ol>'+rows+'</ol><p>'+note+'</p><small>Copy for the families</small><i>E. Rook</i></article>';
 }
@@ -497,7 +500,11 @@ function kesselRoomAction(action){
    'Amber Rest · Five harbour interceptors answered. Sent the tug to the lift.');
  }
  if(key==='address')delete m.addressBack;
- if(key==='carbon'){p.kesselPlans='Rook';log('Amber Rest · Anja signed both sets of construction plans. Rook carries the copy.')}
+ if(key==='carbon'){
+  p.kesselPlans='Rook';
+  log('Amber Rest · Anja signed both sets of construction plans. Rook carries the copy.');
+  if(chartedForge())log('Anja took Niko’s key out of her pocket and tied it to Otto’s plans with red cord. “He loses everything else,” she said.');
+ }
  if(key==='copies'){p.kesselPlans='Vigil';log('Night Ferry · Hasumi received the original plans and Anja’s signed copy.')}
  const lines=kesselLines(room),next=lines[lines.indexOf(key)+1];
  if(next){if(m)m.kesselLine=next;else p.kesselBookmark=next;showKesselRoom();return}
@@ -778,6 +785,11 @@ function kesselHelmControl(){
   if(s.phase==='attack'||s.phase==='outbound'){
    const pod=yardPodReadings().find(q=>q.ready);
    if(pod)return {label:'Tractor all · '+pod.name,action:'kesselhelm:KeyB/'+s.leg+'/'+s.phase+'/'+pod.name};
+   const selected=pressRescueTarget();
+   if(selected){
+    if(selected.tractor||flight.auto===selected.id)return;
+    return {label:'Approach '+selected.yardPatient,action:'kesselhelm:F2/'+s.leg+'/'+s.phase+'/'+selected.id};
+   }
   }
   if(flight.auto===e.id)return;
   if(s.phase==='survey'&&flight.autoMode!=='formation'&&dist(flight.pos,e.pos)>=1950){key='F2';label='Approach staging light'}

@@ -52,21 +52,30 @@ function moveForgeWing(e,s,dt){
  return true;
 }
 function forgeSurveyFix(){return kesselLocal('Press flight staging light',forgeRally)}
+function pressRescueTarget(){
+ const pod=target();
+ return pod?.yardTow&&tractorRoom(pod)&&sensorVisible(pod)?pod:null;
+}
 function forgeSortieOrders(s){
  if(s.forgeSortie.legacyStrike)return null;
  const r=s.forgeSortie,inWing=flight.autoMode==='formation'&&getE(flight.auto)===expeditionShip('otto');
  if(s.phase==='start'||s.phase==='survey')return ['Fly with Otto to the survey light.',inWing||!r.launched?'Stay in formation for the passage through the mines.':'N → F2 to approach the staging light. Wait for Otto.'];
  if(s.phase==='inbound')return ['Fly the marked passage in single file.','Lamp '+(s.section+1)+' of '+forgeBuoys.inbound.length+(inWing?' · stay with Otto':' · N → F2 for each light')];
+ const pods=yardPodReadings(),selected=pressRescueTarget();
+ const pod=selected&&pods.find(w=>w.name===selected.yardPatient);
+ if(pod&&(s.phase==='attack'||s.phase==='outbound')){
+  const action=pod.tow||(pod.ready?'Tractor all · B':flight.auto===selected.id?'Closing to '+displayDistance(tractorReach):'Approach pod · F2');
+  return [pod.name+' · '+pod.air+' s air · '+displayDistance(pod.meters),action+' · N for mission target'];
+ }
  if(s.phase==='attack'){
-  const pods=yardPodReadings();
-  const rescue=pods.length?'Tractor (B) within '+displayDistance(tractorReach)+' · '+pods.length+' adrift · '+Math.min(...pods.map(q=>q.air))+' s air':'';
+  const rescue=pods.length?'Tractor (B) within '+displayDistance(tractorReach)+' · '+pods.length+' adrift · '+Math.min(...pods.map(q=>q.air))+' s air · Pilot log for rescue':'';
   if(!r.firstSlip)return ['Destroy one prototype. Stay within 6 km of Otto.',rescue||'N → F2 to track a prototype, then fire.'];
   const count=expeditionShips().filter(e=>e.expeditionRole.startsWith('rebel')).length;
   return ['Cover Anja. Stay within 6 km of Otto.',rescue||(
    count?count+' print-shop pilots still transmitting':'Listen for Anja’s orders.')];
  }
  if(s.phase==='outbound')return r.exitSurveyed?['Hold at the last light.','Wait for Otto’s crossing signal.']:
-  ['Follow the escape lights with Otto.','Lamp '+(s.section+1)+' of '+forgeBuoys.outbound.length+' · N → F2 for each light'];
+  ['Follow the escape lights with Otto.','Lamp '+(s.section+1)+' of '+forgeBuoys.outbound.length+' · N → F2'+(pods.length?' · '+pods.length+' adrift · Pilot log for rescue':' for each light')];
  if(s.phase==='open'){
   if(transit?.e===forgeEscapeHole())return ['Crossing to Tidehaven.','Keep Anja’s signed plans for Hasumi.'];
   if(r.waiting)return ['Crossing queued. Hold for Otto.','Esc to cancel'];
