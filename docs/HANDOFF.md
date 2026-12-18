@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 17 · The folded chart
+
+**Play from Silver Spire** · `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-lift1065938.json`, 127 saves byte checked. [Temporary pilot](http://127.0.0.1:8942/carrier-881/review-starts.html?start=lift) also offers rank, table, copy and passage. Approach the ore lift 10.1 km out, follow the signal, check the engagement, chamber and return in this same pilot. Keep improving Hearth’s people in the one comparison scene. Jeremy still needs to approve that scene before carrying changes elsewhere.
+
+**95b4d121** · Orders can now plot the Spire and request docking between jobs for Onda and Hasumi. Checked the rank gate, another active course, stale controls and a system change. 230 targeted tests passed. Campaign simulation used the new control over 21.4 km. All repairs cost 1,036 cr including the broken projector. Refilled batteries, bots and Yellowjackets. On the code-only path Onda remembered the worker. Deferred, reloaded, returned, signed, read and copied the chart. Reloaded the chart, launched, crossed at 091° and waited for Onda’s ore lift bearing. No browser or voice approval implied by the simulation.
+
 ## December 17 · The toll cutter
 
 **Continue from rank 16** in `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-rank1061938.json`. 118 saves byte checked. Onda calls after other radio traffic clears (~20 s on reload), automatically selects Brass Spire if surveyed. Before then Orders misleadingly suggests docking somewhere else for a chart, then gives keys only. Add a safe route / approach / docking control and play the meeting and Arch in the same pilot. Repair and restock before leaving. Remaining work and single-room visual review below still apply.
