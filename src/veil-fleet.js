@@ -13,7 +13,8 @@ function makeVeilWarship(role,name,slot,group,at,basis,heavy,i){
  return kesselActor(role,name,capital?(heavy?36:37):15,at,hull,{foe:true,veilPicket:group,veilOrder:slot,veilGuard:i,
   capital,veilFlagship:heavy===true,kesselCapital:capital,blockadeFoe:capital,faction:'Rheinland Military',
   r:capital?(heavy?173:88):8,scale:capital?(heavy?68:43):3,
-  gunIndex:capital?reliefGunIndex(true):8,shield:capital?(heavy?1050:520):85,
+  gunIndex:capital?reliefGunIndex(true):8,
+  ...(!capital&&expeditionState().veilFleet.pairedGuns?directoratePair(i):{}),shield:capital?(heavy?1050:520):85,
   yaw:Math.atan2(basis[2][0],basis[2][2]),pitch:Math.asin(basis[2][1]),roll:Math.atan2(basis[0][1],basis[1][1]),
   vesselClass:capital?(heavy?'Directorate battleship':'Directorate cruiser'):'Fleet interceptor'});
 }

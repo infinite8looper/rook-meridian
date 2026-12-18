@@ -526,11 +526,11 @@ function expeditionState(){
   if(leg==='rescueShortcut'&&p.vigilSurvey)m.expeditionState.vigilFold={clock:0,calls:[],heard:[]};
   if(leg==='kesselFerry'&&chartedTidehaven())m.expeditionState.tidalFlight={clock:0,calls:[],heard:[]};
   if(leg==='kesselYard'&&chartedForge())m.expeditionState.forgeSortie={strikeRevision:1,clock:0,pilots:{},calls:[],heard:[]};
-  if(leg==='kesselRelief'&&chartedForge())m.expeditionState.amberDefense={calls:[],heard:[]};
+  if(leg==='kesselRelief'&&chartedForge())m.expeditionState.amberDefense={calls:[],heard:[],pairedGuns:true};
   if(leg==='kesselWater'&&chartedForge())m.expeditionState.forgeConvoy={calls:[],heard:[]};
   if(leg==='kesselPapers'&&chartedEisenmark())m.expeditionState.eisenmarkInspection={calls:[],heard:[]};
   if(leg==='kesselCapital'&&chartedEisenmark())m.expeditionState.eisenmarkApproach={elapsed:0};
-  if(leg==='kesselVeil'&&m.veilCrossing&&p.veilSurvey)m.expeditionState.veilFleet={calls:[],heard:[],reserves:[false,false],deployed:[false,false],homeward:{},screenLosses:0,windowAge:0};
+  if(leg==='kesselVeil'&&m.veilCrossing&&p.veilSurvey)m.expeditionState.veilFleet={calls:[],heard:[],pairedGuns:true,reserves:[false,false],deployed:[false,false],homeward:{},screenLosses:0,windowAge:0};
   if(leg==='kesselDepart'&&m.kesselRevision>=2&&p.brassSpireSurvey)m.expeditionState.veilDeparture={calls:[],heard:[]};
   if((leg==='archEscape'&&m.cedarVisit||leg==='archReturn'&&m.cedarCrossing)&&m.archRevision>=2)m.expeditionState.cedarEscort={calls:[],heard:[]};
   if(leg==='archAttack'&&m.archRevision>=2&&p.silentArchSurvey)m.expeditionState.silverFlight={calls:[],heard:[],patrols:{},battle:{losses:0,reported:0,hits:{}}};
@@ -565,7 +565,7 @@ function expeditionState(){
   run.strikeRevision=1;
  }
  // Adopt untouched arrival saves. A pilot already receiving the earlier clearance can finish it.
- if(leg==='kesselRelief'&&chartedForge()&&state.phase==='start'&&!state.amberDefense&&!state.heard.includes('records'))state.amberDefense={calls:[],heard:[]};
+ if(leg==='kesselRelief'&&chartedForge()&&state.phase==='start'&&!state.amberDefense&&!state.heard.includes('records'))state.amberDefense={calls:[],heard:[],pairedGuns:true};
  if(leg==='homeward'&&p.greyhavenSurvey&&m.wickPassage&&state.phase==='start'&&!state.homeFlight&&!state.heard.includes('surrender'))state.homeFlight={calls:[],heard:[]};
  return state;
 }

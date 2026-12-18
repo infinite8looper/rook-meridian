@@ -177,7 +177,8 @@ function buildAmberDefense(s){
   for(let i=0;i<5;i++){
    const role=wing+i,rank=Math.ceil(i/2),pos=V.add(center,[(i%2?1:-1)*rank*82,rank*12,rank*85]);
    const name=foe?(wing==='reserve'?'Directorate reserve ':'Directorate heavy '):'Print shop interceptor ';
-   const hull=kesselActor(role,name+(i+1),foe?15:25,pos,foe?305:445,{foe,amberWing:wing,passSlot:i,gunIndex:foe?7:9,yaw:-Math.PI/2});
+   const hull=kesselActor(role,name+(i+1),foe?15:25,pos,foe?305:445,{foe,amberWing:wing,passSlot:i,gunIndex:foe?7:9,
+    ...(foe&&r.pairedGuns?directoratePair(i):{}),yaw:-Math.PI/2});
    if(hull?.pressBerth){hull.npcPort={...hull.pressBerth,port:laneRoutePort('Bruchsal Base').id,ticket:++portQueueTicket};delete hull.pressBerth}
    if(hull&&r.landed?.includes(role))hull.docked=true;
   }

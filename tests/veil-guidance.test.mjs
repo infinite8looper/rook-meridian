@@ -317,3 +317,40 @@ test('a broken screen releases the return order and exposes the solo passage win
  run('resume()');
  assert.match(run('brief()'),/Passage closes in 124 s/);
 });
+
+test('Directorate pairs split shield stripping and longer-range fire across real, damageable hardpoints',()=>{
+ const run=screenFlight();
+ run(`const fit9=role=>scanWeaponRows(expeditionShip(role)).slice(0,3).map(g=>g.name).join('/');
+ const interceptor=expeditionShip('picket0'),enemyMounts=npcWeaponMounts(interceptor);
+ const nose=[0,0,1];lead9().pos=V.add(flight.pos,[180,0,0]);
+ Object.assign(interceptor,{yaw:0,pitch:0,roll:0,pos:V.add(flight.pos,[0,0,-180])});
+ flight.vel=[0,0,0];const initialShield=p.shield;
+ for(let i=0;i<10;i++)updateNpcEquipment(interceptor,nose,.05,flight);
+ fireNpcGuns(interceptor,nose,null,false,flight.pos,.05);`);
+ assert.equal(run("fit9('picket0')"),'Ionshear IV/Ionshear IV/Violet Lance IV');
+ assert.equal(run("fit9('picket1')"),'Violet Lance IV/Ionshear IV/Longwatch Lance');
+ assert.ok(run("!expeditionShip('line0').gunLoadout&&!expeditionShip('serpent1').gunLoadout"));
+ assert.ok(run("enemyMounts.every(m=>U.guns[m.index].tier<=npcHullSpec(interceptor).weaponClass)"));
+ assert.ok(run("beamShots.filter(b=>b.source===interceptor.id).length===3&&interceptor.weaponBank.energy<100&&p.shield<initialShield"));
+ run(`const left9=interceptor.weaponBank.energy;interceptor.shield=0;
+ hitNpcFitting(interceptor,enemyMounts[0],1e6,interceptor.pos,true);
+ hurt(expeditionShip('line0'),1e6);updateVeilFleet(battle9,.05);resume();`);
+ assert.equal(run("fit9('reserve0/1')"),'Ionshear IV/Ionshear IV/Violet Lance IV');
+ assert.ok(run("expeditionShip('picket0').weaponBank.energy===left9&&scanWeaponRows(expeditionShip('picket0'))[0].condition===0"));
+ assert.ok(run("!npcWeaponMounts(expeditionShip('picket0')).some(m=>m.key==='0')"));
+});
+
+test('Amber Rest assigns the new guns to both attacking waves and leaves ongoing legacy fights alone',()=>{
+ for(const legacy of [false,true]){
+  const run=visit(8);
+  run(`const s=stateNow(),r=s.amberDefense;
+   if(${legacy})delete r.pairedGuns;
+   const base=laneRoutePort('Bruchsal Base');flight.pos=V.add(base.pos,[1800,0,0]);
+   expeditionShip('otto').pos=V.add(flight.pos,[0,0,100]);updateAmberDefense(s);
+   hurt(expeditionShip('assault2'),1e6);hurt(expeditionShip('assault3'),1e6);updateAmberDefense(s);resume();
+   const first9=role=>scanWeaponRows(expeditionShip(role))[0].name;`);
+  assert.equal(run("first9('assault0')"),legacy?'Long Draw Mk I':'Ionshear IV');
+  assert.equal(run("first9('reserve1')"),legacy?'Long Draw Mk I':'Violet Lance IV');
+  assert.equal(run("first9('press1')"),'Kiln Edge Mk II');
+ }
+});
