@@ -40,7 +40,7 @@ export function settleFace(head,donor){
 }
 
 function pairFace(head,donor,placement){
- const m=head.obj.m,n=m.n.slice(),p=m.p.slice(),ids=m.headFaces;
+ const m=head.obj.m,p=m.p.slice(),ids=m.headFaces;
  const slots=new Map(),opposite=new Map(),base=donor.length/8;
  const xyz=(v,s)=>[s*donor[8*v],donor[8*v+1],donor[8*v+2]].join('/');
  for(let j=0;j<ids.length;j++){
@@ -69,6 +69,37 @@ function pairFace(head,donor,placement){
    for(let k=0;k<3;k++)p[i+k]+=(a[k]+b[k])*.5;
   }
  }
+ updateNormals(head,p);
+}
+
+// The lip refinements use curved interpolation. Pair the new points by
+// their donor edge, even across duplicated UV seams and reversed winding.
+// Matching the original vertices alone leaves the curve offsets asymmetric.
+export function pairLipEdges(head,donor){
+ const m=head.obj.m,{headFaces:ids,faceEdges:edges}=m,p=m.p.slice(),base=donor.length/8;
+ const point=(v,s)=>[s*donor[8*v],donor[8*v+1],donor[8*v+2]].join('/');
+ const edge=(v,s)=>{
+  const k=2*(v-base);
+  if(k+1>=edges.length||edges[k]>=base||edges[k+1]>=base)throw Error('Invalid lip edge');
+  return [point(edges[k],s),point(edges[k+1],s)].sort().join(';');
+ };
+ const slots=new Map(),pairs=[];
+ for(let i=0;i<ids.length;i++)if(ids[i]>=base)slots.set(edge(ids[i],1),3*i);
+ for(let k=0;k<ids.length;k++)if(ids[k]>=base){
+  const i=3*k,j=slots.get(edge(ids[k],-1));
+  if(j===undefined)throw Error('Missing reflected lip edge');
+  if(i===slots.get(edge(ids[k],1))&&i>=j)pairs.push([i,j]);
+  p[i]=(m.p[i]-m.p[j])*.5;
+  p[i+1]=(m.p[i+1]+m.p[j+1])*.5;
+  p[i+2]=(m.p[i+2]+m.p[j+2])*.5;
+ }
+ const peak=q=>pairs.reduce((d,[i,j])=>Math.max(d,836*Math.hypot(q[i]+q[j],q[i+1]-q[j+1],q[i+2]-q[j+2])),0);
+ updateNormals(head,p);
+ return {pairs:pairs.length,before:peak(m.p),peak};
+}
+
+function updateNormals(head,p){
+ const m=head.obj.m,ids=m.headFaces,n=m.n.slice();
  // Carry smooth normals through each triangle's deformation. Average
  // the change across incidences, retaining the donor's crease normals.
  const acc=new Map();
@@ -194,6 +225,8 @@ export function soles(draws){
 export function facialResiduals(before,after,donor){
  const samples=new Map(),p=before.p,q=after.p;
  const bounds={
+  brow:(x,y,z)=>y>1592&&y<=1640&&x<59&&z>38,
+  nose:(x,y,z)=>x<36&&y>1545&&y<=1615&&z>85,
   jaw:(x,y,z)=>y>=1490&&y<1540&&x>=28&&z>=17,
   chin:(x,y,z)=>y>=1490&&y<=1520&&x<28&&z>55,
   mouth:(x,y,z)=>y>1520&&y<=1565&&x<=45&&z>73,

@@ -430,3 +430,25 @@ Rebuild the same approved actor in a fresh directory. Use the shoulder section's
 4. **Inspect the original frames.** In portrait rows 0–211, mean absolute RGB error on shared foreground went from 22.66, 31.09, 24.99, 25.14, 26.34, 30.22 to 21.86, 28.43, 22.90, 16.69, 22.73, 27.69. Inspect both temples for hard edges, the upper left of face-2 for remaining stripes, the tips below the ear on face-5, and the back silhouette against the reference. Keep those errors on the list even where the colour score improves.
 
 Across the complete frames eight outlines improved and six declined. The largest loss was 0.134 percentage points on face-6. Pooled overlap went from 96.0033% to 96.0016%. Extra pixels fell from 49,662 to 48,269, missing pixels rose from 31,751 to 33,122. Mean subject RGB error fell from 18.32 to 17.73. Exact RGBA agreement rose to 16,039 / 4,717,920 overall and 1,840 / 1,954,205 on shared foreground. No view reached 99.5%.
+
+## Neutral Rook · lower face and symmetry after subdivision
+
+Use the approved portraits, unchanged standing rig and original world lights. The previous control is the fringe study. Keep feedback attached to the study and rendered image the reviewer saw.
+
+```sh
+art=docs/art-reference/hearth/rook-01
+run=$(mktemp -d)
+mkdir "$run/jaw"
+node scripts/play/hearth-neutral-study.mjs "$run/jaw" "$art" --jaw-fit
+node scripts/play/measure-neutral.mjs "$art" "$run/jaw" "$art/fringe-fit.json" "$run/jaw.json"
+cmp "$run/jaw.json" "$art/jaw-fit.json"
+node --test tests/rook-{balance,portrait,jaw}.test.mjs
+```
+
+1. **Separate contour from colour.** Check the outside of the jaw in both profiles and both obliques. For debugging only, remove the exterior locks and clothing and look at the unoccluded ear, cheek and neck. Restore the entire actor for every reported comparison. A broad withdrawal of the jaw improved face-6 while nearly doubling the missing pixels in the face-2 jaw crop. Limit that change to the corners, soften the ledge under the lip, narrow the lower cheeks symmetrically and widen the neck where it meets the jaw.
+2. **Check the actual refined surface.** The original donor pairs were already balanced, but subdivision bends an edge away from its midpoint. Moving that point by the mean endpoint displacement preserved an asymmetric offset. Identify the two endpoints by their original positions, reflect their coordinates, then sort each pair so winding and UV splits cannot change the match. Average height and depth, retain half the width on each side and put self-paired edges on the centre line. Carry the normal changes through the incident triangles. For study b2930f7b0a61fabd, the peak separation across 645 lip-edge pairs fell from 0.5624 mm to below 0.001 mm. Check brow, nose, jaw, chin, mouth, temples and cheeks again after sculpting. These are sampled regions. The rear of the ear and skull is outside that guarantee.
+3. **Guard the fold.** Use the signed dot product of old and new triangle normals and the ratio of their areas. Discard the early chin correction that left only 22% of one triangle's area. The final 11,674 skin triangles retained orientation, with a minimum area ratio of 0.528 and minimum normal cosine of 0.725. This checks local distortion at rest. It does not verify motion or rule out distant surfaces crossing.
+4. **Return the material to the skin.** In neutral millimetres, project each point into front, oblique and profile swatches, with weights based on its position around the jaw. Fade out below the scar and at the throat. Extending the blend higher doubled the scar. Keep left and right swatches independent and use the existing island gutters. The same atlas serves every camera.
+5. **Compare the whole actor again.** For a local check use the 512 px portrait cells, rows 241 through 337 inclusive. In face-1, 2, 3, 5 and 6 respectively, use half-open horizontal ranges [209,357), [215,401), [250,441), [85,278), [143,321). On shared foreground the mean absolute RGB errors changed from 7.06, 13.34, 13.45, 14.73 and 14.63 to 7.35, 11.79, 11.59, 12.94 and 14.13. Profile foreground disagreements fell from 188 to 145 pixels on face-3 and from 223 to 170 on face-5. The obliques went from 146 to 179 on face-2 and from 580 to 555 on face-6. Keep both opposing views in the comparison.
+
+Across all 14 frames, seven outlines improved, three declined and four stayed level. Pooled silhouette overlap went from 96.0016% to 96.0068%, with 48,144 extra and 33,136 missing pixels. The front and face-2 lost 0.0026 and 0.0229 percentage points. Mean subject RGB error fell from 17.73 to 17.68. Exact RGBA matches rose to 16,060 of 4,717,920, including 1,859 of 1,954,191 shared foreground pixels. No view passed 99.5%. New independent angles, visual approval and motion checks remain open.

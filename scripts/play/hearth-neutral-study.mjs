@@ -7,9 +7,10 @@ import {writeFileSync,existsSync,readFileSync,readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {applyVolume,fine,crown,lowerLeg,shoulders} from './studio-volume.mjs';
 import {facing,standingRig,settle} from './rook-facing.mjs';
-import {facialResiduals,settleFace,balanceFace,forearm,soles} from './rook-balance.mjs';
+import {facialResiduals,settleFace,balanceFace,forearm,soles,pairLipEdges} from './rook-balance.mjs';
 import {fitYoke} from './rook-yoke.mjs';
 import {fitCollar} from './rook-collar.mjs';
+import {fitJaw,checkJaw} from './rook-jaw.mjs';
 import {dressFringe} from './rook-fringe.mjs';
 import {fitLocks} from './rook-locks.mjs';
 import {hems} from './rook-hems.mjs';
@@ -28,7 +29,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -40,7 +41,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const fringeFit=variant==='--fringe-fit';
+const jawFit=variant==='--jaw-fit';
+const fringeFit=variant==='--fringe-fit'||jawFit;
 const restFit=variant==='--rest-fit'||fringeFit;
 const yokeFit=variant==='--yoke-fit'||restFit;
 const collarFit=variant==='--collar-fit'||yokeFit;
@@ -267,6 +269,17 @@ for(const role of roles){
                  console.log('Peak reflected distance in mm',facialResiduals(before,head.obj.m,donor));
                  settleLips(head,surface,face);
                  if(fringeFit)dressFringe(draws,head,surface,face,setup.face,{original,setup,source});
+                 if(jawFit){
+                   const previous=head.obj.m,edges=pairLipEdges(head,donor);
+                   fitJaw(head,surface,face,setup.face);
+                   console.log('Jaw mesh',checkJaw(previous.p,head.obj.m.p,previous.headFaces.length*3));
+                   const regions=facialResiduals(previous,head.obj.m,donor);
+                   regions.lipEdges={pairs:edges.pairs,before:edges.before,after:edges.peak(head.obj.m.p)};
+                   console.log('Final reflected distance in mm',regions);
+                   for(const [name,row] of Object.entries(regions)){
+                     if(!(row.pairs>0&&row.after<.001))throw Error('Check neutral facial symmetry at '+name);
+                   }
+                 }
                }
              }
            }

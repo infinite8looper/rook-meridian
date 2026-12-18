@@ -54,7 +54,7 @@ export function portrait(draw){
 // millimetres on the triangle, never in the current camera's coordinates.
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 const mix=(a,b,t)=>a+(b-a)*t;
-function swatches(map){
+export function swatches(map){
  const {w,pixels}=map;
  return (left,top,x,y,out)=>{
   x=left+clamp(x-.5,0,510.999);
@@ -269,13 +269,24 @@ function curls(m,pos,scale){
 // Re-sample the lip line in neutral head coordinates, leaving the scar,
 // eyes, neck, hair and the two independently painted cheeks alone.
 export function settleLips(head,surface,face){
- const {w,h,pixels}=surface,{p,panelUV:uv,headFaces}=head.obj.m;
  const sample=sampler(face),color=new Uint8ClampedArray(4);
+ paintSkin(head,surface,65,1496,1565,(x,y,z,pixels,at)=>{
+  const weight=ramp(49,32,Math.abs(x))*ramp(65,86,z)*ramp(1496,1520,y)*ramp(1565,1549,y);
+  if(!weight)return;
+  sample(x,y,z,color,0);
+  for(let t=0;t<3;t++)pixels[at+t]=mix(pixels[at+t],color[t],weight);
+ });
+}
+
+// Revisit skinAtlas islands and their bilinear gutters after a shape change.
+// Bounds are in neutral head coordinates, in millimetres.
+export function paintSkin(head,surface,minZ,minY,maxY,paint){
+ const {w,h,pixels}=surface,{p,panelUV:uv,headFaces}=head.obj.m;
  const vertex=i=>[836*p[i],1484+836*p[i+1],836*p[i+2]];
  for(let i=0;i<headFaces.length*3;i+=9){
   const a=vertex(i),b=vertex(i+3),c=vertex(i+6);
-  if(Math.max(a[2],b[2],c[2])<65||Math.min(a[1],b[1],c[1])>1565||
-     Math.max(a[1],b[1],c[1])<1496)continue;
+  if(Math.max(a[2],b[2],c[2])<minZ||Math.min(a[1],b[1],c[1])>maxY||
+     Math.max(a[1],b[1],c[1])<minY)continue;
   const left=Math.floor(uv[i]*w),top=Math.floor(uv[i+1]*h);
   if(top<2048)continue;
   const width=Math.floor(uv[i+3]*w)-left,height=Math.floor(uv[i+7]*h)-top;
@@ -285,12 +296,7 @@ export function settleLips(head,surface,face){
    const v=j/height,u=k/width;
    if(u+v>1+1/width+1/height)break;
    const value=q=>a[q]+u*(b[q]-a[q])+v*(c[q]-a[q]);
-   const x=value(0),y=value(1),z=value(2);
-   const weight=ramp(49,32,Math.abs(x))*ramp(65,86,z)*ramp(1496,1520,y)*ramp(1565,1549,y);
-   if(!weight)continue;
-   sample(x,y,z,color,0);
-   const at=((top+j)*w+left+k)*4;
-   for(let t=0;t<3;t++)pixels[at+t]=mix(pixels[at+t],color[t],weight);
+   paint(value(0),value(1),value(2),pixels,4*((top+j)*w+left+k));
   }
  }
 }
