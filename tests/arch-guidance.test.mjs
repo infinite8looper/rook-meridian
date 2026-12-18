@@ -53,12 +53,24 @@ test('a tap meant for the western passage cannot steer away from Kade’s distre
  run(`manualFlight();const lead=expeditionShip('kade');
      flight.pos=V.add(lead.pos,[0,2490,0]);updateCedarEscort(s);clearFlightTarget();tapHelm()`);
  assert.ok(run("s.phase==='rescue'&&target()===obj()&&obj().cedarHunter"));
- assert.match(run("brief()"),/6 ships remaining.*N → F2/);
+ assert.match(run("brief()"),/6 ships remaining.*Close on target · F2/);
  assert.equal(run("helmButton().textContent"),"Close on pursuer");
  run("const closeOn=helmButton().dataset.action;tapHelm()");
  assert.ok(run("flight.auto===obj().id&&helmButton().hidden"));
  run("manualFlight();flight.pos=V.add(obj().pos,[30,0,0]);doAction(closeOn)");
  assert.ok(run("!flight.auto&&helmButton().hidden&&!brief().includes('F2')"));
+ assert.match(run("brief()"),/In range.*fire/);
+ run("clearFlightTarget()");
+ assert.match(run("brief()"),/Select the marked ship · N/);
+ run(`const first=obj(),other=archActors('directorate').find(e=>e!==first);
+  focusId=other.id;updateCedarEscort(s);selectExpedition();doAction(closeOn)`);
+ assert.ok(run("obj()===other&&target()===other&&!flight.auto"));
+ run("tapHelm()");
+ assert.match(run("brief()"),/Closing on target/);
+ assert.ok(run("flight.auto===other.id&&helmButton().hidden"));
+ run("other.dead=true;archCasualty(other)");
+ assert.ok(run("target()===first&&obj()===first"));
+ assert.match(run("brief()"),/5 ships remaining.*In range/);
 });
 
 test('the ore lift, patrol recall and formation controls follow the live objective',()=>{

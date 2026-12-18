@@ -59,7 +59,12 @@ function cedarEscortObjective(s){
  if(s.leg==='archReturn')return yardPort();
  if(s.phase==='start')return expeditionShip('hasumi');
  if(s.phase==='rendezvous')return expeditionShip('kade');
- if(s.phase==='rescue')return archActors('directorate').sort((a,b)=>dist(flight.pos,a.pos)-dist(flight.pos,b.pos))[0]||expeditionShip('kade');
+ if(s.phase==='rescue'){
+  // Another casualty can refresh the objective mid-pass. Honour the
+  // pilot's live lock before choosing a new contact by distance.
+  const lock=target();
+  return lock?.cedarHunter?lock:nearest(archActors('directorate'))||expeditionShip('kade');
+ }
  return archPortal();
 }
 function cedarEscortOrders(s){
@@ -75,9 +80,15 @@ function cedarEscortOrders(s){
  if(s.phase==='rendezvous')return ['Reach Kade’s flight.',(dist(flight.pos,expeditionShip('kade').pos)/1000).toFixed(1)+' km · approach within 2.5 km · N → F2'];
  if(s.phase==='rescue'){
   const ships=archActors('directorate'),count=ships.length;
-  const marked=obj(),d=marked?.cedarHunter?dist(flight.pos,marked.pos):0;
-  const hint=d>gun().range?' · N → F2 to close':count?' · N to select the marked ship':'';
-  return ['Drive the Directorate ships off Kade’s wing.',count+(count===1?' ship':' ships')+' remaining'+hint];
+  const marked=obj(),selected=target()===marked;
+  const closing=flight.auto===marked?.id&&['track','goto'].includes(flight.autoMode);
+  let hint='';
+  if(count&&marked?.cedarHunter){
+   if(!selected)hint='Select the marked ship · N';
+   else if(dist(flight.pos,marked.pos)>gun().range)hint=closing?'Closing on target':'Close on target · F2';
+   else hint='In range · Aim at the lead marker and fire';
+  }
+  return ['Drive the Directorate ships off Kade’s wing.',count+(count===1?' ship':' ships')+' remaining'+(hint?' · '+hint:'')];
  }
  if(transit?.e===hole)return ['Crossing to Brass Spire.','Stay with Hasumi and Kade.'];
  if(r.waiting)return ['Jump queued. Hold at the western aperture.',cedarLateShips().map(e=>e.name).join(' · ')||'Waiting for Hasumi’s clearance.'];
@@ -120,6 +131,7 @@ function updateCedarEscort(s){
  if(s.phase==='contact'&&r.heard.includes('cedarMyLight'))archPhase('rendezvous');
  const kade=expeditionShip('kade');
  if(s.phase==='rendezvous'&&kade&&dist(flight.pos,kade.pos)<2500)archPhase('rescue');
+ if(s.phase==='rescue'&&target()?.cedarHunter)objectiveId=focusId;
  if(s.phase==='rescue'&&!archActors('directorate').length){
   for(const lead of [hasumi,kade])lead.health=Math.max(lead.health,lead.maxHealth*.75);
   queueFlightOrders(r,...cedarMemorialCalls);archPhase('regroup');
