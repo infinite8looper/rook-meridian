@@ -237,7 +237,7 @@ function brokerBody(){
  const known=p.arrivalStandings?knownFactionStandings().map(([name])=>name):Object.keys(p.rep);
  const away=known.filter(f=>factionStanding(f)<0&&!offers.includes(f)).sort();
  return '<div class="section"><h3>Reputation broker</h3><p>Buy a local introduction to reach +60 standing. The price depends on your current reputation.</p>'+
-  (rows?'<details><summary>View '+eligible.length+' local '+(eligible.length===1?'offer':'offers')+'</summary>'+rows+'</details>':'<p>Your standing is already +60 or higher with every faction represented here.</p>')+
+  (rows?'<details class="broker-offers"><summary>View '+eligible.length+' local '+(eligible.length===1?'offer':'offers')+'</summary>'+rows+'</details>':'<p>Your standing is already +60 or higher with every faction represented here.</p>')+
   (away.length?'<p class="small">Settled elsewhere: '+esc(away.join(', '))+'</p>':'')+'</div>';
 }
 

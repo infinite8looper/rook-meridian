@@ -20,11 +20,70 @@ function postingLaneHint(job){
  return '<p class="posting-course">'+entries.length+' lane '+(entries.length===1?'leg':'legs')+' · about '+km+' km outside the lanes<br>Controls → Nav → Plot intercept</p>';
 }
 
+// A landing permit belongs to the port. The organizations renting the
+// terminal have their own hiring threshold, even at a neutral freeport.
+function closedHiringDesk(desk){
+ const room=residentRoom(),brokers=!room||room.publicBroker?brokerOffers():[];
+ const list=desk[2].map(([index])=>{
+  const name=factionLedgerNames[index],cost=brokers.includes(name)?reconciliationCost(name):null;
+  return {name,cost};
+ });
+ const rows=list.map(({name,cost})=>{
+  const standing=standingText(factionStanding(name));
+  const quote=cost==null?'':' · Bar introduction '+num(cost)+' cr'+(cost>p.credits?' ('+num(cost-p.credits)+' cr short)':'');
+  return '<li>'+esc(DisplayNames.text(name))+' · '+standing+quote+'</li>';
+ }).join('');
+ const review=list.some(e=>e.cost!=null)?button('Review introductions at the bar','dispatchbroker','smallBtn'):'';
+ return '<section class="leftcard terminal-empty"><h2>Mission terminal</h2>'+
+  '<p>Landing authority · '+esc(DisplayNames.text(portOwner(p.port)))+'</p><p>Each employer here requires standing above −20.</p>'+
+  '<ul>'+rows+'</ul>'+review+'</section>';
+}
+function alternateDispatch(){
+ if(p.mission||!p.port||routeEnd||p.slot!=='free'&&p.chapter<13||commissionResidents(p.port)?.length!==0)return;
+ const here=laneRoutePort(p.port);if(!here)return;
+ // Check known ports and standing only. The board itself rolls on arrival.
+ const options=world.filter(e=>e!==here&&['station','planet'].includes(e.kind)&&hasFixedBerth(e)&&
+  !e.dead&&!e.mission&&chartContactVisible(e)&&dockingAllowed(e)&&sys().ports?.some(o=>o.name===e.name)).filter(e=>{
+   const residents=commissionResidents(e.name);
+   return residents===null?factionStanding(portOwner(e))>-20:residents.length>0;
+  });
+ return nearest(options,contactFix(here));
+}
+function emptyCommissionDesk(){
+ const residents=commissionResidents(p.port);
+ if(residents?.length!==0)return '<p>No local commissions are available on this shift.</p>';
+ const port=alternateDispatch(),reason='<p>No resident employer will issue a commission at your current standing.</p>';
+ if(!port)return reason;
+ const name=DisplayNames.text(port.name);
+ return reason+'<p>Your standing meets the hiring threshold at '+esc(name)+'. Check Dispatch there for current work.</p>'+
+  (p.launchTarget===port.name?'<p>'+esc(name)+' selected for launch.</p>':
+   button('Select '+name+' for launch','dispatchlead:'+port.id,'smallBtn'));
+}
+function dispatchLead(action){
+ if(mode!=='station'||lastPortTab!=='dispatch'||p.mission)return;
+ if(action==='dispatchbroker'){
+  stationPage('bar');
+  const offers=ui.querySelector('.broker-offers');
+  if(offers){
+   offers.open=true;
+   const names=dispatchVendorRows[p.port]?.[2].map(([index])=>'reconcile:'+encodeURIComponent(factionLedgerNames[index]))||[];
+   const contact=Array.from(offers.querySelectorAll('button')).find(b=>names.includes(b.dataset.action));
+   (contact?.closest('.introduction-desk')||offers).scrollIntoView?.({block:'start'});
+  }
+  return;
+ }
+ const port=alternateDispatch();
+ if(!port||action!=='dispatchlead:'+port.id)return;
+ cancelMailCourses();p.launchTarget=port.name;focusId=port.id;
+ save();stationPage('dispatch');
+}
+
 function terminalDeskBody(offers){
  const desk=dispatchVendorRows[p.port];
  if((!p.dispatchRevision&&!p.arrivalStandings)||!desk?.[1])return '';
  if(!offers.length){
-  const reason=dispatchEmployers().length?'No assignments at this terminal match your current flight clearance.':'The resident factions require standing above −20 to issue a posting.';
+  if(!dispatchEmployers().length)return closedHiringDesk(desk);
+  const reason='No assignments at this terminal match your current flight clearance.';
   return '<section class="leftcard terminal-empty"><h2>Mission terminal</h2><p>'+esc(reason)+'</p></section>';
  }
  const index=clamp(inspectedPosting,0,offers.length-1),selected=offers[index];
