@@ -2865,3 +2865,10 @@ button.ward-row i{right:auto;left:-11px}
 .rift-signal.lamps.waiting i{background:radial-gradient(#fffcd2,#ffaf35 65%,#ae5111);box-shadow:0 0 .7cqw #ff9d00,0 0 2.4cqw #ed771aaa}
 .rift-signal.keys i{background:linear-gradient(85deg,#867054,#ba9064 37%,#130d0a 40% 59%,#9d835e 62%,#725939)}
 .rift-signal.keys.waiting i::after{content:"";position:absolute;right:.6cqw;bottom:-.8cqw;height:1.8cqw;width:.33cqw;background:#ae3720;transform:rotate(-15deg);box-shadow:.1cqw .15cqw .2cqw #080604}
+
+.product .gun-trial{border-block:1px solid var(--edge);color:#d6e5eb;padding:0 .25rem}
+.gun-trial summary{font:600 13px/1.4 var(--mono);color:var(--amber);padding:.75rem 0;cursor:pointer}
+.gun-trial table{width:100%;border-collapse:collapse;font:12px/1.45 var(--mono);text-align:right}
+.gun-trial :is(th,td){padding:.3rem .15rem;border-top:1px solid var(--edge)}
+.gun-trial th:first-child{text-align:left}
+.gun-trial tbody tr:first-child{color:#93e5db;background:#4b908b22}

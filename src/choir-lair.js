@@ -659,13 +659,18 @@ function plasmaDeckNote(){
   'Both boots accounted for. I’ve tied your wrench set to the cradle. You can pay me back by bringing the whole lot home.';
  const lines=['Forward mounts '+used+' / '+hull.mounts,'Shield batteries '+p.bats+' / '+hull.repairCapacity,'Nanobots '+p.bots+' / '+hull.repairCapacity];
  if(worn)lines.unshift(worn.name+' at '+worn.integrity+'% integrity');
+ const trial=forwardGunTrial();
+ const gunnery=!trial.range?'Arm a forward gun before attacking the generators.':
+  (trial.limited?'The reactor can’t sustain the full bank. Compare firing tests at the dealer. ':'')+
+  'Keep moving across each generator while firing. All armed forward guns reach '+num(trial.range)+' m.';
  const last=m.lastApproach;
  const summary=last?'<p><b>Last flight</b> · '+(last.cell?'Cell recovered before loss':last.core?'Reached the upper lock':
   'Shield generators cleared '+num(last.feeds)+' / 3')+' · '+(m.apertureLost?'Time ran out':last.held?'Aperture held':apertureTime(last))+
   '<br>Left aboard · '+num(last.bots)+(last.bots===1?' bot':' bots')+' · '+num(last.bats)+(last.bats===1?' battery':' batteries')+'</p>':'';
  return '<article class="dockbanner silver-wire"><span class="eyebrow">Night Ferry · '+(m.apertureLost?'Aperture lost':'Flight line')+'</span>'+
   '<h2>Ward’s work order</h2><p>'+message+'</p>'+summary+'<p>'+(last?'Ready now · ':'')+lines.map(esc).join(' · ')+'</p>'+
-  (last?button('Repair & resupply','service','smallBtn')+button('Visit equipment dealer','dock:outfit','smallBtn'):'')+
+  '<p>'+gunnery+'</p>'+button('Visit equipment dealer','armtab:guns','smallBtn')+
+  (last?button('Repair & resupply','service','smallBtn'):'')+
   (p.wardOrder?.guarantee?button(p.wardOrder.charges?.length?'Read the order and receipt':'Read the old work order','wardOrder','smallBtn'):'')+'</article>';
 }
 function restartLairRaid(fromRecorder=false){

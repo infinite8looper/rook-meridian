@@ -133,6 +133,42 @@ function infoFor(type,o){return Codex.describe(type==='goods'?'commodity':type,o
 function measures(type,o){return Codex.metrics(type==='goods'?'commodity':type,o,p?ship():undefined)}
 function displayMetrics(type,o){let rows=measures(type,o),compare=type==='ship'?ship():type==='gun'?gun():type==='launcher'?U.secondaries[p.secondary]:null,ref=compare&&compare!==o?measures(type,compare):[];
  return '<div class="metrics">'+rows.map((m,i)=>{let base=ref.find(q=>q.label===m.label),score=Number.isFinite(m.score)?m.score:null;return '<div class="met"><span>'+esc(m.label)+'</span><b>'+esc(m.value)+'</b>'+(score===null?'':'<div class="gauge"><i style="width:'+clamp(score*100,0,100)+'%"></i>'+(Number.isFinite(base?.score)?'<em title="Currently equipped" style="left:'+clamp(base.score*100,0,100)+'%"></em>':'')+'</div>')+'</div>'}).join('')+'</div>'}
+// A full capacitor can hide a mismatch for the first volley. Use the same
+// socket priority and charge checks as firePrimary, without touching the pilot.
+function forwardGunTrial(bank=p.mounts||[p.gun],standby=p.weaponStandby){
+ const hull=ship(),recharge=pilotReactorRate()/60;
+ const guns=[];
+ for(const [slot,index] of bank.entries()){
+  const g=U.guns[index];
+  if(!g||g.turret||g.tier>hull.weaponClass||slot>=hull.mounts||standby?.[slot])continue;
+  guns.push({g,draw:gunPowerPercent(g,hull),ready:0});
+ }
+ let energy=100,damage=0,limited=false,time=0;
+ for(let tick=0;tick<1200;tick++){
+  time+=1/60;energy=Math.min(100,energy+recharge);
+  for(const mount of guns){
+   if(mount.ready>time)continue;
+   if(mount.draw>energy){limited=true;continue}
+   energy-=mount.draw;damage+=mount.g.damage;mount.ready=time+1/mount.g.rate;
+  }
+ }
+ return {damage:Math.round(damage),limited,range:guns.length?Math.round(Math.min(...guns.map(m=>m.g.range))):0};
+}
+function forwardGunComparison(index){
+ const bank=p.mounts||[p.gun],slot=nextGunSocket(bank);
+ const current=forwardGunTrial();
+ const row=(name,q)=>'<tr><th scope="row">'+name+'</th><td>'+num(q.damage)+'</td><td>'+
+  (q.range?num(q.range)+' m':'—')+'</td><td>'+(q.limited?'Limited':q.range?'Ready':'Idle')+'</td></tr>';
+ let rows=row('Fitted',current);
+ const trial=socket=>{const test=bank.slice();test[socket]=index;return forwardGunTrial(test,{})};
+ if(bank[0]!==index&&Number.isInteger(bank[0]))rows+=row('Replace gun 1',trial(0));
+ if(slot<ship().mounts)rows+=row('Fill slot '+(slot+1),trial(slot));
+ return '<details class="gun-trial"><summary>20 s firing test · '+num(current.damage)+' hull damage fitted'+
+  (current.limited?' · Power limited':'')+'</summary>'+
+  '<table><thead><tr><th>Forward guns</th><th>Damage</th><th>Range</th><th>Power</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+  '<p>Full charge, trigger held, all shots hit bare hull at 60 fps. Range is the shortest active gun’s reach. Refitting arms every gun. Turrets are excluded.</p>'+
+  '<p>Reactor restores '+pilotReactorRate().toFixed(1)+'% per second. When power runs low, earlier mounts get first draw.</p></details>';
+}
 function refitBank(index,slot=0){let bank=(p.mounts||[p.gun]).slice(),stocks=inventoryCounts(),g=U.guns[index];if(!g||g.turret||g.tier>ship().weaponClass||!stocks[index]||slot<0||slot>bank.length||slot>=ship().mounts)return false;
  const used=gunCopies(bank,index),old=bank[slot];
  if(old===index){
@@ -343,6 +379,7 @@ function counterBody(type){counter.type=type;const store=dealerStock(type),own=o
   notes='<p class="small">Magazine '+(equipped?p.missiles:p.ammo?.[idx]||0)+' rounds · Reload '+num(o.ammoPrice)+' cr / round'+
    (owned?' · '+Math.ceil(100*(1-launcherWear(copy)))+'% integrity':'')+'</p>';
  }
+ if(type==='gun'&&!o.turret&&o.tier<=ship().weaponClass)notes+=forwardGunComparison(idx);
  if(o.missionLoot)notes+='<p class="small">Recovered equipment · Unavailable from dealers</p>';
  else if(type!=='goods')notes+='<p class="small">'+esc(marketRequirementText(type,o))+(restriction?' · '+esc(restriction):' · Cleared for purchase')+'</p>';
  return prefix+'<div class="retail">'+left+'<article class="product"><div class="prodhead"><div class="eyebrow">'+esc(type==='goods'?'Trade good':o.maker||o.kind||'Equipment')+'</div><h2>'+esc(o.name)+'</h2></div>'+block+'<p>'+esc(infoFor(type,o))+'</p>'+displayMetrics(type,o)+notes+actions+'</article></div>'
