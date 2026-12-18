@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Neutral standing contours
+
+**Latest neutral Rook** · [Pin a reviewed PNG](http://127.0.0.1:8957/#rook/body-1/sheet) · [Shape overlay](http://127.0.0.1:8957/inspect.html?mode=outline#rear-2) · [Process](REFERENCE-FITTING.md). Study 100ea80767257648, private Reviews/rook-af60ce8b42. Zero pins when checked. No approval of the neutral model. Retain pins only on their exact original PNGs. Keep neutral shape first and require 99.5% for each view, plus user review, before posing or transferring to other characters or scenes.
+
+**Development fd9f25e8** · --garment-fit against --portrait-fit. A longer centre seam and one common lower-body fit improved all eight standing views by 0.11–0.48 points. Six portraits byte-identical. Verified the build, 80 tests during the capture and 22 targeted checks after adding the subject diagnostic. Checked both overlays, hashes and stale PNG rejection through the local server and a DOM harness. Pooled silhouette overlap 95.16%, individual 93.57–97.18%. 15,446 / 4,717,920 exact full-frame pixels. Only 1,316 / 1,952,017 exact in the shared foreground. No view passed. Keep this on development.
+
+**Next** · Use the actual rear-2 overlay and horizontal spans. 33,497 extra pixels across both rear views. Angled inner thigh clearance needs a different cross section from the straight views. Review where the hands meet the legs, shoulder seam, upper arm and cuff, boots, hems and the actual open shirt and collar shapes. Add internal landmark checks and treat material and geometry separately. The earlier notes below retain the face work and remaining game tasks.
+
 ## December 18 · Neutral facial landmarks and skin
 
 **Neutral Rook** · [Pin the model](http://127.0.0.1:8956/#rook/face-1/sheet) · [Compare shape](http://127.0.0.1:8956/inspect.html?mode=outline#face-3) · [Method and results](REFERENCE-FITTING.md). Study bc287ba91987dcb9, private Reviews/rook-d44d85f9df. No pins at verification. Keep earlier annotations on their exact PNGs. The approved art is a fitting target. Neutral model review precedes poses and applying this process to Kade or the bartender.
