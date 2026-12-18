@@ -29,6 +29,64 @@ function visitCedarRetreat(port,r,basis){
   r.mesh('arch-feed-plinth',Landmarks.archFeedPlinth,V.add(at,V.mul(axes[1],-4)),29,axes,9);
  }
 }
+
+// The chart pin is at the foot of the mountain, almost two kilometres
+// below the doors. A tangent to that sphere can run through the roof.
+// Choose gates in the lock's own frame, testing every leg against the
+// same span, facade, feed plinths and hangar geometry used by collision.
+const cedarCourses=new WeakMap();
+function cedarClearLeg(port,frame,from,to,radius){
+ const delta=V.sub(to,from);
+ const sweep=(mesh,pos,basis,size)=>sweepHullSphere(mesh,pos,V.sub(pos,delta),basis,size,from,radius);
+ return !berthBodyContact(port,sweep)&&!sweep(frame.mesh(),frame.mouth,frame.basis,frame.scale);
+}
+function cedarApproach(port,craft,exit){
+ const frame=berthFrame(port,craft),{axis,mouth,basis}=frame;
+ const rel=V.sub(craft.pos,exit),along=V.dot(rel,axis);
+ const cross=V.len(V.sub(rel,V.mul(axis,along)));
+ const guide={mouth,up:basis[1],point:exit,axis};
+ // Already in the arrival lane. Don't turn around for a distant marker.
+ if(V.len(rel)<48||along>=-6&&cross<10+.13*Math.min(200,along)){
+   cedarCourses.delete(craft);
+   return {...guide,final:along<120};
+ }
+ const previous=cedarCourses.get(craft);
+ if(previous?.port===port&&dist(craft.pos,previous.point)>18&&
+   segmentGap(previous.start,previous.point,craft.pos)<9){
+   return {...guide,point:previous.point};
+ }
+ const at=v=>mountToWorld(v,mouth,basis,1);
+ const join=at([0,0,270]),from=craft.pos;
+ const radius=fittedPilotSweep(from,from,craft).radius;
+ const clear=(a,b,pad=15)=>cedarClearLeg(port,frame,a,b,radius+pad);
+ const select=point=>{
+   cedarCourses.set(craft,{port,start:from.slice(),point});
+   return {...guide,point};
+ };
+ if(clear(from,join))return select(join);
+ // Two openings beside the receiving hall lead from the service bore
+ // to the front apron. The outer pair skirt the pillars on either side.
+ const markers=[[0,100,190],[0,95,-380],[0,600,-75]];
+ for(const side of [-1,1]){
+   for(const [x,y,z] of [[140,25,240],[320,65,200],[615,65,-30],[320,80,-350],[110,28,-110]])
+     markers.push([side*x,y,z]);
+ }
+ const gates=markers.map(at).sort((a,b)=>dist(from,a)+dist(a,join)-dist(from,b)-dist(b,join));
+ const visible=[];
+ for(const gate of gates){
+   if(dist(from,gate)<=18||!clear(from,gate))continue;
+   if(clear(gate,join))return select(gate);
+   visible.push(gate);
+ }
+ for(const gate of visible)for(const bend of gates){
+   if(gate!==bend&&clear(gate,bend)&&clear(bend,join))return select(gate);
+ }
+ // A pilot may re-engage against a wall inside the steering margin.
+ // Find an outward leg with actual fitted clearance, then replan.
+ for(const gate of gates)if(dist(from,gate)>18&&clear(from,gate,0))return select(gate);
+ cedarCourses.delete(craft);
+ return null;
+}
 function populateCedarGallery(port){
  if(step()?.arch)return;
  if(!p.ondaFell)for(const [i,pos] of cedarFeedSites.entries()){
