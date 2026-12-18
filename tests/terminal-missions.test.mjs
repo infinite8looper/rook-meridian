@@ -640,6 +640,77 @@ test('A missing relief number stays out of a returning crew’s formation, telem
  assert.equal(run('dist(p.reliefSearch.origin,lossPosition)'),0);
 });
 
+function spireStrike(id){
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`p.chapter=8;p.rank=15;p.rep['Blood Dragons']=65;p.heronSecured=true;spawnLocal();
+ const posting=findPosting(j=>j.patrolCall?.spire==='${id}');
+ const same=terminalJobs()[posting.i];
+ if(same.title!==posting.job.title||same.reward!==posting.job.reward)throw Error('Posting changed on inspection');
+ signPosting(posting);
+ flight.pos=V.add(obj().pos,[0,0,1200]);updateBounty(.03);
+ const base=()=>world.find(q=>q.perimeterWatch&&!q.dead);
+ const resume=()=>{save();doAction('slot:classic')};
+ const funds=p.credits,finish=()=>{destroyShip(base(),true);updateRadio(5.1);resume()};
+ const scan=()=>{focusId=base().id;doAction(patrolHelmControl().action)};`);
+ return run;
+}
+
+test('the Spire tape pauses outside the buffer and keeps the exact copy position across Continue',()=>{
+ const run=spireStrike('copy');
+ assert.equal(run('patrolHelmControl().label'),'Scan tape');
+ run('scan();updateBounty(4);');
+ assert.equal(run('p.mission.bounty.tape'),0);
+ run('flight.pos=V.add(base().pos,[0,0,820]);updateBounty(2.4);resume();flight.pos=V.add(base().pos,[0,0,950]);updateBounty(7)');
+ assert.equal(run('p.mission.bounty.tape'),2.4);
+ assert.match(run('bountyOrders()[1]'),/Return within 900 m · 2.4/);
+ run('flight.pos=V.add(base().pos,[0,0,600]);updateBounty(3.6);resume()');
+ assert.ok(run("p.mission.bounty.warned&&bountyOrders()[1].includes('complete')"));
+ run('finish()');
+ assert.ok(run("!p.mission&&p.credits===funds+posting.job.reward&&p.lastPatrolCall.early&&p.lastPatrolCall.spire==='copy'"));
+ assert.match(run('p.lastPatrolCall.line'),/rail with his ring/);
+ run("p.port='Kyoto Base';p.lastPatrolCall.filed=true;recordPatrolMail({ship:'Second letter'});mode='station'");
+ assert.ok(run("!terminalJobs().some(j=>j.patrolCall?.spire==='copy')"));
+});
+
+test('the tow pilot can lock an exposed barrel without firing and a stale button cannot retarget',()=>{
+ const run=spireStrike('guns');
+ run(`scan();
+ const find=patrolHelmControl(),e=base(),axes=V.basis(e.yaw,e.pitch,e.roll);
+ const shots=beamShots.length;
+ focusId=null;doAction(find.action);`);
+ assert.ok(run("find.label==='Find exposed gun'&&!e.trackedGun"));
+ run(`focusId=e.id;
+ for(const axis of axes){
+  flight.pos=V.add(e.pos,V.mul(axis,1100));doAction(find.action);if(e.trackedGun)break;
+ }
+ const ray=V.unit(V.sub(aimSolution(e),flight.pos));`);
+ assert.ok(run("!!e.trackedGun&&weaponRayContact(flight.pos,ray,e,1400)?.mount.key===e.trackedGun"));
+ assert.ok(run("shots===beamShots.length&&!e.fittingHealth&&!p.mission.bounty.warned"));
+});
+
+test('two destroyed guns let the tow cross and one does not, even after a reload',()=>{
+ for(const cleared of [false,true]){
+  const run=spireStrike('guns');
+  run(`const removeGun=()=>{const e=base();e.shield=0;hitNpcFitting(e,npcWeaponMounts(e)[0],100,e.pos,true);updateBounty(.04)};
+   scan();removeGun();resume()`);
+  assert.match(run('bountyOrders()[1]'),/1 more gun/);
+  if(cleared)run('removeGun()');
+  run('finish()');
+  assert.equal(run('p.lastPatrolCall.early'),cleared);
+  assert.equal(run('p.credits-funds'),run('posting.job.reward'));
+ }
+});
+
+test('the evacuation time can be copied through shields but is lost on hull damage',()=>{
+ for(const clean of [true,false]){
+  const run=spireStrike('seal');
+  if(!clean)run("base().health--;updateBounty(.04);resume()");
+  run('scan();resume();finish()');
+  assert.equal(run('p.lastPatrolCall.early'),clean);
+  assert.match(run('p.lastPatrolCall.line'),clean?/pay envelope/:/statements/);
+ }
+});
+
 test('the theatre returns after a radio performance, even with the first letter still at another port',()=>{
  const {run}=terminal('classic','Chugoku','Kyoto Base');
  run(`p.chapter=8;p.rank=15;p.rep['Blood Dragons']=87;p.heronSecured=true;spawnLocal();

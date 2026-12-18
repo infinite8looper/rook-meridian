@@ -268,6 +268,7 @@ function terminalJobs(){
   if(job.patrolCall)calls++;
  }
  briefDeadLetters(jobs);
+ briefSpireRequests(jobs);
  for(const job of jobs){
   if(!job.steps[0]?.perimeterWatch||job.patrolCall?.mail)continue;
   job.brief+=' Two turrets above the deck, two below. Range '+displayDistance(perimeterRange(job.difficultyLevel))+'. Strafe across the fire or target individual guns in the schematic.';

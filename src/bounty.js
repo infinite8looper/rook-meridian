@@ -277,6 +277,8 @@ function updateBounty(dt){
  if(s.active){
   if(terminalAssistedBattle(st))updateTerminalFleet(st,s,dt);
   else if(st.terminalSupport)updateTerminalSupport(st,s,dt);
+  const request=p.mission.def.patrolCall;
+  if(request?.spire)updateSpireRequest(st,s,request,dt);
   const pursuit=world.some(e=>e.bountyLeg===st.leg&&!e.dead&&dist(e.pos,flight.pos)<2500);
   if(range<=5500||pursuit){s.away=0;return}
   if(!s.away)say(bountyRadio.recall,'Lane control',2);
@@ -292,6 +294,7 @@ function updateBounty(dt){
  s.active=true;const lead=spawnBountyWing(st,s);objectiveId=focusId=lead.id;
  const call=p.mission.def.patrolCall;
  if(call?.mail)notify('Els Linn · Scan the platform (O) within '+displayDistance(cargoScannerRange)+' before it goes down',9000);
+ else if(call?.spire)notify(bountyOrders().join(' · '),6500);
  else if(call)notify(call.ship+' · Scan (O) within '+displayDistance(cargoScannerRange)+' to warn the crew',9000);
  else if(p.mission.def.terminalType==='installation')notify(bountyOrders().join(' · '),5000);
  else say(bountyRadio.painted,'Lane control',2);
@@ -338,11 +341,12 @@ function bountyOrders(){
  if(s.away)return ['Return to the interception sector.',Math.ceil(35-s.away)+' s until dispatch recalls the contract'];
  const remaining=world.filter(e=>e.bountyLeg===st.leg&&!e.dead).length;
  const {patrolCrew:crew,patrolCall:call}=p.mission.def;
- if(!call&&p.mission.def.terminalType==='installation'){
+ if((!call||call.spire)&&p.mission.def.terminalType==='installation'){
   const platform=world.find(e=>e.bountyLeg===st.leg&&e.structure&&!e.dead);
   if(platform){
    if(!platform.perimeterGun)return [st.text,'Strafe across the platform’s fire (A / D).'];
    const guns=npcWeaponMounts(platform).length;
+   if(call?.spire)return [st.text,spireStrikeHint(call,s,guns,platform)];
    if(!guns)return [st.text,'Turrets disabled · target the hull.'];
    const reach=displayDistance(platform.perimeterGun.range);
    if(!platform.scanReport&&!fittingSignal(platform)&&!canScanShip(platform))
@@ -472,6 +476,82 @@ function returnClearance(ship,calls,mark){
  }
 }
 
+// These requests belong to the shift Rook met at Quiet Landing. Keep the
+// posting, the optional result and its reply together through a reload.
+const spireRequests=[
+ {spire:'guns',ship:'The third launch',
+  brief:'Sumi has two launches home. The third is towing a dead engine across the gun line. Optional · Disable two guns to open a path for the tug. Scan, choose Find exposed gun and steady your aim before firing.',
+  early:'Sumi left the tug key on the counter. “You took two guns off the watch. My daughter drove straight through the gap. She wants to know if you saw her.”',
+  late:'Sumi folded up the tow schedule. “They had to cut the engine loose to beat the blast. All three crews are home. I’ll tell the owner.”'},
+ {spire:'copy',ship:'Six seconds of tape',
+  brief:'The apprentice’s brother was on the last outbound tug. Its last transmission is in the platform’s short-range buffer. Optional · Scan, then spend six seconds within 900 m to copy it before destroying the platform. You can break away and resume.',
+  early:'The apprentice sent six seconds of engine noise. “Hear that knock? He’s tapping the rail with his ring. That’s how he used to wake me without waking Mum.”',
+  late:'The apprentice brought the empty spool back to the quay. “We’ll try the tug company. They keep a second log if the pilot paid for it.”'},
+ {spire:'seal',ship:'The missing hour',
+  brief:'The yard docked everyone an hour for leaving their posts. The platform clock carries the evacuation order. Optional · Scan while the platform hull is undamaged, then destroy it.',
+  early:'A pay envelope arrived with a pencil mark. Sumi wrote, “They called it an accounting error. We got the hour back. Even the apprentices.”',
+  late:'Sumi has the night roll out again. “The platform clock went with it. I’ll take statements from the crew. Start with the ones on leave.”'}
+];
+function briefSpireRequests(jobs){
+ if(!p.heronSecured||!atOndaMeeting()||p.mission)return;
+ const done=new Set(reliefReceipts().map(n=>n.spire));
+ const waiting=spireRequests.filter(r=>!done.has(r.spire));
+ for(const job of jobs){
+  if(!waiting.length)break;
+  if(!job.patrolFix||job.patrolCall||!job.steps[0]?.perimeterWatch)continue;
+  const {brief,...request}=waiting.shift();
+  job.patrolCall=request;
+  job.title=request.ship;
+  job.brief=brief+' '+job.brief+' Check crew mail at the Brass Spire bar afterwards.';
+ }
+}
+// Test the line of fire on demand. The nearest breech can be behind the
+// deck or another carriage. Keep manual locks and actual muzzle travel.
+function selectSpireGun(platform){
+ const mounts=npcWeaponMounts(platform);
+ const clear=[];
+ for(const mount of mounts){
+  const aim=npcMountPose(platform,mount,mounts).targetPoint;
+  const ray=V.unit(V.sub(aim,flight.pos));
+  const hit=weaponRayContact(flight.pos,ray,platform,dist(flight.pos,aim)+platform.r);
+  if(hit?.mount?.key===mount.key)clear.push({mount,distance:hit.distance});
+ }
+ const best=clear.sort((a,b)=>a.distance-b.distance)[0];
+ if(!best){notify('Guns masked · Rise above the deck or dive below it',4000);return}
+ selectTargetFitting(platform,best.mount);
+}
+function finishSpireRequest(s,call){
+ if(s.warned)return;
+ s.warned=true;
+ const message={guns:'Tow lane clear',copy:'Transmission copied',seal:'Evacuation order copied'}[call.spire];
+ log(call.ship+' · '+message);
+ notify(message+' · Finish the strike',4500);
+ save();
+}
+function updateSpireRequest(st,s,call,dt){
+ if(s.warned||s.clockLost)return;
+ const e=world.find(q=>q.bountyLeg===st.leg&&q.perimeterWatch&&!q.dead);
+ if(!e)return;
+ if(call.spire==='guns'&&npcWeaponMounts(e).length<=2)finishSpireRequest(s,call);
+ if(call.spire==='seal'&&e.health<e.maxHealth)s.clockLost=true;
+ if(call.spire==='copy'&&s.tape!=null&&dist(e.pos,flight.pos)<=900){
+  s.tape=Math.min(6,s.tape+dt);
+  if(s.tape>=6-1e-8){s.tape=6;finishSpireRequest(s,call)}
+ }
+}
+function spireStrikeHint(call,s,guns,platform){
+ if(s.warned)return 'Request complete · '+(guns===1?'1 gun left':guns+' guns left')+' · Crew mail at the bar';
+ if(call.spire==='guns'){
+  if(guns<=2)return 'Tow lane clear · Finish the strike';
+  if(!platform.scanReport)return 'Optional · Scan (O) and disable 2 guns for the tug';
+  return 'Optional · '+(guns===3?'1 more gun':'2 guns')+' for the tug · '+(platform.shield>0?'Drop shields first':platform.trackedGun?'Steady your aim':'Lock a barrel');
+ }
+ if(call.spire==='seal')return s.clockLost?'Clock lost · Finish the strike':'Optional · Scan before hull damage (O)';
+ if(s.tape==null)return 'Optional · Scan (O), then stay within 900 m for 6 s';
+ const active=dist(platform.pos,flight.pos)<=900;
+ return (active?'Copying · Stay within 900 m':'Copy stopped · Return within 900 m')+' · '+(Math.floor(s.tape*10)/10).toFixed(1)+' / 6 s';
+}
+
 // One old sorting office per board. Keep the vendor's draw, support and
 // price intact. Signing snapshots the errand even after the board refreshes.
 function briefDeadLetters(jobs){
@@ -500,12 +580,14 @@ function patrolHelmControl(){
   return;
  }
  const call=m.def.patrolCall;
- if(!call&&m.def.terminalType==='installation'&&!s.away){
+ if((!call||call.spire)&&m.def.terminalType==='installation'&&!s.away){
   const platform=obj();
   if(!platform?.structure||platform.dead||platform.bountyLeg!==st.leg||!sensorVisible(platform))return;
   if(target()!==platform)return offer('select','Select platform',platform);
+  if(call?.spire==='guns'&&platform.scanReport&&!s.warned&&npcWeaponMounts(platform).length>2)
+   return offer('exposed','Find exposed gun',platform);
   if(platform.perimeterGun&&!platform.scanReport&&canScanShip(platform))
-   return offer('battery','Scan turrets',platform);
+   return offer('battery',call?.spire==='copy'?'Scan tape':call?.spire==='seal'&&!s.clockLost?'Scan clock':'Scan turrets',platform);
   return;
  }
  if(!call||s.warned||s.away)return;
@@ -527,6 +609,16 @@ function patrolHelmControl(){
 function interceptPatrolCall(e){
  const m=p.mission,s=m?.bounty,call=m?.def?.patrolCall,st=step();
  if(!call||!s?.active||st?.kind!=='bounty'||e.bountyLeg!==st.leg||e.bountySlot>=st.wing)return false;
+ if(call.spire){
+  if(!e.perimeterWatch||s.warned)return false;
+  if(call.spire==='seal'&&!s.clockLost&&e.health>=e.maxHealth){
+   finishSpireRequest(s,call);return true;
+  }
+  if(call.spire==='copy'&&s.tape==null){
+   s.tape=0;notify('Tape located · Stay within 900 m for 6 seconds',5000);save();return true;
+  }
+  return false;
+ }
  if(call.mail){
   if(!e.structure||e.bountySlot!==0)return false;
   e.scanReport.activity='Beckford · Forwarding list';
@@ -549,6 +641,7 @@ function settlePatrolCall(m){
  if(!call)return;
  const early=!!m.bounty?.warned;
  const receipt={ship:call.ship,line:early?call.early:call.late,early,port:m.def.issuer,system:m.def.origin};
+ if(call.spire)receipt.spire=call.spire;
  recordPatrolMail(receipt);
  if(call.ward&&p.paleWatch)p.paleWatch.ferry=receipt;
  if(call.mail&&p.noonCopy)p.noonCopy.mail=receipt;

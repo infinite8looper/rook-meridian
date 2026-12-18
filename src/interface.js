@@ -1006,6 +1006,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   if(control.key==='course')consoleCommand('intercept');
   else if(control.key==='select')focusId=control.id;
   else if(control.key==='goto')pilotCommand('goto');
+  else if(control.key==='exposed')selectSpireGun(target());
   else if(control.key==='battery'){
    if(scanShip(target()))flight.showSchematic=true;
   }else scanShip(target());
