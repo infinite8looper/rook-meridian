@@ -210,9 +210,30 @@ function spireMeetingOrders(title,course){
  if(p.port)return [title,course&&(!routeEnd||routeEnd==='Chugoku')?'Launch and follow the course to Brass Spire.':'Dispatch → Plot a course to Brass Spire.'];
  if(transit)return [title,transit.lane?'Ride the lane to the exit.':'Wait for the crossing to finish.'];
  if(flight?.sequence?.kind==='dock'&&flight.sequence.port?.name==='Kyoto Base')return [title,'Landing at Brass Spire.'];
- if(course&&(!routeEnd||routeEnd==='Chugoku')&&obj()&&obj()===(routeTarget()||invitedPort()))
-  return [title,'Objective (N) → Dock (F3) at '+(obj()===invitedPort()?'Brass Spire.':'the marked passage.')];
- return [title,'Dock and plot a course from Dispatch.'];
+ if(mode!=='flight'||warp||flight.sequence||flight.dockingWait||flight.gateQueued||flight.berthQueued||
+    flight.autoMode==='formation'||routeEnd&&routeEnd!=='Chugoku')return [title,'Finish the current maneuver.'];
+ const e=course&&(routeTarget()||invitedPort());
+ const order=(hint,label,key,id)=>[title,hint,{label,action:'spirehelm:'+p.chapter+'/'+p.system+'/'+key+'/'+id}];
+ if(!e||e.dead||e!==obj()){
+  if(flight.auto||flight.localCourse)return [title,'Finish the current course.'];
+  return order('Plot a course from here or use Dispatch at any port.','Plot Brass Spire','plot',0);
+ }
+ const port=e===invitedPort(),name=port?'Brass Spire':DisplayNames.text(e.name);
+ if(flight.localCourse?.destination===e.id&&flight.localCourse.requestDock||flight.auto===e.id&&flight.autoMode==='dock')
+  return [title,'Approaching '+name+' · '+displayDistance(dist(flight.pos,e.pos))];
+ if(flight.localCourse||flight.auto&&flight.auto!==e.id)return [title,'Finish the current course.'];
+ if(target()!==e)return order('Objective (N) · '+name,port?'Select Brass Spire':'Select crossing','KeyN',e.id);
+ const best=canRouteToBerth(e)&&dist(flight.pos,e.pos)>3200;
+ return order((best?'Best path':'Dock (F3)')+' · '+name,port?'Dock at Brass Spire':'Take crossing',best?'berth':'F3',e.id);
+}
+function spireHelm(key){
+ const orders=ondaIntervalOrders()||kesselIntervalOrders();
+ if(orders?.[2]?.action!=='spirehelm:'+key)return;
+ const command=key.split('/')[2];
+ if(command==='plot'){
+  if(p.chapter===8)plotOndaReturn();else plotKesselMeeting();
+ }else if(command==='berth')plotLocalCourse(obj(),true);
+ else keyFlight(command,{});
 }
 function archLines(room){
  if(room==='map'&&p.archDeferred)return ['returnChart','returnNames','offer','ask','alone','reply','pocket'];

@@ -239,7 +239,8 @@ function independentBrief(){
  const work=currentStoryWork();
  const note=p.chapter===2&&work?.target!=null&&!work.earned&&!p.willardInvited&&!p.willardBookmark&&!p.copperWork?
    'Ashby is in custody. Kade is following up on his buyers. ':'';
- return note+orders.filter(Boolean).join(' ');
+ // Some in-flight orders carry a button after the two lines of copy.
+ return note+orders.filter(line=>typeof line==='string'&&line).join(' ');
 }
 
 function willardMeetingBrief(st){

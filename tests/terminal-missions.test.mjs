@@ -756,6 +756,32 @@ test('the bar gives visiting pilots the names on the local chart',()=>{
  assert.match(run("Voices.rumor('Chugoku',1)"),/Brass Spire/);
 });
 
+test('the return to Brass Spire works while the radio is busy and respects other courses',()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`Object.assign(p,{chapter:8,rank:15,heronSecured:true,brassSpireSurvey:1});beginStoryInterval();
+ p.port=null;spawnLocal();enterFlight();radio={time:18};
+ const spireButton=()=>ondaIntervalOrders()?.[2];`);
+ assert.equal(run("spireButton()"),undefined);
+ run("p.credits+=30000;pilotRank();const plotSpire=spireButton().action");
+ assert.equal(run("spireButton().label"),'Plot Brass Spire');
+ assert.doesNotMatch(run('independentBrief()'),/object Object|Dock and plot/);
+ run("routeEnd='Honshu';doAction(plotSpire)");
+ assert.ok(run("routeEnd==='Honshu'&&!p.ondaCourse"));
+ run("routeEnd=null;doAction(plotSpire);const berthSpire=spireButton().action;focusId=null;doAction(berthSpire)");
+ assert.equal(run("spireButton().label"),'Select Brass Spire');
+ run("doAction(spireButton().action);doAction(spireButton().action)");
+ assert.ok(run("!spireButton()&&(flight.auto===yardPort().id&&flight.autoMode==='dock'||flight.localCourse?.destination===yardPort().id)"));
+});
+test('Brass Spire directions survive a crossing and expire when Hasumi takes over',()=>{
+ const {run}=terminal('classic','Honshu','Yukawa Shipyard');
+ run(`Object.assign(p,{chapter:8,rank:16,heronSecured:true});p.port=null;spawnLocal();enterFlight();
+ plotOndaReturn();const oldPassage=ondaIntervalOrders()[2].action`);
+ assert.equal(run("ondaIntervalOrders()[2].label"),'Take crossing');
+ run(`arrive('Chugoku');doAction(oldPassage)`);
+ assert.ok(run("!flight.auto&&obj()===yardPort()"));
+ run("const oldDock=ondaIntervalOrders()[2].action;delete p.ondaCourse;p.chapter=9;plotKesselMeeting();doAction(oldDock)");
+ assert.ok(run("!flight.auto&&kesselIntervalOrders()[2].label==='Dock at Brass Spire'"));
+});
 for(const slip of ['lend','copy'])test('the last crew letter and Onda’s private table share the bar · '+slip,()=>{
  const {run}=terminal('classic','Chugoku','Kyoto Base');
  run(`Object.assign(p,{chapter:8,rank:15,heronSecured:true,yardSlip:'${slip}'});

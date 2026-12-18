@@ -1054,6 +1054,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='rescuehelm'){if(rescueHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='kesselhelm'){if(kesselHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
  if(a==='archhelm'){if(archHelmControl()?.action===action)keyFlight(k.split('/')[0],{});return}
+ if(a==='spirehelm'){spireHelm(k);return}
  if(a==='slatehelm'){slateHelm(k);return}
  if(a==='krellhelm'){krellHelm(k);return}
  if(a==='convoyhelm'){bellConvoyHelm(k);return}
