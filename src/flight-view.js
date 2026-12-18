@@ -1331,7 +1331,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    continue;
   }
   const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine';
-  const masked=(primary||e===mission)&&maskedByPlate(e),color=masked?'#ffbd68':contactMarkerColor(e,important,marked);
+  const masked=(primary||e===mission)&&(maskedByPlate(e)||maskedByCityField(e)),color=masked?'#ffbd68':contactMarkerColor(e,important,marked);
   if(!hostile&&(e===guide?.entry||e===guide?.entity))continue;
   if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;
  if(!primary&&!important&&(e.oreAid||e.oreTip||e.oreEntry||e.wagerGrid)){

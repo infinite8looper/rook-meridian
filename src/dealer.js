@@ -135,14 +135,9 @@ function displayMetrics(type,o){let rows=measures(type,o),compare=type==='ship'?
  return '<div class="metrics">'+rows.map((m,i)=>{let base=ref.find(q=>q.label===m.label),score=Number.isFinite(m.score)?m.score:null;return '<div class="met"><span>'+esc(m.label)+'</span><b>'+esc(m.value)+'</b>'+(score===null?'':'<div class="gauge"><i style="width:'+clamp(score*100,0,100)+'%"></i>'+(Number.isFinite(base?.score)?'<em title="Currently equipped" style="left:'+clamp(base.score*100,0,100)+'%"></em>':'')+'</div>')+'</div>'}).join('')+'</div>'}
 // A full capacitor can hide a mismatch for the first volley. Use the same
 // socket priority and charge checks as firePrimary, without touching the pilot.
-function forwardGunTrial(bank=p.mounts||[p.gun],standby=p.weaponStandby){
+function forwardGunTrial(bank,standby){
  const hull=ship(),recharge=pilotReactorRate()/60;
- const guns=[];
- for(const [slot,index] of bank.entries()){
-  const g=U.guns[index];
-  if(!g||g.turret||g.tier>hull.weaponClass||slot>=hull.mounts||standby?.[slot])continue;
-  guns.push({g,draw:gunPowerPercent(g,hull),ready:0});
- }
+ const guns=armedForwardGuns(bank,standby).map(g=>({g,draw:gunPowerPercent(g,hull),ready:0}));
  let energy=100,damage=0,limited=false,time=0;
  for(let tick=0;tick<1200;tick++){
   time+=1/60;energy=Math.min(100,energy+recharge);

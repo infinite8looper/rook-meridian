@@ -602,6 +602,10 @@ function snapshotExpedition(){
   s.vigilAmbush.combatFocus=lock?.expeditionFoe?lock.expeditionRole:null;
  }
  if(s.vigilFold&&mode==='flight')s.vigilFold.watchTarget=striderWatchMember(target())?target().expeditionRole:null;
+ if(s.outerFlight&&mode==='flight'){
+  const selected=target();
+  s.outerFlight.feedFocus=selected?.feedIndex!=null?selected.expeditionRole:null;
+ }
  if(s.innerFlight&&mode==='flight'){const selected=target();s.innerFlight.focus=selected?.expeditionRole||selected?.spherePart||null}
  if(s.silverFlight?.battle)snapshotCedarMissiles(s.silverFlight.battle);
  if(s.tidalFlight)saveTidalRounds(s.tidalFlight);
@@ -716,6 +720,10 @@ function resumeExpeditionLane(){
   }
  }
  if(state?.vigilFold?.watchTarget){const watch=expeditionShip(state.vigilFold.watchTarget);if(watch)focusId=watch.id}
+ if(state?.outerFlight?.feedFocus&&state.outerFlight.cutAt==null){
+  const selected=expeditionShip(state.outerFlight.feedFocus);
+  if(selected?.feedIndex!=null)focusId=selected.id;
+ }
  // Formation restores its leader to the helm. The pilot may be aiming elsewhere.
  if(state?.innerFlight&&Object.hasOwn(state.innerFlight,'focus')){
   const key=state.innerFlight.focus;

@@ -1615,6 +1615,8 @@ function updateFlight(dt){
   // A sleeve reading needs a clear view of both rails. Do not steer
   // through the bore as we would when transiting an intact lane.
   if(stationary&&winterRelay(auto))stop=325;
+  const cityHold=stationary&&cityHoldingCourse(auto);
+  if(cityHold)stop=0;
   // Leave room for the launch to pull away from the tender and cross
   // our bow. The pilot can engage the tractor while still slowing down.
   if(stationary&&auto.rescueBoat===2&&littleMayRequest(p.mission?.expeditionState))stop=tractorReach*.65;
@@ -1687,6 +1689,7 @@ function updateFlight(dt){
    const heading=V.dot(frame[2],to)/aimD;
    desiredSpeed=Math.min(desiredSpeed,aimD*.95)*smoothStep(clamp((heading-.78)/.21,0,1));
   }
+  if(cityHold)desiredSpeed=Math.min(desiredSpeed,model.speed*1.55);
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
   const chargingTogether=(packetSlot||liftSlot||deliverySlot)&&(auto.cruiseCharge>0||auto.cruise);

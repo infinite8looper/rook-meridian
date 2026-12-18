@@ -347,6 +347,31 @@ function sphereObjective(){
  if(s.phase==='cross')return s.aligned?expeditionMark('Lead Alpha through the well',[0,0,570]):expeditionMark('Entrance approach',[0,0,-690]);
  return expeditionMark('Hypergate coupling',sphereLock);
 }
+// The interference disables Go To. Name the actual helm control that
+// moves away from the surface, even with a banked or inverted cockpit.
+function plateEscapeControl(){
+ const [right,up]=flight.direction;
+ if(Math.hypot(right[1],up[1])<.25)return 'Level out before strafing';
+ if(Math.abs(right[1])>Math.abs(up[1]))return right[1]>0?'Strafe right (D)':'Strafe left (A)';
+ return up[1]>0?'Lift (I)':'Descend (K)';
+}
+function sphereAttackCue(city){
+ const e=target(),index=city?e?.innerCrystal:e?.feedIndex;
+ const type=city?'Crystal':'Generator';
+ if(index==null){
+  const mark=obj(),next=city?mark?.innerCrystal:mark?.feedIndex;
+  return next==null?'Wait for the next mark.':'Destroy '+type.toLowerCase()+' '+(next+1)+'. N to select.';
+ }
+ const label=type+' '+(index+1)+' · ';
+ if(city&&maskedByCityField(e))return label+'Shield in the way. Circle the city or pick another mark.';
+ if(!city&&maskedByPlate(e))return label+'Clear plating · Helm → '+plateEscapeControl();
+ const distance=Math.ceil(dist(e.pos,flight.pos)),health=Math.ceil(100*e.health/e.maxHealth);
+ const guns=armedForwardGuns();
+ if(!guns.length)return label+'Arm a forward gun or use a launcher.';
+ const reach=Math.max(...guns.map(g=>g.range));
+ if(distance>reach)return label+displayDistance(distance)+' · Fly within '+num(reach)+' m.';
+ return label+displayDistance(distance)+' · '+health+'% hull · Strafe and fire.';
+}
 function sphereHelmControl(){
  const s=p.mission?.expeditionState,r=s?.outerFlight;
  if(!s||!step()?.sphere||s.leg!==step().expedition||p.port||p.mission.system!==p.system||
@@ -366,11 +391,11 @@ function sphereHelmControl(){
    return;
   }
   if(flight.autoMode==='formation'&&flight.auto!=null&&e)return control('Break formation','manual');
-  if(e?.feedIndex!=null&&target()!==e)return control('Select '+e.name,'KeyN');
+  if(e?.feedIndex!=null&&target()?.feedIndex==null)return control('Select '+e.name,'KeyN');
  }else if(s.innerFlight&&e&&s.innerFlight.opened==null){
   const city=e.spherePart==='sphereCity';
   if(s.innerFlight.near!=null&&getE(flight.auto)?.spherePart==='sphereCity')return control('Take manual control','manual');
-  if(e.innerCrystal!=null&&target()!==e)return control('Select '+e.name,'KeyN');
+  if(e.innerCrystal!=null&&target()?.innerCrystal==null)return control('Select '+e.name,'KeyN');
   if(city&&s.innerFlight.near==null&&flight.auto!==e.id){
    if(target()!==e)return control('Select city','KeyN');
    if(pilotControlState('goto',e,currentManeuver()).available)return control('Approach city perimeter','F2');
@@ -385,7 +410,7 @@ function sphereOrders(){
   if(r.lock)return ['Entering the airlock.','Automatic alignment and descent.'];
   if(s.phase==='cross')return [r.dockRequested&&outerLockTarget(getE(flight.auto))?'Approaching the outer airlock.':'Dock at the outer airlock. N → F3.',outerObjective(s)?.name];
   if(r.cutAt!=null)return [r.dockRequested?'Docking clearance received.':'Request docking at the airlock. N → F3.','Entrance shield draining'];
-  if(r.feedsMarked||r.earlyStrike)return [flight.autoMode==='formation'&&flight.auto!=null?'Break formation. Fly manually to the marked generators.':'Destroy the entrance generators. N selects the next mark.',lost+' / 4 generators disabled'];
+  if(r.feedsMarked||r.earlyStrike)return [flight.autoMode==='formation'&&flight.auto!=null?'Break formation. Fly manually to the marked generators.':sphereAttackCue(false),lost+' / 4 generators disabled'];
   if(r.centre)return ['Cover Kade at the airlock.',flight.autoMode==='formation'&&flight.auto!=null?
    'Break formation and keep moving.':'Stay mobile until she marks the generators.'];
   const paired=flight.autoMode==='formation'&&flight.auto===expeditionShip('kade')?.id;

@@ -116,6 +116,7 @@ function pilotSightFix(e){
 // Authored encounters use the published sector coordinates for the port.
 function chartOrigin(e){return e.orbitalChart?.origin||e.pos}
 function navigationPoint(e){
+ if(e.spherePart==='sphereCity'&&cityHoldingCourse(e))return cityHoldingPoint(flight.pos);
  if(surveyedHolePassage(e)&&flight.auto===e.id&&(flight.autoMode==='dock'||flight.autoMode==='use'))return holeDockMount(e);
  if(twinLaneRelay(e))return texasLaneApproach(e,flight.pos);
  if(e.ashwick||e.daybell||e.texasSun||e.gammaStar||e.veil19Star!=null){
