@@ -120,7 +120,11 @@ function startSalvageTractor(e){
  if(e.lairCell&&!clearCoreTowSight(e,tractorOrigin())){notify('The chamber wall blocks the tractor beam');return}
  if(!tractorRoom(e)){notify(e.courierPacket?courierPickupBlock(e):e.repairSupply?'Repair stores full':wreckSalvage(e)&&e.lotKind!=='freight'?'Magazine full':'Cargo hold full');return}
  if(e.repairSupply||Number.isInteger(e.equipmentIndex))flight.auto=null;
- e.tractor={reach:0,haul:null};(flight.tractorTargets??=new Set()).add(e);
+ // A remainder resting against the transfer cradle is already in
+ // contact. It still needs a full pickup cycle to unload more freight.
+ const touching=ordinarySalvage(e)&&e.good&&dist(flight.pos,e.pos)<=freightClearance(e)+1e-8;
+ e.tractor={reach:touching?dist(tractorOrigin(),e.pos):0,haul:touching?1:null};
+ (flight.tractorTargets??=new Set()).add(e);
 }
 function driftingCaseBeamTime(e,origin,reach){
  // The beam front expands from the hull socket while the boat coasts outward.
@@ -128,6 +132,15 @@ function driftingCaseBeamTime(e,origin,reach){
  if(gap<=0)return 0;
  const speed=tractorReachSpeed,closing=speed*speed-V.dot(e.vel,e.vel),radial=V.dot(offset,e.vel)-reach*speed;
  return (radial+Math.sqrt(radial*radial+closing*gap))/closing;
+}
+// A partly unloaded container remains in space. Transfer at the near
+// side of the hull so its centre never comes to rest inside the ship.
+function freightClearance(e){return pilotModelRadius()+e.r+.5}
+function freightTransferPoint(e,origin){
+ if(e.lotKind!=='freight'&&!(ordinarySalvage(e)&&e.good&&(e.amount??1)>holdSize()-load()))return origin;
+ const delta=V.sub(e.pos,flight.pos);
+ const axis=V.len(delta)>.001?V.unit(delta):flight.direction[2];
+ return V.add(flight.pos,V.mul(axis,freightClearance(e)));
 }
 function updateSalvageTractor(dt,worldStep=false){
  const targets=flight.tractorTargets;if(!targets?.size)return;
@@ -159,10 +172,11 @@ function updateSalvageTractor(dt,worldStep=false){
   }
   if(step>0&&wreckSalvage(e))e.reeledFromWreck=true;
   if(step>0&&(e.recoveryCase!==undefined||e.courierPacket||e.surveyRecorder))e.towedCase=true;
-  e.pos=V.mix(e.pos,origin,step/pull.haul);pull.haul-=step;
+  const pickup=freightTransferPoint(e,origin);
+  e.pos=V.mix(e.pos,pickup,step/pull.haul);pull.haul-=step;
   if(e.artifactCase)p.looseArtifacts[e.artifactCase]=e.pos.slice();
   if(pull.haul>1e-9)continue;
-  e.pos=origin.slice();targets.delete(e);delete e.tractor;
+  e.pos=pickup.slice();targets.delete(e);delete e.tractor;
   if(tractorRoom(e)&&prisonerTow?.pod!==e)takeLooseSalvage(e,dt-time+step);
   else if(e.artifactCase)notify('Cargo hold full · artifact remains outside.');
  }

@@ -214,7 +214,7 @@ function collectDawnStore(pod){
  if(lot.kind==='freight'){
   const remaining=state.bays?.[slot]??state.remaining??count;count=Math.min(remaining,holdSize()-load());
   if(count<=0){notify('Make space in your cargo hold.');return}
-  p.cargo[lot.name]=(p.cargo[lot.name]||0)+count;observeCargo(lot.name,'Burial flight salvage');
+  receiveCommodity(lot.name,count,0);observeCargo(lot.name,'Burial flight salvage');
   if(lot.bay!==undefined)(state.bays??={})[slot]=remaining-count;else state.remaining=remaining-count;
   complete=count===remaining;
   if(!complete)pod.name=lot.name+' × '+(remaining-count);
