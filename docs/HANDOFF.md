@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 17 · Three requests from the night shift
+
+**Continue** with `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-desk1058938.json` at Brass Spire. 97 saves byte checked. File the latest letter at the bar, then earn another 5,362 cr net worth for rank 16. Check Onda’s invitation, the private table at the bar, the code-only branch, the chart and the flight to the Arch. The Hearth comparison and outstanding sign-off remain in the next entry.
+
+**Review** [Dispatch](http://127.0.0.1:8942/carrier-879/review-starts.html?start=desk) · [Recording in progress](http://127.0.0.1:8942/carrier-879/review-starts.html?start=tape) · [The tug](http://127.0.0.1:8942/carrier-879/review-starts.html?start=tow) · [The missing hour](http://127.0.0.1:8942/carrier-879/review-starts.html?start=hour). In 33f57f27 the three identical local postings after Glass Heron get distinct optional requests. Crew mail at the bar records the outcome. No new spoken lines. 156 focused checks passed. Game VM flew all three on the same campaign pilot, including a restart at 2.4 s of tape, both outcomes on the tug and a clean time clock scan. Firing into a turn destroyed the platform with just one gun disabled. Steadying the ship and using Find exposed gun put two guns out of action. Both paid the promised 9,700 cr. The first contract paid 9,400 cr and the third paid 9,200. GitHub Pages validation for 50216754928 passed and capture jobs started. Check live workflow state independently from git.
+
 ## December 17 · The name on the slip
 
 **Campaign** Resume `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-copy1049938.json` at Brass Spire. 76 pilots byte checked. Chapter 8, rank 15, need 30,000 more net worth for Onda. Both copy and lend kept the two rescues and the signature choice after reload. The crew branch of Kez’s ticket paid off in Tobin’s letter. Reply, visit the bench, repair hull and projector and check the local contracts. [Clock](http://127.0.0.1:8942/carrier-877/review-starts.html?start=watch) · [Rescue](http://127.0.0.1:8942/carrier-877/review-starts.html?start=pods) · [Slip](http://127.0.0.1:8942/carrier-877/review-starts.html?start=slip) · [Reply](http://127.0.0.1:8942/carrier-877/review-starts.html?start=reply). These are local temporary pilots.
