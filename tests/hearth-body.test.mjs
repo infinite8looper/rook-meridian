@@ -285,6 +285,58 @@ test('the fitted grip preserves all five fingertip lengths through half bend',()
  }
 });
 
+test('the crossed hands keep the baked contact pose and rounded finger pads',()=>{
+ const {run}=game({startFree:false});
+ const result=run(`(()=>{
+   const pts=[];
+   for(let i=0;i<kadeLowerHand.length;i+=6)pts.push(kadeLowerHand.slice(i,i+3).map(x=>x/10));
+   // Sample the last seven millimetres of each resting finger in its own lane.
+   const thickness=[-31,0,22,44].map(x=>{
+     const lane=pts.filter(p=>Math.abs(p[0]-x)<8);
+     const end=Math.max(...lane.map(p=>p[2]));
+     const y=lane.filter(p=>p[2]>=end-7).map(p=>p[1]);
+     return Math.max(...y)-Math.min(...y);
+   });
+   const coverage=[kadeUpperLight,kadeLowerLight].map((light,i)=>
+     light.length*6===(i?kadeLowerHand:kadeUpperHand).length&&
+     light.every(x=>x>0&&x<=255)&&Math.min(...light)<175&&Math.max(...light)===255);
+   let error=0,count=0,alignment=1,hover=0;
+   for(let j=0;j<=240;j++){
+     const forearms={};
+     const t=j/60,actor=hearthBarParty('booth',t,'','',0,t).cast.find(a=>a.role==='kade');
+     renderer.mesh=(key,b,p,s,a)=>{
+       if(key.startsWith('arrival forearm kade')){
+         const side=key.includes('kade-1')?-1:1;
+         forearms[side]=a[1];
+         if(t>=2.5&&j%15===0){
+           let lowest=Infinity;
+           for(let i=0;i<b.p.length;i+=3){
+             const [x,y]=mountToWorld(b.p.slice(i,i+3),p,a,s);
+             if(x<actor.tableEdge)lowest=Math.min(lowest,y);
+           }
+           hover=Math.max(hover,lowest-.780);
+         }
+       }
+       if(!key.startsWith('resting hand crossed '))return;
+       const side=key.endsWith('-1')?-1:1,pose=kadePalms[side];
+       alignment=Math.min(alignment,-V.dot(forearms[side],a[2]));
+       const axes=V.basis(pose.yaw,pose.pitch);
+       const gap=dist(mountToWorld([0,0,.085],p,a,s),actor.grips(side));
+       error=Math.max(error,gap,...a.map((v,i)=>dist(v,axes[i])));
+       count++;
+     };
+     arrivalActor(actor,t);
+   }
+   return {thickness,coverage,error,count,alignment,hover};
+ })()`);
+ assert.ok(result.thickness.every(mm=>mm>8&&mm<17),JSON.stringify(result.thickness));
+ assert.ok(result.coverage.every(Boolean));
+ assert.equal(result.count,482);
+ assert.ok(result.alignment>Math.cos(Math.PI/8),String(result.alignment));
+ assert.ok(result.hover<.003,String(result.hover));
+ assert.ok(result.error<.00001,String(result.error));
+});
+
 test('Kade’s fingertips settle individually as both arms slide across the table',()=>{
  const {run}=game({startFree:false});
  const frames=run(`(()=>{

@@ -49,6 +49,22 @@ test('Kade follows the moving admission band in head space as Rook presents it',
  }
 });
 
+test('Kade’s lids follow the band without changing her blink cues',()=>{
+ const run=observe();
+ const samples=run(`[2.14,2.55,4].map(t=>{
+   const actor=hearthBarParty('booth',t,'','',0,t).cast.find(a=>a.role==='kade');
+   const cue=actor.performance.blink;
+   let blink;
+   renderer.mesh=(key,b,p,s,a,m)=>{if(key==='arrival head kade booth')blink=m.performance.blink};
+   arrivalActor(actor,t);
+   return {blink,cue,after:actor.performance.blink};
+ })`);
+ for(const s of samples)assert.equal(s.after,s.cue);
+ assert.equal(samples[0].blink,0);
+ assert.equal(samples[1].blink,.69);
+ assert.ok(samples[2].blink>.10&&samples[2].blink<.20);
+});
+
 test('the aisle and booth use the same planted legs, wrists and eyelines at the cut',()=>{
  const run=observe();
  const report=run(`(()=>{

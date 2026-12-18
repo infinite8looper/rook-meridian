@@ -884,9 +884,10 @@ class SpaceRenderer{
        // globe centre in the three-quarter shot. Fit each limbus to
        // that opening, retaining the gaze offset through a head turn.
        vec2 center=vec2(sign(loc.x)*(pilot?.044:.040),eyeY);
-       vec2 pupil=(loc.xy-center-pupilShift*vec2(.009,.008))/.0078;
+       float drop=pilot?0.:max(0.,-pupilShift.y);
+       vec2 pupil=(loc.xy-center-pupilShift*vec2(.009,.008)+vec2(0.,.005*drop))/.0078;
        float r=length(pupil);
-       float lid=smoothstep(-.002,.004,.004-orbit);
+       float lid=smoothstep(-.002,.004,.004-orbit-.012*drop);
        float a=atan(pupil.y,pupil.x+.00001);
        float fibres=.94+.13*sin(39.*a+r*4.)*sin(23.*a-r);
        vec3 eyeColor=pilot?vec3(.267,.333,.388):vec3(.302,.169,.086);
@@ -1063,6 +1064,11 @@ class SpaceRenderer{
         float lip=-.071+.007*(sin(2.*a-.7)+.34*sin(5.*a+.5))+.005*cos(a+.167);
         float contact=smoothstep(-.004,.035,lip-loc.y);
         shade*=mix(vec3(.48,.39,.32),vec3(1.),contact);
+       }else if(fittedSpeech<.5){
+        // Contact light is baked on the pair of crossed hands. Apply
+        // it after the skin detail so the print cannot fill the shadow.
+        float cuff=.64+.36*smoothstep(-.004,.053,loc.z);
+        shade*=col.r*cuff;
        }
       }
      }else if(portraitUV.z>2.5&&hasRelief>0.){

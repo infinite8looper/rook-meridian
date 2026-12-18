@@ -203,9 +203,10 @@ function boothEyePixel(pixels,at,role,x,y,eyes){
  const orbit=y-(pilot?boothEyeHeight.rook:boothEyeHeight.kade);
  const dx=x-Math.sign(x)*(pilot?.044:.040);
  const u=(dx-.009*(eyes?.[0]||0))/.0078;
- const v=(orbit-.008*(eyes?.[1]||0))/.0078;
+ const pitch=eyes?.[1]||0,drop=pilot?0:Math.max(0,-pitch);
+ const v=(orbit-.008*pitch+.005*drop)/.0078;
  const ease=t=>smoothStep(clamp(t,0,1)),r=Math.hypot(u,v);
- const lid=ease((.006-orbit)/.006),white=ease((r-.95)/.13);
+ const lid=ease((.006-orbit-.012*drop)/.006),white=ease((r-.95)/.13);
  // Pool the light below the pupil and shade both corners under the
  // eyelids. Fibres follow the iris, the socket shadow stays on the head.
  const side=ease((Math.abs(dx)-.004)/.014);
@@ -411,6 +412,7 @@ class DeckRaster {
  }
  mesh(obj,camera,sun=null){
   const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
+  const crossed=!!mesh.skinFaces&&!mesh.poseShape;
   this.eyes=obj.eyes;this.fittedEyes=!!mesh.speechShape;
   let shape=mesh;
   if(obj.rotation||mesh.poseShape){
@@ -576,9 +578,12 @@ class DeckRaster {
          q[5]+=.32*highlight-.25*groove;
          q[5]=Math.max(.18,q[5]);
        }
-       if(mesh.skinFaces&&!mesh.poseShape){
+       if(crossed){
          const h=obj.pos[1]+basis[0][1]*x*scale[0]+basis[1][1]*y*scale[1]+basis[2][1]*z*scale[2]-.780;
-         q[5]*=.61+.39*smoothStep(clamp(h/.022,0,1));
+         const cuff=.64+.36*smoothStep(clamp((z+.004)/.057,0,1));
+         const shade=c[j]*cuff*(.61+.39*smoothStep(clamp(h/.022,0,1)));
+         q[5]=(.70+.29*q[5])*shade;
+         q[8]*=shade;q[6]*=shade;
        }
      }
      if(mesh.boothArm&&e[k]===-15&&panels){
@@ -649,7 +654,7 @@ class DeckRaster {
    }
    const tag=obj.finish&&mesh.wearFaces?.[i/9];
    const tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm);continue}
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||crossed);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -660,7 +665,7 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||crossed);
   }
  }
  triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null,panels=null,iris=0,fittedLight=false){

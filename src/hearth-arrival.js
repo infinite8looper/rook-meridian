@@ -271,6 +271,7 @@ function arrivalActor(actor,t){
    shirt={mode:24,jawLine};
  }
  r.mesh('arrival uniform '+role+(wearer?' bar':''),()=>tailored?Landmarks.hearthCoat(role,!!wearer):Landmarks.deckUniform(medicalMesh?'medic':'guard'),world(shirtOrigin),fit?V.mul(shirtSize,scale):scale,worldAxes(body),shirt,color,clothes);
+ let faceMotion=actor.performance;
  if(actor.watchBand&&eyes){
    // Resolve the gaze in the rolled skull frame. Merely subtracting
    // pitch angles leaves her looking above the wrist on a tilted head.
@@ -279,8 +280,14 @@ function arrivalActor(actor,t){
    const [x,y,z]=axes.map(axis=>V.dot(axis,ray)),w=actor.watchBand.weight;
    eyes[0]+=w*(clamp(Math.atan2(x,z),-.42,.42)-eyes[0]);
    eyes[1]+=w*(clamp(Math.asin(clamp(y,-1,1)),-.31,.20)-eyes[1]);
+   // Follow the eye after resolving pitch in skull space. Preserve
+   // the existing blink peak and leave the cast's timed cues intact.
+   if(faceMotion&&eyes[1]<0){
+     const follow=.72*w*-eyes[1];
+     faceMotion={...faceMotion,blink:faceMotion.blink+(.69-faceMotion.blink)*follow};
+   }
  }
- r.mesh('arrival head '+role+(actor.boothPortrait?' booth':''),()=>actor.boothPortrait?Landmarks.boothHead(role):Landmarks.deckHead(role),world(headOrigin),scale*portraitScale,worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:actor.performance,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
+ r.mesh('arrival head '+role+(actor.boothPortrait?' booth':''),()=>actor.boothPortrait?Landmarks.boothHead(role):Landmarks.deckHead(role),world(headOrigin),scale*portraitScale,worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:faceMotion,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
  const trouserTile=['senet','mair','van-esch','doctor','lookout'].includes(role)?0:1;
  const workHips=fit?.chest??1;
  if(fit)r.mesh('arrival trouser seat '+role+(wearer?' bar':''),()=>Landmarks.crewTrousers('pelvis',1,trouserTile,wearer),
@@ -326,7 +333,7 @@ function arrivalActor(actor,t){
      }
      r.mesh(key,sleeve,world(at),sleeveScale,worldAxes(basis),material,'#ffffff',fieldworker&&jacket?'art/senet-sleeve-twill.webp':clothes);
      if(sleeve.plate){
-       r.mesh(key+' plate',sleeve.plate,world(at),scale,worldAxes(basis),24,'#ffffff',clothes);
+       r.mesh(key+' plate',sleeve.plate,world(at),sleeveScale,worldAxes(basis),24,'#ffffff',clothes);
      }
      if(sleeve.wrist)r.mesh(key+' wrist',sleeve.wrist,world(at),sleeveScale,worldAxes(basis),rolled?material:24,'#ffffff',portrait);
      if(sleeve.elbow)r.mesh(key+' elbow',sleeve.elbow,world(at),sleeveScale,worldAxes(basis),24,'#ffffff',clothes);

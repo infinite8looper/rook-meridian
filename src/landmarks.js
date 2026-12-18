@@ -8621,6 +8621,8 @@
         return [radius*Math.cos(angle),y,.965*radius*Math.sin(angle)];
       };
       const center=[0,-.227,0];
+      // Roll the ribbing inward against the wrist and continue into the lining.
+      const lip=[[-.246,.001],[-.249,-.002],[-.251,-.007],[-.250,-.012],[-.244,-.016]];
       for(let i=0;i<96;i++){
         const angle=TAU*i/96,next=TAU*(i+1)/96;
         for(let j=0;j<4;j++){
@@ -8628,7 +8630,11 @@
           const a=i%2?.0003:.0013,b=i%2?.0013:.0003;
           quad(m,at(angle,y,a),at(next,y,b),at(next,h,b),at(angle,h,a),'#252430',-5,center);
         }
-        quad(m,at(angle,-.246,.001),at(angle,-.249,-.011),at(next,-.249,-.011),at(next,-.246,.001),'#15151e',-5,center);
+        for(let j=1;j<lip.length;j++){
+          const a=lip[j-1],b=lip[j];
+          quad(m,at(angle,...a),at(angle,...b),at(next,...b),at(next,...a),
+            j>2?'#211e25':i%2?'#363341':'#484554',-5,center);
+        }
         for(const y of [-.246,-.211])tube(m,at(angle,y,.001),at(next,y,.001),.0018,.0018,'#383744',6,-5);
         if(i%2===0)tube(m,at(angle,-.242,.0016),at(next,-.242,.0016),.00048,.00048,'#6c6562',4,-5);
       }

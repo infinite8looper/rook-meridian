@@ -1160,12 +1160,13 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const sit=arrivalEase(t,.32,1.56),slide=arrivalEase(t,1.45,2.55);
  const edge=V.mix(route.at(-1),[-13.60,0,21.08],sit);
  const reachTable=atBooth?arrivalEase(t,1.46,2.48):0;
+ const collarRise=.047*reachTable+.005*Math.sin(clock*1.53);
  // Start unfolding the arms as his weight lands. Let the elbows lead
  // the last part of the reach, before the fingers close on the strap.
  const reachHands=atBooth?arrivalEase(t,1.32,2.65):0;
  const cup=atBooth?hearthCupReach(t):null;
  const rook=atDoor?door:atBooth?V.mix(edge,booth,slide):moving;
- const barman=[-19.54,0,15.58],kade=[-13.56,0,19.781];
+ const barman=[-19.54,0,15.58],kade=[-13.478,0,19.781];
  const eyes=(p,height)=>V.add(p,[0,height,0]);
  // Let the cloth settle while Olin gives Rook the warning. The line
  // clock follows the recording, including after the bar walk finishes.
@@ -1231,16 +1232,16 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     elbowAt:s=>[-19.51,1.12,s>0?rag[2]-.16:15.95],
     wipeRoll:.009*(1-slow)*Math.cos(clock*1.24),
     jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
-   {role:'kade',watchBand:band,pos:kade,yaw:-1.37,coatWidth:1.14,boothPortrait:true,neckLimit:.476,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
-    seatLean:-.43-.11*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:.047*reachTable+.005*Math.sin(clock*1.53),
-    tableEdge:-13.88,elbowAt:s=>[s<0?-14.05:-13.966,.86,kade[2]+.39*s],chestTurn:.011-.04*reachTable,headTilt:.194,eyeLead:atBooth,
+   {role:'kade',watchBand:band,pos:kade,yaw:-1.37,upperArm:.273,coatWidth:1.106,boothPortrait:true,neckLimit:.491,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
+    seatLean:-.43-.11*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:collarRise+.003+.006*reachTable,collarRise,
+    tableEdge:-13.88,elbowAt:s=>[s<0?-13.823:-13.966,s<0?.868:.86,kade[2]+.39*s],chestTurn:-.013-.04*reachTable,headTilt:.194,eyeLead:atBooth,
     lookFrom:atBooth?[-14.172,.81,20.014]:null,lookTravel:arrivalEase(t,.18,.97),eyeTravel:arrivalEase(t,0,.49),
     look:atBooth?V.mix(eyes(rook,1.62-.385*sit),[-14.35,.996,20.51],wrist):
       V.mix([-17.72,1.50,19.88],[-14.172,.81,20.014],crossing?arrivalEase(t,5.67,6.8):0),
     // Lay her right forearm along the wood. Rest the other hand
     // across the cuff, fingers facing back toward Rook.
-    crossed:true,palmYaw:s=>s>0?-2.99:-.40,palmPitch:s=>s<0?-.335:0,
-    grips:s=>s>0?[-14.050,.809,kade[2]+.008-.044*reachTable]:[-14.139,.852,kade[2]+.055-.044*reachTable]},
+    crossed:true,palmYaw:s=>kadePalms[s].yaw,palmPitch:s=>kadePalms[s].pitch,
+    grips:s=>V.add([kade[0],0,kade[2]-.044*reachTable],kadePalms[s].offset)},
    {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,
     grips:s=>[-14.37-s*.15,.807,15.62]},
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},

@@ -78,7 +78,7 @@ function boothExpression(m,brow=false){
 // of the cloth. Retain the original unwrap around the back and seams.
 const boothPanels={
  rookChest:[[-301,837],[-835,6,-.044],[45,-652,-.194],[67,374,-.251]],
- kadeChest:[[467,826],[-701,-13,.089],[-112,-626,-.197],[-151,383,-.229]],
+ kadeChest:[[453,801],[-667,-11,.077],[-100,-609,-.193],[-134,374,-.225]],
  rookRight:[[-541,-60],[-972,-379,-.049],[243,-804,.282],[311,-556,-.375],
    [[348,270,321],[375,227,299],[402,202,279],[437,171,272],[463,154,279],[534,100,280],[580,73,253],[612,63,150],[665,56,74]]],
  rookRoll:[[-668,193],[-392,507,-.451],[-1124,-204,.151],[29,-1058,-.245],
@@ -87,17 +87,17 @@ const boothPanels={
    [[350,654,690],[375,683,731],[400,694,758],[452,690,778],[485,675,784],[528,667,819],[574,654,832],[627,687,844],[698,707,837]]],
  rookCuff:[[-14,175],[-179,-913,.312],[1140,-215,.005],[-119,-683,-.418],
    [[501,730,776],[544,704,804],[595,662,835],[636,696,844],[695,702,839],[729,704,824]]],
- kadeRight:[[251,-2],[-836,-185,.113],[307,-610,.258],[-53,-625,-.285],
+ kadeRight:[[260,-13],[-775,80,.088],[62,-627,.224],[-203,-495,-.269],
    [[499,1083,1101],[527,1019,1112],[581,996,1118],[631,994,1124],[710,1003,1090]]],
- kadeLeft:[[620,4],[-794,441,.096],[-182,-642,.293],[-454,-513,-.284],
+ kadeLeft:[[608,-8],[-623,513,.096],[-340,-605,.208],[-439,-259,-.297],
    [[469,1424,1452],[497,1418,1492],[524,1434,1541],[576,1430,1597],[613,1490,1627],[697,1531,1635]]],
- kadeRightCuff:[[174,192],[-330,642,-.288],[-905,-179,.129],[-72,-699,-.298],
+ kadeRightCuff:[[259,184],[-369,773,-.232],[-894,-145,.191],[-253,-617,-.335],
    [[612,1011,1082],[642,994,1161],[664,1002,1245],[722,1012,1232]]],
- kadeLeftCuff:[[738,212],[-231,-58,.446],[994,30,.105],[43,-1019,-.022],
+ kadeLeftCuff:[[755,182],[-380,127,.429],[962,50,.169],[0,-1025,.062],
    [[608,1427,1584],[630,1418,1620],[663,1424,1635],[691,1508,1635],[719,1519,1614]]],
- plateRight:[[238,-2],[-807,-97,.111],[232,-598,.262],[-102,-590,-.283],
+ plateRight:[[260,-13],[-775,80,.088],[62,-627,.224],[-203,-495,-.269],
    [[394,1050,1083],[418,1016,1104],[444,1004,1116],[465,995,1081],[492,990,1042]]],
- plateLeft:[[588,4],[-540,677,.085],[-415,-492,.288],[-564,-286,-.293],
+ plateLeft:[[608,-8],[-623,513,.096],[-340,-605,.208],[-439,-259,-.297],
    [[388,1408,1426],[407,1408,1466],[441,1412,1493],[452,1432,1504],[480,1493,1518]]]
 };
 // The forearm rotates into a palm measured in a different frame. Let
@@ -155,6 +155,7 @@ function reachThumb({p,n,q,r}){
 // point, especially the pads touching the strap, oak and opposing palm.
 function refineBoothHand(m,mirror){
  const curl=!!m.poseShape,ids=crewHandFaces;
+ const palmLight=curl?null:mirror?kadeUpperLight:kadeLowerLight;
  const vertices=new Map(),edges=new Map();
  const source=corner=>{
    const flip=mirror&&corner%3!==0;
@@ -162,6 +163,7 @@ function refineBoothHand(m,mirror){
    if(!vertices.has(id)){
      const p=m.p.slice(3*corner,3*corner+3),n=m.n.slice(3*corner,3*corner+3);
      const v={id,p,n,uv:m.uv.slice(2*corner,2*corner+2)};
+     if(palmLight)v.light=palmLight[id]/255;
      if(curl){
        v.q=p.map((x,k)=>x+m.poseShape[6*corner+k]);
        v.r=n.map((x,k)=>x+m.poseShape[6*corner+3+k]);
@@ -191,6 +193,7 @@ function refineBoothHand(m,mirror){
    const v={id:crewHandVertices.length/6+edges.size,p:midpoint(a.p,b.p,a.n,b.n),
      n:V.unit(V.add(a.n,b.n)),uv:[(a.uv[0]+b.uv[0])/2,(a.uv[1]+b.uv[1])/2]};
    if(curl){v.q=midpoint(a.q,b.q,a.r,b.r);v.r=V.unit(V.add(a.r,b.r))}
+   if(palmLight)v.light=(a.light+b.light)/2;
    edges.set(key,v);
    return v;
  };
@@ -199,7 +202,11 @@ function refineBoothHand(m,mirror){
  const emit=(a,b,c)=>{
    for(const v of [a,b,c]){
      out.p.push(...v.p);out.n.push(...v.n);out.uv.push(...v.uv);
-     out.c.push(m.c[0],m.c[1],m.c[2]);out.e.push(-15);out.skinFaces.push(v.id);
+     // On Kade's textured hands the colour channel carries the light
+     // reaching each vertex. Interpolate this over new edges too.
+     if(palmLight)out.c.push(v.light,v.light,v.light);
+     else out.c.push(m.c[0],m.c[1],m.c[2]);
+     out.e.push(-15);out.skinFaces.push(v.id);
      if(curl)out.poseShape.push(...V.sub(v.q,v.p),...V.sub(v.r,v.n));
    }
  };
@@ -226,10 +233,10 @@ const boothSkinPatterns={
     [701,395,558],[727,394,553],[741,400,550],[753,423,549],[766,455,537]]],
  arm:[[-668.235,192.916],[-391.556,506.735,-.451],[-1123.715,-204.103,.151],[29.254,-1057.577,-.245],
    [[643,217,242],[655,204,278],[668,190,334],[688,180,351],[711,170,345],[741,177,342],[749,207,339]]],
- upper:[[570.576,180.961],[-303.906,-65.192,.447],[-327.197,-974.085,-.074],[-939.895,360.179,-.119],
+ upper:[[545.059,177.305],[-174.750,-64.602,.443],[-224.835,-970.499,-.047],[-960.245,238.992,-.070],
    [[600,1363,1383],[610,1343,1396],[631,1310,1390],[647,1286,1377],
     [670,1272,1353],[691,1262,1336],[715,1257,1328],[726,1258,1320]]],
- lower:[[446,239.867],[-252.366,63.36,-.434],[0,-997.487,-.029],[967.254,16.531,-.113],
+ lower:[[496.868,229.981],[-357.863,59.341,-.406],[0,-971.929,-.029],[905.898,23.442,-.161],
    [[682,1377,1419],[688,1368,1469],[698,1360,1472],[715,1356,1489],[724,1360,1493]]]
 };
 function fitBoothSkin(m,name){
@@ -264,7 +271,7 @@ function fitBoothSkin(m,name){
      v+=heel*(clamp(711+.85*(v-722),682,742)-v);
      weight*=1-.25*heel;
    }else if(name==='upper'){
-     u-=19;v-=27;
+     u+=12;v-=14;
      // Avoid sampling the gap next to an adjacent finger as each
      // fingertip curls toward the wood.
      const tip=ease((c-.083)/.032);
@@ -273,7 +280,7 @@ function fitBoothSkin(m,name){
      v-=tip*6;
      weight*=1-.39*tip;
    }else if(name==='lower'){
-     u+=48;v-=17;
+     u+=4;v-=10;
    }else{
      u=273+.90*(u-332);v=697+.87*(v-695);
      // Keep the same stretch of skin on both sides of the bracelet.
@@ -418,13 +425,16 @@ function fitBoothPanel(m,name){
    if(name==='rookRight')u-=25*ease((v-360)/140);
    if(name==='rookRoll')u-=48;
    if(name==='rookCuff'||name==='rookLeft')u-=26*ease((v-360)/140);
+   if(name==='kadeRightCuff')u-=53;
+   if(name==='kadeRight')u-=33;
+   if(name==='kadeLeft')u-=10;
    const plate=name.startsWith('plate');
    if(plate){
      // Bind both shoulder caps in their actual, differently rotated
      // arm frames. Roll the glaze over the edge before fading to lining.
      const left=name==='plateLeft';
-     v=left?405+(v-400)*.76:414+(v-409)*.83;
-     u=left?1457+(u-1446)*.79:1052+(u-1045)*.86;
+     v=left?403+(v-399)*.94:405+(v-398)*.79;
+     u=left?1457+(u-1474)*.77:1052+(u-1065)*.98;
      mask=ease((m.n[i]*eye[0]+m.n[i+1]*eye[1]+m.n[i+2]*eye[2]+.24)/.39);
    }
    mask*=plate?ease((v-lo+24)/30)*ease((hi+24-v)/30):ease((v-lo+21)/46)*ease((hi+21-v)/46);
