@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth speaking close-up
+
+**Current review** · [Hearth 928 on this Mac](http://127.0.0.1:8942/carrier-928/review-hearth.html?start=askkade) includes the 927 fitting below. Choose Compare at 4 s → Rook’s jacket or Rook’s smile. From the game choose Performance → Rook’s “Somebody was holding a dressing”. Play voice uses the recording. Pose and Replay at ¼ speed are silent.
+
+**6926c286** · The M releases at 2.14 s. The 2.16 s frame shows the start of AW, not its maximum. The jaw now follows the rounding lips through closing vowels. The open part at 2.20 s changed from 0.406 to 0.561 of the fitted jaw travel. Checked poses across all ten takes, including motion between 60 Hz samples. Inspected software frames from the review lens at 2.09, 2.20 and 2.30 s. After the 235 checks for the pose below, the speech, review and motion suites passed 28/28 plus the focused tooth visibility test. Verified the new static review over HTTP. Live browser and listening review remain open.
+
+**Next** · Stay on people in this booth. Compare Kade’s crossed wrists and fingertips, her gaze and the dark joins under both jaws in motion. Check Rook’s thumb and elbow against the painting. Keep 927 available as the earlier link. The character work remains on the expansion branch pending Jeremy’s visual review.
+
 ## December 18 · Hearth seated pose and lip motion
 
 **People first** · [Review 927 on this Mac](http://127.0.0.1:8942/carrier-927/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s → Rook’s jacket, collar and smile. Use Wipe detail and Split, then Back to game → Mug and hand → Replay at ¼ speed. Keep the visual work in the Hearth study on expansion/beams-and-discoveries until Jeremy has reviewed it. The game on main has not changed.
