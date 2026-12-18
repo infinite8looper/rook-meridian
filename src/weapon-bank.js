@@ -67,6 +67,15 @@ function triggerNumber(code){
  if(!match||match[1]==='Digit'&&!keys.has('Backquote'))return null;
  return hardpointKey(Number(match[2])||10);
 }
+// Keep range guidance and the dealer's firing trial on the same sockets.
+function armedForwardGuns(bank=p.mounts||[p.gun],standby=p.weaponStandby){
+ const hull=ship(),guns=[];
+ for(const [slot,index] of bank.entries()){
+  const g=U.guns[index];
+  if(g&&!g.turret&&g.tier<=hull.weaponClass&&slot<hull.mounts&&!standby?.[slot])guns.push(g);
+ }
+ return guns;
+}
 function weaponEnabled(key){return !p.weaponStandby?.[key]}
 function toggleWeapon(key){key=String(key);if(mode!=='flight'||!weaponMounts().some(m=>m.key===key))return false;p.weaponStandby=p.weaponStandby||{};p.weaponStandby[key]=weaponEnabled(key);save();updateWeaponHUD();notify((weaponMounts().find(m=>m.key===key)?.label||'Weapon')+' · '+(weaponEnabled(key)?'armed':'standby'));return true}
 function setWeaponBank(enabled){if(mode!=='flight')return;p.weaponStandby={};if(!enabled)for(const mount of weaponMounts())p.weaponStandby[mount.key]=true;save();updateWeaponHUD()}

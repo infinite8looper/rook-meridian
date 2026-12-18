@@ -105,10 +105,20 @@ function buildInnerSphere(s){
  }
  return innerObjective(s);
 }
+function maskedByCityField(e,from=flight.pos){
+ if(e?.innerCrystal==null||!innerSphereActive())return false;
+ const field=world.find(o=>o.spherePart==='cityField');
+ if(!field)return false;
+ const delta=V.sub(e.pos,from),range=V.len(delta);
+ return range>0&&!!sphereContact(field,from,V.mul(delta,1/range),range);
+}
 function innerObjective(s){
  const r=s.innerFlight;
  if(r.opened!=null)return null;
- if(s.phase==='feeds')return nearest(expeditionShips().filter(e=>e.innerCrystal!=null));
+ if(s.phase==='feeds'){
+  const crystals=expeditionShips().filter(e=>e.innerCrystal!=null);
+  return nearest(crystals.filter(e=>!maskedByCityField(e)))||nearest(crystals);
+ }
  return r.bearing?world.find(e=>e.spherePart==='sphereCity'):null;
 }
 function innerSupplyMarked(e){
@@ -194,10 +204,32 @@ const innerCoupling=V.add(innerCity,[0,520,0]);
 function innerOrders(s){
  const r=s.innerFlight;
  if(r.opened!=null)return ['Stand by on the core channel.',s.phase==='watch'?'Regroup with Kade':'Hypergate coupling'];
- if(s.phase==='feeds')return ['Break two city power crystals. N selects the next mark.',innerSupplyLosses(s)+' / 2 disabled'];
+ if(cityHoldingCourse(getE(flight.auto))){
+  if(s.phase==='feeds'||r.first&&r.briefingCancelled)return [r.first?'Break one more power crystal.':'Break any two of the five marked crystals.','Take manual control and change height to dodge fire.'];
+  return ['Circling the perimeter while Ward draws off the patrol.','Take manual control to break away.'];
+ }
+ if(s.phase==='feeds')return [sphereAttackCue(true),innerSupplyLosses(s)+' / 2 disabled'];
  if(r.first&&r.briefingCancelled)return ['Break one more city power crystal.','1 / 2 disabled'];
  if(r.near!=null&&r.bearing)return ['Stay mobile while Ward draws off the patrol.',r.marked?'Watch for Kade’s five marks.':'Change height above the perimeter.'];
  return [r.bearing?'Fly to Ward’s coordinates. N → F2 to approach the city.':'Listen to the flight over the receiving lock.',innerObjective(s)?.name||''];
+}
+const cityPerimeter=9000;
+function cityHoldingCourse(e){
+ return e?.spherePart==='sphereCity'&&flight.auto===e.id&&flight.autoMode==='goto'&&
+  p.mission?.expeditionState?.innerFlight?.near!=null&&dist(flight.pos,innerCity)<cityPerimeter+1000;
+}
+// Fly a rising arc outside the shield until the pilot breaks off. Aim
+// ahead on the circumference, so the director and avoidance test agree.
+function cityHoldingPoint(from){
+ const offset=V.sub(from,innerCity),angle=Math.atan2(offset[2],offset[0])+.11;
+ const radius=7900;
+ const goal=[Math.cos(angle)*radius,1700+700*Math.sin(3*angle),Math.sin(angle)*radius];
+ // A steep approach from either pole must not cut across the dome.
+ const outward=V.unit(offset),lift=Math.max(0,6500-V.dot(goal,outward));
+ return V.add(innerCity,V.add(goal,V.mul(outward,lift)));
+}
+function slowCityApproach(){
+ flight.charge=0;flight.cruise=false;
 }
 function updateInnerSphere(s,dt){
  if(s.phase==='portalFilm'){advanceSphereFilm(s,dt);return}
@@ -210,8 +242,9 @@ function updateInnerSphere(s,dt){
  if(!r.split&&r.heard.includes('innerSplit')){r.split=true;save()}
  const range=dist(flight.pos,innerCity);
  updateCityPatrols(s);
- if(range<9000&&r.near==null){
+ if(range<cityPerimeter&&r.near==null){
   r.near=r.clock;
+  if(cityHoldingCourse(getE(flight.auto)))slowCityApproach();
   if(r.bearing&&r.opened==null)notify('City perimeter · Keep moving and change height.');
   save();
  }

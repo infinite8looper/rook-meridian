@@ -157,7 +157,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   const band=contactDisposition(e);
   const timing=e.wagerSurveyGate!==undefined||e.wagerGate!==undefined||e.trialGate!==undefined;
   const frame=timing&&wagerFrameSignal(e),preview=frame==='next';
-  const masked=primary&&maskedByPlate(e);
+  const masked=primary&&(maskedByPlate(e)||maskedByCityField(e));
   const color=masked?'#ffbd68':preview?'#76dfff':marked?'#e4c98f':band==='Hostile'?'#ec9785':primary?'#e4c98f':band==='Friendly'?'#98c8b2':planet?'#aec4cd':'#a0bdba';
   g.strokeStyle=color;g.globalAlpha=(primary||preview) ? .77 : .56;
   anchors=[];
