@@ -429,6 +429,8 @@ class DeckRaster {
  mesh(obj,camera,sun=null){
   const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
   const crossed=!!mesh.skinFaces&&!mesh.poseShape;
+  const grip=!!(mesh.skinFaces&&mesh.poseShape);
+  const closure=grip?smoothStep(clamp(((obj.jaw||0)-.55)/.45,0,1)):0;
   this.eyes=obj.eyes;this.fittedEyes=!!mesh.speechShape;
   let shape=mesh;
   if(obj.rotation||mesh.poseShape){
@@ -594,6 +596,10 @@ class DeckRaster {
          q[5]+=.32*highlight-.25*groove;
          q[5]=Math.max(.18,q[5]);
        }
+       if(grip){
+         const shade=1+closure*(c[j]-1);
+         q[5]=(.40+.67*q[5])*shade;q[8]*=shade;q[6]*=shade;
+       }
        if(crossed){
          const h=obj.pos[1]+basis[0][1]*x*scale[0]+basis[1][1]*y*scale[1]+basis[2][1]*z*scale[2]-.780;
          const cuff=.64+.36*smoothStep(clamp((z+.004)/.057,0,1));
@@ -605,7 +611,7 @@ class DeckRaster {
      if(mesh.boothArm&&e[k]===-15&&panels){
        const angle=Math.atan2(z+.004,x+.00001);
        const lip=-.071+.007*(Math.sin(2*angle-.7)+.34*Math.sin(5*angle+.5))+.005*Math.cos(angle+.167);
-       const shade=.44+.56*smoothStep(clamp((lip-y+.004)/.039,0,1));
+       const shade=(.44+.56*smoothStep(clamp((lip-y+.004)/.039,0,1)))*(1-.26*smoothStep(clamp((-.218-y)/.014,0,1)));
        q[5]=(.78+.30*q[5])*shade;q[8]*=shade;
      }
      if(e[k]===-14&&panels){
@@ -670,7 +676,7 @@ class DeckRaster {
    }
    const tag=obj.finish&&mesh.wearFaces?.[i/9];
    const tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||crossed);continue}
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||!!mesh.skinFaces);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -681,7 +687,7 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||crossed);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||!!mesh.skinFaces);
   }
  }
  triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null,panels=null,iris=0,fittedLight=false){

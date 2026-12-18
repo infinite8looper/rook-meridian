@@ -337,6 +337,9 @@ class SpaceRenderer{
   uniform vec2 hullFinish;uniform vec3 jawLine[3];uniform vec4 fault,grain,jointRotation,cuffPlane,cuffEdge;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
+   if(aE== -15.&&portraitFit==6.&&fittedSpeech>.5){
+    col.r=mix(1.,aC.r,smoothstep(.55,1.,jawOpen));
+   }
    portraitUV=vec3(0.);
    if(portraitFit>2.5&&aE== -14.){
     // boothJawLight in crew-tailoring.js, evaluated before interpolation.
@@ -1079,12 +1082,13 @@ class SpaceRenderer{
         float lip=-.071+.007*(sin(2.*a-.7)+.34*sin(5.*a+.5))+.005*cos(a+.167);
         float contact=smoothstep(-.004,.035,lip-loc.y);
         shade*=mix(vec3(.48,.39,.32),vec3(1.),contact);
+        shade*=1.-.26*smoothstep(.218,.232,-loc.y);
        }else if(fittedSpeech<.5){
         // Contact light is baked on the pair of crossed hands. Apply
         // it after the skin detail so the print cannot fill the shadow.
         float cuff=.64+.36*smoothstep(-.004,.053,loc.z);
         shade*=col.r*cuff;
-       }
+       }else shade*=col.r;
       }
      }else if(portraitUV.z>2.5&&hasRelief>0.){
       vec3 detail=texture2D(relief,portraitUV.xy).rgb;

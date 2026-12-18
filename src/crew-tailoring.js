@@ -130,7 +130,9 @@ function boothPalmHeel(p,n,closed){
    const taper=ramp((z+.014)/.035);
    const stretch=closed?.88-.67*taper:.76-.22*taper;
    const breadth=closed?.39-.36*taper:.29-.17*taper;
-   return [1+w*breadth-tuck,1+w*stretch-tuck,-w*(closed?.004:.002),w*(closed?.011-.007*taper:.009)];
+   const heel=closed?ramp((z+.031)/.015)*(1-ramp((z+.010)/.048)):0;
+   return [1+w*breadth-tuck+.075*heel,1+w*stretch-tuck,
+     -w*(closed?.004:.002)+.00045*heel,w*(closed?.011-.007*taper:.009)+.0014*heel];
  }
  const [x,y]=p,[a,b,dx,dy]=frame(z);
  const h=.0001,lo=frame(z-h),hi=frame(z+h);
@@ -170,7 +172,7 @@ function reachThumb({p,n,q,r}){
 // point, especially the pads touching the strap, oak and opposing palm.
 function refineBoothHand(m,mirror){
  const curl=!!m.poseShape,ids=crewHandFaces;
- const palmLight=curl?null:mirror?kadeUpperLight:kadeLowerLight;
+ const palmLight=curl?crewGripLight:mirror?kadeUpperLight:kadeLowerLight;
  const vertices=new Map(),edges=new Map();
  const source=corner=>{
    const flip=mirror&&corner%3!==0;
@@ -178,7 +180,7 @@ function refineBoothHand(m,mirror){
    if(!vertices.has(id)){
      const p=m.p.slice(3*corner,3*corner+3),n=m.n.slice(3*corner,3*corner+3);
      const v={id,p,n,uv:m.uv.slice(2*corner,2*corner+2)};
-     if(palmLight)v.light=palmLight[id]/255;
+     v.light=palmLight[id]/255;
      if(curl){
        v.q=p.map((x,k)=>x+m.poseShape[6*corner+k]);
        v.r=n.map((x,k)=>x+m.poseShape[6*corner+3+k]);
@@ -208,7 +210,7 @@ function refineBoothHand(m,mirror){
    const v={id:crewHandVertices.length/6+edges.size,p:midpoint(a.p,b.p,a.n,b.n),
      n:V.unit(V.add(a.n,b.n)),uv:[(a.uv[0]+b.uv[0])/2,(a.uv[1]+b.uv[1])/2]};
    if(curl){v.q=midpoint(a.q,b.q,a.r,b.r);v.r=V.unit(V.add(a.r,b.r))}
-   if(palmLight)v.light=(a.light+b.light)/2;
+   v.light=(a.light+b.light)/2;
    edges.set(key,v);
    return v;
  };
@@ -217,10 +219,9 @@ function refineBoothHand(m,mirror){
  const emit=(a,b,c)=>{
    for(const v of [a,b,c]){
      out.p.push(...v.p);out.n.push(...v.n);out.uv.push(...v.uv);
-     // On Kade's textured hands the colour channel carries the light
-     // reaching each vertex. Interpolate this over new edges too.
-     if(palmLight)out.c.push(v.light,v.light,v.light);
-     else out.c.push(m.c[0],m.c[1],m.c[2]);
+     // Interpolate the posed occlusion over new edges. The cup hand
+     // fades into this lighting only as its fingers come together.
+     out.c.push(v.light,v.light,v.light);
      out.e.push(-15);out.skinFaces.push(v.id);
      if(curl)out.poseShape.push(...V.sub(v.q,v.p),...V.sub(v.r,v.n));
    }
@@ -273,12 +274,12 @@ function fitBoothSkin(m,name){
      // Wrap each outward knuckle around its own strip of skin. On
      // the far side of the handle the fingers fold toward the palm.
      const tip=ease((c-.085)/.025),thumb=ease((-a-.079)/.016);
-     const center=a<-.060?657:a<-.035?690:a<-.011?720:749;
+     const center=a<-.060?658:a<-.035?688:a<-.011?723:750;
      u=470+1.06*(u-478);v=622+1.08*(v-618);
-     const strip=center+5*Math.tanh((v-center)/11)+.10*(u-520);
-     v+=tip*((1-thumb)*strip+thumb*633-v);
+     const strip=center+6*Math.tanh((v-center)/10)+.085*(u-520);
+     v+=tip*((1-thumb)*strip+thumb*(633+5*Math.tanh((v-633)/8))-v);
      weight*=1-.60*ease((-b-.005)/.019);
-     weight*=1-.54*ease((c-.092)/.028);
+     weight*=1-.25*ease((c-.092)/.028);
      // Continue the wrist swatch over the heel of the palm so the
      // joint does not read as two differently coloured skin patches.
      const heel=1-ease((c+.012)/.055);

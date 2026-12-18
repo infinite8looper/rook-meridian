@@ -154,6 +154,61 @@ const triangleChecks=`
    }
 `;
 
+test('Rook clears the steel strap and rests the outside of the fist on the wood',()=>{
+ const {run}=game({startFree:false});
+ // The hand turns around the handle. Use the actual rolled
+ // steel triangles since a vertex can miss a crossing between samples.
+ const [pieces,frames,points,width]=run(`(()=>{
+ ${triangleChecks}
+ const {x,z,angle}=hearthBoothCups[0],c=Math.cos(angle),s=Math.sin(angle);
+ const local=([a,y,b])=>[(a-x)*c+(b-z)*s,y-.78,-(a-x)*s+(b-z)*c];
+ const room=Landmarks.hearthBarRoom(),steel=[];
+ for(let i=0;i<room.p.length;i+=9){
+   if(room.e[i/3]!==-4)continue;
+   const tri=[0,3,6].map(j=>local(V.add(hearthBarOrigin,room.p.slice(i+j,i+j+3))));
+   if(tri.every(([u,v,w])=>u>=.046&&u<=.108&&v>.010&&v<.122&&Math.abs(w)<.01001)&&tri.some(p=>p[0]>.071))
+      steel.push({tri,box:bounds(tri)});
+ }
+ const mesh=Landmarks.boothCupHand(),skin=new DeckJointSkin(mesh);
+ let contact=[],frames=0;
+ for(let frame=132;frame<=168;frame++){
+   const t=frame/60,actor=hearthBarParty('booth',t,'Kade','',0,t).cast[0];
+   renderer.mesh=(key,build,pos,scale,basis,material)=>{
+    if(key!=='booth cup grip')return;
+    const p=skin.pose([0,0,0,1],material.poseWeight).p;
+    const points=new Map();
+    const vertex=i=>{
+      const id=mesh.skinFaces[i];
+      if(!points.has(id))points.set(id,local(mountToWorld(p.slice(3*i,3*i+3),pos,basis,scale)));
+      return points.get(id);
+    };
+    frames++;
+    for(let i=0;i<mesh.skinFaces.length;i+=3){
+      const pts=[vertex(i),vertex(i+1),vertex(i+2)];
+      if(pts.every(p=>p[0]>.108)||pts.every(p=>p[2]>.010)||pts.every(p=>p[2]<-.010))continue;
+      const box=bounds(pts);
+      for(const part of steel){
+        if([0,2,4].some(k=>part.box[k]>box[k+1]||part.box[k+1]<box[k]))continue;
+        if(intersects(pts,part.tri)||intersects(part.tri,pts)){
+          throw Error('Rook clips the handle at frame '+frame+', triangle '+i/3);
+        }
+      }
+    }
+    if(frame===168){
+      // At rest the outside of the fist bears on the oak. Check
+      // a strip of skin, not a single point on a projecting knuckle.
+      contact=[...points.values()].filter(([u,v,w])=>u>.090&&u<.145&&v>=0&&v<.001&&w>.010).map(q=>q[0]);
+    }
+   };
+   arrivalActor(actor,t);
+ }
+ return [steel.length,frames,contact.length,Math.max(...contact)-Math.min(...contact)];
+})()`);
+ assert.equal(pieces,432);
+ assert.equal(frames,37);
+ assert.ok(points>=10&&width>.018,JSON.stringify({points,width}));
+});
+
 test('Rook’s upper and lower teeth clear the posed mouth during smiles and speech',()=>{
  const {run}=game({startFree:false});
  const poses=run(`(()=>{
@@ -459,8 +514,8 @@ test('the crossed hands keep the baked contact pose and rounded finger pads',()=
      const y=lane.filter(p=>p[2]>=end-7).map(p=>p[1]);
      return Math.max(...y)-Math.min(...y);
    });
-   const coverage=[kadeUpperLight,kadeLowerLight].map((light,i)=>
-     light.length*6===(i?kadeLowerHand:kadeUpperHand).length&&
+   const coverage=[[kadeUpperLight,kadeUpperHand],[kadeLowerLight,kadeLowerHand],[crewGripLight,crewCupHand]].map(([light,mesh])=>
+     light.length*6===mesh.length&&
      light.every(x=>x>0&&x<=255)&&Math.min(...light)<175&&Math.max(...light)===255);
    let error=0,count=0,alignment=1,hover=0;
    for(let j=0;j<=240;j++){
