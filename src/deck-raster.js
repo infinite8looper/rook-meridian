@@ -202,8 +202,8 @@ function caseEnamel(){
 function boothEyePixel(pixels,at,role,x,y,eyes,studio=false){
  const pilot=role===1;
  const marr=role===3;
- const orbit=y-(pilot?boothEyeHeight.rook:marr?boothEyeHeight.bartender:boothEyeHeight.kade);
- const dx=x-Math.sign(x)*(studio?.048:pilot?.042:marr?.039:.040);
+ const orbit=y-(studio?.[1]??(pilot?boothEyeHeight.rook:marr?boothEyeHeight.bartender:boothEyeHeight.kade));
+ const dx=x-Math.sign(x)*(studio?.[0]??(studio?.048:pilot?.042:marr?.039:.040));
  // Rotate the centre of the limbus about the globe. Both eyes follow
  // the measured gaze, including Kade looking down towards the band.
  const pitch=eyes?.[1]||0,drop=pilot?0:Math.max(0,-pitch);
@@ -541,7 +541,7 @@ class DeckRaster {
   // The cloth carries its cutting pattern in the bind pose. Supply
   // three extra interpolants only on these meshes, including at clips.
   const swatch=camera.studio&&mesh.swatch;
-  this.studioEyes=swatch==='face';
+  this.studioEyes=swatch==='face'&&(mesh.studioEye||true);
   const panels=swatch?this.texture('rook-fit-'+swatch):(mesh.panelUV||mesh.boothPortrait)&&camera.boothLight>0?this.texture(Art.image('art/hearth-bar.webp')):null;
   const fit=panels&&(mesh.panelUV||canvasBoothPortrait(mesh));
   // Fade the painted highlights as the head turns away from the

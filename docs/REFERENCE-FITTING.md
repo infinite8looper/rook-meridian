@@ -93,3 +93,34 @@ node scripts/play/serve-hearth-notes.mjs "$run/site" 8950
 ```
 
 Use the model page for pins and Compare with artwork for the split, overlay and difference views. The inspector lists the source sheet’s nominal angles. Camera estimates in the capture can differ where the generator did not follow the requested turn precisely. Changing a capture, including a lighting-only change, creates a new note set.
+
+## Rook · Second neutral fitting
+
+[Face](http://127.0.0.1:8952/#rook/face-1/sheet) · [Body](http://127.0.0.1:8952/#rook/body-1/sheet) · [Silhouette](http://127.0.0.1:8952/inspect.html?mode=shape#face-1) · [Native comparison](http://127.0.0.1:8952/inspect.html#face-1) · [Per-view counts and identifiers](art-reference/hearth/rook-01/shape.json)
+
+Jeremy asked for a minimum 99.5% match and prioritizes shape. For each angle, count native pixels with all four channels identical. Separately measure silhouette intersection divided by union. Both must reach 99.5% on that angle. The 100% comparison CLI retains its stricter exit code. No pose, movement or production rollout is approved by either measurement.
+
+The art has an opaque, slightly mottled gray background. The silhouette is an estimate. See [the mask rules](../scripts/play/studio-silhouette.mjs) for the color thresholds, one- and two-pixel gaps and short runs. Inspect fine hair, shirt openings, overlapping fingers and shoe shadows independently. The inspector shows missing areas in amber, excess in blue and overlap in gray. The exact RGBA count includes everything, including the background, with no tolerance. An outline alone cannot detect misplaced features inside it.
+
+All 14 views use one [fitted mesh](../scripts/play/rook-neutral-shape.mjs). The orbital spacing, jaw, lips, throat and hair volume changed together with the sleeve, palm, stance, ankle and boot profiles. The folded shirt uses its existing fabric. The fitting operates on standing geometry after UV binding, before camera projection. It still needs transfer back into local rig coordinates and a production atlas. The changed head cameras use 35° and −35° obliques and adjusted horizontal centers. The whole-body cameras account for the new ground datum and the original studio framing. The source PNGs did not change.
+
+| Comparison | Pooled silhouette overlap |
+| --- | ---: |
+| Earlier review at 8950, same 14 fitting cells | 82.89% |
+| Earlier geometry with new cameras and matching origin | 84.02% |
+| Second fit with new cameras | 90.04% |
+
+The total combines foreground counts across views. The poorest revised view is rear-1 at 85.57%, the best face-3 at 94.57%. Only 14,437 of 4,717,920 pixels match exactly. None of the views meets the target. Check the rear shoulder and sleeve widths, wrist transitions, hands against thighs, lower trouser folds and footwear next. The front eyes are about 88 pixels apart, but their shape and lid exposure, hair edges, shirt front and the transition under the chin still differ. Retain all of these as fitting views. The older independent angles belong to an earlier version.
+
+To reproduce the two controlled runs with the same cameras, use separate empty directories. Choose a free port. To reopen the existing study on this Mac, serve the private folder ending in `Reviews/rook-935ea853a5` on 8952.
+
+```sh
+run=$(mktemp -d)
+mkdir "$run/fit" "$run/aligned"
+art=docs/art-reference/hearth/rook-01
+node scripts/play/hearth-neutral-study.mjs "$run/aligned" "$art" --registration-control
+node scripts/play/hearth-neutral-study.mjs "$run/fit" "$art"
+node scripts/play/compare-reference.mjs "$art" "$run/aligned" > "$run/control.json" || test "$?" = 1
+node scripts/play/review-reference.mjs "$run/fit" "$run/site" "$art"
+node scripts/play/serve-hearth-notes.mjs "$run/site" 8952
+```

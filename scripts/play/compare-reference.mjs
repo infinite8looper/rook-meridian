@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Compare native pixels only. Registration is the job of the render camera.
 import {execFileSync} from 'node:child_process';
+import {silhouetteReport,meetsReviewTarget} from './studio-silhouette.mjs';
 import {inspector} from './reference-inspector.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -55,8 +56,16 @@ export function compareSet(directory,renders,html,embedded=html?{}:null){
      const {width,height,hash}=pngInfo(bytes);
      if(width!==cell[2]||height!==cell[3])throw Error(filename+' must measure '+cell[2]+' × '+cell[3]);
      embed(hash,width,bytes);
-     results.push({filename,view:image.views?.[index],cell,reference:image.hash,render:hash,
-       ...pixelReport(sheet,image.width,cell,decode(join(renders,filename),width,height))});
+     const frame=decode(join(renders,filename),width,height);
+     const row={filename,view:image.views?.[index],cell,reference:image.hash,render:hash,
+       ...pixelReport(sheet,image.width,cell,frame)};
+     if(role==='rook'){
+       const spans=embedded?[]:null;
+       row.silhouette=silhouetteReport(sheet,image.width,cell,frame,spans);
+       if(spans)embedded[hash].spans=spans;
+     }
+     row.meetsTarget=meetsReviewTarget(row);
+     results.push(row);
    }
  }
  const report={role,exact:results.every(r=>r.differentPixels===0),results};

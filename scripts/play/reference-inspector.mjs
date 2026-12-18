@@ -23,6 +23,9 @@ img{position:absolute;display:block;max-width:none;pointer-events:none}
 #stage[data-mode=blend] #render{opacity:var(--mix)}
 #stage[data-mode=diff] #render{mix-blend-mode:difference}
 #stage[data-mode=art] #render,#stage[data-mode=model] #art{visibility:hidden}
+#stage[data-mode=shape] img{visibility:hidden}
+#shape{display:none;width:100%;height:100%;image-rendering:pixelated}
+#stage[data-mode=shape] #shape{display:block}
 </style>
 <main><small>Rook Meridian / Art review</small><h1 id="title"></h1>
 <fieldset>
@@ -36,8 +39,8 @@ img{position:absolute;display:block;max-width:none;pointer-events:none}
 <input id="slider" aria-label="Split position or render opacity" type="range" value="50">
 <select id="zoom" aria-label="Scale"><option value="1">1× native</option><option value="2">2×</option><option value="0">Fit</option></select>
 </fieldset>
-<p id="stats"></p>
-<div id="scroll"><div id="stage"><img id="art" alt="Reference"><img id="render" alt="Game render"></div></div>
+<p id="stats"></p><p hidden id="legend">Estimated silhouette · <b style="color:#ffb95c">Amber</b> is missing from the model · <b style="color:#5ce1ff">Blue</b> extends past the reference · Gray overlaps</p>
+<div id="scroll"><div id="stage"><canvas id="shape" aria-label="Shape differences"></canvas><img id="art" alt="Reference"><img id="render" alt="Game render"></div></div>
 <p>Difference uses browser compositing. The counts above include alpha and every native pixel.</p>
 </main>
 <script>
@@ -45,6 +48,27 @@ const {subject,images,report}=${data};
 const el=id=>document.getElementById(id),stage=el('stage');
 el('title').textContent=subject;
 report.results.forEach((row,i)=>el('view').add(new Option(row.filename+' · '+(row.view??i+1),i)));
+if(report.results.every(r=>images[r.render].spans)){
+ el('mode').add(new Option('Silhouette','shape'));
+ if(new URLSearchParams(location.search).get('mode')==='shape')el('mode').value='shape';
+}
+function drawShape(row){
+ const spans=images[row.render].spans;
+ if(!spans)return;
+ const canvas=el('shape'),ctx=canvas.getContext('2d');
+ canvas.width=row.cell[2];canvas.height=row.cell[3];
+ const flags=new Uint8Array(canvas.width);
+ const colors=['#11181d','#ffb95c','#5ce1ff','#69767e'];
+ spans.forEach(([a,b],y)=>{
+   flags.fill(0);
+   for(let i=0;i<a.length;i+=2)flags.fill(1,a[i],a[i+1]);
+   for(let i=0;i<b.length;i+=2)for(let x=b[i];x<b[i+1];x++)flags[x]+=2;
+   let start=0;
+   for(let x=1;x<=flags.length;x++)if(flags[x]!==flags[start]){
+    ctx.fillStyle=colors[flags[start]];ctx.fillRect(start,y,x-start,1);start=x;
+   }
+ });
+}
 function adjust(){
  const row=report.results[el('view').selectedIndex],mode=el('mode').value;
  const [x,y,w,h]=row.cell;
@@ -53,6 +77,7 @@ function adjust(){
  const art=el('art');
  art.style.width=images[row.reference].width*k+'px';art.style.left=-x*k+'px';art.style.top=-y*k+'px';
  stage.dataset.mode=mode;
+ el('legend').hidden=mode!=='shape';
  el('slider').disabled=!['split','blend'].includes(mode);
  stage.style.setProperty('--split',el('slider').value+'%');
  stage.style.setProperty('--mix',el('slider').value/100);
@@ -60,7 +85,11 @@ function adjust(){
 function select(){
  const row=report.results[el('view').selectedIndex];
  el('art').src=images[row.reference].url;el('render').src=images[row.render].url;
- el('stats').textContent=row.differentPixels+' of '+row.pixels+' pixels differ · mean RGB error '+row.meanAbsoluteRGB.toFixed(3)+' · largest channel error '+row.maxDelta+(row.worstPixel?' at ('+row.worstPixel.join(', ')+')':'');
+ drawShape(row);
+ const pct=v=>(100*v).toFixed(3)+'%';
+ const outline=row.silhouette?' · Estimated silhouette '+pct(row.silhouette.iou):'';
+ el('stats').textContent='Exact RGBA '+pct(1-row.differentPixels/row.pixels)+outline+
+  (row.meetsTarget?' · 99.5% target met':' · Below 99.5% target')+' · '+row.differentPixels+' of '+row.pixels+' pixels differ · mean RGB error '+row.meanAbsoluteRGB.toFixed(3)+' · largest channel error '+row.maxDelta+(row.worstPixel?' at ('+row.worstPixel.join(', ')+')':'');
  el('scroll').scrollTo(0,0);adjust();
 }
 el('view').onchange=select;

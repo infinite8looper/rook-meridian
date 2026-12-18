@@ -8,10 +8,12 @@ import {join} from 'node:path';
 import {game} from './seed-chapter.mjs';
 import {writeFittingPage} from './hearth-neutral-page.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
+import {fitNeutralRook} from './rook-neutral-shape.mjs';
 import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
-const [site,art]=process.argv.slice(2);
+const [site,art,variant]=process.argv.slice(2);
+if(variant&&(!art||variant!=='--registration-control'))throw Error('Use --registration-control only with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
 if(art&&(!cameras||readdirSync(site).length))throw Error('Provide calibrated cameras and an empty capture directory');
@@ -42,6 +44,7 @@ const capture=run(`role=>{
 function fingerprint(draws){
  const hash=createHash('sha256');
  for(const {obj:{m},...transform} of draws){
+   if(m.studioEye)hash.update(JSON.stringify(m.studioEye));
    hash.update(JSON.stringify(transform));
    for(const field of ['p','n','c','e','uv','panelUV']){
      if(m[field])hash.update(field).update(Buffer.from(Float32Array.from(m[field]).buffer));
@@ -119,7 +122,14 @@ function captureReference(draws,role,id){
 const ids={},frames={};
 for(const role of roles){
  const draws=capture(role);
- if(role==='rook')rookMaterials(draws);
+ if(role==='rook'){
+   rookMaterials(draws);
+   // Repeat the earlier geometry with the revised cameras. Match only
+   // the new origin so the 19 mm change of floor datum cancels out.
+   if(variant==='--registration-control'){
+     for(const d of draws)d.pos=[d.pos[0],d.pos[1]-.019,d.pos[2]];
+   }else fitNeutralRook(draws);
+ }
  ids[role]=fingerprint(draws);
  if(art)captureReference(draws,role,ids[role]);
  else for(const [angle,degrees] of Object.entries(angles)){
