@@ -327,7 +327,7 @@ class SpaceRenderer{
   }`;
   const hazeColour=index=>'vec3('+orbitalHazeColours[index].map(channel=>channel.toFixed(2)).join(',')+')';
   this.geo=program(commonGL+`
-  attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; varying vec3 portraitUV; uniform float portraitFit; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
+  attribute vec3 aP,aN,aC,aSpeech,aSpeechN,aPanel; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; varying vec3 portraitUV; uniform float portraitFit; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation,cuffPlane,cuffEdge;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
@@ -340,12 +340,7 @@ class SpaceRenderer{
    }else if(portraitFit>2.5){
     // Small swatches from the actual leather, patrol canvas and ceramic.
     // Each wraps the local sleeve at a constant physical weave density.
-    bool plate=portraitFit>4.5,leather=portraitFit<3.5;
-    vec2 center=plate?vec2(1060.,442.):leather?vec2(757.,583.):vec2(1100.,649.);
-    vec2 span=plate?vec2(25.,22.):leather?vec2(47.,50.):vec2(40.,30.);
-    vec2 weave=vec2(aP.x-aP.z*.74,aP.y+.31*aP.z);
-    vec2 px=center+span*sin(weave*(plate?39.:23.)+vec2(1.,.7));
-    portraitUV=vec3(px/vec2(1672.,941.),aUV.x>=0.?portraitFit:0.);
+    portraitUV=vec3(aPanel.xy,portraitFit+.375*aPanel.z);
    }else if(portraitFit>.5&&aUV.x>=0.){
     // Bind detail once in the local, unspeaking face at the four-second
     // seat pose. Neither the moving camera nor the deformed jaw drives UVs.
@@ -940,7 +935,8 @@ class SpaceRenderer{
       float shine=pow(max(0.,dot(nn,normalize(view+normalLight))),16.);
       float rimLight=pow(max(0.,1.-abs(dot(nn,view))),2.)*max(0.,nn.z);
       bool plate=portraitUV.z>4.5,leather=portraitUV.z<3.5;
-      vec3 cloth=mix(shade,detail*falloff*(plate?1.16:1.38),plate?.40:.57);
+      float coverage=clamp(fract(portraitUV.z)/.375,0.,1.);
+      vec3 cloth=mix(shade,detail*(.75+.54*falloff),coverage*(plate?.83:.79));
       cloth+=vec3(.88,.45,.17)*rimLight*(.14+.62*nick);
       cloth+=vec3(.26,.23,.24)*shine*(.12+.68*nick);
       if(leather)cloth+=vec3(.28,.14,.071)*smoothstep(.72,.94,nick)*falloff;
@@ -971,6 +967,13 @@ class SpaceRenderer{
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=paint*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
     if(mode==5&&cityTime>=0.){
+     if(loc.x>69.5&&loc.x<72.85&&loc.z>=19.49&&loc.z<46.){
+      float sheen=pow(max(0.,dot(nn,normalize(view+vec3(-.3,.84,.41)))),11.);
+      float pulse=em>1.45?.22+1.46*pow(.5+.5*cos(cityTime*3.1+.62),8.):1.;
+      vec3 quay=paint*vec3(.31,.45,.63)*(.73+.46*nn.y)+col*em*pulse;
+      quay+=vec3(.041,.092,.161)*(.59+.4*grain.g+1.55*sheen);
+      result=mix(result,quay,boothLight);
+     }
      // Wet steel across the lane picks up blue haze. Rectangular lights
      // under the canopy spill onto the closed shutter, fading to the sill.
      if(loc.x>68.9&&loc.x<80.&&loc.z>3.9&&loc.z<19.65&&loc.y>.0){
@@ -1172,6 +1175,14 @@ class SpaceRenderer{
      float direct=max(0.,dot(nn,normalize(delta)));
      float shine=pow(max(0.,dot(nn,normalize(view+normalize(delta)))),38.);
      linear+=vec3(1.,.46,.14)*intensity*(albedo*(.11+direct)+gloss*shine);
+    }
+    // The smaller, guarded lamp sits higher than the reading lamp.
+    if(loc.x>3.55&&abs(loc.z-5.056)<.58){
+     vec3 d=vec3(4.228,-.698,5.056)-loc;
+     vec3 ray=normalize(d);
+     float spec=pow(max(0.,dot(nn,normalize(view+ray))),38.);
+     float energy=.062*(1.-smoothstep(.34,.58,length(d)))/(.008+dot(d,d));
+     linear+=vec3(1.,.46,.126)*energy*(albedo*(.14+max(0.,dot(nn,ray)))+gloss*spec);
     }
     // The window rack's tube has a narrow pool under its wood hood.
     if(loc.x>3.76&&loc.z>4.95&&loc.y<-.58){
@@ -1420,7 +1431,8 @@ class SpaceRenderer{
      // Diffusing glass wraps a hot core. The rim has a longer path
      // through amber glass. The flutes keep their own moving highlights.
      bool wall=em== -7.;
-     float height=abs(loc.y+(em== -10.?.858:wall?.58:loc.z>2.?1.043:1.348))/(em== -10.?.093:wall?.108:.057);
+     bool guard=em== -10.&&loc.z<5.5;
+     float height=abs(loc.y+(guard?.698:em== -10.?.858:wall?.58:loc.z>2.?1.043:1.348))/(guard?.055:em== -10.?.093:wall?.108:.057);
      float face=clamp(dot(nn,view),0.,1.);
      float heat=(1.-smoothstep(.10,1.02,height))*smoothstep(.18,.99,face);
      vec3 mantle=mix(vec3(.67,.118,.016),vec3(2.3,1.36,.82),heat);
@@ -1480,7 +1492,10 @@ class SpaceRenderer{
      vec2 lamp=vec2(5.97,-.85)-p+view.zy*(.428/max(.1,facing));
      float flare=1./(1.+102.*dot(lamp,lamp));
      float cage=1.-smoothstep(.043,.078,length(lamp*vec2(1.,.76)));
-     result=vec3(.012,.047,.092)+vec3(.15,.22,.28)*haze;
+     vec2 guard=vec2(5.056,-.698)-p+view.zy*(.492/max(.1,facing));
+     float scattered=1./(1.+186.*dot(guard,guard));
+     result=vec3(.022,.093,.186)+vec3(.15,.22,.28)*haze;
+     result+=vec3(1.,.54,.21)*.58*scattered;
      result+=closePane*vec3(.26,.44,.62)*(.66*trail+.09*smoothstep(.61,.85,wet));
      result+=vec3(1.,.49,.16)*(.47*flare+.46*cage);
     }else result=col*.57+.71*texture2D(envTex,skyUV).rgb;
@@ -2215,7 +2230,7 @@ class SpaceRenderer{
   return bindings.get(name);
  }
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
- use(p){let gl=this.gl;for(let i=0;i<7;i++)gl.disableVertexAttribArray(i);this.speechInputs=false;gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
+ use(p){let gl=this.gl;for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);this.speechInputs=this.panelActive=false;gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){
   const c=this.canvas,dpr=devicePixelRatio||1;
   this.nativePixels=q==='native';
@@ -2537,7 +2552,7 @@ class SpaceRenderer{
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
     const shape=m.poseShape||m.speechShape;
-    const fields=shape?18:m.uv?12:10,data=new Float32Array(obj.count*fields);
+    const fields=shape?18:m.panelUV?15:m.uv?12:10,data=new Float32Array(obj.count*fields);
     for(let i=0;i<obj.count;i++){
      // A single large hull has hundreds of thousands of vertices. Copy
      // directly into its GPU buffer without three temporary arrays per vertex.
@@ -2547,6 +2562,7 @@ class SpaceRenderer{
      data[at+6]=m.c[j];data[at+7]=m.c[j+1];data[at+8]=m.c[j+2];
      const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
      if(shape&&6*i<shape.length)for(let k=0;k<6;k++)data[at+12+k]=shape[i*6+k];
+     if(m.panelUV)for(let k=0;k<3;k++)data[at+12+k]=m.panelUV[j+k];
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }
     obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
@@ -2643,6 +2659,9 @@ class SpaceRenderer{
   }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
   gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);
   this.attr(p,'aP',3,obj.stride,0);this.attr(p,'aN',3,obj.stride,12);this.attr(p,'aC',3,obj.stride,24);this.attr(p,'aE',1,obj.stride,36);
+  if(obj.m.panelUV)this.attr(p,'aPanel',3,obj.stride,48);
+  else if(this.panelActive)gl.disableVertexAttribArray(this.loc(p,'aPanel',true));
+  this.panelActive=!!obj.m.panelUV;
   const fitted=!!(obj.m.speechShape||obj.m.poseShape);
   if(fitted||this.speechInputs){
    if(performance){

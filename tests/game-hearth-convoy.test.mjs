@@ -865,7 +865,7 @@ test('the bartender and seated patrons rest their open hands on the cloth and ta
     arrivalActor(actor,time);
     for(const side of [-1,1]){
      const gripping=side===1&&actor.cup;
-     const palm=parts[gripping?'booth cup grip':(actor.role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side];
+     const palm=parts[gripping?'booth cup grip':(actor.crossed?'resting hand crossed ':actor.role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side];
      const arm=parts['arrival forearm '+actor.role+side+(actor.barCollar&&side===1?' rolled':actor.boothPortrait?' booth':'')];
      if(actor.tableEdge)alignment=Math.min(alignment,-V.dot(arm.basis[1],palm.basis[2]));
      seam=Math.max(seam,dist(palm.pos,mountToWorld([0,-.241,0],arm.pos,arm.basis,arm.scale)));

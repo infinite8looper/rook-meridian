@@ -31,6 +31,7 @@ const hearthRackTop=1.085;
 // The slot beside the riser is empty. The feet sit across the brass
 // rails and the bowls clear the seals of the tallest bottles below.
 const hearthStemware=[20.683,20.777,20.963,21.058,21.154];
+const hearthService={press:20.067,tab:20.493};
 const hearthWindowLight={x:-13.057,y:hearthRackTop,z:20.245,glassZ:20.359};
 
 // Build the shelf and its contact map from the same placements.
@@ -399,6 +400,124 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  }
  // The far light belongs on the narrow return behind the bench. Two
  // saddles clamp it to the back rail, clear of the ward sightline.
+ // The serving alcove is bolted to the two dry-side sill cleats.
+ // Both arches stand clear of the glazing and the diagonal pressure ribs.
+ function servingArch(){
+   const x=-12.694,mid=19.79,r=.756,spring=1.265;
+   const pin=(y,z,radius)=>{
+     rod([x-.053,y,z],[x-.062,y,z],radius*1.38,'#252729',12);
+     rod([x-.062,y,z],[x-.069,y,z],radius,'#a9a69a',6);
+   };
+   for(const side of [-1,1]){
+     const z=mid+r*side;
+     board([x,1.043,z],[.106,.444,.103],3);
+     box(m,[x,.855,z],[.157,.068,.148],iron);
+     box(m,[x+.125,.864,z],[.196,.039,.087],iron);
+     for(const h of [.91,1.218]){
+       box(m,[x,h,z],[.117,.034,.119],'#4a443c');
+       pin(h,z,.010);
+     }
+     for(const dz of [-.046,.046])rod([x-.054,.882,z+dz],[x-.054,spring,z+dz],.008,brass,12);
+   }
+   const arch=(t,y,dx=0)=>[x+dx,spring+(.574+y)*Math.sin(t),mid+(r+y)*Math.cos(t)];
+   for(let j=0;j<40;j++){
+     const a=j*Math.PI/40,b=(j+1)*Math.PI/40;
+     const end=t=>[arch(t,-.049,-.053),arch(t,.049,-.053),arch(t,.049,.053),arch(t,-.049,.053)];
+     const front=end(a),back=end(b);
+     join(m,front,back,'#454844');
+     for(const y of [-.046,.046])rod(arch(a,y,-.054),arch(b,y,-.054),.008,y<0?brass:iron,8);
+     if(j%3===1){
+       const [,h,z]=arch((a+b)*.5,0);
+       pin(h,z,.008);
+     }
+     if(j===0)cap(m,front,iron,arch(b,0));
+     if(j===39)cap(m,back,iron,arch(a,0));
+   }
+   // Gimballed oil lamp, milk glass under a copper canopy. The outer
+   // guard runs from the spun rim down to the cup at the lower pivot.
+   const z=mid+r;
+   box(m,[x-.04,1.506,z],[.137,.244,.101],iron);
+   // Bridge the widening gap from the straight plate to the curved rib.
+   for(const h of [1.424,1.589]){
+     const theta=Math.asin((h-spring)/.574);
+     const foot=arch(theta,0,-.053);
+     box(m,[x-.066,h,(z+foot[2])*.5],[.032,.038,z-foot[2]+.039],iron);
+     pin(h,foot[2],.011);
+     rod([x-.084,h,z],[x-.178,h,z],.011,brass);
+     rod([x-.108,h,z],[x-.127,h,z],.019,iron,16);
+   }
+   const at=x-.178;
+   profile(at,z,[[1.397,.012],[1.413,.021],[1.429,.023],[1.441,.041],[1.45,.04],
+     [1.455,.031],[1.548,.031],[1.551,.056],[1.56,.056],[1.582,.023],[1.605,.016]],iron,32);
+   profile(at,z,[[1.448,.034],[1.46,.043],[1.479,.047],[1.532,.045],[1.551,.036]],'#ffcf85',36,-10);
+   for(let i=0;i<10;i++){
+     const angle=i*Math.PI/5,point=(h,r)=>[at+r*Math.sin(angle),h,z+r*Math.cos(angle)];
+     rod(point(1.433,.021),point(1.46,.053),.0026,brass,8);
+     rod(point(1.46,.053),point(1.554,.053),.0026,iron,8);
+   }
+   for(const y of [1.463,1.501,1.539]){
+     const rail=i=>[at+.053*Math.sin(i*Math.PI/15),y,z+.053*Math.cos(i*Math.PI/15)];
+     for(let i=0;i<30;i++)rod(rail(i),rail(i+1),.0021,brass,6);
+   }
+ }
+ // The night porter leaves a press and the tab book on the return.
+ // The second cup is already cleared. Keep the spout clear of the
+ // lamp and a clean strip in front of both actors.
+ function nightService(){
+   const {x,y}=hearthWindowLight,{press:z,tab}=hearthService;
+   const lathe=(rows,tone)=>profile(x,z,rows.map(([h,r])=>[y+h,r]),tone,36);
+   lathe([[0,.046],[.003,.052],[.008,.054],[.012,.053],[.016,.05],
+     [.024,.049],[.086,.047],[.131,.043],[.147,.038],[.153,.036],
+     [.16,.037],[.164,.041],[.17,.041]],'#89928a');
+   for(const [h,r] of [[.012,.054],[.048,.049],[.126,.044],[.166,.043]]){
+     lathe([[h-.003,r-.002],[h-.002,r],[h+.002,r],[h+.003,r-.002]],brass);
+   }
+   lathe([[.17,.041],[.175,.0415],[.18,.034],[.184,.024],[.186,.009]],iron);
+   lathe([[.185,.007],[.202,.005],[.204,.014],[.21,.016],[.215,.013]],brass);
+   const point=(v,d)=>[x-.28*d,y+v,z-.96*d];
+   const handle=[[.135,.038],[.14,.064],[.138,.081],[.129,.087],[.115,.089],
+     [.087,.085],[.063,.078],[.052,.068],[.048,.047]];
+   for(let j=1;j<handle.length;j++)
+     rod(point(...handle[j-1]),point(...handle[j]),j>2&&j<7?.008:.005,j>2&&j<7?'#4a3020':brass,10);
+   for(const [v,d] of [handle[0],handle.at(-1)])
+     rod(point(v,d),point(v,d+.011),.011,iron,16);
+   // Taper the spout through the bend and turn a dark opening back
+   // into its flared end so the standing view can see the hollow lip.
+   const spout=[[.059,-.038,.021],[.068,-.051,.019],[.091,-.065,.015],
+     [.127,-.073,.012],[.148,-.081,.011],[.159,-.093,.014]];
+   for(let j=1;j<spout.length;j++){
+     const a=spout[j-1],b=spout[j];
+     tube(m,point(...a),point(...b),a[2],b[2],brass,18,-4);
+   }
+   rod(point(.159,-.093),point(.1597,-.0938),.011,'#1c1612',18);
+   // Bound tab book. Offset the paper signatures and leave two
+   // narrow checks protruding through the fore edge.
+   for(const h of [.003,.027])board([x,y+h,tab],[.153,.006,.139],1);
+   for(let j=0;j<6;j++){
+     const d=.001*Math.sin(j*4);
+     box(m,[x+d,y+.0075+.003*j,tab],[.145,.003,.13+d],j%3?'#bba47c':'#92816b');
+   }
+   rod([x+.069,y+.015,tab-.069],[x+.069,y+.015,tab+.069],.015,'#4c3020',16);
+   for(const d of [-.046,.042]){
+     const at=tab+d;
+     box(m,[x-.047,y+.015+d*.06,at],[.097,.001,.032],'#d7bc90');
+     for(let i=0;i<4;i++)box(m,[x-.091+i*.003,y+.0156+d*.06,at],[.001,.0003,i===2?.011:.021],'#592a20');
+   }
+   for(const d of [-.058,.058]){
+     const at=tab+d;
+     box(m,[x-.068,y+.0305,at],[.019,.002,.021],brass);
+     rod([x-.067,y+.031,at],[x-.067,y+.033,at],.003,iron,8);
+   }
+   // Pencil retained under the elastic, parallel to the spine.
+   rod([x+.016,y+.034,tab-.073],[x+.016,y+.034,tab+.055],.004,'#bf7e36',6);
+   tube(m,[x+.016,y+.034,tab+.055],[x+.016,y+.034,tab+.067],.004,.0007,'#e6c998',6);
+   for(const sign of [-1,1]){
+     const at=tab+sign*.036;
+     for(const offset of [-.009,.009])
+       box(m,[x+.016+offset,y+.034,at],[.002,.009,.012],iron);
+     box(m,[x+.016,y+.039,at],[.020,.002,.012],iron);
+   }
+ }
  function windowReturn(){
    const {x,y,z,glassZ}=hearthWindowLight;
    board([x,y-.018,20.25],[.195,.036,.668]);
@@ -848,7 +967,9 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
        m.p[i]=x-v;m.p[i+2]=z+u;m.n[i]=-m.n[i+2];m.n[i+2]=n;
      }
      nightRack();
+     servingArch();
      windowReturn();
+     nightService();
      for(const cup of hearthBoothCups)mug(cup.x,.780,cup.z,cup.tone,cup.angle,true);
    }else{
      tableLamp(x+.48,z,.780);mug(x-.25,.780,z+.23,'#7c8176',1.78);mug(x-.48,.780,z-.23,'#9e9381',1.96);
@@ -892,6 +1013,8 @@ function hearthBarFurnitureLight(room){
    const light=hearthWindowLight;
    stain(light.x,light.z,.082,.081,.89);
    stain(light.x,light.glassZ,.054,.057,.84);
+   stain(light.x,hearthService.press,.069,.073,.91);
+   stain(light.x,hearthService.tab,.107,.094,.94);
    for(const [z,,r] of hearthNightStock)stain(light.x,z,r*1.44,r*1.44,.82);
    for(const {x,z} of hearthBoothCups){
      const side=Math.sign(z-light.z);
@@ -1042,8 +1165,8 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const cast=[
    {role:'rook',barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
     seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit)-.501*slide:0,restHands:atBooth,
-    coatWidth:1.115+.206*reachTable,boothPortrait:true,headTilt:atBooth?-.145*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.914:crossing?1.08-.166*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.14+.198*(1-arrivalEase(t,7.7,9.2)))*slide:0,phase:.11,
-    elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.16,.82,rook[2]+.58]:[-14.02,.86,rook[2]-.392]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
+    coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.145*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.914:crossing?1.08-.166*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.14+.198*(1-arrivalEase(t,7.7,9.2)))*slide:0,phase:.11,
+    elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.12,.825,rook[2]+.66]:[-14.11,.784,rook[2]-.323]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
     // Draw the wrists behind the near corner, then lift the hanging
     // hands clear of the cushion before sliding along the bench.
     wristRetreat:.155*arrivalEase(t,.12,.54)*(1-arrivalEase(t,1.24,1.86))+
@@ -1051,7 +1174,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     cup,palmYaw:atBooth?s=>s>0?-Math.PI/2-hearthBoothCups[0].angle:-.428:null,
     wristLift:.139*arrivalEase(t,.73,1.25)*(1-arrivalEase(t,1.46,1.92))+.21*Math.sin(Math.PI*reachHands),
     // Leave room behind the mug for the other hand’s little finger.
-    grips:atBooth?s=>s>0?cup.at:[-14.062,.8053,rook[2]-.079]:null},
+    grips:atBooth?s=>s>0?cup.at:[-14.062,.8102,rook[2]-.079]:null},
    {role:'bartender',pos:barman,yaw:Math.PI/2,phase:.42,stance:[-.085,.122],restHands:true,
     seatLean:-.134-.057*slow+.019*Math.cos(clock*1.24),look:atCounter?eyes(rook,1.57):rag,
     lookFrom:speaking?(changeLook?[-18.88,1.09,15.15]:eyes(kade,1.25)):null,
@@ -1065,15 +1188,16 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     elbowAt:s=>[-19.51,1.12,s>0?rag[2]-.16:15.95],
     wipeRoll:.009*(1-slow)*Math.cos(clock*1.24),
     jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
-   {role:'kade',pos:kade,yaw:-1.37,coatWidth:1.10+.10*reachTable,boothPortrait:true,neckLimit:.476,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
+   {role:'kade',pos:kade,yaw:-1.37,coatWidth:1.14,boothPortrait:true,neckLimit:.476,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
     seatLean:-.43-.11*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:.047*reachTable+.005*Math.sin(clock*1.53),
-    tableEdge:-13.88,elbowAt:s=>[-13.966,.86,kade[2]+.39*s],chestTurn:.011-.04*reachTable,headTilt:.194,eyeLead:atBooth,
+    tableEdge:-13.88,elbowAt:s=>[s<0?-14.05:-13.966,.86,kade[2]+.39*s],chestTurn:.011-.04*reachTable,headTilt:.194,eyeLead:atBooth,
     lookFrom:atBooth?[-14.172,.81,20.014]:null,lookTravel:arrivalEase(t,.18,.97),eyeTravel:arrivalEase(t,0,.49),
     look:atBooth?V.mix(eyes(rook,1.62-.385*sit),[-14.35,.996,20.51],wrist):
       V.mix([-17.72,1.50,19.88],[-14.172,.81,20.014],crossing?arrivalEase(t,5.67,6.8):0),
     // Lay her right forearm along the wood. Rest the other hand
     // across the cuff, fingers facing back toward Rook.
-    palmYaw:s=>s>0?-2.81:-.193,palmPitch:s=>s<0?-.30:0,grips:s=>s>0?[-14.063,.8049,kade[2]+.052-.044*reachTable]:[-14.145,.8294,kade[2]+.118-.044*reachTable]},
+    crossed:true,palmYaw:s=>s>0?-2.81:-.40,palmPitch:s=>s<0?-.28:0,
+    grips:s=>s>0?[-14.063,.809,kade[2]+.052-.044*reachTable]:[-14.154,.846,kade[2]+.102-.044*reachTable]},
    {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,
     grips:s=>[-14.37-s*.15,.807,15.62]},
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},

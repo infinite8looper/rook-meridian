@@ -680,7 +680,7 @@ test('Kade rests her upper fingers on her other hand through the lean',()=>{
    for(const t of [0,.73,1.35,1.56,1.94,2.12,4.3,5.2]){
     const hands={};
     renderer.mesh=(key,build,pos,scale,basis)=>{
-     if(!key.startsWith('resting hand oak '))return;
+     if(!key.startsWith('resting hand crossed '))return;
      const mesh=typeof build==='function'?build():build;
      const points=hands[key.endsWith('-1')?'upper':'lower']=[];
      for(let i=0;i<mesh.p.length;i+=3){

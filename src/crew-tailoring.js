@@ -28,6 +28,81 @@ function fitBoothNormals(m){
    if(length>1e-12)for(let k=0;k<3;k++)m.n[i*3+k]=accum[j+k]/length;
  }
 }
+// The painting is 1672 by 941. Each row of a garment panel gives y
+// and its left and right cut edges. The head, hands and table stay out
+// of the cloth. Retain the original unwrap around the back and seams.
+const boothPanels={
+ rookChest:[[-301,828],[-838,6,-.044],[44,-642,-.191],[68,376,-.252]],
+ kadeChest:[[467,826],[-701,-13,.089],[-112,-626,-.197],[-151,383,-.229]],
+ rookRight:[[-538,-23],[-848,-338,-.034],[198,-638,.282],[284,-564,-.299],
+   [[352,263,320],[398,213,269],[463,154,279],[534,100,280],[580,73,253],[612,63,150],[665,56,74]]],
+ rookRoll:[[-650,180],[-492,352,-.454],[-1066,-246,.195],[81,-1096,-.189],
+   [[580,124,155],[608,86,201],[625,76,203],[665,64,151],[707,60,140],[742,72,141]]],
+ rookLeft:[[-116,-26],[-787,404,-.065],[-380,-517,.282],[-199,-612,-.281],
+   [[350,657,682],[400,704,758],[452,690,778],[485,675,784],[528,667,819],[574,654,832],[627,687,844],[698,707,837]]],
+ rookCuff:[[-4,138],[-250,-763,.372],[1095,-357,.001],[-255,-786,-.361],
+   [[501,730,776],[544,704,804],[595,662,835],[636,696,844],[695,702,839],[729,704,824]]],
+ kadeRight:[[251,-2],[-836,-185,.113],[307,-610,.258],[-53,-625,-.285],
+   [[499,1083,1101],[527,1019,1112],[581,996,1118],[631,994,1124],[710,1003,1090]]],
+ kadeLeft:[[620,4],[-794,441,.096],[-182,-642,.293],[-454,-513,-.284],
+   [[469,1424,1452],[497,1418,1492],[524,1434,1541],[576,1430,1597],[613,1490,1627],[697,1531,1635]]],
+ kadeRightCuff:[[174,192],[-330,642,-.288],[-905,-179,.129],[-72,-699,-.298],
+   [[612,1011,1082],[642,994,1161],[664,1002,1245],[722,1012,1232]]],
+ kadeLeftCuff:[[738,212],[-231,-58,.446],[994,30,.105],[43,-1019,-.022],
+   [[608,1427,1584],[630,1418,1620],[663,1424,1635],[691,1508,1635],[719,1519,1614]]],
+ plateRight:[[251,-2],[-836,-185,.113],[307,-610,.258],[-53,-625,-.285],
+   [[394,1050,1083],[418,1016,1104],[444,1004,1116],[465,995,1081],[492,990,1042]]],
+ plateLeft:[[620,4],[-794,441,.096],[-182,-642,.293],[-454,-513,-.284],
+   [[388,1408,1426],[407,1408,1466],[441,1412,1493],[452,1432,1504],[480,1493,1518]]]
+};
+function fitBoothPanel(m,name){
+ const [origin,x,y,z,edges]=boothPanels[name];
+ const chest=!edges,rook=name.startsWith('rook');
+ const panel=m.panelUV=new Float32Array(m.p.length);
+ const eye=V.unit([-x[2],-y[2],-z[2]]);
+ const ease=n=>smoothStep(clamp(n,0,1));
+ for(let i=0,j=0;i<m.p.length;i+=3,j+=2){
+  const a=m.p[i],b=m.p[i+1],c=m.p[i+2];
+  const depth=1+x[2]*a+y[2]*b+z[2]*c;
+  let u=836+(origin[0]+x[0]*a+y[0]*b+z[0]*c)/depth;
+  let v=470.5+(origin[1]+x[1]*a+y[1]*b+z[1]*c)/depth;
+  let mask=ease((m.n[i]*eye[0]+m.n[i+1]*eye[1]+m.n[i+2]*eye[2]+.08)/.54);
+  if(chest){
+   // Two lapels with the undershirt between them. No sampling through
+   // the throat or through the other arm across the chest.
+   if(rook){
+    v-=22;
+    const left=u<478,center=left?350:616,span=left?51:34;
+    mask*=ease((v-(left?342:402))/61)*ease((633-v)/42);
+    mask*=ease((span+34-Math.abs(u-center))/43);
+    u=center+span*Math.tanh((u-center)/span);
+   }else{
+    mask*=ease((v-421)/67)*ease((632-v)/41);
+    mask*=ease((160-Math.abs(u-1267))/44);
+    u=1267+128*Math.tanh((u-1267)/128);v=536+78*Math.tanh((v-536)/78);
+   }
+  }else{
+   const lo=edges[0][0],hi=edges.at(-1)[0];
+   if(name==='rookRight')u-=39;
+   if(name==='rookRoll')u-=45;
+   if(name==='rookCuff'||name==='rookLeft')u-=34;
+   if(name.startsWith('plate'))v-=12;
+   mask*=ease((v-lo+21)/46)*ease((hi+21-v)/46);
+   v=clamp(v,lo,hi);
+   let k=1;while(edges[k][0]<v)k++;
+   const l=edges[k-1],r=edges[k],t=(v-l[0])/(r[0]-l[0]);
+   const start=l[1]+(r[1]-l[1])*t,end=l[2]+(r[2]-l[2])*t;
+   // Roll off the print around the sides without stretching a single
+   // column of the painting across the side of the sleeve.
+   const center=(start+end)*.5,half=(end-start)*.5;
+   mask*=ease((half+34-Math.abs(u-center))/42);
+   u=center+half*Math.tanh((u-center)/half);
+  }
+  panel[i]=u/1672;panel[i+1]=v/941;panel[i+2]=m.uv?.[j]>=0?mask:0;
+ }
+ return m;
+}
+
 const boothBuilds={
  rook:{base:'male',shoulders:1.055,ribs:1.06,waist:1.02,hips:.99,biceps:1.10,calves:1.02,coat:19},
  kade:{base:'female',shoulders:1.02,ribs:1.015,waist:1.01,hips:.984,biceps:1.025,calves:1.04,coat:23}

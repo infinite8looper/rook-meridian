@@ -13,7 +13,7 @@ function observe(){
    arrivalActor(actor,t);
    return [-1,1].map(side=>{
      const limb=k=>parts['arrival '+k+' '+role+side+' bar'];
-     const hand=parts['resting hand oak '+side]||parts['booth walking hand '+side]||parts['booth cup grip'];
+     const hand=parts['resting hand crossed '+side]||parts['resting hand oak '+side]||parts['booth walking hand '+side]||parts['booth cup grip'];
      const upper=parts['arrival sleeve '+role+side+' booth'];
      const fore=parts['arrival forearm '+role+side+(actor.barCollar&&side===1?' rolled':' booth')];
      const head=parts['arrival head '+role+' booth'];

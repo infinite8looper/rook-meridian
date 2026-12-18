@@ -262,7 +262,7 @@ function arrivalActor(actor,t){
     world([lateral,hip,0]),[scale*workHips,scale,scale],root,24,'#ffffff','art/deck-workwear.webp');
  // Fit the rolled jacket and admission bracelet to the same arm
  // length used by the solver, including during the walk to the seat.
- const forearmFit=actor.barCollar?1.10:1;
+ const forearmFit=actor.barCollar?1.178:1;
  const limb=(part,at,basis,side)=>{
    if(fit&&['thigh','shin','boot'].includes(part)){
      r.mesh('arrival '+part+' '+role+side+(wearer?' bar':''),()=>Landmarks.crewTrousers(part,side,trouserTile,wearer),
@@ -284,12 +284,12 @@ function arrivalActor(actor,t){
      const rolled=!jacket&&actor.barCollar&&role==='rook'&&side===1;
      const key='arrival '+part+' '+role+side+(rolled?' rolled':actor.boothPortrait?' booth':'');
      const sleeve=rolled?Landmarks.admissionsSleeve():actor.boothPortrait?Landmarks.boothSleeve(part,role,side):Landmarks.hearthSleeve(part,role,side);
+     // The plate straps close around the upper arm. Keep the padded
+     // lining in its fitted frame so it cannot rotate through the shell.
+     if(sleeve.plate)material=24;
      r.mesh(key,sleeve,world(at),sleeveScale,worldAxes(basis),material,'#ffffff',fieldworker&&jacket?'art/senet-sleeve-twill.webp':clothes);
      if(sleeve.plate){
-       const up=V.unit(V.mix(basis[1],body[1],.31));
-       const across=V.unit(V.cross(up,V.mix(basis[2],body[2],.31)));
-       const shell=[across,up,V.cross(across,up)];
-       r.mesh(key+' plate',sleeve.plate,world(at),scale,worldAxes(shell),24,'#ffffff',clothes);
+       r.mesh(key+' plate',sleeve.plate,world(at),scale,worldAxes(basis),24,'#ffffff',clothes);
      }
      if(sleeve.wrist)r.mesh(key+' wrist',sleeve.wrist,world(at),sleeveScale,worldAxes(basis),rolled?material:24,'#ffffff',portrait);
      if(sleeve.elbow)r.mesh(key+' elbow',sleeve.elbow,world(at),sleeveScale,worldAxes(basis),24,'#ffffff',clothes);
@@ -366,6 +366,7 @@ function arrivalActor(actor,t){
    limb('sleeve',shoulder,sleeve,side);limb('forearm',elbow,forearm,side);
    if(cup)r.mesh('booth cup grip',Landmarks.boothCupHand,world(wrist),scale,worldAxes(palmBasis),{mode:24,poseWeight:cup.bend},'#ffffff',portrait);
    else if(actor.boothPortrait&&!actor.restHands)r.mesh('booth walking hand '+side,()=>Landmarks.boothHand(side),world(wrist),scale,worldAxes(palmBasis),24,'#ffffff',portrait);
+   else if(actor.crossed)r.mesh('resting hand crossed '+side,()=>Landmarks.crossedHand(side),world(wrist),scale,worldAxes(palmBasis),24,'#ffffff',portrait);
    else if(actor.restHands)r.mesh((writing?'ledger writing hand ':tool?'tool grip ':role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ')+side,()=>writing?Landmarks.ledgerWritingHand(side):tool?Landmarks.lanternToolHand(side):actor.tableEdge?Landmarks.boothHand(side):Landmarks.restingCrewHand(side,role==='bartender'),world(wrist),scale,
      worldAxes(palmBasis),24,'#ffffff',portrait);
    else if(role==='rook'&&side<0)arrivalThumb(world(elbow),worldAxes(forearm),actor.hand?.weight||0);

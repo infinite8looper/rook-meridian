@@ -104,7 +104,7 @@ test('spine, neck, shoulders, hip, knee and ankle remain in range throughout the
       check('ankle',Math.atan2(V.dot(shin[1],boot.basis[2]),V.dot(shin[1],boot.basis[1]))*d);
       check('shoulder',Math.atan2(-V.dot(arm[1],body[2]),V.dot(arm[1],body[1]))*d);
       check('abduction',Math.asin(-s*V.dot(arm[1],body[0]))*d);
-      const hand=parts['Marr hand '+s]||parts['resting hand '+s]||parts['resting hand oak '+s]||parts['booth walking hand '+s]||parts['booth cup grip'];
+      const hand=parts['Marr hand '+s]||parts['resting hand '+s]||parts['resting hand crossed '+s]||parts['resting hand oak '+s]||parts['booth walking hand '+s]||parts['booth cup grip'];
       const fore=parts['arrival forearm '+role+s+(actor.barCollar&&s===1?' rolled':booth)].basis;
       const hinge=V.unit(V.cross(arm[1],fore[1])),axis=V.mul(fore[1],-1);
       check('elbow',angle(arm[1],fore[1]));
