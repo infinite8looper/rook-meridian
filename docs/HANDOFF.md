@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Neutral trouser cut and remaining shape work
+
+**Rook first** · [Model and pins](http://127.0.0.1:8955/#rook/body-1/sheet) · [Shape on model](http://127.0.0.1:8955/inspect.html?mode=outline#rear-2) · [Method](REFERENCE-FITTING.md). Study f7c343c9eae4c3b6, private Reviews/rook-65769af971. No pins at the initial check. Keep feedback tied to reviewed pixels only. The art is approved. The model still needs work before sign-off, poses, other people or production transfer.
+
+**Development fa05990b** · Use --tailor-fit against --refine-fit. Recut the pockets directly on the finished triangles and adjusted thigh and calf clearance. Same cameras. 94.68% pooled coverage. Rear angles gained about 0.08 percentage points each. Five standing angles lost less than 0.05 each, six unchanged portraits. 93.31–96.51% per view, 15,300 / 4,717,920 exact. Still below 99.5% for every angle. Build and 77 tests passed. Inspected PNGs, tested both comparison modes with scripted canvas and checked the locally served hashes. No interactive browser check. Main remains unchanged.
+
+**Next** · The main rear errors include calf width, inner thigh clearance and sleeve or hand clearance. The arms, shoulder caps and shaded shirt opening also need internal contours. The hair, eyes and jaw still differ. Check these against native reference landmarks and keep the outline and raw color tests separate. Solve for smooth common 3D corrections and preserve sewn edges. Use the separate camera control and actual coverage. See the immediately following notes for details.
+
 ## December 18 · Rook coverage and separate color checks
 
 **Latest neutral model** · [Errors on the model](http://127.0.0.1:8954/inspect.html?mode=outline#rear-2) · [Pin comments](http://127.0.0.1:8954/#rook/face-1/sheet) · [Reproduction and results](REFERENCE-FITTING.md). Private Reviews/rook-b6cbfa6cd7, study 4b7b5c3ae5f35cd8. New notes apply to these exact PNGs. No pins at last check. Jeremy wants at least 99.5% and prioritizes shape. The reference sheets have approval. No neutral model, posing or motion sign-off yet.
