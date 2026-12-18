@@ -80,3 +80,47 @@ test('Orrel controls the mark at the gate and a stale follow button cannot issue
  run("hurt(obj(),1e5);updateEvacuationFlight(.1);focusId=null;tapHelm()");
  assert.match(run('evacuationHelmControl().action'),/F3/);
 });
+
+test('Amber pilots can keep tracking a close interceptor through a new selection, a casualty and reload',()=>{
+ const run=flightVisit(1,'orbitChart');
+ run(`advanceUntil(()=>expeditionHostiles().filter(e=>e.cloak<.85).length>=3,6);
+  const other=expeditionHostiles().find(e=>e!==obj()&&e.cloak<.85),role=other.expeditionRole;
+  flight.pos=V.add(other.pos,[150,0,0]);focusId=other.id;updateEvacuationFlight(.01)`);
+ assert.ok(run('obj()===other&&target()===other'));
+ assert.match(run('helmButton().textContent'),/Pursue interceptor/);
+ assert.match(run('brief()'),/150 m/);
+ run("const staleAction=helmButton().dataset.action;tapHelm()");
+ assert.ok(run("flight.auto===other.id&&flight.autoMode==='track'&&helmButton().hidden"));
+ run("hurt(expeditionHostiles().find(e=>e!==other),1e5);resume()");
+ assert.ok(run('target()===expeditionShip(role)&&obj()===target()'));
+ run("hurt(target(),1e5);updateEvacuationFlight(.01);doAction(staleAction)");
+ assert.ok(run("obj()?.expeditionRole!==role&&flight.auto!==obj()?.id"));
+});
+
+test('the launch vessel takes priority over a fighter without forcing a new selection',()=>{
+ const run=flightVisit(1,'orbitChart');
+ run(`advanceUntil(()=>obj()?.ridgePatrol!=null,3);
+  const choice=target().expeditionRole;
+  state().ridgeFlight.heard.push('amber');updateEvacuationFlight(.01);updateEvacuationFlight(15);
+  const heavy=expeditionShip('flagship');heavy.cloak=0;flight.pos=V.add(heavy.pos,[360,0,0]);`);
+ assert.ok(run("obj()===heavy&&target()?.expeditionRole===choice"));
+ assert.match(run('brief()'),/360 m.*100%/);
+ run("tapHelm();tapHelm()");
+ assert.ok(run("target()===heavy&&flight.auto===heavy.id&&flight.autoMode==='track'"));
+});
+
+test('Amber reports the visible reinforcement and drops unsent calls about destroyed ships',()=>{
+ const run=flightVisit(1,'orbitChart');
+ run(`advanceUntil(()=>state().phase==='screen',1);
+  const watch=state().ridgeFlight;
+  watch.heard.push('amber');updateEvacuationFlight(.01);updateEvacuationFlight(15);
+  const first=expeditionShip('flagship');first.cloak=0;
+  queueFlightOrders(watch,'wound','dim','lastLight','ridgeLostKiln');
+  hurt(first,1e5);updateEvacuationFlight(.1);`);
+ assert.ok(run("!watch.calls.some(k=>['wound','dim','lastLight','second'].includes(k))"));
+ assert.ok(run("watch.calls.includes('ridgeLostKiln')&&watch.calls.includes('sunk')"));
+ run("const reinforcement=expeditionShip('secondHeavy');reinforcement.cloak=.4;updateEvacuationFlight(.1)");
+ assert.ok(run("watch.calls.indexOf('second')>watch.calls.indexOf('sunk')"));
+ run("hurt(reinforcement,1e5);updateEvacuationFlight(.1);resume();updateEvacuationFlight(26)");
+ assert.ok(run("!state().ridgeFlight.calls.includes('second')&&!state().ridgeFlight.heard.includes('second')"));
+});

@@ -659,7 +659,13 @@ function evacuationHelmControl(){
  }else return;
  if(target()!==e){key='KeyN';label='Select '+DisplayNames.text(e.name)}
  else if(key==='F3'&&flight.auto===e.id&&flight.autoMode==='dock')return;
- else if(key==='F2'&&(flight.auto===e.id||e.expeditionFoe&&dist(e.pos,flight.pos)<=gun().range))return;
+ else if(key==='F2'){
+  if(flight.auto===e.id)return;
+  if(e.expeditionFoe&&dist(e.pos,flight.pos)<=gun().range){
+   if(!canTrackContact(e))return;
+   if(e.evacHeavy)label=s.gateSortie?'Track battleship':s.phase==='reinforcement'?'Track reinforcement':'Track launch vessel';
+  }
+ }
  return {label,action:'evachelm:'+key+'/'+s.leg+'/'+s.phase+'/'+e.id};
 }
 function evacuationOrders(){
@@ -667,7 +673,10 @@ function evacuationOrders(){
  if(s.ridgeFlight){
   const orders={start:'Join Amber flight above Juniper Beacon.',screen:'Cover the runway with Amber flight.',capital:'Concentrate fire on the Choir launch vessel.',
    reinforcement:'Hold the line until Orrel calls you back.',berth:'Break off. Dock at Juniper Beacon for Senet.'};
-  return [orders[phase]||step().text,DisplayNames.text(ridgeObjective(s)?.name||'')];
+  const e=ridgeObjective(s),name=DisplayNames.text(e?.name||'');
+  const contact=e?.expeditionFoe&&e.cloak<.85?name+' · '+num(Math.round(dist(e.pos,flight.pos)))+' m'+
+   (e.evacHeavy?' · '+Math.ceil(100*e.health/e.maxHealth)+'% hull':''):name;
+  return [orders[phase]||step().text,contact];
  }
  if(s.gateSortie){
   const orders={start:'Form up within 320 m of Orrel.',approach:'Follow Orrel to the gate beyond the bank.',guard:s.gateSortie.marked?'Destroy the Choir battleship guarding the gate.':'Wait for Orrel to mark the battleship.',open:'Lead the four flights through the alien gate.'};
