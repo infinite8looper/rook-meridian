@@ -29,17 +29,19 @@ function boothLenses(game,controls){
   if(place==='booth'&&controls.capture)args=[4,'','',4,4];
   const room=original(place,...args),shot=shots[controls.label];
   if(place!=='booth'||controls.capture||!controls.enabled)return room;
-  const role=controls.label==='Rook head-on'?'rook':controls.label==='Kade head-on'?'kade':null;
+  const eyes=controls.label==='Rook eye detail'||controls.label==='Kade eye detail';
+  const role=eyes||controls.label.endsWith(' head-on')?(controls.label.startsWith('Rook')?'rook':'kade'):null;
   if(role){
    const actor=room.cast.find(a=>a.role===role);
    if(!actor)return room;
    // Stay aligned to the live skull, including head roll. Orbit about
-   // the philtrum without changing the speech, gaze or light sources.
+   // the philtrum or eyes without changing the speech, gaze or light sources.
    const {origin,basis:[side,up,front],scale}=game.arrivalActor(actor,room.age,{measureHead:true});
-   const at=origin.map((v,i)=>v+scale*(.105*up[i]+.101*front[i]));
+   const height=eyes?(role==='rook'?.147:.1495):.105;
+   const at=origin.map((v,i)=>v+scale*(height*up[i]+.101*front[i]));
    const angle=controls.shift*Math.PI/2;
    const eye=at.map((v,i)=>v+.79*(Math.cos(angle)*front[i]+Math.sin(angle)*side[i]));
-   Object.assign(room.camera,game.lookAt(eye,at,.405,up));
+   Object.assign(room.camera,game.lookAt(eye,at,eyes?.176:.405,up));
   }else if(shot){
    const eye=[-16.24,1.188,20.04+controls.shift];
    Object.assign(room.camera,game.lookAt(eye,...shot));
@@ -66,6 +68,7 @@ function compareFrame(game,controls,source){
  const crops={rook:[288,76,400,400],kade:[1052,82,400,400],
   jacket:[167,311,624,325],patrol:[968,318,586,338],
   mug:[180,543,546,282],hands:[1086,527,514,242],
+  rookEyes:[495,246,145,83],kadeEyes:[1133,278,181,103],
   fist:[377,611,198,165],fingers:[1235,582,286,175],
   collar:[294,345,390,264],neck:[1100,322,340,207],cuff:[30,542,393,234],
   smile:[465,302,182,123],lips:[554,356,54,19],armor:[1377,360,236,163],stripes:[966,360,184,172],
@@ -165,6 +168,8 @@ export async function reviewHearth(site){
   ['Kade',974,115,684,634],
   ['Rook head-on',288,76,400,400],
   ['Kade head-on',1052,82,400,400],
+  ['Rook eye detail',495,246,145,83],
+  ['Kade eye detail',1133,278,181,103],
   ['Crossed hands',1086,527,514,242],
   ['Patrons and apron',644,0,454,511]
  ];
@@ -223,7 +228,7 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <clipPath id="area"><rect width="1672" height="941"/></clipPath>
 <image clip-path="url(#area)" width="1672" height="941" href="${painting}?v=${art}"/></svg>
 <nav aria-label="Inspect the painting">${buttons}</nav>
-<p>Choose a painted detail. At the booth, use <b>Match booth detail</b> to inspect the same subject in 3D. Use a head-on view to check facial symmetry during a line. Slide the camera to check contact and depth. Choose <b>Game camera</b> to see the normal shot again.</p></section>
+<p>Choose a painted detail. At the booth, use <b>Match booth detail</b> to inspect the same subject in 3D. Select <b>Taking a seat</b> and use the eye detail views to check Rook’s blink at 1.78 s and Kade’s at 2.55 s. Use a head-on view to check facial symmetry during a line. Slide the camera to check contact and depth. Choose <b>Game camera</b> to see the normal shot again.</p></section>
 </main>
 <section id="comparison" hidden>
 <h2>BOOTH AT FOUR SECONDS</h2>
@@ -237,6 +242,8 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <button data-pair="hands" aria-pressed="false">Kade’s hands</button>
 <button data-pair="fist" aria-pressed="false">Rook’s fingers</button>
 <button data-pair="fingers" aria-pressed="false">Kade’s fingers</button>
+<button data-pair="rookEyes" aria-pressed="false">Rook’s eyes</button>
+<button data-pair="kadeEyes" aria-pressed="false">Kade’s eyes</button>
 <button data-pair="smile" aria-pressed="false">Rook’s smile</button>
 <button data-pair="lips" aria-pressed="false">Rook’s lips and teeth</button>
 <button data-pair="collar" aria-pressed="false">Rook’s collar</button>

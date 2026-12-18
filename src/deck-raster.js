@@ -212,15 +212,15 @@ function boothEyePixel(pixels,at,role,x,y,eyes){
  // eyelids. Fibres follow the iris, the socket shadow stays on the head.
  const side=ease((Math.abs(dx)-.004)/.014);
  const a=Math.atan2(v,u),fibres=.94+.13*Math.sin(39*a+r*4)*Math.sin(23*a-r);
- const iris=(.15+.85*ease((r-.30)/.15))*(1-.71*ease((r-.69)/.29))*(1-white)
+ const iris=(.10+.90*ease((r-.32)/.12))*(1-.76*ease((r-.69)/.29))*(1-white)
    *fibres*(1-.32*clamp(v,-1,1));
  const light=(.23+.77*lid)*(.61+.39*ease((orbit+.007)/.005))*(pilot?.81:.73);
- const sclera=white*(1-.60*side)*(.70+.30*ease((.003-orbit)/.004));
- const glint=lid*(1-ease((Math.hypot(u-(pilot?.21:-.21),v-.19)-.038)/.142));
+ const sclera=white*(1-.74*side)*(.58+.42*ease((.003-orbit)/.004));
+ const glint=lid*(1-ease((Math.hypot(u-(pilot?.27:-.27),v-.20)-.036)/.091));
  const pane=lid*(1-ease((Math.hypot((u+.05)*.26,v+.18)-.05)/.14));
- pixels[at]=light*((pilot?68:77)*iris+102*sclera)+108*glint+9*pane;
- pixels[at+1]=light*((pilot?85:43)*iris+79*sclera)+99*glint+15*pane;
- pixels[at+2]=light*((pilot?99:22)*iris+72*sclera)+93*glint+22*pane;
+ pixels[at]=light*((pilot?68:77)*iris+102*sclera)+167*glint+9*pane;
+ pixels[at+1]=light*((pilot?85:43)*iris+79*sclera)+151*glint+15*pane;
+ pixels[at+2]=light*((pilot?99:22)*iris+72*sclera)+133*glint+22*pane;
  pixels[at+3]=255;
 }
 function boothEyeUV(uv,j){
@@ -661,6 +661,18 @@ class DeckRaster {
         q[8]*=.16*reach;
        }else{
          q[5]+=.30*camera.boothLight;
+         // The upper lash roots run across the same UV arc on both
+         // characters. The strip must close with the upper lid.
+         if(q[3]>.431&&q[3]<.470&&z>.080){
+           const along=Math.abs(q[4]-.5)-.050;
+           const lash=.445+28*along*along;
+           const edge=1-smoothStep(clamp((Math.abs(along)-.010)/.010,0,1));
+           const shade=1-.51*edge*(1-smoothStep(clamp((Math.abs(q[3]-lash)-.00055)/.0036,0,1)));
+           // At oblique angles the pendant cannot light the inside
+           // wall of the socket as strongly as the outer lid.
+           const socket=edge*smoothStep(clamp((.65-nz)/.55,0,1));
+           q[5]*=shade*(1-.63*socket);q[8]*=shade*(1-.96*socket);q[6]*=shade*(1-socket);
+         }
          if(mesh.boothPortrait===1&&x<-.053){
            const shadow=smoothStep(clamp((-x-.053)/.044,0,1))*smoothStep(clamp((y-.081)/.093,0,1));
            q[5]*=1-.39*shadow;q[8]*=1-.90*shadow;

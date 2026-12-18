@@ -924,17 +924,17 @@ class SpaceRenderer{
        float fibres=.94+.13*sin(39.*a+r*4.)*sin(23.*a-r);
        vec3 eyeColor=pilot?vec3(.267,.333,.388):vec3(.302,.169,.086);
        eyeColor*=fibres*(1.-.32*clamp(pupil.y,-1.,1.));
-       eyeColor*=(.15+.85*smoothstep(.30,.45,r))*(1.-.71*smoothstep(.69,.98,r));
+       eyeColor*=(.10+.90*smoothstep(.32,.44,r))*(1.-.76*smoothstep(.69,.98,r));
        float side=smoothstep(.004,.018,abs(loc.x-center.x));
-       vec3 white=vec3(.40,.310,.282)*(1.-.60*side)*(.70+.30*smoothstep(0.,.004,.003-orbit));
+       vec3 white=vec3(.40,.310,.282)*(1.-.74*side)*(.58+.42*smoothstep(0.,.004,.003-orbit));
        vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
        // Small lamp reflection and a broader streak of cold window
        // light on the cornea. Fade both as the upper lid comes down.
-       vec2 reflection=pupil-vec2(pilot?.21:-.21,.19);
-       float glint=1.-smoothstep(.038,.18,length(reflection));
+       vec2 reflection=pupil-vec2(pilot?.27:-.27,.20);
+       float glint=1.-smoothstep(.036,.127,length(reflection));
        float pane=1.-smoothstep(.05,.19,length((pupil+vec2(.05,.18))*vec2(.26,1.)));
        float waterline=smoothstep(-.007,-.002,orbit);
-       shade=globe*(.23+.77*lid)*(.61+.39*waterline)*(pilot?.81:.73)+lid*(vec3(.424,.388,.365)*glint+vec3(.036,.060,.085)*pane);
+       shade=globe*(.23+.77*lid)*(.61+.39*waterline)*(pilot?.81:.73)+lid*(vec3(.655,.592,.522)*glint+vec3(.036,.060,.085)*pane);
       }else{
        float pore=caseGrain(skin*875.)-.5;
        float spot=caseGrain(skin.yx*380.)-.5;
@@ -954,11 +954,15 @@ class SpaceRenderer{
        float span=1.-smoothstep(.012,.022,abs(abs(loc.x)-.037));
        float lidEdge=1.-smoothstep(.001,.004,abs(orbit+.004));
        float line=.0042-.0016*pow(clamp(abs(abs(loc.x)-.038)/.016,0.,1.),2.);
-       float lashes=1.-smoothstep(.0006,.0035,abs(orbit-line));
+       float along=abs(surfaceUV.y-.5)-.050;
+       float roots=.445+28.*along*along;
+       float lashes=(1.-smoothstep(.010,.020,abs(along)))*(1.-smoothstep(.00055,.00415,abs(surfaceUV.x-roots)));
        float cover=span*front*(1.-smoothstep(.006,.013,abs(orbit)));
        vec3 shadow=mix(shade,vec3(.386,.228,.168),.34);
-       shadow*=1.-.16*lidEdge-(pilot?.33:.51)*lashes;
+       shadow*=1.-.16*lidEdge-.52*lashes;
        shade=mix(shade,shadow,cover);
+       float corner=(1.-smoothstep(.010,.020,abs(along)))*(1.-smoothstep(.10,.65,localN.z));
+       shade*=1.-.70*corner*smoothstep(.080,.087,loc.z)*smoothstep(.431,.44,surfaceUV.x)*(1.-smoothstep(.464,.47,surfaceUV.x));
        // Her far brow moves with the skin texture during an expression.
        // Keep a second dark arch from staying behind on the forehead.
        float farBrow=pilot?0.:smoothstep(-.005,.018,loc.x);

@@ -7764,6 +7764,15 @@
           *smoothStep(clamp((.079-Math.abs(x))/.021,0,1))
           *smoothStep(clamp((.032-Math.abs(y-.144))/.019,0,1));
         m.p[m.p.length-2]+=(boothEyeHeight[role]-.144)*socket;
+        // Curve the lower rim under the iris. Leave the globe and the
+        // two canthi fixed and ease the lift into the upper fold.
+        if(v[at+6]<8190){
+          const dx=(Math.abs(m.p[m.p.length-3])-(pilot?.042:.039))/.014;
+          const dy=(m.p[m.p.length-2]-boothEyeHeight[role])/.004;
+          const margin=Math.exp(-dx*dx)*smoothStep(clamp((z-.077)/.020,0,1));
+          m.p[m.p.length-2]+=margin*((pilot?.00076:.00056)*Math.exp(-((dy-1.12)**2))-
+            (pilot?.00118:.00090)*Math.exp(-((dy+1.13)**2)));
+        }
         for(let axis=0;axis<3;axis++)m.p[m.p.length-3+axis]+=.000063*bodyShape[index*3+axis];
         if(kade){
           // Fill the lower cheek behind the corner of the mouth. Fade

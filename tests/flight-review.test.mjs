@@ -451,11 +451,13 @@ test('Hearth detail controls zoom the reference without restarting the live pilo
   assert.equal(shot().line[2],.77);
   assert.equal(shot().line[0],'Kade');
   assert.equal(shot().camera.fov,.225);
-  for(const [label,x] of [['Kade head-on',3],['Rook head-on',7]]){
+  for(const [label,x,h,fov] of [['Kade head-on',3,.105,.405],['Rook head-on',7,.105,.405],
+    ['Kade eye detail',3,.1495,.176],['Rook eye detail',7,.147,.176]]){
    buttons.find(b=>b.textContent===label).onclick();
    const camera=shot().camera;
    assert.equal(camera.at[0],x);
-   assert.equal(camera.eye[1],4+.77+.105);
+   assert.equal(camera.eye[1],4+.77+h);
+   assert.equal(camera.fov,fov);
    assert.equal(camera.eye[0],x);
    assert.equal(camera.up[1],1);
    shift.value='36';shift.oninput();

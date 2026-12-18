@@ -858,10 +858,17 @@ test('the booth camera sees enamel only through parted lips and no exposed eyes 
        const mouth=head.mouthFaces||crewMouthFaces;
        const headEnd=(head.headFaces||hearthHeadFaces).length,mouthEnd=headEnd+mouth.length;
        const rook=actor.role==='rook';
-       function expose(jaw,performance,eyes=false){
-         const width=174,height=89,left=rook?475:1130,top=(rook?249:266)+(eyes?0:80);
+       function expose(jaw,performance,eyes=false,angle=null){
+         const width=angle===null?174:768,height=89,left=rook?475:1130,top=(rook?249:266)+(eyes?0:80);
+         const sin=Math.sin(angle),cos=Math.cos(angle);
          const p=skin.pose(material.neck,jaw,performance).p;
          function project(i){
+           if(angle!==null){
+             // Close orbit around the eyes, in the head frame.
+             const x=p[3*i],y=p[3*i+1]-boothEyeHeight[actor.role],z=p[3*i+2]-.101;
+             const inv=1/(.79-x*sin-z*cos);
+             return [width/2+3500*inv*(x*cos-z*sin),height/2-3500*inv*y,inv];
+           }
            const v=V.sub(mountToWorld(p.slice(3*i,3*i+3),pos,basis,scale),camera.eye);
            const inv=1/V.dot(v,axis);
            return [836-left+f*V.dot(v,right)*inv,470.5-top-f*V.dot(v,up)*inv,inv];
@@ -909,6 +916,11 @@ test('the booth camera sees enamel only through parted lips and no exposed eyes 
        const at=rook?1.78:2.55;
        const blink=hearthBarParty('booth',4,'','',0,at).cast.find(a=>a.role===actor.role).performance;
        const smile=material.performance;
+       for(const angle of [-.61,0,.61]){
+         const relaxed={...blink,smile:0};
+         const counts=[expose(1,smile,true,angle),expose(1,blink,true,angle),expose(1,relaxed,true,angle)];
+         if(counts[0]<2000||counts[1]||counts[2])throw Error(actor.role+' blink at '+angle+' '+counts);
+       }
        // Freeze the camera and neck so we can isolate the lip seal
        // in “mouth” and “missing”, and the vowel that follows.
        const spoken=t=>hearthBarParty('booth',4,...hearthMeetings.bar[rook?5:2],t,4)
