@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Marr at the counter
+
+**Review 945** · [Marr’s warning](http://127.0.0.1:8942/carrier-945/review-hearth.html?start=askkade&perform=marr) · [Front, profile and counter lighting](http://127.0.0.1:8942/carrier-945/faces.html#bartender) · [Rook and Kade](http://127.0.0.1:8942/carrier-945/faces.html). Select the highlighted temporary pilot. Play voice starts the installed clip. Scrub to 4.28, 6.74 and 7.48 s for the mouth. Return to live resumes the booth. The four-second booth render matches 944 byte for byte.
+
+**beaaf1ae** on expansion/beams-and-discoveries · Marr’s first warning now has a phoneme alignment, brow movement, timed blinks and a moving tongue and lips. Refit his eyes, jaw, nose and temple curls. Smoothed the neck turn and fixed a software rendering hole below his ear. The original counter performance is also available from the local review page. See Review 945 in [SCENE-DETAIL.md](SCENE-DETAIL.md) for reproduction and remaining visual work.
+
+**Verification** · 256 selected tests passed. Reran the 37 review, speech and software deck tests after extending the direct-link and culling checks. Both scene shader variants linked. Verified build and served bundle, all eleven clip files, gallery and neutral/oblique software renders. Browser host unavailable. Live WebGL and sound sync still need review. Keep the people-first review limited to these three until Jeremy comments. The temple greys, ear and collar, mouth interior and expression still merit review. The earlier pilot feedback and broader game work remain open. Main unchanged. Preserve unrelated handoff whitespace, npc-cargo and untracked work.
+
 ## December 18 · Hearth character fittings
 
 **Review 944** · [943, 944 and the painting, with front and profile studies](http://127.0.0.1:8942/carrier-944/faces.html) · [Moving Ask Kade](http://127.0.0.1:8942/carrier-944/review-hearth.html?start=askkade). Jeremy liked the improved models and flagged Rook’s oversized upper arms and protruding jaw, Kade’s torso, chin and puffy cheeks, and the bartender. Keep Rook, Kade and Olin Marr as the examples to review before applying the method to other people. Finish people before scenes and objects. See [the reproducible process](SCENE-DETAIL.md) under Review 944.
