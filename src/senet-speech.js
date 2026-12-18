@@ -20,13 +20,14 @@ const senetPhoneFamily={
  AY:'AA',AW:'AA',EY:'EH',OW:'AO'
 };
 const senetDiphthongEnd={AY:'EE',AW:'W',EY:'EE',OW:'W'};
-function senetPhoneShape(index,time,phones=senetDoorPhones,seconds=senetDoorSeconds){
+function senetPhoneShape(index,time,phones=senetDoorPhones,seconds=senetDoorSeconds,jawDelay=0){
  const [at,phone]=phones[index],start=at*.01;
  const end=(phones[index+1]?.[0]??seconds*100)*.01;
  const first=senetArticulation[senetPhoneFamily[phone]],second=senetArticulation[senetDiphthongEnd[phone]];
  if(!second)return first;
- const shift=smoothStep(clamp(((time-start)/(end-start)-.24)/.64,0,1));
- return first.map((value,i)=>value+(second[i]-value)*shift);
+ const glide=t=>smoothStep(clamp(((t-start)/(end-start)-.24)/.64,0,1));
+ const lips=glide(time),jaw=jawDelay?glide(time-jawDelay):lips;
+ return first.map((value,i)=>value+(second[i]-value)*(i===0?jaw:lips));
 }
 function senetDoorPerformance(time,take){
  let index=0;
@@ -72,9 +73,13 @@ function boothArticulation({phones,seconds},time,energy){
   // A glide changes shape inside a single phone. Sample along it
   // rather than applying the current pose to its entire duration.
   const steps=senetDiphthongEnd[phone]?6:1;
+  // In a closing diphthong the lips anticipate the glide before
+  // the mandible follows. Otherwise the end of an M can mask almost
+  // the entire open part of "mouth". Keep the lips on clip time.
+  const delay=Math.min(.044,(b-a)*.29);
   for(let j=0;j<steps;j++){
    const start=a+j*(b-a)/steps,end=a+(j+1)*(b-a)/steps;
-   const target=senetPhoneShape(i,(start+end)*.5,phones,seconds);
+   const target=senetPhoneShape(i,(start+end)*.5,phones,seconds,delay);
    const opening=target[0],vowel=ramp((opening-.30)/.26);
    shape[0]+=(weight(end,.10)-weight(start,.10))*(opening+.255*vowel);
    const lipWeight=steps===1?lips:weight(end,.068)-weight(start,.068);

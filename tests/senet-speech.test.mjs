@@ -62,6 +62,21 @@ test('Hearth vowels clear the fitted lip seal and return to a full closure',()=>
  assert.ok(data.open.every(value=>value>.58&&value<.90),JSON.stringify(data.open));
 });
 
+test('Rook releases the M into the open part of mouth before rounding off the vowel',()=>{
+ const {run}=game();
+ const samples=run(`[2.09,2.16,2.20,2.24,2.30].map(t=>{
+   const {cast}=hearthBarParty('booth',4+t,...hearthMeetings.bar[5],t,4+t);
+   const {jaw,round,press,tongue}=cast.find(a=>a.role==='rook').performance;
+   return {jaw,round,press,tongue};
+ })`);
+ const [closed,onset,open,glide,end]=samples;
+ const info=JSON.stringify(samples);
+ assert.ok(closed.jaw===0&&closed.press>.65,info);
+ assert.ok(onset.jaw>0&&onset.jaw<open.jaw&&open.jaw>.5,info);
+ assert.ok(glide.round>open.round&&glide.jaw<open.jaw&&glide.jaw>.4,info);
+ assert.ok(end.jaw<.25&&end.tongue>.6,info);
+});
+
 test('aligned Senet consonants, vowels and pauses belong to the installed recording',()=>{
  const {run}=game();
  const [clip,hash,seconds]=run('[senetDoorRecording,senetDoorClipHash,senetDoorSeconds]');
