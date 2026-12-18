@@ -804,7 +804,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(p.mission?.courier&&!off)[text,hint]=courierOrders();
  if(p.reliefHand){const orders=couplingOrders();if(orders)[text,hint]=orders}
  if(p.chairRun){const orders=chairFlightOrders();if(orders)[text,hint]=orders}
- if(st?.kind==='escortRun'&&!off)[text,hint]=boardEscortOrders();
+ const convoyOrders=st?.kind==='escortRun'&&!off&&boardEscortOrders();
+ if(convoyOrders)[text,hint]=convoyOrders;
  const freight=!off&&p.mission?.recovery&&recoveryGuide();
  if(freight){text=freight.title;hint=freight.hint}
  const strike=!off&&p.mission?.strike&&strikeGuide();
@@ -852,6 +853,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const helm=$('#pump-helm');
  const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
  const control=escort?.control||
+  (convoyOrders&&text===convoyOrders[0]&&hint===convoyOrders[1]&&convoyOrders[2])||
   (letter&&text===letter.title&&hint===letter.hint&&letter.control)||
   (sectorLeg&&text===sectorLeg.title&&hint===sectorLeg.hint&&sectorLeg.control)||
   (berthGuide&&text===berthGuide.title&&hint===berthGuide.hint&&berthGuide.control)||

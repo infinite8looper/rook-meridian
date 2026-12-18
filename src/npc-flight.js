@@ -209,7 +209,7 @@ function updateNpcRoute(e,dt,assignedPort=null){
  const bank=nearPort?-e.berthYawRate*.25:clamp(-error*.3,-.5,.5);
  e.roll=(e.roll||0)+(bank-(e.roll||0))*(1-Math.exp(-dt*3));
  const slowTurn=obstacle&&!e.orbitalDetour;
- const forming=(e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol||e.deliveryPort||e.riftLine)&&flight.autoMode==='formation'&&flight.auto===e.id;
+ const forming=(e.boardHauler||e.shelfRole==='trader'||e.walkerPacket||e.claimTrain||e.saffronPatrol||e.deliveryPort||e.riftLine)&&flight.autoMode==='formation'&&flight.auto===e.id;
  const escortGap=forming?dist(e.pos,flight.pos):0;
  let cruiseRange=clearance>(e.cruise?500:800);
  if(!assignedPort){
