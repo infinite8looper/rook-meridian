@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth eyes, smile and moving grip
+
+**People first** · [Review 923 on this Mac](http://127.0.0.1:8942/carrier-923/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s → Rook’s face and Kade’s face. Try Rook’s grip, then Back to game → Mug and hand → Replay at ¼ speed. Use Pose at 2.09–2.78 s. Use Play voice separately. Rebuild instructions and a repeatable comparison procedure are in docs/SCENE-DETAIL.md. Keep this one-scene study on expansion/beams-and-discoveries for Jeremy’s visual review before any rollout.
+
+**7e4c46f1, f7993575 and aac11985** · Fitted Rook’s palm through the turn, rounded the open thumb, curved the finger paths around the handle and adjusted the upper teeth, lip shadow, both irises and eye socket shading. The minimum middle fingertip landmark distance now measures 20.8 mm across 61 poses, previously about 11 mm. Thumb variation is under 1 mm. The wrist clears the band across 181 sampled poses. Check actual appearance independently of these numbers.
+
+**Checks** · 230 targeted tests passed on Node 22.16 in the isolated preview build. Both shader variants compiled and linked with glslang. Verified the served JS, painting and ten voice files against disk. Inspected actual game meshes with DeckRaster in the four-second two-shot and diagnostic close-ups. Browser control and offscreen graphics were unavailable, so WebGL appearance, motion in real time and audio playback still need review.
+
+**Next** · Compare the characters first in the browser. Rook’s smile is narrower than the reference. Check his cheek and lip corners, Kade’s downcast gaze, lid margins, jaw-to-neck joins, flyaways, her shoulder plates and the cuff shadows on the crossed hands. Watch the grip and the visible seam near the bracelet. Keep the larger room, narrative and gameplay work in the backlog. Preserve unrelated local changes.
+
 ## December 18 · Hearth hand contact and sleeves
 
 **People first** · [Review 920 on this Mac](http://127.0.0.1:8942/carrier-920/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s. Start on the faces, then Rook’s grip and Kade’s hands. In the live camera try Mug and hand or Crossed hands. Watch 2.09–2.78 s and rotate the camera. Keep this a one-scene study on expansion/beams-and-discoveries for Jeremy to review before any broader rollout. See docs/SCENE-DETAIL.md for how to reproduce the comparison.
