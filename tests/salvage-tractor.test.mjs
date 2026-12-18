@@ -59,8 +59,9 @@ test('broken, spoiled and mission-specific contacts leave the pilot inventory al
 test('a canister touching the emitter and a partial remainder both require the full pickup time',()=>{
  const run=rig();run(`const can=drop('Water',2,0);p.cargo.Water=holdSize()-1;select(can);
   updateSalvageTractor(.999);const first=can.amount;updateSalvageTractor(.001);
+  const clear=dist(can.pos,flight.pos)>pilotModelRadius()+can.r;
   p.cargo.Water-=1;select(can);updateSalvageTractor(.999);const second=can.amount;updateSalvageTractor(.001);`);
- assert.equal(run('first'),2);assert.equal(run('second'),1);
+ assert.equal(run('clear'),true);assert.equal(run('first'),2);assert.equal(run('second'),1);
  assert.equal(run('can.dead&&p.cargo.Water===holdSize()'),true);
 });
 

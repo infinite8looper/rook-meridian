@@ -74,3 +74,39 @@ test('both Glass Gate leads rotate through the public bar and only an active tip
  assert.ok(run("dist(mark().pos,nativeWreckPoint(p.system,wreckLead('Strike Plate').search.start))<1&&flight.auto===mark().id"));
  assert.ok(run("!locationKnown(wreck('Brood Hen'))&&!locationKnown(wreck('Strike Plate'))"));
 });
+
+test('partly unloaded live freight waits outside the hull and the pilot can make room from Orders',()=>{
+ const run=pilot(true);
+ run(`p.ship=U.ships.findIndex(h=>h.cargo>25);doAction('wrecklead:Brood%20Hen');embark();
+ const hen=()=>wreck('Brood Hen'),flask=()=>world.find(q=>q.outerWreck&&!q.dead&&q.good==='Alien Organisms');
+ at(hen().pos,[0,0,120]);updateDiscoveries();focusId=hen().id;
+ p.cargo={Water:holdSize()-20};receiveCommodity('Alien Organisms',1,100);
+ openDawnStores(hen(),hen().pos);
+ for(let i=0;i<3;i++){press();updateSalvageTractor(2);reload()}`);
+ assert.ok(run('load()===holdSize()&&graveState(hen()).remaining===1'));
+ assert.equal(run("p.basis['Alien Organisms']"),5);
+ assert.ok(run("dist(flask().pos,flight.pos)>pilotModelRadius()+flask().r"));
+ assert.match(run("independentBrief()"),/Hold full.*× 1/);
+ run("press()");
+ assert.ok(run("page==='cargo'&&mode==='menu'"));
+ run("doAction('jettison:'+U.goods.findIndex(g=>g.name==='Water'));back();press();updateSalvageTractor(2);reload()");
+ assert.ok(run("hen().salvaged&&!flask()&&p.cargo['Alien Organisms']===21&&!mark()"));
+});
+
+test('buying a survey keeps the route at the counter without changing the active course',()=>{
+ const run=pilot();
+ run(`routeEnd='Texas';
+ const bill=chartOffers()[0].name,other=chartOffers()[1].name,before=p.credits,price=chartPrice(bill);
+ const buy=()=>doAction('buychart:'+encodeURIComponent(bill));
+ const review=n=>doAction('chartreceipt:'+encodeURIComponent(n));
+ buy();buy();reload();stationPage('bar');review(other)`);
+ assert.ok(run("p.credits===before-price&&brokerChartPath().at(-1)===bill&&mode==='station'&&routeEnd==='Texas'"));
+ assert.match(run("ui.innerHTML"),/Review route/);
+ run("review(bill)");
+ assert.ok(run("page==='map'&&mapChoice===bill&&chart.level==='sector'&&routeEnd==='Texas'"));
+ run("doAction('route')");
+ assert.ok(run("routeEnd===bill&&p.credits===before-price&&mode==='station'"));
+ assert.match(run('brokerChartReceipt()'),/Course plotted/);
+ run("p.visited.push(bill)");
+ assert.equal(run('brokerChartReceipt()'),'');
+});

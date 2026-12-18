@@ -97,7 +97,9 @@ function wreckLeadGuide(){
   const ready=pods.filter(q=>!q.tractor&&inTractorRange(q)),loose=ready.find(tractorRoom);
   if(loose)return offered(title,'Open cradle · B for all nearby salvage','tow','Tractor '+loose.name,loose);
   if(pods.some(q=>q.tractor))return offered(title,'Tractor attached · hold range');
-  return offered(title,ready.length?'Make room for the remaining stores':'Select loose stores in Contacts');
+  const freight=ready.find(q=>q.lotKind==='freight');
+  if(freight)return offered(title,'Hold full · '+freight.name+' outside','cargo','Manage cargo');
+  return offered(title,ready.length?'Magazine full · return later':'Select loose stores in Contacts');
  }
  if(locationKnown(ship)&&!p.localDiscoveries?.[locationKey(ship)]?.bearingOnly)
   return offered('Hull contact · '+ship.name,displayDistance(dist(flight.pos,ship.pos))+' · leave the search line to investigate','target','Target '+ship.name);
@@ -126,6 +128,7 @@ function wreckLeadHelm(action){
    record.pos=nativeWreckPoint(p.system,record.reverse?site.search.start:site.search.end);
    e.pos=record.pos.slice();maneuver('goto',e);save();break;
   }
+  case 'cargo':openPage('cargo');break;
   case 'tow':startSalvageTractor(control.lot);break;
  }
 }

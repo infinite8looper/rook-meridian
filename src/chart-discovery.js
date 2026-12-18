@@ -7,7 +7,30 @@ function systemSurveyed(name){return (p.visited||[]).includes(name)||!!p.charted
 function chartedPath(a,b){const dispatch=dispatchCourse(a,b);if(dispatch)return dispatch;const known=knownSystems();if(!known.has(a)||!known.has(b))return [];if(a===b)return [a];const previous=new Map([[a,null]]),queue=[a];for(let i=0;i<queue.length;i++)for(const next of systemByName(queue[i])?.links||[]){if(!known.has(next)||previous.has(next)||!knownPassage(queue[i],next))continue;previous.set(next,queue[i]);if(next===b){const path=[b];while(previous.get(path[0])!==null)path.unshift(previous.get(path[0]));return path}queue.push(next)}return []}
 function chartOffers(){const known=knownSystems();return systems.filter(s=>!systemSurveyed(s.name)&&s.name!==p.system&&(known.has(s.name)||s.links.some(n=>known.has(n)))).sort((a,b)=>a.name.localeCompare(b.name))}
 function chartPrice(name){return 450+Math.max(1,systemPath(p.system,name).length-1)*250}
-function buyChart(name){if(mode!=='station'||!p.port||!chartOffers().some(s=>s.name===name))return false;const price=chartPrice(name);if(p.credits<price)return false;const path=systemPath(p.system,name);if(!path.length)return false;p.credits-=price;learnPassagePath(path);p.charted=p.charted||{};for(const stop of path)p.charted[stop]=true;log('Purchased survey · '+name);save();return true}
+function buyChart(name){if(mode!=='station'||!p.port||!chartOffers().some(s=>s.name===name))return false;const price=chartPrice(name);if(p.credits<price)return false;const path=systemPath(p.system,name);if(!path.length)return false;p.credits-=price;learnPassagePath(path);p.charted=p.charted||{};for(const stop of path)p.charted[stop]=true;
+ p.lastChartPurchase={origin:p.system,port:p.port,name,price};
+ log('Purchased survey · '+name);save();return true}
+function brokerChartPath(){
+ const bill=p.lastChartPurchase;
+ if(!bill||!p.port||p.port!==bill.port||p.system!==bill.origin||!p.charted?.[bill.name]||
+    p.visited?.includes(bill.name)||!systemByName(bill.name)||!Number.isFinite(bill.price))return;
+ const path=chartedPath(p.system,bill.name);
+ if(path.length>1)return path;
+}
+function brokerChartReceipt(){
+ const path=brokerChartPath();if(!path)return '';
+ const {name,price}=p.lastChartPurchase;
+ const line=path.map(stop=>esc(DisplayNames.text(stop))).join(' → ');
+ const plotted=routeEnd===name;
+ return '<article class="leftcard section"><span class="eyebrow">Survey broker · '+num(price)+' cr paid</span>'+
+  '<h3>'+line+'</h3><p>'+(plotted?'Course plotted · launch to follow the first crossing.':'Review the route on the sector chart, then choose Plot course.')+'</p>'+
+  button('Review route','chartreceipt:'+encodeURIComponent(name),'act')+'</article>';
+}
+function reviewBrokerChart(name){
+ if(mode!=='station'||lastPortTab!=='bar'||!brokerChartPath()||p.lastChartPurchase.name!==name)return;
+ mapChoice=name;chart.level='sector';chart.zoom=1;chart.offset=[0,0];chart.placingWaypoint=false;
+ openPage('map');
+}
 // A bar contact can sell a passage, a wreck fix or both. The second quotation
 // has its own reputation threshold, distinct from the price of the passage.
 const texasBarAgents={
