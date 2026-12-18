@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth moving lids and profile
+
+**People first** · [Side-by-side renders and painting](http://127.0.0.1:8942/carrier-941/faces.html) · [Live Ask Kade](http://127.0.0.1:8942/carrier-941/review-hearth.html?start=askkade). Try Taking a seat → Kade eye detail → Match booth detail. Scrub from 2.45 through 2.8 s and check her gaze at 4 s. Compare at 4 s → Rook’s lips and teeth → Wipe detail. Then check both head-on views and the ear during dialogue.
+
+**63f9942a** · Attached grouped lash ribbons to Kade’s upper lids and adjusted eye travel, catchlights and crease. Shaped her chin and ear, seated a small stud and tucked hair behind the ear. Adjusted lighting on her far cheek and lips, plus Rook’s incisors, tongue and lower lip. New scripts/play/hearth-face-study.mjs generates a fresh software comparison and rejects mismatched reviews. See docs/SCENE-DETAIL.md for commands, process and crop results. Use a clean checkout of the branch to recreate 941. Unrelated local changes including src/npc-cargo.js remain outside this checkpoint.
+
+**Checks** · 251 selected tests passed. Shader variants linked. Additional jaw sweep covered 51 openings for each character and three smile weights for Rook. Inspected software profile, eye, blink, teeth and four-second renders. Verified both review pages, all 15 crop references, bundle, painting and ten clips over HTTP. A repeat software render matched byte for byte. No live browser, audio playback or motion sign-off.
+
+**Next** · Keep this prototype on expansion until visual approval. Kade’s central face and lips and Rook’s smile improved on the fixed crop measures. The full ear and near eye errors rose. Kade still needs a softer ear outline, subtler stud and more natural hair behind the ear. Check dark closed lids and fine lash aliasing. Both heads need better hair edges, especially the rim-lit locks and wisps on the left of Kade and the broken highlights on Rook’s forelock. Keep the articulated mouth and jaw clearance while improving expression and facial texture.
+
 ## December 18 · Hearth sockets, cheeks and smile
 
 **People first, one room only** · [Side by side on this Mac](http://127.0.0.1:8942/carrier-940/faces.html) shows 939, 940 and the reference. These local software studies omit the window background. [Live Hearth 940](http://127.0.0.1:8942/carrier-940/review-hearth.html?start=askkade) → Compare at 4 s → select each face → Wipe detail. For speech select a line, then the head-on camera and Match booth detail. Change the angle to check the side away from the painting. Rebuild the live review using docs/SCENE-DETAIL.md. The extra still comparison is local only.
