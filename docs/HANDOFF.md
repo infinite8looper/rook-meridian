@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 18 · Neutral cast review
+
+**Current priority** · [Open neutral fittings](http://127.0.0.1:8947/) · [Process and instructions](SCENE-DETAIL.md#hearth--review-947--neutral-fittings). Jeremy wants to judge Rook, Kade and Marr at rest before assessing movement with those models held fixed. New local feedback pins are the first thing to read. Leave these renders unchanged while he reviews. Hold choreography, other people and other rooms until explicit approval. No sign-off yet.
+
+**9c247217** · On expansion/beams-and-discoveries only. Six camera angles × two framings per person. Rook 686577ca35, Kade 747a103c92, Marr 3384e48a22. Rebalanced upper arms, clothing and head proportions, chin and cheeks, adjusted collars, wrist alignment and standing posture. New fitted variants stay separate from live actors. Check the referenced regions against both illustrations and other angles. Shoulders, lapel seating, hand transitions and hair remain especially worth inspecting. Step through one character at a time and carry the exact accepted geometry into the eventual motion review.
+
+**Feedback** · Read `curl -fsS http://127.0.0.1:8947/notes` or `~/Library/Application Support/Rook Meridian/Reviews/hearth-332432fd4af914de.json`. The file appears on first save. The server uses /private/tmp/rook-dec12-tank-replot-site/carrier-947. A byte-checked archive of just the 36 images, reference atlases, manifest and annotation page is outside temporary files. If needed, restart from the repo with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/hearth-332432fd4af914de"`. Keep personal notes local. Use a separate directory for any changed geometry and retain old notes. The 8942 static site only saves to browser storage.
+
+**Verified** · Node 22.16 isolated build, 6 selected geometry checks and 1 note server test passed. Rendered 36 neutral PNGs with the game software rasterizer. Inspected front, side, reverse and angled samples. DOM exercise against an isolated notes server covered every image, add, refine, reload, show/hide, revise, conflict and remove. Chrome headless exited 134, so no live browser layout or WebGL sign-off. Preserved unrelated local edits. No motion review in this pass.
+
+**Deferred gameplay lead** · Silver Spire Orders → Dock at gallery engaged automation but the ship stayed about 2,034 m from Takase’s Arch for 72+ seconds in the VM. Recheck approach geometry after the people review using a copy of `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-berth1077938.json`. No docking changes made. Continue the existing long-term campaign and original world goals after the cast review.
+
 ## December 18 · Marr at the counter
 
 **Review 945** · [Marr’s warning](http://127.0.0.1:8942/carrier-945/review-hearth.html?start=askkade&perform=marr) · [Front, profile and counter lighting](http://127.0.0.1:8942/carrier-945/faces.html#bartender) · [Rook and Kade](http://127.0.0.1:8942/carrier-945/faces.html). Select the highlighted temporary pilot. Play voice starts the installed clip. Scrub to 4.28, 6.74 and 7.48 s for the mouth. Return to live resumes the booth. The four-second booth render matches 944 byte for byte.
