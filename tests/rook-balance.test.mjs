@@ -91,3 +91,27 @@ test('neutral fit reflects anatomy without mirroring scars, hair or the wristban
  soles(draws);
  for(const [i,d] of feet.entries())assert.ok(Math.abs(bottom(d)-ground[i])<1e-8);
 });
+
+test('a pulled outer ear is paired across UV seams while the cheek fit remains identical',()=>{
+ const half=[[85,1560,-6],[92,1589,-18],[86,1595,3],[69,1580,49]];
+ const donor=[],xyz=[];
+ for(const s of [1,-1])for(const [x,y,z] of [...half,half[0]]){
+  donor.push(s*x,y,z,0,0,0,0,0);
+  xyz.push([s*x+(s===1?3:0),y-1484,z+s*2]);
+ }
+ const headFaces=[0,1,2,4,2,3,5,7,6,9,8,7];
+ const p=Float64Array.from(headFaces.flatMap(v=>xyz[v]),x=>x/836);
+ const n=Float64Array.from(p,(_,i)=>i%3===2?1:0);
+ const source={p,n,headFaces};
+ const control={obj:{m:source}},tucked={obj:{m:source}};
+ balanceFace(control,donor);
+ balanceFace(tucked,donor,true);
+ const q=tucked.obj.m.p;
+ assert.ok(control.obj.m.p[0]+control.obj.m.p[18]>.001);
+ for(const [a,b] of [[0,6],[1,8],[2,7],[3,9]])for(let k=0;k<3;k++)
+  assert.ok(Math.abs(q[3*a+k]-(k?1:-1)*q[3*b+k])<1e-12);
+ assert.deepEqual(q.slice(0,3),q.slice(9,12));
+ assert.deepEqual(q.slice(15,18),control.obj.m.p.slice(15,18));
+ assert.ok(q[1]<p[1]&&q[2]<p[2]);
+ assert.ok(tucked.obj.m.n.every(Number.isFinite));
+});

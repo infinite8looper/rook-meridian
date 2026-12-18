@@ -26,7 +26,7 @@ export function referenceViews(ref,cameras,folder){
 // Silhouette correspondences alone can pull just the foremost fold
 // inward. The next fold then becomes the edge. Keep compact groups of
 // underlying surface samples behind the measured outer boundary too.
-function hullSamples(view,src,rest,observe,pressure){
+function hullSamples(view,src,rest,observe,pressure,[low,high]=[45,1250]){
  const {width:w,height:h,cos,sin,level,center,scale,mask,rollCos,rollSin}=view;
  const borders=view.borders??=Array.from({length:h},(_,y)=>{
   const row=mask.subarray(y*w,(y+1)*w);
@@ -45,7 +45,7 @@ function hullSamples(view,src,rest,observe,pressure){
  const cells=new Map();
  for(let j=0;j<src.length;j+=3){
   const x=src[j],y=src[j+1],z=src[j+2];
-  if(y>1250||y<45)continue;
+  if(y>high||y<low)continue;
   const s=8000/(8000-x*sin-z*cos);
   const u=(center-w/2+scale*(z*sin-x*cos))*s,v=(level-y)*scale*s;
   const px=w/2+(u*rollCos-v*rollSin),py=h/2+(v*rollCos+u*rollSin);
@@ -282,7 +282,7 @@ export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===
    view.weight=influence[view.name]??1;
    if(garments)view.weight=view.name.startsWith('rear-')?2.45:view.name==='body-6'?1.5:1;
    view.weight=viewWeights[view.name]??view.weight;
-   if(pass<steps&&hull?.[view.name])hullSamples(view,moved,points,residual,hull[view.name]);
+   if(pass<steps&&hull?.[view.name])hullSamples(view,moved,points,residual,hull[view.name],band);
    const score=scan(view,moved,index,false,residual);
    if(pass<steps)scan(view,moved,index,true,residual);
    return (100*score).toFixed(1);

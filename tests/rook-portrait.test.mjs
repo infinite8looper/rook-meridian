@@ -22,7 +22,7 @@ test('the fitted head rejects other residents and non-rest frames',()=>{
  assert.throws(()=>skinAtlas(head(),{w:1536,h:1024,pixels:[]}),/portrait sheet/);
 });
 
-test('the cylindrical hair wrap preserves the face, its paint and the crown island',()=>{
+for(const ears of [false,true])test('the cylindrical hair wrap preserves the face, its paint and the crown island, tuck '+ears,()=>{
  const d=head();
  portrait(d);
  const old=d.obj.m;
@@ -35,7 +35,7 @@ test('the cylindrical hair wrap preserves the face, its paint and the crown isla
  const before=atlas.pixels.slice();
  const source={images:[]};
  assert.throws(()=>fitLocks({...d,key:'kade'},atlas,source),/balanced Rook/);
- fitLocks(d,atlas,source);
+ fitLocks(d,atlas,source,undefined,undefined,ears);
  const m=d.obj.m;
  for(const k of ['p','n','panelUV'])assert.deepEqual(m[k].slice(0,27),old[k].slice(0,27));
  assert.deepEqual(atlas.pixels.subarray(0,500*4*atlas.w),before.subarray(0,500*4*atlas.w));
@@ -46,7 +46,8 @@ test('the cylindrical hair wrap preserves the face, its paint and the crown isla
   assert.ok(u>=0&&u<atlas.w&&v>=0&&v<1000);
   if(v<500)continue;
   const pixel=4*(Math.floor(u)+Math.floor(v)*atlas.w);
-  assert.equal(atlas.pixels[pixel],140);
+  if(ears)assert.ok(atlas.pixels[pixel]>=120&&atlas.pixels[pixel]<=140);
+  else assert.equal(atlas.pixels[pixel],140);
   assert.equal(atlas.pixels[pixel+3],255);
   mapped++;
  }

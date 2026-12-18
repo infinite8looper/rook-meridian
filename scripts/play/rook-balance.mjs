@@ -3,7 +3,7 @@ import {transformSurface} from './studio-volume.mjs';
 // painting, poses, subdivision or silhouette optimization. UV seams can
 // give one anatomical point several indices, all at the same position.
 const ramp=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-export function balanceFace(head,donor){
+export function balanceFace(head,donor,ears=false){
  const m=head.obj.m,n=m.n.slice(),p=m.p.slice(),ids=m.headFaces;
  const slots=new Map(),opposite=new Map(),base=donor.length/8;
  const xyz=(v,s)=>[s*donor[8*v],donor[8*v+1],donor[8*v+2]].join('/');
@@ -20,9 +20,22 @@ export function balanceFace(head,donor){
   const x=Math.abs(p[i]-p[j])*418,y=(p[i+1]+p[j+1])*418+1484,z=(p[i+2]+p[j+2])*418;
   const gate=ramp(1462,1490,y)*ramp(1705,1660,y)*ramp(-28,17,z);
   const mouth=ramp(46,28,x)*ramp(73,88,z)*ramp(1510,1529,y)*ramp(1565,1549,y);
-  const strength=gate*(1-mouth);
+  // Extend the paired surface through the helix, easing back into
+  // the skull. The preceding fit stops short of the outer ear.
+  const ear=ears?ramp(64,82,x)*ramp(-60,-33,z)*ramp(1532,1559,y)*ramp(1640,1610,y):0;
+  const strength=Math.max(ear,gate)*(1-mouth);
   const cheek=ramp(46,81,x)*ramp(1660,1604,y)*ramp(1530,1582,y)*ramp(-12,28,z);
   const target=[(p[i]-p[j])*.5*(1-.036*cheek),(p[i+1]+p[j+1])*.5,(p[i+2]+p[j+2])*.5];
+  if(ear){
+   // The curved lower rim turns back towards the neck. Local offsets
+   // here are in mm on the neutral actor, converted to donor units.
+   const rim=ear*ramp(77,91,x)*ramp(15,-4,z);
+   target[0]+=Math.sign(target[0])*rim*1.2/836;
+   const lobe=ear*ramp(71,85,x)*ramp(15,1,z)*ramp(1580,1559,y);
+   target[1]-=lobe*(4.4-.068*(x-82)**2-.016*(z+4)**2)/836;
+   target[0]+=Math.sign(target[0])*lobe*(.9-.35*(x-82))/836;
+   target[2]-=(rim*2.5+lobe*4.8)/836;
+  }
   const delta=target.map((x,k)=>(x-p[i+k])*strength);
   changes.set(key,delta);
  }
