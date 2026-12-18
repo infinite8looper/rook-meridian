@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth jaw and collar study
+
+**People first** · [Hearth 932 on this Mac](http://127.0.0.1:8942/carrier-932/review-hearth.html?start=askkade) → Compare at 4 s → Rook’s jaw, Kade’s collar seam or Below Kade’s ear. Use Wipe detail. Compare the start of the lean and Kade’s turn back from the wristband at quarter speed. Keep the character work on expansion/beams-and-discoveries until Jeremy reviews this scene. Main unchanged.
+
+**57ba525d and cadcac23** · Broadened the neck bend on the two pilots after measuring a fold inside Rook’s turn. Corrected the double chin shadow by storing the light at rest. Refitted Rook’s shirt, snap fasteners and zipper. Raised Kade’s base layer and built the standing side of her collar with binding and stitching. Compared the posed heads and coats separately, then together in the software renderer. See [the scene study](SCENE-DETAIL.md) for the measurements and process. Both shader variants linked. Passed 241 checks, then reran all 14 flight review tests after adding the three crops and per-crop scores. Verified the served bundle, new comparison controls, reference and ten recordings. Browser host unavailable on retry, so live WebGL, sound and Jeremy’s approval are open.
+
+**Next** · The tight neckline measurement improved but the small area below Kade’s ear diverged further from the painting. The closer rigid fit clipped her cheek on entry. Preserve the 17-pose intersection check. Consider a flexible facing that yields during the lean. Check the edge of Rook’s open shirt under the ear, Kade’s narrow shoulder cap, Rook’s outside elbow and the thumb around the handle. Keep 931 as the earlier comparison. No broader scene rollout yet.
+
 ## December 18 · Hearth eyelines and smile
 
 **Current review** · [Hearth 931 on this Mac](http://127.0.0.1:8942/carrier-931/review-hearth.html?start=askkade) includes 930 below. Choose Compare at 4 s → Rook’s face or Rook’s smile → Wipe detail. Check Kade’s face and hands as well. Use the game camera and quarter-speed replay for the lean. Keep the visual study on expansion/beams-and-discoveries. Jeremy wants people first and a review of this scene before any broader rollout.
