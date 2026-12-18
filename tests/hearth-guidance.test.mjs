@@ -558,6 +558,58 @@ function boothSkinGeometry(run,build){
  })())`));
 }
 
+test('the heel of Rook’s palm stays tucked under the bracelet through the wrist turn',()=>{
+ const run=open(new Map());
+ // Clip every nearby mesh edge at the ends of the sleeve and the
+ // two printed rims. Checking corner positions alone misses the taper.
+ const fit=run(`(()=>{
+ const hand=Landmarks.boothCupHand(),edges=new Map();
+ for(let i=0;i<hand.skinFaces.length;i++){
+   const j=i%3===2?i-2:i+1;
+   if(Math.min(hand.p[3*i+2],hand.p[3*j+2])>.065)continue;
+   const a=hand.skinFaces[i],b=hand.skinFaces[j];
+   edges.set(Math.min(a,b)*65536+Math.max(a,b),[i,j]);
+ }
+ let clearance=1,closest=0,frames=0;
+ for(let frame=0;frame<=180;frame++){
+   const t=frame/60;
+   let arm;
+   renderer.mesh=(key,b,pos,scale,basis,material)=>{
+     if(key==='arrival forearm rook1 rolled wrist')arm={pos,scale,basis};
+     if(key!=='booth cup grip')return;
+     frames++;
+     const samples=new Map();
+     function point(i){
+       const id=hand.skinFaces[i];
+       if(!samples.has(id)){
+         const q=hand.p.slice(3*i,3*i+3).map((x,k)=>x+material.poseWeight*hand.poseShape[6*i+k]);
+         const p=V.sub(mountToWorld(q,pos,basis,scale),arm.pos);
+         samples.set(id,arm.basis.map(v=>V.dot(v,p)/arm.scale));
+       }
+       return samples.get(id);
+     }
+     function measure([x,y,z]){
+       const r=.038+.002*clamp((y+.221)/.023,0,1)-2*Math.max(0,-.221-y,y+.198);
+       const d=(1-Math.hypot(x/r,z/(r-.007)))*(r-.007);
+       if(d<clearance){clearance=d;closest=t}
+     }
+     for(const [i,j] of edges.values()){
+       const a=point(i),b=point(j);
+       if(a[1]>=-.222&&a[1]<=-.197)measure(a);
+       if(b[1]>=-.222&&b[1]<=-.197)measure(b);
+       for(const y of [-.222,-.221,-.198,-.197]){
+         if((a[1]-y)*(b[1]-y)<0)measure(V.mix(a,b,(y-a[1])/(b[1]-a[1])));
+       }
+     }
+   };
+   arrivalActor(hearthBarParty('booth',t,'','',0,t).cast[0],t);
+ }
+ return {clearance,closest,frames};
+})()`);
+ assert.equal(fit.frames,181);
+ assert.ok(fit.clearance>0&&fit.clearance<.01,JSON.stringify(fit));
+});
+
 test('the fingers stay separate as Rook curls them around the handle',()=>{
  const run=open(new Map());
  const hand=JSON.parse(run('JSON.stringify({open:crewHandVertices,closed:crewCupHand,faces:crewHandFaces})'));

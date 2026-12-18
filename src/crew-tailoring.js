@@ -93,6 +93,33 @@ const boothPanels={
  plateLeft:[[620,4],[-794,441,.096],[-182,-642,.293],[-454,-513,-.284],
    [[388,1408,1426],[407,1408,1466],[441,1412,1493],[452,1432,1504],[480,1493,1518]]]
 };
+// The forearm rotates into a palm measured in a different frame. Let
+// the back of the hand carry the visible skin up to the hospital band.
+// Match the two end poses separately. Fade out before the finger roots.
+function boothPalmHeel(p,n,closed){
+ const z=p[2];
+ if(z>=.058)return;
+ function frame(z){
+   const ramp=t=>smoothStep(clamp(t,0,1));
+   // Tuck the cut edge under the narrow axis of the bracelet even
+   // at maximum extension on the approach to the handle.
+   const tuck=.33*(1-ramp((z+.038)/.024));
+   const w=ramp((z+.038)/.025)*(1-ramp((z-.003)/.055));
+   const taper=ramp((z+.014)/.035);
+   const stretch=closed?.88-.67*taper:.76-.22*taper;
+   const breadth=closed?.39-.36*taper:.29-.17*taper;
+   return [1+w*breadth-tuck,1+w*stretch-tuck,-w*(closed?.004:.002),w*(closed?.011-.007*taper:.009)];
+ }
+ const [x,y]=p,[a,b,dx,dy]=frame(z);
+ const h=.0001,lo=frame(z-h),hi=frame(z+h);
+ const du=(x*(hi[0]-lo[0])+hi[2]-lo[2])/(2*h);
+ const dv=(y*(hi[1]-lo[1])+hi[3]-lo[3])/(2*h);
+ const u=n[0]/a,v=n[1]/b;
+ p[0]=a*x+dx;p[1]=b*y+dy;
+ const normal=V.unit([u,v,n[2]-u*du-v*dv]);
+ for(let i=0;i<3;i++)n[i]=normal[i];
+}
+
 // Split long edges before binding the paint. A shared curved midpoint
 // keeps the two adjoining triangles watertight. Preserve every original
 // point, especially the pads touching the strap, oak and opposing palm.
@@ -108,6 +135,8 @@ function refineBoothHand(m,mirror){
      if(curl){
        v.q=p.map((x,k)=>x+m.poseShape[6*corner+k]);
        v.r=n.map((x,k)=>x+m.poseShape[6*corner+3+k]);
+       boothPalmHeel(v.p,v.n,false);
+       boothPalmHeel(v.q,v.r,true);
      }
      vertices.set(id,v);
    }
