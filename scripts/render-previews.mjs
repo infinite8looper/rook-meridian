@@ -2,7 +2,7 @@ import {cueHarborCrossing,captureWarehouseLaunch,verifyWarehouseLaunch,verifyEas
 import {apronRange,writeApronReceipt} from './previews/apron.mjs';
 import {audioPreviews} from './previews/parts.mjs';
 import {workshopFilm} from './previews/workshop-films.mjs';
-import {CaptureCommandTimeout,captureStill} from './previews/browser-retry.mjs';
+import {CaptureCommandTimeout,captureDeadline,captureStill} from './previews/browser-retry.mjs';
 import {havenFilm,hearthFilm,barFilm,verifyRecordedLines} from './previews/haven.mjs';
 // Capture the deployed build with a separate browser profile; Node 22, Chrome.
 import {spawn,execFileSync} from 'node:child_process';
@@ -237,7 +237,7 @@ async function capture(name,url,take){
    if(msg.error)job.reject(Error(msg.error.message));else job.resolve(msg.result);
   };
   const send=(method,params={},stage='')=>new Promise((resolve,reject)=>{
-   const id=++sequence,timer=setTimeout(()=>reject(new CaptureCommandTimeout(name,stage?method+' ('+stage+')':method)),take||scenes[name]?.nativePixels?300000:90000);
+   const id=++sequence,timer=setTimeout(()=>reject(new CaptureCommandTimeout(name,stage?method+' ('+stage+')':method)),captureDeadline(scenes[name],take,stage));
    jobs.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params}));
   });
   const evaluate=async (expression,stage)=>{
