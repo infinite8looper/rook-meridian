@@ -542,3 +542,17 @@ test('the private offer resumes at the selected reply and the reunion pays once 
   assert.equal(run('p.orderContact'),choice==='keep');
  }
 });
+
+test('the mess decision shows the actual surviving bank and reserves, then reflects the dealer visit',()=>{
+ const run=game(true);
+ run(`mountViewer=()=>{};p=newPilot('classic');
+ Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName,lairBookmark:'offer',
+  ship:U.ships.findIndex(h=>h.name==='Lintel'),mounts:[0,null,0,0],bats:0,bots:11});
+ stationFerry(p.system);spawnLocal();stationPage('lair')`);
+ assert.match(run('ui.innerHTML'),/Lintel · Guns 3\/4 · Batteries 0\/22 · Nanobots 11\/22 · Check Guns and Repairs/);
+ run("lairAction('later');p.mounts[1]=0;p.bats=p.bots=22;p.hull=maxHull();stationPage('lair')");
+ assert.doesNotMatch(run('ui.innerHTML'),/Guns 4\/4/);
+ run("for(let i=0;i<8&&lairLine('offer')!=='offer';i++)lairAction('next')");
+ assert.match(run('ui.innerHTML'),/Guns 4\/4 · Batteries 22\/22 · Nanobots 22\/22/);
+ assert.doesNotMatch(run('ui.innerHTML'),/Check Guns|Check Repairs/);
+});

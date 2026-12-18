@@ -330,7 +330,7 @@ function showLairRoom(turnOrder=false){
   if(key==='messSignature')actions=act('Put it beside the cups','next',true);
  }
  if(room==='lab'&&keys.indexOf(key)>keys.indexOf('sound'))scene={...scene,art:'folio-network'};
- showPortDialogue('lair',scene,lairTalk[key],actions);
+ showPortDialogue('lair',scene,lairTalk[key],actions,0,undefined,null,key==='offer'?ferryPreflight():'');
 }
 function lairAction(action){
  const room=lairRoom();if(!room||mode!=='station'||lastPortTab!=='lair')return;
