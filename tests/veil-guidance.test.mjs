@@ -158,6 +158,7 @@ for(const lost of [[],['press1','press3']]){
   assert.match(run("brief()"),/Return to the concourse with Anja/);
   run("nextPaper();resume()");
   assert.ok(run("p.kesselPlans==='Rook'&&!p.kesselAtTable"));
+  assert.ok(run("p.log.some(line=>line.includes('Niko’s key')&&line.includes('Otto’s plans'))"));
   assert.match(run("brief()"),/Launch from Amber Rest/);
  });
 }
@@ -353,4 +354,39 @@ test('Amber Rest assigns the new guns to both attacking waves and leaves ongoing
   assert.equal(run("first9('reserve1')"),legacy?'Long Draw Mk I':'Violet Lance IV');
   assert.equal(run("first9('press1')"),'Kiln Edge Mk II');
  }
+});
+
+test('a log diversion follows one Press pod until tractor range and leaves the escape course intact',()=>{
+ const run=visit(10);
+ run(`const s=stateNow();updateKesselFlight(.05);kesselPhase('attack');manualFlight();
+  const pilot=expeditionShip('rebel3');
+  pilot.pos=V.add(tractorOrigin(),[2200,-pilot.r-8,0]);releasePressPod(pilot);
+  kesselPhase('outbound');const pod9=()=>world.find(e=>!e.dead&&e.yardPatient==='Brand');
+  const lamp9=obj().name;openPage('log')`);
+ assert.ok(run(`ui.innerHTML.includes('data-action="goto:'+pod9().id+'"')`));
+ assert.match(run('ui.innerHTML'),/Fly to pod/);
+ run("doAction('goto:'+pod9().id);resume()");
+ assert.ok(run("target()===pod9()&&getE(flight.auto)===pod9()&&helmButton().hidden"));
+ assert.match(run("brief()"),/Brand.*90 s air.*Closing to 1.5 km/);
+ run('keyFlight("Escape",{})');
+ assert.equal(run('helmButton().textContent'),'Approach Brand');
+ run("const old=helmButton().dataset.action;tapHelm();doAction(old)");
+ assert.ok(run("getE(flight.auto)===pod9()"));
+ run('flight.pos=V.add(pod9().pos,[0,0,480]);manualFlight();doAction(old)');
+ assert.ok(run("!flight.auto&&!pod9().tractor"));
+ assert.match(run('helmButton().textContent'),/Tractor all · Brand/);
+ run('tapHelm();updateSalvageTractor(.2,true);updateYardPods(.2,false)');
+ assert.ok(run("pod9().tractor&&helmButton().hidden"));
+ run('updateSalvageTractor(2,true);updateYardPods(2,false);keyFlight("KeyN",{})');
+ assert.ok(run("!pod9()&&obj().name===lamp9&&target()===obj()"));
+ assert.match(run('helmButton().textContent'),/Approach light 1/);
+});
+
+test('all five Press pilots can sign at Night Ferry without reporting Riveter safe',()=>{
+ const run=visit(12);
+ run('p.amberWatches={missing:[4],aboard:[2,3,4,0,1]}');
+ assert.equal(run("nightFerryRegister().split('Sick bay').length-1"),5);
+ assert.match(run('nightFerryRegister()'),/sixth line for Anja/);
+ assert.match(run('pressWire()'),/5 pods.*calls about Riveter\./);
+ assert.doesNotMatch(run('nightFerryRegister()'),/No reply/);
 });
