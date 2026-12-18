@@ -900,8 +900,7 @@ function finishExpeditionLeg(arriving){
  }
  if(p.mission?.expeditionState?.prisonEscape){
   const s=p.mission.expeditionState;stopFrostlineRecall(s.prisonEscape);rememberPrisonWing(s);
-  p.downriverBoats={escaped:[...(s.evacuated||[])],lost:s.lost.filter(role=>/^boat[0-2]$/.test(role)).map(role=>Number(role.slice(4)))};
-  if(s.prisonEscape.linnet)p.downriverBoats.linnet=s.prisonEscape.linnet;
+  p.downriverBoats=downriverManifest(s);
  }
  if(p.mission?.expeditionState?.vigilFold){p.mission.foldCrossed=true;p.zone21Survey=1}
  const run=p.mission?.expeditionState?.wickAssault;

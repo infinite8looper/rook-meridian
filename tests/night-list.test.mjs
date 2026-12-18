@@ -96,3 +96,21 @@ test('only a confirmed loss opens the rope room, and each recording gets its own
   assert.ok(r("['captain','watch'].every(id=>{const [speaker,line]=ropeRoomStrip(id);return VoiceBank.clips[VoiceBank.key(line,speaker)]})"));
  }
 });
+
+test('the lamp and tow stay with their own boats through the crossing, log and family replies',()=>{
+ const r=desk();
+ r(`const escape={evacuated:[2,0,1],lost:['strider','block0'],prisonEscape:{linnet:{outcome:'guided'},may:{outcome:'free',stop:[7,8,9]}}};
+  p.downriverBoats=downriverManifest(escape);
+  save();startPilot('classic');openList();hear();correct()`);
+ assert.ok(r("p.downriverBoats.mayTowed===true&&!p.downriverBoats.may"));
+ assert.match(r("downriverBoatLog()"),/Two flashes for Linnet.*Little May when the tractor/);
+ r("visit();openList();tap('read0')");
+ assert.match(r("nightListLog()"),/pilot with the lamp/);
+ assert.doesNotMatch(r("nightListLog()"),/reel that stuck/);
+ r("tap('read1');save();startPilot('classic')");
+ assert.match(r("nightListLog()"),/reel that stuck/);
+ r("p.downriverBoats.lost=[1,2]");
+ assert.doesNotMatch(r("nightListLog()+downriverBoatLog()"),/pilot with the lamp|reel that stuck|Two flashes|tractor went slack/);
+ r("p.downriverBoats={escaped:[1,2],lost:[0]}");
+ assert.doesNotMatch(r("nightListLog()+downriverBoatLog()"),/pilot with the lamp|reel that stuck|Two flashes|tractor went slack/);
+});
