@@ -7754,7 +7754,7 @@
       // forward below the lip without moving the lip seal or the dentures.
       const chin=booth&&pilot?Math.exp(-((x/.041)**2+((y-.030)/.024)**2))*smoothStep(clamp((z-.060)/.037,0,1)):0;
       m.p.push(x*width*(1-.32*collar+.18*smile),y+seal-.030*collar+.003*smile-.0033*nose-(pilot?.16:.17)*lid*(y-.143),
-        z*depth*(1-.20*collar)-.001*smile-.002*lower+.010*chin+.002*nose);
+        z*depth*(1-.20*collar)-.001*smile-.002*lower+.010*chin+.0046*nose);
       if(bodyShape){
         // Raise the eye globe, lid margins and lash line as a unit.
         // Fall off across the arch and the upper cheek, leaving the
@@ -7774,14 +7774,43 @@
             (pilot?.00118:.00090)*Math.exp(-((dy+1.13)**2)));
         }
         for(let axis=0;axis<3;axis++)m.p[m.p.length-3+axis]+=.000063*bodyShape[index*3+axis];
+        if(pilot){
+          // Set both sockets into the brow and upper cheek. Keep the
+          // lids and the globe together across the full aperture.
+          const plane=smoothStep(clamp((z-.032)/.045,0,1))
+            *smoothStep(clamp((y-.095)/.033,0,1))
+            *smoothStep(clamp((.225-y)/.059,0,1));
+          // Blend the socket into the cheekbone on each side of the
+          // nose. Leave the nasal wings and the lip seal untouched.
+          const cheek=smoothStep(clamp((Math.abs(x)-.018)/.019,0,1))
+            *smoothStep(clamp((.086-Math.abs(x))/.034,0,1))
+            *smoothStep(clamp((z-.034)/.043,0,1))
+            *smoothStep(clamp((y-.072)/.030,0,1))
+            *smoothStep(clamp((.142-y)/.027,0,1));
+          // Keep some projection above the bridge of the nose.
+          const forehead=smoothStep(clamp((y-.153)/.039,0,1));
+          const inset=plane*(1-.58*forehead)+cheek*(1-plane);
+          m.p[m.p.length-3]*=1-.048*inset-.022*cheek;
+          m.p[m.p.length-1]-=.0105*inset;
+        }
         if(kade){
+          // Carry Kade’s sockets forward into the brow and cheek.
+          // Keep the margin around both eyes rigid during the fit.
+          const ridge=smoothStep(clamp((z-.026)/.045,0,1))
+            *smoothStep(clamp((y-.081)/.045,0,1))
+            *smoothStep(clamp((.236-y)/.064,0,1));
+          // Advance the lips and dental arch by the same distance.
+          const muzzle=smoothStep(clamp((z-.044)/.042,0,1))*smoothStep(clamp((y-.024)/.029,0,1))
+            *smoothStep(clamp((.130-y)/.047,0,1));
+          m.p[m.p.length-1]+=.011*ridge+.007*muzzle;
+          m.p[m.p.length-3]+=.006*ridge*smoothStep(clamp((Math.abs(x)-.045)/.025,0,1))*Math.sign(x);
           // Fill the lower cheek behind the corner of the mouth. Fade
           // below the socket so neither eyeball nor lid changes shape.
           const cheek=Math.exp(-(((Math.abs(x)-.054)/.026)**2+((y-.094)/.038)**2));
           const cheekPad=cheek*smoothStep(clamp((.136-y)/.025,0,1))
             *smoothStep(clamp((z-.017)/.050,0,1))*smoothStep(clamp((Math.abs(x)-.025)/.019,0,1));
           const lips=Math.exp(-((x/.042)**4+((y-.066)/.019)**2))*smoothStep(clamp((z-.070)/.034,0,1));
-          m.p[m.p.length-3]+=.0092*cheekPad*Math.sign(x)-.127*x*lips;
+          m.p[m.p.length-3]+=.0074*cheekPad*Math.sign(x)-.127*x*lips;
           const lift=lowerFace(y,z);
           const chin=Math.exp(-((x/.037)**2+((y-.018)/.018)**2))*smoothStep(clamp((z-.062)/.036,0,1));
           m.p[m.p.length-2]+=.0105*lift+.0048*chin;
@@ -7795,7 +7824,7 @@
         // U runs down the nose on this portrait. The dark alar crease
         // was on the bridge at U=.529, above the modeled nostril at
         // .543. Ease across the tip and back to the upper lip.
-        const wing=smoothStep(clamp((.033-Math.abs(skinV-.5))/.017,0,1));
+        const wing=smoothStep(clamp((.051-Math.abs(skinV-.5))/.030,0,1));
         const tip=smoothStep(clamp((skinU-.496)/.047,0,1));
         const lip=smoothStep(clamp((.582-skinU)/.039,0,1));
         skinU-=.014*wing*tip*lip;
@@ -7846,10 +7875,13 @@
       // Shorten the point of the near canine. Blend into the sides
       // of the crown and leave the incisor edges and roots in place.
       const tip=upper?Math.exp(-(((Math.abs(v[i])-201)/22)**2))*smoothStep(clamp((644-v[i+1])/24,0,1)):0;
-      const seat=upper?.00274-.0015*smoothStep(clamp((v[i]-75)/127,0,1))+.00115*tip:0;
-      const recess=crown?.0015:upper?.001:booth&&pilot&&tissue===1?.004:0;
-      m.p.push(v[i]*.0001*width,v[i+1]*.0001+seat+.0105*lift-(crown?(tissue===0?.0013:.0018):0),
-        v[i+2]*.0001*depth+.004*lift-recess);
+      const seat=upper?.0026-.0014*smoothStep(clamp((v[i]-75)/127,0,1))+.00115*tip:0;
+      const recess=crown?.0015:upper?.00136:booth&&pilot&&tissue===1?.004:0;
+      // Seat Kade’s two arches together, clearing the inner lip at rest
+      // and the lower lip on an open vowel without changing the bite.
+      const arch=booth&&kade&&tissue!==2;
+      m.p.push(v[i]*.0001*width,v[i+1]*.0001+seat+(arch?.0013:0)+.0105*lift-(crown?(tissue===0?.0013:.0018):0),
+        v[i+2]*.0001*depth+.004*lift-recess+(booth&&kade?.007:0)-(arch?.00055:0));
       m.n.push(...unit([v[i+3]/width,v[i+4],v[i+5]/depth]));
       m.speechShape.push(v[i+6]*.0001*width,v[i+7]*.0001,v[i+8]*.0001*depth,
         v[i+9]*.001/width,v[i+10]*.001,v[i+11]*.001/depth);
@@ -7858,7 +7890,7 @@
       const front=clamp((v[i+2]-770)/300,0,1);
       // In the three-quarter smile the lower row sits in the shadow of
       // the upper arch. Keep it attached to the moving jaw during speech.
-      const light=tissue===2?.32+.38*front:upper?.58+.28*front:booth&&pilot?.26+.39*front:.43+.53*front;
+      const light=tissue===2?.32+.38*front:upper?.70+.18*front:booth&&pilot?.26+.39*front:.43+.53*front;
       // Occlusion under the lip and between crowns. Use the donor
       // normals so this follows each tooth through both render paths.
       const shade=upper?(.56+.44*smoothStep(clamp((v[i+5]+50)/940,0,1)))
@@ -8293,10 +8325,10 @@
         // Only the raised half flexes. Cut the piping, thread and facing
         // in the same mesh so the turn cannot separate them.
         const m=barCollar&&s<0?mesh():coat;
-        const inner=[],outer=[];
-        for(let j=0;j<=20;j++){
+        const inner=[],outer=[],segments=barCollar?36:20;
+        for(let j=0;j<=segments;j++){
           const gap=barCollar?.81:.15;
-          const a=s*(gap+j*(Math.PI-gap)/20),edge=Math.max(0,Math.cos(a))**4;
+          const a=s*(gap+j*(Math.PI-gap)/segments),edge=Math.max(0,Math.cos(a))**4;
           // Flare the rear of the open storm collar above the nape.
           // The fronts lie flat along the zipper at the sternum.
           const flap=barCollar?smoothStep(clamp((.96-Math.cos(a))/.80,0,1)):0;
@@ -8305,18 +8337,28 @@
           const stand=barCollar&&s<0?1-smoothStep(clamp((Math.abs(a)-.81)/1.25,0,1)):0;
           // Leave room for the ear lobe when she tips her head to listen.
           const flare=barCollar&&s<0?.014*Math.exp(-(((a+1.67)/.41)**2)):0;
-          outer.push([(.081+.017*flap+flare)*Math.sin(a)+.003*stand,1.412-.029*edge+.017*flap+.042*stand,
-            -.003+(.076+.014*flap)*Math.cos(a)+.044*stand]);
-          inner.push([(.109-.017*flap)*Math.sin(a)+.032*stand,1.36-.012*edge,-.003+(.085+.015*flap)*Math.cos(a)+.044*stand]);
+          // Roll the near lip out of the jaw silhouette. The opposite
+          // wing fans out over her shoulder and rises behind the cheek.
+          const wing=barCollar&&s>0?Math.exp(-(((a-1.34)/.60)**2)):0;
+          // Ease the far front away from the moving jaw, and scoop out
+          // the return behind the opposite ear during the listening tilt.
+          const ease=barCollar&&s>0?.023*Math.exp(-(((a-.81)/.31)**2)):0;
+          const nape=barCollar&&s>0?Math.exp(-(((a-2.49)/.53)**2))*smoothStep(clamp((Math.PI-a)/.35,0,1)):0;
+          const roll=barCollar&&s<0?Math.exp(-(((a+1.14)/.50)**2)):0;
+          outer.push([(.081+.017*flap+flare)*Math.sin(a)-.026*roll+.032*wing+ease,
+            1.412-.029*edge+.017*flap-.011*stand+.043*wing-.023*nape,
+            -.003+(.076+.014*flap)*Math.cos(a)+.044*stand+.016*wing-.024*nape]);
+          inner.push([(.109-.017*flap)*Math.sin(a)+.022*stand+.030*wing+ease,1.36-.012*edge,-.003+(.085+.015*flap)*Math.cos(a)+.044*stand-.024*nape]);
         }
-        for(let j=0;j<20;j++){
+        for(let j=0;j<segments;j++){
           const face=[inner[j],inner[j+1],outer[j+1],outer[j]];
-          const aMid=s*(.81+(j+.5)*(Math.PI-.81)/20);
+          const aMid=s*(.81+(j+.5)*(Math.PI-.81)/segments);
           const at=m.p.length;
           havenPlate(m,face,[-.005*Math.sin(barCollar?aMid:s*j*Math.PI/20),-.002,-.005*Math.cos(barCollar?aMid:j*Math.PI/20)],'#383a39');
+          if(barCollar)m.e.fill(-4,at/3);
           mapSurfaceTriangles(m,at,m.p.length,(x,y,z)=>atlasQuarter(1,.52+x*.69,.028+(1.412-y)*1.03));
-          tube(m,outer[j],outer[j+1],.0018,.0018,barCollar&&s<0?'#191726':'#585852',6);
-          if(barCollar&&s<0){
+          tube(m,outer[j],outer[j+1],.0018,.0018,barCollar?(s<0?'#191726':'#4b3328'):'#585852',8);
+          if(barCollar){
             const lining=t=>V.mix(V.mix(outer[j],inner[j],.085),V.mix(outer[j+1],inner[j+1],.085),t);
             const thread=t=>add(lining(t),[ .00055*Math.sin(aMid),0,.00055*Math.cos(aMid)]);
             tube(m,thread(.1),thread(.75),.00054,.00054,'#5c5148',5,-5);
@@ -8324,16 +8366,16 @@
         }
         if(barCollar&&s<0){
           // Bind the standing edge down into the facing of the open zip.
-          const end=breast(-.043,1.345,.013);
+          const end=breast(-.032,1.330,.013);
           const lip=t=>t<.86?V.mix(outer[0],inner[0],t/.86):V.mix(inner[0],end,(t-.86)/.14);
-          const tab=(t,f)=>add(lip(t),[-.011*f,.003*f,.0017*Math.sin(f*Math.PI)-.007*f]);
+          const tab=(t,f)=>add(lip(t),[-.017*f,.003*f,.002*Math.sin(f*Math.PI)-.008*f]);
           for(let i=0;i<21;i++){
             const t=i/21,h=(i+1)/21;
             for(let j=0;j<3;j++){
               const a=j/3,b=(j+1)/3;
               quad(m,tab(t,a),tab(t,b),tab(h,b),tab(h,a),'#252128',-5,[0,1.35,0]);
             }
-            tube(m,lip(t),lip(h),.0018,.0018,'#15141c',7,-5);
+            tube(m,lip(t),lip(h),.0022,.0022,'#272432',8,-5);
             tube(m,tab(t,.34),tab(t+.026,.34),.00052,.00052,'#907961',5,-5);
           }
           coat.stormCollar=fitStormCollar(m);

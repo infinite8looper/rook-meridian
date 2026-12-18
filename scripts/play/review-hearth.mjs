@@ -37,7 +37,7 @@ function boothLenses(game,controls){
    // Stay aligned to the live skull, including head roll. Orbit about
    // the philtrum or eyes without changing the speech, gaze or light sources.
    const {origin,basis:[side,up,front],scale}=game.arrivalActor(actor,room.age,{measureHead:true});
-   const height=eyes?(role==='rook'?.147:.1495):.105;
+   const height=eyes?(role==='rook'?.1454:.154):.105;
    const at=origin.map((v,i)=>v+scale*(height*up[i]+.101*front[i]));
    const angle=controls.shift*Math.PI/2;
    const eye=at.map((v,i)=>v+.79*(Math.cos(angle)*front[i]+Math.sin(angle)*side[i]));

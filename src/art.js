@@ -47,7 +47,50 @@ const Art={
  }if(path.startsWith('paper/sal-chart-')){
   if(!this.images.has(path))this.images.set(path,salChartPaper(path.endsWith('loft')));
   return this.images.get(path);
- }if(path==='paper/haven-log')return this.havenLog??=havenLogPaper();if(path==='paper/kez-ticket')return this.kezPaper??=kezTicketPaper();if(path.startsWith('veil19-cloud/'))return veil19ExteriorImage(path);if(path==='hole-tunnel/loading')return holeTunnelLoadingImage();if(path.startsWith('hole-activation/'))return holeActivationImage(path);if(path.startsWith('hole-cloud/'))return holeCloudImage(path);if(path.startsWith('golden-dust/'))return this.ventSmoke(Number(path.slice(-1)),true);if(path.startsWith('vent-smoke/'))return this.ventSmoke(Number(path.slice(-1)));let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
+ }if(path==='paper/haven-log')return this.havenLog??=havenLogPaper();if(path==='paper/kez-ticket')return this.kezPaper??=kezTicketPaper();if(path.startsWith('veil19-cloud/'))return veil19ExteriorImage(path);if(path==='hole-tunnel/loading')return holeTunnelLoadingImage();if(path.startsWith('hole-activation/'))return holeActivationImage(path);if(path.startsWith('hole-cloud/'))return holeCloudImage(path);if(path.startsWith('golden-dust/'))return this.ventSmoke(Number(path.slice(-1)),true);if(path.startsWith('vent-smoke/'))return this.ventSmoke(Number(path.slice(-1)));let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;
+ if(path==='art/kade-skin.webp')return this.kadeHeadMaterial(img);
+ return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
+ // The two cheek islands in Kade’s unwrap end in exposed wedge-shaped
+ // seams. Bridge them before filtering so the join cannot return in a
+ // smaller mip level or slide across a turning cheek.
+ kadeHeadMaterial(img){
+  if(this.kadeAtlas?.source===img)return this.kadeAtlas.canvas;
+  const {width,height}=img;
+  if(width!==1024||height!==1024)return img;
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0);
+  const image=ctx.getImageData(0,0,width,height);
+  this.blendKadeCheeks(image.data);
+  ctx.putImageData(image,0,0);this.kadeAtlas={source:img,canvas};return canvas;
+ },
+ blendKadeCheeks(pixels){
+  // Continue the tone between intact strips, with fine variation
+  // at skin-pore scale. Stay outside the ears, lips and eye sockets.
+  const random=seeded('kade cheek');
+  for(const reverse of [false,true]){
+   const at=(x,y)=>4*(x+1024*(reverse?1023-y:y));
+   for(let x=517;x<740;x++){
+    const mask=smoothStep(clamp((x-517)/34,0,1))*smoothStep(clamp((740-x)/23,0,1));
+    // Average the boundary colours along the join. Stretching a single
+    // pair of texels here leaves long, parallel streaks at grazing angles.
+    const lo=[0,0,0],hi=[0,0,0];
+    for(let dx=-16;dx<=16;dx++)for(let k=0;k<3;k++){
+     lo[k]+=pixels[at(x+dx,337)+k]/33;
+     hi[k]+=pixels[at(x+dx,449)+k]/33;
+    }
+    for(let y=337;y<449;y++){
+     const edge=smoothStep(clamp((y-337)/32,0,1))*smoothStep(clamp((449-y)/36,0,1));
+     const t=(y-337)/112,j=at(x,y);
+     const detail=8*(random()+random()+random()-1.5);
+     for(let k=0;k<3;k++){
+      const tone=lo[k]*(1-t)+hi[k]*t+detail;
+      pixels[j+k]+=mask*edge*(tone-pixels[j+k]);
+     }
+    }
+   }
+  }
+ },
  crewHeadMaterial(img){
   if(this.headAtlas?.source===img)return this.headAtlas.canvas;
   const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;

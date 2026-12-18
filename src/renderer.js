@@ -3,7 +3,8 @@
 const crewLipY=1.335+.346*29/90-1.392;
 // Heights on the fitted Hearth skull, shared by the sockets, eye
 // shader and admission band sightline. The donor centre is .144 m.
-const boothEyeHeight={rook:.147,kade:.1495};
+const boothEyeHeight={rook:.1454,kade:.154};
+const boothEyeDepth={rook:.0855,kade:.107};
 function crewJawWeight(x,y,z,edge){
  if(y>crewLipY+.001||Math.abs(y-crewLipY)<.001&&edge!==-3)return 0;
  return smoothStep(clamp((z-.053)/.042,0,1))*(1-smoothStep(clamp((Math.abs(x)-.018)/.032,0,1)))*
@@ -356,59 +357,35 @@ class SpaceRenderer{
     // Small swatches from the actual leather, patrol canvas and ceramic.
     // Each wraps the local sleeve at a constant physical weave density.
     portraitUV=vec3(aPanel.xy,portraitFit+.375*aPanel.z);
-   }else if(portraitFit>.5&&aUV.x>=0.){
-    // Bind detail once in the local, unspeaking face at the four-second
-    // seat pose. Neither the moving camera nor the deformed jaw drives UVs.
+   }else if(portraitFit>.5&&aUV.x>=0.&&aE> -6.5){
+    // Textured skin uses its colour slot for the fixed portrait UVs
+    // and blend weight. Restore the untextured skin fallback here.
+    portraitUV=aC;
+    col=vec3(portraitFit<1.5?.74:.639,.486,.384);
+   }else if(portraitFit>.5&&aUV.x>=0.&&aE== -10.){
+    // The hair colour slot carries the direction of each lock.
     bool rook=portraitFit<1.5;
     vec3 q=rook?mat3(-538.,259.,-.352,7.,-934.,-.141,825.,177.,-.229)*aP
-               :mat3(-758.,-228.,.280,-42.,-927.,-.176,-661.,320.,-.309)*aP;
+              :mat3(-758.,-228.,.280,-42.,-927.,-.176,-661.,320.,-.309)*aP;
     vec2 px=((rook?vec2(-325.,-59.5):vec2(430.,-32.5))+q.xy)/(1.+q.z)+vec2(836.,470.5);
     float weight;
-    if(aE== -10.){
-     vec2 center=rook?vec2(474.,217.):vec2(1268.,219.);
-     vec2 uv=(px-center)/(rook?vec2(151.,107.):vec2(141.,91.));
-     px=center+(px-center)*.975;
-     // Gently contract the crest toward the part so the window
-     // beyond the curl cannot stick to a turning head.
-     px.y+=.18*max(0.,(rook?166.:187.)-px.y);
-     weight=(1.-smoothstep(.81,1.18,length(uv)))*
-       smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
-     // Do not pull a single projected texel down a foreshortened lock.
-     if(rook&&aUV.x>.82&&aUV.y>.914){
-      float axial=abs(dot(2.*aC-1.,vec3(.80,.32,.51)));
-      float crest=smoothstep(545.,595.,px.x)*smoothstep(0.,38.,237.-px.y);
-      float inside=smoothstep(143.,160.,px.y-.35*max(0.,px.x-565.))*(1.-smoothstep(619.,628.,px.x));
-      weight=mix(weight,1.,.82*crest*inside*smoothstep(-.04,.002,dot(aP,vec3(.8,0.,.6))));
-      weight*=1.-crest*(1.-inside);
-      weight*=1.-.78*smoothstep(.85,.996,axial);
-      weight*=1.-smoothstep(187.,214.,px.y)*smoothstep(519.,532.,px.x)*(1.-smoothstep(592.,610.,px.x));
-     }
-    }else{
-     vec3 facing=rook?vec3(.85,.21,.47):vec3(-.64,.25,.72);
-     weight=smoothstep(.09,.52,dot(aN,facing))*smoothstep(.002,.035,aP.y);
-     px+=rook?vec2(-2.,1.):vec2(-6.,-2.);
-     // The dark cloth immediately below Kade's chin must not follow
-     // the jaw when she looks up from the wristband.
-     if(!rook)px.y-=.77*max(0.,px.y-427.)*(1.-smoothstep(1210.,1250.,px.x));
-     if(rook)px.x-=3.*smoothstep(600.,615.,px.x)*smoothstep(325.,339.,px.y)*smoothstep(0.,12.,353.-px.y);
-     // Keep the reference eyes and teeth out of the actor's skin.
-     vec2 nearEye=rook?vec2(551.,291.):vec2(1255.,336.);
-     vec2 farEye=rook?vec2(605.,280.):vec2(1176.,316.);
-     float eyes=min(length((px-nearEye)/vec2(30.,14.)),length((px-farEye)/vec2(22.,13.)));
-     float mouth=length((px-(rook?vec2(585.,368.):vec2(1206.,402.)))/vec2(44.,22.));
-     // Same continuous jaw strip as canvasBoothPortrait.
-     float hinge=smoothstep(.016,.037,rook?aP.x:-aP.x)*smoothstep(-.002,.032,aP.z)*
-       smoothstep(0.,.026,(rook?.061:.080)-aP.y)*smoothstep(-.012,.019,aP.y);
-     weight=max(weight,(rook?.65:.94)*hinge)*smoothstep(1.,1.36,min(eyes,mouth));
-     float roll=hinge*smoothstep(0.,.043,.072-aP.z);
-     px+=(rook?vec2(.40,.43)*(vec2(464.,400.)-px):vec2(.67,.63)*(vec2(1283.,435.)-px))*roll;
-     if(!rook){
-      // Preserve the far brow and cheek from the native skin island.
-      weight*=1.-smoothstep(-.005,.018,aP.x)*smoothstep(.073,.105,aP.y)*smoothstep(0.,.026,.213-aP.y);
-      float neck=smoothstep(0.,.019,.104-aP.y)*smoothstep(0.,.029,.079-aP.z)*smoothstep(-.012,.033,aP.z);
-      weight*=1.-.68*neck*smoothstep(1297.,1311.,px.x);
-      px.x-=neck*max(0.,px.x-1292.)*.71;
-     }
+    vec2 center=rook?vec2(474.,217.):vec2(1268.,219.);
+    vec2 uv=(px-center)/(rook?vec2(151.,107.):vec2(141.,91.));
+    px=center+(px-center)*.975;
+    // Gently contract the crest toward the part so the window
+    // beyond the curl cannot stick to a turning head.
+    px.y+=.18*max(0.,(rook?166.:187.)-px.y);
+    weight=(1.-smoothstep(.81,1.18,length(uv)))*
+      smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
+    // Do not pull a single projected texel down a foreshortened lock.
+    if(rook&&aUV.x>.82&&aUV.y>.914){
+     float axial=abs(dot(2.*aC-1.,vec3(.80,.32,.51)));
+     float crest=smoothstep(545.,595.,px.x)*smoothstep(0.,38.,237.-px.y);
+     float inside=smoothstep(143.,160.,px.y-.35*max(0.,px.x-565.))*(1.-smoothstep(619.,628.,px.x));
+     weight=mix(weight,1.,.82*crest*inside*smoothstep(-.04,.002,dot(aP,vec3(.8,0.,.6))));
+     weight*=1.-crest*(1.-inside);
+     weight*=1.-.78*smoothstep(.85,.996,axial);
+     weight*=1.-smoothstep(187.,214.,px.y)*smoothstep(519.,532.,px.x)*(1.-smoothstep(592.,610.,px.x));
     }
     portraitUV=vec3(px/vec2(1672.,941.),weight);
    }
@@ -793,6 +770,15 @@ class SpaceRenderer{
       vec3 delta=workLamps[i].xyz+fromEye;
       float lambert=max(dot(nn,normalize(delta)),0.);
       vec3 lampColor=mix(vec3(.86,.72,.57),i!=1?vec3(.91,.70,.51):vec3(.59,.69,.87),enclosedWorkroom);
+      if(portraitFit==2.&&em> -6.5){
+       float side=smoothstep(.020,.076,loc.x)*smoothstep(0.,.046,.177-loc.y);
+       lampColor*=1.-.57*side;
+      }
+      if(portraitFit==1.&&em==0.&&i==2){
+       float bridge=smoothstep(0.,.028,.024-loc.x)*smoothstep(.030,.091,loc.z)*
+         smoothstep(.080,.123,loc.y)*smoothstep(0.,.038,.198-loc.y);
+       lampColor*=1.-.84*bridge;
+      }
       result+=garment*lampColor*(.23+.78*lambert)*workLamps[i].w/(1.+mix(.11,.55,enclosedWorkroom)*dot(delta,delta));
       // Reflection from the caged practical changes with the skin normal and
       // camera. A lacquered cornea has a much tighter lobe than hide or skin.
@@ -915,14 +901,14 @@ class SpaceRenderer{
        // The curved surface seen between the lids is lateral to the
        // globe centre in the three-quarter shot. Fit each limbus to
        // that opening, retaining the gaze offset through a head turn.
-       vec2 center=vec2(sign(loc.x)*(pilot?.044:.040),eyeY);
+       vec2 center=vec2(sign(loc.x)*(pilot?.042:.040),eyeY);
        float drop=pilot?0.:max(0.,-pupilShift.y);
        vec2 pupil=(loc.xy-center-pupilShift*vec2(pilot?.012:.009,.008)+vec2(0.,.005*drop))/.0078;
        float r=length(pupil);
        float lid=smoothstep(-.002,.004,.004-orbit-.012*drop);
        float a=atan(pupil.y,pupil.x+.00001);
        float fibres=.94+.13*sin(39.*a+r*4.)*sin(23.*a-r);
-       vec3 eyeColor=pilot?vec3(.267,.333,.388):vec3(.302,.169,.086);
+       vec3 eyeColor=pilot?vec3(.267,.294,.329):vec3(.302,.169,.086);
        eyeColor*=fibres*(1.-.32*clamp(pupil.y,-1.,1.));
        eyeColor*=(.10+.90*smoothstep(.32,.44,r))*(1.-.76*smoothstep(.69,.98,r));
        float side=smoothstep(.004,.018,abs(loc.x-center.x));
@@ -2808,6 +2794,7 @@ class SpaceRenderer{
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
     const shape=m.poseShape||m.speechShape;
+    const portrait=m.boothPortrait?canvasBoothPortrait(m,true):null;
     // A posed hand needs both the six morph deltas and three
     // independent reference coordinates. Never overlap these fields.
     const fields=(shape?18:m.uv||m.panelUV?12:10)+(m.panelUV?3:0),data=new Float32Array(obj.count*fields);
@@ -2817,7 +2804,8 @@ class SpaceRenderer{
      const at=i*fields,j=i*3;
      data[at]=m.p[j];data[at+1]=m.p[j+1];data[at+2]=m.p[j+2];
      data[at+3]=m.n[j];data[at+4]=m.n[j+1];data[at+5]=m.n[j+2];
-     data[at+6]=m.c[j];data[at+7]=m.c[j+1];data[at+8]=m.c[j+2];
+     const color=portrait&&j<portrait.length&&m.e[i]>-6.5&&m.uv[2*i]>=0?portrait:m.c;
+     data[at+6]=color[j];data[at+7]=color[j+1];data[at+8]=color[j+2];
      const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
      if(shape&&6*i<shape.length)for(let k=0;k<6;k++)data[at+12+k]=shape[i*6+k];
      if(m.panelUV)for(let k=0;k<3;k++)data[at+fields-3+k]=m.panelUV[j+k];

@@ -32,7 +32,7 @@ test('Kade follows the moving admission band in head space as Rook presents it',
      if(key==='arrival forearm rook1 rolled')band=mountToWorld([0,-.21,0],p,a,s);
      if(key!=='arrival head kade booth')return;
      eyes=m.eyes;
-     const centre=mountToWorld([0,boothEyeHeight.kade,.096],p,a,s);
+     const centre=mountToWorld([0,boothEyeHeight.kade,boothEyeDepth.kade],p,a,s);
      target=V.unit(V.sub(band,centre));
      target=Math.asin(V.dot(target,a[1]));
    };
@@ -56,8 +56,8 @@ test('Rook tracks Kade’s eyes in the tilted head frame as they lean and speak'
    const heads=[];
    renderer.mesh=(key,b,p,s,a,m)=>{
      if(!key.startsWith('arrival head ')||!key.endsWith(' booth'))return;
-     const height=key.includes('rook')?boothEyeHeight.rook:boothEyeHeight.kade;
-     heads.push({a,eyes:m.eyes,at:mountToWorld([0,height,.096],p,a,s)});
+     const role=key.includes('rook')?'rook':'kade';
+     heads.push({a,eyes:m.eyes,at:mountToWorld([0,boothEyeHeight[role],boothEyeDepth[role]],p,a,s)});
    };
    const party=hearthBarParty('booth',t,...take,1.4,t+7);
    if(heads.length)throw Error('measuring a look target should not draw the actor');

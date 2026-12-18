@@ -209,18 +209,19 @@ test('Rook clears the steel strap and rests the outside of the fist on the wood'
  assert.ok(points>=10&&width>.018,JSON.stringify({points,width}));
 });
 
-test('Rook’s upper and lower teeth clear the posed mouth during smiles and speech',()=>{
+for(const role of ['rook','kade'])test(`${role} upper and lower teeth clear the posed mouth during smiles and speech`,()=>{
  const {run}=game({startFree:false});
  const poses=run(`(()=>{
    ${triangleChecks}
-   const skin=new DeckJointSkin(Landmarks.boothHead('rook'));
+   const role='${role}',rook=role==='rook';
+   const skin=new DeckJointSkin(Landmarks.boothHead(role));
    const samples=[0,.338,.688,.83,1].flatMap(jaw=>[0,1].map(smile=>({jaw,smile})));
-   for(const age of [2.09,2.16,2.28,2.45,2.55]){
-     const cast=hearthBarParty('booth',4,...hearthMeetings.bar[5],age,4).cast;
-     samples.push(cast.find(a=>a.role==='rook').performance);
+   for(const age of rook?[2.09,2.16,2.28,2.45,2.55]:[.4,.47,.64,.8,.93]){
+     const cast=hearthBarParty('booth',4,...hearthMeetings.bar[rook?5:2],age,4).cast;
+     samples.push(cast.find(a=>a.role===role).performance);
    }
-   const end=skin.rest.headFaces.length,mouth=skin.rest.mouthFaces;
-   if(end<=hearthHeadFaces.length||mouth.length<=crewMouthFaces.length)throw Error('unrefined smile');
+   const end=(skin.rest.headFaces||hearthHeadFaces).length,mouth=skin.rest.mouthFaces||crewMouthFaces;
+   if(rook&&(end<=hearthHeadFaces.length||mouth.length<=crewMouthFaces.length))throw Error('unrefined smile');
    for(const pose of samples){
      const p=skin.pose([0,0,0,1],1,pose).p;
      const surface=i=>[0,3,6].map(j=>p.slice(3*i+j,3*i+j+3));
@@ -367,11 +368,21 @@ test('Rook clears both jacket wings and the back collar during the turn and repl
 test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
  const {run}=game({startFree:false});
  const counts=run(`(()=>{
-   const collar=new DeckJointSkin(Landmarks.hearthCoat('kade',true).stormCollar);
+   const jacket=Landmarks.hearthCoat('kade',true);
+   const collar=new DeckJointSkin(jacket.stormCollar);
    const skin=new DeckJointSkin(Landmarks.boothHead('kade'));
    ${triangleChecks}
    // Check the front, its piping and the entire upper rim at the ear.
    const panels=[],weights=[];
+   // The opposite wing is sewn into the jacket and stays in its frame.
+   for(let i=0;i<jacket.p.length;i+=9){
+     if(jacket.e[i/3]!==-4)continue;
+     const pts=[0,3,6].map(j=>jacket.p.slice(i+j,i+j+3));
+     const box=bounds(pts);
+     if(box[3]>1.399)panels.push({pts,box});
+   }
+   const fixed=panels.length;
+   if(!fixed)throw Error('missing far collar');
    let base,checks=0;
    renderer.mesh=(k,b,p,s,a,m)=>{
     if(k.startsWith('arrival uniform'))base={p,s,a};
@@ -379,7 +390,7 @@ test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
       if(JSON.stringify(base)!==JSON.stringify({p,s,a}))throw Error('collar detached from jacket');
       weights.push(m.poseWeight);
       const coat=collar.pose([0,0,0,1],m.poseWeight);
-      panels.length=0;
+      panels.length=fixed;
       for(let i=0;i<coat.p.length;i+=9){
         const pts=[0,3,6].map(j=>coat.p.slice(i+j,i+j+3));
         const box=bounds(pts);
@@ -400,7 +411,7 @@ test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
     checks++;
     for(let i=0;i<hearthHeadFaces.length;i+=3){
       const tri=[at(i),at(i+1),at(i+2)];
-      const ear=[i,i+1,i+2].some(k=>skin.rest.p[k*3]<-.080&&skin.rest.p[k*3+1]>.079);
+      const ear=[i,i+1,i+2].some(k=>Math.abs(skin.rest.p[k*3])>.080&&skin.rest.p[k*3+1]>.079);
       if(tri.every(p=>p[1]>1.49)||(!ear&&tri.every(p=>p[2]<0))||tri.every(p=>p[1]<1.34))continue;
       const box=bounds(tri);
       for(const part of panels){
@@ -425,7 +436,7 @@ test('Kade clears the raised collar as the booth shot opens and she turns',()=>{
      const actor=hearthBarParty('booth',4,...hearthMeetings.bar[line],1.05,5.05).cast.find(a=>a.role==='kade');
      arrivalActor(actor,5.05);
    }
-   return [panels.length,checks,weights];
+   return [panels.length-fixed,checks,weights];
  })()`);
  const [pieces,poses,weights]=counts;
  assert.ok(pieces>1400&&poses===30&&weights.length===poses,JSON.stringify(counts));

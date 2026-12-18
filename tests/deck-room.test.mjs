@@ -68,7 +68,7 @@ test('the moving booth eyes and dental arches keep their own materials in softwa
     else if(w>.5){if(m.e[j]===-10)hair++;else face++}
    }
    if(!eye||!mouth||!hair||!face)return false;
-   const y=boothEyeHeight[role],x=role==='rook'?.044:.040;
+   const y=boothEyeHeight[role],x=role==='rook'?.042:.040;
    const p=new Uint8ClampedArray(12);
    const travel=role==='rook'?.012:.009;
    for(let i=0;i<3;i++)boothEyePixel(p,4*i,m.boothPortrait,x+(i===2?travel:0),y,[i?1:0,0]);
@@ -78,11 +78,58 @@ test('the moving booth eyes and dental arches keep their own materials in softwa
  })()`));
 });
 
+test('booth skin matches the software fit in the WebGL buffer without painting the mouth interior',()=>{
+ const run=game();
+ const counts=run(`['rook','kade'].map(role=>{
+   const m=Landmarks.boothHead(role);
+   let data;
+   const gl={createBuffer:()=>({}),bindBuffer(){},bufferData(target,vertices){data=vertices}};
+   const r=Object.assign(Object.create(SpaceRenderer.prototype),{gl,cache:new Map()});
+   const stride=r.prepareMesh(role,m).stride/4;
+   const fit=canvasBoothPortrait(m);
+   let skin=0,inner=0;
+   for(let i=0;i<m.e.length;i++){
+     const j=3*i,at=i*stride,u=m.uv[2*i],v=m.uv[2*i+1];
+     const mapped=m.e[i]>-6.5&&u>=0;
+     const expected=mapped?fit:m.c;
+     for(let k=0;k<3;k++)if(data[at+6+k]!==Math.fround(expected[j+k]))throw Error(role+' vertex '+i);
+     if(mapped&&u>.819&&v>.70&&v<.90){
+       if(fit[j+2]!==0)throw Error(role+' mouth '+i);
+       inner++;
+     }
+     if(mapped&&fit[j+2]>.6)skin++;
+   }
+   return {role,skin,inner};
+ })`);
+ for(const {role,skin,inner} of counts)assert.ok(skin&&inner,role+' skin '+skin+' interior '+inner);
+});
+
+test('both cheek joins heal without changing the atlas edges or transparency',()=>{
+ const run=game();
+ assert.ok(run(`(()=>{
+   const pixels=new Uint8ClampedArray(1024*1024*4).fill(125);
+   const joins=[396,627].map(y=>4*(620+y*1024));
+   for(const i of joins)pixels[i]=0;
+   const copy=pixels.slice();
+   Art.blendKadeCheeks(pixels);
+   Art.blendKadeCheeks(copy);
+   for(const i of joins)if(Math.abs(pixels[i]-125)>12||pixels[i]!==copy[i])return false;
+   for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){
+     const j=4*(x+y*1024),row=Math.min(y,1023-y);
+     if(pixels[j+3]!==125)return false;
+     if(x<=517||x>=740||row<=337||row>=449){
+       for(let k=0;k<3;k++)if(pixels[j+k]!==125)return false;
+     }
+   }
+   return true;
+ })()`));
+});
+
 test('booth eyes shade the sclera in both corners while the pupils move',()=>{
  const run=game();
  const colors=run(`[1,2].map(role=>{
    const pilot=role===1,y=pilot?boothEyeHeight.rook:boothEyeHeight.kade;
-   const eye=pilot?.044:.040;
+   const eye=pilot?.042:.040;
    function sample(offset){
      const rgba=new Uint8ClampedArray(4);
      boothEyePixel(rgba,0,role,eye+offset,y,[0,0]);

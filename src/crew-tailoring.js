@@ -62,7 +62,7 @@ function boothExpression(m,brow=false){
    const bow=oval(.038,.066,.011,.014),arch=oval(.011,.069,.015,.014);
    const relax=oval(.031,.068,.019,.019)*smoothStep(clamp((Math.abs(x)-.007)/.023,0,1));
    pose.p[j]+=ramp*((.0065*corner+.0031*cheek)*clamp(x/.022,-1,1));
-   pose.p[j+1]+=ramp*((.0052+.0022*lead)*corner+.0091*cheek+.0058*lip+.0053*dimple+.0027*bow+.0025*arch-.0036*relax);
+   pose.p[j+1]+=ramp*((.0052+.0022*lead)*corner+.0091*cheek+.0058*lip+.0053*dimple+.0027*bow+.00315*arch-.0023*relax);
    const inside=oval(.018,.065,.019,.018)*smoothStep(clamp(-x/.013,0,1))*smoothStep(clamp((.133-z)/.024,0,1));
    pose.p[j+2]+=ramp*(-.0039*corner+.0042*cheek-.0023*dimple+.0022*inside);
  }
@@ -530,6 +530,16 @@ function fitBoothPanel(m,name){
     mask*=ease((span+34-Math.abs(u-center))/43);
     u=center+span*Math.tanh((u-center)/span);
    }else{
+    if(m.e[i/3]===-4){
+     // The leather turns back from the ear. Map the dark facing
+     // separately from the chest to keep the throat and window out.
+     const far=a>0,depth=clamp((c+.055)/.148,0,1);
+     const drop=clamp((1.453-b)/.094,0,1);
+     u=far?1126+13*depth+9*drop:1331+31*depth-4*drop;
+     v=far?368+13*depth+26*drop:396+20*depth+30*drop;
+     panel[i]=u/1672;panel[i+1]=v/941;panel[i+2]=1;
+     continue;
+    }
     // Cut the two chest panels from fabric on either side of the
     // zipper. The hardware is modelled, including the gap at the top.
     mask*=ease((v-416)/57)*ease((638-v)/41);

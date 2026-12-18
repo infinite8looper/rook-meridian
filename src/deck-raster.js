@@ -202,7 +202,7 @@ function caseEnamel(){
 function boothEyePixel(pixels,at,role,x,y,eyes){
  const pilot=role===1;
  const orbit=y-(pilot?boothEyeHeight.rook:boothEyeHeight.kade);
- const dx=x-Math.sign(x)*(pilot?.044:.040);
+ const dx=x-Math.sign(x)*(pilot?.042:.040);
  const u=(dx-(pilot?.012:.009)*(eyes?.[0]||0))/.0078;
  const pitch=eyes?.[1]||0,drop=pilot?0:Math.max(0,-pitch);
  const v=(orbit-.008*pitch+.005*drop)/.0078;
@@ -219,8 +219,8 @@ function boothEyePixel(pixels,at,role,x,y,eyes){
  const glint=lid*(1-ease((Math.hypot(u-(pilot?.27:-.27),v-.20)-.036)/.091));
  const pane=lid*(1-ease((Math.hypot((u+.05)*.26,v+.18)-.05)/.14));
  pixels[at]=light*((pilot?68:77)*iris+102*sclera)+167*glint+9*pane;
- pixels[at+1]=light*((pilot?85:43)*iris+79*sclera)+151*glint+15*pane;
- pixels[at+2]=light*((pilot?99:22)*iris+72*sclera)+133*glint+22*pane;
+ pixels[at+1]=light*((pilot?75:43)*iris+79*sclera)+151*glint+15*pane;
+ pixels[at+2]=light*((pilot?84:22)*iris+72*sclera)+133*glint+22*pane;
  pixels[at+3]=255;
 }
 function boothEyeUV(uv,j){
@@ -230,18 +230,36 @@ function boothEyeUV(uv,j){
 
 // Bind the registration once on the resting mesh, never to a moving jaw or eye.
 const boothCanvasFits=new WeakMap();
-function canvasBoothPortrait(mesh){
+function canvasBoothPortrait(mesh,skinOnly=false){
  let fit=boothCanvasFits.get(mesh);
  if(fit)return fit;
  const {p,n,e,uv}=mesh,rook=mesh.boothPortrait===1;
  const ease=t=>smoothStep(clamp(t,0,1));
- fit=new Float32Array(p.length);
- for(let j=0,i=0;i<p.length;j++,i+=3){
+ // The WebGL upload only needs the face. Leave the full cached
+ // map to the software renderer and keep the temporary buffer small.
+ const size=skinOnly?3*(mesh.headFaces||hearthHeadFaces).length:p.length;
+ fit=new Float32Array(size);
+ // Rook is already smiling in the painting. Register on that jaw
+ // opening, then keep the UVs attached through every later pose.
+ const smile=rook&&mesh.smile,limit=smile?mesh.headFaces.length:0;
+ let row=0;
+ for(let j=0,i=0;i<size;j++,i+=3){
    if(!(uv[j*2]>=0)||e[j]===-7)continue;
    const x=p[i],y=p[i+1],z=p[i+2];
    const d=rook?1-.352*x-.141*y-.229*z:1+.280*x-.176*y-.309*z;
    let u=836+(rook?-325-538*x+7*y+825*z:430-758*x-42*y-661*z)/d;
    let v=470.5+(rook?-59.5+259*x-934*y+177*z:-32.5-228*x-927*y+320*z)/d;
+   if(j<limit&&y<.14&&z>.042){
+     const amount=ease((.14-y)/.040)*ease((z-.042)/.036);
+     while(row<smile.length&&smile[row]<2*i)row+=7;
+     const match=smile[row]===2*i,speech=mesh.speechShape;
+     const a=x+(match?smile[row+1]:0)+.688*speech[2*i];
+     const b=y+(match?smile[row+2]:0)+.688*speech[2*i+1];
+     const c=z+(match?smile[row+3]:0)+.688*speech[2*i+2];
+     const depth=1-.352*a-.141*b-.229*c;
+     u+=amount*(836+(-325-538*a+7*b+825*c)/depth-u);
+     v+=amount*(470.5+(-59.5+259*a-934*b+177*c)/depth-v);
+   }
    let weight;
    if(e[j]===-10){
      const cx=rook?474:1268,cy=rook?217:219;
@@ -265,15 +283,20 @@ function canvasBoothPortrait(mesh){
    }else{
      // Keep the iris, eyelids, teeth and the inside of the mouth on
      // their native maps even as the cheeks gather around a smile.
-     if(boothEyeUV(uv,j*2))continue;
+     if(boothEyeUV(uv,j*2)||uv[j*2]>.819&&uv[j*2+1]>.70&&uv[j*2+1]<.90)continue;
      const facing=rook?.85*n[i]+.21*n[i+1]+.47*n[i+2]:-.64*n[i]+.25*n[i+1]+.72*n[i+2];
-     u-=rook?2:6;v+=rook?1:-2;
+     u-=rook?2:3;v+=rook?1:-2;
      if(!rook)v-=.77*Math.max(0,v-427)*(1-ease((u-1210)/40));
      // Roll the underside of the nose back inside the painted skin.
      if(rook)u-=3*ease((u-600)/15)*ease((v-325)/14)*ease((353-v)/12);
-     const near=Math.hypot((u-(rook?551:1255))/30,(v-(rook?291:336))/14);
-     const far=Math.hypot((u-(rook?605:1176))/22,(v-(rook?280:316))/13);
-     const mouth=Math.hypot((u-(rook?585:1206))/44,(v-(rook?368:402))/22);
+     // Follow the sloped lid margins. Preserve the painted brow and
+     // folds of the cheek as the globe moves behind them.
+     const near=rook?Math.hypot((u-550)/22,(v-291+.31*(u-550))/6.4)
+       :Math.hypot((u-1248)/23,(v-334-.38*(u-1248))/7.6);
+     const far=rook?Math.hypot((u-604)/14,(v-275+.43*(u-604))/7.4)
+       :Math.hypot((u-1175)/20,(v-312-.43*(u-1175))/7.5);
+     const mouth=rook?Math.hypot((u-582)/31,(v-367+.17*(u-582))/6.6)
+       :Math.hypot((u-1201)/29,(v-398-.30*(u-1201))/6.3);
      // Keep one strip of skin across the cheek and neck UV islands.
      // The underside turns away from the lens even with the chin raised.
      const hinge=ease(((rook?x:-x)-.016)/.021)*ease((z+.002)/.034)
@@ -289,14 +312,17 @@ function canvasBoothPortrait(mesh){
        // Kade's far brow already lives on the portrait. In a frontal
        // view the projected brow and its nose shadow would appear twice.
        weight*=1-ease((x+.005)/.023)*ease((y-.073)/.032)*ease((.213-y)/.026);
-       const neck=ease((.104-y)/.019)*ease((.079-z)/.029)*ease((z+.012)/.045);
-       weight*=1-.68*neck*ease((u-1297)/14);
-       u-=neck*Math.max(0,u-1292)*.71;
+       // The far profile is outside the painted contour. Keep the
+       // near cheek from inheriting the folds of the collar.
+       weight*=1-.93*ease((x-.021)/.035);
+       const neck=ease((.119-y)/.021)*ease((.085-z)/.036)*ease((z+.013)/.023);
+       weight*=1-.88*neck*ease((u-1292)/17);
+       u-=neck*Math.max(0,u-1290)*.83;
      }
    }
    fit[i]=u/1672;fit[i+1]=v/941;fit[i+2]=weight;
  }
- boothCanvasFits.set(mesh,fit);
+ if(!skinOnly)boothCanvasFits.set(mesh,fit);
  return fit;
 }
 
@@ -673,15 +699,25 @@ class DeckRaster {
            const socket=edge*smoothStep(clamp((.65-nz)/.55,0,1));
            q[5]*=shade*(1-.63*socket);q[8]*=shade*(1-.96*socket);q[6]*=shade*(1-socket);
          }
+         if(mesh.boothPortrait===1&&x<.024&&z>.03){
+           // The bridge screens the far eye from the tabletop pendant.
+           const bridge=smoothStep(clamp((.024-x)/.028,0,1))*smoothStep(clamp((z-.03)/.061,0,1))
+             *smoothStep(clamp((y-.080)/.043,0,1))*smoothStep(clamp((.198-y)/.038,0,1));
+           q[8]*=1-.84*bridge;
+         }
          if(mesh.boothPortrait===1&&x<-.053){
            const shadow=smoothStep(clamp((-x-.053)/.044,0,1))*smoothStep(clamp((y-.081)/.093,0,1));
            q[5]*=1-.39*shadow;q[8]*=1-.90*shadow;
+         }
+         if(mesh.boothPortrait===2&&x>0){
+           const side=smoothStep(clamp((x-.020)/.056,0,1))*smoothStep(clamp((.177-y)/.046,0,1));
+           q[8]*=1-.57*side;
          }
          if(mesh.boothPortrait===2&&x>0&&z>.070){
            // Soften the side light beside the bridge and under the brow.
            const recess=smoothStep(clamp(x/.027,0,1))*smoothStep(clamp((y-.090)/.031,0,1))*
              smoothStep(clamp((.184-y)/.028,0,1));
-           q[8]*=1-.45*recess;
+           q[8]*=1-.55*recess;
          }
          // Between the nose and chin the upper lip catches diffuse
          // table light. The lower one stays shaded under the incisors.
@@ -695,8 +731,8 @@ class DeckRaster {
              smoothStep(clamp((.038-Math.abs(t))/.015,0,1));
            const ridge=smoothStep(clamp((-t-.004)/.015,0,1));
            const under=1-smoothStep(clamp(Math.abs(t-.010)/.013,0,1));
-           q[5]+=(.23*ridge-.22*under)*lip;
-           q[8]*=1-.82*under*lip;
+           q[5]+=(.25*ridge-.18*under)*lip;
+           q[8]*=1-(.68+.29*under)*lip;
          }
        }
      }

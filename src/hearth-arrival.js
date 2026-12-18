@@ -259,7 +259,7 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
  const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker||role==='bartender'?.003:.018)):neck;
  const portraitScale=actor.boothPortrait?(role==='rook'?1.076:1.092):fit?.head??(role==='daughter'?1.16:1);
  const eyeTarget=actor.watchBand||actor.partnerGaze;
- const socket=measureEyes||eyeTarget?mountToWorld([0,boothEyeHeight[role],.096],world(headOrigin),worldAxes(head),scale*portraitScale):null;
+ const socket=measureEyes||eyeTarget?mountToWorld([0,boothEyeHeight[role],boothEyeDepth[role]],world(headOrigin),worldAxes(head),scale*portraitScale):null;
  if(measureEyes)return socket;
  if(measureHead)return {origin:world(headOrigin),basis:worldAxes(head),scale:scale*portraitScale};
  // The throat is tucked into the shirt. Carry the articulated chin
