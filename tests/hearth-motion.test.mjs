@@ -24,6 +24,31 @@ function observe(){
  return run;
 }
 
+test('Kade follows the moving admission band in head space as Rook presents it',()=>{
+ const run=observe();
+ const samples=run(`[2.14,2.38,2.61,3.03,4].map(t=>{
+   let band,eyes,target;
+   renderer.mesh=(key,build,p,s,a,m)=>{
+     if(key==='arrival forearm rook1 rolled')band=mountToWorld([0,-.21,0],p,a,s);
+     if(key!=='arrival head kade booth')return;
+     eyes=m.eyes;
+     const centre=mountToWorld([0,.144,.096],p,a,s);
+     target=V.unit(V.sub(band,centre));
+     target=Math.asin(V.dot(target,a[1]));
+   };
+   const party=hearthBarParty('booth',t,'','',t,t);
+   for(const actor of party.cast)arrivalActor(actor,t);
+   const focus=party.cast.find(a=>a.role==='kade').watchBand;
+   return {pitch:eyes[1],target,error:focus?dist(band,focus.at):null};
+ })`);
+ assert.ok(samples[0].pitch>0);
+ for(let i=1;i<samples.length;i++){
+   assert.ok(samples[i].error!==null&&samples[i].error<.0001);
+   if(i<4)assert.ok(samples[i].pitch<samples[i-1].pitch);
+   if(i>=3)assert.ok(samples[i].pitch<-.25&&Math.abs(samples[i].pitch-samples[i].target)<.001);
+ }
+});
+
 test('the aisle and booth use the same planted legs, wrists and eyelines at the cut',()=>{
  const run=observe();
  const report=run(`(()=>{

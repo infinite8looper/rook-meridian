@@ -549,6 +549,14 @@ test('the fingers stay separate as Rook curls them around the handle',()=>{
  for(const weight of [.1,.3,.5,.7,.8,.9,.95,.99,1])checkFingerClearance(hand,weight);
 });
 
+test('Kade’s individual digits remain separate in both supported poses',()=>{
+ const run=open(new Map());
+ for(const name of ['kadeUpperHand','kadeLowerHand']){
+   const hand=JSON.parse(run('JSON.stringify({open:crewHandVertices,closed:'+name+',faces:crewHandFaces})'));
+   checkFingerClearance(hand,1);
+ }
+});
+
 test('Rook keeps the free fingertips outside the other palm as the grip closes',()=>{
  const run=open(new Map());
  const faces=JSON.parse(run("JSON.stringify(crewHandFaces)"));

@@ -1146,6 +1146,9 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const waiting=!speaker||line===hearthCounterLines.concern[1];
  const wrist=!atBooth?0:waiting?arrivalEase(t,2.13,3.03)*(1-arrivalEase(t,10.3,12.1)):
    speaker==='Kade'?arrivalEase(lineAge,.2,1.3)*(1-arrivalEase(lineAge,1.65,2.52)):0;
+ // Rook solves the band centre before Kade looks over. Keep a seated
+ // fallback for a portrait rendered alone in the character viewer.
+ const band=wrist?{at:[-14.181,.817,20.683],weight:wrist}:null;
  // Turn through Kade's direction as the last step plants. Match
  // the first seated frame even when the player advances on the cut.
  const bearing=v=>Math.atan2(v[0],v[2]);
@@ -1163,9 +1166,9 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  }else if(atBooth)yaw=-1.79;
  const jaw=recordedJaw(hearthSpeech[VoiceBank.key(line,speaker)],lineAge);
  const cast=[
-   {role:'rook',barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
+   {role:'rook',admissionBand:band,barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
     seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit)-.501*slide:0,restHands:atBooth,
-    coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.214*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.894:crossing?1.08-.186*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.06+.387*(1-arrivalEase(t,5.2,8.6)))*slide:0,phase:.11,
+    coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.214*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.894:crossing?1.08-.186*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.06+.533*(1-arrivalEase(t,5.2,8.6)))*slide:0,phase:.11,
     elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.12,.825,rook[2]+.66]:[-14.11,.784,rook[2]-.323]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
     // Draw the wrists behind the near corner, then lift the hanging
     // hands clear of the cushion before sliding along the bench.
@@ -1188,7 +1191,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     elbowAt:s=>[-19.51,1.12,s>0?rag[2]-.16:15.95],
     wipeRoll:.009*(1-slow)*Math.cos(clock*1.24),
     jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
-   {role:'kade',pos:kade,yaw:-1.37,coatWidth:1.14,boothPortrait:true,neckLimit:.476,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
+   {role:'kade',watchBand:band,pos:kade,yaw:-1.37,coatWidth:1.14,boothPortrait:true,neckLimit:.476,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
     seatLean:-.43-.11*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:.047*reachTable+.005*Math.sin(clock*1.53),
     tableEdge:-13.88,elbowAt:s=>[s<0?-14.05:-13.966,.86,kade[2]+.39*s],chestTurn:.011-.04*reachTable,headTilt:.194,eyeLead:atBooth,
     lookFrom:atBooth?[-14.172,.81,20.014]:null,lookTravel:arrivalEase(t,.18,.97),eyeTravel:arrivalEase(t,0,.49),

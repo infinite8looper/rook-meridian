@@ -144,6 +144,18 @@ def cup_pose(vertices, chains):
     result[:,0]-=.009*bump(w,.194,.038)*ease((u-.035)/.025)
     result[:,0]+=.009*bump(w,.138,.035)*bump(u,.028,.019)*outer
     result[:,0]+=.005*bump(w,.103,.023)*bump(u,.039,.021)*outer
+    # Spread the outer knuckles toward the gaps, preserving the pads
+    # inside the handle. Use a smooth monotone height map so adjacent
+    # skin surfaces approach without crossing.
+    level=.030-result[:,0]
+    h=np.array([.002,.023,.035,.046,.054,.065,.075,.087,.099,.109,.124])
+    fill=np.array([.001,.012,.030,.044,.055,.066,.077,.089,.102,.113,.124])
+    pressed=ease((v-.010)/.014)*ease((.180-w)/.067)
+    result[:,0]-=(np.interp(level,h,fill)-level)*pressed*ease((.13-level)/.008)
+    result[:,1]+=.005*pressed*bump(level,.071,.058)
+    # The backs of the fingers turn into the handle rather than ending
+    # in a straight vertical line of identical cylinders.
+    result[:,2]+=.005*pressed*bump(w,.099,.034)*bump(level,.075,.040)
     return result
 
 

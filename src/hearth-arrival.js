@@ -255,6 +255,15 @@ function arrivalActor(actor,t){
  const neckSkin=deckCounterRotation(head.map(axis=>body.map(parent=>V.dot(axis,parent))));
  const headOrigin=fit?V.add(neck,V.mul(body[1],fieldworker||role==='bartender'?.003:.018)):neck;
  const portraitScale=actor.boothPortrait?(role==='rook'?1.076:1.092):fit?.head??(role==='daughter'?1.16:1);
+ if(actor.watchBand&&eyes){
+   // Resolve the gaze in the rolled skull frame. Merely subtracting
+   // pitch angles leaves her looking above the wrist on a tilted head.
+   const axes=worldAxes(head),centre=mountToWorld([0,.144,.096],world(headOrigin),axes,scale*portraitScale);
+   const ray=V.unit(V.sub(actor.watchBand.at,centre));
+   const [x,y,z]=axes.map(axis=>V.dot(axis,ray)),w=actor.watchBand.weight;
+   eyes[0]+=w*(clamp(Math.atan2(x,z),-.42,.42)-eyes[0]);
+   eyes[1]+=w*(clamp(Math.asin(clamp(y,-1,1)),-.31,.20)-eyes[1]);
+ }
  r.mesh('arrival head '+role+(actor.boothPortrait?' booth':''),()=>actor.boothPortrait?Landmarks.boothHead(role):Landmarks.deckHead(role),world(headOrigin),scale*portraitScale,worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:actor.performance,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
  const trouserTile=['senet','mair','van-esch','doctor','lookout'].includes(role)?0:1;
  const workHips=fit?.chest??1;
@@ -283,6 +292,9 @@ function arrivalActor(actor,t){
    if(tailored&&(jacket||part==='forearm')){
      const rolled=!jacket&&actor.barCollar&&role==='rook'&&side===1;
      const key='arrival '+part+' '+role+side+(rolled?' rolled':actor.boothPortrait?' booth':'');
+     if(rolled&&actor.admissionBand){
+       actor.admissionBand.at=mountToWorld([0,-.21,0],world(at),worldAxes(basis),sleeveScale);
+     }
      const sleeve=rolled?Landmarks.admissionsSleeve():actor.boothPortrait?Landmarks.boothSleeve(part,role,side):Landmarks.hearthSleeve(part,role,side);
      // The plate straps close around the upper arm. Keep the padded
      // lining in its fitted frame so it cannot rotate through the shell.

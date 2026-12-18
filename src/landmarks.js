@@ -7385,25 +7385,174 @@
     }
     return m;
   }
+  // Trace the large waves of each painted part. Resolve the centre of
+  // each lock against the actual skin and underlayer once at bind time.
+  // Every fibre below is ordinary head-local geometry in both renderers.
+  function boothFringe(m,bed,rook,random){
+    const guides=rook?[
+      [562,170,530,127,499,188,511,229,525,257,505,282],
+      [558,170,536,141,512,168,507,208,520,237,514,270],
+      [550,176,535,149,516,178,519,220,512,250,493,269],
+      [557,177,525,141,501,184,497,208,473,241,434,251,407,244],
+      [542,168,504,139,489,177,467,209,426,228,386,220],
+      [566,178,545,142,502,141,466,174,430,210,372,218,349,208],
+      [538,147,508,127,472,138,433,174,398,204,358,224,344,248],
+      [513,136,478,121,442,137,409,164,380,207,348,235],
+      [483,135,449,125,417,144,382,181,357,221,349,260,332,275],
+      [475,222,441,242,401,232,376,250,361,272,338,287],
+      [487,227,450,262,413,267,382,275,365,297,350,308],
+      [455,254,421,275,391,292,378,327,387,353],
+      [425,261,386,282,370,312,375,350,392,378],
+      [411,242,373,259,357,293,363,320,381,342],
+      [399,246,377,272,363,305,377,334,388,360],
+      [383,241,366,269,361,301,371,328,394,352],
+      [420,274,400,287,389,316,394,342,405,366],
+      [385,241,359,281,370,319,388,335,410,346],
+      [407,256,387,281,378,307,392,337,417,348],
+      [560,169,580,149,607,158,618,192,612,226],
+      [568,171,589,166,602,181,608,218,623,242],
+      [572,159,584,146,607,146,625,169,626,201]
+    ]:[
+      [1322,180,1288,166,1246,184,1218,216,1174,239,1135,238,1101,260],
+      [1316,195,1286,184,1252,196,1213,228,1163,235,1131,258,1111,290],
+      [1301,206,1264,209,1235,230,1196,251,1143,254,1108,278],
+      [1284,218,1249,228,1229,256,1191,274,1167,289,1156,311],
+      [1326,169,1289,148,1241,157,1193,187,1160,217,1124,226],
+      [1312,158,1267,142,1220,151,1170,185,1156,207,1119,220],
+      [1281,152,1249,142,1208,155,1167,179,1145,203],
+      [1267,178,1216,184,1189,194,1146,231,1122,247],
+      [1221,202,1177,232,1156,252,1144,276,1151,294],
+      [1264,220,1206,239,1177,256,1158,271,1141,277],
+      [1214,210,1196,236,1157,248,1132,266,1127,277],
+      [1234,202,1206,230,1161,244,1145,269,1139,297],
+      [1269,227,1222,244,1177,270,1154,276,1140,293],
+      [1248,218,1227,242,1182,254,1156,283,1129,296],
+      [1260,208,1207,237,1168,253,1130,265,1119,291],
+      [1214,245,1207,256,1162,275,1137,305,1128,314],
+      [1319,174,1299,199,1309,235,1347,271,1363,310],
+      [1330,176,1318,213,1343,249,1365,270,1378,297],
+      [1329,162,1354,178,1363,220,1379,257,1366,303],
+      [1311,153,1340,157,1375,190,1389,232,1380,277]
+    ];
+    const [x0,y0,horizontal,vertical,depth]=rook?
+      [-325,-60,[-538,7,825],[259,-934,177],[-.352,-.141,-.229]]:
+      [430,-32,[-758,-42,-661],[-228,-927,320],[.280,-.176,-.309]];
+    const front=unit(scale(depth,-1));
+    function root(x,y){
+      const u=x-836,v=y-470.5;
+      const a=sub(horizontal,scale(depth,u)),b=sub(vertical,scale(depth,v));
+      const into=unit(cross(a,b));
+      // Solve the two pixel planes, then trace the hairline in depth.
+      const ray=dot(into,front)>0?scale(into,-1):into;
+      const base=scale(add(scale(cross(b,ray),u-x0),scale(cross(ray,a),v-y0)),1/dot(a,cross(b,ray)));
+      const origin=sub(base,scale(ray,.55));
+      const hit=meshContact(bed,origin,ray,.9);
+      // A loose tip can lie beyond the silhouette. Continue in the
+      // tangent plane there instead of folding back through the head.
+      const tangent=dot(sub([0,.19,0],base),ray);
+      const d=hit?Math.min(tangent,hit.distance-.55):tangent;
+      return add(base,scale(ray,d));
+    }
+    for(const line of guides){
+      const n=line.length/2;
+      const steps=24;
+      const points=Array.from({length:steps+1},(_,i)=>{
+        const t=i/steps*(n-1),j=Math.min(n-2,Math.floor(t)),s=t-j;
+        function value(k){
+          const sample=d=>line[2*clamp(j+d,0,n-1)+k];
+          const a=sample(-1),b=sample(0),c=sample(1),d=sample(2);
+          return b+.5*s*(c-a+s*(2*a-5*b+4*c-d+s*(3*(b-c)+d-a)));
+        }
+        return root(value(0),value(1));
+      });
+      for(let pass=0;pass<4;pass++){
+        const src=points.slice();
+        for(let j=1;j<steps;j++)points[j]=V.mix(src[j],V.mix(src[j-1],src[j+1],.5),.66);
+      }
+      const width=.007+.004*random(),phase=TAU*random();
+      for(let k=0;k<8;k++){
+        const offset=k?(random()-.5)*width*2.6:0;
+        const radius=k?.00021+.00051*random():width;
+        const path=points.map((p,i)=>{
+          const t=i/steps,wave=Math.sin(Math.PI*t);
+          const out=unit(add(unit(sub(p,[0,.18,0])),scale(front,.67)));
+          const tangent=unit(sub(points[Math.min(steps,i+1)],points[Math.max(0,i-1)]));
+          const across=unit(cross(tangent,out));
+          const lift=(.013+.002*Math.sin(phase+8*t)+(k?.005:0))*wave**.6-.002;
+          // Let the outer waves follow the skull rather than sticking
+          // straight out from the silhouette at the temple.
+          const rise=unit(add(front,scale(out,.31)));
+          const q=add(add(p,scale(rise,lift)),scale(across,offset*wave*(1+.24*Math.sin(11*t+k))));
+          const w=radius*(.006+.994*wave**(k?.82:.94));
+          return {p:q,out,w,d:w*(k?.63:.39),soft:.61};
+        });
+        deckHairLock(m,path,3,[.65,.838+.102*random(),.30],k?3:7);
+      }
+    }
+  }
   // Grow the loose upper layers from a side part. One broad wave carries
   // several smaller fibres. Each fibre uses the same guide at the root
   // and follows its own curl towards the ear or temple.
   function boothHair(m,scalp,random,rook){
-    const part=rook?-.32:.40;
+    const part=rook?-.25:-.33;
+    while(m.uv.length<m.e.length*2)m.uv.push(-1,0);
+    // Continuous underlayer through the part, temples and crown. Leave
+    // the pinna exposed and feather the lower edge into the scalp. The
+    // loose locks can separate without opening a view through the head.
+    const first=m.p.length,rows=26,cols=88;
+    function foundation(u,t){
+      const a=TAU*u,fore=(1+Math.cos(a))*.5,side=Math.sin(a);
+      const ear=Math.exp(-((Math.cos(a)/.30)**2));
+      const line=(rook?1.474:1.491)+(.156-(rook?0:.017))*fore**2.8+
+        ear*(rook?.065:.055)-.016*side*fore+.003*Math.sin(a*9);
+      const angle=a+side*.31*Math.sin(Math.PI*t);
+      const y=line+(1.679-line)*Math.sin(t*Math.PI*.5);
+      const mass=smoothStep(clamp(t*4.8,0,1))*(1-smoothStep(clamp((t-.79)*4.76,0,1)));
+      const furrow=.0024*Math.sin(17*angle+10*t)+.0015*Math.sin(28*angle-5*t);
+      const back=1-smoothStep(clamp((Math.cos(angle)+.62)/.53,0,1));
+      const extra=mass*((rook?.017:.013)+furrow+.004*fore+(rook?.011:.003)*back);
+      const p=scalp(angle,y);
+      // Sink the front edge into the temples. The donor scalp is
+      // wider than the fitted brow here and clips through the fringe.
+      const temple=smoothStep(clamp((fore-.46)/.35,0,1));
+      const r=extra-(.003+.020*temple)*(1-mass)-.008*temple*(1-smoothStep(clamp(t*1.9,0,1)));
+      const close=smoothStep(clamp((t-.91)/.09,0,1));
+      p[0]=(p[0]+Math.sin(angle)*r)*(1-close);
+      p[1]+=(rook?.013:.010)*smoothStep(t);
+      p[2]=(p[2]+Math.cos(angle)*r)*(1-close);
+      return p;
+    }
+    const bed=Array.from({length:rows+1},(_,j)=>Array.from({length:cols},(_,i)=>{
+      const u=i/cols,t=j/rows,p=foundation(u,t);
+      const da=sub(foundation(u+.002,t),foundation(u-.002,t));
+      const dt=sub(foundation(u,Math.min(1,t+.008)),foundation(u,Math.max(0,t-.008)));
+      const n=j===rows?[0,1,0]:unit(cross(da,dt));
+      return {p,n,uv:atlasQuarter(3,.65+.29*t,.85+.067*Math.sin(TAU*u))};
+    }));
+    function vertex(v){
+      m.p.push(...v.p);m.n.push(...v.n);m.c.push(.18,.12,.09);m.e.push(-10);m.uv.push(...v.uv);
+    }
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+      const a=bed[j],b=bed[j+1],k=(i+1)%cols;
+      vertex(a[i]);vertex(a[k]);vertex(b[k]);
+      if(j+1<rows){vertex(a[i]);vertex(b[k]);vertex(b[i])}
+    }
+    const bedMesh={p:m.p.slice(0,hearthHeadFaces.length*3).concat(m.p.slice(first))};
+    boothFringe(m,bedMesh,rook,grow(rook?749:251));
     for(const side of [-1,1])for(let i=0;i<43;i++){
       const q=(i+random()*.67)/43;
-      const heavy=side===(rook?1:-1),fringe=1-smoothStep(clamp(q*3.5,0,1));
+      const heavy=side===1,fringe=1-smoothStep(clamp(q*3.5,0,1));
       // Walk the part from brow to occiput. Distributing the roots along
       // this arc keeps the lifted fringe from gathering at a single point.
       const along=Math.PI*(.15+.77*q);
       const base=Math.atan2(Math.sin(part)*.75,Math.cos(along));
       const a=side*(1.23+1.91*q)-(heavy?0:side*.34*fringe);
       const ear=Math.exp(-(((q-.30)/.15)**2));
-      const end=1.556-(rook?.166:.109)*smoothStep(q)+(rook?-.017:.014)*ear-.016*fringe+.026*(random()-.5);
+      const end=1.566-(rook?.094:.08)*smoothStep(q)+.035*ear+.025*fringe+.016*(random()-.5);
       const phase=TAU*random(),curl=.085+.105*random();
-      const root=1.63+.043*Math.sin(along);
-      const height=(rook?.033:.023)*(.72+.46*random())+.002*fringe;
-      const layers=rook?6:5;
+      const root=1.626+.044*Math.sin(along);
+      const height=(rook?.022:.017)*(.78+.43*random())+.002*fringe;
+      const layers=rook?4:3;
       for(let k=0;k<layers;k++){
         const fine=k>0,offset=fine?(random()-.5)*.193:0;
         const length=fine?.91+.15*random():1;
@@ -7415,13 +7564,31 @@
           const y=root+(end-root)*s**1.27+.009*wave*Math.sin(phase+8*s);
           const out=unit([Math.sin(az),clamp((y-1.561)/.071,-.16,2.),Math.cos(az)]);
           const lift=height*wave**.71*(1+.18*Math.sin(phase+10*s))+(fine?.002:0)*wave;
-          const tuck=1-(rook?.36:.89)*smoothStep(clamp((1.60-y)/.073,0,1));
+          const tuck=1-(rook?.63:.80)*smoothStep(clamp((1.60-y)/.073,0,1));
           const p=add(scalp(az,y),scale(out,.001+lift*tuck));
           p[1]+=(.006-.003*fringe)*Math.sin(Math.PI*Math.min(1,1.55*s));
-          const w=width*(.016+.984*wave**.88);
+          const w=width*(.009+.991*wave**(fine?.66:1.45));
           return {p,out,w,d:w*(fine?.62:.41),soft:.74};
         });
         deckHairLock(m,rows,3,[.65,.838+.102*random(),.30],fine?3:7);
+      }
+    }
+    if(rook){
+      // Overlapping waves behind the ears, between collar and crown.
+      // A changing radius closes the nape as the hair tucks inwards.
+      for(const side of [-1,1])for(let j=0;j<27;j++){
+        const a=1.80+(j+random()*.7)*1.33/27;
+        const phase=random()*TAU,end=.042+.026*random();
+        const path=Array.from({length:16},(_,i)=>{
+          const t=i/15,wave=Math.sin(Math.PI*t),y=.212+(end-.212)*t;
+          const angle=side*(a+.084*Math.sin(phase+6*t)+.15*t);
+          const out=unit([Math.sin(angle),.24-t*.58,Math.cos(angle)]);
+          const depth=.115+.028*wave-.032*t+.003*Math.sin(phase+8*t);
+          const p=[Math.sin(angle)*depth,y,Math.cos(angle)*depth-.013];
+          const w=.0002+.020*wave**.57;
+          return {p,out,w,d:.42*w,soft:.76};
+        });
+        deckHairLock(m,path,3,[.65,.838+.102*random(),.30],6);
       }
     }
     // Smaller locks slip out from the raised wave above the temples.
@@ -7455,6 +7622,13 @@
     m.uv=[];m.speechSeam=true;m.speechShape=[];
     if(fieldworker||booth)m.faceFit=[width,depth];
     const bodyShape=booth?crewBodies[boothBuilds[role].base].face:null;
+    // Shorten Kade's philtrum without shortening her neck. Move the
+    // dental arches, tongue and both lips together through this region.
+    function lowerFace(y,z){
+      if(!booth||!kade)return 0;
+      return smoothStep(clamp((.101-y)/.025,0,1))*smoothStep(clamp((y+.020)/.064,0,1))
+        *smoothStep(clamp((z-.014)/.060,0,1));
+    }
     for(const index of hearthHeadFaces){
       const at=index*8,v=hearthHeadVertices;
       const edit=index*6,shape=crewAgedFace,speech=crewSpeechShape;
@@ -7478,7 +7652,7 @@
       // forward below the lip without moving the lip seal or the dentures.
       const chin=booth&&pilot?Math.exp(-((x/.041)**2+((y-.030)/.024)**2))*smoothStep(clamp((z-.060)/.037,0,1)):0;
       m.p.push(x*width*(1-.32*collar+.18*smile),y+seal-.030*collar+.003*smile-(pilot?.13:.275)*lid*(y-.143),
-        z*depth*(1-.20*collar)-.001*smile-.004*lower+.007*chin);
+        z*depth*(1-.20*collar)-.001*smile-.002*lower+.009*chin);
       if(bodyShape){
         for(let axis=0;axis<3;axis++)m.p[m.p.length-3+axis]+=.000063*bodyShape[index*3+axis];
         if(kade){
@@ -7488,13 +7662,17 @@
           const cheekPad=cheek*smoothStep(clamp((.136-y)/.025,0,1))
             *smoothStep(clamp((z-.017)/.050,0,1))*smoothStep(clamp((Math.abs(x)-.025)/.019,0,1));
           m.p[m.p.length-3]+=.0083*cheekPad*Math.sign(x);
-          m.p[m.p.length-1]+=.0046*cheekPad;
+          const lift=lowerFace(y,z);
+          m.p[m.p.length-2]+=.009*lift;
+          m.p[m.p.length-1]+=.0046*cheekPad+.004*lift;
         }
       }
       m.n.push(...unit([(v[at+3]+age*shape[edit+3])/width,v[at+4]+age*shape[edit+4],(v[at+5]+age*shape[edit+5])/depth]));
       m.uv.push(v[at+6]*.0001,v[at+7]*.0001);
       m.c.push(...(booth&&pilot?[.74,skin[1],skin[2]]:skin));
-      const roots=booth&&y>.239+.22*z-.11*Math.abs(x);
+      // Keep the material boundary above the forehead and under the
+      // hair bed. Mixed scalp and skin triangles show as dark wedges.
+      const roots=booth&&y>.257+.12*z-.044*Math.abs(x);
       m.e.push(roots?-10:y<=crewLipY&&z>.053?-3:fieldworker?-8:0);
     }
     if(booth)fitBoothNormals(m);
@@ -7505,8 +7683,9 @@
       const tissue=v[i+12],crown=fieldworker&&tissue!==2;
       // Keep Senet's upper incisors seated just inside the upper lip and let
       // the lower arch recede below the lip during quiet conversation.
-      m.p.push(v[i]*.0001*width,v[i+1]*.0001-(crown?(tissue===0?.0013:.0018):0),
-        v[i+2]*.0001*depth-(crown?.0015:booth&&pilot&&tissue!==2?.004:0));
+      const lift=lowerFace(v[i+1]*.0001,v[i+2]*.0001);
+      m.p.push(v[i]*.0001*width,v[i+1]*.0001+.009*lift-(crown?(tissue===0?.0013:.0018):0),
+        v[i+2]*.0001*depth+.004*lift-(crown?.0015:booth&&pilot&&tissue!==2?.004:0));
       m.n.push(...unit([v[i+3]/width,v[i+4],v[i+5]/depth]));
       m.speechShape.push(v[i+6]*.0001*width,v[i+7]*.0001,v[i+8]*.0001*depth,
         v[i+9]*.001/width,v[i+10]*.001,v[i+11]*.001/depth);
@@ -7542,10 +7721,14 @@
     const hairStart=m.e.length;
     for(let i=0;i<(pilot?154:fieldworker?168:lookout?124:shipwright?153:fitter?147:scientist?135:kade?218:marr?146:90);i++){
       const a=i*2.39996+random()*.23,front=(1+Math.cos(a))*.5;
-      const end=(pilot?1.450+.181*front**2.1-.039*Math.sin(a)*front:
+      const tip=(pilot?1.450+.181*front**2.1-.039*Math.sin(a)*front:
         kade?1.461+.165*front**1.8-.042*Math.sin(a)*front:
         marr?1.538+.099*front**2+.005*Math.sin(a*4):
         fieldworker?1.502+.124*front**2.1-.014*Math.sin(a+.40)*front:shipwright?1.448+.202*front**1.65:scientist?1.448+.183*front**1.5:lookout?1.491+.151*front**1.8-.037*Math.sin(a)*front:1.466+.149*front)+.015*random();
+      // Keep the undergrowth behind the pinna. The fitted outer
+      // waves already dress the temple and continue down to the neck.
+      const ear=1-smoothStep(clamp((Math.abs(front-.554)-.084)/.254,0,1));
+      const end=booth?Math.max(tip,1.478+.096*ear):tip;
       const start=1.653+.023*random(),phase=random()*TAU;
       const thick=(kade?.0011:.00125)*(.7+.5*random()),wide=(kade?.0031:marr?.0031:.0045)*(.72+.55*random());
       const shift=fieldworker?.78*normAngle(Math.PI-a):pilot?.90*Math.sin(a+.64):doctor||fitter?-.83*Math.sin(a):lookout?(.50+.71*front)*Math.sin(a-.7):kade?(.65+.46*front)*Math.sin(a-.52):marr?.56*Math.sin(a+.91):.19*Math.sin(a+.9);
@@ -7933,8 +8116,12 @@
         const inner=[],outer=[];
         for(let j=0;j<=20;j++){
           const a=s*(.15+j*(Math.PI-.15)/20),edge=Math.max(0,Math.cos(a))**4;
-          outer.push([.081*Math.sin(a),1.412-.029*edge,-.003+.076*Math.cos(a)]);
-          inner.push([.109*Math.sin(a),1.36-.012*edge,-.003+.085*Math.cos(a)]);
+          // Flare the rear of the open storm collar above the nape.
+          // The fronts lie flat along the zipper at the sternum.
+          const flap=barCollar?smoothStep(clamp((.96-Math.cos(a))/.80,0,1)):0;
+          outer.push([(.081+.037*flap)*Math.sin(a),1.412-.029*edge+.027*flap,
+            -.003+(.076+.025*flap)*Math.cos(a)]);
+          inner.push([(.109+.009*flap)*Math.sin(a),1.36-.012*edge,-.003+(.085+.019*flap)*Math.cos(a)]);
         }
         for(let j=0;j<20;j++){
           const face=[inner[j],inner[j+1],outer[j+1],outer[j]];

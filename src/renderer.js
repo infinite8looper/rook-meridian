@@ -351,8 +351,11 @@ class SpaceRenderer{
     float weight;
     if(aE== -10.){
      vec2 center=rook?vec2(474.,217.):vec2(1268.,219.);
-     vec2 uv=(px-center)/(rook?vec2(133.,100.):vec2(122.,88.));
-     px=center+(px-center)*.82;
+     vec2 uv=(px-center)/(rook?vec2(151.,107.):vec2(141.,91.));
+     px=center+(px-center)*.975;
+     // Gently contract the crest toward the part so the window
+     // beyond the curl cannot stick to a turning head.
+     px.y+=.18*max(0.,(rook?166.:187.)-px.y);
      weight=(1.-smoothstep(.81,1.18,length(uv)))*
        smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
     }else{
@@ -853,18 +856,18 @@ class SpaceRenderer{
       vec2 skin=loc.xy+vec2(.58,-.39)*loc.z;
       if(iris){
        vec2 center=vec2(sign(loc.x)*(pilot?.039:.036),.144);
-       vec2 pupil=(loc.xy-center-pupilShift*.012)/.0076;
+       vec2 pupil=(loc.xy-center-pupilShift*.012)/.0082;
        float r=length(pupil);
        float lid=smoothstep(-.002,.004,.148-loc.y);
        float spokes=caseGrain(normalize(pupil+vec2(.0001))*26.);
        vec3 eyeColor=pilot?vec3(.24,.31,.34):vec3(.26,.143,.077);
        eyeColor*=.68+.49*spokes;
        eyeColor*=smoothstep(.37,.51,r)*(1.-.75*smoothstep(.73,.99,r));
-       vec3 white=vec3(.37,.30,.255)*(.7+.3*max(0.,nn.y));
+       vec3 white=vec3(.31,.242,.221)*(.7+.3*max(0.,nn.y));
        vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
        float glint=1.-smoothstep(.044,.133,length(pupil-vec2(.27,.28)));
-       float waterline=smoothstep(.138,.143,loc.y);
-       shade=globe*(.24+.56*lid)*(.52+.48*waterline)+vec3(.62,.56,.45)*glint;
+       float waterline=smoothstep(.137,.142,loc.y);
+       shade=globe*(.24+.56*lid)*(.52+.48*waterline)+vec3(.47,.41,.33)*glint;
       }else{
        float pore=caseGrain(skin*875.)-.5;
        float spot=caseGrain(skin.yx*380.)-.5;
@@ -879,16 +882,32 @@ class SpaceRenderer{
        float front=smoothstep(.025,.095,loc.z);
        float soft=front*smoothstep(.004,.063,loc.y)*(1.-smoothstep(.134,.152,loc.y));
        shade+=vec3(.035,.007,.003)*cheek+vec3(.078,.049,.031)*soft;
-       shade*=1.-.23*front*(1.-smoothstep(.002,.006,abs(loc.y-.139)))
+       shade*=1.-(pilot?.31:.34)*front*(1.-smoothstep(.002,.006,abs(loc.y-.139)))
          *(1.-smoothstep(.014,.022,abs(abs(loc.x)-.037)));
-       shade*=1.-brow*.32;
-       float underJaw=1.-smoothstep(.001,.054,loc.y);
+       shade*=1.-brow*.47;
+       float underJaw=1.-smoothstep(.001,.043,loc.y);
+       shade+=vec3(.084,.046,.036)*underJaw*(1.-front);
        shade*=mix(vec3(1.),vec3(.88,.79,.76),underJaw);
        float warm=pow(max(0.,dot(nn,normalize(view+high))),34.);
        shade+=vec3(.09,.049,.034)*warm*(.74+.27*pore);
-       float lip=1.-smoothstep(.006,.011,abs(loc.y-.064-.2*abs(loc.x)));
-       lip*=smoothstep(.09,.11,loc.z)*(1.-smoothstep(.024,.040,abs(loc.x)));
-       shade=mix(shade,vec3(.315,.136,.108)*(.55+.55*max(0.,nn.y)+.14*pore),.57*lip);
+       // The skin unwrap runs from the philtrum across the inside of
+       // the lips and back out over the chin. Keep the colour, crease
+       // and moist lower edge on that strip as the mouth opens.
+       float across=abs(surfaceUV.y-.50);
+       float edgeLip=surfaceUV.x-.614;
+       float centre=1.-smoothstep(.010,.038,across);
+       float depthLip=abs(edgeLip)+.006*(1.-centre);
+       float lip=(1.-smoothstep(.020,.025,depthLip))*
+         (1.-smoothstep(.028,.042,across))*smoothstep(.075,.099,loc.z);
+       float lowerLip=smoothstep(.002,.013,edgeLip);
+       float seam=1.-smoothstep(.006,.013,abs(edgeLip));
+       vec3 colour=pilot?vec3(.404,.172,.151):vec3(.439,.183,.177);
+       vec3 tissue=colour*(.69+.21*lowerLip+.21*max(0.,nn.y)+.10*pore);
+       tissue+=vec3(.101,.047,.046)*centre*lowerLip;
+       tissue*=1.-.66*seam;
+       float wet=1.-smoothstep(.001,.004,abs(edgeLip-.016));
+       tissue+=vec3(.18,.13,.109)*wet*centre*smoothstep(.04,.46,pore);
+       shade=mix(shade,tissue,lip*(.64+.21*centre));
        if(pilot){
         float cut=loc.x-.07+(loc.y-.108)*.35;
         float line=1.-smoothstep(.0005,.0025,abs(cut+.0008*spot));
@@ -914,6 +933,11 @@ class SpaceRenderer{
       float glancing=pow(1.-clamp(abs(dot(nn,view)),0.,1.),2.);
       float comb=caseGrain(loc.xy*vec2(363.,657.)+loc.z*vec2(535.,211.));
       shade+=vec3(.56,.30,.124)*glancing*max(0.,nn.z)*(.31+.69*comb);
+      // Fibres share the comb direction along each strand's UV strip.
+      float strand=caseGrain(atlas*vec2(24.,2680.));
+      float lift=smoothstep(.09,.18,loc.y)*smoothstep(-.035,.036,loc.z);
+      shade+=vec3(.32,.226,.133)*lift*pow(strand,3.)*(.41+sheen+.88*edge);
+      shade*=vec3(.86,.84,.90);
      }
      // Carry the practical along the crests of Rook’s bent leather sleeves.
      if(em== -12.&&fittedSpeech<.5&&surfaceUV.x>=0.){
@@ -933,6 +957,10 @@ class SpaceRenderer{
       shade=mix(shade,vec3(.54,.30,.19)*(.52+.52*max(0.,nn.y)),.44);
       shade*=1.+.13*pores+.104*marks;
       shade+=vec3(.165,.111,.062)*ridge*(.9+pores);
+      vec2 palm=loc.zx+loc.y*vec2(.48,.67);
+      float vein=caseGrain(palm*vec2(82.,249.));
+      float back=smoothstep(-.08,.64,localN.y);
+      shade+=vec3(.095,.061,.038)*back*(.6+.53*vein);
       if(fittedSpeech<.5){
        // The cuff and the overlapping palm interrupt the amber edge.
        float knuckle=exp(-pow(abs(loc.z-.095)/.018,2.));
@@ -961,6 +989,12 @@ class SpaceRenderer{
       cloth+=vec3(.88,.45,.17)*rimLight*(.14+.62*nick);
       cloth+=vec3(.26,.23,.24)*shine*(.12+.68*nick);
       if(leather)cloth+=vec3(.28,.14,.071)*smoothstep(.72,.94,nick)*falloff;
+      // The standing collar has a dark serge lining, shaded by the head.
+      if(!leather&&!plate&&loc.y>1.355){
+       float lining=smoothstep(1.355,1.402,loc.y);
+       vec3 serge=vec3(.078,.065,.082)*(.7+.41*nick+.43*falloff);
+       cloth=mix(cloth,serge+.24*cloth,lining);
+      }
       shade=mix(shade,cloth,hasRelief);
      }else if(portraitUV.z>0.&&hasRelief>0.){
       vec3 ink=texture2D(relief,portraitUV.xy).rgb;
@@ -971,12 +1005,12 @@ class SpaceRenderer{
       if(!hair){
        // Keep expression and highlights from live lighting. Let the
        // reverse side and the animated eye islands use the unwrap alone.
-       float socket=length((abs(loc.xy)-vec2(.039,.144))/vec2(.023,.012));
+       float socket=length((abs(loc.xy)-vec2(.039,.144))/vec2(.022,.009));
        float lips=length((loc.xy-vec2(0.,.066))/vec2(.051,.022));
        lit=mix(shade,ink*(.94+.25*max(0.,dot(nn,high)))+.13*(kicker+cold),
          smoothstep(.82,1.25,min(socket,lips)));
       }
-      shade=mix(shade,lit,portraitUV.z*(hair?.62:.71)*hasRelief);
+      shade=mix(shade,lit,portraitUV.z*(hair?.84:.81)*hasRelief);
       if(!hair){
        float side=clamp((abs(loc.x)-.021)/.032,0.,1.);
        float cheek=side*smoothstep(.039,.080,loc.y)*(1.-smoothstep(.116,.144,loc.y));

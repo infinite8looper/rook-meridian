@@ -39,11 +39,11 @@ function boothSmile(m){
    const ramp=smoothStep(clamp((z-.047)/.046,0,1));
    const oval=(u,v,w,h)=>Math.exp(-(((Math.abs(x)-u)/w)**2+((y-v)/h)**2));
    const corner=oval(.036,.071,.022,.027),cheek=oval(.056,.104,.027,.023);
-   const pull=ramp*(x>0?1:.76);
-   const lip=oval(0,.070,.026,.010);
-   pose.p[j]+=pull*(.0039*corner+.0018*cheek)*clamp(x/.022,-1,1);
-   pose.p[j+1]+=pull*(.0045*corner+.0053*cheek+.0031*lip);
-   pose.p[j+2]+=pull*(-.002*corner+.0028*cheek);
+   const pull=ramp*(x>0?1:1.08);
+   const lip=oval(0,.070,.026,.010),dimple=oval(.045,.072,.010,.013);
+   pose.p[j]+=pull*(-.0004*corner+.0018*cheek)*clamp(x/.022,-1,1);
+   pose.p[j+1]+=pull*((x>0?.0095:.0100)*corner+.0064*cheek+.0034*lip+.0028*dimple);
+   pose.p[j+2]+=pull*(-.0002*corner+.0028*cheek-.0019*dimple);
  }
  fitBoothNormals(pose);
  const changes=[];
