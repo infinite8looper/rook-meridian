@@ -90,6 +90,17 @@ function beringExitHere(entry,axis,pos){
  const segment=V.sub(ring.pos,prior.pos),progress=V.dot(V.sub(pos,prior.pos),segment)/V.dot(segment,segment);
  return progress>=.5&&progress<=1;
 }
+// The relay stays dark for the remainder of the raid timer, even if
+// the attacking patrol has gone. Only announce nearby, visible ships.
+function beringReleaseGuide(){
+ const raid=p.beringLaneAttack;
+ if(!raid?.ring||raid.age>30||p.system!=='Texas'||transit||flight.auto)return;
+ const ring=world.find(e=>e.texasRing===raid.ring);
+ if(!ring||dist(flight.pos,ring.pos)>7500)return;
+ const count=sensedHostiles().filter(e=>e.patrolGroup===raid.group&&e.saffronPatrol?.includes('/lane-raid/')).length;
+ const threat=count?count+(count===1?' raider':' raiders')+' · R to target':'Wait for repairs or bypass';
+ return 'Lane offline '+Math.max(1,Math.ceil(30-raid.age))+' s · '+threat;
+}
 function beginBeringCoast(actor,lane,entrySpeed){
  lane.raidCoast={start:V.len(actor.vel),end:entrySpeed};
 }
