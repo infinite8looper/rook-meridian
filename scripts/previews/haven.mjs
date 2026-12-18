@@ -83,8 +83,13 @@ export async function barFilm(evaluate){
    const sample=globalThis.barRecording={places:new Set(),speakers:new Set(),cast:new Set(),cloth:[],rook:[],ward:false};
    const mesh=renderer.mesh.bind(renderer);
    renderer.mesh=(key,build,pos,...rest)=>{
-     if(key.startsWith('arrival head '))sample.cast.add(key.slice(13));
-     if(key==='arrival head rook')sample.rook.push([...pos]);
+     // The mesh cache distinguishes fitted booth heads from the standard
+     // portrait. Count the wearer once, whichever model the scene submits.
+     if(key.startsWith('arrival head ')){
+       const role=key.slice(13).split(' ')[0];
+       sample.cast.add(role);
+       if(role==='rook')sample.rook.push([...pos]);
+     }
      if(key==='Hearth counter cloth')sample.cloth.push(pos[2]);
      return mesh(key,build,pos,...rest);
    };
@@ -96,6 +101,7 @@ export async function barFilm(evaluate){
      barRecording.ward||=!!p.recruitment.watchingWard`);
  },async finish(){
    const s=await evaluate(`(()=>{const o=barRecording,at=o.rook;
+     if(at.length<2||!o.cloth.length)throw Error('Missing bar motion samples for '+(at.length<2?'Rook':'the cloth')+' · cast '+[...o.cast].join(', '));
      return {places:o.places.size,speakers:o.speakers.size,cast:[...o.cast],ward:o.ward,
         stroke:Math.max(...o.cloth)-Math.min(...o.cloth),travel:dist(at[0],at.at(-1)),
         seated:at[0][1]-at.at(-1)[1],returned:!p.recruitment.watchingWard&&hearthBarVisit.speaker==='Kade'};})()`);

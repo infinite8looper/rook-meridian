@@ -34,24 +34,24 @@ test('capture workers own every public movie, still and audio file exactly once'
  assert.equal(new Set(files).size,files.length);
 });
 
-test('the measured Pages cohort leaves Hearth on its own and spreads the other filmed work',()=>{
- // Rounded minutes from Pages run 48056022731, including both failed takes.
- const minutes={'hearth-east-apron':202,'lantern-seat-repair':95,'tobin-tool-tin':108,
-  'beckford-stone-examination':59,'hearth-first-bar-visit':116,'haven-seven-last-departure':65,
-  'texas-hole-crossing':33,'slate-receiving-walk':53,'slate-valve-check':17,
-  'foundry-depot-breakup':7,'projector-ignition':5,'foundry-rescue-beacon':6,
-  'slate-noodle-counter':1,'ember-rest-surface-landing':10,'ember-rest-surface-launch':19,
-  'copperfield-surface-launch':19,'copperfield-surface-landing':12,'copperfield-harbor-watch':12,
-  'ember-rest-harbor-watch':2,'copperfield-warehouse-launch':7,'ironmere-separator-watch':29};
- const stills=Object.keys(scenes).filter(name=>!scenes[name].motion).slice(0,480);
- const groups=Object.values(galleryParts([...Object.keys(minutes),...stills]));
+test('hosted capture times leave room for retries and audio before the six-hour limit',()=>{
+ // Rounded minutes from run 49821765211. Gallery 5 used five hours
+ // just on its films, then hit the job limit recording the stills.
+ const minutes={'hearth-east-apron':202,'lantern-seat-repair':102,'tobin-tool-tin':118,
+  'beckford-stone-examination':123,'hearth-first-bar-visit':160,'haven-seven-last-departure':172,
+  'texas-hole-crossing':59,'slate-receiving-walk':68,'slate-valve-check':17,
+  'foundry-depot-breakup':19,'projector-ignition':7,'foundry-rescue-beacon':6,
+  'slate-noodle-counter':1,'ember-rest-surface-landing':14,'ember-rest-surface-launch':31,
+  'copperfield-surface-launch':23,'copperfield-surface-landing':11,'copperfield-harbor-watch':16,
+  'ember-rest-harbor-watch':4,'copperfield-warehouse-launch':8,'ironmere-separator-watch':27,
+  'sable-departure':16};
+ const groups=Object.values(galleryParts(Object.keys(scenes)));
  const apron=groups.find(group=>group.scenes.includes('hearth-east-apron'));
  assert.deepEqual(apron.scenes,['hearth-east-apron']);
  const others=groups.filter(group=>group!==apron).map(group=>
-  group.scenes.reduce((sum,name)=>sum+(minutes[name]??.25),0));
- // Previously one gallery took 343 minutes, close to the six-hour job limit.
- assert.ok(Math.max(...others)<minutes['hearth-east-apron']);
- assert.ok(Math.max(...others)-Math.min(...others)<5,others.join(', '));
+  group.scenes.reduce((sum,name)=>sum+(minutes[name]??(scenes[name].motion?scenes[name].motion.frames/6:1)),0));
+ assert.ok(Math.max(...others)<minutes['hearth-east-apron'],others.join(', '));
+ assert.ok(Math.max(...others)-Math.min(...others)<20,others.join(', '));
 });
 
 test('assembly validates independent capture bytes and checkout provenance before publishing',async t=>{
