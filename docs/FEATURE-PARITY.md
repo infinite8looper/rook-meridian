@@ -250,6 +250,8 @@ After the campaign or in Free Flight, visit the bar at Golden Rest Station in Fa
 
 Use **Plot search course** and read the last watch within 450 m of the marker. The local chart shows the recorded track when you select the waypoint. Fly the line and look for a hull contact. Interference can narrow sensor coverage. Choose the contact to leave the line, approach the hull, then fire on it to release the equipment. The tractor button retrieves one lot at a time. The final recovery frees the search waypoint. You can remove it sooner on the local chart.
 
+If the hold fills up, use **Manage cargo** to make space and return for the rest. Choose **Inspect recovery** after the final pull to see the hull in the notebook. Select a recovered item to inspect its model, then select the wreck name to return. The counts show what you brought aboard, including partial loads, even after a sale or a jump to another system.
+
 This guided search currently covers Thumbprint, Brood Hen and Strike Plate. Other wrecks still use their local clues and sensor returns. See [search tests](../tests/wreck-search.test.mjs) for what survives a reload.
 
 ## Mine fidelity pass

@@ -677,6 +677,53 @@ function validNotebookEntry(e){
   Array.isArray(e.fit.launchers)&&e.fit.launchers.every(m=>U.secondaries[m?.index]);
  const list=wares(e.type);return !list||Number.isInteger(e.id)&&!!list[e.id];
 }
+// Reconstruct the historical take from the same per-hull ledger used
+// for partial pickups. Selling a gun or leaving this system cannot change it.
+function notebookRecoveries(e){
+ if(e?.type!=='wreck'||!e.outerWreck||!e.burialSerial)return [];
+ const site=wreckSurveySite(e),state=graveState(e);
+ if(!state||!site||site.name!==e.name)return [];
+ const rows=new Map();
+ const manifest=dawnManifest({...e,burialWeapon:site.gun||site.turret?.[0]||site.cargo?.[0]});
+ manifest.forEach((lot,i)=>{
+  let count=0;
+  if(state.claimed&(1<<i))count=lot.count;
+  else if(lot.kind==='freight')count=lot.count-(state.bays?.[i]??state.remaining??lot.count);
+  else if(['rounds','warheads','mines'].includes(lot.kind))count=lot.count-(state.roundsLeft?.[i]??lot.count);
+  if(!(count>0))return;
+  let id;
+  if(Number.isInteger(lot.index))id=['gun',lot.index];
+  else if(lot.kind==='freight')id=['goods',U.goods.findIndex(g=>g.name===lot.name)];
+  else if(lot.kind==='mount'){
+   const item=cartridges.get(lot.cartridge);
+   id=item?.type==='launcher'?['launcher',item.index]:['hardware',lot.cartridge];
+  }else id=['cartridge',lot.cartridge||'null-letter'];
+  const key=JSON.stringify(id),row=rows.get(key);
+  if(row)row.count+=count;
+  else rows.set(key,{key,count,name:lot.name});
+ });
+ return [...rows.values()];
+}
+function recoveryLinks(e){
+ if(e?.type==='wreck')return notebookRecoveries(e);
+ if(!['gun','goods','launcher','hardware','cartridge'].includes(e?.type))return [];
+ const selected=JSON.stringify([e.type,e.id]),links=[];
+ for(const [key,wreck] of Object.entries(p.notebook)){
+  if(!wreck.outerWreck)continue;
+  const row=notebookRecoveries(wreck).find(r=>r.key===selected);
+  if(row)links.push({key,count:row.count,name:wreck.name+' · '+DisplayNames.text(wreck.system)});
+ }
+ return links;
+}
+function recoveryNotebook(e){
+ const rows=recoveryLinks(e);
+ if(!rows.length)return '';
+ const title=e.type==='wreck'?'Recovered from this hull':'Wreck recoveries';
+ return '<section class="notebook-scan"><h3>'+title+'</h3><div class="actions">'+rows.map(row=>{
+  const label=row.count+' × '+row.name;
+  return validNotebookEntry(p.notebook[row.key])?button(label,'recoveryentry:'+encodeURIComponent(row.key),'smallBtn'):'<span>'+esc(label)+'</span>';
+ }).join('')+'</div></section>';
+}
 function scannedFittings(e){
  if(e.type!=='vessel')return '';
  const rows=(e.fittings||[]).map(m=>'<tr><th scope="row">'+esc(m.label)+'</th><td>'+esc(m.name)+'</td><td>'+esc(m.condition===0?'Destroyed':m.condition+'%')+'</td></tr>').join('');
@@ -781,7 +828,7 @@ function notebookPage(){
  (drawing?button('Turn the drawing over','bellmail:turn-chart','act')+
  '<details class="mine-watch-roll"><summary>Read the inscription</summary><p>'+salInscription().join(' ')+'</p></details>':'')+(e.id===watchCard.id&&hasWatchCard()?'<section id="watch-card-actions">'+watchCardActions()+'</section>':'')+(e.id===kezTicket.id?button('Turn the ticket over','ticket:turn','smallBtn'):e.id===lastCarLog.id?button('Turn the log over','lastcar:turn','smallBtn'):'')+
  '<h3>Rook’s notes</h3><p'+(e.id===shoeDrawingId?' id="shoe-note" aria-live="polite"':e.id===reliefStubId?' id="fare-note" aria-live="polite"':e.id===willowScaleId?' id="brass-note"':e.id===greyfinProofId?' id="flyleaf-note" aria-live="polite"':e.id===kezTicket.id?' id="ticket-note" aria-live="polite"':e.id===schoolModelId?' id="school-note"':e.id==='bunk-hook'?' id="hook-note" aria-live="polite"':'')+'>'+esc(notebookNote(e))+'</p>':school?swimLog():'')+
- shipRecordButton(e)+watchNotebook(e)+
+ shipRecordButton(e)+recoveryNotebook(e)+watchNotebook(e)+
  (e.type==='artifact'&&(e.id===lastCarEvidence()||e.id===lastCarLog.id&&p.lastCar?.matched)?'<section id="last-car">'+lastCarContents()+'</section>':'')+
  (e.id===watchCard.id&&hasWatchCard()?bellLandingCard()+bellMailArchive():'')+
  (e.id==='night-cylinder'&&cylinderState()?cylinderPanel(cylinderState()):'')+
