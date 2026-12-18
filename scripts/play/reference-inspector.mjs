@@ -26,6 +26,7 @@ img{position:absolute;display:block;max-width:none;pointer-events:none}
 #stage[data-mode=shape] img{visibility:hidden}
 #shape{display:none;width:100%;height:100%;image-rendering:pixelated}
 #stage[data-mode=shape] #shape{display:block}
+#stage[data-mode=outline] #shape{display:block;position:absolute;inset:0;z-index:1;pointer-events:none}
 </style>
 <main><small>Rook Meridian / Art review</small><h1 id="title"></h1>
 <fieldset>
@@ -39,7 +40,7 @@ img{position:absolute;display:block;max-width:none;pointer-events:none}
 <input id="slider" aria-label="Split position or render opacity" type="range" value="50">
 <select id="zoom" aria-label="Scale"><option value="1">1× native</option><option value="2">2×</option><option value="0">Fit</option></select>
 </fieldset>
-<p id="stats"></p><p hidden id="legend">Estimated silhouette · <b style="color:#ffb95c">Amber</b> is missing from the model · <b style="color:#5ce1ff">Blue</b> extends past the reference · Gray overlaps</p>
+<p id="stats"></p><p hidden id="legend"><b style="color:#ffb95c">Amber</b> is missing from the model · <b style="color:#5ce1ff">Blue</b> extends past the reference · <span id="counts"></span></p>
 <div id="scroll"><div id="stage"><canvas id="shape" aria-label="Shape differences"></canvas><img id="art" alt="Reference"><img id="render" alt="Game render"></div></div>
 <p>Difference uses browser compositing. The counts above include alpha and every native pixel.</p>
 </main>
@@ -50,12 +51,19 @@ el('title').textContent=subject;
 report.results.forEach((row,i)=>el('view').add(new Option(row.filename+' · '+(row.view??i+1),i)));
 if(report.results.every(r=>images[r.render].spans)){
  el('mode').add(new Option('Silhouette','shape'));
- if(new URLSearchParams(location.search).get('mode')==='shape')el('mode').value='shape';
+ el('mode').add(new Option('Shape errors on model','outline'));
+ const requested=new URLSearchParams(location.search).get('mode');
+ if(['shape','outline'].includes(requested))el('mode').value=requested;
 }
 function drawShape(row){
  const spans=images[row.render].spans;
  if(!spans)return;
  const canvas=el('shape'),ctx=canvas.getContext('2d');
+ const overlay=el('mode').value==='outline';
+ const {shared,missing,extra}=row.silhouette;
+ const union=shared+missing+extra;
+ el('counts').textContent=missing+' missing · '+extra+' extra · '+shared+' shared'+
+   (overlay?'':' (gray)')+' · 99.5% allows '+Math.floor(union/200)+' differences at this size';
  canvas.width=row.cell[2];canvas.height=row.cell[3];
  const flags=new Uint8Array(canvas.width);
  const colors=['#11181d','#ffb95c','#5ce1ff','#69767e'];
@@ -65,7 +73,10 @@ function drawShape(row){
    for(let i=0;i<b.length;i+=2)for(let x=b[i];x<b[i+1];x++)flags[x]+=2;
    let start=0;
    for(let x=1;x<=flags.length;x++)if(flags[x]!==flags[start]){
-    ctx.fillStyle=colors[flags[start]];ctx.fillRect(start,y,x-start,1);start=x;
+    if(!overlay||flags[start]===1||flags[start]===2){
+     ctx.fillStyle=colors[flags[start]];ctx.fillRect(start,y,x-start,1);
+    }
+    start=x;
    }
  });
 }
@@ -77,7 +88,7 @@ function adjust(){
  const art=el('art');
  art.style.width=images[row.reference].width*k+'px';art.style.left=-x*k+'px';art.style.top=-y*k+'px';
  stage.dataset.mode=mode;
- el('legend').hidden=mode!=='shape';
+ el('legend').hidden=mode!=='shape'&&mode!=='outline';
  el('slider').disabled=!['split','blend'].includes(mode);
  stage.style.setProperty('--split',el('slider').value+'%');
  stage.style.setProperty('--mix',el('slider').value/100);
@@ -93,7 +104,8 @@ function select(){
  el('scroll').scrollTo(0,0);adjust();
 }
 el('view').onchange=select;
-el('mode').onchange=el('zoom').onchange=el('slider').oninput=adjust;
+el('mode').onchange=()=>{drawShape(report.results[el('view').selectedIndex]);adjust()};
+el('zoom').onchange=el('slider').oninput=adjust;
 addEventListener('resize',adjust);
 function openView(){
  const i=report.results.findIndex(r=>r.filename===location.hash.slice(1)+'.png');

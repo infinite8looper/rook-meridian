@@ -1,0 +1,476 @@
+{
+  "geometry": "b6cbfa6cd7666927d237dcf25559e3cb57dff313fc138cd33d7f36955502f6ea",
+  "previous": "49b102486b763e61c86cb1821695a55cda812afccb7ea846d66f55062ff5d7f3",
+  "cameras": {
+    "body": [
+      [
+        0,
+        213,
+        0.864,
+        1.827
+      ],
+      [
+        50,
+        181,
+        0.862,
+        1.827
+      ],
+      [
+        90,
+        156,
+        0.861,
+        1.827
+      ],
+      [
+        180,
+        190,
+        0.865,
+        1.827
+      ],
+      [
+        -90,
+        182,
+        0.863,
+        1.827
+      ],
+      [
+        -32,
+        190,
+        0.864,
+        1.827
+      ]
+    ],
+    "face": [
+      [
+        0,
+        283,
+        1.551,
+        0.394
+      ],
+      [
+        35,
+        275,
+        1.551,
+        0.394
+      ],
+      [
+        90,
+        274,
+        1.551,
+        0.394
+      ],
+      [
+        180,
+        270,
+        1.563,
+        0.394
+      ],
+      [
+        -90,
+        255,
+        1.551,
+        0.394
+      ],
+      [
+        -35,
+        262,
+        1.551,
+        0.394
+      ]
+    ],
+    "rear": [
+      [
+        139,
+        287,
+        0.829,
+        1.9
+      ],
+      [
+        -139,
+        264,
+        0.829,
+        1.9
+      ]
+    ]
+  },
+  "matches": [
+    {
+      "file": "body-1.png",
+      "render": "6ea99126ed25994743ead6a4db83b310b89f7028a9055e52ecd7bddcf1f21b09",
+      "controlRender": "1af3930c1e235da428b147c8a8f1e8eec64f89100acd6cf1d5a1d2dc52eae3f6",
+      "art": "3f912dd8febdb8d3b9796b80427281cff53fa80beed7bb722f23de97f3dd2bdf",
+      "pixels": 281636,
+      "exact": 901,
+      "before": {
+        "shared": 95384,
+        "missing": 3401,
+        "extra": 1639,
+        "iou": 0.949812793754481
+      },
+      "aligned": {
+        "shared": 95384,
+        "missing": 3401,
+        "extra": 1639,
+        "iou": 0.949812793754481
+      },
+      "after": {
+        "shared": 95902,
+        "missing": 2883,
+        "extra": 1551,
+        "iou": 0.9558084834954552
+      },
+      "targetMet": false
+    },
+    {
+      "file": "body-2.png",
+      "render": "784e992a844699fb888abc8b4f90b7231478fec87e781145fcebf5ffcc68feb3",
+      "controlRender": "2d3bb9133b8f0d03ebdbbcb7fbc5d2da14ee16c5243fe201369fb04b94a09e3f",
+      "art": "3f912dd8febdb8d3b9796b80427281cff53fa80beed7bb722f23de97f3dd2bdf",
+      "pixels": 247608,
+      "exact": 663,
+      "before": {
+        "shared": 84555,
+        "missing": 2898,
+        "extra": 1963,
+        "iou": 0.9456361277623692
+      },
+      "aligned": {
+        "shared": 84555,
+        "missing": 2898,
+        "extra": 1963,
+        "iou": 0.9456361277623692
+      },
+      "after": {
+        "shared": 84812,
+        "missing": 2641,
+        "extra": 1601,
+        "iou": 0.9523659801917937
+      },
+      "targetMet": false
+    },
+    {
+      "file": "body-3.png",
+      "render": "f7f37a5cc69d41e41c9aa461b725ab68925eede486d275a9d4a89f059732ef15",
+      "controlRender": "5e9b0501336c76f3af83656190d3bc2026009db89e28a43120062c626bc22f3f",
+      "art": "3f912dd8febdb8d3b9796b80427281cff53fa80beed7bb722f23de97f3dd2bdf",
+      "pixels": 243264,
+      "exact": 750,
+      "before": {
+        "shared": 60491,
+        "missing": 1597,
+        "extra": 2185,
+        "iou": 0.9411572511007733
+      },
+      "aligned": {
+        "shared": 60491,
+        "missing": 1597,
+        "extra": 2185,
+        "iou": 0.9411572511007733
+      },
+      "after": {
+        "shared": 60986,
+        "missing": 1102,
+        "extra": 2100,
+        "iou": 0.9501152863463576
+      },
+      "targetMet": false
+    },
+    {
+      "file": "body-4.png",
+      "render": "26ba62fa17a9a0ab699d25f8b8dbbf1ef35ebf91d4a04834d0aeb0e12dea50ee",
+      "controlRender": "385a48046667faefbffc978e9095a28179e7bfbb3492fd39c3e4f02c9aa74ea0",
+      "art": "3f912dd8febdb8d3b9796b80427281cff53fa80beed7bb722f23de97f3dd2bdf",
+      "pixels": 263536,
+      "exact": 486,
+      "before": {
+        "shared": 95696,
+        "missing": 2986,
+        "extra": 1575,
+        "iou": 0.9545069172227376
+      },
+      "aligned": {
+        "shared": 95696,
+        "missing": 2986,
+        "extra": 1575,
+        "iou": 0.9545069172227376
+      },
+      "after": {
+        "shared": 96263,
+        "missing": 2419,
+        "extra": 1546,
+        "iou": 0.9604401963523167
+      },
+      "targetMet": false
+    },
+    {
+      "file": "body-5.png",
+      "render": "019a98e05f74599fd572d39c8f19df6b305a58147b2f0390462ec85bc589ff25",
+      "controlRender": "b93f8e6919655f7cd77d11ae52b75fba1409f57cc75cd164b21518d08654792c",
+      "art": "3f912dd8febdb8d3b9796b80427281cff53fa80beed7bb722f23de97f3dd2bdf",
+      "pixels": 254124,
+      "exact": 716,
+      "before": {
+        "shared": 60470,
+        "missing": 2361,
+        "extra": 1946,
+        "iou": 0.9335103508961514
+      },
+      "aligned": {
+        "shared": 60470,
+        "missing": 2361,
+        "extra": 1946,
+        "iou": 0.9335103508961514
+      },
+      "after": {
+        "shared": 60896,
+        "missing": 1935,
+        "extra": 1830,
+        "iou": 0.9417732481712315
+      },
+      "targetMet": false
+    },
+    {
+      "file": "body-6.png",
+      "render": "792a86366480b4b01b27e9e833fec557224433feabdd9f8d5ce141e38470ef8c",
+      "controlRender": "7979e47924a1f8d6683b3f962c6f398c42e1f0dd2ab8587a38c5b45744eee932",
+      "art": "3f912dd8febdb8d3b9796b80427281cff53fa80beed7bb722f23de97f3dd2bdf",
+      "pixels": 282360,
+      "exact": 545,
+      "before": {
+        "shared": 89014,
+        "missing": 3634,
+        "extra": 2530,
+        "iou": 0.9352371346319528
+      },
+      "aligned": {
+        "shared": 89014,
+        "missing": 3634,
+        "extra": 2530,
+        "iou": 0.9352371346319528
+      },
+      "after": {
+        "shared": 89168,
+        "missing": 3480,
+        "extra": 1997,
+        "iou": 0.9421311215595118
+      },
+      "targetMet": false
+    },
+    {
+      "file": "face-1.png",
+      "render": "d718a3d35b758b82b2deb721b14cae40eec425f0ed04efe204c4d506b3f317c3",
+      "controlRender": "fa681bd0604b48187f5982aec8adf20e651d64e6784aeef823dfd2634fddbd9b",
+      "art": "1f063afabfbc85658b309748e5980a28199117a9e5a7befece3f88f21a2c8703",
+      "pixels": 262144,
+      "exact": 22,
+      "before": {
+        "shared": 146658,
+        "missing": 3896,
+        "extra": 2189,
+        "iou": 0.9601618404771414
+      },
+      "aligned": {
+        "shared": 146658,
+        "missing": 3896,
+        "extra": 2189,
+        "iou": 0.9601618404771414
+      },
+      "after": {
+        "shared": 147752,
+        "missing": 2802,
+        "extra": 2499,
+        "iou": 0.9653649389427192
+      },
+      "targetMet": false
+    },
+    {
+      "file": "face-2.png",
+      "render": "32e2dc1dbda6605deaf05dcdfa5c871ac7b954b95a1412288e2d0947a79b68f6",
+      "controlRender": "bed0c127ebdfd15c08cb0e77db81fd5efbb50a85ed9050cf405c6a54b7b7a1e3",
+      "art": "1f063afabfbc85658b309748e5980a28199117a9e5a7befece3f88f21a2c8703",
+      "pixels": 262144,
+      "exact": 10,
+      "before": {
+        "shared": 148007,
+        "missing": 3428,
+        "extra": 2182,
+        "iou": 0.9634806043601946
+      },
+      "aligned": {
+        "shared": 148007,
+        "missing": 3428,
+        "extra": 2182,
+        "iou": 0.9634806043601946
+      },
+      "after": {
+        "shared": 148566,
+        "missing": 2869,
+        "extra": 2063,
+        "iou": 0.9678692881991948
+      },
+      "targetMet": false
+    },
+    {
+      "file": "face-3.png",
+      "render": "d5d26608b4267e8247c8da6aadb4d28d7df0acbeb3dc76b7d522912fd0cc090c",
+      "controlRender": "1ca69968ec284a028fc4743b1d508f0360e752299468d34cb17f1d9df43f6392",
+      "art": "1f063afabfbc85658b309748e5980a28199117a9e5a7befece3f88f21a2c8703",
+      "pixels": 262144,
+      "exact": 26,
+      "before": {
+        "shared": 134572,
+        "missing": 4092,
+        "extra": 3158,
+        "iou": 0.9488795814471662
+      },
+      "aligned": {
+        "shared": 134572,
+        "missing": 4092,
+        "extra": 3158,
+        "iou": 0.9488795814471662
+      },
+      "after": {
+        "shared": 134615,
+        "missing": 4049,
+        "extra": 2945,
+        "iou": 0.9506104837969338
+      },
+      "targetMet": false
+    },
+    {
+      "file": "face-4.png",
+      "render": "0687faf03df1da8ddbe8cbb40a564b6e4ca19de66137d43ee3de4eba26b82cd4",
+      "controlRender": "7ae148fc043419b5bba87b9ef48e11586cd46f0195ecfc429e432b7270dabb14",
+      "art": "1f063afabfbc85658b309748e5980a28199117a9e5a7befece3f88f21a2c8703",
+      "pixels": 262144,
+      "exact": 14,
+      "before": {
+        "shared": 139618,
+        "missing": 2516,
+        "extra": 9906,
+        "iou": 0.9182978163641147
+      },
+      "aligned": {
+        "shared": 137356,
+        "missing": 4778,
+        "extra": 4200,
+        "iou": 0.9386472043407547
+      },
+      "after": {
+        "shared": 138787,
+        "missing": 3347,
+        "extra": 4183,
+        "iou": 0.948536397001032
+      },
+      "targetMet": false
+    },
+    {
+      "file": "face-5.png",
+      "render": "0d0cb6ad6ca1f95109d7de073e918fc317d5f27b96e7df01dbda349376076185",
+      "controlRender": "88a7fff43cdd9e093fca2a91ae1a53bcd69084532dc593d1b50fd53a07def783",
+      "art": "1f063afabfbc85658b309748e5980a28199117a9e5a7befece3f88f21a2c8703",
+      "pixels": 262144,
+      "exact": 13,
+      "before": {
+        "shared": 134413,
+        "missing": 3912,
+        "extra": 3315,
+        "iou": 0.9489762778876024
+      },
+      "aligned": {
+        "shared": 134413,
+        "missing": 3912,
+        "extra": 3315,
+        "iou": 0.9489762778876024
+      },
+      "after": {
+        "shared": 134534,
+        "missing": 3791,
+        "extra": 3030,
+        "iou": 0.9517456050369637
+      },
+      "targetMet": false
+    },
+    {
+      "file": "face-6.png",
+      "render": "aa882af8116d3ecdfffbf2cb85a19a21ac4589d04195386a65222f4a6e83c62a",
+      "controlRender": "4d78da004a01c899003c960b39a42018872a04e835b4012b380c750fc728c4c4",
+      "art": "1f063afabfbc85658b309748e5980a28199117a9e5a7befece3f88f21a2c8703",
+      "pixels": 262144,
+      "exact": 30,
+      "before": {
+        "shared": 142582,
+        "missing": 3819,
+        "extra": 4471,
+        "iou": 0.9450527599554589
+      },
+      "aligned": {
+        "shared": 142582,
+        "missing": 3819,
+        "extra": 4471,
+        "iou": 0.9450527599554589
+      },
+      "after": {
+        "shared": 142765,
+        "missing": 3636,
+        "extra": 4237,
+        "iou": 0.9477356311156547
+      },
+      "targetMet": false
+    },
+    {
+      "file": "rear-1.png",
+      "render": "542784a9cfc7028ef86523d4a98d13413aeedf896d33e2e6fe2e364d0bd863a7",
+      "controlRender": "9569c348a679425eacb9e78b2d34c8eed8e7adc96301f3616704b29fbb26a1eb",
+      "art": "12b9e4487236eeea4e07c77e9f62258d80c6678ad988a99da40a3bfc950d51bc",
+      "pixels": 786264,
+      "exact": 5343,
+      "before": {
+        "shared": 303770,
+        "missing": 3220,
+        "extra": 21360,
+        "iou": 0.9251408557941221
+      },
+      "aligned": {
+        "shared": 303770,
+        "missing": 3220,
+        "extra": 21360,
+        "iou": 0.9251408557941221
+      },
+      "after": {
+        "shared": 304200,
+        "missing": 2790,
+        "extra": 17804,
+        "iou": 0.9365936562867541
+      },
+      "targetMet": false
+    },
+    {
+      "file": "rear-2.png",
+      "render": "9ce88265c4987eac93e1d2966ae5e2c741a645660cfd5bda7108cb0bd503caa2",
+      "controlRender": "d8121420b979db0b251790cd4c4d92a146fceea2fb57d36cc61fef8053349485",
+      "art": "12b9e4487236eeea4e07c77e9f62258d80c6678ad988a99da40a3bfc950d51bc",
+      "pixels": 786264,
+      "exact": 5793,
+      "before": {
+        "shared": 306129,
+        "missing": 4208,
+        "extra": 22065,
+        "iou": 0.9209601626945686
+      },
+      "aligned": {
+        "shared": 306129,
+        "missing": 4208,
+        "extra": 22065,
+        "iou": 0.9209601626945686
+      },
+      "after": {
+        "shared": 306649,
+        "missing": 3688,
+        "extra": 18807,
+        "iou": 0.9316560532775928
+      },
+      "targetMet": false
+    }
+  ]
+}

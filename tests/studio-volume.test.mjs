@@ -4,8 +4,10 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {applyVolume,count,displacement,hasPrevious,modelPoint,node,position,readGrid,spacing,stencil,strides} from '../scripts/play/studio-volume.mjs';
+import {applyVolume,coarse,fine,modelPoint} from '../scripts/play/studio-volume.mjs';
 import {fitCameras,solveFit} from '../scripts/play/solve-neutral.mjs';
+import {conflictRows,oppositeBox,study} from '../scripts/play/studio-opposites.mjs';
+const {count,displacement,hasPrevious,node,position,readGrid,spacing,stencil,strides}=coarse;
 
 test('cubic weights reproduce a point and preserve shared positions across cells',()=>{
  const {set,index,weight}=stencil();
@@ -77,4 +79,38 @@ test('camera control only turns the four standing obliques',()=>{
   if(yaw!==turn)changed.push(name+'-'+(i+1));
  });
  assert.deepEqual(changed,['body-2','body-6','rear-1','rear-2']);
+});
+
+test('opposite views reflect the entire pixel and allow cropping and perspective',()=>{
+ const a={cell:[0,0,32,32],camera:[0,16,.9,.32],mask:new Uint8Array(1024)};
+ const b={...a,camera:[180,16,.9,.32],mask:new Uint8Array(1024)};
+ assert.deepEqual(oppositeBox(5,8,a,b,0),[26,8,27,9]);
+ a.mask[8*32+5]=1;
+ assert.equal(conflictRows(a,b,.24).conflicts,1);
+ b.mask[8*32+27]=1;
+ assert.equal(conflictRows(a,b,0).conflicts,1);
+ assert.equal(conflictRows(a,b,.24).conflicts,0);
+ b.mask.fill(0);
+ b.camera[1]=28;
+ assert.equal(conflictRows(a,b,.24).conflicts,0);
+ assert.throws(()=>oppositeBox(5,8,a,a,0),/opposite/);
+});
+
+test('the rear camera correction resolves shoulder conflicts on the original art',()=>{
+ const folder='docs/art-reference/hearth/rook-01';
+ const before=study(folder,false),after=study(folder,true);
+ assert.deepEqual(before.map(p=>p.conflicts),[4,0,0,184,2201,227,40,185]);
+ assert.deepEqual(after.map(p=>p.conflicts),[4,0,0,184,127,36,40,185]);
+ assert.deepEqual(before.map(p=>p.foreground),after.map(p=>p.foreground));
+});
+
+test('both grid scales cover the actor and have independent strides and limits',()=>{
+ for(const grid of [coarse,fine]){
+  const position=grid.displacement(grid.readGrid([]));
+  for(const p of [[0,1741,128],[284,1100,-116],[-222,2,169]]){
+   assert.deepEqual(position(...p,[]),p);
+  }
+ }
+ assert.throws(()=>fine.readGrid([[103,8,0,0]]),/stretch/);
+ assert.doesNotThrow(()=>coarse.readGrid([[103,8,0,0]]));
 });

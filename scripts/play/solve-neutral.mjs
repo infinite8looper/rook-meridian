@@ -3,9 +3,9 @@
 import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {studioSpan} from './studio-silhouette.mjs';
-import {stencil,count,modelPoint,displacement,position,strides,hasPrevious,readGrid,spacing} from './studio-volume.mjs';
+import {modelPoint,coarse,fine} from './studio-volume.mjs';
 
-function views(ref,cameras,folder){
+export function referenceViews(ref,cameras,folder){
  return ref.images.flatMap(image=>{
   const bytes=execFileSync('ffmpeg',['-v','error','-i',join(folder,image.name+'.png'),'-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:4*image.width*image.height+1024});
   return image.cells.map(([left,top,width,height],i)=>{
@@ -17,7 +17,7 @@ function views(ref,cameras,folder){
     const edges=studioSpan(bytes,4*((y+top)*image.width+left),width,false);
     for(let j=0;j<edges.length;j+=2)mask.fill(1,y*width+edges[j],y*width+edges[j+1]);
    }
-   return {name:image.name+'-'+(i+1),width,height,center,level:1000*level,scale:height/(1000*field),
+   return {cell:image.cells[i],camera:cameras[image.name][i],name:image.name+'-'+(i+1),width,height,center,level:1000*level,scale:height/(1000*field),
     mask,cos:Math.cos(a),sin:Math.sin(a)};
   });
  });
@@ -117,7 +117,9 @@ function scan(view,src,index,vertical,observe){
 
 // Solve the linearized point-to-plane residuals. Penalize both motion
 // away from the input and abrupt changes between adjacent controls.
-function equations(){
+function equations(volume){
+ const {stencil,count,position,strides,hasPrevious,spacing}=volume;
+ const maxStep=(volume===fine?.255:.415)*spacing;
  const {set,index,weight}=stencil();
  const rows=[];
  const observe=(x,y,z,nx,ny,nz,error,importance)=>{
@@ -129,7 +131,8 @@ function equations(){
   const bounds=Array.from({length:count},(_,i)=>{
    const [x,y,z]=position(i);
    const facial=y>=1450&&z>=38&&Math.abs(x)<90;
-   const limit=facial?2:y>1490?12:y<100?15:y>645&&y<890&&Math.abs(x)>160?15:33;
+   const limit=volume===fine?(facial?1.4:y>1490?6:y<100?5:9):
+     facial?2:y>1490?12:y<100?15:y>645&&y<890&&Math.abs(x)>160?15:33;
    for(let j=0;j<3;j++)lambda[3*i+j]=stiffness*(facial?4:.38);
    return [limit,y<=spacing?0:limit*.75,limit];
   });
@@ -183,9 +186,9 @@ function equations(){
    for(let i=d;i<length;i+=3){
     if(!hasPrevious(i/3,step))continue;
     const len=Math.hypot(grid[i]-grid[i-d],grid[i+1]-grid[i-d+1],grid[i+2]-grid[i-d+2]);
-    if(len<=.415*spacing)continue;
+    if(len<=maxStep)continue;
     for(let j=i;j<i+3;j++){
-     const delta=(grid[j]-grid[j-d])*(1-.415*spacing/len);
+     const delta=(grid[j]-grid[j-d])*(1-maxStep/len);
      if(j%3===1&&!bounds[(i-d)/3][1])grid[j]-=delta;
      else{grid[j]-=.5*delta;grid[j-d]+=.5*delta}
     }
@@ -195,24 +198,29 @@ function equations(){
  return {observe,solve};
 }
 
-export function solveFit(draws,ref,cameras,folder,{steps=9,stiffness=.13,weights={'face-3':4,'face-5':3,'face-4':2.5,'body-6':1.35,'rear-1':1.2,'rear-2':1.2}}={}){
+const weights={'face-3':4,'face-5':3,'face-4':2.5,'body-6':1.35,'rear-1':1.2,'rear-2':1.2};
+const fineWeights={...weights,'face-2':2.5,'face-6':5.5,'rear-2':1.5};
+
+export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13}={}){
+ const {count,displacement,readGrid}=volume;
+ const influence=volume===fine?fineWeights:weights;
  const {points,index}=surface(draws);
  // The profile, nape and oblique views share edges with more densely
  // sampled front views. Retain their influence during the joint fit.
- const targets=views(ref,cameras,folder);
+ const targets=referenceViews(ref,cameras,folder);
  const grid=new Float64Array(count*3),moved=points.slice(),move=displacement(grid),tmp=[];
  const residual=(a,b,t,u,v,w,d,weight)=>{
   const value=j=>points[a+j]+(points[b+j]-points[a+j])*t;
-  system.observe(value(0),value(1),value(2),u,v,w,d,weight/Math.hypot(1,d/(pass<3?18:5)));
+  system.observe(value(0),value(1),value(2),u,v,w,d,weight/Math.hypot(1,d/(volume===fine?4:pass<3?18:5)));
  };
  let system,pass;
  for(pass=0;pass<=steps;pass++){
-  system=equations();
+  system=equations(volume);
   if(pass)for(let j=0;j<points.length;j+=3){
    move(points[j],points[j+1],points[j+2],tmp);moved.set(tmp,j);
   }
   const scores=targets.map(view=>{
-   view.weight=weights[view.name]??1;
+   view.weight=influence[view.name]??1;
    const score=scan(view,moved,index,false,residual);
    if(pass<steps)scan(view,moved,index,true,residual);
    return (100*score).toFixed(1);
@@ -230,7 +238,8 @@ export function solveFit(draws,ref,cameras,folder,{steps=9,stiffness=.13,weights
 }
 // Angles estimated from the four standing obliques. The previous model
 // gets the same cameras in --volume-control. No zoom or stretch.
-export function fitCameras(camera){
+export function fitCameras(camera,refined=false){
+ if(refined)camera.face[3][2]=1.563;
  camera.body[1][0]=50;
  camera.body[5][0]=-32;
  camera.rear[0][0]=139;

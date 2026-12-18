@@ -157,3 +157,35 @@ node scripts/play/compare-reference.mjs "$art" "$run/control" > "$run/control.js
 node scripts/play/review-reference.mjs "$run/fit" "$run/site" "$art"
 node scripts/play/serve-hearth-notes.mjs "$run/site" 8953
 ```
+
+## Rook · Two scales and an independent camera check
+
+[Shape errors on the model](http://127.0.0.1:8954/inspect.html?mode=outline#rear-2) · [Back portrait](http://127.0.0.1:8954/inspect.html?mode=outline#face-4) · [New pins](http://127.0.0.1:8954/#rook/face-1/sheet) · [Per-view records](art-reference/hearth/rook-01/refined-fit.json)
+
+Before fitting the body again, check whether opposite views of the artwork agree. In each direction, project the four corners of every foreground pixel to the other camera at both depth limits. Ignore any rectangle extending outside the other crop. Count a conflict when the entire remaining rectangle falls on background. The depth bounds are ±240 mm for front/back and ±360 mm for side views. The rectangles deliberately overestimate possible coverage. Conflicts describe camera and outline consistency only. Several conflicting rays can point to the same destination pixel.
+
+The front and back portrait masks had 2,428 conflicts. Raising the rear portrait camera by 12 mm brought that to 163, with the lens, crop, yaw and all other cameras unchanged. The 13 unchanged control renders matched the previous review byte for byte. The back portrait rose from 91.83% to 93.86% overlap with the new framing alone, then to 94.85% after fitting.
+
+Fit the 24 mm field first, then solve again at 14 mm spacing around the same actor. Limit the second displacement more tightly and preserve the influence of both front obliques. Inspect both the untextured silhouette and the error overlay. Amber and blue mark foreground disagreements. Only the error pixels are drawn over the native model in overlay mode. The allowed number of differences uses the current union size and excludes background.
+
+| Native views | Prior joint fit | Camera control | Two scales |
+| --- | ---: | ---: | ---: |
+| Pooled silhouette overlap | 93.88% | 94.03% | 94.76% |
+| Exact RGBA pixels out of 4,717,920 | 15,259 | 15,256 | 15,312 |
+| Mean absolute RGB channel error out of 255 | 11.28 | 11.21 | 11.11 |
+
+Every silhouette improved against its control. The weakest is rear-2 at 93.17%, the strongest face-2 at 96.79%. None meets 99.5%. The rear obliques still show excess width. Look closely at the finger and thigh clearance, elbow and shoulder folds, rear pockets, visible shirt edge, jaw and hair. Shape measurements cannot judge the eye opening, internal contours or materials. A trial that narrowed the eyes and added hair volume made the lids look pinched and worsened all six portrait outlines. It was discarded.
+
+The private review folder ends in `Reviews/rook-b6cbfa6cd7`. To reproduce from the checkout, use a fresh folder and a free port.
+
+```sh
+run=$(mktemp -d)
+mkdir "$run/control" "$run/fit"
+art=docs/art-reference/hearth/rook-01
+node scripts/play/studio-opposites.mjs > "$run/opposites.json"
+node scripts/play/hearth-neutral-study.mjs "$run/control" "$art" --refine-control
+node scripts/play/hearth-neutral-study.mjs "$run/fit" "$art" --refine-fit
+node scripts/play/compare-reference.mjs "$art" "$run/control" > "$run/control.json" || test "$?" = 1
+node scripts/play/review-reference.mjs "$run/fit" "$run/site" "$art"
+node scripts/play/serve-hearth-notes.mjs "$run/site" 8954
+```

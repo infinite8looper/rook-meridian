@@ -125,3 +125,25 @@ test('comparison CLI requires every view and rejects a one-channel difference',t
  assert.equal(JSON.parse(readFileSync(join(combined,'report.json'))).results.length,3);
  assert.deepEqual(JSON.parse(changed.stdout).results.map(r=>r.differentPixels),[0,1]);
 });
+
+test('shape overlay preserves model pixels and only paints missing and excess runs',async()=>{
+ const {inspector}=await import('../scripts/play/reference-inspector.mjs');
+ const row={reference:'source',render:'model',filename:'body-1.png',cell:[0,0,8,1],
+  pixels:8,differentPixels:4,meanAbsoluteRGB:12,maxDelta:20,silhouette:{shared:3,missing:2,extra:2,iou:3/7}};
+ const html=inspector('Fitting',{source:{width:8},model:{spans:[[[1,6],[3,8]]]}},{results:[row]});
+ const script=new Script(html.split('<script>')[1].split('</script>')[0]);
+ const ids={},fills=[];
+ const context={fillRect(x,y,w){fills.push([this.fillStyle,x,y,w])}};
+ const document={getElementById:id=>ids[id]??={style:{setProperty(){}},dataset:{},value:'1',
+  selectedIndex:0,add(){},scrollTo(){},getContext:()=>context}};
+ script.runInNewContext({location:{search:'?mode=outline',hash:'#body-1'},document,
+  Option:class{},URLSearchParams,addEventListener(){}});
+ assert.equal(ids.stage.dataset.mode,'outline');
+ assert.deepEqual(fills,[['#ffb95c',1,0,2],['#5ce1ff',6,0,2]]);
+ assert.match(ids.counts.textContent,/2 missing · 2 extra · 3 shared/);
+ fills.length=0;
+ ids.mode.value='shape';
+ ids.mode.onchange();
+ assert.equal(fills.length,4);
+ assert.deepEqual(fills[2],['#69767e',3,0,3]);
+});

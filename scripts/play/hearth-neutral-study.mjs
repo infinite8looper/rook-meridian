@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {writeFileSync,existsSync,readFileSync,readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {applyVolume} from './studio-volume.mjs';
+import {applyVolume,fine} from './studio-volume.mjs';
 import {solveFit,fitCameras} from './solve-neutral.mjs';
 import {join} from 'node:path';
 import {game} from './seed-chapter.mjs';
@@ -16,7 +16,8 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-if(variant&&(!art||!['--registration-control','--volume-fit','--volume-control'].includes(variant)))throw Error('Choose --registration-control, --volume-control or --volume-fit with calibrated reference sheets');
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit'];
+if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
 if(art&&(!cameras||readdirSync(site).length))throw Error('Provide calibrated cameras and an empty capture directory');
@@ -27,12 +28,13 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const volume=variant==='--volume-fit'||variant==='--volume-control';
+const refined=variant==='--refine-control'||variant==='--refine-fit';
+const volume=refined||variant==='--volume-fit'||variant==='--volume-control';
 const source=fileURLToPath(new URL('../../docs/art-reference/hearth/rook-01/',import.meta.url));
 const original=volume&&referenceSet(source);
 if(volume){
  if(reference.role!=='rook')throw Error('This fitting is for Rook only');
- if(reference.images.every((im,i)=>im.hash===original.images[i]?.hash)&&reference.images.length===original.images.length)fitCameras(cameras);
+ if(reference.images.every((im,i)=>im.hash===original.images[i]?.hash)&&reference.images.length===original.images.length)fitCameras(cameras,refined);
 }
 const {output,decode}=studyAssets(site,{fromSource:!!art});
 const roles=art?[reference.role]:['rook','kade','bartender'];
@@ -141,10 +143,14 @@ for(const role of roles){
    if(variant==='--registration-control'){
      for(const d of draws)d.pos=[d.pos[0],d.pos[1]-.019,d.pos[2]];
    }else{
-     fitNeutralRook(draws,variant==='--volume-fit');
-     if(variant==='--volume-fit'){
+     const fitted=refined||variant==='--volume-fit';
+     fitNeutralRook(draws,fitted);
+     if(fitted){
        const setup=JSON.parse(readFileSync(join(source,'reference.json'))).camera;
-       applyVolume(draws,solveFit(draws,original,fitCameras(setup),source));
+       // The control renders the previous fit with only the new framing.
+       fitCameras(setup,variant==='--refine-fit');
+       applyVolume(draws,solveFit(draws,original,setup,source));
+       if(variant==='--refine-fit')applyVolume(draws,solveFit(draws,original,setup,source,{volume:fine}),fine);
      }
    }
  }
