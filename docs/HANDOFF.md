@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 17 · The toll cutter
+
+**Continue from rank 16** in `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-rank1061938.json`. 118 saves byte checked. Onda calls after other radio traffic clears (~20 s on reload), automatically selects Brass Spire if surveyed. Before then Orders misleadingly suggests docking somewhere else for a chart, then gives keys only. Add a safe route / approach / docking control and play the meeting and Arch in the same pilot. Repair and restock before leaving. Remaining work and single-room visual review below still apply.
+
+**Warrants** · 2cf382fc. Filed the third letter at the bar, took Dispatch posting 2 at the Spire. [Temporary pilot](http://127.0.0.1:8942/carrier-880/review-starts.html?start=lead) also has scan, match, escape, rank. In the simulation pilot used Orders for the 21 km purser call, then the holding flight, scan DR-76635. First fight emptied Yellowjackets too early and Beren escaped (`rank1060`, failure). Retried from `match1060`, saved disruptors until the break for the tender, won 9,000 cr, worth 166,151. Orders gives tactics for the fitted launcher and shows cruise disable time. All three evidence types, stale scan, full hold, selected drum covered. 162 targeted tests passed in clean mirror. No voice or visual sign-off implied. GitHub Pages run 50216754928 still capturing at 23:19 Eastern.
+
 ## December 17 · Three requests from the night shift
 
 **Continue** with `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-desk1058938.json` at Brass Spire. 97 saves byte checked. File the latest letter at the bar, then earn another 5,362 cr net worth for rank 16. Check Onda’s invitation, the private table at the bar, the code-only branch, the chart and the flight to the Arch. The Hearth comparison and outstanding sign-off remain in the next entry.
