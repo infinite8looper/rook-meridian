@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Simultaneous fitting of Rook’s silhouettes
+
+**People first, still below the requested 99.5% per angle.** [Pin the new Rook](http://127.0.0.1:8953/#rook/face-1/sheet) · [Native shape](http://127.0.0.1:8953/inspect.html?mode=shape#face-4) · [Process and reproduction](REFERENCE-FITTING.md). Geometry 49b102486b, study 7b8cf6879137b207. Only the design sheets have approval. No carries of pins, no posing, other characters or production rollout until neutral review.
+
+**Development f5daf3cc** · Joint cubic fit, reshaped palms, collar, revised yaw for four standing obliques. Native silhouette overlap rose on all 14 views, 91.83–96.35%, pooled 93.88% vs prior geometry 90.67% at identical cameras. Exact 15,259 / 4,717,920 pixels. Counts in art-reference/hearth/rook-01/volume-fit.json. Build and 70 tests passed. Verified the served hashes and inspector counts in a script, reviewed PNGs directly. No interactive browser verification. No new pins at initial check. Previous views and annotations remain on their own ports.
+
+**Next** · Back portrait excess mostly shoulder slope. With the frozen new mesh, a diagnostic projection at level 1.565 and field .380 gave about 94.9% vs 91.6%, no tilt. Keep camera-only results distinct from shape improvements. Rear body views still have wide arms and hips. Improve the collar at oblique views, wrist and thigh clearance, hair mass, jaw transition and eyelids. Avoid distorting pocket panels and seams. Require one physically coherent model, then fresh unseen checks. Keep visual studies on development. Playable main remains 3bf9f38b.
+
 ## December 18 · Rook shape and the 99.5% requirement
 
 **Next priority is Rook’s neutral shape.** Jeremy requires at least 99.5% and wants actual pixel comparison to guide the work. No approval of this fit, other people, poses or movement. Keep pins tied to the exact images seen. [Revised Rook](http://127.0.0.1:8952/#rook/face-1/sheet) · [Body](http://127.0.0.1:8952/#rook/body-1/sheet) · [Silhouette](http://127.0.0.1:8952/inspect.html?mode=shape#face-1) · [Compare](http://127.0.0.1:8952/inspect.html#face-1). Private folder ~/Library/Application Support/Rook Meridian/Reviews/rook-935ea853a5 on 8952, study f81ad084ca06b526, zero notes when checked. Read /notes again before further changes. Keep 8950 (older fit), 8949 (approved art) and 8947 (original captures, 18 pins) separate. New geometry, camera or lighting gets a fresh folder and review.
