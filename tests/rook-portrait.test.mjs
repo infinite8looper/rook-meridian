@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {portrait,skinAtlas} from '../scripts/play/rook-portrait.mjs';
+import {portrait,skinAtlas,settleLips} from '../scripts/play/rook-portrait.mjs';
 import {crown} from '../scripts/play/studio-volume.mjs';
 import {fitLocks} from '../scripts/play/rook-locks.mjs';
 
@@ -87,4 +87,23 @@ test('sculpt and locks preserve the source, unit normals, joint materials and cr
   assert.equal(atlas.pixels[start+3],255);
  }
  assert.deepEqual(source,original);
+});
+
+test('lip colour is resampled on its own fitted island without changing the upper face',()=>{
+ const draw=head(),m=draw.obj.m;
+ m.headFaces=[0,1,2,3,4,5];
+ m.e.fill(0);
+ for(let i=0;i<3;i++)m.p.set([i*4/836,(49+i%2*3)/836,93/836],i*3);
+ const face={pixels:new Uint8Array(1536*1024*4).fill(67),w:1536,h:1024};
+ const atlas=skinAtlas(draw,face),uv=m.panelUV.slice();
+ const sample=i=>atlas.pixels[4*(Math.floor(uv[i]*atlas.w)+Math.floor(uv[i+1]*atlas.h)*atlas.w)];
+ assert.equal(sample(0),67);
+ assert.equal(sample(9),67);
+ face.pixels.fill(137);
+ settleLips(draw,atlas,face);
+ assert.equal(sample(0),137);
+ assert.equal(sample(9),67);
+ assert.deepEqual(m.panelUV,uv);
+ m.panelUV[3]=m.panelUV[0];
+ assert.throws(()=>settleLips(draw,atlas,face),/texture island/);
 });

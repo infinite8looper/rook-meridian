@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
-import {balanceFace,forearm,soles} from '../scripts/play/rook-balance.mjs';
+import {balanceFace,forearm,soles,settleFace,facialResiduals} from '../scripts/play/rook-balance.mjs';
 import {modelPoint} from '../scripts/play/studio-volume.mjs';
 import {fitNeutralRook} from '../scripts/play/rook-neutral-shape.mjs';
 import {rookMaterials} from '../scripts/play/rook-neutral-materials.mjs';
@@ -114,4 +114,34 @@ test('a pulled outer ear is paired across UV seams while the cheek fit remains i
  assert.deepEqual(q.slice(15,18),control.obj.m.p.slice(15,18));
  assert.ok(q[1]<p[1]&&q[2]<p[2]);
  assert.ok(tucked.obj.m.n.every(Number.isFinite));
+});
+
+test('closed neutral lips, chin and temples reflect as pairs without narrowing or moving the nape',()=>{
+ const donor=[],positions=[];
+ for(const sign of [1,-1]){
+  for(const [x,y,z] of [[13,1537,97],[21,1510,88],[69,1585,-12],[26,1480,-68]]){
+   donor.push(x*sign,y,z,0,0,0,0,0);
+   positions.push([x*sign+1,y-1484+2*sign,z-sign]);
+  }
+ }
+ const headFaces=[0,1,2,4,6,5,2,1,3,6,7,5];
+ const p=Float64Array.from(headFaces.flatMap(v=>positions[v]),v=>v/836);
+ const n=Float64Array.from(p,(_,i)=>i%3===2?1:0);
+ const head={obj:{m:{headFaces,p,n}}};
+ const before=head.obj.m;
+ settleFace(head,donor);
+ const stats=facialResiduals(before,head.obj.m,donor);
+ for(const key of ['mouth','chin','temples']){
+  assert.equal(stats[key].pairs,1);
+  assert.ok(stats[key].before>4&&stats[key].after<1e-9);
+ }
+ const after=head.obj.m.p;
+ for(const [i,j] of [[0,9],[3,15],[6,12]]){
+  assert.ok(Math.abs(after[i]+after[j])<1e-12);
+  assert.ok(Math.abs(after[i]-after[j]-(p[i]-p[j]))<1e-12);
+  assert.equal(after[i+1],after[j+1]);
+  assert.equal(after[i+2],after[j+2]);
+ }
+ for(const i of [24,30])assert.deepEqual(after.slice(i,i+3),p.slice(i,i+3));
+ assert.ok(head.obj.m.n.every(Number.isFinite));
 });

@@ -4,20 +4,7 @@ import {transformSurface} from './studio-volume.mjs';
 // give one anatomical point several indices, all at the same position.
 const ramp=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 export function balanceFace(head,donor,ears=false){
- const m=head.obj.m,n=m.n.slice(),p=m.p.slice(),ids=m.headFaces;
- const slots=new Map(),opposite=new Map(),base=donor.length/8;
- const xyz=(v,s)=>[s*donor[8*v],donor[8*v+1],donor[8*v+2]].join('/');
- for(let j=0;j<ids.length;j++){
-  const v=ids[j];if(v>=base)continue;
-  const key=xyz(v,1);
-  slots.set(key,j*3);
-  opposite.set(key,xyz(v,-1));
- }
- const changes=new Map();
- for(const [key,i] of slots){
-  const j=slots.get(opposite.get(key));
-  if(j===undefined)throw Error('Missing paired face vertex');
-  const x=Math.abs(p[i]-p[j])*418,y=(p[i+1]+p[j+1])*418+1484,z=(p[i+2]+p[j+2])*418;
+ pairFace(head,donor,(x,y,z,p,i,j)=>{
   const gate=ramp(1462,1490,y)*ramp(1705,1660,y)*ramp(-28,17,z);
   const mouth=ramp(46,28,x)*ramp(73,88,z)*ramp(1510,1529,y)*ramp(1565,1549,y);
   // Extend the paired surface through the helix, easing back into
@@ -36,6 +23,38 @@ export function balanceFace(head,donor,ears=false){
    target[0]+=Math.sign(target[0])*lobe*(.9-.35*(x-82))/836;
    target[2]-=(rim*2.5+lobe*4.8)/836;
   }
+  return {target,strength};
+ });
+}
+
+// Restore bilateral structure after fitting the separate jacket and nape.
+// The original pass deliberately eased off around the mouth. In a closed,
+// neutral expression, pair the chin, lips and temples too. Preserve width,
+// the sculpted ear rim and the cheek reduction already applied above.
+export function settleFace(head,donor){
+ pairFace(head,donor,(x,y,z,p,i,j)=>{
+  const strength=ramp(1468,1490,y)*ramp(1688,1650,y)*ramp(-50,-16,z);
+  const target=[(p[i]-p[j])*.5,(p[i+1]+p[j+1])*.5,(p[i+2]+p[j+2])*.5];
+  return {target,strength};
+ });
+}
+
+function pairFace(head,donor,placement){
+ const m=head.obj.m,n=m.n.slice(),p=m.p.slice(),ids=m.headFaces;
+ const slots=new Map(),opposite=new Map(),base=donor.length/8;
+ const xyz=(v,s)=>[s*donor[8*v],donor[8*v+1],donor[8*v+2]].join('/');
+ for(let j=0;j<ids.length;j++){
+  const v=ids[j];if(v>=base)continue;
+  const key=xyz(v,1);
+  slots.set(key,j*3);
+  opposite.set(key,xyz(v,-1));
+ }
+ const changes=new Map();
+ for(const [key,i] of slots){
+  const j=slots.get(opposite.get(key));
+  if(j===undefined)throw Error('Missing paired face vertex');
+  const x=Math.abs(p[i]-p[j])*418,y=(p[i+1]+p[j+1])*418+1484,z=(p[i+2]+p[j+2])*418;
+  const {target,strength}=placement(x,y,z,p,i,j);
   const delta=target.map((x,k)=>(x-p[i+k])*strength);
   changes.set(key,delta);
  }
@@ -167,4 +186,39 @@ export function soles(draws){
   q[2]=z+toe*(3+2*medial)*front;
   return q;
  });
+}
+
+// Measure both meshes on exactly the same donor pairs. A painted seam
+// contributes one sample regardless of its number of incident faces.
+// Values are local mm relative to the neutral head pivot.
+export function facialResiduals(before,after,donor){
+ const samples=new Map(),p=before.p,q=after.p;
+ const bounds={
+  jaw:(x,y,z)=>y>=1490&&y<1540&&x>=28&&z>=17,
+  chin:(x,y,z)=>y>=1490&&y<=1520&&x<28&&z>55,
+  mouth:(x,y,z)=>y>1520&&y<=1565&&x<=45&&z>73,
+  temples:(x,y,z)=>y>=1560&&y<=1640&&x>=57&&z>=-15&&z<17,
+  cheeks:(x,y,z)=>x>=49&&z>=17&&y>=1500&&y<=1640
+ };
+ if(after.headFaces!==before.headFaces||p.length!==q.length)throw Error('Expected matching face topology');
+ const report=Object.fromEntries(Object.keys(bounds).map(key=>[key,{pairs:0,before:0,after:0}]));
+ for(let i=0;i<before.headFaces.length;i++){
+  const at=before.headFaces[i]*8;
+  if(at<donor.length)samples.set([donor[at],donor[at+1],donor[at+2]].join('/'),3*i);
+ }
+ for(const [key,i] of samples){
+  const [a,b,c]=key.split('/').map(Number);
+  if(a<=0)continue;
+  const j=samples.get([-a,b,c].join('/'));
+  if(j===undefined)throw Error('Missing opposite facial vertex');
+  const x=Math.abs(p[i]-p[j])*418,y=(p[i+1]+p[j+1])*418+1484,z=(p[i+2]+p[j+2])*418;
+  const difference=v=>836*Math.hypot(v[i]+v[j],v[i+1]-v[j+1],v[i+2]-v[j+2]);
+  for(const [id,inside] of Object.entries(bounds))if(inside(x,y,z)){
+   const row=report[id];
+   row.pairs++;
+   row.before=Math.max(row.before,difference(p));
+   row.after=Math.max(row.after,difference(q));
+  }
+ }
+ return report;
 }

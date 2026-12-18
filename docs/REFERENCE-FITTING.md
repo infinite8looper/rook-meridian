@@ -385,3 +385,37 @@ Study 49dfafd8578b52d9 is an independent review with its own notes. Run the hair
 5. **Measure local errors separately.** Use native pixelReport on the same area of each sheet cell and finished render. Use silhouetteReport with the matching alpha rows to restrict the comparison to shared foreground. In the six portrait crops from row 315 through row 511, foreground mean absolute RGB error went from 19.92, 25.06, 25.95, 16.37, 24.68, 28.16 to 17.39, 24.26, 24.98, 15.82, 23.53, 26.83. Within the front shirt opening (x 192, y 388, width 182, height 124), mean absolute RGB error fell from 21.12 to 14.32. In the tighter face-2 crop (161, 380, 218, 132) it rose from 26.51 to 27.15. This oblique view still shows a stretched inner edge. Keep the full-frame scores authoritative.
 
 Pooled silhouette overlap rose from 95.85% to 95.96% with 49,689 extra pixels and 32,678 missing. Six views improved and eight regressed. The rear portrait gained 1.29 percentage points and face-3 gained 0.72. The front portrait and standing front each lost about 0.27. Overall subject RGB error fell from 18.42 to 18.18. Exact RGBA totals are 15,800 / 4,717,920 overall and 1,611 / 1,954,649 on shared foreground. No view reached 99.5%. Check front collar width, the join at the nape, the brown strip at the inner shirt edge and the loss of shoulder volume before attempting any posed study.
+
+### Neutral Rook · shoulder seams and facial symmetry at rest
+
+Use the same three approved reference sheets and the same 14 fixed cameras as the collar study. Run both steps on clean directories with Node 22 and ffmpeg. Only the last capture needs a review site.
+
+```sh
+art=docs/art-reference/hearth/rook-01
+run=$(mktemp -d)
+mkdir "$run/yoke" "$run/rest"
+node scripts/play/hearth-neutral-study.mjs "$run/yoke" "$art" --yoke-fit
+node scripts/play/measure-neutral.mjs "$art" "$run/yoke" "$art/collar-fit.json" "$run/yoke.json"
+cmp "$run/yoke.json" "$art/yoke-fit.json"
+node scripts/play/hearth-neutral-study.mjs "$run/rest" "$art" --rest-fit
+node scripts/play/measure-neutral.mjs "$art" "$run/rest" "$art/yoke-fit.json" "$run/rest.json"
+cmp "$run/rest.json" "$art/rest-fit.json"
+node scripts/play/review-reference.mjs "$run/rest" "$run/review" "$art"
+```
+
+1. Measure the two shoulder outlines at matched heights, accounting for the different framing. Using the nominal centre plane, the standing front at 1,419 mm implies a width of about 401 mm. The front portrait at 1,420 mm implies 335 mm. These are apparent widths. They indicate competing demands on the fit. Keep both observations and avoid widening the whole upper arm.
+2. Slice the fitted jacket and sleeves at 2 mm intervals and trace the outermost intersection of radial rays at each degree around the shoulder axis. Smooth the resulting envelope, turn the patterned upper layer over it, add a lining, close its edges and form two rows of stitching. Wrap the leather around the 48 samples of each sleeve ring and check that the two sides of the texture seam agree. Keep the sleeve patches inside the leather on the source sheet. A discarded trial picked up grey paper near the elbow. Fit the upper clothing together, keeping the head fixed. The final panel had no reversed triangles, open edges or nonmanifold edges.
+3. After the clothing fit, match donor positions across the face. Average each pair's height and depth, preserve its width and restore the centre line. Apply the delta once to every duplicate at a texture seam and interpolate the subdivision points. Ease into the skull and neck. Keep hair, scars and other asymmetric markings. The old lip texture appeared slanted after the jaw moved. Re-sample only the mouth region of the existing skin islands in neutral coordinates. In rows 248–334 of the front portrait, mean absolute RGB error on shared subject pixels went from 14.31 to 15.15 with the geometry change alone and to 14.29 with the adjusted lip colour.
+4. Use `facialResiduals` on the meshes immediately before and after `settleFace`. The output measures peak Euclidean distance in mm after reflecting points across the model's centre line. The regions are local, can overlap and use the pre-correction positions. In particular, the cheek count here uses the settled width, unlike the earlier donor selection. This measure tests symmetry only.
+
+| Region | Pairs | Peak before (mm) | Peak after (mm) |
+| --- | ---: | ---: | ---: |
+| Jaw | 193 | 3.34 | <0.001 |
+| Chin | 43 | 2.06 | <0.001 |
+| Lips | 304 | 3.84 | <0.001 |
+| Temples | 251 | 4.43 | <0.001 |
+| Cheeks | 225 | 0 | 0 |
+
+The jacket step improved 11 silhouettes and reduced pooled extra and missing pixels to 49,670 and 31,752. Pooled overlap rose from 95.96% to 96.00%. Subject RGB error increased from 18.18 to 18.33. Exact matches fell to 15,788 / 4,717,920 overall and 1,597 / 1,955,575 on shared foreground.
+
+For study 955f6b0be37c135b, the additional face correction left pooled silhouette overlap at 96.00% to two decimal places. It reduced extra pixels by eight and missing pixels by one. Subject RGB error dropped to 18.32. Exact matches total 15,780 / 4,717,920 overall and 1,589 / 1,955,576 on shared foreground. All 14 views remain below 99.5%. The largest remaining visible problems include the broken fringe and stripes in the hair, a dark spot near the back shoulder on face-5, stretched side panels on rear-2, the angular cuff and boot profiles. Preserve the earlier four pins on their own study. Request fresh pins on the new renders before applying the approach to other residents.

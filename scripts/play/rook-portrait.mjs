@@ -264,3 +264,33 @@ function curls(m,pos,scale){
  m.c=m.c.concat(tones);m.uv=m.uv.concat(coords);
  m.e=m.e.concat(Array(points.length/3).fill(-10));
 }
+
+// The closed mouth has moved relative to its original texture islands.
+// Re-sample the lip line in neutral head coordinates, leaving the scar,
+// eyes, neck, hair and the two independently painted cheeks alone.
+export function settleLips(head,surface,face){
+ const {w,h,pixels}=surface,{p,panelUV:uv,headFaces}=head.obj.m;
+ const sample=sampler(face),color=new Uint8ClampedArray(4);
+ const vertex=i=>[836*p[i],1484+836*p[i+1],836*p[i+2]];
+ for(let i=0;i<headFaces.length*3;i+=9){
+  const a=vertex(i),b=vertex(i+3),c=vertex(i+6);
+  if(Math.max(a[2],b[2],c[2])<65||Math.min(a[1],b[1],c[1])>1565||
+     Math.max(a[1],b[1],c[1])<1496)continue;
+  const left=Math.floor(uv[i]*w),top=Math.floor(uv[i+1]*h);
+  if(top<2048)continue;
+  const width=Math.floor(uv[i+3]*w)-left,height=Math.floor(uv[i+7]*h)-top;
+  if(!(width>0&&height>0&&left>0&&left+width+1<w&&top+height+1<h))
+   throw Error('Invalid facial texture island');
+  for(let j=-1;j<=height+1;j++)for(let k=-1;k<=width+1;k++){
+   const v=j/height,u=k/width;
+   if(u+v>1+1/width+1/height)break;
+   const value=q=>a[q]+u*(b[q]-a[q])+v*(c[q]-a[q]);
+   const x=value(0),y=value(1),z=value(2);
+   const weight=ramp(49,32,Math.abs(x))*ramp(65,86,z)*ramp(1496,1520,y)*ramp(1565,1549,y);
+   if(!weight)continue;
+   sample(x,y,z,color,0);
+   const at=((top+j)*w+left+k)*4;
+   for(let t=0;t<3;t++)pixels[at+t]=mix(pixels[at+t],color[t],weight);
+  }
+ }
+}
