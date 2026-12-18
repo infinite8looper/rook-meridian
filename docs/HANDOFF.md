@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth hand and wrist study
+
+**People first** · [Hearth 936 on this Mac](http://127.0.0.1:8942/carrier-936/review-hearth.html?start=askkade) → Compare at 4 s → Rook’s fingers or Kade’s fingers → Wipe detail. For the moving 3D view, choose Crossed hands → Match booth detail → Replay at ¼ speed. Use 934 for the earlier pose. Keep the prototype on expansion/beams-and-discoveries and the review limited to the two Hearth pilots pending Jeremy’s feedback.
+
+**58ed0bff, 15cad893 and 9e222872** · Fitted Rook’s grip against the oak and steel, weighted the shadow through closure and reshaped the wrist and thumb. Moved Kade’s crossed hands together and reshaped the supporting sleeve to clear the table. Added nail shading bound to the distal finger bones on both characters. Turned each armor pattern before seating its rim and recalculated the painting coordinates on Kade’s arms. [Process and measurements](SCENE-DETAIL.md) include both improvements and regressions.
+
+**Verification** · 244 selected tests passed including 37 frames of strap clearance, nail bindings, table contact, joint limits and harness clearance. Both shader variants linked. Served 936 includes the generated bundle, new comparison controls, the exact reference and ten matching voice files. Inspected software renders of both pilots and close-ups. Browser host unavailable. WebGL motion and audio still need checking. No visual approval yet.
+
+**Next** · Rook’s thumb still appears high, with a thin gap below it, and the bracelet transition looks pinched. Compare the thumb and palm from the side as well as the four-second camera before further reshaping. Kade’s upper hand looks stiff, the striped plate shows a dark underside and the far plate needs an improved silhouette. Compare Rook’s smile, jaw and neck and Kade’s eye direction in motion before further environment work. Preserve the full game backlog below.
+
 ## December 18 · Hearth pilot expressions and shoulder fit
 
 **People first** · [Hearth 934 on this Mac](http://127.0.0.1:8942/carrier-934/review-hearth.html?start=askkade) → Compare at 4 s → Wipe detail. Use Rook’s lips and teeth, Below Kade’s ear, Striped shoulder and Kade’s armor. Replay the lean and the reply at quarter speed. Preserve 932 as a baseline. Keep the prototype on expansion/beams-and-discoveries until Jeremy reviews the two pilots. Main unchanged.
