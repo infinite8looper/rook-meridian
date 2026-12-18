@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 17 · Both crews at Greyhaven
+
+**Continue at Greyhaven.** Use the genuine chapter 6 pilot `rook-twoescorts962938.json` in `~/Library/Application Support/Rook Meridian/Playtests/Greyhaven-DEC17/` (19 raw pilots, 9 logs, byte checked). Restock, repair, launch with Kade and fly the examiner challenge and Cobalt lane in scripts/play/krell*.mjs using actual inputs instead of scripted damage. Keep the Hearth character study awaiting Jeremy’s review before applying it to other rooms. Preserve the unrelated changes noted below. Older entries are historical.
+
+**Review** [Protect the crew](http://127.0.0.1:8942/carrier-870/review-starts.html?start=cover) · [Missed gate](http://127.0.0.1:8942/carrier-870/review-starts.html?start=miss) · [Timing](http://127.0.0.1:8942/carrier-870/review-starts.html?start=split). Select the highlighted card to load a temporary pilot. Open Orders at left for cover, or tap the gate clock for live splits. Firefox confirmed the target button, clear purple diamond above the sill and legible timing after compositing the sloped screen. The last small change keeps distance units together. The 22-gate VM heat finished in 73.9 s. Code 060c22ac passed 325 focused checks and another four targeting checks including a new mine test.
+
+**Consequences** The original Waylark pilot cleared the three interceptors on guns, reloaded in the hole, docked with 77 hull and heard about all three losses. Tobin’s door, declining and returning to Krell, asking Tobin to call the tugs, and loading the next launch order all worked. Replaying from the same ambush with Orders targeting enemies assigned to the most damaged wingmen saved all three. Orla, Ned and Dinah reached the hole with 97, 46 and 61 hull. Quill’s transport had 509. This second pilot reached Greyhaven too. Compare rook-home960938.json and rook-safe968938.json at the shop. Input playtests recorded dialogue events, not audio quality.
+
+**Delivery** Check GitHub Pages separately. Run 50206348406 was capturing and 50207841088 was pending before this update. The review pages are local, independent of the public deployment.
+
 ## December 17 · Bellwether and the Wager instruments
 
 **Resume at the Greyhaven approach.** Use `~/Library/Application Support/Rook Meridian/Playtests/Bellwether-DEC17/rook-drive954938.json` (raw pilot, load with wagerVisit as below). Quill survived the ambush. Orders says “Go to approach” at 11.86 km. Follow Orders to the next screen, fight through it with actual flight inputs, then test the hole, reload, Greyhaven and the shop conversation. See scripts/play/long-measure.mjs for the route, skip its combat shortcuts. Preserve the separate Hearth visual review gate and the character fitting, joint limits and animation requirements below. Leave existing local NPC cargo, whitespace, notes, .claude and two cast targets alone.
