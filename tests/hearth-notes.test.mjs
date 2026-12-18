@@ -4,9 +4,33 @@ import {mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
+import {spawnSync} from 'node:child_process';
 import {Script} from 'node:vm';
 import {writeFittingPage} from '../scripts/play/hearth-neutral-page.mjs';
 import {reviewServer} from '../scripts/play/serve-hearth-notes.mjs';
+
+test('a new three-person capture cannot overwrite a previous fitting or a partial render',t=>{
+ const site=mkdtempSync(join(tmpdir(),'rook-preserve-test-'));
+ t.after(()=>rmSync(site,{recursive:true,force:true}));
+ writeFileSync(join(site,'review-hearth.html'),'bar');
+ for(const file of ['neutral.json','still-rook-front-face.png']){
+   writeFileSync(join(site,file),'reviewed');
+   const result=spawnSync(process.execPath,['scripts/play/hearth-neutral-study.mjs',site],{encoding:'utf8'});
+   assert.equal(result.status,1);
+   assert.match(result.stderr,/already contains a fitting/);
+   assert.equal(readFileSync(join(site,file),'utf8'),'reviewed');
+   rmSync(join(site,file));
+ }
+});
+
+test('a missing angle digest cannot silently disable pin isolation',t=>{
+ const site=mkdtempSync(join(tmpdir(),'rook-partial-test-'));
+ t.after(()=>rmSync(site,{recursive:true,force:true}));
+ const manifest={ids:{rook:'fit'},angles:{front:0,quarter:40},framing:{face:[512,512]},
+  frames:{'still-rook-front-face.png':'a'.repeat(64)}};
+ writeFileSync(join(site,'neutral.json'),JSON.stringify(manifest));
+ assert.throws(()=>writeFittingPage(site),/Missing render digest for still-rook-quarter-face/);
+});
 
 test('neutral feedback is local, tied to a fitting and safe from stale tabs',async t=>{
  const site=mkdtempSync(join(tmpdir(),'rook-fitting-test-'));

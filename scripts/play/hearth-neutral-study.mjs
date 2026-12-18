@@ -16,6 +16,10 @@ const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
 if(art&&(!cameras||readdirSync(site).length))throw Error('Provide calibrated cameras and an empty capture directory');
 if(!site||!art&&!existsSync(join(site,'review-hearth.html')))throw Error('Usage: node scripts/play/hearth-neutral-study.mjs <generated --bar review directory> OR <empty folder> <calibrated references>');
+// The three-person review shares a folder with an existing bar preview.
+// Protect even pre-digest studies and partially completed captures.
+if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.test(name)))
+ throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 const {output,decode}=studyAssets(site,{fromSource:!!art});
 const roles=art?[reference.role]:['rook','kade','bartender'];
 const angles={front:0,quarter:40,profile:90,back:180,reverse:-90,other:-40};
@@ -77,7 +81,7 @@ const render=run(`(decode)=>{
 
 function encode(filename,data,w,h){
  execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,
-   '-i','pipe:0','-frames:v','1','-y',output(filename)],{input:Buffer.from(data.buffer)});
+   '-i','pipe:0','-frames:v','1','-n',output(filename)],{input:Buffer.from(data.buffer)});
  return digest(readFileSync(output(filename)));
 }
 

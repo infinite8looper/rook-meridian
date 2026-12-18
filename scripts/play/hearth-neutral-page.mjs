@@ -4,8 +4,16 @@ import {digest} from './reference-set.mjs';
 
 // Older reference manifests already commit to the ordered set of PNGs.
 // Recover each digest without changing the study ID or moving any feedback.
-export function reviewFrames(site,{ids,reference,framing,frames}){
- if(!reference)return frames||{};
+export function reviewFrames(site,{ids,reference,angles,framing,frames}){
+ if(!reference){
+   // Only the original archived format omitted the whole frame table.
+   if(frames===undefined)return {};
+   for(const role of Object.keys(ids))for(const angle of Object.keys(angles))for(const crop of Object.keys(framing)){
+     const file='still-'+role+'-'+angle+'-'+crop+'.png';
+     if(!/^[0-9a-f]{64}$/.test(frames?.[file]))throw Error('Missing render digest for '+file);
+   }
+   return frames;
+ }
  const sheets={};
  for(const crop of Object.keys(framing)){
    const file='still-'+reference+'-sheet-'+crop+'.png';
