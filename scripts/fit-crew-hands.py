@@ -181,15 +181,19 @@ def crossed_pose(vertices, chains, upper):
         palm[:, 1] += .014*np.exp(-((z-.018)/.054)**2)*np.clip((y+.005)/.017,0,1)
     palm[:, 1] -= (.001 if upper else .008)*np.exp(-((z-.04)/.041)**2)
     # Flexion of the three segments relative to the plane of the palm.
-    pitch = ([[12, 23, 32], [28, 52, 60], [27, 51, 61],
-              [33, 54, 63], [42, 58, 65]] if upper else
+    pitch = ([[12, 23, 32], [26, 44, 59], [32, 52, 61],
+              [39, 56, 63], [45, 61, 68]] if upper else
              [[9, 11, 14], [13, 33, 57], [12, 35, 56],
               [14, 39, 55], [17, 43, 59]])
     for f, joints in enumerate(chains):
         root = joints[0].copy()
         root[0] *= 1.08
-        root[1] += .007 if upper else .002
-        yaw = np.radians(([-33, -4, 1, 2, 4] if upper else [-33, -5, 1, 2, 5])[f])
+        # Cup the palm along the transverse metacarpal arch. The
+        # outer two rays move most while the thumb stays supported.
+        root[1] += [.007,-.006,.0036,-.0004,-.012][f] if upper else .002
+        if upper:
+            root[2] += [0,.003,0,0,.005][f]
+        yaw = np.radians(([-33, -7, 1, 2, 2] if upper else [-33, -5, 1, 2, 5])[f])
         for j, angle in enumerate(np.radians(pitch[f])):
             a, b = joints[j:j+2]
             u = unit(b-a)

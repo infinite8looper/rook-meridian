@@ -57,12 +57,9 @@ test('both adult fits follow the same anatomical landmarks and have continuous s
  assert.notEqual(results.rook[0]/results.kade[0],results.rook[1]/results.kade[1]);
 });
 
-test('the five digit chains stay within the working curl through the mug grip',()=>{
- const {run}=game({startFree:false});
- // Eight nearest skin samples at each MPFB finger joint, in the vertex
- // order of fit-crew-hands.py. Centroids estimate each phalanx axis.
- const report=run(`(()=>{
- const groups=[
+// Eight nearest skin samples at each MPFB joint in fit-crew-hands.py
+// vertex order. Centroids approximate the axes of successive phalanges.
+const fingerSamples=[
   [[1558,1483,1630,1639,1559,1638,1601,1593],[1551,1550,1554,1274,1549,1294,1295,1544],[830,838,811,814,808,770,885,835],[782,779,869,879,876,850,862,877]],
   [[1234,1230,1206,1259,1202,1204,1232,1237],[915,106,7,893,107,77,93,72],[186,927,183,185,82,60,909,83],[29,32,140,171,141,178,1082,55]],
   [[933,205,1093,358,1491,934,210,214],[359,347,237,1092,1109,296,267,329],[308,345,316,346,1108,354,1115,279],[247,221,361,224,351,332,363,352]],
@@ -70,6 +67,10 @@ test('the five digit chains stay within the working curl through the mug grip',(
   [[1231,1223,1011,588,1255,1224,1254,1226],[651,1023,582,1031,670,649,668,596],[727,700,1182,726,692,723,663,1178],[631,735,605,745,716,608,718,736]]
  ];
 
+test('the five digit chains stay within the working curl through the mug grip',()=>{
+ const {run}=game({startFree:false});
+ const report=run(`(()=>{
+ const groups=${JSON.stringify(fingerSamples)};
  return groups.map(finger=>{
   const max=[0,0,0];
   for(let step=0;step<=60;step++){
@@ -83,6 +84,45 @@ test('the five digit chains stay within the working curl through the mug grip',(
  for(const [i,angles] of report.entries()){
    const limits=i===0?[50,55,75]:[90,100,80];
    for(let j=0;j<3;j++)assert.ok(angles[j]<=limits[j],i+' '+JSON.stringify(angles));
+ }
+});
+
+test('Kade’s fingertips settle individually as both arms slide across the table',()=>{
+ const {run}=game({startFree:false});
+ const frames=run(`(()=>{
+   const groups=${JSON.stringify(fingerSamples)};
+   const hands=[kadeUpperHand,kadeLowerHand].map((v,i)=>{
+     const vertices=Array.from({length:v.length/6},(_,k)=>[(i?1:-1)*v[k*6],v[k*6+1],v[k*6+2]].map(x=>x*.0001));
+     const fingers=groups.map(f=>f.map(ids=>[0,1,2].map(j=>ids.reduce((n,id)=>n+vertices[id][j],0)/ids.length)));
+     return fingers.map(f=>{
+       const axes=f.map((p,j)=>V.unit(V.sub(p,f[j-1]||[0,0,0])));
+       const angles=axes.slice(1).map((a,j)=>Math.acos(clamp(V.dot(a,axes[j]),-1,1))*180/Math.PI);
+       return {angles,pad:vertices.filter(p=>dist(p,f[3])<.014)};
+     });
+   });
+   return [0,.75,1.46,1.78,2.02,2.28,2.48,4].map(t=>{
+     const frame={};
+     renderer.mesh=(key,b,p,s,a)=>{
+       if(!key.startsWith('resting hand crossed '))return;
+       const hand=key.endsWith('-1')?0:1;
+       frame[hand]=hands[hand].map(({angles,pad})=>{
+         const height=Math.min(...pad.map(q=>mountToWorld(q,p,a,s)[1]));
+         return {angles,mm:(height-.780)*1000};
+       });
+     };
+     arrivalActor(hearthBarParty('booth',t,'','',0,t).cast.find(a=>a.role==='kade'),t);
+     return frame;
+   });
+ })()`);
+ for(const frame of frames)for(const hand of [0,1]){
+   for(const [i,{mm,angles}] of frame[hand].entries()){
+     const detail=JSON.stringify({hand,i,mm,angles});
+     // The upper thumb rests on the lower hand. The small finger
+     // stops just above the table while the central pads bear weight.
+     const limits=i===0?[50,55,75]:[90,100,80];
+     assert.ok(angles.every((a,j)=>a<=limits[j]),detail);
+     assert.ok(mm>=0&&mm<(hand?3:[32,5,3,3,12][i]),detail);
+   }
  }
 });
 

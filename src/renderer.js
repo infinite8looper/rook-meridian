@@ -902,6 +902,7 @@ class SpaceRenderer{
        shade*=1.-brow*.47;
        float underJaw=1.-smoothstep(.001,.043,loc.y);
        shade+=vec3(.084,.046,.036)*underJaw*(1.-front);
+       if(pilot)shade+=vec3(.054,.031,.021)*front*(1.-smoothstep(.030,.069,loc.y));
        shade*=mix(vec3(1.),vec3(.88,.79,.76),underJaw);
        float warm=pow(max(0.,dot(nn,normalize(view+high))),34.);
        shade+=vec3(.09,.049,.034)*warm*(.74+.27*pore);
@@ -983,14 +984,21 @@ class SpaceRenderer{
        // The cuff and the overlapping palm interrupt the amber edge.
        float knuckle=exp(-pow(abs(loc.z-.095)/.018,2.));
        float sleeve=smoothstep(-.004,.053,loc.z);
-       float down=smoothstep(-.84,.12,nn.y);
+       float down=smoothstep(-.70,.78,nn.y);
        shade*=mix(vec3(.49,.40,.36),vec3(1.03,1.02,.99),sleeve)*(.64+.36*down);
        // Cool window fill over the dorsum. Lower surfaces pick up
        // progressively less light as they settle onto the wood.
        float height=(eye-fromEye).y-.780;
        float ambient=smoothstep(.000,.021,height);
-       vec3 flesh=vec3(.56,.355,.279)*(.50+.52*down)*(.91+.13*pores+.11*marks);
-       shade=mix(shade,flesh,.42*sleeve);
+       vec3 flesh=vec3(.592,.419,.342)*(.45+.61*down)*(.95+.06*pores+.045*marks);
+       // Keep the spaces between fingers dark. Broad light from the
+       // pane rolls over the tendons and narrows on the knuckles.
+       vec3 window=normalize(view+vec3(-.30,.85,-.31));
+       float tendon=pow(max(0.,dot(nn,window)),7.+knuckle*11.);
+       float valley=1.-smoothstep(.10,.67,dot(nn,view));
+       shade=mix(shade,flesh,.54*sleeve);
+       shade+=vec3(.11,.083,.074)*tendon*(.86+.23*vein);
+       shade*=1.-valley*.31*smoothstep(.054,.11,loc.z);
        shade+=vec3(.034,.016,.014)*knuckle;
        shade*=mix(vec3(.56,.44,.41),vec3(1.),ambient);
        shade+=vec3(.025,.043,.062)*ridge*ambient;
