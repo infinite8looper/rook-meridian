@@ -66,6 +66,12 @@ function select(){
 el('view').onchange=select;
 el('mode').onchange=el('zoom').onchange=el('slider').oninput=adjust;
 addEventListener('resize',adjust);
-select();
+function openView(){
+ const i=report.results.findIndex(r=>r.filename===location.hash.slice(1)+'.png');
+ if(i>=0)el('view').selectedIndex=i;
+ select();
+}
+addEventListener('hashchange',openView);
+openView();
 </script></html>`;
 }

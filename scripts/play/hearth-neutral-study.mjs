@@ -3,16 +3,21 @@
 // world-space lamps. No walking, dialogue, scene clock or running pilot.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {writeFileSync,existsSync} from 'node:fs';
+import {writeFileSync,existsSync,readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {game} from './seed-chapter.mjs';
 import {writeFittingPage} from './hearth-neutral-page.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
+import {rookMaterials} from './rook-neutral-materials.mjs';
+import {referenceSet,digest} from './reference-set.mjs';
 
-const site=process.argv[2];
-if(!site||!existsSync(join(site,'review-hearth.html')))throw Error('Usage: node scripts/play/hearth-neutral-study.mjs <generated --bar review directory>');
-const {output,decode}=studyAssets(site);
-const roles=['rook','kade','bartender'];
+const [site,art]=process.argv.slice(2);
+const reference=art&&referenceSet(art);
+const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
+if(art&&(!cameras||readdirSync(site).length))throw Error('Provide calibrated cameras and an empty capture directory');
+if(!site||!art&&!existsSync(join(site,'review-hearth.html')))throw Error('Usage: node scripts/play/hearth-neutral-study.mjs <generated --bar review directory> OR <empty folder> <calibrated references>');
+const {output,decode}=studyAssets(site,{fromSource:!!art});
+const roles=art?[reference.role]:['rook','kade','bartender'];
 const angles={front:0,quarter:40,profile:90,back:180,reverse:-90,other:-40};
 const framing={body:[940,2000,.91,1.97],face:[1160,1160,1.549,.56]};
 const {run}=game({startFree:false});
@@ -52,10 +57,12 @@ const render=run(`(decode)=>{
    }
    return cache.get(path);
  }
- return (draws,degrees,width,height,centerY,field)=>{
+ return (draws,degrees,width,height,centerY,field,centerX=width/2,elevation=0)=>{
    renderer.canvas={width,height};
-   const distance=8,angle=degrees*Math.PI/180,center=[0,centerY,0];
-   const eye=V.add(center,[distance*Math.sin(angle),0,distance*Math.cos(angle)]);
+   const distance=8,angle=degrees*Math.PI/180,offset=(centerX-width/2)*field/height;
+   const center=[offset*Math.cos(angle),centerY,-offset*Math.sin(angle)];
+   const tilt=elevation*Math.PI/180,range=distance*Math.cos(tilt);
+   const eye=V.add(center,[range*Math.sin(angle),distance*Math.sin(tilt),range*Math.cos(angle)]);
    const camera=lookAt(eye,center,2*Math.atan(.5*field/distance));
    camera.studio=true;camera.enclosedWorkroom=true;camera.boothLight=.65;
    camera.workLamps=[[-1.75,2.45,1.45,1.15],[1.45,2.26,1.35,.96],[.57,2.1,-.83,.82]];
@@ -68,11 +75,50 @@ const render=run(`(decode)=>{
  };
 }`)(decode);
 
-const ids={};
+function encode(filename,data,w,h){
+ execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,
+   '-i','pipe:0','-frames:v','1','-y',output(filename)],{input:Buffer.from(data.buffer)});
+ return digest(readFileSync(output(filename)));
+}
+
+function captureReference(draws,role,id){
+ const hashes={},sheets={};
+ for(const {name,cells} of reference.images){
+   for(const [i,[,,w,h]] of cells.entries()){
+     const [yaw,centerX,centerY,field,elevation=0]=cameras[name][i];
+     if(![yaw,centerX,centerY,field,elevation].every(Number.isFinite)||field<=0)throw Error('Invalid camera');
+     // Resolve four evenly spaced samples per native pixel. Keep
+     // subpixel strands, stitching and boot laces in the silhouette.
+     const samples=render(draws,yaw,2*w,2*h,centerY,field,centerX*2,elevation);
+     const data=new Uint8ClampedArray(w*h*4);
+     let covered=0;
+     const paper=[111,108,108];
+     for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){
+       const a=8*(y*2*w+x),b=a+4,c=a+8*w,d=c+4;
+       const blank=4-(samples[a+3]+samples[b+3]+samples[c+3]+samples[d+3])/255;
+       covered+=1-blank*.25;
+       for(let i=0;i<3;i++){
+         data[k+i]=(samples[a+i]+samples[b+i]+samples[c+i]+samples[d+i]+blank*paper[i])*.25;
+       }
+       data[k+3]=255;
+     }
+     const key=name+'-'+(i+1);
+     if(covered<w*h*.07)throw Error('Empty '+key);
+     hashes[key]=encode(key+'.png',data,w,h);
+     sheets[key]=reference.sheets[name]+' '+(i+1)+' · '+yaw+'°';
+     console.log(key,id.slice(0,10),covered);
+   }
+ }
+ writeFileSync(output('reference.json'),JSON.stringify({role,title:reference.title+' · Neutral model',sheets,hashes,cameras,geometry:id},null,2)+'\n');
+}
+
+const ids={},frames={};
 for(const role of roles){
  const draws=capture(role);
+ if(role==='rook')rookMaterials(draws);
  ids[role]=fingerprint(draws);
- for(const [angle,degrees] of Object.entries(angles)){
+ if(art)captureReference(draws,role,ids[role]);
+ else for(const [angle,degrees] of Object.entries(angles)){
    for(const [crop,frame] of Object.entries(framing)){
      const data=render(draws,degrees,...frame),[w,h]=frame;
      const filename='still-'+role+'-'+angle+'-'+crop+'.png';
@@ -83,12 +129,13 @@ for(const role of roles){
        opaque++;
      }
      if(opaque<w*h*.07)throw Error('Empty '+filename);
-     execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,
-       '-i','pipe:0','-frames:v','1','-y',output(filename)],{input:Buffer.from(data.buffer)});
+     frames[filename]=encode(filename,data,w,h);
    }
    console.log(role,angle,ids[role].slice(0,10));
  }
  if(fingerprint(draws)!==ids[role])throw Error('A view changed the '+role+' fitting');
 }
-writeFileSync(output('neutral.json'),JSON.stringify({ids,angles,framing},null,2)+'\n');
-writeFittingPage(site);
+if(!art){
+ writeFileSync(output('neutral.json'),JSON.stringify({ids,angles,framing,frames},null,2)+'\n');
+ writeFittingPage(site);
+}

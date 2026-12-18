@@ -300,10 +300,13 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
      faceMotion={...faceMotion,blink:faceMotion.blink+(.69-faceMotion.blink)*follow};
    }
  }
- r.mesh('arrival head '+role+(actor.boothPortrait?' booth':''),()=>actor.boothPortrait?cut(Landmarks.boothHead(role),'head'):Landmarks.deckHead(role),world(headOrigin),scale*portraitScale,worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:faceMotion,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
+ r.mesh('arrival head '+role+(actor.boothPortrait?' booth':''),()=>actor.boothPortrait?cut(Landmarks.boothHead(role,!!actor.fitting&&role==='rook'),'head'):Landmarks.deckHead(role),world(headOrigin),scale*portraitScale,worldAxes(head),{mode:24,neck:neckSkin,eyes,performance:faceMotion,jaw:actor.jaw??arrivalSpeech(t,role)},'#ffffff',headTexture);
  const trouserTile=['senet','mair','van-esch','doctor','lookout'].includes(role)?0:1;
  const workHips=fit?.chest??1,halfStance=actor.fitting?.094:.108;
- if(fit)r.mesh('arrival trouser seat '+role+(wearer?' bar':''),()=>Landmarks.crewTrousers('pelvis',1,trouserTile,wearer),
+ const continuous=actor.fitting&&role==='rook';
+ if(continuous)r.mesh('arrival trouser seat '+role,()=>hearthTrousers(role),
+    world([lateral,hip,0]),scale,root,24,'#ffffff','art/deck-workwear.webp');
+ else if(fit)r.mesh('arrival trouser seat '+role+(wearer?' bar':''),()=>Landmarks.crewTrousers('pelvis',1,trouserTile,wearer),
     world([lateral,hip,0]),[scale*workHips,scale,scale],root,24,'#ffffff','art/deck-workwear.webp');
  // Fit the rolled jacket and admission bracelet to the same arm
  // length used by the solver, including during the walk to the seat.
@@ -311,9 +314,10 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
  const forearmFit=actor.fitting?.forearm??(actor.barCollar?1.178:actor.crossed?1.076:1);
  const limb=(part,at,basis,side)=>{
    if(fit&&['thigh','shin','boot'].includes(part)){
+     if(continuous&&part!=='boot')return;
      r.mesh('arrival '+part+' '+role+side+(wearer?' bar':''),()=>{
          const leg=Landmarks.crewTrousers(part,side,trouserTile,wearer);
-         return part==='boot'?leg:cut(leg,part);
+         return !continuous&&part==='boot'?leg:cut(leg,part);
        },
        world(at),scale,worldAxes(basis),24,'#ffffff','art/deck-workwear.webp');return;
    }
@@ -351,7 +355,7 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
      if(sleeve.plate){
        r.mesh(key+' plate',cut(sleeve.plate,part),world(at),sleeveScale,worldAxes(basis),24,'#ffffff',clothes);
      }
-     if(sleeve.wrist)r.mesh(key+' wrist',cut(sleeve.wrist,part),world(at),sleeveScale,worldAxes(basis),rolled?material:24,'#ffffff',portrait);
+     if(sleeve.wrist)r.mesh(key+' wrist',cut(sleeve.wrist,rolled?'wrist':part),world(at),sleeveScale,worldAxes(basis),rolled?material:24,'#ffffff',portrait);
      if(sleeve.elbow)r.mesh(key+' elbow',cut(sleeve.elbow,part),world(at),sleeveScale,worldAxes(basis),24,'#ffffff',clothes);
      if(!jacket&&!actor.restHands&&!actor.boothPortrait&&!actor.fitting)r.mesh(key+' hand',sleeve.hand,world(at),sleeveScale,worldAxes(basis),24,'#ffffff',portrait);
      return;
@@ -363,11 +367,12 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
    const f=feet[side<0?0:1],thigh=[side*halfStance*workHips+lateral,hip,0],ankle=[side*halfStance*workHips,.13+f.lift,f.reach];
    const step=actor.boothPortrait?boothStep(hip,ankle,lateral):null;
    const [a,b]=step?[step.a,step.b]:deckJointAngles(Math.hypot(hip-ankle[1],actor.hipShift||0),f.reach,.405,1);
+   if(continuous)ankle[0]+=side*.012;
    if(step){ankle[1]=step.y;ankle[2]=step.z}
    const tilt=V.basis(0,0,-Math.atan2(lateral,hip-ankle[1]));
    const leg=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
    const upper=leg(a),knee=mountToWorld([0,-.405,0],thigh,upper,1);
-   limb('thigh',thigh,upper,side);limb('shin',knee,leg(b),side);limb('boot',ankle,V.basis(0,-(step?.roll||0)),side);
+   limb('thigh',thigh,upper,side);limb('shin',knee,leg(b),side);limb('boot',ankle,V.basis(continuous?side*.21:0,-(step?.roll||0)),side);
    const shoulder=mountToWorld([side*(tailored?.185*chest:.211),armhole+shoulderRise,0],origin,body,1);
    let hand=[side*.248,shoulder[1]-.54,.075-.45*f.reach];
    if(actor.boothPortrait)hand[1]+=.055;
@@ -426,7 +431,9 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
      // Even at full elbow extension the palms face the thighs, with
      // thumbs forward. No dependence on a vanishing elbow cross product.
      const down=V.mul(forearm[1],-1),across=V.mul(V.unit(V.cross(down,body[0])),-side);
-     palmBasis=[across,V.cross(down,across),down];
+     const inward=V.cross(down,across),turn=continuous?-.285*side:0;
+     const thumb=V.add(V.mul(across,Math.cos(turn)),V.mul(inward,Math.sin(turn)));
+     palmBasis=[thumb,V.cross(down,thumb),down];
    }else if(actor.boothPortrait)palmBasis=boothWristAxes(sleeve,forearm,palmBasis,side,arrivalEase(actor.gripWeight??1,.04,.61));
    limb('sleeve',shoulder,sleeve,side);limb('forearm',elbow,forearm,side);
    if(actor.fitting)r.mesh('resting hand neutral '+role+side,()=>cut(Landmarks.restingCrewHand(side),'hand'),world(wrist),scale,worldAxes(palmBasis),24,'#ffffff',portrait);

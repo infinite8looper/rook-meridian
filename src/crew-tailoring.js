@@ -734,9 +734,9 @@ function boothLapel(m,side,breast,quad,tube,standing=false){
    if(standing){
      // The open side is supported by the shirt facing. Both ends of the
      // collar turn down onto the actual chest instead of hanging over it.
-     const x=.069+.086*u,y=1.303+.033*u;
+     const x=.067+.078*u,y=1.291+.031*u;
      const seam=breast(side*x,y,.004);
-     const lip=along(.073+.025*u,1.415-.025*u,.038-.102*u);
+     const lip=along(.065+.036*u,1.409-.043*u,.058-.116*u);
      const p=V.mix(seam,lip,v);
      const bow=Math.sin(Math.PI*v);
      p[0]+=side*.008*bow;
@@ -779,6 +779,7 @@ function boothLapel(m,side,breast,quad,tube,standing=false){
      tube(m,stitch(a),stitch(a+.034),.00061,.00061,'#b68453',5,-5);
    }
  }
+ if(standing)return;
  // The open zip tape is sewn down on the other side of the notch.
  const zip=(t,off)=>{
    const spread=smoothStep(clamp((t-.67)/.33,0,1));
@@ -977,7 +978,7 @@ function dressBoothModel(mesh,role,part,side=1){
 // Stature is applied once by arrivalActor. All measurements here are in
 // metres in the character's local frame, including the wrist targets.
 const hearthFittings=Object.freeze({
- rook:Object.freeze({head:.836,upperArm:.298,forearm:1.085,coatWidth:1.025,sleeve:.835,cuff:.865,legs:1.02}),
+ rook:Object.freeze({head:.836,upperArm:.298,forearm:1.062,coatWidth:.957,sleeve:.735,cuff:.788,legs:1.02}),
  kade:Object.freeze({head:.847,upperArm:.285,forearm:1.025,coatWidth:1.016,sleeve:.91,cuff:.945,legs:.919}),
  bartender:Object.freeze({head:.844,upperArm:.295,forearm:1.045,coatWidth:1,sleeve:.93,cuff:.97,legs:1.04})
 });
@@ -988,8 +989,8 @@ function hearthRestActor(role){
  return {role,fitting,pos:[0,0,0],yaw:0,stance:[0,0],seatLean:.022,
    look:[0,1.628*scale,1],jaw:0,boothPortrait:role!=='bartender',
    barCollar:role==='rook',upperArm:fitting.upperArm,coatWidth:fitting.coatWidth,
-   grips:s=>V.mul([s*.285,target,.052],scale),
-   elbowAt:s=>V.mul([s*.26,1.13,-.095],scale)};
+   grips:s=>V.mul([s*(role==='rook'?.223:.285),target,role==='rook'?.018:.052],scale),
+   elbowAt:s=>V.mul([s*(role==='rook'?.218:.26),1.13,-.095],scale)};
 }
 
 // Deform a private copy of the bind mesh. UVs stay attached to the same
@@ -1014,6 +1015,16 @@ function hearthCut(mesh,role,part){
      const girth=1+(fit.legs-1)*ankle+.065*(1-ramp(0,.065,Math.abs(knee)));
      return [x*girth,y,z*girth];
    }
+   if(part==='boot'){
+     // Keep the sole grounded as the upper and all its laces come down.
+     return [x,-.128+(y+.128)*.812,z];
+   }
+   if(part==='wrist'&&rook){
+     // Continue the skin below the paper cuff into the heel of the
+     // hand. The forearm frame meets the palm with its long axis in Z.
+     const taper=ramp(-.206,-.094,y);
+     return [x*(.82-.050*taper),Math.max(y,-.223),z*(.84-.078*taper)];
+   }
    if(part==='head'){
      // The cheek change stops below the orbit. Recess the dental arch
      // with the lips, keeping the nose tip and the corners of the jaw.
@@ -1022,32 +1033,58 @@ function hearthCut(mesh,role,part){
      const jaw=ramp(-.010,.043,y)*(1-ramp(.062,.088,y))*ramp(.050,.107,z);
      const chin=ramp(-.005,.022,y)*(1-ramp(.036,.071,y))*ramp(.029,.083,z);
      const mouth=ramp(.024,.052,y)*(1-ramp(.080,.106,y))*ramp(.042,.099,z);
-     return [x-(kade?.006:.0014)*Math.sign(x)*pad*lower+(kade?.002:.001)*clamp(x/.023,-1,1)*chin,
-       y+(kade?.002:-.004)*chin-.001*jaw,
-       z-(kade?.004:.007)*jaw-(kade?.004:.002)*lower*pad-(kade?.004:.001)*mouth];
+     // Restore volume between the outer brow and the temple. The
+     // globe, lid edges and lashes follow the same field. Widen the
+     // lower jaw at the angles without pushing the lip plane forward.
+     const orbit=rook?ramp(.022,.074,z)*ramp(.090,.133,y)*(1-ramp(.157,.203,y)):0;
+     const side=Math.abs(x),dy=y-boothEyeHeight.rook;
+     const lid=orbit*(1-ramp(.013,.024,Math.abs(side-.042)))*(1-ramp(.007,.020,Math.abs(dy)));
+     const temple=rook?ramp(.050,.079,side)*ramp(-.012,.056,z)*ramp(.085,.14,y)*(1-ramp(.165,.227,y)):0;
+     const angle=rook?ramp(.004,.036,y)*(1-ramp(.058,.096,y))*ramp(.002,.047,z)*ramp(.011,.052,side):0;
+     return [x+Math.sign(x)*(.005*temple+.002*angle+.006*orbit*ramp(.008,.032,side)-(kade?.006:.0014)*pad*lower)+(kade?.002:.0035)*clamp(x/.023,-1,1)*chin,
+       y+(kade?.002:-.005)*chin-.001*jaw-.002*angle+.24*dy*lid-(rook?.0038:0)*mouth,
+       z+.008*orbit+.004*temple+(rook?.009:0)*ramp(.063,.118,z)-(kade?.004:.009)*jaw-(kade?.004:.002)*lower*pad-(kade?.004:.004)*mouth];
    }
-   if(part==='hand'){
-     // The scanned palm tapers inside the wrist. Broaden the heel and
-     // centre it on the forearm before letting the fingers curl inwards.
+   if(part==='hand'&&!rook){
      const heel=(1-ramp(-.008,.042,z))*ramp(-.040,-.001,z);
      const curl=Math.max(0,z-.084);
      return [x*(1+.23*heel),y*(1+.23*heel)+.007*(1-ramp(.00,.05,z))-2.3*curl*curl,z-.5*curl*curl];
    }
+   if(part==='hand'){
+     // The scanned palm tapers inside the wrist. Broaden the heel and
+     // centre it on the forearm before letting the fingers curl inwards.
+     const heel=1-ramp(-.015,.049,z);
+     const curl=Math.max(0,z-.084);
+     const across=x*(.81+.32*heel),depth=(y+.008*heel)*(1+.27*heel);
+     return [across,depth-3.2*curl*curl,z-1.3*curl*curl];
+   }
    if(part==='coat'){
      const neck=ramp(1.314,1.421,y);
+     if(rook){
+       const shoulder=ramp(.066,.185,Math.abs(x))*ramp(1.22,1.35,y);
+       const waist=(1-ramp(.95,1.11,y));
+       const chest=ramp(1.02,1.16,y)*(1-ramp(1.21,1.342,y));
+       return [x*(1-.048*neck-.05*chest+.044*waist),
+         y-.022*shoulder+.017*waist,
+         z*(1-.08*neck)-ramp(0,.13,z)*chest*.020];
+     }
      if(role==='bartender')return [x,y+neck*(.023-.018*ramp(-.045,.070,z)),z];
      const chest=ramp(1.02,1.21,y)*(1-ramp(1.215,1.345,y));
      const height=Math.max(0,y-1.364);
-     return [x*(1-neck*(kade?.16:.104)),
-       y-height*(kade?(.14+.28*ramp(.00,.1,x)):.23),
-       z*(1-.11*neck)-ramp(0,.13,z)*chest*(kade?.031:.011)];
+     return [x*(1-neck*.16),
+       y-height*(.14+.28*ramp(.00,.1,x)),
+       z*(1-.11*neck)-ramp(0,.13,z)*chest*.031];
    }
    const sleeve=part==='sleeve';
    const width=sleeve?fit.sleeve:fit.cuff;
    // Keep the seam under the armhole and grade the sleeve down the
    // outside of the upper arm. Wrist jewellery follows the same cut.
    const factor=1+(width-1)*(sleeve?1-ramp(.022,.105,Math.abs(x))*(1-ramp(.018,.15,-y)):ramp(-.235,-.135,y));
-   return [x*factor,y,z*(sleeve?fit.sleeve:width)];
+   if(!rook)return [x*factor,y,z*width];
+   const shoulder=sleeve?ramp(-.068,.065,y):0;
+   const gather=sleeve?1:1-.088*ramp(-.20,-.04,y);
+   const pleat=sleeve?1:1+.032*Math.sin(145*y+14*z)+.026*Math.sin(93*y-29*x);
+   return [x*width*gather*pleat,y-.025*shoulder,z*width*gather*pleat];
  };
  const m={...mesh,p:mesh.p.slice(),n:mesh.n.slice(),openCloth:part==='coat'};
  const h=.0001;

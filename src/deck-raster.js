@@ -199,11 +199,11 @@ function caseEnamel(){
 }
 // Use the same eye centres and gaze travel as the booth fragment shader.
 // Keep the catchlight small enough to disappear under a closing eyelid.
-function boothEyePixel(pixels,at,role,x,y,eyes){
+function boothEyePixel(pixels,at,role,x,y,eyes,studio=false){
  const pilot=role===1;
  const marr=role===3;
  const orbit=y-(pilot?boothEyeHeight.rook:marr?boothEyeHeight.bartender:boothEyeHeight.kade);
- const dx=x-Math.sign(x)*(pilot?.042:marr?.039:.040);
+ const dx=x-Math.sign(x)*(studio?.048:pilot?.042:marr?.039:.040);
  // Rotate the centre of the limbus about the globe. Both eyes follow
  // the measured gaze, including Kade looking down towards the band.
  const pitch=eyes?.[1]||0,drop=pilot?0:Math.max(0,-pitch);
@@ -219,9 +219,9 @@ function boothEyePixel(pixels,at,role,x,y,eyes){
  const iris=(.10+.90*ease((r-.32)/.12))*(1-.76*ease((r-.69)/.29))*(1-white)
    *fibres*(1-.32*clamp(v,-1,1));
  const hood=1-.27*ease(drop/.29);
- const light=(.23+.77*lid)*(.61+.39*ease((orbit+.007)/.005))*(marr?.91:pilot?.81:.73)*hood;
- const sclera=white*(1-(marr?.53:.74)*side)*(.58+.42*ease((.003-orbit)/.004));
- const glint=(marr?.88:.60)*lid*hood*hood*(1-ease(Math.hypot(u-(pilot?.27:-.27),v-.20)/(marr?.215:.18)));
+ const light=(studio?.51+.49*lid:.23+.77*lid)*(.61+.39*ease((orbit+.007)/.005))*(studio?1.15:marr?.91:pilot?.81:.73)*hood;
+ const sclera=white*(1-(studio?.28:marr?.53:.74)*side)*(.58+.42*ease((.003-orbit)/.004));
+ const glint=(studio?1.05:marr?.88:.60)*lid*hood*hood*(1-ease(Math.hypot(u-(pilot?.27:-.27),v-.20)/(studio?.22:marr?.215:.18)));
  const pane=lid*(1-ease((Math.hypot((u+.05)*.26,v+.18)-.05)/.14));
  pixels[at]=light*((marr?90:pilot?68:77)*iris+(marr?140:102)*sclera)+167*glint+9*pane;
  pixels[at+1]=light*((marr?56:pilot?75:43)*iris+(marr?122:79)*sclera)+151*glint+15*pane;
@@ -540,7 +540,9 @@ class DeckRaster {
   const lamps=camera.workLamps?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),point[3]??1]);
   // The cloth carries its cutting pattern in the bind pose. Supply
   // three extra interpolants only on these meshes, including at clips.
-  const panels=(mesh.panelUV||mesh.boothPortrait)&&camera.boothLight>0?this.texture(Art.image('art/hearth-bar.webp')):null;
+  const swatch=camera.studio&&mesh.swatch;
+  this.studioEyes=swatch==='face';
+  const panels=swatch?this.texture('rook-fit-'+swatch):(mesh.panelUV||mesh.boothPortrait)&&camera.boothLight>0?this.texture(Art.image('art/hearth-bar.webp')):null;
   const fit=panels&&(mesh.panelUV||canvasBoothPortrait(mesh));
   // Fade the painted highlights as the head turns away from the
   // registered portrait, retaining the local swatch and lamp response.
@@ -626,7 +628,7 @@ class DeckRaster {
     if(iris){q[3]=x;q[4]=y}
     if(panels){
      q[9]=fit[j];q[10]=fit[j+1];
-     q[11]=camera.boothLight*(e[k]===-14?1:fit[j+2]*(e[k]===-10?hairLight:.82));
+     q[11]=swatch?fit[j+2]:camera.boothLight*(e[k]===-14?1:fit[j+2]*(e[k]===-10?hairLight:.82));
     }
     if(pod){
      q[3]=1.77*(side?z:x)+(obj.finish?.[0]||0)/127;
@@ -775,13 +777,13 @@ class DeckRaster {
            const socket=edge*smoothStep(clamp((.65-nz)/.55,0,1))*smoothStep(clamp((q[3]-.431)/.009,0,1));
            q[5]*=shade*(1-.63*socket);q[8]*=shade*(1-.96*socket);q[6]*=shade*(1-socket);
          }
-         if(mesh.boothPortrait===1&&x<.024&&z>.03){
+         if(!camera.studio&&mesh.boothPortrait===1&&x<.024&&z>.03){
            // The bridge screens the far eye from the tabletop pendant.
            const bridge=smoothStep(clamp((.024-x)/.028,0,1))*smoothStep(clamp((z-.03)/.061,0,1))
              *smoothStep(clamp((y-.080)/.043,0,1))*smoothStep(clamp((.198-y)/.038,0,1));
            q[8]*=1-.84*bridge;
          }
-         if(mesh.boothPortrait===1&&x<-.053){
+         if(!camera.studio&&mesh.boothPortrait===1&&x<-.053){
            const shadow=smoothStep(clamp((-x-.053)/.044,0,1))*smoothStep(clamp((y-.081)/.093,0,1));
            q[5]*=1-.39*shadow;q[8]*=1-.90*shadow;
          }
@@ -834,6 +836,14 @@ class DeckRaster {
          }
        }
      }
+    }
+    if(swatch){
+     // The neutral studio uses large diffuse sources, with no amber
+     // pendant at the temple. Preserve relief under the flat fill.
+     q[5]=.19+.89*q[5];
+     q[8]*=.70;
+     if(gloss)q[6]*=.987;
+     if(k>=mesh.fineLocks){q[5]+=.29;q[8]+=.18}
     }
     if(mode===27){
      q[5]=.27+.15*Math.max(0,bounce)+Math.max(0,e[k])*1.45;
@@ -1005,7 +1015,7 @@ class DeckRaster {
      }
     }
     if(iris){
-     boothEyePixel(pixels,at,iris,u*invZ,v*invZ,this.eyes);
+     boothEyePixel(pixels,at,iris,u*invZ,v*invZ,this.eyes,this.studioEyes);
      continue;
     }
     if(map&&grain){

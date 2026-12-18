@@ -17,6 +17,10 @@ export function reviewServer(site,directory){
  const read=()=>existsSync(filename)?JSON.parse(readFileSync(filename)):
    {study:id,revision:0,ids,notes:[]};
  const files=new Map([['neutral.json','application/json'],['assets/art/hearth-bar-cast.webp','image/webp'],['assets/art/arrival-faces.webp','image/webp']]);
+ if(existsSync(join(site,'inspect.html'))&&existsSync(join(site,'report.json'))){
+   files.set('inspect.html','text/html; charset=utf-8');
+   files.set('report.json','application/json');
+ }
  for(const role of Object.keys(ids))for(const angle of Object.keys(angles))for(const crop of Object.keys(framing)){
    files.set('still-'+role+'-'+angle+'-'+crop+'.png','image/png');
  }

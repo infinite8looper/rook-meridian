@@ -1,6 +1,6 @@
 # Matching the game to the art
 
-Start with [Rook’s candidate sheets](art-reference/hearth/rook-01/reference.json). [Full length](art-reference/hearth/rook-01/body.png) · [Face](art-reference/hearth/rook-01/face.png) · [Rear angles](art-reference/hearth/rook-01/rear.png). These 14 views are intended for fitting. All are awaiting reference review. The [existing model review](SCENE-DETAIL.md#hearth--review-947--neutral-fittings) has its own feedback.
+Start with [Rook’s approved sheets](art-reference/hearth/rook-01/reference.json). [Full length](art-reference/hearth/rook-01/body.png) · [Face](art-reference/hearth/rook-01/face.png) · [Rear angles](art-reference/hearth/rook-01/rear.png). These 14 views are intended for fitting. Jeremy approved the reference art on December 18. The 3D model still needs review. The [existing model review](SCENE-DETAIL.md#hearth--review-947--neutral-fittings) has its own feedback.
 
 The same process applies to everyone in a scene and everything they use. First establish the process with Rook, then Kade and Marr. Keep the reference review, neutral model review and motion review separate. A good result in one stage does not approve the next.
 
@@ -18,12 +18,12 @@ Use ImageGen with the original Rook Meridian artwork attached. Specify which sub
 
 Build an inventory for each view. Mark identity features, silhouette breaks, small objects, surface wear, lights, reflections and contact points. Record the physical side of every asymmetric detail. For Rook the rolled cuff and bracelet belong on his right arm. Positive front obliques look toward screen right. In the rear sheet, the first panel shows more of his right side. Preserve asymmetric details across both sides. Inspect differences in jacket wear, pocket placement and folds before treating any one image as authoritative.
 
-Show the original sheets for feedback first. Read Keep, Change and Unsure pins in their own view. Resolve contradictory geometry against the source and reviewer, or regenerate the conflicting reference. A yaw estimate, a shifted light and a changed face require different corrections. Independent generated views can disagree, making exact agreement with one physical model impossible. Keep a record of unresolved differences.
+Show the original sheets for feedback first. Read Keep, Change and Unsure pins only on the exact render the reviewer saw. A comment on a previous revision describes that revision. Reassess fixes on the new images without transferring pins, judgments or approvals. Resolve contradictory geometry against the source and reviewer, or regenerate the conflicting reference. A yaw estimate, a shifted light and a changed face require different corrections. Independent generated views can disagree, making exact agreement with one physical model impossible. Keep a record of unresolved differences.
 
 ## 2. Fit one model or scene
 
 1. Place scale anchors and record the camera transform, lens or orthographic extent, near and far planes, exposure, lights, time, material settings and exact output rectangle for each image. Register from fixed physical landmarks such as eye centers, soles, docking lips and corners. Set those cameras before judging details. Fit perspective in 3D. Avoid post-render warping, rescaling, mirroring or view-specific geometry.
-2. Render the same asset at rest from every fitting camera. Start with volume, silhouette and negative spaces, then joints, attachments, cloth, secondary forms and material response. Preserve every approved feature and recheck all angles after each edit. In rooms, check the inventory against every visible surface and depth layer. Use the same game meshes, textures and shader paths that will ship. Keep art out of the capture.
+2. Render the same asset at rest from every fitting camera. Start with volume, silhouette and negative spaces, then joints, attachments, cloth, secondary forms and material response. Preserve every approved feature and recheck all angles after each edit. In rooms, check the inventory against every visible surface and depth layer. Use the same game meshes, textures and shader paths that will ship. If using artwork as a material source, record its UV mapping on the resting mesh. Never composite reference views into the capture or sample independent checks as materials.
 3. Compare each image pixel by pixel at native size. Inspect the entire frame, the outline and close details separately. A matching background can conceal a bad face in the average. Report differing pixel counts per view, inspect the worst regions, identify the physical cause and record remaining disagreements. Check actual WebGL gameplay and the fallback renderer separately. Diagnostic studio renders alone cannot establish play quality.
 4. Freeze the candidate. Record the commit, mesh and texture hashes, rest transforms, skeleton, scene layout, camera and lighting recipe, procedural seed, renderer, frame times and render hashes. Preserve the review directory. A new fit gets a new directory.
 
@@ -59,3 +59,29 @@ node scripts/play/compare-reference.mjs "$ref" "$renders" "$run/inspect.html" > 
 Exit 0 means every decoded RGBA sample matched. Exit 1 means a completed comparison with differences. Exit 2 means the comparison was invalid or incomplete. The optional HTML inspector embeds the originals and captures locally. Drag the divider, change opacity or inspect the difference image. Browser compositing can hide transparent pixels. The JSON includes all channels, source and render hashes, the first worst pixel and the mismatch bounding rectangle in coordinates local to the view. No color profile correction or resizing is performed by the comparator.
 
 Run `node --test tests/reference-art.test.mjs tests/hearth-notes.test.mjs` for tooling checks. Keep documentation previews generated separately from live play.
+
+
+## Rook · first frozen neutral fitting
+
+[Model and pins](http://127.0.0.1:8950/#rook/face-1/sheet) · [Inspector](http://127.0.0.1:8950/inspect.html#face-1) · [Two new test views](art-reference/hearth/rook-check-01/oblique.png) · [Recorded measurements](art-reference/hearth/rook-check-01/measurements.json)
+
+This is a development study using the game’s software rasterizer. All 16 images use the same neutral geometry and bind UVs. The jacket, trouser seat and legs, head, wrists, sleeves and boots are actual geometry. The face, hair and fabric take secondary color from the approved first face and rear sheets using [fixed UVs](../scripts/play/rook-neutral-materials.mjs). The diagnostic texture loader points to the approved design set even when a different directory supplies cameras. This material pass still needs a production atlas, WebGL support and in-game review.
+
+Each camera tuple gives yaw in degrees, the horizontal location of the body axis in native pixels, height of the aim point in metres, vertical field in metres at 8 m and optional elevation in degrees. Rectangles have no resampling. Four subpixel depth samples per output pixel cover fine hair and zipper teeth. The original 947 baseline used one sample. The mean absolute RGB difference across 4,717,920 fitting pixels fell from 17.52 to 13.42 on a 0–255 scale. This compares the full pipeline including the new sampling and studio lighting. The gray backgrounds also differ. It measures neither identity nor geometry alone.
+
+The [new angles](art-reference/hearth/rook-check-01/reference.json) were generated from the three original sheets after freezing the model. The two captures have the same model fingerprint as the first 14. The low front view exposes the too-bright eyes, a short visible neck, abrupt shirt and collar edges and tangled hair at the brow. The rear view shows hair covering the ear, angular clumps at the nape and a missing fold along the jacket collar. Differences average 19.29 and 20.08 per channel. No view matches exactly. If editing in response, treat these angles as fitting views from now on and create new checks after the next freeze.
+
+Reproduce the original review at this revision with Node 22, ffmpeg and ffprobe. Use an empty output directory and a free local port. After editing the model, omit the last two arguments of the review command until a new independent set has been generated for that geometry. The tool refuses to combine different model fingerprints.
+
+```sh
+run=$(mktemp -d)
+mkdir "$run/fit" "$run/check"
+art=docs/art-reference/hearth/rook-01
+extra=docs/art-reference/hearth/rook-check-01
+node scripts/play/hearth-neutral-study.mjs "$run/fit" "$art"
+node scripts/play/hearth-neutral-study.mjs "$run/check" "$extra"
+node scripts/play/review-reference.mjs "$run/fit" "$run/site" "$art" "$run/check" "$extra"
+node scripts/play/serve-hearth-notes.mjs "$run/site" 8950
+```
+
+Use the model page for pins and Compare with artwork for the split, overlay and difference views. The inspector lists the source sheet’s nominal angles. Camera estimates in the capture can differ where the generator did not follow the requested turn precisely. Changing a capture, including a lighting-only change, creates a new note set.

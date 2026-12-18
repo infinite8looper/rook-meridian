@@ -3,14 +3,14 @@
 import {execFileSync} from 'node:child_process';
 import {inspector} from './reference-inspector.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {pngInfo,referenceSet} from './reference-set.mjs';
 
-function decode(bytes,width,height){
+function decode(filename,width,height){
  const size=width*height*4;
- const rgba=execFileSync('ffmpeg',['-v','error','-xerror','-f','png_pipe','-i','pipe:0',
-   '-frames:v','1','-pix_fmt','rgba','-f','rawvideo','pipe:1'],{input:bytes,maxBuffer:size+1024});
+ const rgba=execFileSync('ffmpeg',['-v','error','-xerror','-f','png_pipe','-i',resolve(filename),
+   '-frames:v','1','-pix_fmt','rgba','-f','rawvideo','pipe:1'],{timeout:15000,maxBuffer:size+1024});
  if(rgba.length!==size)throw Error('Unexpected pixel count');
  return rgba;
 }
@@ -40,16 +40,15 @@ export function pixelReport(sheet,stride,[left,top,width,height],render){
    maxDelta,worstPixel,bounds:differentPixels?[minX,minY,maxX-minX+1,maxY-minY+1]:null};
 }
 
-export function compareSet(directory,renders,html){
- const embedded={};
+export function compareSet(directory,renders,html,embedded=html?{}:null){
  function embed(hash,width,bytes){
-   if(html)embedded[hash]={width,url:'data:image/png;base64,'+bytes.toString('base64')};
+   if(embedded)embedded[hash]={width,url:'data:image/png;base64,'+bytes.toString('base64')};
  }
  const {role,title,images}=referenceSet(directory);
  const results=[];
  for(const image of images){
    embed(image.hash,image.width,image.bytes);
-   const sheet=decode(image.bytes,image.width,image.height);
+   const sheet=decode(join(directory,image.name+'.png'),image.width,image.height);
    for(const [index,cell] of image.cells.entries()){
      const filename=image.name+'-'+(index+1)+'.png';
      const bytes=readFileSync(join(renders,filename));
@@ -57,7 +56,7 @@ export function compareSet(directory,renders,html){
      if(width!==cell[2]||height!==cell[3])throw Error(filename+' must measure '+cell[2]+' × '+cell[3]);
      embed(hash,width,bytes);
      results.push({filename,view:image.views?.[index],cell,reference:image.hash,render:hash,
-       ...pixelReport(sheet,image.width,cell,decode(bytes,width,height))});
+       ...pixelReport(sheet,image.width,cell,decode(join(renders,filename),width,height))});
    }
  }
  const report={role,exact:results.every(r=>r.differentPixels===0),results};

@@ -13,8 +13,8 @@ const scratch=t=>{
  t.after(()=>rmSync(path,{recursive:true,force:true}));
  return path;
 };
-function review(directory,site){
- execFileSync(process.execPath,['scripts/play/review-reference.mjs',directory,site],{stdio:'pipe'});
+function review(directory,site,...source){
+ execFileSync(process.execPath,['scripts/play/review-reference.mjs',directory,site,...source],{stdio:'pipe'});
  const html=readFileSync(join(site,'neutral.html'),'utf8');
  new Script(html.split('<script>')[1].split('</script>')[0]);
  return html;
@@ -80,11 +80,48 @@ test('comparison CLI requires every view and rejects a one-channel difference',t
  png('bay-2',b);
  assert.equal(run().status,0);
  png('bay-2',[5,6,8,255]);
+ // Camera, lighting and texture edits also start clean feedback even
+ // when geometry, file names and image dimensions have not changed.
+ const revision=scratch(t),site=scratch(t);
+ const capture=()=>{
+   const hashes={};
+   for(const name of ['bay-1','bay-2']){
+     const bytes=readFileSync(join(dir,name+'.png'));
+     hashes[name]=digest(bytes);
+     writeFileSync(join(revision,name+'.png'),bytes);
+   }
+   writeFileSync(join(revision,'reference.json'),JSON.stringify({role:'bay',title:'Bay model',geometry:'unchanged',
+     sheets:{'bay-1':'Left','bay-2':'Right'},hashes}));
+ };
+ capture();
+ const htmlModel=review(revision,site,dir);
+ assert.match(htmlModel,/Compare with artwork/);
+ assert.doesNotMatch(htmlModel,/Imagegen references/);
+ const before=readFileSync(join(site,'neutral.json'),'utf8');
  const output=join(dir,'inspection.html');
  const changed=run(output);
  const html=readFileSync(output,'utf8');
  new Script(html.split('<script>')[1].split('</script>')[0]);
  assert.match(html,/data:image\/png;base64,/);
  assert.equal(changed.status,1);
+ png('bay-2',b);
+ capture();
+ assert.throws(()=>review(revision,site,dir),/separate directory/);
+ const other=scratch(t);
+ review(revision,other,dir);
+ assert.notEqual(before,readFileSync(join(other,'neutral.json'),'utf8'));
+ assert.equal(JSON.parse(readFileSync(join(other,'report.json'))).exact,true);
+ const extra=scratch(t),renders=scratch(t),combined=scratch(t);
+ const frozen=(folder,name,geometry)=>{
+   writeFileSync(join(folder,name+'.png'),readFileSync(join(dir,'bay-1.png')));
+   writeFileSync(join(folder,'reference.json'),JSON.stringify({role:'bay',title:'Bay',geometry,sheets:{[name]:'Stern'},
+     hashes:{[name]:digest(readFileSync(join(folder,name+'.png')))}}));
+ };
+ frozen(extra,'stern','unchanged');
+ frozen(renders,'stern-1','changed');
+ assert.throws(()=>review(revision,combined,dir,renders,extra),/frozen model/);
+ frozen(renders,'stern-1','unchanged');
+ assert.match(review(revision,combined,dir,renders,extra),/Stern/);
+ assert.equal(JSON.parse(readFileSync(join(combined,'report.json'))).results.length,3);
  assert.deepEqual(JSON.parse(changed.stdout).results.map(r=>r.differentPixels),[0,1]);
 });
