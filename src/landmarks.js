@@ -8761,7 +8761,17 @@
     if(role==='kade'&&part==='sleeve'){
       // Fit the ceramic shoulder to the sleeved arm. The cloth already
       // includes the inward slope from the humeral head to the clavicle.
-      const cloth={p:m.p.slice()},center=booth?[-side*.008,-.044,0]:[-side*.032,-.048,0];
+      const cloth={p:m.p.slice()};
+      // Pitch the carrier back on the upper arm when Kade rests her
+      // wrists together. Turn the cutting pattern before fitting it to
+      // the cloth so the lining and hem still meet the sleeve.
+      // Rest rotations from the two fitted shoulder frames. The far
+      // strap also twists inward as the elbow folds across her lap.
+      const tilt=side>0?[-.094,.005,-.016]:[-.098,-.058,.031];
+      const angle=Math.hypot(...tilt),axis=unit(tilt),co=Math.cos(angle),si=Math.sin(angle);
+      const turn=p=>booth?add(add(scale(p,co),scale(V.cross(axis,p),si)),
+        scale(axis,(1-co)*V.dot(axis,p))):p;
+      const center=booth?turn([-side*.008,-.044,0]):[-side*.032,-.048,0];
       const shoulderAt=m.e.length;
       const hemSeats=[];
       // Angular cutting patterns around the humerus. The two arm rolls
@@ -8777,7 +8787,7 @@
         return y+(z-y)*(a-start)/(end-start);
       }
       function fitted(polar,azimuth,height,hemSeat){
-        const ray=[side*Math.sin(polar)*Math.cos(azimuth),Math.cos(polar),Math.sin(polar)*Math.sin(azimuth)];
+        const ray=turn([side*Math.sin(polar)*Math.cos(azimuth),Math.cos(polar),Math.sin(polar)*Math.sin(azimuth)]);
         const from=add(center,scale(ray,.30)),hit=meshContact(cloth,from,scale(ray,-1),.34);
         const radius=hit ? .30-hit.distance : .083;
         if(hemSeat)hemSeats.push(add(center,scale(ray,hit?radius-.003:.045)));
