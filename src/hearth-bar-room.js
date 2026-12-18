@@ -1000,6 +1000,9 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const sit=arrivalEase(t,.32,1.56),slide=arrivalEase(t,1.45,2.55);
  const edge=V.mix(route.at(-1),[-13.60,0,21.08],sit);
  const reachTable=atBooth?arrivalEase(t,1.46,2.48):0;
+ // Start unfolding the arms as his weight lands. Let the elbows lead
+ // the last part of the reach, before the fingers close on the strap.
+ const reachHands=atBooth?arrivalEase(t,1.32,2.65):0;
  const cup=atBooth?hearthCupReach(t):null;
  const rook=atDoor?door:atBooth?V.mix(edge,booth,slide):moving;
  const barman=[-19.54,0,15.58],kade=[-13.56,0,19.781];
@@ -1040,13 +1043,13 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    {role:'rook',barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
     seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit)-.501*slide:0,restHands:atBooth,
     coatWidth:1.115+.206*reachTable,boothPortrait:true,headTilt:atBooth?-.122*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.776:crossing?1.08-.304*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.14+.198*(1-arrivalEase(t,7.7,9.2)))*slide:0,phase:.11,
-    elbowWeight:arrivalEase(t,1.58,2.09),elbowAt:atBooth?s=>s>0?[-14.16,.82,rook[2]+.58]:[-14.02,.86,rook[2]-.392]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachTable,
+    elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.16,.82,rook[2]+.58]:[-14.02,.86,rook[2]-.392]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
     // Draw the wrists behind the near corner, then lift the hanging
     // hands clear of the cushion before sliding along the bench.
     wristRetreat:.155*arrivalEase(t,.12,.54)*(1-arrivalEase(t,1.24,1.86))+
       .053*arrivalEase(t,.28,.62)*(1-arrivalEase(t,.82,1.12)),
     cup,palmYaw:atBooth?s=>s>0?-Math.PI/2-hearthBoothCups[0].angle:-.428:null,
-    wristLift:.139*arrivalEase(t,.73,1.25)*(1-arrivalEase(t,1.46,1.92))+.21*Math.sin(Math.PI*reachTable),
+    wristLift:.139*arrivalEase(t,.73,1.25)*(1-arrivalEase(t,1.46,1.92))+.21*Math.sin(Math.PI*reachHands),
     grips:atBooth?s=>s>0?cup.at:[-14.10,.8053,rook[2]-.052]:null},
    {role:'bartender',pos:barman,yaw:Math.PI/2,phase:.42,stance:[-.085,.122],restHands:true,
     seatLean:-.134-.057*slow+.019*Math.cos(clock*1.24),look:atCounter?eyes(rook,1.57):rag,

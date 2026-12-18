@@ -15,6 +15,9 @@ function boothLenses(game,controls){
   'Patrons and apron':[[-13.34,1.36,20.32],.245]
  };
  game.hearthBarParty=function(place,...args){
+  // Sample the live rig without changing the pilot, dialogue or audio clock.
+  const frame=controls.reviewFrame(place);
+  if(frame!=null)args=[frame,'','',frame,frame];
   // Only the frame being measured returns to the four-second mark.
   // Use the quiet two-shot. An active speaker can cut to a close-up.
   // Leave the actual conversation and all clocks alone.
@@ -121,6 +124,10 @@ button,a{padding:8px 12px;background:#152b36;color:#beeee8;border:1px solid #3c5
 button{cursor:pointer}
 button[aria-pressed=true],button:hover,a:hover{border-color:#eab477;color:#ffcf8c}
 nav{margin-top:12px}
+fieldset{margin:12px 0 0;border:1px solid #334856;min-width:0}
+fieldset input{vertical-align:middle}
+output{display:inline-block;min-width:6ch;font-variant-numeric:tabular-nums}
+button:disabled{opacity:.55;cursor:default}
 p{max-width:75ch;margin:.8em 0}
 @media(max-width:1120px){main{grid-template-columns:1fr}svg{max-height:62vh}}
 </style>
@@ -134,8 +141,14 @@ p{max-width:75ch;margin:.8em 0}
 <button id="match" aria-pressed="false" disabled>Match booth detail</button>
 <button id="sample" disabled>Compare at 4 s</button>
 <label id="slide" hidden>Camera angle <input id="shift" type="range" min="-40" max="40" step="1" value="0"></label></nav>
+<fieldset id="reach" disabled><legend>Booth motion</legend>
+<button id="slow">Replay at ¼ speed</button>
+<label>Pose <input id="scrub" type="range" min="0" max="180" step="1" value="0"></label>
+<output id="instant" for="scrub">Live</output>
+<button id="live" disabled>Return to live</button>
+</fieldset>
 <p>Select the highlighted pilot. From the entrance, walk to the counter and then to Kade’s table. From the booth, choose either question.</p>
-<p>For feedback, name the stop, the object and what looks wrong. Does it change when the camera moves?</p></section>
+<p>Before choosing a question, replay the first three seconds or drag Pose. The conversation keeps running. Give the time and camera angle with your feedback.</p></section>
 <section><h2>REFERENCE PAINTING</h2>
 <svg viewBox="0 0 1672 941" role="img" aria-label="Painted bar at Hearth">
 <clipPath id="area"><rect width="1672" height="941"/></clipPath>
@@ -156,6 +169,27 @@ const start=new URLSearchParams(location.search).get('start')==='askkade'?'askka
 const frame=document.querySelector('iframe'),hud=document.getElementById('hud');
 const match=document.getElementById('match'),shift=document.getElementById('shift'),slide=document.getElementById('slide');
 const lens={enabled:false,label:'Whole room',shift:0};
+const reach=document.getElementById('reach'),scrub=document.getElementById('scrub'),instant=document.getElementById('instant');
+const slow=document.getElementById('slow'),live=document.getElementById('live');
+let started=null,pose=null;
+function showPose(t){
+ pose=t;
+ live.disabled=t==null;
+ scrub.value=t==null?0:Math.round(t*60);
+ instant.textContent=t==null?'Live':t.toFixed(2)+' s';
+}
+live.onclick=()=>{started=null;showPose(null)};
+scrub.oninput=()=>{started=null;showPose(Number(scrub.value)/60)};
+slow.onclick=()=>{started=performance.now();showPose(0)};
+lens.reviewFrame=place=>{
+ reach.disabled=place!=='booth';
+ if(reach.disabled&&pose!=null)live.onclick();
+ if(started!=null){
+  showPose(Math.min(3,(performance.now()-started)/4000));
+  if(pose>=3)started=null;
+ }
+ return pose;
+};
 function chooseLens(enabled){
  lens.enabled=enabled;
  match.textContent=enabled?'Game camera':'Match booth detail';
@@ -163,6 +197,7 @@ function chooseLens(enabled){
  slide.hidden=!enabled;
 }
 frame.onload=()=>{
+ live.onclick();reach.disabled=true;
  const ui=frame.contentDocument?.getElementById('ui');
  hud.disabled=!ui;
  hud.textContent='Hide game interface';

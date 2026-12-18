@@ -46,7 +46,7 @@ test('both pilots keep elbow flexion, wrist bend and sideways deviation in range
  const report=run(`(()=>{
    const stats={};
    for(const role of ['rook','kade']){
-     let low=180,high=0,wrist=0,lateral=0,turn=0,seam=0,knee=0;
+     let low=180,high=0,wrist=0,lateral=0,turn=0,seam=0,knee=0,boothTurn=0,handSpeed=0;
      for(const place of ['aisle','booth']){
        let prior;
        for(let frame=0;frame<=60*(place==='aisle'?7:5);frame++){
@@ -59,13 +59,22 @@ test('both pilots keep elbow flexion, wrist bend and sideways deviation in range
            wrist=Math.max(wrist,degrees(direction,hand.basis[2]));
            lateral=Math.max(lateral,Math.abs(90-degrees(direction,hand.basis[0])));
            seam=Math.max(seam,dist(hand.pos,mountToWorld([0,-.241,0],fore.pos,fore.basis,fore.scale)));
-           if(prior)for(const key of ['upper','fore','hand','head'])for(let j=0;j<3;j++)
-             turn=Math.max(turn,degrees(arms[i][key].basis[j],prior[i][key].basis[j]));
+           if(prior)for(const key of ['upper','fore','hand','head']){
+             // The trace of the relative rotation sees a twist about any axis.
+             const a=arms[i][key],b=prior[i][key];
+             const trace=a.basis.reduce((n,axis,j)=>n+V.dot(axis,b.basis[j]),0);
+             const rotation=Math.acos(clamp((trace-1)/2,-1,1))*180/Math.PI;
+             turn=Math.max(turn,rotation);
+             if(place==='booth'){
+               boothTurn=Math.max(boothTurn,rotation);
+               if(key==='hand')handSpeed=Math.max(handSpeed,dist(a.pos,b.pos)*60);
+             }
+           }
          });
          prior=arms;
        }
      }
-     stats[role]={low,high,wrist,lateral,knee,turn,seam};
+     stats[role]={low,high,wrist,lateral,knee,turn,seam,boothTurn,handSpeed};
    }
    return stats;
  })()`);
@@ -73,7 +82,7 @@ test('both pilots keep elbow flexion, wrist bend and sideways deviation in range
    const detail=role+' '+JSON.stringify(s);
    assert.ok(s.low>=21.99&&s.high<=138.01&&s.knee<105,detail);
    assert.ok(s.wrist<=35&&s.lateral<=17.01&&s.seam<1e-6,detail);
-   assert.ok(s.turn<10,detail);
+   assert.ok(s.turn<7&&s.boothTurn<6&&s.handSpeed<1.6,detail);
  }
 });
 
