@@ -738,6 +738,8 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(!p.mission&&((p.ondaCourse||p.kesselCourse)&&routeEnd==='Chugoku'||p.ashbyCourse||p.departureCourse&&routeEnd==='New York'||p.quillCourse&&routeEnd==='Cambridge'||p.wagerCourse&&routeEnd==='Dublin'||p.krellCourse&&routeEnd==='Leeds'||p.yardCourse&&routeEnd==='New Tokyo'||!routeEnd&&flight.autoMode!=='formation')){
   const orders=ashbyIntervalOrders()||departureIntervalOrders()||quillIntervalOrders()||wagerIntervalOrders()||krellIntervalOrders()||hasumiIntervalOrders()||ondaIntervalOrders()||kesselIntervalOrders();if(orders){[text,hint]=orders;if(p.chapter===8||p.chapter===9)spireOrders=orders;}
  }
+ const letter=secondCopyGuide();
+ if(letter){text=letter.title;hint=letter.hint}
  const bidGuide=tradeHelmGuide();
  if(bidGuide){text=bidGuide.title;hint=bidGuide.hint}
  if(!p.mission&&!routeEnd&&flight.autoMode==='formation'){
@@ -845,6 +847,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  const helm=$('#pump-helm');
  const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
  const control=escort?.control||
+  (letter&&text===letter.title&&hint===letter.hint&&letter.control)||
   (shift&&text===shift.title&&shift.control)||
   (spireOrders&&text===spireOrders[0]&&hint===spireOrders[1]&&spireOrders[2])||
   (wagerLeg&&text===wagerLeg.title&&wagerLeg)||

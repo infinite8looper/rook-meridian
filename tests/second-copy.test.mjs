@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
 function pilot(kept,arrival,statement){
- const {run}=game();
+ const {run,context,updateFlightHud}=game();
+ context.refreshOrders=updateFlightHud;
  run(`mountViewer=()=>{};p=newPilot('classic');
  Object.assign(p,{chapter:13,pardonGranted:true,orderContact:${kept},passageArrival:'${arrival}',passageStatement:${JSON.stringify(statement)},wardReply:'iona',mission:null});
  const visit=(system,port)=>{p.system=system;p.port=port;spawnLocal();stationPage('concourse')};
@@ -207,4 +208,44 @@ test('the green sheet remembers the report or private letter after the flight re
  assert.match(run("p.passageDamage={crew:'both',copy:'office'};sheet()"),/blue carbon of my damage report/);
  assert.match(run("p.passageDamage={crew:'lead',copy:'crew'};sheet()"),/sew that button/);
  for(const crew of ['both','wing'])assert.match(run(`p.passageDamage.crew='${crew}';sheet()`),/Iona.*kept the letter/);
+});
+
+test('the plotted letter guides both helm inputs through the gate and on to the receiving bar',()=>{
+ const run=pilot(false,'both','read');
+ assert.ok(run("ui.innerHTML.includes('paid work at Dispatch')"));
+ run(`p.visited=['New York','California'];readMail();send('civil');doAction('copycourse');
+  const orders=()=>{refreshOrders();return $('#objectivebox').innerHTML};
+  const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b.dataset.action};
+  launch();finishApproach();save();startPilot('classic');focusId=null`);
+ assert.match(run('orders()'),/Waystation Nine.*Ask at the bar/);
+ assert.match(run('helm()'),/^copyhelm:relay.*KeyN$/);
+ run('const select=helm();doAction(select);doAction(select)');
+ assert.ok(run("target().name==='Newark Station'&&!flight.auto"));
+ run("const dock=helm();focusId=null;doAction(dock)");
+ assert.ok(run("!target()&&!flight.auto"));
+ run("keyFlight('KeyN',{});doAction(helm())");
+ assert.ok(run("flight.auto===target().id&&flight.autoMode==='dock'&&!helm()"));
+ run("dockAt(target());readMail();send('permit');doAction('copycourse');launch();finishApproach()");
+ assert.match(run('orders()'),/Pale Reach.*cross to Sunward/);
+ run("doAction(helm())");
+ assert.equal(run("getE(flight.auto)?.destination"),'California');
+ assert.equal(run('helm()'),'console:Larch');
+ run("doAction(helm());doAction('larch:right');doAction('larch:right');doAction('larch:check');doAction('console:close')");
+ assert.ok(run("p.secondCopy.matched&&!helm()&&getE(flight.auto)?.destination==='California'"));
+ run("arrive('California');save();startPilot('classic');focusId=null");
+ assert.match(run('orders()'),/Pale Reach.*bar/);
+ run("doAction(helm());doAction(helm())");
+ assert.equal(run("getE(flight.auto)?.name"),'Willard Research Station');
+ run("dockAt(target());launch();finishApproach()");
+ assert.ok(run("!secondCopyGuide()&&!p.secondCopy.berth"));
+});
+
+test('mail directions require an explicit plot and yield to new work or a changed course',()=>{
+ const run=pilot(true,'both','read');
+ run("readMail();send('civil');launch();finishApproach()");
+ assert.ok(run("!secondCopyGuide()"));
+ run("dockAt(laneRoutePort('Manhattan'));readMail();doAction('copycourse');launch();finishApproach()");
+ assert.ok(run("secondCopyGuide()?.control"));
+ run("const stale=secondCopyGuide().control.action;cancelMailCourses();doAction(stale)");
+ assert.ok(run("!secondCopyGuide()&&!flight.auto"));
 });

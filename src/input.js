@@ -12,7 +12,7 @@ function missionTarget(){
  // during a pass or interrupting the lights inside the service shaft.
  const s=p.mission?.expeditionState;
  if(s?.leg==='archAttack'&&s.phase==='siege'&&s.boreLeg==null&&s.silverFlight&&p.system===p.mission.system)selectExpedition();
- let e=obj()||routeTarget()||yardBellTarget()||ivoryTarget()||chalkTarget()||pumpGuidance()?.target||clockMark();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
+ let e=obj()||secondCopyGuide()?.goal||routeTarget()||yardBellTarget()||ivoryTarget()||chalkTarget()||pumpGuidance()?.target||clockMark();if(e){focusId=e.id;notify(e.name)}else notify('No active mission waypoint')}
 function changeView(){flight.rearLook=false;flight.view=flight.view==='chase'?'cockpit':'chase';prefs.pilotView=flight.view;cfg();flight.cam=null;notify(flight.view==='cockpit'?'Cockpit view':'Chase view')}
 function keyFlight(code,e){
  if(activeSphereFilm()){if(code==='F1')openPage('pause');else if(code==='Escape'||code==='Enter')leaveFlightBroadcast();return}
