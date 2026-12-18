@@ -3,7 +3,7 @@
 import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {studioSpan} from './studio-silhouette.mjs';
-import {modelPoint,coarse,fine,crown} from './studio-volume.mjs';
+import {modelPoint,coarse,fine,crown,lowerLeg} from './studio-volume.mjs';
 
 export function referenceViews(ref,cameras,folder){
  return ref.images.flatMap(image=>{
@@ -138,7 +138,7 @@ function equations(volume,garments){
     return [limit,limit,limit];
    }
    const facial=y>=1450&&z>=38&&Math.abs(x)<90;
-   const limit=volume===fine?(facial?1.4:y>1490?6:y<100?5:9):
+   const limit=volume===lowerLeg?(y<100?4:6):volume===fine?(facial?1.4:y>1490?6:y<100?5:9):
      facial?2:y>1490?12:y<100?15:y>645&&y<890&&Math.abs(x)>160?15:33;
    for(let j=0;j<3;j++)lambda[3*i+j]=stiffness*(facial?4:.38);
    return [limit,y<=spacing?0:limit*.75,limit];
@@ -208,8 +208,8 @@ function equations(volume,garments){
 const weights={'face-3':4,'face-5':3,'face-4':2.5,'body-6':1.35,'rear-1':1.2,'rear-2':1.2};
 const fineWeights={...weights,'face-2':2.5,'face-6':5.5,'rear-2':1.5};
 
-export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={}}={}){
- if(garments&&volume!==fine)throw Error('Use the fine lattice for garments');
+export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={},maxHeight=1285}={}){
+ if(garments&&volume!==fine&&volume!==lowerLeg)throw Error('Use the fine lattice for garments');
  const {count,displacement,readGrid}=volume;
  const influence=volume===crown?{}:volume===fine?fineWeights:weights;
  const {points,index}=surface(draws);
@@ -220,7 +220,7 @@ export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===
  const grid=new Float64Array(count*3),moved=points.slice(),move=displacement(grid),tmp=[];
  const residual=(a,b,t,u,v,w,d,weight)=>{
   const value=j=>points[a+j]+(points[b+j]-points[a+j])*t;
-  if(garments&&value(1)>1285)return;
+  if(garments&&value(1)>maxHeight)return;
   if(volume===crown&&(value(1)<1504||value(1)<1643&&value(2)>22&&Math.abs(value(0))<86))return;
   system.observe(value(0),value(1),value(2),u,v,w,d,weight/Math.hypot(1,d/(garments?9:volume===fine?4:pass<3?18:5)));
  };

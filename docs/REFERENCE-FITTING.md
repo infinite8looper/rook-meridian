@@ -278,3 +278,27 @@ Use the capture command above with `--hand-fit` in an empty folder. The control 
 4. Rebuild from source. Verify each portrait PNG byte for byte against the control, compare all eight standing outlines and inspect both sides of the hands. The eight gains range from 0.039 to 0.232 percentage points. All six portraits are identical. Pooled intersection over union is 95.24% with 34,668 missing and 62,848 extra pixels. Exact subject matches fell from 1,461 to 1,448 of 1,952,659 shared pixels despite mean absolute RGB error dropping from 19.01 to 18.88. Whole-frame exact matches fell from 15,591 to 15,586 of 4,717,920. No angle reaches 99.5%.
 
 Look for the remaining compressed fingers in the rear views, open gaps along the trouser seams, abrupt sleeve and shoulder joins, soft cloth, and differences in the height of the hands between rear and front artwork. Approval is still open.
+
+## Rook · Ankle and boot geometry
+
+[Rear outline](http://127.0.0.1:8960/inspect.html?mode=outline#rear-2) · [Side view](http://127.0.0.1:8960/inspect.html#body-5) · [Pin a full-length still](http://127.0.0.1:8960/#rook/body-1/sheet) · [Per-angle measurements](art-reference/hearth/rook-01/hem-fit.json)
+
+The captured study ID is 1649a0aaa86148c0. Keep the control, the candidate and any new check views separate. Render one stationary actor through all 14 cameras. Run these commands from the repository root with Node 22 and FFmpeg.
+
+```sh
+art=docs/art-reference/hearth/rook-01
+run=$(mktemp -d)
+mkdir "$run/frames"
+node scripts/play/hearth-neutral-study.mjs "$run/frames" "$art" --hem-fit
+node scripts/play/measure-neutral.mjs "$art" "$run/frames" "$art/hand-fit.json" "$run/measured.json"
+cmp "$run/measured.json" "$art/hem-fit.json"
+node scripts/play/review-reference.mjs "$run/frames" "$run/review" "$art"
+```
+
+The measurement command checks the camera set, original hashes, view order, native dimensions and coverage records. It prints the silhouette percentage, change in percentage points, exact RGBA count and status for each view. A report can run successfully while every view is below target. Exact equality of the JSON files verifies reproduction of this particular fit. The review threshold still applies to each view separately.
+
+1. Inspect one-pixel slits on the uncomposited alpha plane. Count edges used by one triangle on the underlying trouser mesh. The calf panels join correctly. The software renderer discarded visible folds using a smoothed corner normal. Render this fabric on both sides and verify the gaps in rear-2 disappear without painting over the render.
+2. Fit the two folded hems to the existing ankle contours. A circular replacement widened the rear outline and was discarded. Taper the boot shaft into the cuff. Sample each eyelet and crossing on the actual instep triangles, then follow the welt and heel with separate cords. Check close-up renders from the front, side, rear oblique and opposite oblique. The boot surface and the new details share the subsequent 14 mm and 9 mm fitting fields below the knee.
+3. Compare against `--hand-fit`. The large rear views gained 0.169 and 0.126 percentage points. Body-5 and body-6 lost 0.015 and 0.024. The four other standing views gained 0.007 to 0.027. The six portrait PNGs stayed identical. All eight standing views remain above the earlier `--lapel-fit` control. Sampled hand clearance is unchanged.
+
+Pooled silhouette overlap is 95.29%. The aggregate has 34,654 missing and 61,822 extra foreground pixels. Exact native matches total 15,638 / 4,717,920 across the whole frames and 1,482 / 1,952,673 on the shared subject. Mean absolute subject RGB error fell from 18.88 to 18.62. Every individual angle remains below 99.5%. Inspect the upper arms, shoulder seams and collar next. The shading across the trouser legs and boot leather is still too soft, and the far boot remains conspicuous in profile.
