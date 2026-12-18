@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook jaw and chin profiles
+
+**Latest neutral Rook** · [Front and pins](http://127.0.0.1:8968/#rook/face-1/sheet) · [Right profile](http://127.0.0.1:8968/#rook/face-3/sheet) · [Left profile](http://127.0.0.1:8968/#rook/face-5/sheet) · [Outline](http://127.0.0.1:8968/inspect.html?mode=outline#face-2). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-a64f00889c" 8968`. Recheck /notes on 8968 (b2930f7b0a61fabd) and 8967. Neither had new pins at generation. The cheek, two arm and shoe notes stay attached to the four exact images on 8961.
+
+**Development 65f765d6** · Rebuild --jaw-fit against fringe-fit.json as documented at the end of REFERENCE-FITTING.md. Slimmer lower cheeks, adjusted chin, jaw and throat, separate left and right colour sources. Pair the 645 subdivided lip edges after matching the original vertices. Sampled regions agree within 0.001 mm. All 11,674 skin triangles retain orientation. Clean source rebuild reproduced 14 captures and the measurement report. The final extra brow, nose and lip checks reproduced all six portraits. Shape, outline, served hashes and stale requests verified on 8968. Build and 107 focused tests passed. Pooled overlap 96.0068%. Exact RGBA 16,060 of 4,717,920. The front and face-2 outlines slipped. Still 0/14 at 99.5%. Keep this review off main pending visual sign-off.
+
+**Next** · Compare the neutral ear and hair junction against the approved studio sheet using the same locked cameras. A trial moving the lower ear outward about 5 mm and down 3 mm made the front lobes pointed and the upper rim still hides behind locks. Excluded. Check the transition into the skull where the symmetry weights taper behind the ears, and the rectangular hair ends, temple stripe, shoulder, cuff, shoe and side-panel issues in previous notes. Measure all 14 views, then verify held-out angles. Keep poses, live cast, other residents and scene rollouts gated on user review of neutral Rook.
+
 ## December 18 · Rook fringe and temple texture
 
 **Latest neutral Rook** · [Front and pins](http://127.0.0.1:8967/#rook/face-1/sheet) · [Left profile](http://127.0.0.1:8967/#rook/face-5/sheet) · [Rear](http://127.0.0.1:8967/#rook/face-4/sheet) · [Shape errors](http://127.0.0.1:8967/inspect.html?mode=outline#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-108615b9a9" 8967`. Recheck /notes on 8967 for study 3eeafff2ef426fd5 and 8966 for the preceding review. Both empty at generation. Never transfer the pins between studies.
