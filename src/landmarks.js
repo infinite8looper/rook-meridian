@@ -7467,10 +7467,7 @@
       [383,241,366,269,361,301,371,328,403,351],
       [420,274,400,287,389,316,397,341,413,358],
       [385,241,359,281,370,319,388,335,410,346],
-      [407,256,387,281,378,307,392,337,417,348],
-      [560,169,580,149,607,158,618,192,612,226],
-      [568,171,589,166,602,181,608,218,623,242],
-      [572,159,584,146,607,146,625,169,626,201]
+      [407,256,387,281,378,307,392,337,417,348]
     ]:[
       [1322,180,1288,166,1246,184,1218,216,1174,239,1135,238,1101,260],
       [1316,195,1286,184,1252,196,1213,228,1163,235,1131,258,1111,290],
@@ -7571,6 +7568,14 @@
             q[1]+=.009*tip*Math.sin(bend);
             q[2]+=.006*tip*Math.cos(bend+1.2);
           }
+          // At the short temple, route the fringe around the outer
+          // corner of the eye even when the head turns towards us.
+          if(!rook&&q[0]>0&&q[2]>.08){
+            const near=smoothStep(clamp((.19-q[1])/.026,0,1));
+            const sweep=near*smoothStep(clamp(q[0]/.033,0,1));
+            q[0]+=sweep*Math.max(0,.069-q[0]);
+            q[2]-=sweep*.006;
+          }
           // Scatter the fine ends beyond the mass, but tangle the
           // broad locks back into the temple before the wispy tips.
           const taper=rook?1:smoothStep(clamp((1-t)/.43,0,1));
@@ -7584,6 +7589,74 @@
   // Grow the loose upper layers from a side part. One broad wave carries
   // several smaller fibres. Each fibre uses the same guide at the root
   // and follows its own curl towards the ear or temple.
+  // Control points in millimetres in the fitted skull frame. The first
+  // station sits under an existing wave. Outer turns are free of the
+  // scalp, including the curls against the windows and the fine ends
+  // which roll back over the part. No camera or projection at runtime.
+  function boothRimLocks(m,rook){
+    const guides=rook?[
+      [[17,257,77],[14,268,100],[-5,270,107],[-31,252,114],[-54,227,112],[-64,195,106],[-59,174,102]],
+      [[3,261,79],[-2,271,105],[-30,264,112],[-58,242,109],[-69,210,109],[-66,179,101]],
+      [[-11,270,71],[-4,283,98],[-21,272,111],[-43,239,118],[-52,203,118]],
+      [[-31,267,73],[6,294,71],[41,305,53],[22,307,6],[31,298,-13],[65,281,-8]],
+      [[-17,268,52],[11,299,41],[52,300,36],[49,300,-13],[71,285,-41],[71,272,-72]],
+      [[61,279,22],[83,282,-17],[84,260,-66],[84,248,-104],[99,211,-116],[100,178,-130]],
+      [[83,253,-34],[120,233,-54],[123,211,-81],[115,171,-102],[110,152,-136],[101,159,-142]],
+      [[99,219,-35],[128,205,-55],[114,173,-94],[110,153,-98],[109,135,-118],[119,141,-126]],
+      [[22,254,73],[65,262,90],[82,251,83],[87,212,95],[92,191,91],[94,184,86]]
+    ]:[
+      [[3,280,35],[15,285,84],[43,266,101],[82,230,89],[110,212,94],[130,203,105],[121,217,103]],
+      [[-10,265,73],[12,260,108],[59,229,109],[93,206,98],[115,199,104],[127,181,104],[135,176,113]],
+      [[-43,257,91],[-3,247,118],[43,209,110],[81,190,96],[96,173,111],[117,165,115],[134,170,119]],
+      [[13,253,104],[50,223,108],[92,198,95],[110,179,106],[108,163,92],[101,156,83]],
+      [[-28,262,52],[5,275,89],[54,259,100],[88,239,87],[105,226,92],[114,216,101],[125,221,115]],
+      [[-31,273,2],[-13,307,34],[29,314,38],[78,285,28],[100,267,42],[106,244,58],[104,235,96]],
+      [[-51,273,-16],[-25,308,0],[7,318,2],[47,316,2],[65,297,16],[58,275,42]],
+      [[-72,260,-6],[-69,295,0],[-38,310,-21],[-9,311,-13],[5,292,-21]],
+      [[-48,275,-33],[-74,284,-52],[-88,264,-65],[-97,222,-80],[-103,176,-84],[-84,128,-69]],
+      [[-53,239,68],[-39,236,115],[11,205,119],[62,182,105],[83,163,100],[94,156,89]],
+      [[58,252,16],[98,210,22],[120,180,29],[124,157,18],[119,153,-12],[104,163,-42]],
+      [[75,241,30],[99,203,22],[121,166,30],[128,150,10],[118,147,-20],[102,154,-47]]
+    ];
+    const random=grow(rook?1745:9285);
+    for(const [id,path] of guides.entries()){
+      const fringe=rook&&(id<=2||id===8),temple=!rook&&id>=10;
+      const narrow=rook?id===3||id===4||id===8:id===6||id===7;
+      const width=narrow?.003:temple?.008:.0048;
+      const steps=(path.length-1)*5;
+      const guide=Array.from({length:steps+1},(_,i)=>{
+        const j=Math.min(path.length-2,Math.floor(i/5)),u=i/5-j;
+        const p=path[j].map((b,k)=>{
+          const a=path[Math.max(j-1,0)][k],c=path[j+1][k],d=path[Math.min(j+2,path.length-1)][k];
+          return .001*(b+.5*u*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a))));
+        });
+        // Curl the floating tips back towards the temple.
+        const r=Math.hypot(p[0],p[2]);
+        const inset=rook?(fringe?.002*smoothStep(clamp((.25-p[1])/.06,0,1)):0):
+          (temple?0:.42*Math.max(0,r-.134));
+        p[0]*=1-inset/r;p[2]*=1-inset/r;
+        p[1]-=(rook?.005:.012)*smoothStep(clamp((p[1]-.277)/.028,0,1));
+        return p;
+      });
+      for(let h=0;h<9;h++){
+        const phase=random()*TAU,roll=random()*TAU,fine=h>1;
+        const radius=fine?.00032+random()*.00042:width;
+        const fan=fine?.003+.008*random():.005;
+        const end=.74+.26*random();
+        const rows=guide.map((p,i)=>{
+          const t=i/steps,s=Math.sin(t*Math.PI),wave=Math.sin(phase+t*8);
+          const reach=smoothStep(clamp(t/.39,0,1));
+          const tangent=unit(sub(guide[Math.min(i+1,steps)],guide[Math.max(0,i-1)]));
+          const out=unit(sub(p,[0,.165,0])),across=unit(cross(tangent,out));
+          const q=add(p,add(scale(across,reach*fan*(Math.cos(roll)+.41*wave)),scale(out,fan*s*Math.sin(roll)-.014*(1-reach)-(fine?0:.005))));
+          // Spread the loose ends, keeping the base tucked beneath the wave.
+          const w=radius*(.008+.992*s**.75)*(1-.92*smoothStep(clamp((t-end)/.16,0,1)));
+          return {p:q,out,w,d:.72*w,soft:.48};
+        });
+        deckHairLock(m,rows,3,[.65,.838+.102*random(),.30],fine?3:5);
+      }
+    }
+  }
   function boothHair(m,scalp,random,rook){
     const part=rook?-.25:-.33;
     while(m.uv.length<m.e.length*2)m.uv.push(-1,0);
@@ -7595,7 +7668,7 @@
       const a=TAU*u,fore=(1+Math.cos(a))*.5,side=Math.sin(a);
       const ear=Math.exp(-((Math.cos(a)/.30)**2));
       const line=(rook?1.474:1.491)+(.156-(rook?0:.017))*fore**2.8+
-        ear*(rook?.065:.055)-.016*side*fore+.003*Math.sin(a*9);
+        ear*(rook?.065:.046)-.016*side*fore+.003*Math.sin(a*9);
       const angle=a+side*.31*Math.sin(Math.PI*t);
       const y=line+(1.679-line)*Math.sin(t*Math.PI*.5);
       const mass=smoothStep(clamp(t*4.8,0,1))*(1-smoothStep(clamp((t-.79)*4.76,0,1)));
@@ -7633,6 +7706,24 @@
     }
     const bedMesh={p:m.p.slice(0,(m.headFaces||hearthHeadFaces).length*3).concat(m.p.slice(first))};
     boothFringe(m,bedMesh,rook,grow(rook?749:251));
+    // Comb short overlapping waves into the back of the crop. The
+    // same surface supplies both roots and tips so a turned head
+    // doesn't expose the smooth cap between the side locks and nape.
+    const comb=grow(rook?763:633);
+    for(const side of [-1,1])for(let i=0;i<22;i++){
+      const start=(rook?.074:.155)+(rook?.38:.32)*(i+comb())/22,phase=TAU*comb();
+      const top=(rook?.77:.68)+.18*comb(),width=.006+.004*comb();
+      const strands=Array.from({length:16},(_,j)=>{
+        const t=j/15,wave=Math.sin(Math.PI*t);
+        const u=side*(start+(.059+.022*Math.cos(phase))*t+.019*wave*Math.sin(phase+8*t));
+        const p=foundation(u,top*(1-t)+(rook?.22:.038)*t);
+        const out=unit(sub(p,[0,.165,0]));
+        const lift=-.003+(rook?.013:.008)*wave+.0017*wave*Math.sin(phase+11*t);
+        const w=width*(.006+.994*wave**.72);
+        return {p:add(p,scale(out,lift)),out,w,d:w*.49,soft:.56};
+      });
+      deckHairLock(m,strands,3,[.65,.838+.102*comb(),.30],5);
+    }
     if(rook)boothTempleWaves(m,grow(8861));
     else{
       // Tuck the ends behind the ears. Overlap soft locks from the
@@ -8025,6 +8116,24 @@
     }
     if(booth){
       boothHair(m,scalp,random,pilot);
+      boothRimLocks(m,pilot);
+      if(pilot){
+        // Lay down the short side of the part above the left temple.
+        // Move the undercoat and outer waves together. Transform both
+        // the comb direction and the surface normal with the new slope.
+        for(let j=3*hairStart;j<m.p.length;j+=3){
+          const x=m.p[j],y=m.p[j+1];
+          if(x>=0||y<=.204)continue;
+          const t=Math.min(1,-x/.092),slope=.30*smoothStep(t);
+          const dx=.30*6*t*(1-t)*(y-.204)/.092,dy=1-slope;
+          m.p[j+1]-=slope*(y-.204);
+          const ny=m.n[j+1]/dy;
+          const n=unit([m.n[j]-dx*ny,ny,m.n[j+2]]);
+          const a=2*m.c[j]-1,b=2*m.c[j+1]-1;
+          const tangent=unit([a,dx*a+dy*b,2*m.c[j+2]-1]);
+          for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]=.5+.5*tangent[k]}
+        }
+      }
       m.e.fill(-10,hairStart);
     }
     if(fieldworker){

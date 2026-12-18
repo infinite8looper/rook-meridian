@@ -374,20 +374,41 @@ class SpaceRenderer{
     px=center+(px-center)*.975;
     // Gently contract the crest toward the part so the window
     // beyond the curl cannot stick to a turning head.
-    px.y+=.18*max(0.,(rook?166.:187.)-px.y);
+    float arc=max(0.,232.-px.y);
+    if(rook){
+     float left=353.+.0064*arc*arc;
+     px.x+=1.36*max(0.,left-px.x);
+     float crest=122.+.0035*(px.x-484.)*(px.x-484.)-18.*smoothstep(575.,603.,px.x);
+     px.y+=1.20*max(0.,crest-px.y);
+    }else{
+     px.y+=.18*max(0.,187.-px.y);
+     float slope=max(0.,265.-px.y);
+     float tip=max(0.,172.-px.y);
+     float left=1127.+.0069*slope*slope+.019*tip*tip;
+     float right=1383.-.0069*arc*arc;
+     px.x+=1.32*max(0.,left-px.x)-1.42*max(0.,px.x-right);
+     px.y+=1.29*max(0.,143.+.0019*(px.x-1270.)*(px.x-1270.)-px.y);
+    }
     weight=(1.-smoothstep(.81,1.18,length(uv)))*
       smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
     // Do not pull a single projected texel down a foreshortened lock.
     if(rook&&aUV.x>.82&&aUV.y>.914){
      float axial=abs(dot(2.*aC-1.,vec3(.80,.32,.51)));
      float crest=smoothstep(545.,595.,px.x)*smoothstep(0.,38.,237.-px.y);
-     float inside=smoothstep(143.,160.,px.y-.35*max(0.,px.x-565.))*(1.-smoothstep(619.,628.,px.x));
-     weight=mix(weight,1.,.82*crest*inside*smoothstep(-.04,.002,dot(aP,vec3(.8,0.,.6))));
+     float inside=smoothstep(137.,149.,px.y-.23*max(0.,px.x-565.))*(1.-smoothstep(619.,628.,px.x));
+     weight=mix(weight,1.,.94*crest*inside*smoothstep(-.04,.002,dot(aP,vec3(.8,0.,.6))));
      weight*=1.-crest*(1.-inside);
-     weight*=1.-.78*smoothstep(.85,.996,axial);
+     weight*=1.-(.45-.30*crest)*smoothstep(.87,.996,axial);
      weight*=1.-smoothstep(187.,214.,px.y)*smoothstep(519.,532.,px.x)*(1.-smoothstep(592.,610.,px.x));
+    }else if(!rook){
+     float rim=(1.-smoothstep(1142.,1182.,px.x))*smoothstep(0.,.051,dot(aP,vec3(-.6,0.,.8)));
+     weight=mix(weight,1.,.84*rim);
     }
-    portraitUV=vec3(px/vec2(1672.,941.),weight);
+    // The painted light only describes the conversation angle. As a
+    // head turns, fall back to the fibres and their moving highlights.
+    vec3 axis=rook?vec3(.795,.318,.516):vec3(-.613,.384,.693);
+    float matchView=dot(normalize(-relativePos*orient),axis);
+    portraitUV=vec3(px/vec2(1672.,941.),weight*smoothstep(.64,.985,matchView));
    }
    if(aE<=-16.&&hullFinish.x>0.){
     float tag=-16.-aE,roll=mod(floor(tag*.5)*hullFinish.x+hullFinish.y,127.);
@@ -907,7 +928,8 @@ class SpaceRenderer{
        // that opening, retaining the gaze offset through a head turn.
        vec2 center=vec2(sign(loc.x)*(pilot?.042:.040),eyeY);
        float drop=pilot?0.:max(0.,-pupilShift.y);
-       vec2 pupil=(loc.xy-center-pupilShift*vec2(pilot?.012:.010,.008)+vec2(0.,.0075*drop))/.0078;
+       float travel=(pilot?.014:.016)*sin(pupilShift.x)*cos(pupilShift.y);
+       vec2 pupil=(loc.xy-center-vec2(travel,.008*pupilShift.y-.0075*drop))/.0078;
        float r=length(pupil);
        float lid=smoothstep(-.002,.004,.004-orbit-.012*drop);
        float a=atan(pupil.y,pupil.x+.00001);
@@ -917,11 +939,11 @@ class SpaceRenderer{
        eyeColor*=(.10+.90*smoothstep(.32,.44,r))*(1.-.76*smoothstep(.69,.98,r));
        float side=smoothstep(.004,.018,abs(loc.x-center.x));
        vec3 white=vec3(.40,.310,.282)*(1.-.74*side)*(.58+.42*smoothstep(0.,.004,.003-orbit));
-       vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
+       vec3 globe=mix(eyeColor,white,smoothstep(.84,1.13,r));
        // Small lamp reflection and a broader streak of cold window
        // light on the cornea. Fade both as the upper lid comes down.
        vec2 reflection=pupil-vec2(pilot?.27:-.27,.20);
-       float glint=1.-smoothstep(.036,.127,length(reflection));
+       float glint=.60*(1.-smoothstep(0.,.18,length(reflection)));
        float pane=1.-smoothstep(.05,.19,length((pupil+vec2(.05,.18))*vec2(.26,1.)));
        float waterline=smoothstep(-.007,-.002,orbit);
        float hood=1.-.27*smoothstep(0.,.29,drop);

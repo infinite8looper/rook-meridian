@@ -276,6 +276,43 @@ test('Rook’s booth hair follows the fibre swatch and his skin landmarks stay o
  assert.ok(result.rim>0&&result.nostrils.every(n=>n>0));
 });
 
+test('booth hair reaches the painted waves without hanging in the eye openings',()=>{
+ const {run}=game({startFree:false});
+ // Sample the outer turns and crest in the 1672 × 941 reference.
+ const report=run(`(()=>{
+ renderer.canvas={width:1672,height:941};
+ const {camera,cast}=hearthBarParty('booth',4,'','',0,4),f=470.5/Math.tan(camera.fov/2);
+ const result=[];
+ for(const actor of cast.filter(a=>a.boothPortrait)){
+   const role=actor.role,rook=role==='rook',m=Landmarks.boothHead(role);
+   const head=arrivalActor(actor,4,{measureHead:true});
+   const bounds=rook?[[519,230],[625,202],[330,264],[599,173]]:[[1126,244],[1130,272],[1240,140]];
+   const gaps=bounds.map(()=>Infinity);
+   let intrusions=0,crest=Infinity;
+   for(let i=0;i<m.e.length;i++){
+     if(m.e[i]!==-10)continue;
+     const x=m.p[3*i],y=m.p[3*i+1],z=m.p[3*i+2];
+     if(Math.abs(y-boothEyeHeight[role])<.005&&Math.abs(Math.abs(x)-.04)<.013&&z>.103)intrusions++;
+     const p=V.sub(mountToWorld([x,y,z],head.origin,head.basis,head.scale),camera.eye);
+     const d=f/V.dot(p,camera.basis[2]),u=836+d*V.dot(p,camera.basis[0]),v=470.5-d*V.dot(p,camera.basis[1]);
+     if(rook&&u>=570&&u<580)crest=Math.min(crest,v);
+     for(let k=0;k<bounds.length;k++){
+       const dx=u-bounds[k][0],dy=v-bounds[k][1];
+       gaps[k]=Math.min(gaps[k],dx*dx+dy*dy);
+     }
+   }
+   result.push({role,gaps:gaps.map(Math.sqrt),intrusions,crest});
+ }
+ return result;
+})()`);
+ assert.equal(report.length,2);
+ for(const {role,gaps,intrusions,crest} of report){
+   if(role==='rook')assert.ok(crest>125&&crest<145,'slope over Rook’s temple '+crest);
+   assert.equal(intrusions,0,role+' fringe across an eye');
+   assert.ok(gaps.every(d=>d<3),role+' hair gaps in pixels '+gaps);
+ }
+});
+
 test('Rook’s lip corners rise together in the head frame and stay stitched during speech',()=>{
  const {run}=game({startFree:false});
  const report=run(`(()=>{

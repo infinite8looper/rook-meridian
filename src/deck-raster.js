@@ -203,11 +203,14 @@ function boothEyePixel(pixels,at,role,x,y,eyes){
  const pilot=role===1;
  const orbit=y-(pilot?boothEyeHeight.rook:boothEyeHeight.kade);
  const dx=x-Math.sign(x)*(pilot?.042:.040);
- const u=(dx-(pilot?.012:.010)*(eyes?.[0]||0))/.0078;
+ // Rotate the centre of the limbus about the globe. Both eyes follow
+ // the measured gaze, including Kade looking down towards the band.
  const pitch=eyes?.[1]||0,drop=pilot?0:Math.max(0,-pitch);
+ const travel=(pilot?.014:.016)*Math.sin(eyes?.[0]||0)*Math.cos(pitch);
+ const u=(dx-travel)/.0078;
  const v=(orbit-.008*pitch+.0075*drop)/.0078;
  const ease=t=>smoothStep(clamp(t,0,1)),r=Math.hypot(u,v);
- const lid=ease((.006-orbit-.012*drop)/.006),white=ease((r-.95)/.13);
+ const lid=ease((.006-orbit-.012*drop)/.006),white=ease((r-.84)/.29);
  // Pool the light below the pupil and shade both corners under the
  // eyelids. Fibres follow the iris, the socket shadow stays on the head.
  const side=ease((Math.abs(dx)-.004)/.014);
@@ -217,7 +220,7 @@ function boothEyePixel(pixels,at,role,x,y,eyes){
  const hood=1-.27*ease(drop/.29);
  const light=(.23+.77*lid)*(.61+.39*ease((orbit+.007)/.005))*(pilot?.81:.73)*hood;
  const sclera=white*(1-.74*side)*(.58+.42*ease((.003-orbit)/.004));
- const glint=lid*hood*hood*(1-ease((Math.hypot(u-(pilot?.27:-.27),v-.20)-.036)/.091));
+ const glint=.60*lid*hood*hood*(1-ease(Math.hypot(u-(pilot?.27:-.27),v-.20)/.18));
  const pane=lid*(1-ease((Math.hypot((u+.05)*.26,v+.18)-.05)/.14));
  pixels[at]=light*((pilot?68:77)*iris+102*sclera)+167*glint+9*pane;
  pixels[at+1]=light*((pilot?75:43)*iris+79*sclera)+151*glint+15*pane;
@@ -267,19 +270,35 @@ function canvasBoothPortrait(mesh,skinOnly=false){
      const edge=Math.hypot((u-cx)/(rook?151:141),(v-cy)/(rook?107:91));
      const facing=rook?.80*x+.60*z:-.60*x+.80*z;
      u+=.025*(cx-u);v+=.025*(cy-v);
-     v+=.18*Math.max(0,(rook?166:187)-v);
+     // Reflect the outer fibres just inside the painted silhouette.
+     // Clamping to a single texel would stretch highlights down a lock.
+     if(rook){
+       const left=353+.0064*Math.max(0,232-v)**2;
+       u+=1.36*Math.max(0,left-u);
+       const crest=122+.0035*(u-484)**2-18*ease((u-575)/28);
+       v+=1.20*Math.max(0,crest-v);
+     }else{
+       v+=.18*Math.max(0,187-v);
+       const left=1127+.0069*Math.max(0,265-v)**2+.019*Math.max(0,172-v)**2;
+       const right=1383-.0069*Math.max(0,232-v)**2;
+       u+=1.32*Math.max(0,left-u)-1.42*Math.max(0,u-right);
+       v+=1.29*Math.max(0,143+.0019*(u-1270)**2-v);
+     }
      weight=(1-ease((edge-.81)/.37))*ease((facing+.040)/.065);
      if(rook&&uv[2*j]>.82&&uv[2*j+1]>.914){
        const c=mesh.c;
        const axial=Math.abs(.8*(2*c[i]-1)+.32*(2*c[i+1]-1)+.51*(2*c[i+2]-1));
        const crest=ease((u-545)/50)*ease((237-v)/38);
        // The crest meets the blue window just above the far curl.
-       const inside=ease((v-143-.35*Math.max(0,u-565))/17)*(1-ease((u-619)/9));
-       weight+=(1-weight)*.82*crest*inside*ease((facing+.040)/.042);
+       const inside=ease((v-137-.23*Math.max(0,u-565))/12)*(1-ease((u-619)/9));
+       weight+=(1-weight)*.94*crest*inside*ease((facing+.040)/.042);
        weight*=1-crest*(1-inside);
-       weight*=1-.78*ease((axial-.85)/.146);
+       weight*=1-(.45-.30*crest)*ease((axial-.87)/.126);
        // Keep the painted forehead off the loose ends of the fringe.
        weight*=1-ease((v-187)/27)*ease((u-519)/13)*(1-ease((u-592)/18));
+     }else if(!rook){
+       const rim=(1-ease((u-1142)/40))*ease(facing/.051);
+       weight+=(1-weight)*.84*rim;
      }
    }else{
      // Keep the iris, eyelids, teeth and the inside of the mouth on
@@ -521,6 +540,15 @@ class DeckRaster {
   // three extra interpolants only on these meshes, including at clips.
   const panels=(mesh.panelUV||mesh.boothPortrait)&&camera.boothLight>0?this.texture(Art.image('art/hearth-bar.webp')):null;
   const fit=panels&&(mesh.panelUV||canvasBoothPortrait(mesh));
+  // Fade the painted highlights as the head turns away from the
+  // registered portrait, retaining the local swatch and lamp response.
+  let hairLight=.91;
+  if(panels&&mesh.boothPortrait){
+    const axis=mesh.boothPortrait===1?[.795,.318,.516]:[-.613,.384,.693];
+    const view=basis.map(b=>-V.dot(b,relative));
+    const alignment=V.dot(view,axis)/(Math.hypot(...view)||1);
+    hairLight*=smoothStep(clamp((alignment-.64)/.345,0,1));
+  }
   const frustum=panels?(this.panelVertices??=Array.from({length:3},()=>new Float64Array(12))):this.vertices;
   const invScale=scale.map(v=>1/v),near=.15;
   const material=uv?this.texture(Art.image(surfaceAtlas||obj.texture)):null;
@@ -595,7 +623,7 @@ class DeckRaster {
     if(iris){q[3]=x;q[4]=y}
     if(panels){
      q[9]=fit[j];q[10]=fit[j+1];
-     q[11]=camera.boothLight*(e[k]===-14?1:fit[j+2]*(e[k]===-10?.91:.82));
+     q[11]=camera.boothLight*(e[k]===-14?1:fit[j+2]*(e[k]===-10?hairLight:.82));
     }
     if(pod){
      q[3]=1.77*(side?z:x)+(obj.finish?.[0]||0)/127;
@@ -700,7 +728,7 @@ class DeckRaster {
        // A little table spill reaches the shaded side of both faces.
        // Keep the nape and fringe from sparkling at grazing angles.
        if(e[k]===-10){
-         if(!combed)q[6]*=.91;
+         q[6]*=combed?.96:.91;
          q[8]=Math.min(q[8],.29);
        }
        else if(e[k]===-7.5){q[5]=.86;q[8]=0}
