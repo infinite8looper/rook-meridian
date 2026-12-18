@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 17 · Hearth reach and Glass Heron
+
+**Hearth review** [Ask Kade](http://127.0.0.1:8942/carrier-875/review-hearth.html?start=askkade). Select the highlighted temporary pilot, then Replay at ¼ speed or drag Pose. Match booth detail opens the mug view. 495bfc6d spreads Rook’s reach over 1.33 seconds. The first attempt clipped his sleeve into the table. Leading with the elbow fixed that. 93 scene and 13 review tests passed. Firefox verified replay, scrub at 2.02 and 2.80 s, return to live and the 1672 × 941 comparison. The four-second image stayed at 25.6 / 30.2 / 30.8 mean RGB error. Still open for Jeremy’s visual sign-off. The wrist looks too thin, the fingers too evenly spaced, and the knuckles and hand materials need detail. Check both hands for contact while crossing the chest. Keep this study confined to Hearth.
+
+**Continue campaign** from `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-slip1038938.json`. 73 saves byte checked. Return to the Brass Spire cargo hold to inspect Sumi’s slip. Check both custody choices and the chapter 8 work target. Hull 58%, projector offline, 0 batteries, 3 bots, 121,547 cr. Repair before launch. The unmodified Waylark carried 3 Violet Lances with no system upgrades. At Slate bought 10 batteries and 16 missiles, read the back of Onda’s pass and promised a roll call. Used the marked diversion, waited for the wing at the freight hole, read the clock and swept the radiator. Rescued both Masu and Iri, covered boarding, broke formation to fight four pursuers and escorted Glass Heron through the border watch. Restores at the relay, jump, watch and pursuit worked. Flight controls in the game VM with graphics and audio stubbed.
+
 ## December 17 · The docket at Slate Landing
 
 **Continue** from `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-ring1033938.json`. 51 campaign saves byte checked. Rank 14, 125,520 cr net worth, 100 hull, no batteries or missiles. Kade has just called and marked a relay. Follow Orders to Slate Landing, resupply, then try the stairs below arrivals. Check the Onda conversation, yard raid and eventual reply about Kez. Jeremy’s Hearth review is still required before wider human scene changes.
