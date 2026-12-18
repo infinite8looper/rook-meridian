@@ -131,3 +131,37 @@ test('the report leads to the watch mess and the Folio',()=>{
  run("doAction('dock:lair')");
  assert.match(run("brief()"),/Stay with Ward/);
 });
+
+test('straying at the exit gives a flyable course to Kade and restores the battle inside three kilometres',()=>{
+ const run=visit(2);
+ run(`const k=()=>expeditionShip('kade'),tick=()=>updateBadlandsWatch(now(),.05);
+  now().vigilAmbush.heard.push('ambush');
+  focusId=expeditionShip('watch3').id;flight.pos=V.add(k().pos,[0,0,3800]);tick()`);
+ assert.ok(run("obj()===k()&&target()===expeditionShip('watch3')"));
+ assert.match(run("brief()"),/Kade.*3800 m.*N → F4/);
+ run("tapHelm();const stale=helmButton().dataset.action;tapHelm();resume()");
+ assert.ok(run("obj()===k()&&getE(flight.auto)===k()&&helmButton().hidden"));
+ assert.match(run('brief()'),/Closing in formation/);
+ run("flight.pos=V.add(k().pos,[0,0,2900]);tick();manualFlight();doAction(stale)");
+ assert.ok(run("obj().expeditionFoe&&!flight.auto"));
+ assert.match(run("helmButton().textContent"),/Track Border picket/);
+ run("const pick=expeditionShip('watch4');focusId=pick.id;flight.pos=V.add(pick.pos,[0,0,80]);tick()");
+ assert.ok(run("target()===pick&&obj()===pick"));
+ assert.match(run('brief()'),/In range · Aim and fire/);
+ run("hurt(expeditionShip('watch1'),1e6,1e6,'laser',true);resume()");
+ assert.ok(run("target()===expeditionShip('watch4')&&obj()===target()"));
+});
+
+test('the second Frostline relief flight replaces the spent wave without stealing a manual lock',()=>{
+ const run=visit(5);
+ run(`const s=now(),r=s.vigilArray;
+  Object.assign(r,{gateWatch:true,clock:130,deployed:8,watchArrived:10,convoyAt:80,contactAt:95,breakAt:100,hackAt:120,heard:['codes']});
+  rescuePhase('codes');for(let i=0;i<4;i++)hurt(expeditionShip('gatewing'+i),1e6,1e6,'laser',true);
+  focusId=expeditionShip('ward').id;updateFrostlineWatch(s,.05)`);
+ assert.ok(run("r.secondRelief&&target()===expeditionShip('ward')&&obj()===expeditionShip('gatewing4')"));
+ assert.match(run('brief()'),/N to select.*gate codes/);
+ run('resume();tapHelm()');
+ assert.match(run('helmButton().textContent'),/Track Frostline relief 5/);
+ run('tapHelm()');
+ assert.ok(run("getE(flight.auto)===expeditionShip('gatewing4')"));
+});

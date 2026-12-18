@@ -83,7 +83,11 @@ function updateFrostlineWatch(s,dt){
  }
  if(r.hackAt!=null){
   if(!r.secondRelief&&[0,1,2,3].every(i=>s.lost.includes('gatewing'+i))){
-   r.secondRelief=true;buildFrostlineWatch(s);save();
+   r.secondRelief=true;buildFrostlineWatch(s);
+   // The last casualty in the first wave handed the objective to Kade.
+   // Point N at the reinforcements without breaking the pilot's own lock.
+   if(s.phase==='codes'&&r.unlockedAt==null)selectExpedition(true);
+   save();
   }
   if(r.clock-r.hackAt>=frostlineHackSeconds){r.unlockedAt??=r.clock;queueFlightOrders(r,'accepted')}
  }

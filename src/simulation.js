@@ -1408,7 +1408,7 @@ function nearestCombatTarget(contacts=sensedHostiles()){
  // the escort can actually draw the fighters off Downriver.
  const s=p.mission?.expeditionState;
  if(marked?.prisonBlockship&&s?.prisonEscape&&(s.phase==='blockade'||s.phase==='evacuate')){
-  const pursuit=contacts.filter(e=>e.prisonPursuit&&dist(e.pos,flight.pos)<2600);
+  const pursuit=contacts.filter(nearbyPrisonFighter);
   if(pursuit.length){
    const tender=expeditionShip('tender');
    return (tender&&nearest(pursuit.filter(e=>prisonPursuitTarget(e)===tender)))||nearest(pursuit);
