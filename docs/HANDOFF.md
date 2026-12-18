@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Neutral Rook jacket and foreground measurements
+
+**Review neutral Rook first** · [Pin the new model](http://127.0.0.1:8958/#rook/body-1/sheet) · [Compare against the approved portrait](http://127.0.0.1:8958/inspect.html#face-1) · [Worst shape](http://127.0.0.1:8958/inspect.html?mode=outline#rear-2) · [Process and numbers](REFERENCE-FITTING.md). Study 9e36d85e0ee64cda, private Reviews/rook-870718b69b. No pins at verification. Earlier feedback applies only to the exact renders seen. No model approval. Neutral shape takes precedence over posing, other residents or production rollout.
+
+**Development cfb1e00e** · --lapel-fit against --garment-fit. Same silhouette mask hashes in all 14 views. New collar, jacket, underarm, sleeve and cuff mapping. Lower foreground error on 13 views, slightly worse face-2. Pooled overlap 95.16%, range 93.57–97.18%. Exact foreground 1,461 / 1,952,017. Exact full image 15,591 / 4,717,920. See the measured paper limit in REFERENCE-FITTING.md. No angle meets 99.5%. Verified build and 83 checks, inspected native PNGs and checked counts, hashes and stale render rejection on both overlays with a DOM harness. The new captures remain local. Reopen with node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-870718b69b" 8958.
+
+**Next** · Improve 3D shape beyond the outside mask. Start with the rear-2 upper arm, hand and thigh overlaps and the actual internal edges of collar leaves, chest pocket flaps, yoke and shirt. Plot landmark errors across angles. Raising the shirt as one layer crossed the throat and worsened both profiles. Rebuild each leaf and the inner facing separately. Fix faceted shoulder joins, sleeve and trouser texture distortion and stiff hair ends. Compare against the locked images above. Keep independent views separate until the single rest mesh is frozen. The earlier notes preserve the larger game backlog.
+
 ## December 18 · Neutral standing contours
 
 **Latest neutral Rook** · [Pin a reviewed PNG](http://127.0.0.1:8957/#rook/body-1/sheet) · [Shape overlay](http://127.0.0.1:8957/inspect.html?mode=outline#rear-2) · [Process](REFERENCE-FITTING.md). Study 100ea80767257648, private Reviews/rook-af60ce8b42. Zero pins when checked. No approval of the neutral model. Retain pins only on their exact original PNGs. Keep neutral shape first and require 99.5% for each view, plus user review, before posing or transferring to other characters or scenes.
