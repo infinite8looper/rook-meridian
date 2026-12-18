@@ -133,11 +133,14 @@ function strikeContact(e,against){
   return first;
  }
  let first=against(e.foundryBattery?Landmarks.foundryBattery():Landmarks.yardBattery(),e.pos,basis,e.scale);
+ const mounts=e.perimeterWatch?npcWeaponMounts(e,true):null;
  for(let i=0;i<defenseGunCount(e);i++){
-  const gun=defenseBatteryPose(e,i);
-  for(const hit of [against(Landmarks.cruiserCradle(),gun.anchor,gun.b,gun.size),against(Landmarks.cruiserBarrels(),gun.breech,gun.aim,gun.size)]){
-   if(hit&&(!first||hit.distance<first.distance))first=hit;
-  }
+  const gun=defenseBatteryPose(e,i),mount=mounts?.[i];
+  const seat=against(Landmarks.cruiserCradle(),gun.anchor,gun.b,gun.size);
+  if(seat&&(!first||seat.distance<first.distance))first=seat;
+  if(mount&&e.fittingHealth?.[mount.key]===0)continue;
+  const hit=against(Landmarks.cruiserBarrels(),gun.breech,gun.aim,gun.size);
+  if(hit&&(!first||hit.distance<first.distance))first=mount?{...hit,mount}:hit;
  }
  return first;
 }

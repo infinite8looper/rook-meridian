@@ -205,6 +205,11 @@ function admitTerminalReserve(st,s){
  return lead;
 }
 
+// Terminal platforms draw power from a fixed emplacement. The salvageable
+// yard gun keeps its own range when removed from this installation.
+function perimeterRange(level){
+ return 1600+100*clamp(Math.floor((level-12)/3),0,3);
+}
 function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
  const at=s.sites[st.leg],prefix=['Kestrel','Pike','Jackdaw','Gannet'][hash(p.mission.def.bountySeed+st.leg)%4];
  const later=group!=='first',late=group==='late',first=late?st.wing+st.reserve:later?st.wing:0;
@@ -224,6 +229,8 @@ function spawnBountyWing(st,s,group=s.relief?'reserve':'first'){
    Object.assign(e,{perimeterWatch:true,foundryBattery:true,yardBattery:true,
     scale:15,r:30,yaw:seeded(p.mission.def.bountySeed+'/perimeter')()*Math.PI*2,vesselClass:'Perimeter platform',
     gunIndex:U.guns.findIndex(g=>g.registry==='Liberty platform turret')});
+   const gun=U.guns[e.gunIndex];
+   e.perimeterGun={...gun,refire:1/gun.rate,range:perimeterRange(level)};
    e.maxHealth=e.health=Math.round(e.health*clamp(1.25+level*.08,2,2.65));
    e.shield=Math.round(e.shield*3);
   }else if(i===0&&e.structure&&p.mission.def.patrolCall?.mail){
@@ -286,6 +293,7 @@ function updateBounty(dt){
  const call=p.mission.def.patrolCall;
  if(call?.mail)notify('Els Linn · Scan the platform (O) within '+displayDistance(cargoScannerRange)+' before it goes down',9000);
  else if(call)notify(call.ship+' · Scan (O) within '+displayDistance(cargoScannerRange)+' to warn the crew',9000);
+ else if(p.mission.def.terminalType==='installation')notify(bountyOrders().join(' · '),5000);
  else say(bountyRadio.painted,'Lane control',2);
  if(terminalAssistedBattle(st))updateTerminalFleet(st,s,0);
  else if(terminalTwoFlights(st))admitTerminalReserve(st,s);
@@ -330,6 +338,18 @@ function bountyOrders(){
  if(s.away)return ['Return to the interception sector.',Math.ceil(35-s.away)+' s until dispatch recalls the contract'];
  const remaining=world.filter(e=>e.bountyLeg===st.leg&&!e.dead).length;
  const {patrolCrew:crew,patrolCall:call}=p.mission.def;
+ if(!call&&p.mission.def.terminalType==='installation'){
+  const platform=world.find(e=>e.bountyLeg===st.leg&&e.structure&&!e.dead);
+  if(platform){
+   if(!platform.perimeterGun)return [st.text,'Strafe across the platform’s fire (A / D).'];
+   const guns=npcWeaponMounts(platform).length;
+   if(!guns)return [st.text,'Turrets disabled · target the hull.'];
+   const reach=displayDistance(platform.perimeterGun.range);
+   if(!platform.scanReport&&!fittingSignal(platform)&&!canScanShip(platform))
+    return [st.text,'Guns reach '+reach+' · Scan within '+displayDistance(cargoScannerRange)+' (O)'];
+   return [st.text,guns+' / 4 guns · range '+reach+' · Strafe (A / D)'];
+  }
+ }
  if(call?.mail){
   const office=patrolSortingOffice(st);
   if(!office)return ['Clear the marked flight · '+remaining+' remaining',s.warned?'Els has the forwarding list':'The forwarding list went down with the platform'];
@@ -480,6 +500,14 @@ function patrolHelmControl(){
   return;
  }
  const call=m.def.patrolCall;
+ if(!call&&m.def.terminalType==='installation'&&!s.away){
+  const platform=obj();
+  if(!platform?.structure||platform.dead||platform.bountyLeg!==st.leg||!sensorVisible(platform))return;
+  if(target()!==platform)return offer('select','Select platform',platform);
+  if(platform.perimeterGun&&!platform.scanReport&&canScanShip(platform))
+   return offer('battery','Scan turrets',platform);
+  return;
+ }
  if(!call||s.warned||s.away)return;
  if(call.mail){
   const office=patrolSortingOffice(st);
