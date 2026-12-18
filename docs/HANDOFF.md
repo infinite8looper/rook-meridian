@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook fringe and temple texture
+
+**Latest neutral Rook** · [Front and pins](http://127.0.0.1:8967/#rook/face-1/sheet) · [Left profile](http://127.0.0.1:8967/#rook/face-5/sheet) · [Rear](http://127.0.0.1:8967/#rook/face-4/sheet) · [Shape errors](http://127.0.0.1:8967/inspect.html?mode=outline#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-108615b9a9" 8967`. Recheck /notes on 8967 for study 3eeafff2ef426fd5 and 8966 for the preceding review. Both empty at generation. Never transfer the pins between studies.
+
+**Development f474b006** · Use --fringe-fit and rest-fit.json as the measurement control. The last section of REFERENCE-FITTING.md records the material bake, rejected curls, lattice checks and limitations. All 235,856 hair triangles retained orientation and the existing facial structure is fixed. Clean rebuild reproduced all 14 frames, coverage and report byte for byte. Shape and outline counts and served hashes checked on 8967. Build and 103 focused tests passed. Mean subject RGB error fell from 18.32 to 17.73. Exact matches rose to 16,039 / 4,717,920 overall. Eight outlines gained and six slipped. Pooled overlap decreased from 96.0033% to 96.0016%, still 0/14 at 99.5%. This is a visual study only.
+
+**Next** · Prioritize shape. Measure jaw and chin projection separately from hair against face-3 and face-5 with the locked cameras. Keep the jaw, lips, cheeks and temples paired. Check the remaining stripe at the ear in face-2, angular ends below the ears, flat rear crown and the shoulder, cuff, boot and side-panel defects listed in the previous entry. Test any further silhouette changes against the previous study on all views, including the portrait regressions. Verify independent angles before approval. Keep poses, live cast and scene conversions out until the neutral review has visual sign-off.
+
 ## December 18 · Rook shoulder seams
 
 **Latest neutral Rook** · [Front and pins](http://127.0.0.1:8966/#rook/face-1/sheet) · [Quarter turn](http://127.0.0.1:8966/#rook/face-6/sheet) · [Standing](http://127.0.0.1:8966/#rook/body-1/sheet) · [Shape errors](http://127.0.0.1:8966/inspect.html?mode=outline#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-9ecf948142" 8966`. Recheck /notes on 8966 for study 955f6b0be37c135b. The four earlier pins on 8961 stay there. No new notes through 8966 as of generation.
