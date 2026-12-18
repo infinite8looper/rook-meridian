@@ -143,7 +143,7 @@ function flyPostalRival(s,rival){
 }
 function resetBoardTrial(s,reason){
  Object.assign(s,{phase:'grid',attempt:s.attempt+1,reason,elapsed:0,passed:0,splits:[],sectorStart:0});
- delete s.missed;delete s.motion;
+ clearFrameMiss(s);delete s.motion;
  const mark=trialMark(s);if(mark)objectiveId=focusId=mark.id;
  const rival=world.find(e=>e.trialRival);
  if(isWagerTrial(s)){
@@ -163,7 +163,7 @@ function trialOrders(s){
  const gate=s.gates[s.passed],left=Math.max(0,trialDeadline(s)-s.elapsed);
  const split=isWagerTrial(s)?'Time to gate':s.variant===2?'Sector '+(1+Math.floor(s.passed/6)):s.variant===0?'Sayer to finish':'Time left';
  return ['Gate '+(s.passed+1)+' / '+s.gates.length+' · '+split+' '+left.toFixed(1)+' s',
-  s.missed===s.passed?'Missed frame · return to the approach side.':isWagerTrial(s)?(s.passed>s.rivalPassed?'Rook leads':s.passed<s.rivalPassed?'Hollis leads':'Same timing sector'):s.variant===0?(gate.length-dist(flight.pos,gate.pos)>=s.elapsed*s.pace?'Rook leads':'Sayer leads'):'Clear opening '+Math.round(gate.radius*2)+' m'];
+  s.missed===s.passed?missedFrameHint(s,trialMark(s)):isWagerTrial(s)?(s.passed>s.rivalPassed?'Rook leads':s.passed<s.rivalPassed?'Hollis leads':'Same timing sector'):s.variant===0?(gate.length-dist(flight.pos,gate.pos)>=s.elapsed*s.pace?'Rook leads':'Sayer leads'):'Clear opening '+Math.round(gate.radius*2)+' m'];
 }
 // The course remains hand-flown. Grid approach, cruise and the signed
 // return card use the same flight inputs as the pilot's keyboard.
@@ -173,7 +173,7 @@ function trialGuide(){
  const home=!!st.trialDesk,goal=home?obj():trialMark(s);
  const offer=(title,hint,key,label)=>{
   const active=key&&mode==='flight'&&!p.port&&goal&&!goal.dead&&!transit&&!warp&&!flight.sequence&&!flight.dockingWait;
-  const control=active?{label,key,action:'trialhelm:'+s.attempt+'/'+s.phase+'/'+s.passed+'/'+goal.id+'/'+key}:null;
+  const control=active?{label,key,action:'trialhelm:'+s.attempt+'/'+s.phase+'/'+s.passed+'/'+goal.id+'/'+key+(key==='KeyC'&&(flight.cruise||flight.charge)?'/cancel':'')}:null;
   return {title,hint,control};
  };
  if(home){
@@ -198,7 +198,9 @@ function trialGuide(){
  }
  if(s.phase==='lap'){
   if(target()!==goal)return offer(title,hint,'KeyN','Select gate '+(s.passed+1));
-  if(s.missed!==s.passed&&!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0))
+  if(s.missed===s.passed&&frameReturn(s,goal))
+   return flight.cruise||flight.charge?offer(title,hint,'KeyC','Cancel cruise'):offer(title,hint);
+  if(!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0))
    return offer(title,'Steer through the marked gate · Cruise (C)','KeyC','Engage cruise');
  }
  return offer(title,hint);
@@ -227,7 +229,7 @@ function updateBoardTrial(dt,from){
  const mark=trialMark(s),fraction=from&&mark?wagerCrossing(from,flight.pos,mark):null;
  if(fraction!=null&&start+dt*fraction<=deadline){
   if(isWagerTrial(s))readQuayLamps(s,mark,from,fraction);
-  const time=start+dt*fraction;s.passed++;delete s.missed;sound('scan');
+  const time=start+dt*fraction;s.passed++;clearFrameMiss(s);sound('scan');
   if(isWagerTrial(s))s.gateStart=time;
   if(s.passed%({0:4,1:7,2:6,3:5,4:5}[s.variant])===0){s.splits.push(time);s.sectorStart=time}
   if(s.passed===s.gates.length){
@@ -236,8 +238,9 @@ function updateBoardTrial(dt,from){
   const next=trialMark(s);objectiveId=focusId=next.id;save();return;
  }
  if(s.elapsed>deadline){resetBoardTrial(s,isWagerTrial(s)?(s.rivalFinish!=null?'Hollis took the flag':'Gate time expired'):s.variant===0?'Sayer took the flag':s.variant===1?'Qualification time expired':'Relay cutoff missed');return}
- if(from&&mark&&s.missed!==s.passed&&gateCrossingFraction(from,flight.pos,mark)!==null){
-  s.missed=s.passed;notify('Outside the timing frame · turn back and cross in the marked direction.');
+ if(s.missed===s.passed&&mark&&!frameReturn(s,mark))clearFrameMiss(s);
+ if(from&&mark&&missedFrame(s,mark,from)){
+  save();notify('Missed gate '+(s.passed+1)+' · '+missedFrameHint(s,mark));
  }
 }
 function trialDeskReady(){return !!step()?.trialDesk&&p.mission?.trial?.phase==='finished'&&p.port===step().targetName&&p.system===p.mission.system}
@@ -270,23 +273,28 @@ function interruptBoardTrial(reason){
  const s=step()?.kind==='boardTrial'&&p.mission.system===p.system&&p.mission.trial;
  if(s&&(s.phase==='lap'||s.phase==='countdown'))resetBoardTrial(s,reason);
 }
+function timingCardAvailable(){return !!p?.mission&&(!!p.mission.trial||wagerIsRunning())}
 function trialInstrumentHTML(){
  return '<div class="field-receiver"><div class="receiver-heading"><b>Timing card</b><output data-trial-clock></output></div><output data-trial-gate></output><output data-trial-split></output>'+
  consoleControl('Select objective','KeyN')+'</div>';
 }
-function updateTrialInstrument(host){
- const s=p.mission.trial;
+function trialTiming(s){
  const key=trialRecordKey(s),i=s.splits.length-1,best=p.trialBestSplits?.[key]?.[i];
  const split=s.phase==='finished'?'Finish '+s.finish.toFixed(2)+' s'+trialDelta(s.finish,p.trialRecords?.[key]):
   Number.isFinite(best)?'Split '+(i+1)+' · '+s.splits[i].toFixed(2)+' s'+trialDelta(s.splits[i],best):
   i>=0?'Recorded splits · '+s.splits.map(t=>t.toFixed(1)).join(' / ')+' s':'Awaiting first split';
- const fields={'clock':(s.finish??s.elapsed).toFixed(1)+' s','gate':s.phase==='finished'?'Classified · file at Dispatch':trialOrders(s).join(' · '),
+ return {'clock':(s.finish??s.elapsed).toFixed(1)+' s','gate':s.phase==='finished'?'Classified · file at Dispatch':trialOrders(s).join(' · '),
   split};
+}
+function updateTrialInstrument(host){
+ if(!timingCardAvailable())return;
+ const fields=p.mission.trial?trialTiming(p.mission.trial):wagerTiming(wagerState());
  for(const [name,text] of Object.entries(fields)){const el=host.querySelector('[data-trial-'+name+']');if(el&&el.textContent!==text)el.textContent=text}
 }
 function updateTrialClock(button){
- const s=p.mission?.trial;button.hidden=!s||p.system!==p.mission.system;
+ const s=p.mission?.trial;button.hidden=!timingCardAvailable()||p.system!==p.mission.system;
  if(button.hidden)return;
+ if(!s)return wagerClockButton(button,wagerState());
  let text=s.phase==='finished'?'Finish '+s.finish.toFixed(1):s.phase==='grid'?'Timing grid':s.phase==='countdown'?'Start '+Math.ceil(s.countdown):'G'+(s.passed+1)+' · '+Math.max(0,trialDeadline(s)-s.elapsed).toFixed(1)+' s';
  if(button.textContent!==text)button.textContent=text;
  button.dataset.urgent=String(s.phase==='countdown'||s.phase==='lap'&&trialDeadline(s)-s.elapsed<10);

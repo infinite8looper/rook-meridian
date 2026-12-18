@@ -428,7 +428,7 @@ function wagerFrameSignal(e){
  if(!lap)return 'idle';
  if(e.id===objectiveId)return 'active';
  const next=lap.passed+1;
- if(next>=wagerGateCount)return 'idle';
+ if(next>=wagerGateCount||lap.missed===lap.passed&&missedFrameGuide())return 'idle';
  const index=foundersRace()?e.wagerSurveyGate:e.wagerGate;
  return index===(e.wagerSurveyGate!==undefined?next%wagerSurvey.length:next)?'next':'idle';
 }
@@ -611,6 +611,39 @@ function restoreWagerMotion(){
  if(payout?.failed){mode='dead';deathPage()}
  if(wagerIsRunning()&&wagerState().closed?.failed){mode='dead';deathPage()}
 }
+// A missed timing plane must be crossed again in the forward direction.
+// Keep the physical gate selected. Steer around the nearest lip to a
+// separate sight on the entry side, then hand the sight back to the gate.
+function missedFrame(s,gate,from){
+ const fraction=gateCrossingFraction(from,flight.pos,gate);
+ if(fraction==null)return false;
+ s.missed=s.passed;
+ s.missSide=V.unit(V.sub(V.mix(from,flight.pos,fraction),gate.pos));
+ return true;
+}
+function clearFrameMiss(s){
+ delete s.missed;delete s.missSide;
+}
+function frameReturn(s,gate){
+ if(s?.phase!=='lap'||s.missed!==s.passed||!gate?.gateAxis)return;
+ const axis=gate.gateAxis,offset=V.sub(flight.pos,gate.pos),along=V.dot(offset,axis);
+ const radial=V.sub(offset,V.mul(axis,along)),radius=gate.scale;
+ // Once clear of the lip, a new run at the opening can start. A pilot
+ // who has already threaded it backwards can turn in the aperture too.
+ if(along<=-radius*1.35||along<0&&V.len(radial)<radius*.75)return;
+ const side=s.missSide||(V.len(radial)>.01?V.unit(radial):V.basis(gate.yaw,gate.pitch)[0]);
+ const point=V.add(V.sub(gate.pos,V.mul(axis,radius*2.8)),V.mul(side,radius*1.65));
+ return {number:s.passed+1,point,action:'Round the rim',entity:{id:'return-'+gate.id,name:'Gate '+(s.passed+1)+' entry'}};
+}
+function missedFrameGuide(){
+ const s=p.mission?.trial||p.mission?.wagerRace;
+ if(!s||s.phase!=='lap'||s.missed!==s.passed||p.mission.system!==p.system)return;
+ return frameReturn(s,s===p.mission.trial?trialMark(s):wagerGate(s.passed));
+}
+function missedFrameHint(s,gate){
+ if(!frameReturn(s,gate))return 'Turn back through the gold frame.';
+ return (flight.cruise||flight.charge?'Cancel cruise (C) · ':'')+'Fly around the rim toward the purple diamond.';
+}
 function wagerCrossing(from,to,gate){
  const fraction=gateCrossingFraction(from,to,gate);if(fraction===null)return null;
  const at=V.sub(V.mix(from,to,fraction),gate.pos),basis=V.basis(gate.yaw,gate.pitch,gate.roll||0);
@@ -623,7 +656,7 @@ function stageWagerGrid(){
  const s=wagerState(),grid=wagerGrid(),dir=V.unit(V.sub(wagerPoint(0),grid)),h=wagerRival();
  const show=surveyedWagerStart(),returning=s.phase==='retry';
  s.gridCameraEntry=wagerDepartureCameraActive()?wagerDepartureCamera():null;
- delete s.missed;
+ clearFrameMiss(s);
  s.phase='countdown';s.time=0;s.passed=0;s.rivalPassed=0;s.previous=flight.pos.slice();s.heard=[];delete s.rangeLive;delete s.rangeChecks;s.startPos=flight.pos.slice();s.gridYaw=flight.yaw;s.gridPitch=flight.pitch;s.gridRoll=flight.roll;if(!show)delete s.manualCamera;delete s.rivalArc;
  if(returning){if(s.regrid)s.rematchFilm=!s.regrid.manual;delete s.falseStarts;delete s.failure;delete s.regrid}
  s.gridAway=0;
@@ -656,7 +689,7 @@ function acceptWagerStart(){
 }
 function startWagerLap(s){
  s.difficulty??=prefs.difficulty;
- s.rivalArc=0;s.portStart=true;
+ s.rivalArc=0;s.portStart=true;s.lapClock={rook:[],hollis:[]};
  s.phase='lap';s.time=0;s.gateStart=0;s.previous=flight.pos.slice();delete s.rivalFinish;selectWager();wagerClaim('go');save();
 }
 function wagerStartViolation(s,key){
@@ -852,7 +885,10 @@ function flyTimedRival(h,s,dt,makeLeg){
   if(path.bankIn!=null)h.roll=s.rivalRoll=path.bankIn+(path.bankOut-path.bankIn)*smoothStep(t);
   s.rivalPos=h.pos.slice();s.rivalVel=h.vel.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
   s.rivalArc=crossed?0:distance;
-  if(crossed&&++s.rivalPassed===wagerGateCount)s.rivalFinish=time;
+  if(crossed){
+   if(s.lapClock&&s.phase==='lap')s.lapClock.hollis[leg]=time;
+   if(++s.rivalPassed===wagerGateCount)s.rivalFinish=time;
+  }
  }
 }
 function flyWagerRival(h,s,dt){
@@ -868,7 +904,7 @@ function flyWagerRival(h,s,dt){
   h.vel=V.mul(axis,speed);h.pos=V.add(h.pos,V.mul(axis,travel));h.yaw=Math.atan2(axis[0],axis[2]);h.pitch=Math.asin(clamp(axis[1],-1,1));
  }
  s.rivalPos=h.pos.slice();s.rivalYaw=h.yaw;s.rivalPitch=h.pitch;
- if(distance<=travel+.01){s.rivalPassed++;s.rivalArc=0;if(s.rivalPassed===wagerGateCount)s.rivalFinish=s.time-dt+distance/speed}
+ if(distance<=travel+.01){if(s.lapClock)s.lapClock.hollis[s.rivalPassed]=s.time-dt+distance/speed;s.rivalPassed++;s.rivalArc=0;if(s.rivalPassed===wagerGateCount)s.rivalFinish=s.time-dt+distance/speed}
 }
 function wagerAhead(s){
  if(s.passed!==s.rivalPassed)return s.passed>s.rivalPassed;
@@ -960,7 +996,7 @@ function updateWagerRace(dt){
   flight.yaw=s.gridYaw+normAngle(Math.atan2(dir[0],dir[2])-s.gridYaw)*q;flight.pitch=s.gridPitch+(Math.asin(dir[1])-s.gridPitch)*q;flight.roll=s.gridRoll*(1-q);flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
   }
   if(show&&checkWagerStart(s,dt))return;
-  const first=s.attempt===1&&!s.falseStarts,go=first?33:show?15:10,beat=show?3:2.4;
+  const first=s.attempt===1&&!s.falseStarts,{go,beat}=wagerGridCount(s);
   if(first&&s.time>=7&&s.time<16)wagerClaim('rules');if(first&&s.time>=16&&s.time<go-3*beat)wagerClaim('answer');
   for(const [k,n] of [['three',3],['two',2],['one',1]])if(s.time>=go-beat*n&&s.time<go-beat*(n-1))wagerClaim(k);
   if(s.time>=go){
@@ -976,12 +1012,14 @@ function updateWagerRace(dt){
  const relativeBefore=V.sub(s.previous||flight.pos,h.pos);flyWagerRival(h,s,dt);
  const gate=wagerGate(s.passed),from=s.previous||flight.pos,fraction=gate&&wagerCrossing(from,flight.pos,gate);s.previous=flight.pos.slice();
  if(surveyedWagerStart()&&s.time-dt+(fraction??1)*dt-(s.gateStart||0)>30){wagerLose(false,true);return}
- if(gate&&fraction==null&&s.missed!==s.passed&&V.dot(V.sub(from,gate.pos),gate.gateAxis)<0&&V.dot(V.sub(flight.pos,gate.pos),gate.gateAxis)>=0){
-  s.missed=s.passed;save();notify('Missed gate '+(s.passed+1)+' · turn back and cross from the approach side.');
+ if(s.missed===s.passed&&gate&&!frameReturn(s,gate))clearFrameMiss(s);
+ if(gate&&fraction==null&&missedFrame(s,gate,from)){
+  save();notify('Missed gate '+(s.passed+1)+' · '+missedFrameHint(s,gate));
  }
  if(fraction!=null){
   readQuayLamps(s,gate,from,fraction);
-  s.passed++;s.gateStart=s.time-dt+fraction*dt;delete s.missed;sound('scan');
+  if(s.lapClock)s.lapClock.rook[s.passed]=s.time-dt+fraction*dt;
+  s.passed++;s.gateStart=s.time-dt+fraction*dt;clearFrameMiss(s);sound('scan');
   if(s.passed===wagerGateCount&&(s.rivalFinish==null||s.time-dt+fraction*dt<=s.rivalFinish)){
    s.phase='won';s.finish=s.time-dt+fraction*dt;s.time=0;flight.auto=null;p.hollisTime=s.finish;
    if(surveyedWagerStart())beginWagerPayout(s);else wagerClaim('win');
@@ -1086,16 +1124,21 @@ function wagerControl(){
  if(mode!=='flight'||!wagerIsRunning()||transit||warp||flight.sequence||flight.dockingWait)return;
  const s=wagerState(),e=wagerObjective();
  if(!e||e.dead||s.closed)return;
- const offer=(key,label)=>({label,action:'wagerhelm:'+key+'/'+s.attempt+'/'+s.phase+'/'+e.id});
+ const offer=(key,label)=>({label,action:'wagerhelm:'+key+'/'+s.attempt+'/'+s.phase+'/'+e.id+(s.phase==='lap'?'/'+s.passed+(key==='KeyC'&&(flight.cruise||flight.charge)?'/cancel':''):'')});
  if(s.phase==='lap'){
-  if(!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0)&&s.missed!==s.passed)return offer('KeyC','Engage cruise');
+  if(s.missed===s.passed&&frameReturn(s,e)){
+   if(flight.cruise||flight.charge)return offer('KeyC','Cancel cruise');
+   if(target()!==e)return offer('KeyN','Select gate '+(s.passed+1));
+   return;
+  }
+  if(!flight.cruise&&!flight.charge&&!(p.cruiseDisabled>0))return offer('KeyC','Engage cruise');
   return;
  }
  const home=s.phase==='won'||s.phase==='retry'&&s.attempt>2;
  if(home){
   if(flight.auto===e.id&&(flight.autoMode==='dock'||flight.berthQueued))return;
  }else{
-  if(!['grid','retry'].includes(s.phase)||flight.auto===e.id||dist(e.pos,flight.pos)<50||s.regrid&&!s.regrid.started)return;
+  if(!['grid','retry'].includes(s.phase)||flight.auto===e.id||dist(e.pos,flight.pos)<(s.regrid?.leg==='grid'?85:50)||s.regrid&&!s.regrid.started)return;
  }
  if(target()!==e)return offer('KeyN','Select '+DisplayNames.text(e.name));
  if(home)return offer('F3',s.payout&&!s.payout.clear?'Request a berth':'Dock at the Wager');
@@ -1104,16 +1147,65 @@ function wagerControl(){
 function wagerHelm(key){
  if(wagerControl()?.action==='wagerhelm:'+key)keyFlight(key.split('/')[0],{});
 }
+// Compare only laps in progress, using the interpolated time each ship
+// crossed the same plane. Neither a predicted finish nor raw separation
+// around a bend measures a racing split.
+function wagerSplit(s){
+ const clock=s.lapClock;
+ if(!clock)return 'Waiting for timing data';
+ for(let i=Math.min(s.passed,s.rivalPassed)-1;i>=0;i--){
+  const a=clock.rook[i],b=clock.hollis[i];
+  if(!Number.isFinite(a)||!Number.isFinite(b))continue;
+  const gap=Math.abs(a-b);
+  return 'At gate '+(i+1)+' · '+(gap<.005?'Level':(a<b?'Rook':'Hollis')+' by '+gap.toFixed(2)+' s');
+ }
+ return 'Waiting for both ships at a gate';
+}
+function wagerTiming(s){
+ const lap=s.phase==='lap',finish=s.phase==='won';
+ const mark=lap?'Gate '+(s.passed+1)+' / '+wagerGateCount:finish?'Rook wins':'Heat '+s.attempt;
+ const clock=lap?s.time:finish?s.finish:null;
+ const orders=!lap&&wagerOrders();
+ return {clock:clock==null?mark:clock.toFixed(2)+' s',
+  gate:lap?mark+(surveyedWagerStart()?' · '+wagerTimeLeft(s).toFixed(1)+' s left':''):orders[0],
+  split:lap||finish?wagerSplit(s):orders[1]};
+}
+function wagerTimeLeft(s){return Math.max(0,30-s.time+(s.gateStart||0))}
+function wagerGridCount(s){
+ const normal=s.attempt===1&&!s.falseStarts,briefed=surveyedWagerStart();
+ return {go:normal?33:briefed?15:10,beat:briefed?3:2.4};
+}
+function wagerClockButton(button,s){
+ const lap=s.phase==='lap',count=s.phase==='countdown';
+ let text='Race card',urgent=false;
+ if(count){
+  const {go,beat}=wagerGridCount(s);
+  const remaining=Math.ceil((go-s.time)/beat);
+  urgent=remaining<=3;
+  text=urgent?'Count '+Math.max(1,remaining):'Hold on grid';
+ }else if(lap){
+  const limited=surveyedWagerStart();
+  urgent=limited&&wagerTimeLeft(s)<10;
+  text='G'+(s.passed+1)+' · '+(limited?wagerTimeLeft(s):s.time).toFixed(1)+' s';
+ }else if(s.phase==='won')text='Win '+s.finish.toFixed(1)+' s';
+ else if(s.phase==='retry')text=s.attempt>2?'Return':'Rematch';
+ if(button.textContent!==text)button.textContent=text;
+ button.dataset.urgent=String(urgent);
+}
 function wagerOrders(){
  const s=wagerState();
  if(s.closed)return ['Final heat closed','Hollis is returning to the Wager.'];
- if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),(s.missed===s.passed?'Return to the approach side of the lit frame.':s.time.toFixed(1)+' s · '+(flight.cruise?'Fly through the lit frame':flight.charge?'Boost (Tab) while charging':'Cruise (C) through the lit frame'))+(surveyedWagerStart()?' · '+Math.max(0,Math.ceil(30-s.time+(s.gateStart||0)))+' s to gate':'')];
- if(s.phase==='countdown'){const go=s.attempt===1&&!s.falseStarts?33:surveyedWagerStart()?15:10,beat=surveyedWagerStart()?3:2.4;return ['Hold on the grid',s.time>=go-3*beat?String(Math.max(1,Math.ceil((go-s.time)/beat))):'Race control has the channel']}
+ if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),(s.missed===s.passed?missedFrameHint(s,wagerGate(s.passed)):s.time.toFixed(1)+' s · '+(flight.cruise?'Fly through the lit frame':flight.charge?'Boost (Tab) while charging':'Cruise (C) through the lit frame'))+(surveyedWagerStart()?' · '+Math.ceil(wagerTimeLeft(s))+' s to gate':'')];
+ if(s.phase==='countdown'){const {go,beat}=wagerGridCount(s);return ['Hold on the grid',s.time>=go-3*beat?String(Math.max(1,Math.ceil((go-s.time)/beat))):'Race control has the channel']}
  if(s.phase==='grid'&&s.falseStarts)return ['False start · return to the grid','A second early crossing disqualifies your ship.'];
  if(s.phase==='grid'&&s.gallery){
   if(dist(flight.pos,wagerGrid())<=50)return ['Hold at the starting grid.','Wait for Hollis and the starting call.'];
   const left=Math.max(0,Math.ceil(65-(s.gridAway||0)));
   return ['Reach the grid · '+left+' s',flight.auto===wagerObjective()?.id?'Autopilot is taking you to the grid.':'Objective (N) → Go To (F2)'];
+ }
+ if(s.phase==='retry'&&s.attempt<=2&&s.regrid?.leg==='grid'&&dist(flight.pos,wagerGrid())<85){
+  const rival=wagerRival(),gap=rival&&dist(rival.pos,hollisGrid());
+  return ['Rematch · Hold at the starting grid',gap>8?'Waiting for Hollis · '+displayDistance(gap)+' to his start':'Wait for race control to start the count.'];
  }
  if(s.phase==='retry')return s.attempt>2?['Return to the Wager','Dock to restart the event from the landing deck.']:[(s.failure==='expired'?'Gate timed out':s.failure==='foul'?'Foul':'Hollis won')+' · Rematch',s.regrid?.leg==='turn'?'Follow the outside turn back to the grid.':'Return to the starting grid.'];
  if(s.phase==='clearance')return ['Acknowledge and race to start the clock.','Cruise (C) · Boost (Tab) while charging.'];
