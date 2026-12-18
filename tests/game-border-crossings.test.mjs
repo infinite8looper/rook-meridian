@@ -422,6 +422,7 @@ test('Cobalt watch tracks four inbound fighters through the reverse relay, a mid
 test('the Drift blockade separates the gate watch and gallery flights and brings Tobin down the final relay',()=>{
  const run=game(true);
  run(`mountViewer=()=>{};const store=new Map();localStorage.getItem=k=>store.get(k)||null;localStorage.setItem=(k,v)=>store.set(k,v);
+ AudioDeck.unlock=()=>{};
  function beginGate(){
   p=newPilot('classic');Object.assign(p,{chapter:6,system:'Leeds',greyhavenSurvey:1,port:null,tobinPromise:'call'});
   p.mission={source:'story',index:6,n:0,system:'Leeds',step:1,krellRevision:3,expeditionState:{leg:'greyRun',phase:'secondLane',age:0,section:0,route:0,ships:{},lost:[],heard:[],examinerFlight:{calls:[],heard:[],launched:true}}};
@@ -453,7 +454,13 @@ test('the Drift blockade separates the gate watch and gallery flights and brings
   if(expeditionVictim(gallery)===port||expeditionVictim(expeditionShip('gateWing4'))!==port)throw Error('Gallery wing switched together');
   until(()=>!transit);if(s.phase!=='blockade'||b.engaging)throw Error('Wrong battle start');
   if(early)flight.pos=V.add(expeditionShip('gateWing0').pos,[0,65,0]);
+  if(driftRepairBerth()||krellFlightGuide().control)throw Error('Berth or attack order before clearance');
   until(()=>b.engaging);
+  focusId=expeditionShip('quill').id;
+  const lock=krellFlightGuide().control;
+  if(!lock?.action.startsWith('krellhelm:KeyN/'))throw Error('No control to acquire the cruiser');
+  doAction(lock.action);
+  if(target()!==expeditionShip('cruiser')||krellFlightGuide().control)throw Error('Cruiser lock not acknowledged');
   if(early?b.heard.includes('gateReply'):!b.heard.includes('gateReply')||b.delay<5)throw Error('Gate challenge timing');
   hurt(expeditionShip('gateWing0'),1e5);hurt(expeditionShip('gateWing1'),1e5);
   if(!b.diverted||expeditionVictim(expeditionShip('gateWing4'))===port)throw Error('Remaining gallery fighters held position');
@@ -470,13 +477,22 @@ test('the Drift blockade separates the gate watch and gallery flights and brings
   if(obj()!==krellPortal())throw Error('Objective still points to Kade during clearance');
   maneuver('dock',krellPortal());
   if(heldDockOrder()?.target!==krellPortal()||transit)throw Error('Jump lost before clearance');
-  maneuver('dock',laneRoutePort('Glasgow Outpost'));
+  const repair=driftRepairBerth(),command='flightcmd:repairberth/'+repair.id;
+  if(!consoleMarkup('Nav').includes(command))throw Error('Missing repair berth on Nav');
+  doAction(lock.action);doAction(command);
+  if(heldDockOrder()?.target!==krellPortal())throw Error('Stale helm action replaced the jump');
+  flight.consolePage='Nav';doAction(command);
+  if(driftRepairBerth()||flight.consolePage||obj()!==krellPortal())throw Error('Berth replaced mission or stayed active');
   startPilot('classic');s=expeditionState();b=s.driftBlockade;
   if(heldDockOrder()?.target!==laneRoutePort('Glasgow Outpost'))throw Error('Repair request did not replace jump on reload');
   until(()=>s.phase==='open');if(!b.heard.includes('helpCall')||!b.heard.includes('gateSheet')||!expeditionCrossing(krellPortal())||holdExpedition(laneRoutePort('Glasgow Outpost')))throw Error('Missing gate or outpost clearance');
   tick();if(b.waiting||flight.auto!==laneRoutePort('Glasgow Outpost').id)throw Error('Repair approach did not release');
   startPilot('classic');s=expeditionState();b=s.driftBlockade;
   if(flight.auto!==laneRoutePort('Glasgow Outpost').id||flight.autoMode!=='dock')throw Error('Repair approach lost after clearance');
+  const previousSequence=flight.sequence;
+  flight.sequence={kind:'dock',port:laneRoutePort('Glasgow Outpost')};
+  if(!krellOrders()[0].startsWith('Docking at ')||driftRepairBerth())throw Error('Orders repeated docking during entry');
+  flight.sequence=previousSequence;
   manualFlight();
   let gate=krellPortal();flight.pos=gate.pos.slice();expeditionShip('quill').pos=V.add(gate.pos,[1900,0,0]);
   transitStart(gate);if(!b.waiting||transit)throw Error('Missing convoy hold');

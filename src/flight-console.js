@@ -174,6 +174,10 @@ function consoleMarkup(page,command=''){
  if(page==='Nav'&&['shadow','listen'].includes(p.mission?.border?.phase))controls+=button(flight.autoMode==='trail'?'Release trail':'Trail at 900 m','flightcmd:trail','receiver-open');
  if(page==='Nav'&&contractCourseTarget())controls+=button(contractCourseLabel(),'flightcmd:intercept','receiver-open');
  if(page==='Nav'&&p.mission?.courier?.variant===2&&step()?.kind==='courierCheck'&&p.mission.system===p.system)controls+=button('Transmit witness seal','courierseal','receiver-open');
+ if(page==='Nav'){
+  const repair=driftRepairBerth();
+  if(repair)controls=button('Repair berth','flightcmd:repairberth/'+repair.id,'receiver-open','Dock for repairs at '+DisplayNames.text(repair.name))+controls;
+ }
  if(page==='Nav'&&timingCardAvailable())controls+=button('Timing card','console:Timing','receiver-open');
  if(page==='Nav'&&p.mission?.fieldSurvey)controls+=button('Field receiver','console:Receiver','receiver-open');
  if(page==='Nav'&&lifeboatReceiver())controls+=button('Locate lifeboat','flightcmd:lifeboat','receiver-open');
@@ -226,6 +230,11 @@ function consoleCommand(code){
    setConsolePage('close');pilotCommand('wing');
   }
   return;
+ }
+ if(code.startsWith('repairberth/')){
+  const berth=driftRepairBerth();
+  if(!berth||flight.consolePage!=='Nav'||code!=='repairberth/'+berth.id)return;
+  setConsolePage('close');focusId=berth.id;pilotCommand('dock');return;
  }
  if(code.startsWith('buyer/')){
   const buyer=localFreightBuyer();
@@ -328,7 +337,7 @@ function updateFlightConsole(){
  if(page==='School'||page==='Nav'&&swimMailAvailable())signature+='/school/'+p.swimSchool.mail;
  if(page==='Cart')signature+='/'+!!flight.cartReverse;
  if(page==='Nav')signature+='/search/'+(searchActive()?p.reliefSearch.phase:'')+'/post/'+postcardLeg()+'/orders/'+orderRoute().join(',')+'/lamp/'+lampRoute().join(',');
- if(page==='Nav')signature+='/berth/'+consoleBerth()?.id+'/buyer/'+localFreightBuyer()?.id+'/letter/'+willowHelmAddress()?.e.id;
+ if(page==='Nav')signature+='/repair/'+driftRepairBerth()?.id+'/berth/'+consoleBerth()?.id+'/buyer/'+localFreightBuyer()?.id+'/letter/'+willowHelmAddress()?.e.id;
  if(page==='Nav'&&cartReaderAvailable())signature+='/cart';
  if(page==='Larch')signature+=[p.secondCopy.channel,larchOffset(p.secondCopy),!!p.secondCopy.missed,!!p.secondCopy.matched].join('/');
  if(page==='Nav'&&larchReaderAvailable())signature+='/larch';

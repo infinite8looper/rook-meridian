@@ -190,6 +190,32 @@ Outside flight: arrow keys move between menu buttons, Enter chooses, Esc goes ba
 Space advances and Esc skips. Losing window focus pauses the game, so the driver enables CDP focus
 emulation.
 
+### Repeat an escort battle from an exported pilot
+
+Use a campaign save made during the Bellwether defense, the ambush, the three
+fighters at the hole, the Greyhaven examiners, Cobalt, the Drift blockade,
+the Cedar gunboats or the Sundial fight. Run both checks on the same file.
+
+```sh
+node scripts/play/escort-check.mjs pilot.json --trace orders.json
+node scripts/play/escort-check.mjs pilot.json --nearest --trace nearest.json
+```
+
+The first pilot checks Orders once per second and accepts an offered combat
+lock. The second uses the game's nearest-hostile command alone, which can
+still prioritize a mission contact. Both aim from the flight camera and use
+the saved loadout. Compare hull, stores, surviving escorts and the next
+order. The driver stops on interruption, advancement or a timeout (default
+240 simulated seconds, adjustable with `--seconds`). Only advancement exits
+successfully. An optional new trace file records each tick as
+`[frame, commands, heldKeys, mouseX, mouseY]` at 30 Hz. Keep pilot and trace
+files outside the repository.
+
+This is a seeded Node VM simulation with temporary storage. The game handles
+hits and casualties. It cannot verify browser input delivery, graphics or
+sound. Use the browser driver for those checks. Repeating a single save
+does not establish the overall difficulty of a mission.
+
 ### Reviewing a campaign flight
 
 Open `review.html` directly from the output directory after `campaign-driver.mjs` finishes. Each numbered frame opens its original WebP. The caption gives the chapter, elapsed time when capture was requested and game mode. Report the run directory, frame number and what should change. For a motion problem include the surrounding frames and the last checkpoint before the problem.
