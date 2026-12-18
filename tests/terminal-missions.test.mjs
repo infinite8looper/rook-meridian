@@ -845,3 +845,34 @@ test('Aki sends a preflight note after signing and recognizes a second Lintel on
  assert.doesNotMatch(run('ui.innerHTML'),/Inspect Lintel/);
  assert.equal(run("ship().name==='Lintel'&&expeditionLeg()==='archDeparture'"),true);
 });
+
+test('Aki distinguishes missing guns from damaged fittings and routes to the right counter without buying',()=>{
+ const {run}=terminal('classic','Chugoku','Kyoto Base');
+ run(`Object.assign(p,{chapter:8,rank:16,heronSecured:true,yardSlip:'copy',credits:100000,
+  ship:U.ships.findIndex(s=>s.name==='Waylark'),mounts:[0,null,0],gunStock:{0:3},bots:4,bats:0});
+ p.hull=maxHull();p.gunWear={0:[gunConditionScale(0)*.25,0,gunConditionScale(0)*.5]};
+ spawnLocal();stationPage('arch');for(let i=0;i<5;i++)archRoomAction('next');
+ archRoomAction('sign');while(archRoom())archRoomAction('next');
+ const loadout=()=>JSON.stringify([p.credits,p.mounts,p.gunStock,p.gunWear,p.bats,p.bots]),before=loadout();`);
+ const card=run('silverDepartureNote()');
+ assert.match(card,/Forward guns 2 \/ 3/);
+ assert.match(card,/Gun mount 2 is empty.*Repairs won’t replace/);
+ assert.match(card,/Damage · .*75%/);
+ assert.doesNotMatch(card,/50%/); // spare is in the locker
+ assert.match(card,/Batteries 0 \/ 10 · Nanobots 4 \/ 10/);
+ assert.match(card,/data-action="armtab:guns"/);
+ assert.match(card,/data-action="service"/);
+ run("doAction('armtab:guns')");
+ assert.ok(run("lastPortTab==='outfit'&&armTab==='guns'&&counter.type==='gun'&&loadout()===before"));
+ run("doAction('dock:concourse');doAction('service')");
+ assert.ok(run("lastPortTab==='outfit'&&armTab==='upgrades'&&loadout()===before"));
+ assert.match(run('ui.innerHTML'),/Gun mount 2 is empty/);
+ run("doAction('allrepairs:'+serviceRepairPlan().token);save();startPilot('classic')");
+ assert.doesNotMatch(run('silverPreflight()'),/Damage ·/);
+ assert.match(run('silverPreflight()'),/Gun mount 2 is empty/);
+ assert.ok(run('refitBank(0,1)'));
+ assert.match(run('silverPreflight()'),/Forward guns 3 \/ 3/);
+ assert.doesNotMatch(run('silverPreflight()'),/empty/);
+ run("p.mounts=[];p.turretMounts=[0]");
+ assert.match(run('silverPreflight()'),/Forward guns 0 \/ 3.*mounts 1, 2, 3 are empty/);
+});

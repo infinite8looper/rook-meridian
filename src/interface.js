@@ -579,6 +579,25 @@ function billedService(plan){
  return '<div class="service-quote">'+status+(detail?'<p>'+esc(detail)+'</p>':'')+
   (repair||replace?'<nav class="actions">'+repair+replace+'</nav>':'')+'</div>';
 }
+// A destroyed gun can leave a gap in the bank or shorten it. Count actual
+// forward sockets against the hull, excluding turrets and locker spares.
+function forwardBankCheck(){
+ const bank=p.mounts||[p.gun],capacity=ship().mounts,empty=[];
+ for(let i=0;i<capacity;i++)if(!Number.isInteger(bank[i]))empty.push(i+1);
+ const warning=empty.length?'Gun '+(empty.length===1?'mount '+empty[0]+' is':'mounts '+empty.join(', ')+' are')+
+  ' empty. Repairs won’t replace lost guns. Fit a spare or buy a replacement.':'';
+ return {count:capacity-empty.length,warning};
+}
+function silverPreflight(){
+ const {count,warning}=forwardBankCheck(),hull=ship(),cap=hull.repairCapacity;
+ const faults=wornFittings().map(part=>part.name+' '+part.integrity+'%');
+ if(p.hull<maxHull())faults.unshift('Hull '+Math.floor(100*p.hull/maxHull())+'%');
+ if(projectorIntegrity()<1)faults.push('Projector '+Math.floor(100*projectorIntegrity())+'%');
+ return '<div class="preflight"><strong>'+esc(hull.name)+' · Forward guns '+count+' / '+hull.mounts+'</strong>'+
+  (warning?'<p class="service-alert">'+warning+'</p>':'')+
+  (faults.length?'<p class="service-alert">Damage · '+esc(faults.join(' · '))+'</p>':'')+
+  '<p>Batteries '+p.bats+' / '+cap+' · Nanobots '+p.bots+' / '+cap+'</p></div>';
+}
 function serviceBody(){
  const offers=supplies(),hull=ship();
  const meter=conditionMeter;
@@ -601,7 +620,7 @@ function serviceBody(){
   return '<div class="equiprow"><div><b>'+esc(label)+' · '+lvl+' / 5</b><div class="small">'+esc(detail)+'</div></div>'+
    button(lvl>=5?'Maximum':num(price)+' cr','upgrade:'+k,'smallBtn',label+(lvl>=5?' · Maximum':' · '+num(price)+' cr'),lvl>=5||price>p.credits)+'</div>';
  }).join('');
- const sockets=(p.mounts||[p.gun]).filter(Number.isInteger).length;
+ const {count:sockets,warning}=forwardBankCheck();
  const worn=weakestFitting(),parts=shieldCaseRows()+gunRepairRows()+launcherRepairRows()+thrusterCaseRows(null,true);
  const needsService=offers.repair[1]>0||!!parts;
  return '<div class="bay-panels"><section class="bay-work bay-inspection" data-service-inspection>'+
@@ -615,7 +634,8 @@ function serviceBody(){
   '<section class="bay-work"><span class="eyebrow">Flight reserves / cr</span>'+stock('bats')+stock('bots')+
   '<h2>Ammunition</h2>'+['missiles','mines','cm'].map(service).join('')+nullRoundCounter()+'</section>'+
   '<section class="bay-work"><span class="eyebrow">Ship systems / Upgrades</span>'+systems+
-  '<div class="equiprow"><span>Forward mounts · '+sockets+' / '+hull.mounts+' fitted</span>'+button('Inspect bank','armtab:guns','smallBtn')+'</div></section></div>';
+  '<div class="equiprow"><span>Forward mounts · '+sockets+' / '+hull.mounts+' fitted</span>'+button('Inspect bank','armtab:guns','smallBtn')+'</div>'+
+  (warning?'<p class="service-alert">'+warning+'</p>':'')+'</section></div>';
 }
 function outfitBody(){const tabs='<div class="tabs">'+[['guns','Guns'],['secondary','Launchers'],['ammo','Ammunition'],['hardware','Ship hardware'],['upgrades','Systems & supplies']].map(([id,n])=>button(n,'armtab:'+id,'smallBtn '+(id===armTab?'active':''))).join('')+'</div>';let body='';
  if(armTab==='upgrades')body=serviceBody();
