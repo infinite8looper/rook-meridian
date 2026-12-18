@@ -140,8 +140,8 @@ function assignmentText(){
  if(p.mission?.recovery&&p.system===p.mission.system)return recoveryOrders().join(' ');
  if(st?.fieldHandoff&&surveyDeskReady())return surveyDeliveryBrief();
  if(!p.port&&st&&p.system===p.mission.system){
-  if(st.kind==='fieldSurvey')return surveyOrders().join(' ');
-  if(st.fieldHandoff&&p.mission.fieldSurvey)return 'Dock at '+DisplayNames.text(st.targetName)+' (N → F3). '+surveyDeliveryBrief();
+  if(st.kind==='fieldSurvey')return surveyOrders(true).join(' ');
+  if(st.fieldHandoff&&p.mission.fieldSurvey)return surveyLandingOrders(st).join(' · ');
   if(st.kind==='bounty')return bountyOrders().join(' ');
  }
  if(st?.willardMeeting||st?.kind==='witness'){

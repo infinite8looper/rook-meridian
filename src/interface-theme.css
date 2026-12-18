@@ -709,7 +709,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .console-grid .race-card>button{min-height:var(--deck-touch,36px);line-height:1.4}
 /* Composite the readout before projecting it onto the sloped console.
    The scroll layer otherwise crops the lower rows at full cockpit zoom. */
-.deck-center .console-grid:has(.race-card){filter:brightness(1.04)}
+.deck-center .console-grid:has(.field-receiver){filter:brightness(1.04)}
 .deck-center .race-card{font:600 15px/1.5 var(--sans)}
 .deck-center .race-card .receiver-heading{color:var(--navigation);font-size:15px;letter-spacing:.05em}
 .deck-center .race-card .receiver-heading output{text-align:right}

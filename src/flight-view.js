@@ -815,7 +815,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(st?.kind==='terminalClosing')[text,hint]=[st.text,'Mission terminal'];
  if(st?.kind==='fennFlight'&&!off)[text,hint]=fennOrders();
  if(st?.kind==='fieldSurvey'&&!off)[text,hint]=surveyOrders();
- if(st?.fieldHandoff&&!off)hint='N → F3 · '+surveyDeliveryBrief();
+ if(st?.fieldHandoff&&!off)[text,hint]=surveyLandingOrders(st);
  if(st?.livePod&&!off&&p.mission?.fieldSurvey)hint='N → F2 · Shift+B to tractor within 1.5 km.';
  if(st&&!off&&p.slot==='classic'&&p.mission.source==='story'&&p.mission.index===1){
   const orders=ashbyFlightOrders(st);if(orders)[text,hint]=orders;

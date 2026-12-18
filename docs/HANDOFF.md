@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 17 · Neri’s sailing card
+
+**Campaign** The Chapter 7 pilot filed Eight breakfasts, earned 7,200 cr on The shallow crossing and sent Kade her card. Check for her reply at Slate Landing. Continue from the paid pilot at `~/Library/Application Support/Rook Meridian/Playtests/Azure-DEC17/rook-paid1001938.json` or the next contract’s `rook-launched1004938.json` (Prisoner transfer, Orders → Cross to Hoshin). Use wagerVisit and load the raw JSON via slotKey('classic'). Eleven saves in this directory were byte checked. At 93,347 cr net worth, the gap to rank 14 is 28,800 cr. Use flight controls and paid work, then continue with Onda. Keep Hearth awaiting visual review.
+
+**Review** [Compare clocks](http://127.0.0.1:8942/carrier-871/review-starts.html?start=clocks) · [Test the tide](http://127.0.0.1:8942/carrier-871/review-starts.html?start=tide) · [Keep the drawing](http://127.0.0.1:8942/carrier-871/review-starts.html?start=card). Firefox showed all three readings and a disabled release at 8.9 km. The last tweak shortens the distance label to keep the unit on the same line. The pilot flew to West (61.49 Hz against 61.00 Hz), released within 420 m, tractored the recorder and docked. The 05:40 sailing grounded at the east ramp. The 05:20 sailing cleared both. Both the failed attempt and the choice of recipient survived reloading. These results are specific to this ship registry. Commit 5bf7c886 updates Orders, the log, the receiver and the ferry brief. 172 focused checks passed before the label tweak, then seven ferry and tug tests passed. Check Pages separately from Git.
+
 ## December 17 · Hasumi and the ferry office
 
 **Next** Continue Chapter 7’s independent interval on Azure Coast. The pilot at `~/Library/Application Support/Rook Meridian/Playtests/Krell-DEC17/rook-folio997938.json` has 75,695 cr, rank 13 and net worth 86,147 toward 122,147. File Tobin’s Eight breakfasts letter, take The shallow crossing from Dispatch and earn the difference through actual work. Use wagerVisit to load the raw save through slotKey('classic'). Avoid the scripted credit top-up at the end of rehearseCoast. Continue the Onda lead when rank 14 arrives. The Hearth visual approval gate remains open.
