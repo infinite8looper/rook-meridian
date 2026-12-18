@@ -8298,7 +8298,7 @@
       // Open the shirt to the sternum. Carry the throat into the V under
       // the jaw, and turn two separate sewn plackets back over the edge.
       for(const side of [-1,1])boothLapel(m,side,breast,quad,tube);
-      const top=1.422,bottom=1.234;
+      const top=1.422,bottom=1.239;
       const root=(s,t)=>{
         const y=bottom+(top-bottom)*t,x=s*(.0006+.060*Math.sin(t*1.68));
         const tendon=.0029*Math.exp(-(((Math.abs(s)-.63)/.23)**2));
@@ -8314,21 +8314,44 @@
         const d=root(s,t+1/21),c=root(s+.1,t+1/21);
         quad(m,a,b,c,d,'#9e6046',-14,[0,1.27,0]);
       }
+      // His work shirt is unbuttoned just below the throat. Leave
+      // the ochre fabric visible between the two open leather wings.
+      const cotton=m.p.length;
+      for(const side of [-1,1]){
+        function shirt(y,f){
+          const open=clamp((y-bottom)/(top-bottom),0,1);
+          const edge=.060*Math.sin(1.68*open);
+          const x=side*(edge+(.066-edge)*f);
+          const wrinkle=.0032*Math.sin(y*112+side*32*x)*Math.sin(f*Math.PI);
+          return breast(x,y,.0065+wrinkle+.0036*Math.cos(107*x-13*y)-.002*f);
+        }
+        for(let i=0;i<34;i++)for(let j=0;j<14;j++){
+          const y=1.173+.006*i,a=j/14,b=(j+1)/14;
+          quad(m,shirt(y,a),shirt(y,b),shirt(y+.006,b),shirt(y+.006,a),'#866142',-4.25,[0,1.27,0]);
+        }
+      }
+      mapSurfaceTriangles(m,cotton,m.p.length,(x,y)=>atlasQuarter(0,.48+x*1.62,.117+(1.43-y)*1.33));
       for(const side of [-1,1]){
         const edge=(t,f)=>{
-          const [x,y,z]=root(side,t);
-          return [x+side*f*(.013+.005*t),y-.015*f*t,z+.002+.005*Math.sin(f*Math.PI)];
+          const y=1.198+.235*t;
+          const open=clamp((y-bottom)/(top-bottom),0,1);
+          const [x,,z]=root(side,open);
+          const drift=.004*Math.sin(t*5.9)*(1-open);
+          const crease=.003*Math.sin(13*t+.8*side);
+          const start=y<bottom?breast(x,y,.011)[2]:z;
+          return [x+drift+side*f*(.014+.004*open),y-.012*f*open,start+.004+(.006+crease)*Math.sin(f*Math.PI)];
         };
         for(let i=0;i<20;i++){
-          const t=i/27,v=(i+1)/27;
+          const t=i/27,v=(i+1)/27,start=m.p.length;
           for(let j=0;j<4;j++){
             const a=j/4,b=(j+1)/4;
-            quad(m,edge(t,a),edge(t,b),edge(v,b),edge(v,a),'#775238',-5,[0,1.27,0]);
+            quad(m,edge(t,a),edge(t,b),edge(v,b),edge(v,a),'#775238',-4.25,[0,1.27,0]);
           }
-          tube(m,edge(t,0),edge(v,0),.0016,.0016,'#52331f',6,-5);
+          mapSurfaceTriangles(m,start,m.p.length,(x,y)=>atlasQuarter(0,.48+x*1.62,.117+(1.43-y)*1.33));
+          tube(m,edge(t,0),edge(v,0),.0012,.0012,'#52331f',6,-5);
           tube(m,edge(t,.75),edge(t+.023,.75),.00062,.00062,'#ae8c5c',5);
         }
-        if(side>0)for(const h of [.28,.55]){
+        if(side>0)for(const h of [.14,.36,.56]){
           const at=edge(h,.5);
           tube(m,at,add(at,[0,0,.003]),.006,.005,'#352719',16);
           tube(m,add(at,[0,0,.003]),add(at,[0,0,.004]),.0038,.0036,'#a48553',12);
@@ -8406,12 +8429,29 @@
     const coat=mesh(),wrist=coat.wrist=mesh();
     coat.boothSurface='leather';
     coat.hand=hearthSleeve('forearm','rook',1,false).hand;
-    deckContour(coat,[0,0,0],[
-      [-.116,.049,.048,-.004],[-.114,.056,.055,-.004],[-.106,.059,.058,-.004],
-      [-.096,.057,.057,-.005],[-.089,.062,.061,-.006],[-.073,.065,.063,-.008],
-      [-.064,.061,.059,-.009],[-.057,.063,.062,-.010],[-.038,.059,.059,-.009],
-      [-.023,.057,.056,-.006],[.011,.049,.051],[.033,.034,.036]
-    ],'#593b27',36,true);
+    // Turn the leather back over itself. Carry the lining under the
+    // forearm instead of capping the opening with a flat disk.
+    const roll=[
+      [-.051,.049,.045],[-.065,.056,.050],[-.070,.059,.054],
+      [-.071,.064,.059],[-.069,.068,.062],[-.064,.070,.063],
+      [-.059,.069,.062],[-.055,.066,.059],[-.051,.067,.061],
+      [-.048,.072,.065],[-.043,.075,.067],[-.032,.075,.066],
+      [-.025,.072,.064],[-.021,.068,.060],[-.017,.070,.063],
+      [-.006,.073,.066],[.012,.070,.062],[.024,.059,.055],[.039,.041,.039]
+    ];
+    const count=80;
+    const turned=roll.map(([y,w,d],j)=>Array.from({length:count},(_,i)=>{
+      const a=i*TAU/count,twist=j/(roll.length-1);
+      const seam=Math.sin(2*a-.7)+.34*Math.sin(5*a+3*twist);
+      const fold=.0024*Math.sin(3*a+4*twist)+.0018*Math.cos(6*a-2*twist);
+      return [(w+fold)*Math.cos(a),y+.007*seam+.005*Math.cos(a+twist),(d+fold)*Math.sin(a)-.003];
+    }));
+    for(let j=1;j<turned.length;j++)for(let i=0;i<count;i++){
+      const k=(i+1)%count,lo=turned[j-1],hi=turned[j];
+      const inside=j<=3?add(hi[i],scale([hi[i][0],0,hi[i][2]],.35)):[0,0,0];
+      quad(coat,lo[i],hi[i],hi[k],lo[k],j<=3?'#33291f':'#593b27',-1,inside);
+    }
+    smoothBoothShell(coat,0);
     // Unwrap each face on its own side of the back seam. Interpolating
     // from +pi to -pi used to smear a full sleeve over one triangle.
     mapSurfaceTriangles(coat,0,coat.p.length,(x,y,z,center)=>{
@@ -8419,11 +8459,25 @@
       if(z<0&&x*center[0]<=0)a=center[0]<0?-Math.abs(a):Math.abs(a);
       return atlasQuarter(1,.67+.087*a/Math.PI,.62-y*.85);
     });
+    // Bind the piping and the broken thread to the rolled edge.
+    // These are separate from the broad leather texture.
+    const welt=(i,h)=>{
+      const p=turned[5][i];
+      return add(p,scale(unit([p[0],0,p[2]+.003]),h));
+    };
+    for(let i=0;i<count;i++){
+      const k=(i+1)%count;
+      tube(coat,welt(i,0),welt(k,0),.00135,.00135,'#483524',6);
+      if(i%13!==7)tube(coat,welt(i,.00128),V.mix(welt(i,.00128),welt(k,.00128),.61),.00053,.00053,'#a27c54',5);
+    }
+    while(coat.uv.length<coat.e.length*2)coat.uv.push(-1,0);
     deckContour(wrist,[0,0,0],[
       [-.253,.009,.009],[-.247,.015,.014],[-.241,.021,.019],[-.235,.030,.024],
       [-.230,.036,.027],[-.222,.035,.027],[-.208,.036,.029],[-.194,.037,.030],
-      [-.178,.039,.032,-.001],[-.145,.043,.038,-.002],[-.115,.047,.043,-.004],[-.093,.046,.042,-.004]
-    ],'#ad7454',36);
+      [-.178,.041,.034,-.001],[-.159,.046,.038,-.002],[-.135,.051,.043,-.003],
+      [-.109,.055,.048,-.004],[-.088,.057,.051,-.004],[-.066,.057,.052,-.004],
+      [-.048,.054,.049,-.004],[-.034,.051,.045,-.004]
+    ],'#ad7454',64);
     mapSurfaceTriangles(wrist,0,wrist.p.length,(x,y,z)=>atlasQuarter(0,.611+.53*x,.486-.36*(y+.16)-.20*z));
     wrist.e.fill(-15);
     // Paper over a polymer lining. The printing and crimp are part of

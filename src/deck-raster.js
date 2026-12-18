@@ -581,6 +581,12 @@ class DeckRaster {
          q[5]*=.61+.39*smoothStep(clamp(h/.022,0,1));
        }
      }
+     if(mesh.boothArm&&e[k]===-15&&panels){
+       const angle=Math.atan2(z+.004,x+.00001);
+       const lip=-.071+.007*(Math.sin(2*angle-.7)+.34*Math.sin(5*angle+.5))+.005*Math.cos(angle+.167);
+       const shade=.44+.56*smoothStep(clamp((lip-y+.004)/.039,0,1));
+       q[5]=(.78+.30*q[5])*shade;q[8]*=shade;
+     }
      if(e[k]===-14&&panels){
        // Fall into the shadow of the jaw at the top of the neckline.
        const shade=obj.jawLine?boothJawLight(obj.jawLine,x,y,z):1;
@@ -643,7 +649,7 @@ class DeckRaster {
    }
    const tag=obj.finish&&mesh.wearFaces?.[i/9];
    const tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14);continue}
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -654,10 +660,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null,panels=null,iris=0,throat=false){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null,panels=null,iris=0,fittedLight=false){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -819,7 +825,7 @@ class DeckRaster {
      const weight=clamp((pW+row*wY+col*wX)*invZ,0,1);
      const X=Math.floor(tx),Y=Math.floor(ty),fx=tx-X,fy=ty-Y;
      const A=4*(Y*panel.w+X),B=A+(X+1<panel.w?4:0),C=A+(Y+1<panel.h?4*panel.w:0),D=C+(B-A);
-     const exposure=throat?light:.78+.30*light,p=panel.pixels;
+     const exposure=fittedLight?light:.78+.30*light,p=panel.pixels;
      for(let k=0;k<3;k++){
       const top=p[A+k]+fx*(p[B+k]-p[A+k]),bottom=p[C+k]+fx*(p[D+k]-p[C+k]);
       pixels[at+k]+=weight*(exposure*(top+fy*(bottom-top))-pixels[at+k]);

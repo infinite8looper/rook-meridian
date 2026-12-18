@@ -57,6 +57,27 @@ test('both adult fits follow the same anatomical landmarks and have continuous s
  assert.notEqual(results.rook[0]/results.kade[0],results.rook[1]/results.kade[1]);
 });
 
+test('the rolled cuff leaves the broad forearm exposed and the band uncovered',()=>{
+ const {run}=game({startFree:false});
+ const fit=run(`(()=>{
+   const cuff=Landmarks.admissionsSleeve(),arm=cuff.wrist;
+   const lip=cuff.p.reduce((min,x,i)=>i%3===1?Math.min(x,min):min,0);
+   const widths=[];
+   for(let i=0;i<arm.e.length;i++){
+     if(arm.e[i]!==-15||Math.abs(arm.p[i*3+1]+.109)>.001)continue;
+     widths.push(arm.p[i*3]);
+   }
+   const coat=Landmarks.hearthCoat('rook',true);
+   const collar=coat.p.filter((x,i)=>i%3===1&&coat.e[(i-1)/3]===-14);
+   const cloth=coat.e.filter((e,i)=>e===-4.25&&coat.panelUV[3*i+2]>.8);
+   return {lip,arm:arm.boothArm,span:Math.max(...widths)-Math.min(...widths),
+     collar:Math.min(...collar),panels:cloth.length,grip:Landmarks.boothCupHand().boothArm};
+ })()`);
+ assert.ok(fit.lip>-.09&&fit.lip<-.07&&fit.span>.10&&fit.span<.12,JSON.stringify(fit));
+ assert.ok(fit.collar>1.225&&fit.collar<1.26&&fit.panels>0,JSON.stringify(fit));
+ assert.ok(fit.arm&&!fit.grip);
+});
+
 test('the GPU upload keeps skin detail separate from the six moving grip channels',()=>{
  const {run}=game({startFree:false});
  assert.ok(run(`(()=>{

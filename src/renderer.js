@@ -1011,7 +1011,7 @@ class SpaceRenderer{
       shade+=vec3(.095,.061,.038)*back*(.6+.53*vein);
       // Only Kade's resting hands are inside a cuff shadow. Rook's
       // exposed wrist runs along negative Y in the forearm frame.
-      bool arm=fittedSpeech<.5&&loc.y<-.09;
+      bool arm=portraitUV.z>6.5;
       if(fittedSpeech<.5&&!arm){
        // The cuff and the overlapping palm interrupt the amber edge.
        float knuckle=exp(-pow(abs(loc.z-.095)/.018,2.));
@@ -1035,10 +1035,9 @@ class SpaceRenderer{
        shade*=mix(vec3(.56,.44,.41),vec3(1.),ambient);
        shade+=vec3(.025,.043,.062)*ridge*ambient;
       }else{
-       float occlusion=arm?smoothstep(.111,.165,-loc.y):1.;
        float table=smoothstep(-.90,.23,nn.y);
        float hair=caseGrain(vec2(skin.x*1420.,skin.y*707.));
-       shade*=mix(vec3(.63,.47,.41),vec3(1.),occlusion)*(.78+.22*table);
+       shade*=.78+.22*table;
        shade*=vec3(1.,.96,.93)*(.96+.09*hair);
        if(arm)shade+=vec3(.046,.027,.015)*table;
        else shade+=vec3(.079,.045,.029)*ridge*smoothstep(.035,.09,loc.z);
@@ -1054,9 +1053,17 @@ class SpaceRenderer{
      if(portraitUV.z>5.5){
       if(em== -15.&&hasRelief>0.){
        vec3 detail=texture2D(relief,portraitUV.xy).rgb;
-       float coverage=clamp((portraitUV.z-6.)/.375,0.,1.);
+       float coverage=clamp(fract(portraitUV.z)/.375,0.,1.);
        vec3 ink=detail*(.86+.32*max(0.,dot(nn,high)))+.18*(cold+kicker);
        shade=mix(shade,ink,coverage*.79);
+       if(portraitUV.z>6.5){
+        // Follow the turned leather edge, including its twist. Apply
+        // the contact shadow to the skin after blending the artwork.
+        float a=atan(loc.z+.004,loc.x+.00001);
+        float lip=-.071+.007*(sin(2.*a-.7)+.34*sin(5.*a+.5))+.005*cos(a+.167);
+        float contact=smoothstep(-.004,.035,lip-loc.y);
+        shade*=mix(vec3(.48,.39,.32),vec3(1.),contact);
+       }
       }
      }else if(portraitUV.z>2.5&&hasRelief>0.){
       vec3 detail=texture2D(relief,portraitUV.xy).rgb;
@@ -2881,7 +2888,7 @@ class SpaceRenderer{
   if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const surface=obj.m.boothSurface;
-  const portraitFit=obj.m.boothPortrait||(surface==='leather'?3:surface==='canvas'?4:surface==='ceramic'?5:surface==='skin'?6:0);
+  const portraitFit=obj.m.boothPortrait||(surface==='leather'?3:surface==='canvas'?4:surface==='ceramic'?5:surface==='skin'?(obj.m.boothArm?7:6):0);
   if(portraitFit||this.portraitFit){
    gl.uniform1f(this.loc(p,'portraitFit'),portraitFit);this.portraitFit=portraitFit;
   }

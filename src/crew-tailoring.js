@@ -53,9 +53,12 @@ function boothExpression(m,brow=false){
    const far=smoothStep(clamp((.036-x)/.046,0,1));
    const pull=ramp;
    const lip=oval(0,.070,.026,.010),dimple=oval(.045,.072,.010,.013);
-   pose.p[j]+=pull*(.0044*corner+.0031*cheek)*clamp(x/.022,-1,1);
-   pose.p[j+1]+=pull*((.0054+.0103*far)*corner+.0081*cheek+.0055*lip+.0049*dimple);
-   pose.p[j+2]+=pull*((.0018-.004*far)*corner+.0032*cheek-.0015*dimple);
+   // Carry the visible corner back toward the ear as the cheek
+   // rises. Leave the centre close to the fixed dental arch.
+   const near=smoothStep(clamp((x-.007)/.023,0,1));
+   pose.p[j]+=pull*((.0044+.003*near)*corner+.0031*cheek)*clamp(x/.022,-1,1);
+   pose.p[j+1]+=pull*((.0054+.0103*far-.00055*near)*corner+.0091*cheek+.0055*lip+.0053*dimple);
+   pose.p[j+2]+=pull*((.0018-.004*far-.0057*near)*corner+.0042*cheek-.0023*dimple);
  }
  fitBoothNormals(pose);
  const changes=[];
@@ -230,6 +233,7 @@ function fitBoothSkin(m,name){
  const eye=V.unit([-x[2],-y[2],-z[2]]);
  const out=m.panelUV=new Float32Array(m.p.length);
  m.boothSurface='skin';
+ m.boothArm=name==='arm';
  const ease=n=>smoothStep(clamp(n,0,1));
  for(let i=0;i<m.p.length;i+=3){
    if(m.e[i/3]!==-15)continue;
@@ -267,10 +271,10 @@ function fitBoothSkin(m,name){
    }else if(name==='lower'){
      u+=48;v-=17;
    }else{
-     u=265+1.14*(u-332);v=697+.95*(v-695);
+     u=273+.90*(u-332);v=697+.87*(v-695);
      // Keep the same stretch of skin on both sides of the bracelet.
      if(b<=-.222){u=405+780*(-b-.241)+190*a;v=711+.85*(v-722)}
-     else weight*=1-.56*ease((b+.166)/.054);
+     else weight*=1-.25*ease((b+.106)/.052);
    }
    if(name==='arm'&&b<=-.222){
      out[i]=clamp(u,399,445)/1672;out[i+1]=clamp(v,682,742)/941;out[i+2]=weight;
@@ -345,9 +349,9 @@ function fitBoothPanel(m,name){
    // Sample the exposed throat independently of the two turned edges.
    // Keep the entire patch on bare skin, clear of the two jacket
    // openings. A larger cut on Kade's right picked up a lapel seam.
-   const level=rook?clamp((b-1.234)/.188,0,1):clamp((b-1.328)/.090,0,1);
+   const level=rook?clamp((b-1.239)/.183,0,1):clamp((b-1.328)/.090,0,1);
    panel[i]=(rook?491-a*(287+553*level):1283-a*492-6*level)/1672;
-   panel[i+1]=(rook?502-level*98:467-level*46)/941;
+   panel[i+1]=(rook?541-level*137:467-level*46)/941;
    panel[i+2]=1;
    continue;
   }
@@ -355,6 +359,17 @@ function fitBoothPanel(m,name){
    // Two lapels with the undershirt between them. No sampling through
    // the throat or through the other arm across the chest.
    if(rook){
+    if(m.e[i/3]===-4.25){
+     const drop=clamp((1.365-b)/.18,0,1);
+     // Keep the sampling islands on either side of the open V.
+     const chest=clamp((1.35-b)/.143,0,1);
+     const seam=.06*Math.sin(1.68*clamp((b-1.239)/.183,0,1));
+     const width=clamp((Math.abs(a)-seam)/.044,0,1);
+     panel[i]=(a>=0?426+45*chest-18*width:550-45*chest+13*width)/1672;
+     panel[i+1]=(466+drop*146)/941;
+     panel[i+2]=.95;
+     continue;
+    }
     if(m.e[i/3]===-4){
      // A separate cutting pattern for the turned wings. Stay inside
      // the illustrated leather around the neck, away from skin and hair.
@@ -390,7 +405,7 @@ function fitBoothPanel(m,name){
   }else{
    const lo=edges[0][0],hi=edges.at(-1)[0];
    if(name==='rookRight')u-=39;
-   if(name==='rookRoll')u-=45;
+   if(name==='rookRoll')u-=72;
    if(name==='rookCuff'||name==='rookLeft')u-=34;
    const plate=name.startsWith('plate');
    if(plate){
