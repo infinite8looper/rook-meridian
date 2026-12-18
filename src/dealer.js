@@ -180,7 +180,8 @@ function serviceReceipt(order,title){
   charges.map(c=>'<div><span>'+esc(c.item.replace(/^1 shield batteries$/,'1 shield battery').replace(/^1 nanobot canisters$/,'1 nanobot canister').replace(/^1 rounds · /,'1 round · '))+(c.lots>1?' · '+num(c.lots)+' lots':'')+'</span><b>'+num(c.paid)+' cr</b></div>').join('')+
   '<div><strong>Paid to the clerk</strong><b>'+num(charges.reduce((s,c)=>s+c.paid,0))+' cr</b></div></section>':'';
 }
-function weakestFitting(){
+function weakestFitting(){return wornFittings()[0]}
+function wornFittings(){
  const parts=weaponMounts().map(m=>({name:U.guns[m.index].name,socket:m.key,
   integrity:ceilCaseReading(100*(1-gunSocketWear(m)/gunConditionScale(m.index)))}));
  const launcher=p.launcherOwned.indexOf(p.secondary);
@@ -189,7 +190,7 @@ function weakestFitting(){
  const generator=fittedShieldCase();
  if(generator?.wear)parts.push({name:shieldModel(generator.id).name,socket:'Shield generator',integrity:shieldCaseIntegrity(generator)});
  if(engine)parts.push({name:thrusterModel(engine.id).name,socket:'Thruster',integrity:Math.floor(100*(1-engine.wear))});
- return parts.filter(part=>part.integrity<100).sort((a,b)=>a.integrity-b.integrity)[0];
+ return parts.filter(part=>part.integrity<100).sort((a,b)=>a.integrity-b.integrity);
 }
 function gunRepairCost(index,wear){
  return ceilCaseReading((U.guns[index].price||160)*.5*wear/gunConditionScale(index));

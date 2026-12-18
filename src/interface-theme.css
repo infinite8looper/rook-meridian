@@ -1729,6 +1729,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .dockbanner.silver-wire{padding:1em 1.2em;max-width:34rem;background:linear-gradient(110deg,#10222ef5,#142635cc);border-left:3px solid #d99b61;box-shadow:inset 0 1px #badaed44,0 8px 24px #0003}
 .dockbanner.silver-wire h2{font-size:1.5rem;margin:.25em 0}
 .dockbanner.silver-wire p{line-height:1.43;margin:.45em 0}
+.silver-wire .preflight{margin-top:.75em;padding-top:.65em;border-top:1px solid #badaed44;font-variant-numeric:tabular-nums}
+.silver-wire .service-alert,.bay-work .service-alert{color:#ffca91}
 .dockbanner.silver-wire .actions{margin-top:.9em;flex-wrap:wrap}
 
 /* A folded dispatch slip. The two editions share the crease and numeral. */

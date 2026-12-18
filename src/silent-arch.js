@@ -117,7 +117,8 @@ function silverDepartureNote(){
  const stock=same||i==null?'':button('Inspect Lintel · '+num(shipCost(i))+' cr','silverhull','smallBtn');
  return '<article class="dockbanner silver-wire"><span class="eyebrow">Silver Spire · Relief flight</span><h2>Aki Noda</h2>'+
   '<p>'+personal+'</p><p>Keep batteries for the climb after the patrol. The cruiser can see into the top of the shaft.</p>'+
-  '<div class="actions">'+stock+button('Batteries · '+p.bats+' / '+hull.repairCapacity,'service','smallBtn')+'</div></article>';
+  silverPreflight()+'<div class="actions">'+button('Inspect guns','armtab:guns','smallBtn')+
+  button('Repairs & reserves','service','smallBtn')+stock+'</div></article>';
 }
 function inspectSilverHull(){
  if(mode!=='station'||lastPortTab!=='concourse'||!silverDepartureDesk())return;
