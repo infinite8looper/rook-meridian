@@ -124,3 +124,17 @@ test('Amber reports the visible reinforcement and drops unsent calls about destr
  run("hurt(reinforcement,1e5);updateEvacuationFlight(.1);resume();updateEvacuationFlight(26)");
  assert.ok(run("!state().ridgeFlight.calls.includes('second')&&!state().ridgeFlight.heard.includes('second')"));
 });
+
+test('the lighter escort uses formation, keeps a hostile mark and lets the transport berth alone',()=>{
+ const run=flightVisit(3,'liftChart');
+ run("const lighter=expeditionShip('lighter'),carrier=laneRoutePort(ferryName);focusId=lighter.id");
+ assert.match(run('evacuationHelmControl().action'),/F4/);
+ run("tapHelm();flight.pos=V.add(lighter.pos,[202,0,0]);updateEvacuationFlight(.1)");
+ assert.ok(run("flight.auto===lighter.id&&flight.autoMode==='formation'"));
+ assert.match(run('brief()'),/202 m/);
+ run("const mark=expeditionHostiles()[0];focusId=mark.id;tapHelm()");
+ assert.ok(run("target()===mark&&flight.auto===lighter.id&&helmButton().hidden"));
+ run("flight.pos=V.add(carrier.pos,[900,0,0]);updateEvacuationFlight(.1)");
+ assert.ok(run("!flight.auto&&!flight.throttle&&!flight.cruise&&target()===mark"));
+ assert.match(run('brief()'),/Hold outside/);
+});
