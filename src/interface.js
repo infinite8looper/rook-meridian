@@ -941,6 +941,18 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='weigh'){weighHouseAction(k);return}
  if(a==='brass'){willowChangeAction(k);return}
  if(a==='kestrel'){kestrelAction(k);return}
+ if(a==='visitberth'){
+  const leg=independentBerthGuide();
+  if(leg?.control.action===action)plotLocalCourse(leg.port,true);
+  return;
+ }
+ if(a==='sectorleg'){
+  const leg=sectorLegGuide();
+  if(leg?.control?.action!==action)return;
+  if(leg.direct)maneuver('dock',leg.goal);
+  else plotLocalCourse(leg.goal,true);
+  return;
+ }
  if(a==='copycourse'){plotSecondCopy();return}
  if(a==='copyhelm'){
   const control=secondCopyGuide()?.control;

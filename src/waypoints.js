@@ -119,3 +119,51 @@ function restoreChartHelm(s){
  if(c&&!s.ride&&!s.ring&&selected?.kind==='lane'&&selected===escortRing(c.itinerary[0])&&flight.auto)return;
  focusId=selected?.id??null;
 }
+
+// A sector route names the final system. Orders follow just the next
+// crossing so a pilot can divert, explore or change ships at every stop.
+function sectorLegGuide(){
+ if(!routeEnd||p.mission||p.port||mode!=='flight'||p.slot!=='free'&&p.chapter<13||
+    warp||flight.sequence||flight.dockingWait||flight.gateQueued||flight.berthQueued||
+    flight.autoMode==='formation'||heldDockOrder()||releasedDestination()||
+    p.secondCopy?.course||p.fennClaim?.course)return;
+ const path=chartedPath(p.system,routeEnd);
+ if(path.length<2)return;
+ const goal=routeTarget(path);
+ const jumps=path.length-1,next=DisplayNames.text(path[1]);
+ const title=DisplayNames.text(routeEnd)+' · '+jumps+(jumps===1?' jump':' jumps')+' left';
+ if(!goal||goal.destination!==path[1]||!chartContactVisible(goal))
+  return {title,hint:'Find the passage to '+next+' or buy a survey at a bar.'};
+ const restricted=concordGateRestriction(goal);
+ if(restricted)return {title,hint:restricted};
+ const gate=goal.kind==='hole'?'Jump hole':'Gate';
+ const distance=displayDistance(dist(flight.pos,goal.pos));
+ const via=gate+' to '+next+' · '+distance;
+ const course=flight.localCourse;
+ if(course){
+  if(course.destination!==goal.id||!course.requestDock)return;
+  const legs=course.itinerary.length;
+  return {title,hint:via+(legs?' · '+legs+(legs===1?' lane leg':' lane legs'):'')};
+ }
+ if(flight.auto===goal.id&&flight.autoMode==='dock')return {title,hint:'Crossing to '+next+' · '+distance};
+ if(transit||flight.auto||!canRouteToBerth(goal))return;
+ const outage=beringReleaseGuide();
+ const action='sectorleg:'+encodeURIComponent(JSON.stringify([p.system,routeEnd,goal.id,!!outage]));
+ if(outage)return {title,hint:outage,goal,direct:true,control:{label:'Bypass lane to '+next,action}};
+ return {title,hint:via+' · N → F3 direct',goal,control:{label:'Fly to '+next,action}};
+}
+
+// On arrival the ship's receiver may already be tuned to a station.
+// Leave the destination optional and do not replace an active course.
+function independentBerthGuide(){
+ if(p.mission||p.port||routeEnd||mode!=='flight'||p.slot!=='free'&&p.chapter<13||
+    flight.auto||flight.localCourse||flight.dockingWait||flight.gateQueued||
+    flight.berthQueued||heldDockOrder()||releasedDestination())return;
+ const port=consoleBerth();
+ if(!port||!['station','planet'].includes(port.kind))return;
+ const distance=dist(flight.pos,navigationPoint(port));
+ const title=DisplayNames.text(port.name)+' · '+displayDistance(distance);
+ const hint='F3 to dock directly · L for other contacts';
+ const action='visitberth:'+encodeURIComponent(p.system)+'/'+port.id;
+ return {title,hint,port,control:{label:'Plot course and dock',action}};
+}
