@@ -85,6 +85,7 @@ test('partly unloaded live freight waits outside the hull and the pilot can make
  for(let i=0;i<3;i++){press();updateSalvageTractor(2);reload()}`);
  assert.ok(run('load()===holdSize()&&graveState(hen()).remaining===1'));
  assert.equal(run("p.basis['Alien Organisms']"),5);
+ assert.equal(run("notebookRecoveries(notes().find(e=>e.name==='Brood Hen')).find(r=>r.name==='Alien Organisms').count"),19);
  assert.ok(run("dist(flask().pos,flight.pos)>pilotModelRadius()+flask().r"));
  assert.match(run("independentBrief()"),/Hold full.*× 1/);
  run("press()");
@@ -109,4 +110,33 @@ test('buying a survey keeps the route at the counter without changing the active
  assert.match(run('brokerChartReceipt()'),/Course plotted/);
  run("p.visited.push(bill)");
  assert.equal(run('brokerChartReceipt()'),'');
+});
+
+test('the notebook only links recovered lots and can retrace a gun to its source after changing systems',()=>{
+ const run=pilot(true);
+ run(`doAction('rumor');doAction('rumor');doAction('wrecklead:Strike%20Plate');embark();
+ const plate=wreck('Strike Plate');
+ at(plate.pos,[0,0,-90]);focusId=plate.id;updateDiscoveries();
+ const key=JSON.stringify(['wreck',['Sigma-17',plate.name]]),lots=()=>notebookRecoveries(p.notebook[key]);
+ openDawnStores(plate,plate.pos)`);
+ assert.equal(run("lots().length"),0);
+ run("press();updateSalvageTractor(2)");
+ assert.equal(run("lots().length"),1);
+ assert.equal(run("lots()[0].count"),2);
+ assert.doesNotMatch(run('recoveryNotebook(p.notebook[key])'),/warheads|Turret/);
+ run(`press();updateSalvageTractor(2);press();updateSalvageTractor(2);reload();press();
+ const entry=()=>p.notebook[notebookChoice];
+ const followRow=i=>doAction('recoveryentry:'+encodeURIComponent(recoveryLinks(entry())[i].key));
+ const inspectMesh=()=>notebookModel(entry(),renderer).mesh.p.length>0;`);
+ assert.ok(run("page==='notebook'&&notebookChoice===key&&inspectMesh()"));
+ assert.match(run('ui.innerHTML'),/2 × COBALT MATCH.*1 × Long Draw Mk I Turret.*10 × Null Letter warheads/);
+ for(const [i,type] of ['gun','gun','cartridge'].entries()){
+  run('followRow('+i+')');
+  assert.equal(run('entry().type'),type);
+  assert.ok(run('inspectMesh()&&recoveryLinks(entry())[0].key===key'));
+  run('followRow(0)');
+  assert.equal(run('notebookChoice'),run('key'));
+ }
+ run("doAction('recoveryentry:wrong');back();arrive('Bering');enterFlight();reload()");
+ assert.ok(run("lots().length===3&&lots()[0].count===2&&recoveryLinks(p.notebook[lots()[0].key])[0].key===key"));
 });

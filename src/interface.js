@@ -1166,9 +1166,10 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(page==='notebook'){
   if(a==='pumpplay'){playPumpArchive();return}
   if(a==='hollispin'){markHollisFix(Number(k));return}
-  if(a==='shiprecord'){
-   const link=relatedShipEntry(p.notebook[notebookChoice]);
-   if(!link)return;
+  if(a==='shiprecord'||a==='recoveryentry'){
+   const entry=p.notebook[notebookChoice];
+   const link=a==='shiprecord'?relatedShipEntry(entry):recoveryLinks(entry).find(row=>encodeURIComponent(row.key)===k);
+   if(!link||!validNotebookEntry(p.notebook[link.key]))return;
    notebookChoice=link.key;notebookGroup=p.notebook[link.key].type;
    notebookPage();
    $('.notebook-layout .catalogItem.active')?.scrollIntoView?.({block:'nearest'});

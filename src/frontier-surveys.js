@@ -162,7 +162,7 @@ function outerWreckManifest(wreck,gunLot){
   return lots;
  }
  if(site.legacy){
-  const prior=p.discovered?.[p.system+'/'+site.legacy];
+  const prior=p.discovered?.[(wreck.system||p.system)+'/'+site.legacy];
   return [gunLot(site.gun,prior?1:2),gunLot('Gunslinger Mk I Turret',1),{name:'Null Letter warheads',count:10,kind:'warheads'}];
  }
  const lots=[gunLot(site.gun,2),gunLot('Flashpoint Turret',4)];

@@ -77,7 +77,11 @@ function wreckLeadGuide(){
  if(!e||(!e.wreckLead&&!(e.outerWreck&&e.kind==='wreck')))return;
  const site=wreckLead(e.wreckLead||e.name);
  if(!site)return;
- if(e.kind==='wreck'&&e.salvaged)return {title:e.name+' · empty cradle',hint:'Recovery recorded · open the notebook to inspect the hull'};
+ if(e.kind==='wreck'&&e.salvaged){
+  const key=JSON.stringify(['wreck',[p.system,e.name]]);
+  const control=validNotebookEntry(p.notebook?.[key])&&{label:'Inspect recovery',action:'wreckhelm:'+e.id+'/book',command:'book',key};
+  return {title:e.name+' · empty cradle',hint:'Recovery recorded in the notebook',control};
+ }
  const mark=e.wreckLead?e:world.find(q=>q.wreckLead===site.name);
  if(!mark)return;
  const ship=e===mark?world.find(q=>q.kind==='wreck'&&q.outerWreck&&q.name===site.name):e;
@@ -128,6 +132,7 @@ function wreckLeadHelm(action){
    record.pos=nativeWreckPoint(p.system,record.reverse?site.search.start:site.search.end);
    e.pos=record.pos.slice();maneuver('goto',e);save();break;
   }
+  case 'book':notebookGroup='wreck';notebookChoice=control.key;openPage('notebook');break;
   case 'cargo':openPage('cargo');break;
   case 'tow':startSalvageTractor(control.lot);break;
  }
