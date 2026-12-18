@@ -286,7 +286,13 @@ test('the booth detail wipe registers both crops against one fresh game frame',a
  const draws=[],copies=[];
  function canvas(){
    const ctx={drawImage(...args){draws.push(args)},putImageData(...args){copies.push(args)},fillRect(){},
-     getImageData(){return {data:new Uint8ClampedArray(1672*941*4)}}};
+     getImageData(){
+       const data=new Uint8ClampedArray(1672*941*4);
+       if(ctx.canvas===live)for(let y=366;y<420;y++){
+         data.fill(captures===1?104:17,4*(y*1672+1304),4*(y*1672+1333));
+       }
+       return {data};
+     }};
    return ctx.canvas={getContext:()=>ctx};
  }
  const live=canvas(),proof=canvas(),split={value:50},wipe={},delta={};
@@ -321,6 +327,14 @@ test('the booth detail wipe registers both crops against one fresh game frame',a
  assert.deepEqual(copies.at(-1).slice(1),[-465,-302]);
  select('armor');
  assert.deepEqual(copies.at(-1).slice(1),[-1377,-360]);
+ select('jaw');
+ assert.deepEqual(copies.at(-1).slice(1),[-436,-392]);
+ assert.match(elements.error.textContent,/Selected area 0\.0/);
+ select('seam');
+ assert.deepEqual(copies.at(-1).slice(1),[-1224,-417]);
+ select('ear');
+ assert.deepEqual(copies.at(-1).slice(1),[-1304,-366]);
+ assert.match(elements.error.textContent,/Selected area 104\.0 .*29 × 54 pixels/);
  delta.checked=false;delta.onchange();
  assert.equal(split.disabled,false);
  select('');
@@ -328,6 +342,9 @@ test('the booth detail wipe registers both crops against one fresh game frame',a
  assert.equal(captures,1);
  controls.capture=true;draw();
  assert.equal(captures,2);
+ assert.match(elements.error.textContent,/Full frame/);
+ select('ear');
+ assert.match(elements.error.textContent,/Selected area 17\.0/);
  assert.equal(draws.filter(args=>args[0]===space).length,2);
 });
 

@@ -55,9 +55,11 @@ function compareFrame(game,controls,source){
   jacket:[167,311,624,325],patrol:[968,318,586,338],
   mug:[180,543,546,282],hands:[1086,527,514,242],
   collar:[294,345,390,264],neck:[1100,322,340,207],cuff:[30,542,393,234],
-  smile:[465,302,182,123],armor:[1377,360,236,163]};
+  smile:[465,302,182,123],armor:[1377,360,236,163],
+  jaw:[436,392,124,59],seam:[1224,417,80,70],ear:[1304,366,29,54]};
  const choices=panel.querySelectorAll('[data-pair]');
- let difference,focus='';
+ let difference,focus='',summary='';
+ const errors={};
  for(const choice of choices)choice.onclick=()=>{
   focus=choice.dataset.pair;
   for(const button of choices)button.setAttribute('aria-pressed',String(choice===button));
@@ -70,6 +72,7 @@ function compareFrame(game,controls,source){
   caption.textContent=delta.checked?'Absolute differences at 3× brightness':
     paired?'Game on the left, painting on the right':'Slide to the right to reveal the game or left to reveal the painting.';
   const [x,y,w,h]=crops[focus]||[0,0,width,height];
+  score.textContent=focus?'Mean absolute RGB error out of 255  ·  Selected area '+errors[focus]+'  ·  '+w+' × '+h+' pixels':summary;
   if(paired){
    display.width=w*2+2;display.height=h;
    output.drawImage(live.canvas,x,y,w,h,0,0,w,h);
@@ -99,7 +102,10 @@ function compareFrame(game,controls,source){
    for(let j=y;j<y+h;j++)for(let i=(j*width+x)*4,end=i+w*4;i<end;i+=4)sum+=data[i]+data[i+1]+data[i+2];
    return (sum/(w*h*3)).toFixed(1);
   };
-  score.textContent='Mean absolute RGB error out of 255  ·  Rook '+mean(340,112,290,320)+'  ·  Kade '+mean(1104,128,296,318)+'  ·  Full frame '+mean(0,0,width,height)+'  ·  Source '+canvas.width+' × '+canvas.height;
+  // Measure the same captured pixels used by the wipe, before the
+  // diagnostic brightness boost clips the largest differences.
+  for(const [key,rect] of Object.entries(crops))errors[key]=mean(...rect);
+  summary='Mean absolute RGB error out of 255  ·  Rook '+mean(340,112,290,320)+'  ·  Kade '+mean(1104,128,296,318)+'  ·  Full frame '+mean(0,0,width,height)+'  ·  Source '+canvas.width+' × '+canvas.height;
   for(let i=0;i<data.length;i+=4)for(let c=i;c<i+3;c++)data[c]*=3;
   panel.hidden=false;paint();panel.scrollIntoView({block:'start'});
  }
@@ -219,6 +225,9 @@ ${takes.map(({speaker,line},index)=>'<option value="'+index+'">'+speaker+' · '+
 <button data-pair="cuff" aria-pressed="false">Rook’s cuff</button>
 <button data-pair="neck" aria-pressed="false">Kade’s neckline</button>
 <button data-pair="armor" aria-pressed="false">Kade’s armor</button>
+<button data-pair="jaw" aria-pressed="false">Rook’s jaw</button>
+<button data-pair="seam" aria-pressed="false">Kade’s collar seam</button>
+<button data-pair="ear" aria-pressed="false">Below Kade’s ear</button>
 </nav>
 <nav><label><input type="checkbox" id="wipe" disabled> Wipe detail</label>
 <label>Split <input type="range" id="split" min="0" max="100" value="50"></label>
