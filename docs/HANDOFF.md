@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 18 · Hearth seated pose and lip motion
+
+**People first** · [Review 927 on this Mac](http://127.0.0.1:8942/carrier-927/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s → Rook’s jacket, collar and smile. Use Wipe detail and Split, then Back to game → Mug and hand → Replay at ¼ speed. Keep the visual work in the Hearth study on expansion/beams-and-discoveries until Jeremy has reviewed it. The game on main has not changed.
+
+**9757dcb6** · Rook’s shoulder lift now leads the reach independently of the collar. Fitted the upper arm and shoulder seam, shaped the jacket over the deltoid and cut the leather texture from the posed sleeve. Adjusted lip curvature, corner lift and illumination on the dental arches. The fitting process and remaining differences are in docs/SCENE-DETAIL.md under Review 927.
+
+**Evidence** · 235 targeted Node 22.16 tests passed after the last texture change. The new reach check samples at 60 Hz. The static build generated two temporary pilots. Verified the served review page and game bundle, original painting and ten matching audio files via HTTP. Inspected isolated game software renders of the fitted characters, the two-shot with furniture, and Rook’s speaking camera. Browser capture and continuous playback with sound remain unverified in this environment.
+
+**Next** · On Rook’s own speaking camera the M at 2.09 s closes but the 2.16 s vowel barely opens. Check the actual camera in addition to the existing fixed-camera enamel test. Compare speech across the take before changing the viseme shapes. Check the jaw shadow, the left edge of the nearer elbow (about 40 px inboard), the far sleeve (too broad), the hand size and thumb contact against the painting. Kade’s gaze, finger contact, wrist silhouettes and harness still need the same close review. Keep the other rooms behind visual sign-off.
+
 ## December 18 · Hearth collars, shoulders and comparison controls
 
 **People first** · [Review 926 on this Mac](http://127.0.0.1:8942/carrier-926/review-hearth.html?start=askkade) → Hearth · Ask Kade → Compare at 4 s. Select either face or the new smile, neckline, collar, cuff and armor details. Enable Wipe detail and drag Split. The painting is at 0%, the game at 100%. Back to game → Match booth detail → Replay at ¼ speed or Pose. Use Play voice separately. See docs/SCENE-DETAIL.md for rebuilding, fitting and review. Keep this work on expansion/beams-and-discoveries until Jeremy approves the pilot scene.
