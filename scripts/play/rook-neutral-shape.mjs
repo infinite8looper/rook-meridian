@@ -47,17 +47,18 @@ function head(x,y,z,hair){
  ];
 }
 
-function torso(x,y,z){
+function torso(x,y,z,refine){
  const front=ramp(-52,70,z);
  const collar=ramp(1360,1520,y);
  const inset=ramp(103,35,Math.abs(x))*ramp(30,85,z);
  const shoulder=ramp(82,165,Math.abs(x))*band(1280,1380,1420,1460,y);
  const waist=ramp(1250,1080,y);
  const opening=ramp(62,0,Math.abs(x))*ramp(28,76,z)*ramp(1280,1445,y);
+ const lining=refine?17*ramp(58,34,Math.abs(x))*band(1360,1384,1447,1496,y)*ramp(12,58,z):0;
  const placket=band(0,19,53,73,Math.abs(x))*ramp(42,87,z)*band(1310,1367,1442,1489,y);
  return [x*(1+.20*collar+.045*shoulder-.022*waist),
    y+collar*(9-41*front+8*inset)-8*shoulder+10*waist-28*opening,
-   z*(1+.17*waist+.14*ramp(0,-88,z))+(17*waist-4)*front-2*collar+32*ramp(1220,1090,y)*ramp(0,-107,z)-17*band(1260,1380,1390,1470,y)*ramp(-54,-113,z)-23*placket];
+   z*(1+.17*waist+.14*ramp(0,-88,z))+(17*waist-4)*front-2*collar+32*ramp(1220,1090,y)*ramp(0,-107,z)-17*band(1260,1380,1390,1470,y)*ramp(-54,-113,z)-23*placket-lining];
 }
 
 function legs(x,y,z,boot){
@@ -73,9 +74,23 @@ function legs(x,y,z,boot){
    z*(boot?1.28:width+.09*thigh+.06*calf)-back+2*thigh+9*band(690,767,830,953,y)];
 }
 
-function arm(x,y,z,hand,s){
+function arm(x,y,z,hand,s,refine){
  const ease=ramp(1420,1150,y),wrist=band(732,850,947,1120,y);
  const reach=14*ease+3*wrist;
+ if(hand&&refine){
+  // The palm drops from the wrist with the thumb in front. Preserve
+  // the scanned knuckles and only relax the last curl toward the leg.
+  const t=ramp(909,815,y),a=Math.cos(.76*t),b=Math.sin(.76*t);
+  const dx=x*s-223,dz=z-18;
+  const fingers=ramp(786,725,y),thumb=ramp(68,94,z)*ramp(842,788,y);
+  const knuckle=ramp(815,780,y);
+  const palm=dx+32*fingers;
+  return [
+   s*(223+reach+(1.18+.15*knuckle)*palm*a-dz*b-2*t-10*fingers+5*thumb),
+   y+12*ramp(875,712,y)-17*thumb,
+   18+palm*b+dz*a+16-8*fingers-5*thumb
+  ];
+ }
  if(hand){
   // Turn the palm slightly toward the thigh, then flex the fingertips.
   const t=ramp(917,832,y),angle=.91*t,a=Math.cos(angle),b=Math.sin(angle);
@@ -91,14 +106,14 @@ function arm(x,y,z,hand,s){
   z+16*wrist-3*band(887,1070,1160,1310,y)];
 }
 
-export function fitNeutralRook(draws){
+export function fitNeutralRook(draws,refine=false){
  for(const draw of draws){
   const {key,basis,scale,pos}=draw,m=draw.obj.m;
   const isHead=key.includes('arrival head'),isBoot=key.includes(' boot '),hand=key.includes(' hand ');
   const limb=hand||key.includes('forearm')||key.includes('sleeve');
   if(!limb&&!isHead&&!isBoot&&!key.includes('uniform')&&!key.includes('binding')&&!key.includes('trouser'))throw Error('Missing neutral cut for '+key);
-  const transform=isHead?head:key.includes('uniform')||key.includes('binding')?torso:
-   isBoot||key.includes('trouser')?(x,y,z)=>legs(x,y,z,isBoot):(x,y,z)=>arm(x,y,z,hand,Math.sign(pos[0]));
+  const transform=isHead?head:key.includes('uniform')||key.includes('binding')?(x,y,z)=>torso(x,y,z,refine):
+   isBoot||key.includes('trouser')?(x,y,z)=>legs(x,y,z,isBoot):(x,y,z)=>arm(x,y,z,hand,Math.sign(pos[0]),refine);
   const p=new Float64Array(m.p.length),n=new Float64Array(m.n.length);
   const world=(i,j)=>1000*(pos[j]+basis[0][j]*scale[0]*m.p[i]+basis[1][j]*scale[1]*m.p[i+1]+basis[2][j]*scale[2]*m.p[i+2]);
   const normal=(i,j)=>basis[0][j]*m.n[i]/scale[0]+basis[1][j]*m.n[i+1]/scale[1]+basis[2][j]*m.n[i+2]/scale[2];
@@ -127,7 +142,7 @@ export function fitNeutralRook(draws){
    for(let j=0;j<3;j++)n[i+j]/=len;
   }
   draw.obj.m={...m,p,n};
-  if(key.includes('uniform'))facing(draw);
+  if(key.includes('uniform'))facing(draw,refine);
   if(isHead)draw.obj.m.studioEye=[.0405,.1478];
   // Ground the boot soles after shortening the lower leg.
   draw.pos=[pos[0],pos[1]-.019,pos[2]];
@@ -136,7 +151,7 @@ export function fitNeutralRook(draws){
 
 // A turned cotton collar follows the clavicle down to the zipper. Build
 // the roll and both faces in 3D, using the existing shirt fabric island.
-function facing(draw){
+function facing(draw,refine){
  const m=draw.obj.m,extra={p:[],n:[],uv:[],c:[],e:[],panelUV:[]};
  const vertex=(p,n,rim)=>{
   const [x,y,z]=p;
@@ -154,6 +169,17 @@ function facing(draw){
  for(const side of [-1,1]){
   // Inner fold, roll, corner and outer return on the shoulder.
   const point=(u,t)=>{
+   if(refine){
+    // The shirt wraps up behind the neck. Its pressed edge and folded
+    // return rise over the chest, leaving a V between the two leaves.
+    const high=blend([39,1455,61],[72,1495,2],u);
+    const low=blend([1,1330,122],[60,1360,117],u);
+    const [x,y,z]=blend(low,high,t);
+    const wave=Math.sin(Math.PI*t),roll=Math.sin(Math.PI*u);
+    const seam=Math.exp(-(((u-.062)/.032)**2));
+    return [side*(x+3*wave+4*roll),y+6*roll*(1-t),
+     z+wave*(8+u*21)+roll*(10+u*4)+3*seam-12*ramp(.77,1,u)+6*wave*Math.sin(2*Math.PI*u)];
+   }
    const high=blend([41,1447],[69,1474],u);
    const low=blend([6,1356],[59,1368],u);
    const p=blend(low,high,t);

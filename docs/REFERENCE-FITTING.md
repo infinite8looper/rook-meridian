@@ -124,3 +124,36 @@ node scripts/play/compare-reference.mjs "$art" "$run/aligned" > "$run/control.js
 node scripts/play/review-reference.mjs "$run/fit" "$run/site" "$art"
 node scripts/play/serve-hearth-notes.mjs "$run/site" 8952
 ```
+
+## Rook · Joint fit across fourteen views
+
+[Pin a native render](http://127.0.0.1:8953/#rook/body-1/sheet) · [Inspect shape](http://127.0.0.1:8953/inspect.html?mode=shape#face-4) · [Compare colors](http://127.0.0.1:8953/inspect.html#face-1) · [View counts, cameras and hashes](art-reference/hearth/rook-01/volume-fit.json)
+
+This is a neutral study. The game and the older reviews are unchanged. Review the front collar, both palms, side jaw and the nape separately. The contour score says nothing about features inside the outline. Keep the judgment and pins on these exact images.
+
+1. Keep the PNGs and their crop rectangles fixed. Estimate yaw from the standing obliques, then render the previous geometry again as a control. The four revised angles are 50°, −32°, 139° and −139°. Framing and the ten other cameras are unchanged.
+2. Ease the curled fingers and turn the shirt facing around the throat. Bind materials before fitting. Capture a single neutral actor in millimetres, including the hand and garment geometry.
+3. For each native row and column trace the projected silhouette back to its triangle edge. Match entering and leaving edges separately. Fit displacements along the projected normals across all fourteen views together. Reduce the influence of distant matches as alignment improves.
+4. Solve for one smooth cubic displacement field with 24 mm control spacing. Penalize large corrections and differences between neighbouring controls. Limit stretch, protect the central face, keep the soles grounded and transform surface normals with the same field. The solver uses only the approved fitting sheets, even when rendering a separate check. Its fast projections are estimates.
+5. Render with DeckRaster at four samples per source pixel and check the final PNGs. The comparison uses the same pixel and silhouette tests as the previous study. Verify the actor fingerprint stays fixed. Capture independent views only once this version is frozen.
+
+| Native views | Previous | Previous with revised cameras | Joint fit |
+| --- | ---: | ---: | ---: |
+| Pooled silhouette overlap | 90.04% | 90.67% | 93.88% |
+| Exact RGBA pixels out of 4,717,920 | 14,437 | 14,755 | 15,259 |
+| Mean absolute RGB channel error out of 255 | 12.10 | 11.92 | 11.28 |
+
+Every silhouette improved against its own camera control. The back portrait still has 9,906 extra pixels and 2,516 missing, concentrated around the collar, shoulder slope and hair edges. The rear body angles each have over 21,000 extra pixels. Overlap ranges from 91.83% to 96.35%. All fourteen views miss the 99.5% threshold. The photographic backdrop, skin, hair, cloth and lighting differ in the raw comparison. A gray studio background alone cannot reproduce the artwork's varying background pixels.
+
+Use empty directories and a free port. The existing Mac review lives in the private folder ending in `Reviews/rook-49b102486b`.
+
+```sh
+run=$(mktemp -d)
+mkdir "$run/control" "$run/fit"
+art=docs/art-reference/hearth/rook-01
+node scripts/play/hearth-neutral-study.mjs "$run/control" "$art" --volume-control
+node scripts/play/hearth-neutral-study.mjs "$run/fit" "$art" --volume-fit
+node scripts/play/compare-reference.mjs "$art" "$run/control" > "$run/control.json" || test "$?" = 1
+node scripts/play/review-reference.mjs "$run/fit" "$run/site" "$art"
+node scripts/play/serve-hearth-notes.mjs "$run/site" 8953
+```
