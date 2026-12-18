@@ -111,6 +111,48 @@ test('both pilots keep elbow flexion, wrist bend and sideways deviation in range
  }
 });
 
+test('Rook carries the jacket over the table without folding the shoulder inside out',()=>{
+ const run=observe();
+ const stats=run(`(()=>{
+   renderer.canvas={width:1672,height:941};
+   const {camera}=hearthBarParty('booth',4,'','',0,4);
+   const [,up,forward]=camera.basis,f=470.5/Math.tan(camera.fov/2);
+   let clearance=1,join=0,rotation=0;
+   const tops=[];
+   for(let frame=0;frame<=240;frame++){
+     const t=frame/60;
+     for(const {upper,fore} of boothPose('booth',t,'rook')){
+       const q=upper.material.shoulder;
+       if(q.length!==4||Math.abs(Math.hypot(...q)-1)>1e-6)throw Error('bad sleeve rotation');
+       rotation=Math.max(rotation,2*Math.acos(q[3]));
+       join=Math.max(join,dist(fore.pos,mountToWorld([0,-.295,0],upper.pos,upper.basis,upper.scale)));
+       // The rolled cuff must lift before it crosses the near edge.
+       // Check every frame up to first contact, before compression.
+       if(t>1.5&&t<2.28&&!fore.material.cuffPlane){
+         const {pos,scale,basis}=fore,p=fore.build.p;
+         for(let i=0;i<p.length;i+=3){
+           const coord=k=>pos[k]+scale*(p[i]*basis[0][k]+p[i+1]*basis[1][k]+p[i+2]*basis[2][k]);
+           if(coord(0)<=-13.88)clearance=Math.min(clearance,coord(1)-.78);
+         }
+       }
+       if(frame!==240)continue;
+       const p=new DeckJointSkin(upper.build).pose(q).p;
+       let top=941;
+       for(let i=0;i<p.length;i+=3){
+         const v=V.sub(mountToWorld(p.slice(i,i+3),upper.pos,upper.basis,upper.scale),camera.eye);
+         top=Math.min(top,470.5-f*V.dot(up,v)/V.dot(forward,v));
+       }
+       tops.push(top);
+     }
+   }
+   return {clearance,join,rotation,tops};
+ })()`);
+ const info=JSON.stringify(stats);
+ assert.ok(stats.join<1e-6&&stats.clearance>.003&&stats.clearance<.05,info);
+ assert.ok(stats.rotation>.2&&stats.rotation<.58,info);
+ assert.ok(stats.tops.length===2&&stats.tops.every(y=>y>320&&y<365),info);
+});
+
 test('the hanging fingers clear the oak corner and seat before reaching for the cup',()=>{
  const run=observe();
  const report=run(`(()=>{

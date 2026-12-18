@@ -7671,7 +7671,11 @@
       // The donor's full opening and the fixed upper lip retain their shape.
       const seal=(booth?kade?.0032:.0028:.0017)*clamp((-speech[edit+1]-50)/65,0,1)*clamp((z-.098)/.012,0,1)
         *clamp(1-Math.abs(y-.063)/.008,0,1);
-      m.speechShape.push(speech[edit]*.0001*width,speech[edit+1]*.0001-seal,speech[edit+2]*.0001*depth,
+      // Carry the soft lower lip farther than the corners on opening.
+      // This delta vanishes at closure, including M, B and P.
+      const curl=booth&&pilot?smoothStep(clamp((-speech[edit+1]-75)/65,0,1))*
+        Math.exp(-(((x-.011)/.016)**2+((y-.061)/.011)**2))*smoothStep(clamp((z-.084)/.015,0,1)):0;
+      m.speechShape.push(speech[edit]*.0001*width,speech[edit+1]*.0001-seal-.0036*curl,speech[edit+2]*.0001*depth,
         speech[edit+3]*.001/width,speech[edit+4]*.001,speech[edit+5]*.001/depth);
       // The flared base ends below the turned-up collar in every head pose.
       const collar=fieldworker?smoothStep(clamp(-y/.092,0,1)):0;
@@ -7733,7 +7737,7 @@
       // Rook's upper arch is fixed to the skull. Set it high enough to
       // leave a narrow crescent of shadow above the lower lip at rest.
       const upper=booth&&pilot&&tissue===0;
-      const seat=upper?.00255-.001*smoothStep(clamp(Math.abs(v[i])/220,0,1)):0;
+      const seat=upper?.0027-.00035*smoothStep(clamp(Math.abs(v[i])/220,0,1)):0;
       m.p.push(v[i]*.0001*width,v[i+1]*.0001+seat+.0105*lift-(crown?(tissue===0?.0013:.0018):0),
         v[i+2]*.0001*depth+.004*lift-(crown?.0015:booth&&pilot&&tissue!==2?.004:0));
       m.n.push(...unit([v[i+3]/width,v[i+4],v[i+5]/depth]));
@@ -7742,7 +7746,9 @@
       // Light reaches the projecting incisors before the back of the arch or
       // tongue. Both renderers shade these occluded surfaces with the scene lamps.
       const front=clamp((v[i+2]-770)/300,0,1);
-      const light=tissue===2?.32+.38*front:.43+.53*front;
+      // In the three-quarter smile the lower row sits in the shadow of
+      // the upper arch. Keep it attached to the moving jaw during speech.
+      const light=tissue===2?.32+.38*front:upper?.45+.60*front:booth&&pilot?.26+.39*front:.43+.53*front;
       // Occlusion under the lip and between crowns. Use the donor
       // normals so this follows each tooth through both render paths.
       const shade=upper?(.72+.28*smoothStep(clamp((v[i+5]+50)/940,0,1)))
@@ -8568,6 +8574,16 @@
       const easeAtElbow=upper?1-.055*taper:1;
       const radius=r*(rook?(upper?1.032:1):.918)*easeAtElbow+
         pressed*(drape+seam+.0018*Math.cos(3*a+side*y*8));
+      if(rook&&upper){
+        // Tuck the front of the sleeve below the turned lapel. Leave
+        // the back full where it rolls into the padded shoulder.
+        const armhole=smoothStep(clamp((y+.195)/.135,0,1));
+        const inside=armhole*smoothStep(clamp((.39-side*c)/.93,0,1));
+        const front=smoothStep(clamp(s/.77,0,1));
+        const crown=smoothStep(clamp((y+.067)/.116,0,1));
+        return [radius*c-side*.025*ease+side*inside*front*.024,
+          y+.013*crown,radius*s*(.927-.44*inside*front)];
+      }
       return [radius*c-side*.038*ease,y,radius*s*(upper?.927:.965)];
     }));
     const last=rings.length-1;
@@ -8583,6 +8599,19 @@
       emit(j-1,i);emit(j,i);emit(j,k);emit(j-1,i);emit(j,k);emit(j-1,k);
     }
     for(const j of [0,last])cap(m,rings[j],rook?'#593b27':'#343445',0,[0,-.121,0]);
+    if(rook&&upper){
+      // A raised binding runs down the sleeve into the underarm dart.
+      // Sample the same rings as the jacket before fitting and skinning.
+      const trim=(j,i,h)=>add(rings[j][i],scale(normals[j][i],h));
+      for(const i of [12,12+side]){
+        for(let j=1;j<last;j++){
+          if(rows[j-1][0]<-.175||rows[j][0]>.048)continue;
+          const a=trim(j-1,i,.0006),b=trim(j,i,.0006);
+          tube(m,a,b,.00175,.00175,'#412617',6,-5);
+          if(j%2===0)tube(m,trim(j-1,i,.0023),trim(j,i,.0023),.00054,.00054,'#b88c64',5,-5);
+        }
+      }
+    }
     if(!rook&&!upper){
       // Turn the cut end of the patrol sleeve back over a knitted
       // cuff. Two bound edges and raised ribs share its taper.

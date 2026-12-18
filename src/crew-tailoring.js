@@ -56,8 +56,12 @@ function boothExpression(m,brow=false){
    // Carry the visible corner back toward the ear as the cheek
    // rises. Leave the centre close to the fixed dental arch.
    const near=smoothStep(clamp((x-.007)/.023,0,1));
+   // The outer corners lift while the middle of the lower lip drops.
+   // Carry the lip seam together even when he holds the smile closed.
+   const bow=oval(.038,.066,.011,.014),arch=oval(.011,.069,.015,.014);
+   const lift=oval(.014,.066,.009,.011)*smoothStep(clamp(-x/.012,0,1));
    pose.p[j]+=pull*((.0044+.003*near)*corner+.0031*cheek)*clamp(x/.022,-1,1);
-   pose.p[j+1]+=pull*((.0054+.0103*far-.00055*near)*corner+.0091*cheek+.0055*lip+.0053*dimple);
+   pose.p[j+1]+=pull*((.0054+.0103*far-.00055*near)*corner+.0091*cheek+.0055*lip+.0053*dimple+.0027*bow+.0013*arch+.0024*lift);
    pose.p[j+2]+=pull*((.0018-.004*far-.0057*near)*corner+.0042*cheek-.0023*dimple);
  }
  fitBoothNormals(pose);
@@ -73,15 +77,15 @@ function boothExpression(m,brow=false){
 // and its left and right cut edges. The head, hands and table stay out
 // of the cloth. Retain the original unwrap around the back and seams.
 const boothPanels={
- rookChest:[[-301,828],[-838,6,-.044],[44,-642,-.191],[68,376,-.252]],
+ rookChest:[[-301,837],[-835,6,-.044],[45,-652,-.194],[67,374,-.251]],
  kadeChest:[[467,826],[-701,-13,.089],[-112,-626,-.197],[-151,383,-.229]],
- rookRight:[[-538,-23],[-848,-338,-.034],[198,-638,.282],[284,-564,-.299],
-   [[352,263,320],[398,213,269],[463,154,279],[534,100,280],[580,73,253],[612,63,150],[665,56,74]]],
- rookRoll:[[-650,180],[-492,352,-.454],[-1066,-246,.195],[81,-1096,-.189],
+ rookRight:[[-541,-60],[-972,-379,-.049],[243,-804,.282],[311,-556,-.375],
+   [[348,270,321],[375,227,299],[402,202,279],[437,171,272],[463,154,279],[534,100,280],[580,73,253],[612,63,150],[665,56,74]]],
+ rookRoll:[[-668,193],[-392,507,-.451],[-1124,-204,.151],[29,-1058,-.245],
    [[580,124,155],[608,86,201],[625,76,203],[665,64,151],[707,60,140],[742,72,141]]],
- rookLeft:[[-116,-26],[-787,404,-.065],[-380,-517,.282],[-199,-612,-.281],
-   [[350,657,682],[400,704,758],[452,690,778],[485,675,784],[528,667,819],[574,654,832],[627,687,844],[698,707,837]]],
- rookCuff:[[-4,138],[-250,-763,.372],[1095,-357,.001],[-255,-786,-.361],
+ rookLeft:[[-115,-62],[-961,339,-.056],[-345,-757,.270],[-106,-604,-.370],
+   [[350,654,690],[375,683,731],[400,694,758],[452,690,778],[485,675,784],[528,667,819],[574,654,832],[627,687,844],[698,707,837]]],
+ rookCuff:[[-14,175],[-179,-913,.312],[1140,-215,.005],[-119,-683,-.418],
    [[501,730,776],[544,704,804],[595,662,835],[636,696,844],[695,702,839],[729,704,824]]],
  kadeRight:[[251,-2],[-836,-185,.113],[307,-610,.258],[-53,-625,-.285],
    [[499,1083,1101],[527,1019,1112],[581,996,1118],[631,994,1124],[710,1003,1090]]],
@@ -220,7 +224,7 @@ const boothSkinPatterns={
  grip:[[-412.411,251.238],[0,1046.341,.031],[-435.625,62.480,-.428],[953.823,28.536,-.195],
    [[627,521,548],[638,488,554],[646,453,542],[659,414,563],[681,401,559],
     [701,395,558],[727,394,553],[741,400,550],[753,423,549],[766,455,537]]],
- arm:[[-649.982,180.148],[-492.111,351.562,-.454],[-1066.248,-245.951,.195],[81.408,-1096.174,-.189],
+ arm:[[-668.235,192.916],[-391.556,506.735,-.451],[-1123.715,-204.103,.151],[29.254,-1057.577,-.245],
    [[643,217,242],[655,204,278],[668,190,334],[688,180,351],[711,170,345],[741,177,342],[749,207,339]]],
  upper:[[570.576,180.961],[-303.906,-65.192,.447],[-327.197,-974.085,-.074],[-939.895,360.179,-.119],
    [[600,1363,1383],[610,1343,1396],[631,1310,1390],[647,1286,1377],
@@ -336,15 +340,20 @@ function smoothBoothShell(m,first){
 function fitBoothPanel(m,name){
  const [origin,x,y,z,edges]=boothPanels[name];
  const chest=!edges,rook=name.startsWith('rook');
+ // Project the sleeve after the shoulder has turned forward. The UVs
+ // stay fixed to the leather through the entire walk and reach.
+ const turn=name==='rookRight'?[.25969,0,-.08828,.96165]:
+   name==='rookLeft'?[.26507,0,.07474,.96133]:null;
+ const posed=turn?new DeckJointSkin(m).pose(turn):m;
  const panel=m.panelUV=new Float32Array(m.p.length);
  const eye=V.unit([-x[2],-y[2],-z[2]]);
  const ease=n=>smoothStep(clamp(n,0,1));
  for(let i=0,j=0;i<m.p.length;i+=3,j+=2){
-  const a=m.p[i],b=m.p[i+1],c=m.p[i+2];
+  const a=posed.p[i],b=posed.p[i+1],c=posed.p[i+2];
   const depth=1+x[2]*a+y[2]*b+z[2]*c;
   let u=836+(origin[0]+x[0]*a+y[0]*b+z[0]*c)/depth;
   let v=470.5+(origin[1]+x[1]*a+y[1]*b+z[1]*c)/depth;
-  let mask=ease((m.n[i]*eye[0]+m.n[i+1]*eye[1]+m.n[i+2]*eye[2]+.08)/.54);
+  let mask=ease((posed.n[i]*eye[0]+posed.n[i+1]*eye[1]+posed.n[i+2]*eye[2]+.08)/.54);
   if(chest&&m.e[i/3]===-14){
    // Sample the exposed throat independently of the two turned edges.
    // Keep the entire patch on bare skin, clear of the two jacket
@@ -374,9 +383,11 @@ function fitBoothPanel(m,name){
      // A separate cutting pattern for the turned wings. Stay inside
      // the illustrated leather around the neck, away from skin and hair.
      const left=a>0,across=ease((Math.abs(a)-.075)/(left?.118:.087));
-     const drop=ease((1.425-b)/.095);
-     u=left?378-83*across:613+69*across;
-     v=(left?391:400)+drop*64-15*across;
+     // The upper edge turns behind the neck. Include depth so its
+     // texels continue around the bend as the panel flattens out.
+     const drop=clamp((1.436-b+.33*c)/.152,0,1);
+     u=left?371-77*across:626+54*across;
+     v=(left?357:366)+drop*113-13*across;
      mask=1;
      panel[i]=u/1672;panel[i+1]=v/941;panel[i+2]=mask;
      continue;
@@ -404,9 +415,9 @@ function fitBoothPanel(m,name){
    }
   }else{
    const lo=edges[0][0],hi=edges.at(-1)[0];
-   if(name==='rookRight')u-=39;
-   if(name==='rookRoll')u-=72;
-   if(name==='rookCuff'||name==='rookLeft')u-=34;
+   if(name==='rookRight')u-=25*ease((v-360)/140);
+   if(name==='rookRoll')u-=48;
+   if(name==='rookCuff'||name==='rookLeft')u-=26*ease((v-360)/140);
    const plate=name.startsWith('plate');
    if(plate){
      // Bind both shoulder caps in their actual, differently rotated
@@ -424,8 +435,16 @@ function fitBoothPanel(m,name){
    // Roll off the print around the sides without stretching a single
    // column of the painting across the side of the sleeve.
    const center=(start+end)*.5,half=(end-start)*.5;
-   mask*=plate?ease((half+65-Math.abs(u-center))/64):ease((half+34-Math.abs(u-center))/42);
-   u=center+half*Math.tanh((u-center)/half);
+   if(turn){
+     // Roll the inner edge around the armhole. A continuous slope
+     // across the front keeps the grain from smearing into stripes.
+     const across=(u-center)/Math.max(half,36);
+     mask*=ease((half+34-Math.abs(u-center))/42);
+     u=center+half*across/Math.pow(1+across**6,1/6);
+   }else{
+     mask*=plate?ease((half+65-Math.abs(u-center))/64):ease((half+34-Math.abs(u-center))/42);
+     u=center+half*Math.tanh((u-center)/half);
+   }
   }
   panel[i]=u/1672;panel[i+1]=v/941;panel[i+2]=m.uv?.[j]>=0?mask:0;
  }
@@ -634,6 +653,28 @@ function crewSection(table,row,a){
  return sample(j)*(1-row+j)+sample(Math.min(j+1,table.length-1))*(row-j);
 }
 
+// A padded yoke rises from the back of Rook's jacket to the sleeve.
+// Raise the outer fabric without pulling the V or throat into the jaw.
+function boothYoke(mesh){
+ const ease=x=>smoothStep(clamp(x,0,1));
+ function lift(x,y,z){
+   const edge=ease((Math.abs(x)-.073)/.081);
+   const shoulder=ease((y-1.175)/.175);
+   const lapel=ease((z-.052)/.078);
+   return .028*edge*shoulder*(1-.84*lapel)*(1-ease((y-1.312)/.096));
+ }
+ for(let i=0;i<mesh.p.length;i+=3){
+   const x=mesh.p[i],y=mesh.p[i+1],z=mesh.p[i+2],h=.0005;
+   const dy=lift(x,y,z);
+   if(!dy)continue;
+   mesh.p[i+1]+=dy;
+   const slope=(u,v,w)=>(lift(x+u,y+v,z+w)-lift(x-u,y-v,z-w))/(2*h);
+   const ny=mesh.n[i+1]/(1+slope(0,h,0));
+   const normal=V.unit([mesh.n[i]-ny*slope(h,0,0),ny,mesh.n[i+2]-ny*slope(0,0,h)]);
+   for(let k=0;k<3;k++)mesh.n[i+k]=normal[k];
+ }
+}
+
 // Sample the same deformation field for the cloth, seams, fasteners
 // and harness. The bones keep their lengths and their pivot positions.
 function dressBoothModel(mesh,role,part,side=1){
@@ -694,5 +735,6 @@ function dressBoothModel(mesh,role,part,side=1){
    const norm=V.unit([(nx-dot*dx)/s,ny-dot*dy,(nz-dot*dz)/s]);
    mesh.n[i]=norm[0];mesh.n[i+1]=norm[1];mesh.n[i+2]=norm[2];
  }
+ if(torso&&role==='rook')boothYoke(mesh);
  return mesh;
 }

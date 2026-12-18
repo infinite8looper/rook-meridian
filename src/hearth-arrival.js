@@ -161,9 +161,9 @@ function boothStep(hip,ankle,lateral){
 }
 // Keep both end points of the reach. The elbow can slide along
 // their intersection circle without changing either bone length.
-function boothElbow(body,shoulder,axis,pole,projection){
+function boothElbow(body,shoulder,axis,pole,projection,upperLength){
  const center=V.add(shoulder,V.mul(axis,projection));
- const radius=Math.sqrt(Math.max(0,.295**2-projection**2));
+ const radius=Math.sqrt(Math.max(0,upperLength**2-projection**2));
  const tangent=V.cross(axis,pole);
  const limit=Math.cos(crewRadians(crewMotion.shoulderRoll[1]));
  function tryRoll(a){
@@ -219,7 +219,9 @@ function arrivalActor(actor,t){
  // A raised shoulder carries the garment and its armhole together. Anchor
  // the shirt at the belt so the harness follows the motion over the clavicle.
  const shoulderRise=actor.shoulderRise||0,belt=.995,armhole=1.319;
- const shirtStretch=1+shoulderRise/(armhole-belt);
+ // The collar follows the sternum. When reaching over a table the
+ // clavicle lifts the sleeve before the rest of the coat comes forward.
+ const shirtStretch=1+(actor.collarRise??shoulderRise)/(armhole-belt);
  const shirtOrigin=V.add(origin,V.mul(body[1],belt*(1-shirtStretch)));
  const wearer=actor.boothPortrait?role:'';
  const eye=world(V.add(neck,[0,.143,.07]));
@@ -285,6 +287,7 @@ function arrivalActor(actor,t){
     world([lateral,hip,0]),[scale*workHips,scale,scale],root,24,'#ffffff','art/deck-workwear.webp');
  // Fit the rolled jacket and admission bracelet to the same arm
  // length used by the solver, including during the walk to the seat.
+ const upperLength=actor.upperArm??.295;
  const forearmFit=actor.barCollar?1.178:actor.crossed?1.076:1;
  const limb=(part,at,basis,side)=>{
    if(fit&&['thigh','shin','boot'].includes(part)){
@@ -292,7 +295,7 @@ function arrivalActor(actor,t){
        world(at),scale,worldAxes(basis),24,'#ffffff','art/deck-workwear.webp');return;
    }
    const jacket=part==='sleeve';
-   const sleeveScale=part==='forearm'?scale*forearmFit:scale;
+   const sleeveScale=part==='forearm'?scale*forearmFit:jacket?scale*(upperLength/.295):scale;
    let material=jacket?sleeveMaterial(basis,body):24;
    if(part==='forearm'&&actor.tableEdge&&(actor.gripWeight??1)>.78){
      // The cloth yields at the wrist, while the hand and wrist joint
@@ -313,6 +316,14 @@ function arrivalActor(actor,t){
      // The plate straps close around the upper arm. Keep the padded
      // lining in its fitted frame so it cannot rotate through the shell.
      if(sleeve.plate)material=24;
+     if(jacket&&actor.barCollar){
+       // The loose leather slides over the deltoid. Limit its counter-
+       // rotation across the 125 mm armhole blend. At full reach a rigid
+       // attachment makes the inner surface double back through itself.
+       const q=material.shoulder,half=Math.acos(clamp(q[3],-1,1));
+       const angle=.285*Math.tanh(half/.285);
+       if(half>1e-6)material.shoulder=[...V.mul(q.slice(0,3),Math.sin(angle)/Math.sin(half)),Math.cos(angle)];
+     }
      r.mesh(key,sleeve,world(at),sleeveScale,worldAxes(basis),material,'#ffffff',fieldworker&&jacket?'art/senet-sleeve-twill.webp':clothes);
      if(sleeve.plate){
        r.mesh(key+' plate',sleeve.plate,world(at),scale,worldAxes(basis),24,'#ffffff',clothes);
@@ -372,20 +383,20 @@ function arrivalActor(actor,t){
    }
    const lower=(actor.restHands||actor.boothPortrait ? .241 : .295)*forearmFit;
    const axis=V.unit(V.sub(hand,shoulder));
-   let span=clamp(dist(shoulder,hand),Math.abs(.295-lower)+.00001,.295+lower);
+   let span=clamp(dist(shoulder,hand),Math.abs(upperLength-lower)+.00001,upperLength+lower);
    if(actor.boothPortrait){
      // Keep a slight bend even at full extension so the elbow pole
      // cannot switch sides as the wrist comes back from the bench.
-     const armSpan=degrees=>Math.sqrt(.295**2+lower**2+2*.295*lower*Math.cos(degrees*Math.PI/180));
+     const armSpan=degrees=>Math.sqrt(upperLength**2+lower**2+2*upperLength*lower*Math.cos(degrees*Math.PI/180));
      span=clamp(span,armSpan(crewMotion.elbow[1]),armSpan(crewMotion.elbow[0]));
    }
    const hint=actor.elbowAt?.(side),relaxed=[side*.35,-.77,-.50];
    const pole=hint?V.mix(relaxed,V.sub(root.map(parent=>V.dot(parent,V.sub(hint,pos))/scale),shoulder),actor.elbowWeight??1):
      actor.armFollow?V.mix(relaxed,worldWeaponAxis(relaxed,body),actor.armFollow):relaxed;
    const outside=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
-   const projection=(span*span+.295**2-lower**2)/(2*span);
-   const elbow=actor.boothPortrait?boothElbow(body,shoulder,axis,outside,projection):
-     V.add(V.add(shoulder,V.mul(axis,projection)),V.mul(outside,Math.sqrt(Math.max(0,.295**2-projection**2))));
+   const projection=(span*span+upperLength**2-lower**2)/(2*span);
+   const elbow=actor.boothPortrait?boothElbow(body,shoulder,axis,outside,projection,upperLength):
+     V.add(V.add(shoulder,V.mul(axis,projection)),V.mul(outside,Math.sqrt(Math.max(0,upperLength**2-projection**2))));
    const wrist=V.add(shoulder,V.mul(axis,span));
    const [sleeve,forearm]=arrivalLimbAxes(body,shoulder,elbow,wrist);
    if(actor.boothPortrait)palmBasis=boothWristAxes(sleeve,forearm,palmBasis,side,arrivalEase(actor.gripWeight??1,.04,.61));

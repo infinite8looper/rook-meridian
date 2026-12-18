@@ -1206,8 +1206,10 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const cast=[
    {role:'rook',admissionBand:band,barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
     seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit)-.501*slide:0,restHands:atBooth,
-    coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.214*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.894:crossing?1.08-.186*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.06+.628*(1-arrivalEase(t,5.2,8.6)))*slide:0,phase:.11,
-    elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.12,.825,rook[2]+.66]:[-14.11,.784,rook[2]-.323]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
+    upperArm:.334,coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.214*slide:0,
+    shoulderRise:atBooth?.093*arrivalEase(t,1.14,2.03):0,collarRise:atBooth?.052*slide:0,
+    neckLimit:atBooth?.894:crossing?1.08-.186*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.06+.628*(1-arrivalEase(t,5.2,8.6)))*slide:0,phase:.11,
+    elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.14,.825,rook[2]+.66]:[-14.11,.784,rook[2]-.323]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
     // Draw the wrists behind the near corner, then lift the hanging
     // hands clear of the cushion before sliding along the bench.
     wristRetreat:.155*arrivalEase(t,.12,.54)*(1-arrivalEase(t,1.24,1.86))+
@@ -1215,7 +1217,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     cup,palmYaw:atBooth?s=>s>0?-Math.PI/2-hearthBoothCups[0].angle:-.428:null,
     wristLift:.139*arrivalEase(t,.73,1.25)*(1-arrivalEase(t,1.46,1.92))+.21*Math.sin(Math.PI*reachHands),
     // Leave room behind the mug for the other hand’s little finger.
-    grips:atBooth?s=>s>0?cup.at:[-14.062,.8102,rook[2]-.079]:null},
+    grips:atBooth?s=>s>0?cup.at:[-14.082,.8102,rook[2]-.062]:null},
    {role:'bartender',pos:barman,yaw:Math.PI/2,phase:.42,stance:[-.085,.122],restHands:true,
     seatLean:-.134-.057*slow+.019*Math.cos(clock*1.24),look:atCounter?eyes(rook,1.57):rag,
     lookFrom:speaking?(changeLook?[-18.88,1.09,15.15]:eyes(kade,1.25)):null,
