@@ -156,6 +156,11 @@ def cup_pose(vertices, chains):
     # The backs of the fingers turn into the handle rather than ending
     # in a straight vertical line of identical cylinders.
     result[:,2]+=.005*pressed*bump(w,.099,.034)*bump(level,.075,.040)
+    # Tuck the cut edge inside the band. Blend out before the thumb
+    # saddle so the projected knuckles and the handle contact stay put.
+    join=ease((.027-result[:,2])/.064)
+    result[:,0]*=1.-.28*join
+    result[:,1]=result[:,1]*(1.-.57*join)+.005*join
     return result
 
 
@@ -170,6 +175,10 @@ def crossed_pose(vertices, chains, upper):
     palm[:, 0] *= 1.08 + .28*cuff
     palm[:, 1] *= 1.22 + .35*cuff
     palm[:, 1] += .007*np.exp(-((z-.082)/.052)**2)
+    if upper:
+        # The back of the wrist rises into the cuff. Maintain contact
+        # below the palm as the extensor tendons approach the knuckles.
+        palm[:, 1] += .014*np.exp(-((z-.018)/.054)**2)*np.clip((y+.005)/.017,0,1)
     palm[:, 1] -= (.001 if upper else .008)*np.exp(-((z-.04)/.041)**2)
     # Flexion of the three segments relative to the plane of the palm.
     pitch = ([[12, 23, 32], [28, 52, 60], [27, 51, 61],
@@ -180,7 +189,7 @@ def crossed_pose(vertices, chains, upper):
         root = joints[0].copy()
         root[0] *= 1.08
         root[1] += .007 if upper else .002
-        yaw = np.radians([-33, -5, 1, 2, 5][f])
+        yaw = np.radians(([-33, -4, 1, 2, 4] if upper else [-33, -5, 1, 2, 5])[f])
         for j, angle in enumerate(np.radians(pitch[f])):
             a, b = joints[j:j+2]
             u = unit(b-a)
@@ -203,6 +212,7 @@ def crossed_pose(vertices, chains, upper):
     result = np.einsum("ij,ijk->jk", weights/weights.sum(axis=0), np.stack([*poses, palm]))
     if not upper:
         # The soft pad bears on the wood at the underside of the palm.
+        result[:, 1] -= .005*np.clip((.006-result[:, 1])/.018,0,1)*np.clip((.089-z)/.034,0,1)
         result[:, 1] = -.029 + .003*np.logaddexp(0, (result[:, 1]+.029)/.003)
     return result
 

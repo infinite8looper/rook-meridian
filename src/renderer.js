@@ -439,7 +439,7 @@ class SpaceRenderer{
   uniform vec4 bellSkips;
   uniform vec3 scale;
   uniform vec2 caseFinish;
-  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
   ${refineryFinishGL}
@@ -961,13 +961,24 @@ class SpaceRenderer{
       float vein=caseGrain(palm*vec2(82.,249.));
       float back=smoothstep(-.08,.64,localN.y);
       shade+=vec3(.095,.061,.038)*back*(.6+.53*vein);
-      if(fittedSpeech<.5){
+      // Only Kade's resting hands are inside a cuff shadow. Rook's
+      // exposed wrist runs along negative Y in the forearm frame.
+      bool arm=fittedSpeech<.5&&loc.y<-.09;
+      if(fittedSpeech<.5&&!arm){
        // The cuff and the overlapping palm interrupt the amber edge.
        float knuckle=exp(-pow(abs(loc.z-.095)/.018,2.));
        float sleeve=smoothstep(-.004,.053,loc.z);
        float down=smoothstep(-.84,.12,nn.y);
        shade*=mix(vec3(.49,.40,.36),vec3(1.03,1.02,.99),sleeve)*(.64+.36*down);
        shade+=vec3(.047,.012,.006)*knuckle;
+      }else{
+       float occlusion=arm?smoothstep(.111,.165,-loc.y):1.;
+       float table=smoothstep(-.90,.23,nn.y);
+       float hair=caseGrain(vec2(skin.x*1420.,skin.y*707.));
+       shade*=mix(vec3(.63,.47,.41),vec3(1.),occlusion)*(.78+.22*table);
+       shade*=vec3(1.,.96,.93)*(.96+.09*hair);
+       if(arm)shade+=vec3(.046,.027,.015)*table;
+       else shade+=vec3(.079,.045,.029)*ridge*smoothstep(.035,.09,loc.z);
       }
      }
      if(portraitUV.z<0.){
@@ -989,6 +1000,15 @@ class SpaceRenderer{
       cloth+=vec3(.88,.45,.17)*rimLight*(.14+.62*nick);
       cloth+=vec3(.26,.23,.24)*shine*(.12+.68*nick);
       if(leather)cloth+=vec3(.28,.14,.071)*smoothstep(.72,.94,nick)*falloff;
+      // Cuff binding follows the wrist instead of sampling exposed
+      // skin at the end of the painted sleeve.
+      if(!leather&&!plate&&sleeveJoint<.5&&loc.y<-.194){
+       float cuff=1.-smoothstep(-.215,-.194,loc.y);
+       float rib=.5+.5*cos(64.*atan(loc.z,loc.x+.00001));
+       float piping=1.-smoothstep(.0004,.0017,abs(loc.y+.237));
+       vec3 dye=vec3(.094,.091,.128)*(.61+.37*nick+.37*falloff+.14*rib);
+       cloth=mix(cloth,dye+.057*piping+.12*cloth,cuff);
+      }
       // The standing collar has a dark serge lining, shaded by the head.
       if(!leather&&!plate&&loc.y>1.355){
        float lining=smoothstep(1.355,1.402,loc.y);
