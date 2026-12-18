@@ -935,6 +935,15 @@ function krellCasualty(e){
  buildExpedition();for(const [i,ship] of expeditionShips().filter(a=>!a.expeditionFoe).entries())ship.pos=V.add(flight.pos,[(i%2?1:-1)*(50+30*i),50,120]);
  selectExpedition();save();notify(e.name+' lost · convoy regrouped at the last fix');return true;
 }
+// This is a local stop on the way to Drift-31. It must never replace
+// the mission waypoint or survive the crossing as a remote dock request.
+function driftRepairBerth(){
+ const mission=p?.mission,s=mission?.expeditionState,watch=s?.driftBlockade;
+ if(!watch?.cleared||watch.waiting==='berth'||expeditionLeg()!=='greyRun'||
+    p.system!==mission.system||p.port||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait)return;
+ const berth=laneRoutePort('Glasgow Outpost');
+ if(berth&&!berth.dead&&!(flight.auto===berth.id&&flight.autoMode==='dock'))return berth;
+}
 // Use the flight's own orders for the log and the helm. A phase can change
 // several transmissions before the pilot hears the reason for the change.
 function krellFlightGuide(){
@@ -946,6 +955,10 @@ function krellFlightGuide(){
  const e=krellObjective(),auto=e&&flight.auto===e.id&&flight.autoMode;
  const order=(title,hint,key,label)=>{
   const guide={title,hint};
+  const fighting=phase==='agents'&&!s.withdraw||phase==='pit'&&exchange?.engaged&&exchange.escapeAge==null||
+   phase==='blockade'&&watch?.engaging||phase==='rearguard'||phase==='fleet'&&field?.battle;
+  if(!key&&fighting&&e?.expeditionFoe&&
+     target()!==e&&!e.krellLeaving&&isHostile(e)&&sensorVisible(e))key='KeyN';
   if(!key||!e||e.dead||mode!=='flight'||transit||warp||flight.sequence||flight.dockingWait||obj()!==e)return guide;
   const select=target()!==e;
   guide.control={label:select?'Select '+DisplayNames.text(e.name):label,
@@ -1041,12 +1054,16 @@ function krellFlightGuide(){
    'Cruiser down · '+foes.length+' fighter'+(foes.length===1?'':'s')+' left. Select with N.');
  }
  const berth=laneRoutePort('Glasgow Outpost');
+ if(berth&&flight.sequence?.port?.name===berth.name){
+  if(flight.sequence.kind==='dock')return order('Docking at '+DisplayNames.text(berth.name)+'.','Repair and restock before crossing with the transports.');
+  if(flight.sequence.kind==='launch')return order('Leaving '+DisplayNames.text(berth.name)+'.','Rejoin the transports at the Drift-31 gate.');
+ }
  if(watch.waiting)return order(watch.waiting==='berth'?'Repair berth queued.':'Jump queued.',
   phase==='open'?'Waiting for Quill and Senet to reach the gate.':'The outpost will release you after roll call.');
  if(auto==='dock')return order('Approaching the Drift-31 gate.','Both transports must arrive before you cross.');
  if(berth&&flight.auto===berth.id&&flight.autoMode==='dock')return order('Approaching the repair berth.','Launch after repairs to finish the crossing.');
  if(berth&&target()===berth)return order('Repair before crossing?','Dock (F3) for repairs or select the gate with N.','KeyN','Select gate');
- return order('Take the Drift-31 gate.','Objective (N) → Dock (F3). For repairs, select the outpost first.','F3',phase==='open'?'Take gate':'Queue jump');
+ return order('Take the Drift-31 gate.','N → Dock (F3) or Nav → Repair berth.','F3',phase==='open'?'Take gate':'Queue jump');
 }
 function krellHelm(key){
  if(krellFlightGuide()?.control?.action==='krellhelm:'+key)keyFlight(key.split('/')[0],{});

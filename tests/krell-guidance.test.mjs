@@ -99,9 +99,15 @@ test('Shear’s rescue waits for authentication, then distinguishes clearance, r
  assert.doesNotMatch(run('brief()'),/Shear/);
  run("rescue.heard.push('shearCall','shearKnow')");
  assert.match(run('brief()'),/Shear is covering/);
+ run("clearFlightTarget();expeditionShip('sundial').cloak=0");
+ assert.ok(run("helmButton().hidden"));
  run("rescue.battle=true;rescue.battleAt=0");
  assert.match(run('brief()'),/12 hostile contacts.*Sundial/);
- run("krellPhase('rally');flight.pos=hollowFleetFix().slice()");
+ assert.match(run('helmButton().textContent'),/Select IDS Sundial/);
+ run("const oldMark=helmButton().dataset.action;tapHelm()");
+ assert.ok(run("target()===expeditionShip('sundial')&&helmButton().hidden"));
+ run("krellPhase('rally');flight.pos=hollowFleetFix().slice();clearFlightTarget();doAction(oldMark)");
+ assert.ok(run('!target()'));
  assert.match(run('brief()'),/Rejoin.*Go To/);
  run("tapHelm();tapHelm()");
  assert.ok(run("flight.autoMode==='goto'&&flight.auto===obj().id"));

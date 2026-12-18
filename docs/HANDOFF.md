@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 17 · Hasumi and the ferry office
+
+**Next** Continue Chapter 7’s independent interval on Azure Coast. The pilot at `~/Library/Application Support/Rook Meridian/Playtests/Krell-DEC17/rook-folio997938.json` has 75,695 cr, rank 13 and net worth 86,147 toward 122,147. File Tobin’s Eight breakfasts letter, take The shallow crossing from Dispatch and earn the difference through actual work. Use wagerVisit to load the raw save through slotKey('classic'). Avoid the scripted credit top-up at the end of rehearseCoast. Continue the Onda lead when rank 14 arrives. The Hearth visual approval gate remains open.
+
+**Campaign** Verified docking and reloading in Silver Crossing’s queue, departure to Drift-31, construction lane A7, rear gunboats, Juniper Hollow, both of Anja’s messages, Shear’s battle with 12 ships, Verdant Gate, both questions at Krell’s desk, the Azure Coast ferry lines and Hasumi. The continuing pilot sent Senet’s reading and asked about the rescue. VM flight controls, repairs and paid inventory throughout. Check actual audio separately. The storage directory above contains 56 raw saves and 26 logs or traces, including rook-registry979938.json (Nav → Repair berth), rook-fleet989938.json (Sundial) and rook-vigil993938.json (question).
+
+**Verification** 1d582689 adds optional repairs and named target controls, suppresses the generic restore message on Krell flights and records repeatable combat inputs. See scripts/play/README.md. With Bellwether-DEC17/rook-intercept952938.json, the VM’s two Orders runs produced identical results and all 2,977 input frames matched byte for byte. All three escorts survived that ambush. The nearest-hostile comparison lost Pike and Holt. The earlier end-to-end flights below had different starting conditions. Do not infer mission-wide balance from one save. The earlier 147 checks passed, followed by targeted Shear, blockade and trace tests. Check GitHub Pages after each merge. A new push can replace a queued build while an older capture keeps running.
+
 ## December 17 · Both crews at Greyhaven
 
 **Continue at Greyhaven.** Use the genuine chapter 6 pilot `rook-twoescorts962938.json` in `~/Library/Application Support/Rook Meridian/Playtests/Greyhaven-DEC17/` (19 raw pilots, 9 logs, byte checked). Restock, repair, launch with Kade and fly the examiner challenge and Cobalt lane in scripts/play/krell*.mjs using actual inputs instead of scripted damage. Keep the Hearth character study awaiting Jeremy’s review before applying it to other rooms. Preserve the unrelated changes noted below. Older entries are historical.
