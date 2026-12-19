@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook individual lock fit
+
+**Latest neutral Rook** · [Mirror](http://127.0.0.1:8973/inspect.html?mode=mirror#face-1) · [Compare](http://127.0.0.1:8973/inspect.html#face-5) · [Pin feedback](http://127.0.0.1:8973/#rook/face-1/sheet) · [Nape](http://127.0.0.1:8973/#rook/face-4/sheet). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-3a97538319" 8973`. Study 0e3124c2fa4d001b. Check /notes on 8973 and 8972. Preserve all pins on the exact reviewed render.
+
+**Development f9dc0d35** · Use --sweep-fit with groom-fit.json and --regions per REFERENCE-FITTING.md. Fitted 413 of 1,552 locks and remeasured the hair material on the same mesh. All 14 outlines improved. Pooled overlap 96.0675%, 80,043 silhouette disagreements, RGB error 16.91, 17,367 exact pixels of 4,717,920. Nine views improved in shared RGB, five lost accuracy. Still 0/14 at 99.5%. The two backgrounds alone disagree at 2,664,815 uncovered pixels. 3,168 exact pixels on the shared subject. Keep both original metrics. Build and 101 focused tests passed plus an additional half-coverage test. All 14 clean rebuild frames, coverage and report matched the repeated render byte for byte. Verified served hashes, mirror and outline logic by script. No live integration or visual sign-off.
+
+**Next** · Neutral shape first. Review the left temple seam and pointed nape. The ears, hair edge highlights and stretched shoulder material still look artificial. Probe the boot fan and ankle constraints in REFERENCE-FITTING.md, especially on the rear angles. Never force an outline by reversing a triangle. The footwear trials stayed out of this version. Keep cameras fixed and verify independent reference angles before acceptance. Wait for Jeremy’s neutral verdict before poses, other characters or rollout.
+
 ## December 18 · Rook curls and hairline
 
 **Latest neutral Rook** · [Mirror](http://127.0.0.1:8972/inspect.html?mode=mirror#face-1) · [Compare left profile](http://127.0.0.1:8972/inspect.html#face-5) · [Pin feedback](http://127.0.0.1:8972/#rook/face-1/sheet) · [Rear](http://127.0.0.1:8972/#rook/face-4/sheet). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-f931dbbaf6" 8972`. Study 88299841cdef302b. Check /notes here and on 8970–8971. Empty on last check. The four cheek, arm and shoe notes on 8961 belong to those exact renders.
