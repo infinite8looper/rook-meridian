@@ -3,6 +3,7 @@ import {intervals} from './cast-wardrobe.mjs';
 import {kadeContours} from './kade-contours.mjs';
 import {liftTemple} from './kade-ear.mjs';
 import {finishTemples} from './kade-temples.mjs';
+import {finishTempleHair} from './kade-pinna.mjs';
 import {refineHead} from './kade-refine.mjs';
 import {lowerFace} from './kade-jaw.mjs';
 
@@ -65,8 +66,9 @@ export function registerKade(data,model,{fitHair=true}={}){
   // The right oblique has less foreshortening between the near ear
   // and the pupils than the body-only outline fit predicts.
   if(name==='face-2'){
-   yaw-=1.95;x+=5.45;y-=.15;scale*=.998;roll+=.13;
+   yaw-=3.11;x+=8.37;y-=.15;scale*=.998;roll+=.13;
   }
+  if(name==='face-6'){yaw+=.44;x-=1.12}
   const a=yaw*Math.PI/180,r=roll*Math.PI/180;
   Object.assign(v,{center:x,level:y,scale,sin:Math.sin(a),cos:Math.cos(a),rollSin:Math.sin(r),rollCos:Math.cos(r),
    camera:[yaw,x,y/1000,v.height/scale/1000,0,roll]});
@@ -84,8 +86,10 @@ export function registerKade(data,model,{fitHair=true}={}){
   if(m.digits)for(const [key,chain] of Object.entries(m.digits))m.digits[key]=chain.map(p=>fittedPoint(p));
  }
  finishTemples(model);
+ refineHead(model);
+ finishTempleHair(model);
  if(!fitHair)return model;
  for(const m of model)if(m.layer==='hair')
   m.vertices=m.vertices.map(p=>fitCrop(p).map(x=>+x.toFixed(3)));
- return refineHead(model);
+ return model;
 }

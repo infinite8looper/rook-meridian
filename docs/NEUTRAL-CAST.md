@@ -6,6 +6,25 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
+## Nami Kade 19 · inner ear folds and hair guides
+
+[Compare ears](http://127.0.0.1:9095/check.html#ears) · [Portraits](http://127.0.0.1:9095/check.html#hair) · [Pin a detail](http://127.0.0.1:9095/?view=face-2&focus=ear&outfit=all&skin) · [Notes](http://127.0.0.1:9095/notes) · [19 audit](art-reference/hearth/kade-19-audit.json)
+
+Removing the hair revealed a dark smudge on the short side about 8 mm in front of the painted ear opening. Measure each profile separately at the tragus, concha, lower notch and inner fold, using the depth of the visible ear surface. Form the opening as a depression, bring the tragus forward and soften the turn at the lower rim. Extend only the safe skin region of each profile. Register ear colour to the opening before adding the stud, then remount the backing on the changed surface. The left and right openings differ in depth and height.
+
+Trace locks along the parting and over the temples in the reference cells. Recover height and width at each observed depth and store 3D control points. Use a local tangent frame to turn ribbons around the head. Each fibre carries its own colour variation. Using the mesh index would change the dye when a layer was hidden. Include the curls in the final hair fit. A test with stronger flare had a closer front outline but looked flattened at oblique angles. Another group of locks formed loops behind the ears. The shorter version still needs finer, less regular ends and softer hair coverage.
+
+| Check at 512 px | 18 | 19 |
+|---|---:|---:|
+| Mean horizontal ear rim error, 27 samples | 3.35 | 2.76 |
+| Mean stud centre error, six projections | 4.83 | 4.44 |
+| Upper right rim error, right oblique | 8.5 | 6.5 |
+| Jaw landmark error, right oblique | 2.13 | 1.54 |
+| Right oblique silhouette overlap | 95.53% | 94.92% |
+| Right profile silhouette overlap | 96.80% | 96.97% |
+
+The new `earColour` audit scores six fixed regions, with maximum error for any missing pixel. Replaying 18 gave mean channel errors of 22.69 and 23.99 across the two profile regions. They fell to 17.78 and 21.56. Both three-quarter regions worsened slightly. The frontal regions still have 32 and 124 missing pixels. Keep the baseline, inspect the nape from behind and retain separate pins. Kade remains under review. Jeremy requested a single parallel pilot for Olin Marr while work continues here.
+
 ## Nami Kade 18 · lower rims, piercings and swept hair
 
 [Ears including the back](http://127.0.0.1:9094/check.html#ears) · [Six portraits](http://127.0.0.1:9094/check.html#hair) · [Right three-quarter with pins](http://127.0.0.1:9094/?view=face-2&focus=ear&outfit=all&skin) · [Notes](http://127.0.0.1:9094/notes) · [Audit](art-reference/hearth/kade-18-audit.json)
@@ -231,7 +250,7 @@ node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-recalculated.json
 # Optional. Uses the committed head and outfit fit and writes only the hair field.
 node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-crop-recalculated.json --crop
 # For a new export choose unused directory and report paths.
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-18"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-19"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
 # Create the optional portrait comparison once, before starting the server.
 node scripts/play/check-kade-ears.mjs "$site"
@@ -240,7 +259,7 @@ node scripts/play/check-kade-ears.mjs "$site"
 # Omit the last argument for the silhouette, colour and coverage checks alone.
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json" /path/to/face_landmarker.task
 # Restart an existing review with only this line.
-node scripts/play/serve-layers.mjs "$site" 9094
+node scripts/play/serve-layers.mjs "$site" 9095
 ```
 
 The 06 study ID starts with `ce743bc5763b4af6`. Keep this site and older exports unchanged. Different geometry or materials require a new site.

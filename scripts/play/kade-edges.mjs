@@ -235,3 +235,31 @@ export function mouthFit(landmarks,meshes,ids,depth,xyz,width,height){
  if(!checked)throw Error('Empty reference lip region');
  return {checked,open,inside,minDepth:+nearestBack.toFixed(2)};
 }
+
+// Fixed regions of the paintings, including the opening, folds and
+// the ends of the sideburns. Score the same pixels even when a lock
+// covers a landmark. A missing sample incurs maximum channel error.
+const earRegions={
+ 'face-1':[[153,222,174,258],[359,212,381,257]],
+ 'face-2':[[155,217,195,260]],
+ 'face-3':[[209,205,263,256]],
+ 'face-5':[[284,190,327,242]],
+ 'face-6':[[341,203,382,247]]
+};
+export function earColour(view,pixels,reference){
+ const regions=earRegions[view.name];
+ if(!regions)return;
+ const [left,top,w,h]=view.cell;
+ if(w!==512||h!==512)throw Error('Expected a 512px Kade portrait');
+ return regions.map(box=>{
+  const [l,t,r,b]=box;
+  let error=0,missing=0;
+  for(let y=t;y<b;y++)for(let x=l;x<r;x++){
+   const i=(y*w+x)*4,j=((y+top)*reference.w+x+left)*4;
+   if(!pixels[i+3]){error+=765;missing++;continue}
+   for(let c=0;c<3;c++)error+=Math.abs(pixels[i+c]-reference.pixels[j+c]);
+  }
+  const samples=(r-l)*(b-t);
+  return {box,samples,missing,meanAbsoluteRGB:+(error/(3*samples)).toFixed(3)};
+ });
+}

@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 19 and Olin Marr pilot
+
+**Kade 19 is the latest neutral study.** [Ear pairs](http://127.0.0.1:9095/check.html#ears) · [Portraits](http://127.0.0.1:9095/check.html#hair) · [Notes](http://127.0.0.1:9095/notes). Log `rook-layers-51bd01a0069981ce.jsonl`. See [measurements and rebuild](NEUTRAL-CAST.md). Rook 17 was accepted for neutral, Kade is close and still in review. Older pins apply only to their original exports.
+
+19 models the two ear openings and cartilage, maps independent profile pigmentation, adds traced guide curves and measures ear colour including gaps. Across 27 samples rim error fell from 3.35 to 2.76 px, stud error from 4.83 to 4.44 px. Profile colour improved but oblique colour worsened. Six portrait IoUs range from 93.38 to 96.97%, still below 99%. Check the short sideburn, upper right rim, frontal gaps, rear loops, helmet-like crown, hair sampling and angular tips. Then review the collar, plate, straps, hands and trousers. Build and 208 focused tests passed. Reproduced the crop field and checked the HTTP routes, all 50 comparison images, overlay, pin replay in the viewer VM and 14-view audit. Native browser interaction unverified.
+
+[Olin Marr 03](http://127.0.0.1:9101/check.html) is the parallel pilot. Assess the combined candidate, record remaining problems and fold the separate hair research into the [process](CAST-FITTING-GUIDE.md) for all characters. Do not interpret better outlines as sign-off. Keep Kade and Marr separate from gameplay.
+
 ## December 19 · Kade and one parallel cast pilot
 
 Jeremy says Kade is close and wants a parallel trial of the [Rook and Kade fitting guide](CAST-FITTING-GUIDE.md). Continue polishing Kade. In parallel, the lead for Olin Marr coordinates two specialists on that one character. This supersedes the older instruction to hold off on Marr. Use the common measurement and review tools, with independent anatomy, hair, garment patterns, equipment and textures for each person. Assess the pilot against the reference sheets and refine the guide before assigning more actors. The full goal includes every person in an animation. No neutral sign-off for Kade or Marr yet. Keep poses and gameplay replacement separate.

@@ -1,3 +1,4 @@
+import {earSection} from './kade-pinna.mjs';
 import {earSegments} from './kade-ear.mjs';
 import {cord,grid} from './tailor-coat.mjs';
 
@@ -118,6 +119,7 @@ export function refineHead(model){
     return v.map((x,j)=>x+weight*(prev[j]+next[j]+row[i-w][j]+row[i+w][j]-4*x));
    });
   }
+  ear.vertices=ear.vertices.map(earSection);
   const p=stud.vertices[0],q=turnLobe(p);
   for(const m of [stud,inset])m.vertices=m.vertices.map(v=>v.map((x,k)=>x+q[k]-p[k]));
   model.push(...studBack(ear,stud));

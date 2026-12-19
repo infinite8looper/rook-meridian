@@ -53,7 +53,7 @@ export function audit(dir,finish=castFinish,inspect,capture){
    inspect?.(v,show,palette,...args);
    finish(...args,sheets,views,true);
   });
-  capture?.(name,pixels,detections[name]);
+  capture?.(name,pixels,detections[name],v,sheets[name.split('-')[0]]);
   results[name]=statistics(pixels,sheets[name.split('-')[0]],v,detections[name].contours);
   const original=detections[name].originalContours;
   if(original)results[name].originalMask=statistics(pixels,sheets[name.split('-')[0]],v,original);

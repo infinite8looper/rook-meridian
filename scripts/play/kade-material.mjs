@@ -132,19 +132,17 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    skin=blend(skin,read(right?'face-3':'face-5',pu,pv,skin,2.6),fade*.46);
   }
   if(style!=='ear')return skin;
-  // Side portraits disagree about the angle of the lobe. Interpolate
-  // the source coordinates along the upper and lower rim independently.
-  const syEar=1592-y,lower=clamp((syEar-8)/14);
-  const pu=right?240+1.4*z:294-1.4*z;
-  const pv=right?227+1.43*syEar:225+1.4*syEar;
-  const source=right?'face-3':'face-5';
-  const base=blend(cheek,[149,91,67],.5);
-  // Metal is a separate mesh. Stop sampling the portrait just
-  // above the setting to keep its shadow out of the moving lobe.
-  const rim=read(source,pu,min(pv,right?254:241),base,1.45);
-  const crease=Math.exp(-(((z-(right?6:9))/3.5)**2+((y-(right?1590:1596))/5.6)**2));
-  const tissue=blend(rim,base,.045+lower*.52);
-  return blend(skin,blend(tissue,[53,25,19],crease*.68),earWeight(x,y,z));
+  // Register the two pigment islands to the measured tragus and
+  // concha in each profile. The coordinates travel with the skin
+  // through every turn. The two earrings have no texels in the mask.
+  const dy=y-(right?1589:1595),dz=z-(right?5.3:1.35);
+  const earU=right?247+1.42*dz+.026*dy:293-1.39*dz+.027*dy;
+  const earV=right?231-1.414*dy-.026*dz:218-1.394*dy-.026*dz;
+  const base=blend(cheek,[158,99,76],.75);
+  const rim=read(right?'face-3':'face-5',earU,earV,base,4.8);
+  const lower=clamp((-dy-11)/6);
+  const tissue=blend(rim,base,.08+.72*lower);
+  return blend(skin,tissue,earWeight(x,y,z));
  }
  function fibres(x,y,z){
   // Wrap the four measured colour islands around the scalp. The
@@ -238,37 +236,26 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
     value-=.24*underside*clamp(.93-light);
    }
    if(style==='ear'){
-    const high=clamp((y-1574)/13)*clamp((15-z)/10);
-    const back=clamp((abs(x-1.69)-66)/8);
-    // Follow the ear's own tilted outline in millimetres, including
-    // the narrow scapha between the outer rim and the antihelix.
-    const dy=y-(x>0?1590:1595);
-    const a=dy/28,b=(z+(x>0?5:6)+.34*dy)/17;
-    const r=Math.hypot(a,b),fold=clamp((9-z)/10)*high;
+    const dy=y-(x>0?1589:1595),dz=z-(x>0?5.3:1.35);
     const bell=t=>Math.exp(-t*t);
-    const arc=b+.42-.92*(a-.05)**2;
-    const fork=clamp((a+.56)*6)*clamp((.70-a)*6);
-    const ridge=.10*bell(arc/.19)-.07*bell((arc-.2)/.14);
-    const relief=ridge*fork-.17*clamp((y-1609)/12)+fold*(
-     .15*bell((r-.88)/.15)-.16*bell((r-.69)/.112)-.22*clamp((r-.94)/.19));
-    const roll=.17*bell((r-.94)/.14)-.19*bell((r-.74)/.11);
-    const turn=Math.hypot((dy+2)/19,(z+(x>0?1:3)+.25*dy)/12);
-    const concha=clamp((8-z)/6)*clamp((7-dy)/6)*clamp((dy+22)/9);
-    const foldLight=concha*(.18*bell((turn-1)/.17)-.20*bell((turn-.77)/.22));
-    const shade=clamp((dy-3)/16)*clamp((z+16)/17);
-    const outer=clamp((y-1574)/12)*clamp((3-z)/6);
-    const groove=clamp((62-abs(x-1.69))/7);
-    const lobe=bell((y-1570)/10)*bell((z-5)/10);
-    const canal=bell((dy-1)/6.5)*bell((z-(x>0?9:10))/3.9);
-    // As the helix turns away it loses the highlight. The diagonal
-    // notch below the opening separates the tragus and the lower rim.
-    const bevel=clamp((-9-z-.35*dy)/7)*clamp((abs(x)-65)/6);
-    const notch=bell((dy+9+.58*(z-6))/2.6)*bell((z-7)/6.5);
-    const tip=clamp((1577-y)/11)*clamp((70-abs(x-1.69))/8);
-    const edgeShade=bell((z+13+.47*dy)/6)*clamp((67-abs(x-1.69))/7);
-    const inner=clamp((z-11)/6)*clamp((y-1577)/6);
-    value+=(.82+.17*light+grain*.041+high*(.08*back-.036*groove)+relief+roll*outer+.11*lobe
-     -.56*canal-.2*bevel-.21*notch-.27*tip+foldLight-.36*shade-.25*edgeShade-.31*inner-value)*earWeight(x,y,z);
+    const canal=bell((dz+.27*dy)/2.8)*bell(dy/4.5);
+    const tragus=bell((dz-4+.32*dy)/2.9)*bell(dy/5.6);
+    const lower=clamp((-dy-10)/8);
+    const root=clamp((dz-6)/7)*clamp((dy+14)/7);
+    const underside=clamp((-dy-13)/8)*clamp((68-abs(x))/10);
+    const crease=clamp((66-abs(x))/10)*clamp((-dz-4)/9);
+    const edge=clamp((-dz-14)/10)*clamp((dy+14)/10);
+    // The free rim rolls back into a narrow recess. At the other
+    // side the overhanging temple casts a wider, softer shadow.
+    const a=z+(x>0?15.9:17.5)+.38*dy-.012*dy*dy;
+    const helix=bell((dy-3)/19)*(.064*bell((a+1.3)/2.8)-.142*bell((a-2.1)/2.4));
+    const temple=clamp((dy+14)/20)*clamp((dz+6)/9);
+    const top=clamp((dy-3)/17)*clamp((dz+27)/12);
+    const bowl=bell((dy+2)/7)*bell((dz+3.5)/7);
+    const shade=.92+.146*light+grain*.05-.23*canal+.018*tragus-.12*root
+     -.28*underside-.15*crease+.035*lower-.08*edge+helix
+     -.32*temple-(x>0?.33:.18)*top-.065*bowl;
+    value+=(shade-value)*earWeight(x,y,z);
    }else if(y>1530&&y<1635&&abs(x-1.69)>32&&z<40){
     // Local contact shadows where the ear overhangs the jaw and
     // where the sideburns touch the temple. Fixed in head space.
@@ -298,7 +285,18 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
     tint=blend(tint,style==='nape'?[32,22,18]:style==='umber'?[58,37,24]:ground,.62);
     value=.71+.38*light+grain*.052;
    }
+   if(m.name.startsWith('Kade flyaway ')){
+    const long=style==='copper',bright=clamp((x+29)/125);
+    const sheen=sin(.11*y+.065*z-.035*x);
+    const fiber=m.variation;
+    const base=long?[36,23,19]:[32,22,18];
+    const gold=long?[177,124,83]:[100,68,48];
+    tint=blend(tint,blend(base,gold,(.025+.975*fiber**3)*(.25+.77*bright)),.71);
+    value=.825+.245*light+.184*sheen+grain*.051;
+   }
    if(style==='shade')value*=.92;
+   if(y>1570&&y<1620&&abs(x)>52&&z>0&&z<47)
+    value*=1-.33*clamp((1620-y)/25)*clamp((y-1570)/14);
    if(style==='temple'||m.name.startsWith('Temple strand')){
     tint=blend(tint,[123,80,54],.18+.45*clamp((1617-y)/33));
     value=.86+.23*light;

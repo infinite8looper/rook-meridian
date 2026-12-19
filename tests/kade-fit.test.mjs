@@ -1,7 +1,9 @@
-import {skinFit,shoulderFit,shoulderMask,fittingMask,mouthFit,earFit,napeFit} from '../scripts/play/kade-edges.mjs';
+import {skinFit,shoulderFit,shoulderMask,fittingMask,mouthFit,earFit,earColour,napeFit} from '../scripts/play/kade-edges.mjs';
 import {finishTemples,mastoid} from '../scripts/play/kade-temples.mjs';
 import {kadeLandmarks} from '../scripts/play/kade-portrait.mjs';
 import {kadeAtlas} from '../scripts/play/kade-atlas.mjs';
+import {earSection} from '../scripts/play/kade-pinna.mjs';
+import {flyaways} from '../scripts/play/kade-flyaways.mjs';
 import {malar,refineHead,studBack} from '../scripts/play/kade-refine.mjs';
 import {fittedPoint,settleHair,fitCrop} from '../scripts/play/kade-registration.mjs';
 import {kadeContours} from '../scripts/play/kade-contours.mjs';
@@ -132,6 +134,43 @@ test('the profile hair check ignores clothing and thin flyaways and reports unco
  assert.equal(fit(5).rows[0].deltaPx,0);
  assert.equal(fit(5).missing,6);
  assert.equal(fit(5).meanAbsolutePixels,null);
+});
+
+test('the two ear openings are modelled depressions with a raised tragus',()=>{
+ for(const [x,y,z] of [[66,1589,5.3],[-66,1595,1.35]]){
+  const [bowl]=earSection([x,y,z]),[tip]=earSection([x,y,z+4.2]);
+  assert.ok(Math.abs(bowl)<65.5);
+  assert.ok(Math.abs(tip)>67);
+ }
+ for(const p of [[47,1595,7],[67,1570,9],[-66,1574,5],[76,1620,15]])
+  assert.ok(Math.hypot(...earSection(p).map((x,i)=>x-p[i]))<.02);
+});
+
+test('ear colour samples include all pixels with the crop offset and penalise gaps',()=>{
+ const view={name:'face-3',cell:[512,0,512,512]};
+ const ref={w:1024,pixels:new Uint8Array(1024*512*4)};
+ const px=new Uint8Array(512*512*4).fill(255);
+ for(let y=0;y<512;y++)ref.pixels.fill(255,(y*1024+512)*4,(y+1)*1024*4);
+ assert.equal(earColour(view,px,ref)[0].meanAbsoluteRGB,0);
+ px[(217*512+254)*4+3]=0;
+ const [{missing,samples,meanAbsoluteRGB}]=earColour(view,px,ref);
+ assert.equal(missing,1);
+ assert.equal(meanAbsoluteRGB,+(255/samples).toFixed(3));
+ assert.equal(earColour({name:'face-4'},px,ref),undefined);
+});
+
+test('Kade’s fine locks are separate tapered surfaces with stable colour through layer changes',()=>{
+ const locks=flyaways();
+ assert.ok(locks.length>150);
+ assert.equal(new Set(locks.map(m=>m.name)).size,locks.length);
+ for(const m of locks){
+  assert.equal(m.layer,'hair');
+  assert.ok(m.variation>=0&&m.variation<=1);
+  const width=i=>Math.hypot(...m.vertices[i].map((v,j)=>v-m.vertices[i+1][j]));
+  assert.ok(width(m.vertices.length-2)<width(0)*.02);
+  assert.ok(m.vertices.flat().every(Number.isFinite));
+  assert.equal(m.triangles.length,m.vertices.length-2);
+ }
 });
 
 test('Kade has a rigid setting, a through post and separate clutch at each lobe',()=>{
