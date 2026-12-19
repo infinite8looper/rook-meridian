@@ -51,7 +51,7 @@ export function audit(dir,finish=castFinish,inspect,capture){
   const show=p=>[...project(v,p),p[0]*sin+p[2]*cos];
   const pixels=shadeConstruction(model,show,palette,width,height,sin,cos,(...args)=>{
    inspect?.(v,show,palette,...args);
-   finish(...args,sheets,views,true);
+   finish(...args,sheets,views,true,sin,cos);
   });
   capture?.(name,pixels,detections[name],v,sheets[name.split('-')[0]]);
   results[name]=statistics(pixels,sheets[name.split('-')[0]],v,detections[name].contours);

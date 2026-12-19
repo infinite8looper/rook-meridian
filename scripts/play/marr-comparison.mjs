@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {shadeConstruction} from './tailor-render.mjs';
 import {project} from './reference-tailor.mjs';
 import {resolveCoverage} from './hair-coverage.mjs';
+import {marrFinish06} from './marr-hands.mjs';
 import {marrFinish05} from './marr-collar.mjs';
 import {marrFinish04} from './marr-groom.mjs';
 import {marrFinish} from './marr-material.mjs';
@@ -24,9 +25,14 @@ export const collarCrops=[
 ];
 
 export function marrComparison(out,{views,model,palette,sheets,before,after,report,finish=marrFinish,previous,revision='03'}){
- const hands=revision==='06',collar=revision==='05';
- const prior=hands?'study 05':collar?'study 04':previous?'study 03':'gallery 02';
- const crops=hands?[
+ const locks=revision==='07',hands=revision==='06',collar=revision==='05';
+ const prior=locks?'study 06':hands?'study 05':collar?'study 04':previous?'study 03':'gallery 02';
+ const crops=locks?[
+  ['Forelock',1,121,0,298,128],['Upper lip',1,189,237,166,95,'jaw'],
+  ['Right temple',3,84,67,242,184,'ear'],['Left temple',5,166,67,245,184,'ear'],
+  ['Right three-quarter',2,70,69,194,182,'ear'],['Left three-quarter',6,239,69,193,182,'ear'],
+  ['Right lip in profile',3,306,232,129,93,'jaw'],['Left lip in profile',5,74,232,129,93,'jaw']
+ ]:hands?[
   ['Right hand · front','body-1',70,333,86,114,'right'],['Left hand · front','body-1',290,333,86,114,'left'],
   ['Right profile','body-3',120,330,94,116,'right'],['Left profile','body-5',129,330,94,116,'left'],
   ['Left palm','body-2',222,329,94,118,'left'],['Left thumb','body-6',222,329,94,118,'left'],
@@ -51,10 +57,10 @@ export function marrComparison(out,{views,model,palette,sheets,before,after,repo
     return [4*(u-x),4*(t-y),p[0]*sin+p[2]*cos];
    };
    const rgba=shadeConstruction(hands||collar?parts:parts.filter(m=>m.layer==='base'||m.layer==='hair'),show,palette,4*w,4*h,sin,cos,
-    (...args)=>shade(...args,sheets,views,true));
+    (...args)=>shade(...args,sheets,views,true,sin,cos));
    return image(resolveCoverage(rgba,2*w,2*h,2),2*w,2*h);
   }
-  return '<a href="/?view='+id+'&outfit=all&skin'+(hands?'&focus='+focus:collar?'&focus=collar':'')+'"><b>'+title+'</b><span>'+image(art,w,h)+crop(model,finish)+crop(previous.model,hands?marrFinish05:collar?marrFinish04:marrFinish)+'</span></a>';
+  return '<a href="/?view='+id+'&outfit=all&skin'+(focus?'&focus='+focus:collar?'&focus=collar':'')+'"><b>'+title+'</b><span>'+image(art,w,h)+crop(model,finish)+crop(previous.model,locks?marrFinish06:hands?marrFinish05:collar?marrFinish04:marrFinish)+'</span></a>';
  }).join(''):'';
 
  function render(id,delta,select=()=>true,texture=true){
@@ -62,14 +68,14 @@ export function marrComparison(out,{views,model,palette,sheets,before,after,repo
   v.sin=Math.sin(a);v.cos=Math.cos(a);
   const show=p=>[...project(v,p),p[0]*v.sin+p[2]*v.cos];
   const rgba=shadeConstruction(model.filter(select),show,palette,v.width,v.height,v.sin,v.cos,
-   (...args)=>finish(...args,sheets,views,texture));
+   (...args)=>finish(...args,sheets,views,texture,v.sin,v.cos));
   return image(rgba,v.width,v.height);
  }
  const cards=group=>Object.entries(views).filter(([id])=>id.startsWith(group)).map(([id,v])=>{
   const {w,pixels}=sheets[group],[x,y,width,height]=v.cell,art=Buffer.alloc(4*width*height);
   for(let j=0;j<height;j++)pixels.copy(art,j*width*4,4*((y+j)*w+x),4*((y+j)*w+x+width));
   const stats=r=>(r.iou*100).toFixed(1)+'% · '+r.meanAbsoluteRGB.toFixed(1);
-  return '<a href="/?view='+id+'&outfit=all&skin"><b>'+id+'</b> &nbsp; '+(hands?'Study 05':collar?'Study 04':previous?'Study 03':'Gallery')+' '+stats(report.baseline.sameMasks[id])+
+  return '<a href="/?view='+id+'&outfit=all&skin"><b>'+id+'</b> &nbsp; '+(locks?'Study 06':hands?'Study 05':collar?'Study 04':previous?'Study 03':'Gallery')+' '+stats(report.baseline.sameMasks[id])+
    ' → Study '+revision+' '+stats(report.results[id])+'<span>'+image(art,width,height)+image(after[id],width,height)+
    image(before[id],width,height)+'</span></a>';
  }).join('');
@@ -94,11 +100,11 @@ figure{margin:0}figcaption{padding:6px 0}input{accent-color:#9cddda;vertical-ali
 <h1>Olin Marr · Arrivals bartender</h1>
 <p>Painting on the left, study ${revision} on the right. Select a pair to turn the model or leave a pin on study ${revision}.
 The numbers show silhouette overlap and mean absolute colour error per channel on shared pixels. Both use the same corrected masks.</p>
-<nav>${hands?'<a href="#hands">Hands & cuffs</a>':collar?'<a href="#collar">Collar</a>':details?'<a href="#hair">Hair & eyes</a>':''}<a href="#face">Portraits</a><a href="#body">Standing</a><a href="#rear">Rear</a><a href="#turns">Turns</a><a href="#layers">Layers</a>
+<nav>${locks?'<a href="#locks">Curls & moustache</a>':hands?'<a href="#hands">Hands & cuffs</a>':collar?'<a href="#collar">Collar</a>':details?'<a href="#hair">Hair & eyes</a>':''}<a href="#face">Portraits</a><a href="#body">Standing</a><a href="#rear">Rear</a><a href="#turns">Turns</a><a href="#layers">Layers</a>
 <label><input type="checkbox" id="old"> Show ${prior}</label>
 <label><input type="checkbox" id="overlay"> Overlay</label>
 <label>Model <input type="range" id="mix" min="0" max="100" value="50"> <output id="value">50%</output></label></nav>
-${details?(hands?'<h2 id="hands">Hands and cuffs</h2><p>The rear paintings have higher wrists. Compare spacing and surface detail separately from arm position.</p>':collar?'<h2 id="collar">Neck and collar</h2>':'<h2 id="hair">Hair and eyes</h2>')+'<p>Enlarged views use four samples per output pixel on both models. The full views below use one sample for the measurements.</p><section>'+details+'</section>':''}
+${details?(locks?'<h2 id="locks">Curls and moustache</h2>':hands?'<h2 id="hands">Hands and cuffs</h2><p>The rear paintings have higher wrists. Compare spacing and surface detail separately from arm position.</p>':collar?'<h2 id="collar">Neck and collar</h2>':'<h2 id="hair">Hair and eyes</h2>')+'<p>Enlarged views use four samples per output pixel on both models. The full views below use one sample for the measurements.</p><section>'+details+'</section>':''}
 <h2 id="face">Portraits</h2><section>${cards('face')}</section>
 <h2 id="body">Standing</h2><section>${cards('body')}</section>
 <h2 id="rear">Rear obliques</h2><section>${cards('rear')}</section>

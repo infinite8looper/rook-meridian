@@ -13,6 +13,7 @@ import {marrFinish,marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample} from 
 import {serveLayers} from './serve-layers.mjs';
 import {marrFinish04} from './marr-groom.mjs';
 import {resolveCoverage} from './hair-coverage.mjs';
+import {strandAxes,strandLight,curlPigment,marrFinish07} from './marr-locks.mjs';
 import {marrDigitFrames,marrFinish06} from './marr-hands.mjs';
 import {neckMaps,marrFinish05} from './marr-collar.mjs';
 import {marrComparison,collarCrops} from './marr-comparison.mjs';
@@ -99,11 +100,12 @@ export function handError(view,digits,side,points){
 
 export function auditMarr(site,baseline,task,check=false){
  const html=readFileSync(join(site,'index.html'),'utf8');
- const revision=html.match(/Olin Marr · Neutral study (0[3456])/)[1];
- const groom=revision!=='03',hands=revision==='06',collar=hands||revision==='05',prior=hands?'05':collar?'04':'03';
- const finish=hands?marrFinish06:collar?marrFinish05:groom?marrFinish04:marrFinish;
- const priorFinish=hands?marrFinish05:collar?marrFinish04:groom?marrFinish:castFinish;
- for(const fn of [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,marrFinish,...(groom?[marrFinish04,resolveCoverage]:[]),...(collar?[marrFinish05,neckMaps]:[]),...(hands?[marrDigitFrames,finish]:[])])
+ const revision=html.match(/Olin Marr · Neutral study (0[34567])/)[1];
+ const groom=revision!=='03',locks=revision==='07',hands=locks||revision==='06',collar=hands||revision==='05',prior=locks?'06':hands?'05':collar?'04':'03';
+ const finish=locks?marrFinish07:hands?marrFinish06:collar?marrFinish05:groom?marrFinish04:marrFinish;
+ const priorFinish=locks?marrFinish06:hands?marrFinish05:collar?marrFinish04:groom?marrFinish:castFinish;
+ for(const fn of [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,marrFinish,...(groom?[marrFinish04,resolveCoverage]:[]),...(collar?[marrFinish05,neckMaps]:[]),...(hands?[marrDigitFrames,marrFinish06]:[]),
+  ...(locks?[strandAxes,strandLight,curlPigment,finish]:[])])
   if(!html.includes(fn.toString()))throw Error('Mismatched renderer helper '+fn.name);
  const {model,views,detections,joints}=JSON.parse(html.match(/const \{model,views,detections,joints\}=(.+);\n/)[1]);
  const checkPath=join(site,'check.html');

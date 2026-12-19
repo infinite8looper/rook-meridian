@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Marr 07 hair and lighting
+
+**Review** · [Marr 07 hair](http://127.0.0.1:9106/check.html#locks) · [Pin the right temple](http://127.0.0.1:9106/?view=face-3&focus=ear&outfit=all&skin) · [Marr 06 hands](http://127.0.0.1:9105/check.html#hands) · [Kade 19](http://127.0.0.1:9095/check.html#ears) · [Sampling study](http://127.0.0.1:9102/)
+
+The [hair research](CAST-HAIR-RESEARCH.md) now has a first 3D trial on Marr. [Construction, commands and measurements](MARR-FITTING.md) and [the cast process](CAST-FITTING-GUIDE.md) are current. Check /notes on 9106, 9105, 9104, 9103 and 9095 before revising. Preserve all versions separately. Reviews/marr-neutral-07 on 9106 has pin prefix 4aa322f5aea0397b. The new guide curls, strand highlights and four pigment charts improved colour in six portraits and hair overlap in five. Overall silhouette dipped from 90.30% to 90.29%. Hairline error rose in face-2. All 748 new roots passed the depth check, but small disconnected samples remain in the 24-angle single-sample test. 35 tests and build passed. Repeat export matched the pages, OBJ files, joints and audit. HTTP comparison verified and viewer exercised in the VM. This high-detail workbook is not a mobile game mesh.
+
+**Next** · Check Marr's thin profile eye openings and gaze, ear shape and exposed skin under the temple, especially in the obliques. Preserve 07. Check the moustache corners, nape, rear hands and apron against his sheets. Kade's ear and nape remain open. Rook 17 is usable. Continue one neutral at a time through all 17 remaining first-pass gallery entries and the wider animation cast. Keep the principles of the hair trial but fit every new cut independently. Hold poses and in-game replacement for review.
+
 ## December 19 · Marr 06 hands and cuffs
 
 **Review** · [Marr 06 hands](http://127.0.0.1:9105/check.html#hands) · [Pin the left palm](http://127.0.0.1:9105/?view=body-2&focus=left&outfit=all&skin) · [Marr 05 collar](http://127.0.0.1:9104/check.html#collar) · [Kade 19](http://127.0.0.1:9095/check.html#ears) · [Hair study](http://127.0.0.1:9102/)

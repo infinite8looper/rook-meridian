@@ -4,6 +4,10 @@
 
 This is a research note and a proposed workflow. The two test subjects are [Nami Kade](art-reference/hearth/kade-01/face.png) and [Olin Marr](art-reference/hearth/marr-01/face.png). Continue the [neutral fitting process](CAST-FITTING-GUIDE.md) for each person. Leave posing, hair motion and game replacement until Jeremy approves that person's neutral study.
 
+## First lighting trial
+
+[Compare Marr 07](http://127.0.0.1:9106/check.html#locks) with 06 at the same sampling rate. [The fitting log](MARR-FITTING.md) records the result. We gave each fibre its own surface ID and reconstructed tangents from its centreline at the visible 3D point. That keeps the older renderer usable. The four isolated pigment charts improved the colour comparison after the first lighting trial made the curls look metallic. The right three-quarter contour and fine edge coverage still need work. Evaluate each cut on its own before adapting the method to other people.
+
 ## What the current renderer can see
 
 [The neutral rasterizer](../scripts/play/tailor-render.mjs) tests the pixel centre, culls back faces and saves one winning depth, mesh ID and rest position for the finish function. A narrow ribbon can cover a third of a pixel and contribute either all its colour or none. Blurring the winning colour afterwards cannot recover the hair or skin that lost that test.

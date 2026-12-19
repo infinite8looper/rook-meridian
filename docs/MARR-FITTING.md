@@ -1,5 +1,49 @@
 # Olin Marr · neutral fitting log
 
+## Study 07 · curls and moustache
+
+[Compare eight details](http://127.0.0.1:9106/check.html#locks) · [Right temple](http://127.0.0.1:9106/?view=face-3&focus=ear&outfit=all&skin) · [Upper lip](http://127.0.0.1:9106/?view=face-1&focus=jaw&outfit=all&skin) · [Turns](http://127.0.0.1:9106/check.html#turns) · [Notes](http://127.0.0.1:9106/notes) · [Audit](art-reference/hearth/marr-07-audit.json)
+
+**Show study 06** changes the comparison. Click a pair to open the 07 model, then drag to turn it. Let the image settle after dragging to see the fine samples. Compare the curls around the temple and the tips over the lip at the same zoom. Toggle Hair to check where the skin ends. The earlier hand close-ups stay on 9105.
+
+### Construction
+
+1. Check the [hair sampling comparison](http://127.0.0.1:9102/) first. Use identical antialiasing for both revisions. Trace the larger rolls in front, the silver fan above each ear and the turn behind the ear. Use the fitted surface to place arcs in depth. A first profile tracing left a loose loop visible behind the ear in three-quarter view.
+2. [Marr's guide curves](../scripts/play/marr-locks.mjs) place 11 bundles across the forelock and 11 on each side, with different bends on the left and right. Fit their centres to the existing curl bed and sink the roots into it. Carry tapered fibres in a frame along each curve. Keep the existing brow and moustache roots. Vary the tips in groups and deepen the backing over the Cupid's bow. Check the resting lip in both profiles.
+3. Keep one surface ID per fibre in the review renderer. Use the winning position in 3D to find the closest segment on that strand. Interpolate neighbouring tangents before lighting. Move a narrow highlight and a broader warm reflection with the turntable light. Strong highlights in isolation made the curls look wiry. Blend the reflection with colour from the four original masked hair charts, using the head coordinates for every turn. Reserve the obliques for visual comparison. A separate patch covers the crown.
+4. Check for shifted pigment, gaps behind the ear and fine tips on intermediate turns. The 07 workbook has 5,601 individually identified fibres, including facial hair, and 457,490 hair-layer triangles. It is a high-detail neutral review. Game batching, animation and physical phone cost remain open.
+
+### Comparison with 06
+
+| Portrait | Shared RGB error 06 → 07 | Scalp overlap 06 → 07 |
+| --- | ---: | ---: |
+| Front | 17.57 → 16.94 | 83.1 → 83.7% |
+| Right three-quarter | 22.65 → 22.57 | 78.8 → 77.8% |
+| Right profile | 20.93 → 19.00 | 85.0 → 85.3% |
+| Rear | 18.60 → 15.45 | 92.1 → 92.3% |
+| Left profile | 21.87 → 20.04 | 78.5 → 79.1% |
+| Left three-quarter | 22.25 → 22.14 | 68.0 → 68.6% |
+
+All 14 views pooled gave 18.39 shared colour error, down from 18.91. Silhouette overlap dipped from 90.30% to 90.29%. The right three-quarter inner hairline error increased from 11.50 to 12.50 px and paired columns fell from 200 to 190. The left profile error still exceeds 37 px. Look especially at the sideburn shape and at the transition from ear to scalp.
+
+The 748 new roots tested below the hair bed in the corresponding depth projections. Single-sample 490 × 468 head renders at 15° intervals still show disconnected small groups of pixels in all 24 views. The largest group outside the main silhouette measured 31 pixels, compared with 33 in 06. This checks sampling at one scale. It does not prove continuous coverage. Inspect the fine samples and the profile eye opening before considering the neutral approved.
+
+### Rebuild 07
+
+Use the environment described below for 03. Keep the original 06 for the comparison. The 07 pin prefix is `4aa322f5aea0397b`.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work=$(mktemp -d)
+site="$work/marr-neutral-07"
+node scripts/play/review-marr.mjs "$ROOK_DONOR" "$site" --locks
+node scripts/play/marr-audit.mjs "$site" "$reviews/marr-neutral-06" "$work/report.json" "$task" --compare
+cmp "$work/report.json" docs/art-reference/hearth/marr-07-audit.json
+MARR_REVIEW="$site" node --test tests/marr*.test.mjs tests/cast-gallery.test.mjs tests/rook-layers-notes.test.mjs tests/hair-coverage.test.mjs
+~~~
+
+To reopen the original review, run `node scripts/play/serve-layers.mjs "$reviews/marr-neutral-07" 9106`. Two builds matched both pages, joints, OBJ files and audit byte for byte. Rebuilding 06 also matched its viewer, joints and OBJ files.
+
 ## Study 06 · hands and rolled sleeves
 
 [Compare twelve crops](http://127.0.0.1:9105/check.html#hands) · [Pin the right hand](http://127.0.0.1:9105/?view=body-3&focus=right&outfit=all&skin) · [Left palm](http://127.0.0.1:9105/?view=body-2&focus=left&outfit=all&skin) · [Review notes](http://127.0.0.1:9105/notes) · [Audit](art-reference/hearth/marr-06-audit.json)

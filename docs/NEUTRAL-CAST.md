@@ -6,6 +6,12 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade and Marr have individual follow-up studies. The other 17 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
 
+## Olin Marr 07 · curls and moustache
+
+[Compare the hair](http://127.0.0.1:9106/check.html#locks) · [Pin the right temple](http://127.0.0.1:9106/?view=face-3&focus=ear&outfit=all&skin) · [Upper lip](http://127.0.0.1:9106/?view=face-1&focus=jaw&outfit=all&skin) · [Notes](http://127.0.0.1:9106/notes) · [Fit and checks](MARR-FITTING.md)
+
+Turn him through both profiles to see the silver fan over the ear. Check the right three-quarter hairline against 06 and wait for the fine samples when the turn stops.
+
 ## Olin Marr 06 · hands and cuffs
 
 [Compare 12 details](http://127.0.0.1:9105/check.html#hands) · [Pin the right hand](http://127.0.0.1:9105/?view=body-3&focus=right&outfit=all&skin) · [Left palm](http://127.0.0.1:9105/?view=body-2&focus=left&outfit=all&skin) · [Notes](http://127.0.0.1:9105/notes) · [Fit and checks](MARR-FITTING.md)

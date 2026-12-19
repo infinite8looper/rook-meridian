@@ -33,7 +33,7 @@ test('Rolled cuffs retain the overlapping cloth and stitch when equipment is hid
 
 const site=process.env.MARR_REVIEW;
 const html=site&&readFileSync(join(site,'index.html'),'utf8');
-const skip=!html?.includes('Olin Marr · Neutral study 06');
+const skip=!/Olin Marr · Neutral study 0[67]/.test(html);
 const study=skip?null:JSON.parse(html.match(/const \{model,views,detections,joints\}=(.+);\n/)[1]);
 
 test('Exported hand surfaces are closed, joint chains follow the mesh and nail frames remain orthogonal',{skip},()=>{
