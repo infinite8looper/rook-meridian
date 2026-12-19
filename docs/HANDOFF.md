@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook curls and hairline
+
+**Latest neutral Rook** · [Mirror](http://127.0.0.1:8972/inspect.html?mode=mirror#face-1) · [Compare left profile](http://127.0.0.1:8972/inspect.html#face-5) · [Pin feedback](http://127.0.0.1:8972/#rook/face-1/sheet) · [Rear](http://127.0.0.1:8972/#rook/face-4/sheet). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-f931dbbaf6" 8972`. Study 88299841cdef302b. Check /notes here and on 8970–8971. Empty on last check. The four cheek, arm and shoe notes on 8961 belong to those exact renders.
+
+**Development 1120be76** · Rebuild with --groom-fit and --regions against profile-fit.json per REFERENCE-FITTING.md. Paired facial positions still match within 0.001 mm. Changed the temple curls and nape, measured six angles for one hair texture, added 25 fine strands. Pooled overlap 96.0171%, five portrait outlines improved, the rear portrait and eight wider views slipped slightly. Mean shared RGB error fell from 17.34 to 17.03. Exact RGBA 16,779 of 4,717,920. Still 0/14 at 99.5%. Build and 124 focused tests passed. Fresh capture matched the report and all 14 served PNGs byte for byte. Checked hashes, coverage, outlines, mirror axis and view switching by script. Browser preview was unavailable. No visual approval or live integration.
+
+**Next** · Prioritize neutral shape. Check the line above the left ear, angular lock ends at the nape and brow tuft. Inspect individual fitted rings and caps before tapering. Avoid lifting the whole crown. Compare wider outlines against 8971 and 8972 before proceeding. Keep the symmetry and region checks. The lower leg and shoe plan is in the facial symmetry entry. Wait for Jeremy’s neutral review before poses, other characters or scene rollout.
+
 ## December 18 · Rook profile and skin detail
 
 **Latest neutral Rook** · [Compare](http://127.0.0.1:8971/inspect.html#face-1) · [Mirror](http://127.0.0.1:8971/inspect.html?mode=mirror#face-1) · [Pin feedback](http://127.0.0.1:8971/#rook/face-1/sheet) · [Right profile](http://127.0.0.1:8971/#rook/face-3/sheet) · [Left profile](http://127.0.0.1:8971/#rook/face-5/sheet). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-d0cc45f3bd" 8971`. Read /notes for study 079799e86b3b8c18 and 8970, both empty when last checked. Preserve all earlier notes on the exact renders.
