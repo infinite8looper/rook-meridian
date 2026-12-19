@@ -12,6 +12,7 @@ import {fitYoke} from './rook-yoke.mjs';
 import {fitCollar} from './rook-collar.mjs';
 import {fitJaw,checkJaw} from './rook-jaw.mjs';
 import {refineProfile,profileObservations,finishSkin} from './rook-profile.mjs';
+import {alignSweeps} from './rook-sweeps.mjs';
 import {shapeCurls,protectHairline,toneLocks,wisps} from './rook-groom.mjs';
 import {fitSymmetry} from './rook-symmetry.mjs';
 import {fitRim} from './rook-rim.mjs';
@@ -33,7 +34,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit','--sweep-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -45,7 +46,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const groomFit=variant==='--groom-fit';
+const sweepFit=variant==='--sweep-fit';
+const groomFit=variant==='--groom-fit'||sweepFit;
 const profileFit=variant==='--profile-fit'||groomFit;
 const symmetryFit=variant==='--symmetry-fit'||profileFit;
 const rimFit=variant==='--rim-fit'||symmetryFit;
@@ -290,9 +292,12 @@ for(const role of roles){
                    }
                    if(groomFit){
                      shapeCurls(head);
-                     const frames=profileObservations(head,face,setup.face,render,true);
-                     protectHairline(frames,face);
-                     console.log('Hair texels',toneLocks(head,surface,frames));
+                     if(sweepFit)alignSweeps(head,original,setup,source);
+                     for(let pass=0;pass<(sweepFit?3:1);pass++){
+                       const frames=profileObservations(head,face,setup.face,render,true);
+                       protectHairline(frames,face);
+                       console.log('Hair texels',toneLocks(head,surface,frames));
+                     }
                    }
                    const regions=facialResiduals(previous,head.obj.m,donor,rimFit);
                    regions.lipEdges={pairs:edges.pairs,before:edges.before,after:edges.peak(head.obj.m.p)};
