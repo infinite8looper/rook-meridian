@@ -11,6 +11,7 @@ import {facialResiduals,settleFace,balanceFace,forearm,soles,pairLipEdges} from 
 import {fitYoke} from './rook-yoke.mjs';
 import {fitCollar} from './rook-collar.mjs';
 import {fitJaw,checkJaw} from './rook-jaw.mjs';
+import {refineProfile,profileObservations,finishSkin} from './rook-profile.mjs';
 import {fitSymmetry} from './rook-symmetry.mjs';
 import {fitRim} from './rook-rim.mjs';
 import {dressFringe} from './rook-fringe.mjs';
@@ -31,7 +32,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -43,7 +44,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const symmetryFit=variant==='--symmetry-fit';
+const profileFit=variant==='--profile-fit';
+const symmetryFit=variant==='--symmetry-fit'||profileFit;
 const rimFit=variant==='--rim-fit'||symmetryFit;
 const jawFit=variant==='--jaw-fit'||rimFit;
 const fringeFit=variant==='--fringe-fit'||jawFit;
@@ -118,7 +120,7 @@ const render=run(`(decode)=>{
    }
    return cache.get(path);
  }
- return (draws,degrees,width,height,centerY,field,centerX=width/2,elevation=0,roll=0)=>{
+ return (draws,degrees,width,height,centerY,field,centerX=width/2,elevation=0,roll=0,withDepth=false)=>{
    renderer.canvas={width,height};
    const distance=8,angle=degrees*Math.PI/180,offset=(centerX-width/2)*field/height;
    const center=[offset*Math.cos(angle),centerY,-offset*Math.sin(angle)];
@@ -137,7 +139,7 @@ const render=run(`(decode)=>{
      frame:{data:new Uint8ClampedArray(width*height*4)},depth:new Float32Array(width*height),
      joints,blocks,texture,vertices:Array.from({length:3},()=>new Float64Array(9))});
    for(const draw of draws)r.mesh(draw,camera);
-   return r.frame.data;
+   return withDepth?{pixels:r.frame.data,depth:r.depth}:r.frame.data;
  };
 }`)(path=>path==='rook-fit-coat'&&coat?[coat]:path==='rook-fit-face'&&surface?[surface]:decode(path));
 
@@ -279,6 +281,11 @@ for(const role of roles){
                    console.log('Jaw mesh',checkJaw(previous.p,head.obj.m.p,previous.headFaces.length*3));
                    if(rimFit)console.log('Ear mesh',fitRim(head,surface,face,setup.face,donor));
                    if(symmetryFit)console.log('Reflected skin',fitSymmetry(head,surface,face,setup.face,donor));
+                   if(profileFit){
+                     console.log('Profile geometry',refineProfile(head));
+                     const observations=profileObservations(head,face,setup.face,render);
+                     console.log('Skin texels',finishSkin(head,surface,observations));
+                   }
                    const regions=facialResiduals(previous,head.obj.m,donor,rimFit);
                    regions.lipEdges={pairs:edges.pairs,before:edges.before,after:edges.peak(head.obj.m.p)};
                    console.log('Final reflected distance in mm',regions);

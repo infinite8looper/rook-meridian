@@ -37,3 +37,20 @@ test('native pixels, subject pixels and pooled outline counts use distinct denom
  assert.equal(sum.exactSubject,1448);
  assert.equal(sum.subjectMAE.toFixed(2),'18.88');
 });
+
+test('regional RGB, alpha and shape checks use native bounds and the original mask runs',async()=>{
+ const {regionReport}=await import('../scripts/play/compare-reference.mjs');
+ const sheet=new Uint8Array(8*3*4).fill(120),frame=new Uint8Array(6*2*4).fill(120);
+ // Two changes inside the region and one outside its right edge.
+ sheet[4*(2*8+3)]=150;
+ frame[4*(6+3)+3]=50;
+ frame[4*(6+4)]=65;
+ const spans=[[[],[]],[[1,3],[0,2,3,5]]];
+ const rect=[2,1,4,2];
+ const report=r=>regionReport(sheet,8,[1,1,6,2],frame,r,spans);
+ assert.deepEqual(report(rect),{rect,pixels:2,exact:0,meanAbsoluteRGB:5,missing:1,extra:1});
+ assert.throws(()=>report([1,0,7,1]),/rectangle/);
+ assert.throws(()=>report([1,0,1,1]),/rectangle/);
+ assert.throws(()=>report([1,.1,3,1]),/rectangle/);
+ assert.deepEqual(regionReport(sheet,8,[1,1,6,2],frame,rect),{rect,pixels:2,exact:0,meanAbsoluteRGB:5});
+});

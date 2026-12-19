@@ -310,7 +310,7 @@ export function paintSkin(head,surface,minZ,minY,maxY,paint){
    const v=j/height,u=k/width;
    if(u+v>1+1/width+1/height)break;
    const value=q=>a[q]+u*(b[q]-a[q])+v*(c[q]-a[q]);
-   paint(value(0),value(1),value(2),pixels,4*((top+j)*w+left+k));
+   paint(value(0),value(1),value(2),pixels,4*((top+j)*w+left+k),i,u,v);
   }
  }
 }

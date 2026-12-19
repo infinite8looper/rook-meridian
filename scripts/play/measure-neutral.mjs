@@ -11,7 +11,7 @@ import {standingRig} from './rook-facing.mjs';
 
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
 
-export function measurement(art,folder,control,register=false){
+export function measurement(art,folder,control,register=false,regions={}){
  const previous=read(control);
  const {geometry,cameras}=read(join(folder,'reference.json'));
  if(!previous.geometry||!geometry||!previous.camerasFrom||
@@ -27,7 +27,7 @@ export function measurement(art,folder,control,register=false){
  if(!isDeepStrictEqual(cameras,expected))
   throw Error('Use one calibrated camera set for both fits');
  const capture=referenceSet(folder);
- const {role,results}=compareSet(art,folder);
+ const {role,results}=compareSet(art,folder,null,null,regions);
  if(role!=='rook'||capture.role!==role||capture.images.length!==results.length||
     previous.matches.length!==results.length)throw Error('Incompatible view sets');
  const matches=results.map((r,i)=>{
@@ -37,7 +37,8 @@ export function measurement(art,folder,control,register=false){
    throw Error('Incompatible control or coverage for '+r.filename);
   return {file:r.filename,render:r.render,alpha:r.coverageHash,art:r.reference,pixels:r.pixels,
    exact:r.pixels-r.differentPixels,priorSubject:prior.subject,subject:r.subject,
-   priorIoU:prior.coverage.iou,coverage:r.silhouette,targetMet:r.meetsTarget};
+   priorIoU:prior.coverage.iou,coverage:r.silhouette,targetMet:r.meetsTarget,
+   ...(r.regions?{regions:r.regions}:{})};
  });
  if(register)return {geometry,cameras,camerasFrom:'facing-control.json',priorCamerasFrom:previous.camerasFrom,matches};
  return {geometry,priorGeometry:previous.geometry,camerasFrom:previous.camerasFrom,matches};
@@ -62,12 +63,15 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const args=process.argv.slice(2);
  const register=args[0]==='--register-facing';
  if(register)args.shift();
+ const regions=args[0]==='--regions'?read(args.splice(0,2)[1]):{};
  const [art,folder,control,report]=args;
- if(!control||args.length>4)throw Error('Usage: node scripts/play/measure-neutral.mjs [--register-facing] <art folder> <capture folder> <control.json> [new measurement.json]');
- const result=measurement(art,folder,control,register);
+ if(!control||args.length>4)throw Error('Usage: node scripts/play/measure-neutral.mjs [--register-facing] [--regions boxes.json] <art folder> <capture folder> <control.json> [new measurement.json]');
+ const result=measurement(art,folder,control,register,regions);
  for(const m of result.matches){
   const pct=(100*m.coverage.iou).toFixed(4),delta=(100*(m.coverage.iou-m.priorIoU)).toFixed(4);
   console.log(m.file,pct+'%',delta+' pp',m.exact+'/'+m.pixels,m.targetMet?'PASS':'BELOW');
+  for(const [label,r] of Object.entries(m.regions||{}))
+   console.log(' ',label,'RGB error',r.meanAbsoluteRGB.toFixed(2),r.missing,'missing',r.extra,'extra');
  }
  console.log(totals(result.matches));
  if(report)writeFileSync(report,JSON.stringify(result,null,2)+'\n',{flag:'wx'});

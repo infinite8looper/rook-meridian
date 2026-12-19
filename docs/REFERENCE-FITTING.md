@@ -485,3 +485,31 @@ Use `--symmetry-fit` in the neutral study and compare against `rim-fit.json` wit
 | 6 | 165–328 | 153–310 | 18.52 | 18.44 |
 
 The front eye crop [208,357) × [171,199) improved from 11.53 to 10.18. Review the lower cheek and jaw in both profiles, especially face-5. Across all views, six silhouettes improved, five declined and three held. Face-6 had the largest loss at 0.011 percentage points. Pooled silhouette overlap was 96.0082%, compared with 96.0079% before. Exact RGBA agreement was 16,068 of 4,717,920 pixels, including 1,867 of 1,954,350 shared foreground pixels. Shared foreground RGB error fell to 17.59. No view met the 99.5% thresholds. Visual approval is still open.
+
+## Rook 01 · profile, visible skin and repeatable local comparisons
+
+Use the same calibrated cameras as the symmetry study. These are fitting views. Hold additional references out until the neutral model is ready for independent review. Render to a new folder and keep each report with the measured model digest.
+
+```sh
+art=docs/art-reference/hearth/rook-01
+out=$(mktemp -d)
+node scripts/play/hearth-neutral-study.mjs "$out" "$art" --profile-fit
+node scripts/play/measure-neutral.mjs --regions "$art/regions.json" "$art" "$out" "$art/symmetry-fit.json" "$out/profile-fit.json"
+```
+
+1. **Check opposing outlines first.** Compare the leading edge of each profile in five-row bands. Around rows 205–214 both sides need a longer bridge. Near rows 310–314 the sides ask for opposite movements, so leave chin length alone. Model changes are in millimetres in the neutral head frame, with a smooth depth field and a centrally differenced gradient for normals. Keep both sides of the nose paired. All 11,674 skin triangles retained orientation. Minimum area ratio was 0.932 and minimum normal cosine was 0.985. Rechecking the previous 26,656 corners found no measurable reflected position gap.
+2. **Measure what each camera sees.** Use DeckRaster to draw the head with hair at twice native resolution in the five views that show skin. Resolve the four subpixels, subtract their mean from the corresponding art pixel and keep the inverse depth buffer. Complete every observation before modifying the material. Take these measurements only from the approved fitting set.
+3. **Update one material.** Walk each skin texture island and its padding. Interpolate the surface point, normal and material weight on that triangle. Reproject the point into every observation. Discard hidden surfaces, depth discrepancies of 1.75 mm or more, grazing angles and strong color outliers. Reduce the correction near eyes, at the mouth and along boundaries. Cap each contributing channel at ±27 levels. Equal weighting dulled the front lip and nostril contours. Increase the influence of the front image towards the center of the face, leaving each side free to carry its own markings. The result uses one fixed atlas for all views. Preserve the separate eye shader, hair, alpha and mouth interior. This studio correction includes lighting from the fitting room. Recheck relighting before using it in a moving scene.
+4. **Measure the same rectangles on every revision.** [regions.json](art-reference/hearth/rook-01/regions.json) specifies native [left, top, right, bottom) rectangles within individual views. Use full rows to classify foreground before clipping the runs. RGB error includes every pixel in the rectangle. Exact agreement also requires equal alpha. The regional comparisons are diagnostics only. The per-view 99.5% gates still cover the entire original image and the entire silhouette.
+
+| View | Face RGB error | Eye RGB error | Jaw RGB error |
+|---|---:|---:|---:|
+| Front | 8.04 → 6.39 | 10.18 → 8.26 | 5.62 → 4.78 |
+| Face 2 | 17.59 → 15.31 | 22.32 → 19.80 | 10.63 → 8.67 |
+| Right profile | 14.15 → 12.46 | 17.55 → 15.41 | 8.53 → 6.69 |
+| Left profile | 11.33 → 9.28 | 18.26 → 16.65 | 9.87 → 7.48 |
+| Face 6 | 18.44 → 16.07 | 25.54 → 22.61 | 12.91 → 10.22 |
+
+[Profile measurements](art-reference/hearth/rook-01/profile-fit.json) · Right and left profile contour disagreements fell from 299 to 251 and 311 to 288. Four outlines improved, ten remained unchanged. Pooled overlap reached 96.0121%. Exact RGBA rose from 16,068 to 16,553 of 4,717,920 pixels. Exact shared foreground rose from 1,867 to 2,352 of 1,954,364 shared pixels and mean subject RGB error fell from 17.59 to 17.34. Zero of fourteen views meet the target.
+
+**Next shape work** · Inspect sharp ends and stretched texture near the temples and across the nape. Check the top of the head against all cameras before adding volume. In the top 140 rows, face-4 is missing 2,456 pixels and has 21 extra. Face-5 is missing 1,527 and has 253 extra. Face-1 already has 819 extra and 310 missing. Inspect the masks as well as the original artwork. An eight-neighbor flood fill on the original foreground runs found 124 disconnected pixels in the face-4 top band and 138 in face-5. These could be fine hair or backdrop noise. Do not grow isolated spikes to match them. Keep the original score for continuity.

@@ -52,7 +52,37 @@ export function readCoverage(manifest,key,render,pixels){
  return bytes;
 }
 
-export function compareSet(directory,renders,html,embedded=html?{}:null){
+// Native rectangles are half open in the capture's own coordinates.
+// Classify the whole row before clipping so that a region boundary cannot
+// turn the end of a long run into an isolated speck of foreground.
+export function regionReport(sheet,stride,cell,frame,rect,spans){
+ const [x,y,w,h]=cell,[left,top,right,bottom]=rect;
+ if(rect.length!==4||!rect.every(Number.isInteger)||left<0||top<0||
+    right>w||bottom>h||right<=left||bottom<=top)throw Error('Invalid review rectangle');
+ let rgb=0,exact=0,extra=0,missing=0;
+ const mask=new Uint8Array(w);
+ for(let j=top;j<bottom;j++){
+  if(spans){
+   const [a,b]=spans[j];mask.fill(0);
+   for(let k=0;k<a.length;k+=2)mask.fill(1,a[k],a[k+1]);
+   for(let k=0;k<b.length;k+=2)for(let i=b[k];i<b[k+1];i++)mask[i]+=2;
+  }
+  for(let i=left;i<right;i++){
+   const a=4*((j+y)*stride+x+i),b=4*(w*j+i);
+   const error=Math.abs(sheet[a]-frame[b])+Math.abs(sheet[a+1]-frame[b+1])+Math.abs(sheet[a+2]-frame[b+2]);
+   rgb+=error;
+   if(!error&&sheet[a+3]===frame[b+3])exact++;
+   if(mask[i]===1)missing++;
+   if(mask[i]===2)extra++;
+  }
+ }
+ const pixels=(right-left)*(bottom-top);
+ const result={rect,pixels,exact,meanAbsoluteRGB:rgb/(3*pixels)};
+ if(spans)Object.assign(result,{missing,extra});
+ return result;
+}
+
+export function compareSet(directory,renders,html,embedded=html?{}:null,regions={}){
  function embed(hash,width,bytes){
    if(embedded)embedded[hash]={width,url:'data:image/png;base64,'+bytes.toString('base64')};
  }
@@ -72,8 +102,10 @@ export function compareSet(directory,renders,html,embedded=html?{}:null){
      const frame=decode(join(renders,filename),width,height);
      const row={filename,view:image.views?.[index],cell,reference:image.hash,render:hash,
        ...pixelReport(sheet,image.width,cell,frame)};
+     const areas=regions[filename];
+     let spans=null;
      if(role==='rook'){
-       const spans=embedded?[]:null;
+       spans=embedded||areas?[]:null;
        const alpha=readCoverage(capture,filename.slice(0,-4),hash,row.pixels);
        if(alpha)row.subject={};
        row.silhouette=silhouetteReport(sheet,image.width,cell,frame,spans,alpha,row.subject);
@@ -81,12 +113,15 @@ export function compareSet(directory,renders,html,embedded=html?{}:null){
         row.coverageHash=digest(alpha);
         row.paperEstimate=silhouetteReport(sheet,image.width,cell,frame);
        }
-       if(spans)embedded[hash].spans=spans;
+       if(embedded)embedded[hash].spans=spans;
      }
+     if(areas)row.regions=Object.fromEntries(Object.entries(areas).map(([name,rect])=>
+       [name,regionReport(sheet,image.width,cell,frame,rect,row.coverageHash?spans:null)]));
      row.meetsTarget=meetsReviewTarget(row);
      results.push(row);
    }
  }
+ for(const name of Object.keys(regions))if(!results.some(r=>r.filename===name))throw Error('Missing review view '+name);
  const report={role,exact:results.every(r=>r.differentPixels===0),results};
  if(html)writeFileSync(html,inspector(title,embedded,report),{flag:'wx'});
  return report;
