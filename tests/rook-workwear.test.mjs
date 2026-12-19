@@ -27,6 +27,24 @@ test('boots and folded trousers cover the legs after rounding, with removable tr
   assert.equal(get(side+' waist adjustment').layer,'jacket');
   assert.equal(get(side+' boot toe cap').layer,'boots');
   assert.equal(meshes.filter(m=>m.name.startsWith(side+' boot grommet')).length,8);
+  const boot=get(side+' boot'),base=get(side+' boot outsole'),heel=get(side+' boot heel block');
+  assert.deepEqual(base.vertices,boot.vertices.slice(-boot.segments));
+  assert.equal(base.triangles.length,boot.segments-2);
+  for(const part of [heel,base]){
+   assert.equal(part.layer,'boots');
+   assert.ok(part.vertices.every(([,y])=>y>=0));
+  }
+  // The rubber rests at both ends of an open arch, with a lifted toe.
+  assert.ok(heel.vertices.some(([,y,z])=>y===0&&z< -90));
+  assert.ok(base.vertices.some(([,y,z])=>y===0&&z>55));
+  assert.ok(base.vertices.every(([,y,z])=>z<136||y>2));
+  assert.ok(base.vertices.every(([,y,z])=>Math.abs(z+24)>14||y>7));
+  const edges=new Map();
+  for(const tri of heel.triangles)for(const [i,a] of tri.entries()){
+   const b=tri[(i+1)%3],key=[Math.min(a,b),Math.max(a,b)].join();
+   edges.set(key,(edges.get(key)||0)+(a>b?1:-1));
+  }
+  assert.ok([...edges.values()].every(v=>v===0),'open or reversed heel face');
  }
  assert.equal(get('Band clip rim').layer,'band');
  // Exclude the arms, since the fingers are supposed to show below the

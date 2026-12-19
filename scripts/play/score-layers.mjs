@@ -43,7 +43,7 @@ export function reviewRenderer(art,site){
  }
  // Treat the archived page as data. Never execute code from the export.
  const serialized=html.split('const {model,views,detections,joints}=')[1].split(';\n')[0];
- const {model,views}=JSON.parse(serialized);
+ const {model,views,detections,joints}=JSON.parse(serialized);
  const palette=html.match(/^const colors=\{(.+)\};$/m)[1];
  const colors=Object.fromEntries(Array.from(palette.matchAll(/(\w+):'(#[0-9a-f]{6})'/gi),m=>[m[1],m[2]]));
  if(model.some(m=>!colors[m.kind]))throw Error('Unknown review material');
@@ -62,7 +62,7 @@ export function reviewRenderer(art,site){
   return shadeConstruction(model,show,colors,v.width,v.height,v.sin,v.cos,
     (...args)=>clothFinish(...args,hair,skin));
  }
- return {page:digest(html),views,sheets,render};
+ return {page:digest(html),views,sheets,render,detections,joints};
 }
 
 export function scoreLayers(art,site){

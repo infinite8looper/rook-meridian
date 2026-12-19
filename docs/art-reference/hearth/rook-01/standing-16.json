@@ -1,0 +1,464 @@
+{
+  "page": "61bc4d361f0f835ac97ad0fc0e211d67b4f0d769677dcedaecca8241129e00d5",
+  "limitsMm": {
+    "feet": 153,
+    "shins": 500,
+    "thighs": 900,
+    "waist": 1140,
+    "chest": 1440,
+    "head": null
+  },
+  "frames": {
+    "body-1": {
+      "pairs": {
+        "shoulder": {
+          "right": -14.8,
+          "down": 27.9,
+          "heightDifference": -6.7
+        },
+        "elbow": {
+          "right": -5.7,
+          "down": 10.9,
+          "heightDifference": 4.8
+        },
+        "wrist": {
+          "right": -5.8,
+          "down": 9.8,
+          "heightDifference": 1
+        },
+        "hip": {
+          "right": -0.7,
+          "down": -4.9,
+          "heightDifference": 3.6
+        },
+        "knee": {
+          "right": 0.8,
+          "down": -11.7,
+          "heightDifference": -2.2
+        },
+        "ankle": {
+          "right": 1.4,
+          "down": 2.8,
+          "heightDifference": -3.2
+        }
+      },
+      "bands": {
+        "feet": {
+          "extra": 284,
+          "missing": 600,
+          "shared": 5569
+        },
+        "shins": {
+          "extra": 348,
+          "missing": 178,
+          "shared": 14782
+        },
+        "thighs": {
+          "extra": 319,
+          "missing": 477,
+          "shared": 24985
+        },
+        "waist": {
+          "extra": 600,
+          "missing": 699,
+          "shared": 19263
+        },
+        "chest": {
+          "extra": 95,
+          "missing": 437,
+          "shared": 22960
+        },
+        "head": {
+          "extra": 571,
+          "missing": 287,
+          "shared": 8548
+        }
+      }
+    },
+    "body-2": {
+      "pairs": {
+        "shoulder": {
+          "right": -16,
+          "down": 33,
+          "heightDifference": 27.8
+        },
+        "wrist": {
+          "right": -10.1,
+          "down": 11,
+          "heightDifference": 24.4
+        },
+        "hip": {
+          "right": -18.1,
+          "down": 1.5,
+          "heightDifference": 1.3
+        },
+        "knee": {
+          "right": -12.7,
+          "down": 3.2,
+          "heightDifference": -0.6
+        },
+        "ankle": {
+          "right": -7.7,
+          "down": 11.8,
+          "heightDifference": -9
+        }
+      },
+      "bands": {
+        "feet": {
+          "extra": 1514,
+          "missing": 637,
+          "shared": 7650
+        },
+        "shins": {
+          "extra": 844,
+          "missing": 162,
+          "shared": 15385
+        },
+        "thighs": {
+          "extra": 812,
+          "missing": 235,
+          "shared": 21585
+        },
+        "waist": {
+          "extra": 160,
+          "missing": 262,
+          "shared": 14791
+        },
+        "chest": {
+          "extra": 106,
+          "missing": 375,
+          "shared": 17312
+        },
+        "head": {
+          "extra": 664,
+          "missing": 116,
+          "shared": 8943
+        }
+      }
+    },
+    "body-3": {
+      "pairs": {},
+      "bands": {
+        "feet": {
+          "extra": 795,
+          "missing": 189,
+          "shared": 5951
+        },
+        "shins": {
+          "extra": 62,
+          "missing": 317,
+          "shared": 9554
+        },
+        "thighs": {
+          "extra": 196,
+          "missing": 326,
+          "shared": 13569
+        },
+        "waist": {
+          "extra": 408,
+          "missing": 55,
+          "shared": 10402
+        },
+        "chest": {
+          "extra": 191,
+          "missing": 112,
+          "shared": 12350
+        },
+        "head": {
+          "extra": 793,
+          "missing": 72,
+          "shared": 9191
+        }
+      }
+    },
+    "body-4": {
+      "pairs": {
+        "shoulder": {
+          "right": 1.9,
+          "down": 28.6,
+          "heightDifference": -11.5
+        },
+        "elbow": {
+          "right": -8.6,
+          "down": -9.3,
+          "heightDifference": -0.8
+        },
+        "wrist": {
+          "right": -8.8,
+          "down": -9.7,
+          "heightDifference": 2.3
+        },
+        "hip": {
+          "right": 1.1,
+          "down": -1.7,
+          "heightDifference": 3.4
+        },
+        "knee": {
+          "right": -4.4,
+          "down": -2.3,
+          "heightDifference": 1.6
+        },
+        "ankle": {
+          "right": 2.9,
+          "down": -26.4,
+          "heightDifference": 2.3
+        }
+      },
+      "bands": {
+        "feet": {
+          "extra": 280,
+          "missing": 442,
+          "shared": 5590
+        },
+        "shins": {
+          "extra": 618,
+          "missing": 321,
+          "shared": 14566
+        },
+        "thighs": {
+          "extra": 581,
+          "missing": 519,
+          "shared": 24769
+        },
+        "waist": {
+          "extra": 799,
+          "missing": 767,
+          "shared": 19091
+        },
+        "chest": {
+          "extra": 147,
+          "missing": 351,
+          "shared": 23198
+        },
+        "head": {
+          "extra": 359,
+          "missing": 346,
+          "shared": 8722
+        }
+      }
+    },
+    "body-5": {
+      "pairs": {},
+      "bands": {
+        "feet": {
+          "extra": 757,
+          "missing": 75,
+          "shared": 5923
+        },
+        "shins": {
+          "extra": 72,
+          "missing": 229,
+          "shared": 9364
+        },
+        "thighs": {
+          "extra": 163,
+          "missing": 314,
+          "shared": 13783
+        },
+        "waist": {
+          "extra": 250,
+          "missing": 151,
+          "shared": 10468
+        },
+        "chest": {
+          "extra": 27,
+          "missing": 229,
+          "shared": 12574
+        },
+        "head": {
+          "extra": 589,
+          "missing": 311,
+          "shared": 9410
+        }
+      }
+    },
+    "body-6": {
+      "pairs": {
+        "shoulder": {
+          "right": -5.8,
+          "down": 30.5,
+          "heightDifference": -0.7
+        },
+        "elbow": {
+          "right": 0.2,
+          "down": 2.6,
+          "heightDifference": 10
+        },
+        "wrist": {
+          "right": 4,
+          "down": -0.9,
+          "heightDifference": -10.8
+        },
+        "hip": {
+          "right": 15.8,
+          "down": -10.6,
+          "heightDifference": -4.5
+        },
+        "knee": {
+          "right": 3.9,
+          "down": -4,
+          "heightDifference": 11.6
+        },
+        "ankle": {
+          "right": 8.2,
+          "down": 4.6,
+          "heightDifference": 8.2
+        }
+      },
+      "bands": {
+        "feet": {
+          "extra": 1317,
+          "missing": 760,
+          "shared": 6621
+        },
+        "shins": {
+          "extra": 674,
+          "missing": 698,
+          "shared": 14622
+        },
+        "thighs": {
+          "extra": 1010,
+          "missing": 609,
+          "shared": 22510
+        },
+        "waist": {
+          "extra": 169,
+          "missing": 112,
+          "shared": 17616
+        },
+        "chest": {
+          "extra": 425,
+          "missing": 204,
+          "shared": 19752
+        },
+        "head": {
+          "extra": 710,
+          "missing": 378,
+          "shared": 8766
+        }
+      }
+    },
+    "rear-1": {
+      "pairs": {
+        "shoulder": {
+          "right": -1,
+          "down": 35.7,
+          "heightDifference": -12.4
+        },
+        "elbow": {
+          "right": 1.4,
+          "down": 11.3,
+          "heightDifference": -10.7
+        },
+        "hip": {
+          "right": 8.1,
+          "down": 48.9,
+          "heightDifference": 9.6
+        },
+        "knee": {
+          "right": 0.7,
+          "down": 45.9,
+          "heightDifference": 14.3
+        },
+        "ankle": {
+          "right": -12,
+          "down": 10.9,
+          "heightDifference": 2
+        }
+      },
+      "bands": {
+        "feet": {
+          "extra": 8839,
+          "missing": 1120,
+          "shared": 24104
+        },
+        "shins": {
+          "extra": 7469,
+          "missing": 67,
+          "shared": 49903
+        },
+        "thighs": {
+          "extra": 10200,
+          "missing": 584,
+          "shared": 74770
+        },
+        "waist": {
+          "extra": 1359,
+          "missing": 196,
+          "shared": 58473
+        },
+        "chest": {
+          "extra": 2823,
+          "missing": 201,
+          "shared": 66322
+        },
+        "head": {
+          "extra": 4511,
+          "missing": 449,
+          "shared": 30801
+        }
+      }
+    },
+    "rear-2": {
+      "pairs": {
+        "shoulder": {
+          "right": 0,
+          "down": 32.9,
+          "heightDifference": 9.4
+        },
+        "elbow": {
+          "right": -4.8,
+          "down": 10,
+          "heightDifference": 2.4
+        },
+        "hip": {
+          "right": -27.1,
+          "down": 40.3,
+          "heightDifference": 1.9
+        },
+        "knee": {
+          "right": -9.6,
+          "down": 25.4,
+          "heightDifference": -9.8
+        },
+        "ankle": {
+          "right": -4.8,
+          "down": 2.3,
+          "heightDifference": 7.5
+        }
+      },
+      "bands": {
+        "feet": {
+          "extra": 7631,
+          "missing": 1302,
+          "shared": 24688
+        },
+        "shins": {
+          "extra": 7498,
+          "missing": 279,
+          "shared": 51627
+        },
+        "thighs": {
+          "extra": 10262,
+          "missing": 974,
+          "shared": 77039
+        },
+        "waist": {
+          "extra": 5848,
+          "missing": 0,
+          "shared": 56889
+        },
+        "chest": {
+          "extra": 5426,
+          "missing": 182,
+          "shared": 65680
+        },
+        "head": {
+          "extra": 3889,
+          "missing": 446,
+          "shared": 31231
+        }
+      }
+    }
+  }
+}

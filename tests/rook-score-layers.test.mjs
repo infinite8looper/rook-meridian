@@ -2,6 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {studioMask} from '../scripts/play/check-standing.mjs';
 import {pixelCounts} from '../scripts/play/score-layers.mjs';
+import {standingBands,pairedOffsets} from '../scripts/play/standing-audit.mjs';
+
+test('standing audit partitions the union in the camera plane, even with roll',()=>{
+ const view={width:2,height:2,level:153,scale:1,rollSin:1,rollCos:0,mask:[1,1,0,0]};
+ const rgba=new Uint8Array(16);
+ rgba[3]=rgba[11]=255;
+ const {feet,shins}=standingBands(view,rgba);
+ assert.deepEqual(feet,{shared:1,extra:1,missing:0});
+ assert.deepEqual(shins,{shared:0,extra:0,missing:1});
+ assert.throws(()=>standingBands(view,rgba.slice(4)),/crop/);
+});
+
+test('standing offsets use only paired landmarks and preserve the direction of the error',()=>{
+ const pairs=pairedOffsets([{name:'left ankle',dx:1,dy:7},
+  {name:'left hip',dx:-2,dy:8},{name:'right hip',dx:0,dy:4}],.5);
+ assert.deepEqual(pairs,{hip:{right:-2,down:12,heightDifference:8}});
+});
 
 test('native scoring penalizes missing and extra geometry and excludes empty background',()=>{
  const view={cell:[1,1,3,2],mask:[1,1,1,0,0,0]};

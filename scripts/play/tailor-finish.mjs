@@ -19,7 +19,7 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
  const dressed=shirt&&meshes.some(m=>m.layer==='trousers');
  const surfaces=meshes.map(m=>['coat','flap','pocket','trim','facing','boot','upper','bootTrim'].includes(m.kind)?1:
   ['cotton','lining','buttonhole'].includes(m.kind)?2:
-  ['cloth','denim'].includes(m.kind)?3:0);
+  ['cloth','denim'].includes(m.kind)?3:m.layer==='boots'?4:0);
  const taps=[-1,1,-w,w,-4,4,-4*w,4*w,-7*w-7,7*w-7,-7*w+7,7*w+7];
  // Depth differences on opposite sides cancel on a flat panel.
  // In a folded valley both lips block light. Reject jumps to the
@@ -113,7 +113,18 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
     const wearMap=coarse*.58+creases*.43+cracks*.56+grain*.43;
     wear=Math.max(0,wearMap+split*.31-(turned?1.12:1.19))*174;
     if(meshes[ids[q]].layer==='boots'){
-     wear*=.36;gain+=.045;
+     // Polish wears off at the toe, heel and bend of the vamp. Break
+     // up the high spots with longer scratches across the grain.
+     const bend=noise(x*.057,y*.051,z*.063);
+     const toe=Math.min(1,Math.max(0,(z-90)/51));
+     const heel=Math.min(1,Math.max(0,(-z-45)/49));
+     const flex=Math.sin(.42*z+.18*y+2.8*bend+.085*x);
+     const fold=Math.exp(-(((z-69)/43)**2+((y-61)/27)**2));
+     const scored=noise(.034*x,.26*y+.39*bend+.08*x,.06*z);
+     const edge=Math.max(0,1-22*Math.abs(scored-.5));
+     const rub=(toe+heel)*(.32+.68*bend);
+     wear=.19*wear+(11+rub*54)*Math.max(0,grain+.55*coarse-.59)+edge*(5+30*rub);
+     gain+=.19*(bend-.5)+.09*fold*flex-.16*Math.max(0,Math.min(1,(y-68)/39));
     }else{
      // Worn grain follows connected dye breaks several cm long. Warp
      // the paths with the same low-frequency folds across all panels.
@@ -133,7 +144,14 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
      wear=abrasion*(.11*wear+line*strand*79);
      gain+=.14*(bend-.5)+.036+.103*shoulder+(sleeve?.113:0);
     }
-    gain+=(meshes[ids[q]].layer==='boots'?.19:.01)*(grain-.5);
+    gain+=.01*(grain-.5);
+   }else if(fabric===4){
+    const sole=kind==='sole';
+    gain=(sole?1.08:.82)+.22*(grain-.5)+.19*(coarse-.5);
+    if(sole){
+     const dust=noise(x*.083,y*.14,z*.082);
+     wear=Math.max(0,grain*.65+coarse*.7+dust*.61-.71)*47;
+    }
    }else{
     const twill=fabric===3;
     const weave=Math.sin((x+z)*3.8)*Math.sin(y*4.1);
