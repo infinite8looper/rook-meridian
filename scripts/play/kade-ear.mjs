@@ -46,7 +46,7 @@ export function kadeEar(s,u,v){
  const y=1592+(top-1592)*r+wrap*wrap*(1597-top)*.40;
  const z=-4+(edge+4)*r+wrap*wrap*(7-edge)*.42;
  const curve=limit((y-1570)/13)*limit((18-z)/10);
- const rim=curve*bell((v-.595)/.105);
+ const rim=curve*bell((v-.61)/.115);
  const fork=ridge(y,z,[[1579,3],[1583,-4],[1588,-8],[1595,-11],[1602,-11],[1611,-8]],3);
  const branch=ridge(y,z,[[1598,-11],[1601,-5],[1603,1]],2.3);
  const root=ridge(y,z,[[1597,1],[1599,5],[1603,8],[1610,7],[1615,3]],2.5);
@@ -54,8 +54,8 @@ export function kadeEar(s,u,v){
  const tragus=bell((y-1589)/5.4)*bell((z-11)/4.6);
  const lower=bell((y-1579)/4)*bell((z-3)/4.8);
  const lobe=bell((y-1570)/11)*bell((z-3)/11);
- const x=62.4+.042*(y-1590)-.29*z+4.35*rim+4.1*Math.max(fork,branch)+3.15*root
-  -4.6*bowl+6.2*tragus+.7*lower+6.6*lobe-1.1*bell((v-.41)/.073)*curve
+ const x=62.4+.042*(y-1590)-.29*z+3.1*rim+2.9*Math.hypot(fork,branch)+2.7*root
+  -3.5*bowl+4.9*tragus+.7*lower+6.6*lobe-0.6*bell((v-.41)/.086)*curve
   -5*limit((z-10)/7)-31*wrap**2-2.6*limit((v-.62)/.2);
  const drop=limit((1587-y)/23);
  const slope=drop*drop*(3-2*drop);
@@ -65,8 +65,30 @@ export function kadeEar(s,u,v){
 }
 
 export function earParts(side,s){
- const auricle=grid(side+' auricle','body','base',96,60,(u,v)=>kadeEar(s,u,v),s<0);
- const [x,y,z]=kadeEar(s,.785,.486);
+ // Place the mirrored cartilage at each ear's own attachment. Fit
+ // the upper rim and piercing separately. Move the whole setting
+ // with the piercing and preserve its circular cross section.
+ function seat(u,v){
+  const [x,y,z]=kadeEar(s,u,v);
+  const l=limit((1594-y)/21),low=l*l*(3-2*l);
+  const shift=s>0?-2.2*low:2.25+3.5*limit((y-1582)/30);
+  const forward=s>0?-.62+.15*low:-1.55-2.85*low;
+  // Roll the back of the lobe up into the helix. Sink its
+  // attachment gradually into the cheek below the tragus.
+  const rear=limit((6-z)/12)*low,front=limit((z-8)/9)*low;
+  const free=limit((18-z)/12)*limit((Math.abs(x-1.687)-41)/15);
+  const inward=(s>0?1.8+1.6*low:.75+low*.35)*free;
+  const root=limit((z-6)/11)*limit((y-1579)/14);
+  // Let the free rim flare outward near mid-height. The upper
+  // attachment stays close to the temple and the stud stays on skin.
+  const flare=limit((12-z)/12)*limit((1626-y)/18)*limit((y-1562)/11);
+  const relief=(s>0?2.38:3.42)*flare+low*(s>0?1.12:.42);
+  return [x-s*(inward-relief+.55*rear+2.65*front+2.4*root),
+   y+shift+(s>0?1.8:3.5)*rear+1.25*front,
+   z+forward+(s>0?2.35:5.25)*rear-1.25*front-2*root];
+ }
+ const auricle=grid(side+' auricle','body','base',96,60,seat,s<0);
+ const [x,y,z]=seat(.785,.486);
  function setting(name,radius,offset,depth,finish){
   const part=grid(side+name,'hardware','band',24,14,(u,v)=>{
    const a=2*Math.PI*u,b=Math.PI*v;
@@ -76,6 +98,15 @@ export function earParts(side,s){
   return {...part,finish};
  }
  return [{...auricle,finish:'ear'},setting(' silver stud',2.17,.42,1.17,'stud'),setting(' stud centre',1.19,1.42,.42,'stud inset')];
+}
+
+// The crop in front of the left ear needs to clear the rim in
+// front view as well as in profile. Bend the entire tuft together.
+export function liftTemple([x,y,z]){
+ if(x>=-51||z<10||z>78||y<1560||y>1650)return [x,y,z];
+ const t=limit((-x-51)/19)*limit((z-10)/21)*limit((78-z)/22);
+ const lift=t*bell((y-1610)/24)*limit((1650-y)/14)*limit((y-1560)/14);
+ return [x+2*lift,y+11*lift,z-4*lift];
 }
 
 // Lay the hair back into the depression around each ear. Keep the
@@ -94,7 +125,7 @@ export function clearPinna([x,y,z]){
  const target=51+.18*(y-1570);
  const tuck=q<0?limit((a-42)/13)*limit((1643-y)/15)*limit((38-z)/18)*
   limit((z+55)/15)*limit((y-1588)/14)*bell((y-1617)/17)*bell((z+4)/25):0;
- return [x-Math.sign(q)*Math.max(0,a-target)*Math.max(k,tuck),y+11*tuck,z];
+ return [x-Math.sign(q)*Math.max(0,a-target)*Math.max(k,tuck),y+12*tuck,z];
 }
 
 // Short locks on the exposed side run back over the top of the ear.
@@ -163,6 +194,61 @@ export function templeLocks(s){
   }
   strand.finish='temple';
   locks.push(strand);
+ }
+ // Separate nape hairs behind the free edge. Fade into the neck
+ // below the lobe, keeping the outer edge within the ear silhouette.
+ for(let j=0;j<48;j++){
+  const f=(j*.618034)%1,p=j*1.87+s,n=sin(p),wave=cos(2.39*j);
+  const lock=grid('Nape curl '+s+' '+j,'hair','hair',3,24,(u,t)=>{
+   const bend=sin(t*7+p),arch=sin(t*PI),width=(u*2-1)*(1-t**3);
+   const x=65-4*f+5*arch+3*n-25*t**3+2*bend+width;
+   const y=1628+8*n-(77-10*wave)*t;
+   const z=-47-10*f+10*arch+24*t+2*bend+width*2.5;
+   return [1.687+s*x,y,z];
+  },s<0);
+  lock.finish=j%8===0?'silk':j%3===0?'shade':'fringe';
+  locks.push(lock);
+ }
+ // Sweep loose strands along the folded rim toward the nape.
+ for(let j=0;j<42;j++){
+  const f=(j*.618034)%1,p=j*2.3+s,n=sin(p);
+  const lock=grid('Ear sweep '+s+' '+j,'hair','hair',3,25,(u,t)=>{
+   const bend=sin(6*t+p),arch=sin(t*PI),width=(2*u-1)*(1-t**2);
+   const x=74+4*arch+3*n+2*bend-4*t*t+.45*width;
+   const y=1627+14*f+6*n+6*bend-(s>0?21:-6)*arch+2*t+width;
+   const z=40-90*t+6*bend+6*n;
+   return [1.687+s*x,y,z];
+  },s>0);
+  lock.finish=j%8===0?'glint':j%3===0?'silk':'fringe';
+  locks.push(lock);
+ }
+ // Short curls from the overlying temple cover the upper root.
+ for(let j=0;j<38;j++){
+  const f=(j*.618034)%1,p=j*3.91+s,n=sin(p);
+  const lock=grid('Root curl '+s+' '+j,'hair','hair',3,21,(u,t)=>{
+   const arch=sin(t*PI),w=(2*u-1)*(1-t**3);
+   const x=67+7*arch+1.5*n+1.8*sin(p+7*t)+w-7*t**3;
+   const y=1636+12*f-22*t-(s>0?18:14)*t+5*sin(6*t+p)+w;
+   const z=31-16*t+4*n+6*sin(p+4*t)+w;
+   return [1.687+s*x,y,z];
+  },s>0);
+  lock.finish=j%7===0?'glint':'fringe';
+  locks.push(lock);
+ }
+ // Soft roots under the temple curls. Form the line in front of
+ // each root with an overlapping fan of locks, tapered to fine ends.
+ for(let j=0;j<52;j++){
+  const f=(j*.618034)%1,p=j*3.85+s,n=sin(p),wave=cos(2.39*j);
+  const lock=grid('Side curl '+s+' '+j,'hair','hair',3,20,(u,t)=>{
+   const spread=u*2-1,bend=sin(t*7+p),arch=sin(t*PI);
+   const width=(.84+.61*wave)*(1-t**2)*spread;
+   const x=71+3*n+3*arch+2.1*bend-11*t**2+width;
+   const y=1632+6*n-(39+18*f+7*wave)*t+2.2*bend;
+   const z=31+6*f-11*arch-14*t+4*bend+width+3*n;
+   return [1.687+s*x,y,z];
+  },s<0);
+  lock.finish='temple';
+  locks.push(lock);
  }
  // The nape must clear the back of the lobe. Ease the mass inward
  // from the mastoid to the neck, including the loose outer strands.

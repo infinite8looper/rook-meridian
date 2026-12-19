@@ -52,7 +52,26 @@ export function earFit(name,meshes,ids,depth,width,height){
   }
   const render=metal?[x/metal,y/metal].map(q=>+q.toFixed(2)):null;
   const deltaPx=render?.map((q,i)=>+(q-source[i]).toFixed(2));
-  result[side]={earPixels:ear,studPixels:metal,source,render,deltaPx};
+  // Compare the exposed outer edge from the helix down to the lobe.
+  // Where hair covers the ear, report the missing sample explicitly.
+  // Pixel centres in the same 512 px reference frame as the piercing.
+  const border={
+   'face-1':{Right:[[151,224],[149,236],[153,246],[157,256]],
+    Left:[[384,223],[381,236],[378,246],[373,256]]},
+   'face-2':{Right:[[154,220],[154,231],[159,242],[164,253]]},
+   'face-3':{Right:[[208,209],[207,220],[211,232],[218,244],[232,255]]},
+   'face-5':{Left:[[330,199],[330,209],[326,220],[318,231],[305,243]]},
+   'face-6':{Left:[[385,199],[382,220],[378,230],[373,241],[364,251]]}
+  }[name][side];
+  const edge=border.map(([x,y])=>{
+   const step=side==='Right'?1:-1;
+   for(let u=step>0?0:width-1;u>=0&&u<width;u+=step){
+    const j=y*width+u;
+    if(depth[j]&&part[ids[j]]===1)return {x,y,deltaPx:u+.5-x};
+   }
+   return {x,y,deltaPx:null};
+  });
+  result[side]={earPixels:ear,studPixels:metal,source,render,deltaPx,edge};
  }
  return result;
 }

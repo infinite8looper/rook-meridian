@@ -62,7 +62,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
  // Carry the cheek pigment across the ear root. The folded rim above
  // the concha receives its own highlights, the attachment does not.
  function earWeight(x,y,z){
-  const t=clamp((abs(x-1.687)-47)/16)*clamp((24-z)/14);
+  const t=clamp((abs(x-1.687)-47)/16)*clamp((23-z)/10);
   return t*t*(3-2*t);
  }
  function pigment(x,y,z,style){
@@ -135,13 +135,15 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   // Side portraits disagree about the angle of the lobe. Interpolate
   // the source coordinates along the upper and lower rim independently.
   const syEar=1592-y,lower=clamp((syEar-8)/14);
-  const pu=right?240+1.38*z:298.5-1.34*z+.13*syEar;
-  const pv=right?228+1.4*syEar:218+1.37*syEar;
+  const pu=right?240+1.4*z:294-1.4*z;
+  const pv=right?227+1.43*syEar:225+1.4*syEar;
   const source=right?'face-3':'face-5';
   const base=blend(cheek,[149,91,67],.5);
-  const rim=read(source,pu,pv,base,1.95);
-  const crease=clamp(1.9-1.45*Math.hypot((z-6)/4.6,(y-1595)/6.4));
-  const tissue=blend(rim,base,.09+lower*.32);
+  // Metal is a separate mesh. Stop sampling the portrait just
+  // above the setting to keep its shadow out of the moving lobe.
+  const rim=read(source,pu,min(pv,right?254:241),base,1.45);
+  const crease=Math.exp(-(((z-(right?6:9))/3.5)**2+((y-(right?1590:1596))/5.6)**2));
+  const tissue=blend(rim,base,.045+lower*.52);
   return blend(skin,blend(tissue,[53,25,19],crease*.68),earWeight(x,y,z));
  }
  function fibres(x,y,z){
@@ -239,25 +241,35 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
     const back=clamp((abs(x-1.69)-66)/8);
     // Follow the ear's own tilted outline in millimetres, including
     // the narrow scapha between the outer rim and the antihelix.
-    const a=(y-1594)/28,b=(z+4+.34*(y-1594))/18;
+    const dy=y-(x>0?1590:1595);
+    const a=dy/28,b=(z+(x>0?5:6)+.34*dy)/17;
     const r=Math.hypot(a,b),fold=clamp((9-z)/10)*high;
     const bell=t=>Math.exp(-t*t);
     const arc=b+.42-.92*(a-.05)**2;
     const fork=clamp((a+.56)*6)*clamp((.70-a)*6);
-    const ridge=.22*bell(arc/.17)-.12*bell((arc-.17)/.10);
+    const ridge=.10*bell(arc/.19)-.07*bell((arc-.2)/.14);
     const relief=ridge*fork-.17*clamp((y-1609)/12)+fold*(
-     .26*bell((r-.87)/.14)-.28*bell((r-.71)/.088)-.36*clamp((r-.94)/.19));
+     .15*bell((r-.88)/.15)-.16*bell((r-.69)/.112)-.22*clamp((r-.94)/.19));
+    const roll=.17*bell((r-.94)/.14)-.19*bell((r-.74)/.11);
+    const turn=Math.hypot((dy+2)/19,(z+(x>0?1:3)+.25*dy)/12);
+    const concha=clamp((8-z)/6)*clamp((7-dy)/6)*clamp((dy+22)/9);
+    const foldLight=concha*(.18*bell((turn-1)/.17)-.20*bell((turn-.77)/.22));
+    const shade=clamp((dy-3)/16)*clamp((z+16)/17);
+    const outer=clamp((y-1574)/12)*clamp((3-z)/6);
     const groove=clamp((62-abs(x-1.69))/7);
     const lobe=bell((y-1570)/10)*bell((z-5)/10);
     const canal=bell((y-1591)/6)*bell((z-7)/3.4);
-    const tip=clamp((1573-y)/8)*clamp((70-abs(x-1.69))/6);
-    value+=(.70+.29*light+grain*.07+high*(.12*back-.036*groove)+relief+.15*lobe-.19*canal-.29*tip-value)*earWeight(x,y,z);
+    const tip=clamp((1577-y)/11)*clamp((70-abs(x-1.69))/8);
+    const edgeShade=bell((z+13+.47*dy)/6)*clamp((67-abs(x-1.69))/7);
+    const inner=clamp((z-11)/6)*clamp((y-1577)/6);
+    value+=(.82+.17*light+grain*.041+high*(.08*back-.036*groove)+relief+roll*outer+.11*lobe
+     -.19*canal-.33*tip+foldLight-.36*shade-.25*edgeShade-.31*inner-value)*earWeight(x,y,z);
    }else if(y>1530&&y<1635&&abs(x-1.69)>32&&z<40){
     // Local contact shadows where the ear overhangs the jaw and
     // where the sideburns touch the temple. Fixed in head space.
     const under=Math.hypot((y-1566)/8.6,(z-3)/15);
     const root=Math.hypot((y-1595)/26,(z-13)/13);
-    value*=1-clamp((abs(x-1.69)-32)/15)*(.48*Math.exp(-under*under)+.19*Math.exp(-root*root));
+    value*=1-clamp((abs(x-1.69)-32)/15)*(.60*Math.exp(-under*under)+.19*Math.exp(-root*root));
    }
    // The jaw shades the throat and the overlapping locks break up
    // the light at the temples even where they sit on another surface.

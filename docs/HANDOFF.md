@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 16 ear placement
+
+**Kade 16 is the current neutral review.** [Six ear pairs and twelve rotations](http://127.0.0.1:9092/check.html#ears) · [Right three-quarter](http://127.0.0.1:9092/?view=face-2&focus=ear&outfit=all&skin) · [Pins](http://127.0.0.1:9092/notes) · [Measurements and export instructions](NEUTRAL-CAST.md). Preserve Reviews folder `kade-neutral-16` and log `rook-layers-b138b9b6f6c42246.jsonl`. Each new study gets a fresh directory and port. Never transfer pins across versions.
+
+Adjusted each ear's attachment and piercing independently, refit the cartilage, moved the foreground crop off the left rim and kept the painted studs out of the skin atlas. Same cameras as 15. Mean absolute horizontal rim error across 27 samples dropped from 4.61 to 4.06 px. Mean stud distance dropped from 6.64 to 5.38 px. The left profile improved most. Right front and left three-quarter measurements regressed. Portrait silhouettes span 93.51–96.16%, below the 99% aspiration.
+
+Build, Ruff, 201 focused tests, rerun of 19 Kade tests, 14-view audit, coverage, hands, mouth and stud checks passed. Inspected ear pairs and all 12 additional rotations. HTTP and all 34 images checked. VM ear and jaw pin replay and overlay slider passed. Native browser service unavailable. No visual sign-off.
+
+Continue on Kade only. Compare the right three-quarter ear with the cheek and the front in the same fit. Its upper edge still sits 13.5 px too far outward. Check the abrupt lobe-to-jaw junction and stiff angular hair at both temples and nape. Preserve separate skin, hair, metal and clothing. Keep earlier jaw, harness, hand and trouser work open. Olin Marr follows Kade's neutral approval. No animation or game replacement yet.
+
 ## December 19 · Kade 15 jaw and mouth
 
 **Kade 15 is the current neutral study.** [Jaw](http://127.0.0.1:9091/check.html#jaw) · [Ears](http://127.0.0.1:9091/check.html#ears) · [Pins](http://127.0.0.1:9091/notes) · [Process and measurements](NEUTRAL-CAST.md). Preserve Reviews folder `kade-neutral-15` and log `rook-layers-1ccd5a5b740c05b7.jsonl`. Use a fresh path and port each time. Keep notes attached only to their own study.

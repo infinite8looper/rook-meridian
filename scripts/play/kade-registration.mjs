@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {intervals} from './cast-wardrobe.mjs';
 import {kadeContours} from './kade-contours.mjs';
+import {liftTemple} from './kade-ear.mjs';
 import {lowerFace} from './kade-jaw.mjs';
 
 const field=JSON.parse(readFileSync(new URL('./kade-fit.json',import.meta.url),'utf8'));
@@ -50,7 +51,7 @@ export function registerKade(data,model){
   const head=m.name==='Kade head and hands'||m.finish==='oral'||m.finish==='liner';
   m.vertices=m.vertices.map(p=>{
    const q=fittedPoint(p,hair);
-   return (hair?settleHair(q,sweep):head?lowerFace(q,m.finish==='oral'):q).map(v=>+v.toFixed(3));
+   return (hair?liftTemple(settleHair(q,sweep)):head?lowerFace(q,m.finish==='oral'):q).map(v=>+v.toFixed(3));
   });
   if(m.digits)for(const [key,chain] of Object.entries(m.digits))m.digits[key]=chain.map(p=>fittedPoint(p));
  }

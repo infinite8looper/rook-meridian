@@ -32,7 +32,7 @@ if(command==='build'){
   view.ear=[1.687+(view.sin<0?-66:66),1592,-3];
   view.jaw=[1.687,1542,67];
  }
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 15',[kadeAtlas,kadeLandmarks,jawHeight]);
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 16',[kadeAtlas,kadeLandmarks,jawHeight]);
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an

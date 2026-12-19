@@ -11,7 +11,7 @@ import {buildKade} from '../scripts/play/kade-pattern.mjs';
 import {kadeFinish} from '../scripts/play/kade-material.mjs';
 import {portraitDepth} from '../scripts/play/portrait-depth.mjs';
 import {project} from '../scripts/play/reference-tailor.mjs';
-import {earParts,kadeEar,earBed,clearPinna} from '../scripts/play/kade-ear.mjs';
+import {earParts,kadeEar,earBed,clearPinna,liftTemple} from '../scripts/play/kade-ear.mjs';
 import {handClearance} from '../scripts/play/kade-clearance.mjs';
 import {lowerFace,jawHeight} from '../scripts/play/kade-jaw.mjs';
 import {jawFit,lipGaps} from '../scripts/play/kade-jaw-audit.mjs';
@@ -105,20 +105,40 @@ test('the ear check measures visible hardware and reports a hidden stud',()=>{
  assert.equal(r.Left.render,null);
  assert.deepEqual(r.Right.deltaPx,[0,-.5]);
  assert.equal(r.Right.studPixels,2);
+ assert.equal(r.Right.edge.length,4);
+ assert.ok(r.Right.edge.every(sample=>sample.deltaPx===null));
+ // Skin and hardware outside the pinna must not move its measured edge.
+ const row=223*512;
+ ids.fill(3,row+372,row+384);
+ depth.fill(1,row+372,row+391);
+ assert.deepEqual(earFit('face-1',parts,ids,depth,512,512).Left.edge[0],{x:384,y:223,deltaPx:-.5});
 });
 
-test('Kade has mirrored ear rims, separate studs and local clearance for skin and hair',()=>{
+test('the left crop clears the helix without moving the opposite fringe or nape',()=>{
+ const [x,y,z]=liftTemple([-74,1610,45]);
+ assert.ok(x>-74&&y>1620&&z<45);
+ for(const p of [[74,1610,45],[-74,1610,-10],[-74,1650,45],[-49,1610,45]])
+  assert.deepEqual(liftTemple(p),p);
+});
+
+test('Kade fits mirrored cartilage to each ear and seats the studs on the lobes',()=>{
  for(let i=0;i<=40;i++)for(let j=0;j<=30;j++){
   const [x,y,z]=kadeEar(1,i/40,j/30),[a,b,c]=kadeEar(-1,i/40,j/30);
   assert.ok(Math.abs(x+a-2*1.687)<1e-8&&y===b&&z===c);
  }
  for(const side of [1,-1]){
   const [shell,stud,inset]=earParts('Test',side);
-  const p=kadeEar(side,.785,.486);
+  // Check the closest point on the actual lobe to the stud face.
+  const pole=inset.vertices[0];
+  const fromPole=q=>Math.hypot(...q.map((v,i)=>v-pole[i]));
+  const p=shell.vertices.reduce((a,b)=>fromPole(a)<fromPole(b)?a:b);
+  assert.ok(p[1]>1562&&p[1]<1580);
   assert.deepEqual([shell.layer,stud.layer,inset.layer],['base','band','band']);
   const distance=q=>Math.hypot(...q.map((v,i)=>v-p[i]));
   assert.ok(Math.min(...stud.vertices.map(distance))<1);
   assert.ok(Math.max(...inset.vertices.map(distance))<2.5);
+  const top=Math.max(...shell.vertices.map(v=>v[1]));
+  assert.ok(side>0?top<1626:top>1629);
   const tip=[side*77,1592,-3];
   assert.ok(Math.abs(earBed(tip)[0])<Math.abs(kadeEar(side,0,0)[0]));
   assert.ok(Math.abs(clearPinna(tip)[0])<Math.abs(kadeEar(side,.4,.54)[0]));
@@ -240,6 +260,10 @@ test('each Kade texel including all edge padding uses only its own source materi
   body:{w:2172,pixels:new Uint8ClampedArray(2172*724*4)}
  });
  const sources=sheets(),masks=kadeAtlas(sheets(),views).regions;
+ for(const [key,x,y] of [['face-3',252,262],['face-5',292,249]]){
+  const {w,valid}=masks.skin[key];
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++)assert.equal(valid[(y+j)*w+x+i],0);
+ }
  const markers={skin:41,hair:83,ceramic:127,leather:191,fabric:251};
  // Colour every allowed texel. A shared pixel, blank border or tap
  // on another material fails the test even when it isn't visible.

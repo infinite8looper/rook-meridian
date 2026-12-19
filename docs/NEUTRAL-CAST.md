@@ -4,6 +4,28 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
+## Nami Kade 16 · ear placement
+
+[Compare the ears](http://127.0.0.1:9092/check.html#ears) · [Right three-quarter](http://127.0.0.1:9092/?view=face-2&focus=ear&outfit=all&skin) · [Left profile](http://127.0.0.1:9092/?view=face-5&focus=ear&outfit=all&skin) · [Whole portrait](http://127.0.0.1:9092/?view=face-1&outfit=all&skin) · [Pins](http://127.0.0.1:9092/notes) · [16 audit](art-reference/hearth/kade-16-audit.json)
+
+Compare the six pairs and check each ear as it turns past the profile. The twelve additional views have no corresponding paintings. Open any pair to pin the issue on the actual model. Review 15 remains available for comparison. There is no carryover of pins.
+
+**Method.** Trace the outer skin boundary at fixed rows of the original 512 px paintings. For each row walk inward from the edge of the frame and find the first visible triangle belonging to the corresponding ear. Keep missing samples explicit. The earring check measures the visible centre of the actual metal independently. Re-rendered the frozen 15 mesh through the same cameras and sampling code for the baseline. All 27 edge samples and six studs were visible in both.
+
+| View | Ear | Mean absolute horizontal edge error (px), 15 → 16 | Piercing distance (px), 15 → 16 |
+| --- | --- | --- | --- |
+| Front | Right | 3.00 → 4.25 | 2.28 → 4.40 |
+| Front | Left | 7.50 → 6.50 | 5.56 → 1.23 |
+| Three-quarter | Right | 10.00 → 9.25 | 12.50 → 11.03 |
+| Three-quarter | Left | 2.30 → 2.50 | 3.13 → 6.84 |
+| Profile | Right | 2.90 → 2.50 | 5.74 → 3.87 |
+| Profile | Left | 3.30 → 0.90 | 10.63 → 4.91 |
+| All samples | Both | 4.61 → 4.06 | 6.64 → 5.38 |
+
+Fit the temple attachment, rolled rim and lobe for each side of the same underlying cartilage. Carry each stud with its piercing. Exclude the painted metal and its surroundings from the skin texture. Use the visible triangle IDs to find which locks hide the rim. The straight cut above the left ear came from the foreground crop around 40–54 mm forward, so ease that tuft upward and inspect the new silhouette from behind. Keep all hair separate from the skin.
+
+The right three-quarter rim still projects too far outward. The left three-quarter stud and both right front measurements regressed. The temple hair is stiff and there is too little transition from the lobe to the jaw. Portrait silhouette IoU spans 93.51–96.16%. The front fell from 95.89% to 95.67%. The requested 99% is still open. These figures measure registration, not approval.
+
 ## Nami Kade 15 · jaw and mouth
 
 [Jaw and mouth pairs](http://127.0.0.1:9091/check.html#jaw) · [Left three-quarter](http://127.0.0.1:9091/?view=face-6&focus=jaw&outfit=all&skin) · [Right three-quarter](http://127.0.0.1:9091/?view=face-2&focus=jaw&outfit=all&skin) · [Both ears](http://127.0.0.1:9091/check.html#ears) · [Pins](http://127.0.0.1:9091/notes) · [15 audit](art-reference/hearth/kade-15-audit.json)
@@ -167,7 +189,7 @@ The current aim is about **99% silhouette overlap per view**, plus close visual 
 # Optional. The reviewed fit already ships as a small JSON file.
 node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-recalculated.json
 # For a new export choose unused directory and report paths.
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-15"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-16"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
 # Create the optional portrait comparison once, before starting the server.
 node scripts/play/check-kade-ears.mjs "$site"
@@ -176,7 +198,7 @@ node scripts/play/check-kade-ears.mjs "$site"
 # Omit the last argument for the silhouette, colour and coverage checks alone.
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json" /path/to/face_landmarker.task
 # Restart an existing review with only this line.
-node scripts/play/serve-layers.mjs "$site" 9091
+node scripts/play/serve-layers.mjs "$site" 9092
 ```
 
 The 06 study ID starts with `ce743bc5763b4af6`. Keep this site and older exports unchanged. Different geometry or materials require a new site.
