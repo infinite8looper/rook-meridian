@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Neutral boot construction
+
+**Review 16** · [Boot profile](http://127.0.0.1:8994/?view=body-3&focus=feet&outfit=all&skin) · [Rear](http://127.0.0.1:8994/?view=rear-1&outfit=all&skin&marks) · [Portrait](http://127.0.0.1:8994/?view=face-2&outfit=all&skin) · [Comparison](http://127.0.0.1:8994/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-12" 8994`. Check `curl -fsS http://127.0.0.1:8994/notes` for 7f4b9e19bae124a0. Keep pins tied to this study. Jeremy endorsed the method. Neutral and pose approval are separate for each character.
+
+**Development 76933c18** · REFERENCE-FITTING.md Construction 16 covers the distinct heel block, outsole and arch, vamp seams, toe and heel wear and `standing-audit.mjs`. No changes to the skeleton, camera or live actors. Foot overlap 76.26% → 76.44% with roll. Overall silhouette 92.265%, exact 4,603 of 2,110,612, mean RGB error 19.059. Six standing views improved, front and straight back slipped. Two regression views 81.95% and 90.99%. The 99.5% target remains open.
+
+**Checks and next** · Build and 175 tests passed. Inspected the exported renders, matched served assets and injected HTML, replayed a rotated foot pin in a JS harness, reconciled region totals in all eight standing views. A stalled Python fit succeeded on a fresh export. Rear hip and knee offsets vary by reference. Trial camera pitch reduced hip errors but worsened both silhouettes. The two rear views each have over 10,000 excess pixels at thigh height. Compare waist, pockets, inner leg contours and hidden hand against straight views, with body and garment isolated, before changing proportions. Recheck hair and face against new artwork. Continue with Kade, Marr and the rest of the cast after neutral examples. Retain the earlier game requirements.
+
 ## December 19 · Neutral neckline and eye review
 
 **Review 15** · [Front](http://127.0.0.1:8993/?view=face-1&outfit=all&skin) · [Three-quarter](http://127.0.0.1:8993/?view=face-2&outfit=all&skin) · [Profile](http://127.0.0.1:8993/?view=face-3&outfit=all&skin) · [Comparison](http://127.0.0.1:8993/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-11" 8993`. Check `curl -fsS http://127.0.0.1:8993/notes` for 82f814871adff874. Jeremy endorsed the process. Preserve separate pins and neutral and pose review for each character. No live game change.
