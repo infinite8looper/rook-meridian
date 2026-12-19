@@ -1,0 +1,80 @@
+# Olin Marr · neutral study 03
+
+[Paintings and model](http://127.0.0.1:9101/check.html) · [Turns](http://127.0.0.1:9101/check.html#turns) · [Individual layers](http://127.0.0.1:9101/check.html#layers) · [Pin the portrait](http://127.0.0.1:9101/?view=face-1&outfit=all&skin) · [Inspect the left hand](http://127.0.0.1:9101/?view=body-6&focus=left&outfit=all&skin) · [Notes](http://127.0.0.1:9101/notes) · [Audit](art-reference/hearth/marr-03-audit.json) · [Original gallery 02](http://127.0.0.1:9062/?view=face-1&outfit=all&skin)
+
+**Ready for neutral review. Likeness and material quality remain open.** This pilot built the arrivals bartender independently from [his own three sheets](art-reference/hearth/marr-01/reference.json). The frozen gallery on 9062 is the comparison. All 14 outlines improved. Pooled intersection over union increased from **82.22% to 89.81%**. Mean absolute RGB error rose from **18.99 to 19.22** levels per channel across shared foreground pixels. In particular, both profiles and the straight front and back standing views lost colour accuracy.
+
+Use the comparison slider at 0%, 50% and 100% to separate the painting, overlap and rendered surface. **Show gallery 02** changes the right image to the earlier mesh. Selecting a pair always opens 03 for pinning. Turn the model, switch off Hair, then toggle Materials to separate shape from colour. Study 03 starts with pin namespace `8929d93d8654a648`. Both 03 and 02 had empty note lists before and after the checks.
+
+## How this fit was made
+
+The lead registered the cameras, checked the masks and materials, integrated the two specialists’ work and inspected the results. The anatomy specialist fitted a continuous CC0 MPFB donor and separate eyes, curls, brows and moustache. The wardrobe specialist measured the shirt, waistcoat, apron, trousers, boots and fittings over the fixed body. Their cross-review caught the open collar, exposed waist, sleeve joins, detached curls, eyelid openings and repeated swatches. The lead checked the new clothing against the fixed body again. No earlier character’s fitted geometry or textures enter this study.
+
+- **Frame.** Use `prepareCast` and its measured joint solve in 1743 mm working coordinates. Export meshes, measured joints (`xyz`) and fitted rest positions (`rest`) at the 1767/1743 stature ratio. The front portrait uses 1.605 px/mm with pupils near row 191, lip split at 295, chin at 359 and ear opening near row 227. The front waistcoat buttons run from row 198 to 294 on the 724 px standing sheet. The apron ends around row 513. Standing camera offsets, scales and yaw were checked by sweeping the projected horizontal spans and comparing the floor and crown. The final registered values are in `marr-cameras.mjs`. The rear paintings turn the heads farther than the bodies. Keep a single neutral mesh.
+- **Observations.** The sheets show a middle-aged man with olive skin, deep-set brown eyes, forehead creases, a mole on his right cheek, short dark curls greying at the temples and a dark moustache. No distinct part, earring, carried object or dominant hand is established. Preserve the source observations. Fill segmentation holes inside the back apron and hair, reconnect two partial shirt shoulders and open the gap between the boots in rear 2. The JSON includes the original-mask results for changed crops.
+- **Construction.** Section the trunk and arms inside the measured sleeves, then fit the eye sockets, jaw, nose and pinnae. Keep the curl bed, overlapping locks, short temple and nape strands and facial hair removable. Cut the shirt stand, returns and placket, rolled cuffs with linings, vest panels and three welts. Fit five waistcoat and two shirt buttons plus the rear adjuster independently. The dark work apron wraps behind both legs. The front sheet and written brief agree on a left knot. The two rear paintings disagree, each showing the tie on the nearer side. Use Marr’s left throughout. The feet have separate uppers, laces, soles and heels.
+- **Colour.** Trace the scalp boundary and exclude eyes, brows and whiskers from the underlying face. Erode the source islands before padding every tap. Blend front, side and back charts using rest coordinates. A cheek average fills hidden scalp areas where repeated patches previously formed a grid. The same fixed material coordinates apply during free turns. Clothing uses interior swatches, including the high-resolution rear shirt, vest weave, scratched apron, trousers and leather. The neutral sheet lighting still affects colour. The eyes and small seams use separate procedural colours. The OBJ files contain geometry only.
+
+## Comparison at native crop size
+
+The same corrected contours were used for both frozen renders. IoU is total shared subject pixels divided by their union. RGB is the absolute channel error on each render's overlap with the painting. The final column gives a different diagnostic for each set of crops. Standing and rear values are mean projected errors at visible, sufficiently confident joints. Portrait values use 46 MediaPipe landmarks in the rendered face compared with the painting. Strict profiles conceal half the face. The back hides it entirely.
+
+| Crop | IoU 02 → 03 (%) | RGB 02 → 03 | Points (px) | Visible detail and limits |
+| --- | ---: | ---: | ---: | --- |
+| Body 1 | 88.38 → 94.75 | 9.59 → 17.45 | 5.76 | Both hands, five buttons, three welts and left knot. Sleeve creases too soft. |
+| Body 2 | 85.29 → 89.65 | 18.21 → 18.83 | 11.99 | Right cuff, foreshortened tie, bright shirt visible at the armhole. |
+| Body 3 | 82.85 → 92.15 | 19.63 → 19.76 | 8.25 | Right fingers and shoulder. Left hand hidden and undetected. |
+| Body 4 | 88.87 → 93.81 | 8.94 → 14.78 | 9.30 | Back strap, central seam, heels. Front details hidden. |
+| Body 5 | 89.17 → 91.78 | 19.30 → 19.39 | 8.82 | Left hand beside the apron. Right hand hidden and undetected. |
+| Body 6 | 84.18 → 89.97 | 21.03 → 18.92 | 6.14 | Knot and long tails. Thumb and index partly overlap. |
+| Face 1 | 85.80 → 92.47 | 17.86 → 19.25 | 2.16 | Mole, eyes, moustache and shirt opening. Brow and fringe edges too crisp. |
+| Face 2 | 80.57 → 94.18 | 27.84 → 24.15 | 2.96 | Right ear, temple and cheek. Far eye centre too close to near eye. |
+| Face 3 | 84.89 → 91.00 | 15.51 → 22.39 | — | Right ear and mole. Temple and lobe meet at a sharp angle. |
+| Face 4 | 77.26 → 91.96 | 29.28 → 17.03 | — | Lower nape and ears. Too little neck between curls and collar. |
+| Face 5 | 82.50 → 92.81 | 14.63 → 22.46 | — | Left temple and ear. Sideburn comes to a long point. |
+| Face 6 | 81.42 → 90.28 | 27.76 → 23.38 | 5.38 | Left ear and cheek. Largest measured facial errors. |
+| Rear 1 | 78.62 → 85.59 | 18.28 → 16.97 | 19.40 | Right arm and buckle. Left hand undetected. Inconsistent knot and head turn. |
+| Rear 2 | 79.97 → 85.56 | 17.78 → 17.87 | 19.74 | Left arm and knot. Both hands detected. Heel separation and head turn differ. |
+
+All 14 paintings informed the study. Eight additional portrait angles and one standing turn check continuity only. The face landmark wrapper reads the supplied pixels, observations and pinned detector task. It uses no previous actor model.
+
+The internal masks cover the first 345 portrait rows. The exposed area includes the eyes and facial hair inside the face outline. In the back view it contains only visible neck and ears. The edge measure looks down each column for the first three consecutive head pixels preceded by at least two scalp pixels. Counts show paired columns over painted columns. Profiles can switch from the top of the ear to the sideburn or nape as the first crossing. Inspect those edges separately before using the large errors to move vertices.
+
+| Portrait | Scalp IoU (%) | Exposed area IoU (%) | Paired columns | Mean vertical edge error (px) |
+| --- | ---: | ---: | ---: | ---: |
+| Front | 81.31 | 92.55 | 217/247 | 9.6 |
+| Right oblique | 78.00 | 89.45 | 234/249 | 15.6 |
+| Right profile | 79.95 | 78.03 | 196/206 | 41.8 |
+| Back | 91.15 | 42.48 | 166/245 | 16.7 |
+| Left profile | 75.04 | 72.25 | 214/219 | 53.4 |
+| Left oblique | 63.63 | 84.76 | 224/239 | 22.9 |
+
+## What to check next
+
+1. **Expression.** The eyes still look fixed. Refit both pupils, upper lid arcs and eyelid depth together. The observed and modeled pupil separations are 92.98/93.28 px in front, 82.43/76.90 px in Face 2 and 77.38/80.50 px in Face 6. Check that a correction preserves the bridge and visible ear. At high zoom inspect the thin bright line between the lips.
+2. **Hair.** The solid support shows beneath the tapered eyebrow and moustache hairs. Recess the support at the edges, break up the upper lip outline and inspect the roots without the colour map. Round the triangular sideburns, separate curls from the temple skin and thin the nape. Check the bare scalp and forehead for smooth patches and stray brow pigment. Keep the 24-turn connected-component check and add separate traces at the ear and sideburn.
+3. **Wardrobe and hands.** Give the collar a longer pointed return over the shirt and more distinct shading beneath the fold. Trace the upper sleeve against the front and back armholes to reduce waviness. Sharpen the rolled sleeve creases and tie knot. Add finger and nail detail and investigate the apparent left thumb overlap. Check wrist, cloth and pocket intersections in 3D before posing.
+4. **Process changes for the guide.** Agree on the original versus fitted joint fields and the frozen body height range before splitting work. Decide which image resolves a mirrored accessory. Check for clipping with the outer garment removed as well as with equipment disabled. Inspect scalp padding in the bare render. Add a 360° curl connectivity test, an eyelid coverage test and separate profile boundary probes. Require every source sheet used by the finish to load inside the exported viewer, including the rear sheet. Compare prior renders under the same corrected masks and distinguish the source images used for fit from fresh validation art.
+
+## Reproduce and verify
+
+Use Node 22, ffmpeg, the [local CC0 donor and fitting environment](REFERENCE-FITTING.md#rebuild-the-offline-review), the pinned MediaPipe task and the original frozen gallery 02 Marr folder. The exporter and audit refuse to replace existing work. For a fresh rebuild use a new directory and an unused loopback port.
+
+~~~sh
+export ROOK_DONOR=/path/to/MPFB ROOK_PYTHON=/path/to/env/bin/python
+task=/path/to/face_landmarker.task
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work=$(mktemp -d)
+site="$work/marr-neutral-03"
+node scripts/play/review-marr.mjs "$ROOK_DONOR" "$site"
+node scripts/play/marr-audit.mjs "$site" "$reviews/neutral-cast-02/marr" "$work/report.json" "$task" --compare
+cmp "$work/report.json" docs/art-reference/hearth/marr-03-audit.json
+MARR_REVIEW="$site" node --test tests/marr*.test.mjs tests/rook-layers-notes.test.mjs
+node scripts/play/serve-layers.mjs "$site" 9103
+~~~
+
+To reopen the frozen pilot after its server stops, use `node scripts/play/serve-layers.mjs "$reviews/marr-neutral-03" 9101`.
+
+The final 11 tests passed with both donor and review set. A second build reproduced the page, three OBJ files, joint measurements and audit byte for byte. The 24 head renders at 15° intervals had no disconnected silhouette. Twelve standing rotations were checked twice without equipment, with and without waistcoat and apron. The eight native standing views had no detected exposed trunk, leg or trouser pixels in the audited regions with equipment on or off. These are visibility checks in one rest pose. No full contact solve or motion test was performed.
+
+The frozen renderer produced all native crops, the intermediate turns, layer comparisons and magnified checks of eyes, mouth, cuffs, hands, seam, buckle, knot and boots. The exported script ran in a Node VM with a simulated DOM and real rasterizer, including 0/50/100% overlay state, gallery toggle, turn, reset, close-ups and an isolated in-memory pin. Loopback served the comparison and notes. Live browser layout and pointing remain unverified because both headless browsers aborted and the in-app browser host was unavailable. No pose, gameplay integration or rollout to other actors is approved by this review.
