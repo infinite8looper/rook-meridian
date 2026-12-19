@@ -1,3 +1,5 @@
+import {standingContours} from '../scripts/play/cast-measure.mjs';
+import {statistics} from '../scripts/play/cast-audit.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -68,4 +70,39 @@ test('undersuit stays opaque when skin is disabled',()=>{
  const mesh={layer:'base',kind:'body'};
  castFinish([mesh],pixels,[0],[12,1620,81],[1],1,1,{body:{},face:{}},{},false);
  assert.deepEqual([...pixels],[128,167,183,255]);
+});
+
+test('standing masks discard a disconnected backdrop without filling limb gaps',()=>{
+ const box=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+ const torso=box(40,15,160,700),gap=box(70,150,24,190),paper=box(230,60,110,510);
+ assert.deepEqual(standingContours([paper,gap,torso],131,724),[gap,torso]);
+ assert.deepEqual(standingContours([gap,paper],131,724),[gap,paper]);
+});
+
+test('native cast audit distinguishes missing, extra and exact subject pixels',()=>{
+ const image=new Uint8ClampedArray(8*2*4).fill(255),frame=image.slice();
+ frame[3]=0;frame[4]=240;
+ const v={cell:[0,0,8,2],name:'trial'};
+ const report=statistics(frame,{pixels:image,w:8},v,[[[0,0],[7,0],[7,2],[0,2]]]);
+ assert.equal(report.shared,13);
+ assert.equal(report.exact,12);
+ assert.equal(report.missing,1);
+ assert.equal(report.extra,2);
+ assert.equal(report.meanAbsoluteRGB,15/39);
+});
+
+test('the neutral study archive identifies every measured source and camera',()=>{
+ const root='docs/art-reference/hearth';
+ const archive=JSON.parse(readFileSync(join(root,'neutral-cast-02.json')));
+ assert.deepEqual(Object.keys(archive).sort(),[...roles].sort());
+ for(const [role,data] of Object.entries(archive)){
+  const m=JSON.parse(readFileSync(join(root,role+'-01','reference.json')));
+  assert.deepEqual(data.sources,m.hashes);
+  assert.match(data.page,/^[a-f0-9]{64}$/);
+  for(const [sheet,cells] of Object.entries(m.rects))for(const i of cells.keys()){
+   const r=data.results[sheet+'-'+(i+1)];
+   assert.ok(r.shared>0&&r.exact<=r.shared&&Number.isFinite(r.meanAbsoluteRGB));
+   assert.equal(r.iou,r.shared/(r.shared+r.missing+r.extra));
+  }
+ }
 });

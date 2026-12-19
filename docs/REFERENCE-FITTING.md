@@ -4,6 +4,8 @@ Start with [Rook’s approved sheets](art-reference/hearth/rook-01/reference.jso
 
 The same process applies to everyone in a scene and everything they use. First establish the process with Rook, then Kade and Marr. Keep the reference review, neutral model review and motion review separate. A good result in one stage does not approve the next.
 
+See the [neutral cast gallery guide](NEUTRAL-CAST.md) for character coverage, current review links, build commands and the 266-view audit.
+
 ## 1. Establish the design before building
 
 Use ImageGen with the original Rook Meridian artwork attached. Specify which subject to follow in a group. Provide the same trusted identity, costume or construction drawings for every angle. Record the inputs, exact prompt, viewing direction, intended lens, lighting, scale, ground plane, seed for any procedural game content and state of all moving parts. Keep the original PNGs and SHA-256 hashes. Label generated angles as estimates. A prompt cannot calibrate a camera.

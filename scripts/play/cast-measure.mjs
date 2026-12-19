@@ -7,6 +7,19 @@ import {join} from 'node:path';
 import {referenceSet} from './reference-set.mjs';
 import {skeleton,facePoints} from './rook-skeleton.mjs';
 
+// A gray strip against the crop boundary can become a second large
+// foreground island. Keep the original detection on disk. Select the
+// subject using the shoulder/hip axis and retain holes between limbs.
+export function standingContours(contours,center,height){
+ const boxes=contours.map(points=>{
+  const x=points.map(p=>p[0]),y=points.map(p=>p[1]);
+  return {left:Math.min(...x),right:Math.max(...x),span:Math.max(...y)-Math.min(...y)};
+ });
+ const trunk=boxes.find(b=>b.left<=center&&b.right>=center&&b.span>.84*height);
+ if(!trunk)return contours;
+ return contours.filter((_,i)=>boxes[i].left<=trunk.right+3&&boxes[i].right>=trunk.left-3);
+}
+
 export function prepareCast(art,donor){
  const meta=JSON.parse(readFileSync(join(art,'reference.json')));
  const observations=JSON.parse(readFileSync(join(art,'detections.json')));
@@ -18,6 +31,10 @@ export function prepareCast(art,donor){
    if(!obs||obs.cell.some((a,k)=>cell[k]!==a))throw Error('Check crop '+name);
    const [,,width,height]=cell,a=yaw*Math.PI/180,sin=Math.sin(a),cos=Math.cos(a);
    let center,level,scale;
+   if(obs.body?.length===33){
+    const axis=[11,12,23,24].reduce((t,i)=>t+obs.body[i][0],0)/4;
+    obs.contours=standingContours(obs.contours,axis,height);
+   }
    const poly=obs.contours.flat(),ys=poly.map(p=>p[1]);
    const top=Math.min(...ys),bottom=Math.max(...ys);
    if(image.name==='face'){
