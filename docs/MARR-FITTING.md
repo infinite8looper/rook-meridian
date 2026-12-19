@@ -1,5 +1,49 @@
 # Olin Marr · neutral fitting log
 
+## Study 05 · neck, collar and shoulders
+
+[Six comparisons](http://127.0.0.1:9104/check.html#collar) · [Turn and pin](http://127.0.0.1:9104/?view=face-2&focus=collar&outfit=all&skin) · [Nape](http://127.0.0.1:9104/?view=face-4&focus=collar&outfit=all&skin) · [Standing](http://127.0.0.1:9104/check.html#body) · [Audit](art-reference/hearth/marr-05-audit.json)
+
+Select **Show study 04** to compare the cut of the shirt. Selecting a pair opens 05. **Neck & collar** is available on all six portraits. Switch off Equipment to see the buttonholes, then switch off Waistcoat & apron to inspect the shirt back. The former review remains on 9103. Each version has its own pin file.
+
+**Construction**
+
+- Trace the two shirt points in the front painting. Triangulate depth from the profiles and the height of the stand from the rear. Use cross sections from the front opening to the centre back, each defining the free edge, crest and inside return. The roll, two facings, seam returns, topstitch and shirt points follow the same cut. The waistcoat turns under it. Derive the shoulder join from the fitted waistcoat surface so its threads end under the collar.
+- Check the shoulder slope in front, profile and at standing distance. Carry the underlying body, rest joints and clothing through the same local correction. Ease the fitted shirt over the right shoulder blade. Preserve the body surface under it. A view down the open front originally exposed the far sleeve. Fold the placket back to the chest and continue its lining up the collar.
+- Use separate dished, threaded buttons. Retain the slit and binding on the cloth when hiding the fastenings. Crop skin from the three exposed neck areas, erode the masks, then pad the charts before filtering. Contact shading follows the visible layers. It still approximates the shadow inside the collar.
+- Test the real rounded meshes every five degrees, in shirt and waistcoat configurations. Count exposed skin in the expected covered regions and background in the central neck column. This catches lining gaps that are hard to spot in a front portrait. The turn is a visibility test, with no claim of collision-free motion.
+
+**Comparison on the same cameras**
+
+The six fixed rectangles are in `collarCrops`. For the last column each missing or excess pixel costs 255 levels per channel before averaging over the union. The middle column compares only pixels shared by art and model. Lower is better.
+
+| Neckline crop | Shared RGB error 04 → 05 | Error with gaps 04 → 05 |
+| --- | ---: | ---: |
+| Front | 23.67 → 17.03 | 29.60 → 21.10 |
+| Right oblique | 23.90 → 22.58 | 32.47 → 29.42 |
+| Right profile | 25.39 → 24.26 | 45.46 → 34.71 |
+| Nape | 15.94 → 17.92 | 29.09 → 27.17 |
+| Left profile | 23.88 → 24.37 | 43.67 → 38.51 |
+| Left oblique | 22.96 → 22.11 | 30.83 → 27.43 |
+
+All six portraits improved in silhouette overlap. The eight standing silhouettes declined by 0.11–0.45 percentage points, with the largest loss on the left profile. Across all 14 views, pooled overlap rose from 89.83% to 90.26% and shared channel error fell from 18.98 to 18.82. The higher nape and left profile colour errors need attention. Compare the back hem of the collar, which still rises unevenly at the shoulder, the wide dark facing in the obliques, the shoulder seam and the sleeve join. Recheck the standing shoulders before changing the arms. Keep the remaining facial and hand work on the list. Neutral study only.
+
+### Rebuild 05
+
+Use the same environment as 03 below and the frozen 04 folder as baseline. The comparison requires the 04 camera and mesh hashes. Pin namespace `5ae04790f51069af` belongs to 05.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work=$(mktemp -d)
+site="$work/marr-neutral-05"
+node scripts/play/review-marr.mjs "$ROOK_DONOR" "$site" --collar
+node scripts/play/marr-audit.mjs "$site" "$reviews/marr-neutral-04" "$work/report.json" "$task" --compare
+cmp "$work/report.json" docs/art-reference/hearth/marr-05-audit.json
+MARR_REVIEW="$site" node --test tests/marr*.test.mjs tests/cast-gallery.test.mjs tests/rook-layers-notes.test.mjs tests/hair-coverage.test.mjs
+~~~
+
+To reopen the existing study use `node scripts/play/serve-layers.mjs "$reviews/marr-neutral-05" 9104`. Two independent exports matched byte for byte for both pages, joints, all three OBJ files and the audit. The older 03 and 04 builders reproduced their viewer, joints and OBJ files exactly.
+
 ## Study 04 · curls, facial hair, lids and bridge
 
 [Six close comparisons](http://127.0.0.1:9103/check.html#hair) · [All portraits](http://127.0.0.1:9103/check.html#face) · [Intermediate turns](http://127.0.0.1:9103/check.html#turns) · [Layers](http://127.0.0.1:9103/check.html#layers) · [Leave a pin](http://127.0.0.1:9103/?view=face-1&outfit=all&skin) · [Audit](art-reference/hearth/marr-04-audit.json)
@@ -52,7 +96,7 @@ Reopen the existing 04 export with `node scripts/play/serve-layers.mjs "$reviews
 
 Use the comparison slider at 0%, 50% and 100% to separate the painting, overlap and rendered surface. **Show gallery 02** changes the right image to the earlier mesh. Selecting a pair always opens 03 for pinning. Turn the model, switch off Hair, then toggle Materials to separate shape from colour. Study 03 starts with pin namespace `8929d93d8654a648`. Both 03 and 02 had empty note lists before and after the checks.
 
-## How this fit was made
+### How this fit was made
 
 The lead registered the cameras, checked the masks and materials, integrated the two specialists’ work and inspected the results. The anatomy specialist fitted a continuous CC0 MPFB donor and separate eyes, curls, brows and moustache. The wardrobe specialist measured the shirt, waistcoat, apron, trousers, boots and fittings over the fixed body. Their cross-review caught the open collar, exposed waist, sleeve joins, detached curls, eyelid openings and repeated swatches. The lead checked the new clothing against the fixed body again. No earlier character’s fitted geometry or textures enter this study.
 
@@ -61,7 +105,7 @@ The lead registered the cameras, checked the masks and materials, integrated the
 - **Construction.** Section the trunk and arms inside the measured sleeves, then fit the eye sockets, jaw, nose and pinnae. Keep the curl bed, overlapping locks, short temple and nape strands and facial hair removable. Cut the shirt stand, returns and placket, rolled cuffs with linings, vest panels and three welts. Fit five waistcoat and two shirt buttons plus the rear adjuster independently. The dark work apron wraps behind both legs. The front sheet and written brief agree on a left knot. The two rear paintings disagree, each showing the tie on the nearer side. Use Marr’s left throughout. The feet have separate uppers, laces, soles and heels.
 - **Colour.** Trace the scalp boundary and exclude eyes, brows and whiskers from the underlying face. Erode the source islands before padding every tap. Blend front, side and back charts using rest coordinates. A cheek average fills hidden scalp areas where repeated patches previously formed a grid. The same fixed material coordinates apply during free turns. Clothing uses interior swatches, including the high-resolution rear shirt, vest weave, scratched apron, trousers and leather. The neutral sheet lighting still affects colour. The eyes and small seams use separate procedural colours. The OBJ files contain geometry only.
 
-## Comparison at native crop size
+### Comparison at native crop size
 
 The same corrected contours were used for both frozen renders. IoU is total shared subject pixels divided by their union. RGB is the absolute channel error on each render's overlap with the painting. The final column gives a different diagnostic for each set of crops. Standing and rear values are mean projected errors at visible, sufficiently confident joints. Portrait values use 46 MediaPipe landmarks in the rendered face compared with the painting. Strict profiles conceal half the face. The back hides it entirely.
 
@@ -95,14 +139,14 @@ The internal masks cover the first 345 portrait rows. The exposed area includes 
 | Left profile | 75.04 | 72.25 | 214/219 | 53.4 |
 | Left oblique | 63.63 | 84.76 | 224/239 | 22.9 |
 
-## What to check next
+### What to check next
 
 1. **Expression.** The eyes still look fixed. Refit both pupils, upper lid arcs and eyelid depth together. The observed and modeled pupil separations are 92.98/93.28 px in front, 82.43/76.90 px in Face 2 and 77.38/80.50 px in Face 6. Check that a correction preserves the bridge and visible ear. At high zoom inspect the thin bright line between the lips.
 2. **Hair.** The solid support shows beneath the tapered eyebrow and moustache hairs. Recess the support at the edges, break up the upper lip outline and inspect the roots without the colour map. Round the triangular sideburns, separate curls from the temple skin and thin the nape. Check the bare scalp and forehead for smooth patches and stray brow pigment. Keep the 24-turn connected-component check and add separate traces at the ear and sideburn.
 3. **Wardrobe and hands.** Give the collar a longer pointed return over the shirt and more distinct shading beneath the fold. Trace the upper sleeve against the front and back armholes to reduce waviness. Sharpen the rolled sleeve creases and tie knot. Add finger and nail detail and investigate the apparent left thumb overlap. Check wrist, cloth and pocket intersections in 3D before posing.
 4. **Process changes for the guide.** Agree on the original versus fitted joint fields and the frozen body height range before splitting work. Decide which image resolves a mirrored accessory. Check for clipping with the outer garment removed as well as with equipment disabled. Inspect scalp padding in the bare render. Add a 360° curl connectivity test, an eyelid coverage test and separate profile boundary probes. Require every source sheet used by the finish to load inside the exported viewer, including the rear sheet. Compare prior renders under the same corrected masks and distinguish the source images used for fit from fresh validation art.
 
-## Reproduce and verify
+### Reproduce and verify
 
 Use Node 22, ffmpeg, the [local CC0 donor and fitting environment](REFERENCE-FITTING.md#rebuild-the-offline-review), the pinned MediaPipe task and the original frozen gallery 02 Marr folder. The exporter and audit refuse to replace existing work. For a fresh rebuild use a new directory and an unused loopback port.
 

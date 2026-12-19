@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Marr 05 collar and shoulders
+
+**Latest pilot** · [Marr 05 collar](http://127.0.0.1:9104/check.html#collar) · [Pin the nape](http://127.0.0.1:9104/?view=face-4&focus=collar&outfit=all&skin) · [Previous hair pass](http://127.0.0.1:9103/check.html#hair) · [Kade 19](http://127.0.0.1:9095/check.html#ears)
+
+[Fit log and reproduction](MARR-FITTING.md) and [cast process](CAST-FITTING-GUIDE.md) updated. 05 lives in Reviews/marr-neutral-05 with its own notes on 9104. Check /notes there and on 9103 and 9095 before the next pass. The revised anatomy, stand, shirt points, shoulder, placket returns, separate fastenings and fabric shadows improve all six neckline comparisons with gaps included. Overall silhouette overlap rose to 90.26%, colour error fell to 18.82. Nape and left profile shared colour error rose and the eight standing silhouettes fell 0.11–0.45 points. All 25 checks passed including the viewer VM, local notes and 144 turn samples. Two exports matched both pages, meshes, joints and audit. Preserved 03 and 04. HTTP delivery verified, no live game changes or character approvals.
+
+**Next** · Work on Marr's standing fit and hands. Trace both sleeve caps, forearms, digits and cuffs in his own body and rear paintings. Check why the standing profiles lost overlap around the shoulders. Preserve 05. Refine the flat collar lining in oblique views, back seam, profile eyes and regular moustache edge. Keep Kade's ear and nape review open. Rook 17 is usable. Follow the same individual process on the remaining cast, including people outside the initial gallery. Defer posing and game replacement until review.
+
 ## December 19 · Marr 04 eyes and facial hair
 
 **Review links** · [Marr 04 hair and eyes](http://127.0.0.1:9103/check.html#hair) · [Pin his portrait](http://127.0.0.1:9103/?view=face-1&outfit=all&skin) · [Kade 19](http://127.0.0.1:9095/check.html#ears) · [Hair sampling trial](http://127.0.0.1:9102/)

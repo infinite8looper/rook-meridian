@@ -2,6 +2,7 @@
 // 1743 mm fitting frame. +X is Marr's right, +Z is anterior. The front
 // and both profiles set section sizes. The rear views inform the cut,
 // roll, seams and adjuster. All features follow the same draped surfaces.
+import {marrCollar,marrButtons} from './marr-collar.mjs';
 import {cord,grid} from './tailor-coat.mjs';
 import {drape,soften} from './tailor-layers.mjs';
 
@@ -59,7 +60,7 @@ function form(body,name,rows,k,fold=()=>0,n=64){
 function workshop(out){
  const sew=(name,kind,layer,w,h,fn,flip=false)=>out.push(grid(name,kind,layer,w,h,fn,flip));
  const edge=(name,kind,layer,n,fn,r=1)=>out.push(cord(name,kind,layer,Array.from({length:n+1},(_,i)=>fn(i/n)),r));
- return {sew,edge};
+ return {sew,edge,add:m=>out.push(m)};
 }
 
 // The toes flare slightly outwards. Back/front bounds at y40 in profiles
@@ -171,7 +172,7 @@ function apron(kit){
  });
 }
 
-function sleeve(kit,skin,s,label){
+function sleeve(kit,skin,s,label,tailored){
  const {sew,edge}=kit,layer='shirt';
  // The turn-up slopes in front, with an outer join and a raised lip
  // that continues behind the elbow. Folds compress above the roll.
@@ -183,7 +184,8 @@ function sleeve(kit,skin,s,label){
   [1429,136,-65,1,21],[1444,120,-54,-16,13]
  ].map(([y,x,...r])=>[y,x*s,...r]),.98,(a,y)=>{
   const roll=bell((y-1124)/55),flat=clamp((1440-y)/65);
-  return flat*(1.7*sin(6*a-.03*y)+1.2*cos(10*a+.016*y)+
+  const cap=tailored?3.5*bell((y-1387)/42)*(1+.26*cos(14*a+.057*y)):0;
+  return cap+flat*(1.7*sin(6*a-.03*y)+1.2*cos(10*a+.016*y)+
    roll*(4.1*sin(.132*y+s*3*sin(a)+1.5*cos(2*a))+2.9*sin(.20*y+2.7*cos(a))));
  },48);
  const hem=a=>1030+11*sin(a)*s-5*cos(a);
@@ -216,7 +218,7 @@ function fastening(kit,name,p,r){
  edge(name+' rim','buckle','band',24,u=>[x+r*.81*cos(circle*u),y+r*.81*sin(circle*u),z+r*.30],r*.105);
 }
 
-function uniform(kit,skin){
+function uniform(kit,skin,tailored){
  const {sew,edge}=kit;
  const lower=form({...skin,triangles:skin.triangles.filter(t=>t.some(i=>skin.areas[i]==='core'))},'shirt',[
   [930,0,-126,114,154],[1000,0,-111,113,148],[1060,0,-99,114,138],
@@ -235,7 +237,7 @@ function uniform(kit,skin){
   [.9,57,1491,33],[1.23,63,1503,13],[1.57,64,1511,-6],
   [1.95,59,1517,-24],[2.54,38,1520,-45],[PI,0,1521,-55]
  ];
- const gap=y=>.174*clamp((y-1425)/26);
+ const gap=y=>tailored?.123*clamp((y-1427)/22)+.183*clamp((y-1448)/14):.174*clamp((y-1425)/26);
  const rise=a=>section(stand,Math.acos(cos(a)))[1];
  const shirt=(a,y,r=0)=>{
   const [x,h,z]=section(stand,Math.acos(cos(a)));
@@ -245,17 +247,63 @@ function uniform(kit,skin){
   const flare=5*bell((y-1470)/18)*sin(a)**4+13*bell((y-1436)/17)*sin(a)**6;
   return lerp([low[0]+flare*side,y,low[2]],[x*side+r*sin(a),y,z+r*cos(a)],u);
  };
+ const linen=(a,y,r=0)=>{
+  if(!tailored)return shirt(a,y,r);
+  const [x,,z]=shirt(a,y,r);
+  // Open facings turn toward the first button and thicken over the chest.
+  const front=bell(Math.acos(cos(a))/.33);
+  const fall=clamp((y-1360)/56);
+  const roll=front*fall*(9.8+6*bell((y-1449)/16)+1.1*sin(a*28+y*.11));
+  // Between 100° and 130° the right scapula projects 2 mm
+  // through the fitted cloth. Add ease around that cross section.
+  const turn=Math.atan2(x,z);
+  const ease=(turn>0?6.1:2.1)*bell((Math.abs(turn)-1.97)/.43)*bell((y-1478)/20);
+  return [x-3*front*fall+ease*sin(turn),y,z+roll+ease*cos(turn)];
+ };
  const body=(u,v,r=0)=>{
   const height=rise(mix(.174,circle-.174,u)),y=mix(934,height,v),a=mix(gap(y),circle-gap(y),u);
-  return shirt(a,y,r);
+  return linen(a,y,r);
  };
  sew('Linen shirt','shirt','shirt',96,126,body);
  sew('Shirt facing','shirt','shirt',96,14,(u,v)=>body(u,.87+.13*v,-.5),true);
  for(const [s,label] of sides){
-  const placket=(u,v)=>{const y=1323+127*v;return shirt(s*(gap(y)+.142*u),y,3.4+1.05*sin(PI*u))};
+  if(tailored){
+   // Turn the sloping shoulder back under the stand. The open boundary
+   // of the old shirt stopped short of the neck at both side seams.
+   const shoulder=(u,v)=>{
+    const p=body(s===1?u*.5:1-u*.5,1);
+    const a=.174+(PI-.174)*u;
+    const q=shirt(s*a,p[1]-19,-.28);
+    const out=4*bell((a-PI/2)/.96)*sin(PI*v);
+    return [mix(q[0],p[0],v)+s*out,mix(q[1],p[1],v),mix(q[2],p[2],v)];
+   };
+   sew(label+' shoulder backing','shirt','shirt',48,8,shoulder,s<0);
+  }
+  const placket=(u,v)=>{
+   const y=1323+(tailored?136:127)*v;
+   return linen(s*(gap(y)+(tailored?.127:.142)*u),y,3.4+1.05*sin(PI*u));
+  };
   sew(label+' placket','shirt','shirt',4,32,placket,s<0);
   edge(label+' placket edge','shirt','shirt',30,t=>placket(.97,t),1.45);
   edge(label+' placket lip','shirt','shirt',30,t=>placket(.006,t),1.15);
+  if(tailored){
+   // Fold the placket back to the chest. Seen obliquely the slit
+   // otherwise exposes the inside of the opposite sleeve.
+   const turn=(u,v)=>{
+    const y=1424+78*v;
+    const p=linen(s*gap(y),y,3.3);
+    const a=clamp((y-1458)/39);
+    const tip=[s*(33+27*a+3*sin(PI*a)),y,70-40*a-14*a*a];
+    const outer=lerp(p,tip,clamp((y-1457)/5));
+    const inner=[outer[0]+s*(2-4*a),y,30-19*a];
+    return [mix(outer[0],inner[0],u)+s*2.4*sin(PI*u),y,mix(outer[2],inner[2],u)];
+   };
+   sew(label+' placket return','shirt','shirt',8,26,turn,s>0);
+   sew(label+' placket lining','shirt','shirt',8,26,(u,v)=>{
+    const [x,y,z]=turn(u,v);return [x+s*.26,y,z];
+   },s<0);
+   continue;
+  }
   const collar=(u,v,r=0)=>{
    const a=mix(.247+.009*(1-v),PI,u);
    const y=rise(a)+1-22*(1-v)-5.5*(1-v)*clamp(1-u/.125);
@@ -274,13 +322,18 @@ function uniform(kit,skin){
   edge(label+' collar hem','shirt','shirt',47,t=>collar(t,0),1.65);
   edge(label+' collar stitching','shirt','shirt',47,t=>collar(t,.14,.9),.6);
  }
- fastening(kit,'Shirt placket button',shirt(-.055,1418,6.8),5.2);
- fastening(kit,'Shirt collar button',shirt(.159,1446,6.8),5.1);
+ if(tailored){
+  marrCollar(kit,shirt,section);
+  marrButtons(kit,linen,gap);
+ }else{
+  fastening(kit,'Shirt placket button',shirt(-.055,1418,6.8),5.2);
+  fastening(kit,'Shirt collar button',shirt(.159,1446,6.8),5.1);
+ }
 
  // The V begins at row 188, with five buttons 59 mm apart.
  // Both front points hang below the single back edge of the waistcoat.
  const hem=a=>986-46*bell((abs(a)-.27)/.29)+27*bell(a/.14)+10*sin(a)**2;
- const opening=y=>.287*clamp((y-1308)/127);
+ const opening=y=>tailored?.237*clamp((y-1308)/128)+.054*clamp((y-1408)/27)+.169*clamp((y-1437)/21):.287*clamp((y-1308)/127);
  const vest=(a,y,r=0)=>{
   const bottom=clamp((1110-y)/107);
   const crumple=bell((y-1117)/64)*(2*sin(7*a+.101*y)+1.45*sin(.151*y-5*a));
@@ -296,11 +349,33 @@ function uniform(kit,skin){
   };
   const shoulder=t=>mix(1254,1438,(1-cos(PI*t))/2);
   const panel=(u,v,r=0,back=false)=>{
-   const t=(back?1+u:u)*PI/2,lower=hem(t),upper=rise(back?t:mix(.287,PI/2,u))-18;
+   const t=(back?1+u:u)*PI/2,lower=hem(t),upper=rise(back?t:mix(.287,PI/2,u))-(tailored?13+10*bell((t-PI/2)/.61):18);
    const y=v<.5?mix(lower,1254,v*2):v<.9?shoulder((v-.5)/.4):mix(1438,upper,(v-.9)/.1);
    const a=back?mix(PI/2+cut(y,back),PI,u):mix(opening(y),PI/2-cut(y,back),u);
    return vest(s*a,y,r);
   };
+  if(tailored){
+   // Continue the waistcoat a few mm under the roll. Taper toward
+   // the collar instead of ending on a raised open ridge.
+   const seam=(t,r=0,shift=0)=>{
+    // Use the actual panel through its final row. Beyond this the
+    // fabric returns under the collar and no topstitch is visible.
+    const u=.046*t+shift;
+    return panel(u>=0?u:1+u,.9+.1*t,r,u>=0);
+   };
+   edge(label+' shoulder join','vest','jacket',32,t=>seam(t,.52),1.15);
+   for(const side of [-1,1])edge(label+' shoulder topstitch '+side,'thread','jacket',33,t=>seam(t,.45,side*.024),.41);
+   for(const back of [false,true]){
+    const name=label+(back?' rear':' front')+' neckline';
+    sew(name,'vest','jacket',32,10,(u,v)=>{
+     const p=panel(u,1,0,back);
+     const a=(back?1+u:u)*PI/2;
+     const blend=bell((a-PI/2)/.78);
+     const x=p[0]-s*v*(.066*p[0]*s+7.8*blend);
+     return [x,p[1]+v*(2.9+7.5*blend),p[2]-v*(7.3*cos(a)+1.7)];
+    },s<0);
+   }
+  }
   for(const back of [false,true]){
    const name=label+(back?' back':' front');
    sew(name+' waistcoat','vest','jacket',32,120,(u,v)=>panel(u,v,0,back),s<0);
@@ -310,6 +385,14 @@ function uniform(kit,skin){
     const y=shoulder(t);
     return vest(s*(PI/2+(back?1:-1)*cut(y,back)),y,1.5);
    },2.45);
+  }
+  if(tailored){
+   for(const [name,dir] of [['front',-1],['rear',1]]){
+    edge(label+' '+name+' armhole piping','thread','jacket',54,t=>{
+     const y=shoulder(t);
+     return vest(s*(PI/2+dir*(cut(y,dir>0)+.048)),y,1.8);
+    },.64);
+   }
   }
   edge(label+' waistcoat front','vest','jacket',98,t=>panel(0,t),2.3);
   edge(label+' waistcoat facing','thread','jacket',98,t=>panel(.016,t,.8),.95);
@@ -331,6 +414,9 @@ function uniform(kit,skin){
   edge('Buttonhole '+i,'thread','jacket',6,t=>vest(-.04-.14*t,y,1.5),1.23);
  }
  edge('Waistcoat centre back','vest','jacket',65,t=>vest(PI,mix(hem(PI),1502,t),1),2);
+ if(tailored)for(const dir of [-1,1]){
+  edge('Back shoulder topstitch '+dir,'thread','jacket',56,t=>vest(PI+dir*.043,mix(1270,1503,t),1.2),.46);
+ }
  const adjust=(u,v,r=0)=>vest(PI+1.14*(u-.5),1056+29*v,5+r);
  sew('Back adjuster','vest','band',30,5,adjust);
  for(const i of [0,1]){
@@ -343,13 +429,13 @@ function uniform(kit,skin){
  }
 }
 
-export function marrWardrobe(data,skin){
+export function marrWardrobe(data,skin,tailored=false){
  if(data.meta.role!=='marr'||!skin.areas)throw Error('Expected fitted Marr with body region tags');
  const meshes=[],kit=workshop(meshes);
  for(const [s,label] of sides){
   const shoe=footwear(kit,skin,s,label);
   trousers(kit,skin,s,label,shoe);
-  sleeve(kit,skin,s,label);
+  sleeve(kit,skin,s,label,tailored);
  }
  // Under the apron the trouser seat is inferred. Enclose the hips
  // across the inseam and bring the waistband up under the shirt.
@@ -360,6 +446,6 @@ export function marrWardrobe(data,skin){
  kit.sew('Trouser seat','trouser','trousers',72,40,(u,v)=>seat(circle*u,mix(784,970,v)));
  kit.sew('Trouser waist','trouser','trousers',72,6,(u,v)=>seat(circle*u,mix(944,970,v),1.7));
  apron(kit);
- uniform(kit,skin);
+ uniform(kit,skin,tailored);
  return meshes;
 }

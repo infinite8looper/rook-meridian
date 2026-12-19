@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {shadeConstruction} from './tailor-render.mjs';
 import {project} from './reference-tailor.mjs';
 import {resolveCoverage} from './hair-coverage.mjs';
+import {marrFinish04} from './marr-groom.mjs';
 import {marrFinish} from './marr-material.mjs';
 
 function image(pixels,w,h){
@@ -15,13 +16,21 @@ function image(pixels,w,h){
  return '<img alt="" src="data:image/png;base64,'+png.toString('base64')+'">';
 }
 
+export const collarCrops=[
+ ['Front points and buttons',1,141,330,262,182],['Right shoulder',2,84,321,291,191],
+ ['Right profile',3,87,319,270,193],['Nape and centre seam',4,109,321,310,191],
+ ['Left profile',5,145,319,270,193],['Left shoulder',6,115,321,291,191]
+];
+
 export function marrComparison(out,{views,model,palette,sheets,before,after,report,finish=marrFinish,previous,revision='03'}){
- const prior=previous?'study 03':'gallery 02';
- const details=previous?[
+ const collar=revision==='05';
+ const prior=collar?'study 04':previous?'study 03':'gallery 02';
+ const crops=collar?collarCrops:[
   ['Eyes and brows',1,181,142,180,80],['Upper lip',1,188,231,168,94],
   ['Temple',2,126,84,128,152],['Profile',3,310,143,144,168],
   ['Fringe',1,157,0,224,128],['Oblique',6,100,141,201,187]
- ].map(([title,n,x,y,w,h])=>{
+ ];
+ const details=previous?crops.map(([title,n,x,y,w,h])=>{
   const id='face-'+n,v=views[id],{sin,cos,cell}=v;
   const art=Buffer.alloc(4*w*h);
   for(let i=0;i<h;i++){
@@ -33,11 +42,11 @@ export function marrComparison(out,{views,model,palette,sheets,before,after,repo
     const [u,t]=project(v,p);
     return [4*(u-x),4*(t-y),p[0]*sin+p[2]*cos];
    };
-   const rgba=shadeConstruction(parts.filter(m=>m.layer==='base'||m.layer==='hair'),show,palette,4*w,4*h,sin,cos,
+   const rgba=shadeConstruction(collar?parts:parts.filter(m=>m.layer==='base'||m.layer==='hair'),show,palette,4*w,4*h,sin,cos,
     (...args)=>shade(...args,sheets,views,true));
    return image(resolveCoverage(rgba,2*w,2*h,2),2*w,2*h);
   }
-  return '<a href="/?view='+id+'&outfit=all&skin"><b>'+title+'</b><span>'+image(art,w,h)+crop(model,finish)+crop(previous.model,marrFinish)+'</span></a>';
+  return '<a href="/?view='+id+'&outfit=all&skin'+(collar?'&focus=collar':'')+'"><b>'+title+'</b><span>'+image(art,w,h)+crop(model,finish)+crop(previous.model,collar?marrFinish04:marrFinish)+'</span></a>';
  }).join(''):'';
 
  function render(id,delta,select=()=>true,texture=true){
@@ -52,7 +61,7 @@ export function marrComparison(out,{views,model,palette,sheets,before,after,repo
   const {w,pixels}=sheets[group],[x,y,width,height]=v.cell,art=Buffer.alloc(4*width*height);
   for(let j=0;j<height;j++)pixels.copy(art,j*width*4,4*((y+j)*w+x),4*((y+j)*w+x+width));
   const stats=r=>(r.iou*100).toFixed(1)+'% · '+r.meanAbsoluteRGB.toFixed(1);
-  return '<a href="/?view='+id+'&outfit=all&skin"><b>'+id+'</b> &nbsp; '+(previous?'Study 03':'Gallery')+' '+stats(report.baseline.sameMasks[id])+
+  return '<a href="/?view='+id+'&outfit=all&skin"><b>'+id+'</b> &nbsp; '+(collar?'Study 04':previous?'Study 03':'Gallery')+' '+stats(report.baseline.sameMasks[id])+
    ' → Study '+revision+' '+stats(report.results[id])+'<span>'+image(art,width,height)+image(after[id],width,height)+
    image(before[id],width,height)+'</span></a>';
  }).join('');
@@ -77,11 +86,11 @@ figure{margin:0}figcaption{padding:6px 0}input{accent-color:#9cddda;vertical-ali
 <h1>Olin Marr · Arrivals bartender</h1>
 <p>Painting on the left, study ${revision} on the right. Select a pair to turn the model or leave a pin on study ${revision}.
 The numbers show silhouette overlap and mean absolute colour error per channel on shared pixels. Both use the same corrected masks.</p>
-<nav>${details?'<a href="#hair">Hair & eyes</a>':''}<a href="#face">Portraits</a><a href="#body">Standing</a><a href="#rear">Rear</a><a href="#turns">Turns</a><a href="#layers">Layers</a>
+<nav>${collar?'<a href="#collar">Collar</a>':details?'<a href="#hair">Hair & eyes</a>':''}<a href="#face">Portraits</a><a href="#body">Standing</a><a href="#rear">Rear</a><a href="#turns">Turns</a><a href="#layers">Layers</a>
 <label><input type="checkbox" id="old"> Show ${prior}</label>
 <label><input type="checkbox" id="overlay"> Overlay</label>
 <label>Model <input type="range" id="mix" min="0" max="100" value="50"> <output id="value">50%</output></label></nav>
-${details?'<h2 id="hair">Hair and eyes</h2><p>Enlarged views use four samples per output pixel on both models. The full views below use one sample for the measurements.</p><section>'+details+'</section>':''}
+${details?(collar?'<h2 id="collar">Neck and collar</h2>':'<h2 id="hair">Hair and eyes</h2>')+'<p>Enlarged views use four samples per output pixel on both models. The full views below use one sample for the measurements.</p><section>'+details+'</section>':''}
 <h2 id="face">Portraits</h2><section>${cards('face')}</section>
 <h2 id="body">Standing</h2><section>${cards('body')}</section>
 <h2 id="rear">Rear obliques</h2><section>${cards('rear')}</section>

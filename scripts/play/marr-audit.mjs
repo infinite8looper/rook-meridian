@@ -13,7 +13,8 @@ import {marrFinish,marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample} from 
 import {serveLayers} from './serve-layers.mjs';
 import {marrFinish04} from './marr-groom.mjs';
 import {resolveCoverage} from './hair-coverage.mjs';
-import {marrComparison} from './marr-comparison.mjs';
+import {neckMaps,marrFinish05} from './marr-collar.mjs';
+import {marrComparison,collarCrops} from './marr-comparison.mjs';
 
 function exposure(meshes,surface,xyz,depth){
  // Bare hands and forearms are intentional. A central exposed pixel
@@ -60,22 +61,42 @@ export function marrBoundary(view,meshes,surface,depth,trace){
   pairedColumns:hits.length,meanEdgePx:hits.length?hits.reduce((a,b)=>a+b,0)/hits.length:null};
 }
 
+// Fixed windows include errors on the whole union of the two outlines.
+// Charge a full channel range for uncovered art or excess geometry.
+export function necklineError(v,sheet,frame,mask,x,y,w,h){
+ let missing=0,extra=0,shared=0,delta=0;
+ for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
+  const k=j*v.width+i,d=4*k;
+  if(!mask[k]){if(frame[d+3])extra++;continue}
+  if(!frame[d+3]){missing++;continue}
+  const f=4*((v.cell[1]+j)*sheet.w+v.cell[0]+i);
+  for(let c=0;c<3;c++)delta+=Math.abs(frame[d+c]-sheet.pixels[f+c]);
+  shared++;
+ }
+ const union=shared+missing+extra;
+ return {shared,missing,extra,sharedRGB:shared?delta/(shared*3):null,
+  unionRGB:union?(delta/3+255*(missing+extra))/union:null};
+}
+
 export function auditMarr(site,baseline,task,check=false){
  const html=readFileSync(join(site,'index.html'),'utf8');
- const groom=html.includes('Olin Marr · Neutral study 04');
- const finish=groom?marrFinish04:marrFinish;
- for(const fn of [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,marrFinish,...(groom?[finish,resolveCoverage]:[])])
+ const revision=html.match(/Olin Marr · Neutral study (0[345])/)[1];
+ const groom=revision!=='03',collar=revision==='05',prior=collar?'04':'03';
+ const finish=collar?marrFinish05:groom?marrFinish04:marrFinish;
+ const priorFinish=collar?marrFinish04:groom?marrFinish:castFinish;
+ for(const fn of [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,marrFinish,...(groom?[marrFinish04,resolveCoverage]:[]),...(collar?[finish,neckMaps]:[])])
   if(!html.includes(fn.toString()))throw Error('Mismatched renderer helper '+fn.name);
  const {model,views,detections,joints}=JSON.parse(html.match(/const \{model,views,detections,joints\}=(.+);\n/)[1]);
  const checkPath=join(site,'check.html');
  if(check&&existsSync(checkPath))throw Error('Comparison already exists');
- const archive=groom?JSON.parse(readFileSync(new URL('../../docs/art-reference/hearth/marr-03-audit.json',import.meta.url))):JSON.parse(readFileSync(new URL('../../docs/art-reference/hearth/neutral-cast-02.json',import.meta.url))).marr;
+ const archive=groom?JSON.parse(readFileSync(new URL('../../docs/art-reference/hearth/marr-'+prior+'-audit.json',import.meta.url))):JSON.parse(readFileSync(new URL('../../docs/art-reference/hearth/neutral-cast-02.json',import.meta.url))).marr;
  const before={},reference={},after={},visible={},coverage={},poses={},frames={};
- const original=audit(baseline,groom?marrFinish:castFinish,undefined,(id,pixels)=>before[id]=pixels);
- if(original.page!==archive.page)throw Error(groom?'Expected Marr 03 for comparison':'Expected the original gallery 02 Marr');
+ const original=audit(baseline,priorFinish,undefined,(id,pixels)=>before[id]=pixels);
+ if(original.page!==archive.page)throw Error(groom?'Expected Marr '+prior+' for comparison':'Expected the original gallery 02 Marr');
  const previous=groom&&check?JSON.parse(readFileSync(join(baseline,'index.html'),'utf8')
   .match(/const \{model,views,detections,joints\}=(.+);\n/)[1]):null;
- if(previous&&JSON.stringify(previous.views)!==JSON.stringify(views))throw Error('Cameras changed since Marr 03');
+ const cameras=record=>JSON.stringify(record,(key,value)=>key==='collar'?undefined:value);
+ if(previous&&cameras(previous.views)!==cameras(views))throw Error('Cameras changed since Marr '+prior);
  const sheets={};
  for(const id of ['face','body','rear']){
   const pixels=execFileSync('ffmpeg',['-v','error','-i',join(site,id+'.png'),'-pix_fmt','rgba','-f','rawvideo','pipe:1'],{maxBuffer:1e7});
@@ -107,6 +128,15 @@ export function auditMarr(site,baseline,task,check=false){
  report.study=serveLayers(site).study;
  report.baseline={page:original.page,study:serveLayers(baseline).study,sameMasks:reference};
  Object.assign(report,{visible,coverage,poses});
+ if(collar){
+  report.neckline={};
+  for(const [label,n,x,y,w,h] of collarCrops){
+   const id='face-'+n,v=views[id],mask=marrPolygon(detections[id].contours.at(-1));
+   report.neckline[id]={label,rect:[x,y,w,h],
+    prior:necklineError(v,sheets.face,before[id],mask,x,y,w,h),
+    current:necklineError(v,sheets.face,after[id],mask,x,y,w,h)};
+  }
+ }
  if(task){
   // This detector wrapper consumes only RGBA, observed points and the
   // pinned generic MediaPipe task. No other actor data enters the audit.
@@ -114,7 +144,7 @@ export function auditMarr(site,baseline,task,check=false){
   report.landmarks=JSON.parse(execFileSync(process.env.ROOK_PYTHON||'python3',[detector,task],
    {input:JSON.stringify(frames),encoding:'utf8',timeout:90000}));
  }
- if(check)marrComparison(checkPath,{views,model,palette,sheets,before,after,report,finish,previous,revision:groom?'04':'03'});
+ if(check)marrComparison(checkPath,{views,model,palette,sheets,before,after,report,finish,previous,revision});
  return report;
 }
 

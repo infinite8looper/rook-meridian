@@ -41,3 +41,9 @@ For the pilot return the actor-specific source and tests, measured references an
 - Reserve space for loose hairs before growing them. Fit the dense centre inside the painted silhouette. Attach the lighter outer fibres to the actual locks, then measure the scalp mask again. Check exposed skin with the hair on and off. Watch for a hole above the forehead when adjusting the profile.
 - Measure the temple at eye, brow, ear and sideburn height in both profiles. Move the root around the skull when changing depth. In [Marr 04](MARR-FITTING.md), a profile correction alone put the strands under the skin. Trace a fresh hairline and growth direction for every person.
 - Count unpaired columns alongside hairline distances. A broken edge can make the mean error smaller by eliminating difficult samples. Review the visible hair mask over the full region and compare the actual portraits on the same scale.
+
+## Lessons from Marr 05
+
+- Record the top, outside edge and inner return of folded cloth as separate curves. Sweep the panel between them, then trace seams along that fitted surface. Check the last stitches from a grazing angle. They can float or pierce another garment even when the two outlines agree.
+- Inspect each clothing layer in isolation and over the body. Classify a visible skin pixel by its world position and the mesh that won the depth test. In [Marr 05](MARR-FITTING.md), a spot seen through the shirt opening came from the far shoulder. The correction was a folded facing at the placket. A separate patch over the shoulder blade required more cloth ease.
+- Compare fixed crops both on shared pixels and with a penalty for missing and extra geometry. Keep the standing and rear views in the report. A portrait can improve while all the standing views regress.

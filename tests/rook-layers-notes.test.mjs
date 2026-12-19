@@ -38,17 +38,18 @@ for(const count of [9,10,11])test('layer pins stay local to each review with '+c
  for(const k in note)assert.equal(notes[0][k],note[k]);
  assert.equal((await save({...note,focus:'ear',view:'face-3'})).status,400);
  assert.equal((await save({...note,focus:'jaw',view:'face-3'})).status,400);
+ assert.equal((await save({...note,focus:'collar',view:'face-4'})).status,400);
  writeFileSync(join(site,'body.obj'),'next model');
  assert.notEqual(serveLayers(site).study,study);
  assert.equal((await fetch(address+'/unlisted')).status,404);
 });
 
-test('ear and jaw close-ups replay only in supporting portrait views',async t=>{
+test('ear, jaw and collar close-ups replay only in supporting portrait views',async t=>{
  const root=mkdtempSync(join(tmpdir(),'rook-ear-test-')),site=join(root,'study');
  mkdirSync(site);
  t.after(()=>rmSync(root,{recursive:true,force:true}));
  for(const name of ['index.html','face.png','rear.png','body.png','body.obj','wardrobe.obj','joints.json'])
-  writeFileSync(join(site,name),name==='index.html'?'<body data-study="" data-flags="11"><script>const v={"ear":[66,1592,-3],"jaw":[1.687,1542,67]}</script>':name);
+  writeFileSync(join(site,name),name==='index.html'?'<body data-study="" data-flags="11"><script>const v={"ear":[66,1592,-3],"jaw":[1.687,1542,67],"collar":[0,1475,0]}</script>':name);
  const {server,study}=serveLayers(site);
  server.listen(0,'127.0.0.1');
  await once(server,'listening');
@@ -60,6 +61,8 @@ test('ear and jaw close-ups replay only in supporting portrait views',async t=>{
   for(const view of ['face-4','body-1','rear-1'])assert.equal((await save(view,focus)).status,400);
   for(const view of ['face-3','face-6'])assert.equal((await save(view,focus)).status,200);
  }
+ for(const view of ['body-1','rear-1'])assert.equal((await save(view,'collar')).status,400);
+ assert.equal((await save('face-4','collar')).status,200);
  const {notes}=await (await fetch(origin+'/notes')).json();
- assert.deepEqual(notes.map(n=>[n.view,n.focus]),[['face-3','ear'],['face-6','ear'],['face-3','jaw'],['face-6','jaw']]);
+ assert.deepEqual(notes.map(n=>[n.view,n.focus]),[['face-3','ear'],['face-6','ear'],['face-3','jaw'],['face-6','jaw'],['face-4','collar']]);
 });
