@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Neutral hand fit and garment clearance
+
+**Review 13** · [Right hand](http://127.0.0.1:8990/?view=body-3&focus=right&outfit=all&skin&marks) · [Left](http://127.0.0.1:8990/?view=body-5&focus=left&outfit=all&skin&marks) · [Independent angles and opacity comparison](http://127.0.0.1:8990/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-09" 8990`. Check `curl -fsS http://127.0.0.1:8990/notes` for 272fec99bf9d5933. Keep each pin with its original study. Live game unchanged and neutral review open.
+
+**Development 1e127b51** · See REFERENCE-FITTING.md Construction 13. Paired hand dimensions, actual thigh clearance, 3.45° right wrist adjustment, knuckle and nail materials and fitted finger comparisons. RMS across 200 mark projections fell from 8.13 to 4.42 px. All 14 frames pooled at 91.753% overlap, 19.521 mean RGB error, 3,130 exact of 2,127,665 subject union pixels. New independent sheet under docs/art-reference/hearth/rook-01/check-01 produced 81.76% and 90.76% overlap at the requested angles. The painted head turns separately. No 99.5% match. Run `node scripts/play/check-standing.mjs "$ART" "$SITE"` after exporting a new study and before starting its server. It writes check.html. Treat these angles as regression views after acting on the findings.
+
+**Checks and next** · Verified build, 169 selected tests then 8 focused passes after adding the comparison, identical rescoring, served files, JS overlay control and rotated pin replay. Live browser visual check outstanding. Check hem and pocket tops against approved views before shortening the jacket or changing the waist. The new rear view places them about 30 px higher. Check sleeve bulk, far hand occlusion, boot angles, stance and head/neck proportions. Reconfirm the new model with fresh artwork. Get neutral feedback before posing. Repeat measurements for Kade, Marr and every character. Preserve earlier game requirements.
+
 ## December 19 · Sleeve fit and projected joints
 
 **Review 12** · [Sleeve](http://127.0.0.1:8989/?view=body-2&focus=torso&outfit=all&skin) · [Right rear](http://127.0.0.1:8989/?view=rear-1&outfit=all&skin&marks) · [Left rear](http://127.0.0.1:8989/?view=rear-2&outfit=all&skin&marks) · [Back](http://127.0.0.1:8989/?view=body-4&outfit=all&skin&marks). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-08b" 8989`. Check `curl -fsS http://127.0.0.1:8989/notes` for 7baf87c3e2b1e123. Review 11 remains on 8988. Keep every pin with its study. Neutral pilot only. Live actors unchanged.
