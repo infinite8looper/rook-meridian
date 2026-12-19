@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Marr 08 eyes and ears
+
+**Review** · [Marr 08 eyes and ears](http://127.0.0.1:9107/check.html#portrait) · [Pin his gaze](http://127.0.0.1:9107/?view=face-1&focus=gaze&outfit=all&skin) · [Marr 07 hair](http://127.0.0.1:9106/check.html#locks) · [Kade 19](http://127.0.0.1:9095/check.html#ears)
+
+[Process](CAST-FITTING-GUIDE.md), [hair research](CAST-HAIR-RESEARCH.md), [rebuild and results](MARR-FITTING.md) and [inventory](NEUTRAL-CAST.md) updated. Reviews/marr-neutral-08 on 9107 has pin prefix e56458c881c0b67f. Check /notes on 9107, 9106, 9105, 9104, 9103 and 9095 before revising. Preserve all previous exports and pins. Profile eye footprints grew from 35 and 32 to 71 pixels each, with the far eye hidden. Front and right oblique face landmarks improved. Left oblique worsened, and colour error rose from 18.39 to 18.48. Check that gaze, lower ear edges and temples closely. The 24-angle hair test still finds small single-sample islands up to 31 pixels. All 39 tests and build verified. The repeated export matched the pages, meshes, joints and audit. Rebuilt 07 matched the frozen viewer, meshes and joints. HTTP pages and study ID checked, viewer and pin replay exercised in the VM.
+
+**Next** · Rook 17 usable for this stage. Kade 19 and Marr 08 still await review. Follow up any pins on the exact version. Also retain the rear hands, curls, collar and apron issues in the fitting log. Continue one person at a time. Start with Senet at Tobin’s service door given Jeremy’s feedback there. Inventory the 17 remaining initial studies and additional people in animations. Measure each from their own sheets, including their own groom. Keep neutral studies separate from poses and hold game replacement for review.
+
 ## December 19 · Marr 07 hair and lighting
 
 **Review** · [Marr 07 hair](http://127.0.0.1:9106/check.html#locks) · [Pin the right temple](http://127.0.0.1:9106/?view=face-3&focus=ear&outfit=all&skin) · [Marr 06 hands](http://127.0.0.1:9105/check.html#hands) · [Kade 19](http://127.0.0.1:9095/check.html#ears) · [Sampling study](http://127.0.0.1:9102/)

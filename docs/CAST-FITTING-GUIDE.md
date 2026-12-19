@@ -59,3 +59,9 @@ For the pilot return the actor-specific source and tests, measured references an
 - Trace the person's most visible curls as individual guides and seat each guide against the fitted scalp or hair bed. The two profiles can look convincing while a three-quarter view reveals a hanging lock. Check root depth after rounding the mesh.
 - Keep the material attached to the head. In [Marr 07](MARR-FITTING.md) the light follows each strand while the pigment comes from isolated, calibrated hair charts. Check at least two obliques that did not supply chart colour. Compare the same samples and lighting, then disable the materials to inspect volume.
 - Inspect small disconnected samples separately from actual floating geometry. Fine coverage can improve while the fit of a hairline gets worse. [Hair research and trials](CAST-HAIR-RESEARCH.md) include the comparison method, lighting and performance work still needed for the game.
+
+## Lessons from Marr 08
+
+- Inspect each eye through the actual opening in the skin mesh. Count the winning globe pixels at fixed cameras and compare the visible portion with the reference lids. A convincing head outline can conceal nearly closed eyes in profile. Record the far eye separately so a hole through the nose cannot pass as extra exposure. Check the gaze through intermediate turns.
+- Fit the eyelids, cornea and iris together. Adjust the corner around the globe before moving the whole eye in depth. Check both obliques after every depth change. Use each actor's own iris, lid fold, brow and asymmetry.
+- Turn off materials when an ear seems doubled. A hidden part of the neck needs its own skin colour even where a profile painting only shows the ear. Cover that area with adjacent skin from the same actor. Test the ear rim with hair hidden and with the complete groom. Recheck roots and review the turn with lighting enabled. [Marr 08](MARR-FITTING.md) records the tradeoffs.

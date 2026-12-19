@@ -6,6 +6,12 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade and Marr have individual follow-up studies. The other 17 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
 
+## Olin Marr 08 · eyes and ears
+
+[Compare the portraits](http://127.0.0.1:9107/check.html#portrait) · [Pin his gaze](http://127.0.0.1:9107/?view=face-1&focus=gaze&outfit=all&skin) · [Left ear](http://127.0.0.1:9107/?view=face-5&focus=ear&outfit=all&skin) · [Notes](http://127.0.0.1:9107/notes) · [Fit and checks](MARR-FITTING.md)
+
+Use **Show study 07** to compare the eyelids in profile. Check the left oblique gaze, the lower ear edge and the short hairs over the rim. Click a detail to open the matching pin view on 08.
+
 ## Olin Marr 07 · curls and moustache
 
 [Compare the hair](http://127.0.0.1:9106/check.html#locks) · [Pin the right temple](http://127.0.0.1:9106/?view=face-3&focus=ear&outfit=all&skin) · [Upper lip](http://127.0.0.1:9106/?view=face-1&focus=jaw&outfit=all&skin) · [Notes](http://127.0.0.1:9106/notes) · [Fit and checks](MARR-FITTING.md)

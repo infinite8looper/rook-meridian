@@ -1,5 +1,47 @@
 # Olin Marr · neutral fitting log
 
+## Study 08 · eyes, ears and temples
+
+[Compare 12 details](http://127.0.0.1:9107/check.html#portrait) · [Front gaze](http://127.0.0.1:9107/?view=face-1&focus=gaze&outfit=all&skin) · [Left ear](http://127.0.0.1:9107/?view=face-5&focus=ear&outfit=all&skin) · [Turns](http://127.0.0.1:9107/check.html#turns) · [Notes](http://127.0.0.1:9107/notes) · [Audit](art-reference/hearth/marr-08-audit.json)
+
+Use **Show study 07** to compare the old aperture and ear. Click an eye comparison to open **Eyes & brows**. Turn through profile, then switch off Hair and Materials separately. Check the upper lid, the corner of the eye away from the nose, the roots over the ear and the join from the lobe to the jaw. Pins on this page belong to 08 only.
+
+### Construction
+
+1. Render depth, winning mesh ID and rest position for each pixel. In 07 the profile showed a vertical strip at the cornea. The shared outline of the head missed this fault. Plot the footprint of each globe through the lid opening in each registered view, retaining which eye it belongs to. In the front and obliques also compare it to the detected lid polygon. The polygon is an approximate boundary, particularly in the left oblique.
+2. [Refine the eyelids and ears](../scripts/play/marr-portrait.mjs) on the skin mesh using local subdivision. Roll each lid corner around the fitted ellipsoid. In the first trial a 3.2 mm recess improved the profile but displaced the eye in oblique views. Reduce the recess to 0.58 mm, carry the brow and lid with the socket, add a 1.08 mm dome and trace a short refracted ray to a fixed iris. Keep highlights sensitive to the view. Test the exposed height and near and far eyes separately through a complete rotation.
+3. Check the plain mesh against the textured head. A second apparent lobe in 07 was profile colour projected onto the neck. Fill that occluded patch from Marr's cheek, constrain the ear samples to traced warm skin on each profile and pad them independently. Fit the upper rim, the branching fold inside it, the bowl, the small projection in front and the groove above the lobe. Adjust the overlying curl bed and its roots together. Inspect the join in the obliques as well as both profiles.
+
+### Comparison with 07
+
+| Check | 07 | 08 |
+| --- | ---: | ---: |
+| Exposed eye in right profile, native pixels | 35 | 71 |
+| Exposed eye in left profile, native pixels | 32 | 71 |
+| Front face landmark error, px | 2.288 | 2.166 |
+| Right oblique landmark error, px | 2.674 | 2.586 |
+| Left oblique landmark error, px | 5.212 | 5.695 |
+| Shared colour error across 14 views | 18.39 | 18.48 |
+| Pooled silhouette overlap | 90.29% | 90.30% |
+
+The two profile eye crops improved in shared colour error. Front gaze and right oblique worsened. Left oblique lid overlap fell on both eyes. Both temple crops and both profile ears still have larger colour errors. Look for overly soft ear folds, a straight lower edge in profile, visible short hairs on the rim and an overly level gaze. These results leave the likeness open for review.
+
+### Rebuild 08
+
+Use the donor, interpreter and task from study 03. The 08 pin prefix is `e56458c881c0b67f`.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work=$(mktemp -d)
+site="$work/marr-neutral-08"
+node scripts/play/review-marr.mjs "$ROOK_DONOR" "$site" --portrait
+node scripts/play/marr-audit.mjs "$site" "$reviews/marr-neutral-07" "$work/report.json" "$task" --compare
+cmp "$work/report.json" docs/art-reference/hearth/marr-08-audit.json
+MARR_REVIEW="$site" node --test tests/marr*.test.mjs tests/cast-gallery.test.mjs tests/rook-layers-notes.test.mjs tests/hair-coverage.test.mjs
+~~~
+
+Reopen the preserved study with `node scripts/play/serve-layers.mjs "$reviews/marr-neutral-08" 9107`. Keep 07 on 9106 for its original pin coordinates.
+
 ## Study 07 · curls and moustache
 
 [Compare eight details](http://127.0.0.1:9106/check.html#locks) · [Right temple](http://127.0.0.1:9106/?view=face-3&focus=ear&outfit=all&skin) · [Upper lip](http://127.0.0.1:9106/?view=face-1&focus=jaw&outfit=all&skin) · [Turns](http://127.0.0.1:9106/check.html#turns) · [Notes](http://127.0.0.1:9106/notes) · [Audit](art-reference/hearth/marr-07-audit.json)

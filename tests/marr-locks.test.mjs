@@ -40,7 +40,7 @@ test('Hair pigment uses only the four isolated charts and a crown patch',()=>{
 
 const site=process.env.MARR_REVIEW;
 const html=site&&readFileSync(join(site,'index.html'),'utf8');
-const skip=!html?.includes('Olin Marr · Neutral study 07');
+const skip=!/Olin Marr · Neutral study 0[78]/.test(html);
 const study=skip?null:JSON.parse(html.match(/const \{model,views,detections,joints\}=(.+);\n/)[1]);
 
 test('Exported fibres have distinct surface IDs, local nondegenerate triangles and usable axes',{skip},()=>{

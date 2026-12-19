@@ -18,6 +18,7 @@ export function serveLayers(site){
  const comparison=files.has('check.html')?'<a href="check.html" target="_blank" rel="noopener">Compare new angles</a>':'';
  const page=files.get('index.html').toString().replace('<!--CHECK-->',comparison).replace('data-study=""','data-study="'+study+'"');
  const earFrame=page.includes('"ear":[');
+ const gazeFrame=page.includes('"gaze":[');
  const collarFrame=page.includes('"collar":[');
  const jawFrame=page.includes('"jaw":[');
  function valid(n){
@@ -25,7 +26,7 @@ export function serveLayers(site){
    ['art','solid'].includes(n.surface)&&/^(?:body-[1-6]|face-[1-6]|rear-[12])$/.test(n.view)&&
    (['full','left','right','torso','hips','feet'].includes(n.focus)||
     (collarFrame&&n.focus==='collar'&&/^face-[1-6]$/.test(n.view))||
-    (((earFrame&&n.focus==='ear')||(jawFrame&&n.focus==='jaw'))&&/^face-[12356]$/.test(n.view)))&&Number.isFinite(n.turn)&&
+    (((gazeFrame&&n.focus==='gaze')||(earFrame&&n.focus==='ear')||(jawFrame&&n.focus==='jaw'))&&/^face-[12356]$/.test(n.view)))&&Number.isFinite(n.turn)&&
    Number.isFinite(n.zoom)&&n.zoom>=1&&n.zoom<=3&&typeof n.flags==='string'&&n.flags.length===count&&!/[^01]/.test(n.flags)&&
    [n.x,n.y].every(t=>Number.isFinite(t)&&Math.abs(t)<10000);
  }

@@ -64,11 +64,15 @@ function segment(a,b,c,d,p,scale){
 // the transition to the unchanged mesh under the shirt. Leave the original
 // vertex numbers intact so the joint weights still address the same points.
 function roundHands(body){
+ return refineSkin(body,(p,i)=>p[1]<1040&&body.areas[i].endsWith('arm')?.85*ease((1035-p[1])/84):null);
+}
+
+export function refineSkin(body,weight){
  const {vertices:v,triangles,areas}=body,n=v.length;
  const edges=new Map(),neighbors=Array.from({length:n},()=>new Set());
  const key=(i,j)=>Math.min(i,j)*n+Math.max(i,j);
- const active=v.map((p,i)=>p[1]<1040&&areas[i].endsWith('arm'));
- const out=v.slice(),tags=areas.slice(),faces=[];
+ const weights=v.map(weight),active=weights.map(t=>t!=null);
+ const out=v.slice(),tags=areas?.slice(),faces=[];
  for(const t of triangles)for(let k=0;k<3;k++){
   const i=t[k],j=t[(k+1)%3];
   if(!active[i]&&!active[j])continue;
@@ -78,13 +82,13 @@ function roundHands(body){
   if(!edges.has(id))edges.set(id,{i,j,other:[]});
   edges.get(id).other.push(t[(k+2)%3]);
  }
- const strength=i=>.85*ease((1035-v[i][1])/84);
+ const strength=i=>weights[i];
  for(const {i,j,other} of edges.values()){
   const r=other.length===2?Math.min(strength(i),strength(j))/8:0;
   const sum=plus(v[i],v[j]);
   const p=r?plus(times(sum,.5-r),times(plus(v[other[0]],v[other[1]]),r)):times(sum,.5);
   edges.get(key(i,j)).index=out.push(p)-1;
-  tags.push(areas[i]);
+  tags?.push(areas[i]);
  }
  for(let i=0;i<n;i++)if(active[i]){
   const m=neighbors[i].size;
