@@ -40,7 +40,7 @@ function solve(rows){
   rows.reduce((sum,[w,r])=>sum+w*r[i]*r[j],0)));
  for(let i=0;i<n;i++){
   const d=g[i][i];
-  if(!(d>1e-8))throw Error('Unconstrained leg section');
+  if(!(d>1e-8))throw Error('Unconstrained cross-section');
   for(let j=i;j<=n;j++)g[i][j]/=d;
   for(let k=0;k<n;k++)if(k!==i){
    const t=g[k][i];
@@ -50,7 +50,7 @@ function solve(rows){
  return g.map(r=>r[n]);
 }
 
-function fitRing(views,r,right,project){
+export function fitRing(views,r,right,project,pick=boundary){
  const [x,y,z]=r.center;
  const base=[x,z,r.width/2,r.depth/2,0];
  let params=base;
@@ -71,7 +71,7 @@ function fitRing(views,r,right,project){
    for(const [edge,{u,t,p,q}] of ends.entries()){
     const row=Math.floor(q[1]);
     if(row<0||row>=v.height)continue;
-    const value=boundary(v,row,right,edge,q[0]);
+    const value=pick(v,row,right,edge,q[0]);
     if(value==null)continue;
     const dx=(project(v,[p[0]+1,y,p[2]])[0]-q[0])/v.scale;
     const dz=(project(v,[p[0],y,p[2]+1])[0]-q[0])/v.scale;

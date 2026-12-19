@@ -635,24 +635,24 @@ Use the commands in “reflected surface and cheek structure” with `--turn-fit
 
 ## Rook 01 · derive the form from the reference sheets
 
-[Construction viewer 03](http://127.0.0.1:8980/) · [Study 02](http://127.0.0.1:8979/) · [Study 01](http://127.0.0.1:8978/) · [Source measurements](art-reference/hearth/rook-01/construction.json)
+[Construction viewer 04](http://127.0.0.1:8981/) · [Study 03](http://127.0.0.1:8980/) · [Study 02](http://127.0.0.1:8979/) · [Study 01](http://127.0.0.1:8978/) · [Source measurements](art-reference/hearth/rook-01/construction.json)
 
 Rook's detailed actor is close enough that new construction experiments need a separate comparison. Keep the neutral pose. The workbook builds a new set of surfaces from the art without reading any of the actor's geometry. Its two OBJ files are construction guides, with open ends, overlap at joints and no rig. Neither replaces the detailed actor.
 
 ```sh
 art=docs/art-reference/hearth/rook-01
-review="$HOME/Library/Application Support/Rook Meridian/Reviews/rook-construction-03"
+review="$HOME/Library/Application Support/Rook Meridian/Reviews/rook-construction-04"
 # Generate once into a new directory. Use a new suffix for revised measurements.
 node scripts/play/review-tailor.mjs "$art" "$review"
-python3 -m http.server 8980 --bind 127.0.0.1 --directory "$review"
+python3 -m http.server 8981 --bind 127.0.0.1 --directory "$review"
 ```
 
 1. Record the design revision and verify the three sheet hashes. Work in pixel coordinates relative to each crop. Use the calibrated camera for each cell, including optical roll. The 1,827 mm field fixes a working scale. The pictures alone cannot establish absolute height.
 2. Mark the same feature in at least two distinct directions. Use the pupil, tip of a tooth on the zipper, centre of a stud or another repeatable point. Avoid a changing silhouette extremum for a point landmark. Triangulate by least squares and project back onto every marked view. In the viewer select a landmark to isolate its gold observation and cyan cross. For Rook the pupil spacing is about 67 mm and the zipper endpoints about 278 mm apart. Use the largest error button to jump to the worst observation for each mark. The RMS and maximum include check views. The Used column counts only the cameras that contributed to the solve.
 3. Trace each garment or exposed part separately. A piece records name, material family, assumed radial inset in mm and a list of sections. A section contains row, front start and exclusive end, then profile start and exclusive end. A lone row uses the whole contour. Other endpoints within two pixels of an exterior edge snap to it. Negative entries explicitly encode estimated positive coordinates for hidden edges. The right profile supplies most depths. For legs and boots, use the additional observations described in Construction 03 below. The left sleeve, cuff and hand use the opposite profile. These sheets have matched framing, so each pair samples the same row. Register different framings before reusing this step.
-4. Solve width and depth together, accounting for perspective. Use the resulting 149 sections across 19 pieces to build rings and interpolate between them. The seven inset volumes estimate the body under the clothes. The inset is a design assumption. Check the sleeves, hand envelopes, armpits and pelvis from inside the clothes before using this as an anatomical model. Add exposed-body and seam guides when available.
+4. Solve width and depth together, accounting for perspective. Use the resulting 146 sections across 19 pieces to build rings and interpolate between them. The seven inset volumes estimate the body under the clothes. The inset is a design assumption. Check the sleeves, palms, armpits and pelvis from inside the clothes before using this as an anatomical model. Add exposed-body and seam guides when available.
 5. Apply gravity with damped distance constraints across, down and diagonally through the cloth and between alternate rows. Hold the upper row and side rails. Keep the surface outside the local inset. Fit 48 hair guides from the crown, constrain the first two points and relax the ends around a head estimate. This gives a resting approximation. It does not model layered garment contact, individual fibres or moving joints.
-6. Compare **Measured** with **Fitted**. Fit one bounded 24 mm displacement lattice for five passes to 12 outlines. Move internal volumes and guides with the same field. Fade the displacement out across the front of the face so the direct profile constraints keep their symmetry. Apply the lower-body refinement below. The reference section rings and triangulated marks remain fixed for comparison. The score is the intersection over union of complete outer silhouettes at the reference camera, even when a layer is hidden. It says nothing about interior detail or texture.
+6. Compare **Measured** with **Fitted**. Fit one bounded 24 mm displacement lattice for five passes to 12 outlines. Move internal volumes and guides with the same field. Fade the displacement out across the front of the face so the direct profile constraints keep their symmetry. Apply the lower-body and upper-body refinements below. The reference section rings and triangulated marks remain fixed for comparison. The score is the intersection over union of complete outer silhouettes at the reference camera, even when a layer is hidden. It says nothing about interior detail or texture.
 7. Report regressions and keep check angles separate. From the second construction onward the solver uses neither face-6 nor rear-2 to triangulate or fit. Both remain available to measure error. These angles share calibration and design with the other images. New artwork from independent angles remains necessary.
 
 ### Construction 02 · facial profile and jacket attachments
@@ -696,6 +696,30 @@ Values are silhouette intersection over union. Construction 02 improves 13 of it
 The two small standing regressions are the front and left oblique. Rear-2 remains the weakest angle. These scores measure silhouettes of the construction study only. Check the hand, cuff and sleeve there before using measurements to update the detailed actor.
 
 The reusable parts are the camera, landmark, contour, relaxation and export code. The profile choices, names, radial insets and measured spans are Rook-specific. For a different subject first author new landmarks and section definitions, adapt its calibration and preserve independent views. Require human review before reusing a neutral fit for poses.
+
+### Construction 04 · derive the hands and sleeves from the sheets
+
+[Right index finger](http://127.0.0.1:8981/?piece=Right+palm&view=body-2&digit=Index) · [Left little finger](http://127.0.0.1:8981/?piece=Left+palm&view=body-5&digit=Little) · [Rolled sleeve](http://127.0.0.1:8981/?piece=Turned+cuff&view=rear-1) · [Hidden thumb example](http://127.0.0.1:8981/?piece=Right+palm&view=body-3&digit=Thumb)
+
+1. Mark the visible **inside** sleeve seam in each oblique crop where it can be distinguished from the jacket. Trace the outside against the mask. Fit centre, radii and shear to the arm sections, skipping hidden edges. Record the tilt of the cuff edges as rise per unit of X and Z. Ease the sleeve hem up inside that plane and compress the underlying layers smoothly around the wrist.
+2. Use four palm sections per side. Pick the centre of the base, bend and pad of each digit in front, near profile and near oblique. Measure diameter in the profile. The thumb is behind the hand in profile. Give its estimated X coordinates negative signs to exclude them from triangulation. This leaves 84 observations for 30 points. Interpolate between them, infer the pad radii and knuckle transitions, and extract one connected surface per hand on a 2 mm grid. The nail edges, creases and webbing are approximate. These marks estimate the visible form, not the joint centres of a rig.
+3. Refine the upper silhouette separately from the legs. The shoulder panels use a weak reflected constraint above the elbows. Blend into a direct fit through the upper sleeve. Keep the different cuffs and fingers asymmetric. Fitting every fingertip freely distorted the index finger. Instead estimate a single rigid placement per hand from the displacement field, weighting the original shape by the mean number of visible observations per digit point. Fade the adjustment into the wrist.
+4. Select a finger and toggle **Measured** and **Fitted**. Gold dots are the observations, pink dots are omitted estimates, and the cyan crosses follow the selected stage in both panes. The readout uses visible marks only. Pooled RMS was 2.137 px measured and 2.270 px fitted, down from 3.170 px for the rigid placement without the observation weight. The largest fitted miss is 5.32 px. These are errors against the input marks, not a whole-image match. The left little finger has the highest fitted RMS at 3.48 px.
+5. Run `node --test tests/reference-tailor.test.mjs`. Each hand must have one connected surface, paired edges with opposite winding, Euler characteristic two, nonzero triangle areas and unchanged distal edge lengths. Check the nested layers against the tilted openings from four sides. The sampled fitted wristband clearance was at least 3.83 mm. This only tests the interior span of the overlap at rest.
+
+| Silhouette | 03 fitted | 04 fitted |
+| --- | ---: | ---: |
+| Front | 97.360% | 97.438% |
+| Right oblique | 96.845% | 96.893% |
+| Right profile | 96.946% | 96.609% |
+| Back | 96.811% | 96.875% |
+| Left profile | 96.167% | 96.115% |
+| Left oblique | 95.599% | 95.171% |
+| Rear-1 | 93.328% | 93.943% |
+| Rear-2 check | 88.623% | 88.685% |
+| Face-6 check | 91.854% | 91.902% |
+
+Check the right profile with clothes visible. The far hand peeks out beyond the leg. The two measured index bases differ by about 38 mm in depth, and the independent profile paintings disagree about the pose. Both profiles and the left oblique regressed. Face-1 and face-2 slipped by 0.001 and 0.066 percentage points. The two check angles are withheld from the solve, but have been viewed during development. Reserve fresh angles for independent evaluation. Keep the detailed actor separate until the measurements can be transferred and compared without changing its topology or losing UV detail.
 
 ## Rook 01 · fit texture to the detailed neutral actor
 

@@ -6,6 +6,8 @@ import {referenceSet} from './reference-set.mjs';
 import {fitCameras,referenceViews,silhouetteOverlap,solveSurface} from './solve-neutral.mjs';
 import {coarse,fine} from './studio-volume.mjs';
 import {measureProfile} from './tailor-features.mjs';
+import {measureHands,preserveDigits} from './tailor-hands.mjs';
+import {measureArms} from './tailor-arms.mjs';
 import {fitStance} from './tailor-stance.mjs';
 import {standingRig} from './rook-facing.mjs';
 
@@ -114,6 +116,19 @@ export function fitConstruction(views,model){
  const fitted={meshes:model.meshes.map(m=>({...m,vertices:m.vertices.map(m.name==='Head'?warpHead:warp)})),
   guides:model.guides.map(g=>g.map(warp))};
  refineStance(fitted,training);
+ const adjust=refineArms(fitted,training);
+ for(const [i,m] of model.meshes.entries())if(m.kind==='hand'){
+  const hand=fitted.meshes[i];
+  const place=preserveDigits(m.vertices,hand.vertices,m.digits);
+  // Track the actual digit paths through both stages. A better silhouette
+  // can otherwise hide the fact that the fingers moved off their marks.
+  hand.digits=m.digits.map(d=>({...d,path:d.path.map(mark=>{
+   const xyz=place(mark.xyz,adjust(warp(mark.xyz)));
+   const residual=Object.fromEntries(Object.entries(mark.marks).map(([k,p])=>[k,dist(project(views[k],xyz),p)]));
+   const values=Object.values(residual);
+   return {...mark,xyz,residual,rms:Math.sqrt(mean(values.map(x=>x*x))),max:Math.max(...values)};
+  })}));
+ }
  const refined=outside(fitted);
  const validation=Object.fromEntries(Object.values(views).map(v=>[v.name,{
   sections:['body-1','body-3','body-5'].includes(v.name),
@@ -124,20 +139,50 @@ export function fitConstruction(views,model){
  return {fitted,validation};
 }
 
-function refineStance(model,training){
- const targets=training.filter(v=>!v.name.startsWith('face'));
- const viewWeights={'body-1':3};
- // Use the nearly symmetric stance to constrain the second side of the
- // calf, with less influence than the original images. Exclude the
- // hands, asymmetric sleeves, and entire upper body from this solve.
+function reflectObliques(targets,viewWeights,weight){
  for(const v of targets.slice()){
   if(Math.abs(v.cos)<.1||Math.abs(v.sin)<.1)continue;
   const mask=v.mask.slice();
   for(let row=0;row<v.height;row++)mask.subarray(v.width*row,v.width*(row+1)).reverse();
   const name='opposite-'+v.name;
   targets.push({...v,mask,name,sin:-v.sin,center:v.width-v.center,rollSin:-v.rollSin});
-  viewWeights[name]=.48;
+  viewWeights[name]=weight;
  }
+}
+
+// The back yoke is a matched pattern above the elbows. Below it,
+// use direct observations only, as one sleeve is rolled up.
+// Blend the two fields smoothly and protect the centre front.
+function refineArms(model,training){
+ const targets=training.filter(v=>!v.name.startsWith('face'));
+ const surface=outside(model);
+ const viewWeights={'body-1':2,'body-6':2,'rear-1':2};
+ function field(band){
+  const rows=solveSurface(surface,targets,{volume:fine,band,steps:4,viewWeights,log:()=>{}});
+  return fine.displacement(fine.readGrid(rows));
+ }
+ const arms=field([700,1250]);
+ reflectObliques(targets,viewWeights,.48);
+ const shoulders=field([1180,1400]);
+ function adjust(p){
+  const t=Math.min(1,(p[1]-660)/60,(1430-p[1])/58,(Math.abs(p[0])-120)/64);
+  if(t<=0)return p;
+  const a=[],b=[],mix=Math.max(0,Math.min(1,(p[1]-1180)/70));
+  arms(...p,a);shoulders(...p,b);
+  for(let i=0;i<3;i++)p[i]+=(a[i]+mix*(b[i]-a[i])-p[i])*t*t*(3-2*t);
+  return p;
+ }
+ for(const m of model.meshes)for(const p of m.vertices)adjust(p);
+ return adjust;
+}
+
+function refineStance(model,training){
+ const targets=training.filter(v=>!v.name.startsWith('face'));
+ const viewWeights={'body-1':3};
+ // Use the nearly symmetric stance to constrain the second side of the
+ // calf, with less influence than the original images. Exclude the
+ // hands, asymmetric sleeves, and entire upper body from this solve.
+ reflectObliques(targets,viewWeights,.48);
  const rows=solveSurface(outside(model),targets,{volume:fine,band:[-20,655],steps:5,viewWeights,log:()=>{}});
  const move=fine.displacement(fine.readGrid(rows));
  for(const m of model.meshes)for(const p of m.vertices){
@@ -174,12 +219,14 @@ export function measure(folder){
  const views=Object.fromEntries(referenceViews(art,rig,folder).map(v=>[v.name,v]));
  const marks=input.landmarks.map(([name,pixels])=>locate(views,name,pixels,heldOut));
  const pieces=input.pieces.map(([name,kind,ease,rows])=>{
-  const side=views[/^Left (sleeve|cuff|hand)/.test(name)?'body-5':'body-3'];
+  const side=views[/^Left (sleeve|cuff|palm)/.test(name)?'body-5':'body-3'];
   const rings=rows.map(row=>section(views['body-1'],side,row));
   if(rings.some((r,i)=>i&&r.center[1]>=rings[i-1].center[1]))throw Error('Crossed sections '+name);
   return {name,kind,ease,rings};
  });
  fitStance(pieces,views,project,input.footwear);
+ measureHands(pieces,views,input.hands,locate,heldOut);
+ measureArms(pieces,views,input.arms,project);
  const get=name=>marks.find(m=>m.name===name).xyz;
  const point=(a,b)=>dist(get(a),get(b));
  const dimensions={

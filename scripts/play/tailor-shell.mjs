@@ -1,5 +1,7 @@
 // Coarse construction surfaces. Points and rest lengths use mm throughout.
 // The front and profile observations refine the facial and clothing surfaces.
+import {formHand} from './tailor-hands.mjs';
+import {seatCuffs} from './tailor-arms.mjs';
 import {sculptHead,shapeJacket,fastenJacket} from './tailor-features.mjs';
 const distance=(a,b)=>Math.hypot(...a.map((v,j)=>v-b[j]));
 const interpolate=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t);
@@ -94,6 +96,12 @@ function loft(piece,inner=false,data){
   if(r>0&&r<1){p[0]=row.center[0]+u/r;p[2]=row.center[2]+v/r}
  }
  const points=fabric?settle(vertices,links,i=>pins.has(i),project,14,.045,.48):vertices;
+ if(piece.tilt)for(const [i,p] of points.entries()){
+  const [x,,z]=rows[Math.floor(i/segments)].center;
+  const tilt=piece.tilt[0]*(p[0]-x)+piece.tilt[1]*(p[2]-z);
+  p[1]+=tilt;
+  if(fabric)vertices[i][1]+=tilt;
+ }
  return {name:piece.name,kind:inner?'proxy':piece.kind,vertices:points,triangles,segments,
   displacement:Math.max(...points.map((p,j)=>distance(p,vertices[j])))};
 }
@@ -134,7 +142,11 @@ export function construct(pieces,data){
  const meshes=[];
  for(const p of pieces){
   if(p.ease>0&&['coat','cloth','lining'].includes(p.kind))meshes.push(loft(p,true));
-  const m=loft(p,false,data);
+  const m=p.digits?formHand(p):loft(p,false,data);
+  if(p.kind==='band'){
+   const n=m.vertices.length/m.segments-1;
+   m.strips=Array.from({length:n},(_,i)=>i===0||i===n-1?'edging':'band');
+  }
   if(p.last)m.strips=p.rings.slice(1).map(r=>r.strip);
   meshes.push(m);
   if(data&&p.name==='Jacket'){
@@ -145,6 +157,7 @@ export function construct(pieces,data){
   const outer=name=>meshes.find(m=>m.name===name&&m.kind!=='proxy');
   meshes.push(...fastenJacket(outer('Jacket'),data,outer('Jacket hem')));
  }
+ seatCuffs(meshes,pieces);
  const guides=locks(pieces.find(p=>p.kind==='hair'),pieces.find(p=>p.name==='Head'));
  return {meshes,guides};
 }

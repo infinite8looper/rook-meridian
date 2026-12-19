@@ -39,8 +39,27 @@ test('marked Rook sheets produce bounded rest surfaces, guides and a shared cont
  const data=measure('docs/art-reference/hearth/rook-01');
  const {marks,pieces,views,dimensions}=data;
  assert.equal(marks.length,17);
- assert.equal(pieces.flatMap(p=>p.rings).length,149);
+ assert.equal(pieces.flatMap(p=>p.rings).length,146);
  assert.equal(Math.round(dimensions['Crown to sole']),1743);
+ const palms=pieces.filter(p=>p.digits);
+ assert.equal(palms.length,2);
+ for(const palm of palms){
+  assert.equal(palm.digits.length,5);
+  for(const d of palm.digits){
+   assert.ok(d.radius>7&&d.radius<12);
+   assert.equal(d.path.length,3);
+   for(const m of d.path){
+    assert.equal(m.used.length,d.thumb?2:3);
+    assert.ok(!m.used.some(k=>['rear-2','face-6'].includes(k)));
+    if(d.thumb)assert.ok(!m.used.includes(palm.rings[0].profile));
+   }
+  }
+ }
+ const sleeves=pieces.filter(p=>p.name.endsWith(' sleeve'));
+ for(const p of sleeves){
+  const rays=p.rings.flatMap(r=>r.observations??[]);
+  assert.ok(rays.some(r=>r.view==='rear-1')&&!rays.some(r=>r.view==='rear-2'));
+ }
  const boots=pieces.filter(p=>p.kind==='boot');
  assert.equal(boots.length,2);
  assert.equal(boots[0].last.ground,boots[1].last.ground);
@@ -78,6 +97,22 @@ test('marked Rook sheets produce bounded rest surfaces, guides and a shared cont
  assert.ok(validation['rear-1'].overlap>.93&&validation['rear-2'].overlap>.885);
  assert.ok(validation['face-3'].overlap>.96&&validation['face-5'].overlap>.95);
  for(const stage of [model,fitted]){
+  const at=name=>stage.meshes.find(m=>m.name===name&&m.kind!=='proxy');
+  for(const p of palms)checkHand(model.meshes.find(m=>m.name===p.name),at(p.name));
+  const errors=stage.meshes.flatMap(m=>m.digits??[]).flatMap(d=>d.path.flatMap(mark=>
+   mark.used.map(k=>{
+    const [x,y]=project(views[k],mark.xyz),[u,v]=mark.marks[k];
+    const gap=Math.hypot(x-u,y-v);
+    assert.ok(Math.abs(gap-mark.residual[k])<1e-8);
+    return gap;
+   })));
+  assert.equal(errors.length,84);
+  assert.ok(Math.sqrt(errors.reduce((s,x)=>s+x*x,0)/errors.length)<2.4);
+  for(const [name,layers] of [['Left cuff',['Left palm','Left sleeve']],
+   ['Turned cuff',['Right sleeve','Right forearm']],['Admission band',['Right palm','Right forearm']]]){
+   const {tilt}=pieces.find(p=>p.name===name);
+   for(const layer of layers)checkCuff(at(name),tilt,at(layer));
+  }
   for(const piece of boots){
    const boot=stage.meshes.find(m=>m.name===piece.name);
    assert.ok(Math.abs(Math.min(...boot.vertices.map(p=>p[1]))-piece.last.ground)<.1);
@@ -143,3 +178,48 @@ test('depth rejects hidden hardware in either submission order',()=>{
  parts.reverse();
  assert.deepEqual(paint(),a);
 });
+
+function checkHand(measured,mesh){
+ const {vertices,triangles,nailFaces}=mesh;
+ assert.ok(nailFaces.length>200&&nailFaces.every(i=>triangles[i]));
+ const edges=new Set(),parent=vertices.map((_,i)=>i);
+ function root(i){
+  while(i!==parent[i]){parent[i]=parent[parent[i]];i=parent[i]}
+  return i;
+ }
+ const minus=(a,b)=>a.map((x,i)=>x-b[i]);
+ const low=Math.min(...measured.vertices.map(p=>p[1]));
+ for(const face of triangles){
+  const [a,b,c]=face.map(i=>vertices[i]);
+  const [x,y,z]=minus(b,a),[u,v,w]=minus(c,a);
+  assert.ok(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-5);
+  for(let j=0;j<3;j++){
+   const i=face[j],k=face[(j+1)%3],key=i*vertices.length+k;
+   assert.ok(!edges.has(key));
+   edges.add(key);parent[root(i)]=root(k);
+   const p=measured.vertices[i],q=measured.vertices[k];
+   if(Math.max(p[1],q[1])<low+93){
+    const before=Math.hypot(...minus(p,q)),after=Math.hypot(...minus(vertices[i],vertices[k]));
+    assert.ok(Math.abs(before-after)<1e-7);
+   }
+  }
+ }
+ for(const key of edges)assert.ok(edges.has(key%vertices.length*vertices.length+Math.floor(key/vertices.length)));
+ assert.equal(vertices.length-edges.size/2+triangles.length,2);
+ assert.equal(new Set(parent.map(root)).size,1);
+}
+
+function checkCuff(cover,[dx,dz],inside){
+ const flatten=([x,y,z])=>[x,y-dx*x-dz*z,z];
+ const patch=cover.vertices.map(flatten);
+ const top=Math.min(...patch.slice(0,cover.segments).map(p=>p[1]));
+ const bottom=Math.max(...patch.slice(-cover.segments).map(p=>p[1]));
+ const samples=inside.vertices.map(flatten).filter(p=>p[1]>bottom+1&&p[1]<top-1);
+ assert.ok(samples.length>=32);
+ for(let i=0;i<4;i++){
+  const c=Math.cos(i*Math.PI/2),s=Math.sin(i*Math.PI/2);
+  const rotate=([x,y,z])=>[c*x+s*z,y,c*z-s*x];
+  const outer={...cover,vertices:patch.map(rotate)};
+  for(const [x,y,z] of samples.map(rotate))assert.ok(frontDepth(outer,x,y)>z+1,inside.name);
+ }
+}

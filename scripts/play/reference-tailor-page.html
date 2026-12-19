@@ -25,7 +25,7 @@ details{margin-top:14px}summary{color:#ecc398;cursor:pointer}.gold{color:#fbd0a0
 @media(max-width:640px){.grid{grid-template-columns:1fr}.stage{height:66vh}.links{font-size:13px}}
 </style>
 <main>
-<header><div><div class="stamp">Rook Meridian &nbsp; / &nbsp; Character study 03</div><h1>Elias Rook &nbsp;·&nbsp; Measuring the neutral pose</h1></div>
+<header><div><div class="stamp">Rook Meridian &nbsp; / &nbsp; Character study 04</div><h1>Elias Rook &nbsp;·&nbsp; Measuring the neutral pose</h1></div>
 <div class="links"><a download href="measurements.json">Measurements</a><a download href="traced.obj">Measured OBJ</a><a download href="construction.obj">Fitted OBJ</a></div></header>
 <p>Choose a piece to see its cross-sections. Use Close-up to inspect it from the same distance on both sides. The 3D study uses the marked sheets alone. Its simple shapes show how the measurements fit together.</p>
 <div class="grid">
@@ -37,20 +37,23 @@ details{margin-top:14px}summary{color:#ecc398;cursor:pointer}.gold{color:#fbd0a0
 <div class="tools"><label><input type="checkbox" id="wardrobe" checked>Clothes</label><label><input type="checkbox" id="proxy" checked>Body estimate</label><label><input type="checkbox" id="locks" checked>Hair guides</label><label><input type="checkbox" id="grid">Mesh</label><span class="dim">Drag to turn</span></div></article>
 <aside><h2>Silhouette overlap</h2><p class="dim" id="score"></p>
 <h2>Scale in millimeters</h2><table id="dimensions"></table><p class="dim">Scale assumes a 1,827 mm field for the full-height sheet. Values are estimates.</p>
-<h2>Sections</h2><select aria-label="Measured piece" id="piece"></select><p id="info" class="dim"></p>
+<h2>Sections</h2><select aria-label="Measured piece" id="piece"></select>
+<div id="fingers" hidden><label>Finger measurements<select id="digit">
+<option value="">None</option><option>Index</option><option>Middle</option><option>Ring</option><option>Little</option><option>Thumb</option>
+</select></label><div class="dim" id="distance"></div></div><p id="info" class="dim"></p>
 <table id="sections"></table></aside></div>
 <div class="tools"><span class="gold">● Image mark</span><span class="blue">+ Reprojected point</span><span class="pink">Dashed estimate</span><span class="dim">Choose a landmark below to highlight it. Click its largest error to inspect that angle.</span></div>
 <details open><summary>Landmarks and projection error</summary>
 <p class="dim">Coordinates are in mm. RMS covers every marked view. Face 6 and rear 2 are excluded from both fitting steps. Errors there test how well a measurement carries over.</p>
 <div style="overflow:auto"><table id="points"></table></div></details>
-<p class="dim">The estimated body uses the displayed radial allowance beneath each garment. The hands, face and shoes are envelopes. The simulated resting cloth and hair guides have local constraints only. This study is separate from the playable character.</p>
+<p class="dim">The estimated body uses the displayed radial allowance beneath each garment. Fingers use measured joint paths and inferred pad shapes. The face and shoes are envelopes. The simulated resting cloth and hair guides have local constraints only. This study is separate from the playable character.</p>
 </main>
 <script>
 'use strict';
 /*SHADER*/
 const data=/*MEASUREMENTS*/,models=/*MODEL*/;
 const id=s=>document.getElementById(s);
-const colors={welt:'#bc946a',sole:'#302b30',pocket:'#8f634e',flap:'#735041',hardware:'#edd19a',coat:'#a37c60',cloth:'#636879',skin:'#709dae',hand:'#709dae',band:'#fff3c9',trim:'#b48b66',lining:'#ceb493',hair:'#77553c',proxy:'#488596',boot:'#885b47'};
+const colors={nail:'#b6cdd1',welt:'#bc946a',sole:'#302b30',pocket:'#8f634e',flap:'#735041',hardware:'#edd19a',coat:'#a37c60',cloth:'#636879',skin:'#709dae',hand:'#709dae',band:'#fff3df',edging:'#b6b1a4',trim:'#b48b66',lining:'#ceb493',hair:'#77553c',proxy:'#488596',boot:'#885b47'};
 const views=Object.keys(data.views),items=data.pieces;
 for(const key of views){
  const v=data.views[key];id('view').add(new Option(key.replace('-',' ')+'   ·   '+v.camera[0]+'°',key));
@@ -61,6 +64,19 @@ const table=(cells,tag='td')=>'<tr>'+cells.map(x=>'<'+tag+'>'+x+'</'+tag+'>').jo
 id('dimensions').innerHTML=Object.entries(data.dimensions).map(([k,v])=>table([k,Math.round(v)])).join('');
 let selected=-1,landmark=-1,yaw=0,drag,images={};
 const v=()=>data.views[id('view').value],item=()=>items.find(p=>p.name===id('piece').value);
+const finger=()=>models[id('shape').value].meshes.find(m=>m.name===item().name)?.digits?.find(d=>d.name.endsWith(' '+id('digit').value));
+function showFinger(){
+ id('fingers').hidden=!item().digits;
+ const d=finger();
+ if(!d){id('distance').textContent='Choose a finger to check its three measured points.';return}
+ const errors=d.path.map(m=>m.used.map(k=>m.residual[k])).flat();
+ const rms=Math.sqrt(errors.reduce((s,x)=>s+x*x,0)/errors.length);
+ const label=d.path.map(m=>{
+  const k=v().name;
+  return !m.marks[k]?'—':!m.used.includes(k)?'est.':m.residual[k].toFixed(1);
+ }).join(' / ');
+ id('distance').textContent=(id('shape').value==='fitted'?'Fitted':'Measured')+' centreline. Source diameter '+(2*d.radius).toFixed(1)+' mm. RMS '+rms.toFixed(1)+' px across '+errors.length+' visible marks. Base / bend / pad error here in px · '+label+'.';
+}
 function score(){
  const result=data.validation[v().name];
  const stage=id('shape').value;
@@ -69,10 +85,11 @@ function score(){
   return '<span class="'+(key===stage?'blue':'')+'">'+(i?'Fitted ':'Measured ')+(100*value).toFixed(2)+'%</span>';
  }).join(' · ')+'<br>Complete model at the reference angle. '+(result.fit?'Included in contour fit.':'Excluded from contour fit.');
 }
-function sync(){score();yaw=v().camera[0];render()}
+function sync(){showFinger();score();yaw=v().camera[0];render()}
 function list(){
+ showFinger();
  const p=item();
- const hint=p.last?'Profile rows from '+p.rings[0].profile+'. Toe and heel centres differ by '+Math.round(Math.abs(p.last.toe.x-p.last.heel.x))+' mm across the foot. ':p.rings.some(r=>r.observations)?'Oblique views constrain the depth of each leg separately. ':'';
+ const hint=p.last?'Profile rows from '+p.rings[0].profile+'. Toe and heel centres differ by '+Math.round(Math.abs(p.last.toe.x-p.last.heel.x))+' mm across the foot. ':p.rings.some(r=>r.observations)?'Oblique views constrain the depth of this piece. ':'';
  id('info').textContent=hint+(p.ease?'Assumed body inset '+p.ease+' mm. ':'')+'Choose a row to isolate it. W and D are outer width and depth.';
  id('sections').innerHTML=table(['Row','W','D','Source'],'th')+p.rings.map(r=>{
   const basis=[...(r.front?.basis||[]),...r.side.basis];
@@ -121,7 +138,8 @@ function draw(canvas,reference){
  // Turning changes the projected centre, never the magnification.
  let scale=initial,focusX=W/2,focusY=H/2;
  if(id('zoom').checked){
-  const rows=item().rings;
+  const rows=item().rings.slice();
+  for(const d of item().digits??[])for(const p of d.path)rows.push({center:p.xyz,width:d.radius*2,depth:d.radius*2});
   const limits=[0,1,2].map(k=>{
    const radius=r=>k===0?r.width/2:k===1?0:r.depth/2;
    const lo=Math.min(...rows.map(r=>r.center[k]-radius(r)));
@@ -145,7 +163,7 @@ function draw(canvas,reference){
   const im=images[camera.name.split('-')[0]];
   if(im?.naturalWidth)c.drawImage(im,...camera.cell,0,0,W,H);
  }
- const showMesh=m=>m.kind==='proxy'||m.kind==='skin'||m.kind==='hand'?id('proxy').checked:m.kind==='hair'?id('locks').checked:id('wardrobe').checked;
+ const showMesh=m=>m.kind==='proxy'||m.kind==='skin'||m.kind==='hand'||m.kind==='nail'?id('proxy').checked:m.kind==='hair'?id('locks').checked:id('wardrobe').checked;
  if(!reference||id('outline').checked){
   const w=canvas.width,h=canvas.height;
   if(!w||!h){c.restore();return}
@@ -177,13 +195,32 @@ function draw(canvas,reference){
   const [x,y,z]=r.center;
   const ring=r.outline?[...r.outline,r.outline[0]].map(show):Array.from({length:65},(_,i)=>{
    const a=i*Math.PI/32,s=r.shear||0;
-   return show([x+.5*r.width*Math.cos(a),y,z+.5*r.depth*(s*Math.cos(a)+Math.sqrt(1-s*s)*Math.sin(a))]);
+   const u=.5*r.width*Math.cos(a),w=.5*r.depth*(s*Math.cos(a)+Math.sqrt(1-s*s)*Math.sin(a));
+   const [dx,dz]=item().tilt??[0,0];
+   return show([x+u,y+dx*u+dz*w,z+w]);
   });
   stroke(ring,'#80fff0',selected<0?1.15:2,[...(r.front?.basis||[]),...r.side.basis].includes('estimated'));
   if(reference&&measured){
    const [a,b]=measured.edges;
    stroke([[a,r.row],[b,r.row]],measured.basis.includes('estimated')?'#ff9c98':'#ffcd8b',1.35,measured.basis.includes('estimated'));
    for(const j of [a,b])stroke([[j,r.row-3],[j,r.row+3]],'#ffe2b0',1.4);
+  }
+ }
+ const digit=finger();
+ if(digit&&id('marks').checked){
+  const path=digit.path.map(m=>show(m.xyz));
+  stroke(path,'#091f28',3.5);stroke(path,'#80fff0',1.2);
+  for(const [i,m] of digit.path.entries()){
+   const [x,y]=path[i],pt=m.marks[camera.name],r=unit*5;
+   if(pt&&reference){
+    const hidden=!m.used.includes(camera.name),color=hidden?'#ff9c98':'#ffcd8b';
+    stroke([pt,[x,y]],color,1.25,hidden);
+    c.beginPath();c.arc(...pt,r*.65,0,Math.PI*2);c.fillStyle=color;c.fill();
+   }
+   for(const [color,width] of [['#091f28',4],['#80fff0',2]]){
+    stroke([[x-r,y],[x+r,y]],color,width);
+    stroke([[x,y-r],[x,y+r]],color,width);
+   }
   }
  }
  if(id('marks').checked)for(const [i,m] of data.marks.entries()){
@@ -226,7 +263,8 @@ id('view').onchange=()=>{
  sync();
 };
 id('reset').onclick=sync;
-id('shape').onchange=()=>{score();render()};
+id('shape').onchange=()=>{showFinger();score();render()};
+id('digit').onchange=()=>{id('marks').checked=true;showFinger();render()};
 id('piece').onchange=()=>{selected=-1;landmark=-1;checkFocus();id('lines').checked=true;list();render()};
 for(const box of document.querySelectorAll('input'))box.onchange=render;
 id('zoom').onchange=()=>{checkFocus();render()};
@@ -235,6 +273,7 @@ if(typeof location!=='undefined'){
  if(views.includes(args.get('view')))id('view').value=args.get('view');
  if(items.some(p=>p.name===args.get('piece'))){
   id('piece').value=args.get('piece');id('zoom').checked=true;checkFocus();
+  if(item().digits?.some(d=>d.name.endsWith(' '+args.get('digit'))))id('digit').value=args.get('digit');
  }
 }
 const canvas=id('orbit');

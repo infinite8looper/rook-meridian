@@ -4,8 +4,9 @@ export function shadeConstruction(meshes,show,colors,width,height,S,C){
  const pixels=new Uint8ClampedArray(4*width*height);
  const depth=new Float32Array(width*height);
  for(const m of meshes){
-  const color=kind=>Number.parseInt(colors[kind].slice(1),16);
+  const color=kind=>Number.parseInt((colors[kind]??colors[m.kind]).slice(1),16);
   const base=color(m.kind),strips=m.strips?.map(color);
+  const nails=m.nailFaces?new Set(m.nailFaces):null;
   const points=m.vertices.map(p=>{
    const q=show(p);
    return [q[0],q[1],1/(8000-q[2]),0,0,0];
@@ -27,7 +28,7 @@ export function shadeConstruction(meshes,show,colors,width,height,S,C){
    p[3]=p[2]*(.42+.73*Math.max(0,key)+.54*rim**3);
   }
   for(const [i,[ia,ib,ic]] of m.triangles.entries()){
-   const rgb=strips?strips[Math.floor(i/(2*m.segments))]:base;
+   const rgb=nails?.has(i)?color('nail'):strips?strips[Math.floor(i/(2*m.segments))]:base;
    const a=points[ia],b=points[ib],c=points[ic];
    const dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-a[0],ey=c[1]-a[1];
    const det=dx*ey-dy*ex;
