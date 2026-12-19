@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Measured trouser folds, boots and jacket details
+
+**Review 10** · [Rear](http://127.0.0.1:8987/?view=rear-1&outfit=all&skin) · [Other side](http://127.0.0.1:8987/?view=rear-2&outfit=all&skin) · [Front](http://127.0.0.1:8987/?view=body-1&outfit=all&skin) · [Boots](http://127.0.0.1:8987/?view=body-2&outfit=all&skin&focus=feet). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-06a" 8987`. Check `curl -fsS http://127.0.0.1:8987/notes` for a3d67223a9785b08. Keep all earlier pins attached to their actual exports. Rook only, still in neutral review, no approval or change to the live cast.
+
+**Development 53aa92b6** · See REFERENCE-FITTING.md Construction 10. Fitted trousers, pockets and hems around the legs and new laced boots. Added jacket panels, cuffs, waist hardware, band and material detail. Trim no longer affects shoulder fitting. Body, joints and hair byte-identical to 09. All eight standing silhouettes improved. Pooled overlap across 14 views rose from 90.895% to 91.259%, mean RGB error fell from 22.487 to 21.114. Face-4 colour error rose and exact RGBA fell from 1,411 to 1,387 of 2,139,243 subject pixels. Still well short of 99.5%.
+
+**Checks and next** · Build and 165 tests passed including twelve-angle leg coverage with the donor. Served files and rotated pin replay checked via HTTP and a JS harness. Live browser unavailable. Compare front and profile eyelids, hairline, ear and sideburn edges, collar depth and sleeve width to the paintings. Investigate rear-view hip, wrist and knee heights before altering anatomy. Keep garment and body measurements separate. Check fresh independent views and request neutral review before posing or extending to Kade, the bartender and every other character. Preserve earlier game requirements.
+
 ## December 19 · Textured face, tailored collar and shoulder fit
 
 **Review 09** · [Front](http://127.0.0.1:8986/?view=face-1&outfit=all&skin) · [Profile](http://127.0.0.1:8986/?view=face-3&outfit=all&skin) · [Oblique](http://127.0.0.1:8986/?view=face-6&outfit=all&skin) · [Standing](http://127.0.0.1:8986/?view=body-1&outfit=all&skin). Disable Skin for blue. Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-05a" 8986`. Check `curl -fsS http://127.0.0.1:8986/notes` for 6efd65f1f10f3690. Review 08 is on 8985 in rook-layers-04 with study 7ee02220e5ed5815. Keep all older pins with their own studies. No neutral approval. Pilot only, no game or other character changes yet.
