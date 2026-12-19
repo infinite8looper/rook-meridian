@@ -49,7 +49,7 @@ function settle(rest,links,pinned,project,steps,pull,gravity){
  return p;
 }
 
-function loft(piece,inner=false,data){
+export function loft(piece,inner=false,data){
  const head=piece.name==='Head'&&data;
  const segments=piece.last?piece.rings[0].outline.length:head?80:32;
  const rows=piece.last?piece.rings:densify(piece.rings,head?2:12);

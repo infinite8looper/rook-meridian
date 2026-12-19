@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rook · Neutral fit</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0e141a;color:#e3e9ee;font:14px/1.5 system-ui,sans-serif;max-width:1450px;padding:18px 3vw}header,nav,.bar,footer,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.bar{justify-content:space-between}h1{font-size:22px;letter-spacing:-.6px;margin:0}small,.bar,footer,p{color:#a6b4c2}small,.bar{font-size:11px;text-transform:uppercase;letter-spacing:1.6px}nav{margin:12px 0}button,select,.pill{border:1px solid #394958;border-radius:6px;background:#19242e;color:inherit;font:inherit;padding:6px 10px;cursor:pointer}button:hover,.pill:hover{border-color:#9edaca}
+.pill:has(:checked){background:#1c393e;color:#b2f4ef;border-color:#408783}input{accent-color:#6bd1cd;vertical-align:middle;margin:0 5px 2px 0}
+main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px solid #35434d;border-radius:9px;overflow:hidden;min-width:0;background:#131d26}.bar,.row{padding:9px 12px}.row{gap:12px;border-top:1px solid #344450}.row label{cursor:pointer}canvas{display:block;width:100%;height:clamp(340px,63vh,1050px);background:radial-gradient(ellipse,#31414c,#17222c 77%)}#solid{cursor:grab;touch-action:none}#solid:active{cursor:grabbing}
+.gold{color:#ffd88b}.ice,a{color:#90e4ea}a{text-underline-offset:4px}footer{border-top:1px solid #35434d;padding-top:12px;gap:16px}p{margin:10px 0}#message{color:#eac28b}#angle{font-variant-numeric:tabular-nums}#options{display:contents}
+@media(max-width:750px){body{padding:10px}main{gap:5px}canvas{height:48vh}.bar,.row{padding:7px;font-size:11px;letter-spacing:.2px}nav{gap:5px}.pill,button,select{padding:6px;font-size:13px}}
+#pin:not([hidden]),#saved{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}#comment{flex:1;min-width:145px;border:1px solid #35434d;background:#17222c;padding:8px;border-radius:6px;color:white;font:inherit;margin:0}#saved button{overflow-wrap:anywhere;text-align:left}body:has(#pinmode:checked) canvas{cursor:crosshair!important}
+</style>
+<body data-study="">
+<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 05</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
+<div class="row" style="border:0;padding:0"><select aria-label="Reference angle" id="view"></select>
+<select aria-label="Frame" id="focus"><option value="full">Whole frame</option><option value="torso">Shoulders &amp; waist</option><option value="right">Right hand</option><option value="left">Left hand</option><option value="feet">Feet</option></select>
+<button id="reset">Match camera</button></div></header>
+<nav><button id="bare">Body only</button><button id="dressed">Dress all</button><div id="options"></div></nav>
+<main>
+<article><div class="bar"><span>Painting</span><span id="source"></span></div><canvas id="art" aria-label="Reference crop"></canvas>
+<div class="row"><label class="gold"><input type="checkbox" id="trace">Segment outline</label><label><input type="checkbox" id="marks">Detected points</label><label class="ice"><input type="checkbox" id="edge">3D outline</label></div></article>
+<article><div class="bar"><span>Construction</span><span id="angle"></span></div><canvas id="solid" tabindex="0" aria-label="3D fit, drag or use arrow keys to rotate"></canvas>
+<div class="row"><label><input type="checkbox" id="base" checked>Body</label><span>Drag to turn</span><label>Zoom &nbsp;<input id="zoom" type="range" min="1" max="3" step=".05" value="1"></label></div></article>
+</main>
+<form hidden id="pin"><label class="pill"><input id="pinmode" type="checkbox">Place pin</label>
+<input type="text" maxlength="2000" id="comment" aria-label="Review note" placeholder="Choose Place pin, click either view, then leave a note">
+<button id="save">Save note</button><span role="status" id="info"></span></form><div id="saved"></div>
+<p id="message"></p>
+<p>Blue shows the continuous mannequin. Toggle the garments to inspect their fit. Turning the model hides its outline on the painting until the cameras match.</p>
+<footer>Download <a href="body.obj" download>Body OBJ</a><a href="wardrobe.obj" download>Clothing OBJ</a><a href="joints.json" download>Joint measurements</a><a href="http://127.0.0.1:8981/">Hand study</a><a href="http://127.0.0.1:8977/#rook/face-1/sheet">Detailed actor &amp; earlier pins</a></footer>
+<script>
+'use strict';
+/*SHADER*/
+const {model,views,detections,joints}=/*DATA*/;
+const colors={eye:'#4c6b7b',body:'#80a7b7',welt:'#bc946a',sole:'#302b30',pocket:'#8f634e',flap:'#735041',hardware:'#edd19a',coat:'#a37c60',cloth:'#737c90',band:'#fff3c9',trim:'#b48b66',lining:'#ceb493',hair:'#77553c',boot:'#885b47'};
+const el=k=>document.getElementById(k),enabled=k=>el(k).checked;
+const query=new URLSearchParams(location.search),images={};
+const layers={jacket:'Jacket',trousers:'Trousers',boots:'Boots',band:'Wristband',hair:'Hair volume'};
+for(const [id,name] of Object.entries(layers)){
+ const label=document.createElement('label');label.className='pill';
+ const box=document.createElement('input');box.type='checkbox';box.id=id;
+ label.append(box,name);el('options').append(label);
+}
+for(const [key,v] of Object.entries(views)){
+ el('view').add(new Option(key.replace('-',' ')+'   ·   '+v.camera[0]+'°',key));
+}
+if(Object.hasOwn(views,query.get('view')))el('view').value=query.get('view');
+if(['torso','left','right','feet'].includes(query.get('focus')))el('focus').value=query.get('focus');
+for(const k of ['marks','trace','edge'])el(k).checked=query.has(k);
+let turn=0,start,queued=false,frame,showPins=()=>{};
+function refresh(){
+ if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}
+}
+function outfit(on){
+ el('base').checked=true;
+ for(const k of Object.keys(layers))el(k).checked=on;
+ refresh();
+}
+function sync(){
+ el('focus').disabled=el('view').value.startsWith('face-');
+ if(el('focus').disabled)el('focus').value='full';
+ turn=0;el('zoom').value=1;refresh();
+}
+function paint(){
+ const id=el('view').value,v=views[id],d=detections[id],focus=el('focus').value;
+ const group=id.split('-')[0],hand=['right','left'].includes(focus);
+ const yaw=v.camera[0]+turn,S=Math.sin(yaw*Math.PI/180),C=Math.cos(yaw*Math.PI/180);
+ const art=el('art'),solid=el('solid'),ratio=Math.min(devicePixelRatio||1,2);
+ const W=Math.round(art.clientWidth*ratio),H=Math.round(art.clientHeight*ratio);
+ if(!W||!H)return;
+ for(const canvas of [art,solid]){canvas.width=W;canvas.height=H}
+ const ctx=art.getContext('2d'),out=solid.getContext('2d');
+ const pivot=hand?joints[focus+'-hand-9'].xyz:focus==='feet'?[0,105,25]:focus==='torso'?[0,1200,0]:null;
+ function project([x,y,z],s,c){
+  const depth=x*s+z*c,k=8000/(8000-depth);
+  const a=(v.center-v.width/2+v.scale*(z*s-x*c))*k,b=(v.level-y)*v.scale*k;
+  return [v.width/2+v.rollCos*a-v.rollSin*b,v.height/2+v.rollSin*a+v.rollCos*b,depth];
+ }
+ const home=[v.width/2,v.height/2];
+ const [ax,ay]=pivot?project(pivot,v.sin,v.cos):home,[mx,my]=pivot?project(pivot,S,C):home;
+ const [w,h]=hand?[260,340]:focus==='feet'?[570,380]:[790,830];
+ const scale=Number(el('zoom').value)*(pivot?Math.min(W/w,H/h)/v.scale:Math.min(W/v.width,H/v.height));
+ const x0=W/2-ax*scale,y0=H/2-ay*scale;
+ const im=images[group];
+ if(im?.naturalWidth)ctx.drawImage(im,...v.cell,x0,y0,v.width*scale,v.height*scale);
+ function path(points,closed=false,dots=false){
+  ctx.beginPath();let first=true;
+  for(const p of points){
+   if(!p){first=true;continue}
+   const x=x0+p[0]*scale,y=y0+p[1]*scale;
+   if(first)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+   first=false;
+   if(dots)ctx.fillRect(x-1.6*ratio,y-1.6*ratio,3.2*ratio,3.2*ratio);
+  }
+  if(closed)ctx.closePath();ctx.stroke();
+ }
+ ctx.lineWidth=ratio;ctx.strokeStyle='#ffce74';
+ if(enabled('trace'))for(const loop of d.contours)path(loop.map(([x,y])=>[x+.5,y+.5]),true);
+ let note='Joint positions under fabric are estimates. Use the hand frames for individual fingers.';
+ if(d.face)note=d.face.length?'The face fit uses a selection of visible points. The remaining features follow the base mesh.':'No face detected on the back of the head.';
+ if(hand)note=d.hands[focus]?.some(Boolean)?'Finger points kept where both rotations agreed. Some joints may be concealed.':'No reliable detection for this hand at this angle.';
+ if(group==='rear'||id==='face-6')note+=' This angle was excluded from the landmark fit.';
+ if(enabled('marks')){
+  ctx.strokeStyle='#fff5d1';ctx.fillStyle='#ffbd76';
+  const points=(src,ids)=>path(ids.map(i=>src[i]),false,true);
+  if(hand){
+   const a=d.hands[focus]||[];
+   for(const j of [1,5,9,13,17])points(a,[0,j,j+1,j+2,j+3]);
+  }else if(d.body){
+   for(let side=0;side<2;side++){
+    if(id===(side?'body-5':'body-3'))continue;
+    for(const chain of [[11,13,15],[23,25,27]])path(chain.map(i=>d.body[i+side]?.[2]>.65?d.body[i+side]:null),false,true);
+   }
+  }else if(d.face.length){
+   const a=d.face;
+   if(id!=='face-5'){points(a,[33,160,158,133,153,144,33]);points(a,[468])}
+   if(id!=='face-3'){points(a,[362,385,387,263,373,380,362]);points(a,[473])}
+   points(a,[1]);points(a,Math.abs(v.camera[0])<80?[61,37,0,267,291,314,17,84,61]:[0,17]);
+  }
+ }
+ const show=q=>{const [x,y,z]=project(q,S,C);return [W/2+(x-mx)*scale,H/2+(y-my)*scale,z]};
+ const meshes=model.filter(m=>enabled(m.layer));
+ const pixels=shadeConstruction(meshes,show,colors,W,H,S,C);
+ out.putImageData(new ImageData(pixels,W,H),0,0);
+ el('edge').disabled=turn!==0;
+ if(enabled('edge')&&!turn){
+  ctx.fillStyle='#78e9ff';
+  const stride=W*4;
+  for(let i=stride+7;i<pixels.length-stride-4;i+=4){
+   if(pixels[i]&&!(pixels[i-4]&&pixels[i+4]&&pixels[i-stride]&&pixels[i+stride])){
+    const p=(i-3)/4;ctx.fillRect(p%W,Math.floor(p/W),ratio,ratio);
+   }
+  }
+ }
+ frame={x0,y0,scale};showPins(x0,y0,scale,ratio);
+ el('message').textContent=meshes.length?note:'Choose a layer to inspect.';
+ el('angle').textContent=Math.round(yaw)+'°  ·  '+(turn?'Free turn':'Matched');
+ el('source').textContent=v.width+' × '+v.height;
+}
+el('bare').onclick=()=>outfit(false);el('dressed').onclick=()=>outfit(true);
+for(const k of ['view','focus'])el(k).onchange=sync;
+el('reset').onclick=sync;
+for(const k of ['base','trace','marks','edge','zoom',...Object.keys(layers)])el(k).oninput=refresh;
+const pad=el('solid');
+pad.onpointerdown=e=>{if(el('pinmode').checked)return;pad.setPointerCapture(e.pointerId);start=[e.clientX,turn]};
+pad.onpointermove=e=>{if(start){turn=start[1]+(e.clientX-start[0])*240/pad.clientWidth;refresh()}};
+pad.onlostpointercapture=()=>{start=null};
+pad.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){turn+=e.key==='ArrowLeft'?-5:5;refresh();e.preventDefault()}
+};
+window.addEventListener('resize',refresh);
+for(const k of ['face','body','rear']){
+ const im=images[k]=new Image();im.onload=refresh;im.src=k+'.png';
+}
+outfit(query.get('outfit')==='all');sync();
+if(document.body.dataset.study){
+ const study=document.body.dataset.study;
+ const toggles=['base',...Object.keys(layers),'trace','marks','edge'];
+ let pending=null,notes=[];
+ const form=el('pin'),list=el('saved'),field=el('comment'),info=el('info');
+ const state=()=>({study,view:el('view').value,focus:el('focus').value,turn,zoom:Number(el('zoom').value),
+  flags:toggles.map(k=>Number(enabled(k))).join('')});
+ function restore(n){
+  el('view').value=n.view;el('focus').value=n.focus;sync();
+  el('zoom').value=n.zoom;turn=n.turn;
+  toggles.forEach((k,i)=>el(k).checked=n.flags[i]==='1');
+  pending=null;info.textContent='Viewing saved pin';refresh();
+ }
+ showPins=(x0,y0,scale,ratio)=>{
+  const current=state();
+  for(const [i,n] of [...notes,pending].entries()){
+   if(!n||Object.keys(current).some(k=>current[k]!==n[k]))continue;
+   const ctx=el(n.surface).getContext('2d'),x=x0+n.x*scale,y=y0+n.y*scale;
+   ctx.beginPath();ctx.arc(x,y,9*ratio,0,2*Math.PI);
+   ctx.fillStyle=n===pending?'#ffcf6e':'#6ee3d6';ctx.fill();
+   ctx.fillStyle='#081117';ctx.font='bold '+(11*ratio)+'px system-ui';ctx.textAlign='center';
+   ctx.fillText(n===pending?'+':String(i+1),x,y+4*ratio);
+  }
+ };
+ for(const surface of ['art','solid']){
+  const canvas=el(surface);
+  canvas.onclick=e=>{
+   if(!el('pinmode').checked||!frame)return;
+   const rect=canvas.getBoundingClientRect();
+   const x=((e.clientX-rect.left)*canvas.width/rect.width-frame.x0)/frame.scale;
+   const y=((e.clientY-rect.top)*canvas.height/rect.height-frame.y0)/frame.scale;
+   pending={...state(),surface,x,y};info.textContent='Pin placed on '+pending.view;
+   el('pinmode').checked=false;field.focus({preventScroll:true});refresh();
+  };
+ }
+ async function load(note){
+  const response=await fetch('/notes',note?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(note)}:{});
+  if(!response.ok)throw Error('Could not save');
+  const result=await response.json();
+  if(result.study!==study)throw Error('Changed study');
+  notes=result.notes;
+  list.replaceChildren();
+  notes.forEach((n,i)=>{
+   const button=document.createElement('button');
+   button.type='button';button.textContent=(i+1)+' · '+n.view+' · '+n.text;
+   button.onclick=()=>restore(n);list.append(button);
+  });
+  refresh();
+ }
+ form.hidden=false;
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(!pending||!field.value.trim()){info.textContent='Place a pin and add a note first.';return}
+  el('save').disabled=true;
+  try{
+   await load({...pending,text:field.value.trim()});
+   pending=null;field.value='';info.textContent='Saved locally';refresh();
+  }catch{info.textContent='Save failed. Copy your note before reloading.'}
+  finally{el('save').disabled=false}
+ };
+ load().catch(()=>info.textContent='Cannot read saved notes.');
+}
+</script>
+</body>
+</html>

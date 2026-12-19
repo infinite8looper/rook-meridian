@@ -721,6 +721,58 @@ The reusable parts are the camera, landmark, contour, relaxation and export code
 
 Check the right profile with clothes visible. The far hand peeks out beyond the leg. The two measured index bases differ by about 38 mm in depth, and the independent profile paintings disagree about the pose. Both profiles and the left oblique regressed. Face-1 and face-2 slipped by 0.001 and 0.066 percentage points. The two check angles are withheld from the solve, but have been viewed during development. Reserve fresh angles for independent evaluation. Keep the detailed actor separate until the measurements can be transferred and compared without changing its topology or losing UV detail.
 
+### Construction 05 · continuous body and separate garments
+
+[Body and joints](http://127.0.0.1:8982/?view=body-1&marks) · [Right hand](http://127.0.0.1:8982/?view=body-2&focus=right&marks) · [Face check](http://127.0.0.1:8982/?view=face-6&marks) · [Dressed rear check](http://127.0.0.1:8982/?view=rear-2&outfit=all&trace&edge)
+
+**Review the blue mannequin first.** An exposed forearm continues up through the sleeve to the shoulder. A cuff belongs to the jacket. Neither its outline nor the negative space inside it is a measurement of the wrist. A skin island visible between pieces of fabric is evidence about the same underlying body. It does not become a patch stitched to the garment. Keep this rule for collars, belts, footwear, hair and every future character. The painting only constrains what is visible. Anatomy under clothing remains an estimate.
+
+1. Record the original sheets, crops, optical calibration and hand search rectangles. Run the detector once per cell, never over the contact sheet as a whole. [SlimSAM](https://huggingface.co/Xenova/slimsam-77-uniform) takes foreground seeds from [MediaPipe segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter). Finish the edges with GrabCut at native resolution. The portrait rescue step uses the neutral grey studio background, so recheck that prior for new sheets. It recovered the shoulders when SAM selected just the face. Gold traces this estimated silhouette, including clothing. It cannot identify the anatomy inside.
+2. Estimate [body](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker), [hand](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) and [face](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) independently. Keep coordinates relative to the original crop. Reject low-visibility joints and the far side in profile. Compare two rotations of each hand crop and suppress unreliable digits. The two rear angles returned only one reliable hand each. No facial points are supplied on the back of the head. The review draws only a subset of points to avoid obscuring the art. Inspect the hand frames for digit tracks.
+3. Triangulate shoulders to ankles and both sets of 21 hand points from six standing views. Exclude both rear views. Retain the reprojection residuals in joints.json, including observations that disagree. Hip errors reach 11.73 source pixels. Fit the single CC0 MakeHuman Community hm08 surface with paired joint priors, game rig weights, independent forearm angles and donor finger lengths. The resulting body has 13,380 vertices and 26,756 triangles. Skin, hands, fingers, head and feet share one connected topology. The ocular inserts are separate.
+4. Use the visible central features, mouth corners and pupil centres to register the face. Preserve the midline across paired features. Interpolate regularized offsets through the actual mesh and keep the lids and ocular inserts together. Withhold face-6 from the calculation. On 12 midline correspondences, RMS in source pixels before and after fitting was 5.918 → 5.693 front, 4.994 → 3.626 oblique, 10.254 → 7.135 and 6.582 → 4.416 in profile, 12.225 → 10.487 on face-6. These compare the fitted donor against automatic detections. The held-out view has now been inspected during development. Generate a fresh test angle before acceptance. The chin still misses by up to about 17 pixels there.
+5. Only after the body is frozen, cut and settle separate jacket, trousers, boots and accessories around it. Resolve contacts against triangle sections in the garment plane. Merge the seat and legs in a smooth distance field within the trousers. The jacket and sleeve are still separate panels. Inspect the collar, shoulder transitions, cuffs and rear hem in oblique views. The hair is a rough volume. This is a neutral technical study with flat materials. It does not replace the detailed textured actor. Full collision safety, posing and the 99.5% target remain open.
+6. Switch between **Body only** and **Dress all**, or use individual toggles. The cyan projected outline comes from the visible mesh depth buffer, including any enabled garments. Compare to gold only when viewing equivalent layers. **Match camera** restores registration. Choose **Place pin**, click either panel and **Save note**. Select the saved note to restore that view. The local server keeps an append-only file beside the review folder, keyed to the exported files. Never transfer a pin to a different render. Do not put notes in Git.
+
+An earlier direct transfer of the digit measurements to the detailed actor was rejected. Front overlap increased 0.0854 percentage points but rear-2 dropped 0.1169 points, mismatched hand pixels rose from 5,244 to 5,281 and regional RGB error increased from 11.820 to 12.368. The older pinned detailed actor remains unchanged. Preserve the same comparison when transferring the approved anatomy.
+
+#### Rebuild the offline review
+
+Use Node 22 and Python 3.12 with NumPy 2.5.5. The three MakeHuman Community source files are [base.obj](https://raw.githubusercontent.com/makehumancommunity/mpfb2/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/src/mpfb/data/3dobjs/base.obj), [adult male target](https://raw.githubusercontent.com/makehumancommunity/mpfb2/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/src/mpfb/data/targets/macrodetails/caucasian-male-young.target.gz) and [weights.game_engine.json](https://raw.githubusercontent.com/makehumancommunity/mpfb2/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/src/mpfb/data/rigs/standard/weights.game_engine.json). Keep the original filenames in one donor folder. The Python fitter verifies their hashes. The checked-in detections suffice for the build. No model weights or Python dependencies ship to players.
+
+```sh
+art=docs/art-reference/hearth/rook-01
+export ROOK_DONOR=/path/to/donor ROOK_PYTHON=/path/to/env/bin/python
+study="$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-01"
+node scripts/play/review-layers.mjs "$art" "$ROOK_DONOR" "$study"
+node --test tests/rook-layers*.test.mjs
+node scripts/play/serve-layers.mjs "$study" 8982
+```
+
+The exporter requires a **new** directory. To reopen an existing study run only the server line after setting study. The static file works without pin storage. Use the loopback server for notes.
+
+#### Regenerate the observations
+
+Use the same environment with mediapipe 1.3.0, opencv-contrib-python 5.1.0.95 and onnxruntime 1.32.0. For a new character define new hand regions and calibration first. Keep weights outside the repository. The script verifies all six hashes and all source sheets before using their pixels.
+
+```sh
+models=/path/to/model-cache
+mkdir -p "$models"
+mp=https://storage.googleapis.com/mediapipe-models
+sam=https://huggingface.co/Xenova/slimsam-77-uniform/resolve/5850ab45f587c112167512ffef949107115e26a0/onnx
+for name in vision_encoder prompt_encoder_mask_decoder; do
+  curl -fL "$sam/$name.onnx" -o "$models/$name.onnx"
+done
+for name in face_landmarker hand_landmarker pose_landmarker_full; do
+  curl -fL "$mp/${name%_full}/$name/float16/1/$name.task" -o "$models/$name.task"
+done
+curl -fL "$mp/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite" -o "$models/selfie.tflite"
+"$ROOK_PYTHON" scripts/segment-rook.py "$art" "$models" "$models/check.json"
+cmp "$art/detections.json" "$models/check.json"
+```
+
+Inspect a changed result manually before adopting it. Detection stability on the same machine is a reproducibility check. It says nothing about anatomical accuracy.
+
 ## Rook 01 · fit texture to the detailed neutral actor
 
 [Texture comparison](http://127.0.0.1:8977/inspect.html#face-1) · [Pin review](http://127.0.0.1:8977/#rook/face-1/sheet) · [Full report](art-reference/hearth/rook-01/pigment-fit.json)
