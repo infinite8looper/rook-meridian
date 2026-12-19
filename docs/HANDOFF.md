@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook ear shape and swept hair
+
+**Latest neutral Rook** · [Front and pins](http://127.0.0.1:8969/#rook/face-1/sheet) · [Right profile](http://127.0.0.1:8969/#rook/face-3/sheet) · [Left profile](http://127.0.0.1:8969/#rook/face-5/sheet) · [Rear outline](http://127.0.0.1:8969/inspect.html?mode=outline#rear-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-c149cd12b6" 8969`. Check /notes for study e3a0cf72e330d03b and the previous 8968 jaw study. Both empty at generation. Keep the original cheek, two arm and shoe notes on 8961.
+
+**Development 39ee2426** · See the final section of REFERENCE-FITTING.md. Use --rim-fit against jaw-fit.json. The peak reflected ear attachment difference fell from 1.959 mm to below 0.001 mm across 361 sampled pairs. Local RGB error fell in all five visible ear crops, with a remaining streak above the left ear and angular hair tips. Full source rebuild reproduced all 14 frames and report. Build and 110 tests passed. Verified served hashes, shape and outline counts and stale request rejection on 8969. Overlap 96.0079%, exact RGBA 16,063 of 4,717,920. Five outline declines, largest 0.0153 percentage points on body-1. Still 0/14 at 99.5%.
+
+**Next** · Shape first. Rear-1 and rear-2 contain 40% of remaining silhouette disagreement. Use the per-region counts in REFERENCE-FITTING.md to investigate the inner legs, back of the long sleeve, cuff, waist and boot contact and recheck opposing views. Address the streaked side leather and wrist materials separately. Keep the neutral Rook study on development. No new pose, resident, scene or live cast rollout before fresh independent angles and user approval.
+
 ## December 18 · Rook jaw and chin profiles
 
 **Latest neutral Rook** · [Front and pins](http://127.0.0.1:8968/#rook/face-1/sheet) · [Right profile](http://127.0.0.1:8968/#rook/face-3/sheet) · [Left profile](http://127.0.0.1:8968/#rook/face-5/sheet) · [Outline](http://127.0.0.1:8968/inspect.html?mode=outline#face-2). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-a64f00889c" 8968`. Recheck /notes on 8968 (b2930f7b0a61fabd) and 8967. Neither had new pins at generation. The cheek, two arm and shoe notes stay attached to the four exact images on 8961.
