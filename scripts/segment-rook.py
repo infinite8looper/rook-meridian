@@ -1,4 +1,4 @@
-"""Offline measurements of Rook's approved paintings. No game assets are overwritten."""
+"""Offline measurements of cast paintings. No game assets are overwritten."""
 import hashlib
 import json
 from pathlib import Path
@@ -42,7 +42,7 @@ class Segment:
         self.encoder,self.decoder=[ort.InferenceSession(files[name+'.onnx'],opt,providers=['CPUExecutionProvider'])
             for name in ['vision_encoder','prompt_encoder_mask_decoder']]
 
-    def __call__(self, rgb, prior):
+    def __call__(self, rgb, prior, studio=False):
         # Pick interior points for the component, including both feet.
         h,w=prior.shape
         k=1024/max(h,w)
@@ -76,6 +76,28 @@ class Segment:
         # clothing and hair that are clearly distinct from the studio paper.
         r,g,b=rgb.astype(np.int16).transpose(2,0,1)
         native=(r-b>11)|(g<82)|(g>137)|(b<79)
+        if studio:
+            # Adapt to light or dark photo paper. Compare with the
+            # side strips on this sheet instead of Rook's gray card.
+            bg=np.concatenate((rgb[:,:4],rgb[:,-4:]),axis=1)
+            paper=np.median(bg,axis=1)
+            paper=cv2.blur(paper,(1,35))
+            diff=np.linalg.norm(rgb.astype(float)-paper[:,None,:],axis=2)
+            native=(diff>29)&(prior|mask)
+            # An isolated jacket can win even when the pose includes
+            # the feet. Re-seed from the independent person classifier.
+            occupied=np.flatnonzero(mask.any(axis=1))
+            if mask.mean()>.83 or (h>1.55*w and (not occupied.size or np.ptp(occupied)<.94*h or occupied[-1]<.953*h)):
+                mask=prior|(diff>40)
+                native=(diff>29)&mask
+                state=np.where(mask,cv2.GC_PR_FGD,cv2.GC_PR_BGD).astype('uint8')
+                state[cv2.erode(mask.astype('uint8'),kernel)>0]=cv2.GC_FGD
+                state[cv2.dilate(mask.astype('uint8'),kernel)==0]=cv2.GC_BGD
+            state[(diff<9)&~prior]=cv2.GC_BGD
+            if h>1.55*w:
+                # Dark trousers and boots can be missed when the apron
+                # and sleeves form stronger disconnected components.
+                native |= diff>53
         _,cc,stats,_=cv2.connectedComponentsWithStats(native.astype('uint8'))
         keep=[i for i in range(1,len(stats)) if stats[i,4]>100 and (mask[cc==i]).sum()>stats[i,4]*.2]
         support=np.isin(cc,keep).astype('uint8')
@@ -127,7 +149,8 @@ def cheek_edges(rgb):
 
 def process(art, models):
     meta=json.loads((art/'reference.json').read_text())
-    zones=json.loads((art/'hand-regions.json').read_text())
+    regions=art/'hand-regions.json'
+    zones=json.loads(regions.read_text()) if regions.exists() else {}
     files={key:checked(models/key,value) for key,value in HASHES.items()}
 
     def base(name):
@@ -152,9 +175,9 @@ def process(art, models):
             img=image(src)
             prediction=sg.segment(img)
             prior=prediction.category_mask.numpy_view().reshape(h,w)!=0
-            mask=sam(src,prior)
+            mask=sam(src,prior,meta['role']!='rook')
             row={'cell':cell,'contours':paths(mask)}
-            if key=='face-1':
+            if key=='face-1' and meta['role']=='rook':
                 row['cheek']=cheek_edges(src)
             if kind=='face':
                 faces=face.detect(img).face_landmarks
@@ -162,7 +185,16 @@ def process(art, models):
             else:
                 detection=pose.detect(img).pose_landmarks
                 row['body']=[[round(p.x*w,2),round(p.y*h,2),round(p.visibility,3)] for p in detection[0]] if detection else []
-                row['hands']={side:hand_points(hand,src,box) for side,box in zones[key+'.png'].items()}
+                boxes=zones.get(key+'.png')
+                if boxes is None:
+                    boxes={}
+                    for side,index in [('left',15),('right',16)]:
+                        if not detection or detection[0][index].visibility<.45:
+                            continue
+                        p=detection[0][index]
+                        box=(p.x*w-.05*h,p.y*h-.03*h,p.x*w+.05*h,p.y*h+.12*h)
+                        boxes[side]=list(map(round,box))
+                row['hands']={side:hand_points(hand,src,box) for side,box in boxes.items()}
             print(key,mask.sum(),len(row['contours']),[sum(bool(p) for p in l) for l in row.get('hands',{}).values()])
             result[key]=row
     return {'sources':meta['hashes'],'models':HASHES,'views':result}

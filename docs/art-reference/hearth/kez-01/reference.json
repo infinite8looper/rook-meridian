@@ -1,0 +1,152 @@
+{
+  "role": "kez",
+  "title": "Kez",
+  "revision": 1,
+  "stage": "design for review",
+  "sex": "male",
+  "height": 1743,
+  "inputs": {
+    "body": [
+      "assets/art/arrival-survivors.webp",
+      "assets/art/arrival-travelwear.webp"
+    ],
+    "face": [
+      "assets/art/arrival-survivors.webp",
+      "assets/art/arrival-travelwear.webp"
+    ],
+    "rear": [
+      "assets/art/arrival-survivors.webp",
+      "assets/art/arrival-travelwear.webp",
+      "body.png"
+    ]
+  },
+  "prompts": {
+    "body": "Original Rook Meridian game character model photography for 3D reference. Only the curly dark haired man with moustache in the LEFT column in the first sheet. Kez is wearing the weathered olive shirt jacket at TOP of second sheet, aged brown trousers and work boots. Exclude other person. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Hands bare. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+    "face": "Original Rook Meridian game character model photography for 3D reference. Only the curly dark haired man with moustache in the LEFT column in the first sheet. Kez is wearing the weathered olive shirt jacket at TOP of second sheet, aged brown trousers and work boots. Exclude other person. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, and natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. Hair part stays on the same anatomical side. No smile. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+    "rear": "Original Rook Meridian game character model photography for 3D reference. Only the curly dark haired man with moustache in the LEFT column in the first sheet. Kez is wearing the weathered olive shirt jacket at TOP of second sheet, aged brown trousers and work boots. Exclude other person. Create a tall 3:4 sheet of TWO full length rear three-quarter views standing SIDE BY SIDE, both showing the back of the same person with same stance as in the last reference sheet. Left person turned 40 degrees from straight back toward screen right, RIGHT side visible. Right person turned 40 degrees from straight back toward screen left, LEFT side visible. Hands bare, visible beside thighs, arms hang down relaxed, arms slightly clear of torso, feet shoulder width apart. Entire head, boots and soles in frame, small margins above and below, identical heights and ground line, level orthographic camera at waist. Show the back of the head aligned with torso, not looking over shoulders. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus."
+  },
+  "hashes": {
+    "body": "2906957251b459f9d9c534dd92513425c4e29ea6e2147e5455af968f544a8a27",
+    "face": "578f5d63448321743882b2f9763e1a20f07c8ac6374941bbd4ceda35e761809c",
+    "rear": "7e186fa855838c0b78383fb65f6c4cc89baabb48b0253eeda42a1381e2f6fde5"
+  },
+  "sheets": {
+    "body": "Standing",
+    "face": "Portrait",
+    "rear": "Rear angles"
+  },
+  "rects": {
+    "body": [
+      [
+        0,
+        0,
+        398,
+        724
+      ],
+      [
+        398,
+        0,
+        338,
+        724
+      ],
+      [
+        736,
+        0,
+        353,
+        724
+      ],
+      [
+        1089,
+        0,
+        355,
+        724
+      ],
+      [
+        1444,
+        0,
+        337,
+        724
+      ],
+      [
+        1781,
+        0,
+        391,
+        724
+      ]
+    ],
+    "face": [
+      [
+        0,
+        0,
+        512,
+        512
+      ],
+      [
+        512,
+        0,
+        512,
+        512
+      ],
+      [
+        1024,
+        0,
+        512,
+        512
+      ],
+      [
+        0,
+        512,
+        512,
+        512
+      ],
+      [
+        512,
+        512,
+        512,
+        512
+      ],
+      [
+        1024,
+        512,
+        512,
+        512
+      ]
+    ],
+    "rear": [
+      [
+        0,
+        0,
+        543,
+        1448
+      ],
+      [
+        543,
+        0,
+        543,
+        1448
+      ]
+    ]
+  },
+  "views": {
+    "body": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "face": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "rear": [
+      140,
+      -140
+    ]
+  }
+}

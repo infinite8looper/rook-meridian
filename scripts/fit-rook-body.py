@@ -18,9 +18,14 @@ def source(folder, name, digest):
     return raw
 
 
-def load(folder):
+def load(folder, build='male'):
     raw=source(folder,'base.obj','8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c')
-    morph=source(folder,'caucasian-male-young.target.gz','ffe69537e53148edff2776204ba48cf3bf1f3cbc72966592c8a562ab80b07333')
+    shape,digest={
+        'male':('male-young','ffe69537e53148edff2776204ba48cf3bf1f3cbc72966592c8a562ab80b07333'),
+        'female':('female-young','e9d6212373ac5f1e2c596fa145e363385f4d169c3c6c88ede3bab93b681af041'),
+        'child':('female-child','ad1ce6b7955e4d610b75648ebdcc456cc8aa7e9e46af399f65265164ea39c844')
+    }[build]
+    morph=source(folder,'caucasian-'+shape+'.target.gz',digest)
     weights=source(folder,'weights.game_engine.json','9f4a773e74ce5ba08415b4f30070338e9f75bae5971b5075b10cd6b9caa58473')
     positions,groups=[],{}
     for line in raw.decode().splitlines():
@@ -92,7 +97,7 @@ def hand_size(j,targets):
     return np.clip(np.median(palm),.81,1.12),lengths
 
 
-def portrait(p, targets):
+def portrait(p, targets, eye_origin=None):
     # Correspondences on the pinned hm08 topology. Interpolate symmetric
     # offsets over the connected mesh. The hairline and cheek silhouette
     # are not stable point correspondences. Do not constrain them here.
@@ -106,7 +111,9 @@ def portrait(p, targets):
     for v,i in [(294,1),(291,4),(164,5),(135,6),(136,168),(237,151),
                 (455,0),(468,13),(496,17),(732,152),(5211,175),(5162,199)]:
         anchors.append((p[v],np.array([centre,*face(i)[1:]])))
-    for a,b,source in [(61,291,p[578]),(468,473,np.array([25.8,1608.,98.]))]:
+    if eye_origin is None:
+        eye_origin=np.array([25.8,1608.,98.])
+    for a,b,source in [(61,291,p[578]),(468,473,eye_origin)]:
         q=(face(a)+face(b))/2
         q[0]=centre+(face(a)[0]-face(b)[0])/2
         anchors.append((source,q))
@@ -134,8 +141,8 @@ def portrait(p, targets):
     return eyes.round(3).tolist()
 
 
-def fit(folder,marks):
-    p,tri,j,w=load(folder)
+def fit(folder,marks,build=None):
+    p,tri,j,w=load(folder,build or 'male')
     targets={k:np.array(v['xyz']) for k,v in marks.items()}
     # Paired observations regularize joint width and height. Keep the
     # measured forearm depth and wrist angles independent on each side.
@@ -151,7 +158,19 @@ def fit(folder,marks):
     def spine(v):
         t=np.clip((v[:,1]-j['pelvis'][1])/(j['r-shoulder'][1]-j['pelvis'][1]),0,1)[:,None]
         return v*[.96,.972,.94]+(1-t)*[0,hip[1]-.972*j['pelvis'][1],-10]+t*[0,shoulder[1]-.972*j['r-shoulder'][1],-27]
+    # Preserve the historical Rook study. New morphs have different
+    # orbital heights, depths and jaw lengths even at the same stature.
+    # Register the skull at the actual eye centres before local fitting.
+    orbit=j['r-eye']
+    offset=np.array([0.,*orbit[1:]])
+    horizontal=np.clip(30./orbit[0],.86,1.045)
+    chin=99./(orbit[1]-p[732,1])
+    crown=109./(1743.-orbit[1])
     def head(v):
+        if build:
+            q=(v-offset)*[horizontal,1.,.95]
+            q[...,1]*=np.where(q[...,1]<0,chin,crown)
+            return q+[-5.,1608.,95.]
         return (v-[0,1635,130])*[1.055,1.01,1.01]+[-5,1608,98]
     transform={key:spine for key in w}
     transform['head']=head
@@ -223,10 +242,10 @@ def fit(folder,marks):
         raise ValueError('Missing body weights')
     out/=total[:,None]
     labels=np.array(list(regions))[np.argmax(list(regions.values()),axis=0)]
-    eyes=portrait(out,targets)
+    eyes=portrait(out,targets,head(orbit) if build else None)
     return dict(name='Flight base layer',kind='body',eyes=eyes,digits=digits,vertices=out.round(3).tolist(),
                 triangles=tri,areas=labels.tolist())
 
 
 if __name__=='__main__':
-    json.dump(fit(Path(sys.argv[1]),json.load(sys.stdin)),sys.stdout,separators=(',',':'))
+    json.dump(fit(Path(sys.argv[1]),json.load(sys.stdin),*sys.argv[2:]),sys.stdout,separators=(',',':'))

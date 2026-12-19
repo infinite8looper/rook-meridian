@@ -1,0 +1,152 @@
+{
+  "role": "doctor",
+  "title": "Arrivals doctor",
+  "revision": 1,
+  "stage": "design for review",
+  "sex": "female",
+  "height": 1700,
+  "inputs": {
+    "body": [
+      "assets/art/arrival-faces.webp",
+      "assets/art/arrival-workwear.webp"
+    ],
+    "face": [
+      "assets/art/arrival-faces.webp",
+      "assets/art/arrival-workwear.webp"
+    ],
+    "rear": [
+      "assets/art/arrival-faces.webp",
+      "assets/art/arrival-workwear.webp",
+      "body.png"
+    ]
+  },
+  "prompts": {
+    "body": "Original Rook Meridian game character model photography for 3D reference. Only the older adult woman with silver-streaked dark hair in a low bun in the RIGHT column of photo one. Keep her exact identity and medium brown skin, no other people. She is the doctor wearing the lower green high collar work uniform of photo two with off-white shoulder details, matching practical trousers and black ankle boots. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Hands bare. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+    "face": "Original Rook Meridian game character model photography for 3D reference. Only the older adult woman with silver-streaked dark hair in a low bun in the RIGHT column of photo one. Keep her exact identity and medium brown skin, no other people. She is the doctor wearing the lower green high collar work uniform of photo two with off-white shoulder details, matching practical trousers and black ankle boots. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, and natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. Hair part stays on the same anatomical side. No smile. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+    "rear": "Original Rook Meridian game character model photography for 3D reference. Only the older adult woman with silver-streaked dark hair in a low bun in the RIGHT column of photo one. Keep her exact identity and medium brown skin, no other people. She is the doctor wearing the lower green high collar work uniform of photo two with off-white shoulder details, matching practical trousers and black ankle boots. Create a tall 3:4 sheet of TWO full length rear three-quarter views standing SIDE BY SIDE, both showing the back of the same person with same stance as in the last reference sheet. Left person turned 40 degrees from straight back toward screen right, RIGHT side visible. Right person turned 40 degrees from straight back toward screen left, LEFT side visible. Hands bare, visible beside thighs, arms hang down relaxed, arms slightly clear of torso, feet shoulder width apart. Entire head, boots and soles in frame, small margins above and below, identical heights and ground line, level orthographic camera at waist. Show the back of the head aligned with torso, not looking over shoulders. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus."
+  },
+  "hashes": {
+    "body": "a344677a69d5a473b42897ced733714733b91aed63aa5a85b9cc4bc0fbc1678f",
+    "face": "f7e2e2e81e93977c6e6ea09e42e5a868cd26fdf3d969d010f944f99a9cfdb5bf",
+    "rear": "ccb54c88ea14004a24d84f72a5c68dbd4a5d18d35bf7e3e45b541cbd67df7d15"
+  },
+  "sheets": {
+    "body": "Standing",
+    "face": "Portrait",
+    "rear": "Rear angles"
+  },
+  "rects": {
+    "body": [
+      [
+        0,
+        0,
+        349,
+        887
+      ],
+      [
+        295,
+        0,
+        296,
+        887
+      ],
+      [
+        591,
+        0,
+        296,
+        887
+      ],
+      [
+        887,
+        0,
+        295,
+        887
+      ],
+      [
+        1182,
+        0,
+        296,
+        887
+      ],
+      [
+        1478,
+        0,
+        296,
+        887
+      ]
+    ],
+    "face": [
+      [
+        0,
+        0,
+        512,
+        512
+      ],
+      [
+        512,
+        0,
+        512,
+        512
+      ],
+      [
+        1024,
+        0,
+        512,
+        512
+      ],
+      [
+        0,
+        512,
+        512,
+        512
+      ],
+      [
+        512,
+        512,
+        512,
+        512
+      ],
+      [
+        1024,
+        512,
+        512,
+        512
+      ]
+    ],
+    "rear": [
+      [
+        0,
+        0,
+        543,
+        1448
+      ],
+      [
+        543,
+        0,
+        543,
+        1448
+      ]
+    ]
+  },
+  "views": {
+    "body": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "face": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "rear": [
+      140,
+      -140
+    ]
+  }
+}

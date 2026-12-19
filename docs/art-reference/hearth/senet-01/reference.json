@@ -1,0 +1,149 @@
+{
+  "role": "senet",
+  "title": "Mara Senet",
+  "revision": 1,
+  "stage": "design for review",
+  "sex": "female",
+  "height": 1637,
+  "inputs": {
+    "body": [
+      "assets/art/senet-fieldwork.webp"
+    ],
+    "face": [
+      "assets/art/senet-fieldwork.webp"
+    ],
+    "rear": [
+      "assets/art/senet-fieldwork.webp",
+      "body.png"
+    ]
+  },
+  "prompts": {
+    "body": "Original Rook Meridian game character model photography for 3D reference. Mara Senet, adult woman, mustard long sleeve field shirt, high curly tied hair, brown webbing harness with pocket notebook in a leather pouch at her left hip. Follow the exact front and profile in LEFT panels, wear exactly the costume at RIGHT front and back. Dark work trousers, sturdy scuffed boots. Generate a WIDE PANORAMIC full-body 3D modeling turnaround sheet in one horizontal row of six equal spaces. Left to right EXACTLY these six views: straight front facing viewer, front 3/4 facing screen right, true side profile facing screen right, straight rear back to viewer, true side profile facing screen left, front 3/4 facing screen left. Lens effectively orthographic, waist-height, level. Heads aligned to the very top with small margin, entire soles resting at same ground line near bottom. Same relaxed neutral stance in each, both arms hanging straight at sides, slight gap from torso, wrists relaxed fingers gently curved visible, feet shoulder width apart. No gesture. Do not crop any feet or hair. Hands bare. Head and body rotate together. Neutral closed-mouth expression. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+    "face": "Original Rook Meridian game character model photography for 3D reference. Mara Senet, adult woman, mustard long sleeve field shirt, high curly tied hair, brown webbing harness with pocket notebook in a leather pouch at her left hip. Follow the exact front and profile in LEFT panels, wear exactly the costume at RIGHT front and back. Dark work trousers, sturdy scuffed boots. A reference sheet in precisely TWO rows of THREE equally sized square head closeups (3:2 wide sheet). Every panel holds the same person's entire head, with a small margin over hair, neck, and top of shoulders, at identical scale. Very sharp detailed skin, eye anatomy, hair, and natural expression with lips together, eyes looking forward in direction of nose. Orthographic eye level lens. Row 1 left to right: straight front facing viewer; 3/4 view facing screen right; strict profile facing screen right. Row 2 left to right: straight back looking away showing back of head and neck; strict profile facing screen left; 3/4 view facing screen left. Hair part stays on the same anatomical side. No smile. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus.",
+    "rear": "Original Rook Meridian game character model photography for 3D reference. Mara Senet, adult woman, mustard long sleeve field shirt, high curly tied hair, brown webbing harness with pocket notebook in a leather pouch at her left hip. Follow the exact front and profile in LEFT panels, wear exactly the costume at RIGHT front and back. Dark work trousers, sturdy scuffed boots. Create a tall 3:4 sheet of TWO full length rear three-quarter views standing SIDE BY SIDE, both showing the back of the same person with same stance as in the last reference sheet. Left person turned 40 degrees from straight back toward screen right, RIGHT side visible. Right person turned 40 degrees from straight back toward screen left, LEFT side visible. Hands bare, visible beside thighs, arms hang down relaxed, arms slightly clear of torso, feet shoulder width apart. Entire head, boots and soles in frame, small margins above and below, identical heights and ground line, level orthographic camera at waist. Show the back of the head aligned with torso, not looking over shoulders. A single person repeated consistently. Strict photo realism, same natural skin tone, same hairstyle, age, facial structure and outfit each time. Plain medium neutral gray seamless studio background, diffuse softbox illumination, even soft frontal fill in every pose, no harsh shadows, no objects or scenery. No lettering, outlines, labels, panel dividers, titles, watermarks or marks on backdrop. No overlap or clipping. Absolutely crisp in focus."
+  },
+  "hashes": {
+    "body": "887dd1807560534d0bc8a89c0aad2d751a27e735028b522bf42f7ccc97e2baa7",
+    "face": "5d193263a056b7f8ce2a0d09eb12eb50acbd36c723931a55a1042f5d3753b067",
+    "rear": "83464d514c73084f7b636d66d71f887cdf54e022e681df85a34a794d6ba758ce"
+  },
+  "sheets": {
+    "body": "Standing",
+    "face": "Portrait",
+    "rear": "Rear angles"
+  },
+  "rects": {
+    "body": [
+      [
+        0,
+        0,
+        344,
+        887
+      ],
+      [
+        344,
+        0,
+        275,
+        887
+      ],
+      [
+        619,
+        0,
+        256,
+        887
+      ],
+      [
+        875,
+        0,
+        298,
+        887
+      ],
+      [
+        1173,
+        0,
+        266,
+        887
+      ],
+      [
+        1439,
+        0,
+        335,
+        887
+      ]
+    ],
+    "face": [
+      [
+        0,
+        0,
+        512,
+        512
+      ],
+      [
+        512,
+        0,
+        512,
+        512
+      ],
+      [
+        1024,
+        0,
+        512,
+        512
+      ],
+      [
+        0,
+        512,
+        512,
+        512
+      ],
+      [
+        512,
+        512,
+        512,
+        512
+      ],
+      [
+        1024,
+        512,
+        512,
+        512
+      ]
+    ],
+    "rear": [
+      [
+        0,
+        0,
+        543,
+        1448
+      ],
+      [
+        543,
+        0,
+        543,
+        1448
+      ]
+    ]
+  },
+  "views": {
+    "body": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "face": [
+      0,
+      40,
+      90,
+      180,
+      -90,
+      -40
+    ],
+    "rear": [
+      140,
+      -140
+    ]
+  }
+}

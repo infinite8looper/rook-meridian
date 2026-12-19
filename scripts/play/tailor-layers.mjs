@@ -39,7 +39,7 @@ function support(body,p){
  })).map(tri=>tri.map(i=>body.vertices[i]));
 }
 
-function drape(mesh,p,body,margin){
+export function drape(mesh,p,body,margin){
  const source=support(body,p),n=mesh.segments;
  const {vertices}=mesh,rows=vertices.length/n;
  const [dx,dz]=p.tilt??[0,0];
@@ -80,7 +80,7 @@ function drape(mesh,p,body,margin){
  }
 }
 
-function soften(mesh){
+export function soften(mesh){
  const {vertices:v,segments:n}=mesh;
  for(let i=0;i<5;i++){
   const next=v.map((p,j)=>{
@@ -94,7 +94,7 @@ function soften(mesh){
 
 // Latitude runs out from the pupil, so the iris and limbus remain
 // attached to the eye through every view, including true profiles.
-function eyes(centres){
+export function eyes(centres){
  const segments=48;
  return centres.map(([x,y,z])=>{
   // A single vertex at each pole avoids tiny rings that collapse
