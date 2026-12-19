@@ -197,7 +197,13 @@ def refine(k, p, t, cam, iters=16):
     size = base[3]
     # Restrict the unobservable twist of the front and back views.
     sigma = np.array(
-        [np.deg2rad(13 if quarter else 0.85), 31, 20, size * 0.04, np.deg2rad(0.61)]
+        [
+            np.deg2rad(13 if quarter else 0.85),
+            31,
+            20,
+            size * (0.057 if front and quarter else 0.04),
+            np.deg2rad(0.61),
+        ]
     )
     penalty = np.diag((1 / sigma) ** 2) * (750 if front else 340)
     best = (0, None)
@@ -207,7 +213,8 @@ def refine(k, p, t, cam, iters=16):
             best = iou, cam.copy()
         w = 1 / np.sqrt(1 + (d / max(2, 10 - j)) ** 2)
         L, delta = align(k, cam)
-        w = np.r_[w, 280 / np.sqrt(1 + (delta / 4) ** 2)]
+        gain = 560 if front and quarter else 280
+        w = np.r_[w, gain / np.sqrt(1 + (delta / 4) ** 2)]
         d = np.r_[d, delta]
         J = np.vstack((J, L))
         A = J.T * w

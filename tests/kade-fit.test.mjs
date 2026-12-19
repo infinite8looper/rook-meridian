@@ -9,6 +9,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildKade} from '../scripts/play/kade-pattern.mjs';
 import {kadeFinish} from '../scripts/play/kade-material.mjs';
+import {portraitDepth} from '../scripts/play/portrait-depth.mjs';
+import {project} from '../scripts/play/reference-tailor.mjs';
+
+test('portrait depth recovers signed offsets and flags an inconsistent viewing angle',()=>{
+ const views={},frames={},results={},landmarks={chin:[0]};
+ const source=[2,1514,101],render=[1,1512,106];
+ for(const yaw of [-.51,.01,.58]){
+  const v=views[yaw]={width:512,height:512,sin:Math.sin(yaw),cos:Math.cos(yaw),
+   rollSin:Math.sin(yaw/23),rollCos:Math.cos(yaw/23),scale:1.43+yaw*.05,level:1576,center:261};
+  const p=project(v,source),q=project(v,render);
+  frames[yaw]={source:[p]};
+  results[yaw]={renderMinusSourceXY:{chin:[q.map((x,j)=>x-p[j])]}};
+ }
+ const measure=()=>portraitDepth(views,frames,{results,landmarks}).pairs[0];
+ assert.deepEqual(measure().sourceMinusRenderMM,[1,2,-5]);
+ assert.equal(measure().renderRmsPx,0);
+ results[.58].renderMinusSourceXY.chin[0][1]+=8;
+ assert.ok(measure().renderRmsPx>3);
+ assert.equal(measure().referenceRmsPx,0);
+});
 
 test('the personal pattern is restricted to Kade',()=>{
  assert.throws(()=>buildKade({role:'rook'}),/Kade/);
@@ -38,6 +58,13 @@ test('Kade keeps clothing, equipment, hair and anatomy independently removable',
  assert.equal(layer('trousers',/cargo pocket flap/).length,2);
  assert.equal(layer('boots',/ lacing/).length,32);
  assert.ok(layer('hair',/^Wisp/).length>50);
+ const sweep=layer('hair',/^Part sweep/);
+ assert.ok(sweep.length>100);
+ for(const {vertices} of sweep){
+  const span=ring=>Math.hypot(...ring[3].map((x,i)=>x-ring[0][i]));
+  const tip=span(vertices.slice(-7)),root=span(vertices.slice(0,7));
+  assert.ok(tip>0&&tip<.2*root);
+ }
  for(const m of parts){
   if(m.layer==='base')assert.ok(['body','eye'].includes(m.kind));
   else assert.notEqual(m.kind,'body');
@@ -128,7 +155,11 @@ test('Kade neutral corrections move each iris with the orbit and preserve pigmen
  const center=1.687;
  const [x,y]=kadeLandmarks([center+30,1607,109]);
  assert.ok(x>center+32&&y>1608);
- assert.ok(kadeLandmarks([center,1547,118])[1]<1545);
+ // The neutral seam lies 30 mm below the portrait centre. In the
+ // 512 px crop the painted line runs through rows 300–302.
+ const [,lipY,lipZ]=kadeLandmarks([center,1545,118]);
+ const lipRow=256+(1575.54-lipY)*1.455/(1-lipZ/8000);
+ assert.ok(lipRow>=300&&lipRow<303);
  for(let x=0;x<=78;x+=3)for(let y=1496;y<=1670;y+=4)for(let z=43;z<=135;z+=5){
   const p=[center+x,y,z],q=kadeLandmarks(p),back=kadeLandmarks(q,true);
   const [u,v,w]=kadeLandmarks([center-x,y,z]);

@@ -22,10 +22,17 @@ export function kadeLandmarks([x,y,z],inverse=false){
   const alar=bell((y-1574)/10)*bell((a-10)/10);
   const glabella=bell((y-1608)/15)*bell(a/15);
   const philtrum=bell((y-1561)/7)*bell(a/15);
+  // Triangulating the painted and rendered portraits separately shows
+  // a depth bias that grows below the orbits. Carry the lip seal with
+  // the mandible. Round its underside without lowering the jaw hinge.
+  const pitch=unit((1636-y)/124)*unit((z-25)/55)*unit((y-1470)/36);
+  const underside=bell((z-90)/18)*bell((y-1508)/14)*bell(a/32)*unit((z-35)/28);
+  const mid=bell((y-1569)/16)*bell(a/22);
+  const seal=bell((y-1545)/8)*unit((29-a)/9);
   return [
-   front*s*unit(a/17)*(2.36*orbit+.69*brow+1.59*mouth+.95*cheek+1.9*jaw-1.27*chin+.86*alar),
-   front*(1.05*orbit+2.91*brow-2.6*lower-1.53*chin-.92*alar),
-   front*(-3.21*orbit-9.4*bell((a-53)/15)*bell((y-1606)/20)-1.05*brow-1.87*glabella+1.16*cheek-3.04*lower-1.16*mouth-2.1*chin+.76*philtrum-1.43*jaw)
+   front*s*unit(a/17)*(2.36*orbit+.69*brow+1.59*mouth+.16*cheek+1.74*jaw-1.27*chin+.86*alar),
+   front*(1.05*orbit+3.54*brow-2.29*lower+.14*chin-.92*alar+1.25*mid+1.42*seal)-3.06*underside,
+   front*(-3.21*orbit-9.4*bell((a-53)/15)*bell((y-1606)/20)-1.05*brow-1.87*glabella+1.16*cheek-3.04*lower-1.16*mouth-2.1*chin+.76*philtrum-1.43*jaw)-5.85*pitch
   ];
  }
  if(!inverse){
@@ -35,7 +42,7 @@ export function kadeLandmarks([x,y,z],inverse=false){
  // Solve q + delta(q) = p. Sampling p directly would paint the original
  // irises over the newly widened sockets and double the lower lip.
  let a=x,b=y,c=z;
- for(let n=0;n<5;n++){
+ for(let n=0;n<8;n++){
   const [i,j,k]=delta(a,b,c);
   a=x-i;b=y-j;c=z-k;
  }
@@ -66,8 +73,8 @@ export function portrait({body}){
    const t=T*u,c=cos(t),h=sin(t);
    const outer=clamp((v-.72)/.28),r=sin(v*PI*.65)*(1-.37*outer**2);
    const back=clamp(-c),upper=clamp(h);
-   const height=1591+27*r*h+3*outer;
-   const depth=-2+6*outer+r*(c*(15.5+2.5*h)-1.2*h);
+   const height=1593+28*r*h+3*outer;
+   const depth=1+6*outer+r*(c*(16.4+2.5*h)-.5*h);
    const hollow=bell((depth-3)/5.2)*bell((height-1586)/8);
    const rim=bell((v-.68)/.127)*(3+1.5*upper);
    const inner=bell((v-.36-.071*sin(3*t))/.10)*(3.2+upper);
@@ -183,12 +190,12 @@ export function portrait({body}){
  for(const s of [1,-1])for(let j=0;j<19;j++){
   const u=j/18,f=Math.sin(2.4*j);
   const strand=t=>{
-   const spread=(u-.5)*(1-.45*t);
+   const spread=(u-.5)*(1-.42*t);
    const arc=3.6*sin(t*PI+2*u);
-   return [1.7+s*(77-19*t+arc+spread*4+f*5.8),
-    1635+u*7-t*(51+10*f+9*u),32+spread*17+17*(1-t)+arc+4*f-10*sin(t*PI)];
+   return [1.7+s*(77-17*t+arc+spread*7+f*3.7),
+    1635+u*7-t*(40+7*f+8*u),27+spread*23+17*(1-t)+arc+5*f-9*sin(t*PI)];
   };
-  parts.push({...cord('Temple strand '+s+' '+j,'hair','hair',Array.from({length:14},(_,i)=>strand(i/13)),.34+.23*(1-u)),finish:'wisp'});
+  parts.push({...cord('Temple strand '+s+' '+j,'hair','hair',Array.from({length:14},(_,i)=>strand(i/13)),.17+.14*(1-u)),finish:'wisp'});
  }
  // Comb a fan of separate tapered locks across the brow. The ends
  // follow the ear instead of pointing into it from the outer cap.
@@ -210,7 +217,7 @@ export function portrait({body}){
   const lock=(u,t)=>{
    const a=-.55-.29*f+.21*sin(PI*t)+.044*noise+u*.037*sin(PI*t);
    const p=crown(s>0?a:PI-a,.59+.38*t+.09*f,5+4*noise+5*sin(t*PI));
-   p[0]=1.687+(p[0]-1.687)*(1-.27*t-.083*t*t);
+   p[0]=1.687+(p[0]-1.687)*(1-.23*t-.096*t*t);
    p[1]-=t*t*(2+6*f);
    p[2]+=t*(6*noise-2);
    return p;
@@ -256,6 +263,40 @@ export function portrait({body}){
   const arc=clamp((1682-y)/66)*clamp((x-10)/40)*clamp((z-55)/46);
   p[2]-=arc*18;
   p[0]+=arc*3;
+ }
+ // Measured guide curves from the part to the temples. Each row
+ // starts inside the crop, follows the outer sweep and tapers into
+ // separate fibres. These points already include the hairline tuck.
+ const comb=[
+  [[-28,1683,99],[-11,1677,112],[8,1650,118],[22,1639,115],[44,1630,108],[58,1623,97],[66,1614,77]],
+  [[-31,1689,94],[-13,1680,116],[15,1651,120],[33,1642,114],[57,1632,105],[71,1623,84],[76,1604,50]],
+  [[-36,1696,86],[-7,1689,112],[32,1668,115],[53,1646,104],[83,1637,83],[95,1626,50],[88,1609,18]],
+  [[-35,1700,76],[-5,1702,102],[28,1691,110],[52,1667,103],[75,1647,97],[96,1638,59],[90,1625,19]],
+  [[-40,1699,71],[-13,1711,92],[33,1696,96],[61,1677,90],[81,1653,81],[95,1649,45],[85,1636,18]],
+  [[-19,1678,96],[-35,1676,104],[-49,1656,97],[-58,1644,91],[-66,1636,79],[-73,1617,54],[-71,1611,29]],
+  [[-23,1685,98],[-42,1681,103],[-58,1662,94],[-64,1649,89],[-77,1638,70],[-81,1628,54],[-74,1611,21]]
+ ];
+ for(const [i,path] of comb.entries()){
+  function sample(t){
+   const k=t*(path.length-1),j=Math.min(path.length-2,Math.floor(k)),u=k-j;
+   const a=path[Math.max(0,j-1)],b=path[j],c=path[j+1],d=path[Math.min(path.length-1,j+2)];
+   return b.map((x,q)=>x+(c[q]-x)*u*u*(3-2*u)+.5*u*(1-u)*((1-u)*(c[q]-a[q])-u*(d[q]-x)));
+  }
+  for(let j=0;j<18;j++){
+   const phase=j*2.39996+3*i,spread=sin(phase),f=cos(phase);
+   const points=Array.from({length:37},(_,n)=>{
+    const t=n/36,p=sample(t),wave=sin(PI*t);
+    const fan=wave*(.78+1.24*t),lift=(2.1*f+1.2*sin(11*t+phase))*wave;
+    const drift=fan*(3.4*spread+1.15*sin(t*5+phase))+t*t*spread*7;
+    return [p[0]+drift*(i<5?.78:-.78),p[1]+drift+lift+sin(2*PI*t+phase)*wave*2.5,p[2]+lift+wave*2*f];
+   });
+   const strand=cord('Part sweep '+i+' '+j,'hair','hair',points,.17+.084*(j%3));
+   for(let h=0;h<strand.vertices.length;h++){
+    const n=Math.floor(h/7),shrink=clamp((n-25)/12)**2;
+    strand.vertices[h]=strand.vertices[h].map((x,q)=>x+(points[n][q]-x)*shrink);
+   }
+   parts.push({...strand,finish:j%7===0?'glint':j%3===0?'silk':'shade'});
+  }
  }
  return parts;
 }

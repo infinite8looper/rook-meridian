@@ -76,8 +76,11 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   if(z< -18)return blend(neck,scalp,clamp((y-1498)/91));
   const [tx,ty,tz]=kadeLandmarks([x,y,z],true);
   const k=8000/(8000-tz);
-  const u=267.2-1.5627*(tx-1.68)*k;
-  const v=255.5+(1575.416-ty)*1.5627*k;
+  // Register the vermilion crease to the physical lip seal. Use the
+  // rest space of the lips so the contact stays put as the view turns.
+  const lip=clamp((30-abs(tx-1.68))/11)*clamp((tz-89)/16)*clamp((12-abs(ty-1545))/8);
+  const u=267.2-1.5627*(tx-1.68)*k*(1+.045*lip);
+  const v=255.5+(1575.416-ty)*1.5627*k-3.05*lip;
   const cheek=blend(swatch('face-1',288,232,341,267,x*1.6-z*.8,y*1.6+z*.61),
    swatch('face-1',286,141,319,167,1.4*z-.35*x,1.52*y+.09*z),clamp((y-1593)/20));
   const top=clamp((y-1628)/26),jaw=clamp((1534-y)/25);
@@ -182,7 +185,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   const light=pixels[k]/ref,grain=hash(floor(x*2.9+z*1.76),floor(y*3.17+z*.9))-.5;
   let value,tint;
   if(body){
-   tint=style==='oral'?[47,21,23]:pigment(x,y,z,style);
+   tint=style==='oral'?[65,33,37]:pigment(x,y,z,style);
    const face=clamp((y-1470)/38);
    const jaw=clamp((y-1495)/9)*clamp((1536-y)/13)*clamp((z-18)/24)*clamp((97-z)/28);
    value=.38+.7*light+face*(.46-.52*light)-.086*clamp((93-z)/26)*clamp((y-1540)/28)*clamp((1640-y)/19)+grain*.038-jaw*clamp(.93-light)*.48;
@@ -202,6 +205,8 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    value=.68+.32*light+grain*.061+(style==='wisp'?.12:0);
    if(style==='wisp')tint=blend(tint,[168,114,75],.115);
    if(style==='silk')tint=blend(tint,[151,102,67],.06);
+   if(style==='glint')tint=blend(tint,[175,119,72],.22+.10*light);
+   if(style==='shade')value*=.92;
   }else{
    tint=dye(m,x,y,z,grain);
    if(style==='twill'&&m.name==='Outer jacket'&&z>0&&y>1390)

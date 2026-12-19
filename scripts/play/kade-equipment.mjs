@@ -108,7 +108,7 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  patch('shoulder yoke','jacket','twill',(u,v)=>{
   const a=T*u,b=PI*v;
   const x=cos(a)*sin(b);
-  return [s*(111+57*x),1438+45*cos(b)-14*x,-19+58*sin(a)*sin(b)];
+  return [s*(111+57*x),1438+48*cos(b)-14*x,-19+58*sin(a)*sin(b)];
  },44,24);
  harness({s,coat,patch,edge,angle,mix,clamp,section});
  // The leading edge cuts back across the biceps while the outside

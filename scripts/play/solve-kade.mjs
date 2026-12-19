@@ -47,8 +47,10 @@ try{
  // Camera constraints follow the sculpt. Use only central landmarks
  // when the opposite eye is occluded in a profile.
  const anchors=[
-  [1,1.687,1572,129],[13,1.687,1547,118],[152,1.687,1510,107],
-  [468,31,1607,109],[473,-27.5,1607,109],[168,1.687,1607,114]
+  [1,2.3,1570,129],[13,2.8,1547,120],[152,2.4,1509,106],
+  [468,31.2,1608.5,108],[473,-26,1608.5,110],[168,2,1608,116],
+  [61,23,1545,109],[291,-18,1545,111],[17,2.7,1537,120],
+  [176,24,1513,98],[400,-20,1513,98],[6,2,1601,119]
  ].map(([id,...p])=>[id,kadeLandmarks(p)]);
  writeFileSync(join(cwd,'data.json'),JSON.stringify({groups,anchors,views:data.views,detections:data.detections}));
  execFileSync(process.env.CXX||'c++',['-O3','-std=c++17','-fPIC','-shared',source('fit-kade.cpp'),'-o','scan.so'],{cwd});

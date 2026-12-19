@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 10 chin and lip seal
+
+**Active character is Kade.** [Neutral 10](http://127.0.0.1:9087/?view=face-1&outfit=all&skin) · [Face 6](http://127.0.0.1:9087/?view=face-6&outfit=all&skin) · [Notes](http://127.0.0.1:9087/notes) · [Reproduction and measurements](NEUTRAL-CAST.md). Local Reviews folder `kade-neutral-10` and separate `rook-layers-894ee70eb71a067d.jsonl`. Use 9088 and a fresh export for 11. Never reuse an older page for new geometry or transfer earlier pins to it.
+
+The depth audit back-projects detected reference and rendered landmarks independently. 10 adjusts the symmetric jaw and cheeks, profile underside, physical lip seal, pigment and ear. It adds seven groups of tapered strands. Mean Face 6 jaw error fell from 9.32 to 4.34 px. Face 2 jaw regressed from 2.50 to 3.32. No silhouette hit 99%. Build verification and 192 checks passed, as did the 14-view export audit, VM pin replay, coverage and lip checks, Ruff and HTTP retrieval. Visually inspected the JS portraits including higher-resolution front and oblique renders. Native browser interaction untested.
+
+**Next** use the visible material IDs and 10 hairline measurements to lift and lay back the new fringe. Look especially at Face 6 columns 188–206 and 266–302 and Face 2 columns 251–275. The front strap gap closed but one isolated pixel remains near the Face 6 nape at (350,292). Check the ear-to-cheek transition, projected jaw and oblique harness alignment. Then tackle trouser seat, hands and other shape work from 09. Manual use of Face 6 means it cannot serve as an independent validation. Keep the study on the expansion branch and keep other people queued until review.
+
 ## December 19 · Kade 09 shoulder harness
 
 **Kade only, neutral model still in review.** [Front](http://127.0.0.1:9086/?view=face-1&outfit=all&skin) · [Angled face](http://127.0.0.1:9086/?view=face-6&outfit=all&skin) · [Pins](http://127.0.0.1:9086/notes) · [Fitting steps and evidence](NEUTRAL-CAST.md). Local Reviews folder `kade-neutral-09`, pin log `rook-layers-5cff28348b74c73a.jsonl`. Leave all public review folders and notes untouched. Use a new folder and 9087 for 10. No change to the live game.

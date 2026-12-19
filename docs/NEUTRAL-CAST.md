@@ -4,6 +4,24 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
+## Nami Kade 10 · chin, lips and fringe
+
+[Front](http://127.0.0.1:9087/?view=face-1&outfit=all&skin) · [Face 2](http://127.0.0.1:9087/?view=face-2&outfit=all&skin) · [Profile](http://127.0.0.1:9087/?view=face-3&outfit=all&skin) · [Face 6](http://127.0.0.1:9087/?view=face-6&outfit=all&skin) · [Standing](http://127.0.0.1:9087/?view=body-1&outfit=all&skin) · [Pins](http://127.0.0.1:9087/notes) · [10 audit](art-reference/hearth/kade-10-audit.json)
+
+Start with the profile of the chin and the crease where the lips meet. In Face 6 inspect the far cheek and the ear attachment. Toggle Hair to check where the fringe crosses the brows. Keep feedback on the exact version viewed. Study 10 starts with `894ee70eb71a067d`.
+
+**How to diagnose shape.** First compare signed displacements. In 09 both sides of the Face 6 jaw were shifted left. For each landmark, back-project the source and rendered locations independently through the same three registered cameras. Solve each set of rays for its nearest point in 3D. Reproject and record both root mean square errors in pixels. Use the difference between the two points as a guide. Large reprojection errors, occlusion or a moving silhouette make that estimate unreliable. The chin estimate in 09 projected 7.9 mm too far forward, compared with 1.2–1.9 mm at the eyes. In 10 the chin estimate is 3.0 mm forward. The camera fits also changed, so this difference includes both effects.
+
+Measure the lower contour from both side paintings before shaping the underside of the jaw. Keep the correction symmetric, carry the inner lip surface with the face and invert the deformation when sampling the atlas. Locate the dark lip crease in the front reference and compare with actual visible triangles. In 09 the crease and the mouth opening were about three pixels apart. The seam now passes through the target rows 300–302. Seven guide curves carry 126 tapered strands from the part to the temples.
+
+| Portrait | Mean landmark error 09 → 10 | Jaw error 09 → 10 | Hairline error 09 → 10 |
+| --- | ---: | ---: | ---: |
+| Front | 1.83 → 1.55 px | 1.71 → 1.71 px | 2.66 → 4.76 px |
+| Face 2 | 2.26 → 2.52 px | 2.50 → 3.32 px | 4.85 → 10.54 px |
+| Face 6 | 5.97 → 3.21 px | 9.32 → 4.34 px | 6.41 → 13.19 px |
+
+**Still short of 99%.** Portrait silhouettes span 93.33–96.06%, standing views 92.40–95.03%, and additional rear angles 85.30–87.02%. The new locks hang too low on the obliques. The front saddle gap closed. A one-pixel opening remains on the edge of the hair in Face 6 at (350, 292). Harness alignment declined on the obliques. All three portraits have informed the manual sculpt. Use unseen images for final validation.
+
 ## Nami Kade 09 · harness, neckline and ear
 
 [Front](http://127.0.0.1:9086/?view=face-1&outfit=all&skin) · [Face 2](http://127.0.0.1:9086/?view=face-2&outfit=all&skin) · [Back of collar](http://127.0.0.1:9086/?view=face-4&outfit=all&skin) · [Face 6](http://127.0.0.1:9086/?view=face-6&outfit=all&skin) · [Standing](http://127.0.0.1:9086/?view=body-1&outfit=all&skin) · [Pins](http://127.0.0.1:9086/notes) · [09 audit](art-reference/hearth/kade-09-audit.json)
@@ -88,14 +106,14 @@ The current aim is about **99% silhouette overlap per view**, plus close visual 
 # Optional. The reviewed fit already ships as a small JSON file.
 node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-recalculated.json
 # For a new export choose unused directory and report paths.
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-09"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-10"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
 # For the facial audit ROOK_PYTHON needs MediaPipe and NumPy.
 # Use the same pinned task as scripts/segment-rook.py.
 # Omit the last argument for the silhouette, colour and coverage checks alone.
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json" /path/to/face_landmarker.task
 # Restart an existing review with only this line.
-node scripts/play/serve-layers.mjs "$site" 9086
+node scripts/play/serve-layers.mjs "$site" 9087
 ```
 
 The 06 study ID starts with `ce743bc5763b4af6`. Keep this site and older exports unchanged. Different geometry or materials require a new site.
