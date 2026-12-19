@@ -20,7 +20,7 @@ export function serveLayers(site){
  function valid(n){
   return n&&n.study===study&&typeof n.text==='string'&&n.text.trim().length&&n.text.length<=2000&&
    ['art','solid'].includes(n.surface)&&/^(?:body-[1-6]|face-[1-6]|rear-[12])$/.test(n.view)&&
-   ['full','left','right','torso','feet'].includes(n.focus)&&Number.isFinite(n.turn)&&
+   ['full','left','right','torso','hips','feet'].includes(n.focus)&&Number.isFinite(n.turn)&&
    Number.isFinite(n.zoom)&&n.zoom>=1&&n.zoom<=3&&typeof n.flags==='string'&&n.flags.length===count&&!/[^01]/.test(n.flags)&&
    [n.x,n.y].every(t=>Number.isFinite(t)&&Math.abs(t)<10000);
  }

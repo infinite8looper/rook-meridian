@@ -27,7 +27,7 @@ for(const count of [9,10,11])test('layer pins stay local to each review with '+c
  const page=await (await fetch(address)).text();
  assert.ok(page.includes(study));
  assert.equal(page.includes('href="check.html"'),count===11);
- const note={study,text:'Check cuff',surface:'solid',view:'body-2',focus:'right',turn:-15.38,zoom:1.5,flags:'110000001'.padEnd(count,'1'),x:121,y:271};
+ const note={study,text:'Check seam',surface:'solid',view:'body-2',focus:count===11?'hips':'right',turn:-15.38,zoom:1.5,flags:'110000001'.padEnd(count,'1'),x:121,y:271};
  assert.equal((await save(note,'https://example.org')).status,403);
  for(const invalid of [{flags:null},{flags:'1'.repeat(count===10?9:10)},{study:'earlier'},{view:'body-7'},{x:null},{text:' '}])
   assert.equal((await save({...note,...invalid})).status,400);

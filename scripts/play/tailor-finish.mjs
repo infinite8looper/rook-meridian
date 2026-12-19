@@ -159,12 +159,18 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
     if(twill){
      const nap=noise((x+z)*.26,y*.41,(x-z)*.33);
      const rub=noise(x*.083,.19*y,z*.12);
-     gain+=.25*(nap-.5)+.22*(rub-.5)+.17*(grain-.5);
-     wear=84*Math.max(0,.56*nap+.65*grain+.41*rub+.35*coarse-1.26);
+     // The legs in the standing sheets retain a little diffuse light
+     // in the folds. Reserve the brightest abrasion for the knees.
+     const knee=Math.exp(-(((y-483)/82)**2));
+     const drag=noise(.106*x,.021*y+.13*nap,.103*z);
+     gain+=.19*(nap-.5)+.16*(rub-.5)+.10*(grain-.5)+.105*(drag-.5);
+     gain*=.84;
+     wear=(49+25*knee)*Math.max(0,.56*nap+.65*grain+.41*rub+.35*coarse-1.26);
     }
    }
   }
   const shade=1-Math.min(.44,(meshes[ids[q]].layer==='hair'?.021:.068)*shadow);
-  for(let i=0;i<3;i++)pixels[q*4+i]=shade*(gain*pixels[q*4+i]+wear*(1-.23*i));
+  const fill=fabric===3?8:0;
+  for(let i=0;i<3;i++)pixels[q*4+i]=shade*(gain*pixels[q*4+i]+fill+wear*(1-.23*i));
  }
 }

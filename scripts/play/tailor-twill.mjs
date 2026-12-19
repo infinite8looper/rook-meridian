@@ -4,6 +4,8 @@
 import {grid,cord} from './tailor-coat.mjs';
 import {solveSurface} from './solve-neutral.mjs';
 import {fine} from './studio-volume.mjs';
+import {legBoundary} from './tailor-stance.mjs';
+import {project} from './reference-tailor.mjs';
 
 const mix=(a,b,t)=>a+(b-a)*t;
 const ramp=(a,b,x)=>{
@@ -109,17 +111,77 @@ function fitEase(mesh,views){
  return fine.displacement(fine.readGrid(rows));
 }
 
+// A section can match both principal widths and still be too square
+// on the bias. Measure the visible tangents of each leg in the angled
+// paintings. Average neighbouring rows so a wrinkle, or a single bad
+// segmentation row, cannot carve a notch across the fabric.
+function biasFit(views){
+ const targets=['body-2','body-6','rear-1'].map(key=>{
+  const v=views[key],radius=Math.ceil(14*v.scale);
+  const edges=Array.from({length:v.height},(_,row)=>
+   [false,true].map(right=>[0,1].map(edge=>legBoundary(v,row,right,edge))));
+  return {v,radius,edges};
+ });
+ return (x,y,z,dx,dz)=>{
+  const bias=4*dx*dx*dz*dz*ramp(167,231,y)*ramp(781,695,y);
+  if(bias<.001)return 0;
+  let take=0,limit=Infinity;
+  for(const {v,radius,edges} of targets){
+   // Apply both cuts of the same pattern. The unused rear view stays
+   // independent. Never infer an inseam through an overlapping leg.
+   for(const mirror of v.name==='rear-1'?[1,-1]:[1]){
+    const facing=dz*v.sin-dx*mirror*v.cos;
+    if(Math.abs(facing)<.5)continue;
+    const [u,t]=project(v,[x*mirror,y,z]);
+    const edge=Number(facing>0),side=Number(x*mirror>0);
+    let sum=0,seen=0;
+    for(let i=-radius;i<=radius;i++){
+     const line=edges[Math.floor(t)+i]?.[side][edge];
+     if(line==null)continue;
+     seen++;
+     const error=(u-line)*Math.sign(facing)/v.scale;
+     sum+=Math.min(18,Math.max(0,error))*(radius+1-Math.abs(i));
+    }
+    const excess=sum/(radius+1)**2;
+    take=Math.max(take,excess);
+    // Preserve the front silhouette at a grazing angle. Allow a
+    // 4 mm fold and more slack where the surface turns out of view.
+    if(v.name!=='rear-1'&&seen>=radius)limit=Math.min(limit,excess+4+45*(1-Math.abs(facing)));
+   }
+  }
+  return Math.min(limit,take)*bias;
+ };
+}
+
+// Diffuse the requested change over neighbouring triangles. Smoothing
+// the vertices themselves would iron out the twill and alter the hem.
+function relaxCut(mesh,cut){
+ const n=cut.length,weights=new Float64Array(n),next=new Float64Array(n);
+ const faces=mesh.triangles;
+ for(const [a,b,c] of faces){weights[a]+=2;weights[b]+=2;weights[c]+=2}
+ for(let pass=0;pass<10;pass++){
+  next.fill(0);
+  for(const [a,b,c] of faces){
+   next[a]+=cut[b]+cut[c];
+   next[b]+=cut[a]+cut[c];
+   next[c]+=cut[a]+cut[b];
+  }
+  for(let i=0;i<n;i++)if(weights[i])cut[i]=.25*cut[i]+.75*next[i]/weights[i];
+ }
+}
+
 // The folds cannot pull through the calf or the boot shaft. Raycast
 // from within each leg, then ease up to a small positive clearance.
 // Below the shaft the turn-up is already supported by the last.
 function drape(mesh,body,boots,views){
- const lower={...body,triangles:body.triangles.filter(t=>t.some(i=>body.vertices[i][1]<700))};
+ const lower={...body,triangles:body.triangles.filter(t=>t.some(i=>body.vertices[i][1]<800))};
  const inner=clothRay(lower),last=boots.map(clothRay);
  mesh.vertices=mesh.vertices.map(breakTwill);
- const moveFit=fitEase(mesh,views),goal=[];
- mesh.vertices=mesh.vertices.map(q=>{
+ const moveFit=fitEase(mesh,views),takeIn=biasFit(views),goal=[];
+ const cut=new Float64Array(mesh.vertices.length);
+ const rows=mesh.vertices.map((q,i)=>{
   const [x,y,z]=q;
-  if(y<116||y>680)return q;
+  if(y<116||y>781)return;
   const [cx,cz]=axis(y),ox=cx*Math.sign(x);
   const d=Math.hypot(x-ox,z-cz),dx=(x-ox)/d,dz=(z-cz)/d;
   const required=(hit,h)=>{
@@ -132,11 +194,52 @@ function drape(mesh,body,boots,views){
    radius=Math.max(radius,shaft*ramp(192,183,y));
   }
   moveFit(x,y,z,goal);
-  const delta=((goal[0]-x)*dx+(goal[2]-z)*dz)*ramp(116,150,y)*ramp(680,645,y);
+  const fit=((goal[0]-x)*dx+(goal[2]-z)*dz)*ramp(116,150,y)*ramp(680,645,y);
+  cut[i]=takeIn(x+dx*fit,y,z+dz*fit,dx,dz);
+  return {d,radius,fit,dx,dz};
+ });
+ relaxCut(mesh,cut);
+ mesh.vertices=mesh.vertices.map((q,i)=>{
+  if(!rows[i])return q;
+  const [x,y,z]=q,{d,radius,fit,dx,dz}=rows[i];
+  const delta=fit-cut[i]*ramp(0,.36,Math.abs(2*dx*dz));
   const gap=radius-d-delta;
   const move=delta+Math.max(0,gap)+Math.max(0,3-Math.abs(gap))**2/12;
   return [x+dx*move,y,z+dz*move];
  });
+}
+
+// Patch corner picks from body-4 in pixels, measured outwards from
+// the centre seam. Solve on the draped seat so the patch follows the
+// cloth in the other views, including the turn at the outer corner.
+function patchPattern(view,sign,surface){
+ function pin(offset,row){
+  let y=view.level+(view.height/2-row)/view.scale,angle;
+  for(let pass=0;pass<2;pass++){
+   let lo=-2.1,hi=-.43;
+   for(let step=0;step<15;step++){
+    angle=(lo+hi)/2;
+    const [x]=project(view,surface(angle,y,2));
+    if(sign*(x-view.center)<offset)lo=angle;
+    else hi=angle;
+   }
+   const [,v]=project(view,surface(angle,y,2));
+   y+=(v-row)/view.scale;
+  }
+  return {angle,y};
+ }
+ const top=[pin(20,330),pin(64,331)];
+ const end=[pin(22,384),pin(43,394),pin(65,384)];
+ return (u,v,rise=0)=>{
+  const i=u<.5?0:1,t=u*2-i;
+  const a=mix(top[0].angle,top[1].angle,u);
+  const b=mix(end[i].angle,end[i+1].angle,t);
+  const sag=2.4*Math.sin(Math.PI*u);
+  const y=mix(mix(top[0].y,top[1].y,u)-sag,mix(end[i].y,end[i+1].y,t),v);
+  const fold=1.9*bell((v-.025)/.04)+.75*bell((v-.11)/.018);
+  const lift=2.1+fold+sag*Math.sin(Math.PI*v)+.56*Math.cos(11*u+2*v+sign);
+  return surface(mix(a,b,v),y,lift+rise);
+ };
 }
 
 export function finishTwill(mesh,body,boots,views){
@@ -151,15 +254,8 @@ export function finishTwill(mesh,body,boots,views){
    const [cx,cz]=axis(y);
    return shoot(sign*cx,y,cz,sign*Math.cos(angle),Math.sin(angle),rise);
   };
-  // In body-4 the inner edge is about 18 px from the centre line,
-  // the outer edge about 65 px. The two rear cells show the turn.
-  const pocket=(u,v,rise=0)=>{
-   const angle=-1.87+1.22*u+.035*v;
-   const y=944-5*u-2*Math.sin(4*u)-v*(123+24*(1-Math.abs(2*u-1)));
-   const lift=2.1+2.1*Math.sin(Math.PI*u)*Math.sin(Math.PI*v)+.86*Math.cos(11*u+2*v);
-   return surface(angle,y,lift+rise);
-  };
-  panel(label+'back pocket','denim',24,24,pocket,sign<0);
+  const pocket=patchPattern(views['body-4'],sign,surface);
+  panel(label+'back pocket','denim',24,36,pocket,sign<0);
   const border=(u,v,side,r)=>{
    if(side===0)return pocket(u,v,r);
    if(side===1)return pocket(v,1-u,r);
@@ -167,11 +263,21 @@ export function finishTwill(mesh,body,boots,views){
    return pocket(1-v,u,r);
   };
   for(let j=0;j<4;j++){
-   for(const [t,kind,radius,lift] of [[0,'weltDark',1.25,.35],[.037,'topThread',.74,.84],[.066,'topThread',.48,.6]]){
-    path(label+'patch '+j+' '+t,kind,24,q=>border(t,t+(1-2*t)*q,j,lift),radius);
+   // Turn every edge back into the cloth. Send each stitch below
+   // the patch between its exposed spans, including around the point.
+   panel(label+'pocket return '+j,'weltDark',36,2,(u,t)=>border(0,u,j,-5*t),sign>0);
+   path(label+'patch '+j,'weltDark',36,q=>border(0,q,j,.35),1.18);
+   for(const [t,radius] of [[.037,.7],[.066,.47]]){
+    const count=j%2?32:28;
+    path(label+'patch '+j+' '+t,'topThread',count*4,q=>
+     border(t,t+(1-2*t)*q,j,1.02-1.9*Math.cos(Math.PI*count*q)**6),radius);
    }
   }
-  path(label+'pocket lip','topThread',24,u=>pocket(u,.11,1.05),.81);
+  path(label+'pocket lip','topThread',24,u=>pocket(.04+.92*u,.11,1.05),.81);
+  for(const edge of [0,1]){
+   path(label+'bar tack '+edge,'topThread',30,t=>pocket(
+    edge+(1-2*edge)*(.034+.019*Math.cos(10*Math.PI*t)),.025+.079*t,1.25),.8);
+  }
   const seam=(t,a,rise)=>{
    const y=108+859*t;
    return surface(a+.08*Math.sin(t*5.1)+.034*Math.sin(17*t+sign),y,rise);

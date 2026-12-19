@@ -13,9 +13,9 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px soli
 #pin:not([hidden]),#saved{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}#comment{flex:1;min-width:145px;border:1px solid #35434d;background:#17222c;padding:8px;border-radius:6px;color:white;font:inherit;margin:0}#saved button{overflow-wrap:anywhere;text-align:left}body:has(#pinmode:checked) canvas{cursor:crosshair!important}
 </style>
 <body data-study="" data-flags="11">
-<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 16</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
+<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 17</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
 <div class="row" style="border:0;padding:0"><select aria-label="Reference angle" id="view"></select>
-<select aria-label="Frame" id="focus"><option value="full">Whole frame</option><option value="torso">Shoulders &amp; waist</option><option value="right">Right hand</option><option value="left">Left hand</option><option value="feet">Feet</option></select>
+<select aria-label="Frame" id="focus"><option value="full">Whole frame</option><option value="torso">Shoulders &amp; waist</option><option value="hips">Waist &amp; thighs</option><option value="right">Right hand</option><option value="left">Left hand</option><option value="feet">Feet</option></select>
 <button id="reset">Match camera</button><!--CHECK--></div></header>
 <nav><button id="bare">Body only</button><button id="dressed">Dress all</button><div id="options"></div></nav>
 <main>
@@ -29,7 +29,7 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px soli
 <button id="save">Save note</button><span role="status" id="info"></span></form><div id="saved"></div>
 <p id="message"></p>
 <p>Switch off Skin to see the underlying shape in blue. Toggle the garments to inspect their fit. Turning the model hides its outline on the painting until the cameras match.</p>
-<footer>Download <a href="body.obj" download>Body OBJ</a><a href="hair.obj" download>Hair OBJ</a><a href="wardrobe.obj" download>Clothing OBJ</a><a href="joints.json" download>Joint measurements</a><a href="http://127.0.0.1:8993/">Previous fit</a><a href="http://127.0.0.1:8981/">Hand study</a><a href="http://127.0.0.1:8977/#rook/face-1/sheet">Detailed actor &amp; earlier pins</a></footer>
+<footer>Download <a href="body.obj" download>Body OBJ</a><a href="hair.obj" download>Hair OBJ</a><a href="wardrobe.obj" download>Clothing OBJ</a><a href="joints.json" download>Joint measurements</a><a href="http://127.0.0.1:8994/">Previous fit</a><a href="http://127.0.0.1:8981/">Hand study</a><a href="http://127.0.0.1:8977/#rook/face-1/sheet">Detailed actor &amp; earlier pins</a></footer>
 <script>
 'use strict';
 /*SHADER*/
@@ -47,7 +47,7 @@ for(const [key,v] of Object.entries(views)){
  el('view').add(new Option(key.replace('-',' ')+'   ·   '+v.camera[0]+'°',key));
 }
 if(Object.hasOwn(views,query.get('view')))el('view').value=query.get('view');
-if(['torso','left','right','feet'].includes(query.get('focus')))el('focus').value=query.get('focus');
+if(['torso','hips','left','right','feet'].includes(query.get('focus')))el('focus').value=query.get('focus');
 for(const k of ['marks','trace','edge'])el(k).checked=query.has(k);
 let hair,tone,turn=0,start,queued=false,frame,showPins=()=>{};
 function refresh(){
@@ -72,7 +72,7 @@ function paint(){
  if(!W||!H)return;
  for(const canvas of [art,solid]){canvas.width=W;canvas.height=H}
  const ctx=art.getContext('2d'),out=solid.getContext('2d');
- const pivot=hand?joints[focus+'-hand-9'].xyz:focus==='feet'?[0,105,25]:focus==='torso'?[0,1200,0]:null;
+ const pivot=hand?joints[focus+'-hand-9'].xyz:focus==='hips'?[0,752,0]:focus==='feet'?[0,105,25]:focus==='torso'?[0,1200,0]:null;
  function project([x,y,z],s,c){
   const depth=x*s+z*c,k=8000/(8000-depth);
   const a=(v.center-v.width/2+v.scale*(z*s-x*c))*k,b=(v.level-y)*v.scale*k;
@@ -80,7 +80,7 @@ function paint(){
  }
  const home=[v.width/2,v.height/2];
  const [ax,ay]=pivot?project(pivot,v.sin,v.cos):home,[mx,my]=pivot?project(pivot,S,C):home;
- const [w,h]=hand?[260,340]:focus==='feet'?[570,380]:[790,830];
+ const [w,h]=hand?[260,340]:focus==='hips'?[665,670]:focus==='feet'?[570,380]:[790,830];
  const scale=Number(el('zoom').value)*(pivot?Math.min(W/w,H/h)/v.scale:Math.min(W/v.width,H/v.height));
  const x0=W/2-ax*scale,y0=H/2-ay*scale;
  const im=images[group];

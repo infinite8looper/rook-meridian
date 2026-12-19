@@ -5,6 +5,8 @@ import {dress} from '../scripts/play/tailor-layers.mjs';
 import {clothRay} from '../scripts/play/tailor-twill.mjs';
 import {shoeParts} from '../scripts/play/tailor-boots.mjs';
 import {shadeConstruction} from '../scripts/play/tailor-render.mjs';
+import {project} from '../scripts/play/reference-tailor.mjs';
+import {standingBands} from '../scripts/play/standing-audit.mjs';
 
 test('a horizontal ray stops at the first cloth layer at the requested height',()=>{
  const tiles=[10,4].map(d=>[[d,0,-1],[d,0,2],[d+3,6,-1],[d+3,6,2]]);
@@ -22,7 +24,13 @@ test('boots and folded trousers cover the legs after rounding, with removable tr
  assert.deepEqual(body,copy);
  const get=name=>meshes.find(m=>m.name===name);
  for(const side of ['Left','Right']){
-  assert.equal(get(side+' back pocket').layer,'trousers');
+  const pocket=get(side+' back pocket'),back=data.views['body-4'];
+  assert.equal(pocket.layer,'trousers');
+  const sign=side==='Left'?-1:1;
+  for(const [index,offset,row] of [[0,20,330],[24,64,331],[-25,22,384],[-13,43,394],[-1,65,384]]){
+   const [x,y]=project(back,pocket.vertices.at(index));
+   assert.ok(Math.hypot(x-back.center-sign*offset,y-row)<1,side+' pocket '+index);
+  }
   assert.equal(get(side+' twill hem').layer,'trousers');
   assert.equal(get(side+' waist adjustment').layer,'jacket');
   assert.equal(get(side+' boot toe cap').layer,'boots');
@@ -53,6 +61,15 @@ test('boots and folded trousers cover the legs after rounding, with removable tr
   body.vertices[i][1]<1020&&!body.areas[i].endsWith('arm')))};
  const parts=[lower,get('Trousers'),get('Right boot'),get('Left boot')].map(m=>({
   ...m,vertices:m.vertices.map(p=>p.map(v=>+v.toFixed(3)))}));
+ // Check the main trouser shell without the hands or details covering
+ // its contour. The second rear view is excluded from the fitting pass.
+ for(const id of ['rear-1','rear-2']){
+  const v=data.views[id],show=p=>[...project(v,p),p[0]*v.sin+p[2]*v.cos];
+  const px=shadeConstruction([parts[1]],show,{cloth:'#ffffff'},v.width,v.height,v.sin,v.cos);
+  const {shins,thighs}=standingBands(v,px);
+  assert.ok(thighs.extra<9000&&shins.extra<6100,id+' excess material');
+  assert.ok(shins.missing<900,id+' insufficient calf coverage');
+ }
  for(let angle=0;angle<360;angle+=30){
   const s=Math.sin(angle*Math.PI/180),c=Math.cos(angle*Math.PI/180);
   const show=([x,y,z])=>[275+z*s-x*c,1000-y,x*s+z*c];

@@ -19,7 +19,7 @@ function spans(v,y){
 
 // Only match a visible contour. Never require a silhouette split where
 // the two legs overlap, or let a tucked foot grow to fill a whole shoe.
-function boundary(v,row,right,edge,x){
+export function legBoundary(v,row,right,edge,x){
  const parts=spans(v,row);
  if(!parts.length||parts.length>2)return;
  const profile=Math.abs(v.cos)<.01;
@@ -50,7 +50,7 @@ function solve(rows){
  return g.map(r=>r[n]);
 }
 
-export function fitRing(views,r,right,project,pick=boundary){
+export function fitRing(views,r,right,project,pick=legBoundary){
  const [x,y,z]=r.center;
  const base=[x,z,r.width/2,r.depth/2,0];
  let params=base;
