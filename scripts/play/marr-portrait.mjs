@@ -1,6 +1,6 @@
 // Olin Marr, neutral portrait. +X points toward his right ear.
 // Use the fitted globe as the common frame for all six views.
-import {refineSkin} from './marr-hands.mjs';
+import {refineSkin} from './cast-subdivide.mjs';
 import {marrPad,marrPolygon,marrSample} from './marr-material.mjs';
 import {marrFinish07} from './marr-locks.mjs';
 const {abs,sin,cos,exp,hypot}=Math;

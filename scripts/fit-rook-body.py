@@ -141,7 +141,7 @@ def portrait(p, targets, eye_origin=None):
     return eyes.round(3).tolist()
 
 
-def fit(folder,marks,build=None):
+def fit(folder,marks,build=None,frame_mode=None):
     p,tri,j,w=load(folder,build or 'male')
     targets={k:np.array(v['xyz']) for k,v in marks.items()}
     # Paired observations regularize joint width and height. Keep the
@@ -166,11 +166,19 @@ def fit(folder,marks,build=None):
     horizontal=np.clip(30./orbit[0],.86,1.045)
     chin=99./(orbit[1]-p[732,1])
     crown=109./(1743.-orbit[1])
+    # Calibrated studies measure the anatomical eye centres in the same
+    # standing frame as the limbs. Set the whole skull here so the local
+    # landmark solve does not have to pull the face away from its cranium.
+    origin=np.array([-5.,1608.,95.])
+    if frame_mode=='measured':
+        origin[1:]=(targets['face-468'][1:]+targets['face-473'][1:])/2
+    elif frame_mode is not None:
+        raise ValueError('Unknown portrait frame')
     def head(v):
         if build:
             q=(v-offset)*[horizontal,1.,.95]
             q[...,1]*=np.where(q[...,1]<0,chin,crown)
-            return q+[-5.,1608.,95.]
+            return q+origin
         return (v-[0,1635,130])*[1.055,1.01,1.01]+[-5,1608,98]
     transform={key:spine for key in w}
     transform['head']=head

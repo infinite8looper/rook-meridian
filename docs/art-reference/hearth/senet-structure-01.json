@@ -1,0 +1,137 @@
+{
+  "actor": "Mara Senet",
+  "source": "2774ae9495d351763d3f68976111899b5f9fb64190657177e440a14e3867e0e4",
+  "units": "native sheet pixels",
+  "gallery": {
+    "views": {
+      "face-1": {
+        "eyePixels": [
+          368,
+          368
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 3.339,
+          "maxPx": 5.013,
+          "worstId": 6
+        }
+      },
+      "face-2": {
+        "eyePixels": [
+          267,
+          227
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 5.744,
+          "maxPx": 10.359,
+          "worstId": 468
+        }
+      },
+      "face-3": {
+        "eyePixels": [
+          41,
+          0
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 3.169,
+          "maxPx": 15.333,
+          "worstRow": 260
+        }
+      },
+      "face-5": {
+        "eyePixels": [
+          0,
+          39
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 5.1,
+          "maxPx": 60.5,
+          "worstRow": 335
+        }
+      },
+      "face-6": {
+        "eyePixels": [
+          250,
+          292
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 7.597,
+          "maxPx": 10.904,
+          "worstId": 473
+        }
+      }
+    },
+    "headTriangles": 9044,
+    "strictCrossings": 16
+  },
+  "measured": {
+    "views": {
+      "face-1": {
+        "eyePixels": [
+          344,
+          344
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 2.793,
+          "maxPx": 7.429,
+          "worstId": 1
+        }
+      },
+      "face-2": {
+        "eyePixels": [
+          287,
+          238
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 2.669,
+          "maxPx": 7.431,
+          "worstId": 152
+        }
+      },
+      "face-3": {
+        "eyePixels": [
+          84,
+          0
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 1.328,
+          "maxPx": 6,
+          "worstRow": 288
+        }
+      },
+      "face-5": {
+        "eyePixels": [
+          0,
+          85
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 1.999,
+          "maxPx": 6.5,
+          "worstRow": 256
+        }
+      },
+      "face-6": {
+        "eyePixels": [
+          246,
+          298
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 3.145,
+          "maxPx": 7.355,
+          "worstId": 152
+        }
+      }
+    },
+    "headTriangles": 35486,
+    "strictCrossings": 0
+  }
+}

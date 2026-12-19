@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Senet facial structure
+
+**Current actor** · [Senet fitting notes](SENET-FITTING.md) · [Cast process](CAST-FITTING-GUIDE.md) · [Hair research](CAST-HAIR-RESEARCH.md) · [Latest complete review study, Marr 08](http://127.0.0.1:9107/check.html#portrait)
+
+Senet’s first anatomical pass is saved in senet-measure.mjs and senet-skin.mjs. Her gallery 02 on 9073 is the old model. No new review page yet. Use prepareSenet(donor) then senetSkin(data). Follow the reproduction steps in SENET-FITTING.md. Preserve this audit as the initial comparison. The front, both oblique landmark means and both profile edge errors improved. The new head had no strict triangle crossings after resolving the inner lips. All 44 checks and the build passed. Rebuilding Marr 08 reproduced the page, joints and OBJ files after extracting common subdivision and crossing tools.
+
+**Next** · Continue Senet. Fit skin-only pigment and isolated ears, lids, lips and eyes. Keep hair off the skin charts. Build her tied curly hair from her six views with the strand sampling and lighting lessons. Then fit the body and every garment and accessory individually. Verify turns, coverage, pin storage and an exact repeat export. Check /notes on 9073, 9107 and 9095. Keep the older handoff entries for the previous open items. The goal covers every human in every animation. Finish one neutral at a time, with poses and game replacement held for review.
+
 ## December 19 · Marr 08 eyes and ears
 
 **Review** · [Marr 08 eyes and ears](http://127.0.0.1:9107/check.html#portrait) · [Pin his gaze](http://127.0.0.1:9107/?view=face-1&focus=gaze&outfit=all&skin) · [Marr 07 hair](http://127.0.0.1:9106/check.html#locks) · [Kade 19](http://127.0.0.1:9095/check.html#ears)

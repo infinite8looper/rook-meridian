@@ -20,7 +20,7 @@ export function standingContours(contours,center,height){
  return contours.filter((_,i)=>boxes[i].left<=trunk.right+3&&boxes[i].right>=trunk.left-3);
 }
 
-export function prepareCast(art,donor){
+export function prepareCast(art,donor,calibrate){
  const meta=JSON.parse(readFileSync(join(art,'reference.json')));
  const observations=JSON.parse(readFileSync(join(art,'detections.json')));
  const {role,images}=referenceSet(art),views={},detections=observations.views;
@@ -84,7 +84,10 @@ export function prepareCast(art,donor){
   v.scale=scale;v.level=level;
   v.camera=[v.camera[0],v.center,level/1000,v.height/scale/1000];
  }
- const joints={...skeleton(views,observations),...facePoints(views,observations)};
+ // Register the individual cameras before triangulation. A callback can
+ // also supply measured depth where a profile detection was missing.
+ const face=calibrate?calibrate({meta,views,detections}):facePoints(views,observations);
+ const joints={...skeleton(views,observations),...face};
  for(const side of ['left','right']){
   const y=k=>joints[side+'-'+k].xyz[1];
   if(y('ankle')<50||y('ankle')>210||y('hip')<790||y('wrist')<730||
@@ -92,7 +95,7 @@ export function prepareCast(art,donor){
    throw Error('Check '+role+' '+side+' neutral landmarks and segmentation');
  }
  const body=JSON.parse(execFileSync(process.env.ROOK_PYTHON||'python3',
-  [fileURLToPath(new URL('../fit-rook-body.py',import.meta.url)),donor,meta.sex],
+  [fileURLToPath(new URL('../fit-rook-body.py',import.meta.url)),donor,meta.sex,...(calibrate?['measured']:[])],
   {input:JSON.stringify(joints),maxBuffer:5e6}));
  return {meta,role,body,joints,views,detections};
 }
