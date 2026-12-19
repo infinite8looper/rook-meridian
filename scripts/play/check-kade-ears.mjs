@@ -32,19 +32,26 @@ function render(s,c,xy,alt){
   (...args)=>kadeFinish(...args,sheets,views,true));
  return image(pixels,320,alt);
 }
-function pair([id,x,y],label){
- const v=views['face-'+id],paper=Buffer.alloc(128*128*4);
+function pair([id,x,y],label,size=128,focus=id===1?'full':'ear'){
+ const v=views['face-'+id],paper=Buffer.alloc(size*size*4);
+ if(x<0||y<0||x+size>v.width||y+size>v.height)throw Error('Invalid crop '+label);
  const {pixels,w}=sheets.face;
- for(let j=0;j<128;j++){
+ for(let j=0;j<size;j++){
   const start=4*((j+y+v.cell[1])*w+x+v.cell[0]);
-  pixels.copy(paper,j*512,start,start+512);
+  pixels.copy(paper,j*size*4,start,start+size*4);
  }
  const model=render(v.sin,v.cos,p=>{
   const [a,b]=project(v,p);
-  return [(a-x)*2.5,(b-y)*2.5];
+  return [(a-x)*320/size,(b-y)*320/size];
  },label+' model');
- return '<a href="./?view='+v.name+'&amp;focus='+(id===1?'full':'ear')+'&amp;outfit=all&amp;skin">'+
-  '<span>'+image(paper,128,label+' painting')+model+'</span>'+label+' · Open to pin ↗</a>';
+ return '<a href="./?view='+v.name+'&amp;focus='+focus+'&amp;outfit=all&amp;skin">'+
+  '<span>'+image(paper,size,label+' painting')+model+'</span>'+label+' · Open to pin ↗</a>';
+}
+function jaw(){
+ const crops=[[1,150,179],[2,162,168],[6,118,170],[3,223,168],[5,77,165]];
+ const names=['Front','Right three-quarter','Left three-quarter','Right profile','Left profile'];
+ return '<h2 id="jaw">Jaw and mouth</h2><section>'+
+  crops.map((c,i)=>pair(c,names[i],224,'jaw')).join('')+'</section>';
 }
 function side(s){
  const right=s>0,title=right?'Right':'Left';
@@ -58,7 +65,7 @@ function side(s){
  return '<h2>'+title+' ear</h2><section>'+pairs.join('')+'</section><div>'+turns.join('')+'</div>';
 }
 const page=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kade · Ear comparisons</title>
+<title>Kade · Portrait comparisons</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:1rem 3vw 3rem;max-width:1530px;background:#10161b;color:#edf3f1;font:16px/1.45 system-ui}
 a{color:#91e2da;text-underline-offset:.2em}p,figcaption{color:#c0cdd2}h1{margin-bottom:.25rem}h2{font-weight:550}
@@ -66,9 +73,26 @@ section,div{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem}
 span{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:.4rem}
 div{grid-template-columns:repeat(6,1fr);margin:1.25rem 0 2.7rem}
 img{display:block;width:100%;min-width:0;background:#646263}figure{margin:0}figcaption{text-align:center;padding:.3em}
+aside{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:1.4rem;flex-wrap:wrap;background:#1c292f;padding:.85rem;border-bottom:1px solid #718b90}
+label{cursor:pointer}input{accent-color:#91e2da;vertical-align:middle}input[type=range]{width:min(34vw,22rem)}
+.overlay span{grid-template-columns:1fr}.overlay span img{grid-area:1/1}.overlay span img+img{opacity:var(--mix,.5)}
+section{align-items:start}section a{min-width:0}h2{scroll-margin-top:8rem}
 @media(max-width:900px){section{grid-template-columns:1fr}div{grid-template-columns:repeat(3,1fr)}}
 </style><main><a href="./?view=face-1&amp;outfit=all&amp;skin">← Return to Kade</a>
-<h1>Kade · Ear comparisons</h1>
-<p>Each pair shows the painting on the left and the 3D model on the right. Open a pair to leave a pin. The six smaller views show the model alone as it turns from front to back.</p>
-${side(1)}${side(-1)}</main></html>`;
+<h1>Kade · Portrait comparisons</h1>
+<p>The painting is on the left and the 3D model is on the right. Open a pair to leave a pin. The small ear rotations show only the model.</p>
+<aside><label><input type="checkbox" id="align"> Overlay pairs</label>
+<label>Painting <input type="range" id="mix" aria-label="Model opacity" value="50" min="0" max="100"> Model</label>
+<a href="#jaw">Jaw</a><a href="#ears">Ears</a></aside>
+${jaw()}<article id="ears">${side(1)}${side(-1)}</article></main>
+<script>
+const align=document.getElementById('align'),mix=document.getElementById('mix');
+function refresh(){
+ document.body.classList.toggle('overlay',align.checked);
+ document.body.style.setProperty('--mix',mix.value/100);
+}
+align.onchange=refresh;
+mix.oninput=()=>{align.checked=true;refresh()};
+refresh();
+</script></html>`;
 writeFileSync(join(site,'check.html'),page,{flag:'wx'});

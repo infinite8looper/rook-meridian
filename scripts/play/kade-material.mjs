@@ -3,6 +3,7 @@
 import {kadeAtlas} from './kade-atlas.mjs';
 
 import {kadeLandmarks} from './kade-portrait.mjs';
+import {jawHeight} from './kade-jaw.mjs';
 
 export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
  if(!sheets.face||!sheets.body)return;
@@ -98,15 +99,38 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   const face=blend(tone,read('face-1',clamp(u,173,361),clamp(v,125,352),blend(tone,brow,bridge)),inside);
   const right=x>0;
   const sx=right?232+1.31*z:299-1.35*z,sy=(right?254:252)+(1572-y)*1.42;
-  const side=read(right?'face-3':'face-5',clamp(sx,right?212:170,right?370:326),clamp(sy,186,306),blend(cheek,neck,.4));
+  const side=read(right?'face-3':'face-5',clamp(sx,right?212:153,right?378:326),clamp(sy,186,339),blend(cheek,neck,.28));
   const ear=clamp((a-50)/10)*clamp((53-z)/17)*clamp((1616-y)/12)*clamp((y-1552)/17)*clamp((z-20)/16);
   const lateral=clamp((103-z)/23)*clamp((y-1512)/20)*clamp((1624-y)/26)*clamp((z-32)/27)*clamp((sy-185)/20);
-  const hinge=clamp((y-1510)/19)*clamp((1560-y)/22)*clamp((a-20)/28);
-  const mandible=read(right?'face-3':'face-5',right?298+z*.59:246-z*.63,288+clamp((1545-y)*.72,-18,26),cheek);
-  const jawTint=blend(face,mandible,hinge*.8);
+  const hinge=clamp((y-1510)/19)*clamp((1560-y)/22)*clamp((a-20)/23);
+  // Keep the skin texture moving along both axes under the cheek.
+  // Sampling a single row across the chin produces vertical streaks.
+  const mandible=read(right?'face-3':'face-5',right?267+z*.99:270-z,
+   282+(1546-y)*1.08+.2*(a-30),cheek);
+  const jawTint=blend(face,mandible,hinge*.48);
   const edge=blend(neck,scalp,clamp((y-1498)/91));
   const forehead=blend(edge,jawTint,clamp((z+13)/62)*clamp((y-1499)/22));
-  const skin=blend(blend(forehead,side,max(ear,lateral)),scalp,clamp((y-1634)/39));
+  const chin=clamp((1544-y)/15)*clamp((z-48)/34);
+  let skin=blend(blend(forehead,side,max(ear,lateral*(1-.73*chin))),scalp,clamp((y-1634)/39));
+  if(y>1495&&y<1558&&z>12&&a>10){
+   const u=right?240.5+1.451*z:294.5-1.411*z;
+   const v=256+(right?(1572-y)*1.453:(1570-y)*1.413)+(u-256)*(right?-.019:.019);
+   const tone=read(right?'face-3':'face-5',u,v,mandible,1.55);
+   const weight=clamp((a-10)/21)*clamp((y-1495)/19)*clamp((1558-y)/17)*clamp((z-12)/18);
+   skin=blend(skin,tone,.33*weight);
+  }
+  // Follow the turn of the lips towards the cheek. The front portrait
+  // alone foreshortens the mouth in profile. Sample the same-side
+  // painting near the corners, keeping the centre and seal aligned.
+  if(y>1526&&y<1564&&z>87&&a<38){
+   const fade=clamp((a-8)/11)*clamp((38-a)/10)*clamp((z-87)/9)*clamp((18-abs(y-1545))/8);
+   const width=clamp((27-a)/19);
+   const depth=z-98-2.8*Math.exp(-((a/17)**2));
+   const along=1.36*depth+6*width;
+   const pu=right?378+along:163-along;
+   const pv=(right?297:291)-1.44*(y-1544)-3.8*width;
+   skin=blend(skin,read(right?'face-3':'face-5',pu,pv,skin,2.6),fade*.46);
+  }
   if(style!=='ear')return skin;
   // Side portraits disagree about the angle of the lobe. Interpolate
   // the source coordinates along the upper and lower rim independently.
@@ -199,8 +223,17 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   if(body){
    tint=style==='oral'?[65,33,37]:pigment(x,y,z,style);
    const face=clamp((y-1470)/38);
-   const jaw=clamp((y-1495)/9)*clamp((1536-y)/13)*clamp((z-18)/24)*clamp((97-z)/28);
-   value=.38+.7*light+face*(.46-.52*light)-.086*clamp((93-z)/26)*clamp((y-1540)/28)*clamp((1640-y)/19)+grain*.038-jaw*clamp(.93-light)*.48;
+   value=.38+.7*light+face*(.46-.52*light)-.086*clamp((93-z)/26)*clamp((y-1540)/28)*clamp((1640-y)/19)+grain*.038;
+   if(y>1462&&y<1560&&z>7&&style!=='ear'){
+    const width=abs(x-1.69);
+    const h=y-jawHeight(x,z)-2.4*clamp((width-31)/16)+2.1*clamp((z-37)/19)*clamp((43-width)/16);
+    const roll=clamp((6-h)/12);
+    const falloff=clamp((z-7)/18)*clamp((y-1462)/27)*clamp((1560-y)/14);
+    const under=roll*roll*(3-2*roll)*Math.exp(-h*h/495);
+    const underside=clamp((y-1495)/9)*clamp((1536-y)/13)*clamp((z-18)/24)*clamp((97-z)/28);
+    value*=1+falloff*(.067*Math.exp(-((h-8)**2)/106)-under*(.172+.14*clamp(1-light)));
+    value-=.24*underside*clamp(.93-light);
+   }
    if(style==='ear'){
     const high=clamp((y-1574)/13)*clamp((15-z)/10);
     const back=clamp((abs(x-1.69)-66)/8);

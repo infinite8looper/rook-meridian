@@ -8,6 +8,8 @@ import {buildKade} from './kade-pattern.mjs';
 import {registerKade} from './kade-registration.mjs';
 import {skinFit,shoulderFit,mouthFit,earFit} from './kade-edges.mjs';
 import {kadeLandmarks} from './kade-portrait.mjs';
+import {jawHeight} from './kade-jaw.mjs';
+import {jawFit,profileSeal} from './kade-jaw-audit.mjs';
 import {kadeAtlas} from './kade-atlas.mjs';
 import {kadeFinish} from './kade-material.mjs';
 import {audit} from './cast-audit.mjs';
@@ -28,8 +30,9 @@ if(command==='build'){
  for(const k of [1,2,3,5,6]){
   const view=data.views['face-'+k];
   view.ear=[1.687+(view.sin<0?-66:66),1592,-3];
+  view.jaw=[1.687,1542,67];
  }
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 14',[kadeAtlas,kadeLandmarks]);
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 15',[kadeAtlas,kadeLandmarks,jawHeight]);
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an
@@ -37,11 +40,14 @@ if(command==='build'){
  const exposure={},frames={},edges={},gear={},lips={},views={};
  let checkMouth,clearance;
  const standing={},inseams={},ears={};
+ const jaw={},profiles={};
  const report=audit(site,kadeFinish,(view,show,colors,model,...buffers)=>{
   if(view.name.startsWith('face-')){
    const [,ids,xyz,depth,w,h]=buffers;
    const ear=earFit(view.name,model,ids,depth,w,h);
    if(ear)ears[view.name]=ear;
+   const profile=profileSeal(view,show,colors,model,shadeConstruction);
+   if(profile)profiles[view.name]=profile;
    const fit=skinFit(view.name,model,ids,depth,w,h);
    if(fit){
     views[view.name]=view;
@@ -71,6 +77,8 @@ if(command==='build'){
    view.sin,view.cos,(...args)=>{unequipped=count(...args)});
   exposure[view.name]={dressed,unequipped};
  },(name,pixels,detection)=>{
+  const fit=jawFit(name,pixels);
+  if(fit)jaw[name]=fit;
   if(standing[name]){
    // First row with daylight between the legs in the calibrated
    // standing crops. Use the same central strip on both silhouettes.
@@ -105,10 +113,13 @@ if(command==='build'){
  report.exposure=exposure;
  report.handClearance=clearance;
  report.ears=ears;
+ report.jaw=jaw;
+ report.profileSeal=profiles;
  report.inseams=inseams;
  report.silhouetteTarget=.99;
  report.underTarget=Object.keys(report.results).filter(k=>report.results[k].iou<report.silhouetteTarget);
  writeFileSync(path,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+ if(Object.keys(profiles).length!==2||Object.values(profiles).some(r=>r.open))throw Error('Inspect profile seal in '+path);
  if(Object.values(clearance).some(c=>c.inside))throw Error('Inspect pocket clearance in '+path);
  const studs=Object.values(ears).flatMap(view=>Object.values(view));
  if(studs.length!==6||studs.some(s=>!s.studPixels||!s.earPixels))throw Error('Check visible ears in '+path);

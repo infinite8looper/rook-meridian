@@ -4,6 +4,27 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
+## Nami Kade 15 · jaw and mouth
+
+[Jaw and mouth pairs](http://127.0.0.1:9091/check.html#jaw) · [Left three-quarter](http://127.0.0.1:9091/?view=face-6&focus=jaw&outfit=all&skin) · [Right three-quarter](http://127.0.0.1:9091/?view=face-2&focus=jaw&outfit=all&skin) · [Both ears](http://127.0.0.1:9091/check.html#ears) · [Pins](http://127.0.0.1:9091/notes) · [15 audit](art-reference/hearth/kade-15-audit.json)
+
+Enable Overlay and drag the slider to compare a painting with the registered render. Open a pair to pin a comment on the model. Keep pins with that export. The comparison includes five jaw pairs, six ear pairs and twelve additional rotations of the ears alone. All 34 images were generated for this study.
+
+**Fitting the lower face.** Keep 14's hair, ears, clothing and calibrated cameras fixed. Trace the shadow beneath the jaw at 33 points across five 512 px portraits. Intersect the camera rays with the initial skin surface. In millimetres, fit height by least squares over the reconstructed samples. With a = abs(x − 1.687)/50 and b = (96 − z)/80, the initial fit was 1510.55 + 33.57a² − 40.62b + 44.95b². Blend toward the profile slope at the neck. Apply the balanced 3D curve after registration in `kade-jaw.mjs`. All cameras see the same geometry.
+
+Extend the profile skin patches around the mouth corners and beneath the jaw. This removes a repeated row of colour below the lips. Soften the lighting and cast the jaw shadow onto the throat. Bring the central oral surface forward about 8 mm, tapering toward each corner. At 4× the old closed lips showed daylight in both profiles (10 pixels across four rows on the right, five pixels across three rows on the left). The new checks found none across 84 and 72 rows respectively. Check both profiles in addition to the three landmark views.
+
+| Portrait | Silhouette IoU 14 → 15 | Mean jaw landmark error 14 → 15 (px) | Jaw shadow error 15 (px) |
+| --- | --- | --- | --- |
+| Front | 95.90 → 95.89% | 1.75 → 1.88 | 4.71 |
+| Right three-quarter | 95.37 → 95.31% | 2.97 → 3.43 | 2.83 |
+| Right profile | 96.06 → 96.16% | — | 6.71 |
+| Back | 94.61 → 94.59% | — | — |
+| Left profile | 95.13 → 95.29% | — | 5.29 |
+| Left three-quarter | 93.45 → 93.51% | 4.26 → 2.44 | 1.00 |
+
+`kade-jaw-audit.mjs` measures the luminance transition after Gaussian smoothing (σ = 3 px), comparing samples five pixels above and below. The strongest transition can still sit too high at the throat, especially in the right profile. The jaw looks broad in places, the skin smooth and the lips dark. The front and right three-quarter landmark errors increased. The 99% silhouette target remains open and cannot settle likeness or material quality.
+
 ## Nami Kade 14 · rim, lobe and surrounding hair
 
 [Compare both ears](http://127.0.0.1:9090/check.html) · [Right profile](http://127.0.0.1:9090/?view=face-3&focus=ear&outfit=all&skin) · [Left profile](http://127.0.0.1:9090/?view=face-5&focus=ear&outfit=all&skin) · [Back](http://127.0.0.1:9090/?view=face-4&outfit=all&skin) · [Pins](http://127.0.0.1:9090/notes) · [14 audit](art-reference/hearth/kade-14-audit.json)
@@ -146,16 +167,16 @@ The current aim is about **99% silhouette overlap per view**, plus close visual 
 # Optional. The reviewed fit already ships as a small JSON file.
 node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-recalculated.json
 # For a new export choose unused directory and report paths.
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-14"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-15"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
-# Create the optional ear comparison once, before starting the server.
+# Create the optional portrait comparison once, before starting the server.
 node scripts/play/check-kade-ears.mjs "$site"
 # For the facial audit ROOK_PYTHON needs MediaPipe and NumPy.
 # Use the same pinned task as scripts/segment-rook.py.
 # Omit the last argument for the silhouette, colour and coverage checks alone.
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json" /path/to/face_landmarker.task
 # Restart an existing review with only this line.
-node scripts/play/serve-layers.mjs "$site" 9090
+node scripts/play/serve-layers.mjs "$site" 9091
 ```
 
 The 06 study ID starts with `ce743bc5763b4af6`. Keep this site and older exports unchanged. Different geometry or materials require a new site.

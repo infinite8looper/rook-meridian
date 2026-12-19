@@ -13,6 +13,45 @@ import {portraitDepth} from '../scripts/play/portrait-depth.mjs';
 import {project} from '../scripts/play/reference-tailor.mjs';
 import {earParts,kadeEar,earBed,clearPinna} from '../scripts/play/kade-ear.mjs';
 import {handClearance} from '../scripts/play/kade-clearance.mjs';
+import {lowerFace,jawHeight} from '../scripts/play/kade-jaw.mjs';
+import {jawFit,lipGaps} from '../scripts/play/kade-jaw-audit.mjs';
+
+test('the lower face keeps bilateral symmetry and a positive local volume through the jaw',()=>{
+ const center=1.687;
+ for(const p of [[12,1603,122],[34,1450,53],[0,1584,71],[29,1500,-68],[180,1500,40]])
+  assert.deepEqual(lowerFace(p),p);
+ for(let x=0;x<71;x+=5)for(let y=1470;y<1584;y+=4)for(let z=0;z<121;z+=4){
+  const p=[center+x,y,z],a=lowerFace(p),b=lowerFace([center-x,y,z]);
+  assert.ok(Math.hypot(a[0]+b[0]-2*center,a[1]-b[1],a[2]-b[2])<1e-8);
+  const d=k=>lowerFace(p.map((v,j)=>v+(j===k?1:0))).map((v,j)=>v-a[j]);
+  const [u,v,w]=d(0),[i,j,k]=d(1),[l,m,n]=d(2);
+  assert.ok(u*(j*n-k*m)-v*(i*n-k*l)+w*(i*m-j*l)>.5);
+ }
+ assert.ok(jawHeight(50,28)>jawHeight(20,94)+19);
+ const lip=[center,1544,99];
+ assert.ok(lowerFace(lip,true)[2]>lowerFace(lip)[2]+7);
+});
+
+test('profile checks distinguish a hole through the lips from the outer contour',()=>{
+ for(const right of [true,false]){
+  const rows=[[1,1,1,0,0],[1,1,0,0,0],[1,1,1,1,0]];
+  const frame=()=>Uint8Array.from(rows.flatMap(r=>(right?r:r.slice().reverse()).flatMap(v=>[0,0,0,v*255])));
+  assert.deepEqual(lipGaps(frame(),5,3,right),{open:0,brokenRows:0,rows:3});
+  rows[2][1]=0;rows[2][2]=0;
+  assert.deepEqual(lipGaps(frame(),5,3,right),{open:2,brokenRows:1,rows:3});
+  rows[0][0]=0;
+  assert.throws(()=>lipGaps(frame(),5,3,right),/cheek/);
+ }
+});
+
+test('the jaw check measures a downward light transition at native resolution',()=>{
+ const p=new Uint8ClampedArray(512*512*4);
+ p.fill(148,0,345*512*4);p.fill(83,345*512*4);
+ const r=jawFit('face-1',p).rows.find(m=>m.x===266);
+ assert.ok(Math.abs(r.y+r.deltaPx-345)<=1&&r.contrast>50);
+ assert.equal(jawFit('face-4',p),undefined);
+ assert.throws(()=>jawFit('face-3',p.slice(0,256)),/original/);
+});
 
 test('a pocket fold extending past either hand is detected on the outermost triangle',()=>{
  const panel=(x,name)=>({layer:'trousers',name,vertices:[[x,720,0],[x,760,0],[x,720,40]],triangles:[[0,1,2]]});

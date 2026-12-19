@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 15 jaw and mouth
+
+**Kade 15 is the current neutral study.** [Jaw](http://127.0.0.1:9091/check.html#jaw) · [Ears](http://127.0.0.1:9091/check.html#ears) · [Pins](http://127.0.0.1:9091/notes) · [Process and measurements](NEUTRAL-CAST.md). Preserve Reviews folder `kade-neutral-15` and log `rook-layers-1ccd5a5b740c05b7.jsonl`. Use a fresh path and port each time. Keep notes attached only to their own study.
+
+15 fits the jaw from 33 painted points over five angles, extends the profile skin texture and closes light leaks at both lips. Kade 14's ear geometry, hair and cameras remain fixed. Left three-quarter mean jaw error fell from 4.26 to 2.44 px. Front and right three-quarter errors increased by 0.13 and 0.46 px. Portrait silhouette IoU spans 93.51–96.16%. The requested 99% remains open.
+
+Verified the build, Ruff, 200 focused tests, all 14 audit views, mouth, coverage, hands and six stud checks. Inspected model crops. Checked HTTP, 34 comparison images, five jaw links, overlay opacity and pin replay in the viewer VM. No native browser verification because the browser host was unavailable.
+
+Stay on Kade alone. Check ear placement and integration with hair, the broad lower face, mouth colour and sharp throat shadow against the paintings. Revisit harness placement, hands and trousers before review. No animation or replacement in the game yet. Olin Marr follows neutral approval.
+
 ## December 19 · Kade 14 ear close-ups
 
 **Kade 14 is the current neutral review.** [Ears and turns](http://127.0.0.1:9090/check.html) · [Right](http://127.0.0.1:9090/?view=face-3&focus=ear&outfit=all&skin) · [Left](http://127.0.0.1:9090/?view=face-5&focus=ear&outfit=all&skin) · [Pins](http://127.0.0.1:9090/notes) · [Method and measurements](NEUTRAL-CAST.md). Keep local Reviews folder `kade-neutral-14` and log `rook-layers-756886fdc71f5dd4.jsonl` unchanged. The optional comparison uses the actual exported model. Regenerate it for each fresh export with `node scripts/play/check-kade-ears.mjs "$site"` before serving. Use a fresh path and port for 15. Earlier pins describe earlier renders only.
