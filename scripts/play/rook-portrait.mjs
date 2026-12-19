@@ -64,6 +64,20 @@ export function swatches(map){
   for(let c=0;c<3;c++)out[c]=mix(mix(pixels[i+c],pixels[i+4+c],dx),mix(pixels[k+c],pixels[k+4+c],dx),dy);
  };
 }
+// Project a point in neutral head millimetres through each fixed studio
+// camera. The head pivot is 5 mm left and 16 mm ahead of the rig axis.
+export function portraitSwatches(face,cameras){
+ const sample=swatches(face);
+ return cameras.map(([yaw,cx,cy,field],i)=>{
+  const r=yaw*Math.PI/180,s=Math.sin(r),c=Math.cos(r),k=512/(1000*field);
+  return (x,y,z,rgb)=>{
+   x-=5;z+=16;
+   const d=1-(x*s+z*c)/8000;
+   const u=256+(cx-256-k*(x*c-z*s))/d,v=256+k*(cy*1000-y)/d;
+   sample(i%3*512,i>=3?512:0,u,v,rgb);
+  }
+ });
+}
 function sampler(map){
  const swatch=swatches(map);
  const sideColor=[],frontColor=[],oblique=[];

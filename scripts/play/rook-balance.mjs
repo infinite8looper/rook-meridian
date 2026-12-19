@@ -39,6 +39,16 @@ export function settleFace(head,donor){
  });
 }
 
+// Carry the reflection past the helix into the attachment to the skull.
+// Taper within the scalp, away from both the lower lobe and the nape.
+export function settleEars(head,donor){
+ pairFace(head,donor,(x,y,z,p,i,j)=>{
+  const strength=ramp(48,66,x)*ramp(-75,-45,z)*ramp(1518,1540,y)*ramp(1640,1610,y)*ramp(44,20,z);
+  const target=[(p[i]-p[j])*.5,(p[i+1]+p[j+1])*.5,(p[i+2]+p[j+2])*.5];
+  return {target,strength};
+ });
+}
+
 function pairFace(head,donor,placement){
  const m=head.obj.m,p=m.p.slice(),ids=m.headFaces;
  const slots=new Map(),opposite=new Map(),base=donor.length/8;
@@ -222,7 +232,7 @@ export function soles(draws){
 // Measure both meshes on exactly the same donor pairs. A painted seam
 // contributes one sample regardless of its number of incident faces.
 // Values are local mm relative to the neutral head pivot.
-export function facialResiduals(before,after,donor){
+export function facialResiduals(before,after,donor,includeEars=false){
  const samples=new Map(),p=before.p,q=after.p;
  const bounds={
   brow:(x,y,z)=>y>1592&&y<=1640&&x<59&&z>38,
@@ -233,6 +243,7 @@ export function facialResiduals(before,after,donor){
   temples:(x,y,z)=>y>=1560&&y<=1640&&x>=57&&z>=-15&&z<17,
   cheeks:(x,y,z)=>x>=49&&z>=17&&y>=1500&&y<=1640
  };
+ if(includeEars)bounds.ears=(x,y,z)=>y>=1540&&y<=1610&&z>=-45&&z<17&&x>70;
  if(after.headFaces!==before.headFaces||p.length!==q.length)throw Error('Expected matching face topology');
  const report=Object.fromEntries(Object.keys(bounds).map(key=>[key,{pairs:0,before:0,after:0}]));
  for(let i=0;i<before.headFaces.length;i++){

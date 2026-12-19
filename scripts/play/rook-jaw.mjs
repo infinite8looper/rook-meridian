@@ -1,6 +1,6 @@
 // Neutral Rook only. One symmetric displacement field and one fixed atlas.
 // Keep the mouth interior, hair, eye materials and the rig independent.
-import {paintSkin,swatches} from './rook-portrait.mjs';
+import {paintSkin,portraitSwatches} from './rook-portrait.mjs';
 import {transformSurface} from './studio-volume.mjs';
 const mix=(a,b,t)=>a+(b-a)*t;
 function fade(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -54,16 +54,7 @@ export function checkJaw(before,after,end){
 // Front for the mouth, obliques through the corners, profiles down the jaw.
 // The runtime camera never selects a texture.
 function pigment(face,cameras){
- const sample=swatches(face);
- const views=cameras.map(([yaw,cx,cy,field],i)=>{
-  const r=yaw*Math.PI/180,s=Math.sin(r),c=Math.cos(r),k=512/(1000*field);
-  return (x,y,z,rgb)=>{
-   x-=5;z+=16;
-   const d=1-(x*s+z*c)/8000;
-   const u=256+(cx-256-k*(x*c-z*s))/d,v=256+k*(cy*1000-y)/d;
-   sample(i%3*512,i>=3?512:0,u,v,rgb);
-  }
- });
+ const views=portraitSwatches(face,cameras);
  const f=[],mid=[],side=[];
  return (x,y,z,data,i)=>{
   const u=Math.abs(x),theta=Math.atan2(u,z)*180/Math.PI;
