@@ -62,7 +62,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
  // Carry the cheek pigment across the ear root. The folded rim above
  // the concha receives its own highlights, the attachment does not.
  function earWeight(x,y,z){
-  const t=clamp((abs(x-1.687)-47)/16)*clamp((23-z)/10);
+  const t=clamp((abs(x-1.687)-49)/12)*clamp((23-z)/10);
   return t*t*(3-2*t);
  }
  function pigment(x,y,z,style){
@@ -155,22 +155,23 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   const crown=blend(swatch('face-3',158,64,339,147,arc*.82+.31*y,1.48*y+.26*arc+flow),
    swatch('face-4',210,83,323,209,arc*1.3-.16*y,1.42*y+.23*x),.41);
   const smooth=q=>{const t=clamp(q);return t*t*(3-2*t)};
-  const vertical=40+(1738-y)*1.25;
-  const along=109*azimuth*min(1,Math.hypot(x,z-16)/75);
-  const profile=read(x>0?'face-3':'face-5',clamp(x>0?248+along:281-along,115,416),clamp(vertical,28,297),crown);
-  const sides=blend(crown,profile,smooth((abs(x)-9)/38));
-  if(z<16){
-   const a=Math.atan2(x,16-z);
-   const back=read('face-4',clamp(267+106*a,146,391),clamp(vertical+5,24,299),sides);
-   return blend(sides,back,smooth((16-z)/60)*smooth((1.44-abs(a))/.5));
+  // Use fixed rest-space coordinates for all views, including turns
+  // between the paintings. A missing swatch fades to hair only.
+  function sample(key,base){
+   const v=views[key];
+   if(!v.scale)return base;
+   const k=8000/(8000-x*v.sin-z*v.cos);
+   const a=v.center-256+v.scale*(z*v.sin-x*v.cos),b=(v.level-y)*v.scale;
+   const px=256+(v.rollCos*a-v.rollSin*b)*k;
+   const py=256+(v.rollSin*a+v.rollCos*b)*k;
+   return read(key,clamp(px,1,510),clamp(py,1,510),base,1.7);
   }
-  const u=clamp(258-1.31*x,120,384);
-  // Guide the sampling towards the part as the fringe turns inward.
-  // Keep the colour perpendicular to each lock across the hairline.
-  const floorLine=98+.0047*max(0,293-u)**2+.011*max(0,u-310)**2;
-  const v=clamp(vertical-.7*max(0,vertical-floorLine),24,196);
-  const front=read('face-1',u,v,sides);
-  return blend(sides,front,smooth((z-16)/52));
+  const side=sample(x>0?'face-3':'face-5',crown);
+  const d=z-13;
+  const fall=smooth((1580-y)/26)*smooth(-z/14);
+  const low=blend([38,25,19],side,.57);
+  const cap=sample(d>0?'face-1':'face-4',side);
+  return blend(blend(side,cap,smooth((abs(d)-abs(x)*.72)/38)),low,fall);
  }
  const metal={ink:[38,43,63],rivet:[135,130,122],stud:[151,141,131],'stud inset':[94,90,85],scored:[99,78,65],lining:[22,21,26],
   rubber:[33,29,32],brass:[113,93,78],lace:[85,66,55],piping:[98,83,75]};
@@ -258,12 +259,12 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
     const outer=clamp((y-1574)/12)*clamp((3-z)/6);
     const groove=clamp((62-abs(x-1.69))/7);
     const lobe=bell((y-1570)/10)*bell((z-5)/10);
-    const canal=bell((y-1591)/6)*bell((z-7)/3.4);
+    const canal=bell((dy-1)/5.8)*bell((z-(x>0?7:9))/3.8);
     const tip=clamp((1577-y)/11)*clamp((70-abs(x-1.69))/8);
     const edgeShade=bell((z+13+.47*dy)/6)*clamp((67-abs(x-1.69))/7);
     const inner=clamp((z-11)/6)*clamp((y-1577)/6);
     value+=(.82+.17*light+grain*.041+high*(.08*back-.036*groove)+relief+roll*outer+.11*lobe
-     -.19*canal-.33*tip+foldLight-.36*shade-.25*edgeShade-.31*inner-value)*earWeight(x,y,z);
+     -.39*canal-.27*tip+foldLight-.36*shade-.25*edgeShade-.31*inner-value)*earWeight(x,y,z);
    }else if(y>1530&&y<1635&&abs(x-1.69)>32&&z<40){
     // Local contact shadows where the ear overhangs the jaw and
     // where the sideburns touch the temple. Fixed in head space.
@@ -287,6 +288,12 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    if(style==='wisp')tint=blend(tint,[168,114,75],.115);
    if(style==='silk')tint=blend(tint,[151,102,67],.06);
    if(style==='glint')tint=blend(tint,[175,119,72],.22+.10*light);
+   if(m.name.startsWith('Hair guide ')){
+    const side=clamp((x+42)/91);
+    const ground=blend([42,29,23],[73,47,33],side);
+    tint=blend(tint,style==='nape'?[32,22,18]:style==='umber'?[58,37,24]:ground,.62);
+    value=.71+.38*light+grain*.052;
+   }
    if(style==='shade')value*=.92;
    if(style==='temple'||m.name.startsWith('Temple strand')){
     tint=blend(tint,[123,80,54],.18+.45*clamp((1617-y)/33));

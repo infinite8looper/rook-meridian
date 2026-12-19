@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 17 temples and neckline
+
+**Kade 17 is the current neutral review.** [Whole cut](http://127.0.0.1:9093/check.html#hair) · [Ear pairs and turns](http://127.0.0.1:9093/check.html#ears) · [Pins](http://127.0.0.1:9093/notes) · [Method and results](NEUTRAL-CAST.md). Preserve Reviews directory `kade-neutral-17` and log `rook-layers-bbd75758a145aa92.jsonl`. Use a fresh path and port for each revision. Pins apply only to the render reviewed.
+
+17 restores skin behind the ear root, rounds the lobe return, fits separate temple and nape guides in registered 3D space and maps hair from the calibrated colour islands. The silver settings and cameras are unchanged. Compare without hair before fitting new strands. The comparison page adds six wider pairs and supersampled crops. Rechecked both versions against the original profile paintings. Mean neckline error on ten shared points fell from 11.6 to 1.8 px. The lowest two points still miss. Portrait colour error fell from 26.16 to 24.07, ear edge error rose from 4.06 to 4.20 px. Portrait IoU is 93.22–96.25%, short of 99%.
+
+Build, Ruff, 203 focused tests, 14-view audit, coverage, hand, lip and stud checks passed. Verified the HTTP pages, 46 comparison images, six new links, slider and right three-quarter ear pin replay in the viewer VM. Inspected the pairs and twelve rotations. Native browser interaction remains unverified. No sign-off yet.
+
+Continue on Kade alone. Priority is the right three-quarter upper ear, still 13.5 px too far outward. Check its location relative to cheek and eyes before altering the ear again. Improve the angular forehead hair, stiff sideburns and rear edge. Keep the jaw, harness, hands and trousers in scope. Olin Marr follows neutral approval. No animation or game replacement yet.
+
 ## December 19 · Kade 16 ear placement
 
 **Kade 16 is the current neutral review.** [Six ear pairs and twelve rotations](http://127.0.0.1:9092/check.html#ears) · [Right three-quarter](http://127.0.0.1:9092/?view=face-2&focus=ear&outfit=all&skin) · [Pins](http://127.0.0.1:9092/notes) · [Measurements and export instructions](NEUTRAL-CAST.md). Preserve Reviews folder `kade-neutral-16` and log `rook-layers-b138b9b6f6c42246.jsonl`. Each new study gets a fresh directory and port. Never transfer pins across versions.

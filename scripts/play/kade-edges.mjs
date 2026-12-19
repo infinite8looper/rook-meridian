@@ -28,6 +28,33 @@ export const exposedSkin={
 // Rasterize independently of Kade's geometry or the painting background.
 // The top and bottom edges are meaningful across the brow and neckline.
 export const browColumns={'face-1':[188,356],'face-2':[221,371],'face-6':[158,314]};
+// The neckline is asymmetric. On each 512 px profile, start at the
+// cheek and walk back to the first 5x5 patch with a majority of hair.
+// Reference samples use luma < 70 in the paintings. On the model use
+// the first visible surface so a dark collar or shadow cannot pass.
+export function napeFit(name,meshes,ids,depth,width,height){
+ const right=name==='face-3';
+ if(!right&&name!=='face-5')return;
+ if(width!==512||height!==512)throw Error('Expected an original portrait crop');
+ const targets=right?[231,234,228,227,220,208,203]:[310,310,321,329,344,346,354];
+ const rows=targets.map((source,i)=>{
+  const y=274+i*8;
+  for(let d=0;d<104;d++){
+   const x=right?245-d:283+d;
+   let hair=0;
+   for(let v=y-2;v<=y+2;v++)for(let u=x-2;u<=x+2;u++){
+    const j=v*width+u;
+    if(depth[j]&&meshes[ids[j]].layer==='hair')hair++;
+   }
+   if(hair>=13)return {y,source,render:x,deltaPx:x-source};
+  }
+  return {y,source,render:null,deltaPx:null};
+ });
+ const missing=rows.filter(r=>r.render===null).length;
+ const meanAbsolutePixels=missing?null:rows.reduce((a,r)=>a+Math.abs(r.deltaPx),0)/rows.length;
+ return {rows,missing,meanAbsolutePixels};
+}
+
 // The studs are smaller than the portrait landmarks. Compare the visible
 // pixels of each setting to its painted centre, even at oblique angles
 // where the cheek or hanging hair may hide some of the metal.

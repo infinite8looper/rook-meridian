@@ -1,4 +1,5 @@
-import {skinFit,shoulderFit,shoulderMask,fittingMask,mouthFit,earFit} from '../scripts/play/kade-edges.mjs';
+import {skinFit,shoulderFit,shoulderMask,fittingMask,mouthFit,earFit,napeFit} from '../scripts/play/kade-edges.mjs';
+import {finishTemples,mastoid} from '../scripts/play/kade-temples.mjs';
 import {kadeLandmarks} from '../scripts/play/kade-portrait.mjs';
 import {kadeAtlas} from '../scripts/play/kade-atlas.mjs';
 import {fittedPoint,settleHair} from '../scripts/play/kade-registration.mjs';
@@ -112,6 +113,46 @@ test('the ear check measures visible hardware and reports a hidden stud',()=>{
  ids.fill(3,row+372,row+384);
  depth.fill(1,row+372,row+391);
  assert.deepEqual(earFit('face-1',parts,ids,depth,512,512).Left.edge[0],{x:384,y:223,deltaPx:-.5});
+});
+
+test('the profile hair check ignores clothing and thin flyaways and reports uncovered rows',()=>{
+ const ids=new Uint16Array(512*512),depth=new Float32Array(ids.length).fill(1);
+ const parts=[{layer:'jacket'},{layer:'hair'}];
+ const fit=k=>napeFit('face-'+k,parts,ids,depth,512,512);
+ assert.equal(fit(1),undefined);
+ assert.equal(fit(3).missing,7);
+ ids.fill(1,274*512+100,274*512+220);
+ assert.equal(fit(3).rows[0].render,null);
+ for(let y=272;y<=276;y++){
+  ids.fill(1,y*512+190,y*512+232);
+  ids.fill(1,y*512+310,y*512+351);
+ }
+ assert.equal(fit(3).rows[0].deltaPx,0);
+ assert.equal(fit(5).rows[0].deltaPx,0);
+ assert.equal(fit(5).missing,6);
+ assert.equal(fit(5).meanAbsolutePixels,null);
+});
+
+test('the ear root is supported by skin even with the separate cut removed',()=>{
+ const cheek=[58,1565,14],nose=[1.687,1569,105];
+ assert.ok(mastoid(cheek)[0]>cheek[0]+3);
+ assert.deepEqual(mastoid(nose),nose);
+ const body={name:'Kade head and hands',layer:'base',vertices:[cheek,nose]};
+ const parts=earParts('Right',1);
+ const metal=JSON.stringify(parts.slice(1));
+ const model=finishTemples([body,...parts]);
+ assert.deepEqual(model.filter(m=>m.layer!=='hair'),[body,...parts]);
+ assert.deepEqual(body.vertices,[mastoid(cheek),nose]);
+ assert.equal(JSON.stringify(parts.slice(1)),metal);
+ const locks=model.filter(m=>m.layer==='hair');
+ assert.ok(locks.some(m=>m.finish==='nape'));
+ for(const {vertices,triangles,kind} of locks){
+  assert.equal(kind,'hair');
+  for(const p of vertices)if(!p.every(Number.isFinite))assert.fail('Invalid hair point');
+  for(const t of triangles)if(t.some(i=>i<0||i>=vertices.length))assert.fail('Invalid hair triangle');
+  const width=i=>Math.hypot(...vertices.at(i).map((x,k)=>x-vertices.at(i+2)[k]));
+  assert.ok(width(-3)<.1*width(0));
+ }
 });
 
 test('the left crop clears the helix without moving the opposite fringe or nape',()=>{

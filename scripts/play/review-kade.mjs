@@ -6,7 +6,7 @@ import {prepareCast} from './cast-measure.mjs';
 import {exportStudy} from './review-cast.mjs';
 import {buildKade} from './kade-pattern.mjs';
 import {registerKade} from './kade-registration.mjs';
-import {skinFit,shoulderFit,mouthFit,earFit} from './kade-edges.mjs';
+import {skinFit,shoulderFit,mouthFit,earFit,napeFit} from './kade-edges.mjs';
 import {kadeLandmarks} from './kade-portrait.mjs';
 import {jawHeight} from './kade-jaw.mjs';
 import {jawFit,profileSeal} from './kade-jaw-audit.mjs';
@@ -32,20 +32,22 @@ if(command==='build'){
   view.ear=[1.687+(view.sin<0?-66:66),1592,-3];
   view.jaw=[1.687,1542,67];
  }
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 16',[kadeAtlas,kadeLandmarks,jawHeight]);
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 17',[kadeAtlas,kadeLandmarks,jawHeight]);
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an
  // exposed shoulder. Sample the actual first visible triangle per pixel.
  const exposure={},frames={},edges={},gear={},lips={},views={};
  let checkMouth,clearance;
- const standing={},inseams={},ears={};
+ const standing={},inseams={},ears={},neckline={};
  const jaw={},profiles={};
  const report=audit(site,kadeFinish,(view,show,colors,model,...buffers)=>{
   if(view.name.startsWith('face-')){
    const [,ids,xyz,depth,w,h]=buffers;
    const ear=earFit(view.name,model,ids,depth,w,h);
    if(ear)ears[view.name]=ear;
+   const nape=napeFit(view.name,model,ids,depth,w,h);
+   if(nape)neckline[view.name]=nape;
    const profile=profileSeal(view,show,colors,model,shadeConstruction);
    if(profile)profiles[view.name]=profile;
    const fit=skinFit(view.name,model,ids,depth,w,h);
@@ -113,6 +115,7 @@ if(command==='build'){
  report.exposure=exposure;
  report.handClearance=clearance;
  report.ears=ears;
+ report.neckline=neckline;
  report.jaw=jaw;
  report.profileSeal=profiles;
  report.inseams=inseams;

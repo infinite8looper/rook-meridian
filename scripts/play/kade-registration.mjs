@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {intervals} from './cast-wardrobe.mjs';
 import {kadeContours} from './kade-contours.mjs';
 import {liftTemple} from './kade-ear.mjs';
+import {finishTemples} from './kade-temples.mjs';
 import {lowerFace} from './kade-jaw.mjs';
 
 const field=JSON.parse(readFileSync(new URL('./kade-fit.json',import.meta.url),'utf8'));
@@ -55,5 +56,5 @@ export function registerKade(data,model){
   });
   if(m.digits)for(const [key,chain] of Object.entries(m.digits))m.digits[key]=chain.map(p=>fittedPoint(p));
  }
- return model;
+ return finishTemples(model);
 }

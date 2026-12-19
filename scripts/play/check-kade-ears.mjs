@@ -28,9 +28,22 @@ function image(pixels,size,alt){
  return '<img alt="'+alt+'" src="data:image/png;base64,'+data.toString('base64')+'">';
 }
 function render(s,c,xy,alt){
- const pixels=shadeConstruction(head,p=>[...xy(p),p[0]*s+p[2]*c],palette,320,320,s,c,
+ // The tips of the swept locks are thinner than one preview pixel.
+ // Resolve their coverage against the skin and transparent background.
+ const samples=3,side=320*samples;
+ const pixels=shadeConstruction(head,p=>[...xy(p).map(v=>v*samples),p[0]*s+p[2]*c],palette,side,side,s,c,
   (...args)=>kadeFinish(...args,sheets,views,true));
- return image(pixels,320,alt);
+ const out=new Uint8ClampedArray(320*320*4);
+ for(let y=0;y<320;y++)for(let x=0;x<320;x++){
+  const i=4*(y*320+x);
+  let a=0,r=0,g=0,b=0;
+  for(let t=0;t<samples;t++)for(let u=0;u<samples;u++){
+   const q=4*((y*samples+t)*side+x*samples+u),w=pixels[q+3];
+   a+=w;r+=pixels[q]*w;g+=pixels[q+1]*w;b+=pixels[q+2]*w;
+  }
+  if(a){out[i]=r/a;out[i+1]=g/a;out[i+2]=b/a;out[i+3]=a/(samples*samples)}
+ }
+ return image(out,320,alt);
 }
 function pair([id,x,y],label,size=128,focus=id===1?'full':'ear'){
  const v=views['face-'+id],paper=Buffer.alloc(size*size*4);
@@ -52,6 +65,12 @@ function jaw(){
  const names=['Front','Right three-quarter','Left three-quarter','Right profile','Left profile'];
  return '<h2 id="jaw">Jaw and mouth</h2><section>'+
   crops.map((c,i)=>pair(c,names[i],224,'jaw')).join('')+'</section>';
+}
+function hair(){
+ const crops=[[1,74,0],[2,64,0],[6,82,0],[3,68,0],[4,84,0],[5,102,0]];
+ const names=['Front','Right three-quarter','Left three-quarter','Right profile','Back','Left profile'];
+ return '<h2 id="hair">Hairline and neckline</h2><section>'+
+  crops.map((c,i)=>pair(c,names[i],360,'full')).join('')+'</section>';
 }
 function side(s){
  const right=s>0,title=right?'Right':'Left';
@@ -83,8 +102,8 @@ section{align-items:start}section a{min-width:0}h2{scroll-margin-top:8rem}
 <p>The painting is on the left and the 3D model is on the right. Open a pair to leave a pin. The small ear rotations show only the model.</p>
 <aside><label><input type="checkbox" id="align"> Overlay pairs</label>
 <label>Painting <input type="range" id="mix" aria-label="Model opacity" value="50" min="0" max="100"> Model</label>
-<a href="#jaw">Jaw</a><a href="#ears">Ears</a></aside>
-${jaw()}<article id="ears">${side(1)}${side(-1)}</article></main>
+<a href="#jaw">Jaw</a><a href="#ears">Ears</a><a href="#hair">Hair</a></aside>
+${jaw()}<article id="ears">${side(1)}${side(-1)}</article>${hair()}</main>
 <script>
 const align=document.getElementById('align'),mix=document.getElementById('mix');
 function refresh(){
