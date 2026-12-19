@@ -1,5 +1,7 @@
 # Neutral cast studies
 
+[Step-by-step guide for the next character](CAST-FITTING-GUIDE.md)
+
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.

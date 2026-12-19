@@ -1,5 +1,7 @@
 # Matching the game to the art
 
+[Step-by-step guide for the next character](CAST-FITTING-GUIDE.md)
+
 Start with [Rook’s approved sheets](art-reference/hearth/rook-01/reference.json). [Full length](art-reference/hearth/rook-01/body.png) · [Face](art-reference/hearth/rook-01/face.png) · [Rear angles](art-reference/hearth/rook-01/rear.png). These 14 views are intended for fitting. Jeremy approved the reference art on December 18. Jeremy accepted Rook’s neutral model in Review 17 for use, with follow-up work on hand shape and visibility and on forearm and hand texture. Use visual review for every human, including background roles. The old 99.5% threshold in earlier reports is retired. The [existing model review](SCENE-DETAIL.md#hearth--review-947--neutral-fittings) has its own feedback.
 
 The same process applies to everyone in a scene and everything they use. First establish the process with Rook, then Kade and Marr. Keep the reference review, neutral model review and motion review separate. A good result in one stage does not approve the next.

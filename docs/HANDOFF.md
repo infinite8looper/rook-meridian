@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 19 · Kade and one parallel cast pilot
+
+Jeremy says Kade is close and wants a parallel trial of the [Rook and Kade fitting guide](CAST-FITTING-GUIDE.md). Continue polishing Kade. In parallel, the lead for Olin Marr coordinates two specialists on that one character. This supersedes the older instruction to hold off on Marr. Use the common measurement and review tools, with independent anatomy, hair, garment patterns, equipment and textures for each person. Assess the pilot against the reference sheets and refine the guide before assigning more actors. The full goal includes every person in an animation. No neutral sign-off for Kade or Marr yet. Keep poses and gameplay replacement separate.
+
 ## December 19 · Kade 18 portrait fit
 
 **Kade 18 is the current neutral review.** [Ear comparisons and turns](http://127.0.0.1:9094/check.html#ears) · [Portraits](http://127.0.0.1:9094/check.html#hair) · [Right oblique pins](http://127.0.0.1:9094/?view=face-2&focus=ear&outfit=all&skin) · [Notes](http://127.0.0.1:9094/notes). Restart and fitting instructions are in [NEUTRAL-CAST](NEUTRAL-CAST.md). Local log `rook-layers-52da34d7cef7a9b3.jsonl`. Check 9094 for new pins, retaining older notes with their original exports.
