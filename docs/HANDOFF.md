@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Rook profile and skin detail
+
+**Latest neutral Rook** · [Compare](http://127.0.0.1:8971/inspect.html#face-1) · [Mirror](http://127.0.0.1:8971/inspect.html?mode=mirror#face-1) · [Pin feedback](http://127.0.0.1:8971/#rook/face-1/sheet) · [Right profile](http://127.0.0.1:8971/#rook/face-3/sheet) · [Left profile](http://127.0.0.1:8971/#rook/face-5/sheet). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-d0cc45f3bd" 8971`. Read /notes for study 079799e86b3b8c18 and 8970, both empty when last checked. Preserve all earlier notes on the exact renders.
+
+**Development b3e8b771** · See the last section of REFERENCE-FITTING.md for --profile-fit and --regions commands. Adjusted the nose bridge, base and chin fold. Used 5 depth-tested observations to refine a single fixed skin texture. Regional error fell for all 15 face, eye and jaw boxes. Combined profile contour differences 610 → 539. Four outlines improved, none declined. Overlap 96.0121%, exact RGBA 16,553 of 4,717,920. Still 0/14 at 99.5%. Build and 120 focused tests passed. Fresh source capture matched all 14 served PNGs, coverage and report byte for byte. Script checks for mirror axis, hashes, silhouettes and outlines passed. Browser preview unavailable during prior check. No visual sign-off.
+
+**Next** · Neutral shape first. Inspect the crown, temple seams, nape and angular hair tips across all views. In the upper 140 rows, the rear portrait is missing 2,456 pixels while the front already has 819 extra. Check the actual art and disconnected foreground runs before fitting. Preserve the symmetry guards, fixed cameras, and 15 regional comparisons. See the entry below for lower-body and boot follow-up. Keep new work on development and wait for Jeremy’s neutral model verdict before poses, other characters or live game integration.
+
 ## December 18 · Rook facial symmetry and mirror review
 
 **Latest neutral Rook** · [Mirror slider](http://127.0.0.1:8970/inspect.html?mode=mirror#face-1) · [Pin on original](http://127.0.0.1:8970/#rook/face-1/sheet) · [Split with art](http://127.0.0.1:8970/inspect.html#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-9dfe848a22" 8970`. Read /notes for study 88fb71ebb533cc33 and the 8969 ear study. Both showed zero saved pins when checked. The user mentions pins and requests more symmetric facial structure. Four earlier cheek, arm and shoe notes were on 8961. Never migrate notes to different pixels. If additional notes remain missing, identify the review URL or exported file.
