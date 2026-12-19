@@ -42,21 +42,26 @@ export function buildCast(data){
 }
 
 export function exportCast(folder,donor,out){
- const data=prepareCast(folder,donor),{views,detections,joints,meta}=data;
- const model=buildCast(data);
+ const data=prepareCast(folder,donor);
+ return exportStudy(folder,out,data,buildCast(data),castFinish,'Neutral cast study '+data.meta.revision);
+}
+
+// Share the review controls and unit conversion. Each fitted study supplies
+// its own geometry and self-contained shader, which are frozen in the page.
+export function exportStudy(folder,out,{views,detections,joints,meta},model,finish,title){
  const payload=JSON.stringify({model,views,detections,joints}).replaceAll('<','\\u003c');
  const page=readFileSync(new URL('rook-layers-page.html',import.meta.url),'utf8')
   .replace('Rook · Neutral fit',meta.title+' · Neutral fit')
   .replace('Rook &nbsp;·',meta.title+' &nbsp;·')
-  .replace('Character study 17','Neutral cast study '+meta.revision)
+  .replace('Character study 17',title)
   .replace(/<a href="http:\/\/127.0.0.1:8994\/".*<\/footer>/,'</footer>')
   .replace("band:'Wristband'","band:'Equipment'").replace("shirt:'Shirt'","shirt:'Collar'")
   .replace('let hair,tone,','const sheets={};let ')
-  .replace("clothFinish(...args,hair,enabled('skin')&&tone)","castFinish(...args,sheets,views,enabled('skin'))")
+  .replace("clothFinish(...args,hair,enabled('skin')&&tone)",finish.name+"(...args,sheets,views,enabled('skin'))")
   .replace("if(k==='face'){","if(k!=='rear'){")
   .replace('const face={w:sheet.width','sheets[k]={w:sheet.width')
   .replace(/    tone=complexion.*\n    hair=makeFibres.*\n/,'')
-  .replace('/*SHADER*/',()=>[shadeConstruction,castFinish,standingResiduals].join('\n'))
+  .replace('/*SHADER*/',()=>[shadeConstruction,finish,standingResiduals].join('\n'))
   .replace('/*DATA*/',()=>payload);
  mkdirSync(out);
  for(const key of Object.keys(meta.sheets))copyFileSync(join(folder,key+'.png'),join(out,key+'.png'));

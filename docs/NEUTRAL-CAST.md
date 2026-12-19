@@ -4,6 +4,36 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
+## Current individual fitting · Nami Kade 04
+
+[Face](http://127.0.0.1:9081/?view=face-1&outfit=all&skin) · [Harness](http://127.0.0.1:9081/?view=body-2&focus=torso&outfit=all&skin) · [Back](http://127.0.0.1:9081/?view=body-4&outfit=all&skin) · [Hand](http://127.0.0.1:9081/?view=body-3&focus=right&outfit=all&skin&marks)
+
+Work on one person at a time. Use the gallery below as a record of the initial studies. Treat every distinct character as an individual commission. Share measurement methods, anatomical topology, geometry utilities, the review controls and tests. Never dress a new character in another character's mesh, materials or equipment. Use the character's own source sheets for every fitting. Finish the neutral model before posing. Keep each revision and its review notes separate.
+
+1. Measure the body with the individual joint and face observations. Kade uses the CC0 anatomical starting topology used in Rook's process. Fit her own shoulder slope, chest depth, hand positions and feet before cutting garments. Keep observed joints and adjusted rest positions. Check the head without hair. The opaque base layer covers the torso under the clothes.
+2. Measure the outer surface separately at successive heights in front and profile. In `kade-pattern.mjs` each row records height, half width, back, front and optional lateral offset. Drape each garment section over the fitted body and sample that finished surface to locate sewn pieces. In `kade-equipment.mjs` the split collar, zipper teeth, pocket flaps and lacing belong to their garments. The removable equipment includes the harness, short back bridge, buckles, guards, plates, belt and ear studs.
+3. Sculpt the crown, part, fringe, nape and fine strands in `kade-portrait.mjs`. Label individual materials and select interior swatches from Kade's own portraits and standing views in `kade-material.mjs`. Keep skin, hair, cloth, leather, ceramic and hardware separate. Anchor the samples in model space. Rotate through both profiles and remove equipment, hair and the jacket in turn to catch color transfer, contact problems and missing surfaces. Check fingertips at hand zoom.
+4. Inspect all 14 views alongside the paintings, including the two extra rear angles. The audit also tests eight standing angles twice for visible body pixels outside the head, neck and hand regions. A pass only covers those sampled views. It cannot prove a surface is watertight or that a garment will clear a moving arm.
+
+For the existing review run the last command only. To reproduce it, use the donor and environment instructions below and choose unused paths for the export and report. Never overwrite a folder under review.
+
+```sh
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-04"
+node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
+node scripts/play/review-kade.mjs audit "$site" "$site-report.json"
+node scripts/play/serve-layers.mjs "$site" 9081
+```
+
+The local review ID begins with `0fee33732e3699d7`. Pins at port 9061 belong to the first gallery model. New Kade 04 pins live at [9081/notes](http://127.0.0.1:9081/notes). The study uses a separately measured front center at the jacket closure. Its neutral head stays forward even where the rear painting turns the head. Check the temples, ear edges, collar height, jaw shadow, glove-free fingers and heels. The original gallery projected clothing details across surfaces. The dedicated materials remove that dependency but need further color matching.
+
+| Kade views | Mean silhouette IoU, 02 → 04 | Mean absolute RGB error, 02 → 04 |
+| --- | ---: | ---: |
+| Six standing | 81.8% → 87.3% | 17.22 → 21.01 |
+| Six portrait | 83.4% → 82.7% | 24.67 → 28.76 |
+| Two extra rear | 71.3% → 74.7% | 19.60 → 19.20 |
+
+These are per-view averages. Higher overlap and lower error are better. Treat them as diagnostics. Jeremy's visual review determines whether to use a model.
+
 ## How to review
 
 Choose **Face** or **Body**. The left panel is the reference and the right is the 3D construction. Switch angles with the dropdown. Drag the construction or use arrow keys to turn it. **Match camera** returns to the reference angle. **Body only** removes the wardrobe. Switch **Skin** off for a blue form study. **Dress all** restores the garment panels. **Place pin** works on either panel. Save the note and select it to replay the angle, zoom and layers.

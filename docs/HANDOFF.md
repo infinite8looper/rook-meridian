@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Kade personal fitting
+
+**Current work** · [Kade 04 portrait](http://127.0.0.1:9081/?view=face-1&outfit=all&skin) · [Torso](http://127.0.0.1:9081/?view=body-2&focus=torso&outfit=all&skin) · [Pins](http://127.0.0.1:9081/notes) · [Procedure, restart commands and comparison](NEUTRAL-CAST.md). Jeremy wants one character at a time with Rook's level of care. Keep the tooling and anatomical fitting method. Make each person's model, clothing, equipment and textures individually from their own reference sheets. Keep skin separate. Finish Kade before moving to another actor. The earlier 19 studies are initial drafts. Never use a shared costume pass as the finished cast.
+
+Kade 04 has a separately fitted body, hair, clothing and removable gear. Only the local review changed. Preserve the existing export and pins, including older builds. Read 9081 notes for this revision only. On restart serve `$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-04` with `node scripts/play/serve-layers.mjs "$site" 9081`. For the next revision create a fresh site and review ID. Check hair volume, temple and ear transitions, jaw and neck shading, high collar, webbing at the shoulder, finger shapes, boots and material color against Kade's artwork. Hold poses and gameplay integration until neutral review. After Kade, the arrivals bartender Marr needs the same individual work.
+
+Build verified and 184 focused tests passed. Export audited at 14 angles, zero visible body pixels outside the expected regions at eight standing angles both dressed and unequipped. Portrait and right-hand pin replay passed in a VM. Verified HTTP page and notes endpoint. Native browser host unavailable. Full-body silhouette overlap rose, portrait overlap slipped slightly and mean portrait and standing RGB differences increased. See the comparison table. Visual sign-off remains open.
+
 ## December 19 · Neutral cast gallery and comparison
 
 **Current review** · [19 new neutral studies](http://127.0.0.1:9060/) · [Kade](http://127.0.0.1:9061/?view=face-1&outfit=all&skin) · [Marr](http://127.0.0.1:9062/?view=body-1&outfit=all&skin) · [Senet](http://127.0.0.1:9073/?view=face-1&outfit=all&skin) · [Accepted Rook 17](http://127.0.0.1:8995/?view=body-1&outfit=all&skin). Development branch `expansion/beams-and-discoveries`. See [NEUTRAL-CAST.md](NEUTRAL-CAST.md) for the inventory, measured 3D method, donor links, exact build and restart instructions. For an existing gallery run `node scripts/play/cast-gallery.mjs serve "$HOME/Library/Application Support/Rook Meridian/Reviews/neutral-cast-02" 9060`. The local source donor directory is `/private/tmp/rook-tailor909`. The gallery itself requires no donor files.
