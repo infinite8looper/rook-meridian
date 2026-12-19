@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {prepareCast} from '../scripts/play/cast-measure.mjs';
 import {marrAnatomy} from '../scripts/play/marr-anatomy.mjs';
 import {marrHair} from '../scripts/play/marr-anatomy-hair.mjs';
+import {groomMarr} from '../scripts/play/marr-groom.mjs';
 import {shadeConstruction} from '../scripts/play/tailor-render.mjs';
 import {project} from '../scripts/play/reference-tailor.mjs';
 
@@ -93,5 +94,43 @@ test('Marr donor topology, rest joints, eye openings and a 24-view head turn',
     assert.ok(visible.every(n=>n>500));
    }:undefined);
    assert.ok(connected(pixels,640),'detached tip at '+angle+' degrees');
+  }
+ });
+
+test('Marr 04 keeps the earlier study intact, seats both eyes and separates the groom',
+ {skip:!process.env.ROOK_DONOR&&'Requires the local CC0 donor and fitting Python'},
+ ()=>{
+  const art=fileURLToPath(new URL('../docs/art-reference/hearth/marr-01',import.meta.url));
+  const old=marrAnatomy(prepareCast(art,process.env.ROOK_DONOR));
+  const saved=structuredClone(old);
+  const model=groomMarr(old);
+  assert.deepEqual(old,saved);
+  validate(model);
+  assert.equal(model[0].triangles,old[0].triangles);
+  for(const [i,v] of old[0].vertices.entries())if(v[1]<1514)assert.deepEqual(model[0].vertices[i],v);
+  const groom=model.filter(m=>m.groom);
+  assert.ok(groom.length>0&&groom.every(m=>m.layer==='hair'&&m.triangles.length));
+  assert.deepEqual(new Set(groom.map(m=>m.kind)),new Set(['hair','brow','moustache']));
+  assert.equal(groom.filter(m=>m.groom==='roots').length,4);
+  const colors=Object.fromEntries(model.map(m=>[m.kind,'#bbbbbb']));
+  for(const yaw of [-90,-60,-32,0,32,60,90,180]){
+   const sin=Math.sin(yaw*Math.PI/180),cos=Math.cos(yaw*Math.PI/180);
+   const camera={height:640,width:640,level:1610,scale:2.4,center:320-sin*43,sin,cos,rollSin:0,rollCos:1};
+   const show=p=>[...project(camera,p),p[0]*sin+p[2]*cos];
+   const visible=[0,0],layers=new Set();
+   shadeConstruction(model,show,colors,640,640,sin,cos,(meshes,pixels,ids,xyz,depth)=>{
+    for(let i=0;i<depth.length;i++)if(depth[i]){
+     const m=meshes[ids[i]];
+     if(m.groom)layers.add(m.groom);
+     if(m.kind!=='eye')continue;
+     const x=xyz[i*3],y=xyz[i*3+1];
+     assert.ok(y>1608&&y<1619,'exposed globe at '+[yaw,x,y]);
+     visible[Number(x>0)]++;
+    }
+   });
+   if(yaw===0)assert.ok(visible.every(n=>n>500));
+   if(yaw===180)assert.deepEqual(visible,[0,0]);
+   assert.ok(layers.has('curl'));
+   if(Math.abs(yaw)<=90)assert.ok(layers.has('shaft'));
   }
  });

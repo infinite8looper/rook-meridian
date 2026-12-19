@@ -1,4 +1,50 @@
-# Olin Marr · neutral study 03
+# Olin Marr · neutral fitting log
+
+## Study 04 · curls, facial hair, lids and bridge
+
+[Six close comparisons](http://127.0.0.1:9103/check.html#hair) · [All portraits](http://127.0.0.1:9103/check.html#face) · [Intermediate turns](http://127.0.0.1:9103/check.html#turns) · [Layers](http://127.0.0.1:9103/check.html#layers) · [Leave a pin](http://127.0.0.1:9103/?view=face-1&outfit=all&skin) · [Audit](art-reference/hearth/marr-04-audit.json)
+
+Select **Show study 03** to swap the model beside the same painting. The enlarged comparisons render both models with four subpixel samples per output pixel. The full views and all scores use native sampling. Selecting a comparison opens 04 for notes even when 03 is visible. Pin namespace `80184c48de08fcde` belongs only to 04.
+
+**What changed**
+
+- Both side traces placed the bridge ahead of the old mesh. Adjust the depth along the midline and turn it back at the upper lip. Seat the eyes farther into the head, keep the eyeballs rigid and wrap the lids. Use a separate skin-only patch from each profile beside the nose. Check that a nostril never repeats on the cheek.
+- Replace the solid brow and moustache shapes with narrow recessed roots and 1,130 curved fibres. Query depth from the adjusted skin. Tips may hang over the mouth. Avoid sampling through the lip opening. Vary the sweep, length, taper and grey fraction across each arch.
+- Grow the outer curls in the moving coordinate frame of Marr's own 03 locks. Reserve room inside the silhouette for the tips. Trace each temple independently from the ear to the forehead. Shifting strands backward also required moving them outward over the skull. A larger depth change exposed scalp through the hair above the forehead and was discarded.
+- **Fine hair** uses linear-light filtering of four samples per pixel at rest. Dragging, 3D outline checks and buffers above 1.5 million pixels use native samples. Compare the close crops for a consistent view on high-density screens. The workbook has 369,866 hair triangles across 59 meshes, including facial hair, out of 649,268 triangles overall. It needs a separate performance pass before any in-game use.
+
+**Measurement and limitations**
+
+The painted hair mask and the visible hair surface overlap more in every portrait. The largest gain is in the right profile. The inner edge measurement below omits columns where the transition could not be found. Fewer columns paired in every view, so keep inspecting the actual images.
+
+| Portrait | Scalp overlap 03 → 04 | Mean paired edge gap in px | Paired columns 03 → 04 |
+| --- | ---: | ---: | ---: |
+| Front | 81.31 → 83.14% | 9.56 → 8.05 | 217 → 189 of 247 |
+| Right oblique | 78.00 → 78.65% | 15.62 → 12.56 | 234 → 202 of 249 |
+| Right profile | 79.95 → 85.01% | 41.84 → 24.66 | 196 → 170 of 206 |
+| Back | 91.15 → 92.54% | 16.74 → 10.69 | 166 → 162 of 245 |
+| Left profile | 75.04 → 78.80% | 53.38 → 35.67 | 214 → 190 of 219 |
+| Left oblique | 63.63 → 68.00% | 22.91 → 12.86 | 224 → 201 of 239 |
+
+Across 14 unchanged cameras and masks, pooled silhouette overlap moved from 89.81% to 89.83%. Mean absolute channel error on shared pixels fell from 19.22 to 18.98. Facial landmark gaps changed from 2.16 to 2.24 px front, 2.96 to 2.67 px right oblique and 5.38 to 5.75 px left oblique. The frontal nose and left oblique still need work. In profile the iris reads as a thin vertical edge. The moustache tips line up too neatly, the temple still lacks depth, and the nape edge and area above the ear need breaking up. The standing fit, hands and collar remain open. Neutral review only.
+
+### Rebuild 04
+
+Use the 03 instructions below to make the baseline if needed. Keep the original sheets and the pinned renderer. Choose a new folder each time.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work=$(mktemp -d)
+site="$work/marr-neutral-04"
+node scripts/play/review-marr.mjs "$ROOK_DONOR" "$site" --groom
+node scripts/play/marr-audit.mjs "$site" "$reviews/marr-neutral-03" "$work/report.json" "$task" --compare
+cmp "$work/report.json" docs/art-reference/hearth/marr-04-audit.json
+MARR_REVIEW="$site" node --test tests/marr*.test.mjs tests/cast-gallery.test.mjs tests/rook-layers-notes.test.mjs tests/hair-coverage.test.mjs
+~~~
+
+Reopen the existing 04 export with `node scripts/play/serve-layers.mjs "$reviews/marr-neutral-04" 9103`. Leave the 03 export on 9101.
+
+## Study 03 · anatomy and wardrobe pilot
 
 [Paintings and model](http://127.0.0.1:9101/check.html) · [Turns](http://127.0.0.1:9101/check.html#turns) · [Individual layers](http://127.0.0.1:9101/check.html#layers) · [Pin the portrait](http://127.0.0.1:9101/?view=face-1&outfit=all&skin) · [Inspect the left hand](http://127.0.0.1:9101/?view=body-6&focus=left&outfit=all&skin) · [Notes](http://127.0.0.1:9101/notes) · [Audit](art-reference/hearth/marr-03-audit.json) · [Original gallery 02](http://127.0.0.1:9062/?view=face-1&outfit=all&skin)
 
@@ -70,7 +116,7 @@ node scripts/play/review-marr.mjs "$ROOK_DONOR" "$site"
 node scripts/play/marr-audit.mjs "$site" "$reviews/neutral-cast-02/marr" "$work/report.json" "$task" --compare
 cmp "$work/report.json" docs/art-reference/hearth/marr-03-audit.json
 MARR_REVIEW="$site" node --test tests/marr*.test.mjs tests/rook-layers-notes.test.mjs
-node scripts/play/serve-layers.mjs "$site" 9103
+node scripts/play/serve-layers.mjs "$site" 9113
 ~~~
 
 To reopen the frozen pilot after its server stops, use `node scripts/play/serve-layers.mjs "$reviews/marr-neutral-03" 9101`.

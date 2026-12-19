@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 19 · Marr 04 eyes and facial hair
+
+**Review links** · [Marr 04 hair and eyes](http://127.0.0.1:9103/check.html#hair) · [Pin his portrait](http://127.0.0.1:9103/?view=face-1&outfit=all&skin) · [Kade 19](http://127.0.0.1:9095/check.html#ears) · [Hair sampling trial](http://127.0.0.1:9102/)
+
+The Marr pilot now has an independent second pass. [Construction and reproduction](MARR-FITTING.md) and the [cast guide](CAST-FITTING-GUIDE.md) cover the fitted temple, coils, separate brow and lip fibres, skin charts and eye sockets. Compare 04 against 03 at the same sampling rate. The hair overlap improved on all six views, but fewer inner-edge columns could be measured. Facial landmark results are mixed. Pooled full silhouette 89.83%, shared colour error 18.98. Review only. Check /notes for 9103 and 9095 on resuming. Keep pins scoped to their exact exports. No pins recorded on either at the initial check.
+
+The 04 viewer, joints, OBJ files, 74-image comparison and audit reproduced byte for byte. The repeat detector stalled once, passed on a fresh run and now has a timeout. All 21 checks passed, including the exported script in the VM, sampler controls and synthetic pins. The server delivered the exact comparison over HTTP. See Reviews/marr-neutral-04, pin prefix 80184c48de08fcde. Old studies on 9101 and 9062 are unchanged.
+
+**Next** · Stay with one neutral at a time. Inspect Marr's left oblique, the thin vertical eye in profile, hair around the ears and the uniform moustache edge. Match the open points of the shirt collar, neck, hands, forearms and garment detail before expanding the pilot. Preserve Kade 19 and follow up on her ear and nape fit. Rook 17 is usable for this stage. Kade and Marr are under review. The remaining 17 gallery studies and the wider animation cast still need individual builds. Defer poses and game replacement pending review.
+
 ## December 19 · Cast workflow and hair coverage
 
 **Live neutral reviews** · [Kade 19](http://127.0.0.1:9095/check.html#ears) · [Marr 03](http://127.0.0.1:9101/check.html) · [Six hair comparisons](http://127.0.0.1:9102/). Check each actor's /notes and retain every frozen review. Follow [the working guide](CAST-FITTING-GUIDE.md). Rook 17 accepted, Kade and Marr still in progress.

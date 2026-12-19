@@ -11,6 +11,8 @@ import {project} from './reference-tailor.mjs';
 import {standingResiduals} from './rook-skeleton.mjs';
 import {marrFinish,marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample} from './marr-material.mjs';
 import {serveLayers} from './serve-layers.mjs';
+import {marrFinish04} from './marr-groom.mjs';
+import {resolveCoverage} from './hair-coverage.mjs';
 import {marrComparison} from './marr-comparison.mjs';
 
 function exposure(meshes,surface,xyz,depth){
@@ -60,15 +62,20 @@ export function marrBoundary(view,meshes,surface,depth,trace){
 
 export function auditMarr(site,baseline,task,check=false){
  const html=readFileSync(join(site,'index.html'),'utf8');
- for(const fn of [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,marrFinish])
+ const groom=html.includes('Olin Marr · Neutral study 04');
+ const finish=groom?marrFinish04:marrFinish;
+ for(const fn of [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,marrFinish,...(groom?[finish,resolveCoverage]:[])])
   if(!html.includes(fn.toString()))throw Error('Mismatched renderer helper '+fn.name);
  const {model,views,detections,joints}=JSON.parse(html.match(/const \{model,views,detections,joints\}=(.+);\n/)[1]);
  const checkPath=join(site,'check.html');
  if(check&&existsSync(checkPath))throw Error('Comparison already exists');
- const archive=JSON.parse(readFileSync(new URL('../../docs/art-reference/hearth/neutral-cast-02.json',import.meta.url))).marr;
+ const archive=groom?JSON.parse(readFileSync(new URL('../../docs/art-reference/hearth/marr-03-audit.json',import.meta.url))):JSON.parse(readFileSync(new URL('../../docs/art-reference/hearth/neutral-cast-02.json',import.meta.url))).marr;
  const before={},reference={},after={},visible={},coverage={},poses={},frames={};
- const original=audit(baseline,castFinish,undefined,(id,pixels)=>before[id]=pixels);
- if(original.page!==archive.page)throw Error('Expected the original gallery 02 Marr');
+ const original=audit(baseline,groom?marrFinish:castFinish,undefined,(id,pixels)=>before[id]=pixels);
+ if(original.page!==archive.page)throw Error(groom?'Expected Marr 03 for comparison':'Expected the original gallery 02 Marr');
+ const previous=groom&&check?JSON.parse(readFileSync(join(baseline,'index.html'),'utf8')
+  .match(/const \{model,views,detections,joints\}=(.+);\n/)[1]):null;
+ if(previous&&JSON.stringify(previous.views)!==JSON.stringify(views))throw Error('Cameras changed since Marr 03');
  const sheets={};
  for(const id of ['face','body','rear']){
   const pixels=execFileSync('ffmpeg',['-v','error','-i',join(site,id+'.png'),'-pix_fmt','rgba','-f','rawvideo','pipe:1'],{maxBuffer:1e7});
@@ -76,7 +83,7 @@ export function auditMarr(site,baseline,task,check=false){
   sheets[id]={w,pixels};
  }
  let palette;
- const report=audit(site,marrFinish,(v,show,colors,meshes,pixels,surface,xyz,depth,w,h)=>{
+ const report=audit(site,finish,(v,show,colors,meshes,pixels,surface,xyz,depth,w,h)=>{
   palette=colors;
   const id=v.name,d=detections[id];
   if(id.startsWith('face')){
@@ -105,15 +112,15 @@ export function auditMarr(site,baseline,task,check=false){
   // pinned generic MediaPipe task. No other actor data enters the audit.
   const detector=fileURLToPath(new URL('audit-kade-face.py',import.meta.url));
   report.landmarks=JSON.parse(execFileSync(process.env.ROOK_PYTHON||'python3',[detector,task],
-   {input:JSON.stringify(frames),encoding:'utf8'}));
+   {input:JSON.stringify(frames),encoding:'utf8',timeout:90000}));
  }
- if(check)marrComparison(checkPath,{views,model,palette,sheets,before,after,report});
+ if(check)marrComparison(checkPath,{views,model,palette,sheets,before,after,report,finish,previous,revision:groom?'04':'03'});
  return report;
 }
 
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  const [site,baseline,report,task,flag]=process.argv.slice(2);
- if(!report||!task||flag&&flag!=='--compare')throw Error('Expected SITE GALLERY_MARR NEW_REPORT LANDMARKER.task [--compare]');
+ if(!report||!task||flag&&flag!=='--compare')throw Error('Expected SITE PREVIOUS_MARR NEW_REPORT LANDMARKER.task [--compare]');
  if(existsSync(report))throw Error('Choose a new report path');
  writeFileSync(report,JSON.stringify(auditMarr(site,baseline,task,flag==='--compare'),null,2)+'\n',{flag:'wx'});
 }

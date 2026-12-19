@@ -77,6 +77,16 @@ test('Frozen viewer runs the real material sampler, inspection controls and loca
   return Buffer.from(sheet.frame);
  }
  const dressed=paint();
+ if(readFileSync(join(site,'index.html'),'utf8').includes('Olin Marr · Neutral study 04')){
+  assert.equal(typeof nodes.fine?.oninput,'function');
+  const comparison=readFileSync(join(site,'check.html'),'utf8');
+  assert.ok(comparison.includes('Show study 03'));
+  assert.equal(comparison.split('data:image/png;base64,').length-1,74);
+  el('fine').checked=true;el('fine').oninput();assert.ok(paint().equals(dressed));
+  el('edge').checked=false;el('edge').oninput();assert.equal(paint().equals(dressed),false);
+  el('fine').checked=false;el('fine').oninput();assert.ok(paint().equals(dressed));
+  el('edge').checked=true;
+ }
  assert.equal(el('view').options.length,14);
  for(const key of ['hair','skin','band','jacket','shirt']){
   el(key).checked=false;el(key).oninput();

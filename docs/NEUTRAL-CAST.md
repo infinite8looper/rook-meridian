@@ -4,7 +4,13 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade and Marr have individual follow-up studies. The other 17 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
+
+## Olin Marr 04 · hair and face
+
+[Six close-ups](http://127.0.0.1:9103/check.html#hair) · [All angles](http://127.0.0.1:9103/check.html#face) · [Review notes](http://127.0.0.1:9103/notes) · [Construction and audit](MARR-FITTING.md)
+
+Use **Show study 03** to compare the earlier eyebrows, moustache and temples. Both use the same camera and lighting. Check the gaze, left oblique and the transition around the ears. The broader wardrobe and hand issues remain open.
 
 ## Nami Kade 19 · inner ear folds and hair guides
 
