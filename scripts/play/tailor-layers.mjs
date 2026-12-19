@@ -94,21 +94,26 @@ function soften(mesh){
 function eyes(centres){
  const segments=48;
  return centres.map(([x,y,z])=>{
-  const vertices=[],triangles=[],strips=[];
-  const angles=[.0001,.08,.16,.235,.31,.37,.42,...Array.from({length:24},(_,i)=>.42+(Math.PI-.4201)*(i+1)/24)];
+  // A single vertex at each pole avoids tiny rings that collapse
+  // when the workbook rounds millimetres to three decimal places.
+  const vertices=[[x,y,z+16]],triangles=[],strips=[];
+  const angles=[.08,.16,.235,.31,.37,.42,...Array.from({length:23},(_,i)=>.42+(Math.PI-.42)*(i+1)/24)];
   for(const [i,a] of angles.entries()){
-   if(i)strips.push(i<=2?'pupil':i===3?'irisCore':i<=5?'iris':i===6?'limbus':'eye');
+   strips.push(i<2?'pupil':i===2?'irisCore':i<5?'iris':i===5?'limbus':'eye');
    for(let j=0;j<segments;j++){
     const b=Math.PI*2*j/segments;
     vertices.push([x+14.8*Math.sin(a)*Math.cos(b),
      y+14.2*Math.sin(a)*Math.sin(b),z+16*Math.cos(a)]);
-    if(i){
-     const k=i*segments+j,l=i*segments+(j+1)%segments;
-     triangles.push([k-segments,k,l],[k-segments,l,l-segments]);
-    }
+    const k=1+i*segments+j,l=1+i*segments+(j+1)%segments;
+    if(i)triangles.push([k-segments,k,l],[k-segments,l,l-segments]);
+    else triangles.push([0,k,l]);
    }
   }
-  return {name:x>0?'Right eye':'Left eye',kind:'eye',vertices,triangles,segments,strips};
+  const pole=vertices.length;
+  vertices.push([x,y,z-16]);
+  for(let j=0;j<segments;j++)triangles.push([pole,pole-segments+(j+1)%segments,pole-segments+j]);
+  strips.push('eye');
+  return {name:x>0?'Right eye':'Left eye',kind:'eye',vertices,triangles,segments,strips,stripOffset:segments};
  });
 }
 

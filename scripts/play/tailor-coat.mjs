@@ -211,7 +211,10 @@ export function fronts(jacket,pattern){
  // Axial bulk stays within the clearance reserved during draping.
  const shirt={...jacket,name:'Work shirt',kind:'cotton',layer:'shirt',vertices:jacket.vertices.map(([x,y,z])=>{
   const r=Math.max(1,Math.hypot(x,z));
-  return [x*(1-4/r),y,z*(1-4/r)];
+  // Keep extra room over the rear deltoid. The shirt and sleeve
+  // interpolate between different cut lines over this convex seam.
+  const inset=4-2.85*clamp((-z-8)/22)*clamp((y-1390)/50)*clamp((Math.abs(x)-79)/30);
+  return [x*(1-inset/r),y,z*(1-inset/r)];
  })};
  for(const [mesh,key,layer] of [[shirt,'cotton','shirt'],[jacket,'leather','jacket']]){
   const {mesh:cut,edges}=openFront(mesh,pattern[key].opening);

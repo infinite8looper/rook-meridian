@@ -30,7 +30,7 @@ export function shadeConstruction(meshes,show,colors,width,height,S,C,finish){
    p[3]=p[2]*(.42+.73*Math.max(0,key)+.54*rim**3);
   }
   for(const [i,[ia,ib,ic]] of m.triangles.entries()){
-   const rgb=nails?.has(i)?color('nail'):strips?strips[Math.floor(i/(2*m.segments))]:base;
+   const rgb=nails?.has(i)?color('nail'):strips?strips[Math.floor((i+(m.stripOffset||0))/(2*m.segments))]:base;
    const a=points[ia],b=points[ib],c=points[ic];
    const dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-a[0],ey=c[1]-a[1];
    const det=dx*ey-dy*ex;

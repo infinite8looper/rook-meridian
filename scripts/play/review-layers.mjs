@@ -10,6 +10,7 @@ import {captureHair,groom} from './tailor-hair.mjs';
 import {fibreSource} from './rook-fringe.mjs';
 import {faceRelief} from './rook-expression-fit.mjs';
 import {fitJaw} from './rook-jaw-fit.mjs';
+import {fitShoulders} from './rook-shoulder-fit.mjs';
 import {dress} from './tailor-layers.mjs';
 import {complexion} from './rook-complexion.mjs';
 import {clothFinish} from './tailor-finish.mjs';
@@ -46,6 +47,7 @@ function exportReview(folder,donor,out){
  const body=faceRelief(jaw.body,{views,detections});
  const hair=groom(body,captureHair(),{data});
  const {meshes}=dress(body,data);
+ fitShoulders(meshes,data.views,joints);
  meshes.push(...hair);
  const model=meshes.map(({areas,...m})=>({...m,layer:layer(m),vertices:m.vertices.map(q=>q.map(x=>+x.toFixed(m.layer==='hair'?6:3)))}));
  const payload=JSON.stringify({model,views,detections,joints}).replaceAll('<','\\u003c');
