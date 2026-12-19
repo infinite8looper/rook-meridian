@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Neutral trouser fit
+
+**Review 17** · [Waist and thighs](http://127.0.0.1:8995/?view=body-4&focus=hips&outfit=all&skin) · [Rear angle](http://127.0.0.1:8995/?view=rear-1&focus=hips&outfit=all&skin) · [Full body](http://127.0.0.1:8995/?view=body-6&outfit=all&skin) · [Comparison](http://127.0.0.1:8995/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-13" 8995`. Check `curl -fsS http://127.0.0.1:8995/notes` for study 775fefadd85a56bd. Keep each review's pins separate. The process is endorsed. Neutral approval and subsequent pose review remain separate.
+
+**Development c8b1aaf1** · REFERENCE-FITTING.md Construction 17. Fitted excess cloth diagonally and kept the underlying body fixed. Ten pocket marks within 0.58 px on the straight rear, turned edges, double stitching, adjusted diffuse fill and wear. Combined shin and thigh overlap 90.52% → 91.99%. Full silhouette overlap 92.616%, mean RGB error 18.755, exact 5,028 of 2,101,382. Profiles and front slipped slightly. Additional views 81.83% and 91.23%. Goal 99.5% still open. No live gameplay changes.
+
+**Verified and next** · Build and 175 selected tests passed. Inspected exported renders, compared served files, checked rotated hip pin replay via JS, verified unchanged body, joints and hair bytes. The rear obliques still hide the far hand. A trial 40 mm rearward hand shift failed and worsened profiles. Keep wrists fixed. Check the seat near 780–940 mm separately from the body, then review rear hairline, faces and fresh angles before any pose changes. Repeat for Kade, Marr and the full cast after examples. Retain earlier game requirements.
+
 ## December 19 · Neutral boot construction
 
 **Review 16** · [Boot profile](http://127.0.0.1:8994/?view=body-3&focus=feet&outfit=all&skin) · [Rear](http://127.0.0.1:8994/?view=rear-1&outfit=all&skin&marks) · [Portrait](http://127.0.0.1:8994/?view=face-2&outfit=all&skin) · [Comparison](http://127.0.0.1:8994/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-12" 8994`. Check `curl -fsS http://127.0.0.1:8994/notes` for 7f4b9e19bae124a0. Keep pins tied to this study. Jeremy endorsed the method. Neutral and pose approval are separate for each character.
