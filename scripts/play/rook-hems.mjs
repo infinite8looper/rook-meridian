@@ -94,6 +94,13 @@ function boots(d){
    for(let j=0;j<3;j++)panelUV[i+j]=tint[j];
   }
  }
+ finishBoot(d,{p,n,c,e,uv,panelUV});
+}
+
+// Fit accessories to the finished surface. Rebuild them after a sole
+// change so the laces and eyelets follow the new leather.
+export function finishBoot(d,{p,n,c,e,uv,panelUV},detailed=false){
+ const m=d.obj.m,side=Math.sign(d.pos[0]);
  function point(k,r){
   const at=(r*42+(42+k)%42)*18;
   return p.slice(at,at+3);
@@ -133,9 +140,27 @@ function boots(d){
   }
  }
  const brass=[.53,.40,.285],thread=[.39,.32,.245],lace=[.24,.19,.15];
- const rows=[7.64,8.02,8.46,8.91,9.36,9.78,10.13];
+ const rows=detailed?[7.96,8.3,8.68,9.06,9.46,9.86,10.23]:[7.64,8.02,8.46,8.91,9.36,9.78,10.13];
  for(const s of [-1,1]){
   const path=(a,b,steps,fn)=>Array.from({length:steps+1},(_,i)=>fn(mix(a,b,i/steps),i/steps));
+  if(detailed){
+   // Rolled tongue edges, two rows of contrast thread on the toe
+   // overlay, piping round the heel and segmented rubber edging.
+   const dark=[.18,.122,.10],wax=[.54,.42,.32];
+   cord(path(7.31,11.05,50,r=>sample(s*1.99,r,.58)),1.1,dark);
+   cord(path(7.18,11.1,50,r=>sample(s*3.98,r,.46)),.78,dark);
+   cord(path(0,5.8,36,u=>sample(u*s,6.78+.025*u,.52)),.74,dark);
+   for(let j=0;j<16;j++){
+    cord(path(j/2.78,(j+.66)/2.78,3,u=>sample(u*s,6.69+.025*u,.60)),.44,wax,5);
+    cord(path(j*.224,j*.224+.14,3,u=>sample(s*2.13,7.38+u,.72)),.4,wax,5);
+   }
+   cord(path(5.3,11.3,42,r=>sample(s*19.8,r,.52)),.8,dark);
+   cord(path(0,21,100,u=>sample(s*u,2.8,.26)),.55,[.16,.125,.095]);
+   for(let j=0;j<32;j++){
+    const col=21*(j+.5)/32;
+    cord(path(.18,1.52,5,r=>sample(s*(col+.05*r),r,.24)),.67,[.09,.076,.069],5);
+   }
+  }
   // Twin rows over the quarter and a reinforced heel counter.
   // Each strip starts and ends on the leather as it turns under the hem.
   for(const inlay of [0,.19]){
@@ -150,6 +175,7 @@ function boots(d){
   for(const [i,v] of rows.entries()){
    const u=s*2.67;
    const eye=sample(u,v,1);
+   if(detailed)cord(path(0,2*Math.PI,14,t=>sample(u+.24*Math.cos(t),v+.105*Math.sin(t),.53)),1.42,[.115,.089,.069],6);
    const axis=unit(sub(sample(u+.1,v,1).p,sample(u-.1,v,1).p)),across=unit(cross(axis,eye.n));
    cord(path(0,2*Math.PI,14,t=>({p:add(add(eye.p,axis,.003*Math.cos(t)),across,.003*Math.sin(t)),n:eye.n})),.83,brass);
    if(i===0)cord(path(0,1,12,t=>sample(u*(1-t),v,.9)),1.55,lace);
