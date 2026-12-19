@@ -5,9 +5,9 @@
 import {grid,cord} from './tailor-coat.mjs';
 
 const outline=[
- [1593,16],[1601,14],[1610,10],[1619,5],[1625,-3],[1627,-11],
- [1625,-18],[1620,-22],[1612,-24],[1603,-23],[1593,-20],[1584,-16],
- [1576,-10],[1568,-3],[1563,3],[1562,9],[1565,14],[1572,17],
+ [1593,16],[1601,14],[1610,11],[1619,5],[1624,-3],[1625,-11],
+ [1622,-17],[1617,-20],[1610,-22],[1602,-22],[1593,-20],[1584,-16],
+ [1576,-11],[1568,-5],[1563,1],[1562,8],[1564,14],[1571,17],
  [1580,18],[1586,17]
 ];
 const limit=x=>Math.max(0,Math.min(1,x));
@@ -46,25 +46,27 @@ export function kadeEar(s,u,v){
  const y=1592+(top-1592)*r+wrap*wrap*(1597-top)*.40;
  const z=-4+(edge+4)*r+wrap*wrap*(7-edge)*.42;
  const curve=limit((y-1570)/13)*limit((18-z)/10);
- const rim=curve*bell((v-.56)/.115);
- const fork=ridge(y,z,[[1580,1],[1585,-8],[1594,-13],[1603,-13],[1613,-9]],3.5);
- const branch=ridge(y,z,[[1600,-12],[1602,-6],[1603,1]],2.6);
- const root=ridge(y,z,[[1597,4],[1601,8],[1610,7],[1615,3]],2.5);
+ const rim=curve*bell((v-.595)/.105);
+ const fork=ridge(y,z,[[1579,3],[1583,-4],[1588,-8],[1595,-11],[1602,-11],[1611,-8]],3);
+ const branch=ridge(y,z,[[1598,-11],[1601,-5],[1603,1]],2.3);
+ const root=ridge(y,z,[[1597,1],[1599,5],[1603,8],[1610,7],[1615,3]],2.5);
  const bowl=bell((y-1592)/8.1)*bell((z-1)/8.3);
- const tragus=bell((y-1589)/5.2)*bell((z-10)/3.9);
+ const tragus=bell((y-1589)/5.4)*bell((z-11)/4.6);
  const lower=bell((y-1579)/4)*bell((z-3)/4.8);
- const lobe=bell((y-1570)/10)*bell((z-5)/10);
- const x=62.4+.042*(y-1590)-.31*z+3.64*rim+3.55*Math.max(fork,branch)+3.15*root
-  -3.66*bowl+3.1*tragus+1.75*lower+5.7*lobe-1.26*bell((v-.39)/.087)*curve
-  -5*limit((z-10)/7)-31*wrap**2;
+ const lobe=bell((y-1570)/11)*bell((z-3)/11);
+ const x=62.4+.042*(y-1590)-.29*z+4.35*rim+4.1*Math.max(fork,branch)+3.15*root
+  -4.6*bowl+6.2*tragus+.7*lower+6.6*lobe-1.1*bell((v-.41)/.073)*curve
+  -5*limit((z-10)/7)-31*wrap**2-2.6*limit((v-.62)/.2);
  const drop=limit((1587-y)/23);
  const slope=drop*drop*(3-2*drop);
- return [1.687+s*(x-2.8*slope),y+2.25*slope,z-6.6*slope];
+ const contour=2.65*bell((y-1572)/12)*bell((z+2)/6)
+  -2.6*bell((y-1579)/5)*bell((z-4)/4.5);
+ return [1.687+s*(x-3.5*slope+contour),y+2.25*slope,z-6.6*slope];
 }
 
 export function earParts(side,s){
  const auricle=grid(side+' auricle','body','base',96,60,(u,v)=>kadeEar(s,u,v),s<0);
- const [x,y,z]=kadeEar(s,.763,.504);
+ const [x,y,z]=kadeEar(s,.785,.486);
  function setting(name,radius,offset,depth,finish){
   const part=grid(side+name,'hardware','band',24,14,(u,v)=>{
    const a=2*Math.PI*u,b=Math.PI*v;
@@ -79,13 +81,20 @@ export function earParts(side,s){
 // Lay the hair back into the depression around each ear. Keep the
 // nape full behind the rim and leave the temple in front of the tragus.
 export function clearPinna([x,y,z]){
+ // Keep the lower crop inside the rear outline of the ear. Taper
+ // the full depth of the nape so the ear stays visible from behind.
+ const fall=limit((-z-12)/17)*limit((1612-y)/29)*limit((y-1526)/43);
+ const span=55+.40*(y-1570);
+ x-=Math.sign(x-1.687)*.72*fall*Math.max(0,Math.abs(x-1.687)-span);
  const q=x-1.687,a=Math.abs(q);
  if(a<42||y<1540||y>1643||z< -55||z>38)return [x,y,z];
  const h=y-1593;
  const radial=Math.hypot((h+3)/30,(z+5+.32*h)/20);
  const k=limit((1.46-radial)/.53)*limit((38-z)/22);
  const target=51+.18*(y-1570);
- return [x-Math.sign(q)*Math.max(0,a-target)*k,y,z];
+ const tuck=q<0?limit((a-42)/13)*limit((1643-y)/15)*limit((38-z)/18)*
+  limit((z+55)/15)*limit((y-1588)/14)*bell((y-1617)/17)*bell((z+4)/25):0;
+ return [x-Math.sign(q)*Math.max(0,a-target)*Math.max(k,tuck),y+11*tuck,z];
 }
 
 // Short locks on the exposed side run back over the top of the ear.
@@ -94,15 +103,54 @@ export function clearPinna([x,y,z]){
 export function templeLocks(s){
  const locks=[];
  const {sin,cos,PI}=Math;
+ // A continuous, tapered undercut carries the hair down behind the
+ // ear. Tuck the ends inside the cap and neck, under the loose tips.
+ const undercut=grid('Undercut '+s,'hair','hair',50,40,(u,t)=>{
+  const a=2*PI*u;
+  const r=(.86+.19*sin(PI*t))*(1-.78*t**5);
+  const y=1620-t*(86+7*cos(a)+5*sin(4*a));
+  const x=49-12*t+12*sin(PI*t)+r*(14+1.15*sin(8*a+4*t))*cos(a);
+  const z=-46+30*t+23*r*sin(a);
+  return [1.687+s*x,y,z];
+ },s<0);
+ undercut.finish='shade';
+ locks.push(undercut);
+ // Short overlapping locks, starting under the cap. The tips cross
+ // the top of the pinna or turn behind the free edge toward the neck.
+ for(let j=0;j<116;j++){
+  const f=(j*.618034)%1,p=j*3.85+s,n=sin(p),wave=cos(2.39*j);
+  const back=j>=52,sideburn=j<18;
+  const lock=grid('Temporal lock '+s+' '+j,'hair','hair',3,25,(u,t)=>{
+   const arch=sin(PI*t),bend=sin(p+7*t),spread=2*u-1;
+   const width=(1-t**2)*(.44+(j%3)*.72)*spread;
+   let x,y,z;
+   if(back){
+    x=54+12*arch+5*f-16*t*t+3*n+2.6*bend+width*.7;
+    y=1619-25*f+9*n-(58+10*wave+7*f)*t+3*bend;
+    z=-36-21*f+13*arch+26*t+4*wave+3*bend+width;
+   }else if(sideburn){
+    x=62+4*arch+3*n-7*t+width*.3;
+    y=1628+12*f-(47+12*wave)*t+2*bend;
+    z=38-11*arch-9*t+9*f+3*bend+width*.63;
+   }else{
+    x=66+12*arch+3*n+2*bend-13*t*t;
+    y=1641+17*f-(s>0?30:10)*arch-6*t+5*bend+width;
+    z=68-100*t+4*wave+2*bend;
+   }
+   return [1.687+s*(x+.56*(1-spread**2)),y,z];
+  },back||sideburn?s<0:s>0);
+  lock.finish=sideburn?'temple':j%13===0?'glint':j%9===0?'silk':j%4===0?'shade':'fringe';
+  locks.push(lock);
+ }
  for(let j=0;j<55;j++){
   const f=(j*.618034)%1,n=sin(2.39*j),p=j*.92;
   const points=Array.from({length:21},(_,i)=>{
    const t=i/20,a=sin(PI*t);
    const u=.17+f*.61;
    if(j<20){
-    return [1.687+s*(68+3*n+3*a-12*t*t+1.9*sin(8*t+p)),
-     1623+12*f-(29+13*n+11*f)*t+1.6*sin(9*t+p),
-     38+f*9-(8+4*n)*t-5*a+3*cos(p+7*t)];
+    return [1.687+s*(63+3*n+2*a-8*t*t+1.9*sin(8*t+p)),
+     1623+12*f-(40+13*n+11*f)*t+1.6*sin(9*t+p),
+     38+f*9-(10+4*n)*t-11*a+3*cos(p+7*t)];
    }
    return [1.687+s*(70+10*a+2*n+3*sin(5*t+p)-9*t*t),
     1634+u*13-11*a+(s>0?-10:-6)*a+3*sin(6*t+p)+3*n,
@@ -115,6 +163,18 @@ export function templeLocks(s){
   }
   strand.finish='temple';
   locks.push(strand);
+ }
+ // The nape must clear the back of the lobe. Ease the mass inward
+ // from the mastoid to the neck, including the loose outer strands.
+ for(const m of locks)if(m===undercut||m.name.startsWith('Temporal lock ')){
+  for(const point of m.vertices){
+   const [x,y,z]=point;
+   const weight=limit((12-z)/13)*limit((1613-y)/34);
+   const edge=42+.30*(y-1544);
+   const excess=Math.abs(x-1.687)-edge;
+   point[0]-=s*weight*.88*Math.max(0,excess);
+   point[1]+=weight*Math.max(0,1556-y)*.54;
+  }
  }
  return locks;
 }

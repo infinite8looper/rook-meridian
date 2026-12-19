@@ -28,6 +28,35 @@ export const exposedSkin={
 // Rasterize independently of Kade's geometry or the painting background.
 // The top and bottom edges are meaningful across the brow and neckline.
 export const browColumns={'face-1':[188,356],'face-2':[221,371],'face-6':[158,314]};
+// The studs are smaller than the portrait landmarks. Compare the visible
+// pixels of each setting to its painted centre, even at oblique angles
+// where the cheek or hanging hair may hide some of the metal.
+export function earFit(name,meshes,ids,depth,width,height){
+ const targets={
+  'face-1':{Right:[168,260],Left:[364,257]},
+  'face-2':{Right:[187,262]},'face-3':{Right:[252,262]},
+  'face-5':{Left:[292,249]},'face-6':{Left:[350,254]}
+ }[name];
+ if(!targets)return;
+ if(width!==512||height!==512)throw Error('Expected an original portrait crop');
+ const result={};
+ for(const [side,source] of Object.entries(targets)){
+  const part=meshes.map(m=>m.name===side+' auricle'?1:
+   m.name===side+' silver stud'||m.name===side+' stud centre'?2:0);
+  let x=0,y=0,metal=0,ear=0;
+  for(let j=0;j<ids.length;j++){
+   if(!depth[j])continue;
+   if(part[ids[j]]===1)ear++;
+   if(part[ids[j]]!==2)continue;
+   x+=j%width+.5;y+=Math.floor(j/width)+.5;metal++;
+  }
+  const render=metal?[x/metal,y/metal].map(q=>+q.toFixed(2)):null;
+  const deltaPx=render?.map((q,i)=>+(q-source[i]).toFixed(2));
+  result[side]={earPixels:ear,studPixels:metal,source,render,deltaPx};
+ }
+ return result;
+}
+
 export function skinFit(name,meshes,ids,depth,width,height){
  const poly=exposedSkin[name];
  if(!poly)return;

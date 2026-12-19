@@ -117,7 +117,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   const base=blend(cheek,[149,91,67],.5);
   const rim=read(source,pu,pv,base,1.95);
   const crease=clamp(1.9-1.45*Math.hypot((z-6)/4.6,(y-1595)/6.4));
-  const tissue=blend(rim,base,.09+lower*.42);
+  const tissue=blend(rim,base,.09+lower*.32);
   return blend(skin,blend(tissue,[53,25,19],crease*.68),earWeight(x,y,z));
  }
  function fibres(x,y,z){
@@ -211,11 +211,20 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
     const bell=t=>Math.exp(-t*t);
     const arc=b+.42-.92*(a-.05)**2;
     const fork=clamp((a+.56)*6)*clamp((.70-a)*6);
-    const ridge=.19*bell(arc/.17)-.12*bell((arc-.17)/.10);
+    const ridge=.22*bell(arc/.17)-.12*bell((arc-.17)/.10);
     const relief=ridge*fork-.17*clamp((y-1609)/12)+fold*(
-     .20*bell((r-.87)/.14)-.25*bell((r-.71)/.088)-.36*clamp((r-.94)/.19));
+     .26*bell((r-.87)/.14)-.28*bell((r-.71)/.088)-.36*clamp((r-.94)/.19));
     const groove=clamp((62-abs(x-1.69))/7);
-    value+=(.70+.27*light+grain*.07+high*(.12*back-.036*groove)+relief-value)*earWeight(x,y,z);
+    const lobe=bell((y-1570)/10)*bell((z-5)/10);
+    const canal=bell((y-1591)/6)*bell((z-7)/3.4);
+    const tip=clamp((1573-y)/8)*clamp((70-abs(x-1.69))/6);
+    value+=(.70+.29*light+grain*.07+high*(.12*back-.036*groove)+relief+.15*lobe-.19*canal-.29*tip-value)*earWeight(x,y,z);
+   }else if(y>1530&&y<1635&&abs(x-1.69)>32&&z<40){
+    // Local contact shadows where the ear overhangs the jaw and
+    // where the sideburns touch the temple. Fixed in head space.
+    const under=Math.hypot((y-1566)/8.6,(z-3)/15);
+    const root=Math.hypot((y-1595)/26,(z-13)/13);
+    value*=1-clamp((abs(x-1.69)-32)/15)*(.48*Math.exp(-under*under)+.19*Math.exp(-root*root));
    }
    // The jaw shades the throat and the overlapping locks break up
    // the light at the temples even where they sit on another surface.

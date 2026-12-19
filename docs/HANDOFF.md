@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 14 ear close-ups
+
+**Kade 14 is the current neutral review.** [Ears and turns](http://127.0.0.1:9090/check.html) · [Right](http://127.0.0.1:9090/?view=face-3&focus=ear&outfit=all&skin) · [Left](http://127.0.0.1:9090/?view=face-5&focus=ear&outfit=all&skin) · [Pins](http://127.0.0.1:9090/notes) · [Method and measurements](NEUTRAL-CAST.md). Keep local Reviews folder `kade-neutral-14` and log `rook-layers-756886fdc71f5dd4.jsonl` unchanged. The optional comparison uses the actual exported model. Regenerate it for each fresh export with `node scripts/play/check-kade-ears.mjs "$site"` before serving. Use a fresh path and port for 15. Earlier pins describe earlier renders only.
+
+14 refines the ear rims, folds and lobes, stud mounts, shadows, temple hair and nape. The cameras and calibration from 13 are unchanged. Reviewed all six portrait angles at 2× and 12 more rotations. Build, 197 focused tests, Ruff, VM pin replay, 14-view audit, coverage, clearance, mouth and ear checks passed. Local HTTP and all 24 comparison images checked. The browser service was unavailable and headless Chrome could not start. Native layout and interaction remain unverified.
+
+**Continue with Kade only.** Check 9090, 9089 and 9088 for new notes. The 99% goal remains open. Profile overlap measures 96.06% and 95.13%, not an ear accuracy score. Face 2's stud remains 12 px behind its trace, Face 5's is 9.59 px left. The temple hair and neck transition still need work. Check the Face 6 jaw and chin, upper harness, fingers, forearm colour and remaining differences in the rear and oblique trouser openings. Keep her in neutral and on expansion. Get review before motion, other people or game replacements.
+
 ## December 19 · Kade 13 flight trousers
 
 **Still on Kade.** [13 front](http://127.0.0.1:9089/?view=body-1&focus=hips&outfit=all&skin) · [Rear](http://127.0.0.1:9089/?view=body-4&focus=hips&outfit=all&skin) · [Pins](http://127.0.0.1:9089/notes) · [Method and measurements](NEUTRAL-CAST.md). Preserve `kade-neutral-13` and `rook-layers-0e56f50b5a041471.jsonl` in the local Reviews folder. 13 has the same head and portrait cameras as 12. Return to the ear rim, under-lobe shadow and temple hair in 14. Keep the ears symmetric. Other people, poses and game changes await neutral review.

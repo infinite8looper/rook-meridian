@@ -6,7 +6,7 @@ import {prepareCast} from './cast-measure.mjs';
 import {exportStudy} from './review-cast.mjs';
 import {buildKade} from './kade-pattern.mjs';
 import {registerKade} from './kade-registration.mjs';
-import {skinFit,shoulderFit,mouthFit} from './kade-edges.mjs';
+import {skinFit,shoulderFit,mouthFit,earFit} from './kade-edges.mjs';
 import {kadeLandmarks} from './kade-portrait.mjs';
 import {kadeAtlas} from './kade-atlas.mjs';
 import {kadeFinish} from './kade-material.mjs';
@@ -29,17 +29,19 @@ if(command==='build'){
   const view=data.views['face-'+k];
   view.ear=[1.687+(view.sin<0?-66:66),1592,-3];
  }
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 13',[kadeAtlas,kadeLandmarks]);
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 14',[kadeAtlas,kadeLandmarks]);
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an
  // exposed shoulder. Sample the actual first visible triangle per pixel.
  const exposure={},frames={},edges={},gear={},lips={},views={};
  let checkMouth,clearance;
- const standing={},inseams={};
+ const standing={},inseams={},ears={};
  const report=audit(site,kadeFinish,(view,show,colors,model,...buffers)=>{
   if(view.name.startsWith('face-')){
    const [,ids,xyz,depth,w,h]=buffers;
+   const ear=earFit(view.name,model,ids,depth,w,h);
+   if(ear)ears[view.name]=ear;
    const fit=skinFit(view.name,model,ids,depth,w,h);
    if(fit){
     views[view.name]=view;
@@ -102,11 +104,14 @@ if(command==='build'){
  report.shoulders=gear;
  report.exposure=exposure;
  report.handClearance=clearance;
+ report.ears=ears;
  report.inseams=inseams;
  report.silhouetteTarget=.99;
  report.underTarget=Object.keys(report.results).filter(k=>report.results[k].iou<report.silhouetteTarget);
  writeFileSync(path,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
  if(Object.values(clearance).some(c=>c.inside))throw Error('Inspect pocket clearance in '+path);
+ const studs=Object.values(ears).flatMap(view=>Object.values(view));
+ if(studs.length!==6||studs.some(s=>!s.studPixels||!s.earPixels))throw Error('Check visible ears in '+path);
  if(Object.keys(lips).length!==3||Object.values(lips).some(r=>r.open))throw Error('Inspect lip coverage in '+path);
  if(Object.keys(exposure).length!==8||Object.values(exposure).some(e=>e.dressed||e.unequipped))
   throw Error('Check coverage in '+path);

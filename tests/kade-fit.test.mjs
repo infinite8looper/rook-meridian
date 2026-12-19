@@ -1,4 +1,4 @@
-import {skinFit,shoulderFit,shoulderMask,fittingMask,mouthFit} from '../scripts/play/kade-edges.mjs';
+import {skinFit,shoulderFit,shoulderMask,fittingMask,mouthFit,earFit} from '../scripts/play/kade-edges.mjs';
 import {kadeLandmarks} from '../scripts/play/kade-portrait.mjs';
 import {kadeAtlas} from '../scripts/play/kade-atlas.mjs';
 import {fittedPoint,settleHair} from '../scripts/play/kade-registration.mjs';
@@ -55,6 +55,19 @@ function checkTrousers({vertices,triangles}){
  assert.deepEqual(rims.sort((a,b)=>a-b),[80,80,160]);
 }
 
+test('the ear check measures visible hardware and reports a hidden stud',()=>{
+ const ids=new Uint16Array(512*512),depth=new Float32Array(ids.length);
+ const parts=['Left silver stud','Right silver stud','Right stud centre','Left auricle'].map(name=>({name}));
+ const i=259*512+167;
+ ids[i]=1;ids[i+1]=2;ids[i+2]=3;
+ depth.fill(1,i,i+3);
+ const r=earFit('face-1',parts,ids,depth,512,512);
+ assert.equal(r.Left.earPixels,1);
+ assert.equal(r.Left.render,null);
+ assert.deepEqual(r.Right.deltaPx,[0,-.5]);
+ assert.equal(r.Right.studPixels,2);
+});
+
 test('Kade has mirrored ear rims, separate studs and local clearance for skin and hair',()=>{
  for(let i=0;i<=40;i++)for(let j=0;j<=30;j++){
   const [x,y,z]=kadeEar(1,i/40,j/30),[a,b,c]=kadeEar(-1,i/40,j/30);
@@ -62,7 +75,7 @@ test('Kade has mirrored ear rims, separate studs and local clearance for skin an
  }
  for(const side of [1,-1]){
   const [shell,stud,inset]=earParts('Test',side);
-  const p=kadeEar(side,.763,.504);
+  const p=kadeEar(side,.785,.486);
   assert.deepEqual([shell.layer,stud.layer,inset.layer],['base','band','band']);
   const distance=q=>Math.hypot(...q.map((v,i)=>v-p[i]));
   assert.ok(Math.min(...stud.vertices.map(distance))<1);

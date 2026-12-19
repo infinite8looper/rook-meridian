@@ -4,6 +4,16 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
+## Nami Kade 14 · rim, lobe and surrounding hair
+
+[Compare both ears](http://127.0.0.1:9090/check.html) · [Right profile](http://127.0.0.1:9090/?view=face-3&focus=ear&outfit=all&skin) · [Left profile](http://127.0.0.1:9090/?view=face-5&focus=ear&outfit=all&skin) · [Back](http://127.0.0.1:9090/?view=face-4&outfit=all&skin) · [Pins](http://127.0.0.1:9090/notes) · [14 audit](art-reference/hearth/kade-14-audit.json)
+
+The first row for each ear compares three crops to the same 3D geometry through the calibrated cameras. The six smaller views underneath are new rotations without paintings. Click a pair to open that camera and leave a pin. The front pair opens the whole portrait so either ear can be selected. Both ears still share a mirrored construction. Each side of the haircut follows its own guide.
+
+**Process.** Keep Kade 13's fit and cameras fixed. Trace the rim, branching inner ridge, tragus and rounded lobe in profile. Move the studs with the skin. Check for a crease between the lobe and neck in oblique views. Identify dark patches using the ID of the first visible triangle. Here the dark patch in front of the left ear came from short locks crossing the root. Move the locks forward, build the hair underneath them and taper both into the neckline. Check from behind to catch the hair hiding the back of the ear. Bend fine strand paths before sweeping their cross-sections to keep the tips narrower than the roots.
+
+**Remaining differences.** All six expected studs are visible. Their centres differ from the manual traces by up to 12 px horizontally in Face 2 and 5.62 px vertically in Face 3. The Face 5 stud sits 9.59 px left of the painting. These are local discrepancies, even though the two profile silhouettes overlap the paintings by 96.06% and 95.13%. The temple hair is still angular in close-up. Inspect ear tilt, the inner folds and the lower connection to the jaw. The 99% aspiration remains open. The 12 extra rotations check continuity only. They still need independent art for a new-angle accuracy test.
+
 ## Nami Kade 13 · trousers and resting hands
 
 [Front](http://127.0.0.1:9089/?view=body-1&focus=hips&outfit=all&skin) · [Back](http://127.0.0.1:9089/?view=body-4&focus=hips&outfit=all&skin) · [Three-quarter](http://127.0.0.1:9089/?view=body-2&focus=hips&outfit=all&skin) · [Pins](http://127.0.0.1:9089/notes) · [13 audit](art-reference/hearth/kade-13-audit.json)
@@ -136,14 +146,16 @@ The current aim is about **99% silhouette overlap per view**, plus close visual 
 # Optional. The reviewed fit already ships as a small JSON file.
 node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-recalculated.json
 # For a new export choose unused directory and report paths.
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-13"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-14"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
+# Create the optional ear comparison once, before starting the server.
+node scripts/play/check-kade-ears.mjs "$site"
 # For the facial audit ROOK_PYTHON needs MediaPipe and NumPy.
 # Use the same pinned task as scripts/segment-rook.py.
 # Omit the last argument for the silhouette, colour and coverage checks alone.
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json" /path/to/face_landmarker.task
 # Restart an existing review with only this line.
-node scripts/play/serve-layers.mjs "$site" 9089
+node scripts/play/serve-layers.mjs "$site" 9090
 ```
 
 The 06 study ID starts with `ce743bc5763b4af6`. Keep this site and older exports unchanged. Different geometry or materials require a new site.

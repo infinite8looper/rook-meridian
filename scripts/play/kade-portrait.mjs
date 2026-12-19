@@ -255,6 +255,9 @@ export function portrait({body}){
   [[-19,1678,96],[-35,1676,104],[-49,1656,97],[-58,1644,91],[-66,1636,79],[-73,1617,54],[-71,1611,29]],
   [[-23,1685,98],[-42,1681,103],[-58,1662,94],[-64,1649,89],[-77,1638,70],[-81,1628,54],[-74,1611,21]]
  ];
+ for(const m of parts)if(m.layer==='hair')m.vertices=m.vertices.map(clearPinna);
+ // Lay the fine strands along their final path before sweeping each
+ // cross-section. Bending individual vertices can flare the tapered tips.
  for(const [i,path] of comb.entries()){
   function sample(t){
    const k=t*(path.length-1),j=Math.min(path.length-2,Math.floor(k)),u=k-j;
@@ -267,7 +270,7 @@ export function portrait({body}){
     const t=n/36,p=sample(t),wave=sin(PI*t);
     const fan=wave*(.78+1.24*t),lift=(2.1*f+1.2*sin(11*t+phase))*wave;
     const drift=fan*(3.4*spread+1.15*sin(t*5+phase))+t*t*spread*7;
-    return [p[0]+drift*(i<5?.78:-.78),p[1]+drift+lift+sin(2*PI*t+phase)*wave*2.5,p[2]+lift+wave*2*f];
+    return clearPinna([p[0]+drift*(i<5?.78:-.78),p[1]+drift+lift+sin(2*PI*t+phase)*wave*2.5,p[2]+lift+wave*2*f]);
    });
    const strand=cord('Part sweep '+i+' '+j,'hair','hair',points,.17+.084*(j%3));
    for(let h=0;h<strand.vertices.length;h++){
@@ -277,7 +280,6 @@ export function portrait({body}){
    parts.push({...strand,finish:j%7===0?'glint':j%3===0?'silk':'shade'});
   }
  }
- for(const m of parts)if(m.layer==='hair')m.vertices=m.vertices.map(clearPinna);
  parts.push(...templeLocks(1),...templeLocks(-1));
  return parts;
 }
