@@ -16,7 +16,7 @@ if(command==='build'){
  const art=fileURLToPath(new URL('../../docs/art-reference/hearth/kade-01/',import.meta.url));
  const data=prepareCast(art,path);
  const model=buildKade(data);
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 04');
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 05');
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an

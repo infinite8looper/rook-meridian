@@ -1,5 +1,9 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 05 review
+
+**Kade ready for visual review** · [Face](http://127.0.0.1:9082/?view=face-1&outfit=all&skin) · [Pins](http://127.0.0.1:9082/notes). See [NEUTRAL-CAST.md](NEUTRAL-CAST.md). Preserve both Kade sites. Revision 05 corrects the crown, side hair mapping, ears, collar, harness and rear camera. Ten focused tests, 14-view audit, 16 clothing coverage checks and pin replay on the right hand and left profile passed. Still inspect the temple hairline, hand shapes and highlights closely. No posing or in-game changes. Move to Marr individually while feedback is open. Use his own art, coordinates, geometry and material regions.
+
 ## December 19 · Kade personal fitting
 
 **Current work** · [Kade 04 portrait](http://127.0.0.1:9081/?view=face-1&outfit=all&skin) · [Torso](http://127.0.0.1:9081/?view=body-2&focus=torso&outfit=all&skin) · [Pins](http://127.0.0.1:9081/notes) · [Procedure, restart commands and comparison](NEUTRAL-CAST.md). Jeremy wants one character at a time with Rook's level of care. Keep the tooling and anatomical fitting method. Make each person's model, clothing, equipment and textures individually from their own reference sheets. Keep skin separate. Finish Kade before moving to another actor. The earlier 19 studies are initial drafts. Never use a shared costume pass as the finished cast.

@@ -4,9 +4,9 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
-## Current individual fitting · Nami Kade 04
+## Current individual fitting · Nami Kade 05
 
-[Face](http://127.0.0.1:9081/?view=face-1&outfit=all&skin) · [Harness](http://127.0.0.1:9081/?view=body-2&focus=torso&outfit=all&skin) · [Back](http://127.0.0.1:9081/?view=body-4&outfit=all&skin) · [Hand](http://127.0.0.1:9081/?view=body-3&focus=right&outfit=all&skin&marks)
+[Face](http://127.0.0.1:9082/?view=face-1&outfit=all&skin) · [Harness](http://127.0.0.1:9082/?view=body-2&focus=torso&outfit=all&skin) · [Back](http://127.0.0.1:9082/?view=body-4&outfit=all&skin) · [Hand](http://127.0.0.1:9082/?view=body-3&focus=right&outfit=all&skin&marks)
 
 Work on one person at a time. Use the gallery below as a record of the initial studies. Treat every distinct character as an individual commission. Share measurement methods, anatomical topology, geometry utilities, the review controls and tests. Never dress a new character in another character's mesh, materials or equipment. Use the character's own source sheets for every fitting. Finish the neutral model before posing. Keep each revision and its review notes separate.
 
@@ -18,21 +18,21 @@ Work on one person at a time. Use the gallery below as a record of the initial s
 For the existing review run the last command only. To reproduce it, use the donor and environment instructions below and choose unused paths for the export and report. Never overwrite a folder under review.
 
 ```sh
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-04"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-05"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json"
-node scripts/play/serve-layers.mjs "$site" 9081
+node scripts/play/serve-layers.mjs "$site" 9082
 ```
 
-The local review ID begins with `0fee33732e3699d7`. Pins at port 9061 belong to the first gallery model. New Kade 04 pins live at [9081/notes](http://127.0.0.1:9081/notes). The study uses a separately measured front center at the jacket closure. Its neutral head stays forward even where the rear painting turns the head. Check the temples, ear edges, collar height, jaw shadow, glove-free fingers and heels. The original gallery projected clothing details across surfaces. The dedicated materials remove that dependency but need further color matching.
+The local review ID begins with `7f4dcd6a7b1d97fa`. Pins at port 9061 belong to the first gallery model. Kade 04 remains available on 9081. New Kade 05 pins live at [9082/notes](http://127.0.0.1:9082/notes). The study uses a separately measured front center at the jacket closure. Its neutral head stays forward even where the rear painting turns the head. Check the temples, ear edges, collar height, jaw shadow, glove-free fingers and heels. The original gallery projected clothing details across surfaces. The dedicated materials remove that dependency but need further color matching.
 
-| Kade views | Mean silhouette IoU, 02 → 04 | Mean absolute RGB error, 02 → 04 |
+| Kade views | Mean silhouette IoU, 02 → 04 → 05 | Mean absolute RGB error, 02 → 04 → 05 |
 | --- | ---: | ---: |
-| Six standing | 81.8% → 87.3% | 17.22 → 21.01 |
-| Six portrait | 83.4% → 82.7% | 24.67 → 28.76 |
-| Two extra rear | 71.3% → 74.7% | 19.60 → 19.20 |
+| Six standing | 81.8% → 87.3% → 87.1% | 17.22 → 21.01 → 20.28 |
+| Six portrait | 83.4% → 82.7% → 85.7% | 24.67 → 28.76 → 28.13 |
+| Two extra rear | 71.3% → 74.7% → 74.7% | 19.60 → 19.20 → 18.34 |
 
-These are per-view averages. Higher overlap and lower error are better. Treat them as diagnostics. Jeremy's visual review determines whether to use a model.
+Revision 05 uses the rear ear studs to register the camera and measures the crown and collar in front and profile. Its hair samples follow the curvature of the skull. These are per-view averages. Higher overlap and lower error are better. Treat them as diagnostics. Jeremy's visual review determines whether to use a model.
 
 ## How to review
 

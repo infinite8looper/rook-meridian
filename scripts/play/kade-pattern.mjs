@@ -17,7 +17,7 @@ function section(rows,h){
  return mix(a,b,(h-a[0])/(b[0]-a[0]));
 }
 const tunic=[
- [1482,66,-73,50],[1465,112,-85,57],[1446,146,-95,61],[1405,162,-105,66],
+ [1482,66,-57,50],[1465,112,-73,57],[1446,146,-95,61],[1405,162,-105,66],
  [1360,157,-109,85],[1320,150,-103,105],[1280,148,-100,118],
  [1240,138,-94,116],[1200,124,-84,107],[1140,114,-72,103],[1100,121,-72,105],
  [1060,132,-79,110],[1020,143,-87,113],[978,151,-99,115],[954,154,-106,114]
@@ -69,6 +69,8 @@ export function buildKade(data){
  if(data.role!=='kade')throw Error('Only fit the Nami Kade reference set');
  const {body,joints,views}=data;
  views['body-1'].center=views['body-1'].camera[1]=244;
+ // The midpoint between the rear ear studs is offset from the sheet centre.
+ if(views['face-4'])views['face-4'].center=views['face-4'].camera[1]=270;
  body.vertices=body.vertices.map((p,i)=>fit(p,body.areas[i]));
  for(const [k,j] of Object.entries(joints)){
   const area=/wrist|hand|elbow|shoulder/.test(k)?'arm':/ankle|hip|knee/.test(k)?'leg':'core';

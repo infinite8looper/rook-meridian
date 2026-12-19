@@ -63,40 +63,50 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   const k=8000/(8000-z);
   const u=267.2-1.5627*(x-1.68)*k;
   const v=255.5+(1575.416-y)*1.5627*k;
-  const cheek=swatch('face-1',288,232,341,267,x*1.6-z*.27,y*1.6);
+  const cheek=blend(swatch('face-1',288,232,341,267,x*1.6-z*.8,y*1.6+z*.61),
+   swatch('face-1',286,141,319,167,1.4*z-.35*x,1.52*y+.09*z),clamp((y-1593)/20));
   const top=clamp((y-1628)/26),jaw=clamp((1534-y)/25);
   const width=min(87-55*top,81-.47*max(0,v-270)-.58*max(0,v-317));
-  const inside=clamp((width-abs(u-267))/15)*clamp((350-v)/12)*clamp((v-129)/8);
+  const inside=clamp((width-abs(u-267))/15)*clamp((z-71)/24)*clamp((350-v)/12)*clamp((v-129)/8);
   const face=blend(blend(cheek,neck,jaw*.58),read('face-1',clamp(u,173,361),clamp(v,125,352)),inside);
   const right=x>0;
   const sx=right?206+1.44*z:338-1.49*z,sy=(right?256:248)+(1571-y)*1.46;
   const side=read(right?'face-3':'face-5',clamp(sx,right?212:170,right?370:326),clamp(sy,186,306));
-  const ear=clamp((a-58)/10)*clamp((59-z)/17)*clamp((1610-y)/12)*clamp((y-1552)/15);
-  const lateral=clamp((96-z)/25)*clamp((y-1512)/20)*clamp((1624-y)/26)*clamp((z-32)/27);
+  const ear=clamp((a-58)/10)*clamp((59-z)/17)*clamp((1610-y)/12)*clamp((y-1552)/15)*clamp((z+11)/16);
+  const lateral=clamp((96-z)/25)*clamp((y-1512)/20)*clamp((1624-y)/26)*clamp((z-32)/27)*clamp((sy-185)/20);
   const hinge=clamp((y-1510)/19)*clamp((1560-y)/22)*clamp((a-20)/28);
   const mandible=read(right?'face-3':'face-5',right?298+z*.59:246-z*.63,288+clamp((1545-y)*.72,-18,26));
   const jawTint=blend(face,mandible,hinge*.8);
   return blend(blend(neck,jawTint,clamp((z+8)/46)*clamp((y-1499)/22)),side,max(ear,lateral));
  }
  function fibres(x,y,z){
-  const u=266-1.55*x,v=256+(1575-y)*1.56;
-  // Blend at the temple and crown. Feather every edge into an interior
-  // lock so an entire row never inherits a single edge texel.
-  const side=x>0,flow=7*sin(.041*x+.036*z+.024*y);
-  const p=swatch('face-1',153,86,220,147,1.24*x+1.1*z+flow,1.1*y+.48*z-.38*x+flow);
-  const gloss=swatch('face-3',158,64,345,152,1.1*x+1.7*z+.5*y,1.54*y+.42*z+.24*x+flow);
-  const crown=blend(p,gloss,.44);
-  const near=read('face-1',clamp(u,134,369),clamp(v,39,188));
-  const fringe=clamp((z-55)/36)*clamp((u-132)/26)*clamp((365-u)/37)
-   *clamp((v-38)/30)*clamp((128+.59*(236-u)-v)/19);
-  const back=read('face-4',clamp(257+x*1.5,155,369),clamp(v,45,275));
-  const nape=clamp((-z-21)/44)*clamp((72-abs(x))/13)*clamp((v-44)/21)*clamp((277-v)/27);
-  const a=side?232+1.47*z:305-1.46*z;
-  const profile=read(side?'face-3':'face-5',clamp(a,124,383),clamp(v,55,202));
-  const mask=side?clamp((190-v)/32):clamp((103+.48*(a-187)-v)/32);
-  const t=clamp((abs(x)-47)/30)*clamp((v-54)/27)*mask
-   *clamp((a-127)/43)*clamp((381-a)/34);
-  return blend(blend(blend(crown,back,nape),profile,t),near,fringe);
+  const v=256+(1575-y)*1.56;
+  const frontArc=Math.atan2(x,z-15),backArc=Math.atan2(x,15-z);
+  const u=266-138*frontArc;
+  // Interior limits follow the painted hairline, including the part.
+  // Feather the four projections in the overlap between adjacent locks.
+  function fall(d){const a=clamp(d);return a*a*(3-2*a)}
+  const frontTop=19+.0078*(u-255)**2;
+  const frontBase=clamp(109+.0043*(u-292)**2+.012*max(0,u-300)**2,102,198);
+  const through=fall((v-frontTop+6)/18)*fall((frontBase-v)/15)*fall((u-112)/28)*fall((392-u)/25);
+  const near=read('face-1',clamp(u,119,383),clamp(v+4,21,199));
+  const backU=270+125*backArc,backV=v+9;
+  const nape=fall((backV-24-.007*(backU-267)**2)/18)*fall((305-.009*(backU-268)**2-backV)/26)*fall((127-abs(backU-270))/23);
+  const back=read('face-4',clamp(backU,149,391),clamp(backV,19,305));
+  const side=x>0;
+  const radius=Math.hypot(x*1.17,z-16)||1;
+  const azimuth=Math.atan2(z-16,abs(x)*1.17);
+  const horizontal=azimuth*min(1,radius/81);
+  const a=side?253+118*horizontal:280-118*horizontal;
+  const profile=read(side?'face-3':'face-5',clamp(a,113,413),clamp(v-2,27,270));
+  const base=side?177+.48*max(0,208-a)-.7*max(0,a-334):clamp(94+.43*(a-183),87,180)+max(0,a-329);
+  const mask=fall((base-v)/22)*fall((v-17-.004*(a-255)**2)/21)*fall((a-120)/24)*fall((390-a)/25);
+  const flow=6*sin(.041*x+.034*z+.025*y);
+  const arc=118*azimuth;
+  const under=blend(swatch('face-3',158,64,339,147,arc*.82+.31*y,1.48*y+.26*arc+flow),
+   swatch('face-4',210,83,323,209,arc*1.3-.16*y,1.42*y+.23*x),.41);
+  const sideLocks=blend(under,profile,mask*fall((abs(x)-21)/42));
+  return blend(blend(sideLocks,back,nape*fall((19-z)/63)),near,through*fall((z-47)/55));
  }
  const metal={ink:[38,43,63],rivet:[135,130,122],scored:[99,78,65],lining:[22,21,26],
   rubber:[33,29,32],brass:[113,93,78],lace:[85,66,55],piping:[87,70,65]};
@@ -141,12 +151,15 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    value=.38+.7*light+face*(.46-.52*light)+grain*.038-jaw*clamp(.93-light)*.48;
   }else if(hair){
    tint=fibres(x,y,z);
-   value=.38+.57*light+grain*.18+(style==='wisp'?.12:0);
+   value=.57+.42*light+grain*.071+(style==='wisp'?.13:0);
+   if(style==='wisp')tint=blend(tint,[161,117,82],.081);
   }else{
    tint=dye(m,x,y,z,grain);
+   if(style==='twill'&&m.name==='Outer jacket'&&z>0&&y>1390)
+    tint=blend(tint,metal.lining,clamp((y-1390-abs(x)*2.5)/12));
    const bright=['rivet','brass'].includes(style);
    const fibre=sin(y*4-x*2+z*2.2)*.052;
-   value=.22+.9*light+grain*.28+fibre+(bright?.4*light**8:0);
+   value=.48+.59*light+grain*.19+fibre+(bright?.3*light**8:0);
   }
   // Soft contact shading around raised seams and overlapping equipment.
   let shadow=0;
