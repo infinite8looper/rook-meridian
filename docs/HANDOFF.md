@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Neutral neckline and eye review
+
+**Review 15** · [Front](http://127.0.0.1:8993/?view=face-1&outfit=all&skin) · [Three-quarter](http://127.0.0.1:8993/?view=face-2&outfit=all&skin) · [Profile](http://127.0.0.1:8993/?view=face-3&outfit=all&skin) · [Comparison](http://127.0.0.1:8993/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-11" 8993`. Check `curl -fsS http://127.0.0.1:8993/notes` for 82f814871adff874. Jeremy endorsed the process. Preserve separate pins and neutral and pose review for each character. No live game change.
+
+**Development 459b0b3f** · See REFERENCE-FITTING.md Construction 15. Fitted the exposed throat separately from the cotton and leather collar turns. Revised eye corners and highlights, neck texture and hair blending. All six portrait overlaps improved. Four colour errors and two standing outlines worsened. Overall 92.251% silhouette, channel error 19.057, exact 4,596 of 2,111,168 pixels. Additional views 81.90% and 90.96%. The requested 99.5% match is still open.
+
+**Checks and next** · Build and 173 selected tests passed, including both throat profiles, garment clearances and rounded seams. Verified rendered frames, served files and rotated pin replay via JavaScript. Browser access host previously unavailable. Audit the rear projection with landmark pairs from shoulder to sole before changing waist or legs. Recheck far-hand visibility and boot angles. Refine wisps, collar volume and expression against new art. Follow the same layered procedure for Kade, Marr and every other cast member. Keep earlier game requirements.
+
 ## December 19 · Jacket construction on the frozen body
 
 **Review 14b** · [Rear torso](http://127.0.0.1:8992/?view=rear-1&focus=torso&outfit=all&skin) · [Front](http://127.0.0.1:8992/?view=body-1&outfit=all&skin) · [Angle comparison](http://127.0.0.1:8992/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-10b" 8992`. Check `curl -fsS http://127.0.0.1:8992/notes` for 60934f4922bab261. Review 14 on 8991 was superseded for a collapsed eyelet centre. Preserve its pins separately. No approval or live game change.
