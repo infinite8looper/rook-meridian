@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Jacket construction on the frozen body
+
+**Review 14b** · [Rear torso](http://127.0.0.1:8992/?view=rear-1&focus=torso&outfit=all&skin) · [Front](http://127.0.0.1:8992/?view=body-1&outfit=all&skin) · [Angle comparison](http://127.0.0.1:8992/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-10b" 8992`. Check `curl -fsS http://127.0.0.1:8992/notes` for 60934f4922bab261. Review 14 on 8991 was superseded for a collapsed eyelet centre. Preserve its pins separately. No approval or live game change.
+
+**Development 115a23db** · See REFERENCE-FITTING.md Construction 14b. Jacket yoke, stitching, waist straps and hardware, narrower rolled cuff, revised worn leather. Body, hair and joints identical to 13. Colour errors dropped in all 14 original frames. Eight outlines regressed slightly. Pooled overlap 91.755%, channel error 19.321, exact RGBA 3,151 of 2,127,213. Additional angles now count as regressions with 81.79% and 90.67% overlap. Still far short of 99.5%.
+
+**Checks and next** · Build and 170 selected tests passed, including cuff coverage and rounded triangle normals. Compared exported renders, checked served comparison and replayed a rotated torso pin in JS. Browser access host unavailable. Prioritise face, hairline, neck and collar fit next. Then investigate pelvic height, far hand occlusion, stance, boot geometry and the rear projection discrepancy. Straight back hem and pocket heights match within about 2 px while obliques differ by around 30 px. Keep neutral review separate from pose review. Repeat the process per character after sign-off, starting with Kade and Marr. Preserve earlier project goals.
+
 ## December 19 · Neutral hand fit and garment clearance
 
 **Review 13** · [Right hand](http://127.0.0.1:8990/?view=body-3&focus=right&outfit=all&skin&marks) · [Left](http://127.0.0.1:8990/?view=body-5&focus=left&outfit=all&skin&marks) · [Independent angles and opacity comparison](http://127.0.0.1:8990/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-09" 8990`. Check `curl -fsS http://127.0.0.1:8990/notes` for 272fec99bf9d5933. Keep each pin with its original study. Live game unchanged and neutral review open.
