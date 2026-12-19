@@ -68,6 +68,30 @@ def segment(a,b,c,d,radial=1):
     return lambda pts:c+(pts-a)@basis.T
 
 
+def hand_size(j,targets):
+    # Joint detectors place the base of the fingers on visible knuckles.
+    # Use both hands and omit the thumb when estimating palm length.
+    palm=[]
+    for side in ('right','left'):
+        s=side[0]
+        wrist=targets[side+'-wrist']
+        for i in range(2,6):
+            bone=j[f'{s}-finger-{i}-1']-j[s+'-hand']
+            observed=targets[f'{side}-hand-{4*i-3}']-wrist
+            palm.append(np.linalg.norm(observed)/np.linalg.norm(bone))
+    lengths={}
+    for i in range(5):
+        for k in range(1,4):
+            def span(side):
+                a=f'{side}-hand-'
+                return np.linalg.norm(targets[a+str(4*i+k+1)]-targets[a+str(4*i+k)])
+            a=f'r-finger-{i+1}-'
+            source=np.linalg.norm(j[a+str(k+1)]-j[a+str(k)])
+            observed=.5*(span('left')+span('right'))
+            lengths[i,k]=np.clip(.25*source+.75*observed,.74*source,1.23*source)
+    return np.clip(np.median(palm),.81,1.12),lengths
+
+
 def portrait(p, targets):
     # Correspondences on the pinned hm08 topology. Interpolate symmetric
     # offsets over the connected mesh. The hairline and cheek silhouette
@@ -133,6 +157,8 @@ def fit(folder,marks):
     transform['head']=head
     transform['neck_01']=lambda v:(spine(v)+head(v))*.5
     regions={}
+    size,lengths=hand_size(j,targets)
+    digits={}
     for side,sign in [('right',1),('left',-1)]:
         s=side[0]
         mask=np.array([sign,1,1])
@@ -153,20 +179,26 @@ def fit(folder,marks):
         # across each palm and use the observed digit axes below it.
         old=frame(joint('finger-3-1')-joint('hand'),joint('finger-5-1')-joint('finger-2-1'))
         new=frame(target('hand-9')-W,target('hand-17')-target('hand-5'))
-        def palm(v,B=old.T@new,origin=joint('hand'),dest=W):
+        def palm(v,B=old.T@np.diag([size,.97,1])@new,origin=joint('hand'),dest=W):
             return dest+(v-origin)@B
         transform['hand_'+s]=palm
         for i,name in enumerate(['thumb','index','middle','ring','pinky']):
             base=joint(f'finger-{i+1}-1')
             root=palm(base)
+            if name=='thumb':
+                # The thumb metacarpal can oppose across the palm.
+                # Blend its measured base with the donor attachment.
+                root+=.15*(target('hand-1')-root)
+            chain=[root.tolist()]
             for k in range(1,4):
                 tip=joint(f'finger-{i+1}-{k+1}')
-                # Preserve the source phalanx lengths. A painted fingertip
-                # is a sample of the pad, not a reliable bone length.
+                # Use a shared length and let each side keep its bend.
                 direction=target('hand-'+str(i*4+k+1))-target('hand-'+str(i*4+k))
-                end=root+np.linalg.norm(tip-base)*unit(direction)
+                end=root+lengths[i,k]*unit(direction)
                 transform[f'{name}_0{k}_{s}']=segment(base,tip,root,end)
+                chain.append(end.tolist())
                 base,root=tip,end
+            digits[side+'-'+name]=chain
         sole=A.copy()
         sole[1]=92
         def foot(v,origin=joint('ankle'),dest=sole,sgn=sign):
@@ -192,7 +224,7 @@ def fit(folder,marks):
     out/=total[:,None]
     labels=np.array(list(regions))[np.argmax(list(regions.values()),axis=0)]
     eyes=portrait(out,targets)
-    return dict(name='Flight base layer',kind='body',eyes=eyes,vertices=out.round(3).tolist(),
+    return dict(name='Flight base layer',kind='body',eyes=eyes,digits=digits,vertices=out.round(3).tolist(),
                 triangles=tri,areas=labels.tolist())
 
 

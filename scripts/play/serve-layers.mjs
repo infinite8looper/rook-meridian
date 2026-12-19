@@ -12,6 +12,8 @@ export function serveLayers(site){
  const index=files.get('index.html');
  const count=index.includes('data-flags="11"')?11:index.includes('data-flags="10"')?10:9;
  const study=digest(Buffer.concat([...files.values()]));
+ // Optional read-only comparison. It never changes the pin namespace.
+ if(existsSync(join(site,"check.html")))files.set("check.html",readFileSync(join(site,"check.html")));
  const log=join(site,'..','rook-layers-'+study.slice(0,16)+'.jsonl');
  const page=files.get('index.html').toString().replace('data-study=""','data-study="'+study+'"');
  function valid(n){

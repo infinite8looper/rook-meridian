@@ -13,11 +13,15 @@ for(const count of [9,10,11])test('layer pins stay local to each review with '+c
  for(const name of ['index.html','face.png','rear.png','body.png','body.obj','wardrobe.obj','joints.json']){
   writeFileSync(join(site,name),name==='index.html'?(count===9?'<body data-study="">':`<body data-study="" data-flags="${count}">`):name);
  }
+ const original=serveLayers(site).study;
+ if(count===11)writeFileSync(join(site,'check.html'),'comparison');
  const {server,study}=serveLayers(site);
+ assert.equal(study,original);
  server.listen(0,'127.0.0.1');
  await once(server,'listening');
  t.after(()=>server.close());
  const address='http://127.0.0.1:'+server.address().port;
+ assert.equal((await fetch(address+'/check.html')).status,count===11?200:404);
  const read=async()=>await (await fetch(address+'/notes')).json();
  const save=(data,origin=address)=>fetch(address+'/notes',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(data)});
  assert.ok((await (await fetch(address)).text()).includes(study));

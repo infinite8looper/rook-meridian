@@ -44,11 +44,50 @@ export function complexion({w,pixels},views,body){
    out[i]=shadow*gain*mix(iris,white[i],ramp(5.15,6.25,d)*ramp(8,13,z-c))+light*90;
   }
  }
+ // Four corners on each nail bed of the pinned hm08 mesh, ordered
+ // from the cuticle to the free edge. Rebuild the frames after fitting.
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const unit=v=>v.map(t=>t/Math.hypot(...v));
+ const fingers=Object.entries(body.digits||{}).map(([key,chain])=>{
+  const [side,name]=key.split('-');
+  const i={index:2072,middle:2264,ring:2456,pinky:2648,thumb:2770}[name]+(side==='left'?6668:0);
+  const [a,b,c,d]=[0,3,4,5].map(j=>body.vertices[i+j]);
+  const base=a.map((v,k)=>(v+b[k])/2),forward=c.map((v,k)=>(v+d[k])/2-base[k]);
+  const axis=unit(forward),edge=a.map((v,k)=>(v+d[k]-b[k]-c[k])/2);
+  const across=unit(edge.map((v,k)=>v-axis[k]*dot(axis,edge)));
+  const bends=chain.slice(0,3).map((p,k)=>[p,unit(p.map((v,j)=>chain[k+1][j]-v))]);
+  return {base,axis,across,bends,length:Math.hypot(...forward),width:Math.hypot(...edge)/2+1.1};
+ });
+ function hand(x,y,z,out){
+  for(const {base,axis,across,bends,length,width} of fingers){
+   if(x*base[0]<0)continue;
+   // Add fine transverse folds at the actual bends of each digit.
+   for(const [p,d] of bends){
+    const q=[x-p[0],y-p[1],z-p[2]],r=dot(q,q);
+    if(r>340)continue;
+    const t=dot(q,d)+.012*r-1.3+.37*Math.sin(z*.6+x*.25);
+    const warm=bell(r/162),crease=(bell(t/.68)+.42*bell((t+2.2)/.51))*warm*
+     (.46+.22*Math.sin(x*.18+z*.33+y*.57))*ramp(310,134,r);
+    out[0]+=8*warm-31*crease;out[1]-=4*warm+24*crease;out[2]-=4*warm+19*crease;
+   }
+   const v=[x-base[0],y-base[1],z-base[2]];
+   const u=dot(v,across),t=dot(v,axis);
+   if(t< -2||t>length+2||Math.abs(u)>width+2)continue;
+   const depth=dot(v,v)-u*u-t*t;
+   if(depth>12)continue;
+   const r=Math.pow((u/width)**4+((t-length*.5)/(length*.5+.9))**4,.25);
+   const plate=ramp(1.06,.91,r)*ramp(12,5,depth);
+   const rim=bell((r-1.09)/.09)*14,tip=ramp(length-.7,length+.4,t)*24;
+   const sheen=bell((u+.9)/1.25)*12+bell(t/1.7)*7;
+   for(let i=0;i<3;i++)out[i]=mix(out[i]-rim,[181,128,109][i]+tip+sheen,plate);
+  }
+ }
  function skin(x,y,z,out,gain,grain){
   const u=x-axis,a=Math.abs(u),side=u>=0;
   // Unobserved regions use a continuous base. Avoid copying facial
   // landmarks through to the back of the head or onto the hands.
   out[0]=158;out[1]=103;out[2]=78;
+  if(y<875&&y>660&&Math.abs(x)>150)hand(x,y,z,out);
   let painted=0;
   function chart(cam,t){
    if(t<=0)return;

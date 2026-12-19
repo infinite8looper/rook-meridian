@@ -13,7 +13,7 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px soli
 #pin:not([hidden]),#saved{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}#comment{flex:1;min-width:145px;border:1px solid #35434d;background:#17222c;padding:8px;border-radius:6px;color:white;font:inherit;margin:0}#saved button{overflow-wrap:anywhere;text-align:left}body:has(#pinmode:checked) canvas{cursor:crosshair!important}
 </style>
 <body data-study="" data-flags="11">
-<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 12</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
+<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 13</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
 <div class="row" style="border:0;padding:0"><select aria-label="Reference angle" id="view"></select>
 <select aria-label="Frame" id="focus"><option value="full">Whole frame</option><option value="torso">Shoulders &amp; waist</option><option value="right">Right hand</option><option value="left">Left hand</option><option value="feet">Feet</option></select>
 <button id="reset">Match camera</button></div></header>
@@ -106,15 +106,28 @@ function paint(){
  if(enabled('marks')){
   ctx.strokeStyle='#fff5d1';ctx.fillStyle='#ffbd76';
   const points=(src,ids)=>path(ids.map(i=>src[i]),false,true);
+  let rows=[];
   if(hand){
    const a=d.hands[focus]||[];
    for(const j of [1,5,9,13,17])points(a,[0,j,j+1,j+2,j+3]);
+   for(const [i,name] of ['thumb','index','middle','ring','pinky'].entries()){
+    const chain=model[0].digits[focus+'-'+name];
+    for(const [k,p] of chain.entries()){
+     const mark=a[4*i+k+1];
+     if(!mark)continue;
+     const [x,y]=project(p,v.sin,v.cos);
+     rows.push({name:focus+' '+name,point:[x,y],mark,error:Math.hypot(x-mark[0],y-mark[1])});
+    }
+   }
+   rows.sort((a,b)=>b.error-a.error);
   }else if(d.body){
    for(let side=0;side<2;side++){
     if(id===(side?'body-5':'body-3'))continue;
     for(const chain of [[11,13,15],[23,25,27]])path(chain.map(i=>d.body[i+side]?.[2]>.65?d.body[i+side]:null),false,true);
    }
-   const rows=standingResiduals(v,d.body,joints,(cam,q)=>project(q,cam.sin,cam.cos));
+   rows=standingResiduals(v,d.body,joints,(cam,q)=>project(q,cam.sin,cam.cos));
+  }
+  if(rows.length){
    ctx.strokeStyle='#fa9050';
    for(const {mark,point} of rows){
     path([mark,point]);
@@ -122,12 +135,10 @@ function paint(){
     ctx.fillStyle='#122736';ctx.fillRect(x-3*ratio,y-3*ratio,6*ratio,6*ratio);
     ctx.fillStyle='#77f9ef';ctx.fillRect(x-2*ratio,y-2*ratio,4*ratio,4*ratio);
    }
-   if(rows.length){
-    const largest=rows[0];
-    note='Gold marks show estimated joints in the painting. Teal marks show the fitted pose. The largest gap in the full view is '+largest.error.toFixed(1)+' px at the '+largest.name+'.';
+   const largest=rows[0];
+    note='Gold marks show estimated joints in the painting. Teal marks show the fitted pose. The largest measured gap is '+largest.error.toFixed(1)+' px at the '+largest.name+'.';
     if(group==='rear')note+=' Rear joints were excluded from the pose fit.';
-   }
-  }else if(d.face.length){
+  }else if(d.face?.length){
    const a=d.face;
    if(d.cheek)for(const j of [1,2])path(d.cheek.map(row=>[row[j]+.5,row[0]+.5]),false,true);
    if(id!=='face-5'){points(a,[33,160,158,133,153,144,33]);points(a,[468])}

@@ -31,12 +31,12 @@ export function pixelCounts(view,rgba,{pixels,w}){
  return {shared,union,absolute,exact};
 }
 
-function summarize(counts){
+export function summarize(counts){
  const {shared,union,exact,absolute}=counts;
  return {...counts,silhouette:shared/union,exactFraction:exact/union,meanRGB:absolute/(3*shared)};
 }
 
-export function scoreLayers(art,site){
+export function reviewRenderer(art,site){
  const html=readFileSync(join(site,'index.html'),'utf8');
  for(const fn of [shadeConstruction,clothFinish,fibreSource(),complexion]){
   if(!html.includes(String(fn)))throw Error('Review shader differs from this checkout');
@@ -57,18 +57,26 @@ export function scoreLayers(art,site){
  }
  const hair=fibres(sheets.face,Array.from({length:6},(_,i)=>views['face-'+(i+1)].camera));
  const skin=complexion(sheets.face,views,model[0]);
+ function render(v){
+  const show=p=>[...project(v,p),p[0]*v.sin+p[2]*v.cos];
+  return shadeConstruction(model,show,colors,v.width,v.height,v.sin,v.cos,
+    (...args)=>clothFinish(...args,hair,skin));
+ }
+ return {page:digest(html),views,sheets,render};
+}
+
+export function scoreLayers(art,site){
+ const {page,views,sheets,render}=reviewRenderer(art,site);
  const total={shared:0,union:0,absolute:0,exact:0},frames={};
  for(const v of Object.values(measure(art).views)){
   const {mask,...camera}=v;
   if(JSON.stringify(camera)!==JSON.stringify(views[v.name]))throw Error('Camera mismatch for '+v.name);
-  const show=p=>[...project(v,p),p[0]*v.sin+p[2]*v.cos];
-  const rgba=shadeConstruction(model,show,colors,v.width,v.height,v.sin,v.cos,
-    (...args)=>clothFinish(...args,hair,skin));
+  const rgba=render(v);
   const counts=pixelCounts(v,rgba,sheets[v.name.split('-')[0]]);
   for(const k of Object.keys(total))total[k]+=counts[k];
   frames[v.name]=summarize(counts);
  }
- return {page:digest(html),pooled:summarize(total),frames};
+ return {page,pooled:summarize(total),frames};
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(process.argv.length!==4)throw Error('Expected ART_FOLDER EXPORTED_REVIEW');

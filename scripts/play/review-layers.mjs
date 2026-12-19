@@ -10,6 +10,7 @@ import {captureHair,groom} from './tailor-hair.mjs';
 import {fibreSource} from './rook-fringe.mjs';
 import {faceRelief} from './rook-expression-fit.mjs';
 import {fitJaw} from './rook-jaw-fit.mjs';
+import {settleHands} from './rook-hand-fit.mjs';
 import {fitShoulders} from './rook-shoulder-fit.mjs';
 import {dress} from './tailor-layers.mjs';
 import {complexion} from './rook-complexion.mjs';
@@ -33,8 +34,8 @@ export function prepare(folder){
 
 export function mannequin(donor,joints){
  const fit=fileURLToPath(new URL('../fit-rook-body.py',import.meta.url));
- return JSON.parse(execFileSync(process.env.ROOK_PYTHON||'python3',[fit,donor],
-  {input:JSON.stringify(joints),maxBuffer:4e6}));
+ return settleHands(JSON.parse(execFileSync(process.env.ROOK_PYTHON||'python3',[fit,donor],
+  {input:JSON.stringify(joints),maxBuffer:4e6})),joints);
 }
 
 function layer(m){
