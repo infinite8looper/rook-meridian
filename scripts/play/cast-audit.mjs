@@ -54,6 +54,8 @@ export function audit(dir,finish=castFinish,inspect){
    finish(...args,sheets,views,true);
   });
   results[name]=statistics(pixels,sheets[name.split('-')[0]],v,detections[name].contours);
+  const original=detections[name].originalContours;
+  if(original)results[name].originalMask=statistics(pixels,sheets[name.split('-')[0]],v,original);
  }
  return {page:digest(html),sources,results};
 }

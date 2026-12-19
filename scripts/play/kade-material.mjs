@@ -1,5 +1,7 @@
 // Rest-space pigment for Kade only. Swatch bounds are local to her own
 // reference crops. Keep skin, hair, garment and gear lookups disjoint.
+import {kadeAtlas} from './kade-atlas.mjs';
+
 export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
  if(!sheets.face||!sheets.body)return;
  const {abs,sin,cos,floor,min,max}=Math;
@@ -7,13 +9,15 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
  const blend=(a,b,t)=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),a[2]+t*(b[2]-a[2])];
  const hash=(a,b)=>{const q=sin(a*12.9898+b*78.233)*43758.5453;return q-floor(q)};
  const repeat=t=>abs(2*(t-floor(t)) - 1);
- function read(key,x,y){
-  const [l,t]=views[key].cell;
-  const {pixels:p,w}=key[0]==='f'?sheets.face:sheets.body;
-  const i=floor(x),j=floor(y),q=((t+j)*w+l+i)*4;
+ const {regions}=kadeAtlas(sheets,views);
+ let material;
+ function read(key,x,y,under){
+  const {pixels:p,w}=regions[material][key];
+  const i=floor(x),j=floor(y),q=(j*w+i)*4;
   const a=x-i,b=y-j;
   const c=k=>(1-b)*(p[k]*(1-a)+p[k+4]*a)+b*(p[k+4*w]*(1-a)+p[k+4*w+4]*a);
-  return [c(q),c(q+1),c(q+2)];
+  const color=[c(q),c(q+1),c(q+2)];
+  return under?blend(under,color,c(q+3)/255):color;
  }
  function swatch(key,l,t,r,b,u,v){
   return read(key,l+(r-l)*repeat(u/(2*(r-l))),t+(b-t)*repeat(v/(2*(b-t))));
@@ -55,11 +59,12 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
  function pigment(x,y,z){
   const a=abs(x-1.68);
   if(y<1410){
-   if(a<162||y>903||y<690)return [36,40,48];
    return hand(x,y,z);
   }
-  const neck=swatch('face-1',219,356,302,394,x*1.45+z,y*1.46+.6*z+.47*x);
-  if(y<1498||z< -15)return neck;
+  const neck=swatch('face-1',222,359,300,388,x*1.45+z,y*1.46+.6*z+.47*x);
+  if(y<1498)return neck;
+  const scalp=blend(neck,[162,108,82],.62);
+  if(z< -18)return blend(neck,scalp,clamp((y-1498)/91));
   const k=8000/(8000-z);
   const u=267.2-1.5627*(x-1.68)*k;
   const v=255.5+(1575.416-y)*1.5627*k;
@@ -68,16 +73,21 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   const top=clamp((y-1628)/26),jaw=clamp((1534-y)/25);
   const width=min(87-55*top,81-.47*max(0,v-270)-.58*max(0,v-317));
   const inside=clamp((width-abs(u-267))/15)*clamp((z-71)/24)*clamp((350-v)/12)*clamp((v-129)/8);
-  const face=blend(blend(cheek,neck,jaw*.58),read('face-1',clamp(u,173,361),clamp(v,125,352)),inside);
+  const tone=blend(cheek,neck,jaw*.58);
+  const brow=read('face-1',clamp(534-u,287,342),clamp(v,164,216),tone);
+  const bridge=clamp((227-u)/18)*clamp((v-159)/13)*clamp((219-v)/18);
+  const face=blend(tone,read('face-1',clamp(u,173,361),clamp(v,125,352),blend(tone,brow,bridge)),inside);
   const right=x>0;
-  const sx=right?206+1.44*z:338-1.49*z,sy=(right?256:248)+(1571-y)*1.46;
-  const side=read(right?'face-3':'face-5',clamp(sx,right?212:170,right?370:326),clamp(sy,186,306));
-  const ear=clamp((a-58)/10)*clamp((59-z)/17)*clamp((1610-y)/12)*clamp((y-1552)/15)*clamp((z+11)/16);
+  const sx=right?222+1.19*z:312-1.22*z,sy=(right?256:248)+(1571-y)*1.46;
+  const side=read(right?'face-3':'face-5',clamp(sx,right?212:170,right?370:326),clamp(sy,186,306),blend(cheek,neck,.4));
+  const ear=clamp((a-50)/10)*clamp((59-z)/17)*clamp((1616-y)/12)*clamp((y-1552)/17)*clamp((z+21)/16);
   const lateral=clamp((96-z)/25)*clamp((y-1512)/20)*clamp((1624-y)/26)*clamp((z-32)/27)*clamp((sy-185)/20);
   const hinge=clamp((y-1510)/19)*clamp((1560-y)/22)*clamp((a-20)/28);
-  const mandible=read(right?'face-3':'face-5',right?298+z*.59:246-z*.63,288+clamp((1545-y)*.72,-18,26));
+  const mandible=read(right?'face-3':'face-5',right?298+z*.59:246-z*.63,288+clamp((1545-y)*.72,-18,26),cheek);
   const jawTint=blend(face,mandible,hinge*.8);
-  return blend(blend(neck,jawTint,clamp((z+8)/46)*clamp((y-1499)/22)),side,max(ear,lateral));
+  const edge=blend(neck,scalp,clamp((y-1498)/91));
+  const forehead=blend(edge,jawTint,clamp((z+13)/62)*clamp((y-1499)/22));
+  return blend(blend(forehead,side,max(ear,lateral)),scalp,clamp((y-1634)/39));
  }
  function fibres(x,y,z){
   const v=256+(1575-y)*1.56;
@@ -109,7 +119,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   return blend(blend(sideLocks,back,nape*fall((19-z)/63)),near,through*fall((z-47)/55));
  }
  const metal={ink:[38,43,63],rivet:[135,130,122],scored:[99,78,65],lining:[22,21,26],
-  rubber:[33,29,32],brass:[113,93,78],lace:[85,66,55],piping:[87,70,65]};
+  rubber:[33,29,32],brass:[113,93,78],lace:[85,66,55],piping:[98,83,75]};
  function dye(m,x,y,z,grain){
   const style=m.finish;
   // A worn overdyed twill with edge abrasion and weave on two scales.
@@ -134,13 +144,20 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    swatch('face-4',227,406,269,444,2*u,2*v);
   const scuff=swatch('body-1',216,223,233,292,u*.76+grain,v*.57);
   const dust=clamp((scuff[0]-52)/47)*.31;
-  return blend(blend(patch,scuff,.14),[129,105,87],dust);
+  const cloth=blend(blend(patch,scuff,.14),[129,105,87],dust);
+  return m.name.includes('flap')?blend(cloth,[93,72,58],.15):cloth;
  }
  for(let i=0;i<w*h;i++){
   if(!depth[i])continue;
   const k=4*i,m=meshes[ids[i]],x=xyz[i*3],y=xyz[i*3+1],z=xyz[i*3+2];
-  const body=m.layer==='base',hair=m.layer==='hair',style=m.finish;
+  const body=m.kind==='body'||m.kind==='eye',hair=m.layer==='hair',style=m.finish;
+  if(m.finish==='liner'){
+   const lamp=pixels[k]/67;
+   for(let c=0;c<3;c++)pixels[k+c]=[32,42,56][c]*lamp;
+   continue;
+  }
   if(body&&!skin)continue;
+  material=body?'skin':hair?'hair':style==='ceramic'||style==='leather'?style:'fabric';
   const ref={body:128,hair:119,eye:167,hardware:237,thread:170,cloth:67}[m.kind];
   const light=pixels[k]/ref,grain=hash(floor(x*2.9+z*1.76),floor(y*3.17+z*.9))-.5;
   let value,tint;
@@ -159,7 +176,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
     tint=blend(tint,metal.lining,clamp((y-1390-abs(x)*2.5)/12));
    const bright=['rivet','brass'].includes(style);
    const fibre=sin(y*4-x*2+z*2.2)*.052;
-   value=.48+.59*light+grain*.19+fibre+(bright?.3*light**8:0);
+   value=.36+.75*light+grain*.19+fibre+(bright?.3*light**8:0);
   }
   // Soft contact shading around raised seams and overlapping equipment.
   let shadow=0;
@@ -167,7 +184,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   for(const d of [1,3,6])for(const j of [i-d,i+d,i-w*d,i+w*d]){
    if(!depth[j]||ids[j]===ids[i]||(hair&&meshes[ids[j]].layer==='hair'))continue;
    const step=here-1/depth[j];
-   if(step>1&&step<52)shadow+=.085*(1-step/60);
+   if(step>1&&step<52)shadow+=.105*(1-step/60);
   }
   for(let c=0;c<3;c++)pixels[k+c]=tint[c]*value*(1-min(.44,shadow));
  }

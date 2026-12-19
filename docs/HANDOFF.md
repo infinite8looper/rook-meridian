@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 06 measurements
+
+**Active focus is Kade only.** Jeremy still sees issues with face shape, body shape, clothing placement and hair/skin and skin/clothing separation. His latest target is about 99% match, superseding the retired threshold and the 92.5/97 discussion. Measure silhouette IoU per view as a shape diagnostic, also compare internal features and textures independently. No visual approval yet. [Kade 06](http://127.0.0.1:9083/?view=face-1&outfit=all&skin) · [Notes](http://127.0.0.1:9083/notes) · [Process and measurements](NEUTRAL-CAST.md). Keep all prior review sites immutable and retain feedback against its own build only.
+
+06 separates the fitted shirt liner from exposed skin and builds disjoint padded material buffers, with a full-source dye isolation test. Corrected masks for fragmented pale plates and the missing rear-1 head are independently traced from artwork. Compare old and corrected mask values in the audit. 187 focused tests and build passed. A fresh solve produced the same parameters byte for byte. Portrait and hand pin replay in the JS test harness passed. Native browser host unavailable. No live game changes.
+
+Next refine internal geometry using the measured eye, brow, lip and jaw residuals. Front eye spacing is about 7 px too close, mouth about 5 px too high. Check cheek, ear and temple deformation and fit of the collar and harness. Neither rear view is at target. After Kade move to Marr alone. His untextured work in progress is preserved under the local Reviews/marr-work-01 folder. Shirt, waistcoat, tied apron, sleeves, trousers and shoes are roughed in with a clearance check over trousers. Head and materials have not been implemented. The remaining 17 character drafts still need individual work. Keep review models separate from animation and main until approved.
+
 ## December 19 · Kade 05 review
 
 **Kade ready for visual review** · [Face](http://127.0.0.1:9082/?view=face-1&outfit=all&skin) · [Pins](http://127.0.0.1:9082/notes). See [NEUTRAL-CAST.md](NEUTRAL-CAST.md). Preserve both Kade sites. Revision 05 corrects the crown, side hair mapping, ears, collar, harness and rear camera. Ten focused tests, 14-view audit, 16 clothing coverage checks and pin replay on the right hand and left profile passed. Still inspect the temple hairline, hand shapes and highlights closely. No posing or in-game changes. Move to Marr individually while feedback is open. Use his own art, coordinates, geometry and material regions.

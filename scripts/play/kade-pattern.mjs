@@ -1,3 +1,4 @@
+import {refineSkin} from './kade-skin.mjs';
 // Nami Kade. Measurements in the tailor's 1743 mm working space.
 // Each station is [height, half breadth, back, front, lateral centre].
 // Keep the inside form, shell, and projecting fittings independently selectable.
@@ -43,8 +44,8 @@ const hip=[
 ];
 const shoe=[
  [233,43,-105,4,137],[215,42,-104,1,137],[182,37,-99,3,137],
- [139,38,-96,13,138],[104,40,-97,42,139],[80,44,-101,75,142],
- [64,46,-103,107,145],[53,49,-106,134,147],[40,52,-109,143,148],
+ [139,38,-96,13,138],[104,40,-97,42,139],[80,44,-101,60,142],
+ [64,46,-103,81,145],[53,49,-106,107,147],[40,52,-109,132,148],
  [27,54,-111,146,148],[14,53,-111,146,148],[0,52,-109,145,148]
 ];
 
@@ -58,9 +59,9 @@ function fit([x,y,z],area){
  const trunk=[x*(1-.093*f*g),y-dy,z*(1-.12*f*g)-f*(13+18*exp((y-1130)/150))*g];
  if(armWeight){
   const [,,,,centre]=section(arm,y-dy);
-  const shift=section([[1490,5],[1400,12],[1250,15],[1080,18],[880,17],[756,16]],y)[1];
+  const shift=section([[1490,5],[1400,12],[1250,15],[1080,18],[880,13],[756,10]],y)[1];
   const hand=clamp((931-y)/56);
-  return mix(trunk,[s*(centre+(a-shift-centre)*(.84+.16*hand)),y-dy,z*(.86+.14*hand)-7*(1-hand)],armWeight);
+  return mix(trunk,[s*(centre+(a-shift-centre)*(.84+.22*hand)),y-dy-4*hand,z*(.86+.14*hand)-7*(1-hand)],armWeight);
  }
  return mix(trunk,[x*.94,y,z*.94-5],legWeight);
 }
@@ -77,7 +78,7 @@ export function buildKade(data){
   j.rest=fit(j.rest||j.xyz,area);
  }
  for(const [k,row] of Object.entries(body.digits))body.digits[k]=row.map(p=>fit(p,'arm'));
- body.layer='base';body.name='Kade fitted anatomy and liner';
+ body.layer='base';body.name='Kade head and hands';
  const parts=[body,...portrait(data)];
  function add(m,finish){m.finish=finish;parts.push(m);return m}
  function seam(name,layer,style,path,r=.96,n=48){
@@ -128,12 +129,41 @@ export function buildKade(data){
  for(const s of [1,-1]){
   const side=s>0?'Right':'Left';
   const sleeve=shell(side+' sleeve','jacket','twill',arm,s,(y,a)=>
-   (1.6+3*exp((y-1093)/105))*(sin(y*.135+s*2+3*cos(a))+.6*sin(y*.24+5*sin(2*a))));
+   (1.1+2.5*exp((y-1093)/105))*(sin(y*.135+s*2+3*cos(a))+.6*sin(y*.24+5*sin(2*a))));
   const pants=shell(side+' trouser leg','trousers','denim',leg,s,(y,a)=>
    (1+3.8*exp((y-421)/154))*(sin(y*.116+s*2+3*cos(a))+.66*sin(y*.205+4*sin(3*a))));
   const boot=shell(side+' boot','boots','boot',shoe,s,(y,a)=>exp((y-130)/46)*1.7*sin(y*.28+4*cos(a)));
   equipment({...tools,s,side,sleeve,pants,boot});
  }
+ // Keep coverage under the removable garments without dyeing any skin.
+ // Partition by anatomy once. At the boundary both pieces use the same
+ // positions, including when a fitting correction moves the whole form.
+ const liner=[],bare=[],rim=new Map();
+ const distances=body.vertices.map(([x,y,z],i)=>body.areas[i].endsWith('arm')?
+  920-y:y-1454-.009*x*x+.31*z);
+ for(const tri of body.triangles){
+  const skin=[],cloth=[];
+  for(let j=0;j<3;j++){
+   const i=tri[j],k=tri[(j+1)%3],a=distances[i],b=distances[k];
+   (a>0?skin:cloth).push(i);
+   if((a>0)===(b>0))continue;
+   const key=Math.min(i,k)+'/'+Math.max(i,k);
+   if(!rim.has(key)){
+    rim.set(key,body.vertices.length);
+    body.vertices.push(mix(body.vertices[i],body.vertices[k],a/(a-b)));
+   }
+   skin.push(rim.get(key));cloth.push(rim.get(key));
+  }
+  for(let i=2;i<skin.length;i++)bare.push([skin[0],skin[i-1],skin[i]]);
+  for(let i=2;i<cloth.length;i++)liner.push([cloth[0],cloth[i-1],cloth[i]]);
+ }
+ const split=triangles=>{
+  const ids=[...new Set(triangles.flat())],index=new Map(ids.map((k,i)=>[k,i]));
+  return {vertices:ids.map(i=>body.vertices[i]),triangles:triangles.map(t=>t.map(i=>index.get(i)))};
+ };
+ const base=split(bare);
+ if(liner.length)add({...split(liner),name:'Opaque flight underlayer',kind:'cloth',layer:'base'},'liner');
+ Object.assign(body,refineSkin(base));
  return parts.map(({areas,...m})=>({...m,layer:m.layer||'base',vertices:m.vertices.map(p=>p.map(x=>{
   if(!Number.isFinite(x))throw Error('Invalid '+m.name+' vertex');
   return +x.toFixed(3);

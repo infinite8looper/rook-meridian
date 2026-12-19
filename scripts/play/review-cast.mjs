@@ -48,7 +48,7 @@ export function exportCast(folder,donor,out){
 
 // Share the review controls and unit conversion. Each fitted study supplies
 // its own geometry and self-contained shader, which are frozen in the page.
-export function exportStudy(folder,out,{views,detections,joints,meta},model,finish,title){
+export function exportStudy(folder,out,{views,detections,joints,meta},model,finish,title,helpers=[]){
  const payload=JSON.stringify({model,views,detections,joints}).replaceAll('<','\\u003c');
  const page=readFileSync(new URL('rook-layers-page.html',import.meta.url),'utf8')
   .replace('Rook · Neutral fit',meta.title+' · Neutral fit')
@@ -61,7 +61,7 @@ export function exportStudy(folder,out,{views,detections,joints,meta},model,fini
   .replace("if(k==='face'){","if(k!=='rear'){")
   .replace('const face={w:sheet.width','sheets[k]={w:sheet.width')
   .replace(/    tone=complexion.*\n    hair=makeFibres.*\n/,'')
-  .replace('/*SHADER*/',()=>[shadeConstruction,finish,standingResiduals].join('\n'))
+  .replace('/*SHADER*/',()=>[shadeConstruction,...helpers,finish,standingResiduals].join('\n'))
   .replace('/*DATA*/',()=>payload);
  mkdirSync(out);
  for(const key of Object.keys(meta.sheets))copyFileSync(join(folder,key+'.png'),join(out,key+'.png'));

@@ -1,3 +1,8 @@
+import {kadeAtlas} from '../scripts/play/kade-atlas.mjs';
+import {fittedPoint} from '../scripts/play/kade-registration.mjs';
+import {kadeContours} from '../scripts/play/kade-contours.mjs';
+import {intervals} from '../scripts/play/cast-wardrobe.mjs';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildKade} from '../scripts/play/kade-pattern.mjs';
@@ -35,7 +40,7 @@ test('only the intended reference swatches reach each surface',()=>{
   [k,{cell:[0,0]}]));
  function render(kind,layer,finish,p,skin=true){
   const pixels=new Uint8ClampedArray([105,100,95,255]);
-  kadeFinish([{layer,kind,finish}],pixels,[0],p,[1/8000],1,1,{body,face},views,skin);
+  kadeFinish([{name:'Test patch',layer,kind,finish}],pixels,[0],p,[1/8000],1,1,{body,face},views,skin);
   return [...pixels];
  }
  const head=()=>render('body','base',null,[0,1570,110]);
@@ -56,4 +61,52 @@ test('only the intended reference swatches reach each surface',()=>{
  assert.notDeepEqual(wrist(),initial[1]);
  assert.deepEqual([plate(),jacket()],[armor,initial[3]]);
  assert.deepEqual(render('body','base',null,[0,1570,110],false),[105,100,95,255]);
+});
+
+const {views}=JSON.parse(readFileSync('docs/art-reference/hearth/kade-01/detections.json'));
+test('each Kade texel including all edge padding uses only its own source material',()=>{
+ const sheets=()=>({
+  face:{w:1536,pixels:new Uint8ClampedArray(1536*1024*4)},
+  body:{w:2172,pixels:new Uint8ClampedArray(2172*724*4)}
+ });
+ const sources=sheets(),masks=kadeAtlas(sheets(),views).regions;
+ const markers={skin:41,hair:83,ceramic:127,leather:191,fabric:251};
+ // Colour every allowed texel. A shared pixel, blank border or tap
+ // on another material fails the test even when it isn't visible.
+ for(const [material,regions] of Object.entries(masks)){
+  for(const [key,{w,valid}] of Object.entries(regions)){
+   const [x,y]=views[key].cell,source=sources[key.split('-')[0]];
+   for(let i=0;i<valid.length;i++)if(valid[i]){
+    const q=((y+Math.floor(i/w))*source.w+x+i%w)*4;
+    if(source.pixels[q])assert.fail('Mixed masks at '+key+' '+i);
+    source.pixels[q]=markers[material];
+   }
+  }
+ }
+ const atlas=kadeAtlas(sources,views);
+ for(const [material,regions] of Object.entries(atlas.regions))
+  for(const [key,{pixels}] of Object.entries(regions))
+   for(let i=0;i<pixels.length;i+=4)
+    if(pixels[i]!==markers[material])assert.fail('Mixed pigment on '+key+' '+i/4);
+});
+
+test('reference repairs include the missing head and plates without changing bare outline data',()=>{
+ for(const [key,x,y] of [['rear-1',305,102],['face-1',36,482],['face-1',474,461]]){
+  const {cell:[,,w,h],contours}=views[key],source=JSON.stringify(contours);
+  const repaired=kadeContours(key,contours,w,h,intervals);
+  assert.ok(intervals(repaired,y+.5).some(([l,r])=>l<=x&&r>x));
+  assert.equal(JSON.stringify(contours),source);
+ }
+ for(const [key,v] of Object.entries(views))if(key.startsWith('body-')||key==='rear-2')
+  assert.equal(kadeContours(key,v.contours,v.cell[2],v.cell[3],intervals),v.contours);
+});
+
+test('the fitted volume preserves left-right symmetry on anatomy and keeps the soles grounded',()=>{
+ for(let y=0;y<1750;y+=21)for(let x=0;x<260;x+=19){
+  for(const z of [-100,-32,45,94]){
+   const a=fittedPoint([x,y,z]),b=fittedPoint([-x,y,z]);
+   assert.deepEqual(a,[-b[0]||0,b[1],b[2]]);
+   if(!y)assert.equal(a[1],0);
+  }
+ }
 });
