@@ -773,6 +773,36 @@ cmp "$art/detections.json" "$models/check.json"
 
 Inspect a changed result manually before adopting it. Detection stability on the same machine is a reproducibility check. It says nothing about anatomical accuracy.
 
+### Construction 06 · jaw support, shirt and outerwear
+
+[Front](http://127.0.0.1:8983/?view=face-1&marks) · [Profile](http://127.0.0.1:8983/?view=face-3&edge&trace) · [Oblique](http://127.0.0.1:8983/?view=face-6&edge) · [Torso](http://127.0.0.1:8983/?view=body-1&focus=torso&outfit=all) · [Rear](http://127.0.0.1:8983/?view=body-4&focus=torso&outfit=all)
+
+Rebuild using the Construction 05 commands with a fresh destination, for example `rook-layers-02`, and serve on 8983. The local server accepts the original nine switches on archived pages and ten on the new page. The new Shirt toggle is independent of Jacket. The newer file has its own notes. The actor with detailed textures and earlier pins stays at 8977. This step affects the neutral review only.
+
+**Which observations to trust.** Both profile outlines turn back towards the throat below row 336. The trained detector put chin point 152 near rows 319 and 325. A facial landmark can denote a feature inside the visible silhouette or an estimate behind it. Dragging the mesh edge onto that point shortens the lower face. Preserve the point set for comparison. Fit the exposed surface against visible edges. Measure a folded edge, a material transition and an outer contour separately.
+
+In the front portrait, the outer person mask includes hair. Measure the inward transition to skin on 16 rows near each jaw edge using the red-green channel of the Lab image. Use the paired width to preserve symmetry. The two profiles supply depth and the underside of the chin from segmented contours. Cross projected triangle edges at each sample and share a continuous displacement field between both sides. Fade the width adjustment before the mouth. An earlier version improved the profiles but worsened face-6 to 5.46 px. Keep the pupil, limbus and iris on the ocular surfaces. Keep the camera calibration fixed.
+
+| Portrait | Visible edge RMS before → after (px) | 12 detected midline points RMS before → after (px) |
+| --- | ---: | ---: |
+| face-1 | Hair overlaps the outer face | 5.693 → 4.238 |
+| face-2 | 6.552 → 4.074 | 3.626 → 3.418 |
+| face-3 | 8.591 → 2.754 | 7.135 → 8.465 |
+| face-5 | 6.265 → 1.342 | 4.416 → 6.995 |
+| face-6 | 3.150 → 2.161 | 10.487 → 10.602 |
+
+For each edge score, compare the outermost rendered body pixel with a separate native studio-background classification on rows 244–334, on the visible facial side. The point score uses the same 12 pinned hm08 vertices as Construction 05. Both measurements have limitations. Automatic point disagreement increased on three views even though the visible edge improved on all four measurable views. Both obliques stayed outside the new jaw solve. The earlier landmark fit used face-2. Both have been inspected during development, so obtain new independent checks. The fitted mesh retained its connectivity with no triangle flips compared with Construction 05. These regional checks do not establish the 99.5% target.
+
+**Construction order for each character**
+
+1. Start with the approved views and a new character folder. Record camera convention, landmarks, sheet hashes, body prior and independent validation angles. Calibrate the hand crops and transition windows on the new subject. The crop numbers in segment-rook.py and jaw sampling limits in rook-jaw-fit.mjs are specific to Rook. Keep the detector models and coordinate conventions reusable.
+2. Freeze the connected neutral body. Compare projected skin independently of hair and garments. Review the face, chin underside, neck and hands on both sides. Preserve anchors, residuals and revision-specific pins. Check for normal reversals, extreme triangle area ratios and changes outside the selected anatomy.
+3. Record the garment inventory, overlap order and pattern in the character folder. Rook's outerwear.json contains opening widths and the folded collar sections in millimetres. Derive new measurements for every wearer. For Rook the shirt and jacket use a common fitted torso form with different ease, independently cut openings, collars, sleeves and fasteners. Jacket hardware follows the measured surface and depth of the hem. Check the turned cuff and wristband against the arm inside. Sleeve folds are a neutral approximation, without a moving fabric simulation.
+4. Inspect body alone, shirt alone, jacket alone and all layers. In the front coverage test only the observed open V may show skin within the tested torso. Check from behind and rotate through both obliques. The procedural grain uses local surface coordinates. The optional renderer applies contact shading only after resolving the visible surfaces. The OBJ files contain geometry, without the browser shading.
+5. Compare with fresh angles, collect pins and get neutral approval before posing. Test the same process with Kade and Marr before expanding to all speaking and background characters. Reuse the fitting and validation process, never Rook's proportions or costume pattern unchanged.
+
+Open issues include the simplified hair envelope, untextured skin, the brow and jaw transitions, collar thickness, the sleeve-to-shoulder join, side pockets, trouser folds and seams, boot construction and material wear. The shirt derives from the jacket form and still needs independent drape checks. Inspect all angles for intersections. Keep this construction model separate from the production actor.
+
 ## Rook 01 · fit texture to the detailed neutral actor
 
 [Texture comparison](http://127.0.0.1:8977/inspect.html#face-1) · [Pin review](http://127.0.0.1:8977/#rook/face-1/sheet) · [Full report](art-reference/hearth/rook-01/pigment-fit.json)

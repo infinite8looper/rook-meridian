@@ -6,11 +6,14 @@ import {execFileSync} from 'node:child_process';
 import {measure} from './reference-tailor.mjs';
 import {skeleton,facePoints} from './rook-skeleton.mjs';
 import {obj} from './tailor-shell.mjs';
+import {fitJaw} from './rook-jaw-fit.mjs';
 import {dress} from './tailor-layers.mjs';
+import {clothFinish} from './tailor-finish.mjs';
 import {shadeConstruction} from './tailor-render.mjs';
 
 export function prepare(folder){
  const data=measure(folder);
+ data.outerwear=JSON.parse(readFileSync(join(folder,'outerwear.json')));
  const detections=JSON.parse(readFileSync(join(folder,'detections.json')));
  for(const [key,hash] of Object.entries(data.sources)){
   if(detections.sources[key]!==hash)throw Error('Stale detection sheet '+key);
@@ -30,17 +33,17 @@ export function mannequin(donor,joints){
 }
 
 function layer(m){
- return ({body:'base',eye:'base',cloth:'trousers',boot:'boots',band:'band',hair:'hair'})[m.kind]||'jacket';
+ return m.layer||({body:'base',eye:'base',cloth:'trousers',boot:'boots',band:'band',hair:'hair'})[m.kind]||'jacket';
 }
 
 function exportReview(folder,donor,out){
  const {data,views,detections,joints}=prepare(folder);
- const body=mannequin(donor,joints);
+ const {body}=fitJaw(mannequin(donor,joints),{views,detections});
  const {meshes}=dress(body,data);
  const model=meshes.map(({areas,...m})=>({...m,layer:layer(m),vertices:m.vertices.map(q=>q.map(x=>+x.toFixed(3)))}));
  const payload=JSON.stringify({model,views,detections,joints}).replaceAll('<','\\u003c');
  const page=readFileSync(new URL('rook-layers-page.html',import.meta.url),'utf8')
-  .replace('/*SHADER*/',()=>shadeConstruction.toString()).replace('/*DATA*/',()=>payload);
+  .replace('/*SHADER*/',()=>shadeConstruction.toString()+'\n'+clothFinish.toString()).replace('/*DATA*/',()=>payload);
  mkdirSync(out);
  for(const key of Object.keys(data.sources))copyFileSync(join(folder,key+'.png'),join(out,key+'.png'));
  writeFileSync(join(out,'index.html'),page);

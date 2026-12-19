@@ -108,6 +108,23 @@ def hand_points(hand,rgb,box):
             a-3<=x<c+3 and b-8<=y<d+3 else None for (x,y),delta in zip(pts,diff)]
 
 
+def cheek_edges(rgb):
+    # The automatic foreground includes the hair. Search only the two
+    # observed skin boundaries of Rook's front portrait, below the ears
+    # and above the open collar. Recalibrate these windows on a new sheet.
+    red=cv2.cvtColor(rgb,cv2.COLOR_RGB2Lab)[:,:,1]
+    colour=cv2.GaussianBlur(red.astype(float),(5,5),1.3)
+    rows=[]
+    for y in range(257,336,5):
+        row=colour[y]
+        left=max(range(189,202),key=lambda i:row[i+2]-row[i-2])
+        right=max(range(364,379),key=lambda i:row[i-2]-row[i+2])
+        if min(row[left+2]-row[left-2],row[right-2]-row[right+2])<3:
+            raise ValueError(f'Check skin boundary on row {y}')
+        rows.append([y,left,right])
+    return rows
+
+
 def process(art, models):
     meta=json.loads((art/'reference.json').read_text())
     zones=json.loads((art/'hand-regions.json').read_text())
@@ -137,6 +154,8 @@ def process(art, models):
             prior=prediction.category_mask.numpy_view().reshape(h,w)!=0
             mask=sam(src,prior)
             row={'cell':cell,'contours':paths(mask)}
+            if key=='face-1':
+                row['cheek']=cheek_edges(src)
             if kind=='face':
                 faces=face.detect(img).face_landmarks
                 row['face']=[[round(p.x*w,2),round(p.y*h,2)] for p in faces[0]] if faces else []

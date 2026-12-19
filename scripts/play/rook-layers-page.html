@@ -12,8 +12,8 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px soli
 @media(max-width:750px){body{padding:10px}main{gap:5px}canvas{height:48vh}.bar,.row{padding:7px;font-size:11px;letter-spacing:.2px}nav{gap:5px}.pill,button,select{padding:6px;font-size:13px}}
 #pin:not([hidden]),#saved{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}#comment{flex:1;min-width:145px;border:1px solid #35434d;background:#17222c;padding:8px;border-radius:6px;color:white;font:inherit;margin:0}#saved button{overflow-wrap:anywhere;text-align:left}body:has(#pinmode:checked) canvas{cursor:crosshair!important}
 </style>
-<body data-study="">
-<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 05</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
+<body data-study="" data-flags="10">
+<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 06</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
 <div class="row" style="border:0;padding:0"><select aria-label="Reference angle" id="view"></select>
 <select aria-label="Frame" id="focus"><option value="full">Whole frame</option><option value="torso">Shoulders &amp; waist</option><option value="right">Right hand</option><option value="left">Left hand</option><option value="feet">Feet</option></select>
 <button id="reset">Match camera</button></div></header>
@@ -29,15 +29,15 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px soli
 <button id="save">Save note</button><span role="status" id="info"></span></form><div id="saved"></div>
 <p id="message"></p>
 <p>Blue shows the continuous mannequin. Toggle the garments to inspect their fit. Turning the model hides its outline on the painting until the cameras match.</p>
-<footer>Download <a href="body.obj" download>Body OBJ</a><a href="wardrobe.obj" download>Clothing OBJ</a><a href="joints.json" download>Joint measurements</a><a href="http://127.0.0.1:8981/">Hand study</a><a href="http://127.0.0.1:8977/#rook/face-1/sheet">Detailed actor &amp; earlier pins</a></footer>
+<footer>Download <a href="body.obj" download>Body OBJ</a><a href="wardrobe.obj" download>Clothing OBJ</a><a href="joints.json" download>Joint measurements</a><a href="http://127.0.0.1:8982/">Previous fit</a><a href="http://127.0.0.1:8981/">Hand study</a><a href="http://127.0.0.1:8977/#rook/face-1/sheet">Detailed actor &amp; earlier pins</a></footer>
 <script>
 'use strict';
 /*SHADER*/
 const {model,views,detections,joints}=/*DATA*/;
-const colors={eye:'#4c6b7b',body:'#80a7b7',welt:'#bc946a',sole:'#302b30',pocket:'#8f634e',flap:'#735041',hardware:'#edd19a',coat:'#a37c60',cloth:'#737c90',band:'#fff3c9',trim:'#b48b66',lining:'#ceb493',hair:'#77553c',boot:'#885b47'};
+const colors={brass:'#b68e58',fastener:'#543c2a',cotton:'#ad8b68',cottonShade:'#826043',buttonhole:'#795338',thread:'#d0b389',binding:'#352321',waxed:'#aa8054',facing:'#654739',liningDark:'#302327',pupil:'#111b21',irisCore:'#345061',iris:'#42687a',limbus:'#223340',eye:'#a7b4b7',body:'#80a7b7',welt:'#bc946a',sole:'#302b30',pocket:'#73513d',flap:'#624636',hardware:'#edd19a',coat:'#634940',cloth:'#504a4a',band:'#fff3c9',trim:'#634435',lining:'#ceb493',hair:'#77553c',boot:'#885b47'};
 const el=k=>document.getElementById(k),enabled=k=>el(k).checked;
 const query=new URLSearchParams(location.search),images={};
-const layers={jacket:'Jacket',trousers:'Trousers',boots:'Boots',band:'Wristband',hair:'Hair volume'};
+const layers={shirt:'Shirt',jacket:'Jacket',trousers:'Trousers',boots:'Boots',band:'Wristband',hair:'Hair volume'};
 for(const [id,name] of Object.entries(layers)){
  const label=document.createElement('label');label.className='pill';
  const box=document.createElement('input');box.type='checkbox';box.id=id;
@@ -67,7 +67,7 @@ function paint(){
  const id=el('view').value,v=views[id],d=detections[id],focus=el('focus').value;
  const group=id.split('-')[0],hand=['right','left'].includes(focus);
  const yaw=v.camera[0]+turn,S=Math.sin(yaw*Math.PI/180),C=Math.cos(yaw*Math.PI/180);
- const art=el('art'),solid=el('solid'),ratio=Math.min(devicePixelRatio||1,2);
+ const art=el('art'),solid=el('solid'),ratio=Math.min(devicePixelRatio||1,start?.length?1:2);
  const W=Math.round(art.clientWidth*ratio),H=Math.round(art.clientHeight*ratio);
  if(!W||!H)return;
  for(const canvas of [art,solid]){canvas.width=W;canvas.height=H}
@@ -99,7 +99,8 @@ function paint(){
  ctx.lineWidth=ratio;ctx.strokeStyle='#ffce74';
  if(enabled('trace'))for(const loop of d.contours)path(loop.map(([x,y])=>[x+.5,y+.5]),true);
  let note='Joint positions under fabric are estimates. Use the hand frames for individual fingers.';
- if(d.face)note=d.face.length?'The face fit uses a selection of visible points. The remaining features follow the base mesh.':'No face detected on the back of the head.';
+ if(d.cheek)note='Paired skin edges show the observed lower face and neck widths.';
+ else if(d.face)note=d.face.length?'The face fit uses a selection of visible points. The remaining features follow the base mesh.':'No face detected on the back of the head.';
  if(hand)note=d.hands[focus]?.some(Boolean)?'Finger points kept where both rotations agreed. Some joints may be concealed.':'No reliable detection for this hand at this angle.';
  if(group==='rear'||id==='face-6')note+=' This angle was excluded from the landmark fit.';
  if(enabled('marks')){
@@ -115,6 +116,7 @@ function paint(){
    }
   }else if(d.face.length){
    const a=d.face;
+   if(d.cheek)for(const j of [1,2])path(d.cheek.map(row=>[row[j]+.5,row[0]+.5]),false,true);
    if(id!=='face-5'){points(a,[33,160,158,133,153,144,33]);points(a,[468])}
    if(id!=='face-3'){points(a,[362,385,387,263,373,380,362]);points(a,[473])}
    points(a,[1]);points(a,Math.abs(v.camera[0])<80?[61,37,0,267,291,314,17,84,61]:[0,17]);
@@ -122,7 +124,7 @@ function paint(){
  }
  const show=q=>{const [x,y,z]=project(q,S,C);return [W/2+(x-mx)*scale,H/2+(y-my)*scale,z]};
  const meshes=model.filter(m=>enabled(m.layer));
- const pixels=shadeConstruction(meshes,show,colors,W,H,S,C);
+ const pixels=shadeConstruction(meshes,show,colors,W,H,S,C,clothFinish);
  out.putImageData(new ImageData(pixels,W,H),0,0);
  el('edge').disabled=turn!==0;
  if(enabled('edge')&&!turn){
@@ -146,7 +148,7 @@ for(const k of ['base','trace','marks','edge','zoom',...Object.keys(layers)])el(
 const pad=el('solid');
 pad.onpointerdown=e=>{if(el('pinmode').checked)return;pad.setPointerCapture(e.pointerId);start=[e.clientX,turn]};
 pad.onpointermove=e=>{if(start){turn=start[1]+(e.clientX-start[0])*240/pad.clientWidth;refresh()}};
-pad.onlostpointercapture=()=>{start=null};
+pad.onlostpointercapture=()=>{start=null;refresh()};
 pad.onkeydown=e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){turn+=e.key==='ArrowLeft'?-5:5;refresh();e.preventDefault()}
 };

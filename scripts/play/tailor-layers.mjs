@@ -1,6 +1,7 @@
 // The inner surface is read only. Resolve garment clearance in horizontal
 // sections, allowing the outside to expand while retaining measured ease.
 import {skinSurface} from './tailor-surface.mjs';
+import {fronts,fasteners,pocketSeams,sleeveFold,shirtSleeve} from './tailor-coat.mjs';
 import {loft} from './tailor-shell.mjs';
 import {shapeJacket,fastenJacket} from './tailor-features.mjs';
 
@@ -18,7 +19,6 @@ function garment(p){
  if(p.name==='Turned cuff'||p.name==='Left cuff'){
   return {...p,rings:rows.map(r=>({...r,width:r.width+12,depth:r.depth+12}))};
  }
- if(p.name==='Collar')return {...p,rings:[ring(-4,1498,-17,164,133),ring(-3,1480,-17,192,145),ring(-3,1458,-15,241,152)]};
  return p;
 }
 
@@ -89,44 +89,56 @@ function soften(mesh){
  }
 }
 
+// Latitude runs out from the pupil, so the iris and limbus remain
+// attached to the eye through every view, including true profiles.
 function eyes(centres){
- const meshes=[];
- for(const [x,y,z] of centres){
-  const vertices=[],triangles=[];
-  for(let i=0;i<=16;i++)for(let j=0;j<32;j++){
-   const a=Math.PI*(i+.01)/16.02,b=Math.PI*j/16;
-   vertices.push([x+14.8*Math.sin(a)*Math.cos(b),
-    y+14.2*Math.cos(a),z+16*Math.sin(a)*Math.sin(b)]);
-   if(i){
-    const k=i*32+j,l=i*32+(j+1)%32;
-    triangles.push([k-32,l-32,l],[k-32,l,k]);
+ const segments=48;
+ return centres.map(([x,y,z])=>{
+  const vertices=[],triangles=[],strips=[];
+  const angles=[.0001,.08,.16,.235,.31,.37,.42,...Array.from({length:24},(_,i)=>.42+(Math.PI-.4201)*(i+1)/24)];
+  for(const [i,a] of angles.entries()){
+   if(i)strips.push(i<=2?'pupil':i===3?'irisCore':i<=5?'iris':i===6?'limbus':'eye');
+   for(let j=0;j<segments;j++){
+    const b=Math.PI*2*j/segments;
+    vertices.push([x+14.8*Math.sin(a)*Math.cos(b),
+     y+14.2*Math.sin(a)*Math.sin(b),z+16*Math.cos(a)]);
+    if(i){
+     const k=i*segments+j,l=i*segments+(j+1)%segments;
+     triangles.push([k-segments,k,l],[k-segments,l,l-segments]);
+    }
    }
   }
-  meshes.push({name:x>0?'Right eye':'Left eye',kind:'eye',vertices,triangles});
- }
- return meshes;
+  return {name:x>0?'Right eye':'Left eye',kind:'eye',vertices,triangles,segments,strips};
+ });
 }
 
 export function dress(body,data){
  const meshes=[body,...eyes(body.eyes)];
  for(const source of data.pieces){
-  if(['skin','hand'].includes(source.kind))continue;
+  if(['skin','hand'].includes(source.kind)||source.name==='Collar')continue;
   const p=garment(source),m=loft(p);
   if(p.last)m.strips=p.rings.slice(1).map(r=>r.strip);
   if(p.name==='Jacket')shapeJacket(m,data.marks);
   if(p.kind!=='hair')drape(m,p,body,p.kind==='band'?3:/cuff|hem|Collar/.test(p.name)?10:7);
   if(!p.last&&p.kind!=='band')soften(m);
   if(p.kind==='coat'||p.kind==='cloth'){drape(m,p,body,10);soften(m)}
-  if(p.kind==='coat')drape(m,p,body,4);
+  if(p.kind==='coat')drape(m,p,body,p.name==='Jacket'?12:9);
+  if(p.name.endsWith(' sleeve')||p.name==='Turned cuff')sleeveFold(m);
+  if(p.name.endsWith(' sleeve'))meshes.push(shirtSleeve(m));
+  if(p.name==='Turned cuff')for(const q of m.vertices){
+   q[0]=228+1.105*(q[0]-228);q[2]*=1.105;
+  }
   if(p.name==='Jacket'||p.name==='Jacket hem')for(const q of m.vertices){
    const factor=1+.082*Math.max(0,Math.min(1,(1090-q[1])/88));
    q[0]*=factor;q[2]*=factor;
   }
-  if(p.name==='Collar')for(const q of m.vertices)q[1]-=62*Math.max(0,q[2]/88)**2;
   meshes.push(m);
  }
  const get=name=>meshes.find(m=>m.name===name);
- meshes.push(...fastenJacket(get('Jacket'),data,get('Jacket hem')));
+ const details=fastenJacket(get('Jacket'),data,get('Jacket hem'));
+ meshes.push(...fasteners(details,get('Jacket hem'),get('Jacket')),...pocketSeams(details));
+ const jacket=get('Jacket');
+ meshes.splice(meshes.indexOf(jacket),1,...fronts(jacket,data.outerwear));
  return {meshes:[...meshes.filter(m=>m.kind!=='cloth'),trousers(meshes.filter(m=>m.kind==='cloth'))],guides:[]};
 }
 

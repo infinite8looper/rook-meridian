@@ -1,0 +1,50 @@
+// The fibre pattern is sampled in the neutral garment's own coordinates.
+// The phase stays with the same patch of cloth as the camera orbits.
+export function clothFinish(meshes,pixels,ids,xyz,depth,w,h){
+ function hash(x,y,z){
+  let n=Math.imul(x,2891336453)^Math.imul(y,2246822519)^Math.imul(z,3266489917);
+  n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);
+  return ((n^(n>>>16))>>>0)/4294967296;
+ }
+ const mix=(a,b,t)=>a+(b-a)*t;
+ function noise(x,y,z){
+  const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);
+  const a=x-i,b=y-j,c=z-k;
+  return mix(mix(mix(hash(i,j,k),hash(i+1,j,k),a),mix(hash(i,j+1,k),hash(i+1,j+1,k),a),b),
+   mix(mix(hash(i,j,k+1),hash(i+1,j,k+1),a),mix(hash(i,j+1,k+1),hash(i+1,j+1,k+1),a),b),c);
+ }
+ const surfaces=meshes.map(m=>['coat','flap','pocket','trim','facing','boot'].includes(m.kind)?1:
+  ['cotton','cloth','lining','buttonhole'].includes(m.kind)?2:0);
+ const taps=[-1,1,-w,w,-4,4,-4*w,4*w,-7*w-7,7*w-7,-7*w+7,7*w+7];
+ for(let q=0;q<depth.length;q++){
+  if(!depth[q])continue;
+  let shadow=0;
+  const range=1/depth[q];
+  if(q>7*w+7&&q<depth.length-7*w-7&&q%w>=7&&q%w<w-7){
+   for(const offset of taps){
+    const j=q+offset;
+    if(ids[q]===ids[j]||depth[j]<=depth[q])continue;
+    const dist=range-1/depth[j];
+    shadow+=Math.min(1,dist/3)*Math.max(0,1-dist/55);
+   }
+  }
+  let gain=1,wear=0;
+  const fabric=surfaces[ids[q]];
+  if(fabric){
+   const x=xyz[q*3],y=xyz[q*3+1],z=xyz[q*3+2];
+   const coarse=noise(x*.047,y*.061,z*.046);
+   const grain=noise(x*1.14,y*1.27,z*1.16);
+   if(fabric===1){
+    const creases=noise((x+z*.4)*.25,y*.29,z*.19);
+    const cracks=noise((x+y*.41)*.56,(y-x*.44)*.13,z*.4);
+    gain=.65+.35*coarse+.25*(grain-.5)+.25*(creases-.5);
+    wear=Math.max(0,coarse*.58+creases*.43+cracks*.56+grain*.43-1.23)*118;
+   }else{
+    const weave=Math.sin((x+z)*3.8)*Math.sin(y*4.1);
+    gain=.87+.17*coarse+.2*(grain-.5)+.042*weave;
+   }
+  }
+  const shade=1-Math.min(.44,.068*shadow);
+  for(let i=0;i<3;i++)pixels[q*4+i]=shade*(gain*pixels[q*4+i]+wear*(1-.23*i));
+ }
+}

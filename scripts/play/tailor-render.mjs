@@ -1,9 +1,11 @@
 // Shared by the offline review page and the render tests. Keep this
 // function self contained so the exported workbook works from file://.
-export function shadeConstruction(meshes,show,colors,width,height,S,C){
+export function shadeConstruction(meshes,show,colors,width,height,S,C,finish){
  const pixels=new Uint8ClampedArray(4*width*height);
  const depth=new Float32Array(width*height);
- for(const m of meshes){
+ const surface=finish?new Uint16Array(width*height):null;
+ const xyz=finish?new Float32Array(width*height*3):null;
+ for(const [meshIndex,m] of meshes.entries()){
   const color=kind=>Number.parseInt((colors[kind]??colors[m.kind]).slice(1),16);
   const base=color(m.kind),strips=m.strips?.map(color);
   const nails=m.nailFaces?new Set(m.nailFaces):null;
@@ -44,11 +46,17 @@ export function shadeConstruction(meshes,show,colors,width,height,S,C){
     const d=w*a[2]+u*b[2]+v*c[2],q=y*width+x;
     if(d<=depth[q])continue;
     depth[q]=d;
+    if(finish){
+     surface[q]=meshIndex;
+     const A=m.vertices[ia],B=m.vertices[ib],D=m.vertices[ic];
+     for(let axis=0;axis<3;axis++)xyz[q*3+axis]=(w*a[2]*A[axis]+u*b[2]*B[axis]+v*c[2]*D[axis])/d;
+    }
     const t=(w*a[3]+u*b[3]+v*c[3])/d;
     pixels[4*q]=(rgb>>16)*t;pixels[4*q+1]=(rgb>>8&255)*t;
     pixels[4*q+2]=(rgb&255)*t;pixels[4*q+3]=255;
    }
   }
  }
+ if(finish)finish(meshes,pixels,surface,xyz,depth,width,height);
  return pixels;
 }
