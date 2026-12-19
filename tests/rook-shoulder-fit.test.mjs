@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {project} from '../scripts/play/reference-tailor.mjs';
 import {prepare,mannequin} from '../scripts/play/review-layers.mjs';
 import {fitJaw} from '../scripts/play/rook-jaw-fit.mjs';
 import {faceRelief} from '../scripts/play/rook-expression-fit.mjs';
@@ -19,9 +20,28 @@ test('shoulder sections improve from both sides without tearing the dressed mode
   assert.ok(pattern.vertices.length<sleeve.vertices.length);
   assert.ok(meshes.some(m=>m.name===side+' armhole 0'));
  }
+ const piece=name=>meshes.find(m=>m.name===name);
+ for(const side of ['Left','Right']){
+  for(const name of ['eyelet brass','eyelet espresso','point edge','waist adjustment']){
+   assert.ok(piece(side+' '+name).trim);
+  }
+ }
+ const cuff=piece('Turned cuff'),n=cuff.segments;
+ for(let i=0;i<n;i++){
+  const span=cuff.vertices[i][1]-cuff.vertices.at(i-n)[1];
+  assert.ok(span>50&&span<70);
+ }
  const before=meshes.map(m=>m.vertices);
  const marks=structuredClone(joints);
  const {rows}=fitShoulders(meshes,data.views,joints,shoulderPattern);
+ // The centre of the back yoke sits near row 157 on the full
+ // rear painting. Both cord and stitching should reach the join.
+ for(const name of ['Back yoke','Back seam']){
+  const seam=piece(name);
+  assert.ok(seam.trim);
+  const middle=seam.vertices.map(p=>project(data.views['body-4'],p)).filter(([x])=>Math.abs(x-190)<2);
+  assert.ok(middle.length&&middle.every(([,y])=>Math.abs(y-157)<7));
+ }
  const after=shoulderSections(meshes,data.views);
  const untrimmed=meshes.filter(m=>!m.trim);
  assert.ok(untrimmed.length<meshes.length);

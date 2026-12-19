@@ -115,19 +115,25 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
     if(meshes[ids[q]].layer==='boots'){
      wear*=.36;gain+=.045;
     }else{
-     // Long, broken lines where the dye has worn off the raised
-     // grain. Keep small scuffs connected across adjacent panels.
+     // Worn grain follows connected dye breaks several cm long. Warp
+     // the paths with the same low-frequency folds across all panels.
      const bend=noise(x*.044,z*.048,y*.07);
-     const mark=(i,j,k)=>Math.max(0,1-21*Math.abs(noise(i,j,k)-.5));
-     const vein=mark(.043*x+.45*bend,.019*y+.135*creases,.045*z+.18*coarse);
-     const cross=mark(.02*x-.21*coarse,.048*y+.22*bend,.027*z+.16*creases);
+     const curl=noise(y*.064,x*.056,z*.066);
+     const u=.048*x+.46*curl+.108*creases;
+     const v=.043*y+.46*bend+.051*grain;
+     const along=.048*z+.38*coarse+.082*cracks;
+     const vein=Math.abs(noise(u,v*.76,along)-.5);
+     const cross=Math.abs(noise(.84*u+7.5,v*1.31,along*.85-.28*v)-.5);
+     const line=Math.max(0,1-28*Math.min(vein,cross));
      const shoulder=Math.max(0,Math.min(1,(y-1270)/149));
      const sleeve=meshes[ids[q]].name?.endsWith(' sleeve');
-     const abrasion=.67+.35*shoulder+(turned?.35:0);
-     wear=abrasion*(.15*wear+Math.max(vein,cross)*Math.max(0,grain+.8*coarse+.63*cracks-.82)*64);
-     gain+=.14*(bend-.5)+.061+.113*shoulder+(sleeve?.094:0);
+     const elbow=sleeve?Math.exp(-(((y-1120)/87)**2)):0;
+     const abrasion=.48+.52*shoulder+.21*elbow+(turned?.29:0);
+     const strand=Math.max(0,.65*grain+.68*coarse+.43*cracks-.39);
+     wear=abrasion*(.11*wear+line*strand*79);
+     gain+=.14*(bend-.5)+.036+.103*shoulder+(sleeve?.113:0);
     }
-    gain+=.19*(grain-.5);
+    gain+=(meshes[ids[q]].layer==='boots'?.19:.01)*(grain-.5);
    }else{
     const twill=fabric===3;
     const weave=Math.sin((x+z)*3.8)*Math.sin(y*4.1);

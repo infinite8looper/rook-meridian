@@ -154,7 +154,7 @@ export function dress(body,data){
  for(const m of meshes.filter(m=>m.name.endsWith(' sleeve')))meshes.push(shirtSleeve(m));
  const get=name=>meshes.find(m=>m.name===name);
  const details=fastenJacket(get('Jacket'),data,get('Jacket hem'));
- meshes.push(...fasteners(details,get('Jacket hem'),get('Jacket')),...pocketSeams(details));
+ meshes.push(...fasteners(details,get('Jacket hem')),...pocketSeams(details));
  const jacket=get('Jacket');
  const tabs=shoulderTabs(jacket,[get('Right sleeve'),get('Left sleeve')]);
  const referenceTabs=shoulderTabs(jacket,caps.filter(m=>m.kind==='coat'));

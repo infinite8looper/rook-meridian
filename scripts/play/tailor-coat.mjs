@@ -298,7 +298,7 @@ export function pocketSeams(attachments){
 
 // Follow the actual measured zip tape, including the change of depth
 // over the hem. Split the pull into rails so its slot is a real opening.
-export function fasteners(details,hem,jacket){
+export function fasteners(details,hem){
  const list=details.filter(m=>!['Zipper teeth','Zipper pull'].includes(m.name));
  const tape=list.find(m=>m.name==='Zipper tape');
  const centre=tape.vertices.filter((p,i)=>i%tape.grid===2);
@@ -337,8 +337,5 @@ export function fasteners(details,hem,jacket){
   list.push(cord('Hem welt '+row,'binding','jacket',line(hem,row),1.8));
   list.push(cord('Hem thread '+row,'waxed','jacket',line(hem,row>.5?row-.07:row+.07),.86));
  }
- const yoke=line(jacket,.178).slice(jacket.segments/2);
- list.push(cord('Back yoke','binding','jacket',yoke,2.6));
- list.push(cord('Back seam','waxed','jacket',yoke.map(([x,y,z])=>[x,y-5,z-1]),1));
  return list;
 }

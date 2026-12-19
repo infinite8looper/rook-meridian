@@ -13,9 +13,10 @@ export function serveLayers(site){
  const count=index.includes('data-flags="11"')?11:index.includes('data-flags="10"')?10:9;
  const study=digest(Buffer.concat([...files.values()]));
  // Optional read-only comparison. It never changes the pin namespace.
- if(existsSync(join(site,"check.html")))files.set("check.html",readFileSync(join(site,"check.html")));
+ if(existsSync(join(site,'check.html')))files.set('check.html',readFileSync(join(site,'check.html')));
  const log=join(site,'..','rook-layers-'+study.slice(0,16)+'.jsonl');
- const page=files.get('index.html').toString().replace('data-study=""','data-study="'+study+'"');
+ const comparison=files.has('check.html')?'<a href="check.html" target="_blank" rel="noopener">Compare new angles</a>':'';
+ const page=files.get('index.html').toString().replace('<!--CHECK-->',comparison).replace('data-study=""','data-study="'+study+'"');
  function valid(n){
   return n&&n.study===study&&typeof n.text==='string'&&n.text.trim().length&&n.text.length<=2000&&
    ['art','solid'].includes(n.surface)&&/^(?:body-[1-6]|face-[1-6]|rear-[12])$/.test(n.view)&&
