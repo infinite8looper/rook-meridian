@@ -5,9 +5,11 @@ import {join} from 'node:path';
 import {referenceSet} from './reference-set.mjs';
 import {fitCameras,referenceViews,silhouetteOverlap,solveSurface} from './solve-neutral.mjs';
 import {coarse} from './studio-volume.mjs';
+import {measureProfile} from './tailor-features.mjs';
 import {standingRig} from './rook-facing.mjs';
 
 const range=8000;
+const heldOut=new Set(['rear-2','face-6']);
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 export function project(v,[x,y,z]){
@@ -39,18 +41,20 @@ function solve(equations){
  }
  return matrix.map(r=>r[n]);
 }
-export function locate(views,name,marks){
+export function locate(views,name,marks,exclude=new Set()){
  const rows=Object.entries(marks);
- if(rows.length<2)throw Error('Need another independent camera angle');
+ const used=rows.filter(([id])=>!exclude.has(id)).map(([id])=>id);
+ if(used.length<2)throw Error('Need another independent camera angle');
  const equations=rows.flatMap(([id,point])=>{
   const v=views[id];
   if(!v||point.length!==2||!point.every(Number.isFinite)||point[0]<0||point[0]>=v.width||
    point[1]<0||point[1]>=v.height)throw Error('Bad mark for '+name);
-  return ray(v,point).map(r=>r.map(x=>x/v.scale));
+  return exclude.has(id)?[]:ray(v,point).map(r=>r.map(x=>x/v.scale));
  });
  const xyz=solve(equations);
- const errors=rows.map(([id,p])=>dist(project(views[id],xyz),p));
- return {name,marks,xyz,rms:Math.sqrt(mean(errors.map(v=>v*v))),max:Math.max(...errors)};
+ const residual=Object.fromEntries(rows.map(([id,p])=>[id,dist(project(views[id],xyz),p)]));
+ const errors=Object.values(residual);
+ return {name,marks,used,xyz,residual,rms:Math.sqrt(mean(errors.map(v=>v*v))),max:Math.max(...errors)};
 }
 
 // Keep each picked interval on the intended part. An overlapping arm
@@ -75,7 +79,7 @@ function interval(v,y,lo,hi){
 }
 
 // Measure the outer surfaces only. No re-centring, mask warping or
-// per-view fitting. Portrait landmarks never drive the section loft.
+// per-view fitting. Include the new portrait and hardware geometry.
 function outside({meshes}){
  const xyz=[],indices=[];
  for(const m of meshes){
@@ -90,7 +94,7 @@ function outside({meshes}){
 // Keep two calibrated views out of the contour solve. These are
 // diagnostics on the same sheets, not new, independent artwork.
 export function fitConstruction(views,model){
- const training=Object.values(views).filter(v=>v.name!=='rear-2'&&v.name!=='face-6').map(v=>({...v}));
+ const training=Object.values(views).filter(v=>!heldOut.has(v.name)).map(v=>({...v}));
  const raw=outside(model);
  const rows=solveSurface(raw,training,{volume:coarse,steps:5,log:()=>{}});
  const move=coarse.displacement(coarse.readGrid(rows));
@@ -99,7 +103,14 @@ export function fitConstruction(views,model){
   move(...p,q);
   return q;
  };
- const fitted={meshes:model.meshes.map(m=>({...m,vertices:m.vertices.map(warp)})),
+ // The side contours constrain the middle of the face more tightly
+ // than the coarse outline fit. Leave that symmetric region intact.
+ const warpHead=p=>{
+  const q=warp(p);
+  const t=Math.max(0,Math.min(1,(p[2]-40)/33,(1660-p[1])/32));
+  return q.map((x,i)=>x+(p[i]-x)*t);
+ };
+ const fitted={meshes:model.meshes.map(m=>({...m,vertices:m.vertices.map(m.name==='Head'?warpHead:warp)})),
   guides:model.guides.map(g=>g.map(warp))};
  const refined=outside(fitted);
  const validation=Object.fromEntries(Object.values(views).map(v=>[v.name,{
@@ -134,7 +145,7 @@ export function measure(folder){
  const rig=JSON.parse(readFileSync(join(folder,'reference.json'))).camera;
  standingRig(fitCameras(rig,true));
  const views=Object.fromEntries(referenceViews(art,rig,folder).map(v=>[v.name,v]));
- const marks=input.landmarks.map(([name,pixels])=>locate(views,name,pixels));
+ const marks=input.landmarks.map(([name,pixels])=>locate(views,name,pixels,heldOut));
  const pieces=input.pieces.map(([name,kind,ease,rows])=>{
   const side=views[/^Left (sleeve|cuff|hand)/.test(name)?'body-5':'body-3'];
   const rings=rows.map(row=>section(views['body-1'],side,row));
@@ -150,6 +161,7 @@ export function measure(folder){
   'Pocket stud spacing':point('Right pocket stud','Left pocket stud'),
   'Cuff edge to wristband':point('Right cuff lower edge','Right band centre')
  };
- return {role:art.role,dimensions,marks,pieces,views,
+ const profile=measureProfile(views,marks,input.profile);
+ return {role:art.role,dimensions,marks,pieces,views,profile,jacket:input.jacket,
   sources:Object.fromEntries(art.images.map(im=>[im.name,im.hash]))};
 }

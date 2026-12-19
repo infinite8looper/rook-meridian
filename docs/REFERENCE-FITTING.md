@@ -635,25 +635,42 @@ Use the commands in “reflected surface and cheek structure” with `--turn-fit
 
 ## Rook 01 · derive the form from the reference sheets
 
-[Construction viewer](http://127.0.0.1:8978/) · [Source measurements](art-reference/hearth/rook-01/construction.json)
+[Construction viewer 02](http://127.0.0.1:8979/) · [Earlier study](http://127.0.0.1:8978/) · [Source measurements](art-reference/hearth/rook-01/construction.json)
 
 Rook's detailed actor is close enough that new construction experiments need a separate comparison. Keep the neutral pose. The workbook builds a new set of surfaces from the art without reading any of the actor's geometry. Its two OBJ files are construction guides, with open ends, overlap at joints and no rig. Neither replaces the detailed actor.
 
 ```sh
 art=docs/art-reference/hearth/rook-01
-review="$HOME/Library/Application Support/Rook Meridian/Reviews/rook-construction-01"
+review="$HOME/Library/Application Support/Rook Meridian/Reviews/rook-construction-02"
 # Generate once into a new directory. Use a new suffix for revised measurements.
 node scripts/play/review-tailor.mjs "$art" "$review"
-python3 -m http.server 8978 --bind 127.0.0.1 --directory "$review"
+python3 -m http.server 8979 --bind 127.0.0.1 --directory "$review"
 ```
 
 1. Record the design revision and verify the three sheet hashes. Work in pixel coordinates relative to each crop. Use the calibrated camera for each cell, including optical roll. The 1,827 mm field fixes a working scale. The pictures alone cannot establish absolute height.
-2. Mark the same feature in at least two distinct directions. Use the pupil, tip of a tooth on the zipper, centre of a stud or another repeatable point. Avoid a changing silhouette extremum for a point landmark. Triangulate by least squares and project back onto every marked view. In the viewer select a landmark to isolate its gold observation and cyan cross. For Rook the pupil spacing is about 69 mm and the zipper endpoints about 278 mm apart. Lip centre residual is 11.48 px RMS with a 17.6 px maximum. Recheck that feature, the chin and right stud before treating their locations as reliable.
+2. Mark the same feature in at least two distinct directions. Use the pupil, tip of a tooth on the zipper, centre of a stud or another repeatable point. Avoid a changing silhouette extremum for a point landmark. Triangulate by least squares and project back onto every marked view. In the viewer select a landmark to isolate its gold observation and cyan cross. For Rook the pupil spacing is about 67 mm and the zipper endpoints about 278 mm apart. Use the largest error button to jump to the worst observation for each mark. The RMS and maximum include check views. The Used column counts only the cameras that contributed to the solve.
 3. Trace each garment or exposed part separately. A piece records name, material family, assumed radial inset in mm and a list of sections. A section contains row, front start and exclusive end, then profile start and exclusive end. A lone row uses the whole contour. Other endpoints within two pixels of an exterior edge snap to it. Negative entries explicitly encode estimated positive coordinates for hidden edges. The right profile supplies most depths. The left sleeve, cuff and hand use the opposite profile. These sheets have matched framing, so each pair samples the same row. Register different framings before reusing this step.
 4. Solve width and depth together, accounting for perspective. Use the resulting 139 sections across 19 pieces to build rings and interpolate between them. The seven inset volumes estimate the body under the clothes. The inset is a design assumption. Check the sleeves, hand envelopes, armpits and pelvis from inside the clothes before using this as an anatomical model. Add exposed-body and seam guides when available.
 5. Apply gravity with damped distance constraints across, down and diagonally through the cloth and between alternate rows. Hold the upper row and side rails. Keep the surface outside the local inset. Fit 48 hair guides from the crown, constrain the first two points and relax the ends around a head estimate. This gives a resting approximation. It does not model layered garment contact, individual fibres or moving joints.
-6. Compare **Measured** with **Fitted**. Fit one bounded 24 mm displacement lattice for five passes to 12 outlines. Move internal volumes and guides with the same field. The section rings and triangulated marks remain fixed for comparison. The score is the intersection over union of complete outer silhouettes at the reference camera, even when a layer is hidden. It says nothing about interior detail or texture.
-7. Report regressions and keep check angles separate. Front overlap went from 97.52% to 97.34%. The other 13 views improved. For the two views excluded from the contour solve, face-6 went from 90.46% to 91.91% and rear-2 from 84.84% to 86.98%. These views still share calibration and design with the other images. New artwork from independent angles remains necessary. Check the unresolved rear depth and shoulder cross-sections before transferring a correction to the actor.
+6. Compare **Measured** with **Fitted**. Fit one bounded 24 mm displacement lattice for five passes to 12 outlines. Move internal volumes and guides with the same field. Fade the displacement out across the front of the face so the direct profile constraints keep their symmetry. The section rings and triangulated marks remain fixed for comparison. The score is the intersection over union of complete outer silhouettes at the reference camera, even when a layer is hidden. It says nothing about interior detail or texture.
+7. Report regressions and keep check angles separate. The second construction uses neither face-6 nor rear-2 to triangulate or fit. Both remain available to measure error. These angles share calibration and design with the other images. New artwork from independent angles remains necessary.
+
+### Construction 02 · facial profile and jacket attachments
+
+- Recheck native pixels before moving geometry. The lip centre sits below the central dip of the upper lip. The underside of the chin is a soft boundary and can be confused with the jaw at oblique angles. Measure each stud at the centre of the bright rim. Omit the left stud from body-2 because its centre is hidden. Right stud RMS fell from 8.72 to 0.84 px, chin from 7.67 to 2.24 and lips from 11.48 to 5.97. The omitted face-6 angle still misses the lip by 12.5 px. Do not use the error to reposition that observation.
+- Record the two separate profile depths for 188 rows. Anchor height to the nearby pupil, correct for perspective and combine both profiles along a common axis. The brow, nose, lips and chin widths in the front portrait control how far the centre depth extends sideways. Only widths and surface depth are measured. The curvature between them and the shape of the eye sockets are approximations. The nose, pupil, lip and chin points now lie within 3 mm of the surface in front projection. This checks consistency with input constraints. It does not establish anatomical accuracy.
+- Trace pocket edges and fold lines in the front view. Set the pocket positions from the triangulated studs, share their estimated depth adjustment across the jacket, and sample each attachment vertex against the supporting cloth and hem. Tape and teeth follow the triangulated zipper endpoints. Stud relief, pocket thickness and the taper of the flaps are estimated. Test the resulting geometry in a depth buffer. A stripe disappearing at the hem exposed a real cloth intersection after correcting the tape's inward normals.
+- Use **Mesh** to inspect the rings, or turn it off to judge depth shading. Download the measured and fitted OBJ files independently. Use the detailed Rook review for texture and likeness. This study has approximate hands, a simplified collar, no detailed eyes or ears and only a hair envelope with guides.
+
+| View | Construction 01 fitted | Construction 02 measured | Construction 02 fitted |
+| --- | ---: | ---: | ---: |
+| Front standing | 97.34% | 97.52% | 97.37% |
+| Right profile portrait | 94.24% | 95.11% | 96.07% |
+| Left profile portrait | 93.65% | 94.59% | 95.54% |
+| Check portrait face-6 | 91.91% | 90.40% | 91.86% |
+| Check standing rear-2 | 86.98% | 84.81% | 87.01% |
+
+Values are silhouette intersection over union. Construction 02 improves 13 of its 14 measured views after fitting. The front standing view loses 0.14 percentage points. Relative to the previous fitted study the check portrait is slightly worse. Inspect the rear shoulder, sleeve and lower stance before transferring any correction to the detailed actor.
 
 The reusable parts are the camera, landmark, contour, relaxation and export code. The profile choices, names, radial insets and measured spans are Rook-specific. For a different subject first author new landmarks and section definitions, adapt its calibration and preserve independent views. Require human review before reusing a neutral fit for poses.
 

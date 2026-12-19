@@ -25,29 +25,32 @@ details{margin-top:14px}summary{color:#ecc398;cursor:pointer}.gold{color:#fbd0a0
 @media(max-width:640px){.grid{grid-template-columns:1fr}.stage{height:66vh}.links{font-size:13px}}
 </style>
 <main>
-<header><div><div class="stamp">Rook Meridian &nbsp; / &nbsp; Character study 01</div><h1>Elias Rook &nbsp;·&nbsp; Measuring the neutral pose</h1></div>
+<header><div><div class="stamp">Rook Meridian &nbsp; / &nbsp; Character study 02</div><h1>Elias Rook &nbsp;·&nbsp; Measuring the neutral pose</h1></div>
 <div class="links"><a download href="measurements.json">Measurements</a><a download href="traced.obj">Measured OBJ</a><a download href="construction.obj">Fitted OBJ</a></div></header>
-<p>Choose a piece to see its cross-sections. The 3D study uses the marked sheets alone. Its simple shapes show how the measurements fit together.</p>
+<p>Choose a piece to see its cross-sections. Switch on Mesh to see the underlying geometry. The 3D study uses the marked sheets alone. Its simple shapes show how the measurements fit together.</p>
 <div class="grid">
 <article><div class="bar"><h2>Reference</h2><select aria-label="Reference view" id="view"></select></div>
 <div class="stage"><canvas id="art"></canvas></div>
-<div class="tools"><label><input id="marks" type="checkbox" checked>Landmarks</label><label><input id="lines" type="checkbox" checked>Sections</label><label><input id="outline" type="checkbox">3D overlay</label></div></article>
+<div class="tools"><label><input id="marks" type="checkbox" checked>Landmarks</label><label><input id="lines" type="checkbox">Sections</label><label><input id="outline" type="checkbox">3D overlay</label></div></article>
 <article><div class="bar"><h2>Construction</h2><select id="shape" aria-label="Construction stage"><option value="traced">Measured</option><option value="fitted" selected>Fitted</option></select><button id="reset">Match camera</button></div>
 <div class="stage"><canvas id="orbit"></canvas></div>
-<div class="tools"><label><input type="checkbox" id="wardrobe" checked>Clothes</label><label><input type="checkbox" id="proxy" checked>Body estimate</label><label><input type="checkbox" id="locks" checked>Hair guides</label><span class="dim">Drag to turn</span></div></article>
+<div class="tools"><label><input type="checkbox" id="wardrobe" checked>Clothes</label><label><input type="checkbox" id="proxy" checked>Body estimate</label><label><input type="checkbox" id="locks" checked>Hair guides</label><label><input type="checkbox" id="grid">Mesh</label><span class="dim">Drag to turn</span></div></article>
 <aside><h2>Silhouette overlap</h2><p class="dim" id="score"></p>
 <h2>Scale in millimeters</h2><table id="dimensions"></table><p class="dim">Scale assumes a 1,827 mm field for the full-height sheet. Values are estimates.</p>
 <h2>Sections</h2><select aria-label="Measured piece" id="piece"></select><p id="info" class="dim"></p>
 <table id="sections"></table></aside></div>
-<div class="tools"><span class="gold">● Image mark</span><span class="blue">+ Reprojected point</span><span class="pink">Dashed estimate</span><span class="dim">Select a landmark below to highlight it. Larger errors indicate conflicting marks or camera alignment.</span></div>
-<details open><summary>Landmarks and projection error</summary><table id="points"></table></details>
+<div class="tools"><span class="gold">● Image mark</span><span class="blue">+ Reprojected point</span><span class="pink">Dashed estimate</span><span class="dim">Choose a landmark below to highlight it. Click its largest error to inspect that angle.</span></div>
+<details open><summary>Landmarks and projection error</summary>
+<p class="dim">Coordinates are in mm. RMS covers every marked view. Face 6 and rear 2 are excluded from both fitting steps. Errors there test how well a measurement carries over.</p>
+<div style="overflow:auto"><table id="points"></table></div></details>
 <p class="dim">The estimated body uses the displayed radial allowance beneath each garment. The hands, face and shoes are envelopes. The simulated resting cloth and hair guides have local constraints only. This study is separate from the playable character.</p>
 </main>
 <script>
 'use strict';
+/*SHADER*/
 const data=/*MEASUREMENTS*/,models=/*MODEL*/;
 const id=s=>document.getElementById(s);
-const colors={coat:'#a37c60',cloth:'#636879',skin:'#709dae',hand:'#709dae',band:'#fff3c9',trim:'#b48b66',lining:'#ceb493',hair:'#77553c',proxy:'#488596',boot:'#885b47'};
+const colors={pocket:'#8f634e',flap:'#735041',hardware:'#edd19a',coat:'#a37c60',cloth:'#636879',skin:'#709dae',hand:'#709dae',band:'#fff3c9',trim:'#b48b66',lining:'#ceb493',hair:'#77553c',proxy:'#488596',boot:'#885b47'};
 const views=Object.keys(data.views),items=data.pieces;
 for(const key of views){
  const v=data.views[key];id('view').add(new Option(key.replace('-',' ')+'   ·   '+v.camera[0]+'°',key));
@@ -74,18 +77,25 @@ function list(){
   const basis=[...r.front.basis,...r.side.basis];
   return table([r.row,Math.round(r.width),Math.round(r.depth),basis.includes('estimated')?'Estimate':basis.includes('picked')?'Marked':'Contour']);
  }).join('');
- id('points').innerHTML=table(['Mark','Views','X','Y','Z','RMS px','Max px'],'th')+
- data.marks.map(m=>table([m.name,Object.keys(m.marks).length,...m.xyz.map(Math.round),m.rms.toFixed(1),m.max.toFixed(1)])).join('');
+ id('points').innerHTML=table(['Mark','Used / total','X','Y','Z','RMS px','Largest error'],'th')+
+ data.marks.map(m=>{
+  const worst=Object.keys(m.residual).find(k=>m.residual[k]===m.max);
+  const choice='<button data-camera="'+worst+'">'+worst+' · '+m.max.toFixed(1)+' px</button>';
+  return table([m.name,m.used.length+' / '+Object.keys(m.marks).length,...m.xyz.map(Math.round),m.rms.toFixed(1),choice]);
+ }).join('');
  for(const key of ['sections','points']){
   const rows=Array.from(id(key).rows).slice(1);
   rows.forEach((tr,i)=>{
    tr.className='pick'+((key==='sections'?selected:landmark)===i?' selected':'');
-   tr.onclick=()=>{
-    if(key==='sections'){selected=i===selected?-1:i;landmark=-1}
+   tr.onclick=e=>{
+    if(key==='sections'){selected=i===selected?-1:i;landmark=-1;id('lines').checked=true}
     else{
-     landmark=i===landmark?-1:i;selected=-1;id('marks').checked=true;
+     const requested=e?.target?.dataset?.camera;
+     if(requested)id('view').value=requested;
+     landmark=i===landmark&&!requested?-1:i;selected=-1;id('marks').checked=true;
      if(landmark>=0&&!data.marks[i].marks[v().name])id('view').value=Object.keys(data.marks[i].marks)[0];
      sync();
+     if(requested)id('art').scrollIntoView({block:'center'});
     }
     list();render();
    };
@@ -117,30 +127,23 @@ function draw(canvas,reference){
  }
  const showMesh=m=>m.kind==='proxy'||m.kind==='skin'||m.kind==='hand'?id('proxy').checked:m.kind==='hair'?id('locks').checked:id('wardrobe').checked;
  if(!reference||id('outline').checked){
-  const faces=[];
+  const w=canvas.width,h=canvas.height;
+  if(!w||!h){c.restore();return}
+  const layer=document.createElement('canvas');
+  layer.width=w;layer.height=h;
+  const screen=p=>{
+   const [x,y,z]=show(p);
+   return [(x-W/2)*scale+w/2,(y-H/2)*scale+h/2,z];
+  };
+  const rgba=shadeConstruction(model.meshes.filter(showMesh),screen,colors,w,h,S,C);
+  layer.getContext('2d').putImageData(new ImageData(rgba,w,h),0,0);
+  c.save();c.resetTransform();c.globalAlpha=reference ? .28 : 1;
+  c.drawImage(layer,0,0);c.restore();
   for(const m of model.meshes){
-   if(!showMesh(m))continue;
-   const pts=m.vertices.map(show);
-   for(const t of m.triangles){
-    const a=pts[t[0]],b=pts[t[1]],d=pts[t[2]];
-    if(Math.min(a[1],b[1],d[1])>H||Math.max(a[1],b[1],d[1])<0)continue;
-    const normal=(b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);
-    if(normal<0)continue;
-    faces.push([a[2]+b[2]+d[2],a,b,d,colors[m.kind]]);
-   }
-  }
-  faces.sort((a,b)=>a[0]-b[0]);
-  c.globalAlpha=reference ? .20 : 1;
-  for(const [,a,b,d,color] of faces){
-   c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(d[0],d[1]);c.closePath();
-   c.fillStyle=color;c.strokeStyle=color;c.lineWidth=.72/scale;c.fill();c.stroke();
-  }
-  c.globalAlpha=1;
-  for(const m of model.meshes){
-   if(!showMesh(m)||reference&&m.name!==item().name)continue;
+   if(!showMesh(m)||!m.segments||(reference?m.name!==item().name:!id('grid').checked))continue;
    const n=m.segments,l=m.vertices.length/n;
    const color=reference?'#9cfbead0':'#1019285c';
-   for(let i=0;i<l;i+=2){
+   for(let i=0;i<l;i+=n>40?6:2){
     const p=m.vertices.slice(n*i,n*(i+1)).map(show);
     stroke([...p,p[0]],color,.72);
    }
@@ -170,7 +173,10 @@ function draw(canvas,reference){
    c.beginPath();c.arc(...pt,r*.58,0,Math.PI*2);c.fillStyle='#ffd393';c.fill();
   }
   stroke([[x-r,y],[x+r,y]],'#7efff2',1.8);stroke([[x,y-r],[x,y+r]],'#7efff2',1.8);
-  if(i===landmark){c.font='bold '+H/39+'px system-ui';c.fillStyle='#fff';c.fillText(m.name,8,H-12)}
+  if(i===landmark){
+   const label=m.name+(reference?' · '+m.residual[camera.name].toFixed(1)+' px':'');
+   c.font='bold '+H/39+'px system-ui';c.fillStyle='#fff';c.fillText(label,8,H-12);
+  }
  }
  c.restore();
 }

@@ -1,14 +1,15 @@
 // Coarse construction surfaces. Points and rest lengths use mm throughout.
-// This pass creates new geometry from the measured rings alone.
+// The front and profile observations refine the facial and clothing surfaces.
+import {sculptHead,shapeJacket,fastenJacket} from './tailor-features.mjs';
 const distance=(a,b)=>Math.hypot(...a.map((v,j)=>v-b[j]));
 const interpolate=(a,b,t)=>a.map((x,k)=>x+(b[k]-x)*t);
 const duplicate=p=>p.map(v=>v.slice());
 
-function densify(rings){
+function densify(rings,step=12){
  const rows=[];
  for(let i=1;i<rings.length;i++){
   const lo=rings[i-1],hi=rings[i];
-  const count=Math.max(1,Math.ceil((lo.center[1]-hi.center[1])/12));
+  const count=Math.max(1,Math.ceil((lo.center[1]-hi.center[1])/step));
   for(let j=0;j<count;j++){
    const t=j/count;
    rows.push({center:interpolate(lo.center,hi.center,t),
@@ -45,8 +46,13 @@ function settle(rest,links,pinned,project,steps,pull,gravity){
  return p;
 }
 
-function loft(piece,inner=false){
- const segments=32,rows=densify(piece.rings);
+function loft(piece,inner=false,data){
+ const head=piece.name==='Head'&&data;
+ const segments=head?80:32,rows=densify(piece.rings,head?2:12);
+ if(head){
+  const [x,y,z]=data.marks.find(m=>m.name==='Chin').xyz;
+  if(y<rows.at(-1).center[1])rows.push({center:[x,y,z-8],width:16,depth:16});
+ }
  const vertices=[],triangles=[],links=[],pins=new Set();
  const index=(j,k)=>j*segments+(k+segments)%segments;
  const offset=inner?piece.ease:0;
@@ -61,6 +67,7 @@ function loft(piece,inner=false){
    if(!j||k===0||k===segments/2)pins.add(index(j,k));
   }
  }
+ if(head)sculptHead(vertices,segments,data.profile);
  for(let j=0;j<rows.length;j++)for(let k=0;k<segments;k++){
   const a=index(j,k),b=index(j,k+1);
   if(fabric)link(a,b,.87,.002);
@@ -118,11 +125,19 @@ function locks(hair,head){
  return guides;
 }
 
-export function construct(pieces){
+export function construct(pieces,data){
  const meshes=[];
  for(const p of pieces){
   if(p.ease>0&&['coat','cloth','lining'].includes(p.kind))meshes.push(loft(p,true));
-  meshes.push(loft(p));
+  const m=loft(p,false,data);
+  meshes.push(m);
+  if(data&&p.name==='Jacket'){
+   shapeJacket(m,data.marks);
+  }
+ }
+ if(data){
+  const outer=name=>meshes.find(m=>m.name===name&&m.kind!=='proxy');
+  meshes.push(...fastenJacket(outer('Jacket'),data,outer('Jacket hem')));
  }
  const guides=locks(pieces.find(p=>p.kind==='hair'),pieces.find(p=>p.name==='Head'));
  return {meshes,guides};

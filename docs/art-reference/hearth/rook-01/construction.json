@@ -1,18 +1,32 @@
 {
   "units": "Native pixels within individual reference cells. Right and left refer to Rook.",
+  "profile": {
+    "description": "Approximate lateral limits of the brow, bridge, nose, lips and chin in face-1. Read their depths from both profiles. Stop at the underside of the chin before the line jumps back to the throat.",
+    "start": 147,
+    "end": 334,
+    "spans": [[147,215,357],[165,226,346],[183,267,305],[211,270,302],[230,261,311],[240,262,310],[250,267,305],[265,253,319],[275,246,326],[286,255,317],[298,250,322],[319,242,330],[334,257,315]]
+  },
+  "jacket": {
+    "description": "Measured at the front in body-1. Pocket corners follow the stitched edge. Closure width includes tape.",
+    "right": [[151,187],[196,186],[197,232],[172,244],[154,239]],
+    "left": [[240,186],[282,189],[275,239],[260,244],[238,234]],
+    "flapRows": [199,207,198],
+    "tapeWidth": 8,
+    "studDiameter": 4.5
+  },
   "landmarks": [
     ["Right pupil",{"face-1":[240,182],"face-2":[301,182],"face-3":[380,181],"face-6":[163,188]}],
     ["Left pupil",{"face-1":[328,182],"face-2":[375,181],"face-5":[146,184],"face-6":[239,185]}],
     ["Nose tip",{"face-1":[285,231],"face-2":[374,231],"face-3":[438,226],"face-5":[89,231],"face-6":[171,235]}],
-    ["Lip centre",{"face-1":[285,276],"face-2":[346,274],"face-3":[420,270],"face-5":[111,270],"face-6":[204,278]}],
-    ["Chin",{"face-1":[285,338],"face-2":[340,339],"face-3":[405,335],"face-5":[117,334],"face-6":[197,338]}],
+    ["Lip centre",{"face-1":[286,275],"face-2":[358,273.5],"face-3":[420,270],"face-5":[110,273],"face-6":[190,278]}],
+    ["Chin",{"face-1":[285,338],"face-2":[351,338],"face-3":[400,335],"face-5":[131,335],"face-6":[191,341]}],
     ["Right ear lobe",{"face-1":[185,253],"face-2":[211,254],"face-3":[270,250]}],
     ["Left ear lobe",{"face-1":[380,253],"face-5":[266,251],"face-6":[348,255]}],
     ["Scar centre",{"face-1":[209,228],"face-2":[259,232],"face-3":[342,229]}],
     ["Zipper pull",{"body-1":[216,206],"body-2":[222,205],"body-3":[209,206],"body-5":[126,206],"body-6":[154,206]}],
     ["Zipper foot",{"body-1":[216,317],"body-2":[222,317],"body-3":[214,317],"body-5":[121,317],"body-6":[154,317]}],
-    ["Right pocket stud",{"body-1":[169,197],"body-2":[170,198],"body-6":[113,196]}],
-    ["Left pocket stud",{"body-1":[260,197],"body-2":[238,195],"body-6":[200,195]}],
+    ["Right pocket stud",{"body-1":[172.5,201],"body-2":[187.5,198.5],"body-6":[128.5,202.5]}],
+    ["Left pocket stud",{"body-1":[262.5,202.5],"body-6":[201.5,202]}],
     ["Right band centre",{"body-1":[120,354],"body-2":[134,355],"body-3":[168,356],"body-4":[285,357],"body-6":[105,352]}],
     ["Right cuff lower edge",{"body-1":[125,275],"body-2":[115,275],"body-3":[141,275],"body-4":[279,279]}],
     ["Left cuff lower edge",{"body-1":[305,361],"body-4":[98,369],"body-5":[153,370],"body-6":[248,366]}],
