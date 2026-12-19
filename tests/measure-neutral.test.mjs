@@ -30,7 +30,7 @@ test('native pixels, subject pixels and pooled outline counts use distinct denom
  const {matches}=JSON.parse(readFileSync(join(art,'hand-fit.json')));
  const sum=totals(matches);
  assert.equal(sum.views,14);
- assert.equal(sum.passing,0);
+ assert.ok(!Object.hasOwn(sum,'passing'));
  assert.equal(sum.iou,1952659/(1952659+34668+62848));
  assert.equal(sum.pixels,4717920);
  assert.equal(sum.exact,15586);

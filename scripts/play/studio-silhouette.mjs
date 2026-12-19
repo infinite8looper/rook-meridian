@@ -64,10 +64,3 @@ export function silhouetteReport(sheet,stride,[left,top,width,height],render,row
  const union=shared+missing+extra;
  return {shared,missing,extra,iou:union?shared/union:0};
 }
-
-// Keep the 99.5% review target distinct from an exact match. No averaging
-// across angles, rounding up near the threshold or rewarding empty views.
-export function meetsReviewTarget(row){
- return row.pixels>0&&row.differentPixels*200<=row.pixels&&
-  (!row.silhouette||row.silhouette.shared>0&&199*(row.silhouette.missing+row.silhouette.extra)<=row.silhouette.shared);
-}

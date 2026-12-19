@@ -37,7 +37,7 @@ export function measurement(art,folder,control,register=false,regions={}){
    throw Error('Incompatible control or coverage for '+r.filename);
   return {file:r.filename,render:r.render,alpha:r.coverageHash,art:r.reference,pixels:r.pixels,
    exact:r.pixels-r.differentPixels,priorSubject:prior.subject,subject:r.subject,
-   priorIoU:prior.coverage.iou,coverage:r.silhouette,targetMet:r.meetsTarget,
+   priorIoU:prior.coverage.iou,coverage:r.silhouette,
    ...(r.regions?{regions:r.regions}:{})};
  });
  if(register)return {geometry,cameras,camerasFrom:'facing-control.json',priorCamerasFrom:previous.camerasFrom,matches};
@@ -56,7 +56,7 @@ export function totals(matches){
   error+=m.subject.meanAbsoluteRGB*m.subject.pixels;
  }
  return {shared,extra,missing,iou:shared/(shared+extra+missing),exact,pixels,
-  exactSubject,subjectMAE:error/shared,passing:matches.filter(m=>m.targetMet).length,views:matches.length};
+  exactSubject,subjectMAE:error/shared,views:matches.length};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
@@ -69,7 +69,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const result=measurement(art,folder,control,register,regions);
  for(const m of result.matches){
   const pct=(100*m.coverage.iou).toFixed(4),delta=(100*(m.coverage.iou-m.priorIoU)).toFixed(4);
-  console.log(m.file,pct+'%',delta+' pp',m.exact+'/'+m.pixels,m.targetMet?'PASS':'BELOW');
+  console.log(m.file,pct+'%',delta+' pp',m.exact+'/'+m.pixels);
   for(const [label,r] of Object.entries(m.regions||{}))
    console.log(' ',label,'RGB error',r.meanAbsoluteRGB.toFixed(2),r.missing,'missing',r.extra,'extra');
  }

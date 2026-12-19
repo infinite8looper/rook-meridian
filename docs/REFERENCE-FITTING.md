@@ -1,6 +1,6 @@
 # Matching the game to the art
 
-Start with [Rook’s approved sheets](art-reference/hearth/rook-01/reference.json). [Full length](art-reference/hearth/rook-01/body.png) · [Face](art-reference/hearth/rook-01/face.png) · [Rear angles](art-reference/hearth/rook-01/rear.png). These 14 views are intended for fitting. Jeremy approved the reference art on December 18. The 3D model still needs review. The [existing model review](SCENE-DETAIL.md#hearth--review-947--neutral-fittings) has its own feedback.
+Start with [Rook’s approved sheets](art-reference/hearth/rook-01/reference.json). [Full length](art-reference/hearth/rook-01/body.png) · [Face](art-reference/hearth/rook-01/face.png) · [Rear angles](art-reference/hearth/rook-01/rear.png). These 14 views are intended for fitting. Jeremy approved the reference art on December 18. Jeremy accepted Rook’s neutral model in Review 17 for use, with follow-up work on hand shape and visibility and on forearm and hand texture. Use visual review for every human, including background roles. The old 99.5% threshold in earlier reports is retired. The [existing model review](SCENE-DETAIL.md#hearth--review-947--neutral-fittings) has its own feedback.
 
 The same process applies to everyone in a scene and everything they use. First establish the process with Rook, then Kade and Marr. Keep the reference review, neutral model review and motion review separate. A good result in one stage does not approve the next.
 
@@ -98,7 +98,7 @@ Use the model page for pins and Compare with artwork for the split, overlay and 
 
 [Face](http://127.0.0.1:8952/#rook/face-1/sheet) · [Body](http://127.0.0.1:8952/#rook/body-1/sheet) · [Silhouette](http://127.0.0.1:8952/inspect.html?mode=shape#face-1) · [Native comparison](http://127.0.0.1:8952/inspect.html#face-1) · [Per-view counts and identifiers](art-reference/hearth/rook-01/shape.json)
 
-Jeremy asked for a minimum 99.5% match and prioritizes shape. For each angle, count native pixels with all four channels identical. Separately measure silhouette intersection divided by union. Both must reach 99.5% on that angle. The 100% comparison CLI retains its stricter exit code. No pose, movement or production rollout is approved by either measurement.
+Prioritize shape and identity in visual review. For each angle, count native pixels with all four channels identical. Separately measure silhouette intersection divided by union. Use these measurements to locate problems. No numerical score grants or blocks approval. The 100% comparison CLI retains its stricter exit code. No pose, movement or production rollout is approved by either measurement.
 
 The art has an opaque, slightly mottled gray background. The silhouette is an estimate. See [the mask rules](../scripts/play/studio-silhouette.mjs) for the color thresholds, one- and two-pixel gaps and short runs. Inspect fine hair, shirt openings, overlapping fingers and shoe shadows independently. The inspector shows missing areas in amber, excess in blue and overlap in gray. The exact RGBA count includes everything, including the background, with no tolerance. An outline alone cannot detect misplaced features inside it.
 

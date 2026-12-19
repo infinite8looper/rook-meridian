@@ -75,7 +75,7 @@ function drawShape(row){
  const {shared,missing,extra}=row.silhouette;
  const union=shared+missing+extra;
  el('counts').textContent=missing+' missing · '+extra+' extra · '+shared+' shared'+
-   (overlay?'':' (gray)')+' · 99.5% allows '+Math.floor(union/200)+' differences at this size';
+   (overlay?'':' (gray)')+' · '+union+' foreground pixels';
  canvas.width=row.cell[2];canvas.height=row.cell[3];
  const flags=new Uint8Array(canvas.width);
  const colors=['#11181d','#ffb95c','#5ce1ff','#69767e'];
@@ -121,7 +121,7 @@ function select(){
  const outline=row.silhouette?(row.coverageHash?' · Render coverage vs estimated reference ':' · Estimated silhouette ')+pct(row.silhouette.iou):'';
  const subject=row.subject?.pixels?' · Shared foreground '+row.subject.exact+' / '+row.subject.pixels+' exact · foreground RGB error '+row.subject.meanAbsoluteRGB.toFixed(3):'';
  el('stats').textContent='Exact RGBA '+pct(1-row.differentPixels/row.pixels)+outline+subject+
-  (row.meetsTarget?' · 99.5% target met':' · Below 99.5% target')+' · '+row.differentPixels+' of '+row.pixels+' pixels differ · mean RGB error '+row.meanAbsoluteRGB.toFixed(3)+' · largest channel error '+row.maxDelta+(row.worstPixel?' at ('+row.worstPixel.join(', ')+')':'');
+  ' · '+row.differentPixels+' of '+row.pixels+' pixels differ · mean RGB error '+row.meanAbsoluteRGB.toFixed(3)+' · largest channel error '+row.maxDelta+(row.worstPixel?' at ('+row.worstPixel.join(', ')+')':'');
  el('scroll').scrollTo(0,0);adjust();
 }
 el('view').onchange=select;

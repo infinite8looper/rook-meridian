@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 19 · Cast neutral studies
+
+**User decision** · Rook study 17 is usable. Retire the 99.5% requirement, including any older instructions below this entry. Keep the pixel comparisons as diagnostics. Follow up on the hand shape and arm and hand textures. This clears the neutral construction process for every animated person, including background performers. Pose, action and scene approval are separate.
+
+**Order of work** · Inventory actors across every room and sequence. Use multi-angle ImageGen references for each identity. Measure joints and facial features independently of clothing, fit the continuous body first, add separate hair, clothing and accessories, compare front, profiles, rear and held-out angles and deliver neutral model studies with their own pin histories before posing. Keep the published runtime unchanged during review. See [Reference fitting](REFERENCE-FITTING.md).
+
 ## December 19 · Neutral trouser fit
 
 **Review 17** · [Waist and thighs](http://127.0.0.1:8995/?view=body-4&focus=hips&outfit=all&skin) · [Rear angle](http://127.0.0.1:8995/?view=rear-1&focus=hips&outfit=all&skin) · [Full body](http://127.0.0.1:8995/?view=body-6&outfit=all&skin) · [Comparison](http://127.0.0.1:8995/check.html). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-13" 8995`. Check `curl -fsS http://127.0.0.1:8995/notes` for study 775fefadd85a56bd. Keep each review's pins separate. The process is endorsed. Neutral approval and subsequent pose review remain separate.

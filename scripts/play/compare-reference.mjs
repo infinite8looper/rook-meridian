@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Compare native pixels only. Registration is the job of the render camera.
 import {execFileSync} from 'node:child_process';
-import {silhouetteReport,meetsReviewTarget} from './studio-silhouette.mjs';
+import {silhouetteReport} from './studio-silhouette.mjs';
 import {inspector} from './reference-inspector.mjs';
 import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {inflateSync} from 'node:zlib';
@@ -117,7 +117,6 @@ export function compareSet(directory,renders,html,embedded=html?{}:null,regions=
      }
      if(areas)row.regions=Object.fromEntries(Object.entries(areas).map(([name,rect])=>
        [name,regionReport(sheet,image.width,cell,frame,rect,row.coverageHash?spans:null)]));
-     row.meetsTarget=meetsReviewTarget(row);
      results.push(row);
    }
  }

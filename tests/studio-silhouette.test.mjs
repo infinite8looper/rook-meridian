@@ -1,7 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {silhouetteReport,meetsReviewTarget} from '../scripts/play/studio-silhouette.mjs';
-import {pixelReport} from '../scripts/play/compare-reference.mjs';
+import {silhouetteReport} from '../scripts/play/studio-silhouette.mjs';
 import {fitNeutralRook} from '../scripts/play/rook-neutral-shape.mjs';
 
 test('interior color excludes background and unmatched edges, with the crop offset applied',()=>{
@@ -26,19 +25,7 @@ test('silhouettes compare the same native crop without credit for empty backgrou
   {shared:3,missing:1,extra:1,iou:.6});
  assert.deepEqual(spans,[[[1,5],[2,6]]]);
  const empty=row('........');
- assert.equal(meetsReviewTarget({pixels:8,differentPixels:0,silhouette:silhouetteReport(empty,8,[0,0,8,1],empty)}),false);
-});
-
-test('99.5 percent requires both foreground overlap and exact RGBA for each view',()=>{
- const art=Buffer.alloc(4*200,90),frame=Buffer.from(art);
- const check=(missing=1,extra=0)=>meetsReviewTarget({...pixelReport(art,200,[0,0,200,1],frame),
-   silhouette:{shared:199,missing,extra}});
- frame[3]++;
- assert.ok(check());
- assert.ok(!check(1,1));
- frame[4]++;
- assert.ok(!check(0));
- assert.ok(!meetsReviewTarget({pixels:19999,differentPixels:100}));
+ assert.equal(silhouetteReport(empty,8,[0,0,8,1],empty).iou,0);
 });
 
 test('the neutral fit changes mesh coordinates, keeps UVs fixed and transforms normals',()=>{
