@@ -33,7 +33,7 @@ export function hairMargin(i,u,v){
  if(i===4)return Math.min(284-v,u-boundary(temples[1],v));
  return boundary(fringe[i===5?2:i],u)-v;
 }
-function fibres(face,cameras){
+export function fibres(face,cameras){
  const {w,pixels:p}=face;
  const charts=[0,1,2,3,4,5].map(i=>{
   const [yaw,cx,cy,field]=cameras[i],a=yaw*Math.PI/180;
@@ -218,4 +218,15 @@ export function dressFringe(draws,head,surface,face,cameras,fit){
  if(fit)calibrate(head,fit.original,fit.setup,fit.source);
  verifyLocks(before,head.obj.m.p,start*3);
  dye(head,surface,face,cameras,draws);
+}
+
+// Share the exact material lookup with the offline construction viewer.
+// The six calibrated charts are fixed, independent of the active camera.
+export function fibreSource(){
+ return `const makeFibres=(()=>{
+ const clamp=${clamp},mix=${mix},fringe=${JSON.stringify(fringe)},temples=${JSON.stringify(temples)};
+ ${smooth}
+ ${boundary}
+ return ${fibres};
+ })();`;
 }

@@ -1,6 +1,6 @@
 // The fibre pattern is sampled in the neutral garment's own coordinates.
 // The phase stays with the same patch of cloth as the camera orbits.
-export function clothFinish(meshes,pixels,ids,xyz,depth,w,h){
+export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair){
  function hash(x,y,z){
   let n=Math.imul(x,2891336453)^Math.imul(y,2246822519)^Math.imul(z,3266489917);
   n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);
@@ -13,6 +13,7 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h){
   return mix(mix(mix(hash(i,j,k),hash(i+1,j,k),a),mix(hash(i,j+1,k),hash(i+1,j+1,k),a),b),
    mix(mix(hash(i,j,k+1),hash(i+1,j,k+1),a),mix(hash(i,j+1,k+1),hash(i+1,j+1,k+1),a),b),c);
  }
+ const swatch=[];
  const surfaces=meshes.map(m=>['coat','flap','pocket','trim','facing','boot'].includes(m.kind)?1:
   ['cotton','cloth','lining','buttonhole'].includes(m.kind)?2:0);
  const taps=[-1,1,-w,w,-4,4,-4*w,4*w,-7*w-7,7*w-7,-7*w+7,7*w+7];
@@ -27,6 +28,11 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h){
     const dist=range-1/depth[j];
     shadow+=Math.min(1,dist/3)*Math.max(0,1-dist/55);
    }
+  }
+  if(hair&&meshes[ids[q]].layer==='hair'){
+   hair(xyz[3*q],xyz[3*q+1],xyz[3*q+2],swatch,0);
+   const gain=.65+.004*pixels[q*4];
+   for(let i=0;i<3;i++)pixels[q*4+i]=swatch[i]*gain+.10*pixels[q*4+i];
   }
   let gain=1,wear=0;
   const fabric=surfaces[ids[q]];

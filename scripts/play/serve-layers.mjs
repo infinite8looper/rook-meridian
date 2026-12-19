@@ -8,6 +8,7 @@ import {digest} from './reference-set.mjs';
 export function serveLayers(site){
  const files=new Map(['index.html','face.png','rear.png','body.png','body.obj','wardrobe.obj','joints.json']
   .map(name=>[name,readFileSync(join(site,name))]));
+ if(existsSync(join(site,'hair.obj')))files.set('hair.obj',readFileSync(join(site,'hair.obj')));
  const flags=files.get('index.html').includes('data-flags="10"')?/^[01]{10}$/:/^[01]{9}$/;
  const study=digest(Buffer.concat([...files.values()]));
  const log=join(site,'..','rook-layers-'+study.slice(0,16)+'.jsonl');

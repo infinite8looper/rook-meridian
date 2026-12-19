@@ -115,11 +115,11 @@ function eyes(centres){
 export function dress(body,data){
  const meshes=[body,...eyes(body.eyes)];
  for(const source of data.pieces){
-  if(['skin','hand'].includes(source.kind)||source.name==='Collar')continue;
+  if(['skin','hand','hair'].includes(source.kind)||source.name==='Collar')continue;
   const p=garment(source),m=loft(p);
   if(p.last)m.strips=p.rings.slice(1).map(r=>r.strip);
   if(p.name==='Jacket')shapeJacket(m,data.marks);
-  if(p.kind!=='hair')drape(m,p,body,p.kind==='band'?3:/cuff|hem|Collar/.test(p.name)?10:7);
+  drape(m,p,body,p.kind==='band'?3:/cuff|hem|Collar/.test(p.name)?10:7);
   if(!p.last&&p.kind!=='band')soften(m);
   if(p.kind==='coat'||p.kind==='cloth'){drape(m,p,body,10);soften(m)}
   if(p.kind==='coat')drape(m,p,body,p.name==='Jacket'?12:9);

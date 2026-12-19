@@ -162,10 +162,10 @@ export function construct(pieces,data){
  return {meshes,guides};
 }
 
-export function obj({meshes,guides}){
+export function obj({meshes,guides},precision=4){
  const lines=['# Rook Meridian construction surfaces, mm, Y up'];
  let start=1;
- const vertex=p=>lines.push('v '+p.map(x=>x.toFixed(4)).join(' '));
+ const vertex=p=>lines.push('v '+p.map(x=>x.toFixed(precision)).join(' '));
  for(const m of meshes){
   lines.push('o '+m.kind+'_'+m.name.replaceAll(' ','_'));
   m.vertices.forEach(vertex);

@@ -803,6 +803,20 @@ For each edge score, compare the outermost rendered body pixel with a separate n
 
 Open issues include the simplified hair envelope, untextured skin, the brow and jaw transitions, collar thickness, the sleeve-to-shoulder join, side pockets, trouser folds and seams, boot construction and material wear. The shirt derives from the jacket form and still needs independent drape checks. Inspect all angles for intersections. Keep this construction model separate from the production actor.
 
+### Construction 07 · transfer the modeled curls
+
+[Hair and head](http://127.0.0.1:8984/?view=face-1&hair) · [Dressed profile](http://127.0.0.1:8984/?view=face-3&outfit=all) · [Back](http://127.0.0.1:8984/?view=face-4&hair) · [Opposite oblique](http://127.0.0.1:8984/?view=face-6&hair&edge)
+
+Follow Construction 05 with a fresh folder such as `rook-layers-03` and port 8984. Use the server for full materials and pins. The static page can use the lock pigments alone if a browser blocks reading a local sheet. The Hair OBJ is a separate geometry export. Existing body, wardrobe and joint files remain byte-identical to Construction 06. The page and the server include the hair in the review identity. Keep previous sites unchanged.
+
+1. Capture the current neutral actor using the game's own head builder. In Rook's case `readSweeps` finds 1,484 individual locks and a foundation. Extract only the terminal hair run. Confirm the actor's coordinate convention with a visible asymmetric feature, here the part. Reflect the geometry and reverse triangle winding together. Re-index within each sweep to keep distinct curls independently editable.
+2. Clip a separate root surface on the new head using forehead and temple boundaries. Retain the original head, ears and wardrobe. Fit the volume of the locks by sharing a displacement field across five portraits and two full-length obliques. Exclude face-6 and both rear standing cells from the hair geometry solve. Compare the nape, ear clearance and front hairline from both sides. Add the two characteristic front waves with individually tapered secondary fibres. Check root depth in profile. The first pass put the curl several millimetres too far forward.
+3. Keep the fibre pigment fixed in the model's coordinate frame. The same studio swatch lookup combines colours from the six approved views. The active camera cannot choose a texture. The sixth portrait therefore checks the geometry only. Evaluate colour on fresh views. Sample the hair material only on visible hair triangles. The skin remains blue for neutral shape review.
+4. Keep six decimal places in millimetres for the fine strands. The first HTML export at three places collapsed 45 triangles. Compare the final orientation of every transferred face with its source after correcting for the reflection. The final check found zero collapsed and zero reversed triangles among 209,072 transferred triangles. This does not rule out lock crossings or gaps.
+5. Compare the union of projected body and hair against the studio silhouette at native resolution. For rows 0–245 of the six portrait cells, silhouette intersection over union in order was 93.782%, 94.894%, 94.121%, 93.761%, 95.295% and 90.094%. This includes the face inside the silhouette and ignores internal hairline detail. It does not establish whole-actor fidelity. Keep checking the broad crown at the left oblique, the abrupt temple transition, flyaways and apparent texture stretching behind the ears.
+
+For other characters, remeasure the scalp, part and nape and use their own source geometry and swatches. Keep the guide curves and donor calibration specific to each character. The study is a high-detail neutral asset. It does not add this mesh to real-time gameplay or provide animated hair.
+
 ## Rook 01 · fit texture to the detailed neutral actor
 
 [Texture comparison](http://127.0.0.1:8977/inspect.html#face-1) · [Pin review](http://127.0.0.1:8977/#rook/face-1/sheet) · [Full report](art-reference/hearth/rook-01/pigment-fit.json)
