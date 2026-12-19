@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Marr 06 hands and cuffs
+
+**Review** · [Marr 06 hands](http://127.0.0.1:9105/check.html#hands) · [Pin the left palm](http://127.0.0.1:9105/?view=body-2&focus=left&outfit=all&skin) · [Marr 05 collar](http://127.0.0.1:9104/check.html#collar) · [Kade 19](http://127.0.0.1:9095/check.html#ears) · [Hair study](http://127.0.0.1:9102/)
+
+[Rebuild and measurements](MARR-FITTING.md) and [cast workflow](CAST-FITTING-GUIDE.md) updated. Reviews/marr-neutral-06 on 9105 has independent notes under 164db76902d58620. Check /notes on 9105, 9104, 9103 and 9095 before the next edit. Preserve all prior exports. The new forearms, fingers, skin finish and turned cuffs reduced standing finger error 5.35 → 3.57 px. Rear error rose 30.02 → 31.80 px. The rounded neutral had no detected strict hand crossings and cleared the tested clothing. All 30 checks and the build passed. Two builds matched both pages, meshes, joints and audit. HTTP comparison bytes verified, viewer exercised in the VM. No pose or game replacement.
+
+**Next** · Inspect Marr's profile eyes, regular moustache edge and soft curls against his own six portraits, using the [hair research](CAST-HAIR-RESEARCH.md). Keep rear hand spacing, taper, apron silhouette, collar lining and seams open. Check Kade's ear and nape notes. Rook 17 is usable at this stage. Stay on one bespoke neutral at a time. Remaining first-pass gallery figures and every other person in animations need the same individual treatment. Review comes before posing or switching the live cast.
+
 ## December 19 · Marr 05 collar and shoulders
 
 **Latest pilot** · [Marr 05 collar](http://127.0.0.1:9104/check.html#collar) · [Pin the nape](http://127.0.0.1:9104/?view=face-4&focus=collar&outfit=all&skin) · [Previous hair pass](http://127.0.0.1:9103/check.html#hair) · [Kade 19](http://127.0.0.1:9095/check.html#ears)

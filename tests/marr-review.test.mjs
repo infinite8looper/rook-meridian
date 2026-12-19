@@ -77,13 +77,13 @@ test('Frozen viewer runs the real material sampler, inspection controls and loca
   return Buffer.from(sheet.frame);
  }
  const dressed=paint();
- const revision=readFileSync(join(site,'index.html'),'utf8').match(/Olin Marr · Neutral study (0[345])/)[1];
+ const revision=readFileSync(join(site,'index.html'),'utf8').match(/Olin Marr · Neutral study (0[3456])/)[1];
  if(revision!=='03'){
   assert.equal(typeof nodes.fine?.oninput,'function');
   const comparison=readFileSync(join(site,'check.html'),'utf8');
-  assert.ok(comparison.includes(revision==='05'?'Show study 04':'Show study 03'));
+  assert.ok(comparison.includes(revision==='06'?'Show study 05':revision==='05'?'Show study 04':'Show study 03'));
   if(revision==='05')assert.equal(comparison.split('&focus=collar').length-1,6);
-  assert.equal(comparison.split('data:image/png;base64,').length-1,74);
+  assert.equal(comparison.split('data:image/png;base64,').length-1,revision==='06'?92:74);
   el('fine').checked=true;el('fine').oninput();assert.ok(paint().equals(dressed));
   el('edge').checked=false;el('edge').oninput();assert.equal(paint().equals(dressed),false);
   el('fine').checked=false;el('fine').oninput();assert.ok(paint().equals(dressed));
@@ -106,7 +106,7 @@ test('Frozen viewer runs the real material sampler, inspection controls and loca
  el('comment').value='synthetic in memory only';await el('pin').onsubmit({preventDefault(){}});
  assert.equal(notes[0].flags.length,11);assert.equal(notes[0].focus,'feet');assert.equal(notes[0].view,'rear-2');
  el('saved').children[0].onclick();paint();
- if(revision==='05'){
+ if(revision==='05'||revision==='06'){
   el('view').value='face-4';el('focus').value='collar';el('view').onchange();paint();
   el('pinmode').checked=true;el('solid').onclick({clientX:160,clientY:110});
   el('comment').value='Nape in memory only';await el('pin').onsubmit({preventDefault(){}});

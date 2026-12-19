@@ -13,6 +13,7 @@ import {marrFinish,marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample} from 
 import {serveLayers} from './serve-layers.mjs';
 import {marrFinish04} from './marr-groom.mjs';
 import {resolveCoverage} from './hair-coverage.mjs';
+import {marrDigitFrames,marrFinish06} from './marr-hands.mjs';
 import {neckMaps,marrFinish05} from './marr-collar.mjs';
 import {marrComparison,collarCrops} from './marr-comparison.mjs';
 
@@ -78,13 +79,31 @@ export function necklineError(v,sheet,frame,mask,x,y,w,h){
   unionRGB:union?(delta/3+255*(missing+extra))/union:null};
 }
 
+// Native sheet pixels. Report the position in the painting separately
+// from the shape after removing a single four-knuckle translation.
+export function handError(view,digits,side,points){
+ const errors=['thumb','index','middle','ring','pinky'].flatMap((name,i)=>
+  digits[side+'-'+name].map((p,k)=>{
+   const q=points[1+i*4+k];
+   if(!q)return null;
+   const [x,y]=project(view,p);
+   return [x-q[0],y-q[1]];
+  }));
+ const roots=[4,8,12,16].map(k=>errors[k]).filter(Boolean);
+ const valid=errors.filter(Boolean);
+ if(!valid.length)return null;
+ const mean=(x,y)=>valid.reduce((n,[u,v])=>n+Math.hypot(u-x,v-y),0)/valid.length;
+ const centre=i=>roots.reduce((n,q)=>n+q[i],0)/4;
+ return {count:valid.length,meanPx:mean(0,0),centredPx:roots.length===4?mean(centre(0),centre(1)):null};
+}
+
 export function auditMarr(site,baseline,task,check=false){
  const html=readFileSync(join(site,'index.html'),'utf8');
- const revision=html.match(/Olin Marr · Neutral study (0[345])/)[1];
- const groom=revision!=='03',collar=revision==='05',prior=collar?'04':'03';
- const finish=collar?marrFinish05:groom?marrFinish04:marrFinish;
- const priorFinish=collar?marrFinish04:groom?marrFinish:castFinish;
- for(const fn of [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,marrFinish,...(groom?[marrFinish04,resolveCoverage]:[]),...(collar?[finish,neckMaps]:[])])
+ const revision=html.match(/Olin Marr · Neutral study (0[3456])/)[1];
+ const groom=revision!=='03',hands=revision==='06',collar=hands||revision==='05',prior=hands?'05':collar?'04':'03';
+ const finish=hands?marrFinish06:collar?marrFinish05:groom?marrFinish04:marrFinish;
+ const priorFinish=hands?marrFinish05:collar?marrFinish04:groom?marrFinish:castFinish;
+ for(const fn of [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,marrFinish,...(groom?[marrFinish04,resolveCoverage]:[]),...(collar?[marrFinish05,neckMaps]:[]),...(hands?[marrDigitFrames,finish]:[])])
   if(!html.includes(fn.toString()))throw Error('Mismatched renderer helper '+fn.name);
  const {model,views,detections,joints}=JSON.parse(html.match(/const \{model,views,detections,joints\}=(.+);\n/)[1]);
  const checkPath=join(site,'check.html');
@@ -93,7 +112,7 @@ export function auditMarr(site,baseline,task,check=false){
  const before={},reference={},after={},visible={},coverage={},poses={},frames={};
  const original=audit(baseline,priorFinish,undefined,(id,pixels)=>before[id]=pixels);
  if(original.page!==archive.page)throw Error(groom?'Expected Marr '+prior+' for comparison':'Expected the original gallery 02 Marr');
- const previous=groom&&check?JSON.parse(readFileSync(join(baseline,'index.html'),'utf8')
+ const previous=groom&&(check||hands)?JSON.parse(readFileSync(join(baseline,'index.html'),'utf8')
   .match(/const \{model,views,detections,joints\}=(.+);\n/)[1]):null;
  const cameras=record=>JSON.stringify(record,(key,value)=>key==='collar'?undefined:value);
  if(previous&&cameras(previous.views)!==cameras(views))throw Error('Cameras changed since Marr '+prior);
@@ -135,6 +154,17 @@ export function auditMarr(site,baseline,task,check=false){
    report.neckline[id]={label,rect:[x,y,w,h],
     prior:necklineError(v,sheets.face,before[id],mask,x,y,w,h),
     current:necklineError(v,sheets.face,after[id],mask,x,y,w,h)};
+  }
+ }
+ if(hands){
+  report.fingers={};
+  for(const id of Object.keys(poses)){
+   const v=views[id],both=detections[id].hands;
+   report.fingers[id]=Object.fromEntries(['right','left'].map(side=>{
+    const points=both[side];
+    const error=m=>handError(v,m[0].digits,side,points);
+    return [side,points?.length?{prior:error(previous.model),current:error(model)}:null];
+   }));
   }
  }
  if(task){

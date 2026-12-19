@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {shadeConstruction} from './tailor-render.mjs';
 import {project} from './reference-tailor.mjs';
 import {resolveCoverage} from './hair-coverage.mjs';
+import {marrFinish05} from './marr-collar.mjs';
 import {marrFinish04} from './marr-groom.mjs';
 import {marrFinish} from './marr-material.mjs';
 
@@ -23,30 +24,37 @@ export const collarCrops=[
 ];
 
 export function marrComparison(out,{views,model,palette,sheets,before,after,report,finish=marrFinish,previous,revision='03'}){
- const collar=revision==='05';
- const prior=collar?'study 04':previous?'study 03':'gallery 02';
- const crops=collar?collarCrops:[
+ const hands=revision==='06',collar=revision==='05';
+ const prior=hands?'study 05':collar?'study 04':previous?'study 03':'gallery 02';
+ const crops=hands?[
+  ['Right hand · front','body-1',70,333,86,114,'right'],['Left hand · front','body-1',290,333,86,114,'left'],
+  ['Right profile','body-3',120,330,94,116,'right'],['Left profile','body-5',129,330,94,116,'left'],
+  ['Left palm','body-2',222,329,94,118,'left'],['Left thumb','body-6',222,329,94,118,'left'],
+  ['Right hand · rear','rear-1',355,631,182,236,'right'],['Left hand · rear','rear-2',0,631,182,236,'left'],
+  ['Right sleeve','body-1',64,232,108,129,'torso'],['Left sleeve','body-1',273,232,108,129,'torso'],
+  ['Right roll','rear-1',348,463,190,231,'torso'],['Left roll','rear-2',0,463,190,231,'torso']
+ ]:collar?collarCrops:[
   ['Eyes and brows',1,181,142,180,80],['Upper lip',1,188,231,168,94],
   ['Temple',2,126,84,128,152],['Profile',3,310,143,144,168],
   ['Fringe',1,157,0,224,128],['Oblique',6,100,141,201,187]
  ];
- const details=previous?crops.map(([title,n,x,y,w,h])=>{
-  const id='face-'+n,v=views[id],{sin,cos,cell}=v;
+ const details=previous?crops.map(([title,n,x,y,w,h,focus])=>{
+  const id=hands?n:'face-'+n,v=views[id],{sin,cos,cell}=v,sheet=sheets[id.split('-')[0]];
   const art=Buffer.alloc(4*w*h);
   for(let i=0;i<h;i++){
-   const start=4*((i+y+cell[1])*sheets.face.w+cell[0]+x);
-   sheets.face.pixels.copy(art,4*w*i,start,start+4*w);
+   const start=4*((i+y+cell[1])*sheet.w+cell[0]+x);
+   sheet.pixels.copy(art,4*w*i,start,start+4*w);
   }
   function crop(parts,shade){
    const show=p=>{
     const [u,t]=project(v,p);
     return [4*(u-x),4*(t-y),p[0]*sin+p[2]*cos];
    };
-   const rgba=shadeConstruction(collar?parts:parts.filter(m=>m.layer==='base'||m.layer==='hair'),show,palette,4*w,4*h,sin,cos,
+   const rgba=shadeConstruction(hands||collar?parts:parts.filter(m=>m.layer==='base'||m.layer==='hair'),show,palette,4*w,4*h,sin,cos,
     (...args)=>shade(...args,sheets,views,true));
    return image(resolveCoverage(rgba,2*w,2*h,2),2*w,2*h);
   }
-  return '<a href="/?view='+id+'&outfit=all&skin'+(collar?'&focus=collar':'')+'"><b>'+title+'</b><span>'+image(art,w,h)+crop(model,finish)+crop(previous.model,collar?marrFinish04:marrFinish)+'</span></a>';
+  return '<a href="/?view='+id+'&outfit=all&skin'+(hands?'&focus='+focus:collar?'&focus=collar':'')+'"><b>'+title+'</b><span>'+image(art,w,h)+crop(model,finish)+crop(previous.model,hands?marrFinish05:collar?marrFinish04:marrFinish)+'</span></a>';
  }).join(''):'';
 
  function render(id,delta,select=()=>true,texture=true){
@@ -61,7 +69,7 @@ export function marrComparison(out,{views,model,palette,sheets,before,after,repo
   const {w,pixels}=sheets[group],[x,y,width,height]=v.cell,art=Buffer.alloc(4*width*height);
   for(let j=0;j<height;j++)pixels.copy(art,j*width*4,4*((y+j)*w+x),4*((y+j)*w+x+width));
   const stats=r=>(r.iou*100).toFixed(1)+'% · '+r.meanAbsoluteRGB.toFixed(1);
-  return '<a href="/?view='+id+'&outfit=all&skin"><b>'+id+'</b> &nbsp; '+(collar?'Study 04':previous?'Study 03':'Gallery')+' '+stats(report.baseline.sameMasks[id])+
+  return '<a href="/?view='+id+'&outfit=all&skin"><b>'+id+'</b> &nbsp; '+(hands?'Study 05':collar?'Study 04':previous?'Study 03':'Gallery')+' '+stats(report.baseline.sameMasks[id])+
    ' → Study '+revision+' '+stats(report.results[id])+'<span>'+image(art,width,height)+image(after[id],width,height)+
    image(before[id],width,height)+'</span></a>';
  }).join('');
@@ -86,11 +94,11 @@ figure{margin:0}figcaption{padding:6px 0}input{accent-color:#9cddda;vertical-ali
 <h1>Olin Marr · Arrivals bartender</h1>
 <p>Painting on the left, study ${revision} on the right. Select a pair to turn the model or leave a pin on study ${revision}.
 The numbers show silhouette overlap and mean absolute colour error per channel on shared pixels. Both use the same corrected masks.</p>
-<nav>${collar?'<a href="#collar">Collar</a>':details?'<a href="#hair">Hair & eyes</a>':''}<a href="#face">Portraits</a><a href="#body">Standing</a><a href="#rear">Rear</a><a href="#turns">Turns</a><a href="#layers">Layers</a>
+<nav>${hands?'<a href="#hands">Hands & cuffs</a>':collar?'<a href="#collar">Collar</a>':details?'<a href="#hair">Hair & eyes</a>':''}<a href="#face">Portraits</a><a href="#body">Standing</a><a href="#rear">Rear</a><a href="#turns">Turns</a><a href="#layers">Layers</a>
 <label><input type="checkbox" id="old"> Show ${prior}</label>
 <label><input type="checkbox" id="overlay"> Overlay</label>
 <label>Model <input type="range" id="mix" min="0" max="100" value="50"> <output id="value">50%</output></label></nav>
-${details?(collar?'<h2 id="collar">Neck and collar</h2>':'<h2 id="hair">Hair and eyes</h2>')+'<p>Enlarged views use four samples per output pixel on both models. The full views below use one sample for the measurements.</p><section>'+details+'</section>':''}
+${details?(hands?'<h2 id="hands">Hands and cuffs</h2><p>The rear paintings have higher wrists. Compare spacing and surface detail separately from arm position.</p>':collar?'<h2 id="collar">Neck and collar</h2>':'<h2 id="hair">Hair and eyes</h2>')+'<p>Enlarged views use four samples per output pixel on both models. The full views below use one sample for the measurements.</p><section>'+details+'</section>':''}
 <h2 id="face">Portraits</h2><section>${cards('face')}</section>
 <h2 id="body">Standing</h2><section>${cards('body')}</section>
 <h2 id="rear">Rear obliques</h2><section>${cards('rear')}</section>

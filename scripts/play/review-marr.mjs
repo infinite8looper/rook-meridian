@@ -8,6 +8,7 @@ import {marrAnatomy} from './marr-anatomy.mjs';
 import {marrWardrobe} from './marr-wardrobe.mjs';
 import {marrFinish,marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample} from './marr-material.mjs';
 
+import {marrArms,marrFinish06,marrDigitFrames} from './marr-hands.mjs';
 import {marrPosture,marrFinish05,neckMaps} from './marr-collar.mjs';
 import {marrRest,groomMarr,marrFinish04} from './marr-groom.mjs';
 import {resolveCoverage} from './hair-coverage.mjs';
@@ -19,12 +20,14 @@ export const marrPalette={
  lace:'#725944',buckle:'#9a7954',button:'#927356',thread:'#806552',nail:'#bf887b'
 };
 
-export function buildMarr(data,revision='03'){
- if(!['03','04','05'].includes(revision))throw Error('Unknown Marr revision');
- const groom=revision!=='03',tailored=revision==='05';
+export function buildMarr(data,revision='03',weights){
+ if(!['03','04','05','06'].includes(revision))throw Error('Unknown Marr revision');
+ const groom=revision!=='03',hands=revision==='06',tailored=hands||revision==='05';
  if(data.meta.role!=='marr'||data.meta.revision!==1)throw Error('Expected Olin Marr revision 1');
  marrCameras(data);
- const body=marrAnatomy(data),outfit=marrWardrobe(data,body[0],tailored);
+ const body=marrAnatomy(data);
+ if(hands)body[0]=marrArms(body[0],body[0].areas,data.joints,weights);
+ const outfit=marrWardrobe(data,body[0],tailored,hands);
  for(const [id,v] of Object.entries(data.views))
   if(id.startsWith('face-')){
    v.subject=data.detections[id].contours.at(-1);
@@ -47,7 +50,7 @@ export function buildMarr(data,revision='03'){
 // flags recorded with a pin. Use native samples for the outline tool
 // and while dragging. Bound the high resolution buffer on large screens.
 function fineViewer(html,finish){
- if(finish===marrFinish05)html=html
+ if(finish===marrFinish05||finish===marrFinish06)html=html
   .replace("jaw:'Jaw & mouth'","jaw:'Jaw & mouth',collar:'Neck & collar'")
   .replace("focus==='ear'?", "focus==='collar'?[208,124]:focus==='ear'?");
  const tag='>Materials</label>';
@@ -62,14 +65,15 @@ function fineViewer(html,finish){
 }
 
 export function exportMarr(donor,out,revision='03'){
- const groom=revision!=='03',tailored=revision==='05';
- const finish=tailored?marrFinish05:groom?marrFinish04:marrFinish;
+ const groom=revision!=='03',hands=revision==='06',tailored=hands||revision==='05';
+ const finish=hands?marrFinish06:tailored?marrFinish05:groom?marrFinish04:marrFinish;
  const folder=fileURLToPath(new URL('../../docs/art-reference/hearth/marr-01',import.meta.url));
  if(existsSync(out))throw Error('Choose a new review folder');
  const data=prepareCast(folder,donor);
- const model=buildMarr(data,revision);
+ const weights=hands?JSON.parse(readFileSync(join(donor,'weights.game_engine.json'))).weights:null;
+ const model=buildMarr(data,revision,weights);
  exportStudy(folder,out,data,model,finish,'Olin Marr · Neutral study '+revision,
-  [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,...(groom?[marrFinish,resolveCoverage]:[]),...(tailored?[marrFinish04,neckMaps]:[])]);
+  [marrHairlines,marrPolygon,marrPad,marrAtlas,marrSample,...(groom?[marrFinish,resolveCoverage]:[]),...(tailored?[marrFinish04,neckMaps]:[]),...(hands?[marrFinish05,marrDigitFrames]:[])]);
  const path=join(out,'index.html');
  const palette=Object.entries(marrPalette).map(([k,v])=>k+":'"+v+"'").join(',');
  const html=readFileSync(path,'utf8')
@@ -85,7 +89,7 @@ export function exportMarr(donor,out,revision='03'){
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
  const flag=process.argv[4];
- if(process.argv.length<4||process.argv.length>5||flag&&!['--groom','--collar'].includes(flag))
-  throw Error('Expected MPFB_FOLDER NEW_REVIEW_FOLDER [--groom | --collar]');
- exportMarr(process.argv[2],process.argv[3],flag==='--collar'?'05':flag?'04':'03');
+ if(process.argv.length<4||process.argv.length>5||flag&&!['--groom','--collar','--hands'].includes(flag))
+  throw Error('Expected MPFB_FOLDER NEW_REVIEW_FOLDER [--groom | --collar | --hands]');
+ exportMarr(process.argv[2],process.argv[3],flag==='--hands'?'06':flag==='--collar'?'05':flag?'04':'03');
 }

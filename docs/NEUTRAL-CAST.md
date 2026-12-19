@@ -6,6 +6,12 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade and Marr have individual follow-up studies. The other 17 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
 
+## Olin Marr 06 · hands and cuffs
+
+[Compare 12 details](http://127.0.0.1:9105/check.html#hands) · [Pin the right hand](http://127.0.0.1:9105/?view=body-3&focus=right&outfit=all&skin) · [Left palm](http://127.0.0.1:9105/?view=body-2&focus=left&outfit=all&skin) · [Notes](http://127.0.0.1:9105/notes) · [Fit and checks](MARR-FITTING.md)
+
+Compare finger spacing and the shape of the rolls with 05. Check the rear views separately. The standing hand fit improved but the rear landmarks moved farther from their references overall.
+
 ## Olin Marr 05 · collar and shoulders
 
 [Compare six necklines](http://127.0.0.1:9104/check.html#collar) · [Pin the collar](http://127.0.0.1:9104/?view=face-1&focus=collar&outfit=all&skin) · [Notes](http://127.0.0.1:9104/notes) · [Build and measurements](MARR-FITTING.md)

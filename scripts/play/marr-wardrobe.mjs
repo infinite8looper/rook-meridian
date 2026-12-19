@@ -172,7 +172,7 @@ function apron(kit){
  });
 }
 
-function sleeve(kit,skin,s,label,tailored){
+function sleeve(kit,skin,s,label,tailored,rolled){
  const {sew,edge}=kit,layer='shirt';
  // The turn-up slopes in front, with an outer join and a raised lip
  // that continues behind the elbow. Folds compress above the roll.
@@ -188,23 +188,47 @@ function sleeve(kit,skin,s,label,tailored){
   return cap+flat*(1.7*sin(6*a-.03*y)+1.2*cos(10*a+.016*y)+
    roll*(4.1*sin(.132*y+s*3*sin(a)+1.5*cos(2*a))+2.9*sin(.20*y+2.7*cos(a))));
  },48);
- const hem=a=>1030+11*sin(a)*s-5*cos(a);
- sew(label+' sleeve','shirt',layer,48,92,(u,v)=>{
+ const hem=a=>1030+11*sin(a)*s-5*cos(a)+(rolled?2.1*sin(3*a+s)-3:0);
+ const height=a=>rolled?49+3*sin(s*a+1.8)+2*cos(3*a):53;
+ sew(label+' sleeve','shirt',layer,48,rolled?184:92,(u,v)=>{
   const y=mix(hem(circle*u),1450,v),t=clamp((y-1430)/20);
-  return lerp(tube(circle*u,y),[s*102,y,-35],.96*t*t);
+  // The outer ridges buckle up after the fabric settles on the elbow.
+  // Only add material outside the fitted tube so troughs cannot cut skin.
+  const a=circle*u;
+  let fold=0;
+  if(rolled&&y>1080&&y<1250){
+   const first=1101+11*s*sin(a)-8*cos(a)+4*sin(2*a);
+   const second=1143-14*s*sin(a)+6*cos(2*a);
+   const third=1186+16*s*sin(a)+6*sin(3*a+s);
+   fold=clamp((y-1080)/24)*clamp((1250-y)/44)*(
+    7.4*bell((y-first)/6)+9*bell((y-second)/9)+5*bell((y-third)/16));
+  }
+  return lerp(tube(a,y,fold),[s*102,y,-35],.96*t*t);
  });
- const cuff=(a,t,r=0)=>tube(a,hem(a)+53*t,6+1.5*sin(t*PI)+1.5*cos(a*4+2*t)+r);
- sew(label+' cuff','shirt',layer,48,11,(u,v)=>cuff(circle*u,v));
- sew(label+' cuff lining','shirt',layer,48,11,(u,v)=>tube(circle*u,hem(circle*u)+v*53,-1.2),true);
+ const cuff=(a,t,r=0)=>{
+  const ridge=rolled?1.45*sin(a*5+5*t)+1.25*cos(s*a*2-8*t)+1.95*bell((t-.48+.19*sin(a*2+s))/.1):0;
+  return tube(a,hem(a)+height(a)*t,6+1.5*sin(t*PI)+1.5*cos(a*4+2*t)+r+ridge);
+ };
+ sew(label+' cuff','shirt',layer,48,rolled?24:11,(u,v)=>cuff(circle*u,v));
+ sew(label+' cuff lining','shirt',layer,48,11,(u,v)=>tube(circle*u,hem(circle*u)+v*height(circle*u),-1.2),true);
  for(const t of [0,1]){
   sew(label+' cuff fold '+t,'shirt',layer,48,3,(u,v)=>{
    const a=circle*u;
-   return lerp(tube(a,hem(a)+53*t,-1.2),cuff(a,t),v);
+   return lerp(tube(a,hem(a)+height(a)*t,-1.2),cuff(a,t),v);
   },t===1);
   edge(label+' rolled lip '+t,'shirt',layer,64,u=>cuff(circle*u,t),3.4);
   edge(label+' cuff stitch '+t,'shirt',layer,64,u=>cuff(circle*u,t ? .89 : .11,.5),.75);
  }
  edge(label+' cuff join','shirt',layer,16,t=>cuff(s*(1.53+.15*t),t,1),2.1);
+ if(rolled){
+  // The small overlap sits on the outside of the roll in both profiles.
+  // The inner and outer stitch lines follow the same curved surface.
+  const flap=(u,v,r=0)=>cuff(s*(1.49+.15*v-.54*u),.025+v*.95,1.1+3.3*u+r);
+  sew(label+' cuff overlap','shirt',layer,10,24,flap,s===1);
+  sew(label+' cuff return','shirt',layer,3,24,(u,v)=>flap(1,v,-4.6*u),s===1);
+  edge(label+' cuff welt','shirt',layer,28,t=>flap(1,t),1.65);
+  edge(label+' cuff topstitch','shirt',layer,28,t=>flap(.84,t,.4),.65);
+ }
  edge(label+' armhole seam','shirt',layer,40,t=>tube(s*mix(-.9,PI+.9,t),1344+75*sin(PI*t),1),1.35);
 }
 
@@ -429,13 +453,13 @@ function uniform(kit,skin,tailored){
  }
 }
 
-export function marrWardrobe(data,skin,tailored=false){
+export function marrWardrobe(data,skin,tailored=false,rolled=false){
  if(data.meta.role!=='marr'||!skin.areas)throw Error('Expected fitted Marr with body region tags');
  const meshes=[],kit=workshop(meshes);
  for(const [s,label] of sides){
   const shoe=footwear(kit,skin,s,label);
   trousers(kit,skin,s,label,shoe);
-  sleeve(kit,skin,s,label,tailored);
+  sleeve(kit,skin,s,label,tailored,rolled);
  }
  // Under the apron the trouser seat is inferred. Enclose the hips
  // across the inseam and bring the waistband up under the shirt.

@@ -1,5 +1,45 @@
 # Olin Marr · neutral fitting log
 
+## Study 06 · hands and rolled sleeves
+
+[Compare twelve crops](http://127.0.0.1:9105/check.html#hands) · [Pin the right hand](http://127.0.0.1:9105/?view=body-3&focus=right&outfit=all&skin) · [Left palm](http://127.0.0.1:9105/?view=body-2&focus=left&outfit=all&skin) · [Review notes](http://127.0.0.1:9105/notes) · [Audit](art-reference/hearth/marr-06-audit.json)
+
+Compare the gap beside the thumb, the curl of the fingers, wrist width and the depth below each rolled cuff. **Show study 05** changes the comparison. Selecting a crop always opens 06. Turn the hand toward you, disable Materials to check shape, then hide Waistcoat & apron to see the space between thumb and cloth. Each version keeps its own notes.
+
+### How this fit was made
+
+1. Project the 05 hand joints in every standing and rear camera. Keep each side separate. Use the four knuckle roots to estimate the hand's translation, then inspect the remaining offsets down each finger. Check the forearm contour in horizontal slices between the roll and wrist. The profiles needed about 15–22 mm of additional depth in the upper forearm while the front needed little added width. The rear paintings place the wrists higher. Preserve one neutral arm rather than moving it per view.
+2. [Marr's hand fit](../scripts/play/marr-hands.mjs) records each forearm section and the fitted joint offsets. Reorient each segment about its own joint, change length along its axis and blend using the original anatomical weights. Update rest joints and the surface together. Subdivide the hands and forearms locally, splitting the adjoining triangles at the transition. Retain the original vertex numbers. The added points are for neutral review and do not yet have animation weights.
+3. Check the **exported** triangles. One early pass looked clear of the apron but still had finger intersections. Spread the knuckles in depth and open the thumb from the root. The final check found no strict crossings between nonadjacent hand faces. A separate conservative box test required at least 4 mm of separation between tested hand and garment triangles. These checks exclude coplanar self-contact and establish nothing about moving hands.
+4. Sample Marr's own isolated forearm chart along multiple directions in the model. Locate the nail, cuticle, knuckle folds and tendon shadows relative to the fitted axes in the neutral. The nails here are a surface finish. Fit the shirt to the new forearm, then add the compression ridges outside that surface. The eased cuff has a separate overlap, return, welt and topstitch. Reducing the shoulder cap slightly hurt the close portraits, so 06 keeps the 05 cap.
+
+### What changed
+
+The native errors are mean distances to detected finger joints in each sheet's own pixels. The wrist is excluded. A centred score subtracts the translation at the four knuckles, without fitting scale or rotation. Missing detections are absent from the averages. The rear sheet has nearly twice the pixel density of the standing sheet.
+
+| Sheet | Observed points | Absolute 05 → 06 | Centred 05 → 06 |
+| --- | ---: | ---: | ---: |
+| Standing | 200 | 5.35 → 3.57 | 3.70 → 3.24 |
+| Rear obliques | 60 | 30.02 → 31.80 | 9.94 → 10.02 |
+
+The front improved on both hands. Check both hands on body-4 and the left on body-6, where the absolute error rose. The largest discrepancy was the right hand in rear-2, largely concealed in the model. Check the thumb angle, taper at the tips, repeated skin grain and how much the cuffs flare in back. Pooled silhouette overlap rose from 90.26% to 90.30%. Shared colour error rose from 18.82 to 18.91. The first rear outline lost 0.31 percentage points. No exposed core, leg or trouser-through-apron samples were found in the eight standing and rear cameras with or without equipment. These remain review measurements.
+
+### Rebuild 06
+
+Use the environment described below for 03. Set `task` to the installed face landmarker and keep the original 05 folder for the comparison. The 06 pin prefix is `164db76902d58620`.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work=$(mktemp -d)
+site="$work/marr-neutral-06"
+node scripts/play/review-marr.mjs "$ROOK_DONOR" "$site" --hands
+node scripts/play/marr-audit.mjs "$site" "$reviews/marr-neutral-05" "$work/report.json" "$task" --compare
+cmp "$work/report.json" docs/art-reference/hearth/marr-06-audit.json
+MARR_REVIEW="$site" node --test tests/marr*.test.mjs tests/cast-gallery.test.mjs tests/rook-layers-notes.test.mjs tests/hair-coverage.test.mjs
+~~~
+
+To reopen the original review, run `node scripts/play/serve-layers.mjs "$reviews/marr-neutral-06" 9105`. Two builds matched both HTML pages, joints, all three OBJ files and the audit byte for byte. The 05 viewer, joints and OBJ files also reproduced exactly.
+
 ## Study 05 · neck, collar and shoulders
 
 [Six comparisons](http://127.0.0.1:9104/check.html#collar) · [Turn and pin](http://127.0.0.1:9104/?view=face-2&focus=collar&outfit=all&skin) · [Nape](http://127.0.0.1:9104/?view=face-4&focus=collar&outfit=all&skin) · [Standing](http://127.0.0.1:9104/check.html#body) · [Audit](art-reference/hearth/marr-05-audit.json)

@@ -49,7 +49,7 @@ test('Working shirt has a separate stand, rolled points, running stitch and two 
 
 const site=process.env.MARR_REVIEW;
 test('Fitted neckline stays closed in a full turn with and without the waistcoat',
- {skip:!site||!readFileSync(join(site,'index.html'),'utf8').includes('Olin Marr · Neutral study 05')},()=>{
+ {skip:!site||!/Olin Marr · Neutral study 0[56]/.test(readFileSync(join(site,'index.html'),'utf8'))},()=>{
  const html=readFileSync(join(site,'index.html'),'utf8');
  const {model}=JSON.parse(html.match(/const \{model,views,detections,joints\}=(.+);\n/)[1]);
  const parts=model.filter(m=>m.layer==='shirt'||m.kind==='skin'||m.kind==='vest'||m.kind==='thread')
