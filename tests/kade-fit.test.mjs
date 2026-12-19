@@ -1,3 +1,4 @@
+import {kadeLandmarks} from '../scripts/play/kade-portrait.mjs';
 import {kadeAtlas} from '../scripts/play/kade-atlas.mjs';
 import {fittedPoint} from '../scripts/play/kade-registration.mjs';
 import {kadeContours} from '../scripts/play/kade-contours.mjs';
@@ -20,6 +21,7 @@ test('Kade keeps clothing, equipment, hair and anatomy independently removable',
  assert.equal(layer('band',/ceramic pauldron/).length,2);
  assert.equal(layer('band',/bridge$/).length,2);
  assert.equal(layer('band',/silver stud/).length,2);
+ assert.equal(layer('base',/auricle/).length,2);
  assert.equal(layer('jacket',/zip tooth/).length,176);
  assert.equal(layer('jacket',/utility pocket flap/).length,2);
  assert.equal(layer('trousers',/cargo pocket flap/).length,2);
@@ -109,4 +111,19 @@ test('the fitted volume preserves left-right symmetry on anatomy and keeps the s
    if(!y)assert.equal(a[1],0);
   }
  }
+});
+
+test('Kade neutral corrections move each iris with the orbit and preserve pigment registration',()=>{
+ const center=1.687;
+ const [x,y]=kadeLandmarks([center+30,1607,109]);
+ assert.ok(x>center+32&&y>1608);
+ assert.ok(kadeLandmarks([center,1547,118])[1]<1545);
+ for(let x=0;x<=78;x+=3)for(let y=1496;y<=1670;y+=4)for(let z=43;z<=135;z+=5){
+  const p=[center+x,y,z],q=kadeLandmarks(p),back=kadeLandmarks(q,true);
+  const [u,v,w]=kadeLandmarks([center-x,y,z]);
+  assert.ok(Math.hypot(u+q[0]-2*center,v-q[1],w-q[2])<1e-7);
+  assert.ok(Math.hypot(...back.map((n,i)=>n-p[i]))<.025);
+ }
+ for(const p of [[0,1454,51],[210,875,22],[0,1632,-80]])
+  assert.deepEqual(kadeLandmarks(p),p);
 });

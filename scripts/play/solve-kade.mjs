@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {prepareCast} from './cast-measure.mjs';
 import {intervals} from './cast-wardrobe.mjs';
 import {kadeContours} from './kade-contours.mjs';
+import {kadeLandmarks} from './kade-portrait.mjs';
 import {buildKade} from './kade-pattern.mjs';
 
 const [donor,path]=process.argv.slice(2);
@@ -34,7 +35,13 @@ try{
    mask.fill(1,y*v.width+Math.ceil(l-.5),y*v.width+Math.ceil(r-.5));
   save(key+'.bin',mask);
  }
- writeFileSync(join(cwd,'data.json'),JSON.stringify({groups,views:data.views,detections:data.detections}));
+ // Camera constraints follow the sculpt. Use only central landmarks
+ // when the opposite eye is occluded in a profile.
+ const anchors=[
+  [1,1.687,1572,129],[13,1.687,1547,118],[152,1.687,1510,107],
+  [468,31,1607,109],[473,-27.5,1607,109],[168,1.687,1607,114]
+ ].map(([id,...p])=>[id,kadeLandmarks(p)]);
+ writeFileSync(join(cwd,'data.json'),JSON.stringify({groups,anchors,views:data.views,detections:data.detections}));
  execFileSync(process.env.CXX||'c++',['-O3','-std=c++17','-fPIC','-shared',source('fit-kade.cpp'),'-o','scan.so'],{cwd});
  const env={...process.env,OPENBLAS_NUM_THREADS:'1',VECLIB_MAXIMUM_THREADS:'1'};
  execFileSync(process.env.ROOK_PYTHON||'python3',[source('fit-kade.py'),resolve(path)],{cwd,env,stdio:'inherit'});

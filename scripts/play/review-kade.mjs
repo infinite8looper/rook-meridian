@@ -1,29 +1,31 @@
 // Build only Kade. The older cast gallery and its pins remain immutable.
+import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {prepareCast} from './cast-measure.mjs';
 import {exportStudy} from './review-cast.mjs';
 import {buildKade} from './kade-pattern.mjs';
 import {registerKade} from './kade-registration.mjs';
+import {kadeLandmarks} from './kade-portrait.mjs';
 import {kadeAtlas} from './kade-atlas.mjs';
 import {kadeFinish} from './kade-material.mjs';
 import {audit} from './cast-audit.mjs';
 
 import {shadeConstruction} from './tailor-render.mjs';
 
-const [command,site,path]=process.argv.slice(2);
+const [command,site,path,task]=process.argv.slice(2);
 if(!site||!path||!['build','audit'].includes(command))
  throw Error('Expected build NEW_FOLDER MPFB_DIR or audit FOLDER NEW_REPORT.json');
 if(command==='build'){
  const art=fileURLToPath(new URL('../../docs/art-reference/hearth/kade-01/',import.meta.url));
  const data=prepareCast(art,path);
  const model=registerKade(data,buildKade(data));
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 06',[kadeAtlas]);
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 07',[kadeAtlas,kadeLandmarks]);
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an
  // exposed shoulder. Sample the actual first visible triangle per pixel.
- const exposure={};
+ const exposure={},frames={};
  const report=audit(site,kadeFinish,(view,show,colors,model,...buffers)=>{
   if(view.name.startsWith('face-'))return;
   function count(meshes,pixels,ids,xyz,depth){
@@ -42,9 +44,17 @@ if(command==='build'){
   shadeConstruction(model.filter(m=>m.layer!=='band'),show,colors,view.width,view.height,
    view.sin,view.cos,(...args)=>{unequipped=count(...args)});
   exposure[view.name]={dressed,unequipped};
+ },(name,pixels,detection)=>{
+  if(task&&['face-1','face-2','face-6'].includes(name))
+   frames[name]={rgba:Buffer.from(pixels).toString('base64'),source:detection.face};
  });
+ if(task){
+  const script=fileURLToPath(new URL('./audit-kade-face.py',import.meta.url));
+  report.landmarkAudit=JSON.parse(execFileSync(process.env.ROOK_PYTHON||'python3',[script,task],
+   {input:JSON.stringify(frames),encoding:'utf8'}));
+ }
  report.exposure=exposure;
- report.silhouetteTarget=.97;
+ report.silhouetteTarget=.99;
  report.underTarget=Object.keys(report.results).filter(k=>report.results[k].iou<report.silhouetteTarget);
  writeFileSync(path,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
  if(Object.keys(exposure).length!==8||Object.values(exposure).some(e=>e.dressed||e.unequipped))

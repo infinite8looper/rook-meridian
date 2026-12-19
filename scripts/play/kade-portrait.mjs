@@ -2,6 +2,46 @@
 // profile, nape and left profile. Retain the uncovered head underneath.
 import {grid,cord} from './tailor-coat.mjs';
 
+// Corrections in millimetres measured in Kade's neutral reference frame.
+// Move both eyelids, sockets and globes together. Preserve the bridge,
+// keep the two sides symmetric, and let the mandible taper into the neck.
+// Also serialized for the review shader where the inverse follows the UVs.
+export function kadeLandmarks([x,y,z],inverse=false){
+ if(y<1470||y>1690||z<18)return [x,y,z];
+ const bell=t=>Math.exp(-t*t),unit=t=>Math.min(1,Math.max(0,t));
+ function delta(x,y,z){
+  const u=x-1.687,a=Math.abs(u),s=Math.sign(u);
+  const front=unit((z-45)/49)*unit((y-1470)/32)*unit((1690-y)/28);
+  const orbit=bell((a-30)/26)*bell((y-1609)/20);
+  const brow=bell((a-32)/30)*bell((y-1621)/18);
+  const lower=bell((y-1544)/21)*bell(a/34);
+  const mouth=bell((y-1546)/13)*bell((a-19)/16);
+  const chin=bell((y-1514)/18)*bell(a/39);
+  const cheek=bell((y-1580)/27)*bell((a-48)/19);
+  const jaw=bell((y-1538)/23)*bell((a-42)/22);
+  const alar=bell((y-1574)/10)*bell((a-10)/10);
+  const glabella=bell((y-1608)/15)*bell(a/15);
+  const philtrum=bell((y-1561)/7)*bell(a/15);
+  return [
+   front*s*unit(a/17)*(2.36*orbit+.69*brow+1.59*mouth+.95*cheek+1.9*jaw-1.27*chin+.86*alar),
+   front*(1.05*orbit+2.91*brow-2.6*lower-1.53*chin-.92*alar),
+   front*(-3.21*orbit-9.4*bell((a-53)/15)*bell((y-1606)/20)-1.05*brow-1.87*glabella+1.16*cheek-3.04*lower-1.16*mouth-2.1*chin+.76*philtrum-1.43*jaw)
+  ];
+ }
+ if(!inverse){
+  const [i,j,k]=delta(x,y,z);
+  return [x+i,y+j,z+k];
+ }
+ // Solve q + delta(q) = p. Sampling p directly would paint the original
+ // irises over the newly widened sockets and double the lower lip.
+ let a=x,b=y,c=z;
+ for(let n=0;n<5;n++){
+  const [i,j,k]=delta(a,b,c);
+  a=x-i;b=y-j;c=z-k;
+ }
+ return [a,b,c];
+}
+
 export function portrait({body}){
  const {sin,cos,PI,abs}=Math,T=2*PI;
  const bell=t=>Math.exp(-t*t),clamp=t=>Math.max(0,Math.min(1,t));
@@ -10,12 +50,30 @@ export function portrait({body}){
   const side=x>0?'Right':'Left';
   parts.push(grid(side+' globe','eye','base',36,26,(u,v)=>{
    const a=T*u,b=PI*v;
-   return [x+14.95*cos(a)*sin(b),y+14.2*sin(a)*sin(b),z+16.12*cos(b)];
+   return kadeLandmarks([x+14.95*cos(a)*sin(b),y+14.2*sin(a)*sin(b),z+16.12*cos(b)]);
   },true));
   const s=Math.sign(x);
+  // The ear is a rolled surface around the concha. Folds vary with
+  // radial distance and angle. The last ring returns into the scalp.
+  const shell=(u,v)=>{
+   const t=T*u,c=cos(t),h=sin(t);
+   const outer=clamp((v-.72)/.28),r=sin(v*PI*.65)*(1-.6*outer**2);
+   const back=clamp(-c),upper=clamp(h);
+   const height=1588+26*r*h+3*outer;
+   const depth=1+5*outer+r*(c*(15+2*h)-7*h);
+   const hollow=bell((depth-3)/5.8)*bell((height-1586)/8);
+   const rim=bell((v-.68)/.123)*(3.9+1.2*upper);
+   const inner=bell((v-.36-.071*sin(3*t))/.10)*(3.2+upper);
+   const tragus=bell((depth-9)/4)*bell((height-1583)/6);
+   const radius=66.8+4*h*r+3*back*r-.30*depth+rim+inner+tragus*4-3.5*hollow
+    -1.3*clamp(c)*r-17*outer**2;
+   return [1.687+s*radius,height,depth];
+  };
+  parts.push({...grid(side+' auricle','body','base',64,35,shell,s<0),finish:'ear'});
+  const lobe=shell(.811,.585);
   parts.push({...grid(side+' silver stud','hardware','band',16,12,(u,v)=>{
    const a=T*u,b=PI*v;
-   return [1.68+s*66+2.28*cos(a)*sin(b),1574+2.28*cos(b),22+2.45*sin(a)*sin(b)];
+   return [lobe[0]+s*(1.52+2.12*cos(a)*sin(b)),lobe[1]+2.12*cos(b),lobe[2]+2.24*sin(a)*sin(b)];
   }),finish:'rivet'});
  }
  // Keep the mandible slim and shorten the projecting lower lip. The
@@ -37,19 +95,22 @@ export function portrait({body}){
   const neck=bell((y-1494)/36)*clamp((83-z)/32);
   const rounded=bell((y-1534)/11)*clamp((a-24)/21);
   const width=u*(1-.099*skull)-Math.sign(u)*(4.6*hinge+1.1*cheek+7.2*ear+5.4*lobe+4*neck+rounded*3);
-  return [1.687+width,y+1.5*hinge+3*ear+9*lobe-1.15*chin,
-   z+3.1*chin+1.9*lip-4.7*nose-16*ear+7*neck-skull*(8+z*.062)];
+  // Recess the old donor relief under the measured ear and blend
+  // its attachment into the temple and the underside of the jaw.
+  const recess=clamp((a-53)/17)*clamp((57-z)/28)*bell((y-1586)/39);
+  return kadeLandmarks([1.687+width-Math.sign(u)*recess*9.2,y+1.5*hinge+ear+4*lobe-1.15*chin,
+   z+3.1*chin+1.9*lip-4.7*nose-9*ear+7*neck-skull*(8+z*.062)]);
  });
  function crown(a,t,lift=0){
   const x=cos(a),z=sin(a);
-  const rim=1617+Math.min(z,0)*82+Math.max(z,0)*(44-15*x)-12*bell((x+.74)/.25)*clamp(z*5)
+  const rim=1616+8*bell((z+.14)/.25)-13*bell((z-.29)/.21)-28*bell((z+.63)/.28)-8*bell((x-.62)/.27)*clamp(z*3)+Math.min(z,0)*82+Math.max(z,0)*(44-15*x)-12*bell((x+.74)/.25)*clamp(z*5)
    -16*bell((x-.78)/.23)*clamp(z*4)+2*sin(6*a)+1.3*sin(13*a);
   const b=t*Math.acos((rim-1609)/126),height=1609+126*cos(b);
   const top=Math.min(1,b*1.15),r=sin(b),back=clamp((1590-height)/55);
   const ripple=sin(21*a+5*b+sin(4*b))*1.7+sin(38*a-6*b)*1.2+.74*sin(57*a+7*b);
   const bulk=(lift+ripple)*top;
   const lateral=bell((height-1631)/116);
-  const tuck=clamp((t-.95)/.05)**2;
+  const tuck=clamp((t-.92)/.08)**2;
   return [1.7-5*top+((85+4*x+10*bell((height-1622)/29)*clamp(x*2)+bulk+4*bell((height-1681)/32)*clamp(-x*3))*r-4*tuck-17*back)*x,
    height+bulk*cos(b)+2*sin(4*a)*top,
    18-13*clamp((height-1630)/69)+z*((100+bulk+5*bell((height-1681)/35)*clamp(-x*3))*r-4*tuck-29*back)+Math.max(0,z)*(11+6*lateral)*r];
@@ -57,7 +118,7 @@ export function portrait({body}){
  parts.push(grid('Swept crop','hair','hair',152,64,(u,v)=>crown(T*u,v)));
  parts.push(grid('Tapered roots','hair','hair',152,5,(u,v)=>{
   const [x,y,z]=crown(T*u,1);
-  return [x*(1-.35*v),y+v*(y>1600?-4:17),z*(1-.38*v)];
+  return [x*(1-.35*v),y+v*(y>1600?4:17),z*(1-.38*v)];
  }));
  // Individual curved, tapered ribbons. The part is above the left pupil
  // and the longer fringe crosses toward the opposite temple.
@@ -87,7 +148,7 @@ export function portrait({body}){
   const points=Array.from({length:28},(_,j)=>{
    const t=j/27;
    const a=start+(tip-start)*t+.032*sin(t*11+i);
-   const v=.31+.46*f+t*(.65-.43*f)+.04*sin(t*6+i);
+   const v=.31+.42*f+t*(.60-.36*f)+.04*sin(t*6+i);
    const p=crown(a,v,2+7*sin(t*PI)+1.4*sin(12*t+i));
    return [p[0]+t*2*q,p[1]-t*t*(4+5*f),p[2]+3*t];
   });
@@ -98,11 +159,12 @@ export function portrait({body}){
  for(let j=0;j<14;j++){
   const f=j/13;
   const ribbon=(u,v)=>{
-   const a=1.82-1.5*v+.115*sin(7*v+f*6)+.13*f+u*.072*sin(PI*v);
-   const t=.31+.29*f+.42*v+.056*sin(v*9+8*f);
+   const a=1.89-1.54*v+.06*sin(7*v+f*6)+.15*f+u*.081*sin(PI*v);
+   const t=.21+.43*f+.46*v+.036*sin(v*9+8*f);
    const p=crown(a,t,(5+7*f+3.4*(1-u*u))*sin(PI*v));
    p[0]+=v*v*(3+7*sin(PI*f));
-   p[1]+=v*v*6;
+   p[1]+=v*v*(5-18*f)-13*f*sin(PI*v);
+   p[2]-=6*f*sin(PI*v);
    return p;
   };
   parts.push({...grid('Fringe '+j,'hair','hair',4,22,(u,v)=>ribbon(2*u-1,v)),finish:'fringe'});
@@ -112,9 +174,65 @@ export function portrait({body}){
  // from the skin beneath, following the actual sweep on each side.
  for(const s of [1,-1])for(let j=0;j<19;j++){
   const u=j/18,f=Math.sin(2.4*j);
-  const strand=t=>[1.7+s*(81-19*t+3*cos(t*5+u*2)),1637+u*7-t*(49+6*f),
-   51+u*13+14*(1-t)+2.4*sin(t*8+u*2+f)];
+  const strand=t=>{
+   const spread=(u-.5)*(1-t);
+   const arc=3.6*sin(t*PI+2*u);
+   return [1.7+s*(77-16*t+arc+spread*4+f*4.2),
+    1635+u*7-t*(49+7*f+9*u),32+spread*17+17*(1-t)+arc+4*f-10*sin(t*PI)];
+  };
   parts.push({...cord('Temple strand '+s+' '+j,'hair','hair',Array.from({length:14},(_,i)=>strand(i/13)),.34+.23*(1-u)),finish:'wisp'});
+ }
+ // Comb a fan of separate tapered locks across the brow. The ends
+ // follow the ear instead of pointing into it from the outer cap.
+ for(let j=0;j<56;j++){
+  const f=(j*.618034)%1,q=sin(j*7.1);
+  const path=(t,u)=>{
+   const a=1.88+.11*f-1.41*t+.047*sin(j+7*t)+u*.036*sin(PI*t);
+   const p=crown(a,.42+.38*f+t*(.51-.35*f),3+7*sin(PI*t)+q*2);
+   p[0]+=t*t*(6+5*q);
+   p[1]-=f*(21*sin(PI*t)+15*t*t)+2.5*sin(j+6*t);
+   p[2]+=f*(-4*sin(PI*t)+3*t);
+   return p;
+  };
+  parts.push({...grid('Side sweep '+j,'hair','hair',2,28,(u,t)=>path(t,2*u-1)),finish:j%5?'fringe':'wisp'});
+ }
+ // Curls wrap the back of the ear and feather into the nape.
+ for(const s of [1,-1])for(let j=0;j<43;j++){
+  const f=j*.618034%1,noise=sin(2.42*j);
+  const lock=(u,t)=>{
+   const a=-.55-.29*f+.21*sin(PI*t)+.044*noise+u*.037*sin(PI*t);
+   const p=crown(s>0?a:PI-a,.59+.38*t+.09*f,5+4*noise+5*sin(t*PI));
+   p[0]=1.687+(p[0]-1.687)*(1-.27*t-.083*t*t);
+   p[1]-=t*t*(2+6*f);
+   p[2]+=t*(6*noise-2);
+   return p;
+  };
+  parts.push({...grid('Nape '+s+' '+j,'hair','hair',2,22,(u,t)=>lock(2*u-1,t)),finish:j%6?'fringe':'wisp'});
+ }
+ // Fine strands turn from the part over the temples. Anchor each
+ // root under an existing ribbon and lift the middle along the scalp.
+ for(const s of [-1,1])for(let j=0;j<59;j++){
+  const f=j*.618034%1,seed=sin(2.399*j),tip=.17+.24*f+.08*seed;
+  const strand=t=>{
+   const a=(s>0?1.86:1.91)*(1-t)+(s>0?tip:PI-tip)*t+.06*sin(9*t+j);
+   const w=sin(t*PI),q=s>0?f:.82*f;
+   const v=.16+.51*q+t*(.68-.35*q)+.036*sin(10*t+j);
+   const p=crown(a,v,-3+w*(10+seed*5));
+   p[1]+=w*(seed*4+4*sin(6*t+1)-7*q);
+   p[0]+=s*4*w;
+   return p;
+  };
+  parts.push({...cord('Combed strand '+s+' '+j,'hair','hair',
+   Array.from({length:28},(_,i)=>strand(i/27)),.19+.21*f),finish:j%4?'silk':'wisp'});
+ }
+ for(const m of parts)if(m.layer==='hair')for(const p of m.vertices){
+  const [x,y,z]=p;
+  // Follow the cheekbone and tuck the ends at the temple. Keep
+  // the sweep attached to the cap as it turns around the brow.
+  if(x<10||z<55||y>1682)continue;
+  const arc=clamp((1682-y)/66)*clamp((x-10)/40)*clamp((z-55)/46);
+  p[2]-=arc*18;
+  p[0]+=arc*3;
  }
  return parts;
 }

@@ -32,7 +32,7 @@ export function statistics(frame,reference,v,contours){
  return {shared,missing,extra,exact,iou:shared/(shared+missing+extra),meanAbsoluteRGB:error/(shared*3)};
 }
 
-export function audit(dir,finish=castFinish,inspect){
+export function audit(dir,finish=castFinish,inspect,capture){
  const html=readFileSync(join(dir,'index.html'),'utf8');
  const raw=html.match(/const \{model,views,detections,joints\}=(.+);\n/);
  if(!raw||!html.includes(finish.toString())||!html.includes(shadeConstruction.toString()))
@@ -53,6 +53,7 @@ export function audit(dir,finish=castFinish,inspect){
    inspect?.(v,show,palette,...args);
    finish(...args,sheets,views,true);
   });
+  capture?.(name,pixels,detections[name]);
   results[name]=statistics(pixels,sheets[name.split('-')[0]],v,detections[name].contours);
   const original=detections[name].originalContours;
   if(original)results[name].originalMask=statistics(pixels,sheets[name.split('-')[0]],v,original);

@@ -26,12 +26,12 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  // independent rim. Zipper teeth follow the folded edge up the throat.
  function collar(u,v){
   const a=F-u*T*.5,front=sin(a),tip=clamp(1-u*6);
-  const high=1505-24*front-17*Math.max(0,front)-68*tip**1.25,low=1434-31*front-15*tip;
+  const high=1500-22*front-16*Math.max(0,front)-66*tip**1.25,low=1434-31*front-15*tip;
   const y=high+(low-high)*v;
   const p=coat(angle(a),y,2);
-  const lip=[s*(78*cos(a)+4*tip),y,(front>0?92:62)*front+6-13*tip];
+  const lip=[s*(73*cos(a)+4*tip),y,(front>0?92:62)*front+6-13*tip];
   const q=mix(lip,p,v**(front<0?2.1:3));
-  const roll=5*sin(PI*v)-3.4*sin(3*PI*v);
+  const roll=4*sin(PI*v)-3.2*sin(3*PI*v)+1.34*sin(12*a+6*v)+.61*cos(23*a-7*v);
   return [q[0]+s*cos(a)*roll,y,q[2]+roll*front-4*clamp(-front)*sin(v*PI)];
  }
  patch('raised collar','jacket','twill',collar,56,15,true);
@@ -39,16 +39,30 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  patch('rolled facing','jacket','piping',(u,v)=>mix(collar(u,0),[0,collar(u,0)[1]-3,0],v*.054),56,3);
  edge('folded collar','jacket','lining',u=>collar(u,.1),2.2,64);
  edge('collar top stitch','jacket','piping',u=>collar(u,.18),.87,76);
- edge('collar seam','jacket','piping',u=>collar(u,0),1.7,64);
- patch('thermal collar','shirt','lining',(u,v)=>{
+ edge('collar seam','jacket','twill',u=>collar(u,0),1.9,92);
+ for(let i=0;i<53;i++)edge('collar stitch '+i,'jacket','piping',t=>{
+  const p=collar((i+.67*t)/53,.112);
+  return [p[0]+s*1.4,p[1]+.68,p[2]+.73];
+ },.48,2);
+ const thermal=(u,v)=>{
   const a=F-PI*u,t=sin(a);
-  return [s*(60+v*43)*cos(a),1486-30*t-86*v-58*clamp(1-5*u)**1.16,(t>0?71+v*6:52+v*13)*t-1];
- },42,10,true);
- edge('lapel zip','jacket','brass',u=>collar(u*.20,.02),1.46);
- for(let i=0;i<22;i++)edge('lapel tooth '+i,'jacket','brass',v=>{
-  const p=collar(i*.0095,.01+.095*v);
-  return [p[0]-s*1.1,p[1]+1,p[2]+1];
- },1,2);
+  return [s*(54+v*42)*cos(a),1498-17*t-95*v-46*clamp(1-2.5*u)**1.18,(t>0?64+v*8:51+v*13)*t-1];
+ };
+ patch('thermal collar','shirt','lining',thermal,48,15,true);
+ patch('thermal facing','shirt','lining',(u,v)=>thermal(u,1-v),48,15);
+ edge('thermal binding','shirt','lining',u=>thermal(u,0),4.8,64);
+ edge('thermal seam','shirt','twill',u=>thermal(u,.1),1.12,64);
+ for(let j=0;j<42;j++){
+  edge('knit rib '+j,'shirt','lining',t=>{
+   const p=thermal(j/42,.24*t);
+   return [p[0]+s*1.2,p[1],p[2]+1.1];
+  },.48,4);
+ }
+ edge('lapel zip','jacket','lining',u=>collar(u*.20,.018),1.73);
+ for(let i=0;i<25;i++)edge('lapel tooth '+i,'jacket','brass',v=>{
+  const p=collar(i*.0084,.01+.088*v);
+  return [p[0]-s*(3.9-3.7*v),p[1]+2.3,p[2]+2.1];
+ },1.23,2);
  function zip(y,x,d){
   const p=coat(F,y,d);
   return [s*x,y,p[2]];
@@ -88,8 +102,8 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  // Straps return below the arm to a short, horizontal back bridge.
  for(const front of [true,false]){
   const key=front?'chest':'back',dir=front?1:-1;
-  const route=front?[[1457,.78],[1400,.92],[1330,.84],[1250,.64],[1204,.37],[1162,-.04]]:
-   [[1457,.78],[1400,1.04],[1352,1.14],[1290,1.06],[1210,.74],[1162,0]];
+  const route=front?[[1457,.79],[1400,.97],[1330,.87],[1250,.64],[1204,.37],[1162,-.04]]:
+   [[1457,.79],[1400,1.01],[1352,1.14],[1290,1.06],[1210,.74],[1162,0]];
   const web=(u,v,d=8)=>{
    const y=1457-295*v,a=dir*section(route,y)[1]+(u-.5)*.288;
    return coat(angle(a),y,(d+2*sin(u*PI))*(1-.96*clamp((v-.75)*4)));
@@ -99,39 +113,39 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
    edge(key+' binding','band','piping',v=>web(u,v,8.5),1.8,72);
    patch(key+' web edge '+u,'band','leather',(t,v)=>web(u,v,8.5*t-.5),3,64,u===1);
   }
-  for(const y of front?[1453,1424,1392,1310,1277]:[1451,1423,1367,1335,1241]){
+  for(const y of front?[1453,1420,1388,1319,1286]:[1451,1423,1367,1335,1241]){
    const t=(1457-y)/295;
    edge(key+' brass adjuster','band','brass',u=>web(-.07+u*1.14,t,13),2.4,14);
-   if([1453,1424,1451,1310,1367].includes(y))for(const u of [-.065,1.065]){
+   if([1453,1420,1451,1319,1367].includes(y))for(const u of [-.065,1.065]){
     edge(key+' adjuster return','band','brass',v=>web(u,t+.11*v,13),2.3,10);
    }
   }
  }
  const saddle=(u,v)=>{
-  const a=.78+.288*(u-.5);
+  const a=.79+.288*(u-.5);
   const p=mix(coat(angle(a),1457,8),coat(angle(-a),1457,8),v);
-  p[1]+=sin(v*PI)*13;
+  p[1]+=sin(v*PI)*23+(u-.5)*5*sin(PI*v);
   p[0]+=s*sin(v*PI)*(5+2*(1-u));
   return p;
  };
  for(const u of [0,1])patch('saddle return','band','leather',(a,t)=>{
   const top=saddle(u,t);
-  return [top[0]-s*4*a,top[1]-a*(21*sin(PI*t)+3),top[2]];
+  return [top[0]-s*4*a,top[1]-a*(26*sin(PI*t)+3),top[2]];
  },4,24,u===0);
  patch('over shoulder webbing','band','leather',saddle,9,24,true);
  for(const u of [0,1])edge('saddle binding','band','piping',v=>saddle(u,v),1.92);
  for(const v of [.21,.79])edge('saddle loop','band','brass',u=>saddle(u,v),2.8);
- patch('bridge','band','leather',(u,v)=>coat(angle(-F+.49*u),1366-v*30,11),24,10);
- for(const j of [0,1])edge('bridge topstitch','band','piping',u=>coat(angle(-F+.49*u),1366-30*j,12),1.2);
- for(const j of [-1,1])edge('cross stitch','band','piping',u=>coat(angle(-1.13+.135*j*(2*u-1)),1364-26*u,16),1);
+ patch('bridge','band','leather',(u,v)=>coat(angle(-F+.49*u),1443-v*30,11),24,10);
+ for(const j of [0,1])edge('bridge topstitch','band','piping',u=>coat(angle(-F+.49*u),1443-30*j,12),1.2);
+ for(const j of [-1,1])edge('cross stitch','band','piping',u=>coat(angle(-1.13+.135*j*(2*u-1)),1441-26*u,16),1);
  // Overlapping shoulder armour, turned under at the leading edge.
  const plate=(u,v,d=0)=>{
-  const a=(u-.5)*3.43,b=.012+v*1.61;
+  const a=(u-.5)*3.43,b=.012+v*1.58;
   const end=clamp((abs(a)-.68)/1.3);
-  return [s*(128+(95+d)*sin(b)*cos(a)+6*v),1334+(134+d)*cos(b)+36*end*v,
+  return [s*(128+(95+d)*sin(b)*cos(a)+6*v),1335+(139+d)*cos(b)+50*end*v,
    -30+(91+d)*sin(b)*sin(a)];
  };
- patch('pauldron crown','band','ceramic',(u,v)=>mix(plate(u,0),[s*128,1467,-30],1-v),20,3);
+ patch('pauldron crown','band','ceramic',(u,v)=>mix(plate(u,0),[s*128,1473,-30],1-v),20,3);
  patch('ceramic pauldron','band','ceramic',plate,55,28);
  patch('pauldron lining','band','lining',(u,v)=>plate(u,v,-5),40,22,true);
  patch('turned pauldron hem','band','leather',(u,v)=>plate(u,1,-v*5),54,3);
@@ -179,6 +193,7 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  }
  for(const j of [-1,1]){
   edge('heel piping','boots','piping',t=>boot(angle(-F+.34*j),222-192*t,2.5),1.43,46);
+  edge('boot side stay','boots','piping',t=>boot(angle(j*.65+.22),202-145*t,2.5),1.71,28);
   edge('quarter seam','boots','piping',t=>boot(angle(j*(t-.14)),75-40*t+11*sin(t*PI),2),1.3);
  }
  for(let i=0;i<30;i++)edge('tread notch','boots','lining',t=>boot(angle(T*i/30),3+10*t,2.4),1.7,3);

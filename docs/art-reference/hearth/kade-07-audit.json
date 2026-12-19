@@ -1,0 +1,338 @@
+{
+  "page": "81d0958acef14f31f8c8820b0f7ee21e1593cde2907eac34ef450b2043a95063",
+  "sources": {
+    "body": "ae72656d519eece65a39b60d37a63c871cb54265c4dd15565883347679be6f72",
+    "face": "0a2ff34fc35ed501c7939c0fe0b50917e42c54eb9419e9e14fd3f82a6fca560a",
+    "rear": "4982f54caa2a6ee5f0213a09305537e51b0a6b522835cb5e93264be90055ffe1"
+  },
+  "results": {
+    "body-1": {
+      "shared": 85394,
+      "missing": 2373,
+      "extra": 2129,
+      "exact": 53,
+      "iou": 0.9499199074486073,
+      "meanAbsoluteRGB": 19.059207906878704
+    },
+    "body-2": {
+      "shared": 81282,
+      "missing": 2040,
+      "extra": 4276,
+      "exact": 41,
+      "iou": 0.9278978972122651,
+      "meanAbsoluteRGB": 19.836696111480197
+    },
+    "body-3": {
+      "shared": 49147,
+      "missing": 962,
+      "extra": 1467,
+      "exact": 22,
+      "iou": 0.9529044516829533,
+      "meanAbsoluteRGB": 21.773095678949545
+    },
+    "body-4": {
+      "shared": 85230,
+      "missing": 2213,
+      "extra": 2764,
+      "exact": 46,
+      "iou": 0.9448268981342911,
+      "meanAbsoluteRGB": 17.978188431303533
+    },
+    "body-5": {
+      "shared": 49811,
+      "missing": 1820,
+      "extra": 844,
+      "exact": 18,
+      "iou": 0.9492329680800381,
+      "meanAbsoluteRGB": 21.85283036544806
+    },
+    "body-6": {
+      "shared": 82706,
+      "missing": 1966,
+      "extra": 4759,
+      "exact": 37,
+      "iou": 0.924802361597209,
+      "meanAbsoluteRGB": 18.947242844130614
+    },
+    "face-1": {
+      "shared": 134596,
+      "missing": 3859,
+      "extra": 1107,
+      "exact": 99,
+      "iou": 0.9644172482480905,
+      "meanAbsoluteRGB": 27.19766313015741,
+      "originalMask": {
+        "shared": 122337,
+        "missing": 3409,
+        "extra": 13366,
+        "exact": 99,
+        "iou": 0.8794137098165506,
+        "meanAbsoluteRGB": 24.782360746680617
+      }
+    },
+    "face-2": {
+      "shared": 134489,
+      "missing": 1483,
+      "extra": 5275,
+      "exact": 20,
+      "iou": 0.9521547360297918,
+      "meanAbsoluteRGB": 28.065140395620954,
+      "originalMask": {
+        "shared": 133220,
+        "missing": 1483,
+        "extra": 6544,
+        "exact": 20,
+        "iou": 0.9431704744171557,
+        "meanAbsoluteRGB": 27.729002151829054
+      }
+    },
+    "face-3": {
+      "shared": 123927,
+      "missing": 2853,
+      "extra": 2254,
+      "exact": 16,
+      "iou": 0.9604212843126618,
+      "meanAbsoluteRGB": 31.25381878041105,
+      "originalMask": {
+        "shared": 123567,
+        "missing": 2818,
+        "extra": 2614,
+        "exact": 16,
+        "iou": 0.9578911464429957,
+        "meanAbsoluteRGB": 31.16408372246096
+      }
+    },
+    "face-4": {
+      "shared": 126601,
+      "missing": 593,
+      "extra": 7235,
+      "exact": 78,
+      "iou": 0.9417685172098282,
+      "meanAbsoluteRGB": 26.51632030289387,
+      "originalMask": {
+        "shared": 124542,
+        "missing": 576,
+        "extra": 9294,
+        "exact": 78,
+        "iou": 0.9265690563342559,
+        "meanAbsoluteRGB": 25.92787975140916
+      }
+    },
+    "face-5": {
+      "shared": 120835,
+      "missing": 4566,
+      "extra": 1388,
+      "exact": 41,
+      "iou": 0.9530400902286476,
+      "meanAbsoluteRGB": 30.42728789947725,
+      "originalMask": {
+        "shared": 120579,
+        "missing": 4566,
+        "extra": 1644,
+        "exact": 41,
+        "iou": 0.9510209876251094,
+        "meanAbsoluteRGB": 30.321863674437505
+      }
+    },
+    "face-6": {
+      "shared": 132901,
+      "missing": 1556,
+      "extra": 7622,
+      "exact": 21,
+      "iou": 0.9354021354316965,
+      "meanAbsoluteRGB": 28.6312418015415,
+      "originalMask": {
+        "shared": 131163,
+        "missing": 1556,
+        "extra": 9360,
+        "exact": 21,
+        "iou": 0.9231695042898669,
+        "meanAbsoluteRGB": 28.26486890357799
+      }
+    },
+    "rear-1": {
+      "shared": 287619,
+      "missing": 5964,
+      "extra": 36956,
+      "exact": 120,
+      "iou": 0.8701514798556298,
+      "meanAbsoluteRGB": 19.555823270831667,
+      "originalMask": {
+        "shared": 266449,
+        "missing": 4473,
+        "extra": 58126,
+        "exact": 115,
+        "iou": 0.8097572390654251,
+        "meanAbsoluteRGB": 19.32212418386508
+      }
+    },
+    "rear-2": {
+      "shared": 285106,
+      "missing": 8371,
+      "extra": 41094,
+      "exact": 121,
+      "iou": 0.8521539523748323,
+      "meanAbsoluteRGB": 19.571072981043308
+    }
+  },
+  "landmarkAudit": {
+    "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "mediapipe": "1.3.0",
+    "landmarks": {
+      "eyes": [
+        468,
+        473,
+        33,
+        133,
+        362,
+        263,
+        159,
+        386,
+        145,
+        374
+      ],
+      "nose": [
+        1,
+        4,
+        6,
+        168,
+        2,
+        98,
+        327
+      ],
+      "mouth": [
+        61,
+        291,
+        0,
+        13,
+        14,
+        17,
+        37,
+        267
+      ],
+      "jaw": [
+        234,
+        454,
+        172,
+        397,
+        136,
+        365,
+        150,
+        379,
+        176,
+        400,
+        152
+      ],
+      "brows": [
+        46,
+        53,
+        52,
+        65,
+        55,
+        285,
+        295,
+        282,
+        283,
+        276
+      ]
+    },
+    "results": {
+      "face-1": {
+        "meanPixels": 1.795,
+        "byRegion": {
+          "eyes": 1.401,
+          "nose": 2.266,
+          "mouth": 1.411,
+          "jaw": 2.32,
+          "brows": 1.588
+        },
+        "maxPixels": 3.356,
+        "interocularPixels": [
+          88.289,
+          89.576
+        ]
+      },
+      "face-2": {
+        "meanPixels": 2.801,
+        "byRegion": {
+          "eyes": 1.65,
+          "nose": 3.817,
+          "mouth": 3.865,
+          "jaw": 3.81,
+          "brows": 1.281
+        },
+        "maxPixels": 12.454,
+        "interocularPixels": [
+          78.576,
+          76.174
+        ]
+      },
+      "face-6": {
+        "meanPixels": 5.248,
+        "byRegion": {
+          "eyes": 4.183,
+          "nose": 5.788,
+          "mouth": 5.954,
+          "jaw": 5.938,
+          "brows": 4.608
+        },
+        "maxPixels": 8.322,
+        "interocularPixels": [
+          78.078,
+          77.537
+        ]
+      }
+    }
+  },
+  "exposure": {
+    "body-1": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-2": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-3": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-4": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-5": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "body-6": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "rear-1": {
+      "dressed": 0,
+      "unequipped": 0
+    },
+    "rear-2": {
+      "dressed": 0,
+      "unequipped": 0
+    }
+  },
+  "silhouetteTarget": 0.99,
+  "underTarget": [
+    "body-1",
+    "body-2",
+    "body-3",
+    "body-4",
+    "body-5",
+    "body-6",
+    "face-1",
+    "face-2",
+    "face-3",
+    "face-4",
+    "face-5",
+    "face-6",
+    "rear-1",
+    "rear-2"
+  ]
+}

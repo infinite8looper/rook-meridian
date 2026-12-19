@@ -39,8 +39,8 @@ const leg=[
 ];
 const hip=[
  [981,148,-98,100],[939,160,-107,104],[900,172,-113,104],
- [855,178,-116,107],[815,171,-109,103],[787,144,-95,92],
- [765,93,-72,68],[749,39,-31,37],[745,4,-4,6]
+ [855,178,-116,107],[815,171,-109,103],[806,151,-94,88],
+ [790,116,-81,75],[778,64,-62,56],[772,4,-30,22]
 ];
 const shoe=[
  [233,43,-105,4,137],[215,42,-104,1,137],[182,37,-99,3,137],
@@ -61,9 +61,9 @@ function fit([x,y,z],area){
   const [,,,,centre]=section(arm,y-dy);
   const shift=section([[1490,5],[1400,12],[1250,15],[1080,18],[880,13],[756,10]],y)[1];
   const hand=clamp((931-y)/56);
-  return mix(trunk,[s*(centre+(a-shift-centre)*(.84+.22*hand)),y-dy-4*hand,z*(.86+.14*hand)-7*(1-hand)],armWeight);
+  return mix(trunk,[s*(centre+(a-shift-centre)*(.84+.22*hand)+hand*5.3),y-dy-4*hand,z*(.86+.14*hand)-7*(1-hand)],armWeight);
  }
- return mix(trunk,[x*.94,y,z*.94-5],legWeight);
+ return mix(trunk,[x*.94+s*4*exp((y-674)/146),y,z*.94-5],legWeight);
 }
 
 export function buildKade(data){
@@ -95,11 +95,11 @@ export function buildKade(data){
   const isBoot=style==='boot';
   for(let j=0;j<=count;j++){
    const y=top+(bottom-top)*j/count,[,r,b,f,x=0]=section(rows,y);
-   const power=t=>Math.sign(t)*Math.pow(abs(t),isBoot?.65:.91);
+   const power=t=>Math.sign(t)*Math.pow(abs(t),isBoot?.64:.91);
    for(let i=0;i<n;i++){
     const a=tau*i/n,t=wrinkle(y,a,s),toe=isBoot?clamp((96-y)/66):0;
     const h=power(sin(a));
-    m.vertices.push([s*x+power(cos(a))*(r+t)+s*toe*h*8,y,(b+f)/2+h*((f-b)/2+t)]);
+    m.vertices.push([s*x+power(cos(a))*(r+t+toe*3)+s*toe*h*7,y,(b+f)/2+h*((f-b)/2+t)]);
     const k=j*n+i,l=j*n+(i+1)%n;
     if(j)m.triangles.push([k-n,l-n,l],[k-n,l,k]);
    }
@@ -121,17 +121,20 @@ export function buildKade(data){
  // opening follow the dark inner collar down to the same fastening.
  const front=parts.find(m=>m.name==='Outer jacket');
  for(const p of front.vertices)if(p[2]>0&&p[1]>1390){
-  const limit=1390+abs(p[0])*1.66;
-  if(p[1]>limit)p[2]-=(p[1]-limit)*.38;
+  const limit=1390+abs(p[0])*1.48;
+  if(p[1]>limit){
+   const t=clamp((p[1]-limit)/32);
+   p[2]-=t*(p[1]-limit)*.81;
+  }
  }
  shell('Trouser seat','trousers','denim',hip);
  const tools={seam,panel,coat,mix,clamp,section};
  for(const s of [1,-1]){
   const side=s>0?'Right':'Left';
   const sleeve=shell(side+' sleeve','jacket','twill',arm,s,(y,a)=>
-   (1.1+2.5*exp((y-1093)/105))*(sin(y*.135+s*2+3*cos(a))+.6*sin(y*.24+5*sin(2*a))));
+   (1.4+3.4*exp((y-1093)/105))*(sin(y*.135+s*2+3*cos(a))+.6*sin(y*.24+5*sin(2*a))));
   const pants=shell(side+' trouser leg','trousers','denim',leg,s,(y,a)=>
-   (1+3.8*exp((y-421)/154))*(sin(y*.116+s*2+3*cos(a))+.66*sin(y*.205+4*sin(3*a))));
+   4*s*cos(a)*exp((y-674)/146)+(1.32+4*exp((y-421)/154)+2.4*exp((y-276)/62)+1.4*exp((y-562)/51))*(sin(y*.116+s*2+3*cos(a))+.66*sin(y*.205+4*sin(3*a))));
   const boot=shell(side+' boot','boots','boot',shoe,s,(y,a)=>exp((y-130)/46)*1.7*sin(y*.28+4*cos(a)));
   equipment({...tools,s,side,sleeve,pants,boot});
  }
@@ -140,7 +143,7 @@ export function buildKade(data){
  // positions, including when a fitting correction moves the whole form.
  const liner=[],bare=[],rim=new Map();
  const distances=body.vertices.map(([x,y,z],i)=>body.areas[i].endsWith('arm')?
-  920-y:y-1454-.009*x*x+.31*z);
+  920-y:y-1454-.009*x*x+.31*z+14*clamp((z-25)/18));
  for(const tri of body.triangles){
   const skin=[],cloth=[];
   for(let j=0;j<3;j++){

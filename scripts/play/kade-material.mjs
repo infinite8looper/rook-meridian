@@ -2,6 +2,8 @@
 // reference crops. Keep skin, hair, garment and gear lookups disjoint.
 import {kadeAtlas} from './kade-atlas.mjs';
 
+import {kadeLandmarks} from './kade-portrait.mjs';
+
 export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
  if(!sheets.face||!sheets.body)return;
  const {abs,sin,cos,floor,min,max}=Math;
@@ -56,7 +58,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   }
   return base;
  }
- function pigment(x,y,z){
+ function pigment(x,y,z,style){
   const a=abs(x-1.68);
   if(y<1410){
    return hand(x,y,z);
@@ -65,23 +67,29 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   if(y<1498)return neck;
   const scalp=blend(neck,[162,108,82],.62);
   if(z< -18)return blend(neck,scalp,clamp((y-1498)/91));
-  const k=8000/(8000-z);
-  const u=267.2-1.5627*(x-1.68)*k;
-  const v=255.5+(1575.416-y)*1.5627*k;
+  const [tx,ty,tz]=kadeLandmarks([x,y,z],true);
+  const k=8000/(8000-tz);
+  const u=267.2-1.5627*(tx-1.68)*k;
+  const v=255.5+(1575.416-ty)*1.5627*k;
   const cheek=blend(swatch('face-1',288,232,341,267,x*1.6-z*.8,y*1.6+z*.61),
    swatch('face-1',286,141,319,167,1.4*z-.35*x,1.52*y+.09*z),clamp((y-1593)/20));
   const top=clamp((y-1628)/26),jaw=clamp((1534-y)/25);
   const width=min(87-55*top,81-.47*max(0,v-270)-.58*max(0,v-317));
-  const inside=clamp((width-abs(u-267))/15)*clamp((z-71)/24)*clamp((350-v)/12)*clamp((v-129)/8);
+  const inside=clamp((width-abs(u-267))/15)*clamp((z-66)/24)*clamp((350-v)/12)*clamp((v-129)/8);
   const tone=blend(cheek,neck,jaw*.58);
   const brow=read('face-1',clamp(534-u,287,342),clamp(v,164,216),tone);
   const bridge=clamp((227-u)/18)*clamp((v-159)/13)*clamp((219-v)/18);
   const face=blend(tone,read('face-1',clamp(u,173,361),clamp(v,125,352),blend(tone,brow,bridge)),inside);
   const right=x>0;
-  const sx=right?222+1.19*z:312-1.22*z,sy=(right?256:248)+(1571-y)*1.46;
+  const sx=right?232+1.31*z:299-1.35*z,sy=(right?254:252)+(1572-y)*1.42;
   const side=read(right?'face-3':'face-5',clamp(sx,right?212:170,right?370:326),clamp(sy,186,306),blend(cheek,neck,.4));
-  const ear=clamp((a-50)/10)*clamp((59-z)/17)*clamp((1616-y)/12)*clamp((y-1552)/17)*clamp((z+21)/16);
-  const lateral=clamp((96-z)/25)*clamp((y-1512)/20)*clamp((1624-y)/26)*clamp((z-32)/27)*clamp((sy-185)/20);
+  const ear=clamp((a-50)/10)*clamp((53-z)/17)*clamp((1616-y)/12)*clamp((y-1552)/17)*clamp((z-20)/16);
+  if(style==='ear'){
+   const rim=read(right?'face-3':'face-5',right?234+clamp(z,-18,18)*1.32:305-clamp(z,-18,18)*1.30,
+    clamp((right?232:217)+(1588-y)*1.25,185,268),blend(cheek,[142,85,68],.42));
+   return rim;
+  }
+  const lateral=clamp((103-z)/23)*clamp((y-1512)/20)*clamp((1624-y)/26)*clamp((z-32)/27)*clamp((sy-185)/20);
   const hinge=clamp((y-1510)/19)*clamp((1560-y)/22)*clamp((a-20)/28);
   const mandible=read(right?'face-3':'face-5',right?298+z*.59:246-z*.63,288+clamp((1545-y)*.72,-18,26),cheek);
   const jawTint=blend(face,mandible,hinge*.8);
@@ -137,14 +145,17 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   }
   if(metal[style])return metal[style];
   if(style==='leather')return swatch('face-4',214,461,291,482,u*1.71,v*1.8);
-  if(style==='boot')return swatch('body-3',113,625,133,665,u,v);
+  if(style==='boot'){
+   const toe=clamp((z-36)/57)*clamp((y-24)/18);
+   return blend(swatch('body-3',113,625,133,665,u,v),[137,108,89],.33*toe);
+  }
   const patch=style==='denim'?
    swatch('body-1',207,371,232,430,u,v):
    sleeve?swatch('body-1',154,244,173,282,u,v):
    swatch('face-4',227,406,269,444,2*u,2*v);
   const scuff=swatch('body-1',216,223,233,292,u*.76+grain,v*.57);
   const dust=clamp((scuff[0]-52)/47)*.31;
-  const cloth=blend(blend(patch,scuff,.14),[129,105,87],dust);
+  const cloth=blend(blend(patch,scuff,.21),[129,105,87],dust);
   return m.name.includes('flap')?blend(cloth,[93,72,58],.15):cloth;
  }
  for(let i=0;i<w*h;i++){
@@ -162,21 +173,29 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   const light=pixels[k]/ref,grain=hash(floor(x*2.9+z*1.76),floor(y*3.17+z*.9))-.5;
   let value,tint;
   if(body){
-   tint=pigment(x,y,z);
+   tint=pigment(x,y,z,style);
    const face=clamp((y-1470)/38);
    const jaw=clamp((y-1495)/9)*clamp((1536-y)/13)*clamp((z-18)/24)*clamp((97-z)/28);
-   value=.38+.7*light+face*(.46-.52*light)+grain*.038-jaw*clamp(.93-light)*.48;
+   value=.38+.7*light+face*(.46-.52*light)-.086*clamp((93-z)/26)*clamp((y-1540)/28)*clamp((1640-y)/19)+grain*.038-jaw*clamp(.93-light)*.48;
+     if(style==='ear')value=.55+.61*light+grain*.05;
+   // The jaw shades the throat and the overlapping locks break up
+   // the light at the temples even where they sit on another surface.
+   const throat=clamp((1513-y)/18)*clamp((y-1418)/55)*clamp((z-15)/16);
+   const hollow=clamp((59-abs(x))/32)*clamp((y-1435)/48);
+   value*=1-.20*throat*hollow;
   }else if(hair){
    tint=fibres(x,y,z);
-   value=.57+.42*light+grain*.071+(style==='wisp'?.13:0);
-   if(style==='wisp')tint=blend(tint,[161,117,82],.081);
+   value=.57+.42*light+grain*.071+(style==='wisp'?.23:0);
+   if(style==='wisp')tint=blend(tint,[174,121,77],.16);
+   if(style==='silk')tint=blend(tint,[165,112,72],.11);
   }else{
    tint=dye(m,x,y,z,grain);
    if(style==='twill'&&m.name==='Outer jacket'&&z>0&&y>1390)
     tint=blend(tint,metal.lining,clamp((y-1390-abs(x)*2.5)/12));
    const bright=['rivet','brass'].includes(style);
-   const fibre=sin(y*4-x*2+z*2.2)*.052;
-   value=.36+.75*light+grain*.19+fibre+(bright?.3*light**8:0);
+   const teeth=m.name.includes('lapel tooth')||m.name.includes('zip tooth');
+   const fibre=sin(y*4-x*2+z*2.2)*.036;
+   value=.32+.83*light+grain*.13+fibre+(bright?.33*light**8:0)+(teeth?.48:0);
   }
   // Soft contact shading around raised seams and overlapping equipment.
   let shadow=0;

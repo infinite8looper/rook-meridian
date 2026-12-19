@@ -149,15 +149,9 @@ def align(k, c):
     marks = detect[k]["face"]
     # Ignore far-side landmarks obscured in profile. Marked pupils
     # in a strict profile can coincide with the eyelid silhouette.
-    p = [(1, [1.68, 1572, 129]), (13, [1.68, 1547, 118]), (152, [1.68, 1510, 107])]
-    if k not in ("face-3", "face-5"):
-        p.extend(
-            [
-                (468, [31, 1607, 109]),
-                (473, [-27.5, 1607, 109]),
-                (168, [1.68, 1607, 114]),
-            ]
-        )
+    p = data["anchors"]
+    if k in ("face-3", "face-5"):
+        p = p[:3]
     v = np.asarray([pt for j, pt in p])
     obs = np.asarray([marks[j] for j, pt in p])
 
@@ -197,7 +191,7 @@ def refine(k, p, t, cam, iters=16):
             best = iou, cam.copy()
         w = 1 / np.sqrt(1 + (d / max(2, 10 - j)) ** 2)
         L, delta = align(k, cam)
-        w = np.r_[w, 75 / np.sqrt(1 + (delta / 4) ** 2)]
+        w = np.r_[w, 280 / np.sqrt(1 + (delta / 4) ** 2)]
         d = np.r_[d, delta]
         J = np.vstack((J, L))
         A = J.T * w
@@ -261,6 +255,21 @@ for y in [1587, 1644, 1700]:
     for x, z in [(79, -47), (82, 12), (70, 74), (28, -87)]:
         for s in [-1, 1]:
             pin(s * x, y, z, -38, 43, 45, 7)
+# Finer controls at inflections where a broad volume cannot track the
+# return of a boot, belt, glove or collar without pulling its neighbours.
+for y in (954, 912, 855, 807, 753):
+    for x, z in [(214, 6), (234, 55), (155, 72), (144, -81)]:
+        pin(x, y, z, 26, 32, 34, 6)
+for y in (297, 209, 164, 97, 47):
+    for x, z in [(187, -40), (87, -46), (140, 48)]:
+        pin(x, y, z, 30, 32, 37, 7)
+for y in (1450, 1373, 1216, 1109, 999):
+    for x, z in [(192, -53), (177, 18), (241, 4)]:
+        pin(x, y, z, 31, 37, 36, 6)
+for y in (1576, 1632, 1680, 1722):
+    for x, z in [(65, -46), (88, 4), (82, 75), (28, 105), (32, -69)]:
+        for s in [-1, 1]:
+            pin(s * x, y, z, -28, 24, 29, 6)
 centres = np.array(anchors, dtype=float)
 grid = centres[:, :3]
 sigma = centres[:, 3:6]
@@ -322,7 +331,7 @@ def transform(k, p, cam, step):
 def solve(n):
     _, cc = optimize()
     W = np.zeros((Q, 3))
-    penalty = np.diag(np.tile((1 / reg) ** 2, 3)) * 94
+    penalty = np.diag(np.tile((1 / reg) ** 2, 3)) * 56
     p = points
     for j in range(n):
         t0 = time.time()
