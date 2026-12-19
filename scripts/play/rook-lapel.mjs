@@ -5,7 +5,7 @@ const ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Pack swatches in rest space. The long edge follows the U axis and
 // the third corner has its true perpendicular height. This also works
 // for narrow piping, whose area is tiny relative to its longest edge.
-function bake(draws,sample){
+export function bakeCloth(draws,sample,swatch='coat'){
  const width=4096,islands=[];
  for(const d of draws){
   const m=d.obj.m,p=m.p,uv=m.panelUV.slice();
@@ -21,14 +21,14 @@ function bake(draws,sample){
    const along=b.map((x,j)=>(x-a[j])/edge);
    const foot=clamp(c.reduce((sum,x,k)=>sum+(x-a[k])*along[k],0),0,edge);
    const rise=c.map((x,j)=>x-a[j]-foot*along[j]),height=Math.hypot(...rise);
-   const density=Math.max(...verts.map(v=>v[1]))>1340?1.94:1.15;
+   const density=swatch==='canvas'?1.55:Math.max(...verts.map(v=>v[1]))>1340?1.94:1.15;
    const w=Math.ceil(edge*density),h=Math.ceil(height*density)||1;
    if(!(w>0&&w+4<width&&h<=8190))throw Error('Invalid cloth patch');
    const t=foot*w/edge,tag=roll?'roll':sleeve?'sleeve':m.e[i];
    const blend=tag===-6?0:tag===-5?.61:.93;
    islands.push({a,b,c,w,h,t,f,i,uv,tag,blend});
   }
-  d.obj.m={...m,panelUV:uv,swatch:'coat'};
+  d.obj.m={...m,panelUV:uv,swatch};
  }
  let x=1,y=1,step=0;
  for(const patch of islands.sort((a,b)=>b.h-a.h)){
@@ -75,7 +75,7 @@ export function outfit(draws,face,rear,body){
   if(map?.w!==w||map.h!==h||map.pixels?.length!==4*w*h)throw Error('Expected Rook studio swatches');
  }
  const a=[],b=[],c=[],d=[],bChest=[],sidePanelColor=[];
- return bake(draws.filter(d=>/arrival (uniform|binding|sleeve|forearm (?:rook-1 booth|rook1 rolled$))/.test(d.key)),(tag,x,y,z,p,i)=>{
+ return bakeCloth(draws.filter(d=>/arrival (uniform|binding|sleeve|forearm (?:rook-1 booth|rook1 rolled$))/.test(d.key)),(tag,x,y,z,p,i)=>{
   const u=Math.abs(x),v=256-1.30*(y-1551);
   const sign=x<0?-1:1;
   // The two cuff treatments have distinct sources. Wrap around the
