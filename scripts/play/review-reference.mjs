@@ -36,6 +36,17 @@ if(existsSync(path)&&readFileSync(path,'utf8')!==manifest)throw Error('Use a sep
 mkdirSync(site,{recursive:true});
 if(source){
  const report={role,exact:results.every(r=>r.differentPixels===0),results};
+ // The registered Rook rig offsets the head from the body centre. Mirror
+ // around the projected midline at eye depth, not half the image width.
+ const row=results.find(r=>r.filename==='face-1.png');
+ const front=JSON.parse(readFileSync(join(directory,'reference.json'))).cameras?.face?.[0];
+ if(role==='rook'&&row&&front){
+   const [yaw,cx,,field,pitch=0,roll=0]=front,[,,w,h]=row.cell;
+   const axis=cx+.005*h/field;
+   const center=JSON.parse(readFileSync(join(source,'reference.json'))).camera?.face?.[0]?.[1];
+   if(yaw===0&&pitch===0&&roll===0&&Math.abs(axis-center)<.001&&w===512&&h===512)
+    embedded[row.render].mirrorX=w/2+(axis-w/2)/(1-(.016+.09)/8);
+ }
  writeFileSync(join(site,'inspect.html'),inspector(title,embedded,report));
  writeFileSync(join(site,'report.json'),JSON.stringify(report,null,2)+'\n');
 }

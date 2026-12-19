@@ -19,6 +19,9 @@ input{accent-color:#f2c784;width:min(45vw,360px)}
 #stage{position:relative;margin:auto;isolation:isolate;overflow:hidden;background:#282828}
 img{position:absolute;display:block;max-width:none;pointer-events:none}
 #render{inset:0;width:100%;height:100%}
+#mirror{display:none;inset:0;width:100%;height:100%;transform:scaleX(-1);opacity:var(--mix)}
+#stage[data-mode=mirror] #mirror{display:block}
+#mirrorHelp a{color:#f2c784}
 #stage[data-mode=split] #render{clip-path:inset(0 0 0 var(--split))}
 #stage[data-mode=blend] #render{opacity:var(--mix)}
 #stage[data-mode=diff] #render{mix-blend-mode:difference}
@@ -41,7 +44,8 @@ img{position:absolute;display:block;max-width:none;pointer-events:none}
 <select id="zoom" aria-label="Scale"><option value="1">1× native</option><option value="2">2×</option><option value="0">Fit</option></select>
 </fieldset>
 <p id="stats"></p><p hidden id="legend"><b style="color:#ffb95c">Amber</b> is missing from the model · <b style="color:#5ce1ff">Blue</b> extends past the reference · <span id="counts"></span></p>
-<div id="scroll"><div id="stage"><canvas id="shape" aria-label="Shape differences"></canvas><img id="art" alt="Reference"><img id="render" alt="Game render"></div></div>
+<p hidden id="mirrorHelp">Slide from the original render to its reflection about the eyes. The scar, hair and lighting change sides. The scores still compare the original with the artwork. <a href="./#rook/face-1/sheet">Pin feedback on the original</a></p>
+<div id="scroll"><div id="stage"><canvas id="shape" aria-label="Shape differences"></canvas><img id="art" alt="Reference"><img id="render" alt="Game render"><img id="mirror" alt=""></div></div>
 <p>Difference uses browser compositing. The counts above include alpha and every native pixel.</p>
 </main>
 <script>
@@ -49,6 +53,14 @@ const {subject,images,report}=${data};
 const el=id=>document.getElementById(id),stage=el('stage');
 el('title').textContent=subject;
 report.results.forEach((row,i)=>el('view').add(new Option(row.filename+' · '+(row.view??i+1),i)));
+const reflected=report.results.findIndex(r=>Number.isFinite(images[r.render].mirrorX));
+const mirrorOption=new Option('Mirror front portrait','mirror');
+if(reflected>=0){
+ el('mode').add(mirrorOption);
+ if(new URLSearchParams(location.search).get('mode')==='mirror'){
+  el('view').selectedIndex=reflected;el('mode').value='mirror';
+ }
+}
 if(report.results.every(r=>images[r.render].spans)){
  el('mode').add(new Option('Silhouette','shape'));
  el('mode').add(new Option('Shape errors on model','outline'));
@@ -89,12 +101,20 @@ function adjust(){
  art.style.width=images[row.reference].width*k+'px';art.style.left=-x*k+'px';art.style.top=-y*k+'px';
  stage.dataset.mode=mode;
  el('legend').hidden=mode!=='shape'&&mode!=='outline';
- el('slider').disabled=!['split','blend'].includes(mode);
+ el('mirrorHelp').hidden=mode!=='mirror';
+ el('slider').disabled=!['split','blend','mirror'].includes(mode);
+ el('slider').ariaLabel=mode==='mirror'?'Reflection opacity':'Split position or render opacity';
  stage.style.setProperty('--split',el('slider').value+'%');
  stage.style.setProperty('--mix',el('slider').value/100);
 }
 function select(){
  const row=report.results[el('view').selectedIndex];
+ const frame=images[row.render];
+ mirrorOption.disabled=!Number.isFinite(frame.mirrorX);
+ if(!mirrorOption.disabled){
+  el('mirror').src=frame.url;
+  el('mirror').style.transformOrigin=(100*frame.mirrorX/row.cell[2])+'% 50%';
+ }else if(el('mode').value==='mirror')el('mode').value='split';
  el('art').src=images[row.reference].url;el('render').src=images[row.render].url;
  drawShape(row);
  const pct=v=>(100*v).toFixed(3)+'%';

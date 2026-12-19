@@ -147,3 +147,28 @@ test('shape overlay preserves model pixels and only paints missing and excess ru
  assert.equal(fills.length,4);
  assert.deepEqual(fills[2],['#69767e',3,0,3]);
 });
+
+test('mirror uses the projected face axis and never reflects a profile',async()=>{
+ const {inspector}=await import('../scripts/play/reference-inspector.mjs');
+ const row={reference:'source',render:'model',filename:'face-1.png',cell:[0,0,512,512],
+  pixels:262144,differentPixels:12,meanAbsoluteRGB:2,maxDelta:8};
+ const profile={...row,filename:'face-3.png',render:'side'};
+ const images={source:{width:512},model:{url:'front',mirrorX:283.5},side:{url:'side'}};
+ const html=inspector('Fitting',images,{results:[profile,row]});
+ const script=new Script(html.split('<script>')[1].split('</script>')[0]);
+ const ids={},vars={};
+ const document={getElementById:id=>ids[id]??={style:{setProperty(k,v){vars[k]=v}},
+  dataset:{},value:'1',selectedIndex:0,add(){},scrollTo(){}}};
+ script.runInNewContext({location:{search:'?mode=mirror',hash:''},document,
+  Option:class{},URLSearchParams,addEventListener(){}});
+ assert.equal(ids.stage.dataset.mode,'mirror');
+ assert.equal(ids.mirror.src,'front');
+ assert.equal(ids.mirror.style.transformOrigin,'55.37109375% 50%');
+ assert.equal(ids.mirrorHelp.hidden,false);
+ ids.slider.value='75';ids.slider.oninput();
+ assert.equal(vars['--mix'],.75);
+ ids.view.selectedIndex=0;ids.view.onchange();
+ assert.equal(ids.stage.dataset.mode,'split');
+ assert.equal(ids.mirrorHelp.hidden,true);
+ assert.equal(ids.render.src,'side');
+});

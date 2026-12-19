@@ -465,3 +465,23 @@ Rebuild the preceding section with `--rim-fit` in a fresh directory, using `jaw-
 Of the 14 outlines, five gained, five declined and four stayed level. Pooled overlap rose from 96.0068% to 96.0079%. Extra pixels rose to 48,318 and missing pixels fell to 32,948. Mean subject RGB error fell from 17.68 to 17.62. Exact RGBA agreement reached 16,063 of 4,717,920 pixels including 1,862 of 1,954,379 shared foreground pixels. None reached 99.5%.
 
 **Next shape checks** · Rear-1 and rear-2 contain 32,607 of the 81,266 foreground disagreements. For each pixel, count the reference mask alone as missing and the mesh alone as extra, using the 128 coverage cutoff. In rear-1 rows [840,1080), there are 3,213 extra and nine missing pixels. Rear-2 rows [525,675) have 3,132 extra and three missing. Below row 1270 the two rear views together contribute 7,707 disagreements. Check the inner leg gap, outer sleeve and waist, then boot heel and sole shape against the front and side views as well. Rear-1 also shows long streaks across the torso and cuff. Treat those as separate texture problems. Preserve the approved references and keep the same cameras for the next revision.
+
+## Rook 01 · neutral face symmetry
+
+Use `--symmetry-fit` in the neutral study and compare against `rim-fit.json` with the same 14 cameras. The results are in [symmetry-fit.json](art-reference/hearth/rook-01/symmetry-fit.json). This pass changes the head alone. Keep all notes and decisions tied to the exact study and PNG hashes.
+
+1. **Check the seams on the fitted mesh.** Earlier landmark checks sampled a single vertex at each donor position. The inner and outer lids share some of those points before fitting and separate afterwards. Group donor indices by original location, pairing a subdivided edge by its two endpoints regardless of winding. Within a group choose the nearest reflected fitted positions, with a small normal penalty. Use each index once. Reject unequal group sizes. Inspect the mapping on a new character before relying on this heuristic.
+2. **Shape both sides together.** Round the corners of the jaw, recess the eye sockets, adjust the upper lids and bring both irises slightly inward. Keep the same world lamps. Pair skin positions, normals and material weights after the deformation, easing into the neck and scalp. Keep both sets of UV coordinates. Sample the same fixed portrait atlas at the fitted positions, preserving the scar on one cheek. A 5.3 mm orbital change with a broader resampling window softened the scar and worsened both profiles. Use the 4.1 mm falloff peak and protect the side swatches.
+3. **Measure every occurrence.** At full weight (1490–1668 mm high and local depth at least 8 mm), the 26,656 triangle corners include repeated indices and midline points. The maximum reflected gap fell from 0.3213 mm to zero at capture precision. Peak normal mismatch fell from 18.679° to below 0.001° and peak blend weight difference from 0.3599 to zero. All 11,674 skin triangles kept orientation, minimum area ratio 0.882, minimum normal cosine 0.971. This checks rest geometry. It does not establish exact symmetry of the interpolated surface inside each triangle or of the lit image.
+4. **Compare the front and both directions.** The inspector's `?mode=mirror#face-1` slider crossfades the unmodified front render into its reflection around the projected midline at eye depth, x ≈ 283.36 px. The axis is approximate away from eye depth. Use it to spot double contours. Return to split for the art comparison. Pin the original unreflected image. Keep the model frozen during independent checks.
+5. **Report tradeoffs.** Mean absolute RGB error on the following full rectangles in native portrait pixels, without masking, before and after the change. Coordinates use half-open intervals.
+
+| Face | Columns | Rows | Earlier | Revised |
+|---|---|---|---:|---:|
+| 1 | 196–370 | 156–313 | 9.33 | 8.04 |
+| 2 | 207–374 | 155–310 | 17.65 | 17.59 |
+| 3 | 277–404 | 152–305 | 14.05 | 14.15 |
+| 5 | 132–237 | 151–311 | 10.70 | 11.33 |
+| 6 | 165–328 | 153–310 | 18.52 | 18.44 |
+
+The front eye crop [208,357) × [171,199) improved from 11.53 to 10.18. Review the lower cheek and jaw in both profiles, especially face-5. Across all views, six silhouettes improved, five declined and three held. Face-6 had the largest loss at 0.011 percentage points. Pooled silhouette overlap was 96.0082%, compared with 96.0079% before. Exact RGBA agreement was 16,068 of 4,717,920 pixels, including 1,867 of 1,954,350 shared foreground pixels. Shared foreground RGB error fell to 17.59. No view met the 99.5% thresholds. Visual approval is still open.
