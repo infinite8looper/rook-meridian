@@ -25,13 +25,13 @@ details{margin-top:14px}summary{color:#ecc398;cursor:pointer}.gold{color:#fbd0a0
 @media(max-width:640px){.grid{grid-template-columns:1fr}.stage{height:66vh}.links{font-size:13px}}
 </style>
 <main>
-<header><div><div class="stamp">Rook Meridian &nbsp; / &nbsp; Character study 02</div><h1>Elias Rook &nbsp;·&nbsp; Measuring the neutral pose</h1></div>
+<header><div><div class="stamp">Rook Meridian &nbsp; / &nbsp; Character study 03</div><h1>Elias Rook &nbsp;·&nbsp; Measuring the neutral pose</h1></div>
 <div class="links"><a download href="measurements.json">Measurements</a><a download href="traced.obj">Measured OBJ</a><a download href="construction.obj">Fitted OBJ</a></div></header>
-<p>Choose a piece to see its cross-sections. Switch on Mesh to see the underlying geometry. The 3D study uses the marked sheets alone. Its simple shapes show how the measurements fit together.</p>
+<p>Choose a piece to see its cross-sections. Use Close-up to inspect it from the same distance on both sides. The 3D study uses the marked sheets alone. Its simple shapes show how the measurements fit together.</p>
 <div class="grid">
 <article><div class="bar"><h2>Reference</h2><select aria-label="Reference view" id="view"></select></div>
 <div class="stage"><canvas id="art"></canvas></div>
-<div class="tools"><label><input id="marks" type="checkbox" checked>Landmarks</label><label><input id="lines" type="checkbox">Sections</label><label><input id="outline" type="checkbox">3D overlay</label></div></article>
+<div class="tools"><label><input id="marks" type="checkbox" checked>Landmarks</label><label><input id="lines" type="checkbox">Sections</label><label><input id="outline" type="checkbox">3D overlay</label><label><input id="zoom" type="checkbox">Close-up</label></div></article>
 <article><div class="bar"><h2>Construction</h2><select id="shape" aria-label="Construction stage"><option value="traced">Measured</option><option value="fitted" selected>Fitted</option></select><button id="reset">Match camera</button></div>
 <div class="stage"><canvas id="orbit"></canvas></div>
 <div class="tools"><label><input type="checkbox" id="wardrobe" checked>Clothes</label><label><input type="checkbox" id="proxy" checked>Body estimate</label><label><input type="checkbox" id="locks" checked>Hair guides</label><label><input type="checkbox" id="grid">Mesh</label><span class="dim">Drag to turn</span></div></article>
@@ -50,7 +50,7 @@ details{margin-top:14px}summary{color:#ecc398;cursor:pointer}.gold{color:#fbd0a0
 /*SHADER*/
 const data=/*MEASUREMENTS*/,models=/*MODEL*/;
 const id=s=>document.getElementById(s);
-const colors={pocket:'#8f634e',flap:'#735041',hardware:'#edd19a',coat:'#a37c60',cloth:'#636879',skin:'#709dae',hand:'#709dae',band:'#fff3c9',trim:'#b48b66',lining:'#ceb493',hair:'#77553c',proxy:'#488596',boot:'#885b47'};
+const colors={welt:'#bc946a',sole:'#302b30',pocket:'#8f634e',flap:'#735041',hardware:'#edd19a',coat:'#a37c60',cloth:'#636879',skin:'#709dae',hand:'#709dae',band:'#fff3c9',trim:'#b48b66',lining:'#ceb493',hair:'#77553c',proxy:'#488596',boot:'#885b47'};
 const views=Object.keys(data.views),items=data.pieces;
 for(const key of views){
  const v=data.views[key];id('view').add(new Option(key.replace('-',' ')+'   ·   '+v.camera[0]+'°',key));
@@ -72,10 +72,11 @@ function score(){
 function sync(){score();yaw=v().camera[0];render()}
 function list(){
  const p=item();
- id('info').textContent=(p.ease?'Assumed body inset '+p.ease+' mm. ':'')+'Choose a row to isolate it. W and D are outer width and depth.';
+ const hint=p.last?'Profile rows from '+p.rings[0].profile+'. Toe and heel centres differ by '+Math.round(Math.abs(p.last.toe.x-p.last.heel.x))+' mm across the foot. ':p.rings.some(r=>r.observations)?'Oblique views constrain the depth of each leg separately. ':'';
+ id('info').textContent=hint+(p.ease?'Assumed body inset '+p.ease+' mm. ':'')+'Choose a row to isolate it. W and D are outer width and depth.';
  id('sections').innerHTML=table(['Row','W','D','Source'],'th')+p.rings.map(r=>{
-  const basis=[...r.front.basis,...r.side.basis];
-  return table([r.row,Math.round(r.width),Math.round(r.depth),basis.includes('estimated')?'Estimate':basis.includes('picked')?'Marked':'Contour']);
+  const basis=[...(r.front?.basis||[]),...r.side.basis];
+  return table([r.row,Math.round(r.width),Math.round(r.depth),r.observations?'Multi-view':basis.includes('estimated')?'Estimate':basis.includes('picked')?'Marked':'Contour']);
  }).join('');
  id('points').innerHTML=table(['Mark','Used / total','X','Y','Z','RMS px','Largest error'],'th')+
  data.marks.map(m=>{
@@ -91,6 +92,7 @@ function list(){
     if(key==='sections'){selected=i===selected?-1:i;landmark=-1;id('lines').checked=true}
     else{
      const requested=e?.target?.dataset?.camera;
+     id('zoom').checked=false;
      if(requested)id('view').value=requested;
      landmark=i===landmark&&!requested?-1:i;selected=-1;id('marks').checked=true;
      if(landmark>=0&&!data.marks[i].marks[v().name])id('view').value=Object.keys(data.marks[i].marks)[0];
@@ -108,18 +110,36 @@ function draw(canvas,reference){
  const W=camera.width,H=camera.height;
  const S=reference?camera.sin:Math.sin(angle),C=reference?camera.cos:Math.cos(angle);
  const ca=camera.rollCos,sa=camera.rollSin;
- const scale=Math.min(canvas.width/W,canvas.height/H)*.97;
+ const initial=Math.min(canvas.width/W,canvas.height/H)*.97;
  c.resetTransform();c.clearRect(0,0,canvas.width,canvas.height);
- c.setTransform(scale,0,0,scale,(canvas.width-W*scale)/2,(canvas.height-H*scale)/2);
- c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
  const show=([x,y,z])=>{
   const depth=x*S+z*C,k=8000/(8000-depth);
   const a=(camera.center-W/2+camera.scale*(z*S-x*C))*k,b=(camera.level-y)*camera.scale*k;
   return [W/2+ca*a-sa*b,H/2+sa*a+ca*b,depth];
  };
+ // Scale from the same measured dimensions for both canvases.
+ // Turning changes the projected centre, never the magnification.
+ let scale=initial,focusX=W/2,focusY=H/2;
+ if(id('zoom').checked){
+  const rows=item().rings;
+  const limits=[0,1,2].map(k=>{
+   const radius=r=>k===0?r.width/2:k===1?0:r.depth/2;
+   const lo=Math.min(...rows.map(r=>r.center[k]-radius(r)));
+   const hi=Math.max(...rows.map(r=>r.center[k]+radius(r)));
+   return [(lo+hi)*.5,hi-lo];
+  });
+  const [x,y]=show(limits.map(a=>a[0]));
+  const margin=Math.max(80,...limits.map(a=>a[1]))*1.44*camera.scale;
+  scale=Math.max(initial,Math.min(canvas.width,canvas.height)/margin);
+  focusX=x;focusY=y;
+ }
+ const tx=canvas.width/2-focusX*scale,ty=canvas.height/2-focusY*scale;
+ c.setTransform(scale,0,0,scale,tx,ty);
+ c.save();c.beginPath();c.rect(0,0,W,H);c.clip();
+ const unit=H/730*initial/scale;
  const stroke=(pts,color,width=1,dash=false)=>{
   c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);
-  c.lineWidth=width*H/730;c.strokeStyle=color;c.setLineDash(dash?[3*H/730,3*H/730]:[]);c.stroke();c.setLineDash([]);
+  c.lineWidth=width*unit;c.strokeStyle=color;c.setLineDash(dash?[3*unit,3*unit]:[]);c.stroke();c.setLineDash([]);
  };
  if(reference){
   const im=images[camera.name.split('-')[0]];
@@ -133,7 +153,7 @@ function draw(canvas,reference){
   layer.width=w;layer.height=h;
   const screen=p=>{
    const [x,y,z]=show(p);
-   return [(x-W/2)*scale+w/2,(y-H/2)*scale+h/2,z];
+   return [x*scale+tx,y*scale+ty,z];
   };
   const rgba=shadeConstruction(model.meshes.filter(showMesh),screen,colors,w,h,S,C);
   layer.getContext('2d').putImageData(new ImageData(rgba,w,h),0,0);
@@ -155,8 +175,11 @@ function draw(canvas,reference){
   if(selected!==-1&&i!==selected)continue;
   const measured=camera.name==='body-1'?r.front:camera.name===r.profile?r.side:null;
   const [x,y,z]=r.center;
-  const ring=Array.from({length:65},(_,i)=>show([x+.5*r.width*Math.cos(i*Math.PI/32),y,z+.5*r.depth*Math.sin(i*Math.PI/32)]));
-  stroke(ring,'#80fff0',selected<0?1.15:2,[...r.front.basis,...r.side.basis].includes('estimated'));
+  const ring=r.outline?[...r.outline,r.outline[0]].map(show):Array.from({length:65},(_,i)=>{
+   const a=i*Math.PI/32,s=r.shear||0;
+   return show([x+.5*r.width*Math.cos(a),y,z+.5*r.depth*(s*Math.cos(a)+Math.sqrt(1-s*s)*Math.sin(a))]);
+  });
+  stroke(ring,'#80fff0',selected<0?1.15:2,[...(r.front?.basis||[]),...r.side.basis].includes('estimated'));
   if(reference&&measured){
    const [a,b]=measured.edges;
    stroke([[a,r.row],[b,r.row]],measured.basis.includes('estimated')?'#ff9c98':'#ffcd8b',1.35,measured.basis.includes('estimated'));
@@ -167,7 +190,7 @@ function draw(canvas,reference){
   if(landmark!==-1&&landmark!==i)continue;
   const pt=m.marks[camera.name];
   if(!pt&&reference)continue;
-  const [x,y]=show(m.xyz),r=H/145;
+  const [x,y]=show(m.xyz),r=unit*5;
   if(reference){
    stroke([pt,[x,y]],'#ffb269',1.25);
    c.beginPath();c.arc(...pt,r*.58,0,Math.PI*2);c.fillStyle='#ffd393';c.fill();
@@ -193,10 +216,27 @@ function render(){
  });
 }
 for(const name of Object.keys(data.sources)){const im=images[name]=new Image();im.onload=render;im.src=name+'.png'}
-id('view').onchange=sync;id('reset').onclick=sync;
+function checkFocus(){
+ if(id('zoom').checked&&v().name.startsWith('face-')&&item().rings[0].center[1]<1400){
+  id('view').value='body-1';sync();
+ }
+}
+id('view').onchange=()=>{
+ if(id('view').value.startsWith('face-')&&item().rings[0].center[1]<1400)id('zoom').checked=false;
+ sync();
+};
+id('reset').onclick=sync;
 id('shape').onchange=()=>{score();render()};
-id('piece').onchange=()=>{selected=-1;id('lines').checked=true;list();render()};
+id('piece').onchange=()=>{selected=-1;landmark=-1;checkFocus();id('lines').checked=true;list();render()};
 for(const box of document.querySelectorAll('input'))box.onchange=render;
+id('zoom').onchange=()=>{checkFocus();render()};
+if(typeof location!=='undefined'){
+ const args=new URLSearchParams(location.search);
+ if(views.includes(args.get('view')))id('view').value=args.get('view');
+ if(items.some(p=>p.name===args.get('piece'))){
+  id('piece').value=args.get('piece');id('zoom').checked=true;checkFocus();
+ }
+}
 const canvas=id('orbit');
 canvas.onpointerdown=e=>{drag=[e.clientX,yaw];canvas.setPointerCapture(e.pointerId)};
 canvas.onpointermove=e=>{if(drag){yaw=drag[1]+(e.clientX-drag[0])*.6;render()}};

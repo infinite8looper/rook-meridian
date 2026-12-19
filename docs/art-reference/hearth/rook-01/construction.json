@@ -1,5 +1,18 @@
 {
   "units": "Native pixels within individual reference cells. Right and left refer to Rook.",
+  "footwear": {
+    "description": "Front toe and rear heel crops give the outside and inside edges of the near part of each sole and its contact row. Profile rows record the visible back and leading edges, high to low. Right uses body-3, left uses body-5.",
+    "Right": {
+      "toe": [125,169,712],
+      "heel": [227,264,711],
+      "profile": [[637,106,164],[655,107,167],[666,106,175],[675,105,183],[680,104,202],[685,104,216],[693,104,220],[699,103,219],[701,101,222],[704,101,222],[706,102,217],[710,103,215]]
+    },
+    "Left": {
+      "toe": [255,300,712],
+      "heel": [115,153,711],
+      "profile": [[637,174,229],[655,169,230],[667,160,230],[675,151,231],[680,132,231],[685,117,231],[693,115,232],[699,116,232],[701,114,234],[704,114,234],[706,118,233],[710,119,231]]
+    }
+  },
   "profile": {
     "description": "Approximate lateral limits of the brow, bridge, nose, lips and chin in face-1. Read their depths from both profiles. Stop at the underside of the chin before the line jumps back to the throat.",
     "start": 147,
@@ -33,7 +46,7 @@
     ["Rear yoke centre",{"body-4":[190,157],"rear-1":[232,299],"rear-2":[340,299]}],
     ["Rear belt centre",{"body-4":[190,299],"rear-1":[227,569],"rear-2":[341,569]}]
   ],
-  "sectionFormat": "Front row then front x edges and profile x edges. Left arm and hand use body-5, others use body-3. An omitted pair uses the contour. A negative profile pair denotes inside edges estimated through occlusion. Named covers supply separate assumed radial allowances in mm.",
+  "sectionFormat": "Front row then front x edges and profile x edges. Boots use the footwear section. Left arm and hand use body-5, others use body-3. An omitted pair uses the contour. A negative profile pair denotes inside edges estimated through occlusion. Named covers supply separate assumed radial allowances in mm.",
   "pieces": [
     ["Head","skin",0,[[20,198,230,142,173],[34,185,245,123,194],[54,181,247,120,202],[72,181,248,122,204],[87,184,246,127,201],[98,190,240,144,202],[107,198,233,161,200],[111,208,226,171,195]]],
     ["Neck","skin",0,[[91,190,239,-127,-175],[111,189,242,125,176],[129,186,244,-124,-180],[148,179,251,-120,-184]]],
@@ -52,7 +65,7 @@
     ["Trouser seat","cloth",12,[[306,152,276,-112,-205],[326,148,281,107,207],[346,144,286,103,207],[369,141,288,104,204],[389,138,289,109,203],[403,137,290,115,203],[413,137,289,118,202]]],
     ["Right leg","cloth",12,[[374,142,212,-109,-200],[401,136,214,115,203],[430,135,210,115,200],[455,134,203,117,197],[482,138,197,112,194],[505,140,192,112,191],[535,134,188,106,183],[567,132,186,103,172],[605,129,186,102,174],[625,132,186,103,168],[640,131,183,104,170],[655,135,181,103,171],[663,134,178,104,172]]],
     ["Left leg","cloth",12,[[374,216,287,-109,-200],[401,215,289,115,203],[430,219,290,115,200],[455,222,290,117,197],[482,229,287,112,194],[505,232,286,112,191],[535,234,290,106,183],[567,236,292,103,172],[605,237,291,102,174],[625,237,294,103,168],[640,242,292,104,170],[655,241,290,103,171],[663,243,289,104,172]]],
-    ["Right boot","boot",0,[[632,138,177,-106,-165],[655,137,177,106,169],[674,138,173,104,184],[688,132,175,104,218],[698,128,177,102,220],[707,125,177,103,205],[710,127,175,105,193]]],
-    ["Left boot","boot",0,[[632,244,285,-106,-165],[655,245,288,106,169],[674,249,286,104,184],[688,248,293,104,218],[698,246,298,102,220],[707,247,300,103,205],[710,249,299,105,193]]]
+    ["Right boot","boot",0,[]],
+    ["Left boot","boot",0,[]]
   ]
 }

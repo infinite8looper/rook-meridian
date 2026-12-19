@@ -635,25 +635,25 @@ Use the commands in “reflected surface and cheek structure” with `--turn-fit
 
 ## Rook 01 · derive the form from the reference sheets
 
-[Construction viewer 02](http://127.0.0.1:8979/) · [Earlier study](http://127.0.0.1:8978/) · [Source measurements](art-reference/hearth/rook-01/construction.json)
+[Construction viewer 03](http://127.0.0.1:8980/) · [Study 02](http://127.0.0.1:8979/) · [Study 01](http://127.0.0.1:8978/) · [Source measurements](art-reference/hearth/rook-01/construction.json)
 
 Rook's detailed actor is close enough that new construction experiments need a separate comparison. Keep the neutral pose. The workbook builds a new set of surfaces from the art without reading any of the actor's geometry. Its two OBJ files are construction guides, with open ends, overlap at joints and no rig. Neither replaces the detailed actor.
 
 ```sh
 art=docs/art-reference/hearth/rook-01
-review="$HOME/Library/Application Support/Rook Meridian/Reviews/rook-construction-02"
+review="$HOME/Library/Application Support/Rook Meridian/Reviews/rook-construction-03"
 # Generate once into a new directory. Use a new suffix for revised measurements.
 node scripts/play/review-tailor.mjs "$art" "$review"
-python3 -m http.server 8979 --bind 127.0.0.1 --directory "$review"
+python3 -m http.server 8980 --bind 127.0.0.1 --directory "$review"
 ```
 
 1. Record the design revision and verify the three sheet hashes. Work in pixel coordinates relative to each crop. Use the calibrated camera for each cell, including optical roll. The 1,827 mm field fixes a working scale. The pictures alone cannot establish absolute height.
 2. Mark the same feature in at least two distinct directions. Use the pupil, tip of a tooth on the zipper, centre of a stud or another repeatable point. Avoid a changing silhouette extremum for a point landmark. Triangulate by least squares and project back onto every marked view. In the viewer select a landmark to isolate its gold observation and cyan cross. For Rook the pupil spacing is about 67 mm and the zipper endpoints about 278 mm apart. Use the largest error button to jump to the worst observation for each mark. The RMS and maximum include check views. The Used column counts only the cameras that contributed to the solve.
-3. Trace each garment or exposed part separately. A piece records name, material family, assumed radial inset in mm and a list of sections. A section contains row, front start and exclusive end, then profile start and exclusive end. A lone row uses the whole contour. Other endpoints within two pixels of an exterior edge snap to it. Negative entries explicitly encode estimated positive coordinates for hidden edges. The right profile supplies most depths. The left sleeve, cuff and hand use the opposite profile. These sheets have matched framing, so each pair samples the same row. Register different framings before reusing this step.
-4. Solve width and depth together, accounting for perspective. Use the resulting 139 sections across 19 pieces to build rings and interpolate between them. The seven inset volumes estimate the body under the clothes. The inset is a design assumption. Check the sleeves, hand envelopes, armpits and pelvis from inside the clothes before using this as an anatomical model. Add exposed-body and seam guides when available.
+3. Trace each garment or exposed part separately. A piece records name, material family, assumed radial inset in mm and a list of sections. A section contains row, front start and exclusive end, then profile start and exclusive end. A lone row uses the whole contour. Other endpoints within two pixels of an exterior edge snap to it. Negative entries explicitly encode estimated positive coordinates for hidden edges. The right profile supplies most depths. For legs and boots, use the additional observations described in Construction 03 below. The left sleeve, cuff and hand use the opposite profile. These sheets have matched framing, so each pair samples the same row. Register different framings before reusing this step.
+4. Solve width and depth together, accounting for perspective. Use the resulting 149 sections across 19 pieces to build rings and interpolate between them. The seven inset volumes estimate the body under the clothes. The inset is a design assumption. Check the sleeves, hand envelopes, armpits and pelvis from inside the clothes before using this as an anatomical model. Add exposed-body and seam guides when available.
 5. Apply gravity with damped distance constraints across, down and diagonally through the cloth and between alternate rows. Hold the upper row and side rails. Keep the surface outside the local inset. Fit 48 hair guides from the crown, constrain the first two points and relax the ends around a head estimate. This gives a resting approximation. It does not model layered garment contact, individual fibres or moving joints.
-6. Compare **Measured** with **Fitted**. Fit one bounded 24 mm displacement lattice for five passes to 12 outlines. Move internal volumes and guides with the same field. Fade the displacement out across the front of the face so the direct profile constraints keep their symmetry. The section rings and triangulated marks remain fixed for comparison. The score is the intersection over union of complete outer silhouettes at the reference camera, even when a layer is hidden. It says nothing about interior detail or texture.
-7. Report regressions and keep check angles separate. The second construction uses neither face-6 nor rear-2 to triangulate or fit. Both remain available to measure error. These angles share calibration and design with the other images. New artwork from independent angles remains necessary.
+6. Compare **Measured** with **Fitted**. Fit one bounded 24 mm displacement lattice for five passes to 12 outlines. Move internal volumes and guides with the same field. Fade the displacement out across the front of the face so the direct profile constraints keep their symmetry. Apply the lower-body refinement below. The reference section rings and triangulated marks remain fixed for comparison. The score is the intersection over union of complete outer silhouettes at the reference camera, even when a layer is hidden. It says nothing about interior detail or texture.
+7. Report regressions and keep check angles separate. From the second construction onward the solver uses neither face-6 nor rear-2 to triangulate or fit. Both remain available to measure error. These angles share calibration and design with the other images. New artwork from independent angles remains necessary.
 
 ### Construction 02 · facial profile and jacket attachments
 
@@ -671,6 +671,29 @@ python3 -m http.server 8979 --bind 127.0.0.1 --directory "$review"
 | Check standing rear-2 | 86.98% | 84.81% | 87.01% |
 
 Values are silhouette intersection over union. Construction 02 improves 13 of its 14 measured views after fitting. The front standing view loses 0.14 percentage points. Relative to the previous fitted study the check portrait is slightly worse. Inspect the rear shoulder, sleeve and lower stance before transferring any correction to the detailed actor.
+
+### Construction 03 · separate the overlapping legs and boots
+
+[Right boot](http://127.0.0.1:8980/?piece=Right+boot&view=rear-1) · [Opposite boot](http://127.0.0.1:8980/?piece=Left+boot&view=rear-2) · [Calf profile](http://127.0.0.1:8980/?piece=Right+leg&view=body-3)
+
+1. For each leg, fit centre X and Z, lateral and depth radii, and shear. Measure the projected tangents at their own image rows. A split silhouette can constrain the inner and outer edge. When the two legs overlap, ignore the hidden edge. In direct profile allow the nearer leg to reach the outer edge and constrain the far one only if it protrudes. Keep high confidence in the visible front width and limit the influence of large residuals. The observations array stores the final matched edges. This is a six-iteration estimate with a prior on the initial sections.
+2. Identify the toe span from the front and heel span from behind. Trace the ankle, instep, toe box, welt and outsole from the near profile in twelve sections per boot. Solve the depth and perspective scale together. The four estimates of floor level span 0.96 mm. Use their median as the contact plane. This revises the estimated crown-to-sole distance from 1,758 to 1,743 mm because the old sole used the projected row of the near toe at the depth of the whole boot centre. The toe centre is approximately 27 mm outboard of the right heel and 19 mm outboard of the left heel.
+3. Reserve 3 mm of the 12 mm assumed clearance for leather covering the leg. Use the local sheared leg shape where the shaft passes under the cuff. Check shaft vertices and triangle centres above the hem against the settled cloth from four directions before and after fitting. This is a sampling check and doesn't prove continuous collision clearance. The boot shape is still a construction surface and lacks the individual lace, stitch and tread geometry.
+4. After the shared 24 mm fit, refine the lower body with a 14 mm lattice for five passes. Use only standing views, below 655 mm, with stronger front constraints. A reflected copy of each training oblique contributes at reduced weight to approximate the bilateral cut of the trousers. These copies are a symmetry assumption and do not count as new photographs. Keep the actual rear-2 pixels outside both solves. Protect vertical position at the sole.
+5. Click **Close-up** to centre both canvases on the same measured region at the same scale. The score remains a whole-image overlap at the selected reference angle, regardless of zoom and orbit. Boot rows refer to the near profile. Show that camera for the marked intervals.
+
+| Standing view | Construction 02 fitted | Construction 03 fitted |
+| --- | ---: | ---: |
+| Front | 97.37% | 97.36% |
+| Right oblique | 96.64% | 96.85% |
+| Right profile | 96.22% | 96.95% |
+| Back | 96.44% | 96.81% |
+| Left profile | 94.94% | 96.17% |
+| Left oblique | 95.69% | 95.60% |
+| Rear-1 | 91.55% | 93.33% |
+| Rear-2 check | 87.01% | 88.62% |
+
+The two small standing regressions are the front and left oblique. Rear-2 remains the weakest angle. These scores measure silhouettes of the construction study only. Check the hand, cuff and sleeve there before using measurements to update the detailed actor.
 
 The reusable parts are the camera, landmark, contour, relaxation and export code. The profile choices, names, radial insets and measured spans are Rook-specific. For a different subject first author new landmarks and section definitions, adapt its calibration and preserve independent views. Require human review before reusing a neutral fit for poses.
 

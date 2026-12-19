@@ -13,7 +13,8 @@ function densify(rings,step=12){
   for(let j=0;j<count;j++){
    const t=j/count;
    rows.push({center:interpolate(lo.center,hi.center,t),
-    width:lo.width+(hi.width-lo.width)*t,depth:lo.depth+(hi.depth-lo.depth)*t});
+    width:lo.width+(hi.width-lo.width)*t,depth:lo.depth+(hi.depth-lo.depth)*t,
+    shear:(lo.shear||0)*(1-t)+(hi.shear||0)*t});
   }
  }
  return [...rows,rings.at(-1)];
@@ -48,7 +49,8 @@ function settle(rest,links,pinned,project,steps,pull,gravity){
 
 function loft(piece,inner=false,data){
  const head=piece.name==='Head'&&data;
- const segments=head?80:32,rows=densify(piece.rings,head?2:12);
+ const segments=piece.last?piece.rings[0].outline.length:head?80:32;
+ const rows=piece.last?piece.rings:densify(piece.rings,head?2:12);
  if(head){
   const [x,y,z]=data.marks.find(m=>m.name==='Chin').xyz;
   if(y<rows.at(-1).center[1])rows.push({center:[x,y,z-8],width:16,depth:16});
@@ -63,7 +65,8 @@ function loft(piece,inner=false,data){
   for(let k=0;k<segments;k++){
    const angle=k*Math.PI*2/segments;
    const w=Math.max(4,row.width/2-offset),d=Math.max(4,row.depth/2-offset);
-   vertices.push([x+w*Math.cos(angle),y,z+d*Math.sin(angle)]);
+   const shear=row.shear||0;
+   vertices.push(row.outline?row.outline[k]:[x+w*Math.cos(angle),y,z+d*(Math.sqrt(1-shear*shear)*Math.sin(angle)+shear*Math.cos(angle))]);
    if(!j||k===0||k===segments/2)pins.add(index(j,k));
   }
  }
@@ -85,7 +88,9 @@ function loft(piece,inner=false,data){
  function project(i,p){
   const row=rows[Math.floor(i/segments)],u=p[0]-row.center[0],v=p[2]-row.center[2];
   const allowance=Math.max(0,piece.ease-2);
-  const r=Math.hypot(u/Math.max(3,row.width/2-allowance),v/Math.max(3,row.depth/2-allowance));
+  const shear=row.shear||0;
+  const a=u/Math.max(3,row.width/2-allowance),b=v/Math.max(3,row.depth/2-allowance);
+  const r=Math.hypot(a,(b-shear*a)/Math.sqrt(1-shear*shear));
   if(r>0&&r<1){p[0]=row.center[0]+u/r;p[2]=row.center[2]+v/r}
  }
  const points=fabric?settle(vertices,links,i=>pins.has(i),project,14,.045,.48):vertices;
@@ -130,6 +135,7 @@ export function construct(pieces,data){
  for(const p of pieces){
   if(p.ease>0&&['coat','cloth','lining'].includes(p.kind))meshes.push(loft(p,true));
   const m=loft(p,false,data);
+  if(p.last)m.strips=p.rings.slice(1).map(r=>r.strip);
   meshes.push(m);
   if(data&&p.name==='Jacket'){
    shapeJacket(m,data.marks);

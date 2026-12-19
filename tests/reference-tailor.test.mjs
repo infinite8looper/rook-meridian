@@ -39,8 +39,21 @@ test('marked Rook sheets produce bounded rest surfaces, guides and a shared cont
  const data=measure('docs/art-reference/hearth/rook-01');
  const {marks,pieces,views,dimensions}=data;
  assert.equal(marks.length,17);
- assert.equal(pieces.flatMap(p=>p.rings).length,139);
- assert.equal(Math.round(dimensions['Crown to sole']),1758);
+ assert.equal(pieces.flatMap(p=>p.rings).length,149);
+ assert.equal(Math.round(dimensions['Crown to sole']),1743);
+ const boots=pieces.filter(p=>p.kind==='boot');
+ assert.equal(boots.length,2);
+ assert.equal(boots[0].last.ground,boots[1].last.ground);
+ for(const {last,rings} of boots){
+  assert.ok(Math.abs(last.toe.x)>Math.abs(last.heel.x));
+  assert.ok(Math.abs(last.toe.y-last.ground)<1&&Math.abs(last.heel.y-last.ground)<1);
+  assert.ok(rings.every(r=>r.outline.length===48&&r.width>0&&r.depth>0));
+ }
+ const legs=pieces.filter(p=>p.name.endsWith(' leg'));
+ const observations=legs.flatMap(p=>p.rings.flatMap(r=>r.observations??[]));
+ assert.ok(observations.some(o=>o.view==='rear-1'));
+ assert.ok(!observations.some(o=>o.view==='rear-2'));
+ assert.ok(legs[0].rings.some((r,i)=>Math.abs(r.depth-legs[1].rings[i].depth)>5));
  assert.equal(Math.round(dimensions['Pupil spacing']),67);
  const mark=name=>marks.find(m=>m.name===name);
  assert.ok(mark('Lip centre').rms<6&&mark('Lip centre').residual['face-6']>12);
@@ -62,9 +75,15 @@ test('marked Rook sheets produce bounded rest surfaces, guides and a shared cont
  }
  assert.ok(validation['body-1'].traced>.97);
  assert.ok(validation['body-1'].overlap>.97);
- assert.ok(validation['rear-1'].overlap>.9);
+ assert.ok(validation['rear-1'].overlap>.93&&validation['rear-2'].overlap>.885);
  assert.ok(validation['face-3'].overlap>.96&&validation['face-5'].overlap>.95);
  for(const stage of [model,fitted]){
+  for(const piece of boots){
+   const boot=stage.meshes.find(m=>m.name===piece.name);
+   assert.ok(Math.abs(Math.min(...boot.vertices.map(p=>p[1]))-piece.last.ground)<.1);
+   const leg=stage.meshes.find(m=>m.kind==='cloth'&&m.name===boot.name.replace('boot','leg'));
+   checkShaft(boot,leg);
+  }
   const face=stage.meshes.find(m=>m.name==='Head');
   for(const name of ['Nose tip','Lip centre','Chin','Right pupil','Left pupil']){
    const [x,y,z]=mark(name).xyz;
@@ -73,6 +92,7 @@ test('marked Rook sheets produce bounded rest surfaces, guides and a shared cont
   const view=views['body-1'];
   const screen=p=>[...project(view,p),p[2]];
   const colors=Object.fromEntries(stage.meshes.map(m=>[m.kind,m.kind==='hardware'?'#ff0000':'#0000ff']));
+  colors.welt=colors.sole=colors.boot;
   const paint=meshes=>shadeConstruction(meshes,screen,colors,view.width,view.height,0,1);
   const pixels=paint(stage.meshes);
   const red=(x,y)=>pixels[4*(view.width*y+x)]>0;
@@ -93,6 +113,26 @@ test('marked Rook sheets produce bounded rest surfaces, guides and a shared cont
   if(/^[fl] /.test(line))assert.ok(line.split(' ').slice(1).every(i=>i>=1&&i<=n));
  }
 });
+
+// A ring can clear the cuff at its vertices and still cut through
+// between them. Sample the triangle centres as well as their corners.
+function checkShaft(boot,leg){
+ const hem=Math.max(...leg.vertices.slice(-leg.segments).map(p=>p[1]));
+ for(const angle of [0,Math.PI/2,Math.PI,3*Math.PI/2]){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  const rotate=([x,y,z])=>[x*c+z*s,y,z*c-x*s];
+  const shell={...leg,vertices:leg.vertices.map(rotate)};
+  const samples=boot.vertices.filter(p=>p[1]>hem+2);
+  for(const [i,j,k] of boot.triangles){
+   const centre=boot.vertices[i].map((x,q)=>(x+boot.vertices[j][q]+boot.vertices[k][q])/3);
+   if(centre[1]>hem+2)samples.push(centre);
+  }
+  assert.ok(samples.length>boot.segments);
+  for(const [x,y,z] of samples.map(rotate)){
+   assert.ok(frontDepth(shell,x,y)>z+1,'Boot shaft outside the trouser cuff');
+  }
+ }
+}
 
 test('depth rejects hidden hardware in either submission order',()=>{
  const tri=(kind,z)=>({kind,vertices:[[0,0,z],[4,0,z],[0,4,z]],triangles:[[0,1,2]]});

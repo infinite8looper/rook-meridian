@@ -4,8 +4,9 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {referenceSet} from './reference-set.mjs';
 import {fitCameras,referenceViews,silhouetteOverlap,solveSurface} from './solve-neutral.mjs';
-import {coarse} from './studio-volume.mjs';
+import {coarse,fine} from './studio-volume.mjs';
 import {measureProfile} from './tailor-features.mjs';
+import {fitStance} from './tailor-stance.mjs';
 import {standingRig} from './rook-facing.mjs';
 
 const range=8000;
@@ -112,6 +113,7 @@ export function fitConstruction(views,model){
  };
  const fitted={meshes:model.meshes.map(m=>({...m,vertices:m.vertices.map(m.name==='Head'?warpHead:warp)})),
   guides:model.guides.map(g=>g.map(warp))};
+ refineStance(fitted,training);
  const refined=outside(fitted);
  const validation=Object.fromEntries(Object.values(views).map(v=>[v.name,{
   sections:['body-1','body-3','body-5'].includes(v.name),
@@ -120,6 +122,31 @@ export function fitConstruction(views,model){
   overlap:silhouetteOverlap(v,refined.points,refined.index)
  }]));
  return {fitted,validation};
+}
+
+function refineStance(model,training){
+ const targets=training.filter(v=>!v.name.startsWith('face'));
+ const viewWeights={'body-1':3};
+ // Use the nearly symmetric stance to constrain the second side of the
+ // calf, with less influence than the original images. Exclude the
+ // hands, asymmetric sleeves, and entire upper body from this solve.
+ for(const v of targets.slice()){
+  if(Math.abs(v.cos)<.1||Math.abs(v.sin)<.1)continue;
+  const mask=v.mask.slice();
+  for(let row=0;row<v.height;row++)mask.subarray(v.width*row,v.width*(row+1)).reverse();
+  const name='opposite-'+v.name;
+  targets.push({...v,mask,name,sin:-v.sin,center:v.width-v.center,rollSin:-v.rollSin});
+  viewWeights[name]=.48;
+ }
+ const rows=solveSurface(outside(model),targets,{volume:fine,band:[-20,655],steps:5,viewWeights,log:()=>{}});
+ const move=fine.displacement(fine.readGrid(rows));
+ for(const m of model.meshes)for(const p of m.vertices){
+  if(p[1]>720)continue;
+  const q=[];
+  move(...p,q);
+  p[0]=q[0];p[2]=q[2];
+  p[1]+=Math.min(1,Math.max(0,p[1]/22))*(q[1]-p[1]);
+ }
 }
 
 export function section(front,side,[row,a,b,c,d]){
@@ -152,10 +179,11 @@ export function measure(folder){
   if(rings.some((r,i)=>i&&r.center[1]>=rings[i-1].center[1]))throw Error('Crossed sections '+name);
   return {name,kind,ease,rings};
  });
+ fitStance(pieces,views,project,input.footwear);
  const get=name=>marks.find(m=>m.name===name).xyz;
  const point=(a,b)=>dist(get(a),get(b));
  const dimensions={
-  'Crown to sole':pieces.find(p=>p.kind==='hair').rings[0].center[1]-pieces.find(p=>p.kind==='boot').rings.at(-1).center[1],
+  'Crown to sole':pieces.find(p=>p.kind==='hair').rings[0].center[1]-pieces.find(p=>p.kind==='boot').last.ground,
   'Pupil spacing':point('Right pupil','Left pupil'),
   'Zipper length':point('Zipper pull','Zipper foot'),
   'Pocket stud spacing':point('Right pocket stud','Left pocket stud'),
