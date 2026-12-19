@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 09 shoulder harness
+
+**Kade only, neutral model still in review.** [Front](http://127.0.0.1:9086/?view=face-1&outfit=all&skin) · [Angled face](http://127.0.0.1:9086/?view=face-6&outfit=all&skin) · [Pins](http://127.0.0.1:9086/notes) · [Fitting steps and evidence](NEUTRAL-CAST.md). Local Reviews folder `kade-neutral-09`, pin log `rook-layers-5cff28348b74c73a.jsonl`. Leave all public review folders and notes untouched. Use a new folder and 9087 for 10. No change to the live game.
+
+09 fits the harness to the coat, measures visible harness and ceramic boundaries, brings the throat forward, separates ear relief and hair and closes a real mouth gap. Front harness overlap rose from 27.98 to 79.45%. Face 2 mean neckline error fell from 12.1 to 5.2 px. Face 6 visible skin and landmarks regressed slightly. All silhouettes are below 99%. Build verification, 191 tests, Ruff, VM pin replay, HTTP check, all 14 exported projections, three mouth checks and eight dressed and unequipped coverage checks passed. Inspected portrait and standing renders. No native browser interaction test. One isolated transparent pixel at (383, 401) near the saddle in the front portrait.
+
+**Next** check review-specific feedback and read the signed landmark offsets in the 09 report. Face 6 jaw is 9.25 px left on average with both sides displaced the same way. Check framing, chin projection, cheek plane, profile and under-jaw contour against both profile paintings before narrowing anything. Preserve one symmetric 3D face and use new unseen validation angles later. Inspect the angular fringe, coarse sideburns, exposed strap thread, plate edge, low trouser seat and hands. Keep Marr and the rest queued. No animation or integration before review.
+
 ## December 19 · Kade 08 hairline and collar
 
 **Review Kade 08 first.** [Front](http://127.0.0.1:9085/?view=face-1&outfit=all&skin) · [Face 2](http://127.0.0.1:9085/?view=face-2&outfit=all&skin) · [Face 6](http://127.0.0.1:9085/?view=face-6&outfit=all&skin) · [Pins](http://127.0.0.1:9085/notes) · [Process, results and restart](NEUTRAL-CAST.md). Review folder `kade-neutral-08` under the local Reviews directory, log `rook-layers-00f488e896667e40.jsonl`. Keep all earlier review pages and pin records separate. Use 9086 and a fresh path for the next revision. Kade is still the only active character. No animation or gameplay replacement before review.

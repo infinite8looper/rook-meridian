@@ -32,16 +32,7 @@ export function skinFit(name,meshes,ids,depth,width,height){
  if(!poly)return;
  if(width!==512||height!==512)throw Error('Expected an original portrait crop');
  const paper=new Uint8Array(width*height),skin=new Uint8Array(width*height);
- for(let y=0;y<height;y++){
-  const cuts=[];
-  for(let i=0;i<poly.length;i++){
-   const [u,v]=poly[i],[a,b]=poly[(i+1)%poly.length];
-   if((v>y+.5)!==(b>y+.5))cuts.push(u+(a-u)*(y+.5-v)/(b-v));
-  }
-  cuts.sort((a,b)=>a-b);
-  for(let i=0;i<cuts.length;i+=2)
-   paper.fill(1,y*width+Math.ceil(cuts[i]-.5),y*width+Math.ceil(cuts[i+1]-.5));
- }
+ fillPolygon(paper,width,height,poly,1);
  let missed=0,extra=0,shared=0;
  const bounds=meshes.map(m=>m.kind==='body'||m.kind==='eye');
  for(let i=0;i<skin.length;i++){
@@ -71,4 +62,102 @@ export function skinFit(name,meshes,ids,depth,width,height){
   'face-1':[[188,356],[207,327]],'face-2':[[221,371],[207,321]],'face-6':[[158,314],[219,327]]
  }[name];
  return {shared,missed,extra,iou:shared/(shared+missed+extra),hairline:band(brow,true),neckline:band(throat,false)};
+}
+
+function fillPolygon(paper,width,height,poly,id){
+ for(let y=0;y<height;y++){
+  const cuts=[];
+  for(let i=0;i<poly.length;i++){
+   const [u,v]=poly[i],[a,b]=poly[(i+1)%poly.length];
+   if((v>y+.5)!==(b>y+.5))cuts.push(u+(a-u)*(y+.5-v)/(b-v));
+  }
+  cuts.sort((a,b)=>a-b);
+  for(let i=0;i<cuts.length;i+=2)
+   paper.fill(id,y*width+Math.ceil(cuts[i]-.5),y*width+Math.ceil(cuts[i+1]-.5));
+ }
+}
+
+// Painted edges of the straps, buckles, rear bridge and ceramic caps.
+// Trace the source sheets once. Sample all visible pixels of each part,
+// including fasteners and any extra pixels protruding beyond the outline.
+const shoulders={
+ 'face-1':[
+  [[109,411],[145,397],[165,440],[177,491],[177,512],[130,512],[125,477],[116,433]],
+  [[390,397],[429,410],[419,459],[413,512],[368,512],[373,459]],
+  [[0,471],[21,440],[48,418],[73,408],[95,407],[106,421],[122,466],[124,475],[99,491],[80,512],[0,512]],
+  [[512,448],[496,431],[470,414],[445,408],[435,415],[425,451],[423,482],[463,502],[474,512],[512,512]]],
+ 'face-2':[
+  [[108,409],[148,394],[174,416],[210,463],[230,496],[225,512],[179,512],[164,475],[141,436]],
+  [[401,420],[416,427],[436,512],[393,512],[387,465],[377,444]],
+  [[0,512],[17,469],[43,438],[76,417],[105,411],[121,421],[146,444],[164,481],[124,512]],
+  [[412,423],[445,432],[476,454],[499,486],[512,510],[512,512],[452,512],[432,490]]],
+ 'face-4':[
+  [[119,410],[157,395],[183,438],[194,451],[351,451],[366,433],[379,396],[415,410],[393,469],[396,489],[407,512],[357,512],[352,491],[195,491],[189,512],[137,512],[152,484],[147,446]],
+  [[10,512],[21,480],[43,446],[70,423],[102,410],[114,413],[138,454],[110,472],[79,512]],
+  [[512,512],[502,485],[486,454],[461,429],[426,413],[415,436],[408,461],[438,479],[466,512]]],
+ 'face-6':[
+  [[121,427],[143,416],[151,429],[158,448],[140,512],[100,512],[114,455]],
+  [[290,512],[303,475],[343,423],[378,397],[423,417],[389,443],[353,485],[337,512]],
+  [[38,512],[49,480],[71,453],[101,431],[122,425],[113,466],[107,487],[90,491],[78,512]],
+  [[512,512],[512,486],[492,456],[456,426],[429,417],[408,422],[372,453],[355,491],[391,512]]]
+};
+
+export function shoulderClass(m){
+ if(m.layer!=='band')return 0;
+ if(/pauldron|plate |shell join|unit |washer/.test(m.name))return 2;
+ if(/web|saddle|chest |back |bridge|tab |box tab|cross stitch/.test(m.name))return 1;
+ return 0;
+}
+
+export function shoulderMask(name,width,height){
+ const shapes=shoulders[name];
+ if(!shapes)return;
+ if(width!==512||height!==512)throw Error('Expected an original portrait crop');
+ const reference=new Uint8Array(width*height);
+ shapes.forEach((poly,j)=>fillPolygon(reference,width,height,poly,j<shapes.length-2?1:2));
+ return reference;
+}
+
+export function fittingMask(name,width,height){
+ const mask=shoulderMask(name,width,height);
+ if(!mask)return;
+ if(exposedSkin[name])fillPolygon(mask,width,height,exposedSkin[name],3);
+ return mask;
+}
+
+export function shoulderFit(name,meshes,ids,depth,width,height){
+ const reference=shoulderMask(name,width,height);
+ if(!reference)return;
+ const visible=meshes.map(shoulderClass);
+ const stats={};
+ for(const [part,k] of [['harness',1],['plate',2]]){
+  let shared=0,missed=0,extra=0;
+  for(let i=0;i<depth.length;i++){
+   const actual=depth[i]&&visible[ids[i]]===k;
+   if(reference[i]===k){if(actual)shared++;else missed++}
+   else if(actual)extra++;
+  }
+  stats[part]={shared,missed,extra,iou:shared/(shared+missed+extra)};
+ }
+ return stats;
+}
+
+// A visible gap can still have an opaque pixel when it looks through
+// both lips onto another part of the head. Inspect actual rest-space
+// depth under the observed lip polygon as well as the surface identity.
+export function mouthFit(landmarks,meshes,ids,depth,xyz,width,height){
+ const lip=[61,37,0,267,291,17].map(i=>landmarks[i]);
+ const region=new Uint8Array(width*height);
+ fillPolygon(region,width,height,lip,1);
+ let open=0,inside=0,checked=0,nearestBack=Infinity;
+ for(let i=0;i<region.length;i++){
+  if(!region[i])continue;
+  checked++;
+  const z=xyz[i*3+2],m=meshes[ids[i]];
+  if(!depth[i]||m.kind!=='body'||z<78)open++;
+  if(depth[i]&&m.finish==='oral')inside++;
+  nearestBack=Math.min(nearestBack,z);
+ }
+ if(!checked)throw Error('Empty reference lip region');
+ return {checked,open,inside,minDepth:+nearestBack.toFixed(2)};
 }

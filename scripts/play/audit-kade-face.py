@@ -59,6 +59,12 @@ with vision.FaceLandmarker.create_from_options(options) as detector:
             "byRegion": {
                 name: round(float(error[ids].mean()), 3) for name, ids in groups.items()
             },
+            # Use signed offsets to distinguish a framing error from
+            # cheeks that are too wide or a chin that projects too far.
+            # Pairs are in landmark order, positive right and down.
+            "renderMinusSourceXY": {
+                name: np.round(delta[ids], 2).tolist() for name, ids in groups.items()
+            },
             "maxPixels": round(float(error[selected].max()), 3),
             "interocularPixels": [
                 round(float(np.linalg.norm(pts[468] - pts[473])), 3)

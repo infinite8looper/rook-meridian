@@ -46,6 +46,13 @@ export function portrait({body}){
  const {sin,cos,PI,abs}=Math,T=2*PI;
  const bell=t=>Math.exp(-t*t),clamp=t=>Math.max(0,Math.min(1,t));
  const parts=[];
+ // A shallow oral vestibule sits behind the vermilion border. Without
+ // this surface the very small gap between the closed lips exposes
+ // the distant back wall of the head in front and oblique views.
+ parts.push({...grid('Oral vestibule','body','base',42,22,(u,v)=>{
+  const a=T*u,b=PI*v;
+  return kadeLandmarks([1.687+27*cos(a)*sin(b),1545+10*cos(b),95+12*sin(a)*sin(b)]);
+ }),finish:'oral'});
  for(const [x,y,z] of body.eyes){
   const side=x>0?'Right':'Left';
   parts.push(grid(side+' globe','eye','base',36,26,(u,v)=>{
@@ -57,20 +64,20 @@ export function portrait({body}){
   // radial distance and angle. The last ring returns into the scalp.
   const shell=(u,v)=>{
    const t=T*u,c=cos(t),h=sin(t);
-   const outer=clamp((v-.72)/.28),r=sin(v*PI*.65)*(1-.6*outer**2);
+   const outer=clamp((v-.72)/.28),r=sin(v*PI*.65)*(1-.37*outer**2);
    const back=clamp(-c),upper=clamp(h);
-   const height=1588+26*r*h+3*outer;
-   const depth=1+5*outer+r*(c*(15+2*h)-7*h);
-   const hollow=bell((depth-3)/5.8)*bell((height-1586)/8);
-   const rim=bell((v-.68)/.123)*(3.9+1.2*upper);
+   const height=1591+27*r*h+3*outer;
+   const depth=-2+6*outer+r*(c*(15.5+2.5*h)-1.2*h);
+   const hollow=bell((depth-3)/5.2)*bell((height-1586)/8);
+   const rim=bell((v-.68)/.127)*(3+1.5*upper);
    const inner=bell((v-.36-.071*sin(3*t))/.10)*(3.2+upper);
    const tragus=bell((depth-9)/4)*bell((height-1583)/6);
-   const radius=66.8+4*h*r+3*back*r-.30*depth+rim+inner+tragus*4-3.5*hollow
-    -1.3*clamp(c)*r-17*outer**2;
+   const radius=66.1+3*h*r+2.8*back*r-.22*depth+rim+inner+tragus*4-3.5*hollow
+    -1.3*clamp(c)*r-26*outer**2;
    return [1.687+s*radius,height,depth];
   };
   parts.push({...grid(side+' auricle','body','base',64,35,shell,s<0),finish:'ear'});
-  const lobe=shell(.811,.585);
+  const lobe=shell(.806,.575);
   parts.push({...grid(side+' silver stud','hardware','band',16,12,(u,v)=>{
    const a=T*u,b=PI*v;
    return [lobe[0]+s*(1.52+2.12*cos(a)*sin(b)),lobe[1]+2.12*cos(b),lobe[2]+2.24*sin(a)*sin(b)];
@@ -98,7 +105,8 @@ export function portrait({body}){
   // Recess the old donor relief under the measured ear and blend
   // its attachment into the temple and the underside of the jaw.
   const recess=clamp((a-53)/17)*clamp((57-z)/28)*bell((y-1586)/39);
-  return kadeLandmarks([1.687+width-Math.sign(u)*recess*9.2,y+1.5*hinge+ear+4*lobe-1.15*chin,
+  const concha=clamp((a-51)/14)*bell((z-9)/14)*bell((y-1586)/22);
+  return kadeLandmarks([1.687+width-Math.sign(u)*(recess*9.2+concha*10.7),y+1.5*hinge+ear+4*lobe-1.15*chin,
    z+3.1*chin+1.9*lip-4.7*nose-9*ear+7*neck-skull*(8+z*.062)]);
  });
  function crown(a,t,lift=0){
@@ -175,10 +183,10 @@ export function portrait({body}){
  for(const s of [1,-1])for(let j=0;j<19;j++){
   const u=j/18,f=Math.sin(2.4*j);
   const strand=t=>{
-   const spread=(u-.5)*(1-t);
+   const spread=(u-.5)*(1-.45*t);
    const arc=3.6*sin(t*PI+2*u);
-   return [1.7+s*(77-16*t+arc+spread*4+f*4.2),
-    1635+u*7-t*(49+7*f+9*u),32+spread*17+17*(1-t)+arc+4*f-10*sin(t*PI)];
+   return [1.7+s*(77-19*t+arc+spread*4+f*5.8),
+    1635+u*7-t*(51+10*f+9*u),32+spread*17+17*(1-t)+arc+4*f-10*sin(t*PI)];
   };
   parts.push({...cord('Temple strand '+s+' '+j,'hair','hair',Array.from({length:14},(_,i)=>strand(i/13)),.34+.23*(1-u)),finish:'wisp'});
  }
@@ -232,6 +240,11 @@ export function portrait({body}){
   // Corrections measured on the internal hairline. The painted
   // part is higher to her left and the front fringe dips on the
   // other side. Restrict this to the lower edge of the front locks.
+  // A short tuck around the pinna leaves the upper rim visible.
+  // Retain the far ends of the wisps across the other temple.
+  const tuck=bell((y-1600)/30)*bell((z+4)/21)*clamp((abs(x)-52)/18);
+  p[0]-=Math.sign(x)*tuck*(x<0?16:10);
+  p[1]+=tuck*(x<0?10:6);
   const roots=clamp((z-61)/32)*clamp((1712-y)/36)*clamp((y-1578)/28);
   const change=16.9*bell((x+31)/31)-13.3*bell((x-18)/22)-2.35*bell((x-34)/11)+12.8*bell((x-68)/15)+3.2*bell((x+47)/12)-3.4*bell((x+63)/8);
   p[1]+=roots*change;

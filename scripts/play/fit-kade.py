@@ -7,6 +7,7 @@ JS renderer, not the solver rasterizer, is authoritative for review scores.
 """
 
 import concurrent.futures as cf
+from pathlib import Path
 import time
 import math
 import numpy as np
@@ -83,11 +84,26 @@ def field(a):
 fields = {k: field(a) for k, a in targets.items()}
 
 
+# Use the visible triangles from the same depth pass to locate internal
+# edges. Labels are disjoint even where the strap passes under a plate.
+surface = np.fromfile("surface.bin", np.uint8)
+parts = {}
+for name, target in targets.items():
+    path = Path(name + ".regions")
+    if path.exists():
+        labels = np.fromfile(path, np.uint8).reshape(target.shape)
+        parts[name] = {
+            i: field(np.uint8(labels == i)) for i in (1, 2, 3) if np.any(labels == i)
+        }
+
+
 def sample(k, p, t, cam):
-    v = vs[k]
-    a = targets[k]
-    d, ids = frame(v, cam, p, t)
+    d, ids = frame(vs[k], cam, p, t)
     m = np.uint8(d > 0)
+    return score(m, targets[k]), *boundary(m, d, ids, t, cam, fields[k])
+
+
+def boundary(m, d, ids, t, cam, target_field):
     m2 = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
     # Subpixel boundaries recovered at transitions between pixel centres
     y, x = np.where(m[:, :-1] != m[:, 1:])
@@ -108,7 +124,7 @@ def sample(k, p, t, cam):
     r, c = row[good], col[good]
     gx = np.r_[x + 1 - b, xx][good]
     gy = np.r_[y, yy + 1 - bb][good]
-    fv = 0.5 * (fields[k][r, c] + fields[k][gy, gx])
+    fv = 0.5 * (target_field[r, c] + target_field[gy, gx])
     ds, nx, ny = fv.T
     yaw, cx, cy, s, roll = cam
     qx = u[good] - m.shape[1] * 0.5
@@ -137,7 +153,7 @@ def sample(k, p, t, cam):
             -nx * qy + ny * qx,
         )
     )
-    return score(m, a), ds, J, pos, normal, t[ids[r, c], 0]
+    return ds, J, pos, normal, t[ids[r, c], 0]
 
 
 detect = data["detections"]
@@ -270,6 +286,20 @@ for y in (1576, 1632, 1680, 1722):
     for x, z in [(65, -46), (88, 4), (82, 75), (28, 105), (32, -69)]:
         for s in [-1, 1]:
             pin(s * x, y, z, -28, 24, 29, 6)
+# Local support under the bridge and on the rolled edges of each cap.
+for h in (1380, 1428, 1468):
+    for x, z in [(86, 55), (87, -84), (131, 40), (131, -94), (174, -59), (178, 12)]:
+        pin(x, h, z, 31, 27, 31, 8)
+for x, z in [
+    (115, -19),
+    (144, -18),
+    (187, -15),
+    (159, -68),
+    (184, -63),
+    (171, 34),
+    (192, 38),
+]:
+    pin(x, 1456, z, 29, 25, 34, 10)
 centres = np.array(anchors, dtype=float)
 grid = centres[:, :3]
 sigma = centres[:, 3:6]
@@ -314,15 +344,35 @@ def forward(W):
 
 
 def transform(k, p, cam, step):
-    iou, d, J, pos, normal, ix = sample(k, p, faces, cam)
-    B, e = basis(pos, hair[ix])
-    # The signed normal constrains only the visible outline.
-    A = np.column_stack([B * (normal * e)[:, j : j + 1] for j in range(3)])
-    # Hold all additional angles out of geometry.
     if k in ["rear-1", "rear-2", "face-6"]:
         return None
-    weights = 1 / np.sqrt(1 + (d / max(2.5, 10 - step)) ** 2)
+    depth, ids = frame(vs[k], cam, p, faces)
+    m = np.uint8(depth > 0)
+    samples = [(1.0, boundary(m, depth, ids, faces, cam, fields[k]))]
+    if k in parts:
+        visible = np.where(m, surface[ids], 0)
+        for label, target_field in parts[k].items():
+            region = np.uint8(visible == label)
+            trust = {1: 1.4, 2: 1.15, 3: 0.51}[label]
+            samples.append(
+                (trust, boundary(region, depth, ids, faces, cam, target_field))
+            )
+    d, _, pos, normal, ix = [
+        np.concatenate(rows) for rows in zip(*(row for _, row in samples))
+    ]
+    weights = np.concatenate([np.full(len(row[0]), gain) for gain, row in samples])
+    weights /= np.sqrt(1 + (d / max(2.5, 10 - step)) ** 2)
+    # Evaluate control support on the original triangle, even after a
+    # shoulder fitting has moved its silhouette several millimetres.
+    B, e = basis(pos - 0.55 * (p[ix] - points[ix]), hair[ix])
+    A = np.column_stack([B * (normal * e)[:, j : j + 1] for j in range(3)])
     size = cam[3]
+    # Portraits give a denser shoulder contour than the standing
+    # captures. Let those pixels constrain the upper profile while the
+    # lower sleeves remain anchored by their full-length views.
+    if k.startswith("face-"):
+        outer = len(samples[0][1][0])
+        weights[:outer] *= 1 + 3.8 * np.clip((1510 - pos[:outer, 1]) / 55, 0, 1)
     weights /= size**2
     H = A.T * weights
     return H @ A, -H @ d

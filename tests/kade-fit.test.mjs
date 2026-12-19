@@ -1,4 +1,4 @@
-import {skinFit} from '../scripts/play/kade-edges.mjs';
+import {skinFit,shoulderFit,shoulderMask,fittingMask,mouthFit} from '../scripts/play/kade-edges.mjs';
 import {kadeLandmarks} from '../scripts/play/kade-portrait.mjs';
 import {kadeAtlas} from '../scripts/play/kade-atlas.mjs';
 import {fittedPoint} from '../scripts/play/kade-registration.mjs';
@@ -18,6 +18,16 @@ test('Kade keeps clothing, equipment, hair and anatomy independently removable',
  // Empty fitting form isolates the sewing pattern from the external body donor.
  const parts=buildKade({role:'kade',views:{'body-1':{camera:[]}},joints:{},
   body:{kind:'body',vertices:[],triangles:[],areas:[],digits:{},eyes:[[31,1607,94],[-28,1607,94]]}});
+ // Every vertex along the shoulder seam has a coincident mate.
+ // A reversed row would attach the outer binding to the collar.
+ for(const side of ['Right','Left']){
+  const get=name=>parts.find(p=>p.name===side+' '+name).vertices;
+  const shoulder=get('over shoulder webbing');
+  assert.deepEqual(shoulder.slice(0,13),get('chest webbing').slice(0,13));
+  assert.deepEqual(shoulder.slice(-13),get('back webbing').slice(0,13));
+  for(let i=0;i<shoulder.length;i+=13)
+   assert.ok(Math.abs(shoulder[i][0])>Math.abs(shoulder[i+12][0]));
+ }
  const layer=(key,matcher)=>parts.filter(m=>m.layer===key&&matcher.test(m.name));
  assert.equal(layer('band',/ceramic pauldron/).length,2);
  assert.equal(layer('band',/bridge$/).length,2);
@@ -144,4 +154,44 @@ test('Kade checks visible anatomy against fixed reference marks through the hair
  assert.throws(()=>skinFit('face-1',meshes,ids,depth,w/2,h),/original portrait/);
  depth.fill(0);
  assert.throws(()=>skinFit('face-1',meshes,ids,depth,w,h),/Missing skin/);
+});
+
+test('Kade shoulder score measures only the visible surface of the assembled harness',()=>{
+ const w=512,h=512,n=w*h;
+ const meshes=[{name:'Outer jacket',layer:'jacket'},{name:'Right chest webbing',layer:'band'},
+  {name:'Left ceramic pauldron',layer:'band'},{name:'Left belt clasp',layer:'band'}];
+ const ids=shoulderMask('face-1',w,h),depth=new Float32Array(n).fill(1);
+ const report=()=>shoulderFit('face-1',meshes,ids,depth,w,h);
+ assert.equal(report().harness.iou,1);
+ assert.equal(report().plate.iou,1);
+ const buckle=ids.indexOf(1),cap=ids.indexOf(2);
+ ids[buckle]=2;
+ ids[cap]=3;
+ depth[ids.indexOf(1)]=0;
+ const f=report();
+ assert.equal(f.harness.missed,2);
+ assert.equal(f.plate.extra,1);
+ assert.equal(f.plate.missed,1);
+ assert.equal(shoulderFit('body-1',meshes,ids,depth,w,h),undefined);
+ assert.equal(shoulderMask('face-1',w,h)[buckle],1);
+ for(const view of ['face-1','face-2','face-4','face-6']){
+  const marks=fittingMask(view,w,h);
+  assert.ok(marks.includes(1)&&marks.includes(2));
+  assert.equal(marks.includes(3),view!=='face-4');
+ }
+});
+
+test('the lip check catches an opaque but distant surface through a gap',()=>{
+ const marks=[];
+ for(const [i,x,y] of [[61,2,5],[37,3,3],[0,5,2],[267,7,3],[291,8,5],[17,5,8]])marks[i]=[x,y];
+ const pixels=100,ids=new Uint8Array(pixels),depth=new Float32Array(pixels).fill(1);
+ const xyz=new Float32Array(3*pixels).fill(111);
+ const measure=()=>mouthFit(marks,[{kind:'body'},{kind:'body',finish:'oral'}],ids,depth,xyz,10,10);
+ assert.equal(measure().open,0);
+ xyz[3*55+2]=31;
+ assert.equal(measure().open,1);
+ xyz[3*55+2]=97;
+ ids[55]=1;
+ assert.equal(measure().open,0);
+ assert.equal(measure().inside,1);
 });

@@ -9,6 +9,7 @@ import {prepareCast} from './cast-measure.mjs';
 import {intervals} from './cast-wardrobe.mjs';
 import {kadeContours} from './kade-contours.mjs';
 import {kadeLandmarks} from './kade-portrait.mjs';
+import {fittingMask,shoulderClass} from './kade-edges.mjs';
 import {buildKade} from './kade-pattern.mjs';
 
 const [donor,path]=process.argv.slice(2);
@@ -18,14 +19,17 @@ const data=prepareCast(source('../../docs/art-reference/hearth/kade-01/'),donor)
 const model=buildKade(data);
 const cwd=mkdtempSync(join(tmpdir(),'rook-kade-fit-'));
 try{
- const vertices=[],triangles=[],groups=[];
+ const vertices=[],triangles=[],groups=[],surface=[];
  for(const m of model){
   const off=vertices.length/3;
   for(const p of m.vertices)vertices.push(...p);
   for(const t of m.triangles)triangles.push(t[0]+off,t[1]+off,t[2]+off);
+  const material=m.kind==='body'||m.kind==='eye'?3:shoulderClass(m);
+  for(const t of m.triangles)surface.push(material);
   groups.push([m.name,m.layer,off,vertices.length/3]);
  }
  const save=(name,arr)=>writeFileSync(join(cwd,name),Buffer.from(arr.buffer));
+ save('surface.bin',new Uint8Array(surface));
  save('v.bin',new Float32Array(vertices));
  save('f.bin',new Int32Array(triangles));
  for(const [key,v] of Object.entries(data.views)){
@@ -34,6 +38,11 @@ try{
   for(let y=0;y<v.height;y++)for(const [l,r] of intervals(outline,y+.5))
    mask.fill(1,y*v.width+Math.ceil(l-.5),y*v.width+Math.ceil(r-.5));
   save(key+'.bin',mask);
+  // These labelled masks are only for the first five fitted portraits.
+  if(key!=='face-6'){
+   const regions=fittingMask(key,v.width,v.height);
+   if(regions)save(key+'.regions',regions);
+  }
  }
  // Camera constraints follow the sculpt. Use only central landmarks
  // when the opposite eye is occluded in a profile.

@@ -4,6 +4,29 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
+## Nami Kade 09 · harness, neckline and ear
+
+[Front](http://127.0.0.1:9086/?view=face-1&outfit=all&skin) · [Face 2](http://127.0.0.1:9086/?view=face-2&outfit=all&skin) · [Back of collar](http://127.0.0.1:9086/?view=face-4&outfit=all&skin) · [Face 6](http://127.0.0.1:9086/?view=face-6&outfit=all&skin) · [Standing](http://127.0.0.1:9086/?view=body-1&outfit=all&skin) · [Pins](http://127.0.0.1:9086/notes) · [09 audit](art-reference/hearth/kade-09-audit.json)
+
+Check the fit of the straps against the collar and shoulder plates. Turn off Equipment to inspect the jacket underneath. In Face 2 follow the far edge of the exposed throat down to the inner collar. In Face 6 inspect the cheek, chin, ear and sideburn. Pins apply only to this export.
+
+**Measuring gear separately.** Trace the harness and ceramic plates by hand on four 512 px portraits. Classify the nearest visible triangle at each pixel, including buckles, the rear bridge and plate markings. Divide shared pixels by the union of rendered and traced pixels for each material group. Shadows and the indistinct edges of dark straps introduce some tracing uncertainty. Compare both frozen meshes against the same traces. Front, Face 2 and Face 4 contribute gear constraints to the shared 3D fit. Face 6 has informed manual inspection but contributes no automatic geometry corrections.
+
+| View | Harness overlap 08 → 09 | Shoulder plate overlap 08 → 09 |
+| --- | ---: | ---: |
+| Front | 27.98 → 79.45% | 76.40 → 86.02% |
+| Face 2 | 44.09 → 65.79% | 79.37 → 82.29% |
+| Face 4 | 44.87 → 82.37% | 62.94 → 69.63% |
+| Face 6 | 28.14 → 64.52% | 61.65 → 64.52% |
+
+The straps follow the jacket at each height. All thirteen points on each end of each shoulder strap meet its chest and back sections. The folds, rollers, rear strap, stitching and plate returns have their own geometry. Check both sides while turning, since the direction of a seam is hard to see from straight ahead.
+
+The throat now curves forward under the collar. The ear sits under the swept hair with the donor ear recessed. The mouth has an inner surface. The mouth test detects an opening even if a more distant opaque triangle is visible through the lips. The facial report includes signed landmark offsets in native pixels, positive right and down.
+
+The Face 2 neckline error fell from 12.1 to 5.2 px. At column 321 the trace ends on row 434 and the render ends on 435. Visible face and throat overlap changed from 93.29 to 93.71% in front, 87.21 to 89.09% in Face 2 and 88.67 to 87.75% in Face 6. Average facial landmark errors are now 1.83, 2.26 and 5.97 px. Face 6 regressed. Both sides of the jaw are displaced left, so check framing before changing width. A one-pixel opening remains by the front saddle at (383, 401).
+
+**All 14 silhouettes fall short of 99%.** Portrait overlap is 93.18–96.33%, standing 92.37–94.93% and the additional rear views 85.11–86.88%. These results measure the outline only. They do not assess likeness, fabric quality or lighting. The 09 study ID starts with `5cff28348b74c73a`. Leave this export intact for feedback.
+
 ## Nami Kade 08 · hairline, throat and shoulders
 
 [Front](http://127.0.0.1:9085/?view=face-1&outfit=all&skin) · [Face 2](http://127.0.0.1:9085/?view=face-2&outfit=all&skin) · [Face 6](http://127.0.0.1:9085/?view=face-6&outfit=all&skin) · [Standing](http://127.0.0.1:9085/?view=body-1&outfit=all&skin) · [Rear](http://127.0.0.1:9085/?view=rear-2&outfit=all&skin) · [Pins](http://127.0.0.1:9085/notes) · [08 audit](art-reference/hearth/kade-08-audit.json)
@@ -65,14 +88,14 @@ The current aim is about **99% silhouette overlap per view**, plus close visual 
 # Optional. The reviewed fit already ships as a small JSON file.
 node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-recalculated.json
 # For a new export choose unused directory and report paths.
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-08"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-09"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
 # For the facial audit ROOK_PYTHON needs MediaPipe and NumPy.
 # Use the same pinned task as scripts/segment-rook.py.
 # Omit the last argument for the silhouette, colour and coverage checks alone.
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json" /path/to/face_landmarker.task
 # Restart an existing review with only this line.
-node scripts/play/serve-layers.mjs "$site" 9085
+node scripts/play/serve-layers.mjs "$site" 9086
 ```
 
 The 06 study ID starts with `ce743bc5763b4af6`. Keep this site and older exports unchanged. Different geometry or materials require a new site.

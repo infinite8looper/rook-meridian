@@ -56,7 +56,12 @@ function fit([x,y,z],area){
  const f=clamp((1535-y)/110),g=clamp((y-850)/100);
  const dy=clamp((a-48)/68)*exp((y-1481)/113)*35;
  const legWeight=area.endsWith('leg')?clamp((910-y)/160):0;
- const trunk=[x*(1-.093*f*g),y-dy,z*(1-.12*f*g)-f*(13+18*exp((y-1130)/150))*g];
+ // Carry the anterior neck forward to the clavicle. The donor
+ // tapers away too early and the collar hides it in three-quarter
+ // views. Keep this on the body before fitting the tunic over it.
+ const throat=exp((y-1466)/34)*clamp((64-a)/17)*clamp((z+21)/54);
+ const tendon=exp((a-24-(y-1464)*.39)/10);
+ const trunk=[x*(1-.093*f*g)+1.4*s*throat*clamp(a/18),y-dy,throat*(11.2+2.4*tendon)+z*(1-.12*f*g)-f*(13+18*exp((y-1130)/150))*g];
  if(armWeight){
   const [,,,,centre]=section(arm,y-dy);
   const shift=section([[1490,5],[1400,12],[1250,15],[1080,18],[880,13],[756,10]],y)[1];

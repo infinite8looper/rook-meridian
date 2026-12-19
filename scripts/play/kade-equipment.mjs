@@ -108,64 +108,40 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  patch('shoulder yoke','jacket','twill',(u,v)=>{
   const a=T*u,b=PI*v;
   const x=cos(a)*sin(b);
-  return [s*(111+57*x),1437+45*cos(b)-13*x,-19+58*sin(a)*sin(b)];
+  return [s*(111+57*x),1438+45*cos(b)-14*x,-19+58*sin(a)*sin(b)];
  },44,24);
- // Straps return below the arm to a short, horizontal back bridge.
- for(const front of [true,false]){
-  const key=front?'chest':'back',dir=front?1:-1;
-  const route=front?[[1457,.79],[1400,.97],[1330,.87],[1250,.64],[1204,.37],[1162,-.04]]:
-   [[1457,.79],[1400,1.01],[1352,1.14],[1290,1.06],[1210,.74],[1162,0]];
-  const web=(u,v,d=8)=>{
-   const y=1457-295*v,a=dir*section(route,y)[1]+(u-.5)*.288;
-   return coat(angle(a),y,(d+2*sin(u*PI))*(1-.96*clamp((v-.75)*4)));
-  };
-  patch(key+' webbing','band','leather',web,10,64);
-  for(const u of [0,1]){
-   edge(key+' binding','band','piping',v=>web(u,v,8.5),1.8,72);
-   patch(key+' web edge '+u,'band','leather',(t,v)=>web(u,v,8.5*t-.5),3,64,u===1);
-  }
-  for(const y of front?[1453,1420,1388,1319,1286]:[1451,1423,1367,1335,1241]){
-   const t=(1457-y)/295;
-   edge(key+' brass adjuster','band','brass',u=>web(-.07+u*1.14,t,13),2.4,14);
-   if([1453,1420,1451,1319,1367].includes(y))for(const u of [-.065,1.065]){
-    edge(key+' adjuster return','band','brass',v=>web(u,t+.11*v,13),2.3,10);
-   }
-  }
- }
- const saddle=(u,v)=>{
-  const a=.79+.288*(u-.5);
-  const p=mix(coat(angle(a),1457,8),coat(angle(-a),1457,8),v);
-  p[1]+=sin(v*PI)*23+(u-.5)*5*sin(PI*v);
-  p[0]+=s*sin(v*PI)*(5+2*(1-u));
-  return p;
- };
- for(const u of [0,1])patch('saddle return','band','leather',(a,t)=>{
-  const top=saddle(u,t);
-  return [top[0]-s*4*a,top[1]-a*(26*sin(PI*t)+3),top[2]];
- },4,24,u===0);
- patch('over shoulder webbing','band','leather',saddle,9,24,true);
- for(const u of [0,1])edge('saddle binding','band','piping',v=>saddle(u,v),1.92);
- for(const v of [.21,.79])edge('saddle loop','band','brass',u=>saddle(u,v),2.8);
- patch('bridge','band','leather',(u,v)=>coat(angle(-F+.49*u),1443-v*30,11),24,10);
- for(const j of [0,1])edge('bridge topstitch','band','piping',u=>coat(angle(-F+.49*u),1443-30*j,12),1.2);
- for(const j of [-1,1])edge('cross stitch','band','piping',u=>coat(angle(-1.13+.135*j*(2*u-1)),1441-26*u,16),1);
- // Overlapping shoulder armour, turned under at the leading edge.
+ harness({s,coat,patch,edge,angle,mix,clamp,section});
+ // The leading edge cuts back across the biceps while the outside
+ // drops near the sleeve. Preserve the clearance of the lining at the turn.
  const plate=(u,v,d=0)=>{
-  const a=(u-.5)*3.43,b=.012+v*1.58;
-  const end=clamp((abs(a)-.68)/1.3);
-  return [s*(128+(95+d)*sin(b)*cos(a)+6*v),1335+(139+d)*cos(b)+50*end*v,
-   -30+(91+d)*sin(b)*sin(a)];
+  const a=(u-.5)*3.81;
+  const end=clamp((abs(a)-.51)/1.39)**1.1;
+  const b=.025+v*(1.54-.74*end);
+  return [s*(125+10*v+(97+d)*sin(b)*cos(a)),
+   1335+(147+d)*cos(b)-6*end*v,
+   -25+(112+d)*sin(b)*sin(a)];
  };
- patch('pauldron crown','band','ceramic',(u,v)=>mix(plate(u,0),[s*128,1473,-30],1-v),20,3);
- patch('ceramic pauldron','band','ceramic',plate,55,28);
- patch('pauldron lining','band','lining',(u,v)=>plate(u,v,-5),40,22,true);
- patch('turned pauldron hem','band','leather',(u,v)=>plate(u,1,-v*5),54,3);
- for(const u of [0,1])edge('rolled plate return','band','brass',t=>plate(u,t),2);
- for(const t of [.12,.24,.77,.98])edge('plate engraving','band','scored',u=>plate(u,t,.4),1,54);
- patch('unit stripe','band','ink',(u,v)=>plate(.362+.276*u,.718+.084*v,1),20,4);
- patch('unit bar','band','ink',(u,v)=>plate(.444+.112*u,.82+.045*v,1),12,3);
- for(const u of [.043,.19,.81,.957])for(const v of [.54,.9])stud('plate bolt',plate(u,v,1),3.7,(u-.5)*3.43);
-
+ patch('pauldron crown','band','ceramic',(u,v)=>mix(plate(u,0),[s*125,1482,-25],1-v),32,3);
+ patch('ceramic pauldron','band','ceramic',plate,68,36);
+ patch('pauldron lining','band','lining',(u,v)=>plate(u,v,-5),64,36,true);
+ patch('turned pauldron hem','band','leather',(u,v)=>plate(u,1,-v*5),68,3);
+ for(const u of [0,1]){
+  edge('rolled plate return','band','scored',t=>plate(u,t),1.54,38);
+  patch('plate facing','band','leather',(d,t)=>plate(u,t,-d*5),3,34,u===0);
+ }
+ for(const t of [.963,.994])edge('plate engraving','band','scored',u=>plate(u,t,.4),.87,68);
+ for(const u of [.18,.47,.83])edge('shell join','band','scored',v=>plate(u,.19+v*.77,.38),.54,44);
+ patch('unit stripe','band','ink',(u,v)=>plate(.382+.236*u,.589+.060*v,1),26,5);
+ patch('unit bar','band','ink',(u,v)=>plate(.441+.106*u,.704+.051*v,1),14,4);
+ patch('unit crown','band','ink',(u,v)=>plate(.07+.86*u,.296+.028*v,.8),48,3);
+ for(const u of [.027,.13,.87,.973]){
+  const v=.902;
+  patch('retaining washer','band','scored',(j,r)=>{
+   const a=T*j;
+   return plate(u+(.009+.013*r)*cos(a),v+(.018+.029*r)*sin(a),1+.66*r);
+  },24,3,true);
+  stud('plate bolt',plate(u,v,2.4),3.9,(u-.5)*3.81);
+ }
  function pocket(name,layer,surface,high,low,start,width){
   const point=(u,v,d=11)=>{
    const a=angle(start+width*u),y=high-(high-low)*v;
@@ -209,4 +185,96 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  }
  for(let i=0;i<30;i++)edge('tread notch','boots','lining',t=>boot(angle(T*i/30),3+10*t,2.4),1.7,3);
  edge('toe cap seam','boots','piping',t=>boot(angle(.5+t*2.14),45+10*sin(PI*t),2),1.4);
+}
+
+// Continuous shoulder harness. Across each strap, u=0 is the arm
+// edge and u=1 is the neck edge on BOTH sides of the shoulder.
+function harness({s,coat,patch,edge,angle,mix,clamp,section}){
+ const {cos,sin,PI}=Math,F=PI/2;
+ const runs={};
+ for(const front of [true,false]){
+  const key=front?'chest':'back',dir=front?1:-1;
+  const route=front?[[1457,83],[1424,75],[1392,74],[1355,81],[1310,96],[1250,107]]:
+   [[1457,82],[1424,76],[1392,79],[1355,82],[1310,86],[1250,103]];
+  const lower=front?[[1330,.96],[1250,.71],[1204,.42],[1162,0]]:
+   [[1330,.98],[1250,.71],[1204,.42],[1162,0]];
+  const web=(u,v,d=8)=>{
+   const y=1457-295*v;
+   const x=section(route,y)[1]+(.5-u)*27;
+   // Invert the fitted cross section at the actual height of each
+   // buckle. An equal angular step would widen the strap over the chest.
+   let lo=0,hi=F;
+   for(let k=0;k<12;k++){
+    const a=(lo+hi)*.5;
+    if(s*coat(angle(dir*a),y)[0]>x)lo=a;
+    else hi=a;
+   }
+   const slide=clamp((1330-y)/92);
+   const a=(1-slide)*.5*(hi+lo)+slide*(section(lower,y)[1]+(u-.5)*.28);
+   const t=clamp((v-.78)/.22);
+   const p=coat(angle(dir*a),y,(d+1.4*sin(PI*u))*(1-.92*t));
+   p[1]+=(u-.5)*(1.9+1.4*clamp((y-1400)/58));
+   p[2]+=dir*5.6*clamp((y-1365)/48);
+   return p;
+  };
+  runs[key]=web;
+  patch(key+' webbing','band','leather',web,12,72,!front);
+  for(const u of [0,1]){
+   edge(key+' binding','band','leather',v=>web(u,v,8.4),1.65,72);
+   edge(key+' stitching','band','piping',v=>web(u?.91:.09,v,8.18),.46,92);
+   patch(key+' web edge '+u,'band','leather',(t,v)=>web(u,v,8.5*t-.5),3,72,(u===1)===front);
+  }
+  const rails=front?[1457,1433,1412,1326,1295]:[1457,1418,1352,1322];
+  for(const y of rails){
+   const t=(1457-y)/295;
+   edge(key+' brass adjuster','band','brass',u=>web(-.06+u*1.12,t,12.3),2.05,18);
+   if([1433,1326,1352].includes(y)){
+    const h=(y-rails[rails.indexOf(y)+1])/295;
+    for(const u of [-.06,1.06]){
+     edge(key+' adjuster return','band','brass',v=>web(u,t+h*v,12.3),1.68,10);
+    }
+   }
+   if([1412,1295].includes(y))
+    edge(key+' roller','band','rivet',u=>web(.08+.84*u,t,12.3),2.55,18);
+  }
+ }
+ // The top and bottom edges are exact continuations of the two runs,
+ // including their camber and the height offset at the neck edge.
+ const saddle=(u,v,d=0)=>{
+  const p=mix(runs.chest(u,0),runs.back(u,0),v);
+  const lift=sin(PI*v);
+  p[1]+=lift*(26+(u-.5)*4+d);
+  p[0]+=s*lift*(10-4*u);
+  p[2]+=cos(PI*v)*d;
+  return p;
+ };
+ patch('over shoulder webbing','band','leather',saddle,12,32,true);
+ for(const u of [0,1]){
+  patch('saddle return','band','leather',(a,t)=>saddle(u,t,-a*(6+19*sin(PI*t))),4,32,u===0);
+  edge('saddle binding','band','leather',v=>saddle(u,v),1.65);
+  // Sink the lower half of each stitch into the leather, even at the crest.
+  edge('saddle stitching','band','piping',v=>saddle(u?.91:.09,v,.18),.51,44);
+ }
+ for(const v of [.27,.73]){
+  edge('saddle loop','band','brass',u=>saddle(u,v,2.1),2.21,24);
+  edge('saddle roller','band','rivet',u=>saddle(.08+.84*u,v,2.4),2.94,24);
+ }
+ // Back bridge, folded ends and box-X reinforcement on both straps.
+ const bridge=(u,v,d=0)=>{
+  const p=coat(angle(-F+(.613-.074*v)*u),1449-24*v+5*u*u,15+9*u*u+d);
+  return p;
+ };
+ patch('bridge','band','leather',bridge,32,12);
+ for(const j of [0,1]){
+  edge('bridge binding','band','leather',u=>bridge(u,j),1.32);
+  edge('bridge topstitch','band','piping',u=>bridge(u,j?.93:.07,.78),.58);
+ }
+ const box=(u,v,d=0)=>bridge(.80+.28*u,v,d+3);
+ patch('box tab','band','leather',box,10,10);
+ for(const i of [0,1]){
+  edge('bridge keeper','band','brass',v=>bridge(.68+i*.087,v,4),1.62);
+  edge('tab upright','band','brass',t=>box(i,t,1.3),1.16);
+  edge('tab bar','band','brass',t=>box(t,i,1.3),1.16);
+  edge('cross stitch','band','piping',t=>box(t,i?1-t:t,1.6),.72);
+ }
 }
