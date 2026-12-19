@@ -13,6 +13,7 @@ import {fitCollar} from './rook-collar.mjs';
 import {fitJaw,checkJaw} from './rook-jaw.mjs';
 import {refineProfile,profileObservations,finishSkin} from './rook-profile.mjs';
 import {matchSurface,reflectedDepth,shapeCheeks} from './rook-mirror.mjs';
+import {handColour,capturePigment,solvePigment} from './rook-pigment.mjs';
 import {turnMaterials} from './rook-turn-materials.mjs';
 import {fitTurn} from './rook-turnup.mjs';
 import {fabricViews,fitCanvas} from './rook-canvas.mjs';
@@ -40,7 +41,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit','--sweep-fit','--boot-fit','--mirror-fit','--drape-fit','--canvas-fit','--turn-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit','--sweep-fit','--boot-fit','--mirror-fit','--drape-fit','--canvas-fit','--turn-fit','--pigment-fit','--pigment-check'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -52,7 +53,9 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const turnFit=variant==='--turn-fit';
+const pigmentCheck=variant==='--pigment-check';
+const pigmentFit=variant==='--pigment-fit'||pigmentCheck;
+const turnFit=variant==='--turn-fit'||pigmentFit;
 const canvasFit=variant==='--canvas-fit'||turnFit;
 const drapeFit=variant==='--drape-fit'||canvasFit;
 const mirrorFit=variant==='--mirror-fit'||drapeFit;
@@ -91,7 +94,7 @@ if(volume){
  }
 }
 const {output,decode}=studyAssets(site,{fromSource:!!art});
-let surface,coat,leather,canvas,turn;
+let surface,coat,leather,canvas,turn,palms;
 const roles=art?[reference.role]:['rook','kade','bartender'];
 const angles={front:0,quarter:40,profile:90,back:180,reverse:-90,other:-40};
 const framing={body:[940,2000,.91,1.97],face:[1160,1160,1.549,.56]};
@@ -112,6 +115,7 @@ const capture=run(`role=>{
 // transforms. This also catches accidental in-place deformation by a view.
 function fingerprint(draws){
  const hash=createHash('sha256');
+ if(palms)hash.update('palms').update(palms.pixels);
  if(turn)hash.update('turn').update(turn.pixels);
  if(canvas)hash.update('trouserCanvas').update(canvas.pixels);
  if(leather)hash.update('bootLeather').update(leather.pixels);
@@ -138,7 +142,7 @@ const render=run(`(decode)=>{
    }
    return cache.get(path);
  }
- return (draws,degrees,width,height,centerY,field,centerX=width/2,elevation=0,roll=0,withDepth=false)=>{
+ return (draws,degrees,width,height,centerY,field,centerX=width/2,elevation=0,roll=0,withDepth=false,studioSample=null)=>{
    renderer.canvas={width,height};
    const distance=8,angle=degrees*Math.PI/180,offset=(centerX-width/2)*field/height;
    const center=[offset*Math.cos(angle),centerY,-offset*Math.sin(angle)];
@@ -155,12 +159,12 @@ const render=run(`(decode)=>{
    const f=height*distance/field;
    const r=Object.assign(Object.create(DeckRaster.prototype),{width,height,sx:f,sy:f,workLights:true,
      frame:{data:new Uint8ClampedArray(width*height*4)},depth:new Float32Array(width*height),
-     joints,blocks,texture,vertices:Array.from({length:3},()=>new Float64Array(9))});
+     joints,blocks,texture,studioSample,vertices:Array.from({length:3},()=>new Float64Array(9))});
    for(const draw of draws)r.mesh(draw,camera);
    return withDepth?{pixels:r.frame.data,depth:r.depth}:r.frame.data;
  };
 }`)(path=>{
- const atlas=path==='rook-fit-turn'?turn:path==='rook-fit-canvas'?canvas:path==='rook-fit-leather'?leather:
+ const atlas=path==='rook-fit-palms'?palms:path==='rook-fit-turn'?turn:path==='rook-fit-canvas'?canvas:path==='rook-fit-leather'?leather:
    path==='rook-fit-coat'?coat:path==='rook-fit-face'?surface:null;
  return atlas?[atlas]:decode(path);
 });
@@ -369,6 +373,20 @@ for(const role of roles){
  if(turnFit){
    console.log('Turned sleeve',fitTurn(draws));
    turn=turnMaterials(draws,decode('rook-fit-rear')[0]);
+ }
+ if(pigmentFit){
+   const rig=JSON.parse(readFileSync(join(source,'reference.json'))).camera;
+   fitCameras(rig,true);
+   standingRig(rig);
+   palms=handColour(draws);
+   const maps=[surface,coat,turn,canvas,leather,palms];
+   const observations=capturePigment(draws,maps,original,rig,decode,render);
+   // Omit two observations only from the final colour solve. Older
+   // geometry and material fits still use the entire approved sheet.
+   for(const [i,map] of maps.entries()){
+    const frames=pigmentCheck?observations[i].filter(s=>s.view!=='face-2'&&s.view!=='body-4'):observations[i];
+    console.log('Material',i,solvePigment(map,frames,i<2?{passes:3,prior:.21,cap:28}:undefined));
+   }
  }
  ids[role]=fingerprint(draws);
  if(art)captureReference(draws,role,ids[role]);

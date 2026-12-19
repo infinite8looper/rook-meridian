@@ -1,0 +1,155 @@
+// Measurements are local to a sheet cell. World space is in millimetres.
+// No vertex, texture or silhouette from the game actor is an input.
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {referenceSet} from './reference-set.mjs';
+import {fitCameras,referenceViews,silhouetteOverlap,solveSurface} from './solve-neutral.mjs';
+import {coarse} from './studio-volume.mjs';
+import {standingRig} from './rook-facing.mjs';
+
+const range=8000;
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+export function project(v,[x,y,z]){
+ const k=range/(range-x*v.sin-z*v.cos);
+ const a=(v.center-v.width/2+v.scale*(z*v.sin-x*v.cos))*k,b=(v.level-y)*v.scale*k;
+ return [v.width/2+v.rollCos*a-v.rollSin*b,v.height/2+v.rollSin*a+v.rollCos*b];
+}
+
+// A pair of linear constraints for the ray through the clicked pixel.
+// Undo optical roll before multiplying out the perspective denominator.
+function ray(v,[x,y]){
+ const u=x-v.width/2,w=y-v.height/2;
+ const a=v.rollCos*u+v.rollSin*w,b=v.rollCos*w-v.rollSin*u;
+ return [[a*v.sin/range-v.scale*v.cos,0,a*v.cos/range+v.scale*v.sin,a-v.center+v.width/2],
+  [b*v.sin/range,-v.scale,b*v.cos/range,b-v.level*v.scale]];
+}
+function solve(equations){
+ const cols=equations[0].length,n=cols-1;
+ const matrix=Array.from({length:n},(_,i)=>Array.from({length:cols},(_,j)=>
+  equations.reduce((s,q)=>s+q[i]*q[j],0)));
+ for(let i=0;i<n;i++){
+  const d=matrix[i][i];
+  if(!(d>1e-8))throw Error('Need another independent camera angle');
+  for(let j=i;j<cols;j++)matrix[i][j]/=d;
+  for(let h=0;h<n;h++)if(h!==i){
+   const amount=matrix[h][i];
+   for(let j=i;j<cols;j++)matrix[h][j]-=amount*matrix[i][j];
+  }
+ }
+ return matrix.map(r=>r[n]);
+}
+export function locate(views,name,marks){
+ const rows=Object.entries(marks);
+ if(rows.length<2)throw Error('Need another independent camera angle');
+ const equations=rows.flatMap(([id,point])=>{
+  const v=views[id];
+  if(!v||point.length!==2||!point.every(Number.isFinite)||point[0]<0||point[0]>=v.width||
+   point[1]<0||point[1]>=v.height)throw Error('Bad mark for '+name);
+  return ray(v,point).map(r=>r.map(x=>x/v.scale));
+ });
+ const xyz=solve(equations);
+ const errors=rows.map(([id,p])=>dist(project(views[id],xyz),p));
+ return {name,marks,xyz,rms:Math.sqrt(mean(errors.map(v=>v*v))),max:Math.max(...errors)};
+}
+
+// Keep each picked interval on the intended part. An overlapping arm
+// must never inflate a chest measurement to the whole silhouette width.
+function interval(v,y,lo,hi){
+ if(!Number.isInteger(y)||y<0||y>=v.height)throw Error('Invalid section row');
+ const row=v.mask.subarray(y*v.width,(y+1)*v.width);
+ const start=row.indexOf(1),end=row.lastIndexOf(1)+1;
+ if(start<0)throw Error('Missing contour at '+v.name+' row '+y);
+ if(lo==null&&hi==null)return {edges:[start,end],basis:['edge','edge']};
+ if(!Number.isFinite(lo)||!Number.isFinite(hi))throw Error('Invalid span');
+ const edges=[Math.abs(lo),Math.abs(hi)];
+ if(!(edges[0]>=0&&edges[0]<edges[1]&&edges[1]<=v.width))throw Error('Invalid span');
+ const basis=[lo,hi].map((n,i)=>{
+  if(n<0)return 'estimated';
+  const edge=i?end:start;
+  if(Math.abs(edge-n)>2)return 'picked';
+  edges[i]=edge;
+  return 'edge';
+ });
+ return {edges,basis};
+}
+
+// Measure the outer surfaces only. No re-centring, mask warping or
+// per-view fitting. Portrait landmarks never drive the section loft.
+function outside({meshes}){
+ const xyz=[],indices=[];
+ for(const m of meshes){
+  if(m.kind==='proxy')continue;
+  const base=xyz.length;
+  for(const p of m.vertices)xyz.push(...p);
+  for(const tri of m.triangles)for(const i of tri)indices.push(base+3*i);
+ }
+ return {points:Float64Array.from(xyz),index:Int32Array.from(indices)};
+}
+
+// Keep two calibrated views out of the contour solve. These are
+// diagnostics on the same sheets, not new, independent artwork.
+export function fitConstruction(views,model){
+ const training=Object.values(views).filter(v=>v.name!=='rear-2'&&v.name!=='face-6').map(v=>({...v}));
+ const raw=outside(model);
+ const rows=solveSurface(raw,training,{volume:coarse,steps:5,log:()=>{}});
+ const move=coarse.displacement(coarse.readGrid(rows));
+ const warp=p=>{
+  const q=[];
+  move(...p,q);
+  return q;
+ };
+ const fitted={meshes:model.meshes.map(m=>({...m,vertices:m.vertices.map(warp)})),
+  guides:model.guides.map(g=>g.map(warp))};
+ const refined=outside(fitted);
+ const validation=Object.fromEntries(Object.values(views).map(v=>[v.name,{
+  sections:['body-1','body-3','body-5'].includes(v.name),
+  fit:training.some(t=>t.name===v.name),
+  traced:silhouetteOverlap(v,raw.points,raw.index),
+  overlap:silhouetteOverlap(v,refined.points,refined.index)
+ }]));
+ return {fitted,validation};
+}
+
+export function section(front,side,[row,a,b,c,d]){
+ const f=interval(front,row,a,b),s=interval(side,row,c,d);
+ // For axis-aligned orthogonal views the two centres and diameters
+ // couple only through perspective. Alternate those two depths.
+ if(Math.abs(front.cos-1)>1e-6||Math.abs(side.sin)<.99999||front.rollSin||side.rollSin)
+  throw Error('Sections require a front and profile');
+ let x=0,z=0,width,depth;
+ for(let k=0;k<6;k++){
+  const u=f.edges.map(t=>(front.center-t+(t-front.width/2)*z/range)/front.scale);
+  x=mean(u);width=Math.abs(u[0]-u[1]);
+  const v=s.edges.map(t=>(t-side.center-(t-side.width/2)*x*side.sin/range)/(side.scale*side.sin));
+  z=mean(v);depth=Math.abs(v[0]-v[1]);
+ }
+ const y=front.level-(row-front.height/2)*(1-z/range)/front.scale;
+ return {row,front:f,side:s,profile:side.name,center:[x,y,z],width,depth};
+}
+
+export function measure(folder){
+ const art=referenceSet(folder);
+ const input=JSON.parse(readFileSync(join(folder,'construction.json')));
+ const rig=JSON.parse(readFileSync(join(folder,'reference.json'))).camera;
+ standingRig(fitCameras(rig,true));
+ const views=Object.fromEntries(referenceViews(art,rig,folder).map(v=>[v.name,v]));
+ const marks=input.landmarks.map(([name,pixels])=>locate(views,name,pixels));
+ const pieces=input.pieces.map(([name,kind,ease,rows])=>{
+  const side=views[/^Left (sleeve|cuff|hand)/.test(name)?'body-5':'body-3'];
+  const rings=rows.map(row=>section(views['body-1'],side,row));
+  if(rings.some((r,i)=>i&&r.center[1]>=rings[i-1].center[1]))throw Error('Crossed sections '+name);
+  return {name,kind,ease,rings};
+ });
+ const get=name=>marks.find(m=>m.name===name).xyz;
+ const point=(a,b)=>dist(get(a),get(b));
+ const dimensions={
+  'Crown to sole':pieces.find(p=>p.kind==='hair').rings[0].center[1]-pieces.find(p=>p.kind==='boot').rings.at(-1).center[1],
+  'Pupil spacing':point('Right pupil','Left pupil'),
+  'Zipper length':point('Zipper pull','Zipper foot'),
+  'Pocket stud spacing':point('Right pocket stud','Left pocket stud'),
+  'Cuff edge to wristband':point('Right cuff lower edge','Right band centre')
+ };
+ return {role:art.role,dimensions,marks,pieces,views,
+  sources:Object.fromEntries(art.images.map(im=>[im.name,im.hash]))};
+}

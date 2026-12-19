@@ -1065,6 +1065,9 @@ class DeckRaster {
      const X=Math.floor(tx),Y=Math.floor(ty),fx=tx-X,fy=ty-Y;
      const A=4*(Y*panel.w+X),B=A+(X+1<panel.w?4:0),C=A+(Y+1<panel.h?4*panel.w:0),D=C+(B-A);
      const exposure=fittedLight?light:.78+.30*light,p=panel.pixels;
+     // Optional neutral studio diagnostic. The fitter checks these UVs
+     // against final depth after the remaining meshes have been drawn.
+     if(this.studioSample)this.studioSample(panel,idx,z,A,fx,fy,weight*exposure);
      for(let k=0;k<3;k++){
       const top=p[A+k]+fx*(p[B+k]-p[A+k]),bottom=p[C+k]+fx*(p[D+k]-p[C+k]);
       pixels[at+k]+=weight*(exposure*(top+fy*(bottom-top))-pixels[at+k]);

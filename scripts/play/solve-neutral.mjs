@@ -133,6 +133,7 @@ function scan(view,src,index,vertical,observe){
    if(covered||ink)union++;
    if(covered&&ink)agree++;
   }
+  if(!observe)continue;
   for(let x=1;x<width;x++){
    const enter=!!paint[row+x];
    if(enter===!!paint[row+x-1])continue;
@@ -160,6 +161,12 @@ function scan(view,src,index,vertical,observe){
   }
  }
  return agree/union;
+}
+
+// The solver and the measurement workbook share the same pixel-centre test.
+// Indices here address x components in a flat XYZ array.
+export function silhouetteOverlap(view,xyz,indices){
+ return scan(view,xyz,indices,false,null);
 }
 
 // Solve the linearized point-to-plane residuals. Penalize both motion
@@ -255,15 +262,23 @@ function equations(volume,garments){
 const weights={'face-3':4,'face-5':3,'face-4':2.5,'body-6':1.35,'rear-1':1.2,'rear-2':1.2};
 const fineWeights={...weights,'face-2':2.5,'face-6':5.5,'rear-2':1.5};
 
-export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={},maxHeight=1285,band,hull,allAngles=false}={}){
+function validateLattice(volume,garments){
  if(garments&&volume!==fine&&volume!==lowerLeg)throw Error('Use the fine lattice for garments');
- const {count,displacement,readGrid}=volume;
- const influence=volume===crown?{}:volume===fine?fineWeights:weights;
- const {points,index}=surface(draws);
+}
+export function solveFit(draws,ref,cameras,folder,options={}){
+ const {volume=coarse,garments=false,allAngles=false}=options;
+ validateLattice(volume,garments);
  // The profile, nape and oblique views share edges with more densely
  // sampled front views. Retain their influence during the joint fit.
  const selected=ref.images.filter(im=>garments?im.name!=='face':allAngles||volume!==crown||im.name==='face');
  const targets=referenceViews({images:selected},cameras,folder);
+ return solveSurface(surface(draws),targets,options);
+}
+
+export function solveSurface({points,index},targets,{volume=coarse,steps=volume===fine?5:9,stiffness=volume===fine?.085:.13,garments=false,viewWeights={},maxHeight=1285,band,hull,log=console.log}={}){
+ validateLattice(volume,garments);
+ const {count,displacement,readGrid}=volume;
+ const influence=volume===crown?{}:volume===fine?fineWeights:weights;
  const grid=new Float64Array(count*3),moved=points.slice(),move=displacement(grid),tmp=[];
  const residual=(a,b,t,u,v,w,d,weight)=>{
   const value=j=>points[a+j]+(points[b+j]-points[a+j])*t;
@@ -287,7 +302,7 @@ export function solveFit(draws,ref,cameras,folder,{volume=coarse,steps=volume===
    if(pass<steps)scan(view,moved,index,true,residual);
    return (100*score).toFixed(1);
   });
-  console.log('Projection',pass,scores.join(' '));
+  log('Projection',pass,scores.join(' '));
   if(pass<steps)system.solve(grid,stiffness,pass);
  }
  const rows=[];
