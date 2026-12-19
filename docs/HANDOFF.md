@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 18 · Rook measurements and texture study
+
+**Current review** · [Detailed Rook and pins](http://127.0.0.1:8977/#rook/face-1/sheet) · [Comparison](http://127.0.0.1:8977/inspect.html#face-1) · [Construction viewer](http://127.0.0.1:8978/). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-100963e08d" 8977` and `python3 -m http.server 8978 --bind 127.0.0.1 --directory "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-construction-01"`. New study 089de8ee1cbb1fc8 had no pins at last check. Check /notes on 8977 and 8976. Each pin only applies to its original render.
+
+**User direction** · Neutral Rook's shape is close. Improve texture and build the form deliberately from measured ImageGen references. Keep the detailed Rook intact while testing this process. No neutral sign-off yet. Get that before posing, animation, rollout to Kade and the bartender or wider scene work. Other project goals and backlog remain active.
+
+**Development 875d02d8** · See the last two sections of REFERENCE-FITTING.md for generation, assumptions and validation. The viewer on 8978 derives coarse surfaces directly from 139 sections across 19 pieces, 17 triangulated comparison landmarks, 7 estimated inset volumes and 48 hair guides. Toggle Measured and Fitted. A single 12-view contour fit improved 13/14 including two excluded angles. Front lost 0.18 pp and rear-2 still only 86.98%. The OBJ files are open construction surfaces. The insets, resting cloth and hair constraints are estimates. They are separate from the textured model.
+
+**Detailed Rook on 8977** · --pigment-fit against turn-fit.json, 21.3% lower pooled shared RGB error, unchanged 96.2600% silhouette overlap, 26,451 exact RGBA matches of 4,717,920. Still 0/14 at 99.5%. A clean build exactly matched the replay, report and all 14 served frames. --pigment-check omits body-4 and face-2 from the last colour step. Back improved, quarter face regressed. Build verification and 148 focused tests passed. Verified served file hashes, mirror and outline, exercised viewer controls in a script and inspected drawn paths. Browser host unavailable, so a live browser layout check remains. No gameplay model replacement.
+
+**Next** · Recheck the lip (11.48 px RMS), chin and right stud marks on the native crops. Resolve the rear shoulder and sleeve depth across angles, then constrain garment seams and accessories to measured locations. Evaluate facial contrast, light streaks at the neck and fine hair in independent new angles before accepting any changes. Preserve shape symmetry and review neutral textures under different lighting. Keep the diagnostic views independent of fitting.
+
 ## December 18 · Rook turn-up, wristband and back
 
 **Latest neutral Rook** · [Rear view and pins](http://127.0.0.1:8976/#rook/rear-1/sheet) · [Opposite elbow](http://127.0.0.1:8976/inspect.html#rear-2) · [Profile](http://127.0.0.1:8976/#rook/body-3/sheet) · [Mirror](http://127.0.0.1:8976/inspect.html?mode=mirror#face-1). Restart with `node scripts/play/serve-hearth-notes.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-cb5371584f" 8976`. Study d49491776a6fcb71. Check /notes here and on 8975. Both empty at last check. The four original 8961 pins belong to those exact renders.
