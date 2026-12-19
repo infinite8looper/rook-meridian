@@ -13,6 +13,7 @@ import {fitCollar} from './rook-collar.mjs';
 import {fitJaw,checkJaw} from './rook-jaw.mjs';
 import {refineProfile,profileObservations,finishSkin} from './rook-profile.mjs';
 import {matchSurface,reflectedDepth,shapeCheeks} from './rook-mirror.mjs';
+import {fitDrape} from './rook-drape.mjs';
 import {bootLeather,fitFootwear} from './rook-footwear.mjs';
 import {alignSweeps} from './rook-sweeps.mjs';
 import {shapeCurls,protectHairline,toneLocks,wisps} from './rook-groom.mjs';
@@ -36,7 +37,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit','--sweep-fit','--boot-fit','--mirror-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit','--sweep-fit','--boot-fit','--mirror-fit','--drape-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -48,7 +49,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const mirrorFit=variant==='--mirror-fit';
+const drapeFit=variant==='--drape-fit';
+const mirrorFit=variant==='--mirror-fit'||drapeFit;
 const bootFit=variant==='--boot-fit'||mirrorFit;
 const sweepFit=variant==='--sweep-fit'||bootFit;
 const groomFit=variant==='--groom-fit'||sweepFit;
@@ -343,6 +345,7 @@ for(const role of roles){
    fitFootwear(draws);
    leather=bootLeather();
  }
+ if(drapeFit)console.log('Garment sections',fitDrape(draws));
  ids[role]=fingerprint(draws);
  if(art)captureReference(draws,role,ids[role]);
  else for(const [angle,degrees] of Object.entries(angles)){
