@@ -1,8 +1,9 @@
 // The inner surface is read only. Resolve garment clearance in horizontal
 // sections, allowing the outside to expand while retaining measured ease.
+import {cutSleeve} from './tailor-sleeve.mjs';
 import {finishTwill} from './tailor-twill.mjs';
 import {shoeParts} from './tailor-boots.mjs';
-import {jacketDetails} from './tailor-details.mjs';
+import {finishSleeves,jacketDetails} from './tailor-details.mjs';
 import {skinSurface} from './tailor-surface.mjs';
 import {fronts,shoulderTabs,fasteners,pocketSeams,sleeveFold,shirtSleeve} from './tailor-coat.mjs';
 import {loft} from './tailor-shell.mjs';
@@ -33,8 +34,7 @@ function support(body,p){
   const [x,y]=body.vertices[i],area=body.areas[i];
   if(arm)return area===side+'arm'&&sign*x>132;
   if(leg)return area===side+'leg';
-  if(p.name.endsWith(' leg'))return {...p,rings:[ring(85,963,1,120,197),ring(88,927,0,152,216),...rows]};
- if(p.name==='Trouser seat')return !area.endsWith('arm')&&y>903;
+  if(p.name==='Trouser seat')return !area.endsWith('arm')&&y>903;
   return area==='core'||(y>1320&&Math.abs(x)<175);
  })).map(tri=>tri.map(i=>body.vertices[i]));
 }
@@ -122,6 +122,7 @@ function eyes(centres){
 
 export function dress(body,data){
  const meshes=[body,...eyes(body.eyes)];
+ const caps=[];
  for(const source of data.pieces){
   if(['skin','hand','hair'].includes(source.kind)||source.name==='Collar')continue;
   const p=garment(source),m=loft(p);
@@ -131,28 +132,39 @@ export function dress(body,data){
   if(!p.last&&p.kind!=='band')soften(m);
   if(p.kind==='coat'||p.kind==='cloth'){drape(m,p,body,10);soften(m)}
   if(p.kind==='coat')drape(m,p,body,p.name==='Jacket'?12:9);
-  if(p.name.endsWith(' sleeve')||p.name==='Turned cuff')sleeveFold(m);
-  if(p.name.endsWith(' sleeve'))meshes.push(shirtSleeve(m));
-  if(p.name==='Turned cuff')for(const q of m.vertices){
-   q[0]=228+1.105*(q[0]-228);q[2]*=1.105;
+  // Keep a measurement copy of the original sleeve block. The added
+  // elbow folds and the final tessellation must not move the skeleton.
+  if(p.name.endsWith(' sleeve')){
+   const cap={...m,vertices:m.vertices.map(q=>q.slice())};
+   sleeveFold(cap);
+   caps.push(cap,shirtSleeve(cap));
   }
+  if(/sleeve|cuff/.test(p.name)){
+   cutSleeve(m,data.views);
+   drape(m,p,body,7);
+  }
+  if(p.name==='Turned cuff')sleeveFold(m);
   if(p.name==='Jacket'||p.name==='Jacket hem')for(const q of m.vertices){
    const factor=1+.082*Math.max(0,Math.min(1,(1090-q[1])/88));
    q[0]*=factor;q[2]*=factor;
   }
   meshes.push(m);
  }
+ finishSleeves(meshes);
+ for(const m of meshes.filter(m=>m.name.endsWith(' sleeve')))meshes.push(shirtSleeve(m));
  const get=name=>meshes.find(m=>m.name===name);
  const details=fastenJacket(get('Jacket'),data,get('Jacket hem'));
  meshes.push(...fasteners(details,get('Jacket hem'),get('Jacket')),...pocketSeams(details));
  const jacket=get('Jacket');
- meshes.push(...shoulderTabs(jacket,[get('Right sleeve'),get('Left sleeve')]));
+ const tabs=shoulderTabs(jacket,[get('Right sleeve'),get('Left sleeve')]);
+ const referenceTabs=shoulderTabs(jacket,caps.filter(m=>m.kind==='coat'));
  meshes.splice(meshes.indexOf(jacket),1,...fronts(jacket,data.outerwear));
  const boots=[get('Right boot'),get('Left boot')];
  const leather=boots.flatMap(shoeParts);
  const pants=trousers(meshes.filter(m=>m.kind==='cloth'));
  const lower=finishTwill(pants,body,boots,data.views);
- return {meshes:[...meshes.filter(m=>m.kind!=='cloth'),...lower,...leather,...jacketDetails(meshes)],guides:[]};
+ const shoulderPattern=[...meshes.filter(m=>!m.name.endsWith(' sleeve')),...caps,...referenceTabs];
+ return {meshes:[...meshes.filter(m=>m.kind!=='cloth'),...tabs,...lower,...leather,...jacketDetails(meshes)],shoulderPattern,guides:[]};
 }
 
 // Round the union of the two legs and seat. The internal caps and

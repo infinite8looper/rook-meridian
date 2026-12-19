@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepare,mannequin} from '../scripts/play/review-layers.mjs';
-import {skeleton,facePoints} from '../scripts/play/rook-skeleton.mjs';
+import {skeleton,facePoints,standingResiduals} from '../scripts/play/rook-skeleton.mjs';
 import {fitJaw} from '../scripts/play/rook-jaw-fit.mjs';
 import {clothFinish} from '../scripts/play/tailor-finish.mjs';
 import {dress} from '../scripts/play/tailor-layers.mjs';
@@ -9,6 +9,21 @@ import {project} from '../scripts/play/reference-tailor.mjs';
 import {shadeConstruction} from '../scripts/play/tailor-render.mjs';
 
 const {data,views,detections,joints}=prepare('docs/art-reference/hearth/rook-01');
+test('joint comparison uses full reference pixels, confidence, visibility and fitted shoulder centres',()=>{
+ const check=(id,pose=joints)=>standingResiduals(views[id],detections[id].body,pose,project);
+ const rear=check('rear-1');
+ assert.ok(rear.every((p,i)=>!i||p.error<=rear[i-1].error));
+ assert.ok(!rear.some(p=>p.name==='left wrist'));
+ assert.ok(rear.find(p=>p.name==='right hip').dy>30);
+ assert.ok(check('body-3').every(p=>p.name.startsWith('right ')));
+ const pose=structuredClone(joints);
+ const rest=pose['left-shoulder'].rest=[-178,1355,-34];
+ const row=check('rear-2',pose).find(p=>p.name==='left shoulder');
+ assert.deepEqual(row.point,project(views['rear-2'],rest));
+ assert.equal(row.error,Math.hypot(row.dx,row.dy));
+ assert.deepEqual(standingResiduals(views['body-1'],[],pose,project),[]);
+});
+
 test('source contours and landmarks use native sheet cells',()=>{
  assert.equal(Object.keys(views).length,14);
  for(const [key,v] of Object.entries(views)){

@@ -4,7 +4,7 @@ import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {measure} from './reference-tailor.mjs';
-import {skeleton,facePoints} from './rook-skeleton.mjs';
+import {skeleton,facePoints,standingResiduals} from './rook-skeleton.mjs';
 import {obj} from './tailor-shell.mjs';
 import {captureHair,groom} from './tailor-hair.mjs';
 import {fibreSource} from './rook-fringe.mjs';
@@ -46,13 +46,13 @@ function exportReview(folder,donor,out){
  const jaw=fitJaw(mannequin(donor,joints),{views,detections});
  const body=faceRelief(jaw.body,{views,detections});
  const hair=groom(body,captureHair(),{data});
- const {meshes}=dress(body,data);
- fitShoulders(meshes,data.views,joints);
+ const {meshes,shoulderPattern}=dress(body,data);
+ fitShoulders(meshes,data.views,joints,shoulderPattern);
  meshes.push(...hair);
  const model=meshes.map(({areas,...m})=>({...m,layer:layer(m),vertices:m.vertices.map(q=>q.map(x=>+x.toFixed(m.layer==='hair'?6:3)))}));
  const payload=JSON.stringify({model,views,detections,joints}).replaceAll('<','\\u003c');
  const page=readFileSync(new URL('rook-layers-page.html',import.meta.url),'utf8')
-  .replace('/*SHADER*/',()=>shadeConstruction.toString()+'\n'+clothFinish.toString()+'\n'+fibreSource()+'\n'+complexion.toString()).replace('/*DATA*/',()=>payload);
+  .replace('/*SHADER*/',()=>[shadeConstruction,clothFinish,fibreSource(),complexion,standingResiduals].join('\n')).replace('/*DATA*/',()=>payload);
  mkdirSync(out);
  for(const key of Object.keys(data.sources))copyFileSync(join(folder,key+'.png'),join(out,key+'.png'));
  writeFileSync(join(out,'index.html'),page);

@@ -1,6 +1,7 @@
 // Stitch into the triangles of the cut garment. A section is measured
 // in column units around a loft, with height running from 0 to 1.
 import {cord,grid} from './tailor-coat.mjs';
+import {seatSleeve,pleatSleeve} from './tailor-sleeve.mjs';
 
 function wrap(mesh,split=false){
  const {vertices:v,segments:n}=mesh,count=v.length/n;
@@ -29,6 +30,14 @@ function turnBack(m){
   p[1]+=5*Math.sin(2*a+2*t)+2*Math.cos(5*a-t)-2*Math.sin(3*a);
   p[2]+=lift*Math.sin(a);
  }
+}
+
+export function finishSleeves(meshes){
+ const piece=name=>meshes.find(m=>m.name===name);
+ turnBack(piece('Turned cuff'));
+ seatSleeve(piece('Right sleeve'),piece('Turned cuff'));
+ seatSleeve(piece('Left sleeve'),piece('Left cuff'));
+ for(const side of ['Right','Left'])pleatSleeve(piece(side+' sleeve'));
 }
 
 export function jacketDetails(meshes){
@@ -68,6 +77,16 @@ export function jacketDetails(meshes){
   thread(side+'point stitch','waxed',.76,12,t=>tab(.044,.1+.8*t,.76));
   for(const c of [2.12,3.19,4.38])snap(side+'belt stud '+c,hem,24+sign*c,.5,.21,.131,c<2.45?1.4:6.3);
   const outer=get(side+'sleeve'),arm=sign>0?0:16;
+  // The sleeve head runs across the shoulder between the front
+  // and back armholes. Keep both rows of thread on that same arc.
+  for(const [shift,kind,r] of [[0,'binding',2.15],[.012,'waxed',.68],[.023,'waxed',.57]]){
+   thread(side+'armhole '+shift,kind,r,88,t=>{
+    const a=2*t-1;
+    const col=arm+sign*(8.5*a-.5*Math.cos(4*a));
+    const h=.091+.011*Math.sin(a*4)+a*a*(sign>0?.51:.31);
+    return outer(col,h+shift*(sign>0?1:.63),1.48);
+   });
+  }
   for(const [delta,kind,w] of [[0,'binding',1.52],[.33,'waxed',.7],[-.33,'waxed',.7]]){
    thread(side+'sleeve seam '+delta,kind,w,70,t=>{
     const h=.113+(sign>0?.71:.782)*t;
@@ -76,8 +95,10 @@ export function jacketDetails(meshes){
   }
  }
  thread('Centre back join','binding',1.24,48,t=>body(16,yoke(16)+.007+.686*t,1.18));
- turnBack(meshes.find(m=>m.name==='Turned cuff'));
  const cuff=get('Left cuff'),fold=get('Turned cuff'),band=get('Admission band');
+ for(const [c,kind,r] of [[-2,'buttonhole',1.42],[-1.72,'thread',.61],[-2.29,'thread',.61]]){
+  thread('Turned seam '+c,kind,r,36,t=>fold(c+.29*Math.sin(6*t)+t*.45,.11+.78*t,1.3));
+ }
  for(const v of [.13,.87]){
   thread('Cuff welt '+v,'binding',1.48,72,t=>cuff(32*t,v,.97));
   thread('Cuff stitch '+v,'waxed',.62,72,t=>cuff(32*t,v+(v>.5?-.045:.045),.87));

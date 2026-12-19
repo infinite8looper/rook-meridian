@@ -13,14 +13,14 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px soli
 #pin:not([hidden]),#saved{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}#comment{flex:1;min-width:145px;border:1px solid #35434d;background:#17222c;padding:8px;border-radius:6px;color:white;font:inherit;margin:0}#saved button{overflow-wrap:anywhere;text-align:left}body:has(#pinmode:checked) canvas{cursor:crosshair!important}
 </style>
 <body data-study="" data-flags="11">
-<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 11</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
+<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 12</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
 <div class="row" style="border:0;padding:0"><select aria-label="Reference angle" id="view"></select>
 <select aria-label="Frame" id="focus"><option value="full">Whole frame</option><option value="torso">Shoulders &amp; waist</option><option value="right">Right hand</option><option value="left">Left hand</option><option value="feet">Feet</option></select>
 <button id="reset">Match camera</button></div></header>
 <nav><button id="bare">Body only</button><button id="dressed">Dress all</button><div id="options"></div></nav>
 <main>
 <article><div class="bar"><span>Painting</span><span id="source"></span></div><canvas id="art" aria-label="Reference crop"></canvas>
-<div class="row"><label class="gold"><input type="checkbox" id="trace">Segment outline</label><label><input type="checkbox" id="marks">Detected points</label><label class="ice"><input type="checkbox" id="edge">3D outline</label></div></article>
+<div class="row"><label class="gold"><input type="checkbox" id="trace">Segment outline</label><label><input type="checkbox" id="marks">Landmarks</label><label class="ice"><input type="checkbox" id="edge">3D outline</label></div></article>
 <article><div class="bar"><span>Construction</span><span id="angle"></span></div><canvas id="solid" tabindex="0" aria-label="3D fit, drag or use arrow keys to rotate"></canvas>
 <div class="row"><label><input type="checkbox" id="base" checked>Body</label><label><input type="checkbox" id="skin">Skin</label><span>Drag to turn</span><label>Zoom &nbsp;<input id="zoom" type="range" min="1" max="3" step=".05" value="1"></label></div></article>
 </main>
@@ -34,7 +34,7 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px soli
 'use strict';
 /*SHADER*/
 const {model,views,detections,joints}=/*DATA*/;
-const colors={under:'#36251d',bronze:'#93603c',gold:'#c08d60',espresso:'#513224',umber:'#6b462f',chestnut:'#7c5239',brass:'#b68e58',fastener:'#543c2a',cotton:'#9c7957',cottonShade:'#826043',buttonhole:'#77573e',thread:'#aa895e',binding:'#352321',waxed:'#88684b',facing:'#503938',liningDark:'#302327',pupil:'#111b21',irisCore:'#345061',iris:'#42687a',limbus:'#223340',eye:'#a7b4b7',body:'#80a7b7',welt:'#795642',sole:'#302b30',pocket:'#73513d',flap:'#624636',hardware:'#edd19a',coat:'#493739',denim:'#443f40',topThread:'#776257',weltDark:'#302a2c',cloth:'#453f40',band:'#fff3c9',ink:'#403b39',oldBrass:'#644329',trim:'#493336',lining:'#a0866b',hair:'#77553c',upper:'#634336',bootTrim:'#452f28',shoeThread:'#ac8865',lace:'#a2835e',boot:'#634739'};
+const colors={under:'#36251d',bronze:'#93603c',gold:'#c08d60',espresso:'#513224',umber:'#6b462f',chestnut:'#7c5239',brass:'#b68e58',fastener:'#543c2a',cotton:'#866a54',cottonShade:'#826043',buttonhole:'#77573e',thread:'#aa895e',binding:'#433431',waxed:'#6b5746',facing:'#54433d',liningDark:'#302327',pupil:'#111b21',irisCore:'#345061',iris:'#42687a',limbus:'#223340',eye:'#a7b4b7',body:'#80a7b7',welt:'#795642',sole:'#302b30',pocket:'#624d42',flap:'#695448',hardware:'#edd19a',coat:'#4e403b',denim:'#423c3a',topThread:'#625249',weltDark:'#393436',cloth:'#433c39',band:'#fff3c9',ink:'#403b39',oldBrass:'#644329',trim:'#51413b',lining:'#9b7965',hair:'#77553c',upper:'#695248',bootTrim:'#53423d',shoeThread:'#ac8865',lace:'#a2835e',boot:'#634f46'};
 const el=k=>document.getElementById(k),enabled=k=>el(k).checked;
 const query=new URLSearchParams(location.search),images={};
 const layers={shirt:'Shirt',jacket:'Jacket',trousers:'Trousers',boots:'Boots',band:'Wristband',hair:'Hair'};
@@ -113,6 +113,19 @@ function paint(){
    for(let side=0;side<2;side++){
     if(id===(side?'body-5':'body-3'))continue;
     for(const chain of [[11,13,15],[23,25,27]])path(chain.map(i=>d.body[i+side]?.[2]>.65?d.body[i+side]:null),false,true);
+   }
+   const rows=standingResiduals(v,d.body,joints,(cam,q)=>project(q,cam.sin,cam.cos));
+   ctx.strokeStyle='#fa9050';
+   for(const {mark,point} of rows){
+    path([mark,point]);
+    const x=x0+point[0]*scale,y=y0+point[1]*scale;
+    ctx.fillStyle='#122736';ctx.fillRect(x-3*ratio,y-3*ratio,6*ratio,6*ratio);
+    ctx.fillStyle='#77f9ef';ctx.fillRect(x-2*ratio,y-2*ratio,4*ratio,4*ratio);
+   }
+   if(rows.length){
+    const largest=rows[0];
+    note='Gold marks show estimated joints in the painting. Teal marks show the fitted pose. The largest gap in the full view is '+largest.error.toFixed(1)+' px at the '+largest.name+'.';
+    if(group==='rear')note+=' Rear joints were excluded from the pose fit.';
    }
   }else if(d.face.length){
    const a=d.face;

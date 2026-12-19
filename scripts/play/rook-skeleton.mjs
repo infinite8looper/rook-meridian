@@ -1,6 +1,25 @@
 // Only detected body and hand points enter this solve. No garment,
 // pocket, boot or cuff vertices may determine the skeleton.
 import {locate} from './reference-tailor.mjs';
+
+// Used by the review page too. These are checks on the fixed pose,
+// never inputs to the fit. Keep low-confidence and hidden joints out.
+export function standingResiduals(view,body,joints,project){
+ const rows=[];
+ for(const [offset,side] of ['left','right'].entries()){
+  if(view.name===(offset?'body-5':'body-3'))continue;
+  for(const [name,index] of Object.entries({shoulder:11,elbow:13,wrist:15,hip:23,knee:25,ankle:27})){
+   const mark=body[index+offset];
+   if(!mark||!(mark[2]>.65))continue;
+   const joint=joints[side+'-'+name];
+   const [x,y]=project(view,joint.rest??joint.xyz);
+   const dx=x-mark[0],dy=y-mark[1];
+   rows.push({name:side+' '+name,mark:mark.slice(0,2),point:[x,y],dx,dy,error:Math.hypot(dx,dy)});
+  }
+ }
+ return rows.sort((a,b)=>b.error-a.error);
+}
+
 export function skeleton(views,detections){
  const joints={};
  for(const [side,offset] of [['left',0],['right',1]]){

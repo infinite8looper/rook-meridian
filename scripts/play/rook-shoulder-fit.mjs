@@ -43,8 +43,8 @@ function ease(a,b,x){
 
 // Keep the observed joint coordinates for review. Store the resting
 // shoulder centres separately, after grading the body and each layer.
-export function fitShoulders(meshes,views,joints){
- const rows=shoulderSections(meshes,views);
+export function fitShoulders(meshes,views,joints,shoulderPattern){
+ const rows=shoulderSections(shoulderPattern,views);
  const profile=[];
  for(let a=120;a<=230;a+=5){
   const values=[];

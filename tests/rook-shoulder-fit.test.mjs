@@ -11,10 +11,17 @@ test('shoulder sections improve from both sides without tearing the dressed mode
  const setup=prepare('docs/art-reference/hearth/rook-01');
  const {data,joints}=setup;
  const body=faceRelief(fitJaw(mannequin(process.env.ROOK_DONOR,joints),setup).body,setup);
- const {meshes}=dress(body,data);
+ const {meshes,shoulderPattern}=dress(body,data);
+ for(const side of ['Left','Right']){
+  const name=side+' sleeve';
+  const pattern=shoulderPattern.find(m=>m.name===name),sleeve=meshes.find(m=>m.name===name);
+  assert.notEqual(pattern,sleeve);
+  assert.ok(pattern.vertices.length<sleeve.vertices.length);
+  assert.ok(meshes.some(m=>m.name===side+' armhole 0'));
+ }
  const before=meshes.map(m=>m.vertices);
  const marks=structuredClone(joints);
- const {rows}=fitShoulders(meshes,data.views,joints);
+ const {rows}=fitShoulders(meshes,data.views,joints,shoulderPattern);
  const after=shoulderSections(meshes,data.views);
  const untrimmed=meshes.filter(m=>!m.trim);
  assert.ok(untrimmed.length<meshes.length);
@@ -30,6 +37,28 @@ test('shoulder sections improve from both sides without tearing the dressed mode
  for(const k of ['right-shoulder','left-shoulder']){
   assert.deepEqual(joints[k].xyz,marks[k].xyz);
   assert.ok(joints[k].rest[1]<marks[k].xyz[1]);
+ }
+ // A visible band of undershirt used to break through the right
+ // sleeve behind the elbow. Sample at one pixel per mm after export.
+ const dressed=meshes.filter(m=>m.vertices.some(p=>p[1]<1460&&p[1]>800))
+  .map(m=>({...m,vertices:m.vertices.map(q=>q.map(x=>+x.toFixed(3)))}));
+ const swatches=Object.fromEntries(dressed.map(m=>[m.kind,'#ffffff']));
+ for(let angle=0;angle<360;angle+=30){
+  const s=Math.sin(angle*Math.PI/180),c=Math.cos(angle*Math.PI/180);
+  const show=([x,y,z])=>[350-x*c+z*s,1450-y,x*s+z*c];
+  const totals={right:0,left:0,leaks:0};
+  shadeConstruction(dressed,show,swatches,700,660,s,c,(parts,pixels,index,xyz,depth)=>{
+   for(let i=0;i<depth.length;i++){
+    if(!depth[i])continue;
+    const m=parts[index[i]],x=xyz[3*i],y=xyz[3*i+1];
+    if(m.name==='Right sleeve')totals.right++;
+    if(m.name==='Left sleeve')totals.left++;
+    if(Math.abs(x)<124||y>1410||y<(x<0?886:1125))continue;
+    if(m.kind==='body'||m.name.endsWith('shirt sleeve'))totals.leaks++;
+   }
+  });
+  assert.ok(totals.right+totals.left>20000,'missing sleeves at '+angle);
+  assert.equal(totals.leaks,0,'arm or undershirt visible through jacket at '+angle);
  }
  // Shirt coverage must survive export and removal of the jacket.
  const shirt=meshes.filter(m=>m.layer==='shirt'||m===body).map(m=>({...m,

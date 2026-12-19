@@ -21,6 +21,17 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
   ['cotton','lining','buttonhole'].includes(m.kind)?2:
   ['cloth','denim'].includes(m.kind)?3:0);
  const taps=[-1,1,-w,w,-4,4,-4*w,4*w,-7*w-7,7*w-7,-7*w+7,7*w+7];
+ // Depth differences on opposite sides cancel on a flat panel.
+ // In a folded valley both lips block light. Reject jumps to the
+ // background and other pieces, which are handled by the contact taps.
+ function valley(q,r,d){
+  if(ids[q-r]!==ids[q]||ids[q+r]!==ids[q]||!depth[q-r]||!depth[q+r])return 0;
+  const a=d-1/depth[q-r],b=d-1/depth[q+r];
+  if(Math.max(Math.abs(a),Math.abs(b))>34)return 0;
+  const i=3*(q-r),j=3*(q+r);
+  const dx=xyz[j]-xyz[i],dy=xyz[j+1]-xyz[i+1],dz=xyz[j+2]-xyz[i+2];
+  return Math.max(0,Math.min(1,(a+b)/Math.sqrt(4+dx*dx+dy*dy+dz*dz)));
+ }
  for(let q=0;q<depth.length;q++){
   if(!depth[q])continue;
   let shadow=0;
@@ -83,6 +94,10 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
   let gain=1,wear=0;
   const fabric=surfaces[ids[q]];
   if(fabric){
+   if(q>7*w+7&&q<depth.length-7*w-7&&q%w>=7&&q%w<w-7){
+    shadow+=3.8*(valley(q,6,range)+valley(q,6*w,range))+
+     1.9*(valley(q,4*w+4,range)+valley(q,4*w-4,range));
+   }
    const x=xyz[q*3],y=xyz[q*3+1],z=xyz[q*3+2];
    const coarse=noise(x*.047,y*.061,z*.046);
    const grain=noise(x*1.14,y*1.27,z*1.16);
@@ -106,8 +121,11 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
      const mark=(i,j,k)=>Math.max(0,1-21*Math.abs(noise(i,j,k)-.5));
      const vein=mark(.043*x+.45*bend,.019*y+.135*creases,.045*z+.18*coarse);
      const cross=mark(.02*x-.21*coarse,.048*y+.22*bend,.027*z+.16*creases);
-     wear=.23*wear+Math.max(vein,cross)*Math.max(0,grain+.8*coarse+.63*cracks-.84)*59;
-     gain+=.21*(bend-.5)+.062;
+     const shoulder=Math.max(0,Math.min(1,(y-1270)/149));
+     const sleeve=meshes[ids[q]].name?.endsWith(' sleeve');
+     const abrasion=.67+.35*shoulder+(turned?.35:0);
+     wear=abrasion*(.15*wear+Math.max(vein,cross)*Math.max(0,grain+.8*coarse+.63*cracks-.82)*64);
+     gain+=.14*(bend-.5)+.061+.113*shoulder+(sleeve?.094:0);
     }
     gain+=.19*(grain-.5);
    }else{
