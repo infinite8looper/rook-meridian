@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Cast workflow and hair coverage
+
+**Live neutral reviews** · [Kade 19](http://127.0.0.1:9095/check.html#ears) · [Marr 03](http://127.0.0.1:9101/check.html) · [Six hair comparisons](http://127.0.0.1:9102/). Check each actor's /notes and retain every frozen review. Follow [the working guide](CAST-FITTING-GUIDE.md). Rook 17 accepted, Kade and Marr still in progress.
+
+The lead and two specialists built [Marr 03](MARR-FITTING.md). All 14 silhouettes improved over gallery 02 on common masks. Pooled overlap rose from 82.22% to 89.81%, mean RGB error also rose from 18.99 to 19.22. Independently inspected the combined pairs and reran the 11 Marr and notes checks on the actual export, all passed. Controls checked in a VM. Inspect the collar points, eyes and lip seal, moustache supports, skin beneath hair, finger shape, armholes, apron and weak profile hair boundaries before extending the pilot.
+
+[Research and reproduction](CAST-HAIR-RESEARCH.md) for every person's hair. Local page in Reviews/hair-coverage-01 on 9102. The new 24-image study and two coverage tests passed. Four samples cut visible hair coverage error 58–68% across six crops versus the sixteen-sample comparison. This comparison is offline only. Next try a high-quality still portrait option with native-size subpixel offsets and a single native pin pass. Check Kade's short sideburn and nape in free turns. The moustache still looks polygonal at sixteen samples. Recess its support and model smaller tapered hairs. No new poses or replacements in the game.
+
 ## December 19 · Kade 19 and Olin Marr pilot
 
 **Kade 19 is the latest neutral study.** [Ear pairs](http://127.0.0.1:9095/check.html#ears) · [Portraits](http://127.0.0.1:9095/check.html#hair) · [Notes](http://127.0.0.1:9095/notes). Log `rook-layers-51bd01a0069981ce.jsonl`. See [measurements and rebuild](NEUTRAL-CAST.md). Rook 17 was accepted for neutral, Kade is close and still in review. Older pins apply only to their original exports.

@@ -1,6 +1,6 @@
 # Fitting a person for neutral review
 
-Start with [Rook's construction log](REFERENCE-FITTING.md#construction-05--continuous-body-and-separate-garments) and [Kade's measurements](NEUTRAL-CAST.md). Jeremy accepted Rook 17 for this stage, with hand and forearm work outstanding. He considers Kade close. Her neutral shape still needs review. The next independent trial is **Olin Marr**, the arrivals bartender. Only expand this workflow after evaluating that trial.
+Start with [Rook's construction log](REFERENCE-FITTING.md#construction-05--continuous-body-and-separate-garments) and [Kade's measurements](NEUTRAL-CAST.md). Jeremy accepted Rook 17 for this stage, with hand and forearm work outstanding. He considers Kade close. Her neutral shape still needs review. The first independent trial is [Olin Marr, the arrivals bartender](MARR-FITTING.md). Review the trial before extending it to more people.
 
 ## First record what you can see
 
@@ -26,3 +26,11 @@ The lead owns camera registration, interfaces, integration, audit and handoff. G
 Use Node 22, ffmpeg, the local CC0 MPFB source and the Python environment described in [the Rook rebuild](REFERENCE-FITTING.md#rebuild-the-offline-review). The local donor root is passed as `ROOK_DONOR`, the interpreter as `ROOK_PYTHON`. Keep the large donor, developer paths, rendered workbooks and pin logs out of Git. A build should take a new output path and fail if it would replace reviewed work. The [Kade commands](NEUTRAL-CAST.md) illustrate the build, audit and loopback server sequence. Serve every new study on an unused port. Check `/notes` before and after testing. Keep synthetic pin tests off the user's live log.
 
 For the pilot return the actor-specific source and tests, measured references and assumptions, a reproducible export and links, a per-view audit, a short list of remaining visual defects and proposed guide corrections. The initial gallery is a baseline only. Record a real comparison before advancing.
+
+## Lessons from Marr 03
+
+- **Write down the coordinate contract.** Identify the raw measurements and the fitted rest positions, confirm height range and units, and use the fitted joints for close-ups. Have the clothing specialist measure the actual fitted body before finishing the collar, underarms and apron. Verify the no-gear and no-outerwear variants separately.
+- **Record every conflict between paintings.** Use the front and brief for Marr's left-side knot. His rear sheets turn his head differently from his torso. Keep the neutral head fixed and explain the discrepancy in the report.
+- **Test the whole export.** Confirm each sheet the shader reads, including the rear sheet, is loaded by the page. Verify the layer switches and pin round trip in isolation. Turn the head through 360° in 15° steps to catch detached curls, and inspect the hairline on each profile separately. Check the eyelids over the eyeballs and the seal between the lips at high magnification. Flag any failed or missing checks.
+- **Separate visibility from likeness.** Compare the old and new workbooks on the same corrected masks. Marr improved all 14 silhouettes but his pooled colour error grew. Check the skin without hair and avoid using hair to hide gaps in the face. Follow [the hair experiments](CAST-HAIR-RESEARCH.md) for each character's own hairline, curls, facial hair and lighting. Measure the sampling error before adding geometry.
+- **Do not scale up yet.** The first trial still needs better eyes and facial hair, sharper collar points and better sleeves and fingers. Review the portraits and whole figure with Jeremy before assigning another person.
