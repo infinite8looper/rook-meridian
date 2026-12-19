@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 18 · Neutral stance and boot measurements
+
+**Review 03** · [Boot and cuff](http://127.0.0.1:8980/?piece=Right+boot&view=rear-1) · [Opposite side](http://127.0.0.1:8980/?piece=Left+boot&view=rear-2) · [Calf](http://127.0.0.1:8980/?piece=Right+leg&view=body-3) · [Detailed Rook and pins](http://127.0.0.1:8977/#rook/face-1/sheet). Restart the construction viewer with `python3 -m http.server 8980 --bind 127.0.0.1 --directory "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-construction-03"`. Close-up follows the measured part in both canvases. No change to the textured actor. Get neutral sign-off before posing or rolling out to the rest of the cast.
+
+**Development cb6ef97b** · See REFERENCE-FITTING.md for repeatable steps. Each leg has independently measured depth and direction. Boots use 12 sections per side, front toe and rear heel measurements, a shared support plane and measured cuff clearance. Revised standing estimate 1,743 mm, down from 1,758 because of perspective. The lower-body fit includes a weak reflected stance assumption. Exclude face-6 and rear-2 from measurement and fitting. Rear-1 reached 93.33%, rear-2 88.62% from 87.01%. Front and left oblique slipped 0.014 and 0.094 percentage points. No 99.5% pass. Build and 149 tests passed including shaft clearance samples. Rebuilt OBJ and measurements match, verified served files, close-up links, controls via simulated DOM and shaded output. No live browser layout verification.
+
+**Next** · The diagnostic shaded rear-2 comparison fell from 45,898 to 39,421 differing pixels. At rows 1300–1399 there are now 3,337 excess pixels and 777 missing. Rows 300–799 still have 16,358 excess, concentrated at the sleeves and external hand edges. Next measure sleeve and cuff contours separately from torso using visible obliques. Keep hands and sleeves asymmetric, avoid transferring the mirrored leg assumption to them. Validate against held-out angles. The face-6 lip residual, right ear and lighting contamination of the detailed texture study still need attention. Keep the detailed actor and earlier reviews intact.
+
 ## December 18 · Portrait depth and jacket attachments
 
 **Neutral Rook** · [Measurement viewer 02](http://127.0.0.1:8979/) · [Detailed textures and pins](http://127.0.0.1:8977/#rook/face-1/sheet). Restart the first with `python3 -m http.server 8979 --bind 127.0.0.1 --directory "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-construction-02"`. The 8978 folder is the previous construction study. See REFERENCE-FITTING.md for the process. Detailed actor and its review pins unchanged. Neutral shape and texture sign-off remain open. No poses or wider rollout yet.
