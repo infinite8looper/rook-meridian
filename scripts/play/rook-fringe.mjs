@@ -24,6 +24,15 @@ const temples=[
  [[34,379],[67,391],[97,377],[121,359],[139,335],[163,309],[176,288],[188,217],[208,204],[243,205],[258,232],[284,218],[314,193]],
  [[30,140],[65,128],[97,185],[130,204],[162,220],[164,210],[177,292],[196,328],[216,334],[249,325],[267,314],[299,337]]
 ];
+// Distance inside the painted hairline, in native portrait pixels.
+// Permit a transition band on the hair side of the cut, never across
+// the skin. Leave the uncertain transition to the collar unpainted.
+export function hairMargin(i,u,v){
+ if(i===3)return 300-v;
+ if(i===2)return Math.min(284-v,boundary(temples[0],v)-u);
+ if(i===4)return Math.min(284-v,u-boundary(temples[1],v));
+ return boundary(fringe[i===5?2:i],u)-v;
+}
 function fibres(face,cameras){
  const {w,pixels:p}=face;
  const charts=[0,1,2,3,4,5].map(i=>{

@@ -37,12 +37,12 @@ export function refineProfile(head){
 // Diagnostic DeckRaster views are rendered once before changing any
 // texels. Each sample stores a signed RGB residual and inverse depth.
 // The output remains one fixed material. No view data ships with it.
-export function profileObservations(head,face,cameras,render){
+export function profileObservations(head,face,cameras,render,includeRear=false){
  if(face.w!==1536||face.h!==1024||face.pixels.length!==face.w*face.h*4||
     ![0,35,90,180,-90,-35].every((angle,i)=>cameras[i]?.[0]===angle))
   throw Error('Expected the six registered portraits');
  const frames=[];
- for(const i of [0,1,2,4,5]){
+ for(const i of includeRear?[0,1,2,3,4,5]:[0,1,2,4,5]){
   const [yaw,cx,cy,field,pitch=0,roll=0]=cameras[i];
   if(pitch||roll||!(field>0))throw Error('Expected level portrait cameras');
   const {pixels,depth}=render([head],yaw,1024,1024,cy,field,2*cx,0,0,true);
@@ -64,7 +64,7 @@ export function profileObservations(head,face,cameras,render){
 const clamp=(v,d)=>Math.max(-d,Math.min(d,v));
 // The visibility test uses the subpixel depth buffer at the projected
 // surface point. Reject occluded samples and diminish grazing views.
-export function observeSkin(frame,x,y,z,nx,ny,nz,out){
+export function observeSkin(frame,x,y,z,nx,ny,nz,out,hair=false){
  const {sin,cos,scale,cx,cy,depth,error}=frame;
  const range=8000-x*sin-z*cos;
  const k=8000/range;
@@ -76,7 +76,8 @@ export function observeSkin(frame,x,y,z,nx,ny,nz,out){
  const diff=Math.abs(1000/inv-range);
  const up=cy-y,offset=(cx-256)/scale;
  const incidence=(nx*(8000*sin+offset*cos-x)+ny*up+nz*(8000*cos-offset*sin-z))/range;
- if(diff>=1.75||incidence<.25)return 0;
+ const tolerance=hair?3:1.75;
+ if(diff>=tolerance||incidence<.25)return 0;
  const a=Math.floor(u-.5),b=Math.floor(v-.5),r=u-.5-a,t=v-.5-b;
  const pixel=3*(512*b+a);
  let peak=0;
@@ -85,7 +86,8 @@ export function observeSkin(frame,x,y,z,nx,ny,nz,out){
   out[j]=(1-t)*((1-r)*error[src]+r*error[src+3])+t*((1-r)*error[src+1536]+r*error[src+1539]);
   peak=Math.max(peak,Math.abs(out[j]));
  }
- return incidence*incidence*fade(.25,.53,incidence)*fade(1.75,.35,diff)*fade(67,22,peak);
+ return incidence*incidence*fade(.25,.53,incidence)*fade(tolerance,.35,diff)*
+  (hair?fade(130,63,peak):fade(67,22,peak));
 }
 
 export function finishSkin(head,surface,frames){
