@@ -4,6 +4,16 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
+## Nami Kade 13 · trousers and resting hands
+
+[Front](http://127.0.0.1:9089/?view=body-1&focus=hips&outfit=all&skin) · [Back](http://127.0.0.1:9089/?view=body-4&focus=hips&outfit=all&skin) · [Three-quarter](http://127.0.0.1:9089/?view=body-2&focus=hips&outfit=all&skin) · [Pins](http://127.0.0.1:9089/notes) · [13 audit](art-reference/hearth/kade-13-audit.json)
+
+Take horizontal sections of the unclothed form by intersecting the triangles with planes through the hips and thighs. Measure the inner and outer limits, front and rear depths, centre and side seams. In `kade-trousers.mjs` those measurements plus room for movement define a single surface down to both boot tops. Each horizontal row starts at the back, passes the outside seam and ends at the front. The front and rear seams meet exactly once at the fork. Check that only the waist and two cuffs have free edges. Sample the finished cloth for pocket folds, slanted openings, rear pockets, fly and yoke.
+
+The first cargo pattern intersected the left fingers by 6.6 mm. Turn both forearms slightly at the elbow, carrying the landmarks, sleeves and cuffs with them. After the solve retain only controls centred below 1120 mm and the six body cameras from the new result. Preserve everything else from 12. In the export, cast a lateral ray at each hand vertex towards the clothing. The narrowest gaps are 3.35 mm left and 5.68 mm right across 13,058 samples. This checks the resting pose only. No unwanted base pixels were detected with or without the harness.
+
+The first visible gap between the legs lands 2 px low in front, 12 px low behind, 4 px low in Body 2 and 9 px high in Body 6. The rear and oblique cuts need more work. Silhouette overlap changed in both directions, including a slight loss from the front. All six portrait scores stayed unchanged. The highest remains 96.06%, below the 99% goal. Check the shape and stiffness of the fingers and fabric by eye.
+
 ## Nami Kade 12 · ears and hairline
 
 [Right profile](http://127.0.0.1:9088/?view=face-3&focus=ear&outfit=all&skin) · [Left profile](http://127.0.0.1:9088/?view=face-5&focus=ear&outfit=all&skin) · [Right oblique](http://127.0.0.1:9088/?view=face-2&focus=ear&outfit=all&skin) · [Left oblique](http://127.0.0.1:9088/?view=face-6&focus=ear&outfit=all&skin) · [Both ears](http://127.0.0.1:9088/?view=face-1&outfit=all&skin) · [Pins](http://127.0.0.1:9088/notes) · [12 audit](art-reference/hearth/kade-12-audit.json)
@@ -126,14 +136,14 @@ The current aim is about **99% silhouette overlap per view**, plus close visual 
 # Optional. The reviewed fit already ships as a small JSON file.
 node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-recalculated.json
 # For a new export choose unused directory and report paths.
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-12"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-13"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
 # For the facial audit ROOK_PYTHON needs MediaPipe and NumPy.
 # Use the same pinned task as scripts/segment-rook.py.
 # Omit the last argument for the silhouette, colour and coverage checks alone.
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json" /path/to/face_landmarker.task
 # Restart an existing review with only this line.
-node scripts/play/serve-layers.mjs "$site" 9088
+node scripts/play/serve-layers.mjs "$site" 9089
 ```
 
 The 06 study ID starts with `ce743bc5763b4af6`. Keep this site and older exports unchanged. Different geometry or materials require a new site.

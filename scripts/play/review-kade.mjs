@@ -12,6 +12,8 @@ import {kadeAtlas} from './kade-atlas.mjs';
 import {kadeFinish} from './kade-material.mjs';
 import {audit} from './cast-audit.mjs';
 import {portraitDepth} from './portrait-depth.mjs';
+import {handClearance} from './kade-clearance.mjs';
+import {intervals} from './cast-wardrobe.mjs';
 
 import {shadeConstruction} from './tailor-render.mjs';
 
@@ -27,13 +29,14 @@ if(command==='build'){
   const view=data.views['face-'+k];
   view.ear=[1.687+(view.sin<0?-66:66),1592,-3];
  }
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 12',[kadeAtlas,kadeLandmarks]);
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 13',[kadeAtlas,kadeLandmarks]);
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an
  // exposed shoulder. Sample the actual first visible triangle per pixel.
  const exposure={},frames={},edges={},gear={},lips={},views={};
- let checkMouth;
+ let checkMouth,clearance;
+ const standing={},inseams={};
  const report=audit(site,kadeFinish,(view,show,colors,model,...buffers)=>{
   if(view.name.startsWith('face-')){
    const [,ids,xyz,depth,w,h]=buffers;
@@ -47,6 +50,8 @@ if(command==='build'){
    if(shoulder)gear[view.name]=shoulder;
    return;
   }
+  if(/^body-[1246]$/.test(view.name))standing[view.name]=view;
+  clearance??=handClearance(model);
   function count(meshes,pixels,ids,xyz,depth){
    let covered=0,visible=0;
    for(let i=0;i<depth.length;i++){
@@ -64,6 +69,21 @@ if(command==='build'){
    view.sin,view.cos,(...args)=>{unequipped=count(...args)});
   exposure[view.name]={dressed,unequipped};
  },(name,pixels,detection)=>{
+  if(standing[name]){
+   // First row with daylight between the legs in the calibrated
+   // standing crops. Use the same central strip on both silhouettes.
+   const {width,center}=standing[name];
+   let source,render;
+   for(let y=326;y<=484;y++){
+    const spans=intervals(detection.contours,y+.5);
+    for(let x=Math.round(center)-43;x<Math.round(center)+43;x++){
+     if(!spans.some(([l,r])=>l<=x+.5&&x+.5<r))source??=y;
+     if(!pixels[4*(width*y+x)+3])render??=y;
+    }
+   }
+   if(!source||!render)throw Error('Missing leg opening in '+name);
+   inseams[name]={source,render,deltaPx:render-source};
+  }
   if(checkMouth){
    lips[name]=checkMouth(detection.face);
    checkMouth=null;
@@ -81,9 +101,12 @@ if(command==='build'){
  report.visibleSkin=edges;
  report.shoulders=gear;
  report.exposure=exposure;
+ report.handClearance=clearance;
+ report.inseams=inseams;
  report.silhouetteTarget=.99;
  report.underTarget=Object.keys(report.results).filter(k=>report.results[k].iou<report.silhouetteTarget);
  writeFileSync(path,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+ if(Object.values(clearance).some(c=>c.inside))throw Error('Inspect pocket clearance in '+path);
  if(Object.keys(lips).length!==3||Object.values(lips).some(r=>r.open))throw Error('Inspect lip coverage in '+path);
  if(Object.keys(exposure).length!==8||Object.values(exposure).some(e=>e.dressed||e.unequipped))
   throw Error('Check coverage in '+path);

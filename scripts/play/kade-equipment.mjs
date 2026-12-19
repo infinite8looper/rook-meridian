@@ -1,6 +1,6 @@
 // Hardware and sewing pattern for the Hearth arrivals portrait.
 // Angles run around the body from the right arm towards the sternum.
-export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,section}){
+export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,section,wrist}){
  const {sin,cos,PI,abs}=Math,T=2*PI,F=PI/2;
  const angle=a=>s>0?a:PI-a;
  function edge(name,layer,mat,path,r=1,n=36){seam(side+' '+name,layer,mat,path,r,n)}
@@ -154,14 +154,28 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
   for(const u of [.04,.08,.92,.96])edge(name+' return',layer,'piping',v=>point(u,v,13),1,40);
  }
  pocket('utility pocket','jacket',sleeve,1304,1178,-.86,1.87);
- pocket('cargo pocket','trousers',pants,851,651,-.98,2.03);
- for(const a of [-1,1])edge('trouser crease','trousers','piping',u=>pants(angle(F*a+.08*sin(PI*u)),781-136*u,1.2),.72);
+ // Fold the corners of each thigh pocket and tuck the gusset under
+ // the flap. Keep the upper fold shallow beneath the resting palm.
+ const cargo=(u,v,d=0)=>{
+  const a=angle(-1.24+2.22*u);
+  const edge=abs(2*u-1),corner=clamp((edge-.83)/.17);
+  const y=858-202*v+corner*(v*10-4);
+  const bevel=clamp(Math.min(u,1-u,v,1-v)*19);
+  const gusset=2.7*sin(PI*v)*cos(18*u+.6*sin(7*v));
+  return pants(a,y,1+bevel*(9+gusset+3*v+d));
+ };
+ const flap=(u,v)=>cargo(u,.015+v*(.263-.055*abs(2*u-1)**4),5+1.3*sin(PI*v));
+ patch('cargo pocket','trousers','denim',cargo,40,40);
+ patch('cargo pocket flap','trousers','twill',flap,40,14);
+ for(const v of [.16,.86,.97])edge('cargo flap welt','trousers','piping',u=>flap(u,v),v===.97?1.58:.8,48);
+ for(const u of [.06,.11,.89,.94])edge('cargo return','trousers','piping',v=>cargo(u,.25+.71*v,1),1,40);
+ edge('cargo bottom','trousers','piping',u=>cargo(u,.95,1),1.4,48);
  edge('sleeve seam','jacket','piping',v=>sleeve(angle(.37),1327-441*v,1),1,94);
  edge('outside seam','trousers','piping',v=>pants(angle(0),917-700*v,1),1.25,140);
  band('turned cuff','jacket','twill',sleeve,()=>923,()=>881,3);
  patch('cuff facing','jacket','lining',(u,v)=>{
   const a=angle(T*u),p=sleeve(a,881,3);
-  return mix(p,[223*s,883,34],v*.7);
+  return mix(p,wrist,v*.7);
  },64,5);
  band('diagonal guard','band','leather',sleeve,u=>1034-22*sin(T*u),u=>1007-22*sin(T*u),4);
  band('knee reinforcement','trousers','denim',pants,()=>638,()=>622,2);

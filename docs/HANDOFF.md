@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 13 flight trousers
+
+**Still on Kade.** [13 front](http://127.0.0.1:9089/?view=body-1&focus=hips&outfit=all&skin) · [Rear](http://127.0.0.1:9089/?view=body-4&focus=hips&outfit=all&skin) · [Pins](http://127.0.0.1:9089/notes) · [Method and measurements](NEUTRAL-CAST.md). Preserve `kade-neutral-13` and `rook-layers-0e56f50b5a041471.jsonl` in the local Reviews folder. 13 has the same head and portrait cameras as 12. Return to the ear rim, under-lobe shadow and temple hair in 14. Keep the ears symmetric. Other people, poses and game changes await neutral review.
+
+The new trousers join at the inseams. The left fingers penetrated the cargo pocket by 6.6 mm in the trial. Adjusted the forearms, cuffs and pocket shape and checked 13,058 hand samples in the finished model. Both hands clear the garment. All 14 views, coverage with and without equipment, mouth checks, pin replay, HTTP, Ruff and build passed. The 196-test suite passed on the first cut before the final pocket and fit refinement. No native browser interaction check. The rear trouser opening is still 12 px too low. No view meets 99%.
+
 ## December 19 · Kade 12 ear review
 
 **Latest feedback concerns Kade’s ears.** [Review neutral 12](http://127.0.0.1:9088/?view=face-3&focus=ear&outfit=all&skin) · [Other profile](http://127.0.0.1:9088/?view=face-5&focus=ear&outfit=all&skin) · [Oblique](http://127.0.0.1:9088/?view=face-2&focus=ear&outfit=all&skin) · [Pins](http://127.0.0.1:9088/notes) · [Process and metrics](NEUTRAL-CAST.md). Local Reviews folder `kade-neutral-12` and `rook-layers-dd86917d71c3b417.jsonl`. Keep this and all public studies unchanged. Choose 9089 and a new path for the next one. 11 was an internal hair trial. Removed it and the unpublished 09g and 12g trial folders. Public pages retain separate logs.

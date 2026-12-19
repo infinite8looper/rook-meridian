@@ -12,6 +12,48 @@ import {kadeFinish} from '../scripts/play/kade-material.mjs';
 import {portraitDepth} from '../scripts/play/portrait-depth.mjs';
 import {project} from '../scripts/play/reference-tailor.mjs';
 import {earParts,kadeEar,earBed,clearPinna} from '../scripts/play/kade-ear.mjs';
+import {handClearance} from '../scripts/play/kade-clearance.mjs';
+
+test('a pocket fold extending past either hand is detected on the outermost triangle',()=>{
+ const panel=(x,name)=>({layer:'trousers',name,vertices:[[x,720,0],[x,760,0],[x,720,40]],triangles:[[0,1,2]]});
+ const hands={name:'Kade head and hands',vertices:[[190,730,5],[-195,730,5]]};
+ const result=handClearance([hands,panel(193,'flap'),panel(178,'leg'),panel(-190,'other')]);
+ assert.deepEqual(result.right,{samples:1,inside:1,minMM:-3,piece:'flap'});
+ assert.deepEqual(result.left,{samples:1,inside:0,minMM:5,piece:'other'});
+});
+
+function checkTrousers({vertices,triangles}){
+ // Each internal edge must be traversed once in each direction.
+ const edges=new Map(),border=new Map();
+ for(const tri of triangles){
+  for(let i=0;i<3;i++){
+   const a=tri[i],b=tri[(i+1)%3],key=Math.min(a,b)*vertices.length+Math.max(a,b);
+   const uses=edges.get(key)||[];
+   if(uses.length)assert.deepEqual(uses,[[b,a]]);
+   uses.push([a,b]);
+   edges.set(key,uses);
+  }
+ }
+ assert.equal(vertices.length-edges.size+triangles.length,-1);
+ for(const uses of edges.values())if(uses.length===1){
+  const [[a,b]]=uses;
+  assert.ok(!border.has(a));
+  border.set(a,b);
+ }
+ const rims=[];
+ while(border.size){
+  const start=border.keys().next().value;
+  let a=start,n=0;
+  do{
+   const b=border.get(a);
+   assert.ok(border.delete(a));
+   assert.equal(vertices[b][1],vertices[start][1]);
+   a=b;n++;
+  }while(a!==start);
+  rims.push(n);
+ }
+ assert.deepEqual(rims.sort((a,b)=>a-b),[80,80,160]);
+}
 
 test('Kade has mirrored ear rims, separate studs and local clearance for skin and hair',()=>{
  for(let i=0;i<=40;i++)for(let j=0;j<=30;j++){
@@ -89,6 +131,9 @@ test('Kade keeps clothing, equipment, hair and anatomy independently removable',
  assert.equal(layer('jacket',/zip tooth/).length,176);
  assert.equal(layer('jacket',/utility pocket flap/).length,2);
  assert.equal(layer('trousers',/cargo pocket flap/).length,2);
+ assert.equal(layer('trousers',/seat pocket/).length,2);
+ assert.equal(layer('trousers',/Service trousers/).length,1);
+ checkTrousers(layer('trousers',/Service trousers/)[0]);
  assert.equal(layer('boots',/ lacing/).length,32);
  assert.ok(layer('hair',/^Wisp/).length>50);
  const sweep=layer('hair',/^Part sweep/);

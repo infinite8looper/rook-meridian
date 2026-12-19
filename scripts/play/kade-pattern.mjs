@@ -5,6 +5,7 @@ import {refineSkin} from './kade-skin.mjs';
 import {grid,cord} from './tailor-coat.mjs';
 import {drape,soften} from './tailor-layers.mjs';
 import {portrait} from './kade-portrait.mjs';
+import {serviceTrousers} from './kade-trousers.mjs';
 import {equipment} from './kade-equipment.mjs';
 
 const {sin,cos,PI,abs}=Math, tau=2*PI;
@@ -37,17 +38,20 @@ const leg=[
  [457,62,-107,47,124],[393,65,-121,24,129],[322,61,-120,14,133],
  [263,53,-110,8,136],[230,46,-103,6,137],[193,36,-92,0,137]
 ];
-const hip=[
- [981,148,-98,100],[939,160,-107,104],[900,172,-113,104],
- [855,178,-116,107],[815,171,-109,103],[806,151,-94,88],
- [790,116,-81,75],[778,64,-62,56],[772,4,-30,22]
-];
 const shoe=[
  [233,43,-105,4,137],[215,42,-104,1,137],[182,37,-99,3,137],
  [139,38,-96,13,138],[104,40,-97,42,139],[80,44,-101,60,142],
  [64,46,-103,81,145],[53,49,-106,107,147],[40,52,-109,132,148],
  [27,54,-111,146,148],[14,53,-111,146,148],[0,52,-109,145,148]
 ];
+
+// Swing the forearm out a little about the elbow so the fingertips
+// clear the loaded pockets. The two hands have different resting curls.
+function forearm([x,y,z]){
+ const s=Math.sign(x),a=(s<0?.039:.009)*clamp((1160-y)/74);
+ const u=abs(x)-204,v=y-1110;
+ return [s*(204+u*cos(a)-v*sin(a)),1110+u*sin(a)+v*cos(a),z];
+}
 
 // Reconcile the measured shoulder slope, wrist spacing and heel positions
 // before cutting clothes. Use the same continuous map on hand landmarks.
@@ -66,7 +70,7 @@ function fit([x,y,z],area){
   const [,,,,centre]=section(arm,y-dy);
   const shift=section([[1490,5],[1400,12],[1250,15],[1080,18],[880,13],[756,10]],y)[1];
   const hand=clamp((931-y)/56);
-  return mix(trunk,[s*(centre+(a-shift-centre)*(.84+.22*hand)+hand*5.3),y-dy-4*hand,z*(.86+.14*hand)-7*(1-hand)],armWeight);
+  return mix(trunk,forearm([s*(centre+(a-shift-centre)*(.84+.22*hand)+hand*5.3),y-dy-4*hand,z*(.86+.14*hand)-7*(1-hand)]),armWeight);
  }
  return mix(trunk,[x*.94+s*4*exp((y-674)/146),y,z*.94-5],legWeight);
 }
@@ -94,7 +98,7 @@ export function buildKade(data){
  }
  // Weld the meridian before measuring body clearance. Return a continuous
  // sampler on the finished garment for welts, bindings and removable gear.
- function shell(name,layer,style,rows,s=1,wrinkle=()=>0,n=64){
+ function shell(name,layer,style,rows,s=1,wrinkle=()=>0,n=64,publish=true){
   const top=rows[0][0],bottom=rows.at(-1)[0],count=Math.ceil((top-bottom)/5);
   const m={name,kind:'cloth',layer,segments:n,vertices:[],triangles:[]};
   const isBoot=style==='boot';
@@ -104,13 +108,14 @@ export function buildKade(data){
    for(let i=0;i<n;i++){
     const a=tau*i/n,t=wrinkle(y,a,s),toe=isBoot?clamp((96-y)/66):0;
     const h=power(sin(a));
-    m.vertices.push([s*x+power(cos(a))*(r+t+toe*3)+s*toe*h*7,y,(b+f)/2+h*((f-b)/2+t)]);
+    const p=[s*x+power(cos(a))*(r+t+toe*3)+s*toe*h*7,y,(b+f)/2+h*((f-b)/2+t)];
+    m.vertices.push(rows===arm?forearm(p):p);
     const k=j*n+i,l=j*n+(i+1)%n;
     if(j)m.triangles.push([k-n,l-n,l],[k-n,l,k]);
    }
   }
   drape(m,{name},body,isBoot?3.8:name==='Outer jacket'?8:5);
-  soften(m);add(m,style);
+  soften(m);if(publish)add(m,style);
   return (a,y,d=0)=>{
    const col=((a/tau)%1+1)%1*n,row=clamp((top-y)/(top-bottom))*count;
    const i=Math.floor(col),j=Math.min(count-1,Math.floor(row));
@@ -132,16 +137,22 @@ export function buildKade(data){
    p[2]-=t*(p[1]-limit)*1.08;
   }
  }
- shell('Trouser seat','trousers','denim',hip);
+ const calves={};
+ for(const s of [1,-1]){
+  const side=s>0?'Right':'Left';
+  calves[s]=shell(side+' trouser leg','trousers','denim',leg,s,(y,a)=>
+   4*s*cos(a)*exp((y-674)/146)+(1.32+4*exp((y-421)/154)+2.4*exp((y-276)/62)+1.4*exp((y-562)/51))*(sin(y*.116+s*2+3*cos(a))+.66*sin(y*.205+4*sin(3*a))),64,false);
+ }
+ const {mesh,legs}=serviceTrousers({section,calves,seam,panel});
+ parts.push(mesh);
  const tools={seam,panel,coat,mix,clamp,section};
  for(const s of [1,-1]){
   const side=s>0?'Right':'Left';
   const sleeve=shell(side+' sleeve','jacket','twill',arm,s,(y,a)=>
    (1.4+3.4*exp((y-1093)/105))*(sin(y*.135+s*2+3*cos(a))+.6*sin(y*.24+5*sin(2*a))));
-  const pants=shell(side+' trouser leg','trousers','denim',leg,s,(y,a)=>
-   4*s*cos(a)*exp((y-674)/146)+(1.32+4*exp((y-421)/154)+2.4*exp((y-276)/62)+1.4*exp((y-562)/51))*(sin(y*.116+s*2+3*cos(a))+.66*sin(y*.205+4*sin(3*a))));
+  const pants=legs[s];
   const boot=shell(side+' boot','boots','boot',shoe,s,(y,a)=>exp((y-130)/46)*1.7*sin(y*.28+4*cos(a)));
-  equipment({...tools,s,side,sleeve,pants,boot});
+  equipment({...tools,s,side,sleeve,pants,boot,wrist:forearm([223*s,883,34])});
  }
  // Keep coverage under the removable garments without dyeing any skin.
  // Partition by anatomy once. At the boundary both pieces use the same
