@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Ear clearance, front curls and eye shading
+
+**Review 11** · [Front](http://127.0.0.1:8988/?view=face-1&outfit=all&skin) · [Oblique](http://127.0.0.1:8988/?view=face-2&outfit=all&skin) · [Left](http://127.0.0.1:8988/?view=face-5&outfit=all&skin) · [Standing](http://127.0.0.1:8988/?view=body-2&outfit=all&skin) · [Back](http://127.0.0.1:8988/?view=rear-2&outfit=all&skin). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-07" 8988`. Check `curl -fsS http://127.0.0.1:8988/notes` for 2fa3dcc9fda200a2 and 8987 for Review 10. Keep each pin with its study. No neutral sign-off. Review only, live game unchanged.
+
+**Development 6abe6822** · See REFERENCE-FITTING.md Construction 11. Modeled front and side curls, tapered the short hairs, rebalanced hair shadow and adjusted iris and eyelid shading. Body, wardrobe and joints identical to 10. All six portrait colour errors fell. Both standing rear colours regressed slightly, as did the right profile outline. Pooled 14-view overlap 91.265%, shared RGB error 20.608, exact subject pixels 2,258 of 2,139,460. These are training views. Still far from the requested 99.5% match.
+
+**Checks and next** · Build and 165 tests passed, including profile coverage at each ear. Verified served files, rotated pin replay in JS and reproducible native scores. Live browser preview unavailable. Continue with the neutral fit. Prioritize the two rear angles, quantify shoulder, hip and wrist errors relative to the front and profiles, then address the collar, cuff, hair aliasing and eye edge. Use fresh angles for validation. After neutral approval test poses separately. Repeat with individual body measurements, wardrobe patterns and hair guides for each character, beginning with Kade and Marr. Retain the full game backlog.
+
 ## December 19 · Measured trouser folds, boots and jacket details
 
 **Review 10** · [Rear](http://127.0.0.1:8987/?view=rear-1&outfit=all&skin) · [Other side](http://127.0.0.1:8987/?view=rear-2&outfit=all&skin) · [Front](http://127.0.0.1:8987/?view=body-1&outfit=all&skin) · [Boots](http://127.0.0.1:8987/?view=body-2&outfit=all&skin&focus=feet). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-06a" 8987`. Check `curl -fsS http://127.0.0.1:8987/notes` for a3d67223a9785b08. Keep all earlier pins attached to their actual exports. Rook only, still in neutral review, no approval or change to the live cast.
