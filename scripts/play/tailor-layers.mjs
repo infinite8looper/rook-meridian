@@ -1,7 +1,7 @@
 // The inner surface is read only. Resolve garment clearance in horizontal
 // sections, allowing the outside to expand while retaining measured ease.
 import {skinSurface} from './tailor-surface.mjs';
-import {fronts,fasteners,pocketSeams,sleeveFold,shirtSleeve} from './tailor-coat.mjs';
+import {fronts,shoulderTabs,fasteners,pocketSeams,sleeveFold,shirtSleeve} from './tailor-coat.mjs';
 import {loft} from './tailor-shell.mjs';
 import {shapeJacket,fastenJacket} from './tailor-features.mjs';
 
@@ -138,6 +138,7 @@ export function dress(body,data){
  const details=fastenJacket(get('Jacket'),data,get('Jacket hem'));
  meshes.push(...fasteners(details,get('Jacket hem'),get('Jacket')),...pocketSeams(details));
  const jacket=get('Jacket');
+ meshes.push(...shoulderTabs(jacket,[get('Right sleeve'),get('Left sleeve')]));
  meshes.splice(meshes.indexOf(jacket),1,...fronts(jacket,data.outerwear));
  return {meshes:[...meshes.filter(m=>m.kind!=='cloth'),trousers(meshes.filter(m=>m.kind==='cloth'))],guides:[]};
 }

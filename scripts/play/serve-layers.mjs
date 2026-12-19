@@ -9,7 +9,8 @@ export function serveLayers(site){
  const files=new Map(['index.html','face.png','rear.png','body.png','body.obj','wardrobe.obj','joints.json']
   .map(name=>[name,readFileSync(join(site,name))]));
  if(existsSync(join(site,'hair.obj')))files.set('hair.obj',readFileSync(join(site,'hair.obj')));
- const flags=files.get('index.html').includes('data-flags="10"')?/^[01]{10}$/:/^[01]{9}$/;
+ const index=files.get('index.html');
+ const count=index.includes('data-flags="11"')?11:index.includes('data-flags="10"')?10:9;
  const study=digest(Buffer.concat([...files.values()]));
  const log=join(site,'..','rook-layers-'+study.slice(0,16)+'.jsonl');
  const page=files.get('index.html').toString().replace('data-study=""','data-study="'+study+'"');
@@ -17,7 +18,7 @@ export function serveLayers(site){
   return n&&n.study===study&&typeof n.text==='string'&&n.text.trim().length&&n.text.length<=2000&&
    ['art','solid'].includes(n.surface)&&/^(?:body-[1-6]|face-[1-6]|rear-[12])$/.test(n.view)&&
    ['full','left','right','torso','feet'].includes(n.focus)&&Number.isFinite(n.turn)&&
-   Number.isFinite(n.zoom)&&n.zoom>=1&&n.zoom<=3&&typeof n.flags==='string'&&flags.test(n.flags)&&
+   Number.isFinite(n.zoom)&&n.zoom>=1&&n.zoom<=3&&typeof n.flags==='string'&&n.flags.length===count&&!/[^01]/.test(n.flags)&&
    [n.x,n.y].every(t=>Number.isFinite(t)&&Math.abs(t)<10000);
  }
  const server=createServer(async(req,res)=>{

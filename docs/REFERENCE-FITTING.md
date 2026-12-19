@@ -817,6 +817,24 @@ Follow Construction 05 with a fresh folder such as `rook-layers-03` and port 898
 
 For other characters, remeasure the scalp, part and nape and use their own source geometry and swatches. Keep the guide curves and donor calibration specific to each character. The study is a high-detail neutral asset. It does not add this mesh to real-time gameplay or provide animated hair.
 
+### Construction 08 · continuous facial material and tailored collar
+
+[Front](http://127.0.0.1:8985/?view=face-1&outfit=all&skin) · [Profile](http://127.0.0.1:8985/?view=face-3&outfit=all&skin) · [Oblique](http://127.0.0.1:8985/?view=face-6&outfit=all&skin) · [Native scores](art-reference/hearth/rook-01/layers-08.json)
+
+Follow Construction 05 with a fresh destination `rook-layers-04` on port 8985. Switch **Skin** off for form, or use **Body only** with Skin off. The eleven switches, free turn and zoom are part of the pin, so keep all earlier folders separate. For verification from this checkout run
+
+```sh
+art=docs/art-reference/hearth/rook-01
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-04"
+node scripts/play/score-layers.mjs "$art" "$site" > /tmp/rook-layers-08-check.json
+cmp "$art/layers-08.json" /tmp/rook-layers-08-check.json
+```
+
+- Start from the continuous jaw fit. Measure the height of the lip seam in the front view. Resist moving it the entire distance. The side estimates disagree with the front by several pixels and a full correction degraded both profiles. Apply a symmetric brow, lid, cheek, nose and ear adjustment. Preserve the globe centres, body below the head and mesh connectivity. Check triangle orientations after rounding. Compare visible lower-face edges on rows 244–334 independently of the segmentation used for fitting. RMS pixel distances for 2, 3, 5 and 6 changed from 4.074, 2.754, 1.342, 2.161 to 4.041, 2.546, 1.186, 2.199. The twelve midline points on 3 and 5 worsened from 8.465 and 6.995 to 8.550 and 7.091.
+- Mark skin-only regions on the five visible portraits. Register the sockets and mouth to the head in millimetres. Blend cheek and temple charts around the head axis. Give each ear its own diagonal coordinates so the helix cannot project across the lobe in front view. The eyes have their own radial pigment. These samples are anchored to the same surface at every angle. Some studio lighting is baked into the colours. Untangle that lighting from pigment before shipping the material. Neutral skin and clothing materials are in the review page, with geometry only in the OBJ files.
+- Run smooth curves through the folded collar measurements. Carry the open plackets to their meeting point. Use the same curve for button seats and stitches. Fit each shoulder tab to the highest point of the sleeve and coat underneath. Keep the garment layer separate from the body through export. Inspect the side, back and under the collar with each layer removed in turn.
+- Count exact RGBA matches and silhouette intersection over union across the full native cells, including every missing and extra pixel in the subject union. The colour error is the mean absolute difference per RGB channel over shared pixels only. The script verifies the sheet, cameras and embedded shaders. It never scores empty background as success. The 14-view figures include the paintings used for texture, so they do not measure generalization. Compared with the previous blue study, RGB error went from 26.941 to 22.619 and exact pixels from 897 to 1,417. Overlap worsened from 89.246% to 88.924%. The shoulder tabs add height to already high shoulders. In the front portrait at row 375, the reference spans 125–436 and the new model spans roughly 35–511. Recheck the shoulder slope across body and portrait cameras before accepting the garment. The free-turn crown, ear transitions, neck texture and too-regular shirt front also need work. No 99.5% result or visual approval.
+
 ## Rook 01 · fit texture to the detailed neutral actor
 
 [Texture comparison](http://127.0.0.1:8977/inspect.html#face-1) · [Pin review](http://127.0.0.1:8977/#rook/face-1/sheet) · [Full report](art-reference/hearth/rook-01/pigment-fit.json)

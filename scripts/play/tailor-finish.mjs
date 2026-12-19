@@ -1,6 +1,6 @@
 // The fibre pattern is sampled in the neutral garment's own coordinates.
 // The phase stays with the same patch of cloth as the camera orbits.
-export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair){
+export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
  function hash(x,y,z){
   let n=Math.imul(x,2891336453)^Math.imul(y,2246822519)^Math.imul(z,3266489917);
   n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);
@@ -14,6 +14,8 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair){
    mix(mix(hash(i,j,k+1),hash(i+1,j,k+1),a),mix(hash(i,j+1,k+1),hash(i+1,j+1,k+1),a),b),c);
  }
  const swatch=[];
+ const shirt=meshes.some(m=>m.layer==='shirt');
+ const dressed=shirt&&meshes.some(m=>m.layer==='trousers');
  const surfaces=meshes.map(m=>['coat','flap','pocket','trim','facing','boot'].includes(m.kind)?1:
   ['cotton','cloth','lining','buttonhole'].includes(m.kind)?2:0);
  const taps=[-1,1,-w,w,-4,4,-4*w,4*w,-7*w-7,7*w-7,-7*w+7,7*w+7];
@@ -27,6 +29,17 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair){
     if(ids[q]===ids[j]||depth[j]<=depth[q])continue;
     const dist=range-1/depth[j];
     shadow+=Math.min(1,dist/3)*Math.max(0,1-dist/55);
+   }
+  }
+  const kind=meshes[ids[q]].kind;
+  if(tone&&(kind==='body'||kind==='eye')){
+   const x=xyz[q*3],y=xyz[q*3+1],z=xyz[q*3+2];
+   // Keep the unclothed construction below the neck in blue.
+   const weight=dressed?1:Math.min(1,Math.max(0,(y-(shirt?1310:1440))/36));
+   if(weight){
+    if(kind==='eye')tone.eye(x,y,z,swatch,.86+.0015*pixels[q*4]);
+    else tone.skin(x,y,z,swatch,pixels[q*4]/128,noise(x*1.2,y*1.23,z*1.15));
+    for(let i=0;i<3;i++)pixels[q*4+i]=mix(pixels[q*4+i],swatch[i],weight);
    }
   }
   if(hair&&meshes[ids[q]].layer==='hair'){
@@ -44,7 +57,14 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair){
     const creases=noise((x+z*.4)*.25,y*.29,z*.19);
     const cracks=noise((x+y*.41)*.56,(y-x*.44)*.13,z*.4);
     gain=.65+.35*coarse+.25*(grain-.5)+.25*(creases-.5);
-    wear=Math.max(0,coarse*.58+creases*.43+cracks*.56+grain*.43-1.23)*118;
+    // Fine fissures catch along raised grain, with pale scuffing
+    // where the leather folds back on the collar and pocket flaps.
+    const crease=Math.abs(noise(.29*x+.2*coarse,y*.34+.24*grain,.33*z)-.5);
+    const split=Math.max(0,1-crease*17);
+    const turned=kind==='facing'||kind==='trim'||kind==='flap';
+    const wearMap=coarse*.58+creases*.43+cracks*.56+grain*.43;
+    wear=Math.max(0,wearMap+split*.31-(turned?1.12:1.19))*174;
+    gain+=.19*(grain-.5);
    }else{
     const weave=Math.sin((x+z)*3.8)*Math.sin(y*4.1);
     gain=.87+.17*coarse+.2*(grain-.5)+.042*weave;

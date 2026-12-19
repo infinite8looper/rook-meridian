@@ -6,12 +6,12 @@ import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {once} from 'node:events';
 import {serveLayers} from '../scripts/play/serve-layers.mjs';
 
-for(const count of [9,10])test('layer pins stay local to each review with '+count+' toggles',async t=>{
+for(const count of [9,10,11])test('layer pins stay local to each review with '+count+' toggles',async t=>{
  const root=mkdtempSync(join(tmpdir(),'rook-layer-test-')),site=join(root,'study');
  mkdirSync(site);
  t.after(()=>rmSync(root,{recursive:true,force:true}));
  for(const name of ['index.html','face.png','rear.png','body.png','body.obj','wardrobe.obj','joints.json']){
-  writeFileSync(join(site,name),name==='index.html'?(count===9?'<body data-study="">':'<body data-study="" data-flags="10">'):name);
+  writeFileSync(join(site,name),name==='index.html'?(count===9?'<body data-study="">':`<body data-study="" data-flags="${count}">`):name);
  }
  const {server,study}=serveLayers(site);
  server.listen(0,'127.0.0.1');

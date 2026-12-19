@@ -1,5 +1,6 @@
 // Construct two open fronts from a fitted torso, working in millimetres.
 // Coordinates follow the body. +Z faces out of the chest, +Y is up.
+import {frontDepth} from './tailor-features.mjs';
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 const clamp=x=>Math.max(0,Math.min(1,x));
 const norm=v=>{const d=Math.hypot(...v)||1;return v.map(x=>x/d)};
@@ -78,12 +79,24 @@ function openFront(shell,opening){
  return {mesh:{...shell,vertices,triangles,segments:length},edges};
 }
 
+// Smooth the turned fabric through the measured fold sections. Use
+// one-sided tangents at the cut edges so the tips retain their shape.
+function curve(rows,t){
+ const last=rows.length-1,d=clamp(t)*last,i=Math.min(last-1,Math.floor(d));
+ const a=rows[Math.max(0,i-1)],b=rows[i],c=rows[i+1],e=rows[Math.min(last,i+2)];
+ const v=d-i;
+ return b.map((n,j)=>{
+  const start=(c[j]-a[j])/(i?2:1),end=(e[j]-n)/(i+1<last?2:1);
+  return n+(c[j]-n)*v*v*(3-2*v)+v*(1-v)*((1-v)*start-v*end);
+ });
+}
+
 function collars(out,pattern,layer){
  const shirt=layer==='shirt';
  const kind=shirt?'cotton':'facing',edge=shirt?'buttonhole':'binding';
  const {back,fold}=pattern;
  const rear=(u,v)=>{
-  const a=Math.PI*u,[x,y,z]=sample(back,v),[sx,sy]=sample(fold[0],v);
+  const a=Math.PI*u,[x,y,z]=curve(back,v),[sx,sy]=curve(fold[0],v);
   const t=Math.sin(a);
   return [(sx+(x-sx)*t)*Math.cos(a),sy+(y-sy)*t,z*t];
  };
@@ -94,19 +107,102 @@ function collars(out,pattern,layer){
  for(const sign of [-1,1]){
   const name=(sign===1?'Right ':'Left ')+layer;
   function point(u,v){
-   const p=sample(fold.map(row=>sample(row,u)),v);
+   const p=curve(fold.map(row=>curve(row,u)),v);
+   const roll=Math.sin(Math.PI*v/2)*Math.sin(Math.PI*u);
+   if(shirt){
+    p[2]+=roll*5+v*v*(sign>0?3:1);
+    p[1]+=roll*(sign>0?3:1)+1.6*Math.sin(11*u)*v;
+   }else{
+    p[0]+=4*roll;
+    p[1]+=roll*(5*Math.sin(5*v+u)+sign*1.5);
+    p[2]+=roll*(7+1.8*Math.sin(12*u-3*v));
+   }
    p[0]*=sign;p[2]+=Math.sin(u*Math.PI)*Math.sin(v*Math.PI)*5;
    return p;
   }
-  const front=grid(name+' turn',kind,layer,12,21,point,sign===1);
+  const front=grid(name+' turn',kind,layer,24,30,point,sign===1);
   // A turned collar has a lining and a rolled lip visible in profile.
   out.push(front,{...front,name:name+' underside',kind:shirt?'cottonShade':'liningDark',
    triangles:front.triangles.map(t=>t.slice().reverse()),vertices:front.vertices.map(([x,y,z])=>[x,y-1,z-1.5])});
+  // The crease parallel to the outside edge is a second stitched fold.
+  if(!shirt){
+   const seam=Array.from({length:32},(_,i)=>{
+    const [x,y,z]=point(.785,i/31);
+    return [x+sign*1.2,y+.7,z+1];
+   });
+   out.push(cord(name+' fold seam','binding',layer,seam,1.4));
+   out.push(cord(name+' fold thread','waxed',layer,seam.map(([x,y,z])=>[x+sign*.6,y+.6,z+.8]),.55));
+  }
   const rim=(s,t)=>[...Array.from({length:20},(_,i)=>point(s,t*i/20)),
    ...Array.from({length:13},(_,i)=>point(s*(1-i/12),t))];
   out.push(cord(name+' rolled edge',edge,layer,rim(1,1),shirt?1.6:2.8));
   out.push(cord(name+' topstitch',shirt?'thread':'waxed',layer,rim(.91,.947).map(([x,y,z])=>[x,y+1,z+1]),.75));
  }
+}
+
+// Sewn-on recessed buttons. Use the same placement function as the
+// underlying placket, including where the open sides turn outwards.
+function button(out,name,[x,y,z],radius){
+ const profile=[[.02,1.8],[.57,1.8],[.72,2.8],[.88,3.2],[1,2.2],[1,-.7]];
+ out.push(grid(name,'fastener','shirt',24,5,(u,v)=>{
+  const a=-u*Math.PI*2,[r,h]=sample(profile,v);
+  return [x+radius*r*Math.cos(a),y+radius*r*Math.sin(a),z+h];
+ }));
+ for(const sign of [-1,1]){
+  const axis=[x+1.6*sign,y+.6*sign,z+1.9];
+  out.push(grid(name+' hole '+sign,'binding','shirt',10,1,(u,v)=>{
+   const a=-u*Math.PI*2;
+   return [axis[0]+(.02+1.05*v)*Math.cos(a),axis[1]+(.02+1.05*v)*Math.sin(a),axis[2]];
+  }));
+ }
+ out.push(cord(name+' thread','thread','shirt',[[x-1.6,y-.6,z+2],[x,y,z+2.6],[x+1.6,y+.6,z+2]],.5));
+}
+
+function shirtOpening(out,path,sign){
+ const label=sign>0?'Right':'Left';
+ const point=(u,v)=>{
+  const [x,y,z]=curve(path,.37+.63*v);
+  const roll=Math.sin(u*Math.PI);
+  const fold=clamp((v-.64)/.36)**2;
+  return [x+sign*u*(14+5*v)-sign*fold*(6+8*u),
+   y-5*u-fold*14,z+1.8+3*roll+3*v+fold*(4+1.5*roll)];
+ };
+ out.push(grid(label+' open placket','buttonhole','shirt',10,24,point,sign>0));
+ for(const u of [.13,.88]){
+  const seam=Array.from({length:25},(_,i)=>point(u,i/24));
+  out.push(cord(label+' placket stitch '+u,'thread','shirt',seam,.64));
+ }
+ if(sign>0)button(out,'Open shirt button',point(.55,.51),5.9);
+ else out.push(cord('Open shirt buttonhole','binding','shirt',[point(.48,.43),point(.48,.57)],1.14));
+}
+
+// Work in a top-down frame to drape each leather tab over the actual
+// sleeve cap and jacket seam. The raised edge lies on the same surface.
+export function shoulderTabs(jacket,sleeves){
+ const out=[];
+ const top=m=>({vertices:m.vertices.map(([x,y,z])=>[x,z,y]),
+  triangles:m.triangles.filter(t=>t.some(i=>m.vertices[i][1]>1390))});
+ const chest=top(jacket);
+ for(const m of sleeves){
+  const right=m.name==='Right sleeve',sign=right?1:-1;
+  const sleeve=top(m),name=(right?'Right':'Left')+' shoulder tab';
+  function point(u,v){
+   const x=sign*(93+92*u-4*(2*v-1)**2),z=-41+46*v-3*u;
+   const y=Math.max(frontDepth(chest,x,z),frontDepth(sleeve,x,z));
+   if(!Number.isFinite(y))throw Error('Unseated '+name);
+   return [x,y+2+2.35*Math.sin(v*Math.PI),z];
+  }
+  out.push(grid(name,'facing','jacket',30,12,point,right));
+  for(const [inset,kind,r] of [[0,'binding',1.9],[.095,'waxed',.63]]){
+   const path=[];
+   const along=t=>inset+(1-2*inset)*t;
+   for(let i=0;i<30;i++)path.push(point((1-inset/2)*i/30,inset));
+   for(let i=0;i<12;i++)path.push(point(1-inset/2,along(i/12)));
+   for(let i=30;i>=0;i--)path.push(point((1-inset/2)*i/30,1-inset));
+   out.push(cord(name+' '+kind,kind,'jacket',path.map(([x,y,z])=>[x,y+.5,z]),r));
+  }
+ }
+ return out;
 }
 
 export function fronts(jacket,pattern){
@@ -123,6 +219,7 @@ export function fronts(jacket,pattern){
   for(const [i,path] of edges.entries()){
    const name=(i?'Right ':'Left ')+layer;
    out.push(cord(name+' opening',key==='cotton'?'buttonhole':'binding',layer,path,key==='cotton'?2.2:4.4));
+   if(key==='cotton')shirtOpening(out,path,i?1:-1);
    if(key==='leather')out.push(cord(name+' zip seam','waxed',layer,path.map(([x,y,z])=>[x+(i?7:-7),y,z+.7]),.95));
   }
   collars(out,pattern[key],layer);
@@ -142,10 +239,7 @@ export function fronts(jacket,pattern){
    for(const u of [.12,.88])out.push(cord('Shirt stitching '+u,'thread',layer,centre.map((_,i)=>point(u,i/(centre.length-1))),.85));
    for(let j=0;j<5;j++){
     const [x,y,z]=point(.5,.045+j*.213);
-    out.push(grid('Shirt button '+(j+1),'fastener',layer,20,4,(u,v)=>{
-     const a=-u*Math.PI*2,r=.1+5.1*v;
-     return [x+r*Math.cos(a),y+r*Math.sin(a),z+2.1+1.3*(1-v*v)];
-    }));
+    button(out,'Shirt button '+(j+1),[x,y,z],5.5);
    }
   }
  }
