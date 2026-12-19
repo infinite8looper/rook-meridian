@@ -3,9 +3,14 @@ import {intervals} from './cast-wardrobe.mjs';
 import {kadeContours} from './kade-contours.mjs';
 import {liftTemple} from './kade-ear.mjs';
 import {finishTemples} from './kade-temples.mjs';
+import {refineHead} from './kade-refine.mjs';
 import {lowerFace} from './kade-jaw.mjs';
 
 const field=JSON.parse(readFileSync(new URL('./kade-fit.json',import.meta.url),'utf8'));
+let crop;
+function loadCrop(){
+ return crop??=JSON.parse(readFileSync(new URL('./kade-crop.json',import.meta.url),'utf8'));
+}
 const limit=a=>Math.min(1,Math.max(0,a));
 // One smooth displacement in millimetres for the entire
 // costume and anatomy. Only hair has signed (negative radius) controls. No camera or view index enters this function.
@@ -37,9 +42,31 @@ export function settleHair([x,y,z],sweep,fringe=field.fringe){
  }
  return [x,y+weight*lift/Math.max(total,1),z];
 }
-export function registerKade(data,model){
+// Move the hair in its rest position. The spline is shared by every
+// angle and falls away at the ears, the sideburns and the neckline.
+export function fitCrop([x,y,z],{radius,controls}=loadCrop()){
+ const weight=limit((y-1565)/46)*(.05+.95*Math.max(limit((y-1600)/36),limit((z-8)/42)));
+ if(!weight)return [x,y,z];
+ let dx=0,dy=0,dz=0,mass=0;
+ for(const [a,b,c,u,v,w] of controls){
+  if(Math.abs(y-b)>=radius||Math.abs(x-a)>=radius||Math.abs(z-c)>=radius)continue;
+  const r=1-((x-a)**2+(y-b)**2+(z-c)**2)/(radius*radius);
+  if(r<=0)continue;
+  const s=r**3;
+  mass+=s;dx+=s*u;dy+=s*v;dz+=s*w;
+ }
+ const gain=weight/Math.max(1,mass);
+ return [x+gain*dx,y+gain*dy,z+gain*dz];
+}
+
+export function registerKade(data,model,{fitHair=true}={}){
  for(const [name,v] of Object.entries(data.views)){
-  const [yaw,x,y,scale,roll]=field.cameras[name];
+  let [yaw,x,y,scale,roll]=field.cameras[name];
+  // The right oblique has less foreshortening between the near ear
+  // and the pupils than the body-only outline fit predicts.
+  if(name==='face-2'){
+   yaw-=1.95;x+=5.45;y-=.15;scale*=.998;roll+=.13;
+  }
   const a=yaw*Math.PI/180,r=roll*Math.PI/180;
   Object.assign(v,{center:x,level:y,scale,sin:Math.sin(a),cos:Math.cos(a),rollSin:Math.sin(r),rollCos:Math.cos(r),
    camera:[yaw,x,y/1000,v.height/scale/1000,0,roll]});
@@ -56,5 +83,9 @@ export function registerKade(data,model){
   });
   if(m.digits)for(const [key,chain] of Object.entries(m.digits))m.digits[key]=chain.map(p=>fittedPoint(p));
  }
- return finishTemples(model);
+ finishTemples(model);
+ if(!fitHair)return model;
+ for(const m of model)if(m.layer==='hair')
+  m.vertices=m.vertices.map(p=>fitCrop(p).map(x=>+x.toFixed(3)));
+ return refineHead(model);
 }

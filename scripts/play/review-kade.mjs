@@ -32,20 +32,26 @@ if(command==='build'){
   view.ear=[1.687+(view.sin<0?-66:66),1592,-3];
   view.jaw=[1.687,1542,67];
  }
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 17',[kadeAtlas,kadeLandmarks,jawHeight]);
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 18',[kadeAtlas,kadeLandmarks,jawHeight]);
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an
  // exposed shoulder. Sample the actual first visible triangle per pixel.
  const exposure={},frames={},edges={},gear={},lips={},views={};
  let checkMouth,clearance;
- const standing={},inseams={},ears={},neckline={};
+ const standing={},inseams={},ears={},studBacks={},neckline={};
  const jaw={},profiles={};
  const report=audit(site,kadeFinish,(view,show,colors,model,...buffers)=>{
   if(view.name.startsWith('face-')){
    const [,ids,xyz,depth,w,h]=buffers;
    const ear=earFit(view.name,model,ids,depth,w,h);
    if(ear)ears[view.name]=ear;
+   if(view.name==='face-4'){
+    for(const side of ['Left','Right']){
+     const parts=model.map(m=>m.name===side+' stud back'||m.name===side+' clutch');
+     studBacks[side]=ids.reduce((n,id,j)=>n+(depth[j]&&parts[id]?1:0),0);
+    }
+   }
    const nape=napeFit(view.name,model,ids,depth,w,h);
    if(nape)neckline[view.name]=nape;
    const profile=profileSeal(view,show,colors,model,shadeConstruction);
@@ -115,6 +121,7 @@ if(command==='build'){
  report.exposure=exposure;
  report.handClearance=clearance;
  report.ears=ears;
+ report.studBackPixels=studBacks;
  report.neckline=neckline;
  report.jaw=jaw;
  report.profileSeal=profiles;
@@ -124,6 +131,7 @@ if(command==='build'){
  writeFileSync(path,JSON.stringify(report,null,2)+'\n',{flag:'wx'});
  if(Object.keys(profiles).length!==2||Object.values(profiles).some(r=>r.open))throw Error('Inspect profile seal in '+path);
  if(Object.values(clearance).some(c=>c.inside))throw Error('Inspect pocket clearance in '+path);
+ if(!studBacks.Left||!studBacks.Right)throw Error('Check rear of earrings in '+path);
  const studs=Object.values(ears).flatMap(view=>Object.values(view));
  if(studs.length!==6||studs.some(s=>!s.studPixels||!s.earPixels))throw Error('Check visible ears in '+path);
  if(Object.keys(lips).length!==3||Object.values(lips).some(r=>r.open))throw Error('Inspect lip coverage in '+path);

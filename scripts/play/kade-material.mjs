@@ -259,12 +259,16 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
     const outer=clamp((y-1574)/12)*clamp((3-z)/6);
     const groove=clamp((62-abs(x-1.69))/7);
     const lobe=bell((y-1570)/10)*bell((z-5)/10);
-    const canal=bell((dy-1)/5.8)*bell((z-(x>0?7:9))/3.8);
+    const canal=bell((dy-1)/6.5)*bell((z-(x>0?9:10))/3.9);
+    // As the helix turns away it loses the highlight. The diagonal
+    // notch below the opening separates the tragus and the lower rim.
+    const bevel=clamp((-9-z-.35*dy)/7)*clamp((abs(x)-65)/6);
+    const notch=bell((dy+9+.58*(z-6))/2.6)*bell((z-7)/6.5);
     const tip=clamp((1577-y)/11)*clamp((70-abs(x-1.69))/8);
     const edgeShade=bell((z+13+.47*dy)/6)*clamp((67-abs(x-1.69))/7);
     const inner=clamp((z-11)/6)*clamp((y-1577)/6);
     value+=(.82+.17*light+grain*.041+high*(.08*back-.036*groove)+relief+roll*outer+.11*lobe
-     -.39*canal-.27*tip+foldLight-.36*shade-.25*edgeShade-.31*inner-value)*earWeight(x,y,z);
+     -.56*canal-.2*bevel-.21*notch-.27*tip+foldLight-.36*shade-.25*edgeShade-.31*inner-value)*earWeight(x,y,z);
    }else if(y>1530&&y<1635&&abs(x-1.69)>32&&z<40){
     // Local contact shadows where the ear overhangs the jaw and
     // where the sideburns touch the temple. Fixed in head space.

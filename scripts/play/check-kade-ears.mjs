@@ -103,7 +103,11 @@ section{align-items:start}section a{min-width:0}h2{scroll-margin-top:8rem}
 <aside><label><input type="checkbox" id="align"> Overlay pairs</label>
 <label>Painting <input type="range" id="mix" aria-label="Model opacity" value="50" min="0" max="100"> Model</label>
 <a href="#jaw">Jaw</a><a href="#ears">Ears</a><a href="#hair">Hair</a></aside>
-${jaw()}<article id="ears">${side(1)}${side(-1)}</article>${hair()}</main>
+${jaw()}<article id="ears">${side(1)}${side(-1)}
+<h2>Behind the lobes</h2><section>
+${pair([4,109,168],'Left from behind',128,'full')}
+${pair([4,317,164],'Right from behind',128,'full')}
+</section></article>${hair()}</main>
 <script>
 const align=document.getElementById('align'),mix=document.getElementById('mix');
 function refresh(){

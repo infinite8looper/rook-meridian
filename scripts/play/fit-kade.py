@@ -103,7 +103,7 @@ def sample(k, p, t, cam):
     return score(m, targets[k]), *boundary(m, d, ids, t, cam, fields[k])
 
 
-def boundary(m, d, ids, t, cam, target_field):
+def boundary(m, d, ids, t, cam, target_field, adjacent=None):
     m2 = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
     # Subpixel boundaries recovered at transitions between pixel centres
     y, x = np.where(m[:, :-1] != m[:, 1:])
@@ -121,6 +121,8 @@ def boundary(m, d, ids, t, cam, target_field):
         & (v > 2)
         & (v < m.shape[0] - 2)
     )
+    if adjacent is not None:
+        good &= adjacent[np.r_[y, yy + 1 - bb], np.r_[x + 1 - b, xx]]
     r, c = row[good], col[good]
     gx = np.r_[x + 1 - b, xx][good]
     gy = np.r_[y, yy + 1 - bb][good]
@@ -499,6 +501,102 @@ def solve(n):
     )
 
 
+def solve_crop():
+    """Fit the swept crop as a single smooth 3D field over the actual locks."""
+    # Calibrated portraits, including the baked optical roll. Keep the
+    # opposite three-quarter portrait out of the outer silhouette solve.
+    keys = [f"face-{i}" for i in range(1, 7)]
+    for k in keys:
+        cams[k][4] = math.radians(vs[k]["camera"][5])
+    radius = 48
+    # Regular lattice close to the hair. Only move existing hair points.
+    original = points[hair].astype(float)
+    centres = np.unique(np.rint(original[original[:, 1] > 1565] / 27), axis=0) * 27
+
+    def weights(p):
+        x, y, z = p.T
+        high = np.clip((y - 1600) / 36, 0, 1)
+        front = np.clip((z - 8) / 42, 0, 1)
+        gain = np.clip((y - 1565) / 46, 0, 1) * (0.05 + 0.95 * np.maximum(high, front))
+        dist = sum((p[:, j, None] - centres[:, j]) ** 2 for j in range(3))
+        b = np.maximum(0, 1 - dist / radius**2) ** 3
+        return b * (gain / np.maximum(1, b.sum(axis=1)))[:, None]
+
+    # Cache only nonzero weights. Points and normals for the solve are
+    # re-sampled from the depth buffer after each change in silhouette.
+    spans = []
+    for i in range(0, len(original), 4096):
+        b = weights(original[i : i + 4096])
+        ii, jj = np.nonzero(b)
+        spans.append((i + ii, jj, b[ii, jj]))
+    index, anchor, influence = [np.concatenate(t) for t in zip(*spans)]
+    p = points.copy()
+
+    def observations(k):
+        cam = cams[k]
+        depth, ids = frame(vs[k], cam, p)
+        visible = np.where(depth > 0, surface[ids], 0)
+        mask = np.uint8(depth > 0)
+        outer = boundary(mask, depth, ids, faces, cam, fields[k])
+        samples = [] if k == "face-6" else [(outer, 1.0)]
+        # At the internal hairline the depth must come from the lock,
+        # rather than the recessed forehead below it.
+        if k in ("face-1", "face-2", "face-6"):
+            target = -parts[k][3]
+            fringe = boundary(
+                np.uint8(visible == 4),
+                depth,
+                ids,
+                faces,
+                cam,
+                target,
+                adjacent=visible == 3,
+            )
+            _, _, pts, _, _ = fringe
+            active = (pts[:, 2] > 48) & (pts[:, 1] < 1690) & (abs(fringe[0]) < 19)
+            samples.append(
+                (tuple(row[active] for row in fringe), 3.25 if k == "face-1" else 2.7)
+            )
+        rows = []
+        for (d, _, xyz, normal, ix), importance in samples:
+            good = hair[ix] & (xyz[:, 1] > 1565)
+            normal, d, ix, xyz = normal[good], d[good], ix[good], xyz[good]
+            basis = weights(xyz - (p[ix] - points[ix]))
+            A = np.hstack([basis * nx[:, None] for nx in normal.T])
+            w = importance / np.sqrt(1 + (d / 5) ** 2)
+            rows.append((A, d, w))
+        return score(mask, targets[k]), rows
+
+    c = np.zeros((len(centres), 3))
+    penalty = 1.9
+    for step in range(10):
+        batches = list(pool.map(observations, keys))
+        scores = [s for s, _ in batches]
+        print(step, *np.round(scores, 4), flush=True)
+        A, d, w = [
+            np.concatenate(t) for t in zip(*(r for _, batch in batches for r in batch))
+        ]
+        h = A.T * w
+        change = np.linalg.solve(
+            h @ A + penalty * np.eye(c.size), -h @ d - penalty * c.T.ravel()
+        )
+        c = np.clip(c + 0.68 * change.reshape(3, -1).T, -10, 10)
+        for j in range(3):
+            p[hair, j] = original[:, j] + np.bincount(
+                index, influence * c[anchor, j], minlength=len(original)
+            )
+    return dict(
+        radius=radius,
+        controls=[
+            [*map(int, pos), *np.round(delta, 4)]
+            for pos, delta in zip(centres, c)
+            if np.linalg.norm(delta) > 0.001
+        ],
+    )
+
+
 if __name__ == "__main__":
     with open(sys.argv[1], "x") as out:
-        json.dump(solve(12), out, separators=(",", ":"))
+        json.dump(
+            solve_crop() if data.get("crop") else solve(12), out, separators=(",", ":")
+        )

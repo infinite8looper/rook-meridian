@@ -4,6 +4,7 @@
 // outline with the back of the ear higher than the front.
 import {grid,cord} from './tailor-coat.mjs';
 
+export const earSegments=96;
 const outline=[
  [1593,16],[1601,14],[1610,11],[1619,5],[1624,-3],[1625,-11],
  [1622,-17],[1617,-20],[1610,-22],[1602,-22],[1593,-20],[1584,-16],
@@ -87,7 +88,7 @@ export function earParts(side,s){
    y+shift+(s>0?1.8:3.5)*rear+1.25*front,
    z+forward+(s>0?2.35:5.25)*rear-1.25*front-2*root];
  }
- const auricle=grid(side+' auricle','body','base',96,60,seat,s<0);
+ const auricle=grid(side+' auricle','body','base',earSegments,60,seat,s<0);
  const [x,y,z]=seat(.785,.486);
  function setting(name,radius,offset,depth,finish){
   const part=grid(side+name,'hardware','band',24,14,(u,v)=>{

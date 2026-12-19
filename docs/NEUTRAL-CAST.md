@@ -4,6 +4,21 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
+## Nami Kade 18 · lower rims, piercings and swept hair
+
+[Ears including the back](http://127.0.0.1:9094/check.html#ears) · [Six portraits](http://127.0.0.1:9094/check.html#hair) · [Right three-quarter with pins](http://127.0.0.1:9094/?view=face-2&focus=ear&outfit=all&skin) · [Notes](http://127.0.0.1:9094/notes) · [Audit](art-reference/hearth/kade-18-audit.json)
+
+Keep 17 available for its own pins. Use 18 for new feedback. The ear page pairs each painting with the actual model and includes two rear crops plus twelve intermediate turns. The extra turns are visual checks. Only the paired views have matching art. Rear links open the whole portrait so the correct side can be marked. Kade remains a neutral study.
+
+### Repeat the fit
+
+1. Inspect the pupils, nose, jaw and ear together before moving cartilage. For the right three-quarter camera, correct yaw, centre, level, scale and roll together. The jaw landmark error in this view fell from 4.11 to 2.13 px, while brow error increased from 1.76 to 2.90 px. Adjust cheek volume on both sides in head coordinates, preserving the mouth and eyes.
+2. Fit the hair after the outfit and head. The optional `--crop` solve starts from the registered mesh without any previous crop displacement. At each iteration, render depth, identify exposed hair and back-project the silhouette and skin-adjacent boundary into a common field of 3D displacements. Use portraits 1–5 for the outer outline and 1, 2 and 6 for the internal hairline. Portrait 6 informed the hair and camera, so it cannot establish independent accuracy. The Python solve and JavaScript export use the same compact 48 mm support. Apply only to hair. Regenerating the field reproduced the committed JSON byte for byte.
+3. Model the fold and attachment as part of the pinna. Smooth the lower rim across its seam, preserving the bowl above it. Move each rigid setting with its own piercing and intersect the back of the actual lobe to place a separate post, backing and clasp. Inspect the exposed head without hair, then restore the short locks behind the ears and check the visible surfaces again. Keep ear pigment, hair and metal separate.
+4. Compare at 512 px using the same 27 rim samples, six front-visible studs and two rear settings. Check for hair hiding the tips by turning the head. Mean horizontal rim error dropped from 4.20 to 3.35 px. The largest remaining rim miss is 8.5 px in the right three-quarter painting. Both rear settings show through gaps in the hair (17 and 18 pixels). The two oblique studs still differ horizontally by 6.72 and 7.17 px. Avoid correcting one stud by distorting the lobe in profile.
+
+All six portrait outlines improved. Their intersection over union ranges from 93.39% to 96.80%. The visible face skin masks overlap by 91.28–93.65%. Full-body and rear views remain at 85.4–94.9%. None reaches 99%. Inspect the sharp sideburn ends, angular hairline, shading in the ear openings, rear lobe shape, brow and cheek from both sides before sign-off. Keep the hands, harness and trouser fit on the list.
+
 ## Nami Kade 17 · ear roots, temples and neckline
 
 [Six hair comparisons](http://127.0.0.1:9093/check.html#hair) · [Ear pairs and turns](http://127.0.0.1:9093/check.html#ears) · [Right three-quarter](http://127.0.0.1:9093/?view=face-2&focus=ear&outfit=all&skin) · [Back](http://127.0.0.1:9093/?view=face-4&outfit=all&skin) · [Pins](http://127.0.0.1:9093/notes) · [17 audit](art-reference/hearth/kade-17-audit.json)
@@ -211,8 +226,10 @@ The current aim is about **99% silhouette overlap per view**, plus close visual 
 ```sh
 # Optional. The reviewed fit already ships as a small JSON file.
 node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-recalculated.json
+# Optional. Uses the committed head and outfit fit and writes only the hair field.
+node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-crop-recalculated.json --crop
 # For a new export choose unused directory and report paths.
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-17"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-18"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
 # Create the optional portrait comparison once, before starting the server.
 node scripts/play/check-kade-ears.mjs "$site"
@@ -221,7 +238,7 @@ node scripts/play/check-kade-ears.mjs "$site"
 # Omit the last argument for the silhouette, colour and coverage checks alone.
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json" /path/to/face_landmarker.task
 # Restart an existing review with only this line.
-node scripts/play/serve-layers.mjs "$site" 9093
+node scripts/play/serve-layers.mjs "$site" 9094
 ```
 
 The 06 study ID starts with `ce743bc5763b4af6`. Keep this site and older exports unchanged. Different geometry or materials require a new site.

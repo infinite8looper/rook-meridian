@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 18 portrait fit
+
+**Kade 18 is the current neutral review.** [Ear comparisons and turns](http://127.0.0.1:9094/check.html#ears) · [Portraits](http://127.0.0.1:9094/check.html#hair) · [Right oblique pins](http://127.0.0.1:9094/?view=face-2&focus=ear&outfit=all&skin) · [Notes](http://127.0.0.1:9094/notes). Restart and fitting instructions are in [NEUTRAL-CAST](NEUTRAL-CAST.md). Local log `rook-layers-52da34d7cef7a9b3.jsonl`. Check 9094 for new pins, retaining older notes with their original exports.
+
+18 adjusts the right oblique camera and both cheeks, fits a hair-only 3D field, clears the temple, rounds the lower ear, separates the opening and adds studs with actual posts and backs. Mean rim error across 27 samples fell from 4.20 to 3.35 px. The worst right upper rim miss fell from 13.5 to 8.5 px. Both earring backs are visible in the new rear pairs. All six portrait silhouettes improved to 93.39–96.80% IoU. All 14 views remain below 99%. The right oblique jaw improved but brow error increased. See [audit](art-reference/hearth/kade-18-audit.json).
+
+Build, 205 focused tests, Ruff, reproducible hair field, lip, pocket, coverage and earring checks passed. Checked HTTP, 50 images, slider, links and ear pin replay in the viewer VM. Inspected six paired portraits, eight ear pairs and twelve turns. Native browser interaction still unverified.
+
+Continue on Kade alone. Refine the upper rim and the opening beneath the short sideburn, the still angular hairline, fine hair at the temples, cheek and brow. Inspect bare skin separately. Keep her harness, trousers and hands on the list. Do not advance to Olin Marr or pose or replace game actors until neutral review. Rook 17 remains accepted.
+
 ## December 19 · Kade 17 temples and neckline
 
 **Kade 17 is the current neutral review.** [Whole cut](http://127.0.0.1:9093/check.html#hair) · [Ear pairs and turns](http://127.0.0.1:9093/check.html#ears) · [Pins](http://127.0.0.1:9093/notes) · [Method and results](NEUTRAL-CAST.md). Preserve Reviews directory `kade-neutral-17` and log `rook-layers-bbd75758a145aa92.jsonl`. Use a fresh path and port for each revision. Pins apply only to the render reviewed.

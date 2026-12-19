@@ -2,7 +2,8 @@ import {skinFit,shoulderFit,shoulderMask,fittingMask,mouthFit,earFit,napeFit} fr
 import {finishTemples,mastoid} from '../scripts/play/kade-temples.mjs';
 import {kadeLandmarks} from '../scripts/play/kade-portrait.mjs';
 import {kadeAtlas} from '../scripts/play/kade-atlas.mjs';
-import {fittedPoint,settleHair} from '../scripts/play/kade-registration.mjs';
+import {malar,refineHead,studBack} from '../scripts/play/kade-refine.mjs';
+import {fittedPoint,settleHair,fitCrop} from '../scripts/play/kade-registration.mjs';
 import {kadeContours} from '../scripts/play/kade-contours.mjs';
 import {intervals} from '../scripts/play/cast-wardrobe.mjs';
 import {readFileSync} from 'node:fs';
@@ -131,6 +132,39 @@ test('the profile hair check ignores clothing and thin flyaways and reports unco
  assert.equal(fit(5).rows[0].deltaPx,0);
  assert.equal(fit(5).missing,6);
  assert.equal(fit(5).meanAbsolutePixels,null);
+});
+
+test('Kade has a rigid setting, a through post and separate clutch at each lobe',()=>{
+ for(const [name,s] of [['Left',-1],['Right',1]]){
+  const parts=earParts(name,s);
+  const offset=([,stud,inset])=>inset.vertices[0].map((q,i)=>q-stud.vertices[0][i]);
+  const before=offset(parts);
+  const [ear,stud,,post,back,clutch,...hair]=refineHead(parts);
+  assert.ok(offset(parts).every((q,i)=>Math.abs(q-before[i])<1e-8));
+  assert.ok([post,back,clutch].every(m=>m.kind==='hardware'&&m.layer==='band'));
+  assert.ok(hair.every(m=>m.layer==='hair'&&m.vertices.flat().every(Number.isFinite)));
+  const centre=row=>row[0].map((_,i)=>row.reduce((sum,p)=>sum+p[i],0)/row.length);
+  const pin=centre(post.vertices.slice(-7)),tip=centre([stud.vertices[0],stud.vertices.at(-1)]);
+  assert.ok(pin[2]<tip[2]-4);
+  for(const m of [back,clutch]){
+   const a=m.vertices[0],b=m.vertices.at(-1);
+   assert.ok(Math.hypot(a[0]-pin[0],a[1]-pin[1])<1e-8);
+   assert.ok(b[2]<pin[2]+.1&&a[2]>pin[2]);
+  }
+  assert.throws(()=>studBack({...ear,triangles:[]},stud),/misses lobe/);
+ }
+});
+
+test('the crop field fades out below the ear and the cheek fit is symmetric',()=>{
+ const field={radius:48,controls:[[0,1650,67,2,-3,5]]};
+ assert.deepEqual(fitCrop([0,1650,67],field),[2,1647,72]);
+ for(const p of [[0,1564,67],[48,1650,67],[92,1660,64]])assert.deepEqual(fitCrop(p,field),p);
+ for(const p of [[1.687,1567,102],[53,1612,87],[92,1547,38]])assert.deepEqual(malar(p),p);
+ for(let a=15;a<=70;a+=3)for(let y=1510;y<=1608;y+=3){
+  const l=malar([1.687-a,y,91]),r=malar([1.687+a,y,91]);
+  assert.ok(Math.hypot(l[0]+r[0]-3.374,l[1]-r[1],l[2]-r[2])<1e-8);
+  assert.ok(malar([2.687+a,y,91])[0]-r[0]>.65);
+ }
 });
 
 test('the ear root is supported by skin even with the separate cut removed',()=>{
