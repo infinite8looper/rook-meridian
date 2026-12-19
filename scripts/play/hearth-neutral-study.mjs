@@ -13,6 +13,8 @@ import {fitCollar} from './rook-collar.mjs';
 import {fitJaw,checkJaw} from './rook-jaw.mjs';
 import {refineProfile,profileObservations,finishSkin} from './rook-profile.mjs';
 import {matchSurface,reflectedDepth,shapeCheeks} from './rook-mirror.mjs';
+import {turnMaterials} from './rook-turn-materials.mjs';
+import {fitTurn} from './rook-turnup.mjs';
 import {fabricViews,fitCanvas} from './rook-canvas.mjs';
 import {fitDrape} from './rook-drape.mjs';
 import {bootLeather,fitFootwear} from './rook-footwear.mjs';
@@ -38,7 +40,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit','--sweep-fit','--boot-fit','--mirror-fit','--drape-fit','--canvas-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit','--sweep-fit','--boot-fit','--mirror-fit','--drape-fit','--canvas-fit','--turn-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -50,7 +52,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const canvasFit=variant==='--canvas-fit';
+const turnFit=variant==='--turn-fit';
+const canvasFit=variant==='--canvas-fit'||turnFit;
 const drapeFit=variant==='--drape-fit'||canvasFit;
 const mirrorFit=variant==='--mirror-fit'||drapeFit;
 const bootFit=variant==='--boot-fit'||mirrorFit;
@@ -88,7 +91,7 @@ if(volume){
  }
 }
 const {output,decode}=studyAssets(site,{fromSource:!!art});
-let surface,coat,leather,canvas;
+let surface,coat,leather,canvas,turn;
 const roles=art?[reference.role]:['rook','kade','bartender'];
 const angles={front:0,quarter:40,profile:90,back:180,reverse:-90,other:-40};
 const framing={body:[940,2000,.91,1.97],face:[1160,1160,1.549,.56]};
@@ -109,6 +112,7 @@ const capture=run(`role=>{
 // transforms. This also catches accidental in-place deformation by a view.
 function fingerprint(draws){
  const hash=createHash('sha256');
+ if(turn)hash.update('turn').update(turn.pixels);
  if(canvas)hash.update('trouserCanvas').update(canvas.pixels);
  if(leather)hash.update('bootLeather').update(leather.pixels);
  if(surface)hash.update('skinAtlas').update(surface.pixels);
@@ -156,7 +160,7 @@ const render=run(`(decode)=>{
    return withDepth?{pixels:r.frame.data,depth:r.depth}:r.frame.data;
  };
 }`)(path=>{
- const atlas=path==='rook-fit-canvas'?canvas:path==='rook-fit-leather'?leather:
+ const atlas=path==='rook-fit-turn'?turn:path==='rook-fit-canvas'?canvas:path==='rook-fit-leather'?leather:
    path==='rook-fit-coat'?coat:path==='rook-fit-face'?surface:null;
  return atlas?[atlas]:decode(path);
 });
@@ -361,6 +365,10 @@ for(const role of roles){
    standingRig(rig);
    const views=fabricViews(draws,original,rig,decode,render);
    canvas=fitCanvas(draws,views);
+ }
+ if(turnFit){
+   console.log('Turned sleeve',fitTurn(draws));
+   turn=turnMaterials(draws,decode('rook-fit-rear')[0]);
  }
  ids[role]=fingerprint(draws);
  if(art)captureReference(draws,role,ids[role]);

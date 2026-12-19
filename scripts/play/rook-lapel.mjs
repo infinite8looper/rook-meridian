@@ -5,7 +5,7 @@ const ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Pack swatches in rest space. The long edge follows the U axis and
 // the third corner has its true perpendicular height. This also works
 // for narrow piping, whose area is tiny relative to its longest edge.
-export function bakeCloth(draws,sample,swatch='coat'){
+export function bakeCloth(draws,sample,swatch='coat',classify){
  const width=4096,islands=[];
  for(const d of draws){
   const m=d.obj.m,p=m.p,uv=m.panelUV.slice();
@@ -21,10 +21,10 @@ export function bakeCloth(draws,sample,swatch='coat'){
    const along=b.map((x,j)=>(x-a[j])/edge);
    const foot=clamp(c.reduce((sum,x,k)=>sum+(x-a[k])*along[k],0),0,edge);
    const rise=c.map((x,j)=>x-a[j]-foot*along[j]),height=Math.hypot(...rise);
-   const density=swatch==='canvas'?1.55:Math.max(...verts.map(v=>v[1]))>1340?1.94:1.15;
+   const density=swatch==='turn'?1.9:swatch==='canvas'?1.55:Math.max(...verts.map(v=>v[1]))>1340?1.94:1.15;
    const w=Math.ceil(edge*density),h=Math.ceil(height*density)||1;
    if(!(w>0&&w+4<width&&h<=8190))throw Error('Invalid cloth patch');
-   const t=foot*w/edge,tag=roll?'roll':sleeve?'sleeve':m.e[i];
+   const t=foot*w/edge,tag=classify?classify(d,i):roll?'roll':sleeve?'sleeve':m.e[i];
    const blend=tag===-6?0:tag===-5?.61:.93;
    islands.push({a,b,c,w,h,t,f,i,uv,tag,blend});
   }
@@ -60,13 +60,13 @@ export function bakeCloth(draws,sample,swatch='coat'){
  }
  return {w:width,h:height,pixels};
 }
-function swatch(map,x,y,out){
+export function swatch(map,x,y,out){
  x=clamp(x-.5,0,map.w-1.01);y=clamp(y-.5,0,map.h-1.01);
  const u=Math.floor(x),v=Math.floor(y),i=4*(u+map.w*v);
  const dx=x-u,dy=y-v,k=i+4*map.w,p=map.pixels;
  for(let c=0;c<3;c++)out[c]=mix(mix(p[i+c],p[i+c+4],dx),mix(p[k+c],p[k+4+c],dx),dy);
 }
-function bounce(x,l,h){
+export function bounce(x,l,h){
  const span=h-l,u=(x-l)/span;
  return l+span*Math.abs(u-2*Math.round(u*.5));
 }

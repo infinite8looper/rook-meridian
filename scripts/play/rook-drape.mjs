@@ -15,7 +15,7 @@ function quadratic(x){
 
 // Tensor-product quadratic B-splines. Periodic around the seam, clamped
 // along the limb. The three active basis weights sum to one on each axis.
-function radial(profile,level,theta){
+export function radial(profile,level,theta){
  let delta=0;
  for(let j=Math.round(level)-1;j<=Math.round(level)+1;j++){
   const row=profile[Math.max(0,Math.min(profile.length-1,j))];
@@ -60,7 +60,7 @@ function normal(p,i){
  return [b*f-c*e,c*d-a*f,a*e-b*d];
 }
 
-export function clothStats(before,after){
+export function clothStats(before,after,limit=14){
  const src=before.obj.m.p,dst=after.obj.m.p;
  if(!src.length||dst.length!==src.length||dst.length%9)throw Error('Changed cloth topology');
  let minCosine=1,minArea=1,maxMM=0;
@@ -75,7 +75,7 @@ export function clothStats(before,after){
    maxMM=Math.max(maxMM,Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]));
   }
  }
- if(!(maxMM<14))throw Error('Excessive drape at '+before.key);
+ if(!(maxMM<limit))throw Error('Excessive drape at '+before.key);
  return {triangles:src.length/9,minCosine,minArea,maxMM};
 }
 

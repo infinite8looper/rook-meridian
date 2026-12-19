@@ -14,7 +14,7 @@ function hash(i,j,k){
 }
 // Sampling the same field on both sides of a split vertex avoids a
 // change of pattern when the texture island turns the corner.
-function grain(x,y,z){
+export function grain(x,y,z){
  const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);
  const u=x-i,v=y-j,w=z-k;
  const line=(b,c)=>mix(hash(i,b,c),hash(i+1,b,c),u);
