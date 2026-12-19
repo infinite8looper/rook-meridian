@@ -91,7 +91,29 @@ function curve(rows,t){
  });
 }
 
-function collars(out,pattern,layer){
+// Support the underside on the actual cut cloth. Use an oblique
+// projection so the top of the shoulder and chest share one chart.
+function collarSupport(shell){
+ const sy=.68,cz=Math.sqrt(1-sy*sy);
+ const front={vertices:shell.vertices.map(([x,y,z])=>[x,y*cz-z*sy,y*sy+z*cz]),
+  triangles:shell.triangles.filter(t=>t.some(i=>shell.vertices[i][1]>1330))};
+ // Extend the two lip tangents into the opening for sampling only.
+ // A turn crossing that boundary must not drop through the neckline.
+ const n=shell.segments;
+ for(let i=0;i<14;i++){
+  const k=i*n;
+  front.triangles.push([k,k+n-1,k+n],[k+n,k+n-1,k+2*n-1]);
+ }
+ return (p,gap)=>{
+  const [x,y,z]=p;
+  const depth=frontDepth(front,x,y*cz-z*sy);
+  const delta=Math.max(0,depth+gap-y*sy-z*cz);
+  return [x,y+sy*delta,z+cz*delta];
+ };
+}
+
+function collars(out,pattern,layer,shell){
+ const support=collarSupport(shell);
  const shirt=layer==='shirt';
  const kind=shirt?'cotton':'facing',edge=shirt?'buttonhole':'binding';
  const {back,fold}=pattern;
@@ -106,7 +128,9 @@ function collars(out,pattern,layer){
  out.push(cord(layer+' collar rim',edge,layer,Array.from({length:49},(_,i)=>rear(i/48,1)),1.9));
  for(const sign of [-1,1]){
   const name=(sign===1?'Right ':'Left ')+layer;
-  function point(u,v){
+  const side=sign>0?shell.segments-1:0;
+  const opening=shell.vertices.filter((_,i)=>i%shell.segments===side);
+  function draped(u,v){
    const p=curve(fold.map(row=>curve(row,u)),v);
    const roll=Math.sin(Math.PI*v/2)*Math.sin(Math.PI*u);
    if(shirt){
@@ -118,6 +142,28 @@ function collars(out,pattern,layer){
     p[2]+=roll*(7+1.8*Math.sin(12*u-3*v));
    }
    p[0]*=sign;p[2]+=Math.sin(u*Math.PI)*Math.sin(v*Math.PI)*5;
+   const seam=sample(opening,v*(shirt?7.6:9.85)/(opening.length-1));
+   const fall=clamp(v*6)*(1-u);
+   const start=curve(fold.map(row=>row[0]),v);
+   const target=p.map((x,i)=>x+(seam[i]-start[i]*(i===0?sign:1))*fall);
+   if(shirt){
+    // The open button strip starts 37% down the shirt opening.
+    const placket=clamp((v-.37)/.12)*(1-clamp(u/.24));
+    target[2]+=3.6*placket+v**4*(11*roll-10*u*u);
+    target[1]-=v**4*6*roll;
+   }
+   const lift=clamp(6*u)*clamp(v*6);
+   return support(target,lift*(shirt?6.4:4.4)+2.4*roll);
+  }
+  // Join the cut edge exactly to the rear stand at the shoulder.
+  function point(u,v){
+   const top=shirt?.28:.15;
+   if(v>=top)return draped(u,v);
+   const t=v/top;
+   const a=rear(sign===1?0:1,u),b=draped(u,top);
+   const p=mix(a,b,t);
+   p[1]+=Math.sin(t*Math.PI)*(shirt?5.2:4);
+   p[2]+=Math.sin(t*Math.PI)*(shirt?4:1.5);
    return p;
   }
   const front=grid(name+' turn',kind,layer,24,30,point,sign===1);
@@ -225,7 +271,7 @@ export function fronts(jacket,pattern){
    if(key==='cotton')shirtOpening(out,path,i?1:-1);
    if(key==='leather')out.push(cord(name+' zip seam','waxed',layer,path.map(([x,y,z])=>[x+(i?7:-7),y,z+.7]),.95));
   }
-  collars(out,pattern[key],layer);
+  collars(out,pattern[key],layer,cut);
   if(key==='cotton'){
    // Fold a placket over the meeting edges. Follow the shirt's centre
    // line down to the zip so removing the jacket reveals a full shirt.

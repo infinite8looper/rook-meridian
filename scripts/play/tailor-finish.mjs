@@ -71,13 +71,13 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
    const clamp=t=>Math.max(0,Math.min(1,t));
    const temple=clamp((Math.abs(x+6)-54)/20)*clamp((1625-y)/25)*
     clamp((z+52)/32)*clamp((83-z)/24);
-   const gain=.87+.002*pixels[q*4]+.07*clamp((z-2)/90);
+   const gain=.85+.00134*pixels[q*4]+.094*clamp((z-2)/90);
    if(temple){
     const wave=z+3*Math.sin(.096*y+.05*z)+.23*Math.abs(x+6)+.27*(1600-y);
     const streak=noise(.25*x,.042*y,1.12*wave);
     const grain=noise(x*.55,.087*y,wave*.28);
     const tint=46+75*streak**2+49*grain**2+10*clamp(-z/25);
-    for(let i=0;i<3;i++)swatch[i]=mix(swatch[i],tint*[1,.71,.54][i],temple*.94);
+    for(let i=0;i<3;i++)swatch[i]=mix(swatch[i],tint*[1,.71,.54][i],temple*.74);
    }
    // Carry the grain through the bend where the shorter side chart
    // meets the frontal wave. Fibres follow nested arcs about the curl.
@@ -87,9 +87,9 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
     const weight=clamp((x-13)/27)*clamp((94-x)/17)*clamp((z-69)/27)*
      clamp((1678-y)/24)*clamp((y-1617)/15)*clamp((arc-13)/15);
     const tint=27+126*noise(.089*x,.82*arc,.064*z)**2+59*noise(.15*arc,.043*y,.04*z);
-    for(let i=0;i<3;i++)swatch[i]=mix(swatch[i],tint*[1,.72,.52][i],weight*.71);
+    for(let i=0;i<3;i++)swatch[i]=mix(swatch[i],tint*[1,.72,.52][i],weight*.56);
    }
-   for(let i=0;i<3;i++)pixels[q*4+i]=swatch[i]*gain+.07*pixels[q*4+i];
+   for(let i=0;i<3;i++)pixels[q*4+i]=swatch[i]*gain+.041*pixels[q*4+i];
   }
   let gain=1,wear=0;
   const fabric=surfaces[ids[q]];

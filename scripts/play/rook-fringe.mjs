@@ -65,7 +65,7 @@ export function fibres(face,cameras){
    }
    if(i===2||i===4){
     const sx=i===2?u:512-u;
-    v-=23*smooth(136,202,v)*smooth(269,223,v)*smooth(170,249,sx);
+    v-=14*smooth(136,202,v)*smooth(269,223,v)*smooth(170,249,sx);
    }
    if(i===2)u=bend(u,boundary(temples[0],v));
    if(i===4)u=-bend(-u,-boundary(temples[1],v));
@@ -85,8 +85,11 @@ export function fibres(face,cameras){
   const angle=Math.atan2(x+5,z+12)*180/Math.PI;
   const t=Math.abs(angle),positive=angle>=0;
   const side=positive?2:4,quarter=positive?1:5;
+  // The crown turns to the profile above the temple. Farther down,
+  // the swept wave follows the three-quarter view to the sideburn.
+  const temple=smooth(1708,1630,y);
   const [i,j,u]=t<35?[0,quarter,smooth(18,34,t)]:
-    t<90?[quarter,side,smooth(40,60,t)]:[side,3,smooth(107,130,t)];
+    t<90?[quarter,side,smooth(52+3*temple,76+3*temple,t)]:[side,3,smooth(108,130,t)];
   charts[i](x,y,z,first);
   if(u)charts[j](x,y,z,second);
   for(let c=0;c<3;c++)pixels[at+c]=u?mix(first[c],second[c],u):first[c];

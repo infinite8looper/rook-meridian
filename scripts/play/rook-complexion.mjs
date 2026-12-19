@@ -30,18 +30,26 @@ export function complexion({w,pixels},views,body){
   }
  };
  function eye(x,y,z,out,gain){
-  const [a,b,c]=x>axis?right:left;
-  const u=x-a,v=y-b,d=Math.hypot(u,v);
-  const r=Math.atan2(v,u),light=bell((u-2.4)/1.14)*bell((v-1.2)/.79);
-  const fibre=6*Math.sin(38*r+.46*d)+4*Math.cos(61*r-d);
-  // Match the hood of the upper lid and the tear line to the
-  // measured aperture. Keep the iris centred on its own sphere.
-  const lid=v+.018*u*u;
-  const shadow=(.41+.55*ramp(3,-2,lid))*(1-.28*ramp(3,5,-v));
-  const blue=[92,94,96],white=[157,134,122];
+  const side=x>axis?1:-1;
+  const [a,b,c]=side>0?right:left;
+  const u=x-a,v=y-b,d=Math.hypot(u,v),lateral=u*side;
+  const r=Math.atan2(v,u),light=bell((u-2.45)/.83)*bell((v-1.08)/.59);
+  const fibre=5*Math.sin(38*r+.46*d)+3*Math.cos(61*r-d)+4*Math.cos(18*r+.28*d);
+  // The outer corners recede under the lids. Treat the exposed edge
+  // as warm tissue. The iris is confined to the front of the globe.
+  const t=(lateral-1.2)/12,top=2.52-4*t*t+.46*t;
+  const bottom=-4.82+2.26*t*t+.54*t;
+  const shade=.49+.5*ramp(.5,4.8,top-v);
+  const wet=bell((v-bottom-.12)/.46);
+  const corner=ramp(7.3,12,Math.abs(lateral-.6));
+  const rim=Math.max(ramp(2.4,.35,v-bottom),ramp(1.15,0,top-v));
+  const blue=[95,103,109],white=[153,130,117],tissue=[134,83,64];
+  const irisMask=ramp(6.23,5.15,d)*ramp(10,13,z-c);
   for(let i=0;i<3;i++){
-   const iris=mix(21+i*2,blue[i]+fibre,ramp(2,3.1,d))*(1-.52*ramp(4.4,5.7,d));
-   out[i]=shadow*gain*mix(iris,white[i],ramp(5.15,6.25,d)*ramp(8,13,z-c))+light*90;
+   const iris=mix(20+i*2,blue[i]+fibre,ramp(2.24,3.18,d))*(1-.53*ramp(4.3,5.66,d));
+   const base=mix(white[i],iris,irisMask);
+   const line=mix(base,tissue[i],Math.max(.86*corner,.49*rim));
+   out[i]=line*shade*gain+light*99*irisMask+wet*(17+11*bell((u+4)/3));
   }
  }
  // Four corners on each nail bed of the pinned hm08 mesh, ordered
@@ -131,10 +139,15 @@ export function complexion({w,pixels},views,body){
     painted*=1-lobe*.60;
    }
   }
-  if(y<1505&&y>1320&&a<98&&z>0){
-   const t=ramp(0,57,z)*ramp(1504,1476,y)*ramp(1320,1380,y)*ramp(95,65,a);
-   sample(f[0],285-65*Math.sin(u/58),373+23*Math.sin((1470-y)/23)+5*Math.cos(u/15),out,.69*t);
-   painted=mix(painted,.37,t);
+  if(y<1506&&y>1320&&a<98&&z>0){
+   // Unwrap the front of the throat around its centreline. Keep the
+   // sampling strip inside the narrowing V between the shirt edges.
+   const k=8000/(8000-z),row=256+k*f[0].scale*(f[0].level-y);
+   const half=line([[329,72],[360,78],[386,76],[411,63],[442,36],[466,22],[506,8]],row);
+   const t=ramp(1,51,z)*ramp(1504,1476,y)*ramp(1360,1390,y)*ramp(96,62,a);
+   const col=285-half*Math.tanh(1.36*u/half);
+   sample(f[0],col,Math.max(342,Math.min(506,row)),out,.92*t);
+   painted=mix(painted,.72,t);
   }
   // Preserve some of the reference's fine texture and local shading
   // while allowing the current mesh normals to respond to illumination.

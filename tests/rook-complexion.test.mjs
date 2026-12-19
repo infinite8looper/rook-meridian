@@ -73,3 +73,16 @@ test('resting face retains the same anatomy below the head and triangle orientat
  const distance=m=>Math.abs(project(views['face-1'],m.vertices[468])[1]-detections['face-1'].face[13][1]);
  assert.ok(distance(next)<distance(body));
 });
+
+test('receding eye corners shade into warm tissue and preserve the pupil on each globe',()=>{
+ const {eye}=complexion(sheet,views,{kind:'body',eyes});
+ for(const [x,y,z] of eyes){
+  const sample=(u,w)=>{const rgb=[];eye(x+u,y-1,z+w,rgb,1);return rgb};
+  const pupil=sample(0,16);
+  for(const u of [-12,12]){
+   const corner=sample(u,9.3);
+   assert.ok(corner[0]>60&&corner[0]>corner[1]&&corner[1]>corner[2]);
+   assert.ok(corner[2]>pupil[2]);
+  }
+ }
+});

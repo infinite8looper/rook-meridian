@@ -104,5 +104,22 @@ export function fitJaw(body,{views,detections}){
    v[i][2]+=.60*central*ease((1566-y)/13)*ease((y-1478)/15)*smooth(profile,7.5,v[i][1]);
   }
  }
+ // Below the chin the visible throat sits between the jaw and the
+ // shirt. Stop before the collar can become the forward contour.
+ const throat=[];
+ for(const {camera,s} of sides){
+  const xy=v.map(q=>project(camera,q));
+  for(let row=344;row<=366;row+=2){
+   const y=camera.level-(row+.5-camera.height/2)*(1-mid*s/8000)/camera.scale;
+   const target=contour(detections[camera.name].contours,row,s);
+   throat.push([y,s*(target-support(xy,edges,row+.5,s))/camera.scale]);
+  }
+ }
+ for(const q of v){
+  const [x,y,z]=q;
+  if(y<=1450||y>=1489||z<=26||z>=89)continue;
+  const t=ease((y-1450)/17)*ease((1489-y)/8)*ease((z-26)/27)*ease((89-z)/18);
+  q[2]+=t*bell((x-mid)/19)*Math.max(-7,Math.min(7,smooth(throat,6,y)));
+ }
  return {body:{...body,vertices:v.map((p,i)=>p.map((x,k)=>x===body.vertices[i][k]?body.vertices[i][k]:+x.toFixed(3)))},history};
 }
