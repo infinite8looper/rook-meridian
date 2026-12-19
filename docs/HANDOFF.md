@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Sleeve fit and projected joints
+
+**Review 12** · [Sleeve](http://127.0.0.1:8989/?view=body-2&focus=torso&outfit=all&skin) · [Right rear](http://127.0.0.1:8989/?view=rear-1&outfit=all&skin&marks) · [Left rear](http://127.0.0.1:8989/?view=rear-2&outfit=all&skin&marks) · [Back](http://127.0.0.1:8989/?view=body-4&outfit=all&skin&marks). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-08b" 8989`. Check `curl -fsS http://127.0.0.1:8989/notes` for 7baf87c3e2b1e123. Review 11 remains on 8988. Keep every pin with its study. Neutral pilot only. Live actors unchanged.
+
+**Development 08f8c1d5** · See REFERENCE-FITTING.md Construction 12. New fitted sleeve cut, rolled and long cuff seating, leather gathers, seams, colour and fold shading. Fixed body, hair and joints match 11 byte for byte. Landmarks in standing views compare detected estimates in gold to the projected pose in teal. Both rear obliques improved in overlap to 88.511% and 87.035%. All 14 colour errors fell, three portrait outlines regressed slightly. Pooled overlap 91.663%, mean RGB error 19.514, exact pixels 3,132 of 2,129,873. The 99.5% target remains open.
+
+**Checks and next** · Build, 165 selected tests including 12-angle sleeve coverage, then 5 focused passes after adding the comparison. Verified final served assets, 14 native scores and rotated pin replay with marks via JS. Live browser preview remains unverified. Inspect the rear waist height, leg gap, boot angles and hidden far hands against fresh independent references. Hip projections fall 30–41 pixels below rear estimates but almost exactly agree in body-4. Avoid distorting the shared skeleton for one sheet. Check the cut of the jacket, collar and armholes under rotation and remaining hair aliasing. Keep refining Rook in neutral before sign-off and poses. Then remeasure each cast member, starting with Kade and Marr. Preserve all earlier game requirements.
+
 ## December 19 · Ear clearance, front curls and eye shading
 
 **Review 11** · [Front](http://127.0.0.1:8988/?view=face-1&outfit=all&skin) · [Oblique](http://127.0.0.1:8988/?view=face-2&outfit=all&skin) · [Left](http://127.0.0.1:8988/?view=face-5&outfit=all&skin) · [Standing](http://127.0.0.1:8988/?view=body-2&outfit=all&skin) · [Back](http://127.0.0.1:8988/?view=rear-2&outfit=all&skin). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-07" 8988`. Check `curl -fsS http://127.0.0.1:8988/notes` for 2fa3dcc9fda200a2 and 8987 for Review 10. Keep each pin with its study. No neutral sign-off. Review only, live game unchanged.
