@@ -12,6 +12,7 @@ import {fitYoke} from './rook-yoke.mjs';
 import {fitCollar} from './rook-collar.mjs';
 import {fitJaw,checkJaw} from './rook-jaw.mjs';
 import {refineProfile,profileObservations,finishSkin} from './rook-profile.mjs';
+import {matchSurface,reflectedDepth,shapeCheeks} from './rook-mirror.mjs';
 import {bootLeather,fitFootwear} from './rook-footwear.mjs';
 import {alignSweeps} from './rook-sweeps.mjs';
 import {shapeCurls,protectHairline,toneLocks,wisps} from './rook-groom.mjs';
@@ -35,7 +36,7 @@ import {rookMaterials} from './rook-neutral-materials.mjs';
 import {referenceSet,digest} from './reference-set.mjs';
 
 const [site,art,variant]=process.argv.slice(2);
-const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit','--sweep-fit','--boot-fit'];
+const variants=['--registration-control','--volume-fit','--volume-control','--refine-control','--refine-fit','--tailor-fit','--portrait-fit','--garment-fit','--lapel-fit','--hand-fit','--hem-fit','--facing-control','--facing-fit','--balance-fit','--locks-fit','--ear-fit','--collar-fit','--yoke-fit','--rest-fit','--fringe-fit','--jaw-fit','--rim-fit','--symmetry-fit','--profile-fit','--groom-fit','--sweep-fit','--boot-fit','--mirror-fit'];
 if(variant&&(!art||!variants.includes(variant)))throw Error('Use '+variants.join(', ')+' with calibrated reference sheets');
 const reference=art&&referenceSet(art);
 const cameras=art&&JSON.parse(readFileSync(join(art,'reference.json'))).camera;
@@ -47,7 +48,8 @@ if(!art&&readdirSync(site).some(name=>/^neutral\.(html|json)$|^still-.*\.png$/.t
  throw Error('This folder already contains a fitting. Generate a fresh bar review for new renders.');
 // Only the approved Rook study drives the solver. Independent checks
 // supply their own cameras and never contribute fitting observations.
-const bootFit=variant==='--boot-fit';
+const mirrorFit=variant==='--mirror-fit';
+const bootFit=variant==='--boot-fit'||mirrorFit;
 const sweepFit=variant==='--sweep-fit'||bootFit;
 const groomFit=variant==='--groom-fit'||sweepFit;
 const profileFit=variant==='--profile-fit'||groomFit;
@@ -310,6 +312,23 @@ for(const role of roles){
                    }
                    // Append geometry only after comparing the matching base topology.
                    if(groomFit)console.log('Fine strand triangles',wisps(head));
+                   if(mirrorFit){
+                     const count=head.obj.m.headFaces.length;
+                     console.log('Prior skin depth',reflectedDepth(head,count,render));
+                     console.log('Cheek mesh',shapeCheeks(head));
+                     // The second pass gives the frontal swatch double weight.
+                     // All observations come from the original fitting set.
+                     for(let pass=0;pass<2;pass++){
+                       const frames=profileObservations(head,face,setup.face,render);
+                       const samples=pass?[frames[0],...frames]:frames;
+                       console.log('Cheek pigment',finishSkin(head,surface,samples));
+                     }
+                     const topology=matchSurface(head);
+                     console.log('Reflected triangles',topology);
+                     const depth=reflectedDepth(head,count+3*topology.split,render);
+                     console.log('Final skin depth',depth);
+                     if(depth.unpaired||depth.overMicron)throw Error('Asymmetric neutral surface');
+                   }
                  }
                }
              }
