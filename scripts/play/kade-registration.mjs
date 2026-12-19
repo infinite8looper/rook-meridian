@@ -21,6 +21,19 @@ export function fittedPoint([x,y,z],hair=false){
  return [x+weight*dx*Math.max(-1,Math.min(1,x/32)),y+weight*dy*limit(y/27),z+weight*dz];
 }
 
+// Shared by the three portrait angles. The cap and wisps meet at their
+// roots and remain attached when the lower edge moves over the brow.
+export function settleHair([x,y,z],sweep,fringe=field.fringe){
+ if(!fringe||y<=1585||y>=1715||z<=38)return [x,y,z];
+ const weight=limit((y-1585)/33)*limit((1715-y)/34)*limit((z-38)/41);
+ let lift=0,total=0;
+ for(const [centre,root,tips] of fringe){
+  const k=Math.max(0,1-((x-centre)/34)**2)**3;
+  total+=k;
+  lift+=k*(root+(sweep?tips:0));
+ }
+ return [x,y+weight*lift/Math.max(total,1),z];
+}
 export function registerKade(data,model){
  for(const [name,v] of Object.entries(data.views)){
   const [yaw,x,y,scale,roll]=field.cameras[name];
@@ -32,7 +45,11 @@ export function registerKade(data,model){
  }
  for(const j of Object.values(data.joints))if(j.rest)j.rest=fittedPoint(j.rest);
  for(const m of model){
-  m.vertices=m.vertices.map(p=>fittedPoint(p,m.layer==='hair').map(v=>+v.toFixed(3)));
+  const hair=m.layer==='hair',sweep=m.name.startsWith('Part sweep ');
+  m.vertices=m.vertices.map(p=>{
+   const q=fittedPoint(p,hair);
+   return (hair?settleHair(q,sweep):q).map(v=>+v.toFixed(3));
+  });
   if(m.digits)for(const [key,chain] of Object.entries(m.digits))m.digits[key]=chain.map(p=>fittedPoint(p));
  }
  return model;

@@ -385,6 +385,74 @@ def transform(k, p, cam, step):
     return H @ A, -H @ d
 
 
+def settle_hair(p, cameras):
+    """Freeze cameras, anatomy and outfit. Fit one 3D fringe to the three brows."""
+    layers = np.zeros(len(p), bool)
+    for name, layer, start, end in data["groups"]:
+        if name.startswith("Part sweep "):
+            layers[start:end] = True
+    centres = np.arange(-72, 73, 16)
+    subset = hair & (p[:, 1] > 1585) & (p[:, 1] < 1715) & (p[:, 2] > 38)
+    x, y, z = p[subset].T
+    falloff = (
+        np.clip((y - 1585) / 33, 0, 1)
+        * np.clip((1715 - y) / 34, 0, 1)
+        * np.clip((z - 38) / 41, 0, 1)
+    )
+    B = np.maximum(0, 1 - ((x[:, None] - centres) / 34) ** 2) ** 3
+    B *= (falloff / np.maximum(1, B.sum(axis=1)))[:, None]
+    B = np.hstack((B, B * layers[subset, None]))
+    index = np.full(len(p), -1)
+    index[subset] = np.arange(len(B))
+    W = np.zeros(B.shape[1])
+    best = (np.inf, W.copy())
+    moved = p.copy()
+
+    def edge(mask, cols):
+        # Ignore single stray hairs. Match the review's six-of-seven rule.
+        rows = np.pad(mask[:, cols], ((1, 0), (0, 0))).cumsum(axis=0)
+        found = rows[7:] - rows[:-7] >= 6
+        if not np.all(found.any(axis=0)):
+            raise ValueError("Missing skin in a brow column")
+        return found.argmax(axis=0)
+
+    traces = {}
+    for k, (left, right) in data["browColumns"].items():
+        cols = np.arange(left, right + 1)
+        traces[k] = cols, edge(parts[k][3][:, :, 0] > 0, cols)
+    # Penalize differences between adjacent guides to prevent corners.
+    D = np.diff(np.eye(len(centres)), axis=0)
+    prior = np.kron(np.diag([1.0, 1.4]), 1.4 * np.eye(len(centres)) + 6 * D.T @ D)
+    for step in range(14):
+        moved[subset, 1] = y + B @ W
+        loss = 0
+        H = prior.copy()
+        g = -prior @ W
+        for k, (cols, ref) in traces.items():
+            cam = cameras[k]
+            depth, ids = frame(vs[k], cam, moved)
+            skin = (surface[ids] == 3) & (depth > 0)
+            row = edge(skin, cols)
+            delta = row - ref
+            loss += np.mean(np.abs(delta))
+            # Only move hair. An edge on the ear or the coat cannot
+            # push the face around or contaminate the strand weights.
+            ix = index[faces[ids[row - 1, cols], 0]]
+            valid = (ix >= 0) & (depth[row - 1, cols] > 0)
+            A = cam[3] * B[ix[valid]]
+            r = delta[valid]
+            AT = A.T / np.sqrt(1 + (r / 8) ** 2)
+            H += AT @ A
+            g += AT @ r
+        if loss < best[0]:
+            best = loss, W.copy()
+        W = np.clip(W + 0.66 * np.linalg.solve(H, g), -12, 14)
+    return [
+        [int(c), round(float(a), 4), round(float(b), 4)]
+        for c, (a, b) in zip(centres, best[1].reshape(2, -1).T)
+    ]
+
+
 def solve(n):
     _, cc = optimize()
     W = np.zeros((Q, 3))
@@ -413,6 +481,7 @@ def solve(n):
         )
 
     return dict(
+        fringe=settle_hair(p, cc),
         controls=[
             [int(v) for v in p[:6]] + [round(float(w), 4) for w in weights]
             for p, weights in zip(centres, W)

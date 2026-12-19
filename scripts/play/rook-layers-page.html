@@ -47,7 +47,8 @@ for(const [key,v] of Object.entries(views)){
  el('view').add(new Option(key.replace('-',' ')+'   ·   '+v.camera[0]+'°',key));
 }
 if(Object.hasOwn(views,query.get('view')))el('view').value=query.get('view');
-if(['torso','hips','left','right','feet'].includes(query.get('focus')))el('focus').value=query.get('focus');
+if(Object.values(views).some(v=>v.ear))el('focus').add(new Option('Near ear','ear'));
+if(['torso','hips','left','right','feet','ear'].includes(query.get('focus')))el('focus').value=query.get('focus');
 for(const k of ['marks','trace','edge'])el(k).checked=query.has(k);
 let hair,tone,turn=0,start,queued=false,frame,showPins=()=>{};
 function refresh(){
@@ -59,8 +60,12 @@ function outfit(on){
  refresh();
 }
 function sync(){
- el('focus').disabled=el('view').value.startsWith('face-');
- if(el('focus').disabled)el('focus').value='full';
+ const id=el('view').value,portrait=id.startsWith('face-'),ear=views[id]?.ear,frame=el('focus');
+ frame.disabled=portrait&&!ear;
+ for(const option of frame.options||[]){
+  option.disabled=option.value==='ear'?!ear:portrait&&option.value!=='full';
+ }
+ if(frame.value==='ear'?!ear:portrait)frame.value='full';
  turn=0;el('zoom').value=1;refresh();
 }
 function paint(){
@@ -72,7 +77,7 @@ function paint(){
  if(!W||!H)return;
  for(const canvas of [art,solid]){canvas.width=W;canvas.height=H}
  const ctx=art.getContext('2d'),out=solid.getContext('2d');
- const pivot=hand?joints[focus+'-hand-9'].xyz:focus==='hips'?[0,752,0]:focus==='feet'?[0,105,25]:focus==='torso'?[0,1200,0]:null;
+ const pivot=focus==='ear'?v.ear:hand?joints[focus+'-hand-9'].xyz:focus==='hips'?[0,752,0]:focus==='feet'?[0,105,25]:focus==='torso'?[0,1200,0]:null;
  function project([x,y,z],s,c){
   const depth=x*s+z*c,k=8000/(8000-depth);
   const a=(v.center-v.width/2+v.scale*(z*s-x*c))*k,b=(v.level-y)*v.scale*k;
@@ -80,7 +85,7 @@ function paint(){
  }
  const home=[v.width/2,v.height/2];
  const [ax,ay]=pivot?project(pivot,v.sin,v.cos):home,[mx,my]=pivot?project(pivot,S,C):home;
- const [w,h]=hand?[260,340]:focus==='hips'?[665,670]:focus==='feet'?[570,380]:[790,830];
+ const [w,h]=focus==='ear'?[122,136]:hand?[260,340]:focus==='hips'?[665,670]:focus==='feet'?[570,380]:[790,830];
  const scale=Number(el('zoom').value)*(pivot?Math.min(W/w,H/h)/v.scale:Math.min(W/v.width,H/v.height));
  const x0=W/2-ax*scale,y0=H/2-ay*scale;
  const im=images[group];
@@ -102,7 +107,8 @@ function paint(){
  if(d.cheek)note='Paired skin edges show the observed lower face and neck widths.';
  else if(d.face)note=d.face.length?'The face fit uses a selection of visible points. The remaining features follow the base mesh.':'No face detected on the back of the head.';
  if(hand)note=d.hands[focus]?.some(Boolean)?'Finger points kept where both rotations agreed. Some joints may be concealed.':'No reliable detection for this hand at this angle.';
- if(group==='rear'||id==='face-6')note+=' This angle was excluded from the landmark fit.';
+ if(v.fitNote)note=v.fitNote;
+ else if(group==='rear'||id==='face-6')note+=' This angle was excluded from the landmark fit.';
  if(enabled('marks')){
   ctx.strokeStyle='#fff5d1';ctx.fillStyle='#ffbd76';
   const points=(src,ids)=>path(ids.map(i=>src[i]),false,true);

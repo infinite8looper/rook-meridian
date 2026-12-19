@@ -22,7 +22,12 @@ if(command==='build'){
  const art=fileURLToPath(new URL('../../docs/art-reference/hearth/kade-01/',import.meta.url));
  const data=prepareCast(art,path);
  const model=registerKade(data,buildKade(data));
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 10',[kadeAtlas,kadeLandmarks]);
+ data.views['face-6'].fitNote='This angle informed the hairline, camera and manual checks. The automatic body and outfit fit excludes it.';
+ for(const k of [1,2,3,5,6]){
+  const view=data.views['face-'+k];
+  view.ear=[1.687+(view.sin<0?-66:66),1592,-3];
+ }
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 12',[kadeAtlas,kadeLandmarks]);
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an

@@ -1,5 +1,6 @@
 // Short left part and swept fringe, shaped against Kade's front, right
 // profile, nape and left profile. Retain the uncovered head underneath.
+import {earParts,earBed,clearPinna,templeLocks} from './kade-ear.mjs';
 import {grid,cord} from './tailor-coat.mjs';
 
 // Corrections in millimetres measured in Kade's neutral reference frame.
@@ -66,29 +67,7 @@ export function portrait({body}){
    const a=T*u,b=PI*v;
    return kadeLandmarks([x+14.95*cos(a)*sin(b),y+14.2*sin(a)*sin(b),z+16.12*cos(b)]);
   },true));
-  const s=Math.sign(x);
-  // The ear is a rolled surface around the concha. Folds vary with
-  // radial distance and angle. The last ring returns into the scalp.
-  const shell=(u,v)=>{
-   const t=T*u,c=cos(t),h=sin(t);
-   const outer=clamp((v-.72)/.28),r=sin(v*PI*.65)*(1-.37*outer**2);
-   const back=clamp(-c),upper=clamp(h);
-   const height=1593+28*r*h+3*outer;
-   const depth=1+6*outer+r*(c*(16.4+2.5*h)-.5*h);
-   const hollow=bell((depth-3)/5.2)*bell((height-1586)/8);
-   const rim=bell((v-.68)/.127)*(3+1.5*upper);
-   const inner=bell((v-.36-.071*sin(3*t))/.10)*(3.2+upper);
-   const tragus=bell((depth-9)/4)*bell((height-1583)/6);
-   const radius=66.1+3*h*r+2.8*back*r-.22*depth+rim+inner+tragus*4-3.5*hollow
-    -1.3*clamp(c)*r-26*outer**2;
-   return [1.687+s*radius,height,depth];
-  };
-  parts.push({...grid(side+' auricle','body','base',64,35,shell,s<0),finish:'ear'});
-  const lobe=shell(.806,.575);
-  parts.push({...grid(side+' silver stud','hardware','band',16,12,(u,v)=>{
-   const a=T*u,b=PI*v;
-   return [lobe[0]+s*(1.52+2.12*cos(a)*sin(b)),lobe[1]+2.12*cos(b),lobe[2]+2.24*sin(a)*sin(b)];
-  }),finish:'rivet'});
+  parts.push(...earParts(side,Math.sign(x)));
  }
  // Keep the mandible slim and shorten the projecting lower lip. The
  // lateral cheek and the ears move together only at the jaw hinge.
@@ -113,8 +92,8 @@ export function portrait({body}){
   // its attachment into the temple and the underside of the jaw.
   const recess=clamp((a-53)/17)*clamp((57-z)/28)*bell((y-1586)/39);
   const concha=clamp((a-51)/14)*bell((z-9)/14)*bell((y-1586)/22);
-  return kadeLandmarks([1.687+width-Math.sign(u)*(recess*9.2+concha*10.7),y+1.5*hinge+ear+4*lobe-1.15*chin,
-   z+3.1*chin+1.9*lip-4.7*nose-9*ear+7*neck-skull*(8+z*.062)]);
+  return earBed(kadeLandmarks([1.687+width-Math.sign(u)*(recess*9.2+concha*10.7),y+1.5*hinge+ear+4*lobe-1.15*chin,
+   z+3.1*chin+1.9*lip-4.7*nose-9*ear+7*neck-skull*(8+z*.062)]));
  });
  function crown(a,t,lift=0){
   const x=cos(a),z=sin(a);
@@ -298,5 +277,7 @@ export function portrait({body}){
    parts.push({...strand,finish:j%7===0?'glint':j%3===0?'silk':'shade'});
   }
  }
+ for(const m of parts)if(m.layer==='hair')m.vertices=m.vertices.map(clearPinna);
+ parts.push(...templeLocks(1),...templeLocks(-1));
  return parts;
 }

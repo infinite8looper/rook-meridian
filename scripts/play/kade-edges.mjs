@@ -27,6 +27,7 @@ export const exposedSkin={
 
 // Rasterize independently of Kade's geometry or the painting background.
 // The top and bottom edges are meaningful across the brow and neckline.
+export const browColumns={'face-1':[188,356],'face-2':[221,371],'face-6':[158,314]};
 export function skinFit(name,meshes,ids,depth,width,height){
  const poly=exposedSkin[name];
  if(!poly)return;
@@ -58,9 +59,7 @@ export function skinFit(name,meshes,ids,depth,width,height){
   }
   return {meanAbsolutePixels:samples.reduce((s,[,a,b])=>s+Math.abs(b-a),0)/samples.length,samples};
  };
- const [brow,throat]={
-  'face-1':[[188,356],[207,327]],'face-2':[[221,371],[207,321]],'face-6':[[158,314],[219,327]]
- }[name];
+ const brow=browColumns[name],throat={'face-1':[207,327],'face-2':[207,321],'face-6':[219,327]}[name];
  return {shared,missed,extra,iou:shared/(shared+missed+extra),hairline:band(brow,true),neckline:band(throat,false)};
 }
 

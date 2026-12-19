@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 12 ear review
+
+**Latest feedback concerns Kade’s ears.** [Review neutral 12](http://127.0.0.1:9088/?view=face-3&focus=ear&outfit=all&skin) · [Other profile](http://127.0.0.1:9088/?view=face-5&focus=ear&outfit=all&skin) · [Oblique](http://127.0.0.1:9088/?view=face-2&focus=ear&outfit=all&skin) · [Pins](http://127.0.0.1:9088/notes) · [Process and metrics](NEUTRAL-CAST.md). Local Reviews folder `kade-neutral-12` and `rook-layers-dd86917d71c3b417.jsonl`. Keep this and all public studies unchanged. Choose 9089 and a new path for the next one. 11 was an internal hair trial. Removed it and the unpublished 09g and 12g trial folders. Public pages retain separate logs.
+
+The original ear projected through the replacement in several places. 12 recesses that relief, builds the rim, inner cartilage and lobe on a single mirrored surface, seats the studs on the lobe, tucks the hair and maps the ear skin from the two profiles. Near ear keeps the pivot and notes in close-up. A final hairline fit uses all three brow traces, including Face 6, after body and camera fitting. Oblique hairline errors fell from 10.54 / 13.19 to 4.12 / 4.93 px. The maximum silhouette score is still 96.06%. Verified build, all 195 focused tests, Ruff, 14 exported views, coverage and mouth checks, VM pin replay with ear focus, live HTTP and 2× visual comparisons against profile, front and oblique crops. No native browser interaction test.
+
+**Continue with Kade only.** Check feedback on 12 before changing the ear further. In Face 2 the right stud is about 14 px behind the trace. The inner ridges and wisps can still look artificial in close-up. Check the hair-to-ear transition while turning. Keep the two ears symmetric unless the source requires asymmetry. Check the Face 6 jaw, the oblique harness, low trouser seat, cuffs and hands. Use a genuinely new reference angle before final sign-off. Hold other people, poses and live replacements for review. Stay on expansion.
+
 ## December 19 · Kade 10 chin and lip seal
 
 **Active character is Kade.** [Neutral 10](http://127.0.0.1:9087/?view=face-1&outfit=all&skin) · [Face 6](http://127.0.0.1:9087/?view=face-6&outfit=all&skin) · [Notes](http://127.0.0.1:9087/notes) · [Reproduction and measurements](NEUTRAL-CAST.md). Local Reviews folder `kade-neutral-10` and separate `rook-layers-894ee70eb71a067d.jsonl`. Use 9088 and a fresh export for 11. Never reuse an older page for new geometry or transfer earlier pins to it.

@@ -13,13 +13,13 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
  const repeat=t=>abs(2*(t-floor(t)) - 1);
  const {regions}=kadeAtlas(sheets,views);
  let material;
- function read(key,x,y,under){
+ function read(key,x,y,under,edge=1){
   const {pixels:p,w}=regions[material][key];
   const i=floor(x),j=floor(y),q=(j*w+i)*4;
   const a=x-i,b=y-j;
   const c=k=>(1-b)*(p[k]*(1-a)+p[k+4]*a)+b*(p[k+4*w]*(1-a)+p[k+4*w+4]*a);
   const color=[c(q),c(q+1),c(q+2)];
-  return under?blend(under,color,c(q+3)/255):color;
+  return under?blend(under,color,min(1,edge*c(q+3)/255)):color;
  }
  function swatch(key,l,t,r,b,u,v){
   return read(key,l+(r-l)*repeat(u/(2*(r-l))),t+(b-t)*repeat(v/(2*(b-t))));
@@ -58,6 +58,12 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   }
   return base;
  }
+ // Carry the cheek pigment across the ear root. The folded rim above
+ // the concha receives its own highlights, the attachment does not.
+ function earWeight(x,y,z){
+  const t=clamp((abs(x-1.687)-47)/16)*clamp((24-z)/14);
+  return t*t*(3-2*t);
+ }
  function pigment(x,y,z,style){
   const a=abs(x-1.68);
   if(y<1410){
@@ -73,7 +79,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    .95*clamp((z+32)/46)*clamp((1523-y)/26));
   if(y<1498)return neck;
   const scalp=blend(neck,[162,108,82],.62);
-  if(z< -18)return blend(neck,scalp,clamp((y-1498)/91));
+  if(z< -18&&style!=='ear')return blend(neck,scalp,clamp((y-1498)/91));
   const [tx,ty,tz]=kadeLandmarks([x,y,z],true);
   const k=8000/(8000-tz);
   // Register the vermilion crease to the physical lip seal. Use the
@@ -94,19 +100,25 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   const sx=right?232+1.31*z:299-1.35*z,sy=(right?254:252)+(1572-y)*1.42;
   const side=read(right?'face-3':'face-5',clamp(sx,right?212:170,right?370:326),clamp(sy,186,306),blend(cheek,neck,.4));
   const ear=clamp((a-50)/10)*clamp((53-z)/17)*clamp((1616-y)/12)*clamp((y-1552)/17)*clamp((z-20)/16);
-  if(style==='ear'){
-   const rim=read(right?'face-3':'face-5',right?234+clamp(z,-18,18)*1.32:305-clamp(z,-18,18)*1.30,
-    clamp((right?232:217)+(1588-y)*1.25,185,268),blend(cheek,[142,85,68],.42));
-   const canal=clamp(1-Math.hypot((z-3)/6,(y-1586)/8));
-   return blend(rim,[58,29,24],canal*.86);
-  }
   const lateral=clamp((103-z)/23)*clamp((y-1512)/20)*clamp((1624-y)/26)*clamp((z-32)/27)*clamp((sy-185)/20);
   const hinge=clamp((y-1510)/19)*clamp((1560-y)/22)*clamp((a-20)/28);
   const mandible=read(right?'face-3':'face-5',right?298+z*.59:246-z*.63,288+clamp((1545-y)*.72,-18,26),cheek);
   const jawTint=blend(face,mandible,hinge*.8);
   const edge=blend(neck,scalp,clamp((y-1498)/91));
   const forehead=blend(edge,jawTint,clamp((z+13)/62)*clamp((y-1499)/22));
-  return blend(blend(forehead,side,max(ear,lateral)),scalp,clamp((y-1634)/39));
+  const skin=blend(blend(forehead,side,max(ear,lateral)),scalp,clamp((y-1634)/39));
+  if(style!=='ear')return skin;
+  // Side portraits disagree about the angle of the lobe. Interpolate
+  // the source coordinates along the upper and lower rim independently.
+  const syEar=1592-y,lower=clamp((syEar-8)/14);
+  const pu=right?240+1.38*z:298.5-1.34*z+.13*syEar;
+  const pv=right?228+1.4*syEar:218+1.37*syEar;
+  const source=right?'face-3':'face-5';
+  const base=blend(cheek,[149,91,67],.5);
+  const rim=read(source,pu,pv,base,1.95);
+  const crease=clamp(1.9-1.45*Math.hypot((z-6)/4.6,(y-1595)/6.4));
+  const tissue=blend(rim,base,.09+lower*.42);
+  return blend(skin,blend(tissue,[53,25,19],crease*.68),earWeight(x,y,z));
  }
  function fibres(x,y,z){
   // Wrap the four measured colour islands around the scalp. The
@@ -134,7 +146,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   const front=read('face-1',u,v,sides);
   return blend(sides,front,smooth((z-16)/52));
  }
- const metal={ink:[38,43,63],rivet:[135,130,122],scored:[99,78,65],lining:[22,21,26],
+ const metal={ink:[38,43,63],rivet:[135,130,122],stud:[151,141,131],'stud inset':[94,90,85],scored:[99,78,65],lining:[22,21,26],
   rubber:[33,29,32],brass:[113,93,78],lace:[85,66,55],piping:[98,83,75]};
  function dye(m,x,y,z,grain){
   const style=m.finish;
@@ -189,7 +201,22 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    const face=clamp((y-1470)/38);
    const jaw=clamp((y-1495)/9)*clamp((1536-y)/13)*clamp((z-18)/24)*clamp((97-z)/28);
    value=.38+.7*light+face*(.46-.52*light)-.086*clamp((93-z)/26)*clamp((y-1540)/28)*clamp((1640-y)/19)+grain*.038-jaw*clamp(.93-light)*.48;
-   if(style==='ear')value=.52+.54*light+grain*.05;
+   if(style==='ear'){
+    const high=clamp((y-1574)/13)*clamp((15-z)/10);
+    const back=clamp((abs(x-1.69)-66)/8);
+    // Follow the ear's own tilted outline in millimetres, including
+    // the narrow scapha between the outer rim and the antihelix.
+    const a=(y-1594)/28,b=(z+4+.34*(y-1594))/18;
+    const r=Math.hypot(a,b),fold=clamp((9-z)/10)*high;
+    const bell=t=>Math.exp(-t*t);
+    const arc=b+.42-.92*(a-.05)**2;
+    const fork=clamp((a+.56)*6)*clamp((.70-a)*6);
+    const ridge=.19*bell(arc/.17)-.12*bell((arc-.17)/.10);
+    const relief=ridge*fork-.17*clamp((y-1609)/12)+fold*(
+     .20*bell((r-.87)/.14)-.25*bell((r-.71)/.088)-.36*clamp((r-.94)/.19));
+    const groove=clamp((62-abs(x-1.69))/7);
+    value+=(.70+.27*light+grain*.07+high*(.12*back-.036*groove)+relief-value)*earWeight(x,y,z);
+   }
    // The jaw shades the throat and the overlapping locks break up
    // the light at the temples even where they sit on another surface.
    const throat=clamp((1513-y)/18)*clamp((y-1418)/55)*clamp((z-15)/16);
@@ -207,6 +234,10 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    if(style==='silk')tint=blend(tint,[151,102,67],.06);
    if(style==='glint')tint=blend(tint,[175,119,72],.22+.10*light);
    if(style==='shade')value*=.92;
+   if(style==='temple'||m.name.startsWith('Temple strand')){
+    tint=blend(tint,[123,80,54],.18+.45*clamp((1617-y)/33));
+    value=.86+.23*light;
+   }
   }else{
    tint=dye(m,x,y,z,grain);
    if(style==='twill'&&m.name==='Outer jacket'&&z>0&&y>1390)
@@ -220,6 +251,8 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    if(bright&&!teeth)value=.22+.66*light+grain*.19+.59*light**10;
    if(style==='leather')value=.21+.85*light+.12*grain;
    if(style==='rivet'&&m.name.includes('roller'))tint=[113,95,76];
+   if(style==='stud')value=.42+.53*light+.27*light**8;
+   if(style==='stud inset')value=.24+.24*light+.52*light**12;
   }
   // Soft contact shading around raised seams and overlapping equipment.
   let shadow=0;
@@ -227,7 +260,11 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   for(const d of [1,3,6])for(const j of [i-d,i+d,i-w*d,i+w*d]){
    if(!depth[j]||ids[j]===ids[i]||(hair&&meshes[ids[j]].layer==='hair'))continue;
    const step=here-1/depth[j];
-   if(step>1&&step<52)shadow+=.105*(1-step/60);
+   if(step>1&&step<52){
+    const join=m.kind==='body'&&meshes[ids[j]].kind==='body'&&
+     (style==='ear'||meshes[ids[j]].finish==='ear');
+    shadow+=(join?.014:style==='ear'?.066:.105)*(1-step/60);
+   }
   }
   for(let c=0;c<3;c++)pixels[k+c]=tint[c]*value*(1-min(.44,shadow));
  }

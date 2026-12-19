@@ -1,7 +1,7 @@
 import {skinFit,shoulderFit,shoulderMask,fittingMask,mouthFit} from '../scripts/play/kade-edges.mjs';
 import {kadeLandmarks} from '../scripts/play/kade-portrait.mjs';
 import {kadeAtlas} from '../scripts/play/kade-atlas.mjs';
-import {fittedPoint} from '../scripts/play/kade-registration.mjs';
+import {fittedPoint,settleHair} from '../scripts/play/kade-registration.mjs';
 import {kadeContours} from '../scripts/play/kade-contours.mjs';
 import {intervals} from '../scripts/play/cast-wardrobe.mjs';
 import {readFileSync} from 'node:fs';
@@ -11,6 +11,29 @@ import {buildKade} from '../scripts/play/kade-pattern.mjs';
 import {kadeFinish} from '../scripts/play/kade-material.mjs';
 import {portraitDepth} from '../scripts/play/portrait-depth.mjs';
 import {project} from '../scripts/play/reference-tailor.mjs';
+import {earParts,kadeEar,earBed,clearPinna} from '../scripts/play/kade-ear.mjs';
+
+test('Kade has mirrored ear rims, separate studs and local clearance for skin and hair',()=>{
+ for(let i=0;i<=40;i++)for(let j=0;j<=30;j++){
+  const [x,y,z]=kadeEar(1,i/40,j/30),[a,b,c]=kadeEar(-1,i/40,j/30);
+  assert.ok(Math.abs(x+a-2*1.687)<1e-8&&y===b&&z===c);
+ }
+ for(const side of [1,-1]){
+  const [shell,stud,inset]=earParts('Test',side);
+  const p=kadeEar(side,.763,.504);
+  assert.deepEqual([shell.layer,stud.layer,inset.layer],['base','band','band']);
+  const distance=q=>Math.hypot(...q.map((v,i)=>v-p[i]));
+  assert.ok(Math.min(...stud.vertices.map(distance))<1);
+  assert.ok(Math.max(...inset.vertices.map(distance))<2.5);
+  const tip=[side*77,1592,-3];
+  assert.ok(Math.abs(earBed(tip)[0])<Math.abs(kadeEar(side,0,0)[0]));
+  assert.ok(Math.abs(clearPinna(tip)[0])<Math.abs(kadeEar(side,.4,.54)[0]));
+ }
+ for(const p of [[0,1607,118],[0,1455,21],[72,1690,50]]){
+  assert.deepEqual(earBed(p),p);
+  assert.deepEqual(clearPinna(p),p);
+ }
+});
 
 test('portrait depth recovers signed offsets and flags an inconsistent viewing angle',()=>{
  const views={},frames={},results={},landmarks={chin:[0]};
@@ -32,6 +55,16 @@ test('portrait depth recovers signed offsets and flags an inconsistent viewing a
 
 test('the personal pattern is restricted to Kade',()=>{
  assert.throws(()=>buildKade({role:'rook'}),/Kade/);
+});
+
+test('hairline adjustments stay local and the fitted cap and strands have separate offsets',()=>{
+ const guides=[[-16,5,3],[0,5,3],[16,5,3]];
+ for(const p of [[0,1585,80],[12,1644,38],[0,1715,102],[75,1632,63]])
+  assert.deepEqual(settleHair(p,true,guides),p);
+ const p=[0,1645,100];
+ assert.deepEqual(settleHair(p,false,guides),[0,1650,100]);
+ assert.deepEqual(settleHair(p,true,guides),[0,1653,100]);
+ assert.deepEqual(p,[0,1645,100]);
 });
 
 test('Kade keeps clothing, equipment, hair and anatomy independently removable',()=>{

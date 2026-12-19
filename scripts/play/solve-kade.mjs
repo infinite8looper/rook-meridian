@@ -9,7 +9,7 @@ import {prepareCast} from './cast-measure.mjs';
 import {intervals} from './cast-wardrobe.mjs';
 import {kadeContours} from './kade-contours.mjs';
 import {kadeLandmarks} from './kade-portrait.mjs';
-import {fittingMask,shoulderClass} from './kade-edges.mjs';
+import {browColumns,fittingMask,shoulderClass} from './kade-edges.mjs';
 import {buildKade} from './kade-pattern.mjs';
 
 const [donor,path]=process.argv.slice(2);
@@ -38,11 +38,9 @@ try{
   for(let y=0;y<v.height;y++)for(const [l,r] of intervals(outline,y+.5))
    mask.fill(1,y*v.width+Math.ceil(l-.5),y*v.width+Math.ceil(r-.5));
   save(key+'.bin',mask);
-  // These labelled masks are only for the first five fitted portraits.
-  if(key!=='face-6'){
-   const regions=fittingMask(key,v.width,v.height);
-   if(regions)save(key+'.regions',regions);
-  }
+  // The sixth portrait only contributes to the final hairline pass.
+  const regions=fittingMask(key,v.width,v.height);
+  if(regions)save(key+'.regions',regions);
  }
  // Camera constraints follow the sculpt. Use only central landmarks
  // when the opposite eye is occluded in a profile.
@@ -52,7 +50,7 @@ try{
   [61,23,1545,109],[291,-18,1545,111],[17,2.7,1537,120],
   [176,24,1513,98],[400,-20,1513,98],[6,2,1601,119]
  ].map(([id,...p])=>[id,kadeLandmarks(p)]);
- writeFileSync(join(cwd,'data.json'),JSON.stringify({groups,anchors,views:data.views,detections:data.detections}));
+ writeFileSync(join(cwd,'data.json'),JSON.stringify({groups,anchors,browColumns,views:data.views,detections:data.detections}));
  execFileSync(process.env.CXX||'c++',['-O3','-std=c++17','-fPIC','-shared',source('fit-kade.cpp'),'-o','scan.so'],{cwd});
  const env={...process.env,OPENBLAS_NUM_THREADS:'1',VECLIB_MAXIMUM_THREADS:'1'};
  execFileSync(process.env.ROOK_PYTHON||'python3',[source('fit-kade.py'),resolve(path)],{cwd,env,stdio:'inherit'});
