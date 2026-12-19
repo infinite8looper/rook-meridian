@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Hair on the continuous neutral head
+
+**Review 07** · [Head and hair](http://127.0.0.1:8984/?view=face-1&hair) · [Dressed profile](http://127.0.0.1:8984/?view=face-3&outfit=all) · [Back](http://127.0.0.1:8984/?view=face-4&hair) · [Oblique](http://127.0.0.1:8984/?view=face-6&hair&edge). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-03" 8984`. Check `curl -fsS http://127.0.0.1:8984/notes` first. Study 685d26d4270b04d4. Keep pins with their actual renders and check older ports 8983 and 8982 separately. No neutral approval yet.
+
+**Development edb75982** · See REFERENCE-FITTING.md Construction 07. Transferred 1,484 actual game locks, fitted across five portraits and two standing angles, with a separate scalp and new front waves. The review now has a hair OBJ. The surface colour sampler uses all six portraits in a fixed material. Use the loopback server, since file URLs can fall back to coarse strand pigments. Upper portrait silhouette overlap ranged from 90.094% on face-6 to 95.295% on face-5. This is a partial shape metric and no 99.5% match. The current detailed game actor remains unchanged.
+
+**Verification and next work** · Build and 157 selected tests passed. Checked the served files, six portrait renders and hair toggle via the JS harness, with the underlying body, joints and wardrobe identical to 06. Confirmed zero collapsed or reversed donor triangles at export precision. Actual browser host unavailable on last attempt. Next improve brow, eyelids, ears, cheeks, mouth and facial surface detail on the neutral model. Keep a neutral blue shape toggle. Check hairline, temple transitions, crown width at the opposite oblique and stretching behind the ears. Continue the clothing work from 06. Keep the current actor isolated from gameplay and posing until reviewed, then repeat the method across the cast. Retain the previous game and narrative requirements.
+
 ## December 19 · Jaw, shirt and leather jacket
 
 **Review 06** · [Torso](http://127.0.0.1:8983/?view=body-1&focus=torso&outfit=all) · [Neutral head](http://127.0.0.1:8983/?view=face-1&marks) · [Oblique](http://127.0.0.1:8983/?view=face-6&edge) · [Profile](http://127.0.0.1:8983/?view=face-3&trace&edge). Restart with `node scripts/play/serve-layers.mjs "$HOME/Library/Application Support/Rook Meridian/Reviews/rook-layers-02" 8983`. Read `curl -fsS http://127.0.0.1:8983/notes` for study 73c92c17a7c0d62a. Check 8982 separately. Keep pins with their reviewed build. The user likes the body-first method and wants clothing work alongside the face, eventually for every character. Neutral approval remains open. Avoid posing or expanding to the cast before review.
