@@ -26,7 +26,7 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  // independent rim. Zipper teeth follow the folded edge up the throat.
  function collar(u,v){
   const a=F-u*T*.5,front=sin(a),tip=clamp(1-u*6);
-  const high=1500-22*front-16*Math.max(0,front)-66*tip**1.25,low=1434-31*front-15*tip;
+  const high=1502-21*front-11*Math.max(0,front)-73*tip**1.25,low=1434-31*front-15*tip;
   const y=high+(low-high)*v;
   const p=coat(angle(a),y,2);
   const lip=[s*(73*cos(a)+4*tip),y,(front>0?92:62)*front+6-13*tip];
@@ -46,7 +46,11 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  },.48,2);
  const thermal=(u,v)=>{
   const a=F-PI*u,t=sin(a);
-  return [s*(54+v*42)*cos(a),1498-17*t-95*v-46*clamp(1-2.5*u)**1.18,(t>0?64+v*8:51+v*13)*t-1];
+  // The binding folds forward above the zipper. Trace a rounded V in
+  // depth so a three-quarter view still shows the opening.
+  const apex=clamp(1-3.4*u),fold=Math.exp(-((u/.158)**2));
+  const depth=t>0?64+v*8+24*fold*(1-v):51+v*13;
+  return [s*(56+v*42)*cos(a),1502-16*t-95*v-62*apex**1.59+2.7*apex*(1-apex),depth*t-1];
  };
  patch('thermal collar','shirt','lining',thermal,48,15,true);
  patch('thermal facing','shirt','lining',(u,v)=>thermal(u,1-v),48,15);
@@ -99,6 +103,13 @@ export function equipment({s,side,sleeve,pants,boot,coat,seam,panel,mix,clamp,se
  edge('buckle lip','band','rivet',t=>coat(angle(F-.175*t),1026,14),2.1);
  patch('buckle recess','band','leather',(u,v)=>coat(angle(F-.126*u),1020-v*31,14.7),9,6,true);
  edge('buckle latch','band','leather',t=>coat(angle(F-.08),1016-20*t,15),1.85);
+ // A padded shoulder yoke fills the space between the collar seam,
+ // sleeve head and strap. It stays on the jacket when gear is removed.
+ patch('shoulder yoke','jacket','twill',(u,v)=>{
+  const a=T*u,b=PI*v;
+  const x=cos(a)*sin(b);
+  return [s*(111+57*x),1437+45*cos(b)-13*x,-19+58*sin(a)*sin(b)];
+ },44,24);
  // Straps return below the arm to a short, horizontal back bridge.
  for(const front of [true,false]){
   const key=front?'chest':'back',dir=front?1:-1;

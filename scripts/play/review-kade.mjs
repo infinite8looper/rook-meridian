@@ -6,6 +6,7 @@ import {prepareCast} from './cast-measure.mjs';
 import {exportStudy} from './review-cast.mjs';
 import {buildKade} from './kade-pattern.mjs';
 import {registerKade} from './kade-registration.mjs';
+import {skinFit} from './kade-edges.mjs';
 import {kadeLandmarks} from './kade-portrait.mjs';
 import {kadeAtlas} from './kade-atlas.mjs';
 import {kadeFinish} from './kade-material.mjs';
@@ -20,14 +21,19 @@ if(command==='build'){
  const art=fileURLToPath(new URL('../../docs/art-reference/hearth/kade-01/',import.meta.url));
  const data=prepareCast(art,path);
  const model=registerKade(data,buildKade(data));
- exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 07',[kadeAtlas,kadeLandmarks]);
+ exportStudy(art,site,data,model,kadeFinish,'Kade · personal fitting 08',[kadeAtlas,kadeLandmarks]);
  console.log('Kade',model.length,'parts',Object.keys(data.views).length,'views');
 }else{
  // Recheck depth after removing the harness. A pauldron can hide an
  // exposed shoulder. Sample the actual first visible triangle per pixel.
- const exposure={},frames={};
+ const exposure={},frames={},edges={};
  const report=audit(site,kadeFinish,(view,show,colors,model,...buffers)=>{
-  if(view.name.startsWith('face-'))return;
+  if(view.name.startsWith('face-')){
+   const [,ids,,depth,w,h]=buffers;
+   const fit=skinFit(view.name,model,ids,depth,w,h);
+   if(fit)edges[view.name]=fit;
+   return;
+  }
   function count(meshes,pixels,ids,xyz,depth){
    let covered=0,visible=0;
    for(let i=0;i<depth.length;i++){
@@ -53,6 +59,7 @@ if(command==='build'){
   report.landmarkAudit=JSON.parse(execFileSync(process.env.ROOK_PYTHON||'python3',[script,task],
    {input:JSON.stringify(frames),encoding:'utf8'}));
  }
+ report.visibleSkin=edges;
  report.exposure=exposure;
  report.silhouetteTarget=.99;
  report.underTarget=Object.keys(report.results).filter(k=>report.results[k].iou<report.silhouetteTarget);

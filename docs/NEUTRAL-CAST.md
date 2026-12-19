@@ -4,7 +4,27 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. The other 19 studies are first passes for review. No pose, action, or in-game replacement has been approved here.
 
-## Nami Kade 07 · neutral face and uniform
+## Nami Kade 08 · hairline, throat and shoulders
+
+[Front](http://127.0.0.1:9085/?view=face-1&outfit=all&skin) · [Face 2](http://127.0.0.1:9085/?view=face-2&outfit=all&skin) · [Face 6](http://127.0.0.1:9085/?view=face-6&outfit=all&skin) · [Standing](http://127.0.0.1:9085/?view=body-1&outfit=all&skin) · [Rear](http://127.0.0.1:9085/?view=rear-2&outfit=all&skin) · [Pins](http://127.0.0.1:9085/notes) · [08 audit](art-reference/hearth/kade-08-audit.json)
+
+Toggle Hair to inspect the part, temple and brow. Turn off Equipment to check the support for the straps. Rotate the head and shoulders together to compare how deep the inner collar sits in the opening. Pin comments directly on the build you examined.
+
+**Internal boundaries.** Trace the exposed face and throat on each original 512 px portrait independently of the mesh. Include the eyes and ears, follow the dense fringe, and ignore isolated wisps and tiny studs. For each rendered pixel use its nearest visible triangle to decide if the surface is part of the head or eyes. Overlap here measures that region against the trace. The other scores measure the entire silhouette. None is a percentage of photorealism.
+
+Use the same columns across the brow and neckline for both versions. Measure the first sustained run of skin from the top or bottom, requiring six of seven adjacent pixels. The audit records each column, the reference row and the rendered row. These are manual guides with some uncertainty at fine wisps, clothing folds and deep shadows. Face 6 and the two rear views still provide no automatic shape gradients. **Face 6 has been inspected during manual fitting** and is no longer an independent validation image. Reserve unseen angles for a fresh check.
+
+| Portrait | Visible face and throat IoU 07 → 08 | Hairline error 07 → 08 | Neckline error 07 → 08 |
+| --- | ---: | ---: | ---: |
+| Front | 88.51 → 93.29% | 12.5 → 2.8 px | 10.5 → 4.7 px |
+| Face 2 | 82.25 → 87.21% | 11.6 → 4.5 px | 24.6 → 12.1 px |
+| Face 6 | 85.35 → 88.67% | 13.8 → 5.7 px | 11.2 → 4.7 px |
+
+The part is higher on Kade's left and the fringe falls across her right brow. The neckline now bends forward in depth, the throat pigment follows the curve of her neck, and a padded yoke supports the harness. No enclosed transparent regions remained below row 245 on the three rendered portraits. The face detector's mean errors for 08 are 1.91, 2.48 and 5.35 px. Two of these increased slightly from 07. The weakest collar sample in Face 2 falls near a narrow dark edge on the far side of the neck. Inspect it directly before revising the fit.
+
+**The 99% goal is still open.** The entire portrait silhouettes cover 93.61–96.54%, standing 92.49–95.29%, extra rear angles 85.24–87.05%. The rear paintings turn the head and shift weight. Keep the neutral geometry fixed for any subsequent pose comparison. 08 is for review only.
+
+## Nami Kade 07 · earlier face and uniform
 
 [Front](http://127.0.0.1:9084/?view=face-1&outfit=all&skin) · [Right three-quarter](http://127.0.0.1:9084/?view=face-2&outfit=all&skin) · [Other three-quarter](http://127.0.0.1:9084/?view=face-6&outfit=all&skin) · [Full body](http://127.0.0.1:9084/?view=body-1&outfit=all&skin) · [Rear](http://127.0.0.1:9084/?view=rear-2&outfit=all&skin) · [Pins](http://127.0.0.1:9084/notes) · [07 audit](art-reference/hearth/kade-07-audit.json)
 
@@ -38,21 +58,21 @@ The current aim is about **99% silhouette overlap per view**, plus close visual 
 
 1. Start with the same MPFB donor and the character's own measured reference set. Keep the clothing physically separate. Kade's body is clipped at the wrists and neckline into a continuous skin surface and an opaque underlayer. The skin subdivision holds their shared edges. The atlas uses disjoint polygons traced inside the painted hair, face, hands, fabric, leather and ceramic. The test dyes every permitted source pixel and verifies every tap including padding. Inspect with gear hidden as well.
 2. Check the painting outlines before fitting. The detector omitted the head from one additional rear view and most of the pale shoulder plates in several portraits. `kade-contours.mjs` adds the missing regions measured on the paintings alone. Keep the original detector files unchanged. The audit includes an `originalMask` result for each corrected view. For example, 06 front portrait overlap measures 88.3% on the fragmented mask and 96.2% on the corrected mask. Changes versus 05 include changes to cameras and masks as well as geometry.
-3. For a fresh numerical fit run the optional solve command below with a C++17 compiler, Node, Python, NumPy and OpenCV. It creates and removes a temporary working directory. The small native rasterizer tracks projected triangles. The solver uses signed distance to the painting boundary, visible facial landmarks and a regularized field of smooth 3D corrections. Only the hair has independent left and right controls. Neither additional rear angle nor face-6 provides geometry gradients. Cameras are registered separately for every image, including those three, so this is a held-out shape check with fitted cameras. Compare the new JSON before replacing `scripts/play/kade-fit.json`.
+3. For a fresh numerical fit run the optional solve command below with a C++17 compiler, Node, Python, NumPy and OpenCV. It creates and removes a temporary working directory. The small native rasterizer tracks projected triangles. The solver uses signed distance to the painting boundary, visible facial landmarks and a regularized field of smooth 3D corrections. Only the hair has independent left and right controls. Neither additional rear angle nor face-6 provides geometry gradients. Cameras are registered separately for every image, including those three, so these are checks outside the automatic shape solve. They have informed manual revisions. Compare the new JSON before replacing `scripts/play/kade-fit.json`.
 4. Export the page to a new folder. Recheck the actual JS renderer from the exported page at all 14 angles. The audit includes visible base pixels under clothing with equipment both on and off. Inspect cheek, temple, eye socket, neck, shirt, collar, sleeve and wrist coverage in close-up, including free turns. Compare visible landmarks within the silhouette. Never transplant another person's coefficients, garment pattern, head or atlas.
 
 ```sh
 # Optional. The reviewed fit already ships as a small JSON file.
 node scripts/play/solve-kade.mjs "$ROOK_DONOR" /tmp/kade-recalculated.json
 # For a new export choose unused directory and report paths.
-site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-07"
+site="$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-08"
 node scripts/play/review-kade.mjs build "$site" "$ROOK_DONOR"
 # For the facial audit ROOK_PYTHON needs MediaPipe and NumPy.
 # Use the same pinned task as scripts/segment-rook.py.
 # Omit the last argument for the silhouette, colour and coverage checks alone.
 node scripts/play/review-kade.mjs audit "$site" "$site-report.json" /path/to/face_landmarker.task
 # Restart an existing review with only this line.
-node scripts/play/serve-layers.mjs "$site" 9084
+node scripts/play/serve-layers.mjs "$site" 9085
 ```
 
 The 06 study ID starts with `ce743bc5763b4af6`. Keep this site and older exports unchanged. Different geometry or materials require a new site.

@@ -1,3 +1,4 @@
+import {skinFit} from '../scripts/play/kade-edges.mjs';
 import {kadeLandmarks} from '../scripts/play/kade-portrait.mjs';
 import {kadeAtlas} from '../scripts/play/kade-atlas.mjs';
 import {fittedPoint} from '../scripts/play/kade-registration.mjs';
@@ -126,4 +127,21 @@ test('Kade neutral corrections move each iris with the orbit and preserve pigmen
  }
  for(const p of [[0,1454,51],[210,875,22],[0,1632,-80]])
   assert.deepEqual(kadeLandmarks(p),p);
+});
+
+test('Kade checks visible anatomy against fixed reference marks through the hair and collar',()=>{
+ const meshes=[{kind:'body'},{kind:'hair'},{kind:'cloth'},{kind:'eye'}];
+ const w=512,h=512,ids=new Uint8Array(w*h),depth=new Float32Array(w*h).fill(1);
+ for(let y=0;y<h;y++)ids.fill(y<125?1:y>=420?2:y===207?3:0,y*w,(y+1)*w);
+ for(const name of ['face-1','face-2','face-6']){
+  const a=skinFit(name,meshes,ids,depth,w,h);
+  assert.equal(a.shared+a.extra,w*295);
+  assert.ok(a.shared>0&&a.missed>0&&a.extra>0);
+  assert.ok(a.hairline.samples.every(([,ref,v])=>ref>0&&v===125));
+  assert.ok(a.neckline.samples.every(([,ref,v])=>ref>0&&v===419));
+ }
+ assert.equal(skinFit('face-3',meshes,ids,depth,w,h),undefined);
+ assert.throws(()=>skinFit('face-1',meshes,ids,depth,w/2,h),/original portrait/);
+ depth.fill(0);
+ assert.throws(()=>skinFit('face-1',meshes,ids,depth,w,h),/Missing skin/);
 });

@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Kade 08 hairline and collar
+
+**Review Kade 08 first.** [Front](http://127.0.0.1:9085/?view=face-1&outfit=all&skin) · [Face 2](http://127.0.0.1:9085/?view=face-2&outfit=all&skin) · [Face 6](http://127.0.0.1:9085/?view=face-6&outfit=all&skin) · [Pins](http://127.0.0.1:9085/notes) · [Process, results and restart](NEUTRAL-CAST.md). Review folder `kade-neutral-08` under the local Reviews directory, log `rook-layers-00f488e896667e40.jsonl`. Keep all earlier review pages and pin records separate. Use 9086 and a fresh path for the next revision. Kade is still the only active character. No animation or gameplay replacement before review.
+
+08 adds an independent trace of the exposed face and throat in three paintings and measures actual visible material boundaries. It adjusts the 3D parting, fringe, collar profile, throat pigment and padded shoulders. Hairline errors dropped from 12.5 / 11.6 / 13.8 px to 2.8 / 4.5 / 5.7 px. The front skin region went from 88.51 to 93.29% overlap. The best complete silhouette is 96.54%. No 99% match. Build verification, 37 relevant tests, 14-angle JS audit, VM pin replay, zero unintended exposure with equipment on/off and HTTP review check passed. Visually inspected the rendered portraits. No native-browser interaction check. Removed two unpublished failed trial folders only.
+
+Next look at 08 notes. Inspect the steep Face 2 neckline residual at x=321 in the 512px original, and examine the Face 6 cheek, ear and jaw. Watch the sharp edge of the fringe. Keep the pigment buffers disjoint. Match the harness and other internal garment edges with individual traces, preserve the actual silhouette report and keep a new unseen view for final verification. Face 6 and rear-1/2 were omitted from automatic geometry fitting but have informed manual comparison. Rear poses need separate treatment once the neutral model is accepted. 06 has the whereabouts of the deferred Marr work.
+
 ## December 19 · Kade 07 facial landmarks
 
 **Active work remains Nami Kade only.** [Neutral 07](http://127.0.0.1:9084/?view=face-1&outfit=all&skin) · [Most difficult angled portrait](http://127.0.0.1:9084/?view=face-6&outfit=all&skin) · [Pins](http://127.0.0.1:9084/notes) · [Measurements and reproducible steps](NEUTRAL-CAST.md). Local immutable review folder `$HOME/Library/Application Support/Rook Meridian/Reviews/kade-neutral-07`, pin file `rook-layers-dd33262b21674e10.jsonl` in the parent. Keep 04–07 on 9081–9084 intact. Any new fitting goes to a new path and port. Feedback applies only to the reviewed version. 07 has no sign-off and stays on expansion. No changes to live characters or animation.

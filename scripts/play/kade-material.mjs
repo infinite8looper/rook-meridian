@@ -63,7 +63,14 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
   if(y<1410){
    return hand(x,y,z);
   }
-  const neck=swatch('face-1',222,359,300,388,x*1.45+z,y*1.46+.6*z+.47*x);
+  // Wrap the throat along the neck. Repeating a narrow rectangular
+  // patch produces horizontal bands across the tendons under the jaw.
+  const across=Math.atan2(x-1.68,z+11),span=clamp((y-1421)/80);
+  const throatU=267-(14+47*span)*sin(across);
+  const throatV=354+clamp((1508-y)/88)*(89-43*abs(sin(across)));
+  const throatBase=swatch('face-1',226,360,303,388,.91*x+.82*z,.66*y-.72*x-.53*z);
+  const neck=blend(throatBase,read('face-1',throatU,throatV,throatBase),
+   .95*clamp((z+32)/46)*clamp((1523-y)/26));
   if(y<1498)return neck;
   const scalp=blend(neck,[162,108,82],.62);
   if(z< -18)return blend(neck,scalp,clamp((y-1498)/91));
@@ -182,7 +189,12 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    // the light at the temples even where they sit on another surface.
    const throat=clamp((1513-y)/18)*clamp((y-1418)/55)*clamp((z-15)/16);
    const hollow=clamp((59-abs(x))/32)*clamp((y-1435)/48);
-   value*=1-.20*throat*hollow;
+   value*=1-.13*throat*hollow;
+   if(y>1420&&y<1509)value+=.073*clamp((z-12)/24)*clamp((1509-y)/16);
+   if(y>1600&&z>50){
+    const line=1651-18*Math.sin((x-1)*.048)-.006*x*x;
+    value*=1-.22*clamp((y-line+21)/24);
+   }
   }else if(hair){
    tint=fibres(x,y,z);
    value=.57+.42*light+grain*.071+(style==='wisp'?.23:0);
@@ -195,7 +207,7 @@ export function kadeFinish(meshes,pixels,ids,xyz,depth,w,h,sheets,views,skin){
    const bright=['rivet','brass'].includes(style);
    const teeth=m.name.includes('lapel tooth')||m.name.includes('zip tooth');
    const fibre=sin(y*4-x*2+z*2.2)*.036;
-   value=.32+.83*light+grain*.13+fibre+(bright?.33*light**8:0)+(teeth?.48:0);
+   value=.32+.83*light+grain*.13+fibre+(bright?.33*light**8:0)+(teeth?.37:0);
   }
   // Soft contact shading around raised seams and overlapping equipment.
   let shadow=0;

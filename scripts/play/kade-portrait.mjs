@@ -229,6 +229,16 @@ export function portrait({body}){
   const [x,y,z]=p;
   // Follow the cheekbone and tuck the ends at the temple. Keep
   // the sweep attached to the cap as it turns around the brow.
+  // Corrections measured on the internal hairline. The painted
+  // part is higher to her left and the front fringe dips on the
+  // other side. Restrict this to the lower edge of the front locks.
+  const roots=clamp((z-61)/32)*clamp((1712-y)/36)*clamp((y-1578)/28);
+  const change=16.9*bell((x+31)/31)-13.3*bell((x-18)/22)-2.35*bell((x-34)/11)+12.8*bell((x-68)/15)+3.2*bell((x+47)/12)-3.4*bell((x+63)/8);
+  p[1]+=roots*change;
+  if(m.name.startsWith('Fringe edge')||m.name.startsWith('Loose strand'))
+   p[1]-=roots*(3.1+1.2*sin(x*.25));
+  // Let the front strands settle against the forehead at the part.
+  p[2]-=roots*clamp((1684-y)/31)*bell(x/47)*3.5;
   if(x<10||z<55||y>1682)continue;
   const arc=clamp((1682-y)/66)*clamp((x-10)/40)*clamp((z-55)/46);
   p[2]-=arc*18;

@@ -121,10 +121,10 @@ export function buildKade(data){
  // opening follow the dark inner collar down to the same fastening.
  const front=parts.find(m=>m.name==='Outer jacket');
  for(const p of front.vertices)if(p[2]>0&&p[1]>1390){
-  const limit=1390+abs(p[0])*1.48;
+  const limit=1384+abs(p[0])*1.28;
   if(p[1]>limit){
    const t=clamp((p[1]-limit)/32);
-   p[2]-=t*(p[1]-limit)*.81;
+   p[2]-=t*(p[1]-limit)*1.08;
   }
  }
  shell('Trouser seat','trousers','denim',hip);
