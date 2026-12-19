@@ -16,6 +16,9 @@ test('shoulder sections improve from both sides without tearing the dressed mode
  const marks=structuredClone(joints);
  const {rows}=fitShoulders(meshes,data.views,joints);
  const after=shoulderSections(meshes,data.views);
+ const untrimmed=meshes.filter(m=>!m.trim);
+ assert.ok(untrimmed.length<meshes.length);
+ assert.deepEqual(after,shoulderSections(untrimmed,data.views));
  for(const id of ['face-1','face-4','body-1','body-4']){
   const rms=list=>{
    const section=list.filter(r=>r.key===id);

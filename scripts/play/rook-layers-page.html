@@ -13,7 +13,7 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px soli
 #pin:not([hidden]),#saved{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}#comment{flex:1;min-width:145px;border:1px solid #35434d;background:#17222c;padding:8px;border-radius:6px;color:white;font:inherit;margin:0}#saved button{overflow-wrap:anywhere;text-align:left}body:has(#pinmode:checked) canvas{cursor:crosshair!important}
 </style>
 <body data-study="" data-flags="11">
-<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 09</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
+<header><div><small>Rook Meridian &nbsp; / &nbsp; Character study 10</small><h1>Rook &nbsp;·&nbsp; Neutral fit</h1></div>
 <div class="row" style="border:0;padding:0"><select aria-label="Reference angle" id="view"></select>
 <select aria-label="Frame" id="focus"><option value="full">Whole frame</option><option value="torso">Shoulders &amp; waist</option><option value="right">Right hand</option><option value="left">Left hand</option><option value="feet">Feet</option></select>
 <button id="reset">Match camera</button></div></header>
@@ -29,12 +29,12 @@ main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{border:1px soli
 <button id="save">Save note</button><span role="status" id="info"></span></form><div id="saved"></div>
 <p id="message"></p>
 <p>Switch off Skin to see the underlying shape in blue. Toggle the garments to inspect their fit. Turning the model hides its outline on the painting until the cameras match.</p>
-<footer>Download <a href="body.obj" download>Body OBJ</a><a href="hair.obj" download>Hair OBJ</a><a href="wardrobe.obj" download>Clothing OBJ</a><a href="joints.json" download>Joint measurements</a><a href="http://127.0.0.1:8985/">Previous fit</a><a href="http://127.0.0.1:8981/">Hand study</a><a href="http://127.0.0.1:8977/#rook/face-1/sheet">Detailed actor &amp; earlier pins</a></footer>
+<footer>Download <a href="body.obj" download>Body OBJ</a><a href="hair.obj" download>Hair OBJ</a><a href="wardrobe.obj" download>Clothing OBJ</a><a href="joints.json" download>Joint measurements</a><a href="http://127.0.0.1:8986/">Previous fit</a><a href="http://127.0.0.1:8981/">Hand study</a><a href="http://127.0.0.1:8977/#rook/face-1/sheet">Detailed actor &amp; earlier pins</a></footer>
 <script>
 'use strict';
 /*SHADER*/
 const {model,views,detections,joints}=/*DATA*/;
-const colors={under:'#36251d',bronze:'#93603c',gold:'#c08d60',espresso:'#513224',umber:'#6b462f',chestnut:'#7c5239',brass:'#b68e58',fastener:'#543c2a',cotton:'#9c7957',cottonShade:'#826043',buttonhole:'#77573e',thread:'#aa895e',binding:'#352321',waxed:'#aa8054',facing:'#503938',liningDark:'#302327',pupil:'#111b21',irisCore:'#345061',iris:'#42687a',limbus:'#223340',eye:'#a7b4b7',body:'#80a7b7',welt:'#bc946a',sole:'#302b30',pocket:'#73513d',flap:'#624636',hardware:'#edd19a',coat:'#57413d',cloth:'#504a4a',band:'#fff3c9',trim:'#634435',lining:'#ceb493',hair:'#77553c',boot:'#885b47'};
+const colors={under:'#36251d',bronze:'#93603c',gold:'#c08d60',espresso:'#513224',umber:'#6b462f',chestnut:'#7c5239',brass:'#b68e58',fastener:'#543c2a',cotton:'#9c7957',cottonShade:'#826043',buttonhole:'#77573e',thread:'#aa895e',binding:'#352321',waxed:'#88684b',facing:'#503938',liningDark:'#302327',pupil:'#111b21',irisCore:'#345061',iris:'#42687a',limbus:'#223340',eye:'#a7b4b7',body:'#80a7b7',welt:'#795642',sole:'#302b30',pocket:'#73513d',flap:'#624636',hardware:'#edd19a',coat:'#493739',denim:'#443f40',topThread:'#776257',weltDark:'#302a2c',cloth:'#453f40',band:'#fff3c9',ink:'#403b39',oldBrass:'#644329',trim:'#493336',lining:'#a0866b',hair:'#77553c',upper:'#634336',bootTrim:'#452f28',shoeThread:'#ac8865',lace:'#a2835e',boot:'#634739'};
 const el=k=>document.getElementById(k),enabled=k=>el(k).checked;
 const query=new URLSearchParams(location.search),images={};
 const layers={shirt:'Shirt',jacket:'Jacket',trousers:'Trousers',boots:'Boots',band:'Wristband',hair:'Hair'};

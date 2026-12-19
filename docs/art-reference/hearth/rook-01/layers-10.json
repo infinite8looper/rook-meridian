@@ -1,0 +1,140 @@
+{
+  "page": "e6fcb1768d3176c5c9579b97825b3f1faf80df069ad9893341db9425f78754f9",
+  "pooled": {
+    "shared": 1952258,
+    "union": 2139243,
+    "absolute": 123661874,
+    "exact": 1387,
+    "silhouette": 0.9125929125396227,
+    "exactFraction": 0.0006483601909647478,
+    "meanRGB": 21.114332566016717
+  },
+  "frames": {
+    "body-1": {
+      "shared": 96414,
+      "union": 101392,
+      "absolute": 5113192,
+      "exact": 12,
+      "silhouette": 0.9509034243332807,
+      "exactFraction": 0.00011835253274420073,
+      "meanRGB": 17.677902932492515
+    },
+    "body-2": {
+      "shared": 86030,
+      "union": 93232,
+      "absolute": 4971155,
+      "exact": 21,
+      "silhouette": 0.9227518448601338,
+      "exactFraction": 0.0002252445512270465,
+      "meanRGB": 19.26132356929753
+    },
+    "body-3": {
+      "shared": 61080,
+      "union": 65077,
+      "absolute": 3795379,
+      "exact": 10,
+      "silhouette": 0.9385804508505309,
+      "exactFraction": 0.00015366412096439602,
+      "meanRGB": 20.71261187513643
+    },
+    "body-4": {
+      "shared": 96156,
+      "union": 101865,
+      "absolute": 4870883,
+      "exact": 13,
+      "silhouette": 0.9439552348696805,
+      "exactFraction": 0.00012761988906886566,
+      "meanRGB": 16.8853495015045
+    },
+    "body-5": {
+      "shared": 61770,
+      "union": 65109,
+      "absolute": 3496456,
+      "exact": 15,
+      "silhouette": 0.9487167672671981,
+      "exactFraction": 0.0002303828963737732,
+      "meanRGB": 18.86814527008796
+    },
+    "body-6": {
+      "shared": 90155,
+      "union": 97867,
+      "absolute": 4666036,
+      "exact": 16,
+      "silhouette": 0.9211991784769126,
+      "exactFraction": 0.000163487181583169,
+      "meanRGB": 17.251903203741705
+    },
+    "face-1": {
+      "shared": 147034,
+      "union": 156231,
+      "absolute": 10167774,
+      "exact": 360,
+      "silhouette": 0.9411320416562654,
+      "exactFraction": 0.0023042802004723775,
+      "meanRGB": 23.0508453827006
+    },
+    "face-2": {
+      "shared": 148359,
+      "union": 157063,
+      "absolute": 11483968,
+      "exact": 191,
+      "silhouette": 0.9445827470505466,
+      "exactFraction": 0.0012160725314045956,
+      "meanRGB": 25.802205011717074
+    },
+    "face-3": {
+      "shared": 135421,
+      "union": 145455,
+      "absolute": 10717392,
+      "exact": 63,
+      "silhouette": 0.9310164655735451,
+      "exactFraction": 0.0004331236464886047,
+      "meanRGB": 26.380428441674482
+    },
+    "face-4": {
+      "shared": 138437,
+      "union": 148653,
+      "absolute": 8173238,
+      "exact": 497,
+      "silhouette": 0.9312761935514251,
+      "exactFraction": 0.003343356676286385,
+      "meanRGB": 19.67980140184103
+    },
+    "face-5": {
+      "shared": 136089,
+      "union": 144614,
+      "absolute": 10933049,
+      "exact": 70,
+      "silhouette": 0.9410499674996888,
+      "exactFraction": 0.00048404718768583956,
+      "meanRGB": 26.77916412543752
+    },
+    "face-6": {
+      "shared": 143336,
+      "union": 157542,
+      "absolute": 12846608,
+      "exact": 22,
+      "silhouette": 0.9098272206776605,
+      "exactFraction": 0.00013964530093562352,
+      "meanRGB": 29.875276739037414
+    },
+    "rear-1": {
+      "shared": 304672,
+      "union": 347349,
+      "absolute": 15614043,
+      "exact": 48,
+      "silhouette": 0.8771351004321302,
+      "exactFraction": 0.00013818954423360942,
+      "meanRGB": 17.082898986451003
+    },
+    "rear-2": {
+      "shared": 307305,
+      "union": 357794,
+      "absolute": 16812701,
+      "exact": 49,
+      "silhouette": 0.8588880752611838,
+      "exactFraction": 0.0001369503121908137,
+      "meanRGB": 18.236714881523785
+    }
+  }
+}

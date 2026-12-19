@@ -1,5 +1,8 @@
 // The inner surface is read only. Resolve garment clearance in horizontal
 // sections, allowing the outside to expand while retaining measured ease.
+import {finishTwill} from './tailor-twill.mjs';
+import {shoeParts} from './tailor-boots.mjs';
+import {jacketDetails} from './tailor-details.mjs';
 import {skinSurface} from './tailor-surface.mjs';
 import {fronts,shoulderTabs,fasteners,pocketSeams,sleeveFold,shirtSleeve} from './tailor-coat.mjs';
 import {loft} from './tailor-shell.mjs';
@@ -145,7 +148,11 @@ export function dress(body,data){
  const jacket=get('Jacket');
  meshes.push(...shoulderTabs(jacket,[get('Right sleeve'),get('Left sleeve')]));
  meshes.splice(meshes.indexOf(jacket),1,...fronts(jacket,data.outerwear));
- return {meshes:[...meshes.filter(m=>m.kind!=='cloth'),trousers(meshes.filter(m=>m.kind==='cloth'))],guides:[]};
+ const boots=[get('Right boot'),get('Left boot')];
+ const leather=boots.flatMap(shoeParts);
+ const pants=trousers(meshes.filter(m=>m.kind==='cloth'));
+ const lower=finishTwill(pants,body,boots,data.views);
+ return {meshes:[...meshes.filter(m=>m.kind!=='cloth'),...lower,...leather,...jacketDetails(meshes)],guides:[]};
 }
 
 // Round the union of the two legs and seat. The internal caps and

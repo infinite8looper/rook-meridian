@@ -17,7 +17,7 @@ function at(points,y){
  const a=points[i-1],b=points[i];
  return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0]);
 }
-function grid(name,kind,layer,w,h,fn,flip=false){
+export function grid(name,kind,layer,w,h,fn,flip=false){
  const vertices=[],triangles=[];
  for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
   const k=vertices.length;
@@ -27,7 +27,7 @@ function grid(name,kind,layer,w,h,fn,flip=false){
  if(flip)for(const t of triangles)t.reverse();
  return {name,kind,layer,vertices,triangles};
 }
-function cord(name,kind,layer,points,radius){
+export function cord(name,kind,layer,points,radius){
  const vertices=[],triangles=[],n=7;
  let up=[0,0,1];
  for(const [j,p] of points.entries()){

@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {prepare,mannequin} from '../scripts/play/review-layers.mjs';
+import {dress} from '../scripts/play/tailor-layers.mjs';
+import {clothRay} from '../scripts/play/tailor-twill.mjs';
+import {shoeParts} from '../scripts/play/tailor-boots.mjs';
+import {shadeConstruction} from '../scripts/play/tailor-render.mjs';
+
+test('a horizontal ray stops at the first cloth layer at the requested height',()=>{
+ const tiles=[10,4].map(d=>[[d,0,-1],[d,0,2],[d+3,6,-1],[d+3,6,2]]);
+ const point=clothRay({name:'test',vertices:tiles.flat(),triangles:[[0,1,2],[1,3,2],[4,5,6],[5,7,6]]});
+ assert.deepEqual(point(0,4,0,1,0,1),[7,4,0]);
+ assert.deepEqual(point(0,1,0,1,0),[4.5,1,0]);
+ assert.throws(()=>point(0,4,0,-1,0),/Missed test/);
+ assert.throws(()=>shoeParts({vertices:[],segments:0}),/twelve-row/);
+});
+
+test('boots and folded trousers cover the legs after rounding, with removable trim',{skip:!process.env.ROOK_DONOR},()=>{
+ const {data,joints}=prepare('docs/art-reference/hearth/rook-01');
+ const body=mannequin(process.env.ROOK_DONOR,joints),copy=structuredClone(body);
+ const {meshes}=dress(body,data);
+ assert.deepEqual(body,copy);
+ const get=name=>meshes.find(m=>m.name===name);
+ for(const side of ['Left','Right']){
+  assert.equal(get(side+' back pocket').layer,'trousers');
+  assert.equal(get(side+' twill hem').layer,'trousers');
+  assert.equal(get(side+' waist adjustment').layer,'jacket');
+  assert.equal(get(side+' boot toe cap').layer,'boots');
+  assert.equal(meshes.filter(m=>m.name.startsWith(side+' boot grommet')).length,8);
+ }
+ assert.equal(get('Band clip rim').layer,'band');
+ // Exclude the arms, since the fingers are supposed to show below the
+ // waist. Test the main garments alone. A pocket must not hide a hole.
+ const lower={...body,triangles:body.triangles.filter(t=>t.some(i=>
+  body.vertices[i][1]<1020&&!body.areas[i].endsWith('arm')))};
+ const parts=[lower,get('Trousers'),get('Right boot'),get('Left boot')].map(m=>({
+  ...m,vertices:m.vertices.map(p=>p.map(v=>+v.toFixed(3)))}));
+ for(let angle=0;angle<360;angle+=30){
+  const s=Math.sin(angle*Math.PI/180),c=Math.cos(angle*Math.PI/180);
+  const show=([x,y,z])=>[275+z*s-x*c,1000-y,x*s+z*c];
+  const px=shadeConstruction(parts,show,{body:'#ff0000',cloth:'#0000ff',boot:'#00ff00'},550,1050,s,c);
+  let skin=0,shaft=0,cloth=0;
+  for(let i=0;i<px.length;i+=4){
+   const h=1000-Math.floor(i/2200);
+   if(h>=950||h<=0)continue;
+   if(px[i])skin++;
+   if(px[i+1]&&h>120)shaft++;
+   if(px[i+2])cloth++;
+  }
+  assert.ok(cloth>110000,'missing cloth at '+angle);
+  assert.equal(skin,0,'skin at '+angle);
+  assert.equal(shaft,0,'boot above turn-up at '+angle);
+ }
+});

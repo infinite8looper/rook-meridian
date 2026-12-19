@@ -19,7 +19,7 @@ function edge(v,x,pixel){
 }
 
 export function shoulderSections(meshes,views){
- const layers=meshes.filter(m=>!['hair','trousers','boots','band'].includes(m.layer));
+ const layers=meshes.filter(m=>!m.trim&&!['hair','trousers','boots','band'].includes(m.layer));
  const colors=Object.fromEntries(layers.map(m=>[m.kind,'#ffffff']));
  const rows=[];
  for(const key of ['body-1','body-4','face-1','face-4']){

@@ -16,8 +16,9 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
  const swatch=[];
  const shirt=meshes.some(m=>m.layer==='shirt');
  const dressed=shirt&&meshes.some(m=>m.layer==='trousers');
- const surfaces=meshes.map(m=>['coat','flap','pocket','trim','facing','boot'].includes(m.kind)?1:
-  ['cotton','cloth','lining','buttonhole'].includes(m.kind)?2:0);
+ const surfaces=meshes.map(m=>['coat','flap','pocket','trim','facing','boot','upper','bootTrim'].includes(m.kind)?1:
+  ['cotton','lining','buttonhole'].includes(m.kind)?2:
+  ['cloth','denim'].includes(m.kind)?3:0);
  const taps=[-1,1,-w,w,-4,4,-4*w,4*w,-7*w-7,7*w-7,-7*w+7,7*w+7];
  for(let q=0;q<depth.length;q++){
   if(!depth[q])continue;
@@ -64,10 +65,29 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
     const turned=kind==='facing'||kind==='trim'||kind==='flap';
     const wearMap=coarse*.58+creases*.43+cracks*.56+grain*.43;
     wear=Math.max(0,wearMap+split*.31-(turned?1.12:1.19))*174;
+    if(meshes[ids[q]].layer==='boots'){
+     wear*=.36;gain+=.045;
+    }else{
+     // Long, broken lines where the dye has worn off the raised
+     // grain. Keep small scuffs connected across adjacent panels.
+     const bend=noise(x*.044,z*.048,y*.07);
+     const mark=(i,j,k)=>Math.max(0,1-21*Math.abs(noise(i,j,k)-.5));
+     const vein=mark(.043*x+.45*bend,.019*y+.135*creases,.045*z+.18*coarse);
+     const cross=mark(.02*x-.21*coarse,.048*y+.22*bend,.027*z+.16*creases);
+     wear=.23*wear+Math.max(vein,cross)*Math.max(0,grain+.8*coarse+.63*cracks-.84)*59;
+     gain+=.21*(bend-.5)+.062;
+    }
     gain+=.19*(grain-.5);
    }else{
+    const twill=fabric===3;
     const weave=Math.sin((x+z)*3.8)*Math.sin(y*4.1);
     gain=.87+.17*coarse+.2*(grain-.5)+.042*weave;
+    if(twill){
+     const nap=noise((x+z)*.26,y*.41,(x-z)*.33);
+     const rub=noise(x*.083,.19*y,z*.12);
+     gain+=.25*(nap-.5)+.22*(rub-.5)+.17*(grain-.5);
+     wear=84*Math.max(0,.56*nap+.65*grain+.41*rub+.35*coarse-1.26);
+    }
    }
   }
   const shade=1-Math.min(.44,.068*shadow);
