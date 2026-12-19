@@ -14,6 +14,7 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
    mix(mix(hash(i,j,k+1),hash(i+1,j,k+1),a),mix(hash(i,j+1,k+1),hash(i+1,j+1,k+1),a),b),c);
  }
  const swatch=[];
+ const groomed=hair&&meshes.some(m=>m.layer==='hair');
  const shirt=meshes.some(m=>m.layer==='shirt');
  const dressed=shirt&&meshes.some(m=>m.layer==='trousers');
  const surfaces=meshes.map(m=>['coat','flap','pocket','trim','facing','boot','upper','bootTrim'].includes(m.kind)?1:
@@ -40,13 +41,44 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
    if(weight){
     if(kind==='eye')tone.eye(x,y,z,swatch,.86+.0015*pixels[q*4]);
     else tone.skin(x,y,z,swatch,pixels[q*4]/128,noise(x*1.2,y*1.23,z*1.15));
+    if(groomed&&y>1622&&z>48){
+     // Falloff from the parting on the exposed forehead. Follow the
+     // root in the rest frame so it cannot slide during a turn.
+     const edge=1686-.016*(x+15)**2;
+     const root=Math.max(0,Math.min(1,(y-edge+16+3*noise(x*.6,y*.1,z*.2))/18));
+     const shade=1-.39*root**2*Math.min(1,(y-1622)/22)*Math.min(1,(z-48)/28);
+     for(let i=0;i<3;i++)swatch[i]*=shade;
+    }
     for(let i=0;i<3;i++)pixels[q*4+i]=mix(pixels[q*4+i],swatch[i],weight);
    }
   }
   if(hair&&meshes[ids[q]].layer==='hair'){
-   hair(xyz[3*q],xyz[3*q+1],xyz[3*q+2],swatch,0);
-   const gain=.65+.004*pixels[q*4];
-   for(let i=0;i<3;i++)pixels[q*4+i]=swatch[i]*gain+.10*pixels[q*4+i];
+   const x=xyz[3*q],y=xyz[3*q+1],z=xyz[3*q+2];
+   hair(x,y,z,swatch,0);
+   // The portrait stops at the helix. Run fine strokes down the
+   // sideburns instead of stretching the last row across the ear.
+   const clamp=t=>Math.max(0,Math.min(1,t));
+   const temple=clamp((Math.abs(x+6)-54)/20)*clamp((1625-y)/25)*
+    clamp((z+52)/32)*clamp((83-z)/24);
+   const gain=.87+.002*pixels[q*4]+.07*clamp((z-2)/90);
+   if(temple){
+    const wave=z+3*Math.sin(.096*y+.05*z)+.23*Math.abs(x+6)+.27*(1600-y);
+    const streak=noise(.25*x,.042*y,1.12*wave);
+    const grain=noise(x*.55,.087*y,wave*.28);
+    const tint=46+75*streak**2+49*grain**2+10*clamp(-z/25);
+    for(let i=0;i<3;i++)swatch[i]=mix(swatch[i],tint*[1,.71,.54][i],temple*.94);
+   }
+   // Carry the grain through the bend where the shorter side chart
+   // meets the frontal wave. Fibres follow nested arcs about the curl.
+   if(x>13&&x<94&&z>69&&y>1617&&y<1686){
+    const h=(y-1668)*1.12;
+    const arc=Math.hypot(x-65+.45*h,h)+.16*(z-106)+1.9*Math.sin(x*.22+.13*y);
+    const weight=clamp((x-13)/27)*clamp((94-x)/17)*clamp((z-69)/27)*
+     clamp((1678-y)/24)*clamp((y-1617)/15)*clamp((arc-13)/15);
+    const tint=27+126*noise(.089*x,.82*arc,.064*z)**2+59*noise(.15*arc,.043*y,.04*z);
+    for(let i=0;i<3;i++)swatch[i]=mix(swatch[i],tint*[1,.72,.52][i],weight*.71);
+   }
+   for(let i=0;i<3;i++)pixels[q*4+i]=swatch[i]*gain+.07*pixels[q*4+i];
   }
   let gain=1,wear=0;
   const fabric=surfaces[ids[q]];
@@ -90,7 +122,7 @@ export function clothFinish(meshes,pixels,ids,xyz,depth,w,h,hair,tone){
     }
    }
   }
-  const shade=1-Math.min(.44,.068*shadow);
+  const shade=1-Math.min(.44,(meshes[ids[q]].layer==='hair'?.021:.068)*shadow);
   for(let i=0;i<3;i++)pixels[q*4+i]=shade*(gain*pixels[q*4+i]+wear*(1-.23*i));
  }
 }

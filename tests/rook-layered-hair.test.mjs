@@ -37,6 +37,7 @@ test('independent roots and curls cover all six portraits with one stationary bo
  assert.ok(hair.some(m=>m.name==='Hair roots'));
  assert.ok(hair.every(m=>m.layer==='hair'&&m.vertices.every(q=>q.every(Number.isFinite))));
  const colors=Object.fromEntries([body,...hair].map(m=>[m.kind,'#ffffff']));
+ colors.body='#0000ff';
  for(let i=1;i<=6;i++){
   const view=data.views['face-'+i];
   const projectPoint=p=>[...project(view,p),view.sin*p[0]+view.cos*p[2]];
@@ -47,5 +48,17 @@ test('independent roots and curls cover all six portraits with one stationary bo
    intersection+=ref&&rendered;union+=ref||rendered;
   }
   assert.ok(intersection/union>(i===6?.90:.93),view.name+' upper silhouette '+intersection/union);
+  if(i===3||i===5){
+   // Check both sides in portrait pixels. The sweep should fill the
+   // bare patch over the pinna and leave the ear itself visible.
+   const fraction=(x,y,w,h)=>{
+    let covered=0;
+    for(let a=x;a<x+w;a++)for(let b=y;b<y+h;b++)if(px[4*(b*512+a)])covered++;
+    return covered/(w*h);
+   };
+   assert.ok(fraction(i===3?266:240,204,21,23)<.08,'ear hidden '+i);
+   assert.ok(fraction(i===3?294:222,185,11,16)>.65,'sideburn missing '+i);
+   assert.ok(fraction(i===3?248:261,164,31,15)>.85,'bare temple '+i);
+  }
  }
 });

@@ -32,13 +32,16 @@ export function complexion({w,pixels},views,body){
  function eye(x,y,z,out,gain){
   const [a,b,c]=x>axis?right:left;
   const u=x-a,v=y-b,d=Math.hypot(u,v);
-  const r=Math.atan2(v,u),light=bell((u-2.7)/.94)*bell((v-2)/.72);
-  const fibre=5*Math.sin(38*r+.46*d)+3*Math.cos(61*r-d);
-  const shadow=.5+.45*ramp(4,-2,v);
-  const blue=[84,99,105],white=[143,132,123];
+  const r=Math.atan2(v,u),light=bell((u-2.4)/1.14)*bell((v-1.2)/.79);
+  const fibre=6*Math.sin(38*r+.46*d)+4*Math.cos(61*r-d);
+  // Match the hood of the upper lid and the tear line to the
+  // measured aperture. Keep the iris centred on its own sphere.
+  const lid=v+.018*u*u;
+  const shadow=(.41+.55*ramp(3,-2,lid))*(1-.28*ramp(3,5,-v));
+  const blue=[92,94,96],white=[157,134,122];
   for(let i=0;i<3;i++){
-   const iris=mix(17+i*2,blue[i]+fibre,ramp(2.1,3.1,d))*(1-.67*ramp(4.9,5.8,d));
-   out[i]=shadow*gain*mix(iris,white[i],ramp(5.85,6.55,d)*ramp(9,13,z-c))+light*102;
+   const iris=mix(21+i*2,blue[i]+fibre,ramp(2,3.1,d))*(1-.52*ramp(4.4,5.7,d));
+   out[i]=shadow*gain*mix(iris,white[i],ramp(5.15,6.25,d)*ramp(8,13,z-c))+light*90;
   }
  }
  function skin(x,y,z,out,gain,grain){
@@ -96,7 +99,7 @@ export function complexion({w,pixels},views,body){
   }
   // Preserve some of the reference's fine texture and local shading
   // while allowing the current mesh normals to respond to illumination.
-  const light=mix(gain,.72+.32*gain,painted);
+  const light=mix(gain,.72+.32*gain,painted)+.054*ramp(1440,1510,y)*ramp(14,62,z)*ramp(22,70,a);
   for(let c=0;c<3;c++)out[c]=out[c]*light+(grain-.5)*(16-9*painted);
  }
  return {skin,eye};

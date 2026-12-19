@@ -859,6 +859,28 @@ Use the export steps in Construction 05 with a new folder such as `rook-layers-0
 
 All eight standing outlines improved. Rear-1 went from 86.652% to 87.714% and rear-2 from 85.660% to 85.889%. Across 14 views pooled silhouette intersection over union went from 90.895% to 91.259%. Mean absolute RGB channel error on shared pixels fell from 22.487 to 21.114, with a regression on face-4. Exact RGBA matches fell from 1,411 to 1,387 of 2,139,243 current subject pixels. The 99.5% target remains open. Check the heights of the hips, hands and knees in both rear angles against the front and profile cameras before editing the body again. Check the rolled sleeve, leather wear, turned collar, eyelids, temple and hairline in close-up.
 
+### Construction 11 · ear clearance, fringe and eyes
+
+[Front](http://127.0.0.1:8988/?view=face-1&outfit=all&skin) · [Right profile](http://127.0.0.1:8988/?view=face-3&outfit=all&skin) · [Left profile](http://127.0.0.1:8988/?view=face-5&outfit=all&skin) · [Oblique](http://127.0.0.1:8988/?view=face-6&outfit=all&skin) · [Measurements](art-reference/hearth/rook-01/layers-11.json)
+
+Build as in 05 with a fresh folder such as `rook-layers-07`, serve on 8988 and score as in 08. The body, joints and wardrobe match 10 byte for byte. Turn Hair off to inspect the same underlying ear. The scalp, short sideburns, long curls and shadow at the parting should all disappear. Turn Skin off to check the eye sockets independently of their paint.
+
+1. Read off the skin and hair depths on both sides at 10 mm intervals above, behind and in front of the ear. Work in head coordinates. For Rook the helix reaches about 1,606 mm above the sole and spans roughly 0 to 28 mm in depth. Compare with the front to estimate how far the locks project sideways. Repeat the measurements for each character.
+2. Draw guide curves sweeping across the top of each ear and down either side. Trace a separate curve for each of the two front waves and the parting. Use a tapered core and thinner individually offset strands, allowing uneven lengths at the sideburns. Check the export from the obliques as well as the profiles. A flat edge across the forehead was much easier to see from face-2 than from the front.
+3. Check projected coverage over the temple and exposed ear independently. The profile checks in `rook-layered-hair.test.mjs` use native portrait windows. First review these windows against each new subject. They detect coverage errors and cannot establish full physical clearance.
+4. Compare the hair colours in shared regions around each ear. The portrait texture ended at the ear and produced stripes across the sideburns. Let the shorter fibres follow local curves there. Reduce the shadow between adjacent hair pieces independently of cloth and skin. On the eye, measure the upper lid against the iris centre and check where the shadow falls. Keep iris position fixed when tuning colour. The frontal eye region at (201, 169), 160 by 27 pixels, fell from 10.44 to 9.70 mean absolute RGB error.
+
+| Mean absolute RGB channel error | 10 | 11 |
+| --- | ---: | ---: |
+| Front | 23.05 | 22.49 |
+| Right oblique | 25.80 | 25.33 |
+| Right profile | 26.38 | 25.06 |
+| Back | 19.68 | 17.55 |
+| Left profile | 26.78 | 25.80 |
+| Left oblique | 29.88 | 28.64 |
+
+All six portraits improved in colour. Both rear standing views worsened by less than 0.01 each. Across all 14 views, shared-pixel mean absolute RGB error is 20.608. Pooled silhouette overlap is 91.265%. The right profile lost 0.104 percentage points of overlap. Exact matches rose to 2,258 of 2,139,460 subject pixels. The back portrait accounts for 1,411 of those and contributed to the hair texture. These are fitting measurements. Check against new angles before judging generalization. Inspect the temple and nape at high zoom for jagged strands, the front wave for texture stretching and the iris for the remaining hard edge.
+
 ## Rook 01 · fit texture to the detailed neutral actor
 
 [Texture comparison](http://127.0.0.1:8977/inspect.html#face-1) · [Pin review](http://127.0.0.1:8977/#rook/face-1/sheet) · [Full report](art-reference/hearth/rook-01/pigment-fit.json)

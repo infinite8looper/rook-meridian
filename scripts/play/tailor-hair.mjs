@@ -141,7 +141,7 @@ function fitGroom(body,data,skin,meshes){
   const t=smooth(1504,1550,y)*Math.max(smooth(1625,1675,y),smooth(68,96,Math.abs(x)),smooth(10,-53,z));
   for(let i=0;i<3;i++)p[i]+=(q[i]-p[i])*t;
  }
- return [skin,...meshes,...looseWaves()];
+ return [skin,...meshes,...looseWaves(),...templeWaves()];
 }
 
 // Two characteristic waves on the front hairline. Control points
@@ -154,39 +154,85 @@ const waves=[
   [-76,1626,81],[-82,1618,65],[-91,1615,46],[-95,1620,36]]
 ];
 
+// Coordinates from the two profiles. The three columns are lateral
+// distance from the sagittal plane, height and depth in mm. The visible
+// helix occupies about 0..28 mm in depth and rises to 1606 mm. Route
+// the sweep over that ridge and the shorter tips in front of the ear.
+function templeWaves(){
+ const locks=[
+  ...sweep([[-53,1677,91],[-46,1682,100],[-35,1682,106],[-28,1685,107],
+   [-17,1688,108],[-5,1687,110],[5,1684,113],[13,1679,112],[19,1676,104]],
+    [0,.3,1],3.6,'Parting'),
+  ...sweep([[-48,1683,97],[-57,1671,105],[-61,1657,100],[-64,1642,92],
+   [-73,1629,83],[-81,1624,77],[-88,1625,67],[-91,1631,57]],
+    [-.55,.1,1],4.5,'Temple wave'),
+  ...sweep([[18,1681,112],[27,1669,118],[32,1655,120],[41,1643,118],
+   [52,1637,111],[63,1635,103],[75,1641,95],[83,1652,88],[84,1660,75]],
+    [.38,.1,1],4.4,'Brow wave')
+ ];
+ for(const s of [1,-1]){
+  const left=s<0;
+  const sections=[
+   [11,[[79,1651,66],[92,1643,49],[96,1630,38],[96,1621,21],[94,1615,6],[92,1614,-11],[88,1622,-30]]],
+   [9,[[76,1640,46],[89,1625,38],[90,1615,27],[88,1609,12],[87,1612,-7],[85,1620,-23]]],
+   [6,[[72,1636,60],[86,1628,55],[86,1614,46],[81,1602,36],[77,1590,33],[72,1575,38]]],
+   [3,[[78,1624,45],[84,1611,45],[79,1601,42],[75,1591,43],[70,1586,40]]],
+   [9,[[80,1648,-23],[93,1634,-14],[98,1618,-9],[97,1600,-14],[92,1589,-23],[87,1593,-39]]],
+   [10,[[70,1626,-12],[87,1616,-6],[89,1600,-5],[86,1584,-12],[86,1575,-6],[82,1571,3]]],
+   [7,[[67,1618,-20],[83,1603,-12],[86,1588,-11],[82,1574,-14],[78,1563,-7],[71,1558,2]]],
+   [8,[[66,1596,-30],[84,1580,-23],[85,1565,-24],[75,1553,-16],[67,1544,-17],[63,1539,-24]]]
+  ];
+  for(const [j,[width,section]] of sections.entries()){
+   const path=section.map(([d,y,z],k)=>[-6.4+s*d,y+(left?2*Math.sin(k+j):0),z+(left?2*Math.cos(k*.8+j):0)]);
+   locks.push(...sweep(path,[s,.1,.16],width,(left?'Left':'Right')+' temple '+j,
+    {phase:j,tip:j===2||j===3}));
+  }
+ }
+ return locks;
+}
+
 function looseWaves(){
+ return waves.flatMap((path,side)=>sweep(path,[.35*(side?-1:1),.14,1],
+  side?5:7,(side?'Left':'Right')+' fringe',{phase:side,fringe:true}));
+}
+
+function sweep(path,normal,width,label,{phase=0,fringe=false,tip=false}={}){
  const unit=q=>{const d=Math.hypot(...q);return q.map(x=>x/d)};
  const cross=(a,b)=>a.map((_,i)=>a[(i+1)%3]*b[(i+2)%3]-b[(i+1)%3]*a[(i+2)%3]);
  const result=[];
- for(const [side,path] of waves.entries()){
-  const sample=t=>{
-   const u=Math.max(0,Math.min(1,t))*(path.length-1),j=Math.floor(u),s=u-j;
-   const get=k=>path[Math.max(0,Math.min(path.length-1,j+k))];
-   const a=get(-1),b=get(0),c=get(1),d=get(2);
-   return b.map((x,k)=>x+.5*s*(c[k]-a[k]+s*(2*a[k]-5*x+4*c[k]-d[k]+s*(3*(x-c[k])+d[k]-a[k]))));
-  };
-  const steps=46;
-  for(let strand=-6;strand<=6;strand++){
-   const vertices=[],triangles=[],core=strand===0,n=core?10:5;
-   const kind=core?'chestnut':strand%3?'bronze':'gold';
-   for(let i=0;i<=steps;i++){
-    const t=i/steps,p=sample(t),a=sample(t-.008),b=sample(t+.008);
-    const T=unit(b.map((x,k)=>x-a[k]));
-    const W=unit(cross([.35*(side?-1:1),.14,1],T)),N=cross(T,W);
-    const sweep=Math.sin(t*Math.PI)**.65;
-    const drift=strand*(.8+.31*Math.sin(10*t+side))*sweep;
-    const lift=core?0:(4.8+.72*Math.sin(8*t+strand*3))*sweep;
-    const r=(core?(side?5:7):.32+.16*Math.cos(strand*4))*(.022+sweep);
-    for(let j=0;j<n;j++){
-     const angle=j*2*Math.PI/n;
-     vertices.push(p.map((x,k)=>x+W[k]*(drift+r*Math.cos(angle))+N[k]*(lift+.66*r*Math.sin(angle))));
-     if(!i)continue;
-     const k=i*n+j,l=i*n+(j+1)%n;
-     triangles.push([k-n,l-n,l],[k-n,l,k]);
-    }
+ const sample=t=>{
+  const u=Math.max(0,Math.min(1,t))*(path.length-1),j=Math.floor(u),s=u-j;
+  const get=k=>path[Math.max(0,Math.min(path.length-1,j+k))];
+  const a=get(-1),b=get(0),c=get(1),d=get(2);
+  return b.map((x,k)=>x+.5*s*(c[k]-a[k]+s*(2*a[k]-5*x+4*c[k]-d[k]+s*(3*(x-c[k])+d[k]-a[k]))));
+ };
+ const count=fringe?6:4,steps=fringe?46:25;
+ for(let strand=-count;strand<=count;strand++){
+  const vertices=[],triangles=[],core=strand===0,n=core?10:5;
+  const kind=core?'chestnut':strand%3?'bronze':'gold';
+  for(let i=0;i<=steps;i++){
+   const t=i/steps,p=sample(t),a=sample(t-.008),b=sample(t+.008);
+   const T=unit(b.map((x,k)=>x-a[k]));
+   const W=unit(cross(normal,T)),N=cross(T,W);
+   // Break up the edge where the short hairs taper into skin.
+   const end=tip?smooth(.49,1,t):0;
+   if(tip){
+    p[1]+=end*(core?2:5*Math.sin(2*strand+phase)-2);
+    p[2]+=end*(core?0:1.35*strand);
    }
-   result.push({name:(side?'Left':'Right')+' fringe '+strand,kind,layer:'hair',vertices,triangles});
+   const envelope=Math.sin(t*Math.PI)**.65;
+   const drift=strand*((fringe?.8:width/count)+.31*Math.sin(10*t+phase))*envelope;
+   const lift=core?0:((fringe?4.8:.64*width)+.72*Math.sin(8*t+strand*3))*envelope+end*1.8;
+   const r=(core?width:.32+.16*Math.cos(strand*4))*(.022+envelope)*(1-.68*end);
+   for(let j=0;j<n;j++){
+    const angle=j*2*Math.PI/n;
+    vertices.push(p.map((x,k)=>x+W[k]*(drift+r*Math.cos(angle))+N[k]*(lift+.66*r*Math.sin(angle))));
+    if(!i)continue;
+    const k=i*n+j,l=i*n+(j+1)%n;
+    triangles.push([k-n,l-n,l],[k-n,l,k]);
+   }
   }
+  result.push({name:label+' '+strand,kind,layer:'hair',vertices,triangles});
  }
  return result;
 }
