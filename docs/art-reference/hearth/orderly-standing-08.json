@@ -1,0 +1,1240 @@
+{
+  "actor": "orderly",
+  "revision": 8,
+  "study": "752c5fc9576ae0841ba8dff19b247e86f4aae7d8670123ea0b6fb520aace88ce",
+  "page": "9a16d2d5df13fde4d93e61e905e1f5262bdf4e58d2647fc109f7145891abecc6",
+  "prior": "988f57f99e50383a316afcc3adabc6c0ffc1884247c1417fc4bbd5b1cefc5a8b",
+  "geometry": "f124736d1b98bb4fb2403d2b5f4a4c1b330acee9b6197af06a51236866f8f2cc",
+  "parts": 20329,
+  "triangles": 1317861,
+  "body": 184244,
+  "handFaces": 26462,
+  "frozen": {
+    "body": "feea624075f687541bf67e593a7f240bc7dce74951723e85abe7ee00f2fb1782",
+    "cut": "4f100275fc2cc9125d2912ebaf42c1c7a5b7c0ae42bc439ca385607031998807",
+    "portrait": "4b647e96ae0255086bd4e1118c959c455c60b540da9326a8c57f746f03c11007",
+    "upper": "2c1e747b59594316b97fe367a36dfd8b7fef928f332d459dccda9fc8334be855",
+    "lower": "397579d80111d2085077980d2c6af1339c47439fa6e2a4e0c1d864f90eba7b17",
+    "nails": "8711827028f4cae1cf838456f8a3b7b9888d7649ec52a7a8be79709a616b5fd3"
+  },
+  "relief": {
+    "meshes": 7158,
+    "vertices": 118738,
+    "maximumY": 6.403,
+    "maximumZ": 1.354
+  },
+  "collar": {
+    "lowHair": 1522.009,
+    "top": 1558.502,
+    "skin": 0,
+    "hair": 0,
+    "hairGap": {
+      "tested": 7080,
+      "mm": 7.1261,
+      "capped": false
+    }
+  },
+  "fibres": 20003,
+  "nominalMm": 1750,
+  "scaleToNominal": 1.0063561454144376,
+  "views": {
+    "face-1": {
+      "camera": [
+        0,
+        263.8,
+        1.5968774341351661,
+        0.29324169530355093,
+        0.34
+      ],
+      "overlap": 0.9154,
+      "rgb": 19.1883,
+      "border": 590,
+      "blue": 0,
+      "hand": 0,
+      "throat": 7477.75,
+      "jacket": 46716.75,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-2": {
+      "camera": [
+        35.7,
+        235,
+        1.597122006841505,
+        0.2919042189281642,
+        0.94
+      ],
+      "overlap": 0.9283,
+      "rgb": 22.0833,
+      "border": 555,
+      "blue": 0,
+      "hand": 0,
+      "throat": 5362.75,
+      "jacket": 44731.5,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-3": {
+      "camera": [
+        90,
+        202.8,
+        1.5987899255867202,
+        0.29307384087006294,
+        0
+      ],
+      "overlap": 0.9455,
+      "rgb": 17.0591,
+      "border": 313,
+      "blue": 0,
+      "hand": 0,
+      "throat": 815,
+      "jacket": 39364.5,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-4": {
+      "camera": [
+        180,
+        261,
+        1.5964552369806904,
+        0.29959040374488,
+        0
+      ],
+      "overlap": 0.9309,
+      "rgb": 16.8907,
+      "border": 595,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "jacket": 64442.25,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-5": {
+      "camera": [
+        -90,
+        309.4,
+        1.5976330275229356,
+        0.29357798165137616,
+        0
+      ],
+      "overlap": 0.9393,
+      "rgb": 16.4618,
+      "border": 315,
+      "blue": 0,
+      "hand": 0,
+      "throat": 844,
+      "jacket": 39997,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-6": {
+      "camera": [
+        -31.7,
+        279.4,
+        1.5987365439093484,
+        0.29008498583569403,
+        -0.25
+      ],
+      "overlap": 0.9218,
+      "rgb": 21.4011,
+      "border": 558,
+      "blue": 0,
+      "hand": 0,
+      "throat": 5870.75,
+      "jacket": 43222.75,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "body-1": {
+      "camera": [
+        0,
+        230.7,
+        0.8657525007132666,
+        1.7960023223965762
+      ],
+      "overlap": 0.9058,
+      "rgb": 16.2462,
+      "border": 0,
+      "meanJoint": 3.4346,
+      "largest": "right elbow",
+      "maxJoint": 5.2005,
+      "blue": 0,
+      "hand": 2686.25,
+      "throat": 394.25,
+      "jacket": 44506.5,
+      "trousers": 42784.75,
+      "boots": 7504.25,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ],
+      "previous": {
+        "camera": [
+          0,
+          232.0875,
+          0.8690170940170941,
+          1.7976239316239317
+        ],
+        "overlap": 0.8884,
+        "rgb": 16.8317,
+        "border": 0,
+        "meanJoint": 3.9784,
+        "largest": "right elbow",
+        "maxJoint": 7.1224,
+        "blue": 0
+      }
+    },
+    "body-2": {
+      "camera": [
+        41,
+        219.4036950930958,
+        0.8657525007132666,
+        1.7960023223965762
+      ],
+      "overlap": 0.8861,
+      "rgb": 20.3065,
+      "border": 0,
+      "meanJoint": 6.0232,
+      "largest": "right ankle",
+      "maxJoint": 9.9568,
+      "blue": 0,
+      "hand": 2851.5,
+      "throat": 235.75,
+      "jacket": 37823.5,
+      "trousers": 40673.25,
+      "boots": 10024,
+      "nails": [
+        "left-index",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ],
+      "previous": {
+        "camera": [
+          40,
+          226.18885199082013,
+          0.8690170940170941,
+          1.7976239316239317
+        ],
+        "overlap": 0.7867,
+        "rgb": 22.3071,
+        "border": 0,
+        "meanJoint": 7.1682,
+        "largest": "right ankle",
+        "maxJoint": 12.5459,
+        "blue": 0
+      }
+    },
+    "body-3": {
+      "camera": [
+        90,
+        182,
+        0.8657418540772531,
+        1.801141098712446
+      ],
+      "overlap": 0.907,
+      "rgb": 20.9481,
+      "border": 0,
+      "meanJoint": 7.8726,
+      "largest": "right knee",
+      "maxJoint": 12.4926,
+      "blue": 0,
+      "hand": 1700.75,
+      "throat": 39.5,
+      "jacket": 23743.5,
+      "trousers": 22556,
+      "boots": 6660.25,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "previous": {
+        "camera": [
+          90,
+          185.899301491681,
+          0.8677703281027105,
+          1.8001883024251069
+        ],
+        "overlap": 0.8428,
+        "rgb": 22.2254,
+        "border": 0,
+        "meanJoint": 10.1831,
+        "largest": "right hip",
+        "maxJoint": 13.602,
+        "blue": 0
+      }
+    },
+    "body-4": {
+      "camera": [
+        180,
+        182.74,
+        0.8645050799999999,
+        1.79856804
+      ],
+      "overlap": 0.9041,
+      "rgb": 17.9358,
+      "border": 0,
+      "meanJoint": 4.5402,
+      "largest": "right ankle",
+      "maxJoint": 10.2734,
+      "blue": 0,
+      "hand": 2594.75,
+      "throat": 0,
+      "jacket": 45668.25,
+      "trousers": 43820.75,
+      "boots": 6400.75,
+      "nails": [],
+      "previous": {
+        "camera": [
+          180,
+          184.2075,
+          0.86652,
+          1.80276
+        ],
+        "overlap": 0.8941,
+        "rgb": 18.2586,
+        "border": 0,
+        "meanJoint": 4.1994,
+        "largest": "right ankle",
+        "maxJoint": 10.593,
+        "blue": 0
+      }
+    },
+    "body-5": {
+      "camera": [
+        -90,
+        137.88,
+        0.8645050799999999,
+        1.79856804
+      ],
+      "overlap": 0.9155,
+      "rgb": 20.3002,
+      "border": 0,
+      "meanJoint": 10.5965,
+      "largest": "left ankle",
+      "maxJoint": 24.103,
+      "blue": 0,
+      "hand": 1721,
+      "throat": 39.25,
+      "jacket": 23768.5,
+      "trousers": 22694.25,
+      "boots": 6648,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "previous": {
+        "camera": [
+          -90,
+          133.89819850831898,
+          0.8677703281027105,
+          1.8001883024251069
+        ],
+        "overlap": 0.8866,
+        "rgb": 21.5493,
+        "border": 0,
+        "meanJoint": 11.1919,
+        "largest": "left ankle",
+        "maxJoint": 25.7169,
+        "blue": 0
+      }
+    },
+    "body-6": {
+      "camera": [
+        -26.5,
+        140.27802841273194,
+        0.8657525007132666,
+        1.7960023223965762
+      ],
+      "overlap": 0.9109,
+      "rgb": 18.3011,
+      "border": 0,
+      "meanJoint": 4.5322,
+      "largest": "right ankle",
+      "maxJoint": 8.6635,
+      "blue": 0,
+      "hand": 2837.5,
+      "throat": 331.25,
+      "jacket": 41764.25,
+      "trousers": 42141,
+      "boots": 8809.25,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-thumb"
+      ],
+      "previous": {
+        "camera": [
+          -40,
+          138.18864800917987,
+          0.8690170940170941,
+          1.7976239316239317
+        ],
+        "overlap": 0.8582,
+        "rgb": 23.6002,
+        "border": 0,
+        "meanJoint": 10.2633,
+        "largest": "left elbow",
+        "maxJoint": 18.6508,
+        "blue": 0
+      }
+    },
+    "rear-1": {
+      "camera": [
+        142.25,
+        263.6148507623002,
+        0.8429493828125,
+        1.873508375
+      ],
+      "overlap": 0.8231,
+      "rgb": 19.424,
+      "border": 0,
+      "meanJoint": 10.864,
+      "largest": "right hip",
+      "maxJoint": 20.12,
+      "blue": 0,
+      "hand": 5574.25,
+      "throat": 0,
+      "jacket": 145991.5,
+      "trousers": 158984.75,
+      "boots": 33722.25,
+      "nails": [
+        "right-pinky",
+        "right-ring"
+      ],
+      "previous": {
+        "camera": [
+          140,
+          264.486310227413,
+          0.8468959881129272,
+          1.8750846953937592
+        ],
+        "overlap": 0.8271,
+        "rgb": 19.6545,
+        "border": 0,
+        "meanJoint": 11.6464,
+        "largest": "right hip",
+        "maxJoint": 21.9744,
+        "blue": 0
+      }
+    },
+    "rear-2": {
+      "camera": [
+        -144.75,
+        278.8261384352122,
+        0.84391977734375,
+        1.873508375
+      ],
+      "overlap": 0.8363,
+      "rgb": 19.5221,
+      "border": 0,
+      "meanJoint": 12.1516,
+      "largest": "left ankle",
+      "maxJoint": 26.2636,
+      "blue": 0,
+      "hand": 6585.75,
+      "throat": 0,
+      "jacket": 149368,
+      "trousers": 160114.25,
+      "boots": 32921,
+      "nails": [
+        "left-pinky"
+      ],
+      "previous": {
+        "camera": [
+          -140,
+          284.1498775959358,
+          0.8488215613382899,
+          1.8764788104089218
+        ],
+        "overlap": 0.8075,
+        "rgb": 20.2,
+        "border": 0,
+        "meanJoint": 13.4032,
+        "largest": "left ankle",
+        "maxJoint": 38.7205,
+        "blue": 0
+      }
+    }
+  },
+  "details": {
+    "face-1-gaze": {
+      "x": 138,
+      "y": 119,
+      "w": 253,
+      "h": 129,
+      "scale": 2,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "jacket": 0,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-2-jaw": {
+      "x": 201,
+      "y": 221,
+      "w": 296,
+      "h": 191,
+      "scale": 2,
+      "blue": 0,
+      "hand": 0,
+      "throat": 15090.25,
+      "jacket": 7508.75,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-3-ear": {
+      "x": 112,
+      "y": 119,
+      "w": 178,
+      "h": 220,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "jacket": 795,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-5-ear": {
+      "x": 223,
+      "y": 117,
+      "w": 178,
+      "h": 220,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "jacket": 910.75,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-1-collar": {
+      "x": 56,
+      "y": 257,
+      "w": 414,
+      "h": 255,
+      "scale": 2,
+      "blue": 0,
+      "hand": 0,
+      "throat": 29899.5,
+      "jacket": 166887.25,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-2-collar": {
+      "x": 41,
+      "y": 256,
+      "w": 416,
+      "h": 256,
+      "scale": 2,
+      "blue": 0,
+      "hand": 0,
+      "throat": 21452.75,
+      "jacket": 166927.5,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-6-collar": {
+      "x": 56,
+      "y": 254,
+      "w": 418,
+      "h": 258,
+      "scale": 2,
+      "blue": 0,
+      "hand": 0,
+      "throat": 23447.5,
+      "jacket": 161570.75,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "face-4-collar": {
+      "x": 58,
+      "y": 262,
+      "w": 405,
+      "h": 250,
+      "scale": 2,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "jacket": 234580,
+      "trousers": 0,
+      "boots": 0,
+      "nails": []
+    },
+    "body-1-right": {
+      "x": 94,
+      "y": 330,
+      "w": 82,
+      "h": 96,
+      "scale": 5,
+      "blue": 0,
+      "hand": 33688,
+      "throat": 0,
+      "jacket": 12270.5,
+      "trousers": 55221.25,
+      "boots": 0,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ]
+    },
+    "body-1-left": {
+      "x": 286,
+      "y": 330,
+      "w": 82,
+      "h": 96,
+      "scale": 5,
+      "blue": 0,
+      "hand": 33511,
+      "throat": 0,
+      "jacket": 12259.5,
+      "trousers": 54331.25,
+      "boots": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-thumb"
+      ]
+    },
+    "body-2-right": {
+      "x": 116,
+      "y": 330,
+      "w": 82,
+      "h": 96,
+      "scale": 5,
+      "blue": 0,
+      "hand": 46651.5,
+      "throat": 0,
+      "jacket": 13946.75,
+      "trousers": 76167.5,
+      "boots": 0,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring",
+        "right-thumb"
+      ]
+    },
+    "body-6-left": {
+      "x": 178,
+      "y": 330,
+      "w": 82,
+      "h": 96,
+      "scale": 5,
+      "blue": 0,
+      "hand": 44505.5,
+      "throat": 0,
+      "jacket": 13057.25,
+      "trousers": 67376.75,
+      "boots": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-ring",
+        "left-thumb"
+      ]
+    },
+    "body-3-right": {
+      "x": 157,
+      "y": 330,
+      "w": 82,
+      "h": 96,
+      "scale": 5,
+      "blue": 0,
+      "hand": 42552,
+      "throat": 0,
+      "jacket": 16933,
+      "trousers": 126484.75,
+      "boots": 0,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ]
+    },
+    "body-5-left": {
+      "x": 80,
+      "y": 330,
+      "w": 82,
+      "h": 96,
+      "scale": 5,
+      "blue": 0,
+      "hand": 43049.75,
+      "throat": 0,
+      "jacket": 16482.5,
+      "trousers": 124615.25,
+      "boots": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ]
+    },
+    "body-4-right": {
+      "x": 236,
+      "y": 330,
+      "w": 82,
+      "h": 96,
+      "scale": 5,
+      "blue": 0,
+      "hand": 32341,
+      "throat": 0,
+      "jacket": 13426.5,
+      "trousers": 58175.75,
+      "boots": 0,
+      "nails": []
+    },
+    "body-4-left": {
+      "x": 47,
+      "y": 330,
+      "w": 82,
+      "h": 96,
+      "scale": 5,
+      "blue": 0,
+      "hand": 32580,
+      "throat": 0,
+      "jacket": 13419,
+      "trousers": 57157,
+      "boots": 0,
+      "nails": []
+    },
+    "rear-1-right": {
+      "x": 340,
+      "y": 626,
+      "w": 176,
+      "h": 194,
+      "scale": 3,
+      "blue": 0,
+      "hand": 33347.25,
+      "throat": 0,
+      "jacket": 35786.75,
+      "trousers": 110319,
+      "boots": 0,
+      "nails": [
+        "right-pinky",
+        "right-ring"
+      ]
+    },
+    "rear-2-left": {
+      "x": 23,
+      "y": 626,
+      "w": 176,
+      "h": 194,
+      "scale": 3,
+      "blue": 0,
+      "hand": 34092.5,
+      "throat": 0,
+      "jacket": 35367.5,
+      "trousers": 109334.75,
+      "boots": 0,
+      "nails": [
+        "left-pinky",
+        "left-ring"
+      ]
+    },
+    "body-1-torso": {
+      "x": 106,
+      "y": 85,
+      "w": 249,
+      "h": 275,
+      "scale": 2,
+      "blue": 0,
+      "hand": 2118,
+      "throat": 1576.25,
+      "jacket": 178024.25,
+      "trousers": 21260,
+      "boots": 0,
+      "nails": []
+    },
+    "body-4-hips": {
+      "x": 65,
+      "y": 287,
+      "w": 236,
+      "h": 197,
+      "scale": 3,
+      "blue": 0,
+      "hand": 23367.75,
+      "throat": 0,
+      "jacket": 86250.5,
+      "trousers": 217397.75,
+      "boots": 0,
+      "nails": []
+    },
+    "body-1-feet": {
+      "x": 123,
+      "y": 611,
+      "w": 216,
+      "h": 113,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "jacket": 0,
+      "trousers": 27889.75,
+      "boots": 67451,
+      "nails": []
+    },
+    "body-3-feet": {
+      "x": 82,
+      "y": 611,
+      "w": 216,
+      "h": 113,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "jacket": 0,
+      "trousers": 21733.75,
+      "boots": 59950.25,
+      "nails": []
+    },
+    "body-4-feet": {
+      "x": 75,
+      "y": 610,
+      "w": 216,
+      "h": 113,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "jacket": 0,
+      "trousers": 37718.25,
+      "boots": 57597.25,
+      "nails": []
+    },
+    "rear-2-feet": {
+      "x": 62,
+      "y": 1185,
+      "w": 415,
+      "h": 217,
+      "scale": 2,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "jacket": 0,
+      "trousers": 63940.25,
+      "boots": 131660.75,
+      "nails": []
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "blue": 0,
+      "hand": 4371,
+      "throat": 642.75,
+      "jacket": 72349,
+      "trousers": 69542,
+      "boots": 12211.5,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 15,
+      "blue": 0,
+      "hand": 4415.75,
+      "throat": 608.25,
+      "jacket": 71509.75,
+      "trousers": 69163.25,
+      "boots": 12796.75,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 30,
+      "blue": 0,
+      "hand": 4648.75,
+      "throat": 503,
+      "jacket": 66979.75,
+      "trousers": 68423.5,
+      "boots": 14664.25,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 45,
+      "blue": 0,
+      "hand": 4628.25,
+      "throat": 352.5,
+      "jacket": 59557.75,
+      "trousers": 65179,
+      "boots": 16578.75,
+      "nails": [
+        "left-index",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 60,
+      "blue": 0,
+      "hand": 3696.5,
+      "throat": 227.25,
+      "jacket": 49870.5,
+      "trousers": 57829.75,
+      "boots": 16650,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 75,
+      "blue": 0,
+      "hand": 2929.75,
+      "throat": 125,
+      "jacket": 41542.25,
+      "trousers": 47034.75,
+      "boots": 14185.5,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 90,
+      "blue": 0,
+      "hand": 2781.75,
+      "throat": 65.5,
+      "jacket": 38828.25,
+      "trousers": 36860.25,
+      "boots": 10910,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 105,
+      "blue": 0,
+      "hand": 2514.5,
+      "throat": 37,
+      "jacket": 41908.25,
+      "trousers": 48153.75,
+      "boots": 12851.75,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 120,
+      "blue": 0,
+      "hand": 2145.75,
+      "throat": 29.25,
+      "jacket": 49972.25,
+      "trousers": 60684.5,
+      "boots": 15481.25,
+      "nails": [
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 135,
+      "blue": 0,
+      "hand": 2025,
+      "throat": 8.25,
+      "jacket": 60262.5,
+      "trousers": 68794.5,
+      "boots": 15861.75,
+      "nails": [
+        "right-pinky",
+        "right-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 150,
+      "blue": 0,
+      "hand": 3061.25,
+      "throat": 0,
+      "jacket": 68601.25,
+      "trousers": 71102.75,
+      "boots": 13633,
+      "nails": [
+        "right-pinky"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 165,
+      "blue": 0,
+      "hand": 3896.25,
+      "throat": 0,
+      "jacket": 73396,
+      "trousers": 71184.75,
+      "boots": 11274.25,
+      "nails": [],
+      "border": 0
+    },
+    {
+      "yaw": 180,
+      "blue": 0,
+      "hand": 4237.75,
+      "throat": 0,
+      "jacket": 74473.5,
+      "trousers": 71432.25,
+      "boots": 10433.25,
+      "nails": [],
+      "border": 0
+    },
+    {
+      "yaw": 195,
+      "blue": 0,
+      "hand": 4026.25,
+      "throat": 0,
+      "jacket": 73557.25,
+      "trousers": 71156.25,
+      "boots": 11325.5,
+      "nails": [
+        "left-pinky"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 210,
+      "blue": 0,
+      "hand": 3295.75,
+      "throat": 0,
+      "jacket": 68663.75,
+      "trousers": 71120,
+      "boots": 13682.5,
+      "nails": [],
+      "border": 0
+    },
+    {
+      "yaw": 225,
+      "blue": 0,
+      "hand": 2276.5,
+      "throat": 14,
+      "jacket": 60528.25,
+      "trousers": 69105.25,
+      "boots": 15887.25,
+      "nails": [
+        "left-pinky",
+        "left-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 240,
+      "blue": 0,
+      "hand": 2167,
+      "throat": 30.25,
+      "jacket": 50019.5,
+      "trousers": 61040.25,
+      "boots": 15468.5,
+      "nails": [
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 255,
+      "blue": 0,
+      "hand": 2541.75,
+      "throat": 36,
+      "jacket": 41867.75,
+      "trousers": 48099.25,
+      "boots": 12864.25,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 270,
+      "blue": 0,
+      "hand": 2810.5,
+      "throat": 68,
+      "jacket": 38763.25,
+      "trousers": 36914.25,
+      "boots": 10882.75,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 285,
+      "blue": 0,
+      "hand": 2963.25,
+      "throat": 126.5,
+      "jacket": 41421,
+      "trousers": 47030.5,
+      "boots": 14192.5,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 300,
+      "blue": 0,
+      "hand": 3521,
+      "throat": 229.25,
+      "jacket": 49794.75,
+      "trousers": 57656,
+      "boots": 16641,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring",
+        "left-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 315,
+      "blue": 0,
+      "hand": 4503.75,
+      "throat": 356.25,
+      "jacket": 59162.25,
+      "trousers": 64687.75,
+      "boots": 16603.25,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring",
+        "left-thumb",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 330,
+      "blue": 0,
+      "hand": 4624,
+      "throat": 506,
+      "jacket": 66844.5,
+      "trousers": 68210.75,
+      "boots": 14720.75,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 345,
+      "blue": 0,
+      "hand": 4424.25,
+      "throat": 608,
+      "jacket": 71292.5,
+      "trousers": 69086.5,
+      "boots": 12845.75,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-thumb"
+      ],
+      "border": 0
+    }
+  ],
+  "comparison": "4d47d027922c200b8fcc864324d00c4969b1843c9811e76eca5cb0bd3d935c12"
+}

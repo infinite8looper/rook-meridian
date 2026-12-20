@@ -216,3 +216,63 @@ ORDERLY_HANDS="$work/first" node --test tests/orderly-hands.test.mjs
 ```
 
 Both builds and reports matched byte for byte. All five tests passed, including the archived controls and read-only routes. The comparison digest begins `988f57f99e50383a`. Restart the archived comparison on free port 9183 with `node scripts/play/orderly-hand-review.mjs serve "$reviews/orderly-hands-07"`.
+
+## Standing assembly 08
+
+[Open the dressed viewer](http://127.0.0.1:9186/) or the [paired paintings and turns](http://127.0.0.1:9186/check.html). The [report](art-reference/hearth/orderly-standing-08.json) records six portraits, eight standing views with two camera settings each, 24 enlarged details and a complete turn in steps of 15°. **Previous cameras** changes the registration while keeping the stance fixed. The marks in profile and rear views include occluded joints.
+
+### Assembly and corrections
+
+The [build](../scripts/play/orderly-standing.mjs) checks 03–07 before assembly. There is one continuous skin with separate drawing groups at the wrists. Covered surfaces stay opaque blue whenever clothing is hidden. Nine switches control the uniform, the pair of cross patches, trousers, boots, nails, short crop volume, individual coils, brows and lashes, and facial hair. The emblems and their reinforced edges hide with the uniform. The contact shadows on the neck and cuffs respond to that switch too. The download scales the standing geometry, joints, finger ends and eye apices by 1750 / 1738.947 from the fitting frame into millimetres. Boot soles lie at zero.
+
+The first assembled profile had a flat underside to the beard. The [local corrections](../scripts/play/orderly-standing-relief.mjs) raise the jaw at the throat and deepen the chin slightly. They also round the upper ears and nose. The same displacement field follows the stubble and nearest coils. The viewer stores each signed change in micrometres. The [audit](../scripts/play/orderly-standing-audit.mjs) undoes those changes, checks the earlier hash for the body and the full 03 cut with every fibre, then reapplies them and compares the complete model. The eyes, stance, clothes, patches and nails remain fixed. The tests also check the orientation of the affected skin triangles.
+
+The [finish](../scripts/play/orderly-standing-trim.mjs) adds four separate samples to the earlier layers. The right profile supplies a diagonal collar fold and moss-coloured shoulder cloth. The back portrait provides the turned tape, the front supplies the helix colour. All four remain registered in the fitting frame throughout a turn. Finer stitching follows the collar rim and the panel below the nape. The upper lids shade the whites, and a small reflection sits on the lower eyelid. The 03 eyes and their catchlights remain in place.
+
+### Checks and limitations
+
+The largest shifts are 6.403 fitting mm vertically at the jaw and 1.354 forward at the nose. Among 7,080 fibres near the collar height the closest approach is 7.13 mm. Neither hair nor skin has a strict triangle crossing with the jacket above 1478 mm. All 20,003 fibres remain. No blue coverage failure appeared at the 14 current cameras, eight earlier standing cameras, 24 close-ups or 24 turn angles. All ten nails appear somewhere in the turn. The tests exercise the neck in 3° steps through both obliques.
+
+The table reports silhouette intersection over union and absolute RGB error on shared pixels, averaged across channels at 0–255. A dash marks a portrait with a single camera.
+
+| View | Earlier overlap | Current overlap | Earlier RGB | Current RGB |
+|---|---:|---:|---:|---:|
+| Face 1 | — | 0.9154 | — | 19.19 |
+| Face 2 | — | 0.9283 | — | 22.08 |
+| Face 3 | — | 0.9455 | — | 17.06 |
+| Face 4 | — | 0.9309 | — | 16.89 |
+| Face 5 | — | 0.9393 | — | 16.46 |
+| Face 6 | — | 0.9218 | — | 21.40 |
+| Body 1 | 0.8884 | 0.9058 | 16.83 | 16.25 |
+| Body 2 | 0.7867 | 0.8861 | 22.31 | 20.31 |
+| Body 3 | 0.8428 | 0.9070 | 22.23 | 20.95 |
+| Body 4 | 0.8941 | 0.9041 | 18.26 | 17.94 |
+| Body 5 | 0.8866 | 0.9155 | 21.55 | 20.30 |
+| Body 6 | 0.8582 | 0.9109 | 23.60 | 18.30 |
+| Rear 1 | 0.8271 | 0.8231 | 19.65 | 19.42 |
+| Rear 2 | 0.8075 | 0.8363 | 20.20 | 19.52 |
+
+The revised cameras improve overlap in seven standing views and colour error in all eight. Rear 1 loses 0.0040 overlap. The painted rear poses turn the head farther and expose more of the palms. Relative to the first assembly without local corrections or the extra portrait finish, all six portrait colour errors fell by 1.09–6.59. Four portrait silhouettes lost up to 0.0023 in overlap. The back portrait shows a pale centre panel under the collar where the standing paintings show uninterrupted olive cloth. The assembly follows the portrait. This raised RGB error by 0.80 in body 4 and 0.49 and 0.57 in the rear views. The collar still looks fuller and lighter than the art. A dark patch remains near the throat in profile, and the stubble along the jaw is sparser than painted. The far boot disappears in profile and the cuffs and heels sit lower than in the paintings. Visual approval, browser layout and articulation remain open.
+
+The pin checks restore a hand view with angle, zoom and 16 flags in the exported viewer. A separate loopback test writes only to a temporary copy. The archived log had no notes before or after testing.
+
+### Rebuild the assembled study
+
+Use the same prerequisites as 05 with the archived 03 portrait. Each destination and report must be new.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export ORDERLY_PORTRAIT="$reviews/orderly-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/orderly-standing.mjs "$ROOK_DONOR" "$ORDERLY_PORTRAIT" "$work/$name"
+  node scripts/play/orderly-standing-audit.mjs "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/orderly-standing-08.json
+ORDERLY_STANDING="$work/first" node --test tests/orderly-standing.test.mjs
+```
+
+Both builds and reports matched byte for byte. All ten tests passed. The study ID starts with `752c5fc9576ae084`. On a free port, restart with `node scripts/play/serve-layers.mjs "$reviews/orderly-standing-08" 9186`. Keep the study's append-only pin log beside the folder.

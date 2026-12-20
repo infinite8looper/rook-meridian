@@ -176,3 +176,58 @@ PORTER_07="$scratch/first" node --max-old-space-size=4800 --test tests/porter-ha
 ```
 
 The two independent exports reproduced all 14 hand pairs, 18 close views and six collar pairs byte for byte. Five tests passed. Serve with `node scripts/play/porter-hands-review.mjs serve "$scratch/first"` when port 9182 is free.
+
+## Dressed neutral 08
+
+[All fourteen comparisons and 24 turns](http://127.0.0.1:9185/check.html) · [Rotate and pin](http://127.0.0.1:9185/) · [Assembly audit](art-reference/hearth/porter-standing-08.json)
+
+Use **Previous cameras** for the initial standing registration. The pose stays fixed. Open a comparison caption to inspect that angle in the pin viewer. Saved notes carry the study ID, side, focus, turn, zoom and sixteen switches. The body remains opaque engineering blue under hidden garments.
+
+The first assembly showed dense brow tails, squared lobes and a high flat zip. For 08 the two ear regions were smoothed locally and the front rim pigment separated from the profile concha. Eyebrow fibres follow a narrower arc. Another 427 fine curved hairs break up the nape. The jacket band follows one continuous lower seam with a throat notch over the zip, darker returns and diagonal seams on the rear yoke. The fitted material extends down the visible neck to 1459 working mm. The 03–07 archives and sources are unchanged. The fitted parts store earlier vertices or the original panel where its topology changed. The tests recover the exact 03 portrait cut and hair, 05 jacket, 06 trouser and boot meshes and 07 surface and nails.
+
+Local checks cover 83,970 triangles around the ears and upper jacket. No checked skin, shell or individual piece self-crossings were found. Relief stitched to another piece and hair roots embedded in the scalp are outside this test. Four samples per pixel were used for all comparisons. No covered form appeared through the dressed layers, and no turn touched the frame edge.
+
+Silhouette overlap increases in five of eight standing comparisons. It falls in body 2 and both rear views. Mean absolute RGB error per overlapping channel rises in body 4 and both rear views. The portrait cameras are held at 03. The colour errors still include directional light, clothing folds and stance differences.
+
+| Cell | Earlier overlap | Fitted overlap | Earlier RGB error | Fitted RGB error |
+|---|---:|---:|---:|---:|
+| body-1 | 0.89352 | 0.92419 | 17.626 | 17.235 |
+| body-2 | 0.82638 | 0.81738 | 20.938 | 20.816 |
+| body-3 | 0.83448 | 0.90054 | 20.462 | 18.904 |
+| body-4 | 0.91169 | 0.926 | 17.977 | 18.046 |
+| body-5 | 0.85333 | 0.89751 | 21.724 | 19.925 |
+| body-6 | 0.83252 | 0.89524 | 22.975 | 20.804 |
+| rear-1 | 0.79931 | 0.78604 | 21.058 | 21.294 |
+| rear-2 | 0.80337 | 0.78895 | 22.129 | 22.157 |
+| face-1 | — | 0.84068 | — | 18.688 |
+| face-2 | — | 0.86834 | — | 22.143 |
+| face-3 | — | 0.93803 | — | 20.992 |
+| face-4 | — | 0.86148 | — | 20.273 |
+| face-5 | — | 0.92944 | — | 20.704 |
+| face-6 | — | 0.87393 | — | 22.928 |
+
+The two rear paintings turn her head independently. Her neutral pose shows more hair and less profile in those views. The eye surround and temples still read darker than painted. Check the outer ear folds, nape colour and the extra clearance at the sides of the collar. The rear needlework and outer sleeve folds are softer than the reference. The thumbs and boots retain the 04 pose and the boot shafts look heavier than painted. This study is for neutral review. Animation, simplification and replacement in the game remain separate.
+
+### Repeat 08
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PORTER_03="$reviews/porter-portrait-03"
+export PORTER_04="$reviews/porter-stance-04"
+export PORTER_05="$reviews/porter-shirt-05"
+export PORTER_06="$reviews/porter-lower-06"
+export PORTER_07="$reviews/porter-hands-07"
+scratch=$(mktemp -d /private/tmp/porter-standing.XXXXXXXX)
+for pass in first second
+do
+  mkdir "$scratch/$pass-images"
+  node --max-old-space-size=5300 scripts/play/porter-standing.mjs "$ROOK_DONOR" "$PORTER_03" "$PORTER_04" "$PORTER_05" "$PORTER_06" "$PORTER_07" "$scratch/$pass"
+  node --max-old-space-size=5300 scripts/play/porter-standing-audit.mjs "$scratch/$pass" "$scratch/$pass-images"
+done
+diff -qr "$scratch/first" "$scratch/second"
+diff -qr "$scratch/first-images" "$scratch/second-images"
+cmp "$scratch/first/audit.json" docs/art-reference/hearth/porter-standing-08.json
+PORTER_08="$scratch/first" node --max-old-space-size=5350 --test tests/porter-standing.test.mjs
+```
+
+Two exports reproduced the full folder and all 60 images exactly. Six tests passed including the exported page scripts and an isolated pin log. Serve with `node scripts/play/serve-layers.mjs "$scratch/first" 9185` when the port is free.

@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Medical crew dressed reviews
+
+**[Review desk](http://127.0.0.1:9219/)** · [Porter 08](http://127.0.0.1:9185/check.html) and [orderly 08](http://127.0.0.1:9186/check.html) replace the portraits on the desk. Both pin logs empty at verification. The porter’s lobes, nape, rear collar and boot size and the orderly’s beard profile and rear linen panel still warrant review. That panel follows the portrait as the standing art differs. See [all prior studies and restart](NEUTRAL-CAST.md). No new approvals or gameplay changes.
+
+**Verified** · 9 medical lower, 10 hands, 16 dressed tests and five fitter shirt tests passed with zero skips. Node 22 plus prior setup and PORTER_05, PORTER_06, PORTER_07, PORTER_08, ORDERLY_LOWER, ORDERLY_HANDS, ORDERLY_STANDING, FITTER_SHIRT under Reviews/<role>-<part>-<revision>. Desk targets and model frames checked again. Browser layout unverified.
+
+**Continue** · Fitter working on 06–08. Porter lead now on motor pool clerk 9188 through 9203 every third port. Orderly lead now on Slate medic 9189–9204. Guard follows fitter 9190–9205. Primary is fitting the port watch officer 9206–9211 from his own helmeted 01 references. Stage 03 geometry and material work in progress. Inspect actual rendered pairs and verify exact versioned archives before listing each new study. Preserve 03 and later archives separately. Keep the current four slots.
+
 ## December 20 · Local cast desk and standing fits
 
 **[Open the local review desk](http://127.0.0.1:9219/)** · 16 individual studies out of the 20 people in seven rooms. See [restart instructions](NEUTRAL-CAST.md#restarting-on-the-review-mac). The desk checks each full study ID again before opening a viewer, and reads only counts for display. Update scripts/play/cast-desk.json for each new pin board. Earlier pages and their notes remain in place. Rook’s check sheet only covers rear views. His viewer link opens the front.
