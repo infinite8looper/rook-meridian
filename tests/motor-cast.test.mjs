@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {game} from '../scripts/game-vm.mjs';
 const files={
@@ -43,6 +44,55 @@ function bench(){
  })()`);
  return {run,stage,models};
 }
+test('the eight equipment recordings drive only their own speaker, including lip closures',()=>{
+ const run=game(),takes=run('hearthMotorPhones');
+ const lines=run(`[...hearthMeetings.outfit,hearthCounterLines.offer,
+  ...Object.values(hearthConcerns).map(c=>['Kade',c.returnLine])]`);
+ assert.equal(Object.keys(takes).length,8);
+ const clip=run('(speaker,line)=>VoiceBank.clips[VoiceBank.key(line,speaker)]');
+ const pose=run(`(()=>{
+  p=newPilot('classic');spawnLocal();p.hearthConcern='lonner';
+  return (speaker,line,age)=>motorPoolParty({outfit:hearthMeetings.outfit.length},
+   {speaker,line,age,clock:age+4.2}).cast.filter(a=>a.restHands);
+ })()`);
+ for(const [speaker,line] of lines){
+  const file=clip(speaker,line),take=takes[file];
+  assert.ok(take,line);
+  assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),take.hash);
+  let peak=0;
+  for(const [i,[start,phone]] of take.phones.entries()){
+   const end=take.phones[i+1]?.[0]??take.seconds*100;
+   assert.ok(end>start&&run('senetPhoneFamily')[phone],file+' '+phone);
+   const actors=pose(speaker,line,(start+end)/200);
+   const talking=actors.find(a=>a.role===(speaker==='Kade'?'kade':'rook'));
+   assert.ok(talking.speech&&Object.values(talking.speech).every(Number.isFinite),line);
+   peak=Math.max(peak,talking.jaw);
+   assert.equal(actors.find(a=>a!==talking).jaw,0);
+  }
+  assert.ok(peak>.15,line);
+ }
+ const spoken=age=>pose('Kade',run('hearthConcerns.lonner.returnLine'),age).find(a=>a.role==='kade');
+ for(const age of [.50,.98,1.15]){
+  assert.ok(spoken(age).speech.press>.65&&spoken(age).jaw<.01,'seal the P at '+age);
+ }
+ const vowel=spoken(1.06);
+ assert.ok(vowel.jaw>.16&&vowel.speech.spread>.3);
+ assert.deepEqual(spoken(1.06).speech,vowel.speech);
+});
+
+test('the story cuts to the pilots on handing over the key and preserves manual inspection',()=>{
+ for(const skip of [false,true]){
+  const run=game();
+  run(`p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+   hearthAction('skip');hearthAction('lonner');stationPage('outfit');`);
+  run(skip?"hearthAction('skip')":"for(const line of hearthMeetings.outfit)hearthAction('next')");
+  assert.equal(run('p.recruitment.bayView'),'pair');
+  run("renderMotorPool(2.1);hearthAction('view-bench')");
+  assert.equal(run('p.recruitment.bayView'),'bench');
+  assert.equal(run('motorPoolVisit.age'),2.1);
+ }
+});
+
 test('advancing dialogue and restoring a pilot preserve the ongoing transfer while the voice restarts',()=>{
  const run=game();
  const take=run(`age=>{
@@ -366,7 +416,7 @@ test('hardware poses match the software silhouettes and hand shadows without str
  })()`);
  for(const age of [.09,2.94,3.55,4.8,5.2,5.4]){
   const {room}=stage(age,age===.09?4.65:age===3.55?3.18:6,age<5);
-  room.cast=room.cast.map(a=>({...a,jaw:.64}));
+  room.cast=room.cast.map(a=>({...a,jaw:.64,speech:{round:.32,spread:.28,lipRaise:.39,bite:.11,press:.21}}));
   const actors=room.cast;
   assert.equal(actors.length,3);
   const ref={};
@@ -379,7 +429,9 @@ test('hardware poses match the software silhouettes and hand shadows without str
   for(const a of actors){
    uploads.length=draws.length=0;
    cast.draw(a,room.age,r);
-   const {p,castBatches,castRig:{controls,rows,stream}}=models[a.role].device;
+   const {p,panelUV,castBatches,castRig:{controls,rows,stream}}=models[a.role].device;
+   const fields=panelUV?21:18,stride=fields*4;
+   assert.equal(rows[8],panelUV?1:0);
    assert.equal(rows.length,402*4);
    // Each blink completes the travel measured at its own lid margin.
    if(age===.09&&a.role==='rook')assert.ok(Math.abs(controls[3]-.0078)<1e-6);
@@ -389,22 +441,31 @@ test('hardware poses match the software silhouettes and hand shadows without str
    assert.ok(uploads.includes(rows)&&uploads.includes(controls));
    if(age!==.09&&!(age===5.2&&a.role==='clerk'))assert.equal(uploads.length,2);
    else{
-    const packed=uploads.find(t=>t.length===p.length*6);
+    const packed=uploads.find(t=>t.length===p.length/3*fields);
     assert.ok(packed);
-    for(let i=0;i<stream.length;i+=157)assert.equal(packed[18*Math.floor(i/6)+12+i%6],stream[i]);
+    for(let i=0;i<stream.length;i+=157)assert.equal(packed[fields*Math.floor(i/6)+12+i%6],stream[i]);
+    if(panelUV)for(let i=0;i<panelUV.length;i+=157)assert.equal(packed[fields*Math.floor(i/3)+18+i%3],panelUV[i]);
    }
    assert.equal(draws.length,castBatches.length);
    castBatches.forEach(([base],i)=>{
-    assert.deepEqual([...draws[i].aSpeech],[72,base*72+48]);
-    assert.deepEqual([...draws[i].aSpeechN],[72,base*72+60]);
+    assert.deepEqual([...draws[i].aSpeech],[stride,base*stride+48]);
+    assert.deepEqual([...draws[i].aSpeechN],[stride,base*stride+60]);
+    if(panelUV)assert.deepEqual([...draws[i].aPanel],[stride,base*stride+72]);
    });
    let worst=0;
    for(let i=0,j=0;i<p.length;i+=3,j+=6){
-    const face=p[i+1]>1.32,x=p[i]+(face?0:controls[1]*stream[j+3]);
-    const y=p[i+1]+(face?-controls[2]*stream[j+3]-controls[3]*stream[j+4]:controls[1]*stream[j+4]);
+    const face=p[i+1]>1.32;
+    let x=p[i]+(face?0:controls[1]*stream[j+3]);
+    let y=p[i+1]+(face?-controls[2]*stream[j+3]-controls[3]*stream[j+4]:controls[1]*stream[j+4]);
     const finish=Math.round(stream[j+5]);
     if(finish!==models[a.role].finish[i/3])assert.fail('material changed under articulation');
-    const z=p[i+2]+(face?0:controls[1]*(stream[j+5]-finish)),w=stream[j+2];
+    let z=p[i+2]+(face?0:controls[1]*(stream[j+5]-finish)),w=stream[j+2];
+    if(face&&panelUV){
+     const lip=panelUV[i+2],upper=p[i+1]>1.609;
+     x+=panelUV[i]*(upper?rows[1]:rows[0]+.62*rows[2]-.35*rows[3])-(p[i]-rows[7])*Math.abs(lip)*rows[3]*.22;
+     y+=panelUV[i+1]*rows[+upper]-lip*rows[4]*.001+Math.max(0,lip)*rows[6]*.002-Math.min(0,lip)*rows[5]*.003;
+     z+=Math.abs(lip)*(.005*rows[3]-.002*rows[0])+Math.min(0,lip)*rows[5]*.002-controls[2]*stream[j+3]*.31;
+    }
     for(let k=0;k<3;k++){
      const u=12*stream[j]+4*k,v=12*stream[j+1]+4*k;
      const d=rows[u]*x+rows[u+1]*y+rows[u+2]*z+rows[u+3];

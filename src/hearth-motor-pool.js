@@ -417,7 +417,21 @@ function motorPoolParty(record,view){
  // Set the plate beyond the planted fingers. Keep the leather loop
  // on their far side until it clears, then draw the key in to Rook.
  const offset=.123*(1-slide*slide);
- const tag=[93.91+offset,.980,3.36-.39*slide],speaking=s=>view.speaker===s?recordedJaw(hearthSpeech[VoiceBank.key(view.line,s)],view.age):0;
+ const tag=[93.91+offset,.980,3.36-.39*slide];
+ // Let the voice restart independently of the plate and the reaction.
+ const articulation=s=>{
+  if(view.speaker!==s||!view.line)return {jaw:0};
+  const key=VoiceBank.key(view.line,s),take=hearthMotorPhones[VoiceBank.clips[key]];
+  const energy=recordedJaw(hearthSpeech[key],view.age);
+  if(!take)return {jaw:energy};
+  const speech=boothArticulation(take,view.age,energy);
+  return {jaw:speech.jaw,speech};
+ };
+ // The offer gets a brief, lopsided smile of relief. Kade checks
+ // Rook's reaction before relaxing her brow. Maintain the beat if the
+ // player advances the line in the middle of the movement.
+ const beat=(a,b,c,d)=>reach(a,b)*(1-reach(c,d));
+ const relief=invited?.93*beat(2.72,3.91,4.75,5.85):.35*beat(3,4,4.6,5.4);
  const glance=(start,settle,back,up)=>{
   // Follow the loaner when it comes up. Other lines stay with the
   // speaker instead of restarting the tag exchange on every cut.
@@ -437,11 +451,11 @@ function motorPoolParty(record,view){
  // head catches up. Aim for the partner's leaned eye line.
  const offerEyes=glance(.27,.61,transfer?4.33:2.89,transfer?4.94:3.40);
  const receiveEyes=glance(.48,.82,transfer?4.73:3.37,transfer?5.26:3.88);
- const rookFrom=invited?V.add(officer,[.266+.043*settle,1.506-.057*settle,-.114-.127*settle]):V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
+ const rookFrom=invited?V.add(officer,[.284+.046*settle,1.483-.062*settle,-.12-.14*settle]):V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
  const officerFrom=V.add(rook,[.243-.023*brace,1.473+.023*brace,.178+.039*brace]),officerTo=stage===2?pos:tag;
  const cast=[
    {role:'rook',pos:rook,yaw:.76,phase:.11,load:brace,attention:receiveEyes,focus:receiveFocus,seatLean:-.24,restHands:true,
-    sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,receiveFocus),jaw:speaking('Elias Rook'),
+    sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,receiveFocus),...articulation('Elias Rook'),smile:relief,nod:-.069*beat(2.66,3.28,3.32,3.82)+.022*beat(3.35,4.01,4.23,4.91),brow:.35*beat(.17,.63,1.19,1.75)+.59*relief,
     pad:[93.908-.004*receive,.9838+.0058*receive+.029*Math.sin(Math.PI*receive),2.766+.171*receive],press:receive,
     palmPitch:s=>s<0?-.21*receive:0,
     supportMark:[93.718,1.004,2.968],
@@ -450,17 +464,16 @@ function motorPoolParty(record,view){
     sight:[fitterFrom,pos],focus:checkShip,look:V.mix(fitterFrom,pos,checkShip),jaw:0,grips:rails}
  ];
  if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,load:lead,fold,settle,attention:offerEyes,focus:offerFocus,seatLean:-.22-1.4*offset,restHands:true,
-   sight:[officerFrom,officerTo],look:V.mix(officerFrom,officerTo,offerFocus),jaw:speaking('Kade'),
+   sight:[officerFrom,officerTo],look:V.mix(officerFrom,officerTo,offerFocus),...articulation('Kade'),nod:-.055*beat(.04,.56,.58,.98)+.045*beat(1.82,2.43,2.70,3.31),smile:.32*beat(4.51,5.26,5.54,6.48),brow:-.55*beat(.48,1.75,3.91,4.67)+.43*beat(4.53,4.96,5.23,5.97),
    pad:[tag[0]+.006-.036*Math.sin(Math.PI*release),.9896+.055*Math.sin(Math.PI*release)+.051*release,tag[2]-.013+.31*release],
    press:1-release,reachAcross:slide*(1-release),
    palmPitch:s=>s>0?-.24*(1-release):0,
-   supportMark:[93.858,1.004,3.494],
+   supportMark:[93.751,1.004,3.487],
    grips:s=>s<0?[93.831,1.004,3.852]:[tag[0]-.04,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
  else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
  let camera;
- // Keep the sight line just above the tag. Moving in reduces the
- // apparent size of the distant loaner and opens the faces under the brow.
- if(cameraMode==='pair')camera=lookAt([94.69,1.235,3.178],[93.71,1.209,3.151],.868);
+ // Watch from the opposite side of the bench near seated eye height.
+ if(cameraMode==='pair')camera=lookAt([95.09,1.344,3.186],[93.71,1.239,3.153],.603);
  else if(cameraMode==='airframe')camera=lookAt([88.40,3.06,-5.44],pos,.72);
  else if(cameraMode==='gun'){
    const mount=weaponMounts().find(m=>!m.key.startsWith('t'));

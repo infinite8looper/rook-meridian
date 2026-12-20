@@ -67,6 +67,47 @@ const motorCast=(()=>{
   }
   mesh.uv=uv;mesh.surfaceAtlas='art/motor-'+role+'-'+revisions[role]+'.webp';
  }
+ // Three local controls share the panel attribute in this draw. The
+ // face is attached to the skull. Jaw and lip movement precede skinning.
+ function expressions(data,materials){
+  const {role,meta,xyz,mouth}=data;
+  if(!meta.lips)return;
+  const field=data.expression=new Float32Array(xyz.length);
+  const margin=new Int8Array(materials.length),rook=role==='rook';
+  for(const i of meta.lips.upper)margin[i]=1;
+  for(const i of meta.lips.lower)margin[i]=-1;
+  const [cx,cy,cz]=meta.joints['face-13'];
+  const bell=x=>Math.exp(-x*x);
+  for(let i=0;i<materials.length;i++){
+   const label=meta.labels[materials[i]];
+   if(label==='mouth'){mouth[i]=0;continue}
+   if(label!=='head')continue;
+   const j=3*i,u=(xyz[j]-cx)*1000,y=(xyz[j+1]-cy)*1000,z=(xyz[j+2]-cz)*1000;
+   const a=Math.abs(u),corner=rook?25:20,side=Math.sign(u);
+   const front=ease(z,-58,-19),lateral=1-ease(a,corner-13,corner+3);
+   // Follow the curved lip seam through the corners. On the cheeks,
+   // spread the same hinge motion over the whole side of the jaw.
+   const chin=(1-ease(y,-20,9))*(1-ease(a,39,70))*ease(z,-79,-10);
+   const lower=margin[i]?+(margin[i]<0):1-ease(y,-5,0);
+   const pull=bell((a-corner+1)/13)*bell((y+2)/16)*front;
+   const cheek=bell((a-35)/20)*bell((y-24)/25)*front;
+   const smile=(.81+.19*ease(u,-17,15));
+   const lips=bell((y+2)/10)*front*lateral;
+   mouth[i]=(chin+(lower-chin)*lateral*front*(1-ease(Math.abs(y+2),9,18)))*ease(y,-81,-43);
+   // X pulls the corner toward the cheek. Y lifts the cheek or brow.
+   // The signed Z field distinguishes the upper and lower lip.
+   field[j]=side*(.0062*pull+.0016*cheek)*smile;
+   field[j+1]=(.011*pull+.006*cheek)*smile;
+   field[j+2]=lips*(lower? -1:1);
+   const h=y-(rook?69:62);
+   if(h>0){
+    const brow=ease(h,1,13)*(1-ease(h,24,46))*ease(z,-53,-22);
+    field[j]=-side*.0025*bell((a-14)/16)*brow;
+    field[j+1]=.0056*brow*bell((a-23)/26)*(1+.25*side);
+    field[j+2]=0;
+   }
+  }
+ }
  function install(role,bytes){
   const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   if(v.getUint32(0)!==0x524d4331)throw Error('Expected indexed cast');
@@ -250,6 +291,7 @@ const motorCast=(()=>{
    for(const i of vertices){first[i]=second[i]=66+side;weight[i]=0}
    return {center,radius};
   });
+  expressions(data,materials);
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
   if(role==='rook'||role==='kade'){
    data.press=fitPress(data);
@@ -458,19 +500,27 @@ const motorCast=(()=>{
    // in metres fits in the fractional remainder (see castPose).
    stream[k+5]=finish[i]+(end[j+2]-p[j+2]);
   }
-  return {p,n,c:data.albedo,uv:mesh.uv,e:mesh.e,surfaceAtlas:mesh.surfaceAtlas,
+  return {p,n,c:data.albedo,panelUV:data.expression,uv:mesh.uv,e:mesh.e,surfaceAtlas:mesh.surfaceAtlas,
    castIndex:mesh.castIndex,castShorts:mesh.castShorts,castBatches:mesh.castBatches||[[0,mesh.castIndex.length]],
    study:mesh.study,openCloth:true,castRig:{stream,rows:new Float32Array(134*12),controls:new Float32Array(4)}};
  }
  // Keep this inner loop independent of the changing set of actor goals.
  // A new reach or gait should not invalidate optimised vertex processing.
- function deform(data,matrices,xyz,points,amount,open,close,samples){
-  const {first,second,weight,mouth,blink,mesh:{p}}=data;
+ function deform(data,matrices,xyz,points,amount,open,close,samples,acting){
+  const {first,second,weight,mouth,blink,expression,mesh:{p}}=data,{abs}=Math;
+  const [smile,brow,spread,round,press,bite,raise,center]=acting;
   for(let k=0,count=samples?samples.length:first.length;k<count;k++){
    const j=samples?samples[k]:3*k,i=samples?j/3:k;
    const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
-   const x=xyz[j]+amount*(points[j]-xyz[j]),z=xyz[j+2]+amount*(points[j+2]-xyz[j+2]);
-   const y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-open*mouth[i]-close*blink[i];
+   let x=xyz[j]+amount*(points[j]-xyz[j]),z=xyz[j+2]+amount*(points[j+2]-xyz[j+2]);
+   let y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-open*mouth[i]-close*blink[i];
+   if(expression&&xyz[j+1]>1.32){
+    const dx=expression[j],dy=expression[j+1],lip=expression[j+2],upper=xyz[j+1]>1.609;
+    const width=upper?brow:smile+.62*spread-.35*round;
+    x+=dx*width-(x-center)*abs(lip)*round*.22;
+    y+=dy*(upper?brow:smile)-lip*press*.001+max(0,lip)*raise*.002-min(0,lip)*bite*.003;
+    z+=abs(lip)*(.005*round-.002*smile)+min(0,lip)*bite*.002-open*mouth[i]*.31;
+   }
    p[j]=u*(a[0]*x+a[1]*y+a[2]*z+a[3])+v*(b[0]*x+b[1]*y+b[2]*z+b[3]);
    p[j+1]=u*(a[4]*x+a[5]*y+a[6]*z+a[7])+v*(b[4]*x+b[5]*y+b[6]*z+b[7]);
    p[j+2]=u*(a[8]*x+a[9]*y+a[10]*z+a[11])+v*(b[8]*x+b[9]*y+b[10]*z+b[11]);
@@ -489,12 +539,12 @@ const motorCast=(()=>{
   // Transfer the weight before the look up. Once supported, the
   // forearms stay put as the head turns toward the other pilot.
   const lean=focus*(1-settle);
-  const tilt=restHands?(rook?-.462+.007*lead:-.52-.114*lead-.113*settle-.024*lean):actor.seatLean||-.02;
-  const turn=restHands?(rook?.016-.038*lead:-.177-.074*lead+.09*(1-lean)):.03*swing;
-  const roll=restHands?(rook?-.165+.058*lead:.053-.099*lead-.13*settle):.015*swing;
+  const tilt=restHands?(rook?-.462+.007*lead:-.562-.077*lead-.098*settle-.016*lean):actor.seatLean||-.02;
+  const turn=restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.03*swing;
+  const roll=restHands?(rook?-.165+.058*lead:.03-.076*lead-.116*settle):.015*swing;
   const torso=V.basis(turn,tilt,roll);
   const pivot=[0,.93,0],belt=restHands?
-   (rook?[.007,.861+.019*lead+breath,-.025+.011*lead]:[-.014+.035*lead+.011*settle,.908+breath-.006*lead-.020*settle,-.054+.022*lead+.057*settle]):
+   (rook?[.007,.861+.019*lead+breath,-.025+.011*lead]:[-.014+.035*lead+.010*settle,.899+breath+.009*lead-.02*settle,-.052+.02*lead+.067*settle]):
    [.028*swing,.918+breath-gait*(.037+.019*Math.cos(2*stride)),0];
   const chest=p=>mountToWorld(V.sub(p,pivot),belt,torso,1);
   const pelvis=V.basis(turn*.22,tilt*.25,roll*.28);
@@ -519,8 +569,8 @@ const motorCast=(()=>{
   const glance=from[0]+(to[0]-from[0])*focus,pitch=from[1]+(to[1]-from[1])*focus;
   // Leave some of the final turn to the eyes. This keeps both faces
   // open to the other pilot as they bend over the same small target.
-  const bank=.016*Math.sin(1.3*time+phase)+roll*.56+(rook?-.115:.073)*focus,headYaw=glance*(.85+.10*fold)-(rook?.35*lead:.34*settle)*focus;
-  const gaze=V.basis(headYaw,pitch,bank);
+  const bank=.016*Math.sin(1.3*time+phase)+roll*.56+(rook?-.143:.037)*focus,headYaw=glance*(.85+.10*fold)-(rook?.49*lead:.39*settle)*focus;
+  const gaze=V.basis(headYaw,pitch+(actor.nod||0),bank);
   const matrices=[];matrices[1]=transform(neck,head,gaze);
   let lowerLids=0;
   if(data.orbits)for(const [i,{center,radius}] of data.orbits.entries()){
@@ -550,6 +600,7 @@ const motorCast=(()=>{
    const shoulder=chest(s);
    // Let the ribs move under the planted shoulder.
    if(active&&rook)shoulder[1]-=breath;
+   if(brace&&!rook)shoulder[1]+=.016*settle*(1-settle);
    if(active&&!rook){
     shoulder[2]+=.022*lead;
     // Once the cuff settles, let the shoulder girdle absorb the
@@ -576,7 +627,7 @@ const motorCast=(()=>{
     // Align the middle knuckle with the forearm as the grip relaxes.
     if(active&&rook)aim=.555-.10*amount-yaw;
     else if(active)aim+=(1-amount)*-.27+amount*(2.57-yaw-direction)-sweep;
-    else if(brace)aim=(rook?1.75:2.79)-yaw;
+    else if(brace)aim=(rook?1.75:3.13)-yaw;
     // These are wrist angles. The fallback actor has a rigid hand with
     // a different rest axis and keeps its own palmPitch in the room.
     const reachPitch=rook?pointing.pitch[0]*(1-amount)+pointing.pitch[1]*amount:-.32-.01*amount;
@@ -613,13 +664,13 @@ const motorCast=(()=>{
     if(active&&fold){
      // Lift over the support hand before resting on the other cuff.
      // Rotate about the wrist as the elbow comes in under the shoulder.
-     const dest=local([93.82,1.119,3.595]);
+     const dest=local([93.834,1.119,3.592]);
      wrist=V.mix(wrist,dest,fold);
      const arc=Math.sin(Math.PI*fold);
      wrist[0]-=.035*arc;
      wrist[1]+=.068*arc;
      wrist[2]+=.064*arc;
-     const folded=V.basis(aim+(.094-yaw-aim)*fold,pitch+(-.05-pitch)*fold+.11*arc,roll+(-.31-roll)*fold);
+     const folded=V.basis(aim+(.05-yaw-aim)*fold,pitch+(.035-pitch)*fold+.11*arc,roll+(-.31-roll)*fold);
      hand=[folded[1],V.mul(folded[2],-1),V.mul(folded[0],-1)];
     }
    }
@@ -628,11 +679,11 @@ const motorCast=(()=>{
    // The free elbow has to swing wider to clear the ribs during the pass.
    // Rook's elbow marks use his measured humerus and forearm lengths
    // at the two wrist targets. Keep his left sleeve outside the ribs.
-   if(brace)pole=rook?V.sub(local([93.442,1.073,3.047]),shoulder):V.sub(local([93.748,1.053,3.794]),shoulder);
+   if(brace)pole=rook?V.sub(local([93.442,1.073,3.047]),shoulder):V.sub(local([93.75,1.053+.012*settle*(1-settle),3.798]),shoulder);
    if(active)pole=rook?V.sub(local([93.769+.039*lead,.995-.027*lead,2.425+.137*lead]),shoulder):[1.29,-.78,-.69];
    // Guide Kade's elbow forward as the two cuffs come together.
    if(active&&fold){
-    pole=V.mix(pole,V.mul(V.sub(local([93.740,1.04,3.365]),shoulder),5),fold);
+    pole=V.mix(pole,V.mul(V.sub(local([93.79,1.031,3.37]),shoulder),5),fold);
     pole[0]+=.27*Math.sin(Math.PI*fold);
    }
    const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),pole);
@@ -666,16 +717,27 @@ const motorCast=(()=>{
   // The upper lid closes briskly and takes longer to reopen. A blink
   // completes the remaining travel even if the pilot is looking down.
   const shut=ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79));
-  const close=data.orbits?(rook?.0078:.0097)*(.32*lowerLids+(1-.32*lowerLids)*shut):.011*shut;
+  const close=data.orbits?(rook?.0078:.0097)*(.61*lowerLids+(1-.61*lowerLids)*shut):.011*shut;
   const {p,n}=mesh,{sqrt,abs}=Math;
+  const speech=actor.speech,smile=actor.smile||0;
+  // Let a lip seal override the smile at the centre of the mouth.
+  // Keep the lifted cheeks while the lips meet on M, B and P.
+  const part=smile*(1-min(1,(speech?.press||0)/.70));
+  // Slot zero is unused by the bone palette. Keep the performance
+  // controls in its first two rows and upload them with the joints.
+  const acting=[smile,actor.brow||0,speech?.spread||0,speech?.round||0,
+   speech?.press||0,speech?.bite||0,(speech?.lipRaise||0)+1.25*part,lip[0]];
+  const open=(actor.jaw||0)*.013+part*.0057;
+  const lid=close+(1-shut)*smile*.0009;
   if(device){
    const {rows,controls}=(data.device??=bindDevice(data)).castRig;
    for(let i=1;i<matrices.length;i++)if(matrices[i])rows.set(matrices[i],i*12);
-   controls[0]=1;controls[1]=amount;controls[2]=(actor.jaw||0)*.013;controls[3]=close;
+   if(data.expression){rows.set(acting);rows[8]=1}
+   controls[0]=1;controls[1]=amount;controls[2]=open;controls[3]=lid;
   }
   // Only shadow samples need positions on the CPU in a device draw.
   if(device&&!data.shadowPoints)return;
-  deform(data,matrices,xyz,points,amount,(actor.jaw||0)*.013,close,device?data.shadowPoints:null);
+  deform(data,matrices,xyz,points,amount,open,lid,device?data.shadowPoints:null,acting);
   if(device)return;
   accumulateNormals(data,p,n);
   // Soft light from the apron wraps over the moving silhouettes. Put

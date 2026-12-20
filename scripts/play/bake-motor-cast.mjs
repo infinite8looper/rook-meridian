@@ -3,6 +3,7 @@
 // side of a triangle boundary always collapse to the same point.
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {oralCavity,lipMargins} from './motor-mouth.mjs';
 import {motorOcclusion} from './motor-occlusion.mjs';
 import {bakeSupport} from './bake-motor-support.mjs';
 import {roster,directory} from './cast-desk.mjs';
@@ -142,7 +143,9 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    const x=p[i],y=p[i+1],z=p[i+2];
    // Paired wrist edges share the same neutral coordinates on both
    // sides of the material seam. Never average that ring into a cuff.
-   const step=
+   // Keep the lip folds separate before splitting the mouth. Retain
+   // the measured lids and brow ridge in the same close portrait.
+   const step=!far&&label==='head'&&y>1500&&y<1650&&z>60&&Math.abs(x)<64?.25:
     role==='rook'&&(label==='arm'||label==='hand')&&y>825&&y<910?.1:(far?2.1:role==='kade'?1.22:1.14)*(/eye|mouth|stud|brow/.test(label)?1.2:
     /hand|nail/.test(label)?2.8:/ear/.test(label)?2.4:
     /head|neck|skin/.test(label)&&y>1410?2:
@@ -164,6 +167,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   if(!seen.has(key)){seen.add(key);faces.push(a,b,c)}
  }
  const {joints,digits,eyes}=await sample(join(root,directory(row)),emit,far?role:{detail:true,workSleeve:true});
+ if(!far)oralCavity(role,joints,emit);
  const compact=new Map(),counts={};
  // Order by material to keep pieces that share vertices close in the
  // buffer. Support vertices must remain addressable by the wrist patch.
@@ -188,10 +192,11 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   }
   verts[offset+9]=p[7];fingers[i]=p[8];
  }
+ const lips=far?undefined:lipMargins(role,verts,labels,indices,joints);
  const {idx,batches}=drawWindows(indices);
  function encode(support,patch=Buffer.alloc(0)){
   const header=Buffer.from(JSON.stringify({role,study:row.study,revision:row.revision,source,labels,joints,digits,eyes,
-   vertices:compact.size,triangles:indices.length/3,batches,support},(_,v)=>typeof v==='number'?Math.round(v*1000)/1000:v),'ascii');
+   vertices:compact.size,triangles:indices.length/3,batches,support,lips},(_,v)=>typeof v==='number'?Math.round(v*1000)/1000:v),'ascii');
   const prefix=Buffer.alloc(8+header.length);prefix.write('RMC1');prefix.writeUInt32LE(header.length,4);header.copy(prefix,8);
   return Buffer.concat([prefix,verts,idx,patch]);
  }

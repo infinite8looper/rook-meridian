@@ -67,7 +67,9 @@ export function benchRenderer(run,decode,w,h){
   return (name,age,clock=6)=>{
    p.hearthConcern=name==='clerk'?null:'yes';
    p.recruitment.bayView=name==='clerk'?'bench':name;
-   const room=motorPoolParty(p.recruitment,{clock,age});
+   // Reproduce the same spoken line as the preview. Even a silent
+   // film needs the voice cues to move the lips on the right frames.
+   const room=motorPoolParty(p.recruitment,{clock,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine});
    // The fitter has an extra inspection angle on the motion desk.
    if(name==='fitter')room.camera=lookAt(V.add(room.battery,[-1.04,1.71,1.73]),V.add(room.battery,[.96,1.08,0]),.767);
    room.camera.closeupDetail=true;

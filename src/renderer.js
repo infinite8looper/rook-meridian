@@ -360,7 +360,20 @@ class SpaceRenderer{
    // The integer part names the finish. Signed sub-half-metre finger
    // offsets share the attribute so the rig still fits WebGL 1.
    float f=floor(aSpeechN.z+.5);
-   if(aP.y>1.32)point.y-=dot(aSpeechN.xy,castControls.zw);
+   if(aP.y>1.32){
+    point.y-=dot(aSpeechN.xy,castControls.zw);
+    // The first joint is numbered one. Its preceding two rows carry
+    // the timed facial controls. Match deform() in motor-cast.js.
+    if(castRows[2].x>0.){
+     vec4 act=castRows[0],lips=castRows[1];
+     float lip=aPanel.z;
+     bool upper=aP.y>1.609;
+     float width=upper?act.y:act.x+.62*act.z-.35*act.w;
+     point.x+=aPanel.x*width-(aP.x-lips.w)*abs(lip)*act.w*.22;
+     point.y+=aPanel.y*(upper?act.y:act.x)-lip*lips.x*.001+max(0.,lip)*lips.z*.002-min(0.,lip)*lips.y*.003;
+     point.z+=abs(lip)*(.005*act.w-.002*act.x)+min(0.,lip)*lips.y*.002-castControls.z*aSpeechN.x*.31;
+    }
+   }
    else point+=vec3(aSpeechN.xy,aSpeechN.z-f)*castControls.y;
    int i=int(aSpeech.x)*3,j=int(aSpeech.y)*3;
    vec4 x=mix(castRows[i],castRows[j],aSpeech.z);
@@ -3172,6 +3185,7 @@ class SpaceRenderer{
      this.attr(p,'aC',3,obj.stride,at+24);this.attr(p,'aE',1,obj.stride,at+36);
      if(obj.m.uv)this.attr(p,'aUV',2,obj.stride,at+40);
      if(rig){
+      if(obj.m.panelUV)this.attr(p,'aPanel',3,obj.stride,at+obj.stride-12);
       this.attr(p,'aSpeech',3,obj.stride,at+48);
       this.attr(p,'aSpeechN',3,obj.stride,at+60);
      }
