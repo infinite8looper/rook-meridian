@@ -1,5 +1,52 @@
 # Mara Senet · neutral fitting log
 
+## Standing fit and field shirt 04
+
+[Inspect the fitting sheet](http://127.0.0.1:9109/) · [Body measurements](art-reference/hearth/senet-stance-04.json) · [Shirt measurements](art-reference/hearth/senet-shirt-04.json) · [Portrait pins](http://127.0.0.1:9108/notes)
+
+This is an intermediate comparison. **Enlarge** shows one pair per row. **Overlay** registers each pair and the slider adjusts model opacity. The reference shows the entire costume. The render isolates the shirt, with blue construction surfaces on the hands and neck. Look at the upper-arm width, height of the cuffs, pocket angle, back seam and curved hem. Keep feedback on this sheet associated with its view name. This sheet is read-only. Keep pins on the earlier head study with that export.
+
+### Body and camera decisions
+
+- [Fit the torso, arms, hands and legs](../scripts/play/senet-stance.mjs) on the measured skeleton. Preserve the 03 head above 1415. Infer the torso under the fabric from side seams, belt and placket. Keep the upper arm clear of the chest using the actual arm weights through the armpit. Keep the hip pocket outside the figure when deciding the shape of the thigh.
+- Start with the triangulated palm and individual finger chains. Move the thumbs clear of the index fingers. Relax the underside of the thumb web and the two affected toe webs locally on the connected surface. Subdivide below the shoulder, retaining the original indices. On the rounded body, 326 hand, 80 underarm and 16 toe crossings fell to zero. This tests strict, non-coplanar triangle crossings excluding shared vertices. The claim is limited to a stationary figure.
+- Use the fitted joints in `rest` for the viewer. Keep `xyz` and the original marks. Only the six body cells informed the initial skeleton. All eight views informed subsequent inspection and camera registration. The rear paintings are larger and disagree about wrist spacing, foot spacing and posture. Keep one consistent figure. The rear left ankle remains a conspicuous mismatch.
+- Correct the arm span below 1415 on every affected surface including the fitted joints, shirt and details. In the first shirt trial the front and back outline errors were 5.10 and 5.38 px. The final measured values are 1.23 and 1.34 px. Only compare like crops, resolutions and sampling rates.
+
+Mean reprojection error in native pixels follows. The three columns distinguish the initial measurements, the changed anatomy alone, and the final cameras. Detection under fabric is an estimate. Overall joint error grew slightly, while fingertip alignment improved after registration.
+
+| Sheet and marks | Measured | Fitted | Registered |
+| --- | ---: | ---: | ---: |
+| Body joints | 5.815 | 6.758 | 6.621 |
+| Body finger chains | 7.759 | 7.128 | 4.759 |
+| Body fingertips | 6.977 | 6.210 | 3.935 |
+| Rear joints | 20.420 | 22.619 | 20.548 |
+| Rear finger chains | 25.217 | 28.011 | 20.133 |
+| Rear fingertips | 24.716 | 27.105 | 19.377 |
+
+### Constructing and checking the shirt
+
+1. The neutral paintings show full-length buttoned cuffs. Use them here. The service-door performance has its own sleeve treatment. Work from the 1743-unit measured frame. Senet's export height is 1637 mm.
+2. [Build continuous sections](../scripts/play/senet-shirt.mjs) through the shoulders and both sleeves. Vary fold depth toward the elbows and side vents. Clip the neckline, wrists and curved shirttail with shared edge vertices. Three unexpected edge loops on an early trial were holes cut through the forearms by the hem rule. Check one connected shell, exactly four boundaries and no extra handles.
+3. [Attach the details](../scripts/play/senet-tailoring.mjs) to the settled shell. Trace the turned collar around the neck. Fit the hem return, placket, left chest pocket, flap and dished snaps, cuff bands and gauntlet strips, back yoke and stitching. Twelve snaps include seven front, one pocket and two per sleeve. Weld closed loops. The 99 pieces contain 285,580 triangles, intended for neutral inspection. Each piece passes its own crossing check. Seams, bindings, snaps and the neckline deliberately enter the cloth at joins. Test the complete shirt against the body separately.
+4. [Sample the cloth](../scripts/play/senet-twill.mjs) from four measured interiors of Senet's rear sheet. Overlap the repeat boundaries and transition from front to side coordinates along the ribs and arms. A reflected sample repeated entire elbow folds. Use the untextured mesh and the marker-colour test alongside the finished material. Confirm the unadorned shell has no visible skin between heights 924 and 1355 over 24 turns.
+5. [Compare outside edges](../scripts/play/senet-shirt-audit.mjs) from 1350 to 911, using half coverage at four samples per native pixel. The body sheet errors in view order 1–6 are 1.23, 4.31, 3.50, 1.34, 2.89 and 2.03 px. The rear pair is at 12.47 and 9.15 px. Equipment in the artwork affects this measure, particularly the pouch in profile. It does not measure internal features, texture or approval.
+
+### Reproduce 04
+
+Use the same verified donor, Python environment, Node and FFmpeg as the portrait. Reuse the preserved `Reviews/senet-shirt-04` folder to restart its server. For a rebuild, serve only the new folder after comparing both reports.
+
+~~~sh
+work=$(mktemp -d)
+mkdir "$work/sheet"
+node scripts/play/senet-stance-audit.mjs "$ROOK_DONOR" "$work/stance.json"
+node scripts/play/senet-shirt-audit.mjs "$ROOK_DONOR" "$work/shirt.json" "$work/sheet/index.html"
+cmp "$work/stance.json" docs/art-reference/hearth/senet-stance-04.json
+cmp "$work/shirt.json" docs/art-reference/hearth/senet-shirt-04.json
+node --test tests/senet-stance.test.mjs
+python3 -m http.server 9109 --bind 127.0.0.1 --directory "$work/sheet"
+~~~
+
 ## Portrait 03
 
 [Compare the six angles](http://127.0.0.1:9108/check.html#portrait) · [Eye and ear details](http://127.0.0.1:9108/check.html#detail) · [Rotate and pin](http://127.0.0.1:9108/?view=face-1&focus=gaze) · [Notes](http://127.0.0.1:9108/notes)
@@ -92,4 +139,5 @@ node --test tests/senet-measure.test.mjs
 
 ### Next construction steps
 
-- Measure her shirt and collar separately from the torso. Trace the open placket, pocket flap, shoulder straps, rectangular buckles, crossed webbing and belt back to front. Resolve the left notebook pouch against the rear turns. Continue through hands, cuff seams, trouser pockets, boot laces and soles. Hold posing and replacement until Jeremy has reviewed the neutral.
+- Fit the trousers over this figure. Use the waistband under the shirt, thigh pockets with flaps, knee seam panels, inseam and folds above the laced boots. Check the stance against the floor, heel and toe boxes. Preserve the shirt and ankle positions. Do the upper harness and belt over the shirt and route the crossed straps around the yoke. Use the front sheet for the notebook pouch on Senet's left, even where rear views hide it. Check both hands against the pouch and cargo pockets.
+- Fit the hand skin and nails from the standing and rear crops. Inspect all assembled layers in a fresh rotatable, pinnable study. Keep the 03 and 04 folders intact. Hold posing and game replacement for Jeremy's review.

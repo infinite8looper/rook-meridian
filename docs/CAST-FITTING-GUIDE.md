@@ -27,6 +27,12 @@ Use Node 22, ffmpeg, the local CC0 MPFB source and the Python environment descri
 
 For the pilot return the actor-specific source and tests, measured references and assumptions, a reproducible export and links, a per-view audit, a short list of remaining visual defects and proposed guide corrections. The initial gallery is a baseline only. Record a real comparison before advancing.
 
+## Lessons from Senet 04
+
+- Keep the raw observations, the fit under the original cameras and the fitted cameras as three separate measurements. In [Senet's standing study](SENET-FITTING.md#standing-fit-and-field-shirt-04), adjusting the cameras improved fingertip alignment, while some covered joints moved farther from their detections.
+- Check the body first. Group strict crossings by location. Inspect the thumb web from the palm side. Transfer each local change to the matching joint and garment attachment. Verify all previously frozen vertices above the cut.
+- Test each garment alone. A pixel sweep catches exposed skin, a boundary walk catches slits even over empty space, and a triangle check finds hidden intersections. Account for intentional sewn joins separately. Close loop seams with shared vertices. Check folds from the side for mirrored grain or streaking before adding equipment.
+
 ## Lessons from Senet 03
 
 - Check masks with a synthetic pigment accepted by both skin and hair classifiers. Reject any shared source pixel before padding. Check again with the real painting and layers hidden to catch untraced strands. See [Senet's tests](../tests/senet-portrait.test.mjs).

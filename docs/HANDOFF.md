@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Senet stance and field shirt
+
+**Local comparisons** · [Shirt 04](http://127.0.0.1:9109/) · [Senet 03 portraits](http://127.0.0.1:9108/check.html#portrait) · [Fitting methods, measurements and rebuild](SENET-FITTING.md) · [Cast guide](CAST-FITTING-GUIDE.md)
+
+Reviews/senet-shirt-04 is a read-only development sheet. Keep 9109 for that file. Its blue mannequin isolates the shirt. Check /notes on 9108, 9073, 9107 and 9095, and preserve the studies linked below. The neutral references show wrist-length buttoned cuffs, correcting the earlier rolled-cuff assumption. The body has no strict crossings after fitting, down from 422. The garment clears skin, has four openings and passed 24-angle coverage. Front and back outside-edge errors average 1.23 and 1.34 px. Rear obliques still differ by 12.47 and 9.15 px. Finger alignment improved after camera registration while some joint measurements worsened. Both reports and the HTML reproduced exactly. All 69 tests and build passed. HTTP page, dimensions, slider and enlarge controls checked.
+
+**Next** · Stay with Senet. Use prepareSenet(donor) and senetStance(data, weights) from senet-stance.mjs before constructing garments. Keep xyz as measured and rest as fitted. senetTailoring() returns 99 shirt parts in that fitted frame. Avoid applying senetSpan twice. Work through trousers, thigh pockets, seams, boot shafts, laces, tread and soles on the ground plane. Then attach the harness, webbing, buckles, belt and notebook pouch and finish the hands. Use a new folder and port for a fully dressed pinnable model. Hold posing and game changes for review. Sixteen more gallery members and additional animation roles still need individual work. See older entries below for Rook, Kade, Marr and open items.
+
 ## December 19 · Senet portrait and hair
 
 **Review** · [Senet 03 portraits](http://127.0.0.1:9108/check.html#portrait) · [Turn and pin](http://127.0.0.1:9108/?view=face-1&focus=gaze) · [Process and commands](SENET-FITTING.md) · [Inventory](NEUTRAL-CAST.md)
