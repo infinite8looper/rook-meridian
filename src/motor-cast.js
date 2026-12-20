@@ -94,6 +94,8 @@ const motorCast=(()=>{
   const mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:col,e:new Float32Array(size),
    castIndex:index,castRevision:0,study:meta.study,openCloth:true};
   const data={role,meta,mesh,xyz,bones,first,second,weight,mouth,blink,palm,eyes};
+  data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
+  if(role==='rook'||role==='kade')data.press=fitPress(data);
   models.set(role,data);return data;
  }
  function preload(){
@@ -126,14 +128,51 @@ const motorCast=(()=>{
   const t=(span*span+l1*l1-l2*l2)/(2*span);
   return [V.add(a,V.add(V.mul(u,t),V.mul(v,Math.sqrt(Math.max(0,l1*l1-t*t))))),V.add(a,V.mul(u,span))];
  }
+ // Fit the pads in the neutral model's own coordinates. Blend adjacent
+ // chains through the webbing, then unbend each phalanx around its joint.
+ // The pose stays separate from the rest mesh and its measured landmarks.
+ function fitPress(data){
+  const rook=data.role==='rook',side=rook?-1:1;
+  const digits=['thumb','index','middle','ring','pinky'].map(name=>
+   data.meta.digits[(rook?'left-':'right-')+name].map(p=>p.map(v=>v*.001)));
+  const angles=rook?[[.16,.07,0],[-.24,.34,.24],[-.01,-.62,-.43],[-.01,-.66,-.39],[-.03,-.53,-.39]]
+                   :[[.07,.06,0],[.04,.31,.18],[.05,.22,.10],[0,.15,.08],[0,.11,0]];
+  const {xyz}=data,end=xyz.slice(),pads=[];
+  for(const j of data.handPoints){
+   const x=xyz[j],y=xyz[j+1],z=xyz[j+2];
+   if(x*side<0)continue;
+   let total=0,X=0,Y=0;
+   for(let d=0;d<digits.length;d++){
+    const chain=digits[d];
+    let near=Infinity;
+    for(let i=0;i<3;i++){
+     const [u,v,w]=chain[i],a=chain[i+1][0]-u,b=chain[i+1][1]-v,c=chain[i+1][2]-w;
+     const t=clamp(((x-u)*a+(y-v)*b+(z-w)*c)/(a*a+b*b+c*c),0,1);
+     near=Math.min(near,(x-u-a*t)**2+(y-v-b*t)**2+(z-w-c*t)**2);
+    }
+    if(near>.0016)continue;
+    const weight=1/(near+.000035)**3;
+    let px=x,py=y;
+    for(let i=2;i>=0;i--){
+     const [u,v]=chain[i],angle=side*angles[d][i]*(1-ease(y,v-.007,v+.009));
+     const a=px-u,b=py-v,c=Math.cos(angle),s=Math.sin(angle);
+     px=u+c*a-s*b;py=v+s*a+c*b;
+    }
+    X+=px*weight;Y+=py*weight;total+=weight;
+   }
+   if(total){end[j]=X/total;end[j+1]=Y/total}
+   if(y<digits[1][0][1]+.03)pads.push(j);
+  }
+  return {side,end,pads};
+ }
  function pose(data,actor,time){
   const {mesh,xyz,first,second,weight,bones,mouth,palm,blink,meta}=data;
   const {role,phase=0,along=0,distance=1,yaw,pos,grips,restHands}=actor;
   const root=V.basis(yaw),local=q=>root.map(axis=>V.dot(axis,V.sub(q,pos)));
   const gait=clamp(Math.min(along,distance-along)/.4,0,1),swing=gait*Math.sin((along+phase)*Math.PI*2/1.3);
   const breath=.0024*Math.sin(time*1.56+phase*4);
-  const tilt=restHands?(role==='rook'?-.42:-.33):actor.seatLean||-.02;
-  const torso=V.basis(.03*swing,tilt,.015*swing);
+  const tilt=restHands?(role==='rook'?-.45:-.36-.18*(actor.reachAcross||0)):actor.seatLean||-.02;
+  const torso=V.basis(.03*swing-.18*(actor.reachAcross||0),tilt,.015*swing);
   const pivot=[0,.93,0],belt=[.024*swing,.93+breath-.052*gait,restHands?-.043:0];
   const chest=p=>mountToWorld(V.sub(p,pivot),belt,torso,1);
   const lip=meta.joints['face-13'],neck=[lip[0],lip[1]-.052,.01],head=chest(neck);
@@ -142,18 +181,39 @@ const motorCast=(()=>{
   const pitch=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))*.68,tilt-.42,.24);
   const gaze=V.basis(glance*.85,pitch,.016*Math.sin(1.3*time+phase));
   const matrices=[transform(pivot,belt,torso),transform(neck,head,gaze)];
+  const press=restHands&&data.press,amount=actor.press||0;
+  const points=press?press.end:xyz;
   for(const {side,s,e,w,h,k,a} of bones){
    const shoulder=chest(s);
    let wrist=chest(w),hand=torso;
    if(grips){
-    const contact=local(grips(side));
+    const active=press&&side===press.side;
+    const contact=local(active?actor.pad:grips(side));
     const toward=V.unit([contact[0]-shoulder[0],0,Math.max(.21,contact[2]-shoulder[2])]);
-    const finger=V.basis(Math.atan2(toward[0],toward[2]),actor.palmPitch?.(side)||0);
+    const direction=Math.atan2(toward[0],toward[2]);
+    // Keep the working fingers oriented to the plate as the shoulders
+    // follow the slide. A rotating grip would drag across the clasp.
+    const aim=active?direction+amount*((role==='rook'?1.34:2.57)-yaw-direction):direction;
+    // These are wrist angles. The fallback actor has a rigid hand with
+    // a different rest axis and keeps its own palmPitch in the room.
+    const pitch=active?(role==='rook'?-.55:-.33)*amount:0;
+    const roll=active?(role==='rook'?.32+.16*amount:-.13):0;
+    const finger=V.basis(aim,pitch,roll);
     const along=finger[2],across=finger[0];
     wrist=V.add(V.sub(contact,V.mul(along,restHands?.080:.066)),[0,restHands?-.002:.016,0]);
     // The neutral thumb points forward and the fingers hang down.
     // Lay the fitted palm on the bench while keeping the thumb medial.
     hand=[V.mul(finger[1],side),V.mul(along,-1),V.mul(across,-side)];
+    if(active){
+     let low=Infinity;
+     for(const j of press.pads){
+      const x=xyz[j]+amount*(points[j]-xyz[j])-w[0],y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-w[1];
+      low=Math.min(low,x*hand[0][1]+y*hand[1][1]+(xyz[j+2]-w[2])*hand[2][1]);
+     }
+     const pad=meta.digits[(side<0?'left':'right')+'-index'][3];
+     wrist=V.sub(contact,mountToWorld([pad[0]*.001-w[0]+side*.018*amount,pad[1]*.001-w[1]-.013*amount,pad[2]*.001-w[2]],[0,0,0],hand,1));
+     wrist[1]=contact[1]-low;
+    }
    }
    const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),[side*.42,-.65,-.77]);
    const hip=chest(h),foot=custodyFoot(along,phase+(side<0?.65:0),distance);
@@ -165,16 +225,16 @@ const motorCast=(()=>{
   const blinkPhase=(time+phase*7)%4.8;
   const close=.011*Math.max(0,1-Math.abs(blinkPhase-.62)/.105);
   const {p,n,castIndex:idx}=mesh,{sqrt,exp}=Math;
-  const held=restHands?[local(grips(-1)),local(grips(1))]:null;
+
   for(let i=0,j=0;i<first.length;i++,j+=3){
    const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
-   const x=xyz[j],y=xyz[j+1]-(actor.jaw||0)*.013*mouth[i]-close*blink[i],z=xyz[j+2];
+   const x=xyz[j]+amount*(points[j]-xyz[j]),z=xyz[j+2];
+   const y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-(actor.jaw||0)*.013*mouth[i]-close*blink[i];
    p[j]=u*(a[0]*x+a[1]*y+a[2]*z+a[3])+v*(b[0]*x+b[1]*y+b[2]*z+b[3]);
    p[j+1]=u*(a[4]*x+a[5]*y+a[6]*z+a[7])+v*(b[4]*x+b[5]*y+b[6]*z+b[7]);
    p[j+2]=u*(a[8]*x+a[9]*y+a[10]*z+a[11])+v*(b[8]*x+b[9]*y+b[10]*z+b[11]);
-   if(restHands&&palm[i]&&p[j+1]<1.001){
-    const active=role==='rook'?x<0:x>0;
-    const floor=active?(.979+.014*ease(held[+(x>0)][1],1.004,1.018)):.979;
+   if(restHands&&palm[i]&&p[j+1]<1.001&&press.side*x<0){
+    const floor=.979;
     p[j+1]=floor+(1.001-floor)*exp((p[j+1]-1.001)/.021);
    }
   }
@@ -197,12 +257,76 @@ const motorCast=(()=>{
   mesh.castRevision++;
   return mesh;
  }
+ // A single world-space light field spans the moving plate and the bench.
+ // Splat the lowest point in each palm cell. Near the surface the occlusion
+ // is sharp. Higher knuckles also interrupt each of the two caged lights.
+ const {floor,ceil,min,max}=Math;
+ const w=176,h=472,density=200,benchY=.9785;
+ const contact={w,h,x0:93.68,z0:1.98,density,pixels:new Uint8Array(w*h),
+  layer:'motor-hands',world:true,revision:0};
+ const low=new Float32Array(w*h),cells=new Uint32Array(w*h);
+ low.fill(Infinity);
+ function penumbra(cx,cz,r,depth){
+  const x0=max(0,ceil(cx-r)),x1=min(w-1,floor(cx+r));
+  const z0=max(0,ceil(cz-r)),z1=min(h-1,floor(cz+r));
+  const d=1/(r*r),pixels=contact.pixels;
+  for(let z=z0;z<=z1;z++){
+   const edge=1-(z-cz)*(z-cz)*d;
+   for(let x=x0;x<=x1;x++){
+    const t=edge-(x-cx)*(x-cx)*d;
+    if(t>0){
+     const i=z*w+x,value=255-depth*t*t;
+     if(value<pixels[i])pixels[i]=value;
+    }
+   }
+  }
+ }
+ function prepared(data,actor,time){
+  if(data.actor!==actor||data.time!==time){
+   pose(data,actor,time);data.actor=actor;data.time=time;
+  }
+  return data.mesh;
+ }
+ function handLight(room){
+  let count=0;
+  for(const actor of room.cast){
+   const data=models.get(actor.role);
+   if(!data||!actor.restHands)continue;
+   const {p}=prepared(data,actor,room.age);
+   const c=Math.cos(actor.yaw),s=Math.sin(actor.yaw);
+   const samples=data.handPoints;
+   for(let i=0;i<samples.length;i++){
+    const j=samples[i],y=p[j+1]-benchY;
+    if(y>.17)continue;
+    const x=floor((actor.pos[0]-contact.x0+c*p[j]+s*p[j+2])*density);
+    const z=floor((actor.pos[2]-contact.z0+c*p[j+2]-s*p[j])*density);
+    if(x<0||z<0||x>=w||z>=h)continue;
+    const k=z*w+x;
+    if(low[k]===Infinity)cells[count++]=k;
+    if(y<low[k])low[k]=y;
+   }
+  }
+  if(!count)return null;
+  contact.pixels.fill(255);
+  for(let i=0;i<count;i++){
+   const k=cells[i],x=k%w,z=(k/w)|0,y=max(0,low[k]);
+   low[k]=Infinity;
+   penumbra(x,z,2.5+100*y,184/(1+24*y));
+   for(const [lx,ly,lz,power] of hearthBenchLamps){
+    const f=y/(ly-benchY-y);
+    penumbra(x+f*(x-(lx-contact.x0)*density),z+f*(z-(lz-contact.z0)*density),
+     2.1+62*y,143*power/(1+11*y));
+   }
+  }
+  contact.revision++;
+  return contact;
+ }
  function draw(actor,time,r){
   const data=models.get(actor.role);
   if(!data)return false;
-  const mesh=pose(data,actor,time);
+  const mesh=prepared(data,actor,time);
   r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,V.basis(actor.yaw),24);
   return true;
  }
- return {draw,preload,install,path,revisions,loading:()=>pending.size>0};
+ return {draw,handLight,preload,install,path,revisions,loading:()=>pending.size>0};
 })();

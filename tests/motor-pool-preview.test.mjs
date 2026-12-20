@@ -40,6 +40,7 @@ test('the local motion desk plays all seven angles from a disposable pilot',asyn
  assert.match(get('state').textContent,/Rook 17/);
  for(const [i,b] of buttons.entries()){
   b.onclick();actors.length=0;frames.shift()(100+i*32);
+  assert.ok(get('state').textContent.endsWith(b.value==='clerk'?'Rook 17 · Clerk 08 · Fitter 08':'Rook 17 · Kade 19 · Fitter 08'));
   assert.equal(actors.join(','),'rook,fitter,'+(b.value==='clerk'?'clerk':'kade'));
  }
  get('time').value='2.35';get('time').oninput();frames.shift()(450);

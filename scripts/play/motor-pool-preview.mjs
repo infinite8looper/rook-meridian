@@ -14,11 +14,18 @@ function viewer(){
   if(age>=duration())age=0;
   dirty=true;playing=!playing;play.textContent=playing?'Pause':'Play';
  }
+ const fitted=new Map();
+ function showCast(){
+  const visible=['rook',view==='clerk'?'clerk':'kade','fitter'];
+  const names=visible.map(role=>role[0].toUpperCase()+role.slice(1)+' '+String(fitted.get(role)).padStart(2,'0'));
+  state.textContent=[renderer.gl?'WebGL':'Software',...names].join(' · ');
+ }
  function choose(value){
   dirty=true;view=value;
   p.hearthConcern=view==='clerk'?null:'lonner';
   p.recruitment.bayView=view==='clerk'||view==='fitter'?'bench':view;
   for(const b of get('buttons').querySelectorAll('button'))b.setAttribute('aria-pressed',b.value===view);
+  if(fitted.size)showCast();
   slider.max=duration();age=Math.min(age,duration());
  }
  function frame(now){
@@ -58,7 +65,8 @@ function viewer(){
   const actors=await motorCast.preload();
   if(actors?.length!==4||actors.some(a=>!a?.mesh?.study))throw Error('Cast download incomplete. Reload this review.');
   showMotorPool('Kade',hearthConcerns.lonner.returnLine);
-  state.textContent=(renderer.gl?'WebGL':'Software')+' · Rook 17 · Kade 19 · crew 08';
+  for(const actor of actors)fitted.set(actor.meta.role,actor.meta.revision);
+  showCast();
   for(const b of get('buttons').querySelectorAll('button'))b.onclick=()=>choose(b.value);
   window.addEventListener('resize',()=>{dirty=true});
   slider.oninput=()=>{dirty=true;age=Number(slider.value);if(playing)toggle()};

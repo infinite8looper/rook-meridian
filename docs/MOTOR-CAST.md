@@ -33,7 +33,14 @@ npm run build:verify
 node scripts/play/airframe-review.mjs "$reviews"
 ~~~
 
-The game requests the four files on entering Hearth recruitment. A restored motor pool also requests them. A failed request falls back to the previous actor for that role. Browser and software renderers share a posed surface. The GPU path uses a fixed index buffer and updates the vertex buffer each frame. Software expands the corners and averages colours per face. Directional lighting, small curls and cloth grain can differ from the neutral study. Other game rooms retain their existing actors.
+The game requests the four files on entering Hearth recruitment. A restored motor pool also requests them. A failed request falls back to the previous actor for that role. Browser and software renderers share a posed surface. The GPU path uses a fixed index buffer and updates the vertex buffer each frame. Software expands the corners and interpolates each vertex colour with perspective correction, including at the near clipping plane. Directional lighting, small curls and cloth grain can differ from the neutral study. Other game rooms retain their existing actors.
+
+## Fitting a hand to a prop
+
+1. Keep the approved neutral mesh fixed. Read the four measured positions per digit in millimetres, convert to metres, and fit each vertex to the nearby phalanges. Blend at the webbing. The two people need different rotations and different palm axes. Leave the rigid fallback rig on its own wrist angles.
+2. Animate the shoulder toward the far end of the slide. During contact, lock the palm direction to the plate so the shoulder motion cannot drag fingers through the clasp. Find the lowest point on the curved pads after rotating the hand, then solve the wrist and elbow. Check the solved pose in world space because an arm at maximum reach can stop short. The enamel is 8.8 mm above the tag origin. The nominal pad clearance is 0.8 mm.
+3. Check the printed face, hole, ring and strap separately. At 1.58 s and 2.55 s check Kade’s middle finger. At 3.55 s check Rook’s index finger. Scrub through the intervening lift and turn in **Hands**. Check with Kade absent and with the old fallback hands too.
+4. Project the posed hands onto the common work surface at 5 mm spacing. Give contact a narrow dark edge and project two broader shadows away from the actual bench lamps. Use that same map on the rotated tag. Check that the shadow leaves the starting position and that an unrelated object drawn next stays unshaded.
 
 ## Review limits
 
