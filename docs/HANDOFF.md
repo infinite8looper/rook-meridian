@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 20 · Fitted handover and moving light
+
+**[Play the silent handover](http://127.0.0.1:9221/motor-pool.html)** · [Compare and pin](http://127.0.0.1:9220/#bench) · [Neutral actors](http://127.0.0.1:9219/) · [Rebuild instructions](MOTOR-CAST.md). Reload open tabs. The local player reports each visible actor's revision from the loaded files. The comparison is the 22-view archive `hearth-objects-3ffb5bcb16d1bf66` captured on the clean main worktree. No notes at last check. Preserve archives, apply each pin only to the exact version reviewed, and check for new feedback first.
+
+Playable main `0ff6576a` pushed and verified. [Pages recording and publish](https://github.com/infinite8looper/rook-meridian/actions/runs/50654498932) superseded the prior queued run and is waiting for the older recordings as of this check. Do not assume the public site has updated. Expansion `feac5321` also includes the local playback controls. Keep the unrelated edits in the shared checkout separate. Use a clean main worktree for future playable subsets.
+
+Kade's fingers were about 35 mm off the plate near 2.57 s. Use **Hands** to inspect the approach at 1.58 s, the slide around 2.55 s, and Rook’s receipt at 3.55 s. Each fitted palm now uses its own digit measurements, shoulder motion and wrist angles. Both renderers project moving hand shadows onto the bench and tag. Software interpolates the sampled colours across the mesh. Keep the fallback palm angles separate. First pass broke rigid hand clearance. Fixed and reran the affected tests on both branches. Build verification, inventory, 271 focused tests on main and 282 on expansion passed, plus an independent clipped-colour test on each and the updated preview label test. The 146-frame local sweep found no strict actor/actor or actor/tag crossings in the sampled region near the plate. Confirmed the 23 comparison files over HTTP and exercised all seven playback angles using the game VM. WebGL uploads checked by simulation. Headless Chrome and Firefox failed to start here, so actual hardware lighting, motion and phone performance remain unverified.
+
+**Next** Compare against the painting again. Faces, hair, skin tone, knuckles, the dark space in Rook’s cuff, the body lean, shoulder plates and garment detail remain visibly weaker in play than the neutral models. Check whether to preserve more of each actor's original pigment sheets on the animated mesh. Reframe the room and improve the apron, tool density and distant light. Keep the populated scene review gate before rolling changes through the remaining locations. Continue the [object inventory](VISUAL-INVENTORY.md) and preserve the rest of the requests below.
+
 ## December 20 · Motor pool dressed cast in play
 
 Jeremy caught the old player models in the motor pool. This supersedes the pilot note below. The live room, both story branches and the review capture now use lighter versions of **Rook 17, Kade 19, fitter 08 and clerk 08**. Other rooms still need conversion. Keep this one under review before broad rollout. No motion approval yet.
