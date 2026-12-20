@@ -218,6 +218,10 @@ globalThis.Registry = (() => {
     "Neutralizer": "Blackout"
   };
   const people = {
+    // Match current speakers before the older one-word Bell, Venn and Rika aliases.
+    "Mair Bell": "Mair Bell",
+    "Els Venn": "Els Venn",
+    "Rika Mohn": "Rika Mohn",
     "Edison Trent": "Elias Rook",
     "Trent": "Rook",
     "Edison": "Elias",
