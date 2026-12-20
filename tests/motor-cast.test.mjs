@@ -14,7 +14,17 @@ function bench(){
   const bytes=readFileSync(cast.path(role));
   const m=models[role]=cast.install(role,bytes);
   assert.equal(m.mesh.study,files[role]);
-  assert.ok(m.meta.triangles>30000&&m.meta.vertices<65536);
+  assert.ok(m.meta.triangles>30000);
+  if(role==='rook'||role==='kade'){
+   assert.ok(m.meta.batches.length>=2);
+   assert.ok(m.mesh.castShorts instanceof run('Uint16Array'));
+   let i=0;
+   for(const [base,count] of m.meta.batches){
+    const stop=i+count;
+    for(;i<stop;i++)if(base+m.mesh.castShorts[i]!==m.mesh.castIndex[i])assert.fail('incorrect cast batch '+i);
+   }
+   assert.equal(i,m.mesh.castIndex.length);
+  }
   assert.ok(m.mesh.castIndex.every(i=>i<m.meta.vertices));
  }
  const stage=run(`(()=>{
@@ -60,12 +70,12 @@ test('the handover submits the reviewed people in both story branches',()=>{
 test('indexed poses update on both rendering paths and the same buffers survive the next frame',()=>{
  const {run,stage,models}=bench(),mesh=models.rook.mesh;
  const check=run(`(()=>{
-  const calls=[];
-  const gl=new Proxy({createBuffer:()=>({}),drawElements:(mode,n)=>calls.push(['draw',n]),
+  const calls=[],pointers={};
+  const gl=new Proxy({createBuffer:()=>({}),drawElements:(mode,n,type,offset)=>calls.push(['draw',n,offset,{...pointers}]),
    bufferSubData:(target,offset,data)=>calls.push(['move',data.length,data])},{get:(o,k)=>o[k]??(()=>{})});
   const r=Object.assign(Object.create(SpaceRenderer.prototype),{
    gl,cache:new Map(),lens:[1,1],cam:lookAt([0,1,5],[0,1,0]),geo:{},
-   loc(){return 0},tex(){return null},attr(){},use(){},project(){return {x:.5,y:.5,z:5}}
+   loc(){return 0},tex(){return null},attr(p,name,n,stride,offset){pointers[name]=offset},use(){},project(){return {x:.5,y:.5,z:5}}
   });
   const d=Object.assign(Object.create(DeckRaster.prototype),{blocks:new WeakMap()});
   return m=>{
@@ -81,10 +91,20 @@ test('indexed poses update on both rendering paths and the same buffers survive 
  assert.equal(b.items,1);
  assert.equal(a.flat,b.flat);
  assert.ok(previous.some((v,i)=>Math.abs(v-b.flat.p[i])>.05));
- assert.equal(b.calls.map(c=>c[0]).join(','),'draw,move,draw');
- assert.equal(b.calls[2][1],mesh.castIndex.length);
- assert.equal(b.calls[1][1],mesh.p.length/3*12);
- const packed=b.calls[1][2];
+ const expected=[];
+ let offset=0;
+ for(const [base,count] of mesh.castBatches){
+  const at=base*48;
+  expected.push(['draw',count,offset,{aP:at,aN:at+12,aC:at+24,aE:at+36,aUV:at+40}]);
+  offset+=2*count;
+ }
+ assert.equal(offset,mesh.castIndex.length*2);
+ assert.equal(b.calls.length,expected.length*2+1);
+ for(const start of [0,expected.length+1])
+  assert.deepEqual(JSON.parse(JSON.stringify(b.calls.slice(start,start+expected.length))),expected);
+ const [kind,length,packed]=b.calls[expected.length];
+ assert.equal(kind,'move');
+ assert.equal(length,mesh.p.length/3*12);
  for(let k=0;k<mesh.e.length;k+=173){
   const base=k*12;
   assert.equal(packed[base],mesh.p[k*3]);
@@ -371,5 +391,30 @@ test('both bracing hands open to the bench without crossing other fingers',async
    tri[j]=shared.get(key);
   }
   assert.deepEqual(crossings({vertices,triangles},()=>true).hits,[],role);
+ }
+});
+
+test('the pilots acquire the moving tag with each eye and return to their partner',()=>{
+ const {stage,models}=bench();
+ for(const age of [.1,.6,1.58,2.57,4.3]){
+  const {room,seen}=stage(age,6);
+  const pilots=room.cast.filter(a=>a.restHands);
+  if(age===.6){
+   const kade=pilots.find(a=>a.role==='kade'),rook=pilots.find(a=>a.role==='rook');
+   assert.ok(kade.attention>rook.attention&&kade.focus>rook.focus+.1);
+  }
+  for(const {role,attention,sight} of pilots){
+   const {orbits,frames}=models[role],{basis,pos}=seen.find(d=>d.key.endsWith(files[role]));
+   const world=v=>pos.map((_,j)=>basis.reduce((s,axis,k)=>s+v[k]*axis[j],0));
+   const goal=sight[0].map((v,k)=>v+(sight[1][k]-v)*attention);
+   for(const [i,{center:[x,y,z]}] of orbits.entries()){
+    const m=frames[66+i];
+    const eye=world([0,4,8].map(j=>m[j]*x+m[j+1]*y+m[j+2]*z+m[j+3]));
+    const ray=world([m[2],m[6],m[10]]);
+    const to=goal.map((v,j)=>v-pos[j]-eye[j]);
+    const cosine=to.reduce((s,v,j)=>s+v*ray[j],0)/(Math.hypot(...ray)*Math.hypot(...to));
+    if(age!==.6)assert.ok(cosine>Math.cos(.24),role+' gaze at '+age+' '+cosine);
+   }
+  }
  }
 });

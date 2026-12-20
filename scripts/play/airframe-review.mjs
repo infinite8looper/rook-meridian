@@ -54,21 +54,20 @@ export function pack(m){
 function png(pixels,w,h){
  return execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,'-i','pipe:0','-frames:v','1','-c:v','png','-f','image2pipe','pipe:1'],{input:pixels,maxBuffer:12e6});
 }
-function bench(run,decode){
+export function benchRenderer(run,decode,w,h){
  const cast=run('motorCast');
  for(const role of Object.keys(cast.revisions))cast.install(role,readFileSync(source('../../'+cast.path(role))));
- const w=1672,h=941;
- const get=run(`(texture,width,height)=>{
+ return run(`(texture,width,height)=>{
   p=newPilot('classic');spawnLocal();p.hearthConcern='yes';
   p.recruitment={room:'outfit',outfit:hearthMeetings.outfit.length,bayView:'bench'};
   Object.assign(renderer,{canvas:{width,height},mesh:SpaceRenderer.prototype.mesh,
    project:SpaceRenderer.prototype.project,prepareMesh:SpaceRenderer.prototype.prepareMesh,
    begin(cam,horizon){this.sky=horizon;this.cam=cam;const lens=Math.tan(cam.fov/2);this.lens=[lens*width/height,lens];this.faces=[]}});
   const joints=new WeakMap(),blocks=new WeakMap();
-  return (name,age)=>{
+  return (name,age,clock=6)=>{
    p.hearthConcern=name==='clerk'?null:'yes';
    p.recruitment.bayView=name==='clerk'?'bench':name;
-   const room=motorPoolParty(p.recruitment,{clock:6,age});
+   const room=motorPoolParty(p.recruitment,{clock,age});
    // The fitter has an extra inspection angle on the motion desk.
    if(name==='fitter')room.camera=lookAt(V.add(room.battery,[-1.04,1.71,1.73]),V.add(room.battery,[.96,1.08,0]),.767);
    room.camera.closeupDetail=true;
@@ -97,6 +96,9 @@ function bench(run,decode){
    return r.frame.data;
   }
  }`)(file=>file?.startsWith('art/')?decode(file):null,w,h);
+}
+function bench(run,decode){
+ const w=1672,h=941,get=benchRenderer(run,decode,w,h);
  const shots=[];
  for(const [name,mode,age] of [['Offer','bench',1.58],['Pass','bench',2.57],['Receipt','bench',3.55],['Grip','tag',1.58],['Release','tag',3.55],['Berth','airframe',1.97],['Gun','gun',1.97],['Portraits','pair',.32],['Clerk','clerk',1.58],['Fitter','fitter',1.58]]){
   shots.push({name,age,mode,image:png(get(mode,age),w,h)});

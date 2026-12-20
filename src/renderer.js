@@ -2880,7 +2880,7 @@ class SpaceRenderer{
     if(m.castIndex){
      obj.castBuffer=data;obj.castRevision=m.castRevision;
      obj.indices=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,obj.indices);
-     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.castIndex,gl.STATIC_DRAW);
+     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.castShorts||m.castIndex,gl.STATIC_DRAW);
     }
     obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,m.castIndex?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
    }meshes.set(key,obj)}
@@ -3108,7 +3108,19 @@ class SpaceRenderer{
   if(exteriorGlobe){gl.enable(gl.CULL_FACE);gl.frontFace(gl.CW)}
   if(obj.indices){
    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,obj.indices);
-   gl.drawElements(gl.TRIANGLES,obj.m.castIndex.length,gl.UNSIGNED_SHORT,0);
+   if(obj.m.castBatches){
+    // WebGL 1 has no base-vertex draw. Advance the attribute pointers
+    // together, leaving the posed buffer and the index buffer in place.
+    let offset=0;
+    for(const [base,count] of obj.m.castBatches){
+     const at=base*obj.stride;
+     this.attr(p,'aP',3,obj.stride,at);this.attr(p,'aN',3,obj.stride,at+12);
+     this.attr(p,'aC',3,obj.stride,at+24);this.attr(p,'aE',1,obj.stride,at+36);
+     if(obj.m.uv)this.attr(p,'aUV',2,obj.stride,at+40);
+     gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,offset);
+     offset+=count*2;
+    }
+   }else gl.drawElements(gl.TRIANGLES,obj.m.castIndex.length,gl.UNSIGNED_SHORT,0);
   }else gl.drawArrays(gl.TRIANGLES,0,obj.count);
   if(exteriorGlobe){gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE)}
  }

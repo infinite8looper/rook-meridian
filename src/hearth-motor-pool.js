@@ -401,17 +401,22 @@ function motorPoolParty(record,view){
  // Let the clasp pass under Kade’s fingertips before Rook closes his hand.
  const receive=stage>offer?1:stage===offer?arrivalEase(view.age,2.40,3.23):0;
  const tag=[93.91,.980,3.36-.39*slide],speaking=s=>view.speaker===s?recordedJaw(hearthSpeech[VoiceBank.key(view.line,s)],view.age):0;
- const glance=arrivalEase(view.age,.4,1.15)*(1-arrivalEase(view.age,3.15,4.05));
+ const glance=(start,settle,back,up)=>arrivalEase(view.age,start,settle)*(1-arrivalEase(view.age,back,up));
+ const offerFocus=glance(.34,1.06,2.96,3.83),receiveFocus=glance(.57,1.32,3.46,4.27);
  // A shift of weight leads the hand. Ease back after the other pilot
  // has control of the clasp. Carry the final stance across dialogue cuts.
  const transfer=stage===offer;
  const brace=stage>offer?1:transfer?arrivalEase(view.age,2.13,3.19):0;
  const lead=transfer?arrivalEase(view.age,.81,2.52)*(1-arrivalEase(view.age,2.72,3.65)):0;
- const rookFrom=V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
- const officerFrom=V.add(rook,[0,1.52,0]),officerTo=stage===2?pos:tag;
+ // The officer initiates the pass. Rook follows her gaze a beat
+ // later. The eyes acquire the object first, then track it as the
+ // head catches up. Aim for the partner's leaned eye line.
+ const offerEyes=glance(.27,.61,2.89,3.40),receiveEyes=glance(.48,.82,3.37,3.88);
+ const rookFrom=invited?V.add(officer,[.265,1.50,-.12]):V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
+ const officerFrom=V.add(rook,[.29-.11*brace,1.47,.17+.08*brace]),officerTo=stage===2?pos:tag;
  const cast=[
-   {role:'rook',pos:rook,yaw:1.04,phase:.11,load:brace,focus:glance,seatLean:-.24,restHands:true,
-    sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,glance),jaw:speaking('Elias Rook'),
+   {role:'rook',pos:rook,yaw:1.04,phase:.11,load:brace,attention:receiveEyes,focus:receiveFocus,seatLean:-.24,restHands:true,
+    sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,receiveFocus),jaw:speaking('Elias Rook'),
     pad:[93.894+.031*receive,.979+.0106*receive+.024*Math.sin(Math.PI*receive),2.78+.174*receive],press:receive,
     palmPitch:s=>s<0?-.21*receive:0,
     supportMark:[93.964,1.004,2.614],
@@ -419,8 +424,8 @@ function motorPoolParty(record,view){
    {role:'fitter',pos:fitter,yaw:-Math.PI/2,phase:.55,along:push,distance:5.85,seatLean:-.10,
     sight:[fitterFrom,pos],focus:checkShip,look:V.mix(fitterFrom,pos,checkShip),jaw:0,grips:rails}
  ];
- if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,load:lead,focus:glance,seatLean:-.22,restHands:true,
-   sight:[officerFrom,officerTo],look:V.mix(officerFrom,officerTo,glance),jaw:speaking('Kade'),
+ if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,load:lead,attention:offerEyes,focus:offerFocus,seatLean:-.22,restHands:true,
+   sight:[officerFrom,officerTo],look:V.mix(officerFrom,officerTo,offerFocus),jaw:speaking('Kade'),
    pad:[93.916,.9896+.055*Math.sin(Math.PI*release)-.0106*release,tag[2]-.013+.31*release],
    press:1-release,reachAcross:slide*(1-release),
    palmPitch:s=>s>0?-.24*(1-release):0,

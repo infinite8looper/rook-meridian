@@ -57,6 +57,43 @@ function fingerRegions(part,digits,side,cuts,step){
  return {digits:out,vertex:ids.map((v,i)=>v<0?-1:root(i))};
 }
 
+// Keep selected locks from root to tip. Simplify the rest separately
+// as an undercoat so finer strands have continuous coverage below.
+function strandMask(part,stride){
+ const parent=Int32Array.from(part.vertices.keys());
+ function root(i){while(i!==parent[i]){parent[i]=parent[parent[i]];i=parent[i]}return i}
+ for(const [a,b,c] of part.triangles){
+  parent[root(b)]=root(a);parent[root(c)]=root(a);
+ }
+ const roots=new Map();
+ return parent.map((_,i)=>{
+  const k=root(i);
+  if(!roots.has(k))roots.set(k,roots.size);
+  return (roots.get(k)+stride.offset)%stride.step===0?1:0;
+ });
+}
+
+// Keep linked vertices and normals in one mesh. A WebGL 1 draw only
+// sees a window of up to 65536 vertices. Store indices relative to its
+// start so the game can use short indices without an extension.
+function drawWindows(indices){
+ const batches=[],idx=Buffer.alloc(2*indices.length);
+ let first=0,lo=Infinity,hi=-1;
+ function flush(end){
+  for(let j=first;j<end;j++)idx.writeUInt16LE(indices[j]-lo,2*j);
+  batches.push([lo,end-first]);
+  first=end;lo=Infinity;hi=-1;
+ }
+ for(let i=0;i<indices.length;i+=3){
+  const a=indices[i],b=indices[i+1],c=indices[i+2];
+  if(Math.max(hi,a,b,c)-Math.min(lo,a,b,c)>65535)flush(i);
+  lo=Math.min(lo,a,b,c);hi=Math.max(hi,a,b,c);
+  if(hi-lo>65535)throw Error('Triangle exceeds an index window at '+i);
+ }
+ flush(indices.length);
+ return {idx,batches:batches.length>1?batches:undefined};
+}
+
 const [root,output,...roles]=process.argv.slice(2);
 if(!root||!output)throw Error('Pass the Reviews root and destination directory');
 mkdirSync(output,{recursive:true});
@@ -70,7 +107,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  let source=0;
  // Keep the lining, turned rim, markings and fasteners separate even
  // when several layers occupy the same simplification cell.
- const parts=new Map();
+ const parts=new Map(),strands=new WeakMap(),sequence={locks:0,wisps:0};
  let regions;
  function emit(label,p,rgb,part,face){
   if(label==='hand'&&!far&&!regions)
@@ -79,19 +116,23 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   if(plate&&part.finish!=='ceramic')label='pauldron-'+part.finish;
   let k=labels.indexOf(label);
   if(k===-1){k=labels.push(label)-1;maps.push(new Map())}
-  const harness=role==='kade'&&label==='equipment'&&/chest |saddle |over shoulder/.test(part.name);
-  const collar=role==='rook'&&(label==='jacket'||label==='shirt')&&
-   /collar| turn$| underside$|rolled edge|fold seam|topstitch|[Zz]ip|[Bb]utton|placket/.test(part.name);
-  const trim=plate||harness||collar;
-  if(trim&&!parts.has(part))parts.set(part,new Map());
-  const map=trim?parts.get(part):maps[k],ids=[];
+  const hair=!far&&(label==='locks'||label==='wisps');
+  if(hair){
+   if(!strands.has(part)){
+    const stride={offset:sequence[label]++,step:role==='rook'?4:7};
+    strands.set(part,strandMask(part,stride));
+   }
+   if(label==='wisps'&&!strands.get(part)[face[0]]){source++;return}
+  }
+  const exact=!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
+  if(exact&&!parts.has(part))parts.set(part,new Map());
+  const map=exact?parts.get(part):maps[k],ids=[];
   source++;
   for(let i=0;i<9;i+=3){
    const x=p[i],y=p[i+1],z=p[i+2];
    // Paired wrist edges share the same neutral coordinates on both
    // sides of the material seam. Never average that ring into a cuff.
-   const step=collar?8.3 : harness?7.8 :
-    plate?(part.finish==='ceramic'?1.5:part.finish==='lining'?10:2.65):
+   const step=
     role==='rook'&&(label==='arm'||label==='hand')&&y>825&&y<910?.1:(far?2.1:role==='kade'?1.22:1.14)*(/eye|mouth|stud|brow/.test(label)?1.2:
     /hand|nail/.test(label)?2.8:/ear/.test(label)?2.4:
     /head|neck|skin/.test(label)&&y>1410?2:
@@ -100,7 +141,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    const key=Math.round(x/step)+2048*(Math.round(y/step)+4096*Math.round(z/step));
    const id=label==='hand'&&regions?face[i/3]:-1;
    const digit=id>=0?regions.digits[id]:0;
-   const cell=id>=0&&regions.vertex[id]>=0?'hand'+regions.vertex[id]:key;
+   const cell=exact?face[i/3]+':'+rgb.slice(i,i+3).join(','):id>=0&&regions.vertex[id]>=0?'hand'+regions.vertex[id]:key;
    let ix=map.get(cell);
    if(ix===undefined){ix=points.length;map.set(cell,ix);points.push([0,0,0,0,0,0,0,k,digit])}
    const v=points[ix];
@@ -114,6 +155,14 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  }
  const {joints,digits,eyes}=await sample(join(root,directory(row)),emit,role==='rook'?{detail:true}:role);
  const compact=new Map(),counts={};
+ // Order by material to keep pieces that share vertices close in the
+ // buffer. Support vertices must remain addressable by the wrist patch.
+ if(!far){
+  const groups=labels.map(()=>[]);
+  for(let i=0;i<faces.length;i+=3)groups[points[faces[i]][7]].push(faces[i],faces[i+1],faces[i+2]);
+  faces.length=0;
+  for(const group of groups)for(const i of group)faces.push(i);
+ }
  const indices=faces.map(i=>{
   if(!compact.has(i))compact.set(i,compact.size);
   return compact.get(i);
@@ -129,12 +178,10 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   }
   verts[offset+9]=p[7];fingers[i]=p[8];
  }
- if(compact.size>65535)throw Error('Cast exceeds the WebGL 1 index limit for '+role);
- const size=2,idx=Buffer.alloc(size*indices.length);
- indices.forEach((v,i)=>idx.writeUIntLE(v,i*size,size));
+ const {idx,batches}=drawWindows(indices);
  function encode(support,patch=Buffer.alloc(0)){
   const header=Buffer.from(JSON.stringify({role,study:row.study,revision:row.revision,source,labels,joints,digits,eyes,
-   vertices:compact.size,triangles:indices.length/3,support},(_,v)=>typeof v==='number'?Math.round(v*1000)/1000:v),'ascii');
+   vertices:compact.size,triangles:indices.length/3,batches,support},(_,v)=>typeof v==='number'?Math.round(v*1000)/1000:v),'ascii');
   const prefix=Buffer.alloc(8+header.length);prefix.write('RMC1');prefix.writeUInt32LE(header.length,4);header.copy(prefix,8);
   return Buffer.concat([prefix,verts,idx,patch]);
  }
