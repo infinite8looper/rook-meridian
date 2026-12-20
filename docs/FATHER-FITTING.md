@@ -1,0 +1,58 @@
+# Arrivals father · Portrait 03
+
+[Compare the six paintings and details](http://127.0.0.1:9134/check.html) · [Turn and pin](http://127.0.0.1:9134/) · [Source](art-reference/hearth/father-01/reference.json) · [Form](art-reference/hearth/father-form-03.json) · [Portrait](art-reference/hearth/father-portrait-03.json)
+
+Start at [the eyes](http://127.0.0.1:9134/?view=face-1&focus=gaze), then check [the right ear](http://127.0.0.1:9134/?view=face-3&focus=ear) and [the left jaw](http://127.0.0.1:9134/?view=face-5&focus=jaw). Inspect the forelock and whorl with **Fine hair** on. Switch off the curls, loose locks and volume to check the underlying temples. The portrait stops at a level cut under the neck. Clothing, the full standing fit, hands and a possible pose are still open. Keep all notes on the export where they were made.
+
+## Reading the father’s own reference
+
+The [front and side portraits](art-reference/hearth/father-01/face.png) show a middle-aged man with a broad lower cheek, dark brown eyes, a short shadow of stubble, a thin upper lip, dark brows and a raised asymmetric wave with some grey at the temples. Use cell-local pixels.
+
+| Cell | Visible evidence and limits |
+| --- | --- |
+| Front | Pupils near (210,194) and (307,193). Lip line near y291. Follow the outer ear rims from y201 through y280. The detector's forehead point at y120 lies on skin, below the hairline. |
+| Right oblique | Pupils near (293,192) and (373,194). Check the near temple and lobe. Register the camera before changing the side of the skull. |
+| Right profile | Use the visible pupil at (371,184), nose at (434,230), mouth break near (415,280), chin underside near (386,350). Ignore the far eye. |
+| Back | Check both ear rims, the small opening at the whorl and the dark nape. The skull under the hair is inferred. |
+| Left profile | Pupil near (141,185), tip of nose (76,231), lip seam near (95,281). The detected chin at y336 stops above the visible edge near y352. |
+| Left oblique | The far eye and hairline check the projection. Both obliques informed camera registration and visual assessment. Neither supplied points to the shape solve. |
+
+The [standing row](art-reference/hearth/father-01/body.png) has a crown at y16, pupils at y67 and soles at y703 in the front cell. The eye plane is about 1616 mm at the 1743 mm design height. Left and right profiles show how far the lowered hood stands off the shoulders and the boot toes extend. The back shows the yoke and pocket positions. Obliques show the jacket front, near hand and partly hidden far arm. The [rear details](art-reference/hearth/father-01/rear.png) show the heads turned closer to profile than the torsos. Do not use those poses to change the neutral skull.
+
+For the next standing pass, measure the checked shirt and the open navy waterproof shell separately. Include the hood seam and drawcords, front zip, covered snaps, sloping pocket openings, adjustable cuffs and dangling pulls. Preserve the shirt gap at the hem. Check the rear jeans pockets, knee folds, shoe eyelets, sole slope and heel depth on both sides. Fit the hands before setting cuff width.
+
+## Construction and discrepancies
+
+1. [Frame all 14 cameras](../scripts/play/father-measure.mjs) before reconstructing 21 features. Use the front and each visible side only. Keep the corneal surface observation distinct from the centre of the eye insert. Check the two obliques with the same shape. The first right oblique missed both irises, nose and lip corner by about nine pixels in one direction. Moving its optical centre from 241 to 249.85 corrected the shared offset.
+2. [Shape the continuous surface](../scripts/play/father-skin.mjs) from his measured donor. Feather a field along connected ear vertices to move the bowl with its rim. Carry the lower cheek into the jaw and round the underside toward the throat. A broad neck displacement initially pushed the chin forward. Restrict it to the throat. At the nose, narrow the depth correction to protect the fitted eye sockets. Fit lids around both globes. A dark inner lining blocks light through the gap between the lips.
+3. [Mask the pigment](../scripts/play/father-pigment.mjs) independently for cheeks, lips, both ears, throat, nape and hair. Exclude the eyes, brow hair, checked shirt and shadow of the hood. Recheck the uncovered skin. A first pass left checks at the throat and a hairline on the bare forehead. [Brows, lashes and stubble](../scripts/play/father-facial-hair.mjs) follow the skin and upper lid. [Scalp fibres](../scripts/play/father-hair.mjs) break up the front edge and leave a small irregular part on the crown.
+4. Compare the [form audit](../scripts/play/father-measure-audit.mjs) and [finished audit](../scripts/play/father-portrait-audit.mjs). The former measures geometry with the appropriate cameras. The latter includes hair and materials from the frozen viewer.
+
+| Mean native pixel error | Gallery 02 | Portrait 03 |
+| --- | ---: | ---: |
+| Front landmarks | 3.04 | 2.26 |
+| Right and left oblique landmarks | 5.02 / 10.28 | 2.84 / 4.17 |
+| Right and left profiles, rows 145–335 | 3.13 / 2.19 | 1.01 / 1.27 |
+| Right and left chin, rows 336–358 | 42.28 / 39.81 | 2.46 / 3.93 |
+| Outer ear edges, 160 samples | 13.34 | 1.39 |
+
+The largest remaining chin miss is 18.5 px on the left. The far eye is hidden on both profiles. Zero strict head self-crossings were found on the rounded form. All three vertices at each of 9,167 fibre starts pass the appropriate scalp or facial depth check. These are local surface checks. All 24 sampled turns fit within the diagnostic frame. The fixed silhouette overlap above row 360 is 93.3–95.9% across the six cells. Mean colour error improved in front and at the two obliques but increased on the profiles and back. The eyes still look wide, the brows and crest more orderly than painted, the lobes narrower and the neck less textured. Check these before approval.
+
+## Rebuild and serve
+
+Use Node 22, FFmpeg, the verified MPFB inputs in ROOK_DONOR and the NumPy interpreter in ROOK_PYTHON. The original portrait is in Reviews/father-portrait-03. Use a new folder for every build.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export FATHER_BASELINE="$reviews/neutral-cast-02/father"
+scratch=$(mktemp -d)
+export FATHER_PORTRAIT="$scratch/site"
+node scripts/play/father-measure-audit.mjs "$ROOK_DONOR" "$FATHER_BASELINE" "$scratch/form.json"
+node scripts/play/father-portrait.mjs "$ROOK_DONOR" "$FATHER_PORTRAIT"
+node scripts/play/father-portrait-audit.mjs "$FATHER_PORTRAIT" "$FATHER_BASELINE" "$scratch/portrait.json" --compare
+cmp "$scratch/form.json" docs/art-reference/hearth/father-form-03.json
+cmp "$scratch/portrait.json" docs/art-reference/hearth/father-portrait-03.json
+node --test tests/father-portrait*.test.mjs
+```
+
+Restart the archived viewer on an available port using `node scripts/play/serve-layers.mjs "$reviews/father-portrait-03" 9134`. Two independent builds matched, including the comparison. Checked all nine HTTP responses and replayed the ear detail, turn and layer switches in an isolated viewer. A disposable server saved a ten-switch pin and rejected the wrong switch count and a rear gaze pin. Interactive browser layout and responsiveness remain unverified.

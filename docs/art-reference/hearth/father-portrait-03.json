@@ -1,0 +1,519 @@
+{
+  "actor": "Father",
+  "revision": 3,
+  "study": "05d151795751633773330cff2ffda1254e0395ccba2f52ecba8778f701b7c28c",
+  "page": "e7747c04de0c45a20275c0ea1d8d8c79a48309a7e939fad37731201ede122f88",
+  "previous": "9298938a51ecd398ce6f374a1dd993be9e551813d52e061796b263aeb896cfdd",
+  "rows": [
+    0,
+    359
+  ],
+  "samples": 4,
+  "fibres": 9167,
+  "triangles": 1393172,
+  "results": {
+    "face-1": {
+      "gallery": {
+        "shared": 77698,
+        "missing": 2388,
+        "extra": 13280,
+        "iou": 0.8321873058715163,
+        "sharedRGB": 15.428681132933495
+      },
+      "portrait": {
+        "shared": 76409,
+        "missing": 3677,
+        "extra": 750,
+        "iou": 0.9452347963778515,
+        "sharedRGB": 14.82462362636164
+      }
+    },
+    "face-2": {
+      "gallery": {
+        "shared": 86995,
+        "missing": 1082,
+        "extra": 14516,
+        "iou": 0.8479623366116597,
+        "sharedRGB": 28.69412801502002
+      },
+      "portrait": {
+        "shared": 84193,
+        "missing": 3884,
+        "extra": 1378,
+        "iou": 0.9411771281649992,
+        "sharedRGB": 18.32598513732337
+      }
+    },
+    "face-3": {
+      "gallery": {
+        "shared": 94396,
+        "missing": 7532,
+        "extra": 7714,
+        "iou": 0.8609474471461667,
+        "sharedRGB": 12.773221322937413
+      },
+      "portrait": {
+        "shared": 98888,
+        "missing": 3040,
+        "extra": 2119,
+        "iou": 0.9504166386344632,
+        "sharedRGB": 18.595613218995226
+      }
+    },
+    "face-4": {
+      "gallery": {
+        "shared": 72055,
+        "missing": 7241,
+        "extra": 9199,
+        "iou": 0.8142267924741511,
+        "sharedRGB": 16.4274928873777
+      },
+      "portrait": {
+        "shared": 77075,
+        "missing": 2221,
+        "extra": 1067,
+        "iou": 0.9590856488682603,
+        "sharedRGB": 19.917954373445777
+      }
+    },
+    "face-5": {
+      "gallery": {
+        "shared": 95350,
+        "missing": 6759,
+        "extra": 8199,
+        "iou": 0.8643978677883744,
+        "sharedRGB": 11.858647089669638
+      },
+      "portrait": {
+        "shared": 99299,
+        "missing": 2810,
+        "extra": 1881,
+        "iou": 0.9548898932589672,
+        "sharedRGB": 17.7108329389017
+      }
+    },
+    "face-6": {
+      "gallery": {
+        "shared": 84673,
+        "missing": 1585,
+        "extra": 21032,
+        "iou": 0.7891975020971199,
+        "sharedRGB": 28.951283171731248
+      },
+      "portrait": {
+        "shared": 82543,
+        "missing": 3715,
+        "extra": 2232,
+        "iou": 0.932794666063962,
+        "sharedRGB": 18.311090381175063
+      }
+    }
+  },
+  "comparison": "8322e4f8eec194dc8a14deb329f7f1994e8c54c2cb561018f9ea9d2fb927d4e2",
+  "roots": {
+    "mass": {
+      "count": 1,
+      "vertices": 558,
+      "minimum": 1.225,
+      "maximum": 1.4143,
+      "outside": 0
+    },
+    "hair": {
+      "count": 6325,
+      "vertices": 18975,
+      "minimum": 1.0799,
+      "maximum": 2.1428,
+      "outside": 0
+    },
+    "ends": {
+      "count": 669,
+      "vertices": 2007,
+      "minimum": 1.4399,
+      "maximum": 1.6619,
+      "outside": 0
+    },
+    "brow": {
+      "count": 884,
+      "vertices": 2652,
+      "minimum": 0.2996,
+      "maximum": 0.7486,
+      "outside": 0
+    },
+    "lash": {
+      "count": 130,
+      "vertices": 390,
+      "minimum": 0.0793,
+      "maximum": 0.9221,
+      "outside": 0
+    },
+    "stubble": {
+      "count": 1159,
+      "vertices": 3477,
+      "minimum": 0.0567,
+      "maximum": 0.5643,
+      "outside": 0
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "skin": 40754,
+      "mouth": 30,
+      "rightEye": 220,
+      "leftEye": 218,
+      "brow": 464,
+      "lash": 22,
+      "stubble": 128,
+      "mass": 2998,
+      "hair": 9163,
+      "ends": 911,
+      "boundary": 0,
+      "eyes": 438
+    },
+    {
+      "yaw": 15,
+      "skin": 40520,
+      "mouth": 27,
+      "rightEye": 217,
+      "leftEye": 195,
+      "brow": 453,
+      "lash": 21,
+      "stubble": 138,
+      "mass": 3349,
+      "hair": 10135,
+      "ends": 881,
+      "boundary": 0,
+      "eyes": 412
+    },
+    {
+      "yaw": 30,
+      "skin": 40361,
+      "mouth": 18,
+      "rightEye": 197,
+      "leftEye": 154,
+      "brow": 422,
+      "lash": 25,
+      "stubble": 121,
+      "mass": 4376,
+      "hair": 12014,
+      "ends": 1000,
+      "boundary": 0,
+      "eyes": 351
+    },
+    {
+      "yaw": 45,
+      "skin": 39282,
+      "mouth": 13,
+      "rightEye": 157,
+      "leftEye": 106,
+      "brow": 355,
+      "lash": 33,
+      "stubble": 127,
+      "mass": 5635,
+      "hair": 14517,
+      "ends": 1053,
+      "boundary": 0,
+      "eyes": 263
+    },
+    {
+      "yaw": 60,
+      "skin": 37992,
+      "mouth": 1,
+      "rightEye": 109,
+      "leftEye": 22,
+      "brow": 255,
+      "lash": 36,
+      "stubble": 109,
+      "mass": 6670,
+      "hair": 17142,
+      "ends": 1093,
+      "boundary": 0,
+      "eyes": 131
+    },
+    {
+      "yaw": 75,
+      "skin": 36096,
+      "mouth": 0,
+      "rightEye": 60,
+      "leftEye": 0,
+      "brow": 165,
+      "lash": 22,
+      "stubble": 98,
+      "mass": 7797,
+      "hair": 18969,
+      "ends": 1196,
+      "boundary": 0,
+      "eyes": 60
+    },
+    {
+      "yaw": 90,
+      "skin": 32951,
+      "mouth": 0,
+      "rightEye": 30,
+      "leftEye": 0,
+      "brow": 118,
+      "lash": 13,
+      "stubble": 76,
+      "mass": 8625,
+      "hair": 20510,
+      "ends": 1373,
+      "boundary": 0,
+      "eyes": 30
+    },
+    {
+      "yaw": 105,
+      "skin": 30137,
+      "mouth": 0,
+      "rightEye": 12,
+      "leftEye": 0,
+      "brow": 63,
+      "lash": 15,
+      "stubble": 59,
+      "mass": 9120,
+      "hair": 23130,
+      "ends": 1534,
+      "boundary": 0,
+      "eyes": 12
+    },
+    {
+      "yaw": 120,
+      "skin": 26477,
+      "mouth": 0,
+      "rightEye": 1,
+      "leftEye": 0,
+      "brow": 25,
+      "lash": 11,
+      "stubble": 37,
+      "mass": 9677,
+      "hair": 25036,
+      "ends": 1582,
+      "boundary": 0,
+      "eyes": 1
+    },
+    {
+      "yaw": 135,
+      "skin": 22928,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 0,
+      "brow": 8,
+      "lash": 4,
+      "stubble": 14,
+      "mass": 10108,
+      "hair": 26166,
+      "ends": 1564,
+      "boundary": 0,
+      "eyes": 0
+    },
+    {
+      "yaw": 150,
+      "skin": 19942,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 0,
+      "brow": 0,
+      "lash": 0,
+      "stubble": 6,
+      "mass": 10321,
+      "hair": 26235,
+      "ends": 1541,
+      "boundary": 0,
+      "eyes": 0
+    },
+    {
+      "yaw": 165,
+      "skin": 17819,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 0,
+      "brow": 0,
+      "lash": 0,
+      "stubble": 0,
+      "mass": 10054,
+      "hair": 26238,
+      "ends": 1495,
+      "boundary": 0,
+      "eyes": 0
+    },
+    {
+      "yaw": 180,
+      "skin": 17648,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 0,
+      "brow": 0,
+      "lash": 0,
+      "stubble": 0,
+      "mass": 10078,
+      "hair": 25830,
+      "ends": 1423,
+      "boundary": 0,
+      "eyes": 0
+    },
+    {
+      "yaw": 195,
+      "skin": 18025,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 0,
+      "brow": 0,
+      "lash": 0,
+      "stubble": 0,
+      "mass": 10113,
+      "hair": 26245,
+      "ends": 1386,
+      "boundary": 0,
+      "eyes": 0
+    },
+    {
+      "yaw": 210,
+      "skin": 20311,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 0,
+      "brow": 0,
+      "lash": 0,
+      "stubble": 6,
+      "mass": 10201,
+      "hair": 26397,
+      "ends": 1471,
+      "boundary": 0,
+      "eyes": 0
+    },
+    {
+      "yaw": 225,
+      "skin": 23237,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 0,
+      "brow": 6,
+      "lash": 2,
+      "stubble": 15,
+      "mass": 10305,
+      "hair": 25894,
+      "ends": 1439,
+      "boundary": 0,
+      "eyes": 0
+    },
+    {
+      "yaw": 240,
+      "skin": 26814,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 1,
+      "brow": 22,
+      "lash": 9,
+      "stubble": 37,
+      "mass": 9882,
+      "hair": 24848,
+      "ends": 1452,
+      "boundary": 0,
+      "eyes": 1
+    },
+    {
+      "yaw": 255,
+      "skin": 30474,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 11,
+      "brow": 64,
+      "lash": 13,
+      "stubble": 60,
+      "mass": 9258,
+      "hair": 22835,
+      "ends": 1369,
+      "boundary": 0,
+      "eyes": 11
+    },
+    {
+      "yaw": 270,
+      "skin": 33268,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 31,
+      "brow": 132,
+      "lash": 14,
+      "stubble": 69,
+      "mass": 8874,
+      "hair": 20021,
+      "ends": 1277,
+      "boundary": 0,
+      "eyes": 31
+    },
+    {
+      "yaw": 285,
+      "skin": 36406,
+      "mouth": 0,
+      "rightEye": 0,
+      "leftEye": 61,
+      "brow": 177,
+      "lash": 18,
+      "stubble": 82,
+      "mass": 7953,
+      "hair": 18518,
+      "ends": 1121,
+      "boundary": 0,
+      "eyes": 61
+    },
+    {
+      "yaw": 300,
+      "skin": 38202,
+      "mouth": 0,
+      "rightEye": 17,
+      "leftEye": 110,
+      "brow": 244,
+      "lash": 33,
+      "stubble": 112,
+      "mass": 6874,
+      "hair": 16577,
+      "ends": 1071,
+      "boundary": 0,
+      "eyes": 127
+    },
+    {
+      "yaw": 315,
+      "skin": 39505,
+      "mouth": 13,
+      "rightEye": 106,
+      "leftEye": 159,
+      "brow": 310,
+      "lash": 32,
+      "stubble": 135,
+      "mass": 5636,
+      "hair": 14232,
+      "ends": 982,
+      "boundary": 0,
+      "eyes": 265
+    },
+    {
+      "yaw": 330,
+      "skin": 40466,
+      "mouth": 18,
+      "rightEye": 155,
+      "leftEye": 196,
+      "brow": 414,
+      "lash": 25,
+      "stubble": 125,
+      "mass": 4458,
+      "hair": 11602,
+      "ends": 898,
+      "boundary": 0,
+      "eyes": 351
+    },
+    {
+      "yaw": 345,
+      "skin": 40524,
+      "mouth": 28,
+      "rightEye": 199,
+      "leftEye": 217,
+      "brow": 456,
+      "lash": 20,
+      "stubble": 121,
+      "mass": 3440,
+      "hair": 9854,
+      "ends": 857,
+      "boundary": 0,
+      "eyes": 416
+    }
+  ]
+}

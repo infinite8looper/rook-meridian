@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 20 · Arrivals family and patient portraits
+
+**Local review** · [Father 03](http://127.0.0.1:9134/check.html) · [Daughter 03](http://127.0.0.1:9135/check.html) · [Patient 03](http://127.0.0.1:9136/check.html) · [All six current pin links and inventory](NEUTRAL-CAST.md). Use / for each rotatable model, /notes for its own log. All three were empty at integration. Preserve Reviews/{father,daughter,patient}-portrait-03 and their logs. Keep switches and pins with the exact export.
+
+**Progress** · These three have individual calibrated head and neck studies. [Father](FATHER-FITTING.md), [daughter](DAUGHTER-FITTING.md) and [patient](PATIENT-FITTING.md) record the reference evidence, limits, rebuilds and serving instructions. See [the process notes](CAST-FITTING-GUIDE.md#checks-from-the-arrivals-family-and-patient). Each silhouette improved at all six angles. Colour regressed on profiles and rear for all three. Check eyes, lobes, curl groups, sideburns, nape and beard edges visually. Jeremy has not approved these heads. Keep neutral studies separate from the live game. Seven gallery identities have dressed follow-up studies including accepted Rook 17. Three now have individual portraits. Ten still need full individual work beyond gallery 02. Every animated extra remains in scope.
+
+**Verification** · Two independent exports matched per actor. 27 archive responses matched the local HTTP viewers, 25 tests passed without skips across tests/{father,daughter,patient}* and build verification passed. Checked the comparisons and 24-turn diagnostics, and pin behaviour using isolated copies. Real browser layout and responsiveness are unverified. Use the donor and Python paths below. Set FATHER_BASELINE, DAUGHTER_BASELINE and PATIENT_BASELINE to the corresponding neutral-cast-02 subfolders and FATHER_PORTRAIT, DAUGHTER_03 and PATIENT_PORTRAIT to the three numbered portraits. Removed six superseded or duplicate father exports from scratch after verifying the archive.
+
+**Next** · Check 9131–9136 for feedback. Continue with these three individually using the current four slots. Primary owns father, one lead each for daughter and patient, fourth slot for independent checks. Address face and hair issues before locking heads into the measured standing fits. Check eye level, symmetry, crown height, wrists, hands and shoes against the eight body cameras. For the daughter use her own child proportions and preserve her stature conversion. For the patient keep the neutral standing form separate from the eventual transport pose. Next fit separate clothes and equipment, exposed skin, hands and footwear, then complete the pin viewers. Reserve 9137–9139 if free. Keep all of the previous remaining roster and game scope.
+
 ## December 20 · Three dressed neutral studies
 
 **Local review on the Mac** · [Kez 09](http://127.0.0.1:9131/) · [Arrivals doctor 09](http://127.0.0.1:9132/) · [Tobin 09](http://127.0.0.1:9133/) · [Painting comparisons, links to the earlier studies and inventory](NEUTRAL-CAST.md#dressed-neutral-studies-09)

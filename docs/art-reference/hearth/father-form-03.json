@@ -1,0 +1,933 @@
+{
+  "role": "father",
+  "unit": "native cell pixels",
+  "baseline": "9298938a51ecd398ce6f374a1dd993be9e551813d52e061796b263aeb896cfdd",
+  "cameras": {
+    "body-1": [
+      0,
+      214,
+      0.8651572052401747,
+      1.8368733624454148,
+      0
+    ],
+    "body-2": [
+      38,
+      204,
+      0.8689591836734694,
+      1.839551020408163,
+      0
+    ],
+    "body-3": [
+      90,
+      152,
+      0.8664183673469388,
+      1.839551020408163,
+      0
+    ],
+    "body-4": [
+      180,
+      158,
+      0.8601161103047896,
+      1.8315413642960814,
+      0
+    ],
+    "body-5": [
+      -90,
+      172,
+      0.8664035087719297,
+      1.8449298245614034,
+      0
+    ],
+    "body-6": [
+      -37,
+      165,
+      0.8664183673469388,
+      1.839551020408163,
+      0
+    ],
+    "face-1": [
+      0,
+      258.5,
+      1.5748896232650362,
+      0.3384005287508262,
+      -0.92
+    ],
+    "face-2": [
+      33,
+      249.85,
+      1.5742608695652174,
+      0.34247491638795985,
+      0.42
+    ],
+    "face-3": [
+      90,
+      218.7,
+      1.5693774834437086,
+      0.3390728476821192,
+      0.2
+    ],
+    "face-4": [
+      180,
+      261.5,
+      1.5752398427260812,
+      0.3355176933158584,
+      0
+    ],
+    "face-5": [
+      -90,
+      291.3,
+      1.569637566137566,
+      0.33862433862433866,
+      -0.2
+    ],
+    "face-6": [
+      -30,
+      275.1,
+      1.5742446808510637,
+      0.3404255319148936,
+      -1.67
+    ],
+    "rear-1": [
+      132,
+      258,
+      0.8477376565954311,
+      1.859885040530582,
+      0
+    ],
+    "rear-2": [
+      -132,
+      290,
+      0.8502752767527675,
+      1.8626302583025829,
+      0
+    ]
+  },
+  "picks": [
+    {
+      "name": "Arrivals father 0",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          260.17,
+          281.95
+        ],
+        "face-3": [
+          419,
+          272
+        ],
+        "face-5": [
+          91,
+          272
+        ]
+      },
+      "surface": [
+        -0.784,
+        1558.859,
+        132.598
+      ],
+      "rms": 0.972,
+      "obliqueError": [
+        1.125,
+        3.593
+      ]
+    },
+    {
+      "name": "Arrivals father 1",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          259.21,
+          249.12
+        ],
+        "face-3": [
+          431,
+          238
+        ],
+        "face-5": [
+          78,
+          239
+        ]
+      },
+      "surface": [
+        -0.509,
+        1580.772,
+        140.792
+      ],
+      "rms": 1.614,
+      "obliqueError": [
+        3.546,
+        2.389
+      ]
+    },
+    {
+      "name": "Arrivals father 2",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          259.64,
+          259.53
+        ],
+        "face-3": [
+          414,
+          250
+        ],
+        "face-5": [
+          95,
+          251
+        ]
+      },
+      "surface": [
+        -0.683,
+        1573.196,
+        129.57
+      ],
+      "rms": 0.791,
+      "obliqueError": [
+        2.42,
+        1.875
+      ]
+    },
+    {
+      "name": "Arrivals father 4",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          258.96,
+          239.64
+        ],
+        "face-3": [
+          434,
+          230
+        ],
+        "face-5": [
+          76,
+          231
+        ]
+      },
+      "surface": [
+        -0.436,
+        1586.358,
+        142.428
+      ],
+      "rms": 0.995,
+      "obliqueError": [
+        3.369,
+        3.969
+      ]
+    },
+    {
+      "name": "Arrivals father 5",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          258.72,
+          227.97
+        ],
+        "face-3": [
+          429,
+          220
+        ],
+        "face-5": [
+          81,
+          220
+        ]
+      },
+      "surface": [
+        -0.404,
+        1593.511,
+        139.095
+      ],
+      "rms": 0.519,
+      "obliqueError": [
+        2.789,
+        4.957
+      ]
+    },
+    {
+      "name": "Arrivals father 6",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          258.41,
+          200.39
+        ],
+        "face-3": [
+          404,
+          192
+        ],
+        "face-5": [
+          107,
+          192
+        ]
+      },
+      "surface": [
+        -0.488,
+        1611.822,
+        122.153
+      ],
+      "rms": 0.985,
+      "obliqueError": [
+        1.758,
+        2.962
+      ]
+    },
+    {
+      "name": "Arrivals father 9",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          257.65,
+          167.8
+        ],
+        "face-3": [
+          397,
+          160
+        ],
+        "face-5": [
+          110,
+          160
+        ]
+      },
+      "surface": [
+        -0.367,
+        1633.013,
+        118.768
+      ],
+      "rms": 1.37,
+      "obliqueError": [
+        2.997,
+        2.002
+      ]
+    },
+    {
+      "name": "Arrivals father 10",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          256.74,
+          120.17
+        ],
+        "face-3": [
+          376,
+          120
+        ],
+        "face-5": [
+          132,
+          120
+        ]
+      },
+      "surface": [
+        -0.266,
+        1661.021,
+        104.464
+      ],
+      "rms": 2.745,
+      "obliqueError": [
+        3.165,
+        8.41
+      ]
+    },
+    {
+      "name": "Arrivals father 13",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          260.33,
+          291.12
+        ],
+        "face-3": [
+          415,
+          280
+        ],
+        "face-5": [
+          95,
+          281
+        ]
+      },
+      "surface": [
+        -0.794,
+        1553.113,
+        129.972
+      ],
+      "rms": 1.217,
+      "obliqueError": [
+        2.221,
+        4.063
+      ]
+    },
+    {
+      "name": "Arrivals father 17",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          260.55,
+          303.94
+        ],
+        "face-3": [
+          419,
+          293
+        ],
+        "face-5": [
+          92,
+          294
+        ]
+      },
+      "surface": [
+        -0.794,
+        1544.607,
+        132.318
+      ],
+      "rms": 1.15,
+      "obliqueError": [
+        3.05,
+        5.068
+      ]
+    },
+    {
+      "name": "Arrivals father 151",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          257.1,
+          142.47
+        ],
+        "face-3": [
+          389,
+          140
+        ],
+        "face-5": [
+          120,
+          140
+        ]
+      },
+      "surface": [
+        -0.259,
+        1647.341,
+        112.776
+      ],
+      "rms": 1.659,
+      "obliqueError": [
+        0.667,
+        5.607
+      ]
+    },
+    {
+      "name": "Arrivals father 152",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          262.07,
+          358.76
+        ],
+        "face-3": [
+          386,
+          350
+        ],
+        "face-5": [
+          116,
+          352
+        ]
+      },
+      "surface": [
+        -1.292,
+        1507.259,
+        113.583
+      ],
+      "rms": 3.281,
+      "obliqueError": [
+        9.044,
+        6.17
+      ]
+    },
+    {
+      "name": "Arrivals father 168",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          258.17,
+          190.39
+        ],
+        "face-3": [
+          393,
+          180
+        ],
+        "face-5": [
+          116,
+          180
+        ]
+      },
+      "surface": [
+        -0.454,
+        1619.283,
+        115.504
+      ],
+      "rms": 1.848,
+      "obliqueError": [
+        2.159,
+        1.099
+      ]
+    },
+    {
+      "name": "Arrivals father 175",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          261.88,
+          351.7
+        ],
+        "face-3": [
+          410,
+          343
+        ],
+        "face-5": [
+          98,
+          345
+        ]
+      },
+      "surface": [
+        -1.194,
+        1511.95,
+        127.466
+      ],
+      "rms": 1.148,
+      "obliqueError": [
+        5.122,
+        3.201
+      ]
+    },
+    {
+      "name": "Arrivals father 199",
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          261.54,
+          341.57
+        ],
+        "face-3": [
+          416,
+          330
+        ],
+        "face-5": [
+          93,
+          331
+        ]
+      },
+      "surface": [
+        -1.064,
+        1520.12,
+        131.081
+      ],
+      "rms": 1.044,
+      "obliqueError": [
+        3.166,
+        3.639
+      ]
+    },
+    {
+      "name": "Arrivals father 468",
+      "used": [
+        "face-1",
+        "face-3"
+      ],
+      "observed": {
+        "face-1": [
+          210.33,
+          194.13
+        ],
+        "face-3": [
+          370.6,
+          184.3
+        ]
+      },
+      "surface": [
+        30.811,
+        1616.343,
+        100.135
+      ],
+      "rms": 0.913,
+      "obliqueError": [
+        0.963,
+        5.498
+      ]
+    },
+    {
+      "name": "Arrivals father 473",
+      "used": [
+        "face-1",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          306.69,
+          192.93
+        ],
+        "face-5": [
+          141.2,
+          185.1
+        ]
+      },
+      "surface": [
+        -32.097,
+        1616.064,
+        98.802
+      ],
+      "rms": 0.824,
+      "obliqueError": [
+        1.483,
+        2.37
+      ]
+    },
+    {
+      "name": "Arrivals father 33",
+      "used": [
+        "face-1",
+        "face-3"
+      ],
+      "observed": {
+        "face-1": [
+          192.43,
+          198.03
+        ],
+        "face-3": [
+          354,
+          186
+        ]
+      },
+      "surface": [
+        42.593,
+        1614.577,
+        89.09
+      ],
+      "rms": 1.733,
+      "obliqueError": [
+        1.051,
+        10.071
+      ]
+    },
+    {
+      "name": "Arrivals father 263",
+      "used": [
+        "face-1",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          324.62,
+          195.98
+        ],
+        "face-5": [
+          155,
+          187
+        ]
+      },
+      "surface": [
+        -43.823,
+        1614.322,
+        89.616
+      ],
+      "rms": 1.422,
+      "obliqueError": [
+        4.103,
+        1.278
+      ]
+    },
+    {
+      "name": "Arrivals father 61",
+      "used": [
+        "face-1",
+        "face-3"
+      ],
+      "observed": {
+        "face-1": [
+          221.17,
+          292.79
+        ],
+        "face-3": [
+          386,
+          282
+        ]
+      },
+      "surface": [
+        24.735,
+        1551.895,
+        110.59
+      ],
+      "rms": 0.941,
+      "obliqueError": [
+        1.814,
+        1.577
+      ]
+    },
+    {
+      "name": "Arrivals father 291",
+      "used": [
+        "face-1",
+        "face-5"
+      ],
+      "observed": {
+        "face-1": [
+          300.45,
+          291.21
+        ],
+        "face-5": [
+          124,
+          283
+        ]
+      },
+      "surface": [
+        -26.948,
+        1551.811,
+        110.417
+      ],
+      "rms": 0.509,
+      "obliqueError": [
+        0.931,
+        0.361
+      ]
+    }
+  ],
+  "gallery": {
+    "views": {
+      "face-1": {
+        "eyePixels": [
+          406,
+          406
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 3.038,
+          "maxPx": 5.454,
+          "worstId": 152
+        }
+      },
+      "face-2": {
+        "eyePixels": [
+          343,
+          243
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 5.024,
+          "maxPx": 13.352,
+          "worstId": 468
+        }
+      },
+      "face-3": {
+        "eyePixels": [
+          95,
+          0
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 3.128,
+          "maxPx": 14,
+          "worstRow": 335
+        }
+      },
+      "face-5": {
+        "eyePixels": [
+          0,
+          97
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 2.186,
+          "maxPx": 8.571,
+          "worstRow": 335
+        }
+      },
+      "face-6": {
+        "eyePixels": [
+          260,
+          369
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 10.284,
+          "maxPx": 16.097,
+          "worstId": 175
+        }
+      }
+    },
+    "headTriangles": 9144,
+    "strictCrossings": 0,
+    "ears": {
+      "id": "face-1",
+      "first": 201,
+      "last": 280,
+      "count": 160,
+      "meanPx": 13.34,
+      "maxPx": 21.813
+    },
+    "chin": [
+      {
+        "id": "face-3",
+        "first": 336,
+        "last": 358,
+        "count": 23,
+        "meanPx": 42.283,
+        "maxPx": 67.5
+      },
+      {
+        "id": "face-5",
+        "first": 336,
+        "last": 358,
+        "count": 23,
+        "meanPx": 39.807,
+        "maxPx": 65.167
+      }
+    ]
+  },
+  "fitted": {
+    "views": {
+      "face-1": {
+        "eyePixels": [
+          385,
+          380
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 2.262,
+          "maxPx": 3.723,
+          "worstId": 6
+        }
+      },
+      "face-2": {
+        "eyePixels": [
+          323,
+          262
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 2.836,
+          "maxPx": 10.048,
+          "worstId": 152
+        }
+      },
+      "face-3": {
+        "eyePixels": [
+          55,
+          0
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 1.006,
+          "maxPx": 5.5,
+          "worstRow": 247
+        }
+      },
+      "face-5": {
+        "eyePixels": [
+          0,
+          56
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 1.266,
+          "maxPx": 3.3,
+          "worstRow": 299
+        }
+      },
+      "face-6": {
+        "eyePixels": [
+          281,
+          341
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 4.169,
+          "maxPx": 8.396,
+          "worstId": 6
+        }
+      }
+    },
+    "headTriangles": 135268,
+    "strictCrossings": 0,
+    "ears": {
+      "id": "face-1",
+      "first": 201,
+      "last": 280,
+      "count": 160,
+      "meanPx": 1.391,
+      "maxPx": 3.5
+    },
+    "chin": [
+      {
+        "id": "face-3",
+        "first": 336,
+        "last": 358,
+        "count": 23,
+        "meanPx": 2.457,
+        "maxPx": 9
+      },
+      {
+        "id": "face-5",
+        "first": 336,
+        "last": 358,
+        "count": 23,
+        "meanPx": 3.931,
+        "maxPx": 18.5
+      }
+    ]
+  }
+}

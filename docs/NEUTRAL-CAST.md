@@ -4,7 +4,19 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor now have dressed neutral studies. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals father, daughter and patient have individual head and neck studies. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Arrivals family and patient portraits
+
+Open a comparison and select a caption to inspect that angle. In the viewer, drag to turn the head. Choose **Place pin**, click the painting or model, and save a note. Keep notes on the version you looked at. The comparisons include earlier gallery figures and the new portraits. Clothing comes in a later study.
+
+| Notes | Compare paintings | Turn and annotate | Check first |
+| --- | --- | --- | --- |
+| [Father](FATHER-FITTING.md) | [Father 03 comparison](http://127.0.0.1:9134/check.html) | [Father 03](http://127.0.0.1:9134/) | Eye openings, lip seam, ears, hairline and rear whorl |
+| [Daughter](DAUGHTER-FITTING.md) | [Daughter 03 comparison](http://127.0.0.1:9135/check.html) | [Daughter 03](http://127.0.0.1:9135/) | Curl groups at the temples and nape, far cheek, eyelids and jaw shadow |
+| [Patient](PATIENT-FITTING.md) | [Patient 03 comparison](http://127.0.0.1:9136/check.html) | [Patient 03](http://127.0.0.1:9136/) | Beard and lip line, temples, uneven fringe and right oblique |
+
+The silhouettes improved across all six angles per person. The profile and rear colour comparisons are worse for all three. Check the previews visually before relying on the measurements.
 
 ## Dressed neutral studies 09
 

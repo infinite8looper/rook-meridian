@@ -56,6 +56,14 @@ For the pilot return the actor-specific source and tests, measured references an
 
 See [Kez](KEZ-FITTING.md), [the doctor](DOCTOR-FITTING.md) and [Tobin](TOBIN-STANDING.md) for worked examples. The dense studies are for local review. Obtain neutral approval before testing poses, reducing geometry or replacing a live actor.
 
+## Checks from the arrivals family and patient
+
+- Mark the front and both profiles independently. Keep the underside of the chin in the comparison even when the profile detector stops higher. A detected iris on the far side of a profile can be a prediction through the skull. Use the near eye and check the other insert stays hidden. In the rear obliques, check whether the head has turned separately from the torso.
+- For the [father](FATHER-FITTING.md), the ear outline and chin improved after fitting the lobe attachment and narrowing the throat adjustment. Check each side from the front as well as in profile. Use a separate inner surface behind the mouth opening and check for light leaks with the hair and the face pigments switched off.
+- For the [daughter](DAUGHTER-FITTING.md), use the child-specific donor and her own measured proportions, with the design stature applied at export. Inspect the source masks around the eyes and the standing cell boundaries. Turn with and without the hair to find holes, stray eyebrow colour and texture projected behind the ears.
+- The [patient](PATIENT-FITTING.md) has no detected face on either full profile. Record the actual manual observations and repair the detached region in the standing mask separately. Check fringe, beard, moustache and lip opening as distinct surfaces.
+- All three gained silhouette overlap while losing colour accuracy on both profiles and the back. Record those regressions. The original gallery painted across material boundaries, so look at each layer independently as well as in the assembled head. Preserve the earlier comparison cameras.
+
 ## Checks from the Tobin, Kez and doctor portraits
 
 - Give each actor a separate lead, model, masks, measurements, comparison and pin log. With four active slots the primary can fit one person while two leads fit one each and a reviewer checks all three. Rotate specialists through free slots. Review results together before accepting them.
