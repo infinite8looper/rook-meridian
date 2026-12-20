@@ -43,9 +43,43 @@ function bench(){
  })()`);
  return {run,stage,models};
 }
+test('advancing dialogue and restoring a pilot preserve the ongoing transfer while the voice restarts',()=>{
+ const run=game();
+ const take=run(`age=>{
+  p=newPilot('classic');spawnLocal();p.hearthConcern='lonner';
+  const page=hearthMeetings.outfit.length;
+  p.recruitment={room:'outfit',outfit:page,bayView:'bench'};
+  motorCast.preload=()=>{};Art.cache=()=>{};
+  let last;
+  renderHearthArrival=(_,room)=>{last=room};
+  const marks=room=>[room.tag,...room.cast.filter(a=>a.restHands).map(a=>
+   [a.role,a.pad,a.press,a.load,a.focus,a.fold,a.settle,a.attention])];
+  showMotorPool('Kade',hearthConcerns.lonner.returnLine);
+  renderMotorPool(age);
+  const before=marks(last);
+  p.recruitment.outfit++;
+  showMotorPool(...hearthCounterLines.offer);
+  const after=marks(last),voice=motorPoolVisit.age;
+  renderMotorPool(.18);
+  const during=marks(last);
+  p.recruitment=JSON.parse(JSON.stringify(p.recruitment));motorPoolVisit=null;
+  showMotorPool(...hearthCounterLines.offer);
+  const restored=marks(last);
+  const reference=marks(motorPoolParty({outfit:page},{age:age+.18,clock:age+.18}));
+  return {before,after,voice,during,restored,reference};
+ }`);
+ for(const age of [1.58,2.62,3.4,4.91]){
+  const {before,after,voice,during,restored,reference}=take(age);
+  assert.equal(voice,0);
+  assert.deepEqual(after,before);
+  assert.deepEqual(during,reference);
+  assert.deepEqual(restored,reference);
+ }
+});
+
 test('the handover submits the reviewed people in both story branches',()=>{
  const {stage,models}=bench();
- for(const [age,clock,invited] of [[.1,0,true],[1.58,2,true],[2.57,6,true],[3.55,11.4,true],[1.58,6,false]]){
+ for(const [age,clock,invited] of [[.1,0,true],[1.58,2,true],[2.57,6,true],[3.55,11.4,true],[4.8,9,true],[1.58,6,false]]){
   const {room,seen}=stage(age,clock,invited);
   assert.equal(seen.length,3);
   for(const actor of room.cast){
@@ -60,7 +94,10 @@ test('the handover submits the reviewed people in both story branches',()=>{
     const k=i*3,side=xyz[k]>0?1:-1;
     const point=pos.map((v,j)=>v+basis[0][j]*p[k]+basis[1][j]*p[k+1]+basis[2][j]*p[k+2]);
     assert.ok(point[1]>=.9785,role+' hand below desk');
-    const goal=side===models[role].press.side?actor.grips(side):actor.supportMark;
+    // After release Kade's palm travels above the tabletop. Check the
+    // flight and rest marks separately from the tabletop grip.
+    const goal=side!==models[role].press.side?actor.supportMark:
+     actor.fold?(age===3.55?[93.873,1.176,3.413]:[93.82,1.119,3.595]):actor.grips(side);
     near[+(side>0)]=Math.min(near[+(side>0)],Math.hypot(...point.map((x,k)=>x-goal[k])));
    }
    assert.ok(near.every(n=>n<.03),role+' grip '+age+' '+near);
@@ -142,8 +179,11 @@ test('both fitted hands clear the plate, loop and one another through the exchan
  const {crossings}=await import('../scripts/play/cast-crossings.mjs');
  const {run,stage}=bench(),tag=run('Landmarks.loanerTag().p'),turn=run('V.basis(.22)');
  const corners=Array.from({length:tag.length/3},(_,i)=>i);
- for(const age of [1,1.58,2.15,2.4,2.55,2.65,2.8,2.93,3,3.09,3.23,3.55]){
-  const {room:{tag:center},seen}=stage(age,6);
+ const dense=process.env.ROOK_SWEEP==='1';
+ const moments=dense?Array.from({length:146},(_,i)=>1.12+i/60):
+  [1,1.58,2.15,2.4,2.55,2.65,2.8,2.93,3,3.09,3.23,3.55];
+ for(const age of moments){
+  const {room:{tag:center},seen}=stage(age,age+4.2);
   const triangles=[],ids=[],vertices=[];
   function add(pos,basis,p,t,label){
    const remap=new Map();
@@ -154,9 +194,10 @@ test('both fitted hands clear the plate, loop and one another through the exchan
    }
    for(let i=0;i<t.length;i+=3){
     const y=p[3*t[i]+1]+pos[1];
-    if(y<.85||y>1.13)continue;
+    if(y<.83||y>1.13)continue;
     const id=vertex(t[i]),point=vertices[id];
-    if(Math.abs(point[0])>260||Math.abs(point[2])>960)continue;
+    // Include both pilots even at the outer end of the curved path.
+    if(Math.abs(point[0])>385||Math.abs(point[2])>960)continue;
     triangles.push([id,vertex(t[i+1]),vertex(t[i+2])]);
    }
   }
@@ -167,7 +208,21 @@ test('both fitted hands clear the plate, loop and one another through the exchan
    add(pos,basis,p,castIndex,key);
   }
   assert.equal(new Set(triangles.map(t=>ids[t[0]])).size,3);
-  const check=crossings({vertices,triangles},()=>true,(a,b)=>ids[a.t[0]]!==ids[b.t[0]]);
+  // Discard triangles entirely outside both other objects' bounds.
+  // At the start of the pass the hands are half a metre apart.
+  const bounds=new Map();
+  for(const tri of triangles){
+   const id=ids[tri[0]];
+   if(!bounds.has(id))bounds.set(id,{lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity]});
+   const {lo,hi}=bounds.get(id);
+   for(const j of tri)for(let k=0;k<3;k++){
+    lo[k]=Math.min(lo[k],vertices[j][k]);hi[k]=Math.max(hi[k],vertices[j][k]);
+   }
+  }
+  const boxes=[...bounds];
+  const possible=({t,lo,hi})=>boxes.some(([id,b])=>id!==ids[t[0]]&&
+   b.lo.every((v,k)=>v<=hi[k]&&b.hi[k]>=lo[k]));
+  const check=crossings({vertices,triangles},possible,(a,b)=>ids[a.t[0]]!==ids[b.t[0]]);
   assert.equal(check.hits.length,0,'intersections at '+age);
  }
 });
@@ -197,7 +252,7 @@ test('the finger pads meet the enamel and carry the same shadow across the slide
   assert.ok(gap>=0&&gap<.001,role+' separation at '+age+' = '+gap);
   assert.ok(sample(x,z)<140);
   assert.equal(sample(94.39,3.22),255);
-  snapshots.push({map,revision:map.revision,first:sample(93.899,3.343)});
+  snapshots.push({map,revision:map.revision,first:sample(94.022,3.343)});
  }
  assert.equal(snapshots.at(-1).map,snapshots[0].map);
  assert.ok(snapshots[0].revision<snapshots.at(-1).revision);
@@ -309,7 +364,7 @@ test('hardware poses match the software silhouettes and hand shadows without str
   });
   return {r,uploads,draws};
  })()`);
- for(const age of [.09,2.94,3.55]){
+ for(const age of [.09,2.94,3.55,4.8]){
   const {room}=stage(age,age===.09?4.65:age===3.55?3.74:6);
   room.cast=room.cast.map(a=>({...a,jaw:.64}));
   const actors=room.cast.filter(a=>a.restHands);
@@ -364,7 +419,7 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
  const {stage,models,run}=bench(),marks={},previous={},V=run("V");
  const point=(m,[x,y,z])=>[0,4,8].map(i=>m[i]*x+m[i+1]*y+m[i+2]*z+m[i+3]);
  const gap=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
- for(let frame=0;frame<=48;frame++){
+ for(let frame=0;frame<=60;frame++){
   const age=frame/10,{room,seen}=stage(age,frame*.25);
   assert.equal(room.camera.closeupDetail,true);
   for(const actor of room.cast){
@@ -410,7 +465,13 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
      assert.ok(gap(wrist,marks[role]??=wrist)<1e-6);
     }else{
      const elbow=point(frames[arm],e);
-     assert.ok(side*elbow[0]>.15,role+' elbow inside torso at '+age);
+     if(actor.fold){
+      // A crossed arm moves in front of the ribs. Measure perpendicular
+      // clearance to the leaned spine instead of lateral spread alone.
+      const base=point(frames[49],[0,.93,0]),top=point(frames[65],[0,1.404,0]);
+      const axis=V.unit(V.sub(top,base)),offset=V.sub(elbow,base);
+      assert.ok(V.len(V.cross(offset,axis))>.21,'fold against ribs at '+age);
+     }else assert.ok(side*elbow[0]>.15,role+' elbow inside torso at '+age);
     }
    }
    if(!actor.restHands)continue;
@@ -428,6 +489,44 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
    }
    assert.ok(low<.9796,role+' bracing hand floats at '+age);
   }
+ }
+});
+
+test('Kade clears her planted forearm, then rests on it through a breathing cycle',async()=>{
+ const {crossings}=await import('../scripts/play/cast-crossings.mjs');
+ const {run,stage,models}=bench(),cast=run('motorCast');
+ const {mesh:{p,castIndex},palm,xyz}=models.kade;
+ const moments=process.env.ROOK_SWEEP==='1'?Array.from({length:100},(_,i)=>2.9+i/60):[3.3,3.74,4.12,4.32,4.48];
+ for(const age of [...moments,5.2,6.18,7.1,8.5]){
+  const {room,seen}=stage(age,age+4.2);
+  const {pos,basis}=seen.find(d=>d.key.endsWith(files.kade));
+  // Work in mm. Split the sleeves in bind space, even when one hand
+  // crosses the centre of the chest and ends up on the opposite side.
+  const triangles=[],vertices=[],ids=[];
+  let low=Infinity,shadow;
+  for(let i=0;i<p.length;i+=3){
+   if(p[i+1]<.88||p[i+1]>1.32||Math.abs(xyz[i])<.13||xyz[i+1]>1.35||xyz[i+1]<.67)continue;
+   const point=pos.map((v,k)=>1000*(v+basis[0][k]*p[i]+basis[1][k]*p[i+1]+basis[2][k]*p[i+2]));
+   if(point[0]<93580)continue;
+   const side=xyz[i]>0?1:-1;
+   vertices[i/3]=point;ids[i/3]=side;
+   if(side>0&&!palm[i/3]&&point[0]>=93705&&point[1]<low){low=point[1];shadow=point}
+  }
+  for(let i=0;i<castIndex.length;i+=3){
+   const a=castIndex[i],b=castIndex[i+1],c=castIndex[i+2],q=vertices[a];
+   if(q&&vertices[b]&&vertices[c]&&q[2]>3300&&q[2]<3820&&q[1]<1200)triangles.push([a,b,c]);
+  }
+  const contacts=()=>crossings({vertices,triangles},()=>true,(a,b)=>ids[a.t[0]]!==ids[b.t[0]]).hits.length;
+  assert.equal(contacts(),0,'sleeves cross at '+age);
+  if(age<4.48)continue;
+  assert.ok(low>=978.5&&low<987,'low cuff at '+age+' = '+low);
+  const {x0,z0,pixels,density,w}=cast.handLight(room);
+  const at=Math.floor((shadow[2]/1000-z0)*density)*w+Math.floor((shadow[0]/1000-x0)*density);
+  assert.ok(pixels[at]<150,'missing elbow shadow at '+age);
+  // A small downward probe distinguishes a supported arm from a
+  // hovering sleeve. It never alters the game mesh.
+  for(const i in vertices)if(ids[i]>0)vertices[i][1]-=3;
+  assert.ok(contacts()>0,'arm floats above the other cuff at '+age);
  }
 });
 
@@ -485,7 +584,7 @@ test('both bracing hands open to the bench without crossing other fingers',async
 
 test('the pilots acquire the moving tag with each eye and return to their partner',()=>{
  const {stage,models}=bench();
- for(const age of [.1,.6,1.58,2.57,4.3]){
+ for(const age of [.1,.6,1.58,2.57,4.3,5.9]){
   const {room,seen}=stage(age,6);
   const pilots=room.cast.filter(a=>a.restHands);
   if(age===.6){
