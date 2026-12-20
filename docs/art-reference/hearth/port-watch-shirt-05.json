@@ -1,0 +1,814 @@
+{
+  "actor": "Port watch",
+  "revision": 5,
+  "inputs": {
+    "geometry": "95b8c11632b3195bacd42b10085260bc0804763f673fe60487118de0c48d61ce",
+    "portrait": "e6cfa999b8cb9431b9167c57caa6c1481a7e672e57adf2b3b64a81a2882ff8e5",
+    "stance": "96965514875f1f4ae31c007025e7e0b0b10790d2851f39d61a1ee79465a45594"
+  },
+  "pigment": {
+    "quilt": {
+      "id": "body-1",
+      "cell": [
+        201,
+        191,
+        30,
+        94
+      ],
+      "count": 2804,
+      "mean": [
+        49,
+        49,
+        53
+      ]
+    },
+    "rear": {
+      "id": "body-4",
+      "cell": [
+        150,
+        146,
+        62,
+        115
+      ],
+      "count": 7075,
+      "mean": [
+        53,
+        53,
+        57
+      ]
+    },
+    "sleeve": {
+      "id": "body-1",
+      "cell": [
+        132,
+        247,
+        24,
+        79
+      ],
+      "count": 1856,
+      "mean": [
+        48,
+        49,
+        54
+      ]
+    },
+    "inner": {
+      "id": "body-1",
+      "cell": [
+        236,
+        126,
+        10,
+        10
+      ],
+      "count": 100,
+      "mean": [
+        27,
+        28,
+        32
+      ]
+    },
+    "collar": {
+      "id": "body-4",
+      "cell": [
+        164,
+        98,
+        38,
+        9
+      ],
+      "count": 342,
+      "mean": [
+        45,
+        45,
+        50
+      ]
+    },
+    "waist": {
+      "id": "body-1",
+      "cell": [
+        187,
+        297,
+        46,
+        9
+      ],
+      "count": 414,
+      "mean": [
+        48,
+        48,
+        52
+      ]
+    },
+    "cuff": {
+      "id": "body-1",
+      "cell": [
+        130,
+        345,
+        21,
+        16
+      ],
+      "count": 326,
+      "mean": [
+        49,
+        49,
+        54
+      ]
+    },
+    "carrier": {
+      "id": "body-3",
+      "cell": [
+        136,
+        181,
+        32,
+        42
+      ],
+      "count": 1332,
+      "mean": [
+        51,
+        50,
+        55
+      ]
+    },
+    "guard": {
+      "id": "body-4",
+      "cell": [
+        77,
+        257,
+        16,
+        24
+      ],
+      "count": 384,
+      "mean": [
+        44,
+        44,
+        48
+      ]
+    },
+    "yoke": {
+      "id": "rear-1",
+      "cell": [
+        204,
+        251,
+        78,
+        19
+      ],
+      "count": 1371,
+      "mean": [
+        64,
+        62,
+        69
+      ]
+    },
+    "loop": {
+      "id": "rear-1",
+      "cell": [
+        397,
+        359,
+        26,
+        57
+      ],
+      "count": 1482,
+      "mean": [
+        46,
+        45,
+        50
+      ]
+    },
+    "weave": {
+      "id": "rear-1",
+      "cell": [
+        176,
+        340,
+        11,
+        67
+      ],
+      "count": 654,
+      "mean": [
+        83,
+        78,
+        69
+      ]
+    },
+    "thread": {
+      "id": "body-4",
+      "cell": [
+        130,
+        144,
+        10,
+        73
+      ],
+      "count": 729,
+      "mean": [
+        94,
+        90,
+        78
+      ]
+    },
+    "buckle": {
+      "id": "rear-1",
+      "cell": [
+        331,
+        491,
+        23,
+        28
+      ],
+      "count": 297,
+      "mean": [
+        75,
+        70,
+        61
+      ]
+    },
+    "pocket": {
+      "id": "body-1",
+      "cell": [
+        267,
+        195,
+        19,
+        10
+      ],
+      "count": 190,
+      "mean": [
+        45,
+        45,
+        48
+      ]
+    },
+    "flap": {
+      "id": "body-1",
+      "cell": [
+        267,
+        157,
+        19,
+        12
+      ],
+      "count": 188,
+      "mean": [
+        67,
+        66,
+        70
+      ]
+    },
+    "welt": {
+      "id": "body-1",
+      "cell": [
+        262,
+        164,
+        6,
+        40
+      ],
+      "count": 176,
+      "mean": [
+        43,
+        43,
+        46
+      ]
+    },
+    "tape": {
+      "id": "body-1",
+      "cell": [
+        236,
+        199,
+        11,
+        72
+      ],
+      "count": 699,
+      "mean": [
+        53,
+        53,
+        57
+      ]
+    },
+    "teeth": {
+      "id": "body-1",
+      "cell": [
+        239,
+        164,
+        4,
+        108
+      ],
+      "count": 308,
+      "mean": [
+        82,
+        80,
+        83
+      ]
+    },
+    "metal": {
+      "id": "body-1",
+      "cell": [
+        237,
+        139,
+        9,
+        15
+      ],
+      "count": 44,
+      "mean": [
+        103,
+        102,
+        105
+      ]
+    },
+    "snap": {
+      "id": "rear-1",
+      "cell": [
+        429,
+        496,
+        12,
+        12
+      ],
+      "count": 87,
+      "mean": [
+        53,
+        52,
+        58
+      ]
+    },
+    "seam": {
+      "id": "rear-1",
+      "cell": [
+        244,
+        270,
+        54,
+        8
+      ],
+      "count": 324,
+      "mean": [
+        71,
+        69,
+        70
+      ]
+    }
+  },
+  "clearance": {
+    "shape": {
+      "name": "Port watch padded vest and sleeves",
+      "rings": [
+        586,
+        314,
+        188,
+        176
+      ],
+      "euler": -2,
+      "pinches": 0,
+      "connected": true
+    },
+    "panels": [
+      {
+        "name": "Raised storm collar",
+        "rings": [
+          753
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Hem tape",
+        "rings": [
+          586,
+          582
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right shirt cuff",
+        "rings": [
+          184,
+          176
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right elbow reinforcement",
+        "rings": [
+          330
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right sleeve carrier",
+        "rings": [
+          394
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right loop patch 0",
+        "rings": [
+          176
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right loop patch 1",
+        "rings": [
+          166
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right shoulder cap",
+        "rings": [
+          330
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left shirt cuff",
+        "rings": [
+          196,
+          188
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left elbow reinforcement",
+        "rings": [
+          308
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left sleeve carrier",
+        "rings": [
+          394
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left loop patch 0",
+        "rings": [
+          188
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left loop patch 1",
+        "rings": [
+          172
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left shoulder cap",
+        "rings": [
+          318
+        ],
+        "euler": 1,
+        "pinches": 0,
+        "connected": true
+      }
+    ],
+    "openings": [
+      {
+        "name": "hem",
+        "height": [
+          976.631,
+          981.95
+        ],
+        "vertexGapMm": 13.519
+      },
+      {
+        "name": "neck",
+        "height": [
+          1446.918,
+          1518
+        ],
+        "vertexGapMm": 7.34
+      },
+      {
+        "name": "left cuff",
+        "height": [
+          842.793,
+          862.819
+        ],
+        "vertexGapMm": 3.704
+      },
+      {
+        "name": "right cuff",
+        "height": [
+          844.75,
+          863.788
+        ],
+        "vertexGapMm": 7.419
+      }
+    ],
+    "handHem": {
+      "right": 110.096,
+      "left": 111.501
+    },
+    "triangles": 387044,
+    "crossings": {
+      "body": 0,
+      "shell": 0,
+      "self": {},
+      "hardware": 0,
+      "joined": 19929,
+      "attachments": 36287
+    }
+  },
+  "role": "port-watch",
+  "parts": 673,
+  "triangles": 587810,
+  "mesh": "79d993c1a38952bd130a35cc2543f27e3bf11c8754149056088a5e53b8f5dfc6",
+  "results": {
+    "body-1": {
+      "rows": [
+        128,
+        346
+      ],
+      "samples": 438,
+      "meanPx": 3.785,
+      "p95Px": 10,
+      "maxPx": 12,
+      "meanCentreShiftPx": 1.237,
+      "meanAbsoluteWidthErrorPx": 7.329,
+      "render": "d500983211b255938a48f8caddde078bada27bad764588fe218fa04ddc503846"
+    },
+    "body-4": {
+      "rows": [
+        125,
+        344
+      ],
+      "samples": 440,
+      "meanPx": 2.529,
+      "p95Px": 5.75,
+      "maxPx": 9,
+      "meanCentreShiftPx": -0.156,
+      "meanAbsoluteWidthErrorPx": 4.498,
+      "render": "0067e5d1ac51539080afb82b4564e2cbd4609e4a98d09b90c9dce38c187464f0"
+    },
+    "body-3": {
+      "rows": [
+        125,
+        344
+      ],
+      "samples": 440,
+      "meanPx": 4.565,
+      "p95Px": 16.5,
+      "maxPx": 26.5,
+      "meanCentreShiftPx": 3.23,
+      "meanAbsoluteWidthErrorPx": 8.338,
+      "render": "a70b2a48c57541830595908f4f231947dfd05bfbb43b17f3ae29f27b2505d955"
+    },
+    "body-5": {
+      "rows": [
+        126,
+        345
+      ],
+      "samples": 440,
+      "meanPx": 5.611,
+      "p95Px": 23,
+      "maxPx": 30.667,
+      "meanCentreShiftPx": -3.991,
+      "meanAbsoluteWidthErrorPx": 9.91,
+      "render": "7f9885ed4b7a159ae34e9b792bdb8ef57aac2c02b5d0353dd0bed49d4887a64d"
+    },
+    "body-2": {
+      "rows": [
+        129,
+        347
+      ],
+      "samples": 438,
+      "meanPx": 6.511,
+      "p95Px": 15.664,
+      "maxPx": 18.917,
+      "meanCentreShiftPx": 6.438,
+      "meanAbsoluteWidthErrorPx": 7.074,
+      "render": "f93df8d8de8fbb2550c0e1f74b1a48b85f191c138f69b229faec1acacd280767"
+    },
+    "body-6": {
+      "rows": [
+        129,
+        347
+      ],
+      "samples": 438,
+      "meanPx": 3.433,
+      "p95Px": 8,
+      "maxPx": 9.188,
+      "meanCentreShiftPx": -3.2,
+      "meanAbsoluteWidthErrorPx": 3.659,
+      "render": "2c38d77b7b1bbced0dd2118e09ce6fe90ecab6e70bcd3be1cb78beeb951cacc2"
+    },
+    "rear-1": {
+      "rows": [
+        256,
+        684
+      ],
+      "samples": 858,
+      "meanPx": 15.112,
+      "p95Px": 27,
+      "maxPx": 30,
+      "meanCentreShiftPx": 5.191,
+      "meanAbsoluteWidthErrorPx": 29.031,
+      "render": "cd3edd37611b48c264e23ff8f94d76a14e555cfc990a7f5d961e75b342456ee1"
+    },
+    "rear-2": {
+      "rows": [
+        256,
+        684
+      ],
+      "samples": 858,
+      "meanPx": 17.612,
+      "p95Px": 33.938,
+      "maxPx": 38.714,
+      "meanCentreShiftPx": -6.899,
+      "meanAbsoluteWidthErrorPx": 34.494,
+      "render": "755262003538f083c93d71c6ce0000e70f127c2ddbaeb5ec17f9ae1978de9498"
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "3ec40d868da8b8fa554ea80a2053ef472539077d15e2424af93ed8381a850d88"
+    },
+    {
+      "yaw": 15,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "52bd897ec1082ff9cd4249eb5b55fdbaaeef565421aaec78a978d96b2c0c203a"
+    },
+    {
+      "yaw": 30,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "ba5a43a99d02dc10a028730c8628e861b18d72312ab1f37b7b05d2d09ac92847"
+    },
+    {
+      "yaw": 45,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "f679d8965125fdbc238729fe7e0a3aac6e64e550e708a903eda10a017ed012fc"
+    },
+    {
+      "yaw": 60,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "202a9c608dbf00ce1a423718d769806d1f3dc3dac2c06533bbc9db0e2acec24a"
+    },
+    {
+      "yaw": 75,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "13680bbfcc1b5b20cefb39b5e04ab8a91f70fb6d68cf5c2658b0b31d853d95b2"
+    },
+    {
+      "yaw": 90,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "0b129fa58fb078dcde405ea7e67f7496164ccf3769dc201849ee6b53afb9f19b"
+    },
+    {
+      "yaw": 105,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "52bac39e32a28c3ba8f839f92994e9fe5a4d077a8fbc44ca8e44299d3a9fc519"
+    },
+    {
+      "yaw": 120,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "ebd4277652c4ee56a790ae806771a6e03a3c64ebdaef9a0362fb62b68a374603"
+    },
+    {
+      "yaw": 135,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "de4e75605286cc5b5995b4440d8a86d5e39993b7659bdb4c6b8ac73218ab1d7d"
+    },
+    {
+      "yaw": 150,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "a7c9d0ffab1ccf9eeddd2a83e11b08b32e61033f5dce994d80fdf6d4295b1e3c"
+    },
+    {
+      "yaw": 165,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "13f10d8b3a89b7402c4673dc34257fd24a4f14c367a4761e06e2796af05f689e"
+    },
+    {
+      "yaw": 180,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "bae97bc9fe6fe3a85ca1d31d524416905abdd9ec88b46f284320a3ffe4ed55bd"
+    },
+    {
+      "yaw": 195,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "69c9bd5d3e7b64f3f4e48aa97672a7dfe1ee9fe93d9c5acf76f7a1988970c8f1"
+    },
+    {
+      "yaw": 210,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "fb53f3ed8145611e2eec794f7adbcc5a40b7fab897eb678c04e0ae03b99c3f9b"
+    },
+    {
+      "yaw": 225,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "e1cc448e32be1f8183fb035c691f1267139cf579d67040c2d88d849e9526bf5f"
+    },
+    {
+      "yaw": 240,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "f62bd3157c66ffd983e8758f0bd847bed2617e88550b514a25d469e6a1777da8"
+    },
+    {
+      "yaw": 255,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "da6e7c9db1e33e6ce74fe8cbb5a198c623d0bf60bb3ec5d820bec474e98afba8"
+    },
+    {
+      "yaw": 270,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "8a3752ae171ea4c861a36dc7b8463798ce5404c1dc45de7722eafcb0f69df3b8"
+    },
+    {
+      "yaw": 285,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "efd1fc009b4f9b438b0836485c289bd0bd8ae1af985b90507c527e9740645bb1"
+    },
+    {
+      "yaw": 300,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "3c67778dde6823277316a58bc2f35f6fe3b02e20b0e2b2359f177e52b4b8ccf8"
+    },
+    {
+      "yaw": 315,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "8ffc694651e2e564c2879d38b0c0a26a940d5c0517b154d76c47725172d1f2b3"
+    },
+    {
+      "yaw": 330,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "87561f3dd24d2963af36bdd04695a74c496ad7eb2a96e3c4eba021917170388f"
+    },
+    {
+      "yaw": 345,
+      "exposed": 0,
+      "missing": 0,
+      "holes": 0,
+      "render": "1e1fc8bf2fe2361a352bef82083854108fdf82fa05c13ee07d3766f0ef4f5eb3"
+    }
+  ],
+  "page": "eb403cfff58d86903c011db57e438b210ea4c25c2aedd62b6cbb8ed1b5cb5f48"
+}

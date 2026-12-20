@@ -79,3 +79,27 @@ node --test tests/guard-stance.test.mjs
 # Only when the original service has stopped
 node scripts/play/guard-stance-review.mjs serve "$GUARD_STANCE"
 ```
+
+## Station jacket 05
+
+[Paintings and 24 turns](http://127.0.0.1:9196/) · [Measurements](art-reference/hearth/guard-shirt-05.json)
+
+The jacket has six quilt channels on each front, five across the back, a separate utility pouch on his left, a zip of 212 teeth, olive tapes, double-sided shoulder straps, belt guides, elbow reinforcements and wrist tabs. The fitted head and body are unchanged. Eleven masked swatches come from the guard’s own portrait, body and rear sheets. The painted shoulder straps disappear behind his neck in several views, so the run over each shoulder is inferred. The strap still makes a fairly sharp turn there.
+
+The four-opening shell has one connected component, no flat triangles and no broken vertex fans. The strict crossing check found no body or same-piece intersections. Sewn overlaps and hardware intersections connect all components to the shell. These counts exclude reversed linings. Each visible harness has 2,576 samples. At every sample the distance to a jacket, shoulder or quilt support **vertex** is at most 11.475 mm including thickness, with both ends within 2.917 mm. These are conservative bounds for the tested vertices. They do not prove continuous contact. The largest gaps lie over the quilt troughs.
+
+The turn check found no missing reverse coverage, background inside the central chest or throat windows, or exposed blue above the waist or highest point of each sloping wrist rim plus 2 mm. It permits the inner wrist visible through the opening. Native outer-edge errors average 2.84–6.21 px across the six standing cells and 18.18 and 20.72 px in the two larger rear paintings. They compare outlines only. The arms and head turn differ in the rear art.
+
+Two builds matched. Six tests passed with all sources and both earlier archives.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export GUARD_PORTRAIT="$reviews/guard-portrait-03" GUARD_STANCE="$reviews/guard-stance-04"
+export GUARD_SHIRT="$work/guard-shirt-05"
+node scripts/play/guard-shirt-review.mjs "$ROOK_DONOR" "$GUARD_PORTRAIT" "$GUARD_STANCE" "$GUARD_SHIRT" "$work/shirt.json"
+cmp "$work/shirt.json" docs/art-reference/hearth/guard-shirt-05.json
+node --test tests/guard-shirt.test.mjs
+# Only when the original service has stopped
+node scripts/play/guard-shirt-review.mjs serve "$GUARD_SHIRT"
+```

@@ -1,6 +1,6 @@
 # Lantern lookout · Portrait 03
 
-Mair's daughter is the young adult in the rust flight jacket. This is a head and neck candidate for visual review. It ends at the lower neck and has no outfit, pose, animation or game integration. The [portrait workbook](http://127.0.0.1:9154/) turns one model and records pins. The [comparison](http://127.0.0.1:9154/check.html) shows the six paintings beside the model, with a gallery 02 switch, overlay, eight details, eight extra turns and four layer checks.
+The young adult in the rust flight jacket is the lost tow pilot’s daughter. She lived with Mair that winter and now works the traffic desk. See [the Lantern dialogue](../src/wayfarer.js#L42-L51). This is a head and neck candidate for visual review. It ends at the lower neck and has no outfit, pose, animation or game integration. The [portrait workbook](http://127.0.0.1:9154/) turns one model and records pins. The [comparison](http://127.0.0.1:9154/check.html) shows the six paintings beside the model, with a gallery 02 switch, overlay, eight details, eight extra turns and four layer checks.
 
 ## Evidence
 
