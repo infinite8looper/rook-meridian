@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Lantern and Beckford portraits
+
+**Local portraits** · [Mair Bell](http://127.0.0.1:9152/check.html) · [Van Esch](http://127.0.0.1:9153/check.html) · [Lantern lookout](http://127.0.0.1:9154/check.html) · [Pin links and earlier studies](NEUTRAL-CAST.md). Compare the original angles, individual controls and intermediate turns. Mair has separate hoops. Van Esch’s scarf is provisional. All three still have greater colour error in the front and both profiles than gallery 02. Mair’s front silhouette regressed, with mean overlap rising from .795 to .886 over all six views. [Guide updates](CAST-FITTING-GUIDE.md#checks-from-mair-van-esch-and-the-lookout) cover attachment tests and material boundaries.
+
+**Next** · Check /notes for feedback. The 04 engineering fits for these three are under way, ports 9155–9157 in that order, then 05 garments over the measured forms. Keep 03 fixed. Roster now 13/20 with individual studies. Remaining first passes are porter, orderly, fitter, clerk, Slate medic, guard and port watch. Keep one actor per lead under the current four-slot limit and reserve primary review. No posing or live replacements yet.
+
+**Verified** · Each pair of 03 exports matched and all three pin logs were empty. 25 tests passed with no skips using ROOK_DONOR, ROOK_PYTHON, MAIR_PORTRAIT, VAN_ESCH_03 and LOOKOUT_PORTRAIT under Reviews/<role>-portrait-03, plus VAN_ESCH_BASELINE at Reviews/neutral-cast-02/van-esch. Run node --test tests/mair-*.test.mjs tests/{lookout,van-esch}-portrait.test.mjs and npm run build:verify. Live layout and responsiveness still need a browser check.
+
 ## December 20 · Hands and dressed neutral reviews
 
 **Reviews on the Mac** · [Father 08](http://127.0.0.1:9149/check.html) · [Daughter 08](http://127.0.0.1:9150/check.html) · [Patient 08](http://127.0.0.1:9151/check.html) · [Pin links, 07 hand studies and earlier comparisons](NEUTRAL-CAST.md). Click captions to turn and annotate. Keep the review folders and logs together. Pins are version specific. See each actor’s fitting notes for the exact rebuilds. No posing or game replacement before neutral approval. The father’s hood is flat, the daughter’s curls and sleeves are stiff, and the patient needs a taller collar and fuller nape. Two blue samples remain in the patient's magnified −56° shoulder stress check.

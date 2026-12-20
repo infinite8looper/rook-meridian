@@ -1,0 +1,791 @@
+{
+  "study": "af97043e46d12d29bb0cdc37b30e24891dd38583e733fa017ad88494b8529314",
+  "page": "8312cc4562b3d6f5abbff2026d5be3c2f1f4499ca8126ee337aca92510a8611b",
+  "previous": "4edc7123c8ac18e14f2d3b051373947f9ba82545941c4737ce693bd3c698eeca",
+  "rows": [
+    0,
+    359
+  ],
+  "samples": 4,
+  "fibres": 15246,
+  "triangles": 2216098,
+  "results": {
+    "face-1": {
+      "gallery": {
+        "shared": 72536,
+        "missing": 496,
+        "extra": 17744,
+        "iou": 0.7990658323786023,
+        "sharedRGB": 10.638032609095253
+      },
+      "portrait": {
+        "shared": 71944,
+        "missing": 1088,
+        "extra": 4911,
+        "iou": 0.9230334988388951,
+        "sharedRGB": 13.184541680566367
+      }
+    },
+    "face-2": {
+      "gallery": {
+        "shared": 79672,
+        "missing": 423,
+        "extra": 14052,
+        "iou": 0.8462510754458453,
+        "sharedRGB": 20.310866218161127
+      },
+      "portrait": {
+        "shared": 78403,
+        "missing": 1692,
+        "extra": 5063,
+        "iou": 0.9206768594847226,
+        "sharedRGB": 16.047689501677233
+      }
+    },
+    "face-3": {
+      "gallery": {
+        "shared": 81511,
+        "missing": 8968,
+        "extra": 3780,
+        "iou": 0.8647556201529827,
+        "sharedRGB": 11.726707642731247
+      },
+      "portrait": {
+        "shared": 87683,
+        "missing": 2796,
+        "extra": 3163,
+        "iou": 0.936364024689776,
+        "sharedRGB": 15.408167299628586
+      }
+    },
+    "face-4": {
+      "gallery": {
+        "shared": 65045,
+        "missing": 4732,
+        "extra": 19102,
+        "iou": 0.7318376669404472,
+        "sharedRGB": 16.668045199477284
+      },
+      "portrait": {
+        "shared": 68273,
+        "missing": 1504,
+        "extra": 5658,
+        "iou": 0.9050573341287201,
+        "sharedRGB": 11.343962230066547
+      }
+    },
+    "face-5": {
+      "gallery": {
+        "shared": 85510,
+        "missing": 2921,
+        "extra": 5797,
+        "iou": 0.9074797300165556,
+        "sharedRGB": 12.959681128912798
+      },
+      "portrait": {
+        "shared": 85916,
+        "missing": 2515,
+        "extra": 5727,
+        "iou": 0.9124662800824147,
+        "sharedRGB": 17.984232661359158
+      }
+    },
+    "face-6": {
+      "gallery": {
+        "shared": 79603,
+        "missing": 1275,
+        "extra": 17711,
+        "iou": 0.8074227347878566,
+        "sharedRGB": 22.768254127775755
+      },
+      "portrait": {
+        "shared": 79072,
+        "missing": 1806,
+        "extra": 3648,
+        "iou": 0.9354754750017746,
+        "sharedRGB": 17.662328847969782
+      }
+    }
+  },
+  "comparison": "3d920ef0618c7fb6d1101901f108c9da0056ae2e4cedc5b9c851519d82da0780",
+  "sources": {
+    "body.png": "607bdb10b34926ea8d79d8ac6fedaf4db761b72edb459ab80cbada8424bb4eca",
+    "face.png": "ba7e3e9a591ead633cd4c66b7df42385ba1db7543b2ba9a3e8d94fea171d241d",
+    "rear.png": "8530d2e3bdcf86a13df11596fe165678563c7665878c17b532ce04878e54afd3",
+    "reference.json": "92c29c85c1de3574c02594ba6d5c27352f473647e7d59194f3b24d4c9719461b",
+    "detections.json": "6ed0d30e04bc05ad7fec10b5760a74585391dce549f52d7b83122213d583a068"
+  },
+  "geometry": "75ccd1bfed4c20a3dcf40117b0515bbecde4dccfdd74397c7e69c1f00d569a95",
+  "structure": {
+    "controls": {
+      "base": 4,
+      "mass": 1,
+      "hair": 8658,
+      "ends": 5728,
+      "brows": 860
+    },
+    "range": [
+      1470,
+      1736.278
+    ],
+    "roots": {
+      "wave": {
+        "count": 13296,
+        "external": 0,
+        "min": 1.7766,
+        "max": 2.0818
+      },
+      "sweep": {
+        "count": 1090,
+        "external": 0,
+        "min": 1.8963,
+        "max": 1.905
+      },
+      "brow": {
+        "count": 650,
+        "external": 0,
+        "min": 0.6688,
+        "max": 0.6724
+      },
+      "lash": {
+        "count": 210,
+        "external": 0,
+        "min": 0.8309,
+        "max": 0.8429
+      }
+    },
+    "head": {
+      "triangles": 131142,
+      "strictCrossings": 0
+    }
+  },
+  "swatches": {
+    "skin": 28177,
+    "lip": 1569,
+    "cheeks": [
+      7551,
+      9819
+    ],
+    "ears": [
+      3084,
+      3201
+    ],
+    "throat": 8767,
+    "nape": 5577,
+    "brow": 327,
+    "waves": 40381,
+    "curls": [
+      23727,
+      33677,
+      47498,
+      49645,
+      36693,
+      25991
+    ]
+  },
+  "cameras": {
+    "face-1": {
+      "settings": [
+        0,
+        274.8,
+        1.5727981651376146,
+        0.3355176933158584,
+        -0.24
+      ],
+      "landmarks": {
+        "count": 18,
+        "used": 18,
+        "meanPx": 1.5846,
+        "maxPx": 3.9564
+      },
+      "globeErrorPx": [
+        0.5358,
+        1.0579
+      ],
+      "eyes": [
+        436,
+        438.75
+      ],
+      "hair": [
+        32683.5,
+        820.75
+      ],
+      "face": [
+        14308.75,
+        30451.75
+      ],
+      "border": 0,
+      "rgba": "aad0ba772ba3d5a05e57e352910c442c9c1a5a0fb79438cc783d00096058be5b"
+    },
+    "face-2": {
+      "settings": [
+        34.5,
+        251.8,
+        1.5675412087912088,
+        0.3516483516483517,
+        -0.46
+      ],
+      "landmarks": {
+        "count": 18,
+        "used": 0,
+        "meanPx": 3.2295,
+        "maxPx": 7.2244
+      },
+      "globeErrorPx": [
+        1.921,
+        2.3338
+      ],
+      "eyes": [
+        332.75,
+        278.5
+      ],
+      "hair": [
+        40059.5,
+        1023
+      ],
+      "face": [
+        11567.5,
+        32486.25
+      ],
+      "border": 0,
+      "rgba": "6e5ec15eb2432bb5ed557c26090bf3f2a77adb20343971565f5156dc9e305afe"
+    },
+    "face-3": {
+      "settings": [
+        90,
+        247.4,
+        1.5627611940298507,
+        0.3638948116560057,
+        0.2
+      ],
+      "landmarks": {
+        "count": 16,
+        "used": 16,
+        "meanPx": 1.8107,
+        "maxPx": 3.4597
+      },
+      "globeErrorPx": [
+        0.5568,
+        null
+      ],
+      "eyes": [
+        65.75,
+        0
+      ],
+      "hair": [
+        52750.25,
+        1864.25
+      ],
+      "face": [
+        7109,
+        31527
+      ],
+      "border": 0,
+      "rgba": "fb38af4cd823820bcfca65a2088da653096de858f3f2830fb059e45428033a1b"
+    },
+    "face-4": {
+      "settings": [
+        180,
+        258.2,
+        1.5713758389261745,
+        0.34362416107382554,
+        0
+      ],
+      "landmarks": null,
+      "globeErrorPx": [
+        null,
+        null
+      ],
+      "eyes": [
+        0,
+        0
+      ],
+      "hair": [
+        61356.5,
+        1911.25
+      ],
+      "face": [
+        88,
+        13949.25
+      ],
+      "border": 0,
+      "rgba": "54a6610d7e5b4607bd37ba25a425b4bd34f249cb5ca591e7bbdd21a23123ebe8"
+    },
+    "face-5": {
+      "settings": [
+        -90,
+        273.1,
+        1.5619922151450814,
+        0.3623496107572541,
+        -0.25
+      ],
+      "landmarks": {
+        "count": 16,
+        "used": 16,
+        "meanPx": 1.8488,
+        "maxPx": 3.5659
+      },
+      "globeErrorPx": [
+        null,
+        4.9427
+      ],
+      "eyes": [
+        0,
+        66.25
+      ],
+      "hair": [
+        51264,
+        1667.25
+      ],
+      "face": [
+        9475.25,
+        31629.25
+      ],
+      "border": 0,
+      "rgba": "6bd6b803f84512ea0e87e7e224fbdbfe47d70379d9fa5feb63a478b523916661"
+    },
+    "face-6": {
+      "settings": [
+        -35.4,
+        268.5,
+        1.5655211952744963,
+        0.3558026407227241,
+        -1.84
+      ],
+      "landmarks": {
+        "count": 18,
+        "used": 0,
+        "meanPx": 4.0445,
+        "maxPx": 7.1739
+      },
+      "globeErrorPx": [
+        1.4871,
+        4.4613
+      ],
+      "eyes": [
+        267,
+        321.75
+      ],
+      "hair": [
+        36957.25,
+        996.75
+      ],
+      "face": [
+        15109.75,
+        31719.5
+      ],
+      "border": 0,
+      "rgba": "00ee8f85a5e3eaba1dadd7847bf9f1342d5ca6460c33c8b930ace79daf2fa273"
+    }
+  },
+  "rotations": {
+    "0": {
+      "eyes": [
+        439,
+        439
+      ],
+      "hair": [
+        32646,
+        860
+      ],
+      "face": [
+        14313,
+        30453
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "1dacae46831086c5367ea3b42ba5db5e5d4ef775a2b09b1084e1c2936aedb62d"
+    },
+    "15": {
+      "eyes": [
+        440,
+        400
+      ],
+      "hair": [
+        36548,
+        801
+      ],
+      "face": [
+        13083,
+        31391
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "b5818119c5e0b22cc31b6b01fb88f887486afaca44a1213537cef6f6a8e44eb8"
+    },
+    "30": {
+      "eyes": [
+        391,
+        330
+      ],
+      "hair": [
+        42267,
+        972
+      ],
+      "face": [
+        11757,
+        34191
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "66295f542943546f050c9a5ea4a0cd1470dfd8672e9771c79e913d56b5e9909d"
+    },
+    "45": {
+      "eyes": [
+        307,
+        212
+      ],
+      "hair": [
+        48075,
+        1355
+      ],
+      "face": [
+        10194,
+        36080
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "21cf8010449b9620467a74820a1ee8af2b373105eaca60ddc89bf75133c414cf"
+    },
+    "60": {
+      "eyes": [
+        223,
+        35
+      ],
+      "hair": [
+        53254,
+        1781
+      ],
+      "face": [
+        8656,
+        37054
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "aad04f3554d076a79177539eecfe74aaad1631609fcb88a7a08e4c4415e034e2"
+    },
+    "75": {
+      "eyes": [
+        146,
+        0
+      ],
+      "hair": [
+        57755,
+        2090
+      ],
+      "face": [
+        7388,
+        37181
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "f09b9172c230abc02c3c449e4df34238d4bd75568c52c253a629b9af60b5ab1d"
+    },
+    "90": {
+      "eyes": [
+        79,
+        0
+      ],
+      "hair": [
+        62089,
+        2184
+      ],
+      "face": [
+        6012,
+        35727
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "a74549036599f9db9e766065747d6b59267b0df9af0271cb04740e0a88c7016f"
+    },
+    "105": {
+      "eyes": [
+        36,
+        0
+      ],
+      "hair": [
+        66241,
+        2145
+      ],
+      "face": [
+        4427,
+        32769
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "cfce75273d5d347a1b8511767c0585e281196109cf464e7e466d8b762fcbc9a0"
+    },
+    "120": {
+      "eyes": [
+        3,
+        0
+      ],
+      "hair": [
+        69321,
+        2085
+      ],
+      "face": [
+        2678,
+        28408
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "24aa15af2858ddae76439db329404a6fac9d7ba33ad91362b543e839cb68bb91"
+    },
+    "135": {
+      "eyes": [
+        0,
+        0
+      ],
+      "hair": [
+        70262,
+        1918
+      ],
+      "face": [
+        1383,
+        23946
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "4802cbc102961be97f7a617b14bc5c77950bcc4663058bd9bfadc96cd8ef2f27"
+    },
+    "150": {
+      "eyes": [
+        0,
+        0
+      ],
+      "hair": [
+        69292,
+        2143
+      ],
+      "face": [
+        535,
+        19201
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "8f1107126a1b270fb4ef61e555ab2fb48c925776857c4062daf8c95618452837"
+    },
+    "165": {
+      "eyes": [
+        0,
+        0
+      ],
+      "hair": [
+        67017,
+        2153
+      ],
+      "face": [
+        27,
+        14524
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "d6e936cfee379331e834e15a577c7515bfe58b91f5a95ce0ef43f835b801f11e"
+    },
+    "180": {
+      "eyes": [
+        0,
+        0
+      ],
+      "hair": [
+        64352,
+        1979
+      ],
+      "face": [
+        79,
+        13821
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "fe4bc65ea6850eaed2060caee67c85962b7dde295fc8fea5fbd2cf6b1aa807f4"
+    },
+    "195": {
+      "eyes": [
+        0,
+        0
+      ],
+      "hair": [
+        66104,
+        1761
+      ],
+      "face": [
+        223,
+        15257
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "ac087a21b008562b3473a8d1720cad070034279ab5add6c601051826f5b1c9bb"
+    },
+    "210": {
+      "eyes": [
+        0,
+        0
+      ],
+      "hair": [
+        68345,
+        1563
+      ],
+      "face": [
+        625,
+        19978
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "d25cc60c016f1ca3855751e321b70691ff809554f518fb603520bda63ba85d90"
+    },
+    "225": {
+      "eyes": [
+        0,
+        0
+      ],
+      "hair": [
+        68541,
+        1522
+      ],
+      "face": [
+        1725,
+        24682
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "52d9a7919e9a4c10ed7563e90b02273ca4203ac33f8e6218aac9bd470b3495ed"
+    },
+    "240": {
+      "eyes": [
+        0,
+        7
+      ],
+      "hair": [
+        66955,
+        1563
+      ],
+      "face": [
+        3518,
+        28912
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "5021226082e0d6973fa595065e3dd41a1ce75d7d2ed852fe09eb85e022cc7fcc"
+    },
+    "255": {
+      "eyes": [
+        0,
+        32
+      ],
+      "hair": [
+        63665,
+        1716
+      ],
+      "face": [
+        5970,
+        32996
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "30140b628e26593978ee1fdfc7370c189e407d34a84f0b08d5df8d38a2265908"
+    },
+    "270": {
+      "eyes": [
+        0,
+        80
+      ],
+      "hair": [
+        59778,
+        2001
+      ],
+      "face": [
+        8514,
+        35644
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "d81ef6a85ec8d6059bd48e80833ceadcc08fbb1ab8ef3acdc8352e3f4b2cbe50"
+    },
+    "285": {
+      "eyes": [
+        0,
+        142
+      ],
+      "hair": [
+        55515,
+        1939
+      ],
+      "face": [
+        11026,
+        36883
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "d5f9eaa367d34bdc2e42ce84ccf8a97d53d6f1595d5b43901cb81711d3a404b8"
+    },
+    "300": {
+      "eyes": [
+        35,
+        226
+      ],
+      "hair": [
+        50616,
+        1717
+      ],
+      "face": [
+        13115,
+        36550
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "4422deef3e5428882dd923a5523ac0801236d453808754467b7472d2ee3aacee"
+    },
+    "315": {
+      "eyes": [
+        212,
+        312
+      ],
+      "hair": [
+        44811,
+        1372
+      ],
+      "face": [
+        14575,
+        35506
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "0a1b3218ffc0ba733c69155896cf4310b7a7f96f0ef1c9b849edf980020207e3"
+    },
+    "330": {
+      "eyes": [
+        327,
+        391
+      ],
+      "hair": [
+        39825,
+        954
+      ],
+      "face": [
+        15150,
+        33639
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "2144a11fa756d6953dec1bf5129130d33e91b63edbed958f12bf87f125b8d015"
+    },
+    "345": {
+      "eyes": [
+        401,
+        438
+      ],
+      "hair": [
+        35234,
+        842
+      ],
+      "face": [
+        14958,
+        30929
+      ],
+      "border": 0,
+      "gaps": 0,
+      "rgba": "2a435145b0ac9603ce1a7a8cd648c95a2fd839df36ade2432a6f6739cb1aeeb5"
+    }
+  }
+}

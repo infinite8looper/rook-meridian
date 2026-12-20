@@ -4,7 +4,17 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have individual portraits. Seven more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Lantern and Beckford portraits 03
+
+On the review Mac, choose a comparison, then a caption to turn that angle and leave feedback. **Show gallery** switches back to the early fit. Use **Overlay** to compare contours against the painting. Pins belong to the exact model version you saw.
+
+| Actor | Compare | Inspect | Pin log | Check first |
+| --- | --- | --- | --- | --- |
+| [Mair Bell](MAIR-FITTING.md) | [Paintings](http://127.0.0.1:9152/check.html) | [Turn and pin](http://127.0.0.1:9152/) | [Notes](http://127.0.0.1:9152/notes) | Eyelids, jaw, hoops and knot height |
+| [Van Esch](VAN-ESCH-FITTING.md) | [Paintings](http://127.0.0.1:9153/check.html) | [Turn and pin](http://127.0.0.1:9153/) | [Notes](http://127.0.0.1:9153/notes) | Lips under moustache, cheek beard, crown and scarf |
+| [Lantern lookout](LOOKOUT-FITTING.md) | [Paintings](http://127.0.0.1:9154/check.html) | [Turn and pin](http://127.0.0.1:9154/) | [Notes](http://127.0.0.1:9154/notes) | Profile eyes, exposed ears and short curls at the nape |
 
 ## Dressed neutral studies 08
 
