@@ -144,3 +144,44 @@ VAN_ESCH_05="$scratch/first" node --test tests/van-esch-shirt.test.mjs
 ```
 
 The archive is `$reviews/van-esch-shirt-05`. Serve the verified page with `node scripts/play/van-esch-shirt-review.mjs serve "$reviews/van-esch-shirt-05"`.
+
+## Work trousers and walking boots 06
+
+[Read-only comparison](http://127.0.0.1:9162/) · [fit report](art-reference/hearth/van-esch-lower-06.json)
+
+The same 04 stance and cameras carry the complete 05 field coat. The eight paired views use the measured cell positions. Blue hands remain visible. Open a turn to inspect it, or enlarge one of the four details for eyelets, turn-ups, heel counters and the underside. The sole view isolates the boots to avoid projecting the torso behind the tread.
+
+The leg draft follows the front and both profile contours, with extra room over the knees, a narrower hidden waist and pressure folds above the sloping turn-ups. The 905 mm waist, covered fly and waistband dimensions are inferred. Spade pockets come from the large rear cells. The worn drill and leather use seven isolated colour samples from Van Esch’s first rear painting. The uppers carry separate toe caps, quarters, heel counters, tongue, facing, six pairs of rolled eyelets per boot and crossed laces. The layered sole rises under the arch and up at the toes. Its exact tread pattern is inferred from the side and rear edges.
+
+A sweep of 440,222 triangles found no strict intersections with the body, hands or coat, between trousers and boots, or within the main shells. The two sole meshes are closed. Applied stitches, leather overlaps and the inset sole join are deliberate contacts within each assembly, outside the cross-layer test. The nearest sampled waist gaps are 2.91 mm from the body and 7.48 mm under the coat. The hands are 19.14 and 27.38 mm from the trouser vertices on the left and right. Sampled radial gaps are 6.86 mm at the heel, 6.37 mm at the ankle and 14.02 mm underneath the turn-up. The lowest sampled foot-to-sole gap is 5.28 mm. Each boot has 12 flat tread blocks at floor height, with additional tread rising towards the toe. Sampled distances do not bound clearance everywhere.
+
+| Camera | Outside edges, 687–78 mm | Boots only, 93–35 mm |
+| --- | ---: | ---: |
+| body-1 | 2.07 | 5.77 |
+| body-4 | 2.59 | 3.71 |
+| body-3 | 2.38 | 0.97 |
+| body-5 | 2.64 | 2.34 |
+| body-2 | 4.49 | 4.12 |
+| body-6 | 3.6 | 5.99 |
+| rear-1 | 10.67 | 20.88 |
+| rear-2 | 9.32 | 10.21 |
+
+Errors are means in native pixels. The boots are checked separately so the legs cannot hide a toe discrepancy. Narrowing the toe boxes while leaving room over the balls of the feet reduced the front boot error from 12.35 to 5.77 pixels and the first rear error from 25.71 to 20.88. The second rear error rose slightly from 10.01 to 10.21. The far toe and heel positions in the rear paintings still disagree with the single fixed stance. The painted cuffs have more pronounced diagonal folds, and the lacing and tread are more regular in the model. Keep those visible uncertainties for review.
+
+Two independent exports matched byte for byte. All four local tests passed. Rebuild with the 04 donor prerequisites and the frozen 05 page.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export VAN_ESCH_05="$reviews/van-esch-shirt-05"
+scratch=$(mktemp -d /private/tmp/van-esch-lower.XXXXXXXX)
+for pass in first second
+do
+  node scripts/play/van-esch-lower-review.mjs "$ROOK_DONOR" "$VAN_ESCH_05" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/van-esch-lower-06.json
+VAN_ESCH_06="$scratch/first" node --test tests/van-esch-lower.test.mjs
+```
+
+The archive is `$reviews/van-esch-lower-06`. Run `node scripts/play/van-esch-lower-review.mjs serve "$reviews/van-esch-lower-06"` to serve its verified page.

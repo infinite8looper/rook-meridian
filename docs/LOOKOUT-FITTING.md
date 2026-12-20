@@ -181,3 +181,52 @@ LOOKOUT_SHIRT="$work/first" node --test tests/lookout-shirt.test.mjs
 ```
 
 Both builds and both reports matched byte for byte. All five tests passed. The comparison digest begins `67b96abc1f1febad`. If port 9160 is free, restart the archived page with `node scripts/play/lookout-shirt-review.mjs serve "$reviews/lookout-shirt-05"`.
+
+## Cargo trousers and boots 06
+
+[Open the comparison](http://127.0.0.1:9163/) or read the [measurement report](art-reference/hearth/lookout-lower-06.json). The page contains eight source pairs, a 24-frame turn and six shoe plates, including the tread. The lookout retains her 04 stance and 05 jacket. The blue hands mark the next fitting area. No body geometry is served.
+
+### Fitting and finish
+
+The [trousers](../scripts/play/lookout-lower.mjs) use a single fork with three openings. The waist rises into the jacket to 930 fitting mm, the leg join is at 735 and the hems rise over the tongues. The [raised seams and pockets](../scripts/play/lookout-lower-details.mjs) follow each leg. The front and back cells show the fly, asymmetric creasing, two back pockets and a reinforced knee on each side. The profiles give pocket thickness and side pleats. The rear obliques resolve the hardware and cuff folds. The first trial lined the cargo pockets up with the knees. Each flap and pocket now follows the slope of its own leg with rounded returns, and the knee seams turn with the folds.
+
+The [boots](../scripts/play/lookout-lower-boots.mjs) follow the fixed toe and heel positions. Each has a distinct toe cap, quarter panels, tongue, heel counter, seven pairs of eyelets, crossed lacing, welt and 28 tread blocks. The [finish](../scripts/play/lookout-lower-pigment.mjs) samples only her own 01 sheets. Lighter scratches and edge wear break up the cap and heel. The lace routing, exact fasteners, hidden waist, arch and tread pattern are inferred. The toes remain squarer and higher than in the paintings.
+
+### Inspection and limits
+
+Mean outer edge discrepancies over the sampled lower span, in the native pixels of each cell, fell in all eight views. The last column gives the signed difference between the projected and painted bottom rows. Positive means lower on the page. A dash marks an occluded foot.
+
+| Cell | First trial | Revised | 95th percentile | Sole offset, right / left |
+|---|---:|---:|---:|---:|
+| Body 1 | 3.00 | 2.59 | 7.00 | +4.52 / +4.52 |
+| Body 2 | 5.08 | 4.79 | 12.00 | +8.40 / +7.28 |
+| Body 3 | 2.77 | 2.61 | 6.00 | +8.85 / — |
+| Body 4 | 3.83 | 3.33 | 7.00 | +5.01 / +5.01 |
+| Body 5 | 2.75 | 2.49 | 5.77 | — / +8.85 |
+| Body 6 | 3.48 | 3.12 | 7.50 | +7.90 / +7.86 |
+| Rear 1 | 6.49 | 5.60 | 14.00 | +6.46 / −3.54 |
+| Rear 2 | 5.90 | 5.23 | 13.80 | −1.34 / +6.41 |
+
+The symmetric stance hides most of the second boot in profile. The paintings show both. The 04 cameras retain their floor registration, so the projected front edge of the sole can extend below the reference floor. The [audit](../scripts/play/lookout-lower-audit.mjs) checks actual heel and forefoot contact independently. No strict triangle crossings were found against 04 or 05, within each piece or between trousers and boots. Contact between sewn parts is separate. The 277 pieces form three contact groups. All 188 closed pieces have positive signed volume.
+
+Minimum gaps in fitting mm were 2.21 at the waist, 2.09 to the jacket, 6.42 to the hands, 4.06 to the legs, 3.38 at the upper boot and 6.51 to the footbed. Right and left hem gaps were 3.71 and 3.04. Ankle and heel checks reached the 10 mm search cap. All 24 turns were inspected. Reverse panels contribute up to 227 additional pixels. No lower-body blue showed through. These are rest-pose checks. Live browser layout and visual acceptance remain open.
+
+### Rebuild the lower comparison
+
+Use the same prerequisites as 05.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export LOOKOUT_PORTRAIT="$reviews/lookout-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/lookout-lower-review.mjs "$ROOK_DONOR" "$LOOKOUT_PORTRAIT" "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/lookout-lower-06.json
+LOOKOUT_LOWER="$work/first" node --test tests/lookout-lower.test.mjs
+```
+
+Both exports and reports matched byte for byte. All five tests passed. The comparison digest begins `443fd6e3e7cd5299`. Restart the archived comparison on free port 9163 with `node scripts/play/lookout-lower-review.mjs serve "$reviews/lookout-lower-06"`.

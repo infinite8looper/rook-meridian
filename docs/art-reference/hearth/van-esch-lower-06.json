@@ -1,0 +1,629 @@
+{
+  "actor": "Van Esch",
+  "revision": 6,
+  "inputs": {
+    "body": "a08945c7141d8f50cfbb5287012c24d57213536ce5ea62eee43a680432a87b4c",
+    "shirt": "030038d34cd3aa96a97fe9c203357233c2c78c00f648dccda4a67da2e5015730",
+    "coat": "56cc0b2f8a1784701a00a6036440bb534cc4cc953659fa108ac9391a5ed03b10",
+    "stance": "a22a380b2115696890c0d84c5afac90864f2d778e23b0858583da3bd6b5c5d3e",
+    "portrait": "e9db5a1ffaa68cceeb6fd98587c2ed3b67be4ffac5b12095621a279ca230b18c"
+  },
+  "pigment": {
+    "source": "ad8735fa91ce7f26f415d315dfbcb12504eea74e0bd29ec08f6d6d8547114eaa",
+    "patches": {
+      "drill": {
+        "cell": [
+          144,
+          1056,
+          51,
+          99
+        ],
+        "count": 5049,
+        "mean": [
+          57,
+          49,
+          44
+        ]
+      },
+      "worn": {
+        "cell": [
+          289,
+          1029,
+          58,
+          124
+        ],
+        "count": 7192,
+        "mean": [
+          62,
+          53,
+          48
+        ]
+      },
+      "grain": {
+        "cell": [
+          163,
+          838,
+          45,
+          74
+        ],
+        "count": 3330,
+        "mean": [
+          54,
+          46,
+          40
+        ]
+      },
+      "boot": {
+        "cell": [
+          296,
+          1308,
+          46,
+          33
+        ],
+        "count": 1518,
+        "mean": [
+          86,
+          71,
+          64
+        ]
+      },
+      "heel": {
+        "cell": [
+          130,
+          1321,
+          51,
+          20
+        ],
+        "count": 1020,
+        "mean": [
+          86,
+          70,
+          60
+        ]
+      },
+      "toe": {
+        "cell": [
+          407,
+          1336,
+          26,
+          16
+        ],
+        "count": 416,
+        "mean": [
+          125,
+          103,
+          91
+        ]
+      },
+      "mud": {
+        "cell": [
+          289,
+          1363,
+          54,
+          13
+        ],
+        "count": 702,
+        "mean": [
+          81,
+          69,
+          61
+        ]
+      }
+    }
+  },
+  "clearance": {
+    "counts": {
+      "drill": 3,
+      "leather": 8,
+      "cuff": 2,
+      "crease": 96,
+      "thread": 47,
+      "bag": 2,
+      "welt": 16,
+      "tape": 2,
+      "heel": 146,
+      "rubber": 40,
+      "suede": 8,
+      "brass": 24,
+      "rope": 22
+    },
+    "shell": [
+      {
+        "name": "Survey trousers",
+        "loops": [
+          290,
+          288,
+          566
+        ],
+        "euler": -1
+      },
+      {
+        "name": "Right walking boot",
+        "loops": [
+          112,
+          112
+        ],
+        "euler": 0
+      },
+      {
+        "name": "Left walking boot",
+        "loops": [
+          112,
+          112
+        ],
+        "euler": 0
+      },
+      {
+        "name": "Laminated sole",
+        "loops": [],
+        "euler": 2
+      },
+      {
+        "name": "Laminated sole",
+        "loops": [],
+        "euler": 2
+      }
+    ],
+    "checked": 440222,
+    "cuts": {
+      "body": 0,
+      "hands": 0,
+      "coat": 0,
+      "self": 0,
+      "feet": 0,
+      "cuff": 0
+    },
+    "samples": {
+      "waist": 2.906,
+      "waistUnderCoat": 7.475,
+      "heel": 6.857,
+      "ankle": 6.371,
+      "ankleUnderCuff": 14.021,
+      "calf": 11.527,
+      "kneeThigh": 6.967,
+      "rightHandVertex": 27.376,
+      "leftHandVertex": 19.136
+    },
+    "groundMm": 0,
+    "footAboveSoleMm": 5.279,
+    "contacts": [
+      12,
+      12
+    ]
+  },
+  "footwear": {
+    "body-1": {
+      "rows": [
+        669,
+        692
+      ],
+      "samples": 48,
+      "meanPx": 5.77,
+      "p95Px": 9.429,
+      "maxPx": 10.444,
+      "meanCentreShiftPx": -0.397,
+      "meanAbsoluteWidthErrorPx": 11.539
+    },
+    "body-4": {
+      "rows": [
+        668,
+        691
+      ],
+      "samples": 48,
+      "meanPx": 3.713,
+      "p95Px": 8.083,
+      "maxPx": 8.5,
+      "meanCentreShiftPx": 3.689,
+      "meanAbsoluteWidthErrorPx": 4.392
+    },
+    "body-3": {
+      "rows": [
+        669,
+        692
+      ],
+      "samples": 48,
+      "meanPx": 0.969,
+      "p95Px": 2,
+      "maxPx": 3,
+      "meanCentreShiftPx": 0.333,
+      "meanAbsoluteWidthErrorPx": 1.563
+    },
+    "body-5": {
+      "rows": [
+        668,
+        691
+      ],
+      "samples": 48,
+      "meanPx": 2.344,
+      "p95Px": 6.5,
+      "maxPx": 7,
+      "meanCentreShiftPx": 1.677,
+      "meanAbsoluteWidthErrorPx": 4.354
+    },
+    "body-2": {
+      "rows": [
+        670,
+        693
+      ],
+      "samples": 48,
+      "meanPx": 4.12,
+      "p95Px": 17.667,
+      "maxPx": 19.333,
+      "meanCentreShiftPx": 0.37,
+      "meanAbsoluteWidthErrorPx": 8.24
+    },
+    "body-6": {
+      "rows": [
+        671,
+        694
+      ],
+      "samples": 48,
+      "meanPx": 5.994,
+      "p95Px": 10.519,
+      "maxPx": 10.596,
+      "meanCentreShiftPx": 3.598,
+      "meanAbsoluteWidthErrorPx": 11.904
+    },
+    "rear-1": {
+      "rows": [
+        1313,
+        1358
+      ],
+      "samples": 92,
+      "meanPx": 20.878,
+      "p95Px": 42,
+      "maxPx": 44.5,
+      "meanCentreShiftPx": 2.369,
+      "meanAbsoluteWidthErrorPx": 40.18
+    },
+    "rear-2": {
+      "rows": [
+        1314,
+        1359
+      ],
+      "samples": 92,
+      "meanPx": 10.207,
+      "p95Px": 15,
+      "maxPx": 21.25,
+      "meanCentreShiftPx": 6.842,
+      "meanAbsoluteWidthErrorPx": 8.894
+    }
+  },
+  "role": "van-esch",
+  "parts": 416,
+  "triangles": 315674,
+  "mesh": "9cf8cd5c4faa6d8e41dcec31cce0620d6fcc1aa0d5dd4f5b086a1fa7b83bf264",
+  "results": {
+    "body-1": {
+      "rows": [
+        431,
+        675
+      ],
+      "samples": 490,
+      "meanPx": 2.069,
+      "p95Px": 7.3,
+      "maxPx": 10.75,
+      "meanCentreShiftPx": 0.056,
+      "meanAbsoluteWidthErrorPx": 3.921,
+      "render": "52f2ff146be996b81410d4ea964231ee9c70e9857ed00be22bb7fd406fdf80f5"
+    },
+    "body-4": {
+      "rows": [
+        432,
+        674
+      ],
+      "samples": 486,
+      "meanPx": 2.59,
+      "p95Px": 7.25,
+      "maxPx": 9.75,
+      "meanCentreShiftPx": 2.361,
+      "meanAbsoluteWidthErrorPx": 2.482,
+      "render": "868ef8da1fc5900e28e6cc29479134a1f2180bca4d6d0558b844e46a15a5f45d"
+    },
+    "body-3": {
+      "rows": [
+        431,
+        675
+      ],
+      "samples": 490,
+      "meanPx": 2.378,
+      "p95Px": 7.5,
+      "maxPx": 21.875,
+      "meanCentreShiftPx": 1.357,
+      "meanAbsoluteWidthErrorPx": 4.052,
+      "render": "538ea752293b8108a41feeac92d03d6533e7384a7aa2fdfeab2bb2149b03168e"
+    },
+    "body-5": {
+      "rows": [
+        431,
+        674
+      ],
+      "samples": 488,
+      "meanPx": 2.643,
+      "p95Px": 5.55,
+      "maxPx": 12.5,
+      "meanCentreShiftPx": 0.285,
+      "meanAbsoluteWidthErrorPx": 4.593,
+      "render": "bcd05e3ef4da7b2a50fbd80c5252d8a23904c938781e70c4de082377c4eb2ebc"
+    },
+    "body-2": {
+      "rows": [
+        432,
+        676
+      ],
+      "samples": 490,
+      "meanPx": 4.487,
+      "p95Px": 10,
+      "maxPx": 19.333,
+      "meanCentreShiftPx": 3.285,
+      "meanAbsoluteWidthErrorPx": 7.27,
+      "render": "7fbe09f097f75e4776c1e1e7f47c7df6637d028b5c3c5a73aa2878018a467792"
+    },
+    "body-6": {
+      "rows": [
+        433,
+        677
+      ],
+      "samples": 490,
+      "meanPx": 3.602,
+      "p95Px": 10,
+      "maxPx": 12,
+      "meanCentreShiftPx": 1.38,
+      "meanAbsoluteWidthErrorPx": 4.857,
+      "render": "e71641a70213c72d9ddfeb3b7a88c1be962c5dae60d9ebb9666dd88aa192fbe7"
+    },
+    "rear-1": {
+      "rows": [
+        850,
+        1324
+      ],
+      "samples": 950,
+      "meanPx": 10.668,
+      "p95Px": 22.5,
+      "maxPx": 37.75,
+      "meanCentreShiftPx": -5.894,
+      "meanAbsoluteWidthErrorPx": 19.016,
+      "render": "6da82a19367bab6919c2b244d472723ced82af321503ab58f60f48ce34d483e5"
+    },
+    "rear-2": {
+      "rows": [
+        851,
+        1325
+      ],
+      "samples": 950,
+      "meanPx": 9.32,
+      "p95Px": 17.75,
+      "maxPx": 29.55,
+      "meanCentreShiftPx": 5.056,
+      "meanAbsoluteWidthErrorPx": 10.771,
+      "render": "c962a57942b5db7f8a3d0639e2651dc0ba88324226f512ffd2bdcc88bd834783"
+    }
+  },
+  "turns": [
+    {
+      "category": "turn",
+      "yaw": 0,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "bbac3f7182b5b799484c35f65b5052acbf5ec8db67cd3c9d40298ac7ca39bc8b"
+    },
+    {
+      "category": "turn",
+      "yaw": 15,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "d32864fa8096cc6bf5491106d24253862ced136af223aba0a43230dcfbc12fd3"
+    },
+    {
+      "category": "turn",
+      "yaw": 30,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "b756b96cdea66fae79f4411b574ecdf8ae387699708038c579accbec06b59657"
+    },
+    {
+      "category": "turn",
+      "yaw": 45,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "4bc1623fcb00ff94dd004c1429efe35594d7f06aee15d1bf1cb02ca5a8b92982"
+    },
+    {
+      "category": "turn",
+      "yaw": 60,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "3d3dd100b773a240c33c27c8f1ad92df7b7ec34cac4c78708fff4cd095a4d036"
+    },
+    {
+      "category": "turn",
+      "yaw": 75,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "a7cdd7c92db4cccd08d1b0867fd04235be51ee2025f6ebe203c4e8143200365b"
+    },
+    {
+      "category": "turn",
+      "yaw": 90,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "a3481b645e5e16af1b9a2c9349841e3e041a03bc192776945c9bbfe20653c5ec"
+    },
+    {
+      "category": "turn",
+      "yaw": 105,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "3bac0851969f43a248d5f97c6a7c98542d04a59951cf9c8017162fd383493802"
+    },
+    {
+      "category": "turn",
+      "yaw": 120,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "140c15cfe2220eb9b0889a7634c377cd853acc558866bd596058c4f02f9f7866"
+    },
+    {
+      "category": "turn",
+      "yaw": 135,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "4f37a9ef1b2f3cc1fa7f3d3b23ae958459e3a76ded1ddffc10d59cf8452295be"
+    },
+    {
+      "category": "turn",
+      "yaw": 150,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "38b28938a0201762dd94a1028e2ff1bb5d77483d3e5cfde4e10e5ba28eff354f"
+    },
+    {
+      "category": "turn",
+      "yaw": 165,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "e5f313caeafa0f6623d51a96019ff4f8cd5e04abc5ff515ef88e84fcee25d615"
+    },
+    {
+      "category": "turn",
+      "yaw": 180,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "e1542e9cfbbd80688a93ef7a1d2a7ca7e1817b1f6a0e7a08e9e8c27a4f080826"
+    },
+    {
+      "category": "turn",
+      "yaw": 195,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "c0a6ab1089282c752cc751873390cd586883c49ca35299cc09313ea73a9d94c2"
+    },
+    {
+      "category": "turn",
+      "yaw": 210,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "56b2d1cf5852c16ffdc62859b620ce4b0487c805acd438a25204d5829c789878"
+    },
+    {
+      "category": "turn",
+      "yaw": 225,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "f7928523b48252c58f3357862d89996cb49416312a2d238be88ef6311c096e40"
+    },
+    {
+      "category": "turn",
+      "yaw": 240,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "261c2f22a72d668d2ee715df02b4bcf0a147201159e9395bd63faaef387919d2"
+    },
+    {
+      "category": "turn",
+      "yaw": 255,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "7f4ca5b476a2d035cc5d58d71152d7a6c3ca5512c8a463940e2837701f41e651"
+    },
+    {
+      "category": "turn",
+      "yaw": 270,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "78547ddfecb6172800f6fca6dba4da2b4433fbec5dcfb63f349eb87f42255549"
+    },
+    {
+      "category": "turn",
+      "yaw": 285,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "7492e8eddbaf4472271ea322c00a420fdf1f372112e4e5d31c185b172c5c290e"
+    },
+    {
+      "category": "turn",
+      "yaw": 300,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "57064a0d7f0b612db8476fc08c2313c842db55d72002331d1a79329a9c193c01"
+    },
+    {
+      "category": "turn",
+      "yaw": 315,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "f274ac4d55c5284d2de2bac4c1d74794250606c5a60182a6a79c2ff766d9883c"
+    },
+    {
+      "category": "turn",
+      "yaw": 330,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "68aeb9232d0139d5050780942b79de64a1eeb09557c20699f87d9beea0e97f4d"
+    },
+    {
+      "category": "turn",
+      "yaw": 345,
+      "pitch": 0,
+      "w": 556,
+      "h": 768,
+      "render": "527d191df920d5b310719607339d8e2e5d0a2075331dea64200226365b32f0c4"
+    },
+    {
+      "category": "detail",
+      "yaw": 34,
+      "pitch": 12,
+      "w": 860,
+      "h": 596,
+      "render": "6702dfe3005da974e3f4b9f3ddd6aacd16f03f03569b43390ec5da7a77084c92"
+    },
+    {
+      "category": "detail",
+      "yaw": 90,
+      "pitch": 0,
+      "w": 860,
+      "h": 596,
+      "render": "59fd02a66d83a989557d29a4236194ad8e9f008761d33a7b1e0805f90945c474"
+    },
+    {
+      "category": "detail",
+      "yaw": -132,
+      "pitch": 6,
+      "w": 860,
+      "h": 596,
+      "render": "bfda1214f43718a53de04083ea9209f78ae1b4a13effcff863a311cac5314adc"
+    },
+    {
+      "category": "detail",
+      "yaw": 90,
+      "pitch": -90,
+      "w": 860,
+      "h": 596,
+      "render": "8c8822d56eacb056488a86e08db68d2c4bb4cffaf4b862e3f191ab3a4795a38f"
+    }
+  ],
+  "page": "522bdc180d0c0aadc4a24135d37bccbafbb3cfcd022f206b70b7f5654de0d62a"
+}

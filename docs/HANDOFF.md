@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Lantern and Beckford boots and trousers
+
+**Local 06 studies** · [Mair](http://127.0.0.1:9161/) · [Van Esch](http://127.0.0.1:9162/) · [Lookout](http://127.0.0.1:9163/) · [Review index](NEUTRAL-CAST.md). Inspect the profile and opposite heel, where the references and fixed poses disagree most. Mair has extra padded views because the near boot goes up to 2.7 pixels beyond the reference. The earlier stages are unchanged.
+
+**Next** · Finish Mair's 07 collar and 08 portrait polish. Review 07 and 08 for Van Esch and the lookout. Verify the complete pin and comparison flows. Start the porter with her own 03 portrait on 9170. Preserve the other unsatisfied tasks below. No animation or in-game changes from these studies.
+
+**Verified** · Both builds per person identical. Matched the three served archives byte for byte. All 14 lower checks passed with prior study setup plus MAIR_LOWER, VAN_ESCH_06 and LOOKOUT_LOWER pointing to Reviews/<role>-lower-06. Run node --test tests/{mair,van-esch,lookout}-lower.test.mjs and npm run build:verify. Browser layout and personal sign-off remain open.
+
 ## December 20 · Lantern and Beckford upper garments
 
 **Local garment comparisons** · [Mair](http://127.0.0.1:9158/) · [Van Esch](http://127.0.0.1:9159/) · [Lookout](http://127.0.0.1:9160/) · [Earlier studies](NEUTRAL-CAST.md). Inspect each painting and the 24 turns. See [updated guide](CAST-FITTING-GUIDE.md#garment-checks-after-the-lantern-workshop-fit) for layered collars and fabric openings. Mair's tools do not line up in obliques, the doctor’s rear boots are still under review and the lookout’s shoulder tab follows the front painting. No live cast changes or pose approvals.
