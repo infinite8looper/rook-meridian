@@ -4,13 +4,8 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {once} from 'node:events';
 import {serveLayers} from './serve-layers.mjs';
-import {roster} from './cast-desk.mjs';
-
-export function directory({id,stage,revision}){
- if(id==='rook'&&revision===17)return 'rook-layers-13';
- const group=stage==='Portrait'?'portrait':['kade','marr'].includes(id)?'neutral':'standing';
- return [id,group,String(revision).padStart(2,'0')].join('-');
-}
+import {roster,directory} from './cast-desk.mjs';
+export {directory};
 
 export async function restore(root,row,{check=false}={}){
  const {port,study}=row;

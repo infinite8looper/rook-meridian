@@ -1,5 +1,7 @@
 // Local only. The individual viewers own the models and all user feedback.
 import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {homedir} from 'node:os';
 import {createServer} from 'node:http';
 import {pathToFileURL} from 'node:url';
 import {roles,scenes,actorId} from './cast-gallery.mjs';
@@ -10,6 +12,12 @@ const rooms=Object.entries(scenes).map(([room,people])=>[room,people.map(actorId
 const template=readFileSync(new URL('cast-desk.html',import.meta.url),'utf8');
 const base=row=>'http://'+host+':'+row.port;
 const label=s=>s.replaceAll('-',' ').replace(/\b\w/g,c=>c.toUpperCase());
+export function directory({id,stage,revision}){
+ if(id==='rook'&&revision===17)return 'rook-layers-13';
+ const group=stage==='Portrait'?'portrait':['kade','marr'].includes(id)?'neutral':'standing';
+ return [id,group,String(revision).padStart(2,'0')].join('-');
+}
+
 export function roster(){
  const list=JSON.parse(readFileSync(new URL('cast-desk.json',import.meta.url)));
  for(const row of list){
@@ -67,6 +75,10 @@ async function status(row,request){
   return {error:'Version changed'};
  }catch{return {error:'Offline'};}
 }
+const credits={
+ rook:'Elias Rook',doctor:'Sima Ilyan',patient:'Silas Lonner',kez:'Kez Marr · Freeport survivor',
+ marr:'Arrivals bartender',lookout:'Lantern traffic desk',guard:'Slate escort', 'port-watch':'Slate escort'
+};
 function card(row,state){
  const {name,id,revision,study,stage}=row;
  const groups=rooms.filter(([,ids])=>ids.includes(id)).map(([room])=>room);
@@ -78,6 +90,7 @@ function card(row,state){
  <small>${tag} / ${stage}</small></div>
  <div class="info"><h2>${name}</h2>
  <span>${error?'Check port '+row.port:pins+' pin'+(pins===1?'':'s')}</span></div>
+ <div class="credit">${credits[id]||''}</div>
  ${error?'<p>Refresh after restarting this study.</p>':
  `<nav aria-label="${name}"><a href="${link('compare')}">Compare</a><a href="${link('viewer')}">Rotate &amp; pin ↗</a></nav>`}</article>`;
 }
@@ -89,8 +102,8 @@ function page(list,states){
  .replace('<!--PENDING-->',pending.length?'First passes only · '+pending.map(label).join(', '):'');
 }
 
-export function desk(request=fetch){
- const images=new Map();
+export function desk(request=fetch,fronts=new Map()){
+ const images=new Map(fronts);
  const server=createServer(async(req,res)=>{
   const send=(code,type,data)=>{res.writeHead(code,{'Content-Type':type,'Cache-Control':'no-store',
    'X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin',
@@ -124,5 +137,14 @@ export function desk(request=fetch){
  return server;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
- desk().listen(9219,host,()=>console.log('Cast review at http://127.0.0.1:9219/'));
+ const root=process.argv[2]||join(homedir(),'Library/Application Support/Rook Meridian/Reviews');
+ const {dressedFront}=await import('./cast-fronts.mjs');
+ const fronts=new Map();
+ for(const row of roster()){
+  try{
+   const png=dressedFront(row,join(root,directory(row)));
+   if(png)fronts.set(row.study,png);
+  }catch(e){console.warn('Using comparison frame for',row.name,e.message);}
+ }
+ desk(fetch,fronts).listen(9219,host,()=>console.log('Cast review at http://127.0.0.1:9219/'));
 }

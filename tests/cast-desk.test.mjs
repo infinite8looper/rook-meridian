@@ -74,16 +74,26 @@ test('Every action rechecks the exact version even for cached images',async t=>{
 test('Room, search and stage filters combine and report empty results',async t=>{
  const {get}=await fixture(t);
  const html=await (await get()).text();
- const cards=[...html.matchAll(/<article data-stage="([^"]+)" data-rooms="([^"]+)">[\s\S]*?<h2>([^<]+)<\/h2>/g)]
-  .map(([,stage,rooms,textContent])=>({dataset:{stage,rooms},querySelector:()=>({textContent})}));
+ const cards=[...html.matchAll(/<article data-stage="([^"]+)" data-rooms="([^"]+)">[\s\S]*?<h2>([^<]+)<\/h2>[\s\S]*?class="credit">([^<]*)<\/div>/g)]
+  .map(([,stage,rooms,name,role])=>({dataset:{stage,rooms},querySelector:s=>({textContent:s==='h2'?name:role})}));
  assert.equal(cards.length,list.length);
  const controls={room:{value:'hearth-bar-room'},stage:{value:'Dressed'},find:{value:'  MARR '},empty:{},output:{}};
  let input;
  const document={getElementById:id=>controls[id],querySelectorAll:()=>cards,querySelector:id=>controls[id],
   addEventListener:(type,f)=>{if(type==='input')input=f;}};
  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{document,window:{addEventListener(){}}});
- assert.equal(controls.output.textContent,'1 study');
+ assert.equal(controls.output.textContent,'2 studies'); // Olin and Kez share a surname.
  assert.equal(controls.empty.hidden,true);
+ controls.find.value='bartender';
+ input();
+ assert.equal(controls.output.textContent,'1 study');
+ controls.room.value='hearth-arrival';
+ for(const name of ['Silas Lonner','Sima Ilyan','Elias Rook','Marr','Freeport survivor']){
+  controls.find.value=name;
+  input();
+  assert.equal(controls.output.textContent,'1 study',name);
+ }
+ controls.find.value='Marr';
  controls.room.value='hearth-motor-pool';
  input();
  assert.equal(controls.empty.hidden,false);
@@ -99,4 +109,20 @@ test('Local archives still match every registered pin board',{skip:!process.env.
  const {restore}=await import('../scripts/play/cast-restore.mjs');
  for(const row of list)assert.equal(await restore(process.env.CAST_REVIEWS,row,{check:true}),'verified');
  await assert.rejects(restore(process.env.CAST_REVIEWS,{...first,study:'0'.repeat(64)},{check:true}),/does not match/);
+});
+
+test('Earlier boards get dressed front portraits from their own locked archives',{skip:!process.env.CAST_REVIEWS},async()=>{
+ const {join}=await import('node:path');
+ const {directory}=await import('../scripts/play/cast-desk.mjs');
+ const {dressedFront}=await import('../scripts/play/cast-fronts.mjs');
+ const {digest}=await import('../scripts/play/reference-set.mjs');
+ const refs={'rook-17':'8ca1fd6a3606a136a3631f2d485b2bb96d54deba77ac42ba7fdd625d0b435ad6',
+  'senet-7':'00cc667bce399d3516758f13d3fb26b70402776ec19f7b25bdd9df25a67ff4f8'};
+ for(const row of list){
+  const expected=refs[row.id+'-'+row.revision];
+  const site=join(process.env.CAST_REVIEWS,directory(row));
+  if(!expected){assert.equal(dressedFront(row,site),undefined);continue;}
+  assert.equal(digest(dressedFront(row,site)),expected);
+  assert.throws(()=>dressedFront({...row,study:'0'.repeat(64)},site),/Unexpected study/);
+ }
 });

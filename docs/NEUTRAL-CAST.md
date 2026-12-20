@@ -1,8 +1,8 @@
 # Neutral cast studies
 
-**[Open the local cast desk](http://127.0.0.1:9219/)** · Search by name or filter by scene. Select **Compare** to see the art and model, or **Rotate & pin** for the current neutral study. Refresh to update counts. The desk shows the most recent individual pin board, which may cover just the portrait while the clothes are being made. For older or read-only stages use the links below.
+**[Open the local cast desk](http://127.0.0.1:9219/)** · Search by name or role, or filter by scene. For example, search for Silas, doctor or bartender. Select **Compare** to see the art and model, or **Rotate & pin** for the current neutral study. Refresh to update counts. The desk shows the most recent individual pin board, which may cover just the portrait while the clothes are being made. For older or read-only stages use the links below.
 
-[Step-by-step guide for the next character](CAST-FITTING-GUIDE.md)
+[Step-by-step guide for the next character](CAST-FITTING-GUIDE.md) · [People in other scenes](CAST-APPEARANCES.md)
 
 [Earlier gallery 02](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
@@ -16,7 +16,7 @@ Use Node 22. Only restart a service that is offline. The restore command skips e
 reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
 node scripts/play/cast-restore.mjs "$reviews"
 # In a second terminal
-node scripts/play/cast-desk.mjs
+node scripts/play/cast-desk.mjs "$reviews"
 ```
 
 For an offline check, run `node scripts/play/cast-restore.mjs "$reviews" --check`. These archives and pin logs live outside the repository. To publish a new local study, update its record in `scripts/play/cast-desk.json` with the exact study hash from its viewer and the zero-based embedded PNG index in its comparison. Inspect that frame against the source pair to confirm it shows the model. The desk reads changes on reload. Retain the previous archive and its pin log.

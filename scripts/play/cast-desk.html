@@ -31,6 +31,7 @@ h2{margin:0;font-size:1.12rem;font-weight:550}
 nav{margin-top:auto}
 a{color:var(--mint);text-underline-offset:.25em}
 nav a{flex:1;text-align:center;font-size:.9rem;font-weight:550;border-radius:3px;text-decoration:none;background:#24343a;color:var(--ink);padding:.65rem .35rem;white-space:nowrap}
+.credit{color:var(--muted);font-size:.84rem;margin:-.35rem 0 .7rem;min-height:1.3rem}
 nav a:last-child{background:#274541;color:var(--mint)}
 nav a:hover,nav a:focus-visible{background:var(--gold);color:#101515}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -41,7 +42,7 @@ footer{margin-top:2rem;border-top:1px solid var(--line);padding:1rem 0;color:var
 <h1>Neutral cast studies</h1>
 <p>Compare the latest model with its paintings. Choose <b>Rotate &amp; pin</b> to mark a detail on the model. Each note stays with the version you inspected.</p>
 <div class="filters">
-<input id="find" type="search" placeholder="Find a person" aria-label="Find a person">
+<input id="find" type="search" placeholder="Name or role" aria-label="Find a person">
 <select id="room" aria-label="Scene"><option value="">All scenes</option><!--ROOMS--></select>
 <select id="stage" aria-label="Study"><option value="">All studies</option><option>Dressed</option><option>Portrait</option></select>
 <output aria-live="polite"></output></div>
@@ -56,7 +57,8 @@ function filter(){
  for(const card of document.querySelectorAll('article')){
   const show=(!get('room').value||card.dataset.rooms.split(' ').includes(get('room').value))&&
    (!get('stage').value||card.dataset.stage===get('stage').value)&&
-   card.querySelector('h2').textContent.toLowerCase().includes(get('find').value.trim().toLowerCase());
+   ['h2','.credit'].some(selector=>card.querySelector(selector).textContent.toLowerCase()
+     .includes(get('find').value.trim().toLowerCase()));
   card.hidden=!show;
   if(show)n++;
  }
