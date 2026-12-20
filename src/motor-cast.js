@@ -442,6 +442,9 @@ const motorCast=(()=>{
   const {mesh,first,second,weight,mouth,blink,finish,press}=data;
   const p=data.support?.rest||data.xyz,n=new Float32Array(p.length);
   accumulateNormals(data,p,n);
+  // Crew have no finger morph. Their smaller meshes still use the same
+  // joint stream, with a single draw covering the whole 16-bit index.
+  const end=press?.end||p;
   const stream=new Float32Array(first.length*6);
   for(let i=0,j=0,k=0;i<first.length;i++,j+=3,k+=6){
    const length=Math.sqrt(n[j]*n[j]+n[j+1]*n[j+1]+n[j+2]*n[j+2]);
@@ -449,18 +452,32 @@ const motorCast=(()=>{
    else n[j+1]=1;
    stream[k]=first[i];stream[k+1]=second[i];stream[k+2]=weight[i];
    const face=p[j+1]>1.32;
-   stream[k+3]=face?mouth[i]:press.end[j]-p[j];
-   stream[k+4]=face?blink[i]:press.end[j+1]-p[j+1];
+   stream[k+3]=face?mouth[i]:end[j]-p[j];
+   stream[k+4]=face?blink[i]:end[j+1]-p[j+1];
    // Store the finish as the nearest integer. The signed depth morph
    // in metres fits in the fractional remainder (see castPose).
-   stream[k+5]=finish[i]+(press.end[j+2]-p[j+2]);
+   stream[k+5]=finish[i]+(end[j+2]-p[j+2]);
   }
   return {p,n,c:data.albedo,uv:mesh.uv,e:mesh.e,surfaceAtlas:mesh.surfaceAtlas,
-   castIndex:mesh.castIndex,castShorts:mesh.castShorts,castBatches:mesh.castBatches,
+   castIndex:mesh.castIndex,castShorts:mesh.castShorts,castBatches:mesh.castBatches||[[0,mesh.castIndex.length]],
    study:mesh.study,openCloth:true,castRig:{stream,rows:new Float32Array(134*12),controls:new Float32Array(4)}};
  }
+ // Keep this inner loop independent of the changing set of actor goals.
+ // A new reach or gait should not invalidate optimised vertex processing.
+ function deform(data,matrices,xyz,points,amount,open,close,samples){
+  const {first,second,weight,mouth,blink,mesh:{p}}=data;
+  for(let k=0,count=samples?samples.length:first.length;k<count;k++){
+   const j=samples?samples[k]:3*k,i=samples?j/3:k;
+   const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
+   const x=xyz[j]+amount*(points[j]-xyz[j]),z=xyz[j+2]+amount*(points[j+2]-xyz[j+2]);
+   const y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-open*mouth[i]-close*blink[i];
+   p[j]=u*(a[0]*x+a[1]*y+a[2]*z+a[3])+v*(b[0]*x+b[1]*y+b[2]*z+b[3]);
+   p[j+1]=u*(a[4]*x+a[5]*y+a[6]*z+a[7])+v*(b[4]*x+b[5]*y+b[6]*z+b[7]);
+   p[j+2]=u*(a[8]*x+a[9]*y+a[10]*z+a[11])+v*(b[8]*x+b[9]*y+b[10]*z+b[11]);
+  }
+ }
  function pose(data,actor,time,device){
-  const {mesh,first,second,weight,bones,mouth,blink,meta}=data;
+  const {mesh,bones,meta}=data;
   const xyz=data.support?.rest||data.xyz;
   const {role,phase=0,along=0,distance=1,yaw,pos,grips,restHands}=actor;
   const root=V.basis(yaw),local=q=>root.map(axis=>V.dot(axis,V.sub(q,pos)));
@@ -657,16 +674,8 @@ const motorCast=(()=>{
    controls[0]=1;controls[1]=amount;controls[2]=(actor.jaw||0)*.013;controls[3]=close;
   }
   // Only shadow samples need positions on the CPU in a device draw.
-  const samples=device?data.shadowPoints:null;
-  for(let k=0,count=samples?samples.length:first.length;k<count;k++){
-   const j=samples?samples[k]:3*k,i=samples?j/3:k;
-   const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
-   const x=xyz[j]+amount*(points[j]-xyz[j]),z=xyz[j+2]+amount*(points[j+2]-xyz[j+2]);
-   const y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-(actor.jaw||0)*.013*mouth[i]-close*blink[i];
-   p[j]=u*(a[0]*x+a[1]*y+a[2]*z+a[3])+v*(b[0]*x+b[1]*y+b[2]*z+b[3]);
-   p[j+1]=u*(a[4]*x+a[5]*y+a[6]*z+a[7])+v*(b[4]*x+b[5]*y+b[6]*z+b[7]);
-   p[j+2]=u*(a[8]*x+a[9]*y+a[10]*z+a[11])+v*(b[8]*x+b[9]*y+b[10]*z+b[11]);
-  }
+  if(device&&!data.shadowPoints)return;
+  deform(data,matrices,xyz,points,amount,(actor.jaw||0)*.013,close,device?data.shadowPoints:null);
   if(device)return;
   accumulateNormals(data,p,n);
   // Soft light from the apron wraps over the moving silhouettes. Put
@@ -708,24 +717,25 @@ const motorCast=(()=>{
  const contact={w,h,x0:93.68,z0:1.98,density,pixels:new Uint8Array(w*h),
   layer:'motor-hands',world:true,revision:0};
  const low=new Float32Array(w*h),cells=new Uint32Array(w*h);
- low.fill(Infinity);
+ const empty=Infinity;
+ low.fill(empty);
  function penumbra(cx,cz,r,depth){
   const x0=max(0,ceil(cx-r)),x1=min(w-1,floor(cx+r));
   const z0=max(0,ceil(cz-r)),z1=min(h-1,floor(cz+r));
   const d=1/(r*r),pixels=contact.pixels;
   for(let z=z0;z<=z1;z++){
-   const edge=1-(z-cz)*(z-cz)*d;
+   const edge=1-(z-cz)*(z-cz)*d,at=z*w;
    for(let x=x0;x<=x1;x++){
     const t=edge-(x-cx)*(x-cx)*d;
     if(t>0){
-     const i=z*w+x,value=255-depth*t*t;
+     const i=at+x,value=255-depth*t*t;
      if(value<pixels[i])pixels[i]=value;
     }
    }
   }
  }
  function prepared(data,actor,time,r){
-  const device=!!(r?.castRig&&data.press&&actor.restHands&&data.mesh.castBatches);
+  const device=!!(r?.castRig&&(!data.press||actor.restHands&&data.mesh.castBatches));
   if(data.actor!==actor||data.time!==time||data.onDevice!==device){
    pose(data,actor,time,device);data.actor=actor;data.time=time;data.onDevice=device;
   }
@@ -750,7 +760,7 @@ const motorCast=(()=>{
     // Near the contact patch use every 5 mm cell.
     const step=y>.078?4:y>.032?2:1;
     const k=(z-z%step)*w+x-x%step;
-    if(low[k]===Infinity)cells[count++]=k;
+    if(low[k]===empty)cells[count++]=k;
     if(y<low[k])low[k]=y;
    }
   }
@@ -760,9 +770,10 @@ const motorCast=(()=>{
    const k=cells[i],y=max(0,low[k]);
    const centre=y>.078?1.5:y>.032?.5:0;
    const x=k%w+centre,z=((k/w)|0)+centre;
-   low[k]=Infinity;
+   low[k]=empty;
    penumbra(x,z,2.5+100*y,184/(1+24*y));
-   for(const [lx,ly,lz,power] of hearthBenchLamps){
+   for(let j=0;j<hearthBenchLamps.length;j++){
+    const lamp=hearthBenchLamps[j],lx=lamp[0],ly=lamp[1],lz=lamp[2],power=lamp[3];
     const f=y/(ly-benchY-y);
     penumbra(x+f*(x-(lx-contact.x0)*density),z+f*(z-(lz-contact.z0)*density),
      2.1+62*y,143*power/(1+11*y));
