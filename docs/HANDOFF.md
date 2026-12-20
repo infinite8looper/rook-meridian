@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Lantern and Beckford standing fits
+
+**Local standing comparisons** · [Mair](http://127.0.0.1:9155/) · [Van Esch](http://127.0.0.1:9156/) · [Lookout](http://127.0.0.1:9157/) · [Pin viewers for the portraits](NEUTRAL-CAST.md). All three keep their 03 heads. No strict body crossings after fitting. Mair and the lookout now include inside tests for the marker chains. Rear pose and boot offsets remain. See [Mair’s garment measurements](MAIR-MEASUREMENTS.md), [Van Esch](VAN-ESCH-FITTING.md) and [lookout](LOOKOUT-FITTING.md) for original evidence, exact procedures and limitations.
+
+**Next** · Upper garments 05 in progress. Planned ports 9158–9160 in the same order, then 9161–9163 lower garments and boots. Keep shared tools separate from each person's surfaces and swatches and log any regressions. No neutral approval yet. Keep the existing four slots and individual reviewers.
+
+**Verified** · Two matching exports per person, all three served pages matched, 17 tests passed and build verification passed. Use the 03 setup plus MAIR_STANCE, VAN_ESCH_04, LOOKOUT_STANCE from Reviews/<role>-stance-04 with tests/{mair,van-esch,lookout}-stance.test.mjs and tests/mair-finger-check.test.mjs. Actual browser performance remains to check.
+
 ## December 20 · Lantern and Beckford portraits
 
 **Local portraits** · [Mair Bell](http://127.0.0.1:9152/check.html) · [Van Esch](http://127.0.0.1:9153/check.html) · [Lantern lookout](http://127.0.0.1:9154/check.html) · [Pin links and earlier studies](NEUTRAL-CAST.md). Compare the original angles, individual controls and intermediate turns. Mair has separate hoops. Van Esch’s scarf is provisional. All three still have greater colour error in the front and both profiles than gallery 02. Mair’s front silhouette regressed, with mean overlap rising from .795 to .886 over all six views. [Guide updates](CAST-FITTING-GUIDE.md#checks-from-mair-van-esch-and-the-lookout) cover attachment tests and material boundaries.

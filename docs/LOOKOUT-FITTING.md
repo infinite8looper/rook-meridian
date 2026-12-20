@@ -74,3 +74,57 @@ LOOKOUT_PORTRAIT="$work/first" node --test tests/lookout-portrait.test.mjs
 ```
 
 For an existing archive use `LOOKOUT_PORTRAIT="$reviews/lookout-portrait-03" node --test tests/lookout-portrait.test.mjs`. If port 9154 is free, start the archived viewer with `node scripts/play/serve-layers.mjs "$reviews/lookout-portrait-03" 9154`. Keep the pin log beside its matching review. Each changed build needs a fresh folder and its own pin namespace.
+
+## Standing 04
+
+The [local comparison](http://127.0.0.1:9157/) puts an opaque flat blue engineering silhouette over each of her eight standing paintings. Move the overlay slider to compare the two. Initial body and Prior cameras vary independently. Landmarks adds the observed and projected points. Select any cell to enlarge it. This is a read-only fit review. The archive contains only one HTML file with the two reference sheets, 32 blue masks, projected marks and labels. It has no 3D download, skin material or pin endpoint. Clothing geometry and posing remain future work.
+
+### Fixed portrait and measured cameras
+
+The [stance solve](../scripts/play/lookout-stance.mjs) keeps the [03 portrait](art-reference/hearth/lookout-portrait-03.json) in the same fitting frame. Both 04 shapes share the exact archived cut at 1470 mm. The whole surface joins there with one ring. The audit checks the cut vertices and triangles, eye centres and archived model digest, including the inserts and every hair. The highest curl reaches 1736.278 fitting mm. For a later full standing export at 1774 mm scale everything together by 1774 / 1736.278. A portrait-only OBJ uses 1774 / 1743, so assembling separately scaled OBJ files would introduce a discrepancy.
+
+Each 362 × 724 standing cell and 543 × 1448 rear cell gets a separate registered view. Both profiles omit the far side. Confidence must exceed 0.65 for a pose mark. The rear-1 detector supplies an apparent far hand behind the pocket. I excluded its entire chain from scoring. Rear-2 has no far hand marks. The originals remain intact. The small disconnected strip in body-6 stays outside the silhouette check. I read the top of the curls and lowest visible boot soles against the paintings, especially where the rear-1 segmentation omits the face and most of the hair.
+
+The front, back and profile centres start from the painted axes. Alternating a six-view landmark solve with a search at quarter-degree intervals estimates the front obliques. This limits the influence of outliers and keeps 21 hand points from dominating the torso. The rear views receive their own camera fits against the fixed solution. I adjusted the obliques against the cuffs, shoulders and boot axes. The rear joint and fingertip rows were consistently high in the paintings, so I raised those two projections by eight native pixels while keeping their scale. Their projected crowns are now eight pixels above the painted crowns. Rear views inform review and camera choice. They supply no points to the six-view triangulation.
+
+| Cell | Prior yaw ° | Fitted yaw ° | Axis x | px/mm | Pose mean before → after | Finger mean before → after |
+|---|---:|---:|---:|---:|---:|---:|
+| Body 1 | 0 | 0 | 239.60 | .39971 | 3.88 → 3.55 | 7.61 → 1.74 |
+| Body 2 | 40 | 31 | 226.78 | .39971 | 5.26 → 4.34 | 7.08 → 3.84 |
+| Body 3 | 90 | 90 | 184.10 | .39971 | 3.65 → 4.60 | 1.93 → 2.31 |
+| Body 4 | 180 | 180 | 165.60 | .39913 | 6.87 → 5.54 | 7.53 → 2.73 |
+| Body 5 | −90 | −90 | 146.60 | .39971 | 4.26 → 4.61 | 9.12 → 3.45 |
+| Body 6 | −40 | −25.5 | 121.33 | .39971 | 6.88 → 3.84 | 8.54 → 2.10 |
+| Rear 1 | 140 | 143 | 250.19 | .76889 | 18.97 → 11.59 | 23.53 → 10.38 |
+| Rear 2 | −140 | −144 | 287.36 | .77004 | 17.75 → 12.50 | 22.57 → 8.17 |
+
+The rear paintings show a near-profile face on a more-turned torso. With the portrait fixed, the projected near-eye poles differ from the visible pupils by −28.1 and +22.9 px horizontally and −10.6 and −11.4 px vertically. The front pupils project 8 px high. These cross-sheet differences remain separate from torso residuals.
+
+### Shape, articulation and limits
+
+The initial blue form is the unadjusted lower surface from the 03 solve. The current form uses the same verified source with remeasured arm, wrist and leg targets. It narrows and lowers the shoulder caps under the flight jacket, adjusts the axillae with the donor weights, and preserves the inward bend of the fingers. The palm frame uses the wrist, middle knuckle and index-to-little direction. Both hands keep their own three-segment chains. The thumb weights and their chain move together across the palm. Local smoothing at the thumb webs and toe roots clears contacts. Moving the end markers 1–3.25 mm inward along the distal segments puts the articulated tips inside the rounded pads.
+
+- The [audit](art-reference/hearth/lookout-stance-04.json) records one connected, consistently wound surface with 91,253 vertices, 182,502 triangles and Euler characteristic 2. Strict crossings below the cut drop from 348 to zero. The hand-to-thigh vertex gaps are 22.96 mm on her right and 24.28 mm on her left. These sample distances cannot guarantee garment clearance.
+- Both wrists and all 13 samples along each of ten fingers passed odd crossing counts in both depth directions. This includes the four chain points and quarter, half and three-quarter points on each segment. These checks concern the static stance.
+- Mean pose and finger errors on the standing sheet change from 5.37 / 7.26 to 4.37 / 2.66 native px. The rear means change from 18.36 / 23.05 to 12.05 / 9.27 px. Near fingertips project 8.09 and 4.46 px below the rear paintings. The profile pose means and body-3 finger mean worsen. Applying the new body under the prior cameras alone raises the standing pose mean to 6.53 px.
+- Both heel minima are 33.51 mm above zero, with 34.36 mm at the forefeet. All measurable projected sole gaps exceed 6 px. The far sole in either strict profile stays unscored. The far toes still extend beyond the painted boot outline in both rear views, and the body-5 foot band gains five spill pixels. Shoulder and wrist spill decreases across all eight cells. Clothing fit, browser layout and visual acceptance remain open.
+
+### Rebuild the standing sheet
+
+With the same offline environment as 03, run the [exporter](../scripts/play/lookout-stance-review.mjs) twice. The [geometry audit](../scripts/play/lookout-stance-audit.mjs) uses the archived head. The [tests](../tests/lookout-stance.test.mjs) check each covered pixel in all four modes, replay the controls and verify that the server only reads the page.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export LOOKOUT_PORTRAIT="$reviews/lookout-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/lookout-stance-review.mjs "$ROOK_DONOR" "$LOOKOUT_PORTRAIT" "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/lookout-stance-04.json
+LOOKOUT_STANCE="$work/first" node --test tests/lookout-stance.test.mjs
+```
+
+Both builds matched. All six tests passed against the archived copy. The served root and index matched its digest, beginning `b5e2064bf5d751b1`. The server rejected writes and returned 404 for geometry and notes. If port 9157 is free, restart with `node scripts/play/lookout-stance-review.mjs serve "$reviews/lookout-stance-04"`.

@@ -4,7 +4,13 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have individual portraits. Seven more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout have individual portraits and standing fits. Seven more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Lantern and Beckford standing fits 04
+
+[Mair Bell](http://127.0.0.1:9155/) · [Van Esch](http://127.0.0.1:9156/) · [Lantern lookout](http://127.0.0.1:9157/)
+
+These read-only overlays compare each fitted form with all eight standing paintings. Select a tile, move the opacity slider and try the previous cameras separately from the earlier form. Check the fingertips and far boot in the two rear views. The heads stay in the neutral position. To comment on a standing comparison, include the person, angle and switch settings.
 
 ## Lantern and Beckford portraits 03
 

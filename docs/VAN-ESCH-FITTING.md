@@ -66,3 +66,42 @@ node --test tests/van-esch-portrait.test.mjs
 ```
 
 The archived folder is `$reviews/van-esch-portrait-03`. Serve it with `node scripts/play/serve-layers.mjs "$reviews/van-esch-portrait-03" 9153`. The workbook loads only portrait views. Six toggles separate wave volumes, combed strands, flyaways, brows and lashes, beard and moustache, and scarf. Trace, observations, outline, materials and fine sampling complete the eleven pin flags. The comparison is read-only. Pins use a separate local log keyed to the exported study. Reproduction and pin smoke tests use scratch only.
+
+## Standing fit 04
+
+[Read-only comparison on port 9156](http://127.0.0.1:9156/) · [Measured report](art-reference/hearth/van-esch-stance-04.json)
+
+Compare eight clothed paintings with an opaque blue underlayer. Toggle **Initial body** and **Prior cameras** independently to see how each change affects the alignment. The page contains the painted sheets and 32 raster overlays, with enlarged shoulder, hand and boot crops. The head and fingers have relief. A flat blue fill covers the rest. The server supplies only this page.
+
+The 03 portrait remains archived. Above 1,475 mm, the original, initial and revised cuts match at all 65,018 vertices and 129,932 triangles. All 10,279 fibres, the eyes and lip insert retain their positions. The separate scarf is omitted for the shoulder check. A few flyaways reach 1,747.911 mm compared with the nominal 1,743 mm. Shared edges across the shoulder blend give a single closed body of 101,500 vertices and 202,996 triangles. The raw donor had 270 strict crossings. At the subdivided review resolution the initial body had 494, concentrated in both thumb webs and the armpits. Opposing the thumbs, setting the palm positions, changing shoulder slope and relaxing the folds under each arm brought that count to zero below the cut. All 30 phalanx lengths are unchanged. Sampled hand-to-thigh clearance is 23.51 mm left and 32.02 mm right. Check clothing clearance separately once the coat and trousers exist.
+
+The six main frames use yaw angles of 0°, 37.5°, 90°, 180°, −90° and −34.5°. Rear yaw is 145° and −146°. I measured each crown and sole, then compared torso, wrist and boot positions to register the cameras. Van Esch turns his head farther than his coat in the rear paintings. These cameras follow the body. The rear views check the pose with adjusted cameras. Four missing right thumb marks on rear 1, the missing far hand on rear 2 and the hidden profile limbs contribute no observations.
+
+| Sheet | Mean pose px | Mean finger px | Mean fingertip px | Mean wrist px |
+|---|---:|---:|---:|---:|
+| Standing, initial | 7.15 | 6.01 | 5.48 | 4.42 |
+| Standing, fitted | 6.94 | 3.36 | 2.85 | 4.77 |
+| Rear, initial | 19.54 | 23.74 | 23.13 | 11.49 |
+| Rear, fitted | 16.43 | 15.75 | 15.30 | 6.84 |
+
+The measurements use native pixels. The rear cells have approximately twice the resolution. The six main images give 200 finger observations, the rear images 56. Wrist error rose slightly on the main sheet. The near fingers end 10.76 and 6.64 pixels below the two rear paintings. Rear 1 also shows more wrist spill and a far hand that sits too close to the thigh in projection. The shoulder spill count improves in every view. Rear shoulder width and knee height remain uncertain under the clothing.
+
+Both feet reserve 36.53 mm at their lowest point, 37.52 mm at the heels and 37.43 mm at the balls for boots. Narrowing the toe-out, moving the heels apart and bringing the calves forward moved the two near rear heel edges from x259 and x275 in the early trial to x278.08 and x260.17. The painted edges are approximately x277 and x261. Maximum horizontal calf overhang in the first rear view dropped to 3.45 pixels and is zero in the second. Both profiles fit inside the boots. The far toes still project up to 19.34 and 21.87 pixels outside the rear masks. The front obliques show the reverse bias. Keep the single stance fixed and check the heel and toe separately during boot fitting.
+
+Two independent exports and reports matched byte for byte. All four tests passed with local inputs. Rebuild with the portrait prerequisites above.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export VAN_ESCH_03="$reviews/van-esch-portrait-03"
+scratch=$(mktemp -d /private/tmp/van-esch-standing.XXXXXXXX)
+for pass in first second
+do
+  node scripts/play/van-esch-stance-review.mjs "$ROOK_DONOR" "$VAN_ESCH_03" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/van-esch-stance-04.json
+VAN_ESCH_04="$scratch/first" node --test tests/van-esch-stance.test.mjs
+```
+
+The archive is `$reviews/van-esch-stance-04`. Start the viewer with `node scripts/play/van-esch-stance-review.mjs serve "$reviews/van-esch-stance-04"`.
