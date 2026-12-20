@@ -72,7 +72,8 @@ const motorCast=(()=>{
   const start=8+v.getUint32(4,true);
   const meta=JSON.parse(String.fromCharCode(...bytes.subarray(8,start)));
   const {vertices:size,triangles,labels,joints}=meta;
-  if(role!==meta.role||revisions[role]!==meta.revision||size>65535||start+size*10+triangles*6!==v.byteLength)
+  const support=meta.support,offset=start+size*10+triangles*6;
+  if(role!==meta.role||revisions[role]!==meta.revision||size>65535||offset+8*(support?.count||0)!==v.byteLength)
    throw Error('Cast file mismatch '+role);
   const xyz=new Float32Array(3*size),col=new Float32Array(3*size),index=new Uint16Array(3*triangles);
   const first=new Uint8Array(size),second=new Uint8Array(size),weight=new Float32Array(size);
@@ -191,6 +192,17 @@ const motorCast=(()=>{
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
   if(role==='rook'||role==='kade')data.press=fitPress(data);
   mapPigment(data,materials);
+  if(support&&data.press){
+   // This hand is fixed to the worktop throughout the exchange.
+   // The fingertips were fitted offline against the actual surface.
+   const rest=xyz.slice();
+   for(let at=offset;at<v.byteLength;at+=8){
+    const j=3*v.getUint16(at,true);
+    if(j>=rest.length||!palm[j/3]||xyz[j]*data.press.side>=0)throw Error('Invalid support hand');
+    for(let k=0;k<3;k++)data.press.end[j+k]=rest[j+k]=v.getInt16(at+2+2*k,true)*.0001;
+   }
+   data.support={rest,pitch:support.pitch,roll:support.roll};
+  }
   models.set(role,data);return data;
  }
  function preload(){
@@ -262,7 +274,8 @@ const motorCast=(()=>{
   return {side,end,pads};
  }
  function pose(data,actor,time){
-  const {mesh,xyz,first,second,weight,bones,mouth,blink,meta}=data;
+  const {mesh,first,second,weight,bones,mouth,blink,meta}=data;
+  const xyz=data.support?.rest||data.xyz;
   const {role,phase=0,along=0,distance=1,yaw,pos,grips,restHands}=actor;
   const root=V.basis(yaw),local=q=>root.map(axis=>V.dot(axis,V.sub(q,pos)));
   const gait=ease(Math.min(along,distance-along),0,.38);
@@ -333,8 +346,8 @@ const motorCast=(()=>{
     else if(brace)aim=(rook?1.11:1.954)-yaw;
     // These are wrist angles. The fallback actor has a rigid hand with
     // a different rest axis and keeps its own palmPitch in the room.
-    const pitch=active?(role==='rook'?-.55:-.33)*amount-(rook?.09:.13)*(1-amount):brace?(rook?.065:-.128):0;
-    const roll=active?(role==='rook'?.32+.16*amount:-.13):0;
+    const pitch=active?(role==='rook'?-.55:-.33)*amount-(rook?.09:.13)*(1-amount):brace?(data.support?.pitch??(rook?.065:-.128)):0;
+    const roll=active?(role==='rook'?.32+.16*amount:-.13):brace?(data.support?.roll||0):0;
     const finger=V.basis(aim,pitch,roll);
     const along=finger[2],across=finger[0];
     wrist=V.add(V.sub(contact,V.mul(along,restHands?.080:.066)),[0,restHands?-.002:.016,0]);

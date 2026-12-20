@@ -332,3 +332,40 @@ test('the fitter keeps a planted boot in contact during every weight transfer',(
   prior=feet;
  }
 });
+
+test('both bracing hands open to the bench without crossing other fingers',async()=>{
+ const {crossings}=await import('../scripts/play/cast-crossings.mjs');
+ const {models,stage}=bench(),{seen}=stage(1.58,6);
+ for(const role of ['rook','kade']){
+  const {meta,mesh:{p,castIndex},palm,xyz,press,support}=models[role];
+  assert.ok(support);
+  const {pos,basis}=seen.find(d=>d.key.endsWith(files[role]));
+  const vertices=[],triangles=[];
+  const tips=['thumb','index','middle','ring','pinky'].map(name=>
+   meta.digits[(press.side<0?'right-':'left-')+name][3]);
+  const gaps=tips.map(()=>Infinity);
+  for(let i=0;i<palm.length;i++){
+   const k=i*3;
+   if(!palm[i]||xyz[k]*press.side>=0)continue;
+   const point=vertices[i]=pos.map((v,j)=>1000*(v+basis[0][j]*p[k]+basis[1][j]*p[k+1]+basis[2][j]*p[k+2]));
+   for(const [d,tip] of tips.entries()){
+    if(Math.hypot(...tip.map((v,j)=>v-1000*xyz[k+j]))<12)gaps[d]=Math.min(gaps[d],point[1]-978.5);
+   }
+  }
+  assert.ok(gaps.every(v=>v>=0&&v<8),role+' tip gaps in mm '+gaps);
+  for(let i=0;i<castIndex.length;i+=3){
+   const tri=[castIndex[i],castIndex[i+1],castIndex[i+2]];
+   if(tri.every(j=>vertices[j]))triangles.push(tri);
+  }
+  assert.ok(triangles.length>5000);
+  // The wrist has separate material indices on opposite sides of the
+  // same edge. Recover exact shared vertices before the adjacency test.
+  const shared=new Map();
+  for(const tri of triangles)for(let j=0;j<3;j++){
+   const key=vertices[tri[j]].join(',');
+   if(!shared.has(key))shared.set(key,tri[j]);
+   tri[j]=shared.get(key);
+  }
+  assert.deepEqual(crossings({vertices,triangles},()=>true).hits,[],role);
+ }
+});

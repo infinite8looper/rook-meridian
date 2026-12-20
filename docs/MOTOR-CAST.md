@@ -6,21 +6,21 @@ Reload an open desk after a revision. **Portraits** uses the in-game **Close-up*
 
 | Person | Neutral revision | Runtime triangles |
 |---|---:|---:|
-| Rook | 17 | 166,203 |
-| Kade | 19 | 136,325 |
+| Rook | 17 | 166,316 |
+| Kade | 19 | 136,434 |
 | Clerk | 08 | 45,878 |
 | Fitter | 08 | 57,241 |
 
 ## Making another revision
 
-1. Use the expansion checkout with the offline fitting scripts, Node 22, FFmpeg, cwebp and the matching local review directories. Keep original study hashes and each character’s individual measurements. The exporters use the final landmarks in the viewer because earlier joint sidecars can describe a different pose. Preserve the native axes, including positive X on the character’s right.
+1. Use the expansion checkout with the offline fitting scripts, Node 22, FFmpeg, cwebp, uv and the matching local review directories. Keep original study hashes and each character’s individual measurements. The exporters use the final landmarks in the viewer because earlier joint sidecars can describe a different pose. Preserve the native axes, including positive X on the character’s right.
 2. Sample the character’s own surface colours at the neutral vertices. For Rook, refine the face and hands on the existing surface before sampling. Keep the cuff boundary, skin, hair, nails, fasteners, liners and outer garments separate. Omit duplicate inner faces where the renderer draws both sides. Cluster vertices by layer and scale in millimetres. Check the inseams and sleeve backs before posing. The triangle index must fit in 16 bits for WebGL 1.
 3. Build into a temporary directory first. Use the following to reproduce these files from the expansion branch on the review Mac.
 
 ~~~sh
 reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
 out="$(mktemp -d)"
-node scripts/play/bake-motor-cast.mjs "$reviews" "$out" rook kade clerk fitter
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$out" rook kade clerk fitter
 for file in "$out"/*.bin; do cmp "$file" "assets/cast/$(basename "$file")"; done
 MOTOR_CAST_DIR="$out" node scripts/play/bake-motor-pigment.mjs "$reviews" "$out"
 for file in "$out"/*.webp; do cmp "$file" "assets/art/$(basename "$file")"; done
@@ -52,6 +52,14 @@ The game uses the same neutral Rook 17 and Kade 19. The versions above identify 
 2. Animate the shoulder toward the far end of the slide. During contact, rotate Kade’s forearm about the measured middle finger pad as the tag crosses the bench. Check the other elbow, the wrist on the worktop and the cuff beside the cup. Find the lowest point on the curved pads after rotating the hand, then solve the wrist and elbow. Check the solved pose in world space because an arm at maximum reach can stop short. The enamel is 8.8 mm above the tag origin. The nominal pad clearance is 0.8 mm.
 3. Check the printed face, hole, ring and strap separately. At 1.58 s and 2.55 s check Kade’s middle finger. At 3.55 s check Rook’s index finger. Scrub through the intervening lift and turn in **Hands**. Check with Kade absent and with the old fallback hands too.
 4. Project the posed hands onto the common work surface at 5 mm spacing. Give contact a narrow dark edge and project two broader shadows away from the actual bench lamps. Use that same map on the rotated tag. Check that the shadow leaves the starting position and that an unrelated object drawn next stays unshaded.
+
+### Supporting weight
+
+Rook braces with his right hand and Kade with her left. The fingers in the neutral studies nearly touch. During simplification split the connected skin at the thumb web and then below the knuckles. Within each small cell, collapse only vertices connected by skin edges. Otherwise opening the hand pulls triangles between neighbouring fingers.
+
+Fit the supporting wrist in the bench frame, spread each finger from its root and solve the three bends from its measured lengths and intended pad heights. The offline Python step uses an as-rigid-as-possible surface fit, unfolds the thumb web and tapers the correction to zero at the wrist. The exporter calls `python3` or the executable in `ROOK_PYTHON`. The browser reads a compact list of vertex corrections after the index data. Apply those corrections after the texture coordinates are assigned. A different action or support height needs a new fit. For Kade, reduce the baked shadow contrast on the small repeated skin sample in the export atlas before sampling both vertices and texture detail.
+
+Inspect all five pads, thumb thickness and the wrist join from each side. Test the actual posed triangles for strict self-intersections. Measure the low point within 12 mm of each neutral fingertip after transforming its skin to the worktop. The 8 mm limit allows for relaxed fingertips. It does not establish weight or pressure on each digit.
 
 ## Review limits
 
