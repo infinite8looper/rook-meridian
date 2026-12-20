@@ -807,6 +807,12 @@ class SpaceRenderer{
      atlas-=pupilShift*vec2(.5,.5*.279/.346)*mask;
     }
     vec3 garment=(mode==24&&surfaceUV.x>=0.&&hasTex>0.)?texture2D(tex,atlas).rgb:col;
+    // The fitted cast stores pigment detail relative to the interpolated
+    // base colour. A missing map or a faded seam leaves that colour intact.
+    if(mode==24&&atlasReady>.5&&em<0.&&surfaceUV.x>=0.){
+     vec3 dye=texture2D(surfaceAtlas,surfaceUV).rgb*(255./128.);
+     garment*=mix(vec3(1.),dye,clamp(-em,0.,1.));
+    }
     garment*=lidShade;
     result=garment*fabric*(vec3(.30,.36,.41)+vec3(.12,.14,.16)*bounce+vec3(.80,.69,.55)*key+.24*fill);
     // The lip and cheek occlude the crown and tongue. Their interior
@@ -2971,8 +2977,8 @@ class SpaceRenderer{
   }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
   gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);
   if(obj.castBuffer&&obj.castRevision!==obj.m.castRevision){
-   const {p,n}=obj.m,data=obj.castBuffer;
-   for(let i=0,j=0;i<p.length;i+=3,j+=10){
+   const {p,n}=obj.m,data=obj.castBuffer,step=obj.stride/4;
+   for(let i=0,j=0;i<p.length;i+=3,j+=step){
     data[j]=p[i];data[j+1]=p[i+1];data[j+2]=p[i+2];
     data[j+3]=n[i];data[j+4]=n[i+1];data[j+5]=n[i+2];
    }

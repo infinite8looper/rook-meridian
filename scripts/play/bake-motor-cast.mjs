@@ -16,16 +16,28 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const labels=[],points=[],maps=[],faces=[],seen=new Set();
  const far=name==='crew';
  let source=0;
- function emit(label,p,rgb){
+ // Keep the lining, turned rim, markings and fasteners separate even
+ // when several layers occupy the same simplification cell.
+ const parts=new Map();
+ function emit(label,p,rgb,part){
+  const plate=role==='kade'&&label==='pauldron';
+  if(plate&&part.finish!=='ceramic')label='pauldron-'+part.finish;
   let k=labels.indexOf(label);
   if(k===-1){k=labels.push(label)-1;maps.push(new Map())}
-  const map=maps[k],ids=[];
+  const harness=role==='kade'&&label==='equipment'&&/chest |saddle |over shoulder/.test(part.name);
+  const collar=role==='rook'&&(label==='jacket'||label==='shirt')&&
+   /collar| turn$| underside$|rolled edge|fold seam|topstitch|[Zz]ip|[Bb]utton|placket/.test(part.name);
+  const trim=plate||harness||collar;
+  if(trim&&!parts.has(part))parts.set(part,new Map());
+  const map=trim?parts.get(part):maps[k],ids=[];
   source++;
   for(let i=0;i<9;i+=3){
    const x=p[i],y=p[i+1],z=p[i+2];
    // Paired wrist edges share the same neutral coordinates on both
    // sides of the material seam. Never average that ring into a cuff.
-   const step=role==='rook'&&(label==='arm'||label==='hand')&&y>825&&y<910?.1:(far?2.1:role==='kade'?1.22:1.14)*(/eye|mouth|stud|brow/.test(label)?1.2:
+   const step=collar?8.3 : harness?7.8 :
+    plate?(part.finish==='ceramic'?1.5:part.finish==='lining'?10:2.65):
+    role==='rook'&&(label==='arm'||label==='hand')&&y>825&&y<910?.1:(far?2.1:role==='kade'?1.22:1.14)*(/eye|mouth|stud|brow/.test(label)?1.2:
     /hand|nail/.test(label)?2.8:/ear/.test(label)?2.4:
     /head|neck|skin/.test(label)&&y>1410?2:
     /wisps/.test(label)?4.5:/hair|locks|cap/.test(label)?5.2:
@@ -62,7 +74,8 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const header=Buffer.from(JSON.stringify({role,study:row.study,revision:row.revision,source,labels,joints,digits,eyes,
   vertices:compact.size,triangles:indices.length/3},(_,v)=>typeof v==='number'?Math.round(v*1000)/1000:v),'ascii');
  const prefix=Buffer.alloc(8+header.length);prefix.write('RMC1');prefix.writeUInt32LE(header.length,4);header.copy(prefix,8);
- const size=compact.size<=65535?2:4,idx=Buffer.alloc(size*indices.length);
+ if(compact.size>65535)throw Error('Cast exceeds the WebGL 1 index limit for '+role);
+ const size=2,idx=Buffer.alloc(size*indices.length);
  indices.forEach((v,i)=>idx.writeUIntLE(v,i*size,size));
  const bytes=Buffer.concat([prefix,verts,idx]);
  writeFileSync(join(output,role+'-'+row.revision+'.bin'),bytes);

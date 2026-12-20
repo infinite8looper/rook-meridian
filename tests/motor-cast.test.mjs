@@ -62,7 +62,7 @@ test('indexed poses update on both rendering paths and the same buffers survive 
  const check=run(`(()=>{
   const calls=[];
   const gl=new Proxy({createBuffer:()=>({}),drawElements:(mode,n)=>calls.push(['draw',n]),
-   bufferSubData:(target,offset,data)=>calls.push(['move',data.length])},{get:(o,k)=>o[k]??(()=>{})});
+   bufferSubData:(target,offset,data)=>calls.push(['move',data.length,data])},{get:(o,k)=>o[k]??(()=>{})});
   const r=Object.assign(Object.create(SpaceRenderer.prototype),{
    gl,cache:new Map(),lens:[1,1],cam:lookAt([0,1,5],[0,1,0]),geo:{},
    loc(){return 0},tex(){return null},attr(){},use(){},project(){return {x:.5,y:.5,z:5}}
@@ -83,7 +83,21 @@ test('indexed poses update on both rendering paths and the same buffers survive 
  assert.ok(previous.some((v,i)=>Math.abs(v-b.flat.p[i])>.05));
  assert.equal(b.calls.map(c=>c[0]).join(','),'draw,move,draw');
  assert.equal(b.calls[2][1],mesh.castIndex.length);
- assert.equal(b.calls[1][1],mesh.p.length/3*10);
+ assert.equal(b.calls[1][1],mesh.p.length/3*12);
+ const packed=b.calls[1][2];
+ for(let k=0;k<mesh.e.length;k+=173){
+  const base=k*12;
+  assert.equal(packed[base],mesh.p[k*3]);
+  assert.equal(packed[base+9],mesh.e[k]||0);
+  assert.equal(packed[base+10],mesh.uv[2*k]);
+  assert.equal(packed[base+11],mesh.uv[2*k+1]);
+ }
+ for(let k=0;k<mesh.castIndex.length;k+=1013){
+  const v=mesh.castIndex[k];
+  assert.equal(b.flat.paint[3*k],mesh.uv[2*v]);
+  assert.equal(b.flat.paint[3*k+1],mesh.uv[2*v+1]);
+  assert.equal(b.flat.paint[3*k+2],-mesh.e[v]);
+ }
 });
 
 test('the cast loader shares pending downloads and resolves the same study files as the review',async()=>{
@@ -213,4 +227,44 @@ test('software actor triangles carry separate vertex colours through near clippi
   return dominant;
  })()`);
  assert.ok(result.every(n=>n>4),'dominant samples per channel '+result);
+});
+
+test('material charts stay on their original surfaces and armour keeps its shape during the reach',()=>{
+ const {run,stage,models}=bench(),atlas=new Set();
+ for(const role of ['rook','kade']){
+  const {mesh,meta}=models[role];
+  assert.ok(!atlas.has(mesh.surfaceAtlas));atlas.add(mesh.surfaceAtlas);
+  const path=run('SIRIUS_ART')[mesh.surfaceAtlas];
+  assert.equal(readFileSync(path).toString('ascii',8,12),'WEBP');
+  assert.equal(mesh.uv.length,meta.vertices*2);
+  const bytes=readFileSync(run('motorCast.path("'+role+'")')),offset=8+bytes.readUInt32LE(4);
+  const groups=new Map();
+  for(let i=0;i<meta.vertices;i++){
+   const label=meta.labels[bytes[offset+10*i+9]];
+   if(!groups.has(label))groups.set(label,[]);
+   groups.get(label).push(i);
+  }
+  for(const [label,left,top,right,bottom] of [['head',0,0,1024,640],['hand',0,640,1024,1200],
+     ['jacket',0,1200,1024,2048],['sleeve',1024,640,2048,1536],['locks',1024,0,2048,640]]){
+   const ids=groups.get(label);
+   assert.ok(ids.some(i=>mesh.e[i]<0));
+   for(const i of ids){
+    const u=2048*mesh.uv[2*i],v=2048*mesh.uv[2*i+1];
+    assert.ok(u>left&&u<right&&v>top&&v<bottom,role+' '+label+' at '+u+','+v);
+   }
+  }
+  if(role==='rook')continue;
+  const {xyz}=models.kade;
+  const shell=groups.get('pauldron').find(i=>xyz[3*i]>0);
+  const rest=mesh.uv.slice();
+  const span=(p,i)=>Math.hypot(...[0,1,2].map(k=>p[3*i+k]-p[3*shell+k]));
+  for(const age of [.3,1.9,2.56,3.8]){
+   stage(age,age+1);
+   assert.ok(mesh.uv.every((c,i)=>c===rest[i]));
+   for(const name of ['pauldron','pauldron-lining','pauldron-rivet','pauldron-ink']){
+    for(const i of groups.get(name))if(xyz[3*i]>0)
+     assert.ok(Math.abs(span(mesh.p,i)-span(xyz,i))<1e-6,name+' bent at '+age);
+   }
+  }
+ }
 });

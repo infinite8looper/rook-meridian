@@ -191,8 +191,10 @@ export function exportRook(site,emit,{detail=false}={}){
     const q=at(j,v);
     xyz.push(...m.vertices[v]);rgb.push(pixels[q],pixels[q+1],pixels[q+2]);
    }
-   emit(m===body?skin[j]:name,xyz,rgb);
+   emit(m===body?skin[j]:name,xyz,rgb,m);
   }
  }
  return {joints:Object.fromEntries(Object.entries(joints).map(([k,v])=>[k,v.xyz])),eyes:body.eyes,digits:body.digits};
 }
+
+export {approved as loadMotorStudy};

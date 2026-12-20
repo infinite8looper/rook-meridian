@@ -112,7 +112,7 @@ export function exportKade(site,emit){
    const label=group==='head'&&a[1]<1410?'hand':group;
    const u=offset+4*i,v=offset+4*j,w=offset+4*k;
    emit(label,[a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]],
-    [rgba[u],rgba[u+1],rgba[u+2],rgba[v],rgba[v+1],rgba[v+2],rgba[w],rgba[w+1],rgba[w+2]]);
+    [rgba[u],rgba[u+1],rgba[u+2],rgba[v],rgba[v+1],rgba[v+2],rgba[w],rgba[w+1],rgba[w+2]],m);
    counts[label]=(counts[label]||0)+1;
   }
   offset+=4*m.vertices.length;
@@ -120,3 +120,5 @@ export function exportKade(site,emit){
  return {study,counts,joints:Object.fromEntries(Object.entries(joints).map(([id,j])=>[id,j.xyz])),
   eyes:model[0].eyes,digits:model[0].digits};
 }
+
+export {load as loadMotorStudy};

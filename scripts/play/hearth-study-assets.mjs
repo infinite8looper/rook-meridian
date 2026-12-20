@@ -35,7 +35,21 @@ export function studyAssets(site,{fromSource=false}={}){
   const [w,h]=execFileSync('ffprobe',['-v','error','-show_entries','stream=width,height','-of','csv=s=x:p=0',file],{encoding:'utf8'}).trim().split('x').map(Number);
   const pixels=execFileSync('ffmpeg',['-v','error','-i',file,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','pipe:1'],{maxBuffer:4*w*h+1024});
   if(pixels.length!==4*w*h)throw Error('Texture size mismatch for '+path);
-  return [{w,h,pixels}];
+  const levels=[{w,h,pixels}];
+  // The in-browser software renderer filters the actor maps down to
+  // four texels. Use the same mip choices for offline desk captures.
+  if(/^art\/motor-(rook-17|kade-19)\.webp$/.test(path)){
+   if(w!==2048||h!==w)throw Error('Invalid actor chart '+path);
+   for(let size=w/2;size>=4;size/=2){
+    const source=levels.at(-1).pixels,tile=new Uint8ClampedArray(size*size*4);
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+     const p=4*(y*size+x),a=8*(y*2*size+x),b=a+8*size;
+     for(let i=0;i<4;i++)tile[p+i]=.25*(source[a+i]+source[b+i]+source[a+4+i]+source[b+4+i]);
+    }
+    levels.push({w:size,h:size,pixels:tile});
+   }
+  }
+  return levels;
  }
 
  return {asset,output,reference,stale,decode};

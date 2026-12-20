@@ -6,14 +6,14 @@ Reload an open desk after a revision. **Portraits** and **Fitter** use closer in
 
 | Person | Neutral revision | Runtime triangles |
 |---|---:|---:|
-| Rook | 17 | 164,091 |
-| Kade | 19 | 122,728 |
+| Rook | 17 | 166,203 |
+| Kade | 19 | 136,325 |
 | Clerk | 08 | 45,878 |
 | Fitter | 08 | 57,241 |
 
 ## Making another revision
 
-1. Use the expansion checkout with the offline fitting scripts, Node 22, FFmpeg and the matching local review directories. Keep original study hashes and each character’s individual measurements. The exporters use the final landmarks in the viewer because earlier joint sidecars can describe a different pose. Preserve the native axes, including positive X on the character’s right.
+1. Use the expansion checkout with the offline fitting scripts, Node 22, FFmpeg, cwebp and the matching local review directories. Keep original study hashes and each character’s individual measurements. The exporters use the final landmarks in the viewer because earlier joint sidecars can describe a different pose. Preserve the native axes, including positive X on the character’s right.
 2. Sample the character’s own surface colours at the neutral vertices. For Rook, refine the face and hands on the existing surface before sampling. Keep the cuff boundary, skin, hair, nails, fasteners, liners and outer garments separate. Omit duplicate inner faces where the renderer draws both sides. Cluster vertices by layer and scale in millimetres. Check the inseams and sleeve backs before posing. The triangle index must fit in 16 bits for WebGL 1.
 3. Build into a temporary directory first. Use the following to reproduce these files from the expansion branch on the review Mac.
 
@@ -22,6 +22,8 @@ reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
 out="$(mktemp -d)"
 node scripts/play/bake-motor-cast.mjs "$reviews" "$out" rook kade clerk fitter
 for file in "$out"/*.bin; do cmp "$file" "assets/cast/$(basename "$file")"; done
+MOTOR_CAST_DIR="$out" node scripts/play/bake-motor-pigment.mjs "$reviews" "$out"
+for file in "$out"/*.webp; do cmp "$file" "assets/art/$(basename "$file")"; done
 ~~~
 
 4. For a new study update the revision, file name and expected hash together. Run the checks below. Rebuild a new desk and keep existing pin logs on their original archives.
@@ -34,6 +36,15 @@ node scripts/play/airframe-review.mjs "$reviews"
 ~~~
 
 The game requests the four files on entering Hearth recruitment. A restored motor pool also requests them. A failed request falls back to the previous actor for that role. Browser and software renderers share a posed surface. The GPU path uses a fixed index buffer and updates the vertex buffer each frame. Software expands the corners and interpolates each vertex colour with perspective correction, including at the near clipping plane. Directional lighting, small curls and cloth grain can differ from the neutral study. Other game rooms retain their existing actors.
+
+## Preserving detail in motion
+
+The game uses the same neutral Rook 17 and Kade 19. The versions above identify the studies. Check the archive key on the comparison desk to identify a particular runtime render.
+
+* Keep a separate vertex map for each plate, lining, fastening and webbing component while reducing the neutral mesh. At 65,063 vertices for Rook and 64,595 for Kade, both actors fit in a WebGL 1 index buffer. Inspect the shoulders, neckline and back of each sleeve at full resolution after every change. Mark the layers with temporary contrasting colours if an unexpected strip appears, then trace the frontmost triangle back to its original layer and joint weights.
+* Use the rest coordinates from `mapPigment` for the offline bake and both renderers. Rebuild the texture after changing either the mesh or these coordinates. For every covered texel, sample the approved material at the interpolated 3D position. Compare this with interpolated samples from the triangle corners to isolate details that were lost. The 2048 × 2048 WebP maps store that correction with neutral grey at 128. Hair, face, hands, jacket and sleeves have separate regions. The rear seam fades to the original vertex colours. Hardware keeps its own base colour. An unavailable map leaves the original colours visible.
+* Inspect the neutral collar and the turned head separately. Rook’s neck and face share normals along their common skin edge. His upper shoulders remain in the collar while he turns. Kade’s plate, lining, strap fittings on the shell and engraved markings turn together. The chest harness follows her torso. The sleeve lining follows her arm through the underarm instead of poking out during the reach.
+* Check both ends of the animation at several distances. WebGL and software choose lower resolution versions of the same maps at distance. The comparison desk builds those texture levels from the shipped assets. The clerk and fitter still use their individual vertex colours alone.
 
 ## Fitting a hand to a prop
 
