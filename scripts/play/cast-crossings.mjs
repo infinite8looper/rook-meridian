@@ -14,7 +14,7 @@ function cuts(tri,other){
   if(tri.every((q,r)=>dot(n,cross(sub(tri[(r+1)%3],q),sub(p,q)))>0))return p;
  }
 }
-export function crossings(skin,select,pair){
+export function crossings(skin,select,pair,onHit){
  const region=skin.triangles.map(t=>{
   const pts=t.map(i=>skin.vertices[i]);
   const ranges=[0,1,2].map(i=>pts.map(p=>p[i]));
@@ -26,7 +26,10 @@ export function crossings(skin,select,pair){
   if(a.lo[0]>b.hi[0]||a.hi[0]<b.lo[0]||a.lo[2]>b.hi[2]||a.hi[2]<b.lo[2]||a.t.some(k=>b.t.includes(k)))continue;
   if(pair&&!pair(a,b))continue;
   const hit=cuts(a.pts,b.pts)||cuts(b.pts,a.pts);
-  if(hit)hits.push(hit.map(Math.round));
+  if(hit){
+   onHit?.(a,b,hit);
+   hits.push(hit.map(Math.round));
+  }
  }
  return {count:region.length,hits};
 }

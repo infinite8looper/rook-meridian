@@ -27,6 +27,11 @@ Use Node 22, ffmpeg, the local CC0 MPFB source and the Python environment descri
 
 For the pilot return the actor-specific source and tests, measured references and assumptions, a reproducible export and links, a per-view audit, a short list of remaining visual defects and proposed guide corrections. The initial gallery is a baseline only. Record a real comparison before advancing.
 
+## Lessons from Senet 06
+
+- For [leather and hardware](SENET-FITTING.md#harness-and-notebook-06), inspect each clasp edge-on. Fold the supporting leather around the axle. Trace physical attachments from the belt out to each component using the rounded geometry. Test that metal never cuts the shirt or body. Repeat after moving any fitting.
+- Check angular views against fixed landmarks on the equipment as well as the joints and outer silhouette. Keep both cameras available when a change helps alignment and hurts the arm outline.
+
 ## Lessons from Senet 05
 
 - On the [lower body](SENET-FITTING.md#work-trousers-and-boots-05), inspect the inside of both knees and the underside of the feet. Check for one waist and two hems. Put heel and forefoot tread on the same ground plane and check the clearance over the curved sole again.

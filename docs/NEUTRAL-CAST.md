@@ -6,6 +6,12 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade and Marr have individual follow-up studies. The other 17 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
 
+## Mara Senet 06 · shoulder harness and notebook
+
+[Compare eight views](http://127.0.0.1:9111/) · [Construction and measurements](SENET-FITTING.md#harness-and-notebook-06)
+
+Use **Previous cameras** with **Overlay** on the rear angles. The updated cameras align the fittings more closely while the previous ones fit the outer sleeve contours better. The blue neck is unfinished in this read-only sheet.
+
 ## Mara Senet 05 · work trousers and boots
 
 [Compare pocket, knee and boot details](http://127.0.0.1:9110/) · [Fitting log](SENET-FITTING.md#work-trousers-and-boots-05)

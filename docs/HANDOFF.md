@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Senet harness and notebook
+
+**Local comparisons** · [Harness and notebook 06](http://127.0.0.1:9111/) · [Trousers and boots 05](http://127.0.0.1:9110/) · [Shirt 04](http://127.0.0.1:9109/) · [Portrait 03](http://127.0.0.1:9108/check.html#portrait) · [Measurements and rebuild](SENET-FITTING.md)
+
+Keep Reviews/senet-harness-06 on 9111 for this read-only sheet. Enlarge to inspect buckles, the back crossing and the notebook. Previous cameras switches only the obliques. Updated views improve hardware and finger alignment while both rear sleeve outlines regress. The stance, shirt, lower layers and earlier pages remain unchanged. All 286 parts connect to the belt with no strict self-crossings or cuts through skin, shirt or trousers in neutral. All 80 checks and the build passed. Reports and pages 04 through 06 reproduced exactly. HTTP, images and event handler logic verified. The browser host was unavailable for a live layout check.
+
+**Next** · Stay on Senet. Fit hands and nails from the dedicated standing and rear references. Inspect palms and outer hands at both cuffs, then combine the unchanged 03 head and hair with the 04 standing figure, 05 lower layers and 06 equipment in a new pinnable full-length study. Use senetStance once and retain the original views alongside gearViews for comparison. Keep the 03 pins on the old export. Recheck sleeves, stance, foot angle, hardware wear and the grip area. Hold poses and gameplay replacements for review. Sixteen more gallery members and additional animation roles still need individual work.
+
 ## December 19 · Senet trousers and boots
 
 **Local comparisons** · [Work trousers and boots 05](http://127.0.0.1:9110/) · [Shirt 04](http://127.0.0.1:9109/) · [Portrait 03](http://127.0.0.1:9108/check.html#portrait) · [Rebuild and measurements](SENET-FITTING.md)

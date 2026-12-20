@@ -1,0 +1,1082 @@
+{
+  "role": "senet",
+  "parts": 286,
+  "triangles": 148396,
+  "mesh": "f8c1e045dcddb240c6d0e21edadac610e97980fb1cffe92844de0a45ae906f55",
+  "results": {
+    "body-1": {
+      "rows": [
+        206,
+        380
+      ],
+      "samples": 350,
+      "meanPx": 1.042,
+      "p95Px": 3,
+      "maxPx": 5,
+      "meanCentreShiftPx": 0.494,
+      "meanAbsoluteWidthErrorPx": 1.688,
+      "render": "e6f53fb76b425033fbcf6a5a4c8a6ffd3a356721abd3ec30a621da586cedb6d1",
+      "stance": {
+        "camera": [
+          0,
+          174
+        ],
+        "points": {
+          "count": 12,
+          "mean": 3.695,
+          "max": 6.392,
+          "worst": "left shoulder"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 3.633,
+          "max": 7.096,
+          "worst": "right thumb 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 3.505,
+          "max": 5.128,
+          "worst": "right index 4"
+        }
+      },
+      "hardware": {
+        "meanPx": 4.196,
+        "rows": [
+          {
+            "part": "Right shoulder frame",
+            "mark": [
+              123,
+              181
+            ],
+            "dx": -7.075,
+            "dy": 1.087,
+            "error": 7.158
+          },
+          {
+            "part": "Left shoulder frame",
+            "mark": [
+              230,
+              181
+            ],
+            "dx": 1.96,
+            "dy": 1.074,
+            "error": 2.234
+          },
+          {
+            "part": "Right chest frame",
+            "mark": [
+              122,
+              234
+            ],
+            "dx": -3.608,
+            "dy": -0.784,
+            "error": 3.693
+          },
+          {
+            "part": "Left chest frame",
+            "mark": [
+              236,
+              234
+            ],
+            "dx": -6.05,
+            "dy": -0.851,
+            "error": 6.11
+          },
+          {
+            "part": "Right lower frame",
+            "mark": [
+              122,
+              281
+            ],
+            "dx": -0.663,
+            "dy": -0.625,
+            "error": 0.912
+          },
+          {
+            "part": "Left lower frame",
+            "mark": [
+              236,
+              280
+            ],
+            "dx": -9.432,
+            "dy": 0.455,
+            "error": 9.443
+          },
+          {
+            "part": "Front belt buckle frame",
+            "mark": [
+              171,
+              332
+            ],
+            "dx": 0.609,
+            "dy": -0.326,
+            "error": 0.691
+          },
+          {
+            "part": "Case hasp frame",
+            "mark": [
+              239,
+              355
+            ],
+            "dx": -0.68,
+            "dy": -3.255,
+            "error": 3.326
+          }
+        ]
+      }
+    },
+    "body-4": {
+      "rows": [
+        206,
+        380
+      ],
+      "samples": 350,
+      "meanPx": 1.38,
+      "p95Px": 4,
+      "maxPx": 5,
+      "meanCentreShiftPx": 0.278,
+      "meanAbsoluteWidthErrorPx": 2.714,
+      "render": "cae4b987170d68ba26d94d1e81d2828a843897edab31fdca2bab4c44abf87a5b",
+      "stance": {
+        "camera": [
+          180,
+          144
+        ],
+        "points": {
+          "count": 12,
+          "mean": 6.346,
+          "max": 9.006,
+          "worst": "right ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 3.876,
+          "max": 9.291,
+          "worst": "right middle 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 2.436,
+          "max": 5.414,
+          "worst": "right pinky 4"
+        }
+      },
+      "hardware": {
+        "meanPx": 3.853,
+        "rows": [
+          {
+            "part": "Left rear frame",
+            "mark": [
+              982,
+              190
+            ],
+            "dx": 0.561,
+            "dy": -2.631,
+            "error": 2.69
+          },
+          {
+            "part": "Right rear frame",
+            "mark": [
+              1060,
+              191
+            ],
+            "dx": -4.614,
+            "dy": -3.601,
+            "error": 5.853
+          },
+          {
+            "part": "Back reinforcement",
+            "mark": [
+              1019,
+              248
+            ],
+            "dx": -0.076,
+            "dy": -3.301,
+            "error": 3.302
+          },
+          {
+            "part": "Right back frame",
+            "mark": [
+              994,
+              287
+            ],
+            "dx": -5.618,
+            "dy": -0.529,
+            "error": 5.643
+          },
+          {
+            "part": "Left back frame",
+            "mark": [
+              1044,
+              287
+            ],
+            "dx": 5.509,
+            "dy": -0.598,
+            "error": 5.541
+          },
+          {
+            "part": "Rear belt slider frame",
+            "mark": [
+              1019,
+              330
+            ],
+            "dx": -0.062,
+            "dy": 0.061,
+            "error": 0.087
+          }
+        ]
+      }
+    },
+    "body-3": {
+      "rows": [
+        205,
+        379
+      ],
+      "samples": 350,
+      "meanPx": 5.301,
+      "p95Px": 15.036,
+      "maxPx": 16.5,
+      "meanCentreShiftPx": 1.705,
+      "meanAbsoluteWidthErrorPx": 10.51,
+      "render": "a221ceddcf6a9a92a3122e4ac57e10888614c7315d71b2016000ce7018a4a5a9",
+      "stance": {
+        "camera": [
+          90,
+          110
+        ],
+        "points": {
+          "count": 6,
+          "mean": 6.021,
+          "max": 8.335,
+          "worst": "right knee"
+        },
+        "fingers": {
+          "count": 20,
+          "mean": 3.677,
+          "max": 5.306,
+          "worst": "right thumb 1"
+        },
+        "tips": {
+          "count": 5,
+          "mean": 2.858,
+          "max": 4.457,
+          "worst": "right pinky 4"
+        }
+      }
+    },
+    "body-5": {
+      "rows": [
+        206,
+        380
+      ],
+      "samples": 350,
+      "meanPx": 8.68,
+      "p95Px": 23.5,
+      "maxPx": 27.75,
+      "meanCentreShiftPx": -0.467,
+      "meanAbsoluteWidthErrorPx": 15.972,
+      "render": "fd87156bd1097065b397d0557dc6458b4ec8956c5de60318f2d8166a3098be59",
+      "stance": {
+        "camera": [
+          -92,
+          140
+        ],
+        "points": {
+          "count": 6,
+          "mean": 6.731,
+          "max": 14.391,
+          "worst": "left hip"
+        },
+        "fingers": {
+          "count": 20,
+          "mean": 4.133,
+          "max": 7.3,
+          "worst": "left pinky 1"
+        },
+        "tips": {
+          "count": 5,
+          "mean": 4.195,
+          "max": 6.86,
+          "worst": "left thumb 4"
+        }
+      }
+    },
+    "body-2": {
+      "rows": [
+        208,
+        382
+      ],
+      "samples": 350,
+      "meanPx": 2.239,
+      "p95Px": 7.5,
+      "maxPx": 8.917,
+      "meanCentreShiftPx": -0.7,
+      "meanAbsoluteWidthErrorPx": 4.197,
+      "render": "41429a06c4fa923a84a6aebe477ec1f375805663ebc80c1db73b3b14c398cfeb",
+      "before": {
+        "rows": [
+          208,
+          382
+        ],
+        "samples": 350,
+        "meanPx": 3.808,
+        "p95Px": 8,
+        "maxPx": 11.5,
+        "meanCentreShiftPx": 3.317,
+        "meanAbsoluteWidthErrorPx": 4.174,
+        "render": "38399c964c06f98c8150181701884cace71d144a70fc85431a0e12b7f4befdb8",
+        "stance": {
+          "camera": [
+            36,
+            131
+          ],
+          "points": {
+            "count": 12,
+            "mean": 8.411,
+            "max": 17.441,
+            "worst": "left hip"
+          },
+          "fingers": {
+            "count": 40,
+            "mean": 5.905,
+            "max": 10.555,
+            "worst": "left thumb 1"
+          },
+          "tips": {
+            "count": 10,
+            "mean": 4.497,
+            "max": 7.254,
+            "worst": "right thumb 4"
+          }
+        },
+        "hardware": {
+          "meanPx": 6.84,
+          "rows": [
+            {
+              "part": "Right shoulder frame",
+              "mark": [
+                447,
+                182
+              ],
+              "dx": 3.65,
+              "dy": 0.916,
+              "error": 3.763
+            },
+            {
+              "part": "Right chest frame",
+              "mark": [
+                462,
+                234
+              ],
+              "dx": 6.353,
+              "dy": 0.646,
+              "error": 6.385
+            },
+            {
+              "part": "Right lower frame",
+              "mark": [
+                457,
+                280
+              ],
+              "dx": 8.168,
+              "dy": 1.931,
+              "error": 8.393
+            },
+            {
+              "part": "Front belt buckle frame",
+              "mark": [
+                506,
+                332
+              ],
+              "dx": 4.97,
+              "dy": 2.267,
+              "error": 5.462
+            },
+            {
+              "part": "Case hasp frame",
+              "mark": [
+                563,
+                355
+              ],
+              "dx": 10.195,
+              "dy": 0.203,
+              "error": 10.197
+            }
+          ]
+        }
+      },
+      "stance": {
+        "camera": [
+          36,
+          127
+        ],
+        "points": {
+          "count": 12,
+          "mean": 10.678,
+          "max": 21.149,
+          "worst": "left hip"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 4.076,
+          "max": 7.081,
+          "worst": "left thumb 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 3.346,
+          "max": 5.961,
+          "worst": "left middle 4"
+        }
+      },
+      "hardware": {
+        "meanPx": 3.299,
+        "rows": [
+          {
+            "part": "Right shoulder frame",
+            "mark": [
+              447,
+              182
+            ],
+            "dx": -0.418,
+            "dy": 0.916,
+            "error": 1.007
+          },
+          {
+            "part": "Right chest frame",
+            "mark": [
+              462,
+              234
+            ],
+            "dx": 2.264,
+            "dy": 0.646,
+            "error": 2.354
+          },
+          {
+            "part": "Right lower frame",
+            "mark": [
+              457,
+              280
+            ],
+            "dx": 4.089,
+            "dy": 1.931,
+            "error": 4.522
+          },
+          {
+            "part": "Front belt buckle frame",
+            "mark": [
+              506,
+              332
+            ],
+            "dx": 0.914,
+            "dy": 2.267,
+            "error": 2.444
+          },
+          {
+            "part": "Case hasp frame",
+            "mark": [
+              563,
+              355
+            ],
+            "dx": 6.166,
+            "dy": 0.203,
+            "error": 6.17
+          }
+        ]
+      }
+    },
+    "body-6": {
+      "rows": [
+        206,
+        381
+      ],
+      "samples": 352,
+      "meanPx": 4.339,
+      "p95Px": 8.708,
+      "maxPx": 11.409,
+      "meanCentreShiftPx": -0.92,
+      "meanAbsoluteWidthErrorPx": 8.669,
+      "render": "0796cfc69ea33777c677ad23d84944ea586c48b9d2b6bd1097e096eb0dcc8bed",
+      "before": {
+        "rows": [
+          206,
+          381
+        ],
+        "samples": 352,
+        "meanPx": 1.681,
+        "p95Px": 6.708,
+        "maxPx": 9.773,
+        "meanCentreShiftPx": -0.565,
+        "meanAbsoluteWidthErrorPx": 2.786,
+        "render": "8d2a759b5878e77b82d384ceeebb60c51a411366481485a7a0b6b1b3e11d8b31",
+        "stance": {
+          "camera": [
+            -29,
+            164
+          ],
+          "points": {
+            "count": 12,
+            "mean": 8.278,
+            "max": 16.839,
+            "worst": "left ankle"
+          },
+          "fingers": {
+            "count": 40,
+            "mean": 6.475,
+            "max": 13.482,
+            "worst": "left index 1"
+          },
+          "tips": {
+            "count": 10,
+            "mean": 5.711,
+            "max": 9.878,
+            "worst": "left thumb 4"
+          }
+        },
+        "hardware": {
+          "meanPx": 11.541,
+          "rows": [
+            {
+              "part": "Left shoulder frame",
+              "mark": [
+                1640,
+                182
+              ],
+              "dx": -5.093,
+              "dy": -0.688,
+              "error": 5.139
+            },
+            {
+              "part": "Left chest frame",
+              "mark": [
+                1635,
+                234
+              ],
+              "dx": -16.011,
+              "dy": -1.11,
+              "error": 16.049
+            },
+            {
+              "part": "Left lower frame",
+              "mark": [
+                1638,
+                281
+              ],
+              "dx": -16.318,
+              "dy": -0.627,
+              "error": 16.33
+            },
+            {
+              "part": "Front belt buckle frame",
+              "mark": [
+                1571,
+                332
+              ],
+              "dx": -1.566,
+              "dy": 0.574,
+              "error": 1.668
+            },
+            {
+              "part": "Case hasp frame",
+              "mark": [
+                1638,
+                355
+              ],
+              "dx": -18.25,
+              "dy": -3.139,
+              "error": 18.518
+            }
+          ]
+        }
+      },
+      "stance": {
+        "camera": [
+          -22,
+          164
+        ],
+        "points": {
+          "count": 12,
+          "mean": 5.918,
+          "max": 16.272,
+          "worst": "left ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 4.094,
+          "max": 8.445,
+          "worst": "right ring 2"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 3.714,
+          "max": 7.359,
+          "worst": "right ring 4"
+        }
+      },
+      "hardware": {
+        "meanPx": 5.47,
+        "rows": [
+          {
+            "part": "Left shoulder frame",
+            "mark": [
+              1640,
+              182
+            ],
+            "dx": 2.236,
+            "dy": -0.394,
+            "error": 2.27
+          },
+          {
+            "part": "Left chest frame",
+            "mark": [
+              1635,
+              234
+            ],
+            "dx": -5.572,
+            "dy": -0.969,
+            "error": 5.656
+          },
+          {
+            "part": "Left lower frame",
+            "mark": [
+              1638,
+              281
+            ],
+            "dx": -7.343,
+            "dy": -0.507,
+            "error": 7.361
+          },
+          {
+            "part": "Front belt buckle frame",
+            "mark": [
+              1571,
+              332
+            ],
+            "dx": 5.416,
+            "dy": 0.469,
+            "error": 5.437
+          },
+          {
+            "part": "Case hasp frame",
+            "mark": [
+              1638,
+              355
+            ],
+            "dx": -5.87,
+            "dy": -3.072,
+            "error": 6.626
+          }
+        ]
+      }
+    },
+    "rear-1": {
+      "rows": [
+        329,
+        615
+      ],
+      "samples": 574,
+      "meanPx": 23.344,
+      "p95Px": 39.75,
+      "maxPx": 41.833,
+      "meanCentreShiftPx": 1.599,
+      "meanAbsoluteWidthErrorPx": 46.689,
+      "render": "48e2d007e426c426da394678781441577ff4b10f957b092ecee3e9b98585fb54",
+      "before": {
+        "rows": [
+          329,
+          615
+        ],
+        "samples": 574,
+        "meanPx": 12.244,
+        "p95Px": 28.5,
+        "maxPx": 36.667,
+        "meanCentreShiftPx": -6.359,
+        "meanAbsoluteWidthErrorPx": 18.41,
+        "render": "1378208546324a72af96cc8921f358ee5bd35993cea766c14540f2de7f2a8aef",
+        "stance": {
+          "camera": [
+            140,
+            269
+          ],
+          "points": {
+            "count": 11,
+            "mean": 19.132,
+            "max": 30.988,
+            "worst": "right knee"
+          },
+          "fingers": {
+            "count": 40,
+            "mean": 20.393,
+            "max": 48.533,
+            "worst": "left thumb 3"
+          },
+          "tips": {
+            "count": 10,
+            "mean": 18.656,
+            "max": 45.375,
+            "worst": "left thumb 4"
+          }
+        },
+        "hardware": {
+          "meanPx": 37.276,
+          "rows": [
+            {
+              "part": "Left rear frame",
+              "mark": [
+                198,
+                313
+              ],
+              "dx": -31.828,
+              "dy": -10.392,
+              "error": 33.481
+            },
+            {
+              "part": "Right rear frame",
+              "mark": [
+                295,
+                297
+              ],
+              "dx": -38.498,
+              "dy": 0.545,
+              "error": 38.502
+            },
+            {
+              "part": "Back reinforcement",
+              "mark": [
+                244,
+                394
+              ],
+              "dx": -36.578,
+              "dy": -0.261,
+              "error": 36.579
+            },
+            {
+              "part": "Right back frame",
+              "mark": [
+                224,
+                454
+              ],
+              "dx": -43.416,
+              "dy": 9.1,
+              "error": 44.36
+            },
+            {
+              "part": "Left back frame",
+              "mark": [
+                282,
+                451
+              ],
+              "dx": -25.306,
+              "dy": 9.329,
+              "error": 26.971
+            },
+            {
+              "part": "Rear belt slider frame",
+              "mark": [
+                264,
+                534
+              ],
+              "dx": -43.748,
+              "dy": -1.038,
+              "error": 43.76
+            }
+          ]
+        }
+      },
+      "stance": {
+        "camera": [
+          152,
+          277
+        ],
+        "points": {
+          "count": 11,
+          "mean": 19.354,
+          "max": 30.152,
+          "worst": "right elbow"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 17.719,
+          "max": 31.186,
+          "worst": "right pinky 1"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 17.198,
+          "max": 26.091,
+          "worst": "right pinky 4"
+        }
+      },
+      "hardware": {
+        "meanPx": 16.721,
+        "rows": [
+          {
+            "part": "Left rear frame",
+            "mark": [
+              198,
+              313
+            ],
+            "dx": -15.448,
+            "dy": -11.773,
+            "error": 19.423
+          },
+          {
+            "part": "Right rear frame",
+            "mark": [
+              295,
+              297
+            ],
+            "dx": -7.632,
+            "dy": 0.53,
+            "error": 7.65
+          },
+          {
+            "part": "Back reinforcement",
+            "mark": [
+              244,
+              394
+            ],
+            "dx": -11.959,
+            "dy": -0.845,
+            "error": 11.989
+          },
+          {
+            "part": "Right back frame",
+            "mark": [
+              224,
+              454
+            ],
+            "dx": -27.818,
+            "dy": 8.366,
+            "error": 29.049
+          },
+          {
+            "part": "Left back frame",
+            "mark": [
+              282,
+              451
+            ],
+            "dx": 2.355,
+            "dy": 9.307,
+            "error": 9.6
+          },
+          {
+            "part": "Rear belt slider frame",
+            "mark": [
+              264,
+              534
+            ],
+            "dx": -22.58,
+            "dy": -1.305,
+            "error": 22.618
+          }
+        ]
+      }
+    },
+    "rear-2": {
+      "rows": [
+        331,
+        616
+      ],
+      "samples": 572,
+      "meanPx": 19.217,
+      "p95Px": 29.65,
+      "maxPx": 31.25,
+      "meanCentreShiftPx": -4.077,
+      "meanAbsoluteWidthErrorPx": 38.434,
+      "render": "02d8a66df77634df1c50ba087465f5d2d87fed1811a484af771a66dfe540e680",
+      "before": {
+        "rows": [
+          331,
+          616
+        ],
+        "samples": 572,
+        "meanPx": 8.871,
+        "p95Px": 18,
+        "maxPx": 23,
+        "meanCentreShiftPx": 1.844,
+        "meanAbsoluteWidthErrorPx": 15.248,
+        "render": "23284117b0813222d24dc1ddca56c669e6c98065e976d7b72cb581604cf42848",
+        "stance": {
+          "camera": [
+            -142,
+            264
+          ],
+          "points": {
+            "count": 12,
+            "mean": 21.845,
+            "max": 56.487,
+            "worst": "left ankle"
+          },
+          "fingers": {
+            "count": 40,
+            "mean": 19.872,
+            "max": 44.312,
+            "worst": "right thumb 4"
+          },
+          "tips": {
+            "count": 10,
+            "mean": 20.097,
+            "max": 44.312,
+            "worst": "right thumb 4"
+          }
+        },
+        "hardware": {
+          "meanPx": 17.851,
+          "rows": [
+            {
+              "part": "Left rear frame",
+              "mark": [
+                798,
+                297
+              ],
+              "dx": 17.624,
+              "dy": 2.09,
+              "error": 17.748
+            },
+            {
+              "part": "Right rear frame",
+              "mark": [
+                899,
+                313
+              ],
+              "dx": 9.694,
+              "dy": -8.981,
+              "error": 13.215
+            },
+            {
+              "part": "Back reinforcement",
+              "mark": [
+                850,
+                394
+              ],
+              "dx": 15.796,
+              "dy": 1.097,
+              "error": 15.834
+            },
+            {
+              "part": "Right back frame",
+              "mark": [
+                804,
+                451
+              ],
+              "dx": 12.076,
+              "dy": 10.803,
+              "error": 16.203
+            },
+            {
+              "part": "Left back frame",
+              "mark": [
+                874,
+                454
+              ],
+              "dx": 20.118,
+              "dy": 10.22,
+              "error": 22.566
+            },
+            {
+              "part": "Rear belt slider frame",
+              "mark": [
+                832,
+                534
+              ],
+              "dx": 21.538,
+              "dy": 0.176,
+              "error": 21.539
+            }
+          ]
+        }
+      },
+      "stance": {
+        "camera": [
+          -152,
+          258
+        ],
+        "points": {
+          "count": 12,
+          "mean": 19.961,
+          "max": 36.192,
+          "worst": "left ankle"
+        },
+        "fingers": {
+          "count": 40,
+          "mean": 10.897,
+          "max": 25.772,
+          "worst": "right thumb 4"
+        },
+        "tips": {
+          "count": 10,
+          "mean": 10.018,
+          "max": 25.772,
+          "worst": "right thumb 4"
+        }
+      },
+      "hardware": {
+        "meanPx": 9.046,
+        "rows": [
+          {
+            "part": "Left rear frame",
+            "mark": [
+              798,
+              297
+            ],
+            "dx": -7.382,
+            "dy": 2.098,
+            "error": 7.674
+          },
+          {
+            "part": "Right rear frame",
+            "mark": [
+              899,
+              313
+            ],
+            "dx": -3.602,
+            "dy": -10.122,
+            "error": 10.744
+          },
+          {
+            "part": "Back reinforcement",
+            "mark": [
+              850,
+              394
+            ],
+            "dx": -4.213,
+            "dy": 0.625,
+            "error": 4.259
+          },
+          {
+            "part": "Right back frame",
+            "mark": [
+              804,
+              451
+            ],
+            "dx": -10.324,
+            "dy": 10.796,
+            "error": 14.937
+          },
+          {
+            "part": "Left back frame",
+            "mark": [
+              874,
+              454
+            ],
+            "dx": 7.549,
+            "dy": 9.617,
+            "error": 12.226
+          },
+          {
+            "part": "Rear belt slider frame",
+            "mark": [
+              832,
+              534
+            ],
+            "dx": 4.438,
+            "dy": -0.04,
+            "error": 4.438
+          }
+        ]
+      }
+    }
+  }
+}

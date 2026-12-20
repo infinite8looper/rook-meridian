@@ -1,5 +1,46 @@
 # Mara Senet · neutral fitting log
 
+## Harness and notebook 06
+
+[Compare the harness](http://127.0.0.1:9111/) · [Measurements and render hashes](art-reference/hearth/senet-harness-06.json) · [Tests](../tests/senet-harness.test.mjs)
+
+Choose **Enlarge** for the buckles and notebook clasp. In **Overlay**, switch **Previous cameras** on and off to compare the obliques against the same paintings. The camera changes in four views. The mesh and the front, back and both profile cameras stay fixed. The blue neck is a construction surface. The notebook appears in the front and angled paintings, and is absent from one profile. The model keeps it on Senet's left in every view. This sheet is read-only.
+
+### Assembly
+
+- Map each [strap](../scripts/play/senet-harness.mjs) with two separate edge curves. One goes over the shoulder closer to the neck and turns higher than the edge over the arm. Preserve the slanted cut as each strap crosses the spine. Offset the overlapping strap and add the stitched reinforcement. Fit over the finished shirt, including the collar binding, yoke stitches, pocket and buttons. Leave the existing anatomy and sleeve mesh intact.
+- Build each rigid buckle in its own tangent plane. Fold the leather around the spindle on either side of the pin. Double belt loops back over the top and bottom edges. The notebook case hangs on two loops. It has a blue insert, a paper block, separate boards, page edges, a spine, folded sides, a stepped pocket, rivets and a clasp.
+- Check strict triangle intersections on the rounded neutral mesh. Reject self-crossings and any harness crossing through skin, shirt or trousers. Inside the harness, record a link for every pair of parts that actually intersect. Walk those links starting at the belt. This revealed six detached groups on the first trial. Moving two lower adjusters later freed both axles. Check all 286 parts again after each change. This verifies attachment through overlapping geometry. It cannot verify strength under load, coplanar contact or movement.
+- [Leather swatches](../scripts/play/senet-leather.mjs) come from the shoulder margins of the front and rear portrait cells. Four masked areas exclude the hair, collar, brass and skin. Add shallow creases where the straps pull on the shirt. Sample a 3D field of distances to the mounted leather for contact shadows, with no shadow when the layer is hidden. Rebuild the field after geometry changes.
+
+### Camera comparison
+
+[Registration](../scripts/play/senet-registration.mjs) uses 36 hand-marked centres from six views, including the belt frame, rear reinforcement and case clasp. The two profiles have too few unobstructed matching fittings. The front and back hardware errors average 4.20 and 3.85 native pixels. These marks guided the fit. There are no unseen validation views in this comparison.
+
+For each oblique, compare the four original 04 cameras to a second set. The exploratory search sampled lateral camera positions and yaw in two-pixel and two-degree steps. It compared outer edges at the arms and legs, projections of observed joints and fingers, and the hardware centres. Keep the crown, floor, body and clothing fixed. Each pair below is previous → trial. The outline column covers the outside edges between standing heights 1350 and 990. The finger and joint readings come from the underlying figure even when outside this crop.
+
+| View | Yaw and horizontal centre | Fittings, px | Fingers, px | Outside edges, px |
+| --- | --- | ---: | ---: | ---: |
+| Body 2 | 36°, 131 → 36°, 127 | 6.84 → 3.30 | 5.91 → 4.08 | 3.81 → 2.24 |
+| Body 6 | −29°, 164 → −22°, 164 | 11.54 → 5.47 | 6.48 → 4.09 | 1.68 → 4.34 |
+| Rear 1 | 140°, 269 → 152°, 277 | 37.28 → 16.72 | 20.39 → 17.72 | 12.24 → 23.34 |
+| Rear 2 | −142°, 264 → −152°, 258 | 17.85 → 9.05 | 19.87 → 10.90 | 8.87 → 19.22 |
+
+Retain both sets for the full-body review. The trial improves the fittings and fingers in every oblique. Both rear sleeve outlines get worse. Body 2 and rear 1 have larger skeletal errors. The shoulder straps and case also look newer than the reference. Check the position of the elbows relative to the waist and the feet before choosing a final registration. Keep this decision separate from the head fit.
+
+### Reproduce 06
+
+Use the prerequisites for 04. To restart the existing local sheet, serve the preserved `Reviews/senet-harness-06` folder on 9111. Rebuild into a fresh folder.
+
+~~~sh
+work=$(mktemp -d)
+mkdir "$work/sheet"
+node scripts/play/senet-harness-audit.mjs "$ROOK_DONOR" "$work/harness.json" "$work/sheet/index.html"
+cmp "$work/harness.json" docs/art-reference/hearth/senet-harness-06.json
+node --test tests/senet-harness.test.mjs
+python3 -m http.server 9111 --bind 127.0.0.1 --directory "$work/sheet"
+~~~
+
 ## Work trousers and boots 05
 
 [Compare eight angles](http://127.0.0.1:9110/) · [Measured edges](art-reference/hearth/senet-lower-05.json) · [Checks](../tests/senet-lower.test.mjs)
