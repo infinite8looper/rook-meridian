@@ -394,6 +394,7 @@ function motorPoolParty(record,view){
  const rook=[93.48,0,2.72],officer=[93.48,0,3.62];
  const push=5.85*arrivalEase(view.clock,1.2,11.3),battery=[94.20-push,0,-5.10],cartAxes=V.basis(Math.PI/2);
  const fitter=V.add(battery,[1.45,0,0]),rails=s=>mountToWorld([-s*.18,1.03,1],battery,cartAxes,1);
+ const fitterFrom=V.add(fitter,[-3,1.35,0]),checkShip=arrivalEase(view.clock,10.88,12.53);
  const stage=record.outfit,offer=hearthMeetings.outfit.length;
  const slide=stage>offer?1:stage===offer?arrivalEase(view.age,1.15,2.65):0;
  const release=stage>offer?1:stage===offer?arrivalEase(view.age,2.55,3.45):0;
@@ -401,24 +402,32 @@ function motorPoolParty(record,view){
  const receive=stage>offer?1:stage===offer?arrivalEase(view.age,2.40,3.23):0;
  const tag=[93.91,.980,3.36-.39*slide],speaking=s=>view.speaker===s?recordedJaw(hearthSpeech[VoiceBank.key(view.line,s)],view.age):0;
  const glance=arrivalEase(view.age,.4,1.15)*(1-arrivalEase(view.age,3.15,4.05));
- const rookLook=V.mix(V.add(officer,[0,1.48,0]),stage===1||stage===2?pos:tag,glance);
- const officerLook=V.mix(V.add(rook,[0,1.52,0]),stage===2?pos:tag,glance);
+ // A shift of weight leads the hand. Ease back after the other pilot
+ // has control of the clasp. Carry the final stance across dialogue cuts.
+ const transfer=stage===offer;
+ const brace=stage>offer?1:transfer?arrivalEase(view.age,2.13,3.19):0;
+ const lead=transfer?arrivalEase(view.age,.81,2.52)*(1-arrivalEase(view.age,2.72,3.65)):0;
+ const rookFrom=V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
+ const officerFrom=V.add(rook,[0,1.52,0]),officerTo=stage===2?pos:tag;
  const cast=[
-   {role:'rook',pos:rook,yaw:1.04,phase:.11,seatLean:-.24,restHands:true,look:rookLook,jaw:speaking('Elias Rook'),
+   {role:'rook',pos:rook,yaw:1.04,phase:.11,load:brace,focus:glance,seatLean:-.24,restHands:true,
+    sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,glance),jaw:speaking('Elias Rook'),
     pad:[93.894+.031*receive,.979+.0106*receive+.024*Math.sin(Math.PI*receive),2.78+.174*receive],press:receive,
     palmPitch:s=>s<0?-.21*receive:0,
-    grips:s=>s<0?[93.87,1.004+.015*receive,2.77+.195*receive]:[93.84,1.004,2.48]},
+    grips:s=>s<0?[93.87,1.004+.015*receive,2.77+.195*receive]:[93.892,1.004,2.575]},
    {role:'fitter',pos:fitter,yaw:-Math.PI/2,phase:.55,along:push,distance:5.85,seatLean:-.10,
-    look:V.mix(V.add(fitter,[-3,1.35,0]),pos,arrivalEase(view.clock,11.1,12.4)),jaw:0,grips:rails}
+    sight:[fitterFrom,pos],focus:checkShip,look:V.mix(fitterFrom,pos,checkShip),jaw:0,grips:rails}
  ];
- if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,seatLean:-.22,restHands:true,look:officerLook,jaw:speaking('Kade'),
+ if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,load:lead,focus:glance,seatLean:-.22,restHands:true,
+   sight:[officerFrom,officerTo],look:V.mix(officerFrom,officerTo,glance),jaw:speaking('Kade'),
    pad:[93.916,.9896+.055*Math.sin(Math.PI*release)-.0106*release,tag[2]-.013+.31*release],
    press:1-release,reachAcross:slide*(1-release),
    palmPitch:s=>s>0?-.24*(1-release):0,
-   grips:s=>s<0?[93.84,1.004,3.84]:[93.87,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
+   grips:s=>s<0?[93.831,1.004,3.852]:[93.87,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
  else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
  let camera;
- if(cameraMode==='airframe')camera=lookAt([88.40,3.06,-5.44],pos,.72);
+ if(cameraMode==='pair')camera=lookAt([95.33,1.408,3.28],[93.71,1.212,3.153],.553);
+ else if(cameraMode==='airframe')camera=lookAt([88.40,3.06,-5.44],pos,.72);
  else if(cameraMode==='gun'){
    const mount=weaponMounts().find(m=>!m.key.startsWith('t'));
    if(mount){
@@ -433,8 +442,25 @@ function motorPoolParty(record,view){
    const q=arrivalEase(view.age,.20,2.85);
    camera=lookAt(V.mix([91.52,1.48,1.94],[90.78,1.88,.67],q),pos,.91);
  }else camera=lookAt([95.34,1.45,3.48],[93.53,1.26,3.16],.82);
+ camera.closeupDetail=true;
+ for(const actor of cast)actor.eye=camera.eye;
  return {motorPool:true,camera,cast,tag,pos,direction,battery,cartAxes,push,age:view.clock,clearance,
    lamps:hearthBenchLamps};
+}
+// Share the boot marks between the rig and its contact shadows.
+function motorPoolStep(actor,side){
+ if(actor.along!=null){
+   // Six strides over the measured trolley run. Each boot stays on a
+   // fixed floor mark until the opposite boot has taken the weight.
+   const length=actor.distance/6,u=actor.along/length,offset=side<0?.5:0;
+   const index=Math.floor(u+offset),phase=u+offset-index;
+   const at=i=>length*clamp(i+.27-offset,0,6);
+   const a=at(index),b=at(index+1),s=clamp((phase-.54)/.46,0,1);
+   const lift=.084*(b-a)/length*Math.sin(s*Math.PI)**2;
+   return {reach:a+(b-a)*smoothStep(s)-actor.along+.043,lift};
+ }
+ const front=actor.role==='rook'?-1:1;
+ return {reach:front===side?.084:-.106,lift:0};
 }
 function hearthLadderPose(hull,room){
  if(!hull.boardingSill)return null;
@@ -444,6 +470,10 @@ function hearthLadderPose(hull,room){
 }
 function drawParkedLoaner(room){
  const r=renderer,pose={pos:room.pos,direction:room.direction};
+ const rig=()=>Landmarks.hearthMotorPool().rig;
+ r.mesh('Hearth west gantry',()=>rig().portal,motorPoolOrigin,1,V.basis(),17);
+ const sway=.012*Math.sin((room.age||0)*Math.sqrt(9.81/1.23));
+ r.mesh('Hearth chain block',()=>rig().hook,V.add(motorPoolOrigin,hearthTacklePivot),1,V.basis(0,sway),17);
  const floor=[room.pos[0],0,room.pos[2]],model=ship().model,hull=shipMesh(model),sockets=parkedGearSockets(hull);
  r.mesh('motor pool gear '+model+' '+room.clearance.toFixed(3),()=>Landmarks.parkedUndercarriage(sockets,room.clearance),floor,1,room.direction);
  drawShip(model,room.pos,pilotHullScale,room.direction,ship().livery||null,0,r);
@@ -454,10 +484,6 @@ function drawParkedLoaner(room){
 }
 function drawMotorPool(room){
  const r=renderer;
- const rig=()=>Landmarks.hearthMotorPool().rig;
- r.mesh('Hearth west gantry',()=>rig().portal,motorPoolOrigin,1,V.basis(),17);
- const sway=.012*Math.sin(room.age*Math.sqrt(9.81/1.23));
- r.mesh('Hearth chain block',()=>rig().hook,V.add(motorPoolOrigin,hearthTacklePivot),1,V.basis(0,sway),17);
  drawParkedLoaner(room);
  r.mesh('motor pool floor cart',()=>Landmarks.apronServiceCart('power',1),room.battery,1,room.cartAxes);
  for(const side of [-1,1])for(const z of [-.65,.65]){
@@ -530,7 +556,7 @@ function motorPoolFloorLight(room){
    for(const actor of room.cast){
      shade(actor.pos[0]+.10,actor.pos[2],.42,.55,.44);
      for(const side of [-1,1]){
-       const f=custodyFoot(actor.along||0,actor.phase+(side<0?.65:0),actor.distance||1);
+       const f=motorPoolStep(actor,side);
        const at=mountToWorld([.108*side,0,f.reach+.044],actor.pos,V.basis(actor.yaw),1);
        shade(at[0],at[2],.15,.16,.73);
      }

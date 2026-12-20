@@ -141,7 +141,7 @@ function recruitmentPage(tab,question=null){
   else showMotorPool(speaker,line);
   if(bar&&place==='booth')actions+=button(r.watchingWard?'Return to Kade':'Look out at admissions','hearth:window','smallBtn');
   if(!bar&&invited){
-    const views={bench:['Return to bench','Return to the handover'],airframe:['Airframe','Walk around the Waylark'],
+    const views={bench:['Return to bench','Return to the handover'],pair:['Close-up','Watch Rook and Kade exchange the tag'],airframe:['Airframe','Walk around the Waylark'],
       gun:['Fitted gun','Inspect the fitted gun'],tag:['Ignition key','Examine the loaner tag']};
     for(const [id,[label,title]] of Object.entries(views))actions+=button(label,'hearth:view-'+id,'smallBtn',title,id===(r.bayView||'bench'));
   }
@@ -172,6 +172,7 @@ function hearthInspectionReadout(view){
   const mount=weaponMounts().find(m=>!m.key.startsWith('t')),gun=mount&&U.guns[mount.index];
   if(view==='airframe')readout.textContent=ship().name+' · '+holdSize()+' cargo units';
   else if(view==='gun')readout.textContent=gun?mount.label+' · '+gun.name+' · '+gun.range+' m':'Unoccupied hardpoint';
+  else if(view==='pair')readout.textContent='Rook and Kade · Equipment bay';
   else if(view==='tag')readout.textContent='Hearth motor pool · Ignition key W 01';
 }
 
@@ -189,7 +190,7 @@ function hearthAction(action){
   if(r.patrons||!bar&&!invited)return;
   if(!bar&&action.startsWith('view-')){
     const view=action.slice(5);
-    if(['bench','airframe','gun','tag'].includes(view)){
+    if(['bench','pair','airframe','gun','tag'].includes(view)){
       r.bayView=view;
       hearthInspectionReadout(view);
       for(const control of ui.querySelectorAll('[data-action^="hearth:view-"]'))control.disabled=control.dataset.action===('hearth:'+action);

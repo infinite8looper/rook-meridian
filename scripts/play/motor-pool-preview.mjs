@@ -58,8 +58,9 @@ function viewer(){
   const party=motorPoolParty;
   motorPoolParty=(record,v)=>{
    const room=party(record,v);
-   if(view==='pair')room.camera=lookAt([94.94,1.409,3.18],[93.66,1.33,3.16],.804);
    if(view==='fitter')room.camera=lookAt(V.add(room.battery,[-1.04,1.71,1.73]),V.add(room.battery,[.96,1.08,0]),.767);
+   room.camera.closeupDetail=true;
+   for(const actor of room.cast)actor.eye=room.camera.eye;
    return room;
   };
   const actors=await motorCast.preload();

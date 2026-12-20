@@ -526,8 +526,8 @@ class DeckRaster {
    const a=castIndex[i]*3;
    m.p[j]=p[a];m.p[j+1]=p[a+1];m.p[j+2]=p[a+2];
    m.n[j]=n[a];m.n[j+1]=n[a+1];m.n[j+2]=n[a+2];
+   m.c[j]=c[a];m.c[j+1]=c[a+1];m.c[j+2]=c[a+2];
    if(!m.revision){
-    m.c[j]=c[a];m.c[j+1]=c[a+1];m.c[j+2]=c[a+2];
     if(m.paint){
      const k=castIndex[i];
      m.paint[j]=actor.uv[2*k];m.paint[j+1]=actor.uv[2*k+1];m.paint[j+2]=-actor.e[k];
