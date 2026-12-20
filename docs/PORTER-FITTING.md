@@ -85,3 +85,64 @@ PORTER_04="$scratch/first" node --test tests/porter-stance.test.mjs
 
 Serve a matching page with `node scripts/play/porter-stance-review.mjs serve "$scratch/first"` when port 9173 is free. This stage accepts no writes or pin requests.
 Two independent local builds matched across the complete page, report and rendered crops. Five checks passed, covering the four viewer states, head freeze, bone lengths, connected surface and server restrictions.
+
+## Medical jacket 05
+
+[Inspect the uniform](http://127.0.0.1:9176/) · [Jacket audit](art-reference/hearth/porter-shirt-05.json)
+
+The standing stance and cameras remain at 04. In body 1, the cream hem falls from row 302 at the hips to 307 at the centre. The cuffs turn at 327 and finish near 348. The narrow rust welt crosses the wearer's left breast at x269–311 and y162–167. The main zipper is straight up the centre. The apparent diagonal in the three-quarter paintings comes from the curved front. Body 4 puts the off-white cross on a rust square around x157–181 and y148–172, just under the green yoke. Body 3 and 5 show matching vertical side welts and the collar climbing towards the nape. Rear 1 and 2 confirm the shoulder seam, olive side pieces and gathered elbows. The sleeve turns and material around the collar are inferred behind the arms and hair.
+
+One continuous drilled canvas shell carries the shaped olive yoke and insets, raised front tape, 200 alternating teeth, two stops, slider and hanging pull. Tooth count, hidden lining and welt returns are construction estimates. Both cuffs have independent bands, folded edges and inside faces. Their shell boundary vertices are at least 7.32 working mm from the nearest sampled skin vertex. The neck and hem clear 8.03 and 10.58 mm respectively. Eleven material swatches and nine masked maps use only her standing and rear cells. The cross, rust welt and zip are separate from the cream texture.
+
+The shell is connected with four openings, Euler characteristic −2 and zero pinched vertex fans. The nine overlaid panels also passed connectivity and link checks. Across 283,616 tested triangles there are no strict skin contacts, shell self-crossings or individual part self-crossings. The audit records 19,400 sewn joins to the foundation and 23,171 crossings between attachment pieces separately. These include relief seated into fabric, thread, embroidery and the interlocking zipper. The comparison is not a collision-free animation rig.
+
+Every 15° turn passed the two-sided alpha guard, protected torso strip and covered-body checks. The first pass missed some zipper tooth ends at ±90°. Closing the wires and all 200 teeth removed those pinholes. Mean outer-edge errors in native pixels for cells 1–6 are 1.88, 6.85, 2.96, 2.32, 2.46 and 2.05. The larger rear paintings remain at 26.46 and 26.12 px. Check their different arm angles and the high shoulder line. The collar reads lower in front and the olive panel edges are cleaner than in the art. Some stress shadows remain stronger than painted on the rear sleeves.
+
+### Repeat 05
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PORTER_03="$reviews/porter-portrait-03"
+export PORTER_04="$reviews/porter-stance-04"
+scratch=$(mktemp -d /private/tmp/porter-shirt.XXXXXXXX)
+for pass in first second
+do
+  node --max-old-space-size=5000 scripts/play/porter-shirt-review.mjs "$ROOK_DONOR" "$PORTER_03" "$PORTER_04" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/porter-shirt-05.json
+PORTER_05="$scratch/first" node --max-old-space-size=5000 --test tests/porter-shirt.test.mjs
+```
+
+The independently exported page, report and eight comparison pairs and 24 turn renders reproduced exactly. Four tests passed. Serve with `node scripts/play/porter-shirt-review.mjs serve "$scratch/first"` when port 9176 is free.
+
+## Cargo trousers and service boots 06
+
+[Inspect the trousers and boots](http://127.0.0.1:9179/) · [Lower-body audit](art-reference/hearth/porter-lower-06.json)
+
+Body 1 puts the cargo bags at rows 378–461, articulated knees at 466–540, cuffs near 610 and sole at 714. In the two profiles, the visible boots span roughly x146–261 and x65–181. Rear obliques show the seat flaps, gathers above the cuffs and dark heel spine. The art hides the top of the waistband and parts of both flaps. Those returns are inferred. Seven original swatches inform the sage cotton, reinforcing cloth, dark leather and rubber.
+
+The trousers are a single connected shell with two leg openings and a waist. Separate relief carries the stitched fly, slanted openings, pleated cargo pockets and their studded storm flaps, twin seat pockets, knee panels and hems. Each boot has a fitted tongue, eyelet strips, nine pairs of brass eyelets with sixteen diagonal lace runs and a bottom bar, heel spine, scuffed toe, welt and a closed sole. The row count is an estimate from the front and side paintings. Tread placement under the arch is inferred.
+
+There are zero strict crossings into the body, hands, coat or opposite footwear shell and zero self-crossings across 523,968 checked triangles. The 33,420 sewn contacts with a shell and 63,230 joins between details remain in the audit. These include seams, fasteners and outsole relief. Sampled radial clearances in working millimetres are 4.23 at the waist, 3.63 beneath the coat, 7.87 at the heel, 7.14 at the ankle and 4.99 between boot and trouser cuff. Hand vertex samples clear the upper trousers by 13.22 and 14.15 mm. The feet sit at least 6.03 mm above the outsole. Twelve lug faces reach the floor under each boot. These are static checks.
+
+All 24 turn views and six detail views passed the background and body exposure checks. Mean outer-edge differences in native pixels for cells 1–6 are 2.55, 8.50, 1.97, 2.48, 2.61 and 2.28. Rear differences are 11.78 and 12.31 px. The sole projects 3–8 px below the painted floor in the six body cells and 13 px below in each rear view. The 04 cameras and stance are fixed across the layers. Boots read heavier than in the art, especially at the shafts, and the crease contrast is softer across the seat and calves. Check the divergent foot angles in the obliques.
+
+### Repeat 06
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PORTER_05="$reviews/porter-shirt-05"
+scratch=$(mktemp -d /private/tmp/porter-lower.XXXXXXXX)
+for pass in first second
+do
+  node --max-old-space-size=5100 scripts/play/porter-lower-review.mjs "$ROOK_DONOR" "$PORTER_05" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/porter-lower-06.json
+PORTER_06="$scratch/first" node --max-old-space-size=5100 --test tests/porter-lower.test.mjs
+```
+
+Both page exports and reports matched byte for byte. Four tests passed. Serve with `node scripts/play/porter-lower-review.mjs serve "$scratch/first"` when port 9179 is free.

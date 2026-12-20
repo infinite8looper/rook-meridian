@@ -1,0 +1,2951 @@
+{
+  "actor": "Arrivals orderly",
+  "revision": 6,
+  "base": {
+    "geometry": "feea624075f687541bf67e593a7f240bc7dce74951723e85abe7ee00f2fb1782",
+    "head": "c398223f50193e2218a35955249015734cdc17032b33c5bba09b03fc97468b11",
+    "stance": "79929d00cdd3586a5be1502bd1aa98ce5df7c9a40be0a1c72bb98b362c6d343f",
+    "cameras": {
+      "body-1": [
+        0,
+        230.7,
+        0.4031175,
+        865.753
+      ],
+      "body-2": [
+        41,
+        219.404,
+        0.4031175,
+        865.753
+      ],
+      "body-3": [
+        90,
+        182,
+        0.4019674,
+        865.742
+      ],
+      "body-4": [
+        180,
+        182.74,
+        0.4025425,
+        864.505
+      ],
+      "body-5": [
+        -90,
+        137.88,
+        0.4025425,
+        864.505
+      ],
+      "body-6": [
+        -26.5,
+        140.278,
+        0.4031175,
+        865.753
+      ],
+      "rear-1": [
+        142.25,
+        263.615,
+        0.7728815,
+        842.949
+      ],
+      "rear-2": [
+        -144.75,
+        278.826,
+        0.7728815,
+        843.92
+      ]
+    }
+  },
+  "upper": "2c1e747b59594316b97fe367a36dfd8b7fef928f332d459dccda9fc8334be855",
+  "sources": {
+    "body": "c6a275b32423b8e8d81da840558238a86fe11187374a7ef7b24e6f2183c7e09f",
+    "rear": "255d036e1a94fc008dbdb8819fa215e317e5c298805823e2367662b266367d55"
+  },
+  "feet": {
+    "bounds": [
+      {
+        "mm": [
+          [
+            84.144,
+            233.846
+          ],
+          [
+            0,
+            204
+          ],
+          [
+            -125.87,
+            161.87
+          ]
+        ],
+        "heel": 78,
+        "forefoot": 118
+      },
+      {
+        "mm": [
+          [
+            -233.846,
+            -84.144
+          ],
+          [
+            0,
+            204
+          ],
+          [
+            -125.87,
+            161.87
+          ]
+        ],
+        "heel": 78,
+        "forefoot": 118
+      }
+    ],
+    "rows": {
+      "body-1": {
+        "painted": [
+          711,
+          711
+        ],
+        "axis": 711,
+        "soles": [
+          715.916,
+          715.916
+        ],
+        "differences": [
+          4.916,
+          4.916
+        ]
+      },
+      "body-2": {
+        "painted": [
+          711,
+          705
+        ],
+        "axis": 711,
+        "soles": [
+          721.217,
+          711.004
+        ],
+        "differences": [
+          10.217,
+          6.004
+        ]
+      },
+      "body-3": {
+        "painted": [
+          710,
+          null
+        ],
+        "axis": 710,
+        "soles": [
+          720.161,
+          706.281
+        ],
+        "differences": [
+          10.161,
+          null
+        ]
+      },
+      "body-4": {
+        "painted": [
+          710,
+          710
+        ],
+        "axis": 710,
+        "soles": [
+          714.985,
+          714.985
+        ],
+        "differences": [
+          4.985,
+          4.985
+        ]
+      },
+      "body-5": {
+        "painted": [
+          null,
+          710
+        ],
+        "axis": 710,
+        "soles": [
+          706.281,
+          720.161
+        ],
+        "differences": [
+          null,
+          10.161
+        ]
+      },
+      "body-6": {
+        "painted": [
+          707,
+          711
+        ],
+        "axis": 711,
+        "soles": [
+          712.835,
+          719.847
+        ],
+        "differences": [
+          5.835,
+          8.847
+        ]
+      },
+      "rear-1": {
+        "painted": [
+          1377,
+          1375
+        ],
+        "axis": 1375.5,
+        "soles": [
+          1391.116,
+          1377.853
+        ],
+        "differences": [
+          14.116,
+          2.853
+        ]
+      },
+      "rear-2": {
+        "painted": [
+          1374,
+          1378
+        ],
+        "axis": 1376.25,
+        "soles": [
+          1379.111,
+          1391.633
+        ],
+        "differences": [
+          5.111,
+          13.633
+        ]
+      }
+    }
+  },
+  "topology": {
+    "Cargo trousers": {
+      "vertices": 38129,
+      "triangles": 75840,
+      "euler": -1,
+      "loops": [
+        120,
+        180,
+        120
+      ]
+    },
+    "Cargo 1": {
+      "vertices": 1634,
+      "triangles": 3108,
+      "euler": 1,
+      "loops": [
+        158
+      ]
+    },
+    "Cargo flap 1": {
+      "vertices": 697,
+      "triangles": 1280,
+      "euler": 1,
+      "loops": [
+        112
+      ]
+    },
+    "Cargo lip 1,0": {
+      "vertices": 275,
+      "triangles": 546,
+      "euler": 2,
+      "loops": []
+    },
+    "Cargo hem 1,0": {
+      "vertices": 282,
+      "triangles": 560,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap side 1,0": {
+      "vertices": 135,
+      "triangles": 266,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap stitch 1,0": {
+      "vertices": 149,
+      "triangles": 294,
+      "euler": 2,
+      "loops": []
+    },
+    "Cargo lip 1,1": {
+      "vertices": 275,
+      "triangles": 546,
+      "euler": 2,
+      "loops": []
+    },
+    "Cargo hem 1,1": {
+      "vertices": 282,
+      "triangles": 560,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap side 1,1": {
+      "vertices": 135,
+      "triangles": 266,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap stitch 1,1": {
+      "vertices": 149,
+      "triangles": 294,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap fold 1": {
+      "vertices": 331,
+      "triangles": 658,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap thread 1": {
+      "vertices": 303,
+      "triangles": 602,
+      "euler": 2,
+      "loops": []
+    },
+    "Pouch pleat 1": {
+      "vertices": 317,
+      "triangles": 630,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear pocket 1": {
+      "vertices": 1225,
+      "triangles": 2312,
+      "euler": 1,
+      "loops": [
+        136
+      ]
+    },
+    "Seat welt 1,0": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat side 1,0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat thread 1,0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat hem 1,0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat welt 1,1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat side 1,1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat thread 1,1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat hem 1,1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Hip slit 1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Hip thread 1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Outseam 1,0": {
+      "vertices": 520,
+      "triangles": 1036,
+      "euler": 2,
+      "loops": []
+    },
+    "Outseam thread 1,0": {
+      "vertices": 457,
+      "triangles": 910,
+      "euler": 2,
+      "loops": []
+    },
+    "Outseam 1,1": {
+      "vertices": 520,
+      "triangles": 1036,
+      "euler": 2,
+      "loops": []
+    },
+    "Outseam thread 1,1": {
+      "vertices": 457,
+      "triangles": 910,
+      "euler": 2,
+      "loops": []
+    },
+    "Knee 1,388": {
+      "vertices": 352,
+      "triangles": 700,
+      "euler": 2,
+      "loops": []
+    },
+    "Knee 1,395": {
+      "vertices": 352,
+      "triangles": 700,
+      "euler": 2,
+      "loops": []
+    },
+    "Knee 1,568": {
+      "vertices": 352,
+      "triangles": 700,
+      "euler": 2,
+      "loops": []
+    },
+    "Hem 1,173": {
+      "vertices": 520,
+      "triangles": 832,
+      "euler": 0,
+      "loops": [
+        104,
+        104
+      ]
+    },
+    "Hem 1,204": {
+      "vertices": 520,
+      "triangles": 832,
+      "euler": 0,
+      "loops": [
+        104,
+        104
+      ]
+    },
+    "Cargo -1": {
+      "vertices": 1634,
+      "triangles": 3108,
+      "euler": 1,
+      "loops": [
+        158
+      ]
+    },
+    "Cargo flap -1": {
+      "vertices": 697,
+      "triangles": 1280,
+      "euler": 1,
+      "loops": [
+        112
+      ]
+    },
+    "Cargo lip -1,0": {
+      "vertices": 275,
+      "triangles": 546,
+      "euler": 2,
+      "loops": []
+    },
+    "Cargo hem -1,0": {
+      "vertices": 282,
+      "triangles": 560,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap side -1,0": {
+      "vertices": 135,
+      "triangles": 266,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap stitch -1,0": {
+      "vertices": 149,
+      "triangles": 294,
+      "euler": 2,
+      "loops": []
+    },
+    "Cargo lip -1,1": {
+      "vertices": 275,
+      "triangles": 546,
+      "euler": 2,
+      "loops": []
+    },
+    "Cargo hem -1,1": {
+      "vertices": 282,
+      "triangles": 560,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap side -1,1": {
+      "vertices": 135,
+      "triangles": 266,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap stitch -1,1": {
+      "vertices": 149,
+      "triangles": 294,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap fold -1": {
+      "vertices": 331,
+      "triangles": 658,
+      "euler": 2,
+      "loops": []
+    },
+    "Flap thread -1": {
+      "vertices": 303,
+      "triangles": 602,
+      "euler": 2,
+      "loops": []
+    },
+    "Pouch pleat -1": {
+      "vertices": 317,
+      "triangles": 630,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear pocket -1": {
+      "vertices": 1225,
+      "triangles": 2312,
+      "euler": 1,
+      "loops": [
+        136
+      ]
+    },
+    "Seat welt -1,0": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat side -1,0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat thread -1,0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat hem -1,0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat welt -1,1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat side -1,1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat thread -1,1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat hem -1,1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Hip slit -1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Hip thread -1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Outseam -1,0": {
+      "vertices": 520,
+      "triangles": 1036,
+      "euler": 2,
+      "loops": []
+    },
+    "Outseam thread -1,0": {
+      "vertices": 457,
+      "triangles": 910,
+      "euler": 2,
+      "loops": []
+    },
+    "Outseam -1,1": {
+      "vertices": 520,
+      "triangles": 1036,
+      "euler": 2,
+      "loops": []
+    },
+    "Outseam thread -1,1": {
+      "vertices": 457,
+      "triangles": 910,
+      "euler": 2,
+      "loops": []
+    },
+    "Knee -1,388": {
+      "vertices": 352,
+      "triangles": 700,
+      "euler": 2,
+      "loops": []
+    },
+    "Knee -1,395": {
+      "vertices": 352,
+      "triangles": 700,
+      "euler": 2,
+      "loops": []
+    },
+    "Knee -1,568": {
+      "vertices": 352,
+      "triangles": 700,
+      "euler": 2,
+      "loops": []
+    },
+    "Hem -1,173": {
+      "vertices": 520,
+      "triangles": 832,
+      "euler": 0,
+      "loops": [
+        104,
+        104
+      ]
+    },
+    "Hem -1,204": {
+      "vertices": 520,
+      "triangles": 832,
+      "euler": 0,
+      "loops": [
+        104,
+        104
+      ]
+    },
+    "Fly fold": {
+      "vertices": 401,
+      "triangles": 798,
+      "euler": 2,
+      "loops": []
+    },
+    "Fly thread": {
+      "vertices": 401,
+      "triangles": 798,
+      "euler": 2,
+      "loops": []
+    },
+    "Fly return": {
+      "vertices": 387,
+      "triangles": 770,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat fold": {
+      "vertices": 352,
+      "triangles": 700,
+      "euler": 2,
+      "loops": []
+    },
+    "Seat thread": {
+      "vertices": 352,
+      "triangles": 700,
+      "euler": 2,
+      "loops": []
+    },
+    "Welt -1": {
+      "vertices": 1058,
+      "triangles": 2112,
+      "euler": 2,
+      "loops": []
+    },
+    "Edge bead -1": {
+      "vertices": 520,
+      "triangles": 832,
+      "euler": 0,
+      "loops": [
+        104,
+        104
+      ]
+    },
+    "Heel -1": {
+      "vertices": 292,
+      "triangles": 580,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,0,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,0,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,1,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,1,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,2,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,2,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,3,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,3,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,4,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,4,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,5,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,5,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,6,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,6,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,7,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,7,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,8,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,8,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,9,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip -1,9,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Leather boot -1": {
+      "vertices": 7345,
+      "triangles": 14580,
+      "euler": 1,
+      "loops": [
+        108
+      ]
+    },
+    "Rounded toe -1": {
+      "vertices": 1449,
+      "triangles": 2728,
+      "euler": 1,
+      "loops": [
+        168
+      ]
+    },
+    "Toe fold -1": {
+      "vertices": 541,
+      "triangles": 1078,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe thread -1": {
+      "vertices": 513,
+      "triangles": 1022,
+      "euler": 2,
+      "loops": []
+    },
+    "Heel counter -1": {
+      "vertices": 1560,
+      "triangles": 2958,
+      "euler": 1,
+      "loops": [
+        160
+      ]
+    },
+    "Counter edge -1": {
+      "vertices": 450,
+      "triangles": 896,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter stitch -1": {
+      "vertices": 450,
+      "triangles": 896,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe side 0 -1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe side stitching 0 -1": {
+      "vertices": 226,
+      "triangles": 448,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter return 0 -1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter seam 0 -1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe side 1 -1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe side stitching 1 -1": {
+      "vertices": 226,
+      "triangles": 448,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter return 1 -1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter seam 1 -1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Heel tape 0 -1": {
+      "vertices": 303,
+      "triangles": 602,
+      "euler": 2,
+      "loops": []
+    },
+    "Heel tape 1 -1": {
+      "vertices": 303,
+      "triangles": 602,
+      "euler": 2,
+      "loops": []
+    },
+    "Quarter overlay -1 -1": {
+      "vertices": 429,
+      "triangles": 768,
+      "euler": 1,
+      "loops": [
+        88
+      ]
+    },
+    "Quarter fold -1 -1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Quarter stitch -1 -1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Quarter overlay 1 -1": {
+      "vertices": 429,
+      "triangles": 768,
+      "euler": 1,
+      "loops": [
+        88
+      ]
+    },
+    "Quarter fold 1 -1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Quarter stitch 1 -1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Tongue -1": {
+      "vertices": 946,
+      "triangles": 1764,
+      "euler": 1,
+      "loops": [
+        126
+      ]
+    },
+    "Lace tab -1 -1": {
+      "vertices": 660,
+      "triangles": 1204,
+      "euler": 1,
+      "loops": [
+        114
+      ]
+    },
+    "Tab thread -1 -1": {
+      "vertices": 373,
+      "triangles": 742,
+      "euler": 2,
+      "loops": []
+    },
+    "Lace tab 1 -1": {
+      "vertices": 660,
+      "triangles": 1204,
+      "euler": 1,
+      "loops": [
+        114
+      ]
+    },
+    "Tab thread 1 -1": {
+      "vertices": 373,
+      "triangles": 742,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,0,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,0,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,0,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,0,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,1,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,1,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,1,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,1,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,2,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,2,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,2,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,2,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,3,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,3,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,3,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,3,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,4,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,4,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,4,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace -1,4,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye -1,5,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Eye -1,5,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Welt 1": {
+      "vertices": 1058,
+      "triangles": 2112,
+      "euler": 2,
+      "loops": []
+    },
+    "Edge bead 1": {
+      "vertices": 520,
+      "triangles": 832,
+      "euler": 0,
+      "loops": [
+        104,
+        104
+      ]
+    },
+    "Heel 1": {
+      "vertices": 292,
+      "triangles": 580,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,0,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,0,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,1,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,1,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,2,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,2,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,3,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,3,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,4,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,4,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,5,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,5,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,6,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,6,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,7,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,7,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,8,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,8,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,9,-1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Grip 1,9,1": {
+      "vertices": 50,
+      "triangles": 96,
+      "euler": 2,
+      "loops": []
+    },
+    "Leather boot 1": {
+      "vertices": 7345,
+      "triangles": 14580,
+      "euler": 1,
+      "loops": [
+        108
+      ]
+    },
+    "Rounded toe 1": {
+      "vertices": 1449,
+      "triangles": 2728,
+      "euler": 1,
+      "loops": [
+        168
+      ]
+    },
+    "Toe fold 1": {
+      "vertices": 541,
+      "triangles": 1078,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe thread 1": {
+      "vertices": 513,
+      "triangles": 1022,
+      "euler": 2,
+      "loops": []
+    },
+    "Heel counter 1": {
+      "vertices": 1560,
+      "triangles": 2958,
+      "euler": 1,
+      "loops": [
+        160
+      ]
+    },
+    "Counter edge 1": {
+      "vertices": 450,
+      "triangles": 896,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter stitch 1": {
+      "vertices": 450,
+      "triangles": 896,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe side 0 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe side stitching 0 1": {
+      "vertices": 226,
+      "triangles": 448,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter return 0 1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter seam 0 1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe side 1 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Toe side stitching 1 1": {
+      "vertices": 226,
+      "triangles": 448,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter return 1 1": {
+      "vertices": 254,
+      "triangles": 504,
+      "euler": 2,
+      "loops": []
+    },
+    "Counter seam 1 1": {
+      "vertices": 233,
+      "triangles": 462,
+      "euler": 2,
+      "loops": []
+    },
+    "Heel tape 0 1": {
+      "vertices": 303,
+      "triangles": 602,
+      "euler": 2,
+      "loops": []
+    },
+    "Heel tape 1 1": {
+      "vertices": 303,
+      "triangles": 602,
+      "euler": 2,
+      "loops": []
+    },
+    "Quarter overlay -1 1": {
+      "vertices": 429,
+      "triangles": 768,
+      "euler": 1,
+      "loops": [
+        88
+      ]
+    },
+    "Quarter fold -1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Quarter stitch -1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Quarter overlay 1 1": {
+      "vertices": 429,
+      "triangles": 768,
+      "euler": 1,
+      "loops": [
+        88
+      ]
+    },
+    "Quarter fold 1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Quarter stitch 1 1": {
+      "vertices": 289,
+      "triangles": 574,
+      "euler": 2,
+      "loops": []
+    },
+    "Tongue 1": {
+      "vertices": 946,
+      "triangles": 1764,
+      "euler": 1,
+      "loops": [
+        126
+      ]
+    },
+    "Lace tab -1 1": {
+      "vertices": 660,
+      "triangles": 1204,
+      "euler": 1,
+      "loops": [
+        114
+      ]
+    },
+    "Tab thread -1 1": {
+      "vertices": 373,
+      "triangles": 742,
+      "euler": 2,
+      "loops": []
+    },
+    "Lace tab 1 1": {
+      "vertices": 660,
+      "triangles": 1204,
+      "euler": 1,
+      "loops": [
+        114
+      ]
+    },
+    "Tab thread 1 1": {
+      "vertices": 373,
+      "triangles": 742,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,0,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,0,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,0,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,0,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,1,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,1,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,1,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,1,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,2,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,2,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,2,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,2,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,3,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,3,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,3,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,3,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,4,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,4,-1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,4,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Lace 1,4,1": {
+      "vertices": 177,
+      "triangles": 350,
+      "euler": 2,
+      "loops": []
+    },
+    "Eye 1,5,-1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    },
+    "Eye 1,5,1": {
+      "vertices": 108,
+      "triangles": 180,
+      "euler": 0,
+      "loops": [
+        18,
+        18
+      ]
+    }
+  },
+  "closed": {
+    "Cargo lip 1,0": 1448.9203,
+    "Cargo hem 1,0": 1317.7181,
+    "Flap side 1,0": 451.5277,
+    "Flap stitch 1,0": 158.8938,
+    "Cargo lip 1,1": 1670.3236,
+    "Cargo hem 1,1": 1292.0486,
+    "Flap side 1,1": 438.3582,
+    "Flap stitch 1,1": 154.4183,
+    "Flap fold 1": 3655.1133,
+    "Flap thread 1": 791.5603,
+    "Pouch pleat 1": 1160.9898,
+    "Seat welt 1,0": 1521.2388,
+    "Seat side 1,0": 889.4903,
+    "Seat thread 1,0": 318.5182,
+    "Seat hem 1,0": 397.576,
+    "Seat welt 1,1": 1244.5348,
+    "Seat side 1,1": 894.4455,
+    "Seat thread 1,1": 318.9464,
+    "Seat hem 1,1": 336.3478,
+    "Hip slit 1": 1485.1159,
+    "Hip thread 1": 539.3664,
+    "Outseam 1,0": 3972.3111,
+    "Outseam thread 1,0": 1762.9465,
+    "Outseam 1,1": 1612.6985,
+    "Outseam thread 1,1": 716.6261,
+    "Knee 1,388": 1420.3408,
+    "Knee 1,395": 1430.6744,
+    "Knee 1,568": 1593.5274,
+    "Cargo lip -1,0": 1451.147,
+    "Cargo hem -1,0": 1313.2059,
+    "Flap side -1,0": 451.9108,
+    "Flap stitch -1,0": 158.6676,
+    "Cargo lip -1,1": 1649.2009,
+    "Cargo hem -1,1": 1288.8618,
+    "Flap side -1,1": 440.1003,
+    "Flap stitch -1,1": 155.3431,
+    "Flap fold -1": 3670.1204,
+    "Flap thread -1": 792.9164,
+    "Pouch pleat -1": 1153.0047,
+    "Seat welt -1,0": 1531.5021,
+    "Seat side -1,0": 890.5358,
+    "Seat thread -1,0": 318.0697,
+    "Seat hem -1,0": 401.4177,
+    "Seat welt -1,1": 1253.1777,
+    "Seat side -1,1": 885.8901,
+    "Seat thread -1,1": 316.0165,
+    "Seat hem -1,1": 338.5837,
+    "Hip slit -1": 1482.5403,
+    "Hip thread -1": 538.5534,
+    "Outseam -1,0": 3947.1944,
+    "Outseam thread -1,0": 1755.649,
+    "Outseam -1,1": 1611.6316,
+    "Outseam thread -1,1": 716.1417,
+    "Knee -1,388": 1415.7624,
+    "Knee -1,395": 1424.5466,
+    "Knee -1,568": 1616.9818,
+    "Fly fold": 2457.2556,
+    "Fly thread": 900.5364,
+    "Fly return": 506.4486,
+    "Seat fold": 2092.3581,
+    "Seat thread": 906.9781,
+    "Welt -1": 561649.4399,
+    "Heel -1": 130106.3871,
+    "Grip -1,0,-1": 8137.9913,
+    "Grip -1,0,1": 8138.0426,
+    "Grip -1,1,-1": 11010.5462,
+    "Grip -1,1,1": 11010.6167,
+    "Grip -1,2,-1": 11489.2798,
+    "Grip -1,2,1": 11489.2355,
+    "Grip -1,3,-1": 12207.4073,
+    "Grip -1,3,1": 12206.3868,
+    "Grip -1,4,-1": 13165.1662,
+    "Grip -1,4,1": 13164.2949,
+    "Grip -1,5,-1": 13404.1423,
+    "Grip -1,5,1": 13404.1875,
+    "Grip -1,6,-1": 13403.9706,
+    "Grip -1,6,1": 13404.3595,
+    "Grip -1,7,-1": 12446.2299,
+    "Grip -1,7,1": 12446.5465,
+    "Grip -1,8,-1": 10771.2983,
+    "Grip -1,8,1": 10770.8294,
+    "Grip -1,9,-1": 5531.8523,
+    "Grip -1,9,1": 5531.7778,
+    "Toe fold -1": 2050.5852,
+    "Toe thread -1": 655.3203,
+    "Counter edge -1": 2221.2246,
+    "Counter stitch -1": 869.3638,
+    "Toe side 0 -1": 695.709,
+    "Toe side stitching 0 -1": 316.1689,
+    "Counter return 0 -1": 1249.5634,
+    "Counter seam 0 -1": 884.8615,
+    "Toe side 1 -1": 674.1025,
+    "Toe side stitching 1 -1": 305.5226,
+    "Counter return 1 -1": 1204.3817,
+    "Counter seam 1 -1": 850.786,
+    "Heel tape 0 -1": 2027.7259,
+    "Heel tape 1 -1": 2029.6883,
+    "Quarter fold -1 -1": 2181.3138,
+    "Quarter stitch -1 -1": 766.2735,
+    "Quarter fold 1 -1": 2122.6881,
+    "Quarter stitch 1 -1": 751.1558,
+    "Tab thread -1 -1": 643.2872,
+    "Tab thread 1 -1": 654.928,
+    "Lace -1,0,-1": 1521.8025,
+    "Lace -1,0,1": 1647.0112,
+    "Lace -1,1,-1": 1409.1142,
+    "Lace -1,1,1": 1540.1638,
+    "Lace -1,2,-1": 1319.289,
+    "Lace -1,2,1": 1415.1307,
+    "Lace -1,3,-1": 1250.2851,
+    "Lace -1,3,1": 1325.1467,
+    "Lace -1,4,-1": 1213.0768,
+    "Lace -1,4,1": 1258.2863,
+    "Welt 1": 561649.4399,
+    "Heel 1": 130106.3871,
+    "Grip 1,0,-1": 8137.9913,
+    "Grip 1,0,1": 8138.0426,
+    "Grip 1,1,-1": 11010.5462,
+    "Grip 1,1,1": 11010.6167,
+    "Grip 1,2,-1": 11489.2798,
+    "Grip 1,2,1": 11489.2355,
+    "Grip 1,3,-1": 12207.4073,
+    "Grip 1,3,1": 12206.3868,
+    "Grip 1,4,-1": 13165.1662,
+    "Grip 1,4,1": 13164.2949,
+    "Grip 1,5,-1": 13404.1423,
+    "Grip 1,5,1": 13404.1875,
+    "Grip 1,6,-1": 13403.9706,
+    "Grip 1,6,1": 13404.3595,
+    "Grip 1,7,-1": 12446.2299,
+    "Grip 1,7,1": 12446.5465,
+    "Grip 1,8,-1": 10771.2983,
+    "Grip 1,8,1": 10770.8294,
+    "Grip 1,9,-1": 5531.8523,
+    "Grip 1,9,1": 5531.7778,
+    "Toe fold 1": 2050.2537,
+    "Toe thread 1": 655.2137,
+    "Counter edge 1": 2221.5682,
+    "Counter stitch 1": 868.7682,
+    "Toe side 0 1": 695.7278,
+    "Toe side stitching 0 1": 316.1577,
+    "Counter return 0 1": 1249.6665,
+    "Counter seam 0 1": 884.9461,
+    "Toe side 1 1": 674.1231,
+    "Toe side stitching 1 1": 305.5019,
+    "Counter return 1 1": 1204.4654,
+    "Counter seam 1 1": 850.8953,
+    "Heel tape 0 1": 2027.7371,
+    "Heel tape 1 1": 2029.6946,
+    "Quarter fold -1 1": 2181.9211,
+    "Quarter stitch -1 1": 766.1399,
+    "Quarter fold 1 1": 2118.353,
+    "Quarter stitch 1 1": 750.1828,
+    "Tab thread -1 1": 643.2759,
+    "Tab thread 1 1": 655.3748,
+    "Lace 1,0,-1": 1525.3389,
+    "Lace 1,0,1": 1651.6115,
+    "Lace 1,1,-1": 1402.0471,
+    "Lace 1,1,1": 1530.6559,
+    "Lace 1,2,-1": 1318.3092,
+    "Lace 1,2,1": 1419.2225,
+    "Lace 1,3,-1": 1262.8031,
+    "Lace 1,3,1": 1331.293,
+    "Lace 1,4,-1": 1211.9058,
+    "Lace 1,4,1": 1260.2805
+  },
+  "counts": {
+    "body": 0,
+    "upper": 0,
+    "self": 0,
+    "between": 0,
+    "sewn": 80962
+  },
+  "joins": {
+    "Grip -1,0,-1 / Heel -1": 58,
+    "Grip -1,0,1 / Heel -1": 58,
+    "Grip -1,1,-1 / Heel -1": 98,
+    "Grip -1,1,1 / Heel -1": 100,
+    "Grip -1,2,-1 / Heel -1": 74,
+    "Grip -1,2,1 / Heel -1": 76,
+    "Grip 1,0,-1 / Heel 1": 58,
+    "Grip 1,0,1 / Heel 1": 58,
+    "Grip 1,1,-1 / Heel 1": 98,
+    "Grip 1,1,1 / Heel 1": 100,
+    "Grip 1,2,-1 / Heel 1": 74,
+    "Grip 1,2,1 / Heel 1": 76,
+    "Grip -1,0,-1 / Welt -1": 58,
+    "Grip -1,0,1 / Welt -1": 58,
+    "Grip -1,1,-1 / Welt -1": 85,
+    "Grip -1,1,1 / Welt -1": 87,
+    "Grip -1,2,-1 / Welt -1": 84,
+    "Grip -1,2,1 / Welt -1": 84,
+    "Grip -1,3,-1 / Welt -1": 103,
+    "Grip -1,3,1 / Welt -1": 85,
+    "Grip -1,4,-1 / Welt -1": 100,
+    "Grip -1,4,1 / Welt -1": 62,
+    "Grip -1,5,-1 / Welt -1": 96,
+    "Grip -1,5,1 / Welt -1": 82,
+    "Grip -1,6,-1 / Welt -1": 87,
+    "Grip -1,6,1 / Welt -1": 78,
+    "Grip -1,7,-1 / Welt -1": 55,
+    "Grip -1,7,1 / Welt -1": 55,
+    "Grip 1,0,-1 / Welt 1": 58,
+    "Grip 1,0,1 / Welt 1": 58,
+    "Grip 1,1,-1 / Welt 1": 85,
+    "Grip 1,1,1 / Welt 1": 87,
+    "Grip 1,2,-1 / Welt 1": 84,
+    "Grip 1,2,1 / Welt 1": 84,
+    "Grip 1,3,-1 / Welt 1": 103,
+    "Grip 1,3,1 / Welt 1": 85,
+    "Grip 1,4,-1 / Welt 1": 100,
+    "Grip 1,4,1 / Welt 1": 62,
+    "Grip 1,5,-1 / Welt 1": 96,
+    "Grip 1,5,1 / Welt 1": 82,
+    "Grip 1,6,-1 / Welt 1": 87,
+    "Grip 1,6,1 / Welt 1": 78,
+    "Grip 1,7,-1 / Welt 1": 55,
+    "Grip 1,7,1 / Welt 1": 55,
+    "Grip -1,8,-1 / Welt -1": 43,
+    "Grip 1,8,-1 / Welt 1": 43,
+    "Grip -1,8,1 / Welt -1": 46,
+    "Grip 1,8,1 / Welt 1": 46,
+    "Heel -1 / Welt -1": 272,
+    "Heel 1 / Welt 1": 272,
+    "Grip -1,9,-1 / Welt -1": 46,
+    "Grip 1,9,-1 / Welt 1": 46,
+    "Grip -1,9,1 / Welt -1": 46,
+    "Grip 1,9,1 / Welt 1": 46,
+    "Counter seam 1 -1 / Leather boot -1": 247,
+    "Leather boot -1 / Toe side 0 -1": 208,
+    "Counter return 1 -1 / Leather boot -1": 263,
+    "Counter return 0 -1 / Leather boot -1": 228,
+    "Counter seam 0 -1 / Leather boot -1": 217,
+    "Leather boot -1 / Toe side 1 -1": 246,
+    "Counter seam 1 1 / Leather boot 1": 247,
+    "Leather boot 1 / Toe side 0 1": 208,
+    "Counter return 1 1 / Leather boot 1": 265,
+    "Counter return 0 1 / Leather boot 1": 228,
+    "Counter seam 0 1 / Leather boot 1": 217,
+    "Leather boot 1 / Toe side 1 1": 246,
+    "Counter seam 1 -1 / Heel counter -1": 247,
+    "Edge bead -1 / Welt -1": 948,
+    "Edge bead 1 / Welt 1": 948,
+    "Counter seam 0 -1 / Heel counter -1": 255,
+    "Counter seam 0 1 / Heel counter 1": 260,
+    "Counter seam 1 1 / Heel counter 1": 245,
+    "Heel counter -1 / Toe side 1 -1": 21,
+    "Heel counter 1 / Toe side 1 1": 23,
+    "Heel counter -1 / Toe side 0 -1": 18,
+    "Heel counter 1 / Toe side 0 1": 19,
+    "Heel counter -1 / Leather boot -1": 616,
+    "Leather boot -1 / Toe side stitching 0 -1": 184,
+    "Leather boot -1 / Rounded toe -1": 552,
+    "Leather boot -1 / Toe side stitching 1 -1": 213,
+    "Heel counter 1 / Leather boot 1": 616,
+    "Leather boot 1 / Toe side stitching 0 1": 182,
+    "Leather boot 1 / Rounded toe 1": 552,
+    "Leather boot 1 / Toe side stitching 1 1": 213,
+    "Rounded toe -1 / Toe side stitching 1 -1": 214,
+    "Rounded toe 1 / Toe side stitching 0 1": 217,
+    "Counter return 1 -1 / Heel counter -1": 129,
+    "Counter return 1 -1 / Toe side 0 -1": 76,
+    "Counter return 1 -1 / Rounded toe -1": 14,
+    "Counter return 1 1 / Heel counter 1": 127,
+    "Counter return 1 1 / Rounded toe 1": 14,
+    "Counter return 1 1 / Toe side 0 1": 80,
+    "Counter return 0 -1 / Heel counter -1": 128,
+    "Counter return 0 -1 / Toe side 1 -1": 74,
+    "Counter return 0 -1 / Rounded toe -1": 9,
+    "Counter return 0 1 / Heel counter 1": 128,
+    "Counter return 0 1 / Rounded toe 1": 10,
+    "Counter return 0 1 / Toe side 1 1": 78,
+    "Heel counter -1 / Rounded toe -1": 13,
+    "Heel counter 1 / Rounded toe 1": 13,
+    "Rounded toe 1 / Toe side stitching 1 1": 210,
+    "Rounded toe -1 / Toe side 1 -1": 118,
+    "Rounded toe -1 / Toe side 0 -1": 116,
+    "Rounded toe -1 / Toe side stitching 0 -1": 215,
+    "Rounded toe 1 / Toe side 0 1": 116,
+    "Rounded toe 1 / Toe side 1 1": 116,
+    "Counter seam 0 -1 / Welt -1": 20,
+    "Counter return 0 -1 / Welt -1": 22,
+    "Counter return 1 -1 / Welt -1": 22,
+    "Counter seam 1 1 / Welt 1": 20,
+    "Counter return 1 1 / Welt 1": 22,
+    "Heel counter -1 / Welt -1": 175,
+    "Heel counter 1 / Welt 1": 175,
+    "Counter return 0 1 / Welt 1": 22,
+    "Counter seam 1 -1 / Welt -1": 20,
+    "Toe side stitching 0 -1 / Welt -1": 22,
+    "Toe side 1 1 / Welt 1": 22,
+    "Toe side 0 1 / Welt 1": 24,
+    "Counter seam 0 1 / Welt 1": 20,
+    "Toe side 0 -1 / Welt -1": 26,
+    "Toe side 1 -1 / Welt -1": 22,
+    "Toe side stitching 0 1 / Welt 1": 22,
+    "Leather boot -1 / Welt -1": 354,
+    "Heel tape 0 -1 / Leather boot -1": 412,
+    "Heel tape 1 -1 / Leather boot -1": 417,
+    "Leather boot 1 / Welt 1": 354,
+    "Heel tape 0 1 / Leather boot 1": 412,
+    "Heel tape 1 1 / Leather boot 1": 419,
+    "Toe side stitching 1 1 / Welt 1": 22,
+    "Rounded toe -1 / Welt -1": 189,
+    "Rounded toe 1 / Welt 1": 189,
+    "Heel counter -1 / Heel tape 0 -1": 214,
+    "Heel counter -1 / Heel tape 1 -1": 211,
+    "Heel counter 1 / Heel tape 0 1": 215,
+    "Heel counter 1 / Heel tape 1 1": 210,
+    "Toe side stitching 1 -1 / Welt -1": 22,
+    "Heel tape 0 -1 / Welt -1": 16,
+    "Heel tape 0 1 / Welt 1": 16,
+    "Heel tape 1 -1 / Welt -1": 16,
+    "Heel tape 1 1 / Welt 1": 16,
+    "Leather boot -1 / Quarter overlay -1 -1": 141,
+    "Leather boot -1 / Quarter overlay 1 -1": 136,
+    "Leather boot 1 / Quarter overlay -1 1": 141,
+    "Leather boot 1 / Quarter overlay 1 1": 136,
+    "Toe side stitching 1 -1 / Toe thread -1": 59,
+    "Quarter overlay -1 -1 / Rounded toe -1": 37,
+    "Quarter overlay -1 1 / Rounded toe 1": 37,
+    "Rounded toe -1 / Toe thread -1": 546,
+    "Rounded toe 1 / Toe thread 1": 547,
+    "Toe side 0 1 / Toe side stitching 0 1": 33,
+    "Toe side stitching 0 1 / Toe thread 1": 53,
+    "Quarter overlay 1 -1 / Rounded toe -1": 51,
+    "Quarter overlay 1 1 / Rounded toe 1": 51,
+    "Leather boot -1 / Toe thread -1": 198,
+    "Leather boot 1 / Toe thread 1": 198,
+    "Toe side stitching 1 1 / Toe thread 1": 61,
+    "Toe side 0 -1 / Toe side stitching 0 -1": 33,
+    "Toe side 0 -1 / Toe thread -1": 37,
+    "Toe side 0 1 / Toe thread 1": 41,
+    "Toe side 1 1 / Toe thread 1": 35,
+    "Toe side 1 -1 / Toe thread -1": 35,
+    "Toe side stitching 0 -1 / Toe thread -1": 53,
+    "Quarter overlay 1 -1 / Toe thread -1": 48,
+    "Quarter overlay 1 1 / Toe thread 1": 48,
+    "Toe side 1 -1 / Toe side stitching 1 -1": 24,
+    "Toe side 1 1 / Toe side stitching 1 1": 24,
+    "Quarter overlay -1 -1 / Toe thread -1": 50,
+    "Quarter overlay -1 1 / Toe thread 1": 52,
+    "Rounded toe -1 / Toe fold -1": 556,
+    "Rounded toe 1 / Toe fold 1": 556,
+    "Toe fold 1 / Toe side stitching 0 1": 16,
+    "Toe fold -1 / Toe side stitching 1 -1": 13,
+    "Toe fold -1 / Toe thread -1": 100,
+    "Toe fold 1 / Toe thread 1": 100,
+    "Toe fold -1 / Toe side stitching 0 -1": 18,
+    "Leather boot -1 / Toe fold -1": 470,
+    "Leather boot 1 / Toe fold 1": 470,
+    "Toe fold -1 / Toe side 0 -1": 13,
+    "Toe fold 1 / Toe side 0 1": 13,
+    "Toe fold -1 / Toe side 1 -1": 12,
+    "Toe fold 1 / Toe side 1 1": 12,
+    "Toe fold 1 / Toe side stitching 1 1": 15,
+    "Quarter overlay 1 -1 / Toe fold -1": 113,
+    "Quarter overlay 1 1 / Toe fold 1": 110,
+    "Quarter overlay -1 -1 / Toe fold -1": 96,
+    "Quarter overlay -1 1 / Toe fold 1": 98,
+    "Counter return 1 -1 / Counter seam 1 -1": 71,
+    "Counter return 0 1 / Counter seam 0 1": 74,
+    "Counter return 0 -1 / Counter seam 0 -1": 72,
+    "Counter return 1 1 / Counter seam 1 1": 71,
+    "Counter stitch -1 / Heel counter -1": 471,
+    "Counter stitch 1 / Heel counter 1": 475,
+    "Counter seam 1 -1 / Counter stitch -1": 56,
+    "Counter seam 0 1 / Counter stitch 1": 54,
+    "Counter seam 0 -1 / Counter stitch -1": 54,
+    "Counter seam 1 1 / Counter stitch 1": 56,
+    "Counter edge -1 / Heel counter -1": 447,
+    "Counter edge 1 / Heel counter 1": 450,
+    "Counter return 0 1 / Counter stitch 1": 30,
+    "Counter return 0 -1 / Counter stitch -1": 32,
+    "Counter stitch -1 / Leather boot -1": 106,
+    "Counter edge -1 / Leather boot -1": 480,
+    "Counter stitch 1 / Leather boot 1": 106,
+    "Counter edge 1 / Leather boot 1": 484,
+    "Counter return 1 -1 / Counter stitch -1": 31,
+    "Counter return 1 1 / Counter stitch 1": 31,
+    "Counter edge 1 / Counter return 0 1": 15,
+    "Counter edge -1 / Counter return 0 -1": 17,
+    "Counter edge -1 / Counter return 1 -1": 12,
+    "Counter edge 1 / Counter return 1 1": 12,
+    "Counter edge -1 / Counter seam 1 -1": 25,
+    "Counter edge 1 / Counter seam 0 1": 24,
+    "Counter edge -1 / Counter seam 0 -1": 22,
+    "Counter edge 1 / Counter stitch 1": 176,
+    "Counter edge -1 / Counter stitch -1": 178,
+    "Counter edge 1 / Counter seam 1 1": 23,
+    "Quarter overlay -1 -1 / Quarter stitch -1 -1": 292,
+    "Quarter overlay 1 -1 / Quarter stitch 1 -1": 299,
+    "Quarter overlay -1 1 / Quarter stitch -1 1": 298,
+    "Quarter overlay 1 1 / Quarter stitch 1 1": 291,
+    "Leather boot -1 / Tab thread -1 -1": 391,
+    "Lace tab -1 -1 / Leather boot -1": 338,
+    "Leather boot -1 / Quarter stitch -1 -1": 145,
+    "Lace tab 1 -1 / Leather boot -1": 343,
+    "Leather boot -1 / Quarter stitch 1 -1": 135,
+    "Leather boot -1 / Tab thread 1 -1": 393,
+    "Leather boot 1 / Tab thread -1 1": 393,
+    "Lace tab -1 1 / Leather boot 1": 340,
+    "Leather boot 1 / Quarter stitch -1 1": 145,
+    "Lace tab 1 1 / Leather boot 1": 345,
+    "Leather boot 1 / Quarter stitch 1 1": 133,
+    "Leather boot 1 / Tab thread 1 1": 391,
+    "Lace tab 1 -1 / Quarter overlay 1 -1": 17,
+    "Quarter overlay 1 -1 / Tab thread 1 -1": 42,
+    "Lace tab 1 1 / Quarter overlay 1 1": 17,
+    "Quarter overlay 1 1 / Tab thread 1 1": 39,
+    "Quarter overlay -1 -1 / Tab thread -1 -1": 36,
+    "Lace tab -1 -1 / Quarter overlay -1 -1": 15,
+    "Quarter overlay -1 1 / Tab thread -1 1": 38,
+    "Lace tab -1 1 / Quarter overlay -1 1": 15,
+    "Lace tab 1 -1 / Quarter stitch 1 -1": 89,
+    "Lace tab -1 -1 / Tab thread -1 -1": 391,
+    "Lace tab -1 1 / Tab thread -1 1": 392,
+    "Lace tab 1 1 / Quarter stitch 1 1": 84,
+    "Quarter stitch 1 1 / Tab thread 1 1": 52,
+    "Quarter stitch -1 -1 / Tab thread -1 -1": 52,
+    "Lace tab -1 -1 / Quarter stitch -1 -1": 85,
+    "Lace tab -1 1 / Quarter stitch -1 1": 93,
+    "Lace tab 1 1 / Tab thread 1 1": 389,
+    "Quarter stitch 1 -1 / Tab thread 1 -1": 66,
+    "Lace tab 1 -1 / Tab thread 1 -1": 389,
+    "Quarter stitch -1 1 / Tab thread -1 1": 58,
+    "Quarter fold 1 -1 / Quarter overlay 1 -1": 155,
+    "Quarter fold 1 1 / Quarter overlay 1 1": 152,
+    "Quarter fold -1 -1 / Quarter overlay -1 -1": 149,
+    "Quarter fold -1 1 / Quarter overlay -1 1": 152,
+    "Leather boot -1 / Quarter fold 1 -1": 248,
+    "Lace tab -1 -1 / Quarter fold -1 -1": 105,
+    "Leather boot -1 / Quarter fold -1 -1": 286,
+    "Lace tab -1 1 / Quarter fold -1 1": 108,
+    "Leather boot 1 / Quarter fold -1 1": 290,
+    "Eye -1,0,1 / Quarter overlay 1 -1": 13,
+    "Eye 1,0,1 / Quarter overlay 1 1": 13,
+    "Leather boot 1 / Quarter fold 1 1": 254,
+    "Eye -1,0,-1 / Lace tab -1 -1": 110,
+    "Lace tab -1 -1 / Tongue -1": 168,
+    "Lace tab 1 -1 / Tongue -1": 168,
+    "Lace tab 1 -1 / Quarter fold 1 -1": 108,
+    "Eye -1,0,1 / Lace tab 1 -1": 103,
+    "Eye 1,0,-1 / Lace tab -1 1": 110,
+    "Lace tab -1 1 / Tongue 1": 168,
+    "Lace tab 1 1 / Tongue 1": 168,
+    "Lace tab 1 1 / Quarter fold 1 1": 103,
+    "Eye 1,0,1 / Lace tab 1 1": 105,
+    "Leather boot -1 / Tongue -1": 324,
+    "Leather boot 1 / Tongue 1": 324,
+    "Eye -1,0,-1 / Quarter overlay -1 -1": 14,
+    "Eye 1,0,-1 / Quarter overlay -1 1": 14,
+    "Eye -1,0,1 / Quarter stitch 1 -1": 12,
+    "Eye -1,0,-1 / Quarter fold -1 -1": 94,
+    "Eye 1,0,-1 / Quarter fold -1 1": 81,
+    "Eye 1,0,1 / Quarter stitch 1 1": 12,
+    "Quarter fold -1 -1 / Tab thread -1 -1": 50,
+    "Quarter fold 1 1 / Tab thread 1 1": 58,
+    "Eye -1,0,1 / Quarter fold 1 -1": 78,
+    "Eye -1,0,-1 / Quarter stitch -1 -1": 6,
+    "Quarter fold -1 1 / Tab thread -1 1": 54,
+    "Eye 1,0,1 / Quarter fold 1 1": 92,
+    "Quarter fold 1 -1 / Tab thread 1 -1": 62,
+    "Lace -1,0,1 / Quarter overlay 1 -1": 7,
+    "Lace 1,0,1 / Quarter overlay 1 1": 8,
+    "Lace -1,0,-1 / Quarter overlay -1 -1": 6,
+    "Lace 1,0,-1 / Quarter overlay -1 1": 5,
+    "Lace -1,0,-1 / Lace tab -1 -1": 51,
+    "Lace -1,0,1 / Lace tab 1 -1": 45,
+    "Lace 1,0,-1 / Lace tab -1 1": 51,
+    "Lace 1,0,1 / Lace tab 1 1": 45,
+    "Lace 1,0,1 / Quarter fold 1 1": 27,
+    "Lace -1,0,1 / Quarter fold 1 -1": 29,
+    "Lace -1,0,-1 / Quarter fold -1 -1": 27,
+    "Lace 1,0,-1 / Quarter fold -1 1": 29,
+    "Eye -1,0,-1 / Lace -1,0,-1": 39,
+    "Eye -1,0,1 / Lace -1,0,1": 48,
+    "Eye 1,0,-1 / Lace 1,0,-1": 39,
+    "Eye 1,0,1 / Lace 1,0,1": 46,
+    "Quarter fold 1 -1 / Quarter stitch 1 -1": 84,
+    "Quarter fold 1 1 / Quarter stitch 1 1": 62,
+    "Lace -1,0,-1 / Tongue -1": 48,
+    "Lace 1,0,-1 / Tongue 1": 48,
+    "Lace 1,0,-1 / Lace 1,0,1": 46,
+    "Lace -1,0,-1 / Lace -1,0,1": 58,
+    "Counter stitch 1 / Heel tape 1 1": 44,
+    "Counter stitch -1 / Heel tape 0 -1": 46,
+    "Counter stitch -1 / Heel tape 1 -1": 44,
+    "Counter stitch 1 / Heel tape 0 1": 48,
+    "Counter edge -1 / Heel tape 1 -1": 60,
+    "Counter edge 1 / Heel tape 1 1": 60,
+    "Counter edge -1 / Heel tape 0 -1": 60,
+    "Counter edge 1 / Heel tape 0 1": 60,
+    "Eye -1,1,-1 / Lace tab -1 -1": 107,
+    "Lace -1,0,1 / Lace tab -1 -1": 45,
+    "Lace -1,0,-1 / Lace tab 1 -1": 47,
+    "Eye -1,1,1 / Lace tab 1 -1": 105,
+    "Eye 1,1,-1 / Lace tab -1 1": 104,
+    "Lace 1,0,1 / Lace tab -1 1": 47,
+    "Lace 1,0,-1 / Lace tab 1 1": 43,
+    "Eye 1,1,1 / Lace tab 1 1": 105,
+    "Eye -1,1,-1 / Lace -1,0,1": 54,
+    "Eye 1,1,-1 / Lace 1,0,1": 60,
+    "Eye -1,1,1 / Lace -1,0,-1": 64,
+    "Eye 1,1,1 / Lace 1,0,-1": 65,
+    "Lace -1,1,-1 / Lace tab -1 -1": 43,
+    "Lace -1,1,1 / Lace tab 1 -1": 37,
+    "Lace 1,1,-1 / Lace tab -1 1": 45,
+    "Lace 1,1,1 / Lace tab 1 1": 39,
+    "Lace 1,0,-1 / Lace 1,1,1": 50,
+    "Lace -1,0,1 / Lace -1,1,-1": 38,
+    "Lace -1,0,-1 / Lace -1,1,1": 40,
+    "Lace 1,0,1 / Lace 1,1,-1": 40,
+    "Eye 1,1,1 / Lace 1,1,1": 46,
+    "Eye -1,1,1 / Lace -1,1,1": 49,
+    "Eye -1,1,-1 / Lace -1,1,-1": 45,
+    "Eye 1,1,-1 / Lace 1,1,-1": 48,
+    "Lace 1,1,-1 / Lace 1,1,1": 48,
+    "Lace -1,1,-1 / Lace -1,1,1": 60,
+    "Eye -1,2,-1 / Lace tab -1 -1": 105,
+    "Eye -1,2,1 / Lace tab 1 -1": 104,
+    "Eye 1,2,-1 / Lace tab -1 1": 107,
+    "Eye 1,2,1 / Lace tab 1 1": 106,
+    "Lace -1,1,-1 / Lace tab 1 -1": 45,
+    "Lace 1,1,-1 / Lace tab 1 1": 43,
+    "Lace -1,1,1 / Lace tab -1 -1": 41,
+    "Eye -1,2,-1 / Lace -1,1,1": 46,
+    "Eye 1,2,-1 / Lace 1,1,1": 48,
+    "Lace 1,1,1 / Lace tab -1 1": 43,
+    "Lace -1,2,-1 / Lace tab -1 -1": 43,
+    "Lace -1,2,1 / Lace tab 1 -1": 36,
+    "Lace 1,2,-1 / Lace tab -1 1": 43,
+    "Lace 1,2,1 / Lace tab 1 1": 37,
+    "Eye -1,2,1 / Lace -1,1,-1": 59,
+    "Eye 1,2,1 / Lace 1,1,-1": 55,
+    "Lace 1,1,-1 / Lace 1,2,1": 42,
+    "Lace -1,1,1 / Lace -1,2,-1": 38,
+    "Lace -1,1,-1 / Lace -1,2,1": 39,
+    "Lace 1,1,1 / Lace 1,2,-1": 40,
+    "Eye -1,2,1 / Lace -1,2,1": 47,
+    "Eye 1,2,1 / Lace 1,2,1": 43,
+    "Eye -1,2,-1 / Lace -1,2,-1": 46,
+    "Eye 1,2,-1 / Lace 1,2,-1": 47,
+    "Lace -1,2,-1 / Lace -1,2,1": 60,
+    "Lace 1,2,-1 / Lace 1,2,1": 46,
+    "Eye -1,3,-1 / Lace tab -1 -1": 105,
+    "Eye -1,3,1 / Lace tab 1 -1": 104,
+    "Eye 1,3,-1 / Lace tab -1 1": 105,
+    "Eye 1,3,1 / Lace tab 1 1": 104,
+    "Lace 1,2,-1 / Lace tab 1 1": 34,
+    "Eye -1,3,-1 / Lace -1,2,1": 61,
+    "Eye -1,3,1 / Lace -1,2,-1": 72,
+    "Eye 1,3,-1 / Lace 1,2,1": 48,
+    "Eye 1,3,1 / Lace 1,2,-1": 67,
+    "Lace -1,2,1 / Lace tab -1 -1": 36,
+    "Lace -1,3,-1 / Lace tab -1 -1": 41,
+    "Lace -1,2,-1 / Lace tab 1 -1": 38,
+    "Lace -1,3,1 / Lace tab 1 -1": 30,
+    "Lace 1,2,1 / Lace tab -1 1": 37,
+    "Lace 1,3,-1 / Lace tab -1 1": 43,
+    "Lace 1,3,1 / Lace tab 1 1": 32,
+    "Lace -1,2,1 / Lace -1,3,-1": 52,
+    "Lace 1,2,1 / Lace 1,3,-1": 53,
+    "Lace 1,2,-1 / Lace 1,3,1": 40,
+    "Eye -1,3,1 / Lace -1,3,1": 47,
+    "Eye 1,3,1 / Lace 1,3,1": 49,
+    "Lace -1,2,-1 / Lace -1,3,1": 33,
+    "Eye 1,3,-1 / Lace 1,3,-1": 46,
+    "Eye -1,3,-1 / Lace -1,3,-1": 42,
+    "Lace -1,3,-1 / Lace -1,3,1": 60,
+    "Lace 1,3,-1 / Lace 1,3,1": 42,
+    "Eye -1,4,-1 / Lace tab -1 -1": 105,
+    "Eye -1,4,1 / Lace tab 1 -1": 106,
+    "Eye 1,4,-1 / Lace tab -1 1": 103,
+    "Eye 1,4,1 / Lace tab 1 1": 104,
+    "Cargo trousers / Hem 1,173": 896,
+    "Cargo trousers / Hem -1,173": 896,
+    "Eye -1,4,1 / Lace -1,3,-1": 56,
+    "Eye 1,4,-1 / Lace 1,3,1": 50,
+    "Eye 1,4,1 / Lace 1,3,-1": 69,
+    "Lace -1,3,1 / Lace tab -1 -1": 39,
+    "Lace -1,4,-1 / Lace tab -1 -1": 41,
+    "Lace -1,3,-1 / Lace tab 1 -1": 36,
+    "Lace -1,4,1 / Lace tab 1 -1": 33,
+    "Lace 1,3,1 / Lace tab -1 1": 35,
+    "Lace 1,4,-1 / Lace tab -1 1": 41,
+    "Lace 1,3,-1 / Lace tab 1 1": 35,
+    "Eye -1,4,-1 / Lace -1,3,1": 46,
+    "Lace -1,3,1 / Lace -1,4,-1": 36,
+    "Eye -1,4,1 / Lace -1,4,1": 49,
+    "Eye 1,4,1 / Lace 1,4,1": 45,
+    "Lace 1,3,1 / Lace 1,4,-1": 54,
+    "Lace 1,3,-1 / Lace 1,4,1": 51,
+    "Lace 1,4,1 / Lace tab 1 1": 31,
+    "Lace -1,3,-1 / Lace -1,4,1": 48,
+    "Eye -1,4,-1 / Lace -1,4,-1": 48,
+    "Eye 1,4,-1 / Lace 1,4,-1": 47,
+    "Lace -1,4,-1 / Lace -1,4,1": 62,
+    "Lace 1,4,-1 / Lace 1,4,1": 46,
+    "Eye -1,5,-1 / Lace tab -1 -1": 105,
+    "Eye -1,5,1 / Lace tab 1 -1": 104,
+    "Eye 1,5,-1 / Lace tab -1 1": 105,
+    "Eye 1,5,1 / Lace tab 1 1": 104,
+    "Eye -1,5,1 / Lace -1,4,-1": 55,
+    "Eye 1,5,1 / Lace 1,4,-1": 59,
+    "Lace -1,4,1 / Lace tab -1 -1": 34,
+    "Lace -1,4,-1 / Lace tab 1 -1": 37,
+    "Lace 1,4,1 / Lace tab -1 1": 35,
+    "Lace 1,4,-1 / Lace tab 1 1": 35,
+    "Eye -1,5,-1 / Lace -1,4,1": 45,
+    "Eye 1,5,-1 / Lace 1,4,1": 45,
+    "Cargo trousers / Hem 1,204": 896,
+    "Cargo trousers / Hem -1,204": 896,
+    "Cargo trousers / Outseam thread -1,0": 626,
+    "Cargo trousers / Outseam -1,0": 642,
+    "Cargo trousers / Outseam thread 1,0": 606,
+    "Cargo trousers / Outseam 1,0": 642,
+    "Cargo trousers / Knee 1,388": 446,
+    "Cargo trousers / Knee -1,388": 483,
+    "Cargo trousers / Knee 1,395": 446,
+    "Cargo trousers / Knee -1,395": 501,
+    "Cargo trousers / Knee 1,568": 460,
+    "Cargo trousers / Knee -1,568": 457,
+    "Cargo -1 / Outseam -1,0": 21,
+    "Cargo -1 / Outseam thread -1,0": 19,
+    "Cargo -1 / Cargo trousers": 604,
+    "Cargo 1 / Outseam thread 1,0": 4,
+    "Cargo lip -1,0 / Outseam thread -1,0": 7,
+    "Cargo lip -1,0 / Outseam -1,0": 20,
+    "Cargo 1 / Outseam 1,0": 3,
+    "Cargo hem -1,0 / Cargo trousers": 38,
+    "Cargo hem -1,1 / Cargo trousers": 41,
+    "Cargo -1 / Cargo hem -1,0": 336,
+    "Cargo -1 / Cargo hem -1,1": 339,
+    "Cargo -1 / Cargo lip -1,0": 312,
+    "Cargo -1 / Pouch pleat -1": 310,
+    "Cargo lip -1,0 / Pouch pleat -1": 32,
+    "Cargo hem 1,0 / Cargo trousers": 36,
+    "Cargo 1 / Cargo trousers": 604,
+    "Cargo hem 1,1 / Cargo trousers": 36,
+    "Cargo lip -1,0 / Cargo trousers": 34,
+    "Cargo hem -1,0 / Cargo lip -1,0": 50,
+    "Cargo hem -1,1 / Cargo lip -1,0": 46,
+    "Cargo 1 / Cargo hem 1,1": 341,
+    "Cargo 1 / Cargo hem 1,0": 336,
+    "Cargo 1 / Cargo lip 1,0": 314,
+    "Cargo 1 / Pouch pleat 1": 312,
+    "Cargo lip 1,0 / Cargo trousers": 34,
+    "Cargo lip 1,0 / Pouch pleat 1": 27,
+    "Cargo hem 1,0 / Cargo lip 1,0": 52,
+    "Cargo hem 1,1 / Cargo lip 1,0": 52,
+    "Cargo -1 / Flap fold -1": 148,
+    "Cargo flap -1 / Flap fold -1": 176,
+    "Cargo 1 / Flap fold 1": 148,
+    "Cargo flap -1 / Flap thread -1": 333,
+    "Cargo -1 / Flap thread -1": 32,
+    "Cargo flap 1 / Flap fold 1": 179,
+    "Cargo flap -1 / Flap stitch -1,0": 151,
+    "Cargo flap -1 / Flap stitch -1,1": 155,
+    "Flap fold -1 / Flap stitch -1,0": 22,
+    "Flap fold -1 / Flap stitch -1,1": 22,
+    "Cargo flap -1 / Flap side -1,0": 139,
+    "Cargo flap -1 / Flap side -1,1": 146,
+    "Flap fold -1 / Flap side -1,1": 24,
+    "Flap fold -1 / Flap side -1,0": 24,
+    "Cargo flap 1 / Flap thread 1": 333,
+    "Flap stitch -1,0 / Flap thread -1": 50,
+    "Flap stitch -1,1 / Flap thread -1": 48,
+    "Cargo 1 / Flap thread 1": 30,
+    "Cargo flap 1 / Flap stitch 1,0": 152,
+    "Cargo flap 1 / Flap stitch 1,1": 156,
+    "Flap side -1,0 / Flap thread -1": 50,
+    "Flap side -1,1 / Flap thread -1": 50,
+    "Flap fold 1 / Flap stitch 1,0": 22,
+    "Flap fold 1 / Flap stitch 1,1": 22,
+    "Cargo flap 1 / Flap side 1,0": 142,
+    "Cargo flap 1 / Flap side 1,1": 145,
+    "Flap fold 1 / Flap side 1,0": 22,
+    "Flap fold 1 / Flap side 1,1": 24,
+    "Flap stitch 1,0 / Flap thread 1": 48,
+    "Flap stitch 1,1 / Flap thread 1": 50,
+    "Flap side 1,0 / Flap thread 1": 48,
+    "Flap side 1,1 / Flap thread 1": 50,
+    "Cargo -1 / Cargo lip -1,1": 319,
+    "Cargo lip -1,1 / Cargo trousers": 34,
+    "Cargo hem -1,1 / Cargo lip -1,1": 48,
+    "Cargo hem -1,0 / Cargo lip -1,1": 46,
+    "Cargo 1 / Cargo lip 1,1": 317,
+    "Cargo hem 1,0 / Cargo lip 1,1": 48,
+    "Cargo hem 1,1 / Cargo lip 1,1": 46,
+    "Cargo lip 1,1 / Cargo trousers": 30,
+    "Cargo trousers / Fly fold": 396,
+    "Cargo trousers / Seat fold": 366,
+    "Cargo trousers / Fly thread": 399,
+    "Cargo trousers / Seat thread": 365,
+    "Cargo flap -1 / Cargo trousers": 50,
+    "Cargo flap 1 / Cargo trousers": 175,
+    "Cargo trousers / Flap side 1,0": 36,
+    "Cargo trousers / Flap side 1,1": 35,
+    "Cargo trousers / Flap side -1,0": 26,
+    "Cargo trousers / Flap stitch -1,0": 18,
+    "Cargo trousers / Flap stitch -1,1": 16,
+    "Cargo trousers / Flap side -1,1": 25,
+    "Cargo trousers / Flap stitch 1,0": 30,
+    "Cargo trousers / Flap stitch 1,1": 30,
+    "Cargo trousers / Outseam 1,1": 456,
+    "Cargo trousers / Outseam thread 1,1": 418,
+    "Cargo trousers / Outseam -1,1": 456,
+    "Cargo trousers / Outseam thread -1,1": 418,
+    "Cargo trousers / Rear pocket -1": 458,
+    "Rear pocket -1 / Seat welt -1,0": 289,
+    "Cargo trousers / Rear pocket 1": 450,
+    "Cargo trousers / Seat welt -1,0": 275,
+    "Rear pocket 1 / Seat welt 1,0": 291,
+    "Cargo trousers / Hip slit 1": 280,
+    "Cargo trousers / Hip thread 1": 278,
+    "Cargo trousers / Seat welt 1,0": 279,
+    "Cargo trousers / Hip slit -1": 280,
+    "Cargo trousers / Hip thread -1": 278,
+    "Rear pocket -1 / Seat hem -1,0": 286,
+    "Rear pocket 1 / Seat hem 1,0": 286,
+    "Fly return / Fly thread": 47,
+    "Cargo trousers / Fly return": 330,
+    "Fly fold / Fly return": 4,
+    "Cargo trousers / Seat thread -1,1": 38,
+    "Rear pocket -1 / Seat thread -1,0": 287,
+    "Rear pocket -1 / Seat thread -1,1": 290,
+    "Seat thread -1,1 / Seat welt -1,0": 40,
+    "Seat thread -1,0 / Seat welt -1,0": 38,
+    "Cargo trousers / Seat thread -1,0": 29,
+    "Cargo trousers / Seat thread 1,0": 33,
+    "Cargo trousers / Seat thread 1,1": 38,
+    "Rear pocket 1 / Seat thread 1,0": 287,
+    "Rear pocket 1 / Seat thread 1,1": 293,
+    "Rear pocket -1 / Seat side -1,1": 294,
+    "Seat thread 1,1 / Seat welt 1,0": 38,
+    "Seat thread 1,0 / Seat welt 1,0": 42,
+    "Seat side -1,1 / Seat welt -1,0": 50,
+    "Seat side -1,0 / Seat welt -1,0": 66,
+    "Cargo trousers / Seat side -1,0": 258,
+    "Cargo trousers / Seat side -1,1": 261,
+    "Rear pocket -1 / Seat side -1,0": 289,
+    "Seat hem -1,0 / Seat thread -1,1": 54,
+    "Seat hem -1,0 / Seat thread -1,0": 56,
+    "Rear pocket 1 / Seat side 1,0": 294,
+    "Rear pocket 1 / Seat side 1,1": 290,
+    "Seat side 1,1 / Seat welt 1,0": 54,
+    "Seat side 1,0 / Seat welt 1,0": 55,
+    "Cargo trousers / Seat side 1,0": 260,
+    "Cargo trousers / Seat side 1,1": 258,
+    "Seat hem 1,0 / Seat thread 1,0": 54,
+    "Seat hem 1,0 / Seat thread 1,1": 54,
+    "Seat hem -1,0 / Seat side -1,1": 42,
+    "Seat hem -1,0 / Seat side -1,0": 44,
+    "Cargo trousers / Seat hem -1,0": 38,
+    "Seat hem 1,0 / Seat side 1,0": 42,
+    "Seat hem 1,0 / Seat side 1,1": 40,
+    "Cargo trousers / Seat hem 1,0": 37,
+    "Rear pocket -1 / Seat hem -1,1": 290,
+    "Cargo trousers / Seat hem -1,1": 35,
+    "Seat hem -1,1 / Seat thread -1,0": 60,
+    "Seat hem -1,1 / Seat thread -1,1": 60,
+    "Seat hem -1,1 / Seat side -1,0": 42,
+    "Seat hem -1,1 / Seat side -1,1": 46,
+    "Rear pocket 1 / Seat hem 1,1": 290,
+    "Cargo trousers / Seat hem 1,1": 35,
+    "Seat hem 1,1 / Seat thread 1,0": 60,
+    "Seat hem 1,1 / Seat thread 1,1": 60,
+    "Seat hem 1,1 / Seat side 1,0": 42,
+    "Rear pocket -1 / Seat welt -1,1": 290,
+    "Seat hem 1,1 / Seat side 1,1": 46,
+    "Seat thread -1,0 / Seat welt -1,1": 44,
+    "Seat thread -1,1 / Seat welt -1,1": 42,
+    "Seat side -1,0 / Seat welt -1,1": 56,
+    "Seat side -1,1 / Seat welt -1,1": 50,
+    "Cargo trousers / Seat welt -1,1": 245,
+    "Rear pocket 1 / Seat welt 1,1": 292,
+    "Seat thread 1,0 / Seat welt 1,1": 44,
+    "Seat thread 1,1 / Seat welt 1,1": 40,
+    "Seat side 1,0 / Seat welt 1,1": 56,
+    "Seat side 1,1 / Seat welt 1,1": 52,
+    "Cargo trousers / Seat welt 1,1": 239
+  },
+  "gaps": {
+    "ankle": {
+      "mm": 10,
+      "capped": true
+    },
+    "legs": {
+      "mm": 5.187,
+      "parts": [
+        "Orderly",
+        "Cargo trousers"
+      ],
+      "nearMm": [
+        -179,
+        691,
+        70
+      ],
+      "capped": false
+    },
+    "hands": {
+      "mm": 4.711,
+      "parts": [
+        "Orderly",
+        "Cargo flap 1"
+      ],
+      "nearMm": [
+        206,
+        747,
+        41
+      ],
+      "capped": false
+    },
+    "seat": {
+      "mm": 3.438,
+      "parts": [
+        "Orderly",
+        "Cargo trousers"
+      ],
+      "nearMm": [
+        123,
+        937,
+        106
+      ],
+      "capped": false
+    },
+    "jacket": {
+      "mm": 8.772,
+      "parts": [
+        "Waist edge",
+        "Outseam 1,1"
+      ],
+      "nearMm": [
+        168,
+        951,
+        10
+      ],
+      "capped": false
+    },
+    "footbed": {
+      "mm": 5.789,
+      "parts": [
+        "Orderly",
+        "Welt -1"
+      ],
+      "nearMm": [
+        -155,
+        31,
+        18
+      ],
+      "capped": false
+    },
+    "upperBoot": {
+      "mm": 3.279,
+      "parts": [
+        "Orderly",
+        "Welt -1"
+      ],
+      "nearMm": [
+        -155,
+        31,
+        18
+      ],
+      "capped": false
+    },
+    "heel": {
+      "mm": 10,
+      "capped": true
+    },
+    "rightHem": {
+      "mm": 3.061,
+      "parts": [
+        "Lace 1,4,-1",
+        "Hem 1,173"
+      ],
+      "nearMm": [
+        189,
+        183,
+        4
+      ],
+      "capped": false
+    },
+    "leftHem": {
+      "mm": 3.208,
+      "parts": [
+        "Eye -1,5,1",
+        "Hem -1,173"
+      ],
+      "nearMm": [
+        -190,
+        186,
+        -1
+      ],
+      "capped": false
+    }
+  },
+  "groups": {
+    "Cargo trousers": 72,
+    "Leather boot -1": 73,
+    "Leather boot 1": 73
+  },
+  "trianglesChecked": 306780,
+  "swatches": {
+    "front": 19518,
+    "seat": 23449,
+    "leg": 25775,
+    "knee": 5783,
+    "cuff": 1003,
+    "rearPocket": 7111,
+    "cargo": 6312,
+    "flap": 1927,
+    "grain": 15806,
+    "shaft": 6913,
+    "toe": 936,
+    "heel": 5979,
+    "sole": 1749,
+    "tread": 547,
+    "lace": 624,
+    "eye": 184
+  },
+  "details": [
+    {
+      "angle": 0,
+      "png": "31f98c197a5cc127defd6eebf56bb544c673d2abc23ec2257f331c84ce3bed7f"
+    },
+    {
+      "angle": 45,
+      "png": "9de5b48b7ef1113d34c96256c8fe2ee02d277775048e23e0c823021d6177eac5"
+    },
+    {
+      "angle": 90,
+      "png": "3e2d5ef3b10d0ad29486e1bc7185030c58d5cc2234c3cfe62897277ce9231c82"
+    },
+    {
+      "angle": 180,
+      "png": "9b7eec18e82876967d492aebeb7c02d44ddafe1d5ff55292adffc759ee1dfbbd"
+    },
+    {
+      "angle": 270,
+      "png": "7100149c63f3a5a94ee1f62bf7852372e6c820352847cdf633f74eeba27e2561"
+    },
+    {
+      "angle": "floor",
+      "png": "a30c630fd0b2384db5ee3d0ccf3153f9c3b99ff4a8f95115a6b3aa07a44a055a"
+    }
+  ],
+  "role": "orderly",
+  "parts": 218,
+  "triangles": 228646,
+  "mesh": "397579d80111d2085077980d2c6af1339c47439fa6e2a4e0c1d864f90eba7b17",
+  "results": {
+    "body-1": {
+      "rows": [
+        431,
+        692
+      ],
+      "samples": 524,
+      "meanPx": 4.617,
+      "p95Px": 11,
+      "maxPx": 13.55,
+      "meanCentreShiftPx": 3.068,
+      "meanAbsoluteWidthErrorPx": 8.541,
+      "render": "2b22a9a5cb973d70278d928f444327766e584f722969d2bebbea7b701eaf9ba2"
+    },
+    "body-4": {
+      "rows": [
+        430,
+        691
+      ],
+      "samples": 524,
+      "meanPx": 3.79,
+      "p95Px": 10,
+      "maxPx": 13,
+      "meanCentreShiftPx": 2.142,
+      "meanAbsoluteWidthErrorPx": 7.239,
+      "render": "a1ee08f493dd4c8f215948e65f0c82201cbad3c241f61810aa21eece86cc1e79"
+    },
+    "body-3": {
+      "rows": [
+        431,
+        692
+      ],
+      "samples": 524,
+      "meanPx": 3.467,
+      "p95Px": 8.333,
+      "maxPx": 22.417,
+      "meanCentreShiftPx": 1.759,
+      "meanAbsoluteWidthErrorPx": 6.404,
+      "render": "3fd5e21fc9c745bd8759c7351cf27a2598efab0d17ad6a0890b07b81cb38be3b"
+    },
+    "body-5": {
+      "rows": [
+        430,
+        691
+      ],
+      "samples": 524,
+      "meanPx": 3.789,
+      "p95Px": 9,
+      "maxPx": 17.125,
+      "meanCentreShiftPx": 1.484,
+      "meanAbsoluteWidthErrorPx": 6.122,
+      "render": "8b33517e2d80ca40c811b9bb0e545ed4995d50c672ca01f6173c7a546c1c3e2f"
+    },
+    "body-2": {
+      "rows": [
+        431,
+        692
+      ],
+      "samples": 524,
+      "meanPx": 6.997,
+      "p95Px": 16,
+      "maxPx": 28.444,
+      "meanCentreShiftPx": 5.668,
+      "meanAbsoluteWidthErrorPx": 10.931,
+      "render": "6ec495d0cbd1d9341f09160eb5ad55add4bc8feaff3f51b09a4471cd236f3007"
+    },
+    "body-6": {
+      "rows": [
+        431,
+        692
+      ],
+      "samples": 524,
+      "meanPx": 6.032,
+      "p95Px": 13.917,
+      "maxPx": 18,
+      "meanCentreShiftPx": -2.122,
+      "meanAbsoluteWidthErrorPx": 12.015,
+      "render": "db41705d9f72c7d5e9d46a732b7da390c824e9c687b88bc351dfeb87bb59d48f"
+    },
+    "rear-1": {
+      "rows": [
+        838,
+        1340
+      ],
+      "samples": 1006,
+      "meanPx": 10.816,
+      "p95Px": 23.5,
+      "maxPx": 38.286,
+      "meanCentreShiftPx": -7.112,
+      "meanAbsoluteWidthErrorPx": 16.427,
+      "render": "41adbf997c2c67f0302919812f5932d78cddf6229ca97d50d6f6abfad3d20ce0"
+    },
+    "rear-2": {
+      "rows": [
+        839,
+        1341
+      ],
+      "samples": 1006,
+      "meanPx": 13.885,
+      "p95Px": 32,
+      "maxPx": 39.75,
+      "meanCentreShiftPx": 12.182,
+      "meanAbsoluteWidthErrorPx": 18.168,
+      "render": "afd6f0e2fa9b34c09af8bf496e44233021eda107e43d1b977ea0edea82be3847"
+    }
+  },
+  "turns": [
+    {
+      "angle": 0,
+      "fabric": 131142,
+      "reverse": 270,
+      "extraCoverage": 270,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "f3a90eea05e3d1fb3f4bb54cb0f12bb83e5cd91e80bc15a1d86e0bbe84f38768"
+    },
+    {
+      "angle": 15,
+      "fabric": 131623,
+      "reverse": 323,
+      "extraCoverage": 323,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "583f94ebcb17ed9fe51726f13cb6bef91f42543f71c3e0cc880e41d90f2d4cbe"
+    },
+    {
+      "angle": 30,
+      "fabric": 133722,
+      "reverse": 298,
+      "extraCoverage": 297,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "29db4e1dbc1cc5cb625c67a57a68cea6de6f6503748363f499e171bee02d3927"
+    },
+    {
+      "angle": 45,
+      "fabric": 131616,
+      "reverse": 254,
+      "extraCoverage": 204,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "a6d81369c6f16f16970a90e3b9af1bab4a8e1c1965a6088bba4e7801c8724e17"
+    },
+    {
+      "angle": 60,
+      "fabric": 118995,
+      "reverse": 165,
+      "extraCoverage": 107,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "8a0dcd3e920862d7d00fb95ceebddc74c5bb7761705bbe28f7b38929cbab2805"
+    },
+    {
+      "angle": 75,
+      "fabric": 96730,
+      "reverse": 61,
+      "extraCoverage": 32,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "574c10f649bc6a980e0e8599131d245278f07855b1b133684f82c3ab09011d02"
+    },
+    {
+      "angle": 90,
+      "fabric": 73159,
+      "reverse": 0,
+      "extraCoverage": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "d97c28f0888d7d425caba75065da76cf8095c213369e1bf6a731c9a7bacf7827"
+    },
+    {
+      "angle": 105,
+      "fabric": 97357,
+      "reverse": 74,
+      "extraCoverage": 37,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "1b7db2705a5a12c3c18cc2e509956346a7f43e46145ff0c1f672170cd874bd9d"
+    },
+    {
+      "angle": 120,
+      "fabric": 121459,
+      "reverse": 75,
+      "extraCoverage": 71,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "b1d195b9a2411b1c5e2649fd0796cdb4f5e6210aba4c1b1970d46a7880f8deff"
+    },
+    {
+      "angle": 135,
+      "fabric": 134887,
+      "reverse": 6,
+      "extraCoverage": 2,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "c059e3b35db03e1f01aa0f800dde91c5a48beb070bd7e5e1e6b188ab5412f2e5"
+    },
+    {
+      "angle": 150,
+      "fabric": 135371,
+      "reverse": 0,
+      "extraCoverage": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "44d506444bec483ff2115765967c7ff02cf3559b887df99c201d31ddd41cbd42"
+    },
+    {
+      "angle": 165,
+      "fabric": 132010,
+      "reverse": 10,
+      "extraCoverage": 10,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "2d8e6b96baf2d65d113708095e12cc6997629b8971f3b7de5908b66829ff066f"
+    },
+    {
+      "angle": 180,
+      "fabric": 131170,
+      "reverse": 10,
+      "extraCoverage": 10,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "d0671aceedfbfc033805b057bac7dea5194621c2cd663d50bbe75f6847528bed"
+    },
+    {
+      "angle": 195,
+      "fabric": 131987,
+      "reverse": 12,
+      "extraCoverage": 12,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "8c2efec707ccd096197b208bec7fbb9dbd62c2b3755f2116d6c6b7016a7d6572"
+    },
+    {
+      "angle": 210,
+      "fabric": 135537,
+      "reverse": 1,
+      "extraCoverage": 1,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "1bc21c02014de0ccc8d6fce376cf5bd098f699053206c1dc643c30f5260e7420"
+    },
+    {
+      "angle": 225,
+      "fabric": 135523,
+      "reverse": 0,
+      "extraCoverage": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "ede46ca28f8ec64a052b8c4c1d1074dca022211c57e130b091813f0b816c6b57"
+    },
+    {
+      "angle": 240,
+      "fabric": 122047,
+      "reverse": 57,
+      "extraCoverage": 47,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "ae4ea4741719625cb874bf422290cf9a5e84170916bcc72601ad11ad639b0b1a"
+    },
+    {
+      "angle": 255,
+      "fabric": 97280,
+      "reverse": 52,
+      "extraCoverage": 31,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "935a641e6cbc8c34fdd1b7587ef36c00b6e51de34297b8bf851b31ac66286e43"
+    },
+    {
+      "angle": 270,
+      "fabric": 73219,
+      "reverse": 43,
+      "extraCoverage": 43,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "518f631d91df858518a1a77ca8f24496130bddf30b4f13a2fc0729ba90283a7e"
+    },
+    {
+      "angle": 285,
+      "fabric": 96833,
+      "reverse": 148,
+      "extraCoverage": 84,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "64b1acfc01e725d734306d91df47a6af9c079b6bb8d64594cf6f8966bd137e15"
+    },
+    {
+      "angle": 300,
+      "fabric": 118728,
+      "reverse": 173,
+      "extraCoverage": 149,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "b4d3018295d874be2baa726a258ce15084d3994979d139f039ce0523212aa6a8"
+    },
+    {
+      "angle": 315,
+      "fabric": 130804,
+      "reverse": 147,
+      "extraCoverage": 124,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "3b407607d0788006baff8002ed552980a3512113b214a33e99b9c8a8d67e128c"
+    },
+    {
+      "angle": 330,
+      "fabric": 133329,
+      "reverse": 130,
+      "extraCoverage": 130,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "ce63949dde198b4ef52cc8d9f8bc261f4439b2efacb86c003cf92220b9d43b23"
+    },
+    {
+      "angle": 345,
+      "fabric": 131526,
+      "reverse": 181,
+      "extraCoverage": 181,
+      "clipped": 0,
+      "exposed": 0,
+      "png": "47580f8be8627021042415c6a3af87d54da86f2964aac7ed2321fd4ed8259870"
+    }
+  ],
+  "page": "238299b939bc8ac0cafe9dedab250a0e9df3d9a015b510878ac19c80925901f9"
+}

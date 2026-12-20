@@ -1,0 +1,1616 @@
+{
+  "actor": "Arrivals orderly",
+  "revision": 5,
+  "base": {
+    "geometry": "feea624075f687541bf67e593a7f240bc7dce74951723e85abe7ee00f2fb1782",
+    "head": "c398223f50193e2218a35955249015734cdc17032b33c5bba09b03fc97468b11",
+    "stance": "79929d00cdd3586a5be1502bd1aa98ce5df7c9a40be0a1c72bb98b362c6d343f",
+    "cameras": {
+      "body-1": [
+        0,
+        230.7,
+        0.4031175,
+        865.753
+      ],
+      "body-2": [
+        41,
+        219.404,
+        0.4031175,
+        865.753
+      ],
+      "body-3": [
+        90,
+        182,
+        0.4019674,
+        865.742
+      ],
+      "body-4": [
+        180,
+        182.74,
+        0.4025425,
+        864.505
+      ],
+      "body-5": [
+        -90,
+        137.88,
+        0.4025425,
+        864.505
+      ],
+      "body-6": [
+        -26.5,
+        140.278,
+        0.4031175,
+        865.753
+      ],
+      "rear-1": [
+        142.25,
+        263.615,
+        0.7728815,
+        842.949
+      ],
+      "rear-2": [
+        -144.75,
+        278.826,
+        0.7728815,
+        843.92
+      ]
+    }
+  },
+  "lining": 37,
+  "joined": {
+    "vertices": 46709,
+    "triangles": 92398,
+    "euler": -2,
+    "loops": [
+      506,
+      264,
+      126,
+      128
+    ]
+  },
+  "topology": {
+    "Uniform": {
+      "vertices": 43396,
+      "triangles": 85674,
+      "euler": -2,
+      "loops": [
+        506,
+        332,
+        140,
+        144
+      ]
+    },
+    "Turned collar": {
+      "vertices": 2221,
+      "triangles": 3846,
+      "euler": 0,
+      "loops": [
+        332,
+        264
+      ]
+    },
+    "Rib cuff -1": {
+      "vertices": 851,
+      "triangles": 1436,
+      "euler": 0,
+      "loops": [
+        140,
+        126
+      ]
+    },
+    "Rib cuff 1": {
+      "vertices": 857,
+      "triangles": 1442,
+      "euler": 0,
+      "loops": [
+        144,
+        128
+      ]
+    },
+    "Chest square": {
+      "vertices": 361,
+      "triangles": 648,
+      "euler": 1,
+      "loops": [
+        72
+      ]
+    },
+    "Chest cross centre": {
+      "vertices": 81,
+      "triangles": 128,
+      "euler": 1,
+      "loops": [
+        32
+      ]
+    },
+    "Chest cross left": {
+      "vertices": 81,
+      "triangles": 128,
+      "euler": 1,
+      "loops": [
+        32
+      ]
+    },
+    "Chest cross right": {
+      "vertices": 81,
+      "triangles": 128,
+      "euler": 1,
+      "loops": [
+        32
+      ]
+    },
+    "Chest hem 0": {
+      "vertices": 142,
+      "triangles": 280,
+      "euler": 2,
+      "loops": []
+    },
+    "Chest border 0": {
+      "vertices": 142,
+      "triangles": 280,
+      "euler": 2,
+      "loops": []
+    },
+    "Chest hem 1": {
+      "vertices": 142,
+      "triangles": 280,
+      "euler": 2,
+      "loops": []
+    },
+    "Chest border 1": {
+      "vertices": 142,
+      "triangles": 280,
+      "euler": 2,
+      "loops": []
+    },
+    "Back square": {
+      "vertices": 361,
+      "triangles": 648,
+      "euler": 1,
+      "loops": [
+        72
+      ]
+    },
+    "Back cross centre": {
+      "vertices": 81,
+      "triangles": 128,
+      "euler": 1,
+      "loops": [
+        32
+      ]
+    },
+    "Back cross left": {
+      "vertices": 81,
+      "triangles": 128,
+      "euler": 1,
+      "loops": [
+        32
+      ]
+    },
+    "Back cross right": {
+      "vertices": 81,
+      "triangles": 128,
+      "euler": 1,
+      "loops": [
+        32
+      ]
+    },
+    "Back hem 0": {
+      "vertices": 142,
+      "triangles": 280,
+      "euler": 2,
+      "loops": []
+    },
+    "Back border 0": {
+      "vertices": 142,
+      "triangles": 280,
+      "euler": 2,
+      "loops": []
+    },
+    "Back hem 1": {
+      "vertices": 142,
+      "triangles": 280,
+      "euler": 2,
+      "loops": []
+    },
+    "Back border 1": {
+      "vertices": 142,
+      "triangles": 280,
+      "euler": 2,
+      "loops": []
+    },
+    "Left chest welt": {
+      "vertices": 165,
+      "triangles": 256,
+      "euler": 1,
+      "loops": [
+        72
+      ]
+    },
+    "Chest pocket opening": {
+      "vertices": 275,
+      "triangles": 546,
+      "euler": 2,
+      "loops": []
+    },
+    "Orange pocket lip": {
+      "vertices": 275,
+      "triangles": 546,
+      "euler": 2,
+      "loops": []
+    },
+    "Pocket top thread": {
+      "vertices": 275,
+      "triangles": 546,
+      "euler": 2,
+      "loops": []
+    },
+    "Centre zipper": {
+      "vertices": 1113,
+      "triangles": 1896,
+      "euler": 1,
+      "loops": [
+        328
+      ]
+    },
+    "Zipper roll -1": {
+      "vertices": 940,
+      "triangles": 1876,
+      "euler": 2,
+      "loops": []
+    },
+    "Zipper thread -1": {
+      "vertices": 940,
+      "triangles": 1876,
+      "euler": 2,
+      "loops": []
+    },
+    "Interlock -1": {
+      "vertices": 1080,
+      "triangles": 2156,
+      "euler": 2,
+      "loops": []
+    },
+    "Zipper roll 1": {
+      "vertices": 940,
+      "triangles": 1876,
+      "euler": 2,
+      "loops": []
+    },
+    "Zipper thread 1": {
+      "vertices": 940,
+      "triangles": 1876,
+      "euler": 2,
+      "loops": []
+    },
+    "Interlock 1": {
+      "vertices": 1080,
+      "triangles": 2156,
+      "euler": 2,
+      "loops": []
+    },
+    "Slider": {
+      "vertices": 110,
+      "triangles": 180,
+      "euler": 1,
+      "loops": [
+        38
+      ]
+    },
+    "Pull side 0": {
+      "vertices": 79,
+      "triangles": 154,
+      "euler": 2,
+      "loops": []
+    },
+    "Pull corner 0": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Pull side 1": {
+      "vertices": 79,
+      "triangles": 154,
+      "euler": 2,
+      "loops": []
+    },
+    "Pull corner 1": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Stop side 0": {
+      "vertices": 79,
+      "triangles": 154,
+      "euler": 2,
+      "loops": []
+    },
+    "Stop corner 0": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Stop side 1": {
+      "vertices": 79,
+      "triangles": 154,
+      "euler": 2,
+      "loops": []
+    },
+    "Stop corner 1": {
+      "vertices": 37,
+      "triangles": 70,
+      "euler": 2,
+      "loops": []
+    },
+    "Back princess seam -1 0": {
+      "vertices": 765,
+      "triangles": 1526,
+      "euler": 2,
+      "loops": []
+    },
+    "Back yoke -1 0": {
+      "vertices": 387,
+      "triangles": 770,
+      "euler": 2,
+      "loops": []
+    },
+    "Front yoke -1 0": {
+      "vertices": 331,
+      "triangles": 658,
+      "euler": 2,
+      "loops": []
+    },
+    "Side gusset -1 0": {
+      "vertices": 548,
+      "triangles": 1092,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve outseam -1 0": {
+      "vertices": 898,
+      "triangles": 1792,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve inseam -1 0": {
+      "vertices": 702,
+      "triangles": 1400,
+      "euler": 2,
+      "loops": []
+    },
+    "Front sleeve cap -1 0": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Back sleeve cap -1 0": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder cap -1 0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Back princess seam -1 1": {
+      "vertices": 765,
+      "triangles": 1526,
+      "euler": 2,
+      "loops": []
+    },
+    "Back yoke -1 1": {
+      "vertices": 387,
+      "triangles": 770,
+      "euler": 2,
+      "loops": []
+    },
+    "Front yoke -1 1": {
+      "vertices": 331,
+      "triangles": 658,
+      "euler": 2,
+      "loops": []
+    },
+    "Side gusset -1 1": {
+      "vertices": 548,
+      "triangles": 1092,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve outseam -1 1": {
+      "vertices": 898,
+      "triangles": 1792,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve inseam -1 1": {
+      "vertices": 702,
+      "triangles": 1400,
+      "euler": 2,
+      "loops": []
+    },
+    "Front sleeve cap -1 1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Back sleeve cap -1 1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder cap -1 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Side slit -1": {
+      "vertices": 235,
+      "triangles": 368,
+      "euler": 1,
+      "loops": [
+        100
+      ]
+    },
+    "Side pocket opening -1": {
+      "vertices": 317,
+      "triangles": 630,
+      "euler": 2,
+      "loops": []
+    },
+    "Side pocket lip -1": {
+      "vertices": 317,
+      "triangles": 630,
+      "euler": 2,
+      "loops": []
+    },
+    "Back princess seam 1 0": {
+      "vertices": 765,
+      "triangles": 1526,
+      "euler": 2,
+      "loops": []
+    },
+    "Back yoke 1 0": {
+      "vertices": 387,
+      "triangles": 770,
+      "euler": 2,
+      "loops": []
+    },
+    "Front yoke 1 0": {
+      "vertices": 331,
+      "triangles": 658,
+      "euler": 2,
+      "loops": []
+    },
+    "Side gusset 1 0": {
+      "vertices": 548,
+      "triangles": 1092,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve outseam 1 0": {
+      "vertices": 898,
+      "triangles": 1792,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve inseam 1 0": {
+      "vertices": 702,
+      "triangles": 1400,
+      "euler": 2,
+      "loops": []
+    },
+    "Front sleeve cap 1 0": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Back sleeve cap 1 0": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder cap 1 0": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Back princess seam 1 1": {
+      "vertices": 765,
+      "triangles": 1526,
+      "euler": 2,
+      "loops": []
+    },
+    "Back yoke 1 1": {
+      "vertices": 387,
+      "triangles": 770,
+      "euler": 2,
+      "loops": []
+    },
+    "Front yoke 1 1": {
+      "vertices": 331,
+      "triangles": 658,
+      "euler": 2,
+      "loops": []
+    },
+    "Side gusset 1 1": {
+      "vertices": 548,
+      "triangles": 1092,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve outseam 1 1": {
+      "vertices": 898,
+      "triangles": 1792,
+      "euler": 2,
+      "loops": []
+    },
+    "Sleeve inseam 1 1": {
+      "vertices": 702,
+      "triangles": 1400,
+      "euler": 2,
+      "loops": []
+    },
+    "Front sleeve cap 1 1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Back sleeve cap 1 1": {
+      "vertices": 443,
+      "triangles": 882,
+      "euler": 2,
+      "loops": []
+    },
+    "Shoulder cap 1 1": {
+      "vertices": 261,
+      "triangles": 518,
+      "euler": 2,
+      "loops": []
+    },
+    "Side slit 1": {
+      "vertices": 235,
+      "triangles": 368,
+      "euler": 1,
+      "loops": [
+        100
+      ]
+    },
+    "Side pocket opening 1": {
+      "vertices": 317,
+      "triangles": 630,
+      "euler": 2,
+      "loops": []
+    },
+    "Side pocket lip 1": {
+      "vertices": 317,
+      "triangles": 630,
+      "euler": 2,
+      "loops": []
+    },
+    "Turned collar low": {
+      "vertices": 1368,
+      "triangles": 2736,
+      "euler": 0,
+      "loops": []
+    },
+    "Turned collar high": {
+      "vertices": 1000,
+      "triangles": 2000,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib cuff -1 low": {
+      "vertices": 536,
+      "triangles": 1072,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib cuff -1 high": {
+      "vertices": 600,
+      "triangles": 1200,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib cuff 1 low": {
+      "vertices": 536,
+      "triangles": 1072,
+      "euler": 0,
+      "loops": []
+    },
+    "Rib cuff 1 high": {
+      "vertices": 600,
+      "triangles": 1200,
+      "euler": 0,
+      "loops": []
+    },
+    "Waist edge": {
+      "vertices": 2288,
+      "triangles": 4576,
+      "euler": 0,
+      "loops": []
+    },
+    "Chest belt 0": {
+      "vertices": 856,
+      "triangles": 1708,
+      "euler": 2,
+      "loops": []
+    },
+    "Chest belt 1": {
+      "vertices": 856,
+      "triangles": 1708,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear belt 0": {
+      "vertices": 856,
+      "triangles": 1708,
+      "euler": 2,
+      "loops": []
+    },
+    "Rear belt 1": {
+      "vertices": 856,
+      "triangles": 1708,
+      "euler": 2,
+      "loops": []
+    }
+  },
+  "contacts": {
+    "triangles": 206701,
+    "counts": {
+      "body": 0,
+      "self": 0,
+      "shell": 0,
+      "stitching": 28775,
+      "hardware": 4805,
+      "overlay": 4661
+    },
+    "details": {
+      "Stop corner 1 / Stop side 0": 20,
+      "Stop corner 1 / Stop side 1": 18,
+      "Centre zipper / Interlock -1": 1250,
+      "Centre zipper / Interlock 1": 1248,
+      "Centre zipper / Zipper roll -1": 593,
+      "Centre zipper / Zipper roll 1": 582,
+      "Interlock -1 / Stop corner 0": 30,
+      "Interlock 1 / Stop corner 0": 32,
+      "Stop corner 0 / Stop side 1": 19,
+      "Stop corner 0 / Stop side 0": 19,
+      "Chest belt 0 / Interlock -1": 28,
+      "Chest belt 0 / Interlock 1": 28,
+      "Centre zipper / Chest belt 0": 48,
+      "Centre zipper / Chest belt 1": 50,
+      "Chest belt 1 / Interlock 1": 34,
+      "Chest belt 1 / Interlock -1": 32,
+      "Side pocket opening -1 / Uniform": 306,
+      "Side pocket lip -1 / Uniform": 314,
+      "Side pocket opening 1 / Uniform": 316,
+      "Side pocket lip 1 / Uniform": 318,
+      "Side pocket lip 1 / Side slit 1": 370,
+      "Side pocket lip -1 / Side slit -1": 367,
+      "Side pocket opening 1 / Side slit 1": 185,
+      "Side pocket opening -1 / Side slit -1": 185,
+      "Chest hem 0 / Uniform": 132,
+      "Chest pocket opening / Uniform": 16,
+      "Chest pocket opening / Left chest welt": 285,
+      "Left chest welt / Orange pocket lip": 155,
+      "Chest border 0 / Chest hem 0": 17,
+      "Chest border 1 / Chest hem 0": 18,
+      "Chest hem 0 / Chest square": 78,
+      "Orange pocket lip / Uniform": 269,
+      "Chest border 1 / Uniform": 149,
+      "Chest border 0 / Uniform": 136,
+      "Chest border 0 / Chest square": 78,
+      "Chest border 1 / Chest square": 79,
+      "Back hem 0 / Uniform": 124,
+      "Back hem 0 / Back square": 78,
+      "Back border 0 / Uniform": 130,
+      "Back border 1 / Uniform": 132,
+      "Back border 0 / Back hem 0": 18,
+      "Back border 1 / Back hem 0": 18,
+      "Back border 1 / Back square": 79,
+      "Back border 0 / Back square": 79,
+      "Chest cross centre / Chest cross left": 4,
+      "Chest cross centre / Chest cross right": 4,
+      "Back cross centre / Back cross left": 2,
+      "Back cross centre / Back cross right": 4,
+      "Chest hem 1 / Uniform": 139,
+      "Chest border 1 / Chest hem 1": 33,
+      "Chest border 0 / Chest hem 1": 18,
+      "Chest hem 1 / Chest square": 80,
+      "Back hem 1 / Uniform": 130,
+      "Back border 0 / Back hem 1": 21,
+      "Back border 1 / Back hem 1": 19,
+      "Back hem 1 / Back square": 77,
+      "Interlock -1 / Turned collar low": 34,
+      "Interlock 1 / Turned collar low": 38,
+      "Centre zipper / Turned collar low": 47,
+      "Interlock -1 / Pull corner 1": 26,
+      "Interlock 1 / Pull corner 1": 26,
+      "Pull corner 1 / Pull side 0": 19,
+      "Pull corner 1 / Pull side 1": 19,
+      "Interlock 1 / Pull side 1": 44,
+      "Pull side 0 / Slider": 37,
+      "Pull side 1 / Slider": 36,
+      "Interlock -1 / Pull corner 0": 32,
+      "Interlock 1 / Pull corner 0": 31,
+      "Pull corner 0 / Pull side 1": 18,
+      "Pull corner 0 / Pull side 0": 20,
+      "Pull corner 0 / Slider": 46
+    }
+  },
+  "clearance": {
+    "body": {
+      "chestAndSleeves": {
+        "mm": 3.479,
+        "name": "Uniform",
+        "triangle": [
+          21081,
+          20522,
+          20532
+        ]
+      },
+      "waist": {
+        "mm": 6.789,
+        "name": "Uniform",
+        "triangle": [
+          20345,
+          20330,
+          19710
+        ]
+      },
+      "collarAndYoke": {
+        "mm": 3.58,
+        "name": "Uniform",
+        "triangle": [
+          18920,
+          18290,
+          18288
+        ]
+      },
+      "rightCuff": {
+        "mm": 4.515,
+        "name": "Rib cuff 1 high",
+        "triangle": [
+          67,
+          68,
+          76
+        ]
+      },
+      "leftCuff": {
+        "mm": 7.978,
+        "name": "Rib cuff -1",
+        "triangle": [
+          544,
+          501,
+          503
+        ]
+      }
+    },
+    "attachments": {
+      "Chest square": [
+        0.619,
+        1.13
+      ],
+      "Chest cross centre": [
+        1.256,
+        1.593
+      ],
+      "Chest cross left": [
+        1.386,
+        1.582
+      ],
+      "Chest cross right": [
+        1.227,
+        1.579
+      ],
+      "Chest hem 0": [
+        0.062,
+        2.179
+      ],
+      "Chest border 0": [
+        0.176,
+        2.182
+      ],
+      "Chest hem 1": [
+        0.004,
+        2.021
+      ],
+      "Chest border 1": [
+        0.002,
+        2.053
+      ],
+      "Back square": [
+        0.826,
+        1.168
+      ],
+      "Back cross centre": [
+        1.437,
+        1.652
+      ],
+      "Back cross left": [
+        1.452,
+        1.631
+      ],
+      "Back cross right": [
+        1.455,
+        1.635
+      ],
+      "Back hem 0": [
+        0.1,
+        2.115
+      ],
+      "Back border 0": [
+        0.077,
+        2.119
+      ],
+      "Back hem 1": [
+        0.066,
+        2.164
+      ],
+      "Back border 1": [
+        0.037,
+        2.141
+      ],
+      "Left chest welt": [
+        1.302,
+        1.543
+      ],
+      "Chest pocket opening": [
+        0.006,
+        2.991
+      ],
+      "Orange pocket lip": [
+        0.018,
+        5.254
+      ],
+      "Pocket top thread": [
+        0.586,
+        2.259
+      ],
+      "Centre zipper": [
+        1.073,
+        1.34
+      ],
+      "Zipper roll -1": [
+        0.003,
+        3.259
+      ],
+      "Zipper thread -1": [
+        0.287,
+        2.31
+      ],
+      "Interlock -1": [
+        0.391,
+        4.12
+      ],
+      "Zipper roll 1": [
+        0.001,
+        3.26
+      ],
+      "Zipper thread 1": [
+        0.529,
+        2.31
+      ],
+      "Interlock 1": [
+        0.324,
+        4.12
+      ],
+      "Slider": [
+        2.669,
+        6.798
+      ],
+      "Pull side 0": [
+        2.765,
+        6.083
+      ],
+      "Pull corner 0": [
+        2.303,
+        5.844
+      ],
+      "Pull side 1": [
+        2.733,
+        6.118
+      ],
+      "Pull corner 1": [
+        2.577,
+        6.167
+      ],
+      "Stop side 0": [
+        2.929,
+        14
+      ],
+      "Stop corner 0": [
+        2.647,
+        6.16
+      ],
+      "Stop side 1": [
+        2.925,
+        14
+      ],
+      "Stop corner 1": [
+        14,
+        14
+      ],
+      "Back princess seam -1 0": [
+        0,
+        2.673
+      ],
+      "Back yoke -1 0": [
+        0.011,
+        2.687
+      ],
+      "Front yoke -1 0": [
+        0.006,
+        2.75
+      ],
+      "Side gusset -1 0": [
+        0.002,
+        2.727
+      ],
+      "Sleeve outseam -1 0": [
+        0,
+        3.425
+      ],
+      "Sleeve inseam -1 0": [
+        0.002,
+        3.525
+      ],
+      "Front sleeve cap -1 0": [
+        0.014,
+        2.729
+      ],
+      "Back sleeve cap -1 0": [
+        0.009,
+        2.662
+      ],
+      "Shoulder cap -1 0": [
+        0.151,
+        2.572
+      ],
+      "Back princess seam -1 1": [
+        0.001,
+        1.736
+      ],
+      "Back yoke -1 1": [
+        0,
+        1.725
+      ],
+      "Front yoke -1 1": [
+        0.001,
+        1.765
+      ],
+      "Side gusset -1 1": [
+        0.001,
+        1.665
+      ],
+      "Sleeve outseam -1 1": [
+        0.001,
+        2.744
+      ],
+      "Sleeve inseam -1 1": [
+        0,
+        2.415
+      ],
+      "Front sleeve cap -1 1": [
+        0.001,
+        1.759
+      ],
+      "Back sleeve cap -1 1": [
+        0.001,
+        1.705
+      ],
+      "Shoulder cap -1 1": [
+        0.043,
+        1.593
+      ],
+      "Side slit -1": [
+        0.74,
+        1.16
+      ],
+      "Side pocket opening -1": [
+        0.279,
+        2.729
+      ],
+      "Side pocket lip -1": [
+        0.008,
+        4.669
+      ],
+      "Back princess seam 1 0": [
+        0.001,
+        2.697
+      ],
+      "Back yoke 1 0": [
+        0.005,
+        2.69
+      ],
+      "Front yoke 1 0": [
+        0.002,
+        2.708
+      ],
+      "Side gusset 1 0": [
+        0.007,
+        2.726
+      ],
+      "Sleeve outseam 1 0": [
+        0.004,
+        3.535
+      ],
+      "Sleeve inseam 1 0": [
+        0.002,
+        3.701
+      ],
+      "Front sleeve cap 1 0": [
+        0.009,
+        2.729
+      ],
+      "Back sleeve cap 1 0": [
+        0.005,
+        2.669
+      ],
+      "Shoulder cap 1 0": [
+        0.136,
+        2.563
+      ],
+      "Back princess seam 1 1": [
+        0,
+        1.729
+      ],
+      "Back yoke 1 1": [
+        0.002,
+        1.729
+      ],
+      "Front yoke 1 1": [
+        0.009,
+        1.739
+      ],
+      "Side gusset 1 1": [
+        0.001,
+        1.744
+      ],
+      "Sleeve outseam 1 1": [
+        0,
+        2.846
+      ],
+      "Sleeve inseam 1 1": [
+        0.001,
+        2.34
+      ],
+      "Front sleeve cap 1 1": [
+        0,
+        1.756
+      ],
+      "Back sleeve cap 1 1": [
+        0.001,
+        1.707
+      ],
+      "Shoulder cap 1 1": [
+        0.044,
+        1.593
+      ],
+      "Side slit 1": [
+        0.717,
+        1.087
+      ],
+      "Side pocket opening 1": [
+        0.197,
+        2.703
+      ],
+      "Side pocket lip 1": [
+        0.295,
+        4.588
+      ],
+      "Turned collar low": [
+        0.004,
+        2.18
+      ],
+      "Turned collar high": [
+        0.002,
+        2.181
+      ],
+      "Rib cuff -1 low": [
+        0.007,
+        1.461
+      ],
+      "Rib cuff -1 high": [
+        0.002,
+        1.46
+      ],
+      "Rib cuff 1 low": [
+        0.001,
+        1.461
+      ],
+      "Rib cuff 1 high": [
+        0.002,
+        1.46
+      ],
+      "Waist edge": [
+        0.01,
+        1.731
+      ],
+      "Chest belt 0": [
+        0,
+        1.689
+      ],
+      "Chest belt 1": [
+        0,
+        2.266
+      ],
+      "Rear belt 0": [
+        0.001,
+        1.672
+      ],
+      "Rear belt 1": [
+        0.002,
+        2.251
+      ]
+    }
+  },
+  "hardware": [
+    {
+      "id": "body-1",
+      "name": "Slider",
+      "observed": [
+        232,
+        120
+      ],
+      "point": [
+        231.064,
+        119.051
+      ],
+      "error": 1.333
+    },
+    {
+      "id": "body-1",
+      "name": "Chest square",
+      "observed": [
+        201,
+        162
+      ],
+      "point": [
+        200.251,
+        162.452
+      ],
+      "error": 0.875
+    },
+    {
+      "id": "body-1",
+      "name": "Left chest welt",
+      "observed": [
+        269,
+        171
+      ],
+      "point": [
+        268.724,
+        170.832
+      ],
+      "error": 0.323
+    },
+    {
+      "id": "body-2",
+      "name": "Chest square",
+      "observed": [
+        220,
+        163
+      ],
+      "point": [
+        225.971,
+        161.868
+      ],
+      "error": 6.077
+    },
+    {
+      "id": "body-4",
+      "name": "Back square",
+      "observed": [
+        184,
+        157
+      ],
+      "point": [
+        182.993,
+        158.77
+      ],
+      "error": 2.036
+    },
+    {
+      "id": "body-6",
+      "name": "Chest square",
+      "observed": [
+        94,
+        163
+      ],
+      "point": [
+        92.453,
+        163.594
+      ],
+      "error": 1.657
+    },
+    {
+      "id": "rear-1",
+      "name": "Back square",
+      "observed": [
+        207,
+        322
+      ],
+      "point": [
+        200.525,
+        318.258
+      ],
+      "error": 7.478
+    },
+    {
+      "id": "rear-2",
+      "name": "Back square",
+      "observed": [
+        337,
+        322
+      ],
+      "point": [
+        339.543,
+        318.902
+      ],
+      "error": 4.008
+    }
+  ],
+  "sources": {
+    "body": "c6a275b32423b8e8d81da840558238a86fe11187374a7ef7b24e6f2183c7e09f",
+    "rear": "255d036e1a94fc008dbdb8819fa215e317e5c298805823e2367662b266367d55"
+  },
+  "swatches": {
+    "chest": 11739,
+    "back": 9828,
+    "sleeve": 21733,
+    "arm": 8105,
+    "twill": 17541,
+    "shoulder": 8366,
+    "side": 2510,
+    "collar": 1650,
+    "band": 2948,
+    "orange": 729,
+    "ivory": 337,
+    "zipper": 861,
+    "metal": 140
+  },
+  "role": "orderly",
+  "parts": 93,
+  "triangles": 175408,
+  "mesh": "2c1e747b59594316b97fe367a36dfd8b7fef928f332d459dccda9fc8334be855",
+  "results": {
+    "body-1": {
+      "rows": [
+        142,
+        317
+      ],
+      "samples": 352,
+      "meanPx": 2.746,
+      "p95Px": 6,
+      "maxPx": 8,
+      "meanCentreShiftPx": 2.746,
+      "meanAbsoluteWidthErrorPx": 2.086,
+      "render": "67ccaa1432c3531fce86c40ad26561e963191762756d58616b15a0d9a9fe3441"
+    },
+    "body-4": {
+      "rows": [
+        142,
+        317
+      ],
+      "samples": 352,
+      "meanPx": 2.953,
+      "p95Px": 5,
+      "maxPx": 5.269,
+      "meanCentreShiftPx": 0.216,
+      "meanAbsoluteWidthErrorPx": 5.832,
+      "render": "ccba9108d7329d33b35fc234e342c5bbed98c5185850ac56a56766941144533a"
+    },
+    "body-3": {
+      "rows": [
+        142,
+        317
+      ],
+      "samples": 352,
+      "meanPx": 2.918,
+      "p95Px": 6.25,
+      "maxPx": 8,
+      "meanCentreShiftPx": 2.503,
+      "meanAbsoluteWidthErrorPx": 4.354,
+      "render": "9f371f1e54761d38402b4ee07d6c0d0e8c5a38ca1bdfe8029f2c59a2412f746f"
+    },
+    "body-5": {
+      "rows": [
+        142,
+        317
+      ],
+      "samples": 352,
+      "meanPx": 1.843,
+      "p95Px": 4,
+      "maxPx": 5,
+      "meanCentreShiftPx": -0.296,
+      "meanAbsoluteWidthErrorPx": 3.457,
+      "render": "aadc8c6d416ea3dcf5b3d4210a45aeaf16f5919a25ab78f24bd1a1c1f066ffe1"
+    },
+    "body-2": {
+      "rows": [
+        142,
+        317
+      ],
+      "samples": 352,
+      "meanPx": 4.173,
+      "p95Px": 10,
+      "maxPx": 11,
+      "meanCentreShiftPx": 4.025,
+      "meanAbsoluteWidthErrorPx": 4.063,
+      "render": "f1b5ee0eac46b8bc4016c63d0bc6affe13da4f418b5672a7cf17e2017b62c3df"
+    },
+    "body-6": {
+      "rows": [
+        142,
+        317
+      ],
+      "samples": 352,
+      "meanPx": 2.344,
+      "p95Px": 8,
+      "maxPx": 9.313,
+      "meanCentreShiftPx": -0.845,
+      "meanAbsoluteWidthErrorPx": 3.941,
+      "render": "bb11ecd252107785fa6eb91387fb45a466d12b6fd5d3ed290680071757f70ad7"
+    },
+    "rear-1": {
+      "rows": [
+        284,
+        620
+      ],
+      "samples": 674,
+      "meanPx": 18.554,
+      "p95Px": 26.045,
+      "maxPx": 34.5,
+      "meanCentreShiftPx": 2.039,
+      "meanAbsoluteWidthErrorPx": 37.107,
+      "render": "ace68adc1c5f5724a29afffe8c820840c0cc62d1c6c273423af3faa906609042"
+    },
+    "rear-2": {
+      "rows": [
+        285,
+        621
+      ],
+      "samples": 674,
+      "meanPx": 14.993,
+      "p95Px": 22.25,
+      "maxPx": 30.25,
+      "meanCentreShiftPx": 1.902,
+      "meanAbsoluteWidthErrorPx": 29.986,
+      "render": "98293149d9bbb0fec1812e46acfa271c6f684c7b4f817e10f52b3f24f2ceb9c5"
+    }
+  },
+  "turns": [
+    {
+      "angle": 0,
+      "fabric": 193666,
+      "lining": 328,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "ec1de8733d41ba8a87a6f4aeabb152f4054464f43945a76cd0bc281edeffb529"
+    },
+    {
+      "angle": 15,
+      "fabric": 191484,
+      "lining": 326,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "14e26905735ea8b8b335170ce20597447557358d141c0ca9f665af25a493ced1"
+    },
+    {
+      "angle": 30,
+      "fabric": 179137,
+      "lining": 316,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "d9367ed51c32e3ceb427452dcce9a4fa19e1af9b46b2f092f2e633546948e30d"
+    },
+    {
+      "angle": 45,
+      "fabric": 159550,
+      "lining": 439,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "fdc3e0ffc8af99a9207baab2f9ee3d059d1af7996373ad5d577b9972c214be4c"
+    },
+    {
+      "angle": 60,
+      "fabric": 132918,
+      "lining": 311,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "b579d4b7715ea4c535eda73694876a282ed51b8c3338c513c2daff610abfb4ec"
+    },
+    {
+      "angle": 75,
+      "fabric": 110666,
+      "lining": 126,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "3ce7824dc3c8318e002295d47315519610a6afffa27ddd979465873814057fc5"
+    },
+    {
+      "angle": 90,
+      "fabric": 103372,
+      "lining": 21,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "142101d0e5f700e9019e3c2563d05cd509b20b47cf25069f62697b0e2c6b0e3d"
+    },
+    {
+      "angle": 105,
+      "fabric": 111539,
+      "lining": 34,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "2128bae7ae17eddb3b660c3c00d4953b0e889847bc6ba5ab037f0dfc70d6504f"
+    },
+    {
+      "angle": 120,
+      "fabric": 134472,
+      "lining": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "819e3ea5ee3b60a5adf876efa7adf1feb96a00aef1392a020a2072ec6d0ab62e"
+    },
+    {
+      "angle": 135,
+      "fabric": 161529,
+      "lining": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "b39dc5d8a5572bb8b031182dd354639fa1a10a391601b12904d2ccbb6cbdd6fa"
+    },
+    {
+      "angle": 150,
+      "fabric": 182708,
+      "lining": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "596113ee89cf0d5432b965ad6b1e4facacfb566a8a259e7d3290c597101a2bd3"
+    },
+    {
+      "angle": 165,
+      "fabric": 195226,
+      "lining": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "10456be2c23f2e9a86c3621b0a9aec49baf597515c1580f31898f3a2093f0b6a"
+    },
+    {
+      "angle": 180,
+      "fabric": 198057,
+      "lining": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "0cf34856d99b1375318ebb39e92c1cf424bd7f7f622a9c4b57594cc30790e2d8"
+    },
+    {
+      "angle": 195,
+      "fabric": 195690,
+      "lining": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "2bc1c1f49d8d9595e727eb170493f8b2eb66aecf91bdea160a3d2a04ad35e3b8"
+    },
+    {
+      "angle": 210,
+      "fabric": 182872,
+      "lining": 5,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "4ae8a069ab610a774d289a931873ff766d06ce403f7a0f66a7ae4787a391dfcb"
+    },
+    {
+      "angle": 225,
+      "fabric": 162409,
+      "lining": 89,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "ad751aeb1e0b5f89850b1cce83fefc967725f4bba466e848878ce60815895433"
+    },
+    {
+      "angle": 240,
+      "fabric": 134573,
+      "lining": 101,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "f1ae3b3a64348429c4911683a42a3beb75213b2efc1125dab8f7280005391dea"
+    },
+    {
+      "angle": 255,
+      "fabric": 111526,
+      "lining": 17,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "45c50599bb945e4561522c16a6b3000460b8e668426a447948ce828d46ca94a3"
+    },
+    {
+      "angle": 270,
+      "fabric": 103116,
+      "lining": 0,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "675e7278d1c4009a97866ea9977796d1a7aa4a4fda524300edffb853bcdd1dfe"
+    },
+    {
+      "angle": 285,
+      "fabric": 110453,
+      "lining": 168,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "31b0e63d64324c397e44ad947516f8dfb8492ebfc0eb2a53c8c367aedb3d0125"
+    },
+    {
+      "angle": 300,
+      "fabric": 132743,
+      "lining": 381,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "316421b8d809579e896f1df389d852fe51134ac73f13e4960ba96fe797e833fd"
+    },
+    {
+      "angle": 315,
+      "fabric": 158547,
+      "lining": 450,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "96af3c5da51dc0995a0456737c3344d4451c3e5126a4c83a4107536596dfa1a3"
+    },
+    {
+      "angle": 330,
+      "fabric": 178866,
+      "lining": 332,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "3d1ac1b6fcc68bd70fdd2f36b42630dc4ed60b31e4f5814c9ba902d3d3644754"
+    },
+    {
+      "angle": 345,
+      "fabric": 190981,
+      "lining": 335,
+      "clipped": 0,
+      "exposed": 0,
+      "missing": 0,
+      "png": "f6d6cd493a58cc0f80479b8070f93f58d147c9f9e1a17342d48268c5635d68ee"
+    }
+  ],
+  "page": "2d8d246584fdf77dc5e7586f5bf63c8beb1ae69867d101c6b37338f7ae9ca834"
+}

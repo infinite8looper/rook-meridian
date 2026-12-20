@@ -111,3 +111,61 @@ ORDERLY_STANCE="$work/first" node --test tests/orderly-stance.test.mjs
 ~~~
 
 Both builds and reports were byte-identical. The six tests passed on the fresh and archived pages. The live page hash starts with `79929d00cdd3586a`. To restart on a free port, use `node scripts/play/orderly-stance-review.mjs serve "$reviews/orderly-stance-04"`.
+
+## Medical uniform 05
+
+[Read-only comparison](http://127.0.0.1:9177/) · [Measurements](art-reference/hearth/orderly-shirt-05.json)
+
+The chest patch sits on his right. The slim orange pocket opening sits on his left. A second cross sits just below the curved rear yoke. In front the ivory collar dips into the zipper. From behind the collar stands higher and the top edge turns back over the olive seam. The profile drawings show a slim side pocket and the forward slope of the cuffs. No extra equipment is visible.
+
+I used the eight standing views to measure the waistband, jacket sections and sleeves over the exact 04 frame. The elastic waist ends near 963 mm and the cuff edges near 902 mm. A sampled surface joins the two arms through the shoulder. The separate turned collar and wrist pieces fit the panel cuts exactly. Each cross, orange square, welt, seam, zipper pull and band binding has geometry. The yoke and side inserts follow stitched boundaries on the main cloth. Thirteen masks isolate this uniform's colour samples. The test marks the back patch cutout with a contrasting dye and checks all filtering taps on the padded back.
+
+The joined jacket has four openings and Euler characteristic −2. Across 93 exterior pieces and 175,408 triangles, the scan found no strict body, self or main panel crossings. Stitches, patch borders, pocket lips, zipper hardware and their supporting cloth overlap intentionally. Minimum recorded skin clearance was 3.479 mm. Shell distances for trim vertices are capped at 14 mm. The free lower zip loop hangs below the hem. The openings and teeth are visible details and do not operate.
+
+The chest patch and orange welt centres are 0.88 and 0.32 native pixels from body-1. The back patch centre differs by 2.04 pixels on body-4 and 7.48 and 4.01 on the larger rear paintings. Mean absolute outside-edge error ranges from 1.84 to 4.17 px on the six smaller paintings and reaches 18.55 and 14.99 px on the rear obliques. The rear arm span still looks broad and some sleeve folds and seams are softer than in the paintings. All eight views informed the fit. All 24 level turns passed the checks for clipping, missing coverage against the two-sided pass and blue breakthrough between 977 and 1430 mm. This neutral study awaits visual review.
+
+Use the same local donor, interpreter, Node 22 and ffmpeg setup as 04.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export ORDERLY_PORTRAIT="$reviews/orderly-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/orderly-shirt-review.mjs "$ROOK_DONOR" "$ORDERLY_PORTRAIT" "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/orderly-shirt-05.json
+ORDERLY_SHIRT="$work/first" node --test tests/orderly-shirt.test.mjs
+```
+
+Both builds and both reports matched byte for byte. All five tests passed. The comparison digest begins `2d8d246584fdf77d`. If port 9177 is free, restart the archived page with `node scripts/play/orderly-shirt-review.mjs serve "$reviews/orderly-shirt-05"`.
+
+## Cargo trousers and boots 06
+
+[Read-only comparison](http://127.0.0.1:9180/) · [Measurements](art-reference/hearth/orderly-lower-06.json)
+
+The taupe trouser legs join beneath the seat. The waist rises inside 05 to 983 mm. The lower fly, two plain pointed rear pockets, slanted hip openings and separate thigh boxes follow the orderly's body and rear sheets. The top closure is hidden. I reduced the flap depth after checking the right thumb. Both cuffs sit over the black boots. Each boot has a shaped tongue, six paired eyelets, crossed laces, separate toe and heel panels, side stitching, heel block and twenty tread blocks. The paintings show tread from the side. Its pattern underneath and the final eyelet count under the cuff are inferred. Sixteen masked regions from 01 supply the fabric, seam, boot, tread and hardware colours.
+
+The scan checks all 218 lower pieces and their links back to the trouser shell or either boot. No strict self, skin, jacket or boot-to-trouser crossings remained. Sewn and built-up details intersect their supports. Closest clearances in millimetres were 4.711 to fingers, 3.438 to seat, 8.772 to jacket and 3.061 and 3.208 between boots and hems. Both heel and forefoot reach the floor. With the frozen cameras the sole projects 2.85 to 14.12 native pixels below the observed marks. Mean outside-edge error runs from 3.47 to 7.00 px on the body cells and 10.82 to 13.89 on rear. The cargo pockets and calf folds are softer than the paintings. Rear foot spacing still differs. The eight paintings informed the fit. The comparison includes 24 turns with no clipping or body breakthrough, plus six boot details. Reverse surfaces contributed up to 323 additional pixels. Visual approval remains open.
+
+### Rebuild the lower comparison
+
+Use the same prerequisites as 05.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export ORDERLY_PORTRAIT="$reviews/orderly-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/orderly-lower-review.mjs "$ROOK_DONOR" "$ORDERLY_PORTRAIT" "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/orderly-lower-06.json
+ORDERLY_LOWER="$work/first" node --test tests/orderly-lower.test.mjs
+```
+
+Both exports and reports matched byte for byte. All five tests passed. The comparison digest begins `238299b939bc8ac0`. Restart the archived comparison on free port 9180 with `node scripts/play/orderly-lower-review.mjs serve "$reviews/orderly-lower-06"`.
