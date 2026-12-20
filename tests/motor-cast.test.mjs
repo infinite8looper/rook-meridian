@@ -364,11 +364,11 @@ test('hardware poses match the software silhouettes and hand shadows without str
   });
   return {r,uploads,draws};
  })()`);
- for(const age of [.09,2.94,3.55,4.8]){
-  const {room}=stage(age,age===.09?4.65:age===3.55?3.18:6);
+ for(const age of [.09,2.94,3.55,4.8,5.2,5.4]){
+  const {room}=stage(age,age===.09?4.65:age===3.55?3.18:6,age<5);
   room.cast=room.cast.map(a=>({...a,jaw:.64}));
-  const actors=room.cast.filter(a=>a.restHands);
-  assert.equal(actors.length,2);
+  const actors=room.cast;
+  assert.equal(actors.length,3);
   const ref={};
   for(const a of actors){
    cast.draw(a,room.age,run('renderer'));
@@ -387,7 +387,7 @@ test('hardware poses match the software silhouettes and hand shadows without str
    assert.ok(controls[2]>.008);
    assert.ok(models[a.role].mouth.every((v,i)=>!v||p[3*i+1]>1.32),'jaw cannot drive the collar');
    assert.ok(uploads.includes(rows)&&uploads.includes(controls));
-   if(age!==.09)assert.equal(uploads.length,2);
+   if(age!==.09&&!(age===5.2&&a.role==='clerk'))assert.equal(uploads.length,2);
    else{
     const packed=uploads.find(t=>t.length===p.length*6);
     assert.ok(packed);
@@ -416,7 +416,8 @@ test('hardware poses match the software silhouettes and hand shadows without str
   }
  }
  const {room}=stage(1,1);
- cast.draw(room.cast.find(a=>a.role==='fitter'),1,r);
+ const actor=room.cast.find(a=>a.role==='fitter');
+ r.mesh('ordinary prop',()=>models.fitter.mesh,actor.pos,1,run('V').basis(actor.yaw),24);
  assert.ok(uploads.includes(0),'disable pose on the next ordinary draw');
 });
 test('measured joints stay connected, bracing hands stay planted and both sleeves clear the worktop',()=>{

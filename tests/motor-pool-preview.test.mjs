@@ -60,7 +60,15 @@ test('the local motion desk plays all seven angles from a disposable pilot',asyn
  assert.equal(get('rate').textContent,'50 fps');
  frames.shift()(1075);
  assert.equal(get('gap').textContent,'100 ms at 0.50 s');
+ assert.equal(get('gap').disabled,false);
+ assert.equal(get('frame').hidden,true);
+ get('gap').onclick();frames.shift()(1085);
+ assert.equal(get('clock').textContent,'0.50 s');
+ assert.equal(get('play').textContent,'Play');
+ assert.equal(get('frame').hidden,false);
+ assert.equal(get('frame').href,'?view=fitter&t=0.500000');
  buttons[1].onclick();
+ assert.equal(get('gap').disabled,true);
  get('time').value='5.99';get('time').oninput();
  get('play').onclick();frames.shift()(1100);frames.shift()(1150);
  assert.equal(get('clock').textContent,'6.00 s');

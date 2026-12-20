@@ -8,18 +8,22 @@ function viewer(){
  const get=id=>document.getElementById('take-'+id);
  const state=get('state'),label=get('clock'),slider=get('time'),play=get('play');
  const report=error=>{state.textContent=error.message||String(error);play.disabled=true};
- let startTime,frames=0,longest=0;
+ let startTime,frames=0,longest=0,gapAt;
  let previous,playing=true,age=0,view='bench',dirty=true;
  const duration=()=>view==='fitter'?12:6;
  function resetMeter(){
   startTime=previous=undefined;longest=0;
-  get('rate').textContent=get('gap').textContent='';
+  gapAt=undefined;
+  get('gap').disabled=true;
+  get('gap').textContent='Measuring…';
+  get('rate').textContent='';
  }
  function setPlaying(on){
   if(on){
    if(age>=duration())age=0;
    resetMeter();
   }
+  if(!on&&gapAt==null)get('gap').textContent='No sample';
   dirty=true;playing=on;play.textContent=playing?'Pause':'Play';
  }
  function seek(time){
@@ -42,6 +46,7 @@ function viewer(){
   for(const b of get('buttons').querySelectorAll('button'))b.setAttribute('aria-pressed',b.value===view);
   if(fitted.size)showCast();
   slider.max=duration();age=Math.min(age,duration());
+  if(!playing)get('gap').textContent='No sample';
  }
  function frame(now){
   try{
@@ -52,6 +57,8 @@ function viewer(){
      frames++;
      if(now-previous>longest){
       longest=now-previous;
+      gapAt=age;
+      get('gap').disabled=false;
       get('gap').textContent=Math.round(longest)+' ms at '+age.toFixed(2)+' s';
      }
     }
@@ -66,6 +73,9 @@ function viewer(){
    if(playing&&age>=duration())setPlaying(false);
    slider.value=age;
    label.textContent=age.toFixed(2)+' s';
+   // Keep the last paused frame shareable without changing browser history.
+   get('frame').hidden=playing;
+   if(!playing)get('frame').href='?view='+view+'&t='+age.toFixed(6);
    motorPoolVisit.clock=view==='fitter'?age:Math.max(0,4.2+age);
    motorPoolVisit.age=age;
    renderer.canvasDrawn=false;
@@ -111,6 +121,7 @@ function viewer(){
   window.addEventListener('resize',()=>{dirty=true});
   slider.oninput=()=>seek(Number(slider.value));
   get('restart').onclick=()=>{age=0;setPlaying(true)};
+  get('gap').onclick=()=>{if(gapAt!=null)seek(gapAt)};
   get('back').onclick=()=>step(-1);
   get('forward').onclick=()=>step(1);
   play.onclick=()=>setPlaying(!playing);
@@ -137,7 +148,8 @@ export function installPreview(root){
  <button id="take-back" title="Back one frame (comma)">−1 frame</button><button id="take-forward" title="Forward one frame (period)">+1 frame</button>
  <select id="take-speed" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
  <input id="take-time" aria-label="Time" type="range" min="0" max="6" step=".01" value="0"><output id="take-clock"></output><output id="take-rate" title="Playback callbacks per second"></output>
- <output id="take-gap" title="Longest gap between callbacks since play or camera change, and when it began"></output>
+ <button id="take-gap" disabled title="Pause just before the longest gap in playback">Measuring…</button>
+ <a id="take-frame" hidden target="_blank" title="Open this paused view or copy the link for feedback">Frame ↗</a>
  <a href="http://127.0.0.1:9220/#bench" target="_blank">Compare &amp; pin ↗</a></div></aside>`;
  const memory=`<script>const pilotMemory=new Map();
  Object.defineProperty(window,'localStorage',{value:{getItem:k=>pilotMemory.get(k)??null,setItem:(k,v)=>pilotMemory.set(k,String(v)),removeItem:k=>pilotMemory.delete(k)}});
