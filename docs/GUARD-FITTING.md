@@ -1,0 +1,81 @@
+# Guard
+
+## Portrait 03
+
+[Matched paintings and turns](http://127.0.0.1:9190/check.html) · [Pin viewer](http://127.0.0.1:9190/) · [Paintings](art-reference/hearth/guard-01/face.png) · [Measurements and checks](art-reference/hearth/guard-portrait-03.json)
+
+The gallery ID is `guard`. His reference lists a stocky younger man, 1780 mm. The shared fitting frame is 1743 mm. The OBJ vertices and joint coordinates scale by 1780/1743 on export. Measurements in the scripts and the embedded model use the fitting frame. Positive X points to his right, Y points up, and Z points forward.
+
+### Measurement and interpretation
+
+All six head cells are 512 × 512. On the standing front the helmet, eyes and sole sit near rows 10, 62.5 and 709. The portrait eye plane is y=1619. The front pupil centres are (221,197) and (321,197). Each profile contributes one visible eye at (397,202) and (129,202) respectively. The detector placed the profile chin on the stubble at rows 366 and 370. The hand trace uses the lower edge at row 388 on both sides. The 21 fitted landmarks use the front and visible profiles. The oblique landmarks test reprojection independently of the point solve. Both obliques informed camera registration, surface shape and pigment. The final eye globe poles project 0.40 and 0.52 pixels from the frontal marks. The largest error in those projections is 5.31 pixels in the left oblique.
+
+The fitted jaw, ears, orbital ridges and neck form a connected surface with an open cut below the throat. The eyes, lip recess, angular brows, lashes, stubble, close curls and exposed forelocks are separate. Sixteen non-overlapping pigment masks separate the guard's own skin, ears, hair and shell materials. Ear samples come from the two profiles. A curved dome, liner, shaped ear relief, cloth binding, loop patches and recessed screws follow the close paintings. The full-length paintings show a different front mounting plate and side rails. The close portrait takes precedence. None of these views show a chin sling. The hidden hair and lining are inferred.
+
+The shell remains slightly narrower than the frontal painting. The ear rims look rounder, the brows heavier, and individual beard hairs and forelock tips are more distinct. The sideburn outline is sharper than the painting and the back curls leave more exposed nape. The uniform follows in its own study.
+
+### Comparison and limits
+
+The comparison uses the largest detector contour and four samples per pixel. The overlap is intersection over union in native rows 0–359. Colour error is the mean absolute RGB channel difference over the intersection. This region excludes the bottom of the chin and includes some collar pixels in profile. The matched views show the whole chin. The frontal contour misses parts of the dark outer shell beside the ears. Both versions use the same mask.
+
+| View | 02 overlap | 03 overlap | 02 colour error | 03 colour error |
+| --- | ---: | ---: | ---: | ---: |
+| Front | .7832 | .9312 | 10.84 | 14.77 |
+| Right oblique | .8317 | .9548 | 25.58 | 17.36 |
+| Right profile | .9391 | .9487 | 15.21 | 19.32 |
+| Back | .7529 | .9529 | 12.84 | 18.30 |
+| Left profile | .9190 | .9551 | 14.36 | 17.81 |
+| Left oblique | .7788 | .9518 | 24.36 | 17.81 |
+
+Mean overlap rose from .8341 to .9491. Mean colour error rose from 17.20 to 17.56, with improvements on both obliques and regressions in the other four views. All 24 reduced turn images clear the frame edges and show no holes in the central test region. The profile views hide the far eye.
+
+The first ring of each of the 11,545 fibres is inside the head on its sampling rays. Each final ring clears it. The rounded skin has zero strict self crossings or strict crossings with the lip recess and helmet parts. The hair cap and helmet dome have zero strict self crossings. All 776,304 hair-layer triangles were checked against the outer dome, with 151 reaching the same spatial cells and zero strict crossings. These tests allow the roots to enter the skin, coils to touch each other and fittings to meet the shell. They do not test movement.
+
+### Rebuild the portrait
+
+Two fresh exports and reports matched byte for byte. The archived study is in `Reviews/guard-portrait-03`. Use Node 22, ffmpeg and the local donor path in `ROOK_DONOR`. Set `ROOK_PYTHON` if the fitting environment uses a separate Python interpreter. The pin replay test uses an isolated store.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export GUARD_BASELINE="$reviews/neutral-cast-02/guard"
+export GUARD_PORTRAIT="$work/guard-portrait-03"
+node scripts/play/guard-portrait.mjs "$ROOK_DONOR" "$GUARD_PORTRAIT"
+node scripts/play/guard-portrait-audit.mjs "$GUARD_PORTRAIT" "$GUARD_BASELINE" "$work/portrait.json"
+cmp "$work/portrait.json" docs/art-reference/hearth/guard-portrait-03.json
+node --test tests/guard-portrait.test.mjs
+# Only when the original service has stopped
+node scripts/play/serve-layers.mjs "$GUARD_PORTRAIT" 9190
+```
+## Standing structure 04
+
+[Four-way comparison](http://127.0.0.1:9193/) · [Measurements](art-reference/hearth/guard-stance-04.json)
+
+The original 03 cut matches its archive. The fitting protects every vertex at y≥1515 mm and the central 110 mm of the neck down to y=1460, a total of 67,622 unchanged vertices. The outer clavicle and sleeves initially stood above the vest. Lowering the outer shoulder slope and adjusting the arm position leaves room for the harness. The helmet and all other portrait details remain fixed. The static page shows the paintings and engineering projections only. It has no article of clothing or full body mesh to download.
+
+The six standing cameras use 0°, 35°, 90°, 180°, −90° and −33°. The high-resolution rear pair use 136° and −137°. Both paintings turn his head farther than his body, and the neutral shoulders and far soles fall outside the painted contour at some angles. The frontal eye centres project near row 54, above the standing painting's row 62.5. We retained the close portrait proportions. The hand bottoms in the rear views project 7.21 and 7.94 pixels below the paintings. The far rear-1 hand has no detection. Rear-2 shows a strip of his right palm behind the pocket. All four modes omit its twenty unreliable digit markers. They retain the wrist and the twenty finger observations on his left hand.
+
+Mean distances in native pixels are separate for each sheet. A pose count covers the major joint observations, a digit count the visible thumb and finger markers. The two camera-only and stance-only comparisons expose how much the result depends on registering both together.
+
+| Sheet | Pose / digit count | Initial | Cameras only | Stance only | Current |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standing | 60 / 200 | 7.53 / 7.27 | 8.46 / 7.59 | 8.74 / 8.74 | 6.37 / 4.55 |
+| Rear | 20 / 40 | 18.93 / 18.13 | 16.93 / 15.24 | 15.82 / 16.60 | 13.77 / 13.69 |
+
+Rear wrist error rose from 9.01 to 10.82 px and thumb error rose from 17.51 to 18.22. Standing fingertip error fell from 6.46 to 3.98 px. In the standing shoulder band 22 projected pixels remain outside the clothing mask, down from 2,315. The rear shoulder pair went from 10,410 to 1,218. The rear-1 foot count rose from 691 to 798 while rear-2 fell from 879 to 541. Keep the visible differences when comparing the eventual boots.
+
+The rounded skin shows zero strict crossings below y=1515, down from 292. Both wrists, all twelve major joints and 130 digit samples lie inside the surface. Each digit retains its original segment lengths. The minimum sampled hand-to-thigh vertex distances are 44.46 mm on the left and 43.49 on the right. The feet leave 31.97 mm below the heels and 29.06 below the balls for the soles.
+
+Two independent builds matched exactly. The run uses the existing 03 portrait and an empty output location.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export GUARD_PORTRAIT="$reviews/guard-portrait-03"
+export GUARD_STANCE="$work/guard-stance-04"
+node scripts/play/guard-stance-review.mjs "$ROOK_DONOR" "$GUARD_PORTRAIT" "$GUARD_STANCE" "$work/stance.json"
+cmp "$work/stance.json" docs/art-reference/hearth/guard-stance-04.json
+node --test tests/guard-stance.test.mjs
+# Only when the original service has stopped
+node scripts/play/guard-stance-review.mjs serve "$GUARD_STANCE"
+```

@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 20 · Twenty individual review boards
+
+**[Review desk](http://127.0.0.1:9219/)** · [Restart on this Mac](NEUTRAL-CAST.md#restarting-on-the-review-mac). Verified all 20 live boards and their study identities. 18 dressed neutrals including [fitter](http://127.0.0.1:9187/check.html), [clerk](http://127.0.0.1:9203/check.html) and [Slate medic](http://127.0.0.1:9204/check.html). [Guard](http://127.0.0.1:9190/check.html) and [port watch](http://127.0.0.1:9206/check.html) have portraits and stance checks, with clothes and hands in progress. Review the assembled models before switching the desk to 08. See individual fitting logs for archive names, test variables and known weaknesses. Leave old pins with the exact render. Only Rook 17 has Jeremy's usable verdict. No animation or game swaps.
+
+The current 20 account for the articulated people in the seven rooms. Check other appearances separately. Verified HTTP and image output, scoped tests including marker drift, desk and assembled clinic crew, and build verification. Full browser interaction remains unverified here.
+
 ## December 20 · Port watch, clerk and medic portraits
 
 **[19 individual studies on the review desk](http://127.0.0.1:9219/)** · [Clerk](http://127.0.0.1:9188/check.html) · [Slate medic](http://127.0.0.1:9189/check.html) · [Port watch](http://127.0.0.1:9206/check.html). These 03 portraits plus fitter 03 and 15 dressed studies cover all but the guard in this seven-room set. Do not equate that set with the entire game. Initial pin counts zero on all three portraits. Preserve the individual logs and use [the index](NEUTRAL-CAST.md) to restart.
