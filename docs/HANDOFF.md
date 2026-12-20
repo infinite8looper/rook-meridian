@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 19 · Tobin, Kez and the Arrivals doctor
+
+**Local reviews** · [Tobin 03](http://127.0.0.1:9113/check.html) · [Kez 04](http://127.0.0.1:9116/check.html#eyes) · [Doctor 04](http://127.0.0.1:9117/check.html) · [How to pin feedback](NEUTRAL-CAST.md#three-new-head-studies)
+
+These are original head studies, still subject to Jeremy’s review. Keep the three new ten-switch studies and the earlier nine-switch Kez and doctor 03 on 9114 and 9115 in separate folders and logs. Read /notes on the exact build that received each pin. The folder names under Reviews are tobin-portrait-03, kez-portrait-03, doctor-portrait-03, kez-portrait-04 and doctor-portrait-04 in port order. No gameplay replacement. Rook 17 is usable. Kade, Marr and Senet have individual standing studies. Of 20 gallery identities, three now also have detailed heads in progress and 13 have only the gallery pass. Additional animated people beyond that inventory still need the same individual treatment. See [Tobin](TOBIN-FITTING.md), [Kez](KEZ-FITTING.md), [the doctor](DOCTOR-FITTING.md) and [the process](CAST-FITTING-GUIDE.md). Use the current four slots. One lead per person, rotate reviewers as needed. The primary owns final review.
+
+**Evidence** · 125 related cast and viewer tests plus six Tobin checks passed with donor and saved review paths set. The build verified. Two independent exports matched for each new portrait. Rebuilding Senet 03 after shared viewer extraction yielded identical files. HTTP served all five studies with empty logs at integration. Browser preview host unavailable and Chromium failed at macOS bootstrap. VM exercised the frozen viewers, layer changes and isolated pin replay. Live browser performance remains unchecked.
+
+**Next** · Fit Tobin’s standing form using his own body and rear sheets. Continue Kez and the doctor in parallel with the same character leads. Preserve each head exactly while fixing shoulders, finger contacts and stance before constructing separate garments. Scratch assessments with instructions are in /private/tmp/kez-standing-vYg0fH and /private/tmp/rook-doctor-standing-TuqEeVnc on this machine. Keep these until the work is integrated. Kez’s preliminary camera and digit changes cleared 350 strict crossings, but rear fingertips still sit roughly 25 px low. The doctor’s cleared 467 crossings, but shoulders project up to 17 px beyond sleeves, the chest sits too far forward and one rear ankle is 43 px off. Check visibility and joint constraints before trusting obscured marks. Review the finished neutral figures before posing or putting them into the game.
+
 ## December 19 · Senet standing study
 
 **Local review** · [Standing 07](http://127.0.0.1:9112/) · [Hair sampling](http://127.0.0.1:9112/check.html#hair) · [Hands](http://127.0.0.1:9112/check.html#hands) · [Rebuild and measurements](SENET-FITTING.md#standing-study-07)

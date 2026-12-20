@@ -1,0 +1,147 @@
+{
+  "actor": "Tobin",
+  "source": "7b086f75b3682cdd4cb017652a100cfde2fa2361da427d95c18feba6f63cd3cf",
+  "units": "native sheet pixels",
+  "gallery": {
+    "views": {
+      "face-1": {
+        "eyePixels": [
+          368,
+          371
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 3.514,
+          "maxPx": 6.437,
+          "worstId": 152
+        }
+      },
+      "face-2": {
+        "eyePixels": [
+          321,
+          191
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 4.921,
+          "maxPx": 10.686,
+          "worstId": 468
+        }
+      },
+      "face-3": {
+        "eyePixels": [
+          81,
+          0
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 6.792,
+          "maxPx": 17.5,
+          "worstRow": 271
+        }
+      },
+      "face-5": {
+        "eyePixels": [
+          0,
+          89
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 2.06,
+          "maxPx": 17.125,
+          "worstRow": 266
+        }
+      },
+      "face-6": {
+        "eyePixels": [
+          209,
+          348
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 7.245,
+          "maxPx": 11.674,
+          "worstId": 473
+        }
+      }
+    },
+    "headTriangles": 9047,
+    "strictCrossings": 0,
+    "ears": {
+      "points": 174,
+      "meanPx": 12.343,
+      "maxPx": 19.636
+    }
+  },
+  "measured": {
+    "views": {
+      "face-1": {
+        "eyePixels": [
+          306,
+          310
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 1.358,
+          "maxPx": 2.804,
+          "worstId": 152
+        }
+      },
+      "face-2": {
+        "eyePixels": [
+          267,
+          210
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 2.692,
+          "maxPx": 8.032,
+          "worstId": 152
+        }
+      },
+      "face-3": {
+        "eyePixels": [
+          74,
+          0
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 1.534,
+          "maxPx": 9.5,
+          "worstRow": 270
+        }
+      },
+      "face-5": {
+        "eyePixels": [
+          0,
+          73
+        ],
+        "profile": {
+          "rows": 191,
+          "meanPx": 2.063,
+          "maxPx": 9.125,
+          "worstRow": 266
+        }
+      },
+      "face-6": {
+        "eyePixels": [
+          214,
+          272
+        ],
+        "landmarks": {
+          "points": 14,
+          "meanPx": 3.997,
+          "maxPx": 7.236,
+          "worstId": 1
+        }
+      }
+    },
+    "headTriangles": 137352,
+    "strictCrossings": 0,
+    "ears": {
+      "points": 174,
+      "meanPx": 1.528,
+      "maxPx": 4.2
+    }
+  }
+}

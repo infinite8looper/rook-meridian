@@ -4,7 +4,17 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. The other 16 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have new head studies. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Three new head studies
+
+| Person | Compare against the painting | Turn and pin | Look closely at |
+| --- | --- | --- | --- |
+| [Tobin 03](TOBIN-FITTING.md) | [Faces and details](http://127.0.0.1:9113/check.html#detail) | [Ear](http://127.0.0.1:9113/?view=face-3&focus=ear) | Ear rims, lower lids, chin and curls |
+| [Kez 04](KEZ-FITTING.md) | [Eye strips](http://127.0.0.1:9116/check.html#eyes) | [Eyes](http://127.0.0.1:9116/?view=face-1&focus=gaze) | Profile opening, temples and moustache |
+| [Arrivals doctor 04](DOCTOR-FITTING.md) | [Portraits](http://127.0.0.1:9117/check.html) | [Eyes](http://127.0.0.1:9117/?view=face-1&focus=gaze) | Temple edge, jaw and gaze |
+
+Choose a pair, turn the head and select **Place pin**. Click the artwork or the model, enter a note and save. Keep each pin tied to the exact version you saw. The standing figures are in progress. Earlier comparisons remain available for [Kez 03](http://127.0.0.1:9114/check.html) and [the doctor 03](http://127.0.0.1:9115/check.html).
 
 ## Mara Senet 07 · full standing study
 

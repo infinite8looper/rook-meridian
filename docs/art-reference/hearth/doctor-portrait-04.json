@@ -1,0 +1,112 @@
+{
+  "study": "421b49c01e425441a9a61f7c4daa96fb69b281f4e26734360cc4758e438e1268",
+  "page": "c7b57db2fd69736dac9cd74fa0ae8b27c17e1bee9ea45066d18aa21dda9f2559",
+  "previous": "e317c33ccade10c60a0501ab658313324329d18f9df02439fc746947ed528405",
+  "rows": [
+    0,
+    359
+  ],
+  "samples": 4,
+  "hairFibres": 6092,
+  "browAndLashFibres": 918,
+  "triangles": 1297683,
+  "views": {
+    "face-1": {
+      "portrait03": {
+        "shared": 71099,
+        "missing": 2538,
+        "extra": 5281,
+        "iou": 0.9009224764945893,
+        "sharedRGB": 16.157648724548398
+      },
+      "portrait04": {
+        "shared": 70899,
+        "missing": 2738,
+        "extra": 3847,
+        "iou": 0.9150147127148831,
+        "sharedRGB": 15.950582283718154
+      }
+    },
+    "face-2": {
+      "portrait03": {
+        "shared": 75817,
+        "missing": 6564,
+        "extra": 7036,
+        "iou": 0.8479036424840914,
+        "sharedRGB": 20.0335940488281
+      },
+      "portrait04": {
+        "shared": 75893,
+        "missing": 6488,
+        "extra": 5983,
+        "iou": 0.8588678647412974,
+        "sharedRGB": 19.47051770255491
+      }
+    },
+    "face-3": {
+      "portrait03": {
+        "shared": 96523,
+        "missing": 1209,
+        "extra": 6355,
+        "iou": 0.9273300220008263,
+        "sharedRGB": 24.559096450241565
+      },
+      "portrait04": {
+        "shared": 96699,
+        "missing": 1033,
+        "extra": 6105,
+        "iou": 0.9312576441923399,
+        "sharedRGB": 22.931722837533652
+      }
+    },
+    "face-4": {
+      "portrait03": {
+        "shared": 67974,
+        "missing": 1726,
+        "extra": 6539,
+        "iou": 0.8915909180340771,
+        "sharedRGB": 19.30902011553437
+      },
+      "portrait04": {
+        "shared": 68030,
+        "missing": 1670,
+        "extra": 4924,
+        "iou": 0.9116370068610634,
+        "sharedRGB": 18.12519966681366
+      }
+    },
+    "face-5": {
+      "portrait03": {
+        "shared": 93570,
+        "missing": 1424,
+        "extra": 9588,
+        "iou": 0.8947046336845729,
+        "sharedRGB": 23.331790816144775
+      },
+      "portrait04": {
+        "shared": 93579,
+        "missing": 1415,
+        "extra": 9486,
+        "iou": 0.8956642419601838,
+        "sharedRGB": 22.532854593445112
+      }
+    },
+    "face-6": {
+      "portrait03": {
+        "shared": 75214,
+        "missing": 4163,
+        "extra": 7874,
+        "iou": 0.8620416957971828,
+        "sharedRGB": 20.799288253073453
+      },
+      "portrait04": {
+        "shared": 75756,
+        "missing": 3621,
+        "extra": 6320,
+        "iou": 0.883998272985052,
+        "sharedRGB": 20.31950384567999
+      }
+    }
+  },
+  "comparison": "35939217d06e3b7508aaedae11f19ce512d4fae1a1daac93d142b2d29d565098"
+}

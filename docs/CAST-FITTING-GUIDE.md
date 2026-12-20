@@ -27,6 +27,14 @@ Use Node 22, ffmpeg, the local CC0 MPFB source and the Python environment descri
 
 For the pilot return the actor-specific source and tests, measured references and assumptions, a reproducible export and links, a per-view audit, a short list of remaining visual defects and proposed guide corrections. The initial gallery is a baseline only. Record a real comparison before advancing.
 
+## Checks from the Tobin, Kez and doctor portraits
+
+- Give each actor a separate lead, model, masks, measurements, comparison and pin log. With four active slots the primary can fit one person while two leads fit one each and a reviewer checks all three. Rotate specialists through free slots. Review results together before accepting them.
+- Use the same camera for the painting, measured mesh and rendered inspection. Record which views supplied geometry, which calibrated cameras and which were actually unseen. Check iris features on the globe after subdivision. [Kez’s eye strip](KEZ-FITTING.md) exposed the advantage of fitting the eyelid edge and eye reflection together.
+- Turn the bare form all the way around. Check the back of the skull with the hair hidden. A frontal projection needs a depth or anatomical boundary or it can stamp a second face on the back. Inspect ear rims and hair roots at intermediate angles. Use a solid colour that passes every pigment filter to find tiny shared source regions. [Tobin’s log](TOBIN-FITTING.md) gives the measurements.
+- Keep an immutable comparison with the source, previous model and revision. Rebuild it independently and compare the PNGs and both HTML files. Include sampling in new pin records. Restore the historical switch count on older pages. The [doctor’s fitting log](DOCTOR-FITTING.md) tracks both formats.
+- For a standing fit, separate a camera-only change from a change to the pose. Evaluate fingers, wrists, shoulders and feet independently. Rear detectors often guess fingertips inside pockets. Record those marks and their visibility. Keep a numerical comparison with the old camera even when a new camera fits better.
+
 ## Lessons from Senet 07
 
 - [Inspect one assembled figure](http://127.0.0.1:9112/check.html) even after the layers pass separately. The head and equipment cast shadows. Compute them with all contributing geometry present even if the first view is a close crop. Switch the layers off and confirm their shadows disappear. Save the camera choice and all layer switches with a pin.
