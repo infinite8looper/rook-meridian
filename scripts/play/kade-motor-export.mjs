@@ -108,13 +108,40 @@ function paint(model,views,colors,sheets){
  return rgba;
 }
 
+// The study's turned facing closes behind a hanging hand. Fold that
+// fabric up inside the opening so the hand can flex without passing
+// through the annulus. Preserve the cuff seams and their thread.
+function turnFacings(model){
+ for(const m of model){
+  if(labelOf(m)!=='sleeve'||!/(sleeve|cuff)/.test(m.name))continue;
+  const right=m.name.startsWith('Right'),cx=right?221:-227,cz=37;
+  const facing=m.name.endsWith('cuff facing');
+  for(const [i,p] of m.vertices.entries()){
+   const t=Math.min(1,Math.max(0,(960-p[1])/73)),shift=t*t*(3-2*t);
+   if(facing){
+    // First ring stays on the binding. Fit the rest to the maximum
+    // wrist cross section sampled in the final forearm frame.
+    const f=Math.floor(i/65)/5,a=2*Math.PI*(i%65)/64;
+    const dx=(right?1:-1)*Math.cos(a),dz=Math.sin(a);
+    p[0]+=f*(cx+(right?7:-3)+dx*25-p[0]);
+    p[2]+=f*(cz-(right?13:21)+dz*31-p[2]);
+    p[1]+=f*13;
+   }
+   p[0]+=shift*(right?4:-1);
+   p[1]+=shift*(right?10:9);
+   p[2]-=shift*(right?5:10);
+  }
+ }
+}
+
 // Emit fresh flat xyz and RGB arrays in archive order. Units are mm.
 // +X is Kade's anatomical right, +Y up, +Z forward. Keep native winding.
 // The layer viewer uses the embedded joint set after the standing fit.
 // joints.json predates the scale correction. Use digits for the painted
 // four-point chains (root, middle, end, tip) and eyes for globe centres.
-export function exportKade(site,emit){
+export function exportKade(site,emit,{workSleeve=false}={}){
  const {model,views,joints,colors,sheets}=load(site);
+ if(workSleeve)turnFacings(model);
  const rgba=paint(model,views,colors,sheets),counts={};
  let offset=0;
  for(const m of model){

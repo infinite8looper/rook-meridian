@@ -365,7 +365,7 @@ test('hardware poses match the software silhouettes and hand shadows without str
   return {r,uploads,draws};
  })()`);
  for(const age of [.09,2.94,3.55,4.8]){
-  const {room}=stage(age,age===.09?4.65:age===3.55?3.74:6);
+  const {room}=stage(age,age===.09?4.65:age===3.55?3.18:6);
   room.cast=room.cast.map(a=>({...a,jaw:.64}));
   const actors=room.cast.filter(a=>a.restHands);
   assert.equal(actors.length,2);
@@ -381,7 +381,9 @@ test('hardware poses match the software silhouettes and hand shadows without str
    cast.draw(a,room.age,r);
    const {p,castBatches,castRig:{controls,rows,stream}}=models[a.role].device;
    assert.equal(rows.length,402*4);
-   if((age===.09&&a.role==='rook')||(age===3.55&&a.role==='kade'))assert.ok(controls[3]>.010);
+   // Each blink completes the travel measured at its own lid margin.
+   if(age===.09&&a.role==='rook')assert.ok(Math.abs(controls[3]-.0078)<1e-6);
+   if(age===3.55&&a.role==='kade')assert.ok(Math.abs(controls[3]-.0097)<1e-6);
    assert.ok(controls[2]>.008);
    assert.ok(models[a.role].mouth.every((v,i)=>!v||p[3*i+1]>1.32),'jaw cannot drive the collar');
    assert.ok(uploads.includes(rows)&&uploads.includes(controls));
@@ -493,6 +495,53 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
     if(palm[i/3]&&xyz[i]*models[role].press.side<0)low=Math.min(low,y);
    }
    assert.ok(low<.9796,role+' bracing hand floats at '+age);
+  }
+ }
+});
+
+test('the sleeve openings clear both pilots’ hands and Rook’s wristband throughout the exchange',async()=>{
+ const {crossings}=await import('../scripts/play/cast-crossings.mjs');
+ const {run,stage,models}=bench(),cast=run('motorCast');
+ const coats=['rook','kade'].map(role=>{
+  const {xyz,meta,mesh}=models[role],bytes=readFileSync(cast.path(role));
+  const offset=8+bytes.readUInt32LE(4),cloth=new Set(),indices=[],triangles=[],bins=[new Set(),new Set()];
+  for(let i=0;i<meta.vertices;i++){
+   const h=xyz[3*i+1],part=meta.labels[bytes[offset+10*i+9]];
+   if(h<.68||h>(role==='rook'?1.255:1.04))continue;
+   if(part==='sleeve'){
+    cloth.add(i);
+    bins[+(xyz[i*3]>0)].add(Math.floor(h*100));
+   }else if(!['arm','hand','band'].includes(part))continue;
+   indices.push(i);
+  }
+  for(const heights of bins)for(let h=90;h<=102;h++)assert.ok(heights.has(h),role+' missing sleeve at '+h+' cm');
+  const include=new Set(indices),idx=mesh.castIndex;
+  for(let j=0;j<idx.length;j+=3){
+   const a=idx[j],b=idx[j+1],c=idx[j+2];
+   if(include.has(a)&&include.has(b)&&include.has(c))triangles.push([a,b,c]);
+  }
+  assert.ok(triangles.some(t=>!cloth.has(t[0])));
+  return {role,mesh,xyz,indices,cloth,triangles};
+ });
+ const moments=process.env.ROOK_SWEEP==='1'?Array.from({length:180},(_,i)=>1.5+i/60):[1.58,2.55,2.86,3.09,3.23,3.74,4.37];
+ for(const age of [-1,0,...moments,5.8]){
+  const {seen}=stage(Math.max(age,0),age+4.2);
+  for(const {role,mesh,xyz,indices,cloth,triangles} of coats){
+   const {pos,basis}=seen.find(draw=>draw.key.endsWith(files[role]));
+   const vertices=[],p=age<0?xyz:mesh.p;
+   let gap=Infinity;
+   for(const i of indices){
+    const j=3*i;
+    vertices[i]=[1000*p[j],1000*p[j+1],1000*p[j+2]];
+    if(role==='rook'&&xyz[j]>0&&cloth.has(i)&&pos[0]+basis[0][0]*p[j]+basis[2][0]*p[j+2]>=93.705)
+     gap=Math.min(gap,p[j+1]*1000-978.5);
+   }
+   const {hits}=crossings({vertices,triangles},()=>true,(a,b)=>cloth.has(a.t[0])!==cloth.has(b.t[0]));
+   assert.equal(hits.length,0,role+' sleeve cuts skin or wristband at '+age+' near '+hits[0]);
+   if(role==='rook'&&age>=0){
+    const supported=age===0||age>=3.23;
+    assert.ok(gap>=-.02&&gap<(supported?1.5:8),'right sleeve gap '+gap+' mm at '+age);
+   }
   }
  }
 });

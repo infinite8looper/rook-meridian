@@ -2,6 +2,7 @@
 // Requires Node 22 and ffmpeg on PATH. Reads the study without serving or editing it.
 // Coordinates and joints use the archive’s millimetres.
 // +X Rook's right, +Y up from the boots, +Z forward. Preserve its winding.
+import {lowerWorkSleeve} from './rook-work-sleeve.mjs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -25,8 +26,8 @@ function approved(site){
  for(const path of ['rear.png','body.png','body.obj','wardrobe.obj','joints.json','hair.obj'])read(path);
  if(row?.study!==study||study!==hash.digest('hex'))throw Error('Expected the approved Rook 17 study');
  const {width:w,height:h}=pngInfo(sheet);
- const pixels=execFileSync('ffmpeg',['-v','error','-i','pipe:0','-frames:v','1','-pix_fmt','rgba','-f','rawvideo','pipe:1'],
-  {input:sheet,maxBuffer:w*h*4+65536});
+ const pixels=execFileSync('ffmpeg',['-v','error','-nostdin','-i',join(site,'face.png'),'-frames:v','1','-pix_fmt','rgba','-f','rawvideo','pipe:1'],
+  {maxBuffer:w*h*4+65536});
  if(pixels.length!==w*h*4)throw Error('Incomplete Rook portrait sheet');
  const page=index.toString();
  // Verify the imported material functions against the archived source.
@@ -178,18 +179,22 @@ function refine(body,labels){
 // positions inside the original head and hand triangles before compression.
 // Both modes return the 72 observation points, eye centres and ten fitted
 // digit chains. The latter describe the neutral mesh's actual finger bends.
-export function exportRook(site,emit,{detail=false}={}){
- const asset=approved(site),{model,joints}=asset;
+export function exportRook(site,emit,{detail=false,workSleeve=false}={}){
+ const asset=approved(site);
+ if(workSleeve)lowerWorkSleeve(asset);
+ const {model,joints}=asset;
  const body=model[0];
  let skin=body.triangles.map(skinLabels(body,joints));
  if(detail)skin=refine(body,skin);
  for(const [i,m] of model.entries()){
   const name=label(m),{at,pixels}=samples(m,i,asset);
+  // The admission band and the turned lining now sit inside the coat.
+  const light=!workSleeve?1:m.name==='Cuff gusset'?.18:m.layer==='band'?.45:1;
   for(const [j,t] of m.triangles.entries()){
    const xyz=[],rgb=[];
    for(const v of t){
     const q=at(j,v);
-    xyz.push(...m.vertices[v]);rgb.push(pixels[q],pixels[q+1],pixels[q+2]);
+    xyz.push(...m.vertices[v]);rgb.push(pixels[q]*light,pixels[q+1]*light,pixels[q+2]*light);
    }
    emit(m===body?skin[j]:name,xyz,rgb,m,t);
   }

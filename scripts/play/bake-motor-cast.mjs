@@ -3,6 +3,7 @@
 // side of a triangle boundary always collapse to the same point.
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {motorOcclusion} from './motor-occlusion.mjs';
 import {bakeSupport} from './bake-motor-support.mjs';
 import {roster,directory} from './cast-desk.mjs';
 
@@ -162,7 +163,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   const key=ids.slice().sort((a,b)=>a-b).join(',');
   if(!seen.has(key)){seen.add(key);faces.push(a,b,c)}
  }
- const {joints,digits,eyes}=await sample(join(root,directory(row)),emit,role==='rook'?{detail:true}:role);
+ const {joints,digits,eyes}=await sample(join(root,directory(row)),emit,far?role:{detail:true,workSleeve:true});
  const compact=new Map(),counts={};
  // Order by material to keep pieces that share vertices close in the
  // buffer. Support vertices must remain addressable by the wrist patch.
@@ -198,6 +199,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  if(!far){
   const {support,patch}=bakeSupport(role,bytes,fingers);
   bytes=encode(support,patch);
+  motorOcclusion(role,bytes);
  }
  writeFileSync(join(output,role+'-'+row.revision+'.bin'),bytes);
  console.log(role,source,indices.length/3,compact.size,bytes.length,counts);

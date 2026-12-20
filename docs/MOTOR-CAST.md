@@ -6,7 +6,7 @@ Reload an open desk after a revision. **Portraits** uses the in-game **Close-up*
 
 | Person | Neutral revision | Runtime triangles |
 |---|---:|---:|
-| Rook | 17 | 311,819 |
+| Rook | 17 | 319,331 |
 | Kade | 19 | 429,524 |
 | Clerk | 08 | 45,878 |
 | Fitter | 08 | 57,241 |
@@ -52,7 +52,7 @@ Hold the pose, lighting, lens and eye position fixed. Render the source and the 
 
 For Rook and Kade the exporter keeps the source topology of the jackets, shirts, sleeves, equipment, eyes and shoulder pieces. It also retains selected whole locks and fine strands. Simplify the other locks as a continuous lower layer, keeping the scalp covered between them. The face, hands and lower body still use reduced meshes. Preserve the individual triangles of an attachment separately from the fabric underneath. Check the eyes in motion against both the tag and the partner.
 
-Order the triangles by material. Each batch stores its first vertex and index count. The browser uploads the local indices once and moves every attribute pointer by the same byte offset for each draw. The software renderer and inspection tools use the corresponding global indices. Test both paths and recheck performance when adding detail. The two pilot meshes now occupy about 8.42 MB before HTTP compression.
+Order the triangles by material. Each batch stores its first vertex and index count. The browser uploads the local indices once and moves every attribute pointer by the same byte offset for each draw. The software renderer and inspection tools use the corresponding global indices. Test both paths and recheck performance when adding detail. The two pilot meshes now occupy about 8.50 MB before HTTP compression.
 
 ## Fitting a hand to a prop
 
@@ -77,6 +77,21 @@ Inspect all five pads, thumb thickness and the wrist join from each side. Test t
 4. Solve the shoulder, hip and elbow positions at both ends using the measured upper and lower arm lengths. Inspect the elbow from above. An earlier solution met the contact target but buried the far sleeve in the torso. Shift the planted wrist and guide that elbow clear, then recheck the whole plate path. Recompute the eye lines when moving a torso. In the last part of the pass, the eyes finish turning toward the stamp while the heads stay partly turned toward one another.
 5. Carry the depth of the motion into the vertex shader. The nearest integer of `aSpeechN.z` selects the surface finish. Its signed remainder is the depth change in metres, which must stay below half a metre in magnitude. Compare all transformed positions against the software path. Also check the silhouettes and material response. Matching positions alone leaves the normals, skin lighting and frame pacing unverified.
 
+## Fitting the sleeves under load
+
+1. Keep the approved standing studies intact. Fit the working costume separately. Rook’s right work sleeve continues his own last intact leather ring down the measured elbow to wrist axis. Shape diagonal compression folds, flatten the bearing side and turn the end under the binding. Check the underside against the admission band, including its buckle. The stitch, piping, strap, studs and dark gusset have their own geometry.
+2. Check the inside surface even if the neutral portrait hides it. The original Kade facing closed through her wrist. Project the wrist samples into the local forearm frame at several points along the transfer. Fit the inside of each facing to that envelope, keeping the outside ring sewn to the binding. Keep the cuff shape distinct from the wrist. These corrections apply only to the handover.
+3. When the inside of the elbow cuts through, look at the bend weights and the distance between skin and coat. Spread the bend on the compressed side only. Recheck the outside against the counter. At rest the low point on Rook’s right sleeve is about 0.8 mm over the metal. After the reach it is about 0.7 mm. His chest moves with his breath while the working shoulder stays supported.
+4. Use the sleeve test below on the exported triangles, including the neutral mesh and the full movement. It covers both wrists, Rook’s elbows and the band. It does not test the hidden join between Kade’s dark backing and the sleeve near her armpit. Those layers still intersect on the inside. Review that join from an underarm camera before changing the shoulder weights.
+
+## Recovering facial detail in motion
+
+Use the two fitted eye globes to measure the gap between lids at intervals of 2 mm from nose to temple. Taper the lid motion to zero at both corners. Give each pilot their own measured travel. As the eyes turn down let the upper lid follow, then use only the remaining distance for each blink. Check 3.78 seconds for Kade, 4.37 for both pilots looking down, and 5.25 for Rook. Check again after changing the neck, the framing or the target. The fitted eyes now carry separate iris, pupil and sclera colours in globe coordinates so a shadow from a neutral portrait cannot rotate onto the exposed whites.
+
+Inspect both the same-angle head studies and the wide frame. The current pair camera is lower and closer, with a wider field of view, so both faces are visible under the brow and the parked ship occupies less of the background. The portrait fill and hair highlights have matching implementations in software and WebGL. The comparison’s current column includes the new lighting and eye paint. It cannot isolate topology by itself.
+
+For the two principal actors the exporter estimates short-range shadowing with 64 depth views each at 0.18, 2.89 and 4.37 seconds. Retain only the weakest occlusion at each vertex across all three poses. Smooth along connected edges, keeping different surfaces separate. This keeps a passing arm from leaving a dark stripe across the chest. The browser reads the result with the existing vertex colours. The counter shadows still move in real time. Rebuild both actors and the paint maps after changing the rig, then repeat and compare all four files.
+
 ## Reviewing the arm motion
 
 Keep the approved neutral geometry fixed. Start with the two elbow creases in the straight study. Rotate the upper arm and the start of the forearm onto a single hinge perpendicular to both posed bones. Carry palm rotation progressively through the lower arm. The measured elbow and wrist must stay fixed across the 33 rotation samples. This follows the distinction between [elbow motion and forearm rotation](https://www.ncbi.nlm.nih.gov/sites/books/NBK499980/) and addresses [the volume loss of linear skinning during twist](https://skinning.org/direct-methods.pdf#page=7).
@@ -86,11 +101,11 @@ In the top and side views, check where the middle knuckle points relative to the
 For this shot, watch Kade start lifting at 2.55 seconds. Rook starts his reach at 2.66 seconds. Check both cuffs at 2.94 seconds and the plate contact at 3.23 seconds. On earlier revisions, accelerating Rook into the gesture caused the pilots’ sleeves to cross. These are shot-specific limits and timings. Repeat the fit from the individual measurements for the next person.
 
 ~~~sh
-ROOK_SWEEP=1 node --test --test-name-pattern='both fitted hands|clears her planted|points with' tests/motor-cast.test.mjs
+ROOK_SWEEP=1 node --test --test-name-pattern='both fitted hands|clears her planted|points with|sleeve openings' tests/motor-cast.test.mjs
 node scripts/check-scene-shaders.mjs
 ~~~
 
-The first check samples 146 poses at 60 Hz in the tag region. It compares the two actors and the tag against each other. The second samples Kade’s arms through the fold at 60 Hz, plus four settled poses through a breath. It checks for sleeve crossings and probes for support by moving a copy of the upper sleeve down 3 mm. The third samples both of Rook’s hands together at 36 points, including the partially curled shapes between endpoints. These tests cover sampled contacts. Look separately for fingertips that float, skin stretching or a poor sense of weight. The shader check uses glslangValidator. Run both from the expansion checkout.
+The first check samples 146 poses at 60 Hz in the tag region. It compares the two actors and the tag against each other. The sleeve test checks 180 successive frames at 60 Hz plus the neutral mesh and two resting poses. The fold test samples Kade’s arms through the fold at 60 Hz, plus four settled poses through a breath. It checks for sleeve crossings and probes for support by moving a copy of the upper sleeve down 3 mm. The finger test samples both of Rook’s hands together at 36 points, including the partially curled shapes between endpoints. These tests cover sampled contacts. Look separately for fingertips that float, skin stretching or a poor sense of weight. The shader check uses glslangValidator. Run both from the expansion checkout.
 
 ### Fitting a folded arm
 

@@ -1,5 +1,8 @@
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {mkdtempSync,writeFileSync,openSync,closeSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {game} from '../game-vm.mjs';
 
  // Fit the supporting hand in its own worktop frame once. Uncurl
@@ -108,9 +111,20 @@ function fitPose(data,fingers,math,pose){
   if(!face.includes(undefined))tri.push(face);
  }
  const script=fileURLToPath(new URL('fit-motor-support.py',import.meta.url));
- const result=execFileSync(process.env.ROOK_PYTHON||'python3',[script],{
-  input:JSON.stringify({role,base,target,tri,digits,axes,side}),encoding:'utf8'
- });
+ // Large hand fits can stall in the synchronous stdin pipe on macOS.
+ // Give the solver a seekable input and always discard the fitting data.
+ const dir=mkdtempSync(join(tmpdir(),'rook-hand-')),path=join(dir,'input.json');
+ let fd,result;
+ try{
+  writeFileSync(path,JSON.stringify({role,base,target,tri,digits,axes,side}));
+  fd=openSync(path,'r');
+  result=execFileSync(process.env.ROOK_PYTHON||'python3',[script],{
+   stdio:[fd,'pipe','pipe'],encoding:'utf8',maxBuffer:8*1024*1024
+  });
+ }finally{
+  if(fd!==undefined)closeSync(fd);
+  rmSync(dir,{recursive:true,force:true});
+ }
  const points=JSON.parse(result),patch=Buffer.alloc(8*ids.length);
  if(points.length!==ids.length)throw Error('Incomplete palm solve');
  for(const [j,id] of ids.entries()){

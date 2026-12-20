@@ -372,11 +372,13 @@ class SpaceRenderer{
    vec3 wn=orient*n,view=normalize(-relativePos-orient*point);
    float facing=min(1.,abs(dot(view,wn)));
    float day=max(0.,dot(wn,vec3(-.802,.54,-.257)));
-   float edge=(1.-facing)*(1.-facing)*day*(f==1.?.52:f==2.?.31:.28);
+   float edge=(1.-facing)*(1.-facing)*day*(f==1.?.34:f==2.?.33:.28);
    float shine=max(0.,dot(wn,normalize(view+vec3(.488,.814,-.315))));
-   float gloss=pow(shine,f==3.?64.:f==4.?24.:16.)*(f==3.?.38:f==4.?.108:f==1.?.085:f==2.?.052:.026);
-   float light=(f==2.?(aP.y<1.32?.765:1.025):.91)+.22*day;
-   col=aC*light+edge*vec3(.79,.96,1.26)+gloss*vec3(1.,.89,.8);
+   float gloss=pow(shine,f==3.?64.:f==4.?24.:16.)*(f==3.?.38:f==4.?.108:f==1.?.035:f==2.?.052:.026);
+   bool portrait=f==2.&&aP.y>=1.32;
+   float light=(portrait?1.22:f==2.?.765:.91)+.22*day;
+   float fill=portrait?.061*sqrt(facing):0.;
+   col=aC*light+fill*vec3(.82,.95,1.08)+edge*vec3(.79,.96,1.26)+gloss*vec3(1.,.89,.8);
   }
   #endif
   void main(){
