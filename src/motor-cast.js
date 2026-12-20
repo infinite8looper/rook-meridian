@@ -2,7 +2,7 @@
 // The neutral studies live off-site. Only the indexed, clothed actors are
 // shipped. Work in the same right/up/forward frame as the fitting desk.
 const motorCast=(()=>{
- const pointing={pitch:[-.24,-.43],roll:-.56};
+ const pointing={pitch:[-.24,-.41],roll:-.56};
  const revisions={rook:17,kade:19,clerk:8,fitter:8},models=new Map(),pending=new Map();
  const path=role=>'assets/cast/'+role+'-'+revisions[role]+'.bin';
  const ease=(n,a,b)=>smoothStep(clamp((n-a)/(b-a),0,1));
@@ -122,12 +122,15 @@ const motorCast=(()=>{
     from=b+1;to=b+2;t=1-ease(y,w[1]-.035,w[1]+.024);palm[i]=1;
    }else if(/sleeve|band|arm|pauldron/.test(name)||
      /hardware|trim/.test(name)&&u>.19&&y>.84&&y<1.45||name==='lining'&&u>.19&&y>.846&&y<1.02){
-    if(y>e[1]+.067){
+    // Spread compression on the inside of Rook's elbow. Leave the
+    // outside narrow so the bearing surface stays against the counter.
+    const width=role==='rook'?.067+.08*ease(z-e[2],-.02,.057):.067;
+    if(y>e[1]+width){
      to=b;t=1-ease(y,s[1]-.10,s[1]+.095);
      if(name.startsWith('pauldron')){from=to=right?15:14;t=0}
      if(name==='trim'||name==='hardware')t*=ease(u,.19,.24);
     }else{
-     from=b;to=b+1;t=1-ease(y,e[1]-.067,e[1]+.067);
+     from=b;to=b+1;t=1-ease(y,e[1]-width,e[1]+width);
     }
    }else if(y<1.03&&!/shirt|jacket|coat|equipment/.test(name)){
     if(y>k[1]+.081){to=b+3;t=1-ease(y,.79,1.02)}
@@ -227,6 +230,22 @@ const motorCast=(()=>{
     const values=vertices.map(i=>xyz[3*i+k]);
     const lo=Math.min(...values),hi=Math.max(...values);
     center.push((lo+hi)/2);radius.push((hi-lo)/2);
+   }
+   // The fitted lids differ in height and Kade's study landmarks
+   // predate the socket fit. Follow the actual opening in the mesh.
+   // Measured aperture every 2 mm, from inner corner to temple.
+   // Weight by the local opening so the corners stay pinned.
+   const rook=role==='rook',mid=rook?-.002:-.0005;
+   const opening=rook?[0,0,0,1.5,3.7,5.2,5.9,7.3,7.5,8,8,7.7,7.4,6.8,5.3,3.7,0]:
+    [0,0,.7,3.7,5.3,7.8,8.6,9.2,9.7,9.9,9.8,9.1,8.2,7,4,0,0];
+   for(let i=0;i<size;i++){
+    const j=i*3,x=xyz[j]-center[0],y=xyz[j+1]-center[1]-mid;
+    if(Math.abs(x)>.023||Math.abs(y)>.028||xyz[j+2]<center[2]||finish[i]!==2)continue;
+    const t=clamp(8+(side?-500:500)*x,0,15.999),k=Math.floor(t);
+    const span=opening[k]+(opening[k+1]-opening[k])*(t-k);
+    const upper=ease(y,-.0015,.0015)*(1-ease(y,.006,.022));
+    const lower=ease(-y,0,.004)*(1-ease(-y,.004,.012));
+    blink[i]=(upper-.06*lower)*span/(rook?8:10);
    }
    for(const i of vertices){first[i]=second[i]=66+side;weight[i]=0}
    return {center,radius};
@@ -477,22 +496,25 @@ const motorCast=(()=>{
   const sight=target=>{
    const d=V.sub(local(target),V.add(head,[0,.10,.09]));
    return [turn+clamp(Math.atan2(d[0],d[2])-turn,-1.06,1.06+.15*fold),
-     clamp(Math.atan2(d[1],Math.hypot(d[0],d[2]))*.63,tilt-.31,tilt+.53+.10*settle)];
+     clamp(Math.atan2(d[1],Math.hypot(d[0],d[2]))*(restHands?.52:.63),tilt-.31,tilt+.53+.10*settle)];
   };
   const from=sight(actor.sight?.[0]||actor.look),to=actor.sight?sight(actor.sight[1]):from;
   const glance=from[0]+(to[0]-from[0])*focus,pitch=from[1]+(to[1]-from[1])*focus;
   // Leave some of the final turn to the eyes. This keeps both faces
   // open to the other pilot as they bend over the same small target.
-  const bank=.016*Math.sin(1.3*time+phase)+roll*.56,headYaw=glance*(.85+.10*fold)-(rook?.35*lead:.34*settle)*focus;
+  const bank=.016*Math.sin(1.3*time+phase)+roll*.56+(rook?-.115:.073)*focus,headYaw=glance*(.85+.10*fold)-(rook?.35*lead:.34*settle)*focus;
   const gaze=V.basis(headYaw,pitch,bank);
   const matrices=[];matrices[1]=transform(neck,head,gaze);
+  let lowerLids=0;
   if(data.orbits)for(const [i,{center,radius}] of data.orbits.entries()){
    const origin=mountToWorld(V.sub(center,neck),head,gaze,1);
    const goal=actor.sight?V.mix(actor.sight[0],actor.sight[1],actor.attention??focus):actor.look;
    const delta=V.sub(local(goal),origin);
    const [dx,dy,dz]=gaze.map(axis=>V.dot(axis,delta));
    const h=clamp(Math.atan2(dx,dz),-.34,.34);
-   const v=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-.38,.22);
+   const v=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-.48,.22);
+   // A downward saccade draws the upper lid down behind it.
+   lowerLids+=.5*ease(-v,.06,.47);
    // Rotate the irises independently in unit-sphere space. Restoring
    // the three radii keeps the surface fitted to the lids as it turns.
    const axes=V.basis(h,v).map((axis,k)=>mountToWorld(
@@ -509,6 +531,8 @@ const motorCast=(()=>{
   for(const {side,s,e,w,h,k,a} of bones){
    const active=press&&side===press.side,brace=press&&!active;
    const shoulder=chest(s);
+   // Let the ribs move under the planted shoulder.
+   if(active&&rook)shoulder[1]-=breath;
    if(active&&!rook){
     shoulder[2]+=.022*lead;
     // Once the cuff settles, let the shoulder girdle absorb the
@@ -569,8 +593,7 @@ const motorCast=(()=>{
      wrist=V.sub(contact,mountToWorld([pad[0]*.001-w[0]+side*.018*amount,pad[1]*.001-w[1]-.013*amount,pad[2]*.001-w[2]],[0,0,0],hand,1));
      wrist[1]=contact[1]-low;
     }
-    // Guide Kade's elbow forward as the two cuffs come together.
-   if(active&&fold){
+    if(active&&fold){
      // Lift over the support hand before resting on the other cuff.
      // Rotate about the wrist as the elbow comes in under the shoulder.
      const dest=local([93.82,1.119,3.595]);
@@ -589,7 +612,7 @@ const motorCast=(()=>{
    // Rook's elbow marks use his measured humerus and forearm lengths
    // at the two wrist targets. Keep his left sleeve outside the ribs.
    if(brace)pole=rook?V.sub(local([93.442,1.073,3.047]),shoulder):V.sub(local([93.748,1.053,3.794]),shoulder);
-   if(active)pole=rook?V.sub(local([93.769+.039*lead,1.038,2.425+.137*lead]),shoulder):[1.29,-.78,-.69];
+   if(active)pole=rook?V.sub(local([93.769+.039*lead,.995-.027*lead,2.425+.137*lead]),shoulder):[1.29,-.78,-.69];
    // Guide Kade's elbow forward as the two cuffs come together.
    if(active&&fold){
     pole=V.mix(pole,V.mul(V.sub(local([93.740,1.04,3.365]),shoulder),5),fold);
@@ -622,8 +645,11 @@ const motorCast=(()=>{
   }
   // Keep the last joint frames beside the rig for off-line inspection.
   data.frames=matrices;
-  const blinkPhase=(time+phase*7)%4.8;
-  const close=.011*Math.max(0,1-Math.abs(blinkPhase-.62)/.105);
+  const blinkPhase=(time+phase*7+(role==='kade'?.56:0))%4.8;
+  // The upper lid closes briskly and takes longer to reopen. A blink
+  // completes the remaining travel even if the pilot is looking down.
+  const shut=ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79));
+  const close=data.orbits?(rook?.0078:.0097)*(.32*lowerLids+(1-.32*lowerLids)*shut):.011*shut;
   const {p,n}=mesh,{sqrt,abs}=Math;
   if(device){
    const {rows,controls}=(data.device??=bindDevice(data)).castRig;
@@ -657,17 +683,19 @@ const motorCast=(()=>{
    const vx=eye[0]-p[j],vy=eye[1]-p[j+1],vz=eye[2]-p[j+2],iv=1/(sqrt(vx*vx+vy*vy+vz*vz)||1);
    const facing=min(1,abs(nx*vx+ny*vy+nz*vz)*iv);
    const daylight=max(0,nx*incoming[0]+ny*incoming[1]+nz*incoming[2]);
-   const f=finish[j/3],edge=(1-facing)**2*daylight*(f===1?.52:f===2?.31:.28);
+   const f=finish[j/3],edge=(1-facing)**2*daylight*(f===1?.34:f===2?.33:.28);
    const hx=vx*iv+key[0],hy=vy*iv+key[1],hz=vz*iv+key[2];
    const shine=max(0,nx*hx+ny*hy+nz*hz)/sqrt(hx*hx+hy*hy+hz*hz||1);
    const s2=shine*shine,s4=s2*s2,s8=s4*s4,s16=s8*s8;
-   const lobe=(f===3?s16**4:f===4?s16*s8:s16)*(f===3?.38:f===4?.108:f===1?.085:f===2?.052:.026);
+   const lobe=(f===3?s16**4:f===4?s16*s8:s16)*(f===3?.38:f===4?.108:f===1?.035:f===2?.052:.026);
    // The low bench lamps strike the bare hands directly. Balance
    // their exposure with the same skin in the shadow of the brow.
-   const light=(f===2?(xyz[j+1]<1.32?.765:1.025):.91)+.22*daylight;
-   mesh.c[j]=albedo[j]*light+edge*.79+lobe;
-   mesh.c[j+1]=albedo[j+1]*light+edge*.96+lobe*.89;
-   mesh.c[j+2]=albedo[j+2]*light+edge*1.26+lobe*.8;
+   const portrait=f===2&&xyz[j+1]>=1.32;
+   const light=(portrait?1.22:f===2?.765:.91)+.22*daylight;
+   const fill=portrait?.061*sqrt(facing):0;
+   mesh.c[j]=albedo[j]*light+fill*.82+edge*.79+lobe;
+   mesh.c[j+1]=albedo[j+1]*light+fill*.95+edge*.96+lobe*.89;
+   mesh.c[j+2]=albedo[j+2]*light+fill*1.08+edge*1.26+lobe*.8;
   }
   mesh.castRevision++;
   return mesh;

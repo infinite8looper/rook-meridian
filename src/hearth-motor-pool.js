@@ -458,7 +458,9 @@ function motorPoolParty(record,view){
    grips:s=>s<0?[93.831,1.004,3.852]:[tag[0]-.04,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
  else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
  let camera;
- if(cameraMode==='pair')camera=lookAt([95.33,1.408,3.28],[93.71,1.212,3.153],.553);
+ // Keep the sight line just above the tag. Moving in reduces the
+ // apparent size of the distant loaner and opens the faces under the brow.
+ if(cameraMode==='pair')camera=lookAt([94.69,1.235,3.178],[93.71,1.209,3.151],.868);
  else if(cameraMode==='airframe')camera=lookAt([88.40,3.06,-5.44],pos,.72);
  else if(cameraMode==='gun'){
    const mount=weaponMounts().find(m=>!m.key.startsWith('t'));
