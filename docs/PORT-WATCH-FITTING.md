@@ -61,3 +61,62 @@ WATCH_STANCE="$work/standing1" node --test tests/port-watch-stance.test.mjs
 # Restart on a free port
 node scripts/play/port-watch-stance-review.mjs serve "$reviews/port-watch-stance-04"
 ```
+
+## Bloused cargo trousers and service boots 06
+
+[Compare eight standing views, 24 turns and six details](http://127.0.0.1:9209/) · [Fit audit](art-reference/hearth/port-watch-lower-06.json)
+
+Front and rear paintings locate the pocket lids, hip flaps, fork and knee panels. Both profiles constrain the projecting bellows, leg depth and boot height. In the 1743 mm frame a single trouser shell rises to 997 beneath the fixed 05 jacket. The side pockets run from roughly 590 to 790 and narrow under the hands. The knee patches drop from 577 to 375 in front. Wrinkles gather at 215 over the boot shafts. The boots carry shaped caps, counters, stays, eyestays, nine paired eyelets apiece, knotted cords, layered sole edges and cut treads. Hidden waist tabs, knots and underside grooves are interpretations. Fifteen swatches and four masked projections sample the officer’s standing paintings.
+
+Of 609,142 triangles checked there were no strict crossings against the fixed 04 body, hands or jacket, between cuffs and boots, between the boots, or within individual panels. Separate counts capture 45,982 shell-to-trim contacts and 76,405 contacts between applied details. Sampled gaps in working mm are 2.78 at the waist, 9.02 under the jacket, 4.05 at the knee and thigh, 5.21 at the calf, 12.11 beneath the gathered hem, 4.24 at the ankle, 4.21 at the heel and 9.24 above the sole. Minimum hand-to-trouser vertex distances are 10.66 right and 11.00 left. Each sole has 14 bottom tread panels in contact with y0.
+
+Mean leg outline errors in native pixels are 2.47, 5.91, 2.31, 2.63, 2.37 and 4.07 for body 1–6, then 15.44 and 16.20 for the larger rear views. Boot errors run 4.21–8.61 and 20.65–22.30 respectively. Slimmer shafts improved rear boot errors by about four pixels. The fixed foot spacing remains wider at these angles. Treads project 4–9 px below the body paintings and 16 px below the rear paintings. The folds are more regular across the calves and the cargo pockets squarer in profile.
+
+### Repeat 06
+
+The independent exports and reports matched byte for byte. Four tests passed with the regeneration, geometry, embedded camera and read-only serving checks enabled.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PORT_WATCH_05="$reviews/port-watch-shirt-05"
+scratch=$(mktemp -d /private/tmp/port-watch-lower.XXXXXXXX)
+for pass in first second
+do
+ node --max-old-space-size=5100 scripts/play/port-watch-lower-review.mjs "$ROOK_DONOR" "$PORT_WATCH_05" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/port-watch-lower-06.json
+PORT_WATCH_06="$scratch/first" node --max-old-space-size=5100 --test tests/port-watch-lower.test.mjs
+# When port 9209 is free
+node scripts/play/port-watch-lower-review.mjs serve "$scratch/first"
+```
+
+## Hands, nails and neck 07
+
+[Standing comparisons and magnified details](http://127.0.0.1:9210/) · [Hand audit](art-reference/hearth/port-watch-hands-07.json)
+
+The 04 wrist and finger chains remain fixed. A local subdivision and relief pass moves original hand vertices by at most 0.831 working mm. Ten independent plates follow the distal fans with a tapered curved rim. They span 6.40–10.68 in width and 6.52–11.42 in length. The 03 head remains fixed. The audit compares trimmed surfaces after the 04 vertex rounding. The rebuild also checks the original 04 trim measured before rounding.
+
+The two sides use separate masks on the officer’s sheets. The 724 px profiles provide the backs of the hands, the obliques provide finger colour and the two 1448 px reverse views provide wrists and palms. The two front thumbnail flecks supply only 23 and 22 usable pixels. Nail ridge, moon and cuticle detail are estimates. Contact shade follows the two closest fingers, cuff slope and collar opening. The knuckles read slightly brighter than painted. The fingers sit farther apart, especially on the left. Each far hand in the rear views is mostly obscured by his hip. Low-angle palm views hold the finger pose fixed. The open shirt neck remains wider than painted in the 05 fit.
+
+The contact check covers 284,510 triangles with no strict hand or nail intersections against the body, garments or each other. Sampled right and left vertex distances are 7.43 and 2.53 at the cuffs, 37.04 and 47.16 at the hem, and 10.80 and 11.16 at the trousers.
+### Repeat 07
+
+The two builds and reports matched byte for byte. Five tests passed including the donor rebuild, rendered crops and read-only server.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PORT_WATCH_03="$reviews/port-watch-portrait-03" PORT_WATCH_05="$reviews/port-watch-shirt-05" PORT_WATCH_06="$reviews/port-watch-lower-06"
+scratch=$(mktemp -d /private/tmp/port-watch-hands.XXXXXXXX)
+for pass in first second
+do
+ node --max-old-space-size=4800 scripts/play/port-watch-hands-review.mjs "$ROOK_DONOR" "$PORT_WATCH_03" "$PORT_WATCH_05" "$PORT_WATCH_06" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/port-watch-hands-07.json
+PORT_WATCH_07="$scratch/first" node --max-old-space-size=5000 --test tests/port-watch-hands.test.mjs
+# When port 9210 is free
+node scripts/play/port-watch-hands-review.mjs serve "$scratch/first"
+```

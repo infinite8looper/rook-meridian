@@ -1,0 +1,842 @@
+{
+  "actor": "Port watch",
+  "revision": 6,
+  "inputs": {
+    "body": "95b8c11632b3195bacd42b10085260bc0804763f673fe60487118de0c48d61ce",
+    "shirt": "eb403cfff58d86903c011db57e438b210ea4c25c2aedd62b6cbb8ed1b5cb5f48",
+    "coat": "79d993c1a38952bd130a35cc2543f27e3bf11c8754149056088a5e53b8f5dfc6",
+    "stance": "96965514875f1f4ae31c007025e7e0b0b10790d2851f39d61a1ee79465a45594",
+    "portrait": "e6cfa999b8cb9431b9167c57caa6c1481a7e672e57adf2b3b64a81a2882ff8e5"
+  },
+  "pigment": {
+    "ripstop": {
+      "name": "body-1",
+      "rect": [
+        197,
+        375,
+        28,
+        72
+      ],
+      "count": 2008,
+      "mean": [
+        43,
+        43,
+        49
+      ]
+    },
+    "rear": {
+      "name": "body-4",
+      "rect": [
+        121,
+        383,
+        34,
+        80
+      ],
+      "count": 2712,
+      "mean": [
+        52,
+        52,
+        58
+      ]
+    },
+    "facing": {
+      "name": "body-3",
+      "rect": [
+        128,
+        388,
+        35,
+        16
+      ],
+      "count": 559,
+      "mean": [
+        56,
+        55,
+        62
+      ]
+    },
+    "cargo": {
+      "name": "body-3",
+      "rect": [
+        124,
+        415,
+        40,
+        47
+      ],
+      "count": 1880,
+      "mean": [
+        52,
+        52,
+        58
+      ]
+    },
+    "knee": {
+      "name": "body-1",
+      "rect": [
+        172,
+        481,
+        32,
+        72
+      ],
+      "count": 2302,
+      "mean": [
+        43,
+        43,
+        47
+      ]
+    },
+    "binding": {
+      "name": "body-4",
+      "rect": [
+        94,
+        613,
+        40,
+        10
+      ],
+      "count": 400,
+      "mean": [
+        50,
+        50,
+        56
+      ]
+    },
+    "leather": {
+      "name": "body-3",
+      "rect": [
+        122,
+        635,
+        22,
+        37
+      ],
+      "count": 801,
+      "mean": [
+        44,
+        44,
+        44
+      ]
+    },
+    "quarter": {
+      "name": "body-4",
+      "rect": [
+        103,
+        665,
+        20,
+        20
+      ],
+      "count": 371,
+      "mean": [
+        60,
+        60,
+        60
+      ]
+    },
+    "cap": {
+      "name": "body-1",
+      "rect": [
+        153,
+        687,
+        34,
+        8
+      ],
+      "count": 215,
+      "mean": [
+        75,
+        73,
+        73
+      ]
+    },
+    "eyelet": {
+      "name": "body-3",
+      "rect": [
+        144,
+        625,
+        15,
+        32
+      ],
+      "count": 82,
+      "mean": [
+        77,
+        77,
+        76
+      ]
+    },
+    "lace": {
+      "name": "body-1",
+      "rect": [
+        169,
+        632,
+        19,
+        34
+      ],
+      "count": 618,
+      "mean": [
+        44,
+        44,
+        44
+      ]
+    },
+    "outsole": {
+      "name": "body-3",
+      "rect": [
+        114,
+        697,
+        23,
+        10
+      ],
+      "count": 230,
+      "mean": [
+        55,
+        54,
+        55
+      ]
+    },
+    "rand": {
+      "name": "body-1",
+      "rect": [
+        154,
+        699,
+        29,
+        6
+      ],
+      "count": 174,
+      "mean": [
+        58,
+        57,
+        57
+      ]
+    },
+    "tongue": {
+      "name": "body-3",
+      "rect": [
+        160,
+        655,
+        15,
+        13
+      ],
+      "count": 189,
+      "mean": [
+        47,
+        46,
+        46
+      ]
+    },
+    "stud": {
+      "name": "rear-1",
+      "rect": [
+        347,
+        764,
+        65,
+        18
+      ],
+      "count": 100,
+      "mean": [
+        87,
+        84,
+        87
+      ]
+    }
+  },
+  "clearance": {
+    "counts": {
+      "ripstop": 1,
+      "leather": 22,
+      "outsole": 4,
+      "facing": 35,
+      "sewn": 96,
+      "binding": 16,
+      "stud": 8,
+      "cargo": 10,
+      "knee": 10,
+      "rand": 4,
+      "lug": 220,
+      "cap": 10,
+      "quarter": 42,
+      "tongue": 10,
+      "eyelet": 36,
+      "lace": 46,
+      "underside": 568
+    },
+    "shell": [
+      {
+        "name": "Bloused fatigue trousers",
+        "rings": [
+          270,
+          274,
+          528
+        ],
+        "euler": -1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right high service boot",
+        "rings": [
+          128,
+          128
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left high service boot",
+        "rings": [
+          128,
+          128
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Stacked outsole",
+        "rings": [],
+        "euler": 2,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Stacked outsole",
+        "rings": [],
+        "euler": 2,
+        "pinches": 0,
+        "connected": true
+      }
+    ],
+    "checked": 609142,
+    "cuts": {
+      "body": 0,
+      "hands": 0,
+      "coat": 0,
+      "self": 0,
+      "feet": 0,
+      "cuff": 0
+    },
+    "sewn": {
+      "shell": 45982,
+      "details": 76405,
+      "self": 0
+    },
+    "samples": {
+      "waist": 2.779,
+      "waistUnderCoat": 9.016,
+      "heel": 4.21,
+      "ankle": 4.24,
+      "ankleUnderCuff": 12.109,
+      "calf": 5.211,
+      "kneeThigh": 4.048,
+      "rightHandVertex": 10.655,
+      "leftHandVertex": 11.002
+    },
+    "groundMm": 0,
+    "footAboveSoleMm": 9.24,
+    "contacts": [
+      14,
+      14
+    ]
+  },
+  "footwear": {
+    "body-1": {
+      "painted": 711,
+      "bottom": 715,
+      "offset": 4,
+      "rows": [
+        662,
+        699
+      ],
+      "samples": 76,
+      "meanPx": 4.651,
+      "p95Px": 7.577,
+      "maxPx": 8,
+      "meanCentreShiftPx": 0.112,
+      "meanAbsoluteWidthErrorPx": 9.303
+    },
+    "body-4": {
+      "painted": 710,
+      "bottom": 714,
+      "offset": 4,
+      "rows": [
+        660,
+        698
+      ],
+      "samples": 78,
+      "meanPx": 4.205,
+      "p95Px": 9.25,
+      "maxPx": 10,
+      "meanCentreShiftPx": 3.872,
+      "meanAbsoluteWidthErrorPx": 4.667
+    },
+    "body-3": {
+      "painted": 711,
+      "bottom": 720,
+      "offset": 9,
+      "rows": [
+        661,
+        699
+      ],
+      "samples": 78,
+      "meanPx": 4.707,
+      "p95Px": 23.167,
+      "maxPx": 24.429,
+      "meanCentreShiftPx": 4.22,
+      "meanAbsoluteWidthErrorPx": 8.869
+    },
+    "body-5": {
+      "painted": 711,
+      "bottom": 720,
+      "offset": 9,
+      "rows": [
+        661,
+        699
+      ],
+      "samples": 78,
+      "meanPx": 5.041,
+      "p95Px": 21,
+      "maxPx": 22,
+      "meanCentreShiftPx": -1.464,
+      "meanAbsoluteWidthErrorPx": 9.466
+    },
+    "body-2": {
+      "painted": 712,
+      "bottom": 721,
+      "offset": 9,
+      "rows": [
+        663,
+        700
+      ],
+      "samples": 76,
+      "meanPx": 8.612,
+      "p95Px": 18.5,
+      "maxPx": 19.5,
+      "meanCentreShiftPx": 1.48,
+      "meanAbsoluteWidthErrorPx": 17.224
+    },
+    "body-6": {
+      "painted": 712,
+      "bottom": 721,
+      "offset": 9,
+      "rows": [
+        663,
+        700
+      ],
+      "samples": 76,
+      "meanPx": 6.535,
+      "p95Px": 14.5,
+      "maxPx": 15.5,
+      "meanCentreShiftPx": -0.064,
+      "meanAbsoluteWidthErrorPx": 13.069
+    },
+    "rear-1": {
+      "painted": 1401,
+      "bottom": 1417,
+      "offset": 16,
+      "rows": [
+        1304,
+        1377
+      ],
+      "samples": 148,
+      "meanPx": 20.649,
+      "p95Px": 27.25,
+      "maxPx": 37.5,
+      "meanCentreShiftPx": 2.372,
+      "meanAbsoluteWidthErrorPx": 41.297
+    },
+    "rear-2": {
+      "painted": 1401,
+      "bottom": 1417,
+      "offset": 16,
+      "rows": [
+        1304,
+        1377
+      ],
+      "samples": 148,
+      "meanPx": 22.304,
+      "p95Px": 29,
+      "maxPx": 32.75,
+      "meanCentreShiftPx": 1.601,
+      "meanAbsoluteWidthErrorPx": 44.608
+    }
+  },
+  "role": "port-watch",
+  "parts": 1138,
+  "triangles": 969104,
+  "mesh": "d10b3b31208a468e7e5c225ec97f7bcc9065771dbba3f665079861e493dbc829",
+  "results": {
+    "body-1": {
+      "rows": [
+        320,
+        620
+      ],
+      "samples": 602,
+      "meanPx": 2.469,
+      "p95Px": 9,
+      "maxPx": 12,
+      "meanCentreShiftPx": 0.484,
+      "meanAbsoluteWidthErrorPx": 4.81,
+      "render": "7e9f9a7bac8103a9516ea8875a58de68ecf73089d81dc4b362c631ea0cb1bc5f"
+    },
+    "body-4": {
+      "rows": [
+        317,
+        618
+      ],
+      "samples": 604,
+      "meanPx": 2.625,
+      "p95Px": 6.5,
+      "maxPx": 11,
+      "meanCentreShiftPx": 0.803,
+      "meanAbsoluteWidthErrorPx": 4.87,
+      "render": "3bd32c2f46b3f86e9a42130fbcccd27135c11edb4edbe92178b9cb270449b439"
+    },
+    "body-3": {
+      "rows": [
+        318,
+        619
+      ],
+      "samples": 604,
+      "meanPx": 2.305,
+      "p95Px": 5.25,
+      "maxPx": 10.875,
+      "meanCentreShiftPx": 0.945,
+      "meanAbsoluteWidthErrorPx": 4.366,
+      "render": "fd19ddd2978cb60dcd3871cdb89c201e694ef96dccb3cd63b10ffa27c19bb5cd"
+    },
+    "body-5": {
+      "rows": [
+        318,
+        619
+      ],
+      "samples": 604,
+      "meanPx": 2.368,
+      "p95Px": 6.083,
+      "maxPx": 8.583,
+      "meanCentreShiftPx": 0.858,
+      "meanAbsoluteWidthErrorPx": 4.282,
+      "render": "e9af35c2c3f912bd35363731748423bd917b7199913dda2aeb2ebf7be3e7fd93"
+    },
+    "body-2": {
+      "rows": [
+        320,
+        621
+      ],
+      "samples": 604,
+      "meanPx": 5.911,
+      "p95Px": 14.9,
+      "maxPx": 16.682,
+      "meanCentreShiftPx": 1.103,
+      "meanAbsoluteWidthErrorPx": 10.358,
+      "render": "1a3f003f99a2ae15b4831a3a8dd0934891e2ecfda9903a25f94d6e39c3aa2189"
+    },
+    "body-6": {
+      "rows": [
+        320,
+        621
+      ],
+      "samples": 604,
+      "meanPx": 4.066,
+      "p95Px": 8,
+      "maxPx": 12.875,
+      "meanCentreShiftPx": 1.603,
+      "meanAbsoluteWidthErrorPx": 5.707,
+      "render": "b8860ec54145e31defc5e7b692d8fc74d9a978ddc0131de52e976ef72fb227c1"
+    },
+    "rear-1": {
+      "rows": [
+        632,
+        1222
+      ],
+      "samples": 1182,
+      "meanPx": 15.436,
+      "p95Px": 28.5,
+      "maxPx": 36.958,
+      "meanCentreShiftPx": -2.879,
+      "meanAbsoluteWidthErrorPx": 29.832,
+      "render": "2e3511653e8230f21b26e8fb84134f526b1bb3b81546e138810689667a07ff06"
+    },
+    "rear-2": {
+      "rows": [
+        632,
+        1222
+      ],
+      "samples": 1182,
+      "meanPx": 16.199,
+      "p95Px": 32,
+      "maxPx": 38.875,
+      "meanCentreShiftPx": 5.827,
+      "meanAbsoluteWidthErrorPx": 29.876,
+      "render": "1c1a5fea372a61342cac299816394499285ee2139d9d46809f1fb3eee840d428"
+    }
+  },
+  "turns": [
+    {
+      "category": "turn",
+      "yaw": 0,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "23ba369002b08073cb39df79095274cbe9fc66c9eb2c431fca34d696dfe35929"
+    },
+    {
+      "category": "turn",
+      "yaw": 15,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "ad9bac1d3f4cbfaa95dfc2387aee317e8dd609757a69254659740db5dce26ff8"
+    },
+    {
+      "category": "turn",
+      "yaw": 30,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "05f9a68debea91a9d6a30d814173d7e36d13a1a1b4d4e5ef44b601c9be809d43"
+    },
+    {
+      "category": "turn",
+      "yaw": 45,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "7e0ca4b59ef5364e52dc1ad7c393f501cc46193c6fecfdf6a9b27d035515a08d"
+    },
+    {
+      "category": "turn",
+      "yaw": 60,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "8a5472a92c2303dee0d1b66a131f9fefd1838d66c1003ab12d7babfdb8995a0b"
+    },
+    {
+      "category": "turn",
+      "yaw": 75,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "9316399712c9fe4827650727618f017180c2e47336c41c6d904396862e97c903"
+    },
+    {
+      "category": "turn",
+      "yaw": 90,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "e7d8f192706f7256de21b6da80e392af422f524a7609578d8737c41b5e78698a"
+    },
+    {
+      "category": "turn",
+      "yaw": 105,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "aa92d9f87aa51ca1d6dbc53239ad9e34445494a8d72f9d2de3cc709936b1c98b"
+    },
+    {
+      "category": "turn",
+      "yaw": 120,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "a0a52cb063f04f5f9bcae1d90c604298e255d9a7cecd26f449317304c10c8531"
+    },
+    {
+      "category": "turn",
+      "yaw": 135,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "c632026a9edee65b9c87c3f43ce2bc025e44af6d229eca01c798ec55301f60b8"
+    },
+    {
+      "category": "turn",
+      "yaw": 150,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "4f7d8eede09d6cfe298e7bdc134bcb3a8b5affca2aebf41aad080f17901a3e49"
+    },
+    {
+      "category": "turn",
+      "yaw": 165,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "69db70a0d95864752945d361a91f0bc0b73d6312092d8928de7afd699759ca8c"
+    },
+    {
+      "category": "turn",
+      "yaw": 180,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "363b694143e87dfe900328d32eb168b9c0c7623ced83304767ba41b392a3e837"
+    },
+    {
+      "category": "turn",
+      "yaw": 195,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "2d20af32eef1c83ea8095eed17eabdb191c1214e923763e67e85149c16825db5"
+    },
+    {
+      "category": "turn",
+      "yaw": 210,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "a0c2355b6bbf107b103122f45789e0f7f683999bd5055530223a06fef05d2e25"
+    },
+    {
+      "category": "turn",
+      "yaw": 225,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "fcf08c9f804954424c161335917955fde7be75e4d82ac5d3ceea235d25810c27"
+    },
+    {
+      "category": "turn",
+      "yaw": 240,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "94a74c940e60af2f0fb1cf5016d3f87849b322606ba65c756dfc738e1fd0c526"
+    },
+    {
+      "category": "turn",
+      "yaw": 255,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "1205bcae43a8fe6bfe719da613fa8f46fb86b89cc72b23be150853620fa168c4"
+    },
+    {
+      "category": "turn",
+      "yaw": 270,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "4005500d8cd8be5ffd5c48ad4ad1596e7f48b2181a2a64d14a6dd5f5462e2683"
+    },
+    {
+      "category": "turn",
+      "yaw": 285,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "9f280dfe729803edb0f2198c5a621089e9bfb0c7a14c1f15aaacc600a3218c7c"
+    },
+    {
+      "category": "turn",
+      "yaw": 300,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "3f178a38a44bf8d7d0d6397f683c9b17a25fd734c5acea7dbb5b111c36d433a3"
+    },
+    {
+      "category": "turn",
+      "yaw": 315,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "b8b1815d0294e3c35ca8a82f3b3896a873623109fa531d0b27bb578dbec02024"
+    },
+    {
+      "category": "turn",
+      "yaw": 330,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "a50dde1cd8e9426f620a5e5ab64ca4e1a2bcd2f9c6698f952978d7e8684bce06"
+    },
+    {
+      "category": "turn",
+      "yaw": 345,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "b47be4ae71eb1df45b610d62ff5a60c9972f763f6c6fd487fdb15d22380fe76f"
+    },
+    {
+      "category": "detail",
+      "yaw": 85,
+      "pitch": 5,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "78e3b2e9ee5fb66c03e579c866f23a5098e426cd850a07865810722649d00ca3"
+    },
+    {
+      "category": "detail",
+      "yaw": 189,
+      "pitch": 0,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "1c8f4e54c2c07f4f101ca1cb6579ae4e9e3e4ad0491fb412a8391f708129bb3f"
+    },
+    {
+      "category": "detail",
+      "yaw": 29,
+      "pitch": 18,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "aa6891b867d1f0163352bf1a7d6e232b245b13904280773d0500456d5f5838e8"
+    },
+    {
+      "category": "detail",
+      "yaw": 90,
+      "pitch": 0,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "f7d2351205e55d3823320984c396a1742fead71fb3874facf98821c849116579"
+    },
+    {
+      "category": "detail",
+      "yaw": -134,
+      "pitch": 7,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "b5a6416c18e19cd3a849f7bcfaa0b2c2fd274ef296e742a5cdecb15d8adef882"
+    },
+    {
+      "category": "detail",
+      "yaw": 90,
+      "pitch": -90,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "6a41a44b1635f77dfdd33deedb00abd0a1adc05ca5eed3221e9158bd333eaf8e"
+    }
+  ],
+  "page": "cb2b695eee44ffbfaf3efd759dc0296bae189484c1b67aa90b49fb86e3c18169"
+}

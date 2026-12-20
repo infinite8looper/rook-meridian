@@ -103,3 +103,83 @@ node --test tests/guard-shirt.test.mjs
 # Only when the original service has stopped
 node scripts/play/guard-shirt-review.mjs serve "$GUARD_SHIRT"
 ```
+
+## Field trousers and boots 06
+
+[Registered comparison, enlarged soles and turns](http://127.0.0.1:9199/) · [Measurements](art-reference/hearth/guard-lower-06.json)
+
+The cargo flaps sit under his fingers. Each has two dark snaps, a reinforced edge and a folded bag with side gussets. The rear welts, shaped knee patches, outside seams and gathered ankles follow the standing and larger rear paintings. The lower pigment uses ten swatches from those sheets. Each boot has a curved counter and toe cap, padded collar, tongue, eight pairs of metal eyelets, crossed laces, a bow, a separate heel and split tread. The hidden tread pattern and the lace paths behind the tongue are inferred. The boot cuffs sit inside the trouser legs.
+
+The 04 stance and cameras remain fixed. Both heels and forefeet touch zero in world millimetres. The projected near soles are lower than the paintings by 4.92, 8.53, 11.26, 5.37, 11.26 and 7.30 px in body-1 through body-6. The two rear offsets are 17.16 and 17.11 px. The camera tilt makes the near foot project below the centre of the floor plane. The far sole is obscured in each profile. Extended foot pairs show ten extra rows for inspection. Native left and right silhouette error averages 3.39–6.62 px by standing view and 14.99 and 14.80 px by rear view.
+
+After rounding to 0.001 mm, the 481,563-triangle check found no strict body, upper, same-piece or boot versus trouser crossings. Touching trims within an assembly are counted separately. The 24 turns show no exposed blue below the waist outside the hands, no missing reverse coverage and no clipped lower parts. All five tests passed with both previous archives and the shirt. Two exports matched.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export GUARD_PORTRAIT="$reviews/guard-portrait-03" GUARD_STANCE="$reviews/guard-stance-04"
+export GUARD_SHIRT="$reviews/guard-shirt-05" GUARD_LOWER="$work/guard-lower-06"
+node scripts/play/guard-lower-review.mjs "$ROOK_DONOR" "$GUARD_PORTRAIT" "$GUARD_STANCE" "$GUARD_SHIRT" "$GUARD_LOWER" "$work/lower.json"
+cmp "$work/lower.json" docs/art-reference/hearth/guard-lower-06.json
+node --test tests/guard-lower.test.mjs
+# Only when the original service has stopped
+node scripts/play/guard-lower-review.mjs serve "$GUARD_LOWER"
+```
+
+## Hands and collar 07
+
+[Paired crops and isolated turns](http://127.0.0.1:9202/) · [Measurements](art-reference/hearth/guard-hands-07.json)
+
+Fourteen hand pairs and eight neckline pairs use the fixed 04 cameras. The isolated turns remove the trousers for a clear view of the palms. The camera looks up at the fingertips in the two nail details. All five plates on each hand are visible there. The 04 finger surface and joint guides stay fixed.
+
+Thirteen material masks from his own paintings keep the sleeves, pocket flaps and spaces between fingers out of the skin. The large rear turns supply the dorsal planes, tendons, palms and finger tones. Only eight clear right-thumbnail pixels and twelve left-thumbnail pixels remain in body-1. The individual nail shapes and free edges are inferred from his fitted fingers. The face-1 throat sample joins the existing jaw shading to the high collar.
+
+The 82-point return inside each cuff uses the original 05 edge. The smallest measured vertex distances to the wrist are 0.749 mm on his right and 0.672 mm on his left. The 30,326-triangle test found no strict crossing involving any addition. It permits contact along the shared lip. The 50 detected standing fingertip marks average 3.98 px error, the ten rear marks 11.67 px. His far left hand in rear-1 disappears behind the cargo pocket in this pose. The far right in rear-2 shows only a small strip. Neither far hand contributes fingertip marks.
+
+The two builds matched and all five tests passed.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export GUARD_PORTRAIT="$reviews/guard-portrait-03" GUARD_STANCE="$reviews/guard-stance-04"
+export GUARD_HANDS="$work/guard-hands-07"
+node scripts/play/guard-hands-review.mjs "$ROOK_DONOR" "$GUARD_PORTRAIT" "$GUARD_STANCE" "$GUARD_HANDS" "$work/hands.json"
+cmp "$work/hands.json" docs/art-reference/hearth/guard-hands-07.json
+node --test tests/guard-hands.test.mjs
+# Only when the original service has stopped
+node scripts/play/guard-hands-review.mjs serve "$GUARD_HANDS"
+```
+
+## Standing assembly 08
+
+[Pin viewer](http://127.0.0.1:9205/) · [Original paintings, overlays and 24 turns](http://127.0.0.1:9205/check.html) · [Measurements](art-reference/hearth/guard-standing-08.json)
+
+The model retains the 04 continuous body, hands, joint chains and locked head vertices, the 03 portrait details and helmet, the 06 lower uniform, and both 07 wrist linings and nail sets. It has 12,544 parts including individual hairs, 1,205,445 vertices and 2,165,987 triangles. **08 harness & finish** switches between the refined fit and the 07 assembly. **Previous cameras** changes the eight standing views with the stance held fixed. The comparison checkbox also restores the earlier assembly in the six portraits.
+
+The upper straps now ease over each shoulder and shade the cloth at the front anchors. In profile the earlier zip left a small triangular opening behind its upper end. The upper tape and teeth now follow the collar. Measuring the front depth at 920 points across x=−11 to +11 and y=1422–1461 mm reduces the maximum tape-to-stand offset from 5.49 to 2.09 mm. The compressed tape sits up to 0.18 mm inside the fold. The nape shadow now falls off gradually, with lighter shading beside the thumb joint.
+
+There are 69 adjusted parts including the strap returns and individual zipper teeth. The altered points are between y=1395.03 and 1481.20 mm. The assembled coat and 07 additions pass the strict skin and same-piece checks. All attached hardware remains connected. In the 24 full turns there are no blue construction pixels or edge clips. All eight standing crops fit their cells. The near soles still project below the painted marks and the larger rear paintings still differ most in stance and hand position. In rear-1 the far hand is hidden. The front of the helmet follows the close portrait, which lacks the bracket in the standing art.
+
+**Open visual issue.** The portrait shows a narrower throat opening with a dark high inner closure. In the model that closure is missing. The collar opens wider and the hood loops and upper outer collar stand farther from his neck. The zip adjustment closes the profile gap but leaves this fit difference for review.
+
+The two complete exports matched byte for byte. The pin test links the archived files into a temporary folder with its own log. It leaves the saved review untouched.
+
+Each value below is the unweighted mean of native views on one sheet. Overlap uses intersection over union of the whole silhouette. RGB is mean absolute channel error where the two silhouettes overlap. The earlier column uses original cameras on the two standing sheets and the 07 assembly in the portraits. The larger rear views and portraits show small increases in colour error. The shoulder and zip changes address local shape and visibility. These diagnostics do not establish a likeness.
+
+| Sheet | Earlier overlap | Current overlap | Earlier RGB | Current RGB |
+| --- | ---: | ---: | ---: | ---: |
+| Body | 0.8650 | 0.8953 | 15.16 | 14.72 |
+| Rear | 0.8228 | 0.8375 | 14.80 | 14.86 |
+| Face | 0.8955 | 0.8956 | 17.75 | 17.79 |
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export GUARD_STANDING="$work/guard-standing-08"
+node scripts/play/guard-standing.mjs "$ROOK_DONOR" "$reviews/guard-portrait-03" "$reviews/guard-stance-04" "$reviews/guard-shirt-05" "$reviews/guard-lower-06" "$reviews/guard-hands-07" "$GUARD_STANDING"
+node scripts/play/guard-standing-audit.mjs "$GUARD_STANDING"
+cmp "$GUARD_STANDING/audit.json" docs/art-reference/hearth/guard-standing-08.json
+node --test tests/guard-standing.test.mjs
+# Only when the original service has stopped
+node scripts/play/serve-layers.mjs "$GUARD_STANDING" 9205
+```
