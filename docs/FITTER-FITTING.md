@@ -110,3 +110,33 @@ node --test tests/fitter-shirt.test.mjs
 # Only when the original service has stopped
 node scripts/play/fitter-shirt-review.mjs serve "$FITTER_SHIRT"
 ```
+## Lower coveralls and work boots 06
+
+[Compare the lower half](http://127.0.0.1:9181/) · [Measurements](art-reference/hearth/fitter-lower-06.json)
+
+In body-1 the pockets start near row 307, the fly stops near 375, and the knee patches span roughly 481–570. The gathered cuffs reach 629–634. The two profiles show diagonal seams under the rear pockets and narrow side reinforcements above the knees. The rag hangs over his left front pocket in the frontal and side views. In rear-2 it hangs beside the rear welt instead. The model follows the first placement and takes the two frayed tails and grime from rear-2. The hands remain blue.
+
+Each boot has a turned-out last, capped toe, heel counter, welt, raised arch, separate heel, 14 rolled eyelets and 15 lace passes. The rear views show the side rows most clearly. The reverse lacing, hidden edge of the tongue and underside tread are inferred. Ten patches inside the fitter’s own body and rear paintings supply the fabric, wiping cloth, leather and rubber.
+
+The trouser shell has three boundaries and Euler characteristic −1. Each joined boot has one collar opening and Euler characteristic 1. Both heels and forefeet meet the ground. At 0.001 mm precision there are no degenerate triangles, detached details or strict crossings through the body, upper garments, individual pieces or between the boots and trousers. Tread, eyelets, trim, sewn patches and the rag meet or overlap their supports. The report counts these triangle pairs separately and excludes reversed render faces. The lower lining resolves the exposed insides of the trouser cuffs. Across 24 turns no reversed geometry adds silhouette pixels, no blue appears below 1050 mm outside the arms, and the central waist window remains covered.
+
+| Native pixels | Front | Right oblique | Right profile | Back | Left profile | Left oblique | Rear right | Rear left |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mean outer-edge error | 3.95 | 5.99 | 5.06 | 3.23 | 4.40 | 3.52 | 11.91 | 12.44 |
+| Near sole below painting | 4.53 | 8.37 | 12.11 | 5.57 | 12.11 | 8.13 | 16.31 | 15.24 |
+
+The edge measurement uses heights 964–66 mm and includes hands where they form the silhouette. The profile boots overlap and the rear paintings place the legs farther apart. The standing cameras put the nearest sole up to 3.11 pixels beyond the native cell. The foot comparisons add ten empty rows below the art without moving the model or cameras.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export FITTER_PORTRAIT="$reviews/fitter-portrait-03"
+export FITTER_STANCE="$reviews/fitter-stance-04"
+export FITTER_SHIRT="$reviews/fitter-shirt-05"
+export FITTER_LOWER="$work/fitter-lower-06"
+node scripts/play/fitter-lower-review.mjs "$ROOK_DONOR" "$FITTER_PORTRAIT" "$FITTER_STANCE" "$FITTER_SHIRT" "$FITTER_LOWER" "$work/lower.json"
+cmp "$work/lower.json" docs/art-reference/hearth/fitter-lower-06.json
+node --test tests/fitter-lower.test.mjs
+# Only when the original service has stopped
+node scripts/play/fitter-lower-review.mjs serve "$FITTER_LOWER"
+```
