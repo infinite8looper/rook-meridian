@@ -282,7 +282,7 @@ const motorCast=(()=>{
   const stride=along*12*Math.PI/distance,swing=gait*Math.sin(stride);
   const breath=.0024*Math.sin(time*1.56+phase*4);
   const rook=role==='rook',lead=actor.load||0,focus=actor.focus||0,sideLoad=rook?-1:1;
-  const tilt=restHands?(rook?-.552+.064*lead:-.461-.135*lead)-.024*focus:actor.seatLean||-.02;
+  const tilt=restHands?(rook?-.607+.045*lead:-.52-.114*lead)-.024*focus:actor.seatLean||-.02;
   const turn=restHands?sideLoad*(-.177-(rook?-.158:.074)*lead+.09*(1-focus)):.03*swing;
   const roll=restHands?sideLoad*(.053-.099*lead):.015*swing;
   const torso=V.basis(turn,tilt,roll);
@@ -328,7 +328,7 @@ const motorCast=(()=>{
    }
    let wrist=chest(w),hand=torso;
    if(grips){
-    const contact=local(active?actor.pad:grips(side));
+    const contact=local(active?actor.pad:brace&&actor.supportMark||grips(side));
     const toward=V.unit([contact[0]-shoulder[0],0,Math.max(.21,contact[2]-shoulder[2])]);
     const direction=Math.atan2(toward[0],toward[2]);
     // Kade starts beside the plate and pivots about the middle pad as
@@ -343,7 +343,7 @@ const motorCast=(()=>{
     }
     let aim=direction;
     if(active)aim+=amount*((rook?1.34:2.57)-yaw-direction)-sweep;
-    else if(brace)aim=(rook?1.11:1.954)-yaw;
+    else if(brace)aim=(rook?1.34:1.70)-yaw;
     // These are wrist angles. The fallback actor has a rigid hand with
     // a different rest axis and keeps its own palmPitch in the room.
     const pitch=active?(role==='rook'?-.55:-.33)*amount-(rook?.09:.13)*(1-amount):brace?(data.support?.pitch??(rook?.065:-.128)):0;
@@ -375,8 +375,10 @@ const motorCast=(()=>{
     }
    }
    let pole=[side*.42,-.65,-.77];
-   if(brace)pole=[side*.65,-.53,-.8];
-   if(active)pole=rook?V.add([-.92,-.80,-.55],V.mul(hand[1],.42)):[1.29,-.78,-.69];
+   // Let the planted forearm take weight near the edge of the bench.
+   // The free elbow has to swing wider to clear the ribs during the pass.
+   if(brace)pole=[side*(rook?.23:.19),-.88,-.98];
+   if(active)pole=rook?V.add([-1.17,-.80,-.55],V.mul(hand[1],.42)):[1.29,-.78,-.69];
    const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),pole);
    const hip=hipAt(h),ankle=steps[+(side>0)];
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
