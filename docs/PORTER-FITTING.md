@@ -45,3 +45,43 @@ cmp "$scratch/first.json" "$scratch/second.json"
 cmp "$scratch/first.json" docs/art-reference/hearth/porter-portrait-03.json
 PORTER_03="$scratch/first" node --test tests/porter-portrait.test.mjs
 ```
+
+## Standing 04
+
+[Compare eight clothed views](http://127.0.0.1:9173/) · [Four-way audit](art-reference/hearth/porter-stance-04.json)
+
+The read-only page receives only paintings, blue engineering silhouettes and projected marks. Switch **Initial body** and **Prior cameras** independently. Each combination uses the same portrait geometry above 1475 working mm, including 68,211 skin vertices, 136,326 skin triangles, the oral seal, both eyes and 15,644 fibres. The curl apex is 1740.417 in the 1743 mm fit, about 2.46 mm below nominal stature after scaling to 1660. This fit preserves portrait 03 even where painted hair sits higher.
+
+I set the crown and tread from each cell. The oblique torso yaws are +41°, −32°, +143° and −145°. The front and rear standing axes are x253 and x168. Profile axes x194 and x132.5 register the visible wrists, shoulders and feet. The left hand in body 2 is painted but all 21 hand slots are null. The overlay places its fingertips slightly too far out. Its wrist remains a separate pose observation. The far arms and legs in the two profiles are excluded. All other detected hands count, including partly concealed rear thumbs. The two near rear hands end near row 775 in the art.
+
+The donor shoulder seam shares its edge indices with the neck. The upper arm and torso fit allows for sleeve and side panel thickness. The thumbs move inward and open forward, the left ring and middle fingers separate in depth, and the weighted skin follows all 30 measured segment lengths. Both wrists share one rest point with the corresponding hand base. Two folded toe webs needed local smoothing after changing ankle position and foot spread. The surface is connected and closed. The 72,164 triangles crossing or below the portrait cut go from 788 strict intersection pairs to zero. Sampled hand-to-thigh gaps are 34.28 mm left and 33.84 right before the trousers. Both heels sit at 30.03 mm and the balls at 30.31 mm, leaving room for lining and tread. The farther foot projects higher than the nearer foot in profile.
+
+| Native pixel mean | Initial | Cameras only | Stance only | Both |
+|---|---:|---:|---:|---:|
+| Main pose (56) | 4.65 | 4.16 | 5.52 | 4.50 |
+| Main fingers (180) | 5.45 | 4.85 | 5.21 | 3.21 |
+| Main wrists (10) | 5.10 | 4.17 | 6.03 | 4.54 |
+| Rear pose (22) | 15.28 | 16.44 | 13.31 | 14.96 |
+| Rear fingers (80) | 17.34 | 15.31 | 18.21 | 15.76 |
+| Rear wrists (3) | 10.02 | 11.12 | 12.97 | 13.80 |
+
+Main fingertip mean / maximum are 3.11 / 6.19 px. The rear cells have nearly twice the density and much larger disagreement. Fingertips there average 16.08 px, reaching 41.40 px at a thumb. The near hand bottoms project 6.45 and 5.59 px low. Rear wrist error rises and the painted heads turn farther than the torsos. Both near rear heels are inside the boot contours and both profiles have zero foot spill. The far rear toes still reach 23.27 and 18.64 px beyond the masks. The paintings splay one boot much farther than its mate. Keep these offsets visible when fitting the later boot layers. A separate pose per painting would hide this disagreement.
+
+### Repeat 04
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PORTER_03="$reviews/porter-portrait-03"
+scratch=$(mktemp -d /private/tmp/porter-stance.XXXXXXXX)
+for pass in first second
+do
+  node --max-old-space-size=4800 scripts/play/porter-stance-review.mjs "$ROOK_DONOR" "$PORTER_03" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/porter-stance-04.json
+PORTER_04="$scratch/first" node --test tests/porter-stance.test.mjs
+```
+
+Serve a matching page with `node scripts/play/porter-stance-review.mjs serve "$scratch/first"` when port 9173 is free. This stage accepts no writes or pin requests.
+Two independent local builds matched across the complete page, report and rendered crops. Five checks passed, covering the four viewer states, head freeze, bone lengths, connected surface and server restrictions.

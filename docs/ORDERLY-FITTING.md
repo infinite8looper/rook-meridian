@@ -62,3 +62,52 @@ ORDERLY_PORTRAIT="$work/first" node --test tests/orderly-portrait.test.mjs
 Both builds and reports matched byte for byte, including the archived copy of study `a1261ed192b3fc55`. All seven tests passed. The viewer script replayed a pin with ten switches, angle, focus and zoom. The notes endpoint was tested on a disposable copy, leaving the live log untouched. The comparison script exercised 0%, 50% and 100% overlays. All 24 sampled turns passed the inner coverage and border checks. Browser layout and personal approval are still open. Revisit the angular edge above each ear and the nose tip in the dressed review.
 
 If the review port is free, use `node scripts/play/serve-layers.mjs "$reviews/orderly-portrait-03" 9171`. Preserve the pin log next to the archive.
+
+## Standing 04
+
+[Compare the blue standing form against the eight paintings](http://127.0.0.1:9174/). The read-only page includes 32 opaque blue silhouette overlays, the original two standing sheets and projected marks. It contains no body mesh or exposed anatomy. The two switches isolate the effect of camera registration and the change in stance. This is a neutral fitting study. Browser layout and visual approval remain open.
+
+### Registration and posture
+
+The [fit](../scripts/play/orderly-stance.mjs) uses his own 01 observations and the verified donor. The initial form carries the 03 head at the original automatic standing cameras. The new fit estimates the two front oblique yaws and centres from the body landmarks before a small correction for the zip and cuffs. The body turns are 0°, 41°, 90°, 180°, −90° and −26.5°. The two rear cameras fit the already fixed pose at 142.25° and −144.75°. Rear marks never enter the joint solve. The outlines cover 2172 × 724 and 1086 × 1448 source sheets with six different cell widths in the first sheet. The shared contour selector removes a large false background component in body 5. The originals are unchanged.
+
+Each profile omits the invisible side. Pose points require confidence above 0.65. Rear 1 lacks a far hand chain. Rear 2 has one, including a partly hidden thumb. Its locations are diagnostic. The new stance pairs shoulder and hip centres, preserves differences in wrist height and turns the thumbs toward the palm with their own bone weights. The finger axes follow the sampled bends, with the last marker recessed along each terminal bone to stay inside the smoothed pad. The arm and trunk separate below the deltoid, with local smoothing at the underarm and thumb web. Future boots have a heel gap of 39.87 fitting mm and a forefoot gap of 37.70 fitting mm above the sole plane. The scale for final assembly is 1750/1738.947.
+
+The [audit](art-reference/hearth/orderly-stance-04.json) checks the 03 portrait page, all source hashes, every original hair layer, both eye centres and the exact cut at 1478 mm. The rounded standing surface is connected with 92,124 vertices, 184,244 triangles and Euler characteristic 2. Strict crossings below the cut fell from 299 to zero. Both wrists and all 130 finger samples are inside their corresponding hands by odd crossing counts in both depth directions. The minimum depth gap to a finger sample is 1.85 mm. The minimum sampled hand-to-thigh vertex distances are 20.97 mm on his left and 22.49 mm on his right. These checks cannot establish clearance to future pockets or sleeves.
+
+### Comparison
+
+All means below are native pixel distances. The six standing cells provide 60 pose and 200 finger marks. The two higher resolution rear cells provide 23 pose and 60 finger marks.
+
+| Sheet | Fit | Pose | Fingers | Tips | Shoulders | Wrists | Thumbs |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Standing | Initial | 6.24 | 5.92 | 5.41 | 3.81 | 6.11 | 7.76 |
+| Standing | Cameras only | 6.75 | 6.00 | 5.66 | 4.56 | 6.90 | 9.39 |
+| Standing | Stance only | 7.26 | 6.27 | 5.86 | 5.81 | 6.61 | 5.64 |
+| Standing | Current | 5.55 | 3.43 | 3.55 | 3.02 | 4.82 | 3.65 |
+| Rear | Initial | 16.17 | 18.80 | 21.49 | 9.69 | 10.04 | 11.07 |
+| Rear | Cameras only | 16.01 | 13.73 | 15.48 | 12.57 | 7.12 | 10.14 |
+| Rear | Stance only | 12.56 | 16.54 | 16.78 | 6.93 | 9.05 | 15.69 |
+| Rear | Current | 11.54 | 10.50 | 10.85 | 6.90 | 5.50 | 10.18 |
+
+The current near fingertips extend 2.77 and 5.58 px below the rear paintings, down from 10.18 and 13.52 px. Crest rows are within one pixel in every view. The rear paintings turn the head farther than the torso. The model follows the torso, leaving projected eye offsets of −30.56 and +22.15 px horizontally. Body 2 pose error rose from 4.77 to 6.02 px. Wrist-band spill increased in body 6 and foot spill increased in bodies 1 and 3. Some toes and heels still project outside the rear boot shapes. The shoulder and boot boundaries measure the clothing as painted. They do not directly establish the shape underneath.
+
+### Reproduce the standing view
+
+Use the portrait prerequisites and a fresh workspace.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export ORDERLY_PORTRAIT="$reviews/orderly-portrait-03"
+work="$(mktemp -d)"
+for n in first second
+do
+  node scripts/play/orderly-stance-review.mjs "$ROOK_DONOR" "$ORDERLY_PORTRAIT" "$work/$n" "$work/$n.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/orderly-stance-04.json
+ORDERLY_STANCE="$work/first" node --test tests/orderly-stance.test.mjs
+~~~
+
+Both builds and reports were byte-identical. The six tests passed on the fresh and archived pages. The live page hash starts with `79929d00cdd3586a`. To restart on a free port, use `node scripts/play/orderly-stance-review.mjs serve "$reviews/orderly-stance-04"`.
