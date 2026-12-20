@@ -723,21 +723,28 @@ test('the Waylark launcher catches a crane cable on a pass where its hull clears
  const run=game();run(`p.system='Honshu';spawnLocal();enterFlight();
   const yard=laneRoutePort('Yukawa Shipyard');world=[yard];flight.direction=V.basis(0,1.55,0);
   const rot=V.basis(yard.yaw,yard.pitch,yard.roll),cable=mountToWorld([4.7604,1.57,2.506],yardWorksCenter(yard,rot),rot,yard.scale);
-  const from=V.add(cable,[1,-3.5,-10.37]),end=V.add(from,[0,0,10]);flight.pos=from;flight.speed=90;
+  // Stop 43 cm earlier along the cable pass to clear the broader wing.
+  const from=V.add(cable,[1,-3.5,-10.8]),end=V.add(from,[0,0,10]);flight.pos=from;flight.speed=90;
   const avoid=autopilotObstacle({pos:end},flight),sight=berthSurface(yard,from,[0,0,1],10);flight.pos=end;
   const contact=(part,anchor,axes,size)=>berthBodyContact(yard,(fixed,pos,basis,scale)=>
    sweepHullMesh(part,V.sub(anchor,[0,0,10]),anchor,axes,size,fixed,pos,basis,scale));
   const hull=contact(shipMesh(ship().model),end,flight.direction,pilotHullScale);
   const rack=missileRackFrame(),launcher=contact(rack.model(),rack.pos,rack.basis,.36);
+  const oldEnd=V.add(cable,[1,-3.5,-.37]),shift=V.sub(oldEnd,end);
+  const oldHull=contact(shipMesh(ship().model),oldEnd,flight.direction,pilotHullScale);
+  const oldLauncher=contact(rack.model(),V.add(rack.pos,shift),rack.basis,.36);
   const fitted=berthBodyContact(yard,fittedPilotSweep(from,end).mesh);
   flight.vel=[0,0,120];const shield=p.shield;sweepFlightSolids(from,end);
   const stop=dist(from,flight.pos),damaged=p.shield<shield;
   const sparks=debris.filter(q=>q.streak),nearCable=sparks.every(q=>Math.hypot(q.pos[0]-cable[0],q.pos[2]-cable[2])<1.7);
   flight.pos=V.add(end,[6,0,0]);const clear=flight.pos.slice();sweepFlightSolids(V.add(from,[6,0,0]),clear);`);
+ assert.ok(run('oldLauncher.distance>8&&oldLauncher.distance<oldHull.distance&&oldHull.distance<10'));
  assert.equal(run('hull'),null);assert.equal(run('sight'),null);assert.ok(run('!!avoid'));assert.ok(run('launcher.distance>8&&launcher.distance<10'));
  assert.ok(run("fitted.fitting==='Launcher'&&stop<=fitted.distance&&stop>fitted.distance-.6&&damaged"));
  assert.ok(run('dist(clear,flight.pos)<.0001&&sparks.length>0&&nearCable'));
- run(`flight.direction=V.basis();flight.pos=[0,0,0];flight.mountAim={0:{axis:[0,0,1]}};
+ // Bank around the direction of travel so the wing clears the cable while
+ // the straight muzzle still just grazes it. Keep the same pass for slew.
+ run(`flight.direction=V.basis(0,0,.9);flight.pos=[0,0,0];flight.mountAim={0:{axis:[0,0,1]}};
   const muzzle=playerMountPose(0,false,U.guns[0]).muzzle;
   const gunStart=V.sub(V.add(cable,[.07,.25,-9.7]),muzzle);flight.pos=V.add(gunStart,[0,0,9.57]);
   const graze=()=>berthBodyContact(yard,fittedPilotSweep(gunStart,flight.pos).mesh);
@@ -752,10 +759,14 @@ test('weapon fire and a fitted ship distinguish Amber Rest slip crossbars from o
   const metal=ray(0),opening=ray(5.22);const pass=(z,roll=0)=>{
    const start=[.1,30,z],end=[.1,-30,z];flight.pos=end;flight.direction=V.basis(0,0,roll);flight.vel=V.mul(down,110);
    sweepFlightSolids(start,end);return dist(start,flight.pos);
-  };const stopped=pass(0),level=pass(5.22),through=pass(5.22,.4);
+  };
+  // The inner edge of the right rail is at x=3.6. At x=.1 the Waylark
+  // wingtip reaches x=3.74 at .4 rad of bank and x=3.58 at .5 rad.
+  const stopped=pass(0),level=pass(5.22),shallow=pass(5.22,.4),through=pass(5.22,.5);
   const far=add('kesselFrame','Far crossbar',[0,-15,0],{size:[12,18,205],r:105});
   world=[far,frame];const reversed=pass(0);`);
  assert.ok(run('metal>20&&metal<23&&opening===null'));assert.ok(run('stopped<metal&&level<60&&Math.abs(through-60)<.0001'));
+ assert.ok(run('level<shallow&&shallow<60'));
  assert.ok(run('Math.abs(reversed-stopped)<.0001'));
 });
 

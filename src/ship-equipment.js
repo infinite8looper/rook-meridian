@@ -214,12 +214,14 @@ function playerSocket(slot,turret,craft=flight){return weaponSocketFrame(ship().
 function equipmentAimBasis(axis,hullBasis,ventral=false){
  const up=V.mul(hullBasis[1],ventral?-1:1);let right=V.cross(up,axis);if(V.len(right)<.001)right=hullBasis[0];right=V.unit(right);return [right,V.unit(V.cross(axis,right)),axis];
 }
-function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=false,r=renderer,shoe=null){
+function renderArticulatedWeapon(index,anchor,axis,center,hullBasis,ventral=false,r=renderer,shoe=null,writ=false,lift=0){
  const up=V.mul(hullBasis[1],ventral?-1:1),planar=V.sub(axis,V.mul(up,V.dot(axis,up))),yawAxis=V.len(planar)>.001?V.unit(planar):hullBasis[2];
  const base=ventral?[V.mul(hullBasis[0],-1),up,hullBasis[2]]:hullBasis;
+ if(writ)return WaylarkWeapon.draw(r,anchor,center,equipmentAimBasis(yawAxis,hullBasis,ventral),
+  equipmentAimBasis(axis,hullBasis,ventral),base,shoe,lift);
  r.mesh(shoe?.key||'equipment-base',shoe?.model||Items.mountBase,anchor,.36,base);
  r.mesh('equipment-yoke',Items.mountYoke,anchor,.36,equipmentAimBasis(yawAxis,hullBasis,ventral));
- r.mesh('mounted-gun-'+index,()=>Items.mountedWeapon(U.guns[index]),center,.36,equipmentAimBasis(axis,hullBasis,ventral));
+ r.mesh(index===0?'mounted-gun-0-standard':'mounted-gun-'+index,()=>Items.mountedWeapon(U.guns[index]),center,.36,equipmentAimBasis(axis,hullBasis,ventral));
 }
 function markMountFired(owner,key){
  owner.mountFired=owner.mountFired||{};owner.mountShots=owner.mountShots||{};owner.mountFired[key]=simTime;owner.mountShots[key]=(owner.mountShots[key]||[]).filter(time=>simTime-time<.25);owner.mountShots[key].push(simTime);
@@ -269,9 +271,17 @@ function updatePlayerEquipment(dt){
  }
 }
 function playerMountPose(slot,turret,spec,craft=flight){
- const {anchor,basis,shoe}=playerSocket(slot,turret,craft),state=craft.mountAim?.[turret?'t'+slot:String(slot)],axis=worldWeaponAxis(state?.axis||[0,0,1],basis);
- const key=turret?'t'+slot:String(slot),recoil=mountRecoil(craft,key);
- const center=V.sub(anchor,V.mul(axis,recoil));return {shoe,anchor,center,axis,muzzle:V.add(center,V.mul(axis,spec?.splitBeam ? .48 : .72)),socketBasis:basis,basis:equipmentAimBasis(axis,basis,turret&&slot%2===1)};
+ const {anchor:seat,basis,shoe}=playerSocket(slot,turret,craft);
+ const key=turret?'t'+slot:String(slot),local=craft.mountAim?.[key]?.axis||[0,0,1];
+ const axis=worldWeaponAxis(local,basis),recoil=mountRecoil(craft,key);
+ // Pose once for rendering, muzzle, ship sweeps and ammunition. The foot
+ // stays on the gun shoe while its bearing clears the wing and drive.
+ const writ=!turret&&spec?.registry==='Justice Mk I';
+ const lift=writ&&ship().model===0?WaylarkWeapon.lift(local,slot):0;
+ const anchor=lift?V.add(seat,V.mul(basis[1],lift)):seat;
+ const center=V.sub(anchor,V.mul(axis,recoil));
+ return {shoe,anchor,center,axis,writ,lift,muzzle:V.add(center,V.mul(axis,spec?.splitBeam ? .48 : .72)),
+  socketBasis:basis,basis:equipmentAimBasis(axis,basis,turret&&slot%2===1)};
 }
 function missileRackFrame(craft=flight){
  const spec=U.secondaries[p.secondary];
@@ -373,7 +383,7 @@ function visitPlayerEquipment(craft,r){
  }
  for(const mount of weaponMounts()){const turret=mount.key.startsWith('t'),slot=turret?+mount.key.slice(1):+mount.key,spec=U.guns[mount.index],pose=playerMountPose(slot,turret,spec,craft);
  r.fitting?.(mount.label,mount);
- renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r,pose.shoe);
+ renderArticulatedWeapon(mount.index,pose.anchor,pose.axis,pose.center,pose.socketBasis,turret&&slot%2===1,r,pose.shoe,pose.writ,pose.lift);
  const age=simTime-(craft.mountFired?.[mount.key]??-100);if(age>=0&&age<.09)r.glow?.(pose.muzzle,spec.color,1.4*(1-age/.09));
  }
  const generator=hardwareSpec('shield'),caseStage=p.shieldCases?Math.floor((fittedShieldCase(generator)?.wear||0)*4):0;
