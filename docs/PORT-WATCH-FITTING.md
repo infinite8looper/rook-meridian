@@ -120,3 +120,58 @@ PORT_WATCH_07="$scratch/first" node --max-old-space-size=5000 --test tests/port-
 # When port 9210 is free
 node scripts/play/port-watch-hands-review.mjs serve "$scratch/first"
 ```
+
+## Dressed neutral 08
+
+[Compare fourteen paintings and 24 turns](http://127.0.0.1:9211/check.html) · [Rotate and pin](http://127.0.0.1:9211/) · [Audit](art-reference/hearth/port-watch-standing-08.json)
+
+**Previous cameras** switches between two registrations of the same fixed standing pose. Open a caption to inspect that frame and place a pin. Pin replay restores the study, view, focus, zoom, angle and sixteen switches. The nine layer controls cover the uniform, garment trim and harness, trousers, boots, separate nape strap, cropped hair, helmet, sling and brows. Turning off the sling also hides the nape strap. Covered regions stay opaque blue beneath the clothing.
+
+The 07 surface is continuous through the wrists and neckline. Tests check the 03 hair and helmet, 04 portrait cut, 05 jacket, 06 trousers and boots, and 07 skin and ten nails against their original exports. Each new plate includes a face, backing and four edges. The 54 extra surfaces include a rolled inner collar, ribbed vest insert, folded webbing below the side buckles, waist backing strip and nape web. The 08 pass also separates the radio flap from its case with additional shading, adds wear to the helmet and reduces the highlights on both thumbnails.
+
+The standing paintings show dark webbing behind the ears. The face paintings omit it. Switch off **Nape strap** to compare the portrait version. The first draft wrapped the nose projection around the back of the neck. A front-sector exclusion and a strap-envelope regression check now prevent that. The black mark at the bottom of face 3 is the tip of the radio antenna. A mesh-ID check on body 3 shows it joining the antenna sleeve. The narrow visible gaps at the armpits are background.
+
+The upper garment and nape check covers 226,660 triangles. No strict intersections were found against the skin, within the tested body sections or within individual panels. This check excludes contact between trim pieces, embedded hair roots and joints within the equipment. None of the dressed views, earlier cameras or 24 turns show the covered blue form. Every turn stays within the frame. The comparisons use four samples per pixel.
+
+| Cell | Earlier overlap | Fitted overlap | Earlier RGB error | Fitted RGB error |
+|---|---:|---:|---:|---:|
+| body-1 | 0.89884 | 0.91559 | 14.165 | 13.628 |
+| body-2 | 0.81589 | 0.88129 | 17.06 | 16.035 |
+| body-3 | 0.87128 | 0.90982 | 17.105 | 17.355 |
+| body-4 | 0.89199 | 0.9085 | 13.14 | 13.38 |
+| body-5 | 0.88684 | 0.89835 | 16.148 | 15.86 |
+| body-6 | 0.86593 | 0.89973 | 16.737 | 15.933 |
+| rear-1 | 0.83704 | 0.82592 | 16.58 | 16.561 |
+| rear-2 | 0.82799 | 0.82006 | 16.267 | 16.7 |
+| face-1 | — | 0.81746 | — | 14.729 |
+| face-2 | — | 0.89586 | — | 21.559 |
+| face-3 | — | 0.92427 | — | 19.853 |
+| face-4 | — | 0.81939 | — | 15.475 |
+| face-5 | — | 0.92328 | — | 17.981 |
+| face-6 | — | 0.86948 | — | 19.788 |
+
+The front, side and front-oblique registrations improve silhouette overlap. Both rear registrations lose about one percentage point. The wide shoulder line, sleeve spacing and back yoke remain most apparent at the rear. The profile ears are softer than painted. The helmet and zipper show less irregular wear. The collar has a broader opening, the hands hang more openly, and the boots project lower and farther apart at the rear. The painted foot poses and rear head turns do not share one neutral stance. This study keeps the fixed pose and cameras for review.
+
+### Repeat 08
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PORT_WATCH_03="$reviews/port-watch-portrait-03"
+export PORT_WATCH_04="$reviews/port-watch-stance-04"
+export PORT_WATCH_05="$reviews/port-watch-shirt-05"
+export PORT_WATCH_06="$reviews/port-watch-lower-06"
+export PORT_WATCH_07="$reviews/port-watch-hands-07"
+scratch=$(mktemp -d /private/tmp/port-watch-standing.XXXXXXXX)
+for pass in first second
+do
+  mkdir "$scratch/$pass-images"
+  node --max-old-space-size=5300 scripts/play/port-watch-standing.mjs "$ROOK_DONOR" "$PORT_WATCH_03" "$PORT_WATCH_04" "$PORT_WATCH_05" "$PORT_WATCH_06" "$PORT_WATCH_07" "$scratch/$pass"
+  node --max-old-space-size=5300 scripts/play/port-watch-standing-audit.mjs "$scratch/$pass" "$scratch/$pass-images"
+done
+diff -qr "$scratch/first" "$scratch/second"
+diff -qr "$scratch/first-images" "$scratch/second-images"
+cmp "$scratch/first/audit.json" docs/art-reference/hearth/port-watch-standing-08.json
+PORT_WATCH_08="$scratch/first" node --max-old-space-size=5350 --test tests/port-watch-standing.test.mjs
+```
+
+Two exports reproduced the full folder and all 60 images exactly. Six tests passed including the exported page scripts and an isolated pin log. Serve with `node scripts/play/serve-layers.mjs "$scratch/first" 9211` when the port is free.

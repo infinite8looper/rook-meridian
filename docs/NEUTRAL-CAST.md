@@ -6,7 +6,9 @@
 
 [Earlier gallery 02](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have dressed pin viewers too. The medical porter, orderly and motor pool fitter also have dressed studies. The clerk and Slate medic have dressed studies. The guard and port watch have independent helmeted portraits. No pose, action, or in-game replacement has been approved here.
+**All 20 people in the seven rooms have individual dressed neutral models.** Only Rook 17 has Jeremy’s usable verdict, with reservations about the hands and forearm materials. The 99.5% threshold is retired. These are local review models. Posing and game replacement still await review.
+
+Start with the head, jaw, neck, shoulder width and silhouette. Then check the wrists, hands, seams, accessories and hairline. Compare at least one profile and a rear oblique as well as the front. The light and the camera can change the apparent shape. Use **Rotate & pin** to mark a good detail to preserve or a problem to fix. Include the body part and what looks off. Keep notes on the exact model you looked at. Older comparisons and the stage-specific tables below stay available.
 
 ### Restarting on the review Mac
 
@@ -19,7 +21,7 @@ node scripts/play/cast-restore.mjs "$reviews"
 node scripts/play/cast-desk.mjs "$reviews"
 ```
 
-For an offline check, run `node scripts/play/cast-restore.mjs "$reviews" --check`. These archives and pin logs live outside the repository. To publish a new local study, update its record in `scripts/play/cast-desk.json` with the exact study hash from its viewer and the zero-based embedded PNG index in its comparison. Inspect that frame against the source pair to confirm it shows the model. The desk reads changes on reload. Retain the previous archive and its pin log.
+For an offline check, run `node scripts/play/cast-restore.mjs "$reviews" --check`. These archives and pin logs live outside the repository. To publish a new local study, update its record in `scripts/play/cast-desk.json` with the exact study hash from its viewer and the zero-based embedded PNG index in its comparison. Inspect that frame against the source pair to confirm it shows the model. The desk reads changes on reload. Retain the previous archive and its pin log. The Rook 17 and Senet 07 comparisons have no front head crop. At startup the desk renders these two directly from the verified archives in memory. If an archive is missing it falls back to a full figure from that study.
 
 ## Motor pool and custody dressed studies 08
 
@@ -27,6 +29,8 @@ For an offline check, run `node scripts/play/cast-restore.mjs "$reviews" --check
 |---|---|---|---|---|
 | [Motor pool clerk](CLERK-FITTING.md) | [Pairs](http://127.0.0.1:9203/check.html) | [Viewer](http://127.0.0.1:9203/) | [Pins](http://127.0.0.1:9203/notes) | Neck width, collar braid, epaulettes, hands at hips |
 | [Slate medic](MEDIC-FITTING.md) | [Pairs](http://127.0.0.1:9204/check.html) | [Viewer](http://127.0.0.1:9204/) | [Pins](http://127.0.0.1:9204/notes) | Lobes, braids, neckline, shoulders and cargo pockets |
+| [Station guard](GUARD-FITTING.md) | [Pairs](http://127.0.0.1:9205/check.html) | [Viewer](http://127.0.0.1:9205/) | [Pins](http://127.0.0.1:9205/notes) | Wider collar, missing dark inner closure, shoulder straps and hands |
+| [Port watch](PORT-WATCH-FITTING.md) | [Pairs](http://127.0.0.1:9211/check.html) | [Viewer](http://127.0.0.1:9211/) | [Pins](http://127.0.0.1:9211/notes) | Shoulders, rear boot spacing, nape strap and radio. Toggle the strap when comparing the portrait. |
 
 ## Motor pool and custody portraits 03
 

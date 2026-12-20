@@ -1,9 +1,9 @@
 [
+ {"id": "port-watch", "name": "Port watch", "port": 9211, "revision": 8, "stage": "Dressed", "frame": 34, "study": "8ce88f366e6b810ecadf11ae504d612b62ddfea91273bd501769a56664fbfdb5"},
+ {"id": "guard", "name": "Station guard", "port": 9205, "revision": 8, "stage": "Dressed", "frame": 34, "study": "0f1e85b2e474d682aa510220276c2e8de1134e1eeea912750804cb0211ca5e7c"},
  {"id": "medic", "name": "Slate medic", "port": 9204, "revision": 8, "stage": "Dressed", "frame": 25, "study": "f1ef2721dc6a349c8824813f658673223325159f744a9f468b091d372c7bbbb7"},
  {"id": "clerk", "name": "Motor pool clerk", "port": 9203, "revision": 8, "stage": "Dressed", "frame": 34, "study": "b54f0048e5a66ee551fd4ffd7de1662c25814663c5f538bfd74d8b4d224daba6"},
- {"id": "guard", "name": "Station guard", "port": 9190, "revision": 3, "stage": "Portrait", "frame": 1, "study": "3881744d2a8b94cc63c50153d3dc935b639bcce8ade3328d77bd63fcac11bce4"},
  {"id": "fitter", "name": "Motor pool fitter", "port": 9187, "revision": 8, "stage": "Dressed", "frame": 34, "study": "5c4da073ac73f2f11599d827615045da8013354d4b4420b35f519214cb61ac1a"},
- {"id": "port-watch", "name": "Port watch", "port": 9206, "revision": 3, "stage": "Portrait", "frame": 1, "study": "ee4cd2341dfd6860c46fedcabbf3f1516ca4632684ddfb6a41c2e7e9228db7a2"},
  {"id": "porter", "name": "Arrivals porter", "port": 9185, "revision": 8, "stage": "Dressed", "frame": 34, "study": "78978accc0d9d245f3d84840021aac22e4bd770f76ea58466ce488d9d47f0d78"},
  {"id": "orderly", "name": "Medical orderly", "port": 9186, "revision": 8, "stage": "Dressed", "frame": 25, "study": "752c5fc9576ae0841ba8dff19b247e86f4aae7d8670123ea0b6fb520aace88ce"},
  {"id": "mair", "name": "Mair Bell", "port": 9167, "revision": 8, "stage": "Dressed", "frame": 34, "study": "962ff000dacb5b7161d61319de49ac7f9b094557fba816144415ad5bcdbdf0d7"},
