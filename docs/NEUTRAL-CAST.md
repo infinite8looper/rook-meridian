@@ -4,7 +4,17 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals father, daughter and patient have individual head and neck studies. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals father, daughter and patient have individual head and standing studies. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Standing comparisons 04
+
+These are read-only. The blue outline marks the underlying form. Move **Overlay** to compare it with the original painting or open any tile for a closer look. **Landmarks** shows the measured and projected points. Try **Initial body** and **Prior cameras** separately to see which changes came from the camera. For comments, include the character, angle, and switch settings.
+
+| All eight views | Close checks | Where the fit still differs |
+| --- | --- | --- |
+| [Father](http://127.0.0.1:9137/) | [Shoulders](http://127.0.0.1:9137/#shoulders) · [Hands](http://127.0.0.1:9137/#hands) | Rear hands, boot spacing and the turned heads in the paintings |
+| [Daughter](http://127.0.0.1:9138/) | [Hands](http://127.0.0.1:9138/#hands) · [Feet](http://127.0.0.1:9138/#feet) | Low fingertips and head direction in the rear paintings |
+| [Patient](http://127.0.0.1:9139/) | [Shoulders](http://127.0.0.1:9139/#shoulders) · [Hands](http://127.0.0.1:9139/#hands) | Left oblique sleeve and wrist, rear head direction |
 
 ## Arrivals family and patient portraits
 

@@ -30,7 +30,7 @@ export function engineering(meshes,rgba,ids,xyz,depth,w,h){
 }
 
 function draw(v,body,head){
- const scale=v.height===724?2:1,w=v.width*scale,h=v.height*scale;
+ const scale=v.height<1000?2:1,w=v.width*scale,h=v.height*scale;
  const show=p=>[...project(v,p).map(t=>t*scale),p[0]*v.sin+p[2]*v.cos];
  const pixels=shadeConstruction([...body,...head],show,blue,w,h,v.sin,v.cos,engineering);
  const native=scale===1?pixels:Buffer.alloc(v.width*v.height*4);

@@ -64,6 +64,13 @@ See [Kez](KEZ-FITTING.md), [the doctor](DOCTOR-FITTING.md) and [Tobin](TOBIN-STA
 - The [patient](PATIENT-FITTING.md) has no detected face on either full profile. Record the actual manual observations and repair the detached region in the standing mask separately. Check fringe, beard, moustache and lip opening as distinct surfaces.
 - All three gained silhouette overlap while losing colour accuracy on both profiles and the back. Record those regressions. The original gallery painted across material boundaries, so look at each layer independently as well as in the assembled head. Preserve the earlier comparison cameras.
 
+### From portrait to standing fit
+
+- Verify the embedded sheet dimensions against the original files. Calculate each crop from the native cell. The patient's sheet is 1774 × 887. Using the usual 2172 × 724 dimensions misaligns the whole painting. Use the same density on both axes when supersampling overlays.
+- Check for duplicate detections before solving the hands. The father's right profile assigns the one visible hand to both sides. Keep the source unchanged and exclude the duplicate from both the comparison and the count.
+- Verify the original cut before moving the shoulders. Compare the head and the centre of the neck vertex by vertex after the change. Inspect all six outer shoulder slopes against the coat. Freezing the entire portrait can accidentally lock a shoulder outside the jacket.
+- Compare the initial and adjusted cameras on both versions of the form. Record regressions and keep separate figures for rear paintings, where the heads turn and hands can be hidden. A better average can hide a weak fit at one angle.
+
 ## Checks from the Tobin, Kez and doctor portraits
 
 - Give each actor a separate lead, model, masks, measurements, comparison and pin log. With four active slots the primary can fit one person while two leads fit one each and a reviewer checks all three. Rotate specialists through free slots. Review results together before accepting them.

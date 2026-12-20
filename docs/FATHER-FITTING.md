@@ -56,3 +56,34 @@ node --test tests/father-portrait*.test.mjs
 ```
 
 Restart the archived viewer on an available port using `node scripts/play/serve-layers.mjs "$reviews/father-portrait-03" 9134`. Two independent builds matched, including the comparison. Checked all nine HTTP responses and replayed the ear detail, turn and layer switches in an isolated viewer. A disposable server saved a ten-switch pin and rejected the wrong switch count and a rear gaze pin. Interactive browser layout and responsiveness remain unverified.
+
+## Standing fit 04
+
+[Eight views](http://127.0.0.1:9137/) · [Hands](http://127.0.0.1:9137/#hands) · [Shoulder slope](http://127.0.0.1:9137/#shoulders) · [Feet](http://127.0.0.1:9137/#feet) · [Measurements](art-reference/hearth/father-stance-04.json)
+
+The read-only page overlays the blue construction silhouette on the original paintings. Select **Landmarks** and toggle **Prior cameras** and **Initial body** separately. Distances in the table use each sheet's own pixels. The rear paintings have roughly twice the scale of the standing row.
+
+| Mean error | Initial | Cameras only | Shape only | Combined |
+| --- | ---: | ---: | ---: | ---: |
+| Standing pose | 6.97 | 6.37 | 7.18 | 6.28 |
+| Standing fingers | 5.54 | 4.95 | 5.39 | 4.23 |
+| Rear pose | 29.90 | 19.01 | 28.02 | 17.56 |
+| Rear fingers | 49.45 | 23.93 | 43.19 | 20.11 |
+
+- The first pass preserved every vertex cut by the portrait, including the tops of both shoulders. That put the shoulders outside the raincoat. Keep the head above 1495 mm and the central neck fixed. Adjust only the outer slope within the crop. Across the six body cells the total number of shoulder-band pixels outside the painted silhouette fell from 1947 to 18. The rear views still show spill, particularly on the outer arms.
+- Fit a single wrist pivot, move the thumb away from the index finger, retain the length of every finger segment and smooth the webs. Exclude the second copy of the near hand on body-3. The [surface check](../scripts/play/father-stance-review.mjs) found 430 strict triangle crossings initially and zero below the head after fitting. The closest sampled hand and thigh points are 15.38 and 23.79 mm apart. Recheck with actual trousers.
+- Keep room for roughly 30 mm of tread. The rear boots disagree about the lateral spacing and turn of the feet. The near fingertips run 3.44 and 5.26 pixels low. The worst rear digit error is 52.51 pixels. Some of the original pose marks fit better on body-2, body-4 and body-5. These are neutral checks, with no head turn to mimic the look over the shoulder.
+
+Use the donor and saved portrait from above. Rebuild in a fresh folder and compare before serving.
+
+```sh
+scratch=$(mktemp -d)
+export FATHER_PORTRAIT="$reviews/father-portrait-03"
+export FATHER_STANCE="$scratch/site"
+node scripts/play/father-stance-review.mjs "$ROOK_DONOR" "$FATHER_PORTRAIT" "$FATHER_STANCE" "$scratch/report.json"
+cmp "$scratch/report.json" docs/art-reference/hearth/father-stance-04.json
+node --test tests/father-stance.test.mjs
+node scripts/play/father-stance-review.mjs serve "$FATHER_STANCE"
+```
+
+The saved comparison is in Reviews/father-stance-04. Two exports produced identical pages and reports. Use the turntable on 9134 for portrait pins. Refer to the view and switch settings for any comments on 04.

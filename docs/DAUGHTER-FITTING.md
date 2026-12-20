@@ -85,3 +85,62 @@ node --test tests/daughter-portrait.test.mjs
 The local archive is `$reviews/daughter-portrait-03`. With port 9135 free, run `node scripts/play/serve-layers.mjs "$reviews/daughter-portrait-03" 9135`. The comparison is read-only. Pins use a separate append-only log tied to the study digest. The viewer tests exercise the exported HTML with an isolated in-memory notes endpoint.
 
 Two clean builds matched byte for byte, including the comparison, HTML viewer, meshes, joint measurements and source sheets. The nine tests passed with both local inputs and the frozen candidate available. The archived copy matched the candidate. Study `421ef9869383c0ee` served the expected comparison digest and had zero notes before and after the read-only checks.
+
+## Standing study 04
+
+[Compare all eight angles](http://127.0.0.1:9138/) and inspect the [measurements](art-reference/hearth/daughter-stance-04.json). Only the two clothed sheets and blue engineering overlays reach this read-only page. The underlying standing mesh stays offline. The viewer lets you compare both poses with both camera registrations, switch the marks on, enlarge any crop and vary the overlay from 0 to 100%. This is a neutral placement study awaiting review. The painted clothing, hood and footwear do not yet have corresponding fitted garments.
+
+### Measurements and continuity
+
+The body uses the same hash-verified child donor and 1743-unit frame as portrait 03. The 1342 / 1743 conversion gives an eye line of 1214.806 mm and a highest curl at 1340.027 mm. The nominal 1342 mm stature sets the scale. The roughly 2 mm crown difference remains visible in the record.
+
+The 03 portrait occupies the original donor indices along a loop of 68 vertices. Only the blue shoulder support below y1360 transitions to the standing fit. The model retains all 67,501 original vertices and 134,904 triangles wholly above that boundary and all the separate portrait details, including 5,670 hair strands. The audit records digests for the fixed region, details and curls. The integrated form is a single closed surface with 92,822 vertices, 185,640 triangles, Euler characteristic 2 and no split fans. The initial 354 strict crossings comprised 314 at the hands and 40 at the feet. The adjusted rounded surface has none. Sampled hand-to-thigh gaps are 16.917 mm on her left and 21.153 mm on her right. Cloth still needs its own contact check.
+
+I used the front and back centres, both profile axes, the first dense curls and the visible boot floor to register the six standing cameras. The obliques use visible limb and hand rays with reduced weight on individual fingers. A 2.6 px adjustment on body-6 aligns its near cuff after the point solve. The near wrist anchors each palm and the fingers follow the measured bend on their own side. Small offsets through the donor weights separate the thumbs from the index fingers. The left hand in body-2 has 21 null slots. Its outline can be inspected but it supplies no point measurements. The far sides in the two profiles are excluded.
+
+The rear paintings differ in vertical proportions and head direction. I fitted their yaw and horizontal offsets against the fixed pose, giving less weight to the less reliable far hand. They supply no triangulation rays. Both retain the crown and floor. The painted near eyes sit roughly 36 px to either side of the common torso-aligned projections. No separate head rotation or face reshaping was applied. The hair partly covers the painted face on these two overlays. The visible eyes in the five standing views differ by at most 5.13 px horizontally and 4.30 px vertically. The hair extends beyond the paint on the obliques, particularly body-6.
+
+### Native pixel errors
+
+The initial form is the shared measured child fit with the 03 head attached. The columns show mean pose / finger distance to detected marks. “Cameras only” uses the initial body with the new views. “Pose only” uses the fitted body with the initial views. All four combinations use the same fixed portrait. Rear cells are nearly twice the resolution of standing cells.
+
+| Sheet | Initial | Cameras only | Pose only | Both |
+| --- | ---: | ---: | ---: | ---: |
+| Six standing | 6.35 / 6.95 | 6.57 / 7.89 | 7.67 / 8.00 | 4.81 / 2.79 |
+| Two rear | 19.70 / 26.10 | 23.27 / 20.20 | 18.56 / 33.14 | 18.45 / 20.08 |
+
+| View | Fitted yaw | Pose | Fingers | Visual check |
+| --- | ---: | ---: | ---: | --- |
+| Front | 0° | 4.17 | 3.05 | Left fingertips a little wide. Boot sides contained. |
+| Right oblique | 37.5° | 4.56 | 2.94 | Far fingers partially obscured. Compare near thumb to cuff. |
+| Right profile | 90° | 4.64 | 2.41 | Hand extremes and lowest tip within 0.38 px. |
+| Back | 180° | 4.69 | 2.88 | Hood hides the shoulder line. Check wrist roll. |
+| Left profile | −90° | 5.10 | 2.68 | Hand extremes and lowest tip within 2.34 px. |
+| Left oblique | −22° | 5.77 | 2.59 | A small part of the heel projects outside the paint. |
+| Rear right | 144° | 17.06 | 21.20 | Near fingers 14.19 px low. Far boot extends inside the painted gap. |
+| Rear left | −151° | 19.83 | 18.97 | Near fingers 14.88 px low. Far sleeve and calf remain uncertain. |
+
+Standing wrist error fell from 8.20 to 6.18 px. The rear wrist mean fell from 16.52 to 10.36 px. The worst rear finger error remains 43.61 px. The rear pose mean on the left, front pose mean and right oblique pose mean worsened slightly. Shared shoulder spill counts also include the bottom of the bob. Inspect the individual hand, shoulder and foot crops before approving the fit.
+
+### Heel and sole room
+
+Both feet end 31.054 fitting units or 23.91 mm above the floor, leaving room for the tread. With perspective, the minimum projected gap is 3.47 px in body-2 and 5.25 px on the near shoe of each profile. The profile silhouette leaves 14.58 / 11.03 px behind the right / left heel and 13.58 / 16.12 px in front of the toes. The rear near heels improved from 7.98 / 6.04 px outside to 2.45 / 3.05 px inside the painted boot bounds at fixed current cameras. These are horizontal extents. They do not establish clearance inside a future boot mesh.
+
+### Reproduce the overlay
+
+Use the setup described above and the exact 03 archive. The developer scripts refuse existing output folders or report files.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DAUGHTER_03="$reviews/daughter-portrait-03"
+scratch="$(mktemp -d)"
+export DAUGHTER_04="$scratch/standing"
+node scripts/play/daughter-stance-review.mjs "$ROOK_DONOR" "$DAUGHTER_03" "$DAUGHTER_04" "$scratch/stance.json"
+node scripts/play/daughter-stance-review.mjs "$ROOK_DONOR" "$DAUGHTER_03" "$scratch/repeat" "$scratch/repeat.json"
+cmp "$scratch/stance.json" "$scratch/repeat.json"
+cmp "$scratch/stance.json" docs/art-reference/hearth/daughter-stance-04.json
+cmp "$DAUGHTER_04/index.html" "$scratch/repeat/index.html"
+node --test tests/daughter-stance.test.mjs
+```
+
+Two independent builds produced identical reports and identical pages, digest prefix `ad6643ab77493582`. Five tests cover the scale, fixed head, continuous form, all 32 blue overlays, control combinations and server. The local archive is `$reviews/daughter-stance-04`. With port 9138 free, run `node scripts/play/daughter-stance-review.mjs serve "$reviews/daughter-stance-04"`. Both page routes returned the expected digest. The comparison has no notes endpoint.

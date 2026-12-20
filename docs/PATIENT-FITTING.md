@@ -1,8 +1,65 @@
 # Arrivals patient
 
+## Standing 04
+
+[Inspect all eight standing views](http://127.0.0.1:9139/), [hands](http://127.0.0.1:9139/#hands), [shoulders](http://127.0.0.1:9139/#shoulders) and [feet](http://127.0.0.1:9139/#feet). The blue overlay shows one underlayer beneath the painted clothing. **Initial body** and **Prior cameras** are independent switches. Select **Landmarks** for detected positions in gold and projected positions in mint. Select a card to enlarge it. This local comparison is read-only and contains images and control code only. Clothing, hand pigment and posing remain open. Visual approval is pending.
+
+### What changed
+
+The [standing fit](../scripts/play/patient-stance.mjs) starts with the patient's own [01 standing sheet](art-reference/hearth/patient-01/body.png), [rear sheet](art-reference/hearth/patient-01/rear.png) and 03 portrait preparation. The initial body uses the original standing joints from that preparation. Both shapes use the same archived 03 head, eyes and all 13,987 strands. The source hash and the two cuts at 1460 mm are checked before exporting. Splitting the long shoulder triangles at that height and welding the two halves back together let the shoulder slope change below the fixed portrait.
+
+The unscaled 03 crown sits at 1714.321 mm, or 1726.679 mm with hair. I kept that geometry and registered the painted crown and sole rows to the latter height, 16.321 mm below the nominal 1743 mm. All heights are relative to the future boot floor. The corrected right profile mask and empty rear hand fix from 03 remain in use. The 1774 × 887 standing sheet and 1086 × 1448 rear sheet have different scales. Body overlays use double the linear sampling. Rear overlays use native samples.
+
+Six body views constrain the joints. The profile solves exclude the far limbs even where the detector reports high confidence. I used the front opening, back seam and head and foot axes for the direct cameras. For each oblique, the solver searches yaw and centre using the arms, legs and detected hands with final horizontal adjustments at the cuffs and shoulders. The two rear paintings inform their cameras and the subsequent inspection. Neither supplied rays to the joint solve. These are checks on the six-view fit, with no claim of an unseen test.
+
+The shoulder span is about 346 mm between joint targets. Elbows are 435 mm apart at about 1076 mm above the floor, wrists 444 mm apart at about 835 mm. The wrist positions reconcile the forearm and palm marks. In body 2 the far left wrist detections disagree by about 16 px. Each thumb is separated from the index at the web, with the palm and fingers following the relaxed bend visible under the cuff. Hip, knee and ankle targets average 857, 483 and 117 mm. Joint coordinates in the [audit](art-reference/hearth/patient-stance-04.json) are the anatomical targets and the fitted finger chains. The donor blends paired leg targets and uses a separate foot transform. Actual feet are checked on the mesh.
+
+### What to inspect
+
+Mean distances in native pixels are ordered as pose / fingers. The standing sheet contributes 60 pose and 200 finger points. The rear contributes 20 and 40. Each rear view has only one measured hand. Some digit locations on the jacket side are detector estimates.
+
+| Sheet | Original | Cameras only | Body only | Both |
+| --- | ---: | ---: | ---: | ---: |
+| Standing | 6.118 / 7.440 | 7.074 / 6.482 | 7.361 / 6.964 | 5.412 / 4.110 |
+| Rear | 15.925 / 17.894 | 16.910 / 17.525 | 18.093 / 19.032 | 13.390 / 9.098 |
+
+| View | Yaw | Pose / fingers | Right / left sole space in px |
+| --- | ---: | ---: | ---: |
+| Front | 0° | 4.03 / 3.11 | 8.44 / 8.44 |
+| Right oblique | 44° | 7.38 / 3.74 | 5.44 / 9.23 |
+| Right profile | 90° | 6.04 / 3.57 | 3.15 / obscured |
+| Back | 180° | 5.35 / 5.08 | 8.25 / 9.25 |
+| Left profile | −90° | 4.36 / 3.23 | obscured / 4.15 |
+| Left oblique | −30.25° | 5.10 / 5.21 | 8.35 / 5.94 |
+| Rear right | 138.25° | 8.91 / 6.08 | 10.04 / 17.66 |
+| Rear left | −137.5° | 17.88 / 12.11 | 17.79 / 10.98 |
+
+- **Wrists and fingers.** On the standing sheet, wrist error falls from 7.52 to 6.48 px and thumb error from 7.70 to 4.98 px. Rear wrist error rises from 5.18 to 5.79 px. The rear near fingertips end 2.31 and 1.11 px above the painted hand. The model shows more of the thumb through the gap beside the thigh. The two far rear palms are partly visible in the paintings but lack hand coordinates.
+- **Shoulders.** Standing shoulder error falls from 5.60 to 5.18 px, rear shoulder error from 13.37 to 8.09 px. The fixed portrait leaves a high inner shoulder. The left oblique is a regression, with 503 blue shoulder pixels outside the painted segmentation versus 61 initially, and 547 wrist pixels versus 315. Recheck the collar and sleeve at that angle before cutting the coat.
+- **Head direction.** The rear paintings turn the head toward profile. In the torso cameras the fixed near-eye poles project 21.22 px left and 10.91 px high on rear 1, then 13.84 px right and 17.08 px high on rear 2. This is a separate location check. The poles need not be visible from behind. No head pivot was applied to the neutral form.
+- **Feet.** Sole space is the painted bottom row minus the lowest projected bare-foot vertex for each visible boot. The horizontal spread remains narrower than the rear paintings. Rear 2 has a 38.57 px maximum pose error at the left ankle. The closest heels leave 10.04 and 10.98 px above the rear soles. On each foot the minimum distance to the floor is 26.885 mm, the heel region leaves 28.201 mm and the forefoot 27.214 mm. These are allowances for future boots. The right profile leaves the smallest projected margin, about 3 px.
+- **Continuity.** The mesh has 49,616 connected vertices, 148,842 paired edges and 99,228 triangles. Below the neck the strict triangle crossings fell from 386 to zero. The sampled left and right hand-to-thigh vertex gaps are 14.975 and 15.307 mm. Coplanar contact and the eventual garment clearance need separate checks.
+
+### Rebuild the standing comparison
+
+Use the same Node, donor and Python environment described below. Preserve the frozen portrait and choose a fresh output folder.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PATIENT_PORTRAIT="$reviews/patient-portrait-03"
+work=$(mktemp -d)
+export PATIENT_STANCE="$work/patient-stance-04"
+node scripts/play/patient-stance-review.mjs "$ROOK_DONOR" "$PATIENT_PORTRAIT" "$PATIENT_STANCE" "$work/stance.json"
+cmp "$work/stance.json" docs/art-reference/hearth/patient-stance-04.json
+diff -rq "$reviews/patient-stance-04" "$PATIENT_STANCE"
+node --test tests/patient-stance.test.mjs
+```
+
+If 9139 is free, run `node scripts/play/patient-stance-review.mjs serve "$PATIENT_STANCE"`. Independent builds matched byte for byte. Six tests passed on scratch and archive, including the two source dimensions, 32 overlays, four camera and body modes, enlargement, and a read-only server check. Both live routes matched the archived page hash. Layout checks used the control harness and extracted images. Browser layout remains unverified.
+
 ## Portrait 03
 
-[Compare the six portraits](http://127.0.0.1:9136/check.html#portrait) or [turn the head and leave a pin](http://127.0.0.1:9136/). This is a neutral head and neck study for review. Jeremy's visual decision is pending. The standing fit, hands, clothing and any later pose remain open.
+[Compare the six portraits](http://127.0.0.1:9136/check.html#portrait) or [turn the head and leave a pin](http://127.0.0.1:9136/). This is a neutral head and neck study for review. Jeremy's visual decision is pending. Standing 04 carries this portrait forward unchanged.
 
 Start with [the gaze](http://127.0.0.1:9136/?view=face-1&focus=gaze), [the right ear](http://127.0.0.1:9136/?view=face-3&focus=ear) and [the lip and jaw](http://127.0.0.1:9136/?view=face-2&focus=jaw). The [detail pairs](http://127.0.0.1:9136/check.html#detail) also include the left ear, right temple and nape. **Show gallery 02** restores the previous render beside the same painting. Set the overlay to 0%, 50% and 100% to compare the two edges. Select a pair to open the viewer on 03.
 

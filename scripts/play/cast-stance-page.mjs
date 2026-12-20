@@ -1,5 +1,7 @@
 // The static page only receives the painted sheets, flat construction
 // overlays and projected marks. All geometry stays in the offline fit.
+import {pngInfo} from './reference-set.mjs';
+
 export function stanceControls(doc){
  const el=id=>doc.getElementById(id);
  const cards=doc.querySelectorAll('[data-cell]');
@@ -29,12 +31,19 @@ export function stanceControls(doc){
 
 export function stancePage({sheets,tiles,report,clothing,footnote}){
  const data=src=>'data:image/png;base64,'+src;
- const defs=[...Object.entries(sheets).map(([name,src])=>
-  '<image id="'+name+'" width="'+(name==='body'?2172:1086)+'" height="'+(name==='body'?724:1448)+'" href="'+data(src)+'"/>')];
+ const dimensions={},defs=[];
+ for(const [name,src] of Object.entries(sheets)){
+  const {width,height}=dimensions[name]=pngInfo(Buffer.from(src,'base64'));
+  defs.push('<image id="'+name+'" width="'+width+'" height="'+height+'" href="'+data(src)+'"/>');
+ }
+ const density=dimensions.body.height*2===dimensions.rear.height?
+  'Rear cells have nearly twice the pixel density.':'Compare distances separately for the standing and rear sheets. Their scales differ.';
  const labels=['Front','Right oblique','Right profile','Back','Left profile','Left oblique','Rear right','Rear left'];
  const sections={stance:[],hands:[],shoulders:[],feet:[]};
  for(const [j,[id,tile]] of Object.entries(tiles).entries()){
   const [x,y,w,h]=tile.cell,source=id.split('-')[0],r=h/724;
+  if(x<0||y<0||w<=0||h<=0||x+w>dimensions[source].width||y+h>dimensions[source].height)
+   throw Error('Stance crop outside the source sheet at '+id);
   const label=labels[j];
   for(const [i,[mode,{image,pairs,yaw}]] of Object.entries(tile.images).entries()){
    const {pose,fingers}=report.views[id];
@@ -68,6 +77,9 @@ export function stancePage({sheets,tiles,report,clothing,footnote}){
   return '<section id="'+id+'"><h2>'+title+'</h2><p>'+notes+'</p><div class="grid">'+sections[id].join('')+'</div></section>';
  }
  const bottoms=['rear-1','rear-2'].map(id=>report.views[id].nearHand.current.bottomError.toFixed(1));
+ const handOffsets=bottoms.some(v=>Number(v)<0)?
+  'The projected fingertip rows differ from the paintings by '+bottoms[0]+' and '+bottoms[1]+' native pixels in the two rear views. Negative values place the tips above the painted hands.':
+  'In the current fit, the near fingertips extend '+bottoms[0]+' and '+bottoms[1]+' native pixels below the painted hands in the two rear cells.';
  const rows=report.order.map(mode=>{
   const cells=['body','rear'].map(sheet=>{
    const s=report.sheets[sheet][mode];
@@ -102,8 +114,8 @@ dialog::backdrop{background:#03090de6}#zoom svg{display:block;margin:auto;max-he
 <aside><div class="bar"><label><input id="raw" type="checkbox"> Initial body</label>
 <label><input id="prior" type="checkbox"> Prior cameras</label><label><input id="points" type="checkbox"> Landmarks</label>
 <label>Overlay <input id="opacity" type="range" value="56" min="0" max="100"> <output id="amount"></output></label>${rows}</div></aside>
-<main>${group('stance','Eight views','Each caption shows yaw and mean pose / finger distance in native pixels. Gold marks show detections and mint marks show the fit. Rear cells have nearly twice the pixel density.')}
-${group('hands','Wrists and thumbs','Detected hands only. Check the thumb gap and the bend of the fingers at both cuffs. Profile and rear views show the near hand. Some hidden joints were inferred by the detector. In the current fit, the near fingertips extend '+bottoms[0]+' and '+bottoms[1]+' native pixels below the painted hands in the two rear cells.')}
+<main>${group('stance','Eight views','Each caption shows yaw and mean pose / finger distance in native pixels. Gold marks show detections and mint marks show the fit. '+density)}
+${group('hands','Wrists and thumbs','Detected hands only. Check the thumb gap and the bend of the fingers at both cuffs. Profile and rear views show the near hand. Some hidden joints were inferred by the detector. '+handOffsets)}
 ${group('shoulders','Shoulder slope','Check how the underlying shoulder sits inside the painted '+clothing+'. The sleeves hide the exact joint centres.')}
 ${group('feet','Boot alignment',footnote)}
 </main><dialog id="enlarged"><button id="close">Close</button><div id="caption"></div><div id="zoom"></div></dialog>

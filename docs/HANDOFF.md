@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Standing fits for the family and patient
+
+**Standing reviews** · [Father](http://127.0.0.1:9137/) · [Daughter](http://127.0.0.1:9138/) · [Patient](http://127.0.0.1:9139/) · [Review guide and portraits](NEUTRAL-CAST.md). Blue engineering overlays, four ways to compare shape and cameras, eight paintings each. These three pages are read-only. Preserve the numbered portrait viewers and pin logs. Use the actor notes to restore local servers from Reviews/{father,daughter,patient}-stance-04. No game models changed. These are intermediate neutral studies. Jeremy's approval remains open.
+
+**Next** · Individual upper garments 05 in progress. Father on 9140, daughter on 9141 and patient on 9142 are the planned ports. Preserve each fitted body as a separate layer. See [standing lessons](CAST-FITTING-GUIDE.md#from-portrait-to-standing-fit). Keep the father's central neck and revised shoulder slope, the daughter's child-specific fit and the patient's native sheet dimensions. Recheck rear sleeves, wrists, obscured fingers and boot placement when dressed. Seven of the 20 gallery identities have dressed follow-ups, three are here and ten still need individual studies. Continue through all animated extras. No posing until neutral review.
+
+**Checks** · Each 04 page and report was reproduced. Verified the three served page hashes. 49 tests passed without skips across the three portrait and stance families plus Kez and Tobin stance checks. Set FATHER_STANCE, DAUGHTER_04 and PATIENT_STANCE to their numbered review folders along with the earlier portrait and baseline variables. Build verification passed. Browser layout and responsiveness still need a real browser check.
+
 ## December 20 · Arrivals family and patient portraits
 
 **Local review** · [Father 03](http://127.0.0.1:9134/check.html) · [Daughter 03](http://127.0.0.1:9135/check.html) · [Patient 03](http://127.0.0.1:9136/check.html) · [All six current pin links and inventory](NEUTRAL-CAST.md). Use / for each rotatable model, /notes for its own log. All three were empty at integration. Preserve Reviews/{father,daughter,patient}-portrait-03 and their logs. Keep switches and pins with the exact export.
