@@ -6,13 +6,13 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {game} from './play/seed-chapter.mjs';
 
-function capture(gradients){
+function capture(gradients,rig){
  const {run}=game({startFree:false});
  return run(`(()=>{
    // Capture the linked pair after interpolation, including all the
    // shader fragments and feature switches from the actual game.
    const gl={
-     pixelStorei(){},
+     pixelStorei(){},getParameter:()=>${rig?512:128},
      getExtension:name=>name==='EXT_texture_filter_anisotropic'?null:${gradients},
      createShader:()=>({}),
      shaderSource:(s,src)=>s.source=src,
@@ -32,13 +32,13 @@ function capture(gradients){
 
 const tmp=mkdtempSync(join(tmpdir(),'rook-scene-shaders-'));
 try{
- for(const gradients of [false,true]){
-   const [vertex,fragment]=capture(gradients);
+ for(const rig of [false,true])for(const gradients of [false,true]){
+   const [vertex,fragment]=capture(gradients,rig);
    const vs=join(tmp,'scene.vert'),fs=join(tmp,'scene.frag');
    writeFileSync(vs,vertex);
    writeFileSync(fs,fragment);
    execFileSync(process.argv[2]||'glslangValidator',['-l',vs,fs],{stdio:'inherit'});
-   console.log('Linked scene shaders '+(gradients?'with':'without')+' texture gradients.');
+   console.log('Linked '+(rig?'GPU':'CPU')+' scene shaders '+(gradients?'with':'without')+' texture gradients.');
  }
 }finally{
  rmSync(tmp,{recursive:true,force:true});

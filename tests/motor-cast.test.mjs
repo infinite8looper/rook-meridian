@@ -142,7 +142,7 @@ test('both fitted hands clear the plate, loop and one another through the exchan
  const {crossings}=await import('../scripts/play/cast-crossings.mjs');
  const {run,stage}=bench(),tag=run('Landmarks.loanerTag().p'),turn=run('V.basis(.22)');
  const corners=Array.from({length:tag.length/3},(_,i)=>i);
- for(const age of [1,1.58,2.15,2.4,2.55,2.65,2.8,3,3.23,3.55]){
+ for(const age of [1,1.58,2.15,2.4,2.55,2.65,2.8,2.93,3,3.09,3.23,3.55]){
   const {room:{tag:center},seen}=stage(age,6);
   const triangles=[],ids=[],vertices=[];
   function add(pos,basis,p,t,label){
@@ -291,8 +291,77 @@ test('material charts stay on their original surfaces and armour keeps its shape
  }
 });
 
+test('hardware poses match the software silhouettes and hand shadows without streaming the cast a second time',()=>{
+ const {run,stage,models}=bench(),cast=run('motorCast');
+ const {r,uploads,draws}=run(`(()=>{
+  const uploads=[],draws=[],attributes={};
+  const gl=new Proxy({
+   createBuffer:()=>({}),bufferData:(target,data)=>uploads.push(data),
+   bufferSubData:()=>{throw Error('repacked moving vertices')},
+   uniform4fv:(name,v)=>{if(name.startsWith('cast'))uploads.push(v)},
+   uniform4f:(name,x)=>{if(name==='castControls')uploads.push(x)},
+   drawElements:()=>draws.push({...attributes})
+  },{get:(o,k)=>o[k]??(()=>{})});
+  const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+   gl,castRig:true,cache:new Map(),lens:[1,1],cam:lookAt([0,1,5],[0,1,0]),geo:{},
+   loc(p,name){return name},tex(){return null},attr(p,name,n,stride,offset){attributes[name]=[stride,offset]},
+   use(){},project(){return {x:.5,y:.5,z:5}}
+  });
+  return {r,uploads,draws};
+ })()`);
+ for(const age of [.09,2.94,3.55]){
+  const {room}=stage(age,age===.09?4.65:age===3.55?3.74:6);
+  room.cast=room.cast.map(a=>({...a,jaw:.64}));
+  const actors=room.cast.filter(a=>a.restHands);
+  assert.equal(actors.length,2);
+  const ref={};
+  for(const a of actors){
+   cast.draw(a,room.age,run('renderer'));
+   ref[a.role]=models[a.role].mesh.p.slice();
+  }
+  const shadow=cast.handLight(room).pixels.slice();
+  assert.deepEqual(cast.handLight(room,r).pixels,shadow);
+  for(const a of actors){
+   uploads.length=draws.length=0;
+   cast.draw(a,room.age,r);
+   const {p,castBatches,castRig:{controls,rows,stream}}=models[a.role].device;
+   assert.equal(rows.length,402*4);
+   if((age===.09&&a.role==='rook')||(age===3.55&&a.role==='kade'))assert.ok(controls[3]>.010);
+   assert.ok(controls[2]>.008);
+   assert.ok(models[a.role].mouth.every((v,i)=>!v||p[3*i+1]>1.32),'jaw cannot drive the collar');
+   assert.ok(uploads.includes(rows)&&uploads.includes(controls));
+   if(age!==.09)assert.equal(uploads.length,2);
+   else{
+    const packed=uploads.find(t=>t.length===p.length*6);
+    assert.ok(packed);
+    for(let i=0;i<stream.length;i+=157)assert.equal(packed[18*Math.floor(i/6)+12+i%6],stream[i]);
+   }
+   assert.equal(draws.length,castBatches.length);
+   castBatches.forEach(([base],i)=>{
+    assert.deepEqual([...draws[i].aSpeech],[72,base*72+48]);
+    assert.deepEqual([...draws[i].aSpeechN],[72,base*72+60]);
+   });
+   let worst=0;
+   for(let i=0,j=0;i<p.length;i+=3,j+=6){
+    const face=p[i+1]>1.32,x=p[i]+(face?0:controls[1]*stream[j+3]);
+    const y=p[i+1]+(face?-controls[2]*stream[j+3]-controls[3]*stream[j+4]:controls[1]*stream[j+4]);
+    const z=p[i+2],w=stream[j+2];
+    for(let k=0;k<3;k++){
+     const u=12*stream[j]+4*k,v=12*stream[j+1]+4*k;
+     const d=rows[u]*x+rows[u+1]*y+rows[u+2]*z+rows[u+3];
+     const e=rows[v]*x+rows[v+1]*y+rows[v+2]*z+rows[v+3];
+     worst=Math.max(worst,Math.abs(d*(1-w)+e*w-ref[a.role][i+k]));
+    }
+   }
+   assert.ok(worst<1e-6,a.role+' largest position error '+worst);
+  }
+ }
+ const {room}=stage(1,1);
+ cast.draw(room.cast.find(a=>a.role==='fitter'),1,r);
+ assert.ok(uploads.includes(0),'disable pose on the next ordinary draw');
+});
 test('measured joints stay connected, bracing hands stay planted and both sleeves clear the worktop',()=>{
- const {stage,models}=bench(),marks={},previous={};
+ const {stage,models,run}=bench(),marks={},previous={},V=run("V");
  const point=(m,[x,y,z])=>[0,4,8].map(i=>m[i]*x+m[i+1]*y+m[i+2]*z+m[i+3]);
  const gap=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
  for(let frame=0;frame<=48;frame++){
@@ -310,6 +379,26 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
      assert.ok(error<.0001,role+' joint '+id+' at '+age+' gap '+error);
     }
     if(!actor.restHands)continue;
+    const upper=frames[arm],lower=frames[arm+1];
+    const origin=point(upper,s),joint=point(upper,e),tip=point(lower,w);
+    const hinge=V.unit(V.cross(V.sub(tip,joint),V.sub(joint,origin)));
+    const rotate=(m,v)=>V.sub(point(m,v),point(m,[0,0,0]));
+    for(const [m,axis] of [[upper,V.sub(e,s)],[lower,V.sub(w,e)]]){
+     const lat=V.unit(V.cross([0,0,1],axis));
+     assert.ok(gap(rotate(m,lat),hinge)<1e-5,role+' split elbow at '+age);
+    }
+    // Compare the forearm to the palm's two transverse axes. These
+    // are limits for this gesture, with the thumb facing inward.
+    const forward=V.unit(V.sub(tip,joint)),hand=frames[arm+2];
+    const deviation=V.dot(forward,rotate(hand,[0,0,1]));
+    const flexion=V.dot(forward,rotate(hand,[1,0,0]));
+    assert.ok(Math.abs(deviation)<Math.sin(.405),role+' sideways wrist at '+age);
+    assert.ok(Math.abs(flexion)<Math.sin(.61),role+' wrist flexion at '+age);
+    const start=side<0?68:101;
+    for(let i=start;i<=start+32;i++){
+     assert.ok(gap(point(frames[i],w),tip)<1e-5);
+     if(i>start)assert.ok(gap(rotate(frames[i],[1,0,0]),rotate(frames[i-1],[1,0,0]))<.1);
+    }
     const ankle=point(frames[arm+5],a);
     assert.ok(gap(ankle,marks[role+side]??=ankle)<1e-6);
     if(side===(role==='rook'?1:-1)){

@@ -48,4 +48,6 @@ test('the local motion desk plays all seven angles from a disposable pilot',asyn
  get('restart').onclick();frames.shift()(475);
  assert.equal(get('play').textContent,'Pause');
  assert.ok(Number(get('time').value)<.1);
+ for(let n=1;n<=25;n++)frames.shift()(475+n*20);
+ assert.equal(get('rate').textContent,'50 fps');
 });

@@ -8,20 +8,21 @@ function viewer(){
  const get=id=>document.getElementById('take-'+id);
  const state=get('state'),label=get('clock'),slider=get('time'),play=get('play');
  const report=error=>{state.textContent=error.message||String(error);play.disabled=true};
+ let startTime,frames=0;
  let previous,playing=true,age=0,view='bench',dirty=true;
  const duration=()=>view==='fitter'?12:4.8;
  function toggle(){
   if(age>=duration())age=0;
-  dirty=true;playing=!playing;play.textContent=playing?'Pause':'Play';
+  startTime=undefined;dirty=true;playing=!playing;play.textContent=playing?'Pause':'Play';
  }
  const fitted=new Map();
  function showCast(){
   const visible=['rook',view==='clerk'?'clerk':'kade','fitter'];
   const names=visible.map(role=>role[0].toUpperCase()+role.slice(1)+' '+String(fitted.get(role)).padStart(2,'0'));
-  state.textContent=[renderer.gl?'WebGL':'Software',...names].join(' · ');
+  state.textContent=[renderer.gl?(renderer.castRig?'WebGL · GPU poses':'WebGL · CPU poses'):'Software',...names].join(' · ');
  }
  function choose(value){
-  dirty=true;view=value;
+  startTime=undefined;dirty=true;view=value;
   p.hearthConcern=view==='clerk'?null:'lonner';
   p.recruitment.bayView=view==='clerk'||view==='fitter'?'bench':view;
   for(const b of get('buttons').querySelectorAll('button'))b.setAttribute('aria-pressed',b.value===view);
@@ -31,6 +32,14 @@ function viewer(){
  function frame(now){
   try{
    if(!playing&&!dirty){previous=now;requestAnimationFrame(frame);return}
+   if(playing){
+    if(startTime==null){startTime=now;frames=0}
+    else frames++;
+    if(now-startTime>=500){
+     get('rate').textContent=Math.round(1000*frames/(now-startTime))+' fps';
+     startTime=now;frames=0;
+    }
+   }
    dirty=false;
    if(playing&&previous!=null)age=Math.min(duration(),age+Math.min(.18,(now-previous)/1000)*Number(get('speed').value));
    previous=now;
@@ -93,7 +102,7 @@ export function installPreview(root){
  <span id="take-state">Loading dressed cast…</span></div>
  <div><button id="take-play">Pause</button><button id="take-restart">Replay</button>
  <select id="take-speed" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
- <input id="take-time" aria-label="Time" type="range" min="0" max="4.8" step=".01" value="0"><output id="take-clock"></output>
+ <input id="take-time" aria-label="Time" type="range" min="0" max="4.8" step=".01" value="0"><output id="take-clock"></output><output id="take-rate" title="Measured display frames per second"></output>
  <a href="http://127.0.0.1:9220/#bench" target="_blank">Compare &amp; pin ↗</a></div></aside>`;
  const memory=`<script>const pilotMemory=new Map();
  Object.defineProperty(window,'localStorage',{value:{getItem:k=>pilotMemory.get(k)??null,setItem:(k,v)=>pilotMemory.set(k,String(v)),removeItem:k=>pilotMemory.delete(k)}});

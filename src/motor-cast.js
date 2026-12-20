@@ -112,7 +112,8 @@ const motorCast=(()=>{
     if(role==='rook'&&(name==='head'||name==='neck'))
      t*=1-ease(u,.046,.085)*(1-ease(y,1.472,1.515));
     if(/head|mouth|skin|neck/.test(name)){
-     mouth[i]=ease(z,lip[2]-.08,lip[2]-.004)*(1-ease(y,lip[1]-.009,lip[1]+.001));
+     // Fade the jaw out under the chin, before the neck and collar.
+     mouth[i]=ease(y,lip[1]-.085,lip[1]-.038)*(1-ease(u,.038,.071))*ease(z,lip[2]-.08,lip[2]-.004)*(1-ease(y,lip[1]-.009,lip[1]+.001));
      const eye=eyes[+(x<0)];
      if(eye&&z>eye[2]-.002)blink[i]=Math.exp(-(((x-eye[0])/.017)**4+((y-eye[1]-.007)/.008)**2));
     }
@@ -193,9 +194,26 @@ const motorCast=(()=>{
     first[i]=16+Math.floor(step);second[i]=first[i]+1;weight[i]=step%1;
    }
    // Register each torso weight once in rest space, including seams.
-   const spine=49+Math.round(16*ease(y,.89,1.26));
+   // Interpolate the jacket and its stitched trim continuously. Snapping
+   // rows to the closest joint left steps across the waist on a lean.
+   const segment=16*ease(y,.89,1.26),spine=49+Math.round(segment);
+   if(!first[i]&&(!second[i]||weight[i]===0)){
+    first[i]=49+Math.floor(segment);second[i]=49+Math.ceil(segment);weight[i]=segment%1;
+   }
    if(!first[i])first[i]=spine;
    if(!second[i])second[i]=spine;
+  }
+  if(globes)for(let i=0;i<size;i++){
+   if(first[i]===3||first[i]===9)first[i]=first[i]===3?100:133;
+   // Two banks of 33 cross sections. The first section shares the
+   // elbow axis. Only the last section follows the full wrist turn.
+   const b=second[i]===3?2:second[i]===9?8:0;
+   if(!b)continue;
+   const {e,w}=bones[+(b===8)],start=b===2?68:101;
+   const t=ease((e[1]-xyz[3*i+1])/(e[1]-w[1]),.08,.87)*32;
+   if(first[i]===b&&weight[i]===1){
+    first[i]=start+Math.floor(t);second[i]=start+Math.ceil(t);weight[i]=t%1;
+   }else second[i]=start+Math.round(t);
   }
   const mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:col,e:new Float32Array(size),
    castIndex:index,castShorts:shorts,castBatches:meta.batches,castRevision:0,study:meta.study,openCloth:true};
@@ -218,7 +236,7 @@ const motorCast=(()=>{
   if(support&&data.press){
    // This hand is fixed to the worktop throughout the exchange.
    // The fingertips were fitted offline against the actual surface.
-   const rest=xyz.slice();
+   const rest=data.press.rest;
    for(let at=offset;at<v.byteLength;at+=8){
     const j=3*v.getUint16(at,true);
     if(j>=rest.length||!palm[j/3]||xyz[j]*data.press.side>=0)throw Error('Invalid support hand');
@@ -253,6 +271,32 @@ const motorCast=(()=>{
   });
   return transform(a,c,basis);
  }
+ // Orient both halves of an arm from the bend plane, not from
+ // independent shortest arcs. In the hanging study the crease faces
+ // forward. Project its lateral axis perpendicular to each segment.
+ function hingedArm(matrices,j,s,e,w,shoulder,elbow,wrist,hand){
+  const up=V.unit(V.sub(elbow,shoulder)),down=V.unit(V.sub(wrist,elbow));
+  const hinge=V.unit(V.cross(down,up));
+  const frame=(axis,lat)=>[lat,V.mul(axis,-1),V.cross(axis,lat)];
+  const bind=axis=>frame(axis,V.unit(V.cross([0,0,1],axis)));
+  const bindUpper=bind(V.unit(V.sub(e,s))),bindLower=bind(V.unit(V.sub(w,e)));
+  const map=(source,target)=>V.basis().map((_,i)=>
+   mountToWorld(source.map(v=>v[i]),[0,0,0],target,1));
+  matrices[j]=transform(e,elbow,map(bindUpper,frame(up,hinge)));
+  // Remove wrist flexion before measuring pronation about the forearm.
+  // Axial rotation is zero at the hinge and increases towards the cuff.
+  const end=segment(e,w,elbow,wrist,hand),r=bindLower[0];
+  const outer=[0,4,8].map(k=>end[k]*r[0]+end[k+1]*r[1]+end[k+2]*r[2]);
+  const tangent=V.cross(down,hinge);
+  const twist=Math.atan2(V.dot(outer,tangent),V.dot(outer,hinge));
+  const start=j===2?68:101;
+  for(let i=0;i<=32;i++){
+   const theta=twist*i/32;
+   const lateral=V.add(V.mul(hinge,Math.cos(theta)),V.mul(tangent,Math.sin(theta)));
+   matrices[start+i]=transform(e,elbow,map(bindLower,frame(down,lateral)));
+  }
+  matrices[j+1]=matrices[start];
+ }
  function bend(a,target,l1,l2,pole){
   const ray=V.sub(target,a),u=V.unit(ray),span=clamp(V.len(ray),Math.abs(l1-l2)+.01,l1+l2-.002);
   const v=V.unit(V.sub(pole,V.mul(u,V.dot(pole,u))));
@@ -268,11 +312,16 @@ const motorCast=(()=>{
    data.meta.digits[(rook?'left-':'right-')+name].map(p=>p.map(v=>v*.001)));
   const angles=rook?[[.16,.07,0],[-.24,.34,.24],[-.01,-.62,-.43],[-.01,-.66,-.39],[-.03,-.53,-.39]]
                    :[[.07,.06,0],[.04,.31,.18],[.05,.22,.10],[0,.15,.08],[0,.11,0]];
-  const {xyz}=data,end=xyz.slice(),pads=[];
+  // A hanging hand curls inward in the study. Open it at the knuckles
+  // when it bears weight, leaving more flexion on the little finger.
+  // Fit both extremes once, without baking the pose into the pigment UVs.
+  const open=rook?[[.16,.07,0],[.15,.47,.29],[.13,.39,.28],[.11,.36,.23],[.08,.33,.21]]
+                 :[[.09,.06,0],[.14,.41,.23],[.15,.34,.22],[.14,.34,.20],[.10,.30,.17]];
+  const {xyz}=data,end=xyz.slice(),rest=xyz.slice(),pads=[];
   for(const j of data.handPoints){
    const x=xyz[j],y=xyz[j+1],z=xyz[j+2];
    if(x*side<0)continue;
-   let total=0,X=0,Y=0;
+   let total=0,X=0,Y=0,R=0,S=0;
    for(let d=0;d<digits.length;d++){
     const chain=digits[d];
     let near=Infinity;
@@ -283,20 +332,68 @@ const motorCast=(()=>{
     }
     if(near>.0016)continue;
     const weight=1/(near+.000035)**3;
-    let px=x,py=y;
-    for(let i=2;i>=0;i--){
-     const [u,v]=chain[i],angle=side*angles[d][i]*(1-ease(y,v-.007,v+.009));
-     const a=px-u,b=py-v,c=Math.cos(angle),s=Math.sin(angle);
-     px=u+c*a-s*b;py=v+s*a+c*b;
+    for(const pose of [angles,open]){
+     let px=x,py=y;
+     for(let i=2;i>=0;i--){
+      const [u,v]=chain[i],angle=side*pose[d][i]*(1-ease(y,v-.007,v+.009));
+      const a=px-u,b=py-v,c=Math.cos(angle),s=Math.sin(angle);
+      px=u+c*a-s*b;py=v+s*a+c*b;
+     }
+     if(pose===angles){X+=px*weight;Y+=py*weight}
+     else{R+=px*weight;S+=py*weight}
     }
-    X+=px*weight;Y+=py*weight;total+=weight;
+    total+=weight;
    }
-   if(total){end[j]=X/total;end[j+1]=Y/total}
+   if(total){
+    end[j]=X/total;end[j+1]=Y/total;
+    rest[j]=R/total;rest[j+1]=S/total;
+   }
    if(y<digits[1][0][1]+.03)pads.push(j);
   }
-  return {side,end,pads};
+  return {side,end,rest,pads};
  }
- function pose(data,actor,time){
+ function accumulateNormals(data,p,n){
+  const idx=data.mesh.castIndex;
+  // Shared normals across adjacent triangles, without smoothing across
+  // the independently sampled skin, hair or garment boundaries.
+  n.fill(0);
+  for(let i=0;i<idx.length;i+=3){
+   const a=3*idx[i],b=3*idx[i+1],c=3*idx[i+2];
+   const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
+   const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2];
+   const nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u;
+   n[a]+=nx;n[b]+=nx;n[c]+=nx;
+   n[a+1]+=ny;n[b+1]+=ny;n[c+1]+=ny;
+   n[a+2]+=nz;n[b+2]+=nz;n[c+2]+=nz;
+  }
+  for(let i=0;i<data.seam.length;i+=2){
+   const a=data.seam[i],b=data.seam[i+1];
+   for(let k=0;k<3;k++)n[a+k]=n[b+k]=n[a+k]+n[b+k];
+  }
+ }
+ // WebGL uses the same frames and weights as the software renderer.
+ // Keep a separate rest mesh so a software draw, a later context and
+ // the bench shadow sampler can never overwrite the device's bind pose.
+ function bindDevice(data){
+  const {mesh,first,second,weight,mouth,blink,finish,press}=data;
+  const p=data.support?.rest||data.xyz,n=new Float32Array(p.length);
+  accumulateNormals(data,p,n);
+  const stream=new Float32Array(first.length*6);
+  for(let i=0,j=0,k=0;i<first.length;i++,j+=3,k+=6){
+   const length=Math.sqrt(n[j]*n[j]+n[j+1]*n[j+1]+n[j+2]*n[j+2]);
+   if(length){n[j]/=length;n[j+1]/=length;n[j+2]/=length}
+   else n[j+1]=1;
+   stream[k]=first[i];stream[k+1]=second[i];stream[k+2]=weight[i];
+   const face=p[j+1]>1.32;
+   stream[k+3]=face?mouth[i]:press.end[j]-p[j];
+   stream[k+4]=face?blink[i]:press.end[j+1]-p[j+1];
+   stream[k+5]=finish[i];
+  }
+  return {p,n,c:data.albedo,uv:mesh.uv,e:mesh.e,surfaceAtlas:mesh.surfaceAtlas,
+   castIndex:mesh.castIndex,castShorts:mesh.castShorts,castBatches:mesh.castBatches,
+   study:mesh.study,openCloth:true,castRig:{stream,rows:new Float32Array(134*12),controls:new Float32Array(4)}};
+ }
+ function pose(data,actor,time,device){
   const {mesh,first,second,weight,bones,mouth,blink,meta}=data;
   const xyz=data.support?.rest||data.xyz;
   const {role,phase=0,along=0,distance=1,yaw,pos,grips,restHands}=actor;
@@ -367,23 +464,24 @@ const motorCast=(()=>{
     const contact=local(active?actor.pad:(brace&&actor.supportMark)||grips(side));
     const toward=V.unit([contact[0]-shoulder[0],0,Math.max(.21,contact[2]-shoulder[2])]);
     const direction=Math.atan2(toward[0],toward[2]);
-    // Kade starts beside the plate and pivots about the middle pad as
-    // the key crosses the bench. Keep the elbow outside her rib cage.
-    const sweep=rook||!active?0:amount*(1-(actor.reachAcross||0))*.85;
+    // Pivot about the measured contact patch. Rook arrives obliquely
+    // while Kade turns into the push. Keep each hand close to the
+    // forearm direction without moving its contact point on the tag.
+    const sweep=!active?0:amount*(rook?-.64:1.08-.93*(actor.reachAcross||0));
     if(sweep){
      // Measured from the index landmark to the contact patch in the
      // final orientation. Undo that offset after rotating the palm.
-     const x=-.017,z=-.004,c=1-Math.cos(sweep),s=Math.sin(sweep);
+     const x=rook?-.021:-.017,z=rook?-.017:-.004,c=1-Math.cos(sweep),s=Math.sin(sweep);
      const delta=[x*c+z*s,0,z*c-x*s];
      for(let k=0;k<3;k++)contact[k]+=V.dot(root[k],delta);
     }
     let aim=direction;
     // Align the middle knuckle with the forearm as the grip relaxes.
-    if(active)aim+=(1-amount)*(rook?-.16:-.075)+amount*((rook?1.34:2.57)-yaw-direction)-sweep;
-    else if(brace)aim=(rook?1.34:1.70)-yaw;
+    if(active)aim+=(1-amount)*(rook?.04:-.27)+amount*((rook?1.34:2.57)-yaw-direction)-sweep;
+    else if(brace)aim=(rook?1.16:1.93)-yaw;
     // These are wrist angles. The fallback actor has a rigid hand with
     // a different rest axis and keeps its own palmPitch in the room.
-    const pitch=active?(role==='rook'?-.55:-.33)*amount+(rook?-.10:-.21)*(1-amount):brace?(data.support?.pitch??(rook?.065:-.128)):0;
+    const pitch=active?(role==='rook'?-.55:-.33)*amount+(rook?-.36:-.32)*(1-amount):brace?(data.support?.pitch??(rook?.065:-.128)):0;
     const roll=active?(role==='rook'?.32+.16*amount:-.13):brace?(data.support?.roll||0):0;
     const finger=V.basis(aim,pitch,roll);
     const along=finger[2],across=finger[0];
@@ -420,8 +518,11 @@ const motorCast=(()=>{
    const hip=hipAt(h),ankle=steps[+(side>0)];
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
    const j=side<0?2:8;
-   matrices[j]=segment(s,e,shoulder,elbow);
-   matrices[j+1]=segment(e,w,elbow,reach,hand);
+   if(press)hingedArm(matrices,j,s,e,w,shoulder,elbow,reach,hand);
+   else{
+    matrices[j]=segment(s,e,shoulder,elbow);
+    matrices[j+1]=segment(e,w,elbow,reach,hand);
+   }
    matrices[j+2]=transform(w,reach,hand);
    matrices[j+3]=segment(h,k,hip,knee);
    matrices[j+4]=segment(k,a,knee,end);
@@ -442,9 +543,16 @@ const motorCast=(()=>{
   data.frames=matrices;
   const blinkPhase=(time+phase*7)%4.8;
   const close=.011*Math.max(0,1-Math.abs(blinkPhase-.62)/.105);
-  const {p,n,castIndex:idx}=mesh,{sqrt,abs}=Math;
-
-  for(let i=0,j=0;i<first.length;i++,j+=3){
+  const {p,n}=mesh,{sqrt,abs}=Math;
+  if(device){
+   const {rows,controls}=(data.device??=bindDevice(data)).castRig;
+   for(let i=1;i<matrices.length;i++)if(matrices[i])rows.set(matrices[i],i*12);
+   controls[0]=1;controls[1]=amount;controls[2]=(actor.jaw||0)*.013;controls[3]=close;
+  }
+  // Only the hand contacts need positions on the CPU in a device draw.
+  const samples=device?data.handPoints:null;
+  for(let k=0,count=samples?samples.length:first.length;k<count;k++){
+   const j=samples?samples[k]:3*k,i=samples?j/3:k;
    const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
    const x=xyz[j]+amount*(points[j]-xyz[j]),z=xyz[j+2];
    const y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-(actor.jaw||0)*.013*mouth[i]-close*blink[i];
@@ -452,22 +560,8 @@ const motorCast=(()=>{
    p[j+1]=u*(a[4]*x+a[5]*y+a[6]*z+a[7])+v*(b[4]*x+b[5]*y+b[6]*z+b[7]);
    p[j+2]=u*(a[8]*x+a[9]*y+a[10]*z+a[11])+v*(b[8]*x+b[9]*y+b[10]*z+b[11]);
   }
-  // Shared normals across adjacent triangles, without smoothing across
-  // the independently sampled skin, hair or garment boundaries.
-  n.fill(0);
-  for(let i=0;i<idx.length;i+=3){
-   const a=3*idx[i],b=3*idx[i+1],c=3*idx[i+2];
-   const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
-   const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2];
-   const nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u;
-   n[a]+=nx;n[b]+=nx;n[c]+=nx;
-   n[a+1]+=ny;n[b+1]+=ny;n[c+1]+=ny;
-   n[a+2]+=nz;n[b+2]+=nz;n[c+2]+=nz;
-  }
-  for(let i=0;i<data.seam.length;i+=2){
-   const a=data.seam[i],b=data.seam[i+1];
-   for(let k=0;k<3;k++)n[a+k]=n[b+k]=n[a+k]+n[b+k];
-  }
+  if(device)return;
+  accumulateNormals(data,p,n);
   // Soft light from the apron wraps over the moving silhouettes. Put
   // the reflection on the indexed vertices, so the two renderers sample
   // the same highlight and the original pigment atlas stays registered.
@@ -521,18 +615,20 @@ const motorCast=(()=>{
    }
   }
  }
- function prepared(data,actor,time){
-  if(data.actor!==actor||data.time!==time){
-   pose(data,actor,time);data.actor=actor;data.time=time;
+ function prepared(data,actor,time,r){
+  const device=!!(r?.castRig&&data.press&&actor.restHands&&data.mesh.castBatches);
+  if(data.actor!==actor||data.time!==time||data.onDevice!==device){
+   pose(data,actor,time,device);data.actor=actor;data.time=time;data.onDevice=device;
   }
-  return data.mesh;
+  return device?data.device:data.mesh;
  }
- function handLight(room){
+ function handLight(room,r=renderer){
   let count=0;
   for(const actor of room.cast){
    const data=models.get(actor.role);
    if(!data||!actor.restHands)continue;
-   const {p}=prepared(data,actor,room.age);
+   prepared(data,actor,room.age,r);
+   const {p}=data.mesh;
    const c=Math.cos(actor.yaw),s=Math.sin(actor.yaw);
    const samples=data.handPoints;
    for(let i=0;i<samples.length;i++){
@@ -564,7 +660,7 @@ const motorCast=(()=>{
  function draw(actor,time,r){
   const data=models.get(actor.role);
   if(!data)return false;
-  const mesh=prepared(data,actor,time);
+  const mesh=prepared(data,actor,time,r);
   r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,V.basis(actor.yaw),24);
   return true;
  }

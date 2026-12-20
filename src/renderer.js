@@ -333,9 +333,50 @@ class SpaceRenderer{
     return nebulaLight(tint*(.28+1.85*light)+dust*vec3(.48,.44,.37),dir);
   }`;
   const hazeColour=index=>'vec3('+orbitalHazeColours[index].map(channel=>channel.toFixed(2)).join(',')+')';
-  this.geo=program(commonGL+`
+  // Leave space for the camera and the other scene uniforms. Some
+  // WebGL 1 drivers reject dynamic uniform indexing even when there is
+  // enough storage. Link the ordinary scene shader if that happens.
+  const sceneProgram=(vs,fs)=>{
+   if(gl.getParameter?.(gl.MAX_VERTEX_UNIFORM_VECTORS)>=512){
+    try{
+     const linked=program('#define CAST_RIG 1\n'+vs,fs);
+     this.castRig=true;
+     return linked;
+    }catch(error){
+     if(!(error instanceof Error))throw error;
+     console.warn('Using CPU character poses',error);
+    }
+   }
+   return program(vs,fs);
+  };
+  this.geo=sceneProgram(commonGL+`
   attribute vec3 aP,aN,aC,aSpeech,aSpeechN,aPanel; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; varying vec3 portraitUV; uniform float portraitFit; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
   uniform vec2 hullFinish;uniform vec3 jawLine[3];uniform vec4 fault,grain,jointRotation,cuffPlane,cuffEdge;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
+  #ifdef CAST_RIG
+  uniform vec4 castRows[402],castControls;
+  // The fitted cast owns the two speech attributes only during these
+  // draws. Position and normal share an affine blend in rest space.
+  void castPose(inout vec3 point,inout vec3 n){
+   if(aP.y>1.32)point.y-=dot(aSpeechN.xy,castControls.zw);
+   else point.xy+=aSpeechN.xy*castControls.y;
+   int i=int(aSpeech.x)*3,j=int(aSpeech.y)*3;
+   vec4 x=mix(castRows[i],castRows[j],aSpeech.z);
+   vec4 y=mix(castRows[i+1],castRows[j+1],aSpeech.z);
+   vec4 z=mix(castRows[i+2],castRows[j+2],aSpeech.z);
+   vec4 v=vec4(point,1.);
+   point=vec3(dot(x,v),dot(y,v),dot(z,v));
+   n=normalize(vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n)));
+   vec3 wn=orient*n,view=normalize(-relativePos-orient*point);
+   float facing=min(1.,abs(dot(view,wn)));
+   float day=max(0.,dot(wn,vec3(-.802,.54,-.257)));
+   float f=aSpeechN.z;
+   float edge=(1.-facing)*(1.-facing)*day*(f==1.?.52:f==2.?.31:.28);
+   float shine=max(0.,dot(wn,normalize(view+vec3(.488,.814,-.315))));
+   float gloss=pow(shine,f==3.?64.:f==4.?24.:16.)*(f==3.?.38:f==4.?.108:f==1.?.085:f==2.?.052:.026);
+   float light=(f==2.?(aP.y<1.32?.765:1.025):.91)+.22*day;
+   col=aC*light+edge*vec3(.79,.96,1.26)+gloss*vec3(1.,.89,.8);
+  }
+  #endif
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
    if(aE== -15.&&portraitFit==6.&&fittedSpeech>.5){
@@ -481,6 +522,9 @@ class SpaceRenderer{
     float bed=cos(15.*d+2.*sin(aP.y*4.+grain.w)+grain.w);
     col=aC*(.89+.13*bed)+pow(max(0.,bed),6.)*rockVein+(d>0.?.035:0.);
    }
+   #ifdef CAST_RIG
+   if(castControls.x>0.)castPose(point,n);
+   #endif
    vec3 relative=relativePos+orient*(point*scale);localN=n;normal=normalize(orient*(n/scale));em=aE<=-16.?0.:aE;loc=point;fromEye=-relative;gl_Position=projectRelative(relative);
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 portraitUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
@@ -2859,7 +2903,7 @@ class SpaceRenderer{
   if(!obj){let m=typeof build==='function'?build():build;if(!m||!m.p?.length)return;let radiusSquared=0;
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
-    const shape=m.poseShape||m.speechShape;
+    const shape=m.poseShape||m.speechShape||m.castRig?.stream;
     const portrait=m.boothPortrait?canvasBoothPortrait(m,true):null;
     // A posed hand needs both the six morph deltas and three
     // independent reference coordinates. Never overlap these fields.
@@ -2878,11 +2922,11 @@ class SpaceRenderer{
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }
     if(m.castIndex){
-     obj.castBuffer=data;obj.castRevision=m.castRevision;
+     if(!m.castRig){obj.castBuffer=data;obj.castRevision=m.castRevision}
      obj.indices=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,obj.indices);
      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.castShorts||m.castIndex,gl.STATIC_DRAW);
     }
-    obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,m.castIndex?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
+    obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,obj.castBuffer?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
    }meshes.set(key,obj)}
   return obj;
  }
@@ -2990,6 +3034,12 @@ class SpaceRenderer{
   if(obj.m.panelUV)this.attr(p,'aPanel',3,obj.stride,obj.stride-12);
   else if(this.panelActive)gl.disableVertexAttribArray(this.loc(p,'aPanel',true));
   this.panelActive=!!obj.m.panelUV;
+  const rig=obj.m.castRig;
+  if(rig){
+   gl.uniform4fv(this.loc(p,'castRows[0]'),rig.rows);
+   gl.uniform4fv(this.loc(p,'castControls'),rig.controls);
+  }else if(this.hadCastRig)gl.uniform4f(this.loc(p,'castControls'),0,0,0,0);
+  this.hadCastRig=!!rig;
   const fitted=!!(obj.m.speechShape||obj.m.poseShape);
   if(fitted||this.speechInputs){
    if(performance){
@@ -3117,11 +3167,19 @@ class SpaceRenderer{
      this.attr(p,'aP',3,obj.stride,at);this.attr(p,'aN',3,obj.stride,at+12);
      this.attr(p,'aC',3,obj.stride,at+24);this.attr(p,'aE',1,obj.stride,at+36);
      if(obj.m.uv)this.attr(p,'aUV',2,obj.stride,at+40);
+     if(rig){
+      this.attr(p,'aSpeech',3,obj.stride,at+48);
+      this.attr(p,'aSpeechN',3,obj.stride,at+60);
+     }
      gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,offset);
      offset+=count*2;
     }
    }else gl.drawElements(gl.TRIANGLES,obj.m.castIndex.length,gl.UNSIGNED_SHORT,0);
   }else gl.drawArrays(gl.TRIANGLES,0,obj.count);
+  if(rig){
+   gl.disableVertexAttribArray(this.loc(p,'aSpeech',true));
+   gl.disableVertexAttribArray(this.loc(p,'aSpeechN',true));
+  }
   if(exteriorGlobe){gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE)}
  }
  glow(p,color,size){this.particles.push(...p,...(typeof color==='string'?rgb(color):color),size)}
