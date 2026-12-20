@@ -87,28 +87,7 @@ function buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel}){
    box(m,[x,6.539,z],[1.66,.032,.34],light,.85);
    for(const dx of [-.65,-.33,0,.33,.65])box(m,[x+dx,6.515,z],[.018,.024,.36],iron);
  }
- // Load rails, a traversing bridge and its twin sheaves and chain block.
- for(const z of [-5.80,5.8])beamX(.8,6.27,z,21.7,.37);
- for(const x of [-2.88,-2.40]){
-   box(m,[x,6.05,0],[.051,.47,12.03],yellow);
-   for(const dy of [-.23,.23])box(m,[x,6.05+dy,0],[.21,.038,12.03],yellow);
- }
- for(let j=0;j<7;j++){
-   const z=-5.49+j*1.67;
-   rod([-2.83,6.22,z],[-2.42,5.87,z+1.40],.033,steel,8);
- }
- plate([-2.65,5.73,-2.14],[.87,.28,.73]);
- for(const z of [-2.32,-1.96]){
-   tube(m,[-2.91,5.58,z],[-2.41,5.58,z],.13,.13,iron,32);
-   for(const x of [-2.88,-2.45])tube(m,[x,5.58,z],[x+.024,5.58,z],.149,.149,yellow,32);
-   for(const x of [-2.80,-2.56])rod([x,5.49,z],[x,4.15,z],.012,steel,8);
- }
- plate([-2.68,4.13,-2.14],[.40,.25,.53],yellow);
- let last=[-2.68,4.06,-2.14];
- for(let i=0;i<=12;i++){
-   const a=-Math.PI/2-i*1.64*Math.PI/12,next=[-2.68,3.87+.132*Math.sin(a),-2.00+.132*Math.cos(a)];
-   rod(last,next,.03,steel);last=next;
- }
+ room.rig=hearthRigging({mesh,box,tube});
  // Low yellow inset stripes lead into the open lane at the west door.
  for(const z of [-3.08,7.38]){
    for(let x=-10;x<=.3;x+=1.20)box(m,[x,.004,z],[.87,.007,.074],yellow);
@@ -194,6 +173,155 @@ function buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel}){
  return room;
 }
 
+// Local to the motor pool. The west lintel at -10.31 is the inner face
+// of the apron workshop. Keep the open lane free all the way through it.
+const hearthTacklePivot=[-9.55,5.01,2.55];
+function hearthRigging({mesh,box,tube}){
+ const shadow='#1d2831',blue='#344453',steel='#526273',rail='#878884',lip='#aaafab';
+ const ochre='#b27b32',brass='#d99f43',rust='#78522d',glass='#4a707e',white='#d0eaff';
+ const m=mesh(),hook=mesh();
+ for(const part of [m,hook]){
+   part.surfaceAtlas='art/material-hull.webp';part.closedSolids=true;part.canvasTileScale=.41;
+ }
+ const block=(x,y,z,width,h,d,c,e)=>box(m,[x,y,z],[width,h,d],c,e);
+ const bar=(a,b,r,col,n=8)=>tube(m,a,b,r,r,col,n);
+ const axle=(x,y,z,span,r,c)=>bar([x-span/2,y,z],[x+span/2,y,z],r,c,12);
+ // Deep returns with roller guides, downlights and impact guards.
+ for(const s of [-1,1]){
+   for(let j=0;j<4;j++){
+     const z=s*(5.49+j*.99);
+     for(let k=0;k<4;k++){
+       block(-10.24,.95+k*1.91,z,.12,1.889,.969,(k+j)%2?blue:'#303f49');
+       block(-10.165,.19+k*1.91,z,.04,.065,.925,steel);
+     }
+     block(-10.12,3.81,z+.44*s,.22,7.62,.079,shadow);
+   }
+   block(-10.07,3.07,5.15*s,.32,6.14,.32,shadow);
+   for(const z of [5,5.29])block(-9.90,3.07,z*s,.078,6.14,.068,steel);
+   for(let j=0;j<6;j++){
+     const y=.49+j*.90;
+     block(-9.89,y,5.14*s,.10,.60,.14,j<2?ochre:glass);
+     block(-9.821,y,5.14*s,.042,.49,.062,j<2?'#ffd47b':white,.75);
+   }
+   for(let i=0;i<3;i++){
+     const z=(5.49+i*.165)*s;
+     bar([-10,0,z],[-10,6.21,z],.068,i===1?rust:steel);
+     for(const y of [.41,2.66,4.83])bar([-10,y,z],[-10,y+.078,z],.086,rail);
+   }
+   bar([-9.93,4.38,5.11*s],[-9.93,6.13,3.77*s],.142,blue);
+   // Ribbed barrel vault inside the connecting bay. Each side stops
+   // short of the outer clerestory, leaving the city visible beyond.
+   for(let i=0;i<5;i++){
+     const x=-11.41-1.935*i;
+     block(x,3.03,6.23*s,1.924,6,.10,blue);
+     block(x,6.32,3.12*s,1.924,.16,6.22,shadow);
+     block(x,5.79,2.83*s,1.78,.15,.45,blue);
+     block(x,5.699,2.83*s,1.58,.036,.24,white,.92);
+     block(x,6.02,2.83*s,.12,.47,.16,steel);
+     block(x,2.99,6.07*s,.165,6.05,.27,shadow);
+     bar([x,4.14,6.07*s],[x,6.20,4.25*s],.14,steel);
+     block(x,6.09,3.03*s,.16,.24,6.13,steel);
+     for(let j=0;j<3;j++){
+       const y=3.44+j*.33;
+       block(x,y,6.15*s,1.74,.27,.056,glass,.12);
+       block(x,y,6.11*s,1.70,.055,.022,'#b4d7e0',.48);
+     }
+   }
+   block(-15.26,5.03,5.09*s,9.45,.20,.24,blue);
+   for(let j=0;j<3;j++)axle(-15.26,5.26,4.93*s+s*j*.16,9.53,.07,j===0?rail:rust);
+ }
+ block(-10.19,6.88,0,.22,1.91,10.12,shadow);
+ for(let i=0;i<6;i++)block(-10,6.03+i*.17,0,.23,.11,10.12,blue);
+ for(let i=-5;i<=5;i++){
+   block(-9.85,5.89,i*.83,.26,.14,.74,steel);
+   block(-9.705,5.87,i*.83,.04,.065,.61,white,.84);
+ }
+ // Bridge runway beams and short vertical hangers on the roof chords.
+ const [cx,cy,cz]=hearthTacklePivot;
+ for(const z of [-.53,8.16]){
+   block(.80,5.69,z,21.70,.32,.08,blue);
+   for(const y of [5.52,5.86])block(.80,y,z,21.70,.058,.28,steel);
+   for(const x of [-10,-4.5,1,6.5,11.52]){
+     block(x,6.56,z,.14,1.45,.12,steel);
+     for(const dir of [-1,1])bar([x,6.24,z],[x+.40*dir,7.23,z],.036,steel);
+   }
+   block(cx,5.45,z,1.16,.25,.42,rust);
+   for(const dir of [-1,1]){
+     block(cx+.507*dir,5.48,z,.12,.54,.45,ochre);
+     block(cx+.57*dir,5.46,z,.018,.27,.32,shadow);
+     axle(cx+.595*dir,5.46,z,.05,.092,rail);
+   }
+ }
+ for(const x of [cx-.279,cx+.279]){
+   block(x,5.205,3.815,.075,.44,9.09,ochre);
+   for(const y of [4.986,5.425])block(x,y,3.815,.226,.043,9.11,y>5?brass:rust);
+   for(let i=0;i<20;i++){
+     const z=-.54+.457*i;
+     block(x+.066,5.21,z,.084,.39,.026,i%4?rust:brass);
+     if(!(i%2))axle(x+.115,5.29,z,.032,.032,shadow);
+   }
+ }
+ for(let j=0;j<12;j++){
+   const z=-.47+.713*j;
+   bar([cx-.26,5.01,z],[cx+.26,5.01,z+.69],.034,steel);
+   block(cx,5.01,z,.55,.067,.068,shadow);
+ }
+ // Trolley with two cable drums and conductor festoon.
+ block(cx,4.978,cz,1.07,.17,.93,shadow);
+ for(const s of [-1,1]){
+   const x=cx+.48*s;
+   block(x,5.179,cz,.145,.461,.67,rust);
+   block(x+.082*s,5.226,cz,.045,.29,.52,brass);
+   for(const dz of [-.197,.197])axle(x+.12*s,5.2,cz+dz,.08,.055,steel);
+   axle(cx,4.91,cz+s*.158,.74,.119,steel);
+   for(const dx of [-.31,.31])axle(cx+dx,4.91,cz+s*.158,.037,.149,ochre);
+ }
+ for(let i=0;i<4;i++){
+   let a=[cx-.42,5.02,cz+.44+i*.54];
+   for(let j=1;j<=6;j++){
+     const b=[a[0],5.02-.25*Math.sin(j*Math.PI/6),a[2]+.09];
+     bar(a,b,.017,shadow);a=b;
+   }
+ }
+ // Underslung block. The cable roots lie on the drum axis so a small
+ // pendulum rotation never displaces the upper attachment points.
+ const rope=(a,b,r,c,n=10)=>tube(hook,a,b,r,r,c,n);
+ for(const s of [-1,1]){
+   for(const z of [-.129,.129])rope([s*.112,0,z],[s*.112,-1.13,z],.014,rail,6);
+   box(hook,[s*.152,-1.195,0],[.076,.307,.259],ochre);
+   rope([s*.184,-1.161,0],[s*.226,-1.161,0],.067,steel);
+ }
+ rope([-.134,-1.161,0],[.134,-1.161,0],.149,shadow,18);
+ rope([0,-1.314,0],[0,-1.39,0],.119,brass);
+ rope([0,-1.39,0],[0,-1.46,0],.055,lip);
+ let prev=[0,-1.46,0];
+ for(let j=1;j<=17;j++){
+   const a=4.42*j/17,next=[0,-1.545+.093*Math.cos(a),.038+.093*Math.sin(a-.42)];
+   tube(hook,prev,next,.038-j*.001,.037-j*.001,rail,10);prev=next;
+ }
+ rope(prev,[0,-1.428,0],.010,brass);
+ // Cantilevered control booth, grate floor, task lights and railings.
+ for(let i=0;i<4;i++){
+   const z=5.98+i*.65;
+   block(-9.98,1.34,z,.31,2.64,.616,blue);
+   block(-9.81,1.89,z,.046,.75,.526,shadow);
+   block(-9.777,1.89,z,.025,.67,.47,i===1?'#94b4bd':glass,.25);
+   for(let j=0;j<4;j++)block(-9.793,.96+j*.068,z,.067,.032,.39,steel);
+   for(const y of [1.423,2.34])block(-9.768,y,z,.07,.054,.5,y>2?white:brass,.59);
+   block(-9.58,2.95,z,.99,.15,.646,blue);
+   bar([-10,1.82,z],[-9.12,2.94,z],.057,steel);
+   block(-9.139,3.51,z,.053,1.013,.05,ochre);
+   block(-9.42,2.862,z,.35,.038,.23,white,.69);
+ }
+ for(const y of [3.49,3.99])bar([-9.14,y,5.66],[-9.14,y,8.37],.024,brass);
+ for(const z of [5.66,8.37]){
+   block(-9.14,3.51,z,.061,1.013,.061,ochre);
+   for(const y of [3.49,3.99])axle(-9.65,y,z,1.04,.022,brass);
+ }
+ block(-9.068,2.963,7.02,.107,.19,2.78,steel);
+ return {portal:m,hook};
+}
+
 // A folding platform reaches the sill from the port side. The shorter
 // braced legs keep the flight of steps clear of the adjacent service lane.
 function buildHearthLadder({mesh,box,tube,panel},height){
@@ -266,6 +394,7 @@ function motorPoolParty(record,view){
  const rook=[93.48,0,2.72],officer=[93.48,0,3.62];
  const push=5.85*arrivalEase(view.clock,1.2,11.3),battery=[94.20-push,0,-5.10],cartAxes=V.basis(Math.PI/2);
  const fitter=V.add(battery,[1.45,0,0]),rails=s=>mountToWorld([-s*.18,1.03,1],battery,cartAxes,1);
+ const fitterFrom=V.add(fitter,[-3,1.35,0]),checkShip=arrivalEase(view.clock,10.88,12.53);
  const stage=record.outfit,offer=hearthMeetings.outfit.length;
  const slide=stage>offer?1:stage===offer?arrivalEase(view.age,1.15,2.65):0;
  const release=stage>offer?1:stage===offer?arrivalEase(view.age,2.55,3.45):0;
@@ -273,24 +402,32 @@ function motorPoolParty(record,view){
  const receive=stage>offer?1:stage===offer?arrivalEase(view.age,2.40,3.23):0;
  const tag=[93.91,.980,3.36-.39*slide],speaking=s=>view.speaker===s?recordedJaw(hearthSpeech[VoiceBank.key(view.line,s)],view.age):0;
  const glance=arrivalEase(view.age,.4,1.15)*(1-arrivalEase(view.age,3.15,4.05));
- const rookLook=V.mix(V.add(officer,[0,1.48,0]),stage===1||stage===2?pos:tag,glance);
- const officerLook=V.mix(V.add(rook,[0,1.52,0]),stage===2?pos:tag,glance);
+ // A shift of weight leads the hand. Ease back after the other pilot
+ // has control of the clasp. Carry the final stance across dialogue cuts.
+ const transfer=stage===offer;
+ const brace=stage>offer?1:transfer?arrivalEase(view.age,2.13,3.19):0;
+ const lead=transfer?arrivalEase(view.age,.81,2.52)*(1-arrivalEase(view.age,2.72,3.65)):0;
+ const rookFrom=V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
+ const officerFrom=V.add(rook,[0,1.52,0]),officerTo=stage===2?pos:tag;
  const cast=[
-   {role:'rook',pos:rook,yaw:1.04,phase:.11,seatLean:-.24,restHands:true,look:rookLook,jaw:speaking('Elias Rook'),
+   {role:'rook',pos:rook,yaw:1.04,phase:.11,load:brace,focus:glance,seatLean:-.24,restHands:true,
+    sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,glance),jaw:speaking('Elias Rook'),
     pad:[93.894+.031*receive,.979+.0106*receive+.024*Math.sin(Math.PI*receive),2.78+.174*receive],press:receive,
     palmPitch:s=>s<0?-.21*receive:0,
-    grips:s=>s<0?[93.87,1.004+.015*receive,2.77+.195*receive]:[93.84,1.004,2.48]},
+    grips:s=>s<0?[93.87,1.004+.015*receive,2.77+.195*receive]:[93.892,1.004,2.575]},
    {role:'fitter',pos:fitter,yaw:-Math.PI/2,phase:.55,along:push,distance:5.85,seatLean:-.10,
-    look:V.mix(V.add(fitter,[-3,1.35,0]),pos,arrivalEase(view.clock,11.1,12.4)),jaw:0,grips:rails}
+    sight:[fitterFrom,pos],focus:checkShip,look:V.mix(fitterFrom,pos,checkShip),jaw:0,grips:rails}
  ];
- if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,seatLean:-.22,restHands:true,look:officerLook,jaw:speaking('Kade'),
+ if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,load:lead,focus:glance,seatLean:-.22,restHands:true,
+   sight:[officerFrom,officerTo],look:V.mix(officerFrom,officerTo,glance),jaw:speaking('Kade'),
    pad:[93.916,.9896+.055*Math.sin(Math.PI*release)-.0106*release,tag[2]-.013+.31*release],
    press:1-release,reachAcross:slide*(1-release),
    palmPitch:s=>s>0?-.24*(1-release):0,
-   grips:s=>s<0?[93.84,1.004,3.84]:[93.87,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
+   grips:s=>s<0?[93.831,1.004,3.852]:[93.87,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
  else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
  let camera;
- if(cameraMode==='airframe')camera=lookAt([88.40,3.06,-5.44],pos,.72);
+ if(cameraMode==='pair')camera=lookAt([95.33,1.408,3.28],[93.71,1.212,3.153],.553);
+ else if(cameraMode==='airframe')camera=lookAt([88.40,3.06,-5.44],pos,.72);
  else if(cameraMode==='gun'){
    const mount=weaponMounts().find(m=>!m.key.startsWith('t'));
    if(mount){
@@ -305,8 +442,25 @@ function motorPoolParty(record,view){
    const q=arrivalEase(view.age,.20,2.85);
    camera=lookAt(V.mix([91.52,1.48,1.94],[90.78,1.88,.67],q),pos,.91);
  }else camera=lookAt([95.34,1.45,3.48],[93.53,1.26,3.16],.82);
+ camera.closeupDetail=true;
+ for(const actor of cast)actor.eye=camera.eye;
  return {motorPool:true,camera,cast,tag,pos,direction,battery,cartAxes,push,age:view.clock,clearance,
    lamps:hearthBenchLamps};
+}
+// Share the boot marks between the rig and its contact shadows.
+function motorPoolStep(actor,side){
+ if(actor.along!=null){
+   // Six strides over the measured trolley run. Each boot stays on a
+   // fixed floor mark until the opposite boot has taken the weight.
+   const length=actor.distance/6,u=actor.along/length,offset=side<0?.5:0;
+   const index=Math.floor(u+offset),phase=u+offset-index;
+   const at=i=>length*clamp(i+.27-offset,0,6);
+   const a=at(index),b=at(index+1),s=clamp((phase-.54)/.46,0,1);
+   const lift=.084*(b-a)/length*Math.sin(s*Math.PI)**2;
+   return {reach:a+(b-a)*smoothStep(s)-actor.along+.043,lift};
+ }
+ const front=actor.role==='rook'?-1:1;
+ return {reach:front===side?.084:-.106,lift:0};
 }
 function hearthLadderPose(hull,room){
  if(!hull.boardingSill)return null;
@@ -316,6 +470,10 @@ function hearthLadderPose(hull,room){
 }
 function drawParkedLoaner(room){
  const r=renderer,pose={pos:room.pos,direction:room.direction};
+ const rig=()=>Landmarks.hearthMotorPool().rig;
+ r.mesh('Hearth west gantry',()=>rig().portal,motorPoolOrigin,1,V.basis(),17);
+ const sway=.012*Math.sin((room.age||0)*Math.sqrt(9.81/1.23));
+ r.mesh('Hearth chain block',()=>rig().hook,V.add(motorPoolOrigin,hearthTacklePivot),1,V.basis(0,sway),17);
  const floor=[room.pos[0],0,room.pos[2]],model=ship().model,hull=shipMesh(model),sockets=parkedGearSockets(hull);
  r.mesh('motor pool gear '+model+' '+room.clearance.toFixed(3),()=>Landmarks.parkedUndercarriage(sockets,room.clearance),floor,1,room.direction);
  drawShip(model,room.pos,pilotHullScale,room.direction,ship().livery||null,0,r);
@@ -398,7 +556,7 @@ function motorPoolFloorLight(room){
    for(const actor of room.cast){
      shade(actor.pos[0]+.10,actor.pos[2],.42,.55,.44);
      for(const side of [-1,1]){
-       const f=custodyFoot(actor.along||0,actor.phase+(side<0?.65:0),actor.distance||1);
+       const f=motorPoolStep(actor,side);
        const at=mountToWorld([.108*side,0,f.reach+.044],actor.pos,V.basis(actor.yaw),1);
        shade(at[0],at[2],.15,.16,.73);
      }

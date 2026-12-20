@@ -2,6 +2,21 @@
 
 Jeremy flagged the medic’s upper arm spinning and her head facing away from the task during the Slate valve check. The reference action is a person pushing a loaded trolley, releasing one hand, turning a small pressure valve, reading the dial and taking the handle again. The original medical inspection and receiving-deck sequence remain subject to Jeremy’s visual sign-off. A grip-position test alone misses both defects he identified.
 
+## Hearth motor pool · weight, reach and viewing distance
+
+Use [the handover painting](../assets/art/hearth-handover.webp) and [the measured models](MOTOR-CAST.md). Watch the entire action at normal speed and again at quarter speed. The main camera stays registered to the lamp cages, cup and torch. The **Close-up** control in Equipment and **Portraits** in the review player share the tighter game camera. **Hands** isolates release and contact. Check the rig against a stationary bench, then against the rolling cart. Keep notes with the exact archive, view and time.
+
+### Reference and application
+
+* [Whole-body reaching](https://pubmed.ncbi.nlm.nih.gov/17064903/) describes increasing coordination of postural and reaching movements as the target moves farther away. [The upper-limb coordination study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10231963/) also considers the shoulder girdle. Start with the stance and animate a weight transfer before the hand travels. Let Kade follow the slide with her chest and shoulder and transfer support to the opposite hand. Rook shifts back slightly as the tag arrives. Check from the side for a forearm disappearing into a jacket.
+* [Epic’s full-body IK guide](https://dev.epicgames.com/documentation/unreal-engine/control-rig-full-body-ik-in-unreal-engine?lang=en-US) describes joint preferences, stiffness and effectors. The browser game uses a small analytic solver. Preserve segment lengths, establish the pelvis, distribute spine rotation and choose elbow bend directions with the task in mind. A hand at the right coordinates can still put the elbow inside the rib cage. The angle and timing choices in the motor pool are art direction, not measured anatomical limits.
+* [Kovar, Schreiner and Gleicher](https://graphics.cs.wisc.edu/Papers/2002/KSG02/) treat a planted foot as a contact constraint. Define the stationary marks independently of the walking cycle. For the fitter, set each mark along the cart route and move one boot while the other bears weight. Check both legs before finalizing the hip height. Otherwise the foot mesh can land on the correct spot with a gap at the ankle.
+* Film or capture a matching task from the front and the side for the next refinement. Measure head, sternum, shoulder, elbow, wrist, pelvis, knee and boot tracks in the same scale as the set. Mark first and last contact by body part. Align the table, tag, cart handle and floor before fitting the actor. Fit across adjacent frames and reserve another angle for review. A single still cannot determine the depth of an elbow, the leading shoulder or the timing of a glance.
+
+### Checks before extending the method
+
+Run `node --test tests/motor-cast.test.mjs tests/hearth-gantry.test.mjs tests/hearth-bench.test.mjs`. The motion test compares adjoining segment transforms, support wrist and ankle stability, palm height, arm clearance, elbow position, head direction and boot sliding. Review opening, reach, transfer, withdrawal and return to eye contact separately. Inspect the actual moving geometry with both the warm bench light and cool apron light. The bracing fingers still need a more convincing spread under load. Check skin, eye direction, movement under the collar and through the sleeves, and hair at native display resolution. Passing numerical checks is not visual approval.
+
 ## Senet at Tobin’s service door · December 15
 
 Jeremy still sees stiff movement, blocky bodies and uniforms hollow across the chest. Hold the broader cast refresh for review of this one shot. Match the wet workshop, profile, weight on the boots, shoulder line and gaze to [the service door painting](../assets/art/tobin-back-door.webp). Compare the *moving* shot on both cameras, including the handoff to speech.

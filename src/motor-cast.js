@@ -87,7 +87,9 @@ const motorCast=(()=>{
    if(role==='kade')wrist[0]=side*.229; // Midpoint of the measured cuff ring.
    bones.push({side,s:get('shoulder'),e:get('elbow'),w:wrist,h:get('hip'),k:get('knee'),a:get('ankle')});
   }
-  const liner=new Uint8Array(size),materials=new Uint8Array(size);
+  const liner=new Uint8Array(size),materials=new Uint8Array(size),finish=new Uint8Array(size);
+  const response=labels.map(name=>/hair|locks|wisps/.test(name)?1:/head|ear|neck|hand|arm|skin/.test(name)?2:
+    /band|stud|rivet|eye/.test(name)?3:/jacket|equipment|leather|boots/.test(name)?4:0);
   for(let i=0;i<size;i++){
    const offset=start+10*i,j=3*i;
    for(let k=0;k<3;k++){
@@ -95,7 +97,7 @@ const motorCast=(()=>{
     col[j+k]=v.getUint8(offset+6+k)/255;
    }
    const x=xyz[j],y=xyz[j+1],z=xyz[j+2],u=Math.abs(x),name=labels[v.getUint8(offset+9)];
-   materials[i]=v.getUint8(offset+9);
+   materials[i]=v.getUint8(offset+9);finish[i]=response[materials[i]];
    if(name==='liner')liner[i]=1;
    const right=name==='right-leg'||(name!=='left-leg'&&x>0);
    const {s,e,w,k,a}=bones[+right],b=right?8:2;
@@ -178,10 +180,14 @@ const motorCast=(()=>{
     const step=weight[i]*32;
     first[i]=16+Math.floor(step);second[i]=first[i]+1;weight[i]=step%1;
    }
+   // Register each torso weight once in rest space, including seams.
+   const spine=49+Math.round(16*ease(y,.89,1.26));
+   if(!first[i])first[i]=spine;
+   if(!second[i])second[i]=spine;
   }
   const mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:col,e:new Float32Array(size),
    castIndex:index,castRevision:0,study:meta.study,openCloth:true};
-  const data={role,meta,mesh,xyz,seam,bones,first,second,weight,mouth,blink,palm,eyes};
+  const data={role,meta,mesh,xyz,seam,finish,albedo:col.slice(),bones,first,second,weight,mouth,blink,palm,eyes};
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
   if(role==='rook'||role==='kade')data.press=fitPress(data);
   mapPigment(data,materials);
@@ -191,6 +197,7 @@ const motorCast=(()=>{
   if(typeof fetch!=='function')return;
   for(const role of Object.keys(revisions)){
    if(models.has(role)||pending.has(role))continue;
+   if(role==='rook'||role==='kade')Art.cache('art/motor-'+role+'-'+revisions[role]+'.webp');
    const job=fetch(path(role)).then(response=>{
     if(!response.ok)throw Error('HTTP '+response.status);
     return response.arrayBuffer();
@@ -255,38 +262,78 @@ const motorCast=(()=>{
   return {side,end,pads};
  }
  function pose(data,actor,time){
-  const {mesh,xyz,first,second,weight,bones,mouth,palm,blink,meta}=data;
+  const {mesh,xyz,first,second,weight,bones,mouth,blink,meta}=data;
   const {role,phase=0,along=0,distance=1,yaw,pos,grips,restHands}=actor;
   const root=V.basis(yaw),local=q=>root.map(axis=>V.dot(axis,V.sub(q,pos)));
-  const gait=clamp(Math.min(along,distance-along)/.4,0,1),swing=gait*Math.sin((along+phase)*Math.PI*2/1.3);
+  const gait=ease(Math.min(along,distance-along),0,.38);
+  const stride=along*12*Math.PI/distance,swing=gait*Math.sin(stride);
   const breath=.0024*Math.sin(time*1.56+phase*4);
-  const tilt=restHands?(role==='rook'?-.45:-.36-.18*(actor.reachAcross||0)):actor.seatLean||-.02;
-  const turn=.03*swing-.18*(actor.reachAcross||0),roll=.015*swing;
+  const rook=role==='rook',lead=actor.load||0,focus=actor.focus||0,sideLoad=rook?-1:1;
+  const tilt=restHands?(rook?-.552+.064*lead:-.461-.135*lead)-.024*focus:actor.seatLean||-.02;
+  const turn=restHands?sideLoad*(-.177-(rook?-.158:.074)*lead+.09*(1-focus)):.03*swing;
+  const roll=restHands?sideLoad*(.053-.099*lead):.015*swing;
   const torso=V.basis(turn,tilt,roll);
-  const pivot=[0,.93,0],belt=[.024*swing,.93+breath-.052*gait,restHands?-.043:0];
+  const pivot=[0,.93,0],belt=restHands?
+   [sideLoad*(-.014+(rook?.009:.035)*lead),.908+breath-.006*lead,-.054+(rook?-.018:.022)*lead]:
+   [.028*swing,.918+breath-gait*(.037+.019*Math.cos(2*stride)),0];
   const chest=p=>mountToWorld(V.sub(p,pivot),belt,torso,1);
+  const pelvis=V.basis(turn*.22,tilt*.25,roll*.28);
+  const hipAt=p=>mountToWorld(V.sub(p,pivot),belt,pelvis,1);
+  const steps=bones.map(({side,h,k,a})=>{
+   const foot=motorPoolStep(actor,side),ankle=V.add(a,[0,foot.lift,foot.reach]);
+   // Lower the pelvis before solving either leg, so both reach their
+   // floor contacts without disconnecting the shin from the ankle.
+   const [dx,dy,dz]=V.sub(hipAt(h),ankle),span=dist(h,k)+dist(k,a)-.006;
+   belt[1]-=Math.max(0,dy-Math.sqrt(Math.max(0,span*span-dx*dx-dz*dz)));
+   return ankle;
+  });
   const lip=meta.joints['face-13'],neck=[lip[0],lip[1]-.052,.01],head=chest(neck);
-  const delta=V.sub(local(actor.look),V.add(head,[0,.10,.09]));
-  const glance=clamp(Math.atan2(delta[0],delta[2]),-1.08,1.08);
-  const pitch=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))*.68,tilt-.42,.24);
-  const bank=.016*Math.sin(1.3*time+phase),gaze=V.basis(glance*.85,pitch,bank);
-  const matrices=[transform(pivot,belt,torso),transform(neck,head,gaze)];
+  // Interpolate neck rotations, not a world point that can pass close
+  // to the eyes and cause a sudden turn as the tag changes hands.
+  const sight=target=>{
+   const d=V.sub(local(target),V.add(head,[0,.10,.09]));
+   return [turn+clamp(Math.atan2(d[0],d[2])-turn,-1.06,1.06),
+     clamp(Math.atan2(d[1],Math.hypot(d[0],d[2]))*.63,tilt-.31,tilt+.53)];
+  };
+  const from=sight(actor.sight?.[0]||actor.look),to=actor.sight?sight(actor.sight[1]):from;
+  const glance=from[0]+(to[0]-from[0])*focus,pitch=from[1]+(to[1]-from[1])*focus;
+  const bank=.016*Math.sin(1.3*time+phase)+roll*.56,gaze=V.basis(glance*.85,pitch,bank);
+  const matrices=[];matrices[1]=transform(neck,head,gaze);
+  // Distribute the change of orientation from belt to sternum.
+  for(let j=0;j<=16;j++){
+   const t=j/16;
+   matrices[49+j]=transform(pivot,belt,V.basis(turn*(.22+.78*t),tilt*(.25+.75*t),roll*(.28+.72*t)));
+  }
   const press=restHands&&data.press,amount=actor.press||0;
   const points=press?press.end:xyz;
   for(const {side,s,e,w,h,k,a} of bones){
+   const active=press&&side===press.side,brace=press&&!active;
    const shoulder=chest(s);
+   if(active){
+    shoulder[2]+=rook?-.005*lead:.022*lead;
+    shoulder[1]-=.011*lead;
+   }
    let wrist=chest(w),hand=torso;
    if(grips){
-    const active=press&&side===press.side;
     const contact=local(active?actor.pad:grips(side));
     const toward=V.unit([contact[0]-shoulder[0],0,Math.max(.21,contact[2]-shoulder[2])]);
     const direction=Math.atan2(toward[0],toward[2]);
-    // Keep the working fingers oriented to the plate as the shoulders
-    // follow the slide. A rotating grip would drag across the clasp.
-    const aim=active?direction+amount*((role==='rook'?1.34:2.57)-yaw-direction):direction;
+    // Kade starts beside the plate and pivots about the middle pad as
+    // the key crosses the bench. Keep the elbow outside her rib cage.
+    const sweep=rook||!active?0:amount*(1-(actor.reachAcross||0))*.85;
+    if(sweep){
+     // Measured from the index landmark to the contact patch in the
+     // final orientation. Undo that offset after rotating the palm.
+     const x=-.017,z=-.004,c=1-Math.cos(sweep),s=Math.sin(sweep);
+     const delta=[x*c+z*s,0,z*c-x*s];
+     for(let k=0;k<3;k++)contact[k]+=V.dot(root[k],delta);
+    }
+    let aim=direction;
+    if(active)aim+=amount*((rook?1.34:2.57)-yaw-direction)-sweep;
+    else if(brace)aim=(rook?1.11:1.954)-yaw;
     // These are wrist angles. The fallback actor has a rigid hand with
     // a different rest axis and keeps its own palmPitch in the room.
-    const pitch=active?(role==='rook'?-.55:-.33)*amount:0;
+    const pitch=active?(role==='rook'?-.55:-.33)*amount-(rook?.09:.13)*(1-amount):brace?(rook?.065:-.128):0;
     const roll=active?(role==='rook'?.32+.16*amount:-.13):0;
     const finger=V.basis(aim,pitch,roll);
     const along=finger[2],across=finger[0];
@@ -294,7 +341,16 @@ const motorCast=(()=>{
     // The neutral thumb points forward and the fingers hang down.
     // Lay the fitted palm on the bench while keeping the thumb medial.
     hand=[V.mul(finger[1],side),V.mul(along,-1),V.mul(across,-side)];
-    if(active){
+    if(brace){
+     // Place the lowest pad on the metal, including the measured bend
+     // of each person's relaxed fingers. Keep the whole palm rigid.
+     let low=Infinity;
+     for(const j of data.handPoints)if(xyz[j]*side>0){
+      const dy=(xyz[j]-w[0])*hand[0][1]+(xyz[j+1]-w[1])*hand[1][1]+(xyz[j+2]-w[2])*hand[2][1];
+      low=Math.min(low,dy);
+     }
+     wrist[1]=benchY+.0008-low;
+    }else if(active){
      let low=Infinity;
      for(const j of press.pads){
       const x=xyz[j]+amount*(points[j]-xyz[j])-w[0],y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-w[1];
@@ -305,9 +361,11 @@ const motorCast=(()=>{
      wrist[1]=contact[1]-low;
     }
    }
-   const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),[side*.42,-.65,-.77]);
-   const hip=chest(h),foot=custodyFoot(along,phase+(side<0?.65:0),distance);
-   const ankle=V.add(a,[0,foot.lift,foot.reach]);
+   let pole=[side*.42,-.65,-.77];
+   if(brace)pole=[side*.65,-.53,-.8];
+   if(active)pole=rook?V.add([-.92,-.80,-.55],V.mul(hand[1],.42)):[1.29,-.78,-.69];
+   const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),pole);
+   const hip=hipAt(h),ankle=steps[+(side>0)];
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
    const j=side<0?2:8;
    matrices[j]=segment(s,e,shoulder,elbow);
@@ -328,9 +386,11 @@ const motorCast=(()=>{
      tilt+(pitch-tilt)*f,roll+(bank-roll)*f));
    }
   }
+  // Keep the last joint frames beside the rig for off-line inspection.
+  data.frames=matrices;
   const blinkPhase=(time+phase*7)%4.8;
   const close=.011*Math.max(0,1-Math.abs(blinkPhase-.62)/.105);
-  const {p,n,castIndex:idx}=mesh,{sqrt,exp}=Math;
+  const {p,n,castIndex:idx}=mesh,{sqrt,abs}=Math;
 
   for(let i=0,j=0;i<first.length;i++,j+=3){
    const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
@@ -339,10 +399,6 @@ const motorCast=(()=>{
    p[j]=u*(a[0]*x+a[1]*y+a[2]*z+a[3])+v*(b[0]*x+b[1]*y+b[2]*z+b[3]);
    p[j+1]=u*(a[4]*x+a[5]*y+a[6]*z+a[7])+v*(b[4]*x+b[5]*y+b[6]*z+b[7]);
    p[j+2]=u*(a[8]*x+a[9]*y+a[10]*z+a[11])+v*(b[8]*x+b[9]*y+b[10]*z+b[11]);
-   if(restHands&&palm[i]&&p[j+1]<1.001&&press.side*x<0){
-    const floor=.979;
-    p[j+1]=floor+(1.001-floor)*exp((p[j+1]-1.001)/.021);
-   }
   }
   // Shared normals across adjacent triangles, without smoothing across
   // the independently sampled skin, hair or garment boundaries.
@@ -360,9 +416,29 @@ const motorCast=(()=>{
    const a=data.seam[i],b=data.seam[i+1];
    for(let k=0;k<3;k++)n[a+k]=n[b+k]=n[a+k]+n[b+k];
   }
+  // Soft light from the apron wraps over the moving silhouettes. Put
+  // the reflection on the indexed vertices, so the two renderers sample
+  // the same highlight and the original pigment atlas stays registered.
+  const eye=local(actor.eye||[95.34,1.45,3.48]);
+  const incoming=root.map(axis=>V.dot(axis,[-.802,.54,-.257]));
+  const key=root.map(axis=>V.dot(axis,[.488,.814,-.315]));
+  const {albedo,finish}=data;
   for(let j=0;j<n.length;j+=3){
    const x=n[j],y=n[j+1],z=n[j+2],len=sqrt(x*x+y*y+z*z);
-   if(len){n[j]=x/len;n[j+1]=y/len;n[j+2]=z/len}else n[j+1]=1;
+   if(!len){n[j+1]=1;mesh.c[j]=albedo[j];mesh.c[j+1]=albedo[j+1];mesh.c[j+2]=albedo[j+2];continue}
+   const nx=n[j]=x/len,ny=n[j+1]=y/len,nz=n[j+2]=z/len;
+   const vx=eye[0]-p[j],vy=eye[1]-p[j+1],vz=eye[2]-p[j+2],iv=1/(sqrt(vx*vx+vy*vy+vz*vz)||1);
+   const facing=min(1,abs(nx*vx+ny*vy+nz*vz)*iv);
+   const daylight=max(0,nx*incoming[0]+ny*incoming[1]+nz*incoming[2]);
+   const f=finish[j/3],edge=(1-facing)**2*daylight*(f===1?.52:f===2?.31:.28);
+   const hx=vx*iv+key[0],hy=vy*iv+key[1],hz=vz*iv+key[2];
+   const shine=max(0,nx*hx+ny*hy+nz*hz)/sqrt(hx*hx+hy*hy+hz*hz||1);
+   const s2=shine*shine,s4=s2*s2,s8=s4*s4,s16=s8*s8;
+   const lobe=(f===3?s16**4:f===4?s16*s8:s16)*(f===3?.38:f===4?.108:f===1?.085:f===2?.052:.026);
+   const light=(f===2?.97:.91)+.22*daylight;
+   mesh.c[j]=albedo[j]*light+edge*.79+lobe;
+   mesh.c[j+1]=albedo[j+1]*light+edge*.96+lobe*.89;
+   mesh.c[j+2]=albedo[j+2]*light+edge*1.26+lobe*.8;;
   }
   mesh.castRevision++;
   return mesh;

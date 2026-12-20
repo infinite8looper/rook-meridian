@@ -2,7 +2,7 @@
 
 [Review the actual handover](http://127.0.0.1:9220/#bench) · [Camera guide](WAYLARK-FIT.md) · [Bench](HEARTH-BENCH-FIT.md) · [Runtime](../src/motor-cast.js)
 
-Reload an open desk after a revision. **Portraits** and **Fitter** use closer inspection cameras. **Offer**, **Pass**, **Receipt**, **Grip** and **Release** follow the normal bench and tag cameras. **Clerk** uses the story branch where Kade is absent. A review uses the game scripts, pose solver, actor files and software renderer. The artwork at left is the goal for the room. The figures and props at right are geometry submitted by the game.
+Reload an open desk after a revision. **Portraits** uses the in-game **Close-up** camera. **Fitter** has a separate inspection angle. See the [motion research and placement checks](HUMAN-ANIMATION-RESEARCH.md) for pose review. **Offer**, **Pass**, **Receipt**, **Grip** and **Release** follow the normal bench and tag cameras. **Clerk** uses the story branch where Kade is absent. A review uses the game scripts, pose solver, actor files and software renderer. The artwork at left is the goal for the room. The figures and props at right are geometry submitted by the game.
 
 | Person | Neutral revision | Runtime triangles |
 |---|---:|---:|
@@ -49,7 +49,7 @@ The game uses the same neutral Rook 17 and Kade 19. The versions above identify 
 ## Fitting a hand to a prop
 
 1. Keep the approved neutral mesh fixed. Read the four measured positions per digit in millimetres, convert to metres, and fit each vertex to the nearby phalanges. Blend at the webbing. The two people need different rotations and different palm axes. Leave the rigid fallback rig on its own wrist angles.
-2. Animate the shoulder toward the far end of the slide. During contact, lock the palm direction to the plate so the shoulder motion cannot drag fingers through the clasp. Find the lowest point on the curved pads after rotating the hand, then solve the wrist and elbow. Check the solved pose in world space because an arm at maximum reach can stop short. The enamel is 8.8 mm above the tag origin. The nominal pad clearance is 0.8 mm.
+2. Animate the shoulder toward the far end of the slide. During contact, rotate Kade’s forearm about the measured middle finger pad as the tag crosses the bench. Check the other elbow, the wrist on the worktop and the cuff beside the cup. Find the lowest point on the curved pads after rotating the hand, then solve the wrist and elbow. Check the solved pose in world space because an arm at maximum reach can stop short. The enamel is 8.8 mm above the tag origin. The nominal pad clearance is 0.8 mm.
 3. Check the printed face, hole, ring and strap separately. At 1.58 s and 2.55 s check Kade’s middle finger. At 3.55 s check Rook’s index finger. Scrub through the intervening lift and turn in **Hands**. Check with Kade absent and with the old fallback hands too.
 4. Project the posed hands onto the common work surface at 5 mm spacing. Give contact a narrow dark edge and project two broader shadows away from the actual bench lamps. Use that same map on the rotated tag. Check that the shadow leaves the starting position and that an unrelated object drawn next stays unshaded.
 

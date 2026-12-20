@@ -2658,10 +2658,11 @@ class SpaceRenderer{
   }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
   gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);
   if(obj.castBuffer&&obj.castRevision!==obj.m.castRevision){
-   const {p,n}=obj.m,data=obj.castBuffer,step=obj.stride/4;
+   const {p,n,c}=obj.m,data=obj.castBuffer,step=obj.stride/4;
    for(let i=0,j=0;i<p.length;i+=3,j+=step){
     data[j]=p[i];data[j+1]=p[i+1];data[j+2]=p[i+2];
     data[j+3]=n[i];data[j+4]=n[i+1];data[j+5]=n[i+2];
+    data[j+6]=c[i];data[j+7]=c[i+1];data[j+8]=c[i+2];
    }
    gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
    obj.castRevision=obj.m.castRevision;

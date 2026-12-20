@@ -88,12 +88,14 @@ test('indexed poses update on both rendering paths and the same buffers survive 
  for(let k=0;k<mesh.e.length;k+=173){
   const base=k*12;
   assert.equal(packed[base],mesh.p[k*3]);
+  assert.equal(packed[base+6],mesh.c[k*3]);
   assert.equal(packed[base+9],mesh.e[k]||0);
   assert.equal(packed[base+10],mesh.uv[2*k]);
   assert.equal(packed[base+11],mesh.uv[2*k+1]);
  }
  for(let k=0;k<mesh.castIndex.length;k+=1013){
   const v=mesh.castIndex[k];
+  assert.equal(b.flat.c[3*k],mesh.c[3*v]);
   assert.equal(b.flat.paint[3*k],mesh.uv[2*v]);
   assert.equal(b.flat.paint[3*k+1],mesh.uv[2*v+1]);
   assert.equal(b.flat.paint[3*k+2],-mesh.e[v]);
@@ -266,5 +268,67 @@ test('material charts stay on their original surfaces and armour keeps its shape
      assert.ok(Math.abs(span(mesh.p,i)-span(xyz,i))<1e-6,name+' bent at '+age);
    }
   }
+ }
+});
+
+test('measured joints stay connected, bracing hands stay planted and both sleeves clear the worktop',()=>{
+ const {stage,models}=bench(),marks={},previous={};
+ const point=(m,[x,y,z])=>[0,4,8].map(i=>m[i]*x+m[i+1]*y+m[i+2]*z+m[i+3]);
+ const gap=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+ for(let frame=0;frame<=48;frame++){
+  const age=frame/10,{room,seen}=stage(age,frame*.25);
+  assert.equal(room.camera.closeupDetail,true);
+  for(const actor of room.cast){
+   const {role}=actor,{frames,bones,mesh,palm,xyz}=models[role];
+   const face=frames[1],dir=[face[2],face[6],face[10]];
+   if(previous[role])assert.ok(gap(dir,previous[role])<.28,role+' head turn at '+age);
+   previous[role]=dir;
+   for(const {side,e,w,k,a} of bones){
+    const arm=side<0?2:8;
+    for(const [id,landmark] of [[arm,e],[arm+1,w],[arm+3,k],[arm+4,a]]){
+     const error=gap(point(frames[id],landmark),point(frames[id+1],landmark));
+     assert.ok(error<.0001,role+' joint '+id+' at '+age+' gap '+error);
+    }
+    if(!actor.restHands)continue;
+    const ankle=point(frames[arm+5],a);
+    assert.ok(gap(ankle,marks[role+side]??=ankle)<1e-6);
+    if(side===(role==='rook'?1:-1)){
+     const wrist=point(frames[arm+2],w);
+     assert.ok(gap(wrist,marks[role]??=wrist)<1e-6);
+    }else{
+     const elbow=point(frames[arm],e);
+     assert.ok(side*elbow[0]>.15,role+' elbow inside torso at '+age);
+    }
+   }
+   if(!actor.restHands)continue;
+   const {basis,pos}=seen.find(draw=>draw.key.endsWith(files[role])),p=mesh.p;
+   let low=Infinity;
+   for(let i=0;i<p.length;i+=3){
+    const y=p[i+1];
+    if(y<.893||y>1.12)continue;
+    const x=pos[0]+basis[0][0]*p[i]+basis[2][0]*p[i+2];
+    if(x<93.705||x>94.535)continue;
+    assert.ok(y>=.97848,role+' below worktop at '+age);
+    const z=pos[2]+basis[0][2]*p[i]+basis[2][2]*p[i+2];
+    if(y<1.111&&Math.hypot(x-94.019,z-3.849)<.070)assert.fail(role+' hits cup at '+age);
+    if(palm[i/3]&&xyz[i]*(role==='rook'?1:-1)>0)low=Math.min(low,y);
+   }
+   assert.ok(low<.9796,role+' bracing hand floats at '+age);
+  }
+ }
+});
+
+test('the fitter keeps a planted boot in contact during every weight transfer',()=>{
+ const run=game();
+ const steps=run(`(along)=>[-1,1].map(side=>motorPoolStep({along,distance:5.85},side))`);
+ let prior;
+ for(let i=0;i<=600;i++){
+  const along=5.85*i/600,feet=steps(along);
+  assert.ok(feet.some(f=>f.lift===0));
+  for(const [side,f] of feet.entries()){
+   if(prior&&prior[side].lift===0&&f.lift===0)
+    assert.ok(Math.abs(f.reach-prior[side].reach+5.85/600)<1e-6,'sliding foot at '+along);
+  }
+  prior=feet;
  }
 });
