@@ -4,7 +4,17 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have dressed pin viewers too. Seven more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have dressed pin viewers too. The porter, orderly and fitter have separate portraits. The clerk, Slate medic, guard and port watch still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Arrivals and motor pool portraits 03
+
+Select **Pairs** to see the new mesh against the paintings. Check the profiles as well as the front. Use **Viewer** to pin a comment to the version you inspected.
+
+| Person | Paired paintings | Pin viewer | Notes | Check especially |
+|---|---|---|---|---|
+| [Medical porter](PORTER-FITTING.md) | [Pairs](http://127.0.0.1:9170/check.html) | [Viewer](http://127.0.0.1:9170/) | [Pins](http://127.0.0.1:9170/notes) | Ear rims, freckles, nape curls and profile |
+| [Orderly](ORDERLY-FITTING.md) | [Pairs](http://127.0.0.1:9171/check.html) | [Viewer](http://127.0.0.1:9171/) | [Pins](http://127.0.0.1:9171/notes) | Nose, brow, ear contours and frontal skin tone |
+| [Fitter](FITTER-FITTING.md) | [Pairs](http://127.0.0.1:9172/check.html) | [Viewer](http://127.0.0.1:9172/) | [Pins](http://127.0.0.1:9172/notes) | Sideburns, oil stain, hairline and jaw |
 
 ## Lantern and Beckford dressed studies 08
 

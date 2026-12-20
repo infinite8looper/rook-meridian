@@ -1,0 +1,1516 @@
+{
+  "study": "ea47467a08f93e439dfb4edcdbe616a6498a2b2efc4e54b6a546d9f1c9d9e3fc",
+  "page": "33f6793a94ed99144a76548a3fab5f5f03c3f99fe157418b7c8cf20ce7fb942b",
+  "previous": "e0822d2c4307e0506fa43de9fa7ba06606b0b2b12f6605d10dcbb6b1471f42aa",
+  "rows": [
+    0,
+    359
+  ],
+  "samples": 4,
+  "fibres": 15644,
+  "triangles": 1955810,
+  "results": {
+    "face-1": {
+      "gallery": {
+        "shared": 76078,
+        "missing": 0,
+        "extra": 24353,
+        "iou": 0.7575151098764326,
+        "sharedRGB": 11.564565314545598
+      },
+      "portrait": {
+        "shared": 75466,
+        "missing": 612,
+        "extra": 2704,
+        "iou": 0.9579091670686197,
+        "sharedRGB": 13.376946792816192
+      }
+    },
+    "face-2": {
+      "gallery": {
+        "shared": 86368,
+        "missing": 0,
+        "extra": 28971,
+        "iou": 0.7488186996592653,
+        "sharedRGB": 26.20169507224898
+      },
+      "portrait": {
+        "shared": 83677,
+        "missing": 2691,
+        "extra": 6290,
+        "iou": 0.9030736687603876,
+        "sharedRGB": 18.626687540582637
+      }
+    },
+    "face-3": {
+      "gallery": {
+        "shared": 99405,
+        "missing": 4402,
+        "extra": 8818,
+        "iou": 0.8826193118756936,
+        "sharedRGB": 12.361413745116778
+      },
+      "portrait": {
+        "shared": 103156,
+        "missing": 651,
+        "extra": 3194,
+        "iou": 0.9640657563948001,
+        "sharedRGB": 17.55099719518658
+      }
+    },
+    "face-4": {
+      "gallery": {
+        "shared": 70820,
+        "missing": 4777,
+        "extra": 19815,
+        "iou": 0.7422546430218421,
+        "sharedRGB": 21.854250211804576
+      },
+      "portrait": {
+        "shared": 75190,
+        "missing": 407,
+        "extra": 3069,
+        "iou": 0.9558131848574988,
+        "sharedRGB": 12.041038258633684
+      }
+    },
+    "face-5": {
+      "gallery": {
+        "shared": 103026,
+        "missing": 2154,
+        "extra": 20631,
+        "iou": 0.8188950091804373,
+        "sharedRGB": 11.258957285863115
+      },
+      "portrait": {
+        "shared": 104735,
+        "missing": 445,
+        "extra": 4048,
+        "iou": 0.9588658585710623,
+        "sharedRGB": 17.214410973727343
+      }
+    },
+    "face-6": {
+      "gallery": {
+        "shared": 87019,
+        "missing": 58,
+        "extra": 28283,
+        "iou": 0.7543255894590846,
+        "sharedRGB": 24.315046139348876
+      },
+      "portrait": {
+        "shared": 85056,
+        "missing": 2021,
+        "extra": 5243,
+        "iou": 0.921317157712305,
+        "sharedRGB": 18.850678768497616
+      }
+    }
+  },
+  "height": 1660,
+  "eyeHeight": 1625.564,
+  "detections": "a899785e9f39229f87ea504ebc0c15c0c1a5c1aa0256d4b62c2f27cc11241454",
+  "headTest": {
+    "triangles": 140810,
+    "crossings": 0
+  },
+  "landmarks": {
+    "face-0": {
+      "xyz": [
+        0.107,
+        1567.521,
+        126.844
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          293
+        ],
+        "face-3": [
+          420,
+          288
+        ],
+        "face-5": [
+          89,
+          281
+        ],
+        "face-2": [
+          362.09,
+          289.57
+        ],
+        "face-6": [
+          162.94,
+          282.86
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-1": {
+      "xyz": [
+        0.032,
+        1588.91,
+        132.679
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          258
+        ],
+        "face-3": [
+          431,
+          253
+        ],
+        "face-5": [
+          81,
+          246
+        ],
+        "face-2": [
+          371.47,
+          253.45
+        ],
+        "face-6": [
+          153.67,
+          246.76
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-4": {
+      "xyz": [
+        0.017,
+        1592.772,
+        134.215
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          249
+        ],
+        "face-3": [
+          434,
+          247
+        ],
+        "face-5": [
+          79,
+          242
+        ],
+        "face-2": [
+          372.11,
+          243.76
+        ],
+        "face-6": [
+          152.98,
+          236.73
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-5": {
+      "xyz": [
+        -0.06,
+        1607.856,
+        122.234
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          226
+        ],
+        "face-3": [
+          414,
+          222
+        ],
+        "face-5": [
+          98,
+          216
+        ],
+        "face-2": [
+          368.13,
+          232.16
+        ],
+        "face-6": [
+          156.66,
+          224.62
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-6": {
+      "xyz": [
+        -0.122,
+        1619.675,
+        114.558
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          204
+        ],
+        "face-3": [
+          402,
+          205
+        ],
+        "face-5": [
+          111,
+          197
+        ],
+        "face-2": [
+          354.66,
+          203.48
+        ],
+        "face-6": [
+          169.2,
+          194.88
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-9": {
+      "xyz": [
+        0.392,
+        1640.662,
+        118.549
+      ],
+      "observed": {
+        "face-1": [
+          257,
+          170
+        ],
+        "face-3": [
+          408,
+          169
+        ],
+        "face-5": [
+          104,
+          164
+        ],
+        "face-2": [
+          350.99,
+          164.21
+        ],
+        "face-6": [
+          171.71,
+          158.38
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-10": {
+      "xyz": [
+        0.145,
+        1694.75,
+        99.804
+      ],
+      "observed": {
+        "face-1": [
+          257,
+          83
+        ],
+        "face-3": [
+          377,
+          80
+        ],
+        "face-5": [
+          134,
+          75
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-13": {
+      "xyz": [
+        0.16,
+        1559.165,
+        125.617
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          306
+        ],
+        "face-3": [
+          419,
+          302
+        ],
+        "face-5": [
+          92,
+          295
+        ],
+        "face-2": [
+          359.21,
+          300.74
+        ],
+        "face-6": [
+          165.99,
+          296
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-17": {
+      "xyz": [
+        0.191,
+        1549.796,
+        125.617
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          322
+        ],
+        "face-3": [
+          418,
+          317
+        ],
+        "face-5": [
+          91,
+          310
+        ],
+        "face-2": [
+          359.99,
+          318.64
+        ],
+        "face-6": [
+          165.05,
+          314.74
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-33": {
+      "xyz": [
+        46.664,
+        1623.836,
+        85.188
+      ],
+      "observed": {
+        "face-1": [
+          181,
+          197
+        ],
+        "face-3": [
+          354,
+          198
+        ],
+        "face-2": [
+          269.41,
+          194.26
+        ],
+        "face-6": [
+          129.79,
+          191.47
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3"
+      ]
+    },
+    "face-61": {
+      "xyz": [
+        25.63,
+        1557.613,
+        106.816
+      ],
+      "observed": {
+        "face-1": [
+          216,
+          307
+        ],
+        "face-3": [
+          389,
+          305
+        ],
+        "face-2": [
+          310.13,
+          303.55
+        ],
+        "face-6": [
+          146.35,
+          299.08
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3"
+      ]
+    },
+    "face-133": {
+      "xyz": [
+        16.246,
+        1621.969,
+        100.767
+      ],
+      "observed": {
+        "face-1": [
+          231,
+          201
+        ],
+        "face-3": [
+          379,
+          200
+        ],
+        "face-2": [
+          313.08,
+          197.24
+        ],
+        "face-6": [
+          161.48,
+          192.68
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3"
+      ]
+    },
+    "face-151": {
+      "xyz": [
+        0.296,
+        1661.26,
+        114.856
+      ],
+      "observed": {
+        "face-1": [
+          257,
+          138
+        ],
+        "face-3": [
+          401,
+          134
+        ],
+        "face-5": [
+          109,
+          130
+        ],
+        "face-2": [
+          349.1,
+          138.17
+        ],
+        "face-6": [
+          173.1,
+          132.66
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-152": {
+      "xyz": [
+        0.347,
+        1516.124,
+        108.416
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          375
+        ],
+        "face-3": [
+          391,
+          372
+        ],
+        "face-5": [
+          120,
+          367
+        ],
+        "face-2": [
+          348.23,
+          370.64
+        ],
+        "face-6": [
+          175.7,
+          364.83
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-168": {
+      "xyz": [
+        -0.158,
+        1627.018,
+        113.021
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          193
+        ],
+        "face-3": [
+          399,
+          192
+        ],
+        "face-5": [
+          113,
+          185
+        ],
+        "face-2": [
+          350.12,
+          191.51
+        ],
+        "face-6": [
+          173.3,
+          183.11
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-175": {
+      "xyz": [
+        0.285,
+        1527.977,
+        120.392
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          355
+        ],
+        "face-3": [
+          410,
+          353
+        ],
+        "face-5": [
+          100,
+          348
+        ],
+        "face-2": [
+          352.85,
+          363.5
+        ],
+        "face-6": [
+          171.29,
+          357.57
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-199": {
+      "xyz": [
+        0.233,
+        1540.814,
+        120.392
+      ],
+      "observed": {
+        "face-1": [
+          258,
+          334
+        ],
+        "face-3": [
+          410,
+          333
+        ],
+        "face-5": [
+          100,
+          326
+        ],
+        "face-2": [
+          354.64,
+          353.26
+        ],
+        "face-6": [
+          169.63,
+          347.2
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3",
+        "face-5"
+      ]
+    },
+    "face-263": {
+      "xyz": [
+        -46.397,
+        1623.619,
+        80.609
+      ],
+      "observed": {
+        "face-1": [
+          334,
+          197
+        ],
+        "face-5": [
+          165,
+          191
+        ],
+        "face-2": [
+          391.46,
+          192.08
+        ],
+        "face-6": [
+          251.75,
+          187.34
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-5"
+      ]
+    },
+    "face-291": {
+      "xyz": [
+        -25.93,
+        1557.599,
+        101.532
+      ],
+      "observed": {
+        "face-1": [
+          301,
+          307
+        ],
+        "face-5": [
+          131,
+          298
+        ],
+        "face-2": [
+          379.74,
+          301.43
+        ],
+        "face-6": [
+          216.48,
+          297.37
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-5"
+      ]
+    },
+    "face-362": {
+      "xyz": [
+        -16.538,
+        1621.9,
+        97.334
+      ],
+      "observed": {
+        "face-1": [
+          285,
+          201
+        ],
+        "face-5": [
+          138,
+          193
+        ],
+        "face-2": [
+          361.34,
+          196.03
+        ],
+        "face-6": [
+          208.63,
+          191.32
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-5"
+      ]
+    },
+    "face-468": {
+      "xyz": [
+        31.715,
+        1625.333,
+        97.558
+      ],
+      "observed": {
+        "face-1": [
+          205.5,
+          195
+        ],
+        "face-3": [
+          374,
+          195
+        ],
+        "face-2": [
+          293.85,
+          191.6
+        ],
+        "face-6": [
+          137.57,
+          189.46
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3"
+      ]
+    },
+    "face-473": {
+      "xyz": [
+        -31.741,
+        1625.332,
+        95.367
+      ],
+      "observed": {
+        "face-1": [
+          310,
+          194.5
+        ],
+        "face-5": [
+          141,
+          188
+        ],
+        "face-2": [
+          382.57,
+          191.02
+        ],
+        "face-6": [
+          225.96,
+          185.5
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-5"
+      ]
+    },
+    "face-rightEar": {
+      "xyz": [
+        76.09,
+        1605.663,
+        4.507
+      ],
+      "observed": {
+        "face-1": [
+          134,
+          228
+        ],
+        "face-3": [
+          222,
+          227
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3"
+      ]
+    },
+    "face-leftEar": {
+      "xyz": [
+        -74.436,
+        1605.944,
+        2.057
+      ],
+      "observed": {
+        "face-1": [
+          379,
+          226
+        ],
+        "face-5": [
+          294,
+          220
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-5"
+      ]
+    },
+    "face-rightLobe": {
+      "xyz": [
+        67.552,
+        1578.109,
+        12.416
+      ],
+      "observed": {
+        "face-1": [
+          148,
+          272
+        ],
+        "face-3": [
+          235,
+          273
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3"
+      ]
+    },
+    "face-leftLobe": {
+      "xyz": [
+        -66.249,
+        1577.861,
+        9.937
+      ],
+      "observed": {
+        "face-1": [
+          366,
+          272
+        ],
+        "face-5": [
+          281,
+          266
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-5"
+      ]
+    },
+    "face-rightHelix": {
+      "xyz": [
+        80.342,
+        1632.912,
+        -3.403
+      ],
+      "observed": {
+        "face-1": [
+          127,
+          184
+        ],
+        "face-3": [
+          209,
+          182
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-3"
+      ]
+    },
+    "face-leftHelix": {
+      "xyz": [
+        -77.704,
+        1632.214,
+        -5.222
+      ],
+      "observed": {
+        "face-1": [
+          384,
+          184
+        ],
+        "face-5": [
+          306,
+          176
+        ]
+      },
+      "used": [
+        "face-1",
+        "face-5"
+      ]
+    }
+  },
+  "cameras": {
+    "face-1": {
+      "frame": [
+        0,
+        258,
+        1.588,
+        0.315,
+        -0.27
+      ],
+      "marks": 28,
+      "mean": 1.056,
+      "worst": 3.397
+    },
+    "face-2": {
+      "frame": [
+        33.25,
+        253.906,
+        1.586,
+        0.316,
+        -0.637
+      ],
+      "marks": 21,
+      "mean": 6.829,
+      "worst": 25.117
+    },
+    "face-3": {
+      "frame": [
+        90,
+        215,
+        1.588,
+        0.315,
+        0
+      ],
+      "marks": 21,
+      "mean": 1.123,
+      "worst": 3.059
+    },
+    "face-4": {
+      "frame": [
+        180,
+        258,
+        1.588,
+        0.314,
+        0
+      ],
+      "marks": 0,
+      "mean": null,
+      "worst": null
+    },
+    "face-5": {
+      "frame": [
+        -90,
+        297,
+        1.584,
+        0.314,
+        0
+      ],
+      "marks": 21,
+      "mean": 0.847,
+      "worst": 2.009
+    },
+    "face-6": {
+      "frame": [
+        -33.5,
+        270.754,
+        1.581,
+        0.318,
+        -1.953
+      ],
+      "marks": 21,
+      "mean": 6.229,
+      "worst": 22.363
+    }
+  },
+  "islands": {
+    "face-1": {
+      "portrait": {
+        "face": {
+          "count": 39822,
+          "covered": 39822,
+          "mae": 9.393
+        },
+        "iris": {
+          "count": 130,
+          "covered": 130,
+          "mae": 12.874
+        },
+        "mouth": {
+          "count": 1605,
+          "covered": 1605,
+          "mae": 6.377
+        },
+        "brow": {
+          "count": 195,
+          "covered": 195,
+          "mae": 18.32
+        },
+        "roots": {
+          "count": 12107,
+          "covered": 12107,
+          "mae": 12.14
+        }
+      },
+      "gallery": {
+        "face": {
+          "count": 39822,
+          "covered": 39822,
+          "mae": 4.506
+        },
+        "iris": {
+          "count": 130,
+          "covered": 130,
+          "mae": 5.092
+        },
+        "mouth": {
+          "count": 1605,
+          "covered": 1605,
+          "mae": 5.584
+        },
+        "brow": {
+          "count": 195,
+          "covered": 195,
+          "mae": 2.111
+        },
+        "roots": {
+          "count": 12107,
+          "covered": 12107,
+          "mae": 17.684
+        }
+      }
+    },
+    "face-2": {
+      "portrait": {
+        "zygomaticR": {
+          "count": 13753,
+          "covered": 13753,
+          "mae": 10.719
+        }
+      },
+      "gallery": {
+        "zygomaticR": {
+          "count": 13753,
+          "covered": 13753,
+          "mae": 18.239
+        }
+      }
+    },
+    "face-3": {
+      "portrait": {
+        "right": {
+          "count": 17982,
+          "covered": 17982,
+          "mae": 14.785
+        },
+        "helixR": {
+          "count": 3464,
+          "covered": 3464,
+          "mae": 20.604
+        },
+        "waveR": {
+          "count": 39824,
+          "covered": 39824,
+          "mae": 10.338
+        }
+      },
+      "gallery": {
+        "right": {
+          "count": 17982,
+          "covered": 17982,
+          "mae": 15.387
+        },
+        "helixR": {
+          "count": 3464,
+          "covered": 3464,
+          "mae": 37.747
+        },
+        "waveR": {
+          "count": 39824,
+          "covered": 38373,
+          "mae": 3.361
+        }
+      }
+    },
+    "face-4": {
+      "portrait": {
+        "twist": {
+          "count": 53449,
+          "covered": 53449,
+          "mae": 8.7
+        },
+        "nape": {
+          "count": 2884,
+          "covered": 2884,
+          "mae": 15.336
+        }
+      },
+      "gallery": {
+        "twist": {
+          "count": 53449,
+          "covered": 50894,
+          "mae": 11.455
+        },
+        "nape": {
+          "count": 2884,
+          "covered": 2884,
+          "mae": 88.745
+        }
+      }
+    },
+    "face-5": {
+      "portrait": {
+        "left": {
+          "count": 18760,
+          "covered": 18760,
+          "mae": 14.547
+        },
+        "helixL": {
+          "count": 3571,
+          "covered": 3571,
+          "mae": 28.272
+        },
+        "waveL": {
+          "count": 37380,
+          "covered": 37380,
+          "mae": 9.765
+        }
+      },
+      "gallery": {
+        "left": {
+          "count": 18760,
+          "covered": 18760,
+          "mae": 14.141
+        },
+        "helixL": {
+          "count": 3571,
+          "covered": 3571,
+          "mae": 30.439
+        },
+        "waveL": {
+          "count": 37380,
+          "covered": 36988,
+          "mae": 3.886
+        }
+      }
+    },
+    "face-6": {
+      "portrait": {
+        "zygomaticL": {
+          "count": 12146,
+          "covered": 12146,
+          "mae": 8.823
+        }
+      },
+      "gallery": {
+        "zygomaticL": {
+          "count": 12146,
+          "covered": 12146,
+          "mae": 17.478
+        }
+      }
+    }
+  },
+  "smallHeads": {
+    "body-1": {
+      "center": 253,
+      "yaw": 0,
+      "row": 56.5,
+      "crop": [
+        185,
+        0,
+        137,
+        105
+      ]
+    },
+    "body-2": {
+      "center": 228,
+      "yaw": 36,
+      "row": 56,
+      "crop": [
+        160,
+        0,
+        137,
+        105
+      ]
+    },
+    "body-3": {
+      "center": 185,
+      "yaw": 90,
+      "row": 57,
+      "crop": [
+        117,
+        0,
+        137,
+        105
+      ]
+    },
+    "body-4": {
+      "center": 168,
+      "yaw": 180,
+      "row": 56,
+      "crop": [
+        100,
+        0,
+        137,
+        105
+      ]
+    },
+    "body-5": {
+      "center": 143,
+      "yaw": -90,
+      "row": 57,
+      "crop": [
+        75,
+        0,
+        137,
+        105
+      ]
+    },
+    "body-6": {
+      "center": 138,
+      "yaw": -36,
+      "row": 57,
+      "crop": [
+        70,
+        0,
+        137,
+        105
+      ]
+    },
+    "rear-1": {
+      "center": 262,
+      "yaw": 103,
+      "row": 117,
+      "crop": [
+        128,
+        0,
+        268,
+        210
+      ]
+    },
+    "rear-2": {
+      "center": 281,
+      "yaw": -103,
+      "row": 117,
+      "crop": [
+        147,
+        0,
+        268,
+        210
+      ]
+    }
+  },
+  "comparison": "40a78762a1a422b9b40c8bfa1a5cc3b56fce497032cf08a55842e90dd962e1fc",
+  "turns": [
+    {
+      "yaw": 0,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 193.5,
+      "leftIris": 192.75,
+      "rightWhite": 195,
+      "leftWhite": 196
+    },
+    {
+      "yaw": 15,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 194.75,
+      "leftIris": 180,
+      "rightWhite": 212.5,
+      "leftWhite": 162
+    },
+    {
+      "yaw": 30,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 174.25,
+      "leftIris": 151.75,
+      "rightWhite": 195.25,
+      "leftWhite": 118.25
+    },
+    {
+      "yaw": 45,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 140.5,
+      "leftIris": 117.75,
+      "rightWhite": 160.75,
+      "leftWhite": 53.75
+    },
+    {
+      "yaw": 60,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 96.75,
+      "leftIris": 10.25,
+      "rightWhite": 129.5,
+      "leftWhite": 0.5
+    },
+    {
+      "yaw": 75,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 50,
+      "leftIris": 0,
+      "rightWhite": 104.25,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 90,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 17.25,
+      "leftIris": 0,
+      "rightWhite": 72.5,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 105,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0.5,
+      "leftIris": 0,
+      "rightWhite": 40.75,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 120,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 0,
+      "rightWhite": 10.5,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 135,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 0,
+      "rightWhite": 0,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 150,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 0,
+      "rightWhite": 0,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 165,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 0,
+      "rightWhite": 0,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 180,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 0,
+      "rightWhite": 0,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 195,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 0,
+      "rightWhite": 0,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 210,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 0,
+      "rightWhite": 0,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 225,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 0,
+      "rightWhite": 0,
+      "leftWhite": 0
+    },
+    {
+      "yaw": 240,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 0,
+      "rightWhite": 0,
+      "leftWhite": 10.5
+    },
+    {
+      "yaw": 255,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 1.25,
+      "rightWhite": 0,
+      "leftWhite": 40.25
+    },
+    {
+      "yaw": 270,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 16.75,
+      "rightWhite": 0,
+      "leftWhite": 72.75
+    },
+    {
+      "yaw": 285,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 0,
+      "leftIris": 51.25,
+      "rightWhite": 0,
+      "leftWhite": 102.5
+    },
+    {
+      "yaw": 300,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 11.75,
+      "leftIris": 96.5,
+      "rightWhite": 1,
+      "leftWhite": 129.75
+    },
+    {
+      "yaw": 315,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 119.5,
+      "leftIris": 138.25,
+      "rightWhite": 52.75,
+      "leftWhite": 162
+    },
+    {
+      "yaw": 330,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 153,
+      "leftIris": 173,
+      "rightWhite": 118,
+      "leftWhite": 193.25
+    },
+    {
+      "yaw": 345,
+      "crown": 0,
+      "blue": 0,
+      "rightIris": 180.5,
+      "leftIris": 194.25,
+      "rightWhite": 162,
+      "leftWhite": 211
+    }
+  ]
+}

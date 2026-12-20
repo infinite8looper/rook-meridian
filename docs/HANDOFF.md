@@ -1,5 +1,11 @@
 # Rook Meridian handoff
 
+## December 20 · Arrivals and motor pool portraits
+
+**Review** · [Porter](http://127.0.0.1:9170/check.html) · [Orderly](http://127.0.0.1:9171/check.html) · [Fitter](http://127.0.0.1:9172/check.html). Each has a new neutral portrait, independent skin and hair, an individual fitting log linked from [the index](NEUTRAL-CAST.md), and a separate pin log. All three 03 logs empty at verification. Check again for new feedback before revisions. Pay special attention to the fitter’s squared sideburns and the orderly’s front colour and angular ear. Silhouettes improved while some colour differences increased.
+
+**Next** · Review 04–08 sequentially on 9173–9187. Keep the current four slots. Clerk, Slate medic, guard and port watch still have only gallery studies. More people beyond these seven rooms may need individual studies. Neutral review only, no live replacements. All 20 portrait tests passed with no skips under Node 22 using the donor and pigment setup plus PORTER_BASELINE and FITTER_BASELINE under Reviews/neutral-cast-02/<role>, and PORTER_03, ORDERLY_PORTRAIT and FITTER_PORTRAIT under Reviews/<role>-portrait-03. npm run build:verify passed.
+
 ## December 20 · Lantern and Beckford dressed neutral viewers
 
 **Ready for user review on the Mac** · [Mair](http://127.0.0.1:9167/check.html) · [Van Esch](http://127.0.0.1:9168/check.html) · [Lantern lookout](http://127.0.0.1:9169/check.html). Captions open the versioned pin viewers. See [review index](NEUTRAL-CAST.md) for the 07 hand studies and earlier versions. All three 08 logs were empty at verification. Check again before responding to feedback. Mair’s near soles reach beyond four native crops, Van Esch’s scarf is fuller and the lookout’s back-view width and head angle still differ. No approval for poses or gameplay replacement.

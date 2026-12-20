@@ -1,0 +1,64 @@
+# Hearth arrivals orderly · Portrait 03
+
+[Turn and annotate the portrait](http://127.0.0.1:9171/) or [compare the six paintings, details, turns and layers](http://127.0.0.1:9171/check.html). The comparison can overlay gallery 02 or this candidate on the original art. This is a head and neck study. Visual review is open.
+
+## Source observations
+
+The [orderly](art-reference/hearth/orderly-01/reference.json) is the male medical orderly carrying the arrivals stretcher, designed in his mid-forties at 1750 mm. His own [portraits](art-reference/hearth/orderly-01/face.png) show a short receding crop with silver flecks, a thinning crown, a close moustache, a narrow goatee and shorter cheek stubble. No clear part, glasses, jewellery or other accessory appears. The [standing](art-reference/hearth/orderly-01/body.png) and [rear](art-reference/hearth/orderly-01/rear.png) sheets confirm the olive and cream medical jacket, orange patch with pale cross on the wearer's right and back, orange breast opening on the left, taupe cargo trousers and dark lace-up boots. Both hands hang open and give no reliable handedness clue. In the rear obliques he turns his head farther toward the viewer than his torso.
+
+[Registration](../scripts/play/orderly-measure.mjs) checks all three sheets against the unchanged detections and uses six native 512 × 512 portrait cells. Pupil height is 1638 fitting mm. Each mark uses the front plus one or both visible profiles. The eyes use a setback of 16 mm from the measured apex to the centre before the socket fit. Both profile detections put a second eye through the skull and stop short of the chin. The two obliques are excluded from triangulation. They informed camera placement, pigment and subsequent visual review.
+
+| Portrait | Yaw | Pixels/mm | Observation or correction |
+|---|---:|---:|---|
+| Front | 0° | 1.746 | Pupil pair near (211,183) and (321,185). Ear rims span about x113–405. A sparse tuft reaches the forehead above three creases. |
+| Right oblique | 35.7° | 1.754 | Near brow, right ear and temple exposed. Far eye narrowed. Jaw runs toward the lobe. |
+| Right profile | 90° | 1.747 | Visible iris (374,188), nose (433,244), chin (389,381) in place of the interior prediction (405,355). Near lobe ends around row 274. |
+| Rear | 180° | 1.709 | No eye marks. Thinner crown, tapered nape and both pinnae. Jacket covers the lower neck. |
+| Left profile | −90° | 1.744 | Visible iris (141,186), nose (80,242), chin (116,379) in place of (108,364). Near lobe ends around row 270. |
+| Left oblique | −31.7° | 1.765 | Left ear clear, far temple hidden. The cheek, goatee and mouth corner remain visible. |
+
+## Construction and verification
+
+The [fitted skin](../scripts/play/orderly-skin.mjs) starts with the hash-verified male CC0 donor and these observations. The skull and pinnae change before two local subdivisions. Depth corrections follow the profile at the bridge, nasal wings, lips and chin. A separate lining closes the sightline between the lips. The two globes fit behind the shaped lids. The portrait ends at 1478 fitting mm. Only the head and neck, inserts and hair appear in the viewer and OBJ geometry. Downloads scale fitting coordinates by 1750/1743, including eye apex and centre coordinates. The crest is at 1738.947 fitting mm, leaving the full height and sole registration to the standing fit.
+
+The [groom](../scripts/play/orderly-hair.mjs) follows the measured skull between the temples and around the ears to the nape. The scalp and 8,938 black or greying coils have separate controls. The 10,369 facial hairs include short bristles on the cheek and jaw attached from each side. The 486 brow hairs and 210 lashes form another switch. Upper lash starts follow the opening between the refined skin and the visible globe.
+
+[Materials](../scripts/play/orderly-pigment.mjs) separate the front, cheeks, ear bowls, nose wings, throat, nape, sides of the neck, lips, iris, brow, beard and six scalp patches. Padding stays within its material. Thinly observed surfaces use nearby skin from his own sheet. The angle of the hair in the resting frame picks adjacent captures. The iris glint sits on the globe and the lid shades the top edge. All 15 mask conflict checks returned zero, including tests between skin and hair samples in the same cell. The masks are conservative selections. They cannot exclude all lighting or stubble from the skin.
+
+The [report](art-reference/hearth/orderly-portrait-03.json) compares each study in its own registered camera. Silhouette intersection over union and mean absolute RGB error on the 0–255 scale use rows 0–359 at four samples per pixel. The RGB support changes with silhouette. The lowest rows in profile can contain a little jacket. The separate bare checks measure 15 projected skin or globe marks on the front and obliques and the silhouette at every row 145–335 on each profile.
+
+| Cell | 02 overlap | 03 overlap | 02 RGB | 03 RGB | 02 bare px | 03 bare px |
+|---|---:|---:|---:|---:|---:|---:|
+| Front | .7147 | .9659 | 7.10 | 12.16 | 4.07 | 3.44 |
+| Right oblique | .7161 | .9430 | 20.16 | 17.87 | 6.63 | 6.37 |
+| Right profile | .8500 | .9723 | 15.48 | 13.20 | 2.26 | 1.40 |
+| Rear | .6956 | .9587 | 19.67 | 12.65 | — | — |
+| Left profile | .7825 | .9623 | 13.54 | 11.80 | 3.65 | 2.36 |
+| Left oblique | .6942 | .9514 | 18.72 | 16.55 | 8.00 | 5.25 |
+
+Front colour error increased. All six overlaps and five measured bare means improved. The bare chin still misses the left oblique mark by 14.1 px. The profile eye openings show 134.25 and 132.5 px² with zero far eye coverage. The eyelids look more angular in profile, the back of each ear smoother and the stubble more broken into points than in the paintings. Compare the transition around the ears and the nape in free turns.
+
+The portrait has 849,795 triangles. The 131,272 rounded skin triangles had zero strict self-crossings, excluding shared vertices and coplanar contact. All three rounded root vertices on each of 20,003 fibres sat behind their corresponding scalp, front or cheek sample by 0.0413–2.3583 fitting mm. These are local signed depth checks. They do not establish closed volume or fibre separation.
+
+## Rebuild
+
+Use Node 22, ffmpeg and Python with NumPy. Set ROOK_DONOR to the verified MPFB source folder and ROOK_PYTHON to the Python executable.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export ORDERLY_BASELINE="$reviews/neutral-cast-02/orderly"
+work="$(mktemp -d)"
+for n in first second
+do
+  node scripts/play/orderly-portrait.mjs "$ROOK_DONOR" "$work/$n"
+  node scripts/play/orderly-portrait-audit.mjs "$work/$n" "$ORDERLY_BASELINE" "$work/$n.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/orderly-portrait-03.json
+ORDERLY_PORTRAIT="$work/first" node --test tests/orderly-portrait.test.mjs
+~~~
+
+Both builds and reports matched byte for byte, including the archived copy of study `a1261ed192b3fc55`. All seven tests passed. The viewer script replayed a pin with ten switches, angle, focus and zoom. The notes endpoint was tested on a disposable copy, leaving the live log untouched. The comparison script exercised 0%, 50% and 100% overlays. All 24 sampled turns passed the inner coverage and border checks. Browser layout and personal approval are still open. Revisit the angular edge above each ear and the nose tip in the dressed review.
+
+If the review port is free, use `node scripts/play/serve-layers.mjs "$reviews/orderly-portrait-03" 9171`. Preserve the pin log next to the archive.
