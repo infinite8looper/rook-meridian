@@ -1,5 +1,61 @@
 # Kez · Neutral studies
 
+## Lower garments 07 · Trousers and work boots
+
+[Eight comparisons](http://127.0.0.1:9125/#lower) · [Waist and hands](http://127.0.0.1:9125/#waist) · [Ankles and boots](http://127.0.0.1:9125/#boots) · [Turnaround](http://127.0.0.1:9125/#turns) · [Audit](art-reference/hearth/kez-lower-07.json)
+
+The read-only sheet starts at the jacket hem. Select a pair to enlarge it. **Overlay** blends the fit over the painting. **Plain cloth and leather** shows the raised details without pigment. **Base shells only** takes precedence and hides the new trim, leaving the trousers, boot uppers, soles and tread blocks. All three modes retain the blue 05 hands and the 06 jacket. The 24 fixed turns stay fully dressed.
+
+### Cut and material
+
+- Use the six standing cells and both rear paintings in [Kez 01](art-reference/hearth/kez-01/reference.json). Freeze the 05 body and camera registration and the 06 jacket mesh. Use the front and back for leg widths, pocket positions and toe spread. Use both profiles for seat depth, forefoot length and the slope down to each heel. Obliques inform the wear, cuff and sole checks. No view is an independent holdout.
+- The [pattern](../scripts/play/kez-lower.mjs) follows the two inseams into a single seat. The right knee carries a small dark repair with frayed edges. Fit two pentagonal rear patches, a curved fly, centre seam and felled outseams. The turned hems sit over the shafts. At +110 mm the leg section runs 78–196 mm from centre and spans −137 to +37 mm in depth. At +910 mm the waistband stays within 166 mm of centre under the jacket. The front panels allow room over the actual 05 thighs.
+- The [boot details](../scripts/play/kez-lower-detail.mjs) include toe caps, heel counters, lacing stays, eyelets, crossed laces, welt edging and separate tread bars. The paint shows only part of the lacing and sole. Eyelet count, hidden shaft height and underside tread are inferred. The first sole crossed the toes. Lowering it preserved the stance, with the heel and front tread now both on the floor at 0 mm.
+- [Pigment masks](../scripts/play/kez-lower-pigment.mjs) isolate trousers and boots separately on the front, back and both profiles. The rear-right thigh and boot provide distinct fine grain patches. The tests check for shared source pixels between the trouser masks and the boot and jacket masks. Inspect toe scuffs and the darker area under the heel counter. The render still gives the front seams stronger highlights and the boots a shallower arch than the paintings.
+
+### Clearance and review
+
+The [audit](../scripts/play/kez-lower-audit.mjs) checks 155 pieces and 201,922 lower-garment triangles. The main trousers have three open loops, each boot upper one and the sole blocks none. All nine main meshes are connected with a single fan per vertex. The rounded geometry showed zero strict crossings against the skin, hands and jacket, between boots and trousers or within one piece. Separate pieces within the trousers had 34,102 triangle crossings and the boot assemblies had 28,026. These counts include overlapping seams and attached trim. Each piece crossed at least one other piece in its assembly. This does not establish a continuous attachment, a watertight solid or safe motion.
+
+| Closest tested surfaces | Gap in mm |
+| --- | ---: |
+| Jacket to waistband | 3.412 |
+| Waist to skin | 4.511 |
+| Seat and thigh to skin | 3.306 |
+| Fingers to trousers, both sides | ≥ 7 |
+| Knees, calves and trouser ankles to skin | ≥ 7 |
+| Hem to boot, right and left | 4.498, 5.351 |
+| Boot to heel, right and left | 5.899, 4.973 |
+| Boot to toe, both sides | 3.411 |
+
+Distances use triangle edges and perpendicular projections with a 7 mm search limit. Body, jacket, hand and trim checks include the waist overlap. All eight comparisons and 24 intermediate views had zero exposed body pixels outside the hands. On each 330 × 538 turn, reversing the lower triangles exposed no additional silhouette pixels. This tests visibility from those cameras only.
+
+Mean absolute outside-edge error in native pixels. The windows cover standing rows 447–609, 610–671 and 672–702 and rear rows 849–1189, 1190–1259 and 1260–1350. The higher resolution rear cells have about 1.92 times the pixel density. Hands and soles are excluded from the leg window.
+
+| Views in sheet order | Leg | Ankle | Boot |
+| --- | ---: | ---: | ---: |
+| Front and back · 1, 4 | 1.14, 2.12 | 1.62, 2.17 | 1.85, 3.44 |
+| Profiles · 3, 5 | 2.47, 1.35 | 3.62, 2.71 | 5.82, 4.34 |
+| Front obliques · 2, 6 | 5.29, 2.83 | 7.08, 4.40 | 4.30, 4.10 |
+| Rear obliques · 1, 2 | 12.37, 10.67 | 9.53, 14.95 | 18.90, 25.77 |
+
+The rear boot centres are 18.82 px left and 25.77 px right of the paintings. Maximum individual edge errors reach 59.22 and 69.50 px. Compare both rear foot angles, the heel height and the thumb positions before any pose work. The original 05 cameras and body remain fixed. The views alone do not separate camera error from differences in pose and boot shape. No approval or gameplay change.
+
+### Reproduce 07
+
+Use Node 22, `ffmpeg` on the path and the verified 05 donor in `ROOK_DONOR`. The [exporter](../scripts/play/kez-lower-review.mjs) requires fresh output paths. Use the last command only if 9125 is free.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work=$(mktemp -d)
+export KEZ_LOWER="$work/kez-lower-07"
+node scripts/play/kez-lower-review.mjs "$ROOK_DONOR" "$KEZ_LOWER" "$work/lower.json"
+cmp "$work/lower.json" docs/art-reference/hearth/kez-lower-07.json
+cmp "$KEZ_LOWER/index.html" "$reviews/kez-lower-07/index.html"
+node --test tests/kez-lower.test.mjs
+node scripts/play/kez-lower-review.mjs serve "$reviews/kez-lower-07"
+```
+
 ## Shirt 06 · Canvas work jacket
 
 [Eight views](http://127.0.0.1:9122/#jacket) · [Collar and yoke](http://127.0.0.1:9122/#collar) · [Cuffs and hem](http://127.0.0.1:9122/#cuffs) · [Turnaround](http://127.0.0.1:9122/#turns) · [Audit](art-reference/hearth/kez-shirt-06.json)

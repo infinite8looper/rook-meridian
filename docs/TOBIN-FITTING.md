@@ -1,5 +1,43 @@
 # Tobin · Service door
 
+## Trousers and work boots 06
+
+[Compare the eight paintings](http://127.0.0.1:9124/) · [Turn through 24 angles](http://127.0.0.1:9124/#angles) · [Measurements](art-reference/hearth/tobin-lower-06.json)
+
+Use **Enlarge** on the side views and compare where the knee bends, the folds above the ankles, the turn-up angle and the toe. The blue hands are still the 04 form. The 05 shirt is unchanged. The painting shows an apron over the trousers. This read-only study leaves it off to expose the fit at the hip.
+
+### Geometry and material
+
+- Measure the 04 leg and foot sections and the available room below the 05 shirt in the same frame. The original waist crossed the shirt at the right hip and near the top edge. Narrow the right depth profile where those layers approach. Check the entire rounded waist against the shirt, including its returns. The waist and inner rise under the apron are estimates.
+- Cut a [single trouser surface](../scripts/play/tobin-lower.mjs) through both knees into the seat, keeping the sloping openings. Form the two stacked ankle folds, diagonal knee creases and a loose leg over the calf. Track the [outer seam](../scripts/play/tobin-lower-details.mjs) on the finished cloth and continue it onto the turned cuff. The side rows in body-3 follow approximately (181,508), (170,551), (167,615) and (169,657). The apron hides the fly. The paintings give no clear evidence for extra patch pockets.
+- Fit [each boot](../scripts/play/tobin-boots.mjs) to its own stance with the top inside the trouser turn-up, the shaft following the ankle and the front wider across the toes. The heel block, curved counter, heel tape, upper, tongue, eyelet facings, crossing laces, raised toe cap, midsole, welt and lugs are geometry. The four eyelet rows and tread underside are inferred. Check the true side views for the lifted toes and relief under the arch.
+- The [13 pigment samples](../scripts/play/tobin-lower-pigment.mjs) come from Tobin's 01 body and rear cells. Keep the two calves, quarters, sole sidewalls, toe highlights and knee dust distinct. An early periodic wear mask produced a grid of spots on the knee. Use irregular noise in three frequency bands on the resting form. Reduce the variation on the uppers so the worn counter and toe stand out. The earlier shirt uses the same sampling function and keeps its own atlas.
+- Compare each turn with a second render of the reversed faces. Small openings behind the raised seams, inside the turn-ups and at the ends of thread and lace tubes admitted the background. Return each edge to its panel and cap the open thread ends. Recheck individual meshes after rounding.
+
+### Results and review
+
+The 174 lower pieces contain 390,614 triangles at review resolution. Tests find no strict self-crossings within each piece, no strict crossings against the skin or hands, and none between shirt and trousers or boot and trouser. Individual trims meet or overlap within a garment. Both heel and forefoot tread reach the floor. No missing reverse pixels or exposed skin in the tested interior in 24 angles. The visible-skin window is below 701 mm and within 194 mm of the centreline. Posed clearance remains untested.
+
+Mean outer-edge distances between 652 and 30 mm in native pixels include the apron edges where present. The two rear cells have higher resolution. The larger toe boxes, different fold angles, opening between the boots in the rear views and the cuff heights still merit comparison. Changing the camera separately for shoes would hide the offset relative to the head and hands.
+
+| Front | Back | Right profile | Left profile | Right oblique | Left oblique | Rear right | Rear left |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4.08 | 5.81 | 5.29 | 5.38 | 3.23 | 3.92 | 9.02 | 11.95 |
+
+### Rebuild 06
+
+Use the same donor and Python environment as 04, Node 22 and FFmpeg. The saved archive is `$HOME/Library/Application Support/Rook Meridian/Reviews/tobin-lower-06`. Keep rebuilds in a fresh directory.
+
+```sh
+work=$(mktemp -d)
+export TOBIN_LOWER="$work/tobin-lower-06"
+mkdir "$TOBIN_LOWER"
+node scripts/play/tobin-lower-audit.mjs "$ROOK_DONOR" "$work/06.json" "$TOBIN_LOWER/index.html"
+cmp "$work/06.json" docs/art-reference/hearth/tobin-lower-06.json
+node --test tests/tobin-lower.test.mjs
+node scripts/play/tobin-lower-audit.mjs serve "$TOBIN_LOWER"
+```
+
 ## Work shirt 05
 
 [Eight painted comparisons](http://127.0.0.1:9121/) · [Turn the shirt](http://127.0.0.1:9121/#angles) · [Measurements](art-reference/hearth/tobin-shirt-05.json)

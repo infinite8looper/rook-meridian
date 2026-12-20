@@ -1,5 +1,59 @@
 # Arrivals doctor · Neutral fitting
 
+## Trousers and boots 07
+
+[Eight comparisons](http://127.0.0.1:9126/) · [24 angles](http://127.0.0.1:9126/#angles) · [Measurements](art-reference/hearth/doctor-lower-07.json) · [Jacket 06](http://127.0.0.1:9123/)
+
+The painting is on the left. Fade the study into the matching crop on the right, or select either image to enlarge the pair. Compare **Finished** with **Plain geometry**, **Hide laces and eyelets** and **Trousers, uppers and soles**. The last option removes the raised lower trim. The turn always shows the complete outfit below the waist. Blue identifies the fixed hand fit. The page is read-only.
+
+### Construction and checks
+
+* The [pattern](../scripts/play/doctor-lower.mjs) uses standing 05, all eight existing cameras and the rounded jacket 06. Their digests must match 06 before export. The front, back and both profiles of [doctor-01](art-reference/hearth/doctor-01/body.png) set the trouser widths and depths. At each height, cross sections of both legs constrain the cut in 48 directions. The leg sections blend into one seat. The waistband rises to 946 inside the jacket. Each hem turns inward over the shaft.
+* The profile cargo pocket occupies approximately x707–778 and y480–573 in the body sheet. The near hand conceals the upper front corner. The [rear paintings](art-reference/hearth/doctor-01/rear.png) show the closed flap, vertical pleat and clipped seat pockets. The [raised details](../scripts/play/doctor-lower-details.mjs) include the fly, diagonal hip pockets, double needle stitching, transverse knee seams and the folds at each cargo flap.
+* The profiles establish the ankle height, heel block and toe curve. The fixed feet spread wider than the painted toes. The boot upper follows the toes outward at the ball. Each outsole shares all 128 positions at its upper rim with the leather. A raised heel counter, welt, stitched toe seam, tongue, seven pairs of eyelets and twelve closed lace segments complete each boot. The crossover pattern is inferred from the small front and profile crops.
+* The [shader](../scripts/play/doctor-lower-pigment.mjs) uses 14 separate swatches from her own standing and rear paintings. The first pass left a repeating pattern and a straight join down the side of each leg. The current pass blends the twill samples across depth and varies the sampling coordinates on two irregular grids. The jacket keeps its 06 material. Open hems and trim show their reverse sides in the new comparison.
+* The [audit](../scripts/play/doctor-lower-audit.mjs) checks 149 lower pieces with 132,888 vertices and 251,850 triangles. Each is connected and has one continuous triangle fan per vertex. The trouser shell has three openings and Euler characteristic −1. Both uppers have two openings and both soles have one. Strict triangle tests found no crossings with the body, hands or jacket, within a piece, between trim and cloth, or at the ankle or outsole. The audit joins the exact shared outsole rim before testing. Incident faces and coplanar contacts are excluded.
+* At 72 directions per sampled row, the smallest radial separations in working units were 1.905 from waist skin to trousers, 2.346 from trousers to jacket, 1.699 at the knees, 5.587 between the shaft and trouser leg, 8.099 at the ankle and 4.428 at the heel. The lowest heel and forefoot vertices sit 4.513 and 4.285 units above the outsole join plane. Both heels and forefeet touch the floor through their outsoles. These sampled separations apply to the unchanged neutral pose only.
+* Every 15° turn checks visible skin below the waistband, excluding arms and hands, and compares the silhouette with a full reverse-face pass. All 24 views had zero exposed skin samples and zero missing underside samples. Rows 60–850 of both 560 × 1040 profile renders had no transparent pixels between the silhouette edges. This spans both flaps, the knees and the trouser legs. At some oblique angles small spaces are visible under the raised laces.
+
+### Comparison and limitations
+
+The table shows the mean and maximum absolute error of the two outer edges on rows shared with the painted outline, in native pixels. The range runs from height 916 down to −18 in the 1743-unit fitting frame. It includes the hands. The last column gives the silhouette intersection over union below height 166, including empty space between the boots in the comparison. The standing cells are 887 px tall and the rear cells 1448 px. All views informed the fit.
+
+| View | Mean px | Maximum px | Sole below art, px | Boot overlap |
+| --- | ---: | ---: | ---: | ---: |
+| Front | 3.595 | 14.5 | 5 | 78.1% |
+| Right oblique | 5.465 | 103.5 | 9 | 77.0% |
+| Right profile | 3.321 | 57.5 | 9 | 82.2% |
+| Back | 3.091 | 13.5 | 5 | 81.1% |
+| Left profile | 5.116 | 23.5 | 8 | 80.4% |
+| Left oblique | 4.265 | 113.5 | 9 | 77.5% |
+| Rear right | 9.573 | 133 | 9 | 66.1% |
+| Rear left | 10.186 | 134 | 6 | 66.9% |
+
+The oblique maxima occur on the last few sole rows, where the source outline may include just one boot. The soles sit low and the rear paintings spread the toes differently. The model shows a lower block heel, wider toe caps and a tighter waist than the references. The new diagonal folds and seams remain more regular than the painted cloth. Revisit the near fingertips and boot direction in the full neutral comparison. This work leaves the earlier studies and game unchanged.
+
+### Rebuild and serve
+
+Use the same Node 22, donor, Python and FFmpeg setup as 06. The [exporter](../scripts/play/doctor-lower-review.mjs) refuses an existing destination. For a restart, set `DOCTOR_07` to the existing `Reviews/doctor-lower-07` directory and run only the final two lines.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DOCTOR_BASELINE="$reviews/neutral-cast-02/doctor"
+export DOCTOR_PORTRAIT="$reviews/doctor-portrait-03"
+export DOCTOR_04="$reviews/doctor-portrait-04"
+export DOCTOR_05="$reviews/doctor-stance-05"
+export DOCTOR_06="$reviews/doctor-shirt-06"
+export DOCTOR_07="$(mktemp -d)/doctor-lower-07"
+node scripts/play/doctor-lower-review.mjs "$ROOK_DONOR" "$DOCTOR_07"
+cmp docs/art-reference/hearth/doctor-lower-07.json "$DOCTOR_07/audit.json"
+node --test --test-concurrency=1 tests/doctor*.test.mjs
+server="$PWD/scripts/previews/static-server.mjs"
+(cd "$DOCTOR_07" && node "$server" 9126)
+~~~
+
+Two fresh exports matched byte for byte. All 66 served files matched the archive. I inspected the eight pairs and 24 turn renders offline. The [tests](../tests/doctor-lower.test.mjs) check the rebuild, topology, marker swatches, clearances, exported images, overlays and layer controls. Browser layout remains unverified.
+
 ## Uniform top 06
 
 [Compare all eight paintings](http://127.0.0.1:9123/) · [Inspect 24 angles](http://127.0.0.1:9123/#angles) · [Measurements](art-reference/hearth/doctor-shirt-06.json) · [Standing fit 05](http://127.0.0.1:9120/)

@@ -4,7 +4,17 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have individual portraits, preliminary standing fits and separate upper garments. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have individual portraits, preliminary standing fits and separate clothing and boots. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Trousers and boots
+
+| Paired paintings and renders | Turn by 15° | Look closely at |
+| --- | --- | --- |
+| [Tobin 06](http://127.0.0.1:9124/) | [Work boots](http://127.0.0.1:9124/#angles) | Knee creases, turned hems, toe width and heel spacing. The apron comes later. |
+| [Kez 07](http://127.0.0.1:9125/) | [Canvas trousers and boots](http://127.0.0.1:9125/#turns) | Pocket attachment, wear on the right knee, heel arch and rear foot position |
+| [Arrivals doctor 07](http://127.0.0.1:9126/) | [Uniform trousers and boots](http://127.0.0.1:9126/#angles) | Side pockets, knee seams, boot width and sole height |
+
+These read-only studies use the same stances and upper garments as below. Mention the character, angle and area when commenting. Compare the rear views before drawing conclusions from the front. The cameras are registered to the whole figure.
 
 ## Upper garments in progress
 

@@ -43,7 +43,12 @@ export function inspectTurn({model,sheets,colors,views}){
   frames.push('<img '+(yaw?'hidden ':'')+'alt="Shirt at '+yaw+'°" src="data:image/png;base64,'+
    png(rgba,width,height).toString('base64')+'">');
  }
- const html=`<aside id="angles" style="scroll-margin-top:110px;text-align:center">
+ const html=turnControls(frames);
+ return {html,diagnostics};
+}
+
+export function turnControls(frames){
+ return `<aside id="angles" style="scroll-margin-top:110px;text-align:center">
  <h2>Turn the garment</h2>
  <label style="justify-content:center">Angle <input type="range" id="turn" min="0" max="23" value="0">
  <output id="yaw">0°</output></label>
@@ -57,7 +62,6 @@ export function inspectTurn({model,sheets,colors,views}){
  };
  turn.oninput();
  </script>`;
- return {html,diagnostics};
 }
 
 export function tobinShirtAudit({data,skin,original},path){

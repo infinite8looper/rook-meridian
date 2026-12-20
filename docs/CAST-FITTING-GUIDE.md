@@ -39,6 +39,13 @@ For the pilot return the actor-specific source and tests, measured references an
 - Render a turn in steps of 15°. Inspect alpha against a contrasting background. Compare the outer silhouette with a two-sided pass to catch missing inside faces and scan continuous spans across the torso for light leaks. Do not fill a legitimate space between an arm and the waist. The oblique turns caught Tobin’s missing cuff interiors. Profile rows revealed the doctor’s raised button strip and open pocket returns.
 - Include front and rear comparisons after closing gaps. An inner facing can hide the intended exposed chest, as happened with [Kez](KEZ-FITTING.md). Confirm that the collar, sleeves and hem still fall where the art shows them. Use the same angle and the same pose for the final inspection.
 
+## Fitting trousers and footwear
+
+1. Measure the gap between skin and shirt at the waist before building the seat. Record the highest hem and the hand position. Fit the entire waist including all lap seams in the same standing frame. Test against the shirt lining as well as the outer surface.
+2. Measure each ankle and the forefoot under that leg. Build the boot around those sections and check the shaft inside the cuff. Preserve the ground plane. Report the height of the soles in every source cell even if some painted soles are off that plane. Do not move a foot for a single angle.
+3. Add geometry for the worn edges. A few examples are welt, tread blocks, heel tape, toe caps, eyelets and laces. Trace the pocket folds and follow the outseam across the turned hem. Document hidden construction and uncertain counts.
+4. Inspect the finished materials in close-up. Repeated scratch masks can look like plaid. Check shadows between the cuff and the tongue and the inner edges of the heel. Reverse the winding in a second render to locate unlined surfaces and open thread ends. Report overlapping sewn pieces separately.
+
 ## Checks from the Tobin, Kez and doctor portraits
 
 - Give each actor a separate lead, model, masks, measurements, comparison and pin log. With four active slots the primary can fit one person while two leads fit one each and a reviewer checks all three. Rotate specialists through free slots. Review results together before accepting them.

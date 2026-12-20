@@ -3,8 +3,8 @@ import {pigmentAt,pigmentIsland} from './cast-islands.mjs';
 // Trace a strip down each panel in Tobin's own paintings. Follow the
 // diagonal roll with a second axis so the reverse never samples his arm.
 // Corners are TL, TR, BR, BL in the original cell.
-export function tobinCloth(sheets,views){
- function panel(id,w,h,corners){
+export function tobinPanel(sheets,views){
+ return function panel(id,w,h,corners){
   const [a,b,c,d]=corners;
   const sheet=sheets[id.split('-')[0]],[x,y]=views[id].cell;
   const left=Math.min(...corners.map(p=>p[0])),top=Math.min(...corners.map(p=>p[1]));
@@ -18,7 +18,11 @@ export function tobinCloth(sheets,views){
    for(let k=0;k<3;k++)mean[k]+=(rgb[3*(j*w+i)+k]=Math.round(tmp[k]));
   }
   return {w,h,rgb,distance:new Uint16Array(w*h),mean:mean.map(s=>s/(w*h)),source:id,count:src.count};
- }
+ };
+}
+
+export function tobinCloth(sheets,views){
+ const panel=tobinPanel(sheets,views);
  return {
   back:panel('rear-1',39,114,[[254,326],[296,326],[298,440],[273,440]]),
   tail:panel('rear-1',54,78,[[251,632],[302,623],[313,697],[252,724]]),
@@ -28,6 +32,21 @@ export function tobinCloth(sheets,views){
   leftFold:panel('rear-2',50,28,[[136,469],[185,487],[174,510],[125,493]]),
   yoke:panel('face-4',121,37,[[185,409],[340,409],[322,444],[204,444]]),
   collar:panel('face-4',137,21,[[194,353],[332,354],[337,369],[191,369]])
+ };
+}
+
+export function panelSampler(smooth,out,tmp){
+ const {floor,min}=Math;
+ // Crossfade two ends of the actual fabric. Mix high and low frequency
+ // passes with different skews to break the repeat across a whole back.
+ return (map,a,b,weight)=>{
+  const dx=min(12,map.w*.25),dy=min(12,map.h*.25),w=map.w-dx-1,h=map.h-dy-1;
+  const u=a-w*floor(a/w),v=b-h*floor(b/h),fu=smooth(u/dx),fv=smooth(v/dy);
+  for(let i=0;i<(fu<1?2:1);i++)for(let j=0;j<(fv<1?2:1);j++){
+   pigmentAt(map,u+i*w,v+j*h,tmp);
+   const amount=weight*(i?1-fu:fu)*(j?1-fv:fv);
+   for(let c=0;c<3;c++)out[c]+=(tmp[c]-map.mean[c])*amount;
+  }
  };
 }
 
@@ -44,17 +63,7 @@ export function tobinWeave(cloth,kind,x,y,z,light,out,tmp){
   out[0]=tone;out[1]=tone*.81;out[2]=tone*.62;
   return;
  }
- // Crossfade two ends of the actual fabric. Mix high and low frequency
- // passes with different skews to break the repeat across a whole back.
- const sample=(map,a,b,weight)=>{
-  const dx=min(12,map.w*.25),dy=min(12,map.h*.25),w=map.w-dx-1,h=map.h-dy-1;
-  const u=a-w*floor(a/w),v=b-h*floor(b/h),fu=smooth(u/dx),fv=smooth(v/dy);
-  for(let i=0;i<(fu<1?2:1);i++)for(let j=0;j<(fv<1?2:1);j++){
-   pigmentAt(map,u+i*w,v+j*h,tmp);
-   const amount=weight*(i?1-fu:fu)*(j?1-fv:fv);
-   for(let c=0;c<3;c++)out[c]+=(tmp[c]-map.mean[c])*amount;
-  }
- };
+ const sample=panelSampler(smooth,out,tmp);
  const roll=kind==='reverse'||kind==='turnSeam',edge=kind==='welt',stitch=kind==='thread';
  const sleeve=smooth((abs(x)-140)/52);
  const side=smooth((68-abs(z+28*sleeve))/46);

@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 20 · Trousers and boots
+
+**Current local comparisons** · [Tobin 06](http://127.0.0.1:9124/) · [Kez 07](http://127.0.0.1:9125/) · [Arrivals doctor 07](http://127.0.0.1:9126/) · [Specific angles to review](NEUTRAL-CAST.md#trousers-and-boots)
+
+Each now has an individual neutral form, reviewed-in-progress portrait, shirt, trousers and boots. Keep the separate archives in Reviews named tobin-lower-06, kez-lower-07 and doctor-lower-07. The last two passes are read-only garment studies. All six local garment URLs matched their archives. Rook 17 is accepted as usable. Kade is close. Neither these studies nor Marr or Senet have final user sign-off. No posing or game changes. Thirteen of the initial 20 gallery people still have only first passes and all other animated people remain in scope.
+
+**Review** · The most visible residuals are the toe directions and lateral foot placement in rear views, a shallow arch on Kez, and the doctor’s wide boots and low soles. Hand material, accessories and full-body lighting are unfinished. See [Tobin](TOBIN-FITTING.md), [Kez](KEZ-FITTING.md), [doctor](DOCTOR-FITTING.md) and the [guide](CAST-FITTING-GUIDE.md#fitting-trousers-and-footwear). 92 tests passed without skips using tests/tobin*.test.mjs, tests/kez*.test.mjs and tests/doctor*.test.mjs with the donor and all baseline and study variables set, including TOBIN_LOWER, KEZ_LOWER and DOCTOR_07. Build verification passed. Two separate exports matched for each. Checked 24-angle renders and controls in Node. Live browser layout remains unverified. Removed duplicate scratch exports after comparing against the archived copies.
+
+**Next** · Read the portrait pin logs on 9113, 9116 and 9117. Use the four existing slots. Primary owns Tobin’s leather apron, bib and pocket seams, crossed straps, rear hardware and tied bow, brass fasteners and calipers. Preserve his shirt, lower garments and stance. Use a specialist or independent reviewer in the fourth slot. The Kez and doctor leads can now each work on their own hands, forearms and neck, with identity-specific skin, nails and knuckles. Keep their separate shirt and trouser meshes fixed. Confirm outfit accessories against each painting. Reserve 9127–9129 if free. After all exposed skin, kit and hair, restore the exact heads, integrate the full dressed neutral studies with pin viewers and compare all angles before Jeremy’s review. Recheck the [original scope](NEUTRAL-CAST.md) and keep the handoff current.
+
 ## December 20 · Three work shirts
 
 **Local garment comparisons** · [Tobin 05](http://127.0.0.1:9121/) · [Kez 06](http://127.0.0.1:9122/) · [Arrivals doctor 06](http://127.0.0.1:9123/) · [Turn links and review criteria](NEUTRAL-CAST.md#upper-garments-in-progress)
