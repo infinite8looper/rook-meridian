@@ -146,3 +146,33 @@ PORTER_06="$scratch/first" node --max-old-space-size=5100 --test tests/porter-lo
 ```
 
 Both page exports and reports matched byte for byte. Four tests passed. Serve with `node scripts/play/porter-lower-review.mjs serve "$scratch/first"` when port 9179 is free.
+
+## Hands and collar 07
+
+[Inspect the hands and collar](http://127.0.0.1:9182/) · [Hand audit](art-reference/hearth/porter-hands-07.json)
+
+In body 1 the wrists continue beyond the cream edge near row 347. Both hands reach about row 404. The two profile paintings separate the four main knuckles, and the high-resolution rear cells reveal the oblique crease inside each palm. Body 2 still shows a far left hand even though the landmark finder returned 21 empty positions. The hand remains in the comparison. The opposite hand is fully hidden in each profile. The fixed 04 fingers stay a little more widely separated in front than in the painting, and the rear arm rotations leave the inside fingers partially hidden by the hip.
+
+Ten skin patches come from her own cells. In the profiles the right and left dorsal samples average (163, 112, 94) and (163, 112, 93) in sRGB. Both small thumbnail samples have 24 valid pixels. The other nails borrow those tones, with highlights, cuticle shading, a short bright free edge and a muted crescent inferred from the curved surface. Each nail follows its own distal finger bed. Heights range from 0.105 to 0.391 working mm. Close-up ridges and flexion lines extrapolate beyond the resolution of the source.
+
+Subdivision adds 39,606 vertices. No original hand vertex moves more than 0.791 mm, and the digit chains and 03 portrait cut match their earlier values. The audit checks 198,836 triangles around the two hands with zero strict hand, nail, body, jacket or trouser crossings. Sampled right and left wrist separations from the jacket shell are 7.22 and 7.25 mm. Hand separations from the trousers including pocket details are 13.28 and 14.24 mm. Shadow follows the turned cuff and standing collar without recolouring the hair, jacket or upper face. The collar remains straighter across the throat than the art, and the hard wrist edge contrasts with the looser painted cuffs.
+
+### Repeat 07
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PORTER_03="$reviews/porter-portrait-03"
+export PORTER_05="$reviews/porter-shirt-05"
+export PORTER_06="$reviews/porter-lower-06"
+scratch=$(mktemp -d /private/tmp/porter-hands.XXXXXXXX)
+for pass in first second
+do
+  node --max-old-space-size=4800 scripts/play/porter-hands-review.mjs "$ROOK_DONOR" "$PORTER_03" "$PORTER_05" "$PORTER_06" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/porter-hands-07.json
+PORTER_07="$scratch/first" node --max-old-space-size=4800 --test tests/porter-hands.test.mjs
+```
+
+The two independent exports reproduced all 14 hand pairs, 18 close views and six collar pairs byte for byte. Five tests passed. Serve with `node scripts/play/porter-hands-review.mjs serve "$scratch/first"` when port 9182 is free.

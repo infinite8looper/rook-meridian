@@ -169,3 +169,50 @@ ORDERLY_LOWER="$work/first" node --test tests/orderly-lower.test.mjs
 ```
 
 Both exports and reports matched byte for byte. All five tests passed. The comparison digest begins `238299b939bc8ac0`. Restart the archived comparison on free port 9180 with `node scripts/play/orderly-lower-review.mjs serve "$reviews/orderly-lower-06"`.
+
+## Hands and collar 07
+
+[Open the comparison](http://127.0.0.1:9183/) or read the [measurement report](art-reference/hearth/orderly-hands-07.json). Hand labels follow the orderly's own right and left. Enable **Overlay** and **Show tips** to compare finger ends against the painted cells. The read-only page includes 14 hand comparisons, eight collar pairs, 24 isolated turns of each hand with the cuffs, and two underside views with nail plates off and on.
+
+### Geometry and finish
+
+The [build](../scripts/play/orderly-hand-review.mjs) holds the 03 portrait cut at 1478 fitting mm, the 04 stance and cameras, 05 uniform and 06 trousers and boots fixed. Each [nail](../scripts/play/orderly-nails.mjs) follows four distal landmarks. Five rings of adjacent triangles give local bed depth. A shallow arch meets an inset rim and a slightly raised, tapered free edge. The plates span 5.79–11.34 mm across and 6.30–10.30 mm along the fingers. Each meets its bed with no strict crossing of distant skin, clothing or another plate. The nearest clothing gap found within a 10 mm search is 9.19 mm at the right index nail and cargo flap. These checks apply only to this static pose.
+
+The [finish](../scripts/play/orderly-hand-pigment.mjs) samples 16 separate islands on the orderly's own paintings. Front wrist and thumb colour blends into the oblique knuckles. Both rear paintings inform the palm edges, finger backs and lit tendons. There are just 59 native pixels per nail island. The other nails, veins and joint creases are estimates. Contact shadows follow the neighbouring digits, turned collar and cuff hems. Inspection of both obliques and low angles led to a softer rim and a smoother thumb transition. The ring fingers partially obscure both little fingernails from below.
+
+### Inspection and limits
+
+The [audit](../scripts/play/orderly-hand-audit.mjs) projects the furthest nearby surface vertex along each final finger segment. The means below use pixels in the original cell. Gold marks follow the detector. A hollow mint mark means absent depth or foreground more than 2.5 mm in front of the tip. The colour error averages absolute differences over RGB channels for warm reference pixels where the four central model samples all show hand skin. It excludes nail plates and can omit deep shadows.
+
+| Cell | Right mean | Left mean | Hollow marks | RGB error |
+|---|---:|---:|---:|---:|
+| Body 1 | 2.08 | 3.67 | 9/10 | 19.24 |
+| Body 2 | 2.75 | 3.31 | 8/10 | 21.39 |
+| Body 3 | 3.62 | — | 5/5 | 16.94 |
+| Body 4 | 2.27 | 2.48 | 0/10 | 22.26 |
+| Body 5 | — | 2.49 | 5/5 | 21.61 |
+| Body 6 | 4.62 | 5.92 | 6/10 | 21.10 |
+| Rear 1 | 7.57 | — | 3/5 | 25.03 |
+| Rear 2 | 18.35 | 11.10 | 10/10 | 26.20 |
+
+Across 50 body tips the surface mean is 3.32 px, compared with 3.55 at the chain ends. In the larger rear cells it rises to 12.34 from 10.85 across 15 tips. Rear 1 has no left-hand detection. In rear 2 the right thumb lies about 187 mm behind the nearest surface at its projected point. The fixed pose shows less of the far palms than the paintings and the fingers are straighter in profile. No blue surface or clipped hand was visible in the isolated turns. Visual acceptance and browser layout review remain open.
+
+### Rebuild the hand comparison
+
+Use the same prerequisites as 05.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export ORDERLY_PORTRAIT="$reviews/orderly-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/orderly-hand-review.mjs "$ROOK_DONOR" "$ORDERLY_PORTRAIT" "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/orderly-hands-07.json
+ORDERLY_HANDS="$work/first" node --test tests/orderly-hands.test.mjs
+```
+
+Both builds and reports matched byte for byte. All five tests passed, including the archived controls and read-only routes. The comparison digest begins `988f57f99e50383a`. Restart the archived comparison on free port 9183 with `node scripts/play/orderly-hand-review.mjs serve "$reviews/orderly-hands-07"`.
