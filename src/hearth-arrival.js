@@ -510,7 +510,7 @@ function renderHearthArrival(t,bar=null){
  if(bar?.motorPool)drawMotorPool(bar);
  else{
    // The parked ship can be seen from the apron through both workshop doors.
-   const towardBay=V.sub([85.36,2,-.78],camera.eye);
+   const towardBay=V.sub(V.add(motorPoolStand,[0,2,0]),camera.eye);
    if(camera.eye[0]<79.45&&V.dot(camera.basis[2],towardBay)>0){
      const entry=V.add(camera.eye,V.mul(towardBay,(79.45-camera.eye[0])/towardBay[0]));
      if(Math.abs(entry[2])<9.2&&entry[1]<8)drawParkedLoaner(parkedLoaner());

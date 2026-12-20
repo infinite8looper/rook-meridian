@@ -33,7 +33,12 @@ function buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel}){
  for(let ix=0;ix<9;ix++)for(let iz=0;iz<7;iz++){
    panel(deck,[-9.36+ix*2.48,-.082,-7.70+iz*2.56],[2.47,.164,2.55],'#797973',1);
  }
+ // The sill bridges the 95 mm undercut at the wall. The slab below
+ // the expansion joints prevents the exterior showing through a seam.
+ box(deck,[1,-.195,0],[23.28,.075,18.12],iron);
+ for(let j=0;j<7;j++)panel(deck,[12.11,-.082,-7.70+j*2.56],[.80,.164,2.55],"#797973",1);
  for(const z of [-9,9]){
+   box(m,[.61,.043,z],[22.13,.10,.28],iron);
    for(let ix=0;ix<8;ix++){
      const x=-9.03+ix*2.96;
      const inside=Math.sign(z);
@@ -54,6 +59,7 @@ function buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel}){
    const z=-7.50+3*iz;
    for(let iy=0;iy<4;iy++)plate([12.66,1.055+2.11*iy,z],[.20,2.10,2.99],'#6f7473',3);
  }
+ box(m,[12.62,.052,0],[.24,.12,18],iron);
  // Returns around the opening connect to the smaller workshop on the apron.
  for(const z of [-7.52,7.52])plate([-10.57,3.94,z],[.28,7.88,3.04],'#657d72',2);
  plate([-10.57,7.35,0],[.29,1.90,12.2]);
@@ -104,10 +110,10 @@ function buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel}){
    rod(last,next,.03,steel);last=next;
  }
  // Low yellow inset stripes lead into the open lane at the west door.
- for(const z of [-3.08,3.08]){
+ for(const z of [-3.08,7.38]){
    for(let x=-10;x<=.3;x+=1.20)box(m,[x,.004,z],[.87,.007,.074],yellow);
  }
- for(let i=0;i<14;i++)box(m,[1.64,.004,-3.04+i*.46],[.12,.008,.25],yellow);
+ for(let i=0;i<14;i++)box(m,[1.64,.004,1.12+i*.46],[.12,.008,.25],yellow);
  // The maintenance trench has separate leaves, lifting eyes and ribbed edges.
  for(let i=0;i<10;i++){
    const x=-7.25+i*.71;
@@ -131,7 +137,7 @@ function buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel}){
  rod([7.49,2.45,-8.29],[7.49,.62,-8.29],.027,'#555846',12);
  // A removed drive sits across the aisle on its shipping cradle. The broad
  // flange opens onto swept rotor blades behind the rim.
- const engineZ=5.88,engineY=1.32;
+ const engineZ=-6.85,engineY=1.32;
  const rim=(x,r,a)=>[x,engineY+r*Math.sin(a),engineZ+r*Math.cos(a)];
  for(const dz of [-.69,.69])plate([-1.62,.12,engineZ+dz],[3.7,.22,.15],steel);
  for(const x of [-2.79,-.40]){
@@ -183,23 +189,70 @@ function buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel}){
      }
    }
  }
+ room.platform=h=>buildHearthLadder({mesh,box,tube,panel},h);
  room.bench=buildHearthBench({mesh,box,tube,join,cap,quad,panel},room.surfaceAtlas);
  return room;
 }
 
-const motorPoolHullAxes=V.basis(1.04);
+// A folding platform reaches the sill from the port side. The shorter
+// braced legs keep the flight of steps clear of the adjacent service lane.
+function buildHearthLadder({mesh,box,tube,panel},height){
+ const m=mesh(),gold='#d19a39',lip='#dfb75a',steel='#666564',dark='#343537';
+ m.surfaceAtlas='art/hearth-motor-pool-metals.webp';m.closedSolids=true;
+ const rod=(a,b,r,tone=steel,n=10)=>tube(m,a,b,r,r,tone,n);
+ const steps=Math.ceil(height/.244),run=height*.43;
+ const front=t=>-.235-run*(1-t),back=t=>.225+.087*(1-t);
+ const half=.305;
+ m.feet=[];
+ for(const side of [-1,1]){
+  const z=side*half;
+  for(const at of [front,back]){
+   const foot=at(0);
+   m.feet.push([foot,0,z]);
+   box(m,[foot,.026,z],[.141,.052,.099],dark);
+   box(m,[foot,.062,z],[.102,.027,.080],steel);
+   rod([foot,.065,z],[at(1),height-.025,z],.032,gold,8);
+   rod([at(.055),.055*height,z],[at(.107),.107*height,z],.036,dark,8);
+   rod([at(1),height-.09,z-side*.038],[at(1),height-.09,z+side*.042],.065,steel,16);
+   rod([at(1),height-.09,z+side*.041],[at(1),height-.09,z+side*.054],.026,lip,6);
+  }
+  const knee=[-.162,height*.49,z];
+  for(const at of [front,back])rod([at(.415),height*.415,z],knee,.018);
+  rod([knee[0],knee[1],z-.034],[knee[0],knee[1],z+.034],.025,dark);
+  // Small folding grab rails, with an open exit toward the cabin.
+  const grip=[[front(.74),height*.74],[front(.74),height+.134],[-.314,height+.19],[.044,height+.19],[.09,height+.14],[.09,height-.012]];
+  for(let i=1;i<grip.length;i++)rod([...grip[i-1],z],[...grip[i],z],.018,gold);
+  rod([-.256,height+.19,z],[.003,height+.19,z],.022,dark);
+ }
+ for(const t of [.14,.61])rod([back(t),t*height,-half],[back(t),t*height,half],.024);
+ for(const side of [-1,1])rod([back(.14),height*.14,half*side],[back(.61),height*.61,-half*side],.011);
+ for(let i=1;i<steps;i++){
+  const t=i/steps,y=t*height-.017,x=front(t);
+  box(m,[x,y,0],[.14,.034,.605],steel);
+  box(m,[x-.065,y,0],[.017,.035,.61],lip);
+  for(const offset of [-.032,.006,.044])box(m,[x+offset,y+.018,0],[.013,.005,.54],dark);
+  for(const sign of [-1,1])rod([x,y,sign*.326],[x,y,sign*.347],.014,steel,6);
+ }
+ panel(m,[0,height-.024,0],[.54,.048,.642],'#817766',3);
+ for(const x of [-.267,.267])box(m,[x,height-.027,0],[.022,.055,.654],gold);
+ return m;
+}
+
+const motorPoolHullAxes=V.basis(2.12),motorPoolStand=[84.5,0,3.22];
 let loanerBerth;
 function parkedLoaner(){
  // Recruitment precedes the first outfitting visit. A restored pilot gets
  // a fresh pose measured around that pilot's own mounted equipment.
  if(loanerBerth?.pilot!==p){
-   const clearance=parkedEnvelope(motorPoolHullAxes).clearance;
-   loanerBerth={pilot:p,clearance,pos:[85.36,clearance,-.78],direction:motorPoolHullAxes};
+   // Lower the jacks for service, keeping 26 cm under the lowest fitting.
+   const clearance=parkedEnvelope(motorPoolHullAxes).clearance-.32;
+   loanerBerth={pilot:p,clearance,pos:V.add(motorPoolStand,[0,clearance,0]),direction:motorPoolHullAxes};
  }
  return loanerBerth;
 }
 let motorPoolVisit=null;
 function showMotorPool(speaker,line){
+ motorCast.preload();
  const record=p.recruitment,prior=record.bayMoment;
  const sameLine=prior?.line===line;
  motorPoolVisit={speaker,line,age:sameLine?prior.age:0,clock:prior?.clock||0};
@@ -234,7 +287,7 @@ function motorPoolParty(record,view){
    grips:s=>s<0?[93.84,1.004,3.84]:[93.87,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
  else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
  let camera;
- if(cameraMode==='airframe')camera=lookAt([91.56,2.83,-7.44],[85.4,1.72,-.78],1.04);
+ if(cameraMode==='airframe')camera=lookAt([88.40,3.06,-5.44],pos,.72);
  else if(cameraMode==='gun'){
    const mount=weaponMounts().find(m=>!m.key.startsWith('t'));
    if(mount){
@@ -247,10 +300,16 @@ function motorPoolParty(record,view){
  }else if(cameraMode==='tag')camera=lookAt([94.48,1.39,3.12],tag,.55);
  else if(invited&&stage===2){
    const q=arrivalEase(view.age,.20,2.85);
-   camera=lookAt(V.mix([90.45,1.54,3.25],[89.27,1.86,3.82],q),[85.51,1.68,-.78],.91);
+   camera=lookAt(V.mix([91.52,1.48,1.94],[90.78,1.88,.67],q),pos,.91);
  }else camera=lookAt([95.34,1.45,3.48],[93.53,1.26,3.16],.82);
  return {motorPool:true,camera,cast,tag,pos,direction,battery,cartAxes,push,age:view.clock,clearance,
    lamps:hearthBenchLamps};
+}
+function hearthLadderPose(hull,room){
+ if(!hull.boardingSill)return null;
+ const [x,y,z]=V.mul(hull.boardingSill,pilotHullScale),height=room.clearance+y-.45;
+ const origin=mountToWorld([-x-.43,0,z],[room.pos[0],0,room.pos[2]],room.direction,1);
+ return {height,origin};
 }
 function drawParkedLoaner(room){
  const r=renderer,pose={pos:room.pos,direction:room.direction};
@@ -258,8 +317,9 @@ function drawParkedLoaner(room){
  r.mesh('motor pool gear '+model+' '+room.clearance.toFixed(3),()=>Landmarks.parkedUndercarriage(sockets,room.clearance),floor,1,room.direction);
  drawShip(model,room.pos,pilotHullScale,room.direction,ship().livery||null,0,r);
  visitPlayerEquipment(pose,r);
- const stair=boardingSteps(hull,room.clearance,1);
- if(stair)r.mesh(stair.key,stair.mesh,mountToWorld(stair.at,floor,room.direction,1),1,room.direction);
+ const step=hearthLadderPose(hull,room);
+ if(step)r.mesh('Hearth ladder '+step.height.toFixed(3),()=>Landmarks.hearthMotorPool().platform(step.height),
+   step.origin,1,room.direction,17);
 }
 function drawMotorPool(room){
  const r=renderer;
@@ -273,10 +333,10 @@ function drawMotorPool(room){
  r.mesh('motor pool supply cart',()=>Landmarks.apronServiceCart('samples',0),[99.12,0,6.85],1,V.basis(.24));
  r.mesh('motor pool tag shadow',()=>Landmarks.loanerTag().shadow,room.tag,1,V.basis(.22));
  r.mesh('motor pool ignition tag',Landmarks.loanerTag,room.tag,1,V.basis(.22));
- for(const actor of room.cast)arrivalActor(actor,room.age);
+ for(const actor of room.cast)if(!motorCast.draw(actor,room.age,r))arrivalActor(actor,room.age);
 }
 function renderMotorPool(dt){
- if(!p?.recruitment||!motorPoolVisit)return;
+ if(!p?.recruitment||!motorPoolVisit||motorCast.loading())return;
  const view=motorPoolVisit;view.age+=dt;view.clock+=dt;
  p.recruitment.bayMoment={age:view.age,clock:view.clock,line:view.line};
  renderHearthArrival(hearthArrivalEnd,motorPoolParty(p.recruitment,view));
@@ -319,6 +379,14 @@ function motorPoolFloorLight(room){
    for(let z=-1.5;z<1.7;z+=.58){
      const at=mountToWorld([0,0,z],floor,room.direction,pilotHullScale);
      shade(at[0]+.33,at[2]+.16,z<.81?2.4:1.37,z<.81?2.6:1.26,.34);
+   }
+   const step=hearthLadderPose(shipMesh(ship().model),room);
+   if(step){
+     shade(step.origin[0],step.origin[2],1.13,.84,.40);
+     for(const x of [.312,-.235-step.height*.43])for(const z of [-.305,.305]){
+       const foot=mountToWorld([x,0,z],step.origin,room.direction,1);
+       shade(foot[0],foot[2],.19,.16,.76);
+     }
    }
    for(const socket of parkedGearSockets(shipMesh(ship().model))){
      const at=mountToWorld(socket,floor,room.direction,1);shade(at[0],at[2],.55,.52,.74);

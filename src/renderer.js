@@ -2549,7 +2549,12 @@ class SpaceRenderer{
      if(shape&&6*i<shape.length)for(let k=0;k<6;k++)data[at+12+k]=shape[i*6+k];
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }
-    obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    if(m.castIndex){
+     obj.castBuffer=data;obj.castRevision=m.castRevision;
+     obj.indices=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,obj.indices);
+     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.castIndex,gl.STATIC_DRAW);
+    }
+    obj.stride=fields*4;obj.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);gl.bufferData(gl.ARRAY_BUFFER,data,m.castIndex?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);
    }meshes.set(key,obj)}
   return obj;
  }
@@ -2642,6 +2647,15 @@ class SpaceRenderer{
    this.rockUniform=true;
   }else if(this.rockUniform){gl.uniform4f(this.loc(p,'fault'),0,0,0,0);this.rockUniform=false}
   gl.bindBuffer(gl.ARRAY_BUFFER,obj.buf);
+  if(obj.castBuffer&&obj.castRevision!==obj.m.castRevision){
+   const {p,n}=obj.m,data=obj.castBuffer;
+   for(let i=0,j=0;i<p.length;i+=3,j+=10){
+    data[j]=p[i];data[j+1]=p[i+1];data[j+2]=p[i+2];
+    data[j+3]=n[i];data[j+4]=n[i+1];data[j+5]=n[i+2];
+   }
+   gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
+   obj.castRevision=obj.m.castRevision;
+  }
   this.attr(p,'aP',3,obj.stride,0);this.attr(p,'aN',3,obj.stride,12);this.attr(p,'aC',3,obj.stride,24);this.attr(p,'aE',1,obj.stride,36);
   const fitted=!!(obj.m.speechShape||obj.m.poseShape);
   if(fitted||this.speechInputs){
@@ -2749,7 +2763,10 @@ class SpaceRenderer{
   // depth. In this +Z camera the outward, visible faces project clockwise.
   const exteriorGlobe=orbital&&dist(this.cam.eye,pos)>scale[0];
   if(exteriorGlobe){gl.enable(gl.CULL_FACE);gl.frontFace(gl.CW)}
-  gl.drawArrays(gl.TRIANGLES,0,obj.count);
+  if(obj.indices){
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,obj.indices);
+   gl.drawElements(gl.TRIANGLES,obj.m.castIndex.length,gl.UNSIGNED_SHORT,0);
+  }else gl.drawArrays(gl.TRIANGLES,0,obj.count);
   if(exteriorGlobe){gl.frontFace(gl.CCW);gl.disable(gl.CULL_FACE)}
  }
  glow(p,color,size){this.particles.push(...p,...(typeof color==='string'?rgb(color):color),size)}

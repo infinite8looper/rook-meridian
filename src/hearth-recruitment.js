@@ -31,6 +31,7 @@ const hearthCounterLines={
 };
 
 function beginHearthRecruitment(){
+ motorCast.preload();
   p.port='Manhattan';
   p.recruitment={bar:0,outfit:0,room:'bar',barPlace:'entrance'};
   hearthBarVisit=null;

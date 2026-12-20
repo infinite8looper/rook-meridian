@@ -20,7 +20,8 @@ test('the desk uses the captured model data and keeps replay pins on their exact
  const request=(name,options)=>fetch(origin+'/'+name,{...options,headers:{...options?.headers,origin}});
  const {rows,key}=await (await request('models.json')).json();
  assert.deepEqual(rows.map(r=>r.id),['waylark','writ','tag','bench']);
- assert.equal(rows[3].cameras.length,7);
+ assert.equal(rows[3].cameras.length,10);
+ assert.deepEqual(rows[3].cast,{rook:17,kade:19,clerk:8,fitter:8});
  for(const r of rows)for(const c of r.cameras){
   if(!c.frame)continue;
   const png=Buffer.from(await (await request(c.frame)).arrayBuffer());

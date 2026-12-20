@@ -20,7 +20,7 @@ The bench camera looks from [95.34, 1.45, 3.48] to [93.53, 1.26, 3.16] with 0.82
 
 The case is turned 0.61 radians at x 4.274, z 2.331. Its lid reaches about column 222 against about 193 in the painting. The additional width keeps the rolled rim, catch and corner bead readable. Paint loss, cup pitting and broken reflections are deterministic. The dark steel top carries the existing motor pool atlas grain on the software path. Its warm streaks and broad local darkening are fixed to the surface. They do not model moving specular reflections or finger shadows.
 
-The 0.83 × 2.88 m top retains its footprint, support centres and existing grip height. The actor positions, arm solver and 0.39 m tag travel are unchanged. The projected tag centre and the arms therefore do not match the painted gesture. The left side of the cloth and the visible half of the bearing are estimates. The painting also shows a distant figure on the right catwalk near (1408, 132) and figures at floor level near (1445, 310) and (1507, 305). Their identities are unresolved. Keep them for a separate background cast review.
+The 0.83 × 2.88 m top retains its footprint, support centres and existing grip height. The [new cast](MOTOR-CAST.md) uses fitted limb lengths and the original 0.39 m tag travel. The projected tag centre and the arms therefore do not match the painted gesture. The left side of the cloth and the visible half of the bearing are estimates. The painting also shows a distant figure on the right catwalk near (1408, 132) and figures at floor level near (1445, 310) and (1507, 305). Their identities are unresolved. Keep them for a separate background cast review.
 
 ## Through the workshop
 
@@ -45,7 +45,7 @@ The [object desk](WAYLARK-FIT.md) includes the base sky and the apron. The follo
 node --input-type=module <<'JS'
 import {game} from './scripts/game-vm.mjs';
 import {studyAssets} from './scripts/play/hearth-study-assets.mjs';
-import {mkdtempSync} from 'node:fs';
+import {mkdtempSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -53,7 +53,9 @@ import {execFileSync} from 'node:child_process';
 const dest=mkdtempSync(join(tmpdir(),'hearth-bench-'));
 console.log(dest);
 const {decode}=studyAssets(dest,{fromSource:true}),cache=new Map();
-const frame=game()(`texture=>{
+const run=game(),cast=run('motorCast');
+for(const role of Object.keys(cast.revisions))cast.install(role,readFileSync(cast.path(role)));
+const frame=run(`texture=>{
  p=newPilot('classic');spawnLocal();p.hearthConcern='lonner';
  p.recruitment={room:'outfit',outfit:hearthMeetings.outfit.length};
  const width=1672,height=941,proto=SpaceRenderer.prototype;

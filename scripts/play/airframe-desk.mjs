@@ -57,7 +57,8 @@ async function open(r,i=0,replay=null){
  el('layer').value=state.layer;el('lit').checked=state.lit;el('mapped').checked=state.mapped;
  el('mix').value=Math.round(state.mix*100);
  el('caption').textContent=model?'3D study · '+(r.points/3).toLocaleString()+' triangles':'Game software render · '+c.age+' s';
- guide.textContent=(model?'Drag the model to rotate. Shift-drag to pan.':'Drag to pan. These are frames from the game’s software renderer. The exterior uses the base sky without moving haze. The cast still uses the earlier in-game models.')+
+ const people=c.mode==='clerk'?'Rook 17 and the clerk 08':c.mode==='fitter'?'The fitter 08':'Rook 17 and Kade 19';
+ guide.textContent=(model?'Drag the model to rotate. Shift-drag to pan.':'Drag to pan. These are frames from the game’s software renderer. The exterior uses the base sky without moving haze. Cast from the dressed studies · '+people+'.' + (c.mode==='pair'||c.mode==='fitter'?' Inspection camera.':''))+
  ' Scroll or use + and − to zoom. Choose Place pin, then click the right image.'+
  (c.score?' Registered silhouette overlap '+(100*c.score.iou).toFixed(1)+'% at reset.':'');
  setPin(replay);

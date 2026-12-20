@@ -55,6 +55,8 @@ function png(pixels,w,h){
  return execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,'-i','pipe:0','-frames:v','1','-c:v','png','-f','image2pipe','pipe:1'],{input:pixels,maxBuffer:12e6});
 }
 function bench(run,decode){
+ const cast=run('motorCast');
+ for(const role of Object.keys(cast.revisions))cast.install(role,readFileSync(source('../../'+cast.path(role))));
  const w=1672,h=941;
  const get=run(`(texture,width,height)=>{
   p=newPilot('classic');spawnLocal();p.hearthConcern='yes';
@@ -64,8 +66,13 @@ function bench(run,decode){
    begin(cam,horizon){this.sky=horizon;this.cam=cam;const lens=Math.tan(cam.fov/2);this.lens=[lens*width/height,lens];this.faces=[]}});
   const joints=new WeakMap(),blocks=new WeakMap();
   return (name,age)=>{
-   p.recruitment.bayView=name;
+   p.hearthConcern=name==='clerk'?null:'yes';
+   p.recruitment.bayView=name==='clerk'?'bench':name;
    const room=motorPoolParty(p.recruitment,{clock:6,age});
+   // Two inspection cameras use the same cast, positions and motion as
+   // the main bench. Keep these separate from the seven play cameras.
+   if(name==='pair')room.camera=lookAt([94.94,1.409,3.18],[93.66,1.33,3.16],.804);
+   if(name==='fitter')room.camera=lookAt(V.add(room.battery,[-1.04,1.71,1.73]),V.add(room.battery,[.96,1.08,0]),.767);
    Art.image=()=>null;
    renderHearthArrival(hearthArrivalEnd,room);
    Art.image=x=>x;
@@ -91,7 +98,7 @@ function bench(run,decode){
   }
  }`)(file=>file?.startsWith('art/')?decode(file):null,w,h);
  const shots=[];
- for(const [name,mode,age] of [['Offer','bench',1.58],['Pass','bench',2.57],['Receipt','bench',3.55],['Grip','tag',1.58],['Release','tag',3.55],['Berth','airframe',1.97],['Gun','gun',1.97]]){
+ for(const [name,mode,age] of [['Offer','bench',1.58],['Pass','bench',2.57],['Receipt','bench',3.55],['Grip','tag',1.58],['Release','tag',3.55],['Berth','airframe',1.97],['Gun','gun',1.97],['Portraits','pair',.32],['Clerk','clerk',1.58],['Fitter','fitter',1.58]]){
   shots.push({name,age,mode,image:png(get(mode,age),w,h)});
  }
  return shots;
@@ -142,7 +149,7 @@ export function bake(root,withBench=true){
  if(withBench){
   const cameras=bench(run,decode).map(({name,mode,age,image},i)=>({name,mode,age,
    reference:'hearth-handover.webp',rect:[0,0,1672,941],frame:put('shot-'+i+'.png',image)}));
-  rows.push({id:'bench',name:'Motor pool',cameras});
+  rows.push({id:'bench',name:'Motor pool',cameras,cast:run('motorCast.revisions')});
  }
  put('index.html',readFileSync(source('airframe-review.html')));
  for(const name of ['model-fit-raster.mjs','airframe-desk.mjs'])put(name,readFileSync(source(name)));
