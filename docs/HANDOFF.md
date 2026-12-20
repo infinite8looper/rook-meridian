@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 20 · Weight and motion in the motor pool
+
+**[Silent handover](http://127.0.0.1:9221/motor-pool.html)** · [Compare and pin](http://127.0.0.1:9220/#bench) · [Neutral desk](http://127.0.0.1:9219/) · [Motion research](HUMAN-ANIMATION-RESEARCH.md) · [Actor reproduction](MOTOR-CAST.md). Review **Portraits** at 0.32, 1.58, 2.57 and 3.55 s, then **Hands** and **Fitter**. Portraits is now the same in-game **Close-up** in Equipment. Clean main archive `hearth-objects-9540d64e6ea024a3`. No notes on that archive at last check. Read the local notes endpoint before replacing it. Preserve earlier archives and never migrate pins to other renders.
+
+Jeremy flagged unrealistic postures and reduced fidelity in motion. The earlier pose put Kade's elbow inside her body during a test and the solver could miss the fitter's planted ankle by 45 mm. Fixed the stance, six strides, weight lead, fitted arm poles, wrist pivot, distributed trunk rotation, head aim and join continuity. Restored the close-up render budget and added material-specific highlights on moving normals. Added the west gallery, through portal and swinging tackle. The plate, two emitters and original wide camera are still registered to the painting. See the research notes for sources, limits and the process to reuse.
+
+Playable main `14153764` verified remote. [Pages job](https://github.com/infinite8looper/rook-meridian/actions/runs/50663340184) pending at last check. Expansion `7b1982f6` has the corresponding changes and local review player. Build verification and inventory passed on both. 293 targeted tests on main and 304 on expansion passed. Separate 146-frame triangle sweep in the area of the tag found no actor/tag or actor/actor crossings. 23 desk files matched over HTTP and all seven live player controls submitted the intended actors in a VM. Inspected actual software frames. WebGL buffer checks simulated. No browser GPU, audio or phone quality verdict.
+
+**Next** Fingers still curl as though hovering when supporting weight. Fit and measure the bracing palms in each person's own neutral frame, test contact and spreading the fingers, compare silhouettes, then return to the faces, hair, clothing detail and lighting. Fitter props, inverter, hoses and apron spill still open. Keep the whole populated room under Jeremy's visual review before extending the method to other rooms. Remaining refresh, story, sound, flight and object inventory work below still applies. Keep main and expansion separate.
+
 ## December 20 · Moving cast materials and armour
 
 **[Play the silent handover](http://127.0.0.1:9221/motor-pool.html)** · [Compare and pin](http://127.0.0.1:9220/#bench) · [Neutral actors](http://127.0.0.1:9219/) · [Rebuild and fitting process](MOTOR-CAST.md). Reload open tabs. Use **Portraits** for the outfit and head turn, **Pass** and **Hands** for the reach. Clean main comparison archive `hearth-objects-2f0ba45b508d0e4c`. Check the local notes endpoint before revising it. No notes at last check. Preserve the exact older archives and their separate pin logs.
