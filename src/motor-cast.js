@@ -73,9 +73,9 @@ const motorCast=(()=>{
   const meta=JSON.parse(String.fromCharCode(...bytes.subarray(8,start)));
   const {vertices:size,triangles,labels,joints}=meta;
   const support=meta.support,offset=start+size*10+triangles*6;
-  if(role!==meta.role||revisions[role]!==meta.revision||size>65535||offset+8*(support?.count||0)!==v.byteLength)
+  if(role!==meta.role||revisions[role]!==meta.revision||size>500000||offset+8*(support?.count||0)!==v.byteLength)
    throw Error('Cast file mismatch '+role);
-  const xyz=new Float32Array(3*size),col=new Float32Array(3*size),index=new Uint16Array(3*triangles);
+  const xyz=new Float32Array(3*size),col=new Float32Array(3*size),index=meta.batches?new Uint32Array(3*triangles):new Uint16Array(3*triangles);
   const first=new Uint8Array(size),second=new Uint8Array(size),weight=new Float32Array(size);
   const mouth=new Float32Array(size),palm=new Uint8Array(size),blink=new Float32Array(size);
   for(const k in joints)joints[k]=joints[k].map(x=>x*.001);
@@ -89,6 +89,7 @@ const motorCast=(()=>{
    bones.push({side,s:get('shoulder'),e:get('elbow'),w:wrist,h:get('hip'),k:get('knee'),a:get('ankle')});
   }
   const liner=new Uint8Array(size),materials=new Uint8Array(size),finish=new Uint8Array(size);
+  const globes=role==='rook'||role==='kade'?[[],[]]:null;
   const response=labels.map(name=>/hair|locks|wisps/.test(name)?1:/head|ear|neck|hand|arm|skin/.test(name)?2:
     /band|stud|rivet|eye/.test(name)?3:/jacket|equipment|leather|boots/.test(name)?4:0);
   for(let i=0;i<size;i++){
@@ -100,6 +101,7 @@ const motorCast=(()=>{
    const x=xyz[j],y=xyz[j+1],z=xyz[j+2],u=Math.abs(x),name=labels[v.getUint8(offset+9)];
    materials[i]=v.getUint8(offset+9);finish[i]=response[materials[i]];
    if(name==='liner')liner[i]=1;
+   if(globes&&name==='eye')globes[+(x<0)].push(i);
    const right=name==='right-leg'||(name!=='left-leg'&&x>0);
    const {s,e,w,k,a}=bones[+right],b=right?8:2;
    let from=0,to=0,t=0;
@@ -138,10 +140,19 @@ const motorCast=(()=>{
    if(to===b+3)t*=1-ease(y,.612,.701)*(1-ease(u,0,.083));
    first[i]=from;second[i]=to;weight[i]=t;
   }
-  for(let i=0;i<index.length;i++){
-   index[i]=v.getUint16(start+size*10+2*i,true);
-   if(index[i]>=size)throw Error('Invalid actor index');
+  const shorts=meta.batches?new Uint16Array(index.length):index;
+  let next=0;
+  for(const [base,count] of meta.batches||[[0,index.length]]){
+   if(!Number.isInteger(base)||base<0||!Number.isInteger(count)||count<=0||count%3||next+count>index.length)
+    throw Error('Invalid actor batch');
+   const stop=next+count;
+   for(;next<stop;next++){
+    const k=v.getUint16(start+size*10+2*next,true);
+    if(base+k>=size)throw Error('Invalid actor index');
+    shorts[next]=k;index[next]=base+k;
+   }
   }
+  if(next!==index.length)throw Error('Incomplete actor batches');
   // The opaque backing runs down both sleeves and both trouser legs.
   // Follow its connected components below the armpit instead of cutting
   // across the adjacent thigh, which stretched the lining over the table.
@@ -187,8 +198,20 @@ const motorCast=(()=>{
    if(!second[i])second[i]=spine;
   }
   const mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:col,e:new Float32Array(size),
-   castIndex:index,castRevision:0,study:meta.study,openCloth:true};
+   castIndex:index,castShorts:shorts,castBatches:meta.batches,castRevision:0,study:meta.study,openCloth:true};
   const data={role,meta,mesh,xyz,seam,finish,albedo:col.slice(),bones,first,second,weight,mouth,blink,palm,eyes};
+  if(globes)data.orbits=globes.map((vertices,side)=>{
+   // Measure the exported globes. Kade's original joint sidecar
+   // predates her socket fit. The eyes are not perfect spheres.
+   const center=[],radius=[];
+   for(let k=0;k<3;k++){
+    const values=vertices.map(i=>xyz[3*i+k]);
+    const lo=Math.min(...values),hi=Math.max(...values);
+    center.push((lo+hi)/2);radius.push((hi-lo)/2);
+   }
+   for(const i of vertices){first[i]=second[i]=66+side;weight[i]=0}
+   return {center,radius};
+  });
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
   if(role==='rook'||role==='kade')data.press=fitPress(data);
   mapPigment(data,materials);
@@ -312,6 +335,19 @@ const motorCast=(()=>{
   const glance=from[0]+(to[0]-from[0])*focus,pitch=from[1]+(to[1]-from[1])*focus;
   const bank=.016*Math.sin(1.3*time+phase)+roll*.56,gaze=V.basis(glance*.85,pitch,bank);
   const matrices=[];matrices[1]=transform(neck,head,gaze);
+  if(data.orbits)for(const [i,{center,radius}] of data.orbits.entries()){
+   const origin=mountToWorld(V.sub(center,neck),head,gaze,1);
+   const goal=actor.sight?V.mix(actor.sight[0],actor.sight[1],actor.attention??focus):actor.look;
+   const delta=V.sub(local(goal),origin);
+   const [dx,dy,dz]=gaze.map(axis=>V.dot(axis,delta));
+   const h=clamp(Math.atan2(dx,dz),-.34,.34);
+   const v=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-.38,.22);
+   // Rotate the irises independently in unit-sphere space. Restoring
+   // the three radii keeps the surface fitted to the lids as it turns.
+   const axes=V.basis(h,v).map((axis,k)=>mountToWorld(
+    axis.map((n,j)=>n*radius[j]/radius[k]),[0,0,0],gaze,1));
+   matrices[66+i]=transform(center,origin,axes);
+  }
   // Distribute the change of orientation from belt to sternum.
   for(let j=0;j<=16;j++){
    const t=j/16;
@@ -328,7 +364,7 @@ const motorCast=(()=>{
    }
    let wrist=chest(w),hand=torso;
    if(grips){
-    const contact=local(active?actor.pad:brace&&actor.supportMark||grips(side));
+    const contact=local(active?actor.pad:(brace&&actor.supportMark)||grips(side));
     const toward=V.unit([contact[0]-shoulder[0],0,Math.max(.21,contact[2]-shoulder[2])]);
     const direction=Math.atan2(toward[0],toward[2]);
     // Kade starts beside the plate and pivots about the middle pad as
@@ -342,11 +378,12 @@ const motorCast=(()=>{
      for(let k=0;k<3;k++)contact[k]+=V.dot(root[k],delta);
     }
     let aim=direction;
-    if(active)aim+=amount*((rook?1.34:2.57)-yaw-direction)-sweep;
+    // Align the middle knuckle with the forearm as the grip relaxes.
+    if(active)aim+=(1-amount)*(rook?-.16:-.075)+amount*((rook?1.34:2.57)-yaw-direction)-sweep;
     else if(brace)aim=(rook?1.34:1.70)-yaw;
     // These are wrist angles. The fallback actor has a rigid hand with
     // a different rest axis and keeps its own palmPitch in the room.
-    const pitch=active?(role==='rook'?-.55:-.33)*amount-(rook?.09:.13)*(1-amount):brace?(data.support?.pitch??(rook?.065:-.128)):0;
+    const pitch=active?(role==='rook'?-.55:-.33)*amount+(rook?-.10:-.21)*(1-amount):brace?(data.support?.pitch??(rook?.065:-.128)):0;
     const roll=active?(role==='rook'?.32+.16*amount:-.13):brace?(data.support?.roll||0):0;
     const finger=V.basis(aim,pitch,roll);
     const along=finger[2],across=finger[0];
@@ -378,7 +415,7 @@ const motorCast=(()=>{
    // Let the planted forearm take weight near the edge of the bench.
    // The free elbow has to swing wider to clear the ribs during the pass.
    if(brace)pole=[side*(rook?.23:.19),-.88,-.98];
-   if(active)pole=rook?V.add([-1.17,-.80,-.55],V.mul(hand[1],.42)):[1.29,-.78,-.69];
+   if(active)pole=rook?V.add([-1.38,-.80,-.55],V.mul(hand[1],.42)):[1.29,-.78,-.69];
    const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),pole);
    const hip=hipAt(h),ankle=steps[+(side>0)];
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
@@ -450,10 +487,12 @@ const motorCast=(()=>{
    const shine=max(0,nx*hx+ny*hy+nz*hz)/sqrt(hx*hx+hy*hy+hz*hz||1);
    const s2=shine*shine,s4=s2*s2,s8=s4*s4,s16=s8*s8;
    const lobe=(f===3?s16**4:f===4?s16*s8:s16)*(f===3?.38:f===4?.108:f===1?.085:f===2?.052:.026);
-   const light=(f===2?.97:.91)+.22*daylight;
+   // The low bench lamps strike the bare hands directly. Balance
+   // their exposure with the same skin in the shadow of the brow.
+   const light=(f===2?(xyz[j+1]<1.32?.765:1.025):.91)+.22*daylight;
    mesh.c[j]=albedo[j]*light+edge*.79+lobe;
    mesh.c[j+1]=albedo[j+1]*light+edge*.96+lobe*.89;
-   mesh.c[j+2]=albedo[j+2]*light+edge*1.26+lobe*.8;;
+   mesh.c[j+2]=albedo[j+2]*light+edge*1.26+lobe*.8;
   }
   mesh.castRevision++;
   return mesh;

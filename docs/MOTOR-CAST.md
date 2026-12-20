@@ -6,15 +6,15 @@ Reload an open desk after a revision. **Portraits** uses the in-game **Close-up*
 
 | Person | Neutral revision | Runtime triangles |
 |---|---:|---:|
-| Rook | 17 | 166,316 |
-| Kade | 19 | 136,434 |
+| Rook | 17 | 311,743 |
+| Kade | 19 | 429,524 |
 | Clerk | 08 | 45,878 |
 | Fitter | 08 | 57,241 |
 
 ## Making another revision
 
 1. Use the expansion checkout with the offline fitting scripts, Node 22, FFmpeg, cwebp, uv and the matching local review directories. Keep original study hashes and each character’s individual measurements. The exporters use the final landmarks in the viewer because earlier joint sidecars can describe a different pose. Preserve the native axes, including positive X on the character’s right.
-2. Sample the character’s own surface colours at the neutral vertices. For Rook, refine the face and hands on the existing surface before sampling. Keep the cuff boundary, skin, hair, nails, fasteners, liners and outer garments separate. Omit duplicate inner faces where the renderer draws both sides. Cluster vertices by layer and scale in millimetres. Check the inseams and sleeve backs before posing. The triangle index must fit in 16 bits for WebGL 1.
+2. Sample the character’s own surface colours at the neutral vertices. For Rook, refine the face and hands on the existing surface before sampling. Keep the cuff boundary, skin, hair, nails, fasteners, liners and outer garments separate. Omit duplicate inner faces where the renderer draws both sides. Cluster vertices by layer and scale in millimetres. Check the inseams and sleeve backs before posing. Each WebGL 1 draw uses local 16-bit indices. The triangle count in the table includes all batches.
 3. Build into a temporary directory first. Use the following to reproduce these files from the expansion branch on the review Mac.
 
 ~~~sh
@@ -46,6 +46,14 @@ The game uses the same neutral Rook 17 and Kade 19. The versions above identify 
 * Inspect the neutral collar and the turned head separately. Rook’s neck and face share normals along their common skin edge. His upper shoulders remain in the collar while he turns. Kade’s plate, lining, strap fittings on the shell and engraved markings turn together. The chest harness follows her torso. The sleeve lining follows her arm through the underarm instead of poking out during the reach.
 * Check both ends of the animation at several distances. WebGL and software choose lower resolution versions of the same maps at distance. The comparison desk builds those texture levels from the shipped assets. The clerk and fitter still use their individual vertex colours alone.
 
+## Comparing an animated actor with the neutral study
+
+Hold the pose, lighting, lens and eye position fixed. Render the source and the export through the same camera before changing the light. Inspect the collar seam, eyelids, roots, ear, zipper teeth, shoulder shell and harness at full resolution. Look for small surfaces that stick together when clustered or disappear across a material boundary. Then compare the wide view at the intended screen size. A matching outline can hide an almost complete loss of a zipper or a lock of hair.
+
+For Rook and Kade the exporter keeps the source topology of the jackets, shirts, sleeves, equipment, eyes and shoulder pieces. It also retains selected whole locks and fine strands. Simplify the other locks as a continuous lower layer, keeping the scalp covered between them. The face, hands and lower body still use reduced meshes. Preserve the individual triangles of an attachment separately from the fabric underneath. Check the eyes in motion against both the tag and the partner.
+
+Order the triangles by material. Each batch stores its first vertex and index count. The browser uploads the local indices once and moves every attribute pointer by the same byte offset for each draw. The software renderer and inspection tools use the corresponding global indices. Test both paths and recheck performance when adding detail. The two pilot meshes now occupy about 8.35 MB before HTTP compression.
+
 ## Fitting a hand to a prop
 
 1. Keep the approved neutral mesh fixed. Read the four measured positions per digit in millimetres, convert to metres, and fit each vertex to the nearby phalanges. Blend at the webbing. The two people need different rotations and different palm axes. Leave the rigid fallback rig on its own wrist angles.
@@ -60,6 +68,18 @@ Rook braces with his right hand and Kade with her left. The fingers in the neutr
 Fit the supporting wrist in the bench frame, spread each finger from its root and solve the three bends from its measured lengths and intended pad heights. The offline Python step uses an as-rigid-as-possible surface fit, unfolds the thumb web and tapers the correction to zero at the wrist. The exporter calls `python3` or the executable in `ROOK_PYTHON`. The browser reads a compact list of vertex corrections after the index data. Apply those corrections after the texture coordinates are assigned. A different action or support height needs a new fit. For Kade, reduce the baked shadow contrast on the small repeated skin sample in the export atlas before sampling both vertices and texture detail.
 
 Inspect all five pads, thumb thickness and the wrist join from each side. Test the actual posed triangles for strict self-intersections. Measure the low point within 12 mm of each neutral fingertip after transforming its skin to the worktop. The 8 mm limit allows for relaxed fingertips. It does not establish weight or pressure on each digit.
+
+## Fixed-rate motion check
+
+Generate a new silent clip from the target checkout with Node 22 and FFmpeg. This uses the live game pose, camera, props, actor files and software rasterizer. The clock advances by exactly one thirtieth of a second per frame. It measures the authored motion independently of interactive frame rate. The review player remains the place to judge browser responsiveness. Keep the result outside Git.
+
+~~~sh
+out="$(mktemp -d)"
+node scripts/play/motor-pool-frames.mjs pair 0 144 | ffmpeg -loglevel error -f rawvideo -pix_fmt rgba -s 1280x720 -r 30 -i pipe:0 -c:v libx264 -pix_fmt yuv420p -crf 15 -movflags +faststart "$out/handover.mp4"
+ffprobe -v error -show_entries stream=nb_frames,duration,avg_frame_rate "$out/handover.mp4"
+~~~
+
+The expected length is 144 frames over 4.8 seconds. Use `tag` for the close view of the transfer. `bench`, `clerk` and `fitter` are also available. Frame ranges include the first frame and exclude the last. On a slow machine you can render consecutive ranges separately, then concatenate them in order.
 
 ## Review limits
 
