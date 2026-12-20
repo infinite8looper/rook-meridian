@@ -142,8 +142,11 @@ test('both fitted hands clear the plate, loop and one another through the exchan
  const {crossings}=await import('../scripts/play/cast-crossings.mjs');
  const {run,stage}=bench(),tag=run('Landmarks.loanerTag().p'),turn=run('V.basis(.22)');
  const corners=Array.from({length:tag.length/3},(_,i)=>i);
- for(const age of [1,1.58,2.15,2.4,2.55,2.65,2.8,2.93,3,3.09,3.23,3.55]){
-  const {room:{tag:center},seen}=stage(age,6);
+ const dense=process.env.ROOK_SWEEP==='1';
+ const moments=dense?Array.from({length:146},(_,i)=>1.12+i/60):
+  [1,1.58,2.15,2.4,2.55,2.65,2.8,2.93,3,3.09,3.23,3.55];
+ for(const age of moments){
+  const {room:{tag:center},seen}=stage(age,age+4.2);
   const triangles=[],ids=[],vertices=[];
   function add(pos,basis,p,t,label){
    const remap=new Map();
@@ -154,9 +157,9 @@ test('both fitted hands clear the plate, loop and one another through the exchan
    }
    for(let i=0;i<t.length;i+=3){
     const y=p[3*t[i]+1]+pos[1];
-    if(y<.85||y>1.13)continue;
+    if(y<.83||y>1.13)continue;
     const id=vertex(t[i]),point=vertices[id];
-    if(Math.abs(point[0])>260||Math.abs(point[2])>960)continue;
+    if(Math.abs(point[0])>260||Math.abs(point[2])>(dense?410:960))continue;
     triangles.push([id,vertex(t[i+1]),vertex(t[i+2])]);
    }
   }

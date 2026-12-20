@@ -35,13 +35,13 @@ npm run build:verify
 node scripts/play/airframe-review.mjs "$reviews"
 ~~~
 
-The game requests the four files on entering Hearth recruitment. A restored motor pool also requests them. A failed request falls back to the previous actor for that role. Browser and software renderers share a posed surface. The GPU path uses a fixed index buffer and updates the vertex buffer each frame. Software expands the corners and interpolates each vertex colour with perspective correction, including at the near clipping plane. Directional lighting, small curls and cloth grain can differ from the neutral study. Other game rooms retain their existing actors.
+The game requests the four files on entering Hearth recruitment. A restored motor pool also requests them. A failed request falls back to the previous actor for that role. Both renderers share the joint transforms and material atlas. On WebGL with at least 512 vertex uniform vectors and a successful shader link, the two pilots keep static vertex and index buffers. The game uploads their joint rows and four controls per pilot, then samples only the hands on the CPU for contact shadows. The other actors and the fallback path retain CPU deformation. Software recomputes normals from posed triangles while the vertex shader rotates blended bind normals. Software expands the corners and interpolates each vertex colour with perspective correction, including at the near clipping plane. Directional lighting, small curls and cloth grain can differ from the neutral study. Other game rooms retain their existing actors.
 
 ## Preserving detail in motion
 
 The game uses the same neutral Rook 17 and Kade 19. The versions above identify the studies. Check the archive key on the comparison desk to identify a particular runtime render.
 
-* Keep a separate vertex map for each plate, lining, fastening and webbing component while reducing the neutral mesh. At 65,063 vertices for Rook and 64,595 for Kade, both actors fit in a WebGL 1 index buffer. Inspect the shoulders, neckline and back of each sleeve at full resolution after every change. Mark the layers with temporary contrasting colours if an unexpected strip appears, then trace the frontmost triangle back to its original layer and joint weights.
+* Keep a separate vertex map for each plate, lining, fastening and webbing component while reducing the neutral mesh. The earlier single-batch export lost small garment details. The new export splits both pilots across several 16-bit index ranges. Inspect the shoulders, neckline and back of each sleeve at full resolution after every change. Mark the layers with temporary contrasting colours if an unexpected strip appears, then trace the frontmost triangle back to its original layer and joint weights.
 * Use the rest coordinates from `mapPigment` for the offline bake and both renderers. Rebuild the texture after changing either the mesh or these coordinates. For every covered texel, sample the approved material at the interpolated 3D position. Compare this with interpolated samples from the triangle corners to isolate details that were lost. The 2048 × 2048 WebP maps store that correction with neutral grey at 128. Hair, face, hands, jacket and sleeves have separate regions. The rear seam fades to the original vertex colours. Hardware keeps its own base colour. An unavailable map leaves the original colours visible.
 * Inspect the neutral collar and the turned head separately. Rook’s neck and face share normals along their common skin edge. His upper shoulders remain in the collar while he turns. Kade’s plate, lining, strap fittings on the shell and engraved markings turn together. The chest harness follows her torso. The sleeve lining follows her arm through the underarm instead of poking out during the reach.
 * Check both ends of the animation at several distances. WebGL and software choose lower resolution versions of the same maps at distance. The comparison desk builds those texture levels from the shipped assets. The clerk and fitter still use their individual vertex colours alone.
@@ -69,9 +69,24 @@ Fit the supporting wrist in the bench frame, spread each finger from its root an
 
 Inspect all five pads, thumb thickness and the wrist join from each side. Test the actual posed triangles for strict self-intersections. Measure the low point within 12 mm of each neutral fingertip after transforming its skin to the worktop. The 8 mm limit allows for relaxed fingertips. It does not establish weight or pressure on each digit.
 
+## Reviewing the arm motion
+
+Keep the approved neutral geometry fixed. Start with the two elbow creases in the straight study. Rotate the upper arm and the start of the forearm onto a single hinge perpendicular to both posed bones. Carry palm rotation progressively through the lower arm. The measured elbow and wrist must stay fixed across the 33 rotation samples. This follows the distinction between [elbow motion and forearm rotation](https://www.ncbi.nlm.nih.gov/sites/books/NBK499980/) and addresses [the volume loss of linear skinning during twist](https://skinning.org/direct-methods.pdf#page=7).
+
+In the top and side views, check where the middle knuckle points relative to the forearm. Move the elbow and change the angle of approach around the measured contact patch. Preserve wrist and shoulder clearance. A correct fingertip alone can hide a large sideways bend. Check both the free hand and the one bearing weight. Recheck when the hand is halfway between the two poses.
+
+For this shot, watch Kade start lifting at 2.55 seconds. Rook starts his reach at 2.66 seconds. Check both cuffs at 2.94 seconds and the plate contact at 3.23 seconds. On earlier revisions, accelerating Rook into the gesture caused the pilots’ sleeves to cross. These are shot-specific limits and timings. Repeat the fit from the individual measurements for the next person.
+
+~~~sh
+ROOK_SWEEP=1 node --test --test-name-pattern='both fitted hands' tests/motor-cast.test.mjs
+node scripts/check-scene-shaders.mjs
+~~~
+
+The expanded check samples 146 poses at 60 Hz in the tag region. It compares the two actors and the tag against each other. Self-contact and the whole room need separate checks. The shader check uses glslangValidator. Run both from the expansion checkout.
+
 ## Fixed-rate motion check
 
-Generate a new silent clip from the target checkout with Node 22 and FFmpeg. This uses the live game pose, camera, props, actor files and software rasterizer. The clock advances by exactly one thirtieth of a second per frame. It measures the authored motion independently of interactive frame rate. The review player remains the place to judge browser responsiveness. Keep the result outside Git.
+Generate a new silent clip from the target checkout with Node 22 and FFmpeg. This uses the live game pose, camera, props, actor files and software rasterizer. The standard take advances by 1/30 second per frame. Use the HD take below for fine movement and close-up texture checks. It measures the authored motion independently of interactive frame rate. The review player remains the place to judge browser responsiveness. Keep the result outside Git.
 
 ~~~sh
 out="$(mktemp -d)"
@@ -80,6 +95,15 @@ ffprobe -v error -show_entries stream=nb_frames,duration,avg_frame_rate "$out/ha
 ~~~
 
 The expected length is 144 frames over 4.8 seconds. Use `tag` for the close view of the transfer. `bench`, `clerk` and `fitter` are also available. Frame ranges include the first frame and exclude the last. On a slow machine you can render consecutive ranges separately, then concatenate them in order.
+
+For 288 full HD frames over the same 4.8 seconds, run the following from the gameplay checkout.
+
+~~~sh
+out="$(mktemp -d)"
+ROOK_HD=1 node scripts/play/motor-pool-frames.mjs pair 0 288 | ffmpeg -loglevel error -f rawvideo -pix_fmt rgba -s 1920x1080 -r 60 -i pipe:0 -c:v libx264 -pix_fmt yuv420p -crf 15 -movflags +faststart "$out/handover.mp4"
+~~~
+
+In the [live player](http://127.0.0.1:9221/motor-pool.html), record the camera name, time, renderer, reported fps and playback speed with any feedback. The meter counts displayed preview callbacks during playback. Compare the same moment at 1× and ¼× with the fixed-rate take to separate uneven frame delivery from a bad pose.
 
 ## Review limits
 
