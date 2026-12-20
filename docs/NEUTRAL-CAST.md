@@ -1,10 +1,25 @@
 # Neutral cast studies
 
+**[Open the local cast desk](http://127.0.0.1:9219/)** · Search by name or filter by scene. Select **Compare** to see the art and model, or **Rotate & pin** for the current neutral study. Refresh to update counts. The desk shows the most recent individual pin board, which may cover just the portrait while the clothes are being made. For older or read-only stages use the links below.
+
 [Step-by-step guide for the next character](CAST-FITTING-GUIDE.md)
 
-[Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
+[Earlier gallery 02](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have dressed pin viewers too. The porter, orderly and fitter have separate portraits. The clerk, Slate medic, guard and port watch still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+### Restarting on the review Mac
+
+Use Node 22. Only restart a service that is offline. The restore command skips existing viewers, refuses a different revision and checks the original files before starting a missing viewer. Leave that process running for the viewers it started. In a second terminal, start the desk if needed.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+node scripts/play/cast-restore.mjs "$reviews"
+# In a second terminal
+node scripts/play/cast-desk.mjs
+```
+
+For an offline check, run `node scripts/play/cast-restore.mjs "$reviews" --check`. These archives and pin logs live outside the repository. To publish a new local study, update its record in `scripts/play/cast-desk.json` with the exact study hash from its viewer and the zero-based embedded PNG index in its comparison. Inspect that frame against the source pair to confirm it shows the model. The desk reads changes on reload. Retain the previous archive and its pin log.
 
 ## Arrivals and motor pool portraits 03
 

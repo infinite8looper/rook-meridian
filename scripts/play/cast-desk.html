@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cast review · Rook Meridian</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none}
+:root{color-scheme:dark;--ink:#e9e7df;--muted:#a3b3b9;--gold:#ffce87;--mint:#9ee5d6;--line:#304147}
+body{margin:0;background:radial-gradient(ellipse at 80% 0,#1b3036,transparent 52rem) #0b1115;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,1250px);margin:0 auto;padding:2.4rem 0}
+header,.info,nav,footer,.filters{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+header,small,output{font:600 .76rem/1.4 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}
+header{padding-bottom:1rem;border-bottom:1px solid var(--line);color:var(--gold)}
+header span:last-child,output{color:var(--mint)}
+h1{font:normal clamp(2.4rem,5vw,4.6rem)/1.12 Georgia,serif;letter-spacing:-.038em;margin:1.8rem 0 .5rem}
+p{margin:.5rem 0;color:var(--muted);max-width:65ch}
+.filters{justify-content:flex-start;margin:1.7rem 0 1.1rem}
+select,input{font:inherit;padding:.6rem .8rem;border:1px solid #41565d;color:var(--ink);border-radius:4px;background:#162329;max-width:100%;min-width:0}
+input{flex:1;min-width:10rem}input::placeholder{color:var(--muted)}
+output{padding:.5rem}
+section{display:grid;gap:1.1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr))}
+article{padding:.7rem;background:#141f24;border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column}
+.plate{display:grid;place-items:center;background:#10171b;position:relative;height:235px;overflow:hidden;border-radius:3px;color:var(--gold)}
+img{width:100%;height:235px;object-fit:contain}
+small{position:absolute;bottom:.5rem;left:.5rem;background:#0a1116e8;color:var(--mint);padding:.28rem .55rem}
+[data-stage=Portrait] small{color:var(--gold)}
+.info{padding:.85rem .25rem}
+h2{margin:0;font-size:1.12rem;font-weight:550}
+.info span{color:var(--muted);font-size:.85rem}
+nav{margin-top:auto}
+a{color:var(--mint);text-underline-offset:.25em}
+nav a{flex:1;text-align:center;font-size:.9rem;font-weight:550;border-radius:3px;text-decoration:none;background:#24343a;color:var(--ink);padding:.65rem .35rem;white-space:nowrap}
+nav a:last-child{background:#274541;color:var(--mint)}
+nav a:hover,nav a:focus-visible{background:var(--gold);color:#101515}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+footer{margin-top:2rem;border-top:1px solid var(--line);padding:1rem 0;color:var(--muted)}
+</style>
+<main>
+<header><span>✧ &nbsp;Rook Meridian &nbsp; / &nbsp; Studio</span><span><!--COUNT--></span></header>
+<h1>Neutral cast studies</h1>
+<p>Compare the latest model with its paintings. Choose <b>Rotate &amp; pin</b> to mark a detail on the model. Each note stays with the version you inspected.</p>
+<div class="filters">
+<input id="find" type="search" placeholder="Find a person" aria-label="Find a person">
+<select id="room" aria-label="Scene"><option value="">All scenes</option><!--ROOMS--></select>
+<select id="stage" aria-label="Study"><option value="">All studies</option><option>Dressed</option><option>Portrait</option></select>
+<output aria-live="polite"></output></div>
+<section><!--CARDS--></section>
+<p id="empty" hidden>No matching studies. Clear the search or try a different scene.</p>
+<footer><span><!--PENDING--></span><a href="http://127.0.0.1:9060/">Earlier gallery · 02 ↗</a></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id);
+function filter(){
+ let n=0;
+ for(const card of document.querySelectorAll('article')){
+  const show=(!get('room').value||card.dataset.rooms.split(' ').includes(get('room').value))&&
+   (!get('stage').value||card.dataset.stage===get('stage').value)&&
+   card.querySelector('h2').textContent.toLowerCase().includes(get('find').value.trim().toLowerCase());
+  card.hidden=!show;
+  if(show)n++;
+ }
+ document.querySelector('output').textContent=n===1?'1 study':n+' studies';
+ get('empty').hidden=n>0;
+}
+document.addEventListener('input',filter);
+window.addEventListener('pageshow',filter);
+filter();
+</script>
+</html>

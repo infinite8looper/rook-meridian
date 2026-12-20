@@ -1,0 +1,18 @@
+[
+ {"id": "mair", "name": "Mair Bell", "port": 9167, "revision": 8, "stage": "Dressed", "frame": 34, "study": "962ff000dacb5b7161d61319de49ac7f9b094557fba816144415ad5bcdbdf0d7"},
+ {"id": "van-esch", "name": "Van Esch", "port": 9168, "revision": 8, "stage": "Dressed", "frame": 34, "study": "7cb64d1005e3bb81e7afeadf258f75deec617e923124ad7b6e35bc1267145f3d"},
+ {"id": "lookout", "name": "Lantern lookout", "port": 9169, "revision": 8, "stage": "Dressed", "frame": 25, "study": "59d85bd4bf6f75f4e5f180cfbf4b61801aa20658edf22e0232fed2ec530d5ce3"},
+ {"id": "porter", "name": "Arrivals porter", "port": 9170, "revision": 3, "stage": "Portrait", "frame": 1, "study": "ea47467a08f93e439dfb4edcdbe616a6498a2b2efc4e54b6a546d9f1c9d9e3fc"},
+ {"id": "orderly", "name": "Medical orderly", "port": 9171, "revision": 3, "stage": "Portrait", "frame": 1, "study": "a1261ed192b3fc5598e0eb560970d1fae8cd45128e8846577aeb2f7afdb9a12f"},
+ {"id": "fitter", "name": "Motor-pool fitter", "port": 9172, "revision": 3, "stage": "Portrait", "frame": 1, "study": "b787d3cdca94bc5e4a6c300c682f34f3084ebb337c076acf6ce95052a7404c0d"},
+ {"id": "father", "name": "Arrivals father", "port": 9149, "revision": 8, "stage": "Dressed", "frame": 25, "study": "cc02fa712148aff294b307ad663b715fc83267c04dc164333c44f1d89c8bcc55"},
+ {"id": "daughter", "name": "Arrivals daughter", "port": 9150, "revision": 8, "stage": "Dressed", "frame": 34, "study": "d13087186998b2f60dd0cbd6b877e57e55e6d87493b9a2bd2378fad983d05706"},
+ {"id": "patient", "name": "Arrivals patient", "port": 9151, "revision": 8, "stage": "Dressed", "frame": 25, "study": "29a7fae74dc3a3abbb45130ee29f98d228086153e244dd1c8a76f9467624d4c7"},
+ {"id": "kez", "name": "Kez", "port": 9131, "revision": 9, "stage": "Dressed", "frame": 25, "study": "1bede0ebb726fa98be364f24afa51f041afeb1e6008ba5107e0459dba3cea133"},
+ {"id": "doctor", "name": "Arrivals doctor", "port": 9132, "revision": 9, "stage": "Dressed", "frame": 34, "study": "5c5454a536f035024b6827b1e47fd81f5a7e4a00d10187f36df1b42b0a062f67"},
+ {"id": "tobin", "name": "Tobin", "port": 9133, "revision": 9, "stage": "Dressed", "frame": 25, "study": "cba666cdfb82733ca36676b0174e7a2cc457aa59e733a5f46988465b390066c7"},
+ {"id": "senet", "name": "Mara Senet", "port": 9112, "revision": 7, "stage": "Dressed", "frame": 1, "study": "6321cc57713055af31de2fd020aae47ec2b6f46b971f578fbb96517e63f1e8d8"},
+ {"id": "marr", "name": "Olin Marr", "port": 9107, "revision": 8, "stage": "Dressed", "frame": 37, "study": "e56458c881c0b67f80b1377226a82dd80de99cbb9e7680a198dcd735a785703b"},
+ {"id": "kade", "name": "Nami Kade", "port": 9095, "revision": 19, "stage": "Dressed", "frame": 39, "study": "51bd01a0069981ce63625f79ace5ea0d72b76b331f5ef9d9f14b962d570597e1"},
+ {"id": "rook", "name": "Rook", "port": 8995, "revision": 17, "stage": "Dressed", "frame": 1, "study": "775fefadd85a56bd4058e58aab3f462cc685eaf52344f4063e44a79aa47440dc"}
+]

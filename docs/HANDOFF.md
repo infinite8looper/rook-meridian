@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Local cast desk and standing fits
+
+**[Open the local review desk](http://127.0.0.1:9219/)** · 16 individual studies out of the 20 people in seven rooms. See [restart instructions](NEUTRAL-CAST.md#restarting-on-the-review-mac). The desk checks each full study ID again before opening a viewer, and reads only counts for display. Update scripts/play/cast-desk.json for each new pin board. Earlier pages and their notes remain in place. Rook’s check sheet only covers rear views. His viewer link opens the front.
+
+**Current work** · Read-only stance overlays for [porter](http://127.0.0.1:9173/), [orderly](http://127.0.0.1:9174/) and [fitter](http://127.0.0.1:9175/). Rear paintings change the pose as well as the viewpoint. Keep individual offsets documented instead of distorting the underlying form. Medical uniforms, boots and hands are in progress. Continue 05–08 then the last four gallery roles.
+
+**Verified** · 16/16 archive identities, live model frames, pin and comparison links. All six desk tests passed under CAST_REVIEWS pointing at Reviews. All stance and both medical shirt suites passed (24 tests, zero skips). npm run build:verify passed. Browser host unavailable, checked the actual PNGs, HTTP responses and filter code separately. Browser layout and user review remain open.
+
 ## December 20 · Arrivals and motor pool portraits
 
 **Review** · [Porter](http://127.0.0.1:9170/check.html) · [Orderly](http://127.0.0.1:9171/check.html) · [Fitter](http://127.0.0.1:9172/check.html). Each has a new neutral portrait, independent skin and hair, an individual fitting log linked from [the index](NEUTRAL-CAST.md), and a separate pin log. All three 03 logs empty at verification. Check again for new feedback before revisions. Pay special attention to the fitter’s squared sideburns and the orderly’s front colour and angular ear. Silhouettes improved while some colour differences increased.
