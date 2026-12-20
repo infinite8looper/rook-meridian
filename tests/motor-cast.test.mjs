@@ -97,7 +97,7 @@ test('the handover submits the reviewed people in both story branches',()=>{
     // After release Kade's palm travels above the tabletop. Check the
     // flight and rest marks separately from the tabletop grip.
     const goal=side!==models[role].press.side?actor.supportMark:
-     actor.fold?(age===3.55?[93.873,1.176,3.413]:[93.82,1.119,3.595]):actor.grips(side);
+     role==='rook'?actor.pad:actor.fold?(age===3.55?[93.873,1.176,3.413]:[93.82,1.119,3.595]):actor.grips(side);
     near[+(side>0)]=Math.min(near[+(side>0)],Math.hypot(...point.map((x,k)=>x-goal[k])));
    }
    assert.ok(near.every(n=>n<.03),role+' grip '+age+' '+near);
@@ -400,7 +400,9 @@ test('hardware poses match the software silhouettes and hand shadows without str
    for(let i=0,j=0;i<p.length;i+=3,j+=6){
     const face=p[i+1]>1.32,x=p[i]+(face?0:controls[1]*stream[j+3]);
     const y=p[i+1]+(face?-controls[2]*stream[j+3]-controls[3]*stream[j+4]:controls[1]*stream[j+4]);
-    const z=p[i+2],w=stream[j+2];
+    const finish=Math.round(stream[j+5]);
+    if(finish!==models[a.role].finish[i/3])assert.fail('material changed under articulation');
+    const z=p[i+2]+(face?0:controls[1]*(stream[j+5]-finish)),w=stream[j+2];
     for(let k=0;k<3;k++){
      const u=12*stream[j]+4*k,v=12*stream[j+1]+4*k;
      const d=rows[u]*x+rows[u+1]*y+rows[u+2]*z+rows[u+3];
@@ -456,11 +458,14 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
     }
     const ankle=point(frames[arm+5],a);
     assert.ok(gap(ankle,marks[role+side]??=ankle)<1e-6);
-    if(side===(role==='rook'?1:-1)){
+    if(side===-models[role].press.side){
      const shoulder=point(frames[arm],s),elbow=point(frames[arm],e);
      // The supported forearm stays low across the bench. Catch the old
      // pose with the elbow raised and pointing out past the hand.
      assert.ok(shoulder[1]-elbow[1]>.21,role+' raised brace at '+age);
+     // In the earlier two-shot Rook's elbow passed through his ribs,
+     // hiding most of one upper sleeve even with a correct wrist pose.
+     if(role==='rook')assert.ok(-elbow[0]>.20,'left sleeve inside ribs at '+age);
      const wrist=point(frames[arm+2],w);
      assert.ok(gap(wrist,marks[role]??=wrist)<1e-6);
     }else{
@@ -485,7 +490,7 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
     assert.ok(y>=.97848,role+' below worktop at '+age);
     const z=pos[2]+basis[0][2]*p[i]+basis[2][2]*p[i+2];
     if(y<1.111&&Math.hypot(x-94.019,z-3.849)<.070)assert.fail(role+' hits cup at '+age);
-    if(palm[i/3]&&xyz[i]*(role==='rook'?1:-1)>0)low=Math.min(low,y);
+    if(palm[i/3]&&xyz[i]*models[role].press.side<0)low=Math.min(low,y);
    }
    assert.ok(low<.9796,role+' bracing hand floats at '+age);
   }
@@ -579,6 +584,54 @@ test('both bracing hands open to the bench without crossing other fingers',async
    tri[j]=shared.get(key);
   }
   assert.deepEqual(crossings({vertices,triangles},()=>true).hits,[],role);
+ }
+});
+
+test('Rook points with his right index and neither hand folds through itself during the reach',async()=>{
+ const {crossings}=await import('../scripts/play/cast-crossings.mjs');
+ const {models,stage}=bench(),{press,mesh,palm,meta,xyz}=models.rook;
+ assert.equal(press.side,1);
+ const tip=meta.digits['right-index'][3];
+ assert.ok(press.pads.length>5);
+ for(const j of press.pads)assert.ok(Math.hypot(...tip.map((x,k)=>x-1000*xyz[j+k]))<14.01);
+ const ages=process.env.ROOK_SWEEP==='1'?Array.from({length:36},(_,i)=>2.66+i/60):[0,2.86,2.94,3.03,3.23];
+ const {castIndex:t,p}=mesh;
+ for(const age of ages){
+  stage(age,4.2+age);
+  const vertices=[],triangles=[],shared=new Map(),remap=[];
+  for(let i=0;i<palm.length;i++)if(palm[i]){
+   const q=[p[3*i]*1000,p[3*i+1]*1000,p[3*i+2]*1000],key=q.join();
+   if(!shared.has(key))shared.set(key,vertices.push(q)-1);
+   remap[i]=shared.get(key);
+  }
+  for(let i=0;i<t.length;i+=3){
+   const a=remap[t[i]],b=remap[t[i+1]],c=remap[t[i+2]];
+   if(a!=null&&b!=null&&c!=null)triangles.push([a,b,c]);
+  }
+  assert.ok(triangles.length>11000);
+  assert.deepEqual(crossings({vertices,triangles},()=>true).hits,[],'fingers at '+age);
+ }
+});
+
+test('the pointing wrist and elbow follow a continuous arc at playback rate',()=>{
+ const {run,models}=bench(),{bones}=models.rook;
+ const sample=run(`age=>{
+  const room=motorPoolParty(p.recruitment,{age,clock:4.2+age});
+  motorCast.draw(room.cast.find(a=>a.role==='rook'),room.age,{mesh(){},castRig:true});
+ }`);
+ const point=(m,[x,y,z])=>[0,4,8].map(i=>m[i]*x+m[i+1]*y+m[i+2]*z+m[i+3]);
+ const previous={};
+ for(let frame=156;frame<=198;frame++){
+  sample(frame/60);
+  const f=models.rook.frames;
+  for(const [name,q] of [['elbow',point(f[8],bones[1].e)],['wrist',point(f[10],bones[1].w)]]){
+   const old=previous[name],step=old&&q.map((v,i)=>v-old.q[i]);
+   // At the fitted pace peak wrist speed is 0.52 m/s. A change in
+   // contact vertex used to produce several mm of sideways jitter.
+   if(step)assert.ok(Math.hypot(...step)<.011,name+' step at '+frame);
+   if(old?.step)assert.ok(Math.hypot(...step.map((v,i)=>v-old.step[i]))<.0013,name+' jump at '+frame);
+   previous[name]={q,step};
+  }
  }
 });
 

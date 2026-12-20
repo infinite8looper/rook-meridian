@@ -8,12 +8,26 @@ function viewer(){
  const get=id=>document.getElementById('take-'+id);
  const state=get('state'),label=get('clock'),slider=get('time'),play=get('play');
  const report=error=>{state.textContent=error.message||String(error);play.disabled=true};
- let startTime,frames=0;
+ let startTime,frames=0,longest=0;
  let previous,playing=true,age=0,view='bench',dirty=true;
  const duration=()=>view==='fitter'?12:6;
- function toggle(){
-  if(age>=duration())age=0;
-  startTime=undefined;dirty=true;playing=!playing;play.textContent=playing?'Pause':'Play';
+ function resetMeter(){
+  startTime=previous=undefined;longest=0;
+  get('rate').textContent=get('gap').textContent='';
+ }
+ function setPlaying(on){
+  if(on){
+   if(age>=duration())age=0;
+   resetMeter();
+  }
+  dirty=true;playing=on;play.textContent=playing?'Pause':'Play';
+ }
+ function seek(time){
+  age=Math.max(0,Math.min(duration(),time));
+  setPlaying(false);
+ }
+ function step(n){
+  seek((Math.round(age*60)+n)/60);
  }
  const fitted=new Map();
  function showCast(){
@@ -22,7 +36,7 @@ function viewer(){
   state.textContent=[renderer.gl?(renderer.castRig?'WebGL · GPU poses':'WebGL · CPU poses'):'Software',...names].join(' · ');
  }
  function choose(value){
-  startTime=undefined;dirty=true;view=value;
+  resetMeter();dirty=true;view=value;
   p.hearthConcern=view==='clerk'?null:'lonner';
   p.recruitment.bayView=view==='clerk'||view==='fitter'?'bench':view;
   for(const b of get('buttons').querySelectorAll('button'))b.setAttribute('aria-pressed',b.value===view);
@@ -34,7 +48,13 @@ function viewer(){
    if(!playing&&!dirty){previous=now;requestAnimationFrame(frame);return}
    if(playing){
     if(startTime==null){startTime=now;frames=0}
-    else frames++;
+    else{
+     frames++;
+     if(now-previous>longest){
+      longest=now-previous;
+      get('gap').textContent=Math.round(longest)+' ms at '+age.toFixed(2)+' s';
+     }
+    }
     if(now-startTime>=500){
      get('rate').textContent=Math.round(1000*frames/(now-startTime))+' fps';
      startTime=now;frames=0;
@@ -43,7 +63,7 @@ function viewer(){
    dirty=false;
    if(playing&&previous!=null)age=Math.min(duration(),age+Math.min(.18,(now-previous)/1000)*Number(get('speed').value));
    previous=now;
-   if(playing&&age>=duration())toggle();
+   if(playing&&age>=duration())setPlaying(false);
    slider.value=age;
    label.textContent=age.toFixed(2)+' s';
    motorPoolVisit.clock=view==='fitter'?age:Math.max(0,4.2+age);
@@ -60,10 +80,6 @@ function viewer(){
   p=newPilot('classic');spawnLocal();
   p.recruitment={room:'outfit',outfit:hearthMeetings.outfit.length,bayView:'bench'};
   choose('bench');
-  // While the review loads there is no running simulation to save.
-  document.addEventListener('keydown',event=>{
-   if(event.key===' '&&event.target===document.body){event.preventDefault();toggle()}
-  });
   const party=motorPoolParty;
   motorPoolParty=(record,v)=>{
    const room=party(record,v);
@@ -77,11 +93,27 @@ function viewer(){
   showMotorPool('Kade',hearthConcerns.lonner.returnLine);
   for(const actor of actors)fitted.set(actor.meta.role,actor.meta.revision);
   showCast();
-  for(const b of get('buttons').querySelectorAll('button'))b.onclick=()=>choose(b.value);
+  const buttons=Array.from(get('buttons').querySelectorAll('button'));
+  for(const b of buttons)b.onclick=()=>choose(b.value);
+  if(window.location?.search){
+   const query=new URLSearchParams(window.location.search),time=Number(query.get('t'));
+   const button=buttons.find(b=>b.value===query.get('view'));
+   if(button)choose(button.value);
+   if(query.has('t')&&Number.isFinite(time))seek(time);
+  }
+  document.addEventListener('keydown',event=>{
+   if(event.key===' '&&event.target===document.body){event.preventDefault();setPlaying(!playing)}
+   if(!event.metaKey&&!event.ctrlKey&&!event.altKey){
+    if(event.key===',')step(-1);
+    if(event.key==='.')step(1);
+   }
+  });
   window.addEventListener('resize',()=>{dirty=true});
-  slider.oninput=()=>{dirty=true;age=Number(slider.value);if(playing)toggle()};
-  get('restart').onclick=()=>{age=0;if(!playing)toggle()};
-  play.onclick=toggle;
+  slider.oninput=()=>seek(Number(slider.value));
+  get('restart').onclick=()=>{age=0;setPlaying(true)};
+  get('back').onclick=()=>step(-1);
+  get('forward').onclick=()=>step(1);
+  play.onclick=()=>setPlaying(!playing);
   requestAnimationFrame(frame);
  }
  start().catch(report);
@@ -95,14 +127,17 @@ export function installPreview(root){
  #take-tools button,#take-tools select{font:inherit;cursor:pointer;min-height:30px;padding:3px 10px;background:#102538;color:#dae7ec;border:1px solid #47627c;border-radius:4px}
  #take-tools [aria-pressed=true]{border-color:#f2be85;color:#ffcf8e;background:#352a20}
  #take-tools a{color:#8fcee9}#take-state{margin-left:auto}
- #take-time{flex:1;accent-color:#fbbe6a;touch-action:auto}#take-clock{min-width:62px;font-variant-numeric:tabular-nums}
+ #take-time{flex:1;accent-color:#fbbe6a;touch-action:auto}#take-tools output{font-variant-numeric:tabular-nums}
+ #take-clock{min-width:54px}#take-rate{min-width:48px}#take-gap{min-width:126px;color:#adc8d7}
  </style><aside id="take-tools"><div id="take-buttons">
  <button value="bench">Handover</button><button value="pair">Portraits</button><button value="tag">Hands</button>
  <button value="airframe">Berth</button><button value="gun">Writ</button><button value="clerk">Clerk</button><button value="fitter">Fitter</button>
  <span id="take-state">Loading dressed cast…</span></div>
  <div><button id="take-play">Pause</button><button id="take-restart">Replay</button>
+ <button id="take-back" title="Back one frame (comma)">−1 frame</button><button id="take-forward" title="Forward one frame (period)">+1 frame</button>
  <select id="take-speed" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
- <input id="take-time" aria-label="Time" type="range" min="0" max="6" step=".01" value="0"><output id="take-clock"></output><output id="take-rate" title="Measured display frames per second"></output>
+ <input id="take-time" aria-label="Time" type="range" min="0" max="6" step=".01" value="0"><output id="take-clock"></output><output id="take-rate" title="Playback callbacks per second"></output>
+ <output id="take-gap" title="Longest gap between callbacks since play or camera change, and when it began"></output>
  <a href="http://127.0.0.1:9220/#bench" target="_blank">Compare &amp; pin ↗</a></div></aside>`;
  const memory=`<script>const pilotMemory=new Map();
  Object.defineProperty(window,'localStorage',{value:{getItem:k=>pilotMemory.get(k)??null,setItem:(k,v)=>pilotMemory.set(k,String(v)),removeItem:k=>pilotMemory.delete(k)}});

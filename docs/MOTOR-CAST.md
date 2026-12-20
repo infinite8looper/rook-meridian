@@ -6,7 +6,7 @@ Reload an open desk after a revision. **Portraits** uses the in-game **Close-up*
 
 | Person | Neutral revision | Runtime triangles |
 |---|---:|---:|
-| Rook | 17 | 311,743 |
+| Rook | 17 | 311,819 |
 | Kade | 19 | 429,524 |
 | Clerk | 08 | 45,878 |
 | Fitter | 08 | 57,241 |
@@ -52,7 +52,7 @@ Hold the pose, lighting, lens and eye position fixed. Render the source and the 
 
 For Rook and Kade the exporter keeps the source topology of the jackets, shirts, sleeves, equipment, eyes and shoulder pieces. It also retains selected whole locks and fine strands. Simplify the other locks as a continuous lower layer, keeping the scalp covered between them. The face, hands and lower body still use reduced meshes. Preserve the individual triangles of an attachment separately from the fabric underneath. Check the eyes in motion against both the tag and the partner.
 
-Order the triangles by material. Each batch stores its first vertex and index count. The browser uploads the local indices once and moves every attribute pointer by the same byte offset for each draw. The software renderer and inspection tools use the corresponding global indices. Test both paths and recheck performance when adding detail. The two pilot meshes now occupy about 8.35 MB before HTTP compression.
+Order the triangles by material. Each batch stores its first vertex and index count. The browser uploads the local indices once and moves every attribute pointer by the same byte offset for each draw. The software renderer and inspection tools use the corresponding global indices. Test both paths and recheck performance when adding detail. The two pilot meshes now occupy about 8.42 MB before HTTP compression.
 
 ## Fitting a hand to a prop
 
@@ -63,11 +63,19 @@ Order the triangles by material. Each batch stores its first vertex and index co
 
 ### Supporting weight
 
-Rook braces with his right hand and Kade with her left. The fingers in the neutral studies nearly touch. During simplification split the connected skin at the thumb web and then below the knuckles. Within each small cell, collapse only vertices connected by skin edges. Otherwise opening the hand pulls triangles between neighbouring fingers.
+Both pilots now plant the left hand. Kade slides the key with her right fingers and Rook indicates the stamp with his right index. The fingers in the neutral studies nearly touch. During simplification split the connected skin at the thumb web and then below the knuckles. Within each small cell, collapse only vertices connected by skin edges. Otherwise opening the hand pulls triangles between neighbouring fingers.
 
 Fit the supporting wrist in the bench frame, spread each finger from its root and solve the three bends from its measured lengths and intended pad heights. The offline Python step uses an as-rigid-as-possible surface fit, unfolds the thumb web and tapers the correction to zero at the wrist. The exporter calls `python3` or the executable in `ROOK_PYTHON`. The browser reads a compact list of vertex corrections after the index data. Apply those corrections after the texture coordinates are assigned. A different action or support height needs a new fit. For Kade, reduce the baked shadow contrast on the small repeated skin sample in the export atlas before sampling both vertices and texture detail.
 
 Inspect all five pads, thumb thickness and the wrist join from each side. Test the actual posed triangles for strict self-intersections. Measure the low point within 12 mm of each neutral fingertip after transforming its skin to the worktop. The 8 mm limit allows for relaxed fingertips. It does not establish weight or pressure on each digit.
+
+### Pointing at the stamp
+
+1. Check handedness against the painting before solving the arm. In the old two-shot Rook reached with his left hand. His right hand in the reference has one extended index finger, three curled fingers and the thumb clear of the knuckles.
+2. Trace both sets of knuckles on the neutral mesh. Separate the connected finger regions on each hand before reducing the triangle count. Use the actor’s measured segment lengths to turn each link into its opening and indicating pose in the bench frame. Fit each surface independently, including the thumb web. Keep the original neutral study and its pigment coordinates. Bake both endpoints with identical vertex order. Rook 17 carries 4,120 corrections per right-hand pose in addition to the planted hand.
+3. Find the low point of the distal index pad once per endpoint in the actual wrist orientation. Blend the two local anchors and place the wrist so that anchor follows the intended curve. Picking a new lowest vertex every frame snapped the hand sideways. Check the other fingertips against the raised edge. The target in this shot is 6 mm left and 33 mm behind the tag origin in world X and Z.
+4. Solve the shoulder, hip and elbow positions at both ends using the measured upper and lower arm lengths. Inspect the elbow from above. An earlier solution met the contact target but buried the far sleeve in the torso. Shift the planted wrist and guide that elbow clear, then recheck the whole plate path. Recompute the eye lines when moving a torso. In the last part of the pass, the eyes finish turning toward the stamp while the heads stay partly turned toward one another.
+5. Carry the depth of the motion into the vertex shader. The nearest integer of `aSpeechN.z` selects the surface finish. Its signed remainder is the depth change in metres, which must stay below half a metre in magnitude. Compare all transformed positions against the software path. Also check the silhouettes and material response. Matching positions alone leaves the normals, skin lighting and frame pacing unverified.
 
 ## Reviewing the arm motion
 
@@ -78,11 +86,11 @@ In the top and side views, check where the middle knuckle points relative to the
 For this shot, watch Kade start lifting at 2.55 seconds. Rook starts his reach at 2.66 seconds. Check both cuffs at 2.94 seconds and the plate contact at 3.23 seconds. On earlier revisions, accelerating Rook into the gesture caused the pilots’ sleeves to cross. These are shot-specific limits and timings. Repeat the fit from the individual measurements for the next person.
 
 ~~~sh
-ROOK_SWEEP=1 node --test --test-name-pattern='both fitted hands|clears her planted' tests/motor-cast.test.mjs
+ROOK_SWEEP=1 node --test --test-name-pattern='both fitted hands|clears her planted|points with' tests/motor-cast.test.mjs
 node scripts/check-scene-shaders.mjs
 ~~~
 
-The first check samples 146 poses at 60 Hz in the tag region. It compares the two actors and the tag against each other. The second samples Kade’s arms through the fold at 60 Hz, plus four settled poses through a breath. It checks for sleeve crossings and probes for support by moving a copy of the upper sleeve down 3 mm. Neither check covers the whole room or every form of self-contact. The shader check uses glslangValidator. Run both from the expansion checkout.
+The first check samples 146 poses at 60 Hz in the tag region. It compares the two actors and the tag against each other. The second samples Kade’s arms through the fold at 60 Hz, plus four settled poses through a breath. It checks for sleeve crossings and probes for support by moving a copy of the upper sleeve down 3 mm. The third samples both of Rook’s hands together at 36 points, including the partially curled shapes between endpoints. These tests cover sampled contacts. Look separately for fingertips that float, skin stretching or a poor sense of weight. The shader check uses glslangValidator. Run both from the expansion checkout.
 
 ### Fitting a folded arm
 
@@ -111,7 +119,7 @@ out="$(mktemp -d)"
 ROOK_HD=1 node scripts/play/motor-pool-frames.mjs pair 0 360 | ffmpeg -loglevel error -f rawvideo -pix_fmt rgba -s 1920x1080 -r 60 -i pipe:0 -c:v libx264 -pix_fmt yuv420p -crf 15 -movflags +faststart "$out/handover.mp4"
 ~~~
 
-In the [live player](http://127.0.0.1:9221/motor-pool.html), record the camera name, time, renderer, reported fps and playback speed with any feedback. The meter counts displayed preview callbacks during playback. Compare the same moment at 1× and ¼× with the fixed-rate take to separate uneven frame delivery from a bad pose.
+In the [live player](http://127.0.0.1:9221/motor-pool.html), record the camera name, time, renderer, reported fps and playback speed with any feedback. The meter counts animation callbacks during playback and shows the longest gap with its start time since play or the last camera change. A long gap can include browser scheduling, loading or an inactive tab. Compare the same moment at 1× and ¼× with the fixed-rate take to separate uneven frame delivery from a bad pose.
 
 ## Review limits
 
@@ -119,7 +127,7 @@ The hand tests sample the reach and release and look for intersections with the 
 
 ## Local motion review
 
-[Play the handover](http://127.0.0.1:9221/motor-pool.html) on the review machine. Use **Hands** to follow the tag, **Portraits** for the two pilots or **Fitter** for the longer cart move. The time slider stops playback. Use **Replay** and change the speed for a closer look. This is a silent take with a temporary pilot, independent of saved games. The pilot store is private to that page. Select **Compare & pin** to annotate the closest captured frame. Include the camera and time in a movement note.
+[Play the handover](http://127.0.0.1:9221/motor-pool.html) on the review machine. Use **Hands** to follow the tag, **Portraits** for the two pilots or **Fitter** for the longer cart move. The time slider stops playback. Step by 1/60 second using the frame buttons, comma or period. Switch cameras while paused to check the same instant. Direct links open paused on the [reach](http://127.0.0.1:9221/motor-pool.html?view=pair&t=2.94), [index contact](http://127.0.0.1:9221/motor-pool.html?view=tag&t=3.23) and [two-shot](http://127.0.0.1:9221/motor-pool.html?view=pair&t=4.37). Use **Replay** and change the speed for a closer look. This is a silent take with a temporary pilot, independent of saved games. The pilot store is private to that page. Select **Compare & pin** to annotate the closest captured frame. Include the camera and time in a movement note.
 
 To recreate it from the expansion checkout, choose a new empty local directory for the compiled game. The script adds a single local page, leaving the game bundle and original index untouched. To reproduce the exact main release, run the build step from that release in a clean worktree, then the last two steps from the expansion checkout.
 

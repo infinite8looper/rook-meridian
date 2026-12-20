@@ -396,7 +396,7 @@ function showMotorPool(speaker,line){
 function motorPoolParty(record,view){
  const {pos,direction,clearance}=parkedLoaner();
  const cameraMode=record.bayView||'bench',invited=!!p.hearthConcern;
- const rook=[93.412,0,2.72],officer=[93.435,0,3.62];
+ const rook=[93.428,0,2.68],officer=[93.435,0,3.62];
  const push=5.85*arrivalEase(view.clock,1.2,11.3),battery=[94.20-push,0,-5.10],cartAxes=V.basis(Math.PI/2);
  const fitter=V.add(battery,[1.45,0,0]),rails=s=>mountToWorld([-s*.18,1.03,1],battery,cartAxes,1);
  const fitterFrom=V.add(fitter,[-3,1.35,0]),checkShip=arrivalEase(view.clock,10.88,12.53);
@@ -437,14 +437,14 @@ function motorPoolParty(record,view){
  // head catches up. Aim for the partner's leaned eye line.
  const offerEyes=glance(.27,.61,transfer?4.33:2.89,transfer?4.94:3.40);
  const receiveEyes=glance(.48,.82,transfer?4.73:3.37,transfer?5.26:3.88);
- const rookFrom=invited?V.add(officer,[.265,1.50,-.12]):V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
- const officerFrom=V.add(rook,[.29-.11*brace,1.47,.17+.08*brace]),officerTo=stage===2?pos:tag;
+ const rookFrom=invited?V.add(officer,[.266+.043*settle,1.506-.057*settle,-.114-.127*settle]):V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
+ const officerFrom=V.add(rook,[.243-.023*brace,1.473+.023*brace,.178+.039*brace]),officerTo=stage===2?pos:tag;
  const cast=[
-   {role:'rook',pos:rook,yaw:1.04,phase:.11,load:brace,attention:receiveEyes,focus:receiveFocus,seatLean:-.24,restHands:true,
+   {role:'rook',pos:rook,yaw:.76,phase:.11,load:brace,attention:receiveEyes,focus:receiveFocus,seatLean:-.24,restHands:true,
     sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,receiveFocus),jaw:speaking('Elias Rook'),
-    pad:[93.862+.063*receive,.979+.0106*receive+.024*Math.sin(Math.PI*receive),2.768+.186*receive],press:receive,
+    pad:[93.908-.004*receive,.9838+.0058*receive+.029*Math.sin(Math.PI*receive),2.766+.171*receive],press:receive,
     palmPitch:s=>s<0?-.21*receive:0,
-    supportMark:[93.964,1.004,2.614],
+    supportMark:[93.718,1.004,2.968],
     grips:s=>s<0?[93.87,1.004+.015*receive,2.77+.195*receive]:[93.892,1.004,2.575]},
    {role:'fitter',pos:fitter,yaw:-Math.PI/2,phase:.55,along:push,distance:5.85,seatLean:-.10,
     sight:[fitterFrom,pos],focus:checkShip,look:V.mix(fitterFrom,pos,checkShip),jaw:0,grips:rails}
@@ -526,7 +526,10 @@ function drawMotorPool(room){
  r.mesh('motor pool supply cart',()=>Landmarks.apronServiceCart('samples',0),[99.12,0,6.85],1,V.basis(.24));
  r.mesh('motor pool tag shadow',()=>Landmarks.loanerTag().shadow,room.tag,1,V.basis(.22));
  r.mesh('motor pool ignition tag',Landmarks.loanerTag,room.tag,1,V.basis(.22),0,'#ffffff',null,room.handLight);
- for(const actor of room.cast)if(!motorCast.draw(actor,room.age,r))arrivalActor(actor,room.age);
+ for(const actor of room.cast)if(!motorCast.draw(actor,room.age,r)){
+  // The emergency rigid-hand mesh has a shorter reach and a different palm axis.
+  arrivalActor(actor.role==='rook'?{...actor,pos:[93.412,0,2.72],yaw:1.04}:actor,room.age);
+ }
 }
 function renderMotorPool(dt){
  if(!p?.recruitment||!motorPoolVisit||motorCast.loading())return;

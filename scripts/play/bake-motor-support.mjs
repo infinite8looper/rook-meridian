@@ -5,11 +5,12 @@ import {game} from '../game-vm.mjs';
  // Fit the supporting hand in its own worktop frame once. Uncurl
  // knuckles about the transverse palm axis and fan the fingers from
  // their roots. Work in metres throughout, independently for each hand.
-function fitSupport(data,fingers,math){
+function fitSupport(data,fingers,math,pose){
   const {V,clamp,mountToWorld,smoothStep}=math;
   const ease=(v,lo,hi)=>smoothStep(clamp((v-lo)/(hi-lo),0,1));
-  const {xyz,meta,handPoints,press}=data,rook=data.role==='rook',side=-press.side;
-  const pitch=rook?-.43:-.45,roll=rook?-.48:.183;
+  const {xyz,meta,handPoints}=data,rook=data.role==='rook';
+  const working=pose!=='support',side=working?1:-1;
+  const pitch=working?-.24:rook?-.43:-.45,roll=working?-.56:rook?.48:.183;
   const basis=V.basis(0,pitch,roll);
   const axes=[V.mul(basis[1],side),V.mul(basis[2],-1),V.mul(basis[0],-side)];
   const wrist=data.bones[+(side>0)].w;
@@ -17,16 +18,21 @@ function fitSupport(data,fingers,math){
   const chains=['thumb','index','middle','ring','pinky'].map((name,d)=>{
    const landmarks=meta.digits[(side>0?'right-':'left-')+name].map(p=>V.mul(p,.001));
    const joints=landmarks.map(bench);
-   const spread=(rook?[.615,.062,.017,-.038,-.111]:[.49,.07,.018,-.048,-.128])[d]*-side;
+   const spread=(working?[.61,.03,-.025,-.06,-.13]:rook?[.615,.062,.017,-.038,-.111]:[.49,.07,.018,-.048,-.128])[d]*-side;
    const heights=(rook?[[22,13,7],[14,11,8],[15,12,9],[15,12,9],[14,11,8]]:
      [[21,11,7],[14,11,8],[15,12,9],[15,12,9],[14,11,8]])[d];
+   // Angles of the three links relative to the worktop. The thumb
+   // rests outside the fist and the index straightens before contact.
+   const aims=pose==='point'?
+    [[-.31,-.43,-.53],[-.39,-.64,-.77],[-.74,-2.04,-2.95],[-.82,-2.18,-3.02],[-.91,-2.25,-3.07]]:
+    [[-.27,-.39,-.48],[-.51,-1.22,-1.83],[-.59,-1.31,-1.89],[-.63,-1.38,-1.94],[-.68,-1.44,-2.04]];
    const bend=[];
    let previous=0;
    for(let i=0;i<3;i++){
     const [,dy,dz]=V.sub(joints[i+1],joints[i]);
     const length=Math.hypot(dy,dz);
     const drop=(heights[i]*.001-.038)-(i?heights[i-1]*.001-.038:joints[0][1]);
-    const angle=Math.asin(clamp(drop/length,-.85,.85))-Math.atan2(dy,dz);
+    const angle=(working?aims[d][i]:Math.asin(clamp(drop/length,-.85,.85)))-Math.atan2(dy,dz);
     bend.push(angle-previous);previous=angle;
    }
    return {joints,landmarks,bend,spread,id:d+1};
@@ -70,7 +76,7 @@ function fitSupport(data,fingers,math){
    if(!total)continue;
    for(let k=0;k<3;k++)guide[j+k]=wrist[k]+V.dot(axes[k],sum)/total;
   }
-  return {guide,pitch,roll,axes,wrist};
+  return {guide,pitch,roll,axes,wrist,side};
 }
 
 // Export just the bracing palm. Keep the original coordinates for UVs,
@@ -78,12 +84,22 @@ function fitSupport(data,fingers,math){
 export function bakeSupport(role,bytes,fingers){
  const math=game()('({V,clamp,mountToWorld,smoothStep,motorCast})');
  const data=math.motorCast.install(role,bytes);
- const {guide,pitch,roll,axes,wrist}=fitSupport(data,fingers,math);
- const {xyz,palm,press,mesh:{castIndex}}=data;
+ const support=fitPose(data,fingers,math,'support');
+ if(role!=='rook')return support;
+ const open=fitPose(data,fingers,math,'open'),point=fitPose(data,fingers,math,'point');
+ if(open.patch.length!==point.patch.length)throw Error('Inconsistent pointing hand');
+ support.support.working=open.patch.length/8;
+ support.patch=Buffer.concat([support.patch,open.patch,point.patch]);
+ return support;
+}
+function fitPose(data,fingers,math,pose){
+ const {guide,pitch,roll,axes,wrist,side}=fitSupport(data,fingers,math,pose);
+ const {role}=data;
+ const {xyz,palm,mesh:{castIndex}}=data;
  const ids=[],digits=[],base=[],target=[],tri=[];
  const indices=new Map();
  const q=(p,i)=>wrist.map((_,k)=>wrist.reduce((s,x,t)=>s+1000*(p[3*i+t]-x)*axes[t][k],0));
- for(const [i,ok] of palm.entries())if(ok&&xyz[3*i]*press.side<0){
+ for(const [i,ok] of palm.entries())if(ok&&xyz[3*i]*side>0){
   indices.set(i,ids.length);ids.push(i);digits.push(fingers[i]);
   base.push(q(xyz,i));target.push(q(guide,i));
  }
@@ -93,7 +109,7 @@ export function bakeSupport(role,bytes,fingers){
  }
  const script=fileURLToPath(new URL('fit-motor-support.py',import.meta.url));
  const result=execFileSync(process.env.ROOK_PYTHON||'python3',[script],{
-  input:JSON.stringify({role,base,target,tri,digits,axes}),encoding:'utf8'
+  input:JSON.stringify({role,base,target,tri,digits,axes,side}),encoding:'utf8'
  });
  const points=JSON.parse(result),patch=Buffer.alloc(8*ids.length);
  if(points.length!==ids.length)throw Error('Incomplete palm solve');
@@ -105,5 +121,5 @@ export function bakeSupport(role,bytes,fingers){
    patch.writeInt16LE(Math.round(v*10000),8*j+2*k+2);
   }
  }
- return {support:{pitch,roll,count:ids.length},patch};
+ return {support:{pitch,roll,count:ids.length,side:role==='rook'?side:undefined},patch};
 }

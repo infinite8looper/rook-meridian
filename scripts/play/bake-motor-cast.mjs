@@ -110,8 +110,17 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const parts=new Map(),strands=new WeakMap(),sequence={locks:0,wisps:0};
  let regions;
  function emit(label,p,rgb,part,face){
-  if(label==='hand'&&!far&&!regions)
-   regions=fingerRegions(part,part.digits,role==='rook'?1:-1,role==='rook'?[810,775]:[820,790],2.8*(role==='rook'?1.14:1.22));
+  if(label==='hand'&&!far&&!regions){
+   regions=fingerRegions(part,part.digits,-1,role==='rook'?[810,768]:[820,790],2.8*(role==='rook'?1.14:1.22));
+   if(role==='rook'){
+    // Separate both the planted fingers and the pointing index before
+    // decimation. The knuckles overlap in the neutral study.
+    const right=fingerRegions(part,part.digits,1,[810,775],2.8*1.14);
+    for(let i=0;i<right.vertex.length;i++)if(right.vertex[i]>=0){
+     regions.vertex[i]=right.vertex[i];regions.digits[i]=right.digits[i];
+    }
+   }
+  }
   const plate=role==='kade'&&label==='pauldron';
   if(plate&&part.finish!=='ceramic')label='pauldron-'+part.finish;
   let k=labels.indexOf(label);

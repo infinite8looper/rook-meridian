@@ -7,7 +7,7 @@ from scipy import sparse
 from scipy.sparse.linalg import factorized
 
 
-def fit_hand(rest, target, faces, fingers, axes, rook):
+def fit_hand(rest, target, faces, fingers, axes, rook, side):
     # One equation per undirected edge. Weight long edges less strongly so
     # the low-resolution wrist cannot dominate small finger joints.
     edges = np.unique(np.sort(np.vstack([
@@ -32,7 +32,7 @@ def fit_hand(rest, target, faces, fingers, axes, rook):
 
     # Alternate a proper local rotation with a global least-squares solve.
     # Start with extra compliance in the folded web at the thumb root.
-    root = [-54 if rook else 44, -26, 68]
+    root = [-side * 54 if rook else 44, -26, 68]
     web = np.exp(-np.sum(((rest - root) / [32, 32, 34]) ** 2, axis=1))
     for step in range(34):
         tensors = weight[:, None, None] * delta[:, :, None] * (points[i] - points[j])[:, None, :]
@@ -48,14 +48,14 @@ def fit_hand(rest, target, faces, fingers, axes, rook):
     # Unfold the thumb web over the connected surface. The neutral fist
     # places two layers of skin in the same space. Restore the pad thickness
     # along the smoothed normal after removing that fold.
-    centre = [-53 if rook else 47, -25, 59]
-    radius = 16 if rook else 14
+    centre = [-side * 53 if rook else 47, -25 if side < 0 else -9, 59]
+    radius = 18 if rook else 14
     distance = np.linalg.norm((rest - centre) / [1.1, 1.3, 1.0], axis=1)
     hold = 1e-5 + 12 * np.clip((distance - radius) / 12, 0, 1) ** 3
     laplacian = incidence.T @ incidence
     points = factorized((laplacian + sparse.diags(hold)).tocsc())(hold[:, None] * points)
     smooth = factorized((sparse.eye(len(rest)) + 1.3 * laplacian).tocsc())
-    centre = [-82, -20, 49] if rook else [66, -23, 61]
+    centre = [-side * 82, -20, 49] if rook else [66, -23, 61]
     thickness = 9 if rook else 5.5
     area = np.exp(-.5 * np.sum(((points - centre) / [11, 16, 14]) ** 2, axis=1))
     for _ in range(14):
@@ -76,5 +76,5 @@ def fit_hand(rest, target, faces, fingers, axes, rook):
 if __name__ == '__main__':
     request = json.load(sys.stdin)
     result = fit_hand(*(np.asarray(request[k]) for k in ('base', 'target', 'tri', 'digits', 'axes')),
-                      request['role'] == 'rook')
+                      request['role'] == 'rook', request['side'])
     json.dump(result.tolist(), sys.stdout, allow_nan=False)
