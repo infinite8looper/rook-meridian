@@ -183,101 +183,8 @@ function buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel}){
      }
    }
  }
- // The trestle desk has a worn steel top, structure underneath and a real
- // rolled edge. The tag and the two actors' hands sit at its measured height.
- m=mesh();m.surfaceAtlas=room.surfaceAtlas;m.closedSolids=true;room.bench=m;
- const tx=4.12,tz=3.17;
- plate([tx,.937,tz],[.83,.083,2.88]);
- for(const dz of [-1.413,1.413])rod([tx-.404,.948,tz+dz],[tx+.404,.948,tz+dz],.017,'#7d8380');
- for(const dx of [-.404,.404])rod([tx+dx,.948,tz-1.413],[tx+dx,.948,tz+1.413],.017,'#7d8380');
- for(const dx of [-.325,.325])for(const dz of [-1.29,1.29]){
-   box(m,[tx+dx,.454,tz+dz],[.065,.91,.065],iron);
-   plate([tx+dx,.025,tz+dz],[.15,.05,.16]);
- }
- for(const dx of [-.326,.326]){
-   box(m,[tx+dx,.75,tz],[.054,.17,2.69],steel);box(m,[tx+dx,.25,tz],[.045,.075,2.66],steel);
- }
- for(const dz of [-1.31,1.31])box(m,[tx,.76,tz+dz],[.73,.14,.049],iron);
- // A steel tool case with rounded corner protectors, hinge pins and latches.
- const cx=4.19,cz=4.20;
- plate([cx,1.095,cz],[.42,.226,.56],'#6b776a',2);
- plate([cx,1.227,cz],[.43,.050,.57]);
- for(const dz of [-.19,.19]){
-   box(m,[cx+.224,1.183,cz+dz],[.025,.099,.04],yellow);
-   rod([cx-.227,1.192,cz+dz-.045],[cx-.227,1.192,cz+dz+.045],.017,iron);
- }
- // Socket set, ratchet, two stacked parts trays and a ceramic machinist's cup.
- for(let j=0;j<6;j++){
-   const z=2.02+.064*j,r=.021+j*.001;
-   tube(m,[4.25,.979,z],[4.25,1.016,z],r,r,steel,16);
-   tube(m,[4.25,1.016,z],[4.25,1.017,z],r*.60,r*.60,iron,6);
- }
- rod([4.32,.997,2.07],[4.32,.997,2.29],.011,steel);
- tube(m,[4.32,.987,2.285],[4.32,1.008,2.285],.026,.026,steel,20);
- for(const y of [.983,1.004]){
-   box(m,[4.06,y,2.10],[.225,.010,.287],steel);
-   for(const dz of [-.143,.143])box(m,[4.06,y+.012,2.10+dz],[.224,.029,.010],iron);
-   for(const dx of [-.112,.112])box(m,[4.06+dx,y+.012,2.10],[.010,.029,.287],iron);
- }
- const cup=[4.11,.981,3.83];
- tube(m,cup,[cup[0],1.104,cup[2]],.047,.056,'#76817c',32);
- tube(m,[4.11,1.105,3.83],[4.11,1.107,3.83],.051,.051,'#40372b',32);
- rod([4.15,1.081,3.83],[4.189,1.076,3.83],.009,steel);
- rod([4.189,1.076,3.83],[4.19,1.026,3.83],.009,steel);
- rod([4.19,1.026,3.83],[4.15,1.020,3.83],.009,steel);
- // Fit a protected work light to either end of the bench. The guards cast
- // distinct vertical bands around the amber cylinder, even at eye height.
- for(const z of [1.63,4.75]){
-   const x=3.82;
-   box(m,[x,.028,z],[.34,.056,.33],iron);
-   rod([x,.05,z],[x,2.03,z],.046,steel);
-   tube(m,[x,1.88,z],[x,1.97,z],.090,.104,iron,24);
-   tube(m,[x,1.96,z],[x,2.27,z],.078,.078,'#e9c191',28,.55);
-   for(let i=0;i<6;i++){
-     const a=i*Math.PI/3,dx=.096*Math.cos(a),dz=.096*Math.sin(a);
-     rod([x+dx,1.94,z+dz],[x+dx,2.29,z+dz],.0063,iron,8);
-   }
-   for(const h of [2.02,2.17])for(let i=0;i<16;i++){
-     const a=i*Math.PI/8,b=(i+1)*Math.PI/8;
-     rod([x+.098*Math.cos(a),h,z+.098*Math.sin(a)],[x+.098*Math.cos(b),h,z+.098*Math.sin(b)],.005,steel,8);
-   }
-   tube(m,[x,2.28,z],[x,2.307,z],.101,.100,iron,32);
-   tube(m,[x,2.307,z],[x,2.35,z],.094,.045,steel,24);
- }
+ room.bench=buildHearthBench({mesh,box,tube,join,cap,quad,panel},room.surfaceAtlas);
  return room;
-}
-
-function buildLoanerTag({mesh,box,join,cap,tube}){
- const m=mesh(),edge='#aeb5a8',alloy='#828e88';
- const outline=[[-.067,-.033],[-.060,-.041],[.033,-.041],[.059,-.015],[.065,.010],[.031,.044],[-.059,.044],[-.067,.036]];
- const ring=(y,s)=>outline.map(([x,z])=>[x*s,y,z*s]);
- const bottom=ring(.001,.96),side=ring(.003,1),shoulder=ring(.012,1),top=ring(.014,.96);
- join(m,bottom,side,edge);join(m,side,shoulder,alloy);join(m,shoulder,top,edge);
- cap(m,bottom,alloy,0,[0,.006,0]);cap(m,top,alloy,0,[0,.005,0]);
- box(m,[-.053,.0149,0],[.009,.002,.061],'#c97542');
- for(const z of [-.030,.032])for(const x of [-.052,.027]){
-   tube(m,[x,.015,z],[x,.017,z],.0032,.0028,edge,12);
-   box(m,[x,.0171,z],[.0035,.0004,.0009],'#5f615a');
- }
- // Stamped W 01 faces the loan counter. Individual contact fingers project
- // just above the insulating strip along the keyed edge.
- const letters=[[[0,0],[.003,.013],[.007,.004],[.011,.013],[.014,0]],
-   [[.021,.002],[.023,0],[.028,0],[.030,.002],[.030,.011],[.028,.013],[.023,.013],[.021,.011],[.021,.002]],
-   [[.036,.003],[.040,0],[.040,.013]]];
- for(const letter of letters)for(let i=1;i<letter.length;i++){
-   const p=([x,z])=>[-.031+x,.0146,-.019+z];
-   tube(m,p(letter[i-1]),p(letter[i]),.0009,.0009,'#343e3b',6);
- }
- box(m,[-.011,.015,.018],[.047,.002,.012],'#3e4a45');
- for(let i=0;i<6;i++)box(m,[-.029+i*.007,.0165,.018],[.004,.001,.010],'#c4a568');
- const pin=[.043,.014,.007];
- tube(m,pin,[pin[0],.019,pin[2]],.007,.006,edge,16);
- let previous=[.043,.020,.007];
- for(let i=1;i<=32;i++){
-   const a=i*Math.PI/16,next=[.086-.043*Math.cos(a),.013+.007*Math.cos(a),.007+.015*Math.sin(a)];
-   tube(m,previous,next,.0033,.0033,i<6||i>28?edge:'#745a45',10);previous=next;
- }
- return m;
 }
 
 const motorPoolHullAxes=V.basis(1.04);
@@ -296,7 +203,7 @@ function showMotorPool(speaker,line){
  const record=p.recruitment,prior=record.bayMoment;
  const sameLine=prior?.line===line;
  motorPoolVisit={speaker,line,age:sameLine?prior.age:0,clock:prior?.clock||0};
- for(const name of ['hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials','rook-skin','arrival-faces','arrival-workwear','hearth-bar-workwear','hearth-bar-cast','kade-skin','horizon-capital'])
+ for(const name of ['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials','rook-skin','arrival-faces','arrival-workwear','hearth-bar-workwear','hearth-bar-cast','kade-skin','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';renderMotorPool(0);
 }
@@ -309,18 +216,22 @@ function motorPoolParty(record,view){
  const stage=record.outfit,offer=hearthMeetings.outfit.length;
  const slide=stage>offer?1:stage===offer?arrivalEase(view.age,1.15,2.65):0;
  const release=stage>offer?1:stage===offer?arrivalEase(view.age,2.55,3.45):0;
+ // Let the clasp pass under Kade’s fingertips before Rook closes his hand.
+ const receive=stage>offer?1:stage===offer?arrivalEase(view.age,2.40,3.23):0;
  const tag=[93.91,.980,3.36-.39*slide],speaking=s=>view.speaker===s?recordedJaw(hearthSpeech[VoiceBank.key(view.line,s)],view.age):0;
  const glance=arrivalEase(view.age,.4,1.15)*(1-arrivalEase(view.age,3.15,4.05));
  const rookLook=V.mix(V.add(officer,[0,1.48,0]),stage===1||stage===2?pos:tag,glance);
  const officerLook=V.mix(V.add(rook,[0,1.52,0]),stage===2?pos:tag,glance);
  const cast=[
    {role:'rook',pos:rook,yaw:1.04,phase:.11,seatLean:-.24,restHands:true,look:rookLook,jaw:speaking('Elias Rook'),
-    grips:s=>s<0?[93.87,1.004+.015*slide,2.87+.095*slide]:[93.84,1.004,2.48]},
+    palmPitch:s=>s<0?-.21*receive:0,
+    grips:s=>s<0?[93.87,1.004+.015*receive,2.77+.195*receive]:[93.84,1.004,2.48]},
    {role:'fitter',pos:fitter,yaw:-Math.PI/2,phase:.55,along:push,distance:5.85,seatLean:-.10,
     look:V.mix(V.add(fitter,[-3,1.35,0]),pos,arrivalEase(view.clock,11.1,12.4)),jaw:0,grips:rails}
  ];
  if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,seatLean:-.22,restHands:true,look:officerLook,jaw:speaking('Kade'),
-   grips:s=>s<0?[93.84,1.004,3.84]:[93.87,1.019+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
+   palmPitch:s=>s>0?-.24*(1-release):0,
+   grips:s=>s<0?[93.84,1.004,3.84]:[93.87,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
  else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
  let camera;
  if(cameraMode==='airframe')camera=lookAt([91.56,2.83,-7.44],[85.4,1.72,-.78],1.04);
@@ -339,7 +250,7 @@ function motorPoolParty(record,view){
    camera=lookAt(V.mix([90.45,1.54,3.25],[89.27,1.86,3.82],q),[85.51,1.68,-.78],.91);
  }else camera=lookAt([95.34,1.45,3.48],[93.53,1.26,3.16],.82);
  return {motorPool:true,camera,cast,tag,pos,direction,battery,cartAxes,push,age:view.clock,clearance,
-   lamps:[[93.82,2.12,1.63,.50],[93.82,2.12,4.75,.65]]};
+   lamps:hearthBenchLamps};
 }
 function drawParkedLoaner(room){
  const r=renderer,pose={pos:room.pos,direction:room.direction};
@@ -360,6 +271,7 @@ function drawMotorPool(room){
    r.mesh('motor pool rolling hub '+side,()=>Landmarks.cartHub(side),pos,1,axes,17);
  }
  r.mesh('motor pool supply cart',()=>Landmarks.apronServiceCart('samples',0),[99.12,0,6.85],1,V.basis(.24));
+ r.mesh('motor pool tag shadow',()=>Landmarks.loanerTag().shadow,room.tag,1,V.basis(.22));
  r.mesh('motor pool ignition tag',Landmarks.loanerTag,room.tag,1,V.basis(.22));
  for(const actor of room.cast)arrivalActor(actor,room.age);
 }

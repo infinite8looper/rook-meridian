@@ -3050,6 +3050,7 @@
   }
   function ship(kind=0,factionColor,compact=false) {
     const i=shipIndex(kind),[family,variant]=specifications[i];
+    if(i===0)return cached('waylark-'+(factionColor||''),()=>buildWaylark({mesh,quad,cap,tube,box,wearQuad,maneuverNozzle,rgb,mix},factionColor));
     if((i===7||i===10||i===33)&&compact)return cached('s'+i+'-compact-'+(factionColor||''),()=>cargo(variant,factionColor,null,undefined,true));
     if(family==='command')return cached('command-'+variant+'-'+(factionColor||''),()=>commandFighter(factionColor,variant));
     if(family==='armored')return cached('armored-'+(factionColor||''),()=>buildArmoredTransport({mesh,quad,cap,wearQuad,tube,engine,mix},armoredTransportFixtures,factionColor));

@@ -422,7 +422,9 @@
       }
     }
   }
-  function weapon(item){if(typeof item==='string')item={name:item,kind:item.toLowerCase()};item=item||{};const m=fresh(),kind=item.kind||'laser',tier=Math.max(1,Math.min(10,+item.tier||1)),name=item.name||kind,rand=noise(seed(name)),accent=item.color||weaponColors[kind]||ice,bulk=.91+.027*tier,armor=tint(['#a2a8a4','#8f9397','#9da4a8','#9c9888'][Math.floor(rand()*4)],.90+rand()*.10),turret=/turret/i.test(name),zshift=.14*(rand()-.5);
+  function weapon(item){
+    if(item?.registry==='Justice Mk I'&&!item.mounted)return WaylarkWeapon.inspection();
+    if(typeof item==='string')item={name:item,kind:item.toLowerCase()};item=item||{};const m=fresh(),kind=item.kind||'laser',tier=Math.max(1,Math.min(10,+item.tier||1)),name=item.name||kind,rand=noise(seed(name)),accent=item.color||weaponColors[kind]||ice,bulk=.91+.027*tier,armor=tint(['#a2a8a4','#8f9397','#9da4a8','#9c9888'][Math.floor(rand()*4)],.90+rand()*.10),turret=/turret/i.test(name),zshift=.14*(rand()-.5);
     if(kind==='nomad'){
       crystal(m,[0,0,-1.57],[0,.08,3.15],.28,['#6c678f','#9385b5','#77739d','#a296c8'],7,.12);
       if(name==='Ghost Current'){

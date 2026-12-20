@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearth · Model studies</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--key:#f2c288;--text:#e1ecec;--soft:#afc1c6;--edge:#354446}
+body{font:15px/1.5 system-ui,sans-serif;color:var(--text);background:#0c1419;margin:0}
+main{max-width:1570px;margin:auto;padding:1.6rem 3vw 4rem}
+header,nav,.bar,.controls{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:.9rem}
+header,b,figcaption{font:600 .8rem/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:var(--key)}
+a{color:#9bd7d3} h1{font-size:clamp(24px,3vw,42px);letter-spacing:-.035em;font-weight:550;margin:1.2rem 0 .6rem}
+nav{margin:.85rem 0}button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--key)}
+button,select,textarea{background:#18252c;border:1px solid var(--edge);border-radius:5px;padding:.5em .9em}
+button,select{cursor:pointer}button:hover,button:focus-visible,select:hover{border-color:var(--key)}
+button[aria-pressed=true],#save{background:var(--key);color:#181d21;border-color:transparent}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+figure{margin:0;background:radial-gradient(ellipse at 48% 36%,#31414b,#161f26);border:1px solid var(--edge);border-radius:7px;overflow:hidden}
+figcaption{padding:.8rem 1rem;border-bottom:1px solid var(--edge);color:var(--soft)}
+canvas{display:block;width:100%;height:auto}
+#model{cursor:grab;touch-action:none}#model.pin{cursor:crosshair}
+label{display:inline-flex;align-items:center;gap:.5em}p,small{color:var(--soft)}.controls{gap:1.1rem;margin:1rem 0}
+textarea{width:100%;resize:vertical}#notes{display:flex;gap:.5em;flex-wrap:wrap}
+#notes button{text-align:left;overflow-wrap:anywhere;max-width:100%}[hidden]{display:none!important}
+#message{min-height:1.6em;color:var(--key)}
+@media(max-width:740px) and (orientation:portrait){.pair{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<header><span>✧ &nbsp; Rook Meridian &nbsp; / &nbsp; Hearth</span><a href="http://127.0.0.1:9219/">Cast studies ↗</a></header>
+<h1>Motor pool studies</h1>
+<nav id="items" aria-label="Subject"></nav>
+<div class="bar" id="cameras"></div>
+<div class="pair"><figure><figcaption>Reference</figcaption><canvas id="art"></canvas></figure>
+<figure><figcaption id="caption">Model</figcaption><canvas id="model"></canvas></figure></div>
+<div class="controls">
+<label>Reference overlay <input type="range" id="mix" min="0" max="100" value="0"></label>
+<div id="options" class="bar">
+<select id="layer" aria-label="Isolate a component"></select>
+<label><input type="checkbox" id="mapped" checked>Materials</label>
+<label><input type="checkbox" id="lit" checked>Lighting</label>
+</div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
+<button id="reset">Reset view</button><button id="pin">Place pin</button>
+</div>
+<p id="guide">Loading the current study…</p>
+<div id="editor" hidden><textarea id="text" rows="3" maxlength="1800" placeholder="What should change or stay?"></textarea>
+<button id="save">Save note</button> <button id="cancel">Cancel</button></div>
+<div role="status" id="message"></div>
+<b id="count">Notes</b><div id="notes"></div>
+</main><script type="module" src="airframe-desk.mjs"></script></body></html>

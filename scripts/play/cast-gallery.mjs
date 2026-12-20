@@ -11,17 +11,8 @@ import {shadeConstruction} from './tailor-render.mjs';
 import {castFinish} from './cast-material.mjs';
 import {project} from './reference-tailor.mjs';
 
-export const scenes={
- 'hearth-arrival':['rook','doctor','kez','father','daughter','patient','porter','orderly'],
- 'hearth-bar-room':['kade','bartender','rook','kez','father','daughter'],
- 'hearth-motor-pool':['rook','fitter','clerk','kade'],
- 'tobin-workshop':['tobin','rook','senet','kade'],
- 'lantern-workshop':['mair','lookout','rook','kade'],
- 'beckford-lab':['van-esch','rook','kade'],
- 'ashby-custody':['medic','guard','port watch']
-};
-export const actorId=role=>role==='bartender'?'marr':role.replaceAll(' ','-');
-export const roles=[...new Set(['kade','marr',...Object.values(scenes).flat().map(actorId)])].filter(id=>id!=='rook');
+import {scenes,actorId,roles} from './cast-scenes.mjs';
+export {scenes,actorId,roles};
 const art=fileURLToPath(new URL('../../docs/art-reference/hearth/',import.meta.url));
 const host='127.0.0.1';
 const template=readFileSync(new URL('rook-layers-page.html',import.meta.url),'utf8');

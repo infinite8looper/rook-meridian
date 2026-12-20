@@ -53,6 +53,8 @@ globalThis.SIRIUS_ART={
   "art/bartender-skin.webp": "assets/art/bartender-skin.webp",
   "art/hearth-bar-cast.webp": "assets/art/hearth-bar-cast.webp",
   "art/hearth-apron-materials.webp": "assets/art/hearth-apron-materials.webp",
+  "art/waylark-writ.webp": "assets/art/waylark-writ.webp",
+  "art/waylark-airframe.webp": "assets/art/waylark-airframe.webp",
   "art/hearth-motor-pool-metals.webp": "assets/art/hearth-motor-pool-metals.webp",
   "art/sky-haven.webp": "assets/art/sky-haven.webp",
   "art/golden-field-materials.webp": "assets/art/golden-field-materials.webp",
