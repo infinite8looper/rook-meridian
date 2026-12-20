@@ -1,0 +1,794 @@
+{
+  "actor": "Motor pool clerk",
+  "revision": 6,
+  "inputs": {
+    "body": "11c7da33b2129c63028169f3986acf004c27391dc3a7287a68ab3051792ea1f3",
+    "shirt": "13d974d0387f10e61ba71ea0620275d60771942d919efe5efb0bd3834dfa4b41",
+    "coat": "e1dd1aa4650cc460cb6ae7d56573006c4de72149d63e7e907dda0e5ee55ded92",
+    "stance": "16034ab4946a2e6b278fcd84e03d7b1f3b2ba05c56e5f8011dedb647e37f68cc",
+    "portrait": "58f3536fbc4edc42fd1384872451e7485afdbd45e93c80d2bab41160e2518a36"
+  },
+  "pigment": {
+    "wool": {
+      "name": "body-1",
+      "rect": [
+        193,
+        414,
+        36,
+        80
+      ],
+      "count": 2877,
+      "mean": [
+        49,
+        48,
+        48
+      ]
+    },
+    "rear": {
+      "name": "body-4",
+      "rect": [
+        88,
+        421,
+        34,
+        95
+      ],
+      "count": 3226,
+      "mean": [
+        53,
+        51,
+        51
+      ]
+    },
+    "facing": {
+      "name": "body-1",
+      "rect": [
+        198,
+        337,
+        40,
+        47
+      ],
+      "count": 1878,
+      "mean": [
+        56,
+        54,
+        55
+      ]
+    },
+    "binding": {
+      "name": "body-3",
+      "rect": [
+        152,
+        638,
+        38,
+        15
+      ],
+      "count": 570,
+      "mean": [
+        48,
+        46,
+        47
+      ]
+    },
+    "leather": {
+      "name": "body-3",
+      "rect": [
+        146,
+        680,
+        19,
+        7
+      ],
+      "count": 133,
+      "mean": [
+        49,
+        45,
+        44
+      ]
+    },
+    "quarter": {
+      "name": "body-4",
+      "rect": [
+        85,
+        680,
+        18,
+        10
+      ],
+      "count": 180,
+      "mean": [
+        40,
+        37,
+        37
+      ]
+    },
+    "cap": {
+      "name": "body-1",
+      "rect": [
+        186,
+        688,
+        19,
+        5
+      ],
+      "count": 85,
+      "mean": [
+        63,
+        58,
+        57
+      ]
+    },
+    "eyelet": {
+      "name": "body-3",
+      "rect": [
+        201,
+        661,
+        16,
+        16
+      ],
+      "count": 62,
+      "mean": [
+        129,
+        127,
+        127
+      ]
+    },
+    "lace": {
+      "name": "body-1",
+      "rect": [
+        188,
+        665,
+        17,
+        11
+      ],
+      "count": 185,
+      "mean": [
+        53,
+        49,
+        49
+      ]
+    },
+    "rubber": {
+      "name": "body-3",
+      "rect": [
+        144,
+        695,
+        21,
+        10
+      ],
+      "count": 210,
+      "mean": [
+        51,
+        48,
+        48
+      ]
+    },
+    "welt": {
+      "name": "body-3",
+      "rect": [
+        215,
+        692,
+        26,
+        8
+      ],
+      "count": 208,
+      "mean": [
+        54,
+        50,
+        49
+      ]
+    },
+    "tongue": {
+      "name": "body-3",
+      "rect": [
+        203,
+        676,
+        12,
+        8
+      ],
+      "count": 96,
+      "mean": [
+        57,
+        54,
+        54
+      ]
+    }
+  },
+  "clearance": {
+    "counts": {
+      "wool": 1,
+      "leather": 22,
+      "rubber": 4,
+      "facing": 25,
+      "sewn": 52,
+      "binding": 6,
+      "welt": 4,
+      "lug": 220,
+      "cap": 10,
+      "quarter": 40,
+      "tongue": 10,
+      "eyelet": 24,
+      "lace": 22,
+      "underside": 438
+    },
+    "shell": [
+      {
+        "name": "Pressed trousers",
+        "rings": [
+          266,
+          264,
+          512
+        ],
+        "euler": -1,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Right ankle boot",
+        "rings": [
+          128,
+          128
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Left ankle boot",
+        "rings": [
+          128,
+          128
+        ],
+        "euler": 0,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Stacked outsole",
+        "rings": [],
+        "euler": 2,
+        "pinches": 0,
+        "connected": true
+      },
+      {
+        "name": "Stacked outsole",
+        "rings": [],
+        "euler": 2,
+        "pinches": 0,
+        "connected": true
+      }
+    ],
+    "checked": 476933,
+    "cuts": {
+      "body": 0,
+      "hands": 0,
+      "coat": 0,
+      "self": 0,
+      "feet": 0,
+      "cuff": 0
+    },
+    "sewn": {
+      "shell": 31580,
+      "details": 48466,
+      "self": 0
+    },
+    "samples": {
+      "waist": 3.708,
+      "waistUnderCoat": 6.193,
+      "heel": 8.731,
+      "ankle": 6.439,
+      "ankleUnderCuff": 5.669,
+      "calf": 7.391,
+      "kneeThigh": 4.993,
+      "rightHandVertex": 36.539,
+      "leftHandVertex": 28.291
+    },
+    "groundMm": 0,
+    "footAboveSoleMm": 8.111,
+    "contacts": [
+      14,
+      14
+    ]
+  },
+  "footwear": {
+    "body-1": {
+      "painted": 707,
+      "bottom": 711,
+      "offset": 4,
+      "rows": [
+        659,
+        696
+      ],
+      "samples": 76,
+      "meanPx": 5,
+      "p95Px": 8.955,
+      "maxPx": 9.591,
+      "meanCentreShiftPx": 1.066,
+      "meanAbsoluteWidthErrorPx": 10
+    },
+    "body-4": {
+      "painted": 707,
+      "bottom": 713,
+      "offset": 6,
+      "rows": [
+        659,
+        696
+      ],
+      "samples": 76,
+      "meanPx": 3.421,
+      "p95Px": 7.5,
+      "maxPx": 8.5,
+      "meanCentreShiftPx": -0.438,
+      "meanAbsoluteWidthErrorPx": 6.818
+    },
+    "body-3": {
+      "painted": 707,
+      "bottom": 717,
+      "offset": 10,
+      "rows": [
+        659,
+        696
+      ],
+      "samples": 76,
+      "meanPx": 6.849,
+      "p95Px": 26.5,
+      "maxPx": 28.5,
+      "meanCentreShiftPx": 6.632,
+      "meanAbsoluteWidthErrorPx": 10.237
+    },
+    "body-5": {
+      "painted": 707,
+      "bottom": 717,
+      "offset": 10,
+      "rows": [
+        659,
+        696
+      ],
+      "samples": 76,
+      "meanPx": 5.572,
+      "p95Px": 24,
+      "maxPx": 25.25,
+      "meanCentreShiftPx": -3.125,
+      "meanAbsoluteWidthErrorPx": 10.592
+    },
+    "body-2": {
+      "painted": 707,
+      "bottom": 716,
+      "offset": 9,
+      "rows": [
+        659,
+        696
+      ],
+      "samples": 76,
+      "meanPx": 9.954,
+      "p95Px": 27.25,
+      "maxPx": 28.5,
+      "meanCentreShiftPx": 6.309,
+      "meanAbsoluteWidthErrorPx": 19.908
+    },
+    "body-6": {
+      "painted": 707,
+      "bottom": 715,
+      "offset": 8,
+      "rows": [
+        659,
+        696
+      ],
+      "samples": 76,
+      "meanPx": 10.197,
+      "p95Px": 20.5,
+      "maxPx": 22.3,
+      "meanCentreShiftPx": -1.553,
+      "meanAbsoluteWidthErrorPx": 20.395
+    },
+    "rear-1": {
+      "painted": 1379,
+      "bottom": 1397,
+      "offset": 18,
+      "rows": [
+        1286,
+        1357
+      ],
+      "samples": 144,
+      "meanPx": 14.66,
+      "p95Px": 23.75,
+      "maxPx": 24.667,
+      "meanCentreShiftPx": -13.368,
+      "meanAbsoluteWidthErrorPx": 16.153
+    },
+    "rear-2": {
+      "painted": 1378,
+      "bottom": 1395,
+      "offset": 17,
+      "rows": [
+        1285,
+        1356
+      ],
+      "samples": 144,
+      "meanPx": 17.057,
+      "p95Px": 31.333,
+      "maxPx": 32,
+      "meanCentreShiftPx": 14.127,
+      "meanAbsoluteWidthErrorPx": 30.399
+    }
+  },
+  "role": "clerk",
+  "parts": 878,
+  "triangles": 694556,
+  "mesh": "eb983e50d35f74a1ad19b46ac6011a28a59faba14a1ce3aa596db0500b16e869",
+  "results": {
+    "body-1": {
+      "rows": [
+        334,
+        653
+      ],
+      "samples": 640,
+      "meanPx": 1.119,
+      "p95Px": 3,
+      "maxPx": 18,
+      "meanCentreShiftPx": 0.459,
+      "meanAbsoluteWidthErrorPx": 2.169,
+      "render": "6ccbe76aaa447335312c72b1bfeeb9f29d21c72046f5fdc1b6e2b32caf73542f"
+    },
+    "body-4": {
+      "rows": [
+        334,
+        653
+      ],
+      "samples": 640,
+      "meanPx": 1.445,
+      "p95Px": 4,
+      "maxPx": 10,
+      "meanCentreShiftPx": 0.104,
+      "meanAbsoluteWidthErrorPx": 2.754,
+      "render": "61177cc7d7b0649f7bd8118d60e400a4347afc3e66f970984d2abb7e7f2cdd56"
+    },
+    "body-3": {
+      "rows": [
+        334,
+        653
+      ],
+      "samples": 640,
+      "meanPx": 2.559,
+      "p95Px": 5.5,
+      "maxPx": 7,
+      "meanCentreShiftPx": 2.366,
+      "meanAbsoluteWidthErrorPx": 2.616,
+      "render": "1d3f26a4a147eb9b8f54d4cdbb558862fd85b5e6e01db21ec1ae0dd12214b3c5"
+    },
+    "body-5": {
+      "rows": [
+        334,
+        653
+      ],
+      "samples": 640,
+      "meanPx": 2.098,
+      "p95Px": 5,
+      "maxPx": 7.5,
+      "meanCentreShiftPx": 1.328,
+      "meanAbsoluteWidthErrorPx": 3.028,
+      "render": "70011187d3eb3947e724e8c06293b73d88ce5f159e3cd62134faae955d62f6bd"
+    },
+    "body-2": {
+      "rows": [
+        334,
+        653
+      ],
+      "samples": 640,
+      "meanPx": 5.784,
+      "p95Px": 13.5,
+      "maxPx": 20,
+      "meanCentreShiftPx": 5.754,
+      "meanAbsoluteWidthErrorPx": 7.08,
+      "render": "b51a176626d8f4c2151e187ce0b302d7083937c92303a5b1eabf668943a87373"
+    },
+    "body-6": {
+      "rows": [
+        334,
+        653
+      ],
+      "samples": 640,
+      "meanPx": 2.75,
+      "p95Px": 6,
+      "maxPx": 20.65,
+      "meanCentreShiftPx": 0.065,
+      "meanAbsoluteWidthErrorPx": 5.211,
+      "render": "bd1784e49f5232235d8a950d77df00db11b3905d0ef7aa16e3f512b7474541d3"
+    },
+    "rear-1": {
+      "rows": [
+        656,
+        1273
+      ],
+      "samples": 1236,
+      "meanPx": 13.268,
+      "p95Px": 25,
+      "maxPx": 42,
+      "meanCentreShiftPx": -4.799,
+      "meanAbsoluteWidthErrorPx": 8.212,
+      "render": "22a9e03e93f9c97287ab979487837403d985692a360601fb82aaa3a4278b8320"
+    },
+    "rear-2": {
+      "rows": [
+        656,
+        1272
+      ],
+      "samples": 1234,
+      "meanPx": 12.904,
+      "p95Px": 27,
+      "maxPx": 46,
+      "meanCentreShiftPx": 7.693,
+      "meanAbsoluteWidthErrorPx": 19.933,
+      "render": "49f852305b169c9afd085c83314a20cb3e9ff8d0a73bedfac10942b0fef22818"
+    }
+  },
+  "turns": [
+    {
+      "category": "turn",
+      "yaw": 0,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "a25b21733aff76ebec6bbd145316fd85a1632dd6605b0e09ed77dce819fcc78d"
+    },
+    {
+      "category": "turn",
+      "yaw": 15,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "b8bc60a1a05e41250e3f2985e3e30ab83f763b9cf238de965ab68c037496e243"
+    },
+    {
+      "category": "turn",
+      "yaw": 30,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "de1dbd1bc9121ff3ca12b194028f883353cd1c86083c0c193c9270df8b880c30"
+    },
+    {
+      "category": "turn",
+      "yaw": 45,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "99421b5289ea9cd2b6004e3db8d01691bcdf6fbf451f70a72c9ce535877ccfa2"
+    },
+    {
+      "category": "turn",
+      "yaw": 60,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "550be3a26c91f06503a931f6ffbaadd2f41a63c3245d1b7e17fd8a6a3d9cde23"
+    },
+    {
+      "category": "turn",
+      "yaw": 75,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "1a884bece12169b08faf536cbe64e247c988f686c5e82642f9de0a6c841a136b"
+    },
+    {
+      "category": "turn",
+      "yaw": 90,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "460503b2acbcfb5e7d9f349e639665ef51ae1f9de91fa1fc8c7b5739ebbab38a"
+    },
+    {
+      "category": "turn",
+      "yaw": 105,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "198de5107245ebf8b306c7c7e8336f5fbd9ad32a82a12eb9c57fd794c49518fb"
+    },
+    {
+      "category": "turn",
+      "yaw": 120,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "1d41bd7885ef74068c74d93e0ade3b73497c33380e76c752a250e106df12b513"
+    },
+    {
+      "category": "turn",
+      "yaw": 135,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "3dd8f14c9a7543415e4cd75526413276487720e94fc1cfdf8be99da361a0aa9e"
+    },
+    {
+      "category": "turn",
+      "yaw": 150,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "c67f1d2801e4d3d8919a276d9ef4f413ac2508463e65871c2c87f8d5189ecb13"
+    },
+    {
+      "category": "turn",
+      "yaw": 165,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "13e3c875b3d3a087506bc9b55276308d922ef3702dd9ab070c9e94a299f89f2e"
+    },
+    {
+      "category": "turn",
+      "yaw": 180,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "896e134b82205bba676b20d83bb6fbc152101b9d178b90ad570495b685642936"
+    },
+    {
+      "category": "turn",
+      "yaw": 195,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "bb001d787182e1fc3faec998f776901029b2dad488f7ac21e55f73455afee66a"
+    },
+    {
+      "category": "turn",
+      "yaw": 210,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "69f6663d1e13ab28a79c1fe52b2ae9eff9b07d40e1102b4dbce7a5bd67dd89e2"
+    },
+    {
+      "category": "turn",
+      "yaw": 225,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "dd4eea361540ad85d09738901bdbae1afef6b0fdfd6c6c8da29eedfe97d67522"
+    },
+    {
+      "category": "turn",
+      "yaw": 240,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "8d6cc0a5962d4671b3aff2bc0eebd49d446ffd973b5c18841101a261ada533bf"
+    },
+    {
+      "category": "turn",
+      "yaw": 255,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "6c8b1040fd6b7793fe6cfdb111e9cf751e1cc293170d68b654c331f171684178"
+    },
+    {
+      "category": "turn",
+      "yaw": 270,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "0c18b74cb9fb1cd2e3e94c75dd32475dbe4133c598fb496bfaf68fc7dbcbdac7"
+    },
+    {
+      "category": "turn",
+      "yaw": 285,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "2355e40c667fc368b57cf423bce5e49ebbba73e668466bbc14042617544b303e"
+    },
+    {
+      "category": "turn",
+      "yaw": 300,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "9d761178da87c97fefd59e2486cec60543b6a916a7406621ded02d9c08ee9209"
+    },
+    {
+      "category": "turn",
+      "yaw": 315,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "5d76f7530edc2cfbd66a4e5777b1d88917ece22d9656bda217e550b7929140ba"
+    },
+    {
+      "category": "turn",
+      "yaw": 330,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "799b2b4b2573d091dc2c634214c67a8a746171c8247611be24867da079dcec84"
+    },
+    {
+      "category": "turn",
+      "yaw": 345,
+      "pitch": 0,
+      "w": 544,
+      "h": 888,
+      "missing": 0,
+      "render": "a453e6185095eaba41dca85691bf220127d970dafcc2e80f500f581582f6fc9c"
+    },
+    {
+      "category": "detail",
+      "yaw": 65,
+      "pitch": 6,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "db2505d319ba6d28a8810f9efc9d74aed1664bd964e7c384a368444e56a99290"
+    },
+    {
+      "category": "detail",
+      "yaw": 189,
+      "pitch": 0,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "3a4890188cf8939d5e42d929a5581c9acc96ba7cae0f7696b1ab879f38686d12"
+    },
+    {
+      "category": "detail",
+      "yaw": 29,
+      "pitch": 18,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "6faee81e1d306f094db1e7d313cb4a157d22ec95423dea196de8087a0c33e8af"
+    },
+    {
+      "category": "detail",
+      "yaw": 90,
+      "pitch": 0,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "a47204edf12060cc81c254a2aa679c7b6794343c30dec55e724d1a33d10127ef"
+    },
+    {
+      "category": "detail",
+      "yaw": -134,
+      "pitch": 7,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "a2c2d967581c01c7eaa2582f145ed57751f36f44b6bf8dfa805f1c1a60396e4b"
+    },
+    {
+      "category": "detail",
+      "yaw": 90,
+      "pitch": -90,
+      "w": 860,
+      "h": 596,
+      "missing": 0,
+      "render": "7f99a6cd8d613bf7c570ffa4a1b84f1e04c12d1ddb62460a0fb1accc73a04b1b"
+    }
+  ],
+  "page": "709c64ba2e9d9852d0fd2b8c2d5c2af0bb6c51f11db2a7e194c3e75fa96c0efa"
+}

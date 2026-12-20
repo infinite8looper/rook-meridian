@@ -117,3 +117,116 @@ CLERK_05="$scratch/first" node --max-old-space-size=5000 --test tests/clerk-shir
 # When port 9194 is free
 node scripts/play/clerk-shirt-review.mjs serve "$scratch/first"
 ```
+
+## Pressed trousers and ankle boots 06
+
+[Eight comparisons, 24 turns and six detail angles](http://127.0.0.1:9197/) · [Fit audit](art-reference/hearth/clerk-lower-06.json)
+
+The front and rear views set the straight charcoal trouser widths, waist and crease spacing. Both profiles supply thigh and calf depth, the hem break and the boot section. The 05 jacket and 04 stance remain fixed. A continuous trouser shell carries separate fly facing, slashed pockets, back welts, turned hems, side seams and stitches. The ankle boots have shaped toes, tongues, six pairs of eyelets each, crossed cords, double seams, heel stays, raised bindings and segmented treads. The hidden fastenings, boot throat and sole tread pattern are interpretations. Twelve swatches plus four masked clothing projections come from the clerk’s own 01 body sheet.
+
+The audit checked 476,933 triangles. There were no strict intersections with the body, hands, jacket or feet, between boots and cuffs, within the main shells or within a single trim piece. It distinguishes 31,580 shell-to-trim and 48,466 trim-to-trim attachment contacts. Sampled gaps in working mm measured 3.71 at the waist, 6.19 beneath the jacket, 4.99 at the knees and thighs, 7.39 at the calves, 5.67 between cuffs and boots, 6.44 at the ankles and 8.73 at the heels. Each hand cleared the trousers by at least 28.29. Each sole touches y0 at 14 sampled vertices. The feet clear the sole by 8.11.
+
+Mean leg outline errors in native pixels are 1.12, 5.78, 2.56, 1.45, 2.10 and 2.75 for body 1–6 and 13.27 and 12.90 on the larger rear cells. Boot errors are 3.42–10.20 and 14.66–17.06 respectively. The fixed cameras project the tread 4–10 px below the painted soles in the body cells and 17–18 px lower in the rear cells. The trouser folds look more regular at the ankle and the toe reads squarer from the front. The reviewed revision carries the lowest binding up over the sole arch and narrows the counter towards the welt. It retains the physical ground plane.
+
+### Repeat 06
+
+The independent exports and reports matched byte for byte. Four tests passed with the regeneration, geometry, embedded camera and read-only serving checks enabled.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export CLERK_05="$reviews/clerk-shirt-05"
+scratch=$(mktemp -d /private/tmp/clerk-lower.XXXXXXXX)
+for pass in first second
+do
+ node --max-old-space-size=5100 scripts/play/clerk-lower-review.mjs "$ROOK_DONOR" "$CLERK_05" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/clerk-lower-06.json
+CLERK_06="$scratch/first" node --max-old-space-size=5100 --test tests/clerk-lower.test.mjs
+# When port 9197 is free
+node scripts/play/clerk-lower-review.mjs serve "$scratch/first"
+```
+
+## Hands and collar 07
+
+[Fourteen painted crops, twenty close views and six collar checks](http://127.0.0.1:9200/) · [Hand audit](art-reference/hearth/clerk-hands-07.json)
+
+The 04 joints, head cut and 05–06 uniform remain fixed. The fitted skin has 39,768 additional vertices, confined to the distal arms. The largest displacement of an existing vertex is 0.663 working mm. The dorsal tendons follow the fanned knuckles in both profiles. Each nail uses its own distal landmarks, a depth sample of the curved bed, a 60-point rim, a cuticle and a pale free edge. The nails span 6.10–10.18 working mm. Exact outlines, surface striations and the fine creases on the palms are interpretations at this resolution.
+
+Ten separate masks capture the two sides independently. Profiles supply the backs of the hands, the larger rear cells supply wrist and palm colour, and the obliques supply the digits and thumbnails. The two nail patches contain only 29 and 28 native pixels. Finger-joint shading follows the three segments of each digit. The second-nearest finger controls the shadow between fingers. Each cuff casts shade at its own height and slope. The portrait uses its original skin and stubble with contact shade over the raised collar.
+
+The check covered 318,831 triangles and found no strict crossings of the hands or nails with each other or with the body or clothing. Sampled right and left gaps are 7.09 and 6.58 working mm at the cuffs, 34.21 and 25.85 at the jacket hem, and 36.65 and 28.41 at the trousers. The thumbnails, fingertips and shadows read best in the low angles. His fingers are spread more evenly and the wrist grain is quieter than painted. In rear 1 the hip obscures almost the full left palm. In rear 2 it obscures part of the right. The extra palm angles preserve this shared pose. The front collar opens wider than painted and the cream braid looks brighter.
+
+### Repeat 07
+
+The two builds and reports matched byte for byte. Five tests passed including the donor rebuild, rendered crops and read-only server.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export CLERK_03="$reviews/clerk-portrait-03" CLERK_05="$reviews/clerk-shirt-05" CLERK_06="$reviews/clerk-lower-06"
+scratch=$(mktemp -d /private/tmp/clerk-hands.XXXXXXXX)
+for pass in first second
+do
+ node --max-old-space-size=4800 scripts/play/clerk-hands-review.mjs "$ROOK_DONOR" "$CLERK_03" "$CLERK_05" "$CLERK_06" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/clerk-hands-07.json
+CLERK_07="$scratch/first" node --max-old-space-size=5000 --test tests/clerk-hands.test.mjs
+# When port 9200 is free
+node scripts/play/clerk-hands-review.mjs serve "$scratch/first"
+```
+
+## Dressed neutral 08
+
+[All fourteen comparisons and 24 turns](http://127.0.0.1:9203/check.html) · [Rotate or pin](http://127.0.0.1:9203/) · [Assembly audit](art-reference/hearth/clerk-standing-08.json)
+
+Use **Previous cameras** to restore the initial standing frames. The fitted pose remains fixed. A comparison caption opens its camera in the pin viewer. Saved pins include the study ID, side, focus, angle, zoom and sixteen switches. Hiding garments exposes opaque engineering blue under the jacket, trousers and boots.
+
+The 03 portrait, 04 hand chains, 06 lower garments, 07 surface and nail plates are preserved. Close views resolve details missing or indistinct on the 724 px jacket paintings. The first assembly’s wide stripe and loose collar were especially visible below the ears. The 08 assembly raises and narrows the collar, recuts the braid to about 4.2 working mm, adds ribbed inner returns at the zipper and fits two buttoned shoulder tabs against the actual jacket surface. The tab edges wrap down into the jacket. The changes include additional thread contrast and shading on the ears, brows and temple. There are 52 new shoulder and inner facing parts including reverse surfaces. The tests reconstruct the exact 05 jacket from the 75 lifted pieces and the four recut stripe surfaces.
+
+Checks around the upper jacket cover 75,767 triangles. There are no strict intersections with the body, within this skin section or within individual cloth pieces. Sewn contacts between pieces and embedded hair roots are excluded. Comparison images use four samples per pixel. No covered form appears through the clothes on the fitted or original cameras or in the 24 turns. No turn touches a frame border.
+
+| Cell | Earlier overlap | Fitted overlap | Earlier RGB error | Fitted RGB error |
+|---|---:|---:|---:|---:|
+| body-1 | 0.88896 | 0.94885 | 10.256 | 9.916 |
+| body-2 | 0.81655 | 0.86454 | 12.124 | 12.207 |
+| body-3 | 0.92071 | 0.91314 | 11.979 | 11.883 |
+| body-4 | 0.94499 | 0.95054 | 9.948 | 10.021 |
+| body-5 | 0.91787 | 0.92707 | 11.361 | 11.403 |
+| body-6 | 0.88552 | 0.93042 | 11.858 | 10.794 |
+| rear-1 | 0.82469 | 0.82369 | 11.492 | 11.537 |
+| rear-2 | 0.82275 | 0.82533 | 11.551 | 11.671 |
+| face-1 | — | 0.83299 | — | 15.896 |
+| face-2 | — | 0.93438 | — | 17.393 |
+| face-3 | — | 0.95843 | — | 15.869 |
+| face-4 | — | 0.90556 | — | 10.826 |
+| face-5 | — | 0.96263 | — | 15.238 |
+| face-6 | — | 0.94641 | — | 18.712 |
+
+The overlap measures silhouette intersection divided by union. The RGB error is mean absolute error per channel in overlapping pixels. The standing fit increases overlap in six of eight views. Body 3 and rear 1 lose a small amount. The 03 face cameras have no earlier mode here. The larger rear paintings turn the head separately from the body. His neutral pose shows more nape and conceals the far palm. The brow, ears and temple read sharper than painted. The collar still opens wider, the back quilting is smoother and the toe reads squarer. The 06 floor projection and 07 grip differences remain. This is a review model. No posing, animation, gameplay replacement or sign-off is implied.
+
+### Repeat 08
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export CLERK_03="$reviews/clerk-portrait-03"
+export CLERK_04="$reviews/clerk-stance-04"
+export CLERK_05="$reviews/clerk-shirt-05"
+export CLERK_06="$reviews/clerk-lower-06"
+export CLERK_07="$reviews/clerk-hands-07"
+scratch=$(mktemp -d /private/tmp/clerk-standing.XXXXXXXX)
+for pass in first second
+do
+  mkdir "$scratch/$pass-images"
+  node --max-old-space-size=5300 scripts/play/clerk-standing.mjs "$ROOK_DONOR" "$CLERK_03" "$CLERK_04" "$CLERK_05" "$CLERK_06" "$CLERK_07" "$scratch/$pass"
+  node --max-old-space-size=5300 scripts/play/clerk-standing-audit.mjs "$scratch/$pass" "$scratch/$pass-images"
+done
+diff -qr "$scratch/first" "$scratch/second"
+diff -qr "$scratch/first-images" "$scratch/second-images"
+cmp "$scratch/first/audit.json" docs/art-reference/hearth/clerk-standing-08.json
+CLERK_08="$scratch/first" node --max-old-space-size=5350 --test tests/clerk-standing.test.mjs
+```
+
+Two exports reproduced the full folder and all 60 images exactly. Six tests passed including the exported page scripts and an isolated pin log. Serve with `node scripts/play/serve-layers.mjs "$scratch/first" 9203` when the port is free.
