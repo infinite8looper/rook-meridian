@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Lantern and Beckford dressed neutral viewers
+
+**Ready for user review on the Mac** · [Mair](http://127.0.0.1:9167/check.html) · [Van Esch](http://127.0.0.1:9168/check.html) · [Lantern lookout](http://127.0.0.1:9169/check.html). Captions open the versioned pin viewers. See [review index](NEUTRAL-CAST.md) for the 07 hand studies and earlier versions. All three 08 logs were empty at verification. Check again before responding to feedback. Mair’s near soles reach beyond four native crops, Van Esch’s scarf is fuller and the lookout’s back-view width and head angle still differ. No approval for poses or gameplay replacement.
+
+**Next** · Continue using the current four slots. Primary reviews all studies. Porter, medical orderly and fitter leads are working on 03 portraits on 9170–9172 and then one port per actor for each of 04 through 08 in that order, ending at 9185–9187. That will leave the clerk, Slate medic, guard and port watch. Preserve references and immutable notes. Rook was accepted for use with reservations. Earlier neutral studies still await their individual reviews.
+
+**Verified** · Repeated exports matched. Hand pages matched their reports and the 08 controls and isolated pin round trips passed. 36 tests with zero skips across tests/{mair,van-esch,lookout}-{hands,standing}.test.mjs and npm run build:verify passed. Prior setup plus MAIR_HANDS, LOOKOUT_HANDS, VAN_ESCH_07, MAIR_STANDING, LOOKOUT_STANDING, VAN_ESCH_08 under Reviews/<role>-hands-07 and <role>-standing-08. See each fitting log for reproduction. Browser layout and responsiveness still need a live check.
+
 ## December 20 · Lantern and Beckford boots and trousers
 
 **Local 06 studies** · [Mair](http://127.0.0.1:9161/) · [Van Esch](http://127.0.0.1:9162/) · [Lookout](http://127.0.0.1:9163/) · [Review index](NEUTRAL-CAST.md). Inspect the profile and opposite heel, where the references and fixed poses disagree most. Mair has extra padded views because the near boot goes up to 2.7 pixels beyond the reference. The earlier stages are unchanged.

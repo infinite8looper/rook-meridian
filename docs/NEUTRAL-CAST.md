@@ -4,7 +4,19 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout have individual portraits, standing fits, garments and boots. Seven more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have dressed pin viewers too. Seven more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Lantern and Beckford dressed studies 08
+
+Open a comparison and choose a caption to inspect its model. Rotate, select the relevant layer and pin a note on that particular version. Use the full turns to check the boots. The original portraits and all intermediate reviews remain separate.
+
+| Person | Paired paintings | Pin viewer | Notes | Check especially |
+|---|---|---|---|---|
+| [Mair Bell](MAIR-FITTING.md) | [Pairs](http://127.0.0.1:9167/check.html) | [Viewer](http://127.0.0.1:9167/) | [Pins](http://127.0.0.1:9167/notes) | Forelock, collar at nape, hands, length of apron and far boot |
+| [Van Esch](VAN-ESCH-FITTING.md) | [Pairs](http://127.0.0.1:9168/check.html) | [Viewer](http://127.0.0.1:9168/) | [Pins](http://127.0.0.1:9168/notes) | Scarf thickness, shirt opening, back of coat and heel spacing |
+| [Lantern lookout](LOOKOUT-FITTING.md) | [Pairs](http://127.0.0.1:9169/check.html) | [Viewer](http://127.0.0.1:9169/) | [Pins](http://127.0.0.1:9169/notes) | Eyelids, curls, ribbed opening, jacket width and cargo pockets |
+
+Compare hands and neckline separately in the read-only 07 studies for [Mair](http://127.0.0.1:9164/), [Van Esch](http://127.0.0.1:9165/) and [the lookout](http://127.0.0.1:9166/). No saved notes migrate from 03 or any earlier model.
 
 ## Lantern and Beckford trousers and boots 06
 

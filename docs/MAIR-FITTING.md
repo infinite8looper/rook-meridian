@@ -114,3 +114,54 @@ node scripts/play/mair-shirt-review.mjs serve "$MAIR_SHIRT"
 - 75 meshes, 183,326 triangles. Rounded 0.001 mm contact audit against the 04 body, 05 upper, between and within lower meshes has no strict triangle crossings and no degenerate lower faces. Only three openings in trousers (waist and two hems), one in each boot outer shell at y163 mm. Each heel has 256 and each ball 135 bearing vertices at ground y0. The 24 turns have no exposed underlying lower body or clipped lower clothing. Blue fingers are still 04 construction. 60 embedded images, 8 full registered comparisons, 8 foot comparisons with 10 extra rows at bottom, 4 details and 24 turns.
 - Native outside-edge mean errors in body-1..6 order 4.069, 13.647, 6.068, 3.977, 6.252, 4.476 px. Rear-1 and rear-2 14.476 and 13.412 px. Side and oblique residuals remain visible. The near sole projects 4.073–12.876 px lower than the painted floor with the 04 cameras, including up to 2.689 px cut off by the body-2 frame. Padded foot views preserve the same camera and projection. No camera or sole placement correction to hide this. Tread from below is an interpretation of what the visible edges imply.
 - Run from checkout with Node 22 and ROOK_DONOR set. MAIR_PORTRAIT, MAIR_STANCE, MAIR_SHIRT, MAIR_LOWER are the corresponding archive roots. Use node scripts/play/mair-lower-review.mjs "$ROOK_DONOR" "$MAIR_PORTRAIT" "$MAIR_STANCE" "$MAIR_SHIRT" NEW_DIR NEW_JSON and node scripts/play/mair-lower-review.mjs serve "$MAIR_LOWER". Two new directories and JSON comparisons matched byte for byte. Page digest a9ba99bcfad7c152d801bc3d0d8c8dba1b6c419b34321b9cceb8ec4e89454d74. Archived in Reviews/mair-lower-06. http://127.0.0.1:9161 served that exact digest. Live GET and HEAD 200, POST 403, unknown path 404. Node tests/mair-lower.test.mjs, tests/mair-gear.test.mjs and tests/mair-sleeves.test.mjs passed all 12 checks with donor and archive variables, no skips.
+
+## Hands, throat and collar 07
+
+[Compare Mair's hands and neckline](http://127.0.0.1:9164/) · [07 measurements](art-reference/hearth/mair-hands-07.json)
+
+The [hand measurements](MAIR-MEASUREMENTS.md) distinguish the wrist from the much wider rolled cuff. Reuse the fixed 04 joint chains. Fit a separate plate to the two side folds, root, end and centre of each distal nail bed. Sample only the local triangle neighbourhood along the outward normal. The thumb, fingers and little finger have different free-edge inclinations, widths and taper. All ten appear in the underside detail views. The exact edge and wear are inferred. The nearest sampled cuff vertices are 6.095 mm from the right arm and 5.556 mm from the left.
+
+Use separate polygon masks from each wrist, palm, outer hand, finger and thumbnail. The pale branch from the left wrist is absent from the right. Knuckle folds are measured along the three segments of each finger and taper off toward the back of the hand. The roll of the cuff casts a warm shadow. The painted skin is not used on the sleeve, horn or nails. The 50 estimated fingertip marks on the six body views differ by 3.43 px on average. The 20 rear marks differ by 23.03 px on average, up to 39.83 px. Several are hidden by other digits. Do not stretch fingers to match the rear paintings.
+
+The skin cut from 03 shares its vertices with the rest of the 04 neck for lighting. An interior pass across the upper knit prevents looking through the far shoulder. The 07 shirt replaces only the provisional linen front of 05, including its pointed collar. Follow the higher roll by the jaw in face-1, then turn the seams toward the nape. Keep the inside yoke. Both halves meet at a narrow opening with a horn button below. Check the collar in the rear profile where a small notch remains. The wrists, fingers and throat are fixed neutral studies. Flexion, cloth response and contact with props still need separate review.
+
+The contact audit checks each new facing and nail against the body, retained 05 pieces, 06 garments and the other new surfaces. It does not test hair fibres. The 134,133 selected triangles yielded zero strict crossings. Compare the full hands with their neighbours visible and also check each isolated cuff through 24 turns.
+
+### Rebuild the hand comparison
+
+Use the 05 environment with the 06 report present. The output folder and report must be new.
+
+```sh
+export MAIR_HANDS="$reviews/mair-hands-07"
+node scripts/play/mair-hands-review.mjs "$ROOK_DONOR" "$MAIR_PORTRAIT" "$MAIR_STANCE" "$scratch/new-07" "$scratch/new-07.json"
+cmp "$scratch/new-07.json" docs/art-reference/hearth/mair-hands-07.json
+cmp "$scratch/new-07/index.html" "$MAIR_HANDS/index.html"
+node --test tests/mair-hands.test.mjs
+node scripts/play/mair-hands-review.mjs serve "$MAIR_HANDS"
+```
+
+## Mair Bell 08
+
+The independent 08 export reads the exact 03–07 review pages and the 04 fitted rig, checks 05, 06 and 07 input hashes, and compares a regrouping of the continuous 04 body against the complete 07 model before adding the new wisps. Body, hand and head share the original vertices in the OBJ. Rendering temporarily partitions them into the 07 hand, head and blue construction groups. Head cut y1460, ten nails, retained 05 layers, 07 facing and inner knit, 06 trousers and boots stay fixed. Fitting units are in the 1743 mm reference frame. OBJ and joint files use Mair’s nominal 1660 mm scale.
+
+The 08 finish adds a painted hood and lower lid margins, subtly broken lower lashes, a softer brow edge and asymmetrical cheek wear. Eye inserts and the portrait skin retain 03 geometry. A hundred extra strands take the part in face-1 near (278,107) into the silver right arc near (218,77) and down to (190,121), with a shorter turn towards (350,135). The dye uses the 03 forelock and dark swatches, drawing lowlights from the masked front and oblique waves. Every strand starts below the rounded skin, stands clear at the tip and stays outside once all three vertices of a sampled ring emerge. In the fitting frame the shallowest root is 0.689 mm beneath the front surface and the smallest tip gap is 2.587 mm, measured along +Z. This is a per-ring test, with no guarantee of collision-free fibres.
+
+Native sheet checks render four samples per pixel. Overlap uses silhouette intersection over union against the traced contour, with coverage at least half. RGB is the average absolute channel difference inside the common silhouette on the 0–255 scale. The face-1 and face-2 portrait fields compare the same scene before and after the new head finish and part hairs in fixed cell-pixel rectangles. A 24-angle turn uses one independent camera for all yaw angles and checks visible material identities and frame contact. The 04 native body-2, body-3, body-5 and body-6 projections crop part of the near sole, just as in 06. The Feet frame and full turn show the full boots. The current framing does not improve every silhouette. Previous cameras changes the standing registration alone. Neither the comparison nor the turn proves hidden contact, animation quality or human acceptance.
+
+Rebuild from the repository using Node 22, ROOK_DONOR and ROOK_PYTHON. Set R to the existing local Reviews directory and OUT to a new directory. PREVIEWS is an optional empty directory for 60 individual PNGs. The extra pre-refinement samples are numerical only.
+
+```sh
+node scripts/play/mair-standing.mjs "$ROOK_DONOR" "$R/mair-portrait-03" "$R/mair-stance-04" "$R/mair-shirt-05" "$R/mair-lower-06" "$R/mair-hands-07" "$OUT"
+node scripts/play/mair-standing-audit.mjs "$OUT" "$PREVIEWS"
+cmp "$OUT/audit.json" docs/art-reference/hearth/mair-standing-08.json
+MAIR_STANDING="$OUT" node --test tests/mair-standing.test.mjs
+node scripts/play/serve-layers.mjs "$OUT" 9167
+```
+
+The viewer at / restores sixteen pin flags, camera, zoom and focus. The independent comparison at /check.html includes eight paired full-body views, their prior cameras, six paired portraits, an opacity control and 24 turns. Use a distinct build directory for each reproduction. Pin replay is tested in a mocked viewer and through a separate temporary loopback server, never by adding test notes to the actual review.
+
+Final 08 is in Reviews/mair-standing-08. Its 8,142 meshes have 1,069,623 vertices and 2,074,071 triangles. All ten exported files and sixty PNGs reproduced byte-for-byte in two builds. All sixty PNGs also matched the inspected draft. The measured 07 page was 0effead3ee368bcd3be321609b7d840bded7420ca6b702a71ef74af7f28bc80c. The 08 viewer is e3f81238d5b9b03e76a8710e416bb5af2402e131ddb9b874cce85a1d5fdbd096 and its comparison is bf7fc3f3583c1b63240c1dc9da5afcd0b2495d430e976a2e7ee3247891758ade. Local port 9167 returned all nine assets with matching digests after removing the server's injected link and review identifier. Its notes endpoint returned the matching 962ff000dacb5b7161d61319de49ac7f9b094557fba816144415ad5bcdbdf0d7 identifier and zero notes on initial read. The archived audit matches docs/art-reference/hearth/mair-standing-08.json.
+
+None of the eight standing views, eight prior cameras, six portraits or 24 turns showed exposed blue. All 24 turns cleared every edge. The fitted silhouette IoU ranges from 0.79406 to 0.90837 across the eight standing cameras. In body-2, rear-1 and rear-2 it fell from 0.80586, 0.82889 and 0.85936 to 0.79406, 0.81966 and 0.84990. The standing overlap RGB errors span 18.778–22.237. Portrait IoU ranges from 0.80888 to 0.86927. The near eye crop RGB errors fell from 22.787 to 20.315 in face-1 and 20.452 to 19.242 in face-2. Brow and cheek crop errors also fell. The silver forelock crop improved from 18.184 to 17.759 in face-1 and shifted from 21.031 to 21.161 in face-2. The second comparison used the 4,875 jointly covered pixels inside its 104 × 47 rectangle. These figures describe these sampled pixels alone.
+
+With MAIR_STANDING set to the archived directory, all six tests passed without skips. Three tests run with the committed audit and no local export.

@@ -230,3 +230,110 @@ LOOKOUT_LOWER="$work/first" node --test tests/lookout-lower.test.mjs
 ```
 
 Both exports and reports matched byte for byte. All five tests passed. The comparison digest begins `443fd6e3e7cd5299`. Restart the archived comparison on free port 9163 with `node scripts/play/lookout-lower-review.mjs serve "$reviews/lookout-lower-06"`.
+
+## Hands and neckline 07
+
+[Open the comparison](http://127.0.0.1:9166/) or read the [measurement report](art-reference/hearth/lookout-hands-07.json). The painting is on the left. The hand labels follow her own right and left. Use **Overlay** and **Show tips** to inspect the native detections and the projected ends of the fitted fingers. The page serves only comparison images and local controls. It has no pin log.
+
+### Fitting and finish
+
+The [review build](../scripts/play/lookout-hand-review.mjs) checks the source sheets, 03 portrait boundary, 04 standing surface and cameras, 05 jacket and 06 trousers and boots. All remain fixed. The registered close-ups include the jacket lining and the raised pocket flaps. In 24 isolated turns both cuffs stay in place and the pockets are hidden so that each palm can be seen. The comparison also shows each hand from below with the [nail surfaces](../scripts/play/lookout-nails.mjs) off and on, and all eight neck and collar pairs.
+
+Each nail follows four retained donor landmarks. A depth chart on five local rings keeps the contact area on that digit, even where a curled adjacent finger overlaps in projection. The rim sinks into the cuticle and the centre rises gently. Measured widths span 5.45–10.10 fitting mm and lengths 5.77–9.58. All ten pieces have one rim and meet their own beds. There are no strict triangle crossings with another nail, distant skin or the clothes. The search for a smaller clothing gap reached the 10 mm cap. This checks neutral contact only.
+
+The [finish](../scripts/play/lookout-hand-pigment.mjs) uses 18 pigment islands. The front gives both wrists, thumbs and pale nails. The obliques place the four distinct knuckle highlights. The profiles provide the backs of the hands, finger colour and a patch below the ear. Both rear cells supply the palm edge and heel. Each thumb nail swatch contains only 14 native samples. The other nails, cuticle edges, creases, tendons and fine highlights are inferred. Contact shading follows the neighbouring finger axes, cuff edge and collar opening. A first nape pass produced a detached horizontal shadow. The final pass follows the lower edge of the enabled curls. The 03 portrait meets the lower skin at 1470 fitting mm.
+
+### Inspection and limits
+
+The [audit](../scripts/play/lookout-hand-audit.mjs) projects the most distal nearby vertex along each terminal finger axis. Surface means use each cell's own pixel grid. A dash means missing or deliberately omitted detections. A hollow mint mark denotes absent depth or a model surface more than 2.5 mm in front of that point. Gold marks are detector estimates, including likely hidden joints. The last column measures absolute RGB error averaged over channels on a 0–255 scale. It samples warm reference pixels whose four central model taps are hand skin. That mask can miss heavily shaded areas and rejects the nails. Both partially visible palms still contribute colour samples.
+
+| Cell | Right tip mean | Left tip mean | Hollow marks | RGB error |
+|---|---:|---:|---:|---:|
+| Body 1 | 1.75 | 1.80 | 8/10 | 17.83 |
+| Body 2 | 1.93 | 4.49 | 4/10 | 19.20 |
+| Body 3 | 1.73 | — | 5/5 | 12.96 |
+| Body 4 | 1.79 | 3.34 | 6/10 | 22.46 |
+| Body 5 | — | 2.45 | 4/5 | 18.09 |
+| Body 6 | 2.13 | 1.63 | 6/10 | 19.44 |
+| Rear 1 | 11.11 | — | 4/5 | 26.33 |
+| Rear 2 | — | 8.56 | 4/5 | 24.15 |
+
+Across the 50 body tips the surface projection averages 2.30 px against 2.47 for the chain ends. In the larger rear cells the surface mean increases to 9.83 px from 8.70 across ten tips. The largest residual, 15.94 px, belongs to a right thumb hidden by about 70 fitting mm of foreground depth. The static rear cuffs and fingers fall lower than the art, and the pocket flaps hide more of the far palms. Her head also turns farther in those paintings. The nearer right hand in rear 1 averages 16.81 red levels darker than the overlapping art, while the partly hidden left hand averages 16.55 lighter. The front collar opening stays broader than the painted one. All 48 hand turns and the eight registered pairs of collars were inspected. No blue pixels or clipped hands appeared. Visual acceptance and browser layout verification remain open.
+
+### Rebuild the hand comparison
+
+Use the same prerequisites as 05.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export LOOKOUT_PORTRAIT="$reviews/lookout-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/lookout-hand-review.mjs "$ROOK_DONOR" "$LOOKOUT_PORTRAIT" "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/lookout-hands-07.json
+LOOKOUT_HANDS="$work/first" node --test tests/lookout-hands.test.mjs
+```
+
+Both builds and reports matched byte for byte. All five tests passed, including the archived controls and read-only routes. The comparison digest begins `184b9ae6cbd640e9`. Restart the archived comparison on free port 9166 with `node scripts/play/lookout-hand-review.mjs serve "$reviews/lookout-hands-07"`.
+
+## Dressed lookout 08
+
+[Inspect the pin viewer](http://127.0.0.1:9169/) or [compare paintings and turns](http://127.0.0.1:9169/check.html). See the [standing audit](art-reference/hearth/lookout-standing-08.json) for native measurements. This is a neutral review candidate. Posing and game integration await visual review.
+
+### Assembly
+
+The [standing exporter](../scripts/play/lookout-standing.mjs) keeps one indexed 04 standing surface through both wrists and the neck. The [audit](../scripts/play/lookout-standing-audit.mjs) recovers the 03 portrait above its original neck cut and checks the hashes of the original portrait, full standing surface, 05 jacket, 06 lower outfit and 07 nails. Downloads use one scale from the sole plane to the 1736.278 fitting mm crest, giving the lookout's 1774 mm design height. The same scale applies to measured joints, rest joints and eye apices.
+
+The upright [knit roll](../scripts/play/lookout-standing-collar.mjs) follows the 05 edge. Its turned crown sits higher at the back. The two facings behind the partly opened zipper block a view onto the far shoulder. The first assembly exposed 4.25 and 2.75 blue pixels at 45° and 315°. After the lining, 51 targeted neck crops from −75° through +75° in 3° steps showed no exposed blue. The 13 added pieces have no strict triangle crossings with the standing form or within a piece. Their sewn contacts are recorded separately. The lowest curl and rolled collar overlap in height. Triangle distance checks on 54 nearby strands found 10.40 fitting mm of clearance. These checks apply to the fixed neutral frame.
+
+The [new arcs](../scripts/play/lookout-standing-curls.mjs) add 612 flyaways around the crown and behind the ears. The [material pass](../scripts/play/lookout-standing-material.mjs) keeps her existing pigments, softens the lid line, adds an upper-lid shadow and a smaller glint on the iris, and picks out raised seams and wear at the shoulders, elbows and knees. Switching off the jacket removes its pens, facings and cuff shadow. Switching off the nails removes the cuticle shading. Covered areas stay opaque blue in the viewer with materials on or off.
+
+### Inspection
+
+The comparison shows six portrait pairs, eight standing pairs, 24 detail pairs and 24 fixed-scale turns at 15° intervals. Click a caption to inspect the same subject in the viewer. **Previous cameras** changes the framing of the eight standing cells. The pose stays fixed. In the hand overlays the rejected rear 1 left chain is omitted. The 01 observations remain unchanged. The on-page colour and geometry controls, opacity at 0%, 50% and 100%, and pin restoration were exercised in the script harness. The pin server was also tested on a disposable copy. No synthetic notes were submitted to the live study. Browser layout and visual acceptance remain open.
+
+The table compares silhouette intersection over union with the 01 segmentation, and mean absolute RGB error in the overlap on a 0–255 scale. The earlier cameras use the same dressed geometry. Portrait cameras are unchanged. The shoulder crop reaches the bottom border of the portrait cells by design.
+
+| Cell | Earlier overlap | 08 overlap | Earlier RGB | 08 RGB |
+|---|---:|---:|---:|---:|
+| Face 1 | — | 0.9153 | — | 17.94 |
+| Face 2 | — | 0.9262 | — | 19.25 |
+| Face 3 | — | 0.9257 | — | 18.00 |
+| Face 4 | — | 0.9130 | — | 12.97 |
+| Face 5 | — | 0.9074 | — | 21.87 |
+| Face 6 | — | 0.9372 | — | 23.26 |
+| Body 1 | 0.8991 | 0.9264 | 15.12 | 14.96 |
+| Body 2 | 0.8435 | 0.8973 | 18.81 | 16.51 |
+| Body 3 | 0.8706 | 0.9151 | 17.37 | 16.96 |
+| Body 4 | 0.8979 | 0.9205 | 13.36 | 12.95 |
+| Body 5 | 0.9095 | 0.9108 | 17.26 | 17.47 |
+| Body 6 | 0.8531 | 0.9147 | 19.60 | 16.27 |
+| Rear 1 | 0.8001 | 0.8009 | 16.28 | 15.38 |
+| Rear 2 | 0.8465 | 0.8635 | 17.29 | 16.46 |
+
+Silhouette overlap rose with the revised cameras in all eight standing views. Body 5 gained just 0.0013 in overlap and RGB error rose from 17.26 to 17.47. Compared with an initial assembly without the raised rim or extra curls, portrait 5 and both obliques gave up some silhouette overlap. Rear 1 remains the hardest angle. The paintings turn the head independently and show more of the far palm. The jacket remains wider in the rear views. The collar flares more and the curl silhouette is less irregular than in the paintings. The far boot is largely hidden in profile. Coverage was clear across all cameras, crops and turns, and all ten nails were visible somewhere in the turn.
+
+### Rebuild the assembled study
+
+Use the same prerequisites as 05 with the archived 03 portrait. Each destination and report must be new.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export LOOKOUT_PORTRAIT="$reviews/lookout-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/lookout-standing.mjs "$ROOK_DONOR" "$LOOKOUT_PORTRAIT" "$work/$name"
+  node scripts/play/lookout-standing-audit.mjs "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/lookout-standing-08.json
+LOOKOUT_STANDING="$work/first" node --test tests/lookout-standing.test.mjs
+```
+
+Both builds and reports matched byte for byte. All ten tests passed. The study ID starts with `59d85bd4bf6f75f4`. On a free port, restart with `node scripts/play/serve-layers.mjs "$reviews/lookout-standing-08" 9169`. Keep the study's append-only pin log beside the folder.

@@ -185,3 +185,67 @@ VAN_ESCH_06="$scratch/first" node --test tests/van-esch-lower.test.mjs
 ```
 
 The archive is `$reviews/van-esch-lower-06`. Run `node scripts/play/van-esch-lower-review.mjs serve "$reviews/van-esch-lower-06"` to serve its verified page.
+
+## Hands and exposed neck 07
+
+[Read-only comparison](http://127.0.0.1:9165/) · [fit report](art-reference/hearth/van-esch-hands-07.json)
+
+The hand comparison uses all 14 visible hand crops in the eight standing paintings. Each pair places the original on the left. The registered images retain the 04 cameras and wrist and finger poses. The rear-2 far hand has no reliable finger landmarks, so use its painting for visual inspection only. The upper garment and lower assemblies retain their exact 05 and 06 geometry. The detail tiles cover seven rotations and two downward nail views on each side. Six paired views check the exposed neck and scarf against 03 and 05.
+
+Local subdivision adds 39,266 vertices at the hands. The original finger chains and the head and neck cut at 1475 mm are identical to 04. All displacements of existing vertices are confined to the arms below 856 mm and are under 0.96 mm. The knuckles and tendons follow the fitted chains. Each nail has its own 48-point outline, local depth field and curved plate. The individual rises above the measured nail bed are approximately 0.12–0.46 mm. Fine detail is inferred because the painted thumbnail patches contain only 16 and 19 accepted pixels. Ten isolated samples from Van Esch’s body and rear paintings inform the separate back, finger, palm and nail colours. The neck uses the original 03 pigment with contact shadow below the beard and above the scarf.
+
+The sweep covers 252,246 triangles near the hands, including the actual cuffs, skirt and trouser sides. No strict hand, nail, coat, trouser or arm-to-body crossings were found. Sampled wrist-to-cuff vertex gaps are 7.92 mm right and 7.85 mm left. The nearest sampled hand distances from the skirt are 28.63 mm and 21.24 mm respectively. The distances to trousers are 27.46 mm and 19.23 mm. These samples are estimates of spacing. The downward views expose every nail, though some are barely visible in the paintings. The rendered fingers remain straighter than in the rear obliques and the thumbnail exposure differs between the two front obliques. The scarf sits lower on the back of his neck. Keep those residuals for visual review.
+
+Two independent builds matched byte for byte. All five tests passed. Rebuild with the donor and archives described above.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export VAN_ESCH_03="$reviews/van-esch-portrait-03"
+export VAN_ESCH_05="$reviews/van-esch-shirt-05"
+export VAN_ESCH_06="$reviews/van-esch-lower-06"
+scratch=$(mktemp -d /private/tmp/van-esch-hands.XXXXXXXX)
+for pass in first second
+do
+  node scripts/play/van-esch-hands-review.mjs "$ROOK_DONOR" "$VAN_ESCH_03" "$VAN_ESCH_05" "$VAN_ESCH_06" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/van-esch-hands-07.json
+VAN_ESCH_07="$scratch/first" node --test tests/van-esch-hands.test.mjs
+```
+
+The archive is `$reviews/van-esch-hands-07`. Serve the verified page with `node scripts/play/van-esch-hands-review.mjs serve "$reviews/van-esch-hands-07"`.
+
+## Dressed standing comparison 08
+
+[Pin viewer](http://127.0.0.1:9168/) · [comparison and full turn](http://127.0.0.1:9168/check.html) · [coverage and geometry](art-reference/hearth/van-esch-standing-08.json)
+
+Select a painting, focus on the face, collar, hands or boots, and turn the same neutral model. **Previous cameras** restores the initial registration for all eight standing paintings. **Fine hair** resolves individual strands after a drag. Pins record the painting, region, angle, zoom, position, surface, materials, sampling and layer controls. Comparison links open the selected camera. The 16 flags and the review log belong to this version. The comparison has no editor. The blue surface under the clothes stays opaque even with materials enabled.
+
+The viewer assembles the 03 portrait, 04 posture, 416 upper pieces, 416 lower pieces, 07 continuous hand surface and all ten nail plates. It checks the original head cut, complete surface, nails and both garment sets by digest. The only geometry added for 08 is a rolled silk return over the 05 scarf, a raised collar binding, two shirt points with their linings and 368 loose silver fibres behind the ears. The worn silk follows the painted paisley in the close profile. Extra stitch contrast and soft folds in the canvas are lighting details. The 118,700-triangle neck sweep covers the 08 trim, the original upper layers and the body between 1396 and 1545 mm. It excludes duplicate reversed lining triangles and hair. No strict triangle crossings were detected among the new pieces or against the old fabric and skin.
+
+Across the eight standing paintings, mean silhouette intersection over union rises from 0.8663 with the prior cameras to 0.9027 with the fitted cameras. Mean absolute colour error on overlapping pixels goes from 22.44 to 22.41 per channel. The six portrait views average 0.8939 and 26.56 respectively. The rolled scarf and added highlights improve the visible nape and seams, with a slight tradeoff in the measurements. The earlier draft without those details averaged 0.9035 and 22.16 standing, and 0.8951 and 26.69 on portraits. The rear poses still show the largest silhouette offsets. All 14 fitted views, eight previous cameras and 24 turns at 15° intervals show no exposed blue samples with the full outfit enabled. No turn touches the frame edge. The two exports match byte for byte. All five checks passed, including replay of hand focus, previous camera, turn, zoom, layers and fine sampling. The local server returned the archived comparison and paintings. The log was empty at launch.
+
+The first assembled review exposed a sharp upper scarf edge, a profile gap at the outer collar, excess bare nape, a shallow shirt V and indistinct curls behind the ears. The second visual review selected the revised binding and rolled silk for the archive after checking all six head pairs and the standing set. The scarf now rises into the curls behind the ears. Its roll is bulkier at the sides than in the paintings, the shirt closes higher and the front crossover is more even. The sleeve and back creases remain softer and the rear legs less staggered. The beard, nape curls, finger and nail details are interpretations of the individual paintings. This is a neutral visual review with no posing or gameplay changes.
+
+Rebuild with the same donor and frozen archives. Run the test with the exported site to include mesh identity, the actual viewer scripts, the 24 comparison frames and pin replay. The live round trip writes only to an isolated temporary log.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export VAN_ESCH_03="$reviews/van-esch-portrait-03"
+export VAN_ESCH_04="$reviews/van-esch-stance-04"
+export VAN_ESCH_05="$reviews/van-esch-shirt-05"
+export VAN_ESCH_06="$reviews/van-esch-lower-06"
+export VAN_ESCH_07="$reviews/van-esch-hands-07"
+scratch=$(mktemp -d /private/tmp/van-esch-standing.XXXXXXXX)
+for pass in first second
+do
+  node --max-old-space-size=5900 scripts/play/van-esch-standing.mjs "$ROOK_DONOR" "$VAN_ESCH_03" "$VAN_ESCH_04" "$VAN_ESCH_05" "$VAN_ESCH_06" "$VAN_ESCH_07" "$scratch/$pass"
+  node --max-old-space-size=4700 scripts/play/van-esch-standing-audit.mjs "$scratch/$pass"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first/audit.json" docs/art-reference/hearth/van-esch-standing-08.json
+VAN_ESCH_08="$scratch/first" node --test tests/van-esch-standing.test.mjs
+```
+
+The verified archive is `$reviews/van-esch-standing-08`. Restart it with `node scripts/play/serve-layers.mjs "$reviews/van-esch-standing-08" 9168`. Keep the local pin log alongside the archive.
