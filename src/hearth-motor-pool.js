@@ -391,7 +391,7 @@ function showMotorPool(speaker,line){
 function motorPoolParty(record,view){
  const {pos,direction,clearance}=parkedLoaner();
  const cameraMode=record.bayView||'bench',invited=!!p.hearthConcern;
- const rook=[93.48,0,2.72],officer=[93.48,0,3.62];
+ const rook=[93.412,0,2.72],officer=[93.435,0,3.62];
  const push=5.85*arrivalEase(view.clock,1.2,11.3),battery=[94.20-push,0,-5.10],cartAxes=V.basis(Math.PI/2);
  const fitter=V.add(battery,[1.45,0,0]),rails=s=>mountToWorld([-s*.18,1.03,1],battery,cartAxes,1);
  const fitterFrom=V.add(fitter,[-3,1.35,0]),checkShip=arrivalEase(view.clock,10.88,12.53);
@@ -414,6 +414,7 @@ function motorPoolParty(record,view){
     sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,glance),jaw:speaking('Elias Rook'),
     pad:[93.894+.031*receive,.979+.0106*receive+.024*Math.sin(Math.PI*receive),2.78+.174*receive],press:receive,
     palmPitch:s=>s<0?-.21*receive:0,
+    supportMark:[93.964,1.004,2.614],
     grips:s=>s<0?[93.87,1.004+.015*receive,2.77+.195*receive]:[93.892,1.004,2.575]},
    {role:'fitter',pos:fitter,yaw:-Math.PI/2,phase:.55,along:push,distance:5.85,seatLean:-.10,
     sight:[fitterFrom,pos],focus:checkShip,look:V.mix(fitterFrom,pos,checkShip),jaw:0,grips:rails}
@@ -423,6 +424,7 @@ function motorPoolParty(record,view){
    pad:[93.916,.9896+.055*Math.sin(Math.PI*release)-.0106*release,tag[2]-.013+.31*release],
    press:1-release,reachAcross:slide*(1-release),
    palmPitch:s=>s>0?-.24*(1-release):0,
+   supportMark:[93.87,1.004,3.692],
    grips:s=>s<0?[93.831,1.004,3.852]:[93.87,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
  else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
  let camera;

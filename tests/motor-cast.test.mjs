@@ -50,7 +50,7 @@ test('the handover submits the reviewed people in both story branches',()=>{
     const k=i*3,side=xyz[k]>0?1:-1;
     const point=pos.map((v,j)=>v+basis[0][j]*p[k]+basis[1][j]*p[k+1]+basis[2][j]*p[k+2]);
     assert.ok(point[1]>=.9785,role+' hand below desk');
-    const goal=actor.grips(side);
+    const goal=side===models[role].press.side?actor.grips(side):actor.supportMark;
     near[+(side>0)]=Math.min(near[+(side>0)],Math.hypot(...point.map((x,k)=>x-goal[k])));
    }
    assert.ok(near.every(n=>n<.03),role+' grip '+age+' '+near);
@@ -283,7 +283,7 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
    const face=frames[1],dir=[face[2],face[6],face[10]];
    if(previous[role])assert.ok(gap(dir,previous[role])<.28,role+' head turn at '+age);
    previous[role]=dir;
-   for(const {side,e,w,k,a} of bones){
+   for(const {side,s,e,w,k,a} of bones){
     const arm=side<0?2:8;
     for(const [id,landmark] of [[arm,e],[arm+1,w],[arm+3,k],[arm+4,a]]){
      const error=gap(point(frames[id],landmark),point(frames[id+1],landmark));
@@ -293,6 +293,10 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
     const ankle=point(frames[arm+5],a);
     assert.ok(gap(ankle,marks[role+side]??=ankle)<1e-6);
     if(side===(role==='rook'?1:-1)){
+     const shoulder=point(frames[arm],s),elbow=point(frames[arm],e);
+     // The supported forearm stays low across the bench. Catch the old
+     // pose with the elbow raised and pointing out past the hand.
+     assert.ok(shoulder[1]-elbow[1]>.21,role+' raised brace at '+age);
      const wrist=point(frames[arm+2],w);
      assert.ok(gap(wrist,marks[role]??=wrist)<1e-6);
     }else{
