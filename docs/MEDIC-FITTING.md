@@ -62,3 +62,84 @@ MEDIC_PORTRAIT="$work/first" node --test tests/medic-portrait.test.mjs
 The builds and reports matched byte for byte, including the archive of study `6fbf0caa304cd817`. All seven tests passed. The viewer script replayed a pin with focus, angle, zoom and ten flags. The note endpoint used a disposable copy. The comparison test exercised the layer overlay at 0%, 50%, 73% and 100%. The 24 turns passed the border and central coverage checks. Browser layout and personal approval remain open.
 
 If the review port is free, run `node scripts/play/serve-layers.mjs "$reviews/medic-portrait-03" 9189`. Preserve the separate note log.
+
+## Standing 04
+
+[Compare the blue construction form with eight paintings](http://127.0.0.1:9192/). The read-only comparison embeds two original sheets, 32 opaque blue masks and the landmark overlays. Initial body and Prior cameras isolate each change. No mesh or exposed anatomy is served.
+
+### Registration and construction
+
+The [fit](../scripts/play/medic-stance.mjs) uses her own 01 detections and verified female CC0 donor. Original observations remain intact. Each profile excludes the hidden side, pose marks use confidence above 0.65, and only the six 2172 × 724 sheet cells contribute to joint placement. Rear 1 lacks a far hand chain. Rear 2 includes the partially hidden right thumb. The two 1086 × 1448 sheet cells register cameras to the finished stance. Cuffs and boot positions inform small adjustments after the torso landmark solve. Current yaws are 0°, 37.25°, 90°, 180°, −90° and −28.25°, then 137.75° and −140.25°.
+
+The fit pairs left and right limbs, keeps some measured asymmetry, opens the thumb web, smooths the shoulder under the padded seam and rolls the feet out toward the painted toes. Ten independent finger chains have three segments each. Their last markers sit back along the final bones to stay inside the smoothed pads. Future soles have 37.93 fitting mm under each heel and 37.16 mm under each forefoot. The final height ratio is 1675/1738.956.
+
+The [audit](art-reference/hearth/medic-stance-04.json) checks the complete 03 geometry hash, eyes, page and source hashes. At the 1472 mm neck cut, three edge samples round onto a single donor vertex. The standing weld merges those coincident points and discards four zero-area triangles. The audit checks the remaining head geometry exactly against the archived portrait after the same merge. Its hair and inserts remain unchanged.
+
+The closed standing surface has 92,873 vertices and 185,742 triangles with Euler characteristic 2. Strict crossings below the cut fell from 345 to zero. At both wrists and 130 digit probes, rays in both depth directions crossed the hand surface an odd number of times. The smallest digit depth distance was 1.96 mm. The minimum sampled hand-to-thigh vertex distance was 32.17 mm on her left and 32.71 mm on her right. These checks do not yet include clothing or pockets.
+
+### Comparison
+
+Mean distances are in native pixels. The six standing cells have 60 pose and 200 finger marks. The larger rear cells have 22 pose and 60 finger marks.
+
+| Sheet | Fit | Pose | Fingers | Tips | Shoulders | Wrists | Thumbs |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Standing | Initial | 5.85 | 6.18 | 5.60 | 3.31 | 6.01 | 6.91 |
+| Standing | Cameras only | 7.41 | 7.62 | 7.44 | 5.67 | 8.27 | 9.82 |
+| Standing | Stance only | 8.13 | 7.46 | 7.36 | 5.88 | 7.56 | 5.97 |
+| Standing | Current | 5.49 | 4.14 | 4.27 | 3.03 | 5.77 | 4.01 |
+| Rear | Initial | 17.32 | 14.91 | 15.89 | 9.19 | 10.78 | 14.59 |
+| Rear | Cameras only | 18.05 | 11.87 | 12.07 | 8.33 | 9.62 | 14.00 |
+| Rear | Stance only | 14.55 | 16.25 | 16.09 | 11.09 | 15.12 | 21.65 |
+| Rear | Current | 12.47 | 12.73 | 12.22 | 6.09 | 12.50 | 21.98 |
+
+Rear wrist and thumb means increased. The left wrist on rear 2 differs by about 27 px between pose and hand detectors. Both projected near wrists are within 9 px of the hand-picked cuff centres. The fingertips reach 4.28 px below the first rear painting and stop 2.27 px above the second. Pose errors increased in the right oblique and both profiles. Both profile finger errors increased. The front eye line is 7.9 px high even though crown rows are within one pixel on the six standing cells. Rear crown errors reach 3 px. Both rear paintings show her head turned farther than the torso, leaving horizontal eye errors of −20.85 and +25.43 px.
+
+Some heel and toe edges remain outside the oblique boot masks. The foot spill on the back cell rose from zero to two pixels. Check the raised shoulder near the fixed portrait cut, rear calf alignment and hidden thumbs again with the clothes. Visual approval and browser layout remain open.
+
+### Reproduce the comparison
+
+Use the portrait prerequisites and a new workspace.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export MEDIC_PORTRAIT="$reviews/medic-portrait-03"
+work="$(mktemp -d)"
+for n in first second
+do
+  node scripts/play/medic-stance-review.mjs "$ROOK_DONOR" "$MEDIC_PORTRAIT" "$work/$n" "$work/$n.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/medic-stance-04.json
+MEDIC_STANCE="$work/first" node --test tests/medic-stance.test.mjs
+~~~
+
+The two reports and builds matched byte for byte. Six tests passed on the scratch and archived versions. The live page hash starts with `c37e240c1d8974ab`. To restart on a free port, use `node scripts/play/medic-stance-review.mjs serve "$reviews/medic-stance-04"`.
+
+## Slate uniform 05
+
+[Read-only comparison](http://127.0.0.1:9195/) · [Measurements](art-reference/hearth/medic-shirt-05.json)
+
+The orange welt is on her left breast. The orange patch with the ivory cross belongs on her back. Two lower pockets flank the centre zip. The dark fabric underneath is only visible in the narrow collar opening. Sixteen masks isolate colours and wear from this uniform. The back cloth mask excludes the badge and its trim. A dye substitution test checks the filtering near that hole.
+
+I measured sections over the 04 form, joined both arms at the shoulders, and matched the cut rings at the separate collar and cuffs. The jacket ends near 981 mm and the sleeve ends near 892 mm. Snaps touch their cuff tabs and the slider, wire pull and teeth meet at the top of the zip. These details do not operate. Across 103 exterior pieces and 183,634 triangles, the scan found no strict body, self or primary shell crossings. Applied trim and seams overlap their support. Minimum sampled body clearance was 2.173 mm. The trim probes stop at 14 mm. There are 32 additional reversed faces or panels for visible undersides.
+
+The front slider and breast welt centres differ from body-1 by 0.27 and 1.24 native pixels. The patch differs from body-4 by 0.50 px. Oblique errors reach 12.21 px at the welt and 11.63 px at the patch. Mean outside-edge error ranges from 2.48 to 4.00 px on the six small views and reaches 9.20 and 13.19 px in the two large rear views. The back yoke looks taller than painted and the olive inset broadens near the armhole. All eight drawings informed the fit. All 24 level turns passed checks for clipping, holes against a two-sided pass and blue breakthrough from 992 to 1415 mm. This is a neutral study for visual review.
+
+Use the same setup as 04.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export MEDIC_PORTRAIT="$reviews/medic-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/medic-shirt-review.mjs "$ROOK_DONOR" "$MEDIC_PORTRAIT" "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/medic-shirt-05.json
+MEDIC_SHIRT="$work/first" node --test tests/medic-shirt.test.mjs
+```
+
+Both builds and both reports matched byte for byte. All five tests passed. The comparison digest begins `503dc918c781334c`. If port 9195 is free, restart the archived page with `node scripts/play/medic-shirt-review.mjs serve "$reviews/medic-shirt-05"`.
