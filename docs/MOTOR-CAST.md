@@ -38,3 +38,17 @@ The game requests the four files on entering Hearth recruitment. A restored moto
 ## Review limits
 
 The hand tests sample the reach and release and look for intersections with the tag and the opposite hand. They do not certify continuous contact or finger pressure. Inspect Rook’s rolled cuff, Kade’s shoulder plates, the fingertips at the clasp, eye direction and the fitter’s stride. The cast has a jaw cue and a blink. Full facial speech, hand articulation and the leaned poses in the painting still need refinement. A simulated WebGL submission checks buffer reuse. Actual GPU lighting, device frame rates and the phone version need separate review.
+
+## Local motion review
+
+[Play the handover](http://127.0.0.1:9221/motor-pool.html) on the review machine. Use **Hands** to follow the tag, **Portraits** for the two pilots or **Fitter** for the longer cart move. The time slider stops playback. Use **Replay** and change the speed for a closer look. This is a silent take with a temporary pilot, independent of saved games. The pilot store is private to that page. Select **Compare & pin** to annotate the closest captured frame. Include the camera and time in a movement note.
+
+To recreate it from the expansion checkout, choose a new empty local directory for the compiled game. The script adds a single local page, leaving the game bundle and original index untouched. To reproduce the exact main release, run the build step from that release in a clean worktree, then the last two steps from the expansion checkout.
+
+~~~sh
+site="$(mktemp -d)"
+npm run build -- --output "$site"
+node scripts/play/motor-pool-preview.mjs "$site"
+server="$PWD/scripts/previews/static-server.mjs"
+(cd "$site" && node "$server" 9221)
+~~~
