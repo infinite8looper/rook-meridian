@@ -1,4 +1,51 @@
-# Kez · Neutral head studies
+# Kez · Neutral studies
+
+## Standing 05 · Posture and hands
+
+[Eight views](http://127.0.0.1:9119/#stance) · [Hands](http://127.0.0.1:9119/#hands) · [Shoulders](http://127.0.0.1:9119/#shoulders) · [Feet](http://127.0.0.1:9119/#feet) · [Audit](art-reference/hearth/kez-stance-05.json)
+
+The blue silhouette shows where Kez fits inside his painted clothes. Select a view to enlarge it. Try **Overlay** at 0%, 50% and 100%. **Landmarks** pairs gold detections with mint projections. **Initial body** and **Prior cameras** work independently. Turn both on for the starting pose, or both off for 05. The earlier portrait pages and their pins stay on 9114 and 9116. The standing comparison is read-only. It contains images and projected marks, with no mesh or skin material downloads.
+
+### What changed
+
+- [Kez 01](art-reference/hearth/kez-01/reference.json) supplies six body views and two taller rear cells. The [fit](../scripts/play/kez-stance.mjs) starts with the same verified male donor and Kez measurements used under Portrait 04. The initial body in this sheet is that unadjusted donor pose. Both versions use the exact archived 04 head, including both globes, brows, moustache and curls. Compare the skin vertices and triangles after clipping at 1464 mm and applying the expression pass. Both match 04 exactly.
+- Use the placket, back centre and profile nose and neck to align the cardinal views. Give these four cameras more weight than the front obliques in the six-view joint solve. Alternate the solve with a horizontal camera fit for four passes. Fit a centre offset at each half-degree yaw sample, then adjust for visible cuffs. The two front obliques estimate +41.5° and −27.5° instead of the labelled +40° and −40°. The rear angles estimate +135.5° and −134.5° instead of +140° and −140°. Keep the crown and floor registration. The rear observations inform camera choice and visual development but supply no rays to the joint solve. No view is an independent holdout.
+- In the 1743 mm frame, use +X toward Kez's right, +Y up and +Z forward. Keep the original triangulation in `xyz`. Read `rest` for the fitted targets and digit chains. The donor regularizes the two sides, especially the hips. The targets are estimates under clothing. Lower and narrow the outer shoulders, widen the wrists, ease the thumb webs and underarms with donor weights, turn the thumb pads toward the fingers and round the hands. The final `skin` from `prepareKezStance(donor)` already includes the adjustments and subdivision. Cut the lower part at 1464 mm and place [04](#portrait-04--gaze-and-skin) above it exactly once, as in the [comparison generator](../scripts/play/kez-stance-review.mjs).
+- The [audit](../scripts/play/kez-stance-audit.mjs) found 350 strict crossings below the neck initially, including 345 around the hands and five at the left upper arm. The revised 39,080 tested triangles had none. Shared vertices and coplanar contact are excluded. The closest sampled hand and thigh vertices were about 22.7 mm apart on both sides. This does not establish clearance over future trousers or during movement.
+
+### Results and review
+
+Mean Euclidean distance to the detected marks in native cell pixels. Pose includes shoulders, elbows, wrists, hips, knees and ankles above 0.65 confidence, excluding the far side of each profile. Finger distance covers 20 marks per detected hand. The profiles and rear obliques have only near-hand detections. The taller rear cells have about 1.92 times the pixel density. Each camera in the audit lists yaw in degrees, horizontal centre in pixels, scale in pixels per mm and level in mm.
+
+| Body and cameras | Standing pose · 60 | Standing fingers · 200 | Rear pose · 20 | Rear fingers · 40 |
+| --- | ---: | ---: | ---: | ---: |
+| Initial body, prior cameras | 6.924 | 6.042 | 33.451 | 33.184 |
+| Initial body, current cameras | 6.489 | 6.154 | 30.842 | 32.524 |
+| Fitted body, prior cameras | 7.409 | 6.729 | 32.501 | 24.479 |
+| Fitted body, current cameras | 6.138 | 3.944 | 30.240 | 23.884 |
+
+The new body alone worsens the standing pose and finger means on the prior cameras. With the new cameras, all eight finger means improve, barely in the left profile. Standing shoulder, wrist and thumb means fall from 5.11, 7.13 and 6.74 to 3.53, 6.51 and 5.14 pixels. The worst shoulder rises from 10.54 to 10.70. Overall pose regresses in the front, right oblique and left profile.
+
+**Review the rear hands and feet.** The visible near cuffs end around row 707 in both rear paintings. Wrist targets project near row 722. The wrist may be covered. The lowest visible fingertips reach about row 813, while the fitted hand envelopes reach rows 842 and 837. Check palm rotation, the gap beside each thumb and how tightly the fingers curl. Rear shoulder targets average 13–14 pixels low and knees 40–44 low. Moving the whole picture upward would break the existing crown and sole alignment. Check leg length and foot spacing separately. In the bottom tenth of rear right, projected pixels outside the clothing mask rose from 1,182 to 1,605. The left profile rose from zero to five. The shoulder and wrist bands improved in all eight views. These bands use 17–30%, 49–62% and 90–100% of cell height with the painted contours. The mask can hide an incorrect depth.
+
+### Rebuild 05
+
+Use the verified donor, its Python environment, Node 22, and the archived Portrait 04. Generate into a fresh directory. The last command serves the existing review folder when the port is free.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export KEZ_DETAIL="$reviews/kez-portrait-04"
+work=$(mktemp -d)
+export KEZ_STANCE="$work/kez-stance-05"
+node scripts/play/kez-stance-review.mjs "$ROOK_DONOR" "$KEZ_DETAIL" "$KEZ_STANCE" "$work/stance.json"
+cmp "$work/stance.json" docs/art-reference/hearth/kez-stance-05.json
+cmp "$KEZ_STANCE/index.html" "$reviews/kez-stance-05/index.html"
+node --test tests/kez-stance.test.mjs
+node scripts/play/kez-stance-review.mjs serve "$reviews/kez-stance-05"
+~~~
+
+All six tests passed with the donor and study paths set. Independent exports matched byte for byte for the page and audit. HTTP returned the same page. The checks include all 32 overlays, both references and the four control combinations in a JavaScript VM. Browser layout, visual acceptance, clothing, nail detail and pose changes remain open.
+
 
 ## Portrait 04 · Gaze and skin
 

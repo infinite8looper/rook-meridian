@@ -4,7 +4,13 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have new head studies. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have detailed portraits and preliminary standing fits. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Standing fits in progress
+
+[Tobin 04](http://127.0.0.1:9118/) · [Kez 05](http://127.0.0.1:9119/) · [Arrivals doctor 05](http://127.0.0.1:9120/)
+
+These read-only sheets compare the blue body outlines with the painted uniforms before fitting clothes. Use the controls to change the body and camera independently. Check hands and cuffs in both rear views. The doctor’s silhouette leaves out hair. The portrait links below open the detailed head models and accept pins.
 
 ## Three new head studies
 

@@ -1,4 +1,57 @@
-# Arrivals doctor · Neutral portraits
+# Arrivals doctor · Neutral fitting
+
+## Standing 05
+
+[Compare the standing fit](http://127.0.0.1:9120/) · [Measurements](art-reference/hearth/doctor-stance-05.json) · [Frozen portrait 04](http://127.0.0.1:9117/check.html#portrait)
+
+The blue engineering silhouette overlays her [standing turn](art-reference/hearth/doctor-01/body.png) and [rear pair](art-reference/hearth/doctor-01/rear.png). Coral highlights mannequin pixels outside the segmented clothing below the neck. Gold dots show the detector estimates, cyan dots the projected fit. Adjust **Overlay** to see the source alone or the full silhouette. Select any view or hand for a larger comparison. The isolated hands reveal the fingers behind each other and the thigh. The page is read-only and uses no portrait pins.
+
+Start with **Initial shape** and **Prior cameras** both selected. Clear **Initial shape** to isolate the change to the body. Clear **Prior cameras** for the combined result. Reselect **Initial shape** to see the effect of the cameras alone. The initial shape combines the measured standing body with the 04 head. Only the original reference sheets show garments and hair in this study.
+
+### Stance and hand measurements
+
+Use `prepareDoctor(donor)` once, then pass the result and the `weights` object in `weights.game_engine.json` to [doctorStance](../scripts/play/doctor-stance.mjs). Use the returned body, joints and views together for future tailoring. Original measured coordinates remain in `xyz`. Fitted joints have `rest`. The shared working height is 1743 units. Apply the 1700/1743 scale at final export.
+
+* The relaxed elbows sit roughly 210 units from centre, the wrists about 227. Both forearms angle forward. At height 1390 the measured shoulders extended 12.7–15.3 px past the painted front and back outlines. Taper the outer deltoids into the sleeves. The portrait crop includes part of each shoulder. The standing mesh changes 86 lateral vertices there. All 17,738 remaining vertices in that crop, including the face and central neck, match the rounded 04 skin. The archived 04 study is unchanged.
+* At height 1270 both profile views placed the chest ahead of the jacket while leaving room behind the back. Recess the upper torso and taper to zero at the neck and hips. The resulting forward edges sit 4.0 and 0.94 px inside the shirt on that row. The standing head still projects forward in profile, most visibly around the nose. Check collar placement against both profiles.
+* Each thumb now separates from the index finger toward the thigh. Aim the remaining fingers along the curved profile of each hand. Preserve each of the 30 digit segment lengths. Donor helper indices overlap the new face vertices after subdivision, so apply digit weights only to original skin indices. Four local smoothing passes moved 305 vertices by at most 8.482 units after shaping. The rounded, continuous skin went from 467 strict triangle crossings to zero across 53,390 triangles. Shared vertices and coplanar contact are excluded. This test covers the neutral stance only.
+* Keep the observed scale and cardinal yaw. Fit horizontal centres and limit vertical corrections to 2 px on the standing turn and 7 px on the rear pair. Current obliques are 40.5°, −35.5°, 139° and −144°. The rear hand group has 35% of the joint group's weight. The far hand has 35% of the near hand's weight within that group. A horizontal sweep suggested shifting rear views by roughly +8 and −10 px to reduce silhouette spill. Apply half those offsets to limit cuff error. All eight views informed calibration.
+
+### Results and remaining issues
+
+The [audit](../scripts/play/doctor-stance-audit.mjs) averages Euclidean distances in native reference pixels. The standing cells are 887 px tall and the rear cells are 1448 px. Strict profiles contribute the near side only. The first rear view excludes the left wrist at 0.571 confidence. All detected finger marks on the included hands count at full weight, including obscured digits.
+
+| Mean error | Initial | Cameras only | Shape only | Combined |
+| --- | ---: | ---: | ---: | ---: |
+| Standing · 60 joints | 6.469 | 5.881 | 6.700 | 6.119 |
+| Standing · 200 finger marks | 5.309 | 4.161 | 4.996 | 3.702 |
+| Standing · 50 tips | 4.819 | 3.983 | 4.296 | 3.270 |
+| Rear · 23 joints | 16.013 | 14.774 | 15.769 | 13.925 |
+| Rear · 80 finger marks | 24.100 | 20.364 | 24.500 | 20.946 |
+| Rear · 20 tips | 25.219 | 21.057 | 25.453 | 21.317 |
+
+Standing shoulder spill fell from 8.75% to 0.58% of mannequin pixels in the band from 1270 to 1415. Chest spill fell from 3.29% to 0.41% from 1090 to 1270. The audit records signed left and right overhang at two horizontal sections. Negative values indicate clearance. The six coverage bands use the nominal optical-centre heights 1415, 1270, 1090, 900, 690 and 170 as lower or upper boundaries. Clothing thickness and segmentation gaps affect these estimates.
+
+Rear shoulder spill fell from 15.50% to 7.11%, but waist spill increased from 1.62% to 4.39%. The left ankle in rear-2 still misses by 42.04 px. Check the stance width and boot angle before dressing the legs. At the left shoulder in body-2 the worst standing joint error rose from the previous maximum of 13.21 to 13.89 px. Rear finger alignment is slightly worse than with the camera change alone. The worst rear tip error rose from 51.54 to 58.25 px at the obscured left thumb in rear-1. Its detector position is uncertain. Inspect the far hands against the thigh pockets and the angular fingertips in profile before fitting nails or making a visual decision.
+
+### Rebuild and review
+
+Use Node 22, FFmpeg, the verified donor and `ROOK_PYTHON` from [the cast setup](NEUTRAL-CAST.md#reproduce-the-review). The [exporter](../scripts/play/doctor-stance-review.mjs) requires a fresh directory. For a restart, set `DOCTOR_05` to the existing `Reviews/doctor-stance-05` directory and run the final two lines. The static server should run from that directory alone.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DOCTOR_BASELINE="$reviews/neutral-cast-02/doctor"
+export DOCTOR_PORTRAIT="$reviews/doctor-portrait-03"
+export DOCTOR_04="$reviews/doctor-portrait-04"
+export DOCTOR_05="$(mktemp -d)/doctor-stance-05"
+node scripts/play/doctor-stance-review.mjs "$ROOK_DONOR" "$DOCTOR_05"
+cmp docs/art-reference/hearth/doctor-stance-05.json "$DOCTOR_05/audit.json"
+node --test --test-concurrency=2 tests/doctor*.test.mjs
+server="$PWD/scripts/previews/static-server.mjs"
+(cd "$DOCTOR_05" && node "$server" 9120)
+~~~
+
+Two exports matched across all 92 files. All 92 HTTP responses matched the local files. The tests cover comparison controls in a JavaScript VM, the frozen portrait and the flat full-length masks. Browser layout remains unverified.
 
 ## Portrait 04
 

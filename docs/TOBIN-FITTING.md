@@ -1,5 +1,48 @@
 # Tobin · Service door
 
+## Standing 04
+
+[Eight views](http://127.0.0.1:9118/) · [Hands](http://127.0.0.1:9118/#hands) · [Shoulders](http://127.0.0.1:9118/#shoulders) · [Feet](http://127.0.0.1:9118/#feet) · [Audit](art-reference/hearth/tobin-stance-04.json)
+
+This read-only view places the fitted body inside the painted clothes. Select a view to enlarge it. Switch on **Landmarks** to see where projected points land relative to the detections. Use **Initial body** and **Prior cameras** together to reproduce the starting fit. Clear either one to see the effect of the other change alone.
+
+### What changed
+
+- Keep the rounded 03 head above 1480 mm identical, including 133,458 triangles. The earlier neck crop included shoulder slopes. The standing mesh moves 497 lateral shoulder vertices in that crop and keeps the central neck through 1445 mm fixed. Use the original globes and 7,509 hair, lash and stubble fibres.
+- Measure the rolled cuffs against the elbow in profile, leave clearance beneath the apron and rotate the boot angles around the ankles. The first fit projected both calves behind the painted trouser legs. Moving them forward and turning the forefeet outward reduced the number of pixels outside the rear boot outlines from 878 and 861 to 679 and 642 in successive drafts. Front boot spill increased by one pixel.
+- Adjust the digits from their own wrist and knuckle observations. Rotate each link to the target direction and restore the original length before placing the next joint. Use skin weights along each link. Ease only the small folds in the right thumb web and the two underarms before subdivision. Check the rounded skin and verify 30 segment lengths separately.
+- The initial 285 strict crossings included 271 in the hands. The new count is zero across 75,436 tested triangles below the head seam. Shared vertices and coplanar contact are excluded. The nearest sampled hand and thigh vertices on each side are 23.59 and 18.62 mm apart. This check cannot establish apron or trouser clearance.
+- The face and standing paintings differ in orientation. Register all eight standing cameras without changing the portraits. On the rear sheet the painted nose is roughly 20 pixels higher than the original projection. Raise the projected eye line by adjusting scale and level. The soles now leave more space for the boots. The front pose mean worsens from 3.70 to 4.00 px.
+
+### Observed distances
+
+Mean landmark error in native pixels. There are 60 pose and 200 finger marks on the main sheet, 22 pose and 40 finger marks on the larger rear cells. The far hand is missing from both rear detections. The two sets use different pixel scales.
+
+| Cameras and body | Main pose | Main fingers | Rear pose | Rear fingers |
+| --- | ---: | ---: | ---: | ---: |
+| Prior cameras, initial body | 7.422 | 4.892 | 28.866 | 25.544 |
+| Updated cameras, initial body | 5.938 | 4.607 | 21.315 | 15.758 |
+| Prior cameras, fitted body | 7.769 | 4.645 | 30.249 | 28.906 |
+| Updated cameras, fitted body | 6.160 | 3.559 | 21.586 | 17.092 |
+
+The camera-only version fits the rear marks better. Keep the fitted version for its hand separation and improved main-sheet fingers. Inspect the far shoulders, ankle angles, the right hip in rear-1 and both near hands before tailoring. The nearest fingertip extends 14.0 and 10.8 px below the estimated bottom edge at row 806 of each rear cell. The next layers are his blue work shirt with rolled cuffs, trousers, boots, leather apron, ties, buckles and tools. All require separate geometry and material checks.
+
+### Rebuild the stance
+
+Use the Node and donor environment described below. To reproduce the comparison from the saved 03 study, start in a fresh folder.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export TOBIN_PORTRAIT="$reviews/tobin-portrait-03"
+export TOBIN_STANCE="$work/tobin-stance-04"
+node scripts/play/tobin-stance-review.mjs "$ROOK_DONOR" "$TOBIN_PORTRAIT" "$TOBIN_STANCE" "$work/stance.json"
+cmp "$work/stance.json" docs/art-reference/hearth/tobin-stance-04.json
+node --test tests/tobin-stance.test.mjs
+```
+
+Restart the archived sheet with `node scripts/play/tobin-stance-review.mjs serve "$reviews/tobin-stance-04"` when port 9118 is free. Two exports matched, and the index served on 9118 had the same digest.
+
 ## Portrait 03
 
 [Compare the six portraits](http://127.0.0.1:9113/check.html#portrait) · [Close details](http://127.0.0.1:9113/check.html#detail) · [Turn and pin](http://127.0.0.1:9113/?view=face-1&focus=gaze) · [Notes](http://127.0.0.1:9113/notes)

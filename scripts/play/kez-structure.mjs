@@ -2,7 +2,8 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {join,resolve} from 'node:path';
-import {deflateSync,crc32} from 'node:zlib';
+import {png} from './cast-png.mjs';
+export {png};
 import {digest} from './reference-set.mjs';
 import {prepareKez,kezArt} from './kez-measure.mjs';
 import {kezSkin} from './kez-skin.mjs';
@@ -26,19 +27,6 @@ function summary(values){
  const peak=Math.max(...values);
  return {n:values.length,mean:round(values.reduce((a,b)=>a+b,0)/values.length),max:round(peak)};
 }
-export function png(rgba,w,h){
- const size=n=>{const b=Buffer.alloc(4);b.writeUInt32BE(n);return b};
- function chunk(type,data){
-  const body=Buffer.concat([Buffer.from(type),data]);
-  return Buffer.concat([size(data.length),body,size(crc32(body))]);
- }
- const lines=Buffer.alloc(h*(4*w+1));
- for(let i=0;i<h;i++)lines.set(rgba.subarray(4*w*i,4*w*(i+1)),i*(4*w+1)+1);
- return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
-  chunk('IHDR',Buffer.concat([size(w),size(h),Buffer.from([8,6,0,0,0])])),
-  chunk('IDAT',deflateSync(lines)),chunk('IEND',Buffer.alloc(0))]);
-}
-
 export function galleryKez(path){
  const html=readFileSync(join(path,'index.html'),'utf8');
  const {page}=JSON.parse(readFileSync(new URL('../../docs/art-reference/hearth/neutral-cast-02.json',import.meta.url))).kez;

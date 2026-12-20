@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 19 · Three standing fits
+
+**Read-only comparisons** · [Tobin 04](http://127.0.0.1:9118/) · [Kez 05](http://127.0.0.1:9119/) · [Arrivals doctor 05](http://127.0.0.1:9120/) · [Portrait pins](NEUTRAL-CAST.md#three-new-head-studies)
+
+The standing sources and reports supersede the scratch fits below. Use the archived folders tobin-stance-04, kez-stance-05 and doctor-stance-05 in Reviews. Each includes the original and current camera and shape combinations. See [Tobin](TOBIN-FITTING.md), [Kez](KEZ-FITTING.md) and [doctor](DOCTOR-FITTING.md) for reproduction, measurements and visual review targets. All three have zero strict crossings in the tested body regions and preserve their respective faces. The shoulders below the neck needed room to move. Check the rear angles carefully. Tobin’s near fingertips sit 14 and 11 px low and the camera-only revision fits rear marks better. Kez’s are 29 and 24 px low. The doctor’s far thumb and boot alignment still need judgement. Keep all three hand and garment checks open.
+
+**Verification** · 52 targeted tests passed with the donor, all three saved stance comparisons, baselines and portraits. The game build verified. Two exports matched for each and served HTML matched the archives. Kez also reproduced after extracting the shared sheet tools. Browser preview remains unavailable. All work stays on the expansion branch and outside the game.
+
+**Next** · Check pins first. Continue together on these three distinct neutral models before expanding to the 13 other gallery first passes. Use the current four slots. Primary leads Tobin, the Kez and doctor leads own their respective models, and the fourth slot can independently review. Fit each shirt over the fixed form from that character’s own art. Measure the space for cloth at the shoulders and arms and separate the bare skin at rolled cuffs. Include collar, seams, fasteners and garment construction in 3D. Compare against native front, profile, oblique and rear views and report remaining issues. Then trousers, footwear, accessories, hands, hair and full neutral turntables before sign-off for posing. No new visual approval inferred.
+
 ## December 19 · Tobin, Kez and the Arrivals doctor
 
 **Local reviews** · [Tobin 03](http://127.0.0.1:9113/check.html) · [Kez 04](http://127.0.0.1:9116/check.html#eyes) · [Doctor 04](http://127.0.0.1:9117/check.html) · [How to pin feedback](NEUTRAL-CAST.md#three-new-head-studies)
