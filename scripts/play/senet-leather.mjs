@@ -91,7 +91,7 @@ export function wornLeather(charts,kind,x,y,z,light,out,tmp){
 
 // Short radiating creases where the leather draws the cloth in. Keep
 // them in cloth coordinates so they follow the elbow around a turn.
-function clothRelief(x,y,z){
+export function clothRelief(x,y,z){
  const {abs,exp,sin,cos}=Math;
  const bell=x=>exp(-x*x);
  const u=abs(x),side=x>0?1:-1;

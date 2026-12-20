@@ -12,14 +12,14 @@ export function senetWorkwear(sheets,views){
  return {drill:[piece(1,186,817,68,78),piece(2,155,1077,53,77)],
   hide:[piece(1,329,1265,52,38),piece(2,338,1261,44,34)]};
 }
-const {sin,cos,exp,max,min,abs,floor}=Math;
-const sat=x=>max(0,min(1,x));
-const smooth=x=>sat(x)**2*(3-2*sat(x));
-const bell=x=>exp(-x*x);
-const tones={drill:1,panel:1.04,welt:.74,flap:1.12,piping:1.96,
- hide:1,upper:1.24,cap:1.06,lace:1.63,sole:.86,tread:.81};
 
 export function senetScuff(atlas,m,x,y,z,light,out,tmp){
+ const {sin,cos,exp,max,min,abs,floor}=Math;
+ const sat=x=>max(0,min(1,x));
+ const smooth=x=>sat(x)**2*(3-2*sat(x));
+ const bell=x=>exp(-x*x);
+ const tones={drill:1,panel:1.04,welt:.74,flap:1.12,piping:1.96,
+  hide:1,upper:1.24,cap:1.06,lace:1.63,sole:.86,tread:.81};
  const shoe=m.layer==='boots',kind=m.kind;
  const grain=sin(25.12*floor(x*2.1)+51.28*floor(y*2.1)-31.18*floor(z*2.1))*3481.54;
  const grit=grain-floor(grain)-.5;

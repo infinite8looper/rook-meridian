@@ -44,7 +44,7 @@ function shot(study,sheets,id,crop,samples,yaw,show){
  return resolveCoverage(high,w,h,samples);
 }
 
-function paint(sheet,view,[x,y,w,h]){
+export function paint(sheet,view,[x,y,w,h]){
  const p=Buffer.alloc(w*h*4);
  for(let i=0;i<h;i++){
   const j=4*((view.cell[1]+y+i)*sheet.w+view.cell[0]+x);
@@ -70,7 +70,7 @@ export function comparePortrait(contours,art,pixels){
  if(!shared)throw Error('No overlap');
  return {shared,missing,extra,iou:shared/(shared+missing+extra),sharedRGB:error/(3*shared)};
 }
-function image(raw,w,h,alt){
+export function image(raw,w,h,alt){
  const pixels=Buffer.from(raw);
  for(let i=0;i<pixels.length;i+=4){
   const a=pixels[i+3]/255;

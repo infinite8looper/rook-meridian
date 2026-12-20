@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Senet standing study
+
+**Local review** · [Standing 07](http://127.0.0.1:9112/) · [Hair sampling](http://127.0.0.1:9112/check.html#hair) · [Hands](http://127.0.0.1:9112/check.html#hands) · [Rebuild and measurements](SENET-FITTING.md#standing-study-07)
+
+Keep Reviews/senet-standing-07 on 9112 with its own 16-switch note log. The 03 head, 04 stance, 05 lower layers and 06 harness now appear together with Senet's hands and nails. Average finger error fell, the worst marks worsened, and the rear position of hands and feet still needs review. Outer curls improved all eight standing head outlines and worsened five close portraits. Turn them off to compare. Four samples reduced hair coverage error by 63–65% on this cut. See [the hair research](CAST-HAIR-RESEARCH.md) and [fitting lessons](CAST-FITTING-GUIDE.md#lessons-from-senet-07). All 88 targeted checks passed and the build verified. Independent exports matched exactly, including the comparison, data, meshes and render report. HTTP verified. Tested pin restoration and controls in a JavaScript VM. Computer Use reported the browser host unavailable, so layout and live performance remain open.
+
+**Next** · Check for new notes on the exact study that received each pin. Continue one person at a time with Tobin from the service door, using his own tobin-01 sheets and his 02 gallery baseline. Check the shape of the thinning curls, facial hair, ears and skin with his collar and work equipment hidden. Sixteen gallery identities including Tobin still need individual fitting, plus the wider animation cast. Keep neutral review separate from posing and game replacement. Only Rook has been accepted as usable.
+
 ## December 19 · Senet harness and notebook
 
 **Local comparisons** · [Harness and notebook 06](http://127.0.0.1:9111/) · [Trousers and boots 05](http://127.0.0.1:9110/) · [Shirt 04](http://127.0.0.1:9109/) · [Portrait 03](http://127.0.0.1:9108/check.html#portrait) · [Measurements and rebuild](SENET-FITTING.md)

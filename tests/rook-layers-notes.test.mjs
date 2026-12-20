@@ -6,7 +6,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {once} from 'node:events';
 import {serveLayers} from '../scripts/play/serve-layers.mjs';
 
-for(const count of [9,10,11])test('layer pins stay local to each review with '+count+' toggles',async t=>{
+for(const count of [9,10,11,16])test('layer pins stay local to each review with '+count+' toggles',async t=>{
  const root=mkdtempSync(join(tmpdir(),'rook-layer-test-')),site=join(root,'study');
  mkdirSync(site);
  t.after(()=>rmSync(root,{recursive:true,force:true}));

@@ -10,7 +10,7 @@ export function serveLayers(site){
   .map(name=>[name,readFileSync(join(site,name))]));
  if(existsSync(join(site,'hair.obj')))files.set('hair.obj',readFileSync(join(site,'hair.obj')));
  const index=files.get('index.html');
- const count=index.includes('data-flags="11"')?11:index.includes('data-flags="10"')?10:9;
+ const count=index.includes('data-flags="16"')?16:index.includes('data-flags="11"')?11:index.includes('data-flags="10"')?10:9;
  const study=digest(Buffer.concat([...files.values()]));
  // Optional read-only comparison. It never changes the pin namespace.
  if(existsSync(join(site,'check.html')))files.set('check.html',readFileSync(join(site,'check.html')));

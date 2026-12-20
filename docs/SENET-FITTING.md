@@ -1,5 +1,49 @@
 # Mara Senet · neutral fitting log
 
+## Standing study 07
+
+[Eight angles](http://127.0.0.1:9112/check.html#stance) · [Hands](http://127.0.0.1:9112/check.html#hands) · [Hair](http://127.0.0.1:9112/check.html#hair) · [Measurements](art-reference/hearth/senet-standing-07.json)
+
+The assembled study uses the 03 head, eyes and growth pattern, 04 standing solve and shirt, 05 trousers and boots, and 06 harness. The [new hand fit](../scripts/play/senet-hands.mjs) and optional outer curls are specific to Senet. It has 1,758,395 triangles for offline review. The current game actor remains unchanged.
+
+### Hands
+
+1. Preserve each wrist, trace three longitudinal rails across each of ten nail beds, and carry the boundary through both subdivision passes. The original vertex indices still drive the rig. The renderer assigns each triangle once to the body, hand or nail. The 2,432 nail faces belong to the continuous fingers.
+2. Adjust the hand and its rest joints together. Raise the knuckles, refine finger spacing and the pads, then check for intersections in the rounded export. No strict crossings appeared between the hands and the cuffs, pockets, body or equipment in the checked region. This checks the neutral position only.
+3. Use [four masked hand charts](../scripts/play/senet-palms.mjs) from the two enlarged rear views. Orient the cuticle and worn edge in each nail's own frame. Remove the wrist shadow with the shirt. The nail beds and fine creases are inferred at this scale.
+
+Compare against 04 anatomy after fixing both camera sets to the 06 trial. These errors are in native pixels of the corresponding painting.
+
+| Sheet | Marks | Mean before → after | Worst before → after |
+| --- | ---: | ---: | ---: |
+| Standing fingers | 200 | 3.92 → 3.22 | 9.29 → 9.92 |
+| Standing tips | 50 | 3.31 → 2.87 | 7.36 → 7.53 |
+| Rear fingers | 80 | 14.31 → 13.84 | 31.19 → 31.41 |
+| Rear tips | 20 | 13.61 → 13.20 | 26.09 → 27.49 |
+
+Review the right thumb on rear 2, the gap to the thigh pockets and the rear ankle spacing. Previous cameras restores the 04 angles and centres. The wider rear sleeve mismatch remains.
+
+### Curls
+
+The 03 tie looked too compact on the standing sheet. Adding 492 outer fibres crowded the profiles. The final 104 follow 48 guides. The 28 over the crown each carry three strands, and the other 20 carry one. Their roots are inside the original tied volume. Use **Outer curls** to compare with the 03 shape while leaving the face fixed.
+
+The [outline comparison](../scripts/play/senet-standing-audit.mjs) uses half coverage at four samples per pixel on the top 150 rows of the standing sheet, 236 on the rear sheet and 360 on the face sheet. All eight standing outlines improved. The front portrait gained 0.37 percentage points, while the other five portraits lost 0.17 to 1.16 points. Compare the painted curls as well as the segmentation. See [sampling results](CAST-HAIR-RESEARCH.md#standing-and-portrait-cross-check).
+
+### Reproduce the standing study
+
+Use the verified donor and Python setup in [the gallery guide](NEUTRAL-CAST.md#reproduce-the-review). For a fresh export use an unused folder and port. To restore existing pins, run only the server on the original folder.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export SENET_STANDING="$reviews/senet-standing-07"
+work=$(mktemp -d)
+node scripts/play/review-senet-standing.mjs "$ROOK_DONOR" "$SENET_STANDING"
+node scripts/play/senet-standing-audit.mjs "$SENET_STANDING" "$work/standing.json"
+cmp "$work/standing.json" docs/art-reference/hearth/senet-standing-07.json
+node --test tests/senet-standing.test.mjs tests/rook-layers-notes.test.mjs
+node scripts/play/serve-layers.mjs "$SENET_STANDING" 9112
+~~~
+
 ## Harness and notebook 06
 
 [Compare the harness](http://127.0.0.1:9111/) · [Measurements and render hashes](art-reference/hearth/senet-harness-06.json) · [Tests](../tests/senet-harness.test.mjs)
@@ -221,8 +265,3 @@ node scripts/play/senet-measure-audit.mjs "$ROOK_DONOR" "$SENET_BASELINE" "$work
 cmp "$work/face.json" docs/art-reference/hearth/senet-structure-01.json
 node --test tests/senet-measure.test.mjs
 ~~~
-
-### Next construction steps
-
-- Fit the trousers over this figure. Use the waistband under the shirt, thigh pockets with flaps, knee seam panels, inseam and folds above the laced boots. Check the stance against the floor, heel and toe boxes. Preserve the shirt and ankle positions. Do the upper harness and belt over the shirt and route the crossed straps around the yoke. Use the front sheet for the notebook pouch on Senet's left, even where rear views hide it. Check both hands against the pouch and cargo pockets.
-- Fit the hand skin and nails from the standing and rear crops. Inspect all assembled layers in a fresh rotatable, pinnable study. Keep the 03 and 04 folders intact. Hold posing and game replacement for Jeremy's review.

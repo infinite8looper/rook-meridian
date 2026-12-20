@@ -4,7 +4,13 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade and Marr have individual follow-up studies. The other 17 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. The other 16 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
+
+## Mara Senet 07 · full standing study
+
+[Compare eight angles](http://127.0.0.1:9112/check.html#stance) · [Hair sampling](http://127.0.0.1:9112/check.html#hair) · [Pin the right hand](http://127.0.0.1:9112/?view=body-3&focus=right) · [Fitting log](SENET-FITTING.md#standing-study-07)
+
+Open a pair to turn Senet and leave a pin. Compare **Outer curls** on and off in the standing profiles and the closer portraits. Inspect the hand next to the pocket in the two rear angles. Use **Previous cameras** to compare sleeve placement. Notes save the camera, layers and sampling choice for this study only.
 
 ## Mara Senet 06 · shoulder harness and notebook
 
@@ -28,7 +34,7 @@ The read-only sheet shows the shirt before webbing and the belt. Use **Overlay**
 
 [Compare the portraits](http://127.0.0.1:9108/check.html#portrait) · [Pin the left ear](http://127.0.0.1:9108/?view=face-5&focus=ear) · [Eyes and brows](http://127.0.0.1:9108/?view=face-1&focus=gaze) · [Notes](http://127.0.0.1:9108/notes) · [Fit and checks](SENET-FITTING.md)
 
-Switch off **Loose locks** to inspect the jaw and ears. Use **Hide hair** to see the underlying head. The standing model is still in progress. Keep her original gallery pins on 02.
+Switch off **Loose locks** to inspect the jaw and ears. Use **Hide hair** to see the underlying head. This is the original head study. Keep her original gallery pins on 02.
 
 ## Olin Marr 08 · eyes and ears
 

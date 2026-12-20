@@ -27,6 +27,12 @@ Use Node 22, ffmpeg, the local CC0 MPFB source and the Python environment descri
 
 For the pilot return the actor-specific source and tests, measured references and assumptions, a reproducible export and links, a per-view audit, a short list of remaining visual defects and proposed guide corrections. The initial gallery is a baseline only. Record a real comparison before advancing.
 
+## Lessons from Senet 07
+
+- [Inspect one assembled figure](http://127.0.0.1:9112/check.html) even after the layers pass separately. The head and equipment cast shadows. Compute them with all contributing geometry present even if the first view is a close crop. Switch the layers off and confirm their shadows disappear. Save the camera choice and all layer switches with a pin.
+- Trace nail beds along the individual finger surfaces. Continue those boundaries through subdivision and keep one connected hand for the rig. Split the surface into material groups only at draw time. Fit knuckle spacing and the rest joints together. Compare both fits with the same cameras after stance registration. Report the worst fingers as well as the mean.
+- Check the tied volume against the painted head in both the face and standing sheets. Hold the cut fixed for sampling comparisons, then hold sampling fixed for shape comparisons. Segmentation often leaves out wisps. Look at the actual rendered strands before choosing. [Senet's log](SENET-FITTING.md#standing-study-07) records the mixed result.
+
 ## Lessons from Senet 06
 
 - For [leather and hardware](SENET-FITTING.md#harness-and-notebook-06), inspect each clasp edge-on. Fold the supporting leather around the axle. Trace physical attachments from the belt out to each component using the rounded geometry. Test that metal never cuts the shirt or body. Repeat after moving any fitting.

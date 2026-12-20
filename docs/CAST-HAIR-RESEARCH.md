@@ -12,6 +12,12 @@ This is a research note and a proposed workflow. The two test subjects are [Nami
 
 [Senet 03](SENET-FITTING.md#portrait-03) tests the same sampling and lighting with her own hairline, growth directions and four hair pigment regions. [Compare the layers](http://127.0.0.1:9108/check.html#layers). For a high tie, seat the two masses separately and check where they meet at rear oblique angles. A coil with a convincing front view can collapse to a spike in profile. Rotate its plane and check the silhouette again. Compute contact shadow from the visible mass in rest space so it disappears with the layer. Test fast preview and settled rendering separately.
 
+## Standing and portrait cross-check
+
+[Senet 07](http://127.0.0.1:9112/check.html#hair) shows the painting and three renders of the same 3D curls. The [audit](art-reference/hearth/senet-standing-07.json) counts **all** visible hair in each 212 × 154 crop. It divides summed absolute coverage error by visible hair area in the 16-sample reference. Four samples per pixel cut that error by 65.2% at the forehead, 63.7% and 63.2% at the temples and 62.9% at the high tie relative to one sample. The viewer uses four samples at rest on canvases up to 1.5 million pixels unless the outline or fast option is enabled.
+
+Changing the cut gave a different result. Thick groups of hanging curls flared sideways. After testing them in both profiles and from behind, we kept a lighter set of 104 outer fibres rooted in the existing tie. In the viewer, switch **Outer curls** off to check the tighter silhouette. All eight standing head crops gained overlap, while five close portraits lost some. Preserve the choice for review. These are offline tests. Measure frame time and memory on the target mobile and desktop devices before choosing how much of the groom to carry into play.
+
 ## What the current renderer can see
 
 [The neutral rasterizer](../scripts/play/tailor-render.mjs) tests the pixel centre, culls back faces and saves one winning depth, mesh ID and rest position for the finish function. A narrow ribbon can cover a third of a pixel and contribute either all its colour or none. Blurring the winning colour afterwards cannot recover the hair or skin that lost that test.

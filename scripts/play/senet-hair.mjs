@@ -416,3 +416,39 @@ function earLocks(skin){
  }
  return out;
 }
+
+// Standing sheets 3, 4 and 5 show air between longer loops outside the
+// short, tightly gathered hair. Root these in the existing tie, leaving
+// the hairline, ears and sweep of portrait 03 alone. Give each bundle
+// one bend plane, with smaller offsets along it for individual filaments.
+export function senetOuterCurls(){
+ const rand=sequence(379462),out=[];
+ for(let i=0;i<48;i++){
+  const side=i%2?1:-1,crown=i<28;
+  const a=side*(crown?.73+2.36*rand():2.04+1.13*rand());
+  const b=crown?.28+.55*rand():.73+1.25*rand();
+  const base=tiedPoint(a,b,-6),tilt=side*(.29+.88*rand());
+  const x=sin(a),z=cos(a),cb=cos(b),sb=sin(b);
+  const direction=[x*sb,cb,z*sb],tangent=[z,0,-x],down=[x*cb,-sb,z*cb];
+  const phase=rand()*2*PI,spin=(rand()<.5?-1:1)*(1.27+rand()*1.64)*2*PI;
+  const distance=crown?19+rand()*23:37+rand()*28;
+  const width=9+rand()*8,height=crown?15+rand()*10:21+rand()*10;
+  const copper=.34+.53*rand(),kink=rand()*PI;
+  for(let j=0;j<(crown?3:1);j++){
+   const path=[],offset=phase+.33*rand(),slip=.94+.13*rand();
+   const r=width*(.85+.26*rand()),reach=height+2*rand();
+   for(let k=0;k<=48;k++){
+    const t=k/48,u=offset+spin*t+.28*sin(t*9+kink);
+    const rise=sin(PI*t*.89),radius=r*rise**.64;
+    const l=radius*(sin(u)+.16*sin(2.2*u+kink)),v=radius*cos(u);
+    const bend=reach*rise+l*.47,drift=distance*t*slip;
+    path.push(base.map((q,d)=>q+bend*direction[d]+(l+drift*sin(tilt))*tangent[d]+(v+drift*cos(tilt))*down[d]));
+   }
+   const part=strand('Senet • tied curl coil '+i+' / '+j,'hair',path,
+    (crown&&j===0?.36:.178)+rand()*.1,copper+.115*rand());
+   part.control='coils';
+   out.push(part);
+  }
+ }
+ return out;
+}
