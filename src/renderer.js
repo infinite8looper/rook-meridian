@@ -350,8 +350,11 @@ class SpaceRenderer{
   // The fitted cast owns the two speech attributes only during these
   // draws. Position and normal share an affine blend in rest space.
   void castPose(inout vec3 point,inout vec3 n){
+   // The integer part names the finish. Signed sub-half-metre finger
+   // offsets share the attribute so the rig still fits WebGL 1.
+   float f=floor(aSpeechN.z+.5);
    if(aP.y>1.32)point.y-=dot(aSpeechN.xy,castControls.zw);
-   else point.xy+=aSpeechN.xy*castControls.y;
+   else point+=vec3(aSpeechN.xy,aSpeechN.z-f)*castControls.y;
    int i=int(aSpeech.x)*3,j=int(aSpeech.y)*3;
    vec4 x=mix(castRows[i],castRows[j],aSpeech.z);
    vec4 y=mix(castRows[i+1],castRows[j+1],aSpeech.z);
@@ -362,7 +365,6 @@ class SpaceRenderer{
    vec3 wn=orient*n,view=normalize(-relativePos-orient*point);
    float facing=min(1.,abs(dot(view,wn)));
    float day=max(0.,dot(wn,vec3(-.802,.54,-.257)));
-   float f=aSpeechN.z;
    float edge=(1.-facing)*(1.-facing)*day*(f==1.?.52:f==2.?.31:.28);
    float shine=max(0.,dot(wn,normalize(view+vec3(.488,.814,-.315))));
    float gloss=pow(shine,f==3.?64.:f==4.?24.:16.)*(f==3.?.38:f==4.?.108:f==1.?.085:f==2.?.052:.026);
