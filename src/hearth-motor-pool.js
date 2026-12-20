@@ -383,7 +383,12 @@ function showMotorPool(speaker,line){
  motorCast.preload();
  const record=p.recruitment,prior=record.bayMoment;
  const sameLine=prior?.line===line;
- motorPoolVisit={speaker,line,age:sameLine?prior.age:0,clock:prior?.clock||0};
+ // The player can ask about the assignment partway through the pass.
+ // Keep the performance clock separate from the new line's voice cue.
+ const clock=prior?.clock||0,age=sameLine?prior.age:0;
+ const offer=hearthMeetings.outfit.length;
+ const passStart=record.outfit===offer?clock-age:record.outfit>offer?prior?.passStart:undefined;
+ motorPoolVisit={speaker,line,age,clock,passStart};
  for(const name of ['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials','rook-skin','arrival-faces','arrival-workwear','hearth-bar-workwear','hearth-bar-cast','kade-skin','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';renderMotorPool(0);
@@ -398,30 +403,40 @@ function motorPoolParty(record,view){
  const stage=record.outfit,offer=hearthMeetings.outfit.length;
  // Smooth acceleration into and out of a planted pose. The push is
  // slower than the pickup. Kade lifts first and withdraws in an arc.
+ const carried=stage>offer&&Number.isFinite(view.passStart);
+ const transfer=stage===offer||carried;
+ const elapsed=carried?view.clock-view.passStart:view.age;
  const reach=(start,end)=>{
-  if(stage!==offer)return +(stage>offer);
-  const t=clamp((view.age-start)/(end-start),0,1);
+  if(!transfer)return +(stage>offer);
+  const t=clamp((elapsed-start)/(end-start),0,1);
   return t*t*t*(10+t*(6*t-15));
  };
  const slide=reach(1.05,2.65),release=reach(2.55,3.23);
  const receive=reach(2.66,3.23);
- const tag=[93.91,.980,3.36-.39*slide],speaking=s=>view.speaker===s?recordedJaw(hearthSpeech[VoiceBank.key(view.line,s)],view.age):0;
+ const fold=reach(2.92,4.26),settle=reach(3.43,4.48);
+ // Set the plate beyond the planted fingers. Keep the leather loop
+ // on their far side until it clears, then draw the key in to Rook.
+ const offset=.123*(1-slide*slide);
+ const tag=[93.91+offset,.980,3.36-.39*slide],speaking=s=>view.speaker===s?recordedJaw(hearthSpeech[VoiceBank.key(view.line,s)],view.age):0;
  const glance=(start,settle,back,up)=>{
   // Follow the loaner when it comes up. Other lines stay with the
   // speaker instead of restarting the tag exchange on every cut.
-  if(stage!==offer&&stage!==1&&stage!==2)return 0;
-  return arrivalEase(view.age,start,settle)*(1-arrivalEase(view.age,back,up));
+  if(!transfer&&stage!==1&&stage!==2)return 0;
+  return arrivalEase(elapsed,start,settle)*(1-arrivalEase(elapsed,back,up));
  };
- const offerFocus=glance(.34,1.06,2.96,3.83),receiveFocus=glance(.57,1.32,3.46,4.27);
+ // Leave one beat with both pilots studying the stamped plate.
+ // Let Kade check his reaction before he looks up to answer.
+ const offerFocus=glance(.34,1.06,transfer?4.43:2.96,transfer?5.34:3.83);
+ const receiveFocus=glance(.57,1.32,transfer?4.83:3.46,transfer?5.72:4.27);
  // A shift of weight leads the hand. Ease back after the other pilot
  // has control of the clasp. Carry the final stance across dialogue cuts.
- const transfer=stage===offer;
- const brace=stage>offer?1:transfer?arrivalEase(view.age,2.13,3.19):0;
- const lead=transfer?arrivalEase(view.age,.81,2.52)*(1-arrivalEase(view.age,2.72,3.65)):0;
+ const brace=transfer?arrivalEase(elapsed,2.13,3.19):+(stage>offer);
+ const lead=transfer?arrivalEase(elapsed,.81,2.52)*(1-arrivalEase(elapsed,2.72,3.65)):0;
  // The officer initiates the pass. Rook follows her gaze a beat
  // later. The eyes acquire the object first, then track it as the
  // head catches up. Aim for the partner's leaned eye line.
- const offerEyes=glance(.27,.61,2.89,3.40),receiveEyes=glance(.48,.82,3.37,3.88);
+ const offerEyes=glance(.27,.61,transfer?4.33:2.89,transfer?4.94:3.40);
+ const receiveEyes=glance(.48,.82,transfer?4.73:3.37,transfer?5.26:3.88);
  const rookFrom=invited?V.add(officer,[.265,1.50,-.12]):V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
  const officerFrom=V.add(rook,[.29-.11*brace,1.47,.17+.08*brace]),officerTo=stage===2?pos:tag;
  const cast=[
@@ -434,13 +449,13 @@ function motorPoolParty(record,view){
    {role:'fitter',pos:fitter,yaw:-Math.PI/2,phase:.55,along:push,distance:5.85,seatLean:-.10,
     sight:[fitterFrom,pos],focus:checkShip,look:V.mix(fitterFrom,pos,checkShip),jaw:0,grips:rails}
  ];
- if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,load:lead,attention:offerEyes,focus:offerFocus,seatLean:-.22,restHands:true,
+ if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,load:lead,fold,settle,attention:offerEyes,focus:offerFocus,seatLean:-.22-1.4*offset,restHands:true,
    sight:[officerFrom,officerTo],look:V.mix(officerFrom,officerTo,offerFocus),jaw:speaking('Kade'),
-   pad:[93.916-.036*Math.sin(Math.PI*release),.9896+.055*Math.sin(Math.PI*release)-.0106*release,tag[2]-.013+.31*release],
+   pad:[tag[0]+.006-.036*Math.sin(Math.PI*release),.9896+.055*Math.sin(Math.PI*release)+.051*release,tag[2]-.013+.31*release],
    press:1-release,reachAcross:slide*(1-release),
    palmPitch:s=>s>0?-.24*(1-release):0,
-   supportMark:[93.87,1.004,3.692],
-   grips:s=>s<0?[93.831,1.004,3.852]:[93.87,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
+   supportMark:[93.858,1.004,3.494],
+   grips:s=>s<0?[93.831,1.004,3.852]:[tag[0]-.04,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
  else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
  let camera;
  if(cameraMode==='pair')camera=lookAt([95.33,1.408,3.28],[93.71,1.212,3.153],.553);
@@ -516,7 +531,7 @@ function drawMotorPool(room){
 function renderMotorPool(dt){
  if(!p?.recruitment||!motorPoolVisit||motorCast.loading())return;
  const view=motorPoolVisit;view.age+=dt;view.clock+=dt;
- p.recruitment.bayMoment={age:view.age,clock:view.clock,line:view.line};
+ p.recruitment.bayMoment={age:view.age,clock:view.clock,line:view.line,passStart:view.passStart};
  renderHearthArrival(hearthArrivalEnd,motorPoolParty(p.recruitment,view));
 }
 

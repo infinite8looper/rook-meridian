@@ -35,7 +35,7 @@ npm run build:verify
 node scripts/play/airframe-review.mjs "$reviews"
 ~~~
 
-The game requests the four files on entering Hearth recruitment. A restored motor pool also requests them. A failed request falls back to the previous actor for that role. Both renderers share the joint transforms and material atlas. On WebGL with at least 512 vertex uniform vectors and a successful shader link, the two pilots keep static vertex and index buffers. The game uploads their joint rows and four controls per pilot, then samples only the hands on the CPU for contact shadows. The other actors and the fallback path retain CPU deformation. Software recomputes normals from posed triangles while the vertex shader rotates blended bind normals. Software expands the corners and interpolates each vertex colour with perspective correction, including at the near clipping plane. Directional lighting, small curls and cloth grain can differ from the neutral study. Other game rooms retain their existing actors.
+The game requests the four files on entering Hearth recruitment. A restored motor pool also requests them. A failed request falls back to the previous actor for that role. Both renderers share the joint transforms and material atlas. On WebGL with at least 512 vertex uniform vectors and a successful shader link, the two pilots keep static vertex and index buffers. The game uploads their joint rows and four controls per pilot, then samples the hands and a sparse set of sleeve points on the CPU for contact shadows. The other actors and the fallback path retain CPU deformation. Software recomputes normals from posed triangles while the vertex shader rotates blended bind normals. Software expands the corners and interpolates each vertex colour with perspective correction, including at the near clipping plane. Directional lighting, small curls and cloth grain can differ from the neutral study. Other game rooms retain their existing actors.
 
 ## Preserving detail in motion
 
@@ -78,11 +78,19 @@ In the top and side views, check where the middle knuckle points relative to the
 For this shot, watch Kade start lifting at 2.55 seconds. Rook starts his reach at 2.66 seconds. Check both cuffs at 2.94 seconds and the plate contact at 3.23 seconds. On earlier revisions, accelerating Rook into the gesture caused the pilots’ sleeves to cross. These are shot-specific limits and timings. Repeat the fit from the individual measurements for the next person.
 
 ~~~sh
-ROOK_SWEEP=1 node --test --test-name-pattern='both fitted hands' tests/motor-cast.test.mjs
+ROOK_SWEEP=1 node --test --test-name-pattern='both fitted hands|clears her planted' tests/motor-cast.test.mjs
 node scripts/check-scene-shaders.mjs
 ~~~
 
-The expanded check samples 146 poses at 60 Hz in the tag region. It compares the two actors and the tag against each other. Self-contact and the whole room need separate checks. The shader check uses glslangValidator. Run both from the expansion checkout.
+The first check samples 146 poses at 60 Hz in the tag region. It compares the two actors and the tag against each other. The second samples Kade’s arms through the fold at 60 Hz, plus four settled poses through a breath. It checks for sleeve crossings and probes for support by moving a copy of the upper sleeve down 3 mm. Neither check covers the whole room or every form of self-contact. The shader check uses glslangValidator. Run both from the expansion checkout.
+
+### Fitting a folded arm
+
+1. Locate the elbow creases and wrists on the approved neutral study. Start from the desired contact marks in the artwork. Fit shoulder height, lean and elbow and wrist positions using the measured upper and lower arm lengths. Check the camera, both side views and the view from above. A single inspection angle hid an arm suspended several centimetres above the other.
+2. Keep Kade’s left wrist planted. Swing her right hand over the other forearm in a rising arc from 2.92 to 4.26 seconds. Guide her elbow forward as she turns her wrist inward. Measure the distance to the leaned spine because the elbow passes in front of the chest. The hand can cross the body’s centre while the elbow still has ample clearance.
+3. Settle the shoulders from 3.43 to 4.48 seconds. At rest the right wrist is at (93.820, 1.119, 3.595) m. Let the shoulder absorb small breathing movements without forcing one cuff through the other. Retain the bend of each relaxed finger on top of the sleeve. Include the moving cuffs when computing tabletop shadows.
+4. Run the checks again from the start. Changing the support hand can break an earlier part of the gesture. The first folded pose put the tag’s leather loop under the planted fingers. The revised plate starts 123 mm farther out and curves back once the loop clears. Also check the low-detail fallback’s reach and the visual gap between the hand and sleeve.
+5. Check the **Fold** pin frame at 4.37 seconds, then **Reaction** at 5.86. Test advancing the conversation at several points and reloading during the next line. Keep the same gesture clock while restarting the voice clock. Earlier saves without a recorded transfer start use the final pose on the assignment page.
 
 ## Fixed-rate motion check
 
@@ -90,17 +98,17 @@ Generate a new silent clip from the target checkout with Node 22 and FFmpeg. Thi
 
 ~~~sh
 out="$(mktemp -d)"
-node scripts/play/motor-pool-frames.mjs pair 0 144 | ffmpeg -loglevel error -f rawvideo -pix_fmt rgba -s 1280x720 -r 30 -i pipe:0 -c:v libx264 -pix_fmt yuv420p -crf 15 -movflags +faststart "$out/handover.mp4"
+node scripts/play/motor-pool-frames.mjs pair 0 180 | ffmpeg -loglevel error -f rawvideo -pix_fmt rgba -s 1280x720 -r 30 -i pipe:0 -c:v libx264 -pix_fmt yuv420p -crf 15 -movflags +faststart "$out/handover.mp4"
 ffprobe -v error -show_entries stream=nb_frames,duration,avg_frame_rate "$out/handover.mp4"
 ~~~
 
-The expected length is 144 frames over 4.8 seconds. Use `tag` for the close view of the transfer. `bench`, `clerk` and `fitter` are also available. Frame ranges include the first frame and exclude the last. On a slow machine you can render consecutive ranges separately, then concatenate them in order.
+The expected length is 180 frames over 6 seconds. Use `tag` for the close view of the transfer. `bench`, `clerk` and `fitter` are also available. Frame ranges include the first frame and exclude the last. On a slow machine you can render consecutive ranges separately, then concatenate them in order.
 
-For 288 full HD frames over the same 4.8 seconds, run the following from the gameplay checkout.
+For 360 full HD frames over the same 6 seconds, run the following from the gameplay checkout.
 
 ~~~sh
 out="$(mktemp -d)"
-ROOK_HD=1 node scripts/play/motor-pool-frames.mjs pair 0 288 | ffmpeg -loglevel error -f rawvideo -pix_fmt rgba -s 1920x1080 -r 60 -i pipe:0 -c:v libx264 -pix_fmt yuv420p -crf 15 -movflags +faststart "$out/handover.mp4"
+ROOK_HD=1 node scripts/play/motor-pool-frames.mjs pair 0 360 | ffmpeg -loglevel error -f rawvideo -pix_fmt rgba -s 1920x1080 -r 60 -i pipe:0 -c:v libx264 -pix_fmt yuv420p -crf 15 -movflags +faststart "$out/handover.mp4"
 ~~~
 
 In the [live player](http://127.0.0.1:9221/motor-pool.html), record the camera name, time, renderer, reported fps and playback speed with any feedback. The meter counts displayed preview callbacks during playback. Compare the same moment at 1× and ¼× with the fixed-rate take to separate uneven frame delivery from a bad pose.

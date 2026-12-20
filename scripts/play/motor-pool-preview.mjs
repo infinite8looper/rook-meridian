@@ -10,7 +10,7 @@ function viewer(){
  const report=error=>{state.textContent=error.message||String(error);play.disabled=true};
  let startTime,frames=0;
  let previous,playing=true,age=0,view='bench',dirty=true;
- const duration=()=>view==='fitter'?12:4.8;
+ const duration=()=>view==='fitter'?12:6;
  function toggle(){
   if(age>=duration())age=0;
   startTime=undefined;dirty=true;playing=!playing;play.textContent=playing?'Pause':'Play';
@@ -102,7 +102,7 @@ export function installPreview(root){
  <span id="take-state">Loading dressed cast…</span></div>
  <div><button id="take-play">Pause</button><button id="take-restart">Replay</button>
  <select id="take-speed" aria-label="Playback speed"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
- <input id="take-time" aria-label="Time" type="range" min="0" max="4.8" step=".01" value="0"><output id="take-clock"></output><output id="take-rate" title="Measured display frames per second"></output>
+ <input id="take-time" aria-label="Time" type="range" min="0" max="6" step=".01" value="0"><output id="take-clock"></output><output id="take-rate" title="Measured display frames per second"></output>
  <a href="http://127.0.0.1:9220/#bench" target="_blank">Compare &amp; pin ↗</a></div></aside>`;
  const memory=`<script>const pilotMemory=new Map();
  Object.defineProperty(window,'localStorage',{value:{getItem:k=>pilotMemory.get(k)??null,setItem:(k,v)=>pilotMemory.set(k,String(v)),removeItem:k=>pilotMemory.delete(k)}});

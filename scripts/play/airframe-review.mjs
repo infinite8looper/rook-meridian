@@ -100,7 +100,7 @@ export function benchRenderer(run,decode,w,h){
 function bench(run,decode){
  const w=1672,h=941,get=benchRenderer(run,decode,w,h);
  const shots=[];
- for(const [name,mode,age] of [['Offer','bench',1.58],['Pass','bench',2.57],['Receipt','bench',3.55],['Grip','tag',1.58],['Release','tag',3.55],['Berth','airframe',1.97],['Gun','gun',1.97],['Portraits','pair',.32],['Clerk','clerk',1.58],['Fitter','fitter',1.58]]){
+ for(const [name,mode,age] of [['Offer','bench',1.58],['Pass','bench',2.57],['Receipt','bench',3.55],['Grip','tag',1.58],['Release','tag',3.55],['Berth','airframe',1.97],['Gun','gun',1.97],['Portraits','pair',.32],['Clerk','clerk',1.58],['Fitter','fitter',1.58],['Fold','bench',4.37],['Reaction','pair',5.86]]){
   shots.push({name,age,mode,image:png(get(mode,age),w,h)});
  }
  return shots;

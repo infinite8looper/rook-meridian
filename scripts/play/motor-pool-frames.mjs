@@ -7,7 +7,7 @@ import {benchRenderer} from './airframe-review.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 
 const hd=process.env.ROOK_HD==='1',fps=hd?60:30;
-const view=process.argv[2]||'pair',first=Number(process.argv[3]??0),end=Number(process.argv[4]??4.8*fps);
+const view=process.argv[2]||'pair',first=Number(process.argv[3]??0),end=Number(process.argv[4]??6*fps);
 if(!['pair','bench','tag','clerk','fitter'].includes(view)||
    !Number.isInteger(first)||!Number.isInteger(end)||first<0||first>=end||end>14*fps||process.stdout.isTTY)
  throw Error('Pipe frames to FFmpeg and use a camera with a valid frame range.');

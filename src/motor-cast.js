@@ -231,7 +231,19 @@ const motorCast=(()=>{
    return {center,radius};
   });
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
-  if(role==='rook'||role==='kade')data.press=fitPress(data);
+  if(role==='rook'||role==='kade'){
+   data.press=fitPress(data);
+   // Keep the finger samples dense. Pick one point per 6 mm cell
+   // on the sleeves, before posing, so nearby folds cast stable shadows.
+   const unique=new Set(),samples=Array.from(data.handPoints);
+   for(let i=0;i<size;i++){
+    const j=3*i,y=xyz[j+1];
+    if(palm[i]||y<.79||y>1.235||!/sleeve|arm|band|lining|trim/.test(labels[materials[i]])||Math.abs(xyz[j])<.145)continue;
+    const cell=Math.floor(xyz[j]/.006)+256*Math.floor(y/.006)+65536*Math.floor(xyz[j+2]/.006);
+    if(!unique.has(cell)){unique.add(cell);samples.push(j)}
+   }
+   data.shadowPoints=Uint32Array.from(samples);
+  }
   mapPigment(data,materials);
   if(support&&data.press){
    // This hand is fixed to the worktop throughout the exchange.
@@ -316,7 +328,7 @@ const motorCast=(()=>{
   // when it bears weight, leaving more flexion on the little finger.
   // Fit both extremes once, without baking the pose into the pigment UVs.
   const open=rook?[[.16,.07,0],[.15,.47,.29],[.13,.39,.28],[.11,.36,.23],[.08,.33,.21]]
-                 :[[.09,.06,0],[.14,.41,.23],[.15,.34,.22],[.14,.34,.20],[.10,.30,.17]];
+                 :[[.08,.04,0],[.02,.23,.15],[.005,.15,.13],[.01,.11,.09],[0,.11,.07]];
   const {xyz}=data,end=xyz.slice(),rest=xyz.slice(),pads=[];
   for(const j of data.handPoints){
    const x=xyz[j],y=xyz[j+1],z=xyz[j+2];
@@ -402,12 +414,16 @@ const motorCast=(()=>{
   const stride=along*12*Math.PI/distance,swing=gait*Math.sin(stride);
   const breath=.0024*Math.sin(time*1.56+phase*4);
   const rook=role==='rook',lead=actor.load||0,focus=actor.focus||0,sideLoad=rook?-1:1;
-  const tilt=restHands?(rook?-.607+.045*lead:-.52-.114*lead)-.024*focus:actor.seatLean||-.02;
-  const turn=restHands?sideLoad*(-.177-(rook?-.158:.074)*lead+.09*(1-focus)):.03*swing;
-  const roll=restHands?sideLoad*(.053-.099*lead):.015*swing;
+  const fold=actor.fold||0,settle=actor.settle||0;
+  // Transfer the weight before the look up. Once supported, the
+  // forearms stay put as the head turns toward the other pilot.
+  const lean=focus*(1-settle);
+  const tilt=restHands?(rook?-.607+.045*lead:-.52-.114*lead-.113*settle)-.024*lean:actor.seatLean||-.02;
+  const turn=restHands?sideLoad*(-.177-(rook?-.158:.074)*lead+.09*(1-lean)):.03*swing;
+  const roll=restHands?sideLoad*(.053-.099*lead-.13*settle):.015*swing;
   const torso=V.basis(turn,tilt,roll);
   const pivot=[0,.93,0],belt=restHands?
-   [sideLoad*(-.014+(rook?.009:.035)*lead),.908+breath-.006*lead,-.054+(rook?-.018:.022)*lead]:
+   [sideLoad*(-.014+(rook?.009:.035)*lead+.011*settle),.908+breath-.006*lead-.020*settle,-.054+(rook?-.018:.022)*lead+.057*settle]:
    [.028*swing,.918+breath-gait*(.037+.019*Math.cos(2*stride)),0];
   const chest=p=>mountToWorld(V.sub(p,pivot),belt,torso,1);
   const pelvis=V.basis(turn*.22,tilt*.25,roll*.28);
@@ -425,12 +441,13 @@ const motorCast=(()=>{
   // to the eyes and cause a sudden turn as the tag changes hands.
   const sight=target=>{
    const d=V.sub(local(target),V.add(head,[0,.10,.09]));
-   return [turn+clamp(Math.atan2(d[0],d[2])-turn,-1.06,1.06),
-     clamp(Math.atan2(d[1],Math.hypot(d[0],d[2]))*.63,tilt-.31,tilt+.53)];
+   return [turn+clamp(Math.atan2(d[0],d[2])-turn,-1.06,1.06+.15*fold),
+     clamp(Math.atan2(d[1],Math.hypot(d[0],d[2]))*.63,tilt-.31,tilt+.53+.10*settle)];
   };
   const from=sight(actor.sight?.[0]||actor.look),to=actor.sight?sight(actor.sight[1]):from;
   const glance=from[0]+(to[0]-from[0])*focus,pitch=from[1]+(to[1]-from[1])*focus;
-  const bank=.016*Math.sin(1.3*time+phase)+roll*.56,gaze=V.basis(glance*.85,pitch,bank);
+  const bank=.016*Math.sin(1.3*time+phase)+roll*.56,headYaw=glance*(.85+.10*fold);
+  const gaze=V.basis(headYaw,pitch,bank);
   const matrices=[];matrices[1]=transform(neck,head,gaze);
   if(data.orbits)for(const [i,{center,radius}] of data.orbits.entries()){
    const origin=mountToWorld(V.sub(center,neck),head,gaze,1);
@@ -457,7 +474,9 @@ const motorCast=(()=>{
    const shoulder=chest(s);
    if(active){
     shoulder[2]+=rook?-.005*lead:.022*lead;
-    shoulder[1]-=.011*lead;
+    // Once the cuff settles, let the shoulder girdle absorb the
+    // small breathing displacement while the sleeve bears weight.
+    shoulder[1]-=.011*lead+settle*(breath-.0021);
    }
    let wrist=chest(w),hand=torso;
    if(grips){
@@ -478,7 +497,7 @@ const motorCast=(()=>{
     let aim=direction;
     // Align the middle knuckle with the forearm as the grip relaxes.
     if(active)aim+=(1-amount)*(rook?.04:-.27)+amount*((rook?1.34:2.57)-yaw-direction)-sweep;
-    else if(brace)aim=(rook?1.16:1.93)-yaw;
+    else if(brace)aim=(rook?1.16:2.79)-yaw;
     // These are wrist angles. The fallback actor has a rigid hand with
     // a different rest axis and keeps its own palmPitch in the room.
     const pitch=active?(role==='rook'?-.55:-.33)*amount+(rook?-.36:-.32)*(1-amount):brace?(data.support?.pitch??(rook?.065:-.128)):0;
@@ -508,12 +527,30 @@ const motorCast=(()=>{
      wrist=V.sub(contact,mountToWorld([pad[0]*.001-w[0]+side*.018*amount,pad[1]*.001-w[1]-.013*amount,pad[2]*.001-w[2]],[0,0,0],hand,1));
      wrist[1]=contact[1]-low;
     }
+    if(active&&fold){
+     // Lift over the support hand before resting on the other cuff.
+     // Rotate about the wrist as the elbow comes in under the shoulder.
+     const dest=local([93.82,1.119,3.595]);
+     wrist=V.mix(wrist,dest,fold);
+     const arc=Math.sin(Math.PI*fold);
+     wrist[0]-=.035*arc;
+     wrist[1]+=.068*arc;
+     wrist[2]+=.064*arc;
+     const folded=V.basis(aim+(.094-yaw-aim)*fold,pitch+(-.05-pitch)*fold+.11*arc,roll+(-.31-roll)*fold);
+     hand=[folded[1],V.mul(folded[2],-1),V.mul(folded[0],-1)];
+    }
    }
    let pole=[side*.42,-.65,-.77];
    // Let the planted forearm take weight near the edge of the bench.
    // The free elbow has to swing wider to clear the ribs during the pass.
-   if(brace)pole=[side*(rook?.23:.19),-.88,-.98];
+   // The left forearm stays across the desk. Guide the right elbow
+   // forward as it closes, keeping the two cuffs on separate paths.
+   if(brace)pole=rook?[side*.23,-.88,-.98]:V.sub(local([93.748,1.053,3.794]),shoulder);
    if(active)pole=rook?V.add([-1.38,-.80,-.55],V.mul(hand[1],.42)):[1.29,-.78,-.69];
+   if(active&&fold){
+    pole=V.mix(pole,V.mul(V.sub(local([93.740,1.04,3.365]),shoulder),5),fold);
+    pole[0]+=.27*Math.sin(Math.PI*fold);
+   }
    const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),pole);
    const hip=hipAt(h),ankle=steps[+(side>0)];
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
@@ -535,7 +572,7 @@ const motorCast=(()=>{
    // pinches the neck when looking across the bench.
    for(let i=0;i<=32;i++){
     const f=i/32;
-    matrices[16+i]=transform(neck,head,V.basis(turn+(glance*.85-turn)*f,
+    matrices[16+i]=transform(neck,head,V.basis(turn+(headYaw-turn)*f,
      tilt+(pitch-tilt)*f,roll+(bank-roll)*f));
    }
   }
@@ -549,8 +586,8 @@ const motorCast=(()=>{
    for(let i=1;i<matrices.length;i++)if(matrices[i])rows.set(matrices[i],i*12);
    controls[0]=1;controls[1]=amount;controls[2]=(actor.jaw||0)*.013;controls[3]=close;
   }
-  // Only the hand contacts need positions on the CPU in a device draw.
-  const samples=device?data.handPoints:null;
+  // Only shadow samples need positions on the CPU in a device draw.
+  const samples=device?data.shadowPoints:null;
   for(let k=0,count=samples?samples.length:first.length;k<count;k++){
    const j=samples?samples[k]:3*k,i=samples?j/3:k;
    const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
@@ -630,14 +667,17 @@ const motorCast=(()=>{
    prepared(data,actor,room.age,r);
    const {p}=data.mesh;
    const c=Math.cos(actor.yaw),s=Math.sin(actor.yaw);
-   const samples=data.handPoints;
+   const samples=data.shadowPoints||data.handPoints;
    for(let i=0;i<samples.length;i++){
     const j=samples[i],y=p[j+1]-benchY;
     if(y>.17)continue;
     const x=floor((actor.pos[0]-contact.x0+c*p[j]+s*p[j+2])*density);
     const z=floor((actor.pos[2]-contact.z0+c*p[j+2]-s*p[j])*density);
     if(x<0||z<0||x>=w||z>=h)continue;
-    const k=z*w+x;
+    // Merge distant samples under the broad part of the penumbra.
+    // Near the contact patch use every 5 mm cell.
+    const step=y>.078?4:y>.032?2:1;
+    const k=(z-z%step)*w+x-x%step;
     if(low[k]===Infinity)cells[count++]=k;
     if(y<low[k])low[k]=y;
    }
@@ -645,7 +685,9 @@ const motorCast=(()=>{
   if(!count)return null;
   contact.pixels.fill(255);
   for(let i=0;i<count;i++){
-   const k=cells[i],x=k%w,z=(k/w)|0,y=max(0,low[k]);
+   const k=cells[i],y=max(0,low[k]);
+   const centre=y>.078?1.5:y>.032?.5:0;
+   const x=k%w+centre,z=((k/w)|0)+centre;
    low[k]=Infinity;
    penumbra(x,z,2.5+100*y,184/(1+24*y));
    for(const [lx,ly,lz,power] of hearthBenchLamps){
