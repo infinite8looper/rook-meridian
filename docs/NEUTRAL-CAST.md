@@ -6,7 +6,7 @@
 
 [Earlier gallery 02](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have dressed pin viewers too. The medical porter and orderly have dressed studies and the fitter has a separate portrait. The clerk, Slate medic, guard and port watch still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have dressed pin viewers too. The medical porter and orderly have dressed studies and the fitter has a separate portrait. The clerk, Slate medic and port watch have separate head studies. The guard still has only a first pass. No pose, action, or in-game replacement has been approved here.
 
 ### Restarting on the review Mac
 
@@ -20,6 +20,14 @@ node scripts/play/cast-desk.mjs
 ```
 
 For an offline check, run `node scripts/play/cast-restore.mjs "$reviews" --check`. These archives and pin logs live outside the repository. To publish a new local study, update its record in `scripts/play/cast-desk.json` with the exact study hash from its viewer and the zero-based embedded PNG index in its comparison. Inspect that frame against the source pair to confirm it shows the model. The desk reads changes on reload. Retain the previous archive and its pin log.
+
+## Motor pool and custody portraits 03
+
+| Person | Compare with paintings | Rotate and pin | Notes | Check especially |
+|---|---|---|---|---|
+| [Motor pool clerk](CLERK-FITTING.md) | [Pairs](http://127.0.0.1:9188/check.html) | [Viewer](http://127.0.0.1:9188/) | [Pins](http://127.0.0.1:9188/notes) | Hairline, upper ear, eyelids and profile |
+| [Slate medic](MEDIC-FITTING.md) | [Pairs](http://127.0.0.1:9189/check.html) | [Viewer](http://127.0.0.1:9189/) | [Pins](http://127.0.0.1:9189/notes) | Temples, braid volume, lobes and jaw |
+| [Port watch](PORT-WATCH-FITTING.md) | [Pairs](http://127.0.0.1:9206/check.html) | [Viewer](http://127.0.0.1:9206/) | [Pins](http://127.0.0.1:9206/notes) | Eyes, strap clearance, ear profiles, rear helmet edge and nape |
 
 ## Arrivals medical uniforms 08
 

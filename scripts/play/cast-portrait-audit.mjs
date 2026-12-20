@@ -71,7 +71,7 @@ export function image(raw,w,h,alt){
  return '<img alt="'+alt+'" src="data:image/png;base64,'+png.toString('base64')+'">';
 }
 
-export function portraitAudit(site,baseline,save,{actor,title,finish,helpers,details,brows='No brows or lashes'}){
+export function portraitAudit(site,baseline,save,{actor,title,finish,helpers,details,brows='No brows or lashes',turnCrop=[40,0,432,386],portraitHeight=380}){
  const path=join(site,'check.html');
  if(save&&existsSync(path))throw Error('Use a fresh study for comparison');
  const previous=loadStudy(baseline,castFinish,[]),current=loadStudy(site,finish,helpers);
@@ -88,7 +88,7 @@ export function portraitAudit(site,baseline,save,{actor,title,finish,helpers,det
  server.close();
  const report={study,page:current.page,previous:previous.page,rows:[0,359],samples:4,
   fibres:current.model.filter(m=>m.fibre).length,triangles:current.model.reduce((s,m)=>s+m.triangles.length,0),results:{}};
- const card=(label,n,focus='full',crop=[0,0,512,380],detail=false)=>{
+ const card=(label,n,focus='full',crop=[0,0,512,portraitHeight],detail=false)=>{
   const id='face-'+n,v=current.views[id],w=crop[2],h=crop[3];
   const ref=paint(sheets.face,v,crop);
   const old=shot(previous,sheets,id,crop,2),now=shot(current,sheets,id,crop,2);
@@ -104,10 +104,10 @@ export function portraitAudit(site,baseline,save,{actor,title,finish,helpers,det
  if(!save)return report;
  const crops=details.map(([label,i,key,...crop])=>card(label,i,key,crop,true)).join('');
  const turns=[18,61,113,147,201,247,300,345].map(yaw=>
-  '<figure>'+image(shot(current,sheets,'face-1',[40,0,432,386],2,yaw),432,386,yaw+'°')+'<figcaption>'+yaw+'°</figcaption></figure>').join('');
+  '<figure>'+image(shot(current,sheets,'face-1',turnCrop,2,yaw),turnCrop[2],turnCrop[3],yaw+'°')+'<figcaption>'+yaw+'°</figcaption></figure>').join('');
  const layers=[['No loose locks',m=>m.control!=='ends'],[brows,m=>m.control!=='brows'],
   ['Hair volume',m=>!m.control||m.control==='mass'],['Skin and eyes',m=>m.layer==='base']].map(([label,show])=>
-  '<figure>'+image(shot(current,sheets,'face-1',[40,0,432,386],2,0,show),432,386,label)+'<figcaption>'+label+'</figcaption></figure>').join('');
+  '<figure>'+image(shot(current,sheets,'face-1',turnCrop,2,0,show),turnCrop[2],turnCrop[3],label)+'<figcaption>'+label+'</figcaption></figure>').join('');
  writeFileSync(path,portraitPage(title,full,crops,turns,layers),{flag:'wx'});
  return report;
 }

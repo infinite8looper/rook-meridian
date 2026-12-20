@@ -1,4 +1,7 @@
 [
+ {"id": "clerk", "name": "Motor pool clerk", "port": 9188, "revision": 3, "stage": "Portrait", "frame": 1, "study": "a91f12a50f380f9818e41697ddc094f7b39f30b0d5853b620cde9cb5a4621e5b"},
+ {"id": "medic", "name": "Slate medic", "port": 9189, "revision": 3, "stage": "Portrait", "frame": 1, "study": "6fbf0caa304cd8172eef78b8d82d266260268f23d424bc865148144b95afe53b"},
+ {"id": "port-watch", "name": "Port watch", "port": 9206, "revision": 3, "stage": "Portrait", "frame": 1, "study": "ee4cd2341dfd6860c46fedcabbf3f1516ca4632684ddfb6a41c2e7e9228db7a2"},
  {"id": "porter", "name": "Arrivals porter", "port": 9185, "revision": 8, "stage": "Dressed", "frame": 34, "study": "78978accc0d9d245f3d84840021aac22e4bd770f76ea58466ce488d9d47f0d78"},
  {"id": "orderly", "name": "Medical orderly", "port": 9186, "revision": 8, "stage": "Dressed", "frame": 25, "study": "752c5fc9576ae0841ba8dff19b247e86f4aae7d8670123ea0b6fb520aace88ce"},
  {"id": "mair", "name": "Mair Bell", "port": 9167, "revision": 8, "stage": "Dressed", "frame": 34, "study": "962ff000dacb5b7161d61319de49ac7f9b094557fba816144415ad5bcdbdf0d7"},

@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Port watch, clerk and medic portraits
+
+**[19 individual studies on the review desk](http://127.0.0.1:9219/)** · [Clerk](http://127.0.0.1:9188/check.html) · [Slate medic](http://127.0.0.1:9189/check.html) · [Port watch](http://127.0.0.1:9206/check.html). These 03 portraits plus fitter 03 and 15 dressed studies cover all but the guard in this seven-room set. Do not equate that set with the entire game. Initial pin counts zero on all three portraits. Preserve the individual logs and use [the index](NEUTRAL-CAST.md) to restart.
+
+**Port watch** · See [fitting record](PORT-WATCH-FITTING.md). Separate 99-part helmet and webbing, 6,356 fibres, true layer controls. Crown inferred. 6-view mean overlap 80.85% → 94.06% but mean shared colour error 16.19 → 17.50. Check the ear returns, sling under the jaw and eyes. Next primary task is 04 on 9207. Keep head, collar clearance and hair independent. The garment and hand passes follow on 9208–9210 and full neutral review on 9211.
+
+**Verified** · 19 portrait tests and six desk tests passed with no skips plus five fitter lower tests and npm run build:verify. Node 22 using prior setup and WATCH_BASELINE, CLERK_BASELINE under Reviews/neutral-cast-02, WATCH_PORTRAIT, CLERK_03 and MEDIC_PORTRAIT in their respective Reviews/<role>-portrait-03, FITTER_LOWER in Reviews/fitter-lower-06, CAST_REVIEWS at Reviews. Checked the actual comparison exports including intermediate views. Still need live browser layout and Jeremy’s individual reviews. Fitter 08 collar and hairline in revision. Clerk 04, medic 04 and fitter 07 pending primary check. Guard after fitter.
+
 ## December 20 · Medical crew dressed reviews
 
 **[Review desk](http://127.0.0.1:9219/)** · [Porter 08](http://127.0.0.1:9185/check.html) and [orderly 08](http://127.0.0.1:9186/check.html) replace the portraits on the desk. Both pin logs empty at verification. The porter’s lobes, nape, rear collar and boot size and the orderly’s beard profile and rear linen panel still warrant review. That panel follows the portrait as the standing art differs. See [all prior studies and restart](NEUTRAL-CAST.md). No new approvals or gameplay changes.
