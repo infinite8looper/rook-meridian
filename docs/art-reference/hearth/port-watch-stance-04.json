@@ -1,0 +1,1045 @@
+{
+  "actor": "Port watch",
+  "revision": 4,
+  "head": {
+    "page": "e6cfa999b8cb9431b9167c57caa6c1481a7e672e57adf2b3b64a81a2882ff8e5",
+    "portraitCut": "db7c8fe50c92fc3882ae0026350a321bb6fefa56a9234343514df52e5406850f",
+    "nominalMm": 1800,
+    "crownMm": 1714
+  },
+  "units": "native cell pixels unless noted",
+  "surface": {
+    "initial": {
+      "triangles": 20204,
+      "crossings": 330,
+      "bands": {
+        "rightHand": 154,
+        "leftHand": 162,
+        "rightUpper": 7,
+        "leftUpper": 7
+      },
+      "handThighVertexGapMm": {
+        "l": 18.277,
+        "r": 36.943
+      }
+    },
+    "current": {
+      "triangles": 73797,
+      "crossings": 0,
+      "bands": {},
+      "handThighVertexGapMm": {
+        "l": 19.476,
+        "r": 20.195
+      }
+    }
+  },
+  "sheets": {
+    "body": {
+      "initial": {
+        "pose": {
+          "n": 60,
+          "mean": 5.5,
+          "max": 14.493
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 6.058,
+          "max": 16.149
+        },
+        "tips": {
+          "n": 50,
+          "mean": 5.316,
+          "max": 11.255
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 5.018,
+          "max": 8.091
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 5.411,
+          "max": 9.922
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 7.596,
+          "max": 12.544
+        }
+      },
+      "camerasOnly": {
+        "pose": {
+          "n": 60,
+          "mean": 7.798,
+          "max": 16.431
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 6.554,
+          "max": 14.866
+        },
+        "tips": {
+          "n": 50,
+          "mean": 5.711,
+          "max": 14.866
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 9.546,
+          "max": 13.597
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 7.715,
+          "max": 12.295
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 9.465,
+          "max": 14.866
+        }
+      },
+      "stanceOnly": {
+        "pose": {
+          "n": 60,
+          "mean": 6.75,
+          "max": 18.558
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 6.886,
+          "max": 25.342
+        },
+        "tips": {
+          "n": 50,
+          "mean": 7.349,
+          "max": 24.067
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 9.609,
+          "max": 15.579
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 7.174,
+          "max": 18.558
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 9.144,
+          "max": 25.342
+        }
+      },
+      "current": {
+        "pose": {
+          "n": 60,
+          "mean": 7.008,
+          "max": 14.916
+        },
+        "fingers": {
+          "n": 200,
+          "mean": 5.544,
+          "max": 14.506
+        },
+        "tips": {
+          "n": 50,
+          "mean": 4.736,
+          "max": 13.44
+        },
+        "shoulders": {
+          "n": 10,
+          "mean": 4.655,
+          "max": 11.7
+        },
+        "wrists": {
+          "n": 10,
+          "mean": 7.133,
+          "max": 11.977
+        },
+        "thumbs": {
+          "n": 40,
+          "mean": 10.025,
+          "max": 14.506
+        }
+      }
+    },
+    "rear": {
+      "initial": {
+        "pose": {
+          "n": 22,
+          "mean": 18.497,
+          "max": 35.742
+        },
+        "fingers": {
+          "n": 60,
+          "mean": 24.163,
+          "max": 41.02
+        },
+        "tips": {
+          "n": 15,
+          "mean": 24.764,
+          "max": 41.02
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 16.919,
+          "max": 24.98
+        },
+        "wrists": {
+          "n": 2,
+          "mean": 11.55,
+          "max": 16.622
+        },
+        "thumbs": {
+          "n": 12,
+          "mean": 27.227,
+          "max": 41.02
+        }
+      },
+      "camerasOnly": {
+        "pose": {
+          "n": 22,
+          "mean": 18.769,
+          "max": 36.456
+        },
+        "fingers": {
+          "n": 60,
+          "mean": 18.681,
+          "max": 36.094
+        },
+        "tips": {
+          "n": 15,
+          "mean": 18.706,
+          "max": 33.406
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 21.682,
+          "max": 29.507
+        },
+        "wrists": {
+          "n": 2,
+          "mean": 14.231,
+          "max": 20.246
+        },
+        "thumbs": {
+          "n": 12,
+          "mean": 25.791,
+          "max": 36.094
+        }
+      },
+      "stanceOnly": {
+        "pose": {
+          "n": 22,
+          "mean": 20.145,
+          "max": 35.774
+        },
+        "fingers": {
+          "n": 60,
+          "mean": 23.407,
+          "max": 58.296
+        },
+        "tips": {
+          "n": 15,
+          "mean": 25.423,
+          "max": 58.296
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 23.916,
+          "max": 32.073
+        },
+        "wrists": {
+          "n": 2,
+          "mean": 11.018,
+          "max": 14.818
+        },
+        "thumbs": {
+          "n": 12,
+          "mean": 24.079,
+          "max": 58.296
+        }
+      },
+      "current": {
+        "pose": {
+          "n": 22,
+          "mean": 17.684,
+          "max": 35.035
+        },
+        "fingers": {
+          "n": 60,
+          "mean": 18.599,
+          "max": 53.42
+        },
+        "tips": {
+          "n": 15,
+          "mean": 20.482,
+          "max": 53.42
+        },
+        "shoulders": {
+          "n": 4,
+          "mean": 13.37,
+          "max": 19.724
+        },
+        "wrists": {
+          "n": 2,
+          "mean": 14.42,
+          "max": 19.212
+        },
+        "thumbs": {
+          "n": 12,
+          "mean": 26.423,
+          "max": 53.42
+        }
+      }
+    }
+  },
+  "views": {
+    "body-1": {
+      "prior": [
+        0,
+        241.82,
+        0.4016064,
+        869.01
+      ],
+      "current": [
+        0,
+        239.8,
+        0.4074505,
+        856.546
+      ],
+      "pose": [
+        5.771,
+        9.699,
+        5.094,
+        7.718
+      ],
+      "fingers": [
+        5.766,
+        7.603,
+        4.207,
+        4.971
+      ],
+      "floorY": 711,
+      "crownY": 12.63,
+      "spill": {
+        "initial": {
+          "shoulders": 794,
+          "wrists": 656,
+          "feet": 13
+        },
+        "current": {
+          "shoulders": 2,
+          "wrists": 258,
+          "feet": 0
+        }
+      }
+    },
+    "body-2": {
+      "prior": [
+        40,
+        241.033,
+        0.4021801,
+        870.257
+      ],
+      "current": [
+        35,
+        234,
+        0.4080326,
+        857.775
+      ],
+      "pose": [
+        6.499,
+        8.369,
+        8.253,
+        7.394
+      ],
+      "fingers": [
+        8.45,
+        5.857,
+        13.329,
+        5.701
+      ],
+      "floorY": 712,
+      "crownY": 12.632,
+      "spill": {
+        "initial": {
+          "shoulders": 561,
+          "wrists": 601,
+          "feet": 208
+        },
+        "current": {
+          "shoulders": 9,
+          "wrists": 117,
+          "feet": 44
+        }
+      }
+    },
+    "body-3": {
+      "prior": [
+        90,
+        163.434,
+        0.4039013,
+        864.072
+      ],
+      "current": [
+        90,
+        161,
+        0.4097788,
+        851.679
+      ],
+      "pose": [
+        5.343,
+        7.125,
+        7.498,
+        6.873
+      ],
+      "fingers": [
+        3.729,
+        6.734,
+        3.128,
+        5.678
+      ],
+      "floorY": 711,
+      "crownY": 8.639,
+      "spill": {
+        "initial": {
+          "shoulders": 0,
+          "wrists": 6,
+          "feet": 7
+        },
+        "current": {
+          "shoulders": 1,
+          "wrists": 0,
+          "feet": 2
+        }
+      }
+    },
+    "body-4": {
+      "prior": [
+        180,
+        183.455,
+        0.4033276,
+        862.822
+      ],
+      "current": [
+        180,
+        183.5,
+        0.4091967,
+        850.447
+      ],
+      "pose": [
+        4.606,
+        7.6,
+        6.197,
+        7.061
+      ],
+      "fingers": [
+        5.128,
+        6.677,
+        4.778,
+        5.303
+      ],
+      "floorY": 710,
+      "crownY": 8.637,
+      "spill": {
+        "initial": {
+          "shoulders": 547,
+          "wrists": 496,
+          "feet": 20
+        },
+        "current": {
+          "shoulders": 0,
+          "wrists": 567,
+          "feet": 26
+        }
+      }
+    },
+    "body-5": {
+      "prior": [
+        -90,
+        148.749,
+        0.4033276,
+        865.302
+      ],
+      "current": [
+        -90,
+        150,
+        0.4091967,
+        852.89
+      ],
+      "pose": [
+        7.342,
+        6.036,
+        8.789,
+        6.894
+      ],
+      "fingers": [
+        6.367,
+        8.645,
+        3.869,
+        6.83
+      ],
+      "floorY": 711,
+      "crownY": 9.637,
+      "spill": {
+        "initial": {
+          "shoulders": 1,
+          "wrists": 0,
+          "feet": 6
+        },
+        "current": {
+          "shoulders": 19,
+          "wrists": 0,
+          "feet": 0
+        }
+      }
+    },
+    "body-6": {
+      "prior": [
+        -40,
+        133.125,
+        0.4021801,
+        870.257
+      ],
+      "current": [
+        -36.5,
+        132,
+        0.4080326,
+        857.775
+      ],
+      "pose": [
+        4.281,
+        6.74,
+        6.062,
+        5.984
+      ],
+      "fingers": [
+        5.897,
+        4.941,
+        8.62,
+        5.492
+      ],
+      "floorY": 712,
+      "crownY": 12.632,
+      "spill": {
+        "initial": {
+          "shoulders": 266,
+          "wrists": 37,
+          "feet": 246
+        },
+        "current": {
+          "shoulders": 2,
+          "wrists": 22,
+          "feet": 114
+        }
+      }
+    },
+    "rear-1": {
+      "prior": [
+        140,
+        282.587,
+        0.7894435,
+        857.566
+      ],
+      "current": [
+        140,
+        281,
+        0.8009313,
+        845.266
+      ],
+      "pose": [
+        15.276,
+        17.09,
+        16.106,
+        15.79
+      ],
+      "fingers": [
+        29.019,
+        25.554,
+        20.531,
+        16.103
+      ],
+      "nearHand": {
+        "initial": {
+          "paintedBottom": 813,
+          "projectedBottom": 834.524,
+          "bottomError": 21.524
+        },
+        "current": {
+          "paintedBottom": 813,
+          "projectedBottom": 829.533,
+          "bottomError": 16.533
+        }
+      },
+      "signedY": {
+        "shoulder": 2.24,
+        "elbow": -8.423,
+        "wrist": -7.591,
+        "hip": 3.834,
+        "knee": -6.344,
+        "ankle": -22.864,
+        "fingers": 6.355
+      },
+      "floorY": 1401,
+      "crownY": 28.204,
+      "spill": {
+        "initial": {
+          "shoulders": 5173,
+          "wrists": 2627,
+          "feet": 1532
+        },
+        "current": {
+          "shoulders": 891,
+          "wrists": 1046,
+          "feet": 1803
+        }
+      }
+    },
+    "rear-2": {
+      "prior": [
+        -140,
+        261.713,
+        0.7894435,
+        857.566
+      ],
+      "current": [
+        -141,
+        260,
+        0.8009313,
+        845.266
+      ],
+      "pose": [
+        21.717,
+        20.448,
+        24.185,
+        19.579
+      ],
+      "fingers": [
+        21.734,
+        15.244,
+        24.844,
+        19.846
+      ],
+      "nearHand": {
+        "initial": {
+          "paintedBottom": 813,
+          "projectedBottom": 832.845,
+          "bottomError": 19.845
+        },
+        "current": {
+          "paintedBottom": 813,
+          "projectedBottom": 827.691,
+          "bottomError": 14.691
+        }
+      },
+      "signedY": {
+        "shoulder": 7.574,
+        "elbow": -6.668,
+        "wrist": -3.284,
+        "hip": 21.346,
+        "knee": 8.899,
+        "ankle": -16.94,
+        "fingers": 7.439
+      },
+      "floorY": 1401,
+      "crownY": 28.204,
+      "spill": {
+        "initial": {
+          "shoulders": 4989,
+          "wrists": 1682,
+          "feet": 2338
+        },
+        "current": {
+          "shoulders": 1011,
+          "wrists": 578,
+          "feet": 1907
+        }
+      }
+    }
+  },
+  "order": [
+    "initial",
+    "camerasOnly",
+    "stanceOnly",
+    "current"
+  ],
+  "hands": {
+    "initial": {
+      "left": {
+        "wrist": {
+          "inside": true,
+          "gap": 25.875
+        },
+        "fingers": {
+          "thumb": {
+            "lengthsMm": [
+              34.28,
+              31.547,
+              24.805
+            ],
+            "samples": 13,
+            "outside": 1,
+            "minZGapMm": 0.1,
+            "failures": [
+              {
+                "station": 1.25,
+                "gap": 0.1,
+                "point": [
+                  -221.794,
+                  819.341,
+                  73.938
+                ],
+                "intersectionsZ": [
+                  62.017,
+                  64.97,
+                  74.037,
+                  75.95,
+                  80.515,
+                  83.379
+                ]
+              }
+            ]
+          },
+          "index": {
+            "lengthsMm": [
+              35.25,
+              25.403,
+              21.824
+            ],
+            "samples": 13,
+            "outside": 1,
+            "minZGapMm": 0.342,
+            "failures": [
+              {
+                "station": 3,
+                "gap": 0.342,
+                "point": [
+                  -202.422,
+                  737.432,
+                  59.913
+                ],
+                "intersectionsZ": [
+                  60.255,
+                  64.734
+                ]
+              }
+            ]
+          },
+          "middle": {
+            "lengthsMm": [
+              42.815,
+              28.174,
+              23.375
+            ],
+            "samples": 13,
+            "outside": 1,
+            "minZGapMm": 3.348,
+            "failures": [
+              {
+                "station": 3,
+                "gap": 3.348,
+                "point": [
+                  -208.983,
+                  724.715,
+                  39.495
+                ],
+                "intersectionsZ": [
+                  42.843,
+                  47.727
+                ]
+              }
+            ]
+          },
+          "ring": {
+            "lengthsMm": [
+              38.987,
+              26.264,
+              22.231
+            ],
+            "samples": 13,
+            "outside": 1,
+            "minZGapMm": 0.073,
+            "failures": [
+              {
+                "station": 3,
+                "gap": 0.073,
+                "point": [
+                  -217.545,
+                  730.933,
+                  27.639
+                ],
+                "intersectionsZ": [
+                  27.712,
+                  34.475,
+                  36.254,
+                  52.386
+                ]
+              }
+            ]
+          },
+          "pinky": {
+            "lengthsMm": [
+              28.714,
+              19.805,
+              18.091
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 1.239,
+            "failures": []
+          }
+        }
+      },
+      "right": {
+        "wrist": {
+          "inside": true,
+          "gap": 25.994
+        },
+        "fingers": {
+          "thumb": {
+            "lengthsMm": [
+              34.28,
+              31.547,
+              24.805
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 2.306,
+            "failures": []
+          },
+          "index": {
+            "lengthsMm": [
+              35.25,
+              25.403,
+              21.824
+            ],
+            "samples": 13,
+            "outside": 1,
+            "minZGapMm": 0.402,
+            "failures": [
+              {
+                "station": 3,
+                "gap": 0.402,
+                "point": [
+                  220.151,
+                  732.665,
+                  69.754
+                ],
+                "intersectionsZ": [
+                  70.156,
+                  73.854
+                ]
+              }
+            ]
+          },
+          "middle": {
+            "lengthsMm": [
+              42.815,
+              28.174,
+              23.375
+            ],
+            "samples": 13,
+            "outside": 1,
+            "minZGapMm": 3.574,
+            "failures": [
+              {
+                "station": 3,
+                "gap": 3.574,
+                "point": [
+                  226.417,
+                  723.165,
+                  46.767
+                ],
+                "intersectionsZ": [
+                  50.341,
+                  54.621
+                ]
+              }
+            ]
+          },
+          "ring": {
+            "lengthsMm": [
+              38.987,
+              26.264,
+              22.231
+            ],
+            "samples": 13,
+            "outside": 1,
+            "minZGapMm": 0.071,
+            "failures": [
+              {
+                "station": 3,
+                "gap": 0.071,
+                "point": [
+                  235.888,
+                  729.77,
+                  32.283
+                ],
+                "intersectionsZ": [
+                  32.355,
+                  39.42,
+                  43.371,
+                  59.731
+                ]
+              }
+            ]
+          },
+          "pinky": {
+            "lengthsMm": [
+              28.714,
+              19.805,
+              18.091
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 1.271,
+            "failures": []
+          }
+        }
+      }
+    },
+    "current": {
+      "left": {
+        "wrist": {
+          "inside": true,
+          "gap": 25.801
+        },
+        "fingers": {
+          "thumb": {
+            "lengthsMm": [
+              34.278,
+              31.546,
+              24.804
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 2.157,
+            "failures": []
+          },
+          "index": {
+            "lengthsMm": [
+              35.249,
+              25.403,
+              21.824
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 0.206,
+            "failures": []
+          },
+          "middle": {
+            "lengthsMm": [
+              42.814,
+              28.174,
+              23.375
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 0.721,
+            "failures": []
+          },
+          "ring": {
+            "lengthsMm": [
+              38.986,
+              26.264,
+              22.231
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 2.337,
+            "failures": []
+          },
+          "pinky": {
+            "lengthsMm": [
+              28.714,
+              19.805,
+              18.091
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 2.772,
+            "failures": []
+          }
+        }
+      },
+      "right": {
+        "wrist": {
+          "inside": true,
+          "gap": 25.905
+        },
+        "fingers": {
+          "thumb": {
+            "lengthsMm": [
+              34.279,
+              31.547,
+              24.804
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 2.225,
+            "failures": []
+          },
+          "index": {
+            "lengthsMm": [
+              35.25,
+              25.403,
+              21.824
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 1.443,
+            "failures": []
+          },
+          "middle": {
+            "lengthsMm": [
+              42.814,
+              28.174,
+              23.375
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 0.746,
+            "failures": []
+          },
+          "ring": {
+            "lengthsMm": [
+              38.986,
+              26.264,
+              22.231
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 2.217,
+            "failures": []
+          },
+          "pinky": {
+            "lengthsMm": [
+              28.714,
+              19.805,
+              18.091
+            ],
+            "samples": 13,
+            "outside": 0,
+            "minZGapMm": 2.87,
+            "failures": []
+          }
+        }
+      }
+    }
+  },
+  "feet": {
+    "l": {
+      "heelMm": 32.435,
+      "ballMm": 31.486,
+      "floorMm": 30.823
+    },
+    "r": {
+      "heelMm": 32.435,
+      "ballMm": 31.486,
+      "floorMm": 30.823
+    }
+  },
+  "page": "96965514875f1f4ae31c007025e7e0b0b10790d2851f39d61a1ee79465a45594"
+}

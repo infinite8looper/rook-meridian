@@ -37,3 +37,27 @@ WATCH_PORTRAIT="$work/first" node --test tests/port-watch-portrait.test.mjs
 ```
 
 Two independent exports matched, including all 51 images in check.html. Five tests passed including pin replay in memory and rendering the archived comparisons again. To restart the archived viewer on a free port, run `node scripts/play/serve-layers.mjs "$reviews/port-watch-portrait-03" 9206`. The registered study starts with `ee4cd2341dfd6860`.
+
+## Standing 04
+
+[Compare the fixed head over eight standing overlays](http://127.0.0.1:9207/) · [Report](art-reference/hearth/port-watch-stance-04.json)
+
+Keep the exact 03 portrait cut including all vertices of triangles that cross its sloped neck boundary. A level cutoff above the shoulders left too little clearance for the uniform. Lower the outer shoulders with the trapezius, adjust the armpit independently and preserve that sloping boundary. The shoulder band outside the painting fell from 2,565 pixels in the first draft to 33 across the six standing views. The two rear cells still have 891 and 1,011 such pixels.
+
+The donor pose had 330 strict crossings. 316 involved the thumbs and first web spaces and 14 lay in the armpits. Fit each bone direction in sequence, preserve each segment length through the rigid fit, then blend the wrist. A test expecting exact lengths after the soft blend found a discrepancy of about 0.002 mm at the thumb. Check the rigid solve at 1e-9 mm and require less than 0.003 mm drift after that blend. The body check now finds zero strict crossings below the neck. Both wrists and 130 sampled digit markers lie inside the rounded mesh. Closest hand-to-thigh vertex distances were 19.48 and 20.20 mm. Foot clearance at the lowest point is 30.82 mm. These measurements describe the rest pose only.
+
+The four modes isolate stance and camera effects. Mean body-sheet finger error fell from 6.06 to 5.54 native px. Body pose error rose from 5.50 to 7.01 px. Rear finger error fell from 24.16 to 18.60 px, rear pose error from 18.50 to 17.68 px. The near fingertips still fall 16.53 and 14.69 px below the paintings at the rear. The far toe, elbow and turned helmet differ too. A standing turn keeps the same stance and neutral gaze throughout. The 04 page displays an opaque construction silhouette and is read only.
+
+```sh
+export WATCH_PORTRAIT="$reviews/port-watch-portrait-03"
+for pass in standing1 standing2
+do
+  node scripts/play/port-watch-stance-review.mjs "$ROOK_DONOR" "$WATCH_PORTRAIT" "$work/$pass" "$work/$pass.json"
+done
+diff -qr "$work/standing1" "$work/standing2"
+cmp "$work/standing1.json" "$work/standing2.json"
+cmp "$work/standing1.json" docs/art-reference/hearth/port-watch-stance-04.json
+WATCH_STANCE="$work/standing1" node --test tests/port-watch-stance.test.mjs
+# Restart on a free port
+node scripts/play/port-watch-stance-review.mjs serve "$reviews/port-watch-stance-04"
+```
