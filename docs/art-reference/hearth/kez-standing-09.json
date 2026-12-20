@@ -1,0 +1,928 @@
+{
+  "actor": "Kez",
+  "revision": 9,
+  "study": "1bede0ebb726fa98be364f24afa51f041afeb1e6008ba5107e0459dba3cea133",
+  "page": "cf69a45a6c56f385163f7bd648407f70d530bf32a0949cd225e80333719834f5",
+  "prior": "21867e39b48f5cb15e330e535c3c8b430e5f7bc39e902c597f51fa643c3c855c",
+  "geometry": "5e501eb224550906902123fa80c68ad37f448c5a710849614cba9c4f8ff30929",
+  "parts": 7545,
+  "triangles": 1293213,
+  "body": 102790,
+  "hands": 26568,
+  "views": {
+    "body-1": {
+      "camera": [
+        0,
+        247.5,
+        0.8727467811158798,
+        1.8053390557939912
+      ],
+      "overlap": 0.9454,
+      "rgb": 9.489,
+      "border": 0,
+      "meanJoint": 5.1543,
+      "largest": "right knee",
+      "maxJoint": 11.3419,
+      "blue": 0,
+      "hand": 3151,
+      "throat": 706.25,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ],
+      "previous": {
+        "camera": [
+          0,
+          251.79500000000002,
+          0.8727467811158798,
+          1.8053390557939912
+        ],
+        "overlap": 0.8835,
+        "rgb": 12.1557,
+        "border": 0,
+        "meanJoint": 5.3888,
+        "largest": "right knee",
+        "maxJoint": 11.6607
+      }
+    },
+    "body-2": {
+      "camera": [
+        41.5,
+        193.01935357636074,
+        0.87399,
+        1.80276
+      ],
+      "overlap": 0.8921,
+      "rgb": 14.7215,
+      "border": 0,
+      "meanJoint": 8.4904,
+      "largest": "left ankle",
+      "maxJoint": 14.8804,
+      "blue": 0,
+      "hand": 3252.25,
+      "throat": 381.5,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring",
+        "right-thumb"
+      ],
+      "previous": {
+        "camera": [
+          40,
+          195.42397634412265,
+          0.87399,
+          1.80276
+        ],
+        "overlap": 0.8661,
+        "rgb": 14.9553,
+        "border": 0,
+        "meanJoint": 7.4381,
+        "largest": "left ankle",
+        "maxJoint": 16.7377
+      }
+    },
+    "body-3": {
+      "camera": [
+        90,
+        159.5,
+        0.8702567760342369,
+        1.8001883024251069
+      ],
+      "overlap": 0.9089,
+      "rgb": 12.0935,
+      "border": 0,
+      "meanJoint": 9.3044,
+      "largest": "right knee",
+      "maxJoint": 14.3289,
+      "blue": 0,
+      "hand": 1954,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "previous": {
+        "camera": [
+          90,
+          163.959301491681,
+          0.8702567760342369,
+          1.8001883024251069
+        ],
+        "overlap": 0.8637,
+        "rgb": 14.3537,
+        "border": 0,
+        "meanJoint": 12.0146,
+        "largest": "right knee",
+        "maxJoint": 16.1284
+      }
+    },
+    "body-4": {
+      "camera": [
+        180,
+        149.5,
+        0.8727467811158798,
+        1.8053390557939912
+      ],
+      "overlap": 0.936,
+      "rgb": 8.0922,
+      "border": 0,
+      "meanJoint": 6.05,
+      "largest": "left ankle",
+      "maxJoint": 12.4122,
+      "blue": 0,
+      "hand": 2981.5,
+      "throat": 0,
+      "collar": 0,
+      "nails": [],
+      "previous": {
+        "camera": [
+          180,
+          151.46249999999998,
+          0.8727467811158798,
+          1.8053390557939912
+        ],
+        "overlap": 0.9228,
+        "rgb": 9.8594,
+        "border": 0,
+        "meanJoint": 5.9314,
+        "largest": "left ankle",
+        "maxJoint": 12.619
+      }
+    },
+    "body-5": {
+      "camera": [
+        -90,
+        130.5,
+        0.8727432239657633,
+        1.8001883024251069
+      ],
+      "overlap": 0.9237,
+      "rgb": 11.3347,
+      "border": 0,
+      "meanJoint": 5.6815,
+      "largest": "left ankle",
+      "maxJoint": 9.9042,
+      "blue": 0,
+      "hand": 1884.75,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "previous": {
+        "camera": [
+          -90,
+          125.980698508319,
+          0.8727432239657633,
+          1.8001883024251069
+        ],
+        "overlap": 0.8727,
+        "rgb": 13.4422,
+        "border": 0,
+        "meanJoint": 6.1825,
+        "largest": "left wrist",
+        "maxJoint": 8.6886
+      }
+    },
+    "body-6": {
+      "camera": [
+        -27.5,
+        135.8656739771234,
+        0.87399,
+        1.80276
+      ],
+      "overlap": 0.9073,
+      "rgb": 12.4718,
+      "border": 0,
+      "meanJoint": 3.504,
+      "largest": "left wrist",
+      "maxJoint": 6.1005,
+      "blue": 0,
+      "hand": 3094,
+      "throat": 611.25,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-thumb"
+      ],
+      "previous": {
+        "camera": [
+          -40,
+          137.13602365587735,
+          0.87399,
+          1.80276
+        ],
+        "overlap": 0.8665,
+        "rgb": 14.8158,
+        "border": 0,
+        "meanJoint": 9.1865,
+        "largest": "right elbow",
+        "maxJoint": 17.6709
+      }
+    },
+    "face-1": {
+      "camera": [
+        0,
+        281,
+        1.56694,
+        0.3413333333333333
+      ],
+      "overlap": 0.8799,
+      "rgb": 16.2657,
+      "border": 632,
+      "blue": 0,
+      "hand": 0,
+      "throat": 8872.5,
+      "collar": 0,
+      "nails": []
+    },
+    "face-2": {
+      "camera": [
+        29,
+        268,
+        1.5636420408163265,
+        0.34829931972789113
+      ],
+      "overlap": 0.8528,
+      "rgb": 19.2223,
+      "border": 617,
+      "blue": 0,
+      "hand": 0,
+      "throat": 7749.5,
+      "collar": 0,
+      "nails": []
+    },
+    "face-3": {
+      "camera": [
+        90,
+        207,
+        1.5615129729729729,
+        0.3459459459459459
+      ],
+      "overlap": 0.9011,
+      "rgb": 17.6092,
+      "border": 365,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "collar": 0,
+      "nails": []
+    },
+    "face-4": {
+      "camera": [
+        180,
+        273,
+        1.5672066666666666,
+        0.3413333333333333
+      ],
+      "overlap": 0.8421,
+      "rgb": 14.1061,
+      "border": 634,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "collar": 0,
+      "nails": []
+    },
+    "face-5": {
+      "camera": [
+        -90,
+        309,
+        1.5629617687074828,
+        0.34829931972789113
+      ],
+      "overlap": 0.9161,
+      "rgb": 16.7864,
+      "border": 348,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "collar": 0,
+      "nails": []
+    },
+    "face-6": {
+      "camera": [
+        -29,
+        265,
+        1.5642832432432434,
+        0.3459459459459459
+      ],
+      "overlap": 0.7606,
+      "rgb": 19.0533,
+      "border": 613,
+      "blue": 0,
+      "hand": 0,
+      "throat": 7778.75,
+      "collar": 0,
+      "nails": []
+    },
+    "rear-1": {
+      "camera": [
+        135.5,
+        275.16553944724075,
+        0.8351875,
+        1.877875
+      ],
+      "overlap": 0.7806,
+      "rgb": 13.4333,
+      "border": 0,
+      "meanJoint": 27.0603,
+      "largest": "left knee",
+      "maxJoint": 43.2685,
+      "blue": 0,
+      "hand": 4117.25,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "right-pinky",
+        "right-ring"
+      ],
+      "previous": {
+        "camera": [
+          140,
+          269.4314345807155,
+          0.8351875,
+          1.877875
+        ],
+        "overlap": 0.7669,
+        "rgb": 13.4508,
+        "border": 0,
+        "meanJoint": 29.3159,
+        "largest": "left knee",
+        "maxJoint": 45.5108
+      }
+    },
+    "rear-2": {
+      "camera": [
+        -134.5,
+        268.3649827955652,
+        0.8358624535315985,
+        1.8764788104089218
+      ],
+      "overlap": 0.8317,
+      "rgb": 14.554,
+      "border": 0,
+      "meanJoint": 33.4189,
+      "largest": "left ankle",
+      "maxJoint": 55.3675,
+      "blue": 0,
+      "hand": 4383.75,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-pinky",
+        "left-ring"
+      ],
+      "previous": {
+        "camera": [
+          -140,
+          280.6498775959358,
+          0.8358624535315985,
+          1.8764788104089218
+        ],
+        "overlap": 0.7978,
+        "rgb": 14.5079,
+        "border": 0,
+        "meanJoint": 35.6864,
+        "largest": "left ankle",
+        "maxJoint": 56.4176
+      }
+    }
+  },
+  "details": {
+    "face-1-gaze": {
+      "x": 171,
+      "y": 134,
+      "w": 221,
+      "h": 117,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "collar": 0,
+      "nails": []
+    },
+    "face-2-jaw": {
+      "x": 247,
+      "y": 248,
+      "w": 221,
+      "h": 117,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "collar": 0,
+      "nails": []
+    },
+    "face-3-ear": {
+      "x": 130,
+      "y": 136,
+      "w": 151,
+      "h": 176,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "collar": 0,
+      "nails": []
+    },
+    "face-5-ear": {
+      "x": 235,
+      "y": 138,
+      "w": 151,
+      "h": 176,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "collar": 0,
+      "nails": []
+    },
+    "face-1-collar": {
+      "x": 116,
+      "y": 361,
+      "w": 330,
+      "h": 130,
+      "scale": 2,
+      "blue": 0,
+      "hand": 0,
+      "throat": 31359.5,
+      "collar": 0,
+      "nails": []
+    },
+    "face-6-collar": {
+      "x": 91,
+      "y": 354,
+      "w": 330,
+      "h": 130,
+      "scale": 2,
+      "blue": 0,
+      "hand": 0,
+      "throat": 26663.25,
+      "collar": 0,
+      "nails": []
+    },
+    "body-3-right": {
+      "x": 150,
+      "y": 362,
+      "w": 68,
+      "h": 92,
+      "scale": 6,
+      "blue": 0,
+      "hand": 70295,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ]
+    },
+    "body-5-left": {
+      "x": 66,
+      "y": 361,
+      "w": 68,
+      "h": 92,
+      "scale": 6,
+      "blue": 0,
+      "hand": 67824,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ]
+    },
+    "rear-1-right": {
+      "x": 379,
+      "y": 692,
+      "w": 136,
+      "h": 182,
+      "scale": 3,
+      "blue": 0,
+      "hand": 35850,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ]
+    },
+    "rear-2-left": {
+      "x": 24,
+      "y": 689,
+      "w": 136,
+      "h": 182,
+      "scale": 3,
+      "blue": 0,
+      "hand": 36662.25,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ]
+    },
+    "body-1-feet": {
+      "x": 151,
+      "y": 627,
+      "w": 193,
+      "h": 93,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "collar": 0,
+      "nails": []
+    },
+    "body-4-feet": {
+      "x": 53,
+      "y": 624,
+      "w": 193,
+      "h": 93,
+      "scale": 3,
+      "blue": 0,
+      "hand": 0,
+      "throat": 0,
+      "collar": 0,
+      "nails": []
+    }
+  },
+  "turns": [
+    {
+      "yaw": 0,
+      "blue": 0,
+      "hand": 4421.5,
+      "throat": 988.75,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 15,
+      "blue": 0,
+      "hand": 4400.25,
+      "throat": 950.25,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 30,
+      "blue": 0,
+      "hand": 4397.75,
+      "throat": 813.75,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 45,
+      "blue": 0,
+      "hand": 4577.25,
+      "throat": 441.25,
+      "collar": 0.75,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 60,
+      "blue": 0,
+      "hand": 3978,
+      "throat": 88.75,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 75,
+      "blue": 0,
+      "hand": 3150,
+      "throat": 2,
+      "collar": 0,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 90,
+      "blue": 0,
+      "hand": 2720.75,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 105,
+      "blue": 0,
+      "hand": 2348,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "right-index",
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 120,
+      "blue": 0,
+      "hand": 1924.25,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "right-middle",
+        "right-pinky",
+        "right-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 135,
+      "blue": 0,
+      "hand": 1549,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "right-pinky"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 150,
+      "blue": 0,
+      "hand": 2404,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "right-pinky"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 165,
+      "blue": 0,
+      "hand": 3619.25,
+      "throat": 0,
+      "collar": 0,
+      "nails": [],
+      "border": 0
+    },
+    {
+      "yaw": 180,
+      "blue": 0,
+      "hand": 4191.5,
+      "throat": 0,
+      "collar": 0,
+      "nails": [],
+      "border": 0
+    },
+    {
+      "yaw": 195,
+      "blue": 0,
+      "hand": 3654.5,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-pinky"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 210,
+      "blue": 0,
+      "hand": 2566.75,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-pinky"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 225,
+      "blue": 0,
+      "hand": 1674,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-pinky"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 240,
+      "blue": 0,
+      "hand": 1901.5,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 255,
+      "blue": 0,
+      "hand": 2300.75,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 270,
+      "blue": 0,
+      "hand": 2640.25,
+      "throat": 0,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 285,
+      "blue": 0,
+      "hand": 2919.25,
+      "throat": 2,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 300,
+      "blue": 0,
+      "hand": 3773,
+      "throat": 80,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 315,
+      "blue": 0,
+      "hand": 4455.25,
+      "throat": 452.5,
+      "collar": 1,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 330,
+      "blue": 0,
+      "hand": 4333.5,
+      "throat": 835.5,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-pinky",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-thumb"
+      ],
+      "border": 0
+    },
+    {
+      "yaw": 345,
+      "blue": 0,
+      "hand": 4369.5,
+      "throat": 954.5,
+      "collar": 0,
+      "nails": [
+        "left-index",
+        "left-middle",
+        "left-ring",
+        "left-thumb",
+        "right-index",
+        "right-middle",
+        "right-ring",
+        "right-thumb"
+      ],
+      "border": 0
+    }
+  ],
+  "comparison": "acbe8836361e548c5610448890d2448253d8a3cbc20a882004d7e96ba938d20f"
+}

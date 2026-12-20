@@ -46,6 +46,16 @@ For the pilot return the actor-specific source and tests, measured references an
 3. Add geometry for the worn edges. A few examples are welt, tread blocks, heel tape, toe caps, eyelets and laces. Trace the pocket folds and follow the outseam across the turned hem. Document hidden construction and uncertain counts.
 4. Inspect the finished materials in close-up. Repeated scratch masks can look like plaid. Check shadows between the cuff and the tongue and the inner edges of the heel. Reverse the winding in a second render to locate unlined surfaces and open thread ends. Report overlapping sewn pieces separately.
 
+## Assembling a dressed neutral study
+
+1. Check the fingers and wrist in the original standing pose before shading. Compare landmarks with the hands in each source view and mark hidden joints. Paint the nail bed along the last joint of each finger. Keep separate skin samples for the two forearms, knuckles, palms, face, nape and throat. Compare the inner edge of a rolled sleeve with the wrist in front of it. A dark patch on one side can be lighting or a bad sample.
+2. Restore the portrait on the continuous body. Check the face triangles, eyelids, ear attachments and hair roots against the frozen portrait. Check the hands, shoes, clothing and kit against the earlier geometry after rounding. If a shape needs correction, make a new numbered revision and identify which dependent checks need to run again.
+3. Turn all the layers together every 15°. Check for exposed blue at the collar and thumbs, including at 45° and 315°. A tiny patch of visible shoulder can need skin pigment. Keep a second test for covered areas so a large hole in a garment cannot pass as skin. Render the reverse of each garment to locate open backs. Isolate any failures by mesh and angle. Check rigid equipment against its pocket and neighbouring pieces.
+4. Inspect all 14 paintings next to the final renders using the same crop and aspect ratio. Compare the original camera and the fitted camera. Include hand, collar and equipment close-ups. An improvement in silhouette can obscure a wider collar, uneven hairline or a change in stance. List those differences for review.
+5. Build twice into fresh folders and compare the results. Verify the served study and comparison, including its narrow layout. Test pin placement and replay on a disposable copy. Keep a distinct note log per export and preserve the real reviewer's camera, turn, zoom, switches and focus. Leave the archived copy untouched. A clean test run or a high overlap score does not confer visual approval.
+
+See [Kez](KEZ-FITTING.md), [the doctor](DOCTOR-FITTING.md) and [Tobin](TOBIN-STANDING.md) for worked examples. The dense studies are for local review. Obtain neutral approval before testing poses, reducing geometry or replacing a live actor.
+
 ## Checks from the Tobin, Kez and doctor portraits
 
 - Give each actor a separate lead, model, masks, measurements, comparison and pin log. With four active slots the primary can fit one person while two leads fit one each and a reviewer checks all three. Rotate specialists through free slots. Review results together before accepting them.

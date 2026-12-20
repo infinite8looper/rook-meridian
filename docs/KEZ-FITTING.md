@@ -1,5 +1,93 @@
 # Kez · Neutral studies
 
+## Standing 09 · Dressed neutral model
+
+[Viewer and pins](http://127.0.0.1:9131/) · [Standing pairs](http://127.0.0.1:9131/check.html#standing) · [Portraits](http://127.0.0.1:9131/check.html#faces) · [Details](http://127.0.0.1:9131/check.html#detail) · [Full turn](http://127.0.0.1:9131/check.html#turn) · [Audit](art-reference/hearth/kez-standing-09.json)
+
+Use **Previous cameras** to compare the original horizontal centres and four oblique angles with the fitted 05 registration. Both settings use the same standing pose. In the comparison, **Overlay pairs** and the opacity slider work on all paired images. The previous-camera switch there changes only the eight full standing pairs. Select a caption for a rotatable view. Try [the right cuff](http://127.0.0.1:9131/?view=rear-1&focus=right&marks), [front collar](http://127.0.0.1:9131/?view=face-1&focus=collar) and [left profile](http://127.0.0.1:9131/?view=face-5&focus=ear).
+
+### Assembly and materials
+
+- The [exporter](../scripts/play/kez-standing.mjs) applies 04's local eyelid refinement directly to the full 05 body. It compares every oriented triangle above the 1464 mm cut against the frozen portrait, then restores the original eyes, curls, brows and moustache. This avoids a second mesh at the throat. The intact 102,790-triangle body includes both hands. Its 26,568 hand triangles receive a separate finish during rendering. The complete model contains 1,293,213 triangles across 7,545 pieces.
+- The 06 jacket, 07 trousers and boots and 08 hand landmarks retain their geometry. The [material bundle](../scripts/play/kez-standing-materials.mjs) uses the original charts, cuticles, wrist shadows and cuff undersides. A 61 × 42 px patch of canvas starting at (39, 465) in the front portrait supplies extra shoulder grain. The lining uses a soft highlight along the inner fold. The exposed upper shoulder just inside the collar uses the throat blend at 45° and 315° (0.75 and 1 output pixel respectively). Covered surfaces under removable clothes stay engineering blue.
+- **Stitches & snaps** and **Laces** depend on the jacket and boots respectively. **Fine hair** samples the full frame four times at rest except in outline mode or above 1.5 million canvas pixels. The viewer simplifies curls while dragging. A pin saves the view, focus, turn, zoom and 16 switches, including previous cameras and fine sampling. The local server associates notes with the frozen viewer, sheets, geometry and joint downloads. The separate comparison is read-only. Earlier archives and their notes remain independent.
+
+### Evidence and outstanding differences
+
+The [audit renderer](../scripts/play/kez-standing-audit.mjs) uses four samples per output pixel. It compares the native painting contour and half-coverage render mask by intersection over union. RGB error averages absolute channel differences on shared pixels. Joint errors use visible shoulder, elbow, wrist, hip, knee and ankle detections above the 0.65 confidence threshold. Each cell contributes equally within its sheet.
+
+| Sheet | Cameras | Mean overlap | RGB error / 255 | Mean joint error |
+| --- | --- | ---: | ---: | ---: |
+| Standing | Original | 87.92% | 13.26 | 7.69 px |
+| Standing | Fitted | 91.89% | 11.37 | 6.36 px |
+| Rear | Original | 78.24% | 13.98 | 32.50 px |
+| Rear | Fitted | 80.62% | 13.99 | 30.24 px |
+| Portrait | Fixed 04 | 85.88% | 17.17 | — |
+
+The fitted silhouette improves in all eight full views. Joint error increases in body 2 (7.44 to 8.49 px) and body 4 (5.93 to 6.05 px). Rear RGB error increases slightly. Rear hands remain low, and the toe directions and heels differ from the paintings. The collar sits lower and wider than the portrait, especially at the nape. The curls read as denser clumps, the ear detail is softer and face 6 has the largest portrait framing discrepancy. Portraits include cropped shoulders and use different bounds from the original head audit.
+
+The 14 fitted views, 12 detail crops and 24 turns showed no uncovered blue samples. All ten nail beds appeared over the turn. No full standing view or turn touched the frame edge. These checks sample the neutral pose only. The prior trim intersections remain. The reference views informed the fit, and visual approval is still open. Browser layout and interactive performance need a live check. No posing or gameplay work is included.
+
+### Reproduce 09
+
+With Node 22, `ffmpeg`, the verified 05 donor in `ROOK_DONOR` and its Python environment in `ROOK_PYTHON`, use fresh output paths. The archived folder is `Reviews/kez-standing-09`. Use the last command only if 9131 is free.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export KEZ_DETAIL="$reviews/kez-portrait-04"
+work=$(mktemp -d)
+export KEZ_STANDING="$work/kez-standing-09"
+node scripts/play/kez-standing.mjs "$ROOK_DONOR" "$KEZ_DETAIL" "$KEZ_STANDING"
+node scripts/play/kez-standing-audit.mjs "$KEZ_STANDING" "$work/kez-standing-09.json"
+cmp "$work/kez-standing-09.json" docs/art-reference/hearth/kez-standing-09.json
+node --test tests/kez-standing.test.mjs
+node scripts/play/serve-layers.mjs "$KEZ_STANDING" 9131
+```
+
+Two clean exports, including the comparison and report, matched byte for byte. The tests exercise a simulated viewer and a temporary local pin server. The live loopback responses were checked separately against all nine archived files.
+
+## Hands and neck 08 · Exposed skin
+
+[Hands](http://127.0.0.1:9128/#hands) · [Collar](http://127.0.0.1:9128/#neck) · [Portrait crops](http://127.0.0.1:9128/#portrait) · [Turnaround](http://127.0.0.1:9128/#turns) · [Audit](art-reference/hearth/kez-hands-08.json)
+
+Select a pair to enlarge it. Try **Overlay** at 50% before switching to **Construction**. **Hand landmarks** shows gold detections on the painting and mint projections on the model. The 24 fixed hand views use the same finish, with the nearer hand shown at each 15° step. The page embeds only images and projected marks. All earlier studies remain available.
+
+### Skin and contact
+
+- Keep the 04 head at the 1464 mm cut, 05 standing body, fitted digit chains and camera registration, 06 jacket and 07 trousers and boots. The [renderer](../scripts/play/kez-hands-render.mjs) checks the unchanged inputs through [the audit](../scripts/play/kez-hands-audit.mjs) and uses the relevant clothing faces in the same depth test as the hands and neck. The clearance results below still apply. No additional nail mesh, arm translation or hidden pose correction was introduced.
+- Trace each cuticle, free edge and transverse nail bed on Kez's own rounded hand vertices. The [finish](../scripts/play/kez-hands.mjs) follows those local axes, including the thumb rotation. Plate width runs from 7.55 to 11.73 mm and length from 6.54 to 14.36 mm in this fitting frame. The masks each cover one connected set of vertices. All ten are visible during the turn. The cuticle shape, worn edges, fine ridges, veins, tendons and transverse knuckle folds are inferred. The native artwork resolves only a few pixels per nail.
+- The [patch list](../scripts/play/kez-hands-pigment.mjs) gives exact top-left positions and sizes in the full Kez 01 sheets. Use the profiles for the knuckles, rear paintings for wrists and pads, front for thumbnails, and front portrait for throat and exposed chest. Mean RGB was about (141, 98, 81) at the knuckles, (135, 94, 75) at the wrists, (169, 128, 111) and (180, 140, 126) at the thumbnails. Throat (119, 80, 53) and chest (138, 93, 68) differ enough to warrant separate samples. Keep the existing 04 finish above the cut and blend down toward the opening.
+- Kez's sleeves reach the wrist. The highest exposed arm point in the comparisons is about 854 mm above the floor. Inspect the short section between hand and cuff in the front obliques. Draw the reverse faces of the original open cuff as shadowed cloth and follow the measured edge for the wrist shadow. In the left-hand crop of body cell 6 this fills 1,447.25 output pixels of lining and hides a stitch on the opposite side. It leaves the hand mask unchanged. The underlying sewn overlaps remain.
+
+### Evidence and limitations
+
+For each hand, compare 20 finger landmarks in native pixels. Subtracting the mean offset of the four knuckle roots is a separate diagnostic. The original cameras and pictures never move. Each colour sample compares a native pixel centre where a clothed render shows that hand and the art passes a warm-skin colour filter. The mask can reject dark fingers or include warm cloth. Colour error averages the absolute RGB channel differences per hand and then across hands.
+
+| Sheet | Detected hands | Finger error | After knuckle alignment | Shared colour samples | Colour error out of 255 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standing | 10 | 3.94 px | 4.36 px | 11,544 | 17.51 |
+| Rear | 2 | 23.88 px | 9.72 px | 5,333 | 20.84 |
+
+The standing comparison worsens after aligning the knuckles. The rear views improve, with the largest remaining finger offset still 28.67 px. Their near fingertips remain low, and the far hands have no detections there or in either profile. Adding the wrist shadow raised average colour error from 17.47 and 18.57 to 17.51 and 20.84 on the standing and rear sets. Check the width of the index gap, the thumb opening, the fingertip curl and the raised cuff edges. Compare the front and profile portrait crops against the standing cells before judging neck colour. The prior collar and jaw silhouettes remain unchanged. The references informed the fit and are not independent holdouts.
+
+### Reproduce 08
+
+Use the same verified 05 donor in `ROOK_DONOR`, Node 22 and `ffmpeg` on the path. The [exporter](../scripts/play/kez-hands-review.mjs) requires new destinations. Run the last command only if 9128 is free.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export KEZ_DETAIL="$reviews/kez-portrait-04"
+work=$(mktemp -d)
+export KEZ_HANDS="$work/kez-hands-08"
+node scripts/play/kez-hands-review.mjs "$ROOK_DONOR" "$KEZ_DETAIL" "$KEZ_HANDS" "$work/hands.json"
+cmp "$work/hands.json" docs/art-reference/hearth/kez-hands-08.json
+cmp "$KEZ_HANDS/index.html" "$reviews/kez-hands-08/index.html"
+node --test tests/kez-hands.test.mjs
+node scripts/play/kez-hands-review.mjs serve "$reviews/kez-hands-08"
+```
+
+For the full neutral assembly, reuse the head once, verify the same body and garment hashes, and preserve the two-sided cuff treatment. Inspect hand and neck shading at full standing scale under the final light. Kez 01 shows no separate external belt, tools or jewellery in these views. The jacket conceals the waistband. Keep the earlier foot, collar and hair review items open before posing.
+
 ## Lower garments 07 · Trousers and work boots
 
 [Eight comparisons](http://127.0.0.1:9125/#lower) · [Waist and hands](http://127.0.0.1:9125/#waist) · [Ankles and boots](http://127.0.0.1:9125/#boots) · [Turnaround](http://127.0.0.1:9125/#turns) · [Audit](art-reference/hearth/kez-lower-07.json)

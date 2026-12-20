@@ -4,13 +4,25 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have individual portraits, preliminary standing fits and separate clothing and boots. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor now have dressed neutral studies. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Dressed neutral studies 09
+
+Start with the paired paintings and renders. Open the corresponding viewer to turn the model, isolate parts and place a pin. Notes belong to that exact export. Each viewer runs locally on the review Mac. Rebuild and server instructions are in the character notes.
+
+| Character notes | Compare | Turn and annotate | Check first |
+| --- | --- | --- | --- |
+| [Kez](KEZ-FITTING.md) | [Paintings and renders](http://127.0.0.1:9131/check.html) | [Kez 09](http://127.0.0.1:9131/) | Collar opening and lining, curls at the temple, shoulders from behind |
+| [Arrivals doctor](DOCTOR-FITTING.md) | [Paintings and renders](http://127.0.0.1:9132/check.html) | [Doctor 09](http://127.0.0.1:9132/) | Nose, jaw and neck in profile, hairline and bun from behind |
+| [Tobin](TOBIN-STANDING.md) | [Paintings and renders](http://127.0.0.1:9133/check.html) | [Tobin 09](http://127.0.0.1:9133/) | Ear rims, curly silhouette, collar height, apron and foot spacing |
+
+For close-ups of nail beds, skin at the cuffs and collar transitions, use [Kez 08](http://127.0.0.1:9128/), [doctor 08](http://127.0.0.1:9129/) and [Tobin 08](http://127.0.0.1:9130/). [Tobin 07](http://127.0.0.1:9127/) isolates the apron, tools and back ties. These earlier comparisons are read-only.
 
 ## Trousers and boots
 
 | Paired paintings and renders | Turn by 15° | Look closely at |
 | --- | --- | --- |
-| [Tobin 06](http://127.0.0.1:9124/) | [Work boots](http://127.0.0.1:9124/#angles) | Knee creases, turned hems, toe width and heel spacing. The apron comes later. |
+| [Tobin 06](http://127.0.0.1:9124/) | [Work boots](http://127.0.0.1:9124/#angles) | Knee creases, turned hems, toe width and heel spacing with the apron removed |
 | [Kez 07](http://127.0.0.1:9125/) | [Canvas trousers and boots](http://127.0.0.1:9125/#turns) | Pocket attachment, wear on the right knee, heel arch and rear foot position |
 | [Arrivals doctor 07](http://127.0.0.1:9126/) | [Uniform trousers and boots](http://127.0.0.1:9126/#angles) | Side pockets, knee seams, boot width and sole height |
 

@@ -1,5 +1,17 @@
 # Rook Meridian handoff
 
+## December 20 · Three dressed neutral studies
+
+**Local review on the Mac** · [Kez 09](http://127.0.0.1:9131/) · [Arrivals doctor 09](http://127.0.0.1:9132/) · [Tobin 09](http://127.0.0.1:9133/) · [Painting comparisons, links to the earlier studies and inventory](NEUTRAL-CAST.md#dressed-neutral-studies-09)
+
+Each viewer has its own pin log and /check.html. Compare the art, select a caption and place a pin on the model or the painting. Check the live logs on 9131–9133 and the portrait logs on 9113, 9116 and 9117 before changing any study. All six were empty at integration. Preserve all numbered archives under ~/Library/Application Support/Rook Meridian/Reviews. Follow each character's rebuild and server instructions. Keep notes with their original exports.
+
+**Review status** · [Kez](KEZ-FITTING.md) has a wide collar and different nape and shoulders. [The doctor](DOCTOR-FITTING.md) needs review of the nose, jaw, neck and bun. [Tobin](TOBIN-STANDING.md) still has a high collar, coarse ear rims and angular curls. Recheck rear hands and foot placement on all three. [Apron 07](TOBIN-FITTING.md) includes buckles, bow, tool pocket and calipers. The two breast rivet caps have open backs in the 120° and 240° reverse checks. Earlier clothing studies show the blue construction material. No exposed blue appeared in the dressed comparisons or 24 turns. Rook 17 is usable with outstanding hands and forearms. Kade 19 is close. Marr 08, Senet 07 and these three still need Jeremy's visual review. No posing or runtime replacements.
+
+**Verification** · Reproduced the three 09 exports twice each. Checked local HTTP responses, images, comparison controls and isolated pin replay. Interactive browser layout and speed remain unverified. Build verification passed. The three character suites passed 135 tests with no skips across the final runs (38 Tobin, 55 Kez, 42 doctor). An initial doctor shirt fit stalled in Python. The isolated rerun and full doctor rerun passed. Use Node 22, FFmpeg, ROOK_DONOR=/private/tmp/rook-tailor909 and ROOK_PYTHON=/private/tmp/rook-pigment.bEmy3XUk/ai/env/bin/python while available. Set all archive variables in the individual test files including TOBIN_APRON, TOBIN_HANDS, TOBIN_STANDING, KEZ_HANDS, KEZ_STANDING, DOCTOR_08 and DOCTOR_09.
+
+**Next** · Thirteen people in the 20-person neutral gallery still have only preliminary studies. Keep the four current slots. Primary takes the arrivals father, one lead the daughter and one lead the patient. Fourth slot checks measurements and comparisons independently. Use their own existing 01 sheets, detections and neutral-cast-02 subfolders. Start by reviewing the artwork and landmark errors before individual portraits. Follow [the fitting guide](CAST-FITTING-GUIDE.md), including separate equipment, hair, skin and cloth, and reserve 9134–9136 if free. After these three, the porter, orderly, fitter, clerk, Mair, lookout, Van Esch, medic, guard and port watch remain. Recheck the inventory for any additional animated people. Keep all prior game and scene work in scope.
+
 ## December 20 · Trousers and boots
 
 **Current local comparisons** · [Tobin 06](http://127.0.0.1:9124/) · [Kez 07](http://127.0.0.1:9125/) · [Arrivals doctor 07](http://127.0.0.1:9126/) · [Specific angles to review](NEUTRAL-CAST.md#trousers-and-boots)

@@ -1,5 +1,99 @@
 # Arrivals doctor · Neutral fitting
 
+## Dressed standing study 09
+
+[Place a pin](http://127.0.0.1:9132/) · [Compare 14 paintings](http://127.0.0.1:9132/check.html) · [24 angles](http://127.0.0.1:9132/check.html#angles) · [Audit](art-reference/hearth/doctor-standing-09.json)
+
+Start with the [left profile](http://127.0.0.1:9132/?view=face-5), [nape and collar](http://127.0.0.1:9132/?view=face-4&focus=collar), [left palm](http://127.0.0.1:9132/?view=body-4&focus=left) and [rear right hand](http://127.0.0.1:9132/?view=rear-1&focus=right). In the comparison, each caption opens the corresponding pin viewer. **Previous cameras** restores the original framing for the eight standing views. It leaves the pose and portrait cameras alone.
+
+To record a detail, choose **Place pin**, click either image, add a note and save it. The note restores the selected image, detail, position, turn, zoom and 16 switches, including material, camera and sampling choices. Use the same build for replay. The local server writes only to the adjacent `rook-layers-5c5454a536f03502.jsonl` when saving a note. This study uses a separate log from portraits 03 and 04.
+
+### Assembly and lighting
+
+* The [exporter](../scripts/play/doctor-standing.mjs) verifies the 04 portrait, 05 stance and cameras, 06 jacket, 07 trousers and boots, 08 skin and all three doctor-01 paintings against the 08 records. One continuous surface carries the face, neck, body and hands. The portrait supplies the eyes, mouth, brows and groom. All existing fitted positions stay fixed. The assembled figure contains 957,791 vertices and 1,841,698 triangles, including individual hair fibres.
+* The [display](../scripts/play/doctor-standing-finish.mjs) separates hand triangles using their arm labels. This keeps the thigh beside the thumb blue when garments are removed. The collar, sleeve ends, pockets and boot trim show their reverse sides where needed. Hiding a garment hides its details. The pin viewer loads all three sheets for the fitted materials.
+* The [extra hair](../scripts/play/doctor-standing-wisps.mjs) adds 294 short strands to the crown and temples and 188 to the bun. They start inside the measured 04 scalp or knot surface. **Loose strands** controls these and the earlier loose locks. The new light catches raised curls and shades the nape beneath the knot. An oblique blend below the ear softens a straight band across the left profile. Opposing depth samples at two distances provide local shadows between fingers and at folds. These shadows depend on the visible crop.
+* **Fine hair** samples four times per pixel at rest on canvases up to 1.5 million pixels. Dragging, outline mode and larger canvases use one sample. The [comparison](../scripts/play/doctor-standing-audit.mjs) always uses four. It includes every painted view and a dressed turn in 15° steps. Every turn kept hair and both clothing layers visible with no contact at the image border. No blue under the clothing showed through in any turn or camera view. A separate 24-angle close inspection checked the hairline and collar.
+
+### Comparison and open questions
+
+Overlap measures the intersection divided by the union of the fitted silhouette and the painting's segmented foreground, using half coverage at each pixel. Colour error averages the absolute channel difference over shared foreground in the 0–255 range. Each view has equal weight in its row.
+
+| Painting group | Original overlap | Fitted overlap | Original colour error | Fitted colour error |
+| --- | ---: | ---: | ---: | ---: |
+| Six standing | 88.65% | 89.63% | 17.62 | 17.67 |
+| Two rear | 79.01% | 80.60% | 17.36 | 17.63 |
+| Six portrait | Same camera | 84.98% | Same camera | 23.44 |
+
+Seven standing outlines improved. The left profile dropped from 88.96% to 86.01%, and the mean colour error increased in both standing groups. In the portraits the cheek and jaw look more angular and the nose appears broader. The bun still has a pronounced lower point. The collar is higher and flatter at the front, and the base of the neck looks broad in profile. The palms remain smoother than painted. The rear poses differ most at the far fingers and feet, and the boots have wider toes and lower soles. Keep these differences open for Jeremy's review. No pose, animation or gameplay changes are part of this study.
+
+### Rebuild and serve
+
+Use the donor, Node 22, Python and FFmpeg setup from the preceding studies. The commands below rebuild into a new folder. To restart the archive, set `DOCTOR_09` to `$reviews/doctor-standing-09` and run only the last line. Two fresh exports matched byte for byte. Tests replayed pins in a JavaScript VM. A separate scratch server accepted all 75 supported view and detail combinations and rejected invalid flags and unavailable frames. The layout and performance in a live browser remain unverified.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DOCTOR_BASELINE="$reviews/neutral-cast-02/doctor"
+export DOCTOR_PORTRAIT="$reviews/doctor-portrait-03"
+export DOCTOR_04="$reviews/doctor-portrait-04"
+export DOCTOR_05="$reviews/doctor-stance-05"
+export DOCTOR_06="$reviews/doctor-shirt-06"
+export DOCTOR_07="$reviews/doctor-lower-07"
+export DOCTOR_08="$reviews/doctor-hands-08"
+export DOCTOR_09="$(mktemp -d)/doctor-standing-09"
+node scripts/play/doctor-standing.mjs "$ROOK_DONOR" "$DOCTOR_09"
+node scripts/play/doctor-standing-audit.mjs "$DOCTOR_09"
+cmp docs/art-reference/hearth/doctor-standing-09.json "$DOCTOR_09/audit.json"
+node --test --test-concurrency=1 tests/doctor*.test.mjs
+node scripts/play/serve-layers.mjs "$DOCTOR_09" 9132
+~~~
+
+## Hands and neck 08
+
+[Hand comparisons](http://127.0.0.1:9129/#hands) · [Neck comparisons](http://127.0.0.1:9129/#neck) · [Both palms and backs](http://127.0.0.1:9129/#angles) · [Measurements](art-reference/hearth/doctor-hands-08.json)
+
+Each pair shows the painting on the left and the study on the right. Select a pair to enlarge it, or fade the study over the painting. **Hide nail colour** leaves the raised nail beds in place. **05 hands and 04 neck** restores the original blue hand surface or the portrait material at the collar. **Plain geometry** shows the relief. The separate turn always shows the finished hands in isolation, with the shadow from the cuffs.
+
+### Fit and colour
+
+* The [hand surface](../scripts/play/doctor-hands.mjs) starts with the standing fit. One subdivision below height 865 adds 9,686 vertices and 19,372 triangles. It moves 3,206 original vertices by at most 2.167 working units. The original finger chains, stance, cameras, head and neck geometry stay fixed. The [comparisons](../scripts/play/doctor-hands-render.mjs) use the 06 cuffs and the actual 07 pockets. The collar has a shaded reverse side inside its opening.
+* Four points on each recessed nail bed mark the cuticle, tip and side walls. A shallow crown and rim stay continuous with each finger. Widths run from 6.64 to 10.20 units and lengths from 4.69 to 9.83. These dimensions come from the hand geometry. The [front painting](art-reference/hearth/doctor-01/body.png) supplies only 25 and 22 usable nail pixels, both on the thumbs. The short margins, reflections and individual crease patterns are inferred.
+* The [material](../scripts/play/doctor-hands-pigment.mjs) uses 9,209 pixels in nine independently masked regions. The [rear paintings](art-reference/hearth/doctor-01/rear.png) give mean RGB values of (161, 117, 100) on the right hand and (159, 116, 98) on the left. The [portrait](art-reference/hearth/doctor-01/face.png) gives (132, 94, 66) at the throat and (106, 76, 56) at the nape. These source colours include painted shadow. The throat and nape blend into the existing 04 pigment. Both sleeves cover most of the forearm. Only the short transition from the wrist into the cuff is visible.
+* The first pass stretched fine lines around the fingers. The current pass samples the skin in three dimensions and softens both the wrist shadow and the relief over the four knuckles. All ten nails are visible during the turn. The [audit](../scripts/play/doctor-hands-audit.mjs) checks 94,106 triangles around the wrists, hands and collar. It found zero strict skin crossings with itself or the garments. Incident faces and coplanar contacts are excluded. These checks apply only in the standing pose.
+
+### Remaining differences
+
+The 280 detected finger marks are observations from the same cameras used to fit 05. Each hand contributes 20 marks, including five tips. Mean distances use native pixels. The last column subtracts the mean displacement of the four finger roots before measuring the tips. It helps distinguish differences in wrist position from finger curl. The overlays retain the original positions.
+
+| Source | Hands | All marks | Tips | Tips after alignment |
+| --- | ---: | ---: | ---: | ---: |
+| Standing, 887 px tall | 10 | 3.70 | 3.27 | 4.66 |
+| Rear, 1448 px tall | 4 | 20.95 | 21.32 | 12.09 |
+
+In the two rear paintings the partly hidden hands have mean tip errors of 32.97 and 30.59 px. The pockets obscure more of these hands in the model. In profile, the fingers are more spread and the nails face the viewer more directly. Palm creases and shadows between the fingers are softer than painted. The collar sits high at the front and its top edge is flatter in profile. The nape lacks some fine stray hair. These differences remain for full-figure review.
+
+For assembly, use the continuous 08 skin once, then the eyes, mouth, brows and hair from the remaining 04 meshes. Build both garments against the original 05 body before adding the refined skin. Check the exposed regions at full figure scale and again in close views, particularly the far fingertips, cuff interiors, collar opening and nape. This comparison is read-only and leaves earlier studies and the game unchanged.
+
+### Rebuild and serve
+
+Use the Node 22, donor, Python and FFmpeg setup from 06. The [exporter](../scripts/play/doctor-hands-review.mjs) requires a new directory. For a restart, point `DOCTOR_08` at `Reviews/doctor-hands-08` and run only the last two lines.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DOCTOR_BASELINE="$reviews/neutral-cast-02/doctor"
+export DOCTOR_PORTRAIT="$reviews/doctor-portrait-03"
+export DOCTOR_04="$reviews/doctor-portrait-04"
+export DOCTOR_05="$reviews/doctor-stance-05"
+export DOCTOR_06="$reviews/doctor-shirt-06"
+export DOCTOR_07="$reviews/doctor-lower-07"
+export DOCTOR_08="$(mktemp -d)/doctor-hands-08"
+node scripts/play/doctor-hands-review.mjs "$ROOK_DONOR" "$DOCTOR_08"
+cmp docs/art-reference/hearth/doctor-hands-08.json "$DOCTOR_08/audit.json"
+node --test --test-concurrency=1 tests/doctor*.test.mjs
+server="$PWD/scripts/previews/static-server.mjs"
+(cd "$DOCTOR_08" && node "$server" 9129)
+~~~
+
 ## Trousers and boots 07
 
 [Eight comparisons](http://127.0.0.1:9126/) · [24 angles](http://127.0.0.1:9126/#angles) · [Measurements](art-reference/hearth/doctor-lower-07.json) · [Jacket 06](http://127.0.0.1:9123/)

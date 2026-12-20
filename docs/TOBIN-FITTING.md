@@ -1,5 +1,37 @@
 # Tobin · Service door
 
+[Dressed study and pins](TOBIN-STANDING.md) · [Hand, nail and neck materials](TOBIN-HANDS.md)
+
+## Leather apron and calipers 07
+
+[Compare the eight paintings](http://127.0.0.1:9127/) · [Turn the apron](http://127.0.0.1:9127/#angles) · [Measurements](art-reference/hearth/tobin-apron-07.json)
+
+The blue areas show the fixed body in this construction view. Use [09](http://127.0.0.1:9133/) for the dressed figure. Check the low edge near the thumbs, the tool in its pouch and the two ends of the waist tie from behind.
+
+### Construction
+
+- Fit the [hide](../scripts/play/tobin-apron.mjs) to sections of the dressed torso and legs in millimetres from the floor. The bib narrows to the straps. The skirt wraps past the sides of the legs. The side cutaway clears the long shirt tail and draws in at each thumb. Give each leather surface an underside and join its free edges.
+- Follow the shoulders with [crossed braces](../scripts/play/tobin-apron-details.mjs), using the keeper and two buckles to align the front and back. Fit the belt ends to the rear waist rivets. Build the [bow](../scripts/play/tobin-bow.mjs) as folded strips with two hanging ends. The hidden path inside the knot is inferred. Check where the belt emerges from under it.
+- Fit [five metal parts](../scripts/play/tobin-calipers.mjs) into the raised pouch before closing its sides. The brass fittings, stitched edges, two lap pockets and tab over the centre seam have separate geometry. Sample [ten patches](../scripts/play/tobin-leather.mjs) from Tobin’s paintings, including separate left and right pocket faces, worn side panels and strap grain. Keep metal out of the leather samples.
+
+### Results and review
+
+The 181 pieces contain 340,540 triangles. On the rounded mesh the tool vertices sit 2.80–9.20 mm forward of the bib at the same horizontal and vertical coordinates. Checks cover tool against leather, the apron against the body and clothing, and each piece against itself. Stitches, fasteners and attached trims overlap their supports. The reverse render found eight uncovered samples at 120° and six at 240°, all at the open backs of the two breast rivets. Recess those caps or close their backs in the next revision.
+
+The mean silhouette error from 1290 to 520 mm above the floor is 1.74 px in the front view and 2.80 px in the back. The larger rear crops give 11.56 and 14.37 px. Those measurements include the sleeves and hands. The buckles, tool, centre rivet, keeper and knot project within six pixels of the measured marks in body-1 and body-4. In rear-1 the keeper, knot and rivets differ by 24–38 px, mostly horizontally. The same camera fits the whole figure. Recheck the apparent centre of the back before moving the tie.
+
+### Rebuild 07
+
+Use the environment from 06 and a fresh output folder. The local archive is `$HOME/Library/Application Support/Rook Meridian/Reviews/tobin-apron-07`.
+
+```sh
+out=$(mktemp -d)
+node scripts/play/tobin-apron-audit.mjs "$ROOK_DONOR" "$out/report.json" "$out/index.html"
+cmp "$out/report.json" docs/art-reference/hearth/tobin-apron-07.json
+TOBIN_APRON="$out" node --test tests/tobin-apron.test.mjs
+node scripts/play/tobin-apron-audit.mjs serve "$out"
+```
+
 ## Trousers and work boots 06
 
 [Compare the eight paintings](http://127.0.0.1:9124/) · [Turn through 24 angles](http://127.0.0.1:9124/#angles) · [Measurements](art-reference/hearth/tobin-lower-06.json)

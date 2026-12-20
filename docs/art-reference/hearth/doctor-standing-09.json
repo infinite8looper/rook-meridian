@@ -1,0 +1,430 @@
+{
+  "study": "doctor-standing-09",
+  "page": "cad62a41b51410a0d34e6b531a48470652d1c7d84bacc0336cb70f05d4fd12f6",
+  "log": "5c5454a536f035024b6827b1e47fd81f5a7e4a00d10187f36df1b42b0a062f67",
+  "pieces": 7748,
+  "vertices": 957791,
+  "triangles": 1841698,
+  "samples": 4,
+  "views": {
+    "body-1": {
+      "overlap": 0.92468,
+      "rgb": 17.004,
+      "covered": 0,
+      "hair": 13068,
+      "wisps": 175,
+      "hands": 11886,
+      "previous": {
+        "overlap": 0.91277,
+        "rgb": 16.84,
+        "covered": 0
+      }
+    },
+    "body-2": {
+      "overlap": 0.87471,
+      "rgb": 18.275,
+      "covered": 0,
+      "hair": 18806,
+      "wisps": 433,
+      "hands": 13907,
+      "previous": {
+        "overlap": 0.85006,
+        "rgb": 18.075,
+        "covered": 0
+      }
+    },
+    "body-3": {
+      "overlap": 0.89642,
+      "rgb": 18.812,
+      "covered": 0,
+      "hair": 26781,
+      "wisps": 1009,
+      "hands": 8982,
+      "previous": {
+        "overlap": 0.87134,
+        "rgb": 18.653,
+        "covered": 0
+      }
+    },
+    "body-4": {
+      "overlap": 0.91756,
+      "rgb": 15.604,
+      "covered": 0,
+      "hair": 28371,
+      "wisps": 1463,
+      "hands": 11062,
+      "previous": {
+        "overlap": 0.91063,
+        "rgb": 15.286,
+        "covered": 0
+      }
+    },
+    "body-5": {
+      "overlap": 0.86006,
+      "rgb": 18.159,
+      "covered": 0,
+      "hair": 26623,
+      "wisps": 934,
+      "hands": 8781,
+      "previous": {
+        "overlap": 0.88962,
+        "rgb": 17.745,
+        "covered": 0
+      }
+    },
+    "body-6": {
+      "overlap": 0.90426,
+      "rgb": 18.139,
+      "covered": 0,
+      "hair": 17908,
+      "wisps": 396,
+      "hands": 13418,
+      "previous": {
+        "overlap": 0.88456,
+        "rgb": 19.145,
+        "covered": 0
+      }
+    },
+    "rear-1": {
+      "overlap": 0.77812,
+      "rgb": 16.651,
+      "covered": 0,
+      "hair": 76503,
+      "wisps": 3482,
+      "hands": 18357,
+      "previous": {
+        "overlap": 0.76484,
+        "rgb": 16.69,
+        "covered": 0
+      }
+    },
+    "rear-2": {
+      "overlap": 0.83397,
+      "rgb": 18.603,
+      "covered": 0,
+      "hair": 76415,
+      "wisps": 3454,
+      "hands": 18905,
+      "previous": {
+        "overlap": 0.81542,
+        "rgb": 18.03,
+        "covered": 0
+      }
+    },
+    "face-1": {
+      "overlap": 0.88686,
+      "rgb": 19.071,
+      "covered": 0,
+      "hair": 124156,
+      "wisps": 2275,
+      "hands": 0
+    },
+    "face-2": {
+      "overlap": 0.83287,
+      "rgb": 21.315,
+      "covered": 0,
+      "hair": 149567,
+      "wisps": 3456,
+      "hands": 0
+    },
+    "face-3": {
+      "overlap": 0.86533,
+      "rgb": 25.856,
+      "covered": 0,
+      "hair": 260205,
+      "wisps": 9926,
+      "hands": 0
+    },
+    "face-4": {
+      "overlap": 0.8516,
+      "rgb": 24.876,
+      "covered": 0,
+      "hair": 267375,
+      "wisps": 13678,
+      "hands": 0
+    },
+    "face-5": {
+      "overlap": 0.81795,
+      "rgb": 26.56,
+      "covered": 0,
+      "hair": 261031,
+      "wisps": 9321,
+      "hands": 0
+    },
+    "face-6": {
+      "overlap": 0.84422,
+      "rgb": 22.962,
+      "covered": 0,
+      "hair": 147592,
+      "wisps": 3297,
+      "hands": 0
+    }
+  },
+  "turn": [
+    {
+      "yaw": 0,
+      "hand": 17570,
+      "head": 30239,
+      "hair": 19372,
+      "wisps": 324,
+      "upper": 347471,
+      "lower": 374593,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 15,
+      "hand": 19173,
+      "head": 30330,
+      "hair": 21153,
+      "wisps": 344,
+      "upper": 343436,
+      "lower": 378345,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 30,
+      "hand": 21202,
+      "head": 30446,
+      "hair": 24817,
+      "wisps": 459,
+      "upper": 323054,
+      "lower": 380847,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 45,
+      "hand": 19842,
+      "head": 29602,
+      "hair": 28987,
+      "wisps": 702,
+      "upper": 286897,
+      "lower": 372518,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 60,
+      "hand": 15781,
+      "head": 28551,
+      "hair": 32990,
+      "wisps": 971,
+      "upper": 239894,
+      "lower": 338895,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 75,
+      "hand": 13919,
+      "head": 26949,
+      "hair": 36549,
+      "wisps": 1239,
+      "upper": 201527,
+      "lower": 284109,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 90,
+      "hand": 13279,
+      "head": 24393,
+      "hair": 39732,
+      "wisps": 1486,
+      "upper": 180776,
+      "lower": 225787,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 105,
+      "hand": 12172,
+      "head": 20856,
+      "hair": 42151,
+      "wisps": 1729,
+      "upper": 204326,
+      "lower": 282347,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 120,
+      "hand": 10522,
+      "head": 16491,
+      "hair": 43558,
+      "wisps": 1939,
+      "upper": 247179,
+      "lower": 346275,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 135,
+      "hand": 10022,
+      "head": 12406,
+      "hair": 44086,
+      "wisps": 2050,
+      "upper": 295994,
+      "lower": 386634,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 150,
+      "hand": 12701,
+      "head": 9062,
+      "hair": 43661,
+      "wisps": 2037,
+      "upper": 334418,
+      "lower": 391676,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 165,
+      "hand": 15771,
+      "head": 5681,
+      "hair": 43119,
+      "wisps": 2147,
+      "upper": 352183,
+      "lower": 383965,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 180,
+      "hand": 16451,
+      "head": 4212,
+      "hair": 42264,
+      "wisps": 2209,
+      "upper": 353595,
+      "lower": 376437,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 195,
+      "hand": 14846,
+      "head": 5595,
+      "hair": 42943,
+      "wisps": 2140,
+      "upper": 350046,
+      "lower": 383264,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 210,
+      "hand": 11753,
+      "head": 8997,
+      "hair": 43767,
+      "wisps": 2121,
+      "upper": 328415,
+      "lower": 390851,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 225,
+      "hand": 9990,
+      "head": 12431,
+      "hair": 44279,
+      "wisps": 1999,
+      "upper": 288485,
+      "lower": 383628,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 240,
+      "hand": 11323,
+      "head": 16498,
+      "hair": 43519,
+      "wisps": 1841,
+      "upper": 240092,
+      "lower": 342489,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 255,
+      "hand": 12498,
+      "head": 20813,
+      "hair": 41971,
+      "wisps": 1671,
+      "upper": 200786,
+      "lower": 281607,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 270,
+      "hand": 13111,
+      "head": 24403,
+      "hair": 39672,
+      "wisps": 1364,
+      "upper": 181743,
+      "lower": 225413,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 285,
+      "hand": 13785,
+      "head": 26940,
+      "hair": 36908,
+      "wisps": 1242,
+      "upper": 205403,
+      "lower": 283547,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 300,
+      "hand": 16701,
+      "head": 28589,
+      "hair": 33275,
+      "wisps": 930,
+      "upper": 248075,
+      "lower": 339581,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 315,
+      "hand": 19614,
+      "head": 29703,
+      "hair": 29078,
+      "wisps": 714,
+      "upper": 294726,
+      "lower": 375784,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 330,
+      "hand": 19193,
+      "head": 30570,
+      "hair": 25087,
+      "wisps": 518,
+      "upper": 329215,
+      "lower": 384394,
+      "covered": 0,
+      "border": 0
+    },
+    {
+      "yaw": 345,
+      "hand": 17574,
+      "head": 30351,
+      "hair": 21734,
+      "wisps": 375,
+      "upper": 345895,
+      "lower": 380806,
+      "covered": 0,
+      "border": 0
+    }
+  ],
+  "comparison": "4b2fe8d48b955f8261eb8ad4b6d78269ca039d72860702b0e1bd54b24927c72e"
+}
