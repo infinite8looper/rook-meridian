@@ -45,7 +45,19 @@ function load(site){
  if(!json||!palette)throw Error('Missing Kade model or palette');
  const colors=Object.fromEntries([...palette[1].matchAll(/(\w+):'#([0-9a-f]{6})'/gi)].map(([,k,v])=>[k,parseInt(v,16)]));
  const sheets={face:decode(keep['face.png'],join(site,'face.png')),body:decode(keep['body.png'],join(site,'body.png'))};
- return {...JSON.parse(json[1]),colors,sheets};
+ const studyData=JSON.parse(json[1]);
+ // The tiny reflected hand sample contains baked highlights and a
+ // dark edge that repeats as a cross on the flattened knuckles.
+ // De-light only the export atlas. Retain the reference's local colour
+ // variation and let the measured nail beds and creases shade separately.
+ const {pixels,w}=kadeAtlas(sheets,studyData.views).regions.skin['body-1'];
+ const taps=[];
+ for(let y=358;y<=378;y++)for(let x=146;x<=160;x++)taps.push(4*(y*w+x));
+ for(const [c,tone] of [135,84,61].entries()){
+  const median=taps.map(i=>pixels[i+c]).sort((a,b)=>a-b)[taps.length>>1];
+  for(const i of taps)pixels[i+c]=tone+12*Math.tanh((pixels[i+c]-median)/32);
+ }
+ return {...studyData,colors,sheets};
 }
 
 function labelOf({name,layer,kind,finish}){
@@ -112,7 +124,7 @@ export function exportKade(site,emit){
    const label=group==='head'&&a[1]<1410?'hand':group;
    const u=offset+4*i,v=offset+4*j,w=offset+4*k;
    emit(label,[a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]],
-    [rgba[u],rgba[u+1],rgba[u+2],rgba[v],rgba[v+1],rgba[v+2],rgba[w],rgba[w+1],rgba[w+2]],m);
+    [rgba[u],rgba[u+1],rgba[u+2],rgba[v],rgba[v+1],rgba[v+2],rgba[w],rgba[w+1],rgba[w+2]],m,[i,j,k]);
    counts[label]=(counts[label]||0)+1;
   }
   offset+=4*m.vertices.length;
