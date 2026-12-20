@@ -76,3 +76,33 @@ cmp "$work/stance.json" docs/art-reference/hearth/mair-stance-04.json
 node --test tests/mair-{finger-check,stance}.test.mjs
 node scripts/play/mair-stance-review.mjs serve "$reviews/mair-stance-04"
 ```
+
+## Mair Bell 05
+
+- The sleeve joins use 64 matched points per side at y1180 mm, positive angle from +Z toward outside. The knit oval terminates with four staggered folds and a lip rolled under into the arm opening. Dye from rear-1 (348,376) 44×60 and body-3 (118,214) 40×42, turned cuff from rear-1 (395,610) 30×13, body-1 (116,325) 22×9. Ribs follow the bend and gather. The rounded fit showed 0 body and 0 self crossings. 14,080 horizontal rays to the arm, 0 misses, minimum sampled radial gaps R/L knit 7.263/7.593 mm and rolled cuff 4.988/5.637 mm. These are horizontal vertex samples. No blue arm observed at y980–1160 in the 24-angle isolated check.
+- Cuff envelopes are within 6 native pixels of the six standing cells. The two near rear cuffs sit 18–24 px low at the fixed 04 registration. Their wrist and sleeve shapes were kept continuous. No registration change for either rear oblique.
+- Body-1 chest pocket measured lip x208–257 at y212–216, base y265. The pencil ends around (212,199), slim marking tool (248,203), dark insert y208. The cloth has unequal ends, with a visible tip (266,272). The pencil wood, the type of dark flat insert, hidden depths, and small turned brass hanger under the towel are interpretations. Each tool has a rigid axis and remains clear of both apron and pouch. The towel is one lined surface with two hanging tails, rolled over the bar. The apron itself anchors the lens-independent samples. Body-1 native rendered envelopes x208–260 y212–266 for pouch and x251–282 y203–271 for cloth. The ochre shaft at row 207 is centered at x214 in front. The body-2, body-3 and body-6 paintings put it at x198,210,129.5, while fixed 04 cameras put its visible centre at approx 219,222,112, a substantial oblique and profile difference deliberately left visible.
+- Wrap dyes blend independent rear-1 leather patches (264,754) 97×155 and (248,632) 87×90 with the front skirt (218,411) 67×88. The scuff near (202,466) is distressed pigment, not an open hole. Wax cord centre lines drive contact shadows and edge wear in object space. Dark horn stitch holes are surface shading on the fitted buttons. The brass face from face-1, horn and linen from body-1, and rear brass all stay on their own materials.
+- Recheck with ROOK_DONOR supplied to Node 22: node --test tests/mair-gear.test.mjs tests/mair-sleeves.test.mjs. All 7 passed, including independent replay of the serialized shader functions and the rounded 05 gear-vs-bib check. Integrated coat audit is separate.
+
+[Compare the eight paintings and inspect 24 turns](http://127.0.0.1:9158/) · [05 report](art-reference/hearth/mair-shirt-05.json)
+
+Start with the [individual measurements](MAIR-MEASUREMENTS.md). The 04 core stays fixed. Form the cardigan from the union of an eased torso and two independent upper sleeve sections. Leave the arms separate below the armpits. After trimming and smoothing the implicit surface, walk the two armhole edges against the angular position of the cuff panels. The two matched 64-point rows meet at 1,180 mm. Use the same wale pitch on the front edges. The returned rib and the linen yoke have their own surfaces. The first yoke still showed the opposite shoulder inside the opening at ±45°. Rolling the edges under to within 0.1 mm of the underlying form resolved the exposed samples in the turn check.
+
+The leather has a bib, two rear panels, a separate front, belt, harness, pockets and tools. The original continuous skirt hid the knit in profile. Side openings reveal it. Fit the shoulder curve by unwrapping the actual triangles around the lateral axis at y1380, z−18 and sampling the largest radius at each strap position. Keeping both faces and the turned edges shows the correct interior at the hem. Verify closed boundaries, matching seams and strict intersections after rounding to 0.001 mm. Sample the cuff gaps again after fitting the hands.
+
+The mean outer-edge difference over y1415–478 is 2.00 px in front and 3.51 px from behind. The two profiles give 6.68 and 10.10 px. The higher resolution rear obliques give 20.97 and 18.30 px. These scores measure the two outside edges only. Check the placket where it meets the hip pockets, the angle of the shirt opening, the larger shoulder folds, the gap under the harness near the bib and the shorter rear hem in profile. The knit and leather are unusually straight and the folded towel is stiff. Hands, throat and legs remain blue. Keep the standing review separate from approval to animate.
+
+### Rebuild the garment sheet
+
+Use Node 22, ROOK_DONOR and ROOK_PYTHON from 04. Supply new destinations for both the folder and report. The server expects the archived report digest.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export MAIR_PORTRAIT="$reviews/mair-portrait-03" MAIR_STANCE="$reviews/mair-stance-04" MAIR_SHIRT="$reviews/mair-shirt-05"
+node scripts/play/mair-shirt-review.mjs "$ROOK_DONOR" "$MAIR_PORTRAIT" "$MAIR_STANCE" "$scratch/new-05" "$scratch/new-05.json"
+cmp "$scratch/new-05.json" docs/art-reference/hearth/mair-shirt-05.json
+cmp "$scratch/new-05/index.html" "$MAIR_SHIRT/index.html"
+node --test tests/mair-{gear,sleeves,shirt}.test.mjs
+node scripts/play/mair-shirt-review.mjs serve "$MAIR_SHIRT"
+```

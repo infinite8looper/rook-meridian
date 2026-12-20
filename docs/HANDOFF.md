@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Lantern and Beckford upper garments
+
+**Local garment comparisons** · [Mair](http://127.0.0.1:9158/) · [Van Esch](http://127.0.0.1:9159/) · [Lookout](http://127.0.0.1:9160/) · [Earlier studies](NEUTRAL-CAST.md). Inspect each painting and the 24 turns. See [updated guide](CAST-FITTING-GUIDE.md#garment-checks-after-the-lantern-workshop-fit) for layered collars and fabric openings. Mair's tools do not line up in obliques, the doctor’s rear boots are still under review and the lookout’s shoulder tab follows the front painting. No live cast changes or pose approvals.
+
+**Next** · Review and verify 06 lower garments, 07 hands and 08 dressed viewers. Preserve all earlier pin logs. Keep each actor separate, current four slots. Next actors are the porter, orderly, fitter, clerk, medic, guard and port watch. Continue with measured individual studies.
+
+**Verified** · All three archived 05 pages match served SHA-256. Prior 03 pin logs empty. 20 tests passed with no skips under Node 22 with previous 04 setup plus MAIR_SHIRT, VAN_ESCH_05 and LOOKOUT_SHIRT at Reviews/<role>-shirt-05. Run node --test tests/{mair,van-esch,lookout}-shirt.test.mjs tests/mair-{gear,sleeves}.test.mjs and npm run build:verify. Live layout and responsiveness still need a browser check.
+
 ## December 20 · Lantern and Beckford standing fits
 
 **Local standing comparisons** · [Mair](http://127.0.0.1:9155/) · [Van Esch](http://127.0.0.1:9156/) · [Lookout](http://127.0.0.1:9157/) · [Pin viewers for the portraits](NEUTRAL-CAST.md). All three keep their 03 heads. No strict body crossings after fitting. Mair and the lookout now include inside tests for the marker chains. Rear pose and boot offsets remain. See [Mair’s garment measurements](MAIR-MEASUREMENTS.md), [Van Esch](VAN-ESCH-FITTING.md) and [lookout](LOOKOUT-FITTING.md) for original evidence, exact procedures and limitations.

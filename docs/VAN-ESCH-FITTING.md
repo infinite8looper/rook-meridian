@@ -105,3 +105,42 @@ VAN_ESCH_04="$scratch/first" node --test tests/van-esch-stance.test.mjs
 ```
 
 The archive is `$reviews/van-esch-stance-04`. Start the viewer with `node scripts/play/van-esch-stance-review.mjs serve "$reviews/van-esch-stance-04"`.
+
+## Field coat and paisley scarf 05
+
+[Read-only comparison](http://127.0.0.1:9159/) · [fit report](art-reference/hearth/van-esch-shirt-05.json)
+
+The eight paintings use the 04 cameras and continuous body, the exact 03 portrait and a fresh survey coat. The blue hands and lower form are placeholders. The 24 separate turns show the garment every 15°. Select a turn to expand it. The first study showed the shirt stopping short of the neck behind the scarf, especially at 315°. The wider shirt now clears the throat and covers that gap.
+
+The main and profile silhouettes place the skirt around 788 mm, cuffs around 850 mm and waist tape at 1060–1087 mm. The draft uses independent transverse and sagittal limits at successive heights and 48 tangent directions per station. Sleeves include the measured difference in forearm depth. The open shell has four traced boundaries. Applied pieces include the shirt, paisley folds, pointed lapels, raised collar, shoulder boards, curved back yoke, waist tape, turned cuffs, button stand and pocket gussets. The left tool welt carries two pens and a rigid caliper with a graduated beam, jaws, slide and screw. The 416 parts contain 595,424 triangles, including turned linings. Seven bounded pigment samples come from Van Esch’s own `assets/art/beckford-researcher.webp`. Cloth coordinates stay fixed on the garment. The small shadow pass uses neighbouring depths in each rendered view.
+
+The strict sweep tested 436,422 triangles across the covered body and garment. It found no body-to-garment or main shell self crossings. It omits duplicate reversed linings. Sewn edges, buttons and layered facings intentionally meet. This test does not check every possible attachment against every other attachment. The nearest sampled cuff-to-skin vertices are 7.94 mm apart on the left and 7.92 mm on the right. The hand-to-hem samples give 21.24 mm and 28.47 mm. Vertex measurements can overestimate continuous clearance. No blue construction surface showed between 875 and 1475 mm in the eight comparisons or the 24 turns.
+
+| Painting | Mean outside edge error, px | 95th percentile, px |
+| --- | ---: | ---: |
+| Front | 2.01 | 5.00 |
+| Back | 3.33 | 6.00 |
+| Profiles 3 and 5 | 2.26 / 2.81 | 7.45 / 11.00 |
+| Obliques 2 and 6 | 2.11 / 1.92 | 5.00 / 4.00 |
+| Rear 1 and 2 | 16.86 / 14.79 | 28.00 / 25.75 |
+
+The comparison measures the two outside edges between 1380 and 898 mm in native pixels. The larger rear paintings still disagree with the fixed shoulder and arm span. Mean absolute width errors there are 33.72 and 28.51 pixels with centre shifts under 0.6 pixel. Moving the cameras sideways would leave most of that disagreement. The painted back has stronger stress folds, the shoulder boards sit flatter in the model and the pocket corners and inner arm seams look stiff at close range. The precise scarf crossing, hardware dimensions and hidden lining are interpretations. Preserve these differences for visual review.
+
+Two independent exports matched byte for byte. All four local tests passed. To rebuild with the same donor and portrait prerequisites as above, run the following.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export VAN_ESCH_03="$reviews/van-esch-portrait-03"
+export VAN_ESCH_04="$reviews/van-esch-stance-04"
+scratch=$(mktemp -d /private/tmp/van-esch-coat.XXXXXXXX)
+for pass in first second
+do
+  node scripts/play/van-esch-shirt-review.mjs "$ROOK_DONOR" "$VAN_ESCH_03" "$VAN_ESCH_04" "$scratch/$pass" "$scratch/$pass.json"
+done
+diff -qr "$scratch/first" "$scratch/second"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/van-esch-shirt-05.json
+VAN_ESCH_05="$scratch/first" node --test tests/van-esch-shirt.test.mjs
+```
+
+The archive is `$reviews/van-esch-shirt-05`. Serve the verified page with `node scripts/play/van-esch-shirt-review.mjs serve "$reviews/van-esch-shirt-05"`.

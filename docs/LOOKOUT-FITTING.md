@@ -128,3 +128,56 @@ LOOKOUT_STANCE="$work/first" node --test tests/lookout-stance.test.mjs
 ```
 
 Both builds matched. All six tests passed against the archived copy. The served root and index matched its digest, beginning `b5e2064bf5d751b1`. The server rejected writes and returned 404 for geometry and notes. If port 9157 is free, restart with `node scripts/play/lookout-stance-review.mjs serve "$reviews/lookout-stance-04"`.
+
+## Flight jacket 05
+
+[Open the comparison](http://127.0.0.1:9160/) or read the [measurement report](art-reference/hearth/lookout-shirt-05.json). The painting is on the left of each pair. The page shows eight registered views, adjustable overlays and a 24-frame turn. It only serves embedded raster comparisons. The fitted form is opaque blue. Trousers and skin work are separate stages.
+
+### What the paintings show
+
+Body 1 gives the ribbed standing neck, pale split stripe, central zipper, two pens in a left chest pocket, slanted hand pockets and patch beneath her right pocket. Body 2 and 6 show the turn of the sleeves into the chest, the taper at the knit cuffs and folds radiating from both pocket openings. The profiles show the front zip line, sloped collar and worn gray elbow guards. The pale snap tab appears on the near shoulder in both profiles and in both rear obliques, although body 1 shows a single pale tab on her left. I used the front view to settle the side. The back and rear views show the continuous reflective stripe, double centre seam, waist tabs with dark snaps, a small repair on the right and coarse elbow stitching. I inferred hidden seams, stitch counts and the exact shape of the slider. Reflective tape has a lighter pigment and edge finish. Its optical response is an approximation.
+
+The [shell](../scripts/play/lookout-shirt.mjs) fits horizontal sections to the 04 shoulders, forearms, wrists and waist. In the front painting the zipper begins near (241,154), the shoulder snap lies near (297,142), the stripe crosses row 179 and the hem falls near row 340. The two profiles give the changing forearm depth and the space in front of the chest. I allowed extra ease across the back yoke and just above the chest pocket. A shared surface joins the jacket at both armholes. Separate cut panels form each cuff and the ribbed neck. Matching the seam vertices yields a connected shell with 44,102 vertices, 87,153 triangles and four boundary loops. I closed the ends of raised seams and bound the neckline, cuffs and waistband.
+
+The [panels and hardware](../scripts/play/lookout-shirt-details.mjs) follow the fitted shell in rest space. The [finish](../scripts/play/lookout-shirt-pigment.mjs) samples 14 masked areas from the lookout's own 01 paintings, including the knit, reflectors, elbow suede, metal, pens, leather and repairs. The pose and eight cameras retain 04's values. The 03 head, standing surface and source digests are checked on export.
+
+### Inspection and limits
+
+Mean absolute displacement of the two outer edges from 1362 to 962 fitting mm, in each painting's own pixels, is shown below. A signed centre shift records lateral drift. A positive number means the projection is farther right. The standing cells are 362 × 724, the rear cells 543 × 1448.
+
+| View | Mean edge error | 95th percentile | Centre shift | Mean absolute width error |
+|---|---:|---:|---:|---:|
+| Body 1 | 1.09 | 3.00 | +0.69 | 1.47 |
+| Body 2 | 3.41 | 9.50 | +2.66 | 5.22 |
+| Body 3 | 1.78 | 4.93 | +1.01 | 2.97 |
+| Body 4 | 1.41 | 4.00 | +1.13 | 2.09 |
+| Body 5 | 3.78 | 9.00 | −3.63 | 3.31 |
+| Body 6 | 2.93 | 7.00 | +1.09 | 5.46 |
+| Rear 1 | 14.54 | 24.00 | −2.20 | 29.08 |
+| Rear 2 | 15.13 | 24.00 | +0.34 | 30.26 |
+
+Reducing sleeve volume improved both rear means from 16.97 and 17.66 px in an earlier trial. With extra chest clearance, both profile means rose from 1.64 and 3.62 px. The rear projection remains wider than the paintings. The rear snaps project inward and lower there, with offsets of 25.87 and 21.68 px in the two larger cells. Both back snaps are within 1.27 px in body 4. The two pen marks are within 1.66 px in body 1, the slider within 2.54 and the shoulder snap within 6.14. The ribbed neck is broader at the base than in the front painting. Sleeve grain is directional and the back waist tabs have softer edges than the art.
+
+The [audit](../scripts/play/lookout-shirt-audit.mjs) checks each piece for duplicate directed edges, vertex fans, connectivity and openings. Strict triangle crossings were zero against 04, within each separate piece and between joined cloth panels. Stitching, hardware and pocket surfaces meet their supports. Those crossings are counted separately. The smallest triangle gaps to the form in fitting millimetres were 3.065 at chest and sleeves, 7.019 at collar and yoke, 6.138 at waist and 6.258 / 6.831 at left / right cuff. Detail-to-shell distances are vertex samples capped at 14 mm. The hardware check also counts contact between each pen and its clip, each snap and its tab, and the slider and teeth. These are neutral checks only.
+
+All 24 turns were inspected. None clipped the jacket, exposed blue between 952 and 1372 mm, or missed silhouette pixels against a two-sided pass. The tests replay overlay and enlargement controls and verify the read-only routes. A live browser layout check and visual acceptance remain open.
+
+### Rebuild the jacket comparison
+
+Use the same local donor, interpreter, Node 22 and ffmpeg setup as 04.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export LOOKOUT_PORTRAIT="$reviews/lookout-portrait-03"
+work="$(mktemp -d)"
+for name in first second
+do
+  node scripts/play/lookout-shirt-review.mjs "$ROOK_DONOR" "$LOOKOUT_PORTRAIT" "$work/$name" "$work/$name.json"
+done
+diff -rq "$work/first" "$work/second"
+cmp "$work/first.json" "$work/second.json"
+cmp "$work/first.json" docs/art-reference/hearth/lookout-shirt-05.json
+LOOKOUT_SHIRT="$work/first" node --test tests/lookout-shirt.test.mjs
+```
+
+Both builds and both reports matched byte for byte. All five tests passed. The comparison digest begins `67b96abc1f1febad`. If port 9160 is free, restart the archived page with `node scripts/play/lookout-shirt-review.mjs serve "$reviews/lookout-shirt-05"`.

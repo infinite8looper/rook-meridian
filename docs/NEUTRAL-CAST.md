@@ -4,7 +4,17 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout have individual portraits and standing fits. Seven more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout have individual portraits, standing fits and upper garments. Seven more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Lantern and Beckford garments 05
+
+Each study pairs the original paintings with the same standing form in eight views. Switch on the overlay, adjust the opacity and scroll to the 24 intermediate angles. Blue areas mark the unfinished form. These garment studies are read-only. Include the character, angle and garment area with feedback.
+
+| Local study | Areas to inspect | Construction notes |
+|---|---|---|
+| [Mair Bell](http://127.0.0.1:9158/) | Knit collar, shoulder harness, tool pocket, towel and split leather panels | [Workshop apron](MAIR-FITTING.md#mair-bell-05) |
+| [Van Esch](http://127.0.0.1:9159/) | Scarf, shoulder boards, instrument pocket and gathered sleeves | [Field coat](VAN-ESCH-FITTING.md) |
+| [Lantern lookout](http://127.0.0.1:9160/) | Reflective stripe, shoulder tab, chest pocket and jacket hem | [Flight jacket](LOOKOUT-FITTING.md#flight-jacket-05) |
 
 ## Lantern and Beckford standing fits 04
 
