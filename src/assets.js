@@ -22,6 +22,8 @@ globalThis.SIRIUS_ART={
   "art/survivor-head-wrap.webp": "assets/art/survivor-head-wrap.webp",
   "art/family-head-wrap.webp": "assets/art/family-head-wrap.webp",
   "art/hearth-bar-workwear.webp": "assets/art/hearth-bar-workwear.webp",
+  "art/motor-rook-17.webp": "assets/art/motor-rook-17.webp",
+  "art/motor-kade-19.webp": "assets/art/motor-kade-19.webp",
   "art/rook-skin.webp": "assets/art/rook-skin.webp",
   "art/doctor-skin.webp": "assets/art/doctor-skin.webp",
   "art/greyhaven-shipwright.webp": "assets/art/greyhaven-shipwright.webp",

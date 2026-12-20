@@ -5,6 +5,67 @@ const motorCast=(()=>{
  const revisions={rook:17,kade:19,clerk:8,fitter:8},models=new Map(),pending=new Map();
  const path=role=>'assets/cast/'+role+'-'+revisions[role]+'.bin';
  const ease=(n,a,b)=>smoothStep(clamp((n-a)/(b-a),0,1));
+ // Unwrap the fitted mesh before articulation. A sheet is a multiplier on
+ // the actor's own sampled pigments. Keep the indexed topology unchanged.
+ function mapPigment(data,labels){
+  const {role,mesh,xyz}=data;
+  if(role!=='rook'&&role!=='kade')return;
+  const rook=role==='rook',uv=new Float32Array(labels.length*2).fill(-1);
+  const {atan2,abs,PI}=Math;
+  for(let i=0;i<labels.length;i++){
+   const j=3*i,x=1000*xyz[j],y=1000*xyz[j+1],z=1000*xyz[j+2];
+   const right=+(x>0),arm=clamp((y-880)/540,0,1);
+   let u,v,l,t,w,h,gain=1;
+   switch(data.meta.labels[labels[i]]){
+    case 'head':
+     l=0;t=0;w=1024;h=640;u=atan2(x+(rook?6:-1.7),z-13);v=(1750-y)/350;
+     break;
+    case 'hair':case 'locks':case 'wisps':
+     gain=rook?.78:.66;
+     l=1024;t=0;w=1024;h=640;u=atan2(x+(rook?6:0),z-9);v=(1760-y)/280;
+     break;
+    case 'hand':
+     // Follow the dorsal surface across the knuckles. Each hand has
+     // its own island. Project along X so curled fingertips stay put.
+     l=right*512;t=640;w=512;h=560;u=((z+(rook?0:27))/146-.5)*2*PI;v=(930-y)/230;
+     break;
+    case 'jacket':
+     gain=rook?.92:.70;
+     l=0;t=1200;w=1024;h=848;u=atan2(x,z*.84);v=(1540-y)/620;
+     break;
+    case 'sleeve':
+     gain=rook?.9:.45;
+     l=1024+right*512;t=640;w=512;h=896;
+     u=atan2(abs(x)-(232-59*arm),z-((rook?47:28)*(1-arm)-31*arm));v=(1470-y)/650;
+     break;
+    case 'shirt':
+     l=1024;t=1536;w=512;h=512;u=atan2(x,z*.86);v=(1540-y)/610;
+     break;
+    case 'pauldron':
+     l=1536+right*256;t=1536;w=256;h=512;
+     u=((z+120)/200-.5)*2*PI;v=(1475-y)/150;
+     break;
+    case 'arm':
+     l=1536+right*256;t=1536;w=256;h=512;
+     u=atan2(abs(x)-229,z-50*(1-arm));v=(1120-y)/280;
+     gain=1-ease(y,1070,1120);
+     break;
+    default:continue;
+   }
+   uv[2*i]=(l+6+(w-12)*clamp(.5+u/(2*PI),0,1))/2048;
+   uv[2*i+1]=(t+6+(h-12)*clamp(v,0,1))/2048;
+   mesh.e[i]=-gain*(1-ease(abs(u),2.69,3.08));
+  }
+  // Fade out triangles spanning the rear meridian. Never interpolate
+  // across the front of the chart when handling a back-facing seam.
+  const index=mesh.castIndex;
+  for(let k=0;k<index.length;k+=3){
+   const a=index[k],b=index[k+1],c=index[k+2];
+   const u=uv[2*a],v=uv[2*b],w=uv[2*c];
+   if(Math.max(u,v,w)-Math.min(u,v,w)>.085)mesh.e[a]=mesh.e[b]=mesh.e[c]=0;
+  }
+  mesh.uv=uv;mesh.surfaceAtlas='art/motor-'+role+'-'+revisions[role]+'.webp';
+ }
  function install(role,bytes){
   const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   if(v.getUint32(0)!==0x524d4331)throw Error('Expected indexed cast');
@@ -26,7 +87,7 @@ const motorCast=(()=>{
    if(role==='kade')wrist[0]=side*.229; // Midpoint of the measured cuff ring.
    bones.push({side,s:get('shoulder'),e:get('elbow'),w:wrist,h:get('hip'),k:get('knee'),a:get('ankle')});
   }
-  const liner=new Uint8Array(size);
+  const liner=new Uint8Array(size),materials=new Uint8Array(size);
   for(let i=0;i<size;i++){
    const offset=start+10*i,j=3*i;
    for(let k=0;k<3;k++){
@@ -34,13 +95,18 @@ const motorCast=(()=>{
     col[j+k]=v.getUint8(offset+6+k)/255;
    }
    const x=xyz[j],y=xyz[j+1],z=xyz[j+2],u=Math.abs(x),name=labels[v.getUint8(offset+9)];
+   materials[i]=v.getUint8(offset+9);
    if(name==='liner')liner[i]=1;
    const right=name==='right-leg'||(name!=='left-leg'&&x>0);
    const {s,e,w,k,a}=bones[+right],b=right?8:2;
    let from=0,to=0,t=0;
    if(/head|neck|eye|mouth|ear|stud|hair|cap|locks|wisps|brow|skin/.test(name)){
     to=1;t=ease(y,lip[1]-.128,lip[1]-.048);
-    if(/head|mouth|skin/.test(name)){
+    // The neck island extends onto Rook's trapezius. Its outer edge
+    // stays under the collar as the jaw rotates across the body.
+    if(role==='rook'&&(name==='head'||name==='neck'))
+     t*=1-ease(u,.046,.085)*(1-ease(y,1.472,1.515));
+    if(/head|mouth|skin|neck/.test(name)){
      mouth[i]=ease(z,lip[2]-.08,lip[2]-.004)*(1-ease(y,lip[1]-.009,lip[1]+.001));
      const eye=eyes[+(x<0)];
      if(eye&&z>eye[2]-.002)blink[i]=Math.exp(-(((x-eye[0])/.017)**4+((y-eye[1]-.007)/.008)**2));
@@ -51,7 +117,7 @@ const motorCast=(()=>{
      /hardware|trim/.test(name)&&u>.19&&y>.84&&y<1.45||name==='lining'&&u>.19&&y>.846&&y<1.02){
     if(y>e[1]+.067){
      to=b;t=1-ease(y,s[1]-.10,s[1]+.095);
-     if(name==='pauldron')t*=.55;
+     if(name.startsWith('pauldron')){from=to=right?15:14;t=0}
      if(name==='trim'||name==='hardware')t*=ease(u,.19,.24);
     }else{
      from=b;to=b+1;t=1-ease(y,e[1]-.067,e[1]+.067);
@@ -86,16 +152,39 @@ const motorCast=(()=>{
   }
   const sleeves=new Set();
   for(let i=0;i<size;i++)if(liner[i]&&Math.abs(xyz[i*3])>.212&&xyz[i*3+1]>.86&&xyz[i*3+1]<1.04)sleeves.add(find(i));
-  for(let i=0;i<size;i++)if(liner[i]&&sleeves.has(find(i))){
+  for(let i=0;i<size;i++)if(liner[i]){
    const y=xyz[i*3+1],right=xyz[i*3]>0,arm=right?8:2,b=bones[+right];
-   if(y>1.19){first[i]=0;second[i]=arm;weight[i]=1-ease(y,1.19,1.29)}
+   if(y<1.29&&!sleeves.has(find(i)))continue;
+   // Follow the sleeve above the underarm too. Fade inward where the
+   // armhole meets the torso instead of pulling the lining out with it.
+   if(y>1.19){
+    const socket=ease(Math.abs(xyz[i*3]),.105,.158);
+    first[i]=0;second[i]=arm;
+    weight[i]=role==='kade'?socket*(1-ease(y,b.s[1]-.10,b.s[1]+.095)):1-ease(y,1.19,1.29);
+   }
    else{first[i]=arm;second[i]=arm+1;weight[i]=1-ease(y,b.e[1]-.067,b.e[1]+.067)}
+  }
+  // UV islands can share a physical edge. Smooth the continuous skin
+  // across that edge while keeping each side's own pigment coordinates.
+  const seam=[],skin=new Map();
+  for(let i=0;i<size;i++){
+   const j=i*3,y=xyz[j+1],name=labels[materials[i]];
+   if(role==='rook'&&y>1.3&&y<1.49&&/^(neck|body|head)$/.test(name)){
+    const key=xyz[j]+','+y+','+xyz[j+2];
+    if(skin.has(key))seam.push(skin.get(key),j);
+    else skin.set(key,j);
+   }
+   if((role==='rook'||role==='kade')&&second[i]===1&&weight[i]>0&&weight[i]<1){
+    const step=weight[i]*32;
+    first[i]=16+Math.floor(step);second[i]=first[i]+1;weight[i]=step%1;
+   }
   }
   const mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:col,e:new Float32Array(size),
    castIndex:index,castRevision:0,study:meta.study,openCloth:true};
-  const data={role,meta,mesh,xyz,bones,first,second,weight,mouth,blink,palm,eyes};
+  const data={role,meta,mesh,xyz,seam,bones,first,second,weight,mouth,blink,palm,eyes};
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
   if(role==='rook'||role==='kade')data.press=fitPress(data);
+  mapPigment(data,materials);
   models.set(role,data);return data;
  }
  function preload(){
@@ -172,14 +261,15 @@ const motorCast=(()=>{
   const gait=clamp(Math.min(along,distance-along)/.4,0,1),swing=gait*Math.sin((along+phase)*Math.PI*2/1.3);
   const breath=.0024*Math.sin(time*1.56+phase*4);
   const tilt=restHands?(role==='rook'?-.45:-.36-.18*(actor.reachAcross||0)):actor.seatLean||-.02;
-  const torso=V.basis(.03*swing-.18*(actor.reachAcross||0),tilt,.015*swing);
+  const turn=.03*swing-.18*(actor.reachAcross||0),roll=.015*swing;
+  const torso=V.basis(turn,tilt,roll);
   const pivot=[0,.93,0],belt=[.024*swing,.93+breath-.052*gait,restHands?-.043:0];
   const chest=p=>mountToWorld(V.sub(p,pivot),belt,torso,1);
   const lip=meta.joints['face-13'],neck=[lip[0],lip[1]-.052,.01],head=chest(neck);
   const delta=V.sub(local(actor.look),V.add(head,[0,.10,.09]));
   const glance=clamp(Math.atan2(delta[0],delta[2]),-1.08,1.08);
   const pitch=clamp(Math.atan2(delta[1],Math.hypot(delta[0],delta[2]))*.68,tilt-.42,.24);
-  const gaze=V.basis(glance*.85,pitch,.016*Math.sin(1.3*time+phase));
+  const bank=.016*Math.sin(1.3*time+phase),gaze=V.basis(glance*.85,pitch,bank);
   const matrices=[transform(pivot,belt,torso),transform(neck,head,gaze)];
   const press=restHands&&data.press,amount=actor.press||0;
   const points=press?press.end:xyz;
@@ -219,8 +309,24 @@ const motorCast=(()=>{
    const hip=chest(h),foot=custodyFoot(along,phase+(side<0?.65:0),distance);
    const ankle=V.add(a,[0,foot.lift,foot.reach]);
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
-   matrices.push(segment(s,e,shoulder,elbow),segment(e,w,elbow,reach,hand),transform(w,reach,hand),
-    segment(h,k,hip,knee),segment(k,a,knee,end),transform(a,ankle,V.basis()));
+   const j=side<0?2:8;
+   matrices[j]=segment(s,e,shoulder,elbow);
+   matrices[j+1]=segment(e,w,elbow,reach,hand);
+   matrices[j+2]=transform(w,reach,hand);
+   matrices[j+3]=segment(h,k,hip,knee);
+   matrices[j+4]=segment(k,a,knee,end);
+   matrices[j+5]=transform(a,ankle,V.basis());
+   // One rigid frame for the ceramic shell and all its attachments.
+   if(role==='kade')matrices[side<0?14:15]=segment(s,e,shoulder,V.mix(chest(e),elbow,.34),torso);
+  }
+  if(data.press){
+   // Interpolate rotations down the throat. Blending positions directly
+   // pinches the neck when looking across the bench.
+   for(let i=0;i<=32;i++){
+    const f=i/32;
+    matrices[16+i]=transform(neck,head,V.basis(turn+(glance*.85-turn)*f,
+     tilt+(pitch-tilt)*f,roll+(bank-roll)*f));
+   }
   }
   const blinkPhase=(time+phase*7)%4.8;
   const close=.011*Math.max(0,1-Math.abs(blinkPhase-.62)/.105);
@@ -249,6 +355,10 @@ const motorCast=(()=>{
    n[a]+=nx;n[b]+=nx;n[c]+=nx;
    n[a+1]+=ny;n[b+1]+=ny;n[c+1]+=ny;
    n[a+2]+=nz;n[b+2]+=nz;n[c+2]+=nz;
+  }
+  for(let i=0;i<data.seam.length;i+=2){
+   const a=data.seam[i],b=data.seam[i+1];
+   for(let k=0;k<3;k++)n[a+k]=n[b+k]=n[a+k]+n[b+k];
   }
   for(let j=0;j<n.length;j+=3){
    const x=n[j],y=n[j+1],z=n[j+2],len=sqrt(x*x+y*y+z*z);

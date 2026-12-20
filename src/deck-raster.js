@@ -222,7 +222,7 @@ class DeckRaster {
   if(!image)return null;
   let levels=this.materials.get(image);if(levels)return levels;
   // The close-up resolves the individual threads and mineral grains.
-  const maxSide=/\/(senet-skin|senet-garment-materials|senet-sleeve-twill|greyhaven-wet-stone|greyhaven-jamb-enamel)\.webp$/.test(image.currentSrc||'')?2048:1024;
+  const maxSide=/\/(senet-skin|senet-garment-materials|senet-sleeve-twill|motor-rook-17|motor-kade-19|greyhaven-wet-stone|greyhaven-jamb-enamel)\.webp$/.test(image.currentSrc||'')?2048:1024;
   levels=[];const ratio=Math.min(1,maxSide/Math.max(image.width,image.height));
   let w=Math.max(1,Math.round(image.width*ratio)),h=Math.max(1,Math.round(image.height*ratio));
   let source=image;
@@ -311,11 +311,18 @@ class DeckRaster {
   const m=actor.expanded??={p:new Float32Array(3*count),n:new Float32Array(3*count),
    c:new Float32Array(3*count),e:new Float32Array(count),openCloth:true};
   if(m.revision===actor.castRevision)return m;
+  if(actor.uv&&!m.paint)m.paint=new Float32Array(3*count);
   for(let i=0,j=0;i<count;i++,j+=3){
    const a=castIndex[i]*3;
    m.p[j]=p[a];m.p[j+1]=p[a+1];m.p[j+2]=p[a+2];
    m.n[j]=n[a];m.n[j+1]=n[a+1];m.n[j+2]=n[a+2];
-   if(!m.revision){m.c[j]=c[a];m.c[j+1]=c[a+1];m.c[j+2]=c[a+2]}
+   if(!m.revision){
+    m.c[j]=c[a];m.c[j+1]=c[a+1];m.c[j+2]=c[a+2];
+    if(m.paint){
+     const k=castIndex[i];
+     m.paint[j]=actor.uv[2*k];m.paint[j+1]=actor.uv[2*k+1];m.paint[j+2]=-actor.e[k];
+    }
+   }
   }
   m.revision=actor.castRevision;
   this.blocks.delete(m);
@@ -323,6 +330,7 @@ class DeckRaster {
  }
  mesh(obj,camera,sun=null){
   const mesh=obj.obj.m.castIndex?this.castCorners(obj.obj.m):obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
+  this.castDetail=mesh.paint?this.texture(Art.image(obj.obj.m.surfaceAtlas)):null;
   this.eyes=obj.eyes;this.fittedEyes=!!mesh.speechShape;
   let shape=mesh;
   if(obj.rotation||mesh.poseShape){
@@ -336,7 +344,7 @@ class DeckRaster {
   const fill=basis.map((axis,i)=>V.dot(axis,[.75,.24,.61])/scale[i]);
   const sky=basis.map((axis,i)=>axis[1]/scale[i]);
   const lamps=camera.workLamps?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),point[3]??1]);
-  const invScale=scale.map(v=>1/v),frustum=this.vertices,near=.15;
+  const invScale=scale.map(v=>1/v),frustum=this.castDetail?(this.paintVertices??=Array.from({length:3},()=>new Float64Array(12))):this.vertices,near=.15;
   const material=uv?this.texture(Art.image(surfaceAtlas||obj.texture)):null;
   const plated=mode===17&&mesh.canvasTileScale&&mesh.surfaceAtlas;
   const cloth=mode===11,metal=mode===0||mode===5||mode===7||mode===9||!!plated;
@@ -490,6 +498,7 @@ class DeckRaster {
     if(obj.obj.m.castIndex){
      q[3]=c[j];q[4]=c[j+1];q[6]=c[j+2];q[7]=0;
      q[8]*=.66;
+     if(this.castDetail){q[9]=mesh.paint[j];q[10]=mesh.paint[j+1];q[11]=mesh.paint[j+2]}
     }
     if(floor?.world){
      q[6]=(obj.pos[0]-floor.x0+basis[0][0]*x+basis[2][0]*z)*floor.density;
@@ -559,6 +568,17 @@ class DeckRaster {
    dfX=dx(fa,b[6]*zb,c[6]*zc);dfY=dy(fa,b[6]*zb,c[6]*zc);
    dgX=dx(ga,b[7]*zb,c[7]*zc);dgY=dy(ga,b[7]*zb,c[7]*zc);
   }
+  let dye=null,tu,tv,tw,tuX,tuY,tvX,tvY,twX,twY;
+  if(vertexPaint&&this.castDetail&&(a[11]>0||b[11]>0||c[11]>0)){
+   const maps=this.castDetail,first=maps[0];
+   const size=Math.abs((b[9]-a[9])*(c[10]-a[10])-(c[9]-a[9])*(b[10]-a[10]))*first.w*first.h;
+   const level=Math.round(.5*Math.log2(Math.max(1,size/Math.abs(area))));
+   dye=maps[Math.min(level,maps.length-1)];
+   tu=a[9]*za;tv=a[10]*za;tw=a[11]*za;
+   tuX=dx(tu,b[9]*zb,c[9]*zc);tuY=dy(tu,b[9]*zb,c[9]*zc);
+   tvX=dx(tv,b[10]*zb,c[10]*zc);tvY=dy(tv,b[10]*zb,c[10]*zc);
+   twX=dx(tw,b[11]*zb,c[11]*zc);twY=dy(tw,b[11]*zb,c[11]*zc);
+  }
   const shineR=wetWalk?.95:.38,shineG=wetWalk?.61:.23,shineB=wetWalk?.29:.09;
   const red=255*colors[at]*(tone?.[0]??1),green=255*colors[at+1]*(tone?.[1]??1),blue=255*colors[at+2]*(tone?.[2]??1);
   const slope=dxC/dyC,upper=dyB?dxB/dyB:0,lower=cy!==by?(cx-bx)/(cy-by):0;
@@ -627,6 +647,17 @@ class DeckRaster {
     if(vertexPaint){
      const gain=255*invZ*light;
      pixels[at]=u*gain;pixels[at+1]=v*gain;pixels[at+2]=(floorU+(x-left)*dfX)*gain;
+     if(dye){
+      const col=x+.5-ax,weight=(tw+row*twY+col*twX)*invZ;
+      const U=clamp((tu+row*tuY+col*tuX)*invZ*dye.w-.5,0,dye.w-1);
+      const V=clamp((tv+row*tvY+col*tvX)*invZ*dye.h-.5,0,dye.h-1);
+      const X=Math.floor(U),Y=Math.floor(V),fx=U-X,fy=V-Y,p=dye.pixels;
+      const A=4*(Y*dye.w+X),B=A+(X+1<dye.w?4:0),C=A+(Y+1<dye.h?4*dye.w:0),D=C+B-A;
+      for(let k=0;k<3;k++){
+       const top=p[A+k]+fx*(p[B+k]-p[A+k]),bottom=p[C+k]+fx*(p[D+k]-p[C+k]);
+       pixels[at+k]*=1+weight*((top+fy*(bottom-top))/128-1);
+      }
+     }
     }else if(map&&grain){
      const tu=u*invZ,tv=v*invZ,tx=Math.floor((tu-Math.floor(tu))*map.w),ty=Math.floor((tv-Math.floor(tv))*map.h);
      const matLight=light*(.52+map.pixels[(ty*map.w+tx)*4]/255*1.12);
