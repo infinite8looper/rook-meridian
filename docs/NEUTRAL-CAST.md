@@ -4,7 +4,13 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals father, daughter and patient have individual head, standing and upper garment studies. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals father, daughter and patient have individual portraits, standing fits, garments and footwear. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Jeans, trousers and boots 06
+
+[Father](http://127.0.0.1:9143/) · [Daughter](http://127.0.0.1:9144/) · [Patient](http://127.0.0.1:9145/)
+
+Inspect knee folds, pocket edges and the way the cuffs rest over the footwear. Scroll down to see the other angles and sole details. The paintings show little of the tread. Hidden construction is inferred. All three studies preserve the prior cameras, even where floor or rear-view positions differ from the paintings. The blue hands are left visible to check clearance.
 
 ## Upper garments 05
 

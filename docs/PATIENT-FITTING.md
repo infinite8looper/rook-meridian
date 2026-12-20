@@ -198,3 +198,58 @@ node --test tests/patient-shirt.test.mjs
 ```
 
 When port 9142 is free, run `node scripts/play/patient-shirt-review.mjs serve "$PATIENT_SHIRT"`. Two independent exports produced byte-identical reports and pages. All five checks passed on both scratch and archived output. The controls were exercised with a script harness. Browser layout still needs direct review. The live root and index responses matched the recorded page hash, and the server returned 404 for a model path.
+
+## Trousers and boots 06
+
+[Inspect the lower garments](http://127.0.0.1:9145/) in eight pairs, 24 neutral turns and six footwear details. The comparison verifies the 03 portrait, 04 skin and cameras, 05 garments and both standing sheets on export. The crop retains the original upper garments and the blue hand finish. [Measurements and audit](art-reference/hearth/patient-lower-06.json)
+
+### Construction from patient-01
+
+- On body-1 at row 531 the painted trouser legs span 84–168 and 179–261 px. At row 691 those spans are 82–149 and 196–262. The body-3 profile at row 691 runs from 59 to 142. I used these rows with the corresponding back and opposite profile to fit thigh, knee and shin sections. Each leg continues to its own angled turn-up. The inner arcs join at 765 mm above the boot floor. The waist reaches 1,018 mm, inside the coat and overlapping the shirt front in height.
+- The front closure uses the painted button near (176,374), a fly, a facing and folded returns. The painted nick near (235,605) belongs on his left knee. The dark backing and loose threads cover intact cloth. I excluded the nick from the base fabric sample to avoid duplicating it. Rear pockets have pointed bottoms and topstitching following the back and rear oblique views. Their tops disappear under the coat. The concealed waist structure and pocket depth are inferred.
+- The boot axis follows the outward angle of the standing feet. Each boot runs from −136.3 to +145.3 mm in depth and up to 181 mm inside the trouser leg. The shaft, heel counter, toe cap, quarters, tongue, welt, eyelets, crossed laces, heel block and tread have separate geometry. The two profile paintings show the raised arch and a few tread gaps. Three visible pairs of eyelets and the lug layout are estimates. The underside plate isolates the boots for that check.
+- Sixteen pigment masks sample this patient's paintings. They separate the front, side, back, folds, pocket, hem and seam cloth from the boot leather, toe wear, heel, welt, laces and closure metal. In the close views the toe shapes are squarer and the long calf folds softer than in the paintings. The mirrored boots share the same cut. Wear varies across them in the standing frame.
+
+### Clearance and coverage
+
+The 169 pieces have 166,708 triangles. Each passes the connected fan and opening checks. Strict intersections between attachments link every piece to one of three roots. There are 49 pieces in the trouser assembly and 60 per boot. The 393 pairs of overlapping stitched or attached pieces are listed separately in the report. The crossing checks found none through the skin, the upper outfit, another boot or trouser assembly, or within a single piece. This verifies the neutral stance only.
+
+The measured minimum gaps are 4.508 mm at hands, 2.449 mm at coat, 4.179 mm at shirt, 3.881 mm at seat and 2.483 mm at legs. The footbed, upper leather and heel regions have 4.758, 4.256 and 7.205 mm respectively. The right and left hems clear the boots by 3.069 and 2.826 mm. The ankle-to-cloth search ends at 10 mm. Both heel and forefoot treads reach the floor on each boot. There are no negative heights.
+
+The 24 turns use one frame every 15°. The lower pieces stay inside the frame, with no visible blue torso or leg below 1,015 mm. Rendering the undersides adds 0–250 covered pixels per frame relative to front faces alone. Dark interior cloth beneath the raised cuffs is intentional.
+
+### Painting offsets
+
+Edge measurements cover heights from 673 to 47 mm. They use the two outside silhouettes on each row. Centre shift is positive to the right. Sole rows record the lowest projected point of each boot, including the far boot in profile. The registration of the floor on the centre axis still agrees with the painted row. Perspective shifts the nearer sole down by up to 15.69 px. Both boots stay on the same physical plane across all cameras.
+
+| View | Mean absolute edge error, px | Centre shift, px | Width error, px | Painted floor row | Right sole row | Left sole row |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| body-1 | 3.48 | +1.31 | 5.62 | 862 | 868.37 | 868.37 |
+| body-2 | 7.00 | +2.64 | 11.56 | 862 | 873.53 | 862.02 |
+| body-3 | 4.58 | −0.64 | 7.40 | 862 | 872.53 | 857.79 |
+| body-4 | 2.73 | +0.49 | 5.13 | 861 | 867.34 | 867.34 |
+| body-5 | 5.06 | +2.47 | 6.63 | 862 | 857.79 | 872.53 |
+| body-6 | 6.06 | −1.12 | 10.49 | 863 | 865.12 | 873.53 |
+| rear-1 | 8.04 | −4.60 | 6.47 | 1382 | 1397.65 | 1384.48 |
+| rear-2 | 13.99 | +13.61 | 7.72 | 1382 | 1384.32 | 1397.69 |
+
+Rear-2 has the largest centre shift. The rear paintings spread the feet farther apart and show the near foot turned outward more. The same 04 cameras and unposed feet remain in all eight comparisons. Visual approval remains open.
+
+### Rebuild 06
+
+Use the Node, Python, donor and ffmpeg setup above and a new output folder.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PATIENT_PORTRAIT="$reviews/patient-portrait-03"
+work=$(mktemp -d)
+export PATIENT_LOWER="$work/patient-lower-06"
+node scripts/play/patient-lower-review.mjs "$ROOK_DONOR" "$PATIENT_PORTRAIT" "$PATIENT_LOWER" "$work/lower.json"
+cmp "$work/lower.json" docs/art-reference/hearth/patient-lower-06.json
+diff -rq "$reviews/patient-lower-06" "$PATIENT_LOWER"
+node --test tests/patient-lower.test.mjs
+```
+
+To serve the read-only comparison when 9145 is free, run `node scripts/play/patient-lower-review.mjs serve "$PATIENT_LOWER"`.
+
+Both exports matched byte for byte. All five tests passed against both scratch and archived output. The live root and index hashes match the recorded page. Model and notes paths returned 404. The test harness exercised the overlay, opacity and enlargement controls without a browser. The layout still needs direct browser inspection.

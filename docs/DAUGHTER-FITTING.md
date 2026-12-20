@@ -197,3 +197,67 @@ node --test tests/daughter-shirt.test.mjs tests/daughter-stance.test.mjs
 ```
 
 Both exports matched byte for byte, including page digest prefix `3d07a83e3285ae8f`. The fixed review is at `$reviews/daughter-shirt-05`. With port 9141 free, use `node scripts/play/daughter-shirt-review.mjs serve "$reviews/daughter-shirt-05"`. The loopback server verifies the page digest and permits only GET and HEAD for the page.
+
+## Jeans and boots study 06
+
+[Open the comparison](http://127.0.0.1:9144/) or inspect [the measured fit](art-reference/hearth/daughter-lower-06.json). The read-only page contains eight clothed comparisons, ten detail views and 24 turns. The exposed hands retain their 04 blue material. The tread view isolates the bottoms of the two boots. The page contains no meshes or persistent controls.
+
+### Reading the references
+
+The straight jeans show their inner and outer seams on the front and back paintings. Both profile paintings supply knee depth, the rear curve of each leg and the toe and heel outlines. The front cuff ends near row 654, the back near 660. I retained their common 04 camera fit and placed the lower edge around 137 fitting units high. Behind the coat, the bottom edges of the two back pockets show a V with two rows of contrast stitching. The hidden waistband, tack, loops, pocket tops and fly construction are estimates. The openings and seams are visual details on a closed fastened garment.
+
+The legs share one continuous denim surface from the waistband through the fork. Separate pieces supply the two pocket patches, two scoop edges, belt loops, fly shield and metal tack. The main creases cross the knees on a diagonal, with shorter folds above the turned cuffs. The side seams, fading, scuffs, stitching and cuff grain are fixed to rest coordinates. Material patches come from the clothed daughter-01 body and rear paintings.
+
+The feet splay out from the heel centres. Each boot shares its leather and outsole edge along 144 vertices. The raised heel counter, toe wrap, welt, instep and tread relief follow the boot surface. Each tongue lies beneath two facings, six pairs of eyelets, six lace bars and five diagonal crossings. The visible lace count varies by view, and the ends are hidden. I chose the six rows and a chevron tread with lengthwise channels from the visible spacing and side grooves. The paintings do not show the underside or establish a threading route inside the shoe.
+
+### Checks
+
+The 63 lower pieces have 134,066 vertices and 263,612 triangles. Each has a connected surface and continuous vertex fans. The jeans have three boundary loops and each boot shell has a single opening at the top. Both heels and both forefeet touch the floor. The final build has zero strict triangle crossings within the pieces or against the standing form, hands, 05 upper garments and other lower pieces. Strict tests exclude shared vertices and coplanar contact. None of the eight pairs, ten detail frames or 24 turn renders expose the underlying blue form outside the hands.
+
+| Sampled location | Minimum gap in mm |
+| --- | ---: |
+| Waist to form | 1.060 |
+| Waist to sweater | 0.531 |
+| Jeans to knee | 8.118 |
+| Jeans to right / left hand | 13.049 / 7.397 |
+| Boot to heel / ankle | 8.546 / 9.114 |
+| Boot shaft to trouser cuff | 5.609 |
+| Lowest foot point above the welt level | 6.201 |
+
+The gap checks use 48 horizontal rays at successive heights, except for the closest sampled hand and outer thigh vertices and the vertical welt check. These are neutral pose samples. Check the tight waistband again before changing the pose.
+
+The table reports the mean of the absolute left and right outer edge differences in native pixels. The measured leg band spans fitting heights 636 to 166, clear of the hands. The boot band spans heights 115 to 23 so the ground shadow stays outside the measurement.
+
+| View | Jeans | Boots |
+| --- | ---: | ---: |
+| Front | 1.62 | 1.79 |
+| Right oblique | 3.62 | 7.14 |
+| Right profile | 2.37 | 3.29 |
+| Back | 2.37 | 3.00 |
+| Left profile | 1.62 | 3.28 |
+| Left oblique | 4.08 | 5.33 |
+| Rear right | 11.00 | 9.03 |
+| Rear left | 15.54 | 12.40 |
+
+The rear paintings have larger cells. Their jean centrelines differ from the common standing projection by −10.03 and +15.54 px. The near and far boots separate more in the model's profiles than in the paintings. The right oblique boot span differs by 14.26 px on average. The model has cleaner seams, sharper knee ridges and a more even leather finish than the painted fabric and boots. No per-view repositioning or edits to the previous studies were used to hide those differences.
+
+### Rebuild the lower comparison
+
+The reconstruction checks the existing 04 and 05 pages and verifies the upper and body geometry digests. Use the Python and donor environment from the portrait instructions.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DAUGHTER_03="$reviews/daughter-portrait-03"
+export DAUGHTER_04="$reviews/daughter-stance-04"
+export DAUGHTER_05="$reviews/daughter-shirt-05"
+scratch="$(mktemp -d)"
+export DAUGHTER_06="$scratch/first"
+node scripts/play/daughter-lower-review.mjs "$ROOK_DONOR" "$DAUGHTER_03" "$DAUGHTER_04" "$DAUGHTER_05" "$DAUGHTER_06" "$scratch/first.json"
+node scripts/play/daughter-lower-review.mjs "$ROOK_DONOR" "$DAUGHTER_03" "$DAUGHTER_04" "$DAUGHTER_05" "$scratch/second" "$scratch/second.json"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/daughter-lower-06.json
+cmp "$DAUGHTER_06/index.html" "$scratch/second/index.html"
+node --test tests/daughter-lower.test.mjs
+```
+
+Two independent exports produced identical reports and pages. The page SHA-256 begins `d5e4b623fd4dd4df`. The local archive is `$reviews/daughter-lower-06`. With port 9144 free, run `node scripts/play/daughter-lower-review.mjs serve "$reviews/daughter-lower-06"`. The server checks the page digest before accepting local GET or HEAD requests.

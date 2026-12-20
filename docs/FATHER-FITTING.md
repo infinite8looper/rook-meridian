@@ -122,3 +122,32 @@ node scripts/play/father-shirt-review.mjs serve "$FATHER_SHIRT" 9140
 ```
 
 Two independent exports matched. The read-only archive is Reviews/father-shirt-05. Keep 03 portrait pins with 03. Identify the view or turn angle when commenting on 05.
+
+## Jeans and boots 06
+
+[Paintings, 24 turns and four boot close-ups](http://127.0.0.1:9143/) · [Measurements](art-reference/hearth/father-lower-06.json)
+
+The cameras, coat, shirt, and neutral form are fixed at 04–05. The hands remain in blue. Compare the knee break, rear pocket points, side seam, and the angled denim over the boots. The last four views show the lacing, outer panel, heel and underside.
+
+- [One trouser surface](../scripts/play/father-jeans.mjs) has three openings. Measure leg widths from body-1 and body-4 and compare front and rear depth on the two profiles. The waistband slips behind the check shirt. The first pass cut through the back at 879–884 mm. Reserve a smaller gap behind the belt where the shirt is closest to the fitted body. Recheck after rounding.
+- [Follow each fold](../scripts/play/father-jean-detail.mjs) with the seam, including two extra cuts for stitching above the hem. The pocket outline on rear-1 anchors its lower point and twin row of ochre thread. The waistband and top pocket edges under the coat are inferred. [Sample the twill](../scripts/play/father-denim-pigment.mjs) from rear-1, avoiding hands, footwear and the knee.
+- [Fit both shoes](../scripts/play/father-boots.mjs) around their own feet. Each has a curved guard, tongue, sewn straps, eyelets, crossed lacing and 24 closed tread blocks. The hidden tread and lace returns are estimates. The [shoe palette](../scripts/play/father-boot-pigment.mjs) uses ten small rear-view swatches, including only seven native pixels of eyelet highlight. Keep its welt separate from the denim swatch of the same name.
+- [The checks](../scripts/play/father-lower-review.mjs) found zero strict crossings against the body, between upper garments and denim, between boots and trousers, or within any individual tested part. Hardware and seam contacts within each assembly are counted separately. The closest sampled boot points are 3.48 mm from the foot and 7.95 mm from the cuff. These are distances between vertices. At 0.001 mm precision both heels and forefeet reach the floor.
+
+Mean outside edge errors from 670 to 60 mm are 3.10 / 1.93 px on front and back, 2.85 / 4.88 px on profiles, 7.46 / 3.09 px on obliques and 16.27 / 11.16 px on the larger rear paintings. The lowest projected tread falls 2.99–10.22 px below the painted floor. Keep that difference visible. The nearer boot is larger in the fixed perspective. The 24 turns cleared the exposed-body and clipping checks. This does not measure motion or approve the neutral shape.
+
+Use the 03 donor, Python setup and portrait above.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+scratch=$(mktemp -d)
+export FATHER_PORTRAIT="$reviews/father-portrait-03"
+export FATHER_LOWER="$scratch/site"
+node scripts/play/father-lower-review.mjs "$ROOK_DONOR" "$FATHER_PORTRAIT" "$FATHER_LOWER" "$scratch/report.json"
+cmp "$scratch/report.json" docs/art-reference/hearth/father-lower-06.json
+cmp "$FATHER_LOWER/index.html" "$reviews/father-lower-06/index.html"
+node --test tests/father-{boots,lower}.test.mjs
+node scripts/play/father-lower-review.mjs serve "$FATHER_LOWER"
+```
+
+Two independent builds matched. The archive is Reviews/father-lower-06.

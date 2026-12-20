@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Lower garments and boots
+
+**Local review** · [Father 06](http://127.0.0.1:9143/) · [Daughter 06](http://127.0.0.1:9144/) · [Patient 06](http://127.0.0.1:9145/) · [Earlier studies](NEUTRAL-CAST.md). All three have independently constructed trousers and footwear. See the individual fitting notes for measurements, rebuild commands and limitations. The rear paintings disagree with the neutral stance. The tread touches a common plane but the closest sole projects below some painted floor marks. Keep the cameras fixed.
+
+**Next** · Individual hands 07, then assemble clothed neutrals 08, with individual reviews and pins. Preserve 03–06. Father needs a turned collar backing at the front, and the patient needs lining and deeper contact shading under the cuff. The daughter must stay clothed when disabling surface materials, including via URL flags. No posing or in-game approval yet. Ten people in the 20-member gallery still need their first individual fit beyond 02. Also audit animated extras.
+
+**Checks** · Rebuilt 06 twice per actor. All six local HTTP responses matched the archived pages. 21 lower garment and boot tests passed without skips and build verification passed. Use FATHER_LOWER, DAUGHTER_06 and PATIENT_LOWER for Reviews/<role>-lower-06 together with the earlier setup. Browser layout and performance remain unverified.
+
 ## December 20 · Three upper garment studies
 
 **Local comparisons** · [Father 05](http://127.0.0.1:9140/) · [Daughter 05](http://127.0.0.1:9141/) · [Patient 05](http://127.0.0.1:9142/) · [All studies](NEUTRAL-CAST.md). Each comparison is read-only with the 04 cameras. See the individual [father](FATHER-FITTING.md), [daughter](DAUGHTER-FITTING.md) and [patient](PATIENT-FITTING.md) notes for source measurements and rebuild instructions. Do not move pins between numbered exports. All three coats remain wide in the rear paintings. The father's five press studs align closely on the front. Check his hood and side collar, the daughter's sleeve folds and the patient's gathered back. These are development assets awaiting review. No game replacements.
