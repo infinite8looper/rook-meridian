@@ -16,7 +16,9 @@ test('a live fitted round catches a bare wing that the centreline misses',()=>{
  const targetShip=makeEnemy(V.add(start,V.mul(heading,450)),false,0);focusId=targetShip.id;
  p.secondary=index;p.launcherOwned=[index];p.missiles=2;flight.missileCD=0;secondary();
  const round=bolts[0];if(round?.missileIndex!==index)throw Error('Launch did not use the fitted rack');
- const lineEnd=V.add(round.pos,V.mul(heading,100)),wing=makeEnemy(V.add(V.mix(round.pos,lineEnd,.65),[5,0,0]),false,0,{model:0});
+ // The fitted wing now crosses the ray at 5 m. Use the middle of
+ // the measured clearance between the wing and the 9 m fuse limit.
+ const lineEnd=V.add(round.pos,V.mul(heading,100)),wing=makeEnemy(V.add(V.mix(round.pos,lineEnd,.65),[7,0,0]),false,0,{model:0});
  wing.shield=0;wing.yaw=wing.pitch=wing.roll=0;
  const direct=projectileImpact({who:'player'},round.pos,lineEnd),graze=projectileImpact(round,round.pos,lineEnd);`);
  assert.ok(run('!direct&&graze?.proximity&&graze.entity===wing&&graze.fraction>0&&graze.fraction<1'));
