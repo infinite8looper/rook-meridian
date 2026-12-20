@@ -147,3 +147,54 @@ diff -rq "$reviews/patient-portrait-03" "$PATIENT_PORTRAIT"
 ```
 
 When port 9136 is free, serve with `node scripts/play/serve-layers.mjs "$PATIENT_PORTRAIT" 9136`. Use a different free port for a simultaneous scratch review. The two independent builds matched across all nine files and the portrait audit. All six tests passed on scratch and archive. The viewer harness replayed a pin and restored a turned jaw detail, the hidden beard and the sampling switch. A disposable loopback server accepted a ten-switch portrait pin and rejected a standing view and a nine-switch pin. All nine live files matched the expected responses and the live note log remained empty. macOS blocked headless Chromium at startup, so the narrow browser layout still needs direct inspection.
+
+## Coat and shirt 05
+
+[Review the patient’s upper garments](http://127.0.0.1:9142/) beside the eight patient-01 paintings. Overlay and Enlarge apply to the paired plates. The 24 frames below them sample one complete turn at 15° intervals. Blue marks the engineering mannequin. The open coat below the shirt shows the area reserved for trousers. The page contains rendered plates only. [Audit](art-reference/hearth/patient-shirt-05.json)
+
+### Cut, colour and hardware
+
+The export verifies the 03 head and the geometry and eight cameras of standing 04. It splits off hands and the neck for the blue review finish. The patient’s right is positive X. The garment uses millimetres above the sole plane. The left breast pocket appears on the right in the front painting.
+
+- Front, back and profile sections set the coat width, depth and sleeve envelopes. At 1,135 mm the trunk half-width is 156 mm and its back and front are at −151 and +132 mm. The half-width grows to 173 mm at 895 mm. The rear folds taper into the side seams. In profile the gathers are strongest at 914 mm. The sleeve ends near 828 mm and slopes around the wrist.
+- The body and sleeves form one connected shell with a continuous front, neck and hem opening and two cuff openings. The patterned undershirt includes the visible front and its returns under the coat, a placket, four buttons and neck folds. The paintings give little evidence for the back of the shirt or its sleeves, so those hidden panels remain unspecified.
+- Separate pieces form the collar and lapel returns, three bound patch pockets, paired cuff facings and snaps, shoulder, arm and rear seams, hem, buttonholes and five coat fasteners. The front cap targets in body-1 are (157,252), (154,286), (154,320), (152,369) and (150,414). Their maximum error of 0.066 px is a check on the driving measurements. The paintings show no separate upper-body bag or harness.
+- Thirteen masked pigment samples come from the patient’s own two standing sheets. Rest coordinates keep the cloth grain and worn areas fixed as the camera turns. Pocket edges, shoulder stitching and the back yoke have local changes in colour as well as relief. The repeated shirt motif, small fastener details and hidden collar finish are estimates. Reverse faces shade 29 open pieces for the inspection render.
+
+### Checks and limits
+
+The 98 pieces have 162,205 triangles before rendering the undersides. Every piece passes the connected vertex, edge orientation, single fan and opening checks. There are zero strict crossings with the patient and zero within any one piece. Contacts between separate pieces remain at sewn returns, seams, fasteners and overlapping collar panels. The audit lists those pairs. These checks cover the neutral fit only.
+
+The nearest measured skin gaps are 2.918 mm at the collar underside, 4.295 mm at the main coat and 6.078 mm at the shirt. Both lower sleeve regions reach the 10 mm search limit. Each fastener has mesh contact. Across all 24 turns the coat stays in frame and no blue pixel appears in the covered band from 1,020 to 1,340 mm. That band excludes the open neck and lower skirts.
+
+Outer-edge errors use the native sheet pixels for rows corresponding to 1,320 through 897 mm. Positive centre shift means the model lies to the right. The rear paintings have a larger pixel scale and a different head turn. All plates keep the registered stance, including its wrist offsets.
+
+| View | Mean absolute edge error | Signed centre shift | Mean absolute width error |
+| --- | ---: | ---: | ---: |
+| body-1 | 2.07 | +1.53 | 2.07 |
+| body-2 | 7.25 | +7.25 | 4.63 |
+| body-3 | 2.96 | +2.43 | 3.40 |
+| body-4 | 2.69 | +0.70 | 5.33 |
+| body-5 | 3.33 | −1.53 | 3.87 |
+| body-6 | 4.50 | −3.60 | 6.98 |
+| rear-1 | 12.88 | +8.38 | 16.89 |
+| rear-2 | 9.01 | −5.94 | 11.34 |
+
+Inspect the rear shoulder slope, collar width and sleeve fullness in particular. The rear obliques have the largest residuals, including a 35.91 px peak on rear-1. The blue throat and hands await their separate finish. Visual approval remains open.
+
+### Rebuild 05
+
+Use the donor and Python setup from standing 04, Node 22 and ffmpeg. The output folder and report must be new.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PATIENT_PORTRAIT="$reviews/patient-portrait-03"
+work=$(mktemp -d)
+export PATIENT_SHIRT="$work/patient-shirt-05"
+node scripts/play/patient-shirt-review.mjs "$ROOK_DONOR" "$PATIENT_PORTRAIT" "$PATIENT_SHIRT" "$work/shirt.json"
+cmp "$work/shirt.json" docs/art-reference/hearth/patient-shirt-05.json
+diff -rq "$reviews/patient-shirt-05" "$PATIENT_SHIRT"
+node --test tests/patient-shirt.test.mjs
+```
+
+When port 9142 is free, run `node scripts/play/patient-shirt-review.mjs serve "$PATIENT_SHIRT"`. Two independent exports produced byte-identical reports and pages. All five checks passed on both scratch and archived output. The controls were exercised with a script harness. Browser layout still needs direct review. The live root and index responses matched the recorded page hash, and the server returned 404 for a model path.

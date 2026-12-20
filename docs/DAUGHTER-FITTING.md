@@ -144,3 +144,56 @@ node --test tests/daughter-stance.test.mjs
 ```
 
 Two independent builds produced identical reports and identical pages, digest prefix `ad6643ab77493582`. Five tests cover the scale, fixed head, continuous form, all 32 blue overlays, control combinations and server. The local archive is `$reviews/daughter-stance-04`. With port 9138 free, run `node scripts/play/daughter-stance-review.mjs serve "$reviews/daughter-stance-04"`. Both page routes returned the expected digest. The comparison has no notes endpoint.
+
+## Raincoat and knit study 05
+
+[Compare her two layers](http://127.0.0.1:9141/) against [the measured fit](art-reference/hearth/daughter-shirt-05.json). Toggle **Knit only** to inspect the sweater on the same blue form. The overlay blends against each of the eight clothed paintings. Open any pair or turn to enlarge it. The waist below the knit remains blue for the later jeans fitting. This is a review copy. No geometry or source material for rendering skin is embedded in the page.
+
+### What the paintings establish
+
+The front view puts the neckline near row 158, the end of its ribbing near 171 and the ribbed waist at 317–342. The side paintings show the coat hem below that band, the backward curve of the hood, the slope of the pocket openings and the shorter inner ends of the cuffs. The rear paintings show two hood seams, a transverse back seam and the bound lower edge. The hidden back and sleeves of the knit are inferred. I chose a long sleeved pullover with narrower ribbing above the wrists, inside the raincoat cuffs.
+
+Both patterns start from the fixed 04 surface. Horizontal support planes follow the child's own shoulder crest, arms and torso. At the tightest waist sections the arms sit about 11 mm from the sides. The separating planes rotate as the hands come forward. The sweater has a continuous neckline, two cuffs and a hem. The raincoat has an open front, shaped fastening tapes, cuff gathers and a rolled hood with its top folded forward. The collar flaps, raised slash welts, ten front snaps, two collar snaps, two pocket snaps, slider and pull ring have individual surfaces. Stitch lines, rib columns, zip tape and most small puckers use material relief. The pocket interiors and zipper teeth are unfinished. The slider and snaps are static.
+
+All colour samples use daughter-01. Separate masks retain the golden knit, neck rib, waistband, coat front, back, sleeve, hood, hem, cuff, blue trim and bright hardware. Angled yarn and shell grain stay attached to the garment in every turn. The underlying body is the blue 04 form with the original lower curls in the crop.
+
+### Checks and limitations
+
+The 23 pieces have 308,464 triangles. No strict crossings were found against the fixed form, within the sweater, between garments or within the raincoat and its details. This test excludes coplanar contact and triangles sharing vertices. The lowest curl is 12.009 mm above the highest cloth sample. Nearest sampled hand vertices to the coat are 5.142 mm on her right and 5.412 mm on her left. Corresponding knit distances are 13.864 and 17.408 mm. Those distances measure sampled vertices below y834 against low garment vertices. They do not bound the full distance between triangles.
+
+The raster check uses all eight views and 24 horizontal turns. A diagnostic strip joins the two front edges so the visible sweater and the blue jeans area can be counted separately from leaks. There were no unexpected blue samples or exposed knit outside the opening in the checked bands. The knit check runs from y930 on the torso or y863 on the arms to y1350. The coat check starts at y844 or y826, respectively. The separate knit visibility check uses y866–1347. Inspect the boundaries outside these ranges visually.
+
+Each row compares the left and right outer coat edges between fitting levels 1320 and 856. Units are native pixels. The mean of the fourteen front snap errors is 1.714 px. The left pocket snap is farthest from its mark at 4.182 px. These anchors informed the fit.
+
+| View | Mean edge error | Largest error | Mean centre shift |
+| --- | ---: | ---: | ---: |
+| Front | 1.21 | 3.97 | +0.41 |
+| Right oblique | 4.37 | 13.25 | +3.24 |
+| Right profile | 4.43 | 11.50 | −2.70 |
+| Back | 1.38 | 5.00 | −0.55 |
+| Left profile | 3.73 | 10.97 | +1.43 |
+| Left oblique | 1.97 | 6.03 | +0.35 |
+| Rear right | 17.02 | 42.75 | −7.09 |
+| Rear left | 22.95 | 37.00 | +4.31 |
+
+The larger rear cells remain the weakest matches. The rendered stance spans about 34 and 46 px more than the painted sleeves there. Both retain the head turn discrepancy from 04. The neutral arm gaps remain visible from the front and back, the side hood folds have a sharper contour than the painted arc and the elbow ridges are more regular. The knit shoulder line still shows some of the support shape under the coat. Keep those differences visible for review.
+
+### Rebuild and serve
+
+Use the donor and Python setup above. Both previous archives must be present. Choose empty destinations for the two independent exports.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DAUGHTER_03="$reviews/daughter-portrait-03"
+export DAUGHTER_04="$reviews/daughter-stance-04"
+scratch="$(mktemp -d)"
+export DAUGHTER_05="$scratch/first"
+node scripts/play/daughter-shirt-review.mjs "$ROOK_DONOR" "$DAUGHTER_03" "$DAUGHTER_04" "$DAUGHTER_05" "$scratch/first.json"
+node scripts/play/daughter-shirt-review.mjs "$ROOK_DONOR" "$DAUGHTER_03" "$DAUGHTER_04" "$scratch/second" "$scratch/second.json"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/daughter-shirt-05.json
+cmp "$DAUGHTER_05/index.html" "$scratch/second/index.html"
+node --test tests/daughter-shirt.test.mjs tests/daughter-stance.test.mjs
+```
+
+Both exports matched byte for byte, including page digest prefix `3d07a83e3285ae8f`. The fixed review is at `$reviews/daughter-shirt-05`. With port 9141 free, use `node scripts/play/daughter-shirt-review.mjs serve "$reviews/daughter-shirt-05"`. The loopback server verifies the page digest and permits only GET and HEAD for the page.

@@ -77,7 +77,7 @@ export function garmentSheet({folder,actor,data,parts,model,path,crop,range,fini
    };
 
    const render=shadeConstruction(model,at,colors,width*ss,height*ss,S,C,(m,p,ids,xyz,depth,w,h)=>{
-    for(const finish of finishes)finish(m,p,ids,xyz,depth,w,h,sheets,data.views,true);
+    for(const finish of finishes)finish(m,p,ids,xyz,depth,w,h,sheets,data.views,true,S,C);
    });
    const native=resolveCoverage(render,width,height,ss);
    const row=y=>Math.round(project(v,[0,y,0])[1]);

@@ -1,0 +1,530 @@
+{
+  "actor": "father",
+  "revision": 5,
+  "base": {
+    "geometry": "ce7fefb5fb08b011d30de90887d53b310cb5db8022fc790baca30a4e8af1a1c9",
+    "head": "e7747c04de0c45a20275c0ea1d8d8c79a48309a7e939fad37731201ede122f88",
+    "stance": "8462ee87337dcc0dca70e8081a004763e4800de28fca23f16fb03204fb1bc08e",
+    "cameras": {
+      "body-1": [
+        0,
+        214,
+        0.394148,
+        865.157
+      ],
+      "body-2": [
+        36,
+        204,
+        0.3935743,
+        868.959
+      ],
+      "body-3": [
+        90,
+        150,
+        0.3935743,
+        866.418
+      ],
+      "body-4": [
+        180,
+        157.5,
+        0.3952955,
+        860.116
+      ],
+      "body-5": [
+        -90,
+        166,
+        0.3924269,
+        866.404
+      ],
+      "body-6": [
+        -30,
+        159,
+        0.3935743,
+        866.418
+      ],
+      "rear-1": [
+        140,
+        225,
+        0.7768216,
+        844.467
+      ],
+      "rear-2": [
+        -143,
+        307,
+        0.7751004,
+        846.342
+      ]
+    }
+  },
+  "contacts": {
+    "body": 0,
+    "self": 0,
+    "betweenLayers": 0,
+    "attachment": 38461,
+    "issues": {},
+    "triangles": 448474
+  },
+  "topology": {
+    "shirt": {
+      "name": "Checked shirt",
+      "vertices": 40048,
+      "triangles": 78818,
+      "loops": [
+        514,
+        380,
+        196,
+        192
+      ],
+      "euler": -2
+    },
+    "coat": {
+      "name": "Open navy waterproof",
+      "vertices": 58804,
+      "triangles": 115714,
+      "loops": [
+        1508,
+        186,
+        202
+      ],
+      "euler": -1
+    }
+  },
+  "studs": [
+    {
+      "name": "Right storm stud 1",
+      "observed": [
+        194,
+        192
+      ],
+      "point": [
+        194.164,
+        191.908
+      ],
+      "error": 0.188,
+      "visibleSamples": 58
+    },
+    {
+      "name": "Right storm stud 2",
+      "observed": [
+        192,
+        240
+      ],
+      "point": [
+        192.176,
+        239.928
+      ],
+      "error": 0.19,
+      "visibleSamples": 59
+    },
+    {
+      "name": "Right storm stud 3",
+      "observed": [
+        190,
+        283
+      ],
+      "point": [
+        190.172,
+        282.953
+      ],
+      "error": 0.179,
+      "visibleSamples": 58
+    },
+    {
+      "name": "Right storm stud 4",
+      "observed": [
+        188,
+        325
+      ],
+      "point": [
+        188.161,
+        324.895
+      ],
+      "error": 0.192,
+      "visibleSamples": 62
+    },
+    {
+      "name": "Right storm stud 5",
+      "observed": [
+        187,
+        368
+      ],
+      "point": [
+        186.956,
+        368.131
+      ],
+      "error": 0.138,
+      "visibleSamples": 58
+    }
+  ],
+  "sources": {
+    "face": "8d528d83a20501e5aed9055f730c60b3dd3d0aa0058f86dc6c70032ce941969c",
+    "body": "b20bca7a7b5c4caa80fceef1dd5a4f24462df3396832caa60634e4ea3b765e62",
+    "rear": "c17cbd78c93cb9f2e662fffc9f0a597a52f60709409a14ae6191afe05734e26f"
+  },
+  "swatches": {
+    "gingham": 2870,
+    "front": 2739,
+    "back": 32109,
+    "arm": 19511,
+    "collar": 3521,
+    "hood": 6527,
+    "tab": 275,
+    "lining": 885,
+    "tape": 260,
+    "snap": 127,
+    "button": 46
+  },
+  "role": "father",
+  "parts": 157,
+  "triangles": 560300,
+  "mesh": "175fad35d26f4bba12a4787946e378b3a245401c79c5d3f67bb43b561f6c318e",
+  "results": {
+    "body-1": {
+      "rows": [
+        183,
+        348
+      ],
+      "samples": 332,
+      "meanPx": 1.747,
+      "p95Px": 3.05,
+      "maxPx": 4.929,
+      "meanCentreShiftPx": -0.89,
+      "meanAbsoluteWidthErrorPx": 2.87,
+      "render": "ce91591aeb2ad2d7c667a27284a3cc967da46e6cb424e48807c39b0bb48dabb4"
+    },
+    "body-4": {
+      "rows": [
+        180,
+        346
+      ],
+      "samples": 334,
+      "meanPx": 1.596,
+      "p95Px": 3,
+      "maxPx": 4,
+      "meanCentreShiftPx": 0.619,
+      "meanAbsoluteWidthErrorPx": 2.465,
+      "render": "e860a1a8bc7009be93ebe8348a3b7e29499e1eb50995b09fd863924abedaaf05"
+    },
+    "body-3": {
+      "rows": [
+        183,
+        349
+      ],
+      "samples": 334,
+      "meanPx": 2.972,
+      "p95Px": 6.5,
+      "maxPx": 23,
+      "meanCentreShiftPx": 0.741,
+      "meanAbsoluteWidthErrorPx": 5.865,
+      "render": "d6e14bf1fa167598f60f1c5ae3c68a1d903af1f422b5c2ccac6a5077ae5a05f4"
+    },
+    "body-5": {
+      "rows": [
+        184,
+        349
+      ],
+      "samples": 332,
+      "meanPx": 3.051,
+      "p95Px": 6.432,
+      "maxPx": 23.625,
+      "meanCentreShiftPx": 1.236,
+      "meanAbsoluteWidthErrorPx": 6.102,
+      "render": "c624126b63d2201c48d52149f46bbb96e1f7dfab5a05e5d6de3895bd47d908cc"
+    },
+    "body-2": {
+      "rows": [
+        184,
+        350
+      ],
+      "samples": 334,
+      "meanPx": 4.873,
+      "p95Px": 9,
+      "maxPx": 11,
+      "meanCentreShiftPx": 1.615,
+      "meanAbsoluteWidthErrorPx": 9.746,
+      "render": "d0c06f3cddf45fdd93db46783ee0b4f1f28a493cd908a8c5e1ed729d4ddbe796"
+    },
+    "body-6": {
+      "rows": [
+        183,
+        349
+      ],
+      "samples": 334,
+      "meanPx": 2.093,
+      "p95Px": 4.708,
+      "maxPx": 6.375,
+      "meanCentreShiftPx": 0.302,
+      "meanAbsoluteWidthErrorPx": 1.905,
+      "render": "07a444264b65348709f45f816a6df308f9e4bb23e5957aed3fe8f65503494097"
+    },
+    "rear-1": {
+      "rows": [
+        355,
+        681
+      ],
+      "samples": 654,
+      "meanPx": 26.351,
+      "p95Px": 39,
+      "maxPx": 40,
+      "meanCentreShiftPx": -2.798,
+      "meanAbsoluteWidthErrorPx": 52.702,
+      "render": "4064d7bbc7475166223d56350087dc2822711cdc4f6b0ba0b78a184c992f8a65"
+    },
+    "rear-2": {
+      "rows": [
+        357,
+        682
+      ],
+      "samples": 652,
+      "meanPx": 26.892,
+      "p95Px": 38,
+      "maxPx": 42,
+      "meanCentreShiftPx": -4.464,
+      "meanAbsoluteWidthErrorPx": 53.784,
+      "render": "e8e620f748fb8ffcffd98481f0355a71ed794a5ad4bebb55349ed7cb783f366a"
+    }
+  },
+  "turns": [
+    {
+      "angle": 0,
+      "coat": 153437,
+      "shirt": 20383,
+      "lining": 1127,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "0487ff959c262838e9471fd8e7eaca30e30dff8ee1106fff4e3b9d61225780bd"
+    },
+    {
+      "angle": 15,
+      "coat": 153859,
+      "shirt": 20005,
+      "lining": 1140,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "cf12fe7ac8b3cc3bda998ff28cb33c4d6b4bfe75280edc383d23203cc92755fd"
+    },
+    {
+      "angle": 30,
+      "coat": 145845,
+      "shirt": 18159,
+      "lining": 852,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "4e92e6cabf862d5e44502d192d0ca3b9e96ed052bd87b23be0e0d90f7bf39229"
+    },
+    {
+      "angle": 45,
+      "coat": 133184,
+      "shirt": 14529,
+      "lining": 786,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "dc808c90061613ef2f9679cd44a392f92cf304048e73ae82b110638757b57242"
+    },
+    {
+      "angle": 60,
+      "coat": 122178,
+      "shirt": 5571,
+      "lining": 1839,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "3226c56919009bde72487e12d9d449e70700f2229f6140605465ba30e1718bf5"
+    },
+    {
+      "angle": 75,
+      "coat": 113847,
+      "shirt": 1265,
+      "lining": 1396,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "a633c800f5f191dc3c320c47c756ad6c33d2bb4b86c323743b8cf76ea7e8399f"
+    },
+    {
+      "angle": 90,
+      "coat": 112136,
+      "shirt": 0,
+      "lining": 79,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "d4118897fecadfcf0cf4aff36ea24563522713533be85f5b7a3479f53bec43a7"
+    },
+    {
+      "angle": 105,
+      "coat": 117810,
+      "shirt": 4,
+      "lining": 305,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "bea71c73fdde9c6c0909833f826de7f427ba0890cf3e0170e37b7e8bfeedfb21"
+    },
+    {
+      "angle": 120,
+      "coat": 130089,
+      "shirt": 0,
+      "lining": 24,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "5907038cf31abe6509d135bc1e219fdae7ee2056d4c17fd9c4bc4f3dc65aa326"
+    },
+    {
+      "angle": 135,
+      "coat": 152749,
+      "shirt": 0,
+      "lining": 26,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "b30b03f42047a7615270d33d338044543befc5ab930197d010c64ea5797ec00f"
+    },
+    {
+      "angle": 150,
+      "coat": 170616,
+      "shirt": 0,
+      "lining": 6,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "ce83db89c39b1d189867c1a1ac4395f0972abf006ed609fdc3f0f2275d62e4dd"
+    },
+    {
+      "angle": 165,
+      "coat": 180624,
+      "shirt": 0,
+      "lining": 10,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "f34d652e06eaabd67686f805cfa8bc8f5dd87bba01d93126e2c3ee8f6e9bda4a"
+    },
+    {
+      "angle": 180,
+      "coat": 181175,
+      "shirt": 0,
+      "lining": 8,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "4cbee5335dbe4c06d379af29f3b6f52b999034053f52567a0760aef8c00a8fba"
+    },
+    {
+      "angle": 195,
+      "coat": 180638,
+      "shirt": 0,
+      "lining": 8,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "166d2dac1cfe5e95d0231139e51ec0319f5db46d5ad8890cdb345f99f6f53125"
+    },
+    {
+      "angle": 210,
+      "coat": 169981,
+      "shirt": 0,
+      "lining": 69,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "f45450848f72a5c56f28d92bfddb76617fed2b979f4f3da28920b5b21f4d4248"
+    },
+    {
+      "angle": 225,
+      "coat": 152055,
+      "shirt": 0,
+      "lining": 124,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "d9822f13227e833874fe0349e5ee41d83b6003e16063f8d560e997e4ee6d80e2"
+    },
+    {
+      "angle": 240,
+      "coat": 129571,
+      "shirt": 0,
+      "lining": 107,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "1c49491c22f59fb48b6db5f7664336c4c6816ad4923ffcd91cc1709671c834b2"
+    },
+    {
+      "angle": 255,
+      "coat": 117213,
+      "shirt": 1,
+      "lining": 299,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "3f98dd43382976ce1ea541249f40afa82e7e5eecde26907b98d8da32e0f215d1"
+    },
+    {
+      "angle": 270,
+      "coat": 111703,
+      "shirt": 6,
+      "lining": 114,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "b6cbc2e6276166b9fdbcaf8a9c4348de05b78f20034f97e69bf084805da8dff6"
+    },
+    {
+      "angle": 285,
+      "coat": 114155,
+      "shirt": 1385,
+      "lining": 1316,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "d653712c9fabfd99241bc4021183b82c292b62864434b92a1d3feeec99a1d5b1"
+    },
+    {
+      "angle": 300,
+      "coat": 122050,
+      "shirt": 5506,
+      "lining": 1739,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "abf4e10da6eedcbf9d2092b985a05bbc59bb0d78f82a946bbd174790c279d151"
+    },
+    {
+      "angle": 315,
+      "coat": 133963,
+      "shirt": 13659,
+      "lining": 790,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "3e09f6acf36cc390141bd78c5761d94adef4d196aa0c31030370cda60127c521"
+    },
+    {
+      "angle": 330,
+      "coat": 146556,
+      "shirt": 17385,
+      "lining": 922,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "581a34b31c18ec74854e0aaef4176fe0803ecb6fe27c8e1dfdcc29815d43a35f"
+    },
+    {
+      "angle": 345,
+      "coat": 153775,
+      "shirt": 19605,
+      "lining": 1136,
+      "clipped": 0,
+      "exposed": 0,
+      "unexpected": 0,
+      "png": "1ce5b5baec2882d87edbc795f716f577376472643d5d4a0471c3890f7a74cd6f"
+    }
+  ],
+  "page": "f42ea66228428df9ebcf2c72d6896b89fab628524dca29e39520b54058f98156"
+}

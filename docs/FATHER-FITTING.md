@@ -87,3 +87,38 @@ node scripts/play/father-stance-review.mjs serve "$FATHER_STANCE"
 ```
 
 The saved comparison is in Reviews/father-stance-04. Two exports produced identical pages and reports. Use the turntable on 9134 for portrait pins. Refer to the view and switch settings for any comments on 04.
+
+## Shirt and raincoat 05
+
+[Eight painting comparisons and 24 turns](http://127.0.0.1:9140/) · [Fit report](art-reference/hearth/father-shirt-05.json) · [Shell sections](../scripts/play/father-shirt.mjs) · [Fastenings and hood](../scripts/play/father-tailoring.mjs) · [Material samples](../scripts/play/father-shirt-pigment.mjs)
+
+The blue hands and throat belong to the 04 construction view. The 03 portrait stays unchanged. Check the front plackets and leaf tips first, then inspect the drawcord and rolled hood in profile. Use the large view and overlay switches to see the wider rear arm spacing.
+
+- Measure the check from the uninterrupted cloth in body-1. The visible columns are about 5.2 pixels apart and the rows about 5.7. Fit a weave of approximately 13 × 14 mm. Measure the four light and dark yarn intersections on face-6. Rotate the weave on the collar leaves. Fabric behind the waterproof is inferred, including the short sleeves.
+- Fit one connected shirt with two sleeve openings, a neck and a waist. Construct a separate open-front waterproof from the shoulder, chest, waist and profile rows. Keep its two cuffs separate from the sides. The long opening from collar to hem forms the third boundary. The first cuff solution found the opposite panel across the air gap. Search for the first exit from the sleeve before refining the cuff radius.
+- The original dropped hood disappeared into the shoulder blades. The next looked corrugated in profile. Trace a family of arcs along the fitted back and shoulder, measuring radial clearance from that surface. Lift each side to the drawcord. Shape a rounded lower fold, two shallow valleys and a rolled edge. Check both its profile and its surface for folded triangles.
+- Fit the check buttons, storm studs, return faces, pocket pulls, cuff tabs and teeth separately. Measure the five visible right-hand studs against body-1 at (194,192), (192,240), (190,283), (188,325) and (187,368). Each centre is within 0.20 native pixels of its own construction mark. This measures registration at the design points only.
+
+| Native silhouette error | Front | Back | Right profile | Left profile | Right oblique | Left oblique | Rear right | Rear left |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mean outside edge, px | 1.75 | 1.60 | 2.97 | 3.05 | 4.87 | 2.09 | 26.35 | 26.89 |
+
+The coat remains about 53–54 pixels wider in the large rear paintings. The arms in the fixed neutral stance stand away from the sides. The elbow creases, upper collar and hood folds still differ from the art. The 24 turns show no blue between 882 and 1345 mm and no shirt outside the expected opening below 1345 mm. The [contact audit](../scripts/play/father-cloth-audit.mjs) found zero strict crossings against the body, within an individual part or between the two main panels. It records contacts between trim and other surfaces separately. Those contacts include the sewn seams, bindings and hardware and still need visual inspection.
+
+### Rebuild and serve
+
+Use Node 22, FFmpeg and the same donor and Python setup as the portrait.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+scratch=$(mktemp -d)
+export FATHER_PORTRAIT="$reviews/father-portrait-03"
+export FATHER_SHIRT="$scratch/site"
+node scripts/play/father-shirt-review.mjs "$ROOK_DONOR" "$FATHER_PORTRAIT" "$FATHER_SHIRT" "$scratch/report.json"
+cmp "$scratch/report.json" docs/art-reference/hearth/father-shirt-05.json
+cmp "$FATHER_SHIRT/index.html" "$reviews/father-shirt-05/index.html"
+node --test tests/father-shirt*.test.mjs
+node scripts/play/father-shirt-review.mjs serve "$FATHER_SHIRT" 9140
+```
+
+Two independent exports matched. The read-only archive is Reviews/father-shirt-05. Keep 03 portrait pins with 03. Identify the view or turn angle when commenting on 05.

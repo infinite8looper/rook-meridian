@@ -4,7 +4,17 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals father, daughter and patient have individual head and standing studies. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals father, daughter and patient have individual head, standing and upper garment studies. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Upper garments 05
+
+Each study pairs paintings and renders under the same cameras used for 04. Use the larger view to inspect the seams, then scroll down to check the turns. Blue marks unfinished areas. These read-only comparisons keep the portraits and standing forms fixed.
+
+| Study | Inspect | Still visible |
+| --- | --- | --- |
+| [Father](http://127.0.0.1:9140/) | Checked collar, hood, two zipper tracks and cuff tabs | Extra width in the rear views and some regular folds in the sleeves |
+| [Daughter](http://127.0.0.1:9141/) | Blue waterproof and separate yellow knit, wrist openings and pockets | Wider rear silhouette, elbow creases and gaps around the arms |
+| [Patient](http://127.0.0.1:9142/) | Worn collar, shirt opening, pocket edges and sleeve gathers | Rear offsets and a blue gap at the waist until the trousers are added |
 
 ## Standing comparisons 04
 

@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Three upper garment studies
+
+**Local comparisons** · [Father 05](http://127.0.0.1:9140/) · [Daughter 05](http://127.0.0.1:9141/) · [Patient 05](http://127.0.0.1:9142/) · [All studies](NEUTRAL-CAST.md). Each comparison is read-only with the 04 cameras. See the individual [father](FATHER-FITTING.md), [daughter](DAUGHTER-FITTING.md) and [patient](PATIENT-FITTING.md) notes for source measurements and rebuild instructions. Do not move pins between numbered exports. All three coats remain wide in the rear paintings. The father's five press studs align closely on the front. Check his hood and side collar, the daughter's sleeve folds and the patient's gathered back. These are development assets awaiting review. No game replacements.
+
+**Next** · Lower garments and footwear 06, hands 07, then assemble and inspect each neutral character before posing. Planned ports 9143–9145, then 9146–9148 in father, daughter, patient order. The 06 work is separate from this checkpoint. Preserve the 03 portraits, 04 forms and 05 garments. Use the current agent settings. Continue all 20 gallery identities and audit other animated extras. For the father, the final hood is now sampled radially over the back instead of a ridge drawn across it. The cuff needs the first exit from a sleeve ray to avoid catching the waist. The five fasteners do not validate the rest of the shape.
+
+**Verified** · Repeated exports matched per actor, and all six local / and /index.html responses matched their archives. 25 upper garment tests passed with the three 05 exports plus Tobin, no skips. Use FATHER_SHIRT, DAUGHTER_05, PATIENT_SHIRT and TOBIN_SHIRT, each set to Reviews/<role>-shirt-05, with the earlier setup. The shared garment renderer passes the camera orientation into the material callbacks. Build verification passed. Browser layout and responsiveness remain open.
+
 ## December 20 · Standing fits for the family and patient
 
 **Standing reviews** · [Father](http://127.0.0.1:9137/) · [Daughter](http://127.0.0.1:9138/) · [Patient](http://127.0.0.1:9139/) · [Review guide and portraits](NEUTRAL-CAST.md). Blue engineering overlays, four ways to compare shape and cameras, eight paintings each. These three pages are read-only. Preserve the numbered portrait viewers and pin logs. Use the actor notes to restore local servers from Reviews/{father,daughter,patient}-stance-04. No game models changed. These are intermediate neutral studies. Jeremy's approval remains open.
