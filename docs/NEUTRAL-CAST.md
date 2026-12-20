@@ -6,6 +6,12 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade and Marr have individual follow-up studies. The other 17 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
 
+## Mara Senet 03 · head and neck
+
+[Compare the portraits](http://127.0.0.1:9108/check.html#portrait) · [Pin the left ear](http://127.0.0.1:9108/?view=face-5&focus=ear) · [Eyes and brows](http://127.0.0.1:9108/?view=face-1&focus=gaze) · [Notes](http://127.0.0.1:9108/notes) · [Fit and checks](SENET-FITTING.md)
+
+Switch off **Loose locks** to inspect the jaw and ears. Use **Hide hair** to see the underlying head. The standing model is still in progress. Keep her original gallery pins on 02.
+
 ## Olin Marr 08 · eyes and ears
 
 [Compare the portraits](http://127.0.0.1:9107/check.html#portrait) · [Pin his gaze](http://127.0.0.1:9107/?view=face-1&focus=gaze&outfit=all&skin) · [Left ear](http://127.0.0.1:9107/?view=face-5&focus=ear&outfit=all&skin) · [Notes](http://127.0.0.1:9107/notes) · [Fit and checks](MARR-FITTING.md)

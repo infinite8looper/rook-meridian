@@ -81,3 +81,18 @@ export function senetSkin({body}){
   eyes:centres,vertices:skin.vertices.map(p=>orbit(cranium(p,axis),centres))},
  ...eyes(centres).map(m=>({...m,name:'Senet • '+m.name,layer:'base'}))];
 }
+
+// A recessed oral surface behind the inner lip seam prevents glimpses of
+// the back of the neck through the narrow central opening.
+export function senetMouth(){
+ const vertices=[],triangles=[];
+ for(let i=0;i<=18;i++){
+  const u=i/9-1;
+  for(const v of [-1,1])vertices.push([-1.37+24*u,1509+4*v,115-13*u*u]);
+  if(i){
+   const a=i*2;
+   triangles.push([a-2,a,a-1],[a,a+1,a-1]);
+  }
+ }
+ return {name:'Senet • inner mouth',layer:'base',kind:'throat',vertices,triangles};
+}

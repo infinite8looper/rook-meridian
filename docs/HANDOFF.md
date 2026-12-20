@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Senet portrait and hair
+
+**Review** · [Senet 03 portraits](http://127.0.0.1:9108/check.html#portrait) · [Turn and pin](http://127.0.0.1:9108/?view=face-1&focus=gaze) · [Process and commands](SENET-FITTING.md) · [Inventory](NEUTRAL-CAST.md)
+
+Senet 03 is a neutral head and neck study. The local folder Reviews/senet-portrait-03 has pin prefix 3999c4ba8142b592. Check /notes on 9108, 9073 (old gallery), 9107 (Marr) and 9095 (Kade) before revising. Preserve previous pages and pins. Outline overlap on rows 0–359 improved from 81.94% to 87.63%. Colour error rose from 18.40 to 19.99, improving only on the two obliques. Inspect the left ear, gaze, nose and cheek curls, repeating loops and fine ends. All 4,953 fibre roots seated. Both pages, all three OBJs, joints and report reproduced byte for byte. Verified the HTTP comparison and study ID. The 62 checks including actual viewer JavaScript and isolated pin replay passed, as did the build. Shared helper extraction preserved Marr 08's frozen page, meshes and joints.
+
+**Next** · Stay with Senet. Start from prepareSenet and the full senetSkin, before the portrait neck cut. Register her standing and rear views. Measure underlying body sections first, then fit the shirt, collar, rolled cuffs, webbing, buckles, belt, pouch, trousers and boots separately with her own materials. Preserve the 03 head for comparison. Use a fresh folder and port for 04. Keep [the guide](CAST-FITTING-GUIDE.md) and [hair findings](CAST-HAIR-RESEARCH.md) current. Jeremy accepted Rook 17 with hand and forearm limitations, Kade 19 and Marr 08 await review. Sixteen more gallery first passes and the wider animation cast still need individual treatment. Keep poses and game replacement for after neutral review.
+
 ## December 19 · Senet facial structure
 
 **Current actor** · [Senet fitting notes](SENET-FITTING.md) · [Cast process](CAST-FITTING-GUIDE.md) · [Hair research](CAST-HAIR-RESEARCH.md) · [Latest complete review study, Marr 08](http://127.0.0.1:9107/check.html#portrait)

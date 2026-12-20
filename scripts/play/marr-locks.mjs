@@ -1,3 +1,5 @@
+import {strandLight,strandAxes} from './cast-strands.mjs';
+export {strandLight,strandAxes};
 // Olin Marr's head. The neutral viewer stores a winning mesh ID and a
 // perspective-correct position. Keep a separate ID per fibre so a pixel
 // never picks up a tangent from the tuft behind it.
@@ -64,43 +66,6 @@ export function groom07(meshes){
  result.push(...guidedLocks(result.find(m=>m.name==='Marr • curl bed')));
  if(result.length>65535)throw Error('Too many surfaces for the review renderer');
  return result;
-}
-
-// Reconstruct the centreline of one strand. Interpolate adjacent unit
-// tangents in the fitted frame. The renderer supplies xyz after the
-// perspective divide, even when multiple curls cross a single pixel.
-export function strandAxes(mesh){
- const pts=mesh.vertices.filter((_,i)=>i%3===1);
- const vector=(p,q)=>q.map((v,i)=>v-p[i]);
- const axis=pts.map((p,i)=>{
-  const d=vector(pts[Math.max(0,i-1)],pts[Math.min(pts.length-1,i+1)]);
-  const length=Math.hypot(...d)||1;
-  return d.map(x=>x/length);
- });
- return pts.slice(1).map((end,i)=>{
-  const p=pts[i],d=vector(p,end);
-  const scale=1/(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]||1);
-  return {p,d,scale,start:axis[i],delta:vector(axis[i],axis[i+1])};
- });
-}
-export function strandLight(axes,x,y,z,S,C,out){
- let best=Infinity,t=0,index=0;
- for(let i=0;i<axes.length;i++){
-  const {p,d,scale}=axes[i];
-  const dx=x-p[0],dy=y-p[1],dz=z-p[2];
-  const u=Math.max(0,Math.min(1,(dx*d[0]+dy*d[1]+dz*d[2])*scale));
-  const dist=(dx-u*d[0])**2+(dy-u*d[1])**2+(dz-u*d[2])**2;
-  if(dist<best){best=dist;t=u;index=i}
- }
- const {start,delta}=axes[index];
- const a=start[0]+delta[0]*t,b=start[1]+delta[1]*t,c=start[2]+delta[2]*t;
- const len=Math.sqrt(a*a+b*b+c*c)||1;
- // Half-vector of the viewer and the fitting lamp, whose position is
- // fixed in the turntable camera. A wide secondary lobe is warmer.
- const h=(.254*(a*C-c*S)+.343*b+.905*(a*S+c*C))/len;
- out[0]=Math.exp(-42*(h-.085)**2);
- out[1]=Math.exp(-11*(h+.225)**2);
- out[2]=(index+t)/axes.length;
 }
 
 // Keep pigment in rest space as the camera turns. Use Marr's eroded

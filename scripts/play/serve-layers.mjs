@@ -18,11 +18,13 @@ export function serveLayers(site){
  const comparison=files.has('check.html')?'<a href="check.html" target="_blank" rel="noopener">Compare new angles</a>':'';
  const page=files.get('index.html').toString().replace('<!--CHECK-->',comparison).replace('data-study=""','data-study="'+study+'"');
  const earFrame=page.includes('"ear":[');
+ const portraitOnly=page.includes('data-portrait-only');
  const gazeFrame=page.includes('"gaze":[');
  const collarFrame=page.includes('"collar":[');
  const jawFrame=page.includes('"jaw":[');
  function valid(n){
   return n&&n.study===study&&typeof n.text==='string'&&n.text.trim().length&&n.text.length<=2000&&
+   (!portraitOnly||(/^face-[1-6]$/.test(n.view)&&['full','gaze','jaw','ear'].includes(n.focus)))&&
    ['art','solid'].includes(n.surface)&&/^(?:body-[1-6]|face-[1-6]|rear-[12])$/.test(n.view)&&
    (['full','left','right','torso','hips','feet'].includes(n.focus)||
     (collarFrame&&n.focus==='collar'&&/^face-[1-6]$/.test(n.view))||

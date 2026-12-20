@@ -27,6 +27,12 @@ Use Node 22, ffmpeg, the local CC0 MPFB source and the Python environment descri
 
 For the pilot return the actor-specific source and tests, measured references and assumptions, a reproducible export and links, a per-view audit, a short list of remaining visual defects and proposed guide corrections. The initial gallery is a baseline only. Record a real comparison before advancing.
 
+## Lessons from Senet 03
+
+- Check masks with a synthetic pigment accepted by both skin and hair classifiers. Reject any shared source pixel before padding. Check again with the real painting and layers hidden to catch untraced strands. See [Senet's tests](../tests/senet-portrait.test.mjs).
+- Check roots on the rounded export. Use the skull's inside surface for scalp directions, the visible face for cheek paths and a side view for locks over the ear. Inspect free ends in intermediate turns. Test changes to shared helpers by reproducing the earlier person's frozen export byte for byte.
+- A cropped study should offer only frames that can be replayed on that mesh. Test a real saved view with a synthetic local note, including switching to a camera without the same close-up. Keep the comparison and the pin editor linked to the same version. [Senet 03](SENET-FITTING.md) illustrates why pooled colour and outline need separate reporting.
+
 ## Lessons from Marr 03
 
 - **Write down the coordinate contract.** Identify the raw measurements and the fitted rest positions, confirm height range and units, and use the fitted joints for close-ups. Have the clothing specialist measure the actual fitted body before finishing the collar, underarms and apron. Verify the no-gear and no-outerwear variants separately.

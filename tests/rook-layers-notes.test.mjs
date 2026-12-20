@@ -67,3 +67,25 @@ test('ear, jaw and collar close-ups replay only in supporting portrait views',as
  const {notes}=await (await fetch(origin+'/notes')).json();
  assert.deepEqual(notes.map(n=>[n.view,n.focus]),[['face-3','ear'],['face-6','ear'],['face-3','jaw'],['face-6','jaw'],['face-3','gaze'],['face-6','gaze'],['face-4','collar']]);
 });
+
+test('Portrait studies refuse pins that cannot be replayed on the cropped mesh',async t=>{
+ const root=mkdtempSync(join(tmpdir(),'rook-portrait-test-')),site=join(root,'study');
+ mkdirSync(site);
+ t.after(()=>rmSync(root,{recursive:true,force:true}));
+ for(const name of ['face.png','rear.png','body.png','body.obj','wardrobe.obj','joints.json'])writeFileSync(join(site,name),name);
+ writeFileSync(join(site,'index.html'),'<body data-study="" data-portrait-only data-flags="9"><script>const v={"gaze":[0,1580,100]}</script>');
+ const {server,study}=serveLayers(site);
+ server.listen(0,'127.0.0.1');
+ await once(server,'listening');
+ t.after(()=>server.close());
+ const origin='http://127.0.0.1:'+server.address().port;
+ const save=(view,focus)=>fetch(origin+'/notes',{method:'POST',headers:{origin,'content-type':'application/json'},
+  body:JSON.stringify({view,study,text:'Eye',surface:'art',focus,turn:0,zoom:1,flags:'111111111',x:120,y:220})});
+ for(const view of ['body-2','rear-1'])assert.equal((await save(view,'full')).status,400);
+ for(const focus of ['left','right','torso','hips','feet','ear','jaw','collar'])assert.equal((await save('face-1',focus)).status,400);
+ assert.equal((await save('face-4','gaze')).status,400);
+ assert.equal((await save('face-4','full')).status,200);
+ for(const i of [1,2,3,5,6])assert.equal((await save('face-'+i,'gaze')).status,200);
+ const {notes}=await (await fetch(origin+'/notes')).json();
+ assert.equal(notes.length,6);
+});

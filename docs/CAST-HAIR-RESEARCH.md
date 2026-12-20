@@ -8,6 +8,10 @@ This is a research note and a proposed workflow. The two test subjects are [Nami
 
 [Compare Marr 07](http://127.0.0.1:9106/check.html#locks) with 06 at the same sampling rate. [The fitting log](MARR-FITTING.md) records the result. We gave each fibre its own surface ID and reconstructed tangents from its centreline at the visible 3D point. That keeps the older renderer usable. The four isolated pigment charts improved the colour comparison after the first lighting trial made the curls look metallic. The right three-quarter contour and fine edge coverage still need work. Evaluate each cut on its own before adapting the method to other people.
 
+## Tied curls and contact
+
+[Senet 03](SENET-FITTING.md#portrait-03) tests the same sampling and lighting with her own hairline, growth directions and four hair pigment regions. [Compare the layers](http://127.0.0.1:9108/check.html#layers). For a high tie, seat the two masses separately and check where they meet at rear oblique angles. A coil with a convincing front view can collapse to a spike in profile. Rotate its plane and check the silhouette again. Compute contact shadow from the visible mass in rest space so it disappears with the layer. Test fast preview and settled rendering separately.
+
 ## What the current renderer can see
 
 [The neutral rasterizer](../scripts/play/tailor-render.mjs) tests the pixel centre, culls back faces and saves one winning depth, mesh ID and rest position for the finish function. A narrow ribbon can cover a third of a pixel and contribute either all its colour or none. Blurring the winning colour afterwards cannot recover the hair or skin that lost that test.
