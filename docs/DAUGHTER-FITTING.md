@@ -261,3 +261,98 @@ node --test tests/daughter-lower.test.mjs
 ```
 
 Two independent exports produced identical reports and pages. The page SHA-256 begins `d5e4b623fd4dd4df`. The local archive is `$reviews/daughter-lower-06`. With port 9144 free, run `node scripts/play/daughter-lower-review.mjs serve "$reviews/daughter-lower-06"`. The server checks the page digest before accepting local GET or HEAD requests.
+
+## Hands study 07
+
+The clothed comparison keeps the eight standing cameras and the entire 04 surface, including her wrists and fingers. It checks the reconstructed upper and lower garments against 05 and 06. Only the hand finish, contact shade and ten nail plates are new. The rest of the covered form retains the blue engineering material.
+
+The plates follow the child mesh's own nail folds. Four points on each finger set the plate direction, width and length. A depth lookup on that fingertip places each rounded plate above its bed. At the 1,342 mm character scale, the plates span 4.68–6.99 mm across and 3.62–7.33 mm along the finger. The lift at sampled vertices ranges from 0.070 to 0.287 mm along the local plate axis. Each plate has 385 vertices, 736 triangles and one open rim of 32 edges. No strict triangle crossings were found between plates, within them or against the hand or clothing. The test excludes coplanar contact.
+
+Nine masked swatches come from the daughter’s own front, profile and rear paintings. The profile samples on the backs of her hands average RGB (182, 135, 114) and (176, 128, 108). The thumbnail samples have just 12 and 15 usable pixels. Other nail colours, edge highlights, grain, palm lines and the joint wrinkles are inferred. Joint folds follow the individual finger chains. The neutral contact pass measures occlusion from 42 directions at hand vertices using the fingers, upper garments and denim. It also darkens the narrow region directly beneath each fitted cuff. The mean field value near both cuffs is 0.498, compared with 0.232 and 0.236 at the fingers. Recompute the field if the hand pose or garment changes.
+
+### What to inspect
+
+The sheet has 14 painted pairs and 16 additional hand views. Use **Overlay** for placement and **Contact shade** for the effect of the fingers and sleeves on one another. The nail detail and last palm angle each use a slightly lower camera. Select any tile to enlarge it.
+
+Each number below is the mean distance in original pixels across the 20 available finger marks for that hand. The wrist is excluded. No per-hand camera shift was applied.
+
+| Painting | Her right hand | Her left hand |
+|---|---:|---:|
+| Front | 2.63 | 3.48 |
+| Right oblique | 2.94 | No marks |
+| Right profile | 2.41 | Hidden |
+| Back | 3.21 | 2.55 |
+| Left profile | Hidden | 2.68 |
+| Left oblique | 2.89 | 2.30 |
+| Rear right | 16.80 | 25.59 |
+| Rear left | 19.84 | 18.11 |
+
+The main painted hands average 2.79 px of error across the nine detected sets. All 21 slots on the right oblique’s far hand are null, so its pair is visual evidence only. The rear paintings have twice the height and a different stance. Their far hands are more exposed beside the jeans, and the hand marks there are less reliable. The neutral fingers spread further apart than the painted fingers in profile. Several knuckles look more angular and the smaller nail plates read more clearly from the front. The fixed pose and these differences remain visible for review.
+
+### Rebuild the hand comparison
+
+Use the donor and Python environment from the portrait instructions. Each export takes fresh destinations.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DAUGHTER_03="$reviews/daughter-portrait-03"
+export DAUGHTER_04="$reviews/daughter-stance-04"
+export DAUGHTER_05="$reviews/daughter-shirt-05"
+export DAUGHTER_06="$reviews/daughter-lower-06"
+scratch="$(mktemp -d)"
+export DAUGHTER_07="$scratch/first"
+node scripts/play/daughter-hands-review.mjs "$ROOK_DONOR" "$DAUGHTER_03" "$DAUGHTER_04" "$DAUGHTER_05" "$DAUGHTER_06" "$DAUGHTER_07" "$scratch/first.json"
+node scripts/play/daughter-hands-review.mjs "$ROOK_DONOR" "$DAUGHTER_03" "$DAUGHTER_04" "$DAUGHTER_05" "$DAUGHTER_06" "$scratch/second" "$scratch/second.json"
+cmp "$scratch/first.json" "$scratch/second.json"
+cmp "$scratch/first.json" docs/art-reference/hearth/daughter-hands-07.json
+cmp "$DAUGHTER_07/index.html" "$scratch/second/index.html"
+node --test tests/daughter-hands.test.mjs
+```
+
+Two fresh exports produced byte-identical pages and audit reports. The archived page SHA-256 begins `0f612579cf5cbde2`. All 60 rendered hand images passed the blue coverage check. The other 14 embedded images are the source crops. The pinned page lives in `$reviews/daughter-hands-07`. With port 9147 free, run `node scripts/play/daughter-hands-review.mjs serve "$reviews/daughter-hands-07"` and open [the local hand comparison](http://127.0.0.1:9147/). Only the verified page is served, with GET or HEAD on loopback.
+
+## Dressed neutral study 08
+
+[Painting pairs and full turn](http://127.0.0.1:9150/check.html) · [Pin viewer](http://127.0.0.1:9150/) · [This build's pin log](http://127.0.0.1:9150/notes)
+
+Select a caption to open the matched view. **Previous cameras** switches only the standing registration. Inspect the two hand frames, eyes, jaw, near ear, neck and collar. Drag or use the arrow keys to turn. A pin preserves the image, side, focus, zoom, turn, individual switches, fine sampling and camera selection. New pins belong to this 08 build.
+
+The assembly checks the 03 portrait, 04 stance, 05 upper garments, 06 jeans and boots and 07 nail geometry against the earlier digests. The clothed viewer retains only the head and neck and the hands and wrists of the 04 surface. It includes no covered torso, leg or foot mesh. The knit, jeans and boots remain on in opaque technical blue when their materials are switched off. The clothed base OBJ also contains those garments. There are 6,477 pieces, 1,171,908 vertices and 2,295,364 triangles in the review. This is an offline neutral study.
+
+Two contact fields use the 07 hand method. Switching off the raincoat selects the field for the underlying long-sleeved knit. The outer cuff casts a little more shade near its edge. The painted collar lining, throat and shadow below the curls use the fitted neck and garments without moving the head. All 24 angles at 15° intervals kept the boots, hair, hands and coat inside the frame. No opaque technical shell appeared in any dressed comparison or turn.
+
+### Fit and remaining differences
+
+The table averages per-view silhouette intersection over union and mean absolute RGB channel differences over common pixels, weighted equally by view. RGB errors are on a 0–255 scale. The audit in `docs/art-reference/hearth/daughter-standing-08.json` records all 14 paintings, both standing registrations and the turn checks.
+
+| Paintings | Previous overlap | Current overlap | Previous RGB error | Current RGB error |
+|---|---:|---:|---:|---:|
+| Six main standing views | 0.8692 | 0.9148 | 22.13 | 20.60 |
+| Two rear views | 0.8467 | 0.8262 | 19.52 | 19.81 |
+| Six portraits | — | 0.8913 | — | 23.08 |
+
+The two rear views fit less closely. Their painted heads turn relative to the torso, more of the far hands show, and the stance differs. The fitted head stays neutral throughout. The lower curls have a straighter edge than the painted loops, the forehead wisps look coarser and the nape is longer above the hood. Check the straighter shoulders, smaller hood, sharper sleeve folds, more open fingers and different separation of the profile boots. The review controls were exercised in a simulated browser and on local HTTP. Browser layout and responsiveness still need visual review.
+
+### Rebuild the interactive comparison
+
+Use the donor, Node, FFmpeg and Python setup from the preceding studies. Both export paths must be new.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DAUGHTER_03="$reviews/daughter-portrait-03"
+export DAUGHTER_04="$reviews/daughter-stance-04"
+export DAUGHTER_05="$reviews/daughter-shirt-05"
+export DAUGHTER_06="$reviews/daughter-lower-06"
+export DAUGHTER_07="$reviews/daughter-hands-07"
+scratch="$(mktemp -d)"
+for run in first second; do
+  node scripts/play/daughter-standing.mjs "$ROOK_DONOR" "$DAUGHTER_03" "$DAUGHTER_04" "$DAUGHTER_05" "$DAUGHTER_06" "$DAUGHTER_07" "$scratch/$run"
+  node scripts/play/daughter-standing-audit.mjs "$scratch/$run"
+done
+export DAUGHTER_08="$scratch/first"
+diff -qr "$DAUGHTER_08" "$scratch/second"
+cmp "$DAUGHTER_08/audit.json" docs/art-reference/hearth/daughter-standing-08.json
+node --test tests/daughter-standing.test.mjs
+```
+
+Two exports matched byte for byte. The page SHA-256 begins `3f7dcc40e7fd7a72`. Preserve `$reviews/daughter-standing-08` and `$reviews/rook-layers-d13087186998b2f6.jsonl` together. With port 9150 free, run `node scripts/play/serve-layers.mjs "$reviews/daughter-standing-08" 9150`. The local pin test creates its own temporary copy and log.

@@ -4,7 +4,19 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals father, daughter and patient have individual portraits, standing fits, garments and footwear. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Ten more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Dressed neutral studies 08
+
+On the review Mac, open a comparison and click the caption for a closer look. Drag to turn. Use **Place pin** on the painting or model and save a note. Open the pin log to confirm it was recorded. Each study keeps separate notes. Earlier pins describe only the render that received them.
+
+| Actor | Compare | Turn and pin | Pin log | Inspect |
+| --- | --- | --- | --- | --- |
+| [Father](FATHER-FITTING.md) | [Pairs](http://127.0.0.1:9149/check.html) | [Viewer](http://127.0.0.1:9149/) | [Notes](http://127.0.0.1:9149/notes) | Collar height, hood, sleeve folds and far hand |
+| [Daughter](DAUGHTER-FITTING.md) | [Pairs](http://127.0.0.1:9150/check.html) | [Viewer](http://127.0.0.1:9150/) | [Notes](http://127.0.0.1:9150/notes) | Ends of curls, hood and sleeve folds |
+| [Patient](PATIENT-FITTING.md) | [Pairs](http://127.0.0.1:9151/check.html) | [Viewer](http://127.0.0.1:9151/) | [Notes](http://127.0.0.1:9151/notes) | Beard, hair at the nape, jacket collar and shoulder |
+
+The heads stay fixed in these neutral views. Some painted heads turn further than the body. **Previous cameras** lets you compare registrations without moving the person. The 07 hand and collar comparisons for [father](http://127.0.0.1:9146/), [daughter](http://127.0.0.1:9147/) and [patient](http://127.0.0.1:9148/) are read-only.
 
 ## Jeans, trousers and boots 06
 

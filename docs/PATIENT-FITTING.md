@@ -253,3 +253,104 @@ node --test tests/patient-lower.test.mjs
 To serve the read-only comparison when 9145 is free, run `node scripts/play/patient-lower-review.mjs serve "$PATIENT_LOWER"`.
 
 Both exports matched byte for byte. All five tests passed against both scratch and archived output. The live root and index hashes match the recorded page. Model and notes paths returned 404. The test harness exercised the overlay, opacity and enlargement controls without a browser. The layout still needs direct browser inspection.
+
+## Hands and throat 07
+
+[Compare the hands](http://127.0.0.1:9148/#hands), [nails](http://127.0.0.1:9148/#nails), [collar](http://127.0.0.1:9148/#collars) and [24 turns](http://127.0.0.1:9148/#turns). Use **Show tips** to compare gold detections with mint projections. **Overlay** and the model slider apply to the painted pairs. The isolated turns keep each hand with its own sleeve. [Audit](art-reference/hearth/patient-hands-07.json)
+
+This study preserves the 03 portrait and hair, 04 skin, finger chains and cameras, 05 upper garments and 06 lower garments. The original hand geometry stays fixed. Each of ten new nail plates uses four retained landmarks on the patient’s fitted hm08 donor. The local frame follows the last finger segment. Depth comes from the connected skin around the landmarks, so a nearby curled finger cannot set the plate height. The shallow arch ends in a bevel that seats in the skin. Only the thumbs show clear nails in the front painting. The other nails use the patient’s own thumb pigment with estimated distal margins.
+
+The crossing test finds 105–128 local skin crossings per nail. It finds none on a remote part of the skin, on another nail, within a nail or through clothing. The closest garment is the trousers at the left thumb, 8.521 mm away. The base detail omits both the nail plates and their cuticle shading. The detail view with nails shows all ten plates. The blue underlayer never shows in the 14 hand crops or 48 hand turns, and the sides and bottoms of those frames clear the hands.
+
+### Pigment and points to inspect
+
+Eighteen masked samples come from the patient’s own body and rear paintings. Each hand has separate samples for wrist, back, knuckle line, palm, heel of the hand, fingers, thumb and thumbnail. The knuckle regions in body-2 and body-6 retain 487 and 451 pixels respectively. The thumb plates have only 20 and 26 useful pixels. Fine creases, highlights, wrist hairs and the short pale edges are estimates. The cuff shadow follows the measured cuff height. The arm above it is hidden in these paintings.
+
+The standing throat and side neck use two additional samples, fading into the portrait at the 1,460 mm join. Short stubble below the beard is pigment. The archived beard and hair geometry are unchanged. The collar detail uses four subpixel samples per displayed model pixel. The model exposes more nape below the hair than the back painting and less throat in profile. The folded fingers can look closer together than in the painted side views. The fixed hand on rear-2 sits farther right than the painted one.
+
+### Fingertip check
+
+The standing projections use the same registered cameras and detections as 04. The audit includes all 21 points per detected hand. For each fingertip I also selected the skin vertex farthest along its terminal segment within 10 mm of the joint in the local nail neighbourhood. The table gives mean distance to the detector in native cell pixels, first at the terminal joint and then at the selected surface vertex. The labels follow the patient’s own sides.
+
+| View | Right joint | Right surface | Left joint | Left surface |
+| --- | ---: | ---: | ---: | ---: |
+| body-1 | 3.38 | 3.36 | 1.85 | 1.91 |
+| body-2 | 3.66 | 3.34 | 2.41 | 2.69 |
+| body-3 | 2.63 | 2.66 | hidden | hidden |
+| body-4 | 2.87 | 3.04 | 7.22 | 7.44 |
+| body-5 | hidden | hidden | 2.05 | 1.66 |
+| body-6 | 4.16 | 4.16 | 7.13 | 6.96 |
+| rear-1 | 4.00 | 4.24 | partial | partial |
+| rear-2 | partial | partial | 11.92 | 11.38 |
+
+Across 50 body-sheet tips the joint and surface means are 3.737 and 3.720 px. The 10 rear tips give 7.961 and 7.813 px, with a worst surface error of 13.869 px. Both partial rear palms are shown without inferred marks. These measurements include detector guesses behind nearer fingers. Of the 60 projected surface points, 36 are more than 2.5 mm behind the closest rendered depth and six fall on a pixel without depth. The page draws all 42 as hollow circles. The depth check is approximate at grazing edges. Each audit tip row stores the joint number, painted XY, surface XY, surface error, joint error and signed depth difference in mm or null for missing depth.
+
+### Rebuild 07
+
+Use the donor, Python, Node and ffmpeg setup above.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PATIENT_PORTRAIT="$reviews/patient-portrait-03"
+work=$(mktemp -d)
+export PATIENT_HANDS="$work/patient-hands-07"
+node scripts/play/patient-hand-review.mjs "$ROOK_DONOR" "$PATIENT_PORTRAIT" "$PATIENT_HANDS" "$work/hands.json"
+cmp "$work/hands.json" docs/art-reference/hearth/patient-hands-07.json
+diff -rq "$reviews/patient-hands-07" "$PATIENT_HANDS"
+node --test tests/patient-hands.test.mjs
+```
+
+When 9148 is free, run `node scripts/play/patient-hand-review.mjs serve "$PATIENT_HANDS"`. Two fresh exports matched byte for byte. All five tests passed against both the scratch and archived pages. The live root and index responses matched the recorded hash. Model and note paths returned 404. The script harness checked enlargement, fingertip visibility and all three overlay stops. Browser layout and visual approval remain open. This page stops at detail inspection, before standing assembly.
+
+## Dressed standing review 08
+
+[Open the patient](http://127.0.0.1:9151/) or [compare the paintings and full turn](http://127.0.0.1:9151/check.html). Use [the right hand](http://127.0.0.1:9151/?view=body-2&focus=right), [the palm](http://127.0.0.1:9151/?view=body-4&focus=right) and [the inner collar](http://127.0.0.1:9151/?view=face-2&focus=collar) to inspect the changes since 07. The comparison pairs keep the art on the left. The opacity slider overlays the same image coordinates. The earlier camera switch affects the eight full standing pairs. The 24 detail pairs retain the fitted cameras. The 24 additional turn frames use one fixed camera and 15° steps.
+
+[The assembly](../scripts/play/patient-standing.mjs) exports 14,279 pieces and 1,922,045 triangles before drawing the undersides. One continuous 99,228-triangle body runs from the scalp through the hands to the soles. Rendering assigns 26,610 of those triangles to the hand and wrist pass. They use the same vertex array. The [audit](art-reference/hearth/patient-standing-08.json) verifies the 03 cut at 1460 mm, both eyes, all hair, the 04 body, the 05 upper garments, the 06 lower garments and the 07 nail plates against their frozen hashes. The head and stance remain neutral. Covered surfaces stay engineering blue when layers are removed.
+
+### Lining and contact
+
+The open neckline in 07 revealed the dark reverse of the coat and part of the far shoulder in oblique views. [The added fold](../scripts/play/patient-standing-collar.mjs) follows the seven measured stations on each half of the 05 collar. Its inner facing descends behind the shirt edge, with returns fitted to the actual shoulder surface. These eleven new coat pieces include a welt and a sewing line. Their hidden shape is inferred. The strict crossing check found no self crossings within a panel, body crossings, new fastener crossings or crossings with the patterned shirt. The nearest body gap was **0.423 mm** at the left-side return in model coordinates. The hair tips and the new band overlap in height. The triangle test found no crossings between them. The new pieces deliberately overlap along folds, joins and stitching. They are separate surfaces, with 701 cloth and 2,838 stitch triangle contacts within the addition.
+
+[The material pass](../scripts/play/patient-standing-material.mjs) keeps this patient's painting samples. It adds contact shadow under the shaped cuffs, strengthens a palm crease and darkens the facing sides of adjacent fingers using the nearest two digit chains. Depth comparisons across 2.4, 5.5 and 10 mm reinforce recesses. Highlights follow the rendered light on the knuckles and nails. The lighting is view dependent. Fine fissures and nail beds exceed the resolution of the paintings.
+
+No blue reached the dressed frames in the 14 matched views, eight earlier standing cameras, 24 crops or 24 standard turns. The turns expose all ten nail plates across the sequence. An extra check between standard frames still finds **two blue samples** at the far shoulder at −56° in a 700 × 500 crop sampled at two pixels per mm. This narrow grazing-angle seam remains visible under magnification. The comparison measures the static model only.
+
+### Registration
+
+Each cell gives fitted then earlier camera results. Overlap measures silhouette intersection divided by union at half coverage. RGB is the mean absolute per-channel difference over the intersection in 8-bit values. Joint error uses visible-side, high-confidence body detections in source pixels.
+
+| Painting | Yaw ° | Overlap | RGB | Mean joint error |
+| --- | --- | --- | --- | --- |
+| body-1 | 0 / 0 | .9200 / .8905 | 12.39 / 13.40 | 4.02 / 5.74 |
+| body-2 | 44 / 40 | .8706 / .8658 | 14.67 / 14.53 | 7.38 / 7.30 |
+| body-3 | 90 / 90 | .8886 / .8877 | 14.41 / 14.34 | 6.04 / 7.81 |
+| body-4 | 180 / 180 | .9231 / .9348 | 11.01 / 11.14 | 5.35 / 5.16 |
+| body-5 | −90 / −90 | .8933 / .8911 | 13.61 / 13.59 | 4.36 / 5.71 |
+| body-6 | −30.25 / −40 | .8941 / .8769 | 13.86 / 14.97 | 5.10 / 11.84 |
+| rear-1 | 138.25 / 140 | .8359 / .8229 | 12.55 / 13.05 | 8.91 / 13.24 |
+| rear-2 | −137.5 / −140 | .8232 / .7908 | 12.69 / 12.56 | 17.87 / 22.95 |
+
+The earlier camera fits the body-4 outline more closely. Mean joint error rises on body-2 and body-4. RGB error rises on body-2, body-3, body-5 and rear-2. The largest remaining joint error is 38.57 px at the rear-2 left ankle. The rear paintings turn the head independently, and the fixed boot positions disagree with parts of the rear stance. The six dressed portrait overlaps span .8035 to .8848. Portrait edges include the cropped shoulders. The collar sits lower and the hair silhouette is more compact than in the paintings. These comparisons still need visual review.
+
+### Pins and reproduction
+
+The viewer's 16 pin flags store body, coat, inner shirt, trousers, boots, nails, hair volume, waves, brows, beard and moustache, trace, marks, outline, materials, previous cameras and fine hair in that order. Turn, zoom, view, frame and selected surface travel with them. The archive uses study `29a7fae74dc3a3abbb45130ee29f98d228086153e244dd1c8a76f9467624d4c7`. The comparison page has its own digest. Test pins go to a disposable copy. The live pin log is separate from the archive.
+
+Use the verified donor and Python environment from 04 with Node 22 and ffmpeg available. Both output paths must be fresh.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export PATIENT_PORTRAIT="$reviews/patient-portrait-03"
+work=$(mktemp -d)
+export PATIENT_STANDING="$work/patient-standing-08"
+node scripts/play/patient-standing.mjs "$ROOK_DONOR" "$PATIENT_PORTRAIT" "$PATIENT_STANDING"
+node scripts/play/patient-standing-audit.mjs "$PATIENT_STANDING" "$work/standing.json"
+cmp "$work/standing.json" docs/art-reference/hearth/patient-standing-08.json
+diff -rq "$reviews/patient-standing-08" "$PATIENT_STANDING"
+node --test tests/patient-standing.test.mjs
+```
+
+When 9151 is free, run `node scripts/play/serve-layers.mjs "$PATIENT_STANDING" 9151`. Two fresh builds matched byte for byte, including the report. The archive and its served files matched the export after allowing for the server's study identifier and comparison link. The script harness verified hand pin replay, previous cameras, fine hair, enlargement and overlay opacity. Browser layout and visual approval remain open.
+
+All eight tests passed on the archived site and the separate repeat build with the donor and portrait present. The hand pin restored identical rendered pixels. The loopback test rejected a shortened flag string and a standing view paired with a portrait-only collar pin. The live review had zero notes before and after testing.

@@ -151,3 +151,63 @@ node scripts/play/father-lower-review.mjs serve "$FATHER_LOWER"
 ```
 
 Two independent builds matched. The archive is Reviews/father-lower-06.
+
+## Father 07 · Hands and collar
+
+Use Node 22.16.0 with ROOK_DONOR pointing to the same unmodified input directory as 04, FATHER_PORTRAIT to the frozen father-portrait-03 site and ROOK_PYTHON to the same interpreter used for 04. The checkout supplies all three father 01 paintings. The report and page use new output paths and refuse to overwrite either.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export FATHER_PORTRAIT="$reviews/father-portrait-03"
+export FATHER_HANDS="$reviews/father-hands-07"
+out="$(mktemp -d /private/tmp/father-hands-replay.XXXXXXXX)"
+for id in A B
+do
+  node scripts/play/father-hands-review.mjs "$ROOK_DONOR" "$FATHER_PORTRAIT" "$out/site$id" "$out/$id.json"
+done
+cmp "$out/siteA/index.html" "$out/siteB/index.html"
+cmp "$out/A.json" "$out/B.json"
+cmp "$out/siteA/index.html" "$FATHER_HANDS/index.html"
+cmp "$out/A.json" docs/art-reference/hearth/father-hands-07.json
+node --test tests/father-hands.test.mjs tests/father-collar.test.mjs tests/father-hand-pigment.test.mjs
+node scripts/play/father-hands-review.mjs serve "$FATHER_HANDS"
+```
+
+The loopback server at http://127.0.0.1:9146/ checks the page digest and only serves the page via GET or HEAD. The embedded controls change opacity and tip markers locally. No geometry is embedded.
+
+Each of the fourteen visible hands and fourteen neckline views uses exactly the painting rectangle and camera in the report. The body plate is displayed beside a model at three times the crop resolution, rear twice, face once. All paint pixels stay at native resolution in the archive. Registration uses the 04 body cameras and the 03 portrait fit. The detector gives no left tips for rear-1, and estimates five right tips for the far hand of rear-2 despite occlusion. The 04 profile duplicate on body-3 stays excluded. The errors are projected rig endpoints against detections in source pixels, sensitive to foreshortening and the hidden digits. The 24 turns are orthographic at 15° increments. Each cuff is isolated for a clear view of the palm. The waist coverage check retains both arms and the jeans. The two underside views rotate the separate hands 55°.
+
+The 04 skin triangles are assigned once to the head, exposed neck, hands or hidden blue body. The model adds ten shaped plates, new returns inside the V and lapel rolls. It omits the paired checked returns and neckbands from 05 together with their reverse faces, cutting the 05 storm collars and lapel edge trims above y = 1409 mm. The 05 archive and original meshes stay unchanged. The 23 hand and neck swatches include 16 and 13 accepted thumbnail pixels from body-1. Creases, veins, local contact shadows and nail ridges are inferred. The colour does not identify individual nail plates.
+
+The thickness and fold faces can overlap where trims attach. The crossing audit distinguishes those from strict body, panel and self-crossings. Coplanar or shared-edge contact is excluded. The throat gap count covers the central ±35 mm over 1383–1490 mm in the collar turns. Waist coverage checks 680–950 mm at one sample per mm, counting shirt samples beyond the projected front opening with one pixel of tolerance. Pair and turn coverage counts precede the 2×2 resolve. The fingertip views use one sample per pixel. These are sampled checks and still require human review.
+
+### Local validation
+
+Both scratch builds matched byte for byte. The archived and HTTP-served page SHA-256 is `8eb9ff376597a62cce38dac51cb727fabd5c0166e718db16bc93a4266fa3f091`. The JSON SHA-256 is `5fa9708434d631a5395dd1d137326234369f1d894798e569f7d268b4959b4f1d`. Eleven targeted tests passed with all inputs present, including a replay of representative crops and turns, exact matched reference pixels, markers, opacity controls and image digests. GET and HEAD succeeded on the serving page. POST returned 403 and /mesh returned 404.
+
+The 24 turns recorded zero blue exposures, central throat gaps, cropped hand samples or unexpected waist checks. All ten plates were visible in the tilted closeups. The 49,046-triangle nail sweep recorded zero strict crossings. The 469,074-triangle upper sweep recorded zero body, self or main-panel crossings and 42,801 inter-piece attachment hits. The last category includes all contacts between unlike pieces except the two main panels, so it is not evidence that every trim attachment is clean.
+
+Native endpoint error averages 3.658 px on 50 standing tips and 19.25 px on 15 rear tips. The largest single error is 52.511 px at the partly occluded rear-2 right thumb. Both far hands are more obscured by the denim than the paintings suggest. The profile storm collar sits higher than painted and hides much of the checked stand. The cuff and hood folds read smoother than the originals. [Compare the hands and neck](http://127.0.0.1:9146/).
+
+## Dressed neutral study 08
+
+[Reference pairs and turns](http://127.0.0.1:9149/check.html) · [Pin viewer](http://127.0.0.1:9149/) · [Notes](http://127.0.0.1:9149/notes)
+
+Study `cc02fa712148aff2` combines the 04 fitted body with the individual portrait details, lined 07 upper garments, 06 jeans and boots and all ten nail plates. It has 9,616 parts and 2,414,036 triangles. Group the standing surface by material before drawing and keep the original finger chains on the base for the landmark display. The controls separate jeans from boots without changing either mesh. Switch **Previous cameras** to isolate registration differences. The same neutral head stays attached in all views.
+
+The largest remaining differences are the wider neckline, smoother hood, shirt points disappearing at the side, and the rear hand and head positions. The raincoat has too much vertical banding in wide views. In the right three-quarter view (body-2), overlap drops from .866 with the older registration to .855. Check the soles under **Feet** as well. The standard 14 views, eight earlier registrations, 24 close crops and 24 turns all kept the blue engineering surface covered. These checks sample the views in the [report](art-reference/hearth/father-standing-08.json).
+
+### Rebuild and serve
+
+Use the same donor, portrait and interpreter as above. Choose a new folder. The audit creates the comparison page. Keep the archived pin log with its original build.
+
+```sh
+work="$(mktemp -d)"
+export FATHER_STANDING="$work/father-standing-08"
+node scripts/play/father-standing.mjs "$ROOK_DONOR" "$FATHER_PORTRAIT" "$FATHER_STANDING"
+node scripts/play/father-standing-audit.mjs "$FATHER_STANDING" "$work/standing.json"
+cmp "$work/standing.json" docs/art-reference/hearth/father-standing-08.json
+node --test tests/father-standing.test.mjs
+# To reopen the original review when port 9149 is free
+node scripts/play/serve-layers.mjs "$reviews/father-standing-08" 9149
+```

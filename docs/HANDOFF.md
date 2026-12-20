@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 20 · Hands and dressed neutral reviews
+
+**Reviews on the Mac** · [Father 08](http://127.0.0.1:9149/check.html) · [Daughter 08](http://127.0.0.1:9150/check.html) · [Patient 08](http://127.0.0.1:9151/check.html) · [Pin links, 07 hand studies and earlier comparisons](NEUTRAL-CAST.md). Click captions to turn and annotate. Keep the review folders and logs together. Pins are version specific. See each actor’s fitting notes for the exact rebuilds. No posing or game replacement before neutral approval. The father’s hood is flat, the daughter’s curls and sleeves are stiff, and the patient needs a taller collar and fuller nape. Two blue samples remain in the patient's magnified −56° shoulder stress check.
+
+**Next** · Check /notes on 9131–9136 and 9149–9151. With the current four slots, primary leads Mair Bell (9152) with a hair specialist, remaining leads work on Van Esch (9153) and Lantern lookout (9154). All start with measured 03 portraits. The 32 animated appearances in seven rooms resolve to 20 people including Rook. Beyond the ten individual studies so far, these three and the porter, orderly, motor-pool fitter, clerk, Slate medic, starboard guard and port watch still need individual fits. The two stretcher carriers are dynamic. The lookout and the arrivals daughter are different people. Static illustrations are outside this rig count. Recheck future animated people when rooms change.
+
+**Verified** · Repeated builds matched. Checked all three served hand studies and 27 standing assets with the viewer's study ID and comparison link inserted. All new logs empty at verification. 43 tests passed with no skips across tests/{father,daughter,patient}-{hands,standing}.test.mjs plus father-{collar,hand-pigment}.test.mjs and npm run build:verify passed. Use FATHER_HANDS, DAUGHTER_07, PATIENT_HANDS, FATHER_STANDING, DAUGHTER_08, PATIENT_STANDING for Reviews/<role>-hands-07 and <role>-standing-08 alongside previous setup. Pin replay and rendered comparisons checked. Browser layout and speed still need a live check.
+
 ## December 20 · Lower garments and boots
 
 **Local review** · [Father 06](http://127.0.0.1:9143/) · [Daughter 06](http://127.0.0.1:9144/) · [Patient 06](http://127.0.0.1:9145/) · [Earlier studies](NEUTRAL-CAST.md). All three have independently constructed trousers and footwear. See the individual fitting notes for measurements, rebuild commands and limitations. The rear paintings disagree with the neutral stance. The tread touches a common plane but the closest sole projects below some painted floor marks. Keep the cameras fixed.
