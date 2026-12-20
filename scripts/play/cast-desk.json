@@ -1,4 +1,5 @@
 [
+ {"id": "fitter", "name": "Motor pool fitter", "port": 9187, "revision": 8, "stage": "Dressed", "frame": 34, "study": "5c4da073ac73f2f11599d827615045da8013354d4b4420b35f519214cb61ac1a"},
  {"id": "clerk", "name": "Motor pool clerk", "port": 9188, "revision": 3, "stage": "Portrait", "frame": 1, "study": "a91f12a50f380f9818e41697ddc094f7b39f30b0d5853b620cde9cb5a4621e5b"},
  {"id": "medic", "name": "Slate medic", "port": 9189, "revision": 3, "stage": "Portrait", "frame": 1, "study": "6fbf0caa304cd8172eef78b8d82d266260268f23d424bc865148144b95afe53b"},
  {"id": "port-watch", "name": "Port watch", "port": 9206, "revision": 3, "stage": "Portrait", "frame": 1, "study": "ee4cd2341dfd6860c46fedcabbf3f1516ca4632684ddfb6a41c2e7e9228db7a2"},
@@ -7,7 +8,6 @@
  {"id": "mair", "name": "Mair Bell", "port": 9167, "revision": 8, "stage": "Dressed", "frame": 34, "study": "962ff000dacb5b7161d61319de49ac7f9b094557fba816144415ad5bcdbdf0d7"},
  {"id": "van-esch", "name": "Van Esch", "port": 9168, "revision": 8, "stage": "Dressed", "frame": 34, "study": "7cb64d1005e3bb81e7afeadf258f75deec617e923124ad7b6e35bc1267145f3d"},
  {"id": "lookout", "name": "Lantern lookout", "port": 9169, "revision": 8, "stage": "Dressed", "frame": 25, "study": "59d85bd4bf6f75f4e5f180cfbf4b61801aa20658edf22e0232fed2ec530d5ce3"},
- {"id": "fitter", "name": "Motor-pool fitter", "port": 9172, "revision": 3, "stage": "Portrait", "frame": 1, "study": "b787d3cdca94bc5e4a6c300c682f34f3084ebb337c076acf6ce95052a7404c0d"},
  {"id": "father", "name": "Arrivals father", "port": 9149, "revision": 8, "stage": "Dressed", "frame": 25, "study": "cc02fa712148aff294b307ad663b715fc83267c04dc164333c44f1d89c8bcc55"},
  {"id": "daughter", "name": "Arrivals daughter", "port": 9150, "revision": 8, "stage": "Dressed", "frame": 34, "study": "d13087186998b2f60dd0cbd6b877e57e55e6d87493b9a2bd2378fad983d05706"},
  {"id": "patient", "name": "Arrivals patient", "port": 9151, "revision": 8, "stage": "Dressed", "frame": 25, "study": "29a7fae74dc3a3abbb45130ee29f98d228086153e244dd1c8a76f9467624d4c7"},

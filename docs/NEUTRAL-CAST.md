@@ -6,7 +6,7 @@
 
 [Earlier gallery 02](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have dressed pin viewers too. The medical porter and orderly have dressed studies and the fitter has a separate portrait. The clerk, Slate medic and port watch have separate head studies. The guard still has only a first pass. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have dressed neutral studies. The arrivals family and patient now have full dressed comparisons and pin viewers. Mair, Van Esch and the Lantern lookout now have dressed pin viewers too. The medical porter, orderly and motor pool fitter also have dressed studies. The clerk, Slate medic and port watch have separate head studies. The guard still has only a first pass. No pose, action, or in-game replacement has been approved here.
 
 ### Restarting on the review Mac
 
@@ -28,6 +28,12 @@ For an offline check, run `node scripts/play/cast-restore.mjs "$reviews" --check
 | [Motor pool clerk](CLERK-FITTING.md) | [Pairs](http://127.0.0.1:9188/check.html) | [Viewer](http://127.0.0.1:9188/) | [Pins](http://127.0.0.1:9188/notes) | Hairline, upper ear, eyelids and profile |
 | [Slate medic](MEDIC-FITTING.md) | [Pairs](http://127.0.0.1:9189/check.html) | [Viewer](http://127.0.0.1:9189/) | [Pins](http://127.0.0.1:9189/notes) | Temples, braid volume, lobes and jaw |
 | [Port watch](PORT-WATCH-FITTING.md) | [Pairs](http://127.0.0.1:9206/check.html) | [Viewer](http://127.0.0.1:9206/) | [Pins](http://127.0.0.1:9206/notes) | Eyes, strap clearance, ear profiles, rear helmet edge and nape |
+
+## Motor pool fitter 08
+
+[Compare the full uniform and turns](http://127.0.0.1:9187/check.html) · [Rotate and pin](http://127.0.0.1:9187/) · [Notes](http://127.0.0.1:9187/notes) · [Hands and throat 07](http://127.0.0.1:9184/) · [Fitting record](FITTER-FITTING.md)
+
+Try the **08 collar & finish** switch in the viewer. It restores the earlier collar, undershirt and finish for comparison and saves that choice with your pin. Check the sideburns, contact at the throat and cuffs, pocket cloth position and boots.
 
 ## Arrivals medical uniforms 08
 

@@ -140,3 +140,68 @@ node --test tests/fitter-lower.test.mjs
 # Only when the original service has stopped
 node scripts/play/fitter-lower-review.mjs serve "$FITTER_LOWER"
 ```
+
+## Hands, wrists and throat 07
+
+[Compare the hands and collar](http://127.0.0.1:9184/) · [Measurements](art-reference/hearth/fitter-hands-07.json)
+
+The continuous body preserves the fitted fingers and head. Thirteen masked swatches separate the two palms, backs, wrist and finger surfaces, thumbnail highlights and throat. The two thumbnails in body-1 are visible in very few pixels near (126,403) and (316,402). Each nail follows the final segment of its own finger. The projected plate spans are 7.46–12.43 mm across and 7.00–11.92 mm along the bed. Frontal renders foreshorten the free edges. The views looking up at both hands show the five plates on each side. The exact lengths, taper, grime lines and cuticles are inferred.
+
+An 80-point cut through each wrist measured gaps between the 05 cuff turn and the 04 hand. The largest were 23.40 mm right and 28.16 mm left. The added lining shares each turned edge and rolls inward toward the wrist. The nearest sampled vertex pairs are 0.885 and 0.866 mm apart. These are resting measurements. A pair of curved facings covers the upper corners of the original collar stays. These have 168 intentional triangle contacts with the stays and stand. The rounded additions show zero strict crossings with the body or unrelated layers. Both wrists receive a shadow just beneath the fold, and the raised lip and shadow on the cleaning rag are clearer in the assembled view.
+
+The 14 hand crops and eight neck crops keep the same 04 cameras. Both profiles show only the near hand. The four visible left fingertips in body-5 use the 04 marks and the hidden thumb is unscored. No markers were added for the two obscured rear hands. The 49 standing fingertip errors average 3.75 native pixels, with a maximum of 7.84. The ten rear errors average 15.73 and reach 23.09 pixels. The hands are thinner in the rear views, and their fingers spread more than in the paintings. The painted rear head turns and the lower, flatter collar differ from this standing fit. The page also isolates both hands and the collar at 24 angles.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export FITTER_PORTRAIT="$reviews/fitter-portrait-03"
+export FITTER_STANCE="$reviews/fitter-stance-04"
+export FITTER_HANDS="$work/fitter-hands-07"
+node scripts/play/fitter-hands-review.mjs "$ROOK_DONOR" "$FITTER_PORTRAIT" "$FITTER_STANCE" "$FITTER_HANDS" "$work/hands.json"
+cmp "$work/hands.json" docs/art-reference/hearth/fitter-hands-07.json
+node --test tests/fitter-hands.test.mjs
+# Only when the original service has stopped
+node scripts/play/fitter-hands-review.mjs serve "$FITTER_HANDS"
+```
+
+## Standing assembly 08
+
+[Compare paintings and turns](http://127.0.0.1:9187/check.html) · [Pin viewer](http://127.0.0.1:9187/) · [Report](art-reference/hearth/fitter-standing-08.json)
+
+The final assembly preserves the continuous 04 body and markers, 03 portrait geometry, 06 lower layers and 07 hands. In 08 alone the folded collar narrows and rises at the back, the front points shorten and the knit insert rises about 60 mm in the centre. The sideburns and temple shading blend more gradually into the cheeks. Turn off **08 collar & finish** to restore all 34 edited parts and the original finish. All six restored portraits matched the earlier renders byte for byte. I kept the portrait cameras fixed after a 2.5 mm higher framing raised mean absolute RGB errors in the native eye crops (179,139,167,73) from 7.93 to 17.40 frontally and 13.17 to 17.65 in face-2.
+
+The revised upper lies between 1335 and 1543 mm, clear of the lower assembly and hair. The rounded model has zero strict upper-to-body, self or cuff crossings, with 50,852 seam and 12,767 hardware triangle contacts counted separately. There are no detached attachments among 639 checked pairs. These tests cover the resting pose. No blue underlayer or clipped edge shows in the 24 full turns. Four fitted standing cells touch their borders and the profiles lose part of a sole. Use Feet in the pin viewer or the 06 extended comparisons. Both rear paintings turn the head and displace the shoulders, hands and feet. The pocket rag follows the frontal painting where the rear reference disagrees.
+
+The first eight rows compare the initial and fitted cameras on the same 08 assembly. Their mean silhouette overlap rose from 87.45% to 88.72% while mean RGB error over the intersection went from 16.37 to 16.38. The six portraits compare the earlier and revised collar and finish with identical cameras. Their mean overlap rose from 86.40% to 88.10%, with both profiles slightly lower. Mean RGB error dropped from 16.38 to 15.45. All renders use four samples per pixel.
+
+| View | Earlier overlap % | Current overlap % | Earlier RGB error | Current RGB error |
+| --- | ---: | ---: | ---: | ---: |
+| body-1 | 88.18 | 92.07 | 15.64 | 16.20 |
+| body-2 | 83.57 | 90.00 | 17.87 | 17.88 |
+| body-3 | 91.86 | 90.42 | 15.54 | 15.54 |
+| body-4 | 93.20 | 93.09 | 13.44 | 13.54 |
+| body-5 | 91.97 | 91.51 | 17.21 | 17.40 |
+| body-6 | 88.25 | 90.94 | 18.70 | 17.97 |
+| rear-1 | 79.85 | 79.71 | 15.50 | 15.44 |
+| rear-2 | 82.69 | 82.06 | 17.07 | 17.06 |
+| face-1 | 79.23 | 81.34 | 14.72 | 13.37 |
+| face-2 | 84.62 | 87.69 | 17.33 | 16.25 |
+| face-3 | 92.47 | 92.23 | 16.30 | 15.59 |
+| face-4 | 85.62 | 87.82 | 14.65 | 13.14 |
+| face-5 | 92.63 | 92.44 | 16.49 | 16.12 |
+| face-6 | 83.81 | 87.06 | 18.78 | 18.21 |
+
+Two exports matched across all ten files. Rebuild in a fresh location with the same five input studies.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export FITTER_STANDING="$work/fitter-standing-08"
+node scripts/play/fitter-standing.mjs "$ROOK_DONOR" "$reviews/fitter-portrait-03" "$reviews/fitter-stance-04" "$reviews/fitter-shirt-05" "$reviews/fitter-lower-06" "$reviews/fitter-hands-07" "$FITTER_STANDING"
+mkdir "$work/images"
+node scripts/play/fitter-standing-audit.mjs "$FITTER_STANDING" "$work/images"
+cmp "$FITTER_STANDING/audit.json" docs/art-reference/hearth/fitter-standing-08.json
+node --test tests/fitter-standing.test.mjs
+# Only when the existing service has stopped
+node scripts/play/serve-layers.mjs "$FITTER_STANDING" 9187
+```
