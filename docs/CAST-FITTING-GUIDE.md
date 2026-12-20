@@ -1,6 +1,6 @@
 # Fitting a person for neutral review
 
-Start with [Rook's construction log](REFERENCE-FITTING.md#construction-05--continuous-body-and-separate-garments) and [Kade's measurements](NEUTRAL-CAST.md). Jeremy accepted Rook 17 for this stage, with hand and forearm work outstanding. He considers Kade close. Her neutral shape still needs review. The first independent trial is [Olin Marr, the arrivals bartender](MARR-FITTING.md). Review the trial before extending it to more people.
+Start with [Rook's construction log](REFERENCE-FITTING.md#construction-05--continuous-body-and-separate-garments) and [Kade's measurements](NEUTRAL-CAST.md). Jeremy accepted Rook 17 for this stage, with hand and forearm work outstanding. He considers Kade close. Her neutral shape still needs review. [Olin Marr, the arrivals bartender](MARR-FITTING.md), was the first independent trial. The current [parallel studies](NEUTRAL-CAST.md#upper-garments-in-progress) keep the same individual fitting and review requirements.
 
 ## First record what you can see
 
@@ -19,6 +19,10 @@ Start with [Rook's construction log](REFERENCE-FITTING.md#construction-05--conti
 6. **Freeze and test.** Export a new immutable folder via `exportStudy` in `scripts/play/review-cast.mjs`. Include every dependency used inside the in-page renderer. Check the real exported renderer and all 14 crops against the same artwork side by side, then at 0%, 50% and 100% overlay. Turn between the paintings. Inspect body only, clothing without gear, all layers, hair off, plain and textured. Check hands, collar, cuffs, pockets and hardware at high zoom. Look for doubled highlights, pores on cloth, detached features and implausible negative space.
 7. **Measure, inspect, revise.** Record per-view silhouette intersection over union, colour error, internal skin and hair boundaries, visible landmarks and contact or coverage failures. Include difficult angles and regressions. Keep a fixed baseline and the commands to reproduce it. Rook's 99.5% rule was withdrawn. Kade's 99% aim is still open. No silhouette number measures identity, fabric, articulation or approval. Show Jeremy the reference pairs, turn views, layer toggles and pin link. Defer posing, animation and game replacement until neutral approval.
 
+## Running parallel character studies
+
+With four slots, the primary handles one person, two leads each own another and the last reviewer rotates across the three. Each lead keeps measurements, art, materials, geometry, tests and review exports specific to that person. Share the measuring and rendering tools. Each lead should supply a reproducible export, a list of discrepancies and the comparison renders. Independently inspect those renders against the original cells before integrating. Jeremy decides whether a neutral study can advance to posing.
+
 ## Running a single-character pilot
 
 The lead owns camera registration, interfaces, integration, audit and handoff. Give one specialist the anatomical and hair fit and one the wardrobe and its fittings. Agree on the body frame and layer interfaces before splitting up. Each specialist checks the other's output against the art. The lead inspects the integrated renders independently, fixes cross-layer issues, reports failures and records where the guide fell short. Keep the two specialists on the same person. Work in actor-specific scripts and tests. Leave unrelated gameplay, the older gallery and other studies alone.
@@ -26,6 +30,14 @@ The lead owns camera registration, interfaces, integration, audit and handoff. G
 Use Node 22, ffmpeg, the local CC0 MPFB source and the Python environment described in [the Rook rebuild](REFERENCE-FITTING.md#rebuild-the-offline-review). The local donor root is passed as `ROOK_DONOR`, the interpreter as `ROOK_PYTHON`. Keep the large donor, developer paths, rendered workbooks and pin logs out of Git. A build should take a new output path and fail if it would replace reviewed work. The [Kade commands](NEUTRAL-CAST.md) illustrate the build, audit and loopback server sequence. Serve every new study on an unused port. Check `/notes` before and after testing. Keep synthetic pin tests off the user's live log.
 
 For the pilot return the actor-specific source and tests, measured references and assumptions, a reproducible export and links, a per-view audit, a short list of remaining visual defects and proposed guide corrections. The initial gallery is a baseline only. Record a real comparison before advancing.
+
+## Checking a garment over a fixed stance
+
+- Freeze the actor’s standing vertices, camera registration and painted observations first. Measure bare skin separately. Read differences in silhouette as space for cloth, equipment or a pose discrepancy. A belt, a tool and strands of hair can all move the apparent edge.
+- Recut a continuous surface for each actor. Check boundary loops, connectivity, Euler characteristic and the fan of faces around every vertex. [Tobin’s sleeve](TOBIN-FITTING.md#work-shirt-05) had five pinches even though the basic crossing and opening tests passed.
+- Separate body contact, self-crossings within each piece and intersections between sewn pieces in reports. A welt that meets its panel and a button that sinks into the chest need different treatment. Check separation from the supporting cloth as well as from the body.
+- Render a turn in steps of 15°. Inspect alpha against a contrasting background. Compare the outer silhouette with a two-sided pass to catch missing inside faces and scan continuous spans across the torso for light leaks. Do not fill a legitimate space between an arm and the waist. The oblique turns caught Tobin’s missing cuff interiors. Profile rows revealed the doctor’s raised button strip and open pocket returns.
+- Include front and rear comparisons after closing gaps. An inner facing can hide the intended exposed chest, as happened with [Kez](KEZ-FITTING.md). Confirm that the collar, sleeves and hem still fall where the art shows them. Use the same angle and the same pose for the final inspection.
 
 ## Checks from the Tobin, Kez and doctor portraits
 

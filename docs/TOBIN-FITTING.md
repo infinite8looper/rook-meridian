@@ -1,5 +1,47 @@
 # Tobin · Service door
 
+## Work shirt 05
+
+[Eight painted comparisons](http://127.0.0.1:9121/) · [Turn the shirt](http://127.0.0.1:9121/#angles) · [Measurements](art-reference/hearth/tobin-shirt-05.json)
+
+Start at the front with **Overlay** off. The blue areas show the body from 04. Check the shirt under the chin, at the shoulders and where the rolls meet the arms. Switch to **Enlarge**, drag **Model** to fade between the shirt and painting and compare both profiles. **Previous cameras** changes the projection while keeping the 04 shape. The turn below the comparisons is independent. This sheet is read-only. Use the view ID or angle for feedback.
+
+### Making the pattern
+
+- Measure chest depth in both profiles, sleeve span in front and back, cuff slope and the lower edge in the rear views. Use [cross sections in mm](../scripts/play/tobin-shirt.mjs) to drape a separate surface over the fixed stance. Keep the apron and straps out of it. The paintings show only the top fasteners and the outer edges of the two chest pockets. The details covered by the bib are estimates.
+- Start with four openings. Blend the upper arm into the shoulder and ease the underarm above the elbow. Five pinched vertices and small bridges between the sleeve and the side seam survived the first clearance checks. Widening the blend near 1175 mm resolved them. Check connected triangles, neighbouring faces at each vertex, the four edge loops and Euler characteristic −2 together.
+- Construct the [collar, pockets, buttons and stitched returns](../scripts/play/tobin-tailoring.mjs) on the shirt itself. Roll the sleeve over a sloping cut, fit the spread collar around the neck and turn the facing edges back toward the chest. Cut both thread paths along the entire curved tail. A dark reverse face on the collar, neck, sleeves and tail closes the underside where the outer surface is culled. These are two-sided pieces of cloth. Some trims and folds intentionally meet or overlap.
+- [Eight material samples](../scripts/play/tobin-denim.mjs) come from Tobin's own rear and portrait sheets. Each sleeve and pale reverse has its own sample. Rectify the quadrilaterals in cell coordinates, preserve the variation about the local mean and combine with cloth grain and seam wear in resting coordinates. Avoid sampling the apron or using his forearm for the cuff. Other characters supply no pigment.
+- The first profile looked solid but the turn revealed large holes behind the neck and cuffs at 60° and 300°. Check against a second silhouette pass that draws both sides of the shell. This also catches a missing inside face when the background would be visible rather than blue skin. Inspect the tips separately since the collar extends outside the shirt.
+
+### Evidence and limits
+
+The development mesh has 119 parts and 407,665 triangles including lining and stitching. At 0.001 mm precision the individual parts have no strict self-crossings and no strict intersections with the body. The 24 views found no missing shell pixels or exposed skin in the tested interior between the vents, cuffs and neck. The skin test covers 836–1370 mm centrally and 1096–1370 mm across the full width. It does not test every pair of trims, free edges, posed elbows or cloth movement.
+
+Mean absolute outer-edge error between 1385 and 1089 mm in each source cell follows. This includes both arms. Native pixels on the larger rear sheet are a different scale.
+
+| Front | Back | Right profile | Left profile | Right oblique | Left oblique | Rear right | Rear left |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2.86 | 3.96 | 2.53 | 2.55 | 6.47 | 3.28 | 16.40 | 20.75 |
+
+Look especially at the broad neck, softly shaded back folds, straight rolled cuffs and the rear silhouettes. The mean absolute width differences on the rear sheet are 30.54 and 41.28 px. The turn uses a single shape at every angle. Preserve the discrepancy for the dressed comparison. The trousers, boots, apron, straps, tools and final exposed skin still need fitting.
+
+### Rebuild 05
+
+Use Node 22, FFmpeg and the same verified donor and Python environment as 04. Keep the archived page separate from the scratch export.
+
+```sh
+work=$(mktemp -d)
+export TOBIN_SHIRT="$work/tobin-shirt-05"
+mkdir "$TOBIN_SHIRT"
+node scripts/play/tobin-shirt-audit.mjs "$ROOK_DONOR" "$work/05.json" "$TOBIN_SHIRT/index.html"
+cmp "$work/05.json" docs/art-reference/hearth/tobin-shirt-05.json
+node --test tests/tobin-shirt.test.mjs
+node scripts/play/tobin-shirt-audit.mjs serve "$TOBIN_SHIRT"
+```
+
+The local archive is `$HOME/Library/Application Support/Rook Meridian/Reviews/tobin-shirt-05`. The server checks the page digest before serving on 127.0.0.1 port 9121.
+
 ## Standing 04
 
 [Eight views](http://127.0.0.1:9118/) · [Hands](http://127.0.0.1:9118/#hands) · [Shoulders](http://127.0.0.1:9118/#shoulders) · [Feet](http://127.0.0.1:9118/#feet) · [Audit](art-reference/hearth/tobin-stance-04.json)

@@ -1,5 +1,15 @@
 # Rook Meridian handoff
 
+## December 20 · Three work shirts
+
+**Local garment comparisons** · [Tobin 05](http://127.0.0.1:9121/) · [Kez 06](http://127.0.0.1:9122/) · [Arrivals doctor 06](http://127.0.0.1:9123/) · [Turn links and review criteria](NEUTRAL-CAST.md#upper-garments-in-progress)
+
+These are read-only studies over unchanged standing fits. No new approval, pose or game integration. Each has eight painted comparisons and 24 angles. The archives in Reviews are tobin-shirt-05, kez-shirt-06 and doctor-shirt-06. See [Tobin](TOBIN-FITTING.md), [Kez](KEZ-FITTING.md) and [doctor](DOCTOR-FITTING.md) for individual measurements, commands and limitations. The [guide](CAST-FITTING-GUIDE.md#checking-a-garment-over-a-fixed-stance) covers the new topology checks, underside coverage and raised trim. Compare the rear silhouettes, neckline, shoulder seams and cuffs carefully. Kez’s sewn pieces still overlap and small openings remain in fine doctor trim beyond the measured spans. No material was shared across characters.
+
+**Verification** · 61 Tobin and Senet plus 60 Kez and doctor checks passed without skips. Use the standing and portrait variables in the individual notes and set TOBIN_SHIRT, KEZ_SHIRT and DOCTOR_06 to their archive paths. The build verified. Two fresh pages matched for each study. The shared garment sheet still reproduces Senet 04 exactly. Inspected turn renders, tested the controls in Node and verified all three HTTP pages. Live browser layout remains unverified. Portrait logs on 9113, 9116 and 9117 were empty at integration.
+
+**Next** · Keep the current four slots. Check portrait pins first. Primary continues Tobin, two leads continue Kez and the doctor, one independent reviewer rotates. Fit individual trousers and boots over the unchanged stances, with enough room inside the shirt tails. Verify the knee, ankle and sole angles from both sides and both rear paintings. Check the waist and hand clearances before fitting the equipment. Reserve 9124–9126 for these next studies if available. Then build the separate belts, apron and tools, restore the portraits, refine exposed skin, hands and hair, and prepare full neutral comparisons and pin viewers. Keep the 13 other first passes and all further animated people on the list. Jeremy reviews neutral models before posing.
+
 ## December 19 · Three standing fits
 
 **Read-only comparisons** · [Tobin 04](http://127.0.0.1:9118/) · [Kez 05](http://127.0.0.1:9119/) · [Arrivals doctor 05](http://127.0.0.1:9120/) · [Portrait pins](NEUTRAL-CAST.md#three-new-head-studies)

@@ -4,7 +4,17 @@
 
 [Open the local gallery](http://127.0.0.1:9060/) · [Rook study 17](http://127.0.0.1:8995/?view=face-1&outfit=all&skin) · [Fitting method](REFERENCE-FITTING.md)
 
-Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have detailed portraits and preliminary standing fits. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade, Marr and Senet have individual follow-up studies. Tobin, Kez and the Arrivals doctor have individual portraits, preliminary standing fits and separate upper garments. Thirteen more people in the 20-person gallery still have only first passes. No pose, action, or in-game replacement has been approved here.
+
+## Upper garments in progress
+
+| Compare with the paintings | Turn by 15° | Check |
+| --- | --- | --- |
+| [Tobin 05](http://127.0.0.1:9121/) | [Indigo work shirt](http://127.0.0.1:9121/#angles) | Spread collar, rolled sleeves, side slits and width seen from behind |
+| [Kez 06](http://127.0.0.1:9122/) | [Canvas jacket](http://127.0.0.1:9122/#turns) | Collar opening, shoulder seam, pocket, cuffs and distressed canvas |
+| [Arrivals doctor 06](http://127.0.0.1:9123/) | [Uniform](http://127.0.0.1:9123/#angles) | Shoulder tape, pocket flaps, side profile and fasteners |
+
+The blue areas show the fixed underlying form. These local comparisons are read-only. Give the person, angle or painting ID, and the detail to change. Reserve portrait pins for the exact head studies below. Each full neutral study will include its own review before posing.
 
 ## Standing fits in progress
 

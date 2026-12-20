@@ -1,5 +1,61 @@
 # Arrivals doctor · Neutral fitting
 
+## Uniform top 06
+
+[Compare all eight paintings](http://127.0.0.1:9123/) · [Inspect 24 angles](http://127.0.0.1:9123/#angles) · [Measurements](art-reference/hearth/doctor-shirt-06.json) · [Standing fit 05](http://127.0.0.1:9120/)
+
+Each pair has the doctor's reference on the left and the new jacket over the blue mannequin on the right. **Overlay** fades the right image into the same reference crop. Select a pair to enlarge it. **Hide studs** removes the 13 fasteners. **Plain geometry** shows the shape and raised trim in one material. **Shell only** keeps the dyed base garment. The separate turn shows the finished top every 15°. This review is read-only. The original portraits, stance, pins and game are unchanged.
+
+### Construction
+
+Use `prepareDoctor(donor)` followed by `doctorStance(data, weights)` once. Pass the returned `body` to [doctorShirt](../scripts/play/doctor-shirt-details.mjs). The first part is the connected jacket. The remaining parts use its fitted surface. Keep the 05 views and unscaled 1743-unit frame for further work. The [audit](../scripts/play/doctor-shirt-audit.mjs) records digests of the input stance and rounded garment.
+
+* The [base pattern](../scripts/play/doctor-shirt.mjs) follows the front and back hem widths, both sleeve profiles and wrist lengths in [doctor-01](art-reference/hearth/doctor-01/body.png). Intersect the fixed skin with horizontal planes every four units. At each height, measure the support of the cut edges in 48 directions. Fit cloth around the torso and each arm, then join them at the shoulders. The first cut left two extra openings at the waist. Moving the lower cut between the cuffs and hem restored the four intended boundaries.
+* A front placket, standing collar, two pleated patch pockets and a cream cross identify the top. Following every chest contour gave the near pocket an S-shaped profile. Suspend the outer panel across the curve and sew the lower and side gussets to its edges. The flap folds over the central pleat and closes at each side of the hinge. Both edges of the button stand turn down to the jacket and step over the hem binding. The shoulder, sleeve and armhole seams turn back to the shell too. Continue the underarm seam into the rib dart. The [rear views](art-reference/hearth/doctor-01/rear.png) show the pale band crossing the back and turning over the shoulders. Each return now shares all nine sampled endpoint positions with both adjoining panels.
+* [Twelve local swatches](../scripts/play/doctor-shirt-pigment.mjs) isolate front and back fabric, sleeves, cuffs, trim, stitching, badge and fasteners. All filter taps stay in their own buffer. The initial repeated weave formed conspicuous mirrored diamonds on the back. The current surface blends two differently oriented samples with irregular wear in fixed garment coordinates. Each pixel of the remaining mannequin is flat blue.
+* The seven main studs follow the highlights in the front sheet. Each pocket has one stud, and each turned cuff has two. The [fastener measurements](art-reference/hearth/doctor-shirt-06.json) use approximate highlight centres picked from the front and both profiles. The average dome-centre error is 0.863 px, with a 2.393 px maximum on the left flap. These same highlights informed the fit.
+
+### Fit and limitations
+
+The comparison measures the two outer edges of the visible garment between nominal heights 932 and 1410. It omits the neck opening, hem, cuffs and spaces between arms and torso. Rear cells are 1448 px tall and standing cells 887 px tall. All values below are native pixels.
+
+| View | Mean edge error | Largest error |
+| --- | ---: | ---: |
+| Front | 1.67 | 7.0 |
+| Right oblique | 4.59 | 12.0 |
+| Right profile | 2.14 | 12.5 |
+| Back | 3.11 | 8.5 |
+| Left profile | 4.79 | 15.0 |
+| Left oblique | 2.64 | 7.05 |
+| Rear right | 14.54 | 28.0 |
+| Rear left | 18.18 | 35.0 |
+
+The 101 parts contain 103,076 vertices and 191,376 triangles. The shell is connected with four openings and Euler characteristic −2. No strict triangle crossings were detected between the jacket and skin, within the shell or among the attached parts. Shared vertices and coplanar contact are excluded. At 24 horizontal angles, no skin was visible through the bare shell between heights 925 and 1470 on the torso or 858 and 1470 on the arms. The test samples one pixel per working unit and excludes the variable edges of the openings. These neutral checks do not establish clearance in motion.
+
+An earlier turn showed background between the button stand and jacket in profile and behind the pocket flaps at 105° and 120°. The [render check](../tests/doctor-shirt.test.mjs) counts fully transparent pixels between the left and right edges on each row of the 580 × 732 turn images. It covers rows 124–580 at 90° and 270° and the pocket area on rows 195–320 at the other 22 angles. The count across those rows fell from 2,371 to zero. Outside the tested rows a few fine gaps remain at the collar, shoulder trim and cuffs.
+
+The back band turns up more sharply at the ends than in the painting. The elbow folds look more regular and the stitched edges cleaner. Both rear obliques retain the shoulder and cuff mismatch from the standing fit. Keep those views open for assessment before adjusting pose or sleeve length. Lower layers, nails, combined portrait and wardrobe review remain separate.
+
+### Rebuild and serve
+
+Use the donor, Python environment, FFmpeg and Node 22 described in [the cast setup](NEUTRAL-CAST.md#reproduce-the-review). The [exporter](../scripts/play/doctor-shirt-review.mjs) requires a new output directory. For a restart, set `DOCTOR_06` to the existing `Reviews/doctor-shirt-06` folder and run the last two lines.
+
+~~~sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export DOCTOR_BASELINE="$reviews/neutral-cast-02/doctor"
+export DOCTOR_PORTRAIT="$reviews/doctor-portrait-03"
+export DOCTOR_04="$reviews/doctor-portrait-04"
+export DOCTOR_05="$reviews/doctor-stance-05"
+export DOCTOR_06="$(mktemp -d)/doctor-shirt-06"
+node scripts/play/doctor-shirt-review.mjs "$ROOK_DONOR" "$DOCTOR_06"
+cmp docs/art-reference/hearth/doctor-shirt-06.json "$DOCTOR_06/audit.json"
+node --test --test-concurrency=1 tests/doctor*.test.mjs
+server="$PWD/scripts/previews/static-server.mjs"
+(cd "$DOCTOR_06" && node "$server" 9123)
+~~~
+
+Two independent 66-file exports matched byte for byte. Every served file matched its local copy. The [tests](../tests/doctor-shirt.test.mjs) exercise marker colours, the full rebuild, mesh and tape continuity, and the comparison controls in a JavaScript VM. All eight pairs and 24 turn renders were inspected offline. Browser layout remains unverified.
+
 ## Standing 05
 
 [Compare the standing fit](http://127.0.0.1:9120/) · [Measurements](art-reference/hearth/doctor-stance-05.json) · [Frozen portrait 04](http://127.0.0.1:9117/check.html#portrait)

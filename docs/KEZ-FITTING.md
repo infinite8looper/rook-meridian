@@ -1,5 +1,45 @@
 # Kez · Neutral studies
 
+## Shirt 06 · Canvas work jacket
+
+[Eight views](http://127.0.0.1:9122/#jacket) · [Collar and yoke](http://127.0.0.1:9122/#collar) · [Cuffs and hem](http://127.0.0.1:9122/#cuffs) · [Turnaround](http://127.0.0.1:9122/#turns) · [Audit](art-reference/hearth/kez-shirt-06.json)
+
+Select a pair to enlarge it. **Overlay** blends the right side over the painting. **Plain cloth** isolates the cut and raised details. **Hide jacket** reveals the blue engineering silhouette. The eight pairs use the standing 05 pose and cameras and the archived 04 head. The 24 fixed thumbnails show just the clothed torso and part of the neck, with no controls. The read-only sheet embeds rendered images. No game assets or earlier fits change.
+
+### Reading the fit
+
+- Measure front widths and profile depths on [Kez 01](art-reference/hearth/kez-01/reference.json) in the 05 frame. The [shell](../scripts/play/kez-shirt.mjs) connects the sleeves to the body through a surface net sampled every 6 mm. Four openings follow the neckline, waist and wrists. The shoulder line allows room for the upper arm. The sleeves in this painting reach his wrists, so the [details](../scripts/play/kez-shirt-detail.mjs) include turned 43 mm cuff bands, vents and snaps. Also inspect the folded collar, open V, left chest pocket, placket, yoke, armhole seams and waist tabs. The inner facing drops between the lapels and curves around each side of the neck to keep the opposite shoulder out of view.
+- The [pigment](../scripts/play/kez-shirt-pigment.mjs) uses masked front and back panels from body cells 1 and 4, sleeves from profiles 3 and 5 and a separate pocket patch from cell 1. The fine canvas grain comes from a 112 × 90 px swatch starting at (150, 356) in the rear sheet. Samples follow positions in the neutral mesh. The worn spot below the yoke and the tear remain painted details. Look for repeated grain on the shoulders, smoother collar tips and lower contrast at the fasteners than in the painting.
+- The [audit](../scripts/play/kez-shirt-audit.mjs) tests all 98 pieces against the actual body and neck skin on both sides of the 1464 mm split. The strict crossing check between 815 and 1505 mm found zero skin crossings and zero self-crossings within a single piece. The closest triangle pairs measured 1.997 mm at the neck turn and 5.702 mm elsewhere outside the cuffs. Both cuffs cleared the 8 mm search limit. There were 28,169 crossings between separate pieces, including 23,760 involving thread or welts, 166 involving metal and 4,243 between other fabric parts. These include sewn overlaps. Contact between layers, attachment and freedom of movement remain unverified.
+- A second check rotates the dressed skin through 24 yaw angles at 15° intervals. No skin pixels showed in the covered interior at 540 × 560 px. In mm this checks above 897, or 860 beyond 195 from centre, and below 1320, or 1415 beyond 93 from centre. It leaves the open neck, waist and wrists for visual review.
+
+Mean absolute outer-edge error on left and right across body rows 162–350 and rear rows 310–652, in native pixels. The taller rear cells have about 1.92 times the pixel density. The five front snap centres average 0.13 px from the manual picks used to place them. All views informed fitting.
+
+| Views in sheet order | Mean edge error | Largest error |
+| --- | ---: | ---: |
+| Front and back · 1, 4 | 1.60, 1.76 | 5.50, 7.00 |
+| Profiles · 3, 5 | 2.50, 2.84 | 10.25, 10.58 |
+| Front obliques · 2, 6 | 3.83, 4.05 | 12.13, 14.00 |
+| Rear obliques · 1, 2 | 13.00, 10.53 | 36.00, 29.70 |
+
+Check the rear shoulder width, cuff angles and hand placement against the paintings. The largest differences remain at the rear obliques. The stance and fingertips still have the limitations below. This is a static review candidate.
+
+### Reproduce 06
+
+Use the verified 05 donor in `ROOK_DONOR`, Node 22 and `ffmpeg` on the path. The [exporter](../scripts/play/kez-shirt-review.mjs) requires fresh destinations. Run the last command only when the port is free.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+export KEZ_DETAIL="$reviews/kez-portrait-04"
+work=$(mktemp -d)
+export KEZ_SHIRT="$work/kez-shirt-06"
+node scripts/play/kez-shirt-review.mjs "$ROOK_DONOR" "$KEZ_DETAIL" "$KEZ_SHIRT" "$work/shirt.json"
+cmp "$work/shirt.json" docs/art-reference/hearth/kez-shirt-06.json
+cmp "$KEZ_SHIRT/index.html" "$reviews/kez-shirt-06/index.html"
+node --test tests/kez-shirt.test.mjs
+node scripts/play/kez-shirt-review.mjs serve "$reviews/kez-shirt-06"
+```
+
 ## Standing 05 · Posture and hands
 
 [Eight views](http://127.0.0.1:9119/#stance) · [Hands](http://127.0.0.1:9119/#hands) · [Shoulders](http://127.0.0.1:9119/#shoulders) · [Feet](http://127.0.0.1:9119/#feet) · [Audit](art-reference/hearth/kez-stance-05.json)
