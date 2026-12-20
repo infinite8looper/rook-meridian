@@ -315,10 +315,7 @@ class DeckRaster {
    const a=castIndex[i]*3;
    m.p[j]=p[a];m.p[j+1]=p[a+1];m.p[j+2]=p[a+2];
    m.n[j]=n[a];m.n[j+1]=n[a+1];m.n[j+2]=n[a+2];
-   if(!m.revision&&i%3===0){
-    const b=castIndex[i+1]*3,d=castIndex[i+2]*3;
-    for(let k=0;k<3;k++)m.c[j+k]=(c[a+k]+c[b+k]+c[d+k])/3;
-   }
+   if(!m.revision){m.c[j]=c[a];m.c[j+1]=c[a+1];m.c[j+2]=c[a+2]}
   }
   m.revision=actor.castRevision;
   this.blocks.delete(m);
@@ -387,6 +384,7 @@ class DeckRaster {
    }
    const mapped=uv?.[2*i/3]>=0;
    let floor=mode===5&&Math.max(p[i+1],p[i+4],p[i+7])<.07?obj.deckLight:null;
+   if(obj.deckLight?.world&&(mode===0||mode===17&&Math.abs(p[i+1]-.9785)<.003))floor=obj.deckLight;
    if(mode===27&&obj.deckLight&&n[i+1]>.35&&Math.abs(p[i+1]-(obj.deckLight.planeY??.820))<.0045)floor=obj.deckLight;
    if(mode===26&&obj.deckLight&&n[i+1]>.35){
      const height=p[i+1]+2.2;
@@ -486,7 +484,17 @@ class DeckRaster {
       }
      }
     }
-    if(floor){q[6]=(x-floor.x0)*floor.density;q[7]=(z-floor.z0)*floor.density}
+    // These indexed actors use sampled vertex colours instead of UVs.
+    // Carry RGB in the otherwise unused texel and floor coordinates,
+    // including the corners created by near-plane clipping.
+    if(obj.obj.m.castIndex){
+     q[3]=c[j];q[4]=c[j+1];q[6]=c[j+2];q[7]=0;
+     q[8]*=.66;
+    }
+    if(floor?.world){
+     q[6]=(obj.pos[0]-floor.x0+basis[0][0]*x+basis[2][0]*z)*floor.density;
+     q[7]=(obj.pos[2]-floor.z0+basis[0][2]*x+basis[2][2]*z)*floor.density;
+    }else if(floor){q[6]=(x-floor.x0)*floor.density;q[7]=(z-floor.z0)*floor.density}
    }
    const levels=mapped?material:grain;
    const wetWalk=mode===27&&!!floor?.lamps&&camera.wetYardTime!=null;
@@ -499,7 +507,7 @@ class DeckRaster {
    }
    const tag=obj.finish&&mesh.wearFaces?.[i/9];
    const tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
-   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone);continue}
+   if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,!!obj.obj.m.castIndex);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
    for(let v=0;v<3;v++){
@@ -510,10 +518,10 @@ class DeckRaster {
      clip.push(a.map((value,k)=>value+(b[k]-value)*t));
     }
    }
-   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone);
+   for(let v=2;v<clip.length;v++)this.triangle(clip[0],clip[v-1],clip[v],c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,!!obj.obj.m.castIndex);
   }
  }
- triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null){
+ triangle(a,b,c,colors,at,levels,grain=false,floor=null,polished=false,opacity=1,wetWalk=false,gloss=0,tone=null,vertexPaint=false){
   // Sort in projected Y (screen Y grows downward). The upper and lower spans
   // share one long edge and the same reciprocal-depth and material planes.
   if(a[1]/a[2]<b[1]/b[2])[a,b]=[b,a];
@@ -540,11 +548,13 @@ class DeckRaster {
    const lod=Math.min(levels.length-1,Math.max(0,Math.round(.5*Math.log2(Math.max(1,texels/Math.abs(area))))));
    map=levels[lod];
    magnified=this.closeupDetail&&!grain&&texels<Math.abs(area);
+  }
+  if(levels||vertexPaint){
    duX=dx(ua,b[3]*zb,c[3]*zc);duY=dy(ua,b[3]*zb,c[3]*zc);
    dvX=dx(va,b[4]*zb,c[4]*zc);dvY=dy(va,b[4]*zb,c[4]*zc);
   }
   let fa=0,ga=0,dfX=0,dfY=0,dgX=0,dgY=0;
-  if(floor||gloss){
+  if(floor||gloss||vertexPaint){
    fa=a[6]*za;ga=a[7]*za;
    dfX=dx(fa,b[6]*zb,c[6]*zc);dfY=dy(fa,b[6]*zb,c[6]*zc);
    dgX=dx(ga,b[7]*zb,c[7]*zc);dgY=dy(ga,b[7]*zb,c[7]*zc);
@@ -591,7 +601,7 @@ class DeckRaster {
    const floorU=fa+row*dfY+col*dfX,floorV=ga+row*dgY+col*dgX;
    for(let x=left,idx=y*w+left;x<right;x++,idx++,z+=dzX,lum+=dlX,u+=duX,v+=dvX){
     if(z<=depth[idx])continue;
-    const at=idx*4,invZ=1/z;let light=lum*invZ,shine=0;
+    const at=idx*4,invZ=1/z;let light=lum*invZ,shine=0,visibility=1;
     if(opacity<1){
      const under=pixels[at+3]/255*(1-opacity),alpha=under+opacity;
      pixels[at]=(red*light*opacity+pixels[at]*under)/alpha;
@@ -607,13 +617,17 @@ class DeckRaster {
       const lower=values[i]+u*(values[i+1]-values[i]),upper=values[i+floor.w]+u*(values[i+floor.w+1]-values[i+floor.w]);
       const shadow=(lower+v*(upper-lower))/255;
       light*=shadow;
+      if(floor.world)visibility=shadow;
       if(polished&&floor.lamps){
        const lamp=floor.lamps,a=lamp[i]+u*(lamp[i+1]-lamp[i]),b=lamp[i+floor.w]+u*(lamp[i+floor.w+1]-lamp[i+floor.w]);
        shine=shadow*(a+v*(b-a));
       }
      }
     }
-    if(map&&grain){
+    if(vertexPaint){
+     const gain=255*invZ*light;
+     pixels[at]=u*gain;pixels[at+1]=v*gain;pixels[at+2]=(floorU+(x-left)*dfX)*gain;
+    }else if(map&&grain){
      const tu=u*invZ,tv=v*invZ,tx=Math.floor((tu-Math.floor(tu))*map.w),ty=Math.floor((tv-Math.floor(tv))*map.h);
      const matLight=light*(.52+map.pixels[(ty*map.w+tx)*4]/255*1.12);
      pixels[at]=red*matLight;pixels[at+1]=green*matLight;pixels[at+2]=blue*matLight;
@@ -652,7 +666,7 @@ class DeckRaster {
      pixels[at]=red*light;pixels[at+1]=green*light;pixels[at+2]=blue*light;
     }
     if(work){
-     const local=(wa+row*dwY+(x+.5-ax)*dwX)*invZ/Math.max(.15,light);
+     const local=visibility*(wa+row*dwY+(x+.5-ax)*dwX)*invZ/Math.max(.15,light);
      pixels[at]*=1+local;pixels[at+1]*=1+.79*local;pixels[at+2]*=1+.52*local;
     }
     if(gloss){

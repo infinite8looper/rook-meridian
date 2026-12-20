@@ -135,3 +135,82 @@ test('both fitted hands clear the plate, loop and one another through the exchan
   assert.equal(check.hits.length,0,'intersections at '+age);
  }
 });
+
+test('the finger pads meet the enamel and carry the same shadow across the slide',()=>{
+ const {stage,run,models}=bench(),cast=run('motorCast');
+ const snapshots=[];
+ for(const age of [1,1.45,1.85,2.12,2.35,2.55,3.23,3.55]){
+  const {room,seen}=stage(age,age+1);
+  const role=age<3?'kade':'rook',m=models[role],{pos,basis}=seen.find(d=>d.key.endsWith(files[role]));
+  const revision=m.mesh.castRevision,map=cast.handLight(room);
+  assert.equal(m.mesh.castRevision,revision,'shadow must reuse the pose');
+  const {w,x0,z0,density,pixels}=map;
+  const sample=(x,z)=>pixels[Math.floor((z-z0)*density)*w+Math.floor((x-x0)*density)];
+  const {p}=m.mesh;
+  let pad;
+  for(const j of m.press.pads){
+   if(!pad||p[j+1]<pad[1]){
+    pad=pos.map((v,k)=>v+basis[0][k]*p[j]+basis[1][k]*p[j+1]+basis[2][k]*p[j+2]);
+   }
+  }
+  const [x,y,z]=pad;
+  // Interior patches on the printed face, clear of the eye and the folded rail.
+  assert.ok(Math.abs(x-room.tag[0]+(role==='rook'?.006:.011))<.003,role+' x at '+age);
+  assert.ok(Math.abs(z-room.tag[2]+(role==='rook'?.033:.017))<.003,role+' z at '+age);
+  const gap=y-(room.tag[1]+.0088);
+  assert.ok(gap>=0&&gap<.001,role+' separation at '+age+' = '+gap);
+  assert.ok(sample(x,z)<140);
+  assert.equal(sample(94.39,3.22),255);
+  snapshots.push({map,revision:map.revision,first:sample(93.899,3.343)});
+ }
+ assert.equal(snapshots.at(-1).map,snapshots[0].map);
+ assert.ok(snapshots[0].revision<snapshots.at(-1).revision);
+ assert.ok(snapshots[0].first<140&&snapshots[5].first===255,'shadow should leave the first grip');
+ assert.equal(cast.handLight({cast:[]}),null);
+});
+
+test('the bench and rotated tag reuse one WebGL light upload without replacing hull relief',()=>{
+ const {run,stage}=bench(),{room}=stage(1.9,4);
+ const result=run(`room=>{
+  const uploads=[],views=[],bindings=[];
+  let unit=0;
+  const gl=new Proxy({TEXTURE2:2,TEXTURE3:3,activeTexture:v=>unit=v,createBuffer:()=>({}),
+   createTexture:()=>({}),texSubImage2D:()=>uploads.push(unit),bindTexture:(target,texture)=>{
+    if(unit===2)bindings.push(texture)
+   },uniform4f:(key,...v)=>{if(key==='deckLightUV')views.push(v)}},{get:(o,k)=>o[k]??(()=>{})});
+  const r=Object.assign(Object.create(SpaceRenderer.prototype),{
+   gl,cache:new Map(),lens:[1,1],cam:lookAt([94,1,5],[94,1,3]),geo:{},
+   loc(p,key){return key},tex(file){return file},attr(){},use(){},project(){return {x:.5,y:.5,z:5}}
+  });
+  const map=motorCast.handLight(room);
+  const mesh=()=>({p:[0,0,0,1,0,0,0,0,1],n:[0,1,0,0,1,0,0,1,0],c:new Array(9).fill(1),e:[0,0,0]});
+  r.mesh('desk',mesh,motorPoolOrigin,1,V.basis(),17,'#ffffff',null,map);
+  r.mesh('tag',mesh,room.tag,1,V.basis(.22),0,'#ffffff',null,map);
+  r.mesh('other',mesh,[0,0,0],1,V.basis(),0);
+  return {uploads,views,bindings};
+ }`)(room);
+ assert.equal(result.uploads.join(','),'3');
+ assert.ok(result.bindings.filter(name=>name==='art/material-hull-surface.webp').length>=2);
+ const [desk,tag,other]=result.views;
+ assert.ok(Math.abs(desk[0]+(room.tag[0]-90)*desk[2]-tag[0])<1e-6);
+ assert.ok(Math.abs(desk[1]+room.tag[2]*desk[3]-tag[1])<1e-6);
+ assert.equal(other[2],0);
+});
+
+test('software actor triangles carry separate vertex colours through near clipping',()=>{
+ const result=game()(`(()=>{
+  const basis=V.basis();
+  const m={p:[-.09,.07,.08,.75,.2,1,.24,-.75,.9],n:[0,0,-1,0,0,-1,0,0,-1],
+   c:[1,0,0,0,1,0,0,0,1],castIndex:[0,1,2],castRevision:1};
+  const r=Object.assign(Object.create(DeckRaster.prototype),{width:73,height:41,sx:32,sy:23,
+   blocks:new WeakMap(),vertices:Array.from({length:3},()=>new Float64Array(9)),
+   frame:{data:new Uint8ClampedArray(73*41*4)},depth:new Float32Array(73*41)});
+  r.mesh({obj:{m},mode:24,basis,scale:[1,1,1],pos:[0,0,0]}, {basis,eye:[0,0,0]});
+  const pixels=r.frame.data,dominant=[0,0,0];
+  for(let i=0;i<pixels.length;i+=4){
+   for(let k=0;k<3;k++)if(pixels[i+k]>Math.max(pixels[i+(k+1)%3],pixels[i+(k+2)%3])+10)dominant[k]++;
+  }
+  return dominant;
+ })()`);
+ assert.ok(result.every(n=>n>4),'dominant samples per channel '+result);
+});

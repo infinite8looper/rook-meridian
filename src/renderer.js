@@ -1885,6 +1885,10 @@ class SpaceRenderer{
     vec3 mapped=clamp((linear*(2.51*linear+.03))/(linear*(2.43*linear+.59)+.14),0.,1.);result=pow(mapped,vec3(1./2.2));
 
    }
+   if((mode==0||mode==17&&abs(loc.y-.9785)<.003)&&deckLightUV.z>0.){
+    vec2 uv=deckLightUV.xy+(orient*loc).xz*deckLightUV.zw;
+    if(all(greaterThan(uv,vec2(0.)))&&all(lessThan(uv,vec2(1.))))result*=texture2D(weatherMap,uv).r;
+   }
    float revealDistance=dot(loc,revealPlane.xyz)-revealPlane.w;
    if(revealDistance<0.)discard;
    if(meshDissolve>0.){
@@ -2700,7 +2704,12 @@ class SpaceRenderer{
   const reliefPath=portraitFit?'art/hearth-bar.webp':orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
   if(mode===12)deckLight=obj.m.sunMap;
-  if((mode===5||mode===37||mode===26||mode===27||mode===12||mode===34)&&deckLight){
+  // On the workbench the orbital weather unit is free. Keep the metal
+  // relief bound on unit two even when the cast shadows are active.
+  const hands=deckLight?.world;
+  if(hands)gl.activeTexture(gl.TEXTURE3);
+  else if(mode===0||mode===17)gl.uniform4f(this.loc(p,'deckLightUV'),0,0,0,0);
+  if((hands||mode===5||mode===37||mode===26||mode===27||mode===12||mode===34)&&deckLight){
    const {w,h,x0,z0,density,pixels,revision}=deckLight;
    const lights=this.surfaceLights??=new Map();
    const layer=deckLight.layer||mode;
@@ -2710,7 +2719,7 @@ class SpaceRenderer{
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
     for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
    }
-   rel=buffer.texture;
+   if(!hands)rel=buffer.texture;
    if(buffer.map!==deckLight){
     gl.bindTexture(gl.TEXTURE_2D,rel);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
     buffer.map=deckLight;buffer.revision=null;buffer.channels=new Uint8Array(w*h*2);
@@ -2723,7 +2732,11 @@ class SpaceRenderer{
     buffer.revision=revision;
    }
    if(mode===27)gl.uniform1f(this.loc(p,'workSurfaceY'),deckLight.planeY??.820);
-   gl.uniform4f(this.loc(p,'deckLightUV'),-x0*density/w,-z0*density/h,density/w,density/h);
+   if(hands){
+    gl.bindTexture(gl.TEXTURE_2D,buffer.texture);gl.uniform1i(this.loc(p,'weatherMap'),3);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.uniform4f(this.loc(p,'deckLightUV'),(pos[0]-x0)*density/w,(pos[2]-z0)*density/h,density/w,density/h);
+   }else gl.uniform4f(this.loc(p,'deckLightUV'),-x0*density/w,-z0*density/h,density/w,density/h);
   }
   gl.bindTexture(gl.TEXTURE_2D,rel||this.white);gl.uniform1i(this.loc(p,'relief'),2);
   gl.uniform1f(this.loc(p,'hasRelief'),rel?(orbital?Art.opacity(reliefPath):1):0);
