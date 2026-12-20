@@ -6,6 +6,12 @@
 
 Jeremy accepted Rook 17 as usable for this stage. The 99.5% threshold is retired. Rook's hands and forearm materials still need work. Kade and Marr have individual follow-up studies. The other 17 entries in this gallery are first passes. No pose, action, or in-game replacement has been approved here.
 
+## Mara Senet 05 · work trousers and boots
+
+[Compare pocket, knee and boot details](http://127.0.0.1:9110/) · [Fitting log](SENET-FITTING.md#work-trousers-and-boots-05)
+
+Use **Enlarge** on the side views to check where her fingers meet the pocket flaps. In **Overlay**, look at the spacing of the boots in the rear views. The hands are unfinished. This comparison is read-only.
+
 ## Mara Senet 04 · field shirt in progress
 
 [Compare the eight views](http://127.0.0.1:9109/) · [Fitting log](SENET-FITTING.md)

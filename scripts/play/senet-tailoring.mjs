@@ -1,5 +1,6 @@
 import {senetSpan} from './senet-fit.mjs';
-import {grid,cord} from './tailor-coat.mjs';
+import {strip,binding as bind,seam as stitch} from './senet-stitch.mjs';
+import {grid} from './tailor-coat.mjs';
 import {depthField} from './cast-strands.mjs';
 import {panelEdges,patternRow,trimPanel} from './cast-pattern.mjs';
 import {senetShirt,cuffPoint,sleevePoint,senetHem} from './senet-shirt.mjs';
@@ -13,39 +14,12 @@ const unit=p=>p.map(x=>x/hypot(...p));
 const cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
 const sides=[[1,'Right'],[-1,'Left']];
 const tau=2*PI;
-// Weld the cut line of every closed strip, including the face of a
-// fastener. Coplanar, separately indexed ends split the normal at the cut.
 function shell(name,kind,w,h,fn,flip=false){
- const mesh=grid(name,kind,'shirt',w,h,fn,flip);
- if(kind!=='brass'&&!name.endsWith('cuff band'))return mesh;
- const vertices=[],triangles=[],index=[];
- for(const [i,p] of mesh.vertices.entries()){
-  if(i%(w+1)===w)index.push(index[i-w]);
-  else if(kind==='brass'&&i>h*(w+1))index.push(index[h*(w+1)]);
-  else index.push(vertices.push(p)-1);
- }
- for(const face of mesh.triangles){
-  const t=face.map(i=>index[i]);
-  if(new Set(t).size===3)triangles.push(t);
- }
- return {...mesh,vertices,triangles};
+ if(kind!=='brass'&&!name.endsWith('cuff band'))return grid(name,kind,'shirt',w,h,fn,flip);
+ return strip(name,kind,'shirt',w,h,fn,flip,kind==='brass');
 }
-
-function binding(name,kind,points,r){
- const mesh=cord(name,kind,'shirt',points,r);
- if(hypot(...minus(points[0],points.at(-1)))>.001)return mesh;
- // A transported frame can return rotated. Join to the closest
- // orientation on the first ring, sharing its actual vertices.
- const n=mesh.vertices.length/points.length,end=mesh.vertices.length-n;
- const cost=Array.from({length:n},(_,i)=>hypot(...minus(mesh.vertices[i],mesh.vertices[end])));
- const turn=cost.indexOf(Math.min(...cost));
- mesh.triangles=mesh.triangles.map(t=>t.map(i=>i<end?i:(i-end+turn)%n));
- mesh.vertices.length=end;
- return mesh;
-}
-function seam(name,kind,n,fn,r){
- return binding(name,kind,Array.from({length:n+1},(_,i)=>fn(i/n)),r);
-}
+const binding=(name,kind,points,r)=>bind(name,kind,'shirt',points,r);
+const seam=(name,kind,n,fn,r)=>stitch(name,kind,'shirt',n,fn,r);
 
 // Dished brass snaps, attached to a backing ring. Each projection is
 // evaluated on the panel with the button in place, including cuff tilt.

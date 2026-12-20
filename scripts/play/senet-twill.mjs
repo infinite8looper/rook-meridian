@@ -12,6 +12,20 @@ export function senetTwill(sheets,views){
  return [piece(1,264,584,74,82),piece(2,205,564,81,114),piece(1,355,362,47,106),piece(2,141,356,43,111)];
 }
 
+export function swatchSampler(smooth,out,tmp){
+ const {floor}=Math;
+ return (map,a,b,weight)=>{
+  const w=map.w-14,h=map.h-14;
+  const u=a-w*floor(a/w),v=b-h*floor(b/h);
+  const fu=smooth(u/13),fv=smooth(v/13);
+  for(let i=0;i<(fu<1?2:1);i++)for(let j=0;j<(fv<1?2:1);j++){
+   const k=weight*(i?1-fu:fu)*(j?1-fv:fv);
+   pigmentAt(map,u+i*w,v+j*h,tmp);
+   for(let c=0;c<3;c++)out[c]+=k*tmp[c];
+  }
+ };
+}
+
 export function senetWeave(atlas,kind,x,y,z,light,out,tmp){
  const {sin,cos,abs,exp,floor,min,max}=Math;
  const bell=q=>exp(-q*q);
@@ -32,16 +46,7 @@ export function senetWeave(atlas,kind,x,y,z,light,out,tmp){
  const weft=y+2*cos(.024*x+.05*z)+bias*.44;
  // Blend across a rolling overlap of adjacent samples instead of
  // reflecting a rectangle, which mirrored whole folds at the elbows.
- const sample=(map,a,b,weight)=>{
-  const w=map.w-14,h=map.h-14;
-  const u=a-w*floor(a/w),v=b-h*floor(b/h);
-  const fu=smooth(u/13),fv=smooth(v/13);
-  for(let i=0;i<(fu<1?2:1);i++)for(let j=0;j<(fv<1?2:1);j++){
-   const k=weight*(i?1-fu:fu)*(j?1-fv:fv);
-   pigmentAt(map,u+i*w,v+j*h,tmp);
-   for(let c=0;c<3;c++)out[c]+=k*tmp[c];
-  }
- };
+ const sample=swatchSampler(smooth,out,tmp);
  // Use a front/back projection on the placket and a side projection
  // along the ribs. Keep both coordinates fixed on the resting sleeve.
  const off=z-14+22*bell((y-1330)/133);

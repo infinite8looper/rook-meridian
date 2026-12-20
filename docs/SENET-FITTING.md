@@ -1,5 +1,49 @@
 # Mara Senet · neutral fitting log
 
+## Work trousers and boots 05
+
+[Compare eight angles](http://127.0.0.1:9110/) · [Measured edges](art-reference/hearth/senet-lower-05.json) · [Checks](../tests/senet-lower.test.mjs)
+
+The left image in each pair is Senet's painting. **Enlarge** the profile to check the boot arch, the knee patch and the pocket under her hand. In the rear views, use **Overlay** to examine where her feet land. The hands still use blue construction material. The page is read-only. Keep earlier pins with their original model.
+
+### What worked
+
+1. Freeze the 04 standing mesh, skeleton, field shirt and cameras. [Cut both trouser legs](../scripts/play/senet-trousers.mjs) around the measured thigh, knee and ankle sections, leaving room for the boot shaft. Blend them into the seat from the inside out. Blending all the way across at the same height left an artificial horizontal ridge. Check for one waist and two hems, then inspect the inside knees and underside of the shirt.
+2. Find the fabric by searching outwards from each section centre. Lay the knee patches, folded seams, pocket bellows, pleats and flaps on that surface. Check the whole pocket against each finger. Use a local tangent plane for rigid fittings. Following the cloth around tiny curves made the rivet rings fold over.
+3. [Build the footwear](../scripts/play/senet-boots.mjs) on separate foot axes. Use the heel and toe sections to set the last. Flare the outside where both heels pushed through. Leave the gathered hem inside the shaft. Fit the counters, quarters, caps, tongues, eyelets and two crossing lace runs per shoe. Set heel and forefoot tread on the same floor with a gap under the instep. Raising the curved midsole once put it through the underside of each foot. Lowering its upper face and centre fixed that without changing the stance.
+4. [Sample two drill and two leather swatches](../scripts/play/senet-drill.mjs) from the rear sheets. Test their boundaries with distinct synthetic colours that all pass the pigment filter. Break up repeated diagonal scratches in rest space. Check all eight renders at native scale for excessive grain and disappearing stitches.
+5. Check strict triangle crossings within each new part and between garment layers and skin, including the 04 shirt. Allow contact between sewn components in the same layer. Rotate the lower body through 24 horizontal views and check for exposed skin below the waist with the arms hidden. These checks cover the neutral pose. Flexion and movement remain untested.
+
+### Remaining differences
+
+The sheet uses the same cameras as 04. For each native row from standing height 698 down to 30, compare both outside edges at half pixel coverage. The signed centre shift is the average of the two edge offsets. The width error is the absolute difference of those offsets. The method ignores the space between the legs and cannot judge seam placement or material quality.
+
+| Painting | Mean absolute edge error in px | Mean signed centre shift in px | Mean absolute width error in px |
+| --- | ---: | ---: | ---: |
+| Front | 2.61 | +1.57 | 3.94 |
+| Back | 2.24 | +0.42 | 3.93 |
+| Right profile | 2.99 | +1.34 | 5.12 |
+| Left profile | 2.84 | −1.16 | 4.39 |
+| Right oblique | 5.52 | −0.10 | 10.81 |
+| Left oblique | 5.05 | +4.81 | 2.55 |
+| Rear 1 | 16.65 | −16.60 | 7.43 |
+| Rear 2 | 21.70 | +21.70 | 10.70 |
+
+The rear references use a larger pixel scale. The model sits too far left in the first and too far right in the second. The two boots also overlap differently in profile. Check the full stance against the pelvis and both feet before adjusting any camera. The shin folds still look more regular and the welt less worn than in the paintings. This comparison is for fitting, with no change to the game.
+
+### Reproduce 05
+
+Use the 04 prerequisites and a new output directory. To restore the existing page, serve the preserved `Reviews/senet-lower-05` directory instead.
+
+~~~sh
+work=$(mktemp -d)
+mkdir "$work/sheet"
+node scripts/play/senet-lower-audit.mjs "$ROOK_DONOR" "$work/lower.json" "$work/sheet/index.html"
+cmp "$work/lower.json" docs/art-reference/hearth/senet-lower-05.json
+node --test tests/senet-lower.test.mjs tests/senet-stance.test.mjs
+python3 -m http.server 9110 --bind 127.0.0.1 --directory "$work/sheet"
+~~~
+
 ## Standing fit and field shirt 04
 
 [Inspect the fitting sheet](http://127.0.0.1:9109/) · [Body measurements](art-reference/hearth/senet-stance-04.json) · [Shirt measurements](art-reference/hearth/senet-shirt-04.json) · [Portrait pins](http://127.0.0.1:9108/notes)

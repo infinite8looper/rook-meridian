@@ -27,6 +27,12 @@ Use Node 22, ffmpeg, the local CC0 MPFB source and the Python environment descri
 
 For the pilot return the actor-specific source and tests, measured references and assumptions, a reproducible export and links, a per-view audit, a short list of remaining visual defects and proposed guide corrections. The initial gallery is a baseline only. Record a real comparison before advancing.
 
+## Lessons from Senet 05
+
+- On the [lower body](SENET-FITTING.md#work-trousers-and-boots-05), inspect the inside of both knees and the underside of the feet. Check for one waist and two hems. Put heel and forefoot tread on the same ground plane and check the clearance over the curved sole again.
+- Keep metal fittings rigid in a local tangent plane. Drape fabric around them. Check the pocket against every fingertip, including where the flap hangs free.
+- Record the signed centre shift and the absolute width error alongside both outside edges. An oblique view can miss both edges in the same direction. Check the camera, pelvis and foot placement together before changing the leg width.
+
 ## Lessons from Senet 04
 
 - Keep the raw observations, the fit under the original cameras and the fitted cameras as three separate measurements. In [Senet's standing study](SENET-FITTING.md#standing-fit-and-field-shirt-04), adjusting the cameras improved fingertip alignment, while some covered joints moved farther from their detections.

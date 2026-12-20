@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+## December 19 · Senet trousers and boots
+
+**Local comparisons** · [Work trousers and boots 05](http://127.0.0.1:9110/) · [Shirt 04](http://127.0.0.1:9109/) · [Portrait 03](http://127.0.0.1:9108/check.html#portrait) · [Rebuild and measurements](SENET-FITTING.md)
+
+Reviews/senet-lower-05 is a read-only fitting page. Use Enlarge and Overlay. Keep 9110 for this page. Senet's 04 stance, shirt and cameras are unchanged. The trousers, pocket assemblies, boots and fittings passed the strict crossing checks and a 24-angle coverage sweep. The 04 and 05 reports and sheets reproduced exactly. All 74 checks passed and the game build verified. The server returned the expected page. Image dimensions and control logic checked. The rear views still have signed centre shifts of −16.60 and +21.70 px. Recheck full-body registration, boot spacing, fold variation and wear. No visual approval or gameplay changes.
+
+**Next** · Stay on Senet. Use senetStance once in the 04 frame and combine senetTailoring, senetLegwear and senetBoots as in scripts/play/senet-lower-audit.mjs. Add the harness, belt, webbing, buckles and notebook pouch over the shirt. Fit the hands and nails with separate skin materials. Join these to the existing 03 portrait and hair in a new pinnable neutral study. Keep earlier pins with their exact exports. Leave poses and in-game replacements for visual review. Sixteen more gallery members and additional animation roles need individual work.
+
 ## December 19 · Senet stance and field shirt
 
 **Local comparisons** · [Shirt 04](http://127.0.0.1:9109/) · [Senet 03 portraits](http://127.0.0.1:9108/check.html#portrait) · [Fitting methods, measurements and rebuild](SENET-FITTING.md) · [Cast guide](CAST-FITTING-GUIDE.md)

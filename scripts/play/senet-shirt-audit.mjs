@@ -29,7 +29,7 @@ export function shirtMaterials(){
 
 // Compare only the two outside edges at the same image heights. Exclude
 // neck and cuff transitions. Gear visible in the art can move either edge.
-export function shirtEdges(contours,pixels,width,top,start,end){
+export function shirtEdges(contours,pixels,width,top,start,end,diagnostics=false){
  const values=[];
  for(let row=start;row<=end;row++){
   const spans=intervals(contours,row+.5);
@@ -38,12 +38,25 @@ export function shirtEdges(contours,pixels,width,top,start,end){
   const covered=x=>pixels[4*((row-top)*width+x)+3]>=128;
   while(left<width&&!covered(left))left++;
   while(right>0&&!covered(right-1))right--;
-  if(right<=left)throw Error('No shirt edge at '+row);
+  if(right<=left)throw Error('No model edge at '+row);
   values.push(left-spans[0][0],right-spans.at(-1)[1]);
+ }
+ // Preserve the signed displacement of the entire stance separately
+ // from differences in span. Never recenter a camera to hide a residual.
+ const extra={};
+ if(diagnostics){
+  let centre=0,span=0;
+  for(let i=0;i<values.length;i+=2){
+   centre+=(values[i]+values[i+1])*.5;
+   span+=Math.abs(values[i+1]-values[i]);
+  }
+  const mean=v=>+(v/(values.length/2)).toFixed(3);
+  extra.meanCentreShiftPx=mean(centre);
+  extra.meanAbsoluteWidthErrorPx=mean(span);
  }
  const abs=values.map(Math.abs).sort((x,y)=>x-y);
  return {rows:[start,end],samples:abs.length,meanPx:+(abs.reduce((a,b)=>a+b)/abs.length).toFixed(3),
-  p95Px:+abs[Math.floor(abs.length*.95)].toFixed(3),maxPx:+abs.at(-1).toFixed(3)};
+  p95Px:+abs[Math.floor(abs.length*.95)].toFixed(3),maxPx:+abs.at(-1).toFixed(3),...extra};
 }
 
 function png(buffer,width,height,label){
@@ -59,42 +72,50 @@ export function senetShirtAudit(donor,path){
  // visible through the gap under the side vent.
  skin.triangles=skin.triangles.filter(t=>t.some(i=>skin.vertices[i][1]>=950||skin.areas[i].endsWith('arm')));
  const parts=senetTailoring().map(roundedSenet);
+ return fittingSheet({data,parts,model:[skin,...parts],path,crop:[.15,.585],range:[1350,911],
+  finishes:[finishSenetShirt],title:'Shirt'});
+}
+
+export function fittingSheet({data,parts,model,path,crop,range,finishes,title,guide,diagnostics=false}){
  const sheets=shirtMaterials();
+ const colors={...palette};
+ for(const part of model)colors[part.kind]??='#808080';
  const report={role:data.role,parts:parts.length,triangles:parts.reduce((n,m)=>n+m.triangles.length,0),
   mesh:digest(JSON.stringify(parts)),results:{}};
  const figures=[];
  const cameras=['body-1','body-4','body-3','body-5','body-2','body-6','rear-1','rear-2'];
  for(const id of cameras){
-  const v=data.views[id],top=Math.floor(v.height*.15),height=Math.floor(v.height*.585)-top;
+  const v=data.views[id],top=Math.floor(v.height*crop[0]),height=Math.floor(v.height*crop[1])-top;
   const {width,sin:S,cos:C}=v,ss=2;
   const at=p=>{
    const [x,y]=project(v,p);
    return [x*ss,(y-top)*ss,p[0]*S+p[2]*C];
   };
-  const model=[skin,...parts];
+
   const source=sheets[id.split('-')[0]],art=Buffer.alloc(width*height*4);
   for(let y=0;y<height;y++){
    const i=4*(v.cell[0]+source.w*(y+top+v.cell[1]));
    source.pixels.copy(art,y*width*4,i,i+4*width);
   }
-  const render=shadeConstruction(model,at,palette,width*ss,height*ss,S,C,(m,p,ids,xyz,depth,w,h)=>{
-   finishSenetShirt(m,p,ids,xyz,depth,w,h,sheets,data.views,true);
+  const render=shadeConstruction(model,at,colors,width*ss,height*ss,S,C,(m,p,ids,xyz,depth,w,h)=>{
+   for(const finish of finishes)finish(m,p,ids,xyz,depth,w,h,sheets,data.views,true);
   });
   const native=resolveCoverage(render,width,height,ss);
   const row=y=>Math.round(project(v,[0,y,0])[1]);
-  const metric=shirtEdges(data.detections[id].contours,native,width,top,row(1350),row(911));
+  const metric=shirtEdges(data.detections[id].contours,native,width,top,row(range[0]),row(range[1]),diagnostics);
   report.results[id]={...metric,render:digest(render)};
   if(!path)continue;
   const label=id+' · '+v.camera[0]+'°';
   figures.push('<figure><figcaption>'+label+'</figcaption><div>'+png(art,width,height,'Painting '+id)+
-   png(render,width*ss,height*ss,'Shirt fit '+id)+'</div></figure>');
+   png(render,width*ss,height*ss,title+' fit '+id)+'</div></figure>');
  }
- if(path)writeFileSync(path,shirtPage(figures.join('')),{flag:'wx'});
+ if(path)writeFileSync(path,fittingPage(figures.join(''),title,guide),{flag:'wx'});
  return report;
 }
 
-function shirtPage(cards){
- return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Senet · Field shirt</title>
+function fittingPage(cards,title,guide){
+ const garment=title==='Shirt'?'Field shirt':title;
+ return `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Senet · ${garment}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{background:#0c1219;color:#e8edf0;font:16px/1.55 system-ui;max-width:1550px;margin:auto;padding:2vw}
@@ -106,8 +127,8 @@ figure{margin:0;border-radius:8px;overflow:hidden;background:#1a2937}figcaption{
 div{display:grid;grid-template-columns:1fr 1fr;background:#858385}img{width:100%;display:block}
 .overlay div{grid-template-columns:1fr}.overlay img{grid-area:1/1}.overlay img+img{opacity:var(--amount)}
 .large section{grid-template-columns:1fr}@media(max-width:850px){section{grid-template-columns:1fr}}
-</style><small>Rook Meridian / pattern room</small><h1>Mara Senet · Field shirt</h1>
-<p>The painting is on the left. On the right, check where the sleeves end, how the collar turns and where the shirt curves above the hip. Blue marks the underlying mannequin. Webbing, belt, pouch and trousers are separate work in progress.</p>
+</style><small>Rook Meridian / pattern room</small><h1>Mara Senet · ${garment}</h1>
+<p>${guide??'The painting is on the left. On the right, check where the sleeves end, how the collar turns and where the shirt curves above the hip. Blue marks the underlying mannequin. Webbing, belt, pouch and trousers are separate work in progress.'}</p>
 <nav><label><input id="overlay" type="checkbox">Overlay</label><label>Model <input id="mix" type="range" min="0" max="100" value="50"><output>50%</output></label>
 <label><input type="checkbox" id="large">Enlarge</label></nav>
 <section>${cards}</section>
