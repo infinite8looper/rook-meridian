@@ -82,3 +82,31 @@ node --test tests/fitter-stance.test.mjs
 # Only when the original service has stopped
 node scripts/play/fitter-stance-review.mjs serve "$FITTER_STANCE"
 ```
+## Upper coveralls 05
+
+[Compare the upper coveralls](http://127.0.0.1:9178/) · [Measurements](art-reference/hearth/fitter-shirt-05.json)
+
+The front painting places the main zip at x223, with its slider at y156–168. Both breast pockets start close to row 170 and end at 242. The cuffs end near row 363 and the elastic waist spans about 275–296. The separately folded collar and ribbed inset use face-1. Both rear paintings show a dropped yoke, dart seams, an elastic casing and a cuff snap. The model uses nine patches from the fitter’s own sheets for drill, twill wear, sleeve and collar grime and the grey inset. The zipper tooth counts, undersides and hidden seam paths are inferences.
+
+The joined torso and sleeves have four boundaries, one component, Euler characteristic −2 and no pinched fans. The underarm folds had pinched three points before correction. There are zero strict body crossings and zero within individual pieces after rounding. Trim and hardware intentionally meet the fabric. The audit reports 51,086 sewn and 12,767 hardware triangle-pair intersections across 636 attached pairs. Every outer part connects to the shell by a path of strict crossings. Reverse render faces are omitted from those counts.
+
+All 24 turns have zero added silhouette pixels from the reversed panels, zero holes in two central torso and throat windows and zero exposed blue above the waist and cuff cuts with a 2 mm allowance. That check excludes the open upper V. The blue throat and hands remain unfinished. Turn to 45° to see the support under the far collar leaf. At 100° the edge folds back to the shoulder.
+
+| Native edge error | Front | Right oblique | Right profile | Back | Left profile | Left oblique | Rear right | Rear left |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mean px | 2.07 | 3.77 | 6.52 | 1.21 | 5.71 | 3.13 | 22.69 | 21.65 |
+
+The profile sleeves are broader, and the shoulder crease sits higher than the painted line. The rear views differ considerably in arm spacing and head turn. Their mean absolute span errors are 45.38 and 43.30 native pixels. The 04 stance and registration stay fixed. Only the outermost left and right contours between heights 1400 and 924 mm enter those errors.
+
+```sh
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+work="$(mktemp -d)"
+export FITTER_PORTRAIT="$reviews/fitter-portrait-03"
+export FITTER_STANCE="$reviews/fitter-stance-04"
+export FITTER_SHIRT="$work/fitter-shirt-05"
+node scripts/play/fitter-shirt-review.mjs "$ROOK_DONOR" "$FITTER_PORTRAIT" "$FITTER_STANCE" "$FITTER_SHIRT" "$work/shirt.json"
+cmp "$work/shirt.json" docs/art-reference/hearth/fitter-shirt-05.json
+node --test tests/fitter-shirt.test.mjs
+# Only when the original service has stopped
+node scripts/play/fitter-shirt-review.mjs serve "$FITTER_SHIRT"
+```
