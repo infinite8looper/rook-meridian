@@ -1,0 +1,122 @@
+// Offline Kade 19 -> motor pool. No server or rebuild. Requires Node 22 and
+// ffmpeg on PATH. The cast-desk "Rotate & pin" link uses outfit=all&skin.
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {roster} from './cast-desk.mjs';
+import {pngInfo} from './reference-set.mjs';
+import {kadeAtlas} from './kade-atlas.mjs';
+import {kadeLandmarks} from './kade-portrait.mjs';
+import {jawHeight} from './kade-jaw.mjs';
+import {kadeFinish} from './kade-material.mjs';
+import {shadeConstruction} from './tailor-render.mjs';
+
+const study='51bd01a0069981ce63625f79ace5ea0d72b76b331f5ef9d9f14b962d570597e1';
+
+function decode(png,file){
+ const {width:w,height:h}=pngInfo(png);
+ const pixels=execFileSync('ffmpeg',['-v','error','-i',file,'-frames:v','1','-f','rawvideo','-pix_fmt','rgba','pipe:1'],
+  {maxBuffer:4*w*h+1024});
+ if(pixels.length!==4*w*h)throw Error('Incomplete Kade sheet');
+ return {w,pixels};
+}
+
+function load(site){
+ const row=roster().find(r=>r.id==='kade');
+ if(row?.revision!==19||row.stage!=='Dressed'||row.study!==study)throw Error('Expected dressed Kade 19 on the cast desk');
+ // Same order as serveLayers. Keep just the actual viewer and its two
+ // pigment sheets. rear.png is a comparison view and never a paint source.
+ const hash=createHash('sha256'),keep={};
+ for(const key of ['index.html','face.png','rear.png','body.png','body.obj','wardrobe.obj','joints.json','hair.obj']){
+  const bytes=readFileSync(join(site,key));
+  hash.update(bytes);
+  if(['index.html','face.png','body.png'].includes(key))keep[key]=bytes;
+ }
+ if(hash.digest('hex')!==study)throw Error('Kade 19 archive mismatch');
+ const page=keep['index.html'].toString();
+ // Verify the imported material functions against this exact archive.
+ // No page scripts, user notes or network requests are evaluated.
+ for(const fn of [shadeConstruction,kadeAtlas,kadeLandmarks,jawHeight,kadeFinish]){
+  if(!page.includes(fn.toString()))throw Error('Kade 19 viewer differs from '+fn.name);
+ }
+ const json=page.match(/^const \{model,views,detections,joints\}=(.+);$/m);
+ const palette=page.match(/^const colors=\{(.+)\};$/m);
+ if(!json||!palette)throw Error('Missing Kade model or palette');
+ const colors=Object.fromEntries([...palette[1].matchAll(/(\w+):'#([0-9a-f]{6})'/gi)].map(([,k,v])=>[k,parseInt(v,16)]));
+ const sheets={face:decode(keep['face.png'],join(site,'face.png')),body:decode(keep['body.png'],join(site,'body.png'))};
+ return {...JSON.parse(json[1]),colors,sheets};
+}
+
+function labelOf({name,layer,kind,finish}){
+ switch(layer){
+ case 'base':
+  if(kind==='eye')return 'eye';
+  if(finish==='ear')return 'ear';
+  if(finish==='oral')return 'mouth';
+  if(finish==='liner')return 'liner';
+  if(name==='Kade head and hands')return 'head'; // disjoint hands split by height below
+  break;
+ case 'hair':
+  if(name==='Swept crop'||name==='Tapered roots')return 'hair';
+  return finish==='wisp'||/^(Loose strand|Kade flyaway) /.test(name)?'wisps':'locks';
+ case 'band':
+  if(finish==='stud'||finish==='stud inset')return 'stud';
+  if(name.includes('diagonal guard'))return 'sleeve';
+  return /pauldron|plate |shell join|unit |retaining washer/.test(name)?'pauldron':'equipment';
+ case 'jacket':return /sleeve|utility pocket|cuff/.test(name)?'sleeve':'jacket';
+ case 'shirt':case 'boots':case 'trousers':return layer;
+ }
+ throw Error('Unclassified Kade mesh '+name);
+}
+
+// shadeConstruction feeds the finish shader a base colour scaled by a
+// camera-dependent light term. Use unit light and equal depth to retain
+// rest-space pigment without baking a screen-space pose or shadow. Kade
+// 19 has one palette entry per mesh, so each vertex needs sampling once.
+function paint(model,views,colors,sheets){
+ const size=model.reduce((n,m)=>n+m.vertices.length,0);
+ const rgba=new Uint8ClampedArray(4*size),ids=new Uint16Array(size);
+ const xyz=new Float32Array(3*size),depth=new Float32Array(size).fill(1);
+ let index=0;
+ for(const [id,m] of model.entries()){
+  const color=colors[m.kind];
+  if(!Number.isInteger(color)||m.strips||m.nailFaces)throw Error('Unexpected Kade palette for '+m.name);
+  for(const v of m.vertices){
+   ids[index]=id;
+   xyz.set(v,index*3);
+   rgba[4*index]=color>>16;
+   rgba[4*index+1]=(color>>8)&255;
+   rgba[4*index+2]=color&255;
+   rgba[4*index+3]=255;
+   index++;
+  }
+ }
+ kadeFinish(model,rgba,ids,xyz,depth,size,1,sheets,views,true);
+ return rgba;
+}
+
+// Emit fresh flat xyz and RGB arrays in archive order. Units are mm.
+// +X is Kade's anatomical right, +Y up, +Z forward. Keep native winding.
+// The layer viewer uses the embedded joint set after the standing fit.
+// joints.json predates the scale correction. Use digits for the painted
+// four-point chains (root, middle, end, tip) and eyes for globe centres.
+export function exportKade(site,emit){
+ const {model,views,joints,colors,sheets}=load(site);
+ const rgba=paint(model,views,colors,sheets),counts={};
+ let offset=0;
+ for(const m of model){
+  const group=labelOf(m);
+  for(const [i,j,k] of m.triangles){
+   const a=m.vertices[i],b=m.vertices[j],c=m.vertices[k];
+   const label=group==='head'&&a[1]<1410?'hand':group;
+   const u=offset+4*i,v=offset+4*j,w=offset+4*k;
+   emit(label,[a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]],
+    [rgba[u],rgba[u+1],rgba[u+2],rgba[v],rgba[v+1],rgba[v+2],rgba[w],rgba[w+1],rgba[w+2]]);
+   counts[label]=(counts[label]||0)+1;
+  }
+  offset+=4*m.vertices.length;
+ }
+ return {study,counts,joints:Object.fromEntries(Object.entries(joints).map(([id,j])=>[id,j.xyz])),
+  eyes:model[0].eyes,digits:model[0].digits};
+}

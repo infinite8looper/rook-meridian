@@ -514,8 +514,28 @@ class DeckRaster {
   }
   renderer.ctx.drawImage(this.tile,x,y,width,height,x*kx,y*ky,width*kx,height*ky);
  }
+ // The browser submits one indexed surface per actor. The software
+ // scan converter expects face corners in order and a flat base tint.
+ castCorners(actor){
+  const {castIndex,p,n,c}=actor,count=castIndex.length;
+  const m=actor.expanded??={p:new Float32Array(3*count),n:new Float32Array(3*count),
+   c:new Float32Array(3*count),e:new Float32Array(count),openCloth:true};
+  if(m.revision===actor.castRevision)return m;
+  for(let i=0,j=0;i<count;i++,j+=3){
+   const a=castIndex[i]*3;
+   m.p[j]=p[a];m.p[j+1]=p[a+1];m.p[j+2]=p[a+2];
+   m.n[j]=n[a];m.n[j+1]=n[a+1];m.n[j+2]=n[a+2];
+   if(!m.revision&&i%3===0){
+    const b=castIndex[i+1]*3,d=castIndex[i+2]*3;
+    for(let k=0;k<3;k++)m.c[j+k]=(c[a+k]+c[b+k]+c[d+k])/3;
+   }
+  }
+  m.revision=actor.castRevision;
+  this.blocks.delete(m);
+  return m;
+ }
  mesh(obj,camera,sun=null){
-  const mesh=obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
+  const mesh=obj.obj.m.castIndex?this.castCorners(obj.obj.m):obj.obj.m,{c,e,uv,surfaceAtlas}=mesh,{basis,scale,mode}=obj;
   const crossed=!!mesh.skinFaces&&!mesh.poseShape;
   const grip=!!(mesh.skinFaces&&mesh.poseShape);
   const closure=grip?smoothStep(clamp(((obj.jaw||0)-.55)/.45,0,1)):0;
