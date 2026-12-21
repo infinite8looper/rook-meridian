@@ -5,7 +5,7 @@ import {createInterface} from 'node:readline';
 
 const bound=x=>Math.max(0,Math.min(1,x)),ease=x=>bound(x)**2*(3-2*bound(x));
 const prepared=new WeakMap();
-function register(m,file,portrait=false){
+function register(m,file,portrait=false,guards=null){
  if(prepared.has(m))return prepared.get(m);
  const {meta,xyz,first,second,weight,role}=m;
  if(role==='kade'&&!meta.labels.includes('arm')||role==='rook'&&!meta.support?.fist)
@@ -33,6 +33,10 @@ function register(m,file,portrait=false){
    const slice=stage*32;
    first[i]=16+Math.floor(slice);second[i]=first[i]+1;weight[i]=slice%1;
   }
+  if(portrait&&meta.fine&&role==='kade'&&name==='shirt'){
+   first[i]=second[i]=65;weight[i]=0;
+   continue;
+  }
   // Loft the work coat and its standing collar in bind space. Keep
   // the stitched trim on the fabric and leave the shoulder bones,
   // ceramic shells and the fitted lower sleeves untouched.
@@ -55,6 +59,15 @@ function register(m,file,portrait=false){
    m.mesh.e[i]*=1-.69*shade;
   }
   if(name==='body'&&role==='rook'&&y>1.22)m.finish[i]=2;
+  // The mount is rigid. Apply the same rotation and millimetre
+  // translation to the shell, liner, edge binding and hardware.
+  if(guards&&meta.fine&&role==='kade'&&name.startsWith('pauldron')){
+   const mat=guards[side?'kadeR':'kadeL'];
+   for(const p of [xyz,m.press.rest,m.press.end]){
+    const u=p[j],v=p[j+1],w=p[j+2];
+    for(let k=0;k<3;k++)p[j+k]=mat[k][0]*u+mat[k][1]*v+mat[k][2]*w+mat[k][3]*.001;
+   }
+  }
   const add=k=>(groups[side][k]??=[]).push(j);
   if(role==='rook'&&!side&&name==='sleeve'&&y<1.055){
    // Retract the resting sleeve along the actual forearm. Preserve
@@ -101,9 +114,9 @@ function adjust(arm,controls){
   arm.aim+=controls[3];
  }
 }
-export function drape(actor,models,wardrobe,fit,t,blend,shrug=t,lift=blend){
+export function drape(actor,models,wardrobe,fit,t,blend,shrug=t,lift=blend,guards=null){
  const {role}=actor;
- register(models[role],wardrobe[role],true);
+ register(models[role],wardrobe[role],true,guards);
  actor.marks.arms.forEach((arm,i)=>{
   const id=role+(i?'R':'L'),{start,end,reach}=fit[id];
   adjust(arm,end?start.map((v,k)=>v+(k<2?shrug:t)*(end[k]-v)+(k<2?lift:blend)*reach[k]):start);

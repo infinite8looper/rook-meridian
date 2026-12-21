@@ -1,6 +1,8 @@
+import {createHash} from 'node:crypto';
+import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
@@ -43,19 +45,19 @@ test('contact requires solid enamel, excluding the opening and the raised fittin
 
 // Require one forward and one reverse traversal per geometric edge
 // after joining material islands by position. Exclude mouth inserts, separate ear shells and fabric.
-function defectiveSkinEdges(meta,bytes,packed,indices){
+function defectiveEdges(meta,bytes,packed,indices,labels,above){
  const start=8+bytes.readUInt32LE(4),vertex=new Map(),edges=new Map();
  const id=i=>{
   const k=i*3,key=packed[k]+','+packed[k+1]+','+packed[k+2];
   if(!vertex.has(key))vertex.set(key,vertex.size);
   return vertex.get(key);
  };
- const skin=meta.labels.map(name=>/^(head|neck|body|arm|liner|hand)$/.test(name));
+ const include=meta.labels.map(name=>labels.test(name));
  for(let i=0;i<indices.length;i+=3){
-  if(!skin[bytes[start+10*indices[i]+9]])continue;
+  if(!include[bytes[start+10*indices[i]+9]])continue;
   for(let k=0;k<3;k++){
    const u=indices[i+k],v=indices[i+(k+1)%3];
-   if((packed[u*3+1]+packed[v*3+1])*0.0025<=1350)continue;
+   if((packed[u*3+1]+packed[v*3+1])*0.0025<=above)continue;
    const a=id(u),b=id(v),key=Math.min(a,b)*meta.vertices+Math.max(a,b);
    const edge=edges.get(key)||{count:0,winding:0};
    edge.count++;
@@ -92,14 +94,60 @@ test('close-up facets survive the storage grid and the runtime decoder',
   assert.ok(detail>meta.vertices,'sub-grid detail missing');
   // The previous upper skin had 46 single-sided edges on Rook and
   // 243 on Kade. This check includes both sides of the collar.
-  const defects=defectiveSkinEdges(meta,bytes,packed,castIndex);
+  const defects=defectiveEdges(meta,bytes,packed,castIndex,/^(head|neck|body|arm|liner|hand)$/,1350);
   assert.equal(defects,0,role+' upper skin pairing and winding');
+  if(role==='kade'){
+   const shirt=defectiveEdges(meta,bytes,packed,castIndex,/^shirt$/,0);
+   assert.equal(shirt,0,'paired thermal facing, binding and rib edges');
+  }
   const p=packed;
   for(let i=0;i<castIndex.length;i+=3){
    const a=3*castIndex[i],b=3*castIndex[i+1],c=3*castIndex[i+2];
    const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
    const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2];
    if(y*w===z*v&&z*u===x*w&&x*v===y*u)assert.fail(role+' collapsed triangle '+i/3);
+  }
+ }
+});
+
+test('new pigment samples follow their parent surface through a turn',t=>{
+ const folder=mkdtempSync(join(tmpdir(),'rook-normal-'));
+ t.after(()=>rmSync(folder,{recursive:true,force:true}));
+ const file=join(folder,'portrait.bin');
+ writeFileSync(file,'local wardrobe');
+ assert.equal(sourceSurface(file),null);
+ // Two triangles at right angles with a shared edge. Half and quarter
+ // samples should retain the interpolated direction when the head turns.
+ const sha256=createHash('sha256').update(readFileSync(file)).digest('hex');
+ writeFileSync(join(folder,'portrait.surface.json'),JSON.stringify({
+  sha256,surface:[0,1,2,1,0,3],parents:[4,0,2,5,0,4]
+ }));
+ const shade=sourceSurface(file),n=new Float32Array(18);
+ const p=[0,0,0,1,0,0,0,1,0,0,0,1,0,.5,0,0,.25,0];
+ const turn=a=>a.map((_,i)=>a[3*Math.floor(i/3)+(i+1)%3]);
+ n[4]=123;
+ shade(p,n);
+ assert.equal(n[4],123,'unrefined seam');
+ assert.ok(Math.abs(n[13]-Math.SQRT1_2*.5)<1e-6);
+ assert.ok(Math.abs(n[17]-(.75*Math.SQRT1_2+.25))<1e-6);
+ const expected=turn(n);
+ shade(turn(p),n);
+ for(const i of [0,2,4,5])for(let k=3*i;k<3*i+3;k++)assert.equal(n[k],expected[k]);
+ writeFileSync(file,'another cast');
+ assert.throws(()=>sourceSurface(file),/different cast export/);
+});
+
+test('each shoulder guard stays rigid in its mount',()=>{
+ for(const key of ['kadeL','kadeR']){
+  const mat=read('guards.json')[key];
+  for(const [i,row] of mat.entries()){
+   assert.ok(row.length===4&&row.every(Number.isFinite));
+   const [,b,c]=[i,(i+1)%3,(i+2)%3].map(j=>mat[j]);
+   for(let k=0;k<3;k++){
+    const j=(k+1)%3,h=(k+2)%3;
+    assert.ok(Math.abs(row[k]-b[j]*c[h]+b[h]*c[j])<1e-6);
+   }
+   assert.ok(Math.abs(Math.hypot(...row.slice(0,3))-1)<1e-6);
   }
  }
 });
@@ -173,6 +221,16 @@ for(const variant of ['standard','tailored']){
  assert.equal(sweep.length,160);
  let previous=measured.plate.actual[0];
  if(tailored){
+  const outlines=[];
+  for(const frame of [first,second,reach,third])for(const side of ['L','R']){
+   assert.equal(frame.hands['kade'+side].guardCrossings,0,'ceramic at '+frame.time);
+   if(frame===second)continue; // Glance shares its opening guide.
+   const {delta}=frame.surfaces['kadeGuard'+side];
+   assert.equal(delta.length,16);
+   outlines.push(...delta.map(Math.abs));
+  }
+  // Approximately 40 px before fitting. Use posed vertices from the renderer.
+  assert.ok(outlines.reduce((s,d)=>s+d,0)/outlines.length<22);
   // Compare measured upper and lower lid midpoints with the
   // painting. The hidden globe centres are tracked separately.
   for(const frame of [first,second,reach,third])for(const role of ['rook','kade']){

@@ -3,6 +3,7 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
+import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe} from './motor-drape.mjs';
 import {crossings} from './cast-crossings.mjs';
@@ -191,8 +192,8 @@ function pose(room,fit,time){
   if(armFit){
    const mid=reachCheck.seconds;
    drape(actor,models,wardrobe,armFit,push,phase(handTime,1.29,mid)*(1-phase(handTime,mid,slide.seconds)),
-    shrug,phase(shoulderTime,1.29,mid)*(1-phase(shoulderTime,mid,slide.seconds)));
-   fitPortrait(models[actor.role],groom[actor.role]);
+    shrug,phase(shoulderTime,1.29,mid)*(1-phase(shoulderTime,mid,slide.seconds)),guards);
+   fitPortrait(models[actor.role],groom[actor.role],rook?shadeFace:null);
    const keys=portraits[actor.role];
    const follow=phase(time,rook?1.38:1.92,rook?2.64:2.55);
    const neck=keys.opening.map((x,i)=>{
@@ -295,6 +296,10 @@ if(costume&&existsSync(join(costume,'kade-19.bin'))){
 }
 const fitting=process.argv.includes('--fit-arms');
 const armFit=wardrobe?.kade&&!fitting&&existsSync(join(source,'shoulders.json'))?read('shoulders.json'):null;
+const shadeFace=wardrobe?sourceSurface(wardrobe.rook):null;
+const contours=read('guard-contours.json');
+const measuringGuards=process.argv.includes('--measure-guards');
+const guards=armFit&&!measuringGuards?read('guards.json'):null;
 const assets=studyAssets('.',{fromSource:true,overrides}),cache=new Map(),fit=read('fit.json');
 // Double the actual raster resolution, retaining the same sensor,
 // projection, camera and native pixel coordinates for all measurements.
@@ -326,6 +331,49 @@ if(fitting){
  }});
  process.exit(0);
 }
+// Sample the existing solved movement. Keep points in the local frame
+// of each rigid plate, in mm. Compute a projective map from that frame
+// to sensor coordinates using the same lens as the renderer.
+if(measuringGuards){
+ if(!armFit)throw Error('Supply the fitted sleeves');
+ take(0);
+ const cast=run('motorCast'),suite=run("age=>motorPoolParty(p.recruitment,{clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})");
+ const {meta,xyz,mesh:{p}}=models.kade;
+ const bytes=readFileSync(wardrobe.kade),off=8+bytes.readUInt32LE(4);
+ const samples={};
+ for(const [index,key] of ['kadeL','kadeR'].entries()){
+  const ceramic=[],fabric=[];
+  const sign=index?1:-1;
+  for(let i=0;i<meta.vertices;i++){
+   const j=3*i,across=sign*xyz[j],name=meta.labels[bytes[off+i*10+9]];
+   if(across>0&&name==='pauldron')ceramic.push(j);
+   if(across>.087&&xyz[j+1]>1.24&&/^(sleeve|jacket|equipment)$/.test(name))fabric.push(j);
+  }
+  const shell=ceramic.map(j=>Array.from(xyz.subarray(j,j+3),x=>1000*x));
+  const poses=[];
+  for(const frame of [0,100,120,132,144,159]){
+   const age=frame/60,r=suite(age);
+   pose(r,fit,age);cast.handLight(r);
+   const a=r.cast.find(a=>a.role==='kade'),axes=V.basis(a.yaw);
+   const {basis,eye,fov}=r.camera,f=height/(2*Math.tan(fov/2)),m=models.kade.frames[14+index];
+   function sensor(x,y,z){
+    const q=[0,4,8].map(i=>m[i+3]+.001*(x*m[i]+y*m[i+1]+z*m[i+2]));
+    const d=V.sub(runMount(q,a.pos,axes,1),eye),w=V.dot(basis[2],d);
+    return [width*w/2+f*V.dot(basis[0],d),height*w/2-f*V.dot(basis[1],d),w];
+   }
+   const base=sensor(0,0,0);
+   const map=[sensor(1,0,0),sensor(0,1,0),sensor(0,0,1)].map(v=>V.sub(v,base));
+   const cloth=fabric.map(j=>{
+    const x=p[j]-m[3],y=p[j+1]-m[7],z=p[j+2]-m[11];
+    return [0,1,2].map(k=>1000*(x*m[k]+y*m[4+k]+z*m[8+k]));
+   });
+   poses.push({frame,map:[...map,base],cloth});
+  }
+  samples[key]={shell,poses};
+ }
+ writeFileSync(join(out,'samples.json'),JSON.stringify(samples));
+ process.exit(0);
+}
 const keys=[['','Opening',0],['attention/','Looking down',attention.seconds],['reach/','Mid-reach',reachCheck.seconds],['slide/','Sliding the key',slide.seconds]];
 // Read the actual skinned surfaces again. These checks intentionally
 // bypass the optimizer's rest-pose approximation and convex hull.
@@ -341,10 +389,12 @@ function surfaceErrors(name,reference){
   };
   const face=q=>project([0,4,8].map(i=>frames[1][i]*q[0]+frames[1][i+1]*q[1]+frames[1][i+2]*q[2]+frames[1][i+3]));
   const heel=profiles.heel.map(()=>Infinity);
+  const shells=[[],[]];
   const crown=[Infinity,Infinity,-Infinity,Infinity,-Infinity];
   const rim=[-Infinity,Infinity,-Infinity,-Infinity,-Infinity];
   for(let i=0;i<meta.vertices;i++){
    const label=meta.labels[bytes[start+i*10+9]],j=3*i;
+   if(role==='kade'&&label==='pauldron')shells[+(xyz[j]>0)].push(project(p.subarray(j,j+3)));
    if((label==='hair'||label==='locks')&&xyz[j+1]>meta.joints['face-13'][1]+.012){
     const [u,v]=project(p.subarray(j,j+3));
     crown[0]=Math.min(crown[0],u);crown[1]=Math.min(crown[1],v);crown[2]=Math.max(crown[2],u);
@@ -361,6 +411,19 @@ function surfaceErrors(name,reference){
   function compare(id,points,target){
    const actual=points.map(Math.round);
    results[role+id]={actual,target,delta:actual.map((v,i)=>v-target[i])};
+  }
+  if(role==='kade'){
+   // Measure all projected ceramic vertices independently of the
+   // optimizer's convex hull and the joint-space lens approximation.
+   const frame=name==='slide'?159:name==='reach'?132:0;
+   const extent=points=>Array.from({length:16},(_,k)=>{
+    const u=Math.cos(k*Math.PI/8),v=Math.sin(k*Math.PI/8);
+    return Math.max(...points.map(([x,y])=>x*u+y*v));
+   });
+   for(const [i,side] of ['L','R'].entries()){
+    const target=extent(contours[role+side][frame]);
+    compare('Guard'+side,extent(shells[i]),target.map(Math.round));
+   }
   }
   compare('Crown',crown,guide[role].rim);
   lidCentres(models[role]).forEach((point,i)=>{
@@ -410,11 +473,11 @@ function handCrossings(){
  for(const role of ['rook','kade']){
   const {meta,mesh:{p,castIndex},xyz}=models[role];
   const bytes=readFileSync(wardrobe[role]),start=8+bytes.readUInt32LE(4);
-  const vertices=[],hands=[[],[]],parts=[],arms=[],waist=[],torso=[];
+  const vertices=[],hands=[[],[]],parts=[],arms=[],waist=[],torso=[],upper=[];
   for(let i=0;i<meta.vertices;i++){
    const part=meta.labels[bytes[start+10*i+9]];
    torso[i]=/^(shirt|jacket|body|equipment)$/.test(part);
-   if(!torso[i]&&!/^(hand|band|arm|sleeve)$/.test(part))continue;
+   if(!torso[i]&&!/^(hand|band|arm|sleeve|pauldron)$/.test(part))continue;
    parts[i]=part;
    vertices[i]=[0,1,2].map(k=>1000*p[i*3+k]);
   }
@@ -422,6 +485,7 @@ function handCrossings(){
    const a=castIndex[i];
    if(!vertices[a])continue;
    const triangle=[a,castIndex[i+1],castIndex[i+2]];
+   if(role==='kade'&&xyz[3*a+1]>1.22&&/^(jacket|equipment|sleeve|pauldron)$/.test(parts[a]))upper.push(triangle);
    if(parts[a]==='hand')hands[+(xyz[3*a]>0)].push(triangle);
    if(!torso[a]&&role==='rook')arms.push(triangle);
    // Test the forearms against the front of the costume below
@@ -435,6 +499,14 @@ function handCrossings(){
   const {hits:cloth}=crossings({vertices,triangles:waist},()=>true,
    (a,b)=>torso[a.t[0]]!==torso[b.t[0]]);
   result[role+'L'].torsoCrossings=cloth.length;
+  if(role==='kade'){
+   const ceramic=t=>parts[t.t[0]]==='pauldron';
+   for(const [side,sign] of [['L',-1],['R',1]]){
+    const {hits}=crossings({vertices,triangles:upper},t=>sign*xyz[t.t[0]*3]>.055,
+     (a,b)=>ceramic(a)!==ceramic(b));
+    result['kade'+side].guardCrossings=hits.length;
+   }
+  }
   if(role==='rook'){
    // The forearm and hand share a split material seam. Treat them
    // as one skin, and test opposite arms and separate garments.

@@ -121,7 +121,7 @@ function samples(m,meshIndex,{model,colors,hair,tone}){
 // Subdivide only the exposed pigment charts. Each selected edge gets
 // exactly one new vertex, shared by both incident faces. Do not smooth
 // positions, move the fitted outline or cut across label boundaries.
-function refine(body,labels){
+function refine(body,labels,parents){
  const {vertices}=body;
  function target(label,[x,y,z]){
   if(label==='hand'&&y<859)return 4.8;
@@ -144,7 +144,11 @@ function refine(body,labels){
     const a=t[j],b=t[(j+1)%3],k=key(a,b);
     if(edges.has(k)){
      const p=edges.get(k);
-     if(p)edges.set(k,vertices.push(p)-1);
+     if(p){
+      const id=vertices.push(p)-1;
+      edges.set(k,id);
+      if(parents&&label==='head')parents.push(id,a,b);
+     }
     }else{
      const p=vertices[a].map((v,k)=>(v+vertices[b][k])/2);
      edges.set(k,dist(a,b)>target(label,p)**2?p:null);
@@ -185,7 +189,10 @@ export function exportRook(site,emit,{detail=false,workSleeve=false}={}){
  const {model,joints}=asset;
  const body=model[0];
  let skin=body.triangles.map(skinLabels(body,joints));
- if(detail)skin=refine(body,skin);
+ const shading=detail&&process.env.MOTOR_CLOSEUP==='1'?{
+  surface:body.triangles.filter((_,i)=>skin[i]==='head').flat(),parents:[]
+ }:null;
+ if(detail)skin=refine(body,skin,shading?.parents);
  for(const [i,m] of model.entries()){
   const name=label(m),{at,pixels}=samples(m,i,asset);
   // The admission band and the turned lining now sit inside the coat.
@@ -199,7 +206,7 @@ export function exportRook(site,emit,{detail=false,workSleeve=false}={}){
    emit(m===body?skin[j]:name,xyz,rgb,m,t);
   }
  }
- return {joints:Object.fromEntries(Object.entries(joints).map(([k,v])=>[k,v.xyz])),eyes:body.eyes,digits:body.digits};
+ return {shading,joints:Object.fromEntries(Object.entries(joints).map(([k,v])=>[k,v.xyz])),eyes:body.eyes,digits:body.digits};
 }
 
 export {approved as loadMotorStudy};

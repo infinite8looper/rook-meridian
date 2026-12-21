@@ -1,5 +1,6 @@
 // Offline Kade 19 -> motor pool. No server or rebuild. Requires Node 22 and
 // ffmpeg on PATH. The cast-desk "Rotate & pin" link uses outfit=all&skin.
+import {dressCoat} from './kade-bench-coat.mjs';
 import {rolledSleeve} from './kade-bench-sleeve.mjs';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -92,16 +93,22 @@ function paint(model,views,colors,sheets){
  const size=model.reduce((n,m)=>n+m.vertices.length,0);
  const rgba=new Uint8ClampedArray(4*size),ids=new Uint16Array(size);
  const xyz=new Float32Array(3*size),depth=new Float32Array(size).fill(1);
+ // The archive's dark underlayer starts at a jagged paint boundary.
+ // The seated neckline exposes the uppermost part of that mesh. Sample
+ // the same skin at those coordinates, retaining all its original IDs.
+ const head=model.findIndex(m=>m.name==='Kade head and hands');
  let index=0;
  for(const [id,m] of model.entries()){
   const color=colors[m.kind];
   if(!Number.isInteger(color)||m.strips||m.nailFaces)throw Error('Unexpected Kade palette for '+m.name);
   for(const v of m.vertices){
-   ids[index]=id;
+   const neck=process.env.MOTOR_CLOSEUP==='1'&&m.finish==='liner'&&v[1]>1420&&Math.abs(v[0])<78;
+   ids[index]=neck?head:id;
    xyz.set(v,index*3);
-   rgba[4*index]=color>>16;
-   rgba[4*index+1]=(color>>8)&255;
-   rgba[4*index+2]=color&255;
+   const pigment=neck?colors.body:color;
+   rgba[4*index]=pigment>>16;
+   rgba[4*index+1]=(pigment>>8)&255;
+   rgba[4*index+2]=pigment&255;
    rgba[4*index+3]=255;
    index++;
   }
@@ -145,6 +152,7 @@ export function exportKade(site,emit,{workSleeve=false}={}){
  const {model,views,joints,colors,sheets}=load(site);
  if(workSleeve)turnFacings(model);
  const forearm=process.env.KADE_TURNED_CUFF==='1'?rolledSleeve(model):null;
+ if(process.env.MOTOR_CLOSEUP==='1')dressCoat(model);
  const rgba=paint(model,views,colors,sheets),counts={};
  let offset=0;
  for(const m of model){

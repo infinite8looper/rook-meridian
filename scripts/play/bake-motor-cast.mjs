@@ -3,6 +3,7 @@
 // side of a triangle boundary always collapse to the same point.
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import {oralCavity,lipMargins} from './motor-mouth.mjs';
 import {motorOcclusion} from './motor-occlusion.mjs';
 import {bakeSupport,fitKadeThumb} from './bake-motor-support.mjs';
@@ -231,7 +232,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   const key=ids.slice().sort((a,b)=>a-b).join(',');
   if(!seen.has(key)){seen.add(key);faces.push(a,b,c)}
  }
- const {joints,digits,eyes}=await sample(join(root,directory(row)),(label,...data)=>{
+ const {joints,digits,eyes,shading}=await sample(join(root,directory(row)),(label,...data)=>{
   // Replace the neutral mouth insert, which occludes the teeth in speech.
   if(label!=='mouth')emit(label,...data);
  },far?role:{detail:true,workSleeve:role!=='rook'||process.env.ROOK_TURNED_CUFF!=='1'});
@@ -300,5 +301,19 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   motorOcclusion(role,bytes);
  }
  writeFileSync(join(output,role+'-'+row.revision+'.bin'),bytes);
+ // Keep the original lighting topology off the distribution path.
+ // Resolve the new IDs only after compacting and removing zero-area faces.
+ if(shading){
+  const map=maps[labels.indexOf('head')];
+  const remap=id=>{
+   const index=compact.get(map.get('skin'+id));
+   if(index===undefined)throw Error('Missing portrait vertex '+id);
+   return index;
+  };
+  writeFileSync(join(output,role+'-'+row.revision+'.surface.json'),JSON.stringify({
+   sha256:createHash('sha256').update(bytes).digest('hex'),
+   surface:shading.surface.map(remap),parents:shading.parents.map(remap)
+  }));
+ }
  console.log(role,source,indices.length/3,compact.size,bytes.length,counts);
 }

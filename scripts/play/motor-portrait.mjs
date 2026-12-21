@@ -3,7 +3,7 @@
 const fitted=new WeakSet();
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 const bell=x=>Math.exp(-x*x);
-export function fitPortrait(m,groom){
+export function fitPortrait(m,groom,shadeFace){
  if(fitted.has(m))return;
  fitted.add(m);
  const {xyz,albedo,orbits,blink,expression}=m;
@@ -63,13 +63,13 @@ export function fitPortrait(m,groom){
    albedo[j+k]=c*(1-brow*hair*.74)*(1-.68*lash)*(1-.13*crease);
   }
  }
- if(groom)m.groom=comb(m);
+ if(groom)m.groom=comb(m,shadeFace);
 }
 
 // Thin two-sided ribbons have unstable face normals along the fold.
 // Turn them outward and blend with the underlying volume. Keep the
 // local deviations of the thick locks to catch light as the head turns.
-function comb(m){
+function comb(m,shadeFace){
  const roots=[],{xyz,finish}=m;
  for(let i=0;i<finish.length;i++)if(finish[i]===1){
   const j=3*i;
@@ -77,6 +77,7 @@ function comb(m){
  }
  const vectors=Float32Array.from(roots);
  function normals(n,a){
+  shadeFace?.(m.mesh.p,n);
   for(let i=0;i<vectors.length;i+=4){
    const j=vectors[i],x=vectors[i+1],y=vectors[i+2],z=vectors[i+3];
    const u=a[0]*x+a[1]*y+a[2]*z,v=a[4]*x+a[5]*y+a[6]*z,w=a[8]*x+a[9]*y+a[10]*z;
