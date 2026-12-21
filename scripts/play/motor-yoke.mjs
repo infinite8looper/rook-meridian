@@ -42,11 +42,13 @@ function weave({uv,e},i,u,v,strength){
 }
 
 export function fitYoke(m,part){
+ const receivers=[];
  const {xyz,mesh,albedo,press,first,weight}=m,layers=[xyz,press.rest,press.end];
  for(let i=0;i<m.meta.vertices;i++){
   const j=3*i,x=xyz[j],y=xyz[j+1],z=xyz[j+2],a=Math.abs(x);
   if(y<1.15)continue;
   const label=part(i),ramp=ease((y-1.19)/.14);
+  if(x>0&&y>1.20&&(label==='sleeve'||label==='pauldron-twill'||label==='jacket'))receivers.push(j);
   if(label==='pauldron'&&x>0){
    // Leave the abrasion under the glaze visible at grazing angles.
    albedo[j]=.7*albedo[j]+.24;
@@ -104,4 +106,36 @@ export function fitYoke(m,part){
   for(let k=0;k<3;k++)albedo[j+k]*=metal?[1.21,1.11,.79][k]:light;
   if(!knit&&z>0)mesh.e[i]*=1+ramp*.52;
  }
+ if(m.guardVertices)m.guardShade=guardShade(m.guardVertices[1],receivers);
+}
+
+// The padded roll and woven sleeve sit underneath the rigid shell.
+// Shade only the narrow contact region. Measure in the posed mesh
+// so the shadow moves with the rim, including in the reverse view.
+export function guardShade(shell,cloth){
+ const width=.031;
+ const bin=(x,y,z)=>x+128*(y+128*z);
+ const cells=new Map(),cell=x=>Math.floor(x/width);
+ return (p,c)=>{
+  cells.clear();
+  for(const j of shell){
+   const key=bin(cell(p[j]),cell(p[j+1]),cell(p[j+2]));
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(j);
+  }
+  for(const j of cloth){
+   const x=p[j],y=p[j+1],z=p[j+2],a=cell(x),b=cell(y),d=cell(z);
+   let gap=width*width;
+   for(let i=a-1;i<=a+1;i++)for(let h=b-1;h<=b+1;h++)for(let k=d-1;k<=d+1;k++){
+    const list=cells.get(bin(i,h,k));
+    if(list)for(const t of list){
+     const dx=x-p[t],dy=y-p[t+1],dz=z-p[t+2];
+     gap=Math.min(gap,dx*dx+dy*dy+dz*dz);
+    }
+   }
+   const t=1-Math.sqrt(gap)/width;
+   const shade=1-.56*t*t*(3-2*t);
+   for(let k=0;k<3;k++)c[j+k]*=shade;
+  }
+ };
 }

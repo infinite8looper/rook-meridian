@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {guardShade} from '../scripts/play/motor-yoke.mjs';
 import {earShadow} from '../scripts/play/motor-ear-light.mjs';
 import {motorDepth} from '../scripts/play/motor-depth.mjs';
 import {makeFringe,dressFringe} from '../scripts/play/motor-fringe.mjs';
@@ -255,4 +256,19 @@ test('Rook’s iris refracts toward an oblique viewer while the canthus and clos
  const white=sample(.009,0);
  assert.ok(sample(.009,0,.012)[1]<white[1]*.6);
  assert.ok(sample(.009,0,0,1)[0]<white[0]*.2);
+});
+
+test('the shoulder shadow follows the plate across cell boundaries and leaves the shell alone',()=>{
+ const shade=guardShade([0],[3,6,9]);
+ const p=[.031,1.3,0, .029,1.3,0, .044,1.3,-.002, .106,1.3,0];
+ const c=Array(p.length).fill(1);
+ shade(p,c);
+ assert.deepEqual(c.slice(0,3),[1,1,1]);
+ assert.ok(c[3]>0&&c[3]<c[6]&&c[6]<1);
+ assert.equal(c[9],1);
+ p[0]=.108;
+ shade(p,c.fill(1));
+ assert.equal(c[3],1);
+ assert.equal(c[6],1);
+ assert.ok(c[9]<.5);
 });

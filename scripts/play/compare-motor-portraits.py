@@ -230,17 +230,21 @@ def sleeve_motion(folder):
     return rows
 
 
-def compare(before, after, mattes, models, report=False, refit=False, speech=False, arms=False, retimed=False, shoulder=False):
+def compare(before, after, mattes, models, report=False, refit=False, speech=False, arms=False, retimed=False, shoulder=False, key_arm=False):
     rows = {}
-    if shoulder:
+    if shoulder or key_arm:
         previous, current = sleeve_motion(before), sleeve_motion(after)
         for i, (a, b) in enumerate(zip(previous, current)):
-            # Only the elevation and resulting shoulder and elbow paths
-            # can change. Compare the actual wrist, grip, key and speech.
+            # The earlier study moved elevation alone. The key arm fit
+            # adjusts both clavicle axes and the elbow swivel. Neither
+            # may change the wrist target, grip, key or performance.
             for row in (a, b):
                 if not 0 <= row.pop("armDrift") < .01:
                     raise ValueError(f"Bone length changed at frame {i}")
-                del row["motion"][7]
+                if key_arm:
+                    del row["motion"][6:9]
+                else:
+                    del row["motion"][7]
                 for joint in ("RUArm", "RFArm"):
                     del row["reachMarkers"][joint]
             x, y = [row["reachMarkers"].pop("RHand") for row in (a, b)]
@@ -340,4 +344,4 @@ if __name__ == "__main__":
     compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:],
             refit="--refit" in sys.argv[5:], speech="--speech" in sys.argv[5:],
             arms="--arms" in sys.argv[5:], retimed="--retimed" in sys.argv[5:],
-            shoulder="--shoulder" in sys.argv[5:])
+            shoulder="--shoulder" in sys.argv[5:], key_arm="--key-arm" in sys.argv[5:])

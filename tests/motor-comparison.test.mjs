@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {paintedJoints} from '../scripts/play/motor-joint-review.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
@@ -237,4 +238,30 @@ test('the sleeve comparison overlays only the displayed painted pose and clears 
  video.paused=true;events.pause();
  assert.equal(paintLayer.style.opacity,0);
  assert.equal(mix.disabled,false);
+});
+
+test('painted joints appear only on a paused, independently registered pose',()=>{
+ const video=Object.assign(new EventTarget(),{paused:true,seeking:false});
+ const layers={};
+ const show=paintedJoints(video,id=>layers[id]={style:{}});
+ const visible=()=>Object.keys(layers).filter(id=>layers[id].style.display!=='none');
+ show(0);
+ assert.deepEqual(visible(),['estimate0']);
+ show(64);
+ assert.deepEqual(visible(),[]);
+ show(132);
+ assert.deepEqual(visible(),['estimate132']);
+ video.paused=false;
+ video.dispatchEvent(new Event('play'));
+ show(159);
+ assert.deepEqual(visible(),[]);
+ video.paused=true;
+ video.seeking=true;
+ video.dispatchEvent(new Event('pause'));
+ assert.deepEqual(visible(),[]);
+ video.seeking=false;
+ video.dispatchEvent(new Event('seeked'));
+ assert.deepEqual(visible(),['estimate159']);
+ show(158);
+ assert.deepEqual(visible(),[]);
 });

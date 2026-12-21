@@ -300,6 +300,7 @@ export function apronLight(room,actors,faces){
     c[j+2]*=1-.012*colour;
    }
   }
+  m.guardShade?.(p,c);
  }
 }
 

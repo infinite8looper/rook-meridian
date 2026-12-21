@@ -658,7 +658,16 @@ for(const variant of ['standard','tailored']){
   assert.ok(check.reduce((sum,d)=>sum+d)/check.length<8);
   assert.ok(reach.measured.kadeRelbow.error<18);
   assert.ok(reach.measured.kadeRwrist.error<28);
-  assert.ok(reach.measured.kadeRshoulder.error<=41);
+  // Use the original paintings, not the shoulder inspection camera,
+  // which follows the guard. The earlier seam fit missed by 34 and 42 px.
+  assert.ok(reach.measured.kadeRshoulder.error<=28);
+  assert.ok(third.measured.kadeRshoulder.error<=40);
+  assert.ok(third.measured.kadeRelbow.error<=34);
+  for(const [frame,limit] of [[reach,15],[third,26]]){
+   const {delta}=frame.surfaces.kadeGuardDetailsR;
+   const error=[0,2,4,6,8].map(i=>Math.hypot(delta[i],delta[i+1]));
+   assert.ok(error.reduce((a,b)=>a+b)/error.length<limit,'working plate at '+frame.time);
+  }
   // Measure the same articulated samples with the two inspection
   // cameras. Changing view must never reset the mouth or jaw.
   execFileSync(process.execPath,['scripts/play/motor-blocking.mjs',out,costume,'--inspect-speech']);
@@ -790,6 +799,7 @@ for(const variant of ['standard','tailored']){
    const patch=mounts[i].armhole;
    assert.equal(patch.faces,870,'missing covered shoulder faces');
    assert.equal(patch.crossings,0,'covered shoulder folds through itself at '+i);
+   assert.ok(patch.spans>0,'missing constraints across the rear fold');
    assert.equal(patch.edges,245,'missing upper arm measurements');
    assert.ok(patch.p95<.19&&patch.maximum<.24,'upper arm distorted at '+i);
    const fold=mounts[i].elbow;
@@ -921,7 +931,7 @@ test('Kade’s working sleeve covers the lining from behind as her elbow opens',
  t.after(()=>rmSync(out,{recursive:true,force:true}));
  execFileSync(process.execPath,['scripts/play/motor-blocking.mjs',out,process.env.ROOK_FIT_COSTUME,'--audit-armhole']);
  const rows=JSON.parse(readFileSync(join(out,'armhole.json')));
- assert.deepEqual(rows.map(r=>r.frame),[0,110,115,125,132,141,147,159]);
+ assert.deepEqual(rows.map(r=>r.frame),[0,110,113,114,115,125,132,141,147,159]);
  for(const r of rows){
   for(const surface of ['jacket','sleeve','pauldron'])
    assert.ok(r[surface]>80000,'missing '+surface+' at '+r.frame);
@@ -969,11 +979,11 @@ test('the tailored portraits have no exposed pinholes during the handover',
   }
   assert.deepEqual(row.rook,[],'Rook opening at '+i);
   assert.deepEqual(row.kade,row.diagonal,'enclosed opening at '+i);
-  // The fitted rim meets the jacket in projection at 93–96. Its tip
-  // opens to the exterior at (1136,391). Keep the four-neighbour
-  // test above and admit only these individual exterior corners.
+  // The rolling rim now closes the old exterior corners at 93–95.
+  // At 96 its one diagonal connection to the exterior moved up
+  // five pixels. Reject any enclosed gap or additional corner.
   for(const gap of row.diagonal){
-   const expected=i>=93&&i<=96?[i,1135,392,1,'jacket','pauldron-scored']:
+   const expected=i===96?[96,1135,387,1,'jacket','pauldron-scored']:
     i===127?[127,1173,339,1,'head','equipment']:
     [128,1414,396,1,'equipment','pauldron-scored'];
    assert.deepEqual([i,gap.x,gap.y,gap.pixels,...gap.parts],expected);

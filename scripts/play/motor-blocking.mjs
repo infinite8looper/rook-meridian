@@ -395,7 +395,7 @@ function take(t){
 const rearShoulder=[-.23,.08,-.226];
 if(auditArmhole){
  inspection=[-rearShoulder[0],rearShoulder[1],rearShoulder[2]];
- const frames=process.argv.includes('--sweep')?Array.from({length:160},(_,i)=>i):[0,110,115,125,132,141,147,159];
+ const frames=process.argv.includes('--sweep')?Array.from({length:160},(_,i)=>i):[0,110,113,114,115,125,132,141,147,159];
  const rows=frames.map(n=>({frame:n,...armholeCoverage(take(n/60),width)}));
  writeFileSync(join(out,'armhole.json'),JSON.stringify(rows,null,2));
  process.exit(0);

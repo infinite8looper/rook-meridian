@@ -22,7 +22,7 @@ function rearReview(before,current){
 </section>`;
 }
 
-export function sleeveReview(before,current,armhole=false){
+export function sleeveReview(before,current,armhole=false,keyArm=false){
  const rows=[
   ['Opening',0,'',834,330],
   ['Reach',132,'reach',794,300],
@@ -37,7 +37,7 @@ export function sleeveReview(before,current,armhole=false){
    '-frames:v','1','-pix_fmt','rgb24',join(current,file)]);
   return `<section id="pose${n}">
 <h2><a href="timing.html#frame=${n}">${name} · frame ${n} ↗</a></h2>
-<div><span>Painting</span><span>Earlier take</span><span>Refitted sleeve</span></div>
+<div><span>Painting</span><span>Earlier take</span><span>${keyArm?'Revised shoulder motion':'Refitted sleeve'}</span></div>
 <a href="${file}"><img width="1278" height="426" alt="${name}, from Kade’s shoulder plate to her cuff in the painting and both takes" src="${file}"></a>
 </section>`;
  });

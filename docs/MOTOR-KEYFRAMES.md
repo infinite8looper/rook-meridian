@@ -1,8 +1,71 @@
 # Hearth · fitting the handover to keyframes
 
-[Shoulder seam](http://127.0.0.1:9222/sewn/timing.html#frame=159) · [Rear inspection](http://127.0.0.1:9222/sewn/sleeve.html#rear) · [Kade’s key arm](http://127.0.0.1:9222/lining/timing.html#frame=159) · [Sleeve close-ups](http://127.0.0.1:9222/lining/sleeve.html) · [Elbow fold](http://127.0.0.1:9222/crease/timing.html#frame=0) · [Kade’s upper sleeve](http://127.0.0.1:9222/seamline/timing.html#frame=159) · [Rook’s gaze](http://127.0.0.1:9222/lookout/timing.html) · [Kade’s grip](http://127.0.0.1:9222/clasp/timing.html) · [Arm and joint overlay](http://127.0.0.1:9222/keyarm/timing.html) · [Reaching shoulder views](http://127.0.0.1:9222/sewn/reaching/index.html) · [Previous sleeve](http://127.0.0.1:9222/twill/timing.html) · [Earlier guard](http://127.0.0.1:9222/bevel/timing.html) · [Previous shoulder fit](http://127.0.0.1:9222/socket/timing.html) · [Braced shoulder views](http://127.0.0.1:9222/clasp/shoulder/index.html) · [Braced arms](http://127.0.0.1:9222/brace/timing.html) · [Earlier reach](http://127.0.0.1:9222/load/timing.html) · [Earlier mounts](http://127.0.0.1:9222/saddle/timing.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/clasp/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/clasp/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/clasp/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/clasp/speech/index.html) · [Between at 144](http://127.0.0.1:9222/clasp/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/clasp/vowel.html) · [Proportions](http://127.0.0.1:9222/clasp/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/clasp/voice.mp4) · [Silent](http://127.0.0.1:9222/clasp/turn.mp4) · [Opening](http://127.0.0.1:9222/clasp/index.html) · [Look down](http://127.0.0.1:9222/clasp/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/clasp/reach/index.html) · [Push](http://127.0.0.1:9222/clasp/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/clasp/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/clasp/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/clasp/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/clasp/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Latest comparison](http://127.0.0.1:9222/key-shoulder/timing.html#frame=132) · [Full shot](http://127.0.0.1:9222/key-shoulder/index.html) · [Rebuild the comparison](#rebuild-the-paired-review)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
+
+## Kade’s working shoulder
+
+The arm on picture left passes the key. Compare [Reach](http://127.0.0.1:9222/key-shoulder/timing.html#frame=132) and [Push](http://127.0.0.1:9222/key-shoulder/timing.html#frame=159) with the [three painted poses](http://127.0.0.1:9222/key-shoulder/sleeve.html). In **Show joints**, solid dots mark the rig. Dashed rings estimate the joint centres under the painted coat. They appear only on paused frames 0, 132 and 159. Glance reuses the opening targets. At normal speed watch where the outer pocket meets the plate. The [reverse views](http://127.0.0.1:9222/key-shoulder/reaching/index.html) follow the plate, so judge displacement in the fixed main shot. Use **Mark frame** to share a point on this take only.
+
+1. Preserve the approved neutral geometry and the existing dressing pattern. Fit the five ceramic details and sixteen outline supports against all three independent guides. Solving just for a moving rigid mount with no contact constraints allowed about 45 mm of travel relative to the shoulder. Reject that solution. Smaller fits traded a worse opening for a better push or crossed the sleeve.
+2. Keep the existing rigid mount and its load-bearing roll. Sweep small changes in clavicle protraction, elevation and elbow swivel through the actual dressed pose with the wrist target fixed. Relative to 0ccc9623, the reach coefficients change by (+0.008, −0.042, +0.009) radians and the end values by (+0.014, −0.008, −0.023). These are controls of the existing continuous curves. Keep both onset and release. Check the outline, seam, armpit, lining and contact at intermediate times before committing to a movie.
+3. Limiting edge stretch still let adjacent triangles hinge through one another in the posterior armpit. In the neutral mesh pair each shared edge’s opposite corners across the fold. Limit their compression to 25% before each edge relaxation. This preserves bending outside the patch. Move the lining half a millimetre farther under the rear yoke. The previous eight sampled views missed one exposed pixel at 113 and four at 114. Keep those frames in the quick audit and run the complete sweep for sign-off.
+4. The new shoulder motion made the pocket hollow 14.26 pixels deep at Reach. Return 1.8 mm to the outer sleeve between the lower folds. The hollow measures 12.49 pixels with the same projected sections and the same 14-pixel limit.
+5. For the visible load under the plate, use the posed shell vertices as samples for soft contact shading on the padding, sleeve and coat. The effect fades over 31 mm. The same 3D distances apply to all cameras. The sleeve and shoulder checks remain independent of the lighting.
+
+| Guide at 1672 × 941 | Shoulder miss, px | Elbow miss, px | Mean plate detail miss, px | Mean outline miss, px |
+| --- | ---: | ---: | ---: | ---: |
+| Opening | 26 → 26 | 27 → 27 | 23.9 → 23.9 | 18.0 → 18.0 |
+| Reach | 34 → 27 | 16 → 16 | 17.0 → 14.0 | 9.8 → 10.2 |
+| Push | 42 → 40 | 36 → 33 | 27.5 → 25.2 | 15.1 → 13.2 |
+
+The reach outline is a little worse. The shoulder is still high at full extension and the shapes of the lower rim and pocket differ visibly. The shoulder in the painting is inferred from the clothing, so a small numerical gain alone cannot settle the visual question.
+
+Across the 160 frames the new fit moves the shoulder by at most 8.81 mm and the elbow by at most 8.85 mm. Peak elbow-angle change falls from 1.04° to 0.94° per frame at 60 Hz. The measured hand position agrees within floating point precision. The key, grip, head, chest and speech controls agree exactly. Check those independently with `--key-arm`, which permits both clavicle axes and swivel to change. Use the stricter `--shoulder` for elevation alone.
+
+All 281 fold constraints act on the existing 870-face patch. The 245 measured upper-arm edges show up to 23.0% change from the neutral pattern, up from 21.6%. Minimum working sleeve clearance fell from 1.8 to 0.9 mm. None of the checked lining, wrist or plate crossings occurred. The rear material pass measured zero exposed lining pixels across the take. In the main view the moving plate now leaves a single diagonal exterior corner at (1135, 387) on frame 96. The previous one at (1135, 392) on frames 93–96 disappeared. Keep checking for actual enclosed holes separately.
+
+The [motion chart](http://127.0.0.1:9222/key-shoulder/motion.html) uses the same KTH record as the original timing study. Kade’s forearm marker crosses half displacement two frames after the hand (33 ms at 60 Hz). The giver in the baton example trails by 29 samples (242 ms at 120 Hz). Kade has a shorter, supported push. Use the example to check the order of motion. For a closer timing fit seek a seated slide with continuous table contact before changing the performance clock.
+
+### Rebuild the paired review
+
+Use the same close-up wardrobe in both checkouts. Keep the studies outside the served game. The local review server root contains only review files. The following commands use the Mac study locations. Run each capture from its own checkout. Keep each directory tied to one revision so pins remain meaningful.
+
+~~~sh
+root="$HOME/Library/Application Support/Rook Meridian/Hearth"
+reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
+cache="$HOME/Library/Caches/Rook Meridian/shoulder"
+costume="$cache/cast"
+mkdir -p "$costume" "$root"
+# Rebuild once if missing. Use Node 22 with the Python tools on PATH.
+MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
+MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
+MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
+# At 0ccc9623 use take="$root/sewn". On this revision use the following.
+take="$root/key-shoulder"
+node scripts/play/motor-blocking.mjs "$take" "$costume" --voice --supersample --workers=4 --sweep
+for mode in reaching shoulder grip rook speech
+do
+  node scripts/play/motor-blocking.mjs "$take" "$costume" --supersample "--inspect-$mode"
+done
+node scripts/play/motor-mouth-review.mjs "$take/jaws"
+node scripts/play/motor-vowel-review.mjs "$take"
+node --max-old-space-size=6144 scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$take/neutral"
+# On this revision, restore missing inputs as needed. Both Python scripts check the files.
+mkdir -p "$cache/models"
+mp=https://storage.googleapis.com/mediapipe-models
+curl -fL "$mp/face_landmarker/face_landmarker/float16/1/face_landmarker.task" -o "$cache/models/face_landmarker.task"
+curl -fL "$mp/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite" -o "$cache/models/selfie.tflite"
+curl -fL https://raw.githubusercontent.com/KTH-RPL/handovers_dataset/main/one_saved_handover_New.zip -o "$cache/handover.zip"
+node scripts/play/motor-blocking.mjs "$take" "$costume" --audit-armhole --sweep
+node scripts/play/motor-blocking.mjs "$cache/ids" "$costume" --head-mattes
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$cache/handover.zip" --review "$take"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$root/sewn" "$take" "$cache/ids" "$cache/models" --key-arm --report --speech
+node scripts/play/motor-timing-review.mjs "$root/sewn" "$take" --key-arm
+server="$PWD/scripts/previews/static-server.mjs"
+(cd "$root" && node "$server" 9222)
+~~~
 
 ## Reproduce the study
 

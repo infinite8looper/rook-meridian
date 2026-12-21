@@ -67,6 +67,19 @@ function tissue({xyz,mesh,first,second},part){
   if(t||yoke||inner)scapula.push([j,t,yoke,inner]);
  }
  const ids=[...nodes.keys()];
+ // Edge lengths alone allow two triangles to hinge back onto each
+ // other. Limit compression between their opposite corners along
+ // the rear axillary fold. Leave the front and collar free to slide.
+ const opposite=new Map(),spans=[];
+ for(const face of faces)for(let k=0;k<3;k++){
+  const [a,b,c]=[0,1,2].map(j=>ids[face[(k+j)%3]]);
+  const key=Math.min(a,b)*xyz.length+Math.max(a,b);
+  const d=opposite.get(key);
+  if(d===undefined){opposite.set(key,c);continue}
+  const x=(xyz[3*c]+xyz[3*d])/2,y=(xyz[3*c+1]+xyz[3*d+1])/2,z=(xyz[3*c+2]+xyz[3*d+2])/2;
+  if(x<.105||x>.17||y<1.21||y>1.375||z>-.02)continue;
+  spans.push(edge(xyz,c,d,nodes.get(c).mobility,nodes.get(d).mobility));
+ }
  const arm=edges.filter(([a,b])=>Math.min(xyz[a],xyz[b])>.133&&Math.max(xyz[a+1],xyz[b+1])<1.305);
  if(!arm.length)throw Error('Missing covered upper arm');
  function inspect(p){
@@ -74,7 +87,7 @@ function tissue({xyz,mesh,first,second},part){
   const {hits}=crossings({vertices,triangles:faces},()=>true);
   const strain=arm.map(([a,b,l])=>Math.abs(Math.hypot(p[a]-p[b],p[a+1]-p[b+1],p[a+2]-p[b+2])/l-1));
   strain.sort((a,b)=>a-b);
-  return {faces:faces.length,crossings:hits.length,edges:arm.length,
+  return {faces:faces.length,crossings:hits.length,edges:arm.length,spans:spans.length,
    p95:strain[Math.floor(.95*strain.length)],maximum:strain.at(-1)};
  }
  function fit(p,f,pull){
@@ -85,10 +98,13 @@ function tissue({xyz,mesh,first,second},part){
     p[j+k]+=r*((1-v)*a+v*b-p[j+k]);
    }
   }
-  relax(p,edges,25,.90,1.14);
+  for(let it=0;it<25;it++){
+   relax(p,spans,1,.75,Infinity);
+   relax(p,edges,1,.90,1.14);
+  }
   for(const [j,t,yoke,inner] of scapula)for(let k=0;k<3;k++){
    p[j+k]+=t*(.012-.010*pull)*f[65][4*k+2];
-   p[j+k]+=.0025*yoke*f[65][4*k+2]+.002*inner*f[8][4*k+2];
+   p[j+k]+=.003*yoke*f[65][4*k+2]+.002*inner*f[8][4*k+2];
   }
  }
  return {fit,inspect};

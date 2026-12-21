@@ -206,7 +206,10 @@ function fitLining(xyz,sleeve){
   const inner=smooth((.153-x)/.045)*smooth((z+.018)/.021)*smooth((y-1.220)/.058)*smooth((1.324-y)/.030);
   const outer=smooth((x-.175)/.030)*smooth((y-1.224)/.069)*smooth((1.332-y)/.031);
   const cap=smooth((.155-x)/.036)*smooth((y-1.296)/.024)*smooth((1.355-y)/.034)*smooth((z+.040)/.030);
-  const taper=.003*inner+.006*outer-.009*cap;
+  // Carry the outer pocket over the hollow between the last two
+  // folds. Fade to zero before the cuff and the reinforced panel.
+  const pocket=smooth((x-.194)/.026)*smooth((y-1.203)/.021)*smooth((1.253-y)/.021);
+  const taper=.003*inner+.006*outer-.009*cap+.0018*pocket;
   if(front||back||taper)rows.push([j,front,back,taper]);
  }
  return (p,upper,along,up,side,elbow,shoulder)=>{
