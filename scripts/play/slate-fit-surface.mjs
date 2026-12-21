@@ -93,12 +93,12 @@ export function glove({wrist,handle,side}){
  return {p:new Float32Array(p),n:new Float32Array(n),c:new Float32Array(c),
   castIndex:new Uint32Array(indices),e:new Float32Array(p.length/3),castRevision:1,digits};
 }
-export function slateCast(dir){
+export function slateCast(dir,stride){
  const fits={},models={},lighting={};
  for(const role of roles){
   const cast=deserialize(readFileSync(join(dir,role.replace(' ','-')+'.bin')));
   if(cast.role!==role.replace(' ','-'))throw Error('Wrong standing asset');
-  models[role]={cast,solve:slateRig(cast)};
+  models[role]={cast,solve:slateRig(cast,stride)};
  }
  const pose=(actor,...rest)=>{fits[actor.role]=models[actor.role].solve(actor,...rest)};
  const adjust=m=>{

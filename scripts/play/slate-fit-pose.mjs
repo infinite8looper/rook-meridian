@@ -32,7 +32,7 @@ function link(a,b,pole,U,V){
  const t=(d*d+U*U-V*V)/(2*d);
  return plus(plus(a,scale(axis,t)),scale(normal,Math.sqrt(U*U-t*t)/len(normal)));
 }
-export function slateRig({marks,xyz,layers,role,page}){
+export function slateRig({marks,xyz,layers,role,page},stride){
  const medic=role==='medic',watch=role==='port-watch';
  const limbs=[-1,1].map(side=>{
   const prefix=side===1?'right-':'left-';
@@ -49,12 +49,13 @@ export function slateRig({marks,xyz,layers,role,page}){
   const origin=[actor.x,0,cart[2]+actor.z+(medic?.046-extension:watch?.20:0)];
   const rate=medic?1.08:1.19;
   // Work in metres relative to the guide's trolley displacement.
-  const along=walk-4.204928+2.65625+4*rate+(medic?.008:watch?.686:.605);
+  const key=stride?.(actor.role,time);
+  const along=walk-4.204928+2.65625+4*rate+(medic?.008:watch?.686:.605)+(key?.phase??0);
   const active=ease(walk/.44);
   const phase=2*Math.PI*(step(along,30,true,medic).u-.031);
   const reach=Math.cos(phase)*active,load=Math.sin(phase)*active;
   const waist=orient(0,.033*load,-.063*reach);
-  const shift=[load*.034,0,-.005*Math.sin(phase*2)*active];
+  const shift=[load*.034+(key?.sway??0),0,-.005*Math.sin(phase*2)*active];
   const hips=()=>frame(waist,pivot,plus(pivot,shift));
   const level=hips();
   let drop=-.009-.03*active*Math.cos(phase-.25)**2;
@@ -63,6 +64,7 @@ export function slateRig({marks,xyz,layers,role,page}){
    let floor=Infinity;
    for(const [y,z]of sole)floor=Math.min(floor,shoe[4]*y+shoe[5]*z);
    const ankle=[side*(medic?.092:.112),lift-floor,active*f.z-.038];
+   if(key?.roll)ankle[2]+=key.roll(sole,active*f.angle,f,rate);
    const hip=apply(level,H);
    const dy=ankle[1]-hip[1]+Math.sqrt((T+B-.003)**2-(ankle[0]-hip[0])**2-(ankle[2]-hip[2])**2);
    drop=(drop+dy-Math.hypot(drop-dy,.007))/2;
