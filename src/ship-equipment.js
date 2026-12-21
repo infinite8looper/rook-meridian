@@ -399,10 +399,20 @@ function visitPlayerEquipment(craft,r){
  const spec=U.secondaries[p.secondary];if(spec){const rack=missileRackFrame(craft);r.fitting?.('Launcher',{key:'launcher',index:p.secondary,label:'Launcher'});r.mesh(rack.key,rack.model,rack.pos,.36,rack.basis);for(const round of missileRackRounds(craft))r.mesh('rack-round-'+p.secondary,()=>Items.projectile(spec),round.pos,.22,rack.basis);}
 }
 function missileBody(kind='missile'){return Items.projectile({name:kind,kind})}
-function drawRocketPlume(r,pos,axis,mesh,size,kind,burn){
- if(burn<=0)return;
+function drawRocketPlume(r,pos,axis,mesh,size,kind,burn,round=null){
+ if(burn<=0&&!coolingDrives(r,round,worldClock))return;
  const heavy=kind==='torpedo',ion=kind==='disruptor'||kind==='emp';
  const nozzle=V.add(pos,V.mul(axis,contactTree(mesh).lo[2]*size)),length=burn*size*(heavy?18:13);
+ if(r.jets){
+  // The moving emitter uses the same history and depth path as the
+  // ship. Keep the effective throat inside the rim of each rocket.
+  const radius=size*(mesh.nozzleRadius||(heavy?.21:.135)),fuel=ion?[.27,.71,1]:[1,.61,.25];
+  const power=burn*Math.max(0,((heavy?5.9:4.28)*size/radius-2.7)/4.7);
+  queueDriveJet(r,nozzle,V.mul(axis,-1),radius,power,fuel,worldClock*9+(round?.missileIndex||0)+101,
+   1,round,0,worldClock,null,true);
+  if(burn>0)r.glow(nozzle,ion?'#bcefff':'#ffcc86',radius*3*burn);
+  return;
+ }
  const core=V.sub(nozzle,V.mul(axis,length*.22)),mid=V.sub(nozzle,V.mul(axis,length*.61)),end=V.sub(nozzle,V.mul(axis,length));
  r.beam(nozzle,core,ion?'#c6efff':'#ffdc94',size*.28*burn);
  r.beam(core,mid,ion?'#8bd5ff':'#ffa362',size*.21*burn);

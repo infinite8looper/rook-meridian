@@ -543,6 +543,16 @@ function receivingWarmup(t,r){
  }else pass.until=performance.now()+3;
  return pass;
 }
+function drawFlyingRound(r,b,a=V.unit(b.vel)){
+  const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
+  const size=b.roundScale??.22;
+  r.mesh('flying-missile-'+(b.warhead?.name??b.missileIndex??b.missileKind),()=>body,b.pos,size,basis);
+  // Leave the tube before lighting. A spent motor coasts after its
+  // rated burn while the last luminous gas escapes behind the round.
+  const ignition=smoothStep(clamp((b.age-.055)/.12,0,1));
+  const power=b.burn>0&&b.age>=b.burn?0:ignition;
+  drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
+}
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
@@ -591,10 +601,7 @@ function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=
  if(sortie?.echo)drawGateEcho(r,sortie);
  drawMissionCarrierCloak(r);renderDetonations(r);drawExpeditionSalvo(r);drawIsarSalvo(r);renderBeams(r);
  for(let b of bolts){const a=V.unit(b.vel);if(b.missileModel){
-  const spec=b.warhead||U.secondaries[b.missileIndex],body=spec?Items.projectile(spec):missileBody(b.missileKind),basis=lookAt(b.pos,V.add(b.pos,a)).basis;
-  const size=b.roundScale??.22;
-  r.mesh('flying-missile-'+(b.warhead?.name??b.missileIndex??b.missileKind),()=>body,b.pos,size,basis);
-  drawRocketPlume(r,b.pos,a,body,size,b.missileKind,smoothStep(clamp((b.age-.055)/.12,0,1)));
+  drawFlyingRound(r,b,a);
   continue;
  }
  const trail=b.builtGateSource&&b.gunSpec?.trail;

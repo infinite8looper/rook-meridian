@@ -21,6 +21,7 @@
   function ytube(m,x,z,y1,y2,r1,r2,c,n=10,e=0){frustum(m,[x,y1,z],[x,y2,z],r1,r2,c,n,e);}
   function ring(m,center,r,w,col,axis='y',n=20,e=0){const points=Array.from({length:n},(_,i)=>{const a=TAU*i/n;return add(center,axis==='y'?[r*Math.cos(a),0,r*Math.sin(a)]:[r*Math.cos(a),r*Math.sin(a),0]);});for(let i=0;i<n;i++)frustum(m,points[i],points[(i+1)%n],w,w,col,5,e);}
   function normalize(m){const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<m.p.length;i++){let j=i%3;lo[j]=Math.min(lo[j],m.p[i]);hi[j]=Math.max(hi[j],m.p[i]);}const k=4/Math.max(...sub(hi,lo)),center=avg([lo,hi]);for(let i=0;i<m.p.length;i++)m.p[i]=(m.p[i]-center[i%3])*k;
+    if(m.nozzleRadius)m.nozzleRadius*=k;
     if(m.feedPorts)m.feedPorts=m.feedPorts.map(port=>mul(sub(port,center),k));
     if(m.boostNozzle){m.boostNozzle.point=mul(sub(m.boostNozzle.point,center),k);m.boostNozzle.radius*=k;}
     if(m.boostFoot)m.boostFoot=mul(sub(m.boostFoot,center),k);
@@ -530,8 +531,22 @@
       const A=outline(-.015),B=outline(.015),center=avg([...A,...B]);join(m,A,B,steel);cap(m,A,white,0,center);cap(m,B,silver,0,center);
       const line=at(1.01,-.02,0);frustum(m,line,add(line,[0,0,.17]),.008,.008,gold,6);
     }
-    ztube(m,0,0,-.97,-.90,r*.74,r*.69,steel,n);
-    ztube(m,0,0,-.975,-.973,r*.55,r*.55,'#e6ab71',n,.76);
+    // A recessed, unlit ceramic bell. Keep the original axial extent
+    // for the launcher rails and derive the gas radius from its aperture.
+    const circle=(radius,z)=>Array.from({length:n},(_,i)=>[radius*Math.cos(TAU*i/n),radius*Math.sin(TAU*i/n),z]);
+    const lip=circle(.74*r,-.975),opening=circle(.55*r,-.975),throat=circle(.35*r,-.923);
+    join(m,lip,circle(.69*r,-.91),steel);
+    const band=(outer,inner,tone,inside)=>{
+      for(let i=0;i<n;i++){
+        const j=(i+1)%n,shade=tint(tone,i%4===0?.7:i%2?.91:1);
+        tri(m,outer[i],outer[j],inner[j],shade,0,inside(i));
+        tri(m,outer[i],inner[j],inner[i],shade,0,inside(i));
+      }
+    };
+    band(lip,opening,'#a69378',()=>[0,0,-.92]);
+    band(opening,throat,'#564235',i=>[lip[i][0],lip[i][1],-.94]);
+    cap(m,throat,black,0,[0,0,-.91]);
+    m.nozzleRadius=r*.55;
     return normalize(m);
   }
   function launcherRack(item){const m=fresh(),heavy=item.kind==='torpedo';block(m,[0,-.48,0],[heavy?.9:1.35,.18,2.7],steel);for(const x of (heavy?[0]:[-.32,.32])){block(m,[x,-.34,0],[.1,.1,3],dark);for(const z of [-.9,.9])block(m,[x,-.22,z],[.36,.18,.14],silver);}block(m,[0,-.58,-.5],[.5,.15,.8],dark);return m;}

@@ -34,6 +34,20 @@ node scripts/play/flight-lab.mjs "$root/practice"
 node --test tests/{maneuver-wake,drive-exhaust,flight-lab}.test.mjs
 ```
 
+## Flight Dart
+
+[Primary profile](http://127.0.0.1:9222/dart/) · [Rear quarter](http://127.0.0.1:9222/dart/rear/) · [Full-power guide](reference/flight-dart/burn.png) · [Prompt](reference/flight-dart/burn-prompt.txt)
+
+The guide uses two frame-12 views of the actual round before adding new effects. The study fires the Waylark’s fitted rack with a target 510 units ahead and follows that projectile for 183 ticks. The camera tracks the moving round to expose the nozzle. This view isolates the projectile from the parent hull. Also use Missile in the practice flight to see release at normal pilot scale.
+
+The first close-up revealed the gas was briefly disconnected. The first packet now remains against the aperture throughout a burn. Geometry defines the radius and the aft limit. The nozzle of a cold round was always yellow, so it now has a recessed ceramic throat and metal rim with no baked-in incandescence. The original end positions and fin clearance remain fixed. First ignition comes after 55 ms, full power after 175 ms. The Flight Dart burns for 2.75 s, then coasts. Check frames 164, 166, 168, 171 and 182 as existing particles disperse. The remaining wisps are straighter than the guide. Review readability of the distant nozzle separately from this close-up. Include disrupters, EMP rounds, heavy torpedoes, launchers seen from below, and the scripted salvos in subsequent passes.
+
+```sh
+node scripts/play/maneuver-study.mjs "$root/dart" --movie --dart
+node scripts/play/maneuver-study.mjs "$root/dart/rear" --movie --dart --oblique
+node --test tests/{rocket-wake,missile-rack-seating,drive-exhaust}.test.mjs
+```
+
 ## Remaining motion families
 
 These are review obligations, including variants and mission-specific overrides. Use the [physical inventory](VISUAL-INVENTORY.md) for individual models and locations. Each row needs separate evidence before it can close.

@@ -40,7 +40,7 @@ function driveWake(r,body,slot,jet){
  if(history.length&&dt===0)history[history.length-1]=sample;else history.push(sample);
  return history;
 }
-function queueDriveJet(r,origin,axis,radius,power,color,phase,spread=1,body=null,slot=0,clock=phase/9,right=null){
+function queueDriveJet(r,origin,axis,radius,power,color,phase,spread=1,body=null,slot=0,clock=phase/9,right=null,rocket=false){
  const length=radius*(2.7+4.7*power),pos=V.add(origin,V.mul(axis,length*.5)),proj=r.project(pos);
  if(proj.z+length<.2)return;
  const pixels=radius*(r.canvas?.height||720)/(2*(r.lens?.[1]||.6)*Math.max(.2,proj.z));
@@ -52,7 +52,7 @@ function queueDriveJet(r,origin,axis,radius,power,color,phase,spread=1,body=null
  const coverage=Math.min(1,(pixels-.12)/.55);
  const salt=Math.round(phase-clock*9+slot*53+(body?.id||0)*17);
  const jet={origin,axis,radius:radius*spread,length,core:spread-1,color,coverage,
-  time:clock,salt,pixels,right,maneuver:!!body?.maneuver,flux:smoothStep(clamp(power/(body?.maneuver?1.6:.12),0,1))};
+  time:clock,salt,pixels,right,rocket,maneuver:!!body?.maneuver,flux:smoothStep(clamp(power/(rocket?4:body?.maneuver?1.6:.12),0,1))};
  if(body&&pixels>=.6&&spread===1)jet.history=driveWake(r,body,slot,jet);
  if(r.gl)r.jets.push(jet);else r.faces.push({jet,proj});
 }
@@ -85,25 +85,32 @@ function visitDrivePackets(jet,emit){
  const budget=12+52*smoothStep(clamp((pixels-.45)/6,0,1));
  // Short lateral pulses have a tight hot centre and fine outer
  // streaks. Preserve the simulation clock for velocity inheritance.
- const pulse=jet.maneuver;
+ const pulse=jet.maneuver,rocket=jet.rocket;
  // A small socket ejects gas through its visible length much faster
  // than a carrier does. Long residence times on a fighter leave isolated
  // puffs far to the side of the nozzle during a hard change of course.
  const small=core||pulse?0:1-smoothStep(clamp((r-.3)/.55,0,1));
- const life=pulse?.118:.21+.035*Math.min(3,r)-.122*small;
- const throatLife=pulse?.05:.08547-.036*small;
+ const life=rocket?.078:pulse?.118:.21+.035*Math.min(3,r)-.122*small;
+ const throatLife=rocket?.029:pulse?.05:.08547-.036*small;
  const right=jet.right||V.unit(V.cross(Math.abs(jet.axis[1])>.95?[1,0,0]:[0,1,0],jet.axis));
  const up=V.cross(jet.axis,right);
  // Evenly spaced short-lived packets keep the throat incandescent as
  // the slower, irregular outer stream sheds material downstream.
  const hot=V.mix(color,[.94,.98,1],.68);
  for(let i=0;i<8;i++){
-  const u=(time/throatLife+salt*.37+i/8)%1,age=u<0?u+1:u;
+  // Keep one packet in the mouth of a rocket. At high magnification
+  // the first moving core sample can be a whole radius away from it.
+  if(rocket&&i===0){
+   emit(V.add(jet.origin,V.mul(jet.axis,.45*r)),jet.axis,r*.94,r*1.66,
+    hot,jet.flux*jet.coverage,core,0);
+   continue;
+  }
+  const u=(time/throatLife+salt*.37+i/(rocket?7:8))%1,age=u<0?u+1:u;
   const source=drivePacketSource(jet,age*throatLife);
-  const d=age*source.length*(pulse?.49:.34);
+  const d=age*source.length*(rocket?.55:pulse?.49:.34);
   const center=V.add(source.origin,V.mul(source.axis,d));
   const alpha=source.flux*jet.coverage*Math.min(1,age*9)*(1-age)**2*(source.opacity??1);
-  emit(center,source.axis,r*((pulse?.75:.64)-.22*age),Math.min(d+.2*r,r*.84+source.length*(pulse?.14:.05)),
+  emit(center,source.axis,r*((rocket?.85:pulse?.75:.64)-.22*age),Math.min(d+.2*r,r*.84+source.length*(rocket?.115:pulse?.14:.05)),
    V.mix(hot,color,age),alpha,core,age);
  }
  for(let i=0;i<budget;i++){
@@ -115,7 +122,8 @@ function visitDrivePackets(jet,emit){
   const packet=driveSeeds[(birth*31+i*47+salt)&255];
   const source=drivePacketSource(jet,age*period);
   const angle=packet.angle+packet.drift*age;
-  const drift=r*packet.radial*(.45+age*age*(mist?2.4:strand?1.3:.85));
+  const cone=rocket?(mist?4.8:strand?3.4:1.55):(mist?2.4:strand?1.3:.85);
+  const drift=r*packet.radial*(.45+age*age*cone);
   // Keep the exhaust cone in the nozzle's frame at emission. A vertical
   // climb must not flip the old gas to the other side of the ship.
   const x=source.right||right,y=source.right?V.cross(source.axis,x):up;
@@ -123,7 +131,7 @@ function visitDrivePackets(jet,emit){
   const distance=source.length*age*(.86+.14*age)*packet.speed*(strand?1.25:mist?.83:1);
   const center=V.add(source.origin,V.add(cross,V.mul(source.axis,distance)));
   const width=r*packet.size*(pulse?.86:1)*(strand?.075+.075*age:mist?.94+age:.54+.56*age);
-  const stretch=pulse?(strand?.2:.155):(strand?.055:mist?.095:.115)+small*(strand?.145:.056);
+  const stretch=rocket?(strand?.215:.135):pulse?(strand?.2:.155):(strand?.055:mist?.095:.115)+small*(strand?.145:.056);
   const half=Math.min(distance+.09*r,width+source.length*packet.size*stretch);
   // A packet follows its birth velocity. Its luminous streak traces the
   // bend along the stream instead of pointing squarely across the wake.

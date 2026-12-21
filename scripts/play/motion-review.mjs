@@ -1,0 +1,52 @@
+// Write a local review index. Link to the actual products of each build,
+// never a frozen screenshot copied into a second documentation tree.
+import {existsSync,statSync,writeFileSync} from 'node:fs';
+import {resolve,join} from 'node:path';
+const folder=process.argv[2];
+if(!folder)throw Error('Supply the local review root');
+const out=resolve(folder);
+const shots=[
+ ['Waylark','Steering and braking','strafe/12.png','Compare frames 12 and 28 with the paintings. Check the old jets as the opposite pair starts at 24.',
+  [['Compare','strafe/'],['Rear quarter','strafe/rear/']]],
+ ['Flight Dart','Release and ignition','dart/12.png','Check the gap at the nozzle through ignition and the last gas clearing the lip after frame 165.',
+  [['Compare','dart/'],['Rear quarter','dart/rear/']]],
+ ['Motor pool','Kade lets go','release/release/render.png','Watch the hand lift from the key after frame 159. Only the preceding seated handover has been accepted.',
+  [['Play with voice','release/voice.mp4'],['Compare','release/release/'],['Earlier take','posture/timing.html#frame=159']]],
+ ['Hearth apron','Stretcher transfer','apron/crew/fitted.png','Follow the elbows, gloves, planted heel and trailing toe. Use the overhead view to check the apparent overlap with the blanket.',
+  [['Second stride','apron/transfer/'],['Compare','apron/crew/'],['First walk','apron/crew/walk.mp4']]],
+ ['Arrivals bar','At the window','booth/study.png','A single seated pose. Check the fit around the cup handle, both elbows, and Kade’s fingers at the cuff.',
+  [['Compare','booth/']]],
+ ['Tobin’s workshop','Senet turns','doorfit/listen/listen-75.png','Five sampled poses. Follow the gaze and chin above the collar, then check the shoulder and harness.',
+  [['Step through','doorfit/listen/'],['First pose','doorfit/']]]
+];
+const file=link=>join(out,link.split('#')[0]+(link.endsWith('/')?'index.html':''));
+const available=link=>existsSync(file(link))&&statSync(file(link)).size>0;
+const cards=shots.map(([place,title,still,focus,links])=>{
+ const ready=links.filter(([,link])=>available(link));
+ if(!available(still)||!ready.length)throw Error('Missing review for '+place);
+ const date=statSync(file(still)).mtime.toISOString();
+ return `<article><a href="${ready[0][1]}"><img alt="${place} motion study" src="${still}?v=${Date.parse(date)}"></a>
+ <div><small>${place}</small><h2>${title}</h2><p>${focus}</p>
+ <nav>${ready.map(([label,url])=>'<a href="'+url+'">'+label+'</a>').join('')}</nav></div></article>`;
+}).join('\n');
+if(!available('practice/practice.html'))throw Error('Build the practice flight first');
+writeFileSync(join(out,'motion.html'),`<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Rook Meridian · Motion review</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1018;color:#f1ede3;font:16px/1.45 system-ui;margin:2rem auto;padding:0 1.3rem;max-width:1160px}
+small{color:#e8b776;text-transform:uppercase;letter-spacing:.13em;font-size:12px;font-weight:650}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,50px);letter-spacing:-.04em}
+p{color:#c2cdd9;font-size:15px;max-width:74ch;margin:.4rem 0 1rem}
+a{color:#bce4ee;text-underline-offset:4px}a:focus-visible,a:hover{color:white}
+header,nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:1.6rem}
+header a{padding:.65em 1em;color:#102232;background:#faCA83;border-radius:5px;font-weight:650;text-decoration:none}
+header a:hover{background:#ffe1aa;color:#102232}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:1.4rem}
+article{display:flex;flex-direction:column;background:#151e2a;border:1px solid #273648;border-radius:9px;overflow:hidden}
+article div{padding:1.15rem;flex:1;display:flex;flex-direction:column}nav{margin-top:auto;font-weight:600;font-size:15px}
+img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;display:block;background:#0b131e}
+</style>
+<header><div><small>Rook Meridian · Development</small><h1>Motion review</h1>
+<p>Open a study to compare the game models with their painted guides. For feedback, include the shot, camera and frame. Practice runs the game with a temporary pilot and muted sound.</p></div>
+<a href="practice/practice.html">Fly the Waylark ↗</a></header>
+<main>${cards}</main></html>`);
