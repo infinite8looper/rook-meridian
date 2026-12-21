@@ -70,6 +70,22 @@ node scripts/play/maneuver-study.mjs "$root/impact/rear" --movie --impact --obli
 node --test tests/{field-ripple,flight-lab,blast-motion,guided-blast*,mine-area-blast}.test.mjs
 ```
 
+## Salvage tractor · Water case
+
+[Live contact replay](http://127.0.0.1:9222/practice/practice.html#tractor) · [Frame comparison](http://127.0.0.1:9222/tractor/) · [Other side](http://127.0.0.1:9222/tractor/rear/)
+
+The test starts a water case 500 units from the Waylark socket. Play at 60 Hz. Frame 0 checks the [drifting case](reference/tractor-contact/drift.png) and [prompt](reference/tractor-contact/drift-prompt.txt). Render it from the current game before making the next reference. Frame 18 checks the [contact guide](reference/tractor-contact/hook.png) and [prompt](reference/tractor-contact/hook-prompt.txt). Both paintings used built-in imagegen. The actual frame uses individually modeled hinge pins, journals, levers, handle rings and fasteners.
+
+The initial ray to the center would contact the underside, near (566,415) at 1280 × 800. The desired tie point on the painted face is around (652,410). Select a side from the socket direction, aim at the edge of its lower band, test the actual mesh for occluding hardware, and carry the contact along as the case turns. Five branches trace the exposed surface while the case returns. Mission pods and unusual freight still need their own socket and surface studies.
+
+I inspected both angles at frame 18 in Chrome WebGL, as well as the separate software frames. The far face hides the spark in WebGL. The case paint is cleaner and the spark whiter than in the guides. The software views omit the hot spot. This close camera follows the crate through the last frame before transfer, so inspect the final pickup separately in normal flight. Run Tractor in [practice](http://127.0.0.1:9222/practice/practice.html).
+
+```sh
+node scripts/play/maneuver-study.mjs "$root/tractor" --movie --tractor
+node scripts/play/maneuver-study.mjs "$root/tractor/rear" --movie --tractor --oblique
+node --test tests/{tractor-contact,tractor-filament,salvage-tractor,canvas-tractor-shaft}.test.mjs
+```
+
 ## Remaining motion families
 
 These are review obligations, including variants and mission-specific overrides. Use the [physical inventory](VISUAL-INVENTORY.md) for individual models and locations. Each row needs separate evidence before it can close.

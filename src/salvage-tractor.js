@@ -18,8 +18,9 @@ const looseCasePaint={
 const enamelByGood=new Map(Object.entries(looseCasePaint).flatMap(([color,names])=>names.map(name=>[name,color])));
 function looseCaseFinish(e){return (e.caseFinish??e.id)&7}
 function looseCaseBasis(finish,t){return V.basis(t*.22+finish*.72,.5,finish*.17)}
+function looseCaseEnamel(e){return e.repairSupply?'#808993':enamelByGood.get(e.good)||'#858064'}
 function drawLooseCase(e,r,t,range){
- const enamel=e.repairSupply?'#808993':enamelByGood.get(e.good)||'#858064';
+ const enamel=looseCaseEnamel(e);
  const finish=looseCaseFinish(e);
  const distant=range>150,basis=looseCaseBasis(finish,t);
  r.mesh('loose-case-'+enamel+'-'+finish+'-'+distant,()=>Landmarks.looseCase(finish,enamel,distant),e.pos,e.scale,basis);

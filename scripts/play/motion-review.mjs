@@ -12,6 +12,8 @@ const shots=[
   [['Compare','dart/'],['Rear quarter','dart/rear/']]],
  ['Flight Dart','Shield impact','impact/12.png','Compare the flash with the projected hull. Follow the hot fragments and the light on the nose as the gas fades. Switch to frame 18 for the shield.',
   [['Live replay','practice/practice.html#impact'],['Compare','impact/'],['Second angle','impact/rear/']]],
+ ['Salvage tractor','The catch','tractor/18.png','Compare the latches at rest and the first arcs at frame 18. Turn the view around to check that the contact stays on the far panel.',
+  [['Live replay','practice/practice.html#tractor'],['Compare','tractor/'],['Second angle','tractor/rear/']]],
  ['Slate','Receiving deck three','slate/stride/32.png','Watch both boots as weight shifts from heel to toe, then check the push bar and gloves against the end cap in profile.',
   [['Walk','slate/stride/'],['First pose','slate/'],['Hands','slate/grips.png'],['Profile','slate/side.png']]],
  ['Motor pool','Kade lets go','release/release/render.png','Watch the hand lift from the key after frame 159. Only the preceding seated handover has been accepted.',

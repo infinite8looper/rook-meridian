@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{vehicle} · Propulsion</title>
+<title>{vehicle} · Motion review</title>
 <style>
 body{max-width:1040px;margin:2em auto;padding:0 1rem;color:#d9e6f1;background:#101720;font:16px/1.5 system-ui}
 h1{font-size:1.5rem;margin:0}a{color:#9ee5ed}p{margin:.6em 0}section{position:relative;background:#0b131e}
@@ -14,28 +14,28 @@ output{font-variant-numeric:tabular-nums;color:#ffe4ab}small{display:block;color
 <section><video playsinline muted preload="auto" src="motion.mp4" poster="12.png"></video><img src="12.png" alt="Frame 12" id="still"><img hidden id="guide" alt="Painted guide for frame 12"></section>
 <nav><button id="play">Play</button><button id="slow">¼ speed</button><span id="marks"></span><label hidden><span id="ref">Frame 12</span> guide <input id="mix" type="range" min="0" max="100" value="0"></label></nav>
 <output aria-live="off"></output>
-<small>Live simulation and effects code, isolated on a dark background with the software renderer. The camera isolates the action. This view excludes HUD, secondary glow and shield overlays. <a id="other"></a> · <a href="flight.json">Frame data</a></small>
+<small>Live simulation and effects code, isolated on a dark background with the software renderer. The camera isolates the action. This view excludes HUD, secondary glow and screen overlays. <a id="other"></a> · <a href="flight.json">Frame data</a></small>
 <script>
 const find=s=>document.querySelector(s),video=find('video'),still=find('#still'),mix=find('#mix'),guide=find('#guide');
-const impact={impact},dart={dart},registered={registered},frames={frames},other=find('#other');
+const tractor={tractor},impact={impact},dart={dart},registered={registered},frames={frames},other=find('#other');
 other.textContent=registered?'Second angle':'Primary angle and painted guide';
 other.href=registered?'rear/':'../';
-let key=12;
+let key=tractor?18:12;
 function useGuide(i){
  key=i;find('#ref').textContent='Frame '+key;
- guide.src=(impact?(key===18?'ripple':'flash'):dart?'burn':key===12?'thrust':'brake')+'.png';guide.alt='Painted guide for frame '+key;
+ guide.src=(tractor?(key===18?'hook':'drift'):impact?(key===18?'ripple':'flash'):dart?'burn':key===12?'thrust':'brake')+'.png';guide.alt='Painted guide for frame '+key;
 }
-if(registered){useGuide(12);mix.parentNode.hidden=false}
+if(registered){useGuide(key);mix.parentNode.hidden=false}
 const marks=find('#marks'),output=find('output');
 const last=frames.at(-1);
 function caption(i){
- output.textContent='Frame '+i+' / '+last+'  ·  '+(impact?(i<9?'Contact':i<23?'Expansion':i<53?'Secondary vents':'Cooling'):dart?
+ output.textContent='Frame '+i+' / '+last+'  ·  '+(tractor?(i<15?'Reaching the case':'Hauling cargo'):impact?(i<9?'Contact':i<23?'Expansion':i<53?'Secondary vents':'Cooling'):dart?
   (i<4?'Clear of rail':i<11?'Ignition':i<165?'Under power':i<172?'Burnout':'Coasting'):
   i<6?'At rest':i<24?'D held · accelerating right':i<55?'D released · braking':'Settling');
  for(const b of marks.children)b.setAttribute('aria-pressed',Number(b.textContent)===i);
 }
 function show(i,opacity=0){
- if(registered)useGuide(impact&&i>=16?18:dart||i<24?12:28);
+ if(registered)useGuide(tractor?(i<15?0:18):impact&&i>=16?18:dart||i<24?12:28);
  video.pause();still.src=i+'.png';still.alt='Frame '+i;still.hidden=false;
  mix.value=opacity;guide.style.opacity=opacity/100;guide.hidden=!opacity;
  video.currentTime=(i+.25)/60;caption(i);
@@ -57,5 +57,5 @@ function buttons(){
 }
 video.onpause=video.onplay=video.onratechange=buttons;
 function tick(){if(!still.hidden)return;caption(Math.min(last,Math.floor(video.currentTime*60)));if(!video.paused)requestAnimationFrame(tick)}
-video.onplaying=tick;video.onended=()=>caption(last);caption(12);
+video.onplaying=tick;video.onended=()=>caption(last);caption(tractor?18:12);
 </script></html>

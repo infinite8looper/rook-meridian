@@ -74,15 +74,40 @@ export function dartContact(){
  }finally{Math.random=random}
 }
 
-function impactPlayer(bar){
- const take=dartContact();
+// One second of real reeling after the field has reached the crate.
+// Record both sides of the catch once, then scrub the same positions.
+export function cargoContact(){
+ world=[];eventsFX=[];bolts=[];debris=[];
+ flight.pos=[0,0,0];flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+ flight.engineKill=true;flight.direction=V.basis();flight.tractorTargets=new Set();
+ flight.yaw=flight.pitch=flight.roll=0;
+ const origin=tractorOrigin(),start=V.add(origin,[0,0,500]);
+ const cargo=add('salvage','Water',start,{r:3,scale:1,good:'Water',amount:1,caseFinish:3});
+ startSalvageTractor(cargo);
+ const samples=[];
+ for(let frame=0;frame<=74;frame++){
+  if(frame)updateSalvageTractor(1/60);
+  if(!cargo.tractor)throw Error('Lost cargo before recovery');
+  samples.push({pos:cargo.pos.slice(),tractor:{...cargo.tractor}});
+ }
+ return {cargo,samples,camera(frame,reverse){
+  const sample=samples[frame];worldClock=frame/60;
+  cargo.pos=sample.pos;cargo.tractor=sample.tractor;
+  const aim=V.add(cargo.pos,[0,0,-.52]);
+  return lookAt(V.add(aim,reverse?[-4.6,1.15,1.7]:[4.8,2.25,-2.55]),aim,.62);
+ }};
+}
+
+function contactPlayer(bar,tractor){
+ const take=tractor?cargoContact():dartContact();
+ const frames=tractor?take.samples.length:77;
  const style=document.createElement('style');
  style.textContent='#game > :not(#space){display:none!important}';
  document.head.append(style);
  bar.style.cssText='position:fixed;z-index:9999;bottom:4%;left:50%;transform:translateX(-50%);max-width:95vw;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 14px;border:1px solid #66869e;border-radius:8px;background:#07131fed;color:#ffd69b;font:13px system-ui;font-variant-numeric:tabular-nums';
  const frame=document.createElement('input'),label=document.createElement('output');
- frame.type='range';frame.min=0;frame.max=76;frame.value=18;
- frame.setAttribute('aria-label','Impact frame');frame.style.width='min(28vw,320px)';
+ frame.type='range';frame.min=0;frame.max=frames-1;frame.value=18;
+ frame.setAttribute('aria-label',tractor?'Tractor frame':'Impact frame');frame.style.width='min(28vw,320px)';
  let tick=18,speed=0,reverse=false;
  bar.append(frame,label);
  function seek(value){
@@ -102,7 +127,7 @@ function impactPlayer(bar){
  // including the selected backend, sky, ship equipment and surface lighting.
  updateFlight=()=>{};
  renderFlightFrame=dt=>{
-  if(speed)seek((tick+60*speed*dt)%77);
+  if(speed)seek((tick+60*speed*dt)%frames);
   renderWorld(take.camera(Math.floor(tick),reverse),true);
  };
  document.body.append(bar);
@@ -115,7 +140,7 @@ function controls(){
  const bar=document.createElement('div');
  bar.style.cssText='position:fixed;z-index:9999;top:50%;right:6px;transform:translateY(-50%);max-height:44vh;overflow:auto;display:grid;justify-items:stretch;gap:3px;padding:3px;background:#07131fd9;color:#ffd69b;white-space:nowrap;font:12px system-ui';
  bar.textContent='Practice · '+(renderer.gl?'WebGL':'Canvas');
- if(location.hash==='#impact')return impactPlayer(bar);
+ if(['#impact','#tractor'].includes(location.hash))return contactPlayer(bar,location.hash==='#tractor');
  for(const [id,text] of Object.entries({strafe:'D · 0.3s',retrieve:'Tractor',volley:'Fire',dart:'Missile',view:'Camera',reset:'Reset',hide:'Hide'})){
   const b=document.createElement('button');
   b.textContent=text;b.style.cssText='padding:3px 6px;min-height:0;width:auto;font:13px system-ui';
@@ -145,7 +170,8 @@ export function labPage(html){
   ${newSortie}
   ${rehearse}
   ${dartContact}
-  ${impactPlayer}
+  ${cargoContact}
+  ${contactPlayer}
   document.addEventListener('DOMContentLoaded',${controls});
  })();
  </script>`);

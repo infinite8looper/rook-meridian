@@ -11198,6 +11198,56 @@
     }
     return m;
   }
+  // A transport latch wraps the existing steel band. The lever stands
+  // proud of the catch, with a cross-pin and two journals at its hinge.
+  function freightLatch(m,x,side){
+    const plate=(dx,y,z,w,h,d,col)=>box(m,[x+dx,y,z*side],[w,h,d],col);
+    const rod=(dx,y,z,w,r,col)=>tube(m,[x+dx-w/2,y,z*side],[x+dx+w/2,y,z*side],r,r,col,8);
+    plate(0,.157,.65,.188,.265,.035,dark);
+    plate(0,.155,.673,.146,.221,.015,steel);
+    plate(0,.141,.691,.094,.141,.024,charcoal);
+    for(const hand of [-1,1]){
+      plate(hand*.06,.18,.692,.015,.122,.029,titanium);
+      rod(hand*.061,.243,.70,.037,.022,steel);
+      for(const y of [.061,.258]){
+        const center=d=>[x+hand*.074,y,d*side];
+        tube(m,center(.667),center(.676),.012,.009,titanium,6);
+        tube(m,center(.676),center(.677),.005,.005,dark,5);
+      }
+    }
+    rod(0,.243,.7,.09,.019,titanium);
+    rod(0,.124,.707,.104,.009,titanium);
+    plate(0,.105,.714,.098,.032,.021,'#909694');
+    plate(0,.181,.706,.058,.052,.008,steel);
+  }
+  function freightTrim(m,side,paint,rand){
+    // Sunken lid seam, steel corner guards, rubbed rails and plate screws.
+    for(const x of [-.66,.66])freightLatch(m,x,side);
+    for(const y of [-.383,.363]){
+      box(m,[0,y,side*.621],[1.52,.009,.004],shade(paint,.49));
+    }
+    for(const x of [-.46,.46])for(const y of [-.137,.218]){
+      tube(m,[x,y,side*.636],[x,y,side*.642],.011,.009,titanium,7);
+      tube(m,[x,y,side*.642],[x,y,side*.644],.005,.005,dark,5);
+    }
+    for(const hand of [-1,1]){
+      const x=hand*.66;
+      box(m,[x,.392,side*.633],[.115,.014,.021],charcoal);
+      box(m,[x,-.376,side*.637],[.112,.012,.012],titanium);
+      for(let j=0;j<9;j++){
+        const a=x+hand*(.05-rand()*.011),b=rand()*.36-.35;
+        const p=(dx,dy)=>[a+hand*dx,b+dy,side*.640];
+        tri(m,p(0,0),p(-.004,rand()*.04),p(.004,.012),j%3?titanium:dark,0,[0,0,0]);
+      }
+    }
+    for(let i=-2;i<=2;i++){
+      box(m,[i*.27,-.55,side*.49],[.104,.033,.014],dark);
+      box(m,[i*.27,-.55,side*.501],[.069,.013,.009],steel);
+    }
+    for(const x of [-.19,-.125,0,.125,.19]){
+      tube(m,[x-.006,.64,side*.38],[x+.006,.64,side*.38],.034,.034,x===0?steel:dark,10);
+    }
+  }
   function sealedCase(id,enamel,distant=false){
     const m=mesh(),rand=grow(id*479909),paint=shade(enamel||'#385c85',.86+rand()*.27);
     const band=id<32?'#cb944e':'#9cc9de',width=.87,depth=.62;
@@ -11212,8 +11262,10 @@
       box(m,[x,.51,0],[.10,.052,1.10],titanium);
       for(const z of [-1,1]){
         box(m,[x,0,z*.622],[.11,.77,.035],steel);
-        box(m,[x,.17,z*.648],[.19,.24,.045],charcoal);
-        box(m,[x,.17,z*.680],[.10,.13,.032],titanium);
+        if(!enamel){
+          box(m,[x,.17,z*.648],[.19,.24,.045],charcoal);
+          box(m,[x,.17,z*.680],[.10,.13,.032],titanium);
+        }
         box(m,[x,-.51,z*.43],[.20,.10,.21],charcoal);
       }
     }
@@ -11237,6 +11289,7 @@
     for(let i=0;i<3;i++)box(m,[.47,.550,-.09+i*.09],[.10,.021,.036],i===0?ice:band,i===0?.65:0);
     if(enamel){
       for(const side of [-1,1]){
+        freightTrim(m,side,paint,rand);
         // Skids take the load on the four feet. The indented end plates
         // protect the lifting handles while cans slide along the freight bed.
         box(m,[0,-.55,side*.43],[1.53,.06,.11],steel);
