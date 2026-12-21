@@ -410,6 +410,15 @@ for(const variant of ['standard','tailored']){
    const [left,top,right]=frame.surfaces[role+'Crown'].delta;
    assert.ok(Math.abs(right-left)<=13,role+' hair width at '+frame.time);
    assert.ok(Math.abs(top)<=6,role+' crown at '+frame.time);
+   if(role==='kade'){
+    assert.ok(frame.skull.kade.fibres>100000);
+    assert.ok(Math.max(Math.abs(left),Math.abs(right))<=9);
+    const tips=frame.surfaces.kadeTips;
+    assert.ok(tips.actual[0]<=frame.surfaces.kadeCrown.actual[0]);
+    assert.ok(tips.actual[1]<frame.surfaces.kadeCrown.actual[1]);
+    assert.ok(tips.actual[2]>=frame.surfaces.kadeCrown.actual[2]);
+    assert.ok(Math.max(...tips.delta.slice(0,3).map(Math.abs))<=17);
+   }
   }
   const earPins=[],studPins=[];
   for(const frame of [first,second,reach,third]){
@@ -648,11 +657,6 @@ test('the tailored portraits have no exposed pinholes during the handover',
    assert.deepEqual(gap.parts,['head','jacket','equipment']);
   }
   assert.deepEqual(row.collar,[],'detached skin inside the collar at '+i);
-  // The two visible skin samples beneath the hair are on the nape,
-  // above the jacket. Require another mesh inspection for new ones.
-  for(const gap of row.fringe){
-   assert.deepEqual(gap.parts,['locks','jacket']);
-   assert.deepEqual([gap.x,gap.y,gap.pixels],({145:[1312,352,1],153:[1304,358,1]})[i]);
-  }
+  assert.deepEqual(row.fringe,[],'detached skin below the hair at '+i);
  }
 });

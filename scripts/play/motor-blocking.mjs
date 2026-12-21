@@ -3,11 +3,11 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
-import {hangarAir} from './motor-lens.mjs';
+import {fittedHair} from './motor-fringe.mjs';
+import {filmLight} from './motor-fibres.mjs';
 import {slideTravel,reachLift,headTravel,headLean} from './motor-reach.mjs';
 import {faceAudit} from './motor-folds.mjs';
 import {headMattes,backgroundGaps,diagonalOpenings,collarPatches,visibleEyes} from './motor-matte.mjs';
-import {apronLight} from './motor-light.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe,earSeat} from './motor-drape.mjs';
@@ -356,7 +356,7 @@ const resolveFrame=samples===2?['scale='+width+':'+height+':flags=area']:[];
 const auditGaps=process.argv.includes('--audit-gaps');
 const mattes=auditGaps||process.argv.includes('--head-mattes');
 if(mattes&&(!armFit||samples!==1))throw Error('Use the close-up wardrobe at native resolution for material IDs');
-const lighting=mattes?headMattes(wardrobe,auditGaps):armFit?{optics:hangarAir,illuminate:apronLight}:{};
+const lighting=mattes?headMattes(wardrobe,auditGaps):armFit?filmLight():{};
 const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
@@ -575,16 +575,27 @@ function surfaceErrors(name,reference){
   const face=q=>project([0,4,8].map(i=>frames[1][i]*q[0]+frames[1][i+1]*q[1]+frames[1][i+2]*q[2]+frames[1][i+3]));
   const heel=profiles.heel.map(()=>Infinity);
   const shells=[[],[]],sleeve=new Map();
-  const crown=[Infinity,Infinity,-Infinity,Infinity,-Infinity];
+  const crown=[Infinity,Infinity,-Infinity,Infinity,-Infinity],tips=crown.slice();
+  const fringe=fittedHair(models[role]);
+  function extend(bounds,[u,v]){
+   bounds[0]=Math.min(bounds[0],u);bounds[1]=Math.min(bounds[1],v);bounds[2]=Math.max(bounds[2],u);
+   bounds[3]=Math.min(bounds[3],u+v);bounds[4]=Math.max(bounds[4],u-v);
+  }
+  if(fringe?.volume){
+   const {mesh,volume}=fringe;
+   for(let i=0;i<volume.length;i++){
+    const q=project(mesh.p.subarray(3*i,3*i+3));
+    if(volume[i])extend(crown,q);
+    extend(tips,q);
+   }
+  }
   const rim=[-Infinity,Infinity,-Infinity,-Infinity,-Infinity];
   for(let i=0;i<meta.vertices;i++){
    const label=meta.labels[bytes[start+i*10+9]],j=3*i;
    if(guards&&role==='kade'&&label==='sleeve'&&xyz[j]>0)sleeve.set(i,project(p.subarray(j,j+3)));
    if(role==='kade'&&label==='pauldron')shells[+(xyz[j]>0)].push(project(p.subarray(j,j+3)));
-   if((label==='hair'||label==='locks')&&xyz[j+1]>meta.joints['face-13'][1]+.012){
-    const [u,v]=project(p.subarray(j,j+3));
-    crown[0]=Math.min(crown[0],u);crown[1]=Math.min(crown[1],v);crown[2]=Math.max(crown[2],u);
-    crown[3]=Math.min(crown[3],u+v);crown[4]=Math.max(crown[4],u-v);
+   if((label==='hair'||label==='locks'&&!fringe?.volume)&&xyz[j+1]>meta.joints['face-13'][1]+.012){
+    extend(crown,project(p.subarray(j,j+3)));
    }else if(role==='rook'&&xyz[j]<0&&(label==='hand'||label==='arm'&&xyz[j+1]<.935)){
     const [u,v]=project(p.subarray(j,j+3));
     for(let k=0;k<heel.length;k++)heel[k]=Math.min(heel[k],v+1.6*Math.abs(u-(300+36*k)));
@@ -617,6 +628,7 @@ function surfaceErrors(name,reference){
    }
   }
   compare('Crown',crown,guide[role].rim);
+  if(fringe?.volume)compare('Tips',tips,guide[role].rim);
   lidCentres(models[role]).forEach((point,i)=>{
    const side=i?'L':'R';
    compare('Lids'+side,project(point),reference[role+'eye'+side].slice(0,2));
@@ -678,7 +690,14 @@ function skullDrift(){
    peak=Math.max(peak,1000*Math.hypot(dx,dy,dz));
    count++;
   }
-  results[role]={count,peak,hair,normalError};
+  const layer=fittedHair(models[role]);
+  if(layer){
+   const normals=layer.mesh.n;
+   for(let j=0;j<normals.length;j+=3){
+    normalError=Math.max(normalError,Math.abs(Math.hypot(normals[j],normals[j+1],normals[j+2])-1));
+   }
+  }
+  results[role]={count,peak,hair,normalError,fibres:layer?.mesh.p.length/3};
  }
  return results;
 }

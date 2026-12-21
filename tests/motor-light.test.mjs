@@ -3,10 +3,39 @@ import assert from 'node:assert/strict';
 import {earShadow} from '../scripts/play/motor-ear-light.mjs';
 import {motorDepth} from '../scripts/play/motor-depth.mjs';
 import {makeFringe,dressFringe} from '../scripts/play/motor-fringe.mjs';
+import {resolveHair} from '../scripts/play/motor-fibres.mjs';
 import {contactLight} from '../scripts/play/motor-contact.mjs';
 import {hangarAir} from '../scripts/play/motor-lens.mjs';
 import {complexion} from '../scripts/play/motor-complexion.mjs';
 import {apronLight,lipRecess} from '../scripts/play/motor-light.mjs';
+
+test('a strand keeps its off-centre projection and partial coverage behind a nearer object',()=>{
+ const basis=[[1,0,0],[0,1,0],[0,0,1]],pos=[3.5,1.5,1];
+ const draw={pos,basis,scale:[1,1,1],obj:{m:{p:[0,0,0]}}};
+ const camera={basis,eye:[0,0,0]};
+ let passes=0;
+ const raster={width:12,height:8,sx:1,sy:1,depth:new Float32Array(96),
+  frame:{data:new Uint8ClampedArray(96*4).fill(9)},
+  mesh(layer,cam){
+   passes++;
+   assert.equal(layer,draw);
+   assert.deepEqual([this.width,this.height],[9,9]);
+   // The original (9.5,2.5) sample maps to the centre of this patch.
+   assert.equal(this.width/2+this.sx*(pos[0]+cam.basis[0][2]),4.5);
+   assert.equal(this.height/2-this.sy*(pos[1]+cam.basis[1][2]),4.5);
+   for(const pixel of [40,41,42]){
+    this.depth[pixel]=1;
+    this.frame.data.set([99,54,18,255],pixel*4);
+   }
+  }};
+ const idx=12*2+9;
+ raster.depth[idx+1]=1.5;
+ resolveHair(draw,camera,raster);
+ assert.deepEqual([...raster.frame.data.slice(4*idx,4*idx+8)],[29,19,11,9,9,9,9,9]);
+ assert.equal(raster.depth[idx+1],1.5);
+ resolveHair({...draw,pos:[30,1,1]},camera,raster);
+ assert.equal(passes,1);
+});
 
 test('orthographic depth resolves the nearest surface and clips a rectangular map',()=>{
  const map=new Float32Array(50),x=[-1,4,2,-1,4,2],y=[2,2,10,2,2,10];

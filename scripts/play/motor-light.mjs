@@ -88,7 +88,15 @@ export function apronLight(room,actors,faces){
   const rook=m.role==='rook';
   if(m.meta?.fine)m.recess??=earShadow(m);
   m.faceNormals?.();
-  dressFringe(m,faces,key,eye);
+  const layer=dressFringe(m,faces,key,eye);
+  if(!rook&&layer){
+   layer.fibres=true;
+   const hair=layer.obj.m,cover=shadeMap(hair,key,0);
+   for(let j=0;j<hair.c.length;j+=3){
+    const glow=.73+.41*visibility(cover,j/3);
+    for(let k=0;k<3;k++)hair.c[j+k]*=glow;
+   }
+  }
   const gap=m.oral?min(1,max(0,lipGap(m)/9)):0;
   if(m.meta?.fine&&m.oral)m.lipShade??=lipRecess(m);
   const lip=m.oral&&m.meta.joints['face-13'];

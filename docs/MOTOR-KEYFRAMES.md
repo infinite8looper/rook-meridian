@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Motion capture](http://127.0.0.1:9222/gaze/motion.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/gaze/speech/index.html) · [Between at 144](http://127.0.0.1:9222/gaze/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/gaze/vowel.html) · [Proportions](http://127.0.0.1:9222/gaze/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/gaze/voice.mp4) · [Silent](http://127.0.0.1:9222/gaze/turn.mp4) · [Opening](http://127.0.0.1:9222/gaze/index.html) · [Look down](http://127.0.0.1:9222/gaze/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/gaze/reach/index.html) · [Push](http://127.0.0.1:9222/gaze/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/gaze/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/gaze/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/gaze/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/gaze/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Motion capture](http://127.0.0.1:9222/locks/motion.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/locks/speech/index.html) · [Between at 144](http://127.0.0.1:9222/locks/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/locks/vowel.html) · [Proportions](http://127.0.0.1:9222/locks/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/locks/voice.mp4) · [Silent](http://127.0.0.1:9222/locks/turn.mp4) · [Opening](http://127.0.0.1:9222/locks/index.html) · [Look down](http://127.0.0.1:9222/locks/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/locks/reach/index.html) · [Push](http://127.0.0.1:9222/locks/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/locks/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/locks/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/locks/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/locks/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,12 +21,12 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/gaze" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/gaze" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/gaze" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/gaze/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/gaze/neutral"
-node scripts/play/motor-blocking.mjs "$out/gaze" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/locks" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/locks" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/locks" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/locks/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/locks/neutral"
+node scripts/play/motor-blocking.mjs "$out/locks" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -526,6 +526,43 @@ node scripts/play/motor-timing-review.mjs "$out/balance" "$out/gaze" --gaze
 **Limits**. From frame 24 onward both irises expose at least 28 native pixels. The 160 frames show no flipped facial triangles, inward shading or dental, lining or tongue breakthroughs. The same diagonal opening at 115 and two hair-adjacent pixels at 145 and 153 remain. Mean detected landmark error at reach improved from 2.55 to 2.42 px and at push from 3.90 to 3.69 px. The glance went from 2.32 to 2.37 px and the open vowel from 3.22 to 3.51 px. The independent between pose still misses by 19.94 px. Inspect the lower lid line, pointed upper lip, hairline and jaw manually.
 
 **Eye tracking lead**. [Wolak et al.](https://robot.neu.edu/publication/wolak-2024-anticipatory/) compared gaze toward the object and transfer location in over 3,600 trials with motion capture and eye tracking. Distinguish the giver and receiver when testing attention timing. No raw eye tracks from this paper entered the fit. The wrist and head comparison still uses Handovers@RPL.
+
+### Kade’s fitted locks
+
+[Hair and full face](http://127.0.0.1:9222/locks/timing.html) · [Check the poses](http://127.0.0.1:9222/locks/proportions.html) · [Voice take](http://127.0.0.1:9222/locks/voice.mp4)
+
+Use c9d63c27 for "$out/gaze" and this revision for "$out/locks". Use the same close-up exports for both, and follow the commands at the top. The reference artwork, camera, wrist, skull and speech stayed fixed. Check the lighting at normal speed as well as stepping. Compare Glance and Reach for the front edge and Between through Push for the backlit crown.
+
+~~~sh
+cmp "$out/gaze/sweep.json" "$out/locks/sweep.json"
+node scripts/play/motor-blocking.mjs "$out/coverage" "$costume" --audit-gaps
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/locks"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/gaze" "$out/locks" "$out/ids" "$models" --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/locks"
+node scripts/play/motor-timing-review.mjs "$out/gaze" "$out/locks" --locks
+uv run --no-project --with opencv-contrib-python==5.1.0.95 python scripts/play/measure-motor-hair.py "$out/gaze" "$out/locks"
+~~~
+
+**Fitting the next head**
+
+1. With the full-resolution camera and the actor in place, separately inspect the scalp, thick locks, fine wisps and extra fringe. Temporarily use solid material colours for each group. Here the dense bright fringe came mostly from the wisps, the angular tips from the old locks, and the straight hairline from the additional ribbons. Keep the fitted scalp in place. Replace the two superseded groups in the close-up index buffer only. Leave the original exports intact.
+2. In the reach painting, trace the root, turns and tip of each major lock. Sample the depth of nearby hair on the rendered head. Use the front of the volume, allow clearance for the lock, and seat both the roots and the shorter temple hairs. For a guide at native pixel (u,v) and depth d, its camera coordinates are ((u−836)d/f, (470.5−v)d/f, d). Undo the camera, actor and skull transforms in order. Store points in mm about (0,1600,0) on the neutral skull. The original measurement crop started at (1040,30). Always add the crop offset before back-projection.
+3. Reproject onto the other three paintings. The opening exposed an uncovered wedge over the far eyebrow. Trace an underlayer with that camera and check it from all four views. Kade has 26 principal guides, 20 at the part and highlights, 12 underneath and 14 loose curls in motor-kade-hair.mjs. Generate widths and lengths from the fixed seed. Keep the same strands at every frame. Use the spline tangents to transport the ribbon orientation through bends. Subdivide to 42 segments and taper both ends. This produces 1,238 ribbons with 106,468 vertices.
+4. For each view, express the three painted limits left, top and right as inward-facing planes through the camera. The signed pixel margin times depth is linear in the camera coordinates. Normalize by 1080 mm. Find the smallest margin of each lock on each plane. Solve for small translations of the guides with least squares, regularizing motion at 0.18 per mm and the closest core margin at 0.8 per px. Penalize overhang beyond 4 px for the mass and 15 px for loose strands. Keep the root in place and halve the first interior displacement. Regenerate all geometry. Check actual projected vertices, including the curves between the knots. The diagonal corners remain less well matched.
+5. During the shot, transform the paths with the rigid skull and relight the individual tangents with the apron lamps. Check for false bright outlines where ribbons overlap. Shadow the strands against one another. The film renderer resolves the hair on a shifted subregion of the same camera with three samples per axis per raster pixel. Depth-test each sample against the opaque scene before resolving coverage. The opaque depth comes from the parent pixel. This can still leave a thin error where hair crosses another silhouette. The ID pass stays at native resolution.
+6. In marks.json read kadeCrown for the scalp and dense locks and kadeTips for the outer strands. Never measure the obsolete geometry. In gaps.json the two single-pixel nape patches from the old locks at 145 and 153 are gone. The previously verified diagonal cheek edge at 115 remains. Visible iris coverage stayed unchanged. All 160 frames passed the facial orientation and interior checks. Compare the compressed voice streams and sweeps as well as the stills.
+
+| Pose | Core left, top, right deltas in px | Outer left, top, right deltas in px | Hair colour error before / after |
+| --- | --- | --- | --- |
+| Opening | −2, −5, +5 | −15, −15, +11 | 17.30 / 17.20 |
+| Glance | −2, +3, +1 | −11, −6, +1 | 20.60 / 21.06 |
+| Reach | +2, +3, −2 | −8, −6, −2 | 19.84 / 20.59 |
+| Push | 0, +1, −8 | −12, −9, −3 | 17.17 / 18.08 |
+
+**Motion and light**. On each interior frame use optical flow to align both neighbours to the current crop, then measure the absolute difference from their average in 8-bit luma. The mean at the backlit front edge fell from 2.674 to 1.481. The share above 12 dropped from 6.05% to 2.43%. At the crown the mean stayed near 1.20, but in the last 40 comparisons the mean rose from 1.592 to 1.875 and the share above 12 rose from 0.74% to 1.86%. Moving curls, compression, occlusion and optical flow errors also affect these numbers. Check the decoded 149–151 sequence. The new bright loops are easy to see against the wall.
+
+**Next**. The new shade is a little too light in the common hair mask for three views. The temple can look too dense and dark while the front and crown catch too much gold. Separate the transmitted light, cool highlight and base pigment. Compare each contribution to the same painted regions across all four views. Keep the independent Between guide outside the fit. Try a smoother light visibility calculation at the crown and measure the whole turn again. Do not blur the face. The skull and hair move together and secondary hair motion is still open.
 
 ## Motion reference
 

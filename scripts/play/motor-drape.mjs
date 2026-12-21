@@ -253,6 +253,14 @@ function register(m,file,portrait=false,guards=null){
   }
   for(let side=0;side<2;side++)seatInk(groups[side].plate,faces[side],paint[side],side);
  }
+ // Only the close-up cast uses these index buffers. Keep the scalp,
+ // replace the broad stock strips with the fitted individual locks,
+ // and use the same triangles in the matte, lighting and film.
+ if(skin&&role==='kade'){
+  const omit=meta.labels.map(name=>name==='locks'||name==='wisps');
+  const idx=m.mesh.castIndex;
+  m.mesh.castIndex=idx.filter((_,i)=>!omit[bytes[offset+10*idx[i-i%3]+9]]);
+ }
  if(skin)m.faceNormals=fitNormals(m,skin);
  // Reapply the shared anatomical weights after remapping the yoke.
  for(let k=0;k<m.joins.length;k+=2){
