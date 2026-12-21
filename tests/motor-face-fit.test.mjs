@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {fitFace} from '../scripts/play/motor-face-fit.mjs';
+import {fitFace,fitNormals} from '../scripts/play/motor-face-fit.mjs';
 
 // A single mobile point on a lip triangle. The moving corner can
 // cross the fixed edge even when both material seams remain closed.
@@ -42,4 +42,20 @@ test('a quarter turn of the head also rotates the signed area constraint',()=>{
  relax(p,f,0);
  assert.ok(p[7]>p[1]);
  assert.deepEqual(p.slice(0,6),prior.slice(0,6));
+});
+
+test('an intact but inward-lit crease receives unit normals without moving the face',()=>{
+ const m=lip(),p=m.mesh.p=m.xyz.slice();
+ const n=m.mesh.n=new Float32Array([.8,0,-.6,-.8,0,-.6,0,0,1]);
+ const initial=n.slice(),fit=fitNormals(m,[1,1,1]);
+ fit();
+ assert.ok(n[2]+n[5]+n[8]>0);
+ for(let i=0;i<n.length;i+=3)assert.ok(Math.abs(Math.hypot(...n.subarray(i,i+3))-1)<1e-6);
+ assert.deepEqual(p,m.xyz);
+ const corrected=n.slice();
+ fit();
+ assert.deepEqual(n,corrected);
+ n.set(initial);
+ fitNormals(m,[0,0,0])();
+ assert.deepEqual(n,initial);
 });

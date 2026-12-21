@@ -359,6 +359,8 @@ for(const variant of ['standard','tailored']){
     assert.ok(row[role].triangles>20000);
     assert.equal(row[role].unique,0,role+' turned facial triangles at '+i);
     assert.ok(row[role].min>0,role+' flattened facial triangle at '+i);
+    assert.equal(row[role].reversedNormals,0,role+' backward shading at '+i);
+    assert.ok(row[role].alignment>0,role+' interior normal at '+i);
    }
   }
   // Bound angular velocity and change in velocity through frame 132.

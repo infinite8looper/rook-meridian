@@ -31,7 +31,7 @@ strong{color:#91e6db}
 <div><strong>3D render</strong><svg id="current" aria-label="Rendered pose"><image id="render" width="1672" height="941"/><g id="diff"/></svg></div>
 </section>
 <aside aria-live="polite"><span id="error"></span><span id="scale"></span><span id="angle"></span></aside>
-<p>On the right, each line runs from a <b>painted point</b> to the corresponding <strong>rendered point</strong>. The average includes all 478 estimated landmarks. Only a selection is shown. Hide the landmarks to judge the images directly.</p>
+<p>On the right, each line runs from a <b>painted point</b> to the corresponding <strong>rendered point</strong>. The arrow compares the previous take to the new one at the original camera position. The average includes all 478 estimated landmarks. Only a selection is shown. Hide the landmarks to judge the images directly.</p>
 <p>Align painting shifts, rotates and uniformly scales the left image to match 19 points around the forehead, eyes, temples and nose. The rendered model stays fixed. Differences in viewing angle, expression and landmark detection can affect apparent proportions, especially for the farther eye.</p>
 <script>
 const rows=__DATA__;
@@ -39,7 +39,7 @@ const el=id=>document.getElementById(id);
 const circle=(p,c)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.85" stroke="#121a20" stroke-width=".55" fill="'+c+'"/>';
 function update(){
  const name=el('actor').value,id=el('pose').value;
- const {path,matrix,points,raw,adjusted,size,roll}=rows[name+id];
+ const {path,matrix,points,prior,raw,adjusted,size,roll}=rows[name+id];
  const align=el('fit').checked,dots=el('dots').checked;
  const view=name==='rook'?'202 0 500 455':'1045 32 500 455';
  for(const key of ['reference','current'])el(key).setAttribute('viewBox',view);
@@ -52,7 +52,7 @@ function update(){
   const s=align?f:p;
   return '<path stroke="#ffffffc9" stroke-width=".8" d="M'+s.join(' ')+'L'+q.join(' ')+'"/>'+circle(s,'#ffc275')+circle(q,'#91e6db');
  }).join(''):'';
- el('error').textContent='Mean distance · '+(align?adjusted:raw)+' px';
+ el('error').textContent=align?'Aligned distance · '+adjusted+' px':'Mean distance · '+prior+' → '+raw+' px';
  el('scale').textContent='Painting scale · '+(align?size:100)+'%';
  el('angle').textContent='Rotation · '+(align?roll:0)+'°';
 }

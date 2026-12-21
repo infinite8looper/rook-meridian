@@ -7,6 +7,7 @@ import {roster,directory} from './cast-desk.mjs';
 import {game} from '../game-vm.mjs';
 import {clothFinish} from './tailor-finish.mjs';
 import {kadeFinish} from './kade-material.mjs';
+import {complexion} from './motor-complexion.mjs';
 import {paintGrip} from './motor-grip.mjs';
 
 // Weft skips across the warp in the tailored twill. Work in the
@@ -93,16 +94,18 @@ for(const role of roles.length?roles:['rook','kade']){
    }
  }
  const clean=finish(pos,ids,depth),rgb=Buffer.alloc(n*3,128);
+ const fineSkin=meta.fine&&process.env.MOTOR_PORTRAIT_GRAIN!=='0';
  const tailored=role==='kade'&&meta.labels.includes('pauldron-twill');
  let count=0;
  for(let i=0;i<n;i++)if(depth[i]){
   count++;
   const m=model[ids[i]],boost=m.kind==='body'?1.05:m.layer==='hair'?1.4:1.25;
   const cloth=tailored&&(ids[i]===materials.sleeve||ids[i]===materials.jacket);
+  const skin=fineSkin&&ids[i]===materials.head?complexion(rook,pos[i*3],pos[i*3+1],pos[i*3+2]):0;
   const thread=cloth?twill(i,pos[i*3],pos[i*3+1],pos[i*3+2],ids[i]===materials.sleeve):0;
   for(let j=0;j<3;j++){
    const prior=base[3*i+j],delta=clean[4*i+j]-prior;
-   rgb[3*i+j]=Math.min(218,Math.max(47,Math.round(128+thread+128*boost*delta/(prior+12))));
+   rgb[3*i+j]=Math.min(218,Math.max(47,Math.round(128+thread+skin+128*boost*delta/(prior+12))));
   }
  }
  if(role==='kade'&&meta.labels.includes('arm'))paintGrip(actor,rgb);

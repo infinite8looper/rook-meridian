@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Eyes and speech](http://127.0.0.1:9222/lids/timing.html) · [Proportions](http://127.0.0.1:9222/lids/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/lids/voice.mp4) · [Silent](http://127.0.0.1:9222/lids/turn.mp4) · [Opening](http://127.0.0.1:9222/lids/index.html) · [Look down](http://127.0.0.1:9222/lids/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/lids/reach/index.html) · [Push](http://127.0.0.1:9222/lids/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/lids/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/lids/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/lids/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/lids/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Head alignment](http://127.0.0.1:9222/surface/timing.html) · [Proportions](http://127.0.0.1:9222/surface/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/surface/voice.mp4) · [Silent](http://127.0.0.1:9222/surface/turn.mp4) · [Opening](http://127.0.0.1:9222/surface/index.html) · [Look down](http://127.0.0.1:9222/surface/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/surface/reach/index.html) · [Push](http://127.0.0.1:9222/surface/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/surface/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/surface/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/surface/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/surface/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/lids" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/lids" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/lids" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/lids/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/lids/neutral"
+node scripts/play/motor-blocking.mjs "$out/surface" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/surface" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/surface" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/surface/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/surface/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -273,6 +273,36 @@ ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test --test-concurrency=2 test
 | Kade, raw / aligned | 5.80 / 2.84 | 3.41 / 2.38 | 2.93 / 2.27 | 10.37 / 3.50 |
 
 Kade’s push requires a 91% reference scale and −5.38° rotation. Its raw error is slightly worse than the former 10.14 px. Outer eye span after accounting for scale still differs by about 16 px at this angle and under one pixel at the reach. Check foreshortening and head yaw before changing anatomy. Rook’s opening also requires roughly 91% reference scale. The later scale corrections change sign. Compare head depth and jaw angle against the neutral sources. The open mouth still has a hard tooth highlight at 105. Verify real-time playback and review the brush-like temple strands, iris visibility, brow response, teeth and the neck-to-coat transition with Jeremy before propagation.
+
+### Register head motion and check shading normals
+
+[Head comparison](http://127.0.0.1:9222/surface/timing.html) · [Proportions](http://127.0.0.1:9222/surface/proportions.html) · [Whole shot](http://127.0.0.1:9222/surface/voice.mp4). At desktop width the columns show the selected guide, the previous take and the new take. The guide stays fixed between paintings. Click Opening, Glance, Reach and Push before judging the intervening movement. The final frame ends during dialogue.
+
+1. Keep the neutral studies, head shapes, camera, shoulders, handover path and speech controls fixed. Run the four-pose solve separately for each actor. Measure 478 face landmarks in each guide and in the previous take. Estimate relative depth from the rendered crop, anchor it at the model nose and transform back into the skull's local frame. Use the combed crown’s convex hull, the projected lid midpoints, nose and lip as additional constraints. Solve the four sets of six rigid pose parameters jointly with bounds on the change from the earlier fit. Penalize differences in the travel of the annotated points. The inferred depth is approximate. Generate new frames from the resulting poses and run the detector again.
+2. The close-up wardrobe reads registered-portraits.json. The standard rehearsal still uses portraits.json. For a new control render with the earlier poses and current materials pass --prior-heads. For the exact baseline below use the close-up recipe in a checkout of 1c9dcfe8, keeping the resulting directory as "$out/lids". The input textures, lighting and shirt affect the detections. Reuse the two verified detector files under "$models" from [the earlier portrait comparison](#compare-the-temples-and-skin-against-the-paintings). Run in the current checkout with the paths from [Reproduce the study](#reproduce-the-study).
+
+~~~sh
+OPENBLAS_NUM_THREADS=1 uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-portraits.py "$out/lids" "$costume" "$models" > "$out/proposed.json"
+diff -u docs/reference/motor-pool/registered-portraits.json "$out/proposed.json"
+node scripts/play/motor-blocking.mjs "$out/mattes" "$costume" --head-mattes
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/lids" "$out/surface" "$out/mattes" "$models" --refit --report
+node scripts/play/motor-timing-review.mjs "$out/lids" "$out/surface" --refit
+~~~
+
+3. With --refit the comparison requires identical reference images, timestamps, arm and chest motion, contact, tag position and spoken controls. Only head angles, the head marker and measured lip clearance can differ. The new pose file reproduced byte for byte locally. Recheck the raw mean distance in original 1672 × 941 pixels before aligning either image for inspection.
+
+| Earlier → fitted | Opening | Glance | Reach | Push |
+| --- | --- | --- | --- | --- |
+| Rook | 8.44 → 5.65 | 4.84 → 3.96 | 6.15 → 3.07 | 4.69 → 3.95 |
+| Kade | 5.80 → 3.33 | 3.41 → 2.34 | 2.93 → 2.25 | 10.37 → 6.81 |
+
+The mean fell from 5.83 to 3.92 px on the eight fitting crops. On the hand-marked lids, nose and lip, mean error on opening, glance and push fell from 7.61 to 7.49 px. The reach alone regressed from 6.98 to 7.75 px. Point travel errors fell from 5.17 to 4.51 px and from 5.25 to 4.71 px across the two primary moves. The same face detector supplies fit and evaluation, so judge silhouettes, ears and gaze by eye. These are training views. Align painting only fits the 19 anchors and can increase the average discrepancy elsewhere.
+
+4. Sample both orientation and shading after deformation. The normal at a triangle’s centre is the sum of the three unit corner normals, normalized. Its dot product with the current geometric normal must be positive. Apply a small correction to the shared normals of offending facets, normalize again and repeat to account for neighbour changes. Across 160 frames, peak counts of reversed centre normals dropped from 31 to zero for Rook and 8 to zero for Kade. Minimum final alignment exceeded 0.020 for both. No flipped geometry was detected in 79,418 and 23,707 facial triangles per frame. See folds.json. This covers the selected facial skin only. It does not guarantee visibility, contact or the absence of holes elsewhere.
+5. Inspect the close-up at frame 105. An earlier flash inside the mouth was the inner cheek, identified using material IDs. The recessed lining follows the jaw at its front. Sample light through the measured lip gap and reserve the highlight for enamel. The eye reflection uses the rotated globe frame. Pigment varies in neutral skin coordinates. Set MOTOR_PORTRAIT_GRAIN=0 during pigment baking to isolate that change. For the jagged neckline, inspect the two sides separately. The top of the jacket projected through the V. Raise and taper the knit, ribs, facing and binding together, then inspect the transition through the entire push.
+6. Next assess Kade’s high ear and distant eye on Push, Rook’s near ear, hairline and jaw, the blink and the reach. Inspect sleeve bulk, fingers and open mouths against further held-out paintings. Run actual browser and GPU playback before adoption. Keep the other rooms and live assets unchanged until Jeremy approves this scene.
+
+For speech timing, [BEAT](https://github.com/PantoMatrix/BEAT) documents paired sound, body motion and 60 Hz facial blendshape samples. This is a candidate for measuring the delay between speech, gaze and head movement. Check access and data terms before use. No BEAT data entered this take. The supported reach uses the [recorded wrist timing](#fit-the-wrist-and-unload-the-elbow) below.
 
 ## Motion reference
 

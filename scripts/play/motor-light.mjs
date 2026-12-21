@@ -1,5 +1,6 @@
 // Offline look development for the registered handover.
 import {dressFringe} from './motor-fringe.mjs';
+import {lipGap} from './motor-portrait.mjs';
 import {motorDepth} from './motor-depth.mjs';
 import {contactLight} from './motor-contact.mjs';
 
@@ -52,7 +53,10 @@ export function apronLight(room,actors,faces){
   const shadow=shadeMap(mesh,key,0),upper=shadeMap(mesh,local(unit([.36,.91,.18])),1);
   const [lampX,lampY,lampZ]=local(room.lamps[m.role==='rook'?0:1].map((x,k)=>x-actor.pos[k]));
   const rook=m.role==='rook';
+  m.faceNormals?.();
   dressFringe(m,faces,key,eye);
+  const gap=m.oral?min(1,max(0,lipGap(m)/9)):0;
+  const lip=m.oral&&m.meta.joints['face-13'];
   for(let i=0,j=0;i<finish.length;i++,j+=3){
    const x=n[j],y=n[j+1],z=n[j+2];
    const dx=eye[0]-p[j],dy=eye[1]-p[j+1],dz=eye[2]-p[j+2];
@@ -77,7 +81,18 @@ export function apronLight(room,actors,faces){
    let warm=(diffuse*(skin?.098:.067)+bulb*(f===3?.37:skin?.088:.13))/(1+2*r2);
    bright+=spec*roof*(f===3?.29:f===4?.085:.044);
    let cool=(.042+.31*rim)*high*roof;
-   if(hair){
+   if(m.oral?.[i]){
+    // Apron light enters through the moving lip opening. A cheek
+    // viewed edge-on inside the mouth cannot catch the sky rim.
+    const lining=m.oral[i]===1,enamel=m.oral[i]===3;
+    const depth=max(0,lip[2]-xyz[j+2]);
+    const across=(xyz[j]-lip[0])/.017;
+    const through=gap/(1+depth*38+across*across);
+    light=lining?.38+.14*through:enamel?.27+.47*through:.62+.63*through;
+    bright=enamel?.045*through*spec:0;
+    warm=.024*through;
+    cool=0;
+   }else if(hair){
     const top=max(0,y);
     light=(.44+.20*front+.17*top+.49*wrap)*(.79+.21*roof);
     bright=(.32+.68*sky)*(.14+1.64*rim)*max(0,lit+.22)+.045*top**3*roof;
@@ -101,14 +116,30 @@ export function apronLight(room,actors,faces){
    // occlusion in those coordinates and the glint in the viewing frame.
    if(first[i]===66||first[i]===67){
     const o=m.orbits[first[i]-66],height=xyz[j+1]-o.center[1];
-    const iris=Math.hypot(xyz[j]-o.center[0],height)<.006;
+    const radial=Math.hypot(xyz[j]-o.center[0],height);
+    const iris=min(1,max(0,(.0065-radial)/.0012));
+    const shadow=min(1,max(0,(height+.002)/.006));
+    // The corneal surface has a steeper slope over the iris. Model
+    // its reflection separately from the broad, damp sclera.
+    // Project the half-vector of the camera and the overhead strip
+    // into the rotating eye frame. Keep its reflection off the iris
+    // when the eyelid occludes the cornea.
+    const axes=m.frames[first[i]];
+    const strip=rook?.18:.48;
+    const sx=a+strip*fx,sy=b+strip*fy,sz=h+strip*fz;
+    const norm=sqrt(sx*sx+sy*sy+sz*sz);
+    const along=k=>(sx*axes[k]+sy*axes[k+4]+sz*axes[k+8])/
+     (norm*sqrt(axes[k]**2+axes[k+4]**2+axes[k+8]**2));
+    const dx=(xyz[j]-o.center[0])/.006-along(0);
+    const dy=height/.006-along(1);
+    const spark=Math.exp(-32*dx*dx-59*dy*dy)*max(0,along(2));
     const glint=max(0,(x*(a+.29*fx)+y*(b+.29*fy)+z*(h+.29*fz))/sqrt(1.0841+.58*(a*fx+b*fy+h*fz)))**210;
     warm=0;
-    light=(iris?.78:.55)*(.87-.37*min(1,max(0,height/.005)));
+    light=(.48+.26*iris)*(.95-.5*shadow);
     cool=0;
     const aperture=1-.78*(m.lidShade||0);
     light*=aperture;
-    bright=.94*glint*aperture**2;
+    bright=(.47*glint+1.42*spark*iris)*aperture**2;
    }
    if(!hair)light*=.73+.27*floor;
    if(!hair&&!skin&&f!==3)light*=.88+.14*facing;

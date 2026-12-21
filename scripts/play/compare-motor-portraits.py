@@ -26,11 +26,13 @@ def image(a):
                     data=cv2.cvtColor(a, cv2.COLOR_BGR2RGB))
 
 
-def landmarks(task, a):
+def landmarks(task, a, *, depth=False):
     faces = task.detect(image(a)).face_landmarks
     if len(faces) != 1:
         raise ValueError("Check the portrait crop")
     h, w = a.shape[:2]
+    if depth:
+        return np.array([(p.x*w, p.y*h, p.z*w) for p in faces[0]])
     return np.array([(p.x * w, p.y * h) for p in faces[0]])
 
 
@@ -61,17 +63,39 @@ def proportions(ref, current):
     return metrics, transform, offset, aligned
 
 
-def compare(before, after, mattes, models, report=False):
+def face_options(models):
+    return mp.tasks.vision.FaceLandmarkerOptions(base_options=model(
+        models, "face_landmarker.task", "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"),
+        min_face_detection_confidence=.22, min_face_presence_confidence=.22)
+
+
+def body_motion(folder):
+    # A new head rotation can change the measured lip clearance.
+    # The jaw control, phonemes, elbow swivel and tag must still agree.
+    rows = json.loads((folder/"sweep.json").read_text())
+    if len(rows) != 160:
+        raise ValueError("Expected 160 frames")
+    for row in rows:
+        if len(row["motion"]) != 10:
+            raise ValueError("Expected two heads and four arm controls")
+        row["motion"] = row["motion"][6:]
+        del row["speech"]["gap"]
+        del row["reachMarkers"]["head"]
+    return rows
+
+
+def compare(before, after, mattes, models, report=False, refit=False):
     rows = {}
-    if (before/"sweep.json").read_bytes() != (after/"sweep.json").read_bytes():
+    if refit:
+        if body_motion(before) != body_motion(after):
+            raise ValueError("Expected identical body, contact and speech controls")
+    elif (before/"sweep.json").read_bytes() != (after/"sweep.json").read_bytes():
         raise ValueError("Expected identical motion sweeps")
     vision = mp.tasks.vision
     sg = vision.ImageSegmenterOptions(base_options=model(
         models, "selfie.tflite", "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0"),
         output_category_mask=False, output_confidence_masks=True)
-    fl = vision.FaceLandmarkerOptions(base_options=model(
-        models, "face_landmarker.task", "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"),
-        min_face_detection_confidence=.22, min_face_presence_confidence=.22)
+    fl = face_options(models)
     with (vision.ImageSegmenter.create_from_options(sg) as segmenter,
           vision.FaceLandmarker.create_from_options(fl) as detector):
         for frame, folder in [(0, ""), (64, "attention"), (132, "reach"), (159, "slide")]:
@@ -99,6 +123,7 @@ def compare(before, after, mattes, models, report=False):
                             454, 61, 291, 13, 14, 152, 159, 386, 145, 374, 70, 300, 105, 334]
                     points = np.stack([pts, observed[-1], aligned], 1)[show]+origin
                     rows[name+str(frame)] = dict(
+                        prior=round(float(scores[0]), 2),
                         path=folder+"/" if folder else "",
                         matrix=np.r_[rot.ravel(), offset].tolist(),
                         points=points.round(2).tolist(), raw=round(float(scores[-1]), 2),
@@ -124,4 +149,5 @@ def compare(before, after, mattes, models, report=False):
 
 
 if __name__ == "__main__":
-    compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:])
+    compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:],
+            refit="--refit" in sys.argv[5:])

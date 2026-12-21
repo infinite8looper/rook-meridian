@@ -1,5 +1,6 @@
 // Offline shoulder fitting. Use the existing 33-section wrist rig and
 // measure its deformed surfaces through the same lens as the rehearsal.
+import {fitNormals} from './motor-face-fit.mjs';
 import {gather,sleeveFlex} from './motor-flex.mjs';
 import {readFileSync} from 'node:fs';
 import {createInterface} from 'node:readline';
@@ -14,9 +15,24 @@ function register(m,file,portrait=false,guards=null){
  const bytes=readFileSync(file),offset=8+bytes.readUInt32LE(4);
  const groups=[{},{}],sleeve=[];
  m.capShadow=new Float32Array(meta.vertices);
+ const skin=portrait&&meta.fine?new Uint8Array(meta.vertices):null;
+ if(skin)m.oral=new Uint8Array(meta.vertices);
  for(let i=0;i<meta.vertices;i++){
   const j=3*i,x=xyz[j],y=xyz[j+1],side=+(x>0),arm=side?8:2,slot=arm+1;
   const name=meta.labels[bytes[offset+10*i+9]];
+  if(skin&&name==='head')skin[i]=1;
+  if(m.oral&&name.startsWith('mouth')){
+   m.oral[i]=name==='mouth'?1:name==='mouth-tongue'?2:3;
+   if(name==='mouth'&&role==='kade'){
+    // Recess the front of the cheek lining inside the lip. Its lower
+    // edge travels with the jaw. Keep the posterior attachment fixed.
+    const lip=meta.joints['face-13'];
+    const front=ease((xyz[j+2]-lip[2]+.032)/.021);
+    const lower=ease((lip[1]-y+.001)/.016);
+    for(const p of [xyz,m.press.rest,m.press.end])p[j+2]-=.009*front;
+    m.mouth[i]=.68*lower*front;
+   }
+  }
   if(first[i]===slot||second[i]===slot)throw Error('Forearm section not remapped');
   // The upper sleeve is on the rotating yoke. Blend into the clavicle
   // across the shoulder seam. Keep the neck and centre zip on the spine.
@@ -35,6 +51,17 @@ function register(m,file,portrait=false,guards=null){
    first[i]=16+Math.floor(slice);second[i]=first[i]+1;weight[i]=slice%1;
   }
   if(portrait&&meta.fine&&role==='kade'&&name==='shirt'){
+   // Raise the knit over the raw jacket edge. The braced shoulder
+   // draws one side of the V forward. Move the binding, ribs and
+   // reverse together, with no displacement at the chest seam.
+   const facing=ease((xyz[j+2]+.005)/.043);
+   const lift=ease((y-1.392)/.055)*facing;
+   const brace=ease((x+.025)/.05);
+   for(const p of [xyz,m.press.rest,m.press.end]){
+    p[j+1]+=lift*(.014-.005*brace);
+    p[j+2]-=lift*(.004-.010*brace);
+    p[j]-=lift*x*(.104-.165*brace);
+   }
    first[i]=second[i]=65;weight[i]=0;
    continue;
   }
@@ -97,6 +124,7 @@ function register(m,file,portrait=false,guards=null){
   if(name==='band')add('bracelet');
   if(/^(sleeve|band|arm|hand)$/.test(name)&&y<1.27)add('all');
  }
+ if(skin)m.faceNormals=fitNormals(m,skin);
  // Reapply the shared anatomical weights after remapping the yoke.
  for(let k=0;k<m.joins.length;k+=2){
   const a=m.joins[k],b=m.joins[k+1];

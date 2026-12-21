@@ -117,3 +117,40 @@ export function fitFace(m){
   }
  };
 }
+
+// With area-weighted vertex normals a small face on a sharp crease can
+// borrow so much of its neighbours' orientation that it shades backwards.
+// Project just those corners into the front half-space at the centroid.
+// Use the final skin positions. Never move vertices or blur across a rim.
+export function fitNormals({mesh:{p,n,castIndex},xyz},skin){
+ const faces=[];
+ for(let i=0;i<castIndex.length;i+=3){
+  const a=3*castIndex[i];
+  if(skin[a/3]&&xyz[a+1]>=1.491&&xyz[a+2]>=.048)
+   faces.push(a,3*castIndex[i+1],3*castIndex[i+2]);
+ }
+ const ids=Uint32Array.from(faces);
+ function tilt(i,x,y,z){
+  const a=n[i]+x,b=n[i+1]+y,c=n[i+2]+z;
+  const r=1/(Math.sqrt(a*a+b*b+c*c)||1);
+  n[i]=a*r;n[i+1]=b*r;n[i+2]=c*r;
+ }
+ return ()=>{
+  for(let pass=0;pass<12;pass++){
+   let count=0;
+   for(let j=0;j<ids.length;j+=3){
+    const a=ids[j],b=ids[j+1],c=ids[j+2];
+    const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
+    const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2];
+    const X=y*w-z*v,Y=z*u-x*w,Z=x*v-y*u;
+    const dot=X*(n[a]+n[b]+n[c])+Y*(n[a+1]+n[b+1]+n[c+1])+Z*(n[a+2]+n[b+2]+n[c+2]);
+    const area=X*X+Y*Y+Z*Z;
+    if(!area||dot>0&&dot*dot>.0036*area)continue;
+    const t=(.075*Math.sqrt(area)-dot)/(3*area);
+    tilt(a,X*t,Y*t,Z*t);tilt(b,X*t,Y*t,Z*t);tilt(c,X*t,Y*t,Z*t);
+    count++;
+   }
+   if(!count)break;
+  }
+ };
+}

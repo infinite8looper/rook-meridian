@@ -4,6 +4,7 @@ import {motorDepth} from '../scripts/play/motor-depth.mjs';
 import {makeFringe,dressFringe} from '../scripts/play/motor-fringe.mjs';
 import {contactLight} from '../scripts/play/motor-contact.mjs';
 import {hangarAir} from '../scripts/play/motor-lens.mjs';
+import {complexion} from '../scripts/play/motor-complexion.mjs';
 import {apronLight} from '../scripts/play/motor-light.mjs';
 
 test('orthographic depth resolves the nearest surface and clips a rectangular map',()=>{
@@ -70,6 +71,38 @@ test('lighting is deterministic on a repeated pose and leaves normals and positi
  assert.deepEqual(m.mesh.c,rgb);
  assert.deepEqual(p,original);
  assert.deepEqual(m.mesh.n,new Float32Array([0,1,0,0,1,0,0,1,0]));
+});
+
+test('inner cheek stays in shadow and enamel receives light through moving lips',()=>{
+ const {room,actors,faces}=fixture();
+ const m=actors.kade,{p}=m.mesh;
+ room.camera={eye:[1,1,0]};room.lamps=[[0,1,1],[.2,1.6,.2]];
+ Object.assign(m.mesh,{n:[0,1,0,0,1,0,0,1,0],c:new Float32Array(9)});
+ Object.assign(m,{role:'kade',xyz:[0,1.55,.09,0,1.54,.09,0,1.54,.084],
+  meta:{joints:{'face-13':[0,1.55,.09]},lips:{upper:[0],lower:[1]}},
+  frames:[null,[1,0,0,0,0,1,0,0,0,0,1,0]],oral:[1,2,3],
+  finish:[2,2,2],albedo:new Float32Array(9).fill(.5),blink:[0,0,0],first:[1,1,1]});
+ const sample=gap=>{
+  p[1]=p[4]+gap;
+  apronLight(room,actors,faces);
+  return m.mesh.c.slice();
+ };
+ const closed=sample(0),open=sample(.009);
+ assert.ok(open[6]>closed[6]+.1);
+ assert.ok(open[0]<.36&&open[0]<open[6]);
+ assert.deepEqual(sample(0),closed);
+});
+
+test('complexion stays in the neutral head chart and is distinct between actors',()=>{
+ for(const rook of [true,false]){
+  assert.equal(complexion(rook,0,900,90),0);
+  assert.equal(complexion(rook,0,1590,-65),0);
+  const scan=()=>Array.from({length:150},(_,i)=>complexion(rook,i*.5-35,1570,83));
+  const pixels=scan();
+  assert.deepEqual(scan(),pixels);
+  assert.ok(Math.max(...pixels)-Math.min(...pixels)>14);
+ }
+ assert.notEqual(complexion(true,24,1560,75),complexion(false,24,1560,75));
 });
 
 test('hangar scattering and focus stop at the foreground silhouette',()=>{

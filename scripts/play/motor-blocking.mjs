@@ -22,7 +22,7 @@ import {execFileSync} from 'node:child_process';
 
 const source='docs/reference/motor-pool',read=name=>JSON.parse(readFileSync(join(source,name)));
 const groom=read('groom.json');
-const portraits=read('portraits.json'),grip=read('grip.json'),targets=read('targets.json'),width=1672,height=941;
+const grip=read('grip.json'),targets=read('targets.json'),width=1672,height=941;
 const run=game(),V=run('V'),shift=5.82,origin=[93+shift,0,3],world=p=>V.add(origin,p);
 run('const Math=globalThis.Math');
 // Travel along the installed cross rail before building the gantry.
@@ -330,6 +330,7 @@ function guardIndices(shell){
 const measuringGuards=process.argv.includes('--measure-guards');
 // Preserve the registration poses for the arm and guard fitters. For
 // the finished rig, use the grip measured against all three paintings.
+const portraits=read(armFit&&!process.argv.includes('--prior-heads')?'registered-portraits.json':'portraits.json');
 const loadedGrip=armFit&&!measuringGuards&&!process.argv.includes('--measure-press')?read('press.json'):null;
 if(loadedGrip)profiles.press=loadedGrip.tilt;
 const guards=armFit&&!measuringGuards?read('guards.json'):null;
@@ -350,6 +351,22 @@ const attention=read('attention.json'),slide=read('slide.json');
 function take(t){
  time=t;
  return frame('pair',time,4.2+time);
+}
+if(process.argv.includes('--sample-heads')){
+ if(!armFit)throw Error('Use the close-up wardrobe for crown measurements');
+ // The combed strands are in the same rest frame as the skull landmarks.
+ take(0);
+ for(const role of ['rook','kade']){
+  const m=models[role],{xyz,meta}=m,bytes=readFileSync(wardrobe[role]),start=8+bytes.readUInt32LE(4);
+  const pts=[];
+  for(let i=0;i<meta.vertices;i++){
+   const label=meta.labels[bytes[start+10*i+9]];
+   if((label==='hair'||label==='locks')&&xyz[3*i+1]>meta.joints['face-13'][1]+.012)
+    pts.push(...xyz.subarray(3*i,3*i+3));
+  }
+  writeFileSync(join(out,role+'.f32'),Buffer.from(new Float32Array(pts).buffer));
+ }
+ process.exit(0);
 }
 if(mattes){
  for(const t of [0,attention.seconds,reachCheck.seconds,slide.seconds]){
@@ -737,7 +754,10 @@ function checkReach(){
   const age=Math.min(i/60,slide.seconds),r=take(age);
   pose(r,fit,age);
   cast.handLight(r);
-  if(audit)folds.push({age,rook:audit[0](),kade:audit[1]()});
+  if(audit){
+   models.rook.faceNormals?.();models.kade.faceNormals?.();
+   folds.push({age,rook:audit[0](),kade:audit[1]()});
+  }
   const {contacts,measured}=report(r,models,{...targets,...attention,...slide});
   let pad,hits,grasp,rook=-Infinity,kade=Infinity;
   for(const actor of r.cast.filter(a=>a.restHands)){
