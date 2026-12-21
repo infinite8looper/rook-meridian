@@ -1,15 +1,16 @@
 // Turned cuffs in the seated Hearth take. Keep the original joints and
 // grip poses. Correct the surfaces before the renderer builds normals.
+import {fitElbow} from './motor-elbow.mjs';
 import {settleSleeve,sleeveFlex} from './motor-flex.mjs';
 import {forearmChart,keyArmChart} from './motor-complexion.mjs';
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 
-export function fitArms(model,part){
+export function fitArms(model,part,sleeve){
  if(model.role==='rook')listeningArms(model,part);
- if(model.role==='kade')reachingArm(model,part);
+ if(model.role==='kade')reachingArm(model,part,sleeve);
 }
 
-function reachingArm(m,part){
+function reachingArm(m,part,sleeve){
  const {xyz,press,albedo}=m;
  if(m.meta.labels.includes('pauldron-twill'))keyArmChart(m,part);
  const layers=[xyz,press.rest,press.end],cap=[],roll=[],gusset=[];
@@ -97,18 +98,20 @@ function reachingArm(m,part){
  }
  // Lift the braced sleeve cap into the padded roll after the elbow
  // has bent. Keep the rear seam and the ceramic mount independent.
+ const fold=sleeve&&fitElbow(m,sleeve);
  const flex=m.flexSleeve;
  m.flexSleeve=(p,frames)=>{
   flex(p,frames);
   const {s,e,w}=m.bones[1];
   const shoulder=joint(frames[8],s),elbow=joint(frames[8],e);
-  settleSleeve(p,roll,shoulder,elbow,joint(frames[10],w),m.bench);
+  const basis=settleSleeve(p,roll,shoulder,elbow,joint(frames[10],w),m.bench);
   const release=ease((.166+elbow[2]-shoulder[2])/.061);
   for(const [j,fill] of gusset){
    p[j]-=(.011+.007*release)*fill;
    p[j+1]-=.007*fill;
    p[j+2]+=.015*fill;
   }
+  fold?.(p,frames,basis,elbow);
   for(const j of cap){
    const front=ease((p[j+2]-.310)/.105),side=ease((-p[j]-.19)/.072);
    const under=ease((1.285-p[j+1])/.062);

@@ -1,7 +1,7 @@
 // Test the deformed triangles in the actor's local frame. Index one garment
 // by occupied cells, then discard disjoint AABBs before testing edges.
 import {readFileSync} from 'node:fs';
-import {cuts} from './cast-crossings.mjs';
+import {crossings,cuts} from './cast-crossings.mjs';
 
 export function guardCheck(model,file){
  return garmentCheck(model,file,/^pauldron(-rivet)?$/,/^(jacket|equipment|sleeve)$/,
@@ -84,5 +84,26 @@ function garmentCheck(model,file,first,second,include,ceiling=Infinity){
      }
   }
   return false;
+ };
+}
+
+// A hidden fold can cross itself even when every triangle faces out.
+// Test non-adjacent triangles in the full main panel separately from
+// the local orientation constraint on the mobile part of the elbow.
+export function elbowCheck({mesh:{p},elbowPanel:{triangles,patch}}){
+ const ids=[...new Set(triangles)],index=new Map(ids.map((id,i)=>[id,i]));
+ const faces=[];
+ for(let i=0;i<triangles.length;i+=3)
+  faces.push([index.get(triangles[i]),index.get(triangles[i+1]),index.get(triangles[i+2])]);
+ return ()=>{
+  let minimum=Infinity;
+  for(const [a,b,c,,,,area,A,B,C] of patch){
+   const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
+   const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2];
+   minimum=Math.min(minimum,((y*w-z*v)*A+(z*u-x*w)*B+(x*v-y*u)*C)/area);
+  }
+  const vertices=ids.map(i=>[p[3*i],p[3*i+1],p[3*i+2]]);
+  const {hits}=crossings({vertices,triangles:faces},()=>true);
+  return {panel:ids.length,crossings:hits.length,minimum};
  };
 }

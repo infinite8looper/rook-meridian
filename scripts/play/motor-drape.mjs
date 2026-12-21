@@ -280,7 +280,7 @@ function register(m,file,portrait=false,guards=null){
   m.flexSleeve=(p,f)=>{cloth(p,f);tissue(p,f)};
  }
  if(skin&&guards){
-  fitArms(m,part);
+  fitArms(m,part,sleeve);
   if(role==='kade')fitYoke(m,part);
  }
  prepared.set(m,groups);

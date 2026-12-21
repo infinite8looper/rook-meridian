@@ -141,6 +141,7 @@ export function settleSleeve(p,ids,shoulder,elbow,wrist,bench){
  const up=unit(upper.map((x,k)=>x-along[k]*length));
  const [x,y,z]=along,[a,b,c]=up;
  const side=[y*c-z*b,z*a-x*c,x*b-y*a];
+
  for(const [j,crease] of ids){
   if(crease){
    const delta=[p[j]-elbow[0],p[j+1]-elbow[1],p[j+2]-elbow[2]];
@@ -156,4 +157,5 @@ export function settleSleeve(p,ids,shoulder,elbow,wrist,bench){
   const distance=bench.x*p[j]+bench.z*p[j+2]-bench.edge;
   p[j+1]+=.84*smooth(1+distance/.048)*contact(bench.top+.0035-p[j+1]);
  }
+ return {along,up,side};
 }

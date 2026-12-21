@@ -6,8 +6,9 @@ import {effortClock,headLean,headTravel,slideTravel} from '../scripts/play/motor
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
 import {fitArmPocket} from '../scripts/play/kade-bench-sleeve.mjs';
 import {chestHarness,guardTrim} from '../scripts/play/kade-harness.mjs';
-import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
+import {elbowCheck,guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {fitArms} from '../scripts/play/motor-arms.mjs';
+import {workingPanel} from '../scripts/play/motor-elbow.mjs';
 import {seatedRoll,shapeCrown} from '../scripts/play/motor-yoke.mjs';
 import {backgroundGaps,diagonalOpenings,collarPatches,visibleEyes} from '../scripts/play/motor-matte.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
@@ -782,6 +783,10 @@ for(const variant of ['standard','tailored']){
   for(const [i,{age,arm,guards,harness,attached,rise,drift,rook,cuffHit,thumbGap,handCrossings}] of mounts.entries()){
    assert.equal(handCrossings,0,'working hand intersects itself at '+i);
    assert.ok(thumbGap>1.5&&thumbGap<3,'thumb clearance above the clasp at '+i);
+   const fold=mounts[i].elbow;
+   assert.equal(fold.panel,7424,'missing continuous right sleeve panel');
+   assert.equal(fold.crossings,0,'sleeve folded through itself at '+i);
+   assert.ok(fold.minimum>.02,'inverted or crushed elbow fold at '+i);
    assert.equal(cuffHit,false,'cloth crossing the working forearm or hand at '+i);
    assert.ok(rise[0]>0&&rise[0]<21&&rise[1]>0&&rise[1]<29,'shoulder crown height at '+i);
    assert.equal(age,sweep[i].age);
@@ -938,4 +943,22 @@ test('the tailored portraits have no exposed pinholes during the handover',
   assert.deepEqual(row.collar,[],'detached skin inside the collar at '+i);
   assert.deepEqual(row.fringe,[],'detached skin below the hair at '+i);
  }
+});
+
+test('the elbow check isolates the connected panel and distinguishes crossings from inverted faces',()=>{
+ const p=new Float32Array([0,0,0, 2,0,0, 0,2,0, .5,.5,-1, .5,.5,1, .8,.5,1]);
+ const panel=[0,1,2, 2,1,3, 3,4,5];
+ // The smaller detached triangle is the patch pocket. Neither the
+ // non-sleeve face nor the pocket should be part of the panel.
+ const indices=[6,7,8,...panel,1,3,9];
+ const triangles=workingPanel(indices,[0,1,2,3,4,5,6,7,8]);
+ assert.deepEqual(triangles,panel);
+ const patch=[[0,3,6,0,0,1,4,0,0,1]];
+ const inspect=elbowCheck({mesh:{p},elbowPanel:{triangles,patch}});
+ assert.deepEqual(inspect(),{panel:6,crossings:1,minimum:1});
+ p[11]=.25;
+ assert.deepEqual(inspect(),{panel:6,crossings:0,minimum:1});
+ p[7]=-2;
+ assert.deepEqual(inspect(),{panel:6,crossings:0,minimum:-1});
+ assert.throws(()=>workingPanel(indices,[]),/Missing right sleeve/);
 });
