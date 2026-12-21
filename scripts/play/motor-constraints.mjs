@@ -97,6 +97,19 @@ export function fitAudit(model,file){
   }
  }
  if(!equipment.length)throw Error('Missing upper harness');
+ // The ceramic can stay perfectly rigid while sliding away from
+ // its support. Track the shell centre relative to the ball joint
+ // in actor space, so chest and sleeve rotation are included.
+ const reaching=shell[1],socket=model.bones[1].s;
+ const offset=()=>{
+  const f=model.frames[8];
+  return [0,1,2].map(k=>{
+   const u=4*k;
+   const centre=reaching.reduce((v,j)=>v+p[j+k],0)/reaching.length;
+   return 1000*(centre-f[u]*socket[0]-f[u+1]*socket[1]-f[u+2]*socket[2]-f[u+3]);
+  });
+ };
+ const opening=offset();
  const armGauge=spanGauge(rings,xyz,p);
  const supports=[-1,1].map(side=>shoulderContact(model,file,side));
  const rest=xyz.slice(),plates=guard.map(ids=>guardGauge(ids,p));
@@ -111,6 +124,7 @@ export function fitAudit(model,file){
    return y;
   };
   const rise=shell.map((ids,i)=>1000*(top(ids)-top(sleeve[i])));
-  return {harness,arm,rise,attached:supports.map(touch=>touch()),guards:plates.map(measure=>measure())};
+  const drift=Math.hypot(...offset().map((v,k)=>v-opening[k]));
+  return {harness,arm,rise,drift,attached:supports.map(touch=>touch()),guards:plates.map(measure=>measure())};
  };
 }

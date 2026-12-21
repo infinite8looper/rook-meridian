@@ -26,6 +26,17 @@ function reachingArm(m,part){
    }
    continue;
   }
+  // Taper the working sleeve into the deltoid. The raised pocket
+  // edge and the lining must clear the plate on the closing turn.
+  if(label==='sleeve'&&y>1.25&&y<1.387){
+   const edge=ease((x-.174)/.036),front=ease((z+.035)/.039);
+   const cap=ease((y-1.289)/.032)*ease((1.387-y)/.045);
+   const pocket=ease((y-1.25)/.035)*ease((1.319-y)/.04);
+   for(const p of layers){
+    p[j]-=edge*(cap*(.002+.004*front)+.004*pocket);
+    p[j+2]-=.002*edge*front*cap;
+   }
+  }
   if(x<.16||y<.830||y>1.097)continue;
   if(label==='sleeve'){
    // Pull the facing and the outer roll in together around the arm.

@@ -230,9 +230,23 @@ def sleeve_motion(folder):
     return rows
 
 
-def compare(before, after, mattes, models, report=False, refit=False, speech=False, arms=False, retimed=False):
+def compare(before, after, mattes, models, report=False, refit=False, speech=False, arms=False, retimed=False, shoulder=False):
     rows = {}
-    if retimed:
+    if shoulder:
+        previous, current = sleeve_motion(before), sleeve_motion(after)
+        for i, (a, b) in enumerate(zip(previous, current)):
+            # Only the elevation and resulting shoulder and elbow paths
+            # can change. Compare the actual wrist, grip, key and speech.
+            for row in (a, b):
+                if not 0 <= row.pop("armDrift") < .01:
+                    raise ValueError(f"Bone length changed at frame {i}")
+                del row["motion"][7]
+                for joint in ("RUArm", "RFArm"):
+                    del row["reachMarkers"][joint]
+            x, y = [row["reachMarkers"].pop("RHand") for row in (a, b)]
+            if a != b or not np.allclose(x, y, atol=1e-10, rtol=0):
+                raise ValueError(f"Changed performance outside the shoulder at frame {i}")
+    elif retimed:
         previous, current = [json.loads((folder/"sweep.json").read_text()) for folder in (before, after)]
         if arms or refit or len(previous) != 160 or len(current) != 160:
             raise ValueError("Expected two complete takes for retiming")
@@ -325,4 +339,5 @@ if __name__ == "__main__":
         sys.exit(0)
     compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:],
             refit="--refit" in sys.argv[5:], speech="--speech" in sys.argv[5:],
-            arms="--arms" in sys.argv[5:], retimed="--retimed" in sys.argv[5:])
+            arms="--arms" in sys.argv[5:], retimed="--retimed" in sys.argv[5:],
+            shoulder="--shoulder" in sys.argv[5:])
