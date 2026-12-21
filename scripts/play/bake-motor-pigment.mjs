@@ -16,11 +16,16 @@ function twill(i,x,y,z,sleeve){
  const around=Math.atan2(sleeve?Math.abs(x)-(232-59*(y-880)/540):x,
   sleeve?z-(28-59*(y-880)/540):z*.84);
  const u=around*(sleeve?49:112);
+ // Sparse contrasting yarns on the working sleeve form the worn
+ // check in the painted reach. Use the same chart as the twill so
+ // crossings stay in the cloth as the elbow rolls.
+ const stripe=t=>Math.max(0,1-Math.abs(t-Math.round(t/36)*36)/1.35);
+ const check=sleeve&&x>0?32*stripe(u+.8*Math.sin(y*.055))+24*stripe(y+.9*Math.sin(u*.13)):0;
  const diagonal=2.07*u-1.75*y+.8*Math.sin(.12*u)+.3*Math.sin(.16*y);
  let seed=Math.imul(i,0x7feb352d);
  seed=Math.imul(seed^(seed>>>15),0x846ca68b);
  const wear=((seed^(seed>>>16))>>>0)/4294967296;
- return 14*Math.cos(diagonal)+7*Math.sin(2.83*u+.45*y)+37*(wear-.5)+(wear>.983?52:0);
+ return check+14*Math.cos(diagonal)+7*Math.sin(2.83*u+.45*y)+37*(wear-.5)+(wear>.983?52:0);
 }
 
 const [root,out,...roles]=process.argv.slice(2);

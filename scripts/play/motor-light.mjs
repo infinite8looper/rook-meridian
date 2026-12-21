@@ -215,6 +215,14 @@ export function apronLight(room,actors,faces){
      warm=.09*aperture*shade;
     }
    }
+   // Dense sleeve twill scatters the apron light. Keep the narrow
+   // grazing highlight, suppress the broad sheen on the pocket.
+   if(m.sleeveNap?.[i]){
+    const nap=m.sleeveNap[i];
+    bright*=1-nap*(.63-.42*rim);
+    cool*=1-.42*nap;
+    warm*=1-.38*nap;
+   }
    if(m.lipShade?.[i]){
     const inside=m.lipShade[i]/255;
     const shade=1-inside*(.94-.09*gap);

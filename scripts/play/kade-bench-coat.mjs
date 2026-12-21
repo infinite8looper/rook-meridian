@@ -1,8 +1,10 @@
 // The seated coat has to clear the jaw and the neck through the
 // entire reach. Work on the local copy of the neutral study in mm.
 import {chestHarness,guardSocket,guardTrim} from './kade-harness.mjs';
+import {fitArmPocket} from './kade-bench-sleeve.mjs';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 export function dressCoat(model){
+ fitArmPocket(model);
  for(const part of model){
   const {name,layer,vertices}=part;
   if(layer==='shirt')knit(part);

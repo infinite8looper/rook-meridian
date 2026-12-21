@@ -55,7 +55,9 @@ export function sleeveFlex({first,second,weight,bones,xyz},indices,{skin=false}=
 
 // Tuck the extra fabric into the crook of the working arm. The same
 // displacement carries the arm pocket and seam across each fold.
-export function gather({xyz,press,albedo,mesh},indices){
+export function gather(model,indices){
+ const {xyz,press,albedo,mesh}=model;
+ const nap=model.sleeveNap=new Float32Array(model.meta.vertices);
  for(const i of indices){
   const j=3*i,x=xyz[j]*1000,y=xyz[j+1]*1000,z=xyz[j+2]*1000;
   // Keep the original seam masks and rebalance the warm cloth in
@@ -70,16 +72,28 @@ export function gather({xyz,press,albedo,mesh},indices){
   const a=Math.atan2(dz,dx),u=Math.cos(a),v=Math.sin(a);
   const inset=smooth((.72-u)/1.5);
   const ease=free(x,y,z)*smooth((y-1060)/120)*smooth((1340-y)/100);
+  // Dye stays on the pattern. Let the turned cuff keep its paler edge.
+  nap[i]=smooth((y-1060)/65)*smooth((1340-y)/48);
+  albedo[j]*=1-.09*nap[i];
+  albedo[j+1]*=1-.16*nap[i];
+  albedo[j+2]*=1-.21*nap[i];
   const wave=.119*(y-1100)+2.3*u+.8*Math.sin(3*a+.02*y);
-  const folds=4*Math.sin(wave)-4*Math.cos(wave*.5)**10;
+  const ridge=Math.cos(wave*.5)**10;
   const room=smooth((u+.96+.8*v)/.97);
-  // The underarm is sewn to the chest above the elbow. Release
-  // extra cloth below the join and across the front of the sleeve.
+  // The inner sleeve bears against the jacket. Gather the excess
+  // towards the front of the arm, clear of the chest and mounting.
   const gusset=3+15*smooth((1224-y)/55);
-  const give=gusset+room*(6+18*inset+folds-gusset);
+  const give=gusset+room*(6+18*inset+4*(Math.sin(wave)-ridge)-gusset);
+  const pouch=smooth((.15-u)/.86)*smooth((y-1110)/110)*smooth((1328-y)/70);
+  const chest=smooth((v+.28)/1.08);
+  const loft=pouch*(6*smooth((1220-y)/45)+27*chest*smooth((y-1180)/72));
+  // Carry the shallow pocket over the folds. The lower sleeve can
+  // bunch around the outside of the elbow without raising the cuff.
+  const bag=5*smooth((u-.15)/.71)*smooth((y-1110)/80)*smooth((1330-y)/82);
+  const radius=bag+ease*(give+2*room*(Math.sin(wave)-1.45*ridge));
   for(const p of [xyz,press.rest,press.end]){
-   p[j]+=.001*ease*(u*give-8*inset*room);
-   p[j+2]+=.001*ease*v*give;
+   p[j]+=.001*(u*radius-8*ease*inset*room-loft);
+   p[j+2]+=.001*(v*radius+.65*loft);
   }
  }
 }

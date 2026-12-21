@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
 import {effortClock,headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
+import {fitArmPocket} from '../scripts/play/kade-bench-sleeve.mjs';
 import {chestHarness,guardTrim} from '../scripts/play/kade-harness.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {fitArms} from '../scripts/play/motor-arms.mjs';
@@ -329,14 +330,7 @@ function checkSeams(name,triangles){
  for(const edge of edges)assert.ok(edges.has(edge.split(',').reverse().join(',')),name+' open seam');
 }
 
-test('the reaching guard has sealed, outward-facing fittings on the registered panel',()=>{
- const vertices=Array.from({length:69*37},(_,i)=>{
-  const a=i%69/68*3;
-  return [110*Math.cos(a),110*Math.sin(a),Math.floor(i/69)*4];
- });
- const parts=guardTrim({vertices});
- assert.ok(parts.some(p=>p.name.endsWith('pennant')));
- assert.throws(()=>guardTrim({vertices:vertices.slice(1)}),/panel grid/);
+function checkSolids(parts){
  for(const {name,vertices,triangles} of parts){
   checkSeams(name,triangles);
   let volume=0;
@@ -346,6 +340,41 @@ test('the reaching guard has sealed, outward-facing fittings on the registered p
   }
   assert.ok(Number.isFinite(volume)&&volume>0,name);
  }
+}
+
+test('the seated pocket turns back against the working sleeve without an exposed reverse face',()=>{
+ const vertices=Array.from({length:64*116},(_,i)=>{
+  const a=i%64*Math.PI/32;
+  return [180+45*Math.cos(a),1450-5*Math.floor(i/64),-23+45*Math.sin(a)];
+ });
+ const sleeve={name:'Right sleeve',vertices,segments:64};
+ const left={name:'Left utility pocket'};
+ const model=[sleeve,left,{name:'Right utility pocket'},{name:'Right utility pocket welt'}];
+ assert.throws(()=>fitArmPocket([]),/sleeve grid/);
+ fitArmPocket(model);
+ assert.equal(model[0],sleeve);
+ assert.equal(model[1],left);
+ const fittings=model.slice(2);
+ assert.equal(fittings.length,19);
+ checkSolids(fittings);
+ const radius=([x,,z])=>Math.hypot(x-180,z+23);
+ for(const {vertices} of fittings)for(const v of vertices){
+  assert.ok(radius(v)>44&&radius(v)<53,'trim outside the sleeve allowance');
+ }
+ // Seat the reverse side of the bag under the outer cloth.
+ const bag=fittings[0].vertices;
+ assert.ok(bag.slice(bag.length/2).every(p=>radius(p)<45));
+});
+
+test('the reaching guard has sealed, outward-facing fittings on the registered panel',()=>{
+ const vertices=Array.from({length:69*37},(_,i)=>{
+  const a=i%69/68*3;
+  return [110*Math.cos(a),110*Math.sin(a),Math.floor(i/69)*4];
+ });
+ const parts=guardTrim({vertices});
+ assert.ok(parts.some(p=>p.name.endsWith('pennant')));
+ assert.throws(()=>guardTrim({vertices:vertices.slice(1)}),/panel grid/);
+ checkSolids(parts);
 });
 
 test('seated straps have closed seams and each slider lies in its own plane',()=>{
@@ -459,9 +488,10 @@ for(const variant of ['standard','tailored']){
  if(tailored){
   const cuts=[first,reach,third].flatMap(f=>f.surfaces.kadeSleeve);
   assert.equal(cuts.length,6);
-  // At the same sensor size the original six slices were 36 px too narrow.
-  assert.ok(cuts.reduce((s,c)=>s+Math.abs(c.width-c.target),0)/cuts.length<22);
-  assert.ok(cuts.every(c=>Math.abs(c.start)<18&&Math.abs(c.end)<42));
+  // The standing pocket and narrow inner sleeve missed the six widths
+  // by 20.4 px on average. Check both boundaries as well as the width.
+  assert.ok(cuts.reduce((s,c)=>s+Math.abs(c.width-c.target),0)/cuts.length<16);
+  assert.ok(cuts.every(c=>Math.abs(c.start)<14&&Math.abs(c.end)<32));
   const outlines=[],details=[];
   for(const frame of [first,second,reach,third])for(const side of ['L','R']){
    assert.equal(frame.hands['kade'+side].guardCrossings,0,'ceramic at '+frame.time);
