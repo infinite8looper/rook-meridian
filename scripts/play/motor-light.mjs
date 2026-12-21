@@ -177,6 +177,12 @@ export function apronLight(room,actors,faces){
      bright*=.89;
      cool*=.67;
     }
+    if(m.posture&&!rook&&face){
+     // Diffuse occlusion between the higher collar and the underside
+     // of the jaw. Fade out before the cheeks and the speaking lips.
+     const shade=max(0,min(1,(1.544-xyz[j+1])/.06))*max(0,min(1,(.075-xyz[j+2])/.039));
+     light*=1-.35*shade;bright*=1-.68*shade;cool*=1-.5*shade;
+    }
     if(rook&&face){
      // Skylight across the brow, cheekbone and jaw. Fade its
      // grazing edge below the jaw and into the shadow of the hair.

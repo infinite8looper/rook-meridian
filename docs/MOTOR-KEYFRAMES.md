@@ -1,8 +1,45 @@
 # Hearth · fitting the handover to keyframes
 
-[Latest comparison](http://127.0.0.1:9222/key-shoulder/timing.html#frame=132) · [Full shot](http://127.0.0.1:9222/key-shoulder/index.html) · [Rebuild the comparison](#rebuild-the-paired-review)
+[Latest comparison](http://127.0.0.1:9222/posture/timing.html#frame=132) · [Full shot](http://127.0.0.1:9222/posture/index.html) · [Rebuild the comparison](#rebuild-the-posture-review)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
+
+## Seated proportions and the end of the turn
+
+[Both seats](http://127.0.0.1:9222/posture/timing.html#frame=132) · [Kade at Push](http://127.0.0.1:9222/posture/kade.html#frame=159) · [Rook at Opening](http://127.0.0.1:9222/posture/rook.html#frame=0) · [Dialogue](http://127.0.0.1:9222/posture/voice.mp4)
+
+The columns show the selected painting, the working-shoulder take and the new take. Watch at normal speed, then step from Reach through Between and Rounded to Push. The links above the movie keep the frame when changing views. Use Mark frame and share the resulting link. A pin belongs only to the view and take where it was made.
+
+Jeremy reported a twisted neck at the end, pinched cheeks and oversized heads on both seated figures. The pilot keeps the seat bases, chest motion and key contact fixed. It changes how the heads sit above the shoulders. It still needs visual sign-off.
+
+1. Try the lens separately. Moving back alone barely changed the apparent proportions. The selected camera retreats 290 mm, rises 27 mm along camera up, and preserves magnification at 1.43 m. Lower and recenter the head offsets in room space. Preserve the interpolated motion through Reach. At Push the lateral offset changes from −35.9 to −10.9 mm and roll from 18.9° to 14.0°.
+2. Reduce added hair loft by 23%, keep the skull dimensions, ease the cheek into the jaw on both sides and support the nape beneath the ear. Apply the shape to the rest and grip meshes together. Locate the small liner triangles in their original coordinates **before** changing the neck. Reversing that order folded two faces in the first trial.
+3. Fill Rook’s jacket across the shoulders. Confine Kade’s raised collar to the neck inside the harness. A wider lift exposed liner in the rear inspection at frames 112–120. Keep the same plate mounts and solve the local shadow below the jaw separately.
+4. Check facial orientation, inside-mouth intersections, the collar and guard from behind through the entire turn. The posture comparison now rejects the failed trial. The corrected sweep has positive neck orientation throughout, maximum signed area ratio 2.11 instead of 2.79, no separated paired edges, and no lining visible in the rear test. Arm paths, hand contact and dialogue controls agree with the earlier sweep when comparing in world space. The tag’s screen position changes with the lens.
+
+**Tradeoffs.** At Push the visible head span including hair in the native material masks falls from 328 to 305 px for Rook and from 335 to 308 px for Kade. Facial landmarks sit lower and raw average offsets from the guide rise to 18 and 33 px. The tag centre misses by 18 px. Review those differences before changing the seat heights or refitting the framing. Keep the plate, hand and both faces in the same objective. The diagnostic masks also show a two-pixel opening at Rook’s sleeve near (672,496), a single collar pixel at frame 87, an isolated guard-edge pixel at 105 and small glimpses around the hair. Check the brightly lit waist lining separately from the rear seam. The original take’s fixed pixel tests are specific to its lens.
+
+### Rebuild the posture review
+
+Use the local roots, wardrobe, detector files, KTH archive and previous key-shoulder take from [the paired review](#rebuild-the-paired-review). The original command without --posture still builds that earlier take. Render in a fresh folder for each new revision to preserve pin coordinates. Use a separate output for the two material audits and keep the previous take available until the paired movies have been encoded.
+
+~~~sh
+take="$root/posture"
+node scripts/play/motor-blocking.mjs "$take" "$costume" --posture --voice --supersample --workers=4 --sweep
+for mode in reaching shoulder grip rook speech
+do
+  node scripts/play/motor-blocking.mjs "$take" "$costume" --posture --supersample "--inspect-$mode"
+done
+node scripts/play/motor-blocking.mjs "$take" "$costume" --posture --audit-armhole --sweep
+node scripts/play/motor-blocking.mjs "$cache/postureids" "$costume" --posture --head-mattes
+node scripts/play/motor-blocking.mjs "$cache/posturegaps" "$costume" --posture --audit-gaps --sweep
+node scripts/play/motor-mouth-review.mjs "$take/jaws"
+node scripts/play/motor-vowel-review.mjs "$take"
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$cache/handover.zip" --review "$take"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$root/key-shoulder" "$take" "$cache/postureids" "$cache/models" --posture --report --speech
+node scripts/play/motor-timing-review.mjs "$root/key-shoulder" "$take" --posture
+node --test tests/motor-posture.test.mjs
+~~~
 
 ## Kade’s working shoulder
 

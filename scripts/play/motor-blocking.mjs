@@ -2,6 +2,7 @@
 // mutates gameplay geometry, the neutral archives or another review frame.
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {fitPosture} from './motor-posture.mjs';
 import {gripCheck} from './motor-grip-check.mjs';
 import {fitGrip,enamel} from './motor-grip.mjs';
 import {fittedHair} from './motor-fringe.mjs';
@@ -204,6 +205,7 @@ function pose(room,fit,time){
    head:V.mix(down,rook?end.rook:reach.head,phase(time,rook?1.38:1.92,rook?2.64:2.55)),arms};
   if(armFit){
    const mid=reachCheck.seconds;
+   if(posture)models[actor.role].posture=true;
    drape(actor,models,wardrobe,armFit,push,lift,shrug,lift,guards,phase(time,1.29,mid));
    // In all four recorded giver sessions the proximal forearm
    // reached half-travel after the hand. Let the elbow trail the
@@ -374,6 +376,13 @@ const loadedGrip=armFit&&!measuringGuards&&!process.argv.includes('--measure-pre
 if(loadedGrip)profiles.press=loadedGrip.tilt;
 const guards=armFit&&!measuringGuards?read('guards.json'):null;
 const assets=studyAssets('.',{fromSource:true,overrides}),cache=new Map(),fit=read('fit.json');
+const posture=process.argv.includes('--posture');
+if(posture){
+ if(!registered)throw Error('Posture requires the registered heads and close-up wardrobe');
+ const c=fit.camera,eye=world(c.eye);
+ const {basis}=run('lookAt')(eye,V.add(eye,V.basis(c.yaw-Math.PI/2,c.pitch)[2]));
+ fitPosture(c,basis,portraits,groom);
+}
 // Double the actual raster resolution, retaining the same sensor,
 // projection, camera and native pixel coordinates for all measurements.
 const samples=process.argv.includes('--supersample')?2:1;
@@ -815,7 +824,7 @@ function compare(folder,name,t,reference){
  if(armFit){result.hands=handCrossings();result.skull=skullDrift()}
  writeFileSync(join(folder,'render.png'),png);
  copyFileSync(join(source,name+'.png'),join(folder,'reference.png'));
- writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,surfaces:surfaceErrors(name,reference),time:t,keys},null,2));
+ writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,...(posture?{study:'posture',camera:fit.camera}:{}),surfaces:surfaceErrors(name,reference),time:t,keys},null,2));
  copyFileSync('scripts/play/motor-blocking.html.in',join(folder,'index.html'));
  console.log(name,'clearance above counter in mm [cloth, hand]',result.contacts);
  return result;

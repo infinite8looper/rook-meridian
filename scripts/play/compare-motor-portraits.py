@@ -186,7 +186,29 @@ def check_turn(take, models):
                   "progress", progress.round(3), "off-axis RMS px", rms.round(2))
 
 
-def body_motion(folder):
+def check_posture(folder):
+    """Run the mesh checks on this lens and pose, independently of the original take."""
+    if json.loads((folder/"marks.json").read_text()).get("study") != "posture":
+        raise ValueError("Render the candidate with --posture")
+    folds, rear = [json.loads((folder/name).read_text()) for name in ("folds.json", "armhole.json")]
+    if len(folds) != 160 or len(rear) != 160:
+        raise ValueError("Expected a full pose sweep and rear armhole sweep")
+    for i, (row, seam) in enumerate(zip(folds, rear)):
+        neck = row["kade"]["neck"]
+        if not (neck["triangles"] > 3000 and .2 < neck["min"] <= neck["max"] < 3
+                and neck["alignment"] > 0):
+            raise ValueError(f"Neck fold, stretch or reversed normal at frame {i}")
+        for role in ("rook", "kade"):
+            face = row[role]
+            if (face["unique"] or face["reversedNormals"] or face["lining"] or
+                    face["tongue"] or any(face["dental"]) or not min(face["min"], face["alignment"]) > 0):
+                raise ValueError(f"{role} face or mouth crossing at frame {i}")
+        if (seam["frame"] != i or seam["liner"] or
+                min(seam[k] for k in ("jacket", "sleeve", "pauldron")) <= 0):
+            raise ValueError(f"Check rear armhole coverage at frame {i}")
+
+
+def body_motion(folder, posture=False):
     # A new head rotation can change the measured lip clearance.
     # The jaw control, phonemes, elbow swivel and tag must still agree.
     rows = json.loads((folder/"sweep.json").read_text())
@@ -198,6 +220,10 @@ def body_motion(folder):
         row["motion"] = row["motion"][6:]
         del row["speech"]["gap"]
         del row["reachMarkers"]["head"]
+        if posture:
+            # The tag is projected through a different lens. Its 3D
+            # contact, the finger pads and all arm controls must agree.
+            del row["plate"]
     return rows
 
 
@@ -230,7 +256,7 @@ def sleeve_motion(folder):
     return rows
 
 
-def compare(before, after, mattes, models, report=False, refit=False, speech=False, arms=False, retimed=False, shoulder=False, key_arm=False):
+def compare(before, after, mattes, models, report=False, refit=False, speech=False, arms=False, retimed=False, shoulder=False, key_arm=False, posture=False):
     rows = {}
     if shoulder or key_arm:
         previous, current = sleeve_motion(before), sleeve_motion(after)
@@ -266,8 +292,10 @@ def compare(before, after, mattes, models, report=False, refit=False, speech=Fal
     elif arms:
         if refit or sleeve_motion(before) != sleeve_motion(after):
             raise ValueError("The arm comparison requires identical poses and hand contacts")
-    elif refit:
-        if body_motion(before) != body_motion(after):
+    elif refit or posture:
+        if posture:
+            check_posture(after)
+        if body_motion(before, posture) != body_motion(after, posture):
             raise ValueError("Expected identical body, contact and speech controls")
     elif (before/"sweep.json").read_bytes() != (after/"sweep.json").read_bytes():
         raise ValueError("Expected identical motion sweeps")
@@ -344,4 +372,5 @@ if __name__ == "__main__":
     compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:],
             refit="--refit" in sys.argv[5:], speech="--speech" in sys.argv[5:],
             arms="--arms" in sys.argv[5:], retimed="--retimed" in sys.argv[5:],
-            shoulder="--shoulder" in sys.argv[5:], key_arm="--key-arm" in sys.argv[5:])
+            shoulder="--shoulder" in sys.argv[5:], key_arm="--key-arm" in sys.argv[5:],
+            posture="--posture" in sys.argv[5:])

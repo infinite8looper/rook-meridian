@@ -1,5 +1,6 @@
 // Offline shoulder fitting. Use the existing 33-section wrist rig and
 // measure its deformed surfaces through the same lens as the rehearsal.
+import {fitSilhouette} from './motor-posture.mjs';
 import {fitNormals} from './motor-face-fit.mjs';
 import {fitYoke,seatedRoll,shapeCrown} from './motor-yoke.mjs';
 import {fitArms} from './motor-arms.mjs';
@@ -38,6 +39,8 @@ function register(m,file,portrait=false,guards=null){
     p[j]-=.002;p[j+1]+=.001;p[j+2]-=.002;
    }
   }
+  // Identify the liner point above in its original bind coordinates.
+  if(m.posture)fitSilhouette(m,name,j,ease);
   if(skin&&(name==='stud'||name==='ear'||m.finish[i]===1)){
    const rook=role==='rook',hair=m.finish[i]===1;
    let dx=0,dy=0,dz=0;
@@ -160,8 +163,8 @@ function register(m,file,portrait=false,guards=null){
    const seam=ease((-x-.009)/.034)*ease((x+.095)/.031)*
     ease((y-1.419)/.055)*ease((xyz[j+2]+.023)/.044);
    for(const p of [xyz,m.press.rest,m.press.end]){
-    p[j+1]+=lift*(.014-.005*brace);
-    p[j+2]-=lift*(.004-.010*brace);
+    p[j+1]+=lift*((m.posture?.018:.014)-.005*brace);
+    p[j+2]+=lift*((m.posture?.002:-.004)+.010*brace);
     p[j]-=lift*x*(.104-.165*brace)+.009*seam;
     p[j+2]+=.004*seam+.00175*edge;
    }
@@ -174,7 +177,10 @@ function register(m,file,portrait=false,guards=null){
   if(portrait&&y>1.32&&/^(shirt|jacket|sleeve)$/.test(name)){
    const outer=ease((Math.abs(x)-.081)/.075);
    const high=ease((y-1.32)/.128);
-   const height=role==='rook'?(.057-.015*outer):.022*(1-outer);
+   // Raise the collar inside the harness. Extending this rise all the
+   // way to the shoulder would pull the back lining out of the sleeve.
+   const neck=m.posture?.010*ease((.11-Math.abs(x))/.036):0;
+   const height=role==='rook'?(.057-.015*outer):(.022+neck)*(1-outer);
    const collar=high*height;
    for(const p of [xyz,m.press.rest,m.press.end]){
     p[j+1]+=collar;
