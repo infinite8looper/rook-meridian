@@ -206,6 +206,13 @@ export function apronLight(room,actors,faces){
    c[j]=albedo[j]*(light+amber)+fill+bright+.72*cool+bounce+warm+flush;
    c[j+1]=albedo[j+1]*light+fill+bright*.74+.87*cool+.55*bounce+.67*warm;
    c[j+2]=albedo[j+2]*(light-.5*amber)+fill+bright*.50+cool+.32*bounce+.40*warm-.4*flush;
+   // Keep the lip tint on the outer tissue as it rolls into view.
+   if(!rook&&face&&m.meta.fine&&lip&&!m.oral[i]&&m.expression[j+2]){
+    const colour=Math.abs(m.expression[j+2])*(1-(m.lipShade?.[i]||0)/255);
+    c[j]*=1+.067*colour;
+    c[j+1]*=1-.052*colour;
+    c[j+2]*=1-.012*colour;
+   }
   }
  }
 }

@@ -2,12 +2,22 @@
 
 import csv
 import hashlib
+import json
 from io import TextIOWrapper
 from pathlib import Path
 import sys
 import zipfile
 
 import numpy as np
+
+
+def along(xyz):
+    """Project each marker on its own net motion. Preserve overshoot."""
+    direction = xyz[-1] - xyz[0]
+    distance = np.linalg.norm(direction)
+    if not np.isfinite(distance) or distance < 1e-6:
+        raise ValueError("Stationary or invalid marker")
+    return (xyz - xyz[0]) @ direction / distance**2
 
 
 def measure(archive, part):
@@ -20,11 +30,30 @@ def measure(archive, part):
     # Outbound pass, inclusive. Average over 75 ms centred on each
     # sample, then project onto that marker's own axis of travel.
     trace = np.array([xyz[i - 4 : i + 5].mean(0) for i in range(231, 445)])
-    direction = trace[-1] - trace[0]
-    progress = (trace - trace[0]) @ direction / (direction @ direction)
+    progress = along(trace)
     frames = [int(np.flatnonzero(progress >= t)[0]) for t in (0.05, 0.5, 0.95)]
     print(part, "5%, 50%, 95% frames from onset", frames)
-    return frames[1] / (len(trace) - 1)
+    return progress
+
+
+def review(folder, captured):
+    """Align at the first wrist midpoint without changing either clock."""
+    frames = json.loads((folder / "sweep.json").read_text())
+    if len(frames) != 160 or any(abs(f["age"] - i/60) > 1e-6 for i, f in enumerate(frames)):
+        raise ValueError("Expected 160 frames at 60 Hz")
+    tracks = ("RHand", "RFArm", "head")
+    posed = {k: along(np.array([f["reachMarkers"][k] for f in frames[60:]]))
+             for k in tracks}
+
+    def series(markers, hz):
+        mid = [int(np.flatnonzero(markers[k] >= .5)[0]) for k in tracks]
+        return dict(hz=hz, mid=mid, paths=[markers[k].round(6).tolist() for k in tracks])
+
+    data = [series(posed, 60), series(captured, 120)]
+    page = Path(__file__).with_name("motor-traces.html.in").read_text()
+    licence = Path(__file__).resolve().parents[2] / "docs/reference/motor-pool/HANDOVERS-LICENSE.txt"
+    page = page.replace("/*TRACKS*/", json.dumps(data, allow_nan=False))
+    (folder / "motion.html").write_text(page.replace("<!--LICENSE-->", licence.read_text()))
 
 
 if __name__ == "__main__":
@@ -33,7 +62,12 @@ if __name__ == "__main__":
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         raise ValueError("Expected the documented one_saved_handover_New.zip sample")
     with zipfile.ZipFile(path) as archive:
+        captured = {}
         for joint in ("head", "RHand", "RFArm", "RShoulder", "chest"):
-            fraction = measure(archive, joint)
+            captured[joint] = measure(archive, joint)
             if joint == "RHand":
+                hand = captured[joint]
+                fraction = np.flatnonzero(hand >= .5)[0] / (len(hand) - 1)
                 print("Hand midpoint fraction", round(fraction, 6))
+    if len(sys.argv) == 4 and sys.argv[2] == "--review":
+        review(Path(sys.argv[3]), captured)

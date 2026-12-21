@@ -441,6 +441,8 @@ for(const variant of ['standard','tailored']){
    assert.ok(neck.alignment>0,'inward neck shading at '+i);
    for(const role of ['rook','kade']){
     assert.ok(row[role].triangles>20000);
+    assert.equal(row[role].lining,0,role+' inner cheek through outer skin at '+i);
+    assert.equal(row[role].tongue,0,role+' tongue through outer skin at '+i);
     assert.deepEqual(row[role].dental,[0,0],role+' dental arch through outer skin at '+i);
     assert.equal(row[role].unique,0,role+' turned facial triangles at '+i);
     assert.ok(row[role].min>0,role+' flattened facial triangle at '+i);

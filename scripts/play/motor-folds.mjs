@@ -49,7 +49,7 @@ export function faceAudit(m,file){
  const {meta,xyz,mesh:{castIndex:idx,p,n}}=m;
  const bytes=readFileSync(file),start=8+bytes.readUInt32LE(4);
  const material=i=>meta.labels[bytes[start+10*i+9]];
- const dental=dentalAudit(m,material);
+ const mouth=oralAudit(m,material);
  const triangles=[],seen=new Set();
  const neck=m.role==='kade'?neckAudit(m,material):null;
  for(let i=0;i<idx.length;i+=3){
@@ -78,15 +78,16 @@ export function faceAudit(m,file){
    if(ratio<=0){folds++;seen.add(id)}
   }
   if(!Number.isFinite(min))throw Error('Nonfinite face projection');
-  return {triangles:triangles.length,min,folds,unique:seen.size,reversedNormals,alignment,dental:dental(),neck:neck?.()};
+  const [upper,lower,lining,tongue]=mouth();
+  return {triangles:triangles.length,min,folds,unique:seen.size,reversedNormals,alignment,dental:[upper,lower],lining,tongue,neck:neck?.()};
  };
 }
 
-// Winding alone cannot catch a rigid tooth or gum piercing the lip.
+// Positive winding cannot rule out another surface piercing the lip.
 // Test both sets of triangle edges against the opposite surface.
-export function dentalAudit(m,material){
+export function oralAudit(m,material){
  const {meta,xyz,mesh:{castIndex:idx,p}}=m;
- const names=['head','mouth-upper','mouth-lower'];
+ const names=['head','mouth-upper','mouth-lower','mouth','mouth-tongue'];
  const layers=Int8Array.from({length:xyz.length/3},(_,i)=>names.indexOf(material(i)));
  const id=i=>layers[i];
  const [x,y,z]=meta.joints['face-13'];
@@ -129,11 +130,11 @@ export function dentalAudit(m,material){
  }
  const exposed=triangles.filter(t=>id(t[0])||exterior(t));
  const ids=[...new Set(exposed.flat())];
- if(!names.every((_,k)=>ids.some(i=>id(i)===k)))throw Error('Missing dental audit surface');
+ if(!names.every((_,k)=>ids.some(i=>id(i)===k)))throw Error('Missing oral audit surface');
  const pair=(a,b)=>(id(a.t[0])===0)!==(id(b.t[0])===0);
  return ()=>{
   for(const i of ids)for(let k=0;k<3;k++)vertices[i][k]=1000*p[3*i+k];
-  const hits=[0,0];
+  const hits=Array(names.length-1).fill(0);
   crossings({triangles:exposed,vertices},()=>true,pair,(a,b)=>{
    hits[(id(a.t[0])||id(b.t[0]))-1]++;
   });

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearth · Hand and head timing</title>
+<style>
+body{max-width:1240px;margin:2vh auto;background:#0a131b;color:#dce9ee;font:16px/1.45 system-ui;padding:0 3vw}
+h1{font-size:1.45em;margin:.4em 0}
+h2,summary{font-size:1em;margin:0;font-weight:bold}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.55em}
+a{color:#9de7e6}header a{margin-left:auto}
+main{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:1em}
+video,svg{display:block;width:100%;background:#101f2b}
+svg{margin:.25em 0 .8em}
+section{min-width:0}
+button{font:inherit;background:#1f3545;color:inherit;padding:.35em .65em;border:1px solid #536b7b;border-radius:.3em;cursor:pointer}
+button:hover,button:focus-visible{background:#3b5365}
+nav{margin:.65em 0}
+input{flex:1;min-width:100px;accent-color:#80dfd4}
+output{font-variant-numeric:tabular-nums}
+pre{white-space:pre-wrap}
+@media(max-width:820px){main{display:block}header a{margin-left:0}}
+</style>
+<header><h1>Hearth · Timing the handover</h1><a href="timing.html">Compare faces ↗</a><a href="index.html">Full shot ↗</a></header>
+<main>
+<section>
+<video muted playsinline loop controls preload="auto" src="turn.mp4"></video>
+<nav><button id="slow">Play ¼ speed</button><button id="prev">−1</button><button id="next">+1</button>
+<input id="scrub" type="range" min="0" max="159" value="0" aria-label="Film frame"><output id="frame">Frame 0</output></nav>
+<nav id="jump">Kade’s midpoints</nav>
+</section>
+<section id="plots"></section>
+</main>
+<p>The dashed line marks the hand halfway through its travel. The moving white line follows the film. Each curve shows progress along that marker’s own direction of travel. Both charts use the same time scale. The capture starts later than the film.</p>
+<p>Compare the head with the hand. Kade slides a key along a worktop while speaking. The recorded giver passes a baton through the air. This is one trial, so use the difference to investigate the pose before changing its timing.</p>
+<details><summary>Source and extraction</summary>
+<p><a href="https://github.com/KTH-RPL/handovers_dataset">Handovers@RPL</a> by P. Khanna, M. Björkman and C. Smith. The recorded curves use the giver’s hand, forearm and head segment origins at 120 Hz, samples 231–444, averaged over nine samples. The rig uses the wrist, elbow and skull markers at 60 Hz, frames 60–159. Each path runs from its own starting point to its own endpoint. The clocks meet at the first hand sample at or above 50%.</p>
+<pre><!--LICENSE--></pre></details>
+<script>
+const tracks=/*TRACKS*/;
+const el=id=>document.getElementById(id),video=document.querySelector('video');
+const labels=['Hand','Forearm','Head'],colors=['#90e8e0','#ffbe79','#d3afff'];
+const x=seconds=>276+220*seconds;
+const y=fraction=>131-106*fraction;
+const origin=60+tracks[0].mid[0];
+function jump(frame){
+ video.pause();
+ video.currentTime=(Math.max(0,Math.min(159,frame))+.25)/60;
+}
+for(const [j,t] of tracks.entries()){
+ const seconds=i=>(i-t.mid[0])/t.hz;
+ const heading=j?'Recorded handover · 120 Hz':'Kade · 60 Hz';
+ const lines=t.paths.map((path,k)=>{
+  const delta=Math.round(1000*seconds(t.mid[k]));
+  const points=path.map((v,i)=>x(seconds(i)).toFixed(2)+','+y(v).toFixed(2)).join(' ');
+  const label=labels[k]+' '+(delta>0?'+':'')+delta+' ms';
+  if(!j){
+   const button=document.createElement('button');
+   button.textContent=labels[k];button.style.color=colors[k];
+   button.onclick=()=>jump(60+t.mid[k]);el('jump').append(button);
+  }
+  return '<text fill="'+colors[k]+'" x="'+(48+k*155)+'" y="17">'+label+'</text>'+
+   '<polyline fill="none" stroke="'+colors[k]+'" stroke-width="2" points="'+points+'"/>'+
+   '<circle fill="'+colors[k]+'" cx="'+x(seconds(t.mid[k]))+'" cy="'+y(.5)+'" r="3"/>';
+ }).join('');
+ el('plots').insertAdjacentHTML('beforeend','<h2>'+heading+'</h2>'+
+  '<svg viewBox="0 0 540 158" role="img" aria-label="'+heading+' progress by marker" font-size="13" fill="#b2c9d6">'+
+  '<path stroke="#405767" d="M45 25H530M45 78H530M45 131H530"/>'+
+  '<text x="3" y="30">100%</text><text x="9" y="82">50%</text><text x="16" y="135">0%</text>'+
+  '<path stroke="#a3b9c6" stroke-dasharray="3 3" d="M276 24V132"/>'+
+  '<text x="45" y="151">−1 s</text><text x="268" y="151">0 s</text><text x="482" y="151">+1 s</text>'+
+  lines+'<path id="cursor'+j+'" d="M0 24V132" stroke="white"/></svg>');
+}
+function frame(){return Math.min(159,Math.floor(video.currentTime*60+.0001))}
+function show(f=frame()){
+ el('scrub').value=f;el('frame').textContent='Frame '+f;
+ for(let j=0;j<2;j++){
+  const line=el('cursor'+j);
+  line.setAttribute('visibility',f<60?'hidden':'visible');
+  line.setAttribute('transform','translate('+x((f-origin)/60)+' 0)');
+ }
+}
+el('scrub').oninput=e=>jump(+e.target.value);
+el('prev').onclick=()=>jump(frame()-1);
+el('next').onclick=()=>jump(frame()+1);
+el('slow').onclick=()=>{
+ video.playbackRate=video.playbackRate===1?.25:1;
+ el('slow').textContent=video.playbackRate===1?'Play ¼ speed':'Play normal speed';
+ video.play();
+};
+video.onseeked=()=>show();
+if(video.requestVideoFrameCallback){
+ const draw=(_,data)=>{show(Math.round(data.mediaTime*60));video.requestVideoFrameCallback(draw)};
+ video.requestVideoFrameCallback(draw);
+}else video.ontimeupdate=()=>show();
+show();
+</script>
+</html>

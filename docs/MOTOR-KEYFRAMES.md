@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/seated/speech/index.html) · [Between at 144](http://127.0.0.1:9222/seated/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/seated/vowel.html) · [Proportions](http://127.0.0.1:9222/seated/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/seated/voice.mp4) · [Silent](http://127.0.0.1:9222/seated/turn.mp4) · [Opening](http://127.0.0.1:9222/seated/index.html) · [Look down](http://127.0.0.1:9222/seated/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/seated/reach/index.html) · [Push](http://127.0.0.1:9222/seated/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/seated/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/seated/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/seated/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/seated/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Motion capture](http://127.0.0.1:9222/contour/motion.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/contour/speech/index.html) · [Between at 144](http://127.0.0.1:9222/contour/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/contour/vowel.html) · [Proportions](http://127.0.0.1:9222/contour/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/contour/voice.mp4) · [Silent](http://127.0.0.1:9222/contour/turn.mp4) · [Opening](http://127.0.0.1:9222/contour/index.html) · [Look down](http://127.0.0.1:9222/contour/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/contour/reach/index.html) · [Push](http://127.0.0.1:9222/contour/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/contour/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/contour/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/contour/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/contour/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,12 +21,12 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/seated" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/seated" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/seated" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/seated/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/seated/neutral"
-node scripts/play/motor-blocking.mjs "$out/seated" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/contour" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/contour" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/contour" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/contour/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/contour/neutral"
+node scripts/play/motor-blocking.mjs "$out/contour" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -429,6 +429,28 @@ ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test --test-concurrency=2 test
 5. Inspect the bright wedge at the far lip in Rounded. The material pass showed continuous skin curving inside the mouth. Measure how far each inner vertex sits behind the neutral skin surface and temper apron lighting there, including the rim. Sample the decoded full-size turn.mp4 frame 155. In the five-pixel square starting at (1160, 377) mean grayscale fell from 57 to 20 on an 8-bit scale. On the adjacent lower lip at (1163, 385), seven pixels wide and six high, it changed from 69 to 70. Check the side view as well as the film.
 
 Motion, all four marks files, physical lip clearance and recorded audio match the previous take exactly. The image detector now reads only 1.89 px of opening at 155 against 7.01 in the painting, previously 4.67. It is sensitive to shading and can no longer be used alone to judge the aperture. The lips still look angular. Compare the rounded silhouette, lower lip volume and the open mouth from the same camera before further work on expression. The independent mean face error at 144 is still 20.19 px. Keep final visual approval open.
+
+### Lip contour and motion capture review
+
+[Guide, previous film and new film](http://127.0.0.1:9222/contour/timing.html) · [Motion capture and film](http://127.0.0.1:9222/contour/motion.html) · [Profile](http://127.0.0.1:9222/contour/speech/index.html) · [Proportions](http://127.0.0.1:9222/contour/proportions.html#vowel-rounded)
+
+Use a22842b6 for "$out/seated" with the same v15 wardrobe. Generate "$out/contour" from this revision with the commands above. Use the example archive in [Motion reference](#motion-reference) and the existing face analysis models. Make the motion page before the comparison so the latter includes its link.
+
+~~~sh
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/contour"
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/contour"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/seated" "$out/contour" "$out/ids" "$models" --refit --report --speech
+node scripts/play/motor-timing-review.mjs "$out/seated" "$out/contour" --contour
+~~~
+
+Use the three midpoint buttons on motion.html. Each curve is displacement along the segment’s own path from start to end, divided by that path’s net length. Align time zero at each first hand midpoint. Keep seconds equal across both plots. Read the white cursor where each trace exists. The rendered wrist, elbow and head cross halfway at frames 116, 120 and 138. The 120 Hz sample reaches the hand, forearm and head midpoints at samples 79, 108 and 68 relative to the start of the extracted span. That places the recorded head 92 ms ahead of the hand, compared with Kade’s 367 ms lag. See the [four-giver comparison](#follow-the-turn-through-the-reach) for variation. A free baton transfer and a supported key slide differ in grip, speed, loading and head pose. Use this as a diagnostic. The poses and speech controls in this take remain unchanged.
+
+For the mouth, inspect the neutral lip seam in coordinates relative to face-13. Transform posed vertices back through the skull rotation first. At 155 the central peaks in the previous fit differed by under 1 mm in skull depth. The apparent overhang also depends on lip curvature and viewing angle. Lift the centre as a pair, draw the corners together, roll the lower lip out below the seam and taper the upper roll above the rim. Retain volume over the canines. One rejected retraction gave 128 upper arch crossings with clean winding. Verify both measures. Restrict the added tint to the outer lip. Measure the result from the front, from the side and in decoded turn.mp4.
+
+- Check folds.json at every frame. Both faces cleared the signed area and normal tests on all 160 frames (79,418 triangles on Rook and 23,637 on Kade per frame). Test the two dental arches, inner cheek lining and tongue separately against the exterior facial triangles. No strict crossings detected. These checks do not cover coplanar contacts, every self-intersection, hidden gaps or motion between frames.
+- The largest change in central lip separation was below 0.00017 mm. All other sweep fields and AAC packets match the previous film. At 155 the detector reads 2.74 px of opening, previously 1.89, with a guide value of 7.01. The physical opening is 8.19 mm. Mean landmark distance went from 4.19 to 3.91 px there. At the four main stills the changes in Kade's mean landmark distance range from −0.13 to +0.13 px. Do not infer a general improvement in proportions.
+- The upper lip still peaks too sharply in profile. Check the small bright wedge at the far margin from the actual camera. At 144 the independent mean face error is 20.09 px. Revisit the movement of Kade’s head relative to the wrist and the apparent size of the faces before transferring the fit. Preserve the grip and avoid scaling either skull to compensate for a pose difference. The review remains open.
 
 ## Motion reference
 

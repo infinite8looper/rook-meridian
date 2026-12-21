@@ -99,3 +99,33 @@ test('speech alignment keeps the film fixed and switches the reported lip and ch
  assert.match(el('lips').textContent,/3 px right, 2 px down/);
  assert.match(el('chin').textContent,/2 px right, 1 px up/);
 });
+
+test('the motion review keeps seconds intact across two different marker rates',()=>{
+ const page=readFileSync('scripts/play/motor-traces.html.in','utf8');
+ const series=(hz,mid)=>({hz,mid,paths:mid.map(m=>
+  Array.from({length:2*hz},(_,i)=>Math.min(1,i/(2*m))))});
+ const data=[series(60,[50,53,72]),series(120,[79,108,68])];
+ const source=page.split('<script>')[1].split('</script>')[0].replace('/*TRACKS*/',JSON.stringify(data));
+ const controls={},buttons=[],charts=[];
+ const el=id=>controls[id]??={setAttribute(k,v){this[k]=v},append(b){buttons.push(b)},
+  insertAdjacentHTML(_,chart){charts.push(chart)}};
+ const video={currentTime:0,playbackRate:1,pause(){},play(){},requestVideoFrameCallback(cb){this.show=cb}};
+ const document={getElementById:el,querySelector:()=>video,createElement:()=>({style:{}})};
+ runInNewContext(source,{document});
+ assert.match(charts[0],/Head \+367 ms/);
+ assert.match(charts[1],/Head -92 ms/);
+ assert.match(charts[1],/Forearm \+242 ms/);
+ assert.equal(el('cursor0').visibility,'hidden');
+ buttons[0].onclick();video.onseeked();
+ assert.equal(el('scrub').value,110);
+ assert.equal(el('cursor0').transform,'translate(276 0)');
+ for(let i=0;i<160;i++){
+  video.show(0,{mediaTime:i/60});
+  assert.equal(el('scrub').value,i);
+  assert.equal(el('cursor0').transform,el('cursor1').transform);
+ }
+ buttons[2].onclick();video.onseeked();
+ assert.equal(el('scrub').value,132);
+ el('slow').onclick();assert.equal(video.playbackRate,.25);
+ el('slow').onclick();assert.equal(video.playbackRate,1);
+});

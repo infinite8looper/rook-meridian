@@ -97,11 +97,20 @@ export function fitFace(m){
    const j=3*i,x=xyz[j]-cx,y=xyz[j+1]-cy+.003,z=xyz[j+2]-cz;
    const skin=ease((z+.035)/.020)*ease((.025-Math.abs(y))/.017)*ease((.032-Math.abs(x))/.018);
    if(!skin)continue;
-   const side=ease((Math.abs(x)-.003)/.009);
-   const front=ease((.022-Math.abs(x))/.017);
-   const lift=m.expression[j+2]*.0024*(1-side)-.0032*side*(1-2*m.mouth[i]);
-   const forward=(.006+.009*m.mouth[i])*(.62+.38*front);
-   round.push([j,-x*skin*.38,skin*lift,skin*forward]);
+   const side=ease((Math.abs(x)-.003)/.011);
+   const front=ease((.024-Math.abs(x))/.015);
+   const jaw=m.mouth[i],lip=m.expression[j+2];
+   const lower=ease((-y-.001)/.006);
+   // Lift the centre of both lips together. Let the corners meet
+   // lower down while the outside of the lower lip rolls out.
+   const lift=lip*.0024*(1-side)-.004*side*(1-2*jaw)-.003*lower*front
+    +.0035*front*(1-side)-.002*side;
+   // Advance the upper margin more than the ridge above it. Keep
+   // support over the canine teeth as the opening narrows.
+   const rim=front*ease((z+.010)/.009)*(1-jaw);
+   const forward=(.007+.008*jaw)*(.68+.32*front)+.007*front*side
+    +rim*(.005-.006*ease((y-.003)/.005));
+   round.push([j,-x*skin*(.16+.24*side),skin*lift,skin*forward]);
   }
  }
  const surface=patch(m,active);

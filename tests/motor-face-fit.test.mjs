@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {dentalAudit} from '../scripts/play/motor-folds.mjs';
+import {oralAudit} from '../scripts/play/motor-folds.mjs';
 import {fitFace,fitNormals} from '../scripts/play/motor-face-fit.mjs';
 
 // A single mobile point on a lip triangle. The moving corner can
@@ -61,20 +61,24 @@ test('an intact but inward-lit crease receives unit normals without moving the f
  assert.deepEqual(n,initial);
 });
 
-test('dental audit separates hidden lining contacts from upper and lower arch breakthroughs',()=>{
+test('oral audit distinguishes hidden contacts from arch, lining and tongue breakthroughs',()=>{
  const wall=z=>[-.01,-.01,z,.01,-.01,z,0,.01,z];
  const tooth=x=>[x,0,-.004,x+.001,0,-.001,x,.002,-.004];
- const xyz=[...wall(0),...wall(-.002),...tooth(-.002),...tooth(.002)];
- const p=xyz.slice(),mesh={p,castIndex:Array.from({length:12},(_,i)=>i)};
+ const xyz=[...wall(0),...wall(-.002),...tooth(-.002),...tooth(.002),...tooth(.001),...tooth(-.001)];
+ const p=xyz.slice(),mesh={p,castIndex:Array.from({length:18},(_,i)=>i)};
  const meta={joints:{'face-13':[0,0,0]}};
- const check=dentalAudit({meta,xyz,mesh},i=>i<6?'head':i<9?'mouth-upper':'mouth-lower');
- assert.deepEqual(check(),[0,0]);
+ const check=oralAudit({meta,xyz,mesh},i=>['head','head','mouth-upper','mouth-lower','mouth','mouth-tongue'][Math.floor(i/3)]);
+ assert.deepEqual(check(),[0,0,0,0]);
  p[23]=.001;
- assert.deepEqual(check(),[1,0]);
+ assert.deepEqual(check(),[1,0,0,0]);
  p[32]=.001;
- assert.deepEqual(check(),[1,1]);
+ assert.deepEqual(check(),[1,1,0,0]);
  p[23]=-.001;
- assert.deepEqual(check(),[0,1]);
+ assert.deepEqual(check(),[0,1,0,0]);
+ p[41]=.001;
+ assert.deepEqual(check(),[0,1,1,0]);
+ p[50]=.001;
+ assert.deepEqual(check(),[0,1,1,1]);
 });
 
 test('rounding advances the lips in skull space without pushing the teeth forward',()=>{
@@ -91,7 +95,7 @@ test('rounding advances the lips in skull space without pushing the teeth forwar
   return p;
  };
  const face=sample(.48),profile=sample(.48,true);
- assert.ok(Math.abs(face[2]-m.xyz[2]-.00288)<1e-6);
+ assert.ok(Math.abs(face[2]-m.xyz[2]-.00576)<1e-6);
  assert.ok(Math.abs(face[8]-m.xyz[8]-.0072)<1e-6);
  assert.equal(profile[0],face[2]);
  assert.equal(profile[6],face[8]);
