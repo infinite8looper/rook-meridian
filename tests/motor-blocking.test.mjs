@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
+import {slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount} from '../scripts/play/motor-drape.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
@@ -15,6 +16,23 @@ import {game} from '../scripts/game-vm.mjs';
 
 const path='docs/reference/motor-pool/';
 const read=name=>JSON.parse(readFileSync(path+name));
+test('the supported reach travels through the painted key with one speed peak',()=>{
+ const at=seconds=>slideTravel((seconds-1.29)/(2.65-1.29));
+ assert.equal(at(1.28),0);
+ assert.equal(at(2.66),1);
+ assert.ok(Math.abs(at(115.2/60)-.5)<1e-9);
+ const u=(2.2-1.29)/(2.65-1.29);
+ assert.ok(Math.abs(at(2.2)-u**3*(10+u*(-15+6*u)))<1e-10);
+ const diff=a=>a.slice(1).map((x,i)=>x-a[i]);
+ const v=diff(Array.from({length:1001},(_,i)=>slideTravel(i/1000)));
+ const top=v.indexOf(Math.max(...v));
+ assert.ok(top>0&&top<v.length-1);
+ for(const [i,a] of diff(v).entries())assert.ok(i<top?a>0:a<0);
+ // Bound the third difference through both ends of the slide as well.
+ const samples=Array.from({length:104},(_,i)=>at((60+i)/60));
+ assert.ok(Math.max(...diff(diff(diff(samples))).map(Math.abs))<.000131);
+});
+
 test('the opening fit uses the current actor skeletons, with one lens and no stretched arms',()=>{
  const {skeletons}=JSON.parse(execFileSync(process.execPath,['scripts/play/motor-blocking.mjs','--measure']));
  const {camera,...fit}=read('fit.json');

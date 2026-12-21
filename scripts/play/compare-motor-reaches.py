@@ -74,6 +74,7 @@ def recorded(archive, member, segment, profiles=None):
 
 
 def sessions(folder):
+    medians = []
     for pair, digest in enumerate(DIGESTS, 1):
         path = folder / f"P{pair}.zip"
         with path.open("rb") as f:
@@ -97,6 +98,7 @@ def sessions(folder):
                         dt = current[1] - hand[1]
                         rows.append([dt / 120, dt / (hand[2] - hand[0])])
             print(f"Pair {pair}, {len(members)} trials")
+            medians.append(np.median(profiles, axis=0))
             print("Wrist percent per sixth", len(profiles),
                   np.round(np.percentile(profiles, [25, 50, 75], axis=0), 1))
             for key, rows in values.items():
@@ -109,6 +111,72 @@ def sessions(folder):
                     "percent",
                     np.round(fraction * 100, 1),
                 )
+    return medians
+
+
+def fit_travel(medians):
+    """Fit one travel coordinate for the key, wrist and cuff."""
+    from scipy.optimize import minimize
+    from scipy.special import comb
+
+    # Equal weight per giver. Fix the target precision for reproducibility.
+    target = np.median(np.round(medians, 1), axis=0)
+    target = np.round(target * 100 / target.sum(), 2)
+    frames = np.arange(60, 160) / 60
+    u = np.clip((frames - 1.29) / 1.36, 0, 1)
+    half = (115.2 - 77.4) / 81.6
+    key = (2.20 - 1.29) / 1.36
+    at_key = key**3 * (10 - 15 * key + 6 * key**2)
+    # Preserve the old easing as a soft prior, with the halfway mark
+    # slightly delayed while respecting the projected halfway window.
+    def shape(x):
+        return (x * (1 - x))**3 * (key - x)
+
+    t = u + (.5 - half) * shape(u) / shape(half)
+    prior = t**3 * (10 + t * (-15 + 6*t))
+    j = np.arange(11)
+
+    def basis(x):
+        return comb(10, j) * x[:, None]**j * (1-x[:, None])**(10-j)
+
+    table = basis(u)
+    pins = basis(np.array([half, key]))
+
+    def points(p):
+        return np.r_[np.zeros(3), p, np.ones(3)]
+
+    def loss(p):
+        travel = table @ points(p)
+        smooth = np.convolve(travel, np.ones(5)/5, mode="valid")
+        x = np.arange(len(smooth))
+        intervals = np.linspace(*np.interp([.05, .95], smooth, x), 7)
+        profile = np.diff(np.interp(intervals, x, smooth)) * 100 / .90
+        jerk = np.diff(travel, 3)
+        return (((profile-target)**2).mean() + 2e6*(jerk**2).sum()
+                + .8*((travel-prior)**2).sum())
+
+    def bounds(p):
+        travel = table @ points(p)
+        acceleration = np.diff(travel, 2)
+        # Accelerate up to the peak region and brake after it. Reject
+        # any reversal or second peak independently below.
+        return np.r_[12.5-1e5*np.abs(np.diff(travel, 3)),
+                     1000*acceleration[17:46], -1000*acceleration[54:],
+                     .07-np.abs(travel-prior)]
+
+    result = minimize(loss, np.linspace(.08, .97, 5), method="SLSQP",
+                      constraints=[
+                          dict(type="eq", fun=lambda p: pins @ points(p) - [.5, at_key]),
+                          dict(type="ineq", fun=bounds)],
+                      options={"ftol": 1e-10, "maxiter": 100})
+    if not result.success:
+        raise ValueError(result.message)
+    v = np.diff(basis(np.linspace(0, 1, 1001)) @ points(result.x))
+    peak = np.argmax(v)
+    if np.min(v) < 0 or np.any(np.diff(v)[:peak] <= 0) or np.any(np.diff(v)[peak:] >= 0):
+        raise ValueError("Check the fitted speed profile")
+    print("Target percent", target)
+    print("Interior controls", result.x.round(12).tolist())
 
 
 def scene(sweep):
@@ -146,5 +214,7 @@ def scene(sweep):
 
 
 if __name__ == "__main__":
-    sessions(Path(sys.argv[1]))
+    medians = sessions(Path(sys.argv[1]))
+    if "--fit" in sys.argv[3:]:
+        fit_travel(medians)
     scene(Path(sys.argv[2]))

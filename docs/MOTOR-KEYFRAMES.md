@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Portrait comparison](http://127.0.0.1:9222/fringe/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/fringe/voice.mp4) · [Silent](http://127.0.0.1:9222/fringe/turn.mp4) · [Opening](http://127.0.0.1:9222/fringe/index.html) · [Look down](http://127.0.0.1:9222/fringe/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/fringe/reach/index.html) · [Push](http://127.0.0.1:9222/fringe/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/fringe/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/fringe/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/fringe/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/fringe/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Wrist and elbow comparison](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/wrist/voice.mp4) · [Silent](http://127.0.0.1:9222/wrist/turn.mp4) · [Opening](http://127.0.0.1:9222/wrist/index.html) · [Look down](http://127.0.0.1:9222/wrist/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/wrist/reach/index.html) · [Push](http://127.0.0.1:9222/wrist/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/wrist/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/wrist/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/wrist/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/wrist/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/fringe" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/fringe" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/fringe" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/fringe/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/fringe/neutral"
+node scripts/play/motor-blocking.mjs "$out/wrist" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/wrist" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/wrist" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/wrist/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/wrist/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -281,6 +281,21 @@ The same compare-motor-reaches.py command reports travel in six equal time inter
 | Kade, fringe | 15.2 | 20.8 | 19.5 | 17.0 | 15.5 | 12.0 |
 
 Kade’s first sixth exceeds every giver median and her third and fourth fall below every giver median. These free exchanges differ from a short supported slide. Keep the observations as timing guidance. A polynomial fitted only to those six values introduced a second acceleration near the end. Reject that fit. Check velocity and jerk as well as the travel bins and keep the hand, wrist and key on one clock. Preserve the 2.20 s painted reach, contact, bone lengths, elbow delay and wrist halfway constraint.
+
+### Fit the wrist and unload the elbow
+
+[Moving comparison with speed traces](http://127.0.0.1:9222/wrist/timing.html) · [Full shot](http://127.0.0.1:9222/wrist/voice.mp4). The left version is fringe at c74c3ef8. The right is wrist. All four rendered guide frames and all four measurement files are byte-identical. The speed traces use the difference in world coordinates of the same marker between adjacent frames, multiplied by 60. Watch the gold elbow trace near the end of the slide, especially frames 132–150.
+
+1. Repeat the four archive comparison below. For the fit, take the median of the four rounded median profiles and normalize the six components to 100. Give each giver equal weight. Only the timing along the slide transfers. Kade's hand travels 159.3 mm along its own path and remains supported. Use the following additional commands.
+
+~~~sh
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/compare-motor-reaches.py "$out" "$out/wrist/sweep.json" --fit
+node scripts/play/motor-timing-review.mjs "$out/fringe" "$out/wrist" --glide
+~~~
+
+2. Fit degree-ten Bézier travel. Fix the first and last three controls at their endpoints. Solve for the interior five, holding the 2.20 s painted reach and half travel at 115.2 frames. Check the screen projection independently. A previous trial at 115.9 put the projected key one frame late. Limit third differences, regularize against the original ease and require one velocity peak on a dense sampling of the fitted curve. Keep the projected key, wrist and elbow tests. The new measured wrist profile is 14.2, 20.6, 20.9, 17.7, 14.9 and 11.6 percent. This still runs ahead of the median target early and lags it in the middle.
+3. Check the shoulder and elbow separately. An earlier paired ease stopped on the reach and compressed the entire return into 27 frames. Try exponents 3.6, 4.2, 4.8, 5.4 and 6 independently on the clavicle and swivel. Use the same normalized time u as the hand and the exact reach fraction k. The lift is (u/k)^p times ((1−u)/(1−k))³. The pilot uses 4.2 on both. This lets the shoulder begin settling before the guide. Check the elbow delay, upper arm displacement, speed and third differences as well as guard clearance.
+4. Check all 160 frames with the real mesh. The wrist and elbow cross half travel on frames 116 and 120. The projected key reaches halfway at 116. Peak changes in position are 2.52 mm at the wrist, 11.09 mm at the elbow, 6.45 mm at the shoulder, zero at the head. Frame-to-next-frame peak speed moved from 105 to 109 at the wrist and 145 to 112 at the elbow. Peak third difference in mm per frame cubed went from .0871 to .0523 at the elbow, .0560 to .0304 at the shoulder and .0201 to .0205 at the wrist. The wrist’s whole-path third difference norm fell from .1012 to .0895. These numbers describe one shot, with real-time playback and human approval outstanding.
 
 ### Check forearm timing against repeated handovers
 

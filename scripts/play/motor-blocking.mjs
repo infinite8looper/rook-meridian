@@ -4,6 +4,7 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node
 import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
 import {hangarAir} from './motor-lens.mjs';
+import {slideTravel,reachLift} from './motor-reach.mjs';
 import {headMattes} from './motor-matte.mjs';
 import {apronLight} from './motor-light.mjs';
 import {sourceSurface} from './motor-surface.mjs';
@@ -154,12 +155,13 @@ function reachClock(time,mid,end,halfFrame){
  return time+(end-start)*(.5-half)*shape(u)/shape(half);
 }
 function pose(room,fit,time){
- const clock=midpoint=>armFit?reachClock(time,reachCheck.seconds,fit.slide.seconds,midpoint):time;
- const handTime=clock(79),shoulderTime=clock(96);
+ const shoulderTime=armFit?reachClock(time,reachCheck.seconds,fit.slide.seconds,96):time;
  const {eye,yaw,pitch,focal}=fit.camera,from=world(eye);
  room.camera=run('lookAt')(from,V.add(from,V.basis(yaw-Math.PI/2,pitch)[2]),2*Math.atan(.5*height/focal));
  const end=fit.slide;
- const push=phase(handTime,1.29,end.seconds);
+ const along=(time-1.29)/(end.seconds-1.29);
+ const push=armFit?slideTravel(along):phase(time,1.29,end.seconds);
+ const lift=armFit?reachLift(along,(reachCheck.seconds-1.29)/(end.seconds-1.29)):0;
  // Preserve the proportion of the lean already present at the reach
  // guide. Solve for the duration with the chest midpoint after the arm.
  const centre=1.29+(end.seconds-1.29)*(.5+.32*(126/213-.5));
@@ -196,8 +198,7 @@ function pose(room,fit,time){
    head:V.mix(down,rook?end.rook:reach.head,phase(time,rook?1.38:1.92,rook?2.64:2.55)),arms};
   if(armFit){
    const mid=reachCheck.seconds;
-   drape(actor,models,wardrobe,armFit,push,phase(handTime,1.29,mid)*(1-phase(handTime,mid,slide.seconds)),
-    shrug,phase(shoulderTime,1.29,mid)*(1-phase(shoulderTime,mid,slide.seconds)),guards,phase(time,1.29,mid));
+   drape(actor,models,wardrobe,armFit,push,lift,shrug,lift,guards,phase(time,1.29,mid));
    // In all four recorded giver sessions the proximal forearm
    // reached half-travel after the hand. Let the elbow trail the
    // supported slide by rotating about the shoulder-to-wrist axis.

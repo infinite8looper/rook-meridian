@@ -1,18 +1,33 @@
 // Compare two freshly captured 60 Hz takes. Encode the crops together
 // so both sides always display the same frame, even on slow devices.
 import {execFileSync} from 'node:child_process';
-import {writeFileSync} from 'node:fs';
+import {writeFileSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 const [before,current]=process.argv.slice(2);
 if(!current)throw Error('Pass the two rehearsal directories');
+const glide=process.argv.includes('--glide');
 const portraits=process.argv.includes('--portraits');
 const light=portraits||process.argv.includes('--light');
 const hands=process.argv.includes('--hands');
 const sleeves=process.argv.includes('--sleeves');
-const guided=light||hands||sleeves||process.argv.includes('--shoulders');
-const focus=portraits?'Portrait':light?'Lighting':hands?'Hand':sleeves?'Sleeve':'Shoulder';
-const tip=portraits?'Watch the temples, fringe and eyelids in the turn. The two movies use the same head and body poses. Rook is above Kade.':light?'Check the edge of each hairline, the eyes as the pilots look down, and the shadows on the key and worktop. The same four poses and motion are used throughout.':hands?'Watch the thumb turn in toward the clasp, then follow the fingertips as the key slides across the counter.':sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
-const [start,last,crop]=light?[0,159,'1672:940:0:0']:guided?[0,159,hands?'604:384:542:504':sleeves?'928:452:694:268':'800:340:820:266']:[68,149,'744:650:604:190'];
+const guided=glide||light||hands||sleeves||process.argv.includes('--shoulders');
+const focus=glide?'Reach':portraits?'Portrait':light?'Lighting':hands?'Hand':sleeves?'Sleeve':'Shoulder';
+const tip=glide?'Compare the elbow and the wrist as the key moves. Both takes pass through the same four painted poses. The cyan curve tracks wrist speed and the gold curve tracks elbow speed.':portraits?'Watch the temples, fringe and eyelids in the turn. The two movies use the same head and body poses. Rook is above Kade.':light?'Check the edge of each hairline, the eyes as the pilots look down, and the shadows on the key and worktop. The same four poses and motion are used throughout.':hands?'Watch the thumb turn in toward the clasp, then follow the fingertips as the key slides across the counter.':sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
+const [start,last,crop]=glide?[0,159,'888:626:578:236']:light?[0,159,'1672:940:0:0']:guided?[0,159,hands?'604:384:542:504':sleeves?'928:452:694:268':'800:340:820:266']:[68,149,'744:650:604:190'];
+function speeds(take){
+ const sweep=JSON.parse(readFileSync(join(take,'sweep.json')));
+ if(sweep.length!==160)throw Error('Expected full sweep in '+take);
+ const lines=['RHand','RFArm'].map((key,i)=>{
+  const points=sweep.map((f,j)=>{
+   const p=f.reachMarkers[key],q=sweep[Math.max(0,j-1)].reachMarkers[key];
+   const speed=Math.hypot(...p.map((x,k)=>x-q[k]))*60;
+   return j+','+(60-240*speed).toFixed(2);
+  });
+  return '<polyline stroke="'+['#99e3ea','#edb76d'][i]+'" fill="none" points="'+points.join(' ')+'"/>';
+ });
+ return '<div><svg role="img" aria-label="Wrist and elbow speed in metres per second over 160 frames" viewBox="0 0 159 64" style="width:100%;display:block;background:#16232b">'+
+  lines.join('')+'<path stroke="#f9f3e6" stroke-width=".45" d="M0 0V64" class="cursor"/></svg></div>';
+}
 const inputs=[];
 for(const take of [before,current]){
  const file=join(take,'turn.mp4');
@@ -29,7 +44,7 @@ execFileSync('ffmpeg',['-v','error','-y',...inputs,'-filter_complex',
  pane(0,'a')+';'+pane(1,'b')+';[a][b]hstack=inputs=2[out]',
  '-map','[out]','-r','15','-an','-c:v','libx264','-pix_fmt','yuv420p','-crf','14',
  '-movflags','+faststart',join(current,'timing.mp4')]);
-const guides=guided?[[0,'Opening',''],...(light?[[64,'Glance','attention/']]:[]),[132,'Reach','reach/'],[159,'Push','slide/']]:[];
+const guides=guided?[[0,'Opening',''],...(light||glide?[[64,'Glance','attention/']]:[]),[132,'Reach','reach/'],[159,'Push','slide/']]:[];
 for(const [,name,path] of guides){
  execFileSync('ffmpeg',['-v','error','-y','-i',join(current,path,'reference.png'),
   '-vf',portraits?'scale=1672:941,'+heads:light?'scale=1672:941,crop='+crop:'crop='+crop,join(current,name+'.png')]);
@@ -54,11 +69,12 @@ figure{margin:1em auto;width:min(100%,${portraits?492:800}px);text-align:center}
 img{display:block;width:100%;height:auto;margin:.5em auto}
 </style>
 <header><h1>${portraits?"Hearth · Portrait study":light?"Hearth · Lighting study":"Kade · "+(guided?focus+" fit":"The reach")}</h1><a href="index.html">Full shot and painted guides ↗</a></header>
-${hands||light?'<nav><a href="grip/index.html">Kade’s hand from four angles</a><a href="rook/index.html">Rook’s hands</a><a href="voice.mp4">Full shot with dialogue</a></nav>':''}
-<section><b>${portraits?'Apron lighting':light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${portraits?'Refitted hair and skin lighting':light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
+${glide||hands||light?'<nav><a href="grip/index.html">Kade’s hand from four angles</a><a href="rook/index.html">Rook’s hands</a><a href="voice.mp4">Full shot with dialogue</a></nav>':''}
+<section><b>${glide?'Earlier reach':portraits?'Apron lighting':light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${glide?'Recorded timing fit':portraits?'Refitted hair and skin lighting':light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
 <video controls playsinline muted loop preload="auto" src="timing.mp4"></video>
+${glide?'<section>'+[before,current].map(speeds).join('')+'</section><nav><span>Speed · 0 to 0.25 m/s</span><span style="color:#99e3ea">Wrist</span><span style="color:#edb76d">Elbow</span></nav>':''}
 <nav>
-${light?'<button id="rate">Play at normal speed</button>':''}
+${light||glide?'<button id="rate">Play at normal speed</button>':''}
 <button id="back">−1</button><button id="next">+1</button>
 <input id="seek" type="range" min="${start}" max="${last}" value="${start}" aria-label="Source frame">
 <output id="frame">Frame ${start}</output>
@@ -87,7 +103,15 @@ for(const b of document.querySelectorAll('[data-frame]'))b.onclick=()=>{
  el('painting').src=b.textContent+'.png';
  el('label').textContent='Painted '+b.textContent.toLowerCase()+' · frame '+b.dataset.frame;
 };
-function display(){el('seek').value=frame();el('frame').textContent='Frame '+frame()}
+function display(){
+ const f=frame();
+ el('seek').value=f;el('frame').textContent='Frame '+f;
+ ${glide?'for(const line of document.querySelectorAll(".cursor"))line.setAttribute("transform","translate("+f+" 0)");':''}
+}
+if(v.requestVideoFrameCallback){
+ const update=()=>{display();v.requestVideoFrameCallback(update)};
+ v.requestVideoFrameCallback(update);
+}
 v.ontimeupdate=display;
 v.onseeked=display;
 </script>
