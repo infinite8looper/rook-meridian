@@ -3,7 +3,7 @@
 const sub=(a,b)=>a.map((x,i)=>x-b[i]);
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a];
-function cuts(tri,other){
+export function cuts(tri,other){
  const [a,b,c]=tri;
  const n=cross(sub(b,a),sub(c,a));
  const d=other.map(q=>dot(n,sub(q,a)));

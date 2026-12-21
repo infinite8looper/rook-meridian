@@ -1,0 +1,121 @@
+"""Compare the supported slide with four normal-weight giver sessions from KTH.
+
+Download instructions and attribution are in docs/MOTOR-KEYFRAMES.md. Data files
+stay local. Report paired differences, one set of quantiles per giver.
+"""
+
+import hashlib
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+import numpy as np
+
+DIGESTS = (
+    "8dfe275e5a9ede15ec1db47bfe3a83ffb1a8fae378e3c0ecf0f2e7752b95c28e",
+    "11d54c6f08f414310079699e21f168b8cf6b218f70127b01db362e1bde1c7a37",
+    "899755ac215c4cb8fc567df1b8c961e57dae86bf10a790d220f1eaf0ed1ac1e8",
+    "2b846d9fb48c82d71a7fbdccf5a648eb5abaded3eca0608d9aaacecc678dda33",
+)
+SEGMENTS = ["RHand", "RFArm", "RUArm", "chest", "head"]
+
+
+def progress(positions, start, end):
+    axis = end - start
+    length = np.linalg.norm(axis)
+    if not length or not np.isfinite(length):
+        raise ValueError("Undefined direction of travel")
+    along = (positions - start) @ axis / length**2
+    crossing = [int(np.argmax(along >= q)) for q in (0.05, 0.5, 0.95)]
+    retreat = np.max(np.maximum.accumulate(along) - along)
+    return np.array(crossing), length, retreat
+
+
+def recorded(archive, member, segment):
+    with archive.open(member.replace("RHand", segment)) as f:
+        pos = np.loadtxt(f, skiprows=1, usecols=(0, 1, 2), delimiter=",")
+    if pos.shape != (801, 3):
+        raise ValueError(member)
+    # Common window about the outbound movement. Using separate endpoints
+    # for each part would remove the delays that we want to measure.
+    pos = pos[175:426]
+    if not np.isfinite(pos).all():
+        return None
+    trace = np.lib.stride_tricks.sliding_window_view(pos, 9, axis=0).mean(-1)
+    marks, length, retreat = progress(trace, trace[:18].mean(0), trace[-18:].mean(0))
+    # Omit nearly stationary markers and large reversals. Omit only the
+    # affected comparison, keeping other arms of the same reach.
+    if length < (0.15 if segment == "RHand" else 0.012) or retreat > 0.22:
+        return None
+    return marks
+
+
+def sessions(folder):
+    for pair, digest in enumerate(DIGESTS, 1):
+        path = folder / f"P{pair}.zip"
+        with path.open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != digest:
+                raise ValueError(f"Unexpected archive {path}")
+        with ZipFile(path) as archive:
+            members = [
+                s
+                for s in archive.namelist()
+                if s.endswith("/giver_RHand_pose_saved.csv")
+            ]
+            values = {s: [] for s in SEGMENTS[1:]}
+            for file in members:
+                hand = recorded(archive, file, "RHand")
+                if hand is None or hand[2] <= hand[0]:
+                    continue
+                for key, rows in values.items():
+                    current = recorded(archive, file, key)
+                    if current is not None:
+                        dt = current[1] - hand[1]
+                        rows.append([dt / 120, dt / (hand[2] - hand[0])])
+            print(f"Pair {pair}, {len(members)} trials")
+            for key, rows in values.items():
+                seconds, fraction = np.percentile(rows, [25, 50, 75], axis=0).T
+                print(
+                    key,
+                    len(rows),
+                    "ms",
+                    np.round(seconds * 1000, 1),
+                    "percent",
+                    np.round(fraction * 100, 1),
+                )
+
+
+def scene(sweep):
+    frames = json.loads(sweep.read_text())
+    if len(frames) != 160 or any(
+        abs(i / 60 - f["age"]) > 1e-7 for i, f in enumerate(frames)
+    ):
+        raise ValueError("Expected a complete 60 Hz motor-pool sweep")
+    # The hand starts at 1.29 s. Include the earlier torso lead-in.
+    frames = frames[60:]
+    print("Kade, relative to the wrist")
+    for key in SEGMENTS:
+        q = np.array([f["reachMarkers"][key] for f in frames])
+        marks, length, retreat = progress(q, q[0], q[-1])
+        if key == "RHand":
+            hand = marks
+        dt = marks[1] - hand[1]
+        print(
+            key,
+            "mm",
+            round(length * 1000, 1),
+            "frames",
+            marks + 60,
+            "ms",
+            round(1000 * dt / 60, 1),
+            "percent",
+            round(100 * dt / (hand[2] - hand[0]), 1),
+            "reverse fraction",
+            round(retreat, 3),
+        )
+
+
+if __name__ == "__main__":
+    sessions(Path(sys.argv[1]))
+    scene(Path(sys.argv[2]))

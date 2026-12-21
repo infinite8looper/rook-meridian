@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -135,6 +136,21 @@ test('new pigment samples follow their parent surface through a turn',t=>{
  for(const i of [0,2,4,5])for(let k=3*i;k<3*i+3;k++)assert.equal(n[k],expected[k]);
  writeFileSync(file,'another cast');
  assert.throws(()=>sourceSurface(file),/different cast export/);
+});
+
+test('the guard sweep spots a moving triangle between clear poses',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'rook-shell-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const file=join(dir,'small.bin'),bytes=Buffer.alloc(68);
+ bytes[8+30+9]=1;
+ writeFileSync(file,bytes);
+ const p=[-.01,1.45,0,.01,1.45,0,0,1.47,0,0,1.46,-.005,.002,1.46,-.005,.001,1.46,-.003];
+ const check=guardCheck({meta:{labels:['pauldron','sleeve']},mesh:{p,castIndex:[0,1,2,3,4,5]},xyz:p.slice()},file);
+ assert.equal(check(),false);
+ p[17]=.003;
+ assert.equal(check(),true);
+ for(const i of [11,14])p[i]=.005;
+ assert.equal(check(),false);
 });
 
 test('each shoulder guard stays rigid in its mount',()=>{
@@ -326,6 +342,16 @@ for(const variant of ['standard','tailored']){
   const half=(sweep[0].plate[0]+sweep.at(-1).plate[0])/2;
   const midpoint=sweep.findIndex(frame=>frame.plate[0]<=half);
   assert.ok(midpoint>=114&&midpoint<=116,'measured lead into the slide');
+  const halfway=name=>{
+   const path=sweep.slice(60).map(frame=>frame.reachMarkers[name]);
+   const axis=path.at(-1).map((x,k)=>x-path[0][k]);
+   const length2=axis.reduce((sum,x)=>sum+x*x,0);
+   assert.ok(length2>.01);
+   return path.findIndex(q=>q.reduce((s,x,k)=>s+(x-path[0][k])*axis[k],0)>=length2/2);
+  };
+  const lag=halfway('RFArm')-halfway('RHand');
+  assert.ok(lag>=2&&lag<=5,'elbow follows the wrist on the supported slide');
+  for(const frame of sweep)assert.equal(frame.guardHit,false,'guard crossing at '+frame.age);
   // Track the actual chest rotation. Locking its clock to the
   // fingertips used to put its midpoint before the hand's.
   const halfRoll=(sweep[0].thorax[2]+sweep.at(-1).thorax[2])/2;

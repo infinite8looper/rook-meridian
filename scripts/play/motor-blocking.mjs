@@ -6,6 +6,7 @@ import {fitGrip,enamel} from './motor-grip.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe} from './motor-drape.mjs';
+import {guardCheck} from './motor-guard-check.mjs';
 import {crossings} from './cast-crossings.mjs';
 import {game} from '../game-vm.mjs';
 import {benchRenderer} from './airframe-review.mjs';
@@ -193,6 +194,14 @@ function pose(room,fit,time){
    const mid=reachCheck.seconds;
    drape(actor,models,wardrobe,armFit,push,phase(handTime,1.29,mid)*(1-phase(handTime,mid,slide.seconds)),
     shrug,phase(shoulderTime,1.29,mid)*(1-phase(shoulderTime,mid,slide.seconds)),guards);
+   // In all four recorded giver sessions the proximal forearm
+   // reached half-travel after the hand. Let the elbow trail the
+   // supported slide by rotating about the shoulder-to-wrist axis.
+   // The correction and two derivatives vanish at both painted keys.
+   if(!measuringGuards&&!rook&&time>1.29&&time<mid){
+    const u=(time-1.29)/(mid-1.29);
+    arms[1].swivel-=.06*(u/.625)**5*((1-u)/.375)**3;
+   }
    fitPortrait(models[actor.role],groom[actor.role],rook?shadeFace:null);
    const keys=portraits[actor.role];
    const follow=phase(time,rook?1.38:1.92,rook?2.64:2.55);
@@ -632,6 +641,7 @@ function checkReach(){
   {clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})`);
  const {plate,turn,edge}=tagBounds();
  const supports=enamel(plate,turn);
+ const crossed=armFit?guardCheck(models.kade,wardrobe.kade):null;
  const stats=[],intersections=tagCheck(plate,turn,models.kade);
  for(let i=0;i<=Math.ceil(60*slide.seconds);i++){
   const age=Math.min(i/60,slide.seconds),r=take(age);
@@ -665,7 +675,7 @@ function checkReach(){
    }
   }
   const {seam,mesh:{p}}=models.kade;
-  let wristGap=0,skinGap=0,armDrift=0;
+  let wristGap=0,skinGap=0,armDrift=0,reachMarkers;
   if(armFit){
    for(const {joins,mesh,bones,frames} of [models.rook,models.kade]){
     // Measure the final runtime transforms. A plausible silhouette
@@ -675,6 +685,14 @@ function checkReach(){
     for(const {side,s,e,w} of bones){
      const arm=side<0?2:8;
      const shoulder=point(frames[arm],s),elbow=point(frames[arm],e),hand=point(frames[arm+2],w);
+     // Compare segment origins in fixed room coordinates, not the
+     // moving prop or the projected screen. RFArm starts at the elbow.
+     if(side>0&&frames===models.kade.frames){
+      const a=r.cast.find(a=>a.role==='kade'),axes=V.basis(a.yaw);
+      const marker=q=>runMount(q,a.pos,axes,1);
+      reachMarkers={RHand:marker(hand),RFArm:marker(elbow),RUArm:marker(shoulder),
+       chest:marker(point(frames[65],[0,1.31,0])),head:marker(point(frames[1],[0,1.57,0]))};
+     }
      armDrift=Math.max(armDrift,1000*Math.abs(length(shoulder,elbow)-length(s,e)),
       1000*Math.abs(length(elbow,hand)-length(e,w)));
     }
@@ -697,7 +715,7 @@ function checkReach(){
   // detect a one-frame stop or reversal at a new guide.
   const motion=armFit?[...r.cast.find(a=>a.role==='rook').marks.head,...speaker.marks.head,
    ...speaker.marks.arms[1].clavicle,speaker.marks.arms[1].swivel,speaker.marks.arms[1].aim]:null;
-  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,skinGap,armDrift,speech:mouth,motion,grasp,thorax:speaker.marks.chest}:{})});
+  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,skinGap,armDrift,reachMarkers,guardHit:crossed(),speech:mouth,motion,grasp,thorax:speaker.marks.chest}:{})});
  }
  writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
 }

@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Dialogue excerpt](http://127.0.0.1:9222/guards/voice.mp4) · [Silent](http://127.0.0.1:9222/guards/turn.mp4) · [Opening](http://127.0.0.1:9222/guards/index.html) · [Look down](http://127.0.0.1:9222/guards/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/guards/reach/index.html) · [Push](http://127.0.0.1:9222/guards/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/guards/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/guards/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/guards/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/guards/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Timing comparison](http://127.0.0.1:9222/reach-lag/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/reach-lag/voice.mp4) · [Silent](http://127.0.0.1:9222/reach-lag/turn.mp4) · [Opening](http://127.0.0.1:9222/reach-lag/index.html) · [Look down](http://127.0.0.1:9222/reach-lag/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/reach-lag/reach/index.html) · [Push](http://127.0.0.1:9222/reach-lag/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/reach-lag/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/reach-lag/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/reach-lag/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/reach-lag/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/guards" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/guards" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/guards" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/guards/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/guards/neutral"
+node scripts/play/motor-blocking.mjs "$out/reach-lag" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/reach-lag" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/reach-lag" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/reach-lag/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/reach-lag/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -115,7 +115,7 @@ The [first dense wardrobe](http://127.0.0.1:9222/groom/index.html) at 268695c8 h
 
 ### Compare the neutral heads before posing
 
-Open [the neutral comparison](http://127.0.0.1:9222/guards/neutral/index.html). Compare the front, ±40° and both profiles. Hold the right image or press Space with the page focused to see the original. Check the decoded export, corrected lighting and scene hair volume separately. Both sides use the same lens, plain material, light, 768 × 768 raster and 2.3 px/mm at the head centre. A cyan area extends beyond the original. An orange area lost coverage. The image shows the full crop. Numeric comparisons stop at row 588 above the lower jaw, where a raised collar can still enter. They measure mask changes and mean absolute red-channel differences on shared pixels. They do not measure whole-body likeness or animation quality.
+Open [the neutral comparison](http://127.0.0.1:9222/reach-lag/neutral/index.html). Compare the front, ±40° and both profiles. Hold the right image or press Space with the page focused to see the original. Check the decoded export, corrected lighting and scene hair volume separately. Both sides use the same lens, plain material, light, 768 × 768 raster and 2.3 px/mm at the head centre. A cyan area extends beyond the original. An orange area lost coverage. The image shows the full crop. Numeric comparisons stop at row 588 above the lower jaw, where a raised collar can still enter. They measure mask changes and mean absolute red-channel differences on shared pixels. They do not measure whole-body likeness or animation quality.
 
 Rook's front silhouette gained 16 pixels and lost 17 on export across 222,543 original pixels in that region. His cheek still looked faceted. Subdivision preserved the triangles' planes but replaced the original smooth light interpolation. Preserve the original 8,535 head triangles and 37,370 ordered midpoint splits in rook-17.surface.json alongside the close-up binary. Recompute normals on those parent faces from the posed positions every frame, then interpolate each split from its two parents. Leave unrefined seams alone. Verify the binary digest before using the file. Old wardrobes without this file retain the previous shading. This runs in the development software renderer only.
 
@@ -133,7 +133,7 @@ Kade's export already uses her original face triangles. Check her ear, throat an
 3. To refit, run the following after baking the local wardrobe. Use a temporary output file, compare it to guards.json, and inspect the result before replacing the checked-in solution.
 
 ~~~sh
-uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-guards.py "$costume" > "$out/guards.json"
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-guards.py "$costume" > "$out/reach-lag.json"
 ~~~
 
 4. Sample the solved shoulders at frames 0, 100, 120, 132, 144 and 159. Read fresh joint transforms every time. Fit one rotation and translation per guard, with identical movement for lining, edge returns and hardware. Start with the original cap profile, then constrain against the actual exported ceramic and the moving jacket, sleeve and harness samples. The final vertex checks catch contacts near the cut edges that the original ellipsoid missed. The projected error over 16 support directions per side at three guides fell from approximately 40 to 17.36 px. The largest remaining miss is 52 px. This is a fit to those guides, not an independent prediction.
@@ -155,6 +155,42 @@ An additional source for tabletop actions is [Karbouj et al., HLM-MOCAP, version
 [KIT motion 3773](https://motion-database.humanoids.kit.edu/details/motions/3773/?listpage=1) shows standing exchanges across a table. The XML download led to a login page and the dataset flags hand recalibration. No samples from it were used. For more evidence compare several independent examples with the same support conditions, measuring head, forearm, shoulder, hand and trunk trajectories separately.
 
 Other leads include [HLM-MOCAP](https://data.mendeley.com/datasets/6nwppg5syn/1), with tabletop reaches, and [Talking With Hands](https://github.com/facebookresearch/TalkingWithHands32M), for conversation. The first download was blocked and the second has a [noncommercial license](https://github.com/facebookresearch/TalkingWithHands32M/blob/master/LICENSE). Neither supplied motion for this take.
+
+### Check forearm timing against repeated handovers
+
+[Quarter-speed comparison](http://127.0.0.1:9222/reach-lag/timing.html) · [Earlier take at 4421d6ba](http://127.0.0.1:9222/guards/index.html). Keep the earlier shot available. Both sides come from the rendered 60 Hz films. Encoding the crops together at 15 frames per second keeps frames 68–149 aligned. Step around frames 110–120 and check for a natural change in bend. The two versions have byte-identical opening, attention, reach and push PNGs.
+
+Use normal-weight giver recordings from [Handovers@RPL](https://github.com/KTH-RPL/handovers_dataset/tree/b3fbd4096cf53bf574b39d3ad8e7ee011a70f77f/dataset_pairwise) by Khanna, Björkman and Smith. The four archives total about 220 MB. The script verifies the pinned archives, reads only marker columns from the CSVs and never extracts files. Keep the downloaded recordings outside the tree.
+
+~~~sh
+base=https://raw.githubusercontent.com/KTH-RPL/handovers_dataset/b3fbd4096cf53bf574b39d3ad8e7ee011a70f77f/dataset_pairwise
+for pair in 1 2 3 4
+do
+  suffix=
+  if [ "$pair" = 1 ]; then suffix=_new; fi
+  curl -fL "$base/Pair$pair/Setting1/Set1/handovers_P${pair}_S1${suffix}.zip" -o "$out/P$pair.zip"
+done
+uv run --no-project --with numpy==2.5.5 python scripts/play/compare-motor-reaches.py "$out" "$out/reach-lag/sweep.json"
+~~~
+
+To recreate the optional comparison, generate the earlier turn.mp4 from 4421d6ba in another checkout with the same wardrobe, store it under "$out/guards" and run the following command in the current checkout.
+
+~~~sh
+node scripts/play/motor-timing-review.mjs "$out/guards" "$out/reach-lag"
+~~~
+
+The repeated-trial diagnostic uses the same outbound sample window 175–425 for all markers. Smooth over nine samples and estimate endpoints from the first and last 18 smoothed samples. Project each segment origin onto its own displacement. Skip markers with nonfinite values, less than 12 mm travel (150 mm for the hand) or more than 22% reversal. In each trial subtract the first frame at half hand displacement from the first frame at half forearm displacement. Normalize by the interval between 5% and 95% hand travel. Report medians per giver so that longer sessions do not set the timing for everyone.
+
+| Pair | Usable forearm comparisons | Median delay | Median normalized delay |
+| --- | ---: | ---: | ---: |
+| 1 | 57 | 200 ms | 14.9% |
+| 2 | 56 | 300 ms | 21.8% |
+| 3 | 66 | 183 ms | 16.7% |
+| 4 | 46 | 46 ms | 3.5% |
+
+The forearm origin followed the hand origin in each giver's median. The upper arm and chest could lead or follow. These are 225 repeated actions by four givers passing a baton, with no independent holdout. Kade's wrist travels only 163 mm along a supported surface. Keep the wrist locked to the contact solve and use a small correction to the bend plane. Measure her actual wrist, elbow, shoulder, torso and head in room coordinates starting at frame 60. The delay increased from one frame to three (50 ms, 5.7% of hand travel time). The 0.06 radian peak swivel changes the elbow path by at most 12.93 mm. The correction and its first two derivatives vanish at 1.29 and 2.20 seconds. The shoulder mount solve stays on the preceding timing for comparison. Recheck the moved triangles afterwards.
+
+The full sweep now compares the rigid guard triangles with both upper sleeves, equipment and jacket at all 160 frames, including the intermediate motion. The moving broad phase uses 12.5 mm spatial cells and exact triangle bounds before testing both sets of edges. No strict crossing was detected. Coplanar contacts, the backing, straps against skin and crossings between consecutive samples still need separate review. This is a check on one shot. Get visual feedback before transferring it to another actor or GPU rendering.
 
 ## Two-finger contact
 
