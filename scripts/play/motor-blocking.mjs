@@ -2,27 +2,41 @@
 // mutates gameplay geometry, the neutral archives or another review frame.
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {crossings} from './cast-crossings.mjs';
 import {game} from '../game-vm.mjs';
 import {benchRenderer} from './airframe-review.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 import {execFileSync} from 'node:child_process';
 
 const source='docs/reference/motor-pool',read=name=>JSON.parse(readFileSync(join(source,name)));
-const targets=read('targets.json'),width=1672,height=941;
+const grip=read('grip.json'),targets=read('targets.json'),width=1672,height=941;
 const run=game(),V=run('V'),shift=5.82,origin=[93+shift,0,3],world=p=>V.add(origin,p);
 run('const Math=globalThis.Math');
 // Travel along the installed cross rail before building the gantry.
 // Measure the bottom of the hook, not the overhead pivot.
 run('hearthTacklePivot[0]=-2.21;hearthTacklePivot[2]=4.33');
 const berth=[0,0,.77];
+const runMount=run('mountToWorld'),ears={rook:[.076,1.585,.014],kade:[-.071,1.596,-.007]};
+const profiles=read('profiles.json'),handGuide=profiles.hand;
 function measure(){
  const cast=run('motorCast'),skeletons={};
  for(const role of ['rook','kade']){
-  const {bones,meta,orbits,xyz}=cast.install(role,readFileSync(cast.path(role)));
+  const {bones,meta,orbits,xyz,press}=cast.install(role,readFileSync(cast.path(role)));
   let i=1;
   for(let j=1;j<xyz.length;j+=3)if(xyz[j]>xyz[i])i=j;
+  // End of Kade's press in bind space. The pressed fingers have a
+  // different shape and contact point than the open neutral hand.
+  const [across,up,along]=V.basis(0,...profiles.press);
+  const grasp=role==='kade'?{
+   index:V.sub(V.add(V.mul(meta.digits['right-index'][3],.001),[.018,-.013,0]),bones[1].w),
+   height:.0096-Math.min(...press.pads.map(j=>{
+    const d=V.sub([press.end[j],press.end[j+1],xyz[j+2]],bones[1].w);
+    return d[0]*up[1]-d[1]*along[1]-d[2]*across[1];
+   }))
+  }:undefined;
   const lip=meta.joints['face-13'];
-  skeletons[role]={bones,lip,nose:meta.joints['face-1'],neck:[lip[0],lip[1]-.052,.01],
+  skeletons[role]={file:cast.path(role),bones,grasp,lip,chin:meta.joints['face-152'],
+   ear:ears[role],nose:meta.joints['face-1'],neck:[lip[0],lip[1]-.052,.01],
    eyeR:orbits[0].center,eyeL:orbits[1].center,hair:[...xyz.slice(i-1,i+2)]};
  }
  run("p=newPilot('classic');spawnLocal()");
@@ -30,6 +44,7 @@ function measure(){
  room.pos=V.add(room.pos,berth);
  const marks=background(room);
  for(const v of Object.values(marks))v[0]-=shift;
+ for(const [id,p] of Object.entries(fixturePoints()))marks[id]=V.sub(p,[shift,0,0]);
  return {skeletons,marks};
 }
 function background(room){
@@ -50,6 +65,21 @@ const fixtures={
  left:[[3.76,1.927,2.137],.68,[0,-.328,.457]],
  right:[[3.76,1.751,4.178],.64,[0,-.21,-.3]]
 };
+function fixturePoints(){
+ const marks={};
+ for(const [key,id,dy] of [['cup','cup',.1365],['tray','torch',.2355],['case','case',.2115],['bearing','bearing',.0165]]){
+  const [p,scale,delta]=fixtures[key];
+  // The visible point on the case is the lid strap above the right
+  // latch. Its centre is outside the picture. The case turns by .61 rad.
+  const mark=V.add(V.add([90+shift,dy*scale,0],p),delta);
+  if(id==='case'){
+   mark[0]+=scale*(.157*Math.cos(.61)-.113*Math.sin(.61));
+   mark[2]+=scale*(.157*Math.sin(.61)+.113*Math.cos(.61));
+  }
+  marks[id]=mark;
+ }
+ return marks;
+}
 const placed=new WeakSet();
 function dress(room){
  const m=run('Landmarks.hearthMotorPool().bench'),keys=Object.keys(m.fixtures);
@@ -77,25 +107,40 @@ function phase(t,a,b){
 function pose(room,fit,time){
  const {eye,yaw,pitch,focal}=fit.camera,from=world(eye);
  room.camera=run('lookAt')(from,V.add(from,V.basis(yaw-Math.PI/2,pitch)[2]),2*Math.atan(.5*height/focal));
- room.tag=world(fit.plate);
+ const end=fit.slide;
+ const push=phase(time,1.29,end.seconds),lean=phase(time,1.13,2.5);
+ room.tag=world(V.mix(fit.plate,end.plate,push));
  room.pos=V.add(room.pos,berth);
  for(const actor of room.cast.filter(a=>a.restHands)){
   const rook=actor.role==='rook',{chest,belt,head,left,right}=fit[actor.role];
+  const reach=end.kade,fist=rook&&models.rook.meta.support?.fist;
+  const [aim,wristPitch,roll]=fist?grip.rotation:[.31,-.207,-.478];
+  const guide=(arm,dest)=>world(rook?arm.elbow:V.mix(arm.elbow,dest.elbow,push));
   const arms=[
-   {aim:rook?3.21:3.15,...(rook?{pitch:.073,roll:.015}:{}),elbow:world(left.elbow),wrist:world(left.wrist)},
-   {elbow:world(right.elbow),...(rook?
-    {aim:.31,pitch:-.207,roll:-.478,rest:true,wrist:world(right.wrist)}:{aim:2.20})}
+   {aim:rook?3.21:3.15,...(rook?{pitch:.073,roll:.015}:{}),elbow:guide(left,reach.left),wrist:world(left.wrist)},
+   {elbow:guide(fist?grip:right,reach.right),...(rook?
+    {aim,pitch:wristPitch,roll,rest:true,wrist:world(fist?grip.wrist:right.wrist)}:{aim:2.20+(end.aim-2.20)*push,pitch:profiles.press[0],roll:profiles.press[1]})}
   ];
+  // The elbow moves around the rim, not along the chord between
+  // its endpoints. Lift the bend guide at mid-pass without lifting
+  // the fingers. The hinge still enforces both measured bone lengths.
+  if(!rook)arms[1].elbow[1]+=(.08-.05*push)*4*push*(1-push);
   const turn=phase(time,rook?.41:.21,rook?fit.attention.seconds:.94);
   const eyes=phase(time,rook?.34:.15,rook?.59:.4);
-  actor.marks={chest,belt:world(belt),head:V.mix(head,fit.attention[actor.role],turn),arms};
+  // Kade turns her head toward Rook as he follows the moving key.
+  // Keep the root on its opening mark. Only the pelvis moves over it.
+  const down=V.mix(head,fit.attention[actor.role],turn);
+  actor.marks={chest:rook?chest:V.mix(chest,reach.chest,lean),
+   belt:world(rook?belt:V.mix(belt,reach.belt,lean)),
+   head:V.mix(down,rook?end.rook:reach.head,phase(time,rook?1.38:1.92,rook?2.64:2.55)),arms};
+  actor.fold=actor.settle=0;
   actor.pos=world([belt[0],0,belt[2]]);
   actor.yaw=chest[0];actor.sight=null;
   actor.look=rook?world([.81,1.423,.536]):world([.883,1.471,-.104]);
   // Kade's hand is controlled by the contact on the plate.
   actor.look=V.mix(actor.look,room.tag,eyes);
   actor.press=rook?0:1;
-  if(!rook)actor.pad=V.add(room.tag,[.006,.0096,-.013]);
+  if(!rook)actor.pad=V.add(room.tag,profiles.contact);
  }
  dress(room);
 }
@@ -143,17 +188,7 @@ function report(room,models,reference){
  pin('plate',room.tag);pin('bench',[93.705+shift,.9785,eye[2]]);
  for(const [key,value] of Object.entries(background(room)))pin(key,value);
  room.lamps.forEach((p,i)=>pin('light'+i,p.slice(0,3)));
- for(const [key,id,dy] of [['cup','cup',.1365],['tray','torch',.2355],['case','case',.2115],['bearing','bearing',.0165]]){
-  const [p,scale,delta]=fixtures[key];
-  // The visible point on the case is the lid strap above the right
-  // latch. Its centre is outside the picture. The case turns by .61 rad.
-  const mark=V.add(V.add([90+shift,dy*scale,0],p),delta);
-  if(id==='case'){
-   mark[0]+=scale*(.157*Math.cos(.61)-.113*Math.sin(.61));
-   mark[2]+=scale*(.157*Math.sin(.61)+.113*Math.cos(.61));
-  }
-  pin(id,mark);
- }
+ for(const [id,mark] of Object.entries(fixturePoints()))pin(id,mark);
  return {measured,contacts};
 }
 const out=process.argv[2];
@@ -168,10 +203,49 @@ const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
 },width,height,{wardrobe,adjust(r,m){room=r;models=m;pose(room,fit,time)}});
-const attention=read('attention.json');
+const attention=read('attention.json'),slide=read('slide.json');
 function take(t){
  time=t;
  return frame('pair',time,4.2+time);
+}
+const keys=[['','Opening',0],['attention/','Looking down',attention.seconds],['slide/','Sliding the key',slide.seconds]];
+// Read the actual skinned surfaces again. These checks intentionally
+// bypass the optimizer's rest-pose approximation and convex hull.
+function surfaceErrors(name){
+ const guide=profiles[name],results={};
+ const {basis,eye,fov}=room.camera,f=height/(2*Math.tan(fov/2));
+ for(const a of room.cast.filter(a=>a.restHands)){
+  const {role}=a,{meta,xyz,frames,mesh:{p}}=models[role],axes=V.basis(a.yaw);
+  const bytes=readFileSync(wardrobe?.[role]||run('motorCast').path(role)),start=8+bytes.readUInt32LE(4);
+  const project=q=>{
+   const d=V.sub(runMount(q,a.pos,axes,1),eye),depth=V.dot(basis[2],d);
+   return [width/2+f*V.dot(basis[0],d)/depth,height/2-f*V.dot(basis[1],d)/depth];
+  };
+  const face=q=>project([0,4,8].map(i=>frames[1][i]*q[0]+frames[1][i+1]*q[1]+frames[1][i+2]*q[2]+frames[1][i+3]));
+  const crown=[Infinity,Infinity,-Infinity,Infinity,-Infinity];
+  const rim=[-Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+  for(let i=0;i<meta.vertices;i++){
+   const label=meta.labels[bytes[start+i*10+9]],j=3*i;
+   if((label==='hair'||label==='locks')&&xyz[j+1]>meta.joints['face-13'][1]+.012){
+    const [u,v]=project(p.subarray(j,j+3));
+    crown[0]=Math.min(crown[0],u);crown[1]=Math.min(crown[1],v);crown[2]=Math.max(crown[2],u);
+    crown[3]=Math.min(crown[3],u+v);crown[4]=Math.max(crown[4],u-v);
+   }else if(role==='rook'&&label==='hand'&&xyz[j]>0&&xyz[j+1]<models.rook.bones[1].w[1]+.004){
+    const [u,v]=project(p.subarray(j,j+3));
+    rim[0]=Math.max(rim[0],u);rim[1]=Math.min(rim[1],v);rim[2]=Math.max(rim[2],v);
+    rim[3]=Math.max(rim[3],u-v);rim[4]=Math.max(rim[4],u+v);
+   }
+  }
+  function compare(id,points,target){
+   const actual=points.map(Math.round);
+   results[role+id]={actual,target,delta:actual.map((v,i)=>v-target[i])};
+  }
+  compare('Crown',crown,guide[role].rim);
+  compare('Ear',face(ears[role]),guide[role].ear);
+  compare('Chin',face(meta.joints['face-152']),guide[role].chin);
+  if(role==='rook')compare('Hand',rim,handGuide);
+ }
+ return results;
 }
 function compare(folder,name,t,reference){
  mkdirSync(folder,{recursive:true});
@@ -181,7 +255,7 @@ function compare(folder,name,t,reference){
  const result=report(room,models,reference);
  writeFileSync(join(folder,'render.png'),png);
  copyFileSync(join(source,name+'.png'),join(folder,'reference.png'));
- writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,time:t},null,2));
+ writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,surfaces:surfaceErrors(name),time:t,keys},null,2));
  copyFileSync('scripts/play/motor-blocking.html.in',join(folder,'index.html'));
  console.log(name,'clearance above counter in mm [cloth, hand]',result.contacts);
  return result;
@@ -193,22 +267,110 @@ for(const id in first.measured){
   throw Error(id+' drifted between key poses');
 }
 
-if(process.argv.includes('--movie')){
- // Render each sample with the game's rasterizer. The two paintings
+const last=compare(join(out,'slide'),'slide',slide.seconds,{...targets,...attention,...slide});
+for(const id in first.measured){
+ if(!Object.hasOwn(slide,id)&&next.measured[id].actual.join()!==last.measured[id].actual.join())
+  throw Error(id+' drifted during the push');
+}
+
+// Check the raised rim, swivel, loop and enamel against the hand's
+// triangles as well as measuring the distance to the flat surface.
+function tagCheck(plate,turn,model){
+ const vertices=[],triangles=[],hand=[],index=model.mesh.castIndex;
+ let high=0;
+ for(let j=0;j<plate.length;j+=3){
+  const q=runMount(plate.slice(j,j+3),[0,0,0],turn,1000);
+  high=Math.max(high,q[1]);vertices.push(q);
+ }
+ const count=vertices.length;
+ // No need to sweep the thousands of faces below the lowest pad.
+ for(let j=0;j<count;j+=3){
+  if(Math.max(vertices[j][1],vertices[j+1][1],vertices[j+2][1])>9.5)triangles.push([j,j+1,j+2]);
+ }
+ for(let j=0;j<index.length;j+=3){
+  if(model.palm[index[j]]||model.palm[index[j+1]]||model.palm[index[j+2]])
+   hand.push([index[j],index[j+1],index[j+2]]);
+ }
+ const n=triangles.length,remap=new Map();
+ return (p,point)=>{
+  vertices.length=count;triangles.length=n;remap.clear();
+  const vertex=i=>{
+   if(remap.has(i))return remap.get(i);
+   const id=vertices.length;
+   vertices.push([point(3*i,0),point(3*i,1),point(3*i,2)]);
+   remap.set(i,id);
+   return id;
+  };
+  for(const face of hand){
+   if(!face.some(i=>p[3*i+1]*1000<=980+high))continue;
+   const a=vertex(face[0]);
+   if(Math.abs(vertices[a][0])<160&&Math.abs(vertices[a][2])<270)
+    triangles.push([a,vertex(face[1]),vertex(face[2])]);
+  }
+  const test=crossings({vertices,triangles},()=>true,(a,b)=>(a.t[0]<count)!==(b.t[0]<count));
+  return test.hits.length;
+ };
+}
+
+// Sample the actual posed meshes, without rasterizing the entire hall for
+// every diagnostic frame. Work in millimetres relative to the moving key.
+function checkReach(){
+ const cast=run('motorCast'),take=run(`age=>motorPoolParty(p.recruitment,
+  {clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})`);
+ const plate=run('Landmarks.loanerTag().p'),turn=V.basis(.22);
+ let edge=Infinity;
+ for(let j=0;j<plate.length;j+=3)edge=Math.min(edge,turn[0][2]*plate[j]+turn[2][2]*plate[j+2]);
+ const stats=[],intersections=tagCheck(plate,turn,models.kade);
+ for(let i=0;i<=Math.ceil(60*slide.seconds);i++){
+  const age=Math.min(i/60,slide.seconds),r=take(age);
+  pose(r,fit,age);
+  cast.handLight(r);
+  const {contacts,measured}=report(r,models,{...targets,...attention,...slide});
+  let pad,hits,rook=-Infinity,kade=Infinity;
+  for(const actor of r.cast.filter(a=>a.restHands)){
+   const {mesh:{p},press,handPoints}=models[actor.role],basis=V.basis(actor.yaw);
+   const rel=V.sub(actor.pos,r.tag);
+   const point=(j,k)=>1000*(rel[k]+p[j]*basis[0][k]+p[j+1]*basis[1][k]+p[j+2]*basis[2][k]);
+   for(const j of handPoints){
+    const x=point(j,0),y=point(j,1),z=point(j,2);
+    if(actor.role==='rook'){
+     if(y<42&&x> -100)rook=Math.max(rook,z);
+    }else kade=Math.min(kade,z);
+   }
+   if(actor.role==='kade'){
+    hits=intersections(p,point);
+    let j=press.pads[0];
+    for(const q of press.pads)if(p[q+1]<p[j+1])j=q;
+    pad=[point(j,0),point(j,1)-8.8,point(j,2)];
+   }
+  }
+  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual});
+ }
+ writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
+}
+if(process.argv.includes('--sweep'))checkReach();
+
+if(process.argv.includes('--movie')||process.argv.includes('--voice')){
+ // Render each sample with the game's rasterizer. The reference images
  // are used only in the viewer. No screen-space image blending.
  const {spawn}=await import('node:child_process'),{once}=await import('node:events');
- const fps=60,n=Math.ceil(attention.seconds*fps),file=join(out,'turn.mp4');
+ const fps=60,n=Math.ceil(slide.seconds*fps),file=join(out,'turn.mp4');
  const ff=spawn('ffmpeg',['-nostdin','-v','error','-y','-f','rawvideo','-pixel_format','rgba',
   '-video_size',width+'x'+height,'-framerate',String(fps),'-i','pipe:0','-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2',
   '-c:v','libx264','-crf','14','-pix_fmt','yuv420p','-movflags','+faststart',file],{stdio:['pipe','ignore','inherit']});
  const done=once(ff,'close');
  try{
   for(let i=0;i<=n;i++){
-   const rgba=take(Math.min(attention.seconds,i/fps));
+   const rgba=take(Math.min(slide.seconds,i/fps));
    if(!ff.stdin.write(Buffer.from(rgba)))await once(ff.stdin,'drain');
   }
  }finally{ff.stdin.end()}
  const [code]=await done;
  if(code)throw Error('Video encoder exited with '+code);
  console.log(file,n+1,'frames at',fps,'fps');
+ if(process.argv.includes('--voice')){
+  const line=run("VoiceBank.clips[VoiceBank.key(hearthConcerns.lonner.returnLine,'Kade')]");
+  execFileSync('ffmpeg',['-nostdin','-v','error','-y','-i',file,'-i',line,'-map','0:v','-map','1:a',
+   '-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',join(out,'voice.mp4')]);
+ }
 }

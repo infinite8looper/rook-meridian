@@ -13,7 +13,10 @@ function fitSupport(data,fingers,math,pose){
   const ease=(v,lo,hi)=>smoothStep(clamp((v-lo)/(hi-lo),0,1));
   const {xyz,meta,handPoints}=data,rook=data.role==='rook';
   const working=pose!=='support',side=working?1:-1;
-  const pitch=working?-.24:rook?-.43:-.45,roll=working?-.56:rook?.48:.183;
+  // Solve the listening fist in palm space. The pinky edge will
+  // bear the weight when the whole wrist turns onto the bench.
+  const fist=pose==='fist';
+  const pitch=fist?0:working?-.24:rook?-.43:-.45,roll=fist?0:working?-.56:rook?.48:.183;
   const basis=V.basis(0,pitch,roll);
   const axes=[V.mul(basis[1],side),V.mul(basis[2],-1),V.mul(basis[0],-side)];
   const wrist=data.bones[+(side>0)].w;
@@ -21,12 +24,14 @@ function fitSupport(data,fingers,math,pose){
   const chains=['thumb','index','middle','ring','pinky'].map((name,d)=>{
    const landmarks=meta.digits[(side>0?'right-':'left-')+name].map(p=>V.mul(p,.001));
    const joints=landmarks.map(bench);
-   const spread=(working?[.61,.03,-.025,-.06,-.13]:rook?[.615,.062,.017,-.038,-.111]:[.49,.07,.018,-.048,-.128])[d]*-side;
+   const spread=(fist?[.28,.018,0,-.014,-.033]:working?[.61,.03,-.025,-.06,-.13]:rook?[.615,.062,.017,-.038,-.111]:[.49,.07,.018,-.048,-.128])[d]*-side;
    const heights=(rook?[[22,13,7],[14,11,8],[15,12,9],[15,12,9],[14,11,8]]:
      [[21,11,7],[14,11,8],[15,12,9],[15,12,9],[14,11,8]])[d];
    // Angles of the three links relative to the worktop. The thumb
    // rests outside the fist and the index straightens before contact.
-   const aims=pose==='point'?
+   const aims=fist?
+    [[-.36,-.65,-.92],[-1.04,-2.39,-3.31],[-1.14,-2.53,-3.44],[-1.21,-2.63,-3.48],[-1.28,-2.72,-3.54]]:
+    pose==='point'?
     [[-.31,-.43,-.53],[-.39,-.64,-.77],[-.74,-2.04,-2.95],[-.82,-2.18,-3.02],[-.91,-2.25,-3.07]]:
     [[-.27,-.39,-.48],[-.51,-1.22,-1.83],[-.59,-1.31,-1.89],[-.63,-1.38,-1.94],[-.68,-1.44,-2.04]];
    const bend=[];
@@ -89,7 +94,9 @@ export function bakeSupport(role,bytes,fingers){
  const data=math.motorCast.install(role,bytes);
  const support=fitPose(data,fingers,math,'support');
  if(role!=='rook')return support;
- const open=fitPose(data,fingers,math,'open'),point=fitPose(data,fingers,math,'point');
+ const fist=process.env.ROOK_LISTENING_FIST==='1';
+ if(fist)support.support.fist=true;
+ const open=fitPose(data,fingers,math,fist?'fist':'open'),point=fitPose(data,fingers,math,'point');
  if(open.patch.length!==point.patch.length)throw Error('Inconsistent pointing hand');
  support.support.working=open.patch.length/8;
  support.patch=Buffer.concat([support.patch,open.patch,point.patch]);

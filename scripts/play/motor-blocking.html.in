@@ -21,13 +21,15 @@ svg{filter:drop-shadow(0 1px 2px #091014)}nav{padding:0}
 <header><div><small>ROOK MERIDIAN &nbsp; / &nbsp; HEARTH MOTOR POOL</small><h1 id="title">Opening shot · Before the handover</h1></div>
 <nav><button id="art">Reference</button><button id="split" aria-pressed="true">Compare</button><button id="game">3D render</button><label><input type="checkbox" id="marks"> Landmarks</label></nav></header>
 <div id="compare" style="--at:50%">
-<img src="render.png" alt="3D render at the opening of the exchange" draggable="false">
-<img id="ref" src="reference.png" alt="Opening reference artwork" draggable="false">
+<img src="render.png" alt="3D study of the key exchange" draggable="false">
+<img id="ref" src="reference.png" alt="Keyframe reference artwork" draggable="false">
 <div id="seam"></div><svg id="dots" viewBox="0 0 1672 941"></svg></div>
 <footer><span>Reference</span><input type="range" value="50" id="cut" aria-label="Reference coverage" min="0" max="100" step=".1"><span>3D render</span></footer>
 <output id="status">Drag across the frame to compare. Use the left and right arrows to move the divider.</output>
 <p id="legend" hidden><span id="key">Gold rings mark the reference</span> and <b>blue dots mark the rig</b>. Hover or tap near a point for its distance in pixels. Covered joints are estimates.</p>
-<p><a id="other" href="attention/index.html">Look down · 1.06 s</a><span id="film" hidden> &nbsp; / &nbsp; <a id="movie" href="turn.mp4">3D movement · 60 fps</a></span></p>
+<p><span id="keys"></span><span id="film" hidden> &nbsp; / &nbsp; <a id="movie" href="turn.mp4">Silent · 60 fps</a></span><span id="spoken" hidden> &nbsp; / &nbsp; <a id="voice" href="voice.mp4">With dialogue · excerpt</a></span></p>
+<details><summary>Largest remaining differences</summary>
+<p id="gaps"></p><p id="edges"></p><p>Distances are in pixels at full resolution. Wrist, shoulder and elbow centres are estimated under the clothes. The hand and hair measurements use the edges of the mesh.</p></details>
 <p>Pose study · The artwork is a guide. The scene on the right is rendered from the game models. <a href="render.png">Open full resolution</a> · <a href="reference.png">View reference</a></p>
 <script>
 const $=id=>document.getElementById(id),panel=$('compare'),cut=$('cut'),message=$('status'),hint=message.textContent;
@@ -62,15 +64,30 @@ $('marks').onchange=()=>{
  $('dots').style.display=$('marks').checked?'block':'none';
  message.textContent=$('marks').checked?'Choose a landmark to compare positions.':hint;
 };
-fetch('marks.json').then(r=>r.json()).then(({measured,time})=>{
- if(time){
-  $('title').textContent='Looking at the key · '+time+' s';
-  $('other').href='../index.html';$('other').textContent='Opening shot · 0.00 s';
-  $('movie').href='../turn.mp4';
+fetch('marks.json').then(r=>r.json()).then(({measured,time,keys,surfaces})=>{
+ const root=time?'../':'';
+ for(const [folder,label,seconds] of keys){
+  const text=label+' · '+seconds.toFixed(2)+' s';
+  const current=seconds===time;
+  const link=document.createElement(current?'strong':'a');
+  if(current)$('title').textContent=text;
+  else link.href=root+folder+'index.html';
+  link.textContent=text;
+  if($('keys').childNodes.length)$('keys').append('  /  ');
+  $('keys').append(link);
  }
+ $('movie').href=root+'turn.mp4';
  fetch($('movie').href,{method:'HEAD'}).then(r=>{$('film').hidden=!r.ok});
 
+ $('voice').href=root+'voice.mp4';
+ fetch($('voice').href,{method:'HEAD'}).then(r=>{$('spoken').hidden=!r.ok});
  marks=Object.entries(measured);
+ const human=name=>name.replace(/^(rook|kade)(L|R)([a-z]+)/,(_,actor,side,joint)=>actor+' '+(side==='L'?'left':'right')+' '+joint)
+  .replace(/^(rook|kade)([a-zA-Z])/,(_,actor,feature)=>actor+' '+feature.toLowerCase()).replace(/^./,s=>s.toUpperCase());
+ $('gaps').textContent=marks.slice().sort((a,b)=>b[1].error-a[1].error).slice(0,5)
+  .map(([id,mark])=>human(id)+' '+mark.error+' px').join(' · ');
+ $('edges').textContent=Object.entries(surfaces).filter(([id])=>id.endsWith('Hand')||id.endsWith('Crown'))
+  .map(([id,{delta}])=>human(id)+' top edge '+Math.abs(delta[1])+' px '+(delta[1]>0?'low':'high')).join(' · ');
  for(const [, {actual:[x,y],target:[u,v]}] of marks){
   $('dots').insertAdjacentHTML('beforeend','<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="white" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="5" fill="#92f2ff"/><circle cx="'+u+'" cy="'+v+'" r="9" stroke="#ffc673" stroke-width="3" fill="none"/>');
  }

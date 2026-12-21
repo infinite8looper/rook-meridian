@@ -14,14 +14,16 @@ test('the opening fit uses the current actor skeletons, with one lens and no str
  const gap=(a,b)=>Math.hypot(...a.map((x,k)=>x-b[k]));
  const sub=(a,b)=>a.map((x,i)=>x-b[i]);
  for(const [id,m] of Object.entries(skeletons)){
-  const {chest:[a,b,c],belt,left,right}=fit[id];
-  const [sa,sb,sc]=[a,b,c].map(Math.sin),[ca,cb,cc]=[a,b,c].map(Math.cos);
-  for(const [index,{s,e,w}] of m.bones.entries()){
-   const [x,y,z]=sub(s,[0,.93,0]),u=x*cc-y*sc,v=x*sc+y*cc;
-   const shoulder=[ca*u-sa*sb*v+sa*cb*z,cb*v+sb*z,-sa*u-ca*sb*v+ca*cb*z].map((n,i)=>n+belt[i]);
-   const {elbow,wrist}=[left,right][index];
-   assert.ok(Math.abs(gap(shoulder,elbow)-gap(s,e))<.001,id+' upper arm');
-   assert.ok(Math.abs(gap(wrist,elbow)-gap(e,w))<.001,id+' forearm');
+  const poses=id==='kade'?[fit[id],fit.slide.kade]:[fit[id],{...fit[id],right:read('grip.json')}];
+  for(const {chest:[a,b,c],belt,left,right} of poses){
+   const [sa,sb,sc]=[a,b,c].map(Math.sin),[ca,cb,cc]=[a,b,c].map(Math.cos);
+   for(const [index,{s,e,w}] of m.bones.entries()){
+    const [x,y,z]=sub(s,[0,.93,0]),u=x*cc-y*sc,v=x*sc+y*cc;
+    const shoulder=[ca*u-sa*sb*v+sa*cb*z,cb*v+sb*z,-sa*u-ca*sb*v+ca*cb*z].map((n,i)=>n+belt[i]);
+    const {elbow,wrist}=[left,right][index];
+    assert.ok(Math.abs(gap(shoulder,elbow)-gap(s,e))<.001,id+' upper arm');
+    assert.ok(Math.abs(gap(wrist,elbow)-gap(e,w))<.001,id+' forearm');
+   }
   }
  }
 });
@@ -30,7 +32,7 @@ test('the opening comparison measures the posed vertices and keeps artwork out o
  {skip:process.env.ROOK_FIT_ART!=='1'},t=>{
  const out=mkdtempSync(join(tmpdir(),'rook-frame-'));
  t.after(()=>rmSync(out,{recursive:true,force:true}));
- execFileSync(process.execPath,['scripts/play/motor-blocking.mjs',out]);
+ execFileSync(process.execPath,['scripts/play/motor-blocking.mjs',out,'--sweep']);
  const {measured,contacts}=JSON.parse(readFileSync(join(out,'marks.json')));
  assert.deepEqual(Object.keys(measured).sort(),Object.keys(read('targets.json')).sort());
  for(const id of ['light0','light1','cup','torch','bearing','case','plate'])assert.ok(measured[id].error<15,id);
@@ -46,6 +48,36 @@ test('the opening comparison measures the posed vertices and keeps artwork out o
   assert.ok(second.measured[lip].actual[1]>measured[lip].actual[1]+20);
   assert.ok(second.measured[lip].error<20);
  }
+ const third=JSON.parse(readFileSync(join(out,'slide','marks.json')));
+ assert.equal(third.time,2.65);
+ const first=JSON.parse(readFileSync(join(out,'marks.json')));
+ for(const frame of [first,second,third]){
+  assert.deepEqual(frame.surfaces.rookHand.target,read('profiles.json').hand);
+  assert.deepEqual(frame.surfaces.rookHand.actual,first.surfaces.rookHand.actual);
+  for(const role of ['rook','kade']){
+   assert.ok(Math.abs(frame.surfaces[role+'Crown'].delta[1])<26,role+' crown');
+   assert.ok(Math.hypot(...frame.surfaces[role+'Chin'].delta)<20,role+' chin');
+  }
+ }
+ assert.equal(third.measured.plate.error,0);
+ assert.deepEqual(third.keys.map(k=>k[2]),[0,second.time,third.time]);
+ for(const id of ['light0','light1','cup','bench','hook','ladder','rookRwrist','kadeLwrist'])
+  assert.deepEqual(third.measured[id].actual,measured[id].actual,id);
+ for(const role of ['rook','kade'])for(const feature of ['eyeR','eyeL','nose','lip'])
+  assert.ok(third.measured[role+feature].error<20,role+feature);
+ const sweep=JSON.parse(readFileSync(join(out,'sweep.json')));
+ assert.equal(sweep.length,160);
+ let previous=measured.plate.actual[0];
+ for(const {age,plate:[u],pad:[x,y,z],hits,contacts,edge,rook,kade} of sweep){
+  assert.ok(u<=previous&&previous-u<=7,'key speed at '+age);
+  if(age<=second.time)assert.equal(u,measured.plate.actual[0]);
+  previous=u;
+  assert.equal(hits,0,"hand crosses ignition tag at "+age);
+  assert.ok(Math.abs(x+19.6)<1&&Math.abs(z-7.6)<1&&y>=0&&y<1,'index contact at '+age);
+  assert.ok(Number.isFinite(rook)&&Number.isFinite(kade)&&rook+20<edge&&rook+50<kade,'separation at '+age);
+  for(const mm of Object.values(contacts).flat())assert.ok(mm>0,'bench clearance at '+age);
+ }
+ assert.equal(previous,third.measured.plate.actual[0]);
  const actual=readFileSync(join(out,'render.png')),reference=readFileSync(join(out,'reference.png'));
  assert.equal(actual.equals(reference),false);
  for(const image of [actual,reference])assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[1672,941]);
