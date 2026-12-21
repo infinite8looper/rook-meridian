@@ -466,6 +466,7 @@ if(auditGaps){
   // patches enclosed by the clothing alone.
   const hairEdge=({parts})=>parts.some(p=>['hair','locks','wisps'].includes(p));
   rows.push({frame:i,arms:armCoverage(pixels,width),rook:gaps([170,0,575,505]),kade,diagonal,eyes:visibleEyes(pixels,width,box),
+   rookEyes:visibleEyes(pixels,width,[355,125,300,280]),
    collar:collar.filter(p=>!hairEdge(p)),fringe:collar.filter(hairEdge)});
  }
  writeFileSync(join(out,'gaps.json'),JSON.stringify(rows));

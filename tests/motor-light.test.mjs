@@ -7,7 +7,7 @@ import {resolveHair} from '../scripts/play/motor-fibres.mjs';
 import {contactLight} from '../scripts/play/motor-contact.mjs';
 import {hangarAir} from '../scripts/play/motor-lens.mjs';
 import {complexion} from '../scripts/play/motor-complexion.mjs';
-import {apronLight,lipRecess} from '../scripts/play/motor-light.mjs';
+import {apronLight,lipRecess,rookCornea} from '../scripts/play/motor-light.mjs';
 
 test('a strand keeps its off-centre projection and partial coverage behind a nearer object',()=>{
  const basis=[[1,0,0],[0,1,0],[0,0,1]],pos=[3.5,1.5,1];
@@ -241,3 +241,18 @@ for(const role of ['rook','kade']){
   assert.deepEqual(pose(rest),xyz);
  });
 }
+
+test('Rook’s iris refracts toward an oblique viewer while the canthus and closed lid stay shaded',()=>{
+ function sample(u,x,corner=0,shade=0){
+  const c=[];
+  rookCornea(c,0,u,0,x,0,Math.sqrt(1-x*x),0,1,.8,corner,shade);
+  assert.ok(c.length===3&&c.every(v=>Number.isFinite(v)&&v>=0));
+  return c;
+ }
+ // At a fixed point on the observer's side, iris becomes pupil.
+ assert.ok(sample(.0026,.92)[0]<sample(.0026,0)[0]*.5);
+ assert.deepEqual(sample(.0026,.92),sample(-.0026,-.92));
+ const white=sample(.009,0);
+ assert.ok(sample(.009,0,.012)[1]<white[1]*.6);
+ assert.ok(sample(.009,0,0,1)[0]<white[0]*.2);
+});

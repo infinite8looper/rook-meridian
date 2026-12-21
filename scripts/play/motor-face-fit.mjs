@@ -120,11 +120,13 @@ export function fitFace(m){
  // each globe. Share the additional aperture between the two rims.
  // The signed lower weights are roughly a tenth of the upper ones.
  // Fade before the canthi so the eye corners stay on the skull.
- const lids=[];
- if(m.role==='kade')for(let i=0;i<active.length;i++){
+ // Rook's narrower eye needs less travel. Keep the centre of the
+ // aperture on the moving pupil without lifting the whole eyelid.
+ const lids=[],rook=m.role==='rook';
+ for(let i=0;i<active.length;i++){
   if(!active[i]||!blink[i])continue;
   const j=i*3,b=blink[i];
-  const dy=b*(b>0?.00156:.015);
+  const dy=b*(rook?(b>0?.00084:.0084):(b>0?.00156:.015));
   const distance=Math.abs(xyz[j]-m.orbits[+(xyz[j]<0)].center[0]);
   const taper=1-ease((distance-.005)/.008);
   if(taper)lids.push([j,dy*taper,b,xyz[j+1]-m.orbits[0].center[1]]);
@@ -145,7 +147,7 @@ export function fitFace(m){
   }
   // Occlude the globe as the eyelids meet. Keep the globe and lashes
   // separate so a downward glance cannot illuminate the lid margin.
-  const opening=lids.length?.30*down:0;
+  const opening=lids.length?(rook?.20:.30)*down:0;
   m.lidShade=ease((close/(m.role==='rook'?.0078:.0097)-opening-.13)/.76);
 
   for(let iter=0;iter<14;iter++){

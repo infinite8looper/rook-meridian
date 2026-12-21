@@ -903,6 +903,17 @@ test('the tailored portraits have no exposed pinholes during the handover',
    assert.ok(iris>=20&&globe>=45,'lost downward gaze at '+i);
    if(i>=24)assert.ok(globe<145,'overexposed sclera at '+i);
   }
+  // Measure Rook separately. His blink falls between the turn
+  // and the downward glance. Count the rotating mesh, before any
+  // camera-dependent refraction or lighting is applied.
+  assert.equal(row.rookEyes.length,2);
+  for(const [side,{globe,iris}] of row.rookEyes.entries()){
+   if(i===0)assert.ok(iris>=24,'Rook lost his partner');
+   if(i===28)assert.ok(globe<=1&&iris===0,'Rook blink');
+   if(i>=40)assert.ok(iris>0&&globe<65,'Rook glance at '+i);
+   if([64,132,159].includes(i))
+    assert.ok(iris>=(side?10:18),'Rook lost the key at '+i);
+  }
   assert.deepEqual(row.rook,[],'Rook opening at '+i);
   assert.deepEqual(row.kade,row.diagonal,'enclosed opening at '+i);
   // The fitted rim meets the jacket in projection at 93–96. Its tip

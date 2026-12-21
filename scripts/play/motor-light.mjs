@@ -177,6 +177,15 @@ export function apronLight(room,actors,faces){
      bright*=.89;
      cool*=.67;
     }
+    if(rook&&face){
+     // Skylight across the brow, cheekbone and jaw. Fade its
+     // grazing edge below the jaw and into the shadow of the hair.
+     const band=max(0,1-Math.abs(xyz[j+1]-1.59)/.107);
+     const plane=max(0,front*.8+y*.55);
+     light+=band*(.14*plane+.10*wrap);
+     bright+=band*(.085*spec+.06*plane**4)*roof;
+     cool+=band*.12*rim*high*roof;
+    }
     if(!rook&&xyz[j]>0&&xyz[j+1]<1.09){
      bright*=.52;
      warm*=.60;
@@ -189,6 +198,18 @@ export function apronLight(room,actors,faces){
    // occlusion in those coordinates and the glint in the viewing frame.
    if(first[i]===66||first[i]===67){
     const o=m.orbits[first[i]-66],height=xyz[j+1]-o.center[1];
+    if(rook){
+     const axes=m.frames[first[i]];
+     // Project viewer and softbox directions onto the moving eye.
+     const ray=k=>a*axes[k]+b*axes[k+4]+h*axes[k+8];
+     const box=k=>fx*axes[k]+fy*axes[k+4]+fz*axes[k+8];
+     const skull=m.frames[1];
+     const corner=Math.abs((p[j]-skull[3])*skull[0]+(p[j+1]-skull[7])*skull[4]+
+      (p[j+2]-skull[11])*skull[8]-o.center[0]);
+     rookCornea(c,j,xyz[j]-o.center[0],height,ray(0),ray(1),ray(2),box(0),box(1),
+      facing,corner,m.lidShade||0);
+     continue;
+    }
     const radial=Math.hypot(xyz[j]-o.center[0],height);
     const iris=min(1,max(0,(.0065-radial)/.0012));
     const shadow=min(1,max(0,(height+.002)/.006));
@@ -198,7 +219,7 @@ export function apronLight(room,actors,faces){
     // into the rotating eye frame. Keep its reflection off the iris
     // when the eyelid occludes the cornea.
     const axes=m.frames[first[i]];
-    const strip=rook?.18:.48;
+    const strip=.48;
     const sx=a+strip*fx,sy=b+strip*fy,sz=h+strip*fz;
     const norm=sqrt(sx*sx+sy*sy+sz*sz);
     const along=k=>(sx*axes[k]+sy*axes[k+4]+sz*axes[k+8])/
@@ -213,13 +234,11 @@ export function apronLight(room,actors,faces){
     const aperture=1-.78*(m.lidShade||0);
     light*=aperture;
     bright=(.47*glint+1.42*spark*iris)*aperture**2;
-    if(!rook){
-     // The shelf above the key bounces warm light into the iris.
-     // Limit the whites under the lash line as the eyes turn down.
-     const shade=m.lidShade||0;
-     light*=1+shade*(1.16*iris-.48);
-     warm=.09*aperture*shade;
-    }
+    // The shelf above the key bounces warm light into the iris.
+    // Limit the whites under the lash line as the eyes turn down.
+    const shade=m.lidShade||0;
+    light*=1+shade*(1.16*iris-.48);
+    warm=.09*aperture*shade;
    }
    // Dense sleeve twill scatters the apron light. Keep the narrow
    // grazing highlight, suppress the broad sheen on the pocket.
@@ -253,6 +272,13 @@ export function apronLight(room,actors,faces){
    c[j+1]=albedo[j+1]*light+fill+bright*.74+.87*cool+.55*bounce+.67*warm;
    c[j+2]=albedo[j+2]*(light-.5*amber)+fill+bright*.50+cool+.32*bounce+.40*warm-.4*flush;
    // Keep the lip tint on the outer tissue as it rolls into view.
+   if(rook&&face&&m.expression?.[j+2]){
+    const tissue=.57*m.expression[j+2];
+    const glaze=.11*max(0,-tissue)*max(0,y+.12)*front;
+    c[j]=c[j]*(1+.11*Math.abs(tissue))+glaze;
+    c[j+1]=c[j+1]*(1-.09*Math.abs(tissue))+.83*glaze;
+    c[j+2]+=.65*glaze;
+   }
    if(!rook&&face&&m.meta.fine&&lip&&!m.oral[i]&&m.expression[j+2]){
     const colour=Math.abs(m.expression[j+2])*(1-(m.lipShade?.[i]||0)/255);
     // The outer lip catches the warm strip as it rolls out. Keep
@@ -271,4 +297,27 @@ export function apronLight(room,actors,faces){
    }
   }
  }
+}
+
+// Approximate a shallow clear cornea over Rook's hazel iris. Viewed
+// from the side, the refracted pigment shifts towards the observer.
+// Keep the globe and optical axis fixed. The softbox reflection moves
+// independently of the pigment and disappears under the upper lid.
+export function rookCornea(c,j,u,v,x,y,z,lx,ly,facing,corner,shade){
+ const offset=.0027/sqrt(1+.72*z*z);
+ const rx=(u-offset*x)*1000,ry=(v-offset*y)*1000;
+ const r=Math.hypot(rx,ry),ring=min(1,max(0,6.9-r));
+ const fibre=.5+.5*sin(Math.atan2(ry,rx)*31+1.4*r);
+ const pigment=min(1,max(0,(r-1.86)/1.14))*min(1,max(0,(5.9-r)/1.6))*(.8+.2*fibre);
+ const shadow=min(1,max(0,(v+.003)/.006));
+ const edge=min(1,max(0,(corner-.004)/.008));
+ const white=(.24+.14*facing)*(1-.46*shadow)*(1-.42*edge);
+ const tint=.058+.285*pigment;
+ const aperture=1-.82*shade;
+ const flare=Math.exp(-(((u*1000-3*x-1.8*lx)/1.42)**2+((v*1000-3*y-1.8*ly)/.9)**2));
+ const shine=1.28*flare*aperture**2*max(0,z);
+ const base=aperture*(white*(1-ring)+tint*ring);
+ c[j]=base+shine;
+ c[j+1]=base*(.89-.08*ring-.11*edge)+shine*.94;
+ c[j+2]=base*(.86-.16*ring-.16*edge)+shine*.86;
 }

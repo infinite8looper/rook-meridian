@@ -52,6 +52,17 @@ export function fitPortrait(m,groom,shadeFace){
   // by nearly half the aperture during each downward glance.
   if(blink[i]>0)blink[i]*=1-ease((y-5.8)/6.4);
   else if(blink[i]<0)blink[i]*=1.75;
+  if(m.role==='rook'){
+   // Rim heights in mm from the fitted Rook globes. Keep the
+   // pigment on the moving edge, fading out before the tear duct.
+   const margin=2.37-.018*(x-3)**2;
+   const span=ease((z-9)/5)*ease((16-Math.abs(x-2))/5);
+   const lash=bell((y-margin-.14)/1.04)*span;
+   const fold=bell((y-margin-3.4)/1.04)*span;
+   const brow=bell((y-12-.13*x+.012*x*x)/3.4)*ease((21-Math.abs(x))/8)*ease((z-9)/5);
+   for(let k=0;k<3;k++)albedo[j+k]*=(1-.72*lash)*(1-.28*fold)*(1-.38*brow);
+   continue;
+  }
   if(m.role!=='kade')continue;
   // A soft inner lift, with a quiet tail at the temple.
   if(y>0){
