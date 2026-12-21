@@ -54,11 +54,11 @@ export function pack(m){
 function png(pixels,w,h){
  return execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,'-i','pipe:0','-frames:v','1','-c:v','png','-f','image2pipe','pipe:1'],{input:pixels,maxBuffer:12e6});
 }
-export function benchRenderer(run,decode,w,h,{adjust,wardrobe}={}){
+export function benchRenderer(run,decode,w,h,{adjust,wardrobe,illuminate,optics}={}){
  const cast=run('motorCast'),actors={};
  for(const role of Object.keys(cast.revisions))actors[role]=cast.install(role,
   readFileSync(wardrobe?.[role]||source('../../'+cast.path(role))));
- return run(`(texture,width,height,adjust)=>{
+ return run(`(texture,width,height,adjust,illuminate,optics)=>{
   p=newPilot('classic');spawnLocal();p.hearthConcern='yes';
   p.recruitment={room:'outfit',outfit:hearthMeetings.outfit.length,bayView:'bench'};
   Object.assign(renderer,{canvas:{width,height},mesh:SpaceRenderer.prototype.mesh,
@@ -78,6 +78,7 @@ export function benchRenderer(run,decode,w,h,{adjust,wardrobe}={}){
    for(const actor of room.cast)actor.eye=room.camera.eye;
    Art.image=()=>null;
    renderHearthArrival(hearthArrivalEnd,room);
+   if(illuminate)illuminate(room,renderer.faces);
    Art.image=x=>x;
    const f=height/(2*renderer.lens[1]);
    const r=Object.assign(Object.create(DeckRaster.prototype),{width,height,sx:f,sy:f,
@@ -97,9 +98,10 @@ export function benchRenderer(run,decode,w,h,{adjust,wardrobe}={}){
     for(let x=0;x<width;x++)dest[y*width+x]=plate[row+Math.floor((left+(x+.5)*u/width)*sky.w)];
    }
    for(const draw of renderer.faces.sort((a,b)=>a.proj.z-b.proj.z))if(draw.obj)r.mesh(draw,renderer.cam);
+   if(optics)optics(room,r);
    return r.frame.data;
   }
- }`)(file=>file?.startsWith('art/')?decode(file):null,w,h,adjust?room=>adjust(room,actors):null);
+ }`)(file=>file?.startsWith('art/')?decode(file):null,w,h,adjust?room=>adjust(room,actors):null,illuminate?(room,faces)=>illuminate(room,actors,faces):null,optics);
 }
 function bench(run,decode){
  const w=1672,h=941,get=benchRenderer(run,decode,w,h);

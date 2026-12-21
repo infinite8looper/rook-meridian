@@ -1,0 +1,115 @@
+// Offline look development for the registered handover.
+import {motorDepth} from './motor-depth.mjs';
+import {contactLight} from './motor-contact.mjs';
+
+const {max,min,cos,sin,sqrt}=Math;
+const size=1536,scale=1400;
+const maps=[new WeakMap(),new WeakMap()];
+function shadeMap(mesh,[lx,ly,lz],layer){
+ const cache=maps[layer];
+ const {castIndex,p}=mesh;
+ if(!cache.has(mesh)){
+  const channel=()=>new Float32Array(p.length/3);
+  cache.set(mesh,{u:channel(),v:channel(),z:channel(),depth:new Float32Array(size*size)});
+ }
+ const data=cache.get(mesh),{depth,u,v,z}=data;
+ const r=sqrt(lx*lx+lz*lz),c=lx/r,s=lz/r;
+ for(let i=0,j=0;j<p.length;i++,j+=3){
+  const x=p[j],h=p[j+1]-1.26,d=p[j+2]-.2,t=c*x+s*d;
+  u[i]=size/2+scale*(c*d-s*x);
+  v[i]=size/2+scale*(r*h-ly*t);
+  z[i]=r*t+ly*h;
+ }
+ motorDepth(p,castIndex,size,u,v,z,depth);
+ return data;
+}
+function visibility(map,i){
+ const x=Math.round(map.u[i]),y=Math.round(map.v[i]),h=map.z[i],d=map.depth;
+ if(x<3||y<3||x>=size-3||y>=size-3)return 1;
+ let total=0;
+ for(let t=(y-3)*size+x;t<=(y+3)*size+x;t+=3*size)
+  for(let k=t-3;k<=t+3;k+=3)total+=max(0,min(1,(h+.009-d[k])/.006));
+ return total/9;
+}
+
+const unit=v=>{const d=Math.hypot(...v);return v.map(x=>x/d)};
+export function apronLight(room,actors,faces){
+ contactLight(room,actors,faces);
+ for(const actor of room.cast){
+  if(!actor.restHands)continue;
+  const m=actors[actor.role],{mesh,xyz,finish,albedo,blink,first}=m;
+  const {p,n,c}=mesh;
+  mesh.castLit=true;
+  const C=cos(actor.yaw),S=sin(actor.yaw);
+  const local=([x,y,z])=>[C*x-S*z,y,S*x+C*z];
+  const eye=local(room.camera.eye.map((x,k)=>x-actor.pos[k]));
+  // Transform the apron key, overhead fill and cool rim once per
+  // actor. The adjacent practical lamp is a point source in the set.
+  const key=local(unit([-.60,.36,-.91])),[kx,ky,kz]=key;
+  const [fx,fy,fz]=local(unit([.66,.62,-.53]));
+  const [rx,ry,rz]=local(unit([-.76,.46,.48]));
+  const shadow=shadeMap(mesh,key,0),upper=shadeMap(mesh,local(unit([.36,.91,.18])),1);
+  const [lampX,lampY,lampZ]=local(room.lamps[m.role==='rook'?0:1].map((x,k)=>x-actor.pos[k]));
+  const rook=m.role==='rook';
+  for(let i=0,j=0;i<finish.length;i++,j+=3){
+   const x=n[j],y=n[j+1],z=n[j+2];
+   const dx=eye[0]-p[j],dy=eye[1]-p[j+1],dz=eye[2]-p[j+2];
+   const len=sqrt(dx*dx+dy*dy+dz*dz)||1;
+   const a=dx/len,b=dy/len,h=dz/len;
+   const f=finish[i],hair=f===1,skin=f===2,face=skin&&xyz[j+1]>1.32;
+   const facing=min(1,Math.abs(a*x+b*y+h*z)),rim=(1-facing)**2;
+   const lit=x*kx+y*ky+z*kz,sky=visibility(shadow,i);
+   const front=max(0,x*fx+y*fy+z*fz);
+   const roof=visibility(upper,i),floor=min(1,max(0,(p[j+1]-.9785)/.048));
+   const high=max(0,x*rx+y*ry+z*rz);
+   const wrap=max(0,(lit+.35)/1.35)*sky;
+   let light=(.49+.21*front+.17*y+.40*wrap)*(.78+.22*roof);
+   let bright=sky*(.08+rim*1.26)*max(0,lit+.12);
+   const lamp=max(0,x*(fx+a)+y*(fy+b)+z*(fz+h))/sqrt(2+2*(a*fx+b*fy+h*fz)||1);
+   const spec=min(1,lamp)**16;
+   const lx=lampX-p[j],ly=lampY-p[j+1],lz=lampZ-p[j+2];
+   const r2=lx*lx+ly*ly+lz*lz,inv=1/(sqrt(r2)||1);
+   const diffuse=max(0,(x*lx+y*ly+z*lz)*inv);
+   const half=sqrt(2+2*inv*(lx*a+ly*b+lz*h))||1;
+   const bulb=max(0,min(1,((x*lx+y*ly+z*lz)*inv+a*x+b*y+h*z)/half))**26;
+   let warm=(diffuse*(skin?.098:.067)+bulb*(f===3?.37:skin?.088:.13))/(1+2*r2);
+   bright+=spec*roof*(f===3?.29:f===4?.085:.044);
+   let cool=(.042+.31*rim)*high*roof;
+   if(hair){
+    const top=max(0,y);
+    light=(.44+.20*front+.17*top+.49*wrap)*(.79+.21*roof);
+    bright=(.32+.68*sky)*(.14+1.64*rim)*max(0,lit+.22)+.045*top**3*roof;
+    cool=(.072+.46*rim)*high**2*(.4+.6*roof);
+    const root=m.capShadow[i];
+    light*=1-.52*root;bright*=(rook?.95:.69)*(1-root);cool*=1-root;
+    warm*=.33*(1-root);
+   }else if(skin){
+    light=((face?.76:.55)+.32*front+.12*y+.39*wrap)*(.84+.16*roof);
+    bright=sky*(.052+.74*rim)*max(0,lit+.03)+.045*spec*roof;
+    cool*=.38;
+    const heat=max(0,min(1,(xyz[j+1]-1.435)/.06));
+    if(face)light*=.81+.19*heat;
+    if(blink[i]<0)light*=1-.41*min(1,-blink[i]*14);
+   }
+   // Both irises rotate in their own globe frames. Estimate lash
+   // occlusion in those coordinates and the glint in the viewing frame.
+   if(first[i]===66||first[i]===67){
+    const o=m.orbits[first[i]-66],height=xyz[j+1]-o.center[1];
+    const iris=Math.hypot(xyz[j]-o.center[0],height)<.006;
+    const glint=max(0,(x*(a+.29*fx)+y*(b+.29*fy)+z*(h+.29*fz))/sqrt(1.0841+.58*(a*fx+b*fy+h*fz)))**210;
+    warm=0;
+    light=(iris?.78:.55)*(.87-.37*min(1,max(0,height/.005)));
+    cool=0;
+    bright=.94*glint;
+   }
+   if(!hair)light*=.73+.27*floor;
+   if(!hair&&!skin&&f!==3)light*=.88+.14*facing;
+   const fill=face?.026*sqrt(facing):0;
+   const amber=skin?.052*max(0,1-front):.016;
+   const bounce=face?.024*max(0,-y):0;
+   c[j]=albedo[j]*(light+amber)+fill+bright+.72*cool+bounce+warm;
+   c[j+1]=albedo[j+1]*light+fill+bright*.74+.87*cool+.55*bounce+.67*warm;
+   c[j+2]=albedo[j+2]*(light-.5*amber)+fill+bright*.50+cool+.32*bounce+.40*warm;
+  }
+ }
+}

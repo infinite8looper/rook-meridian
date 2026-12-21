@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {motorDepth} from '../scripts/play/motor-depth.mjs';
+import {contactLight} from '../scripts/play/motor-contact.mjs';
+import {hangarAir} from '../scripts/play/motor-lens.mjs';
+import {apronLight} from '../scripts/play/motor-light.mjs';
+
+test('orthographic depth resolves the nearest surface and clips a rectangular map',()=>{
+ const map=new Float32Array(50),x=[-1,4,2,-1,4,2],y=[2,2,10,2,2,10];
+ const heights=[1,1,1,1,1,9];
+ for(const faces of [[0,1,2,5,4,3],[3,4,5,2,1,0]]){
+  motorDepth(null,faces,5,x,y,heights,map);
+  assert.equal(map[8*5+2],7);
+  assert.equal(map[4*5+1],3);
+  assert.equal(map[0],-Infinity);
+ }
+ motorDepth(null,[],5,x,y,heights,map);
+ assert.ok(map.every(q=>q===-Infinity));
+});
+
+function fixture(){
+ const actor={role:'kade',restHands:true,pos:[0,0,0],yaw:0};
+ const handLight={x0:-.2,z0:-.2};
+ const room={cast:[actor],tag:[0,.98,0],handLight};
+ const faces=[{mode:0,deckLight:handLight},{mode:17,deckLight:handLight},{mode:17}];
+ const p=new Float32Array([-.007,.989,-.009,.007,.989,-.009,0,.989,.009]);
+ const actors={kade:{mesh:{p,castIndex:[0,1,2]}}};
+ return {actor,actors,room,faces};
+}
+function sample({density,x0,z0,w,pixels},x,z){
+ return pixels[Math.floor((z-z0)*density)*w+Math.floor((x-x0)*density)];
+}
+test('a planted pad shadows the enamel more than the lower deck and follows the key',()=>{
+ const {actor,actors,room,faces}=fixture();
+ const cast=()=>{
+  faces[0].deckLight=faces[1].deckLight=room.handLight;
+  contactLight(room,actors,faces);
+  return faces.map(o=>o.deckLight);
+ };
+ const [plate,deck,other]=cast();
+ assert.equal(other,undefined);
+ const dark=sample(plate,0,0);
+ assert.ok(dark<55&&dark<sample(deck,0,0));
+ actor.pos[0]=room.tag[0]=.04;
+ const [next,bench]=cast();
+ assert.equal(sample(next,0,0),255);
+ assert.equal(sample(bench,0,0),255);
+ assert.equal(sample(next,.04,0),dark);
+ actor.pos[1]=.36;
+ assert.equal(sample(cast()[0],.04,0),255);
+});
+
+test('lighting is deterministic on a repeated pose and leaves normals and positions intact',()=>{
+ const {room,actors,faces}=fixture();
+ const m=actors.kade,{p}=m.mesh,original=p.slice();
+ const n=new Float32Array([0,1,0,0,1,0,0,1,0]);
+ Object.assign(m.mesh,{n,c:new Float32Array(9)});
+ Object.assign(m,{role:'kade',xyz:p.slice(),finish:[2,2,2],albedo:new Float32Array(9).fill(.5),blink:[0,0,0],first:[10,10,10]});
+ room.camera={eye:[1,1,0]};room.lamps=[[0,1,1],[.2,1.6,.2]];
+ apronLight(room,actors,faces);
+ const rgb=m.mesh.c.slice();
+ assert.ok(rgb.every(v=>v>0&&Number.isFinite(v)));
+ assert.equal(m.mesh.castLit,true);
+ room.lamps[1][1]=2;
+ apronLight(room,actors,faces);
+ assert.notDeepEqual(m.mesh.c,rgb);
+ room.lamps[1][1]=1.6;
+ apronLight(room,actors,faces);
+ assert.deepEqual(m.mesh.c,rgb);
+ assert.deepEqual(p,original);
+ assert.deepEqual(m.mesh.n,new Float32Array([0,1,0,0,1,0,0,1,0]));
+});
+
+test('hangar scattering and focus stop at the foreground silhouette',()=>{
+ const w=64,h=48,n=w*h,room={camera:{eye:[100.8,1.3,3.1],basis:[[0,0,1],[0,1,0],[-1,0,0]]}};
+ const depth=new Float32Array(n).fill(.05),pixels=new Uint8ClampedArray(4*n);
+ const k=24*w+32;
+ depth[k]=1;pixels.set([237,211,188,255],4*k);
+ const raster={width:w,height:h,sx:54,depth,frame:{data:pixels}};
+ hangarAir(room,raster);
+ assert.deepEqual([...pixels.slice(4*k,4*k+4)],[237,211,188,255]);
+ assert.ok(pixels[4*k+6]>pixels[4*k+4]);
+ assert.ok(pixels[4*k+4]<80);
+ const repeat=pixels.slice();
+ pixels.fill(0);pixels.set([237,211,188,255],4*k);
+ hangarAir(room,raster);
+ assert.deepEqual(pixels,repeat);
+});

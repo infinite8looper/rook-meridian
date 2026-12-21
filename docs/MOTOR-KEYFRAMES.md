@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Hands before and after](http://127.0.0.1:9222/fingers/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/fingers/voice.mp4) · [Silent](http://127.0.0.1:9222/fingers/turn.mp4) · [Opening](http://127.0.0.1:9222/fingers/index.html) · [Look down](http://127.0.0.1:9222/fingers/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/fingers/reach/index.html) · [Push](http://127.0.0.1:9222/fingers/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/fingers/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/fingers/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/fingers/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/fingers/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Lighting before and after](http://127.0.0.1:9222/apron/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/apron/voice.mp4) · [Silent](http://127.0.0.1:9222/apron/turn.mp4) · [Opening](http://127.0.0.1:9222/apron/index.html) · [Look down](http://127.0.0.1:9222/apron/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/apron/reach/index.html) · [Push](http://127.0.0.1:9222/apron/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/apron/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/apron/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/apron/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/apron/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/fingers" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/fingers" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/fingers" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/fingers/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/fingers/neutral"
+node scripts/play/motor-blocking.mjs "$out/apron" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/apron" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/apron" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/apron/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/apron/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -197,6 +197,34 @@ The first command measures the earlier pose with the current full mesh. The chec
 Kade's wrist now travels 159 mm. The wrist and elbow reach halfway at frames 116 and 119. See [the motion data and limitations](#check-forearm-timing-against-repeated-handovers). The KTH recordings inform the sequence of arm movement. Finger placement here comes from the paintings and contact constraints. [GRAB](https://grab.is.tue.mpg.de/) has articulated hands and object poses suitable for further study. Access requires registration and acceptance of its licence. No GRAB assets were used.
 
 Remaining mismatches include a steeper opening pose than the reference, a narrow wrist, a dark rim on the nails, weak contact shadows and a 40 px error at the reach wrist. Inspect the hand together with the cuff, entire arm and posture before approval.
+
+### Compare lighting on a fixed performance
+
+[Paired movies](http://127.0.0.1:9222/apron/timing.html) · [Opening and painted guide](http://127.0.0.1:9222/apron/index.html) · [Dialogue](http://127.0.0.1:9222/apron/voice.mp4). Use Opening, Glance, Reach and Push, then review the turns at normal speed. Earlier lighting is on the left. Both movies come from the same game VM, full hand meshes, clothing, camera, recorded line and poses. The painted guides are separate. The CPU study adds the following passes.
+
+1. After skinning and normal reconstruction, project each actor's triangles from the main light and the roof onto two 1536 × 1536 depth maps. Filter the visibility around each vertex. Different responses for cloth, skin, hair, eyes and metal preserve the local pigments. Reduce highlights at the sheltered scalp and use the nearer bench lamp for warm bounce. The software rasterizer skips its second diffuse and lamp calculation for a prelit cast only. The regular renderer and installed actors retain the existing shading.
+2. Project the moving hand and sleeve triangles from 23 directions against two separate receivers. The enamel is 8.8 mm above the moving key origin. The fixed worktop is at 978.5 mm. Check the pad shadow at table height and from overhead. Moving a hand must uncover its old shadow.
+3. Integrate scattering from the two rear sections of the high side windows to the visible depth. Defocus the distant room while excluding foreground pixels from the filter. Reconstruct the worktop in world coordinates for the streaks and lamp reflections. A broad blue band obscured the ship when all windows contributed equally. Check for that failure when changing the camera. The shafts use the window apertures and the visible depth, with no secondary shadow rays through the rigging. The worktop response approximates reflections.
+4. Rebuild the earlier take at afdaa49b into the fingers folder. Keep the v14 costume identical. Use the new commands at the top for apron. The checks below reject mismatched guides, key measurements and motion sweeps. Each crop is a fixed rectangle in the full shot. It can include background and several materials. These are manual diagnostics for this camera, with no held-out data or approval threshold.
+
+~~~sh
+node scripts/play/motor-timing-review.mjs "$out/fingers" "$out/apron" --light
+uv run --no-project --with numpy==2.5.5 python scripts/play/compare-motor-light.py "$out/fingers" "$out/apron"
+ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test --test-concurrency=2 tests/{deck-room,native-render-resolution,rook-pigment,motor-light,motor-blocking,motor-cast,motor-comparison,motor-pool-preview,senet-speech}.test.mjs
+~~~
+
+The four stills give the following mean absolute RGB channel errors on a 0–255 scale. The last three columns give average luma.
+
+| Region | Earlier error | Current error | Painting | Earlier | Current |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rook | 31.52 | 29.63 | 57.37 | 52.24 | 58.55 |
+| Kade | 21.85 | 22.68 | 50.36 | 50.95 | 59.82 |
+| Hangar | 47.85 | 39.78 | 84.98 | 72.75 | 71.30 |
+| Bench | 55.55 | 37.01 | 113.42 | 59.20 | 81.93 |
+| Jacket | 18.45 | 16.00 | 34.59 | 37.24 | 27.28 |
+| Shoulder guard | 44.63 | 41.39 | 119.01 | 92.80 | 103.61 |
+
+Kade's head region is too bright. Compare the fringe, scalp and eye highlights against the painting before tuning exposure. The bench and jacket still lack tonal range. Check the lines over Rook's temple and the abrupt transition below his jaw. The largest mean luminance changes in the head crops were at frames 37 and 45, and on the hand at 105. Inspect the frames on either side for flicker. The stationary ship patch peaked at 0.019 per step. This is a reference quality path for the review. Porting it to live browser play still needs a GPU implementation and frame timing on desktop and phone.
 
 ## Motion reference
 

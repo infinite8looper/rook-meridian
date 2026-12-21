@@ -906,7 +906,9 @@ class DeckRaster {
     // including the corners created by near-plane clipping.
     if(obj.obj.m.castIndex){
      q[3]=c[j];q[4]=c[j+1];q[6]=c[j+2];q[7]=0;
-     q[8]*=.66;
+     // Offline light passes already include the bench lamps and sky.
+     if(obj.obj.m.castLit){q[5]=1;q[8]=0}
+     else q[8]*=.66;
      if(this.castDetail){q[9]=mesh.paint[j];q[10]=mesh.paint[j+1];q[11]=mesh.paint[j+2]}
     }
     if(floor?.world){

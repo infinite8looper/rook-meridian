@@ -3,6 +3,8 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
+import {hangarAir} from './motor-lens.mjs';
+import {apronLight} from './motor-light.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe} from './motor-drape.mjs';
@@ -337,7 +339,7 @@ const resolveFrame=samples===2?['scale='+width+':'+height+':flags=area']:[];
 const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
-},width*samples,height*samples,{wardrobe,adjust(r,m){room=r;models=m;pose(room,fit,time)}});
+},width*samples,height*samples,{wardrobe,optics:armFit?hangarAir:null,illuminate:armFit?apronLight:null,adjust(r,m){room=r;models=m;pose(room,fit,time)}});
 const attention=read('attention.json'),slide=read('slide.json');
 function take(t){
  time=t;
