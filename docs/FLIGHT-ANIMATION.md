@@ -23,7 +23,21 @@ The starter craft begins with its engines cut. D engages on simulation frame 6 t
 
 The first overhead comparison exposed an instant cutoff and the quarter view revealed golden dots separating from the main drive. The current version retains per-valve gas history, tapers the weak pulses and shortens residence time on small engines. Close-up streaks follow the wake. The blue jets remain thinner than the paintings. The isolated review steps the real controls and draw code, then resolves the hull and packet profiles on a dark software surface. It excludes HUD, bloom and other traffic. Its energy column sums packet opacities before occlusion. A second check in Chrome WebGL showed starboard braking over the planet and the tractor from the seat. The illuminated engine texture when cut, visibility of the forward jet against bright horizons, and independent Canvas and phone checks remain open.
 
-### Rebuild locally
+### Rebuild the full local review
+
+Use a directory outside the checkout. This is the normal refresh command. It makes a fresh practice build and simulates both angles of all four shots, even if older movies exist. FFprobe checks each new movie. The command checks the camera pairs against the same recorded motion, regenerates the existing local motion index and stores a fingerprint of the game sources, art, reference inputs and rendered files. If inputs change during rendering, the previous review stays in place. Run again on a stable checkout.
+
+```sh
+root="$HOME/Library/Application Support/Rook Meridian/Hearth"
+node scripts/play/refresh-flight-studies.mjs "$root"
+node scripts/play/refresh-flight-studies.mjs "$root" --check
+```
+
+[Steering](http://127.0.0.1:9222/practice/practice.html#strafe) · [Missile](http://127.0.0.1:9222/practice/practice.html#dart) · [Shield](http://127.0.0.1:9222/practice/practice.html#impact) · [Tractor](http://127.0.0.1:9222/practice/practice.html#tractor)
+
+The temporary flight player shares the pilot and projectile samples with the software study. It reconstructs the preceding half second of emission on a seek so brake jets and motor cutoff survive a frame jump. The pilot looks forward regardless of the inspection angle. Use Fly to return to free flight. Practice and the comparison desk run on loopback only. Published screenshots still require captures of the actual game.
+
+### Individual rebuilds
 
 Use Node 22 and ffmpeg. Use fresh output directories when comparing iterations. Serve the containing directory on loopback only. The practice build includes a separate unmodified game entry. Open **practice.html** for the temporary save store. Choose D for one rightward pulse, Tractor for a new water parcel, Fire for a real gun discharge, Missile for a hostile contact and a launcher attempt, Camera to change views, or Reset to reload. The hostile can fight back. The helper is excluded from the public game.
 

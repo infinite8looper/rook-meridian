@@ -98,17 +98,79 @@ export function cargoContact(){
  }};
 }
 
-function contactPlayer(bar,tractor){
- const take=tractor?cargoContact():dartContact();
- const frames=tractor?take.samples.length:77;
+// Run the pilot or missile exactly once. Scrubbing replays the state of
+// the emitter and its previous half-second, including valve cutoffs.
+export function driveTake(dart){
+ world=[];eventsFX=[];bolts=[];debris=[];keys.clear();
+ flight.pos=[0,0,0];flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+ flight.engineKill=true;flight.direction=V.basis();flight.yaw=flight.pitch=flight.roll=0;
+ // Keep the pilot looking forward. A camera above or beside the ship
+ // must never steer the gimbals of a previously recorded maneuver.
+ renderer.cam=null;mouse.inside=false;focusId=null;
+ const samples=[],hull=shipMesh(ship().model);
+ let round;
+ if(dart){
+  const mark=makeEnemy([0,0,510],false,0);
+  focusId=mark.id;secondary();round=bolts.at(-1);
+  if(!round?.missileModel)throw Error('Flight Dart did not leave the rack');
+ }
+ for(let i=0;i<(dart?183:72);i++){
+  worldClock=i/60;
+  if(dart){
+   if(i){simTime+=1/60;updateProjectile(round,1/60)}
+  }else{
+   if(i===6)keys.add('KeyD');
+   if(i===24)keys.delete('KeyD');
+   updateFlight(1/60);
+  }
+  const body=dart?round:flight;
+  const pose={pos:body.pos.slice(),vel:body.vel.slice()};
+  if(dart)Object.assign(pose,{age:round.age,speed:round.speed});
+  else Object.assign(pose,{mountAim:{...flight.mountAim},direction:flight.direction.map(axis=>axis.slice()),sideThrust:flight.sideThrust,
+   turnThrust:flight.turnThrust,engineKill:flight.engineKill,boost:flight.boost,throttle:flight.throttle,
+   roll:flight.roll,yaw:flight.yaw,pitch:flight.pitch,speed:flight.speed});
+  samples.push({pose,simTime,worldClock});
+ }
+ world=[];focusId=null;
+ function apply(frame,reverse){
+  const state=samples[frame];
+  simTime=state.simTime;worldClock=state.worldClock;
+  Object.assign(dart?round:flight,state.pose);
+  const aim=dart?V.add(round.pos,[0,0,-.42]):flight.pos;
+  const offset=dart?(reverse?[1.4,.7,-2.8]:[3.7,.94,-1.18]):(reverse?[6,4,-12]:[0,11,-7]);
+  return lookAt(V.add(aim,offset),aim,dart?.38:.74);
+ }
+ let last=-1;
+ return {round,samples,camera(frame,reverse){
+  if(frame<last||frame>last+1){
+   // Discontinuity. Restore the short history without drawing skipped
+   // frames to the screen. Never use a future pose on a backward seek.
+   const memory={gl:true,mesh(){},glow(){},jets:[],project:()=>({x:.5,y:.5,z:5})};
+   for(let i=Math.max(0,frame-32);i<frame;i++){
+    apply(i,reverse);
+    if(dart)drawFlyingRound(memory,round);
+    else drawManeuverJets(memory,flight,hull);
+   }
+   renderer.driveWakes=memory.driveWakes;
+   renderer.maneuverBodies=memory.maneuverBodies;
+  }
+  last=frame;
+  return apply(frame,reverse);
+ }};
+}
+
+function shotPlayer(bar,shot){
+ p.hullRegistry='flight-study';
+ const take=shot==='tractor'?cargoContact():shot==='impact'?dartContact():driveTake(shot==='dart');
+ const frames=take.samples?.length??77;
  const style=document.createElement('style');
  style.textContent='#game > :not(#space){display:none!important}';
  document.head.append(style);
  bar.style.cssText='position:fixed;z-index:9999;bottom:4%;left:50%;transform:translateX(-50%);max-width:95vw;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 14px;border:1px solid #66869e;border-radius:8px;background:#07131fed;color:#ffd69b;font:13px system-ui;font-variant-numeric:tabular-nums';
  const frame=document.createElement('input'),label=document.createElement('output');
- frame.type='range';frame.min=0;frame.max=frames-1;frame.value=18;
- frame.setAttribute('aria-label',tractor?'Tractor frame':'Impact frame');frame.style.width='min(28vw,320px)';
- let tick=18,speed=0,reverse=false;
+ frame.type='range';frame.min=0;frame.max=frames-1;frame.value=shot==='dart'||shot==='strafe'?12:18;
+ frame.setAttribute('aria-label',shot+' frame');frame.style.width='min(28vw,320px)';
+ let tick=+frame.value,speed=0,reverse=false;
  bar.append(frame,label);
  function seek(value){
   tick=value;frame.value=Math.floor(tick);label.textContent='Frame '+frame.value.padStart(2,'0');
@@ -140,7 +202,7 @@ function controls(){
  const bar=document.createElement('div');
  bar.style.cssText='position:fixed;z-index:9999;top:50%;right:6px;transform:translateY(-50%);max-height:44vh;overflow:auto;display:grid;justify-items:stretch;gap:3px;padding:3px;background:#07131fd9;color:#ffd69b;white-space:nowrap;font:12px system-ui';
  bar.textContent='Practice · '+(renderer.gl?'WebGL':'Canvas');
- if(['#impact','#tractor'].includes(location.hash))return contactPlayer(bar,location.hash==='#tractor');
+ if(['#impact','#tractor','#dart','#strafe'].includes(location.hash))return shotPlayer(bar,location.hash.slice(1));
  for(const [id,text] of Object.entries({strafe:'D · 0.3s',retrieve:'Tractor',volley:'Fire',dart:'Missile',view:'Camera',reset:'Reset',hide:'Hide'})){
   const b=document.createElement('button');
   b.textContent=text;b.style.cssText='padding:3px 6px;min-height:0;width:auto;font:13px system-ui';
@@ -171,7 +233,8 @@ export function labPage(html){
   ${rehearse}
   ${dartContact}
   ${cargoContact}
-  ${contactPlayer}
+  ${driveTake}
+  ${shotPlayer}
   document.addEventListener('DOMContentLoaded',${controls});
  })();
  </script>`);

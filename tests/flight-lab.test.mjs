@@ -46,3 +46,28 @@ test('both impact angles use the same surviving fighter and contact clock',async
  run('shot.camera(72,false)');
  assert.deepEqual(first,run('shot.camera(18,false)'));
 });
+
+for(const dart of [false,true])test((dart?'Dart':'Waylark')+' restores the correct moving emitter after a backward seek',async()=>{
+ const {driveTake}=await import('../scripts/play/flight-lab.mjs');
+ const {run}=game({startFree:false});
+ run(newSortie+';'+driveTake+`;newSortie("chase");
+ const take=driveTake(${dart});
+ Object.assign(renderer,{gl:true,mesh(){},glow(){},project:()=>({x:.5,y:.5,z:5})});
+ function record(frame,reverse){
+  take.camera(frame,reverse);
+  renderer.jets=[];
+  if(take.round)drawFlyingRound(renderer,take.round);
+  else drawManeuverJets(renderer,flight,shipMesh(ship().model));
+  const trace=[];
+  for(const jet of renderer.jets)visitDrivePackets(jet,(p,d,w,h,c,a)=>trace.push([p,d,w,h,c,a]));
+  return trace;
+ }`);
+ const key=dart?166:28;
+ const expected=run('for(let i=0;i<'+key+';i++)record(i,false);record('+key+',false)');
+ assert.ok(expected.length>0);
+ run('record(take.samples.length-1,false)');
+ assert.deepEqual(run('record('+key+',true)'),expected);
+ assert.ok(run('record(0,false).length===0'));
+ if(dart)assert.ok(run('take.round.speed<31&&take.round.age===0'));
+ else assert.ok(run('flight.sideThrust===0&&flight.engineKill'));
+});

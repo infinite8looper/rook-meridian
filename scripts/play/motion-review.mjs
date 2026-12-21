@@ -7,9 +7,9 @@ if(!folder)throw Error('Supply the local review root');
 const out=resolve(folder);
 const shots=[
  ['Waylark','Steering and braking','strafe/12.png','Compare frames 12 and 28 with the paintings. Check the old jets as the opposite pair starts at 24.',
-  [['Compare','strafe/'],['Rear quarter','strafe/rear/']]],
+  [['Live replay','practice/practice.html#strafe'],['Compare','strafe/'],['Rear quarter','strafe/rear/']]],
  ['Flight Dart','Release and ignition','dart/12.png','Check the gap at the nozzle through ignition and the last gas clearing the lip after frame 165.',
-  [['Compare','dart/'],['Rear quarter','dart/rear/']]],
+  [['Live replay','practice/practice.html#dart'],['Compare','dart/'],['Rear quarter','dart/rear/']]],
  ['Flight Dart','Shield impact','impact/12.png','Compare the flash with the projected hull. Follow the hot fragments and the light on the nose as the gas fades. Switch to frame 18 for the shield.',
   [['Live replay','practice/practice.html#impact'],['Compare','impact/'],['Second angle','impact/rear/']]],
  ['Salvage tractor','The catch','tractor/18.png','Compare the latches at rest and the first arcs at frame 18. Turn the view around to check that the contact stays on the far panel.',
@@ -19,7 +19,7 @@ const shots=[
  ['Lantern Anchor','Repair press','lantern/study.png','First pose. Check Mair’s wrist and spanner, Kade’s fingers on the clamp and the support for Rook’s elbow.',
   [['Compare','lantern/']]],
  ['Slate','Receiving deck three','slate/stride/32.png','Watch both boots as weight shifts from heel to toe, then check the push bar and gloves against the end cap in profile.',
-  [['Walk','slate/stride/'],['First pose','slate/'],['Hands','slate/grips.png'],['Profile','slate/side.png']]],
+  [['Game comparison','slate/live/'],['Walk','slate/stride/'],['First pose','slate/'],['Hands','slate/grips.png'],['Profile','slate/side.png']]],
  ['Motor pool','Kade lets go','release/release/render.png','Watch the hand lift from the key after frame 159. Only the preceding seated handover has been accepted.',
   [['Play with voice','release/voice.mp4'],['Compare','release/release/'],['Earlier take','posture/timing.html#frame=159']]],
  ['Hearth apron','Stretcher transfer','apron/transfer/fitted.png','Follow the elbows, gloves, planted heel and trailing toe. Use the overhead view to check the apparent overlap with the blanket.',

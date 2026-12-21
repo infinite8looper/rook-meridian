@@ -2,7 +2,7 @@
 // A fixed chase camera and dark neutral surround isolate the nozzle edges.
 import {projectBlast} from './impact-projection.mjs';
 import {projectFilament} from './tractor-projection.mjs';
-import {dartContact,cargoContact} from './flight-lab.mjs';
+import {dartContact,cargoContact,driveTake} from './flight-lab.mjs';
 import {game} from './seed-chapter.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 import {mkdirSync,writeFileSync,copyFileSync,readFileSync,mkdtempSync,renameSync,rmSync} from 'node:fs';
@@ -17,8 +17,9 @@ if(!folder)throw Error('Supply a fresh local capture directory');
 mkdirSync(folder,{recursive:true});
 const {run}=game(),assets=studyAssets('.',{fromSource:true}),cache=new Map();
 const w=1280,h=800;
-run(String(dartContact)+String(cargoContact));
+run(String(dartContact)+String(cargoContact)+String(driveTake));
 const render=run(`(texture,width,height,oblique,projectile,impact,projectBlast,tractor,projectFilament)=>{
+ p.hullRegistry='flight-study';
  const r=renderer;
  Object.assign(r,{gl:null,canvas:{width,height},mesh:SpaceRenderer.prototype.mesh,
   project:SpaceRenderer.prototype.project,prepareMesh:SpaceRenderer.prototype.prepareMesh,
@@ -36,11 +37,9 @@ const render=run(`(texture,width,height,oblique,projectile,impact,projectBlast,t
  else if(impact){
   take=dartContact();
   ({round,mark,burst}=take);
- }else if(projectile){
-  mark=makeEnemy([0,0,510],false,0);
-  focusId=mark.id;
-  secondary();round=bolts.at(-1);
-  if(!round?.missileModel)throw Error('Flight Dart did not leave the rack');
+ }else{
+  take=driveTake(projectile);
+  round=take.round;
  }
  return (frame,draw)=>{
   worldClock=frame/60;
@@ -59,17 +58,10 @@ const render=run(`(texture,width,height,oblique,projectile,impact,projectBlast,t
    r.card=SpaceRenderer.prototype.card;
    Art.image=path=>path;
    renderDetonations(r,eventsFX);
-  }else if(projectile){
-   if(frame){simTime+=1/60;updateProjectile(round,1/60)}
-   const aim=V.add(round.pos,[0,0,-.42]);
-   r.cam=lookAt(V.add(aim,oblique?[1.4,.7,-2.8]:[3.7,.94,-1.18]),aim,fov);
-   drawFlyingRound(r,round);
   }else{
-   if(frame===6)keys.add('KeyD');
-   if(frame===24)keys.delete('KeyD');
-   updateFlight(1/60);
-   r.cam=lookAt(V.add(flight.pos,oblique?[6,4,-12]:[0,11,-7]),flight.pos,fov);
-   drawPilotHull(r);
+   r.cam=take.camera(frame,oblique);
+   if(projectile)drawFlyingRound(r,round);
+   else drawPilotHull(r);
   }
   Art.image=x=>x;
   const pixels=surface.frame.data;
