@@ -1,0 +1,55 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {turnGuards} from '../scripts/play/bar-tailor.mjs';
+import {boothContact} from '../scripts/play/bar-contact.mjs';
+
+function intersect(role,lift){
+ const rook=role==='rook',z=rook?20.438:19.75;
+ const left=[-14.26,.82,z,-14.16,.82,z,-14.26,.82,z+.1];
+ const right=[-14.23,.80+lift,z+.02,-14.23,.86+lift,z+.02,-14.21,.86+lift,z+.02];
+ const mesh={p:Float64Array.from(rook?right:[...left,...right]),castIndex:rook?[0,1,2]:[0,1,2,3,4,5]};
+ const xyz=[-.2,1,0,-.2,1,0,-.2,1,0,.2,1,0,.2,1,0,.2,1,0];
+ return boothContact({role},{mesh,xyz},v=>v,()=>'hand',{p:left},[0,0,0],{x:-14.237,z,angle:1.246});
+}
+for(const role of ['kade','rook'])test('Detect '+role+' hand crossings and reject empty targets',()=>{
+ const hit=intersect(role,0);
+ assert.equal(hit.crossings,1);
+ assert.equal(hit.counts[role==='rook'?'mug/hand':'hand/hand'].count,1);
+ assert.equal(intersect(role,.04).crossings,0);
+ assert.throws(()=>intersect(role,2),/Missing contact surfaces/);
+});
+
+test('Shoulder plate and attachments keep fixed distances',()=>{
+ const p=Float64Array.from([-.19,1.25,.42,-.18,1.29,.456,.13,1.27,.391,.14,1.35,.36]);
+ const span=(i)=>Math.hypot(...p.slice(i,i+3).map((v,k)=>v-p[i+3+k]));
+ const before=[span(0),span(6)];
+ turnGuards(p,[[0,3],[6,9]]);
+ for(const [i,d] of before.entries())assert.ok(Math.abs(span(6*i)-d)<1e-10);
+});
+
+const wardrobe=process.env.ROOK_FIT_COSTUME;
+test('Check seated cast against the painting, table, mug and crossed arms',{skip:!wardrobe},()=>{
+ const out=mkdtempSync(join(tmpdir(),'bar-booth-'));
+ try{
+  execFileSync(process.execPath,['scripts/play/bar-booth.mjs',out,wardrobe,'--probe']);
+  const {records,camera}=JSON.parse(readFileSync(join(out,'probe.json')));
+  const guide=JSON.parse(readFileSync('docs/reference/hearth-booth/guide.json'));
+  for(const id of ['eye','basis','fov'])assert.deepEqual(camera[id],guide.camera[id]);
+  for(const role of ['rook','kade']){
+   const {pixels,clearance,touch}=records[role];
+   assert.ok(Math.hypot(...pixels.nose.map((n,i)=>n-guide.faces[role][0][i]))<8);
+   for(const side of clearance){
+    assert.ok(Number.isFinite(side.low.hand)&&Number.isFinite(side.low.sleeve));
+    assert.ok(Math.min(...Object.values(side.low))>=0);
+    assert.ok(side.low.sleeve<1);
+   }
+   assert.equal(touch.crossings,0);
+   assert.ok(touch.reach.near>=10,'Hand lost contact');
+   if(role==='rook')assert.ok(touch.reach.through>100,'Grip missed mug opening');
+  }
+ }finally{rmSync(out,{recursive:true,force:true})}
+});
