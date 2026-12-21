@@ -147,10 +147,19 @@ function register(m,file,portrait=false,guards=null){
    const facing=ease((xyz[j+2]+.005)/.043);
    const lift=ease((y-1.392)/.055)*facing;
    const brace=ease((x+.025)/.05);
+   // Give the far side of the neckline room for the moving throat.
+   // Carry binding, facing and backing together, fading toward the
+   // centre of the V, the chest seam and the back of the collar.
+   // Seat the opposite edge over the small fold under the jaw.
+   const edge=ease((x-.028)/.026)*ease((y-1.44)/.045)*
+    ease((.031-xyz[j+2])/.021)*ease((xyz[j+2]+.045)/.03);
+   const seam=ease((-x-.009)/.034)*ease((x+.095)/.031)*
+    ease((y-1.419)/.055)*ease((xyz[j+2]+.023)/.044);
    for(const p of [xyz,m.press.rest,m.press.end]){
     p[j+1]+=lift*(.014-.005*brace);
     p[j+2]-=lift*(.004-.010*brace);
-    p[j]-=lift*x*(.104-.165*brace);
+    p[j]-=lift*x*(.104-.165*brace)+.009*seam;
+    p[j+2]+=.004*seam+.00175*edge;
    }
    first[i]=second[i]=65;weight[i]=0;
    continue;

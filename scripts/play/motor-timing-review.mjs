@@ -6,7 +6,8 @@ import {join} from 'node:path';
 const [before,current]=process.argv.slice(2);
 if(!current)throw Error('Pass the two rehearsal directories');
 const glide=process.argv.includes('--glide');
-const arc=process.argv.includes('--head-arc');
+const lean=process.argv.includes('--lean');
+const arc=lean||process.argv.includes('--head-arc');
 const seams=process.argv.includes('--seams');
 const contour=process.argv.includes('--contour');
 const speech=contour||seams||arc||process.argv.includes('--speech');
@@ -21,7 +22,19 @@ const hands=process.argv.includes('--hands');
 const sleeves=process.argv.includes('--sleeves');
 const guided=glide||light||hands||sleeves||process.argv.includes('--shoulders');
 const focus=speech?'Speech':temples?'Hair and ears':refit?'Head alignment':lids?'Expression':glide?'Reach':portraits?'Portrait':light?'Lighting':hands?'Hand':sleeves?'Sleeve':'Shoulder';
-const tip=contour?'Compare the fold of the upper lip and the line of the lower lip at Rounded. Step forward to Push to watch them relax. The guide is fixed while the two filmed takes move. The same voice, timing and camera drive both.':seams?'Compare the rim of the jacket and the strap as she leans. The detail below follows the same frames at double size. Choose Rounded to check the far corner of her mouth and the shape under her ear. Both takes have identical motion and audio cues.':arc?'Compare the turn from Reach to Push. The four fitted poses, the voice and the hand are fixed. Watch her head pass frame 132 and settle as the key stops. Between is an independent painting. Its key moves past the endpoint.':speech?'Compare Kade’s full face and the same close-up below. Open uses the painting that guided the dental fit. Rounded checks the closing turn. Between shows a fresh painting made after motion was fixed at frame 144. The recording is unchanged.':temples?'Rook is above Kade. Check where the forelock ends and how the hair clears each ear. Follow the stud as Kade looks down and turns back. The guide stays on the selected pose.':refit?'Rook is above Kade in each column. Watch where their eyes settle, then follow Kade’s chin and ear through the push. The guide stays on the last painted pose you selected.':lids?'Rook is above Kade. Compare the inner corners of the eyes as they glance down, the lower lid when Rook blinks, and the corners of Kade’s mouth as she speaks. The painting stays on the last selected pose.':glide?'Compare the elbow and the wrist as the key moves. Both takes pass through the same four painted poses. The cyan curve tracks wrist speed and the gold curve tracks elbow speed.':portraits?'Watch the temples, fringe and eyelids in the turn. The two movies use the same head and body poses. Rook is above Kade.':light?'Check the edge of each hairline, the eyes as the pilots look down, and the shadows on the key and worktop. The same four poses and motion are used throughout.':hands?'Watch the thumb turn in toward the clasp, then follow the fingertips as the key slides across the counter.':sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
+// Use the actual segment origins from each take, not preset frames.
+function halfway(take,name){
+ const rows=JSON.parse(readFileSync(join(take,'sweep.json'))).slice(60);
+ const path=rows.map(row=>row.reachMarkers[name]);
+ const axis=path.at(-1).map((x,i)=>x-path[0][i]);
+ const half=axis.reduce((sum,x)=>sum+x*x,0)/2;
+ const i=path.findIndex(p=>p.reduce((sum,x,k)=>sum+(x-path[0][k])*axis[k],0)>=half);
+ if(!(half>0)||i<0)throw Error('Missing movement for '+name);
+ return 60+i;
+}
+const beats=lean?[[halfway(current,'RHand'),'Hand halfway'],[halfway(current,'head'),'Head halfway · revised'],
+ [halfway(before,'head'),'Head halfway · earlier'],[129,'Collar detail']]:[];
+const tip=lean?'Follow the head above and the moving key below. Compare the timing at normal speed, then step through the three midpoints. Check the far side of the shirt at Collar detail. The painting stays fixed.':contour?'Compare the fold of the upper lip and the line of the lower lip at Rounded. Step forward to Push to watch them relax. The guide is fixed while the two filmed takes move. The same voice, timing and camera drive both.':seams?'Compare the rim of the jacket and the strap as she leans. The detail below follows the same frames at double size. Choose Rounded to check the far corner of her mouth and the shape under her ear. Both takes have identical motion and audio cues.':arc?'Compare the turn from Reach to Push. The four fitted poses, the voice and the hand are fixed. Watch her head pass frame 132 and settle as the key stops. Between is an independent painting. Its key moves past the endpoint.':speech?'Compare Kade’s full face and the same close-up below. Open uses the painting that guided the dental fit. Rounded checks the closing turn. Between shows a fresh painting made after motion was fixed at frame 144. The recording is unchanged.':temples?'Rook is above Kade. Check where the forelock ends and how the hair clears each ear. Follow the stud as Kade looks down and turns back. The guide stays on the selected pose.':refit?'Rook is above Kade in each column. Watch where their eyes settle, then follow Kade’s chin and ear through the push. The guide stays on the last painted pose you selected.':lids?'Rook is above Kade. Compare the inner corners of the eyes as they glance down, the lower lid when Rook blinks, and the corners of Kade’s mouth as she speaks. The painting stays on the last selected pose.':glide?'Compare the elbow and the wrist as the key moves. Both takes pass through the same four painted poses. The cyan curve tracks wrist speed and the gold curve tracks elbow speed.':portraits?'Watch the temples, fringe and eyelids in the turn. The two movies use the same head and body poses. Rook is above Kade.':light?'Check the edge of each hairline, the eyes as the pilots look down, and the shadows on the key and worktop. The same four poses and motion are used throughout.':hands?'Watch the thumb turn in toward the clasp, then follow the fingertips as the key slides across the counter.':sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
 const [start,last,crop]=glide?[0,159,'888:626:578:236']:light?[0,159,'1672:940:0:0']:guided?[0,159,hands?'604:384:542:504':sleeves?'928:452:694:268':'800:340:820:266']:[68,149,'744:650:604:190'];
 function speeds(take){
  const sweep=JSON.parse(readFileSync(join(take,'sweep.json')));
@@ -50,7 +63,9 @@ for(const take of [before,current]){
   throw Error('Expected the 160-frame handover in '+take);
  inputs.push('-i',file);
 }
-const heads=contour?
+const heads=lean?
+ 'split[upper][lower];[upper]crop=632:422:950:112[f];[lower]crop=632:248:554:596[m];[f][m]vstack':
+ contour?
  'split[wide][close];[wide]crop=528:360:998:130[f];[close]crop=192:88:1116:322,scale=528:242[m];[f][m]vstack':
  seams?
  'split[wide][close];[wide]crop=528:360:998:130[f];[close]crop=264:100:1116:330,scale=528:200[m];[f][m]vstack':
@@ -90,7 +105,7 @@ writeFileSync(join(current,'timing.html'),`<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth · ${contour?"Lip contour":seams?"Collar and mouth":arc?"Head motion":guided?focus:"Timing"} comparison</title>
+<title>Hearth · ${lean?"Head and hand":contour?"Lip contour":seams?"Collar and mouth":arc?"Head motion":guided?focus:"Timing"} comparison</title>
 <style>
 *{box-sizing:border-box}
 body{background:#10171c;color:#ede9de;font:16px/1.5 system-ui;margin:2vh auto;width:min(96vw,${portraits?1040:1488}px)}
@@ -106,9 +121,9 @@ figure{margin:1em auto;width:min(100%,${portraits?492:800}px);text-align:center}
 img{display:block;width:100%;height:auto;margin:.5em auto}
 ${refit?refitLayout:""}
 </style>
-<header><h1>${contour?"Hearth · Lip contour":seams?"Hearth · Collar and mouth":arc?"Hearth · Kade’s turn":speech?"Hearth · Kade’s speech":temples?"Hearth · Hair and ears":refit?"Hearth · Head alignment":lids?"Hearth · Eyes and speech":portraits?"Hearth · Portrait study":light?"Hearth · Lighting study":"Kade · "+(guided?focus+" fit":"The reach")}</h1>${speech||temples?'<a href="vowel.html">Open vowel ↗</a>':''}${lids?'<a href="proportions.html">Check proportions ↗</a>':''}${profiles?'<a href="speech/index.html">Front and profile ↗</a>':''}${traces?'<a href="motion.html">Motion capture ↗</a>':''}<a href="index.html">Full shot and painted guides ↗</a></header>
+<header><h1>${lean?"Hearth · Head and hand":contour?"Hearth · Lip contour":seams?"Hearth · Collar and mouth":arc?"Hearth · Kade’s turn":speech?"Hearth · Kade’s speech":temples?"Hearth · Hair and ears":refit?"Hearth · Head alignment":lids?"Hearth · Eyes and speech":portraits?"Hearth · Portrait study":light?"Hearth · Lighting study":"Kade · "+(guided?focus+" fit":"The reach")}</h1>${speech||temples?'<a href="vowel.html">Open vowel ↗</a>':''}${lids?'<a href="proportions.html">Check proportions ↗</a>':''}${profiles?'<a href="speech/index.html">Front and profile ↗</a>':''}${traces?'<a href="motion.html">Motion capture ↗</a>':''}<a href="index.html">Full shot and painted guides ↗</a></header>
 ${glide||hands||light?'<nav><a href="grip/index.html">Kade’s hand from four angles</a><a href="rook/index.html">Rook’s hands</a><a href="voice.mp4">Full shot with dialogue</a></nav>':''}
-<section><b>${speech||temples?'Earlier take':refit?'Earlier poses':lids?'Earlier expressions':glide?'Earlier reach':portraits?'Apron lighting':light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${contour?'Revised lip contour':seams?'Reseated harness and neck':arc?'Continuous turn':speech?'Head turn and lip rounding':temples?'New hair and ears':refit?'Refitted poses':lids?'Corrected lid and lip motion':glide?'Recorded timing fit':portraits?'Refitted hair and skin lighting':light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
+<section><b>${speech||temples?'Earlier take':refit?'Earlier poses':lids?'Earlier expressions':glide?'Earlier reach':portraits?'Apron lighting':light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${lean?'Earlier lean and fitted collar':contour?'Revised lip contour':seams?'Reseated harness and neck':arc?'Continuous turn':speech?'Head turn and lip rounding':temples?'New hair and ears':refit?'Refitted poses':lids?'Corrected lid and lip motion':glide?'Recorded timing fit':portraits?'Refitted hair and skin lighting':light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
 <video controls playsinline muted loop preload="auto" src="timing.mp4"></video>
 ${glide?'<section>'+[before,current].map(speeds).join('')+'</section><nav><span>Speed · 0 to 0.25 m/s</span><span style="color:#99e3ea">Wrist</span><span style="color:#edb76d">Elbow</span></nav>':''}
 <nav>
@@ -118,7 +133,7 @@ ${light||glide?'<button id="rate">Play at normal speed</button>':''}
 <output id="frame">Frame ${start}</output>
 ${guided?guides.map(([f,name])=>'<button data-frame="'+f+'">'+name+'</button>').join(''):'<button id="middle">Wrist halfway</button><button id="guide">Painted pose</button>'}
 </nav>
-${seams?'<nav aria-label="Detail samples"><button data-sample="91">Rear buckle</button><button data-sample="120">Shoulder strap</button><button data-sample="136">Painted stripe</button><button data-sample="153">Neck turn</button></nav>':speech?'<nav aria-label="Speech samples"><button data-sample="28">Lip seal</button><button data-sample="84">Jaw open</button><button data-sample="110">Tongue lift</button><button data-sample="149">Before rounding</button></nav>':lids?'<nav aria-label="Expression samples"><button data-sample="18">Kade looks down</button><button data-sample="32">Rook blinks</button><button data-sample="105">Mouth corners</button><button data-sample="155">Last glance</button></nav>':''}
+${lean?'<nav aria-label="Lean samples">'+beats.map(([frame,label])=>'<button data-sample="'+frame+'">'+label+'</button>').join('')+'</nav>':seams?'<nav aria-label="Detail samples"><button data-sample="91">Rear buckle</button><button data-sample="120">Shoulder strap</button><button data-sample="136">Painted stripe</button><button data-sample="153">Neck turn</button></nav>':speech?'<nav aria-label="Speech samples"><button data-sample="28">Lip seal</button><button data-sample="84">Jaw open</button><button data-sample="110">Tongue lift</button><button data-sample="149">Before rounding</button></nav>':lids?'<nav aria-label="Expression samples"><button data-sample="18">Kade looks down</button><button data-sample="32">Rook blinks</button><button data-sample="105">Mouth corners</button><button data-sample="155">Last glance</button></nav>':''}
 ${arc?'<section class="speed" aria-label="Earlier and revised speeds">'+[before,current].map(speeds).join('')+'</section><nav class="legend"><span style="color:#99e3ea">Head speed · 0–80 mm/s</span><span style="color:#edb76d">Turn rate · 0–1 rad/s</span></nav>':''}
 ${guided?'<figure><figcaption id="label">Painted opening · frame 0</figcaption><img id="painting" src="Opening.png" alt="Painted guide for the selected pose"></figure><p>Both takes start at quarter speed. Pick a pose above to compare the same frame with its painting. '+tip+'</p>':'<p>Both sides play at quarter speed. Follow the elbow above the brass key. The wrist reaches half its travel at frame 116 on both sides. The elbow reaches halfway at frame 117 on the left and 119 on the right. The next painted pose is frame 132.</p>'}
 <script>

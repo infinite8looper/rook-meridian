@@ -41,3 +41,20 @@ export function headTravel(start,mid,end,t,key,stop,rotation){
  const near=mid-.2*d*speed,far=2*near-mid+accel*d*d/20;
  return rest+u**3*(10*(1-u)**2*(far-rest)+5*u*(1-u)*(near-rest)+u*u*(mid-rest));
 }
+
+// While following the key, let the head lean out over the hand and
+// recover as the chest catches up. The two inner control points are
+// room-space offsets in metres. Three zero controls at either end of
+// this seventh-degree curve keep velocity and acceleration continuous.
+export function headLean(seconds){
+ const frame=60*seconds;
+ const u=Math.max(0,Math.min(1,(frame-68)/91)),v=1-u;
+ const g=35*(u*v)**3;
+ // As the neck flexes, counter-rotate around the skull base to
+ // keep her face aimed at the moving key. Ease in after frame 96.
+ const t=Math.max(0,Math.min(1,(frame-96)/63)),w=(4*t*(1-t))**3;
+ return {
+  offset:[g*(.027*v+.034*u),-g*.012*u,g*(.004*v-.038*u)],
+  angles:[-.039*w,.017*w,.014*w]
+ };
+}

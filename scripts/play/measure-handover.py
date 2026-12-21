@@ -20,6 +20,15 @@ def along(xyz):
     return (xyz - xyz[0]) @ direction / distance**2
 
 
+def traveled(xyz):
+    """Cumulative path length, including side motion and reversals."""
+    steps = np.linalg.norm(np.diff(xyz, axis=0), axis=1)
+    length = np.r_[0., steps.cumsum()]
+    if not np.isfinite(length[-1]) or length[-1] < 1e-6:
+        raise ValueError("Stationary or invalid marker")
+    return length / length[-1]
+
+
 def measure(archive, part):
     name = f"one_saved_handover_New/handover_sample/giver_{part}_pose_saved.csv"
     with archive.open(name) as raw:
@@ -33,7 +42,7 @@ def measure(archive, part):
     progress = along(trace)
     frames = [int(np.flatnonzero(progress >= t)[0]) for t in (0.05, 0.5, 0.95)]
     print(part, "5%, 50%, 95% frames from onset", frames)
-    return progress
+    return trace
 
 
 def review(folder, captured):
@@ -42,14 +51,16 @@ def review(folder, captured):
     if len(frames) != 160 or any(abs(f["age"] - i/60) > 1e-6 for i, f in enumerate(frames)):
         raise ValueError("Expected 160 frames at 60 Hz")
     tracks = ("RHand", "RFArm", "head")
-    posed = {k: along(np.array([f["reachMarkers"][k] for f in frames[60:]]))
+    posed = {k: np.array([f["reachMarkers"][k] for f in frames[60:]])
              for k in tracks}
 
-    def series(markers, hz):
+    def series(positions, hz, measure_path):
+        markers = {k: measure_path(positions[k]) for k in tracks}
         mid = [int(np.flatnonzero(markers[k] >= .5)[0]) for k in tracks]
         return dict(hz=hz, mid=mid, paths=[markers[k].round(6).tolist() for k in tracks])
 
-    data = [series(posed, 60), series(captured, 120)]
+    data = [[series(posed, 60, fn), series(captured, 120, fn)]
+            for fn in (along, traveled)]
     page = Path(__file__).with_name("motor-traces.html.in").read_text()
     licence = Path(__file__).resolve().parents[2] / "docs/reference/motor-pool/HANDOVERS-LICENSE.txt"
     page = page.replace("/*TRACKS*/", json.dumps(data, allow_nan=False))
@@ -66,7 +77,7 @@ if __name__ == "__main__":
         for joint in ("head", "RHand", "RFArm", "RShoulder", "chest"):
             captured[joint] = measure(archive, joint)
             if joint == "RHand":
-                hand = captured[joint]
+                hand = along(captured[joint])
                 fraction = np.flatnonzero(hand >= .5)[0] / (len(hand) - 1)
                 print("Hand midpoint fraction", round(fraction, 6))
     if len(sys.argv) == 4 and sys.argv[2] == "--review":

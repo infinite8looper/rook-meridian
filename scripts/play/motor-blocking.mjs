@@ -4,9 +4,9 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node
 import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
 import {hangarAir} from './motor-lens.mjs';
-import {slideTravel,reachLift,headTravel} from './motor-reach.mjs';
+import {slideTravel,reachLift,headTravel,headLean} from './motor-reach.mjs';
 import {faceAudit} from './motor-folds.mjs';
-import {headMattes,backgroundGaps} from './motor-matte.mjs';
+import {headMattes,backgroundGaps,diagonalOpenings,collarPatches} from './motor-matte.mjs';
 import {apronLight} from './motor-light.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
@@ -219,6 +219,11 @@ function pose(room,fit,time){
    });
    actor.marks.head=neck.slice(0,3);
    actor.marks.neck=neck.slice(3);
+   if(!rook&&registered){
+    const lean=headLean(time);
+    actor.marks.neck=V.add(actor.marks.neck,lean.offset);
+    actor.marks.head=V.add(actor.marks.head,lean.angles);
+   }
    if(!rook)models.kade.rounding=0;
    if(!rook&&actor.speech){
     // The painting shows a parted lip on the intake of breath.
@@ -428,8 +433,15 @@ if(auditGaps){
  const rows=[];
  for(let i=0;i<160;i++){
   const pixels=take(i/60);
-  const gaps=(x,w)=>backgroundGaps(pixels,width,height,[x,0,w,505]);
-  rows.push({frame:i,rook:gaps(170,575),kade:gaps(1020,490)});
+  const gaps=box=>backgroundGaps(pixels,width,height,box);
+  const box=[1020,0,490,505],kade=gaps(box);
+  const diagonal=diagonalOpenings(pixels,width,height,box,kade);
+  const collar=collarPatches(pixels,width,height,[1100,300,330,260]);
+  // Keep glimpses through the hair for visual review, separate from
+  // patches enclosed by the clothing alone.
+  const hairEdge=({parts})=>parts.some(p=>['hair','locks','wisps'].includes(p));
+  rows.push({frame:i,rook:gaps([170,0,575,505]),kade,diagonal,
+   collar:collar.filter(p=>!hairEdge(p)),fringe:collar.filter(hairEdge)});
  }
  writeFileSync(join(out,'gaps.json'),JSON.stringify(rows));
  process.exit(0);

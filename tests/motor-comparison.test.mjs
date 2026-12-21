@@ -104,7 +104,8 @@ test('the motion review keeps seconds intact across two different marker rates',
  const page=readFileSync('scripts/play/motor-traces.html.in','utf8');
  const series=(hz,mid)=>({hz,mid,paths:mid.map(m=>
   Array.from({length:2*hz},(_,i)=>Math.min(1,i/(2*m))))});
- const data=[series(60,[50,53,72]),series(120,[79,108,68])];
+ const data=[[series(60,[50,53,72]),series(120,[79,108,68])],
+  [series(60,[52,55,54]),series(120,[81,100,82])]];
  const source=page.split('<script>')[1].split('</script>')[0].replace('/*TRACKS*/',JSON.stringify(data));
  const controls={},buttons=[],charts=[];
  const el=id=>controls[id]??={setAttribute(k,v){this[k]=v},append(b){buttons.push(b)},
@@ -126,6 +127,12 @@ test('the motion review keeps seconds intact across two different marker rates',
  }
  buttons[2].onclick();video.onseeked();
  assert.equal(el('scrub').value,132);
+ el('distance').checked=true;el('distance').onchange();
+ assert.match(charts[2],/Head \+33 ms/);
+ assert.match(charts[3],/Head \+8 ms/);
+ buttons[5].onclick();video.onseeked();
+ assert.equal(el('scrub').value,114);
+ assert.equal(el('cursor0').transform,el('cursor1').transform);
  el('slow').onclick();assert.equal(video.playbackRate,.25);
  el('slow').onclick();assert.equal(video.playbackRate,1);
 });

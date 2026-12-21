@@ -46,11 +46,7 @@ export function headMattes(wardrobe,detailed=false){
  return {illuminate,optics};
 }
 
-// Search the unlit, single-sample image for background completely
-// surrounded by the cast. A pinhole can survive valid triangle winding.
-// Keep the bordering materials so gaps in a fringe or strap aren't
-// mistaken for a hole through a cheek. This cannot see occluded cracks.
-export function backgroundGaps(rgba,width,height,box){
+function enclosed(rgba,width,height,box,target,exterior=null){
  const [left,top,w,h]=box;
  if(left<0||top<0||left+w>width||top+h>height||rgba.length!==4*width*height)
   throw Error('Invalid cast matte or crop');
@@ -60,23 +56,62 @@ export function backgroundGaps(rgba,width,height,box){
   seen[i]=Math.round(rgba[4*((y+top)*width+x+left)]*32/255);
  }
  for(let i=0;i<seen.length;i++){
-  if(seen[i])continue;
+  if(seen[i]!==target)continue;
   let n=1,edge=false,border=0;
   queue[0]=i;seen[i]=255;
   for(let k=0;k<n;k++){
    const j=queue[k],x=j%w;
    // Don't wrap at the sides. Components touching the crop are open.
    if(!x||x===w-1||j<w||j>=seen.length-w)edge=true;
-   for(const v of [x?j-1:j,x<w-1?j+1:j,j-w,j+w]){
+   const neighbors=[x?j-1:j,x<w-1?j+1:j,j-w,j+w];
+   if(exterior){
+    if(x)neighbors.push(j-w-1,j+w-1);
+    if(x<w-1)neighbors.push(j-w+1,j+w+1);
+   }
+   for(const v of neighbors){
     if(v<0||v>=seen.length||seen[v]===255)continue;
-    if(seen[v])border|=1<<seen[v];
+    if(seen[v]!==target)border|=1<<seen[v];
     else{queue[n++]=v;seen[v]=255}
    }
   }
+  if(exterior){
+   if(edge)for(let k=0;k<n;k++)exterior[queue[k]]=1;
+   continue;
+  }
   if(edge)continue;
-  if(border&0b1110)continue; // Hair, locks and flyaways.
+  if(!target&&(border&0b1110))continue; // Hair, locks and flyaways.
+  if(target&&(border&1))continue; // An exposed silhouette, not a patch inside the coat.
   const parts=materials.filter((_,j)=>border&(1<<(j+1)));
   gaps.push({x:i%w+left,y:Math.floor(i/w)+top,pixels:n,parts});
  }
  return gaps;
+}
+
+// Search the unlit, single-sample image for background completely
+// surrounded by the cast. A pinhole can survive valid triangle winding.
+// Keep the bordering materials so gaps in a fringe or strap aren't
+// mistaken for a hole through a cheek. This cannot see occluded cracks.
+export function backgroundGaps(rgba,width,height,box){
+ return enclosed(rgba,width,height,box,0);
+}
+
+// At a grazing silhouette two separate objects can touch across
+// pixel corners. Keep the original four-connected component count.
+// Check whether the void reaches the crop edge via a diagonal path.
+// Ignore hair exclusions in this second pass so a single diagonal
+// contact with a strand cannot excuse a real hole.
+export function diagonalOpenings(rgba,width,height,box,gaps){
+ if(!gaps.length)return [];
+ const [left,top,w,h]=box;
+ const exterior=new Uint8Array(w*h);
+ enclosed(rgba,width,height,box,0,exterior);
+ return gaps.filter(({x,y})=>exterior[(y-top)*w+x-left]);
+}
+
+// A neck vertex can poke through clothing while every pixel is covered.
+// Find isolated skin surrounded in part by knit, binding or work coat.
+// Inspect these in the posed mesh before interpreting them as crossings.
+export function collarPatches(rgba,width,height,box){
+ return enclosed(rgba,width,height,box,materials.indexOf('head')+1)
+  .filter(({parts})=>parts.includes('shirt')||parts.includes('jacket'));
 }

@@ -1,9 +1,9 @@
 import {createHash} from 'node:crypto';
 import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
-import {headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
+import {headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
-import {backgroundGaps} from '../scripts/play/motor-matte.mjs';
+import {backgroundGaps,diagonalOpenings,collarPatches} from '../scripts/play/motor-matte.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -47,6 +47,48 @@ test('material coverage distinguishes pinholes, open silhouettes and strand gaps
  paint(4,3,0);paint(4,2,0);
  assert.deepEqual(gaps(),[]);
  assert.throws(()=>backgroundGaps(data,w,h,[1,0,w,h]),/crop/);
+});
+
+test('an open diagonal silhouette stays in the four-connected report',()=>{
+ const w=10,h=10,data=new Uint8Array(4*w*h),box=[1,1,8,8];
+ const paint=(x,y,id)=>data[4*(y*w+x)]=Math.round(255*id/32);
+ for(let y=1;y<9;y++)for(let x=1;x<9;x++)paint(x,y,4);
+ for(const [x,y] of [[1,1],[2,2],[3,3],[6,6],[7,7]])paint(x,y,0);
+ paint(3,4,11);
+ const raw=backgroundGaps(data,w,h,box);
+ assert.equal(raw.length,4);
+ assert.deepEqual(diagonalOpenings(data,w,h,box,raw),raw.slice(0,2));
+ assert.deepEqual(raw[1],{x:3,y:3,pixels:1,parts:['head','jacket']});
+});
+
+test('the collar check detects isolated skin even when no background shows',()=>{
+ const w=9,h=8,data=new Uint8Array(4*w*h);
+ const paint=(x,y,id)=>data[4*(y*w+x)]=Math.round(255*id/32);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)paint(x,y,y<3?4:12);
+ const box=[0,0,w,h];
+ const patches=()=>collarPatches(data,w,h,box);
+ assert.deepEqual(patches(),[]);
+ paint(3,5,4);paint(4,5,4);paint(3,6,11);
+ assert.deepEqual(backgroundGaps(data,w,h,box),[]);
+ assert.deepEqual(patches(),[{x:3,y:5,pixels:2,parts:['jacket','shirt']}]);
+ paint(3,4,4);paint(3,3,4);
+ assert.deepEqual(patches(),[]);
+});
+
+test('the supported lean eases in after the glance and settles by the push',()=>{
+ const at=i=>headLean(i/60).offset;
+ for(const t of [0,64,68,159,160]){
+  assert.equal(Math.hypot(...at(t)),0);
+  assert.ok(Math.hypot(...at(t+.01))<1e-10);
+  assert.ok(Math.hypot(...at(t-.01))<1e-10);
+ }
+ for(let i=68;i<=159;i++)assert.ok(Math.hypot(...at(i))<.020);
+ for(const i of [96,159]){
+  assert.equal(Math.hypot(...headLean(i/60).angles),0);
+  for(const d of [-.01,.01])assert.ok(Math.hypot(...headLean((i+d)/60).angles)<1e-10);
+ }
+ const [x,y,z]=at(116);
+ assert.ok(x>.015&&y<0&&z<-.006);
 });
 
 test('Kade turns through reach without a jump in speed or acceleration',()=>{
@@ -521,6 +563,15 @@ for(const variant of ['standard','tailored']){
    assert.ok(length2>.01);
    return path.findIndex(q=>q.reduce((s,x,k)=>s+(x-path[0][k])*axis[k],0)>=length2/2);
   };
+  // Project the actual skull travel onto its own axis, in room
+  // coordinates. Avoid letting a long sideways swing fake the timing.
+  const headAxis=heads[159].map((v,i)=>v-heads[60][i]);
+  const travel=Math.hypot(...headAxis);
+  const progress=heads.slice(60).map(q=>q.reduce((sum,x,j)=>sum+(x-heads[60][j])*headAxis[j],0)/(travel*travel));
+  assert.ok(travel>.025&&travel<.035);
+  for(let i=1;i<progress.length;i++)assert.ok(progress[i]>=progress[i-1]-.0001,'head reverses at '+(i+60));
+  const headDelay=progress.findIndex(x=>x>=.5)-halfway('RHand');
+  assert.ok(Math.abs(headDelay)<=5,'head timing relative to the wrist');
   const lag=halfway('RFArm')-halfway('RHand');
   assert.ok(lag>=2&&lag<=5,'elbow follows the wrist on the supported slide');
   for(const frame of sweep)assert.equal(frame.sleeveHit,false,'sleeve through jacket at '+frame.age);
@@ -573,6 +624,20 @@ test('the tailored portraits have no exposed pinholes during the handover',
  assert.equal(rows.length,160);
  for(const [i,row] of rows.entries()){
   assert.equal(row.frame,i);
-  for(const role of ['rook','kade'])assert.deepEqual(row[role],[],role+' opening at '+i);
+  assert.deepEqual(row.rook,[],'Rook opening at '+i);
+  assert.deepEqual(row.kade,row.diagonal,'enclosed opening at '+i);
+  // Only the one-pixel exterior notch between the cheek and shoulder
+  // was verified in the mesh. Keep every other opening under review.
+  for(const gap of row.diagonal){
+   assert.deepEqual([i,gap.x,gap.y,gap.pixels],[115,1182,340,1]);
+   assert.deepEqual(gap.parts,['head','jacket','equipment']);
+  }
+  assert.deepEqual(row.collar,[],'detached skin inside the collar at '+i);
+  // The two visible skin samples beneath the hair are on the nape,
+  // above the jacket. Require another mesh inspection for new ones.
+  for(const gap of row.fringe){
+   assert.deepEqual(gap.parts,['locks','jacket']);
+   assert.deepEqual([gap.x,gap.y,gap.pixels],({145:[1312,352,1],153:[1304,358,1]})[i]);
+  }
  }
 });
