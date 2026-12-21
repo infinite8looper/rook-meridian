@@ -1,0 +1,119 @@
+// Build the one-ring of the selected samples. Store the unit normal and
+// twice the rest area. Indices are offsets in the XYZ buffers.
+function patch({xyz,mesh:{castIndex:indices}},active){
+ const tris=[];
+ for(let i=0;i<indices.length;i+=3){
+  const a=3*indices[i],b=3*indices[i+1],c=3*indices[i+2];
+  if(!(active[a/3]||active[b/3]||active[c/3]))continue;
+  const x=xyz[b]-xyz[a],y=xyz[b+1]-xyz[a+1],z=xyz[b+2]-xyz[a+2];
+  const u=xyz[c]-xyz[a],v=xyz[c+1]-xyz[a+1],w=xyz[c+2]-xyz[a+2];
+  const A=y*w-z*v,B=z*u-x*w,C=x*v-y*u;
+  const norm=Math.sqrt(A*A+B*B+C*C);
+  if(norm)tris.push([a,b,c,A/norm,B/norm,C/norm,norm]);
+ }
+ return tris;
+}
+
+// Fit blink weights once. Use the same spherical depth approximation as
+// the actor rig. Constrain signed area projected on each neutral normal.
+// Deeper vertices can yield more than the visible eyelid margins.
+function fitBlink(m){
+ const {xyz,blink,finish,orbits}=m;
+ const h=orbits[0].center[1],z=orbits[0].center[2],r=orbits[0].radius[2];
+ const range=m.role==='rook'?.0078:.0097;
+ const weights=new Float64Array(blink.length),p=new Float64Array(xyz.length);
+ for(let i=0;i<blink.length;i++){
+  const j=i*3;
+  if(finish[i]!==2||Math.abs(xyz[j+1]-h)>.035||xyz[j+2]<z-.01)continue;
+  const origin=orbits[+(xyz[j]<0)].center;
+  if(Math.abs(xyz[j]-origin[0])>.028)continue;
+  const depth=(xyz[j+2]-z)/r;
+  const u=Math.min(1,Math.max(0,(depth-.05)/.42));
+  blink[i]*=u*u*(3-2*u);
+  weights[i]=.12+1.2*(1-Math.min(1,Math.max(0,depth)));
+ }
+ const tris=patch(m,weights);
+ function move(j,close){
+  const d=close*blink[j/3];
+  p[j]=xyz[j];
+  p[j+1]=xyz[j+1]-d;
+  p[j+2]=xyz[j+2]+d*(xyz[j+1]-h-d*.5)/r;
+ }
+ for(let iteration=0;iteration<32;iteration++){
+  for(const close of [range,range*.72,range*.44]){
+   for(const [a,b,c] of tris){move(a,close);move(b,close);move(c,close)}
+   for(const [a,b,c,A,B,C,area] of tris){
+    const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
+    const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2];
+    const deficit=area*.24-((y*w-z*v)*A+(z*u-x*w)*B+(x*v-y*u)*C);
+    if(deficit<=0)continue;
+    // Chain the signed area gradient through the blink trajectory.
+    const grad=(i,x,y,z)=>close*((x*C-z*A)+(p[i+1]-h)/r*(x*B-y*A));
+    const da=grad(a,x-u,y-v,z-w),db=grad(b,u,v,w),dc=grad(c,-x,-y,-z);
+    const total=weights[a/3]*da**2+weights[b/3]*db**2+weights[c/3]*dc**2;
+    if(total<1e-23)continue;
+    const t=deficit/total;
+    blink[a/3]+=t*weights[a/3]*da;
+    blink[b/3]+=t*weights[b/3]*db;
+    blink[c/3]+=t*weights[c/3]*dc;
+    move(a,close);move(b,close);move(c,close);
+   }
+  }
+ }
+}
+
+// Taper the corner of the mouth and detach the brow lift from the
+// lid. A hard change in expression at the brow used to split the motion
+// of neighbouring vertices. Speech and gaze can still combine to fold
+// the surface. Project those triangles back to positive area before
+// computing normals, holding every rigid vertex fixed.
+export function fitFace(m){
+ const {xyz,blink,finish}=m;
+ const ease=q=>q<=0?0:q>=1?1:q*q*(3-2*q);
+ for(let j=0;j<xyz.length;j+=3){
+  if(m.expression[j+2]){
+   const lip=m.meta.joints['face-13'];
+   m.expression[j+2]*=1-ease((Math.abs(xyz[j]-lip[0])-.011)/.009);
+  }else if(m.expression[j+1]&&xyz[j+1]>1.58){
+   const w=ease((xyz[j+1]-1.61)/.008);
+   m.expression[j]*=w;m.expression[j+1]*=w;
+  }
+ }
+ fitBlink(m);
+ const active=new Uint8Array(blink.length);
+ for(let i=0;i<active.length;i++){
+  if(finish[i]!==2||xyz[3*i+2]<.061||xyz[3*i+1]<1.511)continue;
+  if(blink[i]||m.mouth[i]||m.expression[3*i]||m.expression[3*i+1]||m.expression[3*i+2])active[i]=1;
+ }
+ const surface=patch(m,active);
+ return function relax(p,f,close){
+  // Occlude the globe as the eyelids meet. Keep the globe and lashes
+  // separate so a downward glance cannot illuminate the lid margin.
+  m.lidShade=ease((close/(m.role==='rook'?.0078:.0097)-.13)/.76);
+
+  for(let iter=0;iter<14;iter++){
+   let count=0;
+   for(const [a,b,c,nx,ny,nz,area] of surface){
+    const A=f[0]*nx+f[1]*ny+f[2]*nz,B=f[4]*nx+f[5]*ny+f[6]*nz,C=f[8]*nx+f[9]*ny+f[10]*nz;
+    const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
+    const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2];
+    const deficit=area*.16-((y*w-z*v)*A+(z*u-x*w)*B+(x*v-y*u)*C);
+    if(deficit<=area*.001)continue;
+    // The derivative for a corner is its opposite edge crossed
+    // with the neutral normal rotated into the current head frame.
+    const bx=v*C-w*B,by=w*A-u*C,bz=u*B-v*A;
+    const cx=z*B-y*C,cy=x*C-z*A,cz=y*A-x*B;
+    const ax=-bx-cx,ay=-by-cy,az=-bz-cz;
+    const da=active[a/3],db=active[b/3],dc=active[c/3];
+    const denom=da*(ax*ax+ay*ay+az*az)+db*(bx*bx+by*by+bz*bz)+dc*(cx*cx+cy*cy+cz*cz);
+    if(denom<1e-16)continue;
+    const t=deficit/denom;
+    p[a]+=da*t*ax;p[a+1]+=da*t*ay;p[a+2]+=da*t*az;
+    p[b]+=db*t*bx;p[b+1]+=db*t*by;p[b+2]+=db*t*bz;
+    p[c]+=dc*t*cx;p[c+1]+=dc*t*cy;p[c+2]+=dc*t*cz;
+    count++;
+   }
+   if(!count)break;
+  }
+ };
+}

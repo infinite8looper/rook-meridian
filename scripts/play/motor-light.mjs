@@ -106,7 +106,9 @@ export function apronLight(room,actors,faces){
     warm=0;
     light=(iris?.78:.55)*(.87-.37*min(1,max(0,height/.005)));
     cool=0;
-    bright=.94*glint;
+    const aperture=1-.78*(m.lidShade||0);
+    light*=aperture;
+    bright=.94*glint*aperture**2;
    }
    if(!hair)light*=.73+.27*floor;
    if(!hair&&!skin&&f!==3)light*=.88+.14*facing;

@@ -4,6 +4,7 @@ Use native, unlit head mattes from the candidate take. Keep the same
 pixels in both comparisons even if a strand crosses the boundary.
 """
 import hashlib
+import json
 from pathlib import Path
 import sys
 
@@ -33,7 +34,35 @@ def landmarks(task, a):
     return np.array([(p.x * w, p.y * h) for p in faces[0]])
 
 
-def compare(before, after, mattes, models):
+def proportions(ref, current):
+    # Use the forehead, orbital rims, nasal bridge and temples as anchors.
+    # Exclude the jaw, eyelid interiors and lips from the fitted transform.
+    anchors = [10, 151, 9, 8, 168, 6, 197, 195, 5, 4, 1, 127, 356, 33, 263, 133, 362, 234, 454]
+    a, b = ref[anchors], current[anchors]
+    x, y = a-a.mean(0), b-b.mean(0)
+    u, _, vt = np.linalg.svd(x.T @ y)
+    rot = u @ vt
+    if np.linalg.det(rot) < 0:
+        raise ValueError("Reflected fit")
+    scale = np.sum((x @ rot)*y) / np.sum(x*x)
+    transform = rot * scale
+    offset = b.mean(0) - a.mean(0) @ transform
+    aligned = ref @ transform + offset
+    residual = current - aligned
+    def delta(i, j):
+        return (np.linalg.norm(current[i]-current[j])/scale -
+                np.linalg.norm(ref[i]-ref[j]))
+    metrics = np.array([*(b.mean(0)-a.mean(0)), 100*(scale-1),
+                     np.degrees(np.arctan2(rot[0,1], rot[0,0])),
+                     np.linalg.norm(residual, axis=1).mean(),
+                     delta(33, 263), delta(61, 291), delta(1, 152), delta(10, 152)])
+
+
+    return metrics, transform, offset, aligned
+
+
+def compare(before, after, mattes, models, report=False):
+    rows = {}
     if (before/"sweep.json").read_bytes() != (after/"sweep.json").read_bytes():
         raise ValueError("Expected identical motion sweeps")
     vision = mp.tasks.vision
@@ -60,8 +89,24 @@ def compare(before, after, mattes, models):
                 pred = segmenter.segment(image(ref[roi]))
                 groups = np.rint(ids[roi][:, :, 2] / 21.25)
                 pts = landmarks(detector, ref[roi])
-                scores = [np.linalg.norm(landmarks(detector, a[roi])-pts, axis=1).mean()
-                          for a in takes]
+                observed = [landmarks(detector, a[roi]) for a in takes]
+                scores = [np.linalg.norm(q-pts, axis=1).mean() for q in observed]
+                metrics, rot, shift, aligned = proportions(pts, observed[-1])
+                if report:
+                    origin = np.array([x, 0])
+                    offset = shift + origin - origin @ rot
+                    show = [10, 151, 9, 168, 6, 1, 4, 127, 356, 33, 263, 133, 362, 234,
+                            454, 61, 291, 13, 14, 152, 159, 386, 145, 374, 70, 300, 105, 334]
+                    points = np.stack([pts, observed[-1], aligned], 1)[show]+origin
+                    rows[name+str(frame)] = dict(
+                        path=folder+"/" if folder else "",
+                        matrix=np.r_[rot.ravel(), offset].tolist(),
+                        points=points.round(2).tolist(), raw=round(float(scores[-1]), 2),
+                        adjusted=round(float(metrics[4]), 2), size=round(100+float(metrics[2]), 1),
+                        roll=round(float(metrics[3]), 2))
+                print("shift xy, scale %, roll deg, residual px, span deltas px "
+                      "(eye corners, mouth, nose-chin, forehead-chin)",
+                      np.round(metrics, 2))
                 print(name, frame, "landmarks", np.round(scores, 2))
                 for label, cat, parts in [("face", 3, [4, 5]), ("hair", 1, [1, 2, 3])]:
                     mask = pred.confidence_masks[cat].numpy_view().squeeze() > .85
@@ -73,5 +118,10 @@ def compare(before, after, mattes, models):
                           "RGB bias", np.round(errors[1].mean(0)[::-1], 1))
 
 
+    if report:
+        template = Path(__file__).with_name("motor-proportions.html.in").read_text()
+        (after/"proportions.html").write_text(template.replace("__DATA__", json.dumps(rows)))
+
+
 if __name__ == "__main__":
-    compare(*map(Path, sys.argv[1:]))
+    compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:])

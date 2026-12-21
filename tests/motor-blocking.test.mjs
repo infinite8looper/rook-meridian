@@ -351,6 +351,16 @@ for(const variant of ['standard','tailored']){
   assert.ok(reach.measured.kadeRelbow.error<18);
   assert.ok(reach.measured.kadeRwrist.error<28);
   assert.ok(reach.measured.kadeRshoulder.error<=41);
+  const folds=JSON.parse(readFileSync(join(out,'folds.json')));
+  assert.equal(folds.length,sweep.length);
+  for(const [i,row] of folds.entries()){
+   assert.equal(row.age,sweep[i].age);
+   for(const role of ['rook','kade']){
+    assert.ok(row[role].triangles>20000);
+    assert.equal(row[role].unique,0,role+' turned facial triangles at '+i);
+    assert.ok(row[role].min>0,role+' flattened facial triangle at '+i);
+   }
+  }
   // Bound angular velocity and change in velocity through frame 132.
   // An isolated stop in Kade's turn here is visible at normal speed.
   for(let i=125;i<=139;i++){

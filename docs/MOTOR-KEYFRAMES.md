@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Wrist and elbow comparison](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/wrist/voice.mp4) · [Silent](http://127.0.0.1:9222/wrist/turn.mp4) · [Opening](http://127.0.0.1:9222/wrist/index.html) · [Look down](http://127.0.0.1:9222/wrist/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/wrist/reach/index.html) · [Push](http://127.0.0.1:9222/wrist/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/wrist/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/wrist/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/wrist/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/wrist/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Eyes and speech](http://127.0.0.1:9222/lids/timing.html) · [Proportions](http://127.0.0.1:9222/lids/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/lids/voice.mp4) · [Silent](http://127.0.0.1:9222/lids/turn.mp4) · [Opening](http://127.0.0.1:9222/lids/index.html) · [Look down](http://127.0.0.1:9222/lids/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/lids/reach/index.html) · [Push](http://127.0.0.1:9222/lids/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/lids/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/lids/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/lids/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/lids/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/wrist" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/wrist" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/wrist" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/wrist/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/wrist/neutral"
+node scripts/play/motor-blocking.mjs "$out/lids" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/lids" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/lids" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/lids/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/lids/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -248,6 +248,31 @@ uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.
 | Detected facial points, pixels | 6.53 | 5.87 |
 
 The sweep is identical across all 160 frames. The glance still is at 1.06 s. The nearest movie sample is frame 64. All eight face crops improved. Kade’s hair error at the push rose from 17.19 to 17.32. Her opening landmark error rose from 5.44 to 5.78 px. The final 10.14 px discrepancy on her face remains the largest. Check her last head turn, the fine dark strokes at both temples, hair highlights, lids and neck shadows before expanding to another scene. Verify the jaw in the voice take. The pilot stops before release.
+
+### Check facial triangles in motion
+
+[Expression comparison](http://127.0.0.1:9222/lids/timing.html) · [Compare proportions](http://127.0.0.1:9222/lids/proportions.html) · [Dialogue](http://127.0.0.1:9222/lids/voice.mp4). Left is the wrist take at decf7971. Right is the lid correction. Rook appears above Kade. Sample the eye corner at 18, the blink at 32, the mouth at 105 and the last glance at 155. The buttons below the key poses seek these intermediate frames without substituting a different painting.
+
+1. Inspect facial triangles **after** skinning. For every triangle whose first vertex is labelled head, at least 1.491 m high and at least .048 m forward in rest space, rotate its neutral area vector with the skull. Dot it with the posed area vector and divide by the neutral squared length. One means unchanged projected area, zero means edge-on or collapsed and negative flags a turn beyond 90 degrees. This is a local orientation diagnostic. It cannot prove absence of intersections, missing triangles or holes elsewhere. Track distinct triangle IDs as well as per-frame counts. The independent check writes folds.json alongside sweep.json.
+2. During a blink Rook was still inheriting motion behind the globe and losing it abruptly across the depth threshold. Kade’s corners were also responding to the brow. Taper blink weights in socket depth. Fit weights on the connected eye patch at full, 72% and 44% closure using derivatives through the moving globe. Taper brow response separately and reduce opposite lip motions at the commissures. After skinning, apply a small local signed area constraint to the remaining expressive triangles before reconstructing normals. Keep rigid points fixed. Use lid closure to attenuate light on the globe. The optional correction runs only on the close-up CPU rig. The packaged models, GPU and gameplay lighting are unchanged.
+3. Inspect all 160 frames. Rook had 150 distinct flagged triangles around the eyes across 137 frames. Kade had 62 near the eyes across 145 frames and 12 below across 76 frames. These groupings use the first vertex’s neutral height above or below 1.58 m. The corrected check covered 79,418 and 23,707 triangles per frame respectively. Neither head had a nonpositive projection. The minimum ratios were 0.160 and 0.159. The sweep including jaw gap, timing and hand contacts stayed byte-identical to wrist. The new checks test a rotated lip triangle separately.
+4. To reproduce the comparison, use the same v14 costume for the wrist and lids takes, in adjacent output directories. Use the model folder from the portrait procedure. Run the following before starting the local server.
+
+~~~sh
+node scripts/play/motor-blocking.mjs "$out/lid-mattes" "$costume" --head-mattes
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/wrist" "$out/lids" "$out/lid-mattes" "$models" --report
+node scripts/play/motor-timing-review.mjs "$out/wrist" "$out/lids" --lids
+ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test --test-concurrency=2 tests/{deck-room,native-render-resolution,rook-pigment,motor-light,motor-blocking,motor-face-fit,motor-cast,motor-comparison,motor-pool-preview,senet-speech}.test.mjs
+~~~
+
+5. In proportions.html choose actor and pose. Toggle Align painting to fit translation, uniform scale and in-plane rotation on 19 anchors. Toggle the dots to judge features without overlays. The tool only moves the guide in this diagnostic and never changes the shot. Mean 478-point separation in native pixels follows. The same estimated anchors contribute to both fit and score.
+
+| Actor | Opening | Glance | Reach | Push |
+| --- | --- | --- | --- | --- |
+| Rook, raw / aligned | 8.44 / 2.92 | 4.84 / 4.82 | 6.15 / 4.28 | 4.69 / 3.02 |
+| Kade, raw / aligned | 5.80 / 2.84 | 3.41 / 2.38 | 2.93 / 2.27 | 10.37 / 3.50 |
+
+Kade’s push requires a 91% reference scale and −5.38° rotation. Its raw error is slightly worse than the former 10.14 px. Outer eye span after accounting for scale still differs by about 16 px at this angle and under one pixel at the reach. Check foreshortening and head yaw before changing anatomy. Rook’s opening also requires roughly 91% reference scale. The later scale corrections change sign. Compare head depth and jaw angle against the neutral sources. The open mouth still has a hard tooth highlight at 105. Verify real-time playback and review the brush-like temple strands, iris visibility, brow response, teeth and the neck-to-coat transition with Jeremy before propagation.
 
 ## Motion reference
 

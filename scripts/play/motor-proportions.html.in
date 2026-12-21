@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearth · Portrait alignment</title>
+<style>
+*{box-sizing:border-box}
+body{background:#10171c;color:#f0ece4;margin:auto;padding:1rem;font:16px/1.45 system-ui;max-width:1150px}
+a{color:#99e3ea}
+header,nav,aside{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+h1{margin:.5rem auto .5rem 0;font-size:1.35rem}
+nav{padding:1rem 0}
+select,label{background:#25343e;color:inherit;font:inherit;padding:.4rem .6rem;border:1px solid #4c6069;border-radius:.3rem}
+input{accent-color:#8ee4d4}
+section{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;text-align:center;color:#c0d0d5}
+svg{display:block;width:100%;margin:.3rem auto}
+aside{background:#1c2931;padding:.7rem;justify-content:space-evenly;font-variant-numeric:tabular-nums}
+p{color:#bac9cf;max-width:90ch}
+b{color:#f6b76c}
+strong{color:#91e6db}
+</style>
+<header><h1>Hearth · Portrait alignment</h1><a href="timing.html">Eyes and speech ↗</a><a href="index.html">Whole scene ↗</a></header>
+<nav>
+<select id="actor" aria-label="Actor"><option value="kade">Nami Kade</option><option value="rook">Rook</option></select>
+<select id="pose" aria-label="Pose"><option value="159">Push</option><option value="132">Reach</option><option value="64">Glance</option><option value="0">Opening</option></select>
+<label><input id="fit" type="checkbox"> Align painting</label>
+<label><input id="dots" type="checkbox" checked> Show landmarks</label>
+</nav>
+<section>
+<div><b id="mode">Painting</b><svg id="reference" aria-label="Painted pose"><g id="transform"><image id="painting" width="1672" height="941" preserveAspectRatio="none"/><g id="guide"/></g></svg></div>
+<div><strong>3D render</strong><svg id="current" aria-label="Rendered pose"><image id="render" width="1672" height="941"/><g id="diff"/></svg></div>
+</section>
+<aside aria-live="polite"><span id="error"></span><span id="scale"></span><span id="angle"></span></aside>
+<p>On the right, each line runs from a <b>painted point</b> to the corresponding <strong>rendered point</strong>. The average includes all 478 estimated landmarks. Only a selection is shown. Hide the landmarks to judge the images directly.</p>
+<p>Align painting shifts, rotates and uniformly scales the left image to match 19 points around the forehead, eyes, temples and nose. The rendered model stays fixed. Differences in viewing angle, expression and landmark detection can affect apparent proportions, especially for the farther eye.</p>
+<script>
+const rows=__DATA__;
+const el=id=>document.getElementById(id);
+const circle=(p,c)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.85" stroke="#121a20" stroke-width=".55" fill="'+c+'"/>';
+function update(){
+ const name=el('actor').value,id=el('pose').value;
+ const {path,matrix,points,raw,adjusted,size,roll}=rows[name+id];
+ const align=el('fit').checked,dots=el('dots').checked;
+ const view=name==='rook'?'202 0 500 455':'1045 32 500 455';
+ for(const key of ['reference','current'])el(key).setAttribute('viewBox',view);
+ el('painting').setAttribute('href',path+'reference.png');
+ el('render').setAttribute('href',path+'render.png');
+ el('transform').setAttribute('transform',align?'matrix('+matrix.join(' ')+')':'translate(0 0)');
+ el('mode').textContent=align?'Aligned painting':'Painting';
+ el('guide').innerHTML=dots?points.map(([p])=>circle(p,'#ffc275')).join(''):'';
+ el('diff').innerHTML=dots?points.map(([p,q,f])=>{
+  const s=align?f:p;
+  return '<path stroke="#ffffffc9" stroke-width=".8" d="M'+s.join(' ')+'L'+q.join(' ')+'"/>'+circle(s,'#ffc275')+circle(q,'#91e6db');
+ }).join(''):'';
+ el('error').textContent='Mean distance · '+(align?adjusted:raw)+' px';
+ el('scale').textContent='Painting scale · '+(align?size:100)+'%';
+ el('angle').textContent='Rotation · '+(align?roll:0)+'°';
+}
+for(const key of ['actor','pose','fit','dots'])el(key).onchange=update;
+update();
+</script>
+</html>

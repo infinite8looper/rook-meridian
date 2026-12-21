@@ -1,3 +1,4 @@
+import {fitFace} from './motor-face-fit.mjs';
 // Local adjustments for the handover study. Work in the fitted model's
 // neutral coordinates so the marks move with the lids and cheeks.
 const fitted=new WeakSet();
@@ -70,7 +71,10 @@ export function fitPortrait(m,groom,shadeFace){
    albedo[j+k]=c*(1-brow*hair*.74)*(1-.68*lash)*(1-.13*crease);
   }
  }
- if(groom)m.groom=comb(m,shadeFace);
+ if(groom){
+  m.groom=comb(m,shadeFace);
+  if(m.meta.fine)m.relaxFace=fitFace(m);
+ }
 }
 
 // Thin two-sided ribbons have unstable face normals along the fold.

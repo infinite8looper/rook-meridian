@@ -5,6 +5,7 @@ import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
 import {hangarAir} from './motor-lens.mjs';
 import {slideTravel,reachLift} from './motor-reach.mjs';
+import {faceAudit} from './motor-folds.mjs';
 import {headMattes} from './motor-matte.mjs';
 import {apronLight} from './motor-light.mjs';
 import {sourceSurface} from './motor-surface.mjs';
@@ -729,11 +730,14 @@ function checkReach(){
  const supports=enamel(plate,turn);
  const sleeve=armFit?sleeveCheck(models.kade,wardrobe.kade):null;
  const crossed=armFit?guardCheck(models.kade,wardrobe.kade):null;
+ const audit=armFit?['rook','kade'].map(role=>faceAudit(models[role],wardrobe[role])):null;
+ const folds=[];
  const stats=[],intersections=tagCheck(plate,turn,models.kade);
  for(let i=0;i<=Math.ceil(60*slide.seconds);i++){
   const age=Math.min(i/60,slide.seconds),r=take(age);
   pose(r,fit,age);
   cast.handLight(r);
+  if(audit)folds.push({age,rook:audit[0](),kade:audit[1]()});
   const {contacts,measured}=report(r,models,{...targets,...attention,...slide});
   let pad,hits,grasp,rook=-Infinity,kade=Infinity;
   for(const actor of r.cast.filter(a=>a.restHands)){
@@ -804,6 +808,7 @@ function checkReach(){
    ...speaker.marks.arms[1].clavicle,speaker.marks.arms[1].swivel,speaker.marks.arms[1].aim]:null;
   stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,skinGap,armDrift,reachMarkers,guardHit:crossed(),sleeveHit:sleeve(),speech:mouth,motion,grasp,thorax:speaker.marks.chest}:{})});
  }
+ if(audit)writeFileSync(join(out,'folds.json'),JSON.stringify(folds));
  writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
 }
 if(process.argv.includes('--sweep'))checkReach();
