@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Lighting before and after](http://127.0.0.1:9222/apron/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/apron/voice.mp4) · [Silent](http://127.0.0.1:9222/apron/turn.mp4) · [Opening](http://127.0.0.1:9222/apron/index.html) · [Look down](http://127.0.0.1:9222/apron/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/apron/reach/index.html) · [Push](http://127.0.0.1:9222/apron/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/apron/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/apron/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/apron/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/apron/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Portrait comparison](http://127.0.0.1:9222/fringe/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/fringe/voice.mp4) · [Silent](http://127.0.0.1:9222/fringe/turn.mp4) · [Opening](http://127.0.0.1:9222/fringe/index.html) · [Look down](http://127.0.0.1:9222/fringe/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/fringe/reach/index.html) · [Push](http://127.0.0.1:9222/fringe/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/fringe/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/fringe/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/fringe/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/fringe/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/apron" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/apron" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/apron" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/apron/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/apron/neutral"
+node scripts/play/motor-blocking.mjs "$out/fringe" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/fringe" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/fringe" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/fringe/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/fringe/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -226,6 +226,29 @@ The four stills give the following mean absolute RGB channel errors on a 0–255
 
 Kade's head region is too bright. Compare the fringe, scalp and eye highlights against the painting before tuning exposure. The bench and jacket still lack tonal range. Check the lines over Rook's temple and the abrupt transition below his jaw. The largest mean luminance changes in the head crops were at frames 37 and 45, and on the hand at 105. Inspect the frames on either side for flicker. The stationary ship patch peaked at 0.019 per step. This is a reference quality path for the review. Porting it to live browser play still needs a GPU implementation and frame timing on desktop and phone.
 
+### Compare the temples and skin against the paintings
+
+[Portrait comparison](http://127.0.0.1:9222/fringe/timing.html) · [Moving pair](http://127.0.0.1:9222/fringe/voice.mp4) · [Neutral export comparison](http://127.0.0.1:9222/fringe/neutral/index.html). In the paired movie Rook is above Kade. On the left is the previous apron study at d7a1746e. The right uses the same v14 bodies, pose samples, clothes and pigment. Use the commands at the top to recreate the right take. To reproduce the left, run the movie and sweep command at d7a1746e with the same costume into an adjacent apron directory.
+
+1. Split the four painted keys into 556 × 520 crops at x = 165 and 980. Run MediaPipe multiclass segmentation on the paintings and face landmarks on both the paintings and renders. Use the selfie.tflite and face_landmarker.task files from [the character fitting workflow](REFERENCE-FITTING.md). Each SHA-256 is checked before loading. The capture machine has them in /private/tmp/rook-pigment.bEmy3XUk/ai.
+2. In a separate game VM, use the real posed cast, camera, material labels and depth test. Render the two actors alone, once per key at native resolution. Disable the texture atlas and optics. Decoding red × 12 / 255 recovers the surface group. Use IDs 1–3 for roots, locks and wisps, 4–5 for head and ears. Discard the diagnostic VM after rendering. A temporary second pass encoding bind coordinates instead of IDs located the stretched locks on the positive x temple of Rook and the root cap above Kade’s brow. Her cap previously received pigment, occlusion and strong lighting attenuation together. The room is also brighter than her painted background. Keep it out of the face fit.
+3. Correct the sweep in bind space with smooth offsets on the same patch of all three hair layers. Apply the same offset to both press shapes. Add tapered strands along 10 guide paths on Rook and 8 on Kade, in skull-local millimetres. Transport the cross section around each curve, stagger endpoints, fix the random seed, rotate the normals and use the true skull transform on every frame. Check roots and ends in motion. The first attempt produced rope-like locks and a floating hook. The current ribbons are an additional draw in the lit CPU scene. The neutral study shows the corrected base groom without the supplemental strands. The new strands receive lighting but do not cast individual shadows.
+4. Measure both renders on exactly the same pixels, using the new matte intersected with painted class confidence above .85. This measures colour on common materials, excluding much of the silhouette disagreement. Measure mean absolute RGB error in byte levels and average equally over eight actor and key combinations. The 478 estimated facial landmarks provide a separate 2D diagnostic. Appearance changes can move the detector even when the underlying bones are identical. None of these measures establishes a percentage match or approval.
+
+~~~sh
+node scripts/play/motor-blocking.mjs "$out/mattes" "$costume" --head-mattes
+node scripts/play/motor-timing-review.mjs "$out/apron" "$out/fringe" --portraits
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/apron" "$out/fringe" "$out/mattes" "$models"
+~~~
+
+| Average | Apron | Fringe |
+| --- | ---: | ---: |
+| Skin RGB error | 21.43 | 16.82 |
+| Hair RGB error | 23.43 | 22.96 |
+| Detected facial points, pixels | 6.53 | 5.87 |
+
+The sweep is identical across all 160 frames. The glance still is at 1.06 s. The nearest movie sample is frame 64. All eight face crops improved. Kade’s hair error at the push rose from 17.19 to 17.32. Her opening landmark error rose from 5.44 to 5.78 px. The final 10.14 px discrepancy on her face remains the largest. Check her last head turn, the fine dark strokes at both temples, hair highlights, lids and neck shadows before expanding to another scene. Verify the jaw in the voice take. The pilot stops before release.
+
 ## Motion reference
 
 Use [Handovers@RPL](https://github.com/KTH-RPL/handovers_dataset) by P. Khanna, M. Björkman and C. Smith, [RO-MAN 2023](https://doi.org/10.1109/RO-MAN57019.2023.10309537). See the [license](reference/motor-pool/HANDOVERS-LICENSE.txt). Download the small example to a temporary folder. The script verifies the archive and reads only five CSV files.
@@ -244,6 +267,20 @@ An additional source for tabletop actions is [Karbouj et al., HLM-MOCAP, version
 Other leads include [HLM-MOCAP](https://data.mendeley.com/datasets/6nwppg5syn/1), with tabletop reaches, and [Talking With Hands](https://github.com/facebookresearch/TalkingWithHands32M), for conversation. The first download was blocked and the second has a [noncommercial license](https://github.com/facebookresearch/TalkingWithHands32M/blob/master/LICENSE). Neither supplied motion for this take.
 
 Another candidate for returning a hand to the bench is [Lastrico et al.](https://github.com/lindalastrico/objectsManipulationDataset). The [Kaggle archive](https://www.kaggle.com/datasets/alessandrocarf/effects-of-object-characteristics-on-manipulations) lists about 79 GB and CC BY-NC 4.0. Only metadata and the CSV loader were inspected. No data was downloaded into the project. Keep the playable content independently authored.
+
+### Compare wrist speed across the entire reach
+
+The same compare-motor-reaches.py command reports travel in six equal time intervals. Find the first 5% and 95% crossings by interpolation after a 9-sample moving average at 120 Hz, or 5 samples at 60 Hz. These span the same time. Integrate projected travel within each sixth as a percentage of the distance between the two crossings. Report quartiles per person to retain the variation across givers. Four sessions contained 225 trials. One hand track failed the movement checks. The 224 retained tracks yielded the following median percentages. Medians do not have to sum to 100.
+
+| Giver | First | Second | Third | Fourth | Fifth | Last |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1, 56 reaches | 10.2 | 10.8 | 21.9 | 25.8 | 22.5 | 12.2 |
+| 2, 56 reaches | 11.3 | 18.2 | 21.8 | 21.4 | 17.0 | 9.7 |
+| 3, 66 reaches | 11.1 | 22.2 | 26.0 | 21.3 | 12.9 | 6.5 |
+| 4, 46 reaches | 14.8 | 21.5 | 23.2 | 20.1 | 13.4 | 6.3 |
+| Kade, fringe | 15.2 | 20.8 | 19.5 | 17.0 | 15.5 | 12.0 |
+
+Kade’s first sixth exceeds every giver median and her third and fourth fall below every giver median. These free exchanges differ from a short supported slide. Keep the observations as timing guidance. A polynomial fitted only to those six values introduced a second acceleration near the end. Reject that fit. Check velocity and jerk as well as the travel bins and keep the hand, wrist and key on one clock. Preserve the 2.20 s painted reach, contact, bone lengths, elbow delay and wrist halfway constraint.
 
 ### Check forearm timing against repeated handovers
 

@@ -32,7 +32,25 @@ def progress(positions, start, end):
     return np.array(crossing), length, retreat
 
 
-def recorded(archive, member, segment):
+def wrist_profile(trace, start, end):
+    """Net distance in six equal intervals of the 5–95% movement."""
+    axis = end - start
+    u = (trace - start) @ axis / (axis @ axis)
+    def crossing(target):
+        i = np.flatnonzero(u >= target)
+        if not len(i) or not i[0]:
+            return None
+        j = i[0]
+        return j - 1 + (target - u[j-1]) / (u[j] - u[j-1])
+
+    a, b = crossing(.05), crossing(.95)
+    if a is None or b is None or b <= a:
+        return None
+    steps = np.linspace(a, b, 7)
+    return 100 * np.diff(np.interp(steps, np.arange(len(u)), u)) / .90
+
+
+def recorded(archive, member, segment, profiles=None):
     with archive.open(member.replace("RHand", segment)) as f:
         pos = np.loadtxt(f, skiprows=1, usecols=(0, 1, 2), delimiter=",")
     if pos.shape != (801, 3):
@@ -48,6 +66,10 @@ def recorded(archive, member, segment):
     # affected comparison, keeping other arms of the same reach.
     if length < (0.15 if segment == "RHand" else 0.012) or retreat > 0.22:
         return None
+    if profiles is not None:
+        profile = wrist_profile(trace, trace[:18].mean(0), trace[-18:].mean(0))
+        if profile is not None:
+            profiles.append(profile)
     return marks
 
 
@@ -64,8 +86,9 @@ def sessions(folder):
                 if s.endswith("/giver_RHand_pose_saved.csv")
             ]
             values = {s: [] for s in SEGMENTS[1:]}
+            profiles = []
             for file in members:
-                hand = recorded(archive, file, "RHand")
+                hand = recorded(archive, file, "RHand", profiles)
                 if hand is None or hand[2] <= hand[0]:
                     continue
                 for key, rows in values.items():
@@ -74,6 +97,8 @@ def sessions(folder):
                         dt = current[1] - hand[1]
                         rows.append([dt / 120, dt / (hand[2] - hand[0])])
             print(f"Pair {pair}, {len(members)} trials")
+            print("Wrist percent per sixth", len(profiles),
+                  np.round(np.percentile(profiles, [25, 50, 75], axis=0), 1))
             for key, rows in values.items():
                 seconds, fraction = np.percentile(rows, [25, 50, 75], axis=0).T
                 print(
@@ -100,6 +125,10 @@ def scene(sweep):
         marks, length, retreat = progress(q, q[0], q[-1])
         if key == "RHand":
             hand = marks
+            # Match the 8/120 second span of the recorded smoothing window.
+            trace = np.lib.stride_tricks.sliding_window_view(q, 5, axis=0).mean(-1)
+            print("Wrist percent per sixth",
+                  np.round(wrist_profile(trace, q[0], q[-1]), 1))
         dt = marks[1] - hand[1]
         print(
             key,

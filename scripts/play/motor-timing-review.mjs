@@ -5,12 +5,13 @@ import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 const [before,current]=process.argv.slice(2);
 if(!current)throw Error('Pass the two rehearsal directories');
-const light=process.argv.includes('--light');
+const portraits=process.argv.includes('--portraits');
+const light=portraits||process.argv.includes('--light');
 const hands=process.argv.includes('--hands');
 const sleeves=process.argv.includes('--sleeves');
 const guided=light||hands||sleeves||process.argv.includes('--shoulders');
-const focus=light?'Lighting':hands?'Hand':sleeves?'Sleeve':'Shoulder';
-const tip=light?'Check the edge of each hairline, the eyes as the pilots look down, and the shadows on the key and worktop. The same four poses and motion are used throughout.':hands?'Watch the thumb turn in toward the clasp, then follow the fingertips as the key slides across the counter.':sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
+const focus=portraits?'Portrait':light?'Lighting':hands?'Hand':sleeves?'Sleeve':'Shoulder';
+const tip=portraits?'Watch the temples, fringe and eyelids in the turn. The two movies use the same head and body poses. Rook is above Kade.':light?'Check the edge of each hairline, the eyes as the pilots look down, and the shadows on the key and worktop. The same four poses and motion are used throughout.':hands?'Watch the thumb turn in toward the clasp, then follow the fingertips as the key slides across the counter.':sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
 const [start,last,crop]=light?[0,159,'1672:940:0:0']:guided?[0,159,hands?'604:384:542:504':sleeves?'928:452:694:268':'800:340:820:266']:[68,149,'744:650:604:190'];
 const inputs=[];
 for(const take of [before,current]){
@@ -21,15 +22,17 @@ for(const take of [before,current]){
   throw Error('Expected the 160-frame handover in '+take);
  inputs.push('-i',file);
 }
+const heads='split[rook][kade];[rook]crop=492:436:208:0[r];[kade]crop=492:436:1060:0[k];[r][k]vstack';
 const part='trim=start_frame='+start+':end_frame='+(last+1)+',crop='+crop+',setpts=4*(PTS-STARTPTS)';
+const pane=(i,label)=>'['+i+':v]'+part+(portraits?','+heads.replace(/\[(\w+)\]/g,'[$1'+i+']'):'')+'['+label+']';
 execFileSync('ffmpeg',['-v','error','-y',...inputs,'-filter_complex',
- '[0:v]'+part+'[a];[1:v]'+part+'[b];[a][b]hstack=inputs=2[out]',
+ pane(0,'a')+';'+pane(1,'b')+';[a][b]hstack=inputs=2[out]',
  '-map','[out]','-r','15','-an','-c:v','libx264','-pix_fmt','yuv420p','-crf','14',
  '-movflags','+faststart',join(current,'timing.mp4')]);
 const guides=guided?[[0,'Opening',''],...(light?[[64,'Glance','attention/']]:[]),[132,'Reach','reach/'],[159,'Push','slide/']]:[];
 for(const [,name,path] of guides){
  execFileSync('ffmpeg',['-v','error','-y','-i',join(current,path,'reference.png'),
-  '-vf',light?'scale=1672:941,crop='+crop:'crop='+crop,join(current,name+'.png')]);
+  '-vf',portraits?'scale=1672:941,'+heads:light?'scale=1672:941,crop='+crop:'crop='+crop,join(current,name+'.png')]);
 }
 writeFileSync(join(current,'timing.html'),`<!doctype html>
 <html lang="en">
@@ -38,7 +41,7 @@ writeFileSync(join(current,'timing.html'),`<!doctype html>
 <title>Hearth · ${guided?focus:"Timing"} comparison</title>
 <style>
 *{box-sizing:border-box}
-body{background:#10171c;color:#ede9de;font:16px/1.5 system-ui;margin:2vh auto;width:min(96vw,1488px)}
+body{background:#10171c;color:#ede9de;font:16px/1.5 system-ui;margin:2vh auto;width:min(96vw,${portraits?1040:1488}px)}
 header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
 h1{font-size:1.25rem;margin-right:auto}
 a,output{color:#99e3ea}
@@ -47,12 +50,12 @@ video{display:block;width:100%;margin:.5em auto}
 button{font:inherit;color:inherit;background:#263942;padding:.35rem .8rem;border:1px solid #4e6979;border-radius:.3rem}
 input{flex:1;min-width:120px;accent-color:#9fd5e3}
 p{max-width:85ch}
-figure{margin:1em auto;width:min(100%,800px);text-align:center}
+figure{margin:1em auto;width:min(100%,${portraits?492:800}px);text-align:center}
 img{display:block;width:100%;height:auto;margin:.5em auto}
 </style>
-<header><h1>${light?"Hearth · Lighting study":"Kade · "+(guided?focus+" fit":"The reach")}</h1><a href="index.html">Full shot and painted guides ↗</a></header>
+<header><h1>${portraits?"Hearth · Portrait study":light?"Hearth · Lighting study":"Kade · "+(guided?focus+" fit":"The reach")}</h1><a href="index.html">Full shot and painted guides ↗</a></header>
 ${hands||light?'<nav><a href="grip/index.html">Kade’s hand from four angles</a><a href="rook/index.html">Rook’s hands</a><a href="voice.mp4">Full shot with dialogue</a></nav>':''}
-<section><b>${light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
+<section><b>${portraits?'Apron lighting':light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${portraits?'Refitted hair and skin lighting':light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
 <video controls playsinline muted loop preload="auto" src="timing.mp4"></video>
 <nav>
 ${light?'<button id="rate">Play at normal speed</button>':''}

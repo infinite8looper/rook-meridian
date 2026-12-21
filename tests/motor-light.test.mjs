@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {motorDepth} from '../scripts/play/motor-depth.mjs';
+import {makeFringe,dressFringe} from '../scripts/play/motor-fringe.mjs';
 import {contactLight} from '../scripts/play/motor-contact.mjs';
 import {hangarAir} from '../scripts/play/motor-lens.mjs';
 import {apronLight} from '../scripts/play/motor-light.mjs';
@@ -86,3 +87,36 @@ test('hangar scattering and focus stop at the foreground silhouette',()=>{
  hangarAir(room,raster);
  assert.deepEqual(pixels,repeat);
 });
+
+
+for(const role of ['rook','kade']){
+ test(role+' temple ribbons have finite area and stay rigid through the turn',()=>{
+  const {xyz,mesh:{castIndex:idx}}=makeFringe(role);
+  assert.ok(idx.length>1000);
+  for(let i=0;i<idx.length;i+=3){
+   const a=3*idx[i],b=3*idx[i+1],c=3*idx[i+2];
+   const x=xyz[b]-xyz[a],y=xyz[b+1]-xyz[a+1],z=xyz[b+2]-xyz[a+2];
+   const u=xyz[c]-xyz[a],v=xyz[c+1]-xyz[a+1],w=xyz[c+2]-xyz[a+2];
+   assert.ok(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-12,'triangle '+i/3);
+  }
+  const m={role,groom:true,mesh:{},frames:[]};
+  function pose(A){
+   m.frames[1]=A;
+   const faces=[{obj:{m:m.mesh}}];
+   dressFringe(m,faces,[0,1,0],[0,1,2]);
+   assert.equal(faces.length,2);
+   const {p,n,c}=faces[1].obj.m;
+   assert.ok(c.every(Number.isFinite));
+   for(let j=0;j<n.length;j+=3)assert.ok(Math.abs(Math.hypot(n[j],n[j+1],n[j+2])-1)<1e-6);
+   return p.slice();
+  }
+  const rest=[1,0,0,0,0,1,0,0,0,0,1,0];
+  assert.deepEqual(pose(rest),xyz);
+  const rotated=pose([0,0,1,.2,0,1,0,0,-1,0,0,-.1]);
+  for(let j=0;j<xyz.length;j+=3){
+   assert.ok(Math.abs(rotated[j]-.2-xyz[j+2])<1e-6);
+   assert.ok(Math.abs(rotated[j+2]+.1+xyz[j])<1e-6);
+  }
+  assert.deepEqual(pose(rest),xyz);
+ });
+}

@@ -1,4 +1,5 @@
 // Offline look development for the registered handover.
+import {dressFringe} from './motor-fringe.mjs';
 import {motorDepth} from './motor-depth.mjs';
 import {contactLight} from './motor-contact.mjs';
 
@@ -51,6 +52,7 @@ export function apronLight(room,actors,faces){
   const shadow=shadeMap(mesh,key,0),upper=shadeMap(mesh,local(unit([.36,.91,.18])),1);
   const [lampX,lampY,lampZ]=local(room.lamps[m.role==='rook'?0:1].map((x,k)=>x-actor.pos[k]));
   const rook=m.role==='rook';
+  dressFringe(m,faces,key,eye);
   for(let i=0,j=0;i<finish.length;i++,j+=3){
    const x=n[j],y=n[j+1],z=n[j+2];
    const dx=eye[0]-p[j],dy=eye[1]-p[j+1],dz=eye[2]-p[j+2];
@@ -81,14 +83,18 @@ export function apronLight(room,actors,faces){
     bright=(.32+.68*sky)*(.14+1.64*rim)*max(0,lit+.22)+.045*top**3*roof;
     cool=(.072+.46*rim)*high**2*(.4+.6*roof);
     const root=m.capShadow[i];
-    light*=1-.52*root;bright*=(rook?.95:.69)*(1-root);cool*=1-root;
+    light*=1-.21*root;bright*=(rook?.88:.41)*(1-root);cool*=1-root;
     warm*=.33*(1-root);
    }else if(skin){
     light=((face?.76:.55)+.32*front+.12*y+.39*wrap)*(.84+.16*roof);
     bright=sky*(.052+.74*rim)*max(0,lit+.03)+.045*spec*roof;
     cool*=.38;
     const heat=max(0,min(1,(xyz[j+1]-1.435)/.06));
-    if(face)light*=.81+.19*heat;
+    if(face){
+     light*=.73+.15*heat;
+     bright*=.89;
+     cool*=.67;
+    }
     if(blink[i]<0)light*=1-.41*min(1,-blink[i]*14);
    }
    // Both irises rotate in their own globe frames. Estimate lash
@@ -104,12 +110,13 @@ export function apronLight(room,actors,faces){
    }
    if(!hair)light*=.73+.27*floor;
    if(!hair&&!skin&&f!==3)light*=.88+.14*facing;
-   const fill=face?.026*sqrt(facing):0;
-   const amber=skin?.052*max(0,1-front):.016;
+   const fill=face?.012*sqrt(facing):0;
+   const amber=skin?.070*max(0,1-front):.016;
+   const flush=face&&!rook?.022*sqrt(facing):0;
    const bounce=face?.024*max(0,-y):0;
-   c[j]=albedo[j]*(light+amber)+fill+bright+.72*cool+bounce+warm;
+   c[j]=albedo[j]*(light+amber)+fill+bright+.72*cool+bounce+warm+flush;
    c[j+1]=albedo[j+1]*light+fill+bright*.74+.87*cool+.55*bounce+.67*warm;
-   c[j+2]=albedo[j+2]*(light-.5*amber)+fill+bright*.50+cool+.32*bounce+.40*warm;
+   c[j+2]=albedo[j+2]*(light-.5*amber)+fill+bright*.50+cool+.32*bounce+.40*warm-.4*flush;
   }
  }
 }

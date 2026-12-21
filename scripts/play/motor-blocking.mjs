@@ -4,6 +4,7 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node
 import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
 import {hangarAir} from './motor-lens.mjs';
+import {headMattes} from './motor-matte.mjs';
 import {apronLight} from './motor-light.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
@@ -336,14 +337,25 @@ const assets=studyAssets('.',{fromSource:true,overrides}),cache=new Map(),fit=re
 const samples=process.argv.includes('--supersample')?2:1;
 const rasterSize=width*samples+'x'+height*samples;
 const resolveFrame=samples===2?['scale='+width+':'+height+':flags=area']:[];
+const mattes=process.argv.includes('--head-mattes');
+if(mattes&&(!armFit||samples!==1))throw Error('Use the close-up wardrobe at native resolution for material IDs');
+const lighting=mattes?headMattes(wardrobe):armFit?{optics:hangarAir,illuminate:apronLight}:{};
 const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
-},width*samples,height*samples,{wardrobe,optics:armFit?hangarAir:null,illuminate:armFit?apronLight:null,adjust(r,m){room=r;models=m;pose(room,fit,time)}});
+},width*samples,height*samples,{wardrobe,...lighting,adjust(r,m){room=r;models=m;pose(room,fit,time)}});
 const attention=read('attention.json'),slide=read('slide.json');
 function take(t){
  time=t;
  return frame('pair',time,4.2+time);
+}
+if(mattes){
+ for(const t of [0,attention.seconds,reachCheck.seconds,slide.seconds]){
+  const pixels=take(t);
+  execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',rasterSize,
+   '-i','pipe:0','-frames:v','1','-y',join(out,Math.round(t*60)+'.png')],{input:pixels});
+ }
+ process.exit(0);
 }
 function tagBounds(){
  const plate=run('Landmarks.loanerTag().p'),turn=V.basis(.22);

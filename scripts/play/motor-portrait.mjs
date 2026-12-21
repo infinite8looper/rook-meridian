@@ -13,11 +13,18 @@ export function fitPortrait(m,groom,shadeFace){
    const r=Math.hypot(x/.095,h/.13,z/.115);
    const w=ease((y-1.535)/.085)*ease((r-.64)/.40);
    const dx=w*x/.107*groom[x<0?0:1],dy=w*Math.max(h,0)/.135*groom[2],dz=w*z/.119*groom[z<0?3:4];
+   // Lift the low sweep at the temple into the rest of the wave.
+   // The same continuous deformation applies to cap, locks and wisps.
+   const lift=m.role==='rook'?.021*ease((x+dx-.018)/.038)*ease((z+dz-.048)/.047)
+    *ease((1.727-y-dy)/.070)*ease((y+dy-1.568)/.04):0;
+   const temple=m.role==='rook'?
+    .011*ease((x+dx-.069)/.021)*ease((z+dz-.029)/.041)*ease((1.675-y-dy)/.049)*ease((y+dy-1.57)/.038):
+    .005*ease((-x-dx-.042)/.022)*ease((z+dz-.038)/.039)*ease((1.695-y-dy)/.046)*ease((y+dy-1.615)/.024);
    for(const p of [xyz,m.press.rest,m.press.end]){
-    p[j]+=dx;p[j+1]+=dy;p[j+2]+=dz;
+    p[j]+=dx;p[j+1]+=dy+lift+temple;p[j+2]+=dz;
    }
    const fade=ease((z-.048)/.035)*ease((1.69-y)/.08);
-   for(let k=0;k<3;k++)albedo[j+k]*=1-.6*fade;
+   for(let k=0;k<3;k++)albedo[j+k]*=1-.24*fade;
    continue;
   }
   if(m.finish[i]===2&&xyz[3*i+1]>1.32){
