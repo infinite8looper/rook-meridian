@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kade · ignition key grip</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(12px,2vw,32px);max-width:1960px;font:16px/1.45 system-ui;background:#10161a;color:#eceae5}
+small{font:12px ui-monospace,monospace;letter-spacing:.11em;color:#aed5de}
+h1{margin:.16em 0 .2em;font-weight:500;font-size:clamp(22px,3vw,36px)}
+nav{display:flex;flex-wrap:wrap;gap:1.5em;padding:.6em 0 1.1em}
+a{color:#a6dce9}
+p{margin:.3em 0;color:#ccd5dc;max-width:80ch}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+figure{margin:0;background:#1c262d;border-radius:6px;overflow:hidden}
+figcaption{padding:.55em .85em;color:#f0d199}
+img{display:block;width:100%;height:auto}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+</style>
+<header>
+<small>ROOK MERIDIAN &nbsp; / &nbsp; HEARTH MOTOR POOL &nbsp; / &nbsp; FRAME 132</small>
+<h1>Kade’s grip on the ignition key</h1>
+<p>Look for both fingertips resting on the enamel and the thumb clearing the brass loop. Each view shows the same pose at 2.20 seconds. Select a view for the full resolution.</p>
+<nav><a href="../reach/index.html">Compare with the painting</a><a href="../turn.mp4">Silent clip</a><a href="../voice.mp4">With dialogue</a></nav>
+</header>
+<main>
+<figure><a href="front.png"><img alt="Kade’s hand from the front" src="front.png"></a><figcaption>Front · Wrist and cuff</figcaption></figure>
+<figure><a href="above.png"><img alt="Top of the hand and key" src="above.png"></a><figcaption>Overhead · Finger spacing</figcaption></figure>
+<figure><a href="thumb.png"><img alt="Thumb and metal loop in profile" src="thumb.png"></a><figcaption>Profile · Thumb and clasp</figcaption></figure>
+<figure><a href="edge.png"><img alt="The two pads seen along the metal worktop" src="edge.png"></a><figcaption>Table height · Contact with the enamel</figcaption></figure>
+</main>
+</html>

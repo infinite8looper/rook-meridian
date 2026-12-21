@@ -5,6 +5,9 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
 
+import {enamel,fitGrip} from '../scripts/play/motor-grip.mjs';
+import {game} from '../scripts/game-vm.mjs';
+
 const path='docs/reference/motor-pool/';
 const read=name=>JSON.parse(readFileSync(path+name));
 test('the opening fit uses the current actor skeletons, with one lens and no stretched arms',()=>{
@@ -26,6 +29,39 @@ test('the opening fit uses the current actor skeletons, with one lens and no str
    }
   }
  }
+});
+
+test('contact requires solid enamel, excluding the opening and the raised fittings',()=>{
+ const run=game(),V=run('V'),turn=V.basis(.22);
+ const supports=enamel(run('Landmarks.loanerTag().p'),turn);
+ // Points are in millimetres, relative to the same centre as the hand.
+ const plate=(u,v)=>run('mountToWorld')([-20-v,8.8,u-4.4],[0,0,0],turn,1);
+ assert.ok(supports(plate(0,0)));
+ assert.ok(!supports(plate(1.6,35.7)),'triangular cutout');
+ assert.ok(!supports(plate(75,-10)),'past rim');
+});
+
+test('the thumb retains its thickness and middle flexion stays isolated',
+ {skip:!process.env.ROOK_FIT_COSTUME},()=>{
+ const run=game(),cast=run('motorCast');
+ const model=cast.install('kade',readFileSync(join(process.env.ROOK_FIT_COSTUME,'kade-19.bin')));
+ const {xyz,handPoints,press}=model;
+ // Transverse slices across the thumb root. The old blanket smoothing
+ // narrowed these sections to a thread in the overhead shot.
+ for(const h of [796,802,808,814]){
+  const section=handPoints.filter(j=>xyz[j]>.15&&Math.abs(xyz[j+1]*1000-h)<3&&xyz[j+2]>.09)
+   .map(j=>xyz[j]*1000);
+  assert.ok(section.length>=15&&Math.max(...section)-Math.min(...section)>14,'thumb at '+h);
+ }
+ const initial=press.end.slice(),angles=read('profiles.json').press;
+ const fit=fitGrip(model,run('V'),angles);
+ assert.equal(fit,fitGrip(model,run('V'),angles));
+ const [thumb,index,middle,ring,pinky]=fit.fingers;
+ assert.ok(index.includes(fit.index)&&middle.includes(fit.middle));
+ for(const j of [...thumb,...index,...ring,...pinky]){
+  assert.deepEqual(press.end.slice(j,j+3),initial.slice(j,j+3));
+ }
+ assert.ok(press.end[fit.middle]<initial[fit.middle]-.002);
 });
 
 for(const variant of ['standard','tailored']){
@@ -119,6 +155,17 @@ for(const variant of ['standard','tailored']){
     assert.ok(Math.abs(c[j]-b[j])<.03,'angular step at '+i);
     assert.ok(Math.abs(c[j]-2*b[j]+a[j])<.004,'jerk at '+i);
    }
+  }
+  let previousMiddle;
+  for(const {age,grasp:{index,middle,angle}} of sweep){
+   assert.ok(angle>0&&angle<.16);
+   for(const {point:[,gap],supported} of [index,middle]){
+    assert.ok(supported&&gap>=0&&gap<.2,'unsupported pad at '+age);
+   }
+   const distance=q=>Math.hypot(...q.map((x,i)=>x-middle.point[i]));
+   assert.ok(distance(index.point)>18&&distance(index.point)<24);
+   if(previousMiddle)assert.ok(distance(previousMiddle)<.2,'middle finger jumped at '+age);
+   previousMiddle=middle.point;
   }
   // On P and B the lip margins meet. Leave room for the tongue
   // and jaw, and avoid driving the soft tissues through each other.

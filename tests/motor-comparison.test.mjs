@@ -8,7 +8,7 @@ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 // Exercise the exported viewer's controller without a browser or audio
 // device. Decoder seeking and playback still require visual review.
-async function page(time=0,{silent=true,voice=true}={}){
+async function page(time=0,{silent=true,voice=true,grip=false}={}){
  const elements={};
  function element(){
   return {childNodes:[],append(n){this.childNodes.push(n)},setAttribute(k,v){this[k]=v},
@@ -23,7 +23,7 @@ async function page(time=0,{silent=true,voice=true}={}){
   measured:{kadeeyeL:{target:[3,7],actual:[23,18],error:23}},
   surfaces:{kadeLidsL:{target:[3,7],actual:[5,7],delta:[2,0]}}};
  const document={getElementById:id=>elements[id],createElement:element,addEventListener(){}};
- const fetch=async path=>path==='marks.json'?{json:()=>data}:{ok:path.endsWith('voice.mp4')?voice:silent};
+ const fetch=async path=>path==='marks.json'?{json:()=>data}:{ok:path.endsWith('grip/index.html')?grip:path.endsWith('voice.mp4')?voice:silent};
  runInNewContext(script,{document,fetch,requestAnimationFrame(){}});
  await new Promise(resolve=>setImmediate(resolve));
  return elements;
@@ -62,4 +62,12 @@ test('the review also supports silent films and stand-alone stills',async()=>{
  silent.prev.onclick();assert.equal(+silent.frame.value,0);
  const still=await page(0,{voice:false,silent:false});
  assert.ok(still.player.hidden);assert.ok(still.clip.hidden);
+});
+
+test('the grip inspection link follows the capture from any key',async()=>{
+ const visible=await page(2.2,{grip:true});
+ assert.equal(visible.grip.href,'../grip/index.html');
+ assert.equal(visible.gripLink.hidden,false);
+ const missing=await page(0);
+ assert.equal(missing.gripLink.hidden,true);
 });

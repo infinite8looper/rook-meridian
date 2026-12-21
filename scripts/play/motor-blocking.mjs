@@ -2,6 +2,7 @@
 // mutates gameplay geometry, the neutral archives or another review frame.
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {fitGrip,enamel} from './motor-grip.mjs';
 import {fitLids,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe} from './motor-drape.mjs';
 import {crossings} from './cast-crossings.mjs';
@@ -132,26 +133,16 @@ function through(start,mid,end,t,a,b,c){
  const [p,q,dt,u,m,n]=t<b?[start,mid,b-a,(t-a)/(b-a),0,speed]:[mid,end,c-b,(t-b)/(c-b),speed,0];
  return p+(q-p)*u*u*(3-2*u)+dt*u*(1-u)*(m*(1-u)-n*u);
 }
-// On the tailored hand pick a material point on the pressed finger
-// once. A rotation about the vertical will never change its height.
-function pressedTip({bones,press}){
- const [across,up,along]=V.basis(0,...profiles.press),p=press.end;
- const {w}=bones[1];
- let low=Infinity,tip;
- for(const j of press.pads){
-  const y=(p[j]-w[0])*up[1]-(p[j+1]-w[1])*along[1]-(p[j+2]-w[2])*across[1];
-  if(y<low){low=y;tip=Array.from(p.subarray(j,j+3))}
- }
- if(!tip)throw Error('No fingertip on key');
- return tip;
-}
-let contactPad;
 function pose(room,fit,time){
  const {eye,yaw,pitch,focal}=fit.camera,from=world(eye);
  room.camera=run('lookAt')(from,V.add(from,V.basis(yaw-Math.PI/2,pitch)[2]),2*Math.atan(.5*height/focal));
  const end=fit.slide;
  const push=phase(time,1.29,end.seconds),lean=phase(time,1.13,2.5);
  room.tag=world(V.mix(fit.plate,end.plate,push));
+ if(inspection){
+  const centre=V.add(room.tag,[-.046,.041,.022]);
+  room.camera=run('lookAt')(V.add(centre,inspection),centre,.345);
+ }
  room.pos=V.add(room.pos,berth);
  for(const actor of room.cast.filter(a=>a.restHands)){
   const rook=actor.role==='rook',{chest,belt,head,left,right}=fit[actor.role];
@@ -209,8 +200,8 @@ function pose(room,fit,time){
   if(!rook){
    actor.pad=V.add(room.tag,profiles.contact);
    if(wardrobe?.kade){
-    arms[1].contactPad=contactPad??=pressedTip(models.kade);
-    actor.pad=V.add(room.tag,[-.0196,.0096,.0076]);
+    arms[1].contactPad=fitGrip(models.kade,V,profiles.press).anchor;
+    actor.pad=V.add(room.tag,[-.0196,.00895,.0076]);
    }
   }
  }
@@ -266,7 +257,7 @@ function report(room,models,reference){
 const out=process.argv[2];
 if(!out||resolve(out)===resolve(source))throw Error('Specify a separate review directory');
 mkdirSync(out,{recursive:true});
-let room,models,time;
+let room,models,time,inspection;
 const costume=process.argv.slice(3).find(v=>!v.startsWith('--'));
 const wardrobe=costume?{rook:join(costume,'rook-17.bin')}:undefined;
 const overrides=costume?{'art/motor-rook-17.webp':join(costume,'motor-rook-17.webp')}:undefined;
@@ -396,6 +387,22 @@ if(workerData?.motorFrame){
  await new Promise(resolve=>parentPort.once('close',resolve));
  process.exit(0);
 }
+// Inspect the actual posed hand and prop together, without moving
+// the arm. The extra views are never used as the scene camera.
+if(process.argv.includes('--inspect-grip')){
+ if(!armFit)throw Error('Supply the turned cuffs and fitted hand for the inspection');
+ const folder=join(out,'grip');
+ mkdirSync(folder,{recursive:true});
+ for(const [id,eye] of Object.entries({front:[.45,.11,0],above:[.04,.48,0],
+  thumb:[.092,.076,.45],edge:[.41,.013,-.24]})){
+  inspection=eye;
+  const pixels=take(reachCheck.seconds);
+  execFileSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pixel_format','rgba','-video_size',rasterSize,
+   '-i','pipe:0','-frames:v','1',join(folder,id+'.png')],{input:pixels});
+ }
+ copyFileSync('scripts/play/motor-grip.html.in',join(folder,'index.html'));
+ process.exit(0);
+}
 const first=compare(out,'opening',0,targets);
 const next=compare(join(out,'attention'),'attention',attention.seconds,{...targets,...attention});
 for(const id in first.measured){
@@ -421,9 +428,9 @@ function tagCheck(plate,turn,model){
   high=Math.max(high,q[1]);vertices.push(q);
  }
  const count=vertices.length;
- // No need to sweep the thousands of faces below the lowest pad.
+ // Include every raised facet, even the thin rolled lip of the plate.
  for(let j=0;j<count;j+=3){
-  if(Math.max(vertices[j][1],vertices[j+1][1],vertices[j+2][1])>9.5)triangles.push([j,j+1,j+2]);
+  if(Math.max(vertices[j][1],vertices[j+1][1],vertices[j+2][1])>8.8)triangles.push([j,j+1,j+2]);
  }
  for(let j=0;j<index.length;j+=3){
   if(model.palm[index[j]]||model.palm[index[j+1]]||model.palm[index[j+2]])
@@ -456,13 +463,14 @@ function checkReach(){
  const cast=run('motorCast'),take=run(`age=>motorPoolParty(p.recruitment,
   {clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})`);
  const {plate,turn,edge}=tagBounds();
+ const supports=enamel(plate,turn);
  const stats=[],intersections=tagCheck(plate,turn,models.kade);
  for(let i=0;i<=Math.ceil(60*slide.seconds);i++){
   const age=Math.min(i/60,slide.seconds),r=take(age);
   pose(r,fit,age);
   cast.handLight(r);
   const {contacts,measured}=report(r,models,{...targets,...attention,...slide});
-  let pad,hits,rook=-Infinity,kade=Infinity;
+  let pad,hits,grasp,rook=-Infinity,kade=Infinity;
   for(const actor of r.cast.filter(a=>a.restHands)){
    const {mesh:{p},press,handPoints}=models[actor.role],basis=V.basis(actor.yaw);
    const rel=V.sub(actor.pos,r.tag);
@@ -478,6 +486,14 @@ function checkReach(){
     let j=press.pads[0];
     for(const q of press.pads)if(p[q+1]<p[j+1])j=q;
     pad=[point(j,0),point(j,1)-8.8,point(j,2)];
+    if(armFit){
+     const {index,middle,angle}=fitGrip(models.kade,V,profiles.press);
+     const measure=id=>{
+      const q=[point(id,0),point(id,1)-8.8,point(id,2)];
+      return {point:q,supported:supports(q)};
+     };
+     grasp={index:measure(index),middle:measure(middle),angle};
+    }
    }
   }
   const {seam,mesh:{p}}=models.kade;
@@ -495,7 +511,7 @@ function checkReach(){
   // detect a one-frame stop or reversal at a new guide.
   const motion=armFit?[...r.cast.find(a=>a.role==='rook').marks.head,...speaker.marks.head,
    ...speaker.marks.arms[1].clavicle,speaker.marks.arms[1].swivel,speaker.marks.arms[1].aim]:null;
-  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,speech:mouth,motion}:{})});
+  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,speech:mouth,motion,grasp}:{})});
  }
  writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
 }

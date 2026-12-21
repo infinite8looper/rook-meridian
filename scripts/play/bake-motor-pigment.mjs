@@ -7,6 +7,7 @@ import {roster,directory} from './cast-desk.mjs';
 import {game} from '../game-vm.mjs';
 import {clothFinish} from './tailor-finish.mjs';
 import {kadeFinish} from './kade-material.mjs';
+import {paintGrip} from './motor-grip.mjs';
 
 const [root,out,...roles]=process.argv.slice(2);
 if(!root||!out)throw Error('Pass the Reviews root and output directory');
@@ -17,7 +18,7 @@ for(const role of roles.length?roles:['rook','kade']){
  if(!rook&&role!=='kade')throw Error('Unknown fitted surface');
  const meshPath=process.env.MOTOR_CAST_DIR?join(process.env.MOTOR_CAST_DIR,basename(cast.path(role))):cast.path(role);
  const file=readFileSync(meshPath),start=8+file.readUInt32LE(4);
- const {mesh,xyz,meta}=cast.install(role,file),{uv,e,castIndex:idx}=mesh;
+ const actor=cast.install(role,file),{mesh,xyz,meta}=actor,{uv,e,castIndex:idx}=mesh;
  const row=roster().find(r=>r.id===role);
  if(row.study!==mesh.study)throw Error('Study and mesh differ');
  const {loadMotorStudy}=await import('./'+role+'-motor-export.mjs');
@@ -88,6 +89,7 @@ for(const role of roles.length?roles:['rook','kade']){
    rgb[3*i+j]=Math.min(218,Math.max(47,Math.round(128+128*boost*delta/(prior+12))));
   }
  }
+ if(role==='kade'&&meta.labels.includes('arm'))paintGrip(actor,rgb);
  const ppm=Buffer.concat([Buffer.from('P6\n'+w+' '+w+'\n255\n'),rgb]);
  const blob=execFileSync('cwebp',['-quiet','-q','94','-m','5','-o','-','--','-'],
   {input:ppm,maxBuffer:8*n});

@@ -137,7 +137,28 @@ def solve(worker, role):
     # Try a shrugged shoulder as well as a flat one, with a forearm
     # pointing inward. Keep both trials subject to the same constraints.
     seeds = [start]
-    if not pushing:
+    if pushing:
+        # Also start from an elbow-out reach with the wrist turned
+        # toward Rook. Neither seed depends on a previous solve.
+        seeds.append(
+            np.array(
+                [
+                    -0.04,
+                    -0.08,
+                    0.12,
+                    0.08,
+                    0.16,
+                    0.21,
+                    -0.13,
+                    0.16,
+                    -0.02,
+                    0.08,
+                    -0.11,
+                    0.0,
+                ]
+            )
+        )
+    else:
         seed = start.copy()
         seed[:3] = [-0.16, 0.19, 0.08]
         seed[3] = -0.03 if role == "rookL" else 0.03
