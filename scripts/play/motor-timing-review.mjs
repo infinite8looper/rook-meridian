@@ -14,7 +14,8 @@ const lean=perspective||process.argv.includes('--lean');
 const arc=lean||process.argv.includes('--head-arc');
 const seams=process.argv.includes('--seams');
 const contour=process.argv.includes('--contour');
-const coat=process.argv.includes('--coat');
+const mounts=process.argv.includes('--mounts');
+const coat=mounts||process.argv.includes('--coat');
 const arms=coat||process.argv.includes('--arms');
 const guardLink=arms&&existsSync(join(current,'shoulder','index.html'))?
  '<a href="shoulder/index.html">Shoulder from four angles</a>':'';
@@ -42,7 +43,8 @@ function halfway(take,name){
 }
 const beats=lean?[[halfway(current,'RHand'),'Hand halfway'],[halfway(current,'head'),'Head halfway · revised'],
  [halfway(before,'head'),'Head halfway · earlier'],[129,'Collar detail']]:[];
-const tip=coat?
+const tip=mounts?
+ 'Watch the brass sliders as the arm reaches. At Closest pass, check the strap beside the plate on the left of the picture. The lower view enlarges the other shoulder and its padded attachment. Use the four shoulder views to check depth.':coat?
  'Follow both straps through the lean. The lower view enlarges the collar and the two pocket flaps. Check the knit at the throat in Opening and the brass sliders in Push. The shoulder link shows four angles at Reach.':arms?
  'Top to bottom, check the fit of Kade’s shoulder pads, Rook’s crossed arms and Kade’s reaching wrist. Use Push for the end of the slide. Watch where the sleeve meets the left shoulder pad on the right of the picture.':perspective?
  'Follow Kade’s nose, chin and ear through the turn. Compare the timing with her wrist in the lower panel. Between shows an independent painting that was left out of the fit.':sheen?
@@ -79,7 +81,8 @@ for(const take of [before,current]){
   throw Error('Expected the 160-frame handover in '+take);
  inputs.push('-i',file);
 }
-const heads=coat?
+const heads=mounts?
+ 'split[wide][detail];[wide]crop=680:410:938:224[a];[detail]crop=340:176:1268:324,scale=680:352:flags=lanczos[b];[a][b]vstack':coat?
  'split[wide][detail];[wide]crop=680:410:938:224[a];[detail]crop=340:176:1108:398,scale=680:352:flags=lanczos[b];[a][b]vstack':arms?
  'split=3[shoulders][rook][reach];[shoulders]crop=640:224:962:316[s];[rook]crop=640:316:38:478[r];[reach]crop=640:256:554:548[k];[s][r][k]vstack=inputs=3':locks?
  'split[wide][close];[wide]crop=528:422:984:24[f];[close]crop=264:148:1060:62,scale=528:296[m];[f][m]vstack':
@@ -127,7 +130,7 @@ writeFileSync(join(current,'timing.html'),`<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth · ${coat?"Coat and harness":arms?"Arms and shoulders":perspective?"Head perspective":sheen?"Hair lighting":locks?"Hair detail":gaze?"Downward gaze":lean?"Head and hand":contour?"Lip contour":seams?"Collar and mouth":arc?"Head motion":guided?focus:"Timing"} comparison</title>
+<title>Hearth · ${mounts?"Shoulder mounts":coat?"Coat and harness":arms?"Arms and shoulders":perspective?"Head perspective":sheen?"Hair lighting":locks?"Hair detail":gaze?"Downward gaze":lean?"Head and hand":contour?"Lip contour":seams?"Collar and mouth":arc?"Head motion":guided?focus:"Timing"} comparison</title>
 <style>
 *{box-sizing:border-box}
 body{background:#10171c;color:#ede9de;font:16px/1.5 system-ui;margin:2vh auto;width:min(96vw,${portraits?1040:1488}px)}
@@ -143,9 +146,9 @@ figure{margin:1em auto;width:min(100%,${portraits?492:800}px);text-align:center}
 img{display:block;width:100%;height:auto;margin:.5em auto}
 ${refit?refitLayout:""}
 </style>
-<header><h1>${coat?"Hearth · Coat and harness":arms?"Hearth · Arms and shoulders":perspective?"Hearth · Kade’s turn":sheen?"Hearth · Hair lighting":locks?"Hearth · Kade’s hair":gaze?"Hearth · Kade’s gaze":lean?"Hearth · Head and hand":contour?"Hearth · Lip contour":seams?"Hearth · Collar and mouth":arc?"Hearth · Kade’s turn":speech?"Hearth · Kade’s speech":temples?"Hearth · Hair and ears":refit?"Hearth · Head alignment":lids?"Hearth · Eyes and speech":portraits?"Hearth · Portrait study":light?"Hearth · Lighting study":"Kade · "+(guided?focus+" fit":"The reach")}</h1>${speech||temples?'<a href="vowel.html">Open vowel ↗</a>':''}${lids?'<a href="proportions.html">Check proportions ↗</a>':''}${contour?'<a href="proportions.html#vowel-rounded/lips">Lip contours ↗</a>':''}${profiles?'<a href="speech/index.html">Front and profile ↗</a>':''}${traces?'<a href="motion.html">Motion capture ↗</a>':''}<a href="index.html">Full shot and painted guides ↗</a></header>
+<header><h1>${mounts?"Hearth · Shoulder mounts":coat?"Hearth · Coat and harness":arms?"Hearth · Arms and shoulders":perspective?"Hearth · Kade’s turn":sheen?"Hearth · Hair lighting":locks?"Hearth · Kade’s hair":gaze?"Hearth · Kade’s gaze":lean?"Hearth · Head and hand":contour?"Hearth · Lip contour":seams?"Hearth · Collar and mouth":arc?"Hearth · Kade’s turn":speech?"Hearth · Kade’s speech":temples?"Hearth · Hair and ears":refit?"Hearth · Head alignment":lids?"Hearth · Eyes and speech":portraits?"Hearth · Portrait study":light?"Hearth · Lighting study":"Kade · "+(guided?focus+" fit":"The reach")}</h1>${speech||temples?'<a href="vowel.html">Open vowel ↗</a>':''}${lids?'<a href="proportions.html">Check proportions ↗</a>':''}${contour?'<a href="proportions.html#vowel-rounded/lips">Lip contours ↗</a>':''}${profiles?'<a href="speech/index.html">Front and profile ↗</a>':''}${traces?'<a href="motion.html">Motion capture ↗</a>':''}<a href="index.html">Full shot and painted guides ↗</a></header>
 ${glide||hands||light?'<nav><a href="grip/index.html">Kade’s hand from four angles</a><a href="rook/index.html">Rook’s hands</a><a href="voice.mp4">Full shot with dialogue</a></nav>':''}
-<section><b>${speech||temples?'Earlier take':refit?'Earlier poses':lids?'Earlier expressions':glide?'Earlier reach':portraits?'Apron lighting':light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${coat?'Revised coat and harness':arms?'Revised arms and shoulder padding':perspective?'Refitted head turn':sheen?'Revised hair lighting':locks?'Individually fitted locks':gaze?'Refitted eyelids':lean?'Earlier lean and fitted collar':contour?'Revised lip contour':seams?'Reseated harness and neck':arc?'Continuous turn':speech?'Head turn and lip rounding':temples?'New hair and ears':refit?'Refitted poses':lids?'Corrected lid and lip motion':glide?'Recorded timing fit':portraits?'Refitted hair and skin lighting':light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
+<section><b>${speech||temples?'Earlier take':refit?'Earlier poses':lids?'Earlier expressions':glide?'Earlier reach':portraits?'Apron lighting':light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${mounts?'Fitted harness and rigid hardware':coat?'Revised coat and harness':arms?'Revised arms and shoulder padding':perspective?'Refitted head turn':sheen?'Revised hair lighting':locks?'Individually fitted locks':gaze?'Refitted eyelids':lean?'Earlier lean and fitted collar':contour?'Revised lip contour':seams?'Reseated harness and neck':arc?'Continuous turn':speech?'Head turn and lip rounding':temples?'New hair and ears':refit?'Refitted poses':lids?'Corrected lid and lip motion':glide?'Recorded timing fit':portraits?'Refitted hair and skin lighting':light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
 <video controls playsinline muted loop preload="auto" src="timing.mp4"></video>
 ${glide?'<section>'+[before,current].map(speeds).join('')+'</section><nav><span>Speed · 0 to 0.25 m/s</span><span style="color:#99e3ea">Wrist</span><span style="color:#edb76d">Elbow</span></nav>':''}
 <nav>
@@ -155,7 +158,7 @@ ${light||glide?'<button id="rate">Play at normal speed</button>':''}
 <output id="frame">Frame ${start}</output>
 ${guided?guides.map(([f,name])=>'<button data-frame="'+f+'">'+name+'</button>').join(''):'<button id="middle">Wrist halfway</button><button id="guide">Painted pose</button>'}
 </nav>
-${coat?'<nav aria-label="Clothing detail"><button data-sample="18">Throat seam</button><button data-sample="112">Shoulder turn</button><button data-sample="121">Chest straps</button><a href="slide/index.html">Full push frame</a>'+guardLink+'</nav>':
+${coat?'<nav aria-label="Clothing detail"><button data-sample="18">Throat seam</button><button data-sample="112">Shoulder turn</button><button data-sample="121">Chest straps</button>'+(mounts?'<button data-sample="128">Closest pass</button>':'')+'<a href="slide/index.html">Full push frame</a>'+guardLink+'</nav>':
  arms?'<nav aria-label="Arm detail"><button data-sample="112">Shoulder turn</button><button data-sample="116">Wrist halfway</button><button data-sample="120">Elbow halfway</button><a href="slide/index.html">Full push frame</a>'+guardLink+'</nav>':
  locks?'<nav aria-label="Hair detail"><button data-sample="30">First turn</button><button data-sample="119">Mid-lean</button><button data-sample="150">Crown detail</button></nav>':
  gaze?'<nav aria-label="Gaze samples"><button data-sample="16">Eyes turn</button><button data-sample="23">Eyes settle</button><button data-sample="119">Mid-lean</button></nav>':

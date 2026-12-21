@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
 import {headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
+import {chestHarness} from '../scripts/play/kade-harness.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {fitArms} from '../scripts/play/motor-arms.mjs';
 import {seatedRoll} from '../scripts/play/motor-yoke.mjs';
@@ -302,6 +303,33 @@ test('the guard sweep spots a moving triangle between clear poses',t=>{
  assert.equal(check(),false);
 });
 
+test('seated straps have closed seams and each slider lies in its own plane',()=>{
+ for(const side of ['Right','Left']){
+  const harness=chestHarness(side);
+  let sliders=0;
+  for(const {name,vertices,triangles} of harness){
+   const edges=new Set();
+   for(const face of triangles)for(let k=0;k<3;k++){
+    const a=face[k],b=face[(k+1)%3],key=a+','+b;
+    assert.ok(a!==b&&!edges.has(key),name+' duplicate edge');
+    edges.add(key);
+   }
+   for(const edge of edges)assert.ok(edges.has(edge.split(',').reverse().join(',')),name+' open seam');
+   if(!name.endsWith(' adjuster'))continue;
+   sliders++;
+   // Opposite points of each circular cross section give the centre
+   // of the brass rod. Test the full loop against three such centres.
+   const centres=vertices.filter((_,i)=>i%10===0).map((p,i)=>p.map((x,k)=>(x+vertices[i*10+5][k])/2));
+   const sub=p=>p.map((v,k)=>v-centres[0][k]);
+   const [a,b,c]=sub(centres[6]),[x,y,z]=sub(centres[12]);
+   const normal=[b*z-c*y,c*x-a*z,a*y-b*x];
+   assert.ok(Math.hypot(...normal)>400);
+   for(const p of centres)assert.ok(Math.abs(sub(p).reduce((s,v,k)=>s+v*normal[k],0))<1e-7);
+  }
+  assert.equal(sliders,5);
+ }
+});
+
 test('each shoulder guard stays rigid in its mount',()=>{
  for(const key of ['kadeL','kadeR']){
   const guard=read('guards.json')[key];
@@ -592,6 +620,15 @@ for(const variant of ['standard','tailored']){
   assert.ok(Math.abs(headDelay)<=5,'head timing relative to the wrist');
   const lag=halfway('RFArm')-halfway('RHand');
   assert.ok(lag>=2&&lag<=5,'elbow follows the wrist on the supported slide');
+  const mounts=JSON.parse(readFileSync(join(out,'mounts.json')));
+  assert.equal(mounts.length,sweep.length);
+  for(const [i,{age,arm,guards,harness,attached}] of mounts.entries()){
+   assert.equal(age,sweep[i].age);
+   assert.ok(harness<.001,'strap or hardware off chest at '+i);
+   assert.ok(Math.max(...guards)<.001,'guard deformation at '+i);
+   assert.deepEqual(attached,[true,true],'open shoulder support at '+i);
+   assert.ok(arm<2,'forearm cross section changed over 2 mm at '+i);
+  }
   for(const frame of sweep)assert.equal(frame.sleeveHit,false,'sleeve through jacket at '+frame.age);
   for(const frame of sweep)assert.equal(frame.guardHit,false,'guard crossing at '+frame.age);
   // Track the actual chest rotation. Locking its clock to the
@@ -694,7 +731,7 @@ test('the tailored portraits have no exposed pinholes during the handover',
   // At frame 121 the reaching strap previously vanished into the
   // shoulder pad. Also catch the far strap sinking into the support.
   const [reaching,braced]=row.arms.straps;
-  assert.ok(reaching>=20&&braced>=24,'hidden chest strap at '+i);
+  assert.ok(reaching>=45&&braced>=42,'hidden chest strap at '+i);
   assert.ok(forearm.every(w=>w>=90&&w<116),'Rook forearm at '+i);
   assert.ok(elbow.every(w=>w>=154&&w<180),'Rook elbow at '+i);
   // She looks down without blinking in this take. An earlier lid
@@ -709,8 +746,8 @@ test('the tailored portraits have no exposed pinholes during the handover',
   // Only the one-pixel exterior notch between the cheek and shoulder
   // was verified in the mesh. Keep every other opening under review.
   for(const gap of row.diagonal){
-   assert.deepEqual([i,gap.x,gap.y,gap.pixels],[115,1182,340,1]);
-   assert.deepEqual(gap.parts,['head','jacket','equipment']);
+   assert.deepEqual([i,gap.x,gap.y,gap.pixels],[129,1172,339,1]);
+   assert.deepEqual(gap.parts,['head','equipment']);
   }
   assert.deepEqual(row.collar,[],'detached skin inside the collar at '+i);
   assert.deepEqual(row.fringe,[],'detached skin below the hair at '+i);

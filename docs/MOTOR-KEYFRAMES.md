@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Coat and harness](http://127.0.0.1:9222/webbing/timing.html) · [Shoulder views](http://127.0.0.1:9222/webbing/shoulder/index.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/webbing/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/webbing/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/webbing/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/webbing/speech/index.html) · [Between at 144](http://127.0.0.1:9222/webbing/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/webbing/vowel.html) · [Proportions](http://127.0.0.1:9222/webbing/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/webbing/voice.mp4) · [Silent](http://127.0.0.1:9222/webbing/turn.mp4) · [Opening](http://127.0.0.1:9222/webbing/index.html) · [Look down](http://127.0.0.1:9222/webbing/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/webbing/reach/index.html) · [Push](http://127.0.0.1:9222/webbing/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/webbing/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/webbing/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/webbing/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/webbing/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Shoulder mounts](http://127.0.0.1:9222/saddle/timing.html) · [Shoulder views](http://127.0.0.1:9222/saddle/shoulder/index.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/saddle/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/saddle/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/saddle/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/saddle/speech/index.html) · [Between at 144](http://127.0.0.1:9222/saddle/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/saddle/vowel.html) · [Proportions](http://127.0.0.1:9222/saddle/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/saddle/voice.mp4) · [Silent](http://127.0.0.1:9222/saddle/turn.mp4) · [Opening](http://127.0.0.1:9222/saddle/index.html) · [Look down](http://127.0.0.1:9222/saddle/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/saddle/reach/index.html) · [Push](http://127.0.0.1:9222/saddle/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/saddle/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/saddle/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/saddle/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/saddle/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,13 +21,13 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/webbing" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/webbing" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/webbing" "$costume" --supersample --inspect-rook
-node scripts/play/motor-blocking.mjs "$out/webbing" "$costume" --supersample --inspect-shoulder
-node scripts/play/motor-mouth-review.mjs "$out/webbing/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/webbing/neutral"
-node scripts/play/motor-blocking.mjs "$out/webbing" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/saddle" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/saddle" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/saddle" "$costume" --supersample --inspect-rook
+node scripts/play/motor-blocking.mjs "$out/saddle" "$costume" --supersample --inspect-shoulder
+node scripts/play/motor-mouth-review.mjs "$out/saddle/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/saddle/neutral"
+node scripts/play/motor-blocking.mjs "$out/saddle" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -707,6 +707,29 @@ ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test tests/motor-blocking.test
 3. Inspect the padding under the strap separately from the plate. On each row from y 450 through 516, find the longest continuous run of equipment in x 1095–1219 on the reaching side and x 1340–1459 on the other. Store each side’s narrowest row per frame. The reaching side fell to zero at 121 on /armsfit/. It now measures 25 px there. Across 160 frames the minima are 22 and 27 px. This checks visibility from the scene camera. Use the four shoulder cameras for depth.
 4. Seat the raised binding around the moving neck. A preliminary fit showed isolated skin pixels inside the shirt for frames 0 through 21. Moving the knit out by up to 5 mm on the braced side of the throat cleared these. The sweep found no isolated collar patches, no gaps between left plate and sleeve and no guard crossing. The visible band now ranges from 7 to 16 px.
 5. Compare the painted opening and push at normal size before inspecting the enlarged collar. The new harness is more legible. The collar still flares out behind the neck, the brass sliders are rounder than in the painting and the guard lacks the segmented painted lip. Keep the independent 144 check outside the solver. It still differs by about 20 px. The audio track and recorded pose controls are identical to the earlier take. These checks do not establish visual approval.
+
+### Shoulder mounts
+
+[Earlier and revised harness](http://127.0.0.1:9222/saddle/timing.html) · [Four angles](http://127.0.0.1:9222/saddle/shoulder/index.html) · [Scene with audio](http://127.0.0.1:9222/saddle/voice.mp4)
+
+Keep the take from cf5241b0 in "$out/webbing". Use the fresh bake and review commands at the top. Supply the same face models and motion archive as above.
+
+~~~sh
+node scripts/play/motor-blocking.mjs "$out/coverage" "$costume" --audit-gaps
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/saddle"
+cmp "$out/webbing/sweep.json" "$out/saddle/sweep.json"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/webbing" "$out/saddle" "$out/ids" "$models" --arms --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/saddle"
+node scripts/play/motor-timing-review.mjs "$out/webbing" "$out/saddle" --mounts
+ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test tests/motor-blocking.test.mjs
+~~~
+
+1. Jeremy wants only small changes in body shape as joints bend. Fabric may stretch, hard fittings must retain their geometry. Separate the underlying skin, jacket, load-bearing leather and hard parts before fitting the pose. Preserve the arm and forearm lengths, grip, ear and neck seams. In motor-flex.mjs restore the radius lost to blended rotations on Kade’s reaching forearm, with a separate, partial correction on the sleeve. Do not apply a fabric fold to an arm or rigid component.
+2. Build the straps in kade-harness.mjs in chest coordinates. Cut the binding, stitching and felt backing along the same path. At each adjuster take one local frame for the entire metal loop and roller. Check its planarity and the orientation of every edge. Assign the complete harness to the chest, bypass the jacket loft and keep the ceramic on its own rigid mount. Fit each leather socket to the underside of the actual shell. The shoulder saddle overlaps the roll underneath. The new export has 482,236 vertices.
+3. For every output frame, measure the final hardware against the original chest transform. Measure the distances from four guard landmarks to all the attached vertices. Test the soft roll against both the sleeve and the harness and reject any ceramic cut through equipment or clothing. Record those diagnostics separately in mounts.json. The maximum guard distance change was 0.00035 mm or less, harness residual below 0.00007 mm. The largest change in twenty skin spans across the working forearm was 1.52 mm. These are local tests of Kade’s fit. They do not cover Rook’s wrist or establish realistic forces.
+4. Compare the full turn, especially 112, 121, 128 and 159. The straps remain at least 48 and 45 pixels wide in the measurement windows. The lone background sample at (1172,339) on 129 is open diagonally between cheek and equipment. Inspected the adjoining frames. The earlier frame 115 sample is gone. Sweep and audio compare exactly with /webbing/.
+5. Jeremy still sees too much space between the shell and the shoulder. Both soft seams touch, yet the top of the left shell is 26–30 mm above the sleeve peak along the chest’s vertical axis. Measure the distance and angle of the shell relative to the actual arm in several planes. Lower the shell, refit the fabric underneath and inspect in motion. He also wants physical checks on motion timing, joint loads and leverage.
 
 ## Motion reference
 

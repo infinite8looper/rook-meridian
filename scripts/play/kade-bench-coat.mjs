@@ -1,5 +1,6 @@
 // The seated coat has to clear the jaw and the neck through the
 // entire reach. Work on the local copy of the neutral study in mm.
+import {chestHarness,guardSocket} from './kade-harness.mjs';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 export function dressCoat(model){
  for(const part of model){
@@ -22,28 +23,17 @@ export function dressCoat(model){
     p[2]+=side*16;
    }
   }
-  if(name.endsWith('saddle return')){
-   for(let i=0;i<vertices.length;i++){
-    const v=Math.floor(i/5)/32;
-    vertices[i][1]-=25*(i%5)/4*Math.sin(Math.PI*v);
-   }
-  }
-  if(layer==='band'&&/chest |back |saddle |over shoulder/.test(name)){
-   for(const p of vertices){
-    const [x,y,z]=p,upper=ease((y-1320)/80);
-    p[0]+=Math.sign(x)*upper*11;
-    // Lay the front run over the padded shoulder. Preserve
-    // continuity across the saddle as z passes through zero.
-    const high=ease((y-1400)/45);
-    p[2]+=upper*Math.tanh(z/22)*(7+14*high);
-    p[1]+=upper*ease((y-1360)/102)*14;
-   }
-  }
+ }
+ // Replace the standing webbing as a unit, retaining the belt, wrist
+ // guards, studs, and both original ceramic shells and their fasteners.
+ for(let i=model.length-1;i>=0;i--){
+  const {name,layer}=model[i];
+  if(layer==='band'&&/^(Right|Left) (chest |back |saddle |over shoulder|bridge|box tab|tab |cross stitch)/.test(name))model.splice(i,1);
  }
  for(const side of ['Right','Left']){
-  const arch=model.find(m=>m.name===side+' over shoulder webbing');
   pocketFlap(model,side);
-  model.push(shoulderSupport(arch,side==='Right'?1:-1));
+  model.push(...chestHarness(side));
+  model.push(guardSocket(side,model.find(m=>m.name===side+' ceramic pauldron')));
   model.push(shoulderRoll(side==='Right'?1:-1));
   const outer=model.find(m=>m.name===side+' thermal collar');
   const inner=model.find(m=>m.name===side+' thermal facing');
@@ -178,42 +168,6 @@ function cushion(lining){
   const d=(side>0?17:39)*Math.sqrt(ease(5*Math.min(u,1-u,1-v)));
   return [x-(x-side*(125+10*v))*d/92,y-(y-1335)*d/142,z-(z+25)*d/107];
  });
-}
-
-// The harness is arched over the standing coat. Keep its own saddle
-// curve but roll a padded gusset down to the lower, seated shoulder.
-function shoulderSupport(arch,side){
- const vertices=[],triangles=[];
- const ring=28,rows=32;
- for(let j=0;j<=rows;j++){
-  const a=arch.vertices[13*j],b=arch.vertices[13*j+12];
-  const z=j/rows;
-  for(let i=0;i<ring;i++){
-   const t=i/ring*2*Math.PI,u=Math.cos(t),v=Math.sin(t);
-   const top=1-Math.abs(u)**4;
-   const edge=1.6*Math.sin(2*Math.PI*5*z);
-   vertices.push([
-    .5*(a[0]+b[0])+side*(32*u-2),
-    .5*(a[1]+b[1])-28+(v>0?23*top**.36:25*v)+edge,
-    .5*(a[2]+b[2])-Math.cos(Math.PI*z)*8
-   ]);
-   if(j){
-    const k=j*ring+i,n=j*ring+(i+1)%ring;
-    triangles.push([k-ring,n-ring,n],[k-ring,n,k]);
-   }
-  }
- }
- for(const j of [0,rows]){
-  const end=vertices.slice(j*ring,j*ring+ring);
-  const id=vertices.length;
-  vertices.push([0,1,2].map(k=>end.reduce((s,p)=>s+p[k],0)/ring));
-  for(let i=0;i<ring;i++){
-   const a=j*ring+i,b=j*ring+(i+1)%ring;
-   triangles.push(j?[a,b,id]:[b,a,id]);
-  }
- }
- if(side>0)for(const f of triangles)f.reverse();
- return {name:arch.name+' pad',kind:'cloth',layer:'jacket',finish:'twill',vertices,triangles};
 }
 
 // A sewn shoulder roll underneath the cut-back plate. The lower edge

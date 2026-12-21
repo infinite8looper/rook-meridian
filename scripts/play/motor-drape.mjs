@@ -169,7 +169,7 @@ function register(m,file,portrait=false,guards=null){
   // Loft the work coat and its standing collar in bind space. Keep
   // the stitched trim on the fabric and leave the shoulder bones,
   // ceramic shells and the fitted lower sleeves untouched.
-  if(portrait&&y>1.32&&/^(shirt|jacket|sleeve|equipment)$/.test(name)){
+  if(portrait&&y>1.32&&/^(shirt|jacket|sleeve)$/.test(name)){
    const outer=ease((Math.abs(x)-.081)/.075);
    const high=ease((y-1.32)/.128);
    const height=role==='rook'?(.057-.015*outer):.022*(1-outer);
@@ -180,21 +180,14 @@ function register(m,file,portrait=false,guards=null){
     p[j]+=x*collar*(.85+.31*outer);
    }
   }
-  // The top of the harness returns around the shoulder yoke. Compress
-  // the webbing into the padded back and loft the cloth beneath it.
-  // Apply the same displacement to the binding, stitching and sliders.
-  if(skin&&role==='kade'&&(name==='equipment'||name==='jacket')){
+  // The separately cut harness is already in chest coordinates.
+  // Only the padded cloth underneath it needs loft.
+  if(skin&&role==='kade'&&name==='jacket'){
    const rear=ease((-xyz[j+2]-.028)/.043)*ease((y-1.401)/.051)*
     ease((Math.abs(x)-.046)/.027)*ease((.133-Math.abs(x))/.032);
-   if(rear){
-    const strap=name==='equipment';
-    // Both upper brass adjusters sit against the leather. The export
-    // combines them with the darker webbing under a single label.
-    const brass=strap&&bytes[offset+10*i+6]>130&&y>1.458&&y<1.471&&xyz[j+2]<-.075;
-    for(const p of [xyz,m.press.rest,m.press.end]){
-     p[j+1]+=rear*(strap?-.002:.004)-(brass?.0016:0);
-     p[j+2]+=rear*(strap?.005:-.004)+(brass?.0018:0);
-    }
+   if(rear)for(const p of [xyz,m.press.rest,m.press.end]){
+    p[j+1]+=.004*rear;
+    p[j+2]-=.004*rear;
    }
   }
   // The short fringe throws shade across the roots above Kade's
@@ -271,7 +264,16 @@ function register(m,file,portrait=false,guards=null){
   const a=m.joins[k],b=m.joins[k+1];
   first[b]=first[a];second[b]=second[a];weight[b]=weight[a];
  }
- if(guards&&sleeve.length){gather(m,sleeve);m.flexSleeve=sleeveFlex(m,sleeve)}
+ if(guards&&sleeve.length){
+  gather(m,sleeve);
+  const cloth=sleeveFlex(m,sleeve),forearm=[];
+  for(let i=0;i<meta.vertices;i++){
+   const name=meta.labels[bytes[offset+10*i+9]];
+   if((name==='arm'||name==='liner')&&first[i]===8&&second[i]>=101&&second[i]<=133)forearm.push(i);
+  }
+  const tissue=sleeveFlex(m,forearm,{skin:true});
+  m.flexSleeve=(p,f)=>{cloth(p,f);tissue(p,f)};
+ }
  if(skin&&guards){
   const part=i=>meta.labels[bytes[offset+10*i+9]];
   fitArms(m,part);

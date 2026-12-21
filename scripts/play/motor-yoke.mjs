@@ -28,17 +28,9 @@ export function fitYoke(m,part){
    continue;
   }
   if(label==='equipment'){
-   // Follow the sternum through the chest run, returning to the
-   // clavicle across the saddle. Otherwise the advancing shoulder
-   // turns the whole front strap edge-on and buries its adjuster.
-   const front=ease((z-.008)/.057)*ramp,lower=1-ease((y-1.329)/.127);
-   const right=x>0;
-   if(first[i]===65)weight[i]*=1-ease((z+.040)/.093)*ramp*(right?.64:.12);
-   for(const p of layers){
-    p[j]+=front*(Math.sign(x)*(.21*(a-.098)+(right?.006:-.010))-.015*lower);
-    p[j+1]+=.029*front*lower-.001*ease((y-1.48)/.033);
-    p[j+2]+=front*(.012+(right?.34:.21)*(a-.094));
-   }
+   // The load-bearing strap and its rigid adjusters attach to the
+   // rib cage. None of the metal is blended across the arm joints.
+   first[i]=m.second[i]=65;weight[i]=0;
    weave(mesh,i,538+1320*x+600*z,1365+(1.51-y)*1430,.75);
    const fade=albedo[j]>.51?1.21:1.24;
    for(let k=0;k<3;k++)albedo[j+k]*=fade;

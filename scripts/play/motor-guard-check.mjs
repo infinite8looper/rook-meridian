@@ -8,6 +8,16 @@ export function guardCheck(model,file){
   (base,x,y)=>base||y>=1.19);
 }
 
+// The soft layers overlap at the sewn joins. Losing either overlap
+// would let a guard float even if it never pierced the jacket.
+export function shoulderContact(model,file,side){
+ const here=(_,x,y)=>side*x>0&&y>1.19;
+ const roll=/^pauldron-twill$/;
+ const meetsHarness=garmentCheck(model,file,roll,/^equipment$/,here);
+ const meetsSleeve=garmentCheck(model,file,roll,/^sleeve$/,here);
+ return ()=>meetsHarness()&&meetsSleeve();
+}
+
 // Test the reaching sleeve below the armhole against the lower jacket
 // through the movement. Exclude the seam where they are stitched.
 export function sleeveCheck(model,file){

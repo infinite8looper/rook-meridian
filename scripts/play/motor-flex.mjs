@@ -16,7 +16,7 @@ const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 // the expansion back in above it and around the sides.
 const free=(x,y,z)=>x<0?1:1-smooth((1128-y)/35)*smooth((-z-29)/25);
 
-export function sleeveFlex({first,second,weight,bones,xyz},indices){
+export function sleeveFlex({first,second,weight,bones,xyz},indices,{skin=false}={}){
  const regions=new Map();
  for(const i of indices){
   const a=first[i],b=second[i];
@@ -29,7 +29,7 @@ export function sleeveFlex({first,second,weight,bones,xyz},indices){
    regions.set(k,{a,b,center:shoulder?bone.s:bone.e,shoulder,points:[]});
   }
   const j=3*i;
-  regions.get(k).points.push([i,free(xyz[j],1000*xyz[j+1],1000*xyz[j+2])]);
+  regions.get(k).points.push([i,skin?1:free(xyz[j],1000*xyz[j+1],1000*xyz[j+2])]);
  }
  return (p,frames)=>{
   for(const {a,b,center,shoulder,points} of regions.values()){
@@ -40,7 +40,9 @@ export function sleeveFlex({first,second,weight,bones,xyz},indices){
    for(const [i,release] of points){
     const j=i*3,t=weight[i];
     const factor=1/Math.sqrt(Math.max(.09,1-t*(1-t)*loss))-1;
-    const scale=release*factor*(shoulder?.82:.74);
+    // The arm keeps its radius. Only the cloth can take up slack
+    // against the cuff or gather inside the elbow.
+    const scale=release*factor*(skin?1:shoulder?.82:.74);
     const dx=p[j]-u,dy=p[j+1]-v,dz=p[j+2]-w;
     const along=dx*x+dy*y+dz*z;
     p[j]+=scale*(dx-x*along);
