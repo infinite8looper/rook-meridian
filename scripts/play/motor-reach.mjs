@@ -58,3 +58,32 @@ export function headLean(seconds){
   angles:[-.029786*w,.001963*w,.000876*w]
  };
 }
+
+// Loaded slide. Frame, offset in frames, rate change, acceleration.
+// fit-motor-effort.py solves these against the original sweep. Interpolate
+// the offset rather than each joint so the planted hand stays on the key.
+const timing=[
+ [63.6,0.0,0.0,0.0],
+ [78.0,0.110368014,-0.012174026,-0.00947879],
+ [91.0,-1.192862432,-0.183576737,-0.005318671],
+ [104.0,-2.344878962,0.114183697,0.037430224],
+ [115.2,-0.0,0.170338936,-0.027173222],
+ [124.0,0.488432289,-0.031711289,-0.011402556],
+ [132.0,0.0,-0.082974598,-0.00529652],
+ [141.0,-0.956789041,-0.115162281,0.006287856],
+ [151.0,-0.906427348,0.167485869,0.021497172],
+ [159.0,0.0,0.0,0.0]
+];
+
+export function effortClock(seconds){
+ const frame=seconds*60;
+ if(frame<=timing[0][0]||frame>=timing.at(-1)[0])return seconds;
+ const i=timing.findIndex(row=>row[0]>=frame);
+ const [start,a,v,w]=timing[i-1],[stop,b,r,s]=timing[i];
+ const d=stop-start,t=(frame-start)/d,u=1-t;
+ // Position and the first two derivatives determine a quintic segment.
+ const p=a+v*d/5,q=b-r*d/5;
+ const offset=u**5*a+5*t*u**4*p+10*t*t*u**3*(2*p-a+w*d*d/20)
+  +10*t**3*u*u*(2*q-b+s*d*d/20)+5*t**4*u*q+t**5*b;
+ return seconds+offset/60;
+}

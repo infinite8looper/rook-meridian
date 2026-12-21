@@ -5,7 +5,7 @@ import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
 import {fittedHair} from './motor-fringe.mjs';
 import {filmLight} from './motor-fibres.mjs';
-import {slideTravel,reachLift,headTravel,headLean} from './motor-reach.mjs';
+import {effortClock,slideTravel,reachLift,headTravel,headLean} from './motor-reach.mjs';
 import {fitAudit} from './motor-constraints.mjs';
 import {faceAudit} from './motor-folds.mjs';
 import {headMattes,backgroundGaps,diagonalOpenings,collarPatches,armCoverage,visibleEyes} from './motor-matte.mjs';
@@ -157,6 +157,9 @@ function reachClock(time,mid,end,halfFrame){
  return time+(end-start)*(.5-half)*shape(u)/shape(half);
 }
 function pose(room,fit,time){
+ // The performance clock drives only articulated motion. Speech and
+ // blinks are sampled by the cast at the original recording time.
+ if(armFit&&!measuringGuards&&!process.argv.includes('--unloaded'))time=effortClock(time);
  const shoulderTime=armFit?reachClock(time,reachCheck.seconds,fit.slide.seconds,96):time;
  const {eye,yaw,pitch,focal}=fit.camera,from=world(eye);
  room.camera=run('lookAt')(from,V.add(from,V.basis(yaw-Math.PI/2,pitch)[2]),2*Math.atan(.5*height/focal));
@@ -945,7 +948,7 @@ function checkReach(){
      if(side>0&&frames===models.kade.frames){
       const a=r.cast.find(a=>a.role==='kade'),axes=V.basis(a.yaw);
       const marker=q=>runMount(q,a.pos,axes,1);
-      reachMarkers={RHand:marker(hand),RFArm:marker(elbow),RUArm:marker(shoulder),
+      reachMarkers={contact:Array.from(a.pad),RHand:marker(hand),RFArm:marker(elbow),RUArm:marker(shoulder),
        chest:marker(point(frames[65],[0,1.31,0])),head:marker(point(frames[1],[0,1.57,0]))};
      }
      armDrift=Math.max(armDrift,1000*Math.abs(length(shoulder,elbow)-length(s,e)),

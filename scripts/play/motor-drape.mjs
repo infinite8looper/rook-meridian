@@ -1,7 +1,7 @@
 // Offline shoulder fitting. Use the existing 33-section wrist rig and
 // measure its deformed surfaces through the same lens as the rehearsal.
 import {fitNormals} from './motor-face-fit.mjs';
-import {fitYoke,seatedRoll} from './motor-yoke.mjs';
+import {fitYoke,seatedRoll,shapeCrown} from './motor-yoke.mjs';
 import {fitArms} from './motor-arms.mjs';
 import {gather,sleeveFlex} from './motor-flex.mjs';
 import {readFileSync} from 'node:fs';
@@ -248,7 +248,11 @@ function register(m,file,portrait=false,guards=null){
    if(!v)continue;
    faces[v[0]].push(v[1],shell.get(idx[i+1])[1],shell.get(idx[i+2])[1]);
   }
-  for(let side=0;side<2;side++)seatInk(groups[side].plate,faces[side],paint[side],side);
+  for(let side=0;side<2;side++){
+   const {plate}=groups[side];
+   shapeCrown(plate,side);
+   seatInk(plate,faces[side],paint[side],side);
+  }
  }
  // Only the close-up cast uses these index buffers. Keep the scalp,
  // replace the broad stock strips with the fitted individual locks,

@@ -91,7 +91,10 @@ export function chestHarness(side){
   const r=Math.sin(t*Math.PI)**.5;
   const x=106+u*(17+16*r),z=-69+t*(working?164:145);
   const y=(working?1456:1473)+v*(15+17*r)-u*(working?13:6)-17*(2*t-1)**2;
-  return [s*x,y,z];
+  // Relieve the back of the working shoulder as it rolls forward.
+  // The opposite saddle sits lower under its shallow ceramic cap.
+  const uBack=Math.max(0,Math.min(1,(-z-10)/55));
+  return [s*x,working?y:y-19,working?z+17*uBack*uBack*(3-2*uBack):z];
  });
  // Each rectangular adjuster is one planar rigid fixture. Never map
  // its four corners separately onto the curvature of the strap.

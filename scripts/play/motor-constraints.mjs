@@ -28,9 +28,12 @@ function guardGauge(ids,p){
 
 export function fitAudit(model,file){
  const {xyz,meta,mesh:{p}}=model,bytes=readFileSync(file),start=8+bytes.readUInt32LE(4);
+ const shell=[[],[]],sleeve=[[],[]];
  const guard=[[],[]],equipment=[],rings=Array.from({length:10},()=>[]);
  for(let i=0;i<meta.vertices;i++){
   const j=3*i,label=meta.labels[bytes[start+10*i+9]];
+  if(label==='pauldron')shell[+(xyz[j]>0)].push(j);
+  if(label==='sleeve'&&xyz[j+1]>1.27)sleeve[+(xyz[j]>0)].push(j);
   if(label.startsWith('pauldron'))guard[+(xyz[j]>0)].push(j);
   if(label==='equipment'&&xyz[j+1]>1.15)equipment.push(j);
   if(label==='arm'&&xyz[j]>0){
@@ -59,6 +62,14 @@ export function fitAudit(model,file){
    harness=Math.max(harness,1000*Math.sqrt(dx*dx+dy*dy+dz*dz));
   }
   for(const [a,b,width] of spans)arm=Math.max(arm,Math.abs(length(p,a,b)-width));
-  return {harness,arm,attached:supports.map(touch=>touch()),guards:plates.map(measure=>measure())};
+  // Compare crown heights along the chest's vertical axis. These are
+  // surface extrema, not a thickness measurement through a common ray.
+  const top=ids=>{
+   let y=-Infinity;
+   for(const j of ids)y=Math.max(y,f[1]*p[j]+f[5]*p[j+1]+f[9]*p[j+2]);
+   return y;
+  };
+  const rise=shell.map((ids,i)=>1000*(top(ids)-top(sleeve[i])));
+  return {harness,arm,rise,attached:supports.map(touch=>touch()),guards:plates.map(measure=>measure())};
  };
 }

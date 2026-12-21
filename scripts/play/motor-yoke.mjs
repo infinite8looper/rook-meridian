@@ -2,6 +2,18 @@
 // metres. The surface IDs and skeleton stay fixed between poses.
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 
+// Cut the two crowns once in guard space. Lower the inner front
+// corner on the braced side while preserving clearance at the back.
+// Include the lining, roll and fasteners before mounting the assembly.
+export function shapeCrown(plate,working){
+ for(let k=0;k<plate.length;k+=4){
+  const crown=ease((plate[k+2]-1.37)/.10);
+  const lip=ease((plate[k+3]+.030)/.069);
+  plate[k+2]-=working?.005*crown:.017*crown+.004*lip;
+  if(!working)plate[k+3]+=.003*crown;
+ }
+}
+
 // Compress the bottom and back of the left shoulder roll against the
 // braced arm. Keep the front edge under the lip of the rigid ceramic.
 export function seatedRoll(x,y,z){

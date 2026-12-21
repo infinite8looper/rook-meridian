@@ -230,9 +230,22 @@ def sleeve_motion(folder):
     return rows
 
 
-def compare(before, after, mattes, models, report=False, refit=False, speech=False, arms=False):
+def compare(before, after, mattes, models, report=False, refit=False, speech=False, arms=False, retimed=False):
     rows = {}
-    if arms:
+    if retimed:
+        previous, current = [json.loads((folder/"sweep.json").read_text()) for folder in (before, after)]
+        if arms or refit or len(previous) != 160 or len(current) != 160:
+            raise ValueError("Expected two complete takes for retiming")
+        for i, (a, b) in enumerate(zip(previous, current)):
+            if i in (0, 64, 132, 159):
+                for key in ("motion", "plate", "grasp", "thorax"):
+                    if a[key] != b[key]:
+                        raise ValueError(f"Changed guide {i}, {key}")
+            for row in (a, b):
+                del row["speech"]["gap"]
+            if a["age"] != b["age"] or a["speech"] != b["speech"]:
+                raise ValueError(f"Changed dialogue timing at {i}")
+    elif arms:
         if refit or sleeve_motion(before) != sleeve_motion(after):
             raise ValueError("The arm comparison requires identical poses and hand contacts")
     elif refit:
@@ -312,4 +325,4 @@ if __name__ == "__main__":
         sys.exit(0)
     compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:],
             refit="--refit" in sys.argv[5:], speech="--speech" in sys.argv[5:],
-            arms="--arms" in sys.argv[5:])
+            arms="--arms" in sys.argv[5:], retimed="--retimed" in sys.argv[5:])

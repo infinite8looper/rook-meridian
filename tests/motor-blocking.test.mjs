@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
-import {headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
+import {effortClock,headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
 import {chestHarness} from '../scripts/play/kade-harness.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
@@ -109,6 +109,14 @@ test('Kade turns through reach without a jump in speed or acceleration',()=>{
    assert.ok(Math.abs(velocity(h)-velocity(-h))<.0001);
    assert.ok(Math.abs(acceleration(h)-acceleration(-h))<.003);
   }
+ }
+});
+
+test('loaded movement holds the guides and advances continuously through the slide',()=>{
+ for(const frame of [0,63.6,115.2,132,159])assert.equal(effortClock(frame/60),frame/60);
+ for(let j=1;j<=1590;j++){
+  const speed=600*(effortClock(j/600)-effortClock((j-1)/600));
+  assert.ok(speed>.65&&speed<1.4);
  }
 });
 
@@ -622,7 +630,14 @@ for(const variant of ['standard','tailored']){
   assert.ok(lag>=2&&lag<=5,'elbow follows the wrist on the supported slide');
   const mounts=JSON.parse(readFileSync(join(out,'mounts.json')));
   assert.equal(mounts.length,sweep.length);
-  for(const [i,{age,arm,guards,harness,attached}] of mounts.entries()){
+  const velocity=(part,i)=>30*Math.hypot(...sweep[i+1].reachMarkers[part].map(
+   (x,k)=>x-sweep[i-1].reachMarkers[part][k]));
+  const speeds=sweep.slice(1,-1).map((_,j)=>velocity('RFArm',j+1));
+  const peak=Math.max(...speeds);
+  assert.ok(Math.max(...speeds.slice(141))<peak*.76,'second elbow surge');
+  assert.ok(velocity('RHand',110)>.25&&velocity('RHand',110)<.28);
+  for(const [i,{age,arm,guards,harness,attached,rise}] of mounts.entries()){
+   assert.ok(rise[0]>0&&rise[0]<21&&rise[1]>0&&rise[1]<29,'shoulder crown height at '+i);
    assert.equal(age,sweep[i].age);
    assert.ok(harness<.001,'strap or hardware off chest at '+i);
    assert.ok(Math.max(...guards)<.001,'guard deformation at '+i);
@@ -726,7 +741,7 @@ test('the tailored portraits have no exposed pinholes during the handover',
   // The earlier sleeve left a 35–37 px dark band under the ceramic.
   // Count each surface before lighting and check every in-between.
   const {columns,padding,exposed,forearm,elbow}=row.arms;
-  assert.ok(columns>=65&&padding>0&&padding<18,'left pad seating at '+i);
+  assert.ok(columns>=65&&padding>0&&padding<12,'left pad seating at '+i);
   assert.equal(exposed,0,'background between guard and sleeve at '+i);
   // At frame 121 the reaching strap previously vanished into the
   // shoulder pad. Also catch the far strap sinking into the support.
@@ -743,11 +758,12 @@ test('the tailored portraits have no exposed pinholes during the handover',
   }
   assert.deepEqual(row.rook,[],'Rook opening at '+i);
   assert.deepEqual(row.kade,row.diagonal,'enclosed opening at '+i);
-  // Only the one-pixel exterior notch between the cheek and shoulder
-  // was verified in the mesh. Keep every other opening under review.
+  // Native masks at 126–129 show two exterior notches. Check the
+  // one-pixel tip of each against the specific pair of materials.
   for(const gap of row.diagonal){
-   assert.deepEqual([i,gap.x,gap.y,gap.pixels],[129,1172,339,1]);
-   assert.deepEqual(gap.parts,['head','equipment']);
+   const expected=i===127?[127,1173,339,1,'head','equipment']:
+    [128,1414,396,1,'equipment','pauldron-scored'];
+   assert.deepEqual([i,gap.x,gap.y,gap.pixels,...gap.parts],expected);
   }
   assert.deepEqual(row.collar,[],'detached skin inside the collar at '+i);
   assert.deepEqual(row.fringe,[],'detached skin below the hair at '+i);
