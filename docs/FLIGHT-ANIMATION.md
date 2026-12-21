@@ -48,6 +48,20 @@ node scripts/play/maneuver-study.mjs "$root/dart/rear" --movie --dart --oblique
 node --test tests/{rocket-wake,missile-rack-seating,drive-exhaust}.test.mjs
 ```
 
+## Flight Dart impact
+
+[Frame 12 guide](reference/dart-impact/flash.png) · [Built-in imagegen prompt and input](reference/dart-impact/flash-prompt.txt) · [Profile](http://127.0.0.1:9222/impact/) · [Second angle](http://127.0.0.1:9222/impact/rear/)
+
+A temporary pilot fires at a stationary fighter 510 units ahead. The real projectile reaches the collision surface on tick 384 at 60 Hz. The target survives with 65.55 of 90 shield. Restart the shot clock at contact and render 77 samples. Both cameras follow the same collision. Compare the center at 42.35% across and 52.10% down with the guide, the direction of the cooling fragments, the brightness on the nose, the second vent at 32 and the final one at 48. Inspect the other angle for projected streaks passing through the hull.
+
+The strongest nearby flash warms exposed surfaces. A deterministic spray of up to 36 fragments and their trails shares the drive particle batch. The supporting vapor still uses additive textures on diverging world positions and is rounder than the painting. The isolated study uses software depth, approximates additive blending and omits secondary glare and HUD passes. Watch the actual shader and shield response in practice before visual approval.
+
+```sh
+node scripts/play/maneuver-study.mjs "$root/impact" --movie --impact
+node scripts/play/maneuver-study.mjs "$root/impact/rear" --movie --impact --oblique
+node --test tests/{blast-motion,guided-blast*,mine-area-blast}.test.mjs
+```
+
 ## Remaining motion families
 
 These are review obligations, including variants and mission-specific overrides. Use the [physical inventory](VISUAL-INVENTORY.md) for individual models and locations. Each row needs separate evidence before it can close.

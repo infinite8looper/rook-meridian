@@ -562,6 +562,7 @@ class SpaceRenderer{
   uniform float portraitFit;
   uniform vec3 scale;
   uniform vec2 caseFinish;
+  uniform vec4 blastLight;
   uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
@@ -2143,6 +2144,13 @@ class SpaceRenderer{
      }
      linear=mix(sectorLit,linear,systemAmbient.a);
     }
+    if(blastLight.w>0.){
+     vec3 toward=blastLight.xyz+fromEye;
+     float rangeToFlash=max(.001,length(toward));
+     float heat=max(0.,1.-rangeToFlash/blastLight.w);
+     float facing=max(0.,dot(n2,toward/rangeToFlash));
+     linear+=heat*heat*facing*(albedo+.085)*vec3(5.8,1.9,.34);
+    }
     if(mode==34){
      // The survey deck sits in shadow under its pressure shell. Admit
      // starlight down the launch lane and spill the alarm onto the wall.
@@ -2915,6 +2923,12 @@ class SpaceRenderer{
    gl.uniform1f(this.loc(this.geo,'boothLight'),camera.boothLight??0);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
+  const flash=camera.blastLight;
+  if(flash||this.hadFlash){
+   const relative=flash?V.sub(flash.pos,camera.eye):[0,0,0];
+   gl.uniform4f(this.loc(this.geo,'blastLight'),...relative,flash?.reach||0);
+   this.hadFlash=!!flash;
+  }
   gl.uniform1f(this.loc(this.geo,'cloudReflection'),systemLighting?.unlitSky?1:0);
   gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
  }
@@ -3381,6 +3395,8 @@ class SpaceRenderer{
   const relative=V.sub(pos,this.cam.eye),eye=basis.map((axis,i)=>-V.dot(relative,axis)/scale[i]);
   const offset=this.cam.basis.map(axis=>V.dot(relative,axis)),matrix=this.cam.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
   const lamp=o.mode===13?(o.color==='#ffffff'?[.1,.83,.54]:[-.90,.05,.44]):this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,pos)):[-.52,.69,-.49];
+  const flash=this.cam.blastLight;
+  const flashLocal=flash&&o.mode===0?basis.map(axis=>V.dot(axis,V.sub(flash.pos,pos))):null;
   const lighting=o.lights;
   const sourceAxes=lighting?.rays.map(ray=>basis.map((axis,i)=>V.dot(axis,ray.axis)/scale[i]));
   const light=basis.map((axis,i)=>V.dot(axis,lamp)/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
@@ -3569,6 +3585,10 @@ class SpaceRenderer{
    // before multiplying the painted metal and keep luminous glass clear.
    if(plated&&lighting){
     redLight=redLight**(1/2.2);greenLight=greenLight**(1/2.2);blueLight=blueLight**(1/2.2);
+   }
+   if(flashLocal){
+    const k=blastOnTriangle(flashLocal,flash.reach,p,i,scale,nx,ny,nz);
+    redLight+=k*2.3;greenLight+=k*.91;blueLight+=k*.23;
    }
    if(o.bellSkips&&Math.abs(p[i])>1.4&&p[i+1]<.1){
     const k=p[i]<0?0:2;

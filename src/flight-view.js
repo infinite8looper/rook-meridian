@@ -555,6 +555,8 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
 }
 function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
+ const flash=detonationLight(eventsFX,camera.eye);
+ if(flash)camera={...camera,blastLight:flash};
  const sphere=step()?.sphere&&p.system==='Omicron Major'&&!outerSphereActive()&&!innerSphereActive(),inside=camera.eye[2]>=120;
  const core=inLairCore(),plasma=inLairPocket()&&p.mission.lairChart&&!core;
  if(core)coreLighting.update(p.mission.expeditionState.plasmaWatch.clock);

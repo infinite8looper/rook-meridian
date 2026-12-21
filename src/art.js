@@ -186,6 +186,101 @@ function effect3D(type,pos,size){
  }
  eventsFX.push(f);
 }
+// A contact flash sheds a fixed fan of fine ejecta. Re-evaluating at a
+// given age is independent of draws, camera and the simulation RNG.
+const blastSprays=new WeakMap();
+function ejectaFor(event){
+ let spray=blastSprays.get(event);
+ if(spray)return spray;
+ const rand=seeded('Hot flakes '+event.roll);
+ const axis=event.vents[0].axis;
+ spray=Array.from({length:36},(_,i)=>{
+  const z=rand()*2-1,a=rand()*Math.PI*2,k=Math.sqrt(1-z*z);
+  const dir=[k*Math.cos(a),z,k*Math.sin(a)];
+  const ray=V.unit(V.add(dir,V.mul(axis,(i%3-1)*.54)));
+  const delay=rand()*.062,life=.23+rand()*.46,velocity=1.4+rand()*5.4;
+  return {ray,delay,life,velocity,heat:.4+.6*rand(),scale:.54+rand(),spin:rand()*15};
+ });
+ blastSprays.set(event,spray);
+ return spray;
+}
+function queueBlastSpray(r,event){
+ if(!r.jets||!event.vents.length||event.age>=event.ttl*.76)return;
+ const proj=r.project(event.pos);
+ if(proj.z<.25)return;
+ const px=event.size*(r.canvas?.height||720)/(2*(r.lens?.[1]||.6)*proj.z);
+ if(px<4)return;
+ const radius=px/(r.canvas?.height||720);
+ if(Math.abs(proj.x-.5)>.5+radius*2||Math.abs(proj.y-.5)>.5+radius*2)return;
+ const jet={blast:event,origin:event.pos,pixels:px,core:0};
+ if(r.gl)r.jets.push(jet);else r.faces.push({jet,proj});
+}
+
+function visitBlastPackets({blast:f,pixels},emit){
+ const life=f.age/f.ttl;
+ const spray=ejectaFor(f),count=6+30*smoothStep(clamp((pixels-4)/94,0,1));
+ for(let i=0;i<count;i++){
+  const p=spray[i],age=life-p.delay;
+  if(age<0||age>=p.life)continue;
+  const t=age/p.life;
+  // Individual fragments drift ballistically. Fast grains cool first.
+  const distance=f.size*(.037+age*p.velocity);
+  const center=V.add(f.pos,V.mul(p.ray,distance));
+  const hot=smoothStep(Math.min(1,age*90))*((1-t)**1.65)*p.heat;
+  const light=hot*Math.min(1,count-i)*smoothStep(Math.min(1,(pixels-4)/12));
+  const tint=V.mix([1,.135,.035],[1,.78,.42],hot);
+  const radius=f.size*Math.max(.004,1.12/pixels)*p.scale;
+  const spark=radius*(i%4===0?2.4:1.24);
+  emit(center,p.ray,spark,spark*(1.1+1.5*Math.abs(Math.sin(p.spin+age*23))),tint,
+   light*(1.32+.24*Math.cos(age*27+p.spin)),0,t);
+  // The cooling film trails back along the same path, never in front.
+  const half=Math.min(distance*.51,f.size*(.03+.027*p.velocity)*(1-.52*t));
+  emit(V.sub(center,V.mul(p.ray,half*.74)),p.ray,radius*.84,half,
+   [1,.32,.08],light*.81,0,t);
+ }
+}
+// Pick the strongest apparent flash once per camera. Give the material
+// shader a finite reach and an unsaturated warm falloff on nearby hulls.
+function detonationLight(events,eye){
+ let best=0,light=null;
+ for(const f of events){
+  if(f.type!=='detonation')continue;
+  const phase=f.age/f.ttl;
+  if(phase<0||phase>=.52)continue;
+  const fade=1-smoothStep(phase/.52);
+  const reach=f.size*1.85*fade;
+  const score=reach/Math.max(1,dist(eye,f.pos));
+  if(score>best){best=score;light={pos:f.pos,reach}}
+ }
+ return light;
+}
+function blastOnTriangle(lamp,reach,p,i,scale,nx,ny,nz){
+ const dx=lamp[0]-(p[i]+p[i+3]+p[i+6])*scale[0]/3;
+ const dy=lamp[1]-(p[i+1]+p[i+4]+p[i+7])*scale[1]/3;
+ const dz=lamp[2]-(p[i+2]+p[i+5]+p[i+8])*scale[2]/3;
+ const d=Math.max(.001,Math.hypot(dx,dy,dz));
+ if(d>=reach)return 0;
+ const x=nx/scale[0],y=ny/scale[1],z=nz/scale[2];
+ return (1-d/reach)**2*Math.max(0,(x*dx+y*dy+z*dz)/((Math.hypot(x,y,z)||1)*d));
+}
+// Two opposing lobes leave the hot center at different speeds. Their
+// centers live in world space, so a reverse angle changes the silhouette.
+function scatterVapor(r,f,pt,rad,t,strength){
+ const path='art/fx-detonation.webp',first=f.vents[0],second=f.vents[1];
+ const reach=r.project?.(pt)?.z;
+ const pixels=reach>0?rad*(r.canvas?.height||720)/(2*(r.lens?.[1]||.6)*reach):0;
+ const weight=second?smoothStep(clamp((pixels-24)/75,0,1))*smoothStep(Math.min(1,7*t)):0;
+ r.card(path,pt,rad*(1-.32*weight),first.twist+t*.13,1,strength*(1-.13*weight),true);
+ if(weight<=0)return;
+ const axis=V.unit(V.add(second.axis,V.mul(first.axis,.54)));
+ for(const sign of [-1,1]){
+  const v=f.vents[sign===1?1:2]||first;
+  const travel=rad*sign*(sign===1?.32:.245)*(.54+.81*t);
+  const center=V.add(pt,V.mul(axis,travel));
+  const angle=v.twist+sign*t*.42;
+  r.card(path,center,rad*(sign===1?.54:.65),angle,sign,.41*strength*weight*(1-.66*t),true);
+ }
+}
 function renderDetonations(r,events=eventsFX){
  for(const f of events){
   if(f.type==='emp'){
@@ -202,12 +297,18 @@ function renderDetonations(r,events=eventsFX){
    continue;
   }
   if(f.type!=='detonation')continue;
+  queueBlastSpray(r,f);
   for(const [i,v] of f.vents.entries()){
    const age=f.age-v.delay;if(age<0)continue;const t=age/v.span,size=f.size,axis=v.axis;
-   const offset=(i?.24:0)+.29*(1-Math.exp(-age*2.8)),pt=V.add(f.pos,V.mul(axis,size*offset));
+   const spread=1-Math.exp(-age*2.8);
+   const offset=i?.14+.26*spread:.15*spread,pt=V.add(f.pos,V.mul(axis,size*offset));
    if(t<1){
-    const strength=(1-t)**1.65,rad=size*(i?.62:1.5)*(.18+.82*(1-Math.exp(-5*t)));
-    if(Art.image('art/fx-detonation.webp'))r.card('art/fx-detonation.webp',pt,rad,v.twist+t*.13,i%2?-1:1,strength,true);
+    const strength=(1-t)**1.65*(i?.72*smoothStep(Math.min(1,t*10)):1.05);
+    const rad=size*(i?.68:1.32)*(.18+.82*(1-Math.exp(-5*t)));
+    if(Art.image('art/fx-detonation.webp')){
+     if(!i)scatterVapor(r,f,pt,rad,t,strength);
+     else r.card('art/fx-detonation.webp',pt,rad,v.twist+t*.13,i%2?-1:1,strength,true);
+    }
     r.glow(pt,i?'#ffae69':'#ffdfac',size*(i?.40:.86)*strength);
    }
    const fragment=V.add(f.pos,V.mul(axis,size*(.2+age*(.41+.035*i))));

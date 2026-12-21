@@ -1,5 +1,6 @@
 // Exercise the production pilot, input, exhaust and equipment draw paths.
 // A fixed chase camera and dark neutral surround isolate the nozzle edges.
+import {projectBlast} from './impact-projection.mjs';
 import {game} from './seed-chapter.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 import {mkdirSync,writeFileSync,copyFileSync,readFileSync,mkdtempSync,renameSync,rmSync} from 'node:fs';
@@ -7,18 +8,18 @@ import {join} from 'node:path';
 import {execFileSync,spawn} from 'node:child_process';
 import {once} from 'node:events';
 const [folder,...flags]=process.argv.slice(2);
-const dart=flags.includes('--dart');
+const impact=flags.includes('--impact'),dart=flags.includes('--dart')||impact;
 const movie=flags.includes('--movie'),oblique=flags.includes('--oblique');
 if(!folder)throw Error('Supply a fresh local capture directory');
 mkdirSync(folder,{recursive:true});
 const {run}=game(),assets=studyAssets('.',{fromSource:true}),cache=new Map();
 const w=1280,h=800;
-const render=run(`(texture,width,height,oblique,projectile)=>{
+const render=run(`(texture,width,height,oblique,projectile,impact,projectBlast)=>{
  const r=renderer;
  Object.assign(r,{gl:null,canvas:{width,height},mesh:SpaceRenderer.prototype.mesh,
   project:SpaceRenderer.prototype.project,prepareMesh:SpaceRenderer.prototype.prepareMesh,
   glow(){},beam(){},cache:new Map(),jets:[]});
- const fov=projectile?.38:.74,f=height/(2*Math.tan(fov/2));
+ const fov=impact?.86:projectile?.38:.74,f=height/(2*Math.tan(fov/2));
  const surface=Object.assign(Object.create(DeckRaster.prototype),{width,height,sx:f,sy:f,
    frame:{data:new Uint8ClampedArray(width*height*4)},depth:new Float32Array(width*height),
    joints:new WeakMap(),blocks:new WeakMap(),texture,vertices:Array.from({length:3},()=>new Float64Array(9))});
@@ -26,10 +27,19 @@ const render=run(`(texture,width,height,oblique,projectile)=>{
  flight.pos=[0,0,0];flight.direction=V.basis();flight.yaw=flight.pitch=flight.roll=0;
  const hull=shipMesh(ship().model);
  if(!hull.maneuverPorts)throw Error('Expected a hull with lateral thrusters');
- let round;
+ let round,mark,burst;
  if(projectile){
-  focusId=makeEnemy([0,0,510],false,0).id;
+  if(impact)Math.random=seeded('Burst');
+  mark=makeEnemy([0,0,510],false,0,impact?{model:0}:null);
+  focusId=mark.id;
   secondary();round=bolts.at(-1);
+  if(impact){
+   for(let i=0;i<850&&!burst;i++){
+    simTime+=1/60;updateProjectile(round,1/60);
+    burst=eventsFX.find(e=>e.type==='detonation');
+   }
+   if(!burst)throw Error('No impact');
+  }
   if(!round?.missileModel)throw Error('Flight Dart did not leave the rack');
  }
  return (frame,draw)=>{
@@ -37,7 +47,16 @@ const render=run(`(texture,width,height,oblique,projectile)=>{
   r.lens=[width/(2*f),height/(2*f)];
   r.faces=[];r.jets=[];
   Art.image=()=>null;
-  if(projectile){
+  if(impact){
+   burst.age=frame/60;
+   const aim=V.mix(burst.pos,mark.pos,.35);
+   r.cam=lookAt(V.add(aim,oblique?[-22,11,-25]:[30,13,-14]),aim,fov);
+   r.cam.blastLight=detonationLight([burst],r.cam.eye);
+   drawShip(mark.model,mark.pos,mark.scale,V.basis(mark.yaw,mark.pitch,mark.roll),null,0,r);
+   r.card=SpaceRenderer.prototype.card;
+   Art.image=path=>path;
+   renderDetonations(r,[burst]);
+  }else if(projectile){
    if(frame){simTime+=1/60;updateProjectile(round,1/60)}
    const aim=V.add(round.pos,[0,0,-.42]);
    r.cam=lookAt(V.add(aim,oblique?[1.4,.7,-2.8]:[3.7,.94,-1.18]),aim,fov);
@@ -56,7 +75,13 @@ const render=run(`(texture,width,height,oblique,projectile)=>{
    new Uint32Array(pixels.buffer).fill(0xff1e130b);
    for(const d of r.faces)if(d.obj)surface.mesh(d,r.cam);
   }
-  const jets=[],ports=round?[r.project(V.sub(round.pos,V.mul(V.unit(round.vel),.44)))]:hull.maneuverPorts.map(port=>r.project(mountToWorld(port.pos,flight.pos,flight.direction,pilotHullScale)));
+  const jets=[];
+  let ports;
+  if(impact)ports=[r.project(burst.pos)];
+  else if(round){
+   const spec=U.secondaries[round.missileIndex],rear=contactTree(Items.projectile(spec)).lo[2];
+   ports=[r.project(V.add(round.pos,V.mul(V.unit(round.vel),rear*(round.roundScale??.22))))];
+  }else ports=hull.maneuverPorts.map(port=>r.project(mountToWorld(port.pos,flight.pos,flight.direction,pilotHullScale)));
   for(const {jet} of r.faces)if(jet){
    let energy=0;
    visitDrivePackets(jet,(point,axis,radius,half,tint,alpha)=>{
@@ -82,14 +107,15 @@ const render=run(`(texture,width,height,oblique,projectile)=>{
    const port=ports.findIndex(p=>Math.hypot(p.x-origin.x,p.y-origin.y,p.z-origin.z)<1e-6);
    jets.push({origin,energy,port});
   }
-  return {frame,side:flight.sideThrust,round:round?{age:round.age,pos:round.pos.slice(),speed:round.speed}:undefined,ports,jets,pixels:draw?pixels:null};
+  if(impact&&draw)for(const record of r.faces)if(record.card)projectBlast(surface,texture(record.path)[0],record,f);
+  return {frame,impactAge:burst?.age,side:flight.sideThrust,round:round?{age:round.age,pos:round.pos.slice(),speed:round.speed}:undefined,ports,jets,pixels:draw?pixels:null};
  };
 }`)(file=>{
  if(!file?.startsWith('art/'))return null;
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
-},w,h,oblique,dart);
-const rows=[],stills=dart?[0,3,5,7,9,12,21,82,164,166,168,171,182]:[0,6,12,23,24,28,36,59,71];
+},w,h,oblique,dart,impact,projectBlast);
+const rows=[],stills=impact?[0,2,5,9,12,18,24,32,48,64,76]:dart?[0,3,5,7,9,12,21,82,164,166,168,171,182]:[0,6,12,23,24,28,36,59,71];
 // Feed one encoder and preserve lossless samples at the measured frames.
 // The raster buffer is shared between ticks, so give the pipe its own copy.
 const raw=['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',w+'x'+h,'-framerate','60','-i','pipe:0'];
@@ -111,11 +137,12 @@ try{
   if(code!==0)throw Error('Video encoding failed');
   for(const file of ['motion.mp4',...stills.map(i=>i+'.png')])renameSync(join(frames,file),join(folder,file));
   const html=readFileSync(new URL('maneuver-study.html.in',import.meta.url),'utf8');
-  if(dart&&!oblique)copyFileSync('docs/reference/flight-dart/burn.png',join(folder,'burn.png'));
+  if(impact&&!oblique)copyFileSync('docs/reference/dart-impact/flash.png',join(folder,'flash.png'));
+  else if(dart&&!oblique)copyFileSync('docs/reference/flight-dart/burn.png',join(folder,'burn.png'));
   if(!dart&&!oblique)for(const name of ['thrust','brake'])copyFileSync('docs/reference/waylark-strafe/'+name+'.png',join(folder,name+'.png'));
-  writeFileSync(join(folder,'index.html'),html.replace('{camera}',oblique?'Rear quarter':dart?'Ignition':'Overhead')
-   .replaceAll('{vehicle}',dart?'Flight Dart':'Waylark').replace('{dart}',String(dart))
-   .replace('{action}',dart?'Watch the nozzle from cold release through ignition. The motor runs for 2.75 seconds. The missile coasts once the last gas clears.':'Use frames 12 and 28 for the two thrust directions. At frame 24 the pilot releases D. Jets on the right brake the ship as the old gas disperses.')
+  writeFileSync(join(folder,'index.html'),html.replace('{camera}',oblique?'Reverse angle':impact?'Impact':dart?'Ignition':'Overhead')
+   .replaceAll('{vehicle}',dart?'Flight Dart':'Waylark').replace('{dart}',String(dart)).replace('{impact}',String(impact))
+   .replace('{action}',impact?'This is a shield hit. The ship survives. Follow the first flash, ejected fragments and secondary vents. The profile guide corresponds to frame 12.':dart?'Watch the nozzle from cold release through ignition. The motor runs for 2.75 seconds. The missile coasts once the last gas clears.':'Use frames 12 and 28 for the two thrust directions. At frame 24 the pilot releases D. Jets on the right brake the ship as the old gas disperses.')
    .replace('{registered}',String(!oblique)).replace('{frames}',JSON.stringify(stills)));
  }
 }finally{

@@ -10,14 +10,16 @@ const shots=[
   [['Compare','strafe/'],['Rear quarter','strafe/rear/']]],
  ['Flight Dart','Release and ignition','dart/12.png','Check the gap at the nozzle through ignition and the last gas clearing the lip after frame 165.',
   [['Compare','dart/'],['Rear quarter','dart/rear/']]],
+ ['Flight Dart','Shield impact','impact/12.png','Compare the flash with the projected hull. Follow the hot fragments and the light on the nose as the gas fades.',
+  [['Compare','impact/'],['Second angle','impact/rear/']]],
  ['Motor pool','Kade lets go','release/release/render.png','Watch the hand lift from the key after frame 159. Only the preceding seated handover has been accepted.',
   [['Play with voice','release/voice.mp4'],['Compare','release/release/'],['Earlier take','posture/timing.html#frame=159']]],
- ['Hearth apron','Stretcher transfer','apron/crew/fitted.png','Follow the elbows, gloves, planted heel and trailing toe. Use the overhead view to check the apparent overlap with the blanket.',
-  [['Second stride','apron/transfer/'],['Compare','apron/crew/'],['First walk','apron/crew/walk.mp4']]],
- ['Arrivals bar','At the window','booth/study.png','A single seated pose. Check the fit around the cup handle, both elbows, and Kade’s fingers at the cuff.',
-  [['Compare','booth/']]],
- ['Tobin’s workshop','Senet turns','doorfit/listen/listen-75.png','Five sampled poses. Follow the gaze and chin above the collar, then check the shoulder and harness.',
-  [['Step through','doorfit/listen/'],['First pose','doorfit/']]]
+ ['Hearth apron','Stretcher transfer','apron/transfer/fitted.png','Follow the elbows, gloves, planted heel and trailing toe. Use the overhead view to check the apparent overlap with the blanket.',
+  [['Compare','apron/transfer/'],['60 fps walk','apron/transfer/walk.mp4'],['First walk','apron/crew/']]],
+ ['Arrivals bar','At the window','booth/listen/frame-24.png','Watch Rook and Kade exchange glances. Check the fit around the cup handle, both elbows, and Kade’s fingers at the cuff.',
+  [['Reaction','booth/listen/'],['First pose','booth/']]],
+ ['Tobin’s workshop','Senet turns','doorfit/motion/take-20.png','A third of a second at 60 fps. Follow the gaze and chin above the collar, then check the shoulder and harness.',
+  [['Turn','doorfit/motion/'],['Step through','doorfit/listen/'],['First pose','doorfit/']]]
 ];
 const file=link=>join(out,link.split('#')[0]+(link.endsWith('/')?'index.html':''));
 const available=link=>existsSync(file(link))&&statSync(file(link)).size>0;

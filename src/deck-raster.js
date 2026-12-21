@@ -562,6 +562,7 @@ class DeckRaster {
   const key=sun||basis.map((axis,i)=>V.dot(axis,[-.49,.73,-.47])/scale[i]);
   const fill=basis.map((axis,i)=>V.dot(axis,[.75,.24,.61])/scale[i]);
   const sky=basis.map((axis,i)=>axis[1]/scale[i]);
+  const burst=camera.blastLight,flashLocal=burst&&mode===0?basis.map(axis=>V.dot(axis,V.sub(burst.pos,obj.pos))):null;
   const lamps=camera.workLamps?.map(point=>[...basis.map(axis=>V.dot(V.sub(point,obj.pos),axis)),point[3]??1]);
   // The cloth carries its cutting pattern in the bind pose. Supply
   // three extra interpolants only on these meshes, including at clips.
@@ -926,7 +927,11 @@ class DeckRaster {
     opacity=e[i/3]<-1.5?.44+.33*(1-facing)**3:.16+.57*(1-facing)**3;
    }
    const tag=obj.finish&&mesh.wearFaces?.[i/9];
-   const tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
+   let tone=tag?hullFinishTones[hullPlateTone(tag,obj.finish)]:null;
+   if(flashLocal){
+    const k=blastOnTriangle(flashLocal,burst.reach,p,i,scale,n[i],n[i+1],n[i+2]);
+    if(k>0)tone=[(tone?.[0]??1)*(1+2.3*k),(tone?.[1]??1)*(1+.91*k),(tone?.[2]??1)*(1+.23*k)];
+   }
    if(!behind){this.triangle(...frustum,c,i,levels,!!grain,floor,polished,opacity,wetWalk,gloss,tone,panels,iris,e[i/3]===-14||mesh.boothArm||!!mesh.skinFaces,!!obj.obj.m.castIndex);continue}
    // Clip every interpolant before projection, including texture coordinates.
    const clip=[];
