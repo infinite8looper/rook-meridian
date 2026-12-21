@@ -100,6 +100,43 @@ test('speech alignment keeps the film fixed and switches the reported lip and ch
  assert.match(el('chin').textContent,/2 px right, 1 px up/);
 });
 
+test('lip inspection aligns the painted contours once and never moves the rendered image',()=>{
+ const template=readFileSync('scripts/play/motor-proportions.html.in','utf8');
+ const code=template.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const items={},el=id=>items[id]??={setAttribute(k,v){this[k]=v}};
+ const rim=(x,gap,distance)=>({loops:[0,1].map(i=>
+  Array.from({length:20},(_,j)=>[x+j,350+i])),gap,distance});
+ const row={painting:'a.png',render:'b.png',matrix:[1,0,0,1,5,0],points:[],
+  offsets:[[[8,2],[7,-1]],[[3,2],[2,-1]]],ear:[{target:[1100,230],actual:[1101,230],delta:[1,0]}],
+  mouth:[rim(1150,7,8),rim(1158,6,0),rim(1155,7,3)]};
+ el('actor').value='kade';el('dots').checked=true;
+ runInNewContext(code.replace('__DATA__',JSON.stringify({kade159:row})),
+  {document:{getElementById:el},location:{hash:'#159/lips'}});
+ const view=el('current').viewBox;
+ assert.equal(view,'1083 296 160 130');
+ assert.equal(el('reference').viewBox,view);
+ assert.equal(el('lipDetail').hidden,false);
+ assert.match(el('placement').textContent,/8 px/);
+ assert.match(el('shape').textContent,/3 px/);
+ assert.match(el('opening').textContent,/7 px painted, 6 px rendered/);
+ assert.match(el('diff').innerHTML,/M1150 350/);
+ el('fit').checked=true;el('fit').onchange();
+ assert.equal(el('current').viewBox,view);
+ assert.equal(el('transform').transform,'matrix(1 0 0 1 5 0)');
+ assert.match(el('guide').innerHTML,/M1150 350/);
+ assert.match(el('diff').innerHTML,/M1155 350/);
+ assert.match(el('diff').innerHTML,/M1158 350/);
+ assert.equal(el('diff').innerHTML.match(/<path/g).length,4);
+ el('dots').checked=false;el('dots').onchange();
+ assert.equal(el('guide').innerHTML+el('diff').innerHTML,'');
+ el('ear').checked=true;el('ear').onchange();
+ assert.equal(el('mouth').checked,false);
+ assert.equal(el('lipDetail').hidden,true);
+ el('mouth').checked=true;el('mouth').onchange();
+ assert.equal(el('ear').checked,false);
+ assert.equal(el('current').viewBox,view);
+});
+
 test('the motion review keeps seconds intact across two different marker rates',()=>{
  const page=readFileSync('scripts/play/motor-traces.html.in','utf8');
  const series=(hz,mid)=>({hz,mid,paths:mid.map(m=>

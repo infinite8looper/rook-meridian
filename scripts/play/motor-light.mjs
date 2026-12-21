@@ -241,6 +241,16 @@ export function apronLight(room,actors,faces){
    // Keep the lip tint on the outer tissue as it rolls into view.
    if(!rook&&face&&m.meta.fine&&lip&&!m.oral[i]&&m.expression[j+2]){
     const colour=Math.abs(m.expression[j+2])*(1-(m.lipShade?.[i]||0)/255);
+    // The outer lip catches the warm strip as it rolls out. Keep
+    // the recessed lining and the lower inner margin in shadow.
+    if(m.rounding){
+     const across=(xyz[j]-lip[0])/.016;
+     const tissue=colour*min(1,2*m.rounding)*max(0,1-across*across);
+     const edge=Math.exp(-((facing-.17)**2)/.08);
+     const ridge=m.expression[j+2]>0?.54:.08;
+     const glaze=tissue*(ridge*edge*max(0,lit+.25)+.18*lamp**7);
+     c[j]+=glaze;c[j+1]+=.78*glaze;c[j+2]+=.53*glaze;
+    }
     c[j]*=1+.067*colour;
     c[j+1]*=1-.052*colour;
     c[j+2]*=1-.012*colour;

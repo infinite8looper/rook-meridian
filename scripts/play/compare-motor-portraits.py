@@ -69,6 +69,22 @@ def face_options(models):
         min_face_detection_confidence=.22, min_face_presence_confidence=.22)
 
 
+def lip_contours(ref, observed, aligned, origin):
+    # Ordered outer and inner loops. Compare both to the original
+    # painting and to the same upper-face fit used for the chin.
+    loops = [[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],
+             [78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]]
+    indices = np.asarray(loops)
+    result = []
+    for points in (ref, observed, aligned):
+        delta = observed[indices] - points[indices]
+        result.append(dict(
+            loops=(points[indices]+origin).round(2).tolist(),
+            distance=round(float(np.linalg.norm(delta, axis=2).mean()), 2),
+            gap=round(float(np.linalg.norm(points[13]-points[14])), 1)))
+    return result
+
+
 def portrait_row(ref, observed, x, painting, render, prior=None, fit=None):
     metrics, rot, shift, aligned = fit or proportions(ref, observed)
     origin = np.array([x, 0])
@@ -85,6 +101,7 @@ def portrait_row(ref, observed, x, painting, render, prior=None, fit=None):
     return dict(
         prior=None if prior is None else round(float(prior), 2),
         painting=painting, render=render, offsets=offsets,
+        mouth=lip_contours(ref, observed, aligned, origin),
         matrix=np.r_[rot.ravel(), offset].tolist(),
         points=points.round(2).tolist(),
         raw=round(float(np.linalg.norm(observed-ref, axis=1).mean()), 2),

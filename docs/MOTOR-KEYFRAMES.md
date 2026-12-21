@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/sheen/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/sheen/speech/index.html) · [Between at 144](http://127.0.0.1:9222/sheen/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/sheen/vowel.html) · [Proportions](http://127.0.0.1:9222/sheen/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/sheen/voice.mp4) · [Silent](http://127.0.0.1:9222/sheen/turn.mp4) · [Opening](http://127.0.0.1:9222/sheen/index.html) · [Look down](http://127.0.0.1:9222/sheen/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/sheen/reach/index.html) · [Push](http://127.0.0.1:9222/sheen/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/sheen/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/sheen/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/sheen/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/sheen/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/rounding/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/rounding/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/rounding/speech/index.html) · [Between at 144](http://127.0.0.1:9222/rounding/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/rounding/vowel.html) · [Proportions](http://127.0.0.1:9222/rounding/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/rounding/voice.mp4) · [Silent](http://127.0.0.1:9222/rounding/turn.mp4) · [Opening](http://127.0.0.1:9222/rounding/index.html) · [Look down](http://127.0.0.1:9222/rounding/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/rounding/reach/index.html) · [Push](http://127.0.0.1:9222/rounding/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/rounding/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/rounding/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/rounding/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/rounding/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,12 +21,12 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/sheen" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/sheen" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/sheen" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/sheen/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/sheen/neutral"
-node scripts/play/motor-blocking.mjs "$out/sheen" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/rounding" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/rounding" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/rounding" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/rounding/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/rounding/neutral"
+node scripts/play/motor-blocking.mjs "$out/rounding" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -596,6 +596,34 @@ uv run --no-project --with opencv-contrib-python==5.1.0.95 python scripts/play/m
 At the front edge, the share of motion-compensated residuals above 12 luma levels fell from 2.425% to 0.272% across the film. At the crown during the final 40 comparisons it fell from 1.863% to 0.067%. Occlusion, flow and encoding all affect these values. Compare Reach and Crown detail. The lights are steadier but the hair now lacks contrast. In still trials, increasing variation within bundles and narrowing the filter recovered detail while making the hair too dark. Try measuring the width and direction of the painted bright locks before refitting pigment. Keep Rook separate.
 
 The movement and triangle reports and compressed audio are identical to the earlier take. At 144 the raw chin offset is (+13.6, −12.2) px. After the portrait alignment it is (+1.1, +9.9) px. Distinguish the skull pose from the jaw motion before changing dimensions. The mouth, pose, proportions and visual approval remain open.
+
+### Rounded speech and head position
+
+[Compare the two takes](http://127.0.0.1:9222/rounding/timing.html) · [Rounded vowel](http://127.0.0.1:9222/rounding/proportions.html#vowel-rounded/lips) · [Release](http://127.0.0.1:9222/rounding/proportions.html#159/lips) · [Independent pose](http://127.0.0.1:9222/rounding/proportions.html#vowel-between/lips) · [Profile](http://127.0.0.1:9222/rounding/speech/index.html#f155)
+
+Keep 3e9226a4 for "$out/sheen". Use the same wardrobe and this revision for "$out/rounding". After the full captures described at the top, run the following checks. The comparison accepts changed lip clearance. Compare the sweeps separately after removing only speech.gap.
+
+~~~sh
+node scripts/play/motor-blocking.mjs "$out/coverage" "$costume" --audit-gaps
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/rounding"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/sheen" "$out/rounding" "$out/ids" "$models" --refit --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/rounding"
+node scripts/play/motor-timing-review.mjs "$out/sheen" "$out/rounding" --contour
+~~~
+
+1. Measure the projected mouth twice. Record the distance from each of 20 inner and 20 outer lip landmarks to the corresponding painted point. Then fit the 19 upper-face anchors and repeat. Keep the render fixed. In Lip contours, gold shows the guide and green shows the model. The two distances remain visible together. The painted aperture follows the alignment switch. Apparent lip separation is sensitive to angle, shadow, encoding and landmark detection.
+2. To distinguish skin shape from movement, invert the posed skull transform on vertices in a 64 mm band around face-13. Compare rest and posed sections at 0, 8 and 15 mm from the midline. Check the same pose in front and profile. Raising the whole lip region produced 47 dental crossings in the opening in one trial, although every face still had positive area. Discard that result.
+3. Drive the change only with the existing rounding control. Broaden the central upper roll, reduce projection below the philtrum and lift the lower lip gradually toward the corners. Preserve the common vertical movement at the centre seam. Limit the warm reflection to exposed tissue. In a twice-resolution material pass at 155 and 159 the bright lower line follows the skin at the dental boundary. No background gap showed there. The line still looks sharp close up.
+4. Compare every frame. The two sweeps differ only in measured central lip clearance by at most 0.000111 mm. The AAC streams match. The opening, glance and reach stills, profile at 103 and frontal closure at 28 are byte-identical. Both faces retained positive area and outward centroid normals on the audited triangles for all 160 frames. No tested dental, tongue or cheek lining crossings were found. Review in motion as well.
+
+| Frame | Mean contour distance in shot, px | After alignment, px | Apparent opening in original view, px before / after / guide |
+| --- | ---: | ---: | ---: |
+| Rounded 155 | 5.59 → 5.43 | 3.18 → 2.20 | 1.4 / 4.0 / 7.0 |
+| Push 159 | 3.19 → 2.95 | 6.34 → 5.75 | 1.8 / 4.8 / 6.7 |
+| Between 144 | 18.63 → 18.33 | 6.21 → 6.18 | 3.6 / 3.6 / 6.7 |
+
+The independent frame at 144 has zero rounding. Its small measured change comes from the decoded image. Do not claim a pose improvement. At that frame the lip centre is 12.2 px right and 13.9 px high in the shot, then 0.3 px left and 6.4 px low after alignment. The chin goes from 12.7 px right and 12.9 px high to 0.9 px right and 9.4 px low. The chin and lips share much of the displacement. Check pitch and perspective with ear and nose depth constraints before shortening the jaw. Keep 144 outside the fit. The guides have inconsistent head scale and hand travel. The mean over all 478 landmarks at 155 rose from 3.75 to 3.89 px. The contour improved while the perceived upper roll and jaw are still open for review.
 
 ## Motion reference
 

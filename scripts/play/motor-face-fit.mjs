@@ -97,20 +97,23 @@ export function fitFace(m){
    const j=3*i,x=xyz[j]-cx,y=xyz[j+1]-cy+.003,z=xyz[j+2]-cz;
    const skin=ease((z+.035)/.020)*ease((.025-Math.abs(y))/.017)*ease((.032-Math.abs(x))/.018);
    if(!skin)continue;
-   const side=ease((Math.abs(x)-.003)/.011);
+   // Keep a broad central opening. The lower lip rises gradually
+   // towards each corner as the two sides draw together.
+   const side=ease((Math.abs(x)-.008)/.011);
    const front=ease((.024-Math.abs(x))/.015);
    const jaw=m.mouth[i],lip=m.expression[j+2];
    const lower=ease((-y-.001)/.006);
-   // Lift the centre of both lips together. Let the corners meet
-   // lower down while the outside of the lower lip rolls out.
-   const lift=lip*.0024*(1-side)-.004*side*(1-2*jaw)-.003*lower*front
-    +.0035*front*(1-side)-.002*side;
-   // Advance the upper margin more than the ridge above it. Keep
-   // support over the canine teeth as the opening narrows.
-   const rim=front*ease((z+.010)/.009)*(1-jaw);
-   const forward=(.007+.008*jaw)*(.68+.32*front)+.007*front*side
-    +rim*(.005-.006*ease((y-.003)/.005));
-   round.push([j,-x*skin*(.16+.24*side),skin*lift,skin*forward]);
+   const wing=ease((Math.abs(x)-.003)/.012);
+   const bowl=wing*ease((.024-Math.abs(x))/.009);
+   const lift=lip*.0024*(1-side)-.003*side*(1-2*jaw)-.003*lower*front
+    +.0035*front*(1-side)-.002*side+.002*front+.004*jaw*bowl;
+   // Roll the leading edge without dragging the philtrum forward.
+   // The vertical displacement is shared at the central seam.
+   const upper=front*ease((z+.014)/.012)*(1-jaw);
+   const crest=ease((.009-Math.abs(y-.006))/.007);
+   const forward=(.0065+.0085*jaw)*(.68+.32*front)+.004*bowl
+    +upper*(.002*ease((.006-y)/.006)-.002*crest);
+   round.push([j,-x*skin*(.16+.24*wing),skin*lift,skin*forward]);
   }
  }
  // The downward glance was opening a slit only at the bottom of

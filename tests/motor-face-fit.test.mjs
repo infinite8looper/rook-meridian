@@ -121,11 +121,37 @@ test('rounding advances the lips in skull space without pushing the teeth forwar
   return p;
  };
  const face=sample(.48),profile=sample(.48,true);
- assert.ok(Math.abs(face[2]-m.xyz[2]-.00576)<1e-6);
+ // The upper margin moves less than the lower one. Advancing it
+ // by the old 5.76 mm left a pointed tip in the profile camera.
+ const advance=face[2]-m.xyz[2];
+ assert.ok(advance>.0035&&advance<.004);
  assert.ok(Math.abs(face[8]-m.xyz[8]-.0072)<1e-6);
  assert.equal(profile[0],face[2]);
  assert.equal(profile[6],face[8]);
  assert.deepEqual(face.slice(3,6),m.xyz.slice(3,6));
  assert.deepEqual(sample(0),m.xyz);
  assert.deepEqual(sample(.48),face);
+});
+
+test('rounded vowels lift the lower lip on either side of the opening',()=>{
+ const m=lip();
+ m.meta={fine:true,joints:{'face-13':[0,1.543,.1]}};
+ m.mesh.castIndex=[];
+ m.xyz=new Float64Array([-.012,1.537,.096,0,1.537,.096,.012,1.537,.096]);
+ m.mouth=[1,1,1];
+ m.expression.set([0,0,-1,0,0,-1,0,0,-1]);
+ const relax=fitFace(m);
+ const sample=round=>{
+  m.rounding=round;
+  const p=m.xyz.slice();
+  relax(p,rest,0);
+  return p;
+ };
+ const full=sample(.48),half=sample(.24);
+ assert.ok(full[1]-full[4]>.001,'curved lower margin');
+ assert.ok(full[0]>m.xyz[0]&&full[6]<m.xyz[6]);
+ assert.equal(full[1],full[7]);
+ assert.equal(full[0],-full[6]);
+ for(let i=0;i<full.length;i++)assert.ok(Math.abs(half[i]-(full[i]+m.xyz[i])/2)<1e-8);
+ assert.deepEqual(sample(0),m.xyz);
 });
