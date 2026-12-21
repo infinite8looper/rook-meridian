@@ -166,7 +166,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   const key=ids.slice().sort((a,b)=>a-b).join(',');
   if(!seen.has(key)){seen.add(key);faces.push(a,b,c)}
  }
- const {joints,digits,eyes}=await sample(join(root,directory(row)),emit,far?role:{detail:true,workSleeve:true});
+ const {joints,digits,eyes}=await sample(join(root,directory(row)),emit,far?role:{detail:true,workSleeve:role!=='rook'||process.env.ROOK_TURNED_CUFF!=='1'});
  if(!far)oralCavity(role,joints,emit);
  const compact=new Map(),counts={};
  // Order by material to keep pieces that share vertices close in the

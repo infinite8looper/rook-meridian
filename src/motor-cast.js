@@ -538,12 +538,13 @@ const motorCast=(()=>{
   const fold=actor.fold||0,settle=actor.settle||0;
   // Transfer the weight before the look up. Once supported, the
   // forearms stay put as the head turns toward the other pilot.
+  const marks=actor.marks;
   const lean=focus*(1-settle);
-  const tilt=restHands?(rook?-.462+.007*lead:-.562-.077*lead-.098*settle-.016*lean):actor.seatLean||-.02;
-  const turn=restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.03*swing;
-  const roll=restHands?(rook?-.165+.058*lead:.03-.076*lead-.116*settle):.015*swing;
+  const tilt=marks?marks.chest[1]:restHands?(rook?-.462+.007*lead:-.562-.077*lead-.098*settle-.016*lean):actor.seatLean||-.02;
+  const turn=marks?marks.chest[0]-yaw:restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.03*swing;
+  const roll=marks?marks.chest[2]:restHands?(rook?-.165+.058*lead:.03-.076*lead-.116*settle):.015*swing;
   const torso=V.basis(turn,tilt,roll);
-  const pivot=[0,.93,0],belt=restHands?
+  const pivot=[0,.93,0],belt=marks?local(marks.belt):restHands?
    (rook?[.007,.861+.019*lead+breath,-.025+.011*lead]:[-.014+.035*lead+.010*settle,.899+breath+.009*lead-.02*settle,-.052+.02*lead+.067*settle]):
    [.028*swing,.918+breath-gait*(.037+.019*Math.cos(2*stride)),0];
   const chest=p=>mountToWorld(V.sub(p,pivot),belt,torso,1);
@@ -570,7 +571,8 @@ const motorCast=(()=>{
   // Leave some of the final turn to the eyes. This keeps both faces
   // open to the other pilot as they bend over the same small target.
   const bank=.016*Math.sin(1.3*time+phase)+roll*.56+(rook?-.143:.037)*focus,headYaw=glance*(.85+.10*fold)-(rook?.49*lead:.39*settle)*focus;
-  const gaze=V.basis(headYaw,pitch+(actor.nod||0),bank);
+  const headAngles=marks?[marks.head[0]-yaw,marks.head[1],marks.head[2]]:[headYaw,pitch+(actor.nod||0),bank];
+  const gaze=V.basis(...headAngles);
   const matrices=[];matrices[1]=transform(neck,head,gaze);
   let lowerLids=0;
   if(data.orbits)for(const [i,{center,radius}] of data.orbits.entries()){
@@ -597,11 +599,12 @@ const motorCast=(()=>{
   const points=press?press.end:xyz;
   for(const {side,s,e,w,h,k,a} of bones){
    const active=press&&side===press.side,brace=press&&!active;
+   const target=marks?.arms[+(side>0)];
    const shoulder=chest(s);
    // Let the ribs move under the planted shoulder.
-   if(active&&rook)shoulder[1]-=breath;
-   if(brace&&!rook)shoulder[1]+=.016*settle*(1-settle);
-   if(active&&!rook){
+   if(!marks&&active&&rook)shoulder[1]-=breath;
+   if(!marks&&brace&&!rook)shoulder[1]+=.016*settle*(1-settle);
+   if(!marks&&active&&!rook){
     shoulder[2]+=.022*lead;
     // Once the cuff settles, let the shoulder girdle absorb the
     // small breathing displacement while the sleeve bears weight.
@@ -615,7 +618,7 @@ const motorCast=(()=>{
     // Pivot about the measured contact patch. Rook arrives obliquely
     // while Kade turns into the push. Keep each hand close to the
     // forearm direction without moving its contact point on the tag.
-    const sweep=rook||!active?0:amount*(1.08-.93*(actor.reachAcross||0));
+    const sweep=rook||!active?0:amount*(target?2.57-target.aim:1.08-.93*(actor.reachAcross||0));
     if(sweep){
      // Measured from the index landmark to the contact patch in the
      // final orientation. Undo that offset after rotating the palm.
@@ -631,15 +634,16 @@ const motorCast=(()=>{
     // These are wrist angles. The fallback actor has a rigid hand with
     // a different rest axis and keeps its own palmPitch in the room.
     const reachPitch=rook?pointing.pitch[0]*(1-amount)+pointing.pitch[1]*amount:-.32-.01*amount;
-    const pitch=active?reachPitch:brace?(data.support?.pitch??(rook?.065:-.128)):0;
-    const roll=active?(rook?pointing.roll:-.13):brace?(data.support?.roll||0):0;
+    const pitch=target?.pitch??(active?reachPitch:brace?(data.support?.pitch??(rook?.065:-.128)):0);
+    const roll=target?.roll??(active?(rook?pointing.roll:-.13):brace?(data.support?.roll||0):0);
+    if(target)aim=target.aim-yaw;
     const finger=V.basis(aim,pitch,roll);
     const along=finger[2],across=finger[0];
     wrist=V.add(V.sub(contact,V.mul(along,restHands?.080:.066)),[0,restHands?-.002:.016,0]);
     // The neutral thumb points forward and the fingers hang down.
     // Lay the fitted palm on the bench while keeping the thumb medial.
     hand=[V.mul(finger[1],side),V.mul(along,-1),V.mul(across,-side)];
-    if(brace){
+    if(brace||target?.rest){
      // Place the lowest pad on the metal, including the measured bend
      // of each person's relaxed fingers. Keep the whole palm rigid.
      let low=Infinity;
@@ -686,6 +690,15 @@ const motorCast=(()=>{
     pole=V.mix(pole,V.mul(V.sub(local([93.79,1.031,3.37]),shoulder),5),fold);
     pole[0]+=.27*Math.sin(Math.PI*fold);
    }
+   // A measured elbow defines the bend plane. Reconstruct the
+   // joint on its hinge circle rather than stretching either bone.
+   if(target){
+    pole=V.sub(local(target.elbow),shoulder);
+    if(target.wrist){
+     const mark=local(target.wrist);
+     wrist=[mark[0],wrist[1],mark[2]];
+    }
+   }
    const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),pole);
    const hip=hipAt(h),ankle=steps[+(side>0)];
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
@@ -707,8 +720,8 @@ const motorCast=(()=>{
    // pinches the neck when looking across the bench.
    for(let i=0;i<=32;i++){
     const f=i/32;
-    matrices[16+i]=transform(neck,head,V.basis(turn+(headYaw-turn)*f,
-     tilt+(pitch-tilt)*f,roll+(bank-roll)*f));
+    matrices[16+i]=transform(neck,head,V.basis(turn+(headAngles[0]-turn)*f,
+     tilt+(headAngles[1]-tilt)*f,roll+(headAngles[2]-roll)*f));
    }
   }
   // Keep the last joint frames beside the rig for off-line inspection.
@@ -804,6 +817,7 @@ const motorCast=(()=>{
   return device?data.device:data.mesh;
  }
  function handLight(room,r=renderer){
+  contact.x0=93.68+(room.benchShift||0);
   let count=0;
   for(const actor of room.cast){
    const data=models.get(actor.role);
@@ -834,8 +848,8 @@ const motorCast=(()=>{
    const x=k%w+centre,z=((k/w)|0)+centre;
    low[k]=empty;
    penumbra(x,z,2.5+100*y,184/(1+24*y));
-   for(let j=0;j<hearthBenchLamps.length;j++){
-    const lamp=hearthBenchLamps[j],lx=lamp[0],ly=lamp[1],lz=lamp[2],power=lamp[3];
+   for(let j=0;j<room.lamps.length;j++){
+    const lamp=room.lamps[j],lx=lamp[0],ly=lamp[1],lz=lamp[2],power=lamp[3];
     const f=y/(ly-benchY-y);
     penumbra(x+f*(x-(lx-contact.x0)*density),z+f*(z-(lz-contact.z0)*density),
      2.1+62*y,143*power/(1+11*y));

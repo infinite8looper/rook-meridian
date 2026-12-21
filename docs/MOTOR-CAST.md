@@ -1,13 +1,15 @@
 # Dressed cast in the Hearth motor pool
 
+For new scene work start with the [reference keyframe process](MOTOR-KEYFRAMES.md). The earlier six-second performance below is a separate baseline.
+
 [Review the actual handover](http://127.0.0.1:9220/#bench) · [Camera guide](WAYLARK-FIT.md) · [Bench](HEARTH-BENCH-FIT.md) · [Runtime](../src/motor-cast.js)
 
 Reload an open desk after a revision. **Portraits** uses the in-game **Close-up** camera. **Fitter** has a separate inspection angle. See the [motion research and placement checks](HUMAN-ANIMATION-RESEARCH.md) for pose review. **Offer**, **Pass**, **Receipt**, **Grip** and **Release** follow the normal bench and tag cameras. **Clerk** uses the story branch where Kade is absent. A review uses the game scripts, pose solver, actor files and software renderer. The artwork at left is the goal for the room. The figures and props at right are geometry submitted by the game.
 
 | Person | Neutral revision | Runtime triangles |
 |---|---:|---:|
-| Rook | 17 | 319,331 |
-| Kade | 19 | 429,524 |
+| Rook | 17 | 364,348 |
+| Kade | 19 | 442,479 |
 | Clerk | 08 | 45,878 |
 | Fitter | 08 | 57,241 |
 

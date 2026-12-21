@@ -577,8 +577,9 @@ function motorPoolFloorLight(room){
    const shadow=(...args)=>shadeDeckFootprint(map,base,...args);
    for(const x of [-10,-4.5,1,6.5,12])for(const z of [-8.62,8.62])shadow(x+.14,z,.72,.59,.56);
    for(const x of [2.72,4.78,6.84])shadow(x,-7.26,1.4,.79,.57);
-   shadow(4.12,3.17,.8,1.9,.49);
-   for(const dx of [-.325,.325])for(const dz of [-1.29,1.29])shadow(4.12+dx,3.17+dz,.14,.16,.77);
+   const bench=4.12+(room?.benchShift||0);
+   shadow(bench,3.17,.8,1.9,.49);
+   for(const dx of [-.325,.325])for(const dz of [-1.29,1.29])shadow(bench+dx,3.17+dz,.14,.16,.77);
    motorPoolFloorMap=map;
  }
  const map=motorPoolFloorMap,frame=room?Math.floor(room.age*18):-1;
