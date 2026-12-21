@@ -23,7 +23,7 @@ other.href=registered?'rear/':'../';
 let key=12;
 function useGuide(i){
  key=i;find('#ref').textContent='Frame '+key;
- guide.src=(impact?'flash':dart?'burn':key===12?'thrust':'brake')+'.png';guide.alt='Painted guide for frame '+key;
+ guide.src=(impact?(key===18?'ripple':'flash'):dart?'burn':key===12?'thrust':'brake')+'.png';guide.alt='Painted guide for frame '+key;
 }
 if(registered){useGuide(12);mix.parentNode.hidden=false}
 const marks=find('#marks'),output=find('output');
@@ -35,7 +35,7 @@ function caption(i){
  for(const b of marks.children)b.setAttribute('aria-pressed',Number(b.textContent)===i);
 }
 function show(i,opacity=0){
- if(registered)useGuide(dart||i<24?12:28);
+ if(registered)useGuide(impact&&i>=16?18:dart||i<24?12:28);
  video.pause();still.src=i+'.png';still.alt='Frame '+i;still.hidden=false;
  mix.value=opacity;guide.style.opacity=opacity/100;guide.hidden=!opacity;
  video.currentTime=(i+.25)/60;caption(i);

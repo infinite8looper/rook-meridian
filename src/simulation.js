@@ -1205,6 +1205,7 @@ function takeHit(n,kind,shieldPower=n,contact=null,exposedBlast=null){
  if(contact?.mount&&was<=0){
   hullDamage=contact.mount.key==='launcher'?damagePilotLauncher(contact.mount,damage,contact.point):damagePilotGun(contact.mount,damage,contact.point);
  }
+ if(was>p.shield&&contact?.point)fieldContact(flight,contact.point,3,true);
  if(was>p.shield||hullDamage>0)flight.projectorHitAt=simTime;
  if(hullDamage>0)p.projectorIntegrity=Math.max(0,projectorIntegrity()-1.3*hullDamage/maxHull());
  p.hull=Math.max(0,p.hull-hullDamage);

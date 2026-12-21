@@ -81,6 +81,7 @@ function drivePacketSource(jet,age){
 // The axial flow is continuous close to the nozzle. Further downstream
 // its dense core separates into expanding gas and fine, faster streaks.
 function visitDrivePackets(jet,emit){
+ if(jet.ripple)return visitFieldPackets(jet,emit);
  if(jet.blast)return visitBlastPackets(jet,emit);
  const {radius:r,color,pixels,time,salt,core}=jet;
  const budget=12+52*smoothStep(clamp((pixels-.45)/6,0,1));

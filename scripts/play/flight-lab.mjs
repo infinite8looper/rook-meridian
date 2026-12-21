@@ -43,6 +43,71 @@ export function rehearse(action){
  }
 }
 
+// Start from an actual shield strike. Reuse this take in the software
+// registration study and in the private browser player.
+export function dartContact(){
+ const random=Math.random;
+ try{
+  Math.random=seeded('Burst');
+  world=[];eventsFX=[];bolts=[];debris=[];
+  flight.pos=[0,0,0];flight.vel=[0,0,0];flight.speed=flight.throttle=0;
+  flight.engineKill=true;flight.direction=V.basis();
+  flight.yaw=flight.pitch=flight.roll=0;
+  const mark=makeEnemy([0,0,510],false,0,{model:0});
+  focusId=mark.id;secondary();
+  const round=bolts.at(-1);
+  if(!round?.missileModel)throw Error('Flight Dart did not leave the rack');
+  for(let tick=1;tick<=850;tick++){
+   simTime+=1/60;updateProjectile(round,1/60);
+   const burst=eventsFX.find(e=>e.type==='detonation');
+   if(!burst)continue;
+   if(!eventsFX.some(f=>f.cap?.body===mark))throw Error('No shield contact');
+   bolts=[];focusId=null;
+   const aim=V.mix(burst.pos,mark.pos,.35);
+   return {mark,round,burst,tick,camera(frame,reverse){
+    for(const event of eventsFX)event.age=frame/60;
+    worldClock=frame/60;
+    return lookAt(V.add(aim,reverse?[-22,11,-25]:[30,13,-14]),aim,.86);
+   }};
+  }
+  throw Error('No impact');
+ }finally{Math.random=random}
+}
+
+function impactPlayer(bar){
+ const take=dartContact();
+ const style=document.createElement('style');
+ style.textContent='#game > :not(#space){display:none!important}';
+ document.head.append(style);
+ bar.style.cssText='position:fixed;z-index:9999;bottom:4%;left:50%;transform:translateX(-50%);max-width:95vw;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:8px 14px;border:1px solid #66869e;border-radius:8px;background:#07131fed;color:#ffd69b;font:13px system-ui;font-variant-numeric:tabular-nums';
+ const frame=document.createElement('input'),label=document.createElement('output');
+ frame.type='range';frame.min=0;frame.max=76;frame.value=18;
+ frame.setAttribute('aria-label','Impact frame');frame.style.width='min(28vw,320px)';
+ let tick=18,speed=0,reverse=false;
+ bar.append(frame,label);
+ function seek(value){
+  tick=value;frame.value=Math.floor(tick);label.textContent='Frame '+frame.value.padStart(2,'0');
+ }
+ frame.oninput=()=>{speed=0;seek(+frame.value)};
+ seek(tick);
+ for(const [text,action] of [['Play',()=>{speed=1}],['¼ speed',()=>{speed=.25}],
+  ['Pause',()=>{speed=0}],['Reverse angle',b=>{reverse=!reverse;b.textContent=reverse?'Profile':'Reverse angle'}],
+  ['Fly',()=>location.replace(location.pathname)]]){
+  const b=document.createElement('button');b.textContent=text;
+  b.style.cssText='padding:5px 8px;min-height:0;width:auto;font:13px system-ui';
+  b.onclick=()=>{action(b);b.blur()};bar.append(b);
+ }
+ bar.onpointerdown=e=>e.stopPropagation();
+ // Replace only the local pilot loop. Keep the actual renderWorld call,
+ // including the selected backend, sky, ship equipment and surface lighting.
+ updateFlight=()=>{};
+ renderFlightFrame=dt=>{
+  if(speed)seek((tick+60*speed*dt)%77);
+  renderWorld(take.camera(Math.floor(tick),reverse),true);
+ };
+ document.body.append(bar);
+}
+
 function controls(){
  if(!window.temporaryFlight)throw Error('Temporary storage unavailable');
  prefs.music=false;prefs.volume=0;prefs.voice=false;cfg();
@@ -50,6 +115,7 @@ function controls(){
  const bar=document.createElement('div');
  bar.style.cssText='position:fixed;z-index:9999;top:50%;right:6px;transform:translateY(-50%);max-height:44vh;overflow:auto;display:grid;justify-items:stretch;gap:3px;padding:3px;background:#07131fd9;color:#ffd69b;white-space:nowrap;font:12px system-ui';
  bar.textContent='Practice · '+(renderer.gl?'WebGL':'Canvas');
+ if(location.hash==='#impact')return impactPlayer(bar);
  for(const [id,text] of Object.entries({strafe:'D · 0.3s',retrieve:'Tractor',volley:'Fire',dart:'Missile',view:'Camera',reset:'Reset',hide:'Hide'})){
   const b=document.createElement('button');
   b.textContent=text;b.style.cssText='padding:3px 6px;min-height:0;width:auto;font:13px system-ui';
@@ -78,6 +144,8 @@ export function labPage(html){
   window.temporaryFlight=true;
   ${newSortie}
   ${rehearse}
+  ${dartContact}
+  ${impactPlayer}
   document.addEventListener('DOMContentLoaded',${controls});
  })();
  </script>`);

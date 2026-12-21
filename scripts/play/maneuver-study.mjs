@@ -1,6 +1,7 @@
 // Exercise the production pilot, input, exhaust and equipment draw paths.
 // A fixed chase camera and dark neutral surround isolate the nozzle edges.
 import {projectBlast} from './impact-projection.mjs';
+import {dartContact} from './flight-lab.mjs';
 import {game} from './seed-chapter.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 import {mkdirSync,writeFileSync,copyFileSync,readFileSync,mkdtempSync,renameSync,rmSync} from 'node:fs';
@@ -14,6 +15,7 @@ if(!folder)throw Error('Supply a fresh local capture directory');
 mkdirSync(folder,{recursive:true});
 const {run}=game(),assets=studyAssets('.',{fromSource:true}),cache=new Map();
 const w=1280,h=800;
+run(String(dartContact));
 const render=run(`(texture,width,height,oblique,projectile,impact,projectBlast)=>{
  const r=renderer;
  Object.assign(r,{gl:null,canvas:{width,height},mesh:SpaceRenderer.prototype.mesh,
@@ -27,19 +29,14 @@ const render=run(`(texture,width,height,oblique,projectile,impact,projectBlast)=
  flight.pos=[0,0,0];flight.direction=V.basis();flight.yaw=flight.pitch=flight.roll=0;
  const hull=shipMesh(ship().model);
  if(!hull.maneuverPorts)throw Error('Expected a hull with lateral thrusters');
- let round,mark,burst;
- if(projectile){
-  if(impact)Math.random=seeded('Burst');
-  mark=makeEnemy([0,0,510],false,0,impact?{model:0}:null);
+ let round,mark,burst,take;
+ if(impact){
+  take=dartContact();
+  ({round,mark,burst}=take);
+ }else if(projectile){
+  mark=makeEnemy([0,0,510],false,0);
   focusId=mark.id;
   secondary();round=bolts.at(-1);
-  if(impact){
-   for(let i=0;i<850&&!burst;i++){
-    simTime+=1/60;updateProjectile(round,1/60);
-    burst=eventsFX.find(e=>e.type==='detonation');
-   }
-   if(!burst)throw Error('No impact');
-  }
   if(!round?.missileModel)throw Error('Flight Dart did not leave the rack');
  }
  return (frame,draw)=>{
@@ -48,14 +45,12 @@ const render=run(`(texture,width,height,oblique,projectile,impact,projectBlast)=
   r.faces=[];r.jets=[];
   Art.image=()=>null;
   if(impact){
-   burst.age=frame/60;
-   const aim=V.mix(burst.pos,mark.pos,.35);
-   r.cam=lookAt(V.add(aim,oblique?[-22,11,-25]:[30,13,-14]),aim,fov);
+   r.cam=take.camera(frame,oblique);
    r.cam.blastLight=detonationLight([burst],r.cam.eye);
    drawShip(mark.model,mark.pos,mark.scale,V.basis(mark.yaw,mark.pitch,mark.roll),null,0,r);
    r.card=SpaceRenderer.prototype.card;
    Art.image=path=>path;
-   renderDetonations(r,[burst]);
+   renderDetonations(r,eventsFX);
   }else if(projectile){
    if(frame){simTime+=1/60;updateProjectile(round,1/60)}
    const aim=V.add(round.pos,[0,0,-.42]);
@@ -137,12 +132,12 @@ try{
   if(code!==0)throw Error('Video encoding failed');
   for(const file of ['motion.mp4',...stills.map(i=>i+'.png')])renameSync(join(frames,file),join(folder,file));
   const html=readFileSync(new URL('maneuver-study.html.in',import.meta.url),'utf8');
-  if(impact&&!oblique)copyFileSync('docs/reference/dart-impact/flash.png',join(folder,'flash.png'));
+  if(impact&&!oblique)for(const key of ['flash','ripple'])copyFileSync('docs/reference/dart-impact/'+key+'.png',join(folder,key+'.png'));
   else if(dart&&!oblique)copyFileSync('docs/reference/flight-dart/burn.png',join(folder,'burn.png'));
   if(!dart&&!oblique)for(const name of ['thrust','brake'])copyFileSync('docs/reference/waylark-strafe/'+name+'.png',join(folder,name+'.png'));
   writeFileSync(join(folder,'index.html'),html.replace('{camera}',oblique?'Reverse angle':impact?'Impact':dart?'Ignition':'Overhead')
    .replaceAll('{vehicle}',dart?'Flight Dart':'Waylark').replace('{dart}',String(dart)).replace('{impact}',String(impact))
-   .replace('{action}',impact?'This is a shield hit. The ship survives. Follow the first flash, ejected fragments and secondary vents. The profile guide corresponds to frame 12.':dart?'Watch the nozzle from cold release through ignition. The motor runs for 2.75 seconds. The missile coasts once the last gas clears.':'Use frames 12 and 28 for the two thrust directions. At frame 24 the pilot releases D. Jets on the right brake the ship as the old gas disperses.')
+   .replace('{action}',impact?'This is a shield hit. The ship survives. Follow the first flash, ejected fragments and secondary vents. Compare the flash at frame 12 and the shield at 18. The guide adds a second projectile. Only one missile fired.':dart?'Watch the nozzle from cold release through ignition. The motor runs for 2.75 seconds. The missile coasts once the last gas clears.':'Use frames 12 and 28 for the two thrust directions. At frame 24 the pilot releases D. Jets on the right brake the ship as the old gas disperses.')
    .replace('{registered}',String(!oblique)).replace('{frames}',JSON.stringify(stills)));
  }
 }finally{

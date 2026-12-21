@@ -54,12 +54,20 @@ node --test tests/{rocket-wake,missile-rack-seating,drive-exhaust}.test.mjs
 
 A temporary pilot fires at a stationary fighter 510 units ahead. The real projectile reaches the collision surface on tick 384 at 60 Hz. The target survives with 65.55 of 90 shield. Restart the shot clock at contact and render 77 samples. Both cameras follow the same collision. Compare the center at 42.35% across and 52.10% down with the guide, the direction of the cooling fragments, the brightness on the nose, the second vent at 32 and the final one at 48. Inspect the other angle for projected streaks passing through the hull.
 
-The strongest nearby flash warms exposed surfaces. A deterministic spray of up to 36 fragments and their trails shares the drive particle batch. The supporting vapor still uses additive textures on diverging world positions and is rounder than the painting. The isolated study uses software depth, approximates additive blending and omits secondary glare and HUD passes. Watch the actual shader and shield response in practice before visual approval.
+The strongest nearby flash warms exposed surfaces. A deterministic spray of up to 36 fragments and their trails shares the drive particle batch. The supporting vapor still uses additive textures on diverging world positions and is rounder than the painting. The isolated study uses software depth, approximates additive blending and omits secondary glare and HUD passes. [Play the same contact through the game renderer](http://127.0.0.1:9222/practice/practice.html#impact). This temporary pilot starts at frame 18. Drag the slider, play at speed or at ¼ speed, swap angles in place, or choose Fly to return to practice. This isolated strike holds the camera and target still so each frame is reproducible. Ordinary flight retains the simulation and camera controls.
+
+### Shield response
+
+[Frame 18 guide](reference/dart-impact/ripple.png) · [Input and exact prompt](reference/dart-impact/ripple-prompt.txt)
+
+A shield that takes damage with a known point of contact sends a wave over the curved field. The center follows its vessel. Use the attack direction for the pole and calculate the bright limb from the intersection of the advancing wave and the visible silhouette. Do not reproduce the additional outbound missile invented in the guide. A centered or scripted effect without a surface normal keeps its original treatment. Hits on exposed hulls cannot light a shield.
+
+I checked frame 18 from both angles in Chrome WebGL and exercised slow playback, pause, return to normal flight and a fresh shot from the launcher. The profile reads as a crescent. The reverse still looks too much like a complete hoop and the core saturates. Check cockpit exposure during incoming fire and scaled shots in the actual Canvas fallback and on a phone. The software study is useful for registration, but does not exercise those paths.
 
 ```sh
 node scripts/play/maneuver-study.mjs "$root/impact" --movie --impact
 node scripts/play/maneuver-study.mjs "$root/impact/rear" --movie --impact --oblique
-node --test tests/{blast-motion,guided-blast*,mine-area-blast}.test.mjs
+node --test tests/{field-ripple,flight-lab,blast-motion,guided-blast*,mine-area-blast}.test.mjs
 ```
 
 ## Remaining motion families

@@ -188,7 +188,7 @@ function resolveVesselProjectile(b,hit,player,attacker){
 // A direct strike throws fragments away from the contact. Keep the blue
 // field ripple for an actual shield hit, even when a shot breaks through.
 function vesselImpactLight(e,point,field,metal){
- if(field)effect3D('shield',point,clamp(e.r*.32,3,8));
+ if(field)fieldContact(e,point,clamp(e.r*.32,3,8));
  if(!metal)return;
  const out=V.unit(V.sub(point,e.pos));
  for(let i=0;i<4;i++){

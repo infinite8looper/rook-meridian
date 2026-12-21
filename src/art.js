@@ -186,6 +186,84 @@ function effect3D(type,pos,size){
  }
  eventsFX.push(f);
 }
+// Anchor a pressure wave to the struck vessel. The field moves with the
+// ship while the impulse retains its incoming direction in world space.
+function fieldContact(body,point,size,pilot=false){
+ const delta=V.sub(point,body.pos),range=V.len(delta);
+ // No contact normal for a scripted effect at the center of a hull.
+ if(range<.1||!Number.isFinite(range)){
+  if(!pilot)effect3D('shield',point,size);
+  return;
+ }
+ // Preserve existing NPC random draws. Pilot hits never used the sim RNG.
+ const roll=pilot?Math.atan2(delta[0],delta[2]):Math.random()*Math.PI*2;
+ const pole=V.mul(delta,1/range);
+ const x=V.unit(V.cross(Math.abs(pole[1])>.95?[1,0,0]:[0,1,0],pole));
+ const radius=clamp(range,size*.65,Math.max(size*4,1.35*(body.r||0)));
+ const cap={body,pole,x,y:V.cross(pole,x),radius,initial:body.pos.slice()};
+ eventsFX.push({type:'shield',pos:point.slice(),age:0,ttl:.55,size,roll,cap});
+}
+function queueFieldContact(r,f){
+ if(!r.jets||f.age>=f.ttl||f.age<0)return;
+ const {body,initial,radius,pole}=f.cap;
+ // A jump or scene reset must never carry the impact into another system.
+ if(dist(initial,body.pos)>radius*3+f.age*(50+V.len(body.vel||[0,0,0])))return;
+ const center=body.pos,origin=V.add(center,V.mul(pole,radius));
+ const proj=r.project(origin),h=r.canvas?.height||720;
+ if(proj.z<=-radius)return;
+ const pixels=radius*h/(2*(r.lens?.[1]||.6)*Math.max(.25,proj.z));
+ if(pixels<1.5)return;
+ const jet={ripple:f,center,eye:r.cam.eye,origin,pixels,core:0};
+ if(r.gl)r.jets.push(jet);else r.faces.push({jet,proj});
+}
+function visitFieldPackets({ripple:f,center,pixels,eye},emit){
+ const {x,y,pole,radius}=f.cap,t=f.age/f.ttl;
+ const fade=(1-smoothStep(t))*smoothStep(clamp((pixels-1.5)/5,0,1));
+ const arc=.03+1.91*t-.5*t*t;
+ const line=radius*Math.max(.009,1.22/pixels);
+ const view=V.sub(eye,center),distance=V.len(view),toEye=V.unit(view);
+ const ratio=radius/Math.max(.001,distance);
+ // The wave front travels across the struck cap. A camera inside the
+ // field or looking straight into the hit sees the advancing ring.
+ const steps=pixels>=32?36:18;
+ const tick=Math.PI*2/steps,span=radius*Math.sin(arc);
+ const axial=V.dot(pole,toEye);
+ const rim=smoothStep(clamp((1-ratio)/.28,0,1))*(1-smoothStep(clamp((Math.abs(axial)-.51)/.45,0,1)));
+ const glare=1-.88*rim;
+ for(let i=0;i<steps;i++){
+  const a=f.roll+i*tick,s=Math.sin(a),c=Math.cos(a);
+  const wave=Math.sin(5*a+10*t)+.6*Math.sin(9*a-18*t);
+  const angle=arc+.011*wave*Math.min(1,arc*6);
+  const side=V.add(V.mul(x,c),V.mul(y,s));
+  const normal=V.add(V.mul(pole,Math.cos(angle)),V.mul(side,Math.sin(angle)));
+  const pos=V.add(center,V.mul(normal,radius));
+  const tangent=V.add(V.mul(x,-s),V.mul(y,c));
+  const power=(.71+.29*wave)*fade*glare;
+  emit(pos,tangent,line*1.88,Math.max(line,span*tick*1.12),[.17,.83,1],
+   power*clamp(span*tick/line,.12,1.35),0,t);
+ }
+ if(rim<=0)return;
+ // At a grazing angle the disturbed film catches light all along the
+ // curved silhouette. Solve the tangent circle of this particular eye,
+ // then clip it to the part reached by the impulse.
+ const side=V.unit(V.cross(toEye,pole)),front=V.cross(side,toEye);
+ const k=Math.sqrt(1-ratio*ratio),projection=V.dot(front,pole);
+ const extent=Math.acos(clamp((Math.cos(arc+.12)-ratio*axial)/(k*projection),-1,1));
+ if(extent<.001)return;
+ const bands=steps*2/3;
+ const stride=extent*2/bands,half=Math.max(line,radius*k*stride*1.24);
+ for(let i=0;i<bands;i++){
+  const a=(i+.5)*stride-extent,s=Math.sin(a),c=Math.cos(a);
+  const radial=V.add(V.mul(front,c),V.mul(side,s));
+  const tangent=V.add(V.mul(front,-s),V.mul(side,c));
+  const normal=V.add(V.mul(radial,k),V.mul(toEye,ratio));
+  const wave=.57*Math.sin(12*a+13*t+f.roll)+.43*Math.sin(29*a-9*t);
+  const power=rim*fade*(.96+.41*wave)*(1-smoothStep(Math.abs(a/extent)**2));
+  const pos=V.add(center,V.mul(normal,radius*(1+.008*wave)));
+  emit(pos,tangent,line,half,[.27,.96,1],power*1.37,0,t);
+  if(i%2===0)emit(V.sub(pos,V.mul(normal,line*(1.3+wave))),tangent,line*8,half*2.3,[.09,.81,1],power*.34,0,t);
+ }
+}
 // A contact flash sheds a fixed fan of fine ejecta. Re-evaluating at a
 // given age is independent of draws, camera and the simulation RNG.
 const blastSprays=new WeakMap();
@@ -283,6 +361,7 @@ function scatterVapor(r,f,pt,rad,t,strength){
 }
 function renderDetonations(r,events=eventsFX){
  for(const f of events){
+  if(f.cap){queueFieldContact(r,f);continue}
   if(f.type==='emp'){
    const t=clamp(f.age/f.ttl,0,1),radius=f.size*(.12+.88*Math.sqrt(t));
    r.glow(f.pos,'#b3f2ff',radius*(1-t)*.8);
@@ -321,7 +400,7 @@ function screenEffects(w,h){const g=pen,cx=w*.5,cy=h*.5;
  g.save();g.globalCompositeOperation='screen';
  const sunny=renderer.project(renderer.stellar?.pos||V.add(renderer.cam.eye,V.mul([-.52,.68,-.49],10000)));
  if(!renderer.systemLighting?.unlitSky&&sunny.z>0&&sunny.x>-.22&&sunny.x<1.22&&sunny.y>-.25&&sunny.y<1.25){const sx=sunny.x*w,sy=sunny.y*h,sz=.2*h;g.globalAlpha=.42;g.drawImage(Art.glow('#ffe4b0'),sx-sz,sy-sz,sz*2,sz*2);g.globalAlpha=.12;for(let i=0;i<3;i++){let n=.49+i*.42,x=sx+(cx-sx)*n,y=sy+(cy-sy)*n,r=sz*(i+1)*.25;g.drawImage(Art.glow(i%2?'#a3dfff':'#eb9d62'),x-r,y-r,r*2,r*2)}}
- for(let f of eventsFX){if(f.type==='detonation'||f.type==='emp')continue;const p=renderer.project(f.pos),t=f.age/f.ttl;if(p.z<1||t>1)continue;const s=clamp(f.size*h/(renderer.lens[1]*p.z)*(.5+Math.sin(Math.min(1,t*1.3)*Math.PI*.52)),12,h*.65);let im=Art.glow(f.type==='shield'?'#6eeaff':'#ff883d');
+ for(let f of eventsFX){if(f.cap||f.type==='detonation'||f.type==='emp')continue;const p=renderer.project(f.pos),t=f.age/f.ttl;if(p.z<1||t>1)continue;const s=clamp(f.size*h/(renderer.lens[1]*p.z)*(.5+Math.sin(Math.min(1,t*1.3)*Math.PI*.52)),12,h*.65);let im=Art.glow(f.type==='shield'?'#6eeaff':'#ff883d');
  g.save();g.translate(p.x*w,p.y*h);g.rotate(f.roll+t*.09);g.globalAlpha=(1-t)**.64;g.drawImage(im,-s/2,-s/2,s,s);g.strokeStyle=f.type==='shield'?'#95e9fa':'#ddaf72';g.lineWidth=Math.max(1,s*.009);g.globalAlpha=.4*(1-t);g.beginPath();g.ellipse(0,0,s*(.23+.45*t),s*(.13+.25*t),-.29,0,Math.PI*2);g.stroke();g.restore()}
  g.restore()
 }

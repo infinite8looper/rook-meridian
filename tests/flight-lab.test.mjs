@@ -32,3 +32,17 @@ test('live practice uses actual braking, gun, tractor, camera and launcher handl
  run('rehearse("view");const stock=p.missiles;rehearse("dart");rehearse("dart")');
  assert.ok(run('flight.view==="cockpit"&&bolts.at(-1).missileModel&&p.missiles===stock-1'));
 });
+
+test('both impact angles use the same surviving fighter and contact clock',async()=>{
+ const {dartContact}=await import('../scripts/play/flight-lab.mjs');
+ const {run}=game({startFree:false});
+ run(newSortie+';'+dartContact+';newSortie("chase");const originalRand=Math.random,shot=dartContact();');
+ assert.equal(run('shot.tick'),384);
+ assert.ok(run('shot.mark.shield>0&&shot.mark.shield<90&&shot.mark.health>0&&bolts.length===0'));
+ assert.ok(run('originalRand===Math.random&&eventsFX.some(f=>f.cap?.body===shot.mark)'));
+ const first=run('shot.camera(18,false)');
+ assert.notDeepEqual(first.eye,run('shot.camera(18,true).eye'));
+ assert.ok(run('eventsFX.every(f=>f.age===.3)&&worldClock===.3'));
+ run('shot.camera(72,false)');
+ assert.deepEqual(first,run('shot.camera(18,false)'));
+});
