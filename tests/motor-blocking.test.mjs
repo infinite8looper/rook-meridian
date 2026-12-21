@@ -41,6 +41,31 @@ test('contact requires solid enamel, excluding the opening and the raised fittin
  assert.ok(!supports(plate(75,-10)),'past rim');
 });
 
+// Require one forward and one reverse traversal per geometric edge
+// after joining material islands by position. Exclude mouth inserts, separate ear shells and fabric.
+function defectiveSkinEdges(meta,bytes,packed,indices){
+ const start=8+bytes.readUInt32LE(4),vertex=new Map(),edges=new Map();
+ const id=i=>{
+  const k=i*3,key=packed[k]+','+packed[k+1]+','+packed[k+2];
+  if(!vertex.has(key))vertex.set(key,vertex.size);
+  return vertex.get(key);
+ };
+ const skin=meta.labels.map(name=>/^(head|neck|body|arm|liner|hand)$/.test(name));
+ for(let i=0;i<indices.length;i+=3){
+  if(!skin[bytes[start+10*indices[i]+9]])continue;
+  for(let k=0;k<3;k++){
+   const u=indices[i+k],v=indices[i+(k+1)%3];
+   if((packed[u*3+1]+packed[v*3+1])*0.0025<=1350)continue;
+   const a=id(u),b=id(v),key=Math.min(a,b)*meta.vertices+Math.max(a,b);
+   const edge=edges.get(key)||{count:0,winding:0};
+   edge.count++;
+   edge.winding+=a<b?1:-1;
+   edges.set(key,edge);
+  }
+ }
+ return [...edges.values()].filter(e=>e.count!==2||e.winding!==0).length;
+}
+
 test('close-up facets survive the storage grid and the runtime decoder',
  {skip:!process.env.ROOK_FIT_COSTUME},t=>{
  const cast=game()('motorCast');
@@ -65,6 +90,10 @@ test('close-up facets survive the storage grid and the runtime decoder',
    }
   }
   assert.ok(detail>meta.vertices,'sub-grid detail missing');
+  // The previous upper skin had 46 single-sided edges on Rook and
+  // 243 on Kade. This check includes both sides of the collar.
+  const defects=defectiveSkinEdges(meta,bytes,packed,castIndex);
+  assert.equal(defects,0,role+' upper skin pairing and winding');
   const p=packed;
   for(let i=0;i<castIndex.length;i+=3){
    const a=3*castIndex[i],b=3*castIndex[i+1],c=3*castIndex[i+2];

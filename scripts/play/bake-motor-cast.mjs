@@ -96,6 +96,62 @@ function drawWindows(indices){
  return {idx,batches:batches.length>1?batches:undefined};
 }
 
+// The head was subdivided one more time than the opaque liner. Both
+// sides of the collar need the same edge chain before skinning. Only
+// split a boundary edge if the other surface has both matching ends
+// and a single intermediate vertex. Keep separate pigments and UVs.
+// A triangle flattened by quantization can leave a similar T-junction
+// on one island. In that case require exact collinearity and reuse
+// the middle point instead of fabricating a new face over the seam.
+function pairSkinEdges(points,faces,labels){
+ const head=labels.indexOf('head'),liner=labels.indexOf('liner');
+ const edges=new Map(),key=(a,b)=>a<b?a*points.length+b:b*points.length+a;
+ for(let i=0;i<faces.length;i+=3){
+  const layer=points[faces[i]][7];
+  if(layer!==head&&layer!==liner)continue;
+  for(let j=0;j<3;j++){
+   const a=faces[i+j],b=faces[i+(j+1)%3];
+   if(points[a][1]<14000||points[a][1]>16000||points[b][1]<14000||points[b][1]>16000)continue;
+   const edge=key(a,b);
+   edges.set(edge,edges.has(edge)?null:{a,b,j,i,layer});
+  }
+ }
+ const pos=i=>points[i].slice(0,3).join(','),links=new Map();
+ for(const e of edges.values())if(e?.layer===head){
+  for(const [a,b] of [[e.a,e.b],[e.b,e.a]]){
+   if(!links.has(pos(a)))links.set(pos(a),new Set());
+   links.get(pos(a)).add(b);
+  }
+ }
+ const splits=[];
+ for(const e of edges.values())if(e){
+  const left=links.get(pos(e.a)),right=links.get(pos(e.b));
+  if(!left||!right)continue;
+  const shared=[...left].filter(m=>right.has(m));
+  if(shared.length!==1)continue;
+  const a=points[e.a],b=points[e.b],p=points[shared[0]];
+  if(e.layer===liner){
+   if(Math.hypot(...[0,1,2].map(k=>p[k]-(a[k]+b[k])/2))>3)continue;
+  }else{
+   const x=p[0]-a[0],y=p[1]-a[1],z=p[2]-a[2],u=p[0]-b[0],v=p[1]-b[1],w=p[2]-b[2];
+   if(y*w!==z*v||z*u!==x*w||x*v!==y*u||x*u+y*v+z*w>=0)continue;
+  }
+  splits.push({...e,mid:shared[0]});
+ }
+ const split=new Set();
+ for(const {a,b,i,j,mid,layer} of splits){
+  if(split.has(i))throw Error('Ambiguous collar triangle');
+  split.add(i);
+  const c=faces[i+(j+2)%3],m=layer===liner?points.length:mid;
+  if(layer===liner){
+   const rgb=[3,4,5].map(k=>(points[a][k]/points[a][6]+points[b][k]/points[b][6])*.5);
+   points.push([...points[mid].slice(0,3),...rgb,1,liner,0]);
+  }
+  faces[i]=a;faces[i+1]=m;faces[i+2]=c;
+  faces.push(m,b,c);
+ }
+}
+
 const [root,output,...roles]=process.argv.slice(2);
 if(!root||!output)throw Error('Pass the Reviews root and destination directory');
 mkdirSync(output,{recursive:true});
@@ -160,7 +216,10 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    const key=Math.round(x/step)+2048*(Math.round(y/step)+4096*Math.round(z/step));
    const id=label==='hand'&&regions?face[i/3]:-1;
    const digit=id>=0?regions.digits[id]:0;
-   const cell=exact?face[i/3]+':'+rgb.slice(i,i+3).join(','):id>=0&&regions.vertex[id]>=0?'hand'+regions.vertex[id]:key;
+   // Preserve source connectivity at the throat and around the face.
+   // Adjacent folds can land inside one simplification cell.
+   const surface=closeup&&(label==='head'||label==='neck'||label==='liner'&&y>1310);
+   const cell=surface?'skin'+face[i/3]:exact?face[i/3]+':'+rgb.slice(i,i+3).join(','):id>=0&&regions.vertex[id]>=0?'hand'+regions.vertex[id]:key;
    let ix=map.get(cell);
    if(ix===undefined){ix=points.length;map.set(cell,ix);points.push([0,0,0,0,0,0,0,k,digit])}
    const v=points[ix];
@@ -205,6 +264,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    faces[n++]=faces[i];faces[n++]=faces[i+1];faces[n++]=faces[i+2];
   }
   faces.length=n;
+  if(role==='kade')pairSkinEdges(points,faces,labels);
  }
  const indices=faces.map(i=>{
   if(!compact.has(i))compact.set(i,compact.size);
