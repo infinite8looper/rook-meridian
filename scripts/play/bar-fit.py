@@ -43,6 +43,64 @@ def basis(y, p=0, r=0):
     )
 
 
+def listen():
+    """Solve the change from the painting to its next quiet reaction."""
+    import cv2
+    import mediapipe as mp
+    import runpy
+
+    helper = runpy.run_path(str(Path(__file__).with_name("compare-motor-portraits.py")))
+    frame = cv2.imread(str(data / "listen.png"))
+    if frame.shape != (941, 1672, 3):
+        raise ValueError("Use an uncropped booth guide")
+    with mp.tasks.vision.FaceLandmarker.create_from_options(
+        helper["face_options"](Path(sys.argv[1]).parent / "models")
+    ) as tracker:
+        positions = json.loads((data / "seated.json").read_text())
+        result = {}
+        for role, rev, x in [("rook", 17, 212), ("kade", 19, 935)]:
+            seen = helper["landmarks"](tracker, frame[:555, x : x + 556]) + [x, 0]
+            targets = seen[ids]
+            marks = positions[role]
+            q = joints(Path(sys.argv[1]) / f"{role}-{rev}.bin", role)
+            lip = q["face-13"]
+            neck = np.array([lip[0], lip[1] - 0.052, 0.01])
+            start = np.array(marks["head"] + marks["neck"])
+            base = np.array(marks["belt"]) + (neck - [0, 0.93, 0]) @ basis(
+                *marks["chest"]
+            )
+            local = np.array([q["face-" + str(i)] for i in ids]) - neck
+
+            def points(p):
+                return proj(base + p[3:] + local @ basis(*p[:3]))
+
+            # Constrain the change of the eight points. Keep the neck base
+            # attached to the sternum while the skull follows the eyes.
+            delta = targets - np.array(guide["faces"][role])
+            target = points(start) + delta
+
+            def err(p):
+                return np.r_[
+                    ((points(p) - target) / 4).ravel(),
+                    (p - start) / [0.16, 0.37, 0.09, 0.009, 0.011, 0.010],
+                ]
+
+            limits = np.array([0.29, 0.62, 0.24, 0.014, 0.016, 0.015])
+            end = least_squares(err, start, bounds=(start - limits, start + limits))
+            target_pixels = np.round(targets, 5).tolist()
+            result[role] = dict(
+                head=np.round(end.x[:3], 6).tolist(),
+                neck=np.round(end.x[3:], 6).tolist(),
+                anchors=target_pixels,
+            )
+        print(json.dumps(result, indent=1))
+
+
+if "--listen" in sys.argv:
+    listen()
+    raise SystemExit
+
+
 for role, rev in [("rook", 17), ("kade", 19)]:
     rook = role == "rook"
     s = seats[role]

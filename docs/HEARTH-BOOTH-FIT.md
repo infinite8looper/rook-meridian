@@ -60,3 +60,40 @@ The sample has zero tested crossings. Rook has 659 vertices in the handle openin
 * Check the remaining cuff edge, Kade's fingernails and her right wrist, Rook's smile and fringe, the tight bend in his far sleeve and the position of both shoulder plates. Check the upper hand from the side. The torso and legs under the table still need a seated rig and clearance tests. The study uses a shifted standing rest plane.
 * Restore the painting's depth with full patrons, rain, warm practical lights, reflections and rack detail. Check the wardrobe and mug in the changed lighting. The mug and guard calibrations are specific to this shot.
 * Build the approach and listening keyframes against new approved movement guides. Follow the cup reach, wrist roll, finger closure, blink, gaze and speech separately. Preserve rigid parts, then inspect the interpolated action and run every frame through contact checks. Compare with the actual game before considering any live change.
+
+## Reaction study 7742263d05d0
+
+[Watch the silent booth reaction](http://127.0.0.1:9222/booth/listen/). The [first still comparison](http://127.0.0.1:9222/booth/) remains at take 91bfc04267d4. The reaction uses the original painting and a [second painted guide](reference/hearth-booth/listen.png). For the second guide, give imagegen assets/art/hearth-bar.webp as the edit target, the first study.png as the model reference and [the saved prompt](reference/hearth-booth/listen-prompt.txt). Keep the selected result fixed while fitting. A fresh generation can change the target pose.
+
+The generated image is a registration target. Every playback frame comes from the posed 3D actors and room. Rook looks at the mug and lets his smile subside. Kade lifts her chin to meet his eye line. Both keep their arms planted. This is a proposed quiet reaction without a dialogue recording. The film loops back to the initial pose at its end.
+
+### Rebuild the reaction
+
+Use the variables from the still rebuild above. The warm-up and end frames can be checked quickly with `--frames=0,24` after `--listen`. To split a take across processes, assign disjoint index lists in the same output directory and wait for all 25 frames before packaging. The frame indices cover both endpoints from 0.00 to 1.00 seconds at 24 fps. The movie has one extra row of padding along the bottom for H.264.
+
+~~~sh
+mkdir -p "$out/take"
+uv run --no-project --with numpy==2.5.5 --with scipy==1.18.1 --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/bar-fit.py "$cast" --listen > "$out/listen-check.json"
+cmp docs/reference/hearth-booth/listen.json "$out/listen-check.json"
+node scripts/play/bar-booth.mjs "$out/take" "$cast" --listen
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/bar-motion.py "$out/take" "$room/listen" "$cache/models"
+~~~
+
+* Solve the displacement of eight face anchors across the two paintings under the same lens. Constrain the neck pivot to the sternum. Apply the measured residual of the rendered face centers in bar-listen.mjs. The two sets of anchors remain visible in the checked-in guides.
+* Keep the torso and arm marks fixed, turn the eyes ahead of the head, and ease the brow, smile, lips and head on staggered curves. These timings are authored for this glance. The slight neck lift is a breath, separate from the nod.
+* Map the turned sleeve around the posed forearm axis and allow the upper sleeve to open over the elbow crease. Respect the support plane under the rolled cuff. The early candidate left the skin exposed and cut 3.85 mm into the oak. The revised seam is continuous in the close view. The leather still needs more texture and a less even fold.
+* Compare all 25 sets of world-space joint and surface measurements, and check the rendered image as well. The mug crop stayed fixed. Rook's moving shadow changed the color on the hand by up to 3.03 channel levels on average across the grip. Track the edges of the fingers with optical flow on high-pass luminance so the shadow does not read as movement. The largest frame-wise 95th percentile was 0.109 px against the opening.
+* Review both ends and intermediate poses. The independent seek to frame 12 produced identical PNG and pose JSON files. The five regression tests passed with the actual wardrobe.
+
+| Measurement | Rook | Kade |
+| --- | ---: | ---: |
+| Mean distance over 470 points at opening | 3.76 px | 4.57 px |
+| Mean distance over 470 points at closing | 2.38 px | 5.30 px |
+| Closing 95th percentile | 5.49 px | 9.88 px |
+| Maximum wrist drift | 0 mm | 0 mm |
+| Peak nose travel per frame | 5.76 mm | 2.35 mm |
+| Signed lip margin range | −0.184 to 0.874 mm | −0.300 mm |
+| Smallest measured table clearance | 0.167 mm | 0.461 mm |
+| Largest sleeve clearance | 0.211 mm | 0.793 mm |
+
+All frames had zero strict crossings in the tested regions, 659 hand samples through the opening, at least 28 Rook and 19 Kade hand vertices within 3 mm of their opposing surfaces. Negative lip margins measure overlap along the local vertical axis at closure. They are not a test of dental or lip surface contact. The cue, face centers and the two guide frames were fitted together. A fresh angle, voiced movement, jacket and sleeve clearance across a larger motion, the hidden seated body and room population still need work.

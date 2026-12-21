@@ -12,7 +12,8 @@ import {game} from '../game-vm.mjs';
 import {benchRenderer} from './airframe-review.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 import {drape} from './motor-drape.mjs';
-import {fitPortrait} from './motor-portrait.mjs';
+import {response,rollEdge} from './bar-listen.mjs';
+import {fitPortrait,lipGap} from './motor-portrait.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {apronLight} from './motor-light.mjs';
 import {resolveHair} from './motor-fibres.mjs';
@@ -36,6 +37,9 @@ const surface=sourceSurface(wardrobe.rook);
 if(!surface)throw Error('Rebuild Rook’s shading topology before fitting the booth');
 const layers=[];
 const seats=JSON.parse(readFileSync(process.argv[4]?.endsWith('.json')?process.argv[4]:'docs/reference/hearth-booth/seated.json'));
+const listening=process.argv.includes('--listen');
+const destination=listening&&JSON.parse(readFileSync('docs/reference/hearth-booth/listen.json'));
+const ready=new Map();
 function pose(actor,models){
  const {role}=actor,rook=role==='rook',m=models[role],seat=seats[role];
  if(!m.meta.fine?.some(Boolean))throw Error('Expected fitted mesh for '+role);
@@ -57,6 +61,14 @@ function pose(actor,models){
  actor.speech=actor.performance;actor.smile=actor.performance.smile;
  if(rook){actor.jaw*=.02;actor.speech={...actor.speech,press:.34};}
  actor.brow=actor.performance.brow;actor.pad=arms[1].wrist;
+ if(listening){
+  response(actor,destination[role],time-4);
+  if(ready.has(role)){
+   actor.marks.arms=ready.get(role);
+   return;
+  }
+  ready.set(role,arms);
+ }
  m.posture=true;
  const sections={[role+'L']:{start:seat.left.slice(5)},[role+'R']:{start:seat.right.slice(5)}};
  drape(actor,models,wardrobe,sections,0,0,0,0,guards,0);
@@ -77,7 +89,10 @@ function pose(actor,models){
  }
  m.flexSleeve=(points,frames)=>{
   previous?.(points,frames);
-  if(rook)cuffs(m,points,frames,hem);else turnGuards(points,plates);
+  if(rook){
+   cuffs(m,points,frames,hem);
+   if(listening)rollEdge(m,points,frames,hem);
+  }else turnGuards(points,plates);
   const oak=.78-actor.pos[1];
   for(const j of hem){
    const dy=points[j]-oak;
@@ -115,7 +130,7 @@ const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
 },width,height,{wardrobe,adjust(r,m){
- if(!legacy)placeCup();
+ if(!legacy&&!ready.size)placeCup();
  room=r;models=m;Object.assign(r,party(time),{motorPool:false});
  if(!legacy)for(const a of r.cast)if(a.boothPortrait)pose(a,m);
 },illuminate(r,m,faces){
@@ -149,11 +164,24 @@ if(process.argv.includes('--probe')){
  writeFileSync(join(out,'probe.json'),JSON.stringify(report(room,models)));
  process.exit(0);
 }
-for(legacy of process.argv.includes('--candidate')?[false]:[true,false]){
+const chosen=process.argv.find(x=>x.startsWith('--frames='));
+const indices=chosen?chosen.slice(9).split(',').map(Number):Array.from({length:25},(_,i)=>i);
+if(listening&&indices.some(i=>!Number.isInteger(i)||i<0||i>24))throw Error('Frame outside 0 to 24');
+for(const i of listening?indices:process.argv.includes('--candidate')?[0]:[-1,0]){
+ legacy=i<0;
+ if(listening)time=4+i/24;
+ const stamp='frame-'+String(i).padStart(2,'0');
  const pixels=frame('pair',time,time);
- const id=legacy?'game':'study';
+ const id=listening?stamp:legacy?'game':'study';
  execFileSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pixel_format','rgba','-video_size',width+'x'+height,'-i','pipe:0','-frames:v','1',join(out,id+'.png')],{input:pixels});
- if(!legacy)writeFileSync(join(out,'pose.json'),JSON.stringify(report(room,models)));
+ if(!legacy){
+  const data=report(room,models);
+  if(listening){
+   const actors=Object.values(data.records);
+   console.log(stamp,actors.map(r=>[r.touch.crossings,r.touch.reach.nearestMm,r.lipGap]));
+  }
+  writeFileSync(join(out,listening?stamp+'.json':'pose.json'),JSON.stringify(data));
+ }
 }
 function report({camera,cast},models){
  const {basis,eye,fov}=camera,f=height/(2*Math.tan(fov/2));
@@ -193,7 +221,7 @@ function report({camera,cast},models){
    clearance.push({low,bound});
   }
   const touch=boothContact(a,models[a.role],world,i=>meta.labels[bytes[offset+10*i+9]],run('Landmarks.hearthBarRoom()'),run('hearthBarOrigin'),run('hearthBoothCups[0]'));
-  records[a.role]={touch,clearance,pixels:Object.fromEntries(Object.entries(points).map(([k,v])=>[k,project(v)])),points};
+  records[a.role]={touch,clearance,...(listening?{lipGap:lipGap(models[a.role])}:{}),pixels:Object.fromEntries(Object.entries(points).map(([k,v])=>[k,project(v)])),points};
  }
  return {camera,records};
 }

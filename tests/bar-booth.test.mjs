@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
+import {response} from '../scripts/play/bar-listen.mjs';
 import {turnGuards} from '../scripts/play/bar-tailor.mjs';
 import {boothContact} from '../scripts/play/bar-contact.mjs';
 
@@ -52,4 +53,25 @@ test('Check seated cast against the painting, table, mug and crossed arms',{skip
    if(role==='rook')assert.ok(touch.reach.through>100,'Grip missed mug opening');
   }
  }finally{rmSync(out,{recursive:true,force:true})}
+});
+
+test('The booth response keeps its supports fixed and the eyes lead the nod',()=>{
+ const controls=JSON.parse(readFileSync('docs/reference/hearth-booth/seated.json'));
+ const end=JSON.parse(readFileSync('docs/reference/hearth-booth/listen.json'));
+ for(const role of ['rook','kade']){
+  const sample=t=>{
+   const marks=structuredClone(controls[role]),actor={role,marks};
+   response(actor,end[role],t);
+   for(const id of ['belt','chest','left','right'])assert.deepEqual(marks[id],controls[role][id]);
+   return actor;
+  };
+  const first=sample(0),last=sample(1),lead=sample(role==='rook'?.21:.34);
+  assert.deepEqual(first.marks.head,controls[role].head);
+  assert.deepEqual(last.marks.head,end[role].head);
+  assert.deepEqual(lead.look,last.look);
+  assert.notDeepEqual(lead.marks.head,last.marks.head);
+  assert.equal(last.jaw,0);
+  if(role==='rook')assert.ok(last.smile<first.smile);
+  else assert.ok(last.brow>first.brow);
+ }
 });
