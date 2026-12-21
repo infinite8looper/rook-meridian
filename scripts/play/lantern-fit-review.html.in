@@ -1,0 +1,76 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Anchor · The repair press</title>
+<style>
+*{box-sizing:border-box}body{background:#10171c;color:#ede9de;font:16px/1.5 system-ui;margin:2vh auto;width:min(96vw,1750px)}
+header,nav,section{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:1.5rem;margin:.35em 0}a,output{color:#99e3ea}
+button{font:inherit;color:inherit;background:#263942;padding:.35rem .8rem;border:1px solid #4e6979;border-radius:.3rem}
+button[aria-pressed=true]{border-color:#ffba68;background:#614221}button:focus-visible{outline:2px solid white}
+section{display:grid;grid-template-columns:repeat(3,1fr);margin:1em auto}
+figure{margin:0;min-width:0}figcaption{display:flex;justify-content:space-between;gap:.4em;flex-wrap:wrap;font-size:.93em}
+canvas{width:100%;display:block;margin:.42em 0;cursor:crosshair}
+input{flex:1;accent-color:#ffba68}p{max-width:90ch}#note{color:#ffce89}
+@media(max-width:900px){section{display:block}figure{margin-bottom:1em}}
+</style>
+<header><h1>Lantern Anchor · The repair press</h1><span>Workshop study · opening pose · 2.00 s</span></header>
+<nav id="views" aria-label="Picture detail"></nav>
+<section>
+<figure><figcaption>Painted guide<a href="reference.webp">Original</a></figcaption><canvas></canvas></figure>
+<figure><figcaption>Current game models<a href="game.png">Full frame</a></figcaption><canvas></canvas></figure>
+<figure><figcaption>Fitted models<a href="study.png">Full frame</a></figcaption><canvas></canvas></figure>
+</section>
+<nav><label for="fade">Painting over fitted models</label><input id="fade" type="range" min="0" max="100" value="0"><output id="amount">0%</output></nav>
+<p>Click a point in any view to mark it. The same pixel appears on all three images. Share the link to flag a detail in this take. <a hidden id="note"></a></p>
+<p id="error"></p>
+<details><summary>Face registration</summary><p>The original workshop camera is shown in the middle. The fitted view uses a new lens, registration of the tools and a new lamp. The table compares detected facial landmarks against the painting in pixels. Rook’s profile partly hides one eye. These comparisons include uncertainty from the detector. They tell us little about hands, sleeves or physical support.</p>
+<p id="metrics"></p><a href="errors.json">All measurements</a> · <a href="marks.json">Joint projections</a></details>
+<script>
+const data=__REPORT__,el=id=>document.getElementById(id);
+const views={'Workshop':[0,0,1672,941],'Rook':[0,28,460,489],'Kade':[435,42,441,439],'Mair Bell':[1159,35,513,461],'Rook’s arms':[0,355,468,427],'Kade’s grip':[394,337,357,339],'Mair’s hands':[1010,321,662,424],'Seat and lamp':[400,0,721,809]};
+const boards=[...document.querySelectorAll('canvas')],images=[...document.querySelectorAll('figcaption a')].map(a=>{
+ const img=new Image();img.src=a.href;return img;
+});
+let selected='Workshop',point=null;
+function draw(){
+ const [x,y,w,h]=views[selected];
+ for(const [i,c]of boards.entries()){
+  c.width=w;c.height=h;
+  const ctx=c.getContext('2d');ctx.drawImage(images[i],x,y,w,h,0,0,w,h);
+  if(i===2){ctx.globalAlpha=+el('fade').value/100;ctx.drawImage(images[0],x,y,w,h,0,0,w,h);ctx.globalAlpha=1}
+  if(point){
+   ctx.beginPath();ctx.arc(point[0]-x,point[1]-y,Math.max(8,w*.017),0,2*Math.PI);
+   ctx.lineWidth=Math.max(4,w*.005);ctx.strokeStyle='#111';ctx.stroke();ctx.lineWidth/=2;ctx.strokeStyle='#ffba68';ctx.stroke();
+  }
+ }
+ el('amount').textContent=el('fade').value+'%';
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===selected));
+ el('note').hidden=!point;
+ if(point){el('note').href='#'+data.take+'-'+Object.keys(views).indexOf(selected)+'-'+point.join('-');el('note').textContent='Marked pixel '+point.join(', ')}
+}
+function openMark(){
+ const match=/^([0-7])-(\d{1,4})-(\d{1,4})$/.exec(location.hash.slice(14));
+ if(location.hash&&!location.hash.startsWith('#'+data.take+'-')){
+  el('error').textContent='This mark came from another take. Please check the current frame before reusing it.';
+  point=null;draw();return;
+ }
+ el('error').textContent='';
+ if(match&&+match[2]<1672&&+match[3]<941){selected=Object.keys(views)[+match[1]];point=[+match[2],+match[3]]}
+ draw();
+}
+Promise.all(images.map(img=>img.decode())).then(()=>{
+ for(const name in views){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{selected=name;draw()};el('views').append(b)}
+ for(const c of boards)c.onclick=e=>{
+  const box=c.getBoundingClientRect(),[x,y,w,h]=views[selected];
+  point=[x+Math.min(w-1,Math.floor((e.clientX-box.left)*w/box.width)),y+Math.min(h-1,Math.floor((e.clientY-box.top)*h/box.height))];
+  draw();
+ };
+ el('fade').oninput=draw;
+ el('metrics').textContent=['rook','kade','mair'].map(k=>{
+  const value=record=>record?.other===undefined?'undetected':record.other+' px';
+  return k[0].toUpperCase()+k.slice(1)+' · 470 other points · '+value(data.live[k])+' → '+value(data.fit[k])+'.';
+ }).join(' ');
+ window.onhashchange=openMark;openMark();
+}).catch(()=>{el('error').textContent='Could not load all three frames. Check the local review directory.'});
+</script>
+</html>

@@ -14,6 +14,8 @@ const shots=[
   [['Live replay','practice/practice.html#impact'],['Compare','impact/'],['Second angle','impact/rear/']]],
  ['Salvage tractor','The catch','tractor/18.png','Compare the latches at rest and the first arcs at frame 18. Turn the view around to check that the contact stays on the far panel.',
   [['Live replay','practice/practice.html#tractor'],['Compare','tractor/'],['Second angle','tractor/rear/']]],
+ ['Lantern Anchor','Repair press','lantern/study.png','First pose. Check Mair’s wrist and spanner, Kade’s fingers on the clamp and the support for Rook’s elbow.',
+  [['Compare','lantern/']]],
  ['Slate','Receiving deck three','slate/stride/32.png','Watch both boots as weight shifts from heel to toe, then check the push bar and gloves against the end cap in profile.',
   [['Walk','slate/stride/'],['First pose','slate/'],['Hands','slate/grips.png'],['Profile','slate/side.png']]],
  ['Motor pool','Kade lets go','release/release/render.png','Watch the hand lift from the key after frame 159. Only the preceding seated handover has been accepted.',
