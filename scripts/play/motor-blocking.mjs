@@ -1,7 +1,8 @@
 // Offline rehearsal. A fresh game VM owns each set so calibration never
 // mutates gameplay geometry, the neutral archives or another review frame.
-import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {drape,probe} from './motor-drape.mjs';
 import {crossings} from './cast-crossings.mjs';
 import {game} from '../game-vm.mjs';
 import {benchRenderer} from './airframe-review.mjs';
@@ -104,6 +105,20 @@ function phase(t,a,b){
  const u=Math.max(0,Math.min(1,(t-a)/(b-a)));
  return u*u*u*(10+u*(-15+6*u));
 }
+// On the tailored hand pick a material point on the pressed finger
+// once. A rotation about the vertical will never change its height.
+function pressedTip({bones,press}){
+ const [across,up,along]=V.basis(0,...profiles.press),p=press.end;
+ const {w}=bones[1];
+ let low=Infinity,tip;
+ for(const j of press.pads){
+  const y=(p[j]-w[0])*up[1]-(p[j+1]-w[1])*along[1]-(p[j+2]-w[2])*across[1];
+  if(y<low){low=y;tip=Array.from(p.subarray(j,j+3))}
+ }
+ if(!tip)throw Error('No fingertip on key');
+ return tip;
+}
+let contactPad;
 function pose(room,fit,time){
  const {eye,yaw,pitch,focal}=fit.camera,from=world(eye);
  room.camera=run('lookAt')(from,V.add(from,V.basis(yaw-Math.PI/2,pitch)[2]),2*Math.atan(.5*height/focal));
@@ -133,6 +148,7 @@ function pose(room,fit,time){
   actor.marks={chest:rook?chest:V.mix(chest,reach.chest,lean),
    belt:world(rook?belt:V.mix(belt,reach.belt,lean)),
    head:V.mix(down,rook?end.rook:reach.head,phase(time,rook?1.38:1.92,rook?2.64:2.55)),arms};
+  if(armFit)drape(actor,models,wardrobe,armFit,push);
   actor.fold=actor.settle=0;
   actor.pos=world([belt[0],0,belt[2]]);
   actor.yaw=chest[0];actor.sight=null;
@@ -140,7 +156,13 @@ function pose(room,fit,time){
   // Kade's hand is controlled by the contact on the plate.
   actor.look=V.mix(actor.look,room.tag,eyes);
   actor.press=rook?0:1;
-  if(!rook)actor.pad=V.add(room.tag,profiles.contact);
+  if(!rook){
+   actor.pad=V.add(room.tag,profiles.contact);
+   if(wardrobe?.kade){
+    arms[1].contactPad=contactPad??=pressedTip(models.kade);
+    actor.pad=V.add(room.tag,[-.0196,.0096,.0076]);
+   }
+  }
  }
  dress(room);
 }
@@ -167,7 +189,7 @@ function report(room,models,reference){
   let top=1;
   for(const {side,s,w,e} of bones){
    const arm=side<0?2:8,key=role+(side<0?'L':'R');
-   pin(key+'shoulder',at(arm,s));pin(key+'wrist',at(arm+1,w));pin(key+'elbow',at(arm,e));
+   pin(key+'shoulder',at(arm,s));pin(key+'wrist',at(arm+2,w));pin(key+'elbow',at(arm,e));
    // Surface clearance in mm after IK and skinning. Fit targets alone
    // cannot tell us where the relaxed fingers or a wide cuff will land.
    const low=[Infinity,Infinity];
@@ -198,6 +220,12 @@ let room,models,time;
 const costume=process.argv.slice(3).find(v=>!v.startsWith('--'));
 const wardrobe=costume?{rook:join(costume,'rook-17.bin')}:undefined;
 const overrides=costume?{'art/motor-rook-17.webp':join(costume,'motor-rook-17.webp')}:undefined;
+if(costume&&existsSync(join(costume,'kade-19.bin'))){
+ wardrobe.kade=join(costume,'kade-19.bin');
+ overrides['art/motor-kade-19.webp']=join(costume,'motor-kade-19.webp');
+}
+const fitting=process.argv.includes('--fit-arms');
+const armFit=wardrobe?.kade&&!fitting&&existsSync(join(source,'shoulders.json'))?read('shoulders.json'):null;
 const assets=studyAssets('.',{fromSource:true,overrides}),cache=new Map(),fit=read('fit.json');
 const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
@@ -207,6 +235,22 @@ const attention=read('attention.json'),slide=read('slide.json');
 function take(t){
  time=t;
  return frame('pair',time,4.2+time);
+}
+function tagBounds(){
+ const plate=run('Landmarks.loanerTag().p'),turn=V.basis(.22);
+ let edge=Infinity;
+ for(let j=0;j<plate.length;j+=3)edge=Math.min(edge,turn[0][2]*plate[j]+turn[2][2]*plate[j+2]);
+ return {plate,turn,edge};
+}
+if(fitting){
+ if(!wardrobe?.kade)throw Error('Supply both rolled sleeves');
+ take(0);
+ const suite=run(`age=>motorPoolParty(p.recruitment,{clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})`);
+ await probe({cast:run('motorCast'),models,wardrobe,V,width,height,
+  bench:[93.705+shift,94.535+shift,.9785],endpoint:world(fit.slide.plate),edge:tagBounds().edge,roomAt(age){
+  const room=suite(age);pose(room,fit,age);return room;
+ }});
+ process.exit(0);
 }
 const keys=[['','Opening',0],['attention/','Looking down',attention.seconds],['slide/','Sliding the key',slide.seconds]];
 // Read the actual skinned surfaces again. These checks intentionally
@@ -247,12 +291,35 @@ function surfaceErrors(name){
  }
  return results;
 }
+// Test the final triangles, including the finger webs. The index pad
+// can stay on the key even as two adjacent digits pass through each other.
+function handCrossings(){
+ const result={};
+ for(const role of ['rook','kade']){
+  const {meta,mesh:{p,castIndex},xyz}=models[role];
+  const bytes=readFileSync(wardrobe[role]),start=8+bytes.readUInt32LE(4);
+  const vertices=[],hands=[[],[]];
+  for(let i=0;i<meta.vertices;i++)if(meta.labels[bytes[start+10*i+9]]==='hand'){
+   vertices[i]=[0,1,2].map(k=>1000*p[i*3+k]);
+  }
+  for(let i=0;i<castIndex.length;i+=3){
+   const a=castIndex[i];
+   if(vertices[a])hands[+(xyz[3*a]>0)].push([a,castIndex[i+1],castIndex[i+2]]);
+  }
+  hands.forEach((triangles,k)=>{
+   const {count,hits}=crossings({vertices,triangles},()=>true);
+   result[role+(k?'R':'L')]={count,hits:hits.length};
+  });
+ }
+ return result;
+}
 function compare(folder,name,t,reference){
  mkdirSync(folder,{recursive:true});
  const pixels=take(t);
  const png=execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',width+'x'+height,
   '-i','pipe:0','-frames:v','1','-f','image2pipe','-c:v','png','pipe:1'],{input:pixels,maxBuffer:12e6});
  const result=report(room,models,reference);
+ if(armFit)result.hands=handCrossings();
  writeFileSync(join(folder,'render.png'),png);
  copyFileSync(join(source,name+'.png'),join(folder,'reference.png'));
  writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,surfaces:surfaceErrors(name),time:t,keys},null,2));
@@ -317,9 +384,7 @@ function tagCheck(plate,turn,model){
 function checkReach(){
  const cast=run('motorCast'),take=run(`age=>motorPoolParty(p.recruitment,
   {clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})`);
- const plate=run('Landmarks.loanerTag().p'),turn=V.basis(.22);
- let edge=Infinity;
- for(let j=0;j<plate.length;j+=3)edge=Math.min(edge,turn[0][2]*plate[j]+turn[2][2]*plate[j+2]);
+ const {plate,turn,edge}=tagBounds();
  const stats=[],intersections=tagCheck(plate,turn,models.kade);
  for(let i=0;i<=Math.ceil(60*slide.seconds);i++){
   const age=Math.min(i/60,slide.seconds),r=take(age);
@@ -344,7 +409,16 @@ function checkReach(){
     pad=[point(j,0),point(j,1)-8.8,point(j,2)];
    }
   }
-  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual});
+  const {seam,mesh:{p}}=models.kade;
+  let wristGap=0;
+  if(armFit){
+   if(seam.length!==160)throw Error('Missing pairs on Kade’s wrist');
+   for(let j=0;j<seam.length;j+=2){
+    const a=seam[j],b=seam[j+1];
+    wristGap=Math.max(wristGap,1000*Math.hypot(p[a]-p[b],p[a+1]-p[b+1],p[a+2]-p[b+2]));
+   }
+  }
+  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap}:{})});
  }
  writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
 }

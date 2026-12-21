@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Dialogue excerpt](http://127.0.0.1:9222/motion/voice.mp4) · [Silent](http://127.0.0.1:9222/motion/turn.mp4) · [Opening](http://127.0.0.1:9222/motion/index.html) · [Look down](http://127.0.0.1:9222/motion/attention/index.html) · [Push](http://127.0.0.1:9222/motion/slide/index.html) · [Mouth studies](http://127.0.0.1:9222/jaws/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Dialogue excerpt](http://127.0.0.1:9222/handover/voice.mp4) · [Silent](http://127.0.0.1:9222/handover/turn.mp4) · [Opening](http://127.0.0.1:9222/handover/index.html) · [Look down](http://127.0.0.1:9222/handover/attention/index.html) · [Push](http://127.0.0.1:9222/handover/slide/index.html) · [Mouth studies](http://127.0.0.1:9222/jaws/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -14,14 +14,15 @@ node scripts/play/motor-blocking.mjs "$out/standard" --voice --sweep
 node scripts/play/motor-mouth-review.mjs "$out/jaws"
 ~~~
 
-For the rolled sleeve, use a separate output directory for the alternate geometry and matching pigment atlas. This variant needs Jeremy's local source studies. The longer sleeve remains the gameplay export.
+For the two turned cuffs, use a separate output directory for the alternate geometry and matching pigment atlas. This variant needs Jeremy's local source studies. The longer sleeves remain the gameplay exports. Keep this directory separate from the standard exports. Providing both actors here selects the tailored pose controls.
 
 ~~~sh
 reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
 costume=$(mktemp -d)
 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
-MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook
-node scripts/play/motor-blocking.mjs "$out/motion" "$costume" --voice --sweep
+KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
+MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
+node scripts/play/motor-blocking.mjs "$out/handover" "$costume" --voice --sweep
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -42,17 +43,29 @@ Use the opening image as the edit target and the face sheets as identity referen
 
 The third image uses the same opening, the downward glance and the two character sheets. Kade slides the tag and Rook waits. The target is measured in slide.json. The guide is 1671 × 941, displayed on the common 1672 × 941 canvas. Trace the centre of the plate separately from the contact patch. Locate the patch on the enamel relative to the actual pad on the pressed hand. Intersect the camera ray through the target with the bench plane. A single transform carries the plate, clasp and loop. Solve for Kade's pelvis, chest, head, arm hinges and grip rotation while preserving her left wrist and both feet. Guide her elbow over the worktop during the push. Interpolate the pose controls and re-solve the limbs on every frame.
 
-In profiles.json the hair measurements are the left, top, right, minimum x+y and maximum x−y supports. The hand uses right, top, bottom, maximum x−y and maximum x+y. The oblique distances are unnormalized. These are hand-measured guides. Reproject the convex hull of the locks and the fitted palm instead of tracking a particular lock of hair or fingertip. The ear centres are estimates. The pose report also measures the deformed outlines independently of the fit. The chin pin uses the skull landmark, so inspect the moving chin separately during speech. The rolled variant solves a curled hand against the knuckles and the pinky edge using the baked finger patch. Keep the new curl exclusive to this study until the transition to receipt and self-contact checks pass.
+In profiles.json the hair measurements are the left, top, right, minimum x+y and maximum x−y supports. The hand uses right, top, bottom, maximum x−y and maximum x+y. The oblique distances are unnormalized. These are hand-measured guides. Reproject the convex hull of the locks and the fitted palm instead of tracking a particular lock of hair or fingertip. The ear centres are estimates. The pose report also measures the deformed outlines independently of the fit. The chin pin uses the skull landmark, so inspect the moving chin separately during speech. The rolled variant solves a curled hand against the knuckles and the pinky edge using the baked finger patch. Keep the new curl exclusive to this study until the transition to receipt also passes the contact checks.
+
+## Fit the clothing and hands in motion
+
+1. Fit each palm separately in its own wrist frame. Separate the thumb web and digit chains before simplifying the mesh. A fist can look reasonable while the fingers cross inside it. Adjust the three link angles and the amount the fingers spread, then fit the surrounding skin to the pose while preserving local edge lengths. For the slide, leave the index lower than its neighbours. Check the actual bearing finger in close-up. One rejected version had no internal crossings but rested on the thumb.
+2. Use the connected right forearm under Kade’s uniform. The cuff, its facing, bindings and strap roll together. The 40 edges of the liner at the wrist meet 80 on the hand. Subdivide that boundary once, register the resulting pairs in the neutral mesh, and give the two sides identical wrist motion and shared normals. Keep their pigment charts separate.
+3. Mark garment bounds in sleeves.json in left, top, right, bottom order. Use null for a hidden side. These bounds are estimates from the reference paintings. Some cover only the visible part of a garment. Compare the deformed cloth and armor after inverse kinematics, using the same lens as the shot. The Python solver sends controls to the game rig through a Node worker. It measures the actual posed vertices without drawing the hall for each trial.
+4. Each shoulders.json row begins with clavicle yaw and elevation, then elbow swivel in radians. Braced hands add X and Z offsets in metres and pitch, roll and yaw changes in radians. The pushing hand adds just a yaw offset. Pin a point on the index pad in the key’s frame and pivot the hand around that point. Use the same smooth time curve for the moving shoulder, hand and plate. Sample intervening times inside the solver so the cuff clears the counter during the reach.
+5. Regenerate fit.json, then grip.json, then shoulders.json in that order. Each command reads the preceding **checked-in** file. If a result changes, inspect it and update the corresponding input before continuing. Verify both costumes. The optional full render tests need the study assets.
 
 ~~~sh
 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-blocking.py > "$out/fit.json"
 diff -u docs/reference/motor-pool/fit.json "$out/fit.json"
 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-blocking.py "$costume/rook-17.bin" > "$out/grip.json"
 diff -u docs/reference/motor-pool/grip.json "$out/grip.json"
-ROOK_FIT_ART=1 node --test tests/motor-blocking.test.mjs tests/motor-cast.test.mjs
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-sleeves.py "$costume" > "$out/shoulders.json"
+diff -u docs/reference/motor-pool/shoulders.json "$out/shoulders.json"
+ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test tests/motor-blocking.test.mjs tests/motor-cast.test.mjs
 ~~~
 
-Inspect the new solve before replacing fit.json. The renderer writes marks.json in all three comparison folders. Compare the target pixels to the actual posed joints and separately read the minimum sleeve and hand heights above the top in millimetres. The hand on the raised plate must clear the metal table. Check contact with the enamel independently. A projection can fit while a sleeve cuts the other arm or a finger floats. With --sweep, inspect sweep.json for each of the 160 samples. The heights are in millimetres. Check the minimum gap to the table for all sleeves and palms, the lowest fingertip relative to the enamel, the clearance from Rook along the slide axis, and the triangle intersections with the raised parts of the key. This does not establish that the fingers never cross one another or that a sleeve clears the other arm.
+Inspect the new solve before replacing fit.json. The renderer writes marks.json in all three comparison folders. Compare the target pixels to the actual posed joints and separately read the minimum sleeve and hand heights above the top in millimetres. The hand on the raised plate must clear the metal table. Check contact with the enamel independently. A projection can fit while a sleeve cuts the other arm or a finger floats. With --sweep, inspect sweep.json for each of the 160 samples. The heights are in millimetres. Check the minimum gap to the table for all sleeves and palms, the lowest fingertip relative to the enamel, the clearance from Rook along the slide axis, and the triangle intersections with the raised parts of the key. The tailored sweep also measures the largest gap along the 80 wrist pairs. At each of the three keys the hands field in marks.json counts strict triangle crossings within each hand. The test excludes shared vertices and coplanar contact. Crossings between hands and sleeves and self-intersections between keys still need separate checks.
+
+The 36 projected shoulder, elbow and wrist centres averaged 40.3 px of error in the earlier [motion study](http://127.0.0.1:9222/motion/index.html), with a maximum of 62 px. In the tailored study these values are 30.5 and 45 px. A trial with smaller error let the fingers cross. This measurement includes inferred joint centres and repeated marks between the opening and the glance. It does not quantify overall image similarity.
 
 ## Open-mouth checks for every speaking actor
 
@@ -61,5 +74,5 @@ Use front and three-quarter views at rest and at half and full jaw opening, then
 ## Open work before adoption
 
 * Refine the curved knuckles and check the cuff, band, forearm, case and rag in plan and profile. Match Kade's fingertip pads, shoulder guards, chest and elbow support. Verify wrist limits and cloth clearance on both costumes.
-* The largest placement differences include Rook's right elbow and the ladder. The backdrop, material response, skin, eye shape, rolled sleeves, lighting, weathering, warmth and atmospheric depth still diverge from the guide. Inspect the lamp supports, reflections and worktop wear at their revised positions.
+* The largest remaining arm errors include Kade's near shoulder and her far elbow. Inspect the ladder separately. The backdrop, material response, skin, eye shape, rolled sleeves, lighting, weathering, warmth and atmospheric depth still diverge from the guide. Inspect the lamp supports, reflections and worktop wear at their revised positions.
 * Use the same starting frame for release, receipt, withdrawal, folded arms and return to eye contact. Enforce fixed bone lengths, planted feet and changing finger contacts between those poses. Confirm motion on the actual browser device and with the recording before accepting the sequence. The legacy six-second shot remains separate. Collect Jeremy's sign-off on the pilot before repeating it elsewhere.

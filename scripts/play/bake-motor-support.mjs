@@ -15,8 +15,8 @@ function fitSupport(data,fingers,math,pose){
   const working=pose!=='support',side=working?1:-1;
   // Solve the listening fist in palm space. The pinky edge will
   // bear the weight when the whole wrist turns onto the bench.
-  const fist=pose==='fist';
-  const pitch=fist?0:working?-.24:rook?-.43:-.45,roll=fist?0:working?-.56:rook?.48:.183;
+  const fist=pose==='fist',slide=pose==='slide';
+  const pitch=fist||slide?0:working?-.24:rook?-.43:-.45,roll=fist||slide?0:working?-.56:rook?.48:.183;
   const basis=V.basis(0,pitch,roll);
   const axes=[V.mul(basis[1],side),V.mul(basis[2],-1),V.mul(basis[0],-side)];
   const wrist=data.bones[+(side>0)].w;
@@ -24,13 +24,13 @@ function fitSupport(data,fingers,math,pose){
   const chains=['thumb','index','middle','ring','pinky'].map((name,d)=>{
    const landmarks=meta.digits[(side>0?'right-':'left-')+name].map(p=>V.mul(p,.001));
    const joints=landmarks.map(bench);
-   const spread=(fist?[.28,.018,0,-.014,-.033]:working?[.61,.03,-.025,-.06,-.13]:rook?[.615,.062,.017,-.038,-.111]:[.49,.07,.018,-.048,-.128])[d]*-side;
+   const spread=(slide?[.32,.05,0,-.03,-.07]:fist?[.32,.07,.025,-.112,-.165]:working?[.61,.03,-.025,-.06,-.13]:rook?[.615,.062,.017,-.038,-.111]:[.49,.07,.018,-.048,-.128])[d]*-side;
    const heights=(rook?[[22,13,7],[14,11,8],[15,12,9],[15,12,9],[14,11,8]]:
      [[21,11,7],[14,11,8],[15,12,9],[15,12,9],[14,11,8]])[d];
    // Angles of the three links relative to the worktop. The thumb
    // rests outside the fist and the index straightens before contact.
    const aims=fist?
-    [[-.36,-.65,-.92],[-1.04,-2.39,-3.31],[-1.14,-2.53,-3.44],[-1.21,-2.63,-3.48],[-1.28,-2.72,-3.54]]:
+    [[-.53,-1.01,-1.45],[-.94,-1.84,-2.76],[-1.04,-1.98,-2.89],[-1.11,-2.08,-2.93],[-1.18,-2.17,-2.99]]:
     pose==='point'?
     [[-.31,-.43,-.53],[-.39,-.64,-.77],[-.74,-2.04,-2.95],[-.82,-2.18,-3.02],[-.91,-2.25,-3.07]]:
     [[-.27,-.39,-.48],[-.51,-1.22,-1.83],[-.59,-1.31,-1.89],[-.63,-1.38,-1.94],[-.68,-1.44,-2.04]];
@@ -40,7 +40,11 @@ function fitSupport(data,fingers,math,pose){
     const [,dy,dz]=V.sub(joints[i+1],joints[i]);
     const length=Math.hypot(dy,dz);
     const drop=(heights[i]*.001-.038)-(i?heights[i-1]*.001-.038:joints[0][1]);
-    const angle=(working?aims[d][i]:Math.asin(clamp(drop/length,-.85,.85)))-Math.atan2(dy,dz);
+    // Let the index bear on the enamel. Keep the thumb alongside
+    // the hand, clear of both the index and the leather loop.
+    const neutral=Math.atan2(dy,dz);
+    const angle=slide?(d===0?-.18-neutral:d===1?-.11:0):
+     (working?aims[d][i]:Math.asin(clamp(drop/length,-.85,.85)))-neutral;
     bend.push(angle-previous);previous=angle;
    }
    return {joints,landmarks,bend,spread,id:d+1};
@@ -87,6 +91,17 @@ function fitSupport(data,fingers,math,pose){
   return {guide,pitch,roll,axes,wrist,side};
 }
 
+// The tip of Kade's thumb starts inside the index. Open the web
+// before fitting the index to the key, and bake the pigment afterwards.
+// Only the separate hand chart participates. Leave its wrist rim fixed.
+export function fitKadeThumb(bytes,fingers,verts,hand){
+ const math=game()('({V,clamp,mountToWorld,smoothStep,motorCast})');
+ const data=math.motorCast.install('kade',bytes);
+ for(let i=0;i<data.palm.length;i++)if(verts[i*10+9]!==hand)data.palm[i]=0;
+ const {patch}=fitPose(data,fingers,math,'slide');
+ for(let j=0;j<patch.length;j+=8)patch.copy(verts,10*patch.readUInt16LE(j),j+2,j+8);
+}
+
 // Export just the bracing palm. Keep the original coordinates for UVs,
 // contact fitting and reuse of the same neutral study in another action.
 export function bakeSupport(role,bytes,fingers){
@@ -123,7 +138,7 @@ function fitPose(data,fingers,math,pose){
  const dir=mkdtempSync(join(tmpdir(),'rook-hand-')),path=join(dir,'input.json');
  let fd,result;
  try{
-  writeFileSync(path,JSON.stringify({role,base,target,tri,digits,axes,side}));
+  writeFileSync(path,JSON.stringify({role,base,target,tri,digits,axes,side,pose}));
   fd=openSync(path,'r');
   result=execFileSync(process.env.ROOK_PYTHON||'python3',[script],{
    stdio:[fd,'pipe','pipe'],encoding:'utf8',maxBuffer:8*1024*1024

@@ -47,6 +47,7 @@ const motorCast=(()=>{
      u=((z+120)/200-.5)*2*PI;v=(1475-y)/150;
      break;
     case 'arm':
+     if(!rook)continue; // Kade's chart here is reserved for the ceramic plates.
      l=1536+right*256;t=1536;w=256;h=512;
      u=atan2(abs(x)-229,z-50*(1-arm));v=(1120-y)/280;
      gain=1-ease(y,1070,1120);
@@ -162,7 +163,7 @@ const motorCast=(()=>{
      const eye=eyes[+(x<0)];
      if(eye&&z>eye[2]-.002)blink[i]=Math.exp(-(((x-eye[0])/.017)**4+((y-eye[1]-.007)/.008)**2));
     }
-   }else if(/hand|nail/.test(name)||name==='arm'&&y<w[1]+.03){
+   }else if(/hand|nail/.test(name)||name==='arm'&&y<w[1]+(role==='kade'?.036:.03)){
     from=b+1;to=b+2;t=1-ease(y,w[1]-.035,w[1]+.024);palm[i]=1;
    }else if(/sleeve|band|arm|pauldron/.test(name)||
      /hardware|trim/.test(name)&&u>.19&&y>.84&&y<1.45||name==='lining'&&u>.19&&y>.846&&y<1.02){
@@ -232,7 +233,9 @@ const motorCast=(()=>{
   const seam=[],skin=new Map();
   for(let i=0;i<size;i++){
    const j=i*3,y=xyz[j+1],name=labels[materials[i]];
-   if(role==='rook'&&y>1.3&&y<1.49&&/^(neck|body|head)$/.test(name)){
+   // Smooth the paired skin edges without welding pigment charts.
+   const wrist=role==='kade'&&xyz[j]>.18&&y>.914&&y<.917&&(name==='arm'||name==='hand');
+   if(wrist||role==='rook'&&y>1.3&&y<1.49&&/^(neck|body|head)$/.test(name)){
     const key=xyz[j]+','+y+','+xyz[j+2];
     if(skin.has(key))seam.push(skin.get(key),j);
     else skin.set(key,j);
@@ -603,7 +606,17 @@ const motorCast=(()=>{
   for(const {side,s,e,w,h,k,a} of bones){
    const active=press&&side===press.side,brace=press&&!active;
    const target=marks?.arms[+(side>0)];
-   const shoulder=chest(s);
+   let shoulder=chest(s);
+   // Let the collarbone pivot about the sternum before solving the
+   // elbow. The length of the clavicle, humerus and radius is fixed.
+   let socket=torso;
+   if(target?.clavicle){
+    const [forward,lift]=target.clavicle;
+    const pivot=[.021*side,s[1]-.022,s[2]+.072];
+    const motion=V.basis(-side*forward,0,side*lift);
+    socket=motion.map(axis=>worldWeaponAxis(axis,torso));
+    shoulder=mountToWorld(V.sub(s,pivot),chest(pivot),socket,1);
+   }
    // Let the ribs move under the planted shoulder.
    if(!marks&&active&&rook)shoulder[1]-=breath;
    if(!marks&&brace&&!rook)shoulder[1]+=.016*settle*(1-settle);
@@ -622,7 +635,7 @@ const motorCast=(()=>{
     // while Kade turns into the push. Keep each hand close to the
     // forearm direction without moving its contact point on the tag.
     const sweep=rook||!active?0:amount*(target?2.57-target.aim:1.08-.93*(actor.reachAcross||0));
-    if(sweep){
+    if(sweep&&!target?.contactPad){
      // Measured from the index landmark to the contact patch in the
      // final orientation. Undo that offset after rotating the palm.
      const x=-.017,z=-.004,c=1-Math.cos(sweep),s=Math.sin(sweep);
@@ -655,8 +668,8 @@ const motorCast=(()=>{
       low=Math.min(low,dy);
      }
      wrist[1]=benchY+.0008-low;
-    }else if(active&&press.anchors){
-     const anchor=V.mix(press.anchors[0],press.anchors[1],amount);
+    }else if(active&&(press.anchors||target?.contactPad)){
+     const anchor=target?.contactPad||V.mix(press.anchors[0],press.anchors[1],amount);
      wrist=V.sub(contact,mountToWorld(V.sub(anchor,w),[0,0,0],hand,1));
     }else if(active){
      let low=Infinity;
@@ -702,6 +715,12 @@ const motorCast=(()=>{
      wrist=[mark[0],wrist[1],mark[2]];
     }
    }
+   if(target?.swivel){
+    // Rotate the elbow guide in the plane normal to the reach.
+    const t=target.swivel,axis=V.unit(V.sub(wrist,shoulder));
+    const across=V.sub(pole,V.mul(axis,V.dot(pole,axis)));
+    pole=V.add(V.mul(across,Math.cos(t)),V.mul(V.cross(axis,across),Math.sin(t)));
+   }
    const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),pole);
    const hip=hipAt(h),ankle=steps[+(side>0)];
    const [knee,end]=bend(hip,ankle,dist(h,k),dist(k,a),[side*.08,0,1]);
@@ -715,8 +734,14 @@ const motorCast=(()=>{
    matrices[j+3]=segment(h,k,hip,knee);
    matrices[j+4]=segment(k,a,knee,end);
    matrices[j+5]=transform(a,ankle,V.basis());
+   // In the cloth study the two former forearm slots carry the
+   // shoulder yokes. Forearm vertices already use the twist sections.
+   if(target?.clavicle)matrices[j+1]=transform(s,shoulder,socket);
    // One rigid frame for the ceramic shell and all its attachments.
-   if(role==='kade')matrices[side<0?14:15]=segment(s,e,shoulder,V.mix(chest(e),elbow,.34),torso);
+   if(role==='kade'){
+    const relaxed=target?.clavicle?mountToWorld(V.sub(e,s),shoulder,socket,1):chest(e);
+    matrices[side<0?14:15]=segment(s,e,shoulder,V.mix(relaxed,elbow,.34),socket);
+   }
   }
   if(data.press){
    // Interpolate rotations down the throat. Blending positions directly

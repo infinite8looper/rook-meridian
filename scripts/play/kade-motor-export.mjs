@@ -1,5 +1,6 @@
 // Offline Kade 19 -> motor pool. No server or rebuild. Requires Node 22 and
 // ffmpeg on PATH. The cast-desk "Rotate & pin" link uses outfit=all&skin.
+import {rolledSleeve} from './kade-bench-sleeve.mjs';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -63,6 +64,7 @@ function load(site){
 function labelOf({name,layer,kind,finish}){
  switch(layer){
  case 'base':
+  if(name==='Right forearm')return 'arm';
   if(kind==='eye')return 'eye';
   if(finish==='ear')return 'ear';
   if(finish==='oral')return 'mouth';
@@ -142,10 +144,23 @@ function turnFacings(model){
 export function exportKade(site,emit,{workSleeve=false}={}){
  const {model,views,joints,colors,sheets}=load(site);
  if(workSleeve)turnFacings(model);
+ const forearm=process.env.KADE_TURNED_CUFF==='1'?rolledSleeve(model):null;
  const rgba=paint(model,views,colors,sheets),counts={};
  let offset=0;
  for(const m of model){
   const group=labelOf(m);
+  if(m===forearm){
+   // Pigment stays on the arm even as the sleeve and hand articulate.
+   for(const i of new Set(m.triangles.flat())){
+    const [x,y,z]=m.vertices[i],t=(y-916)/100;
+    const grain=3*Math.sin(x*1.1+y*2.7-z*1.6)+2*Math.cos(4.5*z-y);
+    const shade=1-.23*Math.max(0,Math.min(1,(t-.74)*4));
+    for(const [c,tone] of [156,102,79].entries())rgba[offset+4*i+c]=(tone+grain)*shade;
+   }
+  }
+  if(m.name.startsWith('Right turned cuff')&&forearm){
+   for(let i=0;i<m.vertices.length;i++)for(let c=0;c<3;c++)rgba[offset+4*i+c]=rgba[offset+4*i+c]*1.14+22;
+  }
   for(const [i,j,k] of m.triangles){
    const a=m.vertices[i],b=m.vertices[j],c=m.vertices[k];
    const label=group==='head'&&a[1]<1410?'hand':group;

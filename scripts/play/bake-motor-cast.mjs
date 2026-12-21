@@ -5,7 +5,7 @@ import {writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {oralCavity,lipMargins} from './motor-mouth.mjs';
 import {motorOcclusion} from './motor-occlusion.mjs';
-import {bakeSupport} from './bake-motor-support.mjs';
+import {bakeSupport,fitKadeThumb} from './bake-motor-support.mjs';
 import {roster,directory} from './cast-desk.mjs';
 
 // Split the source hand through the thumb web first, then the finger
@@ -117,10 +117,10 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   if(role==='clerk'&&label==='wisps'&&Math.max(p[1],p[4],p[7])<1622)return;
   if(label==='hand'&&!far&&!regions){
    regions=fingerRegions(part,part.digits,-1,role==='rook'?[810,768]:[820,790],2.8*(role==='rook'?1.14:1.22));
-   if(role==='rook'){
+   if(role==='rook'||process.env.KADE_TURNED_CUFF==='1'){
     // Separate both the planted fingers and the pointing index before
     // decimation. The knuckles overlap in the neutral study.
-    const right=fingerRegions(part,part.digits,1,[810,775],2.8*1.14);
+    const right=fingerRegions(part,part.digits,1,role==='rook'?[810,775]:[816,781],2.8*(role==='rook'?1.14:1.22));
     for(let i=0;i<right.vertex.length;i++)if(right.vertex[i]>=0){
      regions.vertex[i]=right.vertex[i];regions.digits[i]=right.digits[i];
     }
@@ -150,6 +150,8 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    // the measured lids and brow ridge in the same close portrait.
    const step=far&&label==='skin'&&y>1490&&y<1670&&z>62&&Math.abs(x)<66?(Math.abs(x)<34&&z>83&&y>1530&&y<1615?.22:.62):
     !far&&label==='head'&&y>1500&&y<1650&&z>60&&Math.abs(x)<64?.25:
+    role==='kade'&&label==='hand'&&process.env.KADE_TURNED_CUFF==='1'&&x>180&&y>902?.1:
+    role==='kade'&&label==='arm'?.26:
     role==='rook'&&(label==='arm'||label==='hand')&&y>825&&y<910?.1:(far?2.1:role==='kade'?1.22:1.14)*(/eye|mouth|stud|brow/.test(label)?1.2:
     /hand|nail/.test(label)?2.8:/ear/.test(label)?2.4:
     /head|neck|skin/.test(label)&&y>1410?2:
@@ -209,6 +211,10 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  }
  let bytes=encode();
  if(!far){
+  if(role==='kade'&&process.env.KADE_TURNED_CUFF==='1'){
+   fitKadeThumb(bytes,fingers,verts,labels.indexOf('hand'));
+   bytes=encode();
+  }
   const {support,patch}=bakeSupport(role,bytes,fingers);
   bytes=encode(support,patch);
   motorOcclusion(role,bytes);

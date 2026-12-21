@@ -28,11 +28,13 @@ test('the opening fit uses the current actor skeletons, with one lens and no str
  }
 });
 
-test('the opening comparison measures the posed vertices and keeps artwork out of the 3D render',
- {skip:process.env.ROOK_FIT_ART!=='1'},t=>{
+for(const variant of ['standard','tailored']){
+ const tailored=variant==='tailored',costume=process.env.ROOK_FIT_COSTUME;
+ test(variant+' handover measures posed vertices and keeps artwork out of the 3D render',
+ {skip:tailored?!costume:process.env.ROOK_FIT_ART!=='1'},t=>{
  const out=mkdtempSync(join(tmpdir(),'rook-frame-'));
  t.after(()=>rmSync(out,{recursive:true,force:true}));
- execFileSync(process.execPath,['scripts/play/motor-blocking.mjs',out,'--sweep']);
+ execFileSync(process.execPath,['scripts/play/motor-blocking.mjs',out,...(tailored?[costume]:[]),'--sweep']);
  const {measured,contacts}=JSON.parse(readFileSync(join(out,'marks.json')));
  assert.deepEqual(Object.keys(measured).sort(),Object.keys(read('targets.json')).sort());
  for(const id of ['light0','light1','cup','torch','bearing','case','plate'])assert.ok(measured[id].error<15,id);
@@ -68,7 +70,24 @@ test('the opening comparison measures the posed vertices and keeps artwork out o
  const sweep=JSON.parse(readFileSync(join(out,'sweep.json')));
  assert.equal(sweep.length,160);
  let previous=measured.plate.actual[0];
- for(const {age,plate:[u],pad:[x,y,z],hits,contacts,edge,rook,kade} of sweep){
+ if(tailored){
+  // Compare identical joint centres on the three guides. The prior
+  // fixed-shoulder study averaged 40.3 px, with a worst miss of 62.
+  for(const frame of [first,second,third]){
+   assert.equal(Object.keys(frame.hands).length,4);
+   for(const [hand,data] of Object.entries(frame.hands)){
+    assert.ok(data.count>5000,hand+' surface');
+    assert.equal(data.hits,0,hand+' finger crossings at '+frame.time);
+   }
+  }
+  const errors=[first,second,third].flatMap(frame=>Object.entries(frame.measured)
+   .filter(([name])=>/(shoulder|elbow|wrist)$/.test(name)).map(([,v])=>v.error));
+  assert.equal(errors.length,36);
+  assert.ok(errors.reduce((a,b)=>a+b)/errors.length<31);
+  assert.ok(Math.max(...errors)<48);
+ }
+ for(const {age,plate:[u],pad:[x,y,z],hits,contacts,edge,rook,kade,wristGap} of sweep){
+  if(tailored)assert.ok(wristGap<.01,'split wrist at '+age);
   assert.ok(u<=previous&&previous-u<=7,'key speed at '+age);
   if(age<=second.time)assert.equal(u,measured.plate.actual[0]);
   previous=u;
@@ -82,3 +101,4 @@ test('the opening comparison measures the posed vertices and keeps artwork out o
  assert.equal(actual.equals(reference),false);
  for(const image of [actual,reference])assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[1672,941]);
 });
+}
