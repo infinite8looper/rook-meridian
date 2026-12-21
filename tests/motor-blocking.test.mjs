@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {guardMount} from '../scripts/play/motor-drape.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
@@ -100,6 +101,12 @@ test('close-up facets survive the storage grid and the runtime decoder',
   if(role==='kade'){
    const shirt=defectiveEdges(meta,bytes,packed,castIndex,/^shirt$/,0);
    assert.equal(shirt,0,'paired thermal facing, binding and rib edges');
+   assert.ok(meta.labels.includes('pauldron-twill'),'missing shoulder rolls');
+   assert.equal(defectiveEdges(meta,bytes,packed,castIndex,/^pauldron-twill$/,0),0,'closed shoulder rolls');
+   // The rolls share the ceramic transform, so test this interface once.
+   const labels=meta.labels.map(s=>s==='pauldron-twill'?'sleeve':s==='pauldron'?s:'');
+   const file=join(process.env.ROOK_FIT_COSTUME,'kade-19.bin');
+   assert.equal(guardCheck({meta:{labels},mesh:{p:xyz,castIndex},xyz},file)(),false,'roll through ceramic');
   }
   const p=packed;
   for(let i=0;i<castIndex.length;i+=3){
@@ -155,8 +162,12 @@ test('the guard sweep spots a moving triangle between clear poses',t=>{
 
 test('each shoulder guard stays rigid in its mount',()=>{
  for(const key of ['kadeL','kadeR']){
-  const mat=read('guards.json')[key];
-  for(const [i,row] of mat.entries()){
+  const guard=read('guards.json')[key];
+  assert.ok(Math.hypot(...guard.travel)<25&&Math.hypot(...guard.turn)<.2);
+  for(const amount of [0,.25,.5,.75,1])for(const [i,row] of guardMount(guard,amount).entries()){
+   const mat=guardMount(guard,amount);
+   const anchor=(r,scale)=>r.slice(0,3).reduce((s,v,j)=>s+v*guard.pivot[j],r[3]*scale);
+   assert.ok(Math.abs(anchor(row,1000)-anchor(guard.mount[i],1)-amount*guard.travel[i])<1e-6);
    assert.ok(row.length===4&&row.every(Number.isFinite));
    const [,b,c]=[i,(i+1)%3,(i+2)%3].map(j=>mat[j]);
    for(let k=0;k<3;k++){
@@ -237,16 +248,21 @@ for(const variant of ['standard','tailored']){
  assert.equal(sweep.length,160);
  let previous=measured.plate.actual[0];
  if(tailored){
-  const outlines=[];
+  const outlines=[],details=[];
   for(const frame of [first,second,reach,third])for(const side of ['L','R']){
    assert.equal(frame.hands['kade'+side].guardCrossings,0,'ceramic at '+frame.time);
    if(frame===second)continue; // Glance shares its opening guide.
    const {delta}=frame.surfaces['kadeGuard'+side];
    assert.equal(delta.length,16);
    outlines.push(...delta.map(Math.abs));
+   const errors=frame.surfaces['kadeGuardDetails'+side].delta;
+   assert.equal(errors.length,10);
+   for(let i=0;i<10;i+=2)details.push(Math.hypot(errors[i],errors[i+1]));
   }
+  // The former contour-only fit measured 37 px across the rim and stripe.
+  assert.ok(details.reduce((s,d)=>s+d,0)/details.length<21);
   // Approximately 40 px before fitting. Use posed vertices from the renderer.
-  assert.ok(outlines.reduce((s,d)=>s+d,0)/outlines.length<22);
+  assert.ok(outlines.reduce((s,d)=>s+d,0)/outlines.length<14);
   // Compare measured upper and lower lid midpoints with the
   // painting. The hidden globe centres are tracked separately.
   for(const frame of [first,second,reach,third])for(const role of ['rook','kade']){

@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Timing comparison](http://127.0.0.1:9222/reach-lag/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/reach-lag/voice.mp4) · [Silent](http://127.0.0.1:9222/reach-lag/turn.mp4) · [Opening](http://127.0.0.1:9222/reach-lag/index.html) · [Look down](http://127.0.0.1:9222/reach-lag/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/reach-lag/reach/index.html) · [Push](http://127.0.0.1:9222/reach-lag/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/reach-lag/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/reach-lag/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/reach-lag/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/reach-lag/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Shoulders before and after](http://127.0.0.1:9222/shoulder/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/shoulder/voice.mp4) · [Silent](http://127.0.0.1:9222/shoulder/turn.mp4) · [Opening](http://127.0.0.1:9222/shoulder/index.html) · [Look down](http://127.0.0.1:9222/shoulder/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/shoulder/reach/index.html) · [Push](http://127.0.0.1:9222/shoulder/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/shoulder/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/shoulder/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/shoulder/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/shoulder/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/reach-lag" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/reach-lag" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/reach-lag" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/reach-lag/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/reach-lag/neutral"
+node scripts/play/motor-blocking.mjs "$out/shoulder" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/shoulder" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/shoulder" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/shoulder/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/shoulder/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -133,11 +133,19 @@ Kade's export already uses her original face triangles. Check her ear, throat an
 3. To refit, run the following after baking the local wardrobe. Use a temporary output file, compare it to guards.json, and inspect the result before replacing the checked-in solution.
 
 ~~~sh
-uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-guards.py "$costume" > "$out/reach-lag.json"
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-guards.py "$costume" > "$out/guards.json"
 ~~~
 
-4. Sample the solved shoulders at frames 0, 100, 120, 132, 144 and 159. Read fresh joint transforms every time. Fit one rotation and translation per guard, with identical movement for lining, edge returns and hardware. Start with the original cap profile, then constrain against the actual exported ceramic and the moving jacket, sleeve and harness samples. The final vertex checks catch contacts near the cut edges that the original ellipsoid missed. The projected error over 16 support directions per side at three guides fell from approximately 40 to 17.36 px. The largest remaining miss is 52 px. This is a fit to those guides, not an independent prediction.
-5. In marks.json check guardCrossings for each side. The rigid ceramic had zero strict crossings against the sampled upper garment triangles in all four stills. This excludes the soft backing, the fasteners, coplanar contact and frames between those poses. The far guard still shows a broad dark underside and can read as detached. Check contact and shadow through the motion before approval. Re-run the skin joins, fingertip contact and mouth checks independently.
+4. Mark four points along the lower cut from the inner corner to the outside and a fifth at the blue stripe in guard-details.json. In the first solution the silhouette matched reasonably well even when we were looking at the underside. Follow the same five ceramic vertices in 3D. Re-mark them if the source changes. Use the actual painted details on the braced side at frame 132, including small deviations from the shared outer contour.
+5. Sample the solved movement at frames 0, 100, 120, 132, 144 and 159 in each plate's local frame. Fit the opening transform and a small rotation and slide about the padded support. The rig supplies the reach phase. Solve against both the 16 outline directions and the five details. Recompute the closest pairs on the moving cloth as the mount turns. Leave space for the lining and test the full mesh after solving. Reject excursions above 25 mm or 0.2 rad for this costume. Apply the same transform to trim, rivets, lining and padding from their unposed positions on every seek.
+6. Fit a closed roll to each sleeve. The working arm has less space below the crown. Inspect both sides after posing. A dark line can be a physical void, a shadow, or the exposed underside of a thin shell. Look for scenery showing through and check winding and face pairs. The rolls share the ceramic transform so their interface only needs one triangle test. The two garments can touch the soft roll. Check the rigid ceramic against the moving sleeves, jacket and equipment at each frame. This excludes coplanar contact, individual fasteners and between-frame motion.
+7. In marks.json read kadeGuardDetailsL/R in surfaces and guardCrossings in hands. Across three paintings the mean distance for 30 details fell from 37.19 to 19.41 px. The worst detail is still 43.86 px away. The mean absolute distance along 96 outline directions fell from 17.36 to 12.27 px, with a 43 px maximum. These are in-sample errors. Examine the remaining bulge on the braced shoulder, the width of the working sleeve and how the harness catches light.
+
+To recreate the optional [shoulder comparison](http://127.0.0.1:9222/shoulder/timing.html), render the previous turn.mp4 from ee52a8d3 with that revision's wardrobe under "$out/reach-lag". The comparison reads both films and three current guides.
+
+~~~sh
+node scripts/play/motor-timing-review.mjs "$out/reach-lag" "$out/shoulder" --shoulders
+~~~
 
 ### Motion reference
 
@@ -156,6 +164,8 @@ An additional source for tabletop actions is [Karbouj et al., HLM-MOCAP, version
 
 Other leads include [HLM-MOCAP](https://data.mendeley.com/datasets/6nwppg5syn/1), with tabletop reaches, and [Talking With Hands](https://github.com/facebookresearch/TalkingWithHands32M), for conversation. The first download was blocked and the second has a [noncommercial license](https://github.com/facebookresearch/TalkingWithHands32M/blob/master/LICENSE). Neither supplied motion for this take.
 
+Another candidate for returning a hand to the bench is [Lastrico et al.](https://github.com/lindalastrico/objectsManipulationDataset). The [Kaggle archive](https://www.kaggle.com/datasets/alessandrocarf/effects-of-object-characteristics-on-manipulations) lists about 79 GB and CC BY-NC 4.0. Only metadata and the CSV loader were inspected. No data was downloaded into the project. Keep the playable content independently authored.
+
 ### Check forearm timing against repeated handovers
 
 [Quarter-speed comparison](http://127.0.0.1:9222/reach-lag/timing.html) · [Earlier take at 4421d6ba](http://127.0.0.1:9222/guards/index.html). Keep the earlier shot available. Both sides come from the rendered 60 Hz films. Encoding the crops together at 15 frames per second keeps frames 68–149 aligned. Step around frames 110–120 and check for a natural change in bend. The two versions have byte-identical opening, attention, reach and push PNGs.
@@ -173,7 +183,7 @@ done
 uv run --no-project --with numpy==2.5.5 python scripts/play/compare-motor-reaches.py "$out" "$out/reach-lag/sweep.json"
 ~~~
 
-To recreate the optional comparison, generate the earlier turn.mp4 from 4421d6ba in another checkout with the same wardrobe, store it under "$out/guards" and run the following command in the current checkout.
+For the elbow timing comparison use the code and wardrobe at ee52a8d3. Generate the earlier turn.mp4 from 4421d6ba in another checkout with the same wardrobe, store it under "$out/guards" and run the following command in the current checkout.
 
 ~~~sh
 node scripts/play/motor-timing-review.mjs "$out/guards" "$out/reach-lag"

@@ -43,6 +43,7 @@ export function dressCoat(model){
  for(const side of ['Right','Left']){
   const arch=model.find(m=>m.name===side+' over shoulder webbing');
   model.push(shoulderSupport(arch,side==='Right'?1:-1));
+  model.push(shoulderRoll(side==='Right'?1:-1));
   const outer=model.find(m=>m.name===side+' thermal collar');
   const inner=model.find(m=>m.name===side+' thermal facing');
   // Bridge the two folded edges. Each row runs in the opposite
@@ -157,4 +158,41 @@ function shoulderSupport(arch,side){
  }
  if(side>0)for(const f of triangles)f.reverse();
  return {name:arch.name+' pad',kind:'cloth',layer:'jacket',finish:'twill',vertices,triangles};
+}
+
+// A sewn shoulder roll underneath the cut-back plate. The lower edge
+// turns in against the sleeve. Sample each hoop exactly once, then
+// close the poles with fans so that there is no seam down the arm.
+function shoulderRoll(side){
+ // The working arm bears against the roll as the elbow comes up.
+ const height=side>0?62:93,mid=1447-height;
+ const vertices=[],triangles=[],ring=88,rows=48;
+ for(let j=1;j<rows;j++){
+  const b=Math.PI*j/rows,v=Math.cos(b),r=Math.sin(b);
+  for(let i=0;i<ring;i++){
+   const a=2*Math.PI*i/ring,u=Math.cos(a),w=Math.sin(a);
+   const fold=2*Math.sin(17*b+2*w)-3*Math.cos(6*a)**16;
+   const tuck=side>0?1-.28*ease(.58-v):1;
+   const loft=r*(1+(fold-4*v)/65);
+   vertices.push([
+    side*(144+64*u*loft*tuck-6*v),
+    mid+height*v-9*u*r,
+    -21+71*w*loft*tuck
+   ]);
+   if(j>1){
+    const k=(j-1)*ring+i,n=(j-1)*ring+(i+1)%ring;
+    triangles.push([k-ring,n-ring,n],[k-ring,n,k]);
+   }
+  }
+ }
+ for(const top of [true,false]){
+  const offset=top?0:ring*(rows-2),idx=vertices.length;
+  vertices.push([side*(top?138:150),top?1447:mid-height,-21]);
+  for(let i=0;i<ring;i++){
+   const k=offset+i,n=offset+(i+1)%ring;
+   triangles.push(top?[idx,n,k]:[idx,k,n]);
+  }
+ }
+ if(side<0)for(const f of triangles)f.reverse();
+ return {name:(side>0?'Right':'Left')+' pauldron roll',kind:'cloth',layer:'band',finish:'twill',vertices,triangles};
 }

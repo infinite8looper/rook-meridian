@@ -59,14 +59,13 @@ function register(m,file,portrait=false,guards=null){
    m.mesh.e[i]*=1-.69*shade;
   }
   if(name==='body'&&role==='rook'&&y>1.22)m.finish[i]=2;
-  // The mount is rigid. Apply the same rotation and millimetre
-  // translation to the shell, liner, edge binding and hardware.
+  if(guards&&role==='kade'&&name==='pauldron'){
+   (m.guardShells??=[[],[]])[side].push([x*1000,y*1000,xyz[j+2]*1000]);
+  }
+  // Save the unposed garment once. Seeking back to the opening
+  // should never accumulate the previous frame's rotation.
   if(guards&&meta.fine&&role==='kade'&&name.startsWith('pauldron')){
-   const mat=guards[side?'kadeR':'kadeL'];
-   for(const p of [xyz,m.press.rest,m.press.end]){
-    const u=p[j],v=p[j+1],w=p[j+2];
-    for(let k=0;k<3;k++)p[j+k]=mat[k][0]*u+mat[k][1]*v+mat[k][2]*w+mat[k][3]*.001;
-   }
+   (groups[side].plate??=[]).push(j,x,y,xyz[j+2]);
   }
   const add=k=>(groups[side][k]??=[]).push(j);
   if(role==='rook'&&!side&&name==='sleeve'&&y<1.055){
@@ -114,9 +113,43 @@ function adjust(arm,controls){
   arm.aim+=controls[3];
  }
 }
-export function drape(actor,models,wardrobe,fit,t,blend,shrug=t,lift=blend,guards=null){
+// Rotate a single rigid plate on the padded shoulder. The rotation
+// vector and strap travel are in radians and mm relative to the yoke.
+export function guardMount({mount,pivot,turn,travel},amount){
+ const length=Math.hypot(...turn),angle=amount*length;
+ const [x,y,z]=turn.map(v=>v/(length||1));
+ const c=Math.cos(angle),s=Math.sin(angle),d=1-c;
+ const r=[[c+d*x*x,d*x*y-s*z,d*x*z+s*y],
+  [d*y*x+s*z,c+d*y*y,d*y*z-s*x],
+  [d*z*x-s*y,d*z*y+s*x,c+d*z*z]];
+ return mount.map((row,i)=>{
+  const rot=r[0].map((_,k)=>r.reduce((total,a,j)=>total+a[k]*row[j],0));
+  const t=rot.reduce((total,v,k)=>total+(row[k]-v)*pivot[k],row[3]+amount*travel[i]);
+  return [...rot,t*.001];
+ });
+}
+
+function seatGuards(model,groups,guards,amount){
+ const {xyz,press}=model;
+ for(const [side,key] of ['kadeL','kadeR'].entries()){
+  const g=groups[side];
+  if(g.seated===amount)continue;
+  const [a,b,c]=guardMount(guards[key],amount);
+  const {plate}=g;
+  for(let i=0;i<plate.length;i+=4){
+   const j=plate[i],x=plate[i+1],y=plate[i+2],z=plate[i+3];
+   xyz[j]=press.rest[j]=press.end[j]=a[0]*x+a[1]*y+a[2]*z+a[3];
+   xyz[j+1]=press.rest[j+1]=press.end[j+1]=b[0]*x+b[1]*y+b[2]*z+b[3];
+   xyz[j+2]=press.rest[j+2]=press.end[j+2]=c[0]*x+c[1]*y+c[2]*z+c[3];
+  }
+  g.seated=amount;
+ }
+}
+
+export function drape(actor,models,wardrobe,fit,t,blend,shrug=t,lift=blend,guards=null,rock=0){
  const {role}=actor;
- register(models[role],wardrobe[role],true,guards);
+ const groups=register(models[role],wardrobe[role],true,guards);
+ if(guards&&role==='kade')seatGuards(models[role],groups,guards,rock);
  actor.marks.arms.forEach((arm,i)=>{
   const id=role+(i?'R':'L'),{start,end,reach}=fit[id];
   adjust(arm,end?start.map((v,k)=>v+(k<2?shrug:t)*(end[k]-v)+(k<2?lift:blend)*reach[k]):start);

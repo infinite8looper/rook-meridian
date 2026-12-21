@@ -193,7 +193,7 @@ function pose(room,fit,time){
   if(armFit){
    const mid=reachCheck.seconds;
    drape(actor,models,wardrobe,armFit,push,phase(handTime,1.29,mid)*(1-phase(handTime,mid,slide.seconds)),
-    shrug,phase(shoulderTime,1.29,mid)*(1-phase(shoulderTime,mid,slide.seconds)),guards);
+    shrug,phase(shoulderTime,1.29,mid)*(1-phase(shoulderTime,mid,slide.seconds)),guards,phase(time,1.29,mid));
    // In all four recorded giver sessions the proximal forearm
    // reached half-travel after the hand. Let the elbow trail the
    // supported slide by rotating about the shoulder-to-wrist axis.
@@ -306,7 +306,18 @@ if(costume&&existsSync(join(costume,'kade-19.bin'))){
 const fitting=process.argv.includes('--fit-arms');
 const armFit=wardrobe?.kade&&!fitting&&existsSync(join(source,'shoulders.json'))?read('shoulders.json'):null;
 const shadeFace=wardrobe?sourceSurface(wardrobe.rook):null;
-const contours=read('guard-contours.json');
+const contours=read('guard-contours.json'),guardDetails=read('guard-details.json');
+// Kade 19, mm in bind space. Four points from the front corner
+// around the cut-back edge, then the centre of the unit stripe.
+// Re-identify the actual vertices if the exporter reorders faces.
+function guardIndices(shell){
+ return [[109.3,1422.7,46.8],[143.4,1396.7,63.5],[179.6,1368.4,55.3],
+  [217.7,1339.4,2.6],[198.2,1417.5,-23.3]].map(([x,y,z])=>{
+  const i=shell.findIndex(([a,b,c])=>Math.hypot(Math.abs(a)-x,b-y,c-z)<.09);
+  if(i<0)throw Error('Mark the ceramic plate again for this costume');
+  return i;
+ });
+}
 const measuringGuards=process.argv.includes('--measure-guards');
 const guards=armFit&&!measuringGuards?read('guards.json'):null;
 const assets=studyAssets('.',{fromSource:true,overrides}),cache=new Map(),fit=read('fit.json');
@@ -376,9 +387,9 @@ if(measuringGuards){
     const x=p[j]-m[3],y=p[j+1]-m[7],z=p[j+2]-m[11];
     return [0,1,2].map(k=>1000*(x*m[k]+y*m[4+k]+z*m[8+k]));
    });
-   poses.push({frame,map:[...map,base],cloth});
+   poses.push({frame,rock:phase(age,1.29,reachCheck.seconds),map:[...map,base],cloth});
   }
-  samples[key]={shell,poses};
+  samples[key]={shell,poses,detailIndices:guardIndices(shell)};
  }
  writeFileSync(join(out,'samples.json'),JSON.stringify(samples));
  process.exit(0);
@@ -432,6 +443,10 @@ function surfaceErrors(name,reference){
    for(const [i,side] of ['L','R'].entries()){
     const target=extent(contours[role+side][frame]);
     compare('Guard'+side,extent(shells[i]),target.map(Math.round));
+    if(guards){
+     const points=guardIndices(models.kade.guardShells[i]).flatMap(j=>shells[i][j]);
+     compare('GuardDetails'+side,points,guardDetails[role+side][frame].flat());
+    }
    }
   }
   compare('Crown',crown,guide[role].rim);
