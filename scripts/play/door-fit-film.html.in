@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Senet at the service door · 60 fps</title>
+<style>
+*{box-sizing:border-box}
+body{margin:2.2vh auto;width:min(96vw,1580px);color:#e5ecee;background:#0d151b;font:16px/1.48 system-ui}
+a{color:#9bdfe8}h1{font-size:1.35rem;margin:0 auto 0 0}
+header,nav,footer{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}
+p{max-width:98ch;color:#b7cbd3}button{font:inherit;padding:.4em .85em;background:#22303a;color:#e6f3f3;border:1px solid #5d717a;border-radius:5px;cursor:pointer}
+button[aria-pressed=true],#play{background:#92e2d4;color:#0e252a}
+#stage{width:min(100%,115.37vh);max-height:65vh;aspect-ratio:1672/942;background:#060708;overflow:hidden;position:relative;margin:1.1em auto;border-radius:5px}
+#stage.close{width:min(100%,73.72vh);aspect-ratio:634/559}
+#stage.eyes{width:min(100%,120.23vh);aspect-ratio:320/173}
+#stage>*{position:absolute;inset:0;width:100%;height:100%}
+#stage.close>*{inset:auto;top:0;left:-74.13%;width:263.72%;height:168.52%}
+#stage.eyes>*{inset:auto;top:-92.48555%;left:-192.1875%;width:522.5%;height:544.50867%}
+input{accent-color:#94dabb;flex:1;min-width:140px}output{font-variant-numeric:tabular-nums}
+footer{margin-bottom:.6em}#link{margin-left:auto}
+</style>
+<header><h1>Senet finds Rook’s eyeline</h1><a href="../listen/index.html">Earlier five poses</a>
+<a href="senet-turn.mp4">MP4</a><a href="geometry.json">Geometry</a><a href="shimmer.json">Light changes</a></header>
+<p>A silent third of a second in Greyhaven. Watch the eyes lead, then check the chin against the collar and the light across the curls as her head settles.</p>
+<nav>
+<button id="play">Play</button>
+<button data-rate="1" aria-pressed="true">Normal</button>
+<button data-rate=".5" aria-pressed="false">½ speed</button>
+<button data-rate=".25" aria-pressed="false">¼ speed</button>
+<button data-crop="room" aria-pressed="false">Full shot</button>
+<button data-crop="close" aria-pressed="true">Face</button>
+<button data-crop="eyes" aria-pressed="false">Eyes</button>
+<button id="guide" aria-pressed="false">Reaction guide</button>
+</nav>
+<div id="stage" class="close">
+<video muted playsinline preload="auto" poster="take-00.png" src="senet-turn.mp4"></video>
+<img id="end" src="take-20.png" alt="Exact final pose" hidden>
+<img id="art" src="guide.webp" alt="Painted reaction guide" hidden>
+</div>
+<footer><button id="back" aria-label="Previous sample">−1</button>
+<input type="range" min="0" max="20" value="0" step="1" aria-label="Frame" id="step">
+<button id="next" aria-label="Next sample">+1</button>
+<output id="label">Frame 0 · +0 ms</output></footer>
+<footer><small>20 frames at 60 fps. The last slider position shows the separate endpoint still.</small>
+<a id="link" href="take-20.png">Final pose</a></footer>
+<script type="module">
+const el=id=>document.getElementById(id);
+const film=document.querySelector('video'),step=el('step'),play=el('play');
+function update(k){
+ step.value=k;
+ el('label').textContent='Frame '+k+' · +'+Math.round(k*1000/60)+' ms';
+ el('end').hidden=k!==20;
+}
+function painting(on){
+ el('guide').setAttribute('aria-pressed',String(on));el('art').hidden=!on;
+}
+function seek(k){
+ film.pause();painting(false);k=Math.max(0,Math.min(20,k));
+ if(k!==20)film.currentTime=(k+.1)/60;
+ update(k);
+}
+function tick(){
+ if(film.paused)return;
+ update(Math.min(19,Math.floor(film.currentTime*60)));
+ requestAnimationFrame(tick);
+}
+film.onplay=()=>{play.textContent='Pause';tick()};
+film.onpause=()=>play.textContent='Play';
+film.onended=()=>update(20);
+play.onclick=async()=>{
+ if(!film.paused){film.pause();return}
+ painting(false);
+ if(step.value==='20'||film.ended){film.currentTime=0;update(0)}
+ await film.play();
+};
+el('back').onclick=()=>seek(+step.value-1);
+el('next').onclick=()=>seek(+step.value+1);
+step.oninput=()=>seek(+step.value);
+el('guide').onclick=()=>{film.pause();painting(el('art').hidden)};
+const crops=document.querySelectorAll('[data-crop]');
+for(const b of crops)b.onclick=()=>{
+ el('stage').className=b.dataset.crop;
+ for(const other of crops)other.setAttribute('aria-pressed',String(other===b));
+};
+const speeds=document.querySelectorAll('[data-rate]');
+for(const b of speeds)b.onclick=()=>{
+ film.playbackRate=Number(b.dataset.rate);
+ for(const other of speeds)other.setAttribute('aria-pressed',String(other===b));
+};
+</script></html>

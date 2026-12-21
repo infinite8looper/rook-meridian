@@ -69,3 +69,31 @@ door_measure --score-beat "$review/listen" --out "$review/listen/track.json"
 - Compare the jaw and exposed neckline at 75. The chin sits closer to the shoulder in projection and the top buckle has moved away from the guide. The nose lighting, hair highlights, arm folds and wet material still differ. The low errors on detected landmarks cannot resolve those questions.
 - Revisit actual speech, jaw, lids, teeth, tongue and listener reactions separately. The recording pose appears in the report for context. This study tests one silent expression.
 - The current fit is in camera space for the close shot. Register the feet, shoulder and contact with the cart in room coordinates before using a second camera. Use the original 25, 43, 67, 121 and 182 comparison times plus independent frames. Check the turn and gestures at normal speed before proposing a runtime change.
+
+## The 60 fps reaction
+
+[Normal and slow playback](http://127.0.0.1:9222/doorfit/motion/index.html) · [Video](http://127.0.0.1:9222/doorfit/motion/senet-turn.mp4) · [Geometry](http://127.0.0.1:9222/doorfit/motion/geometry.json) · [Luminance track](http://127.0.0.1:9222/doorfit/motion/shimmer.json)
+
+The earlier studies stay available for comparison. The new turn moves between the original dialogue samples at 2.770833 and 3.104167 seconds. Render the whole 3D scene at 60 Hz. The file contains 20 distinct instants in the one-third-second interval. The slider ends on a separate exact endpoint still to avoid extending the recording. Encoding pads the 941-pixel height to 942 with a single black row for 4:2:0. The comparison has no audio.
+
+~~~sh
+work="$cache/doorfit/final"
+movie="$review/motion"
+DOOR_WORKERS=2 node scripts/play/door-fit-film.mjs "$study" "$work" "$movie"
+uv run --no-project --with opencv-contrib-python==5.1.0.95 --with numpy==2.5.5 --with scipy==1.18.1 python scripts/play/door-fit-shimmer.py "$work" "$movie"
+~~~
+
+Use a fresh work directory when revising the lighting or fit. The optional fourth argument `assemble` re-encodes previously rendered exposures and updates just the page and video. The geometry checks run before the encoder. They check the sampling grid, timestamps, angle, sleeve fasteners and jaw. Run the luminance check again after any encode.
+
+- The eyes accelerate toward Rook’s listener mark. They cover 94% of the angular adjustment by halfway and reach the listener by sample 13. Each orbit uses the same point in room coordinates. Head motion and brow tension settle separately. The shirt, head and equipment retain their existing dimensions.
+- The frontal chin-depth check had missed intersections in the back of the collar. A second check now tests non-coplanar triangle crossings around the jaw, collar and upper harness, including their hidden sides. The rear collar yields to the jaw while its lower seam stays fixed. The 21 sampled poses and their adjacent held poses cleared this test. A separate check of the five original poses found no skin crossing the new brass frames, pins or rollers. These checks cover the named surfaces at sampled times. They cannot rule out a contact between instants.
+- A warm interior light catches the nose, cheeks and lips. Cooler highlights break across the curls. The shader estimates the broad skin normal over several neighbouring samples and computes the moisture pattern in the original surface coordinates. The exact position of each hair strand still follows the head rigidly. A separate loose-strand dynamics pass remains open.
+- The luminance test tracks hair, cheek and sleeve patches in both directions. It rejects points whose forward and reverse tracking disagree by more than 0.75 px. It compares each retained sample to the average of its tracked neighbours in time. This detects brief light changes, including intentional highlights. It is not a perceptual verdict. The same tracks are measured in the source images and the decoded file.
+
+The revised 60 Hz encode measured 20 distinct decoded frames at 60/1 fps over 0.333333 seconds. The largest single-frame mean absolute luminance error after encoding was 1.21 on the 0–255 scale. The largest frame-wise 95th percentile residuals were 6 levels on hair, 3 on cheek and 3.5 on sleeve. The largest hair change occurred at sample 12. I inspected the decoded frames on either side of that sample and the sharper wet highlights remain visible. Check those moving highlights at both normal and quarter speed before approving.
+
+### Eye timing and the edges of the shot
+
+Gameplay data indicate no blink here. At the peak of the first glance, the upper lid obscured too much of the far iris. I checked samples 7 through 13 in close-up. I slowed the early eye travel, reducing peak yaw in the far eye from 35.1° to 32.5°. I also increased apparent iris size under the cornea and shaded the exposed sclera beneath the lid. The eyelids still need their own follow motion. Use **Eyes** and step through samples 9–13 to check both pupils.
+
+Two adjacent samples at −1 and +21 use the actual room clock with the corresponding character pose held at rest. The geometry report lists them separately. The luminance test found zero change throughout the 111 × 149 px face region at both cuts. It leaves the weather free to move. These checks are internal to the standing 07 study. Continuity into the older playable actor remains unverified. The surrounding 07 performances still need to be fitted.

@@ -1,13 +1,14 @@
-import {lookAt,eyes,tension} from "../scripts/play/door-fit-beat.mjs";
+import {lookAt,eyes,tension} from '../scripts/play/door-fit-beat.mjs';
 import {buckleContact} from '../scripts/play/door-fit-wardrobe.mjs';
 import {grid} from '../scripts/play/tailor-coat.mjs';
 import {binding} from '../scripts/play/senet-stitch.mjs';
-
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pose} from '../scripts/play/door-fit-pose.mjs';
 import {tailor} from '../scripts/play/door-fit-light.mjs';
+import {reactionFrame,neckline,withHandles} from '../scripts/play/door-fit-motion.mjs';
+import {crosses} from '../scripts/play/door-fit-clearance.mjs';
 
 const {senet}=JSON.parse(readFileSync(new URL('../docs/reference/tobin-door/posture.json',import.meta.url)));
 const focal=470.5/Math.tan(.69/2);
@@ -76,5 +77,56 @@ test('reaction gaze reaches the same Rook mark through both corneas before the f
    const dx=Math.tan(yaw)*dz,dy=Math.hypot(dx,dz)*Math.tan(pitch);
    assert.ok(span([x+dx,y+dy,z-16+dz],look.listener)<1e-7);
   }
+ }
+});
+
+
+test('door film samples exactly one third of a second plus a separate endpoint',()=>{
+ const book=Object.fromEntries(track.map(f=>['listen-'+f.frame,f]));
+ const frames=Array.from({length:21},(_,k)=>reactionFrame(book,k));
+ assert.equal(frames[20].frame,75);
+ assert.equal(frames[0].frame,67);
+ for(const [j,f] of frames.entries()){
+  assert.ok(pose(f,focal).turn<85.2);
+  if(j)assert.ok(Math.abs((f.frame-frames[j-1].frame)/24-1/60)<1e-12);
+  assert.equal(f.ids.length,j%20?0:17);
+  if(j===10)assert.ok(f.gaze>.94&&f.gaze<.95);
+  if(j>=13)assert.equal(f.gaze,1);
+ }
+ assert.ok(frames[4].gaze>frames[4].tension);
+ assert.throws(()=>reactionFrame(book,21));
+});
+
+test('service collar folds away from jaw while the shoulder and lower seam stay fixed',()=>{
+ const high=[72,1493,-42],low=[175,1400,18];
+ assert.deepEqual(neckline(low,.72),low);
+ assert.ok(neckline(high,0)[1]>neckline(high,1)[1]);
+ assert.ok(neckline(high,1)[2]<high[2]);
+});
+
+test('door contact test catches crossing faces even when their vertices remain separate',()=>{
+ const triangle=[[0,0,0],[3,0,0],[0,3,0]];
+ assert.equal(crosses(...triangle,[1,1,1],[1,1,-1],[3,3,0]),true);
+ assert.equal(crosses(...triangle,[1,1,1],[1,1,.01],[3,3,1]),false);
+ assert.equal(crosses(...triangle,[2,2,1],[2,2,-1],[3,3,0]),false);
+});
+
+test('doorway 60 Hz turn has held poses immediately before and after and convergent eyes',()=>{
+ const book=Object.fromEntries(track.map(f=>['listen-'+f.frame,f]));
+ for(const [a,b] of [[-1,0],[20,21]]){
+  const left=withHandles(book,a),right=withHandles(book,b);
+  for(const key of ['head','body','gaze','tension'])assert.deepEqual(left[key],right[key]);
+  assert.ok(Math.abs((right.frame-left.frame)/24-1/60)<1e-12);
+ }
+ const cam={eye:[-3.12,1.53,.81],basis:[[-.789255,0,.614066],[-.127474,.978216,-.163842],[-.600689,-.207591,-.772062]]};
+ let last;
+ for(let k=-1;k<=21;k++){
+  const f=withHandles(book,k);
+  f.look=lookAt(f,cam,[-2.61,1.52,.65]);
+  const [a,b]=[[29.2,1579.897,107.275],[-31.949,1579.897,107.275]].map(p=>eyes(f,p));
+  assert.ok(b[0]>a[0]&&b[0]-a[0]<.07);
+  assert.ok(Math.abs(b[1]-a[1])<.01);
+  if(last)assert.ok(span(a,last)<.055);
+  last=a;
  }
 });

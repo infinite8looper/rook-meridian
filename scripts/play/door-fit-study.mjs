@@ -1,3 +1,5 @@
+import {neckline} from './door-fit-motion.mjs';
+import {intersections} from './door-fit-clearance.mjs';
 import {lookAt,tension,eyes as aim,chinCheck} from './door-fit-beat.mjs';
 import {wardrobe} from './door-fit-wardrobe.mjs';
 import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs';
@@ -26,8 +28,9 @@ for(const lock of original.filter(m=>m.name.includes('cheek tendril 0 /'))){
  });
 }
 const {parts:meshes,record}=wardrobe(original,palette);
-const weights=new WeakMap(),mobile=new WeakSet();
+const weights=new WeakMap(),mobile=new WeakSet(),collar=new WeakSet();
 for(const part of meshes){
+ if(/collar/i.test(part.name))for(const p of part.vertices)collar.add(p);
  if(['skin','brow','throat'].includes(part.kind))for(const p of part.vertices)mobile.add(p);
  if(part.layer!=='base'&&part.layer!=='hair')for(const p of part.vertices)weights.set(p,0);
  if(part.layer==='hair'||part.kind==='eye'||part.kind==='throat')for(const p of part.vertices)weights.set(p,1);
@@ -45,7 +48,7 @@ for(const [name,fit] of Object.entries(input)){
  const a=-fit.head[1]*Math.PI/180,S=Math.sin(a),C=Math.cos(a);
  function draw(x0,y0,width,height,m){
   const show=p=>{
-   const point=fit.tension&&mobile.has(p)?tension(p,fit.tension):p;
+   const point=fit.clip&&collar.has(p)?neckline(p,fit.tension):fit.tension&&mobile.has(p)?tension(p,fit.tension):p;
    const [x,y,d]=rig.project(point,weights.get(p)??rig.skin(p));
    return [(x-x0)*m,(y-y0)*m,d];
   };
@@ -91,11 +94,11 @@ for(const [name,fit] of Object.entries(input)){
  let chin;
  if(fit.frame){
   const covers=meshes.filter(m=>['shirt','harness'].includes(m.layer));
-  shadeConstruction(covers,p=>rig.project(p,0),palette,1672,941,S,C,(_m,_p,_i,_x,d)=>{
+  shadeConstruction(covers,p=>rig.project(fit.clip&&collar.has(p)?neckline(p,fit.tension):p,0),palette,1672,941,S,C,(_m,_p,_i,_x,d)=>{
    chin=chinCheck(rig,d,joints);
   });
  }
- const stats={page,chin,age,sourceFrame:frame,samples:n*n,faceSamples:n===2?16:1,camera:cam,draws:count,performance:senet.performance,
+ const stats={page,chin,intersections:fit.clip?intersections(meshes,fit):undefined,age,sourceFrame:frame,samples:n*n,faceSamples:n===2?16:1,camera:cam,draws:count,performance:senet.performance,
   turnDegrees:rig.turn,face,mean,arms,buckles:record,guide:fit.guide,
   gaze:fit.look&&{...fit.look,anglesDegrees:eyes.map(p=>aim(fit,p).map(x=>x*180/Math.PI)),tension:fit.tension}};
  writeFileSync(join(out,name+'-marks.json'),JSON.stringify(stats,null,2)+'\n');

@@ -37,8 +37,16 @@ export function doorLight(meshes,pixels,ids,xyz,depth,w,h,n,fit){
    // different angle. Preserve the underlying orbital centres.
    const [yaw,pitch]=aim[ids[i]];
    const q=dz*Math.cos(yaw)+dx*Math.sin(yaw);
-   senetEye(color,dx*Math.cos(yaw)-dz*Math.sin(yaw),dy*Math.cos(pitch)-q*Math.sin(pitch),q*Math.cos(pitch)+dy*Math.sin(pitch),X>0,Math.sin(a),Math.cos(a));
-   for(let k=0;k<3;k++)pixels[j+k]=color[k];
+   const u=dx*Math.cos(yaw)-dz*Math.sin(yaw),v=dy*Math.cos(pitch)-q*Math.sin(pitch);
+   const r=fit.clip?.90:1;
+   senetEye(color,u*r,v*r,q*Math.cos(pitch)+dy*Math.sin(pitch),X>0,Math.sin(a),Math.cos(a));
+   // A slightly magnified iris under the cornea. Tint the exposed
+   // sclera with lid shadow as the gaze crosses the nose. Keep the
+   // small window catchlight separated from the pupil centre.
+   const white=fit.clip?sat((Math.hypot(u,v)-6.2)/1.5):0;
+   const shade=1-white*(.21+.17*bell((dy-2.5)/2.4)+.19*sat((Math.abs(dx)-7)/6));
+   const reflection=fit.clip?bell((u+1.7)/.87)*bell((v-.78)/.59)*117:0;
+   for(let k=0;k<3;k++)pixels[j+k]=color[k]*shade+reflection*[.86,.93,1][k];
   }
   const d=1/depth[i];
   let shade=0,rim=0;
@@ -78,5 +86,46 @@ export function doorLight(meshes,pixels,ids,xyz,depth,w,h,n,fit){
    if(shirt||metal)v=(v-93)*1.14+85;
    pixels[j+k]=(v+thread)*diffuse*amb*cut*light*[1,.905,.82][k]+(edge+shine)*[1,.77,.48][k]+(glint+sparkle)*[1,.86,.76][k];
   }
+  if(fit.clip)rainLight(pixels,j,skin,hair,m,x,y,z,depth,i,w,n,d,a,amb,rim);
  }
+}
+
+// Moisture gives the workshop lamp a warm reflection, while the open
+// yard contributes cooler edge light. Skin normals use a wider footprint
+// than the pore texture. The wet bands move with the hair, not the pixels.
+function rainLight(pixels,j,skin,hair,mesh,x,y,z,depth,i,w,n,d,bend,amb,rim){
+ if(!skin&&!hair)return;
+ let warm=0,cool=0,tone=1;
+ if(skin){
+  const axis=o=>{
+   const a=1/depth[i-o]-d,b=1/depth[i+o]-d;
+   return Math.abs(a)>10||Math.abs(b)>10?0:(b-a)*.25;
+  };
+  const u=axis(2*n),v=axis(2*n*w);
+  const inv=1/Math.sqrt(1+u*u+v*v);
+  const lamp=sat((.85-.35*u-.394*v)*inv);
+  const skylight=sat((.58+.79*u-.19*v)*inv);
+  const tip=bell((x+1)/14)*bell((y-1545)/20);
+  const ridge=bell(x/6)*bell((y-1566)/27);
+  const cheek=bell((Math.abs(x)-44)/20)*bell((y-1553)/17);
+  const lip=bell((x+1)/23)*bell((y-1508)/6);
+  const fold=bell((Math.abs(x)-6)/2.25)*bell((y-1599)/9);
+  const nostril=bell((Math.abs(x+1.5)-8)/3.7)*bell((y-1537)/2.9);
+  const face=sat((z-46)/39);
+  const wet=.71+.22*Math.sin(x*1.53+z*.21)*Math.sin(.93*y-.6*x);
+  const convex=.22+.78*sat(tip+ridge+cheek+lip+.72*bell((y-1620)/24));
+  warm=face*wet*(convex*(11*lamp**11+48*lamp**31)+15*tip+10*ridge+9*cheek+8*lip);
+  cool=face*(13*skylight**5+37*skylight**16);
+  tone=.95+face*(.07*lamp-.16*lip-.16*fold-.37*nostril-.33*bell((x+1)/14)*bell((y-1532)/4));
+ }else{
+  const light=sat(.4+(x+28)/150)*sat((y-1482)/150);
+  const lock=mesh.fibre?.34+mesh.tone*.66:.11;
+  const t=.077*y+.035*z-.031*x+.72*Math.sin(.15*x+.082*z)+bend+
+   .71*Math.sin(.12*y+.22*x-.08*z)+.3*Math.cos(.19*y-.17*z);
+  const line=bell(Math.sin(t)/.21),glow=bell(Math.sin(t+.21)/.56);
+  warm=lock*light*(22*glow+78*line+rim*4);
+  cool=lock*sat((y-1581)/65)*sat((36-x)/81)*(17*glow+57*line+rim*5);
+  tone=.89;
+ }
+ for(let k=0;k<3;k++)pixels[j+k]=tone*pixels[j+k]+amb*(warm*[1,.8,.54][k]+cool*[.6,.82,1][k]);
 }
