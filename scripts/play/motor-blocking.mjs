@@ -3,7 +3,7 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
-import {fitLids,lidCentres,lipGap} from './motor-portrait.mjs';
+import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe} from './motor-drape.mjs';
 import {crossings} from './cast-crossings.mjs';
 import {game} from '../game-vm.mjs';
@@ -13,6 +13,7 @@ import {Worker,parentPort,workerData} from 'node:worker_threads';
 import {execFileSync} from 'node:child_process';
 
 const source='docs/reference/motor-pool',read=name=>JSON.parse(readFileSync(join(source,name)));
+const groom=read('groom.json');
 const portraits=read('portraits.json'),grip=read('grip.json'),targets=read('targets.json'),width=1672,height=941;
 const run=game(),V=run('V'),shift=5.82,origin=[93+shift,0,3],world=p=>V.add(origin,p);
 run('const Math=globalThis.Math');
@@ -138,20 +139,27 @@ function through(start,mid,end,t,a,b,c){
 // A restrained timing shift for the supported slide. Preserve the
 // guide at 2.20 and the speed and acceleration at either endpoint.
 // The solver samples the unwarped trajectory in its original clock.
-function reachClock(time,mid,end){
+function reachClock(time,mid,end,halfFrame){
  const start=1.29;
  if(time<=start||time>=end)return time;
  const u=(time-start)/(end-start),key=(mid-start)/(end-start);
- const half=.5+.32*(79/213-.5);
+ const half=.5+.32*(halfFrame/213-.5);
  const shape=x=>(x*(1-x))**3*(key-x);
  return time+(end-start)*(.5-half)*shape(u)/shape(half);
 }
 function pose(room,fit,time){
- if(armFit)time=reachClock(time,reachCheck.seconds,fit.slide.seconds);
+ const clock=midpoint=>armFit?reachClock(time,reachCheck.seconds,fit.slide.seconds,midpoint):time;
+ const handTime=clock(79),shoulderTime=clock(96);
  const {eye,yaw,pitch,focal}=fit.camera,from=world(eye);
  room.camera=run('lookAt')(from,V.add(from,V.basis(yaw-Math.PI/2,pitch)[2]),2*Math.atan(.5*height/focal));
  const end=fit.slide;
- const push=phase(time,1.29,end.seconds),lean=phase(time,1.13,2.5);
+ const push=phase(handTime,1.29,end.seconds);
+ // Preserve the proportion of the lean already present at the reach
+ // guide. Solve for the duration with the chest midpoint after the arm.
+ const centre=1.29+(end.seconds-1.29)*(.5+.32*(126/213-.5));
+ const duration=(reachCheck.seconds-centre)/((reachCheck.seconds-1.13)/(2.5-1.13)-.5);
+ const lean=armFit?phase(time,centre-duration/2,centre+duration/2):phase(time,1.13,2.5);
+ const shrug=phase(shoulderTime,1.29,end.seconds);
  room.tag=world(V.mix(fit.plate,end.plate,push));
  if(inspection){
   const centre=listener?world([.93,1.047,-.116]):V.add(room.tag,[-.046,.041,.022]);
@@ -182,8 +190,9 @@ function pose(room,fit,time){
    head:V.mix(down,rook?end.rook:reach.head,phase(time,rook?1.38:1.92,rook?2.64:2.55)),arms};
   if(armFit){
    const mid=reachCheck.seconds;
-   drape(actor,models,wardrobe,armFit,push,phase(time,1.29,mid)*(1-phase(time,mid,slide.seconds)));
-   fitLids(models[actor.role]);
+   drape(actor,models,wardrobe,armFit,push,phase(handTime,1.29,mid)*(1-phase(handTime,mid,slide.seconds)),
+    shrug,phase(shoulderTime,1.29,mid)*(1-phase(shoulderTime,mid,slide.seconds)));
+   fitPortrait(models[actor.role],groom[actor.role]);
    const keys=portraits[actor.role];
    const follow=phase(time,rook?1.38:1.92,rook?2.64:2.55);
    const neck=keys.opening.map((x,i)=>{
@@ -364,6 +373,36 @@ function surfaceErrors(name,reference){
  }
  return results;
 }
+// Compare the visible mesh against the neutral file after applying
+// only the rigid skull transform. Exclude the soft tissues that the
+// performance drives (lid, brow, cheek, chin and lip controls).
+function skullDrift(){
+ const results={};
+ for(const role of ['rook','kade']){
+  const {meta,mesh:{p,n},blink,mouth,expression,frames,finish}=models[role];
+  const bytes=readFileSync(wardrobe[role]),start=8+bytes.readUInt32LE(4),f=frames[1];
+  let count=0,peak=0,hair=0,normalError=0;
+  for(let i=0;i<meta.vertices;i++){
+   const j=3*i,k=start+10*i;
+   if(finish[i]===1){
+    hair++;
+    normalError=Math.max(normalError,Math.abs(Math.hypot(n[j],n[j+1],n[j+2])-1));
+   }
+   if(meta.labels[bytes[k+9]]!=='head'||blink[i]||mouth[i]||
+    expression[j]||expression[j+1]||expression[j+2])continue;
+   const x=bytes.readInt16LE(k)*.0001,y=bytes.readInt16LE(k+2)*.0001,z=bytes.readInt16LE(k+4)*.0001;
+   if(y<1.55)continue;
+   const dx=p[j]-(f[0]*x+f[1]*y+f[2]*z+f[3]);
+   const dy=p[j+1]-(f[4]*x+f[5]*y+f[6]*z+f[7]);
+   const dz=p[j+2]-(f[8]*x+f[9]*y+f[10]*z+f[11]);
+   peak=Math.max(peak,1000*Math.hypot(dx,dy,dz));
+   count++;
+  }
+  results[role]={count,peak,hair,normalError};
+ }
+ return results;
+}
+
 // Test the final triangles, including the finger webs. The index pad
 // can stay on the key even as two adjacent digits pass through each other.
 function handCrossings(){
@@ -416,7 +455,7 @@ function compare(folder,name,t,reference){
  const png=execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',rasterSize,
   '-i','pipe:0',...(resolveFrame.length?['-vf',resolveFrame[0]]:[]),'-frames:v','1','-f','image2pipe','-c:v','png','pipe:1'],{input:pixels,maxBuffer:12e6});
  const result=report(room,models,reference);
- if(armFit)result.hands=handCrossings();
+ if(armFit){result.hands=handCrossings();result.skull=skullDrift()}
  writeFileSync(join(folder,'render.png'),png);
  copyFileSync(join(source,name+'.png'),join(folder,'reference.png'));
  writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,surfaces:surfaceErrors(name,reference),time:t,keys},null,2));
@@ -586,7 +625,7 @@ function checkReach(){
   // detect a one-frame stop or reversal at a new guide.
   const motion=armFit?[...r.cast.find(a=>a.role==='rook').marks.head,...speaker.marks.head,
    ...speaker.marks.arms[1].clavicle,speaker.marks.arms[1].swivel,speaker.marks.arms[1].aim]:null;
-  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,skinGap,armDrift,speech:mouth,motion,grasp}:{})});
+  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,skinGap,armDrift,speech:mouth,motion,grasp,thorax:speaker.marks.chest}:{})});
  }
  writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
 }

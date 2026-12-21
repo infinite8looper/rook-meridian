@@ -135,13 +135,14 @@ const motorCast=(()=>{
   const response=labels.map(name=>/hair|locks|wisps/.test(name)?1:/head|ear|neck|hand|arm|skin/.test(name)?2:
     /band|stud|rivet|eye/.test(name)?3:/jacket|equipment|leather|boots/.test(name)?4:0);
   for(let i=0;i<size;i++){
-   const offset=start+10*i,j=3*i;
+   const offset=start+10*i,j=3*i,material=v.getUint8(offset+9),fine=meta.fine?.[material];
    for(let k=0;k<3;k++){
-    xyz[j+k]=v.getInt16(offset+2*k,true)*.0001;
+    const q=v.getInt16(offset+2*k,true);
+    xyz[j+k]=fine?q*.000005+(k===1?1.6:0):q*.0001;
     col[j+k]=v.getUint8(offset+6+k)/255;
    }
-   const x=xyz[j],y=xyz[j+1],z=xyz[j+2],u=Math.abs(x),name=labels[v.getUint8(offset+9)];
-   materials[i]=v.getUint8(offset+9);finish[i]=response[materials[i]];
+   const x=xyz[j],y=xyz[j+1],z=xyz[j+2],u=Math.abs(x),name=labels[material];
+   materials[i]=material;finish[i]=response[materials[i]];
    if(name==='liner')liner[i]=1;
    if(globes&&name==='eye')globes[+(x<0)].push(i);
    const right=name==='right-leg'||(name!=='left-leg'&&x>0);
@@ -847,6 +848,7 @@ const motorCast=(()=>{
   deform(data,matrices,xyz,points,amount,open,lid,device?data.shadowPoints:null,acting);
   if(device)return;
   accumulateNormals(data,p,n);
+  data.groom?.normals(n,matrices[1]);
   // Soft light from the apron wraps over the moving silhouettes. Put
   // the reflection on the indexed vertices, so the two renderers sample
   // the same highlight and the original pigment atlas stays registered.
@@ -882,6 +884,10 @@ const motorCast=(()=>{
     // Raking light on the hair and a softer warm bounce from the
     // worktop. Corneal reflections track the view and upper lamp.
     const grazing=max(0,nx*rim[0]+ny*rim[1]+nz*rim[2]);
+    if(data.groom&&f===1){
+     data.groom.shade(mesh.c,j,ny,grazing,facing);
+     continue;
+    }
     const warm=f===1?grazing*(.055+.29*(1-facing)**2):f===2?.058*shade*(.54+grazing):0;
     let glint=0;
     if(data.first[j/3]===66||data.first[j/3]===67){

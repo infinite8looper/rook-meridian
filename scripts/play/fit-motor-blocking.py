@@ -18,7 +18,7 @@ from scipy.spatial import ConvexHull
 
 A = json.loads(Path("docs/reference/motor-pool/targets.json").read_text())
 measurement = ["node", "scripts/play/motor-blocking.mjs", "--measure"]
-if sys.argv[1:] == ["--portraits"]:
+if sys.argv[1:] in (["--portraits"], ["--groom"]):
     measurement.append("--heads")
 model = json.loads(subprocess.check_output(measurement))
 M = {k: np.asarray(v) - [93, 0, 3] for k, v in model["marks"].items()}
@@ -197,6 +197,70 @@ def portraits():
 
 if sys.argv[1:] == ["--portraits"]:
     print(json.dumps(portraits(), indent=2))
+    sys.exit()
+
+
+def fit_groom():
+    """One outer volume per pilot, fitted to all the keyframes together."""
+    path = Path("docs/reference/motor-pool")
+    camera = json.loads((path / "fit.json").read_text())["camera"]
+    c = [*camera["eye"], camera["yaw"], camera["pitch"], camera["focal"]]
+    poses = json.loads((path / "portraits.json").read_text())
+    result = {}
+    for role, m in rests.items():
+        start, reach, end = np.array(m["pivots"])
+        views = []
+        for key, base in zip(
+            ["opening", "attention", "reach", "slide"], [start, start, reach, end]
+        ):
+            q = np.array(poses[role][key])
+            rot = basis(*q[:3])
+            origin = base + q[3:] - rot @ m["neck"]
+            views.append((origin, rot, profiles[key][role]["rim"]))
+
+        # Blend out at the nape and inside the mass of the hair. Only
+        # displace the outside of the locks. Keep the skull fixed.
+        surface = crowns[role]
+        x, y, z = surface.T
+        height = y - 1.61
+
+        def ramp(t):
+            t = np.clip(t, 0, 1)
+            return t * t * (3 - 2 * t)
+
+        r = np.sqrt((x / 0.095) ** 2 + (height / 0.13) ** 2 + (z / 0.115) ** 2)
+        fall = ramp((y - 1.535) / 0.085) * ramp((r - 0.64) / 0.40)
+        weight = (
+            np.column_stack((x / 0.107, np.maximum(height, 0) / 0.135, z / 0.119))
+            * fall[:, None]
+        )
+
+        def cost(p):
+            lifted = surface + weight * np.column_stack(
+                (
+                    np.where(x < 0, p[0], p[1]),
+                    np.full_like(x, p[2]),
+                    np.where(z < 0, p[3], p[4]),
+                )
+            )
+            error = list(p / 0.015)
+            for origin, rot, goal in views:
+                u, v = project(c, origin + lifted @ rot.T).T
+                rim = np.array(
+                    [u.min(), v.min(), u.max(), (u + v).min(), (u - v).max()]
+                )
+                error.extend((rim - goal) / [6, 6, 6, 10, 10])
+            return error
+
+        fit = least_squares(cost, np.zeros(5), bounds=(0, 0.024))
+        if not fit.success:
+            raise RuntimeError(fit.message)
+        result[role] = fit.x.round(6).tolist()
+    return result
+
+
+if sys.argv[1:] == ["--groom"]:
+    print(json.dumps(fit_groom(), indent=2))
     sys.exit()
 
 

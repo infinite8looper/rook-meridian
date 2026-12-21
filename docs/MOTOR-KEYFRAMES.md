@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Dialogue excerpt](http://127.0.0.1:9222/listening/voice.mp4) · [Silent](http://127.0.0.1:9222/listening/turn.mp4) · [Opening](http://127.0.0.1:9222/listening/index.html) · [Look down](http://127.0.0.1:9222/listening/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/listening/reach/index.html) · [Push](http://127.0.0.1:9222/listening/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/listening/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/listening/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/listening/jaws/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Dialogue excerpt](http://127.0.0.1:9222/groom/voice.mp4) · [Silent](http://127.0.0.1:9222/groom/turn.mp4) · [Opening](http://127.0.0.1:9222/groom/index.html) · [Look down](http://127.0.0.1:9222/groom/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/groom/reach/index.html) · [Push](http://127.0.0.1:9222/groom/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/groom/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/groom/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/groom/jaws/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -18,13 +18,13 @@ For the two turned cuffs, use a separate output directory for the alternate geom
 ~~~sh
 reviews="$HOME/Library/Application Support/Rook Meridian/Reviews"
 costume=$(mktemp -d)
-ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
-KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
+MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
+MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/listening" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/listening" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/listening" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/listening/jaws"
+node scripts/play/motor-blocking.mjs "$out/groom" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/groom" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/groom" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/groom/jaws"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -62,8 +62,8 @@ In profiles.json the hair measurements are the left, top, right, minimum x+y and
 1. Fit each palm separately in its own wrist frame. Separate the thumb web and digit chains before simplifying the mesh. A fist can look reasonable while the fingers cross inside it. Adjust the three link angles and the amount the fingers spread, then fit the surrounding skin to the pose while preserving local edge lengths. For the slide, bring both the index and middle finger down to the enamel. Check the bearing fingers from several angles. One rejected version had no internal crossings but rested on the thumb.
 2. Use the connected right forearm under Kade’s uniform. The cuff, its facing, bindings and strap roll together. The 40 edges of the liner at the wrist meet 80 on the hand. Subdivide that boundary once, register the resulting pairs in the neutral mesh, and give the two sides identical wrist motion and shared normals. Keep their pigment charts separate.
 3. Mark garment bounds in sleeves.json in left, top, right, bottom order. Use null for a hidden side. These bounds are estimates from the reference paintings. Some cover only the visible part of a garment. Compare the deformed cloth and armor after inverse kinematics, using the same lens as the shot. The Python solver sends controls to the game rig through a Node worker. It measures the actual posed vertices without drawing the hall for each trial.
-4. Each shoulders.json row begins with clavicle yaw and elevation, then elbow swivel in radians. Braced hands add X and Z offsets in metres and pitch, roll and yaw changes in radians. The pushing hand adds just a yaw offset. Pin a point on the index pad in the key’s frame and pivot the hand around that point. Use the same smooth time curve for the moving shoulder, hand and plate. Sample intervening times inside the solver so the cuff clears the counter during the reach.
-5. Regenerate fit.json, then grip.json, then shoulders.json and portraits.json in that order. Each command reads the preceding **checked-in** file. If a result changes, inspect it and update the corresponding input before continuing. Verify both costumes. The optional full render tests need the study assets.
+4. Each shoulders.json row begins with clavicle yaw and elevation, then elbow swivel in radians. Braced hands add X and Z offsets in metres and pitch, roll and yaw changes in radians. The pushing hand adds just a yaw offset. Pin a point on the index pad in the key’s frame and pivot the hand around that point. Use the original common clock during the solve. In the final rehearsal separate the clavicle timing from the hand, which stays attached to the plate. Apply the standing collar and yoke loft after the arm solve. Sample intervening times inside the solver so the cuff clears the counter during the reach.
+5. Regenerate fit.json, then grip.json, then shoulders.json, portraits.json and groom.json in that order. Each command reads the preceding **checked-in** file. If a result changes, inspect it and update the corresponding input before continuing. Verify both costumes. The optional full render tests need the study assets.
 
 ~~~sh
 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-blocking.py > "$out/fit.json"
@@ -74,6 +74,8 @@ uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play
 diff -u docs/reference/motor-pool/shoulders.json "$out/shoulders.json"
 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-blocking.py --portraits > "$out/portraits.json"
 diff -u docs/reference/motor-pool/portraits.json "$out/portraits.json"
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-blocking.py --groom > "$out/groom.json"
+diff -u docs/reference/motor-pool/groom.json "$out/groom.json"
 ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test tests/motor-blocking.test.mjs tests/motor-cast.test.mjs tests/motor-comparison.test.mjs
 ~~~
 
@@ -92,6 +94,16 @@ This take follows the [contact study](http://127.0.0.1:9222/contact/index.html).
 
 In the listening take the 48 arm landmarks average 26.06 px versus 28.90 in contact. The 32 face marks average 7.34 px versus 6.77. Kade's working shoulder, elbow and wrist miss by 40, 17 and 25 px at frame 132. Rook's near knuckles are still 29 px short on the right. The apparent widths of the hair silhouettes in the opening are 291 vs 319 px for Rook and 278 vs 308 for Kade. At frame 132 Kade is 274 vs 321 px. Check head depth, hair volume and shoulder framing independently. Do not scale bones to compensate for the camera.
 
+### Close-up geometry and proportions
+
+Compare [the previous listening pose](http://127.0.0.1:9222/listening/index.html) at 5453a586 with the current opening. Use the same outfit, camera, plate, dialogue and four guide images. Preserve the neutral studies. The wardrobe is local to this rehearsal. No close-up binaries or movie are required by the shipped player.
+
+1. Capture a diagnostic image with a solid colour per material. In this scene the apparent bare patch above Kade's brow was the hair base between locks. The triangular highlights at Rook's collar belonged to adjacent skin materials receiving different lighting. Check the label, geometry, shared weights, normal and pigment separately. Rook's body and neck now share skin response above the chest. The neck turn fades near the collar without carrying the jaw with it. Lift the collar, trim and coat together in neutral space before posing. A trial that locked the entire throat pulled the chin downward and was discarded.
+2. In the first full strand export, 11,287 Rook and 14,059 Kade faces had exactly zero area on the packed 0.1 mm grid. MOTOR_CLOSEUP=1 keeps all selected strand groups. It stores the hair, locks, wisps, stud, ears and eyes about a local origin at 1.6 m using 0.005 mm units. Read the per-material fine flags before converting. Remove residual zero-area facets before compacting the final index buffer. Keep the old format for other exports. The two new files retain 521,058 and 811,715 faces. The regression test independently checks all of them on the decoded integer grid. This measures collapse in the neutral file. It cannot certify every edge, winding or animated intersection.
+3. Freeze the portrait transforms, skull and camera. Fit a single set of five distances per actor to the left, top, right and two diagonal supports of all four projected hair contours. Use the shipped coarse hull for the solve, then remeasure every lock and hair vertex in the denser rehearsal. Apply the same deformation once to all three rest buffers. The hair normals turn outward toward the volume under each ribbon. The root shadow, warm edge and cooler light from above are specific to this software-rendered study. A live GPU version needs its own performance and lighting review.
+4. In marks.json check skull for the peak displacement in mm from a rigidly transformed neutral head. Exclude vertices driven by speech, blinking and expression. Across 3,472 Rook and 2,999 Kade vertices at each key the maximum was under 0.00013 mm. Compare the original sources and temporary export under one lens as well. This check only establishes that the sampled rigid portion of the exported head survived posing.
+5. The opening widths are now 322 vs 319 px for Rook and 316 vs 308 px for Kade. At frame 132 Kade measures 314 vs 321 px. The largest width error across the four guides is 11 px. Top errors are at most 5 px. The 48 arm marks still average 26.06 px and the 32 face marks average 7.45 px, slightly worse than 7.34. Revisit Kade's ear and head turn, both hairlines, the cheek and neck lighting, the projecting lapels and the shoulder shells. The larger hair outline leaves several sources of likeness error unresolved.
+
 ### Motion reference
 
 Use [Handovers@RPL](https://github.com/KTH-RPL/handovers_dataset) by P. Khanna, M. Björkman and C. Smith, [RO-MAN 2023](https://doi.org/10.1109/RO-MAN57019.2023.10309537). See the [license](reference/motor-pool/HANDOVERS-LICENSE.txt). Download the small example to a temporary folder. The script verifies the archive and reads only five CSV files.
@@ -101,7 +113,9 @@ curl -fL https://raw.githubusercontent.com/KTH-RPL/handovers_dataset/main/one_sa
 uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip"
 ~~~
 
-The 120 Hz example is a baton exchange. Use the giver's outbound motion from samples 231 through 444. Smooth each marker over nine samples and project displacement onto its own direction of travel. The head, hand, shoulder, forearm and chest reach half displacement after 68, 79, 96, 108 and 126 samples respectively. These observations come from a single trial. The game uses a deliberately smaller shift toward the observed hand midpoint of 79/213, retaining 32% of the difference from symmetric timing. The change vanishes at the three plate guides and leaves speech on the original audio clock. The exact slide trajectory remains constrained by the enamel and the artwork. No captured skeleton or footage ships with the game. Independent shoulder and torso timing still needs further fitting.
+The 120 Hz example is a baton exchange. Use the giver's outbound motion from samples 231 through 444. Smooth each marker over nine samples and project displacement onto its own direction of travel. The head, hand, shoulder, forearm and chest reach half displacement after 68, 79, 96, 108 and 126 samples respectively. These observations come from a single trial. Use 32% of each measured departure from symmetric timing. The hand and clavicle controls have separate time curves pinned at the start, 2.20 s and end. Interpolate the chest around its later midpoint, solving the duration to preserve the lean at 2.20 s. The head follows the painted poses and the recording still controls speech. In sweep.json the projected key first crosses its midpoint at frame 116 and Kade's chest roll at 121. The raised shoulder follows a curved path through the reach, so its physical midpoint can differ from its control clock. This is one timing observation from a different action. No captured skeleton or footage ships with the game.
+
+[KIT motion 3773](https://motion-database.humanoids.kit.edu/details/motions/3773/?listpage=1) shows standing exchanges across a table. The XML download led to a login page and the dataset flags hand recalibration. No samples from it were used. For more evidence compare several independent examples with the same support conditions, measuring head, forearm, shoulder, hand and trunk trajectories separately.
 
 Other leads include [HLM-MOCAP](https://data.mendeley.com/datasets/6nwppg5syn/1), with tabletop reaches, and [Talking With Hands](https://github.com/facebookresearch/TalkingWithHands32M), for conversation. The first download was blocked and the second has a [noncommercial license](https://github.com/facebookresearch/TalkingWithHands32M/blob/master/LICENSE). Neither supplied motion for this take.
 

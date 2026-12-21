@@ -5,13 +5,14 @@ import {createInterface} from 'node:readline';
 
 const bound=x=>Math.max(0,Math.min(1,x)),ease=x=>bound(x)**2*(3-2*bound(x));
 const prepared=new WeakMap();
-function register(m,file){
+function register(m,file,portrait=false){
  if(prepared.has(m))return prepared.get(m);
  const {meta,xyz,first,second,weight,role}=m;
  if(role==='kade'&&!meta.labels.includes('arm')||role==='rook'&&!meta.support?.fist)
   throw Error('Rebuild both turned cuffs and the listening fist for the cloth study');
  const bytes=readFileSync(file),offset=8+bytes.readUInt32LE(4);
  const groups=[{},{}];
+ m.capShadow=new Float32Array(meta.vertices);
  for(let i=0;i<meta.vertices;i++){
   const j=3*i,x=xyz[j],y=xyz[j+1],side=+(x>0),arm=side?8:2,slot=arm+1;
   const name=meta.labels[bytes[offset+10*i+9]];
@@ -23,6 +24,37 @@ function register(m,file){
    second[i]=slot;
    weight[i]=ease((Math.abs(x)-.048)/.091)*ease((y-1.28)/.12);
   }
+  // Hold the base of the throat in the shirt. Fade the correction
+  // out in front of the chin, where the jaw must follow the skull.
+  if(first[i]>=16&&first[i]<48&&y<1.503){
+   const normal=(first[i]-16+weight[i])/32;
+   const jaw=ease((xyz[j+2]-.009)/.051)*ease((y-1.445)/.042);
+   const stage=normal*(jaw+(1-jaw)*ease((y-1.453)/.050));
+   const slice=stage*32;
+   first[i]=16+Math.floor(slice);second[i]=first[i]+1;weight[i]=slice%1;
+  }
+  // Loft the work coat and its standing collar in bind space. Keep
+  // the stitched trim on the fabric and leave the shoulder bones,
+  // ceramic shells and the fitted lower sleeves untouched.
+  if(portrait&&y>1.32&&/^(shirt|jacket|sleeve|equipment)$/.test(name)){
+   const outer=ease((Math.abs(x)-.081)/.075);
+   const high=ease((y-1.32)/.128);
+   const height=role==='rook'?(.057-.015*outer):.022*(1-outer);
+   const collar=high*height;
+   for(const p of [xyz,m.press.rest,m.press.end]){
+    p[j+1]+=collar;
+    p[j+2]+=(.68+.09*outer)*collar;
+    p[j]+=x*collar*(.85+.31*outer);
+   }
+  }
+  // The short fringe throws shade across the roots above Kade's
+  // brow. The other locks still receive the full apron key light.
+  if(role==='kade'&&name==='hair'){
+   const shade=ease((xyz[j+2]-.04)/.052)*ease((1.705-y)/.05);
+   m.capShadow[i]=shade;
+   m.mesh.e[i]*=1-.69*shade;
+  }
+  if(name==='body'&&role==='rook'&&y>1.22)m.finish[i]=2;
   const add=k=>(groups[side][k]??=[]).push(j);
   if(role==='rook'&&!side&&name==='sleeve'&&y<1.055){
    // Retract the resting sleeve along the actual forearm. Preserve
@@ -69,12 +101,12 @@ function adjust(arm,controls){
   arm.aim+=controls[3];
  }
 }
-export function drape(actor,models,wardrobe,fit,t,blend){
+export function drape(actor,models,wardrobe,fit,t,blend,shrug=t,lift=blend){
  const {role}=actor;
- register(models[role],wardrobe[role]);
+ register(models[role],wardrobe[role],true);
  actor.marks.arms.forEach((arm,i)=>{
   const id=role+(i?'R':'L'),{start,end,reach}=fit[id];
-  adjust(arm,end?start.map((v,k)=>v+t*(end[k]-v)+blend*reach[k]):start);
+  adjust(arm,end?start.map((v,k)=>v+(k<2?shrug:t)*(end[k]-v)+(k<2?lift:blend)*reach[k]):start);
  });
 }
 

@@ -3,11 +3,27 @@
 const fitted=new WeakSet();
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 const bell=x=>Math.exp(-x*x);
-export function fitLids(m){
+export function fitPortrait(m,groom){
  if(fitted.has(m))return;
  fitted.add(m);
  const {xyz,albedo,orbits,blink,expression}=m;
  for(let i=0;i<blink.length;i++){
+  if(m.finish[i]===1&&groom){
+   const j=i*3,x=xyz[j],y=xyz[j+1],h=y-1.61,z=xyz[j+2];
+   const r=Math.hypot(x/.095,h/.13,z/.115);
+   const w=ease((y-1.535)/.085)*ease((r-.64)/.40);
+   const dx=w*x/.107*groom[x<0?0:1],dy=w*Math.max(h,0)/.135*groom[2],dz=w*z/.119*groom[z<0?3:4];
+   for(const p of [xyz,m.press.rest,m.press.end]){
+    p[j]+=dx;p[j+1]+=dy;p[j+2]+=dz;
+   }
+   const fade=ease((z-.048)/.035)*ease((1.69-y)/.08);
+   for(let k=0;k<3;k++)albedo[j+k]*=1-.6*fade;
+   continue;
+  }
+  if(m.finish[i]===2&&xyz[3*i+1]>1.32){
+   const dark=(1-ease((xyz[3*i+1]-1.431)/.078))*.39;
+   for(let k=0;k<3;k++)albedo[3*i+k]*=1-dark;
+  }
   const j=3*i,side=+(xyz[j]<0),o=orbits[side].center;
   const x=(xyz[j]-o[0])*1000*(side?-1:1);
   const y=(xyz[j+1]-o[1])*1000,z=(xyz[j+2]-o[2])*1000;
@@ -47,6 +63,42 @@ export function fitLids(m){
    albedo[j+k]=c*(1-brow*hair*.74)*(1-.68*lash)*(1-.13*crease);
   }
  }
+ if(groom)m.groom=comb(m);
+}
+
+// Thin two-sided ribbons have unstable face normals along the fold.
+// Turn them outward and blend with the underlying volume. Keep the
+// local deviations of the thick locks to catch light as the head turns.
+function comb(m){
+ const roots=[],{xyz,finish}=m;
+ for(let i=0;i<finish.length;i++)if(finish[i]===1){
+  const j=3*i;
+  roots.push(j,xyz[j]/.104**2,(xyz[j+1]-1.61)/.143**2,xyz[j+2]/.125**2);
+ }
+ const vectors=Float32Array.from(roots);
+ function normals(n,a){
+  for(let i=0;i<vectors.length;i+=4){
+   const j=vectors[i],x=vectors[i+1],y=vectors[i+2],z=vectors[i+3];
+   const u=a[0]*x+a[1]*y+a[2]*z,v=a[4]*x+a[5]*y+a[6]*z,w=a[8]*x+a[9]*y+a[10]*z;
+   const nx=n[j],ny=n[j+1],nz=n[j+2];
+   const flip=nx*u+ny*v+nz*w<0?-1:1;
+   const strength=flip*.29*Math.sqrt((x*x+y*y+z*z)/(nx*nx+ny*ny+nz*nz||1));
+   n[j]=u+strength*nx;n[j+1]=v+strength*ny;n[j+2]=w+strength*nz;
+  }
+ }
+ // Broad skylight and a warmer edge from the bench lamps. The roots
+ // share the same lighting except where sheltered beneath the fringe.
+ function shade(c,j,ny,grazing,facing){
+  const top=Math.max(0,ny),bank=Math.max(0,ny*.56+grazing*.57);
+  const volume=ease((xyz[j+1]-1.615)/.07);
+  const shine=(.08+.92*volume)*(.15*bank**3+.38*grazing**2*(1-facing));
+  const glint=.115*top**4;
+  const mask=.7+.31*volume,shade=1-.65*m.capShadow[j/3];
+  c[j]=(c[j]*mask+shine+glint*.71)*shade;
+  c[j+1]=(c[j+1]*mask+shine*.72+glint*.82)*shade;
+  c[j+2]=(c[j+2]*mask+shine*.45+glint)*shade;
+ }
+ return {normals,shade};
 }
 
 // Test against both physical lid rims after posing, independently of

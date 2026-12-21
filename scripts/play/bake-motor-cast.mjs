@@ -105,7 +105,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const mod=await import('./'+name+'-motor-export.mjs');
  const sample=mod.exportRook||mod.exportKade||mod.exportCrew;
  const labels=[],points=[],maps=[],faces=[],seen=new Set();
- const far=name==='crew';
+ const far=name==='crew',closeup=!far&&process.env.MOTOR_CLOSEUP==='1';
  let source=0;
  // Keep the lining, turned rim, markings and fasteners separate even
  // when several layers occupy the same simplification cell.
@@ -133,7 +133,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   const hair=!far&&(label==='locks'||label==='wisps');
   if(hair){
    if(!strands.has(part)){
-    const stride={offset:sequence[label]++,step:role==='rook'?4:7};
+    const stride={offset:sequence[label]++,step:closeup?1:role==='rook'?4:7};
     strands.set(part,strandMask(part,stride));
    }
    if(label==='wisps'&&!strands.get(part)[face[0]]){source++;return}
@@ -186,6 +186,26 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   faces.length=0;
   for(const group of groups)for(const i of group)faces.push(i);
  }
+ // The normal 100 micron grid collapses thin strands and the stud
+ // into lines. Localise small, self-contained pieces about the eyes
+ // to retain five micron resolution with the same 16-bit layout.
+ const fine=closeup?labels.map(label=>/^(locks|wisps|hair|ear|stud|eye)$/.test(label)):undefined;
+ if(closeup)for(const p of points)for(let k=0;k<3;k++){
+  const mm=p[k]/p[6];
+  p[k]=Math.round(fine[p[7]]?(mm-(k===1?1600:0))*200:10*mm);
+ }
+ if(closeup){
+  // Test the exact coordinates the reader gets. Do not compact before
+  // this pass or dropped facets can leave unreferenced vertices.
+  let n=0;
+  for(let i=0;i<faces.length;i+=3){
+   const a=points[faces[i]],b=points[faces[i+1]],c=points[faces[i+2]];
+   const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],u=c[0]-a[0],v=c[1]-a[1],w=c[2]-a[2];
+   if(y*w===z*v&&z*u===x*w&&x*v===y*u)continue;
+   faces[n++]=faces[i];faces[n++]=faces[i+1];faces[n++]=faces[i+2];
+  }
+  faces.length=n;
+ }
  const indices=faces.map(i=>{
   if(!compact.has(i))compact.set(i,compact.size);
   return compact.get(i);
@@ -196,7 +216,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   counts[label]=(counts[label]||0)+1;
   for(let j=0;j<3;j++){
    if(!Number.isFinite(p[j]+p[3+j]))throw Error('Invalid '+label);
-   verts.writeInt16LE(Math.round(10*p[j]/p[6]),offset+2*j);
+   verts.writeInt16LE(closeup?p[j]:Math.round(10*p[j]/p[6]),offset+2*j);
    verts[offset+6+j]=Math.max(0,Math.min(255,Math.round(p[3+j]/p[6])));
   }
   verts[offset+9]=p[7];fingers[i]=p[8];
@@ -205,7 +225,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const {idx,batches}=drawWindows(indices);
  function encode(support,patch=Buffer.alloc(0)){
   const header=Buffer.from(JSON.stringify({role,study:row.study,revision:row.revision,source,labels,joints,digits,eyes,
-   vertices:compact.size,triangles:indices.length/3,batches,support,lips},(_,v)=>typeof v==='number'?Math.round(v*1000)/1000:v),'ascii');
+   vertices:compact.size,triangles:indices.length/3,batches,support,lips,fine},(_,v)=>typeof v==='number'?Math.round(v*1000)/1000:v),'ascii');
   const prefix=Buffer.alloc(8+header.length);prefix.write('RMC1');prefix.writeUInt32LE(header.length,4);header.copy(prefix,8);
   return Buffer.concat([prefix,verts,idx,patch]);
  }

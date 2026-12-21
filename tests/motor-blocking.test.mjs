@@ -41,6 +41,40 @@ test('contact requires solid enamel, excluding the opening and the raised fittin
  assert.ok(!supports(plate(75,-10)),'past rim');
 });
 
+test('close-up facets survive the storage grid and the runtime decoder',
+ {skip:!process.env.ROOK_FIT_COSTUME},t=>{
+ const cast=game()('motorCast');
+ for(const role of ['rook','kade']){
+  const bytes=readFileSync(join(process.env.ROOK_FIT_COSTUME,role==='rook'?'rook-17.bin':'kade-19.bin'));
+  const {meta,xyz,mesh:{castIndex}}=cast.install(role,bytes);
+  if(!meta.fine)return t.skip('legacy wardrobe');
+  assert.ok(meta.fine[meta.labels.indexOf('wisps')]);
+  const start=8+bytes.readUInt32LE(4);
+  const packed=new Int32Array(xyz.length);
+  let detail=0;
+  for(let i=0;i<meta.vertices;i++){
+   const at=start+10*i,fine=meta.fine[bytes[at+9]];
+   for(let k=0;k<3;k++){
+    // Recover the exact integer grid (5 microns per unit), including
+    // the eye-centred origin. No float epsilon in the area test.
+    const n=bytes.readInt16LE(at+2*k);
+    const u=fine?n+(k===1?320000:0):20*n;
+    if(u%20)detail++;
+    packed[3*i+k]=u;
+    if(Math.abs(xyz[3*i+k]-u*5e-6)>1e-7)assert.fail(role+' decoded '+i);
+   }
+  }
+  assert.ok(detail>meta.vertices,'sub-grid detail missing');
+  const p=packed;
+  for(let i=0;i<castIndex.length;i+=3){
+   const a=3*castIndex[i],b=3*castIndex[i+1],c=3*castIndex[i+2];
+   const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
+   const u=p[c]-p[a],v=p[c+1]-p[a+1],w=p[c+2]-p[a+2];
+   if(y*w===z*v&&z*u===x*w&&x*v===y*u)assert.fail(role+' collapsed triangle '+i/3);
+  }
+ }
+});
+
 test('the thumb retains its thickness and middle flexion stays isolated',
  {skip:!process.env.ROOK_FIT_COSTUME},()=>{
  const run=game(),cast=run('motorCast');
@@ -112,6 +146,14 @@ for(const variant of ['standard','tailored']){
  if(tailored){
   // Compare measured upper and lower lid midpoints with the
   // painting. The hidden globe centres are tracked separately.
+  for(const frame of [first,second,reach,third])for(const role of ['rook','kade']){
+   const {count,peak,hair,normalError}=frame.skull[role];
+   assert.ok(count>2000&&peak<.001,role+' rigid skull at '+frame.time);
+   assert.ok(hair>1000&&normalError<1e-6,role+' hair normals at '+frame.time);
+   const [left,top,right]=frame.surfaces[role+'Crown'].delta;
+   assert.ok(Math.abs(right-left)<=13,role+' hair width at '+frame.time);
+   assert.ok(Math.abs(top)<=6,role+' crown at '+frame.time);
+  }
   const faceErrors=[];
   for(const frame of [first,second,third])for(const role of ['rook','kade']){
    for(const side of ['L','R']){
@@ -197,6 +239,15 @@ for(const variant of ['standard','tailored']){
   const half=(sweep[0].plate[0]+sweep.at(-1).plate[0])/2;
   const midpoint=sweep.findIndex(frame=>frame.plate[0]<=half);
   assert.ok(midpoint>=114&&midpoint<=116,'measured lead into the slide');
+  // Track the actual chest rotation. Locking its clock to the
+  // fingertips used to put its midpoint before the hand's.
+  const halfRoll=(sweep[0].thorax[2]+sweep.at(-1).thorax[2])/2;
+  const torso=sweep.findIndex(frame=>frame.thorax[2]>=halfRoll);
+  assert.ok(torso-midpoint>=4&&torso-midpoint<=8,'chest follows the key');
+  for(let i=1;i<sweep.length;i++){
+   const step=sweep[i].thorax[2]-sweep[i-1].thorax[2];
+   assert.ok(step>=0&&step<.0012,'thorax step at '+i);
+  }
   const errors=[first,second,reach,third].flatMap(frame=>Object.entries(frame.measured)
    .filter(([name])=>/(shoulder|elbow|wrist)$/.test(name)).map(([,v])=>v.error));
   assert.equal(errors.length,48);
