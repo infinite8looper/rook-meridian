@@ -60,7 +60,7 @@ Search by displayed name, port or faction. A chart button selects the local port
 
 Hearth, Foundry, Slate Reach Command, Cobalt Reach Station, Silver Reach Shipyard, Waystation Nine, Juniper Reach Station, Cedar Reach Station and Quiet Hollow Station have individual room populations. At Hearth, enter **Bar** from the station. During Rook’s first meeting, **Talk to other patrons** opens the floor and **Return to the arrivals bar** goes back to the same place in the conversation. In ordinary visits, five standing or seated patrons share the bar with Olin Marr at the counter. Nine uniformed regulars can commission work. Freight pilots and trade agents can sell 23 directory reports for 300 to 5,000 credits. A sale can tell Rook about a port he has never visited.
 
-![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp?capture=c4c415cfb1b961e3)
+![The Hearth arrivals bar populated by the current game](https://infinite8looper.github.io/rook-meridian/previews/hearth-arrivals-residents.webp?capture=981bf884900e8b20)
 
 ![A trader quotes the pilot for a report on a particular base](https://infinite8looper.github.io/rook-meridian/previews/hearth-base-information.webp?capture=3e74bf042692e790)
 
@@ -76,9 +76,9 @@ A terminal visit retains the seated guests. Leaving the room releases regulars. 
 
 Foundry’s bar sits off the first convoy’s landing pad. Haro Lask tends the counter. Two regulars stand in the aisle. Four original low-table attachments use the reserved `rTable2` group, so they cannot fill with random patrons. The selector accepts only `Zg/NPC/m…/…/A` hardpoints. Engineering carries weight 58, the Warrant Guild 14, and each of the four other factions 7. Seven of the eleven eligible people can commission a job. Six sellers can offer twelve base reports at prices from 500 to 3,000 credits. The eleven people share 89 distinct rumors, including 63 additional original subjects beyond Hearth. A particular rumor can have a different ending chapter at a different speaker. Foundry uses the speaker’s exact interval. [Original Foundry residents](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L1307) · [Native attachment selector](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/Populators.cpp#L803-L855)
 
-![Three named locals on the Foundry bar floor](https://infinite8looper.github.io/rook-meridian/previews/foundry-bar-residents.webp?capture=6a4ecb2c026605a0)
+![Three named locals on the Foundry bar floor](https://infinite8looper.github.io/rook-meridian/previews/foundry-bar-residents.webp?capture=5c7146ecf39e17ef)
 
-![A Foundry engineer’s individual flight assignment](https://infinite8looper.github.io/rook-meridian/previews/foundry-foreman-contract.webp?capture=1a9f808f6d1f09d1)
+![A Foundry engineer’s individual flight assignment](https://infinite8looper.github.io/rook-meridian/previews/foundry-foreman-contract.webp?capture=972f25ee40616672)
 
 Ward’s first convoy debrief takes place on the landing pad. The pilot can stop at the bar, reload a conversation, and return to Ward to give a reply before launching with his patrol. The mission and news desks in the bar preserve the room. The commodity, equipment and ship counters take the pilot out of it. [Original room and hotspots](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/UNIVERSE/SYSTEMS/LI01/BASES/ROOMS/li01_02_bar.ini) · [Original patrol transition](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/MISSIONS/M01B/m01b.ini#L960-L986)
 
@@ -94,13 +94,13 @@ node scripts/generate-previews.mjs --only foundry-bar-residents,foundry-foreman-
 
 Slate’s mess has six eligible chairs or standing places. Three of its seven regulars share those places with the fixed Navy steward. The Navy has weight 64 in the draw, the Warrant Guild 18, and the two freight and disposal firms 9 each. Each hunter can sell the Cinder Reach jump-hole fix. Nera Tann asks 10,000 credits for it and Len Ordan asks 11,000. The separate 7,000-credit wreck fix marks the lost Stern Reckoning on the system map. Rook must reach it to add his own inspection to the notebook. [Original residents and knowledge prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L1956-L2426) · [Original Slate room attachment set](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/li_05_bar_hardpoint_01.thn)
 
-![Nera Tann offers Rook the wreck’s actual flight coordinates](https://infinite8looper.github.io/rook-meridian/previews/slate-command-hunter.webp?capture=bb38885bf566e794)
+![Nera Tann offers Rook the wreck’s actual flight coordinates](https://infinite8looper.github.io/rook-meridian/previews/slate-command-hunter.webp?capture=98fa24473eaed147)
 
 The Stern Reckoning is a stripped Needlefish at a rolled attitude 1,000 metres below the original system plane. A 2 km pocket around it reduces scanner range and damages the hull. Fire on the wreck to release four Long Draw Mk I guns, a turret, a Spangle dispenser and twenty decoys. Each recovered fitting stays claimed on Continue. Pilots saved in flight on the older chart keep their original hull and coordinates until a clean visit. A previously emptied wreck stays exhausted. [Original site and radiation pocket](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/UNIVERSE/SYSTEMS/LI01/li01.ini#L11096-L11115) · [Original equipment manifest](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/SHIPS/loadouts.ini#L7551-L7559) · [Original damage-triggered release](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/FX/fuse_suprise_solar.ini)
 
 At Cobalt, three regulars share five general tableside seats with counter steward Rafe Nol. The Longhaul Union supplies the four individual job issuers and carries weight 64. Lattice Systems has weight 18, Federal Carriers and Cultured Harvest 9 apiece. Seven individuals can sell ten independently priced directories. Each port has 65 possible rumor subjects. The two menus use the original positions and facing directions with Rook’s own cast and written dialogue. [Cobalt room](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/UNIVERSE/SYSTEMS/LI01/BASES/ROOMS/li01_06_bar.ini)
 
-![The Cobalt freight station’s live bar population](https://infinite8looper.github.io/rook-meridian/previews/cobalt-station-mess.webp?capture=f00a8e727cd7843e)
+![The Cobalt freight station’s live bar population](https://infinite8looper.github.io/rook-meridian/previews/cobalt-station-mess.webp?capture=b96a38b5c369ecce)
 
 ## Waystation Nine
 
@@ -116,9 +116,9 @@ Eight people sell eleven kinds of information. Nine offers cover a port's commer
 
 The two stills below are generated through the normal station controls on every Pages build. In the independent flight check, a pilot bought both clues, restarted the game, selected the second wreck and flew 98.3 km from Nine. Its three gun cases separated under fire. Recovering one and restarting again preserved the two cases left beside the wreck.
 
-![Milo Voss and the four visitors at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/waystation-nine-claims-room.webp)
+![Milo Voss and the four visitors at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/waystation-nine-claims-room.webp?capture=09d93d932902c945)
 
-![Ellis Dare offering the three lost positions at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/waystation-nine-lost-watch.webp)
+![Ellis Dare offering the three lost positions at Waystation Nine](https://infinite8looper.github.io/rook-meridian/previews/waystation-nine-lost-watch.webp?capture=d52ef09e6969c2c5)
 
 ## Juniper Reach Station
 
@@ -128,19 +128,19 @@ Jan Merrin can sell the Foundry directory for 300 credits. It adds the planet’
 
 Two native Chrome pilots docked at Juniper through its outside berth. Each reopened a selected quote after a cold Continue, bought it, and launched. The first flew 53.7 km to land at Foundry. The second followed the newly charted hole 62.6 km and crossed into Red Mesa. The room uses the existing station window and interactive seating plan. Its fifteen introductions and local conversations are written and await recording.
 
-![Eli Verret and five off-duty visitors in the Juniper watch-house](https://infinite8looper.github.io/rook-meridian/previews/juniper-reach-watch-house.webp)
+![Eli Verret and five off-duty visitors in the Juniper watch-house](https://infinite8looper.github.io/rook-meridian/previews/juniper-reach-watch-house.webp?capture=390e0477331f36f5)
 
-![Jan Merrin offering the Foundry directory for 300 credits](https://infinite8looper.github.io/rook-meridian/previews/juniper-reach-foundry-directory.webp)
+![Jan Merrin offering the Foundry directory for 300 credits](https://infinite8looper.github.io/rook-meridian/previews/juniper-reach-foundry-directory.webp?capture=c6d3287a03c10a8d)
 
 ## Cedar Reach Station scrap bar
 
 At the Meridian scrapyard, Ess Vane keeps the counter. Three regulars take places around the five low chairs and the standing aisle. Four Scrappers and two Broken Oath runners compete for the three places with faction weights 77 and 23. All six can issue personal contracts in the source difficulty range 0.112387–0.351002. The two runners and the steward also offer introductions. The floor plan uses the seven original fixture and guest positions. Each resident has an original written greeting, and all 54 rumor subjects have a written response. [Rochester roster, faction pools and prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L6518-L6933) · [Scrapyard bar hardpoints](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/li_09_bar_hardpoint_l5.thn)
 
-![Cedar Reach counter, crew and individual floor positions in game](https://infinite8looper.github.io/rook-meridian/previews/cedar-reach-scrapyard-bar.webp)
+![Cedar Reach counter, crew and individual floor positions in game](https://infinite8looper.github.io/rook-meridian/previews/cedar-reach-scrapyard-bar.webp?capture=84be61413d8fd713)
 
 Bram Cale sells the Red Mesa to Lens Reach natural passage for 5,000 credits. The chart identifies its two real endpoints while Rook is still at Cedar. Ordinary flight from the sale took a Free Flight pilot 52.5 km to the Red Mesa built gate and 148.4 km across Red Mesa to the purchased hole. Both F3 crossings worked after cold Continues. Other sellers charge 4,000 for Meridian’s Red Mesa hole or 5,000 for Meridian’s Cinder Reach hole. The already-purchased passage ID also carries between ports.
 
-![Bram quotes the remote passage at his own table](https://infinite8looper.github.io/rook-meridian/previews/cedar-reach-border-bearing.webp)
+![Bram quotes the remote passage at his own table](https://infinite8looper.github.io/rook-meridian/previews/cedar-reach-border-bearing.webp?capture=ceb4d00b1022b5a5)
 
 Nine directory IDs reveal four ports at their sellers’ respective prices. Lantern Reach Station costs 3,000, 3,500 or 5,000 credits, Amber Harbor Station 3,000 or 4,000, Indigo Rest Station 6,000, and Sable Anchor Station 6,000, 6,500 or 8,000. The original relic-run dialogue mentions Leiden (Ivory Anchor) while the associated map row marks Padua (Sable Anchor). The written tip keeps the origin of the relics, and the chart follows the map row. A rumor marks only the base and system. Edan Tack’s paid directory also supplies Sable Anchor’s sector C6, owner and market record. A separate F3 visit bought his directory for 8,000, reopened it after Continue, then signed and launched Len Tavik’s 3,850-credit recovery assignment. [Knowledge and map effects for each named regular](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/INTERFACE/knowledgemap.ini#L1926-L1994)
 
@@ -148,11 +148,11 @@ Nine directory IDs reveal four ports at their sellers’ respective prices. Lant
 
 Five people share two low tables while Mara Tor runs the counter. The yard has four Navy officers, two Warrant Guild pilots, a police sergeant and seven commercial pilots or agents to draw from. The Navy has weight 40, the Guild 12 and each of the eight other factions 6. All four officers and both hunters offer personal assignments in the original difficulty range 0.082100–0.205129. Ten people can introduce Rook to another faction. The fifteen residents have written greetings and all 93 distinct rumor subjects have local dialogue. [Shipyard roster, offer tables and prices](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/MISSIONS/mbases.ini#L2869-L3615) · [Two-table hardpoint survey](https://github.com/HeIIoween/opensirius/blob/59ea961ad227433e8b51f8dff6d39c17fcba8250/DATA/SCRIPTS/BASES/cv_01_bar_hardpoint_01.thn)
 
-![Mara and the five tableside seats at the Silver Reach launch mess](https://infinite8looper.github.io/rook-meridian/previews/silver-reach-launch-mess.webp)
+![Mara and the five tableside seats at the Silver Reach launch mess](https://infinite8looper.github.io/rook-meridian/previews/silver-reach-launch-mess.webp?capture=806e1a1baea6f109)
 
 Tobin Linn, the freight captain, will sell Stern Reckoning’s position for 4,000 credits. Hunter Cai Keel quotes 6,000 for the same fighter. Their accounts have different source IDs. Buying either puts one wreck on the chart. The other seller can still quote the same position, so look at the name before paying twice. Ro Ellan sells a single 5,000-credit chart with the separate positions of all three Sable Watch fighters. Cai also sells the Cinder Reach natural passage for 12,000. The remaining seven offers range from 500 to 2,000 credits and provide directories for the actual ports. [What each chart reveals](https://github.com/Makeshift/freelancer_binis/blob/777221c0be87d3db86fb5769ba5b0827ab975f82/fl_release/DATA/INTERFACE/knowledgemap.ini#L1749-L1770) · [Original check for a previously bought information ID](https://github.com/FreelancerDecomp/Freelancer-Decomp/blob/70a098152100552d4e22bc7a7d310b3d967f80ee/src/Content/BaseNpcRecords.cpp#L70-L83)
 
-![The freight captain quotes a 4,000-credit wreck bearing at the yard](https://infinite8looper.github.io/rook-meridian/previews/silver-reach-merchant-bearing.webp)
+![The freight captain quotes a 4,000-credit wreck bearing at the yard](https://infinite8looper.github.io/rook-meridian/previews/silver-reach-merchant-bearing.webp?capture=d5bf40b8b1ad5bbd)
 
 A pilot docked by F3, reopened Tobin’s quote, paid and launched. The chart’s Go To took the pilot from 73.1 km out to 317 m from the wreck. Rook opened it with cockpit gunfire and used the targeted tractor to bring in one Long Draw Mk I. A cold Continue retained the gun and all six remaining loose lots. The paid bearing alone leaves both the notebook inspection and the cargo for the flight.
 
