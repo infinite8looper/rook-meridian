@@ -80,10 +80,9 @@ const motorCast=(()=>{
   const bell=x=>Math.exp(-x*x);
   for(let i=0;i<materials.length;i++){
    const label=meta.labels[materials[i]];
-   if(label==='mouth'){mouth[i]=0;continue}
-   if(label!=='head')continue;
+   if(label!=='head'&&label!=='skin')continue;
    const j=3*i,u=(xyz[j]-cx)*1000,y=(xyz[j+1]-cy)*1000,z=(xyz[j+2]-cz)*1000;
-   const a=Math.abs(u),corner=rook?25:20,side=Math.sign(u);
+   const a=Math.abs(u),corner=role==='kade'?20:25,side=Math.sign(u);
    const front=ease(z,-58,-19),lateral=1-ease(a,corner-13,corner+3);
    // Follow the curved lip seam through the corners. On the cheeks,
    // spread the same hinge motion over the whole side of the jaw.
@@ -156,6 +155,10 @@ const motorCast=(()=>{
     if(/head|mouth|skin|neck/.test(name)){
      // Fade the jaw out under the chin, before the neck and collar.
      mouth[i]=ease(y,lip[1]-.085,lip[1]-.038)*(1-ease(u,.038,.071))*ease(z,lip[2]-.08,lip[2]-.004)*(1-ease(y,lip[1]-.009,lip[1]+.001));
+     // Teeth travel with the skull or the jaw. The tongue tip rides
+     // on the jaw while its deeper root stays near the throat.
+     if(name.startsWith('mouth'))mouth[i]=name==='mouth-lower'?1:
+      name==='mouth-tongue'?.18+.56*ease(z,lip[2]-.076,lip[2]-.018):0;
      const eye=eyes[+(x<0)];
      if(eye&&z>eye[2]-.002)blink[i]=Math.exp(-(((x-eye[0])/.017)**4+((y-eye[1]-.007)/.008)**2));
     }

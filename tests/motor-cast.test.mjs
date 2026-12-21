@@ -770,3 +770,30 @@ test('the pilots acquire the moving tag with each eye and return to their partne
   }
  }
 });
+
+test('each motor-pool face has separate lips, a fixed upper arch and a mobile lower arch and tongue',()=>{
+ const {run,models}=bench();
+ for(const [role,m] of Object.entries(models)){
+  const bytes=readFileSync(run('motorCast').path(role)),off=8+bytes.readUInt32LE(4);
+  const group=name=>Array.from({length:m.meta.vertices},(_,i)=>i)
+   .filter(i=>m.meta.labels[bytes[off+i*10+9]]===name);
+  assert.ok(m.meta.lips.upper.length>50&&m.meta.lips.lower.length>50,role);
+  const lower=group('mouth-lower'),upper=group('mouth-upper'),tongue=group('mouth-tongue');
+  assert.ok(upper.length>=630&&lower.length>=630&&tongue.length>=226,role);
+  assert.ok(upper.every(i=>m.mouth[i]===0));
+  assert.ok(lower.every(i=>m.mouth[i]===1));
+  assert.ok(tongue.every(i=>m.mouth[i]>0&&m.mouth[i]<1));
+  assert.ok(Math.max(...tongue.map(i=>m.mouth[i]))-Math.min(...tongue.map(i=>m.mouth[i]))>.3);
+  // A merged triangle across the wet line seals the mouth when the jaw drops.
+  const labels=new Int8Array(m.meta.vertices),idx=m.mesh.castIndex;
+  for(const i of m.meta.lips.upper)labels[i]=1;
+  for(const i of m.meta.lips.lower)labels[i]=-1;
+  // The corners must stay connected. Inspect the central 30 mm.
+  const x=m.meta.joints["face-13"][0];
+  for(let i=0;i<idx.length;i+=3){
+   const a=labels[idx[i]],b=labels[idx[i+1]],c=labels[idx[i+2]];
+   if(a*b>=0&&a*c>=0&&b*c>=0)continue;
+   for(let j=0;j<3;j++)assert.ok(Math.abs(m.xyz[3*idx[i+j]]-x)>.015,role+' sealed across lip centre');
+  }
+ }
+});

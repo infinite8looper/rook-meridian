@@ -112,6 +112,9 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
  const parts=new Map(),strands=new WeakMap(),sequence={locks:0,wisps:0};
  let regions;
  function emit(label,p,rgb,part,face){
+  // The pigment atlas already contains the short beard. Simplifying
+  // submillimetre stubble as a hair mass leaves spikes on the cheeks.
+  if(role==='clerk'&&label==='wisps'&&Math.max(p[1],p[4],p[7])<1622)return;
   if(label==='hand'&&!far&&!regions){
    regions=fingerRegions(part,part.digits,-1,role==='rook'?[810,768]:[820,790],2.8*(role==='rook'?1.14:1.22));
    if(role==='rook'){
@@ -135,7 +138,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    }
    if(label==='wisps'&&!strands.get(part)[face[0]]){source++;return}
   }
-  const exact=!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
+  const exact=label.startsWith('mouth')||!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
   if(exact&&!parts.has(part))parts.set(part,new Map());
   const map=exact?parts.get(part):maps[k],ids=[];
   source++;
@@ -145,7 +148,8 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    // sides of the material seam. Never average that ring into a cuff.
    // Keep the lip folds separate before splitting the mouth. Retain
    // the measured lids and brow ridge in the same close portrait.
-   const step=!far&&label==='head'&&y>1500&&y<1650&&z>60&&Math.abs(x)<64?.25:
+   const step=far&&label==='skin'&&y>1490&&y<1670&&z>62&&Math.abs(x)<66?(Math.abs(x)<34&&z>83&&y>1530&&y<1615?.22:.62):
+    !far&&label==='head'&&y>1500&&y<1650&&z>60&&Math.abs(x)<64?.25:
     role==='rook'&&(label==='arm'||label==='hand')&&y>825&&y<910?.1:(far?2.1:role==='kade'?1.22:1.14)*(/eye|mouth|stud|brow/.test(label)?1.2:
     /hand|nail/.test(label)?2.8:/ear/.test(label)?2.4:
     /head|neck|skin/.test(label)&&y>1410?2:
@@ -166,8 +170,11 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   const key=ids.slice().sort((a,b)=>a-b).join(',');
   if(!seen.has(key)){seen.add(key);faces.push(a,b,c)}
  }
- const {joints,digits,eyes}=await sample(join(root,directory(row)),emit,far?role:{detail:true,workSleeve:role!=='rook'||process.env.ROOK_TURNED_CUFF!=='1'});
- if(!far)oralCavity(role,joints,emit);
+ const {joints,digits,eyes}=await sample(join(root,directory(row)),(label,...data)=>{
+  // Replace the neutral mouth insert, which occludes the teeth in speech.
+  if(label!=='mouth')emit(label,...data);
+ },far?role:{detail:true,workSleeve:role!=='rook'||process.env.ROOK_TURNED_CUFF!=='1'});
+ oralCavity(role,joints,emit);
  const compact=new Map(),counts={};
  // Order by material to keep pieces that share vertices close in the
  // buffer. Support vertices must remain addressable by the wrist patch.
@@ -192,7 +199,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
   }
   verts[offset+9]=p[7];fingers[i]=p[8];
  }
- const lips=far?undefined:lipMargins(role,verts,labels,indices,joints);
+ const lips=lipMargins(role,verts,labels,indices,joints);
  const {idx,batches}=drawWindows(indices);
  function encode(support,patch=Buffer.alloc(0)){
   const header=Buffer.from(JSON.stringify({role,study:row.study,revision:row.revision,source,labels,joints,digits,eyes,
