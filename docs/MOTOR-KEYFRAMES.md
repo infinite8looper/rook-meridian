@@ -2,7 +2,23 @@
 
 [Latest comparison](http://127.0.0.1:9222/posture/timing.html#frame=132) · [Full shot](http://127.0.0.1:9222/posture/index.html) · [Rebuild the comparison](#rebuild-the-posture-review)
 
-This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
+Jeremy accepted the seated handover through frame 159 as the working standard. Later poses and the production integration are still under review. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
+
+## Letting go
+
+[Frame 180 comparison](http://127.0.0.1:9222/release/release/) · [Full take with speech](http://127.0.0.1:9222/release/voice.mp4) · [Guide](reference/motor-pool/release.png) · [Prompt](reference/motor-pool/release-prompt.txt)
+
+Built-in imagegen used the seated slide as its input. Keep the accepted poses through frame 159. Unload the index pad first, then open the wrist and draw the elbow back. The end of this shot catches the hand in motion, before the elbow has settled. Keep the key stationary. A trial with greater elbow travel folded the cloth through the armhole. Check the shoulder, elbow, fingers, underside and rear in addition to the front silhouette.
+
+The opening, attention, reach and slide images matched the accepted PNGs byte for byte. All 22 samples from 159 through 180 cleared the measured armhole, elbow and hand intersections. The hand finished 67.3 mm above the counter. Projected thumb, index and middle tips ended about 7, 5 and 12 pixels from the new marks at 1672 × 941. The key position and ring angle still differ from the guide. Do not reuse pins from the earlier poses. The remaining finger relaxation, listener response, pickup and full room lighting are open.
+
+Use the same costume inputs as the posture study below. The short check covers only the lift. A full sweep covers 0 through 180.
+
+```sh
+node scripts/play/motor-blocking.mjs "$root/release" "$costume" --release --voice --supersample --workers=4
+ROOK_FIT_COSTUME="$costume" node --test tests/motor-release.test.mjs
+node scripts/play/motor-blocking.mjs "$root/release" "$costume" --release --audit-armhole --sweep
+```
 
 ## Seated proportions and the end of the turn
 

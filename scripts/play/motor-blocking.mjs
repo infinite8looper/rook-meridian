@@ -2,6 +2,7 @@
 // mutates gameplay geometry, the neutral archives or another review frame.
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {releaseKey} from './motor-release.mjs';
 import {fitPosture} from './motor-posture.mjs';
 import {gripCheck} from './motor-grip-check.mjs';
 import {fitGrip,enamel} from './motor-grip.mjs';
@@ -271,6 +272,7 @@ function pose(room,fit,time){
     const [x,z]=loadedGrip?.indexMM||[-19.6,7.6];
     actor.pad=V.add(room.tag,[x*.001,.00895,z*.001]);
     if(loadedGrip)arms[1].aim+=loadedGrip.heading;
+    if(release)releaseKey(actor,arms[1],time);
    }
   }
  }
@@ -325,6 +327,13 @@ function report(room,models,reference){
    }
    contacts[key]=low.map(x=>Math.round(10*x)/10);
   }
+  if(role==='kade'&&reference.kadeRindex){
+   const {fingers}=fitGrip(models.kade,V,profiles.press,!!loadedGrip);
+   for(const [i,name] of ['thumb','index','middle'].entries()){
+    const j=fingers[i].reduce((a,b)=>p[a+1]<p[b+1]?a:b);
+    pin('kadeR'+name,toWorld(p.subarray(j,j+3)));
+   }
+  }
   pin(role+'hair',toWorld(p.subarray(top-1,top+2)));
   pin(role+'lip',at(1,meta.joints['face-13']));pin(role+'nose',at(1,meta.joints['face-1']));
   orbits.forEach((o,i)=>pin(role+(i?'eyeL':'eyeR'),at(1,o.center)));
@@ -376,7 +385,10 @@ const loadedGrip=armFit&&!measuringGuards&&!process.argv.includes('--measure-pre
 if(loadedGrip)profiles.press=loadedGrip.tilt;
 const guards=armFit&&!measuringGuards?read('guards.json'):null;
 const assets=studyAssets('.',{fromSource:true,overrides}),cache=new Map(),fit=read('fit.json');
-const posture=process.argv.includes('--posture');
+const release=process.argv.includes('--release');
+const posture=release||process.argv.includes('--posture');
+const releaseGuide=release?read('release.json'):null;
+const lastFrame=Math.ceil(60*(releaseGuide?.seconds??fit.slide.seconds));
 if(posture){
  if(!registered)throw Error('Posture requires the registered heads and close-up wardrobe');
  const c=fit.camera,eye=world(c.eye);
@@ -404,7 +416,7 @@ function take(t){
 const rearShoulder=[-.23,.08,-.226];
 if(auditArmhole){
  inspection=[-rearShoulder[0],rearShoulder[1],rearShoulder[2]];
- const frames=process.argv.includes('--sweep')?Array.from({length:160},(_,i)=>i):[0,110,113,114,115,125,132,141,147,159];
+ const frames=process.argv.includes('--sweep')?Array.from({length:lastFrame+1},(_,i)=>i):[0,110,113,114,115,125,132,141,147,159];
  const rows=frames.map(n=>({frame:n,...armholeCoverage(take(n/60),width)}));
  writeFileSync(join(out,'armhole.json'),JSON.stringify(rows,null,2));
  process.exit(0);
@@ -474,7 +486,7 @@ if(process.argv.includes('--sample-heads')){
 }
 if(auditGaps){
  const rows=[];
- for(let i=0;i<160;i++){
+ for(let i=0;i<=lastFrame;i++){
   const pixels=take(i/60);
   const gaps=box=>backgroundGaps(pixels,width,height,box);
   const box=[1020,0,490,505],kade=gaps(box);
@@ -606,6 +618,7 @@ if(measuringGuards){
 const keys=[['','Opening',0],['attention/','Looking down',attention.seconds],['reach/','Mid-reach',reachCheck.seconds],['slide/','Sliding the key',slide.seconds]];
 // Read the actual skinned surfaces again. These checks intentionally
 // bypass the optimizer's rest-pose approximation and convex hull.
+if(release)keys.push(['release/','Letting go',releaseGuide.seconds]);
 function surfaceErrors(name,reference){
  const guide=profiles[name],results={};
  const {basis,eye,fov}=room.camera,f=height/(2*Math.tan(fov/2));
@@ -824,7 +837,7 @@ function compare(folder,name,t,reference){
  if(armFit){result.hands=handCrossings();result.skull=skullDrift()}
  writeFileSync(join(folder,'render.png'),png);
  copyFileSync(join(source,name+'.png'),join(folder,'reference.png'));
- writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,...(posture?{study:'posture',camera:fit.camera}:{}),surfaces:surfaceErrors(name,reference),time:t,keys},null,2));
+ writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,...(posture?{study:release?'release':'posture',camera:fit.camera}:{}),surfaces:name==='release'?{}:surfaceErrors(name,reference),time:t,keys},null,2));
  copyFileSync('scripts/play/motor-blocking.html.in',join(folder,'index.html'));
  console.log(name,'clearance above counter in mm [cloth, hand]',result.contacts);
  return result;
@@ -871,6 +884,11 @@ if(shoulder||listener||process.argv.includes('--inspect-grip')){
   .replace(/\{view(\d)\}/g,(_,i)=>views[i]));
  process.exit(0);
 }
+if(release&&process.argv.includes('--release-check')){
+ take(slide.seconds);
+ checkReach();
+ process.exit(0);
+}
 const first=compare(out,'opening',0,targets);
 const next=compare(join(out,'attention'),'attention',attention.seconds,{...targets,...attention});
 for(const id in first.measured){
@@ -885,6 +903,8 @@ for(const id in first.measured){
  if(!Object.hasOwn(slide,id)&&next.measured[id].actual.join()!==last.measured[id].actual.join())
   throw Error(id+' drifted during the push');
 }
+
+if(release)compare(join(out,'release'),'release',releaseGuide.seconds,{...targets,...attention,...releaseGuide});
 
 // Check the raised rim, swivel, loop and enamel against the hand's
 // triangles as well as measuring the distance to the flat surface.
@@ -941,8 +961,9 @@ function checkReach(){
  const folds=[],measurements=[];
  let auditFit,auditListener,auditElbow;
  const stats=[],intersections=tagCheck(plate,turn,models.kade);
- for(let i=0;i<=Math.ceil(60*slide.seconds);i++){
-  const age=Math.min(i/60,slide.seconds),r=take(age);
+ const firstFrame=release&&process.argv.includes('--release-check')?Math.round(60*slide.seconds):0;
+ for(let i=firstFrame;i<=lastFrame;i++){
+  const age=i/60,r=take(age);
   pose(r,fit,age);
   cast.handLight(r);
   if(audit){
@@ -978,6 +999,14 @@ function checkReach(){
       return {point:q,supported:supports(q)};
      };
      grasp={index:measure(index),middle:measure(middle),angle};
+     if(release){
+      const {eye,basis:axes,fov}=r.camera,scale=height/(2*Math.tan(fov/2));
+      const project=j=>{
+       const q=V.sub(runMount(p.subarray(j,j+3),actor.pos,basis,1),eye);
+       return [width/2+scale*V.dot(q,axes[0])/V.dot(q,axes[2]),height/2-scale*V.dot(q,axes[1])/V.dot(q,axes[2])];
+      };
+      grasp.tips=fingers.map(group=>project(group.reduce((a,b)=>p[a+1]<p[b+1]?a:b)));
+     }
     }
    }
   }
@@ -1034,7 +1063,7 @@ if(process.argv.includes('--movie')||process.argv.includes('--voice')){
  // Render each sample with the game's rasterizer. The reference images
  // are used only in the viewer. No screen-space image blending.
  const {spawn}=await import('node:child_process'),{once}=await import('node:events');
- const fps=60,n=Math.ceil(slide.seconds*fps),file=join(out,'turn.mp4');
+ const fps=60,n=lastFrame,file=join(out,'turn.mp4');
  const count=Number(process.argv.find(x=>x.startsWith('--workers='))?.split('=')[1]??1);
  if(!Number.isInteger(count)||count<1||count>8)throw Error('Use --workers=1 through --workers=8');
  const ff=spawn('ffmpeg',['-nostdin','-v','error','-y','-f','rawvideo','-pixel_format','rgba',
@@ -1049,7 +1078,7 @@ if(process.argv.includes('--movie')||process.argv.includes('--voice')){
    pool.push(new Worker(new URL(import.meta.url),{argv:process.argv.slice(2),workerData:{motorFrame:true}}));
   }
   for(let i=0;i<=n;i+=count){
-   const times=Array.from({length:Math.min(count,n+1-i)},(_,k)=>Math.min(slide.seconds,(i+k)/fps));
+   const times=Array.from({length:Math.min(count,n+1-i)},(_,k)=>(i+k)/fps);
    const frames=pool.length?await Promise.all(times.map(async(t,k)=>{
     const ready=once(pool[k],'message');
     pool[k].postMessage(t);
