@@ -636,12 +636,15 @@ for(const variant of ['standard','tailored']){
   const peak=Math.max(...speeds);
   assert.ok(Math.max(...speeds.slice(141))<peak*.76,'second elbow surge');
   assert.ok(velocity('RHand',110)>.25&&velocity('RHand',110)<.28);
-  for(const [i,{age,arm,guards,harness,attached,rise}] of mounts.entries()){
+  for(const [i,{age,arm,guards,harness,attached,rise,rook}] of mounts.entries()){
    assert.ok(rise[0]>0&&rise[0]<21&&rise[1]>0&&rise[1]<29,'shoulder crown height at '+i);
    assert.equal(age,sweep[i].age);
    assert.ok(harness<.001,'strap or hardware off chest at '+i);
    assert.ok(Math.max(...guards)<.001,'guard deformation at '+i);
    assert.deepEqual(attached,[true,true],'open shoulder support at '+i);
+   assert.ok(rook.wrist<.001,'Rook wrist seam opened at '+i);
+   assert.ok(rook.band<.001,'Rook band left the wrist frame at '+i);
+   assert.ok(Math.max(...rook.arms)<6,'Rook arm section changed over 6 mm at '+i);
    assert.ok(arm<2,'forearm cross section changed over 2 mm at '+i);
   }
   for(const frame of sweep)assert.equal(frame.sleeveHit,false,'sleeve through jacket at '+frame.age);

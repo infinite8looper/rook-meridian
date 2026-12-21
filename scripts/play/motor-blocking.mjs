@@ -6,7 +6,7 @@ import {fitGrip,enamel} from './motor-grip.mjs';
 import {fittedHair} from './motor-fringe.mjs';
 import {filmLight} from './motor-fibres.mjs';
 import {effortClock,slideTravel,reachLift,headTravel,headLean} from './motor-reach.mjs';
-import {fitAudit} from './motor-constraints.mjs';
+import {fitAudit,listenerAudit} from './motor-constraints.mjs';
 import {faceAudit} from './motor-folds.mjs';
 import {headMattes,backgroundGaps,diagonalOpenings,collarPatches,armCoverage,visibleEyes} from './motor-matte.mjs';
 import {sourceSurface} from './motor-surface.mjs';
@@ -763,7 +763,7 @@ function handCrossings(){
    // The forearm and hand share a split material seam. Treat them
    // as one skin, and test opposite arms and separate garments.
    const layers=parts.map(part=>part==='arm'?'hand':part);
-   const {hits}=crossings({vertices,triangles:arms},t=>t.lo[1]<1120,(a,b)=>{
+   const {hits}=crossings({vertices,triangles:arms},()=>true,(a,b)=>{
     const i=a.t[0],j=b.t[0];
     return layers[i]!==layers[j]||xyz[3*i]*xyz[3*j]<0;
    });
@@ -893,7 +893,7 @@ function checkReach(){
  const crossed=armFit?guardCheck(models.kade,wardrobe.kade):null;
  const audit=armFit?['rook','kade'].map(role=>faceAudit(models[role],wardrobe[role])):null;
  const folds=[],measurements=[];
- let auditFit;
+ let auditFit,auditListener;
  const stats=[],intersections=tagCheck(plate,turn,models.kade);
  for(let i=0;i<=Math.ceil(60*slide.seconds);i++){
   const age=Math.min(i/60,slide.seconds),r=take(age);
@@ -903,7 +903,8 @@ function checkReach(){
    models.rook.faceNormals?.();models.kade.faceNormals?.();
    folds.push({age,rook:audit[0](),kade:audit[1]()});
    auditFit??=fitAudit(models.kade,wardrobe.kade);
-   measurements.push({age,...auditFit()});
+   auditListener??=listenerAudit(models.rook,wardrobe.rook);
+   measurements.push({age,...auditFit(),rook:auditListener()});
   }
   const {contacts,measured}=report(r,models,{...targets,...attention,...slide});
   let pad,hits,grasp,rook=-Infinity,kade=Infinity;

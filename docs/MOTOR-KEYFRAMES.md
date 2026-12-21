@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[The key slide](http://127.0.0.1:9222/load/timing.html) · [Shoulder views](http://127.0.0.1:9222/load/shoulder/index.html) · [Earlier mounts](http://127.0.0.1:9222/saddle/timing.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/load/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/load/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/load/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/load/speech/index.html) · [Between at 144](http://127.0.0.1:9222/load/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/load/vowel.html) · [Proportions](http://127.0.0.1:9222/load/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/load/voice.mp4) · [Silent](http://127.0.0.1:9222/load/turn.mp4) · [Opening](http://127.0.0.1:9222/load/index.html) · [Look down](http://127.0.0.1:9222/load/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/load/reach/index.html) · [Push](http://127.0.0.1:9222/load/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/load/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/load/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/load/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/load/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Braced arms](http://127.0.0.1:9222/brace/timing.html) · [Shoulder views](http://127.0.0.1:9222/brace/shoulder/index.html) · [Earlier reach](http://127.0.0.1:9222/load/timing.html) · [Earlier mounts](http://127.0.0.1:9222/saddle/timing.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/brace/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/brace/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/brace/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/brace/speech/index.html) · [Between at 144](http://127.0.0.1:9222/brace/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/brace/vowel.html) · [Proportions](http://127.0.0.1:9222/brace/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/brace/voice.mp4) · [Silent](http://127.0.0.1:9222/brace/turn.mp4) · [Opening](http://127.0.0.1:9222/brace/index.html) · [Look down](http://127.0.0.1:9222/brace/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/brace/reach/index.html) · [Push](http://127.0.0.1:9222/brace/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/brace/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/brace/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/brace/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/brace/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,13 +21,13 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/load" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/load" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/load" "$costume" --supersample --inspect-rook
-node scripts/play/motor-blocking.mjs "$out/load" "$costume" --supersample --inspect-shoulder
-node scripts/play/motor-mouth-review.mjs "$out/load/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/load/neutral"
-node scripts/play/motor-blocking.mjs "$out/load" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/brace" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/brace" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/brace" "$costume" --supersample --inspect-rook
+node scripts/play/motor-blocking.mjs "$out/brace" "$costume" --supersample --inspect-shoulder
+node scripts/play/motor-mouth-review.mjs "$out/brace/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/brace/neutral"
+node scripts/play/motor-blocking.mjs "$out/brace" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -761,6 +761,24 @@ The braced crown rise was 26–30 mm on four samples before the change. It now r
 At each joint sum the cross products of its moment arms and the downstream forces. Penalize rapid changes relative to separate shoulder, elbow and wrist budgets of 20, 12 and 3 Nm. These are design assumptions. Peak estimates in the revised take were 4.97, 2.14 and 0.15 Nm. The approximation omits individual muscle recruitment, forearm axial inertia, fatigue and strength variation by angle. It is a plausibility check for the right arm. The load ceilings were inactive in this take. The speed target and braking penalties account for much of the change.
 
 **Playback.** Fit a quintic spline to offsets in the motion clock. Preserve the opening, glance, key midpoint, reach and push. Keep the fixed recording clock for speech. Review at normal speed before stepping through. Wrist speed peaks at 0.262 m/s on frame 110. The elbow peaks at 0.184 m/s on 111, then reaches 0.132 m/s in the final braking phase from 142. That second peak was 97 percent of the first and is now 72 percent. Watch for remaining stiffness. The contact nearest the vowel painting shifted from 110 to 111, while the speech apex remains at 103. Check frame 144 independently. The mean face landmark error increased from 19.84 to 21.34 pixels, so this is still an open review item.
+
+### Braced arms
+
+[Compare both actors](http://127.0.0.1:9222/brace/timing.html) · [Rook from four angles](http://127.0.0.1:9222/brace/rook/index.html) · [Painted push and 3D view](http://127.0.0.1:9222/brace/slide/index.html)
+
+The wristband and forearm had expanded together with the sleeve. Fit the neutral wrist, elbow and both copies of the painted seam before skinning. Preserve the grip and carry all the studs and printed marks in the final forearm twist frame. Use the common elbow hinge across each section and restore the radius lost by interpolating rotations. Make room for the elbow in the rolled leather, then open the inside of the sleeve near the shoulder. Test the fold against the front jacket too.
+
+Use the top capture commands and the h5 wardrobe. Keep /load/ at 8047bb0d for the unchanged movement check and /saddle/ at 0a30c32f for the two-actor comparison.
+
+~~~sh
+node scripts/play/motor-vowel-review.mjs "$out/brace"
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/load" "$out/brace" "$out/ids" "$models" --arms --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/brace"
+node scripts/play/motor-timing-review.mjs "$out/saddle" "$out/brace" --listener
+~~~
+
+Across 19 sections per arm sampled along two axes, the largest span changes relative to the fitted straight pattern were 5.78 mm left and 4.83 mm right or less. In the earlier pose the elbow lost up to 20 mm. Wrist seam copies coincided and no point on the band departed from the wrist transform by as much as 0.001 mm. Check all 160 rows of mounts.json. The arms in this take are stationary. These measures do not validate an animated bend. Check the support of his curled fingers in the outside view. The hand looks higher off the counter than in the painting.
 
 ## Motion reference
 

@@ -1,5 +1,6 @@
 // Turned cuffs in the seated Hearth take. Keep the original joints and
 // grip poses. Correct the surfaces before the renderer builds normals.
+import {sleeveFlex} from './motor-flex.mjs';
 import {forearmChart} from './motor-complexion.mjs';
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 
@@ -103,7 +104,7 @@ function listeningArms(m,part){
   if(y<=.803||y>=1.274)continue;
   const label=part(i);
   if(label!=='sleeve'&&label!=='arm'&&label!=='hand'&&label!=='band')continue;
-  limbs[+(x>0)].push(j);
+  if(label==='sleeve')limbs[+(x>0)].push(j);
   if(y<.9&&(label==='hand'||label==='arm')){
    // Separate paint charts share a single skin normal and colour
    // along the actual wrist edge. Never merge nearby fingers or trim.
@@ -116,10 +117,10 @@ function listeningArms(m,part){
    }
   }
  }
- // Measure along the posed radius and ulna. Expand perpendicular to
- // their axis, preserving the counter contact and the space between
- // the crossed arms. The left sleeve gathers inside the bent elbow.
+ const tissue=fitListenerSkin(m,part);
+ const rolls=fitRolls(m,part);
  m.flexSleeve=(p,frames)=>{
+  tissue(p,frames);
   // Seat the raised thread against the back of the gathered sleeve.
   for(const j of stitching){
    const t=ease((1.267-xyz[j+1])/.042)*ease((-xyz[j+2]-.046)/.035);
@@ -144,6 +145,76 @@ function listeningArms(m,part){
     p[j]+=(-ay*ax*h-az*d)/horizontal;
     p[j+1]+=horizontal*h;
     p[j+2]+=(-ay*az*h+ax*d)/horizontal;
+   }
+  }
+  rolls(p,frames);
+ };
+}
+
+// Fit the wrist and forearm once, in the unbent pattern. Keep both
+// paint charts together and leave the counter contact on the fist alone.
+function fitListenerSkin(m,part){
+ const {xyz,first,second,weight,bones,press}=m,skin=[];
+ for(let i=0;i<m.meta.vertices;i++){
+  const j=3*i,x=xyz[j],y=xyz[j+1],z=xyz[j+2];
+  const label=part(i);
+  if(y<=.804||y>1.255||!['arm','hand','band'].includes(label))continue;
+  const side=+(x>0),{e,w}=bones[side];
+  const d=e.map((v,k)=>v-w[k]),axis=d.map(v=>v/Math.hypot(...d));
+  const along=axis[0]*(x-w[0])+axis[1]*(y-w[1])+axis[2]*(z-w[2]);
+  const gain=(side?.15:.074)+(side?.044:.025)*ease((y-.905)/.063);
+  const scale=(label==='band'?.15:gain*ease((y-.804)/.064)*ease((1.112-y)/.123));
+  for(let k=0;k<3;k++){
+   const delta=scale*(xyz[j+k]-w[k]-along*axis[k]);
+   for(const p of [xyz,press.rest,press.end])p[j+k]+=delta;
+  }
+  if(label==='band'){
+   // The band, stud and printed marks ride the last twist section.
+   first[i]=second[i]=133;weight[i]=0;
+  }else if(label==='arm'&&Math.abs(y-e[1])<.141){
+   // Use the same hinge blend across a section, independent of skin
+   // depth. Restore the radius lost by blending the two rotations.
+   const t=32*ease(((e[1]-y)/(e[1]-w[1])-.08)/.79);
+   first[i]=side?8:2;second[i]=(side?101:68)+Math.round(t);
+   weight[i]=ease((e[1]+.120-y)/.240);
+   skin.push(i);
+  }
+ }
+ return sleeveFlex(m,skin,{skin:true});
+}
+
+// Leave room inside the gathered leather at each bent elbow. Taper
+// into the upper arm seam and leave the bench contact undisturbed.
+function fitRolls({xyz,meta,bones},part){
+ const rolls=[[],[]],gussets=[[],[]];
+ for(let i=0;i<meta.vertices;i++){
+  const j=3*i,y=xyz[j+1],side=+(xyz[j]>0);
+  const top=side?1.235:1.300;
+  if(part(i)!=='sleeve'||y<.87)continue;
+  // Open the underarm seam towards the torso in the upper arm frame.
+  const g=ease((.191-Math.abs(xyz[j]))/.039)*ease((y-1.236)/.061)*ease((1.405-y)/.059);
+  if(g)gussets[side].push([j,(side?-.007:.007)*g]);
+  if(y>=top)continue;
+  const elbow=ease((top-y)/(side?.082:.095))*ease((y-1.03)/.079);
+  const cuff=side?0:.125*ease((1.02-y)/.061);
+  const fold=side?0:ease((y-1.106)/.09)*ease((top-y)/.070);
+  rolls[side].push([j,elbow,cuff,fold]);
+ }
+ return (p,frames)=>{
+  for(const [side,ids] of rolls.entries()){
+   const {e,s,w}=bones[side],id=2+side*6;
+   const elbow=joint(frames[id],e),shoulder=joint(frames[id],s),wrist=joint(frames[id+2],w);
+   const center=elbow.map((v,k)=>v+.24*(shoulder[k]-v));
+   const cuff=wrist.map((v,k)=>v+.26*(elbow[k]-v));
+   for(const [j,g] of gussets[side]){
+    for(let k=0;k<3;k++)p[j+k]+=g*frames[id][k*4];
+   }
+   const drop=[-.003,-.024,.008];
+   for(const [j,a,b,fold] of ids){
+    const h=(side?.10:.24)*a*ease((p[j+1]-1.042)/.061);
+    for(let k=0;k<3;k++){
+     p[j+k]+=fold*drop[k]+h*(p[j+k]-center[k])+b*(p[j+k]-cuff[k]);
+    }
    }
   }
  };
