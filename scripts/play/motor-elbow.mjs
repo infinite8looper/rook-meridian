@@ -97,11 +97,12 @@ export function fitElbow(m,indices){
   const lead=smooth((y-1.080)/.044)*smooth((1.190-y)/.056)*smooth((z+.006)/.034);
   return [j,[...n].map(i=>3*i),lift,lead,smooth((y-1.08)/.045)*smooth((1.240-y)/.045)*smooth((z+.039)/.04)];
  });
+ const lining=fitLining(xyz,sleeve);
  const carry=bindTrim(xyz,sleeve,core);
  const rest=new Float32Array(xyz.length),temp=new Float32Array(xyz.length);
  // The diagnostic samples the final panel after every deformation.
  m.elbowPanel={triangles,patch};
- return (p,frames,{along,up,side},elbow)=>{
+ return (p,frames,{along,up,side},elbow,shoulder)=>{
   for(const i of core)for(let k=0;k<3;k++)rest[3*i+k]=p[3*i+k];
   // Lift the inside folds over the cuff's measured envelope in the
   // plane of the elbow. Feather both ends into the existing drape.
@@ -184,5 +185,45 @@ export function fitElbow(m,indices){
    }
    p[j]+=x;p[j+1]+=y;p[j+2]+=z;
   }
+  lining(p,frames[8],along,up,side,elbow,shoulder);
  }
+}
+
+// The rolled edge rides down the forearm as the elbow closes. Its
+// underside stays supported on the bench. The return seam needs room
+// behind the upper arm when the elbow opens. Measure both motions in
+// the elbow plane so changing the camera cannot move the cloth.
+function fitLining(xyz,sleeve){
+ const rows=[];
+ for(const i of sleeve){
+  const j=i*3,x=xyz[j],y=xyz[j+1],z=xyz[j+2];
+  if(y>1.35)continue;
+  const front=smooth((1.345-y)/.151)*smooth((z+.036)/.051)*
+   (1-smooth((.143-x)/.038)*smooth((y-1.185)/.070));
+  const back=smooth((y-1.17)/.052)*smooth((1.305-y)/.040)*smooth((-z-.049)/.022);
+  // Distribute the pocket fullness into the cap. Fade the resulting
+  // taper before the edge of the armour and the lower pleats.
+  const inner=smooth((.153-x)/.045)*smooth((z+.018)/.021)*smooth((y-1.220)/.058)*smooth((1.324-y)/.030);
+  const outer=smooth((x-.175)/.030)*smooth((y-1.224)/.069)*smooth((1.332-y)/.031);
+  const cap=smooth((.155-x)/.036)*smooth((y-1.296)/.024)*smooth((1.355-y)/.034)*smooth((z+.040)/.030);
+  const taper=.003*inner+.006*outer-.009*cap;
+  if(front||back||taper)rows.push([j,front,back,taper]);
+ }
+ return (p,upper,along,up,side,elbow,shoulder)=>{
+  const arm=shoulder.map((v,k)=>v-elbow[k]);
+  const cosine=dot(arm,along)/Math.hypot(...arm);
+  const sine=Math.sqrt(Math.max(0,1-cosine*cosine));
+  const roll=.039*smooth((cosine-.05)/.57),seam=.011+.012*smooth((.59-cosine)/.43);
+  for(const [j,front,back,taper] of rows){
+   const delta=[p[j]-elbow[0],p[j+1]-elbow[1],p[j+2]-elbow[2]];
+   const u=dot(delta,side),v=dot(delta,along),h=dot(delta,up);
+   const travel=roll*front*smooth((h+.020)/.050)*smooth((v+.049)/.086)*
+    smooth((.130-h)/.070)*smooth((u+.078)/.065);
+   const away=seam*back*smooth((u+.027)/.042);
+   for(let k=0;k<3;k++){
+    p[j+k]+=travel*along[k]+away*(.25*side[k]-sine*along[k]+cosine*up[k]);
+    p[j+k]+=upper[4*k]*taper;
+   }
+  }
+ };
 }

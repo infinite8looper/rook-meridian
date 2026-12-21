@@ -6,7 +6,7 @@ import {effortClock,headLean,headTravel,slideTravel} from '../scripts/play/motor
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
 import {fitArmPocket} from '../scripts/play/kade-bench-sleeve.mjs';
 import {chestHarness,guardTrim} from '../scripts/play/kade-harness.mjs';
-import {elbowCheck,guardCheck} from '../scripts/play/motor-guard-check.mjs';
+import {elbowCheck,guardCheck,liningCheck} from '../scripts/play/motor-guard-check.mjs';
 import {fitArms} from '../scripts/play/motor-arms.mjs';
 import {workingPanel} from '../scripts/play/motor-elbow.mjs';
 import {seatedRoll,shapeCrown} from '../scripts/play/motor-yoke.mjs';
@@ -572,7 +572,7 @@ for(const variant of ['standard','tailored']){
    const section=f.surfaces.kadeUpperArm;
    assert.equal(section.length,6);
    assert.ok(section.every(w=>w>96&&w<145),'Kade upper sleeve at '+f.time);
-   assert.ok(section.slice(1).every((w,i)=>Math.abs(w-section[i])<28),
+   assert.ok(section.slice(1).every((w,i)=>Math.abs(w-section[i])<21),
     'sudden change below the plate at '+f.time);
   }
   const outlines=[],details=[];
@@ -780,13 +780,14 @@ for(const variant of ['standard','tailored']){
   const peak=Math.max(...speeds);
   assert.ok(Math.max(...speeds.slice(141))<peak*.76,'second elbow surge');
   assert.ok(velocity('RHand',110)>.25&&velocity('RHand',110)<.28);
-  for(const [i,{age,arm,guards,harness,attached,rise,drift,rook,cuffHit,thumbGap,handCrossings}] of mounts.entries()){
+  for(const [i,{age,arm,guards,harness,attached,rise,drift,rook,cuffHit,liningHit,thumbGap,handCrossings}] of mounts.entries()){
    assert.equal(handCrossings,0,'working hand intersects itself at '+i);
    assert.ok(thumbGap>1.5&&thumbGap<3,'thumb clearance above the clasp at '+i);
    const fold=mounts[i].elbow;
    assert.equal(fold.panel,7424,'missing continuous right sleeve panel');
    assert.equal(fold.crossings,0,'sleeve folded through itself at '+i);
    assert.ok(fold.minimum>.02,'inverted or crushed elbow fold at '+i);
+   assert.equal(liningHit,false,'cloth through the elbow lining at '+i);
    assert.equal(cuffHit,false,'cloth crossing the working forearm or hand at '+i);
    assert.ok(rise[0]>0&&rise[0]<21&&rise[1]>0&&rise[1]<29,'shoulder crown height at '+i);
    assert.equal(age,sweep[i].age);
@@ -961,4 +962,25 @@ test('the elbow check isolates the connected panel and distinguishes crossings f
  p[7]=-2;
  assert.deepEqual(inspect(),{panel:6,crossings:0,minimum:-1});
  assert.throws(()=>workingPanel(indices,[]),/Missing right sleeve/);
+});
+
+test('the reaching cuff cannot cut through the lining when the arm bends',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'rook-lining-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const bytes=Buffer.alloc(8+6*10);
+ for(const i of [3,4,5])bytes[8+10*i+9]=1;
+ const file=join(dir,'lining.bin');
+ writeFileSync(file,bytes);
+ const xyz=new Float32Array([
+  .18,1.15,0, .22,1.15,0, .18,1.2,0,
+  .19,1.16,.01, .19,1.16,.02, .22,1.16,.01
+ ]);
+ const p=xyz.slice();
+ const model={xyz,meta:{labels:['liner','sleeve']},mesh:{p,castIndex:[0,1,2,3,4,5]}};
+ const check=liningCheck(model,file);
+ assert.equal(check(),false);
+ p[11]=-.01;
+ assert.equal(check(),true);
+ p[11]=.005;
+ assert.equal(check(),false);
 });

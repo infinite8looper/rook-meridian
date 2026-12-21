@@ -14,7 +14,7 @@ import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe,earSeat} from './motor-drape.mjs';
 import {sleeveSections} from './motor-flex.mjs';
-import {guardCheck,sleeveCheck,cuffCheck,elbowCheck} from './motor-guard-check.mjs';
+import {guardCheck,sleeveCheck,cuffCheck,liningCheck,elbowCheck} from './motor-guard-check.mjs';
 import {crossings} from './cast-crossings.mjs';
 import {game} from '../game-vm.mjs';
 import {benchRenderer} from './airframe-review.mjs';
@@ -916,6 +916,7 @@ function checkReach(){
  const supports=enamel(plate,turn);
  const sleeve=armFit?sleeveCheck(models.kade,wardrobe.kade):null;
  const hand=armFit?gripCheck(models.kade,wardrobe.kade,plate,turn):null;
+ const lining=armFit?liningCheck(models.kade,wardrobe.kade):null;
  const cuff=armFit?cuffCheck(models.kade,wardrobe.kade):null;
  const crossed=armFit?guardCheck(models.kade,wardrobe.kade):null;
  const audit=armFit?['rook','kade'].map(role=>faceAudit(models[role],wardrobe[role])):null;
@@ -932,7 +933,7 @@ function checkReach(){
    auditFit??=fitAudit(models.kade,wardrobe.kade);
    auditListener??=listenerAudit(models.rook,wardrobe.rook);
    auditElbow??=elbowCheck(models.kade);
-   measurements.push({age,elbow:auditElbow(),cuffHit:cuff(),...auditFit(),rook:auditListener()});
+   measurements.push({age,elbow:auditElbow(),cuffHit:cuff(),liningHit:lining(),...auditFit(),rook:auditListener()});
   }
   const {contacts,measured}=report(r,models,{...targets,...attention,...slide});
   let pad,hits,grasp,rook=-Infinity,kade=Infinity;

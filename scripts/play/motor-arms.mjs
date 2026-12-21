@@ -111,7 +111,7 @@ function reachingArm(m,part,sleeve){
    p[j+1]-=.007*fill;
    p[j+2]+=.015*fill;
   }
-  fold?.(p,frames,basis,elbow);
+  fold?.(p,frames,basis,elbow,shoulder);
   for(const j of cap){
    const front=ease((p[j+2]-.310)/.105),side=ease((-p[j]-.19)/.072);
    const under=ease((1.285-p[j+1])/.062);

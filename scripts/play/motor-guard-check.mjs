@@ -32,6 +32,14 @@ export function cuffCheck(model,file){
   (_,x,y)=>x>0&&y>=.84);
 }
 
+// The covered upper arm shares a material with the rest of the
+// flight underlayer. Check the right elbow below the sewn armhole,
+// including the cuff, pocket and piping as well as the main panel.
+export function liningCheck(model,file){
+ return garmentCheck(model,file,/^liner$/,/^sleeve$/,
+  (liner,x,y)=>liner?x>.08&&y>.95&&y<1.26:x>0);
+}
+
 function garmentCheck(model,file,first,second,include,ceiling=Infinity){
  const bytes=readFileSync(file),start=8+bytes.readUInt32LE(4);
  const {meta,mesh:{p,castIndex},xyz}=model;
