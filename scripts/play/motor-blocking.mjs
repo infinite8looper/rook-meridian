@@ -20,7 +20,7 @@ run('const Math=globalThis.Math');
 run('hearthTacklePivot[0]=-2.21;hearthTacklePivot[2]=4.33');
 const berth=[0,0,.77];
 const runMount=run('mountToWorld'),ears={rook:[.076,1.585,.014],kade:[-.071,1.596,-.007]};
-const profiles=read('profiles.json'),handGuide=profiles.hand;
+const profiles=read('profiles.json'),handGuide=profiles.hand,reachCheck=read('reach.json');
 function measure(){
  const cast=run('motorCast'),skeletons={};
  for(const role of ['rook','kade']){
@@ -46,7 +46,10 @@ function measure(){
    // Read the actual skull pivot after the foot solver has lowered
    // the pelvis. The rig can shorten the stance on either side.
    const fitted=read('fit.json');
-   skeletons[role].pivots=[fitted[role],role==='rook'?fitted.rook:fitted.slide.kade].map(({chest,belt,head})=>{
+   const start=fitted[role],end=role==='rook'?start:fitted.slide.kade;
+   const midway=key=>V.mix(start[key],end[key],phase(reachCheck.seconds,1.13,2.5));
+   const reach={chest:midway('chest'),belt:midway('belt'),head:start.head};
+   skeletons[role].pivots=[start,reach,end].map(({chest,belt,head})=>{
     const pos=[belt[0],0,belt[2]],yaw=chest[0];
     cast.draw({role,pos,yaw,restHands:true,marks:{chest,belt,head,arms:[]},look:[1,1,1]},0,{mesh(){}});
     const f=m.frames[1],pivot=skeletons[role].neck;
@@ -119,6 +122,16 @@ function phase(t,a,b){
  const u=Math.max(0,Math.min(1,(t-a)/(b-a)));
  return u*u*u*(10+u*(-15+6*u));
 }
+// A shape-preserving cubic through the reaching pose. Match angular
+// velocity on both sides of the key. Only stop at a change of direction.
+function through(start,mid,end,t,a,b,c){
+ if(t<=a)return start;
+ if(t>=c)return end;
+ const l=(mid-start)/(b-a),r=(end-mid)/(c-b);
+ const speed=l*r<=0?0:2*l*r/(l+r);
+ const [p,q,dt,u,m,n]=t<b?[start,mid,b-a,(t-a)/(b-a),0,speed]:[mid,end,c-b,(t-b)/(c-b),speed,0];
+ return p+(q-p)*u*u*(3-2*u)+dt*u*(1-u)*(m*(1-u)-n*u);
+}
 // On the tailored hand pick a material point on the pressed finger
 // once. A rotation about the vertical will never change its height.
 function pressedTip({bones,press}){
@@ -163,13 +176,14 @@ function pose(room,fit,time){
    belt:world(rook?belt:V.mix(belt,reach.belt,lean)),
    head:V.mix(down,rook?end.rook:reach.head,phase(time,rook?1.38:1.92,rook?2.64:2.55)),arms};
   if(armFit){
-   drape(actor,models,wardrobe,armFit,push);
+   const mid=reachCheck.seconds;
+   drape(actor,models,wardrobe,armFit,push,phase(time,1.29,mid)*(1-phase(time,mid,slide.seconds)));
    fitLids(models[actor.role]);
    const keys=portraits[actor.role];
    const follow=phase(time,rook?1.38:1.92,rook?2.64:2.55);
    const neck=keys.opening.map((x,i)=>{
     const lowered=x+(keys.attention[i]-x)*turn;
-    return lowered+(keys.slide[i]-lowered)*follow;
+    return through(lowered,keys.reach[i],keys.slide[i],time,rook?1.48:1.59,reachCheck.seconds,slide.seconds);
    });
    actor.marks.head=neck.slice(0,3);
    actor.marks.neck=neck.slice(3);
@@ -293,7 +307,7 @@ if(fitting){
  }});
  process.exit(0);
 }
-const keys=[['','Opening',0],['attention/','Looking down',attention.seconds],['slide/','Sliding the key',slide.seconds]];
+const keys=[['','Opening',0],['attention/','Looking down',attention.seconds],['reach/','Mid-reach',reachCheck.seconds],['slide/','Sliding the key',slide.seconds]];
 // Read the actual skinned surfaces again. These checks intentionally
 // bypass the optimizer's rest-pose approximation and convex hull.
 function surfaceErrors(name,reference){
@@ -389,6 +403,8 @@ for(const id in first.measured){
   throw Error(id+' drifted between key poses');
 }
 
+// The fourth guide is registered to frame 132 by the projected plate.
+compare(join(out,'reach'),'reach',reachCheck.seconds,{...targets,...reachCheck});
 const last=compare(join(out,'slide'),'slide',slide.seconds,{...targets,...attention,...slide});
 for(const id in first.measured){
  if(!Object.hasOwn(slide,id)&&next.measured[id].actual.join()!==last.measured[id].actual.join())
@@ -475,7 +491,11 @@ function checkReach(){
   }
   const speaker=r.cast.find(a=>a.role==='kade');
   const mouth=armFit?{...speaker.speech,gap:lipGap(models.kade),jaw:speaker.jaw}:null;
-  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,speech:mouth}:{})});
+  // Record the continuous controls before pixel rounding so tests can
+  // detect a one-frame stop or reversal at a new guide.
+  const motion=armFit?[...r.cast.find(a=>a.role==='rook').marks.head,...speaker.marks.head,
+   ...speaker.marks.arms[1].clavicle,speaker.marks.arms[1].swivel,speaker.marks.arms[1].aim]:null;
+  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,speech:mouth,motion}:{})});
  }
  writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
 }

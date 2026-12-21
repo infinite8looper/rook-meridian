@@ -62,7 +62,10 @@ for(const variant of ['standard','tailored']){
   }
  }
  assert.equal(third.measured.plate.error,0);
- assert.deepEqual(third.keys.map(k=>k[2]),[0,second.time,third.time]);
+ const reach=JSON.parse(readFileSync(join(out,'reach','marks.json')));
+ assert.equal(reach.time,132/60);
+ assert.deepEqual(third.keys.map(k=>k[2]),[0,second.time,reach.time,third.time]);
+ assert.ok(reach.measured.plate.error<=3);
  for(const id of ['light0','light1','cup','bench','hook','ladder','rookRwrist','kadeLwrist'])
   assert.deepEqual(third.measured[id].actual,measured[id].actual,id);
  for(const role of ['rook','kade'])for(const feature of ['eyeR','eyeL','nose','lip'])
@@ -100,6 +103,23 @@ for(const variant of ['standard','tailored']){
    assert.ok(Math.max(...travel)<11);
    assert.ok(travel.reduce((s,n)=>s+n)/travel.length<5.5);
   }
+  const check=residuals(reach).map(v=>Math.hypot(...v));
+  assert.ok(Math.max(...check)<16);
+  assert.ok(check.reduce((sum,d)=>sum+d)/check.length<8);
+  assert.ok(reach.measured.kadeRelbow.error<18);
+  assert.ok(reach.measured.kadeRwrist.error<28);
+  assert.ok(reach.measured.kadeRshoulder.error<=41);
+  // Bound angular velocity and change in velocity through frame 132.
+  // An isolated stop in Kade's turn here is visible at normal speed.
+  for(let i=125;i<=139;i++){
+   const a=sweep[i-1].motion,b=sweep[i].motion,c=sweep[i+1].motion;
+   assert.equal(b.length,10);
+   assert.ok(c[3]>b[3],'Kade keeps turning at '+i);
+   for(let j=0;j<b.length;j++){
+    assert.ok(Math.abs(c[j]-b[j])<.03,'angular step at '+i);
+    assert.ok(Math.abs(c[j]-2*b[j]+a[j])<.004,'jerk at '+i);
+   }
+  }
   // On P and B the lip margins meet. Leave room for the tongue
   // and jaw, and avoid driving the soft tissues through each other.
   const closures=sweep.filter(({speech})=>speech.press>=.69);
@@ -112,17 +132,17 @@ for(const variant of ['standard','tailored']){
   assert.ok(sweep[64].speech.gap>3,'vowel between closures in paper');
   // Compare identical joint centres on the three guides. The prior
   // fixed-shoulder study averaged 40.3 px, with a worst miss of 62.
-  for(const frame of [first,second,third]){
+  for(const frame of [first,second,reach,third]){
    assert.equal(Object.keys(frame.hands).length,4);
    for(const [hand,data] of Object.entries(frame.hands)){
     assert.ok(data.count>5000,hand+' surface');
     assert.equal(data.hits,0,hand+' finger crossings at '+frame.time);
    }
   }
-  const errors=[first,second,third].flatMap(frame=>Object.entries(frame.measured)
+  const errors=[first,second,reach,third].flatMap(frame=>Object.entries(frame.measured)
    .filter(([name])=>/(shoulder|elbow|wrist)$/.test(name)).map(([,v])=>v.error));
-  assert.equal(errors.length,36);
-  assert.ok(errors.reduce((a,b)=>a+b)/errors.length<31);
+  assert.equal(errors.length,48);
+  assert.ok(errors.reduce((a,b)=>a+b)/errors.length<30);
   assert.ok(Math.max(...errors)<48);
  }
  for(const {age,plate:[u],pad:[x,y,z],hits,contacts,edge,rook,kade,wristGap} of sweep){

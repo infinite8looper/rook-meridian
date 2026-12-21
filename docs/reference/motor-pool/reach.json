@@ -1,0 +1,20 @@
+{
+  "seconds": 2.2,
+  "plate": [703,809],
+  "rookeyeR": [501,268],
+  "rookeyeL": [554,251],
+  "rooknose": [569,307],
+  "rooklip": [533,339],
+  "rookhair": [427,16],
+  "kadeeyeR": [1181,305],
+  "kadeeyeL": [1252,314],
+  "kadenose": [1200,353],
+  "kadelip": [1223,384],
+  "kadehair": [1280,83],
+  "kadeRshoulder": [1096,459],
+  "kadeRelbow": [959,648],
+  "kadeRwrist": [846,705],
+  "kadeLshoulder": [1463,435],
+  "kadeLelbow": [1501,631],
+  "kadeLwrist": [1276,677]
+}

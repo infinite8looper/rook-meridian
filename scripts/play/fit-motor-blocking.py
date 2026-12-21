@@ -96,7 +96,7 @@ def portraits():
         A,
         *[
             json.loads((path / (k + ".json")).read_text())
-            for k in ["attention", "slide"]
+            for k in ["attention", "reach", "slide"]
         ],
     ]
     answer = {}
@@ -109,19 +109,22 @@ def portraits():
         # Eye pins on the painting refer to the visible openings.
         # The globe centers lie behind them, especially in a profile view.
         lids = np.array([m["eyeR"], m["eyeL"]]) + [0, -0.001, 0.015]
-        keys = ["opening", "attention", "slide"]
+        keys = ["opening", "attention", "reach", "slide"]
+        glance = np.array(pose["attention"][role])
+        finish = np.array(final["head"] if moving else pose["slide"][role])
         initial = np.array(
             [
                 actor["head"],
-                pose["attention"][role],
-                final["head"] if moving else pose["slide"][role],
+                glance,
+                glance + (0.40 if moving else 0.10) * (finish - glance),
+                finish,
             ]
         )
-        start_base, end_base = np.asarray(m["pivots"])
-        bases = [start_base, start_base, end_base]
+        start_base, reaching_base, end_base = np.asarray(m["pivots"])
+        bases = [start_base, start_base, reaching_base, end_base]
 
         def cost(params):
-            trial = params.reshape(3, 6)
+            trial = params.reshape(len(keys), 6)
             res = []
             for i, (q, key, ref) in enumerate(zip(trial, keys, targets)):
                 rot = basis(*q[:3])
@@ -143,6 +146,8 @@ def portraits():
                         if partner in answer
                         else [0.88, 1.44, -0.07],
                         pose["plate"],
+                        np.array(pose["plate"])
+                        + 0.79 * (np.array(pose["slide"]["plate"]) - pose["plate"]),
                         pose["slide"]["plate"],
                     ][i]
                 )
@@ -172,7 +177,7 @@ def portraits():
                     )
             return res
 
-        start = np.column_stack((initial, np.zeros((3, 3))))
+        start = np.column_stack((initial, np.zeros_like(initial)))
         limits = np.array([0.27, 0.24, 0.28, 0.024, 0.018, 0.022])
         result = least_squares(
             cost,
@@ -181,8 +186,8 @@ def portraits():
         )
         if not result.success:
             raise RuntimeError(result.message)
-        answer[role] = dict(zip(keys, result.x.reshape(3, 6).round(6).tolist()))
-        q = result.x.reshape(3, 6)[0]
+        answer[role] = dict(zip(keys, result.x.reshape(len(keys), 6).round(6).tolist()))
+        q = result.x.reshape(len(keys), 6)[0]
         centre = np.mean([m["eyeR"], m["eyeL"]], axis=0)
         answer[role]["eyes"] = (
             (bases[0] + q[3:] + basis(*q[:3]) @ (centre - neck)).round(6).tolist()

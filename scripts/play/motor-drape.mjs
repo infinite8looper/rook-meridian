@@ -51,12 +51,12 @@ function adjust(arm,controls){
   arm.aim+=controls[3];
  }
 }
-export function drape(actor,models,wardrobe,fit,t){
+export function drape(actor,models,wardrobe,fit,t,blend){
  const {role}=actor;
  register(models[role],wardrobe[role]);
  actor.marks.arms.forEach((arm,i)=>{
-  const id=role+(i?'R':'L'),{start,end}=fit[id];
-  adjust(arm,end?start.map((v,k)=>v+t*(end[k]-v)):start);
+  const id=role+(i?'R':'L'),{start,end,reach}=fit[id];
+  adjust(arm,end?start.map((v,k)=>v+t*(end[k]-v)+blend*reach[k]):start);
  });
 }
 

@@ -13,6 +13,7 @@ base = Path("docs/reference/motor-pool")
 guides = json.loads((base / "sleeves.json").read_text())
 opening = json.loads((base / "targets.json").read_text())
 slide = json.loads((base / "slide.json").read_text())
+reach = json.loads((base / "reach.json").read_text())
 duration = slide["seconds"]
 knuckles = json.loads((base / "profiles.json").read_text())["hand"]
 
@@ -38,14 +39,29 @@ def solve(worker, role):
         scale = np.tile(scale, 2)
         lower = np.tile(lower, 2)
         upper = np.tile(upper, 2)
-        dates = [0, 1.65, 1.83, 2.06, 2.28, duration]
+        # A local correction to the moving shoulder and wrist. Its first
+        # two derivatives vanish at both ends of the slide.
+        scale = np.r_[scale, [0.11, 0.1, 0.14, 0.11]]
+        limits = np.array([0.13, 0.12, 0.19, 0.14])
+        lower = np.r_[lower, -limits]
+        upper = np.r_[upper, limits]
+        dates = [0, 1.65, 1.83, 2.06, reach["seconds"], 2.28, 2.46, duration]
 
     def at(q, t):
         if not pushing:
             return q.tolist()
         a = np.clip((t - 1.29) / (duration - 1.29), 0, 1)
         u = a**3 * (10 - 15 * a + 6 * a * a)
-        return (q[:4] + u * (q[4:] - q[:4])).tolist()
+        mid = reach["seconds"]
+        x = np.clip(
+            (t - 1.29) / (mid - 1.29)
+            if t <= mid
+            else (duration - t) / (duration - mid),
+            0,
+            1,
+        )
+        w = x**3 * (10 - 15 * x + 6 * x * x)
+        return (q[:4] + u * (q[4:8] - q[:4]) + w * q[8:]).tolist()
 
     def evaluate(params):
         req = [[role, t, at(q, t)] for q in params for t in dates]
@@ -59,7 +75,7 @@ def solve(worker, role):
         for i, q in enumerate(params):
             loss = list(q / scale)
             if pushing:
-                loss.extend((q[4:] - q[:4]) / [0.14, 0.12, 0.19, 0.13])
+                loss.extend((q[4:8] - q[:4]) / [0.14, 0.12, 0.19, 0.13])
             for j, t in enumerate(dates):
                 values = measurements[i * len(dates) + j]
                 loss.extend(
@@ -69,9 +85,14 @@ def solve(worker, role):
                         max(0, abs(values["deviation"]) - 0.30) * 18,
                     ]
                 )
-                if t not in (0, duration):
+                if t not in (0, reach["seconds"], duration):
                     continue
-                guide = guides[role if not t else "slide" + role[-1]]
+                intermediate = t == reach["seconds"]
+                guide = guides[
+                    "reachR"
+                    if intermediate
+                    else (role if not t else "slide" + role[-1])
+                ]
                 for group, target in guide.items():
                     for value, goal in zip(values[group], target):
                         if goal is not None:
@@ -81,8 +102,15 @@ def solve(worker, role):
                     ("shoulder", "shoulder"),
                     ("wrist", "wrist"),
                 ]:
-                    ref = (slide if t else opening)[role + point][:2]
-                    loss.extend((np.array(values[key]) - ref) / [15, 14])
+                    ref = (reach if intermediate else slide if t else opening)[
+                        role + point
+                    ][:2]
+                    delta = np.array(values[key]) - ref
+                    loss.extend(delta / [15, 14])
+                    if pushing:
+                        # Do not buy a better wrist position by pulling
+                        # the shoulder out of the painted silhouette.
+                        loss.append(max(0, np.linalg.norm(delta) - 32) / 4)
                 if role == "rookR":
                     loss.append(max(0, 22 - values["keyGap"]) * 3)
                     loss.extend(
@@ -139,7 +167,8 @@ def solve(worker, role):
     )
     fit = {"start": at(result.x.round(6), 0)}
     if pushing:
-        fit["end"] = result.x[4:].round(6).tolist()
+        fit["end"] = result.x[4:8].round(6).tolist()
+        fit["reach"] = result.x[8:].round(6).tolist()
     return fit
 
 
