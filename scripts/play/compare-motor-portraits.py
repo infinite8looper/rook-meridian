@@ -13,6 +13,11 @@ import mediapipe as mp
 import numpy as np
 
 
+UPPER_FACE = [10, 151, 9, 8, 168, 6, 197, 195, 5, 4, 1, 127, 356, 33, 263, 133, 362, 234, 454]
+LIP_LOOPS = np.array([[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],
+             [78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]])
+
+
 def model(folder, name, digest):
     path = folder / name
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
@@ -39,7 +44,7 @@ def landmarks(task, a, *, depth=False):
 def proportions(ref, current):
     # Use the forehead, orbital rims, nasal bridge and temples as anchors.
     # Exclude the jaw, eyelid interiors and lips from the fitted transform.
-    anchors = [10, 151, 9, 8, 168, 6, 197, 195, 5, 4, 1, 127, 356, 33, 263, 133, 362, 234, 454]
+    anchors = UPPER_FACE
     a, b = ref[anchors], current[anchors]
     x, y = a-a.mean(0), b-b.mean(0)
     u, _, vt = np.linalg.svd(x.T @ y)
@@ -72,9 +77,7 @@ def face_options(models):
 def lip_contours(ref, observed, aligned, origin):
     # Ordered outer and inner loops. Compare both to the original
     # painting and to the same upper-face fit used for the chin.
-    loops = [[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146],
-             [78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95]]
-    indices = np.asarray(loops)
+    indices = LIP_LOOPS
     result = []
     for points in (ref, observed, aligned):
         delta = observed[indices] - points[indices]
@@ -129,6 +132,58 @@ def check_vowel(take, models, rows=None):
                       "lip gap px", round(np.linalg.norm(pts[13]-pts[14]), 2),
                       "mouth width px", round(np.linalg.norm(pts[61]-pts[291]), 2),
                       "chin displacement px", np.round(pts[152]-ref[152], 1))
+
+
+def check_turn(take, models):
+    """Validate the unused painting separately. Never feed these tracks to the fitter."""
+    def frame(name):
+        pixels = cv2.imread(str(take/(name+".png")))
+        if pixels is None:
+            raise ValueError(f"Missing frame {name}")
+        return cv2.resize(pixels, (1672, 941))
+
+    paintings = list(map(frame, ["reach/reference", "between-guide", "rounded-guide", "slide/reference"]))
+    film = list(map(frame, ["reach/render", "vowel-between", "vowel-rounded", "slide/render"]))
+
+    # Test the camera against stationary lamps, crane, ship and cases.
+    # Exclude actors, the key and the counter where reflections can move.
+    sift = cv2.SIFT_create()
+
+    def features(im):
+        keypoints, descriptors = sift.detectAndCompute(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY), None)
+        return np.array([k.pt for k in keypoints]), descriptors
+
+    between, descriptors = features(paintings[1])
+    for key, im in zip([132, 155, 159], [paintings[0], paintings[2], paintings[3]]):
+        points, query = features(im)
+        x, y = points.T
+        fixed = ((x < 155) | (x > 1600) | ((x > 672) & (x < 960) & (y < 472))
+                 | ((x > 1460) & (y > 783)) | ((x < 280) & (y > 821)))
+        pairs = cv2.BFMatcher().knnMatch(query, descriptors, k=2)
+        matches = [(a.queryIdx, a.trainIdx) for a, b in pairs
+                   if fixed[a.queryIdx] and a.distance < .74*b.distance]
+        if len(matches) < 20:
+            raise ValueError(f"Too few stationary matches at {key}")
+        src, dst = np.array(matches).T
+        transform, mask = cv2.estimateAffinePartial2D(points[src], between[dst], ransacReprojThreshold=3)
+        if transform is None or mask.sum() < 20:
+            raise ValueError(f"No stable registration at {key}")
+        # Report actual displacement before any alignment.
+        shifts = (between[dst]-points[src])[mask.ravel() > 0]
+        print(key, "to 144, fixed inliers", len(shifts), "of", len(matches),
+              "median xy px", np.median(shifts, axis=0).round(2),
+              "p90 distance px", round(np.percentile(np.linalg.norm(shifts, axis=1), 90), 2))
+
+    with mp.tasks.vision.FaceLandmarker.create_from_options(face_options(models)) as detector:
+        for label, frames in [("Painting", paintings), ("Film", film)]:
+            pts = np.stack([landmarks(detector, im[:520, 980:1536])[UPPER_FACE] for im in frames])
+            delta = pts-pts[0]
+            axis = delta[-1].ravel()
+            progress = delta.reshape(4, -1) @ axis / (axis @ axis)
+            residual = delta-progress[:, None, None]*delta[-1]
+            rms = np.sqrt((residual**2).sum(2).mean(1))
+            print(label, "132/144/155/159, mean shift xy px", delta.mean(1).round(2).tolist(),
+                  "progress", progress.round(3), "off-axis RMS px", rms.round(2))
 
 
 def body_motion(folder):
@@ -231,6 +286,9 @@ def compare(before, after, mattes, models, report=False, refit=False, speech=Fal
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--check-turn":
+        check_turn(Path(sys.argv[2]), Path(sys.argv[3]))
+        sys.exit(0)
     if sys.argv[1] == "--vowel":
         check_vowel(Path(sys.argv[2]), Path(sys.argv[3]))
         sys.exit(0)

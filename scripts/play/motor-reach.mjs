@@ -54,7 +54,7 @@ export function headLean(seconds){
  // keep her face aimed at the moving key. Ease in after frame 96.
  const t=Math.max(0,Math.min(1,(frame-96)/63)),w=(4*t*(1-t))**3;
  return {
-  offset:[g*(.027*v+.034*u),-g*.012*u,g*(.004*v-.038*u)],
-  angles:[-.039*w,.017*w,.014*w]
+  offset:[g*(.037882*v+.027438*u),g*(.008507*v-.016047*u),g*(.011576*v-.040039*u)],
+  angles:[-.029786*w,.001963*w,.000876*w]
  };
 }
