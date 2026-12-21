@@ -318,6 +318,19 @@ for(const variant of ['standard','tailored']){
    assert.ok(Math.abs(right-left)<=13,role+' hair width at '+frame.time);
    assert.ok(Math.abs(top)<=6,role+' crown at '+frame.time);
   }
+  const earPins=[],studPins=[];
+  for(const frame of [first,second,reach,third]){
+   const {kadeEar,kadeStud,earFit}=frame.surfaces;
+   earPins.push(Math.hypot(...kadeEar.delta));
+   studPins.push(Math.hypot(...kadeStud.delta));
+   assert.deepEqual(earFit.stud,first.surfaces.earFit.stud);
+   assert.deepEqual(earFit.ear,first.surfaces.earFit.ear);
+  }
+  // Check each key, including the far turn, against the fixed
+  // painting. The ear proxy alone does not test the actual piercing.
+  assert.ok(Math.max(...earPins,...studPins)<10);
+  assert.ok(earPins.reduce((s,d)=>s+d)/4<7);
+  assert.ok(studPins.reduce((s,d)=>s+d)/4<6);
   const faceErrors=[];
   for(const frame of [first,second,third])for(const role of ['rook','kade']){
    for(const side of ['L','R']){

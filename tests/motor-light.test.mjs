@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {earShadow} from '../scripts/play/motor-ear-light.mjs';
 import {motorDepth} from '../scripts/play/motor-depth.mjs';
 import {makeFringe,dressFringe} from '../scripts/play/motor-fringe.mjs';
 import {contactLight} from '../scripts/play/motor-contact.mjs';
@@ -18,6 +19,22 @@ test('orthographic depth resolves the nearest surface and clips a rectangular ma
  }
  motorDepth(null,[],5,x,y,heights,map);
  assert.ok(map.every(q=>q===-Infinity));
+});
+
+test('ear lighting measures recessed skin on both sides and leaves hair and cheeks alone',()=>{
+ // The first skin point sits 4 mm under a square flap of hair.
+ // The second sits beyond it. The last point is on the jaw.
+ for(const sign of [-1,1]){
+  const xyz=Float32Array.from([.068,1.591,.015,.08,1.591,.015,
+   .072,1.57,-.005,.072,1.57,.035,.072,1.612,.035,.072,1.612,-.005,
+   .068,1.52,.015],(x,i)=>i%3?x:x*sign);
+  const m={xyz,finish:[2,2,1,1,1,1,2],mesh:{castIndex:[2,3,4,4,5,2]}};
+  const copy=xyz.slice(),value=earShadow(m);
+  assert.ok(value[0]>.65&&value[0]<=1);
+  assert.ok(value.slice(1).every(q=>q===0));
+  assert.deepEqual(earShadow(m),value);
+  assert.deepEqual(xyz,copy);
+ }
 });
 
 function fixture(){

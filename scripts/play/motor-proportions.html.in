@@ -19,10 +19,11 @@ p{color:#bac9cf;max-width:90ch}
 b{color:#f6b76c}
 strong{color:#91e6db}
 </style>
-<header><h1>Hearth · Portrait alignment</h1><a href="timing.html">Eyes and speech ↗</a><a href="index.html">Whole scene ↗</a></header>
+<header><h1>Hearth · Portrait alignment</h1><a href="timing.html">Motion comparison ↗</a><a href="index.html">Whole scene ↗</a></header>
 <nav>
 <select id="actor" aria-label="Actor"><option value="kade">Nami Kade</option><option value="rook">Rook</option></select>
 <select id="pose" aria-label="Pose"><option value="159">Push</option><option value="132">Reach</option><option value="64">Glance</option><option value="0">Opening</option></select>
+<label id="detail"><input id="ear" type="checkbox"> Ear close-up</label>
 <label><input id="fit" type="checkbox"> Align painting</label>
 <label><input id="dots" type="checkbox" checked> Show landmarks</label>
 </nav>
@@ -31,32 +32,46 @@ strong{color:#91e6db}
 <div><strong>3D render</strong><svg id="current" aria-label="Rendered pose"><image id="render" width="1672" height="941"/><g id="diff"/></svg></div>
 </section>
 <aside aria-live="polite"><span id="error"></span><span id="scale"></span><span id="angle"></span></aside>
-<p>On the right, each line runs from a <b>painted point</b> to the corresponding <strong>rendered point</strong>. The arrow compares the previous take to the new one at the original camera position. The average includes all 478 estimated landmarks. Only a selection is shown. Hide the landmarks to judge the images directly.</p>
-<p>Align painting shifts, rotates and uniformly scales the left image to match 19 points around the forehead, eyes, temples and nose. The rendered model stays fixed. Differences in viewing angle, expression and landmark detection can affect apparent proportions, especially for the farther eye.</p>
+<p id="explainEar" hidden>The upper mark compares the painted ear centre with a point on the skull that follows the ear mount. Kade’s lower mark tracks the centre of the actual stud mesh. Distances use original image pixels. Uncheck Show landmarks to judge the folds and hairline.</p>
+<div id="explainFace"><p>On the right, each line runs from a <b>painted point</b> to the corresponding <strong>rendered point</strong>. The arrow compares the previous take to the new one at the original camera position. The average includes all 478 estimated landmarks. Only a selection is shown. Hide the landmarks to judge the images directly.</p>
+<p>Align painting shifts, rotates and uniformly scales the left image to match 19 points around the forehead, eyes, temples and nose. The rendered model stays fixed. Differences in viewing angle, expression and landmark detection can affect apparent proportions, especially for the farther eye.</p></div>
 <script>
 const rows=__DATA__;
 const el=id=>document.getElementById(id);
 const circle=(p,c)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.85" stroke="#121a20" stroke-width=".55" fill="'+c+'"/>';
 function update(){
  const name=el('actor').value,id=el('pose').value;
- const {path,matrix,points,prior,raw,adjusted,size,roll}=rows[name+id];
- const align=el('fit').checked,dots=el('dots').checked;
- const view=name==='rook'?'202 0 500 455':'1045 32 500 455';
+ const {path,matrix,points,prior,raw,adjusted,size,roll,ear}=rows[name+id];
+ const close=el('ear').checked&&ear?.length;
+ el('detail').hidden=!ear?.length;
+ el('fit').disabled=!!close;
+ el('explainEar').hidden=!close;
+ el('explainFace').hidden=!!close;
+ const align=!close&&el('fit').checked,dots=el('dots').checked;
+ const view=close?[ear[0].target[0]-100,ear[0].target[1]-95,200,180].join(' '):name==='rook'?'202 0 500 455':'1045 32 500 455';
  for(const key of ['reference','current'])el(key).setAttribute('viewBox',view);
  el('painting').setAttribute('href',path+'reference.png');
  el('render').setAttribute('href',path+'render.png');
  el('transform').setAttribute('transform',align?'matrix('+matrix.join(' ')+')':'translate(0 0)');
  el('mode').textContent=align?'Aligned painting':'Painting';
- el('guide').innerHTML=dots?points.map(([p])=>circle(p,'#ffc275')).join(''):'';
- el('diff').innerHTML=dots?points.map(([p,q,f])=>{
+ const shown=close?ear.map(m=>[m.target,m.actual]):points;
+ el('guide').innerHTML=dots?shown.map(([p])=>circle(p,'#ffc275')).join(''):'';
+ el('diff').innerHTML=dots?shown.map(([p,q,f])=>{
   const s=align?f:p;
   return '<path stroke="#ffffffc9" stroke-width=".8" d="M'+s.join(' ')+'L'+q.join(' ')+'"/>'+circle(s,'#ffc275')+circle(q,'#91e6db');
  }).join(''):'';
+ if(close){
+  const distance=m=>Math.hypot(...m.delta).toFixed(1)+' px';
+  el('error').textContent='Ear · '+distance(ear[0]);
+  el('scale').textContent=ear[1]?'Stud · '+distance(ear[1]):'';
+  el('angle').textContent='Original camera';
+  return;
+ }
  el('error').textContent=align?'Aligned distance · '+adjusted+' px':'Mean distance · '+prior+' → '+raw+' px';
  el('scale').textContent='Painting scale · '+(align?size:100)+'%';
  el('angle').textContent='Rotation · '+(align?roll:0)+'°';
 }
-for(const key of ['actor','pose','fit','dots'])el(key).onchange=update;
+for(const key of ['actor','pose','fit','dots','ear'])el(key).onchange=update;
 update();
 </script>
 </html>

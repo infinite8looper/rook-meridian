@@ -10,7 +10,7 @@ import {headMattes} from './motor-matte.mjs';
 import {apronLight} from './motor-light.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
-import {drape,probe} from './motor-drape.mjs';
+import {drape,probe,earSeat} from './motor-drape.mjs';
 import {sleeveSections} from './motor-flex.mjs';
 import {guardCheck,sleeveCheck} from './motor-guard-check.mjs';
 import {crossings} from './cast-crossings.mjs';
@@ -543,7 +543,33 @@ function surfaceErrors(name,reference){
    const side=i?'L':'R';
    compare('Lids'+side,project(point),reference[role+'eye'+side].slice(0,2));
   });
-  compare('Ear',face(ears[role]),guide[role].ear);
+  if(role==='kade'&&armFit&&meta.fine){
+   // The guide marks the centre of cartilage. Measure the piercing
+   // independently using the actual moving mesh, including the bezel.
+   const stud=[0,0,0],rest=[0,0,0];
+   let count=0;
+   for(let i=0;i<meta.vertices;i++){
+    const k=start+10*i;
+    if(meta.labels[bytes[k+9]]!=='stud'||xyz[i*3]>0)continue;
+    count++;
+    for(let j=0;j<3;j++){
+     rest[j]+=bytes.readInt16LE(k+j*2)/200+(j===1?1600:0);
+     stud[j]+=p[3*i+j];
+    }
+   }
+   if(!count)throw Error('Missing left stud');
+   compare('Stud',project(V.mul(stud,1/count)),guide.kade.stud);
+   compare('Ear',face(V.add(ears.kade,earSeat)),guide.kade.ear);
+   // Exact perspective for arbitrary millimetre offsets at this key.
+   function camera(q){
+    const point=[0,4,8].map(i=>frames[1][i]*q[0]+frames[1][i+1]*q[1]+frames[1][i+2]*q[2]+frames[1][i+3]);
+    const depth=V.dot(basis[2],V.sub(runMount(point,a.pos,axes,1),eye));
+    return [...project(point).map(x=>depth*x),depth];
+   }
+   const origin=camera([0,0,0]);
+   results.earFit={ear:V.mul(ears.kade,1000),stud:V.mul(rest,1/count),origin,
+    axes:V.basis().map(axis=>V.sub(camera(V.mul(axis,.001)),origin))};
+  }else compare('Ear',face(ears[role]),guide[role].ear);
   compare('Chin',face(meta.joints['face-152']),guide[role].chin);
   if(role==='rook'){compare('Hand',rim,handGuide);compare('Heel',heel,profiles.heel)}
  }

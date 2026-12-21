@@ -1,3 +1,4 @@
+import {earShadow} from './motor-ear-light.mjs';
 // Offline look development for the registered handover.
 import {dressFringe} from './motor-fringe.mjs';
 import {lipGap} from './motor-portrait.mjs';
@@ -53,6 +54,7 @@ export function apronLight(room,actors,faces){
   const shadow=shadeMap(mesh,key,0),upper=shadeMap(mesh,local(unit([.36,.91,.18])),1);
   const [lampX,lampY,lampZ]=local(room.lamps[m.role==='rook'?0:1].map((x,k)=>x-actor.pos[k]));
   const rook=m.role==='rook';
+  if(m.meta?.fine)m.recess??=earShadow(m);
   m.faceNormals?.();
   dressFringe(m,faces,key,eye);
   const gap=m.oral?min(1,max(0,lipGap(m)/9)):0;
@@ -140,6 +142,14 @@ export function apronLight(room,actors,faces){
     const aperture=1-.78*(m.lidShade||0);
     light*=aperture;
     bright=(.47*glint+1.42*spark*iris)*aperture**2;
+   }
+   if(m.recess?.[i]>0){
+    const occlusion=m.recess[i],k=1-.74*occlusion;
+    const edge=min(1,occlusion*6)*max(0,1-Math.abs(xyz[j+1]-1.59)/.056)*max(0,1-Math.abs(xyz[j+2]-.015)/.047);
+    bright+=.21*edge*max(0,y+.18)**2;
+    warm+=edge*(.086*max(0,y+.12)+.07*rim)*(rook?1.3:.8);
+    light+=edge*max(0,y+.29)*.37;
+    light*=k;bright*=k;cool*=k;warm*=k;
    }
    if(!hair)light*=.73+.27*floor;
    if(!hair&&!skin&&f!==3)light*=.88+.14*facing;

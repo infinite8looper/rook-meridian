@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Head alignment](http://127.0.0.1:9222/surface/timing.html) · [Proportions](http://127.0.0.1:9222/surface/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/surface/voice.mp4) · [Silent](http://127.0.0.1:9222/surface/turn.mp4) · [Opening](http://127.0.0.1:9222/surface/index.html) · [Look down](http://127.0.0.1:9222/surface/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/surface/reach/index.html) · [Push](http://127.0.0.1:9222/surface/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/surface/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/surface/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/surface/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/surface/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/temples/vowel.html) · [Proportions](http://127.0.0.1:9222/temples/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/temples/voice.mp4) · [Silent](http://127.0.0.1:9222/temples/turn.mp4) · [Opening](http://127.0.0.1:9222/temples/index.html) · [Look down](http://127.0.0.1:9222/temples/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/temples/reach/index.html) · [Push](http://127.0.0.1:9222/temples/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/temples/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/temples/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/temples/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/temples/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/surface" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/surface" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/surface" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/surface/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/surface/neutral"
+node scripts/play/motor-blocking.mjs "$out/temples" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/temples" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/temples" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/temples/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/temples/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -303,6 +303,26 @@ The mean fell from 5.83 to 3.92 px on the eight fitting crops. On the hand-marke
 6. Next assess Kade’s high ear and distant eye on Push, Rook’s near ear, hairline and jaw, the blink and the reach. Inspect sleeve bulk, fingers and open mouths against further held-out paintings. Run actual browser and GPU playback before adoption. Keep the other rooms and live assets unchanged until Jeremy approves this scene.
 
 For speech timing, [BEAT](https://github.com/PantoMatrix/BEAT) documents paired sound, body motion and 60 Hz facial blendshape samples. This is a candidate for measuring the delay between speech, gaze and head movement. Check access and data terms before use. No BEAT data entered this take. The supported reach uses the [recorded wrist timing](#fit-the-wrist-and-unload-the-elbow) below.
+
+### Ear placement and hair shading
+
+[New comparison](http://127.0.0.1:9222/temples/timing.html) · [Ear close-up in Proportions](http://127.0.0.1:9222/temples/proportions.html) · [Independent vowel check](reference/motor-pool/VOWEL.md)
+
+1. Use 5301acc8 for the previous take under "$out/surface". Render the new sequence under "$out/temples" using the recipe above. Freeze poses, camera, skull geometry, reach and voice controls. Retain both rear and front neutral profiles for diagnosing lost relief. This pass changed the seated ear attachment, hair and material shading. The complete motion sweeps were byte-identical.
+2. Mark Kade’s visible piercing in each original painting in profiles.json. Keep those four marks distinct from the ear centre. Record the posed camera as a homogeneous map of millimetres in head space. Fit one translation for the entire shot, restricting the lateral axis to keep the attachment against the skull. The solver starts with the original, unshifted model points. Mirror the lateral adjustment on the unseen side. Verify the far side separately before adoption. Re-seat the stud 2 mm higher on the lobe, then check its actual projected vertices. On these four guides the ear proxy’s mean distance went from 23.02 to 6.40 px. The stud averaged 5.50 px. These are fitting views.
+3. Move the hair base with the seat, tuck back the locks near each rim, and add tapered temple strands along curves in skull space. Use the tangent of each strand for the moving highlight. Check both silhouettes at 60 Hz. A narrow regular group looked like a brush. Varying length, width and bend helped. Rook’s crown still shows some noise and clumping.
+4. Rook’s original ear folds are visible in the neutral clay study. Measure their occlusion by projecting the actual hair and skin geometry along 52 directions on each side of the head once per rig. Feather the mask before the cheek and jaw. Inspect the illuminated rim and the dark recess on both actors. The existing orientation check covers facial skin and excludes the ear shells and strands.
+5. Repeat the measurement and export the review pages. Use the same model files as for [the portrait comparison](#compare-the-temples-and-skin-against-the-paintings). Compare raw positions in Ear close-up. It disables Align painting to preserve the common camera. The solver prints the proposed earSeat constant in metres. It does not edit the models.
+
+~~~sh
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-ear.py "$out/temples"
+node scripts/play/motor-blocking.mjs "$out/ear-mattes" "$costume" --head-mattes
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/surface" "$out/temples" "$out/ear-mattes" "$models" --report
+node scripts/play/motor-vowel-review.mjs "$out/temples"
+node scripts/play/motor-timing-review.mjs "$out/surface" "$out/temples" --temples
+~~~
+
+The fixed-region mean absolute RGB difference for the face fell from 16.47 to 16.03 byte levels. Hair went from 19.13 to 18.32 for Kade and worsened from 27.62 to 27.96 for Rook. Detected face distances worsened from 3.92 to 4.16 px despite unchanged head poses. Inspect these tradeoffs visually before accepting this pass. See [the additional speech and contact frame](reference/motor-pool/VOWEL.md) for observed discrepancies outside the training views.
 
 ## Motion reference
 

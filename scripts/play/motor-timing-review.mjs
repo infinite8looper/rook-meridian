@@ -6,15 +6,16 @@ import {join} from 'node:path';
 const [before,current]=process.argv.slice(2);
 if(!current)throw Error('Pass the two rehearsal directories');
 const glide=process.argv.includes('--glide');
-const refit=process.argv.includes('--refit');
+const temples=process.argv.includes('--temples');
+const refit=temples||process.argv.includes('--refit');
 const lids=refit||process.argv.includes('--lids');
 const portraits=lids||process.argv.includes('--portraits');
 const light=portraits||process.argv.includes('--light');
 const hands=process.argv.includes('--hands');
 const sleeves=process.argv.includes('--sleeves');
 const guided=glide||light||hands||sleeves||process.argv.includes('--shoulders');
-const focus=refit?'Head alignment':lids?'Expression':glide?'Reach':portraits?'Portrait':light?'Lighting':hands?'Hand':sleeves?'Sleeve':'Shoulder';
-const tip=refit?'Rook is above Kade in each column. Watch where their eyes settle, then follow Kade’s chin and ear through the push. The guide stays on the last painted pose you selected.':lids?'Rook is above Kade. Compare the inner corners of the eyes as they glance down, the lower lid when Rook blinks, and the corners of Kade’s mouth as she speaks. The painting stays on the last selected pose.':glide?'Compare the elbow and the wrist as the key moves. Both takes pass through the same four painted poses. The cyan curve tracks wrist speed and the gold curve tracks elbow speed.':portraits?'Watch the temples, fringe and eyelids in the turn. The two movies use the same head and body poses. Rook is above Kade.':light?'Check the edge of each hairline, the eyes as the pilots look down, and the shadows on the key and worktop. The same four poses and motion are used throughout.':hands?'Watch the thumb turn in toward the clasp, then follow the fingertips as the key slides across the counter.':sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
+const focus=temples?'Hair and ears':refit?'Head alignment':lids?'Expression':glide?'Reach':portraits?'Portrait':light?'Lighting':hands?'Hand':sleeves?'Sleeve':'Shoulder';
+const tip=temples?'Rook is above Kade. Check where the forelock ends and how the hair clears each ear. Follow the stud as Kade looks down and turns back. The guide stays on the selected pose.':refit?'Rook is above Kade in each column. Watch where their eyes settle, then follow Kade’s chin and ear through the push. The guide stays on the last painted pose you selected.':lids?'Rook is above Kade. Compare the inner corners of the eyes as they glance down, the lower lid when Rook blinks, and the corners of Kade’s mouth as she speaks. The painting stays on the last selected pose.':glide?'Compare the elbow and the wrist as the key moves. Both takes pass through the same four painted poses. The cyan curve tracks wrist speed and the gold curve tracks elbow speed.':portraits?'Watch the temples, fringe and eyelids in the turn. The two movies use the same head and body poses. Rook is above Kade.':light?'Check the edge of each hairline, the eyes as the pilots look down, and the shadows on the key and worktop. The same four poses and motion are used throughout.':hands?'Watch the thumb turn in toward the clasp, then follow the fingertips as the key slides across the counter.':sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
 const [start,last,crop]=glide?[0,159,'888:626:578:236']:light?[0,159,'1672:940:0:0']:guided?[0,159,hands?'604:384:542:504':sleeves?'928:452:694:268':'800:340:820:266']:[68,149,'744:650:604:190'];
 function speeds(take){
  const sweep=JSON.parse(readFileSync(join(take,'sweep.json')));
@@ -89,9 +90,9 @@ figure{margin:1em auto;width:min(100%,${portraits?492:800}px);text-align:center}
 img{display:block;width:100%;height:auto;margin:.5em auto}
 ${refit?refitLayout:""}
 </style>
-<header><h1>${refit?"Hearth · Head alignment":lids?"Hearth · Eyes and speech":portraits?"Hearth · Portrait study":light?"Hearth · Lighting study":"Kade · "+(guided?focus+" fit":"The reach")}</h1>${lids?'<a href="proportions.html">Check proportions ↗</a>':''}<a href="index.html">Full shot and painted guides ↗</a></header>
+<header><h1>${temples?"Hearth · Hair and ears":refit?"Hearth · Head alignment":lids?"Hearth · Eyes and speech":portraits?"Hearth · Portrait study":light?"Hearth · Lighting study":"Kade · "+(guided?focus+" fit":"The reach")}</h1>${temples?'<a href="vowel.html">Open vowel ↗</a>':''}${lids?'<a href="proportions.html">Check proportions ↗</a>':''}<a href="index.html">Full shot and painted guides ↗</a></header>
 ${glide||hands||light?'<nav><a href="grip/index.html">Kade’s hand from four angles</a><a href="rook/index.html">Rook’s hands</a><a href="voice.mp4">Full shot with dialogue</a></nav>':''}
-<section><b>${refit?'Earlier poses':lids?'Earlier expressions':glide?'Earlier reach':portraits?'Apron lighting':light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${refit?'Refitted poses':lids?'Corrected lid and lip motion':glide?'Recorded timing fit':portraits?'Refitted hair and skin lighting':light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
+<section><b>${temples?'Earlier take':refit?'Earlier poses':lids?'Earlier expressions':glide?'Earlier reach':portraits?'Apron lighting':light?'Earlier lighting':guided?'Earlier fit':'Earlier timing'}</b><b>${temples?'New hair and ears':refit?'Refitted poses':lids?'Corrected lid and lip motion':glide?'Recorded timing fit':portraits?'Refitted hair and skin lighting':light?'Apron light and contact shadows':hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':guided?'Padded mount':'Elbow follows wrist'}</b></section>
 <video controls playsinline muted loop preload="auto" src="timing.mp4"></video>
 ${glide?'<section>'+[before,current].map(speeds).join('')+'</section><nav><span>Speed · 0 to 0.25 m/s</span><span style="color:#99e3ea">Wrist</span><span style="color:#edb76d">Elbow</span></nav>':''}
 <nav>

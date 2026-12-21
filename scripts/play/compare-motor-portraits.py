@@ -69,6 +69,25 @@ def face_options(models):
         min_face_detection_confidence=.22, min_face_presence_confidence=.22)
 
 
+def check_vowel(take, models):
+    # Use the final encoded film for the holdout, including compression.
+    vision = mp.tasks.vision
+    with vision.FaceLandmarker.create_from_options(face_options(models)) as detector:
+        for actor, x in [("rook", 165), ("kade", 980)]:
+            for name in ["vowel", "vowel-tag", "vowel-apex"]:
+                pixels = cv2.imread(str(take/(name+".png")))
+                if pixels is None:
+                    raise ValueError("Run motor-vowel-review.mjs first")
+                crop = cv2.resize(pixels, (1672, 941))[:520, x:x+556]
+                pts = landmarks(detector, crop)
+                if name == "vowel":
+                    ref = pts
+                print(actor, name, "mean px", round(np.linalg.norm(pts-ref, axis=1).mean(), 2),
+                      "lip gap px", round(np.linalg.norm(pts[13]-pts[14]), 2),
+                      "mouth width px", round(np.linalg.norm(pts[61]-pts[291]), 2),
+                      "chin displacement px", np.round(pts[152]-ref[152], 1))
+
+
 def body_motion(folder):
     # A new head rotation can change the measured lip clearance.
     # The jaw control, phonemes, elbow swivel and tag must still agree.
@@ -129,6 +148,11 @@ def compare(before, after, mattes, models, report=False, refit=False):
                         points=points.round(2).tolist(), raw=round(float(scores[-1]), 2),
                         adjusted=round(float(metrics[4]), 2), size=round(100+float(metrics[2]), 1),
                         roll=round(float(metrics[3]), 2))
+                    marks_file = after/folder/"marks.json"
+                    if marks_file.exists():
+                        marks = json.loads(marks_file.read_text())["surfaces"]
+                        ear = [marks[name+k] for k in ("Ear", "Stud") if name+k in marks]
+                        rows[name+str(frame)]["ear"] = ear
                 print("shift xy, scale %, roll deg, residual px, span deltas px "
                       "(eye corners, mouth, nose-chin, forehead-chin)",
                       np.round(metrics, 2))
@@ -149,5 +173,8 @@ def compare(before, after, mattes, models, report=False, refit=False):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--vowel":
+        check_vowel(Path(sys.argv[2]), Path(sys.argv[3]))
+        sys.exit(0)
     compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:],
             refit="--refit" in sys.argv[5:])

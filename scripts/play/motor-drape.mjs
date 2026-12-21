@@ -6,6 +6,10 @@ import {readFileSync} from 'node:fs';
 import {createInterface} from 'node:readline';
 
 const bound=x=>Math.max(0,Math.min(1,x)),ease=x=>bound(x)**2*(3-2*bound(x));
+// Shared translation (metres) from all four ear and piercing guides.
+// Reflect the lateral offset on the unobserved side. The extra 2 mm
+// puts the stud through the lobe above its thin lower rim.
+export const earSeat=[.00042,-.00688,.016];
 const prepared=new WeakMap();
 function register(m,file,portrait=false,guards=null){
  if(prepared.has(m))return prepared.get(m);
@@ -20,6 +24,35 @@ function register(m,file,portrait=false,guards=null){
  for(let i=0;i<meta.vertices;i++){
   const j=3*i,x=xyz[j],y=xyz[j+1],side=+(x>0),arm=side?8:2,slot=arm+1;
   const name=meta.labels[bytes[offset+10*i+9]];
+  if(skin&&(name==='stud'||name==='ear'||m.finish[i]===1)){
+   const rook=role==='rook',hair=m.finish[i]===1;
+   let dx=0,dy=0,dz=0;
+   if(!rook){
+    const z=xyz[j+2];
+    const blend=hair?ease((Math.abs(x)-.038)/.023)*ease((.068-z)/.044)*ease((z+.083)/.047)*
+     ease((1.671-y)/.047)*ease((y-1.516)/.048):1;
+    const sweep=hair?ease((z-.004)/.027)*ease((1.65-y)/.064):0;
+    dx=-Math.sign(x)*earSeat[0]*blend;
+    dy=(earSeat[1]+.013*sweep+(name==='stud'?.002:0))*blend;
+    dz=(earSeat[2]+.002*sweep)*blend;
+   }
+   if(hair){
+    // Tuck the base away from the cartilage. Sweep the tips up
+    // over the temple to leave the concha visible in profile.
+    const z=xyz[j+2]+dz;
+    const top=ease((1.654-y)/.036)*ease((y-1.534)/.045);
+    const tuck=top*ease((.057-z)/.032)*ease((z+.045)/.041)*ease((Math.abs(x)-.047)/.02);
+    const end=top*ease((z-.007)/.021)*ease((.073-z)/.026)*ease((Math.abs(x)-.054)/.02);
+    const temple=ease((Math.abs(x)-.04)/.026)*ease((1.645-y)/.046)*ease((y-1.54)/.042)*
+     ease((.06-z)/.024)*ease((z+.006)/.020);
+    dx-=Math.sign(x)*(tuck*(rook?.005:.012)+temple*(rook?.001:.014));
+    dy+=(rook?.011:.018)*end+.003*tuck+(rook?0:.013)*temple;
+    dz+=(rook?.008:.010)*end-.006*tuck;
+   }
+   for(const p of [xyz,m.press.rest,m.press.end]){
+    p[j]+=dx;p[j+1]+=dy;p[j+2]+=dz;
+   }
+  }
   if(skin&&name==='head')skin[i]=1;
   if(m.oral&&name.startsWith('mouth')){
    m.oral[i]=name==='mouth'?1:name==='mouth-tongue'?2:3;
