@@ -35,6 +35,23 @@ function visibility(map,i){
  return total/9;
 }
 
+// Tent filtering in the light's image. Compare before
+// weighting so a gap between fibres never produces a phantom depth.
+function translucency(map,i){
+ const u=map.u[i],v=map.v[i],x=Math.floor(u),y=Math.floor(v);
+ if(x<3||y<3||x>=size-4||y>=size-4)return 1;
+ const dx=u-x,dy=v-y,h=map.z[i],d=map.depth;
+ let total=0;
+ for(let j=-3;j<=4;j++){
+  const a=4-Math.abs(j-dy),row=(y+j)*size+x;
+  for(let k=-3;k<=4;k++){
+   const b=4-Math.abs(k-dx);
+   total+=a*b*max(0,min(1,(h+.011-d[row+k])/.009));
+  }
+ }
+ return total/256;
+}
+
 // The same continuous skin folds around the lip margin and lines the
 // inner cheek. Measure burial under the neutral face once, before
 // speech can expose those folds to the room's key and rim lights.
@@ -93,7 +110,7 @@ export function apronLight(room,actors,faces){
    layer.fibres=true;
    const hair=layer.obj.m,cover=shadeMap(hair,key,0);
    for(let j=0;j<hair.c.length;j+=3){
-    const glow=.73+.41*visibility(cover,j/3);
+    const glow=.73+.41*translucency(cover,j/3);
     for(let k=0;k<3;k++)hair.c[j+k]*=glow;
    }
   }

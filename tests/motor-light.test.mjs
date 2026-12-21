@@ -14,27 +14,38 @@ test('a strand keeps its off-centre projection and partial coverage behind a nea
  const draw={pos,basis,scale:[1,1,1],obj:{m:{p:[0,0,0]}}};
  const camera={basis,eye:[0,0,0]};
  let passes=0;
- const raster={width:12,height:8,sx:1,sy:1,depth:new Float32Array(96),
-  frame:{data:new Uint8ClampedArray(96*4).fill(9)},
+ const raster={width:14,height:10,sx:1,sy:1,depth:new Float32Array(140),
+  frame:{data:new Uint8ClampedArray(140*4).fill(9)},
   mesh(layer,cam){
    passes++;
    assert.equal(layer,draw);
-   assert.deepEqual([this.width,this.height],[9,9]);
-   // The original (9.5,2.5) sample maps to the centre of this patch.
-   assert.equal(this.width/2+this.sx*(pos[0]+cam.basis[0][2]),4.5);
-   assert.equal(this.height/2-this.sy*(pos[1]+cam.basis[1][2]),4.5);
-   for(const pixel of [40,41,42]){
+   // The original (10.5,3.5) sample stays at the centre of the
+   // patch at both sample rates.
+   assert.equal(this.width,this.height);
+   const half=this.width/2;
+   assert.equal(half+this.sx*(pos[0]+cam.basis[0][2]),half);
+   assert.equal(half-this.sy*(pos[1]+cam.basis[1][2]),half);
+   for(let y=0;y<this.height;y++)for(let x=0;x<half;x++){
+    const pixel=y*this.width+x;
     this.depth[pixel]=1;
     this.frame.data.set([99,54,18,255],pixel*4);
    }
   }};
- const idx=12*2+9;
+ const idx=14*3+10;
  raster.depth[idx+1]=1.5;
- resolveHair(draw,camera,raster);
- assert.deepEqual([...raster.frame.data.slice(4*idx,4*idx+8)],[29,19,11,9,9,9,9,9]);
- assert.equal(raster.depth[idx+1],1.5);
+ for(const samples of [1,2]){
+  raster.frame.data.fill(9);
+  resolveHair(draw,camera,raster,samples);
+  // Half the filter plus half the centre column is lit. A box
+  // average would leave an overly bright edge in the 2x shot.
+  let sum=1;
+  for(let k=1;k<=4*samples;k++)sum+=2*Math.exp(-k*k/(4.5*samples*samples));
+  const expected=[90,45,9].map(delta=>Math.round(9+delta*(.5+.5/sum)));
+  assert.deepEqual([...raster.frame.data.slice(4*idx,4*idx+8)],[...expected,9,9,9,9,9]);
+  assert.equal(raster.depth[idx+1],1.5);
+ }
  resolveHair({...draw,pos:[30,1,1]},camera,raster);
- assert.equal(passes,1);
+ assert.equal(passes,2);
 });
 
 test('orthographic depth resolves the nearest surface and clips a rectangular map',()=>{

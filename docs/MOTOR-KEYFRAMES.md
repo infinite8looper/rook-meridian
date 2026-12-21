@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Motion capture](http://127.0.0.1:9222/locks/motion.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/locks/speech/index.html) · [Between at 144](http://127.0.0.1:9222/locks/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/locks/vowel.html) · [Proportions](http://127.0.0.1:9222/locks/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/locks/voice.mp4) · [Silent](http://127.0.0.1:9222/locks/turn.mp4) · [Opening](http://127.0.0.1:9222/locks/index.html) · [Look down](http://127.0.0.1:9222/locks/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/locks/reach/index.html) · [Push](http://127.0.0.1:9222/locks/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/locks/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/locks/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/locks/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/locks/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/sheen/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/sheen/speech/index.html) · [Between at 144](http://127.0.0.1:9222/sheen/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/sheen/vowel.html) · [Proportions](http://127.0.0.1:9222/sheen/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/sheen/voice.mp4) · [Silent](http://127.0.0.1:9222/sheen/turn.mp4) · [Opening](http://127.0.0.1:9222/sheen/index.html) · [Look down](http://127.0.0.1:9222/sheen/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/sheen/reach/index.html) · [Push](http://127.0.0.1:9222/sheen/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/sheen/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/sheen/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/sheen/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/sheen/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,12 +21,12 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/locks" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/locks" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/locks" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/locks/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/locks/neutral"
-node scripts/play/motor-blocking.mjs "$out/locks" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/sheen" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/sheen" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/sheen" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/sheen/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/sheen/neutral"
+node scripts/play/motor-blocking.mjs "$out/sheen" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -563,6 +563,39 @@ uv run --no-project --with opencv-contrib-python==5.1.0.95 python scripts/play/m
 **Motion and light**. On each interior frame use optical flow to align both neighbours to the current crop, then measure the absolute difference from their average in 8-bit luma. The mean at the backlit front edge fell from 2.674 to 1.481. The share above 12 dropped from 6.05% to 2.43%. At the crown the mean stayed near 1.20, but in the last 40 comparisons the mean rose from 1.592 to 1.875 and the share above 12 rose from 0.74% to 1.86%. Moving curls, compression, occlusion and optical flow errors also affect these numbers. Check the decoded 149–151 sequence. The new bright loops are easy to see against the wall.
 
 **Next**. The new shade is a little too light in the common hair mask for three views. The temple can look too dense and dark while the front and crown catch too much gold. Separate the transmitted light, cool highlight and base pigment. Compare each contribution to the same painted regions across all four views. Keep the independent Between guide outside the fit. Try a smoother light visibility calculation at the crown and measure the whole turn again. Do not blur the face. The skull and hair move together and secondary hair motion is still open.
+
+### Kade’s hair lighting
+
+[Compare the same turn](http://127.0.0.1:9222/sheen/timing.html) · [Recorded reach and film](http://127.0.0.1:9222/sheen/motion.html) · [Independent frame](http://127.0.0.1:9222/sheen/proportions.html#vowel-between)
+
+Use 0d647324 for "$out/locks" and this revision for "$out/sheen" with the same wardrobe. Use the four fixed guides and keep Between outside the fit. Follow the study instructions above for the full capture. Obtain handover.zip as described under Motion reference.
+
+~~~sh
+cmp "$out/locks/sweep.json" "$out/sheen/sweep.json"
+node scripts/play/motor-blocking.mjs "$out/coverage" "$costume" --audit-gaps
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/sheen"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/locks" "$out/sheen" "$out/ids" "$models" --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/sheen"
+node scripts/play/motor-timing-review.mjs "$out/locks" "$out/sheen" --sheen
+uv run --no-project --with opencv-contrib-python==5.1.0.95 python scripts/play/measure-motor-hair.py "$out/locks" "$out/sheen"
+~~~
+
+1. At each vertex split the old shading into base, tangent glint, ambient, transmission, sky and warm rim. For the fit, temporarily store each scalar after the old highlight compression and self-shadow in a float buffer. Pack three terms into RGB per render and also render with zero hair pigment to recover the background contribution. Recombine the scalars with their original warm, cool and rim colours. Check that the reconstructed image matches the old render first. Mean absolute residual was under 0.3 byte levels per channel.
+2. Intersect high-confidence painted hair with visible model hair. Fit nonnegative multipliers across all four poses with a soft error threshold of 10 byte levels and a quadratic penalty for departure from the original. Try shadow-side and forelock terms separately. The fit consistently reduced the sky and warm rim. Apply the changes in the shader and compare actual renders again since the highlight compression and coverage change too.
+3. Compare depths before weighting shadow samples. Use a continuous tent in light space, then integrate the fine ribbons with a Gaussian of sigma 0.5 native pixels against the opaque depth at the receiving pixel. Keep uncovered weight on the original surface. Preserve the face raster, poses and independent material passes.
+4. Check colour and contrast separately. For detail, erode the shared hair mask by three pixels. Measure the mean absolute luma difference between the original and a 0.9 pixel Gaussian, then between 0.9 and 2.8 pixels. This includes effects of strand density, lighting and focus. Use the film to check stability separately.
+
+| Pose | Colour error before → after | Fine contrast guide / before / after | Broader contrast guide / before / after |
+| --- | ---: | ---: | ---: |
+| Opening | 17.20 → 16.12 | 4.04 / 3.37 / 1.63 | 4.64 / 2.66 / 2.07 |
+| Glance | 21.06 → 17.34 | 4.03 / 4.68 / 2.40 | 5.16 / 3.89 / 3.08 |
+| Reach | 20.59 → 17.31 | 3.84 / 4.36 / 2.18 | 4.96 / 3.59 / 2.80 |
+| Push | 18.08 → 16.20 | 3.41 / 3.64 / 1.75 | 4.52 / 3.00 / 2.25 |
+
+At the front edge, the share of motion-compensated residuals above 12 luma levels fell from 2.425% to 0.272% across the film. At the crown during the final 40 comparisons it fell from 1.863% to 0.067%. Occlusion, flow and encoding all affect these values. Compare Reach and Crown detail. The lights are steadier but the hair now lacks contrast. In still trials, increasing variation within bundles and narrowing the filter recovered detail while making the hair too dark. Try measuring the width and direction of the painted bright locks before refitting pigment. Keep Rook separate.
+
+The movement and triangle reports and compressed audio are identical to the earlier take. At 144 the raw chin offset is (+13.6, −12.2) px. After the portrait alignment it is (+1.1, +9.9) px. Distinguish the skull pose from the jaw motion before changing dimensions. The mouth, pose, proportions and visual approval remain open.
 
 ## Motion reference
 

@@ -181,10 +181,12 @@ export function dressFringe(m,faces,key,eye){
    const tint=tints[j/3],top=Math.max(0,n[j+1]/len);
    const sky=top**2*Math.exp(-4*(ty+.73*(tx*dx+ty*dy+tz*dz)/Math.hypot(dx,dy,dz))**2);
    const edge=Math.max(0,light+.17)**1.7*(.96+2.0*rim)*(.36+.62*sheen);
-   const tone=tint*(.09+.053*sheen+edge*(1-.44*top**3));
-   const cool=tint*(sky*.48+.035);
+   const transmit=edge*(1-.44*top**3);
+   const forward=Math.min(1,Math.max(0,(z-.095)/.04));
+   const tone=tint*(.064+.026*sheen+1.13*transmit+.02*forward*Math.sqrt(Math.max(0,1-top**2)));
+   const cool=tint*(sky*.145+.035+.07*Math.max(0,-light)*sheen);
    const fill=Math.max(0,(-n[j]*key[0]+n[j+1]*key[1]-n[j+2]*key[2])/len);
-   const kick=fill**2*rim**2*tint*.89;
+   const kick=fill**2*rim**2*tint*.48;
    const reduce=1/(1+.66*Math.max(0,tone+kick+cool-.6));
    c[j]=tone+cool+kick;c[j+1]=tone*.66+cool*.90+kick*.51;c[j+2]=tone*.42+cool+kick*.21;
    for(let k=0;k<3;k++)c[j+k]*=reduce;

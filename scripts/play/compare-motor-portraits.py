@@ -129,6 +129,20 @@ def body_motion(folder):
     return rows
 
 
+def detail(images, mask):
+    # Keep samples at least three pixels inside the shared hair region.
+    interior = cv2.erode(mask.astype(np.uint8), np.ones((7, 7), np.uint8)) != 0
+    if not interior.any():
+        raise ValueError("No hair interior for texture comparison")
+    result = []
+    for frame in images:
+        gray = cv2.cvtColor(frame.astype(np.float32), cv2.COLOR_BGR2GRAY)
+        fine = cv2.GaussianBlur(gray, (0, 0), .9)
+        broad = cv2.GaussianBlur(gray, (0, 0), 2.8)
+        result.append([np.mean(np.abs(band[interior])) for band in (gray-fine, fine-broad)])
+    return np.round(np.asarray(result, dtype=float), 2)
+
+
 def compare(before, after, mattes, models, report=False, refit=False, speech=False):
     rows = {}
     if refit:
@@ -182,6 +196,9 @@ def compare(before, after, mattes, models, report=False, refit=False, speech=Fal
                     errors = [a[roi][mask].astype(float)-ref[roi][mask] for a in takes]
                     print(label, mask.sum(), np.round(np.abs(errors).mean((1, 2)), 2),
                           "RGB bias", np.round(errors[1].mean(0)[::-1], 1))
+                    if label == "hair":
+                        print("Hair contrast [fine, broad] for guide, earlier, current",
+                              detail([a[roi] for a in [ref, *takes]], mask).tolist())
 
 
     if report:

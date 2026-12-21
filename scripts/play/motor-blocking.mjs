@@ -356,7 +356,7 @@ const resolveFrame=samples===2?['scale='+width+':'+height+':flags=area']:[];
 const auditGaps=process.argv.includes('--audit-gaps');
 const mattes=auditGaps||process.argv.includes('--head-mattes');
 if(mattes&&(!armFit||samples!==1))throw Error('Use the close-up wardrobe at native resolution for material IDs');
-const lighting=mattes?headMattes(wardrobe,auditGaps):armFit?filmLight():{};
+const lighting=mattes?headMattes(wardrobe,auditGaps):armFit?filmLight(samples):{};
 const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
