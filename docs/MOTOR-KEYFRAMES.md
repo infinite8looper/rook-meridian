@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/axis/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/axis/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/axis/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/axis/speech/index.html) · [Between at 144](http://127.0.0.1:9222/axis/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/axis/vowel.html) · [Proportions](http://127.0.0.1:9222/axis/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/axis/voice.mp4) · [Silent](http://127.0.0.1:9222/axis/turn.mp4) · [Opening](http://127.0.0.1:9222/axis/index.html) · [Look down](http://127.0.0.1:9222/axis/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/axis/reach/index.html) · [Push](http://127.0.0.1:9222/axis/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/axis/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/axis/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/axis/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/axis/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Shoulder views](http://127.0.0.1:9222/armsfit/shoulder/index.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/armsfit/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/armsfit/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/armsfit/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/armsfit/speech/index.html) · [Between at 144](http://127.0.0.1:9222/armsfit/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/armsfit/vowel.html) · [Proportions](http://127.0.0.1:9222/armsfit/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/armsfit/voice.mp4) · [Silent](http://127.0.0.1:9222/armsfit/turn.mp4) · [Opening](http://127.0.0.1:9222/armsfit/index.html) · [Look down](http://127.0.0.1:9222/armsfit/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/armsfit/reach/index.html) · [Push](http://127.0.0.1:9222/armsfit/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/armsfit/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/armsfit/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/armsfit/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/armsfit/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,12 +21,13 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/axis" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/axis" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/axis" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/axis/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/axis/neutral"
-node scripts/play/motor-blocking.mjs "$out/axis" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/armsfit" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/armsfit" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/armsfit" "$costume" --supersample --inspect-rook
+node scripts/play/motor-blocking.mjs "$out/armsfit" "$costume" --supersample --inspect-shoulder
+node scripts/play/motor-mouth-review.mjs "$out/armsfit/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/armsfit/neutral"
+node scripts/play/motor-blocking.mjs "$out/armsfit" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -661,6 +662,28 @@ These are 478-point distances in the original frame. At 144 the painting places 
 The four KTH sessions provided 225 forearm timings, 211 usable head timings and 224 head dip samples. The wrist, skull and elbow crossed halfway along their respective axes at 116, 118 and 120. Previously the skull crossed at 119. Its vertical dip was 0.60 mm. The largest sampled skull step was 0.953 mm, the largest angular step 18.61 mrad. The recordings show considerable variation across four people giving a baton. A supported sliding gesture and a speaking head can differ. [KIT recording 3795](https://motion-database.humanoids.kit.edu/details/motions/3795/) includes a cup pushed across a table. Its C3D link redirected to sign-in. No samples from it were used.
 
 Next compare the filled silhouette of Kade’s collar, jacket and harness against the painted keys. Inspect the empty dark area behind her neck and the width of the neckline. Rook’s torso and upper sleeves still look too narrow. Check these regions with the same camera before changing head proportions. Preserve the separate materials, hand contacts, motion constraints and neutral models. Compare the in-between movement again using a new independent guide if the current check becomes a fitting target. Keep this study in development pending visual review.
+
+### Arms and shoulder attachment
+
+[Compare](http://127.0.0.1:9222/armsfit/timing.html) · [Push](http://127.0.0.1:9222/armsfit/slide/index.html) · [Left shoulder](http://127.0.0.1:9222/armsfit/shoulder/index.html) · [Rook’s hands](http://127.0.0.1:9222/armsfit/rook/index.html)
+
+Use the original /axis/ take from 1fdab55a and its own pigment. Rebuild Rook’s atlas with this revision, even when reusing the two tailored binaries. Use the commands at the top, the local [face models](NEUTRAL-CAST.md) and the [motion archive](#motion-reference). The --arms comparison allows the sleeves’ distance above the counter to change. All four hands, the measured motion and the speech controls must still agree.
+
+~~~sh
+node scripts/play/motor-blocking.mjs "$out/coverage" "$costume" --audit-gaps
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/armsfit"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/axis" "$out/armsfit" "$out/ids" "$models" --arms --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/armsfit"
+node scripts/play/motor-timing-review.mjs "$out/axis" "$out/armsfit" --arms
+ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test tests/motor-blocking.test.mjs tests/rook-pigment.test.mjs
+~~~
+
+1. Select Push to recover the reported view. Compare the guide, earlier frame and new frame at the same scale. The three strips show both shoulder guards, Rook’s folded arms and Kade’s reach. Use the full frame to judge proportions. Each intermediate shortcut keeps the selected painting fixed.
+2. Measure Kade’s exposed hand and forearm separately from the cuff. In the unposed mesh, right wrist width went from 39.5 to 47.8 mm and the forearm section near the cuff from 72.6 to 66.7 mm. Taper through the wrist seam in both press states. Keep the thumb, grip and fingertip anchors fixed.
+3. Fit the left sleeve after bending it. Keep the shell and its paint rigid. Check for crossings against the jacket, equipment and sleeve and measure the visible padding separately. At native size, scan 70 columns from x 1460 through 1529 between the ceramic and the sleeve. The middle distance across those columns at Push fell from about 35 to 9 px. Across 160 frames it ranged from 7 to 17 px, with no background showing through the sampled join. Inspect the widest point near 112. Use the five deformed shell landmarks to aim the inspection cameras at frame 132. Look behind the arm as well as along the front edge. Coverage alone cannot establish attachment in depth.
+4. For Rook, measure across each bent arm perpendicular to the elbow-to-wrist axis. Preserve the bench contact while filling the elbow. Tuck the three raised armhole threads back into the leather to avoid slivers of light. Across the four marked image columns the near forearm now covers 96–99 px of skin. The opposite elbow covers 156–166 px of sleeve in its three columns. The wrist has separate paint charts for hand and arm. Share colour and normals at the 27 left and 26 right coincident pairs. Turn the forearm chart seams away from the camera and bake the new skin detail once. Inspect the moving film for crawling grain.
+5. Keep the collar, harness and upper sleeves open for review. The rear roll is still bulky and smoother than the reference. Rook’s knuckles and folds need definition. At the independent frame 144 Kade’s mean landmark error is still about 20 px. Preserve it as a separate check. This study is development only.
 
 ## Motion reference
 

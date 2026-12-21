@@ -7,7 +7,7 @@ import {roster,directory} from './cast-desk.mjs';
 import {game} from '../game-vm.mjs';
 import {clothFinish} from './tailor-finish.mjs';
 import {kadeFinish} from './kade-material.mjs';
-import {complexion} from './motor-complexion.mjs';
+import {armPigment,complexion,forearmChart,handPigment} from './motor-complexion.mjs';
 import {paintGrip} from './motor-grip.mjs';
 
 // Weft skips across the warp in the tailored twill. Work in the
@@ -48,6 +48,7 @@ for(const role of roles.length?roles:['rook','kade']){
  }
  materials.locks=materials.wisps=materials.hair;
  const labels=Array.from(e,(_,i)=>meta.labels[file[start+10*i+9]]);
+ if(rook&&meta.fine)forearmChart(actor,i=>labels[i]);
  function finish(xyz,ids,depth){
   const n=ids.length,pixels=new Uint8ClampedArray(n*4);
   for(let j=0;j<n;j++)if(depth[j]){
@@ -108,6 +109,7 @@ for(const role of roles.length?roles:['rook','kade']){
    rgb[3*i+j]=Math.min(218,Math.max(47,Math.round(128+thread+skin+128*boost*delta/(prior+12))));
   }
  }
+ if(rook&&fineSkin){armPigment(rgb);handPigment(rgb)}
  if(role==='kade'&&meta.labels.includes('arm'))paintGrip(actor,rgb);
  const ppm=Buffer.concat([Buffer.from('P6\n'+w+' '+w+'\n255\n'),rgb]);
  const blob=execFileSync('cwebp',['-quiet','-q','94','-m','5','-o','-','--','-'],

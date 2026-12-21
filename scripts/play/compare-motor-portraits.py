@@ -215,9 +215,27 @@ def detail(images, mask):
     return np.round(np.asarray(result, dtype=float), 2)
 
 
-def compare(before, after, mattes, models, report=False, refit=False, speech=False):
+def sleeve_motion(folder):
+    # Only clearance from cloth to counter can change. Preserve every
+    # hand contact, head angle, expression and tracked point.
+    rows = json.loads((folder/"sweep.json").read_text())
+    if len(rows) != 160:
+        raise ValueError("Expected 160 frames")
+    for row in rows:
+        for arm in ("rookL", "rookR", "kadeL", "kadeR"):
+            cloth, hand = row["contacts"][arm]
+            if not cloth > 0:
+                raise ValueError(f"{arm} sleeve touched the counter")
+            row["contacts"][arm] = hand
+    return rows
+
+
+def compare(before, after, mattes, models, report=False, refit=False, speech=False, arms=False):
     rows = {}
-    if refit:
+    if arms:
+        if refit or sleeve_motion(before) != sleeve_motion(after):
+            raise ValueError("The arm comparison requires identical poses and hand contacts")
+    elif refit:
         if body_motion(before) != body_motion(after):
             raise ValueError("Expected identical body, contact and speech controls")
     elif (before/"sweep.json").read_bytes() != (after/"sweep.json").read_bytes():
@@ -293,4 +311,5 @@ if __name__ == "__main__":
         check_vowel(Path(sys.argv[2]), Path(sys.argv[3]))
         sys.exit(0)
     compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:],
-            refit="--refit" in sys.argv[5:], speech="--speech" in sys.argv[5:])
+            refit="--refit" in sys.argv[5:], speech="--speech" in sys.argv[5:],
+            arms="--arms" in sys.argv[5:])

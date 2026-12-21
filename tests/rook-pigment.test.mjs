@@ -1,6 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sampleBuffer,samplesForView,solvePigment,handColour} from '../scripts/play/rook-pigment.mjs';
+import {armPigment,handPigment} from '../scripts/play/motor-complexion.mjs';
+
+test('skin detail stays within the four hand and forearm charts and repeats across bakes',()=>{
+ function bake(){
+  const rgb=Buffer.alloc(2048*2048*3,128);
+  armPigment(rgb);
+  handPigment(rgb);
+  return rgb;
+ }
+ const rgb=bake();
+ assert.ok(rgb.equals(bake()));
+ const counts=[0,0,0,0];
+ for(let i=0;i<rgb.length;i+=3){
+  if(rgb[i]===128&&rgb[i+1]===128&&rgb[i+2]===128)continue;
+  const x=i/3%2048,y=Math.floor(i/3/2048);
+  if(y>=646&&y<1194&&x<1024&&x%512>=6&&x%512<506)counts[+(x>=512)]++;
+  else if(y>=1542&&y<2042&&x>=1536&&x%256>=6&&x%256<250)counts[2+(x>=1792)]++;
+  else assert.fail('Pigment outside skin at '+[x,y]);
+ }
+ for(const n of counts)assert.ok(n>50000);
+});
 
 function tile(w,h,red=112,green=86,blue=74){
  const pixels=new Uint8ClampedArray(4*w*h);

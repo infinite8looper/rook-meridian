@@ -1,6 +1,7 @@
 // Offline shoulder fitting. Use the existing 33-section wrist rig and
 // measure its deformed surfaces through the same lens as the rehearsal.
 import {fitNormals} from './motor-face-fit.mjs';
+import {fitArms} from './motor-arms.mjs';
 import {gather,sleeveFlex} from './motor-flex.mjs';
 import {readFileSync} from 'node:fs';
 import {createInterface} from 'node:readline';
@@ -204,6 +205,7 @@ function register(m,file,portrait=false,guards=null){
   }
   if(name==='body'&&role==='rook'&&y>1.22)m.finish[i]=2;
   if(guards&&role==='kade'&&name==='pauldron'){
+   if(!side)(m.guardVertices??=[]).push(j);
    (m.guardShells??=[[],[]])[side].push([x*1000,y*1000,xyz[j+2]*1000]);
   }
   // Save the unposed garment once. Seeking back to the opening
@@ -268,6 +270,7 @@ function register(m,file,portrait=false,guards=null){
   first[b]=first[a];second[b]=second[a];weight[b]=weight[a];
  }
  if(guards&&sleeve.length){gather(m,sleeve);m.flexSleeve=sleeveFlex(m,sleeve)}
+ if(skin&&guards)fitArms(m,i=>meta.labels[bytes[offset+10*i+9]]);
  prepared.set(m,groups);
  return groups;
 }

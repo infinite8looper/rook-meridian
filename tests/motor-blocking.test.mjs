@@ -3,6 +3,7 @@ import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
 import {headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
+import {fitArms} from '../scripts/play/motor-arms.mjs';
 import {backgroundGaps,diagonalOpenings,collarPatches,visibleEyes} from '../scripts/play/motor-matte.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
@@ -632,6 +633,42 @@ test('iris coverage counts only the exposed globe inside the portrait',()=>{
  assert.deepEqual(visibleEyes(pixels,3,[0,1,3,1]),[{globe:2,iris:1},{globe:1,iris:1}]);
 });
 
+test('the fitted wrist tapers to the hand and Rook shares skin shading across both wrist seams',
+ {skip:!process.env.ROOK_FIT_COSTUME},()=>{
+ const cast=game()('motorCast');
+ for(const role of ['kade','rook']){
+  const file=readFileSync(join(process.env.ROOK_FIT_COSTUME,role==='rook'?'rook-17.bin':'kade-19.bin'));
+  const start=8+file.readUInt32LE(4),m=cast.install(role,file);
+  const part=i=>m.meta.labels[file[start+10*i+9]],original=m.seam.length;
+  fitArms(m,part);
+  if(role==='kade'){
+   // Measure right-arm sections in the flat pattern, in millimetres.
+   const width=(lo,hi)=>{
+    const xs=[];
+    for(let i=0;i<m.meta.vertices;i++){
+     const x=m.xyz[3*i],y=m.xyz[3*i+1];
+     if(x>.16&&y>=lo&&y<=hi&&['arm','hand'].includes(part(i)))xs.push(x);
+    }
+    return 1000*(Math.max(...xs)-Math.min(...xs));
+   };
+   const wrist=width(.913,.927),forearm=width(1.003,1.017);
+   assert.ok(wrist>46&&wrist<50&&forearm>64&&forearm<69);
+  }else{
+   const counts=[0,0];
+   for(let k=original;k<m.seam.length;k+=2){
+    const a=m.seam[k],b=m.seam[k+1];
+    assert.deepEqual([part(a/3),part(b/3)].sort(),['arm','hand']);
+    counts[+(m.xyz[a]>0)]++;
+    for(let j=0;j<3;j++){
+     assert.equal(m.xyz[a+j],m.xyz[b+j]);
+     assert.equal(m.albedo[a+j],m.albedo[b+j]);
+    }
+   }
+   assert.deepEqual(counts,[27,26]);
+  }
+ }
+});
+
 test('the tailored portraits have no exposed pinholes during the handover',
  {skip:!process.env.ROOK_FIT_COSTUME},t=>{
  const out=mkdtempSync(join(tmpdir(),'rook-coverage-'));
@@ -641,6 +678,13 @@ test('the tailored portraits have no exposed pinholes during the handover',
  assert.equal(rows.length,160);
  for(const [i,row] of rows.entries()){
   assert.equal(row.frame,i);
+  // The earlier sleeve left a 35–37 px dark band under the ceramic.
+  // Count each surface before lighting and check every in-between.
+  const {columns,padding,exposed,forearm,elbow}=row.arms;
+  assert.ok(columns>=65&&padding>0&&padding<18,'left pad seating at '+i);
+  assert.equal(exposed,0,'background between guard and sleeve at '+i);
+  assert.ok(forearm.every(w=>w>=90&&w<116),'Rook forearm at '+i);
+  assert.ok(elbow.every(w=>w>=154&&w<180),'Rook elbow at '+i);
   // She looks down without blinking in this take. An earlier lid
   // fit left as few as seven pixels of iris visible at mid-lean.
   assert.equal(row.eyes.length,2);

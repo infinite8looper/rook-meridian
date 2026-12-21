@@ -7,7 +7,7 @@ import {fittedHair} from './motor-fringe.mjs';
 import {filmLight} from './motor-fibres.mjs';
 import {slideTravel,reachLift,headTravel,headLean} from './motor-reach.mjs';
 import {faceAudit} from './motor-folds.mjs';
-import {headMattes,backgroundGaps,diagonalOpenings,collarPatches,visibleEyes} from './motor-matte.mjs';
+import {headMattes,backgroundGaps,diagonalOpenings,collarPatches,armCoverage,visibleEyes} from './motor-matte.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe,earSeat} from './motor-drape.mjs';
@@ -170,7 +170,7 @@ function pose(room,fit,time){
  const lean=armFit?phase(time,centre-duration/2,centre+duration/2):phase(time,1.13,2.5);
  const shrug=phase(shoulderTime,1.29,end.seconds);
  room.tag=world(V.mix(fit.plate,end.plate,push));
- if(inspection){
+ if(inspection&&!shoulder){
   const centre=listener?world([.93,1.047,-.116]):V.add(room.tag,[-.046,.041,.022]);
   room.camera=run('lookAt')(V.add(centre,inspection),centre,listener?.485:.345);
  }
@@ -262,6 +262,17 @@ function pose(room,fit,time){
   }
  }
  dress(room);
+ if(inspection&&shoulder){
+  const actor=room.cast.find(a=>a.role==='kade');
+  run('motorCast').draw({...actor},room.age,{mesh(){}});
+  const world=q=>runMount(q,actor.pos,V.basis(actor.yaw),1);
+  const plate=models.kade.mesh.p;
+  const surface=models.kade.guardShells[0];
+  const corners=guardIndices(surface);
+  const points=corners.map(i=>models.kade.guardVertices[i]);
+  const target=[0,1,2].map(k=>points.reduce((s,j)=>s+plate[j+k],0)/points.length);
+  room.camera=run('lookAt')(world(V.add(target,inspection)),world(target),inspection[2]<0?.88:.52);
+ }
 }
 if(process.argv[2]==='--measure'){
  console.log(JSON.stringify(measure()));
@@ -315,6 +326,7 @@ if(!out||resolve(out)===resolve(source))throw Error('Specify a separate review d
 mkdirSync(out,{recursive:true});
 let room,models,time,inspection;
 const listener=process.argv.includes('--inspect-rook');
+const shoulder=process.argv.includes('--inspect-shoulder');
 const costume=process.argv.slice(3).find(v=>!v.startsWith('--'));
 const wardrobe=costume?{rook:join(costume,'rook-17.bin')}:undefined;
 const overrides=costume?{'art/motor-rook-17.webp':join(costume,'motor-rook-17.webp')}:undefined;
@@ -440,7 +452,7 @@ if(auditGaps){
   // Keep glimpses through the hair for visual review, separate from
   // patches enclosed by the clothing alone.
   const hairEdge=({parts})=>parts.some(p=>['hair','locks','wisps'].includes(p));
-  rows.push({frame:i,rook:gaps([170,0,575,505]),kade,diagonal,eyes:visibleEyes(pixels,width,box),
+  rows.push({frame:i,arms:armCoverage(pixels,width),rook:gaps([170,0,575,505]),kade,diagonal,eyes:visibleEyes(pixels,width,box),
    collar:collar.filter(p=>!hairEdge(p)),fringe:collar.filter(hairEdge)});
  }
  writeFileSync(join(out,'gaps.json'),JSON.stringify(rows));
@@ -783,11 +795,13 @@ if(workerData?.motorFrame){
 }
 // Inspect the actual posed hand and prop together, without moving
 // the arm. The extra views are never used as the scene camera.
-if(listener||process.argv.includes('--inspect-grip')){
+if(shoulder||listener||process.argv.includes('--inspect-grip')){
  if(!armFit)throw Error('Supply the turned cuffs and fitted hand for the inspection');
- const folder=join(out,listener?'rook':'grip');
+ const folder=join(out,shoulder?'shoulder':listener?'rook':'grip');
  mkdirSync(folder,{recursive:true});
- for(const [id,eye] of Object.entries(listener?{front:[.54,.135,0],above:[.19,.465,0],
+ for(const [id,eye] of Object.entries(shoulder?{
+  front:[-.13,.04,.54],above:[-.13,.52,.12],thumb:[-.49,.014,.18],edge:[-.23,.08,-.226]
+ }:listener?{front:[.54,.135,0],above:[.19,.465,0],
   thumb:[.07,.13,.51],edge:[.47,.013,.21]}:{front:[.45,.11,0],above:[.04,.48,0],
   thumb:[.092,.076,.45],edge:[.41,.013,-.24]})){
   inspection=eye;
@@ -796,7 +810,10 @@ if(listener||process.argv.includes('--inspect-grip')){
    '-i','pipe:0','-frames:v','1',join(folder,id+'.png')],{input:pixels});
  }
  const sheet=readFileSync('scripts/play/motor-grip.html.in','utf8');
- const [title,caption,...views]=listener?[
+ const [title,caption,...views]=shoulder?[
+  'Kade’s left shoulder','Follow the ceramic rim, the padding underneath it and the inner edge of the harness.',
+  'Front · Harness','Overhead · Shoulder roll','Outside · Sleeve cap','Rear · Lower edge'
+ ]:listener?[
   'Rook’s resting hands','Check the exposed wrist behind the forearm, the wristband and the curl of the fingers.',
   'Front · Folded arms','Overhead · Wristband and fingers','Profile · Thumb and index','Table height · Knuckle contact'
  ]:[

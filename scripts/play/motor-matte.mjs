@@ -138,3 +138,33 @@ export function collarPatches(rgba,width,height,box){
  return enclosed(rgba,width,height,box,materials.indexOf('head')+1)
   .filter(({parts})=>parts.includes('shirt')||parts.includes('jacket'));
 }
+
+// Read the native material pass, independent of garment brightness.
+// The inspection columns follow the stationary left shoulder across
+// its short arc. Exclude painted details and rivets from the shell.
+export function armCoverage(rgba,width){
+ const id=(x,y)=>Math.round(rgba[4*(y*width+x)]*32/255);
+ const plate=materials.indexOf('pauldron')+1,sleeve=materials.indexOf('sleeve')+1;
+ const arm=materials.indexOf('arm')+1,span=[];
+ let exposed=0;
+ for(let x=1460;x<1530;x++){
+  let edge=514;
+  while(edge>=330&&id(x,edge)!==plate)edge--;
+  if(edge<330)continue;
+  let top=edge+1;
+  while(top<595&&id(x,top)!==sleeve){
+   if(!id(x,top))exposed++;
+   top++;
+  }
+  if(top<595)span.push(top-edge);
+ }
+ span.sort((a,b)=>a-b);
+ const coverage=(x,material)=>{
+  let count=0;
+  for(let y=545;y<790;y++)if(id(x,y)===material)count++;
+  return count;
+ };
+ return {columns:span.length,padding:span[span.length>>1],exposed,
+  forearm:[210,240,270,300].map(x=>coverage(x,arm)),
+  elbow:[570,590,610].map(x=>coverage(x,sleeve))};
+}
