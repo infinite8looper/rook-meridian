@@ -157,6 +157,12 @@ export function exportKade(site,emit,{workSleeve=false}={}){
  let offset=0;
  for(const m of model){
   const group=labelOf(m);
+  if(m.tone&&group==='pauldron'){
+   for(let i=0;i<m.vertices.length;i++){
+    const [x,y,z]=m.vertices[i],wear=.97+.056*Math.sin(2*x+7*z-y);
+    for(let k=0;k<3;k++)rgba[offset+4*i+k]=wear*m.tone[k];
+   }
+  }
   if(m===forearm){
    // Pigment stays on the arm even as the sleeve and hand articulate.
    for(const i of new Set(m.triangles.flat())){

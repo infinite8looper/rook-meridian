@@ -139,3 +139,77 @@ export function guardSocket(side,shell){
   return [x,1410+(underside(x,z)-1410.8)*t,z];
  });
 }
+
+// The close camera sees the return of the working guard. Fit the
+// reinforcement to the archived ceramic grid, in mm before mounting.
+// Each rail and fastener is a solid in the same frame as the shell.
+export function guardTrim(shell){
+ const parts=[],grid=shell.vertices;
+ if(grid.length!==69*37)throw Error('Re-register Kade’s guard against the new panel grid');
+ function point(u,v){
+  const x=68*u,y=36*v,i=Math.min(67,Math.floor(x)),j=Math.min(35,Math.floor(y));
+  const a=j*69+i,blend=k=>add(grid[k],add(grid[k+1],grid[k],-1),x-i);
+  const lo=blend(a);
+  return add(lo,add(blend(a+69),lo,-1),y-j);
+ }
+ function surface(u,v){
+  const p=point(u,v),du=add(point(u+.0002,v),p,-1),dv=add(point(u,v+.0002),p,-1);
+  const along=unit(du),n=unit(cross(du,dv)),down=cross(n,along);
+  return (a,b,h)=>add(add(add(p,along,a),down,b),n,h);
+ }
+ function solid(name,tone,rows,steps,at){
+  const part=sweep('Right pauldron '+name,'rivet',rows,steps,at);
+  part.tone=tone;
+  parts.push(part);
+ }
+ // The lower ledge changes width at the two stamped steps. Its dark
+ // gasket sits under the bevel, with the return sunk into the ceramic.
+ const dark=[57,43,39],edge=[139,108,85],enamel=[184,150,118];
+ // Bevel the two outer corners. Flatten the ends of each run where
+ // the fastener housings nest against the channel.
+ function rail(name,tone,start,end,rows,curve,radius,height,vertical=false){
+  const profile=[[-1,-.45],[-1,.32],[-.74,1],[.74,1],[1,.32],[1,-.45]];
+  solid(name,tone,rows,profile.length,(t,j)=>{
+   const [u,v]=curve(start+(end-start)*t),q=surface(u,v);
+   const [side,h]=profile[j],r=radius*(.68+.32*Math.min(1,t*rows,(1-t)*rows));
+   return q(vertical?side*r:0,vertical?0:side*r,height+h*.48*r);
+  });
+ }
+ const rim=u=>[u,.958-.017*Math.cos((u-.69)*16)];
+ rail('rim seal',dark,.435,.978,84,rim,4.6,.04);
+ rail('enamel lip',edge,.436,.977,84,rim,2.8,1.24);
+ const spine=v=>[.667-.033*v,v];
+ rail('channel',dark,.135,.953,48,spine,4.3,.31,true);
+ for(const [a,b] of [[.141,.296],[.325,.562],[.625,.936]]){
+  rail('rib',enamel,a,b,18,spine,3.25,1.56,true);
+ }
+ function stud(u,v,size){
+  const q=surface(u,v);
+  // A dished flange, a shadowed bore and a six-sided captive nut.
+  function disk(name,tone,profile,sides){
+   solid(name,tone,profile.length-1,sides,(t,j)=>{
+    const [r,h]=profile[Math.round(t*(profile.length-1))],a=tau*j/sides;
+    return q(size*r*Math.cos(a),size*r*Math.sin(a),h);
+   });
+  }
+  disk('socket flange',edge,[[1.05,-1],[1.05,1.7],[.92,3.6]],24);
+  disk('recess',dark,[[.76,3],[.76,3.95],[.65,4.2]],24);
+  disk('hex retainer',[151,141,126],[[.5,3.8],[.5,5],[.4,5.55]],6);
+  disk('drive',[48,41,39],[[.21,5.3],[.21,5.8]],6);
+ }
+ stud(.649,.928,5.4);
+ stud(.819,.921,7.4);
+ for(const v of [.313,.594])stud(...spine(v),2.6);
+ // The service pennant lives on the curved front panel, clear of
+ // the original unit bands on the side and the fittings below.
+ const flag=surface(.769,.609);
+ solid('pennant',[28,39,59],6,4,(t,j)=>{
+  const h=j<2?-.8:.82,w=(j===0||j===3?-1:1)*(3.5-2.9*t);
+  return flag(16*t-8,w-4*t,h);
+ });
+ // Short dark registration tabs between the fasteners.
+ for(const u of [.681,.705,.743,.773,.912]){
+  rail('edge index',dark,u,u+.016,5,t=>[t,.902],1.5,.55);
+ }
+ return parts;
+}

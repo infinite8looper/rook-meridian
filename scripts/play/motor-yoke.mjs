@@ -5,19 +5,31 @@ const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 // Cut the two crowns once in guard space. Lower the inner front
 // corner on the braced side while preserving clearance at the back.
 // Include the lining, roll and fasteners before mounting the assembly.
-export function shapeCrown(plate,working){
+export function shapeCrown(plate,working,part){
  for(let k=0;k<plate.length;k+=4){
   const crown=ease((plate[k+2]-1.37)/.10);
   const lip=ease((plate[k+3]+.030)/.069);
   plate[k+2]-=working?.005*crown:.017*crown+.004*lip;
   if(!working)plate[k+3]+=.003*crown;
+  else if(part(plate[k]/3)!=='pauldron-twill'){
+   // The working shell has a stepped cut above the pocket. Shorten
+   // the hem and its trim together, leaving the cushion independent.
+   const z=plate[k+3],front=ease((z+.025)/.048);
+   const notch=ease((z+.004)/.005)*ease((.027-z)/.004);
+   plate[k+2]+=ease((1.42-plate[k+2])/.08)*(.019+.005*notch-.003*front);
+  }
  }
 }
 
 // Compress the bottom and back of the left shoulder roll against the
 // braced arm. Keep the front edge under the lip of the rigid ceramic.
 export function seatedRoll(x,y,z){
- if(x>=0)return [x,y,z];
+ if(x>=0){
+  // Skive the visible front corner of the working roll. Leave the
+  // saddle contact on its inside and the sewn overlap at the back.
+  const front=ease((z+.023)/.051)*ease((x-.114)/.043)*ease((1.426-y)/.051);
+  return [x-.012*front,y+.008*front,z-.018*front];
+ }
  const rear=ease((.009-z)/.059),low=ease((1.407-y)/.084);
  return [x+(-x-.137)*.21*low*rear,
   y+.020*low*(.45+.55*rear),z-(z+.021)*.24*low*rear];
@@ -35,6 +47,14 @@ export function fitYoke(m,part){
   const j=3*i,x=xyz[j],y=xyz[j+1],z=xyz[j+2],a=Math.abs(x);
   if(y<1.15)continue;
   const label=part(i),ramp=ease((y-1.19)/.14);
+  if(label==='pauldron'&&x>0){
+   // Leave the abrasion under the glaze visible at grazing angles.
+   albedo[j]=.7*albedo[j]+.24;
+   albedo[j+1]=.7*albedo[j+1]+.204;
+   albedo[j+2]=.7*albedo[j+2]+.168;
+   mesh.e[i]*=.78;
+   continue;
+  }
   if(label==='pauldron-twill'){
    weave(mesh,i,596+1300*x+750*z,1470+(1.38-y)*1630+850*z,.86);
    continue;

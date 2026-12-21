@@ -19,6 +19,7 @@ function register(m,file,portrait=false,guards=null){
  if(role==='kade'&&!meta.labels.includes('arm')||role==='rook'&&!meta.support?.fist)
   throw Error('Rebuild both turned cuffs and the listening fist for the cloth study');
  const bytes=readFileSync(file),offset=8+bytes.readUInt32LE(4);
+ const part=i=>meta.labels[bytes[offset+10*i+9]];
  const groups=[{},{}],sleeve=[];
  const shell=new Map(),paint=[[],[]];
  m.capShadow=new Float32Array(meta.vertices);
@@ -26,7 +27,7 @@ function register(m,file,portrait=false,guards=null){
  if(skin)m.oral=new Uint8Array(meta.vertices);
  for(let i=0;i<meta.vertices;i++){
   const j=3*i,x=xyz[j],y=xyz[j+1],side=+(x>0),arm=side?8:2,slot=arm+1;
-  const name=meta.labels[bytes[offset+10*i+9]];
+  const name=part(i);
   // The left liner has two long slivers against the subdivided skin.
   // Relax their shared interior point toward its neighbors. Identify
   // the bind-space position on Kade 19, independent of batch order.
@@ -199,7 +200,7 @@ function register(m,file,portrait=false,guards=null){
   }
   if(name==='body'&&role==='rook'&&y>1.22)m.finish[i]=2;
   if(guards&&role==='kade'&&name==='pauldron'){
-   if(!side)(m.guardVertices??=[]).push(j);
+   (m.guardVertices??=[[],[]])[side].push(j);
    (m.guardShells??=[[],[]])[side].push([x*1000,y*1000,xyz[j+2]*1000]);
   }
   // Save the unposed garment once. Seeking back to the opening
@@ -250,7 +251,7 @@ function register(m,file,portrait=false,guards=null){
   }
   for(let side=0;side<2;side++){
    const {plate}=groups[side];
-   shapeCrown(plate,side);
+   shapeCrown(plate,side,part);
    seatInk(plate,faces[side],paint[side],side);
   }
  }
@@ -272,14 +273,13 @@ function register(m,file,portrait=false,guards=null){
   gather(m,sleeve);
   const cloth=sleeveFlex(m,sleeve),forearm=[];
   for(let i=0;i<meta.vertices;i++){
-   const name=meta.labels[bytes[offset+10*i+9]];
+   const name=part(i);
    if((name==='arm'||name==='liner')&&first[i]===8&&second[i]>=101&&second[i]<=133)forearm.push(i);
   }
   const tissue=sleeveFlex(m,forearm,{skin:true});
   m.flexSleeve=(p,f)=>{cloth(p,f);tissue(p,f)};
  }
  if(skin&&guards){
-  const part=i=>meta.labels[bytes[offset+10*i+9]];
   fitArms(m,part);
   if(role==='kade')fitYoke(m,part);
  }

@@ -1,6 +1,6 @@
 // The seated coat has to clear the jaw and the neck through the
 // entire reach. Work on the local copy of the neutral study in mm.
-import {chestHarness,guardSocket} from './kade-harness.mjs';
+import {chestHarness,guardSocket,guardTrim} from './kade-harness.mjs';
 const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
 export function dressCoat(model){
  for(const part of model){
@@ -33,7 +33,9 @@ export function dressCoat(model){
  for(const side of ['Right','Left']){
   pocketFlap(model,side);
   model.push(...chestHarness(side));
-  model.push(guardSocket(side,model.find(m=>m.name===side+' ceramic pauldron')));
+  const shell=model.find(m=>m.name===side+' ceramic pauldron');
+  model.push(guardSocket(side,shell));
+  if(side==='Right')model.push(...guardTrim(shell));
   model.push(shoulderRoll(side==='Right'?1:-1));
   const outer=model.find(m=>m.name===side+' thermal collar');
   const inner=model.find(m=>m.name===side+' thermal facing');

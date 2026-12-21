@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {cuts} from './cast-crossings.mjs';
 
 export function guardCheck(model,file){
- return garmentCheck(model,file,/^pauldron$/,/^(jacket|equipment|sleeve)$/,
+ return garmentCheck(model,file,/^pauldron(-rivet)?$/,/^(jacket|equipment|sleeve)$/,
   (base,x,y)=>base||y>=1.19);
 }
 

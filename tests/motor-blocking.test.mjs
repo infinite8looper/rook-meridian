@@ -2,10 +2,10 @@ import {createHash} from 'node:crypto';
 import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
 import {effortClock,headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
-import {chestHarness} from '../scripts/play/kade-harness.mjs';
+import {chestHarness,guardTrim} from '../scripts/play/kade-harness.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {fitArms} from '../scripts/play/motor-arms.mjs';
-import {seatedRoll} from '../scripts/play/motor-yoke.mjs';
+import {seatedRoll,shapeCrown} from '../scripts/play/motor-yoke.mjs';
 import {backgroundGaps,diagonalOpenings,collarPatches,visibleEyes} from '../scripts/play/motor-matte.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
@@ -228,15 +228,22 @@ test('close-up facets survive the storage grid and the runtime decoder',
    assert.equal(shirt,0,'paired thermal facing, binding and rib edges');
    assert.ok(meta.labels.includes('pauldron-twill'),'missing shoulder rolls');
    assert.equal(defectiveEdges(meta,bytes,packed,castIndex,/^pauldron-twill$/,0),0,'closed shoulder rolls');
+   assert.equal(defectiveEdges(meta,bytes,packed,castIndex,/^pauldron-rivet$/,0),0,'closed shoulder fittings');
    // The rolls share the ceramic transform, so test this interface once.
-   const labels=meta.labels.map(s=>s==='pauldron-twill'?'sleeve':s==='pauldron'?s:'');
+   const labels=meta.labels.map(s=>s==='pauldron-twill'?'sleeve':s==='pauldron'||s==='pauldron-rivet'?s:'');
    const file=join(process.env.ROOK_FIT_COSTUME,'kade-19.bin');
    assert.equal(guardCheck({meta:{labels},mesh:{p:xyz,castIndex},xyz},file)(),false,'roll through ceramic');
-   const seated=xyz.slice();
+   const seated=xyz.slice(),plates=[[],[]];
+   const part=i=>meta.labels[bytes[start+10*i+9]];
    for(let i=0;i<meta.vertices;i++){
-    if(labels[bytes[start+10*i+9]]!=='sleeve')continue;
-    const j=i*3;
-    seated.set(seatedRoll(xyz[j],xyz[j+1],xyz[j+2]),j);
+    if(!labels[bytes[start+10*i+9]])continue;
+    const j=i*3,x=xyz[j],y=xyz[j+1],z=xyz[j+2];
+    const pos=part(i)==='pauldron-twill'?seatedRoll(x,y,z):[x,y,z];
+    plates[+(x>0)].push(j,...pos);
+   }
+   for(const [side,plate] of plates.entries()){
+    shapeCrown(plate,side,part);
+    for(let j=0;j<plate.length;j+=4)seated.set(plate.slice(j+1,j+4),plate[j]);
    }
    assert.equal(guardCheck({meta:{labels},mesh:{p:seated,castIndex},xyz},file)(),false,'seated roll through ceramic');
   }
@@ -303,12 +310,42 @@ test('the guard sweep spots a moving triangle between clear poses',t=>{
  bytes[8+30+9]=1;
  writeFileSync(file,bytes);
  const p=[-.01,1.45,0,.01,1.45,0,0,1.47,0,0,1.46,-.005,.002,1.46,-.005,.001,1.46,-.003];
- const check=guardCheck({meta:{labels:['pauldron','sleeve']},mesh:{p,castIndex:[0,1,2,3,4,5]},xyz:p.slice()},file);
- assert.equal(check(),false);
+ const check=label=>guardCheck({meta:{labels:[label,'sleeve']},mesh:{p,castIndex:[0,1,2,3,4,5]},xyz:p.slice()},file);
+ const shell=check('pauldron'),bolt=check('pauldron-rivet');
+ for(const test of [shell,bolt])assert.equal(test(),false);
  p[17]=.003;
- assert.equal(check(),true);
+ for(const test of [shell,bolt])assert.equal(test(),true);
  for(const i of [11,14])p[i]=.005;
- assert.equal(check(),false);
+ for(const test of [shell,bolt])assert.equal(test(),false);
+});
+
+function checkSeams(name,triangles){
+ const edges=new Set();
+ for(const face of triangles)for(let k=0;k<3;k++){
+  const a=face[k],b=face[(k+1)%3],key=a+','+b;
+  assert.ok(a!==b&&!edges.has(key),name+' duplicate edge');
+  edges.add(key);
+ }
+ for(const edge of edges)assert.ok(edges.has(edge.split(',').reverse().join(',')),name+' open seam');
+}
+
+test('the reaching guard has sealed, outward-facing fittings on the registered panel',()=>{
+ const vertices=Array.from({length:69*37},(_,i)=>{
+  const a=i%69/68*3;
+  return [110*Math.cos(a),110*Math.sin(a),Math.floor(i/69)*4];
+ });
+ const parts=guardTrim({vertices});
+ assert.ok(parts.some(p=>p.name.endsWith('pennant')));
+ assert.throws(()=>guardTrim({vertices:vertices.slice(1)}),/panel grid/);
+ for(const {name,vertices,triangles} of parts){
+  checkSeams(name,triangles);
+  let volume=0;
+  for(const [a,b,c] of triangles){
+   const [x,y,z]=vertices[a],[u,v,w]=vertices[b],[l,m,n]=vertices[c];
+   volume+=x*(v*n-w*m)+y*(w*l-u*n)+z*(u*m-v*l);
+  }
+  assert.ok(Number.isFinite(volume)&&volume>0,name);
+ }
 });
 
 test('seated straps have closed seams and each slider lies in its own plane',()=>{
@@ -316,13 +353,7 @@ test('seated straps have closed seams and each slider lies in its own plane',()=
   const harness=chestHarness(side);
   let sliders=0;
   for(const {name,vertices,triangles} of harness){
-   const edges=new Set();
-   for(const face of triangles)for(let k=0;k<3;k++){
-    const a=face[k],b=face[(k+1)%3],key=a+','+b;
-    assert.ok(a!==b&&!edges.has(key),name+' duplicate edge');
-    edges.add(key);
-   }
-   for(const edge of edges)assert.ok(edges.has(edge.split(',').reverse().join(',')),name+' open seam');
+   checkSeams(name,triangles);
    if(!name.endsWith(' adjuster'))continue;
    sliders++;
    // Opposite points of each circular cross section give the centre
@@ -762,10 +793,12 @@ test('the tailored portraits have no exposed pinholes during the handover',
   }
   assert.deepEqual(row.rook,[],'Rook opening at '+i);
   assert.deepEqual(row.kade,row.diagonal,'enclosed opening at '+i);
-  // Native masks at 126–129 show two exterior notches. Check the
-  // one-pixel tip of each against the specific pair of materials.
+  // The fitted rim meets the jacket in projection at 93–96. Its tip
+  // opens to the exterior at (1136,391). Keep the four-neighbour
+  // test above and admit only these individual exterior corners.
   for(const gap of row.diagonal){
-   const expected=i===127?[127,1173,339,1,'head','equipment']:
+   const expected=i>=93&&i<=96?[i,1135,392,1,'jacket','pauldron-scored']:
+    i===127?[127,1173,339,1,'head','equipment']:
     [128,1414,396,1,'equipment','pauldron-scored'];
    assert.deepEqual([i,gap.x,gap.y,gap.pixels,...gap.parts],expected);
   }

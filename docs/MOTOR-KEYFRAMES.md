@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Kade’s reaching arm](http://127.0.0.1:9222/socket/timing.html) · [Braced shoulder views](http://127.0.0.1:9222/socket/shoulder/index.html) · [Braced arms](http://127.0.0.1:9222/brace/timing.html) · [Earlier reach](http://127.0.0.1:9222/load/timing.html) · [Earlier mounts](http://127.0.0.1:9222/saddle/timing.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/socket/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/socket/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/socket/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/socket/speech/index.html) · [Between at 144](http://127.0.0.1:9222/socket/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/socket/vowel.html) · [Proportions](http://127.0.0.1:9222/socket/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/socket/voice.mp4) · [Silent](http://127.0.0.1:9222/socket/turn.mp4) · [Opening](http://127.0.0.1:9222/socket/index.html) · [Look down](http://127.0.0.1:9222/socket/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/socket/reach/index.html) · [Push](http://127.0.0.1:9222/socket/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/socket/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/socket/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/socket/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/socket/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Kade’s reaching arm](http://127.0.0.1:9222/bevel/timing.html) · [Reaching shoulder views](http://127.0.0.1:9222/bevel/reaching/index.html) · [Previous shoulder fit](http://127.0.0.1:9222/socket/timing.html) · [Braced shoulder views](http://127.0.0.1:9222/bevel/shoulder/index.html) · [Braced arms](http://127.0.0.1:9222/brace/timing.html) · [Earlier reach](http://127.0.0.1:9222/load/timing.html) · [Earlier mounts](http://127.0.0.1:9222/saddle/timing.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/bevel/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/bevel/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/bevel/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/bevel/speech/index.html) · [Between at 144](http://127.0.0.1:9222/bevel/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/bevel/vowel.html) · [Proportions](http://127.0.0.1:9222/bevel/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/bevel/voice.mp4) · [Silent](http://127.0.0.1:9222/bevel/turn.mp4) · [Opening](http://127.0.0.1:9222/bevel/index.html) · [Look down](http://127.0.0.1:9222/bevel/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/bevel/reach/index.html) · [Push](http://127.0.0.1:9222/bevel/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/bevel/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/bevel/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/bevel/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/bevel/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,13 +21,14 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/socket" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/socket" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/socket" "$costume" --supersample --inspect-rook
-node scripts/play/motor-blocking.mjs "$out/socket" "$costume" --supersample --inspect-shoulder
-node scripts/play/motor-mouth-review.mjs "$out/socket/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/socket/neutral"
-node scripts/play/motor-blocking.mjs "$out/socket" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/bevel" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/bevel" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/bevel" "$costume" --supersample --inspect-rook
+node scripts/play/motor-blocking.mjs "$out/bevel" "$costume" --supersample --inspect-shoulder
+node scripts/play/motor-blocking.mjs "$out/bevel" "$costume" --supersample --inspect-reaching
+node scripts/play/motor-mouth-review.mjs "$out/bevel/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/bevel/neutral"
+node scripts/play/motor-blocking.mjs "$out/bevel" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -789,7 +790,7 @@ Across 19 sections per arm sampled along two axes, the largest span changes rela
 3. Ease the pocket and front of the sleeve under the plate. Reduce the temporary clavicle lift by 0.035 radians and the ending elevation by 0.020 radians. Solve the original two-link arm to the same contact. The hand trajectory stayed fixed to numerical precision. Measure movement and collisions again after this change.
 4. In the comparison, Show joints projects the recorded joint centres over the video. Check the elbow at 119 and the shoulder high point at 131. The two recordings have their own projections. Verify them against all four measured stills before encoding the review. The four-angle inspection linked elsewhere shows the braced side.
 
-Rebuild the current film as above and use /brace/ from f6d8b5f3 for the baseline. Keep the measured handover data and portrait models outside the repository.
+Rebuild the /socket/ film at c15e14c7 and use /brace/ from f6d8b5f3 for the baseline. Keep the measured handover data and portrait models outside the repository.
 
 ~~~sh
 node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
@@ -801,6 +802,25 @@ node scripts/play/motor-timing-review.mjs "$out/brace" "$out/socket" --socket
 ~~~
 
 The measured displacement fell from 22.36 to 8.63 mm. The elbow now crosses halfway three frames after the wrist. Its peak speed is 0.179 m/s and the later peak is 70 percent as large. Estimated peak moments are 4.96, 2.14 and 0.15 Nm for shoulder, elbow and wrist. Both guards retain support and remain rigid throughout the 160 frames. The shoulder centre at Reach is 34 px from its guide, previously 40. Across the three distinct poses, mean plate contour error increased from 12.38 to 13.74 px and detail error from 18.69 to 20.04 px. The opening is the weakest match. The appearance of the bend still needs Jeremy’s review.
+
+### Working guard and sleeve
+
+[Compare the two takes](http://127.0.0.1:9222/bevel/timing.html) · [Reaching side at frame 132](http://127.0.0.1:9222/bevel/reaching/index.html) · [Braced side](http://127.0.0.1:9222/bevel/shoulder/index.html)
+
+1. Check the limb from the shot camera and the outside. Identify the visible triangles under the ceramic using the posed mesh, the actor transform and the same camera projection. In the opening, the dark rounded projection around (1090, 520) belonged to the padded roll. The lit stepped edge farther left belonged to the sleeve pocket. They have different supports, so moving the arm as a whole would move the key without addressing either edge.
+2. Fit the rim in the unposed panel. Mark the contour in sixteen directions and the five detail locations on each of the three distinct guide poses. Fit a stepped cut of up to 24 mm on the lower part of the reaching shell. Compress the front of the cushion separately, leaving the contact with the strap and sleeve. Preserve the original ceramic vertex ordering for the registered landmarks.
+3. Use the 69 by 37 archive grid to build a local tangent frame for each raised feature. Sweep a beveled rim, recessed channels, broken rib and fasteners on the outer panel. Add a small navy pennant. Include the hardware in the rigid mount and collision check. Test seam pairing, orientation, decoded triangle area and contact. Keep the original neutral model separate.
+4. Vary the mounting transform and travel while penalizing separation, drift and changes in the painted outlines. Evaluate actual posed intersections and inspect the supersampled frames. Keep the selected transform in guards.json. The final reach has no change in its recorded joint or hand paths from /socket/. The crown now sits up to 24.10 mm above the highest point of the upper sleeve along the chest axis, previously 20.73 mm. This compares two surface extrema and does not measure open space under the plate. The opening lower contour still extends 33 px beyond the painted guide, down from 48. For the working guard, mean absolute outline error fell from 15.35 to 14.29 px and landmark error from 23.83 to 22.83 px. Both guards together measure 13.21 and 19.54 px respectively. These are image measurements only. Judge the impression of a second bend during playback.
+
+Use the current wardrobe and film commands at the top. Compare against /socket/ from c15e14c7 with the earlier h5 wardrobe. Use the same local landmark and motion datasets as above.
+
+~~~sh
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/bevel"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/socket" "$out/bevel" "$out/ids" "$models" --arms --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/bevel"
+node scripts/play/motor-timing-review.mjs "$out/socket" "$out/bevel" --bevel
+~~~
 
 ## Motion reference
 

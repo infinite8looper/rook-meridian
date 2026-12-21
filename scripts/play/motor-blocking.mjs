@@ -271,9 +271,10 @@ function pose(room,fit,time){
   run('motorCast').draw({...actor},room.age,{mesh(){}});
   const world=q=>runMount(q,actor.pos,V.basis(actor.yaw),1);
   const plate=models.kade.mesh.p;
-  const surface=models.kade.guardShells[0];
+  const side=working?1:0;
+  const surface=models.kade.guardShells[side];
   const corners=guardIndices(surface);
-  const points=corners.map(i=>models.kade.guardVertices[i]);
+  const points=corners.map(i=>models.kade.guardVertices[side][i]);
   const target=[0,1,2].map(k=>points.reduce((s,j)=>s+plate[j+k],0)/points.length);
   room.camera=run('lookAt')(world(V.add(target,inspection)),world(target),inspection[2]<0?.88:.52);
  }
@@ -330,7 +331,8 @@ if(!out||resolve(out)===resolve(source))throw Error('Specify a separate review d
 mkdirSync(out,{recursive:true});
 let room,models,time,inspection;
 const listener=process.argv.includes('--inspect-rook');
-const shoulder=process.argv.includes('--inspect-shoulder');
+const working=process.argv.includes('--inspect-reaching');
+const shoulder=working||process.argv.includes('--inspect-shoulder');
 const costume=process.argv.slice(3).find(v=>!v.startsWith('--'));
 const wardrobe=costume?{rook:join(costume,'rook-17.bin')}:undefined;
 const overrides=costume?{'art/motor-rook-17.webp':join(costume,'motor-rook-17.webp')}:undefined;
@@ -801,21 +803,22 @@ if(workerData?.motorFrame){
 // the arm. The extra views are never used as the scene camera.
 if(shoulder||listener||process.argv.includes('--inspect-grip')){
  if(!armFit)throw Error('Supply the turned cuffs and fitted hand for the inspection');
- const folder=join(out,shoulder?'shoulder':listener?'rook':'grip');
+ const folder=join(out,working?'reaching':shoulder?'shoulder':listener?'rook':'grip');
  mkdirSync(folder,{recursive:true});
  for(const [id,eye] of Object.entries(shoulder?{
   front:[-.13,.04,.54],above:[-.13,.52,.12],thumb:[-.49,.014,.18],edge:[-.23,.08,-.226]
  }:listener?{front:[.54,.135,0],above:[.19,.465,0],
   thumb:[.07,.13,.51],edge:[.47,.013,.21]}:{front:[.45,.11,0],above:[.04,.48,0],
   thumb:[.092,.076,.45],edge:[.41,.013,-.24]})){
-  inspection=eye;
+  inspection=working?[-eye[0],eye[1],eye[2]]:eye;
   const pixels=take(reachCheck.seconds);
   execFileSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pixel_format','rgba','-video_size',rasterSize,
    '-i','pipe:0','-frames:v','1',join(folder,id+'.png')],{input:pixels});
  }
  const sheet=readFileSync('scripts/play/motor-grip.html.in','utf8');
  const [title,caption,...views]=shoulder?[
-  'Kade’s left shoulder','Follow the ceramic rim, the padding underneath it and the inner edge of the harness.',
+  working?'Kade’s reaching shoulder':'Kade’s left shoulder',
+  working?'This is Kade’s right arm, on the left of the full shot. Check where the guard meets the sleeve as she moves the key.':'Follow the ceramic rim, the padding underneath it and the inner edge of the harness.',
   'Front · Harness','Overhead · Shoulder roll','Outside · Sleeve cap','Rear · Lower edge'
  ]:listener?[
   'Rook’s resting hands','Check the exposed wrist behind the forearm, the wristband and the curl of the fingers.',
