@@ -42,7 +42,7 @@ test('the articulated crews keep five digits at each handgrip through the walk',
  }
 });
 
-import {step} from '../scripts/play/apron-walk.mjs';
+import {step,fitWalk} from '../scripts/play/apron-walk.mjs';
 import {apronShadow} from '../scripts/play/apron-shadow.mjs';
 import {orderlyPanels} from '../scripts/play/apron-jacket.mjs';
 
@@ -79,4 +79,46 @@ test('the floor receives the heel and wheel in world space without editing the g
  assert.ok(at(0,0)<70&&at(.338,.83)<60);
  assert.equal(at(-2,-2),218);
  assert.ok(base.pixels.every(q=>q===218));
+});
+
+// A reduced skeleton makes the joint and loading checks reproducible
+// when the private neutral exports are unavailable. The full 08 fits
+// still need to pass apron-sweep with the actual asymmetrical anatomy.
+test('the lead worker transfers load without straightening either arm',()=>{
+ const marks={},xyz=[],layers=[];
+ for(const s of [-1,1]){
+  const prefix=s<0?'left-':'right-';
+  const add=(k,p)=>{marks[prefix+k]=[s*p[0],p[1],p[2]]};
+  add('shoulder',[.182,1.416,-.026]);add('elbow',[.237,1.139,-.041]);add('wrist',[.255,.900,.020]);
+  add('hip',[.106,.910,.007]);add('knee',[.120,.526,-.019]);add('ankle',[.135,.138,-.066]);
+  for(const z of [-.118,.15]){xyz.push(.135*s,0,z);layers.push(4)}
+ }
+ const pose=fitWalk({role:'orderly',marks,xyz,layers});
+ const limits=[];
+ for(let i=0;i<=180;i++){
+  const along=2.65625+i*1.19/180;
+  const fit=pose({along,distance:17,pos:[0,0,along+1.455],grips:s=>[s*.18,.98,along+1.07]});
+  const [a,b]=fit.limbs,load=(a.pelvis[0]+b.pelvis[0])/2;
+  limits.push(load);
+  assert.ok((a.pelvis[2]-b.pelvis[2])*(a.shoulder[2]-b.shoulder[2])<1e-8);
+  for(const side of fit.limbs){
+   const {shoulder,elbow,wrist}=side;
+   const distance=(q,r)=>Math.hypot(...q.map((x,k)=>x-r[k]));
+   const reach=distance(shoulder,wrist)/(distance(elbow,wrist)+distance(shoulder,elbow));
+   assert.ok(reach<=.963&&reach>.84,'arm extension '+reach);
+   assert.ok(Math.abs(wrist[2]+fit.origin[2]-along-1.127)<1e-9);
+   if(side.lift>.06)assert.ok(side.side*load<0,'weight over supporting leg');
+  }
+ }
+ assert.ok(Math.min(...limits)<-.03&&Math.max(...limits)>.03);
+});
+
+import {transfer} from '../scripts/play/apron-transfer.mjs';
+test('the second painted key has independent joint marks in the same framing',()=>{
+ assert.equal(transfer.width,guide.width);
+ assert.equal(transfer.height,guide.height);
+ assert.equal(transfer.at-guide.at,5/16);
+ assert.equal(Object.keys(transfer.marks).length,20);
+ for(const [x,y] of Object.values(transfer.marks))
+  assert.ok(x>0&&x<guide.width&&y>0&&y<guide.height);
 });

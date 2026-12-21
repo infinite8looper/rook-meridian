@@ -10,6 +10,14 @@ const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0);
 const mix=(a,b,t)=>a+(b-a)*t;
 const ramp=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const tilt=a=>[1,0,0,0,Math.cos(a),-Math.sin(a),0,Math.sin(a),Math.cos(a)];
+// Rotate pelvis and chest in opposition about the loaded hip. Keep head
+// roll small so that gaze and the hands stay stable against the trolley.
+function orient(lean,roll,yaw){
+ const a=Math.sin(lean),b=Math.cos(lean),c=Math.sin(roll),d=Math.cos(roll);
+ const e=Math.sin(yaw),f=Math.cos(yaw);
+ return [d*f,c*-b+d*e*a,c*a+d*e*b,c*f,d*b+c*e*a,-d*a+c*e*b,-e,f*a,f*b];
+}
+const softLow=(a,b,s)=>(a+b-Math.hypot(a-b,s))*.5;
 const turn=(R,a,i)=>a[0]*R[i]+a[1]*R[i+1]+a[2]*R[i+2];
 const apply=(R,a)=>[turn(R,a,0)+R[9],turn(R,a,3)+R[10],turn(R,a,6)+R[11]];
 const rigid=(R,p,q)=>[...R,q[0]-turn(R,p,0),q[1]-turn(R,p,3),q[2]-turn(R,p,6)];
@@ -33,9 +41,12 @@ export function step(along,distance,near,porter){
  const u=((along-2.65625)/stride+(near===porter?.053:.553)+3)%1;
  const v=Math.max(0,(u-.56)/.44);
  const active=ramp(Math.min(along,distance-along)/.39);
- return {z:active*stride*(.27-u+ramp(v)),
-   lift:active*.064*Math.sin(Math.PI*v)**2,
-   angle:active*(.775*(ramp((u-.405)/.155)-ramp((u-.58)/.26))
+ // Hold the boot behind the passing knee until the loaded leg
+ // approaches midstance. Preserve stance velocity at both joins.
+ const follow=v-(porter?.061:.041)*Math.sin(Math.PI*v)**2;
+ return {u,active,z:active*stride*(.27-u+ramp(follow)),
+   lift:active*(porter?.074:.065)*Math.sin(Math.PI*v)**2,
+   angle:active*(.73*(ramp((u-.405)/.155)-ramp((u-.672)/.27))
     -.120*(1-ramp(u/.125)+ramp((u-.84)/.16)))};
 }
 function body(cast){
@@ -52,25 +63,36 @@ function body(cast){
  return {cast,porter,sides};
 }
 function solve({cast,porter,sides},actor){
- const origin=[0,0,actor.pos[2]+(porter?-.047:.066)];
+ const origin=[0,0,actor.pos[2]+(porter?-.034:.029)];
+ const {u,active}=step(actor.along,actor.distance,true,porter);
+ const phase=(u-.031)*Math.PI*2;
+ const load=active*Math.sin(phase),reach=active*Math.cos(phase);
+ const pivot=[0,.92,0],sway=load*(porter?.036:.033);
+ const shift=[sway,0,-.006*active*Math.sin(2*phase)];
+ const pelvic=orient(0,.037*load,-.066*reach);
+ const level=rigid(pelvic,pivot,plus(pivot,shift));
  const gait=sides.map(({A,side,sole,H,thigh,shin})=>{
   const {z,lift,angle}=step(actor.along,actor.distance,side>0,porter);
   const rot=tilt(angle);
   let lo=Infinity;
   for(const [y,z] of sole)lo=Math.min(lo,y*rot[4]+z*rot[5]);
-  const ankle=[side*.115,lift-lo,z-.04];
-  const dy=ankle[1]-H[1]+Math.sqrt((thigh+shin-.002)**2-(ankle[0]-H[0])**2-(ankle[2]-H[2])**2);
+  const ankle=[side*(porter?.097:.105),lift-lo,z-.024];
+  const hip=apply(level,H);
+  const dy=ankle[1]-hip[1]+Math.sqrt((thigh+shin-.002)**2-(ankle[0]-hip[0])**2-(ankle[2]-hip[2])**2);
   return {ankle,dy,lift,shoe:rigid(rot,A,ankle),angle};
  });
- const delta=Math.min(-.009,...gait.map(g=>g.dy));
- const pivot=[0,.92,0],hip=rigid(tilt(0),pivot,plus(pivot,[0,delta,0]));
+ // Soften loading onto the supporting knee, peaking slightly after
+ // heel strike. Stay below both hard extension limits, even at toe-off.
+ const bounce=-.008-.029*active*Math.cos(phase-.27)**2;
+ shift[1]=softLow(bounce,softLow(gait[0].dy,gait[1].dy,.009),.010);
+ const hip=rigid(pelvic,pivot,plus(pivot,shift));
  // Limit the forward lean to the range of each actor’s bent arms.
  // The four grip centres stay fixed to the handles throughout.
  const wristFor=side=>plus(minus(actor.grips(side),origin),[0,porter?.047:.072,porter?-.043:.057]);
- const bend=theta=>rigid(tilt(theta),pivot,apply(hip,pivot));
- const tiltLimit=porter?.147:.089;
+ const bend=theta=>rigid(orient(theta,-.017*load,.052*reach),pivot,apply(hip,pivot));
+ const tiltLimit=(porter?.163:.073)+.008*active*Math.sin(2*phase-.66);
  const acceptable=theta=>sides.every(({side,S,upper,lower})=>
-   mag(minus(wristFor(side),apply(bend(theta),S)))<.992*(upper+lower));
+   mag(minus(wristFor(side),apply(bend(theta),S)))<(porter?.978:.962)*(upper+lower));
  let target=tiltLimit;
  if(!acceptable(target)){
   let far=tiltLimit+(porter?.20:-.20);
@@ -82,12 +104,12 @@ function solve({cast,porter,sides},actor){
   target=far;
  }
  const torso=bend(target);
- const nape=[0,1.496,-.016],skull=rigid(tilt(porter?.032:.02),nape,apply(torso,nape));
+ const nape=[0,1.496,-.016],skull=rigid(orient(porter?.032:.02,-.006*load,.021*reach),nape,apply(torso,nape));
  const limbs=sides.map(({side,S,E,W,H,K,A,upper,lower,thigh,shin},i)=>{
   const {ankle,shoe,lift,angle}=gait[i],shoulder=apply(torso,S),pelvis=apply(hip,H);
   const knee=hinge(pelvis,ankle,[side*.03,0,1],thigh,shin);
   const wrist=wristFor(side);
-  const elbow=hinge(shoulder,wrist,porter?[side*.12,-1,-.47]:[side*.56,-.14,-1],upper,lower);
+  const elbow=hinge(shoulder,wrist,porter?[side*.12,-1,-.47]:[side*1.28,-.19,-.79],upper,lower);
   return {side,shoulder,elbow,wrist,pelvis,knee,ankle,shoe,lift,angle,
    thigh:align(H,K,pelvis,knee),shin:align(K,A,knee,ankle),
    upper:align(S,E,shoulder,elbow),lower:align(E,W,elbow,wrist)};
@@ -144,15 +166,19 @@ function skin({xyz,layers,colors8,tri},{torso,skull,hip,limbs,porter}){
  }
  return {p,n,c,e:new Float32Array(layers.length),castIndex:tri,castRevision:1};
 }
+export function fitWalk(cast){
+ const skeleton=body(cast);
+ return actor=>solve(skeleton,actor);
+}
 export function walkers(dir,draw=true){
  const crew=Object.fromEntries(['porter','orderly'].map(role=>{
   const data=deserialize(readFileSync(join(dir,role+'.bin')));
   if(data.role!==role)throw Error('Wrong walking asset');
-  return [role,body(data)];
+  return [role,{cast:data,pose:fitWalk(data)}];
  }));
  const fits={},shadow=draw&&apronShadow();
  function pose(a){
-  if(crew[a.role])fits[a.role]=solve(crew[a.role],a);
+  if(crew[a.role])fits[a.role]=crew[a.role].pose(a);
  }
  function adjust(m){
   if(shadow)shadow.floor(m);

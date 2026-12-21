@@ -1,0 +1,27 @@
+{
+  "at": 26.3125,
+  "width": 1672,
+  "height": 941,
+  "marks": {
+    "porterHead": [398,333],
+    "porterNearShoulder": [393,419],
+    "porterNearElbow": [418,497],
+    "porterNearWrist": [491,547],
+    "porterNearHip": [372,577],
+    "porterNearKnee": [377,697],
+    "porterNearAnkle": [379,838],
+    "porterFarKnee": [439,661],
+    "porterFarAnkle": [336,744],
+    "orderlyHead": [1186,328],
+    "orderlyNearShoulder": [1201,398],
+    "orderlyNearElbow": [1173,439],
+    "orderlyNearWrist": [1152,486],
+    "orderlyFarShoulder": [1133,389],
+    "orderlyFarElbow": [1102,427],
+    "orderlyFarWrist": [1079,475],
+    "orderlyNearKnee": [1208,611],
+    "orderlyNearAnkle": [1211,710],
+    "orderlyFarKnee": [1161,609],
+    "orderlyFarAnkle": [1126,676]
+  }
+}

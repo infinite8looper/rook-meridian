@@ -1,4 +1,4 @@
-// Offline primary-camera review. Render 24 independent times, no pose
+// Offline primary-camera review. Render 90 independent times, no pose
 // interpolation or retiming in the encoder. Each worker owns its game VM.
 import {spawn,execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {footboard} from './apron-scene.mjs';
 const [patient,bin,out,jobs='1',slot,tmp]=process.argv.slice(2);
-const workers=Number(jobs),width=1280,height=720,hz=16,count=24;
+const workers=Number(jobs),width=1280,height=720,hz=60,count=90;
 if(!out||!Number.isInteger(workers)||workers<1||workers>count)throw Error('Pass patient-standing-08, the crew cache, output folder and worker count');
 if(slot!==undefined){
  const study=footboard(patient,{width,height,crew:bin});
