@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Motion capture](http://127.0.0.1:9222/balance/motion.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/balance/speech/index.html) · [Between at 144](http://127.0.0.1:9222/balance/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/balance/vowel.html) · [Proportions](http://127.0.0.1:9222/balance/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/balance/voice.mp4) · [Silent](http://127.0.0.1:9222/balance/turn.mp4) · [Opening](http://127.0.0.1:9222/balance/index.html) · [Look down](http://127.0.0.1:9222/balance/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/balance/reach/index.html) · [Push](http://127.0.0.1:9222/balance/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/balance/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/balance/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/balance/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/balance/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Motion capture](http://127.0.0.1:9222/gaze/motion.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/gaze/speech/index.html) · [Between at 144](http://127.0.0.1:9222/gaze/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/gaze/vowel.html) · [Proportions](http://127.0.0.1:9222/gaze/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/gaze/voice.mp4) · [Silent](http://127.0.0.1:9222/gaze/turn.mp4) · [Opening](http://127.0.0.1:9222/gaze/index.html) · [Look down](http://127.0.0.1:9222/gaze/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/gaze/reach/index.html) · [Push](http://127.0.0.1:9222/gaze/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/gaze/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/gaze/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/gaze/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/gaze/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,12 +21,12 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/balance" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/balance" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/balance" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/balance/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/balance/neutral"
-node scripts/play/motor-blocking.mjs "$out/balance" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/gaze" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/gaze" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/gaze" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/gaze/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/gaze/neutral"
+node scripts/play/motor-blocking.mjs "$out/gaze" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -491,6 +491,41 @@ Search a smooth additive translation over frames 68–159, allowing the skull to
 Keep four-connected empty components in gaps.json even for open silhouettes. A new single pixel at (1182, 340) on frame 115 reaches the exterior diagonally through (1181, 339). The visible cheek above lies about 1134 mm from the camera and the jacket below at 1262 mm. Check diagonal reachability from the crop edge separately. Test the verified location and materials and investigate any new components. This camera audit cannot detect every collision or prove a sealed mesh.
 
 **Next review**. Mean facial landmark error at reach is 2.55 px compared with 2.59 previously. At the open vowel it increased from 2.65 to 3.22 px. The independent intermediate remains off at 20.23 px compared with 20.09. Review her downward gaze, which can look shut, and the relative movement of chin, jaw and eyes against the fixed images. Keep the upper lip profile, hair lighting and garment detail open for review. Do not infer approval from the timing or triangle checks.
+
+### Kade’s downward gaze
+
+[Compare both takes with the painted eyes](http://127.0.0.1:9222/gaze/timing.html) · [Motion capture](http://127.0.0.1:9222/gaze/motion.html) · [Independent frame 144](http://127.0.0.1:9222/gaze/proportions.html#vowel-between)
+
+Render the earlier take from 64e8c283 under "$out/balance" and the revision under "$out/gaze" with the same v15 close-up wardrobe. Keep the painted guides fixed. Use the KTH archive below and the face models already used for portrait comparison.
+
+~~~sh
+cmp "$out/balance/sweep.json" "$out/gaze/sweep.json"
+node scripts/play/motor-blocking.mjs "$out/coverage" "$costume" --audit-gaps
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/gaze"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/balance" "$out/gaze" "$out/ids" "$models" --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/gaze"
+node scripts/play/motor-timing-review.mjs "$out/balance" "$out/gaze" --gaze
+~~~
+
+1. Diagnose apparent closure with unlit material IDs. Both lids hid most of each eye even before shading. The estimated lash shadow also saturated on the downward look. Red identifies the eye material, green selects the globe and blue stores radial distance in the rotating eye. Count samples inside 6 mm after depth testing at 1672 × 941. This estimates visible iris including pupil, independent of skin colour and the ceiling reflection. It does not identify the pupil in the painting.
+2. Compare lifting the upper rim alone with moving the lower rim as well. An upper lift alone moved the centre upward and exposed too much white. Share about 3 mm of extra opening between the two rims at full downward gaze, fade into the pinned corners and follow the curvature from the already posed lid. Apply the correction before the signed triangle solve. Scale the occlusion with the new opening, soften the lower shadow and restore the dark brow and crease. Keep the eyes aimed at the key.
+3. Pass the fraction of the downward look remaining after blink closure from the rig. The fitted rims contribute nothing at peak blink. The neutral export and normal game draw do not install this portrait callback. Kade has no full blink in this 160-frame shot. The synthetic test checks the zero contribution at closure separately.
+4. For a baseline, run the new coverage audit with the prior motor-face-fit.mjs and motor-portrait.mjs. In gaps.json, eyes lists the two globes in rig order. Keep angular motion, reach, contacts, audio and voice controls fixed. Both sweep.json and the compressed audio stream matched byte for byte.
+
+| Frame | Original iris pixels | Revised iris pixels |
+| --- | ---: | ---: |
+| 0 | 43 / 58 | 43 / 58 |
+| 64 | 14 / 14 | 33 / 33 |
+| 103 | 14 / 9 | 34 / 39 |
+| 119 | 17 / 7 | 34 / 39 |
+| 132 | 13 / 11 | 33 / 31 |
+| 144 | 14 / 13 | 34 / 36 |
+| 159 | 15 / 17 | 36 / 41 |
+
+**Limits**. From frame 24 onward both irises expose at least 28 native pixels. The 160 frames show no flipped facial triangles, inward shading or dental, lining or tongue breakthroughs. The same diagonal opening at 115 and two hair-adjacent pixels at 145 and 153 remain. Mean detected landmark error at reach improved from 2.55 to 2.42 px and at push from 3.90 to 3.69 px. The glance went from 2.32 to 2.37 px and the open vowel from 3.22 to 3.51 px. The independent between pose still misses by 19.94 px. Inspect the lower lid line, pointed upper lip, hairline and jaw manually.
+
+**Eye tracking lead**. [Wolak et al.](https://robot.neu.edu/publication/wolak-2024-anticipatory/) compared gaze toward the object and transfer location in over 3,600 trials with motion capture and eye tracking. Distinguish the giver and receiver when testing attention timing. No raw eye tracks from this paper entered the fit. The wrist and head comparison still uses Handovers@RPL.
 
 ## Motion reference
 

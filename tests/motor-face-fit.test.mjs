@@ -12,6 +12,32 @@ function lip(){
   orbits:[{center:[.032,1.61,.088],radius:[.015,.016,.015]}]};
 }
 const rest=[1,0,0,0,0,1,0,0,0,0,1,0];
+test('looking down separates both rims along the globe without pulling the corner',()=>{
+ const m=lip();
+ m.xyz=new Float64Array([.032,1.615,.103,.032,1.605,.103,.046,1.610,.103]);
+ m.blink.set([1,-.1,.02]);
+ // No triangle bridges the aperture between the two margins.
+ m.mesh.castIndex=[];
+ m.mouth.fill(0);
+ const relax=fitFace(m),close=.0097*.78;
+ const p=m.xyz.slice();
+ for(let j=0;j<9;j+=3)p[j+1]-=close*m.blink[j/3];
+ const before=p.slice();
+ relax(p,rest,close,1);
+ assert.ok(p[1]-before[1]>.001&&before[4]-p[4]>.001);
+ assert.ok(Math.abs(p[1]+p[4]-before[1]-before[4])<.0002);
+ assert.deepEqual(p.slice(6),before.slice(6));
+ for(const j of [0,3]){
+  const depth=q=>q[j+2]+(q[j+1]-1.61)**2/(2*.016);
+  assert.ok(Math.abs(depth(p)-depth(before))<1e-8);
+ }
+ assert.ok(m.lidShade>.35&&m.lidShade<.55);
+ // The rig removes the glance contribution entirely at peak blink.
+ const blink=before.slice();
+ relax(blink,rest,.0097,0);
+ assert.deepEqual(blink,before);
+ assert.equal(m.lidShade,1);
+});
 test('facial correction preserves rest triangles and repairs only the mobile corner',()=>{
  const m=lip(),relax=fitFace(m);
  const p=m.xyz.slice();

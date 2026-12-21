@@ -33,6 +33,14 @@ export function headMattes(wardrobe,detailed=false){
      target.c[3*i]=(groups?groups[i]:3)/(detailed?32:12);
      target.c[3*i+1]=.25;
      target.c[3*i+2]=.75;
+     if(detailed&&groups?.[i]===7){
+      // The skin and lids still write depth. Measure only the part of
+      // each globe seen by the camera, in its own rotating coordinates.
+      const side=m.first[i]-66,o=m.orbits[side].center;
+      const r=Math.hypot(m.xyz[3*i]-o[0],m.xyz[3*i+1]-o[1]);
+      target.c[3*i+1]=side;
+      target.c[3*i+2]=Math.min(1,r/.012);
+     }
     }
    };
    paint(mesh,ids.get(mesh));
@@ -44,6 +52,21 @@ export function headMattes(wardrobe,detailed=false){
   for(let i=0;i<r.depth.length;i++)if(!r.depth[i])r.frame.data.fill(0,i*4,i*4+3);
  }
  return {illuminate,optics};
+}
+
+// Radius is interpolated from the same vertices as the iris pigment.
+// Count the central 6 mm, excluding the outer fade of the limbal ring.
+export function visibleEyes(rgba,width,box){
+ const [left,top,w,h]=box;
+ const eyes=[{globe:0,iris:0},{globe:0,iris:0}];
+ for(let y=top;y<top+h;y++)for(let x=left;x<left+w;x++){
+  const j=4*(y*width+x);
+  if(Math.round(rgba[j]*32/255)!==7)continue;
+  const eye=eyes[+(rgba[j+1]>=128)];
+  eye.globe++;
+  if(rgba[j+2]<128)eye.iris++;
+ }
+ return eyes;
 }
 
 function enclosed(rgba,width,height,box,target,exterior=null){

@@ -3,7 +3,7 @@ import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
 import {headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
-import {backgroundGaps,diagonalOpenings,collarPatches} from '../scripts/play/motor-matte.mjs';
+import {backgroundGaps,diagonalOpenings,collarPatches,visibleEyes} from '../scripts/play/motor-matte.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -615,6 +615,14 @@ for(const variant of ['standard','tailored']){
 });
 }
 
+test('iris coverage counts only the exposed globe inside the portrait',()=>{
+ // A covered sample, a left iris outside the crop, then a row with
+ // the edge of the iris, sclera and opposite eye.
+ const pixels=Uint8Array.of(32,0,0,255,56,255,0,255,0,0,0,255,
+  56,0,127,255,56,0,128,255,56,255,0,255);
+ assert.deepEqual(visibleEyes(pixels,3,[0,1,3,1]),[{globe:2,iris:1},{globe:1,iris:1}]);
+});
+
 test('the tailored portraits have no exposed pinholes during the handover',
  {skip:!process.env.ROOK_FIT_COSTUME},t=>{
  const out=mkdtempSync(join(tmpdir(),'rook-coverage-'));
@@ -624,6 +632,13 @@ test('the tailored portraits have no exposed pinholes during the handover',
  assert.equal(rows.length,160);
  for(const [i,row] of rows.entries()){
   assert.equal(row.frame,i);
+  // She looks down without blinking in this take. An earlier lid
+  // fit left as few as seven pixels of iris visible at mid-lean.
+  assert.equal(row.eyes.length,2);
+  for(const {iris,globe} of row.eyes){
+   assert.ok(iris>=20&&globe>=45,'lost downward gaze at '+i);
+   if(i>=24)assert.ok(globe<145,'overexposed sclera at '+i);
+  }
   assert.deepEqual(row.rook,[],'Rook opening at '+i);
   assert.deepEqual(row.kade,row.diagonal,'enclosed opening at '+i);
   // Only the one-pixel exterior notch between the cheek and shoulder

@@ -64,11 +64,11 @@ export function fitPortrait(m,groom,shadeFace){
   const crease=bell((y-margin-3.9)/1.5)*ease((z-9)/5)*ease((17-Math.abs(x))/7);
   const brow=ease((y-7)/4)*ease((23-y)/6)*ease((z-6)/7)*ease((24-Math.abs(x))/6);
   const arch=14+1.2*Math.sin(.158*x)-.009*x*x;
-  const hair=bell((y-arch)/2.6)*ease((20-Math.abs(x))/7);
+  const hair=bell((y-arch)/3.3)*ease((20-Math.abs(x))/7);
   for(let k=0;k<3;k++){
    let c=albedo[j+k];
    c+=brow*(Math.max(c,[.49,.286,.19][k])-c)*.66;
-   albedo[j+k]=c*(1-brow*hair*.74)*(1-.68*lash)*(1-.13*crease);
+   albedo[j+k]=c*(1-brow*hair*.91)*(1-.83*lash)*(1-.25*crease);
   }
  }
  if(groom){

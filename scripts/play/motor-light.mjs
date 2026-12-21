@@ -152,7 +152,7 @@ export function apronLight(room,actors,faces){
      bright*=.89;
      cool*=.67;
     }
-    if(blink[i]<0)light*=1-.41*min(1,-blink[i]*14);
+    if(blink[i]<0)light*=1-(rook?.41:.24)*min(1,-blink[i]*14);
    }
    // Both irises rotate in their own globe frames. Estimate lash
    // occlusion in those coordinates and the glint in the viewing frame.
@@ -182,6 +182,13 @@ export function apronLight(room,actors,faces){
     const aperture=1-.78*(m.lidShade||0);
     light*=aperture;
     bright=(.47*glint+1.42*spark*iris)*aperture**2;
+    if(!rook){
+     // The shelf above the key bounces warm light into the iris.
+     // Limit the whites under the lash line as the eyes turn down.
+     const shade=m.lidShade||0;
+     light*=1+shade*(1.16*iris-.48);
+     warm=.09*aperture*shade;
+    }
    }
    if(m.lipShade?.[i]){
     const inside=m.lipShade[i]/255;

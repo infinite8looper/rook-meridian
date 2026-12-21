@@ -113,8 +113,28 @@ export function fitFace(m){
    round.push([j,-x*skin*(.16+.24*side),skin*lift,skin*forward]);
   }
  }
+ // The downward glance was opening a slit only at the bottom of
+ // each globe. Share the additional aperture between the two rims.
+ // The signed lower weights are roughly a tenth of the upper ones.
+ // Fade before the canthi so the eye corners stay on the skull.
+ const lids=[];
+ if(m.role==='kade')for(let i=0;i<active.length;i++){
+  if(!active[i]||!blink[i])continue;
+  const j=i*3,b=blink[i];
+  const dy=b*(b>0?.00156:.015);
+  const distance=Math.abs(xyz[j]-m.orbits[+(xyz[j]<0)].center[0]);
+  const taper=1-ease((distance-.005)/.008);
+  if(taper)lids.push([j,dy*taper,b,xyz[j+1]-m.orbits[0].center[1]]);
+ }
  const surface=patch(m,active);
- return function relax(p,f,close){
+ return function relax(p,f,close,down=0){
+  // Follow the cornea from the already posed height, then include
+  // both rims in the same triangle repair as the rest of the face.
+  if(down)for(const [j,dy,b,y] of lids){
+   const v=dy*down,w=-v*(y-close*b+.5*v)/m.orbits[0].radius[1];
+   for(let k=0;k<3;k++)p[j+k]+=f[4*k+1]*v+f[4*k+2]*w;
+  }
+
   // Apply before the signed-area solve so all corrected triangles
   // participate in the same winding and normal checks as speech.
   if(m.rounding)for(const [j,x,y,z] of round){
@@ -122,7 +142,8 @@ export function fitFace(m){
   }
   // Occlude the globe as the eyelids meet. Keep the globe and lashes
   // separate so a downward glance cannot illuminate the lid margin.
-  m.lidShade=ease((close/(m.role==='rook'?.0078:.0097)-.13)/.76);
+  const opening=lids.length?.30*down:0;
+  m.lidShade=ease((close/(m.role==='rook'?.0078:.0097)-opening-.13)/.76);
 
   for(let iter=0;iter<14;iter++){
    let count=0;

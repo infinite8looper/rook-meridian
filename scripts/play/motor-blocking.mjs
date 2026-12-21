@@ -6,7 +6,7 @@ import {fitGrip,enamel} from './motor-grip.mjs';
 import {hangarAir} from './motor-lens.mjs';
 import {slideTravel,reachLift,headTravel,headLean} from './motor-reach.mjs';
 import {faceAudit} from './motor-folds.mjs';
-import {headMattes,backgroundGaps,diagonalOpenings,collarPatches} from './motor-matte.mjs';
+import {headMattes,backgroundGaps,diagonalOpenings,collarPatches,visibleEyes} from './motor-matte.mjs';
 import {apronLight} from './motor-light.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
@@ -440,7 +440,7 @@ if(auditGaps){
   // Keep glimpses through the hair for visual review, separate from
   // patches enclosed by the clothing alone.
   const hairEdge=({parts})=>parts.some(p=>['hair','locks','wisps'].includes(p));
-  rows.push({frame:i,rook:gaps([170,0,575,505]),kade,diagonal,
+  rows.push({frame:i,rook:gaps([170,0,575,505]),kade,diagonal,eyes:visibleEyes(pixels,width,box),
    collar:collar.filter(p=>!hairEdge(p)),fringe:collar.filter(hairEdge)});
  }
  writeFileSync(join(out,'gaps.json'),JSON.stringify(rows));
