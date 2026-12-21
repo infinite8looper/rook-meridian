@@ -164,7 +164,23 @@ export function armCoverage(rgba,width){
   for(let y=545;y<790;y++)if(id(x,y)===material)count++;
   return count;
  };
- return {columns:span.length,padding:span[span.length>>1],exposed,
+ // A strap can vanish into the padded yoke even when every pixel
+ // remains covered. Measure a continuous run on each row through
+ // the two chest straps, including the brass on the webbing.
+ const equipment=materials.indexOf('equipment')+1;
+ const strap=(start,end)=>{
+  let minimum=Infinity;
+  for(let y=450;y<517;y++){
+   let run=0,longest=0;
+   for(let x=start;x<end;x++){
+    run=id(x,y)===equipment?run+1:0;
+    longest=Math.max(longest,run);
+   }
+   minimum=Math.min(minimum,longest);
+  }
+  return minimum;
+ };
+ return {columns:span.length,padding:span[span.length>>1],exposed,straps:[strap(1095,1220),strap(1340,1460)],
   forearm:[210,240,270,300].map(x=>coverage(x,arm)),
   elbow:[570,590,610].map(x=>coverage(x,sleeve))};
 }

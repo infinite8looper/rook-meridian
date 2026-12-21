@@ -1,6 +1,7 @@
 // Offline shoulder fitting. Use the existing 33-section wrist rig and
 // measure its deformed surfaces through the same lens as the rehearsal.
 import {fitNormals} from './motor-face-fit.mjs';
+import {fitYoke,seatedRoll} from './motor-yoke.mjs';
 import {fitArms} from './motor-arms.mjs';
 import {gather,sleeveFlex} from './motor-flex.mjs';
 import {readFileSync} from 'node:fs';
@@ -214,7 +215,8 @@ function register(m,file,portrait=false,guards=null){
    const plate=groups[side].plate??=[];
    if(name==='pauldron')shell.set(i,[side,plate.length]);
    if(name==='pauldron-ink')paint[side].push(plate.length);
-   plate.push(j,x,y,xyz[j+2]);
+   if(name==='pauldron-twill')plate.push(j,...seatedRoll(x,y,xyz[j+2]));
+   else plate.push(j,x,y,xyz[j+2]);
   }
   const add=k=>(groups[side][k]??=[]).push(j);
   if(role==='rook'&&!side&&name==='sleeve'&&y<1.055){
@@ -270,7 +272,11 @@ function register(m,file,portrait=false,guards=null){
   first[b]=first[a];second[b]=second[a];weight[b]=weight[a];
  }
  if(guards&&sleeve.length){gather(m,sleeve);m.flexSleeve=sleeveFlex(m,sleeve)}
- if(skin&&guards)fitArms(m,i=>meta.labels[bytes[offset+10*i+9]]);
+ if(skin&&guards){
+  const part=i=>meta.labels[bytes[offset+10*i+9]];
+  fitArms(m,part);
+  if(role==='kade')fitYoke(m,part);
+ }
  prepared.set(m,groups);
  return groups;
 }

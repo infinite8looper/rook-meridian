@@ -42,6 +42,7 @@ export function dressCoat(model){
  }
  for(const side of ['Right','Left']){
   const arch=model.find(m=>m.name===side+' over shoulder webbing');
+  pocketFlap(model,side);
   model.push(shoulderSupport(arch,side==='Right'?1:-1));
   model.push(shoulderRoll(side==='Right'?1:-1));
   const outer=model.find(m=>m.name===side+' thermal collar');
@@ -58,6 +59,61 @@ export function dressCoat(model){
     outer.triangles.push(...strip);
    }
   }
+ }
+}
+
+// Fit the breast pockets to the actual outer cloth. Cast along the
+// pattern's depth axis before the torso bends, then attach the flap,
+// hem and stitches to the same jacket bones. Dimensions are mm.
+function pocketFlap(model,side){
+ const s=side==='Right'?1:-1;
+ const coat=model.find(m=>m.name==='Outer jacket');
+ const front=coat.triangles.map(f=>f.map(i=>coat.vertices[i]))
+  .filter(f=>f.some(p=>p[1]>=1320)&&f.some(p=>p[1]<=1400)&&f.some(p=>p[2]>0));
+ function depth(x,y){
+  let best=0;
+  for(const [a,b,c] of front){
+   const ax=b[0]-a[0],ay=b[1]-a[1],bx=c[0]-a[0],by=c[1]-a[1];
+   const det=ax*by-ay*bx;
+   if(Math.abs(det)<1e-8)continue;
+   const u=((x-a[0])*by-(y-a[1])*bx)/det,v=(ax*(y-a[1])-ay*(x-a[0]))/det;
+   if(u<0||v<0||u+v>1)continue;
+   best=Math.max(best,(1-u-v)*a[2]+u*b[2]+v*c[2]);
+  }
+  if(!best)throw Error('Breast pocket outside coat');
+  return best;
+ }
+ function face(u,v,d=0){
+  const bevel=ease(8*Math.min(u,1-u,v,1-v));
+  const x=s*(25+78*u+1.6*v),y=1371+13*u-(26+2.6*Math.sin(Math.PI*u))*v;
+  const fold=1.4*Math.sin(13*u+2*v)*v+1.2*Math.cos(6*u);
+  return [x,y,depth(x,y)+3.8+2.3*bevel+fold+d];
+ }
+ function grid(name,finish,w,h,sample){
+  const vertices=[],triangles=[];
+  for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
+   const k=vertices.length;
+   vertices.push(sample(i/w,j/h));
+   if(i&&j)triangles.push([k-w-2,k-1,k],[k-w-2,k,k-w-1]);
+  }
+  if(s<0)for(const f of triangles)f.reverse();
+  model.push({name:side+' pocket '+name,kind:'cloth',layer:'jacket',finish,vertices,triangles});
+ }
+ grid('flap','twill',20,10,face);
+ for(const edge of [0,1]){
+  grid('lip '+edge,'lining',20,1,(u,t)=>face(edge?u:1-u,edge,-7*t));
+  grid('return '+edge,'lining',1,10,(t,v)=>face(edge,edge?v:1-v,-7*t));
+ }
+ for(const v of [.09,.87]){
+  grid('welt '+v,'piping',26,3,(u,t)=>{
+   const r=Math.PI*t;
+   const p=face(u,v);
+   p[1]+=.65*Math.cos(r);p[2]+=.65*Math.sin(r);
+   return p;
+  });
+ }
+ for(let i=0;i<17;i++){
+  grid('lockstitch '+i,'brass',1,1,(u,t)=>face((i+.22+.56*u)/17,.73+.024*t,.38));
  }
 }
 

@@ -4,6 +4,7 @@ import {headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {fitArms} from '../scripts/play/motor-arms.mjs';
+import {seatedRoll} from '../scripts/play/motor-yoke.mjs';
 import {backgroundGaps,diagonalOpenings,collarPatches,visibleEyes} from '../scripts/play/motor-matte.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
@@ -222,6 +223,13 @@ test('close-up facets survive the storage grid and the runtime decoder',
    const labels=meta.labels.map(s=>s==='pauldron-twill'?'sleeve':s==='pauldron'?s:'');
    const file=join(process.env.ROOK_FIT_COSTUME,'kade-19.bin');
    assert.equal(guardCheck({meta:{labels},mesh:{p:xyz,castIndex},xyz},file)(),false,'roll through ceramic');
+   const seated=xyz.slice();
+   for(let i=0;i<meta.vertices;i++){
+    if(labels[bytes[start+10*i+9]]!=='sleeve')continue;
+    const j=i*3;
+    seated.set(seatedRoll(xyz[j],xyz[j+1],xyz[j+2]),j);
+   }
+   assert.equal(guardCheck({meta:{labels},mesh:{p:seated,castIndex},xyz},file)(),false,'seated roll through ceramic');
   }
   const p=packed;
   for(let i=0;i<castIndex.length;i+=3){
@@ -683,6 +691,10 @@ test('the tailored portraits have no exposed pinholes during the handover',
   const {columns,padding,exposed,forearm,elbow}=row.arms;
   assert.ok(columns>=65&&padding>0&&padding<18,'left pad seating at '+i);
   assert.equal(exposed,0,'background between guard and sleeve at '+i);
+  // At frame 121 the reaching strap previously vanished into the
+  // shoulder pad. Also catch the far strap sinking into the support.
+  const [reaching,braced]=row.arms.straps;
+  assert.ok(reaching>=20&&braced>=24,'hidden chest strap at '+i);
   assert.ok(forearm.every(w=>w>=90&&w<116),'Rook forearm at '+i);
   assert.ok(elbow.every(w=>w>=154&&w<180),'Rook elbow at '+i);
   // She looks down without blinking in this take. An earlier lid

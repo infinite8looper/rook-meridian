@@ -1,0 +1,83 @@
+// Bind-space corrections for Kade's seated coat. All distances in
+// metres. The surface IDs and skeleton stay fixed between poses.
+const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+
+// Compress the bottom and back of the left shoulder roll against the
+// braced arm. Keep the front edge under the lip of the rigid ceramic.
+export function seatedRoll(x,y,z){
+ if(x>=0)return [x,y,z];
+ const rear=ease((.009-z)/.059),low=ease((1.407-y)/.084);
+ return [x+(-x-.137)*.21*low*rear,
+  y+.020*low*(.45+.55*rear),z-(z+.021)*.24*low*rear];
+}
+
+// Use the coat's high-frequency weave for the uncharted cloth and
+// webbing. Keep the colours of the original leather and hardware.
+function weave({uv,e},i,u,v,strength){
+ uv[2*i]=u/2048;uv[2*i+1]=v/2048;e[i]=-strength;
+}
+
+export function fitYoke(m,part){
+ const {xyz,mesh,albedo,press,first,weight}=m,layers=[xyz,press.rest,press.end];
+ for(let i=0;i<m.meta.vertices;i++){
+  const j=3*i,x=xyz[j],y=xyz[j+1],z=xyz[j+2],a=Math.abs(x);
+  if(y<1.15)continue;
+  const label=part(i),ramp=ease((y-1.19)/.14);
+  if(label==='pauldron-twill'){
+   weave(mesh,i,596+1300*x+750*z,1470+(1.38-y)*1630+850*z,.86);
+   continue;
+  }
+  if(label==='equipment'){
+   // Follow the sternum through the chest run, returning to the
+   // clavicle across the saddle. Otherwise the advancing shoulder
+   // turns the whole front strap edge-on and buries its adjuster.
+   const front=ease((z-.008)/.057)*ramp,lower=1-ease((y-1.329)/.127);
+   const right=x>0;
+   if(first[i]===65)weight[i]*=1-ease((z+.040)/.093)*ramp*(right?.64:.12);
+   for(const p of layers){
+    p[j]+=front*(Math.sign(x)*(.21*(a-.098)+(right?.006:-.010))-.015*lower);
+    p[j+1]+=.029*front*lower-.001*ease((y-1.48)/.033);
+    p[j+2]+=front*(.012+(right?.34:.21)*(a-.094));
+   }
+   weave(mesh,i,538+1320*x+600*z,1365+(1.51-y)*1430,.75);
+   const fade=albedo[j]>.51?1.21:1.24;
+   for(let k=0;k<3;k++)albedo[j+k]*=fade;
+   continue;
+  }
+  if(label!=='jacket'&&label!=='shirt')continue;
+  // Lift the zip and both pocket flaps with the chest. Fit the knit
+  // independently inside the raised collar, leaving room at the turn
+  // of the neck on the right. Press the yoke down under the webbing.
+  const knit=label==='shirt',front=ease((z-.018)/.033)*ramp;
+  const lift=ease((z-.018)/.052)*ramp*(1-ease((a-.023)/.055))*(1-ease((y-1.40)/.084));
+  const throat=ease((y-1.401)/.054)*ease((z+.035)/.061)*ease((.085-a)/.034);
+  const lapel=ease((y-1.348)/.063)*ease((.098-a)/.038);
+  const stiff=front*ease((a-.032)/.036)*ease((.118-a)/.034);
+  const neck=ease((y-1.394)/.091)*ease((.099-a)/.041);
+  const back=ease((.051-z)/.07)*neck;
+  const tuck=knit?0:ease((a-.058)/.031)*ease((.147-a)/.028)*ease((y-1.427)/.058)*ease((z+.023)/.048);
+  for(const p of layers){
+   p[j+1]+=.012*lift;
+   p[j]-=.014*lift+.06*x*throat;
+   p[j+2]-=.002*lift+.005*throat;
+   p[j]-=stiff*(x>0?.002:.005);
+   p[j+1]+=front*.021*ease((.135-a)/.077);
+   p[j+2]+=front*(.006+.0015*Math.sin(145*x+36*y))*(1-lapel);
+   p[j]+=back*(.003-.085*x)-.003*stiff;
+   p[j+1]-=neck*(knit?front*ease((.069-a)/.04)*.024:.002);
+   p[j+2]+=back*.003;
+   if(knit)p[j]+=.005*neck*ease(x/.029);
+   else{
+    p[j]+=neck*front*(.003-.074*x);
+    p[j+2]-=.006*stiff*lapel;
+    p[j+1]-=.017*tuck;
+    p[j+2]-=.007*tuck;
+   }
+  }
+  const metal=albedo[j]>.48&&z>.066&&a<.062;
+  const fibre=.06*Math.sin(825*x+711*y)+.12*Math.cos(490*y-362*z+16*x);
+  const light=knit?2.10:1+(.27+.12*lapel+fibre)*ramp;
+  for(let k=0;k<3;k++)albedo[j+k]*=metal?[1.21,1.11,.79][k]:light;
+  if(!knit&&z>0)mesh.e[i]*=1+ramp*.52;
+ }
+}
