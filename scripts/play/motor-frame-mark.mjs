@@ -70,3 +70,27 @@ const paintMark=(${frameMark})(v,el,move,last,globalThis,showGuide);
 `
  };
 }
+
+// Use the displayed frame, independent of the static guide selected
+// alongside the movie. Never blend a painting over a different pose.
+export function paintingMix(video,el,guides){
+ const mix=el('mix'),label=el('opacity'),layers=guides.map(([n])=>[n,el('guide'+n)]);
+ let shown=0;
+ function update(n){
+  shown=n;
+  const available=video.paused&&!video.seeking&&layers.some(([at])=>at===n);
+  mix.disabled=!available;
+  if(!available)mix.value=0;
+  label.textContent=available?mix.value+'%':'Select a painted pose';
+  for(const [at,image] of layers)
+   image.hidden=at!==n||!available||!Number(mix.value);
+  el('paintLayer').style.opacity=Number(mix.value)/100;
+ }
+ mix.oninput=()=>update(shown);
+ // Retain the frame marker's own play handler.
+ video.addEventListener('play',()=>update(shown));
+ video.addEventListener('pause',()=>update(shown));
+ video.addEventListener('seeking',()=>update(shown));
+ update(0);
+ return update;
+}

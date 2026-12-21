@@ -564,6 +564,16 @@ for(const variant of ['standard','tailored']){
   // by 20.4 px on average. Check both boundaries as well as the width.
   assert.ok(cuts.reduce((s,c)=>s+Math.abs(c.width-c.target),0)/cuts.length<11);
   assert.ok(cuts.every(c=>Math.abs(c.start)<14&&Math.abs(c.end)<15));
+  // A dent under the plate followed by an inflated pocket read
+  // as another joint. The old reach changed width by 33 px over
+  // a tenth of the humerus, peaking at 149 px near the pocket.
+  for(const f of [first,reach,third]){
+   const section=f.surfaces.kadeUpperArm;
+   assert.equal(section.length,6);
+   assert.ok(section.every(w=>w>96&&w<145),'Kade upper sleeve at '+f.time);
+   assert.ok(section.slice(1).every((w,i)=>Math.abs(w-section[i])<28),
+    'sudden change below the plate at '+f.time);
+  }
   const outlines=[],details=[];
   for(const frame of [first,second,reach,third])for(const side of ['L','R']){
    assert.equal(frame.hands['kade'+side].guardCrossings,0,'ceramic at '+frame.time);

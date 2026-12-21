@@ -244,7 +244,11 @@ export function apronLight(room,actors,faces){
    // grazing highlight, suppress the broad sheen on the pocket.
    if(m.sleeveNap?.[i]){
     const nap=m.sleeveNap[i];
+    // Let the upward folds catch the lamps. The underside of each
+    // fold receives less skylight as the arm rolls over the bench.
+    light*=1+nap*(.16*y-.08);
     bright*=1-nap*(.63-.42*rim);
+    bright+=nap*roof*(.052*max(0,y)**3+.11*spec);
     cool*=1-.42*nap;
     warm*=1-.38*nap;
    }

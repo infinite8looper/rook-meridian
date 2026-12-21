@@ -212,3 +212,29 @@ test('a shoulder mark links the displayed frame and panel, independent of screen
  video.onplay();
  assert.ok(place.hidden);
 });
+
+test('the sleeve comparison overlays only the displayed painted pose and clears on playback',async()=>{
+ const {paintingMix}=await import('../scripts/play/motor-frame-mark.mjs');
+ const nodes={mix:{value:0},opacity:{},guide0:{},guide132:{},paintLayer:{style:{}}};
+ const events={},video={paused:true,seeking:false,addEventListener:(k,f)=>events[k]=f};
+ const display=paintingMix(video,id=>nodes[id],[[0,'Opening'],[132,'Reach']]);
+ const {mix,guide0,guide132,paintLayer}=nodes;
+ assert.equal(mix.disabled,false);
+ mix.value='63';mix.oninput();
+ assert.equal(guide0.hidden,false);
+ assert.equal(guide132.hidden,true);
+ assert.equal(paintLayer.style.opacity,.63);
+ video.seeking=true;events.seeking();
+ assert.ok(mix.disabled&&guide0.hidden&&guide132.hidden);
+ video.seeking=false;display(131);
+ assert.ok(mix.disabled);
+ display(132);
+ assert.equal(mix.disabled,false);
+ mix.value='100';mix.oninput();
+ assert.ok(guide0.hidden&&!guide132.hidden);
+ video.paused=false;events.play();
+ assert.ok(guide132.hidden&&mix.disabled);
+ video.paused=true;events.pause();
+ assert.equal(paintLayer.style.opacity,0);
+ assert.equal(mix.disabled,false);
+});

@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Rook’s gaze](http://127.0.0.1:9222/lookout/timing.html) · [Kade’s grip](http://127.0.0.1:9222/clasp/timing.html) · [Arm and joint overlay](http://127.0.0.1:9222/keyarm/timing.html) · [Reaching shoulder views](http://127.0.0.1:9222/clasp/reaching/index.html) · [Previous sleeve](http://127.0.0.1:9222/twill/timing.html) · [Earlier guard](http://127.0.0.1:9222/bevel/timing.html) · [Previous shoulder fit](http://127.0.0.1:9222/socket/timing.html) · [Braced shoulder views](http://127.0.0.1:9222/clasp/shoulder/index.html) · [Braced arms](http://127.0.0.1:9222/brace/timing.html) · [Earlier reach](http://127.0.0.1:9222/load/timing.html) · [Earlier mounts](http://127.0.0.1:9222/saddle/timing.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/clasp/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/clasp/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/clasp/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/clasp/speech/index.html) · [Between at 144](http://127.0.0.1:9222/clasp/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/clasp/vowel.html) · [Proportions](http://127.0.0.1:9222/clasp/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/clasp/voice.mp4) · [Silent](http://127.0.0.1:9222/clasp/turn.mp4) · [Opening](http://127.0.0.1:9222/clasp/index.html) · [Look down](http://127.0.0.1:9222/clasp/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/clasp/reach/index.html) · [Push](http://127.0.0.1:9222/clasp/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/clasp/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/clasp/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/clasp/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/clasp/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Kade’s upper sleeve](http://127.0.0.1:9222/seamline/timing.html#frame=159) · [Rook’s gaze](http://127.0.0.1:9222/lookout/timing.html) · [Kade’s grip](http://127.0.0.1:9222/clasp/timing.html) · [Arm and joint overlay](http://127.0.0.1:9222/keyarm/timing.html) · [Reaching shoulder views](http://127.0.0.1:9222/seamline/reaching/index.html) · [Previous sleeve](http://127.0.0.1:9222/twill/timing.html) · [Earlier guard](http://127.0.0.1:9222/bevel/timing.html) · [Previous shoulder fit](http://127.0.0.1:9222/socket/timing.html) · [Braced shoulder views](http://127.0.0.1:9222/clasp/shoulder/index.html) · [Braced arms](http://127.0.0.1:9222/brace/timing.html) · [Earlier reach](http://127.0.0.1:9222/load/timing.html) · [Earlier mounts](http://127.0.0.1:9222/saddle/timing.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/clasp/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/clasp/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/clasp/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/clasp/speech/index.html) · [Between at 144](http://127.0.0.1:9222/clasp/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/clasp/vowel.html) · [Proportions](http://127.0.0.1:9222/clasp/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/clasp/voice.mp4) · [Silent](http://127.0.0.1:9222/clasp/turn.mp4) · [Opening](http://127.0.0.1:9222/clasp/index.html) · [Look down](http://127.0.0.1:9222/clasp/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/clasp/reach/index.html) · [Push](http://127.0.0.1:9222/clasp/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/clasp/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/clasp/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/clasp/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/clasp/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,14 +21,14 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/lookout" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/lookout" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/lookout" "$costume" --supersample --inspect-rook
-node scripts/play/motor-blocking.mjs "$out/lookout" "$costume" --supersample --inspect-shoulder
-node scripts/play/motor-blocking.mjs "$out/lookout" "$costume" --supersample --inspect-reaching
-node scripts/play/motor-mouth-review.mjs "$out/lookout/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/lookout/neutral"
-node scripts/play/motor-blocking.mjs "$out/lookout" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/seamline" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/seamline" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/seamline" "$costume" --supersample --inspect-rook
+node scripts/play/motor-blocking.mjs "$out/seamline" "$costume" --supersample --inspect-shoulder
+node scripts/play/motor-blocking.mjs "$out/seamline" "$costume" --supersample --inspect-reaching
+node scripts/play/motor-mouth-review.mjs "$out/seamline/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/seamline/neutral"
+node scripts/play/motor-blocking.mjs "$out/seamline" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -904,6 +904,34 @@ Use /clasp/ at 35ca1c39 and the same wardrobe. Repeat the grip comparison comman
 
 ~~~sh
 node scripts/play/motor-timing-review.mjs "$out/clasp" "$out/lookout" --lookout
+~~~
+
+### Upper sleeve
+
+[Push](http://127.0.0.1:9222/seamline/timing.html#frame=159) · [Reach](http://127.0.0.1:9222/seamline/timing.html#frame=132) · [Four views](http://127.0.0.1:9222/seamline/reaching/index.html)
+
+1. Use Kade’s anatomical right, moving the key on picture left. First watch at normal speed without markers. Then turn on Show joints. At Reach or Push, fade the painting over the revised take. Use the same film crop and lens throughout. Never paint over an intermediate pose. A mark belongs to the exact displayed frame and take.
+2. Project the actual shoulder and elbow centres. Cut the posed sleeve triangles perpendicular to the projected humerus every tenth from 30 to 80 percent of its length. Keep the pocket and seams in the envelope. The existing six painted cuts pass below the narrowest part of the sleeve. Keep those cuts too, since a smoother outline can still be too wide.
+3. Spread some of the pocket fullness up the outside panel and redistribute the inner fold near the armhole. Apply one displacement to all grip shapes. Keep it off skin, hardware and cuffs. A larger outside change intersected the plate in the opening. Extending the inside fold too far caught the jacket. The final curves clear the sampled frames. Check narrow shadows against front, overhead, side and rear views.
+
+| Pose | Earlier widths in px | Current widths in px | Largest adjacent step in px |
+| --- | --- | --- | --- |
+| Opening | 95, 96, 120, 141, 148, 145 | 98, 108, 124, 137, 144, 141 | 23.7 to 15.8 |
+| Reach | 97, 101, 134, 149, 133, 132 | 101, 121, 136, 141, 129, 132 | 33.1 to 19.6 |
+| Push | 92, 112, 144, 146, 137, 130 | 104, 131, 142, 139, 134, 130 | 32.0 to 27.0 |
+
+Mean absolute width error against the six painted sections went from 9.40 to 8.32 px. Every set of reach markers matches /lookout/. The upper arm and forearm stay 282.77 and 246.70 mm long. Measured elbow flexion from straight varies from 128.6 to 94.1 degrees. The maximum adjacent frame change is 1.04 degrees. Maximum guard drift is 6.92 mm rounded up. The thumb samples remain 1.90–2.53 mm above the clasp.
+
+**Limits**. The strongest crease still reads at full extension. Check the main 7,424-vertex sleeve panel separately from the pocket and cuff. Across the take, the 1st and 99th percentile ratios of edge lengths to opening lengths were 0.874 and 1.109 for edges starting over 0.1 mm. One edge near [233,1171,2] mm was 1.42 mm in the opening and 4.96 mm at frame 158. Its neutral length was about 6.62 mm. The opening already compresses this fold. Use the undeformed chart and triangle orientation when fitting the next pass. Do not turn the opening into a rigid rest shape.
+
+Keep /lookout/ from 089e6dea with the same wardrobe. Run the opening commands and then the comparison.
+
+~~~sh
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/seamline"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/lookout" "$out/seamline" "$out/ids" "$models" --arms --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/seamline"
+node scripts/play/motor-timing-review.mjs "$out/lookout" "$out/seamline" --seamline
 ~~~
 
 ## Motion reference

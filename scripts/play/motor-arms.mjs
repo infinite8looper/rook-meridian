@@ -50,6 +50,22 @@ function reachingArm(m,part){
     p[j+2]-=.002*edge*front*cap;
    }
   }
+  // The pocket used to form a second bend below the plate. Spread
+  // that fullness up the deltoid and return a little of the inside
+  // tuck to the armhole. Use the same pattern for all grip shapes.
+  if(label==='sleeve'&&y>1.2&&y<1.36){
+   const outside=ease((x-.183)/.024);
+   const fill=ease((y-1.244)/.067)*ease((1.35-y)/.028);
+   const tuck=ease((y-1.201)/.043)*ease((1.29-y)/.038);
+   const inside=ease((.165-x)/.050)*ease((z+.028)/.040);
+   const shift=ease((y-1.205)/.06)*ease((1.351-y)/.046);
+   const armhole=ease((y-1.273)/.041)*ease((1.35-y)/.03);
+   const width=outside*(.0065*fill-.004*tuck)+inside*(.003*shift-.020*armhole);
+   for(const p of layers){
+    p[j]+=width;
+    p[j+1]+=.0015*inside*shift;
+   }
+  }
   if(label==='arm'||label==='hand'){
    albedo[j+1]*=1.065;
    albedo[j+2]*=1.14;

@@ -639,7 +639,21 @@ function surfaceErrors(name,reference){
    // Measure all projected ceramic vertices independently of the
    // optimizer's convex hull and the joint-space lens approximation.
    const frame=name==='slide'?159:name==='reach'?132:0;
-   if(guards)results.kadeSleeve=sleeveSections(sleeve,models.kade.mesh.castIndex,sleeveCuts[frame]);
+   if(guards){
+    const {bones,mesh}=models.kade;
+    results.kadeSleeve=sleeveSections(sleeve,mesh.castIndex,sleeveCuts[frame]);
+    // The painted cuts miss the hollow directly under the plate.
+    // Sample perpendicular to the actual upper arm from 30 to 80
+    // percent of its projected length, including the pocket seam.
+    const {s,e}=bones[1],f=frames[8];
+    const centre=q=>project([0,4,8].map(k=>f[k]*q[0]+f[k+1]*q[1]+f[k+2]*q[2]+f[k+3]));
+    const [x,y]=centre(s),[u,v]=centre(e),dx=u-x,dy=v-y;
+    const lines=Array.from({length:6},(_,i)=>{
+     const a=x+dx*(i+3)/10,b=y+dy*(i+3)/10;
+     return [a,b,a+dy,b-dx];
+    });
+    results.kadeUpperArm=sleeveSections(sleeve,mesh.castIndex,lines).map(c=>c.width);
+   }
    const extent=points=>Array.from({length:16},(_,k)=>{
     const u=Math.cos(k*Math.PI/8),v=Math.sin(k*Math.PI/8);
     return Math.max(...points.map(([x,y])=>x*u+y*v));
