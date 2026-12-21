@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waylark · Side thrust</title>
+<style>
+body{max-width:1040px;margin:2em auto;padding:0 1rem;color:#d9e6f1;background:#101720;font:16px/1.5 system-ui}
+h1{font-size:1.5rem;margin:0}a{color:#9ee5ed}p{margin:.6em 0}section{position:relative;background:#0b131e}
+video,img{display:block;width:100%;aspect-ratio:1.6;object-fit:fill}img{position:absolute;inset:0;pointer-events:none}
+[hidden]{display:none}nav{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.65rem 0}
+button{background:#1a2736;border:1px solid #486071;color:inherit;border-radius:5px;padding:.45em .7em;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#a3ede4;color:#0b151e}label{margin-left:auto}input{vertical-align:middle;accent-color:#9de1e3}
+output{font-variant-numeric:tabular-nums;color:#ffe4ab}small{display:block;color:#a9becf;margin-top:.9em}
+</style>
+<h1>Waylark · {camera}</h1>
+<p>Use frames 12 and 28 for the two thrust directions. At frame 24 the pilot releases D. Jets on the right brake the ship as the old gas disperses.</p>
+<section><video playsinline muted preload="auto" src="motion.mp4" poster="12.png"></video><img src="12.png" alt="Frame 12" id="still"><img hidden id="guide" alt="Painted guide for frame 12"></section>
+<nav><button id="play">Play</button><button id="slow">¼ speed</button><span id="marks"></span><label hidden><span id="ref">Frame 12</span> guide <input id="mix" type="range" min="0" max="100" value="0"></label></nav>
+<output aria-live="off"></output>
+<small>Live steering and exhaust code, isolated on a dark background with the software renderer. The camera follows the hull. This view excludes the flight HUD and WebGL glow. <a id="other"></a> · <a href="flight.json">Frame data</a></small>
+<script>
+const find=s=>document.querySelector(s),video=find('video'),still=find('#still'),mix=find('#mix'),guide=find('#guide');
+const registered={registered},frames={frames},other=find('#other');
+other.textContent=registered?'Rear quarter':'Overhead and painted guide';
+other.href=registered?'rear/':'../';
+let key=12;
+function useGuide(i){
+ key=i;find('#ref').textContent='Frame '+key;
+ guide.src=(key===12?'thrust':'brake')+'.png';guide.alt='Painted guide for frame '+key;
+}
+if(registered){useGuide(12);mix.parentNode.hidden=false}
+const marks=find('#marks'),output=find('output');
+function caption(i){
+ output.textContent='Frame '+i+' / 71  ·  '+(i<6?'At rest':i<24?'D held · accelerating right':i<55?'D released · braking':'Settling');
+ for(const b of marks.children)b.setAttribute('aria-pressed',Number(b.textContent)===i);
+}
+function show(i,opacity=0){
+ if(registered)useGuide(i<24?12:28);
+ video.pause();still.src=i+'.png';still.alt='Frame '+i;still.hidden=false;
+ mix.value=opacity;guide.style.opacity=opacity/100;guide.hidden=!opacity;
+ video.currentTime=(i+.25)/60;caption(i);
+}
+for(const i of frames){
+ const b=document.createElement('button');b.textContent=i;b.onclick=()=>show(i);marks.append(b);
+}
+mix.oninput=()=>show(key,+mix.value);
+function play(speed){
+ if(!video.paused&&video.playbackRate===speed){video.pause();return}
+ if(!still.hidden||video.ended)video.currentTime=0;
+ video.playbackRate=speed;still.hidden=guide.hidden=true;mix.value=0;
+ video.play();
+}
+find('#play').onclick=()=>play(1);find('#slow').onclick=()=>play(.25);
+function buttons(){
+ find('#play').textContent=!video.paused&&video.playbackRate===1?'Pause':'Play';
+ find('#slow').textContent=!video.paused&&video.playbackRate===.25?'Pause':'¼ speed';
+}
+video.onpause=video.onplay=video.onratechange=buttons;
+function tick(){if(!still.hidden)return;caption(Math.min(71,Math.floor(video.currentTime*60)));if(!video.paused)requestAnimationFrame(tick)}
+video.onplaying=tick;video.onended=()=>caption(71);caption(12);
+</script></html>

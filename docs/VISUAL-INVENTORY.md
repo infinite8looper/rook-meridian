@@ -2,6 +2,8 @@
 
 Use this to choose the **next physical design to fit**. A registry name, a procedural variation, a reference painting, a measured model and a reviewed in-game shot each answer different questions. This inventory makes no visual approval decisions. Follow [the fitting guide](REFERENCE-FITTING.md) for design review, held-out angles and motion checks.
 
+See [flight animation review](FLIGHT-ANIMATION.md) for the companion checklist covering normal gameplay, scripted events and transitions.
+
 ## Next reference work
 
 | Priority | Visible subject and current evidence | Specific next comparison |

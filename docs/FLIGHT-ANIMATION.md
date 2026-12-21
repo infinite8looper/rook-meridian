@@ -1,0 +1,50 @@
+# Flight animation review
+
+[Live WebGL or Canvas flight](http://127.0.0.1:9222/practice/practice.html) · [Overhead](http://127.0.0.1:9222/strafe/) · [Rear quarter](http://127.0.0.1:9222/strafe/rear/)
+
+Use the same process as the [motor pool](MOTOR-KEYFRAMES.md) for scripted space shots and ordinary player actions. Keep the simulation in charge of motion. A player can reverse, cut a drive or change camera midway through a shot.
+
+1. Finish and inventory the visible models first. Record the real sockets, fitted equipment and moving parts, coordinate frame, camera, light, use of transparent surfaces, and controls. Save the opening state, first motion, maximum load, reversal, release and settled state from current code.
+2. Generate the first painting with built-in imagegen using the actual model views. Feed the painting and current geometry back in for later poses. Keep the prompts and registrations. A generated change to the hull silhouette is a measurement discrepancy to review, never a reason to detach an emitter.
+3. Fit in 3D. Compare the projected landmarks at the same field of view. Inspect the opposite side and independent quarter views for clipping, drift, glass occlusion and scale. Match brightness, falloff and materials as well as shape.
+4. Use time since emission for particles and joint limits for hardware. Test rapid reversals, low frame rates, a paused clock, a camera change within the same tick, occlusion and a large position jump. Inspect normal speed, slow playback, keyframes and the frames in between. Include audio and controllability in the final in-game pass.
+5. Review inside and outside the cockpit in the live game. Check both renderer paths with their actual lighting, glow, sky and HUD. Re-capture after code changes. The lead reviews submitted footage against the guides and records remaining defects. Tests alone never grant visual approval.
+
+## Waylark lateral acceleration and braking
+
+The starter craft begins with its engines cut. D engages on simulation frame 6 through 23. In the guide view the camera follows the ship 11 units up and 7 behind. The second view follows 6 right, 4 up and 12 behind. The review runs 72 simulation ticks at 60 Hz. The stills are lossless. Full captures and reports remain outside the repo.
+
+| Beat | Guide and exact prompt | Check |
+| --- | --- | --- |
+| Frame 12 | [Thrust](reference/waylark-strafe/thrust.png) · [Prompt](reference/waylark-strafe/thrust-prompt.txt) | The left fore and aft valves fire, projecting to about (607,212) and (454,654) on a 1280 × 800 image. |
+| Frame 24 | Change of input | The former ports have no new emission. Some old gas remains while the opposite pair opens. |
+| Frame 28 | [Brake](reference/waylark-strafe/brake.png) · [Prompt](reference/waylark-strafe/brake-prompt.txt) | The right sockets project to about (673,215) and (823,663). The artist placed the rear jet about 10 px higher. Preserve the bank and actual hull attachment. |
+| Frame 71 | Settled | Both pairs are dark. Main drives still run. |
+
+The first overhead comparison exposed an instant cutoff and the quarter view revealed golden dots separating from the main drive. The current version retains per-valve gas history, tapers the weak pulses and shortens residence time on small engines. Close-up streaks follow the wake. The blue jets remain thinner than the paintings. The isolated review steps the real controls and draw code, then resolves the hull and packet profiles on a dark software surface. It excludes HUD, bloom and other traffic. Its energy column sums packet opacities before occlusion. A second check in Chrome WebGL showed starboard braking over the planet and the tractor from the seat. The illuminated engine texture when cut, visibility of the forward jet against bright horizons, and independent Canvas and phone checks remain open.
+
+### Rebuild locally
+
+Use Node 22 and ffmpeg. Use fresh output directories when comparing iterations. Serve the containing directory on loopback only. The practice build includes a separate unmodified game entry. Open **practice.html** for the temporary save store. Choose D for one rightward pulse, Tractor for a new water parcel, Fire for a real gun discharge, Missile for a hostile contact and a launcher attempt, Camera to change views, or Reset to reload. The hostile can fight back. The helper is excluded from the public game.
+
+```sh
+node scripts/play/maneuver-study.mjs "$root/strafe" --movie
+node scripts/play/maneuver-study.mjs "$root/strafe/rear" --movie --oblique
+node scripts/play/flight-lab.mjs "$root/practice"
+node --test tests/{maneuver-wake,drive-exhaust,flight-lab}.test.mjs
+```
+
+## Remaining motion families
+
+These are review obligations, including variants and mission-specific overrides. Use the [physical inventory](VISUAL-INVENTORY.md) for individual models and locations. Each row needs separate evidence before it can close.
+
+| Family | Where to start | Required motion checks |
+| --- | --- | --- |
+| Pilot, NPC and freight drives | flight-view, drive-exhaust | Loaded and empty, lateral roll, turning, boost, engine kill, cruise spool, damage, gravity and passage lighting. Include station departures visible through windows. |
+| Equipment and projectiles | ship-equipment, missile-rack-mounts, missiles, beams | Turret tracking, barrel travel, bay reload, missile release and ignition, guidance, recoil, beam paths, shield hits and surface damage. Check player and NPC facing. |
+| Collection | salvage-tractor, tractor-filament | Hook, contact arc, changing emitter, parallel cargo, recovery, interruption and disappearance. Inspect through glass and around the hull. |
+| Impacts | renderDetonations, debris in renderWorld | Distinct scale, fragments, flash, surface lighting and residual smoke for armor, mines, wrecks, capitals, rocks and mission destruction. |
+| Navigation | portal-effects, trade-lanes, built-gate-cinema, camera-motion | Port approach, alignment, traffic, launch, gate entry and exit, travel direction, tunnel field, holes and lane breaks. Verify continuous player sightline. |
+| World motion | orbital-surface, planet-ring, environment, port-vista | Weather, cloud parallax, atmosphere, lights, rings, nebulae, ice, rotating rocks, ambient vehicles, city and window views. |
+| Instruments | renderFlightFrame, drawFlightSymbology, cockpit and mobile controls | Startup, contact tracking, projector interruptions, targeting, rear view, interactive equipment and damage. Preserve the accepted holosphere direction. |
+| Authored action | flightCamera, renderWorld, mission-specific drawing | Exercise every camera takeover and release in the campaign and optional jobs, including traffic, formations, rescue, races and free flight. Match the actual previous and following game states. |

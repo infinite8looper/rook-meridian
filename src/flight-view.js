@@ -40,28 +40,42 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
  const sockets=cached.exhaust?.length?cached.exhaust:[{x:-.55,y:0,z:-1.7,r:.12},{x:.55,y:0,z:-1.7,r:.12}];
  const axis=V.mul(basis[2],-1),eye=V.sub(r.cam.eye,pos),rear=V.dot(V.unit(eye),axis);
  for(const [slot,socket] of sockets.entries()){
-  const strength=socketPower?socketPower(slot,sockets):plume;
-  if((strength<=0&&(!cooling||!(r.driveWakes.get(body)[slot]?.lastBurn>clock-.5)))||portDriveOut&&socket.x<0)continue;
+  const strength=portDriveOut&&socket.x<0?0:socketPower?socketPower(slot,sockets):plume;
+  // A damaged drive can shut down while its neighbor keeps burning.
+  // Extinguish its light immediately and let previously emitted gas clear.
+  if(strength<=0&&!(body&&r.driveWakes?.get(body)?.[slot]?.lastBurn>clock-.5))continue;
   const radius=(socket.r||.12)*scale,origin=mountToWorld([socket.x,socket.y,socket.z],pos,basis,scale);
   const fuel=socket.fuel||[.96,.48,.22],phase=clock*9+socket.x*2.4+index;
   if(r.jets){
    // The passage stretches the running drive, even while the helm reads zero thrust.
    const trail=jumpDrive?V.mix(fuel,[1,.055,.17],.91*jumpDrive):fuel;
-   queueDriveJet(r,origin,axis,radius,strength+5.6*jumpDrive,trail,phase,1+.52*jumpDrive,body,slot,clock,basis[0]);
+   queueDriveJet(r,origin,axis,radius,strength>0?strength+5.6*jumpDrive:0,trail,phase,1+.52*jumpDrive,body,slot,clock,basis[0]);
   }
-  if(!cooling&&rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
+  if(strength>0&&rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
  }
 }
 const pilotHullScale=2.25;
 function drawManeuverJets(r,craft,hull){
  if(!hull.maneuverPorts||!r.jets)return;
  const {pos,direction,sideThrust,turnThrust}=craft;
- for(const port of hull.maneuverPorts){
-  const effort=clamp(-port.side*(sideThrust+(port.fore?turnThrust:-turnThrust)),0,1);
-  if(effort<.04)continue;
+ // A brake can fire on the opposite side while the previous gas
+ // still travels outward. Keep each valve's cold clock separate from
+ // the main drives and from the neighboring, independently fired pair.
+ const drives=r.maneuverBodies??=new WeakMap();
+ let ports=drives.get(craft);
+ if(!ports||ports.hull!==hull.maneuverPorts){
+  ports={hull:hull.maneuverPorts,sources:hull.maneuverPorts.map((_,i)=>({id:i+1,maneuver:true}))};
+  drives.set(craft,ports);
+ }
+ for(const [i,port] of hull.maneuverPorts.entries()){
+  const demand=clamp(-port.side*(sideThrust+(port.fore?turnThrust:-turnThrust)),0,1);
+  const effort=demand>=.04?demand:0,source=ports.sources[i];
+  source.vel=craft.vel;
+  if(!effort&&!coolingDrives(r,source,worldClock))continue;
   const mouth=mountToWorld(port.pos,pos,direction,pilotHullScale),axis=V.mul(direction[0],port.side);
-  const phase=worldClock*20+port.side+(port.fore?2:0);
-  queueDriveJet(r,mouth,axis,port.r*pilotHullScale,effort*2,[.52*effort,.81*effort,.94*effort],phase);
+  const phase=worldClock*9+port.side+(port.fore?2:0);
+  queueDriveJet(r,mouth,axis,port.r*pilotHullScale,effort*3.5,[.36,.68,1],phase,
+   1,source,0,worldClock,direction[2]);
  }
 }
 function passageShipLighting(ordinary,basis,weight,linear){
@@ -111,7 +125,7 @@ function drawPilotHull(r,jumpDrive=0){
  drawShip(ship().model,flight.pos,pilotHullScale,flight.direction,ship().livery||null,Math.max(engine,jumpDrive),r,false,
   simTime<(flight.signalUntil||0),worldClock,null,pilotHullFinish(),jumpDrive,flight);
  renderPlayerEquipment();
- if(mode==='flight'&&(flight.sideThrust||flight.turnThrust))drawManeuverJets(r,flight,shipMesh(ship().model));
+ if(mode==='flight'&&!moored)drawManeuverJets(r,flight,shipMesh(ship().model));
   const approach=flight.sequence;
   if(approach&&hasSideReceivingLock(approach.port)){
     const pad=approach.berthRoute?.frame.inside||approach.start;
