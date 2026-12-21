@@ -97,13 +97,14 @@ def check_vowel(take, models, rows=None):
     vision = mp.tasks.vision
     with vision.FaceLandmarker.create_from_options(face_options(models)) as detector:
         for actor, x in [("rook", 165), ("kade", 980)]:
-            for name in ["vowel", "vowel-tag", "vowel-apex", "rounded-guide", "vowel-rounded"]:
+            for name in ("vowel", "vowel-tag", "vowel-apex", "rounded-guide",
+                         "vowel-rounded", "between-guide", "vowel-between"):
                 pixels = cv2.imread(str(take/(name+".png")))
                 if pixels is None:
                     raise ValueError("Run motor-vowel-review.mjs first")
                 crop = cv2.resize(pixels, (1672, 941))[:520, x:x+556]
                 pts = landmarks(detector, crop)
-                if name in ("vowel", "rounded-guide"):
+                if name in ("vowel", "rounded-guide", "between-guide"):
                     ref, painting = pts, name+".png"
                 elif rows is not None:
                     rows[actor+name] = portrait_row(ref, pts, x, painting, name+".png")
@@ -189,6 +190,7 @@ def compare(before, after, mattes, models, report=False, refit=False, speech=Fal
             check_vowel(after, models, rows)
             options = ('<option value="vowel-apex">Open vowel</option>'
                        '<option value="vowel-tag">Nearest key</option>'
+                       '<option value="vowel-between">Between · 144</option>'
                        '<option value="vowel-rounded">Rounded vowel</option>')
         template = Path(__file__).with_name("motor-proportions.html.in").read_text()
         (after/"proportions.html").write_text(template.replace("__DATA__", json.dumps(rows)).replace("__SPEECH__", options))

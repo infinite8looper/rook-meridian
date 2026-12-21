@@ -17,15 +17,16 @@ const tag=sweep.reduce((best,q,i)=>distance(q)<distance(sweep[best])?i:best,0);
 const apex=sweep.reduce((best,q,i)=>Math.abs(i-tag)<=15&&q.speech.gap>sweep[best].speech.gap?i:best,tag);
 const captures={};
 copyFileSync('docs/reference/motor-pool/vowel.png',here('vowel.png'));
-// The rounded guide is a separate check at the preselected frame of
-// strongest rounding during the final glance, four frames before slide.
+// Fix the inspection times before reading the images. At 144 the
+// painted key overshoots the push. Never seek by proximity to it.
 copyFileSync('docs/reference/motor-pool/rounded.png',here('rounded-guide.png'));
-for(const [name,frame] of Object.entries({tag,apex,rounded:155})){
+copyFileSync('docs/reference/motor-pool/inbetween.png',here('between-guide.png'));
+for(const [name,frame] of Object.entries({tag,apex,rounded:155,between:144})){
  const src='vowel-'+name+'.png';
  execFileSync('ffmpeg',['-v','error','-y','-i',here('turn.mp4'),'-vf',
   'select=eq(n\\,'+frame+'),crop=1672:941:0:0:exact=1','-frames:v','1',here(src)]);
  const q=sweep[frame];
- if(name!=='rounded')captures[name]={frame,src,gap:q.speech.gap,centre:q.plate,distance:distance(q)};
+ if(name==='tag'||name==='apex')captures[name]={frame,src,gap:q.speech.gap,centre:q.plate,distance:distance(q)};
 }
 const template=readFileSync(new URL('motor-vowel.html.in',import.meta.url),'utf8');
 writeFileSync(here('vowel.html'),template.replace('__CAPTURES__',JSON.stringify(captures)));

@@ -114,6 +114,12 @@ test('inner cheek stays in shadow and enamel receives light through moving lips'
  const lower=sample(.009);
  assert.ok(lower[6]>upper[6]&&upper[6]<open[6]);
  assert.ok(lower[6]>sample(0)[6]+.1);
+ m.rounding=.48;
+ const rounded=sample(.009);
+ assert.ok(rounded[6]<lower[6]*.55);
+ assert.deepEqual(rounded.slice(0,6),lower.slice(0,6));
+ m.rounding=0;
+ assert.deepEqual(sample(.009),lower);
 });
 
 test('complexion stays in the neutral head chart and is distinct between actors',()=>{

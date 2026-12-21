@@ -95,7 +95,10 @@ export function apronLight(room,actors,faces){
     // The lip shades the recessed upper arch. Allow more light at
     // its leading edge and lift the lower row facing the opening.
     if(enamel&&!lower&&!rook)light*=1-.22*min(1,depth/.008)**2;
-    bright=enamel?.045*through*spec:0;
+    // Pursed lips narrow the entrance and shade the cutting edges.
+    const exposure=1-.85*min(1,2*(m.rounding||0));
+    if(enamel)light*=exposure;
+    bright=enamel?.045*through*spec*exposure:0;
     warm=.024*through;
     cool=0;
    }else if(hair){

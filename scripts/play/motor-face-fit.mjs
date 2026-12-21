@@ -85,8 +85,32 @@ export function fitFace(m){
   if(finish[i]!==2||xyz[3*i+2]<.061||xyz[3*i+1]<1.511)continue;
   if(blink[i]||m.mouth[i]||m.expression[3*i]||m.expression[3*i+1]||m.expression[3*i+2])active[i]=1;
  }
+ // Build a local lip displacement in the neutral skull frame. Draw
+ // the corners together vertically, open the centre and roll the upper
+ // lip forward. The lower lip travels farther to offset jaw retraction.
+ // Exclude the gum, dental arches and tongue.
+ const round=[];
+ if(m.role==='kade'&&m.meta?.fine){
+  const [cx,cy,cz]=m.meta.joints['face-13'];
+  for(let i=0;i<active.length;i++){
+   if(!active[i]||m.oral?.[i])continue;
+   const j=3*i,x=xyz[j]-cx,y=xyz[j+1]-cy+.003,z=xyz[j+2]-cz;
+   const skin=ease((z+.035)/.020)*ease((.025-Math.abs(y))/.017)*ease((.032-Math.abs(x))/.018);
+   if(!skin)continue;
+   const side=ease((Math.abs(x)-.003)/.009);
+   const front=ease((.022-Math.abs(x))/.017);
+   const lift=m.expression[j+2]*.0024*(1-side)-.0032*side*(1-2*m.mouth[i]);
+   const forward=(.006+.009*m.mouth[i])*(.62+.38*front);
+   round.push([j,-x*skin*.38,skin*lift,skin*forward]);
+  }
+ }
  const surface=patch(m,active);
  return function relax(p,f,close){
+  // Apply before the signed-area solve so all corrected triangles
+  // participate in the same winding and normal checks as speech.
+  if(m.rounding)for(const [j,x,y,z] of round){
+   for(let k=0;k<3;k++)p[j+k]+=m.rounding*(f[4*k]*x+f[4*k+1]*y+f[4*k+2]*z);
+  }
   // Occlude the globe as the eyelids meet. Keep the globe and lashes
   // separate so a downward glance cannot illuminate the lid margin.
   m.lidShade=ease((close/(m.role==='rook'?.0078:.0097)-.13)/.76);

@@ -217,11 +217,15 @@ function pose(room,fit,time){
    });
    actor.marks.head=neck.slice(0,3);
    actor.marks.neck=neck.slice(3);
+   if(!rook)models.kade.rounding=0;
    if(!rook&&actor.speech){
     // The painting shows a parted lip on the intake of breath.
     // Keep the recorded consonant closures and line timing intact.
     actor.brow=.54-.32*turn+.21*follow;
     const seal=Math.min(1,(actor.speech.press||0)/.7);
+    // Contract the orbicularis around an open vowel. Leave the
+    // existing bilabial closures and the recorded controls intact.
+    models.kade.rounding=Math.min(.5,actor.speech.round||0)*(1-seal);
     // Kade's rest lip surfaces already touch. Allow the soft tissue
     // to close before the teeth meet. At full pressure the 1.6 mm
     // clearance offsets compression on both sides of her lip seam.
@@ -330,7 +334,9 @@ function guardIndices(shell){
 const measuringGuards=process.argv.includes('--measure-guards');
 // Preserve the registration poses for the arm and guard fitters. For
 // the finished rig, use the grip measured against all three paintings.
-const portraits=read(armFit&&!process.argv.includes('--prior-heads')?'registered-portraits.json':'portraits.json');
+const registered=armFit&&!process.argv.includes('--prior-heads');
+const portraits=read(registered?'registered-portraits.json':'portraits.json');
+if(registered)portraits.kade.slide=read('push-head.json');
 const loadedGrip=armFit&&!measuringGuards&&!process.argv.includes('--measure-press')?read('press.json'):null;
 if(loadedGrip)profiles.press=loadedGrip.tilt;
 const guards=armFit&&!measuringGuards?read('guards.json'):null;
@@ -351,6 +357,53 @@ const attention=read('attention.json'),slide=read('slide.json');
 function take(t){
  time=t;
  return frame('pair',time,4.2+time);
+}
+if(process.argv.includes('--inspect-speech')){
+ if(!armFit)throw Error('Supply the close-up wardrobe for the speech study');
+ const folder=join(out,'speech'),cast=run('motorCast'),look=run('lookAt');
+ mkdirSync(folder,{recursive:true});
+ const angles={front:[0,0,.39],profile:[-.39,0,.013]};
+ const sizes=[576,360];
+ let offset;
+ const view=benchRenderer(run,file=>{
+  if(!cache.has(file))cache.set(file,assets.decode(file));
+  return cache.get(file);
+ },sizes[0]*samples,sizes[1]*samples,{wardrobe,...lighting,adjust(r,m){
+  room=r;models=m;pose(r,fit,time);
+  const actor=r.cast.find(a=>a.role==='kade');
+  // Lock the inspection camera to the skull, not the jaw. Recompute
+  // lighting on the actual draw once the camera is in place.
+  cast.draw({...actor},r.age,{mesh(){}});
+  const f=m.kade.frames[1];
+  const world=q=>runMount([0,4,8].map(i=>V.dot(f.slice(i,i+3),q)+f[i+3]),actor.pos,V.basis(actor.yaw),1);
+  const centre=V.add(m.kade.meta.joints['face-13'],[0,-.006,-.015]);
+  r.camera=look(world(V.add(centre,offset)),world(centre),.252);
+ }});
+ const studies=[],links=[],rows=[];
+ const cues=[[155,'Rounded vowel'],[159,'Release'],[28,'Lip seal'],[73,'Light closure'],[103,'Open vowel'],[110,'Tongue lift']];
+ for(const [sample,title] of cues){
+  time=sample/60;
+  for(const [name,eye] of Object.entries(angles)){
+   offset=eye;
+   const pixels=view('pair',time,4.2+time);
+   const gap=lipGap(models.kade);
+   if(name==='profile'&&Math.abs(studies.at(-1).gap-gap)>.001)throw Error('Inspection camera changed the jaw');
+   studies.push({sample,name,gap});
+   execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba',
+    '-video_size',sizes.map(x=>x*samples).join('x'),'-i','pipe:0','-vf','scale=576:360:flags=area',
+    '-frames:v','1','-y',join(folder,sample+'-'+name+'.png')],{input:pixels});
+  }
+  const gap=studies.at(-1).gap;
+  const images=Object.keys(angles).map(angle=>
+   '<img width="576" height="360" alt="'+title+', '+angle+' view" src="'+sample+'-'+angle+'.png">').join('');
+  links.push('<a href="#f'+sample+'">'+title+'</a>');
+  rows.push('<section id="f'+sample+'"><h2>'+title+'<span>Frame '+sample+' · '+gap.toFixed(2)+
+   ' mm clearance</span></h2><div>'+images+'</div></section>');
+ }
+ const html=readFileSync('scripts/play/motor-speech.html.in','utf8');
+ writeFileSync(join(folder,'index.html'),html.replace('__NAV__',links.join('')).replace('__ROWS__',rows.join('')));
+ writeFileSync(join(folder,'samples.json'),JSON.stringify(studies));
+ process.exit(0);
 }
 if(process.argv.includes('--sample-heads')){
  if(!armFit)throw Error('Use the close-up wardrobe for crown measurements');

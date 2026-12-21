@@ -364,6 +364,22 @@ for(const variant of ['standard','tailored']){
   assert.ok(reach.measured.kadeRelbow.error<18);
   assert.ok(reach.measured.kadeRwrist.error<28);
   assert.ok(reach.measured.kadeRshoulder.error<=41);
+  // Measure the same articulated samples with the two inspection
+  // cameras. Changing view must never reset the mouth or jaw.
+  execFileSync(process.execPath,['scripts/play/motor-blocking.mjs',out,costume,'--inspect-speech']);
+  const inspect=join(out,'speech');
+  const samples=JSON.parse(readFileSync(join(inspect,'samples.json')));
+  const html=readFileSync(join(inspect,'index.html'),'utf8');
+  assert.equal(samples.length,12);
+  const shots=new Set();
+  for(const {sample,name,gap} of samples){
+   const file=sample+'-'+name+'.png';
+   assert.ok(Math.abs(gap-sweep[sample].speech.gap)<.001,file+' changed the lip gap');
+   assert.ok(html.includes('src="'+file+'"'));
+   shots.add(createHash('sha256').update(readFileSync(join(inspect,file))).digest('hex'));
+  }
+  assert.equal(shots.size,samples.length);
+  assert.ok(sweep[155].speech.gap>7&&sweep[155].speech.gap<9,'rounded vowel clearance');
   const folds=JSON.parse(readFileSync(join(out,'folds.json')));
   assert.equal(folds.length,sweep.length);
   for(const [i,row] of folds.entries()){

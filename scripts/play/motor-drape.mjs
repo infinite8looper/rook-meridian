@@ -91,6 +91,15 @@ function register(m,file,portrait=false,guards=null){
     m.mouth[i]=.68*lower*front;
    }
   }
+  // The braced side of the throat presses into the turned-up knit.
+  // Keep the shared skin and liner boundary together under the facing.
+  // The support fades to zero before the jaw and the sternum.
+  if(skin&&role==='kade'&&(name==='head'||name==='liner')){
+   const z=xyz[j+2];
+   const tuck=ease((y-1.46)/.023)*ease((1.515-y)/.025)*ease((z+.014)/.042)*
+    ease((.075-z)/.025)*ease((.056-Math.abs(x-.017))/.037);
+   if(tuck)for(const p of [xyz,m.press.rest,m.press.end])p[j+2]-=tuck*.016;
+  }
   if(first[i]===slot||second[i]===slot)throw Error('Forearm section not remapped');
   // The upper sleeve is on the rotating yoke. Blend into the clavicle
   // across the shoulder seam. Keep the neck and centre zip on the spine.

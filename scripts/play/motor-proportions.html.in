@@ -34,6 +34,7 @@ strong{color:#91e6db}
 <aside aria-live="polite"><span id="error"></span><span id="scale"></span><span id="angle"></span></aside>
 <p id="explainEar" hidden>The upper mark compares the painted ear centre with a point on the skull that follows the ear mount. Kade’s lower mark tracks the centre of the actual stud mesh. Distances use original image pixels. Uncheck Show landmarks to judge the folds and hairline.</p>
 <div id="explainFace">
+<p id="between" hidden>Frame 144 checks an intermediate pose against a fresh painting. The painted key overshoots its final position. Inspect the <a href="between-guide.png">full painting</a> and <a href="vowel-between.png">full movie frame</a> before judging the hand.</p>
 <aside aria-live="polite"><span id="lips"></span><span id="chin"></span></aside>
 <p>Offsets show where the rendered lip centre and chin fall relative to the painting. Toggle <b>Align painting</b> to see how much difference remains after accounting for head position, size and tilt. These are image measurements in pixels.</p>
 <p>On the right, each line runs from a <b>painted point</b> to the corresponding <strong>rendered point</strong>. Where shown, the arrow compares the previous take to the new one at the original camera position. The average includes all 478 estimated landmarks. Only a selection is shown. Hide the landmarks to judge the images directly.</p>
@@ -50,6 +51,7 @@ function update(){
  el('fit').disabled=!!close;
  el('explainEar').hidden=!close;
  el('explainFace').hidden=!!close;
+ el('between').hidden=id!=='vowel-between';
  const align=!close&&el('fit').checked,dots=el('dots').checked;
  const view=close?[ear[0].target[0]-100,ear[0].target[1]-95,200,180].join(' '):name==='rook'?'202 0 500 455':'1045 32 500 455';
  for(const key of ['reference','current'])el(key).setAttribute('viewBox',view);

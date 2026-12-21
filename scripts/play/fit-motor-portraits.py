@@ -2,7 +2,9 @@
 
 Run from the repo root. Inputs are an unregistered close-up take,
 its costume directory, and a folder containing face_landmarker.task.
-Print the proposed JSON to stdout. Render it again to validate it.
+For --push, supply the earlier registered take instead. The first fit
+prints all poses. The second prints only the final six controls for Kade.
+Render the result and validate it independently.
 """
 
 import argparse
@@ -22,6 +24,8 @@ detector = runpy.run_path(str(Path(__file__).with_name("compare-motor-portraits.
 parser = argparse.ArgumentParser(description=__doc__)
 for arg in ("take", "costume", "models"):
     parser.add_argument(arg, type=Path)
+parser.add_argument("--push", action="store_true",
+                    help="Refine Kade's final pose from the registered rehearsal")
 args = parser.parse_args()
 blocking = ["node", "scripts/play/motor-blocking.mjs"]
 
@@ -46,6 +50,8 @@ with mp.tasks.vision.FaceLandmarker.create_from_options(
 ) as tracker:
     for t, _, folder in keys:
         for role, origin in [("rook", 165), ("kade", 980)]:
+            if args.push and (role != "kade" or t != 159):
+                continue
             src[role + str(t)] = [
                 samples(args.take / folder / file, origin)
                 for file in ("reference.png", "render.png")
@@ -68,7 +74,7 @@ def read(p):
     return json.loads(p.read_text())
 
 
-pose = read(F / "portraits.json")
+pose = read(F / ("registered-portraits.json" if args.push else "portraits.json"))
 rest = json.loads(subprocess.check_output(blocking + ["--measure", "--heads"]))[
     "skeletons"
 ]
@@ -109,13 +115,52 @@ def support(uv):
     return np.array([x.min(), y.min(), x.max(), (x + y).min(), (x - y).max()])
 
 
-for role in ["rook", "kade"]:
+def face_pins(m, role):
+    return [m["surfaces"][role+"Lids"+side] for side in "RL"] + [
+        m["measured"][role+key] for key in ("nose", "lip")
+    ]
+
+
+def push_pose(q, points, aim, prior, at, cloud, ref, hair, rim):
+    # Keep both earlier glances, Rook, the camera and the neutral face fixed.
+    # Penalize a closer endpoint if it reverses the measured eye and mouth
+    # motion, moves the piercing or distorts the outline of the hair.
+    def error(p):
+        delta = at(p, cloud) - ref[:, :2]
+        edge = support(at(p, hair)) - rim["target"]
+        moves = at(p, points) - aim
+        lengths = np.linalg.norm(moves, axis=1)
+        travel = np.linalg.norm(moves[:4]-prior, axis=1)
+        return np.r_[
+            delta.ravel()/16, (p-q)/[.07, .05, .06, .012, .008, .013],
+            (moves[:4]/3.4).ravel(), (moves[4:]/3.5).ravel(),
+            edge/[7, 4, 7, 16, 16],
+            np.maximum(0, lengths-[12, 12, 14, 14, 8, 7])*4,
+            max(0, abs(edge[1])-5)*4, max(0, abs(edge[0]-edge[2])-11)*4,
+            np.maximum(0, travel-9.5)*6, delta[152]/2,
+            max(0, np.linalg.norm(p[3:])-.036)*5000,
+        ]
+
+    # Permit slightly more lateral travel over the fixed collar during
+    # the final lean. Regularize the total displacement to 36 mm.
+    d = np.array([.14, .1, .11, .02, .015, .025])
+    lo = np.maximum(q-d, [-10, -10, -10, -.024, -.018, -.034])
+    hi = np.minimum(q+d, [10, 10, 10, .024, .018, .022])
+    result = least_squares(error, q, bounds=(lo, hi), max_nfev=110)
+    if not result.success:
+        raise RuntimeError(result.message)
+    return result.x.round(6).tolist()
+
+
+for role in (["kade"] if args.push else ["rook", "kade"]):
     m = rest[role]
     neck = np.array(m["neck"])
     hair = crowns[role]
     hair = hair[ConvexHull(hair).vertices]
     entries = []
     for k, (t, key, folder) in enumerate(keys):
+        if args.push and key != "slide":
+            continue
         base = np.array(m["pivots"][max(0, k - 1)])
         marks = read(args.take / folder / "marks.json")
         q = np.array(pose[role][key])
@@ -133,19 +178,29 @@ for role in ["rook", "kade"]:
             np.linalg.norm(project(nose) - marks["measured"][role + "nose"]["actual"])
             > 2
         ):
-            raise ValueError("Expected a baseline rendered with --prior-heads")
+            raise ValueError("Expected a registered baseline" if args.push else
+                             "Expected a baseline rendered with --prior-heads")
         z = depth * (1 + (det[:, 2] - det[1, 2]) / f)
         cloud = (unproject(det[:, :2], z) - base - q[3:]) @ R + neck
         rim = marks["surfaces"][role + "Crown"]
-        pins = [marks["surfaces"][role + "Lids" + side] for side in ["R", "L"]] + [
-            marks["measured"][role + name] for name in ["nose", "lip"]
-        ]
+        pins = face_pins(marks, role)
+        names = ["eyeR", "eyeL", "nose", "lip"]
+        if args.push:
+            pins.extend(marks["surfaces"]["kade"+key] for key in ("Ear", "Stud"))
+            names.extend(["ear", "ear"])
         aim = np.array([a["target"] for a in pins])
         actual = np.array([a["actual"] for a in pins])
         depth_marks = (
-            world(q, np.array([m["eyeR"], m["eyeL"], m["nose"], m["lip"]])) - eye
+            world(q, np.array([m[name] for name in names])) - eye
         ) @ sensor[:, 2]
         face = (unproject(actual, depth_marks) - base - q[3:]) @ R + neck
+        if args.push:
+            start = face_pins(read(args.take / "attention/marks.json"), role)
+            prior = np.array([np.subtract(pin["actual"], pin["target"]) for pin in start])
+            proposal = push_pose(q, face, aim, prior, lambda p, xyz: project(world(p, xyz)),
+                                 cloud, ref, hair, rim)
+            print(json.dumps(proposal))
+            sys.exit(0)
         entries.append((key, base, q, ref[:, :2], cloud, face, aim, rim["target"]))
     qs = np.stack([row[2] for row in entries])
 

@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/diction/vowel.html) · [Proportions](http://127.0.0.1:9222/diction/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/diction/voice.mp4) · [Silent](http://127.0.0.1:9222/diction/turn.mp4) · [Opening](http://127.0.0.1:9222/diction/index.html) · [Look down](http://127.0.0.1:9222/diction/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/diction/reach/index.html) · [Push](http://127.0.0.1:9222/diction/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/diction/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/diction/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/diction/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/diction/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Speech](http://127.0.0.1:9222/voicing/timing.html) · [Front and profile](http://127.0.0.1:9222/voicing/speech/index.html) · [Between at 144](http://127.0.0.1:9222/voicing/proportions.html#vowel-between) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/voicing/vowel.html) · [Proportions](http://127.0.0.1:9222/voicing/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/voicing/voice.mp4) · [Silent](http://127.0.0.1:9222/voicing/turn.mp4) · [Opening](http://127.0.0.1:9222/voicing/index.html) · [Look down](http://127.0.0.1:9222/voicing/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/voicing/reach/index.html) · [Push](http://127.0.0.1:9222/voicing/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/voicing/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/voicing/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/voicing/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/voicing/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,12 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/diction" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/diction" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/diction" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/diction/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/diction/neutral"
+node scripts/play/motor-blocking.mjs "$out/voicing" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/voicing" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/voicing" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/voicing/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/voicing/neutral"
+node scripts/play/motor-blocking.mjs "$out/voicing" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -328,7 +329,7 @@ The fixed-region mean absolute RGB difference for the face fell from 16.47 to 16
 
 [Frame comparison](http://127.0.0.1:9222/diction/timing.html) · [Hand and lip cues](http://127.0.0.1:9222/diction/vowel.html) · [Measurements and image prompts](reference/motor-pool/VOWEL.md)
 
-Use the tailored take from commit 04140f94 as "$out/temples". Render this revision under "$out/diction" as above. Use the same model directory as the earlier portrait comparisons. No extra film or facial capture is needed by the game.
+Use the tailored take from commit 04140f94 as "$out/temples". Render commit 107959c1 under "$out/diction" using that revision’s commands. Use the same model directory as the earlier portrait comparisons. No extra film or facial capture is needed by the game.
 
 ~~~sh
 cmp "$out/temples/sweep.json" "$out/diction/sweep.json"
@@ -343,6 +344,27 @@ uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.
 2. Check signed area, normals and intersections separately. In motor-folds.mjs identify the outer facial triangles by testing their centroids against the frontal depth of the neutral head mesh in 4 mm cells. The inner lining naturally touches the teeth. Test strict edge crossings between the posed outer triangles and each arch, including the gum. An earlier fit without the 2 mm recession showed black flecks below the nose. The check found 70 intersecting triangle pairs at frame 103 and 117 at 110. The accepted test candidate has zero detected pairs, folds or backward centroid normals across both actors and 160 frames. This sampling does not establish watertightness, detect coplanar contact or check the back of the head.
 3. Keep the rounded painting out of the fitting inputs. The new view shows that measuring lip span alone misses forward projection and chin position. Before tuning the rounding response, compare rigid nose, temples and eye corners at the last painted push against the shot. Inspect the neck, jaw and teeth in profile too. Preserve the matching lip seals and the original timing. For a new guide, record the verification frame and pose before generating art.
 4. For facial motion research, [BEAT](https://pantomatrix.github.io/BEAT/) includes self-talk and conversation performances. [USC's EMA recordings](https://sail.usc.edu/ema_web/) track the tongue tip, lower lip and jaw against audio. Neither source was used to animate these actors. Check access and permitted use before working with data. Separate timing of rounding, closure and release from the actor’s physical dimensions. The handover trials below provide timing guidance for the arm only.
+
+### Kade’s lean and rounded speech
+
+[Compare motion](http://127.0.0.1:9222/voicing/timing.html) · [Six front and side pairs](http://127.0.0.1:9222/voicing/speech/index.html) · [Independent intermediate frame](http://127.0.0.1:9222/voicing/proportions.html#vowel-between)
+
+Keep the tailored 107959c1 rehearsal at "$out/diction". Use the same wardrobe exports, face landmarker and camera for both takes. Run the commands below in the current checkout after rendering "$out/voicing" above. The solver prints a candidate for the final head pose. Check that it reproduces the committed result before changing the controls. Keep the previous controls for the other three keys.
+
+~~~sh
+OPENBLAS_NUM_THREADS=1 uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-portraits.py "$out/diction" "$costume" "$models" --push > "$out/push-head.json"
+diff -u docs/reference/motor-pool/push-head.json "$out/push-head.json"
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/voicing"
+node scripts/play/motor-timing-review.mjs "$out/diction" "$out/voicing" --speech
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/diction" "$out/voicing" "$out/ids" "$models" --refit --report --speech
+~~~
+
+Fit Kade’s final head to the visible features in the earlier render. A rigid marker alone can move in a different direction from the visible lip. Place the detected face at the estimated facial depth, rotate around the neck joint, and penalize drift in the eyelids, nose, mouth, chin, ear, stud, hair outline and travel from the downward glance. Limit lateral translation to 34 mm and penalize total displacement above 36 mm. Reject a fit that improves the last still by introducing an extra head swing. Check the lining against the side of the neck under load. The skin and liner now tuck together under the raised collar.
+
+Use the existing rounding cue to draw in the corners and roll the lips forward before correcting triangle orientation. At 0.48 the forward terms peak at 2.88 and 7.2 mm for upper and lower lip. Inspect the result with cameras attached to the skull as well as through the scene camera. A larger upper displacement produced a pointed profile and hid the opening even with a large physical gap. At frame 155 the lip separation grew from 5.91 to 8.19 mm. Check for crossings, folds and the shadow under the upper lip. These checks cover the sampled faces and teeth. They cannot establish a watertight mesh or natural motion everywhere.
+
+The mean 2D Kade landmark distance in pixels changed from 3.25 to 3.09 at opening, 2.27 to 2.36 at the glance, 2.68 to 2.64 at reach and 7.29 to 3.83 at push. Rook’s measurements were unchanged. The comparison checks the same body, contact and speech cues while allowing changes to head, neck and lip separation. Compare the decoded frames too. The rounded painting guided the revision, so treat it as a fitting example. See [the independent check at 144](reference/motor-pool/VOWEL.md#between-reach-and-push) for the remaining displacement. Check the far lip corner, neck silhouette and chin arc against another independent view or measured head motion before changing the timing.
 
 ## Motion reference
 

@@ -76,3 +76,26 @@ test('dental audit separates hidden lining contacts from upper and lower arch br
  p[23]=-.001;
  assert.deepEqual(check(),[0,1]);
 });
+
+test('rounding advances the lips in skull space without pushing the teeth forward',()=>{
+ const m=lip();
+ m.meta={fine:true,joints:{'face-13':[0,1.543,.1]}};
+ m.expression[2]=1;m.expression[5]=1;m.expression[8]=-1;
+ m.oral=[0,3,0];
+ const relax=fitFace(m);
+ const sample=(amount,side=false)=>{
+  m.rounding=amount;
+  const p=m.xyz.slice(),f=side?[0,0,1,0,0,1,0,0,-1,0,0,0]:rest;
+  if(side)for(let i=0;i<9;i+=3){p[i]=m.xyz[i+2];p[i+2]=-m.xyz[i]}
+  relax(p,f,0);
+  return p;
+ };
+ const face=sample(.48),profile=sample(.48,true);
+ assert.ok(Math.abs(face[2]-m.xyz[2]-.00288)<1e-6);
+ assert.ok(Math.abs(face[8]-m.xyz[8]-.0072)<1e-6);
+ assert.equal(profile[0],face[2]);
+ assert.equal(profile[6],face[8]);
+ assert.deepEqual(face.slice(3,6),m.xyz.slice(3,6));
+ assert.deepEqual(sample(0),m.xyz);
+ assert.deepEqual(sample(.48),face);
+});
