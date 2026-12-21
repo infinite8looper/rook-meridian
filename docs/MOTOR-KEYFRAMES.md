@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Dialogue excerpt](http://127.0.0.1:9222/contact/voice.mp4) · [Silent](http://127.0.0.1:9222/contact/turn.mp4) · [Opening](http://127.0.0.1:9222/contact/index.html) · [Look down](http://127.0.0.1:9222/contact/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/contact/reach/index.html) · [Push](http://127.0.0.1:9222/contact/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/contact/grip/index.html) · [Mouth studies](http://127.0.0.1:9222/jaws/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Dialogue excerpt](http://127.0.0.1:9222/listening/voice.mp4) · [Silent](http://127.0.0.1:9222/listening/turn.mp4) · [Opening](http://127.0.0.1:9222/listening/index.html) · [Look down](http://127.0.0.1:9222/listening/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/listening/reach/index.html) · [Push](http://127.0.0.1:9222/listening/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/listening/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/listening/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/listening/jaws/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -11,7 +11,6 @@ From the expansion checkout with Node 22, FFmpeg and FFprobe available, use a fr
 ~~~sh
 out=$(mktemp -d)
 node scripts/play/motor-blocking.mjs "$out/standard" --voice --sweep
-node scripts/play/motor-mouth-review.mjs "$out/jaws"
 ~~~
 
 For the two turned cuffs, use a separate output directory for the alternate geometry and matching pigment atlas. This variant needs Jeremy's local source studies. The longer sleeves remain the gameplay exports. Keep this directory separate from the standard exports. Providing both actors here selects the tailored pose controls.
@@ -22,8 +21,10 @@ costume=$(mktemp -d)
 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/contact" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/contact" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/listening" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/listening" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/listening" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/listening/jaws"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -79,6 +80,30 @@ ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test tests/motor-blocking.test
 Inspect the new solve before replacing fit.json. The renderer writes marks.json in all four comparison folders. Compare the target pixels to the actual posed joints and separately read the minimum sleeve and hand heights above the top in millimetres. The hand on the raised plate must clear the metal table. Check contact with the enamel independently. A projection can fit while a sleeve cuts the other arm or a finger floats. With --sweep, inspect sweep.json for each of the 160 samples. The heights are in millimetres. Check the minimum gap to the table for all sleeves and palms, the lowest fingertip relative to the enamel, the clearance from Rook along the slide axis, and the triangle intersections with the raised parts of the key. The tailored sweep also measures the largest gap along the 80 wrist pairs. At each of the four keys the hands field in marks.json counts strict triangle crossings within each hand. The test excludes shared vertices and coplanar contact. Crossings between hands and sleeves and self-intersections between keys still need separate checks.
 
 In the first three keys, the 36 projected shoulder, elbow and wrist centres averaged 40.3 px of error in the earlier [motion study](http://127.0.0.1:9222/motion/index.html), with a maximum of 62 px. In the original tailored study these values are 30.5 and 45 px. A trial with smaller error let the fingers cross. This measurement includes inferred joint centres and repeated marks between the opening and the glance. It does not quantify overall image similarity.
+
+## Listening pose and movement timing
+
+This take follows the [contact study](http://127.0.0.1:9222/contact/index.html). Compare the same frame on both pages. Keep the neutral exports, the camera, the handover artwork and the shot time fixed during a comparison. The two resting hands and the sliding key are three separate contact problems.
+
+1. Check pairs of vertices that represent the same point on either side of a material split. Compare their **posed** positions. At the opening, Rook had gaps as large as 35.6 mm at the collar and 111.8 mm at the upper arm. Smoothing normals alone left the gaps open. Carry identical joint weights across the split, keep the two paint coordinates, and reapply the joins after the shoulder remap. Identify the remaining sleeve lining by connectivity above the new cuff. For each candidate inspect edge stretch around the seam as well as the seam itself. Welding an edge can pull another row of triangles out of shape.
+2. Fit the actors' stance before the arms. Recompute the head pivots after the foot solve. For Rook measure the top of the far palm at x = 300, 336, 372 in the 1672 × 941 painting and the outer supports of the near knuckles. A bounding box around the hand alone rewarded poses hidden behind the other arm. Preserve the wristband, thumb web and separate rolled cuff. For Kade try several elbow bend planes around the shoulder-to-wrist axis while keeping both fingertip pads on the tag.
+3. Use planes around the posed coat to discourage the forearms from passing through the chest, and leave clearance around the cup. Check actual triangles against the torso between 960 and 1120 mm above the floor at all four keys. This test covers the outer costume around the counter. It does not certify the collar, upper sleeves or internal linings. Check the counter and tag through the entire motion. A previous solve passed at the endpoints and clipped the counter by 1.2 mm on the way out.
+4. Run both hand inspections. In sweep.json inspect skinGap and wristGap on the paired boundaries, armDrift for the greatest change in upper-arm or forearm length, and contacts for the lowest garment and hand samples, all in mm. Preserve separate neutral views for the face, hair and clothing. Fixed bone lengths alone cannot establish the correct silhouette.
+
+In the listening take the 48 arm landmarks average 26.06 px versus 28.90 in contact. The 32 face marks average 7.34 px versus 6.77. Kade's working shoulder, elbow and wrist miss by 40, 17 and 25 px at frame 132. Rook's near knuckles are still 29 px short on the right. The apparent widths of the hair silhouettes in the opening are 291 vs 319 px for Rook and 278 vs 308 for Kade. At frame 132 Kade is 274 vs 321 px. Check head depth, hair volume and shoulder framing independently. Do not scale bones to compensate for the camera.
+
+### Motion reference
+
+Use [Handovers@RPL](https://github.com/KTH-RPL/handovers_dataset) by P. Khanna, M. Björkman and C. Smith, [RO-MAN 2023](https://doi.org/10.1109/RO-MAN57019.2023.10309537). See the [license](reference/motor-pool/HANDOVERS-LICENSE.txt). Download the small example to a temporary folder. The script verifies the archive and reads only five CSV files.
+
+~~~sh
+curl -fL https://raw.githubusercontent.com/KTH-RPL/handovers_dataset/main/one_saved_handover_New.zip -o "$out/handover.zip"
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip"
+~~~
+
+The 120 Hz example is a baton exchange. Use the giver's outbound motion from samples 231 through 444. Smooth each marker over nine samples and project displacement onto its own direction of travel. The head, hand, shoulder, forearm and chest reach half displacement after 68, 79, 96, 108 and 126 samples respectively. These observations come from a single trial. The game uses a deliberately smaller shift toward the observed hand midpoint of 79/213, retaining 32% of the difference from symmetric timing. The change vanishes at the three plate guides and leaves speech on the original audio clock. The exact slide trajectory remains constrained by the enamel and the artwork. No captured skeleton or footage ships with the game. Independent shoulder and torso timing still needs further fitting.
+
+Other leads include [HLM-MOCAP](https://data.mendeley.com/datasets/6nwppg5syn/1), with tabletop reaches, and [Talking With Hands](https://github.com/facebookresearch/TalkingWithHands32M), for conversation. The first download was blocked and the second has a [noncommercial license](https://github.com/facebookresearch/TalkingWithHands32M/blob/master/LICENSE). Neither supplied motion for this take.
 
 ## Two-finger contact
 

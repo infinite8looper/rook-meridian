@@ -173,7 +173,7 @@ def portraits():
                 for name in ["nose", "lip"]:
                     res.extend(
                         (project(c, origin + rot @ m[name]) - ref[role + name][:2])
-                        / [6, 5]
+                        / [5 if name == "nose" and not moving else 6, 5]
                     )
             return res
 

@@ -26,7 +26,7 @@ def fit_hand(rest, target, faces, fingers, axes, rook, side, pose):
     pin = np.where(fingers == 0, .014, .155)
     pin[rest[:, 2] < 10] = 10
     pin[fingers == 1] = .14
-    if pose == 'slide':
+    if pose in ('slide', 'fist'):
         # The resting thumb overlaps the index in 3D. Measure distance
         # through skin from each tip to distinguish the two layers.
         graph = sparse.coo_matrix((np.linalg.norm(delta, axis=1), (i, j)),
@@ -38,6 +38,22 @@ def fit_hand(rest, target, faces, fingers, axes, rook, side, pose):
                                            min_only=True, directed=False)
 
         thumb = distance_from_tip(1)
+    if pose == 'fist':
+        # Cup the resting thumb over the curled index. Follow the
+        # thumb's skin, even when it touches the side of the palm.
+        target = target.copy()
+        reach = np.clip((74 - thumb) / 45, 0, 1)
+        reach = reach * reach * (3 - 2 * reach)
+        rotation = .82 * np.clip((64 - thumb) / 44, 0, 1)
+        x, y = target[:, 0] + 65, target[:, 1] + 51
+        target[:, 0] = -65 + x*np.cos(rotation) - y*np.sin(rotation) + 6*reach
+        target[:, 1] = -51 + y*np.cos(rotation) + x*np.sin(rotation) - 2*reach
+        # Oppose the thumb across the palm, beginning at its base.
+        theta = .39 * reach
+        y, z = target[:, 1] + 31, target[:, 2] - 43
+        target[:, 1] = -31 + y*np.cos(theta) + z*np.sin(theta)
+        target[:, 2] = 43 + z*np.cos(theta) - y*np.sin(theta)
+    if pose == 'slide':
         u = np.clip((77 - thumb) / 54, 0, 1)
         influence = (u * u * (3 - 2 * u))[:, None]
         # Open the web from the thenar eminence and preserve thickness
@@ -86,9 +102,9 @@ def fit_hand(rest, target, faces, fingers, axes, rook, side, pose):
     centre = [-side * 53 if rook else 47, -25 if side < 0 else -9, 59]
     radius = 18 if rook else 14
     if pose == 'fist':
-        radius = 22
+        radius = 19
     distance = np.linalg.norm((rest - centre) / [1.1, 1.3, 1.0], axis=1)
-    hold = 1e-5 + 12 * np.clip((distance - radius) / 12, 0, 1) ** 3
+    hold = (0.068 if pose == "fist" else 1e-5) + 12 * np.clip((distance - radius) / 12, 0, 1) ** 3
     laplacian = incidence.T @ incidence
     points = factorized((laplacian + sparse.diags(hold)).tocsc())(hold[:, None] * points)
     smooth = factorized((sparse.eye(len(rest)) + 1.3 * laplacian).tocsc())

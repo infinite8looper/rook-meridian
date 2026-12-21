@@ -51,6 +51,7 @@ function measure(){
    const midway=key=>V.mix(start[key],end[key],phase(reachCheck.seconds,1.13,2.5));
    const reach={chest:midway('chest'),belt:midway('belt'),head:start.head};
    skeletons[role].pivots=[start,reach,end].map(({chest,belt,head})=>{
+    belt=V.add(belt,profiles.stance[role]);
     const pos=[belt[0],0,belt[2]],yaw=chest[0];
     cast.draw({role,pos,yaw,restHands:true,marks:{chest,belt,head,arms:[]},look:[1,1,1]},0,{mesh(){}});
     const f=m.frames[1],pivot=skeletons[role].neck;
@@ -133,15 +134,28 @@ function through(start,mid,end,t,a,b,c){
  const [p,q,dt,u,m,n]=t<b?[start,mid,b-a,(t-a)/(b-a),0,speed]:[mid,end,c-b,(t-b)/(c-b),speed,0];
  return p+(q-p)*u*u*(3-2*u)+dt*u*(1-u)*(m*(1-u)-n*u);
 }
+// Handovers@RPL outbound hand midpoint, measured by measure-handover.py.
+// A restrained timing shift for the supported slide. Preserve the
+// guide at 2.20 and the speed and acceleration at either endpoint.
+// The solver samples the unwarped trajectory in its original clock.
+function reachClock(time,mid,end){
+ const start=1.29;
+ if(time<=start||time>=end)return time;
+ const u=(time-start)/(end-start),key=(mid-start)/(end-start);
+ const half=.5+.32*(79/213-.5);
+ const shape=x=>(x*(1-x))**3*(key-x);
+ return time+(end-start)*(.5-half)*shape(u)/shape(half);
+}
 function pose(room,fit,time){
+ if(armFit)time=reachClock(time,reachCheck.seconds,fit.slide.seconds);
  const {eye,yaw,pitch,focal}=fit.camera,from=world(eye);
  room.camera=run('lookAt')(from,V.add(from,V.basis(yaw-Math.PI/2,pitch)[2]),2*Math.atan(.5*height/focal));
  const end=fit.slide;
  const push=phase(time,1.29,end.seconds),lean=phase(time,1.13,2.5);
  room.tag=world(V.mix(fit.plate,end.plate,push));
  if(inspection){
-  const centre=V.add(room.tag,[-.046,.041,.022]);
-  room.camera=run('lookAt')(V.add(centre,inspection),centre,.345);
+  const centre=listener?world([.93,1.047,-.116]):V.add(room.tag,[-.046,.041,.022]);
+  room.camera=run('lookAt')(V.add(centre,inspection),centre,listener?.485:.345);
  }
  room.pos=V.add(room.pos,berth);
  for(const actor of room.cast.filter(a=>a.restHands)){
@@ -189,8 +203,12 @@ function pose(room,fit,time){
     actor.jaw=Math.min(.92,actor.jaw*1.67+.075+.049*seal);
    }
   }
+  // Keep the pelvis and feet behind the bench. The portraits and
+  // arm trials must use the same stance as the final deformation.
+  const offset=armFit||fitting?profiles.stance[actor.role]:[0,0,0];
+  actor.marks.belt=V.add(actor.marks.belt,offset);
   actor.fold=actor.settle=0;
-  actor.pos=world([belt[0],0,belt[2]]);
+  actor.pos=V.add(world([belt[0],0,belt[2]]),offset);
   actor.yaw=chest[0];actor.sight=null;
   actor.look=armFit?world(portraits[rook?'kade':'rook'].eyes):
    rook?world([.81,1.423,.536]):world([.883,1.471,-.104]);
@@ -258,6 +276,7 @@ const out=process.argv[2];
 if(!out||resolve(out)===resolve(source))throw Error('Specify a separate review directory');
 mkdirSync(out,{recursive:true});
 let room,models,time,inspection;
+const listener=process.argv.includes('--inspect-rook');
 const costume=process.argv.slice(3).find(v=>!v.startsWith('--'));
 const wardrobe=costume?{rook:join(costume,'rook-17.bin')}:undefined;
 const overrides=costume?{'art/motor-rook-17.webp':join(costume,'motor-rook-17.webp')}:undefined;
@@ -293,7 +312,7 @@ if(fitting){
  take(0);
  const suite=run(`age=>motorPoolParty(p.recruitment,{clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})`);
  await probe({cast:run('motorCast'),models,wardrobe,V,width,height,
-  bench:[93.705+shift,94.535+shift,.9785],endpoint:world(fit.slide.plate),edge:tagBounds().edge,roomAt(age){
+  cup:fixturePoints().cup,bench:[93.705+shift,94.535+shift,.9785],endpoint:world(fit.slide.plate),edge:tagBounds().edge,roomAt(age){
   const room=suite(age);pose(room,fit,age);return room;
  }});
  process.exit(0);
@@ -312,6 +331,7 @@ function surfaceErrors(name,reference){
    return [width/2+f*V.dot(basis[0],d)/depth,height/2-f*V.dot(basis[1],d)/depth];
   };
   const face=q=>project([0,4,8].map(i=>frames[1][i]*q[0]+frames[1][i+1]*q[1]+frames[1][i+2]*q[2]+frames[1][i+3]));
+  const heel=profiles.heel.map(()=>Infinity);
   const crown=[Infinity,Infinity,-Infinity,Infinity,-Infinity];
   const rim=[-Infinity,Infinity,-Infinity,-Infinity,-Infinity];
   for(let i=0;i<meta.vertices;i++){
@@ -320,6 +340,9 @@ function surfaceErrors(name,reference){
     const [u,v]=project(p.subarray(j,j+3));
     crown[0]=Math.min(crown[0],u);crown[1]=Math.min(crown[1],v);crown[2]=Math.max(crown[2],u);
     crown[3]=Math.min(crown[3],u+v);crown[4]=Math.max(crown[4],u-v);
+   }else if(role==='rook'&&xyz[j]<0&&(label==='hand'||label==='arm'&&xyz[j+1]<.935)){
+    const [u,v]=project(p.subarray(j,j+3));
+    for(let k=0;k<heel.length;k++)heel[k]=Math.min(heel[k],v+1.6*Math.abs(u-(300+36*k)));
    }else if(role==='rook'&&label==='hand'&&xyz[j]>0&&xyz[j+1]<models.rook.bones[1].w[1]+.004){
     const [u,v]=project(p.subarray(j,j+3));
     rim[0]=Math.max(rim[0],u);rim[1]=Math.min(rim[1],v);rim[2]=Math.max(rim[2],v);
@@ -337,7 +360,7 @@ function surfaceErrors(name,reference){
   });
   compare('Ear',face(ears[role]),guide[role].ear);
   compare('Chin',face(meta.joints['face-152']),guide[role].chin);
-  if(role==='rook')compare('Hand',rim,handGuide);
+  if(role==='rook'){compare('Hand',rim,handGuide);compare('Heel',heel,profiles.heel)}
  }
  return results;
 }
@@ -348,18 +371,42 @@ function handCrossings(){
  for(const role of ['rook','kade']){
   const {meta,mesh:{p,castIndex},xyz}=models[role];
   const bytes=readFileSync(wardrobe[role]),start=8+bytes.readUInt32LE(4);
-  const vertices=[],hands=[[],[]];
-  for(let i=0;i<meta.vertices;i++)if(meta.labels[bytes[start+10*i+9]]==='hand'){
+  const vertices=[],hands=[[],[]],parts=[],arms=[],waist=[],torso=[];
+  for(let i=0;i<meta.vertices;i++){
+   const part=meta.labels[bytes[start+10*i+9]];
+   torso[i]=/^(shirt|jacket|body|equipment)$/.test(part);
+   if(!torso[i]&&!/^(hand|band|arm|sleeve)$/.test(part))continue;
+   parts[i]=part;
    vertices[i]=[0,1,2].map(k=>1000*p[i*3+k]);
   }
   for(let i=0;i<castIndex.length;i+=3){
    const a=castIndex[i];
-   if(vertices[a])hands[+(xyz[3*a]>0)].push([a,castIndex[i+1],castIndex[i+2]]);
+   if(!vertices[a])continue;
+   const triangle=[a,castIndex[i+1],castIndex[i+2]];
+   if(parts[a]==='hand')hands[+(xyz[3*a]>0)].push(triangle);
+   if(!torso[a]&&role==='rook')arms.push(triangle);
+   // Test the forearms against the front of the costume below
+   // the ribcage. Upper sleeve seams join the jacket intentionally.
+   if(triangle.some(i=>vertices[i][1]<1120)&&triangle.some(i=>vertices[i][1]>960))waist.push(triangle);
   }
   hands.forEach((triangles,k)=>{
    const {count,hits}=crossings({vertices,triangles},()=>true);
    result[role+(k?'R':'L')]={count,hits:hits.length};
   });
+  const {hits:cloth}=crossings({vertices,triangles:waist},()=>true,
+   (a,b)=>torso[a.t[0]]!==torso[b.t[0]]);
+  result[role+'L'].torsoCrossings=cloth.length;
+  if(role==='rook'){
+   // The forearm and hand share a split material seam. Treat them
+   // as one skin, and test opposite arms and separate garments.
+   const layers=parts.map(part=>part==='arm'?'hand':part);
+   const {hits}=crossings({vertices,triangles:arms},t=>t.lo[1]<1120,(a,b)=>{
+    const i=a.t[0],j=b.t[0];
+    return layers[i]!==layers[j]||xyz[3*i]*xyz[3*j]<0;
+   });
+   result.rookR.bandVertices=parts.filter(x=>x==='band').length;
+   result.rookR.armCrossings=hits.length;
+  }
  }
  return result;
 }
@@ -389,18 +436,28 @@ if(workerData?.motorFrame){
 }
 // Inspect the actual posed hand and prop together, without moving
 // the arm. The extra views are never used as the scene camera.
-if(process.argv.includes('--inspect-grip')){
+if(listener||process.argv.includes('--inspect-grip')){
  if(!armFit)throw Error('Supply the turned cuffs and fitted hand for the inspection');
- const folder=join(out,'grip');
+ const folder=join(out,listener?'rook':'grip');
  mkdirSync(folder,{recursive:true});
- for(const [id,eye] of Object.entries({front:[.45,.11,0],above:[.04,.48,0],
+ for(const [id,eye] of Object.entries(listener?{front:[.54,.135,0],above:[.19,.465,0],
+  thumb:[.07,.13,.51],edge:[.47,.013,.21]}:{front:[.45,.11,0],above:[.04,.48,0],
   thumb:[.092,.076,.45],edge:[.41,.013,-.24]})){
   inspection=eye;
   const pixels=take(reachCheck.seconds);
   execFileSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pixel_format','rgba','-video_size',rasterSize,
    '-i','pipe:0','-frames:v','1',join(folder,id+'.png')],{input:pixels});
  }
- copyFileSync('scripts/play/motor-grip.html.in',join(folder,'index.html'));
+ const sheet=readFileSync('scripts/play/motor-grip.html.in','utf8');
+ const [title,caption,...views]=listener?[
+  'Rook’s resting hands','Check the exposed wrist behind the forearm, the wristband and the curl of the fingers.',
+  'Front · Folded arms','Overhead · Wristband and fingers','Profile · Thumb and index','Table height · Knuckle contact'
+ ]:[
+  'Kade’s grip on the ignition key','Look for both fingertips resting on the enamel and the thumb clearing the brass loop.',
+  'Front · Wrist and cuff','Overhead · Finger spacing','Profile · Thumb and clasp','Table height · Contact with the enamel'
+ ];
+ writeFileSync(join(folder,'index.html'),sheet.replaceAll('{title}',title).replace('{caption}',caption)
+  .replace(/\{view(\d)\}/g,(_,i)=>views[i]));
  process.exit(0);
 }
 const first=compare(out,'opening',0,targets);
@@ -497,8 +554,26 @@ function checkReach(){
    }
   }
   const {seam,mesh:{p}}=models.kade;
-  let wristGap=0;
+  let wristGap=0,skinGap=0,armDrift=0;
   if(armFit){
+   for(const {joins,mesh,bones,frames} of [models.rook,models.kade]){
+    // Measure the final runtime transforms. A plausible silhouette
+    // alone cannot establish that the original bones kept their length.
+    const point=(f,q)=>[0,4,8].map(i=>V.dot(f.slice(i,i+3),q)+f[i+3]);
+    const length=(a,b)=>V.len(V.sub(a,b));
+    for(const {side,s,e,w} of bones){
+     const arm=side<0?2:8;
+     const shoulder=point(frames[arm],s),elbow=point(frames[arm],e),hand=point(frames[arm+2],w);
+     armDrift=Math.max(armDrift,1000*Math.abs(length(shoulder,elbow)-length(s,e)),
+      1000*Math.abs(length(elbow,hand)-length(e,w)));
+    }
+    if(!joins.length)throw Error('Missing collar or shoulder boundary');
+    const v=mesh.p;
+    for(let i=0;i<joins.length;i+=2){
+     const a=3*joins[i],b=3*joins[i+1];
+     skinGap=Math.max(skinGap,1000*Math.hypot(v[a]-v[b],v[a+1]-v[b+1],v[a+2]-v[b+2]));
+    }
+   }
    if(seam.length!==160)throw Error('Missing pairs on Kade’s wrist');
    for(let j=0;j<seam.length;j+=2){
     const a=seam[j],b=seam[j+1];
@@ -511,7 +586,7 @@ function checkReach(){
   // detect a one-frame stop or reversal at a new guide.
   const motion=armFit?[...r.cast.find(a=>a.role==='rook').marks.head,...speaker.marks.head,
    ...speaker.marks.arms[1].clavicle,speaker.marks.arms[1].swivel,speaker.marks.arms[1].aim]:null;
-  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,speech:mouth,motion,grasp}:{})});
+  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,skinGap,armDrift,speech:mouth,motion,grasp}:{})});
  }
  writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
 }

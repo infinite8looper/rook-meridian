@@ -138,7 +138,7 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    }
    if(label==='wisps'&&!strands.get(part)[face[0]]){source++;return}
   }
-  const exact=label.startsWith('mouth')||!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
+  const exact=label.startsWith('mouth')||label==='band'&&role==='rook'&&process.env.ROOK_LISTENING_FIST==='1'||!far&&((hair&&strands.get(part)[face[0]])||plate||/^(jacket|sleeve|equipment|shirt|hair|ear|eye|mouth|stud)$/.test(label));
   if(exact&&!parts.has(part))parts.set(part,new Map());
   const map=exact?parts.get(part):maps[k],ids=[];
   source++;

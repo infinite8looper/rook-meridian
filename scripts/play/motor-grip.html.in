@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kade · ignition key grip</title>
+<title>{title}</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;padding:clamp(12px,2vw,32px);max-width:1960px;font:16px/1.45 system-ui;background:#10161a;color:#eceae5}
@@ -19,14 +19,14 @@ img{display:block;width:100%;height:auto}
 </style>
 <header>
 <small>ROOK MERIDIAN &nbsp; / &nbsp; HEARTH MOTOR POOL &nbsp; / &nbsp; FRAME 132</small>
-<h1>Kade’s grip on the ignition key</h1>
-<p>Look for both fingertips resting on the enamel and the thumb clearing the brass loop. Each view shows the same pose at 2.20 seconds. Select a view for the full resolution.</p>
+<h1>{title}</h1>
+<p>{caption} Each view shows the same pose at 2.20 seconds. Select a view for the full resolution.</p>
 <nav><a href="../reach/index.html">Compare with the painting</a><a href="../turn.mp4">Silent clip</a><a href="../voice.mp4">With dialogue</a></nav>
 </header>
 <main>
-<figure><a href="front.png"><img alt="Kade’s hand from the front" src="front.png"></a><figcaption>Front · Wrist and cuff</figcaption></figure>
-<figure><a href="above.png"><img alt="Top of the hand and key" src="above.png"></a><figcaption>Overhead · Finger spacing</figcaption></figure>
-<figure><a href="thumb.png"><img alt="Thumb and metal loop in profile" src="thumb.png"></a><figcaption>Profile · Thumb and clasp</figcaption></figure>
-<figure><a href="edge.png"><img alt="The two pads seen along the metal worktop" src="edge.png"></a><figcaption>Table height · Contact with the enamel</figcaption></figure>
+<figure><a href="front.png"><img alt="{title} · {view0}" src="front.png"></a><figcaption>{view0}</figcaption></figure>
+<figure><a href="above.png"><img alt="{title} · {view1}" src="above.png"></a><figcaption>{view1}</figcaption></figure>
+<figure><a href="thumb.png"><img alt="{title} · {view2}" src="thumb.png"></a><figcaption>{view2}</figcaption></figure>
+<figure><a href="edge.png"><img alt="{title} · {view3}" src="edge.png"></a><figcaption>{view3}</figcaption></figure>
 </main>
 </html>

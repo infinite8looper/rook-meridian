@@ -18,12 +18,24 @@ function register(m,file){
   if(first[i]===slot||second[i]===slot)throw Error('Forearm section not remapped');
   // The upper sleeve is on the rotating yoke. Blend into the clavicle
   // across the shoulder seam. Keep the neck and centre zip on the spine.
-  if(first[i]===65&&second[i]===arm)first[i]=slot;
-  else if(first[i]===65&&second[i]===65&&/^(body|jacket|shirt|equipment|liner)$/.test(name)){
+  if(first[i]===65&&second[i]===arm&&name!=='liner'&&name!=='body')first[i]=slot;
+  else if(first[i]===65&&second[i]===65&&/^(jacket|shirt|equipment)$/.test(name)){
    second[i]=slot;
    weight[i]=ease((Math.abs(x)-.048)/.091)*ease((y-1.28)/.12);
   }
   const add=k=>(groups[side][k]??=[]).push(j);
+  if(role==='rook'&&!side&&name==='sleeve'&&y<1.055){
+   // Retract the resting sleeve along the actual forearm. Preserve
+   // the turned edge and distribute the extra cloth up to the elbow.
+   const {w,e}=m.bones[0],drift=.19*(1-ease((y-.89)/.165));
+   const along=(y-w[1])/(e[1]-w[1]);
+   for(let k=0;k<3;k++){
+    const radial=xyz[j+k]-(w[k]+along*(e[k]-w[k]));
+    const delta=drift*(e[k]-w[k]+.38*radial);
+    for(const points of [xyz,m.press.rest,m.press.end])points[j+k]+=delta;
+   }
+  }
+  if(/^(body|shirt|jacket|equipment)$/.test(name)&&y<1.32)add('chest');
   if(name==='sleeve'){
    if(role==='rook'&&y>1.27)add('cap');
    if(y>1.09&&y<1.17)add('elbow');
@@ -31,8 +43,14 @@ function register(m,file){
   }
   if(name==='pauldron')add('cap');
   if(name==='hand')add('hand');
+  if(role==='rook'&&!side&&(name==='hand'||name==='arm'&&y<.935))add('heel');
   if(name==='band')add('bracelet');
   if(/^(sleeve|band|arm|hand)$/.test(name)&&y<1.27)add('all');
+ }
+ // Reapply the shared anatomical weights after remapping the yoke.
+ for(let k=0;k<m.joins.length;k+=2){
+  const a=m.joins[k],b=m.joins[k+1];
+  first[b]=first[a];second[b]=second[a];weight[b]=weight[a];
  }
  prepared.set(m,groups);
  return groups;
@@ -62,13 +80,31 @@ export function drape(actor,models,wardrobe,fit,t,blend){
 
 // For each trial pose use the real rig to deform the selected vertices.
 // No need for the full hall rasterizer and texture pass inside the solver.
-export async function probe({cast,models,wardrobe,roomAt,V,width,height,bench,endpoint,edge}){
+export async function probe({cast,models,wardrobe,roomAt,V,width,height,bench,cup,endpoint,edge}){
  const trials=new Map(),device={castRig:true,mesh(){}};
  for(const role of ['rook','kade']){
   const m=models[role],groups=register(m,wardrobe[role]);
   const samples=new Set();
   for(const group of groups)for(const points of Object.values(group))for(const j of points)samples.add(j);
   m.shadowPoints=Uint32Array.from(samples);
+ }
+ // The front of the jacket slopes over the bench. Support planes
+ // through the posed garment let the forearm wrap around its sides.
+ const envelopes=new WeakMap();
+ function envelope(actor,m){
+  if(envelopes.has(actor))return envelopes.get(actor);
+  const planes=[],p=m.mesh.p;
+  for(const tilt of [0,.55,1.05])for(let k=-5;k<=5;k++){
+   const x=Math.sin(k*.32),y=-tilt,z=Math.cos(k*.32);
+   let d=-Infinity;
+   for(const group of prepared.get(m))for(const j of group.chest){
+    if(p[j+1]<.93||p[j+1]>1.15)continue;
+    d=Math.max(d,p[j]*x+p[j+1]*y+p[j+2]*z);
+   }
+   planes.push({x,y,z,d});
+  }
+  envelopes.set(actor,planes);
+  return planes;
  }
  function sample(id,t,params){
   const role=id.slice(0,4),right=id[4]==='R';
@@ -85,13 +121,28 @@ export async function probe({cast,models,wardrobe,roomAt,V,width,height,bench,en
    const d=V.dot(basis[2],q);
    return [width*.5+lens*V.dot(basis[0],q)/d,height*.5-lens*V.dot(basis[1],q)/d];
   }
-  const marks={keyGap:1000,handLow:1000};
+  const planes=envelope(a,m);
+  const marks={keyGap:1000,handLow:1000,coat:1000,cup:1000};
+  const heel=[Infinity,Infinity,Infinity];
   const rim=[-Infinity,Infinity,-Infinity,-Infinity,-Infinity];
   for(const [name,indices] of Object.entries(group)){
+   if(name==='chest')continue;
    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,low=Infinity;
    for(const j of indices){
     const x=origin[0]+axes[0][0]*p[j]+axes[2][0]*p[j+2];
     if(name==='all'){
+     if(p[j+1]<1.119){
+      let outside=-Infinity;
+      for(const n of planes){
+       outside=Math.max(outside,n.x*p[j]+n.y*p[j+1]+n.z*p[j+2]-n.d);
+       if(outside>.005)break;
+      }
+      marks.coat=Math.min(marks.coat,1000*outside);
+      if(id==='kadeL'){
+       const z=origin[2]+axes[0][2]*p[j]+axes[2][2]*p[j+2];
+       marks.cup=Math.min(marks.cup,1000*Math.hypot(x+eye[0]-cup[0],z+eye[2]-cup[2]));
+      }
+     }
      if(x+eye[0]>bench[0]&&x+eye[0]<bench[1])low=Math.min(low,(p[j+1]-bench[2])*1000);
      continue;
     }
@@ -102,6 +153,11 @@ export async function probe({cast,models,wardrobe,roomAt,V,width,height,bench,en
      if(Y<endpoint[1]+.042&&X>endpoint[0]-.1)marks.keyGap=Math.min(marks.keyGap,1000*(endpoint[2]+edge-Z));
     }
     const [u,v]=pixel([x,origin[1]+p[j+1],z]);
+    // A buried fingertip can match the box while the heel remains
+    // hidden. Probe the upper edge above the foreground arm instead.
+    if(name==='heel'){
+     for(let k=0;k<3;k++)heel[k]=Math.min(heel[k],v+1.6*Math.abs(u-(300+36*k)));
+    }
     if(name==='hand'&&id==='rookR'&&m.xyz[j+1]<m.bones[1].w[1]+.004){
      rim[0]=Math.max(rim[0],u);rim[1]=Math.min(rim[1],v);rim[2]=Math.max(rim[2],v);
      rim[3]=Math.max(rim[3],u-v);rim[4]=Math.max(rim[4],u+v);
@@ -112,6 +168,7 @@ export async function probe({cast,models,wardrobe,roomAt,V,width,height,bench,en
    else marks[name]=[minX,minY,maxX,maxY];
   }
   if(id==='rookR')marks.rim=rim;
+  if(id==='rookL')marks.heel=heel;
   const {s,e,w}=m.bones[+right],arm=right?8:2;
   function joint(index,q){
    const f=m.frames[index];

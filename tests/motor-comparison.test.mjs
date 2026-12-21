@@ -8,7 +8,7 @@ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 // Exercise the exported viewer's controller without a browser or audio
 // device. Decoder seeking and playback still require visual review.
-async function page(time=0,{silent=true,voice=true,grip=false}={}){
+async function page(time=0,{silent=true,voice=true,grip=false,rook=false}={}){
  const elements={};
  function element(){
   return {childNodes:[],append(n){this.childNodes.push(n)},setAttribute(k,v){this[k]=v},
@@ -23,7 +23,7 @@ async function page(time=0,{silent=true,voice=true,grip=false}={}){
   measured:{kadeeyeL:{target:[3,7],actual:[23,18],error:23}},
   surfaces:{kadeLidsL:{target:[3,7],actual:[5,7],delta:[2,0]}}};
  const document={getElementById:id=>elements[id],createElement:element,addEventListener(){}};
- const fetch=async path=>path==='marks.json'?{json:()=>data}:{ok:path.endsWith('grip/index.html')?grip:path.endsWith('voice.mp4')?voice:silent};
+ const fetch=async path=>path==='marks.json'?{json:()=>data}:{ok:path.endsWith('rook/index.html')?rook:path.endsWith('grip/index.html')?grip:path.endsWith('voice.mp4')?voice:silent};
  runInNewContext(script,{document,fetch,requestAnimationFrame(){}});
  await new Promise(resolve=>setImmediate(resolve));
  return elements;
@@ -68,6 +68,11 @@ test('the grip inspection link follows the capture from any key',async()=>{
  const visible=await page(2.2,{grip:true});
  assert.equal(visible.grip.href,'../grip/index.html');
  assert.equal(visible.gripLink.hidden,false);
+ assert.equal(visible.rookLink.hidden,true);
+ const listener=await page(1.06,{rook:true});
+ assert.equal(listener.fist.href,'../rook/index.html');
+ assert.equal(listener.rookLink.hidden,false);
+ assert.equal(listener.gripLink.hidden,true);
  const missing=await page(0);
  assert.equal(missing.gripLink.hidden,true);
 });

@@ -41,7 +41,7 @@ svg{filter:drop-shadow(0 1px 2px #091014)}nav{padding:0}
 <footer><select id="region" aria-label="View"><option value="wide">Full shot</option><option value="kade">Kade</option><option value="rook">Rook</option><option value="hands">Hands</option></select><span>Reference</span><input type="range" value="50" id="cut" aria-label="Reference coverage" min="0" max="100" step=".1"><span>3D render</span></footer>
 <output id="status">Drag across the frame to compare. Use the left and right arrows to move the divider.</output>
 <p id="legend" hidden><span id="key">Gold rings mark the reference</span> and <b>blue dots mark the rig</b>. Hover or tap near a point for its distance in pixels. Eye points follow the visible lids. Covered joints are estimates.</p>
-<p><span id="keys"></span><span id="gripLink" hidden> &nbsp; / &nbsp; <a id="grip" href="grip/index.html">Grip close-ups</a></span><span id="film" hidden> &nbsp; / &nbsp; <a id="movie" href="turn.mp4">Silent · 60 fps</a></span><span id="spoken" hidden> &nbsp; / &nbsp; <a id="voice" href="voice.mp4">With dialogue · excerpt</a></span></p>
+<p><span id="keys"></span><span id="gripLink" hidden> &nbsp; / &nbsp; <a id="grip" href="grip/index.html">Kade’s grip</a></span><span id="rookLink" hidden> &nbsp; / &nbsp; <a id="fist" href="rook/index.html">Rook’s hands</a></span><span id="film" hidden> &nbsp; / &nbsp; <a id="movie" href="turn.mp4">Silent · 60 fps</a></span><span id="spoken" hidden> &nbsp; / &nbsp; <a id="voice" href="voice.mp4">With dialogue · excerpt</a></span></p>
 <details><summary>Largest remaining differences at this key</summary>
 <p id="gaps"></p><p id="edges"></p><p>Distances are in pixels at full resolution. Wrist, shoulder and elbow centres are estimated under the clothes. The hand and hair measurements use the edges of the mesh.</p></details>
 <p>Pose study · The artwork is a guide. The scene on the right is rendered from the game models. <a href="render.png">Open full resolution</a> · <a href="reference.png">View reference</a></p>
@@ -158,8 +158,10 @@ fetch('marks.json').then(r=>r.json()).then(({measured,time,keys,surfaces})=>{
   if($('keys').childNodes.length)$('keys').append('  /  ');
   $('keys').append(link);
  }
- $('grip').href=root+'grip/index.html';
- fetch($('grip').href,{method:'HEAD'}).then(r=>$('gripLink').hidden=!r.ok).catch(()=>{});
+ for(const [id,folder] of [['grip','grip'],['fist','rook']]){
+  $(id).href=root+folder+'/index.html';
+  fetch($(id).href,{method:'HEAD'}).then(r=>$(folder+'Link').hidden=!r.ok).catch(()=>{});
+ }
  $('movie').href=root+'turn.mp4';
  $('voice').href=root+'voice.mp4';
  Promise.all([$('voice'),$('movie')].map(link=>fetch(link.href,{method:'HEAD'}))).then(([voice,silent])=>{

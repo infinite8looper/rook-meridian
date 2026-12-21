@@ -151,8 +151,11 @@ const motorCast=(()=>{
     to=1;t=ease(y,lip[1]-.128,lip[1]-.048);
     // The neck island extends onto Rook's trapezius. Its outer edge
     // stays under the collar as the jaw rotates across the body.
-    if(role==='rook'&&(name==='head'||name==='neck'))
-     t*=1-ease(u,.046,.085)*(1-ease(y,1.472,1.515));
+    if((role==='rook'||role==='kade')&&(name==='head'||name==='neck')){
+     // Spread the turn from the collar to the base of the skull.
+     // Keep the facial features together as the head turns.
+     t=ease(y,lip[1]-.13,lip[1]-.044);
+    }
     if(/head|mouth|skin|neck/.test(name)){
      // Fade the jaw out under the chin, before the neck and collar.
      mouth[i]=ease(y,lip[1]-.085,lip[1]-.038)*(1-ease(u,.038,.071))*ease(z,lip[2]-.08,lip[2]-.004)*(1-ease(y,lip[1]-.009,lip[1]+.001));
@@ -185,6 +188,12 @@ const motorCast=(()=>{
    if(name==='lining'&&to===b+1&&u<.22){
     from=0;to=b+1;t=ease(u,.19,.22)*ease(y,.846,.898);
    }
+   // Where the torso narrows into the shoulder, a material switch
+   // must not move one side with the spine and the other with the arm.
+   if(role==='rook'&&(name==='body'||name==='arm'&&y>1.255)&&y>1.18){
+    const lateral=ease(u,.083,.155),blend=ease(y,1.19,1.34);
+    from=0;to=b;t=((name==='arm'?1:0)*(1-blend)+blend*lateral)*(1-ease(y,s[1]-.10,s[1]+.095));
+   }
    // The inseam follows the pelvis. Blend down either leg over the
    // width of the crotch gusset before the two legs move independently.
    if(to===b+3)t*=1-ease(y,.612,.701)*(1-ease(u,0,.083));
@@ -215,27 +224,48 @@ const motorCast=(()=>{
    }
   }
   const sleeves=new Set();
-  for(let i=0;i<size;i++)if(liner[i]&&Math.abs(xyz[i*3])>.212&&xyz[i*3+1]>.86&&xyz[i*3+1]<1.04)sleeves.add(find(i));
+  for(let i=0;i<size;i++)if(liner[i]&&Math.abs(xyz[i*3])>.212&&xyz[i*3+1]>.86&&xyz[i*3+1]<1.145)sleeves.add(find(i));
   for(let i=0;i<size;i++)if(liner[i]){
    const y=xyz[i*3+1],right=xyz[i*3]>0,arm=right?8:2,b=bones[+right];
-   if(y<1.29&&!sleeves.has(find(i)))continue;
+   const sleeve=sleeves.has(find(i));
+   if(y<1.29&&!sleeve&&!(role==='kade'&&y>1.19))continue;
    // Follow the sleeve above the underarm too. Fade inward where the
    // armhole meets the torso instead of pulling the lining out with it.
    if(y>1.19){
-    const socket=ease(Math.abs(xyz[i*3]),.105,.158);
+    const blend=ease(y,1.19,1.29);
+    const socket=(sleeve?1-blend:0)+blend*ease(Math.abs(xyz[i*3]),.079,.206);
     first[i]=0;second[i]=arm;
     weight[i]=role==='kade'?socket*(1-ease(y,b.s[1]-.10,b.s[1]+.095)):1-ease(y,1.19,1.29);
    }
    else{first[i]=arm;second[i]=arm+1;weight[i]=1-ease(y,b.e[1]-.067,b.e[1]+.067)}
   }
+  // Carry the turn down both sides of the neckline. The edge of
+  // the exposed skin and the covered throat are one anatomical surface.
+  for(let i=0;i<size;i++){
+   const name=labels[materials[i]],y=xyz[3*i+1],u=Math.abs(xyz[3*i]);
+   if((role==='kade'&&name==='liner'||role==='rook'&&name==='body')&&y>lip[1]-.165&&u<.126){
+    const neck=ease(y,lip[1]-.13,lip[1]-.044)*(1-ease(u,.053,.126));
+    if(neck>0){first[i]=0;second[i]=1;weight[i]=neck}
+   }
+   if(role==='rook'&&(name==='neck'||name==='head'))weight[i]*=1-ease(u,.053,.126)*(1-ease(y,1.475,1.525));
+  }
   // UV islands can share a physical edge. Smooth the continuous skin
   // across that edge while keeping each side's own pigment coordinates.
-  const seam=[],skin=new Map();
+  const seam=[],skin=new Map(),underlayer=new Map(),joins=[];
   for(let i=0;i<size;i++){
    const j=i*3,y=xyz[j+1],name=labels[materials[i]];
+   // The turned cuff removes the lower part of the lining. Pair
+   // the original boundary vertices with the exposed forearm and
+   // throat, without merging vertices across an air gap.
+   if(role==='kade'&&(name==='liner'||name==='head'&&y<1.51||name==='arm')){
+    const key=xyz[j]+','+y+','+xyz[j+2],other=underlayer.get(key);
+    if(other===undefined)underlayer.set(key,i);
+    else if(name==='liner')joins.push(other,i);
+    else if(liner[other])joins.push(i,other);
+   }
    // Smooth the paired skin edges without welding pigment charts.
    const wrist=role==='kade'&&xyz[j]>.18&&y>.914&&y<.917&&(name==='arm'||name==='hand');
-   if(wrist||role==='rook'&&y>1.3&&y<1.49&&/^(neck|body|head)$/.test(name)){
+   if(wrist||role==='rook'&&y>1.3&&y<1.49&&/^(neck|body|head|arm)$/.test(name)){
     const key=xyz[j]+','+y+','+xyz[j+2];
     if(skin.has(key))seam.push(skin.get(key),j);
     else skin.set(key,j);
@@ -266,12 +296,26 @@ const motorCast=(()=>{
     first[i]=start+Math.floor(t);second[i]=start+Math.ceil(t);weight[i]=t%1;
    }else second[i]=start+Math.round(t);
   }
+  // A skin edge can have separate paint islands. At the shoulder
+  // the arm determines the socket motion, at the collar the neck
+  // determines it. Keep the two UVs and share the transform.
+  if(role==='rook')for(let k=0;k<seam.length;k+=2){
+   let a=seam[k]/3,b=seam[k+1]/3;
+   if(labels[materials[a]]==='body')[a,b]=[b,a];
+   if(labels[materials[b]]!=='body')continue;
+   joins.push(a,b);
+  }
+  for(let j=0;j<joins.length;j+=2){
+   const a=joins[j],b=joins[j+1];
+   first[b]=first[a];second[b]=second[a];weight[b]=weight[a];
+   mouth[b]=mouth[a];blink[b]=blink[a];
+  }
   const mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:col,e:new Float32Array(size),
    castIndex:index,castShorts:shorts,castBatches:meta.batches,castRevision:0,study:meta.study,openCloth:true};
   const tongue=new Float32Array(size);
   for(let i=0;i<size;i++)if(labels[materials[i]]==='mouth-tongue')
    tongue[i]=ease(xyz[i*3+2],lip[2]-.049,lip[2]-.009);
-  const data={role,meta,mesh,xyz,seam,finish,tongue,albedo:col.slice(),bones,first,second,weight,mouth,blink,palm,eyes};
+  const data={role,meta,mesh,xyz,seam,joins,finish,tongue,albedo:col.slice(),bones,first,second,weight,mouth,blink,palm,eyes};
   if(globes)data.orbits=globes.map((vertices,side)=>{
    // Measure the exported globes. Kade's original joint sidecar
    // predates her socket fit. The eyes are not perfect spheres.

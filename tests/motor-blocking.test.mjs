@@ -177,22 +177,35 @@ for(const variant of ['standard','tailored']){
    if(jaw>.5)assert.ok(gap>5,'jaw opening at '+age);
   }
   assert.ok(sweep[64].speech.gap>3,'vowel between closures in paper');
-  // Compare identical joint centres on the three guides. The prior
+  // Compare identical joint centres on the four guides. The prior
   // fixed-shoulder study averaged 40.3 px, with a worst miss of 62.
   for(const frame of [first,second,reach,third]){
    assert.equal(Object.keys(frame.hands).length,4);
+   for(const id of ['rookL','kadeL'])assert.equal(frame.hands[id].torsoCrossings,0,id+' coat at '+frame.time);
+   assert.equal(frame.hands.rookR.armCrossings,0,'sleeve, band or opposite arm at '+frame.time);
+   assert.ok(frame.hands.rookR.bandVertices>1400,'missing printed wristband');
+   assert.deepEqual(frame.surfaces.rookHeel.target,read('profiles.json').heel);
+   assert.ok(frame.surfaces.rookHeel.delta.every(d=>Math.abs(d)<12),'concealed wrist');
+   const [right,top,bottom]=frame.surfaces.rookHand.delta;
+   assert.ok(Math.abs(right)<30&&Math.abs(top)<15&&Math.abs(bottom)<12,'knuckle outline');
+   for(const id of ['rookL','rookR'])assert.ok(frame.contacts[id][1]<2,id+' support');
    for(const [hand,data] of Object.entries(frame.hands)){
     assert.ok(data.count>5000,hand+' surface');
     assert.equal(data.hits,0,hand+' finger crossings at '+frame.time);
    }
   }
+  const half=(sweep[0].plate[0]+sweep.at(-1).plate[0])/2;
+  const midpoint=sweep.findIndex(frame=>frame.plate[0]<=half);
+  assert.ok(midpoint>=114&&midpoint<=116,'measured lead into the slide');
   const errors=[first,second,reach,third].flatMap(frame=>Object.entries(frame.measured)
    .filter(([name])=>/(shoulder|elbow|wrist)$/.test(name)).map(([,v])=>v.error));
   assert.equal(errors.length,48);
-  assert.ok(errors.reduce((a,b)=>a+b)/errors.length<30);
+  assert.ok(errors.reduce((a,b)=>a+b)/errors.length<28);
   assert.ok(Math.max(...errors)<48);
  }
- for(const {age,plate:[u],pad:[x,y,z],hits,contacts,edge,rook,kade,wristGap} of sweep){
+ for(const {age,plate:[u],pad:[x,y,z],hits,contacts,edge,rook,kade,wristGap,skinGap,armDrift} of sweep){
+  if(tailored)assert.ok(armDrift<.01,'changed upper arm or forearm length at '+age);
+  if(tailored)assert.ok(skinGap<.01,'split collar, forearm or shoulder at '+age);
   if(tailored)assert.ok(wristGap<.01,'split wrist at '+age);
   assert.ok(u<=previous&&previous-u<=7,'key speed at '+age);
   if(age<=second.time)assert.equal(u,measured.plate.actual[0]);
