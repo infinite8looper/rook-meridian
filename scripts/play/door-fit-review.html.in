@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Greyhaven · Service door</title>
+<style>
+*{box-sizing:border-box}
+body{margin:3vh auto;width:min(96vw,1720px);background:#12191e;color:#f3ede2;font:16px/1.45 system-ui}
+header,nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+h1{margin:0 auto 0 0;font-size:1.3rem}
+button,a{font:inherit;color:#9fe5ed}button{background:#213540;border:1px solid #45616e;padding:.35rem .85rem;border-radius:.3rem}
+button[aria-pressed=true]{color:#fff;background:#336274}
+section{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+figure{margin:.5rem 0}figcaption{color:#ffc78f;margin:.5rem 0}
+figure+figure figcaption{color:#9fe5ed}svg{display:block;background:#08090b;width:100%;max-height:70vh}
+input{accent-color:#8ed0d8}p{max-width:94ch}#mix{min-width:130px;flex:1}
+</style>
+<header><h1>Greyhaven · Senet at Tobin’s service door</h1>
+<a href="reference.webp">Open painting</a><a href="senet.png">Full render</a><a href="senet-marks.json">Measurements</a></header>
+<section>
+<figure><figcaption>Painted guide</figcaption><svg viewBox="0 0 1672 941"><image href="reference.webp" width="1672" height="941"/></svg></figure>
+<figure><figcaption>Standing model 07 · service uniform</figcaption><svg viewBox="0 0 1672 941"><image href="senet.png" width="1672" height="941"/><image id="overlay" opacity="0" href="reference.webp" width="1672" height="941"/></svg></figure>
+</section>
+<nav><button data-view="room">Full shot</button><button data-view="face">Face</button><button data-view="strap">Shoulder</button>
+<label for="mix">Painting over model</label><input type="range" id="mix" min="0" max="100" value="0"><output for="mix" id="pct">0%</output></nav>
+<p>This study checks one pose at the end of the turn. Check both irises against the listener’s direction, then follow the leather from the raised collar to the roller buckles. The sleeve folds and the neutral mouth still differ from the painting. Animation and dialogue follow after the fit.</p>
+<script>
+const views={room:'0 0 1672 941',face:'490 0 490 477',strap:'421 340 626 601'};
+function show(){
+ const key=Object.hasOwn(views,location.hash.slice(1))?location.hash.slice(1):'room';
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===key));
+ for(const x of document.querySelectorAll('svg'))x.setAttribute('viewBox',views[key]);
+}
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{location.hash=b.dataset.view};
+const mix=document.querySelector('#mix');
+mix.oninput=()=>{
+ document.querySelector('#overlay').setAttribute('opacity',mix.value/100);
+ document.querySelector('#pct').textContent=mix.value+'%';
+};
+addEventListener('hashchange',show);
+show();mix.oninput();
+</script></html>
