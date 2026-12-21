@@ -76,3 +76,26 @@ test('the grip inspection link follows the capture from any key',async()=>{
  const missing=await page(0);
  assert.equal(missing.gripLink.hidden,true);
 });
+
+test('speech alignment keeps the film fixed and switches the reported lip and chin offsets',()=>{
+ const template=readFileSync('scripts/play/motor-proportions.html.in','utf8');
+ const code=template.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const items={},el=id=>items[id]??={setAttribute(k,v){this[k]=v}};
+ const row={painting:'rounded-guide.png',render:'vowel-rounded.png',prior:null,raw:9,adjusted:3,
+  matrix:[1,0,0,1,5,0],offsets:[[[8,2],[7,-1]],[[3,2],[2,-1]]],points:[]};
+ el('actor').value='kade';el('pose').value='159';el('ear').checked=true;
+ runInNewContext(code.replace('__DATA__',JSON.stringify({'kadevowel-rounded':row})),
+  {document:{getElementById:el},location:{hash:'#vowel-rounded'}});
+ assert.equal(el('pose').value,'vowel-rounded');
+ assert.equal(el('painting').href,row.painting);
+ assert.equal(el('detail').hidden,true);
+ assert.equal(el('fit').disabled,false);
+ assert.equal(el('error').textContent,'Mean distance · 9 px');
+ assert.match(el('chin').textContent,/7 px right, 1 px up/);
+ assert.match(el('lips').textContent,/8 px right, 2 px down/);
+ el('fit').checked=true;el('fit').onchange();
+ assert.equal(el('transform').transform,'matrix(1 0 0 1 5 0)');
+ assert.equal(el('render').href,row.render);
+ assert.match(el('lips').textContent,/3 px right, 2 px down/);
+ assert.match(el('chin').textContent,/2 px right, 1 px up/);
+});

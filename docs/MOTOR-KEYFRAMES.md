@@ -335,7 +335,7 @@ cmp "$out/temples/sweep.json" "$out/diction/sweep.json"
 node scripts/play/motor-blocking.mjs "$out/diction-mattes" "$costume" --head-mattes
 node scripts/play/motor-timing-review.mjs "$out/temples" "$out/diction" --speech
 node scripts/play/motor-vowel-review.mjs "$out/diction"
-uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/temples" "$out/diction" "$out/diction-mattes" "$models" --report
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/temples" "$out/diction" "$out/diction-mattes" "$models" --report --speech
 uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py --vowel "$out/diction" "$models"
 ~~~
 

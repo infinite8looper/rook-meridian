@@ -45,3 +45,9 @@ The original vowel painting now guides the fit. Select Open at 103 to compare th
 | Chin offset in pixels, right and down positive | 0 | −5.9, +0.8 | 0 | +15.5, −4.9 |
 
 The new open pose improved width while losing 0.67 px of opening. The lower incisors are visible, with a small bright fleck at the far corner still worth checking. On the fresh rounded guide, similar widths hide the high and rightward displacement of the chin and insufficient lip projection. The guide reinterpreted the entire shot slightly, including Rook's chin location. Use the guide as a visual comparison only. These measurements come from the same fixed crops of the encoded film. They do not measure perceived speech quality.
+
+## Isolate the chin offset
+
+Open [Rounded vowel](http://127.0.0.1:9222/diction/proportions.html#vowel-rounded) and toggle Align painting. At frame 155 the chin offset changes from (+15.5, −4.9) to (+1.8, +2.8) px. The middle of the lip opening changes from (+16.0, +1.0) to (+5.0, +3.8) px. The 19 anchors exclude the jaw and lips. The fit changes only the reference image in the viewer. It accounts for translation, scale and in-plane rotation. It cannot isolate depth, yaw, projection or detector error.
+
+At the last push the visually detected lip centre is 7.2 px right of its painted counterpart, while the rigid head marker projects 7 px left of its manual target. These are different measurements. Compare the actual posed surface to the painting before tuning either. Keep the neutral jaw fixed during this step.

@@ -69,7 +69,30 @@ def face_options(models):
         min_face_detection_confidence=.22, min_face_presence_confidence=.22)
 
 
-def check_vowel(take, models):
+def portrait_row(ref, observed, x, painting, render, prior=None, fit=None):
+    metrics, rot, shift, aligned = fit or proportions(ref, observed)
+    origin = np.array([x, 0])
+    offset = shift + origin - origin @ rot
+    show = [10, 151, 9, 168, 6, 1, 4, 127, 356, 33, 263, 133, 362, 234,
+            454, 61, 291, 13, 14, 152, 159, 386, 145, 374, 70, 300, 105, 334]
+    points = np.stack([ref, observed, aligned], 1)[show]+origin
+    # Decompose offsets in the original pixel grid. Exclude both of
+    # these features from the 19 anchors used for alignment.
+    offsets = []
+    for guide in (ref, aligned):
+        delta = observed-guide
+        offsets.append(np.stack([delta[[13, 14]].mean(0), delta[152]]).round(1).tolist())
+    return dict(
+        prior=None if prior is None else round(float(prior), 2),
+        painting=painting, render=render, offsets=offsets,
+        matrix=np.r_[rot.ravel(), offset].tolist(),
+        points=points.round(2).tolist(),
+        raw=round(float(np.linalg.norm(observed-ref, axis=1).mean()), 2),
+        adjusted=round(float(metrics[4]), 2), size=round(100+float(metrics[2]), 1),
+        roll=round(float(metrics[3]), 2))
+
+
+def check_vowel(take, models, rows=None):
     # Use the final encoded film for both cues, including compression.
     vision = mp.tasks.vision
     with vision.FaceLandmarker.create_from_options(face_options(models)) as detector:
@@ -81,7 +104,9 @@ def check_vowel(take, models):
                 crop = cv2.resize(pixels, (1672, 941))[:520, x:x+556]
                 pts = landmarks(detector, crop)
                 if name in ("vowel", "rounded-guide"):
-                    ref = pts
+                    ref, painting = pts, name+".png"
+                elif rows is not None:
+                    rows[actor+name] = portrait_row(ref, pts, x, painting, name+".png")
                 print(actor, name, "mean px", round(np.linalg.norm(pts-ref, axis=1).mean(), 2),
                       "lip gap px", round(np.linalg.norm(pts[13]-pts[14]), 2),
                       "mouth width px", round(np.linalg.norm(pts[61]-pts[291]), 2),
@@ -103,7 +128,7 @@ def body_motion(folder):
     return rows
 
 
-def compare(before, after, mattes, models, report=False, refit=False):
+def compare(before, after, mattes, models, report=False, refit=False, speech=False):
     rows = {}
     if refit:
         if body_motion(before) != body_motion(after):
@@ -134,20 +159,11 @@ def compare(before, after, mattes, models, report=False, refit=False):
                 pts = landmarks(detector, ref[roi])
                 observed = [landmarks(detector, a[roi]) for a in takes]
                 scores = [np.linalg.norm(q-pts, axis=1).mean() for q in observed]
-                metrics, rot, shift, aligned = proportions(pts, observed[-1])
+                fit = proportions(pts, observed[-1])
                 if report:
-                    origin = np.array([x, 0])
-                    offset = shift + origin - origin @ rot
-                    show = [10, 151, 9, 168, 6, 1, 4, 127, 356, 33, 263, 133, 362, 234,
-                            454, 61, 291, 13, 14, 152, 159, 386, 145, 374, 70, 300, 105, 334]
-                    points = np.stack([pts, observed[-1], aligned], 1)[show]+origin
-                    rows[name+str(frame)] = dict(
-                        prior=round(float(scores[0]), 2),
-                        path=folder+"/" if folder else "",
-                        matrix=np.r_[rot.ravel(), offset].tolist(),
-                        points=points.round(2).tolist(), raw=round(float(scores[-1]), 2),
-                        adjusted=round(float(metrics[4]), 2), size=round(100+float(metrics[2]), 1),
-                        roll=round(float(metrics[3]), 2))
+                    base = folder+"/" if folder else ""
+                    rows[name+str(frame)] = portrait_row(
+                        pts, observed[-1], x, base+"reference.png", base+"render.png", scores[0], fit)
                     marks_file = after/folder/"marks.json"
                     if marks_file.exists():
                         marks = json.loads(marks_file.read_text())["surfaces"]
@@ -155,7 +171,7 @@ def compare(before, after, mattes, models, report=False, refit=False):
                         rows[name+str(frame)]["ear"] = ear
                 print("shift xy, scale %, roll deg, residual px, span deltas px "
                       "(eye corners, mouth, nose-chin, forehead-chin)",
-                      np.round(metrics, 2))
+                      np.round(fit[0], 2))
                 print(name, frame, "landmarks", np.round(scores, 2))
                 for label, cat, parts in [("face", 3, [4, 5]), ("hair", 1, [1, 2, 3])]:
                     mask = pred.confidence_masks[cat].numpy_view().squeeze() > .85
@@ -168,8 +184,14 @@ def compare(before, after, mattes, models, report=False, refit=False):
 
 
     if report:
+        options = ""
+        if speech:
+            check_vowel(after, models, rows)
+            options = ('<option value="vowel-apex">Open vowel</option>'
+                       '<option value="vowel-tag">Nearest key</option>'
+                       '<option value="vowel-rounded">Rounded vowel</option>')
         template = Path(__file__).with_name("motor-proportions.html.in").read_text()
-        (after/"proportions.html").write_text(template.replace("__DATA__", json.dumps(rows)))
+        (after/"proportions.html").write_text(template.replace("__DATA__", json.dumps(rows)).replace("__SPEECH__", options))
 
 
 if __name__ == "__main__":
@@ -177,4 +199,4 @@ if __name__ == "__main__":
         check_vowel(Path(sys.argv[2]), Path(sys.argv[3]))
         sys.exit(0)
     compare(*map(Path, sys.argv[1:5]), report="--report" in sys.argv[5:],
-            refit="--refit" in sys.argv[5:])
+            refit="--refit" in sys.argv[5:], speech="--speech" in sys.argv[5:])
