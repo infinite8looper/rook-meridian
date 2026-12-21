@@ -413,6 +413,25 @@ function take(t){
  time=t;
  return frame('pair',time,4.2+time);
 }
+if(process.argv.includes('--audit-bones')){
+ const {castTrace}=await import('./cast-bone-audit.mjs');
+ take(0);
+ const cast=run('motorCast');
+ const suite=run("age=>motorPoolParty(p.recruitment,{clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})");
+ const body=['kade','rook'].map(name=>castTrace(models[name],name,60));
+ for(let i=0;i<=lastFrame;i++){
+  const age=i/60,r=suite(age);
+  time=age;pose(r,fit,age);cast.handLight(r);
+  for(const trace of body)trace.sample(i);
+ }
+ for(const {trace,result} of body){
+  const report=result();
+  writeFileSync(join(out,trace.name+'-skeleton.json'),JSON.stringify(trace));
+  writeFileSync(join(out,trace.name+'-lengths.json'),JSON.stringify(report,null,2));
+  console.log(trace.name,report.frameCount,report.segments.length,report.maxError,report.maxGap);
+ }
+ process.exit(0);
+}
 const rearShoulder=[-.23,.08,-.226];
 if(auditArmhole){
  inspection=[-rearShoulder[0],rearShoulder[1],rearShoulder[2]];
