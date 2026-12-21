@@ -1,5 +1,6 @@
 // Offline shoulder fitting. Use the existing 33-section wrist rig and
 // measure its deformed surfaces through the same lens as the rehearsal.
+import {gather,sleeveFlex} from './motor-flex.mjs';
 import {readFileSync} from 'node:fs';
 import {createInterface} from 'node:readline';
 
@@ -11,7 +12,7 @@ function register(m,file,portrait=false,guards=null){
  if(role==='kade'&&!meta.labels.includes('arm')||role==='rook'&&!meta.support?.fist)
   throw Error('Rebuild both turned cuffs and the listening fist for the cloth study');
  const bytes=readFileSync(file),offset=8+bytes.readUInt32LE(4);
- const groups=[{},{}];
+ const groups=[{},{}],sleeve=[];
  m.capShadow=new Float32Array(meta.vertices);
  for(let i=0;i<meta.vertices;i++){
   const j=3*i,x=xyz[j],y=xyz[j+1],side=+(x>0),arm=side?8:2,slot=arm+1;
@@ -80,7 +81,12 @@ function register(m,file,portrait=false,guards=null){
    }
   }
   if(/^(body|shirt|jacket|equipment)$/.test(name)&&y<1.32)add('chest');
+  if(guards&&role==='kade'&&name==='jacket'){
+   m.albedo[j+1]*=1.06;
+   m.albedo[j+2]*=1.18;
+  }
   if(name==='sleeve'){
+   if(portrait&&role==='kade')sleeve.push(i);
    if(role==='rook'&&y>1.27)add('cap');
    if(y>1.09&&y<1.17)add('elbow');
    if(y<(role==='rook'?(side?1.122:.918):(side?1.035:.921)))add('cuff');
@@ -96,6 +102,7 @@ function register(m,file,portrait=false,guards=null){
   const a=m.joins[k],b=m.joins[k+1];
   first[b]=first[a];second[b]=second[a];weight[b]=weight[a];
  }
+ if(guards&&sleeve.length){gather(m,sleeve);m.flexSleeve=sleeveFlex(m,sleeve)}
  prepared.set(m,groups);
  return groups;
 }

@@ -1,0 +1,105 @@
+// Local correction for the rolled work jacket in the CPU rehearsal.
+// With two rotations about a shared pivot, linear blending leaves
+// their relative axis fixed and contracts the perpendicular plane.
+// Restore part of that radius on the cloth before computing normals.
+const dot=(a,b,j,k)=>a[j]*b[k]+a[j+1]*b[k+1]+a[j+2]*b[k+2];
+function axis(a,b){
+ const x=dot(b,a,8,4)-dot(b,a,4,8),y=dot(b,a,0,8)-dot(b,a,8,0),z=dot(b,a,4,0)-dot(b,a,0,4);
+ const n=Math.hypot(x,y,z);
+ if(n<1e-6)return null;
+ const cos=(dot(a,b,0,0)+dot(a,b,4,4)+dot(a,b,8,8)-1)*.5;
+ return [x/n,y/n,z/n,2*(1-cos)];
+}
+
+const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+// Preserve the fitted contact patch under the leather cuff. Blend
+// the expansion back in above it and around the sides.
+const free=(x,y,z)=>x<0?1:1-smooth((1128-y)/35)*smooth((-z-29)/25);
+
+export function sleeveFlex({first,second,weight,bones,xyz},indices){
+ const regions=new Map();
+ for(const i of indices){
+  const a=first[i],b=second[i];
+  const shoulder=(a===9&&b===8)||(a===3&&b===2);
+  const elbow=(a===8&&b>=101&&b<=133)||(a===2&&b>=68&&b<=100);
+  if(!(shoulder||elbow)||weight[i]===0||weight[i]===1)continue;
+  const k=a*256+b;
+  if(!regions.has(k)){
+   const bone=bones[+(a===9||a===8)];
+   regions.set(k,{a,b,center:shoulder?bone.s:bone.e,shoulder,points:[]});
+  }
+  const j=3*i;
+  regions.get(k).points.push([i,free(xyz[j],1000*xyz[j+1],1000*xyz[j+2])]);
+ }
+ return (p,frames)=>{
+  for(const {a,b,center,shoulder,points} of regions.values()){
+   const m=frames[a],n=frames[b],direction=axis(m,n);
+   if(!direction)continue;
+   const [x,y,z,loss]=direction;
+   const [u,v,w]=[0,4,8].map(k=>dot(m,center,k,0)+m[k+3]);
+   for(const [i,release] of points){
+    const j=i*3,t=weight[i];
+    const factor=1/Math.sqrt(Math.max(.09,1-t*(1-t)*loss))-1;
+    const scale=release*factor*(shoulder?.82:.74);
+    const dx=p[j]-u,dy=p[j+1]-v,dz=p[j+2]-w;
+    const along=dx*x+dy*y+dz*z;
+    p[j]+=scale*(dx-x*along);
+    p[j+1]+=scale*(dy-y*along);
+    p[j+2]+=scale*(dz-z*along);
+   }
+  }
+ };
+}
+
+// Tuck the extra fabric into the crook of the working arm. The same
+// displacement carries the arm pocket and seam across each fold.
+export function gather({xyz,press,albedo,mesh},indices){
+ for(const i of indices){
+  const j=3*i,x=xyz[j]*1000,y=xyz[j+1]*1000,z=xyz[j+2]*1000;
+  // Keep the original seam masks and rebalance the warm cloth in
+  // this lighting. Pigment coordinates remain in the flat pattern.
+  mesh.e[i]*=2.1;
+  const high=smooth((y-1040)/90);
+  albedo[j]*=1.07-.08*high;
+  albedo[j+1]*=1.05+.08*high;
+  albedo[j+2]*=1.12+.3*high;
+  if(x<0||y<1060||y>1340)continue;
+  const dx=x-(196-.141*(y-1170)),dz=z+22+.089*(y-1170);
+  const a=Math.atan2(dz,dx),u=Math.cos(a),v=Math.sin(a);
+  const inset=smooth((.72-u)/1.5);
+  const ease=free(x,y,z)*smooth((y-1060)/120)*smooth((1340-y)/100);
+  const wave=.119*(y-1100)+2.3*u+.8*Math.sin(3*a+.02*y);
+  const folds=4*Math.sin(wave)-4*Math.cos(wave*.5)**10;
+  const room=smooth((u+.96+.8*v)/.97);
+  // The underarm is sewn to the chest above the elbow. Release
+  // extra cloth below the join and across the front of the sleeve.
+  const gusset=3+15*smooth((1224-y)/55);
+  const give=gusset+room*(6+18*inset+folds-gusset);
+  for(const p of [xyz,press.rest,press.end]){
+   p[j]+=.001*ease*(u*give-8*inset*room);
+   p[j+2]+=.001*ease*v*give;
+  }
+ }
+}
+
+// Cut through the projected triangles along each painted segment.
+// Return both boundaries so a shift cannot masquerade as a better fit.
+export function sleeveSections(points,indices,lines){
+ return lines.map(([x,y,u,v])=>{
+  const length=Math.hypot(u-x,v-y),dx=(u-x)/length,dy=(v-y)/length;
+  let lo=Infinity,hi=-Infinity;
+  for(let j=0;j<indices.length;j+=3){
+   if(!points.has(indices[j]))continue;
+   for(let k=0;k<3;k++){
+    const a=points.get(indices[j+k]),b=points.get(indices[j+(k+1)%3]);
+    const h=(a[1]-y)*dx-(a[0]-x)*dy,g=(b[1]-y)*dx-(b[0]-x)*dy;
+    if((h<0)===(g<0))continue;
+    const t=h/(h-g);
+    const s=(a[0]-x+t*(b[0]-a[0]))*dx+(a[1]-y+t*(b[1]-a[1]))*dy;
+    lo=Math.min(lo,s);hi=Math.max(hi,s);
+   }
+  }
+  if(hi<lo)throw Error('Missing sleeve at '+x+','+y);
+  return {start:lo,end:hi-length,width:hi-lo,target:length};
+ });
+}

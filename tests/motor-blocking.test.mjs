@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
 import {guardMount} from '../scripts/play/motor-drape.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
@@ -145,6 +146,25 @@ test('new pigment samples follow their parent surface through a turn',t=>{
  assert.throws(()=>sourceSurface(file),/different cast export/);
 });
 
+test('cloth keeps its axial position, cuff support and rigid endpoints under a bend',()=>{
+ const frames=[];
+ frames[8]=[1,0,0,2,0,1,0,3,0,0,1,4];
+ frames[101]=[0,-1,0,2,1,0,0,3,0,0,1,4];
+ const xyz=[.1,1.15,0,.1,1.08,-.06,.1,1.15,0];
+ const update=sleeveFlex({first:[8,8,8],second:[101,101,101],
+  weight:[.5,.5,0],bones:[null,{e:[0,0,0]}],xyz},[0,1,2]);
+ const p=[2.05,3.05,4.04,2.05,3.05,4.04,2.1,3,4.04],original=p.slice();
+ update(p,frames);
+ const radius=Math.hypot(p[0]-2,p[1]-3);
+ assert.ok(Math.abs(radius-.1*(.74+.26*Math.SQRT1_2))<1e-6);
+ assert.deepEqual(p.slice(2),original.slice(2));
+});
+
+test('sleeve guide measures the two edge intersections inside faces',()=>{
+ const points=new Map([[0,[0,2]],[1,[12,2]],[2,[6,8]]]);
+ assert.deepEqual(sleeveSections(points,[0,1,2],[[1,5,8,5]]),[{start:2,end:1,width:6,target:7}]);
+});
+
 test('the guard sweep spots a moving triangle between clear poses',t=>{
  const dir=mkdtempSync(join(tmpdir(),'rook-shell-'));
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
@@ -248,6 +268,11 @@ for(const variant of ['standard','tailored']){
  assert.equal(sweep.length,160);
  let previous=measured.plate.actual[0];
  if(tailored){
+  const cuts=[first,reach,third].flatMap(f=>f.surfaces.kadeSleeve);
+  assert.equal(cuts.length,6);
+  // At the same sensor size the original six slices were 36 px too narrow.
+  assert.ok(cuts.reduce((s,c)=>s+Math.abs(c.width-c.target),0)/cuts.length<22);
+  assert.ok(cuts.every(c=>Math.abs(c.start)<18&&Math.abs(c.end)<42));
   const outlines=[],details=[];
   for(const frame of [first,second,reach,third])for(const side of ['L','R']){
    assert.equal(frame.hands['kade'+side].guardCrossings,0,'ceramic at '+frame.time);
@@ -367,6 +392,7 @@ for(const variant of ['standard','tailored']){
   };
   const lag=halfway('RFArm')-halfway('RHand');
   assert.ok(lag>=2&&lag<=5,'elbow follows the wrist on the supported slide');
+  for(const frame of sweep)assert.equal(frame.sleeveHit,false,'sleeve through jacket at '+frame.age);
   for(const frame of sweep)assert.equal(frame.guardHit,false,'guard crossing at '+frame.age);
   // Track the actual chest rotation. Locking its clock to the
   // fingertips used to put its midpoint before the hand's.

@@ -5,8 +5,11 @@ import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 const [before,current]=process.argv.slice(2);
 if(!current)throw Error('Pass the two rehearsal directories');
-const shoulders=process.argv.includes('--shoulders');
-const [start,last,crop]=shoulders?[0,159,'800:340:820:266']:[68,149,'744:650:604:190'];
+const sleeves=process.argv.includes('--sleeves');
+const shoulders=sleeves||process.argv.includes('--shoulders');
+const focus=sleeves?'Sleeve':'Shoulder';
+const tip=sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
+const [start,last,crop]=shoulders?[0,159,sleeves?'928:452:694:268':'800:340:820:266']:[68,149,'744:650:604:190'];
 const inputs=[];
 for(const take of [before,current]){
  const file=join(take,'turn.mp4');
@@ -30,7 +33,7 @@ writeFileSync(join(current,'timing.html'),`<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hearth · ${shoulders?"Shoulder":"Timing"} comparison</title>
+<title>Hearth · ${shoulders?focus:"Timing"} comparison</title>
 <style>
 *{box-sizing:border-box}
 body{background:#10171c;color:#ede9de;font:16px/1.5 system-ui;margin:2vh auto;width:min(96vw,1488px)}
@@ -45,8 +48,8 @@ p{max-width:85ch}
 figure{margin:1em auto;width:min(100%,800px);text-align:center}
 img{display:block;width:100%;height:auto;margin:.5em auto}
 </style>
-<header><h1>Kade · ${shoulders?"Shoulder fit":"The reach"}</h1><a href="index.html">Full shot and painted guides ↗</a></header>
-<section><b>${shoulders?'Earlier fit':'Earlier timing'}</b><b>${shoulders?'Padded mount':'Elbow follows wrist'}</b></section>
+<header><h1>Kade · ${shoulders?focus+" fit":"The reach"}</h1><a href="index.html">Full shot and painted guides ↗</a></header>
+<section><b>${shoulders?'Earlier fit':'Earlier timing'}</b><b>${sleeves?'Shaped sleeves':shoulders?'Padded mount':'Elbow follows wrist'}</b></section>
 <video controls playsinline muted loop preload="auto" src="timing.mp4"></video>
 <nav>
 <button id="back">−1</button><button id="next">+1</button>
@@ -54,7 +57,7 @@ img{display:block;width:100%;height:auto;margin:.5em auto}
 <output id="frame">Frame ${start}</output>
 ${shoulders?guides.map(([f,name])=>'<button data-frame="'+f+'">'+name+'</button>').join(''):'<button id="middle">Wrist halfway</button><button id="guide">Painted pose</button>'}
 </nav>
-${shoulders?'<figure><figcaption id="label">Painted opening · frame 0</figcaption><img id="painting" src="Opening.png" width="800" height="340" alt="Painted guide for the selected pose"></figure><p>Both takes play at quarter speed. Pick a pose above to compare the same frame with its painting. Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.</p>':'<p>Both sides play at quarter speed. Follow the elbow above the brass key. The wrist reaches half its travel at frame 116 on both sides. The elbow reaches halfway at frame 117 on the left and 119 on the right. The next painted pose is frame 132.</p>'}
+${shoulders?'<figure><figcaption id="label">Painted opening · frame 0</figcaption><img id="painting" src="Opening.png" alt="Painted guide for the selected pose"></figure><p>Both takes play at quarter speed. Pick a pose above to compare the same frame with its painting. '+tip+'</p>':'<p>Both sides play at quarter speed. Follow the elbow above the brass key. The wrist reaches half its travel at frame 116 on both sides. The elbow reaches halfway at frame 117 on the left and 119 on the right. The next painted pose is frame 132.</p>'}
 <script>
 const v=document.querySelector('video'),el=id=>document.getElementById(id);
 const start=${start},last=${last};

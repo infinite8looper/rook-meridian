@@ -6,7 +6,8 @@ import {fitGrip,enamel} from './motor-grip.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe} from './motor-drape.mjs';
-import {guardCheck} from './motor-guard-check.mjs';
+import {sleeveSections} from './motor-flex.mjs';
+import {guardCheck,sleeveCheck} from './motor-guard-check.mjs';
 import {crossings} from './cast-crossings.mjs';
 import {game} from '../game-vm.mjs';
 import {benchRenderer} from './airframe-review.mjs';
@@ -306,6 +307,7 @@ if(costume&&existsSync(join(costume,'kade-19.bin'))){
 const fitting=process.argv.includes('--fit-arms');
 const armFit=wardrobe?.kade&&!fitting&&existsSync(join(source,'shoulders.json'))?read('shoulders.json'):null;
 const shadeFace=wardrobe?sourceSurface(wardrobe.rook):null;
+const sleeveCuts=read('sleeve-cuts.json');
 const contours=read('guard-contours.json'),guardDetails=read('guard-details.json');
 // Kade 19, mm in bind space. Four points from the front corner
 // around the cut-back edge, then the centre of the unit stripe.
@@ -409,11 +411,12 @@ function surfaceErrors(name,reference){
   };
   const face=q=>project([0,4,8].map(i=>frames[1][i]*q[0]+frames[1][i+1]*q[1]+frames[1][i+2]*q[2]+frames[1][i+3]));
   const heel=profiles.heel.map(()=>Infinity);
-  const shells=[[],[]];
+  const shells=[[],[]],sleeve=new Map();
   const crown=[Infinity,Infinity,-Infinity,Infinity,-Infinity];
   const rim=[-Infinity,Infinity,-Infinity,-Infinity,-Infinity];
   for(let i=0;i<meta.vertices;i++){
    const label=meta.labels[bytes[start+i*10+9]],j=3*i;
+   if(guards&&role==='kade'&&label==='sleeve'&&xyz[j]>0)sleeve.set(i,project(p.subarray(j,j+3)));
    if(role==='kade'&&label==='pauldron')shells[+(xyz[j]>0)].push(project(p.subarray(j,j+3)));
    if((label==='hair'||label==='locks')&&xyz[j+1]>meta.joints['face-13'][1]+.012){
     const [u,v]=project(p.subarray(j,j+3));
@@ -436,6 +439,7 @@ function surfaceErrors(name,reference){
    // Measure all projected ceramic vertices independently of the
    // optimizer's convex hull and the joint-space lens approximation.
    const frame=name==='slide'?159:name==='reach'?132:0;
+   if(guards)results.kadeSleeve=sleeveSections(sleeve,models.kade.mesh.castIndex,sleeveCuts[frame]);
    const extent=points=>Array.from({length:16},(_,k)=>{
     const u=Math.cos(k*Math.PI/8),v=Math.sin(k*Math.PI/8);
     return Math.max(...points.map(([x,y])=>x*u+y*v));
@@ -656,6 +660,7 @@ function checkReach(){
   {clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})`);
  const {plate,turn,edge}=tagBounds();
  const supports=enamel(plate,turn);
+ const sleeve=armFit?sleeveCheck(models.kade,wardrobe.kade):null;
  const crossed=armFit?guardCheck(models.kade,wardrobe.kade):null;
  const stats=[],intersections=tagCheck(plate,turn,models.kade);
  for(let i=0;i<=Math.ceil(60*slide.seconds);i++){
@@ -730,7 +735,7 @@ function checkReach(){
   // detect a one-frame stop or reversal at a new guide.
   const motion=armFit?[...r.cast.find(a=>a.role==='rook').marks.head,...speaker.marks.head,
    ...speaker.marks.arms[1].clavicle,speaker.marks.arms[1].swivel,speaker.marks.arms[1].aim]:null;
-  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,skinGap,armDrift,reachMarkers,guardHit:crossed(),speech:mouth,motion,grasp,thorax:speaker.marks.chest}:{})});
+  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,skinGap,armDrift,reachMarkers,guardHit:crossed(),sleeveHit:sleeve(),speech:mouth,motion,grasp,thorax:speaker.marks.chest}:{})});
  }
  writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
 }

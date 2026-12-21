@@ -1,22 +1,34 @@
-// Test the deformed triangles in the actor's local frame. Index ceramic
+// Test the deformed triangles in the actor's local frame. Index one garment
 // by occupied cells, then discard disjoint AABBs before testing edges.
 import {readFileSync} from 'node:fs';
 import {cuts} from './cast-crossings.mjs';
 
 export function guardCheck(model,file){
+ return garmentCheck(model,file,/^pauldron$/,/^(jacket|equipment|sleeve)$/,
+  (base,x,y)=>base||y>=1.19);
+}
+
+// Test the reaching sleeve below the armhole against the lower jacket
+// through the movement. Exclude the seam where they are stitched.
+export function sleeveCheck(model,file){
+ return garmentCheck(model,file,/^sleeve$/,/^(jacket|equipment|shirt|body)$/,
+  (base,x,y)=>!base||x>0,1.12);
+}
+
+function garmentCheck(model,file,first,second,include,ceiling=Infinity){
  const bytes=readFileSync(file),start=8+bytes.readUInt32LE(4);
  const {meta,mesh:{p,castIndex},xyz}=model;
- const ceramic=[],fabric=[];
- const group=meta.labels.map(label=>label==='pauldron'?ceramic:
-  /^(jacket|equipment|sleeve)$/.test(label)?fabric:null);
+ const base=[],fabric=[];
+ const group=meta.labels.map(label=>first.test(label)?base:
+  second.test(label)?fabric:null);
  for(let j=0;j<castIndex.length;j+=3){
   const i=castIndex[j],list=group[bytes[start+10*i+9]];
   if(!list)continue;
   const a=3*i,b=3*castIndex[j+1],c=3*castIndex[j+2];
-  if(list===fabric&&Math.max(xyz[a+1],xyz[b+1],xyz[c+1])<1.19)continue;
+  if(!include(list===base,xyz[a],Math.max(xyz[a+1],xyz[b+1],xyz[c+1])))continue;
   list.push({a,b,c});
  }
- if(!ceramic.length||!fabric.length)throw Error('Missing upper garment or ceramic');
+ if(!base.length||!fabric.length)throw Error('Missing garment triangles');
  function bounds(t){
   const {a,b,c}=t;
   t.x0=Math.min(p[a],p[b],p[c]);t.x1=Math.max(p[a],p[b],p[c]);
@@ -28,8 +40,9 @@ export function guardCheck(model,file){
  const grid=new Map();
  return function crossed(){
   grid.clear();
-  for(const t of ceramic){
+  for(const t of base){
    bounds(t);
+   if(t.y0>=ceiling)continue;
    for(let x=cell(t.x0);x<=cell(t.x1);x++)
     for(let y=cell(t.y0);y<=cell(t.y1);y++)
      for(let z=cell(t.z0);z<=cell(t.z1);z++){
@@ -40,6 +53,7 @@ export function guardCheck(model,file){
   }
   for(const a of fabric){
    bounds(a);
+   if(a.y0>=ceiling)continue;
    for(let x=cell(a.x0);x<=cell(a.x1);x++)
     for(let y=cell(a.y0);y<=cell(a.y1);y++)
      for(let z=cell(a.z0);z<=cell(a.z1);z++){

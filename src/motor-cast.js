@@ -847,6 +847,7 @@ const motorCast=(()=>{
   if(device&&!data.shadowPoints)return;
   deform(data,matrices,xyz,points,amount,open,lid,device?data.shadowPoints:null,acting);
   if(device)return;
+  data.flexSleeve?.(p,matrices);
   accumulateNormals(data,p,n);
   data.groom?.normals(n,matrices[1]);
   // Soft light from the apron wraps over the moving silhouettes. Put

@@ -9,6 +9,19 @@ import {clothFinish} from './tailor-finish.mjs';
 import {kadeFinish} from './kade-material.mjs';
 import {paintGrip} from './motor-grip.mjs';
 
+// Weft skips across the warp in the tailored twill. Work in the
+// unposed chart so that the thread direction follows the fabric.
+function twill(i,x,y,z,sleeve){
+ const around=Math.atan2(sleeve?Math.abs(x)-(232-59*(y-880)/540):x,
+  sleeve?z-(28-59*(y-880)/540):z*.84);
+ const u=around*(sleeve?49:112);
+ const diagonal=2.07*u-1.75*y+.8*Math.sin(.12*u)+.3*Math.sin(.16*y);
+ let seed=Math.imul(i,0x7feb352d);
+ seed=Math.imul(seed^(seed>>>15),0x846ca68b);
+ const wear=((seed^(seed>>>16))>>>0)/4294967296;
+ return 14*Math.cos(diagonal)+7*Math.sin(2.83*u+.45*y)+37*(wear-.5)+(wear>.983?52:0);
+}
+
 const [root,out,...roles]=process.argv.slice(2);
 if(!root||!out)throw Error('Pass the Reviews root and output directory');
 mkdirSync(out,{recursive:true});
@@ -80,13 +93,16 @@ for(const role of roles.length?roles:['rook','kade']){
    }
  }
  const clean=finish(pos,ids,depth),rgb=Buffer.alloc(n*3,128);
+ const tailored=role==='kade'&&meta.labels.includes('pauldron-twill');
  let count=0;
  for(let i=0;i<n;i++)if(depth[i]){
   count++;
   const m=model[ids[i]],boost=m.kind==='body'?1.05:m.layer==='hair'?1.4:1.25;
+  const cloth=tailored&&(ids[i]===materials.sleeve||ids[i]===materials.jacket);
+  const thread=cloth?twill(i,pos[i*3],pos[i*3+1],pos[i*3+2],ids[i]===materials.sleeve):0;
   for(let j=0;j<3;j++){
    const prior=base[3*i+j],delta=clean[4*i+j]-prior;
-   rgb[3*i+j]=Math.min(218,Math.max(47,Math.round(128+128*boost*delta/(prior+12))));
+   rgb[3*i+j]=Math.min(218,Math.max(47,Math.round(128+thread+128*boost*delta/(prior+12))));
   }
  }
  if(role==='kade'&&meta.labels.includes('arm'))paintGrip(actor,rgb);

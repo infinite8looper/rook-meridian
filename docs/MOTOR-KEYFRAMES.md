@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Shoulders before and after](http://127.0.0.1:9222/shoulder/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/shoulder/voice.mp4) · [Silent](http://127.0.0.1:9222/shoulder/turn.mp4) · [Opening](http://127.0.0.1:9222/shoulder/index.html) · [Look down](http://127.0.0.1:9222/shoulder/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/shoulder/reach/index.html) · [Push](http://127.0.0.1:9222/shoulder/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/shoulder/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/shoulder/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/shoulder/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/shoulder/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Sleeves before and after](http://127.0.0.1:9222/sleeves/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/sleeves/voice.mp4) · [Silent](http://127.0.0.1:9222/sleeves/turn.mp4) · [Opening](http://127.0.0.1:9222/sleeves/index.html) · [Look down](http://127.0.0.1:9222/sleeves/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/sleeves/reach/index.html) · [Push](http://127.0.0.1:9222/sleeves/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/sleeves/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/sleeves/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/sleeves/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/sleeves/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/shoulder" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/shoulder" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/shoulder" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/shoulder/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/shoulder/neutral"
+node scripts/play/motor-blocking.mjs "$out/sleeves" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/sleeves" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/sleeves" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/sleeves/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/sleeves/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -145,6 +145,26 @@ To recreate the optional [shoulder comparison](http://127.0.0.1:9222/shoulder/ti
 
 ~~~sh
 node scripts/play/motor-timing-review.mjs "$out/reach-lag" "$out/shoulder" --shoulders
+~~~
+
+### Measure sleeves under load
+
+1. Keep the neutral body, bone lengths and contact points. Isolate each sleeve by connectivity and measure the same ring before and after posing. Use the principal spans of vertices within 6 mm of each selected bind height. The small span at the braced shoulder (1,400 mm) fell to 33% in the opening. The working elbow (1,120 mm) dropped to 57%. The middle of the upper arm retained its dimensions. Treat those as separate problems.
+2. The [joint deformation study by Kavan and Sorkine](https://users.cs.utah.edu/~ladislav/kavan12elasticity/kavan12elasticity.pdf) illustrates both twist contraction and bulging on a bend. For this rig, two rotations about a shared pivot contract the plane perpendicular to their relative axis. The scale squared is 1 − 2t(1 − t)(1 − cos θ) for weight t. Restore part of that radius before accumulating normals. Limit the inverse near a half turn. The new small spans in the opening were about 89% at the shoulder and 92% at the working elbow, each relative to that garment’s own rest shape. The elbow also has additional fabric.
+3. The local coat gathers below the armhole. Fade the extra material at the rib seam, the turned cuff and the pressure patch under the forearm. Keep the twill in the unposed texture chart. Rebuild the Kade pigment with the current bake script and the roll-equipped export. The guard and arm solvers keep their original cloth inputs. Run the full sweep on the final drape as a separate check.
+4. Use sleeve-cuts.json for two segments across the working sleeve per painting. Intersect the projected triangle edges with each line and save both endpoint offsets in surfaces.kadeSleeve. These include pocket and trim. They do not test visibility behind other objects. Compare the upper cut and elbow cut separately. Across all six the mean absolute width error fell from approximately 36 to 19.6 px. The inner boundary still misses by up to 41 px.
+
+| Key | Upper, painted / fitted px | Elbow, painted / fitted px |
+| --- | ---: | ---: |
+| Opening | 151 / 115 | 134 / 124 |
+| Reach | 144 / 120 | 140 / 130 |
+| Push | 141 / 114 | 142 / 131 |
+
+5. Check sleeveHit, guardHit and contacts for every frame. The sleeve test compares the working sleeve against the lower jacket, shirt, body and equipment below 1.12 m in actor space. Exclude the sewn join above that height. A wider trial entered the counter around frames 139–147 despite clearing all four keys. The revised working sleeve cleared the counter by at least 0.6 mm. No strict crossings were detected in these tests on 160 samples. They do not cover self-intersections or motion between samples.
+6. Render the earlier take at c36d552a under "$out/shoulder". Use the two films to build the [sleeve review](http://127.0.0.1:9222/sleeves/timing.html). Retain the earlier wardrobe and archive when comparing. Check the front view against both the pressure side and overhead before judging the movement.
+
+~~~sh
+node scripts/play/motor-timing-review.mjs "$out/shoulder" "$out/sleeves" --sleeves
 ~~~
 
 ### Motion reference
