@@ -4,8 +4,25 @@
 import {execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {armholeCrop} from './motor-matte.mjs';
 
-export function sleeveReview(before,current){
+function rearReview(before,current){
+ const inputs=[before,current].map(dir=>join(dir,'reaching','edge.png'));
+ // Match the coverage test rectangle at either native or double resolution.
+ const [x,y,w,h]=armholeCrop;
+ const crop=`crop=${w}*iw/1672:${h}*ih/941:${x}*iw/1672:${y}*ih/941:exact=1`;
+ execFileSync('ffmpeg',['-v','error','-y',...inputs.flatMap(path=>['-i',path]),
+  '-filter_complex','[0:v]'+crop+'[a];[1:v]'+crop+'[b];[a][b]hstack',
+  '-frames:v','1','-pix_fmt','rgb24',join(current,'rear.png')]);
+ return `<section id="rear">
+<h2><a href="timing.html#frame=132">Rear view · Reach · frame 132 ↗</a></h2>
+<p>Compare the fold under the shoulder plate where the sleeve meets the back of the jacket. Both takes use the same inspection camera. The painting shows this pose from the front.</p>
+<div style="grid-template-columns:repeat(2,1fr)"><span>Earlier take</span><span>Revised shoulder seam</span></div>
+<a href="rear.png"><img width="1370" height="652" alt="Kade’s reaching shoulder seen from behind, before and after the jacket refit" src="rear.png"></a>
+</section>`;
+}
+
+export function sleeveReview(before,current,armhole=false){
  const rows=[
   ['Opening',0,'',834,330],
   ['Reach',132,'reach',794,300],
@@ -36,6 +53,7 @@ div{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;backgroun
 span:first-child{color:#f6b76c}img{width:100%;height:auto;display:block}
 </style>
 <h1>Hearth · Kade’s key arm</h1>
-<p>Follow the line from the shoulder plate to the cuff. Each row uses the same crop across all three images. Open an image at full size, or select a frame number to see the joints and mark a spot in the animation.</p>
+<p>Follow the line from the shoulder plate to the cuff. Each row uses the same crop throughout. Open an image at full size, or select a frame number to see the joints and mark a spot in the animation.</p>
+${armhole?rearReview(before,current):''}
 ${cards.join('\n')}</html>`);
 }

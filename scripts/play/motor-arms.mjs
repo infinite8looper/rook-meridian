@@ -14,6 +14,17 @@ function reachingArm(m,part,sleeve){
  const {xyz,press,albedo}=m;
  if(m.meta.labels.includes('pauldron-twill'))keyArmChart(m,part);
  const layers=[xyz,press.rest,press.end],cap=[],roll=[],gusset=[];
+ // Ease the cloth over the outer pocket before the elbow solver binds
+ // the trim. The previous trough between folds looked like a hinge
+ // during extension. Carry the same rounded section into each pose.
+ for(const i of sleeve||[]){
+  const j=i*3,x=xyz[j],y=xyz[j+1],z=xyz[j+2];
+  if(x<.18||y<1.195||y>1.276)continue;
+  const weight=ease((x-.194)/.024)*ease((y-1.195)/.038)*ease((1.276-y)/.034);
+  const contour=.244-.25*(y-1.204)-5*(z+.008)**2;
+  const dx=weight*(contour-x)*.63;
+  for(const p of layers)p[j]+=dx;
+ }
  for(let i=0;i<m.meta.vertices;i++){
   const j=3*i,x=xyz[j],y=xyz[j+1],z=xyz[j+2],label=part(i);
   if(x<0){

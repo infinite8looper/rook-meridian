@@ -3,6 +3,7 @@
 import {fitNormals} from './motor-face-fit.mjs';
 import {fitYoke,seatedRoll,shapeCrown} from './motor-yoke.mjs';
 import {fitArms} from './motor-arms.mjs';
+import {fitArmhole} from './motor-armhole.mjs';
 import {gather,sleeveFlex} from './motor-flex.mjs';
 import {readFileSync} from 'node:fs';
 import {createInterface} from 'node:readline';
@@ -281,7 +282,10 @@ function register(m,file,portrait=false,guards=null){
  }
  if(skin&&guards){
   fitArms(m,part,sleeve);
-  if(role==='kade')fitYoke(m,part);
+  if(role==='kade'){
+   fitYoke(m,part);
+   fitArmhole(m,part,sleeve);
+  }
  }
  prepared.set(m,groups);
  return groups;

@@ -10,7 +10,7 @@ import {elbowCheck,guardCheck,liningCheck} from '../scripts/play/motor-guard-che
 import {fitArms} from '../scripts/play/motor-arms.mjs';
 import {workingPanel} from '../scripts/play/motor-elbow.mjs';
 import {seatedRoll,shapeCrown} from '../scripts/play/motor-yoke.mjs';
-import {backgroundGaps,diagonalOpenings,collarPatches,visibleEyes} from '../scripts/play/motor-matte.mjs';
+import {backgroundGaps,diagonalOpenings,collarPatches,visibleEyes,armholeCoverage} from '../scripts/play/motor-matte.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -575,6 +575,10 @@ for(const variant of ['standard','tailored']){
    assert.ok(section.slice(1).every((w,i)=>Math.abs(w-section[i])<21),
     'sudden change below the plate at '+f.time);
   }
+  // The notch over the pocket lost 14 px of width at Reach and
+  // recovered it in the next section. Keep some gather in the fabric.
+  const [, , ,above,pocket,below]=reach.surfaces.kadeUpperArm;
+  assert.ok((above+below)/2-pocket<14,'deep pocket crease at Reach');
   const outlines=[],details=[];
   for(const frame of [first,second,reach,third])for(const side of ['L','R']){
    assert.equal(frame.hands['kade'+side].guardCrossings,0,'ceramic at '+frame.time);
@@ -783,6 +787,11 @@ for(const variant of ['standard','tailored']){
   for(const [i,{age,arm,guards,harness,attached,rise,drift,rook,cuffHit,liningHit,thumbGap,handCrossings}] of mounts.entries()){
    assert.equal(handCrossings,0,'working hand intersects itself at '+i);
    assert.ok(thumbGap>1.5&&thumbGap<3,'thumb clearance above the clasp at '+i);
+   const patch=mounts[i].armhole;
+   assert.equal(patch.faces,870,'missing covered shoulder faces');
+   assert.equal(patch.crossings,0,'covered shoulder folds through itself at '+i);
+   assert.equal(patch.edges,245,'missing upper arm measurements');
+   assert.ok(patch.p95<.19&&patch.maximum<.24,'upper arm distorted at '+i);
    const fold=mounts[i].elbow;
    assert.equal(fold.panel,7424,'missing continuous right sleeve panel');
    assert.equal(fold.crossings,0,'sleeve folded through itself at '+i);
@@ -889,6 +898,34 @@ test('the fitted wrist tapers to the hand and Rook shares skin shading across bo
    }
    assert.deepEqual(counts,[27,26]);
   }
+ }
+});
+
+test('the rear seam diagnostic catches a single exposed pixel and ignores the plate backing',()=>{
+ const pixels=new Uint8Array(1672*941*4);
+ const set=(x,y,id)=>{pixels[4*(1672*y+x)]=Math.round(255*id/32)};
+ set(205,212,14);
+ set(889,863,17);
+ set(204,212,14);
+ set(890,863,14);
+ set(420,450,11);
+ set(461,441,15);
+ set(522,320,16);
+ assert.deepEqual(armholeCoverage(pixels,1672),{liner:1,jacket:1,sleeve:1,pauldron:1});
+ assert.throws(()=>armholeCoverage(pixels,3344),/native inspection/);
+});
+
+test('Kade’s working sleeve covers the lining from behind as her elbow opens',
+ {skip:!process.env.ROOK_FIT_COSTUME},t=>{
+ const out=mkdtempSync(join(tmpdir(),'rook-armhole-'));
+ t.after(()=>rmSync(out,{recursive:true,force:true}));
+ execFileSync(process.execPath,['scripts/play/motor-blocking.mjs',out,process.env.ROOK_FIT_COSTUME,'--audit-armhole']);
+ const rows=JSON.parse(readFileSync(join(out,'armhole.json')));
+ assert.deepEqual(rows.map(r=>r.frame),[0,110,115,125,132,141,147,159]);
+ for(const r of rows){
+  for(const surface of ['jacket','sleeve','pauldron'])
+   assert.ok(r[surface]>80000,'missing '+surface+' at '+r.frame);
+  assert.equal(r.liner,0,'exposed lining at '+r.frame);
  }
 });
 

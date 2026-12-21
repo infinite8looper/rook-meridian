@@ -184,3 +184,18 @@ export function armCoverage(rgba,width){
   forearm:[210,240,270,300].map(x=>coverage(x,arm)),
   elbow:[570,590,610].map(x=>coverage(x,sleeve))};
 }
+
+// Rear inspection camera, at native resolution. Count the visible
+// underlayer independently of shadows, and retain the surrounding
+// materials so a missing actor or a shifted crop cannot pass silently.
+export const armholeCrop=Object.freeze([205,212,685,652]);
+export function armholeCoverage(rgba,width){
+ if(width!==1672||rgba.length!==4*1672*941)throw Error('Expected the native inspection frame');
+ const [left,top,w,h]=armholeCrop;
+ const counts={liner:0,jacket:0,sleeve:0,pauldron:0};
+ for(let y=top;y<top+h;y++)for(let x=left;x<left+w;x++){
+  const label=materials[Math.round(rgba[4*(y*width+x)]*32/255)-1];
+  if(Object.hasOwn(counts,label))counts[label]++;
+ }
+ return counts;
+}

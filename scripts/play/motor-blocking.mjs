@@ -9,7 +9,7 @@ import {filmLight} from './motor-fibres.mjs';
 import {effortClock,slideTravel,reachLift,headTravel,headLean} from './motor-reach.mjs';
 import {fitAudit,listenerAudit} from './motor-constraints.mjs';
 import {faceAudit} from './motor-folds.mjs';
-import {headMattes,backgroundGaps,diagonalOpenings,collarPatches,armCoverage,visibleEyes} from './motor-matte.mjs';
+import {headMattes,backgroundGaps,diagonalOpenings,collarPatches,armCoverage,armholeCoverage,visibleEyes} from './motor-matte.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe,earSeat} from './motor-drape.mjs';
@@ -338,7 +338,8 @@ if(!out||resolve(out)===resolve(source))throw Error('Specify a separate review d
 mkdirSync(out,{recursive:true});
 let room,models,time,inspection;
 const listener=process.argv.includes('--inspect-rook');
-const working=process.argv.includes('--inspect-reaching');
+const auditArmhole=process.argv.includes('--audit-armhole');
+const working=auditArmhole||process.argv.includes('--inspect-reaching');
 const shoulder=working||process.argv.includes('--inspect-shoulder');
 const costume=process.argv.slice(3).find(v=>!v.startsWith('--'));
 const wardrobe=costume?{rook:join(costume,'rook-17.bin')}:undefined;
@@ -379,9 +380,9 @@ const samples=process.argv.includes('--supersample')?2:1;
 const rasterSize=width*samples+'x'+height*samples;
 const resolveFrame=samples===2?['scale='+width+':'+height+':flags=area']:[];
 const auditGaps=process.argv.includes('--audit-gaps');
-const mattes=auditGaps||process.argv.includes('--head-mattes');
+const mattes=auditArmhole||auditGaps||process.argv.includes('--head-mattes');
 if(mattes&&(!armFit||samples!==1))throw Error('Use the close-up wardrobe at native resolution for material IDs');
-const lighting=mattes?headMattes(wardrobe,auditGaps):armFit?filmLight(samples):{};
+const lighting=mattes?headMattes(wardrobe,auditGaps||auditArmhole):armFit?filmLight(samples):{};
 const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
@@ -390,6 +391,14 @@ const attention=read('attention.json'),slide=read('slide.json');
 function take(t){
  time=t;
  return frame('pair',time,4.2+time);
+}
+const rearShoulder=[-.23,.08,-.226];
+if(auditArmhole){
+ inspection=[-rearShoulder[0],rearShoulder[1],rearShoulder[2]];
+ const frames=process.argv.includes('--sweep')?Array.from({length:160},(_,i)=>i):[0,110,115,125,132,141,147,159];
+ const rows=frames.map(n=>({frame:n,...armholeCoverage(take(n/60),width)}));
+ writeFileSync(join(out,'armhole.json'),JSON.stringify(rows,null,2));
+ process.exit(0);
 }
 if(process.argv.includes('--inspect-speech')){
  if(!armFit)throw Error('Supply the close-up wardrobe for the speech study');
@@ -828,7 +837,7 @@ if(shoulder||listener||process.argv.includes('--inspect-grip')){
  const folder=join(out,working?'reaching':shoulder?'shoulder':listener?'rook':'grip');
  mkdirSync(folder,{recursive:true});
  for(const [id,eye] of Object.entries(shoulder?{
-  front:[-.13,.04,.54],above:[-.13,.52,.12],thumb:[-.49,.014,.18],edge:[-.23,.08,-.226]
+  front:[-.13,.04,.54],above:[-.13,.52,.12],thumb:[-.49,.014,.18],edge:rearShoulder
  }:listener?{front:[.54,.135,0],above:[.19,.465,0],
   thumb:[.07,.13,.51],edge:[.47,.013,.21]}:{front:[.45,.11,0],above:[.04,.48,0],
   thumb:[.092,.076,.45],edge:[.41,.013,-.24]})){
@@ -933,7 +942,7 @@ function checkReach(){
    auditFit??=fitAudit(models.kade,wardrobe.kade);
    auditListener??=listenerAudit(models.rook,wardrobe.rook);
    auditElbow??=elbowCheck(models.kade);
-   measurements.push({age,elbow:auditElbow(),cuffHit:cuff(),liningHit:lining(),...auditFit(),rook:auditListener()});
+   measurements.push({age,elbow:auditElbow(),armhole:models.kade.armholeCheck(),cuffHit:cuff(),liningHit:lining(),...auditFit(),rook:auditListener()});
   }
   const {contacts,measured}=report(r,models,{...targets,...attention,...slide});
   let pad,hits,grasp,rook=-Infinity,kade=Infinity;
