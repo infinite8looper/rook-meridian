@@ -72,6 +72,20 @@ export function contactLight(room,actors,faces){
  const [bench,plate]=layers.get(old);
  expose(bench,old.x0,old.z0,.9785,parts);
  expose(plate,tag[0]-.125,tag[2]-.125,tag[1]+.0088,parts);
+ // The rectified key texture already contains the apron light.
+ // Retain the moving occlusion while reducing the second exposure
+ // from the work lamps over the top of the plate.
+ // The swivel and loop extend beyond the right rail. They still
+ // need the full practical light to read against the dark worktop.
+ if(faces.some(d=>d.deckLight===old&&d.obj?.m?.surfaceAtlas==='art/hearth-handover.webp')){
+  const {pixels,w,h,density}=plate.field;
+  for(let row=0;row<h;row++){
+   const z=(row+.5)/density-.125;
+   const t=min(1,max(0,(z-.048)/.03));
+   const gain=.58+.42*t*t*(3-2*t);
+   for(let i=row*w;i<(row+1)*w;i++)pixels[i]=Math.round(pixels[i]*gain);
+  }
+ }
  for(const draw of faces)if(draw.deckLight===old){
   draw.deckLight=draw.mode===0?plate.field:bench.field;
  }

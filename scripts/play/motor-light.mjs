@@ -178,9 +178,10 @@ export function apronLight(room,actors,faces){
      cool*=.67;
     }
     if(!rook&&xyz[j]>0&&xyz[j+1]<1.09){
-     bright*=.62;
-     warm*=.76;
-     light+=.067;
+     bright*=.52;
+     warm*=.60;
+     light+=.043;
+     cool+=.057*roof*max(0,y)*(.45+.55*facing);
     }
     if(blink[i]<0)light*=1-(rook?.41:.24)*min(1,-blink[i]*14);
    }

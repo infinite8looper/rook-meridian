@@ -18,6 +18,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {execFileSync} from 'node:child_process';
 
+import {triangleGapSquared} from '../scripts/play/motor-grip-check.mjs';
 import {enamel,fitGrip} from '../scripts/play/motor-grip.mjs';
 import {game} from '../scripts/game-vm.mjs';
 
@@ -461,6 +462,33 @@ test('each shoulder guard stays rigid in its mount',()=>{
  }
 });
 
+test('the grip gauge distinguishes the clasp face, edge and nearest corner',()=>{
+ const f=[[0,0,0],[3,0,0],[0,0,4]];
+ assert.equal(triangleGapSquared([1,2,1],f),4);
+ assert.equal(triangleGapSquared([1,2,-3],f),13);
+ assert.equal(triangleGapSquared([3,0,4],f),5.76);
+ assert.equal(triangleGapSquared([-2,3,-4],f),29);
+});
+
+test('the opposed thumb can seek backwards without changing the two pressure pads',
+ {skip:!process.env.ROOK_FIT_COSTUME},()=>{
+ const run=game(),cast=run('motorCast');
+ const file=readFileSync(join(process.env.ROOK_FIT_COSTUME,'kade-19.bin'));
+ const m=cast.install('kade',file),g=fitGrip(m,run('V'),read('press.json').tilt,true);
+ const point=j=>Array.from(m.press.end.subarray(j,j+3));
+ const pads=[g.index,g.middle].map(point);
+ g.followClasp(0);
+ const first=g.fingers[0].map(point);
+ g.followClasp(1);
+ const last=g.fingers[0].map(point);
+ const travel=Math.max(...first.map((p,i)=>Math.hypot(...p.map((x,j)=>last[i][j]-x))));
+ assert.ok(travel>.004&&travel<.014);
+ assert.deepEqual([g.index,g.middle].map(point),pads);
+ g.followClasp(.65);
+ g.followClasp(0);
+ assert.deepEqual(g.fingers[0].map(point),first);
+});
+
 test('the thumb retains its thickness and middle flexion stays isolated',
  {skip:!process.env.ROOK_FIT_COSTUME},()=>{
  const run=game(),cast=run('motorCast');
@@ -741,7 +769,9 @@ for(const variant of ['standard','tailored']){
   const peak=Math.max(...speeds);
   assert.ok(Math.max(...speeds.slice(141))<peak*.76,'second elbow surge');
   assert.ok(velocity('RHand',110)>.25&&velocity('RHand',110)<.28);
-  for(const [i,{age,arm,guards,harness,attached,rise,drift,rook,cuffHit}] of mounts.entries()){
+  for(const [i,{age,arm,guards,harness,attached,rise,drift,rook,cuffHit,thumbGap,handCrossings}] of mounts.entries()){
+   assert.equal(handCrossings,0,'working hand intersects itself at '+i);
+   assert.ok(thumbGap>1.5&&thumbGap<3,'thumb clearance above the clasp at '+i);
    assert.equal(cuffHit,false,'cloth crossing the working forearm or hand at '+i);
    assert.ok(rise[0]>0&&rise[0]<21&&rise[1]>0&&rise[1]<29,'shoulder crown height at '+i);
    assert.equal(age,sweep[i].age);

@@ -48,6 +48,73 @@ function opposeThumb({handPoints,press:{end}}){
  }
 }
 
+// In Kade's loaded hand frame the clasp retreats from her thumb as the
+// wrist swivels. Fit the opposed proximal and distal joints around the
+// measured shafts. Keep the pad at full weight and taper into the web.
+// Derive each pose from the same source, including after a backward seek.
+function claspMotion({handPoints,xyz,press:{end}}){
+ const points=[];
+ for(const j of handPoints){
+  const x=end[j]*1000,y=end[j+1]*1000,z=end[j+2]*1000;
+  const across=xyz[j+2]*1000,along=xyz[j+1]*1000;
+  if(x<180||across<85||along>834||along<764)continue;
+  const web=smooth((across-85)/9);
+  const base=web*smooth((834-along)/29);
+  const tip=web*smooth((800-along)/17);
+  if(base||tip)points.push([j,x,y,z,base,tip]);
+ }
+ function hinge(x,z,cx,cy,cz){
+  const angle=Math.hypot(x,z),a=x/angle,c=z/angle;
+  return (v,t)=>{
+   if(!t)return;
+   const u=v[0]-cx,b=v[1]-cy,w=v[2]-cz;
+   const along=a*u+c*w,cos=Math.cos(angle*t),sin=Math.sin(angle*t);
+   v[0]=cx+cos*u-c*b*sin+(1-cos)*a*along;
+   v[1]=cy+cos*b+(c*u-a*w)*sin;
+   v[2]=cz+cos*w+a*b*sin+(1-cos)*c*along;
+  };
+ }
+ return turn=>{
+  const base=hinge(.125+.098*turn,-.013-.154*turn,219,816,101);
+  const tip=hinge(.028+.038*turn,-.01-.028*turn,211,789,97);
+  for(const [j,x,y,z,w,f] of points){
+   const p=[x,y,z];
+   tip(p,f);
+   base(p,w);
+   for(let k=0;k<3;k++)end[j+k]=p[k]*.001;
+  }
+ };
+}
+
+// Recover the dorsal arches lost in the original closed-hand pose.
+// In the loaded frame the back of the index is only 12 mm thick
+// above the middle joint. Leave the bearing side and both pads in place.
+function supportFingers({xyz,press:{end}},fingers){
+ const curves=[
+  null,
+  [[736,215,69],[746,217,71],[757,221,73],[770,226,75],[780,232,77],[793,236,78]],
+  [[735,220,48],[747,225,51],[757,232,53],[768,238,56],[784,243,57],[799,246,60]]
+ ];
+ for(const k of [1,2]){
+  const curve=curves[k];
+  for(const j of fingers[k]){
+   const x=end[j]*1000,y=end[j+1]*1000,z=end[j+2]*1000;
+   const b=y>=curve.at(-1)[0]?curve.length-1:Math.max(1,curve.findIndex(q=>q[0]>=y));
+   const [y0,x0,z0]=curve[b-1],[y1,x1,z1]=curve[b];
+   const t=Math.max(0,Math.min(1,(y-y0)/(y1-y0)));
+   const cx=x0+t*(x1-x0),cz=z0+t*(z1-z0);
+   const back=smooth((x-cx+3)/9);
+   const endFade=smooth((790-1000*xyz[j+1])/14);
+   const lift=back*endFade*smooth((y-734)/13);
+   const dome=Math.exp(-(((y-(k===1?778:766))/9)**2));
+   end[j]+=lift*(k===1?.0025+.0025*dome:.0014+.001*dome);
+   const side=(z-cz)/9;
+   const breadth=smooth((y-740)/10)*endFade;
+   end[j+2]+=breadth*.00135*side+lift*(k===1?.0017+.0009*dome:.0005);
+  }
+ }
+}
+
 // A few degrees of flexion about the middle knuckle. Solve the lowest
 // material point against the index pad at the actual wrist pitch and roll.
 // Changing wrist heading around the vertical cannot alter the solution.
@@ -76,8 +143,10 @@ export function fitGrip(model,V,angles,oppose=false){
   if(flex(t)>0)a=t;else b=t;
  }
  flex(a);
+ if(oppose)supportFingers(model,fingers);
  shadePads(model,fingers);
  const result={fingers,index:anchor,middle:tip(middle),anchor:Array.from(end.subarray(anchor,anchor+3)),angle:a};
+ if(oppose)result.followClasp=claspMotion(model);
  hands.set(model,result);
  return result;
 }
@@ -152,11 +221,11 @@ export function paintGrip(model,rgb){
     const fold=Math.exp(-(((edge-.47)/.39)**2));
     const crescent=smooth((y-.52+.15*x*x)/.32);
     const tipLight=smooth((-y-.7-.09*x*x)/.2);
-    const sheen=Math.exp(-(((x+.32)/.29)**2))*.18;
+    const sheen=Math.exp(-(((x+.32)/.23)**2))*.109;
     const ridge=.013*Math.sin(z*21+h*.41);
     const i=3*(row*2048+col);
     for(let k=0;k<3;k++){
-     const lacquer=[1.17,1.29,1.39][k]+sheen+ridge+tipLight*[.08,.18,.26][k]+.09*crescent;
+     const lacquer=[1.11,1.22,1.29][k]+sheen+ridge+tipLight*[.04,.115,.17][k]+.07*crescent;
      rgb[i+k]=Math.min(228,Math.round(rgb[i+k]*(1-.24*fold+(lacquer-1)*cover)));
     }
    }

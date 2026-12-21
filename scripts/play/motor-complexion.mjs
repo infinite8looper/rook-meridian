@@ -160,3 +160,50 @@ export function keyArmPigment(rgb){
   }
  }
 }
+
+// Dorsal relief in the neutral Y,Z chart of Kade 19. The thumb web
+// was separated after posing the reference rig. Use sections through
+// the final mesh here, not the original phalanx tips inside the palm.
+export function keyHandPigment(rgb){
+ const joints=[
+  [[791,103],[810,101],[836,85]],
+  [[758,72],[773,76],[799,78]],
+  [[751,51],[765,55],[798,61]],
+  [[760,35],[773,38],[800,44]],
+  [[777,20],[785,21],[806,28]]
+ ];
+ const bell=x=>Math.exp(-x*x);
+ for(let row=646;row<1194;row++)for(let col=518;col<1018;col++){
+  const y=930-(row+.5-646)*230/548,z=(col+.5-518)*146/500-27;
+  if(y>915)continue;
+  const skin=sat((915-y)/21);
+  const grain=noise(col,row,891)-.5;
+  const pigment=mark(z/4.75,y/5.3,727,.78);
+  let relief=grain*15-19*pigment+2.3*Math.sin(1.3*y+.54*z+Math.cos(.8*z)),heat=0;
+  for(const [k,chain] of joints.entries()){
+   const [root,axis]=chain[2];
+   const s=sat((y-root)/81),v=z-axis-(46-axis)*s*.65;
+   const length=sat((y-root+4)/18)*sat((895-y)/27);
+   relief+=length*(.7+.23*Math.sin(k+.124*y))*(8*bell(v/3.2)-7*bell((v-5)/3.9));
+   for(let j=0;j<3;j++){
+    const [cy,cz]=chain[j],dx=z-cz,dy=y-cy;
+    if(Math.abs(dx)>18||Math.abs(dy)>16)continue;
+    const width=(k===4?5:6.8)+(j===2?3:0);
+    const u=dx/width,h=dy+.95*u*u-.27*dx+.22*Math.sin(dx*1.6+cy);
+    const fall=bell(u);
+    heat+=fall*bell(dy/6);
+    relief+=fall*(14*bell((dy-1.3)/4.4)-10*bell((dy+5)/3.2));
+    // Uneven broken creases across the joint. Let the light edge
+    // disappear before the fold reaches the side of the finger.
+    const strength=fall*(j===2?.45:1)*(.86+.14*Math.cos(dx*1.35+cy));
+    for(const offset of [-2.4,0,1.7]){
+     const d=h-offset*(1+.22*u);
+     relief+=strength*(offset?.6:1)*(10*bell((d-.65)/.54)-37*bell(d/.48));
+    }
+   }
+  }
+  const i=3*(row*2048+col);
+  for(let c=0;c<3;c++)rgb[i+c]=Math.round(Math.max(48,Math.min(210,
+   rgb[i+c]+skin*(relief+heat*(c===0?1:-7)))));
+ }
+}

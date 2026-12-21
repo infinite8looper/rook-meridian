@@ -57,3 +57,16 @@ export function frameMark(video,el,move,last,host,showGuide){
  }
  return display;
 }
+
+// Reuse the same mark coordinates on grip and shoulder comparisons.
+export function markedStage(overlay='',control=''){
+ return {
+  open:'<div class="stage">',
+  close:overlay+'<span id="dot" hidden></span><div id="place" hidden></div></div>',
+  button:control+'<button id="mark" aria-pressed="false">Mark frame</button><a id="marked" hidden></a>',
+  style:'.stage{align-self:start;grid-column:2;grid-row:4;position:relative;margin:.4em 0 .8em}.stage video{margin:0}.stage svg{position:absolute;inset:0;width:100%;pointer-events:none;filter:drop-shadow(0 1px 2px #08101a)}#dot{position:absolute;width:19px;height:19px;transform:translate(-50%,-50%);border:2px solid #ffb44e;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111;border-radius:50%;pointer-events:none}#place{position:absolute;inset:0;cursor:crosshair;box-shadow:inset 0 0 0 2px #ffb44e}#mark[aria-pressed=true],#joints[aria-pressed=true]{background:#286175}',
+  script:`
+const paintMark=(${frameMark})(v,el,move,last,globalThis,showGuide);
+`
+ };
+}

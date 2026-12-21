@@ -2,7 +2,7 @@
 // camera. Refuse a changed lens or framing instead of drawing stale marks.
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {frameMark} from './motor-frame-mark.mjs';
+import {markedStage} from './motor-frame-mark.mjs';
 import {game} from '../game-vm.mjs';
 
 const rect=[708,566,558,286];
@@ -39,13 +39,11 @@ export function jointReview(before,current){
  });
  const overlay=traces.map((_,i)=>'<polyline id="bone'+i+'" fill="none" stroke="#aaf2fe" stroke-width="3"/>'+
   ids.map((name,k)=>'<circle id="'+name+i+'" r="6" fill="'+(k?'#aaf2fe':'#ffc872')+'" stroke="#112234" stroke-width="2"/>').join('')).join('');
- return {
-  open:'<div class="stage">',
-  close:'<svg id="rig" viewBox="0 0 '+2*width+' '+height+'" aria-hidden="true" style="display:none">'+overlay+'</svg><span id="dot" hidden></span><div id="place" hidden></div></div>',
-  button:'<button id="joints" aria-pressed="false">Show joints</button><button id="mark" aria-pressed="false">Mark frame</button><a id="marked" hidden></a>',
-  style:'.stage{align-self:start;grid-column:2;grid-row:4;position:relative;margin:.4em 0 .8em}.stage video{margin:0}.stage svg{position:absolute;inset:0;width:100%;pointer-events:none;filter:drop-shadow(0 1px 2px #08101a)}#dot{position:absolute;width:19px;height:19px;transform:translate(-50%,-50%);border:2px solid #ffb44e;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111;border-radius:50%;pointer-events:none}#place{position:absolute;inset:0;cursor:crosshair;box-shadow:inset 0 0 0 2px #ffb44e}#mark[aria-pressed=true],#joints[aria-pressed=true]{background:#286175}',
-  script:`
-const paintMark=(${frameMark})(v,el,move,last,globalThis,showGuide);
+ const stage=markedStage(
+  '<svg id="rig" viewBox="0 0 '+2*width+' '+height+'" aria-hidden="true" style="display:none">'+overlay+'</svg>',
+  '<button id="joints" aria-pressed="false">Show joints</button>'
+ );
+ return {...stage,script:stage.script+`
 const paths=${JSON.stringify(traces)};
 function projectJoints(n){
  paintMark(n);

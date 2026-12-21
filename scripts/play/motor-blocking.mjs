@@ -2,6 +2,7 @@
 // mutates gameplay geometry, the neutral archives or another review frame.
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {gripCheck} from './motor-grip-check.mjs';
 import {fitGrip,enamel} from './motor-grip.mjs';
 import {fittedHair} from './motor-fringe.mjs';
 import {filmLight} from './motor-fibres.mjs';
@@ -262,7 +263,9 @@ function pose(room,fit,time){
   if(!rook){
    actor.pad=V.add(room.tag,profiles.contact);
    if(wardrobe?.kade){
-    arms[1].contactPad=fitGrip(models.kade,V,profiles.press,!!loadedGrip).anchor;
+    const grip=fitGrip(models.kade,V,profiles.press,!!loadedGrip);
+    grip.followClasp?.(push);
+    arms[1].contactPad=grip.anchor;
     const [x,z]=loadedGrip?.indexMM||[-19.6,7.6];
     actor.pad=V.add(room.tag,[x*.001,.00895,z*.001]);
     if(loadedGrip)arms[1].aim+=loadedGrip.heading;
@@ -897,6 +900,7 @@ function checkReach(){
  const {plate,turn,edge}=tagBounds();
  const supports=enamel(plate,turn);
  const sleeve=armFit?sleeveCheck(models.kade,wardrobe.kade):null;
+ const hand=armFit?gripCheck(models.kade,wardrobe.kade,plate,turn):null;
  const cuff=armFit?cuffCheck(models.kade,wardrobe.kade):null;
  const crossed=armFit?guardCheck(models.kade,wardrobe.kade):null;
  const audit=armFit?['rook','kade'].map(role=>faceAudit(models[role],wardrobe[role])):null;
@@ -932,7 +936,8 @@ function checkReach(){
     for(const q of press.pads)if(p[q+1]<p[j+1])j=q;
     pad=[point(j,0),point(j,1)-8.8,point(j,2)];
     if(armFit){
-     const {index,middle,angle}=fitGrip(models.kade,V,profiles.press,!!loadedGrip);
+     const {index,middle,angle,fingers}=fitGrip(models.kade,V,profiles.press,!!loadedGrip);
+     Object.assign(measurements.at(-1),hand(point,fingers[0]));
      const measure=id=>{
       const q=[point(id,0),point(id,1)-8.8,point(id,2)];
       return {point:q,supported:supports(q)};

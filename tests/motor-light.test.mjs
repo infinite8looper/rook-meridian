@@ -109,6 +109,17 @@ test('a planted pad shadows the enamel more than the lower deck and follows the 
  assert.equal(sample(cast()[0],.04,0),255);
 });
 
+test('the prelit ignition plate keeps its shadows and the loop keeps the work lamps',()=>{
+ const {actor,actors,room,faces}=fixture();
+ faces[0].obj={m:{surfaceAtlas:'art/hearth-handover.webp'}};
+ contactLight(room,actors,faces);
+ const plate=faces[0].deckLight;
+ assert.ok(sample(plate,0,0)<45);
+ assert.equal(sample(plate,.09,0),148);
+ assert.equal(sample(plate,.09,.105),255);
+ assert.equal(sample(faces[1].deckLight,.09,0),255);
+});
+
 test('lighting is deterministic on a repeated pose and leaves normals and positions intact',()=>{
  const {room,actors,faces}=fixture();
  const m=actors.kade,{p}=m.mesh,original=p.slice();
