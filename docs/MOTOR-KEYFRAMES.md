@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Kade’s reaching arm](http://127.0.0.1:9222/twill/timing.html) · [Reaching shoulder views](http://127.0.0.1:9222/twill/reaching/index.html) · [Previous sleeve](http://127.0.0.1:9222/bevel/timing.html) · [Previous shoulder fit](http://127.0.0.1:9222/socket/timing.html) · [Braced shoulder views](http://127.0.0.1:9222/twill/shoulder/index.html) · [Braced arms](http://127.0.0.1:9222/brace/timing.html) · [Earlier reach](http://127.0.0.1:9222/load/timing.html) · [Earlier mounts](http://127.0.0.1:9222/saddle/timing.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/twill/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/twill/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/twill/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/twill/speech/index.html) · [Between at 144](http://127.0.0.1:9222/twill/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/twill/vowel.html) · [Proportions](http://127.0.0.1:9222/twill/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/twill/voice.mp4) · [Silent](http://127.0.0.1:9222/twill/turn.mp4) · [Opening](http://127.0.0.1:9222/twill/index.html) · [Look down](http://127.0.0.1:9222/twill/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/twill/reach/index.html) · [Push](http://127.0.0.1:9222/twill/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/twill/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/twill/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/twill/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/twill/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Kade’s reaching arm](http://127.0.0.1:9222/keyarm/timing.html) · [Reaching shoulder views](http://127.0.0.1:9222/keyarm/reaching/index.html) · [Previous sleeve](http://127.0.0.1:9222/twill/timing.html) · [Earlier guard](http://127.0.0.1:9222/bevel/timing.html) · [Previous shoulder fit](http://127.0.0.1:9222/socket/timing.html) · [Braced shoulder views](http://127.0.0.1:9222/keyarm/shoulder/index.html) · [Braced arms](http://127.0.0.1:9222/brace/timing.html) · [Earlier reach](http://127.0.0.1:9222/load/timing.html) · [Earlier mounts](http://127.0.0.1:9222/saddle/timing.html) · [Earlier harness](http://127.0.0.1:9222/webbing/timing.html) · [Arms and shoulders](http://127.0.0.1:9222/armsfit/timing.html) · [Head turn](http://127.0.0.1:9222/axis/timing.html) · [Independent pose](http://127.0.0.1:9222/keyarm/proportions.html#vowel-between) · [Rounded speech](http://127.0.0.1:9222/rounding/timing.html) · [Lip contours](http://127.0.0.1:9222/keyarm/proportions.html#vowel-rounded/lips) · [Hair lighting](http://127.0.0.1:9222/sheen/timing.html) · [Motion capture](http://127.0.0.1:9222/keyarm/motion.html) · [Kade’s hair](http://127.0.0.1:9222/locks/timing.html) · [Kade’s gaze](http://127.0.0.1:9222/gaze/timing.html) · [Head and hand](http://127.0.0.1:9222/balance/timing.html) · [Lip contour](http://127.0.0.1:9222/contour/timing.html) · [Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/keyarm/speech/index.html) · [Between at 144](http://127.0.0.1:9222/keyarm/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/keyarm/vowel.html) · [Proportions](http://127.0.0.1:9222/keyarm/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/keyarm/voice.mp4) · [Silent](http://127.0.0.1:9222/keyarm/turn.mp4) · [Opening](http://127.0.0.1:9222/keyarm/index.html) · [Look down](http://127.0.0.1:9222/keyarm/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/keyarm/reach/index.html) · [Push](http://127.0.0.1:9222/keyarm/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/keyarm/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/keyarm/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/keyarm/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/keyarm/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,14 +21,14 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/twill" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/twill" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/twill" "$costume" --supersample --inspect-rook
-node scripts/play/motor-blocking.mjs "$out/twill" "$costume" --supersample --inspect-shoulder
-node scripts/play/motor-blocking.mjs "$out/twill" "$costume" --supersample --inspect-reaching
-node scripts/play/motor-mouth-review.mjs "$out/twill/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/twill/neutral"
-node scripts/play/motor-blocking.mjs "$out/twill" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/keyarm" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/keyarm" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/keyarm" "$costume" --supersample --inspect-rook
+node scripts/play/motor-blocking.mjs "$out/keyarm" "$costume" --supersample --inspect-shoulder
+node scripts/play/motor-blocking.mjs "$out/keyarm" "$costume" --supersample --inspect-reaching
+node scripts/play/motor-mouth-review.mjs "$out/keyarm/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/keyarm/neutral"
+node scripts/play/motor-blocking.mjs "$out/keyarm" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -831,7 +831,7 @@ node scripts/play/motor-timing-review.mjs "$out/socket" "$out/bevel" --bevel
 3. Keep the same bone transforms. Take up the excess on the front of the arm, allow the outside to fold below the pocket, and fade the changes into the upper seam and turned cuff. Keep fine contrasting yarns in the unposed atlas. Reduce the broad specular sheen on this sleeve while keeping the edge light.
 4. To check strain, record the posed vertices after skinning and cloth correction. In the right sleeve index buffer, isolate the connected panels, then compare each edge length at every frame with its own opening value. Here the bag has 2,838 vertices, the flap 990 and each stitch 16. The bag edges settled between 97.03 and 100.14 percent of their initial lengths. The flap varied less than 0.02 percent. Sample nearest distances to the carrying surface on the posed triangles. The observed bag depth peaked near 5.3 mm and the flap rose about 2.4 mm above the bag at the key poses. Check both sides for exposed lining and review the movement visually.
 
-Use the opening commands with freshly fitted h8 exports. Keep /bevel/ from 845a45ba separate. Reuse the local portrait models and handover data.
+Use the opening commands at 1472726f with the h8 exports. Keep /bevel/ from 845a45ba separate. Reuse the local portrait models and handover data.
 
 ~~~sh
 node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
@@ -839,6 +839,26 @@ node scripts/play/motor-vowel-review.mjs "$out/twill"
 uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/bevel" "$out/twill" "$out/ids" "$models" --arms --report --speech
 uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/twill"
 node scripts/play/motor-timing-review.mjs "$out/bevel" "$out/twill" --twill
+~~~
+
+### Key arm
+
+[Compare the takes](http://127.0.0.1:9222/keyarm/timing.html#frame=132) · [Four angles](http://127.0.0.1:9222/keyarm/reaching/index.html) · [Grip](http://127.0.0.1:9222/keyarm/grip/index.html)
+
+1. Use the arm pushing the key, Kade’s anatomical right. Compare at the same lens with Show joints on and off. Keep timing, arm lengths, bone orientations and shoulder mount fixed. Separate sleeve, body and rigid gear. A continuous strip of rendered colour can conceal a garment passing through the skin. Check both triangle sets in posed coordinates.
+2. The neutral facing narrows towards the wrist. It crossed the thicker exposed forearm when turned up. Remove this facing only on the seated copy. Recut the sleeve end and sample a closed section around the forearm with 112 angular samples. Turn both edges back under the band, add three closed welts and check the winding and seams. Use the unposed skin for pigment and fade at the wrist and hidden meridian. Reserve the vacant area below the sleeve in Kade’s atlas and fail the bake on overlap.
+3. After bending, compute the plane through shoulder, elbow and wrist. Give the inner fold room on the upper arm side. Compress the underside of the roll on the posed worktop. A first fit cleared the skin but squeezed the pocket at the start of the reach. Fade the correction before its lower outside corner. Measure edges in the connected pocket against their own opening lengths. Across 160 frames the 2,838-vertex bag stayed within about 3 percent of those lengths for edges over 0.1 mm in the opening. Local compression remains larger in the soft folds and cuff. This pose correction leaves full fabric simulation open.
+4. Distribute extra cloth along the inside of the upper arm as the elbow comes forward. Constant extra volume intersected the jacket in the opening. Sample the six painted cuts again. Mean absolute outer, inner and width errors in px went from 4.67, 17.04 and 13.69 to 4.67, 8.34 and 9.40. The worst inner miss is 13.24 px. Check the small folds at full speed as well as at the key poses.
+5. The reviewer can select Mark frame, click the earlier or revised image and copy the resulting link into a note. The fragment carries the displayed frame and a position relative to both panels. It contains no comment text. The path identifies the take. Never reuse a path for a new review or transfer pins across takes.
+
+Use the current opening commands with fresh h9 exports. Keep /twill/ from 1472726f for the comparison. Use the same local portrait models and motion data.
+
+~~~sh
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/keyarm"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/twill" "$out/keyarm" "$out/ids" "$models" --arms --report --speech
+uv run --no-project --with numpy==2.5.5 python scripts/play/measure-handover.py "$out/handover.zip" --review "$out/keyarm"
+node scripts/play/motor-timing-review.mjs "$out/twill" "$out/keyarm" --binding
 ~~~
 
 ## Motion reference

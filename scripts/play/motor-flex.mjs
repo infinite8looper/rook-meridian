@@ -119,3 +119,41 @@ export function sleeveSections(points,indices,lines){
   return {start:lo,end:hi-length,width:hi-lo,target:length};
  });
 }
+
+// Round a unilateral contact over a small band. Leave a little give on
+// the compressed side so the rows of the lining never collapse together.
+function contact(depth){
+ if(depth<=-.009)return 0;
+ return depth>=.009?depth:(depth+.009)**2/.036;
+}
+
+// Correct the cloth after bending. Project each point into the plane of
+// the posed elbow. The inside folds take up space on the shoulder side
+// of the forearm. This frame travels with the arm, independent of lens.
+export function settleSleeve(p,ids,shoulder,elbow,wrist,bench){
+ const unit=v=>{
+  const length=Math.hypot(...v);
+  return length<1e-8?[0,0,0]:v.map(x=>x/length);
+ };
+ const sub=v=>v.map((x,k)=>x-elbow[k]);
+ const along=unit(sub(wrist)),upper=sub(shoulder);
+ const length=dot(upper,along,0,0);
+ const up=unit(upper.map((x,k)=>x-along[k]*length));
+ const [x,y,z]=along,[a,b,c]=up;
+ const side=[y*c-z*b,z*a-x*c,x*b-y*a];
+ for(const [j,crease] of ids){
+  if(crease){
+   const delta=[p[j]-elbow[0],p[j+1]-elbow[1],p[j+2]-elbow[2]];
+   const lateral=dot(delta,side,0,0),longitudinal=dot(delta,along,0,0);
+   const center=smooth((.055-Math.abs(lateral))/.031)*smooth((longitudinal-.007)/.027);
+   const depth=.043-dot(delta,up,0,0)-.006*(lateral/.04)**2;
+   const move=.76*crease*center*contact(depth);
+   for(let k=0;k<3;k++)p[j+k]+=up[k]*move;
+  }
+  if(!bench)continue;
+  // Blend across the lip of the worktop, never flooring the whole
+  // sleeve when her arm starts outside the edge.
+  const distance=bench.x*p[j]+bench.z*p[j+2]-bench.edge;
+  p[j+1]+=.84*smooth(1+distance/.048)*contact(bench.top+.0035-p[j+1]);
+ }
+}

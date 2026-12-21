@@ -1,5 +1,7 @@
 import {createHash} from 'node:crypto';
-import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
+import {fitTurnedCuff} from '../scripts/play/kade-cuff.mjs';
+import {keyArmPigment} from '../scripts/play/motor-complexion.mjs';
+import {settleSleeve,sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
 import {effortClock,headLean,headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
 import {fitArmPocket} from '../scripts/play/kade-bench-sleeve.mjs';
@@ -342,6 +344,48 @@ function checkSolids(parts){
  }
 }
 
+test('the turned cuff encloses the forearm with a closed roll and three welts',()=>{
+ const left={name:'Left turned cuff',vertices:[[0,1000,0]]};
+ const sleeve={name:'Right sleeve',vertices:[[242,1012,0],[231,1145,-7]]};
+ const model=[left,sleeve,{name:'Right cuff facing'},{name:'Right turned cuff'}];
+ fitTurnedCuff(model);
+ assert.equal(model.length,6);
+ assert.deepEqual(left.vertices,[[0,1000,0]]);
+ assert.deepEqual(sleeve.vertices[1],[231,1145,-7]);
+ assert.ok(sleeve.vertices[0][1]>1030);
+ checkSolids(model.slice(2));
+ for(const {vertices} of model.slice(2))for(const [x,y,z] of vertices){
+  const r=Math.hypot(x-215+.25*(y-1033),z+10+.27*(y-1033));
+  assert.ok(y>1024&&y<1075&&r>=43&&r<64);
+ }
+});
+
+test('the inside of the elbow folds away from the forearm and the cuff yields on the bench',()=>{
+ const p=[.05,.026,0,.05,.026,.1, .12,-.004,0, -.051,-.004,0];
+ const bench={x:1,z:0,edge:.11,top:0};
+ settleSleeve(p,[[0,1],[3,1],[6,0],[9,0]],[0,.27,0],[0,0,0],[.25,0,0],bench);
+ assert.ok(p[1]>.037&&p[1]<.043);
+ assert.equal(p[4],.026);
+ assert.ok(p[7]>0&&p[7]<.004);
+ assert.equal(p[10],-.004);
+ const before=p.slice();
+ settleSleeve(p,[[0,1]],[-.27,0,0],[0,0,0],[.25,0,0]);
+ assert.deepEqual(p,before);
+});
+
+test('Kade’s skin detail stays inside the exposed forearm chart',()=>{
+ const rgb=Buffer.alloc(2048*2048*3,128);
+ keyArmPigment(rgb);
+ const at=(x,y)=>3*(x+y*2048);
+ const patch=rgb.subarray(at(1539,1273),at(2045,1273));
+ assert.ok(new Set(patch).size>25);
+ for(let y=0;y<2048;y++){
+  const row=rgb.subarray(at(0,y),at(0,y+1));
+  if(y>=1273&&y<1527)row.fill(128,3*1539,3*2045);
+ }
+ assert.ok(rgb.equals(Buffer.alloc(rgb.length,128)));
+});
+
 test('the seated pocket turns back against the working sleeve without an exposed reverse face',()=>{
  const vertices=Array.from({length:64*116},(_,i)=>{
   const a=i%64*Math.PI/32;
@@ -490,8 +534,8 @@ for(const variant of ['standard','tailored']){
   assert.equal(cuts.length,6);
   // The standing pocket and narrow inner sleeve missed the six widths
   // by 20.4 px on average. Check both boundaries as well as the width.
-  assert.ok(cuts.reduce((s,c)=>s+Math.abs(c.width-c.target),0)/cuts.length<16);
-  assert.ok(cuts.every(c=>Math.abs(c.start)<14&&Math.abs(c.end)<32));
+  assert.ok(cuts.reduce((s,c)=>s+Math.abs(c.width-c.target),0)/cuts.length<11);
+  assert.ok(cuts.every(c=>Math.abs(c.start)<14&&Math.abs(c.end)<15));
   const outlines=[],details=[];
   for(const frame of [first,second,reach,third])for(const side of ['L','R']){
    assert.equal(frame.hands['kade'+side].guardCrossings,0,'ceramic at '+frame.time);
@@ -697,7 +741,8 @@ for(const variant of ['standard','tailored']){
   const peak=Math.max(...speeds);
   assert.ok(Math.max(...speeds.slice(141))<peak*.76,'second elbow surge');
   assert.ok(velocity('RHand',110)>.25&&velocity('RHand',110)<.28);
-  for(const [i,{age,arm,guards,harness,attached,rise,drift,rook}] of mounts.entries()){
+  for(const [i,{age,arm,guards,harness,attached,rise,drift,rook,cuffHit}] of mounts.entries()){
+   assert.equal(cuffHit,false,'cloth crossing the working forearm or hand at '+i);
    assert.ok(rise[0]>0&&rise[0]<21&&rise[1]>0&&rise[1]<29,'shoulder crown height at '+i);
    assert.equal(age,sweep[i].age);
    assert.ok(harness<.001,'strap or hardware off chest at '+i);
@@ -767,6 +812,13 @@ test('the fitted wrist tapers to the hand and Rook shares skin shading across bo
   const part=i=>m.meta.labels[file[start+10*i+9]],original=m.seam.length;
   fitArms(m,part);
   if(role==='kade'){
+   let painted=0;
+   for(let i=0;i<m.meta.vertices;i++)if(part(i)==='arm'&&m.mesh.e[i]<0){
+    const u=m.mesh.uv[2*i]*2048,v=m.mesh.uv[2*i+1]*2048;
+    assert.ok(u>=1542&&u<=2042&&v>=1278&&v<=1522);
+    painted++;
+   }
+   assert.ok(painted>1000,'forearm carries skin pigment');
    // Measure right-arm sections in the flat pattern, in millimetres.
    const width=(lo,hi)=>{
     const xs=[];

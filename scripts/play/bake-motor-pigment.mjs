@@ -7,7 +7,7 @@ import {roster,directory} from './cast-desk.mjs';
 import {game} from '../game-vm.mjs';
 import {clothFinish} from './tailor-finish.mjs';
 import {kadeFinish} from './kade-material.mjs';
-import {armPigment,complexion,forearmChart,handPigment} from './motor-complexion.mjs';
+import {armPigment,complexion,forearmChart,handPigment,keyArmPigment} from './motor-complexion.mjs';
 import {paintGrip} from './motor-grip.mjs';
 
 // Weft skips across the warp in the tailored twill. Work in the
@@ -116,6 +116,11 @@ for(const role of roles.length?roles:['rook','kade']){
  }
  if(rook&&fineSkin){armPigment(rgb);handPigment(rgb)}
  if(role==='kade'&&meta.labels.includes('arm'))paintGrip(actor,rgb);
+ if(tailored&&meta.labels.includes('arm')){
+  for(let y=1270;y<1536;y++)if(depth.subarray(y*w+1536,(y+1)*w).includes(1))
+   throw Error('No room for Kade’s exposed forearm');
+  keyArmPigment(rgb);
+ }
  const ppm=Buffer.concat([Buffer.from('P6\n'+w+' '+w+'\n255\n'),rgb]);
  const blob=execFileSync('cwebp',['-quiet','-q','94','-m','5','-o','-','--','-'],
   {input:ppm,maxBuffer:8*n});

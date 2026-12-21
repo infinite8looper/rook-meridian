@@ -120,3 +120,43 @@ export function handPigment(rgb){
   }
  }
 }
+
+// The turned sleeve ends above the forearm. Its vacant chart below
+// the sleeve and above the ceramic plate can now carry the exposed
+// skin. Keep the meridian underneath and fade both welded rims.
+export function keyArmChart({mesh,xyz},part){
+ const {uv,e,castIndex}=mesh;
+ const mapped=new Uint8Array(e.length);
+ for(let i=0;i<e.length;i++){
+  if(part(i)!=='arm'||xyz[i*3]<0)continue;
+  const j=3*i,y=xyz[j+1]*1000,t=y-916;
+  const angle=Math.atan2(xyz[j]*1000-225+.069*t,(xyz[j+2]*1000-14+.215*t)/1.16);
+  uv[2*i]=(1542+500*(.5+angle/(2*Math.PI)))/2048;
+  uv[2*i+1]=(1278+244*sat((y-915)/178))/2048;
+  const fade=sat((Math.abs(angle)-2.53)/.52);
+  e[i]=-sat(t/13)*sat((1089-y)/36)*(1-fade*fade*(3-2*fade));
+  mapped[i]=1;
+ }
+ for(let k=0;k<castIndex.length;k+=3){
+  const a=castIndex[k],b=castIndex[k+1],c=castIndex[k+2];
+  if(!mapped[a])continue;
+  const u=uv[a*2],v=uv[b*2],w=uv[c*2];
+  if(Math.max(u,v,w)-Math.min(u,v,w)>.085)e[a]=e[b]=e[c]=0;
+ }
+}
+
+export function keyArmPigment(rgb){
+ const seed=5927;
+ for(let y=0;y<254;y++)for(let x=0;x<506;x++){
+  const i=((1273+y)*2048+1539+x)*3;
+  const grain=noise(x,y,seed)-.5;
+  const spot=mark(x/8.5,y/6,seed+2,.78);
+  const tone=Math.sin(.12*x+.057*y+Math.cos(.17*y))+.86*Math.cos(.08*x-.13*y);
+  const vein=(x-284-.22*y-4*Math.sin(y*.057))/7;
+  const detail=grain*21+4*tone-29*spot;
+  for(let c=0;c<3;c++){
+   const tint=Math.exp(-vein*vein)*(c===0?-7:3);
+   rgb[i+c]=Math.round(128+detail+tint);
+  }
+ }
+}

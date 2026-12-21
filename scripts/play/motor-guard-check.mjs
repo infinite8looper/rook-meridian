@@ -25,6 +25,13 @@ export function sleeveCheck(model,file){
   (base,x,y)=>!base||x>0,1.12);
 }
 
+// The returned edge of the right cuff must wrap around the exposed
+// forearm, including its shared seam with the hand.
+export function cuffCheck(model,file){
+ return garmentCheck(model,file,/^sleeve$/,/^(arm|hand)$/,
+  (_,x,y)=>x>0&&y>=.84);
+}
+
 function garmentCheck(model,file,first,second,include,ceiling=Infinity){
  const bytes=readFileSync(file),start=8+bytes.readUInt32LE(4);
  const {meta,mesh:{p,castIndex},xyz}=model;

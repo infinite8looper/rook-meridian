@@ -173,3 +173,42 @@ test('the motion review keeps seconds intact across two different marker rates',
  el('slow').onclick();assert.equal(video.playbackRate,.25);
  el('slow').onclick();assert.equal(video.playbackRate,1);
 });
+
+test('a shoulder mark links the displayed frame and panel, independent of screen size',async()=>{
+ const {frameMark}=await import('../scripts/play/motor-frame-mark.mjs');
+ const pin={style:{}},link={},mark={setAttribute(){}},place={hidden:true,
+  getBoundingClientRect:()=>({left:40,top:20,width:800,height:320})};
+ const el=id=>({dot:pin,marked:link,place,mark})[id];
+ const video={currentTime:9.2,readyState:0};
+ let selected=-1,guide=-1;
+ const host={location:{hash:'#frame=132&x=7820&y=3000'},
+  document:{querySelectorAll:()=>[{dataset:{frame:'0'}},{dataset:{frame:'132'}}]},
+  addEventListener(name,listener){this[name]=listener}};
+ const display=frameMark(video,el,n=>{selected=n},159,host,b=>{guide=+b.dataset.frame});
+ assert.equal(selected,-1);
+ video.onloadedmetadata();
+ assert.equal(selected,132);
+ display(132);
+ assert.deepEqual([pin.hidden,pin.style.left,pin.style.top],[false,'78.2%','30%']);
+ display(133);
+ assert.equal(pin.hidden,true);
+ mark.onclick();
+ assert.equal(selected,133);
+ assert.equal(place.hidden,false);
+ place.onclick({clientX:240,clientY:260});
+ assert.equal(link.href,'#frame=133&x=2500&y=7500');
+ assert.match(link.textContent,/earlier/);
+ assert.equal(pin.hidden,false);
+ assert.equal(place.hidden,true);
+ host.location.hash='#frame=160';
+ host.hashchange();
+ assert.equal(selected,133);
+ host.location.hash='#frame=119';
+ host.hashchange();
+ assert.equal(selected,119);
+ assert.equal(guide,132);
+ assert.ok(pin.hidden&&link.hidden);
+ mark.onclick();
+ video.onplay();
+ assert.ok(place.hidden);
+});

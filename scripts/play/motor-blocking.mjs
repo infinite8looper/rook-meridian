@@ -13,7 +13,7 @@ import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe,earSeat} from './motor-drape.mjs';
 import {sleeveSections} from './motor-flex.mjs';
-import {guardCheck,sleeveCheck} from './motor-guard-check.mjs';
+import {guardCheck,sleeveCheck,cuffCheck} from './motor-guard-check.mjs';
 import {crossings} from './cast-crossings.mjs';
 import {game} from '../game-vm.mjs';
 import {benchRenderer} from './airframe-review.mjs';
@@ -250,6 +250,10 @@ function pose(room,fit,time){
   actor.fold=actor.settle=0;
   actor.pos=V.add(world([belt[0],0,belt[2]]),offset);
   actor.yaw=chest[0];actor.sight=null;
+  if(armFit&&!rook){
+   const axes=V.basis(actor.yaw);
+   models.kade.bench={x:axes[0][0],z:axes[2][0],edge:93.705+shift-actor.pos[0],top:.9785};
+  }
   actor.look=armFit?world(portraits[rook?'kade':'rook'].eyes):
    rook?world([.81,1.423,.536]):world([.883,1.471,-.104]);
   // Kade's hand is controlled by the contact on the plate.
@@ -893,6 +897,7 @@ function checkReach(){
  const {plate,turn,edge}=tagBounds();
  const supports=enamel(plate,turn);
  const sleeve=armFit?sleeveCheck(models.kade,wardrobe.kade):null;
+ const cuff=armFit?cuffCheck(models.kade,wardrobe.kade):null;
  const crossed=armFit?guardCheck(models.kade,wardrobe.kade):null;
  const audit=armFit?['rook','kade'].map(role=>faceAudit(models[role],wardrobe[role])):null;
  const folds=[],measurements=[];
@@ -907,7 +912,7 @@ function checkReach(){
    folds.push({age,rook:audit[0](),kade:audit[1]()});
    auditFit??=fitAudit(models.kade,wardrobe.kade);
    auditListener??=listenerAudit(models.rook,wardrobe.rook);
-   measurements.push({age,...auditFit(),rook:auditListener()});
+   measurements.push({age,cuffHit:cuff(),...auditFit(),rook:auditListener()});
   }
   const {contacts,measured}=report(r,models,{...targets,...attention,...slide});
   let pad,hits,grasp,rook=-Infinity,kade=Infinity;

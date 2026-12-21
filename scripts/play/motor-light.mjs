@@ -177,6 +177,11 @@ export function apronLight(room,actors,faces){
      bright*=.89;
      cool*=.67;
     }
+    if(!rook&&xyz[j]>0&&xyz[j+1]<1.09){
+     bright*=.62;
+     warm*=.76;
+     light+=.067;
+    }
     if(blink[i]<0)light*=1-(rook?.41:.24)*min(1,-blink[i]*14);
    }
    // Both irises rotate in their own globe frames. Estimate lash

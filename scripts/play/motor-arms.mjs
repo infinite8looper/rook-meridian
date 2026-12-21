@@ -1,7 +1,7 @@
 // Turned cuffs in the seated Hearth take. Keep the original joints and
 // grip poses. Correct the surfaces before the renderer builds normals.
-import {sleeveFlex} from './motor-flex.mjs';
-import {forearmChart} from './motor-complexion.mjs';
+import {settleSleeve,sleeveFlex} from './motor-flex.mjs';
+import {forearmChart,keyArmChart} from './motor-complexion.mjs';
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 
 export function fitArms(model,part){
@@ -11,7 +11,8 @@ export function fitArms(model,part){
 
 function reachingArm(m,part){
  const {xyz,press,albedo}=m;
- const layers=[xyz,press.rest,press.end],cap=[];
+ if(m.meta.labels.includes('pauldron-twill'))keyArmChart(m,part);
+ const layers=[xyz,press.rest,press.end],cap=[],roll=[],gusset=[];
  for(let i=0;i<m.meta.vertices;i++){
   const j=3*i,x=xyz[j],y=xyz[j+1],z=xyz[j+2],label=part(i);
   if(x<0){
@@ -26,6 +27,18 @@ function reachingArm(m,part){
    }
    continue;
   }
+  if(label==='sleeve'&&y>=.99&&y<=1.31){
+   // End the inside fold before it can pinch the bottom of the
+   // pocket on the outside of the arm.
+   const pocket=ease((x-.200)/.016)*ease((y-1.157)/.025);
+   roll.push([j,ease((y-1.09)/.044)*ease((1.31-y)/.064)*(1-pocket)]);
+  }
+  // The inside panel pulls free of the jacket when she brings
+  // the elbow forward. Keep it clear of the pocket and plate.
+  if(label==='sleeve'&&x<.180){
+   const fill=ease((.18-x)/.067)*ease((y-1.236)/.039)*ease((1.344-y)/.064)*ease((z+.026)/.042);
+   if(fill)gusset.push([j,fill]);
+  }
   // Taper the working sleeve into the deltoid. The raised pocket
   // edge and the lining must clear the plate on the closing turn.
   if(label==='sleeve'&&y>1.25&&y<1.387){
@@ -37,8 +50,15 @@ function reachingArm(m,part){
     p[j+2]-=.002*edge*front*cap;
    }
   }
+  if(label==='arm'||label==='hand'){
+   albedo[j+1]*=1.065;
+   albedo[j+2]*=1.14;
+  }
   if(x<.16||y<.830||y>1.097)continue;
   if(label==='sleeve'){
+   // Faded cotton on the underside of the turned edge.
+   const wear=ease((1.095-y)/.037);
+   for(let k=0;k<3;k++)albedo[j+k]+=wear*(.084+.12*albedo[j+k]);
    // Pull the facing and the outer roll in together around the arm.
    const t=ease((1.097-y)/.064);
    for(const p of layers){
@@ -64,6 +84,15 @@ function reachingArm(m,part){
  const flex=m.flexSleeve;
  m.flexSleeve=(p,frames)=>{
   flex(p,frames);
+  const {s,e,w}=m.bones[1];
+  const shoulder=joint(frames[8],s),elbow=joint(frames[8],e);
+  settleSleeve(p,roll,shoulder,elbow,joint(frames[10],w),m.bench);
+  const release=ease((.166+elbow[2]-shoulder[2])/.061);
+  for(const [j,fill] of gusset){
+   p[j]-=(.011+.007*release)*fill;
+   p[j+1]-=.007*fill;
+   p[j+2]+=.015*fill;
+  }
   for(const j of cap){
    const front=ease((p[j+2]-.310)/.105),side=ease((-p[j]-.19)/.072);
    const under=ease((1.285-p[j+1])/.062);
