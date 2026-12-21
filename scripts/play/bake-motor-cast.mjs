@@ -217,9 +217,9 @@ for(const role of roles.length?roles:['rook','kade','clerk','fitter']){
    const key=Math.round(x/step)+2048*(Math.round(y/step)+4096*Math.round(z/step));
    const id=label==='hand'&&regions?face[i/3]:-1;
    const digit=id>=0?regions.digits[id]:0;
-   // Preserve source connectivity at the throat and around the face.
+   // Preserve source connectivity on the hands, throat and face.
    // Adjacent folds can land inside one simplification cell.
-   const surface=closeup&&(label==='head'||label==='neck'||label==='liner'&&y>1310);
+   const surface=closeup&&(label==='hand'||label==='head'||label==='neck'||label==='liner'&&y>1310);
    const cell=surface?'skin'+face[i/3]:exact?face[i/3]+':'+rgb.slice(i,i+3).join(','):id>=0&&regions.vertex[id]>=0?'hand'+regions.vertex[id]:key;
    let ix=map.get(cell);
    if(ix===undefined){ix=points.length;map.set(cell,ix);points.push([0,0,0,0,0,0,0,k,digit])}

@@ -26,15 +26,38 @@ function chains({xyz,press,mesh:{castIndex}}){
  return fingers;
 }
 
+// Kade 19, in mm. The thumb has already been separated in the neutral
+// export. Oppose its distal pad around the shaft through the measured
+// section centres. Keep the web full where the metacarpal meets the
+// palm, with zero displacement at the wrist and neighbouring fingers.
+// Only the loaded end of the pose changes. UVs stay on the bind hand.
+function opposeThumb({handPoints,press:{end}}){
+ for(const j of handPoints){
+  const x=end[j]*1000,y=end[j+1]*1000,z=end[j+2]*1000;
+  if(z<80||x<180||y<763||y>854)continue;
+  const h=smooth((z-83)/12)*smooth((852-y)/30);
+  const pad=smooth((z-85)/10)*smooth((819-y)/26);
+  const roll=1.03*pad,c=Math.cos(roll),s=Math.sin(roll);
+  const cx=219-5*smooth((789-y)/14),cz=104-2*smooth((798-y)/14);
+  const bell=smooth((y-784)/32)*h;
+  const arm=smooth((819-y)/44)*h;
+  const r=(x-cx)*c-(z-cz)*s,t=(x-cx)*s+(z-cz)*c;
+  end[j]=(cx+r*(1+.19*bell)-8*arm)/1000;
+  end[j+1]=(y+9*bell)/1000;
+  end[j+2]=(cz+t-7*arm)/1000;
+ }
+}
+
 // A few degrees of flexion about the middle knuckle. Solve the lowest
 // material point against the index pad at the actual wrist pitch and roll.
 // Changing wrist heading around the vertical cannot alter the solution.
-export function fitGrip(model,V,angles){
+export function fitGrip(model,V,angles,oppose=false){
  if(hands.has(model))return hands.get(model);
+ if(oppose)opposeThumb(model);
  const {press:{end},xyz,bones,meta}=model,w=bones[1].w;
  const [across,up,along]=V.basis(0,...angles);
  const fingers=chains(model),[,index,middle]=fingers;
- const height=j=>(end[j]-w[0])*up[1]-(end[j+1]-w[1])*along[1]-(xyz[j+2]-w[2])*across[1];
+ const height=j=>(end[j]-w[0])*up[1]-(end[j+1]-w[1])*along[1]-(end[j+2]-w[2])*across[1];
  const tip=group=>group.reduce((a,b)=>height(a)<height(b)?a:b);
  const anchor=tip(index),level=height(anchor);
  const [cx,cy]=meta.digits['right-middle'][0].map(x=>x*.001);

@@ -5,11 +5,12 @@ import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 const [before,current]=process.argv.slice(2);
 if(!current)throw Error('Pass the two rehearsal directories');
+const hands=process.argv.includes('--hands');
 const sleeves=process.argv.includes('--sleeves');
-const shoulders=sleeves||process.argv.includes('--shoulders');
-const focus=sleeves?'Sleeve':'Shoulder';
-const tip=sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
-const [start,last,crop]=shoulders?[0,159,sleeves?'928:452:694:268':'800:340:820:266']:[68,149,'744:650:604:190'];
+const shoulders=hands||sleeves||process.argv.includes('--shoulders');
+const focus=hands?'Hand':sleeves?'Sleeve':'Shoulder';
+const tip=hands?'Watch the thumb turn in toward the clasp, then follow the fingertips as the key slides across the counter.':sleeves?'Look at the width of the arm below the worn plate and the folds just above the turned cuff.':'Watch the gap under the plate on the right of the picture and the tilt of the other rim as Kade reaches.';
+const [start,last,crop]=shoulders?[0,159,hands?'604:384:542:504':sleeves?'928:452:694:268':'800:340:820:266']:[68,149,'744:650:604:190'];
 const inputs=[];
 for(const take of [before,current]){
  const file=join(take,'turn.mp4');
@@ -49,7 +50,8 @@ figure{margin:1em auto;width:min(100%,800px);text-align:center}
 img{display:block;width:100%;height:auto;margin:.5em auto}
 </style>
 <header><h1>Kade · ${shoulders?focus+" fit":"The reach"}</h1><a href="index.html">Full shot and painted guides ↗</a></header>
-<section><b>${shoulders?'Earlier fit':'Earlier timing'}</b><b>${sleeves?'Shaped sleeves':shoulders?'Padded mount':'Elbow follows wrist'}</b></section>
+${hands?'<nav><a href="grip/index.html">Kade’s hand from four angles</a><a href="rook/index.html">Rook’s hands</a><a href="voice.mp4">Full shot with dialogue</a></nav>':''}
+<section><b>${shoulders?'Earlier fit':'Earlier timing'}</b><b>${hands?'Full hand mesh and revised grip':sleeves?'Shaped sleeves':shoulders?'Padded mount':'Elbow follows wrist'}</b></section>
 <video controls playsinline muted loop preload="auto" src="timing.mp4"></video>
 <nav>
 <button id="back">−1</button><button id="next">+1</button>

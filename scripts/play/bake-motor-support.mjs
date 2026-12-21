@@ -117,6 +117,28 @@ export function bakeSupport(role,bytes,fingers){
  support.patch=Buffer.concat([support.patch,open.patch,point.patch]);
  return support;
 }
+// On the source-resolution hands, the support and fist solves fold
+// adjacent rings into each other at three small patches. Locate them
+// in neutral mm, independent of packed vertex ordering. Relax along
+// triangle edges only, so touching but separate fingers stay separate.
+function relaxCreases(points,tri,ids,xyz,centres){
+ const neighbours=new Map();
+ for(const [i,id] of ids.entries()){
+  const d=Math.min(...centres.map(c=>Math.hypot(...c.map((x,k)=>1000*xyz[3*id+k]-x))));
+  if(d<12)neighbours.set(i,{weight:.55*(1-(d/12)**2)**2,ring:new Set()});
+ }
+ for(const t of tri)for(let k=0;k<3;k++)neighbours.get(t[k])?.ring.add(t[(k+1)%3]);
+ for(let pass=0;pass<2;pass++){
+  const before=points.slice();
+  for(const [i,{weight,ring}] of neighbours)if(ring.size){
+   points[i]=before[i].map((x,k)=>{
+    let sum=0;
+    for(const j of ring)sum+=before[j][k]-x;
+    return x+weight*sum/ring.size;
+   });
+  }
+ }
+}
 function fitPose(data,fingers,math,pose){
  const {guide,pitch,roll,axes,wrist,side}=fitSupport(data,fingers,math,pose);
  const {role}=data;
@@ -149,6 +171,10 @@ function fitPose(data,fingers,math,pose){
  }
  const points=JSON.parse(result),patch=Buffer.alloc(8*ids.length);
  if(points.length!==ids.length)throw Error('Incomplete palm solve');
+ if(data.meta.fine){
+  if(pose==='fist')relaxCreases(points,tri,ids,xyz,[[187,746,90],[210,817,65]]);
+  if(role==='kade'&&pose==='support')relaxCreases(points,tri,ids,xyz,[[-224,817,62]]);
+ }
  for(const [j,id] of ids.entries()){
   patch.writeUInt16LE(id,8*j);
   for(let k=0;k<3;k++){

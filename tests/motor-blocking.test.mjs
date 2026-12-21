@@ -48,7 +48,7 @@ test('contact requires solid enamel, excluding the opening and the raised fittin
 
 // Require one forward and one reverse traversal per geometric edge
 // after joining material islands by position. Exclude mouth inserts, separate ear shells and fabric.
-function defectiveEdges(meta,bytes,packed,indices,labels,above){
+function defectiveEdges(meta,bytes,packed,indices,labels,above,below=Infinity){
  const start=8+bytes.readUInt32LE(4),vertex=new Map(),edges=new Map();
  const id=i=>{
   const k=i*3,key=packed[k]+','+packed[k+1]+','+packed[k+2];
@@ -60,7 +60,8 @@ function defectiveEdges(meta,bytes,packed,indices,labels,above){
   if(!include[bytes[start+10*indices[i]+9]])continue;
   for(let k=0;k<3;k++){
    const u=indices[i+k],v=indices[i+(k+1)%3];
-   if((packed[u*3+1]+packed[v*3+1])*0.0025<=above)continue;
+   const y=(packed[u*3+1]+packed[v*3+1])*.0025;
+   if(y<=above||y>below)continue;
    const a=id(u),b=id(v),key=Math.min(a,b)*meta.vertices+Math.max(a,b);
    const edge=edges.get(key)||{count:0,winding:0};
    edge.count++;
@@ -97,6 +98,7 @@ test('close-up facets survive the storage grid and the runtime decoder',
   assert.ok(detail>meta.vertices,'sub-grid detail missing');
   // The previous upper skin had 46 single-sided edges on Rook and
   // 243 on Kade. This check includes both sides of the collar.
+  assert.equal(defectiveEdges(meta,bytes,packed,castIndex,/^hand$/,0,850),0,role+' finger pairing and winding');
   const defects=defectiveEdges(meta,bytes,packed,castIndex,/^(head|neck|body|arm|liner|hand)$/,1350);
   assert.equal(defects,0,role+' upper skin pairing and winding');
   if(role==='kade'){
@@ -409,7 +411,7 @@ for(const variant of ['standard','tailored']){
   assert.ok(errors.reduce((a,b)=>a+b)/errors.length<28);
   assert.ok(Math.max(...errors)<48);
  }
- for(const {age,plate:[u],pad:[x,y,z],hits,contacts,edge,rook,kade,wristGap,skinGap,armDrift} of sweep){
+ for(const {age,plate:[u],pad,grasp,hits,contacts,edge,rook,kade,wristGap,skinGap,armDrift} of sweep){
   if(tailored)assert.ok(armDrift<.01,'changed upper arm or forearm length at '+age);
   if(tailored)assert.ok(skinGap<.01,'split collar, forearm or shoulder at '+age);
   if(tailored)assert.ok(wristGap<.01,'split wrist at '+age);
@@ -417,7 +419,12 @@ for(const variant of ['standard','tailored']){
   if(age<=second.time)assert.equal(u,measured.plate.actual[0]);
   previous=u;
   assert.equal(hits,0,"hand crosses ignition tag at "+age);
-  assert.ok(Math.abs(x+19.6)<1&&Math.abs(z-7.6)<1&&y>=0&&y<1,'index contact at '+age);
+  // Two pads can tie for lowest in the packed mesh. Test the actual
+  // anchored vertex and independently reject a lower, untracked pad.
+  const [x,y,z]=tailored?grasp.index.point:pad;
+  assert.ok(Math.abs(pad[1]-y)<.001,'lowest pad at '+age);
+  const [px,pz]=tailored?[-16.62,27.804]:[-19.6,7.6];
+  assert.ok(Math.abs(x-px)<1&&Math.abs(z-pz)<1&&y>=0&&y<1,'index contact at '+age);
   assert.ok(Number.isFinite(rook)&&Number.isFinite(kade)&&rook+20<edge&&rook+50<kade,'separation at '+age);
   for(const mm of Object.values(contacts).flat())assert.ok(mm>0,'bench clearance at '+age);
  }

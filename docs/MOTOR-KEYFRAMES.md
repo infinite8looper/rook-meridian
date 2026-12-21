@@ -1,12 +1,12 @@
 # Hearth · fitting the handover to keyframes
 
-[Sleeves before and after](http://127.0.0.1:9222/sleeves/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/sleeves/voice.mp4) · [Silent](http://127.0.0.1:9222/sleeves/turn.mp4) · [Opening](http://127.0.0.1:9222/sleeves/index.html) · [Look down](http://127.0.0.1:9222/sleeves/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/sleeves/reach/index.html) · [Push](http://127.0.0.1:9222/sleeves/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/sleeves/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/sleeves/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/sleeves/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/sleeves/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Hands before and after](http://127.0.0.1:9222/fingers/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/fingers/voice.mp4) · [Silent](http://127.0.0.1:9222/fingers/turn.mp4) · [Opening](http://127.0.0.1:9222/fingers/index.html) · [Look down](http://127.0.0.1:9222/fingers/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/fingers/reach/index.html) · [Push](http://127.0.0.1:9222/fingers/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/fingers/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/fingers/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/fingers/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/fingers/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
 ## Reproduce the study
 
-From the expansion checkout with Node 22, FFmpeg and FFprobe available, use a fresh output directory. The fit is checked in. Python is needed only to recalculate it.
+From the expansion checkout with Node 22, FFmpeg and FFprobe available, use a fresh output directory. The fit is checked in. Python is needed for the tailored exports and for recalculating the fits.
 
 ~~~sh
 out=$(mktemp -d)
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/sleeves" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/sleeves" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/sleeves" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/sleeves/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/sleeves/neutral"
+node scripts/play/motor-blocking.mjs "$out/fingers" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/fingers" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/fingers" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/fingers/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/fingers/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -167,7 +167,38 @@ node scripts/play/motor-timing-review.mjs "$out/reach-lag" "$out/shoulder" --sho
 node scripts/play/motor-timing-review.mjs "$out/shoulder" "$out/sleeves" --sleeves
 ~~~
 
-### Motion reference
+### Check the hands under load
+
+The [comparison](http://127.0.0.1:9222/fingers/timing.html) uses the previous sleeve study at 7ff0e246 on the left. On the right is the new take. Select Opening, Reach or Push for the corresponding painted guide. Inspect the four additional views of [Kade](http://127.0.0.1:9222/fingers/grip/index.html) and [Rook](http://127.0.0.1:9222/fingers/rook/index.html) at frame 132. Only the offline study uses these actors and poses.
+
+1. Inspect the final depth-buffer winner for a suspect pixel before changing lighting. In the decimated right hand a dark sliver on Kade's middle finger came from a triangle with two free edges and a third edge shared with two other faces. Test the winding and count incident faces on every packed edge below 850 mm. The previous export had 71 failures on Kade's hands and 21 on Rook's. Retaining the source hand connectivity in the close-up export cleared them. Hand vertices rose from 5,515 to 13,586 for Kade and from 8,132 to 11,359 for Rook. Kade's total of 498,092 approaches the decoder limit of 500,000. Budget future additions before export.
+2. Test both resting and working poses again after changing density. The newly resolved skin showed 12 crossing face pairs on Rook's fist and two on Kade's supporting hand. Locate each fold in neutral coordinates. Relax two passes over the one-ring neighbours with a 12 mm falloff. The three centres belong only to these two costumes. Refine Rook's supported left wrist from the previous shoulder fit by adding −0.020, +0.010 and −0.025 radians to pitch, roll and aim. Preserve the table contact. The painted heel residuals are now −11, +2 and +6 px. The checked-in shoulders include this refinement after the sleeve solve.
+3. Mark the wrist and three cross-sections per finger on the original 1672 × 941 images. See press-marks.json. Some hidden points are estimates. Identify the matching material by shortest paths *on the neutral mesh* from each distal tip. Use bands centred 8, 32 and 57 mm from the tip, each 8 mm wide. Use the 873 mm section at the wrist. Register the original grip with the actual hand frame and camera. Fit one tilt, heading adjustment, pad contact and middle flexion for all three paintings, starting from three contact depths. Penalise wrist displacement, clearance violations, and gaps between pressure pads. The approximate hardware samples are for optimisation only.
+4. Round the contact to the nearest micron. Oppose the thumb locally and repeat the exact flexion solve against the loaded index. Use the final posed mesh for diagnostics. Confirm that each pad is on an enamel triangle and test strict crossings against the raised hardware for all 160 frames. Check the actual index vertex even when the middle pad ties it for lowest point. Run self-intersection checks on all four hands at the four key poses. Never accept a result merely because the projection score improved.
+
+~~~sh
+node scripts/play/motor-blocking.mjs "$out/baseline" "$costume" --measure-press
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-press.py "$out/baseline/press-samples.json" > "$out/press.json"
+node scripts/play/motor-blocking.mjs "$out/loaded" "$costume" --check-press
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-press.py "$out/loaded/press-samples.json" --check
+# Supply the earlier 60 Hz movie from 7ff0e246 in the sleeves directory.
+node scripts/play/motor-timing-review.mjs "$out/sleeves" "$out/fingers" --hands
+~~~
+
+The first command measures the earlier pose with the current full mesh. The check reads the current checked-in press.json. Review any candidate before installing it and running the check. Mean Euclidean distances to the same 48 manually marked positions are fit diagnostics. These are not held-out scores.
+
+| Frame | Earlier grip, px | Revised grip, px |
+| --- | ---: | ---: |
+| Opening, 0 | 19.87 | 21.37 |
+| Reach, 132 | 35.42 | 18.45 |
+| Push, 159 | 23.23 | 15.23 |
+| Combined | 26.17 | 18.35 |
+
+Kade's wrist now travels 159 mm. The wrist and elbow reach halfway at frames 116 and 119. See [the motion data and limitations](#check-forearm-timing-against-repeated-handovers). The KTH recordings inform the sequence of arm movement. Finger placement here comes from the paintings and contact constraints. [GRAB](https://grab.is.tue.mpg.de/) has articulated hands and object poses suitable for further study. Access requires registration and acceptance of its licence. No GRAB assets were used.
+
+Remaining mismatches include a steeper opening pose than the reference, a narrow wrist, a dark rim on the nails, weak contact shadows and a 40 px error at the reach wrist. Inspect the hand together with the cuff, entire arm and posture before approval.
+
+## Motion reference
 
 Use [Handovers@RPL](https://github.com/KTH-RPL/handovers_dataset) by P. Khanna, M. Björkman and C. Smith, [RO-MAN 2023](https://doi.org/10.1109/RO-MAN57019.2023.10309537). See the [license](reference/motor-pool/HANDOVERS-LICENSE.txt). Download the small example to a temporary folder. The script verifies the archive and reads only five CSV files.
 

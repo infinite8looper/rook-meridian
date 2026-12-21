@@ -238,8 +238,10 @@ function pose(room,fit,time){
   if(!rook){
    actor.pad=V.add(room.tag,profiles.contact);
    if(wardrobe?.kade){
-    arms[1].contactPad=fitGrip(models.kade,V,profiles.press).anchor;
-    actor.pad=V.add(room.tag,[-.0196,.00895,.0076]);
+    arms[1].contactPad=fitGrip(models.kade,V,profiles.press,!!loadedGrip).anchor;
+    const [x,z]=loadedGrip?.indexMM||[-19.6,7.6];
+    actor.pad=V.add(room.tag,[x*.001,.00895,z*.001]);
+    if(loadedGrip)arms[1].aim+=loadedGrip.heading;
    }
   }
  }
@@ -321,6 +323,10 @@ function guardIndices(shell){
  });
 }
 const measuringGuards=process.argv.includes('--measure-guards');
+// Preserve the registration poses for the arm and guard fitters. For
+// the finished rig, use the grip measured against all three paintings.
+const loadedGrip=armFit&&!measuringGuards&&!process.argv.includes('--measure-press')?read('press.json'):null;
+if(loadedGrip)profiles.press=loadedGrip.tilt;
 const guards=armFit&&!measuringGuards?read('guards.json'):null;
 const assets=studyAssets('.',{fromSource:true,overrides}),cache=new Map(),fit=read('fit.json');
 // Double the actual raster resolution, retaining the same sensor,
@@ -342,6 +348,52 @@ function tagBounds(){
  let edge=Infinity;
  for(let j=0;j<plate.length;j+=3)edge=Math.min(edge,turn[0][2]*plate[j]+turn[2][2]*plate[j+2]);
  return {plate,turn,edge};
+}
+// Fit offline against the original wrist pose, or audit the final posed
+// mesh after the thumb and contact corrections. The solver needs both
+// the rigid transform and the actual projection of the deformed skin.
+if(process.argv.includes('--measure-press')||process.argv.includes('--check-press')){
+ if(!armFit)throw Error('Provide the close-up wardrobe for the grip');
+ take(0);
+ const m=models.kade,{meta,xyz,mesh:{p,castIndex}}=m;
+ const bytes=readFileSync(wardrobe.kade),off=8+bytes.readUInt32LE(4);
+ const data={wrist:V.mul(m.bones[1].w,1000),knuckle:meta.digits['right-middle'][0],
+  rest:[],end:[],tri:[],plate:[],frames:[]},ids=new Map();
+ for(let i=0;i<meta.vertices;i++){
+  const j=3*i,part=meta.labels[bytes[off+i*10+9]];
+  if(xyz[j]<0||!['hand','arm'].includes(part))continue;
+  ids.set(i,ids.size);
+  data.end.push(Array.from(m.press.end.subarray(j,j+3),v=>1000*v));
+  data.rest.push(Array.from(xyz.subarray(j,j+3),v=>1000*v));
+ }
+ for(let k=0;k<castIndex.length;k+=3)if(ids.has(castIndex[k])){
+  const face=[0,1,2].map(j=>ids.get(castIndex[k+j]));
+  if(face.every(i=>i!==undefined))data.tri.push(face);
+ }
+ const gr=fitGrip(m,V,profiles.press,!!loadedGrip);
+ data.index=ids.get(gr.index/3);data.angle=gr.angle;
+ data.fingers=gr.fingers.map(g=>g.map(j=>ids.get(j/3)));
+ const {plate,turn}=tagBounds();
+ for(let i=0;i<plate.length;i+=3)data.plate.push(runMount(plate.slice(i,i+3),[0,0,0],turn,1000));
+ const suite=run("age=>motorPoolParty(p.recruitment,{clock:age+4.2,age,speaker:'Kade',line:hearthConcerns.lonner.returnLine})");
+ for(const age of [0,reachCheck.seconds,slide.seconds]){
+  const r=suite(age);
+  pose(r,fit,age);
+  run('motorCast').handLight(r);
+  const a=r.cast.find(a=>a.role==='kade'),axes=V.basis(a.yaw),mat=m.frames[10];
+  const {basis,eye,fov}=r.camera,f=height/(2*Math.tan(fov/2));
+  const project=q=>{
+   const d=V.sub(q,eye),w=V.dot(basis[2],d);
+   return [width*w/2+f*V.dot(basis[0],d),height*w/2-f*V.dot(basis[1],d),w];
+  };
+  const base=project(r.tag);
+  const frame={base,project:V.basis().map(b=>V.sub(project(V.add(r.tag,V.mul(b,.001))),base)),
+   axes:[0,1,2].map(i=>V.basis().map((_,k)=>axes.reduce((sum,b,j)=>sum+b[k]*mat[j*4+i],0))),
+   posed:Array.from(ids.keys(),i=>V.mul(V.sub(runMount(p.subarray(i*3,i*3+3),a.pos,axes,1),r.tag),1000))};
+  data.frames.push(frame);
+ }
+ writeFileSync(join(out,'press-samples.json'),JSON.stringify(data));
+ process.exit(0);
 }
 if(fitting){
  if(!wardrobe?.kade)throw Error('Supply both rolled sleeves');
@@ -685,7 +737,7 @@ function checkReach(){
     for(const q of press.pads)if(p[q+1]<p[j+1])j=q;
     pad=[point(j,0),point(j,1)-8.8,point(j,2)];
     if(armFit){
-     const {index,middle,angle}=fitGrip(models.kade,V,profiles.press);
+     const {index,middle,angle}=fitGrip(models.kade,V,profiles.press,!!loadedGrip);
      const measure=id=>{
       const q=[point(id,0),point(id,1)-8.8,point(id,2)];
       return {point:q,supported:supports(q)};
