@@ -11,8 +11,10 @@ export const project=(cam,p)=>{
 const add=(a,b)=>a.map((v,i)=>v+b[i]);
 
 export function landmarks(scene,fits){
- const z=scene.cart.z,rail=z+(fits?barZ:-1.36),marks={valve:[.20,1.32,z-1.48],lamp:[0,2.15,z-1.135],
+ const trolley=scene.meshes.find(m=>m.key==='custody-cart'),grip=trolley.build().grip;
+ const z=scene.cart.z,rail=z+(fits?barZ:grip?.z??-1.36),marks={valve:[.20,1.32,z-1.48],lamp:[0,2.15,z-1.135],
   wheelLeft:[-.89,.23,z-1.08],wheelRight:[.89,.23,z-1.08],barLeft:[-.89,1.12,rail],barRight:[.89,1.12,rail]};
+ for(const p of Object.values(marks))p[1]+=trolley.pos[1];
  for(const role of scene.cast){
   const key=role==='port watch'?'watch':role;
   const fit=fits?.[role];

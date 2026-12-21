@@ -6969,18 +6969,40 @@
     return m;
   }
   function custodyCart(){
-    const m=mesh();
+    const m=mesh(),bar=m.grip={x:.313,y:1.12,z:-1.592,radius:.054};
     m.surfaceAtlas='art/deck-engineering.webp';
-    // The pod sits in two curved saddles, with a clear span between the axle frames.
-    for(const x of [-.77,.77]){
-      box(m,[x,.36,0],[.12,.21,3.0],dark);
+    // End plates stop inboard of the wheel wells. The fixed yokes straddle
+    // the rolling sidewalls, with separate axle caps and inspection marks.
+    for(const sign of [-1,1]){
+      const x=sign*.686;
+      box(m,[x,.36,0],[.114,.21,3.0],dark);
+      box(m,[x+sign*.059,.326,0],[.007,.021,2.95],'#836347');
       for(const z of [-1.08,1.08]){
-        box(m,[x,.295,z],[.20,.20,.28],steel);
+        box(m,[x,.297,z],[.161,.19,.245],steel);
         tube(m,[x,.27,z-.33],[x,.15,z],.037,.048,titanium,10);
+        tube(m,[0,.23,z],[sign*1.024,.23,z],.038,.038,steel,12);
+        box(m,[sign*.887,.494,z],[.309,.045,.234],'#5b6263');
+        for(const u of [.765,1.012]){
+          const a=sign*u;
+          tube(m,[a-sign*.012,.23,z],[a+sign*.012,.23,z],.078,.078,'#51575c',20);
+          for(const dir of [-1,1]){
+            const foot=[a,.23,z+dir*.041],top=[a,.487,z+dir*.086];
+            tube(m,foot,top,.025,.036,steel,8);
+            tube(m,[a+sign*.021,.28,z+dir*.05],[a+sign*.031,.47,z+dir*.083],.005,.008,'#90928c',6);
+          }
+          box(m,[a,.459,z],[.038,.027,.19],dark);
+          box(m,[a,.44,z],[.029,.011,.129],'#a97d45');
+        }
+        const cap=(d,e,r,col,n)=>tube(m,[sign*d,.23,z],[sign*e,.23,z],r,r,col,n);
+        cap(1.024,1.032,.055,titanium,18);
+        cap(1.032,1.046,.037,dark,6);
+        cap(1.046,1.05,.018,'#ae7950',10);
+        for(const dz of [-.075,.075])
+          tube(m,[sign*.994,.513,z+dz],[sign*.994,.525,z+dz],.017,.017,titanium,6);
       }
     }
     for(const z of [-.82,.72]){
-      box(m,[0,.34,z],[1.63,.12,.15],charcoal);
+      box(m,[0,.34,z],[1.51,.12,.15],charcoal);
       for(const side of [-1,1]){
         const a=[side*.13,.49,z],b=[side*.44,.59,z],c=[side*.57,.74,z];
         tube(m,a,b,.074,.078,steel,12);tube(m,b,c,.078,.067,steel,12);
@@ -6989,41 +7011,63 @@
     }
     for(let i=0;i<4;i++){
       const z=-1.14+i*.76,base=m.p.length;
-      box(m,[0,.457,z],[1.84,.095,.743],steel);
+      box(m,[0,.457,z],[i===1||i===2?1.84:1.49,.095,.743],steel);
       mapSurfaceTriangles(m,base,m.p.length,(x,y,pz,center)=>center[1]>.5?atlasQuarter(2,(x+.92)/1.84,(pz-z+.372)/.744):null);
     }
-    for(const x of [-.90,.90]){
-      for(const z of [-1,-.38,.26,.9]){
-        box(m,[x,.44,z],[.056,.095,.15],'#997746');
+    for(const x of [-.89,.89]){
+      for(const z of [-.57,-.15,.26,.63]){
+        box(m,[x,.44,z],[.072,.095,.15],'#997746');
         box(m,[x,.393,z+.087],[.06,.019,.042],charcoal);
       }
+      tube(m,[x,.54,-1.38],[x,.54,1.25],.046,.046,titanium,16);
+      box(m,[Math.sign(x)*.816,.468,-1.36],[.24,.077,.149],steel);
+      tube(m,[x,.49,-1.36],[x,bar.y,bar.z],.042,.042,titanium,16);
+      tube(m,[x,.499,-1.36],[x,.614,-1.406],.055,.055,steel,16);
+      tube(m,[x,.598,-1.4],[x,.614,-1.406],.057,.057,'#a67c47',16);
+      tube(m,[x-.055,bar.y,bar.z],[x+.055,bar.y,bar.z],.060,.060,steel,16);
     }
-    for(const x of [-.89,.89]){
-      for(const z of [-1.08,1.08])tube(m,[0,.23,z],[x,.23,z],.055,.055,steel,8);
-      tube(m,[x,.51,-1.25],[x,.51,1.25],.08,.08,titanium);
-      tube(m,[x,.5,-1.36],[x,1.12,-1.36],.045,.045,titanium);
-    }
-    tube(m,[-.89,1.12,-1.36],[.89,1.12,-1.36],.05,.05,titanium);
-    // Knurled hand grips and brake cable run down the post to the rear axle.
+    tube(m,[-.89,bar.y,bar.z],[.89,bar.y,bar.z],.043,.043,titanium,24);
+    // The grip coordinates also drive the medic's arm solver.
     for(const side of [-1,1]){
-      const x=side*.23;
-      tube(m,[x-.107,1.12,-1.36],[x+.107,1.12,-1.36],.052,.052,'#4c504b',16);
-      for(const dx of [-.09,-.06,-.03,0,.03,.06,.09])
-        tube(m,[x+dx,1.12,-1.36],[x+dx+.009,1.12,-1.36],.054,.054,charcoal,16);
+      const x=side*bar.x;
+      const band=(a,b,r,col)=>tube(m,[x+a,bar.y,bar.z],[x+b,bar.y,bar.z],r,r,col,20);
+      band(-.107,.107,.052,'#4c504b');
+      for(const dx of [-.09,-.06,-.03,0,.03,.06,.09])band(dx,dx+.009,bar.radius,charcoal);
+      for(const dir of [-1,1])band(dir*.107,dir*.119,.053,'#96714d');
     }
-    box(m,[.69,1.11,-1.36],[.085,.12,.12],dark);
-    const cable=[[.69,1.08,-1.42],[.78,1.02,-1.43],[.86,.89,-1.40],[.86,.47,-1.39],[.87,.29,-1.11]];
+    box(m,[.69,1.11,bar.z],[.085,.12,.12],dark);
+    const cable=[[.69,1.08,bar.z-.06],[.78,1.02,-1.647],[.86,.89,-1.57],[.86,.47,-1.39],[1.035,.42,-1.323],[1.036,.29,-1.11]];
     for(let j=1;j<cable.length;j++)tube(m,cable[j-1],cable[j],.011,.011,'#433e35',8);
     return m;
   }
   function custodyWheel(){
-    const m=mesh();
-    tube(m,[-.08,0,0],[.08,0,0],.23,.23,charcoal,18);
-    for(const side of [-1,1]){
-      const x=side*.085;
-      tube(m,[x,0,0],[x+side*.02,0,0],.15,.14,steel,14);
-      for(let i=0;i<4;i++){const a=i*TAU/4;tube(m,[x+side*.025,0,0],[x+side*.025,.14*Math.cos(a),.14*Math.sin(a)],.016,.012,titanium,5);}
-      box(m,[x+side*.025,.16,0],[.02,.04,.032],amber,.25);
+    const m=mesh(),tread='#272a2c',flank='#303339';
+    // A turned profile gives twin rubber contact bands, a relief groove,
+    // a rounded shoulder and a recessed hub. Keep the .23 m rolling radius
+    // shared by the stretcher, yard carrier and transfer trolley.
+    const radial=(x,r,n=40)=>Array.from({length:n},(_,i)=>[x,r*Math.cos(TAU*i/n),r*Math.sin(TAU*i/n)]);
+    const strip=(a,r,b,s,tone)=>join(m,radial(a,r),radial(b,s),tone);
+    strip(-.012,.22,.012,.22,'#1c1d21');
+    for(const sign of [-1,1]){
+      const face=(x,r,y,s,tone)=>strip(sign*x,r,sign*y,s,tone);
+      face(.012,.22,.018,.23,flank);
+      face(.018,.23,.055,.23,tread);
+      face(.055,.23,.072,.222,'#34373a');
+      face(.072,.222,.08,.201,flank);
+      face(.08,.201,.08,.17,tread);
+      face(.08,.17,.086,.163,'#646362');
+      face(.086,.163,.086,.149,titanium);
+      face(.086,.149,.073,.139,steel);
+      const disc=(from,to,r,tone,n=24)=>tube(m,[sign*from,0,0],[sign*to,0,0],r,r,tone,n);
+      disc(.054,.073,.14,dark);
+      disc(.074,.088,.078,steel);
+      disc(.088,.099,.057,'#777975');
+      for(let i=0;i<8;i++){
+        const a=TAU*i/8,c=Math.cos(a),s=Math.sin(a);
+        tube(m,[sign*.078,.068*c,.068*s],[sign*.078,.141*c,.141*s],.019,.012,'#616768',6);
+        tube(m,[sign*.088,.069*c,.069*s],[sign*.093,.069*c,.069*s],.008,.008,titanium,6);
+      }
+      box(m,[sign*.083,.188,0],[.012,.032,.025],amber,.16);
     }
     return m;
   }

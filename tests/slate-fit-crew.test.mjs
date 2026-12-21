@@ -40,10 +40,11 @@ test('Slate transfer frames the actual squad and preserves the inspection camera
 test('the rearmost hardware clears the pod and the guard stays ahead of the bar',()=>{
  const stage=slateStage({draw:false});
  const scene=stage.render(guideTime);
- assert.ok(assembly(scene).barVsPodMm<0);
+ assert.ok(assembly(scene).barVsPodMm>94);
  const cart=scene.meshes.find(m=>m.key==='custody-cart');
  const source=cart.build(),before=source.p.slice();
  const fixed=clearPod(source);
+ assert.equal(fixed,source,'a new trolley must not be remounted twice');
  assert.deepEqual(source.p,before);
  assert.ok(fixed.p.every(Number.isFinite)&&fixed.n.every(Number.isFinite));
  cart.build=()=>fixed;

@@ -46,7 +46,9 @@ export function slateRig({marks,xyz,layers,role,page},stride){
  const pivot=scale(plus(limbs[0].H,limbs[1].H),.5);
  return (actor,cart,walk,time,check)=>{
   if(time<0||time>11.1||check.reach)throw Error('Slate study ends at the valve reach');
-  const origin=[actor.x,0,cart[2]+actor.z+(medic?.046-extension:watch?.20:0)];
+  // The guide's medic position is fixed even when GAME_ROOT points at
+  // the old trolley. Its live formation placed her 186 mm farther ahead.
+  const origin=[actor.x,cart[1],cart[2]+(medic?-1.88+.046-extension:actor.z+(watch?.20:0))];
   const rate=medic?1.08:1.19;
   // Work in metres relative to the guide's trolley displacement.
   const key=stride?.(actor.role,time);
@@ -75,7 +77,7 @@ export function slateRig({marks,xyz,layers,role,page},stride){
   const glance=watch?1:medic?-.23:-1;
   const bend=a=>frame(orient(a,-.019*load,.046*reach+glance*(medic?.035:.097)),pivot,apply(hip,pivot));
   let lean=medic?.165:.049;
-  const at=side=>[side*handleX,barY,cart[2]+barZ];
+  const at=side=>[side*handleX,cart[1]+barY,cart[2]+barZ];
   const push=side=>delta(plus(at(side),[0,.058,-.064]),origin);
   if(medic)for(let i=0;i<12;i++){
    let error=0;

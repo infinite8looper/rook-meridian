@@ -23,7 +23,7 @@ export function weightAt(key,t){
 function error(scene,fits,ref){
  const targets=landmarks(scene,fits),rows={};
  for(const [name,goal]of Object.entries(ref.marks)){
-  if(!/^(medic|watch|guard)/.test(name))targets[name][1]+=deckY;
+  if(!/^(medic|watch|guard)/.test(name))targets[name][1]+=deckY-scene.meshes.find(m=>m.key==='custody-cart').pos[1];
   const seen=project(scene.cam,targets[name]);
   rows[name]={goal,seen,error:Math.hypot(...seen.map((v,i)=>v-goal[i]))};
  }
@@ -75,9 +75,10 @@ export function slateStride(dir,{width=1280,height=720,draw=true,inspect=false,k
  current=keys??fresh();
  const align=slateStage({draw:false,modifier:{pose,camera}});
  const registration=keys?null:fitKeys(ref=>error(align.render(ref.at),cast.fits,ref),current);
- let eye,map,contacts;
+ let eye,map,contacts,offset;
  const adjust=m=>{
-  if(gear.includes(m.key))m.pos=[m.pos[0],m.pos[1]+deckY,m.pos[2]];
+  if(m.key==='custody-cart')offset=deckY-m.pos[1];
+  if(gear.includes(m.key))m.pos=[m.pos[0],m.pos[1]+offset,m.pos[2]];
   if(m.key==='custody-wheel'){
    const contact=groundWheel(m);
    contacts.push(contact);

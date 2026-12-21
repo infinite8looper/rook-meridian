@@ -1,8 +1,14 @@
-// The game bar runs through the closed end cap. Incline the two posts
+// Legacy builds put the bar through the closed end cap. Incline the posts
 // backwards from their original mounts. Move all rubber rings and the
 // brake cable with them. Keep the pad, ship, pod and instruments fixed.
 export const extension=.232,barZ=-1.36-extension,barY=1.12,handleX=.313;
 export function clearPod(source){
+ if(source.grip){
+  const {x,y,z,radius}=source.grip;
+  if(Math.max(Math.abs(x-handleX),Math.abs(y-barY),Math.abs(z-barZ),Math.abs(radius-.054))>1e-6)
+   throw Error('Recalibrate the Slate study to the new handgrips');
+  return source;
+ }
  const p=source.p.slice(),n=source.n.slice();
  let count=0;
  for(let i=0;i<p.length;i+=9){

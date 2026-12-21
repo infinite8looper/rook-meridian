@@ -2,7 +2,15 @@
 
 [Compare the six-second pose](http://127.0.0.1:9222/slate/) · [Painted guide](reference/slate-custody/trolley.png) · [27 landmarks](reference/slate-custody/trolley.json) · [Prompt](reference/slate-custody/trolley-prompt.txt)
 
-The medic moves Ashby’s sealed rescue pod through Slate. Port watch is on picture left. The guard walks on picture right. Ashby stays inside the closed pod. This is an isolated study of the three visible people. The game still uses the existing scene.
+The medic moves Ashby’s sealed rescue pod through Slate. Port watch is on picture left. The guard walks on picture right. Ashby stays inside the closed pod. The isolated study uses three fitted people. The live game uses the revised trolley, glove articulation and ground placement with the existing crew models.
+
+## Production checks
+
+[Compare the actual game](http://127.0.0.1:9222/slate/live/) · [Rebuild the matched shots](../scripts/play/slate-fit-live.mjs) · [Review the separate fitted walk](reference/slate-custody/stride/README.md)
+
+Follow the medic from the push bar to the valve and back. The new bar clears the end cap and the brake cable moves with the rail. Look closely at withdrawal around 15.317 s, where a fingertip previously passed through the fitting. A second camera exposes the hub, fork, wheel and grip positions.
+
+The 60 Hz sweep covers 1,156 poses of all three production actors. The regression measures both arms and legs and the 15 individually articulated segments of the working glove from transformed endpoints. The remaining gloves are rigid. These tests leave the shape of the older cast, cloth and shoulder transitions open for review. Regenerate the historical isolated study using the source snapshot in the linked rebuild recipe.
 
 ## Reference choice
 
