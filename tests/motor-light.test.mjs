@@ -6,7 +6,7 @@ import {makeFringe,dressFringe} from '../scripts/play/motor-fringe.mjs';
 import {contactLight} from '../scripts/play/motor-contact.mjs';
 import {hangarAir} from '../scripts/play/motor-lens.mjs';
 import {complexion} from '../scripts/play/motor-complexion.mjs';
-import {apronLight} from '../scripts/play/motor-light.mjs';
+import {apronLight,lipRecess} from '../scripts/play/motor-light.mjs';
 
 test('orthographic depth resolves the nearest surface and clips a rectangular map',()=>{
  const map=new Float32Array(50),x=[-1,4,2,-1,4,2],y=[2,2,10,2,2,10];
@@ -88,6 +88,14 @@ test('lighting is deterministic on a repeated pose and leaves normals and positi
  assert.deepEqual(m.mesh.c,rgb);
  assert.deepEqual(p,original);
  assert.deepEqual(m.mesh.n,new Float32Array([0,1,0,0,1,0,0,1,0]));
+});
+
+test('neutral lip depth shades skin inside the mouth but spares cheek, teeth and tongue',()=>{
+ const xyz=[-.02,1.53,.09, .02,1.53,.09, 0,1.57,.09, 0,1.55,.078, .001,1.55,.09,
+  .001,1.55,.078, .001,1.55,.078, .022,1.55,.078];
+ const mask=lipRecess({xyz,finish:new Uint8Array(8).fill(2),
+  oral:[0,0,0,0,0,3,2,0],mesh:{castIndex:[0,1,2]},meta:{joints:{'face-13':[0,1.55,.09]}}});
+ assert.deepEqual([...mask],[0,0,0,255,0,0,0,0]);
 });
 
 test('inner cheek stays in shadow and enamel receives light through moving lips',()=>{

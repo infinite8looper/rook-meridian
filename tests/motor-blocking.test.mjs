@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
 import {headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
-import {guardMount} from '../scripts/play/motor-drape.mjs';
+import {guardMount,seatInk} from '../scripts/play/motor-drape.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
 import {backgroundGaps} from '../scripts/play/motor-matte.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
@@ -17,6 +17,23 @@ import {game} from '../scripts/game-vm.mjs';
 
 const path='docs/reference/motor-pool/';
 const read=name=>JSON.parse(readFileSync(path+name));
+test('the unit stripe follows the mounted ceramic even when its sampling differs',()=>{
+ for(const side of [0,1]){
+  const x=side?.130:-.130;
+  // Two layers. The outer face has the opposite winding.
+  const points=[];
+  for(const h of [1.45,1.44])for(const [u,v] of [[-.02,-.02],[.02,-.02],[0,.02]])
+   points.push(0,x+u,h,-.025+v);
+  points.push(0,x,1.452,-.025);
+  const old=points.slice(0,24);
+  seatInk(points,[8,4,0,12,16,20],[24],side);
+  assert.deepEqual(points.slice(0,24),old);
+  assert.ok(Math.abs(points[26]-1.45015)<1e-8);
+  points[25]+=.08;
+  assert.throws(()=>seatInk(points,[0,4,8],[24],side),/missed ceramic/);
+ }
+});
+
 test('material coverage distinguishes pinholes, open silhouettes and strand gaps',()=>{
  const w=11,h=9,data=new Uint8Array(4*w*h);
  const paint=(x,y,id)=>data[4*(x+y*w)]=Math.round(255*id/32);
@@ -418,6 +435,10 @@ for(const variant of ['standard','tailored']){
   assert.equal(folds.length,sweep.length);
   for(const [i,row] of folds.entries()){
    assert.equal(row.age,sweep[i].age);
+   const neck=row.kade.neck;
+   assert.ok(neck.triangles>3000);
+   assert.ok(neck.min>.2&&neck.max<3,'neck fold or stretch at '+i);
+   assert.ok(neck.alignment>0,'inward neck shading at '+i);
    for(const role of ['rook','kade']){
     assert.ok(row[role].triangles>20000);
     assert.deepEqual(row[role].dental,[0,0],role+' dental arch through outer skin at '+i);
@@ -540,3 +561,16 @@ for(const variant of ['standard','tailored']){
  for(const image of [actual,reference])assert.deepEqual([image.readUInt32BE(16),image.readUInt32BE(20)],[1672,941]);
 });
 }
+
+test('the tailored portraits have no exposed pinholes during the handover',
+ {skip:!process.env.ROOK_FIT_COSTUME},t=>{
+ const out=mkdtempSync(join(tmpdir(),'rook-coverage-'));
+ t.after(()=>rmSync(out,{recursive:true,force:true}));
+ execFileSync(process.execPath,['scripts/play/motor-blocking.mjs',out,process.env.ROOK_FIT_COSTUME,'--audit-gaps']);
+ const rows=JSON.parse(readFileSync(join(out,'gaps.json')));
+ assert.equal(rows.length,160);
+ for(const [i,row] of rows.entries()){
+  assert.equal(row.frame,i);
+  for(const role of ['rook','kade'])assert.deepEqual(row[role],[],role+' opening at '+i);
+ }
+});

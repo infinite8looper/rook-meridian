@@ -2,17 +2,56 @@
 // the original triangle IDs so repeat failures on one triangle count once.
 import {readFileSync} from 'node:fs';
 import {crossings} from './cast-crossings.mjs';
+function normal(q,a,b,c){
+ const x=q[b]-q[a],y=q[b+1]-q[a+1],z=q[b+2]-q[a+2];
+ const u=q[c]-q[a],v=q[c+1]-q[a+1],w=q[c+2]-q[a+2];
+ return [y*w-z*v,z*u-x*w,x*v-y*u];
+}
+
+// Compare the deformed neck with its *own* bones. A rigid skull
+// transform alone can flag a correct bend lower down as a reversal.
+export function neckAudit(m,material){
+ const {xyz,first,second,weight,mesh:{castIndex:idx,p,n}}=m;
+ const faces=[];
+ for(let j=0;j<idx.length;j+=3){
+  const a=3*idx[j],b=3*idx[j+1],c=3*idx[j+2];
+  if(Math.abs(xyz[a])>.095||xyz[a+1]>1.542||xyz[a+1]<1.4||xyz[a+2]>.052)continue;
+  const part=material(idx[j]);
+  if(part!=='head'&&part!=='liner')continue;
+  const v=normal(xyz,a,b,c);
+  const norm=v[0]**2+v[1]**2+v[2]**2;
+  if(!norm)throw Error('Collapsed neck triangle '+j/3);
+  faces.push({corners:[a,b,c],v,norm});
+ }
+ return ()=>{
+  let min=Infinity,max=0,alignment=1;
+  for(const {corners,v,norm} of faces){
+   const [a,b,c]=corners,[x,y,z]=normal(p,a,b,c);
+   let area=0;
+   for(const j of corners){
+    const i=j/3,t=weight[i];
+    const f=m.frames[first[i]],g=m.frames[second[i]];
+    const dot=r=>x*(r[0]*v[0]+r[1]*v[1]+r[2]*v[2])+
+     y*(r[4]*v[0]+r[5]*v[1]+r[6]*v[2])+z*(r[8]*v[0]+r[9]*v[1]+r[10]*v[2]);
+    area+=((1-t)*dot(f)+t*dot(g))/(3*norm);
+   }
+   min=Math.min(min,area);max=Math.max(max,area);
+   const u=n[a]+n[b]+n[c],h=n[a+1]+n[b+1]+n[c+1],w=n[a+2]+n[b+2]+n[c+2];
+   const length=Math.sqrt((u*u+h*h+w*w)*(x*x+y*y+z*z));
+   alignment=Math.min(alignment,length?(x*u+y*h+z*w)/length:0);
+  }
+  if(!Number.isFinite(min+max+alignment))throw Error('Invalid neck sample');
+  return {triangles:faces.length,min,max,alignment};
+ };
+}
+
 export function faceAudit(m,file){
  const {meta,xyz,mesh:{castIndex:idx,p,n}}=m;
  const bytes=readFileSync(file),start=8+bytes.readUInt32LE(4);
  const material=i=>meta.labels[bytes[start+10*i+9]];
  const dental=dentalAudit(m,material);
  const triangles=[],seen=new Set();
- function normal(q,a,b,c){
-  const x=q[b]-q[a],y=q[b+1]-q[a+1],z=q[b+2]-q[a+2];
-  const u=q[c]-q[a],v=q[c+1]-q[a+1],w=q[c+2]-q[a+2];
-  return [y*w-z*v,z*u-x*w,x*v-y*u];
- }
+ const neck=m.role==='kade'?neckAudit(m,material):null;
  for(let i=0;i<idx.length;i+=3){
   const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
   if(material(idx[i])!=='head'||xyz[a+1]<1.491||xyz[a+2]<.048)continue;
@@ -39,7 +78,7 @@ export function faceAudit(m,file){
    if(ratio<=0){folds++;seen.add(id)}
   }
   if(!Number.isFinite(min))throw Error('Nonfinite face projection');
-  return {triangles:triangles.length,min,folds,unique:seen.size,reversedNormals,alignment,dental:dental()};
+  return {triangles:triangles.length,min,folds,unique:seen.size,reversedNormals,alignment,dental:dental(),neck:neck?.()};
  };
 }
 

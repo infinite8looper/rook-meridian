@@ -35,6 +35,38 @@ function visibility(map,i){
  return total/9;
 }
 
+// The same continuous skin folds around the lip margin and lines the
+// inner cheek. Measure burial under the neutral face once, before
+// speech can expose those folds to the room's key and rim lights.
+export function lipRecess({mesh:{castIndex},xyz,finish,oral,meta}){
+ const dim=192,scale=dim/.078;
+ const [x,y,z]=meta.joints['face-13'];
+ const layer=new Uint8Array(finish.length),ids=new Int32Array(finish.length).fill(-1);
+ const u=[],v=[],d=[],index=[],points=[];
+ for(let i=0;i<finish.length;i++){
+  if(finish[i]!==2||oral[i])continue;
+  const j=3*i,dx=xyz[j]-x,dy=xyz[j+1]-y,dz=xyz[j+2]-z;
+  if(Math.abs(dx)>.039||Math.abs(dy)>.032||dz<-.051)continue;
+  ids[i]=points.length;points.push(i);
+  u.push(dim/2+dx*scale);v.push(dim/2+dy*scale);d.push(dz);
+ }
+ for(let i=0;i<castIndex.length;i+=3){
+  const a=ids[castIndex[i]],b=ids[castIndex[i+1]],c=ids[castIndex[i+2]];
+  if(a>=0&&b>=0&&c>=0)index.push(a,b,c);
+ }
+ const depth=new Float32Array(dim*dim);
+ motorDepth(null,index,dim,u,v,d,depth);
+ for(let k=0;k<points.length;k++){
+  const x=Math.round(u[k]),y=Math.round(v[k]);
+  if(x<3||y<3||x>=dim-3||y>=dim-3)continue;
+  let sum=0;
+  for(let r=y-2;r<=y+2;r++)for(let s=x-2;s<=x+2;s++)
+   sum+=max(0,min(1,(depth[r*dim+s]-d[k]-.001)/.007));
+  layer[points[k]]=Math.round(255*sum/25);
+ }
+ return layer;
+}
+
 const unit=v=>{const d=Math.hypot(...v);return v.map(x=>x/d)};
 export function apronLight(room,actors,faces){
  contactLight(room,actors,faces);
@@ -58,6 +90,7 @@ export function apronLight(room,actors,faces){
   m.faceNormals?.();
   dressFringe(m,faces,key,eye);
   const gap=m.oral?min(1,max(0,lipGap(m)/9)):0;
+  if(m.meta?.fine&&m.oral)m.lipShade??=lipRecess(m);
   const lip=m.oral&&m.meta.joints['face-13'];
   for(let i=0,j=0;i<finish.length;i++,j+=3){
    const x=n[j],y=n[j+1],z=n[j+2];
@@ -149,6 +182,12 @@ export function apronLight(room,actors,faces){
     const aperture=1-.78*(m.lidShade||0);
     light*=aperture;
     bright=(.47*glint+1.42*spark*iris)*aperture**2;
+   }
+   if(m.lipShade?.[i]){
+    const inside=m.lipShade[i]/255;
+    const shade=1-inside*(.94-.09*gap);
+    light*=shade;
+    bright*=shade*shade;warm*=shade;cool*=shade;
    }
    if(m.recess?.[i]>0){
     const occlusion=m.recess[i],k=1-.74*occlusion;

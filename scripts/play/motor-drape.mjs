@@ -18,12 +18,22 @@ function register(m,file,portrait=false,guards=null){
   throw Error('Rebuild both turned cuffs and the listening fist for the cloth study');
  const bytes=readFileSync(file),offset=8+bytes.readUInt32LE(4);
  const groups=[{},{}],sleeve=[];
+ const shell=new Map(),paint=[[],[]];
  m.capShadow=new Float32Array(meta.vertices);
  const skin=portrait&&meta.fine?new Uint8Array(meta.vertices):null;
  if(skin)m.oral=new Uint8Array(meta.vertices);
  for(let i=0;i<meta.vertices;i++){
   const j=3*i,x=xyz[j],y=xyz[j+1],side=+(x>0),arm=side?8:2,slot=arm+1;
   const name=meta.labels[bytes[offset+10*i+9]];
+  // The left liner has two long slivers against the subdivided skin.
+  // Relax their shared interior point toward its neighbors. Identify
+  // the bind-space position on Kade 19, independent of batch order.
+  if(skin&&role==='kade'&&name==='liner'&&
+     Math.hypot(x+.0531,y-1.4447,xyz[j+2]-.0268)<.00005){
+   for(const p of [xyz,m.press.rest,m.press.end]){
+    p[j]-=.002;p[j+1]+=.001;p[j+2]-=.002;
+   }
+  }
   if(skin&&(name==='stud'||name==='ear'||m.finish[i]===1)){
    const rook=role==='rook',hair=m.finish[i]===1;
    let dx=0,dy=0,dz=0;
@@ -117,6 +127,19 @@ function register(m,file,portrait=false,guards=null){
    const slice=stage*32;
    first[i]=16+Math.floor(slice);second[i]=first[i]+1;weight[i]=slice%1;
   }
+  // Spread the twist down to the base of the neck and up the nape.
+  // The lower jaw still rides on the skull. A short, twice-eased
+  // transition buckled the back of the neck when she looked across.
+  if(skin&&role==='kade'&&(name==='head'||name==='liner')&&y<1.544&&y>1.397){
+   const rear=ease((.050-xyz[j+2])/.051)*ease((.114-Math.abs(x))/.056);
+   if(Math.abs(x)<.095&&xyz[j+2]<=.052&&y>=1.4)skin[i]=2;
+   if(rear&&((first[i]>=16&&first[i]<=48)||(first[i]===65&&second[i]===1))){
+    const t=first[i]===65?weight[i]:(first[i]-16+weight[i])/32;
+    const u=ease((y-1.405)/.138);
+    const jnt=32*(t+rear*(u-t));
+    first[i]=16+Math.min(31,Math.floor(jnt));second[i]=first[i]+1;weight[i]=jnt-(first[i]-16);
+   }
+  }
   if(portrait&&meta.fine&&role==='kade'&&name==='shirt'){
    // Raise the knit over the raw jacket edge. The braced shoulder
    // draws one side of the V forward. Move the binding, ribs and
@@ -146,6 +169,23 @@ function register(m,file,portrait=false,guards=null){
     p[j]+=x*collar*(.85+.31*outer);
    }
   }
+  // The top of the harness returns around the shoulder yoke. Compress
+  // the webbing into the padded back and loft the cloth beneath it.
+  // Apply the same displacement to the binding, stitching and sliders.
+  if(skin&&role==='kade'&&(name==='equipment'||name==='jacket')){
+   const rear=ease((-xyz[j+2]-.028)/.043)*ease((y-1.401)/.051)*
+    ease((Math.abs(x)-.046)/.027)*ease((.133-Math.abs(x))/.032);
+   if(rear){
+    const strap=name==='equipment';
+    // Both upper brass adjusters sit against the leather. The export
+    // combines them with the darker webbing under a single label.
+    const brass=strap&&bytes[offset+10*i+6]>130&&y>1.458&&y<1.471&&xyz[j+2]<-.075;
+    for(const p of [xyz,m.press.rest,m.press.end]){
+     p[j+1]+=rear*(strap?-.002:.004)-(brass?.0016:0);
+     p[j+2]+=rear*(strap?.005:-.004)+(brass?.0018:0);
+    }
+   }
+  }
   // The short fringe throws shade across the roots above Kade's
   // brow. The other locks still receive the full apron key light.
   if(role==='kade'&&name==='hair'){
@@ -160,7 +200,10 @@ function register(m,file,portrait=false,guards=null){
   // Save the unposed garment once. Seeking back to the opening
   // should never accumulate the previous frame's rotation.
   if(guards&&meta.fine&&role==='kade'&&name.startsWith('pauldron')){
-   (groups[side].plate??=[]).push(j,x,y,xyz[j+2]);
+   const plate=groups[side].plate??=[];
+   if(name==='pauldron')shell.set(i,[side,plate.length]);
+   if(name==='pauldron-ink')paint[side].push(plate.length);
+   plate.push(j,x,y,xyz[j+2]);
   }
   const add=k=>(groups[side][k]??=[]).push(j);
   if(role==='rook'&&!side&&name==='sleeve'&&y<1.055){
@@ -191,6 +234,16 @@ function register(m,file,portrait=false,guards=null){
   if(name==='band')add('bracelet');
   if(/^(sleeve|band|arm|hand)$/.test(name)&&y<1.27)add('all');
  }
+ if(shell.size){
+  const idx=m.mesh.castIndex;
+  const faces=[[],[]];
+  for(let i=0;i<idx.length;i+=3){
+   const v=shell.get(idx[i]);
+   if(!v)continue;
+   faces[v[0]].push(v[1],shell.get(idx[i+1])[1],shell.get(idx[i+2])[1]);
+  }
+  for(let side=0;side<2;side++)seatInk(groups[side].plate,faces[side],paint[side],side);
+ }
  if(skin)m.faceNormals=fitNormals(m,skin);
  // Reapply the shared anatomical weights after remapping the yoke.
  for(let k=0;k<m.joins.length;k+=2){
@@ -200,6 +253,37 @@ function register(m,file,portrait=false,guards=null){
  if(guards&&sleeve.length){gather(m,sleeve);m.flexSleeve=sleeveFlex(m,sleeve)}
  prepared.set(m,groups);
  return groups;
+}
+
+// The printed unit marks and the ceramic are sampled at different
+// resolutions. Seat each ink vertex on the actual triangle beneath it
+// before mounting the entire rigid plate. Units here are metres.
+export function seatInk(plate,indices,ink,side){
+ if(!ink.length)return;
+ const ox=side ? .130 : -.130,oy=1.335,oz=-.025;
+ for(const k of ink){
+  const x=plate[k+1]-ox,y=plate[k+2]-oy,z=plate[k+3]-oz;
+  let best=0;
+  for(let i=0;i<indices.length;i+=3){
+   const a=indices[i],b=indices[i+1],c=indices[i+2];
+   const ax=plate[a+1],ay=plate[a+2],az=plate[a+3];
+   const ux=plate[b+1]-ax,uy=plate[b+2]-ay,uz=plate[b+3]-az;
+   const vx=plate[c+1]-ax,vy=plate[c+2]-ay,vz=plate[c+3]-az;
+   const px=y*vz-z*vy,py=z*vx-x*vz,pz=x*vy-y*vx;
+   const det=ux*px+uy*py+uz*pz;
+   if(Math.abs(det)<1e-14)continue;
+   const dx=ox-ax,dy=oy-ay,dz=oz-az;
+   const u=(dx*px+dy*py+dz*pz)/det;
+   if(u<0||u>1)continue;
+   const qx=dy*uz-dz*uy,qy=dz*ux-dx*uz,qz=dx*uy-dy*ux;
+   const v=(x*qx+y*qy+z*qz)/det;
+   if(v<0||v+u>1)continue;
+   best=Math.max(best,(vx*qx+vy*qy+vz*qz)/det);
+  }
+  if(!best)throw Error('Unit marking missed ceramic surface');
+  const t=best+.00015/Math.hypot(x,y,z);
+  plate[k+1]=ox+x*t;plate[k+2]=oy+y*t;plate[k+3]=oz+z*t;
+ }
 }
 
 function adjust(arm,controls){

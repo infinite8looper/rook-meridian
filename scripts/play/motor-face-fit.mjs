@@ -150,7 +150,7 @@ export function fitNormals({mesh:{p,n,castIndex},xyz},skin){
  const faces=[];
  for(let i=0;i<castIndex.length;i+=3){
   const a=3*castIndex[i];
-  if(skin[a/3]&&xyz[a+1]>=1.491&&xyz[a+2]>=.048)
+  if(skin[a/3]===2||(skin[a/3]&&xyz[a+1]>=1.491&&xyz[a+2]>=.048))
    faces.push(a,3*castIndex[i+1],3*castIndex[i+2]);
  }
  const ids=Uint32Array.from(faces);

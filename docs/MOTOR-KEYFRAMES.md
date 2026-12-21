@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Head motion](http://127.0.0.1:9222/follow/timing.html) · [Front and profile](http://127.0.0.1:9222/follow/speech/index.html) · [Between at 144](http://127.0.0.1:9222/follow/proportions.html#vowel-between) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/follow/vowel.html) · [Proportions](http://127.0.0.1:9222/follow/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/follow/voice.mp4) · [Silent](http://127.0.0.1:9222/follow/turn.mp4) · [Opening](http://127.0.0.1:9222/follow/index.html) · [Look down](http://127.0.0.1:9222/follow/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/follow/reach/index.html) · [Push](http://127.0.0.1:9222/follow/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/follow/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/follow/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/follow/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/follow/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Collar and mouth](http://127.0.0.1:9222/seated/timing.html) · [Front and profile](http://127.0.0.1:9222/seated/speech/index.html) · [Between at 144](http://127.0.0.1:9222/seated/proportions.html#vowel-between) · [Head motion](http://127.0.0.1:9222/follow/timing.html) · [Prior turn](http://127.0.0.1:9222/voicing/timing.html) · [Prior speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/seated/vowel.html) · [Proportions](http://127.0.0.1:9222/seated/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/seated/voice.mp4) · [Silent](http://127.0.0.1:9222/seated/turn.mp4) · [Opening](http://127.0.0.1:9222/seated/index.html) · [Look down](http://127.0.0.1:9222/seated/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/seated/reach/index.html) · [Push](http://127.0.0.1:9222/seated/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/seated/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/seated/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/seated/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/seated/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,12 +21,12 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/follow" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/follow" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/follow" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/follow/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/follow/neutral"
-node scripts/play/motor-blocking.mjs "$out/follow" "$costume" --inspect-speech --supersample
+node scripts/play/motor-blocking.mjs "$out/seated" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/seated" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/seated" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/seated/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/seated/neutral"
+node scripts/play/motor-blocking.mjs "$out/seated" "$costume" --inspect-speech --supersample
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -370,7 +370,7 @@ The mean 2D Kade landmark distance in pixels changed from 3.25 to 3.09 at openin
 
 [Turn comparison and speed traces](http://127.0.0.1:9222/follow/timing.html) · [Frame 144](http://127.0.0.1:9222/follow/proportions.html#vowel-between) · [Full shot](http://127.0.0.1:9222/follow/voice.mp4)
 
-Render the previous tailored take with bf825bb2 in "$out/voicing". Use the [four pinned KTH archives](#check-forearm-timing-against-repeated-handovers) and the existing face models. Render the current take as above, then run the following.
+Render the previous tailored take with bf825bb2 in "$out/voicing" and the turn with 63e841a4 in "$out/follow". Use the [four pinned KTH archives](#check-forearm-timing-against-repeated-handovers) and the existing face models. Run the following commands from the turn revision.
 
 ~~~sh
 for take in voicing follow
@@ -405,6 +405,30 @@ The gap check uses separate, unlit material passes of both portraits. At native 
 
 
 Both takes share the same four stills. In the full follow sweep, Rook had zero enclosed non-hair components. Kade had 318 across 160 frames, 764 pixels in aggregate. At least one appears in every frame. None was surrounded by bare facial skin alone. The largest spans five native pixels between equipment and the jacket at (1367, 360) in frame 120. Of the 318, 163 border jacket and equipment, 110 only equipment, 26 head and equipment, and 19 shoulder plate details including one against equipment. Inspect the far collar at 91 (1187, 335) and the plate at 132 (1044, 393). Some of these are plausible spaces between separate objects. Inspect the mesh and lining in profile before adding geometry. The conspicuous sliver by the mouth at 155 has visible material in the pass. Check its lighting and contour separately.
+
+### Collar, neck and inner cheek
+
+[Earlier and current take](http://127.0.0.1:9222/seated/timing.html) · [Full shot](http://127.0.0.1:9222/seated/voice.mp4) · [Front and profile](http://127.0.0.1:9222/seated/speech/index.html) · [Frame 144](http://127.0.0.1:9222/seated/proportions.html#vowel-between)
+
+Keep the 63e841a4 take at "$out/follow" and render the new take under "$out/seated" with the same v15 tailored exports as above. Recreate all close-ups from the current geometry. Set "$models" to the face analysis model directory used for the earlier comparisons. Once both films are complete run the following.
+
+~~~sh
+cmp "$out/follow/sweep.json" "$out/seated/sweep.json"
+node scripts/play/motor-blocking.mjs "$out/coverage" "$costume" --audit-gaps
+node scripts/play/motor-blocking.mjs "$out/ids" "$costume" --head-mattes
+node scripts/play/motor-vowel-review.mjs "$out/seated"
+node scripts/play/motor-timing-review.mjs "$out/follow" "$out/seated" --seams
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/follow" "$out/seated" "$out/ids" "$models" --report --speech
+ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test --test-concurrency=2 tests/{deck-room,native-render-resolution,rook-pigment,motor-face-fit,motor-light,motor-blocking,motor-cast,motor-comparison,motor-pool-preview,senet-speech}.test.mjs
+~~~
+
+1. Inspect gaps.json. Reproject adjacent triangles from the posed mesh through the scene camera. Follow the vertex indices back to the original garment and its bind coordinates. A gap next to a face may belong to the gear behind it. In the earlier take, (1375, 358) at 0 bordered the shoulder yoke and saddle return, (1185, 336) at 91 bordered the upper adjuster and the webbing, and (1044, 393) at 132 lay between the ceramic and its raised markings.
+2. Seat the harness on the padded back and fit the brass rail closer to the leather on each side. Apply the changes to all three position buffers before posing. Project the separate unit markings onto the actual tessellated ceramic along rays from inside the shell. Leave 0.15 mm of relief and apply the same rigid mount to both. Run the gap check again through all 160 frames. The previous 318 enclosed components outside the hair fell to zero in the two head crops. This check cannot see around the back or through opaque clothing.
+3. Check the neck itself even if the screen has no pinholes. At the end of the turn Kade’s neck folded back toward the raised collar. Spread the rotation over the nape while retaining the skull and jaw weights at the front. The left lining fan still contained two nearly collinear triangles. Move only the shared interior point at (−53.1, 1444.7, 26.8) mm by (−2, 1, −2) mm toward its neighbors. Keep the seam paired. For another export, remeasure this corner before carrying the correction over.
+4. In folds.json, compare each triangle’s oriented area to the bind normal rotated by the actual two-bone weights of each vertex. Also compare the shaded normal at the centroid with the posed face normal. The new neck check covers 3,021 triangles per frame. Across this take the projected area ratio ranged from 0.379 to 2.787 and minimum normal alignment was 0.028. No reversals were seen. There is still considerable stretching. Inspect the transition above the shirt in profile.
+5. Inspect the bright wedge at the far lip in Rounded. The material pass showed continuous skin curving inside the mouth. Measure how far each inner vertex sits behind the neutral skin surface and temper apron lighting there, including the rim. Sample the decoded full-size turn.mp4 frame 155. In the five-pixel square starting at (1160, 377) mean grayscale fell from 57 to 20 on an 8-bit scale. On the adjacent lower lip at (1163, 385), seven pixels wide and six high, it changed from 69 to 70. Check the side view as well as the film.
+
+Motion, all four marks files, physical lip clearance and recorded audio match the previous take exactly. The image detector now reads only 1.89 px of opening at 155 against 7.01 in the painting, previously 4.67. It is sensitive to shading and can no longer be used alone to judge the aperture. The lips still look angular. Compare the rounded silhouette, lower lip volume and the open mouth from the same camera before further work on expression. The independent mean face error at 144 is still 20.19 px. Keep final visual approval open.
 
 ## Motion reference
 
