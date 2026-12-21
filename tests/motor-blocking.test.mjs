@@ -1,8 +1,9 @@
 import {createHash} from 'node:crypto';
 import {sleeveFlex,sleeveSections} from '../scripts/play/motor-flex.mjs';
-import {slideTravel} from '../scripts/play/motor-reach.mjs';
+import {headTravel,slideTravel} from '../scripts/play/motor-reach.mjs';
 import {guardMount} from '../scripts/play/motor-drape.mjs';
 import {guardCheck} from '../scripts/play/motor-guard-check.mjs';
+import {backgroundGaps} from '../scripts/play/motor-matte.mjs';
 import {sourceSurface} from '../scripts/play/motor-surface.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,6 +17,39 @@ import {game} from '../scripts/game-vm.mjs';
 
 const path='docs/reference/motor-pool/';
 const read=name=>JSON.parse(readFileSync(path+name));
+test('material coverage distinguishes pinholes, open silhouettes and strand gaps',()=>{
+ const w=11,h=9,data=new Uint8Array(4*w*h);
+ const paint=(x,y,id)=>data[4*(x+y*w)]=Math.round(255*id/32);
+ for(let y=2;y<=6;y++)for(let x=2;x<=8;x++)paint(x,y,4);
+ const gaps=()=>backgroundGaps(data,w,h,[1,1,9,7]);
+ assert.deepEqual(gaps(),[]);
+ paint(4,4,0);paint(4,5,0);paint(5,4,8);
+ assert.deepEqual(gaps(),[{x:4,y:4,pixels:2,parts:['head','mouth']}]);
+ paint(4,3,1);
+ assert.deepEqual(gaps(),[]);
+ paint(4,3,0);paint(4,2,0);
+ assert.deepEqual(gaps(),[]);
+ assert.throws(()=>backgroundGaps(data,w,h,[1,0,w,h]),/crop/);
+});
+
+test('Kade turns through reach without a jump in speed or acceleration',()=>{
+ const pose=read('registered-portraits.json').kade,last=read('push-head.json');
+ const t=2.2,h=1e-5;
+ for(let i=0;i<6;i++){
+  const f=x=>headTravel(pose.attention[i],pose.reach[i],last[i],x,t,2.65,i<3);
+  assert.equal(f(1.59),pose.attention[i]);
+  assert.equal(f(t),pose.reach[i]);
+  assert.equal(f(2.65),last[i]);
+  if(i<3)for(let j=96;j<=159;j++)assert.ok(f(j/60)>=f((j-1)/60));
+  for(const x of [1.59,t,2.65]){
+   const velocity=d=>(f(x+d)-f(x))/d;
+   const acceleration=d=>(f(x+2*d)-2*f(x+d)+f(x))/(d*d);
+   assert.ok(Math.abs(velocity(h)-velocity(-h))<.0001);
+   assert.ok(Math.abs(acceleration(h)-acceleration(-h))<.003);
+  }
+ }
+});
+
 test('the supported reach travels through the painted key with one speed peak',()=>{
  const at=seconds=>slideTravel((seconds-1.29)/(2.65-1.29));
  assert.equal(at(1.28),0);
@@ -393,6 +427,18 @@ for(const variant of ['standard','tailored']){
     assert.ok(row[role].alignment>0,role+' interior normal at '+i);
    }
   }
+  // Follow the skull in room coordinates through the last 450 ms.
+  // The former dip in speed on the painted pose made it look like
+  // she stopped to hit her mark before resuming the turn.
+  const heads=sweep.map(q=>q.reachMarkers.head);
+  const dip=(15*heads[132][1]+12*heads[159][1])/27-heads[144][1];
+  assert.ok(Math.abs(dip)<.0015);
+  const delta=rows=>rows.slice(1).map((p,i)=>p.map((v,j)=>v-rows[i][j]));
+  const steps=delta(heads);
+  for(let i=126;i<=135;i++)
+   assert.ok(Math.hypot(...steps[i])>.00045,'hesitation at '+i);
+  for(const d of delta(delta(steps)).slice(100))
+   assert.ok(Math.hypot(...d)<.00004,'abrupt skull acceleration');
   // Bound angular velocity and change in velocity through frame 132.
   // An isolated stop in Kade's turn here is visible at normal speed.
   for(let i=125;i<=139;i++){

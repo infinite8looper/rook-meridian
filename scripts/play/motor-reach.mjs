@@ -18,3 +18,26 @@ export function reachLift(u,key){
  if(u<=0||u>=1)return 0;
  return (u/key)**4.2*((1-u)/(1-key))**3;
 }
+
+// Kade turns through the reach while the base of her skull translates
+// over the collar. Two quintics share velocity and acceleration there.
+// The three coincident outer controls start and finish at rest.
+export function headTravel(start,mid,end,t,key,stop,rotation){
+ const begin=1.59;
+ if(t<=begin)return start;
+ if(t>=stop)return end;
+ if(t===key)return mid;
+ const l=key-begin,r=stop-key;
+ const speed=1.6*(end-start)/(l+r);
+ const change=((end-mid)/r-(mid-start)/l)/(l+r);
+ let accel=2*(rotation?2.7:3.5)*change;
+ // Keep the first free control from tipping her chin down again
+ // just as she starts to look up. Carry the same curvature forward.
+ if(rotation&&mid>start&&end>mid)
+  accel=Math.max(accel,20*(start-mid+.4*l*speed)/(l*l));
+ // Evaluate either half from its resting end toward the guide.
+ const early=t<key,d=early?l:-r,u=1+(t-key)/d;
+ const rest=early?start:end;
+ const near=mid-.2*d*speed,far=2*near-mid+accel*d*d/20;
+ return rest+u**3*(10*(1-u)**2*(far-rest)+5*u*(1-u)*(near-rest)+u*u*(mid-rest));
+}

@@ -50,11 +50,16 @@ def wrist_profile(trace, start, end):
     return 100 * np.diff(np.interp(steps, np.arange(len(u)), u)) / .90
 
 
-def recorded(archive, member, segment, profiles=None):
+def track(archive, member, segment):
     with archive.open(member.replace("RHand", segment)) as f:
         pos = np.loadtxt(f, skiprows=1, usecols=(0, 1, 2), delimiter=",")
     if pos.shape != (801, 3):
         raise ValueError(member)
+    return pos
+
+
+def recorded(archive, member, segment, profiles=None, arc=None, dips=None):
+    pos = track(archive, member, segment)
     # Common window about the outbound movement. Using separate endpoints
     # for each part would remove the delays that we want to measure.
     pos = pos[175:426]
@@ -70,10 +75,58 @@ def recorded(archive, member, segment, profiles=None):
         profile = wrist_profile(trace, trace[:18].mean(0), trace[-18:].mean(0))
         if profile is not None:
             profiles.append(profile)
+            if arc is not None:
+                dip = late_dip(archive, member, trace, arc)
+                if dip is not None:
+                    dips.append(dip)
     return marks
 
 
-def sessions(folder):
+def head_arc(y, step):
+    """Downward displacement at 200 ms vs a straight 450 ms segment, in mm."""
+    first, middle, last = y[::step][[0, 12, 27]]
+    return 1000 * ((15 * first + 12 * last) / 27 - middle)
+
+
+def late_dip(archive, member, trace, fraction):
+    # Match the hand's fraction of the reach, keeping real time for the
+    # head. Don't reject a head track just because it reversed direction.
+    start = trace[:18].mean(0)
+    axis = trace[-18:].mean(0) - start
+    u = (trace - start) @ axis / (axis @ axis)
+    i = 175 + 4 + np.flatnonzero(u >= fraction)[0]
+    # Vertical axis is z in the capture and y in the motor pool.
+    y = track(archive, member, "head")[i:i+55, 2]
+    if not np.isfinite(y).all():
+        return None
+    return head_arc(y, 2)
+
+
+def arc_probe(sweep):
+    frames = json.loads(sweep.read_text())
+    if len(frames) != 160:
+        raise ValueError("Expected a complete 60 Hz motor-pool sweep")
+    wrist = np.array([f["reachMarkers"]["RHand"] for f in frames])
+    axis = wrist[159] - wrist[60]
+    fraction = (wrist[132] - wrist[60]) @ axis / (axis @ axis)
+    if not 0.05 < fraction < 0.95:
+        raise ValueError("Reach outside the tracked wrist interval")
+    head = np.array([f["reachMarkers"]["head"] for f in frames])
+    y = head[132:160, 1]
+    for name, positions in [
+        ("Skull mm", head * 1000),
+        ("Angles mrad", np.array([f["motion"][3:6] for f in frames]) * 1000),
+    ]:
+        # Include the transition into the stationary endpoint.
+        late = np.vstack([positions[60:], positions[[-1, -1]]])
+        peak = [np.linalg.norm(np.diff(late, n=n, axis=0), axis=1).max()
+                for n in (1, 2, 3)]
+        print(name, "peak first, second, third difference", np.round(peak, 4))
+    print("Kade wrist fraction", round(fraction, 4), "head dip mm", round(head_arc(y, 1), 2))
+    return fraction
+
+
+def sessions(folder, arc=None):
     medians = []
     for pair, digest in enumerate(DIGESTS, 1):
         path = folder / f"P{pair}.zip"
@@ -88,8 +141,9 @@ def sessions(folder):
             ]
             values = {s: [] for s in SEGMENTS[1:]}
             profiles = []
+            dips = []
             for file in members:
-                hand = recorded(archive, file, "RHand", profiles)
+                hand = recorded(archive, file, "RHand", profiles, arc, dips)
                 if hand is None or hand[2] <= hand[0]:
                     continue
                 for key, rows in values.items():
@@ -98,6 +152,9 @@ def sessions(folder):
                         dt = current[1] - hand[1]
                         rows.append([dt / 120, dt / (hand[2] - hand[0])])
             print(f"Pair {pair}, {len(members)} trials")
+            if arc is not None:
+                print("Head dip mm", len(dips), "5/25/50/75/95/max",
+                      np.round(np.percentile(dips, [5, 25, 50, 75, 95, 100]), 2))
             medians.append(np.median(profiles, axis=0))
             print("Wrist percent per sixth", len(profiles),
                   np.round(np.percentile(profiles, [25, 50, 75], axis=0), 1))
@@ -214,7 +271,8 @@ def scene(sweep):
 
 
 if __name__ == "__main__":
-    medians = sessions(Path(sys.argv[1]))
+    arc = arc_probe(Path(sys.argv[2])) if "--head-arc" in sys.argv[3:] else None
+    medians = sessions(Path(sys.argv[1]), arc)
     if "--fit" in sys.argv[3:]:
         fit_travel(medians)
     scene(Path(sys.argv[2]))

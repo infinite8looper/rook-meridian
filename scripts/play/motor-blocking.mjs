@@ -4,9 +4,9 @@ import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node
 import {resolve,join} from 'node:path';
 import {fitGrip,enamel} from './motor-grip.mjs';
 import {hangarAir} from './motor-lens.mjs';
-import {slideTravel,reachLift} from './motor-reach.mjs';
+import {slideTravel,reachLift,headTravel} from './motor-reach.mjs';
 import {faceAudit} from './motor-folds.mjs';
-import {headMattes} from './motor-matte.mjs';
+import {headMattes,backgroundGaps} from './motor-matte.mjs';
 import {apronLight} from './motor-light.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {fitPortrait,lidCentres,lipGap} from './motor-portrait.mjs';
@@ -213,6 +213,8 @@ function pose(room,fit,time){
    const follow=phase(time,rook?1.38:1.92,rook?2.64:2.55);
    const neck=keys.opening.map((x,i)=>{
     const lowered=x+(keys.attention[i]-x)*turn;
+    if(!rook&&registered)
+     return headTravel(lowered,keys.reach[i],keys.slide[i],time,reachCheck.seconds,slide.seconds,i<3);
     return through(lowered,keys.reach[i],keys.slide[i],time,rook?1.48:1.59,reachCheck.seconds,slide.seconds);
    });
    actor.marks.head=neck.slice(0,3);
@@ -346,9 +348,10 @@ const assets=studyAssets('.',{fromSource:true,overrides}),cache=new Map(),fit=re
 const samples=process.argv.includes('--supersample')?2:1;
 const rasterSize=width*samples+'x'+height*samples;
 const resolveFrame=samples===2?['scale='+width+':'+height+':flags=area']:[];
-const mattes=process.argv.includes('--head-mattes');
+const auditGaps=process.argv.includes('--audit-gaps');
+const mattes=auditGaps||process.argv.includes('--head-mattes');
 if(mattes&&(!armFit||samples!==1))throw Error('Use the close-up wardrobe at native resolution for material IDs');
-const lighting=mattes?headMattes(wardrobe):armFit?{optics:hangarAir,illuminate:apronLight}:{};
+const lighting=mattes?headMattes(wardrobe,auditGaps):armFit?{optics:hangarAir,illuminate:apronLight}:{};
 const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
@@ -419,6 +422,16 @@ if(process.argv.includes('--sample-heads')){
   }
   writeFileSync(join(out,role+'.f32'),Buffer.from(new Float32Array(pts).buffer));
  }
+ process.exit(0);
+}
+if(auditGaps){
+ const rows=[];
+ for(let i=0;i<160;i++){
+  const pixels=take(i/60);
+  const gaps=(x,w)=>backgroundGaps(pixels,width,height,[x,0,w,505]);
+  rows.push({frame:i,rook:gaps(170,575),kade:gaps(1020,490)});
+ }
+ writeFileSync(join(out,'gaps.json'),JSON.stringify(rows));
  process.exit(0);
 }
 if(mattes){
