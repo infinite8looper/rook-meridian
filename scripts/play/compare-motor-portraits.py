@@ -70,17 +70,17 @@ def face_options(models):
 
 
 def check_vowel(take, models):
-    # Use the final encoded film for the holdout, including compression.
+    # Use the final encoded film for both cues, including compression.
     vision = mp.tasks.vision
     with vision.FaceLandmarker.create_from_options(face_options(models)) as detector:
         for actor, x in [("rook", 165), ("kade", 980)]:
-            for name in ["vowel", "vowel-tag", "vowel-apex"]:
+            for name in ["vowel", "vowel-tag", "vowel-apex", "rounded-guide", "vowel-rounded"]:
                 pixels = cv2.imread(str(take/(name+".png")))
                 if pixels is None:
                     raise ValueError("Run motor-vowel-review.mjs first")
                 crop = cv2.resize(pixels, (1672, 941))[:520, x:x+556]
                 pts = landmarks(detector, crop)
-                if name == "vowel":
+                if name in ("vowel", "rounded-guide"):
                     ref = pts
                 print(actor, name, "mean px", round(np.linalg.norm(pts-ref, axis=1).mean(), 2),
                       "lip gap px", round(np.linalg.norm(pts[13]-pts[14]), 2),

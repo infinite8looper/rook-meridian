@@ -1,9 +1,12 @@
 // Independent orientation audit of the exported facial skin. Record
 // the original triangle IDs so repeat failures on one triangle count once.
 import {readFileSync} from 'node:fs';
+import {crossings} from './cast-crossings.mjs';
 export function faceAudit(m,file){
  const {meta,xyz,mesh:{castIndex:idx,p,n}}=m;
  const bytes=readFileSync(file),start=8+bytes.readUInt32LE(4);
+ const material=i=>meta.labels[bytes[start+10*i+9]];
+ const dental=dentalAudit(m,material);
  const triangles=[],seen=new Set();
  function normal(q,a,b,c){
   const x=q[b]-q[a],y=q[b+1]-q[a+1],z=q[b+2]-q[a+2];
@@ -12,7 +15,7 @@ export function faceAudit(m,file){
  }
  for(let i=0;i<idx.length;i+=3){
   const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
-  if(meta.labels[bytes[start+10*idx[i]+9]]!=='head'||xyz[a+1]<1.491||xyz[a+2]<.048)continue;
+  if(material(idx[i])!=='head'||xyz[a+1]<1.491||xyz[a+2]<.048)continue;
   const [x,y,z]=normal(xyz,a,b,c),norm=x*x+y*y+z*z;
   if(!(norm>0))throw Error('Collapsed rest triangle '+i/3);
   triangles.push([a,b,c,x/norm,y/norm,z/norm,i/3]);
@@ -36,6 +39,65 @@ export function faceAudit(m,file){
    if(ratio<=0){folds++;seen.add(id)}
   }
   if(!Number.isFinite(min))throw Error('Nonfinite face projection');
-  return {triangles:triangles.length,min,folds,unique:seen.size,reversedNormals,alignment};
+  return {triangles:triangles.length,min,folds,unique:seen.size,reversedNormals,alignment,dental:dental()};
+ };
+}
+
+// Winding alone cannot catch a rigid tooth or gum piercing the lip.
+// Test both sets of triangle edges against the opposite surface.
+export function dentalAudit(m,material){
+ const {meta,xyz,mesh:{castIndex:idx,p}}=m;
+ const names=['head','mouth-upper','mouth-lower'];
+ const layers=Int8Array.from({length:xyz.length/3},(_,i)=>names.indexOf(material(i)));
+ const id=i=>layers[i];
+ const [x,y,z]=meta.joints['face-13'];
+ const triangles=[],vertices=[];
+ for(let j=0;j<idx.length;j+=3){
+  const i=idx[j],part=id(i);
+  if(part<0)continue;
+  const t=[i,idx[j+1],idx[j+2]];
+  if(!part&&!t.some(k=>Math.abs(xyz[3*k]-x)<.04&&Math.abs(xyz[3*k+1]-y)<.052&&xyz[3*k+2]>z-.065))continue;
+  triangles.push(t);
+  for(const k of t)vertices[k]??=[0,0,0];
+ }
+ // The head mesh includes the *inside* of the cheeks and lips, where
+ // contact with the teeth is expected. Locate the outer envelope
+ // in neutral head space before the actor starts to open their mouth.
+ const cells=new Map(),bin=x=>Math.floor(x/.004);
+ const bounds=(t,k)=>t.map(i=>bin(xyz[3*i+k]));
+ for(const t of triangles)if(!id(t[0])){
+  const u=bounds(t,0),v=bounds(t,1);
+  for(let i=Math.min(...u);i<=Math.max(...u);i++)for(let j=Math.min(...v);j<=Math.max(...v);j++){
+   const key=i+','+j;
+   if(!cells.has(key))cells.set(key,[]);
+   cells.get(key).push(t);
+  }
+ }
+ function exterior(t){
+  const [i,j,k]=t.map(index=>3*index);
+  const cx=(xyz[i]+xyz[j]+xyz[k])/3,cy=(xyz[i+1]+xyz[j+1]+xyz[k+1])/3,cz=(xyz[i+2]+xyz[j+2]+xyz[k+2])/3;
+  for(const tri of cells.get(bin(cx)+','+bin(cy))){
+   if(t===tri)continue;
+   const a=3*tri[0],b=3*tri[1],c=3*tri[2];
+   if(cz>=xyz[a+2]&&cz>=xyz[b+2]&&cz>=xyz[c+2])continue;
+   const x=cx-xyz[a],y=cy-xyz[a+1],u=xyz[b]-xyz[a],v=xyz[b+1]-xyz[a+1],r=xyz[c]-xyz[a],s=xyz[c+1]-xyz[a+1];
+   const det=u*s-v*r;
+   if(!det)continue;
+   const q=(x*s-y*r)/det,h=(u*y-v*x)/det;
+   if(q>=0&&h>=0&&q+h<=1&&cz+.000001<(1-q-h)*xyz[a+2]+q*xyz[b+2]+h*xyz[c+2])return false;
+  }
+  return true;
+ }
+ const exposed=triangles.filter(t=>id(t[0])||exterior(t));
+ const ids=[...new Set(exposed.flat())];
+ if(!names.every((_,k)=>ids.some(i=>id(i)===k)))throw Error('Missing dental audit surface');
+ const pair=(a,b)=>(id(a.t[0])===0)!==(id(b.t[0])===0);
+ return ()=>{
+  for(const i of ids)for(let k=0;k<3;k++)vertices[i][k]=1000*p[3*i+k];
+  const hits=[0,0];
+  crossings({triangles:exposed,vertices},()=>true,pair,(a,b)=>{
+   hits[(id(a.t[0])||id(b.t[0]))-1]++;
+  });
+  return hits;
  };
 }

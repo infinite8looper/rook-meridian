@@ -19,12 +19,12 @@ output{font-size:.92rem;color:#c5d3d9;font-variant-numeric:tabular-nums}
 @media(max-width:750px){main{grid-template-columns:1fr}}
 </style>
 <header><h1>Hearth · The open vowel</h1><a href="timing.html">Motion comparison ↗</a><a href="voice.mp4">Hear Kade ↗</a></header>
-<p>This painting was made after the shot was animated. Compare the frame nearest the painted key with the frame where Kade opens her mouth widest during that syllable. All three views use the original framing.</p>
+<p>This painting guided Kade’s mouth shape and dental fit. Compare the frame nearest the painted key with the frame where Kade opens her mouth widest during that syllable. All three views use the original framing.</p>
 <nav>
 <label>Inspect <select id="view"><option value="face">Kade’s expression</option><option value="lips">Inside the mouth</option><option value="hand">Fingers and key</option><option value="rook">Rook listening</option><option value="full">Whole shot</option></select></label>
 </nav>
 <main>
-<figure><figcaption>New painting</figcaption><svg id="art" aria-label="Painted guide"><image width="1672" height="941" preserveAspectRatio="none" href="vowel.png"/></svg><output>Key centre · 807, 801 px</output></figure>
+<figure><figcaption>Open vowel guide</figcaption><svg id="art" aria-label="Painted guide"><image width="1672" height="941" preserveAspectRatio="none" href="vowel.png"/></svg><output>Key centre · 807, 801 px</output></figure>
 <figure><strong id="tagLabel"></strong><svg id="tag" aria-label="Key position match"><image id="tagImage" width="1672" height="941"/></svg><output id="tagValue"></output></figure>
 <figure><strong id="apexLabel"></strong><svg id="apex" aria-label="Widest mouth"><image id="apexImage" width="1672" height="941"/></svg><output id="apexValue"></output></figure>
 </main>

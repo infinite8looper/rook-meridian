@@ -53,9 +53,34 @@ function register(m,file,portrait=false,guards=null){
     p[j]+=dx;p[j+1]+=dy;p[j+2]+=dz;
    }
   }
-  if(skin&&name==='head')skin[i]=1;
+  if(skin&&name==='head'){
+   skin[i]=1;
+   if(role==='kade'){
+    // Fit the commissures around the measured seam. Preserve the
+    // central seal and fade into the cheeks below the nose.
+    const [cx,cy,cz]=meta.joints['face-13'],u=x-cx;
+    const lip=ease((xyz[j+2]-cz+.045)/.020)*ease((.025-Math.abs(y-cy+.003))/.016)*
+     ease((.047-Math.abs(u))/.023)*ease((Math.abs(u)-.004)/.010);
+    if(lip){
+     for(const p of [xyz,m.press.rest,m.press.end])p[j]-=.09*u*lip;
+     m.expression[j]*=1-.36*lip;
+    }
+   }
+  }
   if(m.oral&&name.startsWith('mouth')){
    m.oral[i]=name==='mouth'?1:name==='mouth-tongue'?2:3;
+   if(role==='kade'&&m.oral[i]===3){
+    // Seat each arch and its gum together. The lower cutting edge
+    // rests behind the upper incisors and follows the mandible.
+    const lower=name==='mouth-lower';
+    for(const p of [xyz,m.press.rest,m.press.end]){
+     p[j+1]+=lower?.00265:.0018;
+     p[j+2]-=.002;
+    }
+    const gum=bytes[offset+10*i+7]<.6*bytes[offset+10*i+6];
+    if(gum)m.oral[i]=1;
+    else if(lower)m.oral[i]=4;
+   }
    if(name==='mouth'&&role==='kade'){
     // Recess the front of the cheek lining inside the lip. Its lower
     // edge travels with the jaw. Keep the posterior attachment fixed.

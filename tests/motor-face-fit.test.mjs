@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {dentalAudit} from '../scripts/play/motor-folds.mjs';
 import {fitFace,fitNormals} from '../scripts/play/motor-face-fit.mjs';
 
 // A single mobile point on a lip triangle. The moving corner can
@@ -58,4 +59,20 @@ test('an intact but inward-lit crease receives unit normals without moving the f
  n.set(initial);
  fitNormals(m,[0,0,0])();
  assert.deepEqual(n,initial);
+});
+
+test('dental audit separates hidden lining contacts from upper and lower arch breakthroughs',()=>{
+ const wall=z=>[-.01,-.01,z,.01,-.01,z,0,.01,z];
+ const tooth=x=>[x,0,-.004,x+.001,0,-.001,x,.002,-.004];
+ const xyz=[...wall(0),...wall(-.002),...tooth(-.002),...tooth(.002)];
+ const p=xyz.slice(),mesh={p,castIndex:Array.from({length:12},(_,i)=>i)};
+ const meta={joints:{'face-13':[0,0,0]}};
+ const check=dentalAudit({meta,xyz,mesh},i=>i<6?'head':i<9?'mouth-upper':'mouth-lower');
+ assert.deepEqual(check(),[0,0]);
+ p[23]=.001;
+ assert.deepEqual(check(),[1,0]);
+ p[32]=.001;
+ assert.deepEqual(check(),[1,1]);
+ p[23]=-.001;
+ assert.deepEqual(check(),[0,1]);
 });

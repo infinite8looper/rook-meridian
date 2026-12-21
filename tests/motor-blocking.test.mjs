@@ -370,6 +370,7 @@ for(const variant of ['standard','tailored']){
    assert.equal(row.age,sweep[i].age);
    for(const role of ['rook','kade']){
     assert.ok(row[role].triangles>20000);
+    assert.deepEqual(row[role].dental,[0,0],role+' dental arch through outer skin at '+i);
     assert.equal(row[role].unique,0,role+' turned facial triangles at '+i);
     assert.ok(row[role].min>0,role+' flattened facial triangle at '+i);
     assert.equal(row[role].reversedNormals,0,role+' backward shading at '+i);

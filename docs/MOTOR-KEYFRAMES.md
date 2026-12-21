@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/temples/vowel.html) · [Proportions](http://127.0.0.1:9222/temples/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/temples/voice.mp4) · [Silent](http://127.0.0.1:9222/temples/turn.mp4) · [Opening](http://127.0.0.1:9222/temples/index.html) · [Look down](http://127.0.0.1:9222/temples/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/temples/reach/index.html) · [Push](http://127.0.0.1:9222/temples/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/temples/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/temples/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/temples/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/temples/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Speech](http://127.0.0.1:9222/diction/timing.html) · [Hair and ears](http://127.0.0.1:9222/temples/timing.html) · [Open vowel](http://127.0.0.1:9222/diction/vowel.html) · [Proportions](http://127.0.0.1:9222/diction/proportions.html) · [Wrist and elbow](http://127.0.0.1:9222/wrist/timing.html) · [Dialogue excerpt](http://127.0.0.1:9222/diction/voice.mp4) · [Silent](http://127.0.0.1:9222/diction/turn.mp4) · [Opening](http://127.0.0.1:9222/diction/index.html) · [Look down](http://127.0.0.1:9222/diction/attention/index.html) · [Mid-reach](http://127.0.0.1:9222/diction/reach/index.html) · [Push](http://127.0.0.1:9222/diction/slide/index.html) · [Grip close-ups](http://127.0.0.1:9222/diction/grip/index.html) · [Rook’s hands](http://127.0.0.1:9222/diction/rook/index.html) · [Mouth studies](http://127.0.0.1:9222/diction/jaws/index.html) · [Neutral heads](http://127.0.0.1:9222/diction/neutral/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -21,11 +21,11 @@ costume=$(mktemp -d)
 MOTOR_CLOSEUP=1 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 MOTOR_CLOSEUP=1 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/temples" "$costume" --voice --sweep --supersample --workers=6
-node scripts/play/motor-blocking.mjs "$out/temples" "$costume" --supersample --inspect-grip
-node scripts/play/motor-blocking.mjs "$out/temples" "$costume" --supersample --inspect-rook
-node scripts/play/motor-mouth-review.mjs "$out/temples/jaws"
-node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/temples/neutral"
+node scripts/play/motor-blocking.mjs "$out/diction" "$costume" --voice --sweep --supersample --workers=6
+node scripts/play/motor-blocking.mjs "$out/diction" "$costume" --supersample --inspect-grip
+node scripts/play/motor-blocking.mjs "$out/diction" "$costume" --supersample --inspect-rook
+node scripts/play/motor-mouth-review.mjs "$out/diction/jaws"
+node scripts/play/motor-neutral-review.mjs "$reviews" "$costume" "$out/diction/neutral"
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
@@ -323,6 +323,26 @@ node scripts/play/motor-timing-review.mjs "$out/surface" "$out/temples" --temple
 ~~~
 
 The fixed-region mean absolute RGB difference for the face fell from 16.47 to 16.03 byte levels. Hair went from 19.13 to 18.32 for Kade and worsened from 27.62 to 27.96 for Rook. Detected face distances worsened from 3.92 to 4.16 px despite unchanged head poses. Inspect these tradeoffs visually before accepting this pass. See [the additional speech and contact frame](reference/motor-pool/VOWEL.md) for observed discrepancies outside the training views.
+
+### Speech geometry and validation
+
+[Frame comparison](http://127.0.0.1:9222/diction/timing.html) · [Hand and lip cues](http://127.0.0.1:9222/diction/vowel.html) · [Measurements and image prompts](reference/motor-pool/VOWEL.md)
+
+Use the tailored take from commit 04140f94 as "$out/temples". Render this revision under "$out/diction" as above. Use the same model directory as the earlier portrait comparisons. No extra film or facial capture is needed by the game.
+
+~~~sh
+cmp "$out/temples/sweep.json" "$out/diction/sweep.json"
+node scripts/play/motor-blocking.mjs "$out/diction-mattes" "$costume" --head-mattes
+node scripts/play/motor-timing-review.mjs "$out/temples" "$out/diction" --speech
+node scripts/play/motor-vowel-review.mjs "$out/diction"
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py "$out/temples" "$out/diction" "$out/diction-mattes" "$models" --report
+uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.95 python scripts/play/compare-motor-portraits.py --vowel "$out/diction" "$models"
+~~~
+
+1. Freeze the camera, head and arm poses, audio and articulation tracks. Inspect the unlit material IDs inside the mouth and the lit shot. At frame 103 the previous lower incisors were largely hidden. Pull the corners inward on the neutral skin and reduce the horizontal pull during speech. Keep the central 4 mm on either side of the lip centre unchanged. Raise the upper arch 1.8 mm and the lower arch 2.65 mm in Kade's local frame. Recess both by 2 mm. Each gum moves rigidly with its arch. Use the green-to-red ratio of the baked materials to keep gums out of enamel highlights. Shade upper teeth by depth and let the lower row catch light through the opening. The standalone jaw turntables show the base cast. Use the film to judge this fitted version.
+2. Check signed area, normals and intersections separately. In motor-folds.mjs identify the outer facial triangles by testing their centroids against the frontal depth of the neutral head mesh in 4 mm cells. The inner lining naturally touches the teeth. Test strict edge crossings between the posed outer triangles and each arch, including the gum. An earlier fit without the 2 mm recession showed black flecks below the nose. The check found 70 intersecting triangle pairs at frame 103 and 117 at 110. The accepted test candidate has zero detected pairs, folds or backward centroid normals across both actors and 160 frames. This sampling does not establish watertightness, detect coplanar contact or check the back of the head.
+3. Keep the rounded painting out of the fitting inputs. The new view shows that measuring lip span alone misses forward projection and chin position. Before tuning the rounding response, compare rigid nose, temples and eye corners at the last painted push against the shot. Inspect the neck, jaw and teeth in profile too. Preserve the matching lip seals and the original timing. For a new guide, record the verification frame and pose before generating art.
+4. For facial motion research, [BEAT](https://pantomatrix.github.io/BEAT/) includes self-talk and conversation performances. [USC's EMA recordings](https://sail.usc.edu/ema_web/) track the tongue tip, lower lip and jaw against audio. Neither source was used to animate these actors. Check access and permitted use before working with data. Separate timing of rounding, closure and release from the actor’s physical dimensions. The handover trials below provide timing guidance for the arm only.
 
 ## Motion reference
 

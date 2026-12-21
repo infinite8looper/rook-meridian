@@ -86,11 +86,15 @@ export function apronLight(room,actors,faces){
    if(m.oral?.[i]){
     // Apron light enters through the moving lip opening. A cheek
     // viewed edge-on inside the mouth cannot catch the sky rim.
-    const lining=m.oral[i]===1,enamel=m.oral[i]===3;
+    const lining=m.oral[i]===1,lower=m.oral[i]===4,enamel=m.oral[i]===3||lower;
     const depth=max(0,lip[2]-xyz[j+2]);
     const across=(xyz[j]-lip[0])/.017;
     const through=gap/(1+depth*38+across*across);
     light=lining?.38+.14*through:enamel?.27+.47*through:.62+.63*through;
+    if(lower)light+=.31*through;
+    // The lip shades the recessed upper arch. Allow more light at
+    // its leading edge and lift the lower row facing the opening.
+    if(enamel&&!lower&&!rook)light*=1-.22*min(1,depth/.008)**2;
     bright=enamel?.045*through*spec:0;
     warm=.024*through;
     cool=0;

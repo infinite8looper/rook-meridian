@@ -1,4 +1,4 @@
-# Held-out speech frame
+# Speech frames and validation
 
 [Compare expressions and contact](http://127.0.0.1:9222/temples/vowel.html) · [New guide](vowel.png)
 
@@ -8,7 +8,7 @@ Generate a fresh painting **after** the poses, material response and 160 motion 
 
 The resulting 1671 × 941 painting puts the tag near (807, 801) on the common 1672 × 941 canvas. The guide is a new artistic interpretation. It does not define a timestamp or the actual sound at that moment. Keep the painting out of the four-key fit.
 
-## Comparing the two cues
+## Initial check at 04140f94
 
 Reproduce the [motor pool rehearsal](../../MOTOR-KEYFRAMES.md#reproduce-the-study) and set "$models" to the face landmarker directory as in [the portrait comparison](../../MOTOR-KEYFRAMES.md#compare-the-temples-and-skin-against-the-paintings).
 
@@ -28,3 +28,20 @@ The script finds the nearest projected plate centre and the widest measured lip 
 | Kade mouth corner span | 50.86 | 53.64 | 56.68 |
 
 At 103, Kade’s chin is 6.2 px left of the painting. The lip opening agrees closely. The mouth spreads farther sideways, the upper teeth show more, and the painting shows lower teeth. Inspect the cheek creases and shadows as well as the lip corners. At 110 the tongue control is near 0.87 and the gap is closing. Check against the actual line before changing timing. If the guide ever becomes a fitting target, retain these measurements and obtain another unseen frame for validation.
+
+## Dental fit and fresh rounded check
+
+[Speech comparison](http://127.0.0.1:9222/diction/timing.html) · [New painting](rounded.png) · [Reproduction steps](../../MOTOR-KEYFRAMES.md#speech-geometry-and-validation)
+
+The original vowel painting now guides the fit. Select Open at 103 to compare the old and current dental seating. The audio, jaw controls, head motion, tray and ignition key follow the same tracks. After freezing this version, choose frame 155, the strongest rounding in the final glance. Use the built-in imagegen tool with opening.png then slide.png. Keep rendered frames out of its inputs.
+
+> Image 1 is the original opening for character identity. Edit image 2 only, as a near-identical film frame 1/15 second earlier. Same locked 16:9 camera, same crop, sharp detailed realistic painterly material and skin detail, same lighting, set, background and all objects. The ONLY visible difference should be the woman’s lips, cheeks and chin. She is speaking a low quiet rounded vowel as in ‘oh’ with gently forward lips, subtly narrowed at the corners, a small dark oval aperture about 6 mm tall between the inner lips, teeth mostly hidden, slight tension in the chin. No smile, no surprise or exaggerated pursing. Both still looking down at the key, his lips closed. Keep both likenesses, scars, postures, worn gear, the exact hand contacts with the key and its location and lanyard unchanged from image 2. Single image only, no overlay or writing.
+
+| Kade in the encoded take | Open guide | Frame 103 | Rounded guide | Frame 155 |
+| --- | ---: | ---: | ---: | ---: |
+| Inner lip opening in pixels | 14.43 | 13.61 | 7.01 | 6.07 |
+| Mouth corner span in pixels | 50.86 | 50.77 | 37.00 | 36.33 |
+| Mean face landmark distance in pixels | 0 | 2.79 | 0 | 9.74 |
+| Chin offset in pixels, right and down positive | 0 | −5.9, +0.8 | 0 | +15.5, −4.9 |
+
+The new open pose improved width while losing 0.67 px of opening. The lower incisors are visible, with a small bright fleck at the far corner still worth checking. On the fresh rounded guide, similar widths hide the high and rightward displacement of the chin and insufficient lip projection. The guide reinterpreted the entire shot slightly, including Rook's chin location. Use the guide as a visual comparison only. These measurements come from the same fixed crops of the encoded film. They do not measure perceived speech quality.

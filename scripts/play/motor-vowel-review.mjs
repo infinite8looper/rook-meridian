@@ -1,4 +1,4 @@
-// Out-of-sample review. Read only the rendered take and the new guide.
+// Read the rendered take and painting. The open vowel guided dental seating.
 // Do not feed image landmarks back to the rig or retime the voice.
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
@@ -17,12 +17,15 @@ const tag=sweep.reduce((best,q,i)=>distance(q)<distance(sweep[best])?i:best,0);
 const apex=sweep.reduce((best,q,i)=>Math.abs(i-tag)<=15&&q.speech.gap>sweep[best].speech.gap?i:best,tag);
 const captures={};
 copyFileSync('docs/reference/motor-pool/vowel.png',here('vowel.png'));
-for(const [name,frame] of Object.entries({tag,apex})){
+// The rounded guide is a separate check at the preselected frame of
+// strongest rounding during the final glance, four frames before slide.
+copyFileSync('docs/reference/motor-pool/rounded.png',here('rounded-guide.png'));
+for(const [name,frame] of Object.entries({tag,apex,rounded:155})){
  const src='vowel-'+name+'.png';
  execFileSync('ffmpeg',['-v','error','-y','-i',here('turn.mp4'),'-vf',
   'select=eq(n\\,'+frame+'),crop=1672:941:0:0:exact=1','-frames:v','1',here(src)]);
  const q=sweep[frame];
- captures[name]={frame,src,gap:q.speech.gap,centre:q.plate,distance:distance(q)};
+ if(name!=='rounded')captures[name]={frame,src,gap:q.speech.gap,centre:q.plate,distance:distance(q)};
 }
 const template=readFileSync(new URL('motor-vowel.html.in',import.meta.url),'utf8');
 writeFileSync(here('vowel.html'),template.replace('__CAPTURES__',JSON.stringify(captures)));
