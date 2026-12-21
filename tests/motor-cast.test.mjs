@@ -421,6 +421,12 @@ test('hardware poses match the software silhouettes and hand shadows without str
   assert.equal(actors.length,3);
   const ref={};
   for(const a of actors){
+   if(age===2.94&&a.role==='kade'){
+    const {chest,belt}=JSON.parse(readFileSync('docs/reference/motor-pool/fit.json')).kade;
+    const key=JSON.parse(readFileSync('docs/reference/motor-pool/portraits.json')).kade.attention;
+    a.marks={arms:[],chest,belt:[93+belt[0],belt[1],3+belt[2]],head:key.slice(0,3),neck:key.slice(3)};
+    a.speech.tongue=.73;
+   }
    cast.draw(a,room.age,run('renderer'));
    ref[a.role]=models[a.role].mesh.p.slice();
   }
@@ -432,6 +438,10 @@ test('hardware poses match the software silhouettes and hand shadows without str
    const {p,panelUV,castBatches,castRig:{controls,rows,stream}}=models[a.role].device;
    const fields=panelUV?21:18,stride=fields*4;
    assert.equal(rows[8],panelUV?1:0);
+   if(a.marks?.neck){
+    assert.ok(rows[9]>1.59&&rows[10]>50);
+    assert.ok(Math.abs(rows[11]-.73)<1e-6);
+   }else assert.equal(rows[10],0);
    assert.equal(rows.length,402*4);
    // Each blink completes the travel measured at its own lid margin.
    if(age===.09&&a.role==='rook')assert.ok(Math.abs(controls[3]-.0078)<1e-6);
@@ -461,6 +471,10 @@ test('hardware poses match the software silhouettes and hand shadows without str
     if(finish!==models[a.role].finish[i/3])assert.fail('material changed under articulation');
     let z=p[i+2]+(face?0:controls[1]*(stream[j+5]-finish)),w=stream[j+2];
     if(face&&panelUV){
+     const d=controls[3]*stream[j+4];
+     z+=d*(p[i+1]-rows[9]-.5*d)*rows[10];
+     const lift=rows[11]*4*(stream[j+5]-finish);
+     y+=.0045*lift;z+=.003*lift;
      const lip=panelUV[i+2],upper=p[i+1]>1.609;
      x+=panelUV[i]*(upper?rows[1]:rows[0]+.62*rows[2]-.35*rows[3])-(p[i]-rows[7])*Math.abs(lip)*rows[3]*.22;
      y+=panelUV[i+1]*rows[+upper]-lip*rows[4]*.001+Math.max(0,lip)*rows[6]*.002-Math.min(0,lip)*rows[5]*.003;

@@ -71,6 +71,45 @@ for(const variant of ['standard','tailored']){
  assert.equal(sweep.length,160);
  let previous=measured.plate.actual[0];
  if(tailored){
+  // Compare measured upper and lower lid midpoints with the
+  // painting. The hidden globe centres are tracked separately.
+  const faceErrors=[];
+  for(const frame of [first,second,third])for(const role of ['rook','kade']){
+   for(const side of ['L','R']){
+    const mark=frame.surfaces[role+'Lids'+side];
+    assert.deepEqual(mark.target,frame.measured[role+'eye'+side].target);
+    faceErrors.push(Math.hypot(...mark.delta));
+   }
+   for(const pin of ['lip','nose'])faceErrors.push(frame.measured[role+pin].error);
+  }
+  assert.equal(faceErrors.length,24);
+  assert.ok(faceErrors.reduce((s,n)=>s+n)/faceErrors.length<8);
+  assert.ok(Math.max(...faceErrors)<17);
+  // A small absolute error can still reverse a short movement. Compare
+  // the signed change of each landmark with its travel in the guides.
+  function residuals(frame){
+   return ['rook','kade'].flatMap(role=>{
+    const marks=[frame.surfaces[role+'LidsL'],frame.surfaces[role+'LidsR'],
+     frame.measured[role+'lip'],frame.measured[role+'nose']];
+    return marks.map(({actual,target})=>actual.map((v,k)=>v-target[k]));
+   });
+  }
+  for(const [a,b] of [[first,second],[second,third]]){
+   const before=residuals(a);
+   const travel=residuals(b).map(([x,y],i)=>Math.hypot(x-before[i][0],y-before[i][1]));
+   assert.ok(Math.max(...travel)<11);
+   assert.ok(travel.reduce((s,n)=>s+n)/travel.length<5.5);
+  }
+  // On P and B the lip margins meet. Leave room for the tongue
+  // and jaw, and avoid driving the soft tissues through each other.
+  const closures=sweep.filter(({speech})=>speech.press>=.69);
+  assert.equal(closures.length,18);
+  for(const {age,speech:{gap}} of closures)assert.ok(Math.abs(gap)<.2,'lip seal at '+age);
+  for(const {age,speech:{gap,jaw}} of sweep){
+   assert.ok(gap>-.2&&gap<15,'lip clearance at '+age);
+   if(jaw>.5)assert.ok(gap>5,'jaw opening at '+age);
+  }
+  assert.ok(sweep[64].speech.gap>3,'vowel between closures in paper');
   // Compare identical joint centres on the three guides. The prior
   // fixed-shoulder study averaged 40.3 px, with a worst miss of 62.
   for(const frame of [first,second,third]){

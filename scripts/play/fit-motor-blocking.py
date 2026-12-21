@@ -17,9 +17,10 @@ from scipy.optimize import least_squares
 from scipy.spatial import ConvexHull
 
 A = json.loads(Path("docs/reference/motor-pool/targets.json").read_text())
-model = json.loads(
-    subprocess.check_output(["node", "scripts/play/motor-blocking.mjs", "--measure"])
-)
+measurement = ["node", "scripts/play/motor-blocking.mjs", "--measure"]
+if sys.argv[1:] == ["--portraits"]:
+    measurement.append("--heads")
+model = json.loads(subprocess.check_output(measurement))
 M = {k: np.asarray(v) - [93, 0, 3] for k, v in model["marks"].items()}
 rests = model["skeletons"]
 
@@ -83,6 +84,115 @@ def basis(y, p=0, r=0):
     x = np.array([cy, 0, -sy])
     u = np.array([-sy * sp, cp, -cy * sp])
     return np.column_stack([x * cr + u * sr, -x * sr + u * cr, [sy * cp, sp, cy * cp]])
+
+
+def portraits():
+    """Fit visible lids and the neck arc with the chest and hands locked."""
+    path = Path("docs/reference/motor-pool")
+    pose = json.loads((path / "fit.json").read_text())
+    camera = pose["camera"]
+    c = [*camera["eye"], camera["yaw"], camera["pitch"], camera["focal"]]
+    targets = [
+        A,
+        *[
+            json.loads((path / (k + ".json")).read_text())
+            for k in ["attention", "slide"]
+        ],
+    ]
+    answer = {}
+    for role in ["kade", "rook"]:
+        actor = pose[role]
+        moving = role == "kade"
+        final = pose["slide"][role] if moving else actor
+        m = rests[role]
+        neck = np.array(m["neck"])
+        # Eye pins on the painting refer to the visible openings.
+        # The globe centers lie behind them, especially in a profile view.
+        lids = np.array([m["eyeR"], m["eyeL"]]) + [0, -0.001, 0.015]
+        keys = ["opening", "attention", "slide"]
+        initial = np.array(
+            [
+                actor["head"],
+                pose["attention"][role],
+                final["head"] if moving else pose["slide"][role],
+            ]
+        )
+        start_base, end_base = np.asarray(m["pivots"])
+        bases = [start_base, start_base, end_base]
+
+        def cost(params):
+            trial = params.reshape(3, 6)
+            res = []
+            for i, (q, key, ref) in enumerate(zip(trial, keys, targets)):
+                rot = basis(*q[:3])
+                base = bases[i] + q[3:]
+                origin = base - rot @ neck
+                res.extend((q[:3] - initial[i]) / [0.18, 0.13, 0.18])
+                res.extend(q[3:] / [0.014, 0.014, 0.014])
+                if i:
+                    res.extend((q[3:] - trial[i - 1, 3:]) / 0.013)
+                res.extend(outline(c, role, base, rot, key))
+                # A small separation of the head and torso is possible,
+                # but the partner or plate still has to be in reach of
+                # the gaze. Penalise turning the whole face away and
+                # silently saturating the eye rig at its rotation stop.
+                partner = "rook" if moving else "kade"
+                focus = np.array(
+                    [
+                        answer[partner]["eyes"]
+                        if partner in answer
+                        else [0.88, 1.44, -0.07],
+                        pose["plate"],
+                        pose["slide"]["plate"],
+                    ][i]
+                )
+                eyeballs = np.array([m["eyeR"], m["eyeL"]])
+                forward = (focus - origin) @ rot - eyeballs.mean(axis=0)
+                h = np.arctan2(forward[0], forward[2])
+                v = np.arctan2(forward[1], np.hypot(forward[0], forward[2]))
+                res.extend(
+                    [
+                        max(0, abs(h) - 0.40) / 0.17,
+                        max(0, -v - 0.46) / 0.15,
+                        max(0, v - 0.21) / 0.11,
+                    ]
+                )
+                # Follow the closing aperture when their gaze drops.
+                aperture = lids - [0, 0.003 if i else 0, 0]
+                eye = project(c, origin + aperture @ rot.T)
+                eyes_inside = project(c, origin + eyeballs @ rot.T)
+                goal = np.array([ref[role + k][:2] for k in ["eyeR", "eyeL"]])
+                res.extend(((eye - goal) / [5, 5]).ravel())
+                res.extend(((eyes_inside - goal) / [16, 16]).ravel())
+                res.append(((eye[1] - eye[0]) - (goal[1] - goal[0]))[1] / 5)
+                for name in ["nose", "lip"]:
+                    res.extend(
+                        (project(c, origin + rot @ m[name]) - ref[role + name][:2])
+                        / [6, 5]
+                    )
+            return res
+
+        start = np.column_stack((initial, np.zeros((3, 3))))
+        limits = np.array([0.27, 0.24, 0.28, 0.024, 0.018, 0.022])
+        result = least_squares(
+            cost,
+            start.ravel(),
+            bounds=((start - limits).ravel(), (start + limits).ravel()),
+        )
+        if not result.success:
+            raise RuntimeError(result.message)
+        answer[role] = dict(zip(keys, result.x.reshape(3, 6).round(6).tolist()))
+        q = result.x.reshape(3, 6)[0]
+        centre = np.mean([m["eyeR"], m["eyeL"]], axis=0)
+        answer[role]["eyes"] = (
+            (bases[0] + q[3:] + basis(*q[:3]) @ (centre - neck)).round(6).tolist()
+        )
+    return answer
+
+
+if sys.argv[1:] == ["--portraits"]:
+    print(json.dumps(portraits(), indent=2))
+    sys.exit()
 
 
 # camera, tag and feet. torso and neck orientations in room axes, belt and elbows/wrists

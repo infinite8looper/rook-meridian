@@ -268,7 +268,10 @@ const motorCast=(()=>{
   }
   const mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:col,e:new Float32Array(size),
    castIndex:index,castShorts:shorts,castBatches:meta.batches,castRevision:0,study:meta.study,openCloth:true};
-  const data={role,meta,mesh,xyz,seam,finish,albedo:col.slice(),bones,first,second,weight,mouth,blink,palm,eyes};
+  const tongue=new Float32Array(size);
+  for(let i=0;i<size;i++)if(labels[materials[i]]==='mouth-tongue')
+   tongue[i]=ease(xyz[i*3+2],lip[2]-.049,lip[2]-.009);
+  const data={role,meta,mesh,xyz,seam,finish,tongue,albedo:col.slice(),bones,first,second,weight,mouth,blink,palm,eyes};
   if(globes)data.orbits=globes.map((vertices,side)=>{
    // Measure the exported globes. Kade's original joint sidecar
    // predates her socket fit. The eyes are not perfect spheres.
@@ -504,7 +507,9 @@ const motorCast=(()=>{
    stream[k+4]=face?blink[i]:end[j+1]-p[j+1];
    // Store the finish as the nearest integer. The signed depth morph
    // in metres fits in the fractional remainder (see castPose).
-   stream[k+5]=finish[i]+(end[j+2]-p[j+2]);
+   // On the head the finger depth field instead carries tongue
+   // mobility, with the same recoverable integer material index.
+   stream[k+5]=finish[i]+(face?.25*data.tongue[i]:end[j+2]-p[j+2]);
   }
   return {p,n,c:data.albedo,panelUV:data.expression,uv:mesh.uv,e:mesh.e,surfaceAtlas:mesh.surfaceAtlas,
    castIndex:mesh.castIndex,castShorts:mesh.castShorts,castBatches:mesh.castBatches||[[0,mesh.castIndex.length]],
@@ -514,13 +519,20 @@ const motorCast=(()=>{
  // A new reach or gait should not invalidate optimised vertex processing.
  function deform(data,matrices,xyz,points,amount,open,close,samples,acting){
   const {first,second,weight,mouth,blink,expression,mesh:{p}}=data,{abs}=Math;
-  const [smile,brow,spread,round,press,bite,raise,center]=acting;
+  const [smile,brow,spread,round,press,bite,raise,center,,orbitY,curvature,tongue]=acting;
   for(let k=0,count=samples?samples.length:first.length;k<count;k++){
    const j=samples?samples[k]:3*k,i=samples?j/3:k;
    const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
    let x=xyz[j]+amount*(points[j]-xyz[j]),z=xyz[j+2]+amount*(points[j+2]-xyz[j+2]);
    let y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-open*mouth[i]-close*blink[i];
    if(expression&&xyz[j+1]>1.32){
+    // Follow the arc of the cornea as the upper lid descends.
+    // At a vertical displacement d the local parabola advances
+    // d * (height - d/2) / radius. Keep the two corners fixed.
+    const d=close*blink[i];
+    z+=d*(xyz[j+1]-orbitY-.5*d)*curvature;
+    const lift=tongue*data.tongue[i];
+    y+=.0045*lift;z+=.003*lift;
     const dx=expression[j],dy=expression[j+1],lip=expression[j+2],upper=xyz[j+1]>1.609;
     const width=upper?brow:smile+.62*spread-.35*round;
     x+=dx*width-(x-center)*abs(lip)*round*.22;
@@ -565,6 +577,11 @@ const motorCast=(()=>{
    return ankle;
   });
   const lip=meta.joints['face-13'],neck=[lip[0],lip[1]-.052,.01],head=chest(neck);
+  // The portrait fit moves the base of the skull relative to the
+  // sternum. Carry this displacement through the neck, leaving the
+  // collar and clavicles fixed. Coordinates are in the room's axes.
+  const offset=marks?.neck&&root.map(axis=>V.dot(axis,marks.neck));
+  if(offset)for(let i=0;i<3;i++)head[i]+=offset[i];
   // Interpolate neck rotations, not a world point that can pass close
   // to the eyes and cause a sudden turn as the tag changes hands.
   const sight=target=>{
@@ -586,7 +603,8 @@ const motorCast=(()=>{
    const goal=actor.sight?V.mix(actor.sight[0],actor.sight[1],actor.attention??focus):actor.look;
    const delta=V.sub(local(goal),origin);
    const [dx,dy,dz]=gaze.map(axis=>V.dot(axis,delta));
-   const h=clamp(Math.atan2(dx,dz),-.34,.34);
+   const arc=marks?.neck ? .408 : .34;
+   const h=clamp(Math.atan2(dx,dz),-arc,arc);
    const v=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-.48,.22);
    // A downward saccade draws the upper lid down behind it.
    lowerLids+=.5*ease(-v,.06,.47);
@@ -748,7 +766,8 @@ const motorCast=(()=>{
    // pinches the neck when looking across the bench.
    for(let i=0;i<=32;i++){
     const f=i/32;
-    matrices[16+i]=transform(neck,head,V.basis(turn+(headAngles[0]-turn)*f,
+    const at=offset?V.sub(head,V.mul(offset,1-smoothStep(f))):head;
+    matrices[16+i]=transform(neck,at,V.basis(turn+(headAngles[0]-turn)*f,
      tilt+(headAngles[1]-tilt)*f,roll+(headAngles[2]-roll)*f));
    }
   }
@@ -758,7 +777,9 @@ const motorCast=(()=>{
   // The upper lid closes briskly and takes longer to reopen. A blink
   // completes the remaining travel even if the pilot is looking down.
   const shut=ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79));
-  const close=data.orbits?(rook?.0078:.0097)*(.61*lowerLids+(1-.61*lowerLids)*shut):.011*shut;
+  const orbit=marks?.neck&&data.orbits?.[0];
+  const drape=orbit?(rook?.04:.14)+.64*lowerLids:.61*lowerLids;
+  const close=data.orbits?(rook?.0078:.0097)*(drape+(1-drape)*shut):.011*shut;
   const {p,n}=mesh,{sqrt,abs}=Math;
   const speech=actor.speech,smile=actor.smile||0;
   // Let a lip seal override the smile at the centre of the mouth.
@@ -767,13 +788,14 @@ const motorCast=(()=>{
   // Slot zero is unused by the bone palette. Keep the performance
   // controls in its first two rows and upload them with the joints.
   const acting=[smile,actor.brow||0,speech?.spread||0,speech?.round||0,
-   speech?.press||0,speech?.bite||0,(speech?.lipRaise||0)+1.25*part,lip[0]];
+   speech?.press||0,speech?.bite||0,(speech?.lipRaise||0)+1.25*part,lip[0],1,
+   orbit?.center[1]||0,orbit?1/orbit.radius[1]:0,orbit?speech?.tongue||0:0];
   const open=(actor.jaw||0)*.013+part*.0057;
   const lid=close+(1-shut)*smile*.0009;
   if(device){
    const {rows,controls}=(data.device??=bindDevice(data)).castRig;
    for(let i=1;i<matrices.length;i++)if(matrices[i])rows.set(matrices[i],i*12);
-   if(data.expression){rows.set(acting);rows[8]=1}
+   if(data.expression)rows.set(acting);
    controls[0]=1;controls[1]=amount;controls[2]=open;controls[3]=lid;
   }
   // Only shadow samples need positions on the CPU in a device draw.
@@ -787,6 +809,7 @@ const motorCast=(()=>{
   const eye=local(actor.eye||[95.34,1.45,3.48]);
   const incoming=root.map(axis=>V.dot(axis,[-.802,.54,-.257]));
   const key=root.map(axis=>V.dot(axis,[.488,.814,-.315]));
+  const rim=orbit&&root.map(axis=>V.dot(axis,[-.435,.51,-.742]));
   const {albedo,finish}=data;
   for(let j=0;j<n.length;j+=3){
    const x=n[j],y=n[j+1],z=n[j+2],len=sqrt(x*x+y*y+z*z);
@@ -805,9 +828,24 @@ const motorCast=(()=>{
    const portrait=f===2&&xyz[j+1]>=1.32;
    const light=(portrait?1.22:f===2?.765:.91)+.22*daylight;
    const fill=portrait?.061*sqrt(facing):0;
-   mesh.c[j]=albedo[j]*light+fill*.82+edge*.79+lobe;
-   mesh.c[j+1]=albedo[j+1]*light+fill*.95+edge*.96+lobe*.89;
-   mesh.c[j+2]=albedo[j+2]*light+fill*1.08+edge*1.26+lobe*.8;
+   // The lower lid is under the lash line. Suppress the grazing
+   // highlight inside the socket while leaving the iris reflective.
+   const shade=orbit&&data.blink[j/3]<0?1-.41*min(1,-data.blink[j/3]*14):1;
+   mesh.c[j]=(albedo[j]*light+fill*.82+edge*.79+lobe)*shade;
+   mesh.c[j+1]=(albedo[j+1]*light+fill*.95+edge*.96+lobe*.89)*shade;
+   mesh.c[j+2]=(albedo[j+2]*light+fill*1.08+edge*1.26+lobe*.8)*shade;
+   if(orbit&&xyz[j+1]>1.32){
+    // Raking light on the hair and a softer warm bounce from the
+    // worktop. Corneal reflections track the view and upper lamp.
+    const grazing=max(0,nx*rim[0]+ny*rim[1]+nz*rim[2]);
+    const warm=f===1?grazing*(.055+.29*(1-facing)**2):f===2?.058*shade*(.54+grazing):0;
+    let glint=0;
+    if(data.first[j/3]===66||data.first[j/3]===67){
+     const dot=(nx*vx+ny*vy+nz*vz)*iv;
+     glint=.52*max(0,(dot+.195*ny)/sqrt(1.038025+.39*vy*iv))**164;
+    }
+    mesh.c[j]+=warm+glint;mesh.c[j+1]+=.64*warm+.9*glint;mesh.c[j+2]+=.36*warm+.76*glint;
+   }
   }
   mesh.castRevision++;
   return mesh;

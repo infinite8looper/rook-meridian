@@ -1,6 +1,6 @@
 # Hearth · fitting the handover to keyframes
 
-[Dialogue excerpt](http://127.0.0.1:9222/handover/voice.mp4) · [Silent](http://127.0.0.1:9222/handover/turn.mp4) · [Opening](http://127.0.0.1:9222/handover/index.html) · [Look down](http://127.0.0.1:9222/handover/attention/index.html) · [Push](http://127.0.0.1:9222/handover/slide/index.html) · [Mouth studies](http://127.0.0.1:9222/jaws/index.html) · [Source studies and export](MOTOR-CAST.md)
+[Dialogue excerpt](http://127.0.0.1:9222/portrait/voice.mp4) · [Silent](http://127.0.0.1:9222/portrait/turn.mp4) · [Opening](http://127.0.0.1:9222/portrait/index.html) · [Look down](http://127.0.0.1:9222/portrait/attention/index.html) · [Push](http://127.0.0.1:9222/portrait/slide/index.html) · [Mouth studies](http://127.0.0.1:9222/jaws/index.html) · [Source studies and export](MOTOR-CAST.md)
 
 This is an unapproved development study. Jeremy redirected the process after the earlier animated handover looked unnatural. In each scene, finish and inventory the models first. Generate a starting image from the model references. Fit the entire set, cast and camera to that image. Generate subsequent poses from the **same opening image**, fit their changes in three dimensions, then interpolate. Review the resulting animation before expanding this process to another room.
 
@@ -22,12 +22,14 @@ costume=$(mktemp -d)
 ROOK_LISTENING_FIST=1 ROOK_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" rook
 KADE_TURNED_CUFF=1 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 node scripts/play/bake-motor-cast.mjs "$reviews" "$costume" kade
 MOTOR_CAST_DIR="$costume" node scripts/play/bake-motor-pigment.mjs "$reviews" "$costume" rook kade
-node scripts/play/motor-blocking.mjs "$out/handover" "$costume" --voice --sweep
+node scripts/play/motor-blocking.mjs "$out/portrait" "$costume" --voice --sweep --supersample --workers=6
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$out" && node "$server" 9222)
 ~~~
 
-The 160 frames cover 0 through 2.65 s at 60 Hz, ending during Kade's line. The --movie switch makes a silent movie. The --voice switch also muxes the matching recording from VoiceBank into a second file. Neither starts playback. Both use the audio timing for articulation. The software renderer samples the full 1672 × 941 field, then the encoder adds one row for 4:2:0 video. Every image on the 3D side is generated anew. Keep the reference art outside the runtime and do not use the movie as an input to the next capture.
+The 160 frames cover 0 through 2.65 s at 60 Hz, ending during Kade's line. The --movie switch makes a silent movie. The --voice switch also muxes the matching recording from VoiceBank into a second file. Neither starts playback. Both use the audio timing for articulation. The tailored study uses --supersample for a 3344 × 1882 raster resolved to 1672 × 941. The encoder pads one row for 4:2:0 video. Omit --workers=6 for sequential rendering on smaller machines. Each worker owns a complete, separate game VM. The parent encodes the resulting frames in order. Every image on the 3D side is generated anew. Keep the reference art outside the runtime and do not use the movie as an input to the next capture.
+
+Select the opening, glance or push, then use the divider to compare the painted guide with the 3D still. Choose a close-up of either actor or the hands. Play or step one frame at a time. Each guide stays fixed during playback. Frame numbers start at zero. Compare 0, 64 and 159 to the three keys. The second still is exactly 1.06 s, between video frames 63 and 64. Use Back to still for measured landmarks. Sound starts off. When giving feedback, record the study folder, reference, frame and feature so comments stay with the right version.
 
 ## Establish the first frame
 
@@ -51,7 +53,7 @@ In profiles.json the hair measurements are the left, top, right, minimum x+y and
 2. Use the connected right forearm under Kade’s uniform. The cuff, its facing, bindings and strap roll together. The 40 edges of the liner at the wrist meet 80 on the hand. Subdivide that boundary once, register the resulting pairs in the neutral mesh, and give the two sides identical wrist motion and shared normals. Keep their pigment charts separate.
 3. Mark garment bounds in sleeves.json in left, top, right, bottom order. Use null for a hidden side. These bounds are estimates from the reference paintings. Some cover only the visible part of a garment. Compare the deformed cloth and armor after inverse kinematics, using the same lens as the shot. The Python solver sends controls to the game rig through a Node worker. It measures the actual posed vertices without drawing the hall for each trial.
 4. Each shoulders.json row begins with clavicle yaw and elevation, then elbow swivel in radians. Braced hands add X and Z offsets in metres and pitch, roll and yaw changes in radians. The pushing hand adds just a yaw offset. Pin a point on the index pad in the key’s frame and pivot the hand around that point. Use the same smooth time curve for the moving shoulder, hand and plate. Sample intervening times inside the solver so the cuff clears the counter during the reach.
-5. Regenerate fit.json, then grip.json, then shoulders.json in that order. Each command reads the preceding **checked-in** file. If a result changes, inspect it and update the corresponding input before continuing. Verify both costumes. The optional full render tests need the study assets.
+5. Regenerate fit.json, then grip.json, then shoulders.json and portraits.json in that order. Each command reads the preceding **checked-in** file. If a result changes, inspect it and update the corresponding input before continuing. Verify both costumes. The optional full render tests need the study assets.
 
 ~~~sh
 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-blocking.py > "$out/fit.json"
@@ -60,16 +62,26 @@ uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play
 diff -u docs/reference/motor-pool/grip.json "$out/grip.json"
 uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-sleeves.py "$costume" > "$out/shoulders.json"
 diff -u docs/reference/motor-pool/shoulders.json "$out/shoulders.json"
-ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test tests/motor-blocking.test.mjs tests/motor-cast.test.mjs
+uv run --no-project --with scipy==1.18.1 --with numpy==2.5.5 python scripts/play/fit-motor-blocking.py --portraits > "$out/portraits.json"
+diff -u docs/reference/motor-pool/portraits.json "$out/portraits.json"
+ROOK_FIT_ART=1 ROOK_FIT_COSTUME="$costume" node --test tests/motor-blocking.test.mjs tests/motor-cast.test.mjs tests/motor-comparison.test.mjs
 ~~~
 
 Inspect the new solve before replacing fit.json. The renderer writes marks.json in all three comparison folders. Compare the target pixels to the actual posed joints and separately read the minimum sleeve and hand heights above the top in millimetres. The hand on the raised plate must clear the metal table. Check contact with the enamel independently. A projection can fit while a sleeve cuts the other arm or a finger floats. With --sweep, inspect sweep.json for each of the 160 samples. The heights are in millimetres. Check the minimum gap to the table for all sleeves and palms, the lowest fingertip relative to the enamel, the clearance from Rook along the slide axis, and the triangle intersections with the raised parts of the key. The tailored sweep also measures the largest gap along the 80 wrist pairs. At each of the three keys the hands field in marks.json counts strict triangle crossings within each hand. The test excludes shared vertices and coplanar contact. Crossings between hands and sleeves and self-intersections between keys still need separate checks.
 
 The 36 projected shoulder, elbow and wrist centres averaged 40.3 px of error in the earlier [motion study](http://127.0.0.1:9222/motion/index.html), with a maximum of 62 px. In the tailored study these values are 30.5 and 45 px. A trial with smaller error let the fingers cross. This measurement includes inferred joint centres and repeated marks between the opening and the glance. It does not quantify overall image similarity.
 
+## Faces through the turn
+
+For each actor solve all three keys together with the same camera, body poses and hands. Use --measure --heads to obtain skull pivots from the runtime. The first three numbers per pose in portraits.json are head angles in radians. The last three move the skull in room axes in metres. Distribute that translation along the neck to keep the collar fixed. Constrain gaze to the partner or plate. Drive the lids over the curved eyes, keep the brows separate, then measure the rendered opening between the deformed lid margins. The reference marks point at visible eyes, so a hidden globe centre can give a misleading score in profile.
+
+The 24 marks include both lid midpoints, the nose and a skull-fixed upper lip pin on each actor at each key. On the 1672 × 941 canvas the mean distance fell from 14.43 px in [the prior fit](http://127.0.0.1:9222/handover/index.html) to 6.50 px. The worst fell from 23.26 to 15. Using the old globe centres with the same nose and lip pins, mean error rose from 11.21 to 12.08 px. The solver estimates where the eye opens, while the check measures actual posed lid vertices. Both use the same three paintings. Neither measures performance on new frames, a moving jaw or the whole image. Check the movement separately. For each mark, subtract its start position from its end position in the guide and in the 3D shot. Measure the distance between these two displacement vectors. Averaged across the eight facial marks, the opening to glance error fell from 11.23 to 4.63 px and the glance to push error fell from 6.93 to 4.57 px. These endpoint checks do not establish the timing between the keys. The arm measurements did not change in this pass.
+
 ## Open-mouth checks for every speaking actor
 
-Use front and three-quarter views at rest and at half and full jaw opening, then check the actual recorded line at conversational distance. In this pilot the two dental arches, tongue, gums, lining and throat are real geometry. The donor is the existing CC0 MakeHuman dental and tongue data in src/crew-mouth-anatomy.js. The upper teeth stay on the skull. The lower arch travels with the jaw. The tongue moves more at the tip than at the root. Independent phonetic tongue motion remains open. Preserve the lip topology during decimation. The former coarse crew export fused the lips into a sheet. Check for holes or lit scenery through the corners, teeth showing through skin, and the lower lip meeting the teeth in speech. Review other character renderers in turn. The four motor-pool exports do not certify the other cast or the earlier booth and apron rigs.
+Use front and three-quarter views at rest and at half and full jaw opening, then check the actual recorded line at conversational distance. In this pilot the two dental arches, tongue, gums, lining and throat are real geometry. The donor is the existing CC0 MakeHuman dental and tongue data in src/crew-mouth-anatomy.js. The upper teeth stay on the skull. The lower arch travels with the jaw. The tongue moves more at the tip than at the root. Kade's rehearsal uses the recorded line's articulation track for tongue lift and extension. The other three mouths still need individual dialogue checks. Preserve the lip topology during decimation. The former coarse crew export fused the lips into a sheet. Check for holes or lit scenery through the corners, teeth showing through skin, and the lower lip meeting the teeth in speech. Review other character renderers in turn. The four motor-pool exports do not certify the other cast or the earlier booth and apron rigs.
+
+In the tailored sweep inspect speech.gap in millimetres. Project the central lip edges onto the moving head's up axis. Negative means overlap along that axis. On Kade's 18 samples with press at least 0.69, the original lip compression gave up to 1.69 mm of overlap. Allowing the jaw clearance behind the lips reduced this to under 0.08 mm. At frame 64 the gap is about 4.53 mm between the two P closures. This tests central separation against the recorded cues. Inspect the corners, tongue, teeth and audible timing separately.
 
 ## Open work before adoption
 

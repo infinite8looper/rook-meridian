@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+
+const html=readFileSync('scripts/play/motor-blocking.html.in','utf8');
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+
+// Exercise the exported viewer's controller without a browser or audio
+// device. Decoder seeking and playback still require visual review.
+async function page(time=0,{silent=true,voice=true}={}){
+ const elements={};
+ function element(){
+  return {childNodes:[],append(n){this.childNodes.push(n)},setAttribute(k,v){this[k]=v},
+   insertAdjacentHTML(_where,xml){this.html=(this.html||'')+xml},
+   style:{setProperty(k,v){this[k]=v}},hidden:false,value:'',paused:true,
+   pause(){this.paused=true},play(){this.paused=false;this.onplay()}};
+ }
+ for(const [,id] of html.matchAll(/\bid="(\w+)"/g))elements[id]=element();
+ elements.clip.hidden=true;elements.clip.muted=true;elements.player.hidden=true;
+ elements.region.value='wide';elements.rate.value='1';
+ const data={time,keys:[['','Opening',0],['attention/','Looking down',1.06],['slide/','Sliding the key',2.65]],
+  measured:{kadeeyeL:{target:[3,7],actual:[23,18],error:23}},
+  surfaces:{kadeLidsL:{target:[3,7],actual:[5,7],delta:[2,0]}}};
+ const document={getElementById:id=>elements[id],createElement:element,addEventListener(){}};
+ const fetch=async path=>path==='marks.json'?{json:()=>data}:{ok:path.endsWith('voice.mp4')?voice:silent};
+ runInNewContext(script,{document,fetch,requestAnimationFrame(){}});
+ await new Promise(resolve=>setImmediate(resolve));
+ return elements;
+}
+
+test('the review holds the selected guide while stepping and only plays on request',async()=>{
+ const ui=await page(1.06);
+ assert.equal(ui.clip.src,'../voice.mp4');
+ assert.equal(ui.clip.paused,true);
+ assert.equal(ui.clip.muted,true);
+ assert.equal(+ui.frame.value,64);
+ assert.equal(+ui.frame.max,159);
+ assert.match(ui.dots.html,/cx="5" cy="7"/);
+ ui.region.value='kade';ui.region.onchange();
+ assert.match(ui.scene.style.transform,/scale\(2.25\)/);
+ assert.ok(Math.abs(parseFloat(ui.scene.style['--at'])-(53+50/2.25))<.001);
+ ui.next.onclick();
+ assert.equal(+ui.frame.value,65);
+ assert.equal(ui.marks.disabled,true);
+ assert.equal(ui.clip.paused,true);
+ assert.equal(Math.floor(ui.clip.currentTime*60),65);
+ ui.prev.onclick();assert.equal(+ui.frame.value,64);
+ ui.frame.value=159;ui.next.onclick();assert.equal(+ui.frame.value,159);
+ ui.rate.value='.25';await ui.play.onclick();
+ assert.equal(+ui.frame.value,0);assert.equal(ui.clip.paused,false);
+ assert.equal(ui.clip.playbackRate,.25);
+ ui.sound.onclick();assert.equal(ui.clip.muted,false);
+ ui.still.onclick();
+ assert.ok(ui.clip.hidden&&ui.clip.paused);
+ assert.equal(ui.marks.disabled,false);
+ assert.equal(+ui.frame.value,64);
+});
+test('the review also supports silent films and stand-alone stills',async()=>{
+ const silent=await page(0,{voice:false});
+ assert.equal(silent.clip.src,'turn.mp4');assert.ok(silent.sound.hidden);
+ silent.prev.onclick();assert.equal(+silent.frame.value,0);
+ const still=await page(0,{voice:false,silent:false});
+ assert.ok(still.player.hidden);assert.ok(still.clip.hidden);
+});

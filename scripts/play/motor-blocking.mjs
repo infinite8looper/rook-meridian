@@ -2,15 +2,17 @@
 // mutates gameplay geometry, the neutral archives or another review frame.
 import {existsSync,readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {fitLids,lidCentres,lipGap} from './motor-portrait.mjs';
 import {drape,probe} from './motor-drape.mjs';
 import {crossings} from './cast-crossings.mjs';
 import {game} from '../game-vm.mjs';
 import {benchRenderer} from './airframe-review.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
+import {Worker,parentPort,workerData} from 'node:worker_threads';
 import {execFileSync} from 'node:child_process';
 
 const source='docs/reference/motor-pool',read=name=>JSON.parse(readFileSync(join(source,name)));
-const grip=read('grip.json'),targets=read('targets.json'),width=1672,height=941;
+const portraits=read('portraits.json'),grip=read('grip.json'),targets=read('targets.json'),width=1672,height=941;
 const run=game(),V=run('V'),shift=5.82,origin=[93+shift,0,3],world=p=>V.add(origin,p);
 run('const Math=globalThis.Math');
 // Travel along the installed cross rail before building the gantry.
@@ -22,7 +24,8 @@ const profiles=read('profiles.json'),handGuide=profiles.hand;
 function measure(){
  const cast=run('motorCast'),skeletons={};
  for(const role of ['rook','kade']){
-  const {bones,meta,orbits,xyz,press}=cast.install(role,readFileSync(cast.path(role)));
+  const m=cast.install(role,readFileSync(cast.path(role)));
+  const {bones,meta,orbits,xyz,press}=m;
   let i=1;
   for(let j=1;j<xyz.length;j+=3)if(xyz[j]>xyz[i])i=j;
   // End of Kade's press in bind space. The pressed fingers have a
@@ -39,6 +42,17 @@ function measure(){
   skeletons[role]={file:cast.path(role),bones,grasp,lip,chin:meta.joints['face-152'],
    ear:ears[role],nose:meta.joints['face-1'],neck:[lip[0],lip[1]-.052,.01],
    eyeR:orbits[0].center,eyeL:orbits[1].center,hair:[...xyz.slice(i-1,i+2)]};
+  if(process.argv.includes('--heads')){
+   // Read the actual skull pivot after the foot solver has lowered
+   // the pelvis. The rig can shorten the stance on either side.
+   const fitted=read('fit.json');
+   skeletons[role].pivots=[fitted[role],role==='rook'?fitted.rook:fitted.slide.kade].map(({chest,belt,head})=>{
+    const pos=[belt[0],0,belt[2]],yaw=chest[0];
+    cast.draw({role,pos,yaw,restHands:true,marks:{chest,belt,head,arms:[]},look:[1,1,1]},0,{mesh(){}});
+    const f=m.frames[1],pivot=skeletons[role].neck;
+    return runMount([0,4,8].map(k=>V.dot(f.slice(k,k+3),pivot)+f[k+3]),pos,V.basis(yaw),1);
+   });
+  }
  }
  run("p=newPilot('classic');spawnLocal()");
  const room=run('parkedLoaner()');
@@ -148,11 +162,33 @@ function pose(room,fit,time){
   actor.marks={chest:rook?chest:V.mix(chest,reach.chest,lean),
    belt:world(rook?belt:V.mix(belt,reach.belt,lean)),
    head:V.mix(down,rook?end.rook:reach.head,phase(time,rook?1.38:1.92,rook?2.64:2.55)),arms};
-  if(armFit)drape(actor,models,wardrobe,armFit,push);
+  if(armFit){
+   drape(actor,models,wardrobe,armFit,push);
+   fitLids(models[actor.role]);
+   const keys=portraits[actor.role];
+   const follow=phase(time,rook?1.38:1.92,rook?2.64:2.55);
+   const neck=keys.opening.map((x,i)=>{
+    const lowered=x+(keys.attention[i]-x)*turn;
+    return lowered+(keys.slide[i]-lowered)*follow;
+   });
+   actor.marks.head=neck.slice(0,3);
+   actor.marks.neck=neck.slice(3);
+   if(!rook&&actor.speech){
+    // The painting shows a parted lip on the intake of breath.
+    // Keep the recorded consonant closures and line timing intact.
+    actor.brow=.54-.32*turn+.21*follow;
+    const seal=Math.min(1,(actor.speech.press||0)/.7);
+    // Kade's rest lip surfaces already touch. Allow the soft tissue
+    // to close before the teeth meet. At full pressure the 1.6 mm
+    // clearance offsets compression on both sides of her lip seam.
+    actor.jaw=Math.min(.92,actor.jaw*1.67+.075+.049*seal);
+   }
+  }
   actor.fold=actor.settle=0;
   actor.pos=world([belt[0],0,belt[2]]);
   actor.yaw=chest[0];actor.sight=null;
-  actor.look=rook?world([.81,1.423,.536]):world([.883,1.471,-.104]);
+  actor.look=armFit?world(portraits[rook?'kade':'rook'].eyes):
+   rook?world([.81,1.423,.536]):world([.883,1.471,-.104]);
   // Kade's hand is controlled by the contact on the plate.
   actor.look=V.mix(actor.look,room.tag,eyes);
   actor.press=rook?0:1;
@@ -227,10 +263,15 @@ if(costume&&existsSync(join(costume,'kade-19.bin'))){
 const fitting=process.argv.includes('--fit-arms');
 const armFit=wardrobe?.kade&&!fitting&&existsSync(join(source,'shoulders.json'))?read('shoulders.json'):null;
 const assets=studyAssets('.',{fromSource:true,overrides}),cache=new Map(),fit=read('fit.json');
+// Double the actual raster resolution, retaining the same sensor,
+// projection, camera and native pixel coordinates for all measurements.
+const samples=process.argv.includes('--supersample')?2:1;
+const rasterSize=width*samples+'x'+height*samples;
+const resolveFrame=samples===2?['scale='+width+':'+height+':flags=area']:[];
 const frame=benchRenderer(run,file=>{
  if(!cache.has(file))cache.set(file,assets.decode(file));
  return cache.get(file);
-},width,height,{wardrobe,adjust(r,m){room=r;models=m;pose(room,fit,time)}});
+},width*samples,height*samples,{wardrobe,adjust(r,m){room=r;models=m;pose(room,fit,time)}});
 const attention=read('attention.json'),slide=read('slide.json');
 function take(t){
  time=t;
@@ -255,7 +296,7 @@ if(fitting){
 const keys=[['','Opening',0],['attention/','Looking down',attention.seconds],['slide/','Sliding the key',slide.seconds]];
 // Read the actual skinned surfaces again. These checks intentionally
 // bypass the optimizer's rest-pose approximation and convex hull.
-function surfaceErrors(name){
+function surfaceErrors(name,reference){
  const guide=profiles[name],results={};
  const {basis,eye,fov}=room.camera,f=height/(2*Math.tan(fov/2));
  for(const a of room.cast.filter(a=>a.restHands)){
@@ -285,6 +326,10 @@ function surfaceErrors(name){
    results[role+id]={actual,target,delta:actual.map((v,i)=>v-target[i])};
   }
   compare('Crown',crown,guide[role].rim);
+  lidCentres(models[role]).forEach((point,i)=>{
+   const side=i?'L':'R';
+   compare('Lids'+side,project(point),reference[role+'eye'+side].slice(0,2));
+  });
   compare('Ear',face(ears[role]),guide[role].ear);
   compare('Chin',face(meta.joints['face-152']),guide[role].chin);
   if(role==='rook')compare('Hand',rim,handGuide);
@@ -316,16 +361,26 @@ function handCrossings(){
 function compare(folder,name,t,reference){
  mkdirSync(folder,{recursive:true});
  const pixels=take(t);
- const png=execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',width+'x'+height,
-  '-i','pipe:0','-frames:v','1','-f','image2pipe','-c:v','png','pipe:1'],{input:pixels,maxBuffer:12e6});
+ const png=execFileSync('ffmpeg',['-v','error','-f','rawvideo','-pixel_format','rgba','-video_size',rasterSize,
+  '-i','pipe:0',...(resolveFrame.length?['-vf',resolveFrame[0]]:[]),'-frames:v','1','-f','image2pipe','-c:v','png','pipe:1'],{input:pixels,maxBuffer:12e6});
  const result=report(room,models,reference);
  if(armFit)result.hands=handCrossings();
  writeFileSync(join(folder,'render.png'),png);
  copyFileSync(join(source,name+'.png'),join(folder,'reference.png'));
- writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,surfaces:surfaceErrors(name),time:t,keys},null,2));
+ writeFileSync(join(folder,'marks.json'),JSON.stringify({...result,surfaces:surfaceErrors(name,reference),time:t,keys},null,2));
  copyFileSync('scripts/play/motor-blocking.html.in',join(folder,'index.html'));
  console.log(name,'clearance above counter in mm [cloth, hand]',result.contacts);
  return result;
+}
+// One private game VM per worker. Only the parent writes comparison
+// files or touches the encoder. The rasterizer reuses its framebuffer.
+if(workerData?.motorFrame){
+ parentPort.on('message',t=>{
+  const rgba=Uint8Array.from(take(t));
+  parentPort.postMessage(rgba,[rgba.buffer]);
+ });
+ await new Promise(resolve=>parentPort.once('close',resolve));
+ process.exit(0);
 }
 const first=compare(out,'opening',0,targets);
 const next=compare(join(out,'attention'),'attention',attention.seconds,{...targets,...attention});
@@ -418,7 +473,9 @@ function checkReach(){
     wristGap=Math.max(wristGap,1000*Math.hypot(p[a]-p[b],p[a+1]-p[b+1],p[a+2]-p[b+2]));
    }
   }
-  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap}:{})});
+  const speaker=r.cast.find(a=>a.role==='kade');
+  const mouth=armFit?{...speaker.speech,gap:lipGap(models.kade),jaw:speaker.jaw}:null;
+  stats.push({age,pad,hits,contacts,rook,edge:edge*1000,kade,plate:measured.plate.actual,...(armFit?{wristGap,speech:mouth}:{})});
  }
  writeFileSync(join(out,'sweep.json'),JSON.stringify(stats));
 }
@@ -429,16 +486,32 @@ if(process.argv.includes('--movie')||process.argv.includes('--voice')){
  // are used only in the viewer. No screen-space image blending.
  const {spawn}=await import('node:child_process'),{once}=await import('node:events');
  const fps=60,n=Math.ceil(slide.seconds*fps),file=join(out,'turn.mp4');
+ const count=Number(process.argv.find(x=>x.startsWith('--workers='))?.split('=')[1]??1);
+ if(!Number.isInteger(count)||count<1||count>8)throw Error('Use --workers=1 through --workers=8');
  const ff=spawn('ffmpeg',['-nostdin','-v','error','-y','-f','rawvideo','-pixel_format','rgba',
-  '-video_size',width+'x'+height,'-framerate',String(fps),'-i','pipe:0','-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2',
+  '-video_size',rasterSize,'-framerate',String(fps),'-i','pipe:0','-vf',[...resolveFrame,'pad=ceil(iw/2)*2:ceil(ih/2)*2'].join(','),
   '-c:v','libx264','-crf','14','-pix_fmt','yuv420p','-movflags','+faststart',file],{stdio:['pipe','ignore','inherit']});
  const done=once(ff,'close');
+ const pool=[];
  try{
-  for(let i=0;i<=n;i++){
-   const rgba=take(Math.min(slide.seconds,i/fps));
-   if(!ff.stdin.write(Buffer.from(rgba)))await once(ff.stdin,'drain');
+  // Bound the pending frame buffers and emit in order even if
+  // independent shots finish in a different order.
+  if(count>1)for(let i=0;i<count;i++){
+   pool.push(new Worker(new URL(import.meta.url),{argv:process.argv.slice(2),workerData:{motorFrame:true}}));
   }
- }finally{ff.stdin.end()}
+  for(let i=0;i<=n;i+=count){
+   const times=Array.from({length:Math.min(count,n+1-i)},(_,k)=>Math.min(slide.seconds,(i+k)/fps));
+   const frames=pool.length?await Promise.all(times.map(async(t,k)=>{
+    const ready=once(pool[k],'message');
+    pool[k].postMessage(t);
+    return (await ready)[0];
+   })):[take(times[0])];
+   for(const rgba of frames)if(!ff.stdin.write(Buffer.from(rgba)))await once(ff.stdin,'drain');
+  }
+ }finally{
+  ff.stdin.end();
+  await Promise.all(pool.map(w=>w.terminate()));
+ }
  const [code]=await done;
  if(code)throw Error('Video encoder exited with '+code);
  console.log(file,n+1,'frames at',fps,'fps');

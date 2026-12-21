@@ -366,6 +366,10 @@ class SpaceRenderer{
     // the timed facial controls. Match deform() in motor-cast.js.
     if(castRows[2].x>0.){
      vec4 act=castRows[0],lips=castRows[1];
+     vec4 face=castRows[2];
+     float d=castControls.w*aSpeechN.y;
+     point.z+=d*(aP.y-face.y-.5*d)*face.z;
+     point.yz+=vec2(.0045,.003)*(face.w*4.*(aSpeechN.z-f));
      float lip=aPanel.z;
      bool upper=aP.y>1.609;
      float width=upper?act.y:act.x+.62*act.z-.35*act.w;
@@ -392,6 +396,15 @@ class SpaceRenderer{
    float light=(portrait?1.22:f==2.?.765:.91)+.22*day;
    float fill=portrait?.061*sqrt(facing):0.;
    col=aC*light+fill*vec3(.82,.95,1.08)+edge*vec3(.79,.96,1.26)+gloss*vec3(1.,.89,.8);
+   if(castRows[2].z>0.&&aP.y>1.32){
+    float shade=1.-.41*clamp(-aSpeechN.y*14.,0.,1.);
+    float grazing=max(0.,dot(wn,vec3(-.435,.51,-.742)));
+    float warm=f==1.?grazing*(.055+.29*(1.-facing)*(1.-facing)):f==2.?.058*shade*(.54+grazing):0.;
+    float glint=0.;
+    if(aSpeech.x==66.||aSpeech.x==67.)
+     glint=.52*pow(max(0.,dot(wn,normalize(view+vec3(0.,.195,0.)))),164.);
+    col=col*shade+vec3(1.,.64,.36)*warm+vec3(1.,.9,.76)*glint;
+   }
   }
   #endif
   void main(){
