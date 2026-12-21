@@ -1,0 +1,12 @@
+{
+  "at": 26,
+  "width": 1672,
+  "height": 941,
+  "marks": {
+    "porterHead": [396,333], "orderlyHead": [1185,329], "patientHead": [575,505], "rookHead": [750,323],
+    "porterFar": [460,545], "porterNear": [511,561], "orderlyFar": [1066,490], "orderlyNear": [1145,502],
+    "headFarWheel": [558,776], "headNearWheel": [672,839],
+    "footNearWheel": [1046,754],
+    "headRail": [693,544], "footRail": [1053,515]
+  }
+}
