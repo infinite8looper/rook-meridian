@@ -112,6 +112,15 @@ test('each Vale chapter ending in space offers Dispatch or a radio briefing and 
  for(const n of endings){
   run(`p=newPilot('register');p.chapter=${n};p.system=Story[p.chapter-1].system;p.port=null;p.visited.push(p.system);
     spawnLocal();enterFlight();routeEnd=null;focusId=null;`);
+  if(n===6){
+   assert.ok(run('valeBerth()&&valeHelmControl().key==="radio"'));
+   assert.match(run('independentBrief()'),/Ena is on the line.*Accept by radio.*The Third Vale/);
+   run("const enaOffer=valeHelmControl().action;routeEnd='New York';doAction(enaOffer)");
+   assert.ok(run("!p.mission&&!valeHelmControl()"));
+   run("routeEnd=null;doAction(enaOffer);doAction('skip');save();startPilot('register')");
+   assert.ok(run("p.chapter===6&&p.mission.index===6&&obj()?.destination&&chartedPath(p.system,p.mission.system).length>1"));
+   continue;
+  }
   if(n===12){
    assert.equal(run("valeBerth()"),undefined);
    assert.match(run("independentBrief()"),/Accept by radio.*In Good Order/);

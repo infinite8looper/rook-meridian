@@ -963,6 +963,24 @@
       case 'hit': n(0,'bandpass',2700,340,.16,.32,1.4);t(0,'sine',104,39,.13,.18);break;
       case 'shield': t(0,'sine',470,205,.19,.14);t(.01,'triangle',745,318,.24,.14,.009,-p,1700);n(0,'bandpass',3500,660,.16,.18,2.2);break;
       case 'explosion': t(0,'sine',105,22,.88,.50);n(0,'lowpass',5200,160,.9,.69,.5);n(.10,'bandpass',1000,220,1.04,.32,1.9);break;
+      case 'carbonReference':{
+        // Three sample pips alternate across the receiving forks.
+        for(const at of [.06,.46,.86]){
+          t(at,'sine',440,440,.31,.058,.013,at===.46?.35:-.35);
+          t(at,'sine',881,880,.14,.023,.006);
+        }
+        t(1.36,'sine',440,440,.81,.07,.019);
+        t(1.36,'sine',1318,1320,.63,.021,.017);
+        break;
+      }
+      case 'carbonPlate':{
+        // The loose plate beats against its own mounting. A quieter,
+        // slightly higher mode gives the same identifying buzz each time.
+        for(const [f,v] of [[246.94,.097],[250.1,.052],[495,.033],[764,.026],[1232,.017]])
+          t(0,'sine',f*1.012,f,1.29,v,.011);
+        for(let j=0;j<6;j++)n(.061+j*.146,'bandpass',1530,610,.058,.049/(1+j*.31),1.3,.002);
+        break;
+      }
       case 'routeKnocks':{
         for(const [at,hz,side] of [[.09,461,-.29],[.51,392,.29]]){
           n(at,'bandpass',2310,630,.054,.083,1.1,.003);

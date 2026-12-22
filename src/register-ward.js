@@ -56,7 +56,7 @@ function saveRegisterCases(){
  const site=registerRecoverySite(m);
  if(!site)return;
  for(const e of world){
-  const id=e.wardCase||e.condenser||e.claimCase||e.bidCase;
+  const id=e.wardCase||e.condenser||e.claimCase||e.bidCase||e.acousticSample;
   if(e.dead||!id)continue;
   const record=site.cases[id-1];
   record.pos=e.pos.slice();
@@ -65,6 +65,7 @@ function saveRegisterCases(){
  }
 }
 function registerRecoverySite(m){
+ if(carbonLeg(m))return m.arraySite;
  if(auctionLeg(m))return m.exchange;
  if(underSealLeg(m))return m.sealSite;
  if(longWardLeg(m))return m.wardSite;
@@ -73,11 +74,16 @@ function registerRecoverySite(m){
 function recoveryRecord(e){
  const m=p.mission;
  if(m&&m.system===p.system&&step()?.kind==='salvage')
-  return registerRecoverySite(m)?.cases[(e.wardCase||e.condenser||e.claimCase||e.bidCase)-1];
+  return registerRecoverySite(m)?.cases[(e.wardCase||e.condenser||e.claimCase||e.bidCase||e.acousticSample)-1];
 }
 function collectRecoveryCase(e){
  const record=recoveryRecord(e);
  if(e.dead||!record||record.aboard)return;
+ if(e.acousticSample){
+  const station=carbonStations[e.acousticSample-1];
+  record.time=station.arrival+station.skew;
+  log('Receiver '+'ABC'[e.acousticSample-1]+' · '+record.time+' ns on its own clock · '+(p.mission.n===2?'Ready to calibrate at the dish.':'Keep the original timing.'));
+ }
  record.aboard=true;
  e.dead=true;
  if(flight.auto===e.id)flight.auto=null;

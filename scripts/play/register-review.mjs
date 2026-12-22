@@ -7,7 +7,7 @@ import {join,resolve} from 'node:path';
 import {portableFormat} from './seed-chapter.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
-const [directory,source,repairPilot,midcourse,ward,bond,water,opening,recovery,auction,relief]=process.argv.slice(2);
+const [directory,source,repairPilot,midcourse,ward,bond,water,opening,recovery,auction,relief,acoustics]=process.argv.slice(2);
 if(!directory||!source||existsSync(directory))throw Error('Supply a new review directory and the saved-pilot directory from register-escort.mjs');
 const base=resolve(directory),site=join(base,'site');
 mkdirSync(base,{recursive:true});
@@ -89,6 +89,16 @@ if(relief)starts.unshift(
  entry('greyhaven','5-dock','Deliver the recording','Press N then F3. Let the autopilot dock at Greyhaven to see the two versions of the manifest.',relief),
  entry('carbon','5-dispatch','Meet Ena Senda','Open Dispatch and accept Carbon Copy to follow the signal to Scholar’s Reach.',relief)
 );
+if(acoustics)starts.unshift(
+ entry('spectrum','6-launch','Carbon Copy','Compare the empty instrument with the three aligned signals. Watch for the loose plate aft of the white cross. Skip the opening to hear what Ena found.',acoustics),
+ entry('triangle','6-salvage','Recover the recordings','Use Recover cargo in Orders for the nearest capsule. To choose another use Contacts, Loot, Target only, then E.',acoustics),
+ entry('tether','6-extend','Watch the beam extend','The first sample is already under tow. Watch the tether pull it into the ship, then check the new order.',acoustics),
+ entry('sample','6-last','Retrieve the last capsule','Use Orders to approach the last recording, then select the reference transmitter.',acoustics),
+ entry('forks','6-approach','Scan the transmitter','Choose Scan target. Listen for three pings and watch the fork lights before the attack.',acoustics),
+ entry('protect','6-duel','Defend the array','The attackers and your target lock retain their damage and position. R selects a hostile. Right click fires.',acoustics),
+ entry('bearing','6-finish','Find the bearing','Defeat the last attacker. Watch the three traces align as Ena plays back the loose plate.',acoustics),
+ entry('ena','6-handoff','Answer Ena','Accept The Third Vale by radio in Orders, or dock for supplies and use Dispatch.',acoustics)
+);
 if(repairPilot)starts.push({id:'repairs',file:repairPilot,title:'Service stop',note:'Open Orders and dock at Cedar Gate, or take the gate to Rift-5.'});
 execFileSync(process.execPath,['scripts/build.mjs','--output',site],{stdio:'inherit'});
 await reviewStarts(site,starts);
@@ -99,7 +109,7 @@ writeFileSync(file,html.replace(hook,hook+`
      // End-of-combat attitude can leave the case behind the cockpit.
      // Use the normal controls to turn. Leave recovery to the reviewer.
      if(id==='receipt'){keyFlight('KeyN',{});keyFlight('F2',{})}
-     const index={district:4,exchange:3,reader:2,minute:0,shift:1,customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
+     const index={spectrum:5,district:4,exchange:3,reader:2,minute:0,shift:1,customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
      if(Number.isInteger(index)){
       const chapter=Story[index];
       playScene(chapter.scenes,chapter,()=>playScene(chapter.outro,chapter,()=>{mode='home';location.reload()}));

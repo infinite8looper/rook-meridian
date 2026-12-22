@@ -768,8 +768,11 @@ function valeDispatch(){
  if(p?.slot!=='register'||p.mission||!p.chapter)return;
  const next=Story[p.chapter];
  if(!next)return;
- const berth=p.port?null:valeBerth();
- const where=p.port?'Open Dispatch':berth?'Dock at a port and open Dispatch':'No known berth available. Accept by radio';
+ // Ena is still on the channel after identifying Vale’s launch. A pilot can
+ // answer here, or make a service stop before accepting at any Dispatch.
+ const linked=p.chapter===6&&p.system===Story[5].system;
+ const berth=p.port||linked?null:valeBerth();
+ const where=p.port?'Open Dispatch':linked?'Ena is on the line. Accept by radio':berth?'Dock at a port and open Dispatch':'No known berth available. Accept by radio';
  return {berth,title:next.title,hint:where+' → '+next.title+' · '+DisplayNames.text(next.system)+'.'};
 }
 // The first call and last invitation frame a small, optional visit.
@@ -832,7 +835,9 @@ function valeLog(){
   esc(DisplayNames.text(p.mission.system))+'.</p>'+button('Show on local chart',offer.chart)+'</article>':'';
  const evidence=valeNotes.slice(0,p.chapter);
  if(valeRoundAvailable())evidence[evidence.length-1]+=valeRoundMemory()?' Vale settled up at Hearth.':' Vale still owes me that drink.';
- const notes=evidence.map((note,i)=>'<h3>'+esc(Story[i].title)+'</h3><p>'+esc(DisplayNames.text(note))+'</p>').reverse();
+ if(p.chapter>=6)evidence[5]+=' Bearing '+String(p.carbonBearing??carbonSignal.bearing).padStart(3,'0')+'°. I used to hate that rattle. I could listen to it all night.';
+ const notes=evidence.map((note,i)=>'<h3>'+esc(Story[i].title)+'</h3><p>'+esc(DisplayNames.text(note))+'</p>'+
+  (i===5?button('Play Ena’s recording','carbonplay','smallBtn'):'')).reverse();
  return stop+'<article class="card section"><span class="eyebrow">The Second Register · Rook’s notes</span>'+notes[0]+
   (notes.length>1?'<details><summary>Earlier evidence</summary>'+notes.slice(1).join('')+'</details>':'')+'</article>';
 }
@@ -1003,6 +1008,10 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
   const offer=valeServiceOffer();
   if(mode==='flight'&&offer?.action===action)maneuver('dock',offer.berth);
   if(mode==='menu'&&offer?.chart===action)showClassDestination(offer.berth);
+  return;
+ }
+ if(a==='carbonplay'){
+  if(p?.slot==='register'&&p.chapter>=6&&page==='log')sound('carbonPlate');
   return;
  }
  if(a==='valehelm'){

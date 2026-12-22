@@ -515,6 +515,8 @@ function drawContact(e,r,camera,t){
   const lamp=mountToWorld([0,0,1.9],e.pos,basis,e.scale);
   r.glow(lamp,simTime<e.safeUntil?'#74cbd5':'#ff9766',.5+.25*Math.sin(t*13));break;
  }
+ if(e.acousticArray){drawAcousticArray(r,e.pos,rot,t,p.mission.arraySite.elapsed);break}
+ if(e.acousticSample){drawAcousticSample(r,e.pos,rot,t,e.acousticSample);break}
  if(e.routeRecorder){drawFareRecorder(r,e.pos,rot,t,e.recorded?p.mission.fareRoute.age:-1);break}
  if(e.exchangeRelay){drawAuctionExchange(r,e.pos,rot,t,e.bidRead);break}
  if(e.auctionShell){drawAuctionCase(r,e.pos,rot,t);break}
@@ -583,6 +585,7 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
 }
 function renderWorld(camera,cinematic=false,foreground=null){
+ if(cinematic&&camera.carbon)return renderCarbon(renderer,camera);
  if(cinematic&&camera.fare)return renderFare(renderer,camera);
  if(cinematic&&camera.bid)return renderAuction(renderer,camera);
  if(cinematic&&camera.seal)return renderSeal(renderer,camera);
@@ -702,6 +705,7 @@ function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVo
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
+ if(p.slot==='register'&&ci.number===6&&ci.chapter===Story[5])return carbonCamera(ci,age);
  if(p.slot==='register'&&ci.number===5&&ci.chapter===Story[4])return fareCamera(ci,age);
  if(p.slot==='register'&&ci.number===4&&ci.chapter===Story[3])return auctionCamera(ci,age);
  if(p.slot==='register'&&ci.number===3&&ci.chapter===Story[2])return sealCamera(ci,age);
@@ -784,6 +788,7 @@ function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
  const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker==='Rook'?'Elias Rook':f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
+ if(p.slot==='register'&&c.chapter===Story[5]&&f!==c.chapter.scenes[0])ui.querySelector('.cineinfo')?.remove();
  if(p.slot==='register'&&c.chapter===Story[4]&&c.chapter.outro.includes(f))ui.querySelector('.cineinfo')?.remove();
  if(p.slot==='register'&&c.chapter===Story[3]&&!c.chapter.scenes.slice(0,2).includes(f))ui.querySelector('.cineinfo')?.remove();
  if(p.slot==='register'&&((c.chapter===Story[1]||c.chapter===Story[2])&&c.chapter.outro.includes(f)||
@@ -814,13 +819,13 @@ function valeBerth(){
  const berth=e=>e&&!e.dead&&!e.mission&&['station','planet'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&dockingAllowed(e);
  return berth(target())?target():nearest(world.filter(berth));
 }
-// The last two crossings can start with an empty battery rack. Offer
+// The customs job and the last two crossings can start with an empty rack. Offer
 // an ordinary paid stop only on the road, never during an engagement.
 // Derive the offer from the pilot and live contacts, including on reload.
 function valeServiceNeed(){
  const m=p?.mission;
  if(p?.slot!=='register'||m?.source!=='story'||m.index!==p.chapter||
-    (m.index!==11&&m.index!==12)||p.system===m.system)return;
+    (m.index!==6&&m.index!==11&&m.index!==12)||p.system===m.system)return;
  const low=Math.floor(ship().repairCapacity/4);
  if(p.bats<=low)return p.bats===1?'1 battery':p.bats+' batteries';
  if(p.bots<=low)return p.bots===1?'1 nanobot':p.bots+' nanobots';
@@ -874,6 +879,7 @@ function registerHint(st){
  const following=flight.auto!=null&&flight.auto===objectiveId;
  switch(st.kind){
   case 'scan':
+   if(obj()?.acousticArray)return following?'Approaching · Listen for the reference note':'N → E · Calibrate at the dish';
    if(obj()?.routeRecorder)return following?'Approaching · Listen for two knocks':'N → E · Read the route recorder';
    if(obj()?.exchangeRelay)return following?'Approaching · Read the outgoing bid':'N → E · Scan the exchange dish';
    if(obj()?.claimWreck)return following&&flight.autoMode==='use'?'Approaching · Listen for two pulses':'N → E · Read the paired signal';
@@ -885,6 +891,7 @@ function registerHint(st){
    }
    return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Nav → Objective (N) → Interact (E) to scan';
   case 'salvage':
+   if(carbonLeg(p.mission))return (obj()?.tractor?'Drawing in':'N → E · Recover')+' capsule '+('ABC'[obj()?.acousticSample-1]||'')+' · '+p.mission.n+' / 3 aboard';
    if(auctionLeg(p.mission))return obj()?.tractor?'Receipt tethered · Hold steady':'N → E · Retrieve the orange courier case';
    if(underSealLeg(p.mission))return (obj()?.tractor?'Reeling in':p.mission.n?'N → E · Recover the '+(obj()?.sealCell?'time':'stamp')+' cell':'N → E · Recover one or B for both in range')+' · '+p.mission.n+' / 2 sealed';
    if(waterLeg(p.mission))return (obj()?.tractor?'Reeling in':'N → E · Recover cylinder or B for all in range')+' · '+p.mission.n+' / 3 aboard';
@@ -906,7 +913,7 @@ function registerHint(st){
    }
    return following&&flight.autoMode==='formation'?'Holding formation · Stay within 500 m':'Objective (N) → Formation (F4) · Stay within 500 m';
   }
-  case 'kill':return (auctionLeg(p.mission)?'R · Clear the cutters to release the case · ':claimsFight(p.mission)?'R · Target claims ship · ':crossingMarkerLeg(p.mission)?'R · Target fighters · ':'Nearest hostile (R) · ')+p.mission.n+' / '+(st.count||1)+' cleared';
+  case 'kill':return (carbonLeg(p.mission)?'R · Protect the array · ':auctionLeg(p.mission)?'R · Clear the cutters to release the case · ':claimsFight(p.mission)?'R · Target claims ship · ':crossingMarkerLeg(p.mission)?'R · Target fighters · ':'Nearest hostile (R) · ')+p.mission.n+' / '+(st.count||1)+' cleared';
   default:return '';
  }
 }
