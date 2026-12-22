@@ -23,6 +23,7 @@ function damageEscort(e,damage,shieldDamage=damage,kind,player=false,mount=null,
  if(e.strikeRole==='support'){(p.mission.strike.ships.support??={}).health=e.health}else if(e.courierRole)(p.mission.courier.hulls??={})[e.courierRole]=e.health;else if(e.bomber!==undefined)p.mission.assault.bomberHull[e.bomber]=e.health;else if(e.freightSlot!==undefined)p.mission.convoy.hulls[e.freightSlot]=e.health;else if(e.rescue)p.mission.rescueHull=e.health;else rememberEscort(e);if(e.health>0){effect3D('shield',e.pos,10);return true}
  if(e.freightPods&&e.freightSlot!==undefined){igniteFoundryTransport(e);return true}
  e.dead=true;effect3D('detonation',e.pos,45);burst(e.pos,'#ff9a4c',24,50);soundAt('explosion',e.pos,{size:45});
+ if(e.registerLead&&registerReceptionLeg()){retryRegisterFleet(e);return true}
  if(e.terminalSupportSlot!=null){loseTerminalSupport(e);save();return true}
  if(depotRallyLoss(e))return true;
  if(e.strikeRole==='support'){failContract(e.name+' was lost before clearance.');return true}

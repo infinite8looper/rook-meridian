@@ -1,0 +1,9 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "register-12-scenes-0.jpg",
+    "two-columns.webp"
+  ],
+  "source": "ad1a7bdc scripts/play/story-frames.py --width 1440 --height 810 and earlier concept guides",
+  "prompt": "Create a single widescreen 16:9 establishing shot concept art guide for our original 3D game Rook Meridian. A hidden assembly point in orbit, with the dark crimson nebula star sky and curved russet rocky planet of the first reference. Completely remove the station, HUD, captions and all text. Show the SAME evacuee freighters as the second reference (yellow and white angular bow, amber windows, ribbed blue and rusty red cargo containers). Ships are huddled in the shadow of the planet on the right side of the image, in two long columns, with one much nearer than the others in three-quarter view, coming toward the viewer. No gate. Left of center, large and readable in the foreground, a secret radio marker from improvised salvage: a small 5 meter vertical dark navy metal octagonal barrel with a weathered amber skin, copper hoop antenna at the top with several copper windings, bent aerials, mast and tiny blinking amber lights, a pair of short rectangular dark blue solar panel wings out to each side with orderly gold traces and metallic frames, pipes, braided cables, exposed bolts, chipped paint. On its front, a small rectangular inset green oscilloscope shows one bright mint sine wave to indicate an audio signal. No letters, numbers, people, other ships or insignia. Narrow rim light from upper left, subdued blue fill, pools of orange light. Visually rich, cinematic AAA production concept art, high contrast, crisp three dimensional geometry with realistic worn materials, no overlaid graphics."
+}

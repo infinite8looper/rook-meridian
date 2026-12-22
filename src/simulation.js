@@ -408,6 +408,7 @@ function passedCourierGate(e,from,to){
  return dist(V.mix(from,to,-a/(b-a)),e.pos)<e.r;
 }
 function buildStage(announce=true,freshWorld=false){
+ if(!freshWorld)rememberRegisterFleet();
  rememberPost();rememberFennFlight();rememberCourierPacket();rememberSurveyRecorder();snapshotStrike();rememberBoardEscort();rememberRecovery();snapshotBounty();rememberWarrant();rememberDisposal();rememberArrest();rememberBorder();rememberDepotRally();
  const continuingConvoy=step()?.convoy;
  if(step()?.kind==='hunt'||step()?.livePod||reachWingAtStation())snapshotHunt();
@@ -470,7 +471,10 @@ function buildStage(announce=true,freshWorld=false){
    e??=enemy;
   }
  }
- if(longWardLeg(m))e=deployWard(m,st);
+ if(crossingMarkerLeg(m)){
+  const marker=placeCrossingMarker(m,st);
+  if(marker)e=marker;
+ }else if(longWardLeg(m))e=deployWard(m,st);
  else if(publicRelayLeg(m)){
   const relay=placePublicRelay(m);
   if(st.kind==='scan')e=relay;
@@ -1129,7 +1133,10 @@ function interact(e=target()||obj(),auto=false){if(requestOuterLock(e))return;if
  case 'planet':case 'station':stationTransition('dock',e,()=>dockAt(e),auto&&flight.autoMode==='dock');break;
  case 'gate':case 'hole':case 'lane':transitStart(e);break;
  case 'wreck':searchWreck(e);break;
- case 'beacon':sound('scan');flight.auto=null;if(e.wardRig==='berths'||e.wardOpen){notify(e.wardOpen?'Intake log copied · No occupied berths':'No pressure signatures · Scan the intake buoy');break}if(e.weatherRelay&&e.transmitting){notify('Public relay · Archive transmitting');break}if(e.laneJunction){notify(e.name+' · trade lane signal active');break}if(Number.isInteger(e.passageMark)){notify(e.name+' · navigation light operational');break}e.dead=true;if(e.mission&&step()?.kind==='scan')progressStage();break;
+ case 'beacon':
+  flight.auto=null;
+  if(e.crossingMarker){readCrossingMarker(e);break}
+  sound('scan');if(e.wardRig==='berths'||e.wardOpen){notify(e.wardOpen?'Intake log copied · No occupied berths':'No pressure signatures · Scan the intake buoy');break}if(e.weatherRelay&&e.transmitting){notify('Public relay · Archive transmitting');break}if(e.laneJunction){notify(e.name+' · trade lane signal active');break}if(Number.isInteger(e.passageMark)){notify(e.name+' · navigation light operational');break}e.dead=true;if(e.mission&&step()?.kind==='scan')progressStage();break;
  case 'salvage':if(tractorSalvage(e)){startSalvageTractor(e);break}if(e.borderSample){takeBorderSample(e);break}if(e.arrestPod){takeArrestPod(e);break}if(e.disposalCase!==undefined){tractorDisposalCase(e);break}if(e.warrantDrum){recoverWarrantDrum(e);break}if(e.strikeEvidence){takeStrikeBook(e);break}if(e.lairCell){recoverLairCell(e);break}if(e.yardPatient){recoverYardPatient(e);break}if(e.repairSupply){recoverRepairSupply(e);break}if(Number.isInteger(e.equipmentIndex)){recoverEquipment(e);break}if(e.contraband){notify('Destruction order · fire on marked contraband');break}if(e.prisoner){recoverPrisoner(e);break}if(e.mission){if(step()?.livePod){if(!e.rescuePod||recoveringAshby()&&!finishPodRecovery())return;p.mission.prisoner=true}tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else recoverCommodity(e);break;
  case 'traffic':case 'escort':case 'enemy':navigate(e);break;
  case 'rock':notify(e.ore===0?e.name+' · no recoverable ore':'Fire on the asteroid to release ore');break;
@@ -1345,6 +1352,10 @@ function hurt(e,damage,shieldDamage,kind,playerCredit=true,patrolCrossfire=false
   handOffLostTarget(e,selected,oldObjective);
 }
 function destroyShip(e,playerCredit){
+ if(e.registerHull!=null&&registerReceptionLeg()){
+  effect3D('detonation',e.pos,45);soundAt('explosion',e.pos,{size:45});
+  retryRegisterFleet(e);return;
+ }
  if(e.cedarHaul?.pump)loseShiftCase(e);
  if(e.chairRun&&p.chairRun?.phase==='flight'){closeChairRendezvous();p.chairRun.phase='lost'}
  if(e.fennPilot)failContract('Merrit’s beacon is down. Rescue is on its way.');
@@ -1444,6 +1455,10 @@ function nearestCombatTarget(contacts=sensedHostiles()){
  const marked=nearest(contacts.filter(contactObjective));
  const incoming=nearest(contacts.filter(e=>e.torpedoSerial));
  if(incoming&&dist(incoming.pos,flight.pos)<=gun().range&&(!marked||dist(incoming.pos,flight.pos)<dist(marked.pos,flight.pos)))return incoming;
+ if(crossingMarkerLeg(p.mission)&&step()?.kind==='escort'){
+  const raider=contacts.find(e=>e.registerRaider);
+  if(raider)return raider;
+ }
  // Once the convoy's disruptor is down, the next marked fighter can
  // be kilometres away. R follows the nearest ship. N keeps the order.
  if((marked?.bellFoe&&!marked.gunboat&&longMeasureWatch())||
@@ -1628,7 +1643,7 @@ function updateFlight(dt){
  if(viewing)intended=viewing.point;
  else if(relaySlot)intended=V.add(auto.pos,witnessRelayOffset);
  else if(f.autoMode==='formation'){
-  const slot=patrolSlot||(auto.claimTrain?[-94,23,-128]:flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:testSlot?[-18,5,-90]:liftSlot?surveyEscortOffset:alphaSlot?alphaEscortOffset:[-36,0,-54]);
+  const slot=patrolSlot||(auto.registerLead&&registerReceptionLeg()?[0,0,-65]:auto.claimTrain?[-94,23,-128]:flagshipSlot?[0,50,-275]:heronSlot?[-52,12,16]:testSlot?[-18,5,-90]:liftSlot?surveyEscortOffset:alphaSlot?alphaEscortOffset:[-36,0,-54]);
   intended=mountToWorld(slot,auto.pos,V.basis(auto.yaw||0,auto.pitch||0,patrolSlot?auto.roll||0:0),1);
  }
  // Best path ends with Go To. Capture the same axis as Dock so a

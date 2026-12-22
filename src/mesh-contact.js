@@ -462,7 +462,7 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=e.cargoDepot||e.recoveryLog||e.burialSerial&&e.kind==='wreck';
   const trial=e.trialGate!==undefined||e.wagerGate!==undefined||e.wagerSurveyGate!==undefined,collar=fracturedDigCollar(e);
   const wickPiece=e.wickPart!==undefined,globe=probe&&!port&&(e.kind==='planet'||e.kind==='station');
-  if(!globe&&!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!e.wardRig&&!e.weatherRelay&&!isBorderHardware(e)&&!isFreightCase(e))continue;
+  if(!globe&&!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!e.wardRig&&!e.crossingMarker&&!e.weatherRelay&&!isBorderHardware(e)&&!isFreightCase(e))continue;
   const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:globe?(e.avoidRadius||e.r):e.r+3;
   if(dist(from,e.pos)>bound+travel+pilotBound)continue;
   if(e.bellStation&&dt>0)hoist=bellHoistContact(e,from,to,dt,pilotBound);
@@ -485,6 +485,7 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   else if(strike)hit=strikeContact(e,sweep.mesh);
   else if(port)hit=berthPilotContact(e,from,to,travel,sweep,dt===0,!probe);
   else if(ring)hit=transitPilotContact(e,sweep);
+  else if(e.crossingMarker)hit=sweep.mesh(crossingMarkerMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),1);
   else if(e.wardRig)hit=sweep.mesh(Landmarks.ward(e.wardRig),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(e.weatherRelay)hit=sweep.mesh(Landmarks.freightWeatherRelay(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(isBorderHardware(e))hit=sweep.mesh(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);

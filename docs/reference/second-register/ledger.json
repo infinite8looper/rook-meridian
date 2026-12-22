@@ -1,0 +1,9 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "bond.webp",
+    "register-13-outro-0.jpg"
+  ],
+  "source": "ad1a7bdc scripts/play/story-frames.py --width 1440 --height 810 and earlier concept guides",
+  "prompt": "Draw one single cinematic 16:9 widescreen production keyframe for an original game Rook Meridian. Use the texture, paper grain, used brass and navy maritime registry desk of the first reference. Use the teal-lit shipyard of the second only as a color inspiration, out of focus. Visual ending to a story about refugees being counted as people. A single open two-page physical linen-bound ledger lying on a navy dock clerk's desk. Nearly overhead, slight perspective from the foot of the desk. Worn forest green cloth covers visible beyond the perimeter, thick deckled leaves of warm ivory with a deep curved stitched central gutter. Two matching portrait pages. Left page header 'FREIGHT REGISTER', small rows of previous mechanical shipping counts and a faded red stamp across the last entry 'REOPENED'. Right page header 'SECOND REGISTER', subtle blue ruled and numbered rows. Last row 619 is written by hand in blue cursive with just the name 'Baby'. A small arrival stamp with anchor. Focus on this last line, tender and human. A yellow cedar pencil with chipped end and old brass binder clip on the desk beside it, soft warm side lighting from upper left contrasts with teal reflections on the right. No people, no hands, no overlay text or captions, no HUD, entirely photographic, believable game prop art. Avoid giant lettering. All markings are actually on the paper."
+}

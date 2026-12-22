@@ -1,0 +1,9 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "assembly.webp",
+    "register-13-outro-0.jpg"
+  ],
+  "source": "ad1a7bdc scripts/play/story-frames.py --width 1440 --height 810 and earlier concept guides",
+  "prompt": "One widescreen 16:9 realistic cinematic AAA 3D game art production reference for Rook Meridian. The new HARBOUR ARRIVAL CLOCK beacon in space. Use the first reference's style and worn industrial engineering, and the second's deep teal black star sky, distant brown world and white space station. Replace the yellow barrel radio beacon, aerials, rock & solar panels with a newly built large navigational buoy floating free in orbit. Main subject, close and dominating the left half of frame, a large circular dark marine chronometer facing the viewer slightly oblique. Its wide beveled machined burnished brass rim has layers of mechanical detail, screw heads, concentric rings. Black dial face, sixty fine cream minute ticks, larger luminous cyan tick marks every five minutes and two pale clock hands with an amber sweep second hand, no letters or numerals. Below this face an inset mechanical tally in its dark blue steel base with two horizontal rows of fourteen small green lamps, each enclosed in a round brass socket. Industrial naval blue weathered housing, stout outriggers with orange running lights on either side, four elongated hull fins at the cardinal directions, coils, connectors and short antenna. In the distance right of frame the station, golden planetary horizon lower right, two approaching yellow-nosed cargo haulers flying towards it. Beautifully intricate surfaces, believable materials. Warm sunlight grazing from high right with blue rim lighting. No HUD, no overlays, no title, no floating text, no humans."
+}
