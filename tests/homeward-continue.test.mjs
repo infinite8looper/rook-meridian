@@ -82,3 +82,21 @@ test('Continue on the first epilogue cue and Skip permanently clear the pending 
  assert.ok(again("mode==='station'&&!cinema&&!receipts.length"));
  assert.equal(settlement(again),paid);
 });
+
+test('a blocked or interrupted return call stays at the head of the landing queue',()=>{
+ const run=pilot();
+ run(`p=newPilot('classic');p.port=null;spawnLocal();enterFlight();
+ p.mission={source:'story',index:0,step:ClassicStory[0].steps.findIndex(s=>s.homeward),
+  system:p.system,n:0,advancePaid:1500,foundryRevision:3};
+ buildStage(false);const state=p.mission.patrol;
+ say('Warning','Control',2);tickReturnFlight(8);`);
+ assert.ok(run("!state.homeHeard&&radio.line==='Warning'"));
+ run(`radio=null;let busy=true;AudioDeck.isSpeaking=()=>busy;
+ tickReturnFlight(.05);tickReturnFlight(12)`);
+ assert.ok(run("!state.homeHeard&&radio.line===homewardCalls[0][2]"));
+ run(`busy=false;updateRadio(.05);busy=true;tickReturnFlight(.05)`);
+ assert.ok(run("state.homeHeard===1&&radio.line===homewardCalls[1][2]"));
+ run(`say('Cleared','Control');busy=false;updateRadio(.05);dockAt(obj())`);
+ assert.ok(run("homewardCue().id===1&&cinema.frames[0].line===homewardCalls[1][2]"));
+ settlement(run);
+});

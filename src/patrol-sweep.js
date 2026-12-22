@@ -49,6 +49,16 @@ function payPatrolBalance(){
   sound('reward');notify('Patrol payment · '+num(m.balancePaid)+' credits',4500);
 }
 
+// For a voiced call, defer the cursor until the audio channel actually
+// finishes. A clearance can replace the live radio at any point, including
+// during docking. On reload the saved cursor still points at that sentence.
+function finishPatrolReturn(){
+ const s=p?.mission?.patrol;
+ if(!s||radio?.patrolReturn==null||AudioDeck.isSpeaking())return;
+ if((s.homeHeard||0)===radio.patrolReturn)s.homeHeard=radio.patrolReturn+1;
+ delete radio.patrolReturn;
+ save();
+}
 function tickReturnFlight(dt){
   const s=p.mission.patrol;
   s.homeTime=(s.homeTime||0)+dt;
@@ -61,6 +71,7 @@ function tickReturnFlight(dt){
       delete route.ride;delete route.berth;save();
     }
   }
+  finishPatrolReturn();
   const i=s.homeHeard||0,call=homewardCalls[i];
   if(!call)return;
   if(route&&route.debriefAt==null){
@@ -70,9 +81,12 @@ function tickReturnFlight(dt){
   }
   const delay=route?route.debriefAt-homewardCalls[0][0]:0;
   if(s.homeTime<call[0]+delay)return;
-  s.homeHeard=i+1;
+  if(radio?.patrolReturn===i||radio?.priority>0&&radio.time>0)return;
   say(call[2],call[1]);
-  if(call[3]==='divert'){
+  if(radio?.line!==call[2])return;
+  if(AudioDeck.isSpeaking())radio.patrolReturn=i;
+  else s.homeHeard=i+1;
+  if(call[3]==='divert'&&!s.wardDiverted){
     s.wardDiverted=true;
     if(route)route.leg=foundryRings().filter(e=>e.laneForward).at(-1)?.laneLeg??-1;
     const ward=patrolActor('ward'),port=obj();

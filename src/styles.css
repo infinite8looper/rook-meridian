@@ -53,3 +53,4 @@ a{color:#a5def0;text-decoration-thickness:1px;text-underline-offset:3px}a.smallB
  .slate-transfer .cinesub{left:4%;right:4%;bottom:max(5%,env(safe-area-inset-bottom));gap:10px;padding:8px 12px}
  .slate-transfer .cinesub p{line-height:1.27;margin-top:4px}
 }
+.flightRecord{position:absolute;top:5%;left:max(4%,env(safe-area-inset-left));padding:.45em .9em;background:#060f16c9;border-left:2px solid #ffc884;color:#ffe4b1;letter-spacing:.12em;font-size:clamp(10px,1vw,14px)}
