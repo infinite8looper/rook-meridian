@@ -21,8 +21,8 @@ const SlateCase=(()=>{
  const pane=(x,y,h=0)=>V.mix(V.mix(lid(586,107,h),lid(1342,202,h),x),
     V.mix(lid(565,198,h),lid(1324,296,h),x),y);
  const bench='art/slate-bench.webp',span=1.44,base=-1.44;
- function benchTexture(){
-  const plate=Art.image(bench);
+ function benchTexture(path=bench){
+  const plate=Art.image(path);
   if(!plate)return null;
   const sheet=document.createElement('canvas'),g=sheet.getContext('2d');
   const w=sheet.width=plate.width,h=sheet.height=plate.height;

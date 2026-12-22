@@ -42,7 +42,9 @@ function ashbyDialogue(room){
     const lines=[...ashbyRooms.bar];
     const kade=Object.hasOwn(hearthConcerns,p.hearthConcern)&&hearthConcerns[p.hearthConcern];
     const ward=Object.hasOwn(wardReplies,p.wardReply)&&wardReplies[p.wardReply];
-    if(kade)lines.splice(2,0,['Kade',kade.callback]);
+    // Keep the nurse question and "Two breakfasts" together. Pilots
+    // saved partway through the old exchange retain their original order.
+    if(kade)lines.splice(p.ashbyOldOrder?2:3,0,['Kade',kade.callback]);
     if(ward)lines.splice(kade?5:4,0,['Ward',ward.callback]);
     return lines;
   }
@@ -219,6 +221,8 @@ function ashbyInvitation(){
 function showAshbyRoom(){
   if(!ashbyAtHearth())return;
   const s=p.mission.ashby??={room:'bar',line:0};
+  if(s.room==='bar'&&s.line>1&&p.ashbyOldOrder==null)p.ashbyOldOrder=true;
+  p.ashbyOldOrder??=false;
   const room=s.room,lines=ashbyDialogue(room);
   const [speaker,line]=lines[s.line];
   const bar=room==='bar',witness=room==='witness';
@@ -229,20 +233,32 @@ function showAshbyRoom(){
     if(room==='after')actions=button('Follow Lonner','ashby:follow','act primary');
     if(witness)actions=button('Send Kade the lead and return to the ship','ashby:leave','act primary');
   }
-  lastPortTab='case';mode='station';page='station';
-  const previous=backdrop.style.backgroundImage;
-  setBackdrop(bar?'bar':'dock');
-  const art=bar?(s.line<lines.findIndex(([speaker])=>speaker==='Ward')?'hearth-bar':'hearth-customs-key'):witness?'hearth-witness':'hearth-service-stairs';
-  backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 44%),url("'+Art.url('art/'+art+'.webp')+'")';
-  if(previous!==backdrop.style.backgroundImage&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
-    backdrop.animate?.([{opacity:0},{opacity:1}],{duration:witness?850:300,easing:'ease-out'});
+  s.open=true;lastPortTab='case';mode='station';page='station';
+  const id=ashbyProp(room,line);
+  if(bar){
+    Art.cache(SlateCase.art);Art.cache('art/ashby-counter.webp');
+  }else{
+    Art.cache(HearthLift.open);Art.cache(HearthLift.shut);
+    Art.cache('art/ashby-manifest.webp');Art.cache('art/ashby-paper.webp');
+  }
+  showAshbyProp(id);
+  if(!id){
+    const previous=backdrop.style.backgroundImage;
+    setBackdrop(bar?'bar':'dock');backdrop.classList.add('ashby-plate');
+    const art=bar?(s.line<lines.findIndex(([speaker])=>speaker==='Ward')?'hearth-bar':'hearth-customs-key'):witness?'hearth-witness':'hearth-service-stairs';
+    backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 44%),url("'+Art.url('art/'+art+'.webp')+'")';
+    if(previous!==backdrop.style.backgroundImage&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+      backdrop.animate?.([{opacity:0},{opacity:1}],{duration:witness?850:300,easing:'ease-out'});
+    }
   }
   if(s.line===0){if(bar)Art.cache('art/hearth-customs-key.webp');if(room==='pad')Art.cache('art/hearth-witness.webp')}
-  ui.className='hearth-meeting';
+  ui.className='hearth-meeting ashby-meeting'+(id?' ashby-close':'');
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Hearth spaceport</span><h1>'+
-    (bar?'Arrivals bar':witness?'Equipment bay':'Service stairs')+'</h1></div><nav>'+
-    (bar?button('Take other work first','ashby:later','smallBtn'):'')+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+
+    (bar?'Arrivals bar':witness?'Equipment bay':'Service stairs')+'</h1></div><details><summary class="smallBtn">Menu</summary><nav>'+
+    (bar?button('Take other work first','ashby:later','smallBtn'):'')+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></details></header>'+
     '<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(line)+'</p><div class="actions">'+actions+'</div></section>';
+  if(!globalThis.matchMedia?.('(max-height:560px), (max-width:870px)').matches)
+    ui.querySelector('details')?.setAttribute('open','');
   ensurePadFocus();AudioDeck.speak(line,speaker);save();
 }
 
@@ -252,14 +268,14 @@ function ashbyAction(action){
   const s=p.mission.ashby;
   if(!s||lastPortTab!=='case')return;
   if(action==='later'&&s.room==='bar'){
-    p.ashbyBookmark=s.line;p.mission=null;objectiveId=null;routeEnd=null;
+    ashbyInsert=null;p.ashbyBookmark=s.line;p.mission=null;objectiveId=null;routeEnd=null;
     AudioDeck.stopVoice();stationPage('bar');save();return;
   }
   const length=ashbyDialogue(s.room).length;
   if(action==='next'&&s.line<length-1)s.line++;
   else if(s.line!==length-1)return;
   else if(s.room==='bar'&&action==='accept'){
-    s.room='pad';s.line=0;p.ashbyClearance=true;Art.cache('art/hearth-service-stairs.webp');
+    delete p.ashbyOldOrder;s.room='pad';s.line=0;p.ashbyClearance=true;Art.cache('art/hearth-service-stairs.webp');
     log('Hearth customs · Colorado gate approval, bonded cargo scanner and rescue transponder issued.');
     AudioDeck.stopVoice();stationPage('concourse');save();return;
   }else if(s.room==='pad'&&Object.hasOwn(ashbyQuestions,action)){
@@ -326,6 +342,13 @@ function holdAtAshbyGate(e){
 function ashbyEvidence(){
  const m=p.mission?.source==='story'&&p.mission.index===1?p.mission:null;
  const s=m?.customs,notes=[];
+ if(p.ashbyQuestion){
+  const room=m?.ashby;
+  if(!room||room.room==='witness'&&room.line>=3||m.step>0)
+    notes.push('The clerk gave me back the Haven Seven boarding list. Someone circled my name.'+
+      (room&&m.step===0?'':' I sent Kade what Lonner told me.'));
+  else if(room.room==='witness')notes.push('I lost Lonner at the service lift. The equipment clerk found me on the steps.');
+ }
  if(p.fennTestimony){
    notes.push('Ward detained Merrit Fenn by mistake. His license covered all twenty pieces. Kade spotted Ashby at Verdant Reach while we were taking Fenn’s statement.');
  }else if(s?.phase==='statement'&&s.line>=(surveyedRedMesa()?3:2)){
@@ -342,11 +365,13 @@ function ashbyEvidence(){
 
 function ashbyLogEntry(){
   if(!p.ashbyClearance)return '';
+  const scene=p.mission?.ashby;
   const choice=Object.hasOwn(ashbyQuestions,p.ashbyQuestion)&&ashbyQuestions[p.ashbyQuestion];
   const reply=choice&&p.chapter>=2&&p.concordClearance&&ashbyHandoff[p.ashbyQuestion];
   return '<details class="section"><summary>Hearth · Ashby investigation</summary><p>Customs key issued for the Colorado gate. Bonded manifests and the rescue transponder are available.</p>'+
     (p.concordClearance?'<p>All Concord domestic gate codes released on prisoner transfer.</p>':'')+
-    (choice?'<p><b>Elias Rook</b> '+esc(choice.ask)+'</p><p><b>Silas Lonner</b> '+esc(choice.reply)+'</p>':'')+
+    (choice?'<p><b>Elias Rook</b> '+esc(choice.ask)+'</p>'+
+      (scene?.room==='after'&&scene.line===0?'':'<p><b>Silas Lonner</b> '+esc(choice.reply)+'</p>'):'')+
     ashbyEvidence()+(reply?'<p><b>Kade · Slate Reach</b> '+esc(reply[1])+'</p>':'')+'</details>';
 }
 

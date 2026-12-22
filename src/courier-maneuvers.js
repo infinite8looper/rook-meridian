@@ -16,10 +16,40 @@ function courierAuxiliaryBank(w,h,fit){
  const touch=globalThis.matchMedia?.('(pointer:coarse)').matches&&span*14.2/700<44;
  return cropped||touch?'landscape':false;
 }
+// Seat a single pair of thumb banks on the shoulders of the instrument
+// hood. The top of the MFD glass is at y=270. Square windows crop the
+// outer third of this wide plate so bring both banks closer to the glass.
+function courierSillBox(width,height,starboard){
+ const sx=700/width,h=48*394/height,w=(starboard?146:132)*sx;
+ const reach=width*(width/height<=1.49 ? .29 : .40);
+ const gap=clamp((reach-150)*sx,28,130);
+ return [350+(starboard?gap:-gap-w),266-h,w,h];
+}
 function courierManeuverBox(compact,width,height){
  if(!compact)return courierManeuverPlate;
- const w=(compact==='portrait'?141:146)*700/width,h=48*394/height;
- return [350+(compact==='landscape'?40:18)*700/width,234-h,w,h];
+ if(compact==='landscape')return courierSillBox(width,height,true);
+ const w=141*700/width,h=48*394/height;
+ return [350+18*700/width,234-h,w,h];
+}
+// When a narrow seat moves the hardware inboard, the original holes are
+// blanked with ventilation grilles. Keep the throttle and gauge beside them.
+function paintCourierVents(g){
+ g.save();g.scale(1/700,1/394);
+ for(const [x,y,w,h] of [[40,313,30,31],courierManeuverPlate]){
+  const shade=g.createLinearGradient(0,y,0,y+h);
+  shade.addColorStop(0,'#88897c');shade.addColorStop(.18,'#394140');shade.addColorStop(1,'#171f22');
+  g.fillStyle=shade;g.fillRect(x,y,w,h);
+  g.lineWidth=1;g.strokeStyle='#181e1e';g.strokeRect(x,y,w,h);
+  for(let row=y+5;row<y+h-4;row+=3){
+   g.fillStyle='#080e10';g.fillRect(x+5,row,w-10,2);
+   g.fillStyle='#758178';g.fillRect(x+5,row+2,w-10,.55);
+  }
+  for(const cx of [x+2.5,x+w-2.5])for(const cy of [y+3,y+h-3]){
+   g.fillStyle='#0a0f0f';g.fillRect(cx-1.2,cy-1,2.4,2.5);
+   g.fillStyle='#afac92';g.fillRect(cx-.8,cy-.8,1.6,1.4);
+  }
+ }
+ g.restore();
 }
 // A short, bolted tray set into the windshield sill. Reuse the embossed blank
 // metal below the centre glass, preserving the two ends around the fasteners.
@@ -111,7 +141,11 @@ function paintCourierManeuvers(g,im,compact,width,height,readings){
   if(i===0){g.moveTo(cx-3,cy);g.lineTo(cx+2.6,cy);g.moveTo(cx,cy-2);g.lineTo(cx+2.6,cy);g.lineTo(cx,cy+2)}
   else if(i===1){g.moveTo(cx-3.1,cy-2);g.lineTo(cx-3.1,cy+1.7);g.lineTo(cx+3.1,cy+1.7);g.lineTo(cx+3.1,cy-2);g.moveTo(cx,cy-3.2);g.lineTo(cx,cy+.2)}
   else for(const [dx,dy] of [[0,-1.8],[-2.3,.7],[2.3,.7]]){g.moveTo(cx+dx-1,cy+dy+.6);g.lineTo(cx+dx,cy+dy-.6);g.lineTo(cx+dx+1,cy+dy+.6)}
-  g.stroke();g.fillStyle='#292b29';g.beginPath();g.ellipse(cx,355.95,1.88,1.06,0,0,Math.PI*2);g.fill();
+  if(compact==='landscape'){
+   g.fillStyle='#12191a';g.fillRect(cx-9.6,372.7,19.2,6.25);
+   deckText(g,['GO TO','DOCK','WING'][i],cx,377.6,5.1,selected?'#beffdb':available?'#ffe9bb':'#b2ae9e','center',17);
+  }else g.stroke();
+  g.fillStyle='#292b29';g.beginPath();g.ellipse(cx,355.95,1.88,1.06,0,0,Math.PI*2);g.fill();
   g.fillStyle=selected?'#94dfb7':'#454c40';g.beginPath();g.ellipse(cx,355.82,1.4,.70,0,0,Math.PI*2);g.fill();
   g.fillStyle=selected?'#def9dd':'#777a66';g.fillRect(cx-.7,355.45,.8,.33);g.restore();
  }

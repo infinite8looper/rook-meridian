@@ -26,7 +26,7 @@ function rehearsal(){
  return run;
 }
 async function capture(run,id,title,note,expected,action=[]){
- if(handoffs&&!['homeward','freework','slatedeck','slatesign','slatework'].includes(id))return;
+ if(handoffs&&!['homeward','freework','ashbybar','slatedeck','slatesign','slatework'].includes(id))return;
  if(starts.some(start=>start.id===id))throw Error('Duplicate review pilot '+id+' at '+title);
  run('save()');
  const pilot=JSON.parse(run('JSON.stringify(p)'));
@@ -85,7 +85,7 @@ async function preparePilots(){
  await capture(run,'homeward','Foundry · The last call','Listen for Lena’s name and the news from Hearth. The patrol is already paid. Check Dispatch when the call ends.',"mode==='cine'&&p.homewardDebrief&&cinema.index===0&&p.chapter===1&&!p.mission");
  run("advanceScene(true);stationPage('concourse')");
  await capture(run,'freework','Foundry · Between assignments','Find the net-worth requirement, take local work and check the balance again.',"p.port==='Pittsburgh'&&awaitingAshby()&&initialPortDisplay()==='orders'&&ashbyIntervalBrief().includes('3,500')");
- if(handoffs)return captureSlate();
+
  // Exercise the actual independent-work gate. Fast-forward the encounters
  // through the normal handlers, leaving payment to the contract desk.
  run(`stationPage('dispatch');
@@ -117,7 +117,10 @@ async function preparePilots(){
  // Branch from Kade’s call, take Lonner’s camera lead and let Dock fly
  // each outbound leg. Capture the junction and inspection on the same trip.
  run(`doAction('acceptstory');launch();finishApproach();dockAt(obj());stationPage('bar');doAction('acceptstory');
-  const finishRoom=()=>{const s=p.mission.ashby;for(let n=0;n<18&&s.line<ashbyDialogue(s.room).length-1;n++)ashbyAction('next')};
+ `);
+ await capture(run,'ashbybar','Hearth · The customs key','Meet Kade and Ward. Take the key, choose Launch for the service stairs, then ask Lonner about the list or the shuttle.',"ashbyAtHearth()&&lastPortTab==='case'&&p.mission.ashby.room==='bar'&&p.mission.ashby.line===0");
+ if(handoffs)return captureSlate();
+ run(`const finishRoom=()=>{const s=p.mission.ashby;for(let n=0;n<18&&s.line<ashbyDialogue(s.room).length-1;n++)ashbyAction('next')};
   finishRoom();ashbyAction('accept');launch();finishRoom();ashbyAction('windows');
   finishRoom();ashbyAction('follow');finishRoom();ashbyAction('leave');launch();finishApproach();
   const flyLeg=(leg)=>{

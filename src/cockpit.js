@@ -256,7 +256,15 @@ function sillSeats(frame,width,height){
   }
  }
 }
-function paintSillFrame(g,fit,width,height){
+function sillFastener(g,x,v,sx,sy){
+ g.save();g.translate(x,v);g.scale(sx,sy);
+ g.fillStyle='#060c10';g.beginPath();g.arc(0,0,3,0,Math.PI*2);g.fill();
+ const steel=g.createLinearGradient(0,-2.5,0,2.5);
+ steel.addColorStop(0,'#fff5d1');steel.addColorStop(.52,'#645847');steel.addColorStop(1,'#bbaf8c');
+ g.fillStyle=steel;g.beginPath();g.arc(0,0,2.35,0,Math.PI*2);g.fill();
+ g.rotate(Math.sin(x*52)*2);g.fillStyle='#191f1f';g.fillRect(-1.8,-.6,3.6,1.2);g.restore();
+}
+function paintSillFrame(g,fit,width,height,shoulders=null){
  const sx=700/width,sy=394/height;
  g.save();g.scale(1/700,1/394);
  const y=cockpitControls(flightDecks[fit.frame],true).lamps[0][1];
@@ -266,13 +274,6 @@ function paintSillFrame(g,fit,width,height){
   colors.forEach((color,i)=>layer.addColorStop(i/(colors.length-1),color));
   return layer;
  };
- function screw(x,v){
-  g.save();g.translate(x,v);g.scale(sx,sy);
-  g.fillStyle='#060c10';g.beginPath();g.arc(0,0,2.8,0,Math.PI*2);g.fill();
-  g.fillStyle=shade(-2,2,['#ded2b9','#504a3e','#a3957e']);
-  g.beginPath();g.arc(0,0,2,0,Math.PI*2);g.fill();
-  g.rotate(Math.sin(x*52)*2);g.fillStyle='#292622';g.fillRect(-1.7,-.6,3.4,1.2);g.restore();
- }
  function cast(x,top,w,bottom,lip){
   const r=x+w,dx=Math.min(w*.18,8*sx),dy=6*sy;
   g.beginPath();g.moveTo(x,bottom);g.lineTo(x,top+dy);g.lineTo(x+dx,top);
@@ -290,7 +291,7 @@ function paintSillFrame(g,fit,width,height){
    g.fillRect(x+sx,bottom-6*sy,w-2*sx,6*sy);
   }
  }
- const seats=sillSeats(fit.frame,width,height);
+ const seats=shoulders||sillSeats(fit.frame,width,height);
  for(const [x,v,w,h] of seats){
   const base=Math.max(v+h+3*sy,y-7);
   cast(x-5*sx,v-6*sy,w+10*sx,base,false);
@@ -305,10 +306,11 @@ function paintSillFrame(g,fit,width,height){
    cast(rx-5*sx,ry-5*sy,rw+10*sx,ry+rh+4*sy,false);
   }
  }
+ if(shoulders){g.restore();return}
  // Twin feet bolt the lamp enclosure to the rim of the center display.
  cast(264,y-15,164,y+17,true);
  for(const x of [269,423]){
-  screw(x,y-9);screw(x,y+10);
+  sillFastener(g,x,y-9,sx,sy);sillFastener(g,x,y+10,sx,sy);
  }
  g.restore();
 }
@@ -319,8 +321,8 @@ function sillInserts(fit,width,height){
  if(fit.frame==='fighter')for(let i=0;i<2;i++)seats.push(fighterRotorBox(i,'portrait',width,height));
  return seats;
 }
-function finishSill(g,fit,width,height){
- const seats=sillInserts(fit,width,height);
+function finishSill(g,fit,width,height,shoulders=null){
+ const seats=shoulders||sillInserts(fit,width,height);
  const sx=700/width,sy=394/height;
  g.save();g.scale(1/700,1/394);
  for(const [x,y,w,h] of seats){
@@ -330,6 +332,19 @@ function finishSill(g,fit,width,height){
   g.lineWidth=2*sx;g.strokeStyle=edge;g.strokeRect(x,y,w,h);
   g.fillStyle='#040b0d';g.fillRect(x,y,w,sy);g.fillRect(x,y+h,w,1.4*sy);
   g.fillStyle='#cfbea2';g.fillRect(x+w*.35,y-3.4*sy,w*.30,.75*sy);
+  if(shoulders){
+   g.fillStyle='#d4dac1aa';g.fillRect(x+sx,y+1.8*sy,w-2*sx,.8*sy);
+   g.fillRect(x+2*sx,y+4*sy,.8*sx,h-8*sy);
+   g.fillStyle='#10171999';g.fillRect(x+w-3*sx,y+3*sy,sx,h-6*sy);
+   const bays=x<350?2:3;
+   for(let i=1;i<bays;i++){
+    const seam=x+i*w/bays;
+    g.fillStyle='#0e171991';g.fillRect(seam,y+4*sy,sx,h-8*sy);
+    g.fillStyle='#c4d6cc66';g.fillRect(seam+sx,y+4*sy,sx,h-8*sy);
+   }
+   for(const edge of [x+6*sx,x+w-6*sx])for(const v of [y+6*sy,y+h-6*sy])
+    sillFastener(g,edge,v,sx,sy);
+  }
  }
  g.restore();
 }
@@ -353,10 +368,13 @@ function cockpitHardware(g,fit,portrait,im,width,height,maneuvers,auxiliary){
  }
  if(fit.frame==='courier'&&im){
   const metal=coatedCanopy(im,fit);
-  if(auxiliary==='landscape'){
-   paintCourierRepairs(g,metal,false,width,height);paintCourierManeuvers(g,metal,false,width,height,maneuvers);
+  const shoulders=auxiliary==='landscape'&&projectorControls({fit,width,height},auxiliary);
+  if(shoulders){
+   paintCourierVents(g);
+   paintSillFrame(g,fit,width,height,shoulders);
   }
   paintCourierRepairs(g,metal,auxiliary,width,height);paintCourierManeuvers(g,metal,auxiliary,width,height,maneuvers);
+  if(shoulders)finishSill(g,fit,width,height,shoulders);
  }
  if(fit.frame==='fighter'&&im){
   const metal=coatedCanopy(im,fit),state=fighterRotorReadings();
@@ -754,12 +772,6 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  }else if(deck.scoutOutboard)hideScoutSwitches(deck.scoutOutboard);
  updateCourierRepairs(deck,fit,auxiliary,width,height);
  updateCourierManeuvers(deck,maneuvers,auxiliary,width,height);
- if(fit.frame==='courier'&&auxiliary==='landscape'){
-  const outboard=deck.courierOutboard??={stage:deck.stage};
-  updateCourierRepairs(outboard,fit,false,width,height);updateCourierManeuvers(outboard,maneuvers,false,width,height);
- }else if(deck.courierOutboard){
-  deck.courierOutboard.repairs.hidden=true;deck.courierOutboard.courierLevers.hidden=true;
- }
  const inboardHelm=portrait||auxiliary==='square';
  if(deck.fit!==fit||deck.portrait!==portrait||deck.inboardHelm!==inboardHelm){
   deck.inboardHelm=inboardHelm;deck.portrait=portrait;deck.stage.dataset.portrait=String(portrait);

@@ -29,7 +29,9 @@ const Art={
   }
   this.ventTextures[key]=canvas;return canvas;
  },
- image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('paper/foundry/')){
+ image(path){if(!path||this.faults.has(path))return null;if(path.startsWith('paper/ashby-manifest/'))return ashbyManifestTexture(path);
+ if(path==='paper/ashby-counter')return this.ashbyBench??=SlateCase.benchTexture('art/ashby-counter.webp');
+ if(path.startsWith('paper/foundry/')){
   if(!this.images.has(path)){
    const sheet=FoundryDesk.print(path.slice('paper/foundry/'.length));
    if(sheet)this.images.set(path,sheet);

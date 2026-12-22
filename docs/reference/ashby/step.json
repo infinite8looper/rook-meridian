@@ -1,0 +1,7 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "manifest"
+  ],
+  "prompt": "Edit this image only by completely removing the paper, its text and its shadow, exposing uninterrupted dark wet treadplate beneath it, including the tread and droplets and rain beads across the center and continuing the yellow safety stripe on the near edge. Horizontal 16:9 cinematic film frame. Preserve exact framing, lighting, fixture bolt positions and perspective. No other objects, no people, no captions."
+}
