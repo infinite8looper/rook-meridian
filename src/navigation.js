@@ -445,7 +445,7 @@ function sensorAction(e,d){
   return ['wardfollow',!contact?'Searching for launch':contact.artifactCase?'Target loose spool':'Approach launch',locked||!contact];
  }
  if(e.artifact===wardSpool.id)return ['tractortarget',!inTractorRange(e)?'Approach within '+fieldRange(e)+' m':load()>=holdSize()?'Free one cargo space':'Tractor spool',locked||!inTractorRange(e)||load()>=holdSize()];
- if(e.lanternMine&&lanternLampInRange(e)&&p.mission.outlaw.ice.replyAt==null)
+ if(e.lanternMine&&lanternLampInRange(e)&&p.mission.outlaw.ice.replyAt==null&&p.mission.outlaw.ice.guideFlashAt==null)
   return ['sensorcmd:BracketRight','Flash back',locked||simTime<(flight.signalUntil||0)];
  if(collectorFormationRisk(e))return ['sensorcmd:manual','Break formation',locked];
  if(fieldGasRefinery(e))return ['sensorcmd:F3','Request H-fuel transfer moor',locked||!dockingAllowed(e)];

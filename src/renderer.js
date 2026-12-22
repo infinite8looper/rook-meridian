@@ -2038,6 +2038,26 @@ class SpaceRenderer{
     if(mode==20)albedo=pow(col*(.29+1.75*mat),vec3(2.2));
     if(mode==10)albedo=pow(col*(.33+1.22*mat),vec3(2.2));
     if(mode==14)albedo=pow(col*(.40+1.40*mat),vec3(2.2));
+    // Surveyed Wayfarer ice uses enlarged, faulted material templates.
+    // Plate seams scatter light into the exposed core. Sediment remains
+    // on the outer rind and follows the same local bed as the fragment.
+    if(mode==10&&materialScale>1.&&fault.w>0.&&hasTex>0.){
+     vec3 grainIce=detail(loc*materialScale*2.9+fault.xyz*.4,normalize(localN));
+     float frost=smoothstep(.59,.86,mat.r+.18*(grainIce.g-.56));
+     float crack=1.-smoothstep(.46,.67,grainIce.r);
+     float strata=24.*loc.y+sin(4.7*loc.z+fault.x*3.)+3.4*mat.r+1.4*grainIce.g;
+     float dirt=pow(max(0.,cos(strata)),6.)*(1.-frost);
+     float core=smoothstep(.002,.028,em);
+     vec3 ice=col*(.23+1.02*mat+.32*grainIce);
+     ice=mix(ice,vec3(.34,.28,.21),.54*dirt*(1.-core));
+     ice+=vec3(.13,.15,.16)*frost*(1.-core);
+     ice*=1.-.38*crack;
+     albedo=pow(max(vec3(.001),ice),vec3(2.2));
+     rough=mix(.37,.19,core)+.16*dirt;
+     n2=normalize(nn+orient*slope*hasRelief*2.1);
+     float sheen=pow(max(0.,1.-abs(dot(n2,view))),3.)*(.28+.72*frost);
+     albedo+=vec3(.32,.51,.68)*sheen;
+    }
     if(mode==17&&materialScale>1.&&em==0.&&hasTex>0.){
      // Recess the exposed joints on the inhabited terraces. The thin
      // glazing and lit windows keep their own reflection and emission.

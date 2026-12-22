@@ -253,15 +253,27 @@ function lanternOrders(){
  if(ice?.waiting)return ['Hold for Lantern Anchor.','Berth queued · docking resumes when Kade arrives.'];
  const docking=port&&flight.autoMode==='dock'&&flight.auto===port.id;
  const next=docking?'Docking autopilot engaged.':'Objective (N) → Dock (F3)';
+ if(docking&&lanternLampInRange(port)&&ice.replyAt==null&&ice.guideFlashAt==null)
+  return ['Answer the hoist lamp.', 'Tap Flash back or press ]. Kade can answer for you.'];
  if(ice?.kadeDockedAt!=null&&ice.berthOpen){
   const left=Math.max(0,Math.ceil(66-(ice.homeAge-ice.kadeDockedAt)));
   return ['Land at Lantern Anchor for repairs.',next+' · '+left+' s before Kade departs'];
  }
- return ['Follow Bell to Lantern Anchor.',next];
+ return ['Follow Mair to Lantern Anchor.',next];
+}
+function lanternConcourse(){
+ if(p.port!=='Mactan Base'||p.system!=='Magellan'||!p.wayfarerSurvey)return '';
+ if(step()?.refugeRoom!=='lantern')return 'The ore cage runs above the lower collar. Follow the amber lights to the machine shop.';
+ const u=p.mission.outlaw?.ice;
+ const signal=p.lanternAcknowledged?'The lookout held her lamp steady when you flashed back.':
+  u?.guideFlashAt!=null?'Kade answered the lookout for both of you.':'The lookout saw you through the ice.';
+ const missing=p.lanternMissing?.length;
+ return signal+' '+(missing?'The traffic desk is missing '+(missing===1?'one cutter.':missing+' cutters.'):
+  'Mair Bell has the lower workshop open for Kade’s seat repair.');
 }
 function lanternBrief(){
- if(!p.port)return 'Bell offered shelter from the warrant flight. '+lanternOrders().join(' ');
- if(!outlawRoom())return 'Launch to reach Lantern Anchor with Bell.';
+ if(!p.port)return 'Mair Bell offered shelter from the warrant flight. '+lanternOrders().join(' ');
+ if(!outlawRoom())return 'Launch to reach Lantern Anchor with Mair.';
  const press=p.mission.seatPress;
  if(press?.inside)return (press.travel>=3?'Both marks are aligned. ':'Optional repair · Work the press until both gauge marks align. ')+'Choose Return to Mair to resume.';
  if(press?.atDesk){
@@ -353,7 +365,7 @@ function outlawOrders(){
     drawingLanternLeader(leader)?'Lead diverted onto you. Stay within 6 km of Kade.':'Hit heavy 1 inside 1.3 km to draw it off. Stay near Kade.'];
   }
   return ['Defend Lantern Anchor · '+foes.length+' left',
-   (p.lanternGalleryBurned?'Gallery hit. ':'Cover Bell’s cutters. ')+'Stay within 6 km of Kade.'];
+   (p.lanternGalleryBurned?'Gallery hit. ':'Cover Mair’s cutters. ')+'Stay within 6 km of Kade.'];
  }
  if(s.collector?.waiting)return ['Hold at the survey gate.','Kade goes first. Your ship will follow automatically.'];
  if(s.collector&&!s.collector.attack&&!s.open){
@@ -383,10 +395,10 @@ function outlawOrders(){
  if(s.ice?.battle){
   const left=outlawGroup().filter(e=>e.outlawFoe).length;
   if(s.ice.far>0)return ['Return within 6 km of Kade · '+Math.ceil(10-s.ice.far)+' s','Break off and close on Kade.'];
-  return ['Break the warrant wing · '+left+' left',flight.autoMode==='track'?'Tracking · strafe and fire. Stay near Kade.':'Track a warrant ship, strafe and fire. Protect Kade and Bell.'];
+  return ['Break the warrant wing · '+left+' left',flight.autoMode==='track'?'Tracking · strafe and fire. Stay near Kade.':'Track a warrant ship, strafe and fire. Protect Kade and Mair.'];
  }
- if(s.leg==='hunters')return s.engaged?['Break the warrant wing.','Keep Kade and Bell alive.']:['Head for repairs at Slate Anchor.','Stay with Kade through the ice field.'];
- return s.open?['Leave for Greyhaven through the marked jump hole.','Kade is taking a separate route to find Quill.']:['Defend Lantern Anchor.','Intercept the Directorate heavy fighters with Bell.'];
+ if(s.leg==='hunters')return s.engaged?['Break the warrant wing.','Keep Kade and Mair alive.']:['Head for repairs at Slate Anchor.','Stay with Kade through the ice field.'];
+ return s.open?['Leave for Greyhaven through the marked jump hole.','Kade is taking a separate route to find Quill.']:['Defend Lantern Anchor.','Intercept the Directorate heavy fighters with Mair.'];
 }
 function outlawCue(sequence){
  const s=outlawState(),next=sequence[s.cue];
@@ -563,7 +575,7 @@ function outlawRoomAction(key){
   settleTobinStanding();
  }
  if(room==='lantern')recordLanternDeparture();
- if(room==='lantern')log('Lantern Anchor · The lookout counted us in. Bell gave us two ways out of the field.');
+ if(room==='lantern')log('Lantern Anchor · The lookout counted us in. Mair gave us two ways out of the field.');
  progressStage();stationPage(room==='lantern'?'concourse':'outfit');save();
 }
 

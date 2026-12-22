@@ -528,7 +528,7 @@ function observationNote(e){
  if(e.type==='capital')return 'I drew the profile from outside the hull. Its length makes the nearest gun a better range mark than the center of the contact.';
  if(e.choirGate)return 'Three ridges divide the gate mouth. The little lights travel along the green inner edge even when no ships are crossing. Night Ferry had to stay behind.';
  if(e.id==='greyhaven-tool-tin')return 'I scraped the gasket on our first engine rebuild. Tobin wrote my name on the work order anyway. The brass chits were still under my old parts tray when I came home.';
- if(e.id==='lantern-ejector-seat')return 'A runner can look straight to the eye and still be eighteen millimetres out. Kade held the clamp while Bell took the bend out of ours. Her hands knew when the ratchet would catch.';
+ if(e.id==='lantern-ejector-seat')return 'A runner can look straight to the eye and still be eighteen millimetres out. Kade held the clamp while Mair took the bend out of ours. Her hands knew when the ratchet would catch.';
  if(e.type==='consignment'&&e.criticalId){
   const marking=e.criticalId<32?'Amber marks a disposal order.':'The pale bars identify a bonded archive.';
   return 'I copied seal '+e.criticalId+' from the blue transit case. '+marking+' '+criticalFreight[e.criticalId][1];
