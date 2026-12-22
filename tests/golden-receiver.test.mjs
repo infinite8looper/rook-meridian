@@ -66,3 +66,14 @@ test('timed dialogue cannot teleport the formation, even with uneven frame times
  run("act('shelf')");
  assert.ok(run("flyTo('fieldFootsteps')&&visit().travel===895&&!visit().parkCut"));
 });
+
+test('checking the ridge keeps the canyon live and an early answer does not skip the flight to the shelf',()=>{
+ const run=descent();
+ run(`let frames=0;renderGoldenCanyon=()=>frames++;
+ reach('beacon');act('ridge');frames=0;updateGoldenScene(.05);
+ const first=visit().travel,atReceiver=frames;act('shelf');updateGoldenScene(.05);`);
+ assert.equal(run("goldenBackdrop('canyon','beacon')"),null);
+ assert.ok(run("atReceiver===1&&first>0&&visit().travel>first&&visit().travel-first<2"));
+ run('for(let i=0;i<380;i++)updateGoldenScene(.05)');
+ assert.ok(run('visit().travel>525&&visit().travel<620'));
+});

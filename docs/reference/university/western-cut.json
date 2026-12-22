@@ -1,0 +1,8 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "finalfight103/arrival.jpg",
+    "assets/art/golden-anchor-descent.webp"
+  ],
+  "prompt": "Create a 16:9 first-frame art direction reference for an original 3D Rook Meridian cutscene using these two images. The FIRST image, live gameplay, controls the camera, exact perspective, horizon, framing, terrain silhouette, winding dry wash, scale and locations of both spaceships and distant landing site. Keep the two tiny fighters EXACTLY where they are, flying AWAY from the camera, in their original colors, same size and orientation. The SECOND image, the location painting, sets the bar for tactile photographic landscape detail, rich color, soft distance haze, scale and natural geology. Rebuild the first image at that quality. Erode the boxy brown faces into stratified red sandstone with many thin horizontal strata, jagged fluted buttresses, irregular eroded fins, fractured talus, more densely populated hillsides, fine scree gathered at the feet, winding pale silt down the middle. Distant mountains fade into progressively cooler rose violet shadow. Sunrise from upper left, peach sky and sparse subtle cirrus over dusty horizon. The tiny structure at 20% from left, 49% from top is a fixed metal landing pad on a real rocky shelf connected solidly to the left cliff by a natural shelf and a small ramp. Retain its position and scale but give it tiny amber guidance lamps, cranes, tie-downs, red safety striping, delicate antennae and a convincing rocky foundation with supporting pylons over the front edge. Thin streamers of dust blow right to left low along the floor. Omit UI, cockpit rim, labels, titles, people and any new ships. The frame should feel cinematic, weathered, luminous and physically grounded."
+}
