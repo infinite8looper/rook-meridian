@@ -142,6 +142,8 @@ def fly(page, base, args):
             if row.get("view"):
                 if row.get("hit"):
                     snap("breach")
+                elif row["age"] < 1:
+                    snap("broadcast")
                 elif row["age"] > 18:
                     snap("inspection")
                 elif row["age"] > 5:

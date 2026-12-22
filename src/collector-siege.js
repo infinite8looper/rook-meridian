@@ -33,8 +33,97 @@ function buildCollectorFleet(s){
 function breakBeckford(lab){
  if(p.beckfordDestroyed)return;
  p.beckfordDestroyed=true;p.beckfordWreckAge=0;lab.dead=true;
- effect3D('detonation',lab.pos,165);burst(lab.pos,'#ffb45e',55,90);soundAt('explosion',lab.pos,{size:165});
+ burst(V.add(lab.pos,V.mul(collectorSocket(1),lab.r*.82)),'#ffb45e',32,39);soundAt('explosion',lab.pos,{size:165});
  placeBeckfordWreck();log('Beckford went off the air. Van Esch stayed at the pressure door.');save();
+}
+// A severed collector has two pipe stubs. All positions are measured on
+// the fitted drum, in the same local frame as its boom root.
+function collectorSocket(index){
+ const a=.4+index*2*Math.PI/3;
+ // Just outside the copper seam on the .462 saddle face. The beam
+ // crosses its centre, so the return pipe tears along the near edge.
+ const x=Math.cos(a),z=Math.sin(a),edge=index===0?.074:-.074;
+ return [x*.470-z*edge,.124,z*.470+x*edge];
+}
+function collectorRuptureLight(){
+ const s=p.mission?.outlaw,u=s?.collector;
+ if(!u||u.struck==null||s.leg!=='siege')return;
+ const t=s.age-u.struck-15;
+ if(t< -15||t>=5)return;
+ const point=collectorSocket(1);
+ const flash=t<0?0:Math.exp(-t*3.4);
+ const pos=V.add(beckfordSite(),V.mul(point,83*.82+10));
+ const pulse=.82+.12*Math.sin(t*21)+.06*Math.sin(t*57);
+ return {pos,reach:(t<0?15:35+90*flash)*pulse*(1-smoothStep(clamp(t/5,0,1)))};
+}
+// Deterministic parcels leave the pipe along its axis. Their diameter
+// grows with distance and they dilute as they expand into vacuum.
+function collectorVent(r,at,axis,t,strength,seed){
+ if(t<=0||strength<=0||!r.card)return;
+ const normal=V.unit(axis),side=V.unit(V.cross([0,1,0],normal)),up=V.cross(normal,side);
+ for(let i=0;i<14;i++){
+  const phase=t*.93+i/14+seed,cycle=Math.floor(phase),age=phase-cycle;
+  if(age>t*.93)continue;
+  const angle=cycle*1.95+2.4*i+seed,len=age*(32+5*Math.sin(angle));
+  const spread=V.add(V.mul(side,Math.cos(angle)),V.mul(up,Math.sin(angle)));
+  const direction=V.add(normal,V.mul(spread,.115));
+  const pos=V.add(at,V.mul(direction,len)),alpha=strength*(1-age)**2;
+  if(alpha<.006)continue;
+  r.card('vent-smoke/'+i%3,pos,2+len*.83,angle+age*.47,i%2?1:-1,.88*alpha);
+  if(i%2===0)r.glow(pos,[alpha*.33,alpha*.43,alpha*.49],2+len*.52);
+ }
+}
+function drawCollectorTrauma(e,r,rot,range){
+ if(range>2400)return;
+ const torn=e.collectorFragment,scale=torn?e.scale:e.r*.82;
+ const s=p.mission?.outlaw,u=s?.collector;
+ const t=torn?p.beckfordWreckAge:u?.struck!=null?s.age-u.struck-15:null;
+ const point=q=>mountToWorld(q,e.pos,rot,scale);
+ if(torn&&!e.salvaged)r.glow(point([0,-.342,.576]),'#ffa960',1.8+.54*Math.sin(t*3));
+ if(t==null||t>11||!Number.isFinite(t))return;
+ const pressure=torn?1-smoothStep(clamp(t/6,0,1)):smoothStep(clamp((t+15)/9,0,1));
+ const top=point([.28,.61,-.043]);
+ collectorVent(r,top,rot[0].map((x,i)=>x+.35*rot[1][i]+.36*rot[2][i]),t+15,.68*pressure,2);
+ const leak=point(collectorSocket(1));
+ collectorVent(r,leak,[-.89,.55,.43],t+15,pressure,4);
+ if(torn){
+  collectorVent(r,point([-.247,-.216,.411]),[-.8,-.42,.58],t,pressure*.88,7);
+ }
+ for(let k=0;k<3;k++){
+  if(!torn&&k!==1)continue;
+  const socket=collectorSocket(k),at=point(socket);
+  const axis=V.unit(V.sub(at,e.pos)),right=V.unit(V.cross(rot[1],axis));
+  // Canvas particles are additive after the opaque pass. Do not draw
+  // an explosion from the far side of the drum through the windows.
+  if(!r.gl&&r.cam&&V.dot(axis,V.sub(r.cam.eye,at))<0)continue;
+  const main=k===1,heat=torn?1-smoothStep(clamp(t/(main?9:5),0,1)):.55*pressure;
+  if(heat<.001)continue;
+  const fire=heat*(.89+.075*Math.cos(19*t+k)+.035*Math.sin(52*t));
+  const front=V.add(at,V.mul(axis,1.3));
+  r.glow(front,[1.3*fire,.48*fire,.073*fire],main?11:6);
+  r.glow(front,[1,.85,.52],(main?5.8:2.6)*fire);
+  if(torn&&t<1.4&&r.card){
+   const a=t/1.4;
+   r.card('art/fx-detonation.webp',front,(main?35:16)*(.20+.80*(1-Math.exp(-6*a))),.74*k+.11*a,k%2?1:-1,(1-a)**2,true);
+  }
+  // White-hot swarf cools through amber. Streak length is the distance
+  // travelled during a short exposure, not the distance from the breach.
+  const total=main?(r.gl?72:32):13;
+  for(let i=0;i<total;i++){
+   const cycle=(t+15)*1.32+i/total+k*.21,age=cycle-Math.floor(cycle);
+   if(torn?age>t*1.32:age>(t+15)*1.32||i%3)continue;
+   const seed=13.9*i+2.13*Math.floor(cycle)+7*k;
+   const dir=V.add(axis,V.add(V.mul(right,.68*Math.sin(seed)),V.mul(rot[1],.59*Math.cos(seed*1.43))));
+   const speed=(main?54:32)*(.72+.28*Math.cos(seed*2.1))*(torn?1:.42);
+   const tip=V.add(front,V.mul(dir,age*speed)),a=fire*(1-age);
+   if(a<.032)continue;
+   r.glow(tip,[a*1.7,a*(.87-.46*age),a*.22],.24+.43*a);
+   if(i%3===0&&a>.11&&r.beam){
+    const tail=V.sub(tip,V.mul(dir,speed*Math.min(age,.048)));
+    r.beam(tail,tip,a>.52?'#ffd280':a>.27?'#db7830':'#743918',.07);
+   }
+  }
+ }
 }
 function collectorImpact(e,b,point){
  const s=p.mission?.outlaw,u=s?.collector;
@@ -203,21 +292,56 @@ function moveCollectorShip(e,s,dt){
 function collectorCameraShot(s){
  if(!s?.collector||outlawStage()!=='siege'||p.system!==p.mission.system)return '';
  const u=s.collector,elapsed=s.age-u.struck;
- if(elapsed>=7&&elapsed<19&&!u.skippedFinal)return 'final';
+ if(u.struck!=null&&elapsed>=7&&elapsed<19&&!u.skippedFinal)return 'final';
  if(!u.skippedOpening&&s.age<Math.min(40,(u.openingEnd??Infinity)))return 'opening';
  return '';
 }
+// A relay cuts between fixed tracks. Never fly a camera from Rook's
+// windshield through the hull, or bind the shot to a dying cruiser.
 function collectorCamera(chase,shot){
- const s=outlawState(),u=s.collector,lab=beckfordSite(),front=outlawShip('inspect0'),lead=outlawShip('cruiser0');
- const toward=V.unit(V.sub(lead?.pos||slateSurveyPoint(-14909,0,76651),lab)),side=V.unit(V.cross(toward,[0,1,0]));
- const age=shot==='final'?s.age-u.struck-7:s.age;
- const opening=shot==='opening'&&front,near=opening?front.pos:lab;
- const sight=opening?V.unit(V.sub(lab,near)):toward;
- const focus=opening?V.mix(near,lab,.44):lab;
- const eye=opening?V.add(near,V.add(V.mul(sight,-90),V.add(V.mul(V.unit(V.cross(sight,[0,1,0])),32-age*.35),[0,14,0]))):
-  V.add(lab,V.add(V.mul(side,290+age*5),V.add(V.mul(toward,100),[0,80,0])));
- const blend=smoothStep(clamp(age/1.1,0,1))*(shot==='final'?smoothStep(clamp((12-age)/1.1,0,1)):smoothStep(clamp((Math.min(40,u.openingEnd??Infinity)-age)/1.1,0,1)));
- return blendCamera(chase,lookAt(eye,focus,.86),blend);
+ const s=outlawState(),lab=beckfordSite(),final=shot==='final';
+ const age=final?s.age-s.collector.struck-7:s.age;
+ const {clientWidth:w,clientHeight:h}=renderer.canvas||{};
+ const aspect=w/h||16/9,margin=Math.max(1,(final?1.51:16/9)/aspect,h?1+clamp((620-h)/1200,0,.28):1);
+ const frame=(eye,at,tangent,kind)=>({...lookAt(eye,at,2*Math.atan(tangent*margin)),collectorShot:kind,closeupDetail:true});
+ const front=!final&&outlawShip('inspect0');
+ if(front&&age<10){
+  // The inspection lead occupies the near left, with the laboratory
+  // beyond the starboard wing. Hold the whole six-ship line in world space.
+  const sight=V.unit(V.sub(lab,front.pos)),right=V.unit(V.cross([0,1,0],sight));
+  const u=age/10,point=(x,y,z)=>mountToWorld([x,y,z],front.pos,[right,[0,1,0],sight],1);
+  return frame(point(29-2*u,12-6*u,-81+20*u),point(17+6*u,0,30),.361,'inspection');
+ }
+ const lead=!final&&outlawShip('cruiser0');
+ if(lead&&age>=10&&age<21){
+  // Inquest is under way now. Pan across her bow towards her escorts.
+  const bearing=V.unit(V.sub(lab,lead.pos)),right=V.unit(V.cross([0,1,0],bearing));
+  const point=(x,y,z)=>mountToWorld([x,y,z],lead.pos,[right,[0,1,0],bearing],1);
+  const u=(age-10)/11;
+  return frame(point(-96+42*u,31-13*u,91+33*u),point(17,1,-12),.335,'inquest');
+ }
+ // Three dish centres, the forward pod and two drum rims from the
+ // 1672 × 941 guide constrain this azimuth, height and lens. Leave a
+ // margin below for subtitles and pull back as the trusses come free.
+ const release=final?smoothStep(clamp((age-7.45)/4.55,0,1)):0;
+ const angle=final?-.435+.008*age:-.26-.014*(age-21);
+ const radius=final?3.16-.034*age+.96*release:3.9-.028*(age-21);
+ const height=final?.90-.019*age+.20*release:1.22-.019*(age-21);
+ const point=(x,y,z)=>V.add(lab,V.mul([x,y,z],83*.82));
+ const aim=final?-.022-.04*release:-.075;
+ return frame(point(radius*Math.sin(angle),height,radius*Math.cos(angle)),point(0,aim,0),final?.355:.37,final?'hull':'collar');
+}
+function collectorLights(linear,eye,sector){
+ const colors={ambient:[.037,.046,.061],rays:[
+  {axis:V.unit([-.92,.44,-.2]),rgb:[1.43,.97,.56]},
+  {axis:V.unit([.65,.20,-.82]),rgb:[.50,.66,.99]},
+  {axis:V.unit([.49,-.58,.64]),rgb:[.085,.069,.06]}
+ ]};
+ if(!linear){
+  colors.ambient=colors.ambient.map(Math.sqrt);
+  for(const r of colors.rays)r.rgb=r.rgb.map(x=>Math.sqrt(x)*.72);
+ }
+ return {sample:(pos,gl)=>dist(pos,eye)<1250?colors:sector?.sample(pos,gl)};
 }
 function rememberCollectorHelm(u){
  if(!flight.collectorHelm||p.port||transit)return;

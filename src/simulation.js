@@ -1914,8 +1914,8 @@ function updateLocalWorld(dt,playerFrom){
   p.wickFractureAge=Math.min(18,p.wickFractureAge+dt);
   for(const e of world)if(e.wickPart!==undefined)positionWickFragment(e);
  }
- if(p.system==='New York'&&p.beckfordWreckAge<18){
-  p.beckfordWreckAge=Math.min(18,p.beckfordWreckAge+dt);
+ if(p.system==='New York'&&p.beckfordDestroyed){
+  p.beckfordWreckAge+=dt;
   for(const e of world)if(e.collectorFragment)moveCollector(e);
  }
  if(p.isarWreckAge<16&&p.system==='New York'){
