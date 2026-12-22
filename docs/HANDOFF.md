@@ -4,6 +4,16 @@
 
 Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-flight-reviews.mjs` from the checkout. The default is a dry run. Review the candidates before using `--apply`. A zero count only covers eligible flight PNGs. Check for retired builds and agent scratch separately. Record the pass even when nothing is safe to remove. Count file sizes separately from free space on APFS, where identical copies may already share storage.
 
+## December 22 · The university interview and the blue copy
+
+**Published** Both origin branches matched, main c53595e6 and dev 4dc00ea2. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51102240519) pending. [Flight notes, eight temporary review pilots, source prompts and reproduction](UNIVERSITY.md). [Try the docket](http://127.0.0.1:9222/university/review-starts.html?start=docket). Leave server 9222 running.
+
+**Review** Both question paths and turning over the paper worked in muted Chrome. No repeated F3 command on approach99. Offer avoids obscuring the faces. The protected still scenes remain to be matched in motion. Front and reverse from built-in Imagegen, custom folded mesh around the burn, real fastener, signatures, stamps and optional later tally. Personally checked 568, desktop, all eight starts via last100.py and 238 passing tests in detached main plus check.mjs. Corrected stale rank notice test and split its assertions. Audio and physical phone still open.
+
+**Resume** Under ~/Library/Caches/Rook Meridian/shoulder, university97/empty.json → voss100/depart.json and university97/offer.json → voss100phone/depart.json. Pilot branches are paper and pilot respectively. lantern_play working onward in yards101 and yards102 via player controls. Gate reference made with built-in Imagegen using university97/greyhaven-180.jpg and gate97/gate-0.65.jpg. Next implement the actual model with rotor and collision tests. Maintain camera and alignment. Centre passage and +X 52 m collision must both pass. Keep the static bore clear of rotor R 1.794–1.920 at |z| < .086, structural extent below 2.7.
+
+**Cleanup** Checked /private/tmp, local scratch, free space and zero flight prune candidates. Retain active server, pilots, reference and rendered evidence, clean main97 and table97 in use for gate iteration. Leave unrelated edits untouched.
+
 ## December 22 · Greyhaven freelance work and the emergency sight
 
 **Published** Matched main 3790315d and dev 377d6ea2 to origin. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51098684580) pending behind cf584c3b (still validating at check). [Nine temporary pilots, flight guide, Imagegen references and exact prompts](GREYHAVEN-NOON.md). Keep server 9222 running. [Scan a listening post](http://127.0.0.1:9222/greyhaven-noon/review-starts.html?start=listening) and [tractor a recorder](http://127.0.0.1:9222/greyhaven-noon/review-starts.html?start=tractor).
