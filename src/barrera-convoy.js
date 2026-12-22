@@ -875,7 +875,7 @@ function updatePassage(dt){
    if(s.stationOrders&&(carrier||e===kadeAtBerth))queueNpcBerth(e,port,true);
    else if(carrier)startNpcPortVisit(e,port);
   }
-  log(p.passageArrival==='both'?'Sable Passage · Alder and Iona delivered both artifact shipments.':'Sable Passage · Alder delivered the lead shipment. Iona’s carrier was lost.');
+  log(p.passageArrival==='both'?'Sable Passage · Alder and Iona delivered both shipments.':'Sable Passage · Alder delivered the lead shipment. Iona’s carrier was lost.');
   flight.paleTrafficLoaded=!!s.stationOrders;flight.berthQueued=false;progressStage();
   // A request made on the station channel belongs behind the arriving
   // convoy, before the patrols that return while Rook flies the approach.
@@ -955,6 +955,22 @@ function passageStandbySlip(){
  return '<aside id="freight-standby" class="timing-strip"><b>Iona · The missed ferry</b><p>'+line+'</p>'+
   (choice?'':button('Witness the standby pay','freightdesk:pay','smallBtn')+button('Ask Alder for shore leave','freightdesk:leave','smallBtn'))+'</aside>';
 }
+// Read the deposit made at convoyStop. An older contract can pay the full
+// fee later, and a desk visit must never create a second credit event.
+function passageReceipt(){
+ const m=p.mission,both=p.passageArrival==='both';
+ const paid=m?.source==='story'&&m.index===2?m.advancePaid:0;
+ const replacement=foundryLarchLoss();
+ const scan=p.passageStatement==='read'?'Signed':p.passageScanned?'Saved':'None';
+ return '<section class="pale-slip" aria-label="Escort receipt">'+
+  (both?'<i class="pale-tear" aria-hidden="true"></i>':'')+
+  '<div class="pale-folio">Pale Reach · Freight</div><h2>The desk copy</h2>'+
+  '<dl><div><dt>Alder</dt><dd>Received</dd></div>'+
+  '<div'+(both?'':' class="pale-loss"')+'><dt>Larch'+(replacement?' · S42':'')+'</dt><dd>'+(both?'Received':'Carrier lost')+'</dd></div>'+
+  '<div><dt>Cargo scan</dt><dd>'+scan+'</dd></div></dl>'+
+  '<div class="pale-amount"><span>Escort pay'+(paid?'<strong>'+num(paid)+' cr</strong>':'<strong>On contract</strong>')+'</span>'+
+   (paid?'<b class="pale-stamp">Paid</b>':'')+'</div></section>';
+}
 function passageDeskBody(){
  const [speaker,line]=passageDeskLines[passageDeskKey()];
  const actions=p.passageReply?button('Hear the captain’s answer','freightdesk:continue','act primary'):
@@ -962,19 +978,35 @@ function passageDeskBody(){
   (p.passageScanned?button('Countersign the cargo scan','freightdesk:read','act'):'');
  const damage=passageDamageSlip(),standby=passageStandbySlip();
  const waiting=Number(!!damage&&!p.passageDamage)+Number(!!standby&&!p.passageStandby);
- const hint=waiting?' · '+(waiting===2?'Two slips below':'One slip below'):'';
- return '<article class="leftcard section"><span class="eyebrow">Freight arrivals · '+esc(speaker)+hint+'</span><h2>The desk copy</h2><p>'+esc(line)+'</p>'+
-  (foundryLarchLoss()?'<p>Registry • S42 · '+(p.passageArrival==='both'?'Received under Iona’s first command.':'No arrival recorded. Forward inquiries to Alder.')+'</p>':'')+
-  actions+button('Listen','freightdesk:replay','smallBtn')+damage+standby+'</article>';
+ const next=step()?.kind==='returnPatrol'?'Launch with Kade for Copper Reach.':'';
+ const status=p.passageReply?'Awaiting the captain’s reply':p.passageStatement?
+  (p.passageStatement==='read'?'Cargo scan countersigned':'Captain’s statement recorded'):
+  (p.passageScanned?'Optional · Choose one record':'Optional · Record the crossing');
+ const hint=waiting?button(waiting===2?'Two slips below ↓':'One slip below ↓','freightdesk:slips','smallBtn'):'';
+ return '<article class="pale-desk"><div class="pale-board">'+passageReceipt()+
+  '<section class="pale-call" aria-live="polite"><div class="pale-speaker"><strong>'+esc(speaker)+'</strong>'+
+  button('Listen','freightdesk:replay','smallBtn','Listen to '+speaker)+'</div><p>'+esc(line)+'</p>'+
+  '<div class="pale-status">'+status+'</div>'+
+  (actions?'<div class="pale-actions">'+actions+'</div>':'')+
+  '<div class="pale-route">'+next+hint+'</div></section></div>'+
+  (foundryLarchLoss()?'<p class="pale-register">Registry • S42 · '+(p.passageArrival==='both'?'Received under Iona’s first command.':'No arrival recorded. Forward inquiries to Alder.')+'</p>':'')+
+  damage+standby+'</article>';
 }
 function passageDeskAction(key){
- if(mode!=='station'||!passageDeskAvailable())return;
+ if(mode!=='station'||!passageDeskAvailable()||!['bar','concourse'].includes(lastPortTab))return;
+ // Stay at the desk the pilot used. A reply on the concourse should not
+ // move the player into another room or replace the view through the bay.
+ const desk=lastPortTab;
+ if(key==='slips'){
+  const id=!p.passageDamage&&passageDamageCrew()?'freight-damage':'freight-standby';
+  $('#'+id)?.scrollIntoView?.({block:'start'});return;
+ }
  if(key==='pay'||key==='leave'){
   if(!passageStandbyAvailable()||p.passageStandby)return;
   p.passageStandby=key;
   log(key==='pay'?'Pale Reach · I signed the time card for the two hands Iona sent to the winch when Alder vented.':
    'Pale Reach · Alder and Iona took the next watch so the winch crew could get home.');
-  stationPage('bar');save();$('#freight-standby')?.scrollIntoView?.({block:'start'});return;
+  stationPage(desk);save();$('#freight-standby')?.scrollIntoView?.({block:'start'});return;
  }
  if(key==='office'||key==='crew'){
   const crew=passageDamageCrew();
@@ -982,7 +1014,7 @@ function passageDeskAction(key){
   p.passageDamage={crew,copy:key};
   log(key==='office'?'Pale Reach · I signed for my own fire on the convoy. The yellow copy is mine.':
    'Pale Reach · I pulled out the carbon and wrote to '+(crew==='both'?'both captains':crew==='lead'?'Alder':'Iona')+' about my fire on the crossing.');
-  stationPage('bar');save();$('#freight-damage')?.scrollIntoView?.({block:'start'});return;
+  stationPage(desk);save();$('#freight-damage')?.scrollIntoView?.({block:'start'});return;
  }
  if(key==='continue'&&p.passageReply){
   p.passageStatement=p.passageReply;delete p.passageReply;
@@ -991,7 +1023,8 @@ function passageDeskAction(key){
   if(p.passageStatement||p.passageReply||!['read','listen'].includes(key)||key==='read'&&!p.passageScanned)return;
   p.passageReply=key;
  }
- stationPage('bar');const [speaker,line]=passageDeskLines[passageDeskKey()];AudioDeck.speak(line,speaker);save();
+ if(key!=='replay'){stationPage(desk);save()}
+ const [speaker,line]=passageDeskLines[passageDeskKey()];AudioDeck.speak(line,speaker);
 }
 
 // Read the pilot's own last minute. Ship histories share the same scale,

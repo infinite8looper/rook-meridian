@@ -50,7 +50,10 @@ function warningDialogue(room){
       const disclosure=p.weighHouse?.disclosure;
       const reply=disclosure==='count'?[willowVoices.tally,willowVoices.protect]:
         disclosure==='private'?[willowVoices.kept]:[];
-      lines.splice(1,0,account,...reply,witnessReport.answer);
+      // Rook came here to report the shooting. Keep his question about
+      // who cleared the convoy next to Kade's claim about the early order.
+      // Books in progress still index the old exchange.
+      lines.splice(p.mission.willardRevision>=7?0:1,0,account,...reply,witnessReport.answer);
     }
     if(p.mission.willardRevision>=5){
       const phase=p.mission.canteenPhase,news=lines.findIndex(row=>row[2]);
@@ -98,17 +101,35 @@ function warningInvitation(tab){
   return '<article class="leftcard section"><span class="eyebrow">Kade’s rendezvous</span><h2>'+label+'</h2>'+button('Continue','warning:open','act primary')+'</article>';
 }
 function canteenNewsScreen(){
-  return '<div class="canteen-camera"><div class="canteen-set" style="background-image:url('+Art.url('art/sunward-briefing.webp')+')">'+
+  return '<div class="canteen-camera"><div class="canteen-set" style="background-image:url('+Art.url('art/copper-wire.webp')+')">'+
     '<figure class="canteen-wire" aria-label="Canteen television showing a Concord Security photograph of Silas Lonner">'+
-    '<div class="canteen-wire-image" style="background-image:url('+Art.url('art/hearth-apron-warning.webp')+')"><span>Meridian Wire</span></div>'+
+    '<div class="canteen-wire-image" style="background-image:url('+Art.url('art/lonner-file.webp')+')"><span>Meridian Wire</span></div>'+
     '<figcaption>Silas Lonner <small>Concord Security file</small></figcaption></figure></div></div>';
 }
 function fitCanteenScreen(){
   const room=document.querySelector('.canteen-set'),screen=room?.querySelector('.canteen-wire');
   if(!screen||!room.getBoundingClientRect)return;
   const scale=room.getBoundingClientRect().width/900;
-  const corners=[[730,43],[862,18],[862,100],[730,113]].map(([x,y])=>[x*scale,y*scale]);
+  const corners=[[729,39],[864,14],[864,104],[729,116]].map(([x,y])=>[x*scale,y*scale]);
   screen.style.transform='matrix3d('+deckProjection(corners,480,280).join(',')+')';
+}
+let copperInsert=null;
+function receiverShot(lines,i){
+  // Optional Willow testimony changes the length of the exchange.
+  if(lines[i]===witnessReport.answer&&!p.rellStatement)return 'record';
+  if(lines[i-1]===witnessReport.answer&&p.rellStatement)return p.rellStatement.signed?'sign':'withhold';
+  return null;
+}
+function showReceiver(id){
+  const track=copperInsert;
+  copperInsert=id?{id,age:0,elapsed:track?.elapsed||0}:null;
+  if(!id)return;
+  setBackdrop('');overlay.style.display='none';
+  if(!track)cutPicture();
+}
+function updateCopperInsert(dt){
+  copperInsert.elapsed+=dt;copperInsert.age+=dt;
+  renderCopperReceiver(copperInsert);
 }
 function openWarningRoom(){
   if(!atWillardMeeting())return;
@@ -117,11 +138,19 @@ function openWarningRoom(){
   const lines=warningDialogue(room),i=m.warningLine||0,[speaker,line]=lines[i],bar=room==='bar';
   const decision=moon&&m.willardRevision>=5,offer=decision&&m.canteenPhase==='offer';
   if(moon&&!offer&&lines[i][2])p.lonnerBulletin=true;
-  mode='station';page='station';lastPortTab='warning';
+  mode='station';page='station';lastPortTab='warning';m.warningOpen=true;
+  if(moon){
+    Art.cache('art/copper-receiver.webp');
+    Art.cache('art/copper-wire.webp');
+    Art.cache('art/lonner-file.webp');
+  }
   setBackdrop(bar||moon?'bar':'dock');
-  const art=moon?'sunward-briefing':bar?'hearth-bar':'hearth-apron-warning';
+  const receiver=moon&&receiverShot(lines,i);
+  const onAir=decision&&!offer&&lines[i][2];
+  const art=moon?(onAir||lines[i]===canteenTalk.manifest?'copper-wire':'copper-table'):bar?'hearth-bar':'hearth-apron-warning';
   backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 45%),url("'+Art.url('art/'+art+'.webp')+'")';
-  ui.className='hearth-meeting';
+  showReceiver(receiver);
+  ui.className='hearth-meeting'+(moon?' copper-meeting':'')+(receiver?' receiver-shot':'')+(offer?' escort-offer':'');
   const boardWork=bar&&i===lines.length-1&&m.willardRevision>=4;
   const bench=moon&&canDiscussBench(lines[i]);
   const report=moon&&lines[i]===witnessReport.answer&&!p.rellStatement;
@@ -129,7 +158,7 @@ function openWarningRoom(){
   const next=decision&&i===lines.length-1?(m.canteenPhase==='accepted'?'Meet Kade in orbit':m.canteenPhase==='decline'?'Return to the canteen':'Review the escort contract'):i<lines.length-1?'Continue':moon?'Take the convoy assignment':bar?'Plot the rendezvous':'Go to the arrivals bar';
   ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+esc(moon?DisplayNames.text('California Minor'):'Hearth spaceport')+'</span><h1>'+(moon?'Terraforming station':bar?'Arrivals bar':'Landing apron')+
     '</h1></div><nav>'+button('Concourse','dock:concourse','smallBtn')+button('Flight menu','pause','smallBtn')+'</nav></header>'+
-    (decision&&!offer&&lines[i][2]?canteenNewsScreen():'')+
+    (onAir?canteenNewsScreen():'')+
     (offer?'<section class="hearth-dialogue"><span class="eyebrow">Concord Security · Escort contract</span><h2>Research convoy</h2><p>Escort two transports carrying the recovered artifacts from the border gate to Pale Reach Research Station.</p><p><b>High risk</b> · Intelligence expects an attack on the convoy.</p><p><b>3,000 credits</b> payable on delivery at Pale Reach.</p><div class="actions">'+button('Accept','warning:accept','act primary')+button('Decline','warning:decline','act')+'</div></section>':
     '<section class="hearth-dialogue"><span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(DisplayNames.text(line))+'</p>'+
     (report?'<aside class="rell-record"><b>PERSONAL RECEIVER · N. KADE</b> '+esc(rellAccount())+privateNote+'</aside>':'')+
@@ -138,7 +167,7 @@ function openWarningRoom(){
     (report?button('Keep my copy aboard','warning:withhold','act'):'')+
     (boardWork?button('Check the job board first','warning:work','act'):'')+
     (moon&&(!decision||!m.canteenPhase)?button('Take other work first','warning:later','act'):'')+'</div></section>');
-  if(decision&&!offer&&lines[i][2])fitCanteenScreen();
+  if(onAir)fitCanteenScreen();
   ensurePadFocus();if(offer)AudioDeck.stopVoice();else AudioDeck.speak(line,speaker);save();
 }
 function warningAction(key){
@@ -170,11 +199,12 @@ function warningAction(key){
     if(key==='later'&&m.canteenPhase&&m.canteenPhase!=='reoffer')return;
   }
   if(key==='later'&&moon){
+    copperInsert=null;delete m.warningOpen;
     p.willardBookmark={step:m.step,line:m.warningLine||0,revision:m.willardRevision,phase:m.canteenPhase};p.mission=null;objectiveId=null;routeEnd=null;
     AudioDeck.stopVoice();stationPage('bar');save();return;
   }
   if(key==='work'&&room==='bar'&&m.willardRevision>=4&&m.warningLine===last){
-    AudioDeck.stopVoice();delete m.warningLine;delete m.warningRoom;
+    AudioDeck.stopVoice();delete m.warningOpen;delete m.warningLine;delete m.warningRoom;
     progressStage();p.copperWork=m;p.mission=null;objectiveId=null;routeEnd=null;
     stationPage('dispatch');save();return;
   }

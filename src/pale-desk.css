@@ -1,0 +1,119 @@
+/* A punched delivery copy and a crew channel on the same desk. */
+.pale-desk{
+ max-width:804px;margin:0 0 18px;
+ --paper-ink:#392e24;--stamp:#953521;
+}
+.pale-board{
+ display:grid;grid-template-columns:31% minmax(0,1fr);gap:16px;
+ padding:13px 20px 13px 13px;
+ background:
+  radial-gradient(circle at 8px 8px,#d3bd93 1px,#564431 2px,#10191f 3px,transparent 3.5px) 100% 0/16px 16px no-repeat,
+  radial-gradient(circle at 8px 8px,#d3bd93 1px,#564431 2px,#10191f 3px,transparent 3.5px) 100% 100%/16px 16px no-repeat,
+  repeating-linear-gradient(0deg,#9ab2bf05 0 1px,transparent 1px 4px),
+  linear-gradient(124deg,#3a4142fa,#152730fa 55%,#0b171efa);
+ border:1px solid #728386;border-radius:4px;
+ box-shadow:inset 0 2px #b7b09c66,inset 0 -3px #060d13,0 5px 12px #0007;
+}
+.pale-slip{
+ position:relative;display:flex;flex-direction:column;justify-content:center;
+ padding:17px 14px 17px 26px;
+ background:
+  linear-gradient(90deg,transparent 15px,#a84a385c 15px 16px,transparent 16px),
+  linear-gradient(178deg,transparent 46%,#7653361a 49.8%,#fff5d152 50.2%,transparent 53%),
+  repeating-linear-gradient(3deg,#8859190a 0 1px,transparent 1px 3px),
+  linear-gradient(111deg,#c5aa7e,#f9e8c2 30%,#e0c9a3 95%);
+ color:var(--paper-ink);text-shadow:none;font:600 13px/1.35 var(--mono);
+ box-shadow:inset 0 0 10px #9a6c3638,1px 3px 5px #000a,-2px 2px #c8aa7d;
+}
+.pale-slip::before{
+ content:"";position:absolute;inset:0 auto 0 0;width:15px;
+ background:radial-gradient(circle,#242929 2px,#9f8865 2.5px,#fff1ca 3px,transparent 3.5px) center/14px 15px;
+}
+/* Iona points out the corner she put her thumb through. If Larch was
+   lost, Alder has the clerk's intact sheet with tape on the second row. */
+.pale-tear{
+ position:absolute;right:2px;top:7px;width:29px;height:35px;transform:rotate(22deg);
+ background:repeating-radial-gradient(ellipse at 55% 60%,#6d482838 0 1px,transparent 1px 2px);
+ border-radius:50%;box-shadow:inset 0 0 8px 3px #dbc399;
+}
+.pale-tear::before,.pale-tear::after{
+ content:"";position:absolute;inset:8px 7px 8px 6px;
+ clip-path:polygon(4% 7%,26% 20%,42% 0,63% 20%,84% 16%,75% 40%,100% 49%,73% 59%,83% 80%,48% 74%,31% 100%,22% 71%,0 74%,14% 40%);
+}
+.pale-tear::before{background:#fff1c8;transform:translate(-1px,-1px) scale(1.28)}
+.pale-tear::after{background:linear-gradient(125deg,#6c5638,#222d30 32% 61%,#c39861 65%,#ffe8bf 91%)}
+.pale-folio,.pale-speaker,.pale-status{
+ font:700 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.075em;
+}
+.pale-folio{color:#785132;font-size:11px}
+.pale-slip h2{
+ margin:4px 0 0;font:800 24px/1.15 var(--display);letter-spacing:-.02em;
+ color:var(--paper-ink);text-shadow:none;
+}
+.pale-slip dl{margin:10px 0;padding:6px 0;border-block:1px dashed #645239aa}
+.pale-slip dl div,.pale-amount,.pale-speaker,.pale-route{
+ display:flex;align-items:center;justify-content:space-between;gap:4px;
+}
+.pale-slip dl div{padding:2px 0}
+.pale-slip dd{margin:0;text-align:right}
+.pale-loss{color:#81280f;position:relative}
+.pale-loss::before{
+ content:"";position:absolute;right:calc(100% + 4px);width:20px;height:12px;
+ transform:rotate(-6deg);background:repeating-linear-gradient(2deg,#171e20 0 1px,#262321 1px 2px);
+ box-shadow:0 1px 2px #0005;
+}
+.pale-amount strong{display:block;font-size:17px}
+.pale-stamp{
+ padding:3px 6px;transform:rotate(-8deg);border:3px double;
+ font:900 17px/1 var(--mono);letter-spacing:.1em;color:var(--stamp);
+ text-transform:uppercase;mix-blend-mode:multiply;
+}
+.pale-call{display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+.pale-speaker{color:#8bded2}
+.pale-speaker strong::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;background:currentColor;box-shadow:0 0 6px #83ffd877;border-radius:50%}
+.pale-desk .pale-call p{margin:0;font-size:17px;line-height:1.35;color:#f1f0e6}
+.pale-status{color:#ffce91;letter-spacing:.025em}
+.pale-actions{display:flex;gap:8px}
+#ui .pale-actions .act{flex:1;min-width:0;white-space:normal;font-size:15px;line-height:1.15;padding:8px;min-height:44px}
+.pale-route{color:#b5d4dd;font-size:14px;line-height:1.2}
+.pale-route:empty{display:none}
+.pale-desk .pale-register,.pale-desk .timing-strip{background:#101e28f5;padding:12px 16px;margin:6px 0}
+.pale-desk .timing-strip button+button{margin-left:6px}
+.pale-desk .timing-strip{scroll-margin:4px}
+@media(max-width:850px),(max-height:550px){
+ .pale-board{gap:12px;padding:7px 16px 8px 8px;grid-template-columns:clamp(182px,29%,225px) minmax(0,1fr)}
+ .pale-slip{padding:8px 9px 8px 21px;font-size:12px}
+ .pale-folio{font-size:10px}
+ .pale-tear{width:24px;height:30px;top:9px}
+ .pale-slip h2{font-size:20px}
+ .pale-slip dl{margin:6px 0;padding:3px 0}
+ .pale-slip dl div{padding:1px 0}
+ .pale-amount strong,.pale-stamp{font-size:15px}
+ .pale-call{gap:5px}
+ .pale-desk .pale-call p{font-size:15px;line-height:1.23}
+ .pale-status{font-size:11px}
+ .pale-route{font-size:13px}
+ #ui .pale-actions .act{padding:3px 7px;font-size:14px}
+ #ui .pale-desk .smallBtn{min-height:44px;padding:5px 9px}
+}
+@media(max-width:560px){
+ .pale-board{grid-template-columns:1fr}
+ .pale-actions,.pale-route{flex-wrap:wrap}
+}
+/* At the smallest landscape height the station tabs and flight strip take
+   half the display. Put the first decision above the fold. */
+@media(orientation:landscape) and (max-height:365px) and (min-width:561px){
+ .pale-board{align-items:start;padding:4px 14px 5px 6px;gap:8px}
+ .pale-slip{padding-block:4px;font-size:11px}
+ .pale-slip h2{margin:0;font-size:17px}
+ .pale-slip dl{margin:3px 0;padding:2px 0}
+ .pale-slip dl div{padding:0}
+ .pale-call{display:block}
+ .pale-speaker{display:contents}
+ .pale-speaker strong{font-size:10px}
+ #ui .pale-speaker .smallBtn{float:right;margin:0 0 3px 6px;padding:4px 8px}
+ .pale-desk .pale-call p{font-size:13px;line-height:1.15}
+ .pale-status{margin:3px 0;font-size:10px}
+ #ui .pale-actions .act{font-size:13px;padding:3px}
+ .pale-route{margin-top:4px}
+}
