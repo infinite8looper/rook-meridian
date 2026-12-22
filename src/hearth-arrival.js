@@ -204,7 +204,9 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
  const gait=clamp(Math.min(along,distance-along)/.42,0,1);
  const weight=gait*Math.sin((along+phase)*Math.PI*2/1.3);
  const lateral=weight*.025+(actor.hipShift||0);
- const highHip=Math.min(.924+.011*plant+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,(.80+.007*plant)**2-f.reach**2-(actor.boothPortrait?lateral:actor.hipShift||0)**2))));
+ // Use the same hip-to-ankle offset for reach, knee flexion and leg tilt.
+ // The gait moves the pelvis over a planted foot even with no hipShift.
+ const highHip=Math.min(.924+.011*plant+.009*weight,...feet.map(f=>f.lift+.13+Math.sqrt(Math.max(0,(.80+.007*plant)**2-f.reach**2-lateral**2))));
  const hip=actor.fitting?.939:highHip+((actor.seatHeight??.60)-highHip)*seated;
  const lean=(role==='porter'?-.095:-.022)+(actor.seatLean||0),breath=.0023*Math.sin(t*1.56+phase*4);
  const body=V.basis(weight*.035+(actor.chestTurn||0),lean,weight*.012),waist=[lateral,hip+.034+breath,0];
@@ -366,7 +368,7 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
  for(const side of [-1,1]){
    const f=feet[side<0?0:1],thigh=[side*halfStance*workHips+lateral,hip,0],ankle=[side*halfStance*workHips,.13+f.lift,f.reach];
    const step=actor.boothPortrait?boothStep(hip,ankle,lateral):null;
-   const [a,b]=step?[step.a,step.b]:deckJointAngles(Math.hypot(hip-ankle[1],actor.hipShift||0),f.reach,.405,1);
+   const [a,b]=step?[step.a,step.b]:deckJointAngles(Math.hypot(hip-ankle[1],lateral),f.reach,.405,1);
    if(continuous)ankle[0]+=side*.012;
    if(step){ankle[1]=step.y;ankle[2]=step.z}
    const tilt=V.basis(0,0,-Math.atan2(lateral,hip-ankle[1]));

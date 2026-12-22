@@ -4,6 +4,7 @@ import {apronBedding} from './apron-bedding.mjs';
 import {trolleyGloves} from './apron-gloves.mjs';
 import {patientHead} from './apron-patient.mjs';
 import {fitLens,guide,lens} from './apron-fit.mjs';
+import {checkApronFrame} from './apron-skeleton.mjs';
 
 export function footboard(site,{draw=true,width,height,crew}={}){
  const team=crew&&walkers(crew,draw),head=patientHead(site),hands=trolleyGloves(team?.wrist);
@@ -28,6 +29,6 @@ export function footboard(site,{draw=true,width,height,crew}={}){
  const fitted=apronStage({draw,width,height,adjust,camera,pose});
  return {params,head,bed,crew:team?.fits,render:t=>{
   if(!(t>=21&&t<43))throw Error('Choose a time during the gurney tracking shot');
-  return fitted.render(t);
+  return checkApronFrame(fitted.run,team,fitted.render(t));
  }};
 }

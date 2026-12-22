@@ -45,7 +45,7 @@ node --max-old-space-size=5500 scripts/play/apron-review.mjs "$reviews/patient-s
 node scripts/play/apron-sweep.mjs "$page/sweep.json" 60 "$cache"
 node scripts/play/apron-strides.mjs "$cache" "$page"
 node scripts/play/apron-sequence.mjs "$reviews/patient-standing-08" "$cache" "$page" 2
-node --test tests/apron-fit.test.mjs
+node --test tests/apron-fit.test.mjs tests/apron-skeleton.test.mjs
 # If the local Hearth server is down
 server="$PWD/scripts/previews/static-server.mjs"
 (cd "$site" && node "$server" 9222)
@@ -58,6 +58,12 @@ To compare the [earlier grip-only study](http://127.0.0.1:9222/apron/index.html)
 The game VM submits real arrival geometry, the capital sky crop and game textures to DeckRaster. Supersampling rasterizes both views at 3344 × 1882 before resolving them to the 1672 × 941 guide. The offline capture omits dynamic sky compositing and additive effects. It requires no save and never writes to the production mesh cache.
 
 ## Worker fit
+
+Each articulated segment must keep its measured rest length on every frame. The sweep uses `skeleton-audit.mjs` with its 1 nm numerical tolerance. For the fitted workers, transform the 08 standing joint centres with the very same matrices used by skinning. For the other actors, use the authored segment lengths at the character’s rest scale. Compare both sides of each elbow, knee and ankle attachment. Include the three articulated segments of Rook’s left thumb and the centre of each fitted glove cuff. The export path checks individual frames too, so a painted key between 60 Hz samples still has to pass.
+
+The [full corrected audit](http://127.0.0.1:9222/apron/bones/sweep.json) covers 1,320 samples from 21 s up to the cut at 43 s. The seven walking rigs contribute 69 measured segments in the fitted shot. Silas has only a rigid head above the blanket. The fitted gripping gloves model the fingers as curved surfaces, with no separate finger bones. Grip clearance is checked independently.
+
+The first full check exposed two faults the earlier sweep missed. The leg solver omitted the lateral hip shift, leaving up to 0.477 mm between a shin and a boot. The live fix now passes all 18,480 ankle samples. The fitted glove’s first section was rotated 0.17 radians past the wrist. Its centre missed by 10.82 mm on the porter and 15.59 mm on the orderly. The revised cuff starts at the wrist and retains the previous angle around the grip. With both fixes the largest segment error in the mixed shot was below 1.84 × 10⁻¹⁵ m and the largest joint gap was below 1.85 × 10⁻¹⁵ m. The [updated side view](http://127.0.0.1:9222/apron/bones/profile.png) and [reverse](http://127.0.0.1:9222/apron/bones/reverse.png) use the corrected study. The earlier film at the top of this page predates those changes.
 
 - Keep each cast member's face, materials, garment layers, hardware and boots. Sample the calibrated material pass in the standing frame before applying any joint deformation. Exclude duplicate inner lining and replace the relaxed hand with the new gripping glove. The two standing pages use different export formats. Rebuild both binary caches whenever either standing review changes.
 - The first moving orderly showed a fan of triangles between his torso and elbows. His neutral linen surface joins the sleeves to the chest where they touch in the standing pose. Resample his own arm and trunk sections into three independent panels and refit his standing collar and cuff seams. This is a local pattern adjustment for the walking study.

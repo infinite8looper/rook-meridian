@@ -197,5 +197,6 @@ export function walkers(dir,draw=true){
   const fit=fits[role];
   return plus(fit.origin,fit.limbs[+(side>0)].wrist);
  }
- return {pose,adjust,wrist,fits};
+ const rest=Object.fromEntries(Object.entries(crew).map(([role,{cast}])=>[role,cast.marks]));
+ return {pose,adjust,wrist,fits,rest};
 }

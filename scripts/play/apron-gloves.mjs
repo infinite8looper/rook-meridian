@@ -27,13 +27,15 @@ function wrap(arm,goal,side,forward,fitted){
  const castIndex=Array.from({length:end/3},(_,i)=>i);
  const dot=(axis,q)=>axis[0]*q[0]+axis[1]*q[1]+axis[2]*q[2];
  const local=q=>arm.basis.map(axis=>dot(axis,q)/arm.scale);
- const wrist=fitted?fitted.map((x,i)=>x-goal[i]):goal.map((x,i)=>arm.pos[i]-x-arm.basis[1][i]*.24*arm.scale);
+ const wrist=fitted?fitted.map((x,i)=>x-goal[i]):goal.map((x,i)=>arm.pos[i]-x-arm.basis[1][i]*.245*arm.scale);
  const centre=goal.map((x,i)=>x-arm.pos[i]);
  // The palm is a short tapered shell. The outside rolls across the
  // knuckles and the inside flattens against the rubber.
  const roll=Math.atan2(forward*wrist[2],wrist[1]);
+ let cuff;
  function ring(x,angle,r,halfWidth,depth,band,prev,color){
   const co=Math.cos(angle),si=forward*Math.sin(angle),start=p.length/3;
+  if(!cuff)cuff=local([centre[0]+x,centre[1]+r*co,centre[2]+r*si]);
   for(let i=0;i<band;i++){
    const u=i*Math.PI*2/band,a=Math.cos(u),b=Math.sin(u),d=r+b*depth;
    p.push(...local([centre[0]+x+a*halfWidth,centre[1]+d*co,centre[2]+d*si]));
@@ -53,7 +55,9 @@ function wrap(arm,goal,side,forward,fitted){
  const palmStart=p.length;
  for(let i=0;i<=19;i++){
   const t=i/19,edge=t*t*(3-2*t),r=Math.hypot(...wrist.slice(1))*(1-edge)+.048*edge;
-  prev=ring(wrist[0]*(1-edge),roll-.17+t*(.89-roll),r,
+  // Pivot about the actual wrist centre. The knuckle angle stays fixed
+  // around the rubber even as the forearm changes inclination.
+  prev=ring(wrist[0]*(1-edge),roll+t*(.72-roll),r,
    .031+.011*Math.sin(t*2.44),.023-.010*edge,24,prev,i===2?seam:leather);
  }
  const fingers=[];
@@ -73,5 +77,5 @@ function wrap(arm,goal,side,forward,fitted){
  }
  return {p:Float32Array.from(p),n:Float32Array.from(n),c:Float32Array.from(c),
   e:new Float32Array(p.length/3),castIndex:Uint32Array.from(fitted?castIndex.slice(end/3):castIndex),castRevision:1,
-  palmStart,thumbStart:fingers[4],fingers};
+  palmStart,thumbStart:fingers[4],fingers,cuff};
 }
