@@ -512,6 +512,11 @@ function drawContact(e,r,camera,t){
   const lamp=mountToWorld([0,0,1.9],e.pos,basis,e.scale);
   r.glow(lamp,simTime<e.safeUntil?'#74cbd5':'#ff9766',.5+.25*Math.sin(t*13));break;
  }
+ if(e.bearerSeal){
+  r.mesh('ward-seal',()=>Landmarks.ward('seal'),e.pos,e.scale,rot);
+  r.glow(mountToWorld([0,0,-.21],e.pos,rot,e.scale),'#70fefb',.46+.16*Math.cos(t*3));break;
+ }
+ if(e.wardRig||e.wardCase){drawWardHardware(r,e.wardRig||e.wardCase,e.pos,rot,e.scale,t,e.wardOpen);break}
  if(e.weatherRelay){drawWeatherRelay(r,e.pos,e.scale,rot,t,e.transmitting);break}
  if(isBorderHardware(e)){drawBorderHardware(e,r,rot,t);break}if(e.arrestLead||e.strikeBearing||e.warrantRole==='lead'){r.mesh('strike-listener',Landmarks.trackingDish,e.pos,e.scale,rot);r.glow(V.add(e.pos,[0,e.scale*1.8,0]),'#93dcec',1.4);break}if(e.arrestPod){drawArrestPod(e,r,rot,t);break}if(isFreightCase(e)){
   if(e.warrantDrum)drawWarrantTow(r,e,t);
@@ -560,6 +565,7 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
 }
 function renderWorld(camera,cinematic=false,foreground=null){
+ if(cinematic&&camera.ward)return renderWard(renderer,camera);
  if(cinematic&&camera.feed)return renderRegisterFeed(renderer,camera);
  if(cinematic&&camera.reception)return renderReception(renderer,camera);
  const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
@@ -667,11 +673,15 @@ function chaseCam(dt){const f=flight,bank=f.controlBank||0,base=V.basis(f.yaw,f.
   c=blendCamera(c,{eye:lockedEye,basis:base,fov:f.fov},lock);f.cam=c.eye.slice();
  }
  if(shake>0)c.eye=V.add(c.eye,[Math.sin(simTime*80)*shake*.6,Math.cos(simTime*91)*shake*.6,0]);return c}
-function playScene(frames,chapter,done,resume){if(!frames?.length){done();return}mode='cine';page='';cinema={frames,index:Math.min(frames.length-1,resume?.index||0),age:resume?.age||0,shotAge:resume?.age||0,shotIndex:0,deckAge:resume?.deckAge||0,title:chapter.title,number:chapter.number||0,location:chapter.location||p.system,chapter};sceneDone=done;resetFlightPointer();setBackdrop('');showCine();const first=frames[cinema.index];if(first.line&&(!(chapter.haven||chapter.hearthArrival)||cinema.age<first.seconds))AudioDeck.speak(first.line,first.speaker,chapter.haven||chapter.hearthArrival?cinema.age:0)}
+function playScene(frames,chapter,done,resume){if(!frames?.length){done();return}mode='cine';page='';cinema={frames,index:Math.min(frames.length-1,resume?.index||0),age:resume?.age||0,shotAge:resume?.age||0,shotIndex:0,deckAge:resume?.deckAge||0,title:chapter.title,number:chapter.number||0,location:chapter.location||p.system,chapter};sceneDone=done;resetFlightPointer();setBackdrop('');showCine();const first=frames[cinema.index];if(first.inProgress){cinema.age=5.4;return}if(first.line&&(!(chapter.haven||chapter.hearthArrival)||cinema.age<first.seconds))AudioDeck.speak(first.line,first.speaker,chapter.haven||chapter.hearthArrival?cinema.age:0)}
 function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVoice();if(skip||cinema.index+1>=cinema.frames.length){cinema=null;let d=sceneDone;sceneDone=null;d();return}const previous=cinema.frames[cinema.index].shot;cinema.index++;cinema.age=age;
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
+ if(p.slot==='register'&&(ci.number===8||ci.number===9)&&ci.chapter===Story[ci.number-1]){
+  const view=wardCamera(ci,age);
+  if(view)return view;
+ }
  if(p.slot==='register'&&(ci.number===7||ci.number===10)){
   const feed=registerFeedCamera(ci,age);
   if(feed)return feed;
@@ -741,7 +751,12 @@ function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','
  if(c.chapter?.hearthArrival){openingCaption(f,'Hearth','East apron · Medical arrivals');return}
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
- const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker==='Rook'?'Elias Rook':f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';ensurePadFocus()}
+ const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker==='Rook'?'Elias Rook':f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
+ // The first two close-ups read directly from the document. A chapter
+ // heading across the sheet masks its registry and signature.
+ if(p.slot==='register'&&(c.chapter===Story[7]&&c.chapter.outro.includes(f)&&f.shot!=='ship'||c.chapter===Story[8]&&f.shot==='signal'))
+  ui.querySelector('.cineinfo')?.remove();
+ ensurePadFocus()}
 function cutPicture(){
  if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  const canvas=$('#space');canvas.animate?.([{filter:'brightness(.83)'},{filter:'brightness(1)'}],{duration:340,easing:'ease-out'});
@@ -823,10 +838,13 @@ function registerHint(st){
  const following=flight.auto!=null&&flight.auto===objectiveId;
  switch(st.kind){
   case 'scan':return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Nav → Objective (N) → Interact (E) to scan';
-  case 'salvage':return (following&&flight.autoMode==='use'?'Approaching cargo':'Objective (N) → Interact (E)')+' · '+p.mission.n+' / '+(st.count||1)+' recovered';
+  case 'salvage':
+   if(longWardLeg(p.mission))return (obj()?.tractor?'Reeling in':'B · Tractor all in range')+' · '+p.mission.n+' / 3 cases aboard';
+   if(bearerLeg(p.mission))return obj()?.tractor?'Receiving bearer seal':'N · Select seal → E · Recover';
+   return (following&&flight.autoMode==='use'?'Approaching cargo':'Objective (N) → Interact (E)')+' · '+p.mission.n+' / '+(st.count||1)+' recovered';
   case 'dock':return following&&flight.autoMode==='dock'?'Docking autopilot engaged':'Nav → Objective (N) → Dock (F3)';
   case 'escort':{
-   if(p.mission?.source==='story'&&(p.mission.index===6||p.mission.index>=11)){
+   if(p.mission?.source==='story'&&(p.mission.index===6||p.mission.index===8||p.mission.index>=11)){
     const lead=getE(objectiveId);
     const cover=lead&&world.some(e=>e.kind==='enemy'&&!e.dead&&isHostile(e)&&dist(e.pos,lead.pos)<1100);
     if(cover)return (following?'Cover the lead':'N → F4 · Join formation')+' · R targets hostiles · Stay within 500 m';

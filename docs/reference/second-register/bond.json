@@ -1,0 +1,8 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "order.webp"
+  ],
+  "source": "Transfer order desk composition. Same prop lighting. Runtime adds the seal only after retrieval.",
+  "prompt": "Create a cinematic widescreen 16:9 insert shot for the science fiction investigation game Rook Meridian. Use the previous scene's materials and warm bronze lamplight, deep petrol shadows and worn dark counter, but REMOVE the open case and transfer slip. Lay TWO different ivory paper facsimiles side-by-side, tilted a couple of degrees on top of dark backing boards, with each heading \"CAPTAIN'S ORDERS\" smaller \"PAGE 4\". They are visibly identical copies, including the same single BIG distinctive broken brown dried coffee ring in exactly the same spot right of center on each sheet. No mugs. One thick octagonal sealed hand-sized metallic bearer token lies between them on the desk below the two sheets. It has a wide brass rim, gunmetal steel body, recessed turquoise luminous center with three pale slanted inlay bars, concentric precision ridges and screws. Vintage maritime registry equipment, blue and cream typography, thin red ink markings. Make the two rings obvious at a glance. Overhead slightly angled view. Keep upper left corner and bottom 20 percent free for later titles. No UI or other image words needed, no human figures or body parts."
+}

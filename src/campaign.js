@@ -154,7 +154,7 @@
       ],
       [
         task("scan", "Read the quarantine intake buoy.", "Ada — No pressure signatures. The berths are cold. Try the emergency recorder.", "Quarantine intake buoy"),
-        task("salvage", "Recover three medical courier cases.", "Vale — Get the cases with the yellow handles. That's where crews keep written orders.", "Medical courier case", 3),
+        task("salvage", "Tractor the three yellow-handled courier cases. They hold the written orders.", "Vale — Get the cases with the yellow handles. That's where crews keep written orders.", "Medical courier case", 3),
         task("dock", "Deliver the medical records to Kyushu.", "Ena — I can read the carbon impressions if the sheets got wet.", "Kyushu")
       ],
       [
@@ -163,7 +163,7 @@
         frame(bell, "Of course she did. Always was the first sensible one in the family.", "ship")
       ]),
     chapter(9, "Bearer Bond", "New Berlin", "New Berlin registry orbit",
-      "The captains hired a Rheinland bond courier to hide their destination. Get its bearer seal before Yarrow's claims service does.", 14400,
+      "The stamp on Nell’s order leads to a bond courier in New Berlin. The courier sealed the captains’ destination. Get the bearer seal before Yarrow’s claims service does.", 14400,
       [
         frame(aster, "You have one nice story and twenty-eight missing ships. I have twenty-eight signed captains' orders.", "station"),
         frame(juni, "Identical orders. Including the coffee ring on page four.", "signal"),

@@ -1,0 +1,9 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "wardOrderTexture() proof",
+    "ward.webp"
+  ],
+  "source": "src/ward-order.js and anchorage concept",
+  "prompt": "Original 16:9 cinematic in-game closeup at the records office of a spaceport. Composition reference for a physically modeled scene. View from almost directly overhead, very shallow angle on a desk. The FIRST reference is the exact landscape carbon-copy document, render it faithfully preserving Nell's signature and both hand written sevens with TWO horizontal bars on EACH seven. This document is the hero, centered and slightly diagonally angled on the dark inset of an open medical courier case, handled hardware matching the suitcase from the SECOND reference. Show just the document, a couple of stacked backing sheets beneath, graphite fitted foam, latch hardware, vivid yellow carrying handle, thin vermilion stripes, ivory ridged rim, dark tabletop with utilitarian materials along its edges, part of a pencil and small metal clips for scale. Warm side light from lamp upper right and blue fill. Generous contrast. Macro photo realism. The document occupies the middle 52% of the image width so most of the words stand clear. Leave upper left and bottom 18% free of important detail for dialogue captions. Do NOT add HUD, overlays or any other text. No people or body parts. No sky or spacecraft here, interior only."
+}

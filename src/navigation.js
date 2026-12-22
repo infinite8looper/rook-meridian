@@ -1081,7 +1081,11 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
    else if(conflict)skirt(conflict.center,conflict.radius);
   }
-  if(e.arrayInstallation){
+  if(e.wardRig||e.weatherRelay){
+   const surface=e.wardRig?Landmarks.ward(e.wardRig):Landmarks.freightWeatherRelay();
+   skirt(e.pos,e.r+3,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),
+    sweep=>sweep.mesh(surface,e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale));
+  }else if(e.arrayInstallation){
    skirt(e.pos,e.r+4,(from,axis,limit)=>arraySurface(e,(m,pos,basis,scale)=>orientedMeshContact(m,pos,basis,scale,from,axis,limit)),sweep=>arraySurface(e,sweep.mesh));
   }else if(e.cargoDepot||e.burialSerial&&e.kind==='wreck'){
    skirt(e.pos,e.r,(from,axis,limit)=>weaponRayContact(from,axis,e,limit),

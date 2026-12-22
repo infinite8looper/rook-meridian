@@ -13384,6 +13384,7 @@
     heronSlip:roll=>cache[roll?"rollSlip":"lampSlip"]??=heronSlip(roll),
     watchCard:mask=>cache['watch-card-'+mask]??=buildWatchCard({mesh,quad},mask),
     salChart:kind=>cache['sal-chart-'+kind]??=buildWatchCard({mesh,quad},null,kind),
+    ward:part=>cache['ward '+part]??=wardHardware({mesh,box,tube,disc,quad,radial,shade,join,cap},part),
     greyfinProof:edition=>cache['proof-'+edition]??=havenPaperMesh({mesh,quad,grow},'paper/greyfin-'+edition,false),
     havenBrakeLog:()=>cache.havenBrakeLog??=havenPaperMesh({mesh,quad,grow},'paper/haven-log',false),
     couplingCard:()=>cache.couplingCard??=havenPaperMesh({mesh,quad,grow},'paper/relief-hand',false),
