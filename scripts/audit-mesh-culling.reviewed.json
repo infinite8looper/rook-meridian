@@ -20,6 +20,5 @@
  "Landmarks.amberRock": {"rays": 56, "reason": "Smooth shading along the limb (normal only), as Models.rock."},
  "Landmarks.spireRock": {"rays": 60, "reason": "Smooth shading along the limb (normal only), as Models.rock."},
  "Landmarks.cedarFoundation": {"rays": 26, "reason": "Smooth shading along the limb (normal only), as Models.rock."},
- "Landmarks.silverOutcrop": {"rays": 85, "reason": "Smooth shading along the limb (83 of 85 rays are normal only), as Models.rock."},
  "Landmarks.choirLair": {"rays": 82, "reason": "Smooth shading along the limb (106 of 108 rays over both variants are normal only), as Models.rock."}
 }

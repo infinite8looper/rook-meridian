@@ -28,7 +28,15 @@ test('both blockade lanes withhold docking through a disruption and permit re-en
   assert.ok(run("damageLane(ring,200);updateTransit(.05);doAction(order.action);!transit&&!flight.auto&&!escapeHelmControl()"));
   assert.match(run("escapeOrders()[0]"),/lane disrupted.*30 s/);
   assert.match(run("simTime+=30.1;updateLaneRepairs();escapeOrders()[0]"),/Rejoin/);
-  assert.ok(run("doAction(escapeHelmControl().action);transit?.e===ring&&flight.autoMode==='dock'"));
+  // Emergency release left the pilot downstream. The repaired relay
+  // must approach around the frame, then capture on the inbound axis.
+  run(`doAction(escapeHelmControl().action);
+   let impacts=0;const onImpact=resolveHullImpact;
+   resolveHullImpact=(...args)=>{impacts++;return onImpact(...args)}`);
+  assert.ok(run("!transit&&flight.auto===ring.id&&flight.autoMode==='dock'"));
+  run("for(let i=0;i<300&&!transit&&mode==='flight';i++)updateFlight(1/30)");
+  assert.ok(run("transit?.e===ring&&flight.autoMode==='dock'&&impacts===0"));
+  assert.ok(run("V.dot(flight.direction[2],V.unit(V.sub(getE(ring.mate).pos,ring.pos)))>.999"));
  }
 });
 

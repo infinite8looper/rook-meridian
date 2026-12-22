@@ -1074,7 +1074,9 @@ function engageFlightManeuver(kind,e,keepCourse){
   if((e.kind==='station'||e.kind==='planet')&&!ashbyCrossing(e)&&!silentPrison(e)&&!e.beckford&&!e.wick){
    say(Voices.line({...sys(),base:e.name},'port','approach','neutral',Math.floor(simTime/5)),e.name);
   }
-  if(inInteractionRange(e,flight.pos)&&!ringIntercept(e,flight)){
+  // Ask for clearance before steering into a blockaded lane. Kade
+  // reissues the order after release, when the ship can safely align.
+  if(inInteractionRange(e,flight.pos)&&(cordonClosed(e)||!ringIntercept(e,flight))){
    flight.auto=null;
    if(e.destination||e.kind==='lane')transitStart(e);
    else stationTransition('dock',e,()=>dockAt(e),true);

@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -194,6 +194,27 @@ try{
   await add(hold,'spire-choice','choiceEnd','Who keeps the ticket?','Decide what to send to Hasumi. Check your notebook after the choice.',(p,m)=>m?.step===5&&m.yardLine===10,'dock:yard',7);
   await add(hold,'spire-bench','secured','Coat pegs','Listen to Sumi after saving both workers and keeping the original.',(p,m)=>p.port==='Kyoto Base'&&!m&&p.yardSlip==='copy'&&p.yardRescued.length===2,'dock:yardVisit',8);
  }
+ if(onda){
+  await add(onda,'onda-call','paid-4','Onda’s return call','Rank 16. Follow the invitation back to Brass Spire.',(p,m)=>!p.port&&!m&&p.rank===16,null,8);
+  for(const slip of ['copy','lend']){
+   const name=slip==='copy'?'The anonymous code':'The original ticket';
+   await add(slip==='copy'?onda:join(onda,'lend'),slip==='copy'?'onda-code':'onda-original','land-4',name,
+    'Hear what Hasumi learned. Continue to the offer to fly with Onda.',(p,m)=>p.port==='Kyoto Base'&&!m&&p.yardSlip===slip,'dock:arch',8);
+  }
+ }
+ if(table){
+  await add(join(table,'lend'),'onda-return','returnChart','Supper is over','Onda has taken the chart to the bar. Ask who is at the retreat.',(p,m)=>p.archDeferred&&!m,'dock:arch',8);
+  await add(join(table,'copy'),'onda-chart','chart','The eastern channel','Compare Tower and Passage. Copy the bearing to file it in the notebook.',(p,m)=>m?.ondaSheet&&!m.ondaCopied,null,8);
+  await add(join(table,'lend'),'onda-filed','filed','Filed under Brass Spire','Return to port. Check the station entry in Rook’s notebook or buy shield batteries before launch.',(p,m)=>m?.ondaSheet&&m.ondaCopied,null,8);
+ }
+ if(arch)for(const [id,name,title,note,phase] of [
+  ['arch-compass','0','Onda’s bearing','Check the fixed mark on the compass against the moving aperture marker.','start'],
+  ['arch-wait','70','Clearance queued','Watch the crossing after Onda finishes calling the wing.','start'],
+  ['silver-count','80','Silver flight','Check the count, then press N and F2 once Onda calls the ore lift.','start'],
+  ['silver-lift','139','Under the ore lift','Watch the pilots cross above the machinery as the helm approaches Silver Spire.','refuge'],
+  ['silver-join','190','Two relief flights','Check both flights as they join from the lift.','approach'],
+  ['silver-screen','screen','The advance patrol','Stay close to Onda. Use N and F2 to track a fighter and hold J to fire.','patrol']
+ ])await add(arch,id,name,title,note,(p,m)=>!p.port&&m?.ondaCopied&&m.expeditionState.phase===phase,null,8);
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

@@ -190,6 +190,7 @@ function ondaTableBrief(){
  }
  if(m)return 'Hear why Onda wants to leave Kade behind before you launch.';
  if(key==='offer')return 'Fly with Onda to recover the Folio, or finish business here and return to this table.';
+ if(key==='returnChart'||key==='returnNames')return 'Meet Onda at the end of the bar. Ask who is still at the retreat.';
  if(['news','price','seat'].includes(key))return 'Ask how Onda plans to reach Takase at the Arch.';
  return 'Find out what Hasumi learned from '+(p.yardSlip==='copy'?'the anonymous berth code.':'the signed inspection slip.');
 }
@@ -252,25 +253,39 @@ function channelReading(fixes){
  const [a,b]=fixes,v=V.sub(b,a),heading=(360+Math.round(Math.atan2(v[0],v[2])*180/Math.PI))%360;
  return String(heading).padStart(3,'0')+'° · '+(dist(a,b)/1000).toFixed(1)+' km';
 }
-function easternChart(fixes){
+// Native chart coordinates. The departure star and the open ring are
+// printed on the survey. The grease pencil and reading belong to this save.
+function easternChart(fixes,atTable=false){
  if(!Array.isArray(fixes)||fixes.length!==2||!fixes.every(waypointPositionValid))return '';
- const reading=channelReading(fixes);
- // Painted sheet, in the native 1672 x 941 frame. Keep the pencil
- // below the hand and terminate at the ring, never on Onda’s finger.
- return '<figure class="onda-sheet"><svg viewBox="425 495 892 290" role="img" aria-label="Onda’s route from Brass Spire to the Silent Arch passage">'+
-  '<image href="'+Art.url('art/arch-supper-chart.webp')+'" width="1672" height="941"/>'+
-  '<g fill="none" stroke="#81301a" stroke-width="2.4"><path class="onda-pencil" pathLength="1" d="M703 668 Q711 649 732 659 Q744 677 722 674 L708 671 M736 668 C843 657 923 694 1032 679 Q1045 685 1065 678"/>'+
-  '<path d="M748 681l-1 8m68-7v7m68 3v7m68-1v7m68-9v7"/></g>'+
-  '<g transform="matrix(1 0 -.16 .81 92 127)"><text x="470" y="697">Brass Spire</text><text x="792" y="738">'+reading+'</text><text x="1100" y="699">Silent Arch</text></g></svg>'+
+ const reading=channelReading(fixes),sheet=Art.url('art/arch-channel-sheet.webp');
+ const route='M643 432 C755 410 877 432 923 437 S1052 456 1161 435';
+ const face=(x,width)=>'<svg viewBox="'+x+' 0 '+width+' 887" preserveAspectRatio="none" aria-hidden="true">'+
+  '<image href="'+sheet+'" width="1774" height="887"/>'+
+  '<g fill="none" stroke="#772911" stroke-width="5" stroke-linecap="round">'+
+  '<path d="M637 412c-26-17-55 9-40 32s62 9 45-24l-8-8"/>'+
+  '<path stroke-dasharray="9 15" d="'+route+'"/>'+
+  '<path d="M1145 428l16 7-12 12m10-24q24-25 41 4c15 30-42 46-47 12"/>'+
+  '<path stroke-width="3" d="M733 438l1 18m84-16-2 18m89-10-2 19m83-11-1 17m84-19 1 15"/>'+
+  '</g><g text-anchor="middle"><text x="565" y="555" transform="rotate(-4 565 555)">Brass Spire</text>'+
+  '<text x="1241" y="385" transform="rotate(-5 1241 385)">Silent Arch</text>'+
+  '<text x="903" y="358" transform="rotate(3 903 358)">'+reading+'</text></g></svg>';
+ // Four equal leaves share their hinge lines. Keep one flat, unanimated
+ // drawing for the notebook, including during flight and after a reload.
+ const paper=atTable?'<div class="onda-folds">'+[0,1,2,3].map(i=>
+  '<div class="onda-leaf" style="--leaf:'+i+'">'+face(i*443.5,443.5)+'</div>').join('')+'</div>':face(0,1774);
+ return '<figure class="onda-sheet" data-view="course"><div class="onda-paper" role="img" aria-label="Brass Spire to Silent Arch, '+reading+'">'+paper+'</div>'+
   '<figcaption>Eastern channel <b>'+reading+'</b></figcaption></figure>';
 }
+function ondaChartRoom(){return p.archDeferred?'arch-bar-chart':'arch-supper-chart'}
 function showOndaSheet(fixes){
- mode='station';page='station';lastPortTab='arch';ui.className='hearth-meeting onda-table';
- setStoryBackdrop('arch-supper-chart');
  const copied=p.mission.ondaCopied;
+ mode='station';page='station';lastPortTab='arch';ui.className='hearth-meeting onda-table'+(copied?' onda-filed':'');
+ setStoryBackdrop(ondaChartRoom());
+ const focus=(label,id)=>'<button type="button" class="smallBtn" data-action="arch:'+id+'" aria-pressed="'+(id==='course')+'">'+label+'</button>';
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Brass Spire Station</span><h1>The folded chart</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  easternChart(fixes)+'<section class="hearth-dialogue"><span class="eyebrow">Elias Rook · Flight notes</span><p>'+
-  (copied?'I folded my copy the way he did. The crease goes right through the two watch lights.':'From the tower to the eastern passage. The pencil’s worn right through at the turn. I can put this on the helm before we leave.')+
+  easternChart(fixes,true)+'<section class="hearth-dialogue"><nav aria-label="Inspect the chart">'+focus('Tower','tower')+focus('Route','course')+focus('Passage','passage')+'</nav>'+
+  '<span class="eyebrow">Elias Rook · '+(copied?'Bearing copied':'Flight notes')+'</span><p>'+
+  (copied?'I filed the chart under Brass Spire. The compass will show Onda’s bearing. I’ll follow the contact marker to the passage.':'The circled star is our tower. The ring is the eastern passage. I can copy the bearing now or wait for Onda’s signal outside.')+
   '</p><div class="actions">'+(copied?'':button('Copy bearing to helm','arch:copy','act primary'))+button('Return to the port','arch:next',copied?'act primary':'act')+'</div></section>';
  ensurePadFocus();save();
 }
@@ -312,7 +327,8 @@ function showArchRoom(){
    showPortDialogue('arch',{place:'Cedar Spire · receiving deck',title:'The test mark',art:'cedar-receiving-corridor'},archTalk[key],buttons);return;
   }
  }
- const roomArt=room==='chamber'&&i>=keys.indexOf('take')?{...d,art:'arch-pressure-door'}:d;
+ if(room==='map'&&key==='offer')Art.cache('art/arch-channel-sheet.webp');
+ const roomArt=room==='map'?{...d,art:ondaChartRoom()}:room==='chamber'&&i>=keys.indexOf('take')?{...d,art:'arch-pressure-door'}:d;
  showPortDialogue('arch',roomArt,archTalk[key],buttons);
  ui.classList.add('story-illustration');
  if(roomArt.art==='arch-audience')ui.classList.add('arch-audience');
@@ -325,6 +341,14 @@ function archRoomAction(action){
    AudioDeck.stopVoice();m.readSilverWire=true;showArchRoom();return;
   }
   if(action==='next')delete m.readSilverWire;
+ }
+ if(room==='map'&&key==='pocket'&&m?.ondaSheet&&['tower','course','passage'].includes(action)){
+  const sheet=ui.querySelector('.onda-sheet');
+  if(sheet){
+   sheet.dataset.view=action;
+   for(const b of ui.querySelectorAll('nav [aria-pressed]'))b.setAttribute('aria-pressed',String(b.dataset.action==='arch:'+action));
+  }
+  return;
  }
  if(room==='map'&&key==='pocket'&&m&&['trace','copy'].includes(action)){
   const fixes=easternChannel();if(!fixes)return;
@@ -518,7 +542,7 @@ function archOrders(){
   }
   if(phase==='approach')return ['Fly to the governor’s retreat. Objective (N) → Go To (F2).',(dist(flight.pos,archSites().gallery)/1000).toFixed(1)+' km · Cedar Spire'];
   if(b&&phase==='patrol'&&onda){
-   const gap=(dist(flight.pos,onda.pos)/1000).toFixed(1)+' km to Onda',left=archActors('advance').length;
+   const gap=displayDistance(dist(flight.pos,onda.pos))+' to Onda',left=archActors('advance').length;
    if(b.warning)return ['Return to Onda’s flight. Objective (N) → Formation (F4).',gap+' · close to 2.5 km'];
    return ['Protect the wing. Stay within 3 km of Onda.',left+(left===1?' fighter':' fighters')+' remaining · '+gap];
   }
