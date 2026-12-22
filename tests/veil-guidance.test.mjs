@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import {wagerVisit} from '../scripts/play/wager-pilot.mjs';
 
 function visit(step){
@@ -13,6 +14,34 @@ function visit(step){
    const nextPaper=()=>doAction('kessel:next'),stateNow=()=>expeditionState();`);
  return run;
 }
+test('the five Forge Vale rooms share the uncropped frame without changing paper inspections',()=>{
+ const run=visit(0);
+ const records=run(`(()=>{
+   const records=[];
+   ui.classList.add=(...names)=>{ui.className+=' '+names.join(' ')};
+   for(const [i,st] of allStory()[9].steps.entries())if(st.kesselRoom){
+     p.port=st.targetName;p.system=p.mission.system=st.system;p.mission.step=i;
+     delete p.mission.kesselLine;
+     showKesselRoom();
+     records.push([st.kesselRoom,storyBackdrop,ui.className]);
+     if(st.kesselRoom==='map'||st.kesselRoom==='scales'){
+       p.mission.kesselLine=st.kesselRoom==='map'?'address':'slate';
+       showKesselRoom();
+       records.push([p.mission.kesselLine,storyBackdrop,ui.className]);
+     }
+   }
+   return records;
+ })()`);
+ assert.deepEqual(Array.from(records,r=>r[0]),['map','address','scales','slate','terrace','shop','deck']);
+ for(const [room,art,classes] of records){
+   assert.ok(art,room);
+   assert.equal(classes.includes('forge-story'),room!=='address',room);
+ }
+ const css=readFileSync(new URL('../src/interface-theme.css',import.meta.url),'utf8');
+ const frames=[...css.matchAll(/#backdrop:has\(\+ #ui\.forge-story\) \.story-camera\{([^}]+)\}/g)].map(m=>m[1]);
+ assert.match(frames[0],/aspect-ratio:16\/9[^}]*transform:none/);
+ assert.ok(frames.some(rule=>rule.includes('60vw')),'reserve a column for dialogue on landscape phones');
+});
 for(const copy of [true,false]){
  test('the '+(copy?'copied':'original')+' address can be turned, saved and put away',()=>{
   const run=visit(0);

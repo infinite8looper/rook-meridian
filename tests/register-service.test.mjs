@@ -24,8 +24,9 @@ test('a low reserve offers both the onward crossing and a paid stop, even on a c
  assert.equal(run("$('#vale-service').textContent"),'Dock · Cedar Gate Station');
  assert.equal(run("$('#vale-service').hidden"),false);
  run(`const dest=obj(),port=valeBerth(),creditBefore=p.credits;
-  const service=$('#vale-service').dataset.action;
-  doAction(service)`);
+  const service=$('#vale-service').dataset.action,stale=valeHelmControl().action;
+  doAction(service);doAction(stale)`);
+ assert.equal(run('valeHelmControl()'),undefined);
  assert.ok(run("flight.auto===port.id&&flight.autoMode==='dock'&&obj()===dest&&!valeServiceOffer()"));
  run(`for(let i=0;i<2000&&mode==='flight';i++)updateFlight(.05)`);
  assert.ok(run("mode==='approach'&&flight.sequence.kind==='dock'"));

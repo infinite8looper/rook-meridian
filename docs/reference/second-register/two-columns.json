@@ -1,0 +1,11 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "classic-01-outro-0.jpg",
+    "register-13-outro-1.jpg"
+  ],
+  "source": "ffc6514f scripts/play/story-frames.py --width 1440 --height 810",
+  "prompt": "Create a single 16:9, widescreen cinematic 3D establishing shot composition guide for original game Rook Meridian. Use first image as the exact model reference for the boxy container haulers with white wedge front cabin above yellow nose and an external rack of containers. Second image is the style reference for the teal lit navigational ring and the ochre planet, deep dark petrol nebula of Frostline. No text, no UI, no borders. Emotional rescue finale: the viewer floats above and slightly to port in front of a returning civilian convoy looking back at TWO closely defined, parallel, evenly spaced columns of fourteen cargo ships each flying towards camera out of the distance, warm raking sunlight from upper right, amber floodlit cabin windows, industrial hull wear and tiny navigation lights. Strong foreshortening like two lines of landing lights. Nearer lead ship occupies lower middle left, second leader to the right. The columns diminish to two distinct vanishing trails toward a luminous teal transit ring in the upper middle distance, with the arc of a gigantic ochre gas giant behind the formation at the lower right. Each ship is a small variation on the first model, same direction of travel, exhaust always on back, plumes trail away. The upper left and bottom 20 percent fairly calm for future caption placement. Hard sci-fi, high realism, intricate rendered detail.",
+  "output": "docs/reference/second-register/two-columns.webp",
+  "use": "Composition guide only. The script and fleet count follow the dialogue."
+}

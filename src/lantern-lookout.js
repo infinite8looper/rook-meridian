@@ -186,7 +186,7 @@ function lanternLedgerShadow(t,occupied){
  const {map,base}=ledgerShade;
  map.pixels.set(base);
  if(occupied){
-  const [x,y,z]=lanternLedgerPencil(t),h=y-.831;
+  const [x,y,z]=lanternLedgerPencil(t),h=y-lanternGraphiteY;
   const shade=(...args)=>shadeDeckFootprint(map,map.pixels,...args);
   shade(-2.58,-1.68,.127,.074,.56);
   shade(-2.518,-1.702,.069,.057,.63);

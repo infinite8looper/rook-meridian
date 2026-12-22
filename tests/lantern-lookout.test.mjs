@@ -42,6 +42,44 @@ test('Lantern group, press and failed lookout load never show a stand-in or an u
  assert.ok(![...press.keys()].some(k=>String(k).startsWith('cast ')));
 });
 
+test('the sixth entry grows from the pencil and stays on the page through lift, return and reopening',()=>{
+ const {sample,run,load}=trafficDesk();
+ load();
+ const ink=[];
+ run(`capture=>{
+  p.lanternFour=true;p.lanternMissing=['cutter1'];
+  const mesh=renderer.mesh;
+  renderer.mesh=(key,build,pos,scale,axes)=>{
+   if(build===lanternGraphite)capture(key,pos,mountToWorld([0,1,0],pos,axes,scale[1]));
+   return mesh(key,build,pos,scale,axes);
+  };
+ }`)((key,a,b)=>ink.push({key,a,b}));
+ const frame=t=>{ink.length=0;return sample(t).get('Lantern tally pencil').pos};
+ frame(0);assert.equal(ink.length,0);
+ frame(7.25);
+ assert.equal(ink.filter(s=>s.key.endsWith('visitor')).length,1);
+ assert.ok(ink.find(s=>s.key.endsWith('missing')).b[0]<-2.629);
+ let length=0;
+ const dist=run('dist');
+ for(let i=1;i<=64;i++){
+  const tip=frame(7.25+i/60),{a,b}=ink.at(-1);
+  assert.equal(ink.filter(s=>s.key.endsWith('visitor')).length,2);
+  assert.ok(dist(b,tip)<1e-9);
+  assert.ok(dist(a,b)>length);
+  length=dist(a,b);
+ }
+ frame(8.33);
+ const fixed=JSON.stringify(ink);
+ for(const t of [8.75,9.4,10.4,10.6,35]){
+  assert.ok(frame(t)[1]>.835);
+  assert.equal(JSON.stringify(ink),fixed);
+ }
+ run("p.lanternFour=false");
+ assert.ok(frame(5)[1]>.84);
+ assert.equal(ink.filter(s=>s.key.endsWith('home')).length,2);
+ assert.equal(ink.filter(s=>s.key.endsWith('visitor')).length,0);
+});
+
 test('lookout 08 keeps the head, limbs and pencil attached for all six entries at 60 Hz',t=>{
  const {run,sample,load}=trafficDesk(),d=load();
  assert.equal(d.meta.study,'59d85bd4bf6f75f4e5f180cfbf4b61801aa20658edf22e0232fed2ec530d5ce3');

@@ -425,7 +425,12 @@ function drawContact(e,r,camera,t){
   break;
  }if(e.havenSection){if(range<14000)r.mesh('haven-remnant-'+e.havenSection,()=>havenMesh(e),e.pos,1,rot,23);break}
  if(e.alborada){r.mesh('alborada',Landmarks.alborada,e.pos,1,rot,21);break}if(e.burialSerial){r.mesh('burial-hull-'+(e.podPaint?e.entry:e.model)+'-'+e.burialSerial+(strippedWreck(e)||'')+(e.podPaint||e.walkerWreck&&e.model===34?(graveState(e)?.open?'-empty':'-loaded'):''),()=>dawnWreckHull(e),e.pos,e.scale,rot,e.walkerWreck?22:0);drawWreckFittings(e,r,rot);break}if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
- case 'racer':case 'escort':case 'enemy':case 'traffic':if(foundryBreakupAge(e)!=null){visitFoundryBreakup(e,r);break}if(e.cedarGenerator){
+ case 'racer':case 'escort':case 'enemy':case 'traffic':
+ if(e.registerHull!=null){
+  drawRegisterHauler(r,registerBerths[e.registerHull],e.pos,rot,e.scale,t,range,e);
+  break;
+ }
+ if(foundryBreakupAge(e)!=null){visitFoundryBreakup(e,r);break}if(e.cedarGenerator){
   r.mesh('cedar-shield-generator',Landmarks.cedarGenerator,e.pos,1,rot,17);
   const tip=mountToWorld([0,22,0],e.pos,rot,1),pulse=.5+.5*Math.sin(t*5+e.archFeed*1.8);
   r.glow(tip,'#a6caff',4+2.2*pulse);break;
@@ -553,7 +558,9 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
   const power=b.burn>0&&b.age>=b.burn?0:ignition;
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
 }
-function renderWorld(camera,cinematic=false,foreground=null){const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
+function renderWorld(camera,cinematic=false,foreground=null){
+ if(cinematic&&camera.reception)return renderReception(renderer,camera);
+ const r=renderer,t=worldClock;r.fog=environmentAt(camera.eye);if(surveyedSilentArch())r.fog=silverViewFog(camera.eye,r.fog);else if(chartedLens())r.fog=lensViewFog(camera.eye,r.fog);
  else if(outerSphereActive())r.fog=outerSphereViewFog(camera.eye,r.fog);
  const flash=detonationLight(eventsFX,camera.eye);
  if(flash)camera={...camera,blastLight:flash};
@@ -663,6 +670,10 @@ function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVo
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
+ if(p.slot==='register'&&ci.number>=12){
+  const arrival=receptionCamera(ci,age);
+  if(arrival)return arrival;
+ }
  const planet=first('planet'),hub=first('station')||flight,gate=first('gate');
  // Show the escort that actually took the job, or the same class of
  // working freighter in a pre-departure establishing shot. A fighter
@@ -782,6 +793,10 @@ function valeHelmControl(dispatch=valeDispatch()){
  if(m.source!=='story'||!st)return;
  const e=obj(),off=m.system!==p.system;
  if(!e||e.dead||e.tractor||flight.localCourse)return;
+ // A committed stop owns the helm until the pilot cancels or docks.
+ // Revalidate even an old Orders click that preceded the HUD refresh.
+ if(off&&flight.autoMode==='dock'&&flight.auto!=null&&flight.auto!==e.id&&
+    ['station','planet'].includes(getE(flight.auto)?.kind))return;
  if(!off&&st.kind==='kill'){
   if(target()?.kind!=='enemy')return control('KeyR','Select hostile',e);
   return;
@@ -804,7 +819,14 @@ function registerHint(st){
   case 'scan':return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Nav → Objective (N) → Interact (E) to scan';
   case 'salvage':return (following&&flight.autoMode==='use'?'Approaching cargo':'Objective (N) → Interact (E)')+' · '+p.mission.n+' / '+(st.count||1)+' recovered';
   case 'dock':return following&&flight.autoMode==='dock'?'Docking autopilot engaged':'Nav → Objective (N) → Dock (F3)';
-  case 'escort':return following&&flight.autoMode==='formation'?'Holding formation · Stay within 500 m':'Objective (N) → Formation (F4) · Stay within 500 m';
+  case 'escort':{
+   if(p.mission?.source==='story'&&p.mission.index>=11){
+    const lead=getE(objectiveId);
+    const cover=lead&&world.some(e=>e.kind==='enemy'&&!e.dead&&isHostile(e)&&dist(e.pos,lead.pos)<1100);
+    if(cover)return (following?'Cover the lead':'N → F4 · Join formation')+' · R targets hostiles · Stay within 500 m';
+   }
+   return following&&flight.autoMode==='formation'?'Holding formation · Stay within 500 m':'Objective (N) → Formation (F4) · Stay within 500 m';
+  }
   case 'kill':return 'Nearest hostile (R) · '+p.mission.n+' / '+(st.count||1)+' cleared';
   default:return '';
  }
@@ -1447,6 +1469,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    continue;
   }
   const marked=missionMarked(e),primary=e===lock,important=e===mission||marked,hostile=isHostile(e)||e.kind==='mine';
+  if(e.registerHull!=null&&!primary&&!marked)continue;
   const masked=(primary||e===mission)&&(maskedByPlate(e)||maskedByCityField(e)),color=masked?'#ffbd68':contactMarkerColor(e,important,marked);
   if(!hostile&&(e===guide?.entry||e===guide?.entity))continue;
   if(!primary&&!important&&p.hearthSurvey&&step()?.escapeFlight&&!e.mission&&e.kind==='traffic'&&dist(flight.pos,e.pos)>20000)continue;

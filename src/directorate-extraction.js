@@ -300,7 +300,7 @@ function showEmilReply(tab,room,returning){
  const label=returning?'Give Emil the chalk back':stopped?'Make room on the counter':'Wipe the slate clean';
  AudioDeck.stopVoice();
  showPortDialogue(tab,room,['Emil Vahl',words],button(label,tab+':next','act primary'),null,'Emil Vahl · On the weighing slate');
- ui.classList.add('weighing-slate');
+ ui.classList.add('weighing-slate','forge-story');
  const line=ui.querySelector('.hearth-dialogue p'),chalk=slateWriting(words);
  if(chalk&&line?.insertAdjacentHTML&&!globalThis.matchMedia?.('(forced-colors: active)').matches){
   line.insertAdjacentHTML('beforebegin','<div aria-hidden="true" class="emil-writing">'+chalk+'</div>'+
@@ -452,7 +452,10 @@ function showKesselRoom(turning=false){
   mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(kesselRooms.map.art);
   showKesselAddress(turning);return;
  }
- if(key.startsWith('radio/'))return showApproachRecording('kessel',kesselRooms[room],kesselFlightTalk[key.slice(6)],lines.indexOf(key),p.mission.kesselRecalled.length);
+ if(key.startsWith('radio/')){
+  showApproachRecording('kessel',kesselRooms[room],kesselFlightTalk[key.slice(6)],lines.indexOf(key),p.mission.kesselRecalled.length);
+  ui.classList.add('forge-story');return;
+ }
  const act=(text,action,primary=false)=>button(text,'kessel:'+action,primary?'act primary':'act');
  const last=key===lines.at(-1);
  let buttons=act(last?'Return to the concourse':key==='copies'?'Hand the plans to Hasumi':'Continue','next',true);
@@ -468,6 +471,7 @@ function showKesselRoom(turning=false){
   return showPortDialogue('kessel',{...kesselRooms[room],paper:morningKeyTag()},talk[key],buttons);
  }
  showPortDialogue('kessel',kesselRooms[room],talk[key],buttons);
+ ui.classList.add('forge-story');
 }
 function kesselRoomAction(action){
  const room=kesselRoom();if(!room||mode!=='station'||lastPortTab!=='kessel')return;
@@ -1020,6 +1024,7 @@ function showKesselVisit(){
  const keys=kesselVisitKeys(),key=keys[p.kesselVisitLine||0],last=key===keys.at(-1);
  if(key==='slate')return showEmilReply('kesselVisit',kesselVisitRoom,true);
  showPortDialogue('kesselVisit',kesselVisitRoom,kesselTalk[key],button(last?'Leave the stall':'Continue','kesselVisit:next','act primary'));
+ ui.classList.add('forge-story');
 }
 function advanceKesselVisit(){
  const visit=kesselVisit();if(!visit||lastPortTab!=='kesselVisit'||mode!=='station')return;
