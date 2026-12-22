@@ -171,6 +171,13 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     updateCustoms(1);
    }
   }
+  else if(objective?.wardCase||objective?.bearerSeal){
+   if(!inTractorRange(objective))flight.pos=V.add(objective.pos,[0,0,-78]);
+   focusId=objective.id;keyFlight('KeyB',{shiftKey:true});
+   if(!objective.tractor)throw Error('The courier case failed to attach');
+   for(let i=0;i<48&&!objective.dead;i++)updateFlight(.05);
+   if(!objective.dead)throw Error('The courier case never arrived');
+  }
   else if(stage.livePod){
    flight.pos=V.add(objective.pos,[0,30,0]);focusId=objective.id;keyFlight('KeyB',{shiftKey:true});
    if(!objective.tractor)throw Error('Ashby’s pod failed to attach');

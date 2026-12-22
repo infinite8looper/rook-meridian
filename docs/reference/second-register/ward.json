@@ -1,0 +1,8 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "register-08-outro-0.jpg"
+  ],
+  "source": "2c7dd191 scripts/play/story-frames.py --width 1440 --height 810",
+  "prompt": "Make a single widescreen 16:9 high fidelity realistic 3D space game environment concept frame for Rook Meridian. Use the reference solely for location and palette, retain the distant indigo and blue nebulous sky, deep blue terran planet with atmosphere and a MUCH smaller violet gas moon set high on right. Remove the entire HUD, all text and the old station. Silent abandoned medical quarantine anchorage. Center a horizontal, long, open industrial steel truss spine in orbit with THREE empty equidistant identical docking berths along its length. Each berth has a short projecting gantry with an open U-shaped pair of mechanical berth fingers and a circular dark airlock socket facing the viewer. No ships. Worn blue-gray metal, faded ivory cladding with thin red hazard stripes, exposed silver piping, bolts, dark solar radiators, tiny amber work lights. Separate in foreground at left a floating intake recorder buoy, a short vertically oriented drum with copper trim, small glowing cyan horizontal bands, spindly aerials. Below right a single closer small floating rectangular ivory hard-shell medical courier suitcase with raised vivid yellow carry handle, dark reinforced corners, twin metal latches, restrained vermilion stripes. Orbital sunrise edge lighting, readable shadows with blue sky fill, physically believable industrial construction. Cinematic oblique view from just above, looking down the three docking platforms. Leave top left and bottom 18% clear for later overlays. No lettering, no captions, no humans."
+}

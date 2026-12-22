@@ -65,11 +65,13 @@ function drawNpcPull(r,owner,parcel,pull){
  r.glow(tip,'#e6e6ff',Math.min(3,gap*.13));
 }
 function wreckSalvage(e){return e?.kind==='salvage'&&Number.isInteger(e.burialSlot)}
-function tractorSalvage(e){return !!e?.reliefBox|| !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||e?.reliefFix==='capsule'||!!e?.yardTow||!!e?.physicalPod||!!e?.surveyRecorder||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
+function tractorSalvage(e){return !!e?.bearerSeal||!!e?.wardCase|| !!e?.reliefBox|| !!e?.lairCell&&inLairCore()||!!e?.artifactCase||ordinarySalvage(e)||wreckSalvage(e)||Number.isInteger(e?.recoveryCase)||!!e?.courierPacket||e?.reliefFix==='capsule'||!!e?.yardTow||!!e?.physicalPod||!!e?.surveyRecorder||!!e?.terminalPrisoner||Number.isInteger(e?.boatIndex)}
 function inTractorRange(e){
  return tractorSalvage(e)?dist(tractorOrigin(),e.pos)<=tractorReach:dist(flight.pos,e.pos)<=fieldRange(e);
 }
 function tractorRoom(e){
+ if(e.bearerSeal)return bearerLeg(p.mission)&&step()?.kind==='salvage';
+ if(e.wardCase)return wardCaseAvailable(e);
  if(e.reliefBox)return p.mission?.escortRun?.phase==='case';
  if(e.lairCell)return inLairCore()&&lairState().phase==='core'&&!p.mission.cellTaken;
  if(e.artifactCase)return !p.artifacts?.[e.artifactCase]&&load()<holdSize();
@@ -97,6 +99,10 @@ function tractorRoom(e){
  return U.goods.some(g=>g.name===e.good)&&load()<holdSize();
 }
 function takeLooseSalvage(e,elapsed){
+ if(e.bearerSeal){
+  e.dead=true;flight.auto=null;sound('tractor');progressStage();return true;
+ }
+ if(e.wardCase)return collectWardCase(e);
  if(e.reliefBox)return endToolbox(true);
  if(e.lairCell)return recoverLairCell(e);
  if(e.artifactCase)return collectArtifact(e);
@@ -200,6 +206,7 @@ function drawSalvageTractor(r){
 // Loose cargo and inventory settle in the same pilot snapshot. Named field rewards
 // have their own spawners; reconnect those records to their existing canisters.
 function saveLooseSalvage(){
+ saveWardCases();
  if(activeDepotState()?.cases)for(const e of world)if(e.coldStoreCase!=null)recordColdStoreCase(e);
  if(p.port){
   for(const e of flight?.tractorTargets||[])delete e.tractor;

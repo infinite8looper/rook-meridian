@@ -647,7 +647,30 @@ class SpaceRenderer{
    return globe*(.23+.77*lid)*(.61+.39*waterline)*(marr?.91:pilot?.81:.73)*hood+lid*(vec3(.655,.592,.522)*glint*hood*hood+vec3(.036,.060,.085)*pane);
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
-   if(mode==40){
+   if(mode==41){
+     // The ward desk is photographed from above, looking along +Z.
+     // Keep the lamp falloff and the case shadow fixed in desk space.
+     vec2 v=loc.xy;
+     float grain=caseGrain((v+.46*loc.zz)*251.)-.5;
+     float dust=caseGrain(v*43.);
+     float brushed=sin(497.*v.y+4.*dust+2.*grain);
+     vec3 ray=vec3(3.66,1.43,-1.07)-loc;
+     float warm=2.55/(1.+.55*dot(ray,ray));
+     float cool=.25+.67*smoothstep(1.3,4.85,-v.x);
+     float foam=step(-.10,loc.z)*step(loc.z,-.015)*step(abs(v.x),2.63);
+     vec3 n=normalize(nn+.052*vec3(grain,.36*brushed,grain));
+     vec3 key=normalize(ray);
+     float diffuse=max(0.,dot(n,key));
+     float glint=pow(max(0.,dot(reflect(-key,n),view)),24.);
+     float rim=pow(1.-clamp(dot(n,view),0.,1.),3.);
+     float shade=1.-.55*step(.58,loc.z)*(1.-smoothstep(.01,.43,abs(v.x+.14)-2.72))*
+       smoothstep(-2.18,-1.76,v.y);
+     vec3 paint=col*(.93+grain*(.09+foam*.43)+.1*dust+.017*brushed);
+     vec3 fill=vec3(.47,.69,1.)*cool+vec3(.48,.40,.33);
+     vec3 lamp=vec3(1.,.68,.32)*warm;
+     result=paint*(fill+lamp*(.42+.68*diffuse))*shade+
+       (.16*rim+glint*lamp*.48)*(1.-foam)+em*col;
+   }else if(mode==40){
      // Spun brass, blue enamel and worn leather under the counter lamps.
      // The instrument turns under the window, the fine scoring turns with it.
      vec3 xdir=normalize(cross(vec3(0.,1.,0.),view));

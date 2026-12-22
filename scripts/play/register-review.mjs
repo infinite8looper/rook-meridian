@@ -7,7 +7,7 @@ import {join,resolve} from 'node:path';
 import {portableFormat} from './seed-chapter.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
-const [directory,source,repairPilot,midcourse]=process.argv.slice(2);
+const [directory,source,repairPilot,midcourse,ward,bond]=process.argv.slice(2);
 if(!directory||!source||existsSync(directory))throw Error('Supply a new review directory and the saved-pilot directory from register-escort.mjs');
 const base=resolve(directory),site=join(base,'site');
 mkdirSync(base,{recursive:true});
@@ -31,6 +31,14 @@ if(midcourse)starts.unshift(
  entry('tender','7-escort','Protect the customs tender','Use Orders to join formation. Stay close and use R to target the raider.',midcourse),
  entry('uplink','10-scan','Send the seal','Select Scan target in Orders. Defend the relay while it sends the archive.',midcourse)
 );
+if(ward&&bond)starts.unshift(
+ entry('ward','8-scan','The Long Ward','Watch both transmissions. Look for the yellow handle and the four crossbars on the transfer order.',ward),
+ entry('bond','9-escort','Bearer Bond','Compare the two copies of page four. The seal appears in the closing shot.',bond),
+ entry('intake','8-scan','Read the emergency recorder','Select Scan target in Orders to approach the cold berths.',ward),
+ entry('cases','8-salvage','Recover the written orders','Press B to reel all three in, or use Recover cargo on individual cases.',ward),
+ entry('courier','9-escort','Protect the bond courier','Join formation and use R to target the raider. Four claims fighters follow.',bond),
+ entry('seal','9-salvage','Take custody of the seal','Use Recover cargo in Orders. The seal opens the archive.',bond)
+);
 if(repairPilot)starts.push({id:'repairs',file:repairPilot,title:'Service stop',note:'Open Orders and dock at Cedar Gate, or take the gate to Rift-5.'});
 execFileSync(process.execPath,['scripts/build.mjs','--output',site],{stdio:'inherit'});
 await reviewStarts(site,starts);
@@ -38,8 +46,9 @@ const file=join(site,'review-starts.html'),html=readFileSync(file,'utf8');
 const hook="doAction('slot:'+pilot.slot);";
 if(!html.includes(hook))throw Error('Review start hook changed');
 writeFileSync(file,html.replace(hook,hook+`
-     if(id==='customs'||id==='relay'){
-      const chapter=Story[id==='customs'?6:9];
+     const index={customs:6,ward:7,bond:8,relay:9}[id];
+     if(Number.isInteger(index)){
+      const chapter=Story[index];
       playScene(chapter.scenes,chapter,()=>playScene(chapter.outro,chapter,()=>{mode='home';location.reload()}));
      }
      if(id==='crossing'){
