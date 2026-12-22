@@ -4,7 +4,7 @@ import {arrange,lamp} from './lantern-fit-set.mjs';
 import {game} from '../game-vm.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 
-export function workshop(width,height,overrides={}){
+export function workshop(width,height,overrides={}, {production=false}={}){
  const run=game();
  run('const Math=globalThis.Math');
  const textures=new Map(),{decode}=studyAssets('.',{fromSource:true,overrides});
@@ -13,7 +13,9 @@ export function workshop(width,height,overrides={}){
   if(!textures.has(file))textures.set(file,decode(file));
   return textures.get(file);
  }
- const {dress,taskLight,hardware,crib,custom}=arrange(run);
+ // The gameplay capture must never install the study's construction
+ // hooks, even when the stage and the game share the same drawing code.
+ const {dress,taskLight,hardware,crib,custom}=production?{}:arrange(run);
  const draw=run(`(width,height,texture,dress,lamp,taskLight,hardware,crib,custom)=>{
   p=newPilot('classic');p.system='Magellan';spawnLocal();p.port='Mactan Base';
   p.mission={seatPress:{clock:2,age:2,line:1}};
@@ -105,5 +107,5 @@ export function workshop(width,height,overrides={}){
    return {cam,pixels,depth,f,count:faces.length,supportPoints,capPoints,shopPoints,turnTool};
   }
  }`)(width,height,texture,dress,lamp,taskLight,hardware,crib,custom);
- return {draw,run};
+ return {draw:production?()=>draw(null):draw,run};
 }

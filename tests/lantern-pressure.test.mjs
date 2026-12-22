@@ -4,6 +4,7 @@ import {game} from '../scripts/game-vm.mjs';
 import {auditSkeleton,boneTolerance} from '../scripts/play/skeleton-audit.mjs';
 import {joints as donor} from '../scripts/play/rook-hand-rest.mjs';
 import {contact} from '../scripts/play/lantern-fit-contact.mjs';
+import {workshop} from '../scripts/play/lantern-fit-stage.mjs';
 
 function stage(){
  const run=game();
@@ -22,6 +23,26 @@ function stage(){
  }`);
  return run;
 }
+test('the gameplay recording and baseline comparison submit the unmodified crosspin and press',()=>{
+ const expected=stage()('sample(0)').get(':Lantern repair press shop').build().p;
+ const vertices=points=>Buffer.from(Float64Array.from(points).buffer);
+ for(const production of [true,false]){
+  const {run,draw}=workshop(160,90,{}, {production});
+  // Compare the actual submission. Sampling the cached builder alone
+  // misses overrides introduced by the review camera.
+  const stop=new Error('captured');
+  let submitted;
+  run(`capture=>{
+   const submit=SpaceRenderer.prototype.mesh;
+   SpaceRenderer.prototype.mesh=function(key,build,...rest){
+    if(key==='Lantern repair press shop')capture(build().p);
+    return submit.call(this,key,build,...rest);
+   };
+  }`)(p=>{submitted=vertices(p);throw stop});
+  assert.throws(()=>draw(null),err=>err===stop);
+  assert.ok(submitted.equals(vertices(expected)),'review changed the playable press');
+ }
+});
 const distance=(a,b)=>Math.hypot(...a.map((n,i)=>n-b[i]));
 function trace(name,scale,grip){
  const rest={},edges=[];

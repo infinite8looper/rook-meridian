@@ -9,7 +9,7 @@ import {workshop} from './lantern-fit-stage.mjs';
 const out=process.argv[2];
 if(!out)throw Error('Pass a directory for the local press review');
 mkdirSync(out,{recursive:true});
-const width=1440,height=810,{run,draw}=workshop(width,height);
+const width=1440,height=810,{run,draw}=workshop(width,height,{}, {production:true});
 run(`const pressBegin=renderer.begin;let inspection;
 renderer.begin=function(cam,...args){
  if(inspection)Object.assign(cam,lookAt(...inspection));
