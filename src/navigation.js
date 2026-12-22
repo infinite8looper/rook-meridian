@@ -73,7 +73,13 @@ function gateTravelAxis(gate,toward,fallback){
 // axial fix on the entry side before giving the coupling control of motion.
 // Hold the chosen face while skirting the frame, even across its plane.
 function ringIntercept(e,f,trafficExit=null){
- if(e.kind!=='lane'&&e.kind!=='gate'||twinLaneRelay(e)||surveyedBuiltGate(e)||e.constructionFrame||e.channelLamp||e.oreAid)return null;
+ if(e.kind!=='lane'&&e.kind!=='gate'||e.constructionFrame||e.channelLamp||e.oreAid)return null;
+ // These have dedicated Dock controllers. Go To must also select the
+ // correct opening, but should leave the pilot outside awaiting clearance.
+ if(twinLaneRelay(e)||surveyedBuiltGate(e)){
+  if(trafficExit||f.autoMode!=='goto')return null;
+  return approachOpening(e,f);
+ }
  // Marker-only relays have no aperture large enough for a physical capture.
  if(e.scale<=1)return null;
  const prior=f.relayApproach;
@@ -90,11 +96,15 @@ function ringIntercept(e,f,trafficExit=null){
  const range=fieldRange(e);
  const depth=V.dot(toward,axis),offset=V.len(V.sub(toward,V.mul(axis,depth)));
  // A ship already in the throat can couple without backing out again.
- if(V.len(toward)<range&&offset<e.scale*.9&&Math.abs(depth)<e.scale*.65+8)return null;
+ if(V.len(toward)<range&&offset<e.scale*.9&&Math.abs(depth)<e.scale*.65+8){
+  if(f.autoMode!=='goto'||trafficExit)return null;
+  // A Go To order in the open throat should still line the ship up.
+  return {ring:e.id,axis,point:V.sub(e.pos,V.mul(axis,depth)),up:laneFrameUp(e,axis)};
+ }
  const reach=trafficExit?vesselReach(f):pilotModelRadius();
  const distance=Math.min(range*.77,Math.max(52,e.scale*1.15+24,reach+38));
  const point=V.sub(e.pos,V.mul(axis,distance));
- const leg={ring:e.id,axis,point,up:basis[1]};
+ const leg={ring:e.id,axis,point,up:laneFrameUp(e,axis)};
  // Never fly backwards through the hoop to reach the start of a lane.
  // Pass abeam on the nearer side, then move in across the entry face.
  if(exit&&depth<0){
@@ -107,6 +117,46 @@ function ringIntercept(e,f,trafficExit=null){
   }
  }
  return leg;
+}
+function approachOpening(e,f){
+ const prior=f.relayApproach;
+ if(prior?.ring===e.id&&prior.axis){
+  if(prior.bypass&&dist(prior.point,f.pos)<30){
+   prior.point=prior.bypass;delete prior.bypass;
+  }
+  return prior;
+ }
+ if(surveyedBuiltGate(e)){
+  const sign=builtGateTravelSign(e,f.pos),axis=V.mul(V.basis(e.yaw,e.pitch,e.roll)[2],sign);
+  const point=builtGatePoint(e,builtGateFacePoint([builtGateDockMount[0],builtGateDockMount[1],builtGateDockMount[2]-150],sign));
+  return {ring:e.id,axis,point,up:laneFrameUp(e,axis)};
+ }
+ const exit=plottedLaneExit(e)||coupledExit(e,V.sub(e.pos,f.pos));
+ if(!exit)return null;
+ const axis=V.unit(V.sub(exit.pos,e.pos)),mouth=texasLaneBore(e,axis);
+ const point=V.sub(mouth,V.mul(axis,Math.min(110,fieldRange(e)*.75)));
+ const leg={ring:e.id,axis,point,up:laneFrameUp(e,axis)};
+ const rel=V.sub(f.pos,mouth),depth=V.dot(rel,axis),offset=V.sub(rel,V.mul(axis,depth));
+ if(V.len(offset)>95&&Math.abs(depth)<230){
+  leg.bypass=point;
+  leg.point=V.sub(f.pos,V.mul(axis,depth+230));
+ }
+ return leg;
+}
+// Project the painted top of the frame onto the actual travel plane.
+// A reverse crossing keeps the same top, even on a tilted two-way relay.
+function laneFrameUp(ring,axis){
+ const up=V.basis(ring.yaw,ring.pitch,ring.roll)[1];
+ const projected=V.sub(up,V.mul(axis,V.dot(up,axis)));
+ return V.len(projected)>.01?V.unit(projected):lookAt([0,0,0],axis).basis[1];
+}
+function laneBank(ring,axis){
+ const up=laneFrameUp(ring,axis);
+ return deckRoll([V.cross(up,axis),up,axis]);
+}
+function laneRideBank(t,exit){
+ const first=laneBank(t.e,t.axis),last=exit?laneBank(exit,t.axis):first;
+ return first+normAngle(last-first)*smoothStep(clamp((t.age-.7)/Math.max(.01,t.duration-.7),0,1));
 }
 function alignTransit(t,f,blend,axis,roll){
  if(blend<=0){
@@ -148,7 +198,7 @@ function transitStart(e){if(transit||warp)return;const restriction=concordGateRe
  const from=flight.pos.slice(),to=lane&&mate?(twinLaneRelay(e)?texasLaneBore(mate,d):mate.pos):e.pos,pre=V.sub(e.pos,V.mul(d,lane?19:hole?22:gateRunIn(e,d,from)));
  transit={e,age:0,align:lane?.7:hole?.7:1.42,duration:lane?2.25:hole?2.15:2.6,from,to,pre,axis:d,lane,hole,gate:e.id};
  // Boarding may save immediately. Give all lane users a complete trajectory.
- if(lane){prepareLaneMotion(transit);boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);markGreyhavenExit();if(p.yardCourse&&!p.mission)markYardExit()}
+ if(lane){transit.exitRing=mate?.id;prepareLaneMotion(transit);boardExpeditionLane(e,mate);boardBellLane(e);followEscapeLane(e);markGreyhavenExit();if(p.yardCourse&&!p.mission)markYardExit()}
  if(lane){enterBorderLane(e);startBeringLaneRaid(e,mate);populateAsterLaneEnd(e,mate);populateHudsonLaneExit(e,mate);populateIronmereLaneExit(e,mate)}
  if(surveyedHolePassage(e)||surveyedBuiltGate(e)){
   Art.cache('art/transit-filaments.webp');
@@ -1063,7 +1113,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  delete flight.releasedCourse;
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
- if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach;delete flight.rockPass}
+ if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach;delete flight.rockPass;delete flight.wingOffset}
  delete flight.followContact;
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
  if(track&&e.miningDrifter)flight.throttle=0;
@@ -1122,7 +1172,7 @@ function manualFlight(announce=true){
  if(p.system==='Kepler'&&p.asterCrossing)delete p.asterCrossing;
  else if(p.asterCrossing?.back)delete p.asterCrossing.back;
  if(cancelLock){delete outer.dockRequested;delete outer.lock}
- delete flight.rockPass;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=breakingEscort?0:clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold)save();if(announce)notify('Manual flight')}
+ delete flight.wingOffset;delete flight.rockPass;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=breakingEscort?0:clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold)save();if(announce)notify('Manual flight')}
 // Place a flight fix on the near limb. The whole segment to the fix must
 // clear the surface, including when the ship starts only metres above it.
 function tangentFlightPoint(center,radius,from,forward,padding,globe){
@@ -1160,6 +1210,41 @@ function safeWingSeat(goal,leader,craft){
   return V.add(body.pos,V.mul(radial,body.r+margin));
  }
  return goal;
+}
+// The outer wing travels farther in a turn than its leader. Measure the
+// rotation of the assigned offset, independent of the leader's translation.
+// A change of order, slot reassignment or a detour isn't angular velocity.
+function wingSeatVelocity(f,leader,seat,dt){
+ const offset=V.sub(seat,leader.pos),prev=f.wingOffset;
+ f.wingOffset={id:leader.id,mode:f.autoMode,offset};
+ if(!prev||prev.id!==leader.id||prev.mode!==f.autoMode||dt<=0)return leader.vel;
+ const delta=V.sub(offset,prev.offset);
+ if(V.len(delta)>75*dt||Math.abs(V.len(offset)-V.len(prev.offset))>.01)return leader.vel;
+ const velocity=V.add(leader.vel,V.mul(delta,1/dt));
+ f.wingOffset.velocity=velocity;
+ if(!prev.velocity)return velocity;
+ // Compensate for the drive's response lag on a curving course. Ignore
+ // discontinuities (a leader stopping or entering a lane in a single tick).
+ const change=V.sub(velocity,prev.velocity);
+ if(V.len(change)>80*dt)return velocity;
+ return V.add(velocity,V.mul(change,1/Math.expm1(dt*(f.cruise?1.7:2.4))));
+}
+// Check the distance the ship will actually coast under braking. The
+// commanded leg can miss a hangar completely while momentum still carries
+// the fitted ship through its roof. Reuse the physical surfaces so a clear
+// bore doesn't get treated as a solid disc.
+function helmBrakeRequired(f,drive=0){
+ if(f.speed<25)return false;
+ // Integrating v' = 2.4 (wish - v) until rest gives v0/2.4 plus
+ // the integral of wish. Include a short powered leg before the stop
+ // so counterthrust doesn't release on the very first clear frame.
+ const stop=V.add(f.pos,V.mul(f.vel,1/2.4));
+ const lead=Math.min(.45*drive,100);
+ const reach=dist(f.pos,stop)+Math.max(0,lead)+pilotModelRadius()+5;
+ const solids=nearbyFlightScene(f.pos,reach);
+ const blocked=end=>sweepFlightSolids(f.pos,end,0,{craft:{...f,pos:end},solids});
+ if(blocked(stop))return true;
+ return lead>0&&blocked(V.add(stop,V.mul(f.direction[2],lead)));
 }
 // A tangent to the first boulder can pass straight through its neighbour.
 // Sample a cone around the obstruction, including out-of-plane routes.
@@ -1482,7 +1567,7 @@ function updateFormationLane(dt){
  f.pos=V.add(pose.pos,offset);f.vel=V.add(pose.vel,drift);f.speed=V.len(f.vel);
  // Turn toward the lane itself. The NPC's own interpolated yaw can
  // cross the opposite bearing mid-capture and flip the pilot's view.
- alignTransit({startYaw:t.yaw,startPitch:t.pitch,startRoll:t.roll},f,blend,t.axis,0);f.boost=true;
+ alignTransit({startYaw:t.yaw,startPitch:t.pitch,startRoll:t.roll},f,blend,t.axis,laneRideBank(t,getE(lane.exit)));f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;
  if(t.age>=lane.duration){rememberIronmereLaneExit(t.e,getE(lane.exit));transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);exitAshbyLane(t.e);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e,getE(lane.exit));exitBellLane(t.e);save();}
  return true;
@@ -1586,7 +1671,7 @@ function updatePlayerLane(dt){
   t.gridRide?gridLanePose(t.gridRide,t.age):playerLanePose(t,t.age);
  const blend=smoothStep(Math.min(1,t.age/align));
  f.pos=pose.pos;f.vel=pose.vel;f.speed=V.len(f.vel);
- alignTransit(t,f,blend,t.axis,0);f.boost=true;
+ alignTransit(t,f,blend,t.axis,laneRideBank(t,getE(t.exitRing)));f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;
  // Lane transit returns before the normal flight autosave. Record the
  // coupled pose after alignment and every eight seconds until release.

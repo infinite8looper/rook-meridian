@@ -331,8 +331,10 @@ function showCedarWindow(view){
 function renderCedarWindow(){
  const port=archPort(),basis=V.basis(port.yaw,port.pitch,port.roll);
  const roof=lastPortTab==='cedarWindow-roof';
- const eye=mountToWorld(roof?[-40,26,-34]:[39,5,-3],cedarLock(port),basis,1);
- const aim=roof?cedarFeedPoint(port,1):mountToWorld([2,0,-105],cedarLock(port),basis,1);
+ // Stand on the front edge of the roof walk, looking over the rail at
+ // z=-40. The lower apron is at y=-5, outside the solid window backing.
+ const eye=mountToWorld(roof?[-40,25,-39.35]:[42,-3.2,-10],cedarLock(port),basis,1);
+ const aim=roof?cedarFeedPoint(port,1):V.add(cedarFeedPoint(port,2),V.mul(basis[0],-88));
  renderWorld(lookAt(eye,aim,1.15,basis[1]),true);
 }
 

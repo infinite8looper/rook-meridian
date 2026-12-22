@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -215,6 +215,25 @@ try{
   ['silver-join','190','Two relief flights','Check both flights as they join from the lift.','approach'],
   ['silver-screen','screen','The advance patrol','Stay close to Onda. Use N and F2 to track a fighter and hold J to fire.','patrol']
  ])await add(arch,id,name,title,note,(p,m)=>!p.port&&m?.ondaCopied&&m.expeditionState.phase===phase,null,8);
+ if(cedar){
+  for(const [name,id,phase,title,note] of [
+   ['unbroken-bank-ridge','cedar-wing','ridge','Across the ridge','Select Onda and use Formation. Check the turn around the ridge and your separation from the wing.'],
+   ['unbroken-bank-siege','cedar-feeds','siege','Four generators','Use N to find an exposed generator. Climb above the ridge to bring the others into view.'],
+   ['unbroken-remaining0','cedar-lock','berth','The receiving lock','Use N then F3 and watch the final approach to the service shaft.']
+  ])await add(cedar,id,name,title,note,(p,m)=>!p.port&&m?.step===2&&m.expeditionState.phase===phase,null,8);
+  await add(cedar,'cedar-case','unbroken-gallery','The receiving deck','Look at the valve to the left of Onda. Decide what to bring home to Sumi.',(p,m)=>m?.step===3&&m.cedarVisit.location==='corridor','dock:arch',8);
+ }
+ if(gallery){
+  for(const [key,id,line,title,note] of [
+   ['cedarMark','cedar-tag',3,'The test mark','Choose between the photograph and directions. Look for the result in the station notebook.'],
+   ['waking','cedar-chair',8,'The governor’s gallery','Follow the book and watch the upper gallery.'],
+   ['take','cedar-door',17,'The pressure handle','Take custody of the Folio. Watch the gauge through the door.'],
+   ['cedarRestraint','cedar-deck',25,'Leave the receiving lock','Check the ship, latch the Folio and launch.']
+  ])await add(gallery,id,key,title,note,(p,m)=>m?.step===3&&m.archLine===line,'dock:arch',8);
+  for(const [folder,choice,id,title] of [[gallery,'photograph','cedar-print','The photograph'],[directions,'remember','cedar-memory','The directions']]){
+   if(folder)await add(folder,id,'away',title,'Check Rook’s notebook for Cedar Spire, then return to the wing.',(p,m)=>!p.port&&m?.step===4&&p.folioCustody==='Rook'&&p.cedarTagChoice===choice,null,8);
+  }
+ }
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});
