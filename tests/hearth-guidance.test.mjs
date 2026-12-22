@@ -166,24 +166,29 @@ test('Orders carries a new pilot from Hearth to the first convoy formation, with
  doAction('hearth:skip');doAction('hearth:ship');doAction('dock:outfit');doAction('hearth:skip');
  doAction('hearth:next');doAction('hearth:accept');doAction('launch');finishApproach();
  focusId=null;
- const taps=[];let staleWardTap;
- for(let i=0;i<330&&mode==='flight'&&p.mission?.convoy?.phase!=='ride';i++){
-  refreshOrders();
-  const tap=$('#pump-helm');
-  if(!tap.hidden){
-   const label=tap.textContent,action=tap.dataset.action;
-   taps.push(label);
-   if(label==='Go To Ward')staleWardTap=action;
-   if(staleWardTap&&label!=='Go To Ward')doAction(staleWardTap);
-   doAction(action);doAction(action);
-  }
-  for(let j=0;j<20&&mode==='flight';j++){
-   if(p.mission?.isar?.phase==='combat'){
-    for(const ship of world.filter(e=>e.isarFoe&&!e.dead))hurt(ship,1e6);
+ const taps=[];let staleWardTap;`);
+ // A full trip can exceed the VM watchdog on a busy runner. Keep all
+ // 330 simulated seconds and the same pilot, yielding every 15 seconds.
+ for(let elapsed=0;elapsed<330;elapsed+=15){
+  if(run("mode!=='flight'||p.mission?.convoy?.phase==='ride'"))break;
+  run(`for(let i=0;i<15&&mode==='flight'&&p.mission?.convoy?.phase!=='ride';i++){
+   refreshOrders();
+   const tap=$('#pump-helm');
+   if(!tap.hidden){
+    const label=tap.textContent,action=tap.dataset.action;
+    taps.push(label);
+    if(label==='Go To Ward')staleWardTap=action;
+    if(staleWardTap&&label!=='Go To Ward')doAction(staleWardTap);
+    doAction(action);doAction(action);
    }
-   updateFlight(.05);
-  }
- }`);
+   for(let j=0;j<20&&mode==='flight';j++){
+    if(p.mission?.isar?.phase==='combat'){
+     for(const ship of world.filter(e=>e.isarFoe&&!e.dead))hurt(ship,1e6);
+    }
+    updateFlight(.05);
+   }
+  }`);
+ }
  assert.match(run("taps.join('|')"),/^Select Ellis Ward.*Go To Ward\|Join Ward’s formation.*Dock with convoy lane.*Join USV Alder$/);
  assert.equal(run("p.mission?.convoy?.phase"),'ride');
 });
