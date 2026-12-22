@@ -23,18 +23,21 @@ function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
      const phase=sign*2.1+y*1.9+x*.39;
      const bedding=y*42+x*(sign>0?3.1:-3.7)+.9*Math.sin(x*6.5+phase);
      const chip=.0019*Math.sin(77*x+31*y)*Math.cos(47*y-15*x);
-     let depth=1;
+     let depth=1,repair=1;
      for(const [row,h] of [.58,.045,-.475].entries()){
        // Each crescent was cut in a succession of chisel blows. The tips
        // taper into the parent rock. The last two right cuts were corrected.
        const xx=x+.025*Math.sin(row+sign),yy=(y-h)*1.34+.038*Math.sin(5*x+row);
        const angle=Math.atan2(yy,xx),radius=.322+.010*Math.sin(angle*13+phase);
        if(yy<.015&&Math.abs(xx)<.35)depth=Math.min(depth,Math.abs(Math.hypot(xx,yy)-radius)+Math.max(0,yy)*1.6);
-       if(sign>0&&row===1)depth=Math.min(depth,score(x,y,-.29,h-.126,-.225,h-.057)+.003);
-       if(sign>0&&row===2)depth=Math.min(depth,score(x,y,-.112,h-.257,.164,h-.139)+.003);
+       if(sign>0&&row===1)repair=score(x,y,-.30,h-.126,-.17,h+.008);
+       if(sign>0&&row===2)repair=Math.min(repair,score(x,y,-.17,h-.225,.19,h-.047));
      }
-     const groove=Math.max(0,1-depth/.039),lip=Math.max(0,1-Math.abs(depth-.042)/.018);
-     return .112+.019*Math.sin(7*y+3*x+phase)+.0035*Math.sin(bedding)+.0014*Math.sin(bedding*2.1)+chip-.061*groove+.005*lip;
+     // The second hand stopped at half depth. Leave a narrow ridge of
+     // intact stone between the new cut and the tip of the crescent.
+     const groove=Math.max(0,1-depth/.051),lip=Math.max(0,1-Math.abs(depth-.054)/.019);
+     const cut=Math.max(.062*groove,.031*Math.max(0,1-repair/.034));
+     return [.112+.012*Math.sin(7*y+3*x+phase)+.0018*Math.sin(bedding)+chip*.44-cut+.005*lip,cut/.062];
    }
    for(let j=0;j<=rows;j++){
      const v=j/rows,edge=.61+.017*Math.sin(35*v+sign)+.01*Math.sin(71*v);
@@ -46,7 +49,10 @@ function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
        const lower=-.946+.05*u+.027*Math.sin(u*16+sign)+.01*Math.cos(u*47);
        const upper=.981-.041*sign*u+.031*Math.sin(12*u+sign)+.014*Math.sin(37*u);
        const y=lower+(upper-lower)*v;
-       row.push([cx+x,y,sample(x,y)]);
+       const [height,wear]=sample(x,y);
+       const vertex=[cx+x,y,height];
+       vertex.wear=wear;
+       row.push(vertex);
      }
      grid.push(row);
    }
@@ -54,6 +60,9 @@ function buildSenetPanels({mesh,box,tube,tri,quad,join,shade}){
    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
      const a=grid[j][i],b=grid[j][i+1],c=grid[j+1][i+1],d=grid[j+1][i];
      quad(m,a,b,c,d,'#7d6856');
+     // Negative emission is the proportion of light blocked in the cut.
+     let k=m.e.length-6;
+     for(const vertex of [a,b,c,a,c,d])m.e[k++]=-vertex.wear;
    }
    mapSurfaceTriangles(m,start,m.p.length,(x,y)=>[.5+(x-cx)*.59+sign*.099,.52-y*.43+sign*.028]);
    const rim=[...grid[0],...grid.slice(1).map(r=>r[cols]),...grid[rows].slice(0,-1).reverse(),...grid.slice(1,-1).reverse().map(r=>r[0])];

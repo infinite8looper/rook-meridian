@@ -1,0 +1,8 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "give112/raking.jpg",
+    "assets/art/golden-anchor-sample.webp at 5754641f"
+  ],
+  "prompt": "Produce a game material texture for the two fragment slabs in the lower-left inspection viewer of the first screenshot. The second reference is the current substrate, which is too rough. Make a NEW flat 1:1 square, orthographic, full bleed photorealistic albedo material scan of one uninterrupted face of honed warm grey-brown desert sandstone. Use the mineral color of the second reference. An ancient engraver has carefully dressed the entire carved face flat in preparation. The stone face must be completely blank and quite smooth, with very fine sand pores, only faint wisps of subtly darker rusty mineral laminae, soft traces of pale dust, a few tiny pits, occasional minute mica flecks. Low contrast, intended to show shallow carved strokes which the game engine will add to real geometry later. Do NOT include ANY carvings, crescents, markings, text, cracks, borders, edges, rough relief, dramatic shadows, lighting gradients, objects, game UI, people or scene. Texture only. A whole texture square corresponds to two meters of surface. Even neutral illumination and same fine limestone texture right to the edges."
+}

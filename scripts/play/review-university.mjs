@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -34,6 +34,12 @@ try{
   await add(yards,'fight','fight-4','Four wakes','Select a hostile with N. Aim at the lead circle and hold J to fire. G spends a repair bot. This pilot has no missiles or decoys.',(p,m)=>!p.port&&!p.cm&&!p.missiles&&m.step===2&&m.expeditionState.phase==='fight');
  }
  if(landing)await add(landing,'cut','arrival','The western cut','Hear Rook’s report as the two ships enter the cut. Then look for Senet.',(p,m)=>p.port==='Sprague'&&p.quillSigned&&m.step===3);
+ if(give){
+  await add(give,'senet','dig','The western trench','Senet asks about the field number. Hand over the copy or let Kade answer.',(p,m)=>p.port==='Sprague'&&m.goldenVisit.room==='trench'&&m.quillLine===0);
+  await add(give,'worklight','panelCut','The third crescent','Lower the light and compare the two panels. Look just above the last crescent on the notched slab.',(p,m)=>p.docketCustody==='senet'&&m.goldenVisit.room==='trench'&&!m.goldenVisit.rakingLight);
+  await add(give,'tally','rackRelease','Nell’s count','Look below the stamps on the blue copy. Choose Launch with Senet to check the evacuation report.',p=>p.docketCustody==='tally'&&p.goldenLampReply==='aboard');
+ }
+ if(keep)await add(keep,'evacuate','receipt','Launch orders','Kade vouched for Rook. Review who is aboard each ship and launch with the panels.',(p,m)=>p.docketCustody==='rook'&&p.senetPanels==='aboard'&&m.goldenVisit.briefing);
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});
