@@ -435,6 +435,13 @@ function stationPage(tab,receipt){
  if(tab==='concourse'||tab==='dispatch')body=cinderDesk(tab)+bellMailPanel(tab)+body;
  if(tab==='concourse')body=schoolParcelCard()+wardInbox()+laundryDesk()+body;
  if(['concourse','dispatch','bar'].includes(tab))body=valeRoundCard(tab)+body;
+ // A new shift letter can arrive at the same moment as the escort order.
+ // Keep the order within the first screen even after reloading at the port.
+ if(tab==='concourse'&&p.port==='Leeds'&&step()?.expedition==='greyRun'){
+  body='<article class="leftcard section wager-entry"><span class="eyebrow">Flight orders · Greyhaven</span>'+
+   '<h2>Launch with Kade</h2><p>Escort Quill and Senet across the border. Join Kade’s formation above Greyhaven.</p>'+
+   button('Check supplies','service','act')+button('Launch with Kade','launch','act primary')+'</article>'+body;
+ }
  if(tab==='nightList')body=nightListDesk();
  const canteen=tab==='bar'&&riftRoomAt(p.system,p.port);
  if(canteen)body='<div class="actions rift-actions">'+button('Look around '+canteen.title,'apron','smallBtn willow-look')+

@@ -213,3 +213,9 @@ test('Slate Landing controls follow the current relay and remember Onda’s offe
  run("doAction('dock:yard');doAction('yard:next');doAction('yard:next');doAction('yard:sign')");
  assert.match(run('brief()'),/Return to the port after the toast/);
 });
+
+test('the Greyhaven escort order remains above private mail on return to the concourse',()=>{
+ const run=atShop('call');
+ run(`bellMailPanel=()=>'<p>Waiting letter</p>';stationPage('concourse')`);
+ assert.match(run('ui.innerHTML'),/Launch with Kade[\s\S]*?Join Kade’s formation[\s\S]*?Waiting letter/);
+});

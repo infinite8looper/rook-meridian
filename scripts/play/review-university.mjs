@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -133,6 +133,11 @@ try{
   await cobalt(detour,'outer-screen','screen-hostiles-3','The last screen','Stay close to Quill at the hole. One escort is already missing.',(p,m)=>p.oreApproach==='outer'&&m.bellFlight.phase==='screen'&&m.lostWatch.length===1);
   await cobalt(detour,'outer-home','greyhaven','Two empty seats','The outer approach cost two pilots. Check the shift roll, then go to the equipment shop.',(p,m)=>p.oreApproach==='outer'&&p.port==='Leeds'&&m.step===7&&m.lostWatch.length===2);
  }
+ if(tugs){
+  await add(tugs,'key','key','Tobin’s keys','Ask Tobin to close up or call the tug crews. Your decision follows you into the blockade.',(p,m)=>p.port==='Leeds'&&m.step===0&&m.krellLine===4,'dock:krell',6);
+  await add(tugs,'sunday','continuation','The Sunday crew','Launch with Kade. Follow her out of Greyhaven and listen for news from the tugs.',(p,m)=>p.port==='Leeds'&&m.step===1&&p.tobinPromise==='call',null,6);
+ }
+ if(lock)await add(lock,'shutters','continuation','Close the shop','You asked Tobin to lock the door. Check supplies, then launch with Kade.',(p,m)=>p.port==='Leeds'&&m.step===1&&p.tobinPromise==='lock',null,6);
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

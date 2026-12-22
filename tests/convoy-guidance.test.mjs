@@ -152,7 +152,14 @@ test('an intact escort gets a reunion, a choice about Tobin and a fresh departur
  assert.match(run('brief()'),/behind the counter/);
  run("for(let i=0;i<24&&bellRoom();i++)doAction('bell:next')");
  assert.match(run('ui.innerHTML'),/where Krell offered to hide/);
- run("doAction('krell:next');doAction('krell:next');doAction('krell:sign');doAction('krell:next');resume()");
+ for(let i=0;i<3;i++){
+  assert.equal(run('storyBackdrop'),'quill-reunion');
+  assert.match(run('ui.className'),/story-illustration/);
+  if(i<2)run("doAction('krell:next')");
+ }
+ run("doAction('krell:sign')");
+ assert.equal(run('storyBackdrop'),'tobin-workshop');
+ run("doAction('krell:next');resume()");
  assert.match(run('brief()'),/agreed to fly.*Speak to Tobin/);
  run("doAction('dock:krell');doAction('krell:lock')");
  assert.match(run('brief()'),/asked Tobin to close/);
