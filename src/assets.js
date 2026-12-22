@@ -160,6 +160,8 @@ globalThis.SIRIUS_ART={
   "art/strider-exit.webp": "assets/art/strider-exit.webp",
   "art/strider-kade.webp": "assets/art/strider-kade.webp",
   "art/sunward-briefing.webp": "assets/art/sunward-briefing.webp",
+  "art/slate-bench.webp": "assets/art/slate-bench.webp",
+  "art/slate-customs-case.webp": "assets/art/slate-customs-case.webp",
   "art/slate-receiving-deck.webp": "assets/art/slate-receiving-deck.webp",
   "art/slate-post.webp": "assets/art/slate-post.webp",
   "art/brass-post.webp": "assets/art/brass-post.webp",

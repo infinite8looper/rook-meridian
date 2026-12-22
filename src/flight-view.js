@@ -794,6 +794,7 @@ function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','
  // At the handoffs we're already inside the chapter. Keep the title off
  // Rook's face, the return gauge and the station approach.
  if(p.slot==='classic'&&(p.homewardDebrief||p.mission?.transferDeck))ui.querySelector('.cineinfo')?.remove();
+ if(p.mission?.transferDeck)ui.className='slate-transfer';
  if(p.slot==='register'&&c.chapter===Story[5]&&f!==c.chapter.scenes[0])ui.querySelector('.cineinfo')?.remove();
  if(p.slot==='register'&&c.chapter===Story[4]&&c.chapter.outro.includes(f))ui.querySelector('.cineinfo')?.remove();
  if(p.slot==='register'&&c.chapter===Story[3]&&!c.chapter.scenes.slice(0,2).includes(f))ui.querySelector('.cineinfo')?.remove();

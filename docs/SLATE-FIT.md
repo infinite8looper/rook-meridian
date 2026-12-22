@@ -2,15 +2,15 @@
 
 [Compare the six-second pose](http://127.0.0.1:9222/slate/) · [Painted guide](reference/slate-custody/trolley.png) · [27 landmarks](reference/slate-custody/trolley.json) · [Prompt](reference/slate-custody/trolley-prompt.txt)
 
-The medic moves Ashby’s sealed rescue pod through Slate. Port watch is on picture left. The guard walks on picture right. Ashby stays inside the closed pod. The isolated study uses three fitted people. The live game uses the revised trolley, glove articulation and ground placement with the existing crew models.
+The medic moves Ashby’s sealed rescue pod through Slate. Port watch is on picture left. The guard walks on picture right. Ashby stays inside the closed pod. The isolated study uses three fitted people. These crew rigs are offline studies. For the playable cameras, start with [the handoff review](#review-the-handoff-that-players-see).
 
-## Production checks
+## Offline crew checks
 
-[Compare the actual game](http://127.0.0.1:9222/slate/live/) · [Rebuild the matched shots](../scripts/play/slate-fit-live.mjs) · [Review the separate fitted walk](reference/slate-custody/stride/README.md)
+[Inspect the earlier tracking shot](http://127.0.0.1:9222/slate/live/) · [Rebuild the matched shots](../scripts/play/slate-fit-live.mjs) · [Review the separate fitted walk](reference/slate-custody/stride/README.md)
 
 Follow the medic from the push bar to the valve and back. The new bar clears the end cap and the brake cable moves with the rail. Look closely at withdrawal around 15.317 s, where a fingertip previously passed through the fitting. A second camera exposes the hub, fork, wheel and grip positions.
 
-The 60 Hz sweep covers 1,156 poses of all three production actors. The regression measures both arms and legs and the 15 individually articulated segments of the working glove from transformed endpoints. The remaining gloves are rigid. These tests leave the shape of the older cast, cloth and shoulder transitions open for review. Regenerate the historical isolated study using the source snapshot in the linked rebuild recipe.
+The 60 Hz sweep covers 1,156 poses of all three study actors. The regression measures both arms and legs and the 15 individually articulated segments of the working glove from transformed endpoints. The remaining gloves are rigid. These tests leave the shape of the older cast, cloth and shoulder transitions open for review. Regenerate the historical isolated study using the source snapshot in the linked rebuild recipe.
 
 ## Reference choice
 
@@ -75,4 +75,14 @@ The pilots advance through the real landing and settlement handlers with assiste
 - **Slate** in this rehearsal has three deck cues and fourteen receipt cues. Compare the wide shot with the cuts at 12.65 and 15.05 seconds, then check 18 seconds and the first receipt. The meter follows its own clock. The number of earlier calls depends on what the pilot already heard.
 - **Signing** should pay once. In the test pilot with no advance, credits rise from 2,300 to 8,900 on Kade’s signature and stay there through Continue and Skip. A pilot who already received an advance gets the balance.
 
-The current art still has a gap. The return gauge has a pale housing, while the pod in the painting is orange. The receipt and key remain in the same wide shot through the signing. Match the case and its worn edges against [the earlier briefing](../assets/art/hearth-customs-key.webp) and [the transfer](../assets/art/slate-receiving-deck.webp). Check every cut against these live captures before replacing any of the wide shots.
+## Match the signing insert
+
+The [earlier briefing](../assets/art/hearth-customs-key.webp) establishes the nick beside the clasp. The [wide shot](../assets/art/slate-receiving-deck.webp) establishes the brass key and orange capsule. During the pressure check, watch the return needle cross the enamel scale. The panel, retaining screws, hose, fasteners and light move with the trolley. The three signing lines cut to the case on the bench, then back to Kade for her line about Ward.
+
+1. Compare the [opening study](../assets/art/slate-customs-case.webp) and [camera endpoint](reference/slate-custody/deposit.webp). Keep the [empty workbench](../assets/art/slate-bench.webp) separate so wide screens can show more of the bench. The ImageGen records cover the [case](reference/slate-custody/customs-case.json), [closer view](reference/slate-custody/deposit.json) and [bench](reference/slate-custody/bench.json).
+2. Run `uv run --with scipy python docs/reference/slate-custody/fit-case.py`. The first fit uses ten measured points including virtual intersections at the curved corners. The second uses thirteen paired landmarks at a fixed focal length. The opening fit has a weighted coordinate RMS error of 3.4 pixels. The closer view has a coordinate RMS error of 6.5 pixels. These measure the calibration against the 1,671 and 1,672 pixel wide references. They say nothing about expression, timing or overall resemblance.
+3. Inspect [the case model](../src/custody-case.js). Each unit is 20 mm. Project the first study onto the physical shell, clasp, hinge sleeves, lining and brass key. Check that the bow has a through hole, the cut teeth clear one another, and the hinge strap hides the table between the pins. The camera travels between the two fitted views. The second reference guides the fit and stays out of the runtime. The bench receives its own projected contact shadows. WebGL adds moving highlights to the metal.
+4. Inspect the three readouts in the frame check. The game draws the display on the tilted glass and reads the saved settlement. Check the bonus against the bounty, then compare the net deposit with the actual change in credits. A pilot with a 5,410 cr warrant, 800 cr escort bonus, 1,250 cr advance and 650 cr prior payment receives 4,310 cr. Run `node --test tests/custody-receipt.test.mjs tests/slate-*.test.mjs` to check both old and current saves, skip paths, the display and the pressure assembly.
+5. Compare the desktop close-up with a landscape phone. Read the upper line and check where the lower edge of the brass ring sits relative to the captions. Also review with reduced motion and with WebGL disabled. Rebuild the handoff launcher after changing source. Keep the comparison frames from the latest build separate from earlier captures.
+
+The wide views still use the artwork. Kade placing the case on the bench happens between shots. The old crew and hand studies remain disabled in the live handoff.

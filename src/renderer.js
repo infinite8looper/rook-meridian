@@ -1926,6 +1926,17 @@ class SpaceRenderer{
     vec3 crust=atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=mix(crust*(.98+.02*ridges),vec3(1.,.94,.82),limb*.7);
    }
+   else if(mode==43){
+    // The customs case carries the fixed light from the hangar. Resolve
+    // the two narrow work lights again as the camera passes the brass.
+    vec3 paint=atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
+    vec3 ray=reflect(-view,nn);
+    float metal=smoothstep(.15,.49,max(paint.r,paint.b));
+    float grain=caseGrain(125.*(loc.xy+vec2(.68,-.54)*loc.z));
+    float warm=1.-smoothstep(.0,.027,abs(ray.x+.32+.014*loc.x));
+    float cool=1.-smoothstep(.0,.019,abs(ray.z-.821-.012*loc.x));
+    result=paint+metal*(.36+.64*grain)*(vec3(.175,.106,.052)*warm+vec3(.05,.073,.106)*cool);
+   }
    else if(mode==30){
     // Surveyed exterior scenery carries the overcast illumination measured in the painting.
     result=atlasReady>0.&&surfaceUV.x>=0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;

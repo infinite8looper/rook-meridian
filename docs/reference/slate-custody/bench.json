@@ -1,0 +1,7 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "assets/art/slate-customs-case.webp"
+  ],
+  "prompt": "Produce a clean environment texture plate as a SECOND matching shot of this exact scene. Landscape widescreen. Remove the entire case (both top and bottom), the hinges, the display, the brass key and ALL their shadows and reflections, leaving only an EMPTY, unbroken dark brown-black wet steel workbench surface seen at this exact angle. Same abrasive patinated oiled metal countertop that surrounds it, illuminated by the same lights and with the same perspective, continuous across the ENTIRE image. Leave the center dark, moderately reflective, mostly unlit. Pull back with the same projection to reveal 20% more of this steel surface on all sides: the left slender warm sodium orange reflection should be centered about 22% from the left edge, and the right slender blue-white reflection should be about 22% from the right edge. Keep both light pools subtle and the illumination as low as it is in the reference frame. Top softer focus, bottom sharper. Maintain dense realistic tiny dark scratches, sparse shallow gouges, scuffs, tiny metal flecks like in the occupied reference image. No new objects, nothing on the table, no borders, no table edges, no visible background or walls. No signs, writing or text at all. Fill the image edge-to-edge, landscape as in the reference."
+}
