@@ -4,6 +4,18 @@
 
 Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-flight-reviews.mjs` from the checkout. The default is a dry run. Review the candidates before using `--apply`. A zero count only covers eligible flight PNGs. Check for retired builds and agent scratch separately. Record the pass even when nothing is safe to remove. Count file sizes separately from free space on APFS, where identical copies may already share storage.
 
+## December 22 · Senet’s inspection and roll call
+
+**Published** main 8b1a4665, development 9268be14 matched origin. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51110873480) pending when checked. [Seventeen starts](UNIVERSITY.md) under western-trench on 9222. HUD examples remain at [Greyhaven](GREYHAVEN-NOON.md). Click the highlighted pilot and use ordinary controls. Private review starts never enter the shipped game.
+
+**Changes** The western trench title used to cover Rook’s eyes. Moved it off the cast. Built-in Imagegen took the actual give112/raking.jpg and original atlas as references for an unmarked, dressed rock face. See docs/reference/university/panels.json. The strokes are geometric. The correction used to be nearly the same depth as the original. Now the second hand cuts at half depth. Compare left and right under both work light angles. The panels stay inspectable in the notebook. Enlarged chart symbols and put the escape chart beside the orders in landscape so the launch button remains accessible.
+
+**Verified** scripts/play/golden-trench.py with finalfight103/arrival.json --give --signal and roundtrip105/arrival.json --phone saved both outcomes to give114 and keep114 under the private shoulder cache. Both reloaded with eight aboard Dapple Mare, two panels and 11/20 cargo on Waylark. Only the signalled run had Nell’s acknowledgement. Only the handed-over copy got Nell’s tally. 303 checks on first pass, then 119 overlapping checks on the revised mission and chart. Final CSS fixes passed build.mjs and last116.py desktop WebGL and touch Canvas fallback at 568 × 320. Reviewed dig, light, tally and evacuation, with no clipping left in those captures. Earlier last114.py exercised all 17 menu entries. Muted, no physical phone or final visual approval. The trench and ramp are still illustrated scenes, far from a full 3D cast pass.
+
+**Cleanup** Removed three superseded build directories and main112 after verifying owner, use and published revision. Flight dry run zero. Keep active review pages, pilots and source studies. No change to unrelated edits listed below.
+
+**Next** Use give114/receipt.json and keep114/receipt.json for the two escape launches. Follow the ordinary helm and Orders through the Quiet pocket to Wick Sound, check the convoy, ice, light and print evidence on both paths. The story, animation and campaign QA remain active. Continue with real frames and Imagegen before matching each new model or keyframe.
+
 ## December 22 · Glass Anchor traffic and the western cut
 
 **Published** Glass Anchor main d5370b0f and development 0b8a8206, western cut main 5754641f and development bd67ec22 matched both remotes. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51108798318) pending behind cf584c3b, which is recording previews. [Thirteen starts and reference frames](UNIVERSITY.md). Keep server 9222 running. The latest HUD walkthrough with nine other earned starts is in [Greyhaven](GREYHAVEN-NOON.md). A shattered projector now starts the backup automatically even if the hull is still critical.
