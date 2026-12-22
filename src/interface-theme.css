@@ -414,49 +414,66 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 #backdrop{overflow:hidden}
 .story-camera{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:var(--subject,50%) 44%;transform:scale(var(--framing,1.035));transition:transform 5s ease-out,transform-origin 3s ease-in-out}
-/* The five Forge Vale story paintings have faces against the upper edge.
-   Keep the complete composition and its moving water in one 16:9 frame.
-   Documents keep their own inspection layouts. */
-#backdrop:has(+ #ui.forge-story){background-size:0 0;background-color:#051018}
-#backdrop:has(+ #ui.forge-story) .story-camera{
+/* Let the painting determine the frame. Keep the moving water, shutter
+   and chart in that same coordinate system as the viewport changes. */
+#backdrop:has(+ #ui.story-illustration){background-size:0 0;background-color:#051018}
+#backdrop:has(+ #ui.story-illustration) :is(.story-camera,.story-dissolve){
  inset:0 0 auto;width:min(100%,177.78dvh);aspect-ratio:16/9;margin:auto;
  transform:none;transition:none
 }
-#ui.hearth-meeting.forge-story{
+#ui.hearth-meeting.story-illustration{
  flex-direction:row;align-items:end;justify-content:center;gap:3vw;
  padding:clamp(16px,2.2vw,38px);background:linear-gradient(transparent 68%,#051018da)
 }
-.forge-story .hearth-top{flex-direction:column;gap:.5rem;max-width:31%}
-.forge-story .hearth-top h1{font-size:clamp(21px,2.3vw,38px)}
-.forge-story .hearth-dialogue{align-self:end;width:min(65%,820px)}
+.story-illustration .hearth-top{flex-direction:column;gap:.5rem;max-width:31%}
+.story-illustration .hearth-top h1{font-size:clamp(21px,2.3vw,38px)}
+.story-illustration .hearth-dialogue{align-self:end;width:min(65%,820px)}
+#backdrop:has(+ #ui.arch-audience) :is(.story-camera,.story-dissolve){aspect-ratio:2}
+#backdrop:has(+ #ui.story-illustration) .story-dissolve{background-size:contain;background-position:center top;background-repeat:no-repeat;background-color:#051018}
+/* Give the rules and the chart their own column when reading at the Wager.
+   These panels can occupy more than half the display on their own. */
+@media(orientation:landscape) and (min-height:541px){
+ #backdrop:has(+ #ui:is(.wager-terms,.hollis-route)) :is(.story-camera,.story-dissolve){
+  inset:0 auto 0 0;width:min(60vw,177.78dvh)
+ }
+ #ui.hearth-meeting.story-illustration:is(.wager-terms,.hollis-route){
+  display:flex;flex-direction:column;align-items:stretch;justify-content:safe center;gap:10px;
+  padding:12px max(12px,env(safe-area-inset-right)) 12px 61vw;background:none
+ }
+ .story-illustration:is(.wager-terms,.hollis-route) .hearth-top{flex-direction:row;max-width:none}
+ #ui:is(.wager-terms,.hollis-route) .hearth-dialogue{width:100%;margin:0;max-height:none}
+}
 @media(orientation:portrait){
- #ui.hearth-meeting.forge-story{flex-direction:column;align-items:stretch;justify-content:flex-end}
- .forge-story .hearth-top{flex-direction:row;max-width:none}
- .forge-story .hearth-dialogue{width:100%}
+ #ui.hearth-meeting.story-illustration{flex-direction:column;align-items:stretch;justify-content:flex-end}
+ .story-illustration .hearth-top{flex-direction:row;max-width:none}
+ .story-illustration .hearth-dialogue{width:100%}
 }
 @media(orientation:landscape) and (max-height:540px){
- #backdrop:has(+ #ui.forge-story) .story-camera{inset:0 auto 0 0;width:min(60vw,177.78dvh)}
- #ui.hearth-meeting.forge-story{
-  flex-direction:column;align-items:stretch;justify-content:safe center;gap:10px;
+ #backdrop:has(+ #ui.story-illustration) :is(.story-camera,.story-dissolve){inset:0 auto 0 0;width:min(60vw,177.78dvh)}
+ #ui.hearth-meeting.story-illustration{
+  display:flex;flex-direction:column;align-items:stretch;justify-content:safe center;gap:10px;
   padding:10px max(10px,env(safe-area-inset-right)) 10px 61vw;background:none
  }
- .forge-story .hearth-top{flex-direction:row;max-width:none;gap:6px}
- .forge-story .hearth-top h1{font-size:18px}
- .forge-story .hearth-top nav{flex-shrink:0}
- .forge-story .hearth-dialogue{width:100%;padding:9px 12px}
- .forge-story .hearth-dialogue p{font-size:15px;line-height:1.3;margin:.35rem 0 .55rem}
- .forge-story .hearth-dialogue .act{padding:.5rem .75rem}
+ .story-illustration .hearth-top{flex-direction:row;max-width:none;gap:6px}
+ .story-illustration .hearth-top h1{font-size:18px}
+ .story-illustration .hearth-top nav{flex-shrink:0}
+ .story-illustration .hearth-dialogue{width:100%;padding:9px 12px}
+ .story-illustration .hearth-dialogue p{font-size:15px;line-height:1.3;margin:.35rem 0 .55rem}
+ .story-illustration .hearth-dialogue .act{padding:.5rem .75rem}
 }
 @media(orientation:landscape) and (max-height:540px) and (max-width:740px),(orientation:landscape) and (max-height:350px){
- #backdrop:has(+ #ui.forge-story) .story-camera{
+ #backdrop:has(+ #ui.story-illustration) :is(.story-camera,.story-dissolve){
   inset:0 46vw 0 0;width:min(54vw,calc(177.78dvh - 196px))
  }
- #ui.hearth-meeting.forge-story{padding-left:55vw}
- .forge-story .hearth-top{position:absolute;inset:8px 46vw 8px max(10px,env(safe-area-inset-left));
+ #ui.hearth-meeting.story-illustration{padding-left:55vw}
+ #ui.story-illustration .hearth-top{position:absolute;inset:8px 46vw 8px max(10px,env(safe-area-inset-left));
   flex-direction:column;justify-content:space-between;align-items:center;text-align:center;pointer-events:none}
- .forge-story .hearth-top nav{pointer-events:auto}
- .forge-story .hearth-dialogue p{font-size:14px}
- .forge-story .emil-writing{font-size:17px}
+ .story-illustration .hearth-top :is(nav,button){pointer-events:auto}
+ .story-illustration .hearth-brief p{position:absolute;top:calc(100% + 2px);transform:translateY(-100%);left:0;right:0}
+ .story-illustration .hearth-brief:has(p)>:is(nav,button){position:absolute;top:0;right:0;white-space:nowrap}
+ .story-illustration .hearth-brief:has(p) h1{padding-right:104px}
+ .story-illustration .hearth-dialogue p{font-size:14px}
+ .story-illustration .emil-writing{font-size:17px}
 }
 @media(max-aspect-ratio:1/1){
  .story-camera{background-position:var(--portrait-focus,50%) center}
@@ -500,7 +517,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-inspecting .actions{gap:.3rem}
 .hearth-dialogue .lantern-slip{max-width:55ch;line-height:1.38;font-size:clamp(14px,1.1vw,17px);margin:0 0 .6rem;color:#ede2ca}
 .hearth-inspecting .lantern-slip{flex:1 0 100%}
-.hearth-inspecting .hearth-dialogue:has(.lantern-slip){width:min(100%,36rem);max-height:70vh;overflow:auto}
+.hearth-inspecting .hearth-dialogue:has(.lantern-slip){width:min(40vw,36rem);max-height:70vh;overflow:auto}
 .hearth-inspecting .actions button[hidden]{display:none}
 .hearth-inspecting .actions button{padding:.35rem .55rem}
 @media(pointer:coarse){.hearth-inspecting .actions button{min-height:42px}}
@@ -864,14 +881,53 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hollis-chart figcaption{display:flex;justify-content:space-between;align-items:baseline;font-weight:650}
 .hollis-chart svg{display:block;width:100%;height:clamp(100px,19vh,165px)}
 .hollis-chart polyline{fill:none;stroke:#713b26;stroke-width:2;stroke-dasharray:6 3}
-.hollis-chart circle{fill:#713b26}.hollis-chart text{fill:#36281a;font-size:12px;font-weight:650}
+.hollis-chart circle{fill:#713b26}.hollis-chart text{fill:#36281a;font-size:25px;font-weight:650}
 .hollis-chart nav{display:flex;flex-wrap:wrap;gap:4px}.hollis-chart nav .smallBtn{color:#33291e;background:#d7c5a5;border-color:#847252}
 .hollis-payout .hearth-dialogue{max-height:70dvh;overflow:auto}
 .hollis-payout details{margin-bottom:.65rem}.hollis-payout summary{cursor:pointer;color:#d4c4a1;padding:.22rem 0}.hollis-payout details[open] summary{margin-bottom:.45rem}
 .hollis-ink{position:absolute;left:0;top:0;width:450px;height:174px;transform-origin:0 0;pointer-events:none}
 .hollis-ink svg{width:450px;height:174px;overflow:visible}
 .hollis-ink text{font-size:13px;font-weight:650;fill:#382618;paint-order:stroke;stroke:#d6b98e;stroke-width:1.8}.hollis-ink circle{fill:#ffe1a3;stroke:#57391e;stroke-width:1.5}
-@media(orientation:landscape) and (max-height:520px){.hollis-payout .hearth-dialogue:has(details[open]){display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.hollis-payout details[open]{grid-column:1;grid-row:1/4;margin:0}.hollis-payout .hollis-chart svg{height:90px}}
+@media(orientation:landscape) and (max-height:540px){
+ .hollis-payout .hollis-chart svg{height:clamp(86px,27dvh,135px)}
+ /* Make room for both route buttons without displacing the ink. */
+ #ui.hollis-route:has(details[open]){--chart-space:40vw}
+ #ui.hollis-route:has(details[open]) .hearth-top{
+  position:absolute;inset:6px var(--chart-space) auto 8px;display:block;text-align:left
+ }
+ #ui.hollis-route:has(details[open]) .hearth-top button{position:absolute;right:6px;top:0;white-space:nowrap;padding:4px 8px}
+ #ui.hollis-route:has(details[open]) .hearth-top p{position:static;transform:none;margin:16px 5px 0 0}
+ #ui.hollis-route:has(details[open]) .hearth-dialogue{max-height:calc(100dvh - 16px)}
+ .hollis-route:has(details[open]) .hollis-line{
+  position:absolute;inset:auto var(--chart-space) 4px 0;padding:5px 12px;background:#051018cf
+ }
+ .hollis-route:has(details[open]) .hollis-line p{margin:.15rem 0;font-size:14px}
+ .hollis-route .hollis-chart{margin:3px 0}
+ .hollis-route .hollis-chart figcaption{font-size:13px;white-space:nowrap}
+ .hollis-route details[open] summary{margin-bottom:2px}
+ /* The rules belong beside the players, with the spoken challenge
+    directly under the picture. Keep both responses in reach. */
+ #backdrop:has(+ #ui.wager-terms) :is(.story-camera,.story-dissolve){inset:50px 53vw 100px 0;width:min(47vw,calc(177.78dvh - 267px))}
+ #ui.hearth-meeting.story-illustration.wager-terms{padding:6px max(6px,env(safe-area-inset-right)) 6px 48vw}
+ #ui.wager-terms.story-illustration .hearth-top{
+  position:absolute;inset:8px 53vw auto max(8px,env(safe-area-inset-left));
+  flex-flow:row nowrap;justify-content:space-between;align-items:center;text-align:left
+ }
+ #ui.wager-terms .hearth-dialogue{padding:8px 10px}
+ .wager-terms .hearth-dialogue>p{
+  position:absolute;inset:auto 53vw 8px max(10px,env(safe-area-inset-left));
+  margin:0;padding-right:8px;font-size:14px
+ }
+ .wager-terms dl{font-size:14px;display:block;margin:0 0 8px}
+ .wager-terms dt{display:inline;margin-right:6px}
+ .wager-terms dd{display:inline;line-height:1.3}
+ .wager-terms dd::after{content:"";display:block;height:5px}
+ .wager-terms .hearth-dialogue .act{padding:.5rem;font-size:14px}
+ .wager-terms .hearth-dialogue h2{font-size:19px;margin:.25rem 0}
+}
+@media(orientation:landscape) and (max-width:740px),(orientation:landscape) and (max-height:350px){
+ #ui.hollis-route:has(details[open]){--chart-space:46vw}
+}
 .status-pins{position:absolute;inset:0;pointer-events:none}
 .status-plot .status-pin{position:absolute;display:grid;place-items:center;text-align:center;pointer-events:auto;transform:translate(-50%,-50%);min-width:28px;height:28px;padding:0;border:1px solid #83cbb4;border-radius:50%;background:#112c2c;color:#d5fff0;font:600 13px/1 monospace}
 .status-pin[aria-pressed=true]{color:#ffd499;border-color:#f2b663}.status-plot .status-pin:disabled{color:#ffb39e;border-color:#af7566}

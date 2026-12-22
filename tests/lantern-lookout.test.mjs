@@ -6,6 +6,7 @@ import {castTrace} from '../scripts/play/cast-bone-audit.mjs';
 import {boneTolerance} from '../scripts/play/skeleton-audit.mjs';
 import {contact} from '../scripts/play/lantern-fit-contact.mjs';
 import {crossings} from '../scripts/play/cast-crossings.mjs';
+import {joints as neutral,depths} from '../scripts/play/rook-hand-rest.mjs';
 
 function trafficDesk(){
  const run=game(),cast=run('motorCast');
@@ -110,7 +111,7 @@ test('lookout 08 keeps the head, limbs and pencil attached for all six entries a
    const legal=allowed([[],upper],[palm[0],lower],palm,side,1);
    assert.ok(legal.every((axis,k)=>gap(axis,palm[k])<boneTolerance));
    const grip=mount(side>0?[-.031,-.037,.117]:[0,0,.085],pos,axes,scale);
-   const expected=side>0?add(pen.pos,mul(pen.axes[1],.044)):[-2.58,.86825,-1.68];
+   const expected=side>0?add(pen.pos,mul(pen.axes[1],.044)):[-2.547,.86825,-1.700];
    maxGap=Math.max(maxGap,gap(grip,expected));
   }
  }
@@ -118,6 +119,41 @@ test('lookout 08 keeps the head, limbs and pencil attached for all six entries a
  assert.ok(report.maxError<boneTolerance&&maxGap<boneTolerance);
  assert.ok(turn<.09&&gap(prior,board)>.5);
  t.diagnostic(JSON.stringify({maxError:report.maxError,maxGap,turn}));
+});
+
+test('the lookout plants five pads on the ruled book and traps the pencil with three fingers',t=>{
+ const {run,sample,load}=trafficDesk();load();
+ const scene=sample(7.81),mount=run('mountToWorld'),chains=run('pressDigitChains');
+ const faces=run('crewHandFaces'),donor=run('crewHandVertices'),gap=run('dist');
+ const {sub,dot,mix}=run('V');
+ for(const [key,pose,prop] of [['lookout 08 ledger palm',3,'Lantern repair press shop'],['lookout 08 pencil grip',2,'Lantern tally pencil']]){
+  const page=pose===3,hand=scene.get(key),surface=scene.get(prop);
+  const joints=chains[pose],pads=joints.slice(0,page?5:3).map(()=>contact());
+  const world=(mesh,q)=>mount(q,mesh.pos,mesh.axes,mesh.scale);
+  const points=hand.build().p,other=surface.build().p,whole=contact();
+  for(const measurement of [whole,...pads]){
+   measurement.staticPart(other,q=>world(surface,q),([x,y,z])=>!page||
+    x>-2.75&&x<-2.35&&y>.810&&y<.84&&z>-2&&z<-1.60);
+  }
+  for(const [f,chain] of joints.entries())for(let i=1;i<4;i++)
+   assert.ok(Math.abs(gap(chain[i],chain[i-1])-gap(neutral[f][i],neutral[f][i-1]))<boneTolerance);
+  for(let i=0;i<points.length;i+=9){
+   const ids=[i,i+3,i+6],pt=k=>world(hand,points.slice(k,k+3));
+   whole.insert('hand',ids,pt,1);
+   // Use the donor topology to identify each pad before bending. A close
+   // neighbour on the shaft must not be mistaken for the measured digit.
+   const id=faces[i/3],v=[donor[id*6]/10,depths[id]/10,donor[id*6+2]/10];
+   for(const [f,pad] of pads.entries()){
+    const [a,b]=neutral[f].slice(-2),axis=sub(b,a);
+    const u=Math.max(0,Math.min(1,dot(sub(v,a),axis)/dot(axis,axis)));
+    if(gap(v,mix(a,b,u))<10)pad.insert('hand',ids,pt,1);
+   }
+  }
+  const full=whole.result(),measured=pads.map(p=>p.result().nearestMm);
+  t.diagnostic(key+' · '+JSON.stringify({full,measured}));
+  assert.equal(full.intersections,0);
+  assert.ok(measured.every(mm=>mm>0&&mm<(page?.3:.65)));
+ }
 });
 
 test('the fitted pencil grip clears the shaft and the turned collar clears the skin',t=>{

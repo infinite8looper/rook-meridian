@@ -863,7 +863,7 @@ function renderLanternWorkshop(dt){
     (1-smoothStep(clamp((checkBoard-end)/duration,0,1)));
  const cast=[
    {role:'lookout',pos:lanternDeskSeat,yaw:lanternDeskYaw,phase:.21,seated:1,seatLean:-.125,restHands:true,writingHand:1,ledgerGrip:true,
-    grips:side=>side>0?V.add(pencil,V.mul(pencilUp,.044)):[-2.58,.86825,-1.68],
+    grips:side=>side>0?V.add(pencil,V.mul(pencilUp,.044)):r.presentingStory?[-2.547,.86825,-1.700]:[-2.58,.86825,-1.68],
     palmYaw:()=>1.883,palmPitch:()=>-.26,
     elbowAt:side=>side>0?[-2.944,.806,pencil[2]+.044*pencilUp[2]-.191]:[-2.891,.837,-1.542],
     lookFrom:V.add(pencil,[0,0,.006]),look:[-2.40,1.64,-2.31],
@@ -892,8 +892,8 @@ function renderLanternWorkshop(dt){
 // One rigid grasp per operator. Cache separately from the wrench used
 // at Tobin's door, which has a different handle and palm orientation.
 const lanternPressureHands=new Map();
-function lanternPressureHand(side,writing=false){
- const index=writing?2:side>0?1:0;
+function lanternPressureHand(side,writing=false,page=false){
+ const index=page?3:writing?2:side>0?1:0;
  if(lanternPressureHands.has(index))return lanternPressureHands.get(index);
  const data=pressGripVertices[index],base=Landmarks.restingCrewHand(side);
  const m={p:[],c:[],n:[],uv:base.uv,e:base.e};
