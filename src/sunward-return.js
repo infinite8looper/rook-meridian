@@ -463,6 +463,11 @@ function updateSunwardFlight(dt){
   if(s.line===3&&s.age>=31){rememberReturnShips();progressStage()}
  }
 }
+// The report begins at 8 km. Kade flies alongside Rook, and has to
+// reach 5 km before she can call the tower. Leave room for her slot.
+function returnReportNeedsPilot(s){
+ return s.inner&&!s.air&&!s.calls.length&&dist(flight.pos,returnPorts().moon.pos)>4500;
+}
 function returnOrders(){
  const s=sunwardFlight();
  if(step().kind==='cruiserRun'){
@@ -470,6 +475,8 @@ function returnOrders(){
    const greyfin=returnShip('cruiser0'),gap=greyfin?dist(flight.pos,greyfin.pos):Infinity;
    const following=greyfin&&flight.auto===greyfin.id&&flight.autoMode==='formation';
    if(s.phase==='relief')return ['Escort Strider to Pale Reach Station.',following?'Holding formation with Greyfin.':(gap>1400&&!s.squadron.pilotAhead?'Greyfin is waiting · ':'')+'Objective (N) → Formation (F4)'];
+   if(s.phase==='assembly'&&gap<=1000&&s.squadron.ward&&(s.air||s.calls.length))
+    return ['Hold near Greyfin.','Ward is on Kade’s private frequency.'];
    if(s.phase==='recall'||gap<=1000)return ['Hold near Greyfin.','Listen on Strider’s private channel.'];
    return ['Meet Greyfin beyond Copper Reach.','Objective (N) → Formation (F4) · close to 1 km'];
   }
@@ -482,6 +489,8 @@ function returnOrders(){
   if(s.phase==='crossing'&&!s.routeGiven)return ['Wait for Kade’s shortcut coordinates.','Listen on the departure frequency.'];
   if(s.phase==='crossing'||s.phase==='report'){
    const queued=flight.berthQueued,course=flight.auto===returnPorts().moon.id;
+   if(returnReportNeedsPilot(s))return ['Bring Kade within 4.5 km of Copper Reach.',
+    queued&&course?'On course · moon berth queued.':'Objective (N) → Dock (F3) to lead her in.'];
    if(s.inner)return ['Wait for Kade’s landing call.',queued?'Berth queued · stay on the private channel.':'Stay on the private channel.'];
    return [s.phase==='report'?'Close to 8 km of Copper Reach for Kade’s report.':'Take Kade’s shortcut to Copper Reach.',
     queued&&course?'On course · moon berth queued.':'Objective (N) → Dock (F3) to request a berth'];
@@ -524,6 +533,26 @@ function captainInvitation(){
 function captainSequence(){
  const answer=p.striderReply||'freedom';
  return ['intro','correction','haven','teeth','brief','offer',answer,answer==='freedom'?'open':'watch','depart','chart'];
+}
+// Keep the crew's own words separate from the cargo scan. An unfinished
+// conversation at the freight desk cannot be filed as a witness statement.
+function captainFreightRecord(){
+ if(!['both','leader'].includes(p.passageArrival))return;
+ const lost=p.passageArrival==='leader';
+ if(p.passageStatement==='read'&&p.passageScanned)return lost?'lastScan':'scan';
+ if(p.passageStatement==='listen')return lost?'alder':'iona';
+}
+function captainFreightNote(key){
+ return key==='lastScan'?'Iona’s signature is on the scan. Larch never reached port.':
+  key==='scan'?'Larch arrived. My scan lists artifacts. The clerk listed optical chips.':
+  key==='alder'?'Larch lost. Alder remembered how Iona counted washers by ear.':
+  'Both ships arrived. Iona marked the moment Alder called her captain.';
+}
+function captainFreightCard(){
+ const key=captainFreightRecord();
+ const label=key==='alder'||key==='iona'?'Attach the crew’s account':'Attach my signed scan';
+ return captainFreightNote(key)+(p.greyfinRecord?' · Copy signed for by Strider':
+  '<div class="actions">'+button(label+' to Greyfin’s log','captain:attach','smallBtn')+'</div>');
 }
 // The carbon copy keeps the hole position. Only someone who handled the
 // shoe can supply the colour. The child adds her mark to the returned copy.
@@ -688,7 +717,8 @@ function showCaptainTable(){
  }
  for(const next of keys.slice(i+1,i+3))Art.cache(captainArt(captainShots[next],portrait));
  ui.className='hearth-meeting captain-table dialogue-stage';
- const clock=part==='mark'?eyeletSketch():part==='proof'?eyeletDrawing():key==='correction'&&p.greyfinTrace?'<aside class="timing-strip" data-clock-card aria-live="polite">'+captainClockCard()+'</aside>':'';
+ const clock=part==='mark'?eyeletSketch():part==='proof'?eyeletDrawing():key==='correction'&&p.greyfinTrace?'<aside class="timing-strip" data-clock-card aria-live="polite">'+captainClockCard()+'</aside>':
+  key==='brief'&&captainFreightRecord()?'<aside class="timing-strip" data-freight-card aria-live="polite">'+captainFreightCard()+'</aside>':'';
  let actions=key==='offer'&&!p.striderReply?button('Keep my civilian frequency','captain:freedom','act primary')+button('Ask whose orders I would fly under','captain:duty','act'):button(i===keys.length-1?'Plot the cruiser rendezvous':'Continue','captain:next','act primary');
  if(key==='teeth'&&!part&&!p.eyelet)actions+=button('Ask about the shoes','captain:shoes','act');
  if(part==='mark')actions=button('Put the pencil down','captain:leave','act');
@@ -707,6 +737,13 @@ function captainAction(key){
   if(leave)key='next';
  }
  if(sequence[i]==='correction'&&key.startsWith('clock-')){compareCaptainClock(key);return}
+ if(sequence[i]==='brief'&&key==='attach'&&m.captainSeated&&!p.greyfinRecord){
+  const record=captainFreightRecord();if(!record)return;
+  p.greyfinRecord=record;
+  log('Greyfin · Strider signed for my copy. '+captainFreightNote(record));
+  const card=ui.querySelector('[data-freight-card]');if(card)card.innerHTML=captainFreightCard();
+  save();return;
+ }
  if(sequence[i]==='offer'&&!p.striderReply){
   if(!['freedom','duty'].includes(key))return;p.striderReply=key;
  }else if(key!=='next')return;

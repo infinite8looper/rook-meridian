@@ -86,6 +86,14 @@ async function captureCopper(){
    keyFlight('KeyN',{});keyFlight('F3',{});
    for(let i=0;i<3000&&passageState().phase!=='meet';i++)updateFlight(.05);`);
  await capture(sunward,'aldermeet','Glass Reach · Meet Alder','Resume and approach Alder before clearance expires. Try the convoy roster and look for Iona’s scan.',"passageState().phase==='meet'&&obj()===passageShip('lead')&&assignmentText().includes('2.5 km')",['pause']);
+ sunward(`focusId=passageShip('lead').id;pilotCommand('wing');
+   for(let i=0;i<3000&&passageState().mark<4&&mode==='flight';i++){
+    const carrier=passageScanCandidate();
+    if(carrier&&inInspectionRange(carrier))doAction('carrierscan');
+    updateFlight(.05);
+   }`);
+ await capture(sunward,'depotwatch','Sable Passage · The second buoy','Resume in formation. When Iona calls out the mine, open Convoy, select a carrier and call for cover. Mark an attacker and break formation to pursue.',
+   "p.passageScanned&&passageState().mark===4&&passageState().phase==='travel'&&flight.autoMode==='formation'&&getE(flight.auto)===passageShip('lead')",['pause']);
 
  // Independent scene starts for the two outcomes that otherwise need a battle.
  const pale=rehearsal();

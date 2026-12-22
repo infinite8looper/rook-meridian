@@ -1519,7 +1519,9 @@
         // A telescoping mast set into a ring of insulators.
         const rod=(a,b,r,q,c)=>tube(m,[0,a,at],[0,b,at],r,q,c,compact?6:12);
         rod(.37,.435,.092,.078,'steel');rod(.432,.487,.061,.05,'dark');
-        rod(.48,.612,.034,.026,'edge');rod(.604,.66,.018,.013,'gun');
+        rod(.48,.612,.034,.026,'edge');rod(.604,.65,.018,.013,'gun');
+        m.rendezvousLamp=[0,.66,at];
+        tube(m,[0,.65,at],m.rendezvousLamp,.019,.016,'#d5edf0',8,.28);
         if(!compact){
           rod(.45,.465,.066,.064,stripe);
           rod(.544,.559,.037,.037,'steel');
@@ -1548,7 +1550,7 @@
     box(m,[0,.326,.508],[.106,.015,.021],'gun');
     for(const s of [-1,1])box(m,[s*.045,.333,.508],[.018,.018,.057],stripe);
   }
-  function pressureDrives(m,hull,stripe,compact){
+  function pressureDrives(m,hull,stripe,compact,damaged){
     // Keep the carrier bulkhead forward of the throat. Jet light comes
     // from actual power, so an isolated port drive can go completely dark.
     box(m,[0,.002,-1.859],[.281,.316,.037],'gun');
@@ -1574,8 +1576,27 @@
       }
       const face=(z,d,h,c)=>slab(m,[corner(-.099,z,h),corner(.099,z,h),
        corner(.099,z+d,h),corner(-.099,z+d,h)],h+.004,c,'gun');
-      face(-1.65,.377,.006,'dark');
-      for(let j=0;j<7;j++)face(-1.638+.052*j,.037,.017,j===5?stripe:mix(hull,'gun',.33));
+      const broken=damaged&&s<0;
+      if(s<0)m.driveCover=corner(-.032,-1.516,.017);
+      face(-1.65,.377,.006,broken?'#120f10':'dark');
+      for(let j=0;j<7;j++){
+        if(broken&&j>=1&&j<=4)continue;
+        face(-1.638+.052*j,.037,.017,j===5?stripe:mix(hull,'gun',.33));
+      }
+      if(broken){
+        // The back edge of one shutter still grips its hinge. Its torn
+        // forward edge peels back above the three missing center leaves.
+        const lip=[corner(-.098,-1.59,.017),corner(.097,-1.59,.017),
+          corner(.089,-1.573,.062),corner(-.081,-1.578,.104)];
+        slab(m,lip,.012,'#a39278','#423328');
+        for(const t of [-1,1]){
+          const points=Array.from({length:8},(_,k)=>corner(t*(.072+.017*Math.cos(k*4+t)),-1.566+k*.022,.011));
+          for(let k=1;k<points.length;k++){
+            const a=points[k-1],b=points[k],rim=p=>add(p,[t*.027,.019,0]);
+            quad(m,a,b,rim(b),rim(a),k%3?'#44312b':'#624a39',0,[x,.18,-1.50]);
+          }
+        }
+      }
       const latch=[s*.167,.082,-1.895];
       box(m,latch,[.054,.137,.094],'steel');
       box(m,[s*.167,.091,-1.943],[.033,.091,.008],'seam');
@@ -1820,7 +1841,7 @@
       (m.runningLights??=[]).push({pos,side:s});
     }
   }
-  function cargo(variant,faction,wreckBays=null,podColor='#355f87',compact=false) {
+  function cargo(variant,faction,wreckBays=null,podColor='#355f87',compact=false,damaged=false) {
     const m=mesh(), palettes=[['#b7bec0','#527995'],['#b5b6a4','#74733f'],['#bebcaa','#a5443c'],['#969e81','#ce7739'],['#b4a585','#aa623c'],['#a49b83','#914d3c'],['#ac995d','#c98c2e'],['#9ea3a1','#607a81'],['#aba9a0','#936c4a'],['#aba79d','#bd903f'],['#979fa2','#ae895b']];
     const broadback=variant===0&&wreckBays===null;
     const pressure=variant===8&&wreckBays===null,bay=variant===1&&wreckBays===null;
@@ -1842,7 +1863,7 @@
       if(pressure){
         pressureBridge(m,bridge,hull,stripe,compact);
         pressureBow(m,bridge,hull,stripe,compact);
-        pressureDrives(m,hull,stripe,compact);
+        pressureDrives(m,hull,stripe,compact,damaged);
         pressureSpine(m,hull,stripe,compact);
       }else if(bay){
         bayBridge(m,bridge,hull,stripe,compact);
@@ -3086,12 +3107,13 @@
     }
     return m;
   }
-  function ship(kind=0,factionColor,compact=false) {
+  function ship(kind=0,factionColor,compact=false,damaged=false) {
     const i=shipIndex(kind),[family,variant]=specifications[i];
     if(i===0)return cached('waylark-'+(factionColor||''),()=>buildWaylark({mesh,quad,cap,tube,box,wearQuad,maneuverNozzle,rgb,mix},factionColor));
+    if(i===33&&damaged)return cached('transport-breach-'+compact+(factionColor||''),()=>cargo(variant,factionColor,null,undefined,compact,true));
     if((i===7||i===10||i===33)&&compact)return cached('s'+i+'-compact-'+(factionColor||''),()=>cargo(variant,factionColor,null,undefined,true));
     if(family==='command')return cached('command-'+variant+'-'+(factionColor||''),()=>commandFighter(factionColor,variant));
-    if(family==='armored')return cached('armored-'+(factionColor||''),()=>buildArmoredTransport({mesh,quad,cap,wearQuad,tube,engine,mix},armoredTransportFixtures,factionColor));
+    if(family==='armored')return cached((compact?'armored-lite-':'armored-')+(factionColor||''),()=>buildArmoredTransport({mesh,quad,cap,wearQuad,tube,engine,mix},armoredTransportFixtures,factionColor,compact));
     return cached('s'+i+'_'+(factionColor||''),()=>family==='transport'?utilityTransport(variant,factionColor):family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
   function commandFighter(factionColor,command){
@@ -3171,5 +3193,10 @@
     rellLighter:(part,compact)=>buildRellLighter({mesh,box,tube,quad},part,compact),
     rellSection:(bow,compact)=>breakRellHull({mesh,box,tube,quad,sliceHull},bow,compact),
     shearPart:(part,compact=false)=>cached('shear-'+part+'-'+compact,()=>buildShearPart(part,compact,{mesh,tri,quad,cap,box,tube,body,cylinderZ,wearQuad})),
+    shutter:()=>cached('shutter',()=>{
+      const m=mesh();
+      slab(m,[[-.092,0,-.018],[.094,0,-.018],[.072,.014,.019],[-.09,.003,.017]],.009,'#b09b80','gun');
+      return m;
+    }),
     names:Object.freeze(names),convoyHauler,shipIndex,ship,greyfinRemnant,vollTailDamage:()=>cached('voll-scorch',vollTailDamage),helmstead:()=>cached('helmstead',()=>buildHelmstead({mesh,quad,cap,box,tube,cylinderZ})),recoveryFerry:()=>cached('recovery-ferry',()=>buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ})),recoveryFerryBay:()=>cached('recovery-ferry-bay',()=>buildRecoveryFerryBay({mesh,box,tube,quad})),recoveryFerryDoor:(i=0)=>cached('recovery-ferry-door-'+i,()=>buildRecoveryFerryDoor({mesh,box,quad},i)),recoverySection:part=>cached('recovery-cruiser-'+part,()=>buildRecoverySection(part,{mesh,body,box,cylinderZ,engine,quad})),strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:(loaded,paint)=>cached('broken-train-'+loaded+(paint||''),()=>cargo(9,null,loaded,paint)),trainPod:(side,paint='#355f87')=>cached('train-pod-'+side+paint,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,paint,'#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:(simple=false)=>cached(simple?'choir-shell':'choir-gate',()=>choirGate(simple)),tradeLane,gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

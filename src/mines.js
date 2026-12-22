@@ -20,7 +20,9 @@ function detonateMine(mine,contact=null){
  if(mine.dead)return false;
  mine.dead=true;
  const spec=mine.mineSpec||Hardware.mine[0];
- burst(mine.pos,'#ffb15b',24,65);soundAt('explosion',mine.pos,{size:40});
+ // The attached charge casts hot fragments along the impact axis.
+ if(!mine.contactBody)burst(mine.pos,'#ffb15b',24,65);
+ soundAt('explosion',mine.pos,{size:40});
  if(spec.cartridge){
   effect3D('detonation',mine.pos,spec.radius);
   const shot={id:mine.id,who:mine.owner==='player'?'player':'enemy',source:mine.ownerId,damageOwner:mine.damageOwner,
@@ -38,7 +40,10 @@ function detonateMine(mine,contact=null){
   if(mineOwnerSafe(mine,target))continue;
   const distance=dist(target.pos,mine.pos);
   if(distance>=spec.radius)continue;
-  const falloff=Math.max(.35,1-distance/spec.radius),damage=spec.damage*falloff,shield=(spec.shieldDamage??spec.damage)*falloff;
+  // A contact charge couples a fixed fraction into the struck hull.
+  // Nearby ships still receive only the radial blast at their own position.
+  const falloff=mine.contactBody===target?spec.contactFraction:Math.max(.35,1-distance/spec.radius);
+  const damage=spec.damage*falloff,shield=(spec.shieldDamage??spec.damage)*falloff;
   if(target.kind==='player')takeHit(damage,'explosive',shield);
   else if(target.ashbyPod)damageAshbyPod(target,damage,target.pos);
   else if(target.kind==='escort')damageEscort(target,damage,shield,'explosive',mine.owner==='player');

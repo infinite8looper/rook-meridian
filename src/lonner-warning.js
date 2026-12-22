@@ -453,7 +453,10 @@ function rememberCopperRide(){
  else delete m.copperCourse;
  if(!t||t.formation){delete m.copperRide;return}
  const {e,gate,path,follow,formation,...motion}=t;
- if(t.lane&&e.gridRings)m.copperRide={system:p.system,ring:gridKey(e),motion};
+ if(t.lane&&e.gridRings){
+  m.copperRide={system:p.system,ring:gridKey(e),motion};
+  if(borderLaneRide(e))m.copperRide.sight=chartHelmContact(target());
+ }
  else if(!t.lane&&e.kind==='gate')m.copperRide={system:p.system,gate:e.destination,motion};
  else delete m.copperRide;
 }
@@ -471,13 +474,18 @@ function resumeCopperRide(){
   if(m.passage.phase==='travel'&&m.passage.approachCall)followPassageBerth(defenseStation());
   flight.berthQueued=true;return;
  }
- if(passageWatch()&&m.passage.formationRole){
-  const leader=passageShip(m.passage.formationRole),selected=m.passage.selectedRole&&passageShip(m.passage.selectedRole);
-  if(convoyFormation(leader)){
-   maneuver('formation',leader);
-   if(convoySlot(selected)>=0)focusId=selected.id;
-   return;
+ if(passageWatch()){
+  const s=m.passage,selected=s.selectedRole&&passageShip(s.selectedRole);
+  const marked=s.phase==='fight'&&s.convoyOrders&&selected?.passageFoe&&sensorVisible(selected);
+  if(s.formationRole){
+   const leader=passageShip(s.formationRole);
+   if(convoyFormation(leader)){
+    maneuver('formation',leader);
+    if(marked||convoySlot(selected)>=0)focusId=selected.id;
+    return;
+   }
   }
+  if(marked)focusId=selected.id;
  }
  const r=m.copperRide,c=m.copperCourse;
  const dest=c?.system===p.system&&world.find(e=>e.name===c.name);
@@ -486,5 +494,6 @@ function resumeCopperRide(){
  if(entry){
   transit={...r.motion,e:entry,gate:entry.id};
   if(dest&&r.ring){flight.localCourse.nextLane=entry.id;focusId=entry.id}
+  if(r.ring&&borderLaneRide(entry))restoreBorderSight(r.sight);
  }else if(dest)advanceLocalCourse();
 }

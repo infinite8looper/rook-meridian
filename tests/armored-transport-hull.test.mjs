@@ -35,3 +35,26 @@ test('the exposed forward shoulder covers are continuous plates over the hollow 
     })`);
   assert.ok(clear);
 });
+
+test('both Larch renderers expose the ion throats behind the armored engine boots',()=>{
+ const {run}=game();
+ for(const compact of [true,false]){
+  const stats=JSON.parse(run(`(()=>{
+   const hull=Models.ship(32,'#d75f1e',${compact});
+   let hidden=0;
+   for(const socket of hull.exhaust)for(let i=0;i<16;i++){
+    const a=i*Math.PI/8,r=.85*socket.r;
+    const at=[socket.x+r*Math.cos(a),socket.y+r*Math.sin(a),socket.z+.21*1.09/15];
+    if(meshContact(hull,at,[0,0,-1],.5)||!meshContact(hull,at,[0,0,1],.01))hidden++;
+   }
+   return JSON.stringify({hidden,lamps:hull.sealLamps,exhaust:hull.exhaust.length,
+    valid:hull.p.length===hull.n.length&&hull.e.length===hull.p.length/3&&
+     [hull.p,hull.c,hull.n,hull.e,hull.wearFaces].every(buffer=>buffer.every(Number.isFinite))});
+  })()`));
+  assert.equal(stats.hidden,0);
+  assert.equal(stats.exhaust,2);
+  assert.equal(stats.lamps.length,2);
+  assert.equal(stats.lamps[0][0],-stats.lamps[1][0]);
+  assert.ok(stats.valid);
+ }
+});
