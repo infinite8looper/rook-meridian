@@ -140,6 +140,9 @@ function leaveFlightBroadcast(reason){
  else if(witnessCameraActive()){
   witnessState().manualCamera=true;
   if(getE(flight.auto)?.witnessFix)manualFlight();
+  // The lighter can be directly between the remote lens and Rook. Switch
+  // back to the real helm without flying a camera through either hull.
+  if(witnessState().surveyed){delete flight.broadcastReturn;save();updateHUD();return}
  }
  else if(custodyCameraActive())p.mission.customs.manualCamera=true;
  else return;

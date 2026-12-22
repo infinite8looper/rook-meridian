@@ -911,7 +911,7 @@
   }
   // Slice the original plated keel instead of lofting a new hull for each
   // half. A patch and its corner chip must retain their original IDs.
-  function splitTransport(source,bow,cut){
+  function sliceHull(source,bow,cut){
     const m=mesh(),sign=bow?1:-1;
     m.wearFaces=[];
     for(let i=0;i<source.p.length;i+=9){
@@ -939,6 +939,10 @@
       cap(m,points,source.c.slice(i,i+3),source.e[i/3]);
       if(tag)for(let j=start;j<m.p.length/9;j++)m.wearFaces[j]=tag;
     }
+    return m;
+  }
+  function splitTransport(source,bow,cut){
+    const m=sliceHull(source,bow,cut),sign=bow?1:-1;
     m.podSeats=source.podSeats.filter(p=>sign*(p[2]-cut)>0);
     const face=cut-sign*.005;
     // Interpolate the same two stations as the unbroken hull.
@@ -3163,5 +3167,9 @@
       const m=mesh();freightContainer(m,0,0,-.565,.61,.59,1.13,side,paint,'#d2b77e',0);return m;
     });
   }
-  globalThis.Models=Object.freeze({names:Object.freeze(names),convoyHauler,shipIndex,ship,greyfinRemnant,vollTailDamage:()=>cached('voll-scorch',vollTailDamage),helmstead:()=>cached('helmstead',()=>buildHelmstead({mesh,quad,cap,box,tube,cylinderZ})),recoveryFerry:()=>cached('recovery-ferry',()=>buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ})),recoveryFerryBay:()=>cached('recovery-ferry-bay',()=>buildRecoveryFerryBay({mesh,box,tube,quad})),recoveryFerryDoor:(i=0)=>cached('recovery-ferry-door-'+i,()=>buildRecoveryFerryDoor({mesh,box,quad},i)),recoverySection:part=>cached('recovery-cruiser-'+part,()=>buildRecoverySection(part,{mesh,body,box,cylinderZ,engine,quad})),strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:(loaded,paint)=>cached('broken-train-'+loaded+(paint||''),()=>cargo(9,null,loaded,paint)),trainPod:(side,paint='#355f87')=>cached('train-pod-'+side+paint,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,paint,'#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:(simple=false)=>cached(simple?'choir-shell':'choir-gate',()=>choirGate(simple)),tradeLane,gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
+  globalThis.Models=Object.freeze({
+    rellLighter:(part,compact)=>buildRellLighter({mesh,box,tube,quad},part,compact),
+    rellSection:(bow,compact)=>breakRellHull({mesh,box,tube,quad,sliceHull},bow,compact),
+    shearPart:(part,compact=false)=>cached('shear-'+part+'-'+compact,()=>buildShearPart(part,compact,{mesh,tri,quad,cap,box,tube,body,cylinderZ,wearQuad})),
+    names:Object.freeze(names),convoyHauler,shipIndex,ship,greyfinRemnant,vollTailDamage:()=>cached('voll-scorch',vollTailDamage),helmstead:()=>cached('helmstead',()=>buildHelmstead({mesh,quad,cap,box,tube,cylinderZ})),recoveryFerry:()=>cached('recovery-ferry',()=>buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ})),recoveryFerryBay:()=>cached('recovery-ferry-bay',()=>buildRecoveryFerryBay({mesh,box,tube,quad})),recoveryFerryDoor:(i=0)=>cached('recovery-ferry-door-'+i,()=>buildRecoveryFerryDoor({mesh,box,quad},i)),recoverySection:part=>cached('recovery-cruiser-'+part,()=>buildRecoverySection(part,{mesh,body,box,cylinderZ,engine,quad})),strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:(loaded,paint)=>cached('broken-train-'+loaded+(paint||''),()=>cargo(9,null,loaded,paint)),trainPod:(side,paint='#355f87')=>cached('train-pod-'+side+paint,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,paint,'#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:(simple=false)=>cached(simple?'choir-shell':'choir-gate',()=>choirGate(simple)),tradeLane,gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

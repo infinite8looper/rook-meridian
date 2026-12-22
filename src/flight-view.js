@@ -24,6 +24,11 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
  if(compact)k+='-compact';
  r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined,compact),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
  const cached=r.cache.get(k)?.m;if(!cached)return;
+ if(body&&!importedMesh){
+  const role=body.witnessRole||body.witnessDeparture;
+  if(index===7&&(role==='lighter'||body.rellLighter))drawRellLighter(r,body,pos,scale,basis,clock,cached);
+  if(index===6&&role?.startsWith('navy'))drawShearFlight(r,body,pos,scale,basis,clock,cached);
+ }
  if(dist(r.cam.eye,pos)<scale*340){
   for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
    const cycle=((clock+(index%7)*.13)%2.4),strobe=!body?.cedarHaul?.signal&&(cycle<.08||cycle>.18&&cycle<.24);
@@ -178,6 +183,9 @@ function npcDrivePower(e){
  if(e.reliefShip&&['locate','transfer','brake','case','hold'].includes(p.mission?.escortRun?.phase))return 0;
  if(e.driveOut||e.claimTrain&&['unload','load'].includes(e.claimVisit?.phase))return 0;
  const visit=e.npcPort,speed=V.len(e.vel||[0,0,0]);
+ if(e.witnessRole==='lighter'&&witnessAssignment()?.witness?.surveyed){
+  return smoothStep(clamp(speed/15,0,1))*clamp(.18+speed/100,0,1.1);
+ }
  const normal=clamp(.23+speed/210,.23,2.45);
  if(e.claimTrain&&e.claimVisit){
   const s=e.claimVisit;
@@ -583,6 +591,15 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
   const ignition=smoothStep(clamp((b.age-.055)/.12,0,1));
   const power=b.burn>0&&b.age>=b.burn?0:ignition;
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
+  if(b.witnessVolley&&power>0){
+   // The rocket itself stays tube-sized. The hot exhaust is still visible
+   // as a point source when its throat is smaller than a cockpit pixel.
+   const distance=dist(r.cam.eye,b.pos);
+   const flare=clamp(distance*(r.gl?.018:.024),.16,7.8)*power*(.95+.05*Math.cos(b.age*64));
+   const nozzle=V.add(b.pos,V.mul(a,contactTree(body).lo[2]*size));
+   r.glow(nozzle,'#ff9d45',flare);
+   r.glow(nozzle,'#ffedbc',flare*.64);
+  }
 }
 function renderWorld(camera,cinematic=false,foreground=null){
  if(cinematic&&camera.carbon)return renderCarbon(renderer,camera);
@@ -632,6 +649,7 @@ function renderWorld(camera,cinematic=false,foreground=null){
   drawContact(e,r,camera,t);
  }
  r.projectorContact=null;r.canvasBody=null;
+ if(p.system==='California')drawSunwardBreakup(r);
  if(chartedVeil())r.glow(veilSuns[1].pos,'#d3f4ff',veilSuns[1].radius*2.8);
  if(p.system==='Kyushu'&&p.azureSurvey){const companion=azureSuns[1];r.glow(companion.pos,'#ffe6c0',companion.radius*2.8)}
  if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState);drawLittleMay(r,p.mission?.expeditionState)}
@@ -1240,6 +1258,10 @@ function renderFlightFrame(dt){
  // The regular HUD tick can lag a cut by 150 ms. Release or remount
  // the live console in the same frame as the glass and camera change.
  if((ui.dataset.broadcast==='true')!==broadcast)updateHUD();
+ // Close the permit switch on the same frame as the launch order,
+ // including in the cockpit where the broadcast flag never changes.
+ const call=p.system==='California'&&witnessAssignment()?.witness?.lastCall;
+ if(ui.rellCall!==call){ui.rellCall=call;updateRellLink()}
  renderWorld(flightCamera(dt),broadcast);
  if(broadcast||exteriorPassage)resizeOverlay();else overlayFlight();
 }

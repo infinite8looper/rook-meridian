@@ -126,6 +126,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 #ui.flight[data-broadcast="true"] ~ #toast{visibility:hidden}
 .flight[data-broadcast="true"] > :not(.flight-broadcast):not(.comms):not(#rell-link){visibility:hidden}
 #rell-link:not([hidden]){position:absolute;top:max(72px,11%);left:4%;width:max-content;max-width:min(320px,90%);display:grid;gap:6px;z-index:17;pointer-events:auto;padding:9px 12px;color:#d8f7f0;font:600 12px/1.4 var(--mono);background:linear-gradient(105deg,#061924f5,#071520cb);border-left:2px solid var(--signal);box-shadow:0 1px 14px #040b1188}
+@media(orientation:landscape) and (max-height:520px){
+ #ui.flight[data-broadcast=true]>#rell-link:not([hidden]){top:55px;left:2%;padding:4px 7px}
+}
 #rell-link small{font:14px/1.35 var(--sans);color:#d2e2ea}
 #rell-link progress,#pump-gauge{width:100%;height:6px;accent-color:var(--signal)}
 #rell-link div{display:flex;gap:6px;flex-wrap:wrap}

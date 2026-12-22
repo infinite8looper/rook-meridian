@@ -821,12 +821,14 @@ function settleMission(m,st,d){
  if(wasStory&&d.outro?.length&&!st.ashbyHandoff&&st.kind!=='standDown')playScene([...unheard,...d.outro],d,end);else end()
 }
 function enterFlight(keepCamera=false,preserveManeuver=false,continuousInput=false){
+ const fromFlightMenu=mode==='menu'&&preserveManeuver;
  const fromSeat=mode==='approach'&&keepCamera&&ui.classList.contains('flight')&&ui.classList.contains('approaching');
  Art.cache(cockpitFit(ship()).path);mode='flight';page='';delete p.commodityBuyback;delete p.roundAt;delete p.quietBar;delete p.hearthBar;delete p.regionalBar;p.port=null;if(!preserveManeuver){flight.auto=null;flight.autoMode=null;flight.localCourse=null;flight.dockingWait=null;flight.portRequest=null;}if(!continuousInput){releaseInputs();mouse.x=mouse.y=0;}if(!keepCamera)flight.cam=null;
  // Rebuilding the HUD here would detach both the live deck and the projector
  // between the last frame on the rail and the first frame under pilot control.
  if(fromSeat){ui.classList.remove('approaching');updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
  else showHUD();
+ if(fromFlightMenu)resumeWitnessCall(true);
 }
 function startPilot(slot){
  // An in-flight order belongs to the previous pilot's mission object.
