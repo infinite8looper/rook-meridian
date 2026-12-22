@@ -208,6 +208,9 @@ function renderBeams(r){
  drawSalvageTractor(r);
  // Longer, depth-tested tracers make projectile weapons readable in motion.
  for(const b of bolts){
+  // Modeled rounds already emit at the motor bell. A second gun tracer
+  // cuts a bright rectangle through the casing and survives burnout.
+  if(b.missileModel)continue;
   const spear=b.gunSpec?.spear;
   if(spear){
    const axis=V.unit(b.vel),length=Math.min(spear.length,V.len(b.vel)*b.age);

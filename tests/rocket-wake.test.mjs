@@ -44,3 +44,13 @@ for(const gl of [true,false])test('Flight Dart releases cold, stays attached in 
  assert.equal(run('for(let i=0;i<12;i++)next();view().light'),0);
  assert.equal(run('shot.age<shot.ttl'),true);
 });
+
+test('the full tracer pass leaves cold, burning and spent missiles to the nozzle renderer',()=>{
+ const run=range(true);
+ run(`const streaks=[],pass={beam:(...args)=>streaks.push(args)};
+ function trace(age){shot.age=age;streaks.length=0;renderBeams(pass);return streaks.length}`);
+ for(const age of [.03,.2,'shot.burn+.1'])assert.equal(run('trace('+age+')'),0);
+ run('bolts.push({pos:[10,0,1],vel:[0,0,280],age:.05,col:"#ffaa22"})');
+ assert.equal(run('trace(.2)'),1);
+ assert.deepEqual(Array.from(run('streaks[0][1]')),[10,0,1]);
+});
