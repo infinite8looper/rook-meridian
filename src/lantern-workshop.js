@@ -4,6 +4,7 @@
 // on the bench. Its forward axis points across the room and slightly outwards.
 const lanternBench={seat:[.06,.828,.055],tool:[-.54,1.033,.067],clamp:[.58,1.067,-.073],
  window:[-1.03,1.78,-2.46],lamp:[.08,1.98,.44],seatAxes:V.basis(-.51)};
+const lanternDeskSeat=[-3.03,0,-1.767],lanternDeskYaw=1.151;
 function buildLanternSeat({mesh,tube,box,quad,join,cap,panel}){
  const m=mesh(),steel='#7d837a',iron='#393b39',leather='#743d28',brass='#a19069';
  m.surfaceAtlas='art/lantern-seat-materials.webp';m.closedSolids=true;
@@ -438,7 +439,7 @@ function buildLanternWorkshop({mesh,box,tube,quad,panel}){
  // The lookout sits across the short side of her desk so she can see
  // both the flight board and the lift through the pressure window.
  sheet([-2.45,.766,-1.91],[.59,.057,1.04],steel,3);
- for(const x of [-2.68,-2.22])for(const z of [-2.35,-1.45]){
+ for(const x of [-2.68,-2.22])for(const z of [-2.35,-1.412]){
    rod([x,.018,z],[x,.738,z],.019,iron,14);
    tube(m,[x,0,z],[x,.026,z],.033,.025,steel,16);
  }
@@ -449,8 +450,8 @@ function buildLanternWorkshop({mesh,box,tube,quad,panel}){
    rod([-2.707,y,-2.23],[-2.707,y,-2.09],.009,bronze);
  }
  // Seat, backrest and foot ring of the swivel chair, with splayed feet.
- const sx=-2.95,sz=-1.80;
- tube(m,[sx,.08,sz],[sx,.453,sz],.028,.026,steel,24);
+ const [sx,,sz]=lanternDeskSeat;
+ tube(m,[sx,.08,sz],[sx,.425,sz],.028,.026,steel,24);
  for(let i=0;i<5;i++){
    const a=i*Math.PI*2/5,foot=[sx+.263*Math.cos(a),.035,sz+.263*Math.sin(a)];
    rod([sx,.104,sz],foot,.015,steel);
@@ -460,8 +461,8 @@ function buildLanternWorkshop({mesh,box,tube,quad,panel}){
    const a=j*Math.PI/16,b=(j+1)*Math.PI/16,point=t=>[sx+.17*Math.cos(t),.181,sz+.17*Math.sin(t)];
    rod(point(a),point(b),.008,steel,7);if(j%8===0)rod([sx,.181,sz],point(a),.006,iron,7);
  }
- sheet([sx,.470,sz],[.37,.058,.38],paint,3);
- for(const z of [sz-.117,sz+.117])rod([sx-.142,.451,z],[sx-.206,.761,z],.010,steel,12);
+ sheet([sx,.451,sz],[.37,.058,.38],paint,3);
+ for(const z of [sz-.117,sz+.117])rod([sx-.142,.428,z],[sx-.206,.761,z],.010,steel,12);
  sheet([sx-.202,.740,sz],[.053,.15,.36],paint,3);
  // Handset has separate earpiece and microphone cups, a cradle, a hooked
  // cable and a three-row patch field with live leads plugged into it.
@@ -546,10 +547,19 @@ function lanternTrafficReturns(){
  return ['cutter0','cutter1','cutter2','cutter3','kade','rook'].map(role=>
    role==='cutter3'&&!four?'off':missing.includes(role)?'missing':'home');
 }
+// Six entries and a look at the lamps. Stop writing before looking up,
+// hold the tip above the last entry and find the next line before landing.
+const lanternLedgerCycle=10.6;
 function lanternLedgerPencil(t){
- const index=Math.floor(t/1.45)%6,phase=t/1.45%1,write=Math.min(1,phase/.74);
- const lift=phase>.74?Math.sin(Math.PI*(phase-.74)/.26):0;
- const next=(index+1)%6,move=smoothStep(clamp((phase-.74)/.26,0,1));
+ t%=lanternLedgerCycle;
+ const ease=u=>u*u*u*(10+u*(6*u-15));
+ const index=Math.min(5,Math.floor(t/1.45)),phase=t/1.45-index,write=ease(Math.min(1,phase/.74));
+ const reset=clamp((phase-.74)/.26,0,1);
+ // Lift the point clear before returning across the six rows. Seat it
+ // with zero velocity and acceleration instead of bouncing off the book.
+ const last=index===5,home=clamp((t-10.12)/.48,0,1);
+ const lift=last?ease(Math.min(1,reset*1.6))*(1-ease(clamp((home-.52)/.48,0,1))):(4*reset*(1-reset))**3;
+ const next=(index+1)%6,move=ease(last?home:reset);
  const z=-1.918+.024*(index+(next-index)*move);
  return [-2.614+.029*write*(1-move),.831+.002*Math.sin(write*Math.PI*5)**2+.024*lift,z+.002*Math.sin(write*Math.PI*4)];
 }
@@ -784,7 +794,7 @@ function renderLanternWorkshop(dt){
    r.mesh('Lantern register '+(i>=4?'visitor':state),()=>Landmarks.lanternRegister(i>=4?'visitor':state),
      [-2.606,.830,z],1,up,27);
  }
- const pencil=lanternLedgerPencil(s.clock),pencilUp=V.unit([-.73,.68,-.046]);
+ const pencil=lanternLedgerPencil(s.clock),pencilUp=worldWeaponAxis(V.unit([-.316,1,-.47]),V.basis(lanternDeskYaw));
  const pencilX=V.unit(V.cross(pencilUp,[0,0,1])),pencilAxes=[pencilX,pencilUp,V.cross(pencilX,pencilUp)];
  r.mesh('Lantern tally pencil',Landmarks.lanternPencil,pencil,1,pencilAxes,27);
  const supports=lanternSupports(),wrist=pose.hand,clampGrip=V.add(lanternBench.clamp,[0,-.04,0]),mair=[-.723,0,-.479];
@@ -793,10 +803,16 @@ function renderLanternWorkshop(dt){
  const leverAxes=V.basis(Math.PI-pose.angle,-.099+.297*pose.swing);
  const clampAxes=V.basis(0,.171);
  const jaw=recordedJaw(hearthSpeech[VoiceBank.key(v.spoken,v.speaker)],s.age);
+ const checkBoard=s.clock%lanternLedgerCycle;
+ const glance=(start,end,duration)=>smoothStep(clamp((checkBoard-start)/duration,0,1))*
+    (1-smoothStep(clamp((checkBoard-end)/duration,0,1)));
  const cast=[
-   {role:'lookout',pos:[-2.95,0,-1.80],yaw:Math.PI*.48,phase:.21,seated:1,seatLean:-.19,restHands:true,writingHand:1,
-    grips:side=>side>0?V.add(pencil,V.mul(pencilUp,.044)):[-2.58,.856,-1.68],
-    look:s.clock%8<6?V.add(pencil,[0,0,.006]):[-2.40,1.64,-2.31],jaw:0},
+   {role:'lookout',pos:lanternDeskSeat,yaw:lanternDeskYaw,phase:.21,seated:1,seatLean:-.125,restHands:true,writingHand:1,ledgerGrip:true,
+    grips:side=>side>0?V.add(pencil,V.mul(pencilUp,.044)):[-2.58,.86825,-1.68],
+    palmYaw:()=>1.883,palmPitch:()=>-.26,
+    elbowAt:side=>side>0?[-2.944,.806,pencil[2]+.044*pencilUp[2]-.191]:[-2.891,.837,-1.542],
+    lookFrom:V.add(pencil,[0,0,.006]),look:[-2.40,1.64,-2.31],
+    lookTravel:glance(8.52,9.64,.47),eyeTravel:glance(8.44,9.54,.23),jaw:0},
    {role:'mair',pos:mair,yaw:.522,phase:.42,seatLean:-.624,stance:[.285,-.142],restHands:true,
     pressGrip:true,fixedToolRoll:true,palmPitch:()=>-.11,palmYaw:()=>.114,
     elbowAt:side=>side<0?V.mix([-1.077,1.163,-.211],[-.824,1.053,-.174],pose.swing):[-.373,1.036,-.428],
@@ -820,9 +836,10 @@ function renderLanternWorkshop(dt){
 // One rigid grasp per operator. Cache separately from the wrench used
 // at Tobin's door, which has a different handle and palm orientation.
 const lanternPressureHands=new Map();
-function lanternPressureHand(side){
- if(lanternPressureHands.has(side))return lanternPressureHands.get(side);
- const data=pressGripVertices[side>0?1:0],base=Landmarks.restingCrewHand(side);
+function lanternPressureHand(side,writing=false){
+ const index=writing?2:side>0?1:0;
+ if(lanternPressureHands.has(index))return lanternPressureHands.get(index);
+ const data=pressGripVertices[index],base=Landmarks.restingCrewHand(side);
  const m={p:[],c:[],n:[],uv:base.uv,e:base.e};
  const point=i=>[side*data[i*3],data[i*3+1],data[i*3+2]].map(c=>c*.00001);
  const normals=Array.from({length:data.length/3},()=>[0,0,0]);
@@ -838,6 +855,6 @@ function lanternPressureHand(side){
   const tone=V.mix([.73,.54,.43],[.91,.72,.62],nail);
   m.c.push(...V.mul(tone,1-.18*edge));
  }
- lanternPressureHands.set(side,m);
+ lanternPressureHands.set(index,m);
  return m;
 }

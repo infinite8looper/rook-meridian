@@ -445,7 +445,7 @@ function arrivalActor(actor,t,{measureEyes=false,measureHead=false}={}){
    else if(actor.restHands){
      const key=writing?'ledger writing hand ':tool?(actor.pressGrip?'tool grip press ':'tool grip '):
        role==='bartender'?'Marr hand ':actor.tableEdge?'resting hand oak ':'resting hand ';
-     const shape=()=>writing?Landmarks.ledgerWritingHand(side):
+     const shape=()=>writing?(actor.ledgerGrip?lanternPressureHand(side,true):Landmarks.ledgerWritingHand(side)):
        tool?(actor.pressGrip?lanternPressureHand(side):Landmarks.lanternToolHand(side)):
        actor.tableEdge?Landmarks.boothHand(side):Landmarks.restingCrewHand(side,role==='bartender');
      r.mesh(key+side,shape,world(wrist),scale,worldAxes(palmBasis),24,'#ffffff',portrait);

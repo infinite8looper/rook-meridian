@@ -1,4 +1,4 @@
-// Bake the two fixed grasps once. Only the whole grip follows the lever
+// Bake the three fixed grasps once. Only the whole grip follows the lever
 // at runtime. Dimensions here are millimetres in the palm's local frame.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {joints,depths} from './rook-hand-rest.mjs';
@@ -24,8 +24,27 @@ function pose(side){
   return q;
  });
 }
-function skin(side){
- const grip=pose(side);
+// Fit the pencil between the thumb and index pad. Alternating passes
+// fix the endpoint and the root in turn, then keep the final forward
+// solve so even an unreachable hint cannot stretch the finger.
+function writingPose(){
+ const targets=[[-44,-37,117],[-21,-36,117],[-8,-52,110],[22,-54,116],[42,-52,101]];
+ const bends=[[-54,-35,93],[-26,7,136],[4,-8,138],[25,-11,123],[43,-12,111]];
+ return joints.map((chain,f)=>{
+  const q=chain.slice();
+  q[1]=bends[f];
+  const d=q.map((_,i)=>i?len(sub(chain[i],chain[i-1])):0);
+  for(let j=0;j<48;j++){
+   q[3]=targets[f];
+   for(let i=2;i>=0;i--)q[i]=add(q[i+1],mul(unit(sub(q[i],q[i+1])),d[i+1]));
+   q[0]=chain[0];
+   for(let i=0;i<3;i++)q[i+1]=add(q[i],mul(unit(sub(q[i+1],q[i])),d[i+1]));
+  }
+  return q;
+ });
+}
+function skin(side,writing=false){
+ const grip=writing?writingPose():pose(side);
  const links=[];
  for(const [f,finger] of joints.entries())for(let i=0;i<3;i++){
   const a=finger[i],b=finger[i+1],d=sub(b,a),l=len(d),z=unit(d);
@@ -54,17 +73,18 @@ function skin(side){
  const triangles=[];
  for(let i=0;i<faces.length;i+=3)triangles.push(faces.slice(i,i+3));
  const hits=crossings({vertices:points,triangles},()=>true).hits;
- const near=points.map(([x,y,z])=>Math.hypot(y+35,z-90));
+ const shaft=unit([-.316,1,-.47]);
+ const near=points.map(([x,y,z])=>writing?len(cross([x+31,y+37,z-117],shaft)):Math.hypot(y+35,z-90));
  if(hits.length)throw Error('Skin crosses itself at '+hits[0]);
  for(const [f,chain] of grip.entries()){
   const pad=Math.min(...near.filter((_,i)=>groups[i]===f));
-  if(pad<15.5||pad>17)throw Error('Check contact on digit '+f+' of hand '+side);
+  if(writing?(pad<4.3||f<2&&pad>5.4):(pad<15.5||pad>17))throw Error('Check contact on digit '+f+' of hand '+side);
  }
  return {points,grip};
 }
-const hands=[skin(-1),skin(1)];
+const hands=[skin(-1),skin(1),skin(1,true)];
 const rows=['// Generated from the CC0 crew hand by scripts/play/press-grip.mjs.',
- '// Pin and lever poses in hundredths of a millimetre. Joint coordinates are in mm.',
+ '// Lever, pin and pencil poses in hundredths of a millimetre. Joint coordinates are in mm.',
  'const pressDigitChains='+JSON.stringify(hands.map(h=>h.grip))+';',
  'const pressGripVertices=['];
 for(const hand of hands){
@@ -76,4 +96,4 @@ for(const hand of hands){
 rows.push('];','');
 const path='src/press-grip.js',content=rows.join('\n');
 if(process.argv.includes('--write'))writeFileSync(path,content);
-else if(readFileSync(path,'utf8')!==content)throw Error('Rebuild the two grasps with --write');
+else if(readFileSync(path,'utf8')!==content)throw Error('Rebuild the three grasps with --write');

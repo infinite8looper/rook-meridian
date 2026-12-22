@@ -1,5 +1,7 @@
 # Beckford, the inspection
 
+[Watch the stone turn](http://127.0.0.1:9222/beckford/turn/index.html#film) · [Second guide, pose fit and motion checks](reference/beckford-fit/turn/README.md)
+
 Chapter 4, Beckford Research Station, collection laboratory. Van Esch examines the Kez stone in the company of Elias Rook and Nami Kade. The other faces are their arrest bulletin. The room and dialogue come from the game, including the first lamp cue after the bulletin. This is an offline study of the painted handheld inspection. The production scene uses a mounted loupe and a rotating specimen stage.
 
 [Local comparison](http://127.0.0.1:9222/beckford/index.html) uses the Hearth review server. Compare, switch between the guide and the 3D still with the arrow keys, or inspect the left and right cameras at 17 degrees. Enable Landmarks to see the marked painting coordinates and their projected counterparts.

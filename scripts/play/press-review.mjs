@@ -23,33 +23,40 @@ const shots=[
  ['load','Mair · Load',null,.31,true],
  ['stop','Mair · Stop',null,.62,true],
  ['reset','Mair · Return',null,.81,true],
- ['end','Last pull',null,14.62,true]
+ ['end','Last pull',null,14.62,true],
+ ['desk','Clerk · Flight board',null,0,false,9.24],
+ ['pencil','Clerk · Pencil',[[-2.23,1.176,-2.25],[-2.725,.89,-1.89],.81],0,false,.48]
 ];
-for(const [name,,cam,stroke=0,inside=false] of shots){
- const clock=2+stroke*.76;
+for(const [name,,cam,stroke=0,inside=false,desk] of shots){
+ const clock=desk??(2+stroke*.76);
  run(`inspection=${JSON.stringify(cam)};
- Object.assign(p.mission.seatPress,{travel:${stroke/5},approach:${Number(inside)},target:3,clock:${clock},age:${clock}})`);
+ Object.assign(p.mission.seatPress,{deskApproach:${Number(desk!==undefined)},travel:${stroke/5},approach:${Number(inside)},target:3,clock:${clock},age:${clock}})`);
  const {pixels}=draw(null);
  execFileSync('ffmpeg',['-threads','2','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgba','-video_size',width+'x'+height,'-i','pipe:0','-frames:v','1',join(out,name+'.png')],{input:pixels});
 }
 // Record two complete strokes plus the reversal at real game speed.
 // Advance the same travel, clock and crew expressions on every exposure.
-const film=join(out,'recording.mp4');
-const encoder=spawn('ffmpeg',['-v','error','-y','-f','rawvideo','-pixel_format','rgba',
- '-video_size',width+'x'+height,'-framerate','60','-i','pipe:0','-c:v','libx264','-threads','2',
- '-pix_fmt','yuv420p','-crf','15','-movflags','+faststart',film],{stdio:['pipe','ignore','inherit']});
-const done=once(encoder,'close');
-try{
- run('inspection=null;Object.assign(p.mission.seatPress,{age:2,clock:2,travel:0,target:1,approach:1,inside:true})');
- for(let frame=0;frame<=91;frame++){
-  if(frame)run('advanceLanternPress(1/60)');
-  const {pixels}=draw(null);
-  if(!encoder.stdin.write(Buffer.from(pixels)))await once(encoder.stdin,'drain');
- }
-}finally{encoder.stdin.end()}
-const [code]=await done;
-if(code!==0)throw Error('Press film failed to encode');
-renameSync(film,join(out,'press.mp4'));
+async function record(name,count,initial){
+ const film=join(out,'recording.mp4');
+ const encoder=spawn('ffmpeg',['-v','error','-y','-f','rawvideo','-pixel_format','rgba',
+  '-video_size',width+'x'+height,'-framerate','60','-i','pipe:0','-c:v','libx264','-threads','2',
+  '-pix_fmt','yuv420p','-crf','15','-movflags','+faststart',film],{stdio:['pipe','ignore','inherit']});
+ const done=once(encoder,'close');
+ try{
+  run('inspection=null;Object.assign(p.mission.seatPress,'+JSON.stringify(initial)+')');
+  for(let frame=0;frame<count;frame++){
+   if(frame)run('advanceLanternPress(1/60)');
+   const {pixels}=draw(null);
+   if(!encoder.stdin.write(Buffer.from(pixels)))await once(encoder.stdin,'drain');
+  }
+ }finally{encoder.stdin.end()}
+ const [code]=await done;
+ if(code!==0)throw Error('Press film failed to encode');
+ renameSync(film,join(out,name+'.mp4'));
+}
+await record('press',92,{age:2,clock:2,travel:0,target:1,approach:1,inside:true,deskApproach:0,atDesk:false});
+// The last mark, look to the board, and return to the first row.
+await record('desk',193,{age:7.7,clock:7.7,travel:0,target:0,approach:0,inside:false,deskApproach:1,atDesk:true});
 writeFileSync(join(out,'index.html'),`<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lantern Anchor · Playable poses</title><style>
@@ -59,20 +66,27 @@ nav{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}nav a{background:#182834
 [aria-current]{background:#f2cf91;color:#0e1920}img,video{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block}
 </style><a href="../../motion.html">← Motion review</a>
 <h1>Lantern Anchor · Repair press</h1>
-<p>These are the playable models. Kade steadies the clamp as Mair advances the screw. The first two cameras move in for inspection. The rest use the game’s views. Compare the <a href="../">separate fitted study</a>.</p>
+<p>These are the playable models. Kade steadies the clamp as Mair advances the screw. The two Kade views and the pencil close-up move in for inspection. The rest use the game’s views. Compare the <a href="../">separate fitted study</a>.</p>
 <nav>${shots.map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('')}</nav>
 <img src="grip.png" alt="Kade’s grip" width="1440" height="810">
 <h2>Two ratchet strokes</h2>
 <p>Watch the elbow on the return and the gauge during the pull. Each turn of the screw holds while Mair resets the handle.</p>
 <button type="button" id="rate">Quarter speed</button>
 <video muted controls playsinline loop src="press.mp4?v=${Date.now()}"></video>
+<h2 id="ledger">The sixth entry</h2>
+<p>Check that the tip lifts before the clerk looks at the board, then follows her eyes back to the first line.</p>
+<button type="button" id="slow">Quarter speed</button>
+<video id="deskFilm" muted controls playsinline loop src="desk.mp4?v=${Date.now()}"></video>
 <script>
-const rate=document.querySelector('#rate'),film=document.querySelector('video');
+function replay(rate,film){
 rate.onclick=()=>{
  film.playbackRate=film.playbackRate===1?.25:1;
  rate.textContent=film.playbackRate===1?'Quarter speed':'Normal speed';
  film.play();
 };
+}
+replay(document.querySelector('#rate'),document.querySelector('video'));
+replay(document.querySelector('#slow'),document.querySelector('#deskFilm'));
 const views=Array.from(document.querySelectorAll('nav a')),picture=document.querySelector('img');
 function show(){
  const current=views.find(a=>a.hash===location.hash)||views[0];
