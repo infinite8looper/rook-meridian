@@ -274,6 +274,24 @@ test('pursuit cues on a shallow landscape canopy leave the selected route and ra
   pack.every((p,i)=>p.x>480&&(!i||p.x>=pack[i-1].x+16))`));
 });
 
+test('the navigation rim stays at the fix and combines its readings above low glass',()=>{
+ const {run}=game();
+ run(`const pane=(x,y,a,b)=>y+b<=450;
+ const flightFit=routeLockFit(1360,765,680,382,pane);
+ const phone=routeLockFit(844,390,422,195,pane);
+ const nearSill=routeLockFit(1360,765,680,420,pane);
+ const positions=[],radii=[];
+ const ctx=new Proxy({translate:(x,y)=>positions.push([x,y]),arc:(x,y,r)=>radii.push(r)},{
+  get:(o,k)=>o[k]??(()=>{})
+ });
+ drawRouteLock(ctx,714,340,flightFit.rx,flightFit.ry,'#c99aff');
+ drawSight(ctx,680,382,'#8fe0bd',false,1,0);`);
+ assert.ok(run('phone.combined&&nearSill.combined&&!flightFit.combined'));
+ assert.ok(run('phone.ry<20&&flightFit.bottom>382+flightFit.ry+14'));
+ assert.ok(run('positions[0].join()==="714,340"&&positions[1].join()==="680,382"'));
+ assert.ok(run('radii.filter(r=>r===31).length===4&&radii.at(-1)===9'));
+});
+
 test('the sight comes into focus without shifting aim or animating in reduced motion',()=>{
  const {run}=game();
  run(`const arcs=[],positions=[];

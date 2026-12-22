@@ -1648,6 +1648,55 @@ function cautionSlot(w,mark,half,visible,occupied,lock){
  }
  return mark;
 }
+function routeLockFit(w,h,x,y,visible){
+ const rx=clamp(w*.038,24,38),ry=Math.min(rx*.83,clamp(h*.046,15,32)),bottom=y+ry+19;
+ return {rx,ry,bottom,combined:h<460||!!visible&&!visible(x,bottom-4,36,9)};
+}
+// The selected waypoint sits on the optical image of the fix. Its inner
+// facets describe depth. The gun pip is projected independently below.
+function drawRouteLock(g,x,y,rx,ry,color){
+ g.save();g.translate(x,y);g.scale(rx/32,ry/26);
+ g.lineJoin='round';g.lineCap='round';
+ const trace=(width,tone)=>{g.lineWidth=width;g.strokeStyle=tone;g.stroke()};
+ g.beginPath();
+ for(let i=0;i<4;i++){
+  g.moveTo(31*Math.cos(.21),31*Math.sin(.21));g.arc(0,0,31,.21,Math.PI/2-.21);
+  g.moveTo(28*Math.cos(.33),28*Math.sin(.33));g.arc(0,0,28,.33,Math.PI/2-.33);
+  for(let j=0;j<7;j++){
+   const a=.29+j*.165,c=Math.cos(a),s=Math.sin(a),r=j===3?27:29.5;
+   g.moveTo(r*c,r*s);g.lineTo(32*c,32*s);
+  }
+  g.rotate(Math.PI/2);
+ }
+ trace(3.2,'#101126ce');trace(1.05,'#e0bcff');
+ g.beginPath();
+ for(let i=0;i<4;i++){
+  g.moveTo(24,0);g.quadraticCurveTo(8,10,0,24);
+  g.moveTo(24,0);g.quadraticCurveTo(13,15,0,24);
+  g.moveTo(21,0);g.lineTo(25,2);g.lineTo(34,0);g.lineTo(25,-2);g.closePath();
+  g.rotate(Math.PI/2);
+ }
+ trace(3,'#100921df');
+ g.shadowColor=color;g.shadowBlur=4;trace(1.15,color);
+ g.beginPath();
+ for(let i=0;i<4;i++){
+  g.moveTo(22,0);g.lineTo(32,0);g.moveTo(25,-2);g.lineTo(25,2);
+  g.rotate(Math.PI/2);
+ }
+ trace(1.4,'#fff1ff');g.restore();
+}
+function drawPursuitCue(g,color){
+ // Origin and rotation belong to edgeBearing. Keep the tip on the
+ // measured bearing, even when the mark slides along a low sill.
+ g.lineJoin='round';g.beginPath();
+ g.moveTo(-5,-5);g.lineTo(7,0);g.lineTo(-5,5);g.lineTo(-1,0);g.closePath();
+ g.strokeStyle='#1c0b11ef';g.lineWidth=3.4;g.stroke();
+ g.fillStyle='#e950353a';g.fill();
+ g.shadowBlur=3;g.shadowColor=color;g.strokeStyle=color;g.lineWidth=1.8;g.stroke();
+ g.shadowBlur=0;g.strokeStyle='#ffe0b9';g.lineWidth=.8;g.stroke();
+ g.beginPath();g.moveTo(-3,0);g.lineTo(-10,0);
+ g.strokeStyle='#ffad86ce';g.setLineDash([1.5,1]);g.stroke();
+}
 function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  const cx=w/2,cy=h/2,aft=canopy&&lookingBack(),visible=windshieldBox(w,h,frame);
  const g=canopy?windshieldInk(w,h):pen,occupiedLabels=[];
@@ -1765,12 +1814,18 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  // Reserve only instruments and the sight. A moving contact caption
  // must not make the bearing arrows jump between frames.
  const instruments=occupiedLabels.slice();
+ let routeSight,routeFit;
  // The waypoint range belongs to the lock. Protect it even when the
  // pursuing ships precede the waypoint in world order.
  if(visible&&lock?.kind==='waypoint'){
   const q=renderer.project(pilotSightFix(lock)),x=q.x*w,y=q.y*h;
-  if(q.z>0&&x>20&&x<w-20&&y>40&&y<h-38)
-   instruments.push({x,y:y+4,half:Math.max(40,DisplayNames.text(lock.name).length*3.7+3),clearance:28});
+  if(q.z>0&&x>20&&x<w-20&&y>40&&y<h-38){
+   routeFit=routeLockFit(w,h,x,y,visible);
+   instruments.push({x,y,half:routeFit.rx+3,clearance:routeFit.ry+4});
+   const half=DisplayNames.text(lock.name).length*(w>=960?4.3:3.7);
+   instruments.push({x,y:y-routeFit.ry-15,half:half+(routeFit.combined?42:4)});
+   if(!routeFit.combined)instruments.push({x,y:routeFit.bottom-4,half:36});
+  }
  }
  if(guide?.entry)printed?.add(guide.entry.id);
  for(const e of world){
@@ -1834,6 +1889,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    g.strokeStyle='#03121be6';g.lineWidth=3.5;g.stroke();
    g.strokeStyle=color;g.lineWidth=1.5;g.stroke();
   }
+  else if(hostile&&canopy)drawPursuitCue(g,color);
   else g.fill();
   g.restore();
   const detail=primary?((masked?'MASKED  ':'')+(pp.z<=0?(aft?'FWD  ':'AFT  '):'')+displayDistance(dist(flight.pos,fix))):'';
@@ -1842,21 +1898,29 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  }
  const d=dist(flight.pos,fix);
  if(e.kind==='waypoint'){
-  g.save();g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();
-  if(primary){
-   g.strokeStyle='#03121be6';g.lineWidth=4;g.stroke();
-   if(visible&&!visible(x,y,11,11))frame.sights.push([x,y,11]);
+  const ring=primary&&canopy;
+  const {rx,ry,bottom,combined}=ring?(routeFit||routeLockFit(w,h,x,y,visible)):{rx:8,ry:8,bottom:y+20};
+  if(ring){
+   drawRouteLock(g,x,y,rx,ry,color);routeSight={x,y,rx,ry};
+   if(visible&&!visible(x,y,rx+4,ry+4))frame.sights.push([x,y,rx+5]);
+  }else{
+   g.save();g.beginPath();g.moveTo(x,y-8);g.lineTo(x+8,y);g.lineTo(x,y+8);g.lineTo(x-8,y);g.closePath();
+   if(primary){g.strokeStyle='#03121be6';g.lineWidth=4;g.stroke()}
+   g.strokeStyle=color;g.lineWidth=primary?2.2:1.5;g.stroke();g.restore();
   }
-  g.strokeStyle=color;g.lineWidth=primary?2.2:1.5;g.stroke();g.restore();
   const reserved=occupiedLabels.length;
-  const name=flightCaptionSlot(visible,occupiedLabels,x,y-14,DisplayNames.text(e.name).length*3.7+3,-1,primary||important);
-  const range=primary&&flightCaptionSlot(visible,occupiedLabels,x,y+20,36,1);
-  if(primary&&visible&&(!name||!range)){
-   moveLockToGlass(e,x,y,8,color,d,reserved);continue;
+  const size=ring&&w>=960?13:11,top=y-ry-(ring?11:6);
+  // Keep the two readings together on a shallow windshield. The sill
+  // can cut through the range even when the complete ring fits above it.
+  const title=combined?e.name+' · '+displayDistance(d):e.name;
+  const name=flightCaptionSlot(visible,occupiedLabels,x,top,DisplayNames.text(title).length*size*.33+3,-1,primary||important);
+  const range=primary&&!combined&&flightCaptionSlot(visible,occupiedLabels,x,bottom,36,1);
+  if(primary&&visible&&(!name||(!combined&&!range))){
+   moveLockToGlass(e,x,y,ry,color,d,reserved,null,displayDistance(d),rx);continue;
   }
-  if(name){label(e.name,name.x,name.y,color,11);printed?.add(e.id)}
-  if(range)label(displayDistance(d),range.x,range.y,color,11);
-  occupiedLabels.push({x,y,half:9,clearance:13});
+  if(name){label(title,name.x,name.y,color,size);printed?.add(e.id)}
+  if(range)label(displayDistance(d),range.x,range.y,color,size);
+  occupiedLabels.push({x,y,half:rx+1,clearance:ry+5});
   continue;
  }
  if(primary||important||hostile){
@@ -1993,7 +2057,8 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44);
   });
   const color=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0ed';
-  const radius=canopy&&w>=h?clamp(.080*h,28,86):0;
+  const onRoute=routeSight&&Math.hypot((ax-routeSight.x)/routeSight.rx,(ay-routeSight.y)/routeSight.ry)<1;
+  const radius=canopy&&w>=h&&!onRoute?clamp(.080*h,28,86):0;
   if(!aim.assist&&(under?.surveySite&&flight.surveySample?.id===under.id||under?.tractor&&flight.tractorTargets?.has(under))){
    // A single pip keeps the firing point visible inside the scan scale.
    g.save();g.fillStyle=color;g.beginPath();g.arc(ax,ay,2,0,2*Math.PI);g.fill();g.restore();
@@ -2072,17 +2137,18 @@ function edgeBearing(w,h,dx,dy,visible,primary,instruments=[],contacts=[]){
  const end={x:cx+reach*dx,y:cy+reach*dy};
  const margin=primary?16:11;
  const clear=(x,y)=>!instruments.some(p=>Math.abs(x-p.x)<p.half+margin&&Math.abs(y-p.y)<(p.clearance||14)+margin-2);
+ const crowded=(x,y)=>!primary&&visible&&dy>0&&contacts.some(c=>Math.abs(c.x-x)<16&&Math.abs(c.arrowY-y)<16);
  const glass=(x,y)=>!visible||visible(x,y,margin,margin);
  let fallback=null;
  if(glass(end.x,end.y)){
-  if(clear(end.x,end.y))return end;
+  if(clear(end.x,end.y)&&!crowded(end.x,end.y))return end;
   fallback=end;
   // Keep the exact azimuth. Try the space above the heading tape
   // before bringing an arrow closer to the centre of the sight.
   for(let r=reach+8;r<=reach+72;r+=8){
    const x=cx+r*dx,y=cy+r*dy;
    if(x<12||x>w-12||y<12||y>h-12||!glass(x,y))break;
-   if(clear(x,y))return {x,y};
+   if(clear(x,y)&&!crowded(x,y))return {x,y};
   }
  }
  let last=end;
@@ -2090,7 +2156,7 @@ function edgeBearing(w,h,dx,dy,visible,primary,instruments=[],contacts=[]){
   last={x:cx+r*dx,y:cy+r*dy};
   if(glass(last.x,last.y)){
    fallback??=last;
-   if(!clear(last.x,last.y))continue;
+   if(!clear(last.x,last.y)||crowded(last.x,last.y))continue;
    if(!primary||r>=Math.min(w,h)*.17)return last;
    break;
   }
@@ -2103,7 +2169,7 @@ function edgeBearing(w,h,dx,dy,visible,primary,instruments=[],contacts=[]){
   for(let lift=0;lift<=24;lift+=8)for(let shift=8;shift<=144;shift+=8){
    const x=base.x+sign*shift,y=Math.max(cy,base.y-lift);
    if(x<=margin||x>=w-margin||!glass(x,y)||!clear(x,y))continue;
-   if(!contacts.some(c=>Math.abs(c.x-x)<16&&Math.abs(c.arrowY-y)<16))return {x,y};
+   if(!crowded(x,y))return {x,y};
    shared??={x,y};
   }
   if(shared)return shared;
