@@ -444,7 +444,7 @@ function updateRadioThreat(key){
  const contacts=receiverActive()?world.filter(radioThreat):[];
  key.hidden=!contacts.length;
  if(key.hidden){key.contact=null;return}
- const crossing=crossingMarkerLeg(p.mission)&&['kill','escort'].includes(step()?.kind);
+ const crossing=registerProtectionLeg()||claimsFight(p.mission)||crossingMarkerLeg(p.mission)&&step()?.kind==='kill';
  const e=key.contact=(crossing&&nearestCombatTarget(contacts))||nearest(contacts);
  const delta=V.sub(e.pos,flight.pos),{yaw,pitch}=standbyBearing(delta,flight.direction);
  const sector=Math.abs(pitch)>55?(pitch<0?'DOWN':'UP'):Math.abs(yaw)>135?'AFT':Math.abs(yaw)<45?'FWD':yaw<0?'LEFT':'RIGHT';

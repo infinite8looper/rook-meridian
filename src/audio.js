@@ -963,6 +963,19 @@
       case 'hit': n(0,'bandpass',2700,340,.16,.32,1.4);t(0,'sine',104,39,.13,.18);break;
       case 'shield': t(0,'sine',470,205,.19,.14);t(.01,'triangle',745,318,.24,.14,.009,-p,1700);n(0,'bandpass',3500,660,.16,.18,2.2);break;
       case 'explosion': t(0,'sine',105,22,.88,.50);n(0,'lowpass',5200,160,.9,.69,.5);n(.10,'bandpass',1000,220,1.04,.32,1.9);break;
+      case 'missingMinute':{
+        // The two packets either side of the silence line up with the
+        // amber index marks on the recorder. A second motor follows Vale.
+        for(const at of [0,.82]){
+          t(at,'triangle',135,98,.29,.085,.014,-.21,420);
+          t(at+.03,'sine',263,194,.24,.066,.016);
+          n(at,'bandpass',960,330,.27,.055,2,.012);
+        }
+        for(const at of [.303,.797])t(at,'sine',1230,1230,.045,.052,.002);
+        t(.94,'sine',186,148,.39,.072,.04,.27);
+        t(1.03,'triangle',369,297,.26,.027,.032,.3,850);
+        break;
+      }
       case 'infirmaryPlate':{
         // A short metal rattle followed by the loose plate's B3. The
         // slightly detuned second mode produces a slow audible beat.

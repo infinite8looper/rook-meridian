@@ -426,6 +426,7 @@ function drawContact(e,r,camera,t){
  }if(e.havenSection){if(range<14000)r.mesh('haven-remnant-'+e.havenSection,()=>havenMesh(e),e.pos,1,rot,23);break}
  if(e.alborada){r.mesh('alborada',Landmarks.alborada,e.pos,1,rot,21);break}if(e.burialSerial){r.mesh('burial-hull-'+(e.podPaint?e.entry:e.model)+'-'+e.burialSerial+(strippedWreck(e)||'')+(e.podPaint||e.walkerWreck&&e.model===34?(graveState(e)?.open?'-empty':'-loaded'):''),()=>dawnWreckHull(e),e.pos,e.scale,rot,e.walkerWreck?22:0);drawWreckFittings(e,r,rot);break}if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
  case 'racer':case 'escort':case 'enemy':case 'traffic':
+ if(e.valeTug){drawValeTug(r,e.pos,rot,t,V.len(e.vel)>1);break}
  if(e.waterTender){drawWaterTender(r,e.pos,rot,t,V.len(e.vel)>1);break}
  if(e.registerHull!=null||e.registerLead){
   drawRegisterHauler(r,registerBerths[e.registerHull??0],e.pos,rot,e.scale,t,range,e);
@@ -520,8 +521,10 @@ function drawContact(e,r,camera,t){
  }
  if(e.wardRig||e.wardCase){drawWardHardware(r,e.wardRig||e.wardCase,e.pos,rot,e.scale,t,e.wardOpen);break}
  if(e.crossingMarker){
-  const draw=e.crossingMarker==='clock'?drawHarbourClock:drawAssemblyBeacon;
-  draw(r,e.pos,rot,t,e.certified);break;
+  if(e.crossingMarker==='approach')drawApproachClock(r,e.pos,rot,t,e.certified,e.scale);
+  else if(e.crossingMarker==='clock')drawHarbourClock(r,e.pos,rot,t,e.certified);
+  else drawAssemblyBeacon(r,e.pos,rot,t,e.certified);
+  break;
  }
  if(e.weatherRelay){drawWeatherRelay(r,e.pos,e.scale,rot,t,e.transmitting);break}
  if(isBorderHardware(e)){drawBorderHardware(e,r,rot,t);break}if(e.arrestLead||e.strikeBearing||e.warrantRole==='lead'){r.mesh('strike-listener',Landmarks.trackingDish,e.pos,e.scale,rot);r.glow(V.add(e.pos,[0,e.scale*1.8,0]),'#93dcec',1.4);break}if(e.arrestPod){drawArrestPod(e,r,rot,t);break}if(isFreightCase(e)){
@@ -571,6 +574,7 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
 }
 function renderWorld(camera,cinematic=false,foreground=null){
+ if(cinematic&&camera.openingRegister)return renderOpeningRegister(renderer,camera);
  if(cinematic&&camera.crossing)return renderCrossing(renderer,camera);
  if(cinematic&&camera.water)return renderWater(renderer,camera);
  if(cinematic&&camera.ward)return renderWard(renderer,camera);
@@ -686,6 +690,7 @@ function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVo
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
+ if(p.slot==='register'&&(ci.number===1||ci.number===2)&&ci.chapter===Story[ci.number-1])return openingRegisterCamera(ci,age);
  if(p.slot==='register'&&ci.number===11&&ci.chapter===Story[10])return waterCamera(ci,age);
  if(p.slot==='register'&&(ci.number===8||ci.number===9)&&ci.chapter===Story[ci.number-1]){
   const view=wardCamera(ci,age);
@@ -756,11 +761,16 @@ function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age
  return lookAt(eye,at,.8)
 }
 function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','Nami Kade':'0% 0%','Kojo Vale':'100% 0%','Ada Linn':'0% 100%','Ena Senda':'100% 100%'};
+ if(p.slot==='register'&&c.chapter===Story[0]&&f===Story[0].outro[0]&&!c.playedMinute){
+  c.playedMinute=true;sound('missingMinute');
+ }
  if(c.chapter?.haven){openingCaption(f,'Haven Seven','Veil-17');return}
  if(c.chapter?.hearthArrival){openingCaption(f,'Hearth','East apron · Medical arrivals');return}
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
  const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker==='Rook'?'Elias Rook':f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
+ if(p.slot==='register'&&(c.chapter===Story[1]&&c.chapter.outro.includes(f)||
+  c.chapter===Story[0]&&(f===Story[0].scenes[2]||c.chapter.outro.includes(f))))ui.querySelector('.cineinfo')?.remove();
  // The first two close-ups read directly from the document. A chapter
  // heading across the sheet masks its registry and signature.
  if(p.slot==='register'&&(c.chapter===Story[7]&&c.chapter.outro.includes(f)&&f.shot!=='ship'||c.chapter===Story[8]&&f.shot==='signal'))
@@ -847,6 +857,7 @@ function registerHint(st){
  const following=flight.auto!=null&&flight.auto===objectiveId;
  switch(st.kind){
   case 'scan':
+   if(obj()?.crossingMarker==='approach')return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Objective (N) → Interact (E) · Read the beacon clock';
    if(obj()?.crossingMarker){
     const clock=obj().crossingMarker==='clock';
     const action=following&&flight.autoMode==='use'?'Approaching · Auto-scan in range':'N → E · Approach and scan';
@@ -860,15 +871,15 @@ function registerHint(st){
    return (following&&flight.autoMode==='use'?'Approaching cargo':'Objective (N) → Interact (E)')+' · '+p.mission.n+' / '+(st.count||1)+' recovered';
   case 'dock':return following&&flight.autoMode==='dock'?'Docking autopilot engaged':'Nav → Objective (N) → Dock (F3)';
   case 'escort':{
-   if(p.mission?.source==='story'&&(p.mission.index===6||p.mission.index===8||p.mission.index>=10)){
+   if(p.mission?.source==='story'&&(p.mission.index===1||p.mission.index===6||p.mission.index===8||p.mission.index>=10)){
     const lead=getE(objectiveId);
     const cover=lead&&world.some(e=>e.kind==='enemy'&&!e.dead&&isHostile(e)&&dist(e.pos,lead.pos)<1100);
-    if(cover&&lead.registerLead&&registerReceptionLeg())return following?'R · Target the raider · Fire clear of the convoy':'N → F4 · Join, then R to target the raider';
+    if(cover&&lead.registerLead&&(lead.valeTug||registerReceptionLeg()))return following?'R · Target the raider · Fire clear of the '+(lead.valeTug?'tug':'convoy'):'N → F4 · Join, then R to target the raider';
     if(cover)return (following?'Cover the lead':'N → F4 · Join formation')+' · R targets hostiles · Stay within 500 m';
    }
    return following&&flight.autoMode==='formation'?'Holding formation · Stay within 500 m':'Objective (N) → Formation (F4) · Stay within 500 m';
   }
-  case 'kill':return (crossingMarkerLeg(p.mission)?'R · Target fighters · ':'Nearest hostile (R) · ')+p.mission.n+' / '+(st.count||1)+' cleared';
+  case 'kill':return (claimsFight(p.mission)?'R · Target claims ship · ':crossingMarkerLeg(p.mission)?'R · Target fighters · ':'Nearest hostile (R) · ')+p.mission.n+' / '+(st.count||1)+' cleared';
   default:return '';
  }
 }

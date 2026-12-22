@@ -172,7 +172,7 @@ function advanceRegisterHull(e){
 // orders to single out a civilian lead at these crossings.
 function registerProtectionLeg(){
  const m=p?.mission;
- return p?.slot==='register'&&m?.source==='story'&&(m.index===10||m.index===11||m.index===12)&&
+ return p?.slot==='register'&&m?.source==='story'&&(m.index===1||m.index===10||m.index===11||m.index===12)&&
   m.system===p.system&&step()?.kind==='escort';
 }
 function snapshotRegisterCrossing(){

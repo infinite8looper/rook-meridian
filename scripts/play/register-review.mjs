@@ -7,7 +7,7 @@ import {join,resolve} from 'node:path';
 import {portableFormat} from './seed-chapter.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
-const [directory,source,repairPilot,midcourse,ward,bond,water]=process.argv.slice(2);
+const [directory,source,repairPilot,midcourse,ward,bond,water,opening]=process.argv.slice(2);
 if(!directory||!source||existsSync(directory))throw Error('Supply a new review directory and the saved-pilot directory from register-escort.mjs');
 const base=resolve(directory),site=join(base,'site');
 mkdirSync(base,{recursive:true});
@@ -53,6 +53,15 @@ if(existsSync(join(source,'direct-12-scan.json')))starts.unshift(
  entry('file','service-13-dock','File the two registers','Dock at Silver Harbor using Orders. Listen to the last transmission and check Dispatch.'),
  entry('after','service-13-complete','After the filing','Open Dispatch at Silver Harbor, choose independent work or launch into free flight.')
 );
+if(opening)starts.unshift(
+ entry('minute','1-scan','A Minute Missing','Watch the approach clock and listen for the missing minute. Skip the opening to see the recording.',opening),
+ entry('read','1-approach','Read the approach clock','Scan the clock using Orders. Press R to acquire the claims interceptor, then fire with the right mouse button.',opening),
+ entry('duel','1-duel','Protect the recording','Resume the fight in a stock Waylark. Deliver the recording at Hearth once the interceptor is down.',opening),
+ entry('brief','1-dispatch','Accept Second Shift','Open Dispatch on Hearth and accept the escort. Wait for departure clearance, then use Orders to reach Red Mesa.',opening),
+ entry('shift','2-escort','Second Shift','Look for the blue flame and Ada’s evidence. Skip the approach to see the claims desk.',opening),
+ entry('tug','2-formation','Escort Second Shift','Join formation. Target the raider with R. Keep your fire clear of Vale’s tug.',opening),
+ entry('crew','2-dock','File the crew statement','Use Orders to dock and inspect the salvage record. Dispatch will offer Under Seal.',opening)
+);
 if(repairPilot)starts.push({id:'repairs',file:repairPilot,title:'Service stop',note:'Open Orders and dock at Cedar Gate, or take the gate to Rift-5.'});
 execFileSync(process.execPath,['scripts/build.mjs','--output',site],{stdio:'inherit'});
 await reviewStarts(site,starts);
@@ -60,7 +69,7 @@ const file=join(site,'review-starts.html'),html=readFileSync(file,'utf8');
 const hook="doAction('slot:'+pilot.slot);";
 if(!html.includes(hook))throw Error('Review start hook changed');
 writeFileSync(file,html.replace(hook,hook+`
-     const index={customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
+     const index={minute:0,shift:1,customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
      if(Number.isInteger(index)){
       const chapter=Story[index];
       playScene(chapter.scenes,chapter,()=>playScene(chapter.outro,chapter,()=>{mode='home';location.reload()}));

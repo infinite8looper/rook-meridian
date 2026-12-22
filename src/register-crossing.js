@@ -2,19 +2,22 @@
 // The same signal is visible from the approach, through the scan, and
 // while departing. Rebuilding the flight must not move it with the pilot.
 function crossingMarkerLeg(m){
- return p?.slot==='register'&&m?.source==='story'&&(m.index===11||m.index===12);
+ return p?.slot==='register'&&m?.source==='story'&&(m.index===0||m.index===11||m.index===12);
 }
 function placeCrossingMarker(m,st){
- const clock=m.index===12;
+ const approach=m.index===0,clock=m.index===12;
+ if(approach&&st.kind==='dock')delete m.claimsWing;
  if(st.kind!=='scan'&&!m.crossingMarker)return;
  if(!m.crossingMarker){
   // Face the arriving ship. Only pick this site once, even after a
   // partial approach, an interruption by a passing patrol or a reload.
-  const pitch=flight.pitch;
+  // The lane relay is straight ahead of a new pilot. Keep the clock
+  // clear of its silhouette without moving it out of the windshield.
+  const pitch=flight.pitch+(approach?.078:0);
   let pos,yaw;
   for(let i=0;i<12;i++){
-   yaw=flight.yaw+i*2.4;
-   pos=mountToWorld([10,6,410],flight.pos,V.basis(yaw,pitch),1);
+   yaw=flight.yaw+i*2.4+(approach?.208:0);
+   pos=mountToWorld(approach?[0,0,410]:[10,6,410],flight.pos,V.basis(yaw,pitch),1);
    if(!world.some(e=>!e.dead&&dist(pos,e.pos)<(e.r||0)+65)&&
       !hazardZones.some(z=>z.star&&dist(z.pos,pos)<z.r+65))break;
   }
@@ -22,20 +25,21 @@ function placeCrossingMarker(m,st){
  }
  const {pos,yaw,pitch}=m.crossingMarker;
  const name=Story[m.index].steps.find(s=>s.kind==='scan').targetName;
- const marker=add('beacon',name,pos.slice(),{mission:true,yaw,pitch,scale:1,r:clock?7:4.4,
-  crossingMarker:clock?'clock':'assembly',certified:st.kind!=='scan'});
+ const marker=add('beacon',name,pos.slice(),{mission:true,yaw,pitch,scale:approach?3:1,r:approach?16:clock?7:4.4,
+  crossingMarker:approach?'approach':clock?'clock':'assembly',certified:st.kind!=='scan'});
  if(!marker.certified)return marker;
 }
 function crossingMarkerMesh(e){
+ if(e.crossingMarker==='approach')return Landmarks.harbourClock('recorder');
  return e.crossingMarker==='clock'?Landmarks.harbourClock('body'):Landmarks.assemblyBeacon('body');
 }
 function readCrossingMarker(e){
  if(e.certified){
-  notify(e.crossingMarker==='clock'?'Arrival certified · 28 ships':'Launch identified · Beacon logged');
+  notify(e.crossingMarker==='approach'?'Clock copied · One minute missing':e.crossingMarker==='clock'?'Arrival certified · 28 ships':'Launch identified · Beacon logged');
   return;
  }
  if(e.id!==objectiveId||!crossingMarkerLeg(p.mission)||step()?.kind!=='scan')return;
- sound(e.crossingMarker==='clock'?'arrivalStamp':'infirmaryPlate');
+ sound(e.crossingMarker==='approach'?'missingMinute':e.crossingMarker==='clock'?'arrivalStamp':'infirmaryPlate');
  progressStage();
 }
 

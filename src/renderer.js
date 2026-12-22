@@ -670,14 +670,16 @@ class SpaceRenderer{
      vec3 lamp=vec3(1.,.68,.32)*warm;
      result=paint*(fill+lamp*(.42+.68*diffuse))*shade+
        (.16*rim+glint*lamp*.48)*(1.-foam)+em*col;
-   }else if(mode==40){
+   }else if(mode==40||mode==42){
      // Spun brass, blue enamel and worn leather under the counter lamps.
      // The instrument turns under the window, the fine scoring turns with it.
      vec3 xdir=normalize(cross(vec3(0.,1.,0.),view));
      vec3 ydir=cross(view,xdir);
      vec3 key=normalize(.6*view+.8*ydir-.72*xdir);
-     float shell=step(.25,loc.y)*step(abs(loc.x),.91);
-     float grip=step(.95,abs(loc.x))*(1.-step(1.56,abs(loc.x)));
+     // The tug's claims reader reuses the brushed metal and reflected
+     // window light, without the hand instrument's grip and shell masks.
+     float shell=mode==42?1.:step(.25,loc.y)*step(abs(loc.x),.91);
+     float grip=mode==42?.76:step(.95,abs(loc.x))*(1.-step(1.56,abs(loc.x)));
      float grain=caseGrain((loc.xy+loc.zy*.57)*134.)-.5;
      float brushed=sin(592.*loc.y+1.5*grain)*shell;
      vec3 n=normalize(nn+vec3(.007*grain,.004*brushed,.012*grain));
@@ -692,6 +694,17 @@ class SpaceRenderer{
      result=col*grime*(.52+.53*max(0.,dot(key,n))+.16*grain+.023*brushed)+
        gloss*(vec3(.44,.69,.83)*(skylight+.42*strip)+
        (.38*edge+1.31*lamp)*sqrt(col)*vec3(1.,.94,.8));
+     if(mode==42){
+       vec2 bench=loc.xy+vec2(.34,.74)*loc.z;
+       float old=.48*caseGrain(bench*14.)+.28*caseGrain(bench*42.)+.24*caseGrain(bench*107.);
+       float chip=smoothstep(.692,.742,old);
+       float scuff=caseGrain(bench*vec2(28.,212.));
+       vec3 bare=vec3(.27,.215,.18)*(.86+grain+.23*brushed);
+       result=mix(result*(.92+.18*scuff),bare,chip*.88);
+       vec3 lampOffset=loc-vec3(-3.55,2.60,.21);
+       result*=vec3(.95,.91,.90)+vec3(1.2,.68,.19)/(1.+.75*dot(lampOffset,lampOffset));
+       result+=em*col*.74;
+     }
    }else if(mode==38){
      // Galley enamel. The inspection lamp and tall window stay beside
      // the viewer. The flecks and the dark interior turn with the cup.

@@ -34,7 +34,30 @@ function buildHarbourClock(part,{mesh,tube,box,tri,quad,join,cap,shade,grow}){
   }
   return m;
  }
- if(part!=='body'){
+ if(part==='trace'||part==='readout'){
+  // Black phosphor glass. Time increases to the right, with a calibrated
+  // gap of four divisions on either side of zero. Each division is 7.5 s.
+  const y=-2.94,trace=(a,b,c,d,w,col,energy,z)=>rod([a,y+b,z],[c,y+d,z],w,col,5,energy);
+
+  for(let i=-12;i<=12;i++)trace(i*.17,-.45,i*.17,.45,.005,'#1f5c5c',.22,-1.852);
+  for(let i=-2;i<=2;i++)trace(-2.06,i*.17,2.06,i*.17,.005,'#1f5c5c',.22,-1.852);
+  for(const side of [-1,1])trace(.68*side,-.36,.68*side,.36,.016,'#ffae24',1,-1.882);
+  const sample=x=>{
+   if(Math.abs(x)<=.68)return 0;
+   const t=(Math.abs(x)-.68)/1.36;
+   return Math.sin(Math.PI*t)*(.18*Math.sin(86*x)+.08*Math.cos(47*x)+.075*Math.sin(123*x+.48));
+  };
+  for(let i=-108;i<108;i++){
+   const a=i*2.04/108,b=(i+1)*2.04/108;
+   trace(a,sample(a),b,sample(b),.011,'#31fff2',1,-1.875);
+  }
+  if(part==='readout'){
+   for(const s of [-1,1])for(let j=0;j<4;j++)
+    face(s*(1.54+j*.131),y-.395,-1.863,.08,.03,.03,'#74ffc3',.98);
+  }
+  return m;
+ }
+ if(part!=='body'&&part!=='recorder'){
   const sweep=part==='sweep',hour=part==='hour',l=sweep?1.94:hour?1.17:1.78;
   const w=sweep?.017:hour?.095:.072;
   slab(0,-.14,l-.11,w,w*.9,0,.017,sweep?'#ff8f11':snow);
@@ -99,15 +122,49 @@ function buildHarbourClock(part,{mesh,tube,box,tri,quad,join,cap,shade,grow}){
  disc(0,0,-1.867,.064,.023,rim,6);
  // Counter housings and individual ferrules. Lamp glass is a separate
  // layer so an unverified approach cannot display a completed count.
- for(const [w,h,z,d,c] of [[4.06,1.17,-.88,1.14,cobalt],[3.72,1.09,-1.46,.24,cut],
-  [3.5,.97,-1.55,.16,brass],[3.43,.89,-1.628,.066,black]])face(0,-2.65,z,w,h,d,c);
- for(const s of [-1,1]){
-  for(let i=0;i<14;i++){
-   const x=(i-6.5)*.214,y=-2.65+s*.186;
-   disc(x,y,-1.66,.101,.087,brass,12);
-   disc(x,y,-1.746,.079,.031,glass,12);
+ if(part==='recorder'){
+  // Chamfered cast-metal instrument case, separate from the chronometer.
+  const bezel=(w,h,z,d,col)=>{
+   const loop=depth=>[[-w,-h+.15],[-w,h-.15],[-w+.18,h],[w-.18,h],[w,h-.15],[w,-h+.15],[w-.18,-h],[-w+.18,-h]].map(([x,y])=>[x,y-2.94,depth]);
+   const a=loop(z),b=loop(z+d),mid=[0,-2.94,z+d*.5];
+   join(m,a,b,col);cap(m,a,col,0,mid);cap(m,b,col,0,mid);
+  };
+  bezel(2.55,.82,-1.43,1.98,cobalt);
+  bezel(2.46,.77,-1.52,.11,blue);
+  bezel(2.35,.712,-1.625,.118,iron);
+  bezel(2.31,.689,-1.726,.13,brass);
+  bezel(2.18,.57,-1.805,.096,black);
+  // Submit the glass with the case. In Canvas the far side of the trace
+  // would otherwise sort behind the near half of this broad pane.
+  face(0,-2.94,-1.82,4.27,1.023,.032,'#061720');
+  for(const s of [-1,1]){
+   for(const v of [-1,1]){
+    const x=s*2.146,y=-2.94+v*.554;
+    disc(x,y,-1.73,.108,.093,rim,12);
+    disc(x,y,-1.822,.074,.026,gold,8);
+    rod([x-.038,y-.023,-1.849],[x+.038,y+.023,-1.849],.013,black);
+   }
+   for(let k=0;k<8;k++)disc((k-3.5)*.51,-2.94+s*.635,-1.727,.029,.023,iron,6);
+   for(const x of [3.76,4.01]){
+    const stripe=(u,v)=>[s*(x+u-.137*v),v,-.633];
+    quad(m,stripe(0,-.38),stripe(.139,-.38),stripe(.139,.38),stripe(0,.38),'#ffb623',.23,[x*s,0,0]);
+   }
+   for(let i=0;i<18;i++){
+    const x=s*(.17+rand()*1.94),y=-2.94+(i%2?1:-1)*(.6+rand()*.053);
+    rod([x,y,-1.729],[x+.053,y,-1.729],.006,shade(gold,.4+rand()),4);
+   }
   }
-  for(const t of [-1,1])disc(s*1.614,-2.65+t*.34,-1.664,.039,.048,cut,6);
+ }else{
+  for(const [w,h,z,d,c] of [[4.06,1.17,-.88,1.14,cobalt],[3.72,1.09,-1.46,.24,cut],
+   [3.5,.97,-1.55,.16,brass],[3.43,.89,-1.628,.066,black]])face(0,-2.65,z,w,h,d,c);
+  for(const s of [-1,1]){
+   for(let i=0;i<14;i++){
+    const x=(i-6.5)*.214,y=-2.65+s*.186;
+    disc(x,y,-1.66,.101,.087,brass,12);
+    disc(x,y,-1.746,.079,.031,glass,12);
+   }
+   for(const t of [-1,1])disc(s*1.614,-2.65+t*.34,-1.664,.039,.048,cut,6);
+  }
  }
  rod([2.56,1,0],[2.56,2.96,0],.131,brass,12);
  rod([2.56,2.86,0],[2.56,3.48,0],.066,cut);
@@ -116,21 +173,31 @@ function buildHarbourClock(part,{mesh,tube,box,tri,quad,join,cap,shade,grow}){
  return m;
 }
 
-function drawHarbourClock(r,pos,basis,t,certified=false){
- const at=local=>mountToWorld(local,pos,basis,1);
- const draw=(part,z,axes=basis)=>r.mesh('harbour-clock-'+part,()=>Landmarks.harbourClock(part),at([0,0,z]),1,axes);
- draw('body',0);
- r.mesh('harbour-clock-dial',()=>Landmarks.harbourClock('dial'),pos,1,basis,7,'#ffffff',null,null,null,at([0,0,-1.44]));
+function drawApproachClock(r,pos,basis,t,copied,scale=1){
+ drawHarbourClock(r,pos,basis,t,copied,true,scale);
+}
+function drawHarbourClock(r,pos,basis,t,certified=false,recorder=false,scale=1){
+ const at=local=>mountToWorld(local,pos,basis,scale);
+ const draw=(part,z,axes=basis)=>r.mesh('harbour-clock-'+part,()=>Landmarks.harbourClock(part),at([0,0,z]),scale,axes);
+ draw(recorder?'recorder':'body',0);
+ r.mesh('harbour-clock-dial',()=>Landmarks.harbourClock('dial'),pos,scale,basis,7,'#ffffff',null,null,null,at([0,0,-1.44]));
  // Roll within the dial plane. All pivots are coaxial with the fixed hub.
  const time=10*3600+10*60+36+t;
  for(const [part,period,z] of [['hour',43200,-1.545],['minute',3600,-1.63],['sweep',60,-1.713]]){
   const axes=V.basis(0,0,-time*Math.PI*2/period).map(a=>mountToWorld(a,[0,0,0],basis,1));
   draw(part,z,axes);
  }
- if(certified){
+ if(recorder){
+  const part=certified?'readout':'trace';
+  r.mesh('harbour-clock-'+part,()=>Landmarks.harbourClock(part),pos,scale,basis,7,'#ffffff',null,null,null,at([0,-2.94,-1.86]));
+  // The phosphor read head moves continuously, even over missing audio.
+  const x=4.08*((t*.24)%1-.5);
+  r.glow(at([x,-2.94,-1.92]),'#55e8db',.16*scale);
+  for(const s of [-1,1])r.glow(at([s*.68,-2.94,-1.89]),'#ffad36',.09*scale);
+ }else if(certified){
   r.mesh('harbour-clock-lamps',()=>Landmarks.harbourClock('lamps'),pos,1,basis,7,'#ffffff',null,null,null,at([0,-2.65,-1.82]));
   for(const x of [-1.391,1.391])r.glow(at([x,-2.46,-1.82]),'#56ffc1',.17);
  }
- r.glow(at([2.56,3.62,0]),'#ffa545',.35+.16*Math.cos(4*t));
- for(const s of [-1,1])r.glow(at([4.2*s,-.36,-.65]),'#ff9838',.49);
+ r.glow(at([2.56,3.62,0]),'#ffa545',scale*(.35+.16*Math.cos(4*t)));
+ for(const s of [-1,1])r.glow(at([4.2*s,-.36,-.65]),'#ff9838',.49*scale);
 }

@@ -1,0 +1,8 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "second-shift.webp"
+  ],
+  "source": "17d6bfeb scripts/play/story-frames.py --width 1440 --height 810 and earlier concept guides",
+  "prompt": "Production keyframe for Rook Meridian, photoreal premium sci-fi 3D game cinematic, widescreen 16:9. A very tight slightly overhead shot inside the wheelhouse of the yellow tug Second Shift from the reference. We are looking down at a chunky sloped salvage rights console on a battered blue-grey workbench in the same industrial design language. No exterior window. Console at centre fills two thirds of the frame width. Scuffed, chipped ochre yellow bevelled steel housing, four big bolts, black recessed frame, one wide, very readable cyan monochrome CRT with rows and rules. On the display, just these lines: \"SECOND SHIFT\" then \"CARGO STATUS\" \"ABANDONED\" (this one line in amber) then \"RIGHTS SOLD\" then \"SIGNATURE   —\". A row of cream physical keys, a couple of guarded red toggles, two amber round lamps. Right of the terminal on the bench, a small orange cylindrical recorder cartridge with dark ribbed end caps, cream stripe and brass contacts, held in a fitted test cradle, curled probe cables. Left edge of frame partially cropped folded old pencil crew checklist clipped to metal board. Warm instrument desk task lamp light upper left, cool teal bounce, dark edges and deep contact shadows. Emphasis on believable materials and machining, lens in focus. No people, no logos, no HUD or other overlays."
+}

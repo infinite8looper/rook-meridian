@@ -29,6 +29,45 @@ function departures(){
  return run;
 }
 
+function secondShift(queued){
+ const {run}=game({startFree:false});
+ run(`mountViewer=renderPortVista=renderBerthView=()=>{};
+ p=newPilot('register');p.chapter=1;p.port='Manhattan';spawnLocal();
+ stationPage('dispatch');
+ const port=laneRoutePort(p.port),b=berthFrame(port);`);
+ if(queued)run(`const lead=add('traffic','First departure',b.inside.slice(),{
+  model:0,docked:true,harborBay:b.slot,harborDestination:port.id,
+  npcPort:{phase:'launchqueue',port:port.id,ticket:++portQueueTicket,age:0,duration:3,axis:b.axis,berthRoute:{frame:b}}
+ });`);
+ run("doAction('acceptstory')");
+ assert.equal(run("mode"),'cine');
+ return run;
+}
+
+for(const queued of [false,true])test('Second Shift keeps its route call and helm after '+(queued?'a queued':'an immediate')+' launch',()=>{
+ const run=secondShift(queued);
+ run("for(let i=0;i<Story[1].scenes.length;i++)doAction('next')");
+ if(queued){
+  assert.ok(run("!cinema&&mode==='station'&&lastPortTab==='dispatch'&&pilotBerthQueue().ahead===1"));
+  run('updatePortDeparture(1/30)');
+  assert.ok(run("lead.npcPort.phase==='launch'&&flight.portRequest.kind==='launch'&&!flight.sequence"));
+  run("for(let i=0;i<450&&mode==='station';i++)updatePortDeparture(1/30)");
+ }
+ assert.ok(run("mode==='approach'&&flight.sequence.kind==='launch'&&!flight.portRequest&&flight.view==='cockpit'"));
+ run("for(let i=0;i<450&&mode==='approach';i++)approachFrame(1/30)");
+ assert.ok(run("mode==='flight'&&!p.port&&!flight.sequence&&step().kind==='escort'&&valeHelmControl()?.action"));
+ assert.equal(run("__spoken.filter(q=>q.via==='say'&&q.line.includes('Assignment route set')).length"),1);
+});
+
+test('skipping a briefing and cancelling the launch leaves the accepted job at Dispatch',()=>{
+ const run=secondShift(true);
+ run("doAction('skip')");
+ assert.ok(run("mode==='station'&&flight.portRequest?.kind==='launch'"));
+ run("back();for(let i=0;i<180;i++)updatePortDeparture(1/30)");
+ assert.ok(run("mode==='station'&&lastPortTab==='dispatch'&&p.mission.index===1&&p.port==='Manhattan'&&!flight.portRequest&&!flight.sequence"));
+ assert.ok(run("__spoken.every(q=>!q.line.includes('Assignment route set'))"));
+});
+
 test('a queued launch clears the window and Back restores the same counter without freezing traffic',()=>{
  const run=departures();
  run(`

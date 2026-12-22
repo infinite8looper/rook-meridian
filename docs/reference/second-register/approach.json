@@ -1,0 +1,8 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "clock.webp"
+  ],
+  "source": "17d6bfeb scripts/play/story-frames.py --width 1440 --height 810 and earlier concept guides",
+  "prompt": "Produce one 16:9 widescreen production keyframe for original space adventure Rook Meridian. Live-action quality, precisely built, tactile and detailed hard surface miniature. Use the existing harbour clock image as a tight shape and surface guide. This is an older instrument built by the same factory, the APPROACH RECORDER over a cloud marbled blue Earth-like planet, NOT the harbour clock. Keep the four cardinal arms, deep navy panels, brass screws, exposed copper pipes around shoulders, black dial with fine cyan minute marks and gold hands, tiny amber mast lamp. Replace the two rows of green indicator lights with a wider chunky rectangular marine oscilloscope just below the clock dial in a bolted, deeply recessed metal faceplate. A single luminous turquoise engine waveform across its black gridded glass interrupted by a long silent flat line in the centre between two amber timing marks. Two separate aged yellow safety stripes on both outer wings. Three-quarter almost front view, full-height clock on the left half, orbiter angled slightly toward right, small distant silver docking station with round decks and approaching single industrial tug on right. Cobalt sky fading to black, soft blue haze at the curving horizon of the planet fills bottom right, sparse pin stars. Sunlight raking from upper right, detailed wear, soot, highlights on edges and bolts. No text, numbers, logos or HUD, no added graphics."
+}
