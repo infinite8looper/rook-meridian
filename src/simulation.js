@@ -1904,6 +1904,13 @@ function updateFlight(dt){
   if(avoid&&!f.orbitalDetour){
    const thrust=smoothStep(clamp((V.dot(frame[2],to)/Math.max(1,aimD)-.27)/.64,0,1));
    desiredSpeed=f.trafficHold?0:Math.min(170,Math.max(desiredSpeed,Math.min(aimD,fullDrive)))*thrust;
+   // Inside braking distance the nose cannot turn before contact.
+   // Fire the same lateral jets the pilot can use while turning.
+   if(f.avoidJets&&!f.trafficHold&&!holding){
+    const escape=V.unit(to);
+    strafe=V.dot(escape,f.direction[0]);
+    lift=V.dot(escape,f.direction[1]);
+   }
   }
   if(gallery&&!approach){
    // Never substitute a mountain-wide tangent when the fitted ship has

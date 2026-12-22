@@ -21,7 +21,7 @@ function heronEscortOrders(s){
   return [flight.autoMode==='formation'&&flight.auto!=null?'Break formation and defend Glass Heron.':'Defend Glass Heron. Objective (N) → Track (F2).',
    n+(n===1?' pursuing fighter':' pursuing fighters')+' · '+health];
  }
- if(s.phase==='open')return ['Cross to Brass Spire with Onda, Kade and Glass Heron.',r.waiting?'Holding for the convoy to reach the aperture.':health];
+ if(s.phase==='open')return ['Cross to Brass Spire with Onda, Kade and Glass Heron.',r.waiting?'Holding for the convoy to reach the aperture.':'Objective (N) → Dock (F3) · '+health];
  if(ship&&(flight.auto!==ship.id||flight.autoMode!=='formation'))
   return ['Stay with Glass Heron. Objective (N) → Formation (F4).',distance+' · '+health];
  return [r.siding?'Escort Glass Heron through the outer cloud.':'Stay with Glass Heron as Sumi rounds the siding.',distance+' · '+health];

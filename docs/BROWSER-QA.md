@@ -1,5 +1,13 @@
 # Local browser verification
 
+## Crossing to Brass Spire
+
+Run `uv run --with playwright python scripts/play/spire-hold.py SITE PILOT.json OUT` with a local build directory and a private Chapter 7 pilot cleared for the western aperture. A concourse save at Brass Spire skips the flight. Keep the output outside the repository. The script uses isolated, muted Chrome contexts.
+
+* Press N then F3. Confirm that the receiving view faces Glass Heron, that relative speed settles and that only her port lamp flashes three times. Check the signal against the dark side of the hull. Use N then F4 to fall in and N then F3 at the receiving mast. Inspect the doorway, approach and release.
+* Check the caption and ticket on desktop and at 667 × 375 with touch. Compare the closed case, velvet, ticket, decision and later coat board to the spoken cues. Read the back, reload, then send the code on one run and lend the original on the other. Check for clipping and early disclosure of the signature. A named recording checks the selected clip. Listen separately for performance and emphasis.
+* Reload the pilot at the bench. The original is either still with Rook or already with Hasumi. Check the notebook and the actual survivor list. Use `tests/heron-slip.test.mjs` to exercise the other witness and a one-survivor outcome.
+
 ## Opening, first orders and service door
 
 Select the highlighted start in [the temporary pilot list](http://127.0.0.1:8942/carrier-678/review-starts.html?start=nightdesk), revision `b74d5b9bb2075e29`. The local build keeps the pilot in memory. Refresh for another take. For a full opening, choose The Hollow Choir on a fresh profile. Regenerate all 138 starts with the [rehearsal script](../CONTRIBUTING.md#rehearse-an-opening-or-workshop-scene). See the [continuity audit](CAMPAIGN-CONTINUITY.md).

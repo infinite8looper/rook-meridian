@@ -60,7 +60,7 @@ function setStoryBackdrop(art){
  if(storyBackdrop===art)return;
  const previous=storyBackdrop?backdrop.style.backgroundImage:null;
  setBackdrop('dock');storyBackdrop=art;
- const shade=art==='cedar-receiving-corridor'||art.startsWith('slate-night-')||art==='slate-noodle-counter'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
+ const shade=art==='cedar-receiving-corridor'||art.startsWith('brass-spire-')||art.startsWith('slate-night-')||art==='slate-noodle-counter'?'linear-gradient(0deg,#05101838,transparent 20%)':'linear-gradient(0deg,#051018 0%,transparent 42%)';
  backdrop.style.backgroundImage=shade+',url("'+Art.url('art/'+art+'.webp')+'")';
  const camera=document.createElement('div');camera.className='story-camera';camera.style.backgroundImage=backdrop.style.backgroundImage;backdrop.appendChild(camera);
  if(art==='hearth-private-number')camera.classList.add('booth-card');

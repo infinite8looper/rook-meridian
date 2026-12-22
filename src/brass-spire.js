@@ -122,6 +122,30 @@ function updateSpireArrival(s,dt){
   run.permit=true;queueFlightOrders(run,'spireLand');yardCheckpoint('berth');
  }
 }
+function spireWingOffset(role){
+ if(role==='onda')return [94,33,120];
+ if(role==='kade')return [-84,42,58];
+ const i=Number(role.at(-1));
+ return [(i-1)*118,64,-120-72*i];
+}
+// Form up in the frame of the actual exit. Keep the port lamp in front
+// of the cockpit while the watch checks the ship's identity. This only
+// sets the initial throttle. Normal braking and pilot input take over.
+function stageSpireWatch(s){
+ const lead=yardShip('heron');
+ if(!lead||s.ships.heron||s.spireArrival.inbound)return;
+ if(dist(flight.pos,expeditionPortal('hole','Honshu').pos)>2200)return;
+ flight.throttle=0;
+ lead.pos=mountToWorld([42,18,208],flight.pos,flight.direction,1);
+ const course=V.unit(V.sub(spireMooring,lead.pos));
+ const yaw=Math.atan2(course[0],course[2]),pitch=Math.asin(course[1]),basis=V.basis(yaw,pitch);
+ for(const e of expeditionShips()){
+  const role=e.expeditionRole;
+  if(e!==lead&&!['onda','kade','serpent0','serpent1','serpent2'].includes(role))continue;
+  if(e!==lead)e.pos=mountToWorld(spireWingOffset(role),lead.pos,basis,1);
+  Object.assign(e,{yaw,pitch,roll:0,vel:[0,0,0],thrust:0});
+ }
+}
 function moveSpireWing(e,s,dt){
  const run=s.spireArrival,h=yardShip('heron'),role=e.expeditionRole;
  if(role==='patrol'){
@@ -134,22 +158,22 @@ function moveSpireWing(e,s,dt){
  if(e===h){
   const pulse=run.signalAge;
   e.signalFlash=pulse>=0&&pulse<2.25&&pulse%.75<.28;
+  e.signalPortOnly=true;
   if(!run.inbound||run.moored){e.vel=[0,0,0];e.thrust=0;return true}
   const gap=dist(e.pos,spireMooring);
   if(gap<=500){run.moored=true;e.vel=[0,0,0];save();return true}
   const speed=Math.min(300,65+(gap-500)*.45,Math.max(0,gap-490)/dt);
   steerPatrol(e,spireMooring,speed,dt);e.thrust=clamp(speed/180,.1,1.5);return true;
  }
- const i=Number(role.at(-1));
- const slot=role==='onda'?[94,33,120]:role==='kade'?[-84,42,58]:[(i-1)*118,64,-120-72*i];
- followWingSlot(e,dt,slot,h);return true;
+ followWingSlot(e,dt,spireWingOffset(role),h);return true;
 }
 function spireOrders(s){
  if(flight?.sequence?.kind==='dock'&&flight.sequence.port?.name==='Kyoto Base')
   return ['Landing at Brass Spire.','Meet Kade in the cargo hold after docking.'];
- if(s.spireArrival.permit)return ['Land at Brass Spire when ready.','Receiving doors cleared · approach the signal mast'];
+ if(s.spireArrival.permit)return ['Land at Brass Spire when ready.',
+  flight.auto===yardPort().id&&flight.autoMode==='dock'?'Receiving doors cleared · approaching the signal mast':'Objective (N) → Dock (F3) · receiving doors cleared'];
  if(s.spireArrival.inbound)return [flight.auto===yardShip('heron')?.id&&flight.autoMode==='formation'?'Accompany Glass Heron to the receiving mast.':'Escort Glass Heron to the receiving mast. Objective (N) → Formation (F4).',(dist(flight.pos,yardPort().pos)/1000).toFixed(1)+' km to Brass Spire'];
- return ['Hold with Glass Heron while Onda identifies the convoy.','Miki Ito · border watch'];
+ return ['Hold with Glass Heron while Onda identifies the convoy.',s.spireArrival.signalAge!=null?'Miki Ito · border watch · three flashes on Heron’s port side':'Miki Ito · border watch'];
 }
 const spireCommercialFactions=['ALG Waste Disposal','Border World Exports','Bretonia Mining and Manufacturing','Gateway Shipping',
  'Cryer Pharmaceuticals','Interspace Commerce','Daumann Heavy Construction','Kishiro Technologies','Kruger Minerals','Deep Space Engineering',

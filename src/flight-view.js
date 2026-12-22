@@ -23,12 +23,14 @@ function hullSignalSockets(mesh){
  }
  return signalSockets.get(mesh);
 }
-function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null,hullFinish=null,jumpDrive=0,body=null){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
+function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null,hullFinish=null,jumpDrive=0,body=null){let k='h'+index+(tint||'');const heron=index===43&&isGlassHeron(body);
+ const importedMesh=!heron&&imported?.meshes?.get(Models.names[index]?.toLowerCase());
+ if(heron)k='glass-heron';
  const compact=(index===7||index===10||index===32||index===33)&&r.gl===null&&!importedMesh;
  if(compact)k+='-compact';
  const torn=portDriveOut&&index===33&&body?.yardTug&&!importedMesh;
  if(torn)k+='-breach';
- r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined,compact,torn),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
+ r.mesh(k,heron?Models.glassHeron:()=>importedMesh||Models.ship(index,tint||undefined,compact,torn),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(body&&!importedMesh){
   // Match Kade's rendezvous call to the light on the actual lead ship.
@@ -60,7 +62,8 @@ function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=fal
    }
   }else for(const lamp of signal?hullSignalSockets(cached):cached.runningLights||[]){
    const cycle=((clock+(index%7)*.13)%2.4),strobe=!body?.cedarHaul?.signal&&(cycle<.08||cycle>.18&&cycle<.24);
-   r.glow(mountToWorld(lamp.pos,pos,basis,scale),signal?'#fff2ca':lamp.color||(lamp.side>0?'#67e4ab':'#ff7663'),scale*(signal?.9:strobe?.24:.065));
+   const lit=signal&&(!body?.signalPortOnly||lamp.side<0);
+   r.glow(mountToWorld(lamp.pos,pos,basis,scale),lit?'#fff2ca':lamp.color||(lamp.side>0?'#67e4ab':'#ff7663'),scale*(lit?.9:strobe?.24:.065));
   }
  }
  if(index===41&&!importedMesh&&dist(r.cam.eye,pos)<scale*180){
@@ -1959,7 +1962,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    const q=renderer.project(e.pos),x=q.x*w,y=q.y*h;
    if(q.z<1||q.z>1600||x<20||x>w-20||y<40||y>h-38)continue;
    const radius=e.r*h/(2*renderer.lens[1]*q.z);
-   if(radius>=6&&(!visible||visible(x,y,8,8)))
+   if(radius>=6&&(!visible||visible(x,y,8,8))&&!rockBehindLock(e,lock,renderer.cam?.eye))
     tracks.push({e,x,y,d:dist(flight.pos,e.pos),radius:clamp(radius+4,10,40),color:'#c3e4ea'});
    continue;
   }

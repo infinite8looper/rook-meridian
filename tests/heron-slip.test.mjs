@@ -13,7 +13,12 @@ for(const [promise,choice] of [['warn','copy'],['roll','lend']]){
   const tag=()=>p.notebook[JSON.stringify(['artifact','heron-slip'])],go=k=>doAction('yard:'+k);
   stationPage('yard');go('tag');`);
   assert.ok(run('!tag()&&!p.heronTagRead'));
-  run("for(let i=0;i<5;i++)go('next')");
+  assert.equal(run('storyBackdrop'),'brass-spire-key');
+  for(const cue of ['key','key','velvet','velvet','hold']){
+   run("go('next')");
+   assert.equal(run('storyBackdrop'),'brass-spire-'+cue);
+   if(cue!=='hold')assert.ok(run('!tag()'));
+  }
   assert.ok(run("validNotebookEntry(tag())&&ui.innerHTML.includes('Read the back')&&!p.heronSignerKnown"));
   assert.doesNotMatch(run('notebookNote(tag())'),/A47|apprentice|scaffold/);
   run("go('tag');startPilot('classic');stationPage('yard')");
@@ -24,8 +29,11 @@ for(const [promise,choice] of [['warn','copy'],['roll','lend']]){
   run("go('next');go('tag')");
   assert.ok(run("p.heronSignerKnown&&counter.spin&&!p.mission.inspectionBack"));
   assert.match(run('notebookNote(tag())'),promise==='roll'?/apprentice/:/scaffold/);
-  run(`go('next');go('next');go('next');go('${choice}');go('next');go('next');startPilot('classic')`);
+  run("go('next');go('next');go('next')");
+  assert.equal(run("storyBackdrop"),'brass-spire-tally');
+  run(`go('${choice}');go('next');go('next');startPilot('classic')`);
   assert.ok(run(`p.credits===111600&&p.chapter===8&&p.yardRescued.join()==='Iri'&&p.yardSlip==='${choice}'&&yardVisitKeys().includes('homeIri')`));
+  assert.equal(run("stationPage('yardVisit');storyBackdrop"),'brass-spire-pegs');
   assert.match(run('notebookNote(tag())'),choice==='copy'?/name stayed here/:/Hasumi has the original/);
  });
 }
@@ -68,4 +76,15 @@ test('The watch gallery preserves the current sentence and still lets a first vi
  const first=ui.innerHTML.includes(yardTalk.academy[1]);
  yardRoomAction('next');`);
  assert.ok(run("first&&spoken.join('|')===[yardTalk.academy[1],yardTalk.student[1]].join('|')"));
+});
+
+test('a rock behind the selected transport cannot put a caption across its hull number',()=>{
+ const {run}=game();
+ run(`const freighter={kind:'escort',name:'Glass Heron',model:43,expeditionRole:'heron',
+  yaw:0,pitch:0,roll:0,pos:[0,0,0],scale:1,r:30},eye=[-56,0,0];
+ const behind=(x,y,z)=>rockBehindLock({kind:'rock',pos:[x,y,z],r:5},freighter,eye);`);
+ assert.ok(run('behind(950,0,0)'));
+ assert.equal(run('behind(-25,0,0)'),false);
+ assert.equal(run('behind(950,420,0)'),false);
+ assert.equal(run('rockBehindLock({kind:"rock"},null,eye)'),false);
 });

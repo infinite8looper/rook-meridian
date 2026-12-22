@@ -164,7 +164,7 @@ function yardRoom(){
  if(atYardOffer())return 'offer';
  const st=step();return st?.yardRoom&&p.system===(st.system||currentDef().system)&&p.port===st.targetName?st.yardRoom:null;
 }
-const yardVisitRoom={place:'Brass Spire Station',title:'The coat pegs',art:'brass-spire-hold'};
+const yardVisitRoom={place:'Brass Spire Station',title:'The coat pegs',art:'brass-spire-pegs'};
 function yardVisit(){
  if(!p.heronSecured||!atOndaMeeting())return null;
  if(p.yardVisitType)return p.yardVisitType;
@@ -181,7 +181,7 @@ function yardVisitKeys(){
 function showYardVisit(){
  const visit=yardVisit();if(!visit)return;p.yardVisitType=visit;
  const keys=yardVisitKeys(),i=p.yardVisitLine||0;
- showPortDialogue('yardVisit',p.ondaFell?{...yardVisitRoom,art:'arch-empty-chair'}:yardVisitRoom,yardTalk[keys[i]],button(i===keys.length-1?'Return to the port':'Continue','yardVisit:next','act primary'));
+ showPortDialogue('yardVisit',visit==='wake'?{...yardVisitRoom,title:'After the roll',art:'arch-empty-chair'}:yardVisitRoom,yardTalk[keys[i]],button(i===keys.length-1?'Return to the port':'Continue','yardVisit:next','act primary'));
 }
 function advanceYardVisit(){
  const visit=yardVisit();if(!visit||lastPortTab!=='yardVisit'||mode!=='station')return;
@@ -210,11 +210,21 @@ function slateCounterFrame(key){
  if(['glove','name','fired'].includes(key))return 'slate-night-pass';
  return 'slate-night-watch';
 }
+// Use the spoken cue, not the line number. The pilot can bring different
+// approach recordings and two different witnesses into the hold.
+function spireHoldFrame(key){
+ if(key==='empty'||key==='absent')return 'brass-spire-velvet';
+ if(['slip','record','rememberRoll','rememberWarn'].includes(key))return 'brass-spire-hold';
+ if(['bothSafe','iriSafe','masuSafe','namesLost','request','choiceEnd','lend','copy','rest'].includes(key))return 'brass-spire-tally';
+ return 'brass-spire-key';
+}
 function showYardRoom(fromWindow=false){
  const room=yardRoom();if(!room)return;
  const keys=yardLines(room),i=p.mission?.yardLine??p.yardBookmark??0,key=keys[i];
- const d=room==='offer'?{...yardRooms.offer,art:slateCounterFrame(key)}:yardRooms[room];
- if(room==='offer'&&keys[i+1])Art.cache('art/'+slateCounterFrame(keys[i+1])+'.webp');
+ const frame=room==='offer'?slateCounterFrame:spireHoldFrame;
+ const d={...yardRooms[room],art:frame(key)};
+ const next=keys.slice(i+1).find(k=>frame(k)!==d.art);
+ if(next)Art.cache('art/'+frame(next)+'.webp');
  // The window leaves the current recording playing. Going straight from
  // arrivals to the gallery, however, must still play the first line.
  const resume=fromWindow&&room==='hold'&&lastHoldReading.get(p.mission)===i;
@@ -223,6 +233,8 @@ function showYardRoom(fromWindow=false){
  let actions=act(i+1===keys.length?'Return to the port':'Continue','next',true);
  if(key==='choice')actions=act('Warn the scaffold crews','warn',true)+act('Check the night roll','roll');
  if(key==='offer'||key==='returnOffer')actions=act('Fly with the Serpents','sign',true)+act('Finish business here','later');
+ if(key==='open')actions=act('Lift the lid','next',true);
+ if(key==='absent')actions=act('Check under the lid','next',true);
  if(key==='choiceEnd')actions=act('Send Hasumi the original','lend',true)+act('Send only the berth code','copy');
  if(key==='rememberRoll'||key==='rememberWarn')p.heronSignerKnown=true;
  if(room==='hold'&&(key==='slip'||key==='record')){
@@ -437,7 +449,10 @@ function buildYardFlight(){
   yardActor('heron','Glass Heron',43,V.add(origin,[40,60,-210]),1320,{r:29,scale:9,hullIndex:U.ships.findIndex(h=>h.model===43)});
   if(s.heronEscort)buildHeronPursuit(s);
   else if(leg==='yardConvoy'&&s.phase==='intercept')yardFighters('pursuit',6,V.add(s.contact,[130,65,300]));
-  if(s.spireArrival)yardActor('patrol','Miki Ito · Brass Spire watch',12,spirePicket.slice(),570);
+  if(s.spireArrival){
+   yardActor('patrol','Miki Ito · Brass Spire watch',12,spirePicket.slice(),570);
+   stageSpireWatch(s);
+  }
   else if(leg==='yardHome'&&['start','clearance'].includes(s.phase))yardActor('patrol','Brass Spire picket',12,V.add(origin,[320,60,-440]),570);
  }
  spawnYardPods();return yardObjective();

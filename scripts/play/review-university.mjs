@@ -1,11 +1,11 @@
-// Build a temporary menu only from independent flight pilots earned in Chrome.
+// Build a temporary menu only from private pilots earned in Chrome or the game runtime.
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -177,6 +177,22 @@ try{
   await add(serpent,'watch-clock','231-watchyardClockNightwatchtimeclockfalse','Count the night shift','Press N to target the clock. Use O within 650 m and check for missing workers.',(p,m)=>p.yardPromise==='roll'&&m?.expeditionState?.phase==='watch',null,7);
   await add(serpent,'north-radiator','232-watchyardClockNorthradiatorfalse','A bunk behind the radiator','Follow the extra reading with N. Use O at the north radiator to complete the roll.',(p,m)=>m?.expeditionState?.heartwaterFlight?.shortRoll,null,7);
   await add(serpent,'yard-guard','233-assaultyardClockStarboardyardbatteryfalse','The pressure bridge','Silence the batteries while the workers cross. Use N and F2 to track, then hold J and strafe.',(p,m)=>p.yardWatchResult==='roll'&&m?.expeditionState?.phase==='assault',null,7);
+ }
+ if(heron)for(const [id,name,title,note,phase] of [
+ ['heron','heron206','Fly with Glass Heron','Use N then F4 to take your place. Check the turn out of the yard and the heading once alongside.','start'],
+ ['heron-intercept','pursuit206','Four pursuers','Break away and use N and F2 to track each pursuer. Hold J to fire.','intercept'],
+ ['heron-rejoin','rejoin206','Return to Glass Heron','Press N then F4 to rejoin after the fight. Watch the bank and spacing.','run']
+ ])await add(process.env.out,id,name,title,note,(p,m)=>m.expeditionState.phase===phase,null,7);
+ if(spire){
+  await add(spire,'spire-cross','permission','Through the aperture','Press N then F3. Look for three pulses on the port side of Glass Heron after arrival.',(p,m)=>m?.step===3&&m.expeditionState.phase==='open',null,7);
+  await add(spire,'spire-inbound','inbound','Follow the freight lights','Press N then F4 to join Heron. Check your heading and distance as she turns.',(p,m)=>m?.step===4&&m.expeditionState.phase==='inbound',null,7);
+  await add(spire,'spire-berth','permit','The Brass Spire berth','Use N then F3 to dock after the escort releases you.',(p,m)=>m?.step===4&&m.expeditionState.phase==='berth',null,7);
+  await add(spire,'spire-hold','arrived','The museum shipment','Follow the opening of the case. Watch for a mark in the lining.',(p,m)=>p.port==='Kyoto Base'&&m?.step===5,'dock:yard',7);
+ }
+ if(hold){
+  await add(hold,'spire-slip','slip','The red triangle','Turn the ticket over and compare the marks with the case.',(p,m)=>m?.step===5&&m.yardLine===5,'dock:yard',7);
+  await add(hold,'spire-choice','choiceEnd','Who keeps the ticket?','Decide what to send to Hasumi. Check your notebook after the choice.',(p,m)=>m?.step===5&&m.yardLine===10,'dock:yard',7);
+  await add(hold,'spire-bench','secured','Coat pegs','Listen to Sumi after saving both workers and keeping the original.',(p,m)=>p.port==='Kyoto Base'&&!m&&p.yardSlip==='copy'&&p.yardRescued.length===2,'dock:yardVisit',8);
  }
  await reviewStarts(resolve(site),starts);
 }finally{
