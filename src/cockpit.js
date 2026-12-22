@@ -673,6 +673,11 @@ function initialPortDisplay(){
  // Keep the first set of flying instructions in view even when the deck
  // mounts on the launch animation, before Ward's fighter has spawned.
  if(flight.portDisplay)return flight.portDisplay;
+ // Orders carries the actual interception and race controls. A pilot
+ // who selects Ship manually keeps it until the next departure.
+ const m=p?.mission;
+ if(m?.arrest||m?.strike||m?.recovery||(!m&&p?.wagerCourse)||
+    m&&['boardPrisoner','boardStrike','freightRecovery','wagerRace'].includes(step()?.kind))return 'orders';
  // Listening posts, scans and the rescue cradle share the Orders control.
  // The deck mounts during launch, before buildFieldSurvey creates the sites.
  if(p?.mission&&(p.mission.fieldSurvey||step()?.kind==='fieldSurvey'||p.mission.def?.patrolCall?.ward))return 'orders';

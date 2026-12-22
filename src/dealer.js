@@ -498,7 +498,7 @@ function notebookGlobeLight({eye,basis:[right,up,forward]}){
  const ray=V.add(V.mul(forward,-1),V.add(V.mul(right,-.73),V.mul(up,.53)));
  return {directional:true,pos:V.add(eye,ray)};
 }
-function viewerFrame(dt){const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;
+function viewerFrame(dt){if(wageView)return drawWageInspection(dt);if(pumpMonitor?.feed)return;const cv=counter.view;if(!cv||!cv.el.isConnected||mode!=='station'&&page!=='notebook')return;
  if(cv.ivory){drawIvoryPrint(cv,modelRenderer);return}
  if(counter.spin)counter.heading+=dt*.22;
  if(cv.turn){

@@ -3123,7 +3123,7 @@ button.ward-row i{right:auto;left:-11px}
  }
  /* A live helm command takes the full lower row. Grow the radio toward
     the windscreen so the threat strip and the touch keys stay separate. */
- #ui.flight .deck-center:has(.flight-console[data-open=false] .console-sensor):has(.comms:not(.hidden)){
+ #ui.flight .deck-center:has(.flight-console[data-open=false]):has(.console-sensor,>.courier-clock:not([hidden])):has(.comms:not(.hidden)){
   overflow:visible;grid-template-rows:max-content auto;align-content:end;
   &>canvas{display:none}
   &>.deck-radio{position:relative;top:auto;max-height:140px;background:#091c20f5;touch-action:pan-y}
@@ -3487,4 +3487,87 @@ button.ward-row i{right:auto;left:-11px}
  .senet-dispatch+.shift-lead :is(.eyebrow,h3){grid-column:1}
  .senet-dispatch+.shift-lead p{grid-column:1/-1}
  .senet-dispatch+.shift-lead button{grid-area:1/2/3/3;align-self:center;max-width:40vw;white-space:normal}
+}
+
+/* A full frame from the bolted service camera. Keep both gauges in
+   view even on the shortest landscape phones, without cropping the plate. */
+#pump-feed{
+ box-sizing:content-box;position:fixed;inset:0;margin:auto;padding:0;overflow:hidden;
+ width:min(94vw,140vh,1420px);max-width:none;max-height:none;aspect-ratio:1672/941;
+ border:1px solid #62878b;border-radius:5px;background:#0e1213;color:#f6f0db;
+ box-shadow:0 0 0 5px #121e23,0 12px 80px #000c;text-align:left
+}
+#pump-feed::backdrop{background:rgba(1,7,10,.86)}
+#pump-feed .pump-optics,#pump-feed .pump-optics :is(canvas,img){
+ position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none
+}
+#pump-feed .pump-optics{filter:brightness(var(--lamp,1))}
+#pump-feed #displaymodel{z-index:2;filter:drop-shadow(2px 4px 4px #040405aa)}
+#pump-feed header,#pump-feed footer{
+ z-index:3;position:absolute;display:flex;align-items:center;gap:12px;
+ background:linear-gradient(100deg,#07121bee,#0a1e27e8);padding:8px 15px;
+ border:1px solid #99b9bc5c;box-shadow:0 3px 17px #0006
+}
+#pump-feed header{top:0;left:0;letter-spacing:.08em;font:600 13px var(--mono);text-transform:uppercase}
+#pump-feed header b{color:#ffd598}
+#pump-feed header button{min-height:32px;margin:0;padding:4px 12px}
+#pump-feed footer{bottom:0;left:0;right:0;min-height:36px;font:500 clamp(14px,1.45vw,20px)/1.22 var(--sans)}
+#pump-feed #pump-head{color:#85eaf6;font:600 .95em var(--mono);white-space:nowrap;min-width:7ch}
+#pump-feed #pump-gauge{width:17%;margin:0}
+#pump-feed #pump-caption{margin:0;color:inherit;font:inherit}
+@media(max-height:530px),(max-width:720px){
+ #pump-feed{width:min(96vw,164vh)}
+ #pump-feed header,#pump-feed footer{gap:7px;padding:3px 7px}
+ #pump-feed header{font-size:11px}
+ #pump-feed footer{font-size:13px}
+ #pump-feed #pump-gauge{width:11%}
+}
+
+#wage-desk{
+ position:fixed;inset:0;width:min(94vw,1170px);height:min(92vh,790px);margin:auto;padding:0;
+ background:linear-gradient(120deg,#031118,#13232d);border:1px solid #728481;border-radius:6px;
+ box-shadow:0 18px 76px #000b;color:#e7ece6;text-align:left;overflow:hidden
+}
+#wage-desk[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(258px,29vw,348px)}
+#wage-desk::backdrop{background:#000a10dc}
+#wage-desk .wage-paper{position:relative;min-height:0;background:radial-gradient(ellipse,#455152,#0d151a 74%)}
+#wage-desk #displaymodel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wage-desk section{overflow:auto;padding:clamp(12px,2vw,30px);align-self:center}
+#wage-desk h2{font:italic 700 clamp(19px,2.3vw,32px)/1.1 var(--sans);margin:9px 0 20px}
+#wage-desk p{font:17px/1.42 var(--sans);min-height:6em;color:#d2e0dc;margin:0}
+#wage-desk nav{display:grid;gap:6px;margin:16px 0 26px}
+#wage-desk button{width:100%;text-align:left}
+#wage-desk button[aria-pressed=true]{border-color:var(--signal);background:#13303d;color:#99ecff;box-shadow:inset 3px 0 #80e2ff}
+@media(orientation:landscape) and (max-height:520px){
+ #wage-desk[open]{width:98vw;height:96vh;grid-template-columns:minmax(0,1fr) min(39vw,310px)}
+ #wage-desk section{padding:5px 10px;max-height:100%}
+ #wage-desk h2{font-size:17px;margin:5px 0}
+ #wage-desk .eyebrow{font-size:10px}
+ #wage-desk p{font-size:13px;line-height:1.22;min-height:4.9em}
+ #wage-desk nav{gap:4px;margin:7px 0 10px}
+ #wage-desk button{font-size:13px;min-height:30px;padding:5px 8px}
+}
+
+@media(orientation:landscape) and (max-height:360px){
+ #wage-desk nav{grid-template-columns:1fr 1fr}
+ #wage-desk nav button:first-child{grid-column:1/-1}
+ #wage-desk nav button{font-size:12px;padding-inline:3px;text-align:center}
+ #wage-desk p{min-height:4em}
+ #wage-desk{max-width:98vw;max-height:96vh}
+}
+
+.landing-concourse .dockgrid.cobalt-desk{grid-template-columns:1fr;margin-bottom:12px}
+@media(max-height:480px) and (orientation:landscape){
+ .landing-concourse .cobalt-desk .card{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 14px;column-gap:12px}
+ .landing-concourse .cobalt-desk .eyebrow{grid-column:1}
+ .landing-concourse .cobalt-desk h2{font-size:16px;margin:4px 0}
+ .landing-concourse .cobalt-desk p{margin:0;line-height:1.35}
+ .landing-concourse .cobalt-desk button{grid-column:2;grid-row:1 / span 3;min-height:40px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #ui .wager-entry{padding:9px 13px;display:grid;grid-template-columns:1fr 1fr;gap:5px 9px}
+ #ui .wager-entry h2,#ui .wager-entry p{grid-column:1/-1;margin:0;line-height:1.25}
+ #ui .wager-entry h2{font-size:17px}
+ #ui .wager-entry p{font-size:14px}
+ #ui .wager-entry button{font-size:13px;padding:5px 4px;min-height:42px;margin:0;white-space:normal}
 }

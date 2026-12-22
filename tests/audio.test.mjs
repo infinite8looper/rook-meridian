@@ -347,6 +347,50 @@ test('the pump line has distinct mechanical and water cues with a finite tail an
  assert.ok(sounds.every(o=>o.begin<o.end&&o.end<13.1));
 });
 
+test('Low Water runs up in step with the flywheel and loads the shaft before the crank hits the hook',()=>{
+ const {run,effects,tones,advance}=audio(true);
+ const before=tones.length,ms=t=>Math.round(t*1000)-5; // AudioDeck schedules 5 ms ahead.
+ run('AudioDeck.setMusic(false)');
+ for(const [start,cue] of [[0,'crank'],[2.1,'shaft'],[4.4,'bleed'],[6,'water']]){
+  advance(start);run("AudioDeck.cue('pump-"+cue+"',0)");
+ }
+ const rack=effects.filter(e=>e[0]==='rack');
+ assert.deepEqual(rack.map(e=>ms(e[2])),[0,860,1580,2100,8560]);
+ assert.ok(rack[0][6]<0&&rack[3][6]>0&&rack.at(-1)[6]===rack[0][6]);
+ const drive=tones.slice(before).filter(o=>ms(o.begin)===2180);
+ assert.deepEqual(drive.map(o=>o.frequency.ramps.map(([hz,t])=>[hz,ms(t)])),
+  [[[96,4400]],[[192,4400]],[[288,4400]]]);
+ const loaded=tones.slice(before).find(o=>ms(o.begin)===6000);
+ assert.deepEqual(loaded.frequency.ramps.map(([hz,t])=>[Math.round(hz*10),ms(t)]),[[912,6600]]);
+ assert.ok(tones.slice(before).every(o=>o.end<=10));
+});
+
+test('leaving Low Water fades only the pump, and replay immediately gets a fresh channel',()=>{
+ const {run,effects,tones,advance}=audio(true),before=tones.length;
+ run("AudioDeck.stopPump();AudioDeck.cue('laser',0)");
+ const mix=effects[0][1];
+ for(const [start,cue] of [[0,'crank'],[2.1,'shaft'],[4.4,'bleed'],[6,'water']]){
+  advance(start);run("AudioDeck.cue('pump-"+cue+"',0)");
+ }
+ const first=effects[1][1];
+ assert.equal(first.out,mix);
+ assert.ok(effects.slice(1).every(row=>row[1]===first));
+ assert.ok(tones.slice(before).every(node=>{
+  while(node&&node!==first)node=node.out;
+  return node===first;
+ }));
+ advance(6.03);run('AudioDeck.stopPump();AudioDeck.stopPump()');
+ assert.deepEqual(first.gain.ramps,[[0,6.03+.012]]);
+ assert.deepEqual(mix.gain.ramps,[]);
+ run("AudioDeck.cue('pump-crank',0)");
+ const second=effects.at(-1)[1];
+ assert.notEqual(second,first);
+ assert.equal(second.out,mix);
+ advance(6.04);run("AudioDeck.stopPump();AudioDeck.cue('pump-crank',0)");
+ assert.notEqual(effects.at(-1)[1],second);
+ assert.equal(effects.at(-1)[1].out,mix);
+});
+
 test('an answer from a second person uses their own take and stops when Rook leaves the table',()=>{
  const {run,recorded,spoken}=audio();
  run(`VoiceBank.clips[VoiceBank.key('Your turn','Min Rell')]='purser.mp3';

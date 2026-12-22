@@ -36,7 +36,8 @@ test('Orders follows the plotted route, scans only within 550 m and retires stal
  assert.equal(run('state().phase'),'approach');
  assert.match(run('assignmentText()'),/Keel pumping station/);
  run('near(obj(),1450);updateStrike(.05);focusId=strikeActor("east").id;resume()');
- assert.ok(run("target()===strikeActor('east')&&!action()"));
+ assert.ok(run("target()===strikeActor('east')"));
+ assert.match(run('action()'),/F2\//);
  assert.match(run('card()'),/East battery/);
  assert.doesNotMatch(run('assignmentText()'),/listening buoy/);
  assert.ok(run("!__spoken.at(-1)?.line.includes('Flight log restored')"));
@@ -93,4 +94,19 @@ test('the archive, loose recorder and return dock replace one another even under
  assert.ok(run("flight.sequence?.port===obj()&&flight.sequence.kind==='dock'"));
  run("finishApproach()");
  assert.match(run('assignmentText()'),/Dispatch.*signed receipt/);
+});
+
+test('Orders can face either fixed gun without stealing the selection or repeating a stale turn',()=>{
+ const run=strikePilot(1);
+ run(`atSite();const east=strikeActor('east'),west=strikeActor('west');
+  flight.direction=V.basis();near(east,-570);manualFlight(false);const turn=action()`);
+ assert.match(run('turn'),/F2\//);
+ run('focusId=west.id;doAction(turn)');
+ assert.ok(run('!flight.auto&&target()===west'));
+ run('focusId=east.id;press()');
+ assert.ok(run('flight.auto===east.id&&!action()'));
+ run('manualFlight(false);near(east,570);doAction(turn)');
+ assert.ok(run('!action()&&!flight.auto'));
+ run("destroy('west');near(east,-570);press()");
+ assert.ok(run("flight.auto===east.id&&!action()"));
 });

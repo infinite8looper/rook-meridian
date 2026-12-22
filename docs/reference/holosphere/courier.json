@@ -1,0 +1,8 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "pay137/contact.jpg",
+    "docs/reference/holosphere/pursuit.webp"
+  ],
+  "prompt": "Create one widescreen in-game design study for Rook Meridian. First image is the actual 1360x765 game screenshot. Edit just the tiny red square around the selected payroll courier near the centre of the window. Use the second image as reference for phosphor, contour and line quality only. Preserve ALL original cockpit structure, placement, two other small red corner markers, holographic field lines and lettering exactly. No new panels. Enclose the selected ship with one precision vintage optical instrument, about 65 pixels diameter at this scale. Four slim luminous aqua arcs in opposing pairs outside existing red targeting corners, with five calibrated divisions on each side like a countdown engraved on glass. Staggered hairline tick marks, small bright white arrowheads converging from left and right only. A fine dark keyline behind the phosphor, glow falloff and restrained dot texture. The ship is still visible, dark in the clear centre. Above it keep 'Adri Vergas · payroll courier'. Below instead of 4.1 km put '570 m · HAIL 3.6 s'. The reticle should look like an object focused in real space in front of the pilot, a little jewel of precise optical craftsmanship, legible and clean. Everything else pixel-aligned to the first image. No labels around the outside, no concept page."
+}

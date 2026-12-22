@@ -328,9 +328,11 @@ function atPumpDesk(){
 function pumpReadout(label){
  const caption=pumpStages[pumpMonitor.stage-1]?.[1]||'Waiting for the line…';
  const pressure=pumpMonitor.pressure||0;
- return '<div class="equiprow"><b>'+esc(label)+'</b><span id="pump-head">'+pressure+' kPa</span></div>'+
-   '<progress id="pump-gauge" max="320" value="'+pressure+'" aria-label="Delivery pressure"></progress>'+
-   '<p id="pump-caption" role="status">'+esc(caption)+'</p>';
+ return '<dialog id="pump-feed" aria-label="Outer pump maintenance camera">'+
+  '<div class="pump-optics"><img src="'+esc(Art.url(pumpPlate))+'" alt=""><canvas class="pump-glass" width="1672" height="941" aria-hidden="true"></canvas></div>'+
+  '<header><b>'+esc(label)+'</b><button type="button" class="smallBtn">Back</button></header>'+
+  '<footer><span id="pump-head">'+pressure+' kPa</span><progress id="pump-gauge" max="320" value="'+pressure+'" aria-label="Delivery pressure"></progress>'+
+  '<p id="pump-caption" role="status">'+esc(caption)+'</p></footer></dialog>';
 }
 function pumpArchive(e){
  if(!e?.pumpNote)return '';
@@ -346,6 +348,7 @@ function playPumpArchive(){
 function pumpReceiptBody(){
  if(!atPumpDesk())return '';
  const r=p.pumpReceipt,listening=pumpMonitor?.receipt===r;
+ Art.cache(pumpPlate);
  return '<article class="leftcard section"><span class="eyebrow">Low Water · '+num(r.units)+(r.units===1?' seal':' seals')+' signed · paid '+num(r.fee)+' cr</span>'+
   '<h2>Outer pump · night shift</h2>'+
   (listening?pumpReadout('Voss · line open'):
@@ -366,20 +369,22 @@ function updatePumpMonitor(dt){
  if(!s)return;
  const active=s.entry?page==='notebook'&&p?.notebook?.[notebookChoice]===s.entry:
   s.receipt===p?.pumpReceipt&&atPumpDesk();
- if(!active||!$('#pump-caption')){pumpMonitor=null;return}
+ if(!active||!$('#pump-caption')){closePumpCamera(s);pumpMonitor=null;return}
+ openPumpCamera(s);
  if(document.hidden||!s.stage&&AudioDeck.isSpeaking())return;
  const t=s.elapsed+=dt,next=pumpStages[s.stage];
  if(next&&t>=next[0]){
   $('#pump-caption').textContent=next[1];sound('pump-'+next[2],{pan:0});s.stage++;
  }
- const pressure=Math.max(0,Math.round(285*clamp((t-2.4)/4.5,0,1)**2+(t>3?(t<6?9:3)*Math.sin(t*13):0)));
+ const state=outerPumpMotion(t),pressure=state.pressure;
+ drawPumpCamera(s,state);
  if(s.pressure!==pressure){
   s.pressure=pressure;
   $('#pump-gauge').value=pressure;
   $('#pump-head').textContent=pressure+' kPa';
  }
  if(t<10)return;
- const r=s.receipt;pumpMonitor=null;
+ const r=s.receipt;closePumpCamera(s);pumpMonitor=null;
  if(s.entry){
   $('#pump-archive').innerHTML=button('Play pump room recording','pumpplay','act');
   return;

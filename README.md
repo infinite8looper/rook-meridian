@@ -205,9 +205,9 @@ Rank-six custody jobs pay for a living passenger at the station that issued the 
 
 - **Live warrant.** Stop the yard tug. If its pilot asks for terms, hail within 700 m to accept the surrender. Breaking the hull forces an emergency ejection.
 - **Prisoner transfer.** Hail the custody transport. Use **Match transport** to fly alongside while its guard brings the collar up to pressure. Stay within 230 m for twelve seconds of transfer time. The jaws open and the capsule lifts free. If the raiders break the transport first, you have 42 seconds to recover the passenger.
-- **Bring them back.** The payroll courier runs for a real passage. Its tracker marks the exit on your chart. A cruise disruptor can stop the getaway. **Plot escape passage** lets you fly ahead and cut the courier off.
+- **Bring them back.** The payroll courier runs for a real passage. Its tracker marks the exit on your chart. Use **Plot escape passage** to cut the courier off or follow in **Orders** with a loaded cruise disruptor. When the sight reads **DISRUPT**, fire once. Impact starts a five-second countdown. **CLOSE** means you still need to get within 700 m. When **HAIL** lights up, press P or tap **Accept surrender** to recover the original pay sheet with the witness.
 
-Select the loose capsule and tractor it. The target display shows remaining oxygen and seal condition. The occupied capsule locks into the recovery cradle, including when the commercial hold is full. On the transfer and payroll jobs, watch for a retrieval flight near the receiving port. Dock and select **Sign live custody transfer** at Dispatch to collect your fee.
+Select the loose capsule and tractor it. The target display shows remaining oxygen and seal condition. The occupied capsule locks into the recovery cradle, including when the commercial hold is full. On the transfer and payroll jobs, watch for a retrieval flight near the receiving port. Dock at Dispatch and sign the transfer to collect your fee. If you recovered the original, choose whether to attach it to the testimony or return it to the company.
 
 ![The custody transport on the live prisoner warrant](https://infinite8looper.github.io/rook-meridian/previews/prisoner-flight.webp?capture=8a6df0e73361253e)
 
@@ -251,7 +251,7 @@ At Dispatch, **Courier circuit** puts you on a sixteen-gate postal circuit again
 
 ## Installation strikes
 
-At pilot rank 5, look for **Installation strike** at Dispatch. The board charts a route to the listening buoy. Use **Controls → Nav → Plot strike course**, scan the buoy within 550 m, then plot the bearing it gives you. Two gun platforms cover the installation. The fighter pair on the far side can break patrol and attack your support ship.
+At pilot rank 5, look for **Installation strike** at Dispatch. The board charts a route to the listening buoy. Use **Controls → Nav → Plot strike course**, scan the buoy within 550 m, then plot the bearing it gives you. Two gun platforms cover the installation. If a battery is behind you, select it and use **Face** in Orders to turn toward it. The fighter pair on the far side can break patrol and attack your support ship.
 
 | Offer | What to do after silencing the platforms |
 | --- | --- |
@@ -713,6 +713,12 @@ Senet wheels Nell’s panels in through the service entrance. Turn the rack unde
 ![The excavation rack on Tobin’s workbench before Senet signs the receipt](https://infinite8looper.github.io/rook-meridian/previews/tobin-panel-receipt.webp?capture=008ac784a0e5e030)
 
 ![Tobin’s visitors after the transfer of Nell’s finds](https://infinite8looper.github.io/rook-meridian/previews/tobin-senet-signature.webp?capture=47cbccfd6b3193bd)
+
+### The night shift at Cobalt Crossing
+
+While Tobin develops the prints, you can follow Voss’s lead or earn your next rank elsewhere. At Cobalt Crossing, take **Lost consignment** and bring the missing bearings back. After signing the delivery, patch Voss through at Dispatch to watch the pump start. You can replay it from the station’s notebook entry.
+
+On **Bring them back**, recover the original payroll with the courier. Before signing, choose **Inspect original payroll**. Compare token 047 with the marks at the end of each signature. Check the station entry again after you decide who gets the evidence.
 
 ### Hollis’s Wager
 

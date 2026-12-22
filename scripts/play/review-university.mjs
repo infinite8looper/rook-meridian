@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -81,6 +81,25 @@ try{
   await job('return','freight-return','Three sealed cases','Follow Orders back to Cobalt Crossing. Deliver the bearings at Dispatch.',(p,m)=>!p.port&&m.recovery.phase==='return');
   await job('recording','payment','The pump room','Visit Dispatch to hear the line that Receiving left open for Voss.',(p,m)=>!m&&p.shiftDelivered&&p.pumpReceipt&&!p.pumpReceipt.filed);
  }
+ const cobalt=(folder,id,name,title,note,check,action)=>add(folder,id,name,title,note,check,action,5);
+ if(shift)await cobalt(shift,'pump','payment','Outer pump · live line','Watch the pawl lift, then follow the needle and the bleed pipe. Back disconnects the call.',p=>p.pumpReceipt&&!p.pumpReceipt.filed,['dock:dispatch','recoveryhandoff:listen']);
+ if(pay){
+  await cobalt(pay,'custody','ready','Bring them back','The Yellowjacket is loaded. Choose Bring them back at Dispatch to look for Voss’s number.',(p,m)=>!m&&p.pumpReceipt.filed&&p.missiles>0,'dock:dispatch');
+  await cobalt(pay,'contact','contact','The payroll courier','Open Orders and follow the courier. Fire one disruptor on amber. When the timer turns mint, accept the surrender.',(p,m)=>m.arrest.phase==='contact'&&!p.port);
+  await cobalt(pay,'pod','pod','Rescue the witness','Tractor the live capsule before oxygen runs out. The signed original is inside.',(p,m)=>m.arrest.phase==='pod'&&m.arrest.paySheet);
+  const original=(p,m)=>p.port==='Stokes Mining Station'&&m.prisoner&&m.arrest.brass&&m.arrest.paySheet;
+  await cobalt(pay,'wages','register','Six hours for Voss','Inspect token 047 and the twelve signatures. Return to Dispatch and decide where the original goes.',original,['dock:dispatch','payledger']);
+  if(otherPay)await cobalt(otherPay,'company','register','Who gets the evidence?','Try the other decision. Check Cobalt Crossing in the notebook afterwards.',original,'dock:dispatch');
+  await cobalt(pay,'paid','settled','After the hearing','Check how far you are from rank 11. Pick up paid work at Dispatch or trade on your own.',(p,m)=>!m&&p.shiftSettled&&p.rank===10);
+ }
+ if(relief)await cobalt(relief,'battery','guns-east','The second battery','Select the remaining battery in Orders. Use Face when it is behind you. Protect the shift launch.',(p,m)=>!!m.strike.ships.west.down&&!m.strike.ships.east.down);
+ if(cover)await cobalt(cover,'invited','invited','Follow Kade’s lead','Kade has a name. Follow Orders through the relays to the Wager.',(p,m)=>!m&&p.rank>=11&&p.wagerPath.at(-1)==='Dublin');
+ if(approach){
+  await cobalt(approach,'terminal','Dublin-route','The Greenwater relay','Ride the relay past Ivory Crossing Command. The Wager is farther on.',p=>p.system==='Dublin'&&!p.port&&p.wagerCourse);
+  await cobalt(approach,'watch','lounge-door','Hollis on the observation deck','Ask about the watch or offer the fare. Neither choice commits you to the race.',(p,m)=>p.port==='Battleship Wager'&&m.wagerLine===4);
+  await cobalt(approach,'circuit','accepted','Choose the circuit','Launch on the Founders’ circuit or switch to the long course before launch.',(p,m)=>p.port==='Battleship Wager'&&m.wagerTrack==='founders'&&m.wagerRace.phase==='grid');
+ }
+ if(grid)await cobalt(grid,'race','grid','On the starting line','Read the rules. The clock waits until you acknowledge. Follow the first illuminated gate.',(p,m)=>!p.port&&m.wagerRace.phase==='clearance'&&m.wagerTrack==='founders'&&p.hull>90);
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

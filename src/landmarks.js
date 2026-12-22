@@ -4668,7 +4668,7 @@
     ];
     for(let i=0;i<12;i++){
       const z=(5.5-i)*.15,y=cy-rise*Math.sqrt(1-(z/R)**2)-.61;
-      const ox=(rand()-.5)*.064,serial=['047','156','038','512','091','162','238','722','821','054','611','189'][i];
+      const ox=(rand()-.5)*.064,serial=pumpWages[i][0];
       const wear=.83+.23*rand(),brass=shade('#ce9244',wear);
       const chips=Array.from({length:96},()=>rand()<.064?.017+rand()*.026:rand()*.003);
       const rim=(r,d,offset=0)=>Array.from({length:96},(_,k)=>{
@@ -14635,6 +14635,8 @@
     tidalFoundation:(width,heights)=>buildTidalFoundation(width,heights,{mesh,tri}),
     tidalGun:(type,part,spec)=>cache['tidal gun '+(spec?.meshId||type)+part]??=buildTidalGun(type,part,{mesh,tube,box,quad,cap},spec),
     winterGasHull:fine=>cache['Winter Lotus pressure works '+fine]??=buildWinterGasHull(fine,{mesh,box,tube,join,cap}),
+    pumpWages:part=>cache['pump wages '+part]??=buildPumpWages(part,{mesh,quad,box,tube}),
+    outerPump:part=>cache['outer pump '+part]??=buildOuterPump(part,{mesh,quad,tri,tube,cap,box,join,recess,grow,shade}),
     lanternToolHand:side=>cache['tool grip '+side]??=restingCrewHand(side,true),beckfordBulkhead:()=>cache.beckfordBulkhead??=buildBeckfordBulkhead({mesh,box,tube,panel:mappedRoomPanel}),beckfordStage:()=>cache.beckfordStage??=buildBeckfordStage({mesh,tube}),beckfordBulb:(lit=true)=>cache['beckford bulb '+lit]??=buildBeckfordBulb(lit,{mesh,tube}),beckfordLab:()=>cache.beckfordLab??=buildBeckfordLab({mesh,box,tube,quad,join,cap,panel:mappedRoomPanel}),kezStone:()=>cache.kezStone??=buildKezStone(),beckfordStone:(stop=0,lit=true)=>buildBeckfordStone(stop,lit),beckfordBulletin:(right=false)=>cache['beckford bulletin '+right]??=buildBeckfordBulletin(right,{mesh,quad}),cartHub:side=>cache['cart hub '+side]??=buildWorkshopHub(side,{mesh,tube}),hearthMotorPool:()=>cache.hearthMotorPool??=buildHearthMotorPool({mesh,box,tube,join,cap,quad,panel:mappedRoomPanel}),loanerTag:()=>cache.loanerTag??=buildHandoverTag({mesh}),hearthBarTowel:()=>cache.hearthBarTowel??=buildBarTowel({mesh,quad,tube}),hearthBarRoom:()=>cache.hearthBarRoom??=buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel:mappedRoomPanel}),admissionThumb:()=>cache.admissionThumb??=admissionThumb(),admissionReader:state=>cache['arrival reader '+state]??=admissionReader(state),hearthBinding:role=>cache['crew binding '+role]??=hearthBinding(role),hearthCoat:(role,barCollar=false,standing=false)=>cache['arrival coat '+role+(barCollar?' bar':'')+(standing?' standing':'')]??=hearthCoat(role,barCollar,standing),admissionsSleeve:()=>cache.admissionsSleeve??=admissionsSleeve(),
     boothSleeve:(part,role,side)=>cache['booth sleeve '+part+role+side]??=hearthSleeve(part,role,side,false,true),
     boothHead:(role,standing=false)=>cache['booth head '+role+(standing?' standing':'')]??=hearthFittedHead(role,true,standing),
