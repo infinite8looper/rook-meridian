@@ -64,6 +64,11 @@ function collectorFormationRisk(e){
  return e?.outlawRole==='kade'&&s?.collector?.attack&&!s.open&&s.collector.struck==null&&
   flight.auto===e.id&&flight.autoMode==='formation';
 }
+function collectorReturnRange(s,kade){
+ if(!s.collector?.attack||s.open||!kade||kade.dead||kade.docked||p.beckfordDestroyed)return 0;
+ const range=dist(flight.pos,kade.pos);
+ return range>2500?range:0;
+}
 function collectorReadout(e){
  const s=p.mission?.outlaw;
  if(!s?.collector||p.system!==p.mission.system)return '';
@@ -144,7 +149,7 @@ function collectorOpponent(e,s){
 function moveCollectorShip(e,s,dt){
  const u=s.collector,lab=beckfordSite(),gate=surveyGate('Magellan'),gateFix=slateSurveyPoint(-15623,0,84268);
  if(e.outlawRole==='kade'){
-  if(u.leadEscape&&p.beckfordDestroyed&&!u.atGate){
+  if(u.leadEscape&&p.beckfordDestroyed&&!u.atGate&&!(u.waiting&&collectorChallengeArmed(s))){
    if(collectorChallengeArmed(s))followWingSlot(e,dt,[-50,0,50]);
    else{
     const firstEscort=outlawShip('line0');
@@ -273,14 +278,23 @@ function updateCollectorAssault(s,dt){
   if(!s.pursuit&&u.heard.includes('gate')&&startCollectorPursuit(s))save();
   const fix=slateSurveyPoint(-15623,0,84268),distance=dist(flight.pos,fix);
   if(distance<5000&&!u.gaveUp){u.gaveUp=true;save()}
-  if(kade&&dist(kade.pos,fix)<1950)queueFlightOrders(u,'figures');
-  if(kade&&dist(kade.pos,fix)<800&&!u.atGate){u.atGate=true;repairWayfarerHull(kade,.7);queueFlightOrders(u,'crossing','firstThrough');save()}
+  // The chart fix can sit almost a kilometre from the physical ring.
+  // A queued pilot cannot tow a wingmate the last leg to that fix.
+  if(kade){
+   const gate=surveyGate('Magellan');
+   const remaining=Math.min(dist(kade.pos,fix),u.waiting&&gate&&collectorChallengeArmed(s)?dist(kade.pos,gate.pos):Infinity);
+   if(remaining<1950)queueFlightOrders(u,'figures');
+   if(remaining<800&&!u.atGate){u.atGate=true;repairWayfarerHull(kade,.7);queueFlightOrders(u,'crossing','firstThrough');save()}
+  }
   if(!u.cleared&&s.departed&&u.heard.includes('firstThrough')){
    u.cleared=true;save();if(u.waiting){delete u.waiting;maneuver('dock',surveyGate('Magellan'))}
   }
  }
  const range=p.beckfordDestroyed?dist(flight.pos,slateSurveyPoint(-15623,0,84268)):kade?dist(flight.pos,kade.pos):0;
  const limit=p.beckfordDestroyed?12000:6000;
+ // Hand back the cockpit before the last half-kilometre. This also
+ // protects saves made mid-shot with an outbound burn still set.
+ if(!p.beckfordDestroyed&&range>5500&&collectorCameraShot(s)==='final')u.skippedFinal=true;
  if(range>limit){flight.collectorLost=true;mode='dead';AudioDeck.stopVoice();deathPage();return}
  if(!p.beckfordDestroyed&&range>2500&&!u.warned){u.warned=true;notify('Return to Kade · Beckford escort range 6 km',4500)}
  if(range<2200)u.warned=false;

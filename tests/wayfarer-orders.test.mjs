@@ -110,3 +110,19 @@ function pilot(stage){
  const helm=()=>{refreshOrders();const b=$('#pump-helm');return b.hidden?null:b};`);
  return run;
 }
+
+test('breaking formation leaves inertia, cuts thrust and offers a return before losing Beckford',()=>{
+ const run=pilot(3);
+ run(`doAction(helm().dataset.action);
+ const k=outlawShip('kade'),s=outlawState();s.collector.attack=true;
+ flight.speed=97;flight.vel=[0,0,97];flight.throttle=1;
+ doAction(helm().dataset.action);`);
+ assert.ok(run("flight.throttle===0&&flight.speed===97&&flight.vel[2]===97&&!flight.auto"));
+ run("flight.pos=V.add(k.pos,[3200,0,0])");
+ assert.equal(run("helm()?.textContent"),"Return to Kade");
+ assert.match(run("assignmentText()"),/3\.2 \/ 6 km/);
+ run("const returnOrder=helm().dataset.action;doAction(returnOrder);doAction(returnOrder)");
+ assert.ok(run("flight.auto===k.id&&flight.autoMode==='goto'&&!helm()"));
+ run("s.open=true;doAction(returnOrder)");
+ assert.equal(run("helm()?.textContent"),"Take the survey gate");
+});

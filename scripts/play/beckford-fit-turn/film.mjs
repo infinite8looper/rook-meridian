@@ -5,9 +5,9 @@ import {join} from 'node:path';
 import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {last} from './motion.mjs';
-const [van,cast,out,cache,jobs='2']=process.argv.slice(2);
+const [van,cast,out,cache,jobs='2',shot='study']=process.argv.slice(2);
 const count=Number(jobs);
-if(!cache||!Number.isInteger(count)||count<1)throw Error('Pass VAN_08 PILOTS OUT CACHE [JOBS]');
+if(!cache||!Number.isInteger(count)||count<1||!['insert','study'].includes(shot))throw Error('Pass VAN_08 PILOTS OUT CACHE [JOBS] [insert|study]');
 mkdirSync(cache,{recursive:true});
 mkdirSync(out,{recursive:true});
 const work=mkdtempSync(join(cache,'inspection-'));
@@ -24,13 +24,13 @@ try{
   while(next<=last){
    const start=next,end=Math.min(last,start+4);
    next=end+1;
-   for(let i=start;i<=end;i++)await run('room-sample.mjs',cast,work,i);
+   for(let i=start;i<=end;i++)await run('room-sample.mjs',cast,work,i,shot);
    await run('composite.mjs',van,work,start,end);
   }
  });
  const failure=(await Promise.allSettled(workers)).find(x=>x.status==='rejected');
  if(failure)throw failure.reason;
- await run('encode.mjs',work,out);
+ await run('encode.mjs',work,out,shot);
 }finally{
  rmSync(work,{recursive:true});
 }

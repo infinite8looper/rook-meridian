@@ -35715,5 +35715,133 @@
     "excerpt_end_seconds": 2.52,
     "fade_tail_seconds": 0.03,
     "pad_tail_seconds": 0.12
+  },
+  "f532be1f064e40b15cf6.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 2400356570,
+    "speaker": "Writ Seven",
+    "text": "Keep that receipt handy. I\u2019ll be asking for the names of everyone who flew with you today.",
+    "reference_sha256": "255ee4fa31c3ca37a9292ea6d107b196590dd702174a84a58710d667a20b1f1a",
+    "reference_text": "Nami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece.",
+    "edit_segments": [
+      {
+        "source": "8f1288dad4f2798e0708.mp3",
+        "start_seconds": 0,
+        "end_seconds": 2.559,
+        "fade_in_seconds": 0,
+        "fade_out_seconds": 0.044,
+        "gain": 1
+      },
+      {
+        "source": "8f1288dad4f2798e0708.mp3",
+        "start_seconds": 2.935,
+        "end_seconds": null,
+        "fade_in_seconds": 0.02,
+        "fade_out_seconds": 0,
+        "gain": 1
+      }
+    ]
+  },
+  "59477780021f2a230b84.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4174003913,
+    "speaker": "Writ Seven",
+    "text": "You have my receipt for that pilot. There\u2019s money here for both of us if you stand aside.",
+    "reference_sha256": "255ee4fa31c3ca37a9292ea6d107b196590dd702174a84a58710d667a20b1f1a",
+    "reference_text": "Nami Kade, cut your engines. The warrant pays for the ship as well. I\u2019d appreciate finding it in one piece.",
+    "edit_segments": [
+      {
+        "source": "f8ca3ec92601b7187804.mp3",
+        "start_seconds": 0,
+        "end_seconds": 1.922,
+        "fade_in_seconds": 0,
+        "fade_out_seconds": 0.047,
+        "gain": 1
+      },
+      {
+        "source": "f8ca3ec92601b7187804.mp3",
+        "start_seconds": 2.486,
+        "end_seconds": null,
+        "fade_in_seconds": 0.02,
+        "fade_out_seconds": 0,
+        "gain": 1
+      }
+    ]
+  },
+  "ea492532722b1edfe86e.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 1984656580,
+    "speaker": "Nami Kade",
+    "text": "Directorate fighters. They were over Pale Reach, too. Keep them off her people.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "edit_segments": [
+      {
+        "source": "764b74c421b88a9add45.mp3",
+        "start_seconds": 0,
+        "end_seconds": 3.64,
+        "fade_in_seconds": 0,
+        "fade_out_seconds": 0.006,
+        "gain": 1
+      },
+      {
+        "source": "adf14d94f5a7621ae428.mp3",
+        "start_seconds": 0.723,
+        "end_seconds": 0.862,
+        "fade_in_seconds": 0.004,
+        "fade_out_seconds": 0.009,
+        "gain": 0.9
+      },
+      {
+        "source": "764b74c421b88a9add45.mp3",
+        "start_seconds": 3.941,
+        "end_seconds": null,
+        "fade_in_seconds": 0.006,
+        "fade_out_seconds": 0,
+        "gain": 1
+      }
+    ]
+  },
+  "4887d1acc6058d0148ec.mp3": {
+    "engine": "qwen3-tts",
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "revision": "37e955a1deb861c088ae5f3a67043185f3d1a60c",
+    "seed": 4200372031,
+    "speaker": "Nami Kade",
+    "text": "I\u2019m going on to Scholar\u2019s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.",
+    "reference_sha256": "fa5a78951a391e1aadcf88c2ee7bb797b0396590ad7d854cda992d73e90d3e69",
+    "reference_text": "I checked the hospital on Hearth. Lonner's alive. They'll call when he's awake.",
+    "edit_segments": [
+      {
+        "source": "fa5c973f4477e3dc0fa2.mp3",
+        "start_seconds": 0,
+        "end_seconds": 6.403,
+        "fade_in_seconds": 0,
+        "fade_out_seconds": 0.015,
+        "gain": 1
+      },
+      {
+        "source": "fae91cd8867cc7dc3d0d.mp3",
+        "start_seconds": 3.541,
+        "end_seconds": 3.667,
+        "fade_in_seconds": 0.006,
+        "fade_out_seconds": 0.004,
+        "gain": 0.85
+      },
+      {
+        "source": "fa5c973f4477e3dc0fa2.mp3",
+        "start_seconds": 6.668,
+        "end_seconds": null,
+        "fade_in_seconds": 0.004,
+        "fade_out_seconds": 0,
+        "gain": 1
+      }
+    ]
   }
 }

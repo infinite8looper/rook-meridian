@@ -2377,18 +2377,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .ward-board:before,.ward-board:after{content:"";pointer-events:none;position:absolute;left:9px;right:9px;height:11px;background:radial-gradient(circle at 6px,#322f28 1px,#928972 2px,#474239 4px,#10100f 5px,transparent 6px) left/12px 11px no-repeat,radial-gradient(circle at 6px,#322f28 1px,#928972 2px,#474239 4px,#10100f 5px,transparent 6px) right/12px 11px no-repeat}
 .ward-board:before{top:9px}.ward-board:after{bottom:9px}
 .ward-label{display:flex;justify-content:space-between;margin:0 14px 6px;font:700 clamp(10px,1.6vw,14px) var(--mono);text-transform:uppercase;letter-spacing:2px;color:#efd8ab;text-shadow:0 1px 1px black}
-.ward-lines{display:grid;grid-template-columns:32% 33% 35%;height:clamp(198px,34vh,288px);margin-bottom:20px}
-.ward-lines>div{display:grid;grid-template-rows:repeat(3,1fr)}
-.ward-lines svg{width:100%;height:100%;overflow:visible;pointer-events:none;background:repeating-linear-gradient(0deg,#0a0c0d33 0 1px,transparent 1px 6px);box-shadow:inset 0 0 14px #0006}
+/* The SVG's intrinsic 2:3 ratio must not push the jacks down over the readout. */
+.ward-lines{display:grid;grid-template-columns:32% 33% 35%;grid-template-rows:minmax(0,1fr);height:clamp(198px,34vh,288px);margin-bottom:20px}
+.ward-lines>div{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));grid-template-columns:minmax(0,1fr)}
+.ward-lines svg{width:100%;height:100%;min-height:0;overflow:visible;pointer-events:none;
+ background:radial-gradient(ellipse at center,#0c1b21aa,#0c141bb8),repeating-linear-gradient(0deg,#0a0c0d66 0 2px,transparent 2px 6px);
+ box-shadow:inset 0 3px 13px #000b,0 1px #abbea741;border-radius:3px}
 .ward-cord{fill:none;filter:drop-shadow(1px 6px 3px #000a)}
 .ward-cord path{stroke:#171311;stroke-width:12px;vector-effect:non-scaling-stroke}
 .ward-cord path+path{stroke:#b27532;stroke-width:9px}
 .ward-cord path+path+path{stroke:#f0b759;stroke-width:5px;stroke-dasharray:2 3}
-.ward-cord:nth-child(2) path+path{stroke:#307772}.ward-cord:nth-child(2) path+path+path{stroke:#76bcb2}
-.ward-cord:nth-child(3) path+path{stroke:#8d4536}.ward-cord:nth-child(3) path+path+path{stroke:#ee9877}
+.ward-cord[data-jack="1"] path+path{stroke:#307772}.ward-cord[data-jack="1"] path+path+path{stroke:#76bcb2}
+.ward-cord[data-jack="2"] path+path{stroke:#8d4536}.ward-cord[data-jack="2"] path+path+path{stroke:#ee9877}
 .ward-lines .ward-row{align-self:center;display:flex;position:relative;height:80%;padding:4px 6px;align-items:center;justify-content:center;flex-direction:column;gap:3px;color:#ebe4cd;border-radius:5px;border:1px solid #091319;box-shadow:inset 0 1px #b4b79970,0 2px 1px #121917;
  background:linear-gradient(#34474a,#192831);opacity:1;text-transform:none;letter-spacing:0;font:600 clamp(13px,1.7vw,18px) var(--display)}
-.ward-lines .ward-row small{font:500 clamp(10px,1.3vw,14px) var(--mono);color:#9bb6bf}
+.ward-lines .ward-row b{padding:0;text-shadow:0 1px 2px #12110c}
+.ward-lines .ward-row small{font:500 clamp(10px,1.3vw,14px) var(--mono);color:#b2c5cb}
+.ward-lines .ward-row.live{border-color:#c59250;background:linear-gradient(#374a4e,#1a262c);box-shadow:inset 3px 0 #ffcc6d,0 2px 2px #0009}
+.ward-lines .ward-row.linked{background:linear-gradient(#294f4e,#132d35);box-shadow:inset 0 1px #71aea583,0 2px 1px #121917}
 .ward-row i{position:absolute;width:23px;height:23px;right:-11px;border-radius:50%;z-index:1;box-shadow:1px 2px 4px #000c;
  background:radial-gradient(circle,var(--pin) 0 26%,#080a09 29% 37%,#875528 41%,#ffde89 56%,#976630 61%,#141611 63% 69%,transparent 70%)}
 button.ward-row i{right:auto;left:-11px}
@@ -2400,7 +2406,11 @@ button.ward-row i{right:auto;left:-11px}
 .ward-row.live{--pin:#fff79c}.ward-row.live small{color:#ffcf62}
 .ward-row.live i{animation:ward-call 1.3s infinite}
 @keyframes ward-call{45%,65%{box-shadow:0 0 18px 4px #ffbe4baa}}
-.ward-dial{text-align:center;padding:10px 7px;background:#111f1b;border:1px solid #677365;border-radius:3px;box-shadow:inset 0 3px 8px #030906;color:#aff3bd;font:600 clamp(12px,1.45vw,16px) var(--mono);text-shadow:0 0 6px #61f67b66}
+.ward-dial{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;text-align:center;padding:9px 14px;
+ background:repeating-linear-gradient(transparent 0 2px,#071f1a55 2px 3px),linear-gradient(#10231d,#172e26);
+ border:1px solid #677365;border-radius:4px;box-shadow:inset 0 3px 8px #030906;color:#aff3bd;font:600 clamp(12px,1.45vw,16px)/1.2 var(--mono);text-shadow:0 0 6px #61f67b66}
+.ward-dial b{border-left:1px solid #649677;padding-left:.8em;white-space:nowrap;letter-spacing:.05em}
+.ward-dial.retry span{color:#ffd68d;text-shadow:0 0 6px #ff921866}
 @media(max-width:560px){
  .ward-lines{grid-template-columns:32% 24% 44%}
  .ward-lines .ward-row{padding:3px 8px 3px 1px}
@@ -2409,23 +2419,41 @@ button.ward-row i{right:auto;left:-11px}
  .ward-call .hearth-dialogue{padding:10px 12px}
  .ward-label{letter-spacing:1px}
 }
-@media(max-height:540px) and (min-width:640px){
- #ui.ward-call{display:grid;grid-template-columns:54% 1fr;grid-template-rows:auto 1fr;align-items:center;padding:10px}
+@media(max-height:640px) and (orientation:landscape){
+ #ui.ward-call{display:grid;grid-template-columns:54% minmax(0,1fr);grid-template-rows:auto 1fr;align-items:center;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
  .ward-call .hearth-top{grid-column:1/-1;align-items:center}
  .ward-call .hearth-top h1{font-size:20px}
  .ward-call .hearth-dialogue{padding:10px}
  .ward-call .hearth-dialogue p{font-size:15px;line-height:1.2}
- .ward-call .ward-board{padding:12px 13px 15px}
- .ward-lines{height:165px;grid-template-columns:30% 28% 42%;margin-bottom:14px}
+ .ward-call .ward-board{padding:12px 15px 15px}
+ .ward-lines{height:clamp(165px,44vh,245px);grid-template-columns:30% 28% 42%;margin-bottom:14px}
  .ward-label{font-size:10px}
- .ward-dial{padding:6px;font-size:12px}
- .ward-lines .ward-row{font-size:13px}.ward-lines .ward-row small{font-size:10px}
+ .ward-dial{padding:6px 9px;font-size:12px}
+ .ward-lines .ward-row{font-size:14px}.ward-lines .ward-row small{font-size:11px}
+ .ward-meter{width:20%}
+}
+@media(orientation:landscape) and (max-width:710px), (orientation:landscape) and (max-height:358px){
+ #ui.ward-call{gap:7px;padding-block:6px}
+ .ward-call .hearth-top .eyebrow{font-size:10px}
+ .ward-call .hearth-top h1{margin:0;font-size:18px}
+ .ward-call .ward-board{padding:8px 12px 12px}
+ .ward-call .ward-label{margin:0 11px 3px;font-size:10px;letter-spacing:0}
+ .ward-lines{height:151px;grid-template-columns:31% 24% 45%;margin-bottom:9px}
+ .ward-lines .ward-row{height:88%;font-size:13px;gap:2px}
+ .ward-lines .ward-row small{font-size:10px}
+ .ward-lines .ward-row i{width:18px;height:18px;right:-9px}
+ .ward-lines button.ward-row i{left:-9px;right:auto}
+ .ward-dial{padding:5px 6px;gap:3px;font-size:11px}
+ .ward-call .hearth-dialogue{padding:8px}
+ .ward-call .hearth-dialogue .eyebrow{font-size:10px;letter-spacing:1px}
+ .ward-call .hearth-dialogue p{margin:.3rem 0 .5rem;font-size:14px}
+ .ward-call .hearth-dialogue .actions{gap:5px}
+ .ward-call .hearth-dialogue button{padding:5px 8px;font-size:12px;min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){.ward-row.live i{animation:none;box-shadow:0 0 12px #ffbe4b}}
 .ward-label{align-items:center}
 .ward-meter{width:24%;max-width:128px;background:radial-gradient(ellipse at bottom,#fff0b7,#dbb06b 80%);border:3px solid #171d1c;border-radius:6px;box-shadow:0 1px #dac08490,inset 0 2px 6px #391d0c9c;fill:#443824;font:800 10px var(--mono);text-shadow:none}
 @media(max-width:430px){.ward-label{margin-inline:4px;letter-spacing:0}}
-@media(max-height:540px) and (min-width:640px){.ward-meter{width:20%}}
 
 /* Juniper Crossing · forwarding cards */
 .post-route{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0;list-style:none}
@@ -2893,6 +2921,16 @@ button.ward-row i{right:auto;left:-11px}
   & .console-sensor:enabled:not(.console-bearing){color:#ffe1a4;border:2px solid #d69e56;background:linear-gradient(#423628,#211e18)}
   & .console-bearing{flex:0 1 155px;min-width:var(--deck-touch,44px)}
  }
+ /* A live helm command takes the full lower row. Grow the radio toward
+    the windscreen so the threat strip and the touch keys stay separate. */
+ #ui.flight .deck-center:has(.flight-console[data-open=false] .console-sensor):has(.comms:not(.hidden)){
+  overflow:visible;grid-template-rows:max-content auto;align-content:end;
+  &>canvas{display:none}
+  &>.deck-radio{position:relative;top:auto;max-height:140px;background:#091c20f5;touch-action:pan-y}
+  &>.deck-threat:not([hidden])+.deck-radio{margin-top:48px}
+  & .comms:not(.hidden){font-size:22px;line-height:1.13;padding:6px 12px}
+  & .comms .minilabel{font-size:16px;margin-bottom:2px}
+ }
  .deck-center:has(.flight-console[data-open=false] .console-sensor):has(>.courier-clock:not([hidden])){
   grid-template-columns:minmax(0,2fr) minmax(0,1fr);
   &>.flight-console[data-open=false]:has(.console-sensor){grid-column:1;width:auto;justify-self:stretch}
@@ -3117,3 +3155,40 @@ button.ward-row i{right:auto;left:-11px}
 }
 #backdrop.ashby-plate{background-color:#051018;background-position:center top;background-repeat:no-repeat;background-size:cover,min(100vw,205vh) auto}
 @media(max-aspect-ratio:3/2){#backdrop.ashby-plate{background-size:cover,auto 85%;background-position:center top,center 12%}}
+
+/* Beckford. Keep the optics in the open part of the frame. */
+#ui.beckford-visit{padding:clamp(10px,2vw,32px) max(14px,env(safe-area-inset-right),2vw) max(10px,env(safe-area-inset-bottom),1.7vh) max(14px,env(safe-area-inset-left),2vw)}
+.beckford-turn{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:54% 67%;background:#080d10;pointer-events:none}
+.beckford-visit :is(.hearth-top,.hearth-dialogue){position:relative}
+.beckford-turn~.hearth-top>div{visibility:hidden}
+.beckford-visit .hearth-top h1{font-size:clamp(20px,2vw,32px)}
+.beckford-visit .hearth-top>div{filter:drop-shadow(0 1px 6px #0c0e0e)}
+.beckford-visit .hearth-dialogue{width:min(100%,1060px);border-color:#f0c78f}
+.beckford-visit .hearth-dialogue p{line-height:1.32}
+.beckford-wire{align-self:center;position:relative;width:min(68vw,70vh,680px);background:linear-gradient(115deg,#0e1e22,#121a21);color:#adcac4;box-shadow:0 0 0 2px #8b7961,0 14px 46px #030605d9,0 0 0 100vmax #0010198c;border:5px solid #192529;border-radius:10px;overflow:hidden;margin:6px 0;font:600 clamp(11px,1vw,16px) var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.beckford-wire img{display:block;width:100%;height:clamp(60px,32dvh,360px);object-fit:cover;object-position:50% 49%}
+.beckford-wire :is(figcaption,div){display:flex;justify-content:space-between;padding:.55em 1em}
+.beckford-wire b{color:#f5b980}
+.beckford-wire div{padding-inline:9%}
+.beckford-visit:has(.beckford-wire) .hearth-top{z-index:1}
+@media(max-height:600px),(max-width:860px){
+ #ui.beckford-visit{padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+ .beckford-visit .hearth-top h1{display:none}
+ .beckford-visit .hearth-top .eyebrow{font-size:10px}
+ .beckford-visit .hearth-dialogue{padding:6px 10px}
+ .beckford-visit .hearth-dialogue p{display:inline;font-size:14px;line-height:1.22}
+ .beckford-visit .hearth-dialogue .eyebrow{display:inline;font-size:10px;margin-right:8px}
+ .beckford-visit .hearth-dialogue .actions{gap:6px;margin-top:5px}
+ #ui.beckford-visit button{padding:5px 9px;min-height:36px;font-size:13px}
+ .beckford-visit .hearth-inspection-readout{font-size:13px;margin:0}
+ .beckford-visit .hearth-dialogue .timing-strip{font-size:12px;padding:3px;margin:2px 0}
+ .beckford-visit .hearth-dialogue{line-height:1.15}
+ .beckford-visit .beckford-turn{height:min(100%,50vw);object-position:54% 50%;box-shadow:0 0 0 100vh #081017}
+ .beckford-wire{width:min(60vw,62vh);border-width:2px}
+ .beckford-wire img{height:26dvh}
+ .beckford-wire :is(figcaption,div){padding-block:3px;font-size:10px}
+}
+@media(max-width:690px) and (orientation:landscape){
+ #ui.beckford-visit button{font-size:12px;padding:5px 6px}
+ .beckford-visit .hearth-dialogue .actions{gap:4px}
+}

@@ -1,9 +1,11 @@
 import {readFileSync,writeFileSync,copyFileSync,renameSync} from 'node:fs';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {fps,last} from './motion.mjs';
+import {fps as studyRate,last} from './motion.mjs';
+import {game} from '../../game-vm.mjs';
 
-const [work,out]=process.argv.slice(2);
+const [work,out,shot]=process.argv.slice(2),insert=shot==='insert';
+const fps=insert?game()('beckfordInsert.fps'):studyRate;
 const coverage=[],distance=(a,b)=>Math.hypot(...a.map((v,i)=>b[i]-v));
 for(let i=0;i<=last;i++){
  const {eyes,coverage:visible,counts}=JSON.parse(readFileSync(join(work,i+'.actor.json')));
@@ -17,7 +19,7 @@ for(let i=0;i<=last;i++){
 }
 const clip=join(work,'turn.mp4');
 execFileSync('ffmpeg',['-v','error','-y','-framerate',String(fps),'-start_number','0','-i',join(work,'%d.png'),
- '-frames:v',String(coverage.length),'-vf','scale=1152:648:flags=lanczos,setsar=1',
+ '-frames:v',String(coverage.length),'-vf',insert?'crop=1672:940:0:0,setsar=1':'scale=1152:648:flags=lanczos,setsar=1',
  '-an','-c:v','libx264','-crf','14','-pix_fmt','yuv420p','-movflags','+faststart',clip]);
 const probe=JSON.parse(execFileSync('ffprobe',['-v','error','-select_streams','v:0','-count_frames','-show_entries',
  'stream=width,height,nb_read_frames,avg_frame_rate','-of','json',clip])).streams[0];
@@ -28,7 +30,9 @@ console.log(probe);
 const bytes=probe.width*probe.height;
 const gray=execFileSync('ffmpeg',['-v','error','-i',clip,'-pix_fmt','gray','-f','rawvideo','pipe:1'],{maxBuffer:bytes*(coverage.length+1)});
 if(gray.length!==bytes*coverage.length)throw Error('Missing decoded sample');
-const regions={eyes:[635,229,757,306],grip:[515,218,658,362],stone:[562,326,723,464],window:[521,29,749,99]};
+const regions=insert?
+ {eyes:[970,270,1230,420],grip:[680,296,977,538],stone:[756,485,1042,708],mouth:[990,443,1165,545]}:
+ {eyes:[635,229,757,306],grip:[515,218,658,362],stone:[562,326,723,464],window:[521,29,749,99]};
 for(let i=1;i<coverage.length;i++){
  const change=coverage[i].meanLumaChange={};
  for(const [name,[l,t,r,b]] of Object.entries(regions)){
@@ -43,5 +47,5 @@ for(let i=1;i<coverage.length;i++){
 for(const i of [0,15,30,45])copyFileSync(join(work,i+'.png'),join(out,'frame-'+i+'.png'));
 writeFileSync(join(out,'motion.json'),JSON.stringify({probe,regions,coverage},null,1)+'\n');
 copyFileSync(clip,join(out,'.turn-build.mp4'));
-renameSync(join(out,'.turn-build.mp4'),join(out,'turn.mp4'));
-copyFileSync('scripts/play/beckford-fit-turn/review.html.in',join(out,'index.html'));
+renameSync(join(out,'.turn-build.mp4'),join(out,insert?'beckford-turn.mp4':'turn.mp4'));
+if(!insert)copyFileSync('scripts/play/beckford-fit-turn/review.html.in',join(out,'index.html'));

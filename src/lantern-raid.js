@@ -3,9 +3,9 @@
 const lanternBatteryFixes=[[-18677,0,-8364],[-21584,0,-8876],[-20091,0,-11758]];
 const raidWingFixes=[[-21522,2600,-11066],[-21522,2650,-11066]];
 const raidLineSeconds={
- twoFixes:7.2, home:6.6, newPrice:5.7, papers:4.3, second:6.1, scramble:7, challenge:6.24, artifact:4.5,
+ twoFixes:7.2, home:6.6, newPrice:5.7, papers:4.3, second:6.1, scramble:7, challenge:6.24, artifact:4.24,
  batteryNet:5.04, rescueDeck:4.64, refusal:4.56,
- mineHit:5.9, firstDown:4.24, secondDown:3.52, fieldClear:4.96, farewell:7.6, split:7.4, wait:3.6, promise:2.5
+ mineHit:5.9, firstDown:4.24, secondDown:3.52, fieldClear:4.96, farewell:7.6, split:7.22, wait:3.6, promise:2.5
 };
 const hoistCalls=['Hoist One','Hoist Two','Hoist Three','Hoist Four','Hoist Five','Hoist Six'];
 

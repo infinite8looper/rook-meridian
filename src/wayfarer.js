@@ -28,7 +28,7 @@ const wayfarerTalk={
  shadows:['Kade','Four pairs on the scope. Look behind us, Rook. Two of them have already crossed our wake.'],
  answerWrit:['Kade','Read the bottom of that warrant, Rook. There’s a price for the engines and no price for the crew. Break off.'],
  driveOrder:['Writ Seven','Leave their cabins alone. I need both drive numbers legible when I file the claim.'],
- receipt:['Writ Seven','Keep that receipt handy, Bell. I’ll be asking for the names of everyone who flew with you today.'],
+ receipt:['Writ Seven','Keep that receipt handy. I’ll be asking for the names of everyone who flew with you today.'],
  owe:['Kade','You could have let them take us. Why put your people through that for strangers?'],
  daughterFour:['Mair Bell','She counts us twice. Four cutters and two visitors tonight. If she asks your names, tell her I already know them.'],
  lanternChart:['Mair Bell','See the cut in the ice below that long shadow? My father sank the first shaft there. The old ore lift still runs. Follow my lights.'],
@@ -38,7 +38,7 @@ const wayfarerTalk={
  bounty:['Writ Seven','Nami Kade, cut your engines. The warrant pays for the ship as well. I’d appreciate finding it in one piece.'],
  beware:['Elias Rook','Two on your tail. That one under your wing is lining up on the drive.'],
  shelter:['Mair Bell','Writ Seven, you’re inside our markers. Last winter you took my tow pilot with a paying passenger aboard. You can go home empty today.'],
- decline:['Writ Seven','You have my receipt for that pilot, Bell. There’s money here for both of us if you stand aside.'],
+ decline:['Writ Seven','You have my receipt for that pilot. There’s money here for both of us if you stand aside.'],
  join:['Mair Bell','I had to tell his little girl where he’d gone. Cutters, break them off those two ships.'],
  clearWrit:['Kade','My scope’s clear.'],
  hiddenShaft:['Mair Bell','The Navy still lists our shaft as flooded. We take ships through the old lift. You can work on your engines there in peace.'],
@@ -65,9 +65,9 @@ const wayfarerTalk={
  mineHit:['Mair Bell','The comms gallery’s burning. I can hear you on the hoist line. Keep transmitting.'],
  home:['Elias Rook','There’s an equipment man on Greyhaven. He kept a bed over the shop for me for nine years. I know which stair creaks.'],
  second:['Mair Bell','Four heavy ships just cleared the ice. Those aren’t warrant boats. They’re coming straight for the lantern.'],
- artifact:['Kade','Directorate fighters. They were over Pale Reach, too. Keep them off Bell’s people.'],
+ artifact:['Kade','Directorate fighters. They were over Pale Reach, too. Keep them off her people.'],
  farewell:['Mair Bell','That last ship broke up outside our markers. You have both fixes. The next time you see a lamp in this field you’ll know whose it is.'],
- split:['Kade','I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything Bell did for us.'],
+ split:['Kade','I’m going on to Scholar’s Reach for Quill. Go to your friend on Greyhaven. Two ships taking the same hole will undo everything she did for us.'],
  wait:['Elias Rook','Nami. When you get there, call me. You don’t have to have news.'],
  promise:['Kade','All right. Even if I’ve got nothing. I’ll call.'],
  outlawNews:['Kade','Rook, Ward reached me on the capital relay. They’ve sealed the evidence rooms and put our faces on every patrol screen. Your old registration is in that bulletin.'],
@@ -299,6 +299,7 @@ function wayfarerHelmControl(){
   if(s.collector.waiting)return;
   if(s.open)return order('dock','Take the survey gate',surveyGate('Magellan'));
   if(!s.collector.attack)return order('wing','Form up with Kade',kade);
+  if(collectorReturnRange(s,kade))return order('goto','Return to Kade',kade);
   if(s.collector.struck==null&&collectorFormationRisk(kade))
    return {key:'manual',label:'Break formation',id:kade.id,action:'wayfarerhelm:manual/'+m.step+'/'+kade.id};
   return;
@@ -359,7 +360,13 @@ function outlawOrders(){
   const kade=outlawShip('kade'),joined=kade&&flight.auto===kade.id&&flight.autoMode==='formation';
   return ['Stay with Kade at the lower collar.',joined?'In formation · listen for the patrol’s decision.':'Select Kade → Formation (F4) while Van Esch answers.'];
  }
- if(s.collector?.attack&&!s.open&&s.collector.struck==null)return ['Cover Kade’s turn at the collar.','Break formation and keep moving within 2.5 km of Kade.'];
+ if(s.collector?.attack&&!s.open){
+  const kade=outlawShip('kade'),range=collectorReturnRange(s,kade);
+  if(range)return ['Return to Kade · '+(range/1000).toFixed(1)+' / 6 km',
+   flight.auto===kade.id?'Closing on Kade. Keep moving when you reach her.':'Select Return to Kade before you lose the escort.'];
+  if(s.collector.struck==null)return ['Cover Kade’s turn at the collar.',
+   collectorFormationRisk(kade)?'Break formation and keep moving within 2.5 km of Kade.':'Strafe to dodge fire. Stay within 2.5 km of Kade.'];
+ }
  if(s.collector&&!s.open&&s.collector.struck!=null)return ['Stand clear of Beckford.','The lab has been hit. Stay near Kade for an escape route.'];
  if(s.collector&&s.open){
   const gate=surveyGate('Magellan'),following=gate&&flight.auto===gate.id&&flight.autoMode==='dock';

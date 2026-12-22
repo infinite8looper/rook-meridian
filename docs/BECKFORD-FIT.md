@@ -2,7 +2,7 @@
 
 [Watch the stone turn](http://127.0.0.1:9222/beckford/turn/index.html#film) · [Second guide, pose fit and motion checks](reference/beckford-fit/turn/README.md)
 
-Chapter 4, Beckford Research Station, collection laboratory. Van Esch examines the Kez stone in the company of Elias Rook and Nami Kade. The other faces are their arrest bulletin. The room and dialogue come from the game, including the first lamp cue after the bulletin. This is an offline study of the painted handheld inspection. The production scene uses a mounted loupe and a rotating specimen stage.
+Chapter 4, Beckford Research Station, collection laboratory. Van Esch examines the Kez stone in the company of Elias Rook and Nami Kade. The other faces are their arrest bulletin. The room and dialogue come from the game, including the first lamp cue after the bulletin. The [production visit](BECKFORD-VISIT.md) uses a closer second render of the handheld inspection for Van Esch’s demonstration. Players can then examine the specimen on the mounted stage.
 
 [Local comparison](http://127.0.0.1:9222/beckford/index.html) uses the Hearth review server. Compare, switch between the guide and the 3D still with the arrow keys, or inspect the left and right cameras at 17 degrees. Enable Landmarks to see the marked painting coordinates and their projected counterparts.
 
@@ -43,4 +43,18 @@ cmp "$work/poses.json" docs/reference/beckford-fit/posture.json
 - The VM retains the actual room and equipment. Reblock the equipment by construction groups, including the unfolded optical barrel, the warrant monitor, the turned lamp, the bench and the exterior collection arms. Rebuild the cup and lamp normals after rotation. Retain the stone's facets and compute warm beam falloff from the emitter's position and axis, with bounce from the stone onto the beard. A depth test restricts the violet inclusion to the actual visible mineral.
 - The JSON reports the tested triangle pairs, nearest hand vertex to each contact surface, arm lengths before and after posing, projected guide marks and camera. Measure contacts even when no triangles cross. Watch for gaps in the side views. A low landmark error can coexist with a poor grip.
 
-The check covers selected upper-body and principal prop triangles at a single pose. It excludes hidden lower-body and chair contact, strand self-intersections, secondary trim and the added small desk details. The pilot models and new coat sleeve are still imperfect matches to the painting. The exterior and lamp materials remain simplified. Dialogue, lip sync and in-game replacement are separate work.
+The check covers selected upper-body and principal prop triangles at a single pose. It excludes hidden lower-body and chair contact, strand self-intersections, secondary trim and the added small desk details. The pilot models and new coat sleeve are still imperfect matches to the painting. The exterior and lamp materials remain simplified. The short demonstration below uses the recorded jaw envelope. The remaining dialogue and detailed lip shapes still need work.
+
+## From the fitted turn to the production cut
+
+Use the same van and cast paths as above. The development branch holds the offline fitting tools. Run from that checkout. Choose a fresh study output and leave the original comparison untouched.
+
+```sh
+node scripts/play/beckford-fit-turn/film.mjs "$van" "$cast" "$work/insert" "$work/cache" 2 insert
+node --test tests/beckford-fit-*.test.mjs
+```
+
+1. Check both image guides and the neutral cast, then keep the fitted body positions and arm lengths. Reproject the geometry at 1.38 times the original focal length aimed at (−.049, 1.012, −.104) metres. The stone, glass, eyes, material masks and hair all share this view.
+2. Check the line against the recording. Here the demonstration occupies seconds 3.89 to 6.33. Sample the 20 Hz voice envelope with a short anticipatory filter before moving the pivoted jaw, teeth, lower gum and beard. A changed take requires retiming. The volume envelope cannot convey precise consonants.
+3. Review the native 1672 × 940 film, the hand and eye coverage, the luminance changes in motion.json and the contact tests. Keep 61 poses. The insert runs at 25 fps to fit the speech. The original one-second 60 Hz study remains separately reproducible.
+4. After visual review, copy beckford-turn.mp4 into assets/cast. Run tests/beckford-screening.test.mjs and the two [browser visits](BECKFORD-VISIT.md). Check Replay, interruption, wide screens and short landscape screens. A decoder or timing failure must leave the controls usable.

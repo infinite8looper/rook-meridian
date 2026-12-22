@@ -95,3 +95,29 @@ test('an early gate request confirms the queue, survives Continue and releases o
  assert.ok(run('!u().waiting'));
  assert.match(run('assignmentText()'),/Objective.*Dock/);
 });
+
+test('a queued pilot at the physical ring releases Kade from her wing slot even outside the chart fix',()=>{
+ const run=siege();
+ run(`p.beckfordReferral=true;u().skippedOpening=true;age(15);age(31);s().open=true;u().leadEscape=true;
+ const gate=surveyGate('Magellan'),away=V.unit(V.sub(gate.pos,fix()));
+ flight.pos=V.add(gate.pos,V.mul(away,100));
+ holdOutlawRoute(gate);
+ kade().pos=V.add(gate.pos,V.mul(away,160));
+ const outside=dist(kade().pos,fix())>800;
+ again();age(32);`);
+ assert.ok(run("outside&&u().waiting&&u().atGate"));
+ run("u().heard.push('firstThrough');kade().pos=surveyGate('Magellan').pos.slice();moveCollectorShip(kade(),s(),.05);age(33)");
+ assert.ok(run("s().departed&&u().cleared&&!u().waiting&&flight.autoMode==='dock'"));
+});
+
+test('the pressure hull cutaway damps an outbound burn without stopping the attack clock',()=>{
+ const run=siege();
+ run(`u().skippedOpening=true;age(7.1);const start=kade().pos.slice();
+ flight.pos=V.add(start,[5400,0,0]);flight.vel=[94,0,0];flight.speed=94;flight.throttle=1;
+ const cut=collectorCameraShot(s());
+ for(let i=0;i<80;i++)updateFlight(.05);`);
+ assert.equal(run('cut'),'final');
+ assert.ok(run("mode==='flight'&&s().age>11&&flight.speed<1&&dist(flight.pos,start)<5450"));
+ run("flight.pos=V.add(kade().pos,[5640,0,0]);age(12)");
+ assert.ok(run("mode==='flight'&&u().skippedFinal&&!collectorCameraShot(s())&&outlawOrders()[0].includes('Return to Kade')"));
+});
