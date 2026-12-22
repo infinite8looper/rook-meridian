@@ -646,7 +646,7 @@ class DeckRaster {
      const height=p[i+1]+2.2;
      if(height>.49&&height<.526||height>.778&&height<.782||height>1.078&&height<1.084)floor=obj.deckLight;
    }
-   const glazing=mode===0&&(e[i/3]===-1||e[i/3]===-1.25);
+   const glazing=mode===0&&(e[i/3]===-1||e[i/3]===-1.25||e[i/3]===-1.375);
    const pod=enamel&&mesh.caseFaces[i/9];
    const grain=!mapped&&!glazing&&e[i/3]<=0&&(metal||mode===12||cloth&&e[i/3]<0)?pod?enamel:detail:null;
    // Project in local coordinates so the plate and twill grain follow moving parts.

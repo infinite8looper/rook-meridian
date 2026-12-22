@@ -678,6 +678,8 @@ function initialPortDisplay(){
  const m=p?.mission;
  if(m?.arrest||m?.strike||m?.recovery||(!m&&p?.wagerCourse)||
     m&&['boardPrisoner','boardStrike','freightRecovery','wagerRace'].includes(step()?.kind))return 'orders';
+ // The convoy's formation, crossing and berth controls live here.
+ if(m&&['greyRun','iceRun','relayRun','fleetRun','refugeRun'].includes(step()?.expedition))return 'orders';
  // Listening posts, scans and the rescue cradle share the Orders control.
  // The deck mounts during launch, before buildFieldSurvey creates the sites.
  if(p?.mission&&(p.mission.fieldSurvey||step()?.kind==='fieldSurvey'||p.mission.def?.patrolCall?.ward))return 'orders';

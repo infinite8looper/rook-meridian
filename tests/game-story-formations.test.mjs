@@ -972,7 +972,7 @@ test('the methane departure keeps Tobin at the gate and holds each fleet reveal 
  assert.equal(run('groups.join()'),'1,3,7,8,12');
 });
 
-test('Shear torpedoes use their mounted rails and recover a mid-salvo save before the transports escape',()=>{
+test('Legacy Shear torpedoes use their mounted rails and recover a mid-salvo save before the transports escape',()=>{
  const run=game(true);
  run(`const storage=new Map();localStorage.getItem=k=>storage.get(k)||null;localStorage.setItem=(k,v)=>storage.set(k,v);
  p=newPilot('classic');Object.assign(p,{system:'Tau-29',chapter:6,port:null,mission:{source:'story',step:5,index:6,n:0,system:'Tau-29',krellRevision:3}});
@@ -981,7 +981,10 @@ test('Shear torpedoes use their mounted rails and recover a mid-salvo save befor
  const wing=expeditionShips().filter(e=>e.shearRail).length===4;let lead=expeditionShip('shear0'),flag=expeditionShip('sundial');
  for(let i=0;i<500;i++)for(const e of expeditionShips().filter(e=>e.shearRail))moveFieldShip(e,s,.05);
  const meshes=[];visitNpcEquipment(lead,{mesh:key=>meshes.push(key)});const loaded=meshes.includes('rack-missile-torpedo');
- const rail=shearRack(lead),hull=flag.health; r.heard.push('shearPicket');fieldFight(s,.1);
+ const rail=shearRack(lead),hull=flag.health;
+ // Campaign records written before the timed salvo already had the
+ // first launch authorised when Palinode stopped speaking.
+ r.heard.push('shearPicket');r.firing=true;r.interceptAt=s.age;fieldFight(s,.1);
  const surface=orientedMeshContact(vesselHullMesh(flag),flag.pos,V.basis(flag.yaw,flag.pitch,flag.roll),flag.scale,rail.pos,rail.basis[2],1600);
  const launched=dist(rail.pos,s.salvo.shear0.from)<.001&&dist(s.salvo.shear0.to,V.add(rail.pos,V.mul(rail.basis[2],surface.distance)))<.00001&&s.salvo.shear0.t>0&&!s.salvo.shear0.hit;
  const body=missileBody('torpedo'),jet=[],scale=s.salvo.shear0.bodyScale;
@@ -1008,6 +1011,11 @@ test('Shear torpedoes use their mounted rails and recover a mid-salvo save befor
    !damage.gas.length||damage.gas.some(g=>!g.pos.every(Number.isFinite)||g.a<0||g.a>1))throw Error('Breach missed the hull');
  save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;flag=expeditionShip('sundial');
  if(JSON.stringify(damage)!==JSON.stringify(scars()))throw Error('Hull damage jumped on Continue');
+ const oldShot=s.salvo.shear0,oldHealth=flag.health;
+ oldShot.to=V.mix(oldShot.from,oldShot.to,1.002);
+ oldShot.plate={at:[0,0,0],normal:[0,1,0]};
+ save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;flag=expeditionShip('sundial');
+ if(dist(scars().plates[0].pos,rim.pos)>.001||flag.health!==oldHealth||!s.salvo.shear0.hit)throw Error('Legacy scar inside rebuilt hull');
  delete s.salvo.shear0.plate;save();startPilot('classic');s=expeditionState();r=s.fieldDeparture;flag=expeditionShip('sundial');
  if(dist(scars().plates[0].pos,rim.pos)>.001)throw Error('Missing legacy damage');
  r.heard.push('shearBreach','shearBreak');fieldFight(s,.05);const free=r.battle&&r.running&&!!s.fieldCheckpoint&&isHostile(flag);

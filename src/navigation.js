@@ -1244,7 +1244,8 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
   if(hasFixedBerth(e)&&dist(f.pos,e.pos)<horizon+berthOuterRadius(e)){
    const b=berthFrame(e);if(e.planetRing)skirt(b.ringCenter,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit),sweep=>planetRingSurface(e,b,sweep.mesh));
-   else if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit));
+   else if(b.mesh)skirt(b.mouth,b.bound,(from,axis,limit)=>berthHardwareContact(e,b,from,axis,limit),
+    sweep=>sweep.mesh(b.mesh(),b.mouth,b.basis,b.scale));
   }else if(e.oreAid||e.kind==='gate'||e.kind==='lane'){
    skirt(e.pos,surveyedBuiltGate(e)?e.r:e.scale*(e.kind==='lane'?2.22:2.7),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }

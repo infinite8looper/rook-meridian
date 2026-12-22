@@ -124,6 +124,7 @@ globalThis.SIRIUS_ART={
   "art/brass-spire-hold.webp": "assets/art/brass-spire-hold.webp",
   "art/hasumi-ferry.webp": "assets/art/hasumi-ferry.webp",
   "art/krell-chart-room.webp": "assets/art/krell-chart-room.webp",
+  "art/krell-guard.webp": "assets/art/krell-guard.webp",
   "art/krell-hangar.webp": "assets/art/krell-hangar.webp",
   "art/juniper-radio.webp": "assets/art/juniper-radio.webp",
   "art/golden-anchor-lintel.webp": "assets/art/golden-anchor-lintel.webp",
