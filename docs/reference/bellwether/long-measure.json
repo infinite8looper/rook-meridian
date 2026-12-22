@@ -1,0 +1,9 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "measure152/bow.jpg",
+    "assets/art/bellwether-mine.webp"
+  ],
+  "prompt": "Create a single extremely detailed, photoreal cinematic 16:9 film still. This is a design paint-over of the FIRST screenshot of the Long Measure, a 20 metre-long ore survey transport in deep space. Keep the exact same image dimensions, landscape crop, scale, front three quarter perspective with the nose toward bottom LEFT, and silhouettes and layout as the first reference. The second image shows an older ship from the same shipyard in the background of a painting. Use its worn yellow-orange livery, armor texture, segmented smoked-glass cockpit front and realism as art direction. Replace the crude beige blockout of the first frame with believable practical sci-fi model effects. Keep the blunt chamfered broad body, deep brass weathering, overlaid steel plating, one asymmetrical silver circular parabolic survey dish with lattice mast above the near side engine pod, two parallel armored engine pods, white running lights in a dark stripe under the gunmetal shoulders, recessed circular heat exchangers on fronts of orange nacelles, dark louvered vents, cable runs and two service pipes above. Small paired amber headlights at the front. Hull should be layered, battered and have lots of technical details like vintage industrial machinery. Dark reflective windshield with armored dividers and a trace of amber cabin light. Directional warm sunlight and cool reflected light under the hull. Keep the background as close as possible to the green-violet starfield nebula, distant fighters and corner of a mine. No humans, no type, no UI, no graphic frames, no explosions or contrails. Single ship design for modelling in 3D. Don't change viewpoint, make the forms buildable in real geometry.",
+  "notes": "Development study. Use the live game for all documentation captures."
+}

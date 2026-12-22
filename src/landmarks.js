@@ -11360,7 +11360,7 @@
       quad(m,rings.at(-1)[i],rings.at(-1)[(i+1)%n],inner(b),inner(a),steel,0,[0,0,0]);
     }
     if(mine){
-      m.materialScale=2.55;
+      m.bellRock=true;m.materialScale=2.55;
       // The fracture shader also cuts and scales loose asteroids. Keep its
       // cutting plane beyond the mine so only the coloured beds apply.
       m.rockStrata={plane:unit([.63,1.81,.48]),depth:2,axes:[1,1,1],phase:.27};
@@ -11829,6 +11829,87 @@
     tube(m,[0,1.46,-.6],[0,2.17,-.6],.036,.017,brass,6);
     return m;
   }
+  function bellApron(m,oxide,yellow){
+    // The forward cantilever carries the tow road. Its two deep girders
+    // taper from anchor shoes in the rock to the end of the landing deck.
+    const iron='#24262a',paint='#b57532',lamp='#ffcd79',wear=grow(4701);
+    box(m,[0,-.22,1.39],[1.12,.06,.90],iron);
+    for(const s of [-1,1]){
+      const lower=k=>[s*(.324+.025*k),-.607+.054*k,.65+.194*k];
+      const upper=k=>[s*(.324+.025*k),-.25,.65+.194*k];
+      tube(m,lower(0),lower(6),.042,.023,iron,6);
+      for(let k=1;k<=5;k++){
+        tube(m,lower(k),upper(k),.016,.016,steel,5);
+        tube(m,lower(k-1),upper(k),.013,.013,oxide,5);
+        box(m,lower(k),[.076,.071,.048],paint);
+      }
+      box(m,upper(6),[.13,.112,.067],iron);
+      // Battered aprons on both sides of the tow road. The footlights
+      // face an approaching ship, with a second lens visible from above.
+      box(m,[s*.493,-.185,1.509],[.126,.014,.652],charcoal);
+      box(m,[s*.55,-.173,1.511],[.020,.031,.655],iron);
+      for(let k=0;k<6;k++){
+        const z=1.247+.105*k;
+        box(m,[s*.49,-.175,z],[.097,.009,.022],k%2?paint:yellow,0,s*.29);
+        box(m,[s*.417,-.178,z],[.035,.026,.065],iron);
+        box(m,[s*.417,-.169,z+.015],[.022,.012,.042],lamp,.96);
+        box(m,[s*.548,-.166,z],[.024,.023,.048],oxide);
+      }
+      // On the outer ends, inclined posts and stays protect the beacons.
+      const foot=[s*.48,-.18,1.74],head=[s*.55,.11,1.74];
+      tube(m,foot,head,.023,.014,steel,8);
+      tube(m,[s*.545,-.17,1.46],V.mix(foot,head,.75),.012,.009,iron,6);
+      for(const k of [.09,.29,.49,.69,.89])
+        tube(m,V.mix(foot,head,k),V.mix(foot,head,k+.063),.026-.008*k,.026-.008*k,k===.89?lamp:paint,7,k===.89?.86:0);
+      box(m,[s*.55,.113,1.74],[.054,.022,.052],charcoal);
+      box(m,[s*.55,.135,1.74],[.031,.025,.030],lamp,.94);
+      box(m,[s*.55,.15,1.74],[.047,.009,.047],iron);
+    }
+    // Recessed expansion joints separate the traction plates. A different
+    // patch of rolled metal on each one breaks up the repeated weld pattern.
+    for(let k=0;k<6;k++){
+      const z=1.232+.108*k;
+      for(let j=-3;j<=3;j++){
+        const x=.113*j,first=m.p.length,u=.36+.28*wear(),v=.36+.28*wear();
+        box(m,[x,-.189,z],[.109,.008,.104],shade(steel,.69+.27*wear()));
+        mapSurfaceTriangles(m,first,m.p.length,(px,py,pz,c)=>c[1]>-.1851?
+          atlasQuarter(j===0?3:1,u+6*(px-x),v+6*(pz-z)):null);
+      }
+      box(m,[0,-.184,z],[.012,.004,.064],yellow,.28);
+      for(const s of [-1,1])box(m,[s*.32,-.184,z],[.012,.004,.095],paint,.11);
+    }
+    // Open lattice along the leading edge, lit in three lamp groups.
+    box(m,[0,-.304,1.821],[.995,.018,.025],steel);
+    for(let i=0;i<16;i++){
+      const joint=k=>[(k-8)*.059,k%2?-.302:-.245,1.821];
+      tube(m,joint(i),joint(i+1),.009,.009,i%4===0?paint:oxide,4);
+      const x=(i-7.5)*.059;
+      box(m,[x,-.218,1.842],[.054,.037,.008],i%4?charcoal:paint);
+      if(i%7<2)box(m,[x,-.216,1.847],[.042,.011,.006],lamp,.88);
+    }
+  }
+  function bellSeparator(m,oxide,yellow){
+    // Worn separator drum. Rings overlap the pipe ends and double as
+    // saddles for the diagonals, so the pipework reads in silhouette.
+    const pipe=(y,h,a,b,c,e=0)=>tube(m,[0,y,-.5],[0,y+h,-.5],a,b,c,16,e);
+    pipe(.69,.62,.15,.125,charcoal);
+    pipe(.85,.085,.184,.175,oxide);
+    pipe(1.088,.053,.16,.16,'#ab6c30');
+    pipe(1.272,.055,.163,.163,dark);
+    pipe(1.318,.018,.154,.154,amber,.75);
+    pipe(1.334,.04,.169,.15,yellow);
+    pipe(1.37,.055,.121,.072,steel);
+    pipe(1.42,.082,.022,.014,dark);
+    pipe(1.5,.023,.016,.016,'#ff7433',.88);
+    const leg=(i,r,y)=>add(radial(TAU*i/10,r,y),[0,0,-.5]);
+    for(let i=0;i<10;i++){
+      const a=leg(i,.164,.89),b=leg(i,.151,1.294);
+      tube(m,a,b,.015,.013,i%2?steel:oxide,6);
+      tube(m,leg(i,.164,.912),leg(i+1,.158,1.11),.008,.008,steel,4);
+      tube(m,leg(i+1,.158,1.114),leg(i,.151,1.288),.008,.008,steel,4);
+      if(i%2===0)tube(m,leg(i,.32,.65),a,.043,.026,dark,6);
+    }
+  }
   function bellOreWorks(){
     const m=mesh(),oxide='#815139',yellow='#d69b48';
     m.materialScale=2.8;
@@ -11860,7 +11941,7 @@
       quad(m,room[i],room[j],end[j],end[i],charcoal,0,beyond);quad(m,portal[i],portal[j],room[j],room[i],charcoal,0,bay);
     }
     cap(m,end,dark,0,[0,0,0]);
-    box(m,[0,-.22,1.39],[1.12,.06,.90],steel);
+    bellApron(m,oxide,yellow);
     for(const side of [-1,1]){
       box(m,[side*.395,.005,1.14],[.07,.46,.12],oxide);
       for(let j=0;j<5;j++){
@@ -11874,8 +11955,20 @@
       }
       for(const x of [.44,.456]){
         tube(m,[side*x,-.17,1.14],[side*x,.255,1.14],.007,.007,steel,8);
-        for(const y of [-.16,-.04,.10,.21])box(m,[side*.442,y,1.14],[.054,.013,.025],oxide);
       }
+      for(const y of [-.16,-.04,.10,.21])box(m,[side*.442,y,1.14],[.054,.013,.025],oxide);
+      // Open lattice portal surrounds the apron lights and cable runs.
+      // All of the outer braces sit forward of the retracting doors.
+      box(m,[side*.523,.024,1.18],[.052,.44,.065],dark);
+      for(let k=0;k<4;k++){
+        const y=-.183+k*.104;
+        const node=i=>[side*(i%2?.523:.423),-.183+i*.104,1.188];
+        tube(m,node(k),node(k+1),.015,.015,oxide,5);
+        box(m,[side*.523,y+.052,1.214],[.044,.095,.012],k%3?'#aa6d30':oxide);
+        facing(side*.523,y+.052,1.222,.034,.067,k%3?1:3);
+        box(m,[side*.523,y+.052,1.226],[.027,.011,.006],k%2?amber:yellow,k%2?.84:.1);
+      }
+      tube(m,[side*.506,.215,1.176],[side*.28,.264,1.171],.031,.019,charcoal,6);
       for(let k=0;k<5;k++){
         const z=1.10-k*.126;
         box(m,[side*.35,0,z],[.021,.36,.021],steel);
@@ -11940,7 +12033,6 @@
       for(const z of [-.30,1.81])box(m,at(1.655,.652,z),[.15,.085,.034],yellow);
       bellServiceWalk(m,at,side);
       for(let k=0;k<3;k++)box(m,[side*.86,.32,-.54+k*.32],[.26,.21,.27],k%2?oxide:charcoal);
-      for(let k=0;k<6;k++)box(m,[side*.48,-.18,1.16+k*.105],[.088,.012,.016],k%2?charcoal:yellow,0,side*.28);
     }
     for(let i=-3;i<=3;i++){
       const x=i*.09;
@@ -11958,6 +12050,14 @@
       box(m,[x,.207,1.167],[.089,.044,.047],steel);
       facing(x,.21,1.193,.081,.036,i%2?3:1);
       box(m,[x,.19,1.195],[.066,.006,.01],amber,.70);
+    }
+    // Weather covers over the door drive and the centre ranging lamp.
+    box(m,[0,.253,1.166],[.657,.054,.053],dark);
+    for(let k=-3;k<=3;k++){
+      const x=.091*k;
+      box(m,[x,.255,1.194],[.086,.042,.013],k%2?oxide:'#b67836');
+      facing(x,.255,1.201,.073,.028,k%2?3:1);
+      box(m,[x,.251,1.205],[.054,.008,.007],k===0?amber:yellow,k===0?.9:.19);
     }
     // The weighhouse overlooks both the loading booms and the marked channel.
     box(m,[.65,.32,1.19],[.43,.04,.37],steel);
@@ -11986,22 +12086,23 @@
     box(m,[.829,.513,1.10],[.041,.026,.063],steel);
     box(m,[.829,.499,1.10],[.028,.004,.043],amber,.77);
     for(let j=-2;j<=2;j++)box(m,[.829,.497,1.10+.009*j],[.032,.003,.0015],dark);
-    for(const z of [1.041,1.046]){
-      tube(m,[.844,.377,z],[.844,.516,z],.0018,.0018,z<1.044?dark:'#805241',8);
-      tube(m,[.844,.516,z],[.844,.516,1.073],.0018,.0018,dark,8);
-      for(const y of [.389,.435,.486])box(m,[.845,y,z],[.008,.004,.007],steel);
+    for(const [x,z] of [[.844,1.041],[.839,1.046]]){
+      tube(m,[x,.377,z],[x,.516,z],.0018,.0018,z<1.044?dark:'#805241',8);
+      tube(m,[x,.516,z],[x,.516,1.073],.0018,.0018,dark,8);
     }
+    for(const y of [.389,.435,.486])box(m,[.843,y,1.0435],[.013,.004,.012],steel);
     box(m,[.65,.36,1.35],[.41,.055,.021],oxide);
-    for(const sign of [-1,1]){
-      tube(m,[sign*.48,-.18,1.74],[sign*.55,.11,1.74],.018,.014,steel,8);
-      box(m,[sign*.55,.113,1.74],[.054,.022,.052],charcoal);
-      box(m,[sign*.55,.135,1.74],[.031,.025,.030],'#65797b',.18);
+    box(m,[.65,.514,1.368],[.446,.024,.027],dark);
+    for(let k=0;k<5;k++){
+      const x=.65+.084*(k-2);
+      facing(x,.36,1.362,.079,.045,1);
+      facing(x,.538,1.386,.080,.025,k%2?1:3);
+      box(m,[x,.513,1.383],[.049,.009,.007],amber,.76);
     }
     // The old inboard foot entered the shaft through its ceiling.
     for(const z of [1.07,1.29])tube(m,[.425,.13,1.12],[.69,.32,z],.042,.035,steel,10);
     for(const z of [1.08,1.30])tube(m,[.77,.543,z],[.77,.63,z],.019,.019,steel,8);
-    tube(m,[0,.69,-.5],[0,1.32,-.5],.15,.12,oxide,10);
-    tube(m,[0,1.29,-.5],[0,1.37,-.5],.15,.15,yellow,10);
+    bellSeparator(m,oxide,yellow);
     return m;
   }
   function bellServiceWalk(m,at,side){

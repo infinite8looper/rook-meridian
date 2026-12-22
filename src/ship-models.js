@@ -856,29 +856,204 @@
     for(let i=0;i<8;i++)ring(m,.20,.022,.035,14,'steel','x',[-.36+i*.1,.13,.51]);
     return m;
   }
+  // The Sounder's hull and survey booms share an octagonal frame. Fit
+  // individual pressings to the changing beam and camber at each station.
+  function sounderPlates(m,x,frames,paint){
+    const boom=x!==0,rnd=rng(141+x*100),iron='#383433',shell='#998c7c';
+    const rows=frames.map(([z,w,h,y])=>section.map(([u,v])=>[x+w*u,y+h*v,z]));
+    const inside=[x,0,0];
+    cap(m,rows[0],iron,0,inside);cap(m,rows.at(-1),iron,0,inside);
+    for(let i=1;i<rows.length;i++){
+      const prev=rows[i-1],next=rows[i],count=Math.ceil((next[0][2]-prev[0][2])/(boom?.37:.34));
+      for(let k=0;k<8;k++){
+        const l=(k+1)%8,belt=k===2||k===6,roof=k===0,keel=k===4,slope=k===1||k===7;
+        const across=!boom&&(roof||keel)?3:1;
+        // Use a local reference for the normals on the two tapered ends.
+        const center=[x,0,(prev[0][2]+next[0][2])/2];
+        const at=(u,v)=>between(between(prev[k],prev[l],u),between(next[k],next[l],u),v);
+        for(let j=0;j<count;j++)for(let h=0;h<across;h++){
+          const base=(u,v)=>at((h+u)/across,(v+j)/count);
+          const a=base(0,0),b=base(1,0),c=base(1,1),d=base(0,1);
+          quad(m,a,b,c,d,'black',0,center);
+          const n=unit(cross(sub(d,a),sub(b,a)));
+          const p=(u,v,t)=>add(base(u,v),mul(n,t));
+          const panel=(u0,v0,u1,v1,t,col,e=0)=>quad(m,p(u0,v0,t),p(u1,v0,t),p(u1,v1,t),p(u0,v1,t),col,e,center);
+          const corners=[[.026,.023],[.974,.023],[.974,.977],[.026,.977]];
+          const top=corners.map(([u,v])=>p(u,v,.012));
+          const rim=corners.map(([u,v])=>p(.5+(u-.5)*1.037,.5+(v-.5)*1.034,.0001));
+          const mid=p(.5,.5,.004);
+          const yellow=boom||i===4||i===3&&j===0||i===2&&j===1;
+          const metal=roof||slope?(yellow?paint:shell):belt?(boom?'#625345':'#50463e'):keel?'#3c4347':'#4b4744';
+          wearQuad(m,...top,tint(metal,.86+.23*rnd()),center);
+          for(let q=0;q<4;q++){
+            const r=(q+1)%4;
+            quad(m,rim[q],rim[r],top[r],top[q],q===1?'#aa967d':'#61564a',0,mid);
+          }
+          // Countersunk fasteners and occasional bare edges in the paint.
+          for(const t of [.08,.86])panel(t,.058,t+.055,.112,.014,iron);
+          if(rnd()<.42)panel(.035,.48,.046,.57+.31*rnd(),.014,'#b5a18a');
+          if(!boom&&belt){
+            const u=k===2?.72:.28;
+            panel(u-.17,.05,u+.17,.95,.014,'black');
+            for(let q=0;q<(j%2?2:3);q++){
+              const v=.25+.19*q;
+              panel(u-.05,v,u+.05,v+.117,.016,'#ffd595',.91);
+            }
+            panel(.46,.03,.491,.97,.014,'#241f1b');
+          }
+          // Slotted heat sinks in the dorsal spine and keel. Each vane
+          // stands proud of the recess and follows the slope of the panel.
+          if(!boom&&i===2&&((roof&&h===1&&j<7)||(keel&&h!==1&&j%3===1))){
+            panel(.12,.07,.88,.93,.015,'black');
+            for(let q=0;q<8;q++){
+              const v=.119+.10*q;
+              quad(m,p(.15,v,.016),p(.85,v,.016),p(.85,v+.05,.023),p(.15,v+.05,.023),'#514943',0,center);
+            }
+            panel(.49,.10,.512,.9,.025,'#977450');
+          }
+          if(slope&&(j===0||j===3||i===4)&&!boom){
+            panel(.37,.25,.66,.72,.014,'#362e27');
+            panel(.425,.29,.621,.68,.017,'#827368');
+            tube(m,p(.52,.34,.018),p(.52,.63,.018),.011,.011,iron,4);
+          }
+        }
+      }
+    }
+  }
+  function sounderBridge(m){
+    // Side panes pick up the warm instrument lights beneath the blue-black
+    // visor. Each bow follows the same surface as the curved glazing.
+    const rows=[[.59,.185,.072,.40],[.81,.27,.204,.421],[1.1,.285,.255,.419],
+      [1.43,.252,.235,.402],[1.60,.178,.158,.38],[1.726,.093,.075,.33]];
+    const point=curvedShell(m,0,rows,true,(i,k,n)=>
+      k<3||k>=n-3?i%2?'#975526':'#714123':'#172630',true);
+    for(const i of [1,2,3,4])for(let j=1;j<13;j++){
+      const a=point(rows[i],j*Math.PI/14),b=point(rows[i],(j+1)*Math.PI/14);
+      tube(m,a,b,.011,.011,j===3||j===10?'#bf986d':'#534b44',4);
+    }
+    for(const k of [1,3,11,13]){
+      for(let i=1;i<rows.length;i++){
+        const a=point(rows[i-1],Math.PI*k/14),b=point(rows[i],Math.PI*k/14);
+        const c=point(point.section(i-1,.5),Math.PI*k/14);
+        tube(m,a,c,.014,.014,'#494038',4);
+        tube(m,c,b,.014,.014,'#494038',4);
+      }
+    }
+    // Bow camera and paired landing lamps are set back into an armored
+    // coaming below the centre hardpoint.
+    slab(m,[[-.111,.457,1.692],[.111,.457,1.692],[.111,.329,1.942],[-.111,.329,1.942]],.052,'#615245','gun');
+    box(m,[0,-.031,2.081],[.341,.32,.015],'#4e4239');
+    box(m,[0,.051,2.088],[.293,.113,.014],'#211e1d');
+    box(m,[0,.051,2.096],[.221,.079,.013],'#554a40');
+    box(m,[0,.047,2.103],[.136,.038,.009],'black');
+    box(m,[0,-.104,2.089],[.311,.105,.017],'black');
+    for(const s of [-1,1]){
+      box(m,[s*.076,-.104,2.1],[.123,.067,.018],'#947152');
+      for(const n of [-1,1])box(m,[s*.076+n*.026,-.104,2.11],[.042,.042,.011],'#ffce82',.99);
+      for(const y of [-.166,-.014,.108])cylinderZ(m,s*.15,y,2.086,2.097,.009,.008,'#b49b84',5);
+    }
+  }
+  function sounderIntake(m,x){
+    // The intake fan is recessed behind a double ring. Blades twist from
+    // the spindle towards the casing to catch light as the ship banks.
+    cylinderZ(m,x,0,.778,.786,.186,.185,'#171414',24);
+    ring(m,.191,.026,.039,24,'#70523b','z',[x,0,.792],.017,TAU-.017);
+    ring(m,.172,.008,.015,20,'#a98059','z',[x,0,.812],.017,TAU-.017);
+    const at=(r,a,z)=>[x+r*Math.cos(a),r*Math.sin(a),z];
+    for(let k=0;k<28;k++){
+      const a=k*TAU/28;
+      const root=at(.033,a,.806),tip=at(.166,a+.13,.805);
+      quad(m,root,tip,at(.165,a+.267,.790),at(.033,a+.17,.79),'#695849');
+      quad(m,root,at(.033,a-.06,.804),at(.166,a+.09,.804),tip,'#b1987d');
+    }
+    cylinderZ(m,x,0,.785,.815,.046,.041,'#65503e',12);
+    cylinderZ(m,x,0,.814,.819,.031,.026,'#292625',10);
+  }
+  function sounderStern(m){
+    // Aft service door between two stacks of louvres. The same copper
+    // coolant runs return along the keel and into the forward heat sinks.
+    box(m,[0,0,-2.222],[.519,.627,.025],'#191b1c');
+    box(m,[0,.006,-2.238],[.449,.555,.023],'#685e55');
+    for(let j=0;j<6;j++){
+      const y=.189-.077*j;
+      box(m,[0,y,-2.252],[.414,.061,.012],j%2?'#373737':'#454443');
+    }
+    for(const s of [-1,1]){
+      box(m,[s*.246,0,-2.243],[.036,.625,.037],'#b07136');
+      box(m,[s*.143,.316,-2.227],[.191,.043,.027],'#201f1b');
+      box(m,[s*.143,.317,-2.244],[.141,.017,.011],'#ffc473',.78);
+      box(m,[s*.427,0,-2.225],[.26,.348,.025],'#15181b');
+      for(let j=0;j<8;j++)box(m,[s*.425,.145-.041*j,-2.245],[.211,.018,.027],'#59544f');
+      const a=[s*.412,-.519,-1.66],b=[s*.412,-.486,.74];
+      tube(m,a,b,.039,.039,'#775345',8);
+      for(let j=0;j<8;j++){
+        const t=.03+j*.129;
+        tube(m,between(a,b,t),between(a,b,t+.021),.053,.053,j%3?'#373939':'#94734d',6);
+      }
+      tube(m,a,[s*.412,-.43,-1.9],.043,.026,'gun',6);
+      tube(m,b,[s*.36,-.414,1.02],.041,.028,'gun',6);
+      for(let j=0;j<3;j++){
+        const z=-1.27+j*.79,y=-.526+j*.012;
+        box(m,[s*.195,y,z],[.264,.041,.28],'#252529');
+        box(m,[s*.195,y-.024,z],[.22,.015,.241],'#514b45');
+        box(m,[s*.195,y-.034,z],[.143,.009,.039],j===2?'ice':'#93704d',j===2?.54:0);
+      }
+    }
+  }
+  function sounderTripod(m){
+    // The forward lattice stays entirely in front of the reflector and
+    // fastens to the feed. The rear pair converge on the bearing behind it.
+    const foot=[-1.29,.373,.107],feed=[-1.55,1.14,-.61];
+    const at=(t,s)=>add(between(foot,feed,t),[s*(.066-.040*t),0,0]);
+    for(const s of [-1,1]){
+      tube(m,at(0,s),at(1,s),.021,.014,'#bd9d79',5);
+      tube(m,[-1.29+s*.125,.353,-1.19],[-1.55,1.14,-.945],.026,.016,'#675e53',6);
+      for(const z of [.107,-1.19])box(m,[-1.29+s*.119,.372,z],[.102,.068,.099],'#665649');
+    }
+    for(let k=0;k<13;k++){
+      const sign=k%2?-1:1;
+      tube(m,at(k/13,sign),at((k+1)/13,-sign),.009,.009,'#93775c',4);
+    }
+    cylinderZ(m,-1.55,1.14,-.973,-.907,.092,.104,'gun',12);
+    cylinderZ(m,-1.55,1.14,-.634,-.602,.06,.06,'#b8895d',8);
+  }
   function sounder(stripe='#be8050') {
-    const m=mesh(),hull='#b4b6a6';
-    body(m,0,[[-2.22,.65,.40,0],[-1.76,.87,.52,0],[.86,.87,.48,0],[1.65,.66,.42,.03],[2.08,.32,.26,-.03]],hull,'steel','gun',true);
-    cockpit(m,0,.37,1.26,.91);
+    const m=mesh(),hull='#a39784',paint=mix('#d48a36',stripe||'#b57742',.28);
+    m.sounder=true;
+    sounderPlates(m,0,[[-2.22,.65,.40,0],[-1.76,.87,.52,0],[.86,.87,.48,0],[1.65,.66,.42,.03],[2.08,.32,.26,-.03]],paint);
+    sounderBridge(m);sounderStern(m);
     // The port sponson carries the interferometer. Its folding mast spans the baseline to the starboard receiver.
     for(const side of [-1,1]){
       for(const z of [-1.28,.25])box(m,[side*.93,.01,z],[.79,.19,.27],'gun');
-      body(m,side*1.29,[[-1.93,.26,.28,-.02],[-1.46,.35,.32,0],[.42,.34,.30,0],[.78,.21,.22,0]],stripe,'steel');
+      sounderPlates(m,side*1.29,[[-1.93,.26,.28,-.02],[-1.46,.35,.32,0],[.42,.34,.30,0],[.78,.21,.22,0]],paint);
+      sounderIntake(m,side*1.29);
+      slab(m,[[side*.601,.464,.41],[side*.759,.312,.41],[side*.759,.308,.65],
+        [side*.601,.46,.65]],.063,'#77634c','gun');
       engine(m,side*1.29,0,-1.99,.26,hull,'amber');gun(m,side*.68,.41,.53);
       // Each armored boom encloses an exposed return line and cooling fins.
-      tube(m,[side*1.29,.345,-1.5],[side*1.29,.345,.38],.05,.05,'dark',12);
+      tube(m,[side*1.29,.345,-1.638],[side*1.29,.345,.38],.05,.05,'dark',12);
       for(let i=0;i<5;i++){
         const z=-1.61+i*.42;
-        box(m,[side*.89,.10,z],[.04,.39,.075],'dark');
-        box(m,[side*1.29,.335,z],[.41,.065,.075],i===3?'amber':'steel');
+        box(m,[side*.91,.025,z],[.16,.24,.075],'dark');
+        box(m,[side*1.29,.329,z],[.41,.082,.075],i===3?'amber':'steel');
       }
-      for(let i=0;i<10;i++)box(m,[side*1.57,.03,-1.37+i*.125],[.14,.30,.04],'gun');
+      box(m,[side*1.634,-.01,-.744],[.042,.212,1.32],'#201e1b');
+      for(let j=0;j<7;j++)box(m,[side*1.657,-.092+.027*j,-.743],[.015,.012,1.287],'#594b42');
+      for(let i=0;i<10;i++){
+        const z=-1.33+i*.13;
+        box(m,[side*1.65,.003,z],[.058,.26,.036],'#393531');
+        box(m,[side*1.676,.098,z],[.013,.025,.021],'#a68b71');
+      }
       const x=side*.42;
-      tube(m,[x,.53,-1.52],[x,.52,-.34],.075,.075,'steel',12);
-      for(const z of [-1.37,-.56])ring(m,.079,.021,.07,12,'gun','z',[x,.53,z]);
+      tube(m,[x,.55,-1.52],[x,.54,-.34],.075,.066,'#665a50',12);
+      for(const z of [-1.37,-.56]){
+        box(m,[x,.531,z],[.183,.071,.113],'#2b2826');
+        ring(m,.086,.021,.07,12,'gun','z',[x,.545,z],-.46*Math.PI,1.46*Math.PI);
+      }
+      for(const z of [-1.46,-.8,-.48])cylinderZ(m,x,.545,z,z+.023,.079,.079,'#9c7953',8);
+      cylinderZ(m,x,.54,-.35,-.238,.054,.027,'#443d38',8);
     }
-    tube(m,[-1.28,.25,-1.25],[-1.55,1.10,-.77],.06,.045,'edge',6);
-    tube(m,[-1.28,.25,.25],[-1.55,1.10,-.77],.06,.045,'edge',6);
+    sounderTripod(m);
     // Six removable curved reflector panels surround a recessed feed. Narrow
     // gaps and the rear ribs expose the mounting spider behind the dish.
     const lip=[-1.55,1.14,-.76];
@@ -900,14 +1075,24 @@
         }
       }
       const spine=(from+to)/2;
+      for(const a of [from,spine]){
+        tube(m,reflector(.068,a,-.007),reflector(.245,a,-.006),.007,.006,'#5c4738',4);
+        tube(m,reflector(.245,a,-.006),reflector(.46,a,-.005),.006,.008,'#5c4738',4);
+      }
       tube(m,reflector(.09,spine,.036),reflector(.24,spine,.04),.019,.017,'gun',7);
       tube(m,reflector(.24,spine,.04),reflector(.44,spine,.037),.017,.01,'edge',7);
     }
-    ring(m,.47,.045,.068,36,'edge','z',lip);
+    ring(m,.47,.045,.068,36,'#ae865f','z',lip,.006,TAU-.006);
     cylinderZ(m,lip[0],lip[1],-.92,-.55,.073,.045,'dark',14);
     cylinderZ(m,lip[0],lip[1],-.56,-.53,.046,.034,'ice',14,.65);
     for(let i=0;i<4;i++){const a=TAU*i/4;tube(m,[-1.55,1.14,-.56],[-1.55+Math.cos(a)*.46,1.14+Math.sin(a)*.46,-.76],.022,.017,'steel',5)}
-    box(m,[1.28,.41,.15],[.30,.18,.38],'dark');box(m,[1.28,.51,.15],[.20,.025,.28],'ice',.7);
+    box(m,[1.28,.41,.15],[.30,.18,.38],'#393533');
+    box(m,[1.28,.51,.15],[.20,.025,.28],'ice',.7);
+    for(const s of [-1,1]){
+      box(m,[1.28+s*.115,.506,.15],[.041,.044,.34],'#836549');
+      box(m,[1.28+s*.06,.432,.345],[.08,.031,.022],'#ffe1a2',.94);
+    }
+    for(let j=0;j<3;j++)box(m,[1.28,.527,.05+j*.1],[.221,.015,.016],'gun');
     gun(m,0,.41,1.78);return m;
   }
   // The upper and lower shoulders follow the actual octagonal section.

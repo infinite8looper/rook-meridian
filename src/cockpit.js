@@ -1352,21 +1352,70 @@ function lightProjectorRaces(g,races,w,h,factor,boot,motion){
  }
  g.restore();
 }
+// The luminous studs are true crossings of both families, not dots in
+// screen space. Reuse the tangent plane compression of projectorGraticule.
+function projectorCrossings(optics,aft,bow){
+ const points=[];
+ for(let a=-66;a<=66;a+=12)for(let b=-54;b<=54;b+=12){
+  const x=Math.tan(a*Math.PI/180),y=Math.tan(b*Math.PI/180);
+  const z=(aft?-1:1)*(1+1.54*bow*x*x+1.32*y*y)**.38;
+  const q=optics.field(V.mul(V.unit([x,y,z]),projectorRadius));
+  if(!q||q[0]<0||q[1]<0||q[0]>optics.width||q[1]>optics.height)continue;
+  points.push(q);
+ }
+ return points;
+}
 function projectorScales(optics,aft){
- const rail=new Path2D(),marks=new Path2D(),taps=new Path2D();
+ const rail=new Path2D(),rim=new Path2D(),marks=new Path2D(),taps=new Path2D(),labels=[];
  let drawing=false;
  for(let i=-75;i<=225;i++){
   const q=optics.field(projectorScalePoint(1,i,aft));
-  if(!q){drawing=false;continue}
-  rail[drawing?'lineTo':'moveTo'](...q);drawing=true;
-  // Leave both the bearing tape and the switch bank clear of divisions.
-  const index=Math.min(i,150-i);
-  if(Math.abs(index)>36)continue;
-  const p=optics.field(projectorScalePoint(1,i,aft,index%8?.008:.022));if(!p)continue;
-  const path=index%8?marks:taps;
-  path.moveTo(...p);path.lineTo(...q);
+  const next=optics.field(projectorScalePoint(1,i,aft,-.012));
+  if(!q||!next){drawing=false;continue}
+  rail[drawing?'lineTo':'moveTo'](...q);
+  rim[drawing?'lineTo':'moveTo'](...next);drawing=true;
  }
- return {rail,marks,taps};
+ // Number the clock angle around the pilot. Always measure clockwise
+ // from the crown, including when reading the aft winding.
+ for(const side of [-1,1])for(let d=-44;d<=44;d++){
+  const i=d/1.2,major=d%10===0;
+  const at=t=>optics.field(projectorScalePoint(side,i,aft,t));
+  const q=at(0),p=at(major?.031:d%5?.008:.017);if(!q||!p)continue;
+  const path=major?taps:marks;
+  path.moveTo(...p);path.lineTo(...q);
+  if(!major||optics.width<760||optics.height<420)continue;
+  const anchor=at(.043);
+  if(anchor)labels.push([...anchor,side,String(side===1?90-d:270+d).padStart(3,'0')]);
+ }
+ return {rail,rim,marks,taps,labels};
+}
+function drawProjectorNodes(field,points,factor,boot,motion,coverage){
+ // One phosphor point sprite per display. The four-point flare is only
+ // a few pixels wide. Energise neighbouring crossings as the row passes.
+ if(!projectorField.node){
+  const im=projectorField.node=document.createElement('canvas');im.width=im.height=40;
+  const g=im.getContext('2d'),light=g.createRadialGradient(20,20,0,20,20,20);
+  light.addColorStop(0,'#fff');light.addColorStop(.09,'#9cecff');
+  light.addColorStop(.23,'#2ba3ff99');light.addColorStop(1,'#106fff00');
+  g.fillStyle=light;g.fillRect(0,0,40,40);
+  g.fillStyle='#eaffff';g.beginPath();g.moveTo(20,9);
+  for(const [x,y] of [[21,19],[31,20],[21,21],[20,31],[19,21],[9,20],[19,19]])g.lineTo(x,y);
+  g.fill();
+ }
+ field.save();field.globalCompositeOperation='lighter';
+ const h=projectorField.height/factor,w=projectorField.width/factor;
+ const size=clamp(h/44,10/factor,21/factor);
+ const address=simTime*(64+32*projectorIntegrity())%128;
+ for(const [x,y] of points){
+  if(!coverage(x,y,true)&&coverage(x,y)>.5)continue;
+  const edge=Math.min(1,Math.hypot(2*x/w-1,2*y/h-1));
+  const row=127*(.5+Math.atan((1-2*y/h)*renderer.lens[1])/Math.PI);
+  const pulse=motion?Math.max(0,1-Math.abs(address-row)/4):0;
+  const r=size*(.55+.22*edge+.32*pulse);
+  field.globalAlpha=Math.min(1,.69+.27*edge+.31*pulse+(boot?.minor===0?.22:0));
+  field.drawImage(projectorField.node,x-r,y-r,2*r,2*r);
+ }
+ field.restore();
 }
 // When the main wave goes behind the seat, carry its last visible crest
 // from the crown down both side rails. The short inner edge travels along
@@ -1875,6 +1924,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
    }
   }
   projectorField.minorKey=minorKey;projectorField.minorPath=path;projectorField.spines=spines;
+  projectorField.crossings=projectorCrossings(optics,frame.aft,bow);
   projectorField.scales=projectorScales(optics,frame.aft);
   projectorField.races=projectorRaces(optics,frame.aft,w,h);
  }
@@ -1885,10 +1935,10 @@ function drawCockpitProjector(w,h,frame,layout=false){
  }
  const fine=boot?.minor??1;
  const motion=!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const {rail,marks,taps}=projectorField.scales;
+ const {rail,rim,marks,taps,labels}=projectorField.scales;
  if(fine>0){
   field.save();field.globalAlpha=motion?1:fine;
-  field.strokeStyle='rgba(136,209,228,'+(.105+(motion?.23*(1-fine):0))+')';field.lineWidth=.81/factor;
+  field.strokeStyle='rgba(136,209,228,'+(.127+(motion?.23*(1-fine):0))+')';field.lineWidth=.81/factor;
   field.stroke(projectorField.minorPath);
   field.lineWidth=1/factor;field.strokeStyle='#b7f2ffb8';field.stroke(marks);
   if(fine<1&&motion){
@@ -1899,9 +1949,9 @@ function drawCockpitProjector(w,h,frame,layout=false){
  }
  const striking=boot&&motion?
    smoothStep(clamp(boot.focus*3,0,1))*(1-smoothStep(boot.minor)):0;
- field.lineWidth=(1.25+.5*striking)/factor;field.strokeStyle='rgba(123,209,229,'+(.21+.52*striking)+')';
+ field.lineWidth=(1.25+.5*striking)/factor;field.strokeStyle='rgba(113,206,255,'+(.40+.49*striking)+')';
  field.stroke(projectorField.spines);
- field.lineWidth=1.28/factor;field.lineCap='round';field.strokeStyle='#c2f2ffeb';field.setLineDash([.74/factor,5.3/factor]);
+ field.lineWidth=1.28/factor;field.lineCap='round';field.strokeStyle='#afdeffab';field.setLineDash([.65/factor,7.2/factor]);
  field.stroke(projectorField.spines);
  field.setLineDash([]);field.lineCap='butt';
  // The outer windings catch grazing light. Never flood the glass. A
@@ -1935,7 +1985,23 @@ function drawCockpitProjector(w,h,frame,layout=false){
  field.lineWidth=11/factor;field.globalAlpha=.055+.06*striking;field.stroke(rail);
  field.lineWidth=5/factor;field.globalAlpha=.10+.14*striking;field.stroke(rail);
  field.lineWidth=1.55/factor;field.globalAlpha=.61+.34*striking-.14*narrow*fine;field.stroke(rail);
- field.lineWidth=2/factor;field.globalAlpha=.75+.25*striking;field.stroke(taps);
+ field.lineWidth=.95/factor;field.globalAlpha=.82;field.stroke(rim);
+ field.setLineDash([11/factor,3/factor,2/factor,3/factor]);
+ field.lineWidth=3/factor;field.globalAlpha=.21;field.stroke(rim);field.setLineDash([]);
+ field.strokeStyle='#ffb43d';field.lineWidth=4/factor;field.globalAlpha=.29;field.stroke(taps);
+ field.strokeStyle='#ffcf70';field.lineWidth=1.65/factor;field.globalAlpha=1;field.stroke(taps);
+ // Text lamps follow the tag bus. During the first pass only the
+ // measuring lines carry current.
+ if(!boot||boot.labels>=1){
+  field.font='bold '+clamp(h/85,9/factor,13/factor)+'px ui-monospace,monospace';
+  field.fillStyle='#edfbff';field.strokeStyle='#021627c9';field.lineWidth=3/factor;
+  field.textBaseline='middle';field.lineJoin='round';
+  for(const [x,y,side,text] of labels){
+   if(!coverage(x,y,true)&&coverage(x,y)>.5)continue;
+   field.textAlign=side>0?'right':'left';
+   field.strokeText(text,x,y);field.fillText(text,x,y);
+  }
+ }
  field.restore();
  const crown=motion&&projectorCrownPass(boot);
  if(crown)lightProjectorRails(field,optics,frame.aft,factor,crown,Math.min(w,h)*.14);
@@ -1962,17 +2028,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
    field.restore();
   }
  }
- // Ceramic emitter taps sit at fixed angular intervals. A dark lip under
- // each lit tap keeps its bearing legible against both daylight and metal.
- for(const [j,arc] of windings.entries()){
-  for(let i=3+j%4;i<96;i+=12){
-   const a=optics.field(arc[i]),b=optics.field(arc[i+1]);
-   if(!a||!b||a[0]<0||a[0]>w||a[1]<0||a[1]>h)continue;
-   const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);field.save();field.translate(...a);field.rotate(angle);
-   field.fillStyle='rgba(17,35,32,.49)';field.fillRect(-2,-1.2,5,3.6);
-   field.fillStyle='rgba(201,221,199,.60)';field.fillRect(-1.6,-1.1,3.2,1.15);field.fillRect(-.55,.05,1.1,1.25);field.restore();
-  }
- }
+ drawProjectorNodes(field,projectorField.crossings,factor,boot,motion,coverage);
  // The transmitter steps through latitude addresses. The two falling
  // exposures immediately behind the active winding are residual phosphor.
  if(motion){

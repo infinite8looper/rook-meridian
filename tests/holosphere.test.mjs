@@ -327,3 +327,39 @@ test('warming the display during the grid pass never puts a test bearing on the 
  assert.ok(run('prepareProjectorLabels(640,320,640,320);charts===2&&copies===2&&!showing&&!glass'));
  assert.ok(run('glass=true;startLaunchSeat(0);!glass'));
 });
+
+test('each light stud lies on both curved grid lines in either seat',()=>{
+ const run=game();
+ run(`flight.direction=V.basis();flight.controlBank=.21;flight.seatHeave=.001;
+ function inspectNodes(aft,w,h){
+  renderer.lens=[.6*w/h,.6];renderer.cam.basis=V.basis(aft?Math.PI:0);
+  const optics=cockpitOptics(w,h,{aft}),bow=clamp((h/w)**2,1,5);
+  const points=projectorCrossings(optics,aft,bow),paths=projectorGraticule(false,bow);
+  const winding=paths.map(path=>path.map(optics.field));
+  function follows(arcs,x,y){
+   for(const row of arcs)for(let i=1;i<row.length;i++){
+    const a=row[i-1],b=row[i];if(!a||!b)continue;
+    const u=b[0]-a[0],v=b[1]-a[1];
+    const t=clamp(((x-a[0])*u+(y-a[1])*v)/(u*u+v*v),0,1);
+    if(Math.hypot(x-a[0]-u*t,y-a[1]-v*t)<1.25)return true;
+   }
+   return false;
+  }
+  const mid=winding.length/2;
+  return points.length>=12&&points.every(([x,y])=>follows(winding.slice(0,mid),x,y)&&follows(winding.slice(mid),x,y));
+ }`);
+ for(const dims of ['1440,810','844,390','390,844']){
+  for(const aft of [false,true])assert.ok(run('inspectNodes('+aft+','+dims+')'),dims+' aft '+aft);
+ }
+});
+
+test('a range callout avoids instruments and stays inline on shallow glass',()=>{
+ const run=game();
+ run(`const slots=[],clear=()=>true;
+  const first=routeRangeSlot(clear,slots,510,370,38,32,1440);
+  const second=routeRangeSlot(clear,slots,510,370,38,32,1440);`);
+ assert.ok(run('first.dir===-1&&second.dir===1&&slots.length===2'));
+ assert.ok(run('!routeRangeSlot(clear,slots,510,370,38,32,1440)&&slots.length===2'));
+ assert.ok(run('!routeRangeSlot(()=>false,[],510,370,38,32,1440)'));
+ assert.ok(run('!routeRangeSlot(clear,[],310,170,29,18,844)'));
+});
