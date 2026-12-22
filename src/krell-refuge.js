@@ -393,7 +393,11 @@ function showKrellRoom(visit=false){
  }
  if(key==='choice')buttons=act('Ask about the missing people','names',true)+act('Ask about the pilots who helped','debt');
  const caption=actor==='Bartender'?'Anja · Relay operator':actor;
- showPortDialogue(visit?'krellVisit':'krell',d,[actor,line],buttons,0,caption,null,room==='farewell'?krellFarewellBrief(true):room==='relay'?krellRelayBrief(true):['refuge','archive'].includes(room)?verdantBrief(room,true):'');
+ // Kade and Quill are still at the counter through the offer, including
+ // when Rook returns from errands. Cut to Tobin only when Rook turns to him.
+ const reunion=room==='farewell'&&['decide','address','offer'].includes(key);
+ const shot=reunion?{...d,art:'quill-reunion',title:'Krell’s address'}:d;
+ showPortDialogue(visit?'krellVisit':'krell',shot,[actor,line],buttons,0,caption,null,room==='farewell'?krellFarewellBrief(true):room==='relay'?krellRelayBrief(true):['refuge','archive'].includes(room)?verdantBrief(room,true):'');
 }
 // Arrival can interrupt the last calls on approach. Play them in order
 // from the flight log without presenting them as speech in the room.
@@ -406,7 +410,7 @@ function showPortDialogue(tab,d,[actor,line],buttons,offset=0,caption=actor,insp
  $('#toast').classList.remove('show');mode='station';page='station';lastPortTab=tab;setStoryBackdrop(d.art);frameStorySpeaker(d.art,actor);
  const cedar=d.art==='cedar-receiving-corridor';
  const roomImage=cedar?'<img class="cedar-room-frame" src="'+Art.url('art/'+d.art+'.webp')+'" alt="Onda and Rook stand beside the tagged valve in the Cedar receiving corridor.">':'';
- ui.className=d.paper?'hearth-meeting address-reading':cedar?'hearth-meeting cedar-corridor':inspection?'hearth-meeting golden-inspection':'hearth-meeting';ui.innerHTML='<header class="hearth-top'+(note?' hearth-brief':'')+'"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+(d.paper||'')+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
+ ui.className=d.art==='quill-reunion'||d.art==='tobin-workshop'?'hearth-meeting story-illustration':d.paper?'hearth-meeting address-reading':cedar?'hearth-meeting cedar-corridor':inspection?'hearth-meeting golden-inspection':'hearth-meeting';ui.innerHTML='<header class="hearth-top'+(note?' hearth-brief':'')+'"><div><span class="eyebrow">'+d.place+'</span><h1>'+d.title+'</h1>'+(note?'<p>'+esc(note)+'</p>':'')+'</div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header>'+roomImage+(d.paper||'')+(inspection?modelViewerControls(inspection.label):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(caption)+'</span><p>'+esc(line)+'</p><div class="actions">'+buttons+'</div></section>';
  if(inspection)frameFieldObject(inspection.entry,inspection.heading,1);
  ensurePadFocus();if(offset!==null)AudioDeck.speak(line,actor,offset);save();
 }
