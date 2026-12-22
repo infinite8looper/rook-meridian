@@ -14,6 +14,10 @@ const riftLanes=[
 ];
 function placeRiftSurvey(){
  placeSurveyPorts(riftPorts);
+ // The old local field was centred on the origin, now the blue primary.
+ // Move the same ore bodies together, preserving their IDs and geology.
+ for(const e of world)if(e.kind==='rock'&&dist(e.pos,riftSun.pos)<riftSun.atmosphere)
+  e.pos=V.add(e.pos,[10600,0,12300]);
  for(const [name,key] of [['Freeport 1','glass'],['Douglas Station','willow'],['Rugen Station','pale']]){
   const hub=laneRoutePort(name);
   if(hub)hub.riftPier=key;
@@ -41,6 +45,51 @@ function placeGoldenHorizon(restore,arrival){
 }
 function wickSite(){return p.riftSurvey?[-32093,0,5607]:[29600,-760,-26700]}
 function wickIcePocket(){return p.riftSurvey?[-27473,14,6664]:[20900,-420,-32600]}
+// Crevasse between the outer bank and the survey basin. Distances in
+// metres along, across and above the surveyed track, then bounding radius.
+// The approach from Golden Anchor meets the track at a shallow bend.
+function wickSoundShelves(pocket,site){
+ const out=V.unit(V.sub(site,pocket)),across=V.unit(V.cross([0,1,0],out));
+ const inbound=V.unit(V.sub(pocket,[-16058,0,5177]));
+ const rand=seeded('Wick Sound · blue shear');let serial=0;
+ const at=(d,x,y)=>{
+  const axis=d<0?inbound:out;
+  return V.add(V.add(pocket,V.mul(axis,d)),V.add(V.mul(across,x),[0,y,0]));
+ };
+ const canPlace=(pos,r)=>dist(pos,site)>3000+r&&
+  segmentGap(pocket,site,pos)>r+248&&segmentGap(at(-3700,0,0),pocket,pos)>r+248&&
+  segmentGap(site,laneRoutePort('hole:Cambridge').pos,pos)>r+248&&
+  !world.some(e=>(e.kind==='rock'||e.kind==='station')&&dist(pos,e.pos)<=e.r+r+45);
+ function place(pos,r,slab){
+  if(!canPlace(pos,r))return;
+  add('rock','Wick Sound ice '+(serial+1),pos,{ice:true,fieldRock:true,wickFloe:true,
+   wayfarerIce:slab?'shelf':'fragment',r,scale:r,model:serial%(slab?7:12),
+   yaw:rand()*6.28,shelfPitch:(rand()-.5)*(slab?1.04:2.75),spin:(rand()-.5)*(slab?.003:.03),
+   good:'Water',ore:slab?4:1});
+  serial++;
+ }
+ for(const row of [
+  [1370,-616,334,306],[1390,566,-127,256],[1415,45,443,189],[1041,953,305,263],
+  [1115,-198,-482,212],[1017,-875,-313,216],[716,493,-63,233],[804,-522,321,260],
+  [-310,551,21,251],[-470,-561,45,288],[-188,-36,614,321],
+  [-1203,29,-524,253],[-1422,644,130,255],[-1383,-568,206,239],[-1820,-181,591,249],
+  [-2108,780,-74,354],[-2439,-746,-182,273],[-2750,-106,685,299]
+ ])place(at(...row),row[3],true);
+ // Spalled fragments stay in families along the parent shear, with
+ // independent fracture planes on both the collision hull and the GPU.
+ for(let i=0;i<160;i++){
+  const d=rand()*4300-2790,a=rand()*Math.PI*2,h=302+rand()**2*870;
+  place(at(d,Math.cos(a)*h,Math.sin(a)*h),6+rand()**3*73,false);
+ }
+ // A pair of flaking ledges marks the last bend before the clear basin.
+ // Small shards follow the seam on either side of the inbound bore.
+ for(const side of [-1,1]){
+  for(let j=0;j<34;j++){
+   const x=side*(310+rand()*510),y=-.48*x+rand()*410-120;
+   place(at(820+rand()*868,x,y),13+rand()**2*69,false);
+  }
+ }
+}
 function placeWickCloud(){
  hazardZones.push({name:'Rift blue sun',kind:'stellar atmosphere',pos:riftSun.pos,r:riftSun.atmosphere,star:riftSun});
  const cloud=hazardZones.find(zone=>zone.name==='Wick Sound ice cloud'),angle=-65*Math.PI/180;

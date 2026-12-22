@@ -1,0 +1,8 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "give117/collar2.jpg",
+    "give117/collar10.jpg"
+  ],
+  "prompt": "Design reference sheet for an original 3D space game, Rook Meridian. TWO wide cinematic frames stacked vertically edge-to-edge in one square image. Both use the same camera, EXACT ring angle, scale, planet horizon, background and composition as the supplied two consecutive gameplay frames. No UI or text. Top frame like the FIRST screenshot: a single intact orbital landing ring seen obliquely over a desert world, with empty dark sky visible through the open center. Rebuild the ring in staggering, realistic industrial detail while preserving its proportions: worn ivory ceramic cladding in overlapping segments over a thick graphite steel structure, reinforced corner hubs at four breaks, heat-stained copper pipes, triangulated scaffolding, protruding comms antenna, black grilles with many small glinting bronze fins, compact pressurized maintenance office modules with strips of warm yellow windows, 16 sets of narrow ice blue guide lights around the inside. Sunlit pearly metal, strong rim light. Bottom frame like SECOND screenshot at the instant of catastrophic structural breakup: same exact ring split realistically into FOUR distinct rigid quarter-arcs separating, blackened fracture ends with hot metal, tapering jets of sparks, radial sprays of bright white shards against dark space, small fierce white-hot amber burst at a BROKEN JOINT, a few fading bloody orange reflections in the metal. No fire in the center of the aperture. Convincing physically lit science fiction photorealism. Keep the star a small brilliant light, without dark dots on its face. No extra rings. No stylization, labels, split dividers or montage."
+}

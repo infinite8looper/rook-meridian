@@ -17,6 +17,12 @@ function pilotHullFinish(){
  return hullFinish(hash([p.slot,p.hullRegistry??'original',p.hullSerial||0,p.ship].join('/')));
 }
 const npcHullFinishes=new WeakMap();
+// Senet hands the ship to station control for the darkroom visit.
+// Keep the plate pattern from her first flight out of Golden Anchor
+// even if we first draw the ship as local traffic or after Continue.
+function isDappleMare(e){
+ return e.model===10&&(e.expeditionRole==='senet'||e.pastExpeditionRole==='senet'||e.wickVisitor==='senet');
+}
 function npcHullIdentity(e){
  if(e.packetHome)return 'packetSlot/'+e.packetHome.slot;
  // The arrival roll can put a different carrier in this slot next visit.
@@ -54,7 +60,8 @@ function npcHullFinish(e){
  // The same cruisers cross the gate with Rook. Their replacement plates
  // and paint chips must survive both system changes and chapter changes.
  const origin=hullRegistrySystem(e);
- const serial=(e.rescueCapital||e.returnCruiser)&&e.model===35&&e.name?.startsWith('CNS ')?e.name:null;
+ const serial=isDappleMare(e)?'Omega-3/10/mission/4/Senet · Dapple Mare':
+  (e.rescueCapital||e.returnCruiser)&&e.model===35&&e.name?.startsWith('CNS ')?e.name:null;
  finish=hullFinish(hash(serial||[origin,e.model,npcHullIdentity(e)].join('/')));
  npcHullFinishes.set(e,finish);
  return finish;

@@ -73,10 +73,12 @@ function wickCoast(hull,fix,axis,travel,duration,time){
  hull.thrust=left;
 }
 function wickVisitors(port,s){
- for(const [role,name,model,slot] of [['senet','Dapple Mare',10,[4.32,.30,.37]],['kade','Nami Kade',6,[6.20,.63,-1.05]]]){
+ for(const [role,name,model,slot] of [['senet','Senet · Dapple Mare',10,[4.32,.30,.37]],['kade','Nami Kade',6,[6.20,.63,-1.05]]]){
   const pos=wickGalleryPoint(port,slot);
   let hull=world.find(e=>!e.dead&&(e.wickVisitor===role||e.pastExpeditionRole===role));
-  if(!hull)hull=add('traffic',name,pos,{model,scale:role==='senet'?4.8:3,r:role==='senet'?15:8,faction:'Bretonia Police'});
+  // Continue rebuilds the visitors without their expedition record.
+  // Use the same name and primary mount as the returning freighter.
+  if(!hull)hull=add('traffic',name,pos,{model,scale:role==='senet'?4.8:3,r:role==='senet'?15:8,faction:'Bretonia Police',gunIndex:role==='senet'?6:undefined});
   hull.mission=true;hull.wickVisitor=role;hull.docked=false;
   hull.yaw=role==='senet'?-1.05:2.40;hull.pitch=0;hull.roll=0;
   wickCoast(hull,pos,V.basis(hull.yaw)[2],14.3,11,s.age);

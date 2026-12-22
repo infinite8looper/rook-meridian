@@ -182,6 +182,7 @@ function populateWickIce(zone){
  const rand=seeded(zone.name);
  if(p.riftSurvey&&p.system==='Omega-3'){
   const pocket=wickIcePocket(),site=wickSite(),hole=laneRoutePort('hole:Cambridge');
+  wickSoundShelves(pocket,site);
   scatterIce(rand,[[pocket,site,90,2200],[site,hole.pos,100,4200],[zone.pos,pocket,65,3300]],zone);return;
  }
  for(let i=0;i<85;i++){
@@ -302,6 +303,10 @@ function radarPosition(e){
 }
 function sensorVisible(e){
  if(!e||e.dead||e.docked||e.kind==='decoy'||e.outerBattery!=null||e.plasmaBattery)return false;
+ // Senet identifies the survey station once the pursuit passes. Until
+ // then the ice masks its beacon, but earlier surveys remain available.
+ if(e.wick&&expeditionLeg()==='ice'&&p.mission.expeditionState?.phase!=='shelter'&&
+    !p.notebook?.[JSON.stringify(['station',[p.system,e.name]])])return false;
  // The distant follow waypoint is redundant while flying on Milo's wing.
  if(e.witnessFix&&(witnessAssignment()?.witness?.ending||flight.autoMode==='formation'&&getE(flight.auto)?.witnessRole==='lighter'))return false;
  if(e.kind==='brokenRelay')return !!winterRelay(e);

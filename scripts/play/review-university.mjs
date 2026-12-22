@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -40,6 +40,15 @@ try{
   await add(give,'tally','rackRelease','Nell’s count','Look below the stamps on the blue copy. Choose Launch with Senet to check the evacuation report.',p=>p.docketCustody==='tally'&&p.goldenLampReply==='aboard');
  }
  if(keep)await add(keep,'evacuate','receipt','Launch orders','Kade vouched for Rook. Review who is aboard each ship and launch with the panels.',(p,m)=>p.docketCustody==='rook'&&p.senetPanels==='aboard'&&m.goldenVisit.briefing);
+ if(evac){
+  await add(evac,'escape','receipt','Eight aboard','Continue to launch. Watch the approach lights go out around the collar or take the helm with Return to flight.',(p,m)=>p.port==='Sprague'&&p.docketCustody==='tally'&&m.goldenVisit.briefing);
+  await add(evac,'fracture','break','The survey relay','Watch the four joints separate. The cockpit returns when the link closes.',(p,m)=>!p.port&&m.step===4&&p.digRingLost&&p.digFractureAge<1);
+  await add(evac,'pocket','run','Lose the pursuit','Use Go To in Orders to head for the quiet pocket. Let Kade call the turn.',(p,m)=>!p.port&&m.step===4&&m.expeditionState.escapeCollar.route&&m.expeditionState.phase==='start');
+  await add(evac,'ice','formation','Into the ice','Stay in formation. Watch for the station signal as Senet talks you through the ice.',(p,m)=>!p.port&&m.step===4&&m.expeditionState.phase==='listen'&&m.expeditionState.escapeCollar.formation);
+  await add(evac,'wick','berth','Wick Sound approach','Choose Dock in Orders. Check the automated reply and watch the station entrance.',(p,m)=>!p.port&&m.step===5&&m.expeditionState.escapeCollar.heard.includes('collarBerth'));
+  await add(evac,'darkroom','arrival','Senet’s darkroom','The panels are safe. Follow Senet inside with Nell’s tally on the blue copy.',(p,m)=>p.port==='Wick Sound Survey Station'&&m.step===5&&p.docketCustody==='tally');
+ }
+ if(other)await add(other,'kept','arrival','Rook’s copy','Compare the arrival after Rook kept the paper and Kade vouched for the crew.',(p,m)=>p.port==='Wick Sound Survey Station'&&m.step===5&&p.docketCustody==='rook');
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

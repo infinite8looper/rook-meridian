@@ -256,6 +256,24 @@ test('bearing arrows clear the moving heading tape without changing direction',(
  assert.ok(run('clearTape(390,844,0,50)'));
 });
 
+test('pursuit cues on a shallow landscape canopy leave the selected route and range clear',()=>{
+ const {run}=game();
+ run(`const pane=(x,y,a,b)=>y+b<=228,locked=[{x:422,y:199,half:48,clearance:28}];
+ const cue=dx=>edgeBearing(844,390,dx,Math.sqrt(1-dx*dx),pane,false,locked);`);
+ for(const dx of [-.15,.15]){
+  const {x,y}=run('cue('+dx+')');
+  assert.ok((x-422)*Math.sign(dx)>=59&&y>=195&&y+11<=228);
+ }
+ assert.equal(run('edgeBearing(844,390,0,1,pane,false).x'),422);
+ assert.ok(run('const low=edgeBearing(844,390,0,1,(x,y,a,b)=>y+b<=218,false,locked);low.x>=481&&low.y<=207'));
+ assert.ok(run(`const pack=[];
+  for(let i=0;i<4;i++){
+   const {x,y}=edgeBearing(844,390,.05,.99875,pane,false,locked,pack);
+   pack.push({x,arrowY:y});
+  }
+  pack.every((p,i)=>p.x>480&&(!i||p.x>=pack[i-1].x+16))`));
+});
+
 test('the sight comes into focus without shifting aim or animating in reduced motion',()=>{
  const {run}=game();
  run(`const arcs=[],positions=[];

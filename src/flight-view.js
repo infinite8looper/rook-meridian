@@ -5,6 +5,7 @@ function contactMarkerColor(e,important=false,marked=false){const ownMine=e.kind
 const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRender=0,fps=60;
 
 function skinFor(e){
+ if(isDappleMare(e))return '#4d9c85';
  if(e.model===32&&(e.passageRole==='wing'||e.paleArrivalRole==='wing'))return '#d75f1e';
  if(e.cutterSlot!=null)return '#d5d6ce';if(e.reliefShip&&'tint' in e)return e.tint;if(e.claimTrain||e.claimEscort)return freightLivery(e);if(vollWingSlot(e)!=null)return '#72765a';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
 function shipMesh(i,tint){let name=Models.names[i]||U.ships[i]?.name;return imported?.meshes?.get(name?.toLowerCase())||Models.ship(i,tint)}
@@ -439,7 +440,7 @@ function drawContact(e,r,camera,t){
    if(active)quayLampCue(e,r,camera.eye,range);
   }return;
  }
- if(e.digQuarter!==undefined){r.mesh('dig-collar-'+e.digQuarter,()=>Landmarks.surveyCollar(e.digQuarter),e.pos,e.scale,rot);return}
+ if(e.digQuarter!==undefined){drawSurveyCollar(e,r,rot,range);return}
  if(e.wick||e.wickPart!==undefined){drawWickSurvey(e,r,rot,t);return}
  if(e.evacHeavy){drawChoirLaunchVessel(e,r,rot,t);return}
  if((e.expeditionRole||e.bellFoe)&&e.cloak>0){drawPhasingShip(e,r,rot);return}
@@ -533,7 +534,7 @@ function drawContact(e,r,camera,t){
   const key=isWayfarerIce(e)?wayfarerIceKey(e):(e.walkerGeology||'')+(e.waterIce?'drift-ice-':e.siltStone?'silt-shale-':e.prisonIceCell||e.outerRockCell&&e.ice?'frostline-spike':e.mantleCell||e.organicStone?'choir fragment ':e.ice?'ice':e.verdantStone?'greenstone':e.wagerTailings?'tailings':'r')+e.model;
   const gpu=!!r.gl,variant=asteroidVariant(e);
   r.mesh(gpu||!variant?key:e,gpu?()=>asteroidTemplate(e):()=>asteroidMesh(e),e.pos,e.scale,asteroidBasis(e),
-   e.ice?10:e.mantleCell||e.organicStone?7:e.wagerTailings?14:3,'#ffffff',e.ice?'art/orbital-ice.webp':e.mantleCell||e.organicStone?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
+   e.ice?10:e.mantleCell||e.organicStone?7:e.wagerTailings?14:3,e.wickFloe?'#a5ccff':'#ffffff',e.ice?'art/orbital-ice.webp':e.mantleCell||e.organicStone?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
  }
  case 'installation':visitStrikeCore(e,(key,mesh,pos,basis)=>r.mesh(key,mesh,pos,e.scale,basis));break;
  case 'wreck':if(e.cargoDepot){
@@ -1198,7 +1199,12 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   const queue=pilotBerthQueue();
   if(queue){text=queue.text;hint=queue.hint}
  }
- if(flight.sequence){const s=flight.sequence;text=(s.kind==='dock'?'Docking at ':'Launching from ')+s.port.name;hint=s.kind==='launch'?'Departure clearance granted':s.berthRoute&&s.t<s.berthRoute.brake+s.berthRoute.arcTime?'Port control aligning the ship':'Final approach · clearance granted';}
+ if(flight.sequence){
+  const s=flight.sequence,launch=s.kind==='launch',align=s.berthRoute&&s.t<s.berthRoute.brake+s.berthRoute.arcTime;
+  text=(launch?'Launching from ':'Docking at ')+s.port.name;
+  if(s.port.wick)hint=launch?'Automatic launch':align?'Automatic alignment':'Docking beacon locked';
+  else hint=launch?'Departure clearance granted':align?'Port control aligning the ship':'Final approach · clearance granted';
+ }
  // Keep both choices above the cockpit bezel. The log retains the full brief.
  const university=!p.mission&&p.quillCourse&&text===quillIntervalOrders()?.[0]&&universityControl();
  if(university&&birthdayDiversion()){
@@ -1759,6 +1765,13 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  // Reserve only instruments and the sight. A moving contact caption
  // must not make the bearing arrows jump between frames.
  const instruments=occupiedLabels.slice();
+ // The waypoint range belongs to the lock. Protect it even when the
+ // pursuing ships precede the waypoint in world order.
+ if(visible&&lock?.kind==='waypoint'){
+  const q=renderer.project(pilotSightFix(lock)),x=q.x*w,y=q.y*h;
+  if(q.z>0&&x>20&&x<w-20&&y>40&&y<h-38)
+   instruments.push({x,y:y+4,half:Math.max(40,DisplayNames.text(lock.name).length*3.7+3),clearance:28});
+ }
  if(guide?.entry)printed?.add(guide.entry.id);
  for(const e of world){
   if(!sensorVisible(e))continue;
@@ -1803,7 +1816,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const a=Math.atan2(-up,right),dx=Math.cos(a),dy=Math.sin(a);
   // A steep bearing reaches the sill almost immediately. Slide the cue
   // along that edge, keeping its chevrons pointed at the true bearing.
-  const cue=edgeBearing(w,h,dx,dy,visible,primary,instruments);
+  const cue=edgeBearing(w,h,dx,dy,visible,primary,instruments,edgeContacts);
   x=cue.x;y=cue.y;
   g.save();g.translate(x,y);g.rotate(a);g.fillStyle=g.strokeStyle=color;
   g.beginPath();g.moveTo(primary?10:8,0);g.lineTo(-4,primary?-7:-5);g.lineTo(-4,primary?7:5);g.closePath();
@@ -2054,7 +2067,7 @@ function drawDesignatedFlightLabels(candidates,occupied,label,visible,printed){
  }
  for(const row of rows)label(row.name+(row.others?' +'+row.others:''),row.x,row.y,row.color);
 }
-function edgeBearing(w,h,dx,dy,visible,primary,instruments=[]){
+function edgeBearing(w,h,dx,dy,visible,primary,instruments=[],contacts=[]){
  const cx=w/2,cy=h/2,reach=Math.min(.40*w/Math.max(.001,Math.abs(dx)),.34*h/Math.max(.001,Math.abs(dy)));
  const end={x:cx+reach*dx,y:cy+reach*dy};
  const margin=primary?16:11;
@@ -2081,6 +2094,19 @@ function edgeBearing(w,h,dx,dy,visible,primary,instruments=[]){
    if(!primary||r>=Math.min(w,h)*.17)return last;
    break;
   }
+ }
+ if(!primary&&visible&&dy>0){
+  // On a shallow canopy the whole ray to the sill can be occupied by
+  // the sight. Slide along the sill, keeping the triangle's true angle.
+  const sign=dx<0?-1:1,base=fallback||last;
+  let shared;
+  for(let lift=0;lift<=24;lift+=8)for(let shift=8;shift<=144;shift+=8){
+   const x=base.x+sign*shift,y=Math.max(cy,base.y-lift);
+   if(x<=margin||x>=w-margin||!glass(x,y)||!clear(x,y))continue;
+   if(!contacts.some(c=>Math.abs(c.x-x)<16&&Math.abs(c.arrowY-y)<16))return {x,y};
+   shared??={x,y};
+  }
+  if(shared)return shared;
  }
  if(primary){
   // Pick the closest usable point on the glass outside the sight.

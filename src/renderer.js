@@ -2545,6 +2545,17 @@ class SpaceRenderer{
       linear+=vec3(1.,.79,.52)*(albedo*diffuse+(.045+.14*(1.-rough))*glint*diffuse)*3.2*workLamps[i].w/(1.+.030*dot(delta,delta));
      }
     }
+    if(mode==10&&tint.b-tint.r>.1){
+     // The survey channel is backlit. Frost collects on shear edges,
+     // and blue light passes through the thin lips above each fissure.
+     vec3 mineral=detail(loc*materialScale*3.75+fault.xyz,normalize(localN));
+     float iceRim=pow(1.-abs(clamp(dot(view,n2),-1.,1.)),3.);
+     float edgeLight=pow(max(0.,dot(n2,normalize(vec3(.58,.68,-.41)))),5.);
+     float cracks=pow(max(0.,cos(38.*loc.x+loc.z*13.+18.*mineral.b+mat.g*7.)),10.);
+     float scatter=.16+.62*mineral.b+.96*cracks;
+     float crest=smoothstep(.42,.86,n2.y+.44*mineral.g);
+     linear+=albedo*tint*.86+scatter*(tint*(.034+iceRim*1.09+.23*crest)+edgeLight*vec3(.94,.78,.63));
+    }
     if(mode==34&&abs(loc.y+.0325)<.0001&&localN.y>.5){
      vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
      linear*=.09+.91*texture2D(relief,uv).r;
@@ -2567,6 +2578,7 @@ class SpaceRenderer{
    if(fogDensity>0.){
     float column=.65*cloudPath(-view,length(fromEye));
     if(mode==1&&orbitalColumn>0.)column=min(column,orbitalColumn);
+    if(mode==10&&tint.b-tint.r>.1)column*=.39;
     result=mix(cloudLight(envTex,-view,eye,fogColor,length(fromEye)),result,exp(-fogDensity*column));
    }
    float alpha=mode==25?.16+.57*pow(1.-clamp(dot(nn,view),0.,1.),3.):mode==29?(atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).a:em):mode==15?.12+.42*col.r:1.;
@@ -4023,6 +4035,9 @@ class SpaceRenderer{
     sampledAlpha=material.samples[index+3]/255;
     if(lighting||tiled)faces.lightInk[total]=Math.min(255,Math.round(255*redLight))<<16|Math.min(255,Math.round(255*greenLight))<<8|Math.min(255,Math.round(255*blueLight));
    }
+   if(o.mode===10&&o.color==='#a5ccff'){
+    red=Math.min(1,red+.12*c[i]);green=Math.min(1,green+.22*c[i+1]);blue=Math.min(1,blue+.34*c[i+2]);
+   }
    if(o.mode===13&&mapped){
     const cut=-(m.e[i/3]+m.e[i/3+1]+m.e[i/3+2])/3;
     const shade=1-cut*(o.color==='#ffffff'?.72:.96);
@@ -4041,7 +4056,7 @@ class SpaceRenderer{
     blue=(iron*.48*value+.06)*(1-veil)+(.53-.05*far)*veil;
    }
    if(fog){
-    const transmittance=o.mode===32?Math.exp(-this.fog.density*.65*Math.max(0,depth)):visibility;
+    const transmittance=o.mode===10&&o.color==='#a5ccff'?Math.pow(visibility,.39):o.mode===32?Math.exp(-this.fog.density*.65*Math.max(0,depth)):visibility;
     red=fog[0]+(red-fog[0])*transmittance;green=fog[1]+(green-fog[1])*transmittance;blue=fog[2]+(blue-fog[2])*transmittance;
    }
    red=Math.round(red*255);green=Math.round(green*255);blue=Math.round(blue*255);
