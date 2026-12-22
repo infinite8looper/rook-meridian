@@ -56,7 +56,7 @@ function saveRegisterCases(){
  const site=registerRecoverySite(m);
  if(!site)return;
  for(const e of world){
-  const id=e.wardCase||e.condenser;
+  const id=e.wardCase||e.condenser||e.claimCase;
   if(e.dead||!id)continue;
   const record=site.cases[id-1];
   record.pos=e.pos.slice();
@@ -65,13 +65,14 @@ function saveRegisterCases(){
  }
 }
 function registerRecoverySite(m){
+ if(underSealLeg(m))return m.sealSite;
  if(longWardLeg(m))return m.wardSite;
  if(waterLeg(m))return m.waterSite;
 }
 function recoveryRecord(e){
  const m=p.mission;
  if(m&&m.system===p.system&&step()?.kind==='salvage')
-  return registerRecoverySite(m)?.cases[(e.wardCase||e.condenser)-1];
+  return registerRecoverySite(m)?.cases[(e.wardCase||e.condenser||e.claimCase)-1];
 }
 function collectRecoveryCase(e){
  const record=recoveryRecord(e);
