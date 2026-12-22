@@ -2,7 +2,7 @@
 // collar. A projection-only chin check misses intersections on the far side.
 import {pose} from './door-fit-pose.mjs';
 import {tension} from './door-fit-beat.mjs';
-import {neckline} from './door-fit-motion.mjs';
+import {neckline,neckPanel,opening} from './door-fit-motion.mjs';
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -43,9 +43,10 @@ export function intersections(meshes,fit,adjust=neckline){
  }
  const hits={};
  for(const m of meshes){
-  if(m.layer!=='harness'&&!m.name.includes('collar')&&!m.name.includes('Collar'))continue;
+  const panel=fit.fixedNeck&&neckPanel(m.name);
+  if(m.layer!=='harness'&&!/collar/i.test(m.name)&&!panel)continue;
   if(!m.vertices.some(p=>p[1]>1410))continue;
-  const points=m.vertices.map(p=>rig.posed(m.layer==='shirt'?adjust(p,fit.tension):p,0));
+  const points=m.vertices.map(p=>rig.posed(panel?opening(p,fit.tension):m.layer==='shirt'?adjust(p,fit.tension,fit.fixedNeck):p,0));
   let n=0;
   for(const ids of m.triangles){
    if(!ids.some(i=>m.vertices[i][1]>1400))continue;

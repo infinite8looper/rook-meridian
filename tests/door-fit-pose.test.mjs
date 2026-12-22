@@ -5,9 +5,13 @@ import {binding} from '../scripts/play/senet-stitch.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pose} from '../scripts/play/door-fit-pose.mjs';
+import {pose,neckPoint,supportNeck} from '../scripts/play/door-fit-pose.mjs';
+import {doorSkeleton} from '../scripts/play/door-fit-skeleton.mjs';
+import {readStanding} from '../scripts/play/senet-standing-audit.mjs';
+import {senetDisplay} from '../scripts/play/review-senet-standing.mjs';
+import {boneTolerance} from '../scripts/play/skeleton-audit.mjs';
 import {tailor} from '../scripts/play/door-fit-light.mjs';
-import {reactionFrame,neckline,withHandles} from '../scripts/play/door-fit-motion.mjs';
+import {reactionFrame,neckline,opening,withHandles} from '../scripts/play/door-fit-motion.mjs';
 import {crosses} from '../scripts/play/door-fit-clearance.mjs';
 
 const {senet}=JSON.parse(readFileSync(new URL('../docs/reference/tobin-door/posture.json',import.meta.url)));
@@ -129,4 +133,61 @@ test('doorway 60 Hz turn has held poses immediately before and after and converg
   if(last)assert.ok(span(a,last)<.055);
   last=a;
  }
+});
+
+const reaction=Object.fromEntries(track.map(f=>['listen-'+f.frame,f]));
+test('the new support keeps every neck section at rest length without moving the fitted face',()=>{
+ for(let k=-1;k<=21;k++){
+  const original=withHandles(reaction,k),adjusted=supportNeck(original);
+  assert.deepEqual(adjusted.head,original.head);
+  const rig=pose(adjusted,focal),a=neckPoint(0),b=neckPoint(1);
+  const start=rig.posed(a,0),end=rig.posed(b,1);
+  assert.ok(Math.abs(span(start,end)-span(a,b))/1000<boneTolerance);
+  for(let j=0;j<=32;j++){
+   const t=j/32,q=neckPoint(t),w=rig.skin(q);
+   const actual=rig.posed(q,w),expected=start.map((x,i)=>x+t*(end[i]-x));
+   assert.ok(span(actual,expected)/1000<boneTolerance);
+   const ring=rig.posed([q[0]+30,q[1],q[2]],w);
+   assert.ok(Math.abs(span(actual,ring)-30)/1000<boneTolerance);
+  }
+  for(const x of [-188,188])assert.equal(rig.skin([x,1387,-6]),0);
+  assert.ok(rig.turn<85.2);
+ }
+});
+
+test('the binding follows the far opening without pulling the sleeve or sling',()=>{
+ for(const t of [0,.5,1]){
+  const seam=[-49,1461,41];
+  assert.deepEqual(opening(seam,t),neckline(seam,t,true));
+  const near=[55,1460,-64];
+  assert.ok(opening(near,t)[1]<near[1]);
+  for(const q of [[115,1430,-43],[-155,1445,0],[65,1330,0]])
+   assert.deepEqual(opening(q,t),q);
+ }
+});
+
+const site=process.env.ROOK_SENET_STUDY;
+test('the twenty-frame turn and all three held samples preserve Senet’s actual limbs, hands and neck',{skip:!site},()=>{
+ const {joints,model}=readStanding(site);
+ const skin=senetDisplay(model)(()=>true,()=>[0,0],1672,941,false)
+  .filter(m=>m.kind==='skin').flatMap(m=>m.vertices).filter(p=>Math.abs(p[0])>=110);
+ assert.ok(skin.length>15000);
+ const body=doorSkeleton(joints,true),legacy=doorSkeleton(joints,false);
+ for(let k=-1;k<=21;k++){
+  const entry=withHandles(reaction,k);
+  const rig=pose(supportNeck(entry),focal);
+  assert.ok(skin.every(p=>rig.skin(p)===0),'Neck blend moved outer shoulder tissue');
+  body.sample(k+1,rig);
+  legacy.sample(k+1,pose(entry,focal));
+ }
+ const fixed=body.result(),old=legacy.result();
+ assert.equal(fixed.frameCount,23);
+ assert.equal(old.segments.length,50);
+ assert.equal(fixed.segments.length,58);
+ assert.ok(old.maxNeckDeviation>.021);
+ for(const key of ['maxError','maxNeckDeviation','maxJoinGap'])assert.ok(fixed[key]<=boneTolerance);
+ const wrong=doorSkeleton(joints,true);
+ assert.throws(()=>wrong.sample(0,pose(reaction['listen-67'],focal)),/neck-.*detached/);
+ body.trace.frames[9].joints['right-hand-4'][0]+=.0002;
+ assert.throws(()=>body.result(),/right-hand-4/);
 });

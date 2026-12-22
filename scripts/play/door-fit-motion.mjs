@@ -15,11 +15,24 @@ export function reactionFrame(poses,k){
   tension:t*t*(3-2*t),gaze,guide:mark?.guide??null,source:mark?.source??[],ids:mark?.ids??[]};
 }
 const bell=x=>Math.exp(-x*x);
-export function neckline([x,y,z],t){
+export function neckline([x,y,z],t,fixedNeck=false){
  // Let the standing collar fold away from the rotating jaw. Both
  // halves share this deformation, including the seam at the nape.
  const roll=clamp((y-1405)/64)*bell((z+42)/103)*(.29+.71*t);
- return [x,y-26*roll,z-4*roll];
+ const fold=fixedNeck?clamp((y-1375)/70)*18:0;
+ return [x,y-26*roll-fold,z-4*roll];
+}
+
+// The narrow welt was sewn to the field shirt before the collar was
+// turned. Tuck the far side inside the fold. The near side only needs
+// a shallow tuck at the nape, well inside the service sling.
+export const neckPanel=name=>name.includes('field shirt')||name==='Open neck binding';
+export function opening(p,t){
+ if(p[1]<=1375||Math.abs(p[0])>=111)return p;
+ const far=ease((-p[0]-10)/28)*ease((111+p[0])/28);
+ const nape=.14*ease((p[0]-10)/28)*ease((95-p[0])/30)*ease((-p[2]-25)/30);
+ const follow=far+nape;
+ return neckline(p,t,true).map((q,i)=>p[i]+follow*(q-p[i]));
 }
 
 // Expose both handles to the same scene clock. Before and after this

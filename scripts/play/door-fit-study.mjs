@@ -1,4 +1,4 @@
-import {neckline} from './door-fit-motion.mjs';
+import {neckline,neckPanel,opening} from './door-fit-motion.mjs';
 import {intersections} from './door-fit-clearance.mjs';
 import {lookAt,tension,eyes as aim,chinCheck} from './door-fit-beat.mjs';
 import {wardrobe} from './door-fit-wardrobe.mjs';
@@ -13,6 +13,7 @@ import {resolveCoverage} from './hair-coverage.mjs';
 import {serviceRoom} from './door-fit-room.mjs';
 import {doorLight} from './door-fit-light.mjs';
 import {pose} from './door-fit-pose.mjs';
+import {doorSkeleton} from './door-fit-skeleton.mjs';
 
 const [dir,out,file='docs/reference/tobin-door/posture.json',scale='2']=process.argv.slice(2);
 if(!dir||!out||!['1','2'].includes(scale))throw Error('Pass SENET_07 OUTPUT [POSE_JSON [1|2]]');
@@ -28,8 +29,9 @@ for(const lock of original.filter(m=>m.name.includes('cheek tendril 0 /'))){
  });
 }
 const {parts:meshes,record}=wardrobe(original,palette);
-const weights=new WeakMap(),mobile=new WeakSet(),collar=new WeakSet();
+const weights=new WeakMap(),mobile=new WeakSet(),collar=new WeakSet(),panel=new WeakSet();
 for(const part of meshes){
+ if(neckPanel(part.name))for(const p of part.vertices)panel.add(p);
  if(/collar/i.test(part.name))for(const p of part.vertices)collar.add(p);
  if(['skin','brow','throat'].includes(part.kind))for(const p of part.vertices)mobile.add(p);
  if(part.layer!=='base'&&part.layer!=='hair')for(const p of part.vertices)weights.set(p,0);
@@ -43,12 +45,25 @@ for(const [name,fit] of Object.entries(input)){
  const frame=fit.frame??67,age=(frame-.5)/24;
  const {pixels:rgba,depth,cam,f,count,senet}=scene(age);
  const rig=pose(fit,f/n);
+ if(fit.clip){
+  const check=doorSkeleton(joints,!!fit.fixedNeck);
+  check.sample(0,rig);
+  check.result();
+  if(fit.fixedNeck)for(const part of meshes.filter(m=>m.kind==='skin')){
+   for(const p of part.vertices)if(Math.abs(p[0])>=110&&rig.skin(p)!==0)
+    throw Error('The neck moved an outer shoulder or limb in '+name);
+  }
+ }
  if(fit.frame)fit.look=lookAt(fit,cam,senet.look);
  const eyes=meshes.filter(m=>m.kind==='eye').map(m=>m.vertices[0]);
+ function cloth(p){
+  if(fit.fixedNeck&&panel.has(p))return opening(p,fit.tension);
+  return fit.clip&&collar.has(p)?neckline(p,fit.tension,fit.fixedNeck):p;
+ }
  const a=-fit.head[1]*Math.PI/180,S=Math.sin(a),C=Math.cos(a);
  function draw(x0,y0,width,height,m){
   const show=p=>{
-   const point=fit.clip&&collar.has(p)?neckline(p,fit.tension):fit.tension&&mobile.has(p)?tension(p,fit.tension):p;
+   const point=fit.tension&&mobile.has(p)?tension(p,fit.tension):cloth(p);
    const [x,y,d]=rig.project(point,weights.get(p)??rig.skin(p));
    return [(x-x0)*m,(y-y0)*m,d];
   };
@@ -94,7 +109,7 @@ for(const [name,fit] of Object.entries(input)){
  let chin;
  if(fit.frame){
   const covers=meshes.filter(m=>['shirt','harness'].includes(m.layer));
-  shadeConstruction(covers,p=>rig.project(fit.clip&&collar.has(p)?neckline(p,fit.tension):p,0),palette,1672,941,S,C,(_m,_p,_i,_x,d)=>{
+  shadeConstruction(covers,p=>rig.project(cloth(p),0),palette,1672,941,S,C,(_m,_p,_i,_x,d)=>{
    chin=chinCheck(rig,d,joints);
   });
  }

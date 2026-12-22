@@ -20,7 +20,7 @@ input{accent-color:#94dabb;flex:1;min-width:140px}output{font-variant-numeric:ta
 footer{margin-bottom:.6em}#link{margin-left:auto}
 </style>
 <header><h1>Senet finds Rook’s eyeline</h1><a href="../listen/index.html">Earlier five poses</a>
-<a href="senet-turn.mp4">MP4</a><a href="geometry.json">Geometry</a><a href="shimmer.json">Light changes</a></header>
+<a href="senet-turn.mp4">MP4</a><a href="geometry.json">Geometry</a><a href="lengths.json">Bone lengths</a><a href="shimmer.json">Light changes</a></header>
 <p>A silent third of a second in Greyhaven. Watch the eyes lead, then check the chin against the collar and the light across the curls as her head settles.</p>
 <nav>
 <button id="play">Play</button>

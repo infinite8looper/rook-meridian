@@ -1,5 +1,7 @@
 # Mara Senet at the service door
 
+[Review the fixed-length neck turn](http://127.0.0.1:9222/doorfit/neck/index.html) · [Earlier turn](http://127.0.0.1:9222/doorfit/motion/index.html) · [Method and checks](#check-the-arms-hands-and-neck-through-the-turn)
+
 [Reaction study and landmarks](http://127.0.0.1:9222/doorfit/listen/index.html) · [Room](http://127.0.0.1:9222/doorfit/index.html) · [Face](http://127.0.0.1:9222/doorfit/index.html#face) · [Harness](http://127.0.0.1:9222/doorfit/index.html#strap) · [Landmarks and joints](http://127.0.0.1:9222/doorfit/senet-marks.json)
 
 This is the first registration of [standing study 07](SENET-FITTING.md) against the [existing doorway guide](../assets/art/tobin-back-door.webp). The initial development render shows frame 67, one-based, at its midpoint at 24 fps. A separate reaction study covers samples 67, 69, 71, 73 and 75. The two renders of frame 67 were byte-identical. The earlier [service-door review](SENET-DOOR-STUDY.md) and playable dialogue remain unchanged.
@@ -97,3 +99,41 @@ The revised 60 Hz encode measured 20 distinct decoded frames at 60/1 fps over 0.
 Gameplay data indicate no blink here. At the peak of the first glance, the upper lid obscured too much of the far iris. I checked samples 7 through 13 in close-up. I slowed the early eye travel, reducing peak yaw in the far eye from 35.1° to 32.5°. I also increased apparent iris size under the cornea and shaded the exposed sclera beneath the lid. The eyelids still need their own follow motion. Use **Eyes** and step through samples 9–13 to check both pupils.
 
 Two adjacent samples at −1 and +21 use the actual room clock with the corresponding character pose held at rest. The geometry report lists them separately. The luminance test found zero change throughout the 111 × 149 px face region at both cuts. It leaves the weather free to move. These checks are internal to the standing 07 study. Continuity into the older playable actor remains unverified. The surrounding 07 performances still need to be fitted.
+
+## Check the arms, hands and neck through the turn
+
+The 20 movie frames show a short over-the-shoulder glance. The whole standing body turns and translates under Senet’s head. Her hands, elbows and legs have no independent motion. The moving mouth and eyes use soft tissue and cornea controls. The fitted study and the playable conversation still use separate models.
+
+Use the embedded landmarks from `readStanding`. The companion `joints.json` describes a different scale. For instance the left wrist sits at 872.94 mm in the fitted page and 819.9 mm in the sidecar. The two hand roots are palmar marks, 9.07 mm and 8.06 mm from the corresponding wrist centres. Preserve those distances when checking a pose. Treating them as separate wrist joints would falsely report a detached hand.
+
+Each arm contributes an upper arm, a forearm, a wrist-to-palm offset and five four-link digit chains. Both legs add four more links. The original 50 lengths hold to within 6.11 × 10⁻¹⁶ m over the 20 exposures, separate endpoint and two surrounding holds. The old rig blends the neck as skin between two camera fits. It has no measured cervical joints. A line traced inside the neck from the bottom of the blend at (0, 1375, −25) to the skull at (0, 1513, 0), in standing millimetres, grew by 21.715 mm at its peak relative to its 140.246 mm rest length. The earlier transverse checks missed that longitudinal drift.
+
+### Fit a fixed support
+
+1. Keep the two fitted head poses, eye targets, camera, timing and expressions. Treat the line above as one rigid support. Sample it in eight sections to catch a loose ring between the anchors. The individual vertebrae remain unmeasured.
+2. Move the whole shoulder and its loaded sling together. A pure translation to correct length cut the jaw into the folded collar and shoulder strap. A pitch adjustment of 7.2° followed by projection of the neck base onto a sphere around the skull cleared the strap. Turn the soft collar down up to 18 mm more and tuck its binding and the cut edge of the shirt together. Check both hidden sides through the turn.
+3. Interpolate the rotation of each neck ring, then translate its centre to the corresponding distance from the shoulder. A flat spot at the start of the weight curve left the bottom section as much as 4.86 mm off the shaft. The corrected weights start at the base. Taper the influence at the sides of the neck. The initial vertical mask incorrectly rotated shoulder tissue through the sleeve, confirmed by tracing the visible triangles near (715, 526) on the closing frame.
+4. Compare all skin points at least 110 mm from centre against the torso. The corrected take leaves 15,650 outer shoulder and limb vertices on that transform at every sample. This also catches motion under the sling. Recheck the 17 face landmarks and compare the six sleeve marks used by the original fitter. The sleeve marks moved 13.25 px RMS across the 21 poses at 1672 × 941. The largest displacement was 30.58 px at the lowest sleeve point. These differences are against the earlier render.
+
+### Rebuild and inspect
+
+Use a fresh pair of directories. Restore the shell variables in the initial rebuild instructions first.
+
+~~~sh
+work="$cache/doorfit/bones/rigid"
+movie="$review/neck"
+ROOK_SENET_STUDY="$study" node --test tests/door-fit-pose.test.mjs
+DOOR_WORKERS=4 node scripts/play/door-fit-film.mjs "$study" "$work" "$movie" render --fixed-neck
+node scripts/play/skeleton-audit.mjs "$movie/skeleton.json"
+uv run --no-project --with opencv-contrib-python==5.1.0.95 --with numpy==2.5.5 --with scipy==1.18.1 python scripts/play/door-fit-shimmer.py "$work" "$movie"
+~~~
+
+Omit `--fixed-neck` only when reproducing the earlier study in a different folder. For reassembly retain the flag and replace `render` with `assemble`. The audit checks projected shoulder, elbow and wrist positions in the rendered measurements before encoding. A pose from the other fit should fail. The [joint trace](http://127.0.0.1:9222/doorfit/neck/skeleton.json) starts with the leading hold at index 0. Indices 1–20 are the movie frames, 21 is the endpoint still and 22 is the trailing hold. The [length report](http://127.0.0.1:9222/doorfit/neck/lengths.json) uses metres and the shared 10⁻⁹ m numerical tolerance.
+
+### Measured result
+
+The corrected support held its 140.246 mm span at all 23 sample times. The largest length error among 58 checked links was below 3.31 × 10⁻¹⁵ m. The largest join error was below 1.03 × 10⁻¹⁴ m. The fitted head turn ranged from 83.34° to 83.78° relative to the torso. Face registration stayed at 4.25 px mean error for frame 67 and 3.50 px for frame 75. These measurements use the 17 fitting anchors. An independent face detection remains open.
+
+The tested jaw region had no non-coplanar triangle crossings with the collar, shirt opening or harness. Chin rays hit cloth at 17 of 23 sample times. The smallest camera-axis clearance among those hits was 24.05 mm. A missed ray gives no clearance measurement. Other possible contacts outside the test region remain unverified.
+
+The film decoded to 20 distinct images in one third of a second. The largest per-frame mean luminance difference from the source was 1.211 on the 0–255 scale. The face patch stayed unchanged between each hold and its adjoining frame. Local Chrome checks covered the guide, eye crop, stepping, quarter speed and transition to the separate endpoint. Compare the higher shoulder and the exposed side of the neck at the end of the turn. Visual approval and gameplay integration remain open.
