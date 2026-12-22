@@ -547,21 +547,60 @@ function lanternTrafficReturns(){
  return ['cutter0','cutter1','cutter2','cutter3','kade','rook'].map(role=>
    role==='cutter3'&&!four?'off':missing.includes(role)?'missing':'home');
 }
-// Six entries and a look at the lamps. Stop writing before looking up,
-// hold the tip above the last entry and find the next line before landing.
+// Measure each path from the middle of a ruled line, in millimetres.
+// A missing cutter gets only a dash in the margin. Its line stays open.
 const lanternLedgerCycle=10.6;
-function lanternLedgerPencil(t){
- t%=lanternLedgerCycle;
+const lanternGraphiteY=.82915;
+function lanternLedgerPencil(t,lamps=lanternTrafficReturns(),ink){
  const ease=u=>u*u*u*(10+u*(6*u-15));
- const index=Math.min(5,Math.floor(t/1.45)),phase=t/1.45-index,write=ease(Math.min(1,phase/.74));
+ const index=Math.min(5,Math.floor(t/1.45)),phase=t/1.45-index;
+ const kind=i=>i>=4?'visitor':lamps[i];
+ const start=i=>kind(i)==='visitor'?[8,6]:kind(i)==='missing'?[-34,1]:[0,-2];
+ const point=(i,[x,z])=>[-2.614+x*.001,lanternGraphiteY,-1.928+.024*i+z*.001];
+ let tip;
+ for(let i=0;i<=index;i++){
+  const state=kind(i),write=i<index?1:Math.min(1,phase/.74);
+  tip=point(i,start(i));
+  if(state==='off'){tip[1]+=.012;continue}
+  // The rendered line and the pencil use the very same endpoint. A
+  // constant mesh per stroke type keeps scrubbing and redraws bounded.
+  const stroke=(end,from,to,key)=>{
+   if(write<=from)return;
+   const a=tip;
+   tip=V.mix(a,point(i,end),ease(Math.min(1,(write-from)/(to-from))));
+   if(ink&&dist(a,tip)>1e-7)ink(key,a,tip);
+  };
+  if(state==='home'){
+   stroke([10,6],0,.38,'Lantern register home');
+   stroke([32,-7],.38,1,'Lantern check upstroke');
+  }else if(state==='missing')stroke([-24,0],0,1,'Lantern register missing');
+  else stroke([23,-6],0,1,'Lantern register visitor');
+ }
  const reset=clamp((phase-.74)/.26,0,1);
- // Lift the point clear before returning across the six rows. Seat it
- // with zero velocity and acceleration instead of bouncing off the book.
+ // Travel between rows above the paper. After the sixth, hold while
+ // checking the board and return to hover above the first entry.
  const last=index===5,home=clamp((t-10.12)/.48,0,1);
  const lift=last?ease(Math.min(1,reset*1.6))*(1-ease(clamp((home-.52)/.48,0,1))):(4*reset*(1-reset))**3;
- const next=(index+1)%6,move=ease(last?home:reset);
- const z=-1.918+.024*(index+(next-index)*move);
- return [-2.614+.029*write*(1-move),.831+.002*Math.sin(write*Math.PI*5)**2+.024*lift,z+.002*Math.sin(write*Math.PI*4)];
+ const next=(index+1)%6,target=point(next,start(next));
+ if(kind(next)==='off'||last)target[1]+=.012;
+ const pos=V.mix(tip,target,ease(last?home:reset));
+ if(last)pos[2]+=.016*ease(Math.min(1,reset*2))*(1-ease(home));
+ pos[1]+=.024*lift;
+ return pos;
+}
+// A flat, tapering graphite trace. A lit cylinder at this scale reads as a
+// piece of wire sitting on the paper, especially under the task lamp.
+function lanternGraphite(){
+ const m={p:[],n:[],c:[],e:[]};
+ const a=[0,0,-.00069],b=[0,0,.00086],c=[0,1,.00058],d=[0,1,-.00077];
+ for(const v of [a,d,c,a,c,b]){
+  m.p.push(...v);m.n.push(1,0,0);m.c.push(.15,.135,.12);m.e.push(0);
+ }
+ return m;
+}
+function drawLanternInk(r,key,a,b){
+ const span=V.sub(b,a),y=V.unit(span),x=[0,1,0];
+ r.mesh(key,lanternGraphite,a,[1,V.len(span),1],[x,y,V.cross(x,y)],27);
 }
 let lanternTableMap;
 // At this palm pitch the lowest pad lies 26.67 mm below the
@@ -658,7 +697,10 @@ function lanternPressAction(key){
  const s=p.mission.seatPress;
  if(!s||outlawRoom()!=='lantern')return;
  if(key==='inspect'&&!s.atDesk)s.inside=!s.inside;
- else if(key==='desk'&&!s.inside)s.atDesk=!s.atDesk;
+ else if(key==='desk'&&!s.inside){
+  s.atDesk=!s.atDesk;
+  if(s.atDesk)s.ledgerTime??=0;
+ }
  else if((key==='wire'||key==='carry')&&s.atDesk&&lanternInquiryReady()){
    p.lanternInquiry={route:key,crews:p.resoluteBoatCrews||0,ledger:!!p.beckfordLedger};
    log('Lantern Anchor · '+lanternInquiryNote());
@@ -717,6 +759,7 @@ function lanternPressPose(s){
 function advanceLanternPress(dt){
  const s=p.mission.seatPress,target=s.target||0,prior=s.travel||0;
  s.age=(s.age||0)+dt;s.clock=(s.clock||0)+dt;
+ if(s.atDesk&&s.ledgerTime!=null)s.ledgerTime=Math.min(lanternLedgerCycle,s.ledgerTime+dt);
  s.travel=Math.min(target,prior+dt/3.80);
  s.deskApproach=clamp((s.deskApproach||0)+(s.atDesk?1:-1)*dt/1.6,0,1);
  s.approach=clamp((s.approach||0)+(s.inside?1:-1)*dt/.82,0,1);
@@ -782,7 +825,8 @@ function renderLanternWorkshop(dt){
  }
  const cycle=s.clock%38,lift=cycle<4?0:cycle<18?smoothStep((cycle-4)/14):cycle<23?1:1-smoothStep((cycle-23)/15);
  r.mesh('lantern-ore-lift',Landmarks.lanternOreLift,mountToWorld([-43,10+78*lift,-136],origin,basis,1),1,basis,17);
- r.mesh('Lantern repair press shop',Landmarks.lanternWorkshop,[0,0,0],1,up,27,'#ffffff',null,r.presentingStory&&s.atDesk?lanternLedgerShadow(s.clock,motorCast.has('lookout')):lanternBenchShadows());
+ const ledgerTime=s.ledgerTime??s.clock;
+ r.mesh('Lantern repair press shop',Landmarks.lanternWorkshop,[0,0,0],1,up,27,'#ffffff',null,r.presentingStory&&s.atDesk?lanternLedgerShadow(ledgerTime,motorCast.has('lookout')):lanternBenchShadows());
  r.mesh('Lantern instrument faces',Landmarks.lanternInstrumentFaces,[0,0,0],1,up,27);
  r.mesh('Lantern wiping cloth',Landmarks.lanternWipingCloth,[0,0,0],1,up,27);
  r.mesh('Lantern portable crew seat',Landmarks.lanternSeat,lanternBench.seat,1,lanternBench.seatAxes,27);
@@ -803,16 +847,9 @@ function renderLanternWorkshop(dt){
  for(const [i,signal] of lamps.entries()){
    r.mesh('Lantern crew lamp '+signal,()=>Landmarks.lanternLamp(signal),[-2.54+(i%3)*.14,1.72-Math.floor(i/3)*.16,window[2]+.166],1,up,27);
  }
- for(const [i,state] of lamps.entries()){
-   if(state==='off')continue;
-   const z=-1.918+.024*i;
-   // Named cutters get a register mark. The two visitors are entered as
-   // tally strokes without names in keeping with Mair's promise.
-   r.mesh('Lantern register '+(i>=4?'visitor':state),()=>Landmarks.lanternRegister(i>=4?'visitor':state),
-     [-2.606,.830,z],1,up,27);
- }
  if(r.presentingStory&&(!s.atDesk||!motorCast.has('lookout')))return r.finish(true);
- const pencil=lanternLedgerPencil(s.clock),pencilUp=worldWeaponAxis(V.unit([-.316,1,-.47]),V.basis(lanternDeskYaw));
+ const pencil=lanternLedgerPencil(ledgerTime,lamps,(...args)=>drawLanternInk(r,...args));
+ const pencilUp=worldWeaponAxis(V.unit([-.316,1,-.47]),V.basis(lanternDeskYaw));
  const pencilX=V.unit(V.cross(pencilUp,[0,0,1])),pencilAxes=[pencilX,pencilUp,V.cross(pencilX,pencilUp)];
  r.mesh('Lantern tally pencil',Landmarks.lanternPencil,pencil,1,pencilAxes,27);
  const supports=lanternSupports(),wrist=pose.hand,clampGrip=V.add(lanternBench.clamp,[0,-.04,0]),mair=[-.723,0,-.479];
@@ -821,7 +858,7 @@ function renderLanternWorkshop(dt){
  const leverAxes=V.basis(Math.PI-pose.angle,-.099+.297*pose.swing);
  const clampAxes=V.basis(0,.171);
  const jaw=recordedJaw(hearthSpeech[VoiceBank.key(v.spoken,v.speaker)],s.age);
- const checkBoard=s.clock%lanternLedgerCycle;
+ const checkBoard=ledgerTime;
  const glance=(start,end,duration)=>smoothStep(clamp((checkBoard-start)/duration,0,1))*
     (1-smoothStep(clamp((checkBoard-end)/duration,0,1)));
  const cast=[

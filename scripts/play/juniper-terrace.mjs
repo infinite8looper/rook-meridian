@@ -20,7 +20,9 @@ try{
   const noGL=engine==='canvas'?"const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(kind,...args){return /webgl/i.test(kind)?null:get.call(this,kind,...args)};":'';
   await tab.send('Page.addScriptToEvaluateOnNewDocument',{source:noGL+"window.freezeTerrace=false;window.requestAnimationFrame=((raf)=>fn=>fn.name==='gameLoop'&&window.freezeTerrace?(window.heldFrame=fn,0):raf(fn))(requestAnimationFrame);"});
   await tab.send('Page.navigate',{url:server.url});
-  await tab.waitFor("typeof renderer!=='undefined'&&mode==='home'");
+  // The unbundled game declares a null renderer and home mode before
+  // the interface scripts have initialized the pilot and station state.
+  await tab.waitFor("document.readyState==='complete'&&typeof renderer!=='undefined'&&!!renderer&&mode==='home'");
   await evaluate(`startPilot('classic');p.chapter=9;p.system='Frankfurt';p.port='Holstein';
    const missionStep=allStory()[9].steps.findIndex(s=>s.kesselRoom==='terrace');
    p.mission={source:'story',index:9,n:0,step:missionStep,system:p.system,kesselRevision:2};

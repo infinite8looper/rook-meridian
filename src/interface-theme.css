@@ -414,6 +414,50 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 #backdrop{overflow:hidden}
 .story-camera{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:var(--subject,50%) 44%;transform:scale(var(--framing,1.035));transition:transform 5s ease-out,transform-origin 3s ease-in-out}
+/* The five Forge Vale story paintings have faces against the upper edge.
+   Keep the complete composition and its moving water in one 16:9 frame.
+   Documents keep their own inspection layouts. */
+#backdrop:has(+ #ui.forge-story){background-size:0 0;background-color:#051018}
+#backdrop:has(+ #ui.forge-story) .story-camera{
+ inset:0 0 auto;width:min(100%,177.78dvh);aspect-ratio:16/9;margin:auto;
+ transform:none;transition:none
+}
+#ui.hearth-meeting.forge-story{
+ flex-direction:row;align-items:end;justify-content:center;gap:3vw;
+ padding:clamp(16px,2.2vw,38px);background:linear-gradient(transparent 68%,#051018da)
+}
+.forge-story .hearth-top{flex-direction:column;gap:.5rem;max-width:31%}
+.forge-story .hearth-top h1{font-size:clamp(21px,2.3vw,38px)}
+.forge-story .hearth-dialogue{align-self:end;width:min(65%,820px)}
+@media(orientation:portrait){
+ #ui.hearth-meeting.forge-story{flex-direction:column;align-items:stretch;justify-content:flex-end}
+ .forge-story .hearth-top{flex-direction:row;max-width:none}
+ .forge-story .hearth-dialogue{width:100%}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #backdrop:has(+ #ui.forge-story) .story-camera{inset:0 auto 0 0;width:min(60vw,177.78dvh)}
+ #ui.hearth-meeting.forge-story{
+  flex-direction:column;align-items:stretch;justify-content:safe center;gap:10px;
+  padding:10px max(10px,env(safe-area-inset-right)) 10px 61vw;background:none
+ }
+ .forge-story .hearth-top{flex-direction:row;max-width:none;gap:6px}
+ .forge-story .hearth-top h1{font-size:18px}
+ .forge-story .hearth-top nav{flex-shrink:0}
+ .forge-story .hearth-dialogue{width:100%;padding:9px 12px}
+ .forge-story .hearth-dialogue p{font-size:15px;line-height:1.3;margin:.35rem 0 .55rem}
+ .forge-story .hearth-dialogue .act{padding:.5rem .75rem}
+}
+@media(orientation:landscape) and (max-height:540px) and (max-width:740px),(orientation:landscape) and (max-height:350px){
+ #backdrop:has(+ #ui.forge-story) .story-camera{
+  inset:0 46vw 0 0;width:min(54vw,calc(177.78dvh - 196px))
+ }
+ #ui.hearth-meeting.forge-story{padding-left:55vw}
+ .forge-story .hearth-top{position:absolute;inset:8px 46vw 8px max(10px,env(safe-area-inset-left));
+  flex-direction:column;justify-content:space-between;align-items:center;text-align:center;pointer-events:none}
+ .forge-story .hearth-top nav{pointer-events:auto}
+ .forge-story .hearth-dialogue p{font-size:14px}
+ .forge-story .emil-writing{font-size:17px}
+}
 @media(max-aspect-ratio:1/1){
  .story-camera{background-position:var(--portrait-focus,50%) center}
 }

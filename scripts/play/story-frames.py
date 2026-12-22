@@ -27,7 +27,7 @@ class Files(SimpleHTTPRequestHandler):
         pass
 
 
-def capture(page, folder, campaign, errors):
+def capture(page, folder, campaign, errors, options):
     # Isolate each chapter. Set up local space before calling the real scene
     # compositor and let the current artwork decode before recording it.
     records = []
@@ -37,6 +37,8 @@ def capture(page, folder, campaign, errors):
         return allStory().map(c=>[c.scenes.length,c.outro.length]);
     }""", campaign)
     for index, counts in enumerate(chapters):
+        if options.chapter and index+1 not in options.chapter:
+            continue
         for kind, count in zip(('scenes', 'outro'), counts):
             if not count:
                 continue
@@ -48,14 +50,14 @@ def capture(page, folder, campaign, errors):
                 playScene(chapter[key],chapter,()=>{});
             }""", [campaign, index, kind])
             for n in range(count):
-                cue = page.evaluate("""async n=>{
+                cue = page.evaluate("""async ([n,age])=>{
                     if(n)advanceScene(false);
                     const f=cinema.frames[cinema.index];
                     if(cinema.index!==n)throw Error('Cue drift');
                     const key={title:DisplayNames.text(cinema.title),speaker:f.speaker,
                         line:DisplayNames.text(f.line),shot:f.shot,system:DisplayNames.text(p.system)};
                     if(['deck','receipt'].includes(f.shot))return key;
-                    cinema.age=1.2;cinema.shotAge=1.2+(cinema.index-(cinema.shotIndex||0))*5.4;
+                    cinema.age=age;cinema.shotAge=age+(cinema.index-(cinema.shotIndex||0))*5.4;
                     const camera=cinemaCam();
                     if(![...camera.eye,...camera.basis.flat(),camera.fov].every(Number.isFinite))
                         throw Error('Invalid '+f.shot+' camera');
@@ -73,7 +75,7 @@ def capture(page, folder, campaign, errors):
                     if(!sub||bounds.bottom>innerHeight+1||bounds.left<0||bounds.right>innerWidth+1||
                       sub.scrollWidth>sub.clientWidth+1||sub.scrollHeight>sub.clientHeight+1)key.overflow=true;
                     return key;
-                }""", n)
+                }""", [n,options.age])
                 cue.update(chapter=index+1, section=kind, frame=n)
                 records.append(cue)
                 if cue['shot'] in ['deck', 'receipt']:
@@ -94,6 +96,8 @@ def main():
     parser.add_argument('--width', type=int, default=1440)
     parser.add_argument('--height', type=int, default=900)
     parser.add_argument('--slot', choices=['classic', 'register'])
+    parser.add_argument('--chapter', action='append', type=int, choices=range(1,14))
+    parser.add_argument('--age', type=float, default=1.2, help='Seconds into each cue')
     args = parser.parse_args()
     args.output.mkdir(parents=True)
     errors, rows = [], []
@@ -111,7 +115,7 @@ def main():
                 page.on('pageerror', lambda error: (print(error,flush=True),errors.append(str(error))))
                 page.on('response', lambda r: errors.append(str(r.status)+' '+r.url) if r.status>=400 else None)
                 page.goto(f'http://127.0.0.1:{server.server_port}/')
-                rows.extend(capture(page, args.output, slot, errors))
+                rows.extend(capture(page, args.output, slot, errors,args))
                 page.close()
             browser.close()
     finally:
