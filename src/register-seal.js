@@ -69,8 +69,8 @@ function scanSealField(e){
 
 // During a pull the pilot can still manoeuvre. Release a tether that
 // would cut through the wreck. The open sockets are real holes.
-function sealTowBlocked(e,origin){
- const wreck=world.find(q=>q.claimWreck&&!q.dead);
+function registerTowBlocked(e,origin){
+ const wreck=world.find(q=>!q.dead&&(e.bidCase?q.exchangeRelay:q.claimWreck));
  if(!wreck)return false;
  const axis=V.unit(V.sub(e.pos,origin)),len=dist(e.pos,origin);
  const nearest=V.add(origin,V.mul(axis,clamp(V.dot(V.sub(wreck.pos,origin),axis),0,len)));

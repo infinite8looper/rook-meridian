@@ -7,7 +7,7 @@ import {join,resolve} from 'node:path';
 import {portableFormat} from './seed-chapter.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
-const [directory,source,repairPilot,midcourse,ward,bond,water,opening,recovery]=process.argv.slice(2);
+const [directory,source,repairPilot,midcourse,ward,bond,water,opening,recovery,auction]=process.argv.slice(2);
 if(!directory||!source||existsSync(directory))throw Error('Supply a new review directory and the saved-pilot directory from register-escort.mjs');
 const base=resolve(directory),site=join(base,'site');
 mkdirSync(base,{recursive:true});
@@ -71,6 +71,16 @@ if(recovery)starts.unshift(
  entry('witness','3-dock','Read the date of sale','Dock through Orders to open the sealed cells in front of witnesses.',recovery),
  entry('bid','3-dispatch','Take the next case','Open Dispatch at Willow Reach and accept The Bidder.',recovery)
 );
+if(auction)starts.unshift(
+ entry('exchange','4-scan','The Bidder','Watch the exchange and its three blank tails. Skip the opening to see the receipt and the ship on the card.',auction),
+ entry('outgoing','4-approach','Intercept the outgoing bid','Choose Scan target in Orders. Look for the courier case sliding out under the dish, then target a cutter with R.',auction),
+ entry('cutters','4-duel','Evade the cutters','Fight from the cockpit with the current lock. R selects the nearest hostile. Right click fires and F restores shields.',auction),
+ entry('last','4-last','Break the lock','Defeat the last cutter and recover the auction receipt using Orders.',auction),
+ entry('receipt','4-salvage','Retrieve Lot 07','Go To is bringing the case into view. Let the ship stop, then press B to watch the tether pull it in.',auction),
+ entry('paper','4-tow','Follow the courier case','Let the tractor finish and compare the recovered cargo card with the launch in flight.',auction),
+ entry('paid','4-handoff','Find Dispatch','Follow Orders to the nearest known berth for the next offer, or select a different station in Contacts.',auction),
+ entry('fare','4-dispatch','Accept Half Fare','Open Dispatch and accept Vale’s invitation to see the relief route.',auction)
+);
 if(repairPilot)starts.push({id:'repairs',file:repairPilot,title:'Service stop',note:'Open Orders and dock at Cedar Gate, or take the gate to Rift-5.'});
 execFileSync(process.execPath,['scripts/build.mjs','--output',site],{stdio:'inherit'});
 await reviewStarts(site,starts);
@@ -78,7 +88,10 @@ const file=join(site,'review-starts.html'),html=readFileSync(file,'utf8');
 const hook="doAction('slot:'+pilot.slot);";
 if(!html.includes(hook))throw Error('Review start hook changed');
 writeFileSync(file,html.replace(hook,hook+`
-     const index={reader:2,minute:0,shift:1,customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
+     // End-of-combat attitude can leave the case behind the cockpit.
+     // Use the normal controls to turn. Leave recovery to the reviewer.
+     if(id==='receipt'){keyFlight('KeyN',{});keyFlight('F2',{})}
+     const index={exchange:3,reader:2,minute:0,shift:1,customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
      if(Number.isInteger(index)){
       const chapter=Story[index];
       playScene(chapter.scenes,chapter,()=>playScene(chapter.outro,chapter,()=>{mode='home';location.reload()}));

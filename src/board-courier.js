@@ -75,8 +75,11 @@ function addCourierVessel(name,role,pos,model){
  const health=p.mission.courier.hulls?.[role]??240;
  return add('escort',name,pos,{courierRole:role,mission:true,model,scale:4,r:12,maxHealth:240,health});
 }
-function freightCaseMesh(e){if(e.claimWreck||e.sealCell!=null)return Landmarks.claimBuoy(e.claimWreck?'body':e.sealCell?'clock':'stamp');if(e.condenser)return Landmarks.condenser('module');if(e.bearerSeal)return Landmarks.ward('seal');if(e.wardCase)return Landmarks.ward(e.wardCase);return e.podPaint?(wreckTransportPlan(e)?.pod()||Models.transportPod(e.trainBay%2?1:-1,e.podPaint)):e.trainBay!==undefined?Models.trainPod(e.trainBay%2?1:-1,e.trainPaint):e.criticalId?Landmarks.criticalCase(e.criticalId):e.borderSample?Landmarks.assayBottle():e.arrestPod?Landmarks.rescuePod():e.disposalCase!==undefined?disposalMesh(e.variant):e.warrantDrum?Landmarks.dispatchDrum():Landmarks.recoveryCase(e.variant)}
-function isFreightCase(e){return !!e.claimWreck||e.sealCell!=null||!!e.condenser||!!e.bearerSeal||!!e.wardCase|| e.trainBay!==undefined||e.borderSample||e.arrestPod||e.disposalCase!==undefined||e.warrantDrum||e.recoveryCase!==undefined||e.courierPacket||e.strikeEvidence}
+function freightCaseMesh(e){
+ if(e.exchangeRelay)return Landmarks.auctionExchange('body');
+ if(e.auctionShell)return Landmarks.auctionReceipt('case');
+ if(e.claimWreck||e.sealCell!=null)return Landmarks.claimBuoy(e.claimWreck?'body':e.sealCell?'clock':'stamp');if(e.condenser)return Landmarks.condenser('module');if(e.bearerSeal)return Landmarks.ward('seal');if(e.wardCase)return Landmarks.ward(e.wardCase);return e.podPaint?(wreckTransportPlan(e)?.pod()||Models.transportPod(e.trainBay%2?1:-1,e.podPaint)):e.trainBay!==undefined?Models.trainPod(e.trainBay%2?1:-1,e.trainPaint):e.criticalId?Landmarks.criticalCase(e.criticalId):e.borderSample?Landmarks.assayBottle():e.arrestPod?Landmarks.rescuePod():e.disposalCase!==undefined?disposalMesh(e.variant):e.warrantDrum?Landmarks.dispatchDrum():Landmarks.recoveryCase(e.variant)}
+function isFreightCase(e){return !!e.exchangeRelay||!!e.auctionShell||!!e.claimWreck||e.sealCell!=null||!!e.condenser||!!e.bearerSeal||!!e.wardCase|| e.trainBay!==undefined||e.borderSample||e.arrestPod||e.disposalCase!==undefined||e.warrantDrum||e.recoveryCase!==undefined||e.courierPacket||e.strikeEvidence}
 function courierDrift(age){return 38*(1-Math.exp(-Math.max(0,age-.7)/3.6))}
 function positionCourierPacket(e,s,previousAge=s.releaseAge){
  const age=Math.max(0,s.releaseAge-.7),travel=courierDrift(s.releaseAge);

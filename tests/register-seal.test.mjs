@@ -42,7 +42,7 @@ test('recorders use their visible hulls and the beam cannot pass through the cas
  }
  r(`const q=cell(0),saved=q.pos.slice(),toWreck=V.unit(V.sub(wreck().pos,tractorOrigin()));
  q.pos=V.add(wreck().pos,V.mul(toWreck,33));startSalvageTractor(q)`);
- assert.ok(r('sealTowBlocked(q,tractorOrigin())&&!q.tractor'));
+ assert.ok(r('registerTowBlocked(q,tractorOrigin())&&!q.tractor'));
  r('q.pos=saved;startSalvageTractor(q);updateSalvageTractor(.2)');
  assert.ok(r('obj()===q&&q.tractor.haul>0'));
  r('q.pos=V.add(wreck().pos,V.mul(toWreck,33));updateSalvageTractor(.1)');

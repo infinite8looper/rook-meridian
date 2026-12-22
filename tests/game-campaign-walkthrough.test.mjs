@@ -171,14 +171,14 @@ for(let chapter=0;chapter<allStory().length;chapter++){
     updateCustoms(1);
    }
   }
-  else if(objective?.claimWreck){
+  else if(objective?.claimWreck||objective?.exchangeRelay){
    // Read from the approach side, clear of the housing and both beams.
-   const site=p.mission.sealSite;
+   const site=p.mission.sealSite||p.mission.exchange;
    flight.pos=mountToWorld([0,0,-110],site.origin,V.basis(site.yaw,site.pitch),1);
    flight.vel=[0,0,0];flight.throttle=0;
    interact(objective);
   }
-  else if(objective?.claimCase||objective?.wardCase||objective?.bearerSeal||objective?.condenser){
+  else if(objective?.bidCase||objective?.claimCase||objective?.wardCase||objective?.bearerSeal||objective?.condenser){
    if(!inTractorRange(objective))flight.pos=V.add(objective.pos,[0,0,-78]);
    focusId=objective.id;keyFlight('KeyB',{shiftKey:true});
    if(!objective.tractor)throw Error('The mission cargo failed to attach');

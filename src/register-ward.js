@@ -56,7 +56,7 @@ function saveRegisterCases(){
  const site=registerRecoverySite(m);
  if(!site)return;
  for(const e of world){
-  const id=e.wardCase||e.condenser||e.claimCase;
+  const id=e.wardCase||e.condenser||e.claimCase||e.bidCase;
   if(e.dead||!id)continue;
   const record=site.cases[id-1];
   record.pos=e.pos.slice();
@@ -65,6 +65,7 @@ function saveRegisterCases(){
  }
 }
 function registerRecoverySite(m){
+ if(auctionLeg(m))return m.exchange;
  if(underSealLeg(m))return m.sealSite;
  if(longWardLeg(m))return m.wardSite;
  if(waterLeg(m))return m.waterSite;
@@ -72,7 +73,7 @@ function registerRecoverySite(m){
 function recoveryRecord(e){
  const m=p.mission;
  if(m&&m.system===p.system&&step()?.kind==='salvage')
-  return registerRecoverySite(m)?.cases[(e.wardCase||e.condenser||e.claimCase)-1];
+  return registerRecoverySite(m)?.cases[(e.wardCase||e.condenser||e.claimCase||e.bidCase)-1];
 }
 function collectRecoveryCase(e){
  const record=recoveryRecord(e);
@@ -216,7 +217,7 @@ function placeBearerSeal(m,st){
  return e;
 }
 function sealPickupCall(m,st){
- if(!bearerLeg(m)||!radio||!AudioDeck.isSpeaking()||radio.speaker+' — '+radio.line!==st.radio)return [];
+ if(!(bearerLeg(m)||auctionLeg(m))||!radio||!AudioDeck.isSpeaking()||radio.speaker+' — '+radio.line!==st.radio)return [];
  // Carry Ada's current take through the cut without replaying her pickup
  // instruction. A skip is still allowed to silence it immediately.
  return [{speaker:radio.speaker,line:radio.line,shot:'ship',inProgress:true}];
