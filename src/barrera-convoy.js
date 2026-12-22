@@ -501,6 +501,12 @@ function buildPassage(){
 function savePassage(){
  if(step()?.convoyStop&&p.mission.passage?.stationOrders&&!p.port&&flight.paleTrafficLoaded){
   const s=p.mission.passage,port=defenseStation();
+  // Preserve elapsed motion, including a half-open or closing door.
+  // worldClock starts afresh when a pilot continues in another document.
+  const cycle=port.shutterCycle;
+  if(cycle&&worldClock<=cycle.until+shutterTravelTime)
+   s.labShutters={from:cycle.from,start:cycle.start-worldClock,until:cycle.until-worldClock};
+  else delete s.labShutters;
   s.berthShips=world.filter(e=>e.paleArrivalRole&&!e.dead&&(e.routeDestination===port.id||e.npcPort?.port===port.id)).map(e=>{
    const {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole,aggressed,retaliating}=e;
    return {name,model,r,scale,faction,vesselClass,maxHealth,shield,gunIndex,yardTug,cargo,portDriveOut,paleArrivalRole,aggressed,retaliating,...escortShipPose(e),berth:escortPortVisit(e)};
@@ -529,7 +535,10 @@ function savePassage(){
    if(convoySlot(selected)>=0)s.selectedRole=selected.passageRole;
   }
  }
- if(s.stationOrders&&flight.berthQueued!==undefined)s.pendingBerth=flight.berthQueued;
+ if(s.stationOrders&&flight.berthQueued!==undefined){
+  s.pendingBerth=flight.berthQueued;
+  s.holdingStill=!!(flight.berthQueued&&s.phase==='hold'&&!flight.auto);
+ }
  if(surveyedBorder()&&kade){const lane=kade.npcLane;
   if(lane)s.kadeRide={...lane,entry:gridKey(getE(lane.entry)),exit:gridKey(getE(lane.exit))};else delete s.kadeRide;
  }
@@ -550,10 +559,19 @@ function restorePaleTraffic(s){
    if(pending&&berth.ticket>s.berthTicket){s.berthTicket=++portQueueTicket;pending=false}
    e.npcPort={...berth,port:port.id,ticket:++portQueueTicket};
    if(['lead','wing','kade'].includes(e.paleArrivalRole))e.npcPort.committed=true;
-   if(berth.phase==='approach'||berth.phase==='launch')reserveShutters(port,Math.max(0,berth.duration-berth.age));
+   if(!s.labShutters&&(berth.phase==='approach'||berth.phase==='launch')){
+    // Legacy saves only recorded the craft. A ship in the throat must
+    // not have to fly through doors that just started to open again.
+    reserveShutters(port,Math.max(0,berth.duration-berth.age));
+    port.shutterCycle.start-=Math.min(shutterTravelTime,berth.age);
+   }
   }
  }
  if(pending)s.berthTicket=++portQueueTicket;
+ if(s.labShutters){
+  const {from,start,until}=s.labShutters;
+  port.shutterCycle={from,start:worldClock+start,until:worldClock+until};
+ }
  flight.paleTrafficLoaded=true;
 }
 function reservePaleBerth(port,ticket=++portQueueTicket){
@@ -647,7 +665,17 @@ function movePassageShip(e,dt){
   steerPatrol(e,mountToWorld([-85,65,265],berth.mouth,berth.basis,1),160,dt);return true;
  }
  if(s.convoyOrders&&e!==lead&&passageWingSlots[e.passageRole]){
-  const slot=mountToWorld(passageWingSlots[e.passageRole],lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1);
+  // Drop one cargo deck below the turn before Alder takes the rail.
+  // Larch translates on her jets without pitching the bow at the floor.
+  const stack=s.stationOrders&&s.phase==='hold'&&e.passageRole==='wing';
+  const offset=stack?V.mix(passageWingSlots.wing,[60,-84,0],smoothStep(clamp((s.age+dt)/4,0,1))):passageWingSlots[e.passageRole];
+  const slot=mountToWorld(offset,lead.pos,V.basis(lead.yaw,lead.pitch,lead.roll),1);
+  if(stack&&dt>0&&dist(slot,e.pos)<=dt*25){
+   e.vel=V.mul(V.sub(slot,e.pos),1/dt);e.pos=slot;
+   e.yaw+=normAngle(lead.yaw-e.yaw)*Math.min(1,dt*2);
+   e.pitch+=(lead.pitch-e.pitch)*Math.min(1,dt*2);
+   return true;
+  }
   steerPatrol(e,slot,330,dt);return true;
  }
  if(e===lead){

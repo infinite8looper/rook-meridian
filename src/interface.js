@@ -264,6 +264,10 @@ function stationTabs(){
  return '<div class="tabs">'+tabs+wrench+'</div>';
 }
 function stationPage(tab,receipt){
+ // A lingering arrival order should not cover the service estimate.
+ if(tab==='outfit'&&lastPortTab!=='outfit'&&armTab==='upgrades'){
+  clearTimeout(notify.timer);$('#toast').classList.remove('show');
+ }
  if(p.system==='Leeds')startShiftLines();
  if(p.system==='Tau-23')startBerylHaulage();
  if(p.system==='Cambridge'){startCampusFerry();startMillShift()}

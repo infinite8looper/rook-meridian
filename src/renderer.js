@@ -2871,6 +2871,7 @@ class SpaceRenderer{
   const filamentMix=filaments?Art.opacity(filamentPath):0;
   if(!gl){
    const c=this.ctx,w=this.canvas.width,h=this.canvas.height;
+   this.orbitalFogSky=null;
    const paint=(image,city,orbital)=>{
     if(image.skyPixels){this.drawCanvasPanorama(image);return}
     // The orbital filament pattern is stationary in panorama coordinates. Bake it
@@ -2979,6 +2980,11 @@ class SpaceRenderer{
    if(camera.backgroundGain<1){
     c.save();c.globalAlpha=1-camera.backgroundGain;c.fillStyle='#040713';c.fillRect(0,0,w,h);c.restore();
    }
+   // Keep one pixel-aligned snapshot of the bank before stars and objects.
+   // Finite sheets, clearings and shelf weather have their own light paths.
+   const fog=this.fog;
+   if(fog?.density&&!fog.surfaceUp&&!fog.shelfWeather&&!fog.sheet&&!fog.voidRadius&&fog.orbitalColumn==null)
+    this.orbitalFogSky=c.createPattern(this.canvas,'no-repeat');
    if(star&&!star.directional){
     const point=this.project(star.pos);
     if(point.z>0){

@@ -10649,9 +10649,12 @@
   // Reference registration uses the existing 0.72-wide aperture as
   // the ruler. All front fixtures stay outside the original dock cut.
   function researchGalleries(m){
-    const copper='#bc704b',enamel='#c8c4b5',brace='#414a53',glass='#ffc282';
+    const copper='#b07756',enamel='#c8c4b5',brace='#414a53',glass='#e59c5c';
     const beam=(a,b,r=.007,c=steel)=>tube(m,a,b,r,r,c,8);
     const pipe=(points,r,c)=>points.slice(1).forEach((end,i)=>beam(points[i],end,r,c));
+    function face(x,y,z,w,h,c,light=0){
+      quad(m,[x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],c,light);
+    }
     // Pressure modules are drilled into the seam. Their free ends sit on
     // triangular brackets below the gallery, not on the window mullions.
     function service(x,y,z,w){
@@ -10659,12 +10662,21 @@
       box(m,[x,y-.012,z-.22],[w,.022,.5],brace);
       box(m,[x,y+.045,z-.075],[w*.62,.09,.164],titanium);
       box(m,[x,y+.04,z+.009],[w*.25,.08,.008],steel);
+      box(m,[x,y+.089,z-.071],[w*.649,.011,.17],enamel);
+      face(x,y+.04,z+.014,w*.208,.064,brace);
+      face(x-.005,y+.069,z+.015,.022,.007,glass,.48);
+      face(x+w*.077,y+.04,z+.015,.005,.017,enamel);
       for(const s of [-1,1]){
         const a=x+s*w*.38;
-        beam([a,y-.022,z],[a,y-.18,back],.012);
-        beam([a,y-.04,back],[a,y+.01,z],.008);
+        beam([a,y-.022,z],[a,y-.23,back],.011);
+        beam([a,y-.148,z-.019],[a,y-.01,z-.019],.007);
+        beam([a,y-.145,z-.019],[a,y-.14,back],.009);
+        beam([a,y-.135,z-.019],[x,y-.022,z-.019],.006);
+        face(a,y-.015,front+.001,.018,.009,glass,.61);
         for(const u of [.14,.48])beam([x+s*w*u,y,front],[x+s*w*u,y+.039,front],.0026,enamel);
-        box(m,[x+s*w*.205,y+.066,z+.011],[.018,.014,.01],glass,.58);
+        box(m,[x+s*w*.205,y+.061,z+.011],[.033,.024,.01],brace);
+        face(x+s*w*.205,y+.061,z+.017,.024,.017,glass,s>0?.49:.16);
+        for(let j=0;j<3;j++)face(x+s*w*.205,y+.017+j*.009,z+.009,.035,.006,dark);
       }
       for(const h of [.014,.037])beam([x-w*.48,y+h,front],[x+w*.48,y+h,front],.0026,enamel);
     }
@@ -10676,23 +10688,36 @@
     box(m,[.688,-.096,1.055],[.055,.089,.12],brace);
     beam([.688,-.093,1.115],[.688,-.093,1.137],.019,copper);
     beam([.688,-.093,1.136],[.688,-.093,1.142],.008,enamel);
-    service(.77,.054,.96,.327);
-    service(-.83,.044,.767,.31);
+    service(.986,.044,.852,.379);
+    service(-.942,.049,.922,.338);
+    service(.618,.293,1.059,.239);
+    service(-.887,.278,1.014,.235);
     // Observation rooms spanning the portal. Frames, ventilation,
     // recessed amber panes and darker unoccupied bays are separate.
     box(m,[0,.356,.918],[1.035,.132,.41],brace);
     for(let i=-4;i<=4;i++){
       const x=i*.11;
-      box(m,[x,.4,1.097],[.106,.054,.083],i%3?enamel:titanium);
+      box(m,[x,.4,1.097],[.108,.054,.083],i%3?enamel:titanium);
+      face(x,.416,1.139,.102,.003,steel);
+      face(x+.034,.395,1.14,.012,.016,i%3?steel:brace);
       box(m,[x,.315,1.11],[.105,.027,.068],titanium);
       box(m,[x,.35,1.125],[.107,.041,.012],dark);
       for(let j=0;j<4;j++){
         const lit=(i*11+j*3+46)%7;
-        box(m,[x+.025*(j-1.5),.35,1.133],[.022,.029,.006],lit?glass:'#677887',lit?.29+lit*.092:.11);
+        const pane=x+.025*(j-1.5);
+        const occupied=i>=-1||lit>3;
+        face(pane,.35,1.134,.023,.034,lit&&occupied?glass:'#705745',occupied?.055+lit*.046:.025);
+        face(pane,.362,1.135,.022,.008,lit?'#7a563d':dark,.14);
+        if(lit>3)face(pane,.358,1.136,.012,.003,'#ffe0a8',.81);
+        face(pane,.337,1.136,.021,.006,shade(brace,.76));
+        if(lit%4===1)face(pane-.003,.342,1.137,.009,.009,brace);
       }
       if(i%4===1)for(let h=0;h<5;h++)box(m,[x,.384+h*.007,1.142],[.058,.004,.008],dark);
-      beam([x-.055,.28,1.149],[x-.055,.436,1.149],.006);
+      beam([x-.055,.28,1.149],[x-.055,.436,1.149],.006,titanium);
       beam([x-.055,.436,1.149],[x-.055,.45,.81],.006);
+      box(m,[x-.055,.309,1.14],[.018,.024,.034],brace);
+      face(x,.306,1.145,.087,.004,steel);
+      if(i%2)face(x,.303,1.146,.013,.004,glass,.73);
     }
     // Jacketed heat return and the two pressure accumulators.
     box(m,[0,.278,1.112],[.11,.061,.108],brace);
@@ -10702,27 +10727,33 @@
       const feed=side*(.56+i*.128),junction=side>0?-.017:.17;
       pipe([[side*.04,h,z],[x,h,z],[x+side*.025,h-.026,z],
         [x+side*.025,.188,z],[feed,.188,z],[feed,junction,z],[feed,junction,1.067],
-        [feed,side>0?-.078:.16,1.067]],.0055,copper);
+        [feed,side>0?-.078:.138,1.067]],.0055,copper);
       if(side>0)beam([feed,-.052,1.067],[feed,-.039,1.067],.011,enamel);
+      else beam([feed,.141,1.067],[feed,.164,1.067],.017,copper);
+      for(const k of [.16,.31,.452])box(m,[side*k,h,z-.022],[.009,.016,.062],steel);
+      box(m,[x+side*.025,.21,z-.067],[.012,.019,.154],brace);
     }
     box(m,[-.628,-.146,.857],[.404,.025,.605],steel);
     for(const x of [-.81,-.72,-.63,-.54,-.45]){
       beam([x,-.134,1.15],[x,-.099,1.15],.003);
       beam([x,-.16,1.137],[x,-.30,.604],.01);
+      beam([x,-.16,1.137],[x,-.277,1.02],.007);
+      beam([x,-.277,1.02],[x,-.20,.736],.01);
     }
     for(const h of [-.10,-.118])beam([-.814,h,1.15],[-.443,h,1.15],.0035,enamel);
     for(const x of [-.56,-.688]){
       beam([x,-.15,1.099],[x,-.34,.72],.014);
-      tube(m,[x,-.09,1.067],[x,.112,1.067],.055,.055,enamel,20);
+      tube(m,[x,-.089,1.067],[x,.111,1.067],.055,.055,enamel,24);
       for(const side of [-1,1]){
         const cap=(h)=>[x,.011+side*(.1+h),1.067];
-        tube(m,cap(0),cap(.026),.055,.041,titanium,16);
-        tube(m,cap(.026),cap(.043),.041,.017,enamel,16);
+        tube(m,cap(0),cap(.026),.055,.046,enamel,24);
+        tube(m,cap(.026),cap(.043),.046,.017,enamel,24);
         beam(cap(.043),cap(.06),.013,brace);
         beam(cap(-.035),cap(-.02),.059,steel);
+        for(let i=-2;i<=2;i++)face(x+.019*i,.011+side*.073,1.127-.003*i*i,.004,.005,enamel);
         beam([x,.011+side*.07,1.04],[x,.011+side*.07,.76],.023);
       }
-      box(m,[x,-.042,1.122],[.039,.017,.006],copper);
+      box(m,[x,-.035,1.122],[.025,.009,.006],copper);
     }
     // An insulated antenna tower on the ridge, a narrowband dish
     // turned off-axis, and two shorter receivers on the same deck.
@@ -10737,9 +10768,15 @@
     }
     box(m,[.49,.708,.496],[.377,.112,.109],brace);
     for(let i=0;i<8;i++){
-      box(m,[.332+i*.045,.72,.552],[.037,.029,.007],i%5?glass:dark,i%5?.58:0);
+      box(m,[.332+i*.045,.719,.552],[.037,.022,.007],i%5?glass:dark,i%5?.35:0);
+      face(.332+i*.045,.719,.557,.003,.024,steel);
     }
-    for(const [x,h] of [[.772,.173],[.647,.362],[.511,.216]]){
+    box(m,[.49,.752,.496],[.378,.04,.121],titanium);
+    for(let i=0;i<5;i++){
+      const h=i*.012,r=y=>Math.sqrt(Math.max(0,.0036-y*y));
+      tube(m,[.43,.772+h,.466],[.43,.784+h,.466],r(h),r(h+.012),enamel,14);
+    }
+    for(const [x,h] of [[.772,.173],[.647,.431],[.511,.253]]){
       const node=(i,s)=>[x+s*(.031-.005*i),.69+i*h*.155,.313];
       for(let i=0;i<5;i++)for(const s of [-1,1]){
         beam(node(i,s),node(i+1,s),.0046,titanium);
@@ -10756,7 +10793,111 @@
       if(i%8===0)beam(rim(i*TAU/24),[.808,.878,.401],.0025);
     }
   }
+  // The Pale Reach cut and its strata share a single manifold surface.
+  // The four banks of the first loop register with the actual berth sheath.
+  // Growing the slope from that rectangle leaves no crescent under the floor.
+  function paleReachStone(mouth){
+    const m=mesh(),n=128,bands=60,dip=unit([.18,1,.23]),erosion=grow(874);
+    const cut=[],steps=n/4;
+    for(let j=0;j<4;j++){
+      const a=mouth[j],b=mouth[(j+1)%4];
+      for(let i=0;i<steps;i++)cut.push(add(a,scale(sub(b,a),i/steps)));
+    }
+    const clamp=v=>Math.max(0,Math.min(1,v));
+    // A Cartesian rear patch avoids the pinched radiating triangles that
+    // result from closing every sector on a single point. Its rim shares
+    // exactly the same coordinates as the final course of stone.
+    // Offset each cell before evaluating the folds. Otherwise flat-lit
+    // Canvas triangles reveal a regular grid and radial rows of facets.
+    const drift=()=>.62*(erosion()-.5);
+    const rear=Array.from({length:steps+1},(_,i)=>Array.from({length:steps+1},(_,j)=>{
+      const x=1.12*((i+drift())/steps-.5),y=.95*((j+drift())/steps-.5)-.059;
+      const bed=34*y+7*x+Math.sin(6*x);
+      return [x,y,-1.304+.32*(x*x+y*y)+.012*Math.sin(bed)+.011*Math.sin(19*x-9*y)+.003*Math.cos(89*x+23*y)];
+    }));
+    const edge=i=>i<steps?rear[0][i]:i<steps*2?rear[i-steps][steps]:
+      i<steps*3?rear[steps][steps*3-i]:rear[steps*4-i][0];
+    function section(i,j){
+      const q=cut[i];
+      // Walking clockwise from the lower left, around the occupied face.
+      const a=TAU*(-.375-(i+drift())/n),u=Math.cos(a),v=Math.sin(a),t=(j+drift())/bands;
+      const north=v>0,crest=.025*Math.sin(5*a-.3)+.031*Math.sin(9*a)+.012*Math.cos(17*a);
+      const footprint=1+crest-.094*(u*v)**2;
+      const radius=Math.sin(Math.PI*t);
+      const shoulder=1.384*u*footprint,top=(north?.913:1.326)*v*footprint;
+      let x=q[0]*Math.max(0,1-2*t)+shoulder*radius;
+      let y=q[1]*Math.max(0,1-2*t)+top*radius;
+      let z=1.073-.039*t-2.35*Math.sin(t*Math.PI*.5)**2;
+      // Eroded beds dip across the frame. The coarser folds shape the
+      // skyline, the smaller cuts describe ledges under the sunlit ridge.
+      const bed=y+.16*x+.22*z+.057*Math.sin(5*x-3*z)+.022*Math.cos(13*z+3*x);
+      const fold=.039*Math.cos(18*bed)+.023*Math.sin(16*x-7*z+9*y)
+          +.024*Math.sin(12*z+9*y-7*x)-.039*Math.max(0,Math.cos(46*bed))**4;
+      const weather=.012*Math.sin(69*x+92*z-57*y)+.008*Math.cos(109*y-61*z+5*a);
+      const relief=(.65*fold+.47*weather)*clamp((bands-j)*.064)*clamp((j-1)*.36);
+      x+=u*relief*radius;y+=v*relief*radius;
+      z+=relief*Math.cos(t*Math.PI);
+      if(j>41){
+        const p=(j-41)/8;
+        return add(scale([x,y,z],1-p),scale(edge(i),p));
+      }
+      // Chisel a level bed behind the occupied modules. Keep all the
+      // exposed faces clear, including the small inhabited side balconies.
+      if(t<.5){
+        const apron=Math.max(Math.abs(x)-.52,Math.abs(y-.14)-.30);
+        z=Math.min(z,1.054+Math.max(0,apron)*.6);
+        if(x<-.66&&Math.abs(y-.08)<.12)z=Math.min(z,.731+Math.abs(x+.83)*.68);
+        if(x>.65&&Math.abs(y-.08)<.12)z=Math.min(z,.91+Math.abs(x-.77)*.45);
+        if(x>.17&&y>.49){
+          const bench=.672+.29*clamp((.45-x)/.29)-.18*clamp((z-.4)/.39);
+          y=Math.min(y,bench+.008*Math.sin(23*x+44*z));
+        }
+      }
+      return [x,y,z];
+    }
+    // Direct winding preserves the underside of each ledge. Correcting
+    // against the asteroid centre would turn the overhangs inside out.
+    function ledge(a,b,c,d){
+      const ac=sub(c,a),bd=sub(d,b);
+      if(dot(ac,ac)<dot(bd,bd))quad(m,a,b,c,d,'#b1ada6');
+      else quad(m,b,c,d,a,'#b1ada6');
+    }
+    let prev=cut;
+    for(let j=1;j<=49;j++){
+      const next=cut.map((_,i)=>section(i,j));
+      for(let i=0;i<n;i++){
+        const k=(i+1)%n;
+        ledge(prev[i],prev[k],next[k],next[i]);
+      }
+      prev=next;
+    }
+    for(let i=0;i<steps;i++)for(let j=0;j<steps;j++)
+      ledge(rear[i][j],rear[i][j+1],rear[i+1][j+1],rear[i+1][j]);
+    const normals=new Map(),keys=[];
+    for(let i=0;i<m.p.length;i+=3){
+      const key=m.p.slice(i,i+3).join(',');keys.push(key);
+      normals.set(key,add(normals.get(key)||[0,0,0],m.n.slice(i,i+3)));
+    }
+    for(let i=0;i<keys.length;i++){
+      const j=i*3,[x,y,z]=m.p.slice(j,j+3),plate=m.n.slice(j,j+3);
+      const normal=unit(normals.get(keys[i]));
+      // Canvas culls on the first corner of each plate.
+      const N=i%3?unit(add(normal,scale(plate,.18))):plate;
+      const bed=dot([x,y,z],dip)+.054*Math.sin(5*x-3*z)+.021*Math.cos(13*z+3*x);
+      const fissure=Math.max(0,Math.sin(83*bed+Math.sin(31*x+9*y)))**4;
+      const grain=Math.cos(114*x+67*y-31*z)*Math.sin(73*z-27*y+22*x);
+      const recess=z>.72?clamp((.77-Math.abs(x))*5)*clamp((.46-Math.abs(y-.06))*7):0;
+      const tone=(.87+.08*Math.sin(35*bed)+.105*grain-.18*fissure)*(1-.13*recess)
+        *(.79+.21*clamp(dot(plate,normal)));
+      for(let k=0;k<3;k++){m.n[j+k]=N[k];m.c[j+k]=Math.min(1,m.c[j+k]*tone)}
+    }
+    m.materialScale=7.2;
+    m.rockStrata={plane:dip,depth:2,axes:[1,1,1],phase:.64};
+    return m;
+  }
   function researchLab(rock,mine=false){
+    const mouth=[[-.36,-.19,1.16],[-.36,.22,1.16],[.36,.22,1.16],[.36,-.19,1.16]];
+    if(!mine)return rock?paleReachStone(mouth):paleReachWorks(mouth);
     // Bellwether has 36 bolt stations around the cut. Match the rim of the
     // loading frame exactly. The research berth has a different opening.
     let m=mesh();const rand=grow(mine?617:874),rings=[],n=mine?36:18;
@@ -10795,22 +10936,6 @@
       for(let i=0;i<ring.length;i++)outcrop(ring[i],ring[(i+1)%ring.length],center,pass+1);
     }
     function basalt(a,b,c,depth=0){
-      if(!mine&&depth>=1){
-        // Keep every common edge registered, including the untouched cut
-        // and rear rims. Add eroded strata at successively smaller scales.
-        const ridge=(u,v)=>{
-          const q=midway(u,v),[x,y,z]=q;
-          if(z>1.005||z< -1.32)return q;
-          const layer=49*y+14*z+7*Math.sin(4*x+2*y);
-          const d=(.017*Math.sin(layer)+.014*Math.sin(69*x+35*z-21*y)+.009*Math.cos(67*z-55*x))/depth;
-          return add(q,scale(unit([x,y,.6*z]),d));
-        };
-        const ab=ridge(a,b),bc=ridge(b,c),ca=ridge(c,a);
-        for(const f of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]]){
-          if(depth<2)basalt(...f,depth+1);else tri(m,...f,'#878787',0,[0,0,0]);
-        }
-        return;
-      }
       if(mine&&depth===1){
         // Vertices on shared edges are a function of the midpoint alone.
         // Relief decays into the saw cut so no point crosses the shaft.
@@ -10851,7 +10976,6 @@
       for(let k=0;k<3;k++){m.n[j+k]=n[k];m.c[j+k]*=band;}
     }
     cap(m,rings[0],steel,0,[0,0,0]);
-    const mouth=[[-.36,-.19,1.16],[-.36,.22,1.16],[.36,.22,1.16],[.36,-.19,1.16]];
     for(let i=0;i<n;i++){
       const a=TAU*i/n,b=TAU*(i+1)/n,inner=t=>[Math.cos(t)*.41,Math.sin(t)*.26,1.10];
       quad(m,rings.at(-1)[i],rings.at(-1)[(i+1)%n],inner(b),inner(a),steel,0,[0,0,0]);
@@ -10862,12 +10986,11 @@
       // cutting plane beyond the mine so only the coloured beds apply.
       m.rockStrata={plane:unit([.63,1.81,.48]),depth:2,axes:[1,1,1],phase:.27};
     }
-    if(!mine){
-      m.materialScale=2.8;
-      m.rockStrata={plane:unit([.28,1,.16]),depth:2,axes:[1,1,1],phase:.64};
-    }
-    if(rock)return m;
-    m=mesh();const back=mouth.map(([x,y])=>[x*.88,y*.91,.48]);join(m,mouth,back,dark);cap(m,back,charcoal,0,[0,0,1.5]);
+    return m;
+  }
+  function paleReachWorks(mouth){
+    const copper='#b07756',m=mesh(),back=mouth.map(([x,y])=>[x*.88,y*.91,.48]);
+    join(m,mouth,back,dark);cap(m,back,charcoal,0,[0,0,1.5]);
     // That sheath faces the surrounding rock. Line the berth with plates wound
     // toward the open bay: the Canvas renderer culls by these normals, WebGL
     // draws both sides.
@@ -10877,23 +11000,77 @@
       quad(m,room[i],room[j],end[j],end[i],dark,0,beyond);quad(m,mouth[i],mouth[j],room[j],room[i],dark,0,bay);
     }
     cap(m,end,charcoal,0,[0,0,0]);
+    // The shutter leaves retract just behind these reinforced jambs.
+    // Their lamp recesses and steel footings never narrow the flight path.
     for(const x of [-.36,.36]){
-      box(m,[x,0,1.15],[.055,.47,.09],titanium);
-      for(let k=0;k<4;k++)box(m,[x,-.15+k*.095,1.21],[.022,.028,.025],ice,.8);
+      box(m,[x,0,1.145],[.055,.414,.088],charcoal);
+      box(m,[x,-.190,1.156],[.064,.043,.101],steel);
+      for(let k=0;k<4;k++){
+        const y=-.14+k*.096;
+        box(m,[x,y,1.159],[.055,.093,.078],k===2?'#929ea3':titanium);
+        box(m,[x,y,1.201],[.033,.04,.011],dark);
+        box(m,[x,y,1.207],[.024,.031,.005],'#77d8fd',.72);
+        for(const side of [-1,1])for(const h of [-.036,.036])
+          box(m,[x+.019*side,y+h,1.2],[.004,.004,.006],steel);
+      }
     }
-    box(m,[0,.23,1.15],[.76,.06,.12],steel);
+    box(m,[0,.23,1.137],[.76,.06,.12],charcoal);
+    for(let k=-2;k<=2;k++){
+      box(m,[k*.149,.229,1.2],[.144,.053,.019],k%2?steel:'#6a767c');
+      box(m,[k*.149,.209,1.211],[.127,.006,.006],dark);
+      for(const side of [-1,1])box(m,[k*.149+.06*side,.245,1.21],[.005,.005,.004],titanium);
+    }
+    box(m,[0,-.201,1.14],[.67,.021,.058],steel);
+    for(let k=-3;k<=3;k++)box(m,[k*.085,-.195,1.17],[.081,.009,.007],k%2?steel:'#7a8686');
     for(let i=0;i<4;i++)for(const sign of [-1,1]){
       const z=1.09-i*.145,x=sign*(.342-i*.007);
       box(m,[x,0,z],[.018,.34,.023],steel);
       box(m,[x-sign*.012,-.12,z],[.012,.022,.04],amber,.60);
+      box(m,[x-sign*.008,.149,z],[.018,.016,.035],ice,.43);
+      box(m,[sign*.265,-.181+i*.003,z-.03],[.022,.008,.063],'#e5c48c',.34);
     }
-    for(let i=-2;i<=2;i++)box(m,[i*.11,0,.495],[.009,.31,.012],steel);
-    for(let i=0;i<6;i++){
-      const z=-.71+i*.19;box(m,[.51,.63,z],[.52,.19,.15],i%2?titanium:steel);
-      box(m,[.78,.65,z],[.02,.03,.09],amber,.7);
+    // Inner pressure wall, seen at the end of the docking slide. Keep
+    // the catwalk and cable trays aft of the deepest transport stop.
+    for(const side of [-1,1]){
+      for(let i=0;i<3;i++){
+        const x=side*(.052+i*.104);
+        box(m,[x,.004,.49],[.102,.324,.007],i===1?'#3d4852':'#303e4b');
+        for(let j=0;j<4;j++){
+          const y=.083-j*.059;
+          box(m,[x,y,.495],[.092,.054,.006],j===2?'#475159':'#26323c');
+          box(m,[x,y+.017,.499],[.064,.004,.003],steel);
+        }
+        for(let k=-2;k<=2;k++){
+          const u=x+k*.018;
+          box(m,[u,.134,.497],[.016,.022,.008],dark);
+          box(m,[u,.134,.502],[.013,.017,.003],k===1&&i!==1?'#4d626c':amber,k===1&&i!==1?.12:.52);
+        }
+        box(m,[x,.154,.507],[.104,.007,.024],titanium);
+        box(m,[x,.113,.511],[.104,.009,.043],steel);
+        box(m,[x,.126,.531],[.104,.002,.002],copper);
+        for(const k of [-1,0,1])box(m,[x+k*.034,.12,.531],[.002,.016,.002],steel);
+      }
+      for(const x of [.01,.107,.211,.296]){
+        box(m,[side*x,-.024,.501],[.009,.27,.012],steel);
+        box(m,[side*x,-.024,.509],[.003,.269,.004],titanium);
+      }
+      for(let i=0;i<6;i++){
+        const x=side*(.034+i*.044);
+        box(m,[x,-.122,.503],[.043,.019,.012],dark);
+        box(m,[x,-.122,.51],[.033,.005,.003],ice,.69);
+      }
+      for(let k=0;k<3;k++){
+        const x=side*(.247+.011*k);
+        tube(m,[x,-.123,.508],[x,.108,.508],.004,.004,k===2?steel:copper,7);
+        for(const y of [-.08,.017,.085])box(m,[x,y,.51],[.011,.007,.013],titanium);
+      }
+      for(const h of [-1,1])for(let i=0;i<3;i++){
+        const y=.053*i-.043;
+        box(m,[side*.181+h*.012,y,.502],[.023,.008,.006],dark);
+        box(m,[side*.181+h*.012,y,.506],[.019,.004,.002],i===1?amber:ice,.55);
+      }
     }
-    tube(m,[.42,.60,-.65],[.42,1.04,-.65],.036,.014,titanium,7);
-    if(!mine)researchGalleries(m);
+    researchGalleries(m);
     return m;
   }
   function collectionStation(part=null){

@@ -6,8 +6,8 @@ function scene(){
  const {run}=game();
  run(`
  const spans=[], sky={width:2,height:2};
- const draws=[], gradient={addColorStop(){}};
- const ctx={save(){},restore(){},beginPath(){},ellipse(){},clip(){},fillRect(){},createRadialGradient:()=>gradient,
+ const draws=[], gradient={addColorStop(){}},haze={};
+ const ctx={save(){},restore(){},beginPath(){},ellipse(){},clip(){},fillRect(){if(this.fillStyle===haze)draws.push('nebula')},createRadialGradient:()=>gradient,
   drawImage(tile){draws.push(tile===sky?'shelf':tile===cloudTile?'partial':'other')}};
  const cloudTile={getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})};
  const r={ctx,canvas:{width:256,height:256},cam:{eye:[0,0,0],basis:V.basis(0,0,0)},lens:[.5,.5],orbitalCloudTile:cloudTile,
@@ -21,6 +21,13 @@ function scene(){
  `);
  return run;
 }
+
+test('Sable Passage fog hides distant globes with the same sky pattern and lets nearby terrain show through',()=>{
+ const run=scene();
+ assert.equal(run("r.fog={density:.002277,color:'#324664'};r.orbitalFogSky=haze;paint(38454)"),'nebula');
+ assert.equal(run('paint(350)'),'terrain/nebula');
+ assert.ok(Math.abs(run('ctx.globalAlpha')-(1-Math.exp(-.002277*.65*250)))<1e-8);
+});
 
 test('opaque shelf rays use the sky tile and still occlude farther objects; clear and nearer worlds show their surface',()=>{
  const run=scene();
