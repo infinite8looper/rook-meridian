@@ -2115,6 +2115,249 @@
     }
     return m;
   }
+  // Morning Rounds. The 60 m elevation in docs/reference/morning-rounds
+  // spans x=30..1519, with the teal belt centred on y=264. The stern
+  // study distinguishes two working upper engines from the lower bays.
+  function morningRounds(){
+    const m=mesh(),ceramic='#e7dfcf',trim='#b5ad9d',belt='#106269',gold='#ca8d3c';
+    m.surfaceTexture='art/material-hull.webp';m.materialScale=3.84;
+    m.canvasAssembly=m.canvasDepth=m.canvasLitHull=true;
+    const side=.285,half=.151;
+    // Common stations on the roof, bottom and both ward walls. Each
+    // cabin bay replaces the wall section behind it, including its reveal.
+    const ward=Array.from({length:14},(_,i)=>-.015+.055*i);
+    const stations=[-.802,-.764,-.681,-.577,-.484,-.415,-.266,-.191,-.102,...ward];
+    const nose=[.736,.77,.802,.83,.858,.881,.901,.916,.934,.945,.96,.972,.982,.99,.996,.999,1];
+    const hull=[...stations,...nose];
+    function sectionAt(z){
+      if(z<-.764)return .91;
+      if(z<=.7)return 1;
+      return Math.sqrt(Math.max(.0001,1-((z-.7)/.3)**2));
+    }
+    function wall(s,d,z,x,y){const r=sectionAt(z);return [s*x*r,d*y*r,z]}
+    const contour=[[side,0],[side,.032],[side,.044],[side,.092],[.277,.112],[.262,.132],[.241,.144],[.217,half],[.106,half],[0,half]];
+    for(const s of [-1,1])for(const d of [-1,1]){
+      const points=z=>contour.map(([x,y])=>wall(s,d,z,x,y));
+      for(let i=1;i<hull.length;i++){
+        const a=hull[i-1],b=hull[i],u=points(a),v=points(b),center=[0,0,(a+b)/2];
+        for(let k=0;k<contour.length-1;k++){
+          if(a===-.415&&k<3||a===-.681&&k>=2&&k<=4)continue;
+          if(k===2&&a>=ward[0]&&b<=ward[13]){
+            const bay=i-stations.indexOf(ward[0])-1;
+            const panel=(x,y,z)=>[s*x,d*y,z];
+            const corners=(x,y1,y2,inset)=>[panel(x,y1,a+inset),panel(x,y2,a+inset),panel(x,y2,b-inset),panel(x,y1,b-inset)];
+            const outer=corners(side,.044,.092,0),rim=corners(side,.05,.085,.002),pane=corners(side-.006,.054,.081,.005);
+            for(let j=0;j<4;j++){
+              const n=(j+1)%4;
+              quad(m,outer[j],outer[n],rim[n],rim[j],j%2?'gun':trim,0,center);
+              quad(m,rim[j],rim[n],pane[n],pane[j],'seam',0,mean(pane));
+            }
+            const closed=(bay+(s+d)*3+18)%5===0;
+            quad(m,...pane,closed?'#705236':'#ecac5e',closed?.04:.24,center);
+            if(!closed){
+              // Reading lamp, sill and a seat back in the lit rooms.
+              const light=(x,y,z,w,h,c,e)=>quad(m,panel(x,y,z),panel(x,y+h,z),panel(x,y+h,z+w),panel(x,y,z+w),c,e,center);
+              light(.28,d>0?.076:.055,a+.012,.022,.003,'#ffdb9e',.8);
+              light(.281,d>0?.054:.071,a+.034,.009,.01,'#705336',0);
+            }
+            continue;
+          }
+          const face=[u[k],u[k+1],v[k+1],v[k]];
+          const paint=k===0&&a<.945&&a>=-.764?belt:a<-.764?'gun':
+            mix(ceramic,trim,((i*3+k*7)%5)*.057);
+          if(k>=4&&i%4===2&&a<.7)wearQuad(m,...face,paint,center);
+          else quad(m,...face,paint,0,center);
+          // Continuous normals follow the rounded pressure hull at the bow.
+          if(a>=.7){
+            for(let q=m.n.length-18;q<m.n.length;q+=3){
+              const x=m.p[q],y=m.p[q+1],z=m.p[q+2],r=sectionAt(z);
+              const grad=unit([Math.sign(x)*Math.pow(Math.abs(x)/(r*side),5)/side,
+                Math.sign(y)*Math.pow(Math.abs(y)/(r*half),5)/half,(z-.7)/(.09*r)]);
+              m.n[q]=grad[0];m.n[q+1]=grad[1];m.n[q+2]=grad[2];
+            }
+          }
+        }
+      }
+      for(const z of [hull[0],1])cap(m,[[0,0,z],...points(z)],z>0?ceramic:'gun',0,[0,0,0]);
+      // The liner seams and toe rails follow the same rounded shoulders.
+      for(const z of [-.67,-.48,-.214,-.039,.368,.698,.838,.916]){
+        const a=points(z),b=points(z+.004);
+        for(let j=3;j<a.length-1;j++){
+          const raise=p=>add(p,[0,d*.0016,0]);
+          quad(m,raise(a[j]),raise(a[j+1]),raise(b[j+1]),raise(b[j]),'#8a8278',0,[0,0,z]);
+        }
+      }
+    }
+    for(const s of [-1,1]){
+      // A recessed steel transfer hatch and the six-point blue medical
+      // mark share the flat flank between the coolers and forward wards.
+      const point=(x,y,z)=>[s*x,y,z];
+      const hub=-.119,cy=-.022;
+      // One closed lathed profile. Nested capped cylinders would sort
+      // through the hatch when the fallback camera looks down the hull.
+      const profile=[[.276,.076],[.293,.075],[.306,.07],[.316,.062],[.316,.054],
+        [.313,.051],[.318,.048],[.318,.012],[.321,.012]];
+      const colors=['seam','steel',trim,'steel','dark',trim,ceramic,'gun'];
+      const ring=(n,j)=>{
+        const [x,r]=profile[n],a=j*TAU/32;
+        return point(x,cy+r*Math.cos(a),hub+r*Math.sin(a));
+      };
+      for(let j=0;j<32;j++){
+        const inside=point(.265,cy,hub);
+        for(let i=0;i<profile.length-1;i++){
+          const col=i===2&&j%4===0?j%8?'gun':gold:colors[i];
+          quad(m,ring(i,j),ring(i,j+1),ring(i+1,j+1),ring(i+1,j),col,0,inside);
+        }
+        tri(m,point(.321,cy,hub),ring(8,j),ring(8,j+1),'steel',0,inside);
+        tri(m,point(.276,cy,hub),ring(0,j),ring(0,j+1),'gun',0,point(.306,cy,hub));
+      }
+      for(const d of [-1,1])box(m,point(.319,cy+d*.03,hub),[.002,.036,.003],'steel');
+      // The star replaces a panel, rather than sitting on a decal that
+      // disappears into the stripe when the depth buffer loses precision.
+      const id=-.3405,cyStar=.008,white='#fffaf0',blue='#0d477f';
+      const radial=(angle,r)=>point(.29,cyStar+r*Math.cos(angle),id+r*Math.sin(angle));
+      const outline=a=>radial(a,.073/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))));
+      const center=radial(0,0),inside=[0,cyStar,id];
+      const rim=(y,z)=>point(.29,cyStar+y,id+z);
+      for(const d of [-1,1]){
+        quad(m,rim(d*.073,-.073),rim(d*.073,.073),point(side,d*.092,-.266),point(side,d*.092,-.415),trim,0,inside);
+        quad(m,rim(-.073,d*.073),rim(.073,d*.073),point(side,.092,id+d*.0745),point(side,-.092,id+d*.0745),'steel',0,inside);
+      }
+      // Include square corners in the radial sweep so the raised panel
+      // meets its frame without overlapping faces, even at grazing angles.
+      for(let i=0;i<6;i++){
+        const a=i*TAU/6,delta=Math.atan2(.014,.06);
+        const angles=[a-Math.PI/6,a-delta,a+delta,a+Math.PI/6];
+        const points=angles.map((t,k)=>radial(t,k===0||k===3?.028:Math.hypot(.06,.014)));
+        for(let j=0;j<3;j++){
+          const u=points[j],v=points[j+1],l=angles[j],r=angles[j+1];
+          tri(m,center,u,v,blue,0,inside);
+          const corner=Math.PI/4+Math.ceil((l-Math.PI/4)/(Math.PI/2))*Math.PI/2;
+          const border=[u,outline(l),...(corner<r?[outline(corner)]:[]),outline(r),v];
+          cap(m,border,white,0,inside);
+        }
+      }
+      box(m,point(.293,.007,id),[.006,.085,.004],'white');
+      for(let i=0;i<6;i++){
+        const coil=j=>point(.296,.042-j*.011,id+(j%2?.009:-.009));
+        tube(m,coil(i),coil(i+1),.002,.002,ceramic,4);
+      }
+
+      // Recessed running lights on the curved portion of the bow.
+      for(const d of [-1,1]){
+        const upper=d===1,z=upper?.849:.818,y=upper?.059:-.081;
+        const seat=side*sectionAt(z);
+        const face=(x,h,t)=>point(side*sectionAt(t)+x,h,t);
+        const pane=(x,dy,dz,col,em)=>quad(m,face(x,y-dy,z-dz),face(x,y-dy,z+dz),
+          face(x,y+dy,z+dz),face(x,y+dy,z-dz),col,em,[0,0,z]);
+        pane(.005,.01,.024,'steel',0);
+        pane(.006,.007,.021,'dark',0);
+        pane(.007,.003,.013,upper?'ice':'amber',.62);
+        if(upper)(m.runningLights??=[]).push({pos:point(seat+.008,y,z),side:s,color:s>0?'#89efda':'#ff8461'});
+      }
+
+      // Upper power unit and the shorter, unlit service pod underneath.
+      const x=s*.218;
+      engine(m,x,.086,-.99064,.072,'steel','#4096ff',false,true);
+      curvedShell(m,x,[[-.967,.065,.065,.086],[-.91,.073,.069,.086],[-.852,.074,.068,.086],[-.751,.069,.061,.086],[-.706,.044,.046,.086]],false,(i,k)=>i===0?'gun':i===1?'steel':k>13&&k<22?trim:ceramic);
+      for(const [z,r,c] of [[-.95,.072,'dark'],[-.931,.075,gold],[-.907,.076,'gun'],[-.872,.076,trim]]){
+        cylinderZ(m,x,.086,z,z+.009,r,r,c,20);
+      }
+      body(m,x,[[-.938,.052,.046,-.081],[-.898,.067,.059,-.081],[-.789,.073,.066,-.083],[-.701,.055,.046,-.081]],ceramic,trim,'steel');
+      box(m,[x,-.085,-.94],[.094,.05,.012],'seam');
+      box(m,[x,-.085,-.947],[.058,.018,.006],'amber',.58);
+      body(m,x,[[-.849,.048,.049,0],[-.797,.069,.076,0],[-.75,.064,.105,0]],'gun','dark');
+      for(const d of [-1,1]){
+        // Seat the radiator in the shoulder itself. Each louver shares
+        // its edges with the neighbouring shadow strips.
+        const rect=(x,y,l,r)=>[point(x,d*y,l),point(x,d*y,r)];
+        const rows=[rect(side,.044,-.681,-.484),rect(.29,.057,-.666,-.518),
+          rect(.29,.061,-.662,-.522),rect(.287,.066,-.658,-.526),
+          rect(.287,.114,-.658,-.526),rect(.29,.119,-.662,-.522),
+          rect(.29,.123,-.666,-.518),rect(.262,.132,-.681,-.484)];
+        const panel=(a,b,col)=>quad(m,a[0],a[1],b[1],b[0],col,0,[0,0,-.592]);
+        for(const i of [0,1,2,4,5,6])panel(rows[i],rows[i+1],i===0||i===6?trim:'gun');
+        for(let j=0;j<5;j++){
+          const a=.066+j*.0096;
+          panel(rect(.287,a,-.658,-.526),rect(.287,a+.006,-.658,-.526),'black');
+          panel(rect(.287,a+.006,-.658,-.526),rect(.287,a+.0096,-.658,-.526),'steel');
+        }
+        for(let j=0;j<2;j++){
+          const z=j?-.484:-.681;
+          const edge=[point(side,d*.044,z),point(side,d*.092,z),point(.277,d*.112,z),point(.262,d*.132,z)];
+          const slots=[1,2,3,4,5,6].map(i=>rows[i][j]);
+          const center=point(.286,d*.087,j?-.505:-.671);
+          const outline=[...edge,...slots.reverse()];
+          for(let i=0;i<outline.length;i++)tri(m,center,outline[i],outline[(i+1)%outline.length],'steel',0,[0,0,z]);
+        }
+        const y=.15*d;
+        box(m,point(.136,y,-.535),[.09,.025,.249],'steel');
+        for(let j=0;j<9;j++)box(m,point(.136,y+d*.015,-.633+j*.024),[.078,.008,.011],'seam');
+        for(const z of [-.564,-.102,.188,.674]){
+          const rail=point(.189,d*.172,z);
+          for(const dz of [-.076,0,.076])tube(m,add(rail,[0,0,dz]),point(.189,d*.143,z+dz),.003,.004,'steel',5);
+          tube(m,add(rail,[0,0,-.08]),add(rail,[0,0,.08]),.003,.003,gold,6);
+        }
+      }
+    }
+    // Single swept bridge, with a deeper skirt bonded to the upper roof.
+    const plan=[[-.122,.36],[-.135,.411],[-.13,.512],[-.109,.586],[-.067,.633],[0,.647],[.067,.633],[.109,.586],[.13,.512],[.135,.411],[.122,.36]];
+    const levels=[[.139,1],[.164,1],[.172,.957],[.204,.914],[.211,1],[.219,.93],[.229,.66]];
+    const bridge=[0,.183,.494];
+    const cabin=(j,k)=>{
+      const [y,w]=levels[j],[x,z]=plan[k%plan.length];
+      return [x*w,y,.494+(z-.494)*w];
+    };
+    for(let k=0;k<plan.length;k++){
+      for(let j=0;j<levels.length-1;j++){
+        const a=cabin(j,k),b=cabin(j,k+1),c=cabin(j+1,k+1),d=cabin(j+1,k);
+        if(j!==2){quad(m,a,b,c,d,[ceramic,trim,null,'gun',ceramic,ceramic][j],0,bridge);continue}
+        const glass=[a,b,c,d],center=mean(glass);
+        const panes=glass.map(p=>between(p,center,.126));
+        for(let i=0;i<4;i++)quad(m,glass[i],glass[(i+1)%4],panes[(i+1)%4],panes[i],'seam',0,bridge);
+        quad(m,...panes,k%4===0?'#976633':'#563f2a',.16,bridge);
+        const lamp=(u,v)=>add(between(between(a,b,u),between(d,c,u),v),mul(unit(sub(center,bridge)),.001));
+        quad(m,lamp(.29,.76),lamp(.72,.76),lamp(.72,.86),lamp(.29,.86),'#ffd18d',.62,bridge);
+      }
+    }
+    cap(m,plan.map((_,k)=>cabin(6,k)),ceramic,0,bridge);
+    const vents=(z,w,len,y)=>{
+      box(m,[0,y,z],[w,.024,len],'steel');
+      box(m,[0,y+.013,z],[w*.91,.009,len*.92],'seam');
+      for(let j=-5;j<=5;j++)box(m,[0,y+.019,z+j*len*.078],[w*.86,.007,len*.044],'gun');
+    };
+    vents(.099,.198,.243,.164);vents(-.24,.163,.128,.151);
+    for(const s of [-1,1]){
+      const x=s*.119;
+      body(m,x,[[-.014,.021,.011,.149],[.013,.031,.026,.156],[.21,.031,.026,.156],[.246,.016,.009,.149]],trim,'steel');
+      tube(m,[x,.181,.006],[x,.181,.218],.003,.003,gold,6);
+      box(m,[x,.151,.695],[.051,.011,.083],'dark');
+      box(m,[x,.154,.736],[.028,.009,.009],'amber',.62);
+      box(m,[x,-.143,.63],[.072,.038,.146],'gun');
+      box(m,[x,-.153,.704],[.038,.014,.011],'amber',.59);
+      // Recessed medical stores along the keel.
+      for(let j=0;j<4;j++){
+        const z=-.342+j*.225;
+        box(m,[x,-.151,z],[.115,.029,.203],'steel');
+        box(m,[x,-.167,z],[.097,.009,.184],trim);
+        box(m,[x,-.171,z+.049],[.052,.007,.013],'gun');
+      }
+    }
+    for(const [z,y,height] of [[.243,.15,.282],[.455,.228,.324]]){
+      tube(m,[0,y-.008,z],[0,y+.026,z],.008,.006,'gun',8);
+      tube(m,[0,y+.023,z],[0,height,z],.0021,.0012,'edge',6);
+    }
+    curvedShell(m,0,[[.263,.002,.002,.188],[.27,.016,.016,.188],[.284,.021,.021,.188],[.298,.016,.016,.188],[.305,.002,.002,.188]],false,()=>ceramic);
+    tube(m,[0,.146,.284],[0,.174,.284],.012,.009,'steel',9);
+    body(m,0,[[-.881,.066,.081,.003],[-.837,.084,.092,.004],[-.773,.101,.093,.004]],trim,'steel','gun');
+    for(const d of [-1,1]){
+      box(m,[0,d*.036,-.884],[.108,.056,.013],'black');
+      for(let i=-2;i<=2;i++)box(m,[0,d*.036+i*.009,-.893],[.098,.004,.008],'steel');
+      box(m,[d*.067,.002,-.877],[.017,.113,.026],'gun');
+      box(m,[d*.068,.003,-.891],[.008,.036,.008],'amber',.62);
+    }
+    return m;
+  }
   function cruiserForedeck(m,stripe) {
     // Continuous throat from the forward bulkhead to the inside of the
     // docking lip. The hatch is behind the rim, visible at an oblique angle.
@@ -3316,6 +3559,7 @@
     });
   }
   globalThis.Models=Object.freeze({
+    morningRounds:()=>cached('morning-rounds',morningRounds),
     rellLighter:(part,compact)=>buildRellLighter({mesh,box,tube,quad},part,compact),
     rellSection:(bow,compact)=>breakRellHull({mesh,box,tube,quad,sliceHull},bow,compact),
     shearPart:(part,compact=false)=>cached('shear-'+part+'-'+compact,()=>buildShearPart(part,compact,{mesh,tri,quad,cap,box,tube,body,cylinderZ,wearQuad})),

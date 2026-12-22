@@ -1,0 +1,33 @@
+{
+  "mode": "built-in imagegen",
+  "prompt": "Use case: photorealistic product mockup. An original 3D model construction reference sheet of the same small sixty metre long civilian orbital hospital ferry, Morning Rounds. Hero scale hard science fiction, tactile and plausible. Landscape 3:2 studio sheet on dark charcoal gray, only three views, consistent shape, markings and materials in all three views. Upper half: long true side orthographic elevation of the whole ship, bow on the right, engines at left. Lower left: whole ship from elevated forward three-quarter angle showing the roof. Lower right: matching low stern three quarter angle showing two round engine mouths. Crisp fine detail with good light on all surfaces. Do not crop any view. Long streamlined enclosed pressure hull with rounded off-white bow, two rows of warm rectangular cabin windows, low raised navigator bridge with dark wraparound glass, wide rich teal longitudinal service stripe, blue medical six-armed star of life on white panel, round metal transfer lock on flank near midships, and two aft nacelles symmetrically spaced left/right about 13 meters apart with two modest glowing blue cores. Ship about 20m overall beam by 12m high. Carefully detailed off-white ceramic hull panels, slight wear, gold and dark carbon fittings, radiator louvers, instrument blisters, grab rails and antennae. Practical nonmilitary shuttle. No lettering, text, watermarks, red crosses, weapons, people, star background or diagrams. This is for matching a game asset directly to the image.",
+  "guide": {
+    "elevationPixels": {
+      "tip": [
+        1519,
+        264
+      ],
+      "tail": [
+        30,
+        264
+      ],
+      "upperDriveCenter": [
+        31,
+        199
+      ],
+      "lock": [
+        682,
+        280
+      ],
+      "star": [
+        518,
+        258
+      ],
+      "cabins": [
+        763,
+        1294
+      ]
+    },
+    "construction": "The stern view resolves the two upper nacelles as drives. The lower pair are transfer equipment bays. One model unit corresponds to 30 metres."
+  }
+}

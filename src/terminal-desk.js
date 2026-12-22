@@ -78,6 +78,16 @@ function dispatchLead(action){
  save();stationPage('dispatch');
 }
 
+function morningPreflight(job){
+ if(!job.patrolCall?.ward)return '';
+ const {count}=forwardBankCheck(),slots=ship().mounts,warning=slots>count;
+ const line='Forward guns '+count+'/'+slots+' · Missiles '+p.missiles+' · Shield batteries '+p.bats;
+ return '<aside class="morning-preflight"><strong>'+line+'</strong><p>'+
+  (warning?'Buy a compatible gun and choose Add to bank for each empty mount. ':
+  'Strafe while tracking to keep clear of incoming fire. ')+
+  'Tractor nearby salvage (B) to build net worth.</p>'+
+  (warning?button('Check gun mounts','armtab:guns','smallBtn'):'')+'</aside>';
+}
 function terminalDeskBody(offers){
  const desk=dispatchVendorRows[p.port];
  if((!p.dispatchRevision&&!p.arrivalStandings)||!desk?.[1])return '';
@@ -106,7 +116,7 @@ function terminalDeskBody(offers){
   '<div><dt>Payment</dt><dd class="posting-amount" data-posting-pay>'+num(selected.reward)+' cr</dd></div>'+
   '<div><dt>Route</dt><dd>'+esc(course)+'</dd></div><div><dt>Support</dt><dd>'+esc(allies)+'</dd></div></dl>'+
   postingLaneHint(selected)+button('Accept assignment','takeposting:'+index,'act primary','Accept '+selected.title)+
-  '</article></section>';
+  '</article>'+morningPreflight(selected)+'</section>';
 }
 
 function terminalDeskAction(action,key){
