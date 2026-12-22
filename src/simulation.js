@@ -471,7 +471,7 @@ function buildStage(announce=true,freshWorld=false){
  if(st.kind==='incident')e=buildIsarIncident();
  if(st.kind==='meet')e=buildWardMeeting();
  if(convoy&&st.kind==='kill'&&m.foundryRevision>=4)e=buildFoundryAmbush(convoy);
- else if(st.kind==='kill'&&!auctionLeg(m)){
+ else if(st.kind==='kill'&&!auctionLeg(m)&&!carbonLeg(m)){
   for(let i=0;i<Math.min(n,7);i++){
    let pos;
    if(convoy)pos=V.add(convoy.pos,[100*i+75,45,240]);
@@ -482,7 +482,8 @@ function buildStage(announce=true,freshWorld=false){
    e??=enemy;
   }
  }
- if(fareLeg(m))e=deployFareRoute(m,st);
+ if(carbonLeg(m))e=deployCarbonArray(m,st);
+ else if(fareLeg(m))e=deployFareRoute(m,st);
  else if(auctionLeg(m))e=deployExchange(m,st);
  else if(underSealLeg(m))e=deploySealField(m,st);
  else if(crossingMarkerLeg(m)){
@@ -497,7 +498,7 @@ function buildStage(announce=true,freshWorld=false){
  if(waterLeg(m))deployIceField(m,st);
  if(st.kind==='salvage'&&waterLeg(m))e=deployCylinders(m,st);
  else if(st.kind==='salvage'&&bearerLeg(m))e=placeBearerSeal(m,st);
- else if(st.kind==='salvage'&&!auctionLeg(m)&&!underSealLeg(m)&&!longWardLeg(m)&&!m.hunt?.recoveryFailed){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});
+ else if(st.kind==='salvage'&&!carbonLeg(m)&&!auctionLeg(m)&&!underSealLeg(m)&&!longWardLeg(m)&&!m.hunt?.recoveryFailed){for(let i=0;i<Math.min(n,10);i++){let pod=add('salvage',st.targetName||'Mission cargo',st.livePod&&m.casePod?m.casePod.slice():forwardPoint(220+i*62,(i-1)*18,8),{r:5,scale:3,mission:true,rescuePod:!!st.livePod});
   if(st.livePod&&Number.isFinite(m.hunt?.podHull))Object.assign(pod,{ashbyPod:true,health:m.hunt.podHull,maxHealth:ashbyPodMaxHull});
   if(st.livePod)restoreAshbyPod(pod);
   if(!e)e=pod}}
@@ -524,6 +525,8 @@ function buildStage(announce=true,freshWorld=false){
  if(st.kind==='fennFlight')e=buildFennFlight();
  if(st.kind==='dock'){if(st.fieldHandoff&&m.fieldSurvey)buildFieldSurvey(st);e=m.source==='story'?campaignDockTarget(st):world.find(x=>x.name===st.targetName&&['station','planet'].includes(x.kind))}
  if(e){objectiveId=focusId=e.id}
+ if(carbonLeg(m)&&st.kind==='kill'&&m.arraySite.focus!=null)
+  focusId=world.find(q=>q.arraySlot===m.arraySite.focus&&!q.dead)?.id??focusId;
  if(e?.reliefFreighter&&m.escortState?.crossing?.locked)
   focusId=world.find(q=>q.registerRaider&&!q.dead)?.id??focusId;
  if(auctionLeg(m)&&st.kind==='kill'&&m.exchange.focus!=null)
@@ -770,6 +773,7 @@ function settleMission(m,st,d){
  const reward=delivery?Math.max(delivery.amount,promised,paid):promised,bonus=st.ashbyHandoff?800:0;
  const balance=reward+bonus-deduction-paid,wasStory=m.source==='story';
  if(st.kind==='standDown'&&m.sunwardFlight?.squadron&&p.paleRepairs)recordPaleWatch(m,balance+(m.balancePaid||0),deduction);
+ if(carbonLeg(m))p.carbonBearing=m.arraySite?.bearing??carbonSignal.bearing;
  if(delivery)p[delivery.receipt]=reward;
  const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):sealPickupCall(m,st);
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
@@ -784,7 +788,7 @@ function settleMission(m,st,d){
  if(d.barPatron)residentMissionOutcome(d,'success');
  // The outro takes over the radio. A restored pickup reminder must not
  // cover the next dispatch when the pilot returns to the cockpit.
- if(bearerLeg(m)||longWardLeg(m)||waterLeg(m)||underSealLeg(m)||auctionLeg(m))radio=null;
+ if(bearerLeg(m)||longWardLeg(m)||waterLeg(m)||underSealLeg(m)||auctionLeg(m)||carbonLeg(m))radio=null;
  p.mission=null;if(st.kind==='standDown'&&m.sunwardFlight?.squadron)reliefStanding();else if(st.krellRoom==='ferry'&&p.azureSurvey&&m.krellRevision>=3)settleAzureAccord();else if(folioDelivered)settleSpireStandings('Meridian Folio delivered at Brass Spire');else if(!tidalDelivery&&st.refugeRoom!=='tobin'&&!m.spireSettlement&&!m.arrivalsPardon){const employer=m.employer||d.employer||sys().house;changeReputation(employer,factionEvent(employer,1,7),'Contract completed')};if(wasStory){p.chapter++;if(tidalDelivery)transferNightFerry();beginStoryInterval()}else p.contracts++;log('Completed · '+d.title+' · '+(st.archRoom==='home'&&!reward?'Meridian Folio recovered':num(reward+bonus-deduction)+' cr'));world=world.filter(e=>!e.mission);objectiveId=null;if(!wasStory){if(p.copperWork)resumeCopperAssignment();else if(p.willardCourse)plotKadeMeeting()}sound('reward');save();
  if(m.terminalClosing)return;
  const end=()=>{
@@ -1132,6 +1136,7 @@ function navigateContact(e){
  if(e.kind==='escort'||e.kind==='traffic')e=patrolFormationLeader(e)||e;
  if(flight.portRequest)clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.localCourse=null;if(e.kind==='enemy'||e.torpedoSerial){focusId=e.id;flight.autoMode='pursuit';flight.auto=flight.auto===e.id?null:e.id;notify(flight.auto?'Target pursuit engaged':'Manual flight');return}if(flight.auto===e.id){flight.auto=null;flight.autoMode=null;flight.cruise=false;notify('Manual flight');return}flight.auto=e.id;flight.autoMode=e.kind==='escort'||e.kind==='traffic'?'formation':'use';focusId=e.id;flight.engineKill=false;notify(e.kind==='escort'?'Joining formation':'Autopilot · '+e.name)}
 function interact(e=target()||obj(),auto=false){
+ if(e?.acousticArray&&!e.dead&&step()?.kind!=='scan'&&readCarbonArray(e))return;
  if(e?.routeRecorder&&!e.dead&&(step()?.kind==='escort'||e.recorded)&&readRouteRecorder(e))return;
  if(requestOuterLock(e))return;if(e?.dead)return;if(!e){notify('Select a contact with T');return}let d=dist(flight.pos,e.pos);
  if(guildMoor(e)){
@@ -1160,7 +1165,7 @@ function interact(e=target()||obj(),auto=false){
  case 'beacon':
   flight.auto=null;
   if(e.claimWreck||e.unreadSeal){scanSealField(e);break}
-  if(readRouteRecorder(e)||readExchange(e))break;
+  if(readCarbonArray(e)||readRouteRecorder(e)||readExchange(e))break;
   if(e.crossingMarker){readCrossingMarker(e);break}
   sound('scan');if(e.wardRig==='berths'||e.wardOpen){notify(e.wardOpen?'Intake log copied · No occupied berths':'No pressure signatures · Scan the intake buoy');break}if(e.weatherRelay&&e.transmitting){notify('Public relay · Archive transmitting');break}if(e.laneJunction){notify(e.name+' · trade lane signal active');break}if(Number.isInteger(e.passageMark)){notify(e.name+' · navigation light operational');break}e.dead=true;if(e.mission&&step()?.kind==='scan')progressStage();break;
  case 'salvage':if(tractorSalvage(e)){startSalvageTractor(e);break}if(e.borderSample){takeBorderSample(e);break}if(e.arrestPod){takeArrestPod(e);break}if(e.disposalCase!==undefined){tractorDisposalCase(e);break}if(e.warrantDrum){recoverWarrantDrum(e);break}if(e.strikeEvidence){takeStrikeBook(e);break}if(e.lairCell){recoverLairCell(e);break}if(e.yardPatient){recoverYardPatient(e);break}if(e.repairSupply){recoverRepairSupply(e);break}if(Number.isInteger(e.equipmentIndex)){recoverEquipment(e);break}if(e.contraband){notify('Destruction order · fire on marked contraband');break}if(e.prisoner){recoverPrisoner(e);break}if(e.mission){if(step()?.livePod){if(!e.rescuePod||recoveringAshby()&&!finishPodRecovery())return;p.mission.prisoner=true}tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else recoverCommodity(e);break;
@@ -1546,7 +1551,7 @@ function scanTarget(){
   if(t.warrantRole==='lead'&&t.kind==='beacon'&&readWarrantLead(t,'relay'))return;
   if(strikeScan(t))return;
  }
- if(readRouteRecorder(t)||readExchange(t))return;
+ if(readCarbonArray(t)||readRouteRecorder(t)||readExchange(t))return;
  if(t.kind==='brokenRelay'&&startWinterScan(t))return;
  if(t.fennPilot){scanFenn(t);return}
  if(stampPostcard(t))return;
@@ -1698,7 +1703,7 @@ function updateFlight(dt){
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
   if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(stationary&&auto.wagerGrid&&surveyedWagerStart())stop=34;if(stationary&&auto.witnessFix)stop=12;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
-  if(stationary&&(auto.claimWreck||auto.unreadSeal||auto.routeRecorder||auto.exchangeRelay||auto.auctionShell&&!auto.bidCase))stop=fieldRange(auto)-12;
+  if(stationary&&(auto.claimWreck||auto.unreadSeal||auto.acousticArray||auto.routeRecorder||auto.exchangeRelay||auto.auctionShell&&!auto.bidCase))stop=fieldRange(auto)-12;
   if(stationary&&auto.riftSpike)stop=riftMineTriggerRadius(auto)+pilotModelRadius()+56;
   if(port||auto.oreAid)stop=stationary?6:0;
   // A sleeve reading needs a clear view of both rails. Do not steer
@@ -1781,9 +1786,15 @@ function updateFlight(dt){
   if(cityHold)desiredSpeed=Math.min(desiredSpeed,model.speed*1.55);
   // Read the spinning claim buoy under braking. Coasting through the
   // marker would put the wreck between the tractor and the pilot.
-  if((auto.claimWreck||auto.unreadSeal||auto.routeRecorder||auto.exchangeRelay||auto.auctionShell&&!auto.bidCase)&&!avoid&&d<550){
+  if((auto.claimWreck||auto.unreadSeal||auto.acousticArray||auto.routeRecorder||auto.exchangeRelay||auto.auctionShell&&!auto.bidCase)&&!avoid&&d<550){
    desiredSpeed=Math.min(desiredSpeed,Math.max(0,(d-fieldRange(auto)+12)*.57));
    if(!stationary&&d<=fieldRange(auto)){desiredSpeed=f.throttle=f.charge=0;f.cruise=false}
+  }
+  // Decelerate before an automatic pickup. Holding cruise after the
+  // latch would send the ship through the near end of its own tether.
+  if(auto.acousticSample&&!avoid&&!stationary&&d<2400){
+   desiredSpeed=Math.min(desiredSpeed,Math.max(0,(d-tractorReach+32)*.71));
+   if(d<=tractorReach){desiredSpeed=f.throttle=f.charge=0;f.cruise=false}
   }
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
@@ -1847,6 +1858,8 @@ function updateLocalWorld(dt,playerFrom){
   ?world.filter(e=>e.coldStoreCase!=null&&!e.dead).map(e=>[e,e.pos]):null;
  advanceSealField(dt);
  advanceExchange(dt);
+ if(carbonLeg(p.mission)&&p.mission.system===p.system&&p.mission.arraySite?.elapsed>=0)
+  p.mission.arraySite.elapsed=Math.min(4,p.mission.arraySite.elapsed+dt);
  const prisonerTow=updateSalvageTractor(dt,true);
  if(depotCases)updateColdStoreCases(dt,depotCases);
  if(p.system==='Texas')updateDallasScavengers(dt);
@@ -1890,6 +1903,7 @@ function updateLocalWorld(dt,playerFrom){
   if(e.registerRaider&&escort?.reliefFreighter&&escort.progress>=fareBreakaway){
    withdrawFareRaider(e,escort,dt);continue
   }
+  if(e.acousticArray)pointCarbonArray(e,p.mission.arraySite,dt);
   if(e.routeRecorder&&e.recorded)p.mission.fareRoute.age=Math.min(2,p.mission.fareRoute.age+dt);
   if(e.registerHull!=null){advanceRegisterHull(e);continue}
   if(e.terminalSupportSlot!=null){flyTerminalSupport(e,dt);continue}

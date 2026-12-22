@@ -178,7 +178,7 @@ for(let chapter=0;chapter<allStory().length;chapter++){
    flight.vel=[0,0,0];flight.throttle=0;
    interact(objective);
   }
-  else if(objective?.bidCase||objective?.claimCase||objective?.wardCase||objective?.bearerSeal||objective?.condenser){
+  else if(objective?.acousticSample||objective?.bidCase||objective?.claimCase||objective?.wardCase||objective?.bearerSeal||objective?.condenser){
    if(!inTractorRange(objective))flight.pos=V.add(objective.pos,[0,0,-78]);
    focusId=objective.id;keyFlight('KeyB',{shiftKey:true});
    if(!objective.tractor)throw Error('The mission cargo failed to attach');
