@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kade · Clamp grip</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0a111a;color:#f2f0e8;margin:clamp(16px,4vw,62px) auto;max-width:1430px;padding:0 18px;font:16px/1.48 system-ui}
+a{color:#93cfeb}nav,fieldset{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between}h1{font-size:clamp(27px,4vw,49px);margin:.35em 0;letter-spacing:-.04em}
+p{max-width:77ch;color:#bdcddc}main{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+figure{margin:0}figcaption{padding:.75em 0;font-weight:600;color:#ffc980}
+img,canvas{display:block;background:#142536;width:100%;height:auto}
+fieldset{border:none;padding:0;margin:1em 0}
+button{cursor:pointer;background:#16293a;border:1px solid #3b5569;border-radius:.4em;color:inherit;padding:.55em 1em;font:inherit}
+button[aria-pressed=true]{background:#a8def2;color:#0a1420}
+output{min-width:8ch}input{vertical-align:middle;accent-color:#ffc980}
+@media(max-width:700px){main{grid-template-columns:1fr}figure{max-width:500px}}
+</style>
+<nav><a href="../../motion.html">← Motion review</a><a href="../live/">In-game poses</a><a href="../">Mark the fitted frame →</a></nav>
+<h1>Kade at the clamp</h1>
+<p>Follow the wrist in front of the strap. Look for three fingers coming down the near side of the cap and the thumb opposing them behind it.</p>
+<fieldset aria-label="Crop"><button aria-pressed="true">Grip</button><button>Whole arm</button><button>Full scene</button>
+<label>Guide over revision <input id="blend" type="range" value="0" min="0" max="100"></label><output>0%</output></fieldset>
+<main><figure><figcaption>Painted guide</figcaption><canvas></canvas></figure>
+<figure><figcaption>Earlier grip</figcaption><canvas></canvas></figure>
+<figure><figcaption>Revised grip · @@TAKE@@</figcaption><canvas></canvas></figure></main>
+<p id="status" role="status">Loading the registered frames…</p>
+<h2>Check the contact</h2>
+<main>
+<figure><figcaption>From the bench</figcaption><img src="../turn/kade-main.png?v=@@TAKE@@" alt="Kade’s fingers on the front of the cap"></figure>
+<figure><figcaption>Across the cap</figcaption><img src="../turn/kade-side.png?v=@@TAKE@@" alt="Opposing thumb on the clamp"></figure>
+<figure><figcaption>Behind the wrist</figcaption><img src="../turn/kade-reverse.png?v=@@TAKE@@" alt="Rear view of the supported wrist"></figure>
+</main>
+<script type="module">
+const ranges=[[494,340,387,334],[414,121,618,568],[0,0,1672,941]];
+const buttons=[...document.querySelectorAll('button')],canvases=[...document.querySelectorAll('canvas')];
+const status=document.querySelector('#status'),mix=document.querySelector('#blend');
+let index=0;
+try{
+ const pictures=await Promise.all(['../reference.webp','prior.png','../study.png'].map(async path=>{
+  const response=await fetch(path,{cache:'no-store'});
+  if(!response.ok)throw Error('Missing frame '+path);
+  return createImageBitmap(await response.blob());
+ }));
+ function draw(){
+  const [x,y,w,h]=ranges[index];
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  canvases.forEach((canvas,i)=>{
+   canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d');
+   const paint=image=>ctx.drawImage(image,x*image.width/1672,y*image.height/941,w*image.width/1672,h*image.height/941,0,0,w,h);
+   paint(pictures[i]);
+   if(i===2){ctx.globalAlpha=mix.value/100;paint(pictures[0])}
+  });
+  document.querySelector('output').textContent=mix.value+'%';
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{index=i;draw()});
+ mix.oninput=draw;
+ draw();
+ status.textContent='The same crop is applied to all three images. Grip and arm views use the opening frame.';
+}catch(error){status.textContent=error.message}
+</script>
+</html>

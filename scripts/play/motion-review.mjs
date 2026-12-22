@@ -1,11 +1,24 @@
 // Write a local review index. Link to the actual products of each build,
 // never a frozen screenshot copied into a second documentation tree.
-import {existsSync,statSync,writeFileSync} from 'node:fs';
+import {existsSync,statSync,writeFileSync,readFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 const folder=process.argv[2];
 if(!folder)throw Error('Supply the local review root');
 const out=resolve(folder);
+const file=link=>join(out,link.split('#')[0]+(link.endsWith('/')?'index.html':''));
+const available=link=>existsSync(file(link))&&statSync(file(link)).size>0;
+const hasHand=['hand/prior.png','study.png','reference.webp','errors.json',
+ 'turn/kade-main.png','turn/kade-side.png','turn/kade-reverse.png'].every(k=>available('lantern/'+k))&&
+ !readFileSync(file('lantern/hand/prior.png')).equals(readFileSync(file('lantern/study.png')));
+if(hasHand){
+ const source=readFileSync(new URL('lantern-hand-review.html.in',import.meta.url),'utf8');
+ const id=JSON.parse(readFileSync(file('lantern/errors.json'))).take;
+ if(!/^[a-f0-9]{12}$/.test(id))throw Error('Invalid Lantern take ID');
+ writeFileSync(file('lantern/hand/'),source.replaceAll('@@TAKE@@',id));
+}
 const shots=[
+ ['Lantern Anchor','Repair press','lantern/study.png','Check Kade’s knuckles, thumb and wrist at the clamp. The detailed study uses a cap. In the game she braces a crosspin while Mair works the ratchet.',
+  [...(hasHand?[['Grip comparison','lantern/hand/']]:[]),['In-game poses','lantern/live/'],['Fitted scene','lantern/']]],
  ['Waylark','Steering and braking','strafe/12.png','Compare frames 12 and 28 with the paintings. Check the old jets as the opposite pair starts at 24.',
   [['Live replay','practice/practice.html#strafe'],['Compare','strafe/'],['Rear quarter','strafe/rear/']]],
  ['Flight Dart','Release and ignition','dart/12.png','Check the gap at the nozzle through ignition and the last gas clearing the lip after frame 165.',
@@ -15,9 +28,7 @@ const shots=[
  ['Salvage tractor','The catch','tractor/18.png','Compare the latches at rest and the first arcs at frame 18. Turn the view around to check that the contact stays on the far panel.',
   [['Live replay','practice/practice.html#tractor'],['Compare','tractor/'],['Second angle','tractor/rear/']]],
  ['Beckford','Reading the stone','beckford/front.png','First pose. Compare the glow in the seam with Van Esch’s eyeline. Inspect both hands and the edge of Rook’s sleeve in the side views.',
-  [['Compare','beckford/'],['Left','beckford/left.png'],['Right','beckford/right.png']]],
- ['Lantern Anchor','Repair press','lantern/study.png','First pose. Check Mair’s wrist and spanner, Kade’s fingers on the clamp and the support for Rook’s elbow.',
-  [['Compare','lantern/']]],
+  [['Turn','beckford/turn/'],['Compare','beckford/'],['Left','beckford/left.png'],['Right','beckford/right.png']]],
  ['Slate','Receiving deck three','slate/stride/32.png','Watch both boots as weight shifts from heel to toe, then check the push bar and gloves against the end cap in profile.',
   [['Game comparison','slate/live/'],['Walk','slate/stride/'],['First pose','slate/'],['Hands','slate/grips.png'],['Profile','slate/side.png']]],
  ['Motor pool','Kade lets go','release/release/render.png','Watch the hand lift from the key after frame 159. Only the preceding seated handover has been accepted.',
@@ -29,8 +40,6 @@ const shots=[
  ['Tobin’s workshop','Senet turns','doorfit/motion/take-20.png','A third of a second at 60 fps. Follow the gaze and chin above the collar, then check the shoulder and harness.',
   [['Turn','doorfit/motion/'],['Step through','doorfit/listen/'],['First pose','doorfit/']]]
 ];
-const file=link=>join(out,link.split('#')[0]+(link.endsWith('/')?'index.html':''));
-const available=link=>existsSync(file(link))&&statSync(file(link)).size>0;
 const cards=shots.map(([place,title,still,focus,links])=>{
  const ready=links.filter(([,link])=>available(link));
  if(!available(still)||!ready.length)throw Error('Missing review for '+place);
