@@ -246,7 +246,35 @@ function releasedEscapeAlly(e){
  // Rook does not make Kade or Ward join the patrol pursuing them.
  return !!(e?.formerEscapeRole||e?.pastExpeditionRole&&expeditionWingmate(e))&&!e.blockadeFoe&&!e.retaliating&&!e.aggressed;
 }
+// A raider can follow Rook to the Wager and still be in orbit on launch.
+// The truce covers the formation and the current leg, not all of Dublin.
+// Provoking a ship lets it answer. Course batteries and Hollis's range
+// flight keep their own firing orders.
+function wagerTrafficTruce(e){
+ const m=p?.mission;
+ if(!m||p.port||p.system!=='Dublin'||m.system!==p.system||!flight||
+    e?.mission||e?.wagerWing||e?.wagerPlatform!=null||e?.retaliating||e?.aggressed||e?.returnFireUntil>simTime)return false;
+ const s=m.wagerRace&&wagerIsRunning()?m.wagerRace:isWagerTrial(m.trial)?m.trial:null;
+ if(!s||s.phase==='won'||s.phase==='finished'||s.closed)return false;
+ const grid=s.grid||wagerGrid();
+ if(s.phase==='lap'){
+  const point=i=>s.gates?s.gates[i].pos:wagerPoint(i);
+  return segmentGap(s.passed?point(s.passed-1):grid,point(s.passed),flight.pos)<900;
+ }
+ if(s.phase==='countdown'||s.phase==='clearance')return dist(flight.pos,grid)<=110;
+ if(s.phase==='grid'){
+  if(dist(flight.pos,grid)<100)return true;
+  const to=getE(flight.auto);
+  return !!(s.gallery||to?.wagerGrid||to?.trialGrid)&&segmentGap(laneRoutePort('Battleship Wager').pos,grid,flight.pos)<900;
+ }
+ if(s.phase==='retry'&&s.regrid){
+  const to=getE(flight.auto);
+  return dist(flight.pos,grid)<100||!!(to?.wagerTurn||to?.wagerGrid);
+ }
+ return false;
+}
 function isHostile(e){
+ if((e?.kind==='enemy'||e?.kind==='traffic')&&wagerTrafficTruce(e))return false;
  if(releasedEscapeAlly(e))return false;
  if(e?.cordonFit&&e.escapeRole)return !e.dead&&!e.docked&&(e.cordonWing!=='Kite'||!!p.mission?.escapeFlight?.pursuit);
  if(e?.larchFit&&e.escapeRole){

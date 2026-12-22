@@ -56,6 +56,88 @@
     const s=ctx.createBufferSource(); s.buffer=noise; s.loop=true; s.connect(f);
     const nodes=[a,f]; if(p!==to) nodes.push(p); startSource(s,at,at+duration,nodes);
   }
+  // One isolated return for the desk and notebook. Fade the entire line,
+  // including sample tails and the hook strike scheduled ahead of time.
+  const pumpCues=new Set(['pump-crank','pump-shaft','pump-bleed','pump-water']);
+  let pumpBus;
+  function stopPump(){
+    if(!pumpBus)return;
+    const old=pumpBus,now=ctx.currentTime;pumpBus=null;
+    old.gain.setValueAtTime(1,now);
+    old.gain.linearRampToValueAtTime(0,now+.012);
+    setTimeout(()=>old.disconnect(),35);
+    for(const name of pumpCues)delete cueTimes[name+'-'];
+  }
+  // Low Water. The camera shows the shaft turning four times per second
+  // at 4.40. Use the 24-tooth drive and its harmonics as a tachometer.
+  // Hand over to the loaded sound on the water cue, so closing the line
+  // before that stage can never start the water or the hook strike.
+  function pumpDrive(to,at,position,volume,loaded){
+    for(const harmonic of loaded?[1]:[1,2,3]){
+      const speed=4*24*harmonic,p=pan(to,position),amp=gain(0,p);
+      const o=oscillator(harmonic===1?'triangle':'sine',loaded?speed:0,amp);
+      const level=amp.gain,peak=volume*(loaded?.047:.059)/harmonic;
+      level.setValueAtTime(0,at);
+      if(loaded){
+        o.frequency.setValueAtTime(speed,at);
+        o.frequency.linearRampToValueAtTime(.95*speed,at+.6);
+        level.linearRampToValueAtTime(peak,at+.12);
+        level.linearRampToValueAtTime(.74*peak,at+.6);
+        level.linearRampToValueAtTime(.7*peak,at+3.68);
+      }else{
+        o.frequency.setValueAtTime(0,at);
+        o.frequency.linearRampToValueAtTime(speed,at+2.22);
+        level.linearRampToValueAtTime(.35*peak,at+.46);
+        level.linearRampToValueAtTime(peak,at+2.18);
+        level.linearRampToValueAtTime(.82*peak,at+3.8);
+      }
+      level.linearRampToValueAtTime(0,at+3.95);
+      startSource(o,at,at+3.95,p===to?[amp]:[amp,p]);
+    }
+  }
+  let pumpDischarge;
+  function primePumpSpill(){
+    // One short, non-looping take. Air pockets in the pipe make damped
+    // resonances of different sizes. The first slugs give way to a spray.
+    if(!pumpDischarge){
+      const rate=16000;
+      pumpDischarge=ctx.createBuffer(1,4*rate,rate);
+      const data=pumpDischarge.getChannelData(0);
+      let seed=7429;
+      const random=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+      let low=0,mid=0,hiss=0,surge=.32;
+      for(let i=0;i<data.length;i++){
+        const t=i/rate,r=random()-.5;
+        low+=.068*(r-low);mid+=.39*(r-mid);hiss+=.8*(r-hiss);
+        surge=clamp(surge+r*.014+(t<.72?.00009:(.86-surge)*.0008),.3,1);
+        data[i]=(low*.75+mid*.25+(hiss-mid)*.093)*surge*Math.min(1,t*12);
+      }
+      for(let j=0;j<380;j++){
+        const t=random()*3.92,f=(t<.48?132:245)+random()**2*1510;
+        const start=Math.floor(t*rate),w=2*Math.PI*f/rate,decay=Math.exp(-f/(rate*10));
+        // A short resonator with a slight upward chirp as each bubble
+        // escapes. Two samples of history avoid per-sample trigonometry.
+        const gain=(.04+.145*random())*(t<.48?1.4:1),k=2*decay*Math.cos(w),drift=2*decay*w*Math.sin(w)*.00012;
+        let a=0,b=Math.sin(w)*gain;
+        const end=Math.min(1120,data.length-start,rate*48/f);
+        for(let i=0;i<end;i++){
+          data[start+i]+=b*Math.min(1,i/13,(end-i)/40);
+          const next=(k-i*drift)*b-decay*decay*a;
+          a=b;b=next;
+        }
+      }
+    }
+  }
+  function pumpSpill(to,at,position,volume){
+    primePumpSpill();
+    const p=pan(to,position),level=gain(0,p),s=ctx.createBufferSource();
+    // Keep the metal-on-metal strike distinct above the running water.
+    level.gain.setValueAtTime(.52*volume,at);
+    for(const [time,v] of [[2.35,.52],[2.53,.37],[2.78,.37],[3.03,.52],[3.68,.52],[3.98,0]])
+      level.gain.linearRampToValueAtTime(v*volume,at+time);
+    s.buffer=pumpDischarge;s.connect(level);
+    startSource(s,at,at+4,p===to?[level]:[level,p]);
+  }
   function makeGraph() {
     const AC=global.AudioContext || global.webkitAudioContext; if(!AC) return false;
     ctx=new AC();
@@ -772,6 +854,7 @@
   }
   function cue(name,position,detail={}) {
     if(!unlocked || !ctx || ctx.state!=='running' || document.hidden || turnHeld) return;
+    if(name==='pump-crank')stopPump();
     const at=ctx.currentTime+.005, lane=name+'-'+(detail.kind||'')+(detail.external?'-exterior':''), previous=cueTimes[lane]; if(previous!==undefined && at-previous<(limits[name]??.075)) return;
     cueTimes[lane]=at; const positionDefault=Math.sin(++panIndex*2.4)*.25;
     const p=Number.isFinite(position)?clamp(position,-1,1):positionDefault;
@@ -782,8 +865,9 @@
     const clip=name==='explosion'?heavy+'-'+explosionTakes[heavy]:name==='jump'?detail.transit||'gate':name==='missile'?({homing:'missile',emp:'disruptor'}[detail.kind]||detail.kind||'missile'):name==='laser'?detail.kind||'laser':name;
     const sampled=['laser','pulse','plasma','beam','particle','missile','disruptor','torpedo','lane','gate','hole','carrier-cloak'].includes(clip)||name==='explosion';
     if(sampled&&samples?.play('effects/'+clip,effects,at,name==='carrier-cloak'?1:.94+.12*Math.random(),volume*(name==='explosion'?.91:name==='jump'?.74:.53),9,p,.002,Math.max(620,12500/(1+distance/470))))return;
-    const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(effects,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
-    const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p);
+    const output=pumpCues.has(name)?(pumpBus??=gain(1,effects)):effects;
+    const t=(offset,type,from,to,seconds,vol,attack=.008,spread=p,lowpass=0)=>tone(output,at+offset,type,from,to,seconds,vol*volume,attack,spread,lowpass);
+    const n=(offset,type,from,to,seconds,vol,q=.85,attack=.005)=>air(at+offset,type,from,to,seconds,vol*volume,q,attack,p,output);
     switch(name) {
       case 'platform-reeds': {
         stopGlasses();
@@ -917,27 +1001,60 @@
         n(.87,'highpass',3200,1900,.06,.12);
         break;
       case 'pump-crank':
+        if(!pumpDischarge){
+          if(global.requestIdleCallback)global.requestIdleCallback(primePumpSpill,{timeout:1800});
+          else setTimeout(primePumpSpill,340);
+        }
         for(const beat of [0,.86,1.58]){
-          n(beat,'bandpass',1700,350,.17,.33,1.2);
-          t(beat,'triangle',beat<1?184:470,beat<1?104:395,.35,.12,.004,-.2,1200);
+          const pawl=beat>1,side=p-.23;
+          const metal=samples?.play('rack',output,at+beat,pawl?1.54:beat?.74:.66,(pawl?.14:.25)*volume,pawl?.16:.25,side,.002,pawl?4400:1950);
+          n(beat,'bandpass',pawl?2400:1210,350,.17,.31,1.2);
+          t(beat,'triangle',pawl?470:beat?166:184,pawl?395:104,.35,metal?.14:.22,.004,side,1200);
+          if(!pawl)samples?.play('chain',output,at+beat+.073,beat?.84:.69,.105*volume,.41,side,.017,2330);
         }
         break;
       case 'pump-shaft':
-        n(0,'highpass',2300,950,.15,.23);
-        for(const ratio of [1,2,3])t(.08,'triangle',31*ratio,92*ratio,3.2,.12/ratio,1.8,-.12,710);
-        break;
-      case 'pump-bleed':
-        for(const [i,offset] of [0,.25,.69,1.17].entries())n(offset,'bandpass',3350,800,.34+i*.17,.24,1.4,.04);
-        break;
-      case 'pump-water':
-        for(let i=0;i<10;i++){
-          air(at+i*.29,'bandpass',860+i%3*160,310,1.35,.31,.68,.36,i%2?.22:-.22);
-          n(i*.29,'lowpass',3100,1450,1.1,.075,.65,.33);
+        samples?.play('rack',output,at,.81,.26*volume,.23,p+.21,.002,2360);
+        n(0,'highpass',2300,950,.12,.15);
+        n(.031,'lowpass',1460,130,.29,.36);
+        pumpDrive(output,at+.08,p-.12,volume,false);
+        // Roller contact at equal angles on a uniformly accelerating shaft.
+        for(let j=1;j<=10;j++){
+          const turn=j<=4?Math.sqrt(1.11*j):2.22+(j-4.44)/4;
+          air(at+.08+turn,'bandpass',780+j*41,440,.113,(.15-j*.008)*volume,1.9,.006,p-.12,output);
         }
-        t(.05,'sine',91,92,3.7,.06,.75);
-        n(2.56,'bandpass',2900,740,.19,.23);
-        t(2.57,'triangle',680,630,.36,.055,.003,.22);
         break;
+      case 'pump-bleed': {
+        // Escaping air stays audible underneath the four spits. The
+        // resonant peak drops as the pipe fills and then dies in the flow.
+        const outlet=pan(output,p+.24),valve=gain(0,outlet),s=ctx.createBufferSource();
+        const pipe=filter('bandpass',3080,1.08,valve);
+        valve.gain.setValueAtTime(0,at);
+        valve.gain.linearRampToValueAtTime(.128*volume,at+.19);
+        valve.gain.linearRampToValueAtTime(.087*volume,at+1.46);
+        valve.gain.linearRampToValueAtTime(0,at+1.76);
+        pipe.frequency.setValueAtTime(3080,at);
+        pipe.frequency.exponentialRampToValueAtTime(1720,at+1.67);
+        s.buffer=noise;s.loop=true;s.connect(pipe);
+        startSource(s,at,at+1.76,outlet===output?[valve,pipe]:[valve,pipe,outlet]);
+        for(const [i,offset] of [0,.25,.69,1.17].entries()){
+          air(at+offset,'bandpass',3550-i*270,890,.42+i*.13,.22*volume,1.4,.016,p+.24,output);
+          air(at+offset+.028,'highpass',4250,2610,.28+i*.15,.062*volume,.62,.064,p+.28,output);
+        }
+        break;
+      }
+      case 'pump-water': {
+        pumpSpill(output,at,p+.20,volume);
+        pumpDrive(output,at,p-.12,volume,true);
+        for(const [offset,level] of [[0,.43],[.19,.24],[.45,.12]])n(offset,'lowpass',760,138,.57,level,.93,.022);
+        // Hanging up the crank returns the sound to the left of the line.
+        samples?.play('chain',output,at+2.39,1.04,.128*volume,.27,p-.24,.021,2600);
+        const hook=samples?.play('rack',output,at+2.56,1.28,.255*volume,.37,p-.23,.002,5300);
+        n(2.56,'bandpass',3100,740,.19,.32);
+        t(2.56,'triangle',682,631,.49,hook?.124:.177,.003,p-.23);
+        n(2.68,'highpass',3800,920,.12,.106);
+        break;
+      }
       case 'choir-imprint':
         for(const side of [-1,1]){
           t(0,'sine',205,412+side*3,1.05,.084,.14,side*.64);
@@ -1205,5 +1322,5 @@
     }
     updateVolumes();
   }
-  global.AudioDeck={holdForTurn,unlock,cue,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
+  global.AudioDeck={holdForTurn,unlock,cue,stopPump,prepareFolio,tick,setFilmMix,setVolume,setMusic,setVoice,setVoiceFallback,speak,stopVoice,playConversation,stopConversation,setTracks,setSystem,voiceStrip,recordedTime:key=>voiceAudio&&voiceKey===key&&Number.isFinite(voiceAudio.currentTime)?voiceAudio.currentTime:null,isSpeaking:()=>voiceBusy};
 })(globalThis);

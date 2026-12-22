@@ -143,6 +143,8 @@ globalThis.SIRIUS_ART={
   "art/wick-darkroom.webp": "assets/art/wick-darkroom.webp",
   "art/tobin-repair-mat.webp": "assets/art/tobin-repair-mat.webp",
   "art/tobin-back-door.webp": "assets/art/tobin-back-door.webp",
+  "art/cobalt-register.webp": "assets/art/cobalt-register.webp",
+  "art/cobalt-pump.webp": "assets/art/cobalt-pump.webp",
   "art/tobin-introduction.webp": "assets/art/tobin-introduction.webp",
   "art/tobin-visitors.webp": "assets/art/tobin-visitors.webp",
   "art/tobin-workshop.webp": "assets/art/tobin-workshop.webp",

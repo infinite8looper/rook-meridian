@@ -2099,6 +2099,29 @@ class SpaceRenderer{
     vec3 crust=atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=mix(crust*(.98+.02*ridges),vec3(1.,.94,.82),limb*.7);
    }
+   else if(mode==45){
+    // Rough cast iron with a turned finish on the bronze edges.
+    vec2 q=loc.xy+vec2(.17,.43)*loc.z;
+    float grit=caseGrain(q*.91),oil=caseGrain(q*.047);
+    float copper=smoothstep(.08,.30,col.r-col.b);
+    float cut=sin(length(loc.xy)*3.8+.55*grit)*.5+.5;
+    float wear=smoothstep(.70,.91,grit*.40+oil*.60);
+    vec3 paint=mix(col,vec3(.48,.25,.11),.51*wear);
+    if(atlasReady>0.){
+     // Sample the unlettered brass strip beneath the stator. Preserve
+     // the lathe marks and vary the tarnish around the bolt heads.
+     vec2 cell=abs(fract(q/vec2(211.,86.))*2.-1.);
+     vec3 patch=texture2D(surfaceAtlas,(vec2(957.,750.)+cell*vec2(104.,39.))/vec2(1672.,941.)).rgb;
+     paint*=clamp(.34+1.17*patch.r,.58,1.32);
+    }
+    vec3 bulb=normalize(vec3(-.39,.68,-.79));
+    float diffuse=.32+.79*max(0.,dot(nn,bulb))+.17*max(0.,dot(nn,vec3(.73,.31,-.41)));
+    float sheen=pow(max(0.,dot(nn,normalize(view+bulb))),18.+26.*oil);
+    vec3 ray=reflect(-view,nn);
+    float bar=pow(max(0.,dot(ray,normalize(vec3(.45,.59,-.67)))),43.);
+    result=paint*diffuse*(.65+.20*oil+.24*grit+.12*cut);
+    result+=vec3(1.,.82,.53)*(.64*sheen+.39*bar)*(.22+.58*copper+.30*grit);
+   }
    else if(mode==44){
     // A diffuse inspection lamp reveals slate fractures. Only the inlay
     // returns a sharp reflection as the specimen turns in the hand.
@@ -3969,7 +3992,10 @@ class SpaceRenderer{
    const normalLength=Math.hypot(nx/scale[0],ny/scale[1],nz/scale[2])||1;
    const brightness=ring||o.mode===28?1:.38+inspection+.82*Math.max(0,(nx*light[0]+ny*light[1]+nz*light[2])/normalLength)+Math.max(0,m.e[i/3]||0);
    let redLight=brightness,greenLight=brightness,blueLight=brightness;
-   if(o.mode===44){
+   if(o.mode===45){
+    const d=(-.39*nx/scale[0]+.68*ny/scale[1]-.79*nz/scale[2])/(1.112*normalLength);
+    redLight=greenLight=blueLight=.33+.83*Math.max(0,d);
+   }else if(o.mode===44){
     const facet=(.38*nx/scale[0]+.70*ny/scale[1]+.82*nz/scale[2])/(1.143*normalLength);
     redLight=greenLight=blueLight=.76+.56*Math.max(0,facet);
    }else if(lamps){

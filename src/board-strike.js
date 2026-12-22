@@ -381,7 +381,16 @@ function strikeGuide(){
   const title='Silence the gun platforms · '+loss+'/2';
   const warning=s.variant===0?'Keep fire off the pump.':s.variant===2?'Keep fire off the archive.':'Protect Kiln.';
   if(!selected?.yardBattery||!selected.strikeRole)return select(title,'battery',s.screen?'Fighters inbound · '+warning:warning);
-  return offer(title,selected.name+' · '+displayDistance(range(selected))+' · '+warning);
+  // Fixed guns cannot be tracked with the fighter pursuit control.
+  // Key the turn to the actual selection, which may not be the first
+  // surviving battery. Discard a stale command after a target change.
+  const hint=selected.name+' · '+displayDistance(range(selected))+' · '+warning;
+  if(flight.auto!==selected.id&&V.dot(flight.direction[2],V.unit(V.sub(selected.pos,flight.pos)))<.9){
+   const guide=offer(title,hint,'F2','Face '+selected.name);
+   if(guide.control)guide.control.action+='/'+selected.id;
+   return guide;
+  }
+  return offer(title,hint);
  }
  const interact=(title,label,reach,key,action)=>{
   if(!goal)return offer(title,'Check the objective marker.');

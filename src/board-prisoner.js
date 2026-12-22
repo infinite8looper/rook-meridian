@@ -20,7 +20,7 @@ function arrestCall(key){const [speaker,line]=arrestTalk[key];say(line,speaker,2
 const arrestBriefs=[
  'A yard pilot took the last service tug during an evacuation. Its owner has filed a live warrant. Read the departure log, find the tug and bring its pilot back for a hearing.',
  'A custody transport missed its check-in. The last watch officer can give you its route. Reach the transport, cover the guards and take their passenger through the transfer collar.',
- 'A courier carrying a stolen payroll is running under a borrowed registry. The port attached a tracker before departure. Read its last pulse and intercept the courier before it reaches a passage.'
+ 'A courier fled with the payroll under a borrowed registry. Scan the port’s tracker relay and intercept the courier before the next crossing.'
 ];
 function pumpWitness(issuer,origin){
  const entry=Object.values(p.notebook||{}).find(e=>['station','planet'].includes(e.type)&&e.system===origin&&e.name===issuer);
@@ -29,7 +29,7 @@ function pumpWitness(issuer,origin){
 function arrestBrief(st){
  if(st.variant!==2)return arrestBriefs[st.variant];
  const link=pumpWitness(st.issuer,st.origin)?' The missing sheet lists the night crew at the outer pump.':'';
- return arrestBriefs[2]+link+' Hail within 700 m while the courier’s cruise drive is disrupted for a chance to recover the signed original.';
+ return arrestBriefs[2]+link+' For the signed original, hail within 700 m during the five seconds after a disruptor hit.';
 }
 function arrestSteps(variant,origin,issuer,system,seed){
  const n=hash(seed),pilot=['Sela','Ravi','Tomas','Irena','Adri','Emil','Noor','Lea'][n%8]+' '+['Orven','Dast','Felner','Askel','Brenn','Corvin','Tenner','Vergas'][(n>>>8)%8];
@@ -136,7 +136,7 @@ function hailArrest(e){
  }
  if(st.variant===0&&offerPlatformReceipt(e))return true;
  if(st.variant===0&&s.offered){releaseArrestPod(e,false);return true}
- notify(st.variant===0?'The fugitive refuses to surrender.':'No reply from the courier.');return true;
+ notify(st.variant===0?'The fugitive refuses to surrender.':'No reply · hail within 5 s of a disruptor hit.');return true;
 }
 function moveArrestShip(e,dt){
  const s=p.mission?.arrest,st=arrestJob();if(!s||!st)return false;
@@ -231,19 +231,21 @@ function takeArrestPod(e){
 }
 function arrestOrders(){
  const st=arrestJob(),s=p.mission.arrest;
+ if(st.variant===2&&s?.phase==='lead')return ['Scan the payroll tracker relay.','Approach within 700 m.'];
  if(!s||s.phase==='lead')return [st.text,'Use the custody course in Controls → Nav.'];
  if(p.mission.def?.platformSlip&&['travel','contact'].includes(s.phase)&&!s.offered&&!s.mailDeclined){
   const hint=s.mailChoice==null?'Pilot log · Match Ora’s mail pouch':'Hail within 700 m to send the receipt';
   return [s.phase==='travel'?'Proceed to the last recorded fix for '+st.pilot+'.':'Contact '+st.pilot+'.',hint];
  }
- if(s.phase==='travel')return ['Proceed to the last recorded fix for '+st.pilot+'.',s.brass?'Voss recognized his pay number · Nav → Plot custody course':'Controls → Nav → Plot custody course'];
- if(s.phase==='pod')return ['Tractor '+st.pilot+'’s live capsule.',Math.ceil(s.pod.oxygen)+' s oxygen · recovery cradle ready'];
+ if(s.phase==='travel'&&st.variant===2)return ['Reach '+st.pilot+'’s last fix.',s.brass?'Voss recognized his pay number.':'Look for the payroll courier.'];
+ if(s.phase==='travel')return ['Proceed to the last recorded fix for '+st.pilot+'.','Controls → Nav → Plot custody course'];
+ if(s.phase==='pod')return ['Tractor '+st.pilot+'’s live capsule.',Math.ceil(s.pod.oxygen)+' s oxygen · '+(s.paySheet?'signed sheet inside':'recovery cradle ready')];
  if(s.phase==='aboard')return ['Return '+st.pilot+' to '+st.issuer+'.','Custody seal '+st.seal+(p.mission.def.terminal?' · dock at the issuing berth':' · hand over at Dispatch')];
  if(st.variant===1)return [s.contact?'Hold within 230 m of the transfer collar.':'Hail the custody transport and cover its transfer.',Math.floor(s.pressure/12*100)+'% pressure equalized · watch the raiders'];
  if(st.variant===2){
   const runner=arrestShip('subject'),passage=world.find(q=>q.name===s.exit);
-  if(runner?.cruiseDisabled>0)return ['Hail '+st.pilot+' within 700 m to accept surrender.',Math.ceil(runner.cruiseDisabled)+' s to drive restart · recover the original pay sheet'];
-  return ['Intercept '+st.pilot+' before the crossing.',(runner&&passage?displayDistance(dist(runner.pos,passage.pos))+' to ':'')+s.exit+' · disrupt cruise or plot the cutoff'];
+  if(runner?.cruiseDisabled>0)return ['Hail '+st.pilot+' within 700 m.',Math.ceil(runner.cruiseDisabled)+' s to drive restart · P'];
+  return ['Intercept '+st.pilot+'.',(runner&&passage?displayDistance(dist(runner.pos,passage.pos))+' to ':'')+s.exit];
  }
  if(st.variant===0&&s.offered)return ['Hail '+st.pilot+' to accept surrender.','Approach within 700 m · keep the capsule intact'];
  return ['Intercept '+st.pilot+' and recover the pilot alive.','Stop the tug and tractor the pilot.'];
@@ -251,10 +253,28 @@ function arrestOrders(){
 function custodyPrep(job){
  const st=job.steps[0];
  if(st.kind!=='boardPrisoner'||st.variant!==2)return '';
- const ready=U.secondaries[p.secondary]?.kind==='disruptor'&&p.missiles>0;
- const note=ready?'Your cruise disruptor is loaded. Hail the courier while the drive is down.':
-  'For the signed sheet, fit a cruise disruptor and load its rounds before accepting. Check Equipment → Launchers and Ammunition.';
- return '<p><b>Optional · Original payroll</b><br>'+note+' Returning the pilot alive still pays without the document.</p>';
+ const fitted=U.secondaries[p.secondary],launcher=fitted?.kind==='disruptor'&&fitted.name;
+ const note=launcher&&p.missiles?'Your '+launcher+' cruise disruptor is loaded. Track the courier, fire once and hail on impact.':
+  launcher?'Your '+launcher+' is empty. Load disruptor rounds in Equipment → Ammunition.':
+  'Fit a cruise disruptor such as '+Registry.launchers.Wasp+' in Equipment → Launchers. Load its rounds under Ammunition.';
+ return '<p><b>Optional · Original payroll</b><br>'+note+' Returning the pilot alive still pays without the sheet.</p>';
+}
+function courierRoundAway(goal){
+ return bolts.some(b=>b.who==='player'&&b.disrupt&&b.lock===goal.id&&b.track&&!b.decoy&&b.age<b.ttl);
+}
+// The projected timer and Orders read the live receiver, never a second
+// clock. A shot that missed or was decoyed cannot open a hail window.
+function courierScope(e){
+ if(e.arrestRole!=='subject'||p.mission?.arrest?.phase!=='contact'||arrestJob()?.variant!==2||
+    e!==target()||e!==obj()||mode!=='flight'||transit||warp||flight.sequence)return;
+ const key=custodyGuide()?.control?.key;
+ if(e.cruiseDisabled>0){
+  const left=Math.ceil(10*e.cruiseDisabled)/10,ready=key==='KeyP';
+  return {fraction:e.cruiseDisabled/5,color:ready?'#95fff1':'#ffcc80',
+   text:(ready?'HAIL ':'CLOSE ')+left.toFixed(1)+' s'};
+ }
+ if(key==='KeyQ')return {fraction:1,color:'#ffcf81',text:'DISRUPT'};
+ if(courierRoundAway(e))return {fraction:0,color:'#b7d6ff',text:'AWAY'};
 }
 function custodyGuide(){
  const st=arrestJob();
@@ -279,6 +299,7 @@ function custodyGuide(){
   const name=DisplayNames.text(crossing?goal.destination||m.system:st.issuer);
   const route=crossing?'Cross to '+name:'Dock at '+name;
   const reason=crossing&&s?.phase!=='aboard'?st.clue+' · '+st.pilot:title;
+  if(crossing&&(warp||transit&&!transit.lane))return give(reason,'Crossing to '+name);
   if(tracking&&flight.autoMode==='dock'||flight.dockingWait||flight.sequence?.kind==='dock')
    return give(reason,crossing?'Crossing to '+name+' · '+displayDistance(distance):'Docking · '+name);
   if(!crossing&&hasFixedBerth(goal)&&dist(flight.pos,contactFix(goal))>3200){
@@ -294,11 +315,13 @@ function custodyGuide(){
   const watch=goal.arrestRole==='watch';
   if(s.phase==='lead'&&distance<=700+goal.r){
    if(selected!==goal)return select();
+   if(st.variant===2)return give(title,'Scan (O) for '+st.pilot+'’s fix.','KeyO','Read tracker');
    return watch?give(title,'Hail (P) for the last known position.','KeyP','Hear watch officer'):
     give(title,'Scan (O) to read the flight record.','KeyO','Read flight record');
   }
   if(course||tracking){
    const progress=course&&flight.localCourse.nextLane?'Following trade lanes':displayDistance(distance)+' to the mark';
+   if(st.variant===2)return give(title,progress+(s.phase==='lead'?' · 700 m scan range':''));
    return give(title,progress+(s.phase==='lead'?' · '+(watch?'hail':'scan')+' within 700 m':''));
   }
   return give(title,hint,'route','Plot custody course');
@@ -310,13 +333,37 @@ function custodyGuide(){
   return give(title,hint,tracking?null:'F2','Go to capsule');
  }
  if(s.phase!=='contact'||goal.arrestRole!=='subject')return give(title,hint);
+ if(st.variant===2){
+  if(selected!==goal)return give(title,goal.cruiseDisabled>0?hint:'Objective (N) · payroll courier','KeyN','Select courier');
+  const close=distance<=700+goal.r;
+  if(goal.cruiseDisabled>0){
+   if(close)return give(title,hint,'KeyP','Accept surrender');
+   return give(title,hint,tracking?null:'F2','Follow courier');
+  }
+  if(!tracking&&!flight.localCourse&&!close)return give(title,hint,'F2','Follow courier');
+  // Wait for the impact, including when this was the last round in the rack.
+  if(courierRoundAway(goal))
+   return give(title,'Round away · hail after impact.');
+  const launcher=U.secondaries[p.secondary];
+  if(launcher?.kind!=='disruptor'||!p.missiles)
+   return give(title,'Destroy the courier ship and tractor the live capsule.');
+  // Track drops out of cruise at 1.6 km. At full lock range the
+  // courier can outrun the round or leave no time to close for a hail.
+  const status=missilePanelStatus(goal);
+  if(distance<=1600&&status==='MISSILE READY')
+   return give(title,'Launcher (Q) · hail within 5 s of impact.','KeyQ','Fire '+launcher.name);
+  if(status==='CRUISE INTERLOCK')return give(title,'Wait for cruise to disengage.');
+  if(status==='TARGET OBSCURED')return give(title,'Clear the line of fire.');
+  if(status.startsWith('RELOADING'))return give(title,'Launcher reloading.');
+  return give(title,distance>1600?hint:'Face the courier · Combat → Launcher');
+ }
  if(st.variant===1&&s.contact){
   if(selected!==goal)return give(title,hint,'KeyN','Select transport');
   if(!tracking&&pilotControlState('wing',goal,currentManeuver()).available)
    return give(title,hint,'F4','Match transport');
   return give(title,hint);
  }
- const hail=st.variant===1||s.offered||platformHailReady()||st.variant===2&&goal.cruiseDisabled>0;
+ const hail=st.variant===1||s.offered||platformHailReady();
  if(hail){
   if(selected!==goal)return give(title,hint,'KeyN','Select '+st.pilot);
   if(distance<=700+goal.r)return give(title,hint,'KeyP',st.variant===1?'Open transfer channel':
@@ -339,7 +386,10 @@ function arrestDeskBody(){
  const evidence=s.paySheet?'<p>“Put the sheet in with my statement. The signatures are all in the same hand.”</p>'+
    '<p>'+(s.brass?'Voss’s old pump number heads the list. ':'')+'The company wants the original back. The court will take it as evidence if you attach it now.</p>':
    s.brass?'<p>The original went down with the ship. Voss’s old pay number is still on the tracker copy.</p>':'';
+ const original=s.brass&&s.paySheet;
+ if(original)Art.cache(wageStock);
  return '<article class="leftcard">'+arrestRegister()+evidence+'<div class="actions">'+
+  (original?button('Inspect original payroll','payledger','act'):'')+
   (s.paySheet?button('Attach pay sheet to testimony','arrestreceipt:court','act primary'):'')+
   button(s.paySheet?'Return sheet to company':'Sign live custody transfer','arrestreceipt',s.paySheet?'act':'act primary')+'</div></article>';
 }

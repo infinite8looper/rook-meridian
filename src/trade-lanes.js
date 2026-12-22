@@ -24,6 +24,13 @@ const authoredLaneRoutes={
 function laneRoutePort(name){return name.startsWith('hole:')?world.find(e=>e.kind==='hole'&&e.destination===name.slice(5)):name.startsWith('gate:')?world.find(e=>e.kind==='gate'&&e.destination===name.slice(5)):world.find(e=>e.name===name&&(e.laneJunction||e.cressetRelay||e.oreTip||['station','planet'].includes(e.kind)))}
 function laneCorridor(from,to,clearance=140){
  const axis=V.unit(V.sub(to.pos,from.pos)),start=V.add(from.pos,V.mul(axis,from.r+(to.cressetRelay?2300:clearance))),end=V.sub(to.pos,V.mul(axis,to.r+clearance)),points=[start,end];
+ // The ring at Ivory Crossing used to point straight through the
+ // carrier. Release abeam of it with a clear leg to the Wager. Offset
+ // the far ring before checking clearance so both directions use it.
+ if(p.system==='Dublin'&&to.name==='Battleship Blackwater'){
+  const side=V.unit(V.cross([0,1,0],axis));
+  points[1]=V.add(end,V.mul(side,510));
+ }
  const solids=world.filter(e=>e!==from&&e!==to&&['planet','station'].includes(e.kind));
  for(let iteration=0;iteration<12;iteration++){
   let changed=false;

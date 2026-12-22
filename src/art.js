@@ -41,6 +41,7 @@ const Art={
   }
   return this.images.get(path);
  }
+ if(path==='paper/cobalt-register')return pumpWageTexture();
  if(path.startsWith('paper/ashby-manifest/'))return ashbyManifestTexture(path);
  if(path==='paper/ashby-counter')return this.ashbyBench??=SlateCase.benchTexture('art/ashby-counter.webp');
  if(path.startsWith('paper/foundry/')){

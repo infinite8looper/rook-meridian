@@ -388,7 +388,7 @@ function foundersRace(){
 function wagerCourseDesk(){
  if(!atWager()||!wagerIsRunning()||wagerState().phase!=='grid')return '';
  const founders=foundersRace();
- return '<article class="leftcard section"><h2>Race entry</h2><p>'+ (founders?'Founders’ circuit · 20.53 km. Race control sets a 300 m/s limit. Cross the first ring again at the finish.':'Long circuit · 36.83 km. Finish at the far end of the timing line.')+'</p>'+button(founders?'Enter the long circuit':'Enter the founders’ circuit','wager:'+(founders?'long':'founders'),'act')+'</article>';
+ return '<article class="leftcard section wager-entry"><h2>Race entry</h2><p>'+ (founders?'Founders’ circuit · 20.53 km. Race control sets a 300 m/s limit. Cross the first ring again at the finish.':'Long circuit · 36.83 km. Finish at the far end of the timing line.')+'</p>'+button(founders?'Launch · Founders’ circuit':'Launch · Long circuit','launch','act primary')+button(founders?'Switch to long circuit':'Switch to Founders’ circuit','wager:'+(founders?'long':'founders'),'act')+'</article>';
 }
 function wagerSector(){
  const anchors={Leeds:{'gate:New London':[19700,470,24100]},'New London':{'gate:Leeds':[-23100,310,17600],'Waterloo Station':[-8500,450,10800],'gate:Dublin':[20400,780,18200]},Dublin:{'gate:New London':[-15500,260,11400],'Battleship Blackwater':[-8800,380,5700]}};
@@ -680,7 +680,9 @@ function renderWagerStart(){
 function showWagerStart(){
  releaseInputs();renderWagerStart();
  mode='menu';page='wagerStart';ui.className='hearth-meeting wager-start';
- ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>Engage Cruise (C) at the signal. Hold Boost (Tab) while charging. Hollis starts on the left. Aim through the gold frame, then turn toward blue. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
+ const drive=navigator.maxTouchPoints>0?'Tap Engage cruise in Orders. For a boost while charging, hold Boost in Controls → Helm.':
+  'Engage Cruise (C) at the signal. Hold Boost (Tab) while charging.';
+ ui.innerHTML='<section class="hearth-dialogue"><span class="eyebrow">Wager race control · Pilot briefing</span><h2>Beat Hollis to the finish</h2><p>'+drive+' Hollis starts on the left. Aim through the gold frame, then turn toward blue. Cross the opening ring a second time to finish. Each gate gives you thirty seconds to reach the next one.</p><p>Hold fire and leave room for the other ship. The clock starts when you acknowledge the signal.</p><div class="actions">'+button('Acknowledge and race','wager:start','act primary')+'</div></section>';
  ensurePadFocus();
 }
 function acceptWagerStart(){
@@ -1195,7 +1197,7 @@ function wagerClockButton(button,s){
 function wagerOrders(){
  const s=wagerState();
  if(s.closed)return ['Final heat closed','Hollis is returning to the Wager.'];
- if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),(s.missed===s.passed?missedFrameHint(s,wagerGate(s.passed)):s.time.toFixed(1)+' s · '+(flight.cruise?'Fly through the lit frame':flight.charge?'Boost (Tab) while charging':'Cruise (C) through the lit frame'))+(surveyedWagerStart()?' · '+Math.ceil(wagerTimeLeft(s))+' s to gate':'')];
+ if(s.phase==='lap')return ['Gate '+(s.passed+1)+' of '+wagerGateCount+' · '+(wagerAhead(s)?'Rook leads':'Hollis leads'),(s.missed===s.passed?missedFrameHint(s,wagerGate(s.passed)):s.time.toFixed(1)+' s · '+(flight.cruise?'Fly through the lit frame':navigator.maxTouchPoints>0?(flight.charge?'Charging · Helm → Boost':'Tap Engage cruise'):flight.charge?'Boost (Tab) while charging':'Cruise (C) through the lit frame'))+(surveyedWagerStart()?' · '+Math.ceil(wagerTimeLeft(s))+' s to gate':'')];
  if(s.phase==='countdown'){const {go,beat}=wagerGridCount(s);return ['Hold on the grid',s.time>=go-3*beat?String(Math.max(1,Math.ceil((go-s.time)/beat))):'Race control has the channel']}
  if(s.phase==='grid'&&s.falseStarts)return ['False start · return to the grid','A second early crossing disqualifies your ship.'];
  if(s.phase==='grid'&&s.gallery){
@@ -1208,7 +1210,7 @@ function wagerOrders(){
   return ['Rematch · Hold at the starting grid',gap>8?'Waiting for Hollis · '+displayDistance(gap)+' to his start':'Wait for race control to start the count.'];
  }
  if(s.phase==='retry')return s.attempt>2?['Return to the Wager','Dock to restart the event from the landing deck.']:[(s.failure==='expired'?'Gate timed out':s.failure==='foul'?'Foul':'Hollis won')+' · Rematch',s.regrid?.leg==='turn'?'Follow the outside turn back to the grid.':'Return to the starting grid.'];
- if(s.phase==='clearance')return ['Acknowledge and race to start the clock.','Cruise (C) · Boost (Tab) while charging.'];
+ if(s.phase==='clearance')return ['Acknowledge and race to start the clock.',navigator.maxTouchPoints>0?'Orders → Engage cruise':'Cruise (C) · Boost (Tab) while charging.'];
  if(s.phase==='won'){
   const win='Rook wins · '+s.finish.toFixed(1)+' s',u=s.payout;
   if(u&&!u.clear&&flight.berthQueued&&getE(flight.auto)?.wagerShip)return [win,'Berth requested. Wait for deck clearance.'];

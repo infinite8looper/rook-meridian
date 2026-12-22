@@ -1,0 +1,32 @@
+{
+  "source": [
+    "assets/art/juniper-pump.webp",
+    "home133/shift/pump.jpg"
+  ],
+  "tool": "built-in imagegen",
+  "prompt": "Make a single 16:9 widescreen cinematic reference painting and fixed-camera backplate for a mechanical animation in Rook Meridian. Full bleed edge to edge. Reference 1 provides the aged teal pump castings and brass design language on its FAR RIGHT. Reference 2, a screenshot, gives the warm tungsten light and dark industrial materials INSIDE the station only. No people, no windows, no text or UI. Tight frontal photograph of Voss's old water pump in a deep-space station utility room, seen straight on at the level of the output shaft, long lens. Everything practical, tangible, extremely detailed and photoreal, atmosphere of a lovingly maintained 1930s submarine engine room after 100 years of service. Teal green aged cast-iron horizontal water pump in middle-left with flecks of pale chipped paint, warm reflected light, polished copper pipes, bolted flanges, varnished motor winding visible through cooling slots, dark engine-room walls completely filled with rigid wire conduits, exposed age and rust, engraved metal name plate, bolts. No lettering. CRITICAL geometry for animation: on the very front face of green pump a large dark round recessed drive well seen straight-on as a perfect circle, centered at 32 percent from left and 53 percent from top. Its diameter is 60% of frame HEIGHT. Big bolted heavy teal ring surrounding empty round dark socket, a small stationary steel axle stump in dead center pointing directly at camera. Leave the well clear, our 3d animators add flywheel and crank. On right above, at 72 percent from left and 30 percent from top, a single big circular brass analog pressure gauge, pale ivory dial face with a beautiful ring of fine calibrated black radial graduated tick marks. Dial 28 percent frame height. Face directly forward, no needle, no pointers, our 3d animator adds the pointer. On right below the gauge, a short narrow down-turned open brass bleed pipe nozzle ending in open air over a small open metal catch basin. Enough space for the stream our animator adds. Everything dry, no water coming out, no steam, no blurred movement, no humans. Camera is square on. Detailed and richly textured, clear lighting and silhouette separation. Deep black depth behind the machine, fine amber rim light grazing copper tubes from above right and a softer cool fill. No lens flare and no borders. Single beautifully composed live action film still at rest just before powering up.",
+  "target": "assets/art/cobalt-pump.webp",
+  "registration": {
+    "size": [
+      1672,
+      941
+    ],
+    "shaft": [
+      483,
+      494
+    ],
+    "recessRadius": 192,
+    "needle": [
+      1312,
+      197
+    ],
+    "spout": [
+      1361,
+      628
+    ],
+    "bucket": [
+      1382,
+      697
+    ]
+  }
+}

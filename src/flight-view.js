@@ -1221,7 +1221,7 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
   }
  }
  const shift=!p.mission&&nightShiftApproach(),wagerLeg=!p.mission&&wagerCourseControl();
- const compactOrders=escort||shift||freight||quill&&(st.expedition==='breakout'||st.expedition==='defectors');
+ const compactOrders=strike||st?.kind==='wagerRace'||(!p.mission&&p.wagerCourse)||custody||escort||shift||freight||quill&&(st.expedition==='breakout'||st.expedition==='defectors');
  $('#objectivebox').innerHTML='<span class="minilabel'+(compactOrders?' compact-orders':'')+'">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');
  const control=escort?.control||
@@ -1686,6 +1686,43 @@ function drawRouteLock(g,x,y,rx,ry,color){
  }
  trace(1.4,'#fff1ff');g.restore();
 }
+// From the courier study. The outer scales drain one division per
+// second. Keep the original four corners fitted to the moving hull.
+function drawCourierScope(g,x,y,r,scope){
+ const stroke=(width,color)=>{g.lineWidth=width;g.strokeStyle=color;g.stroke()};
+ g.save();g.translate(x,y);g.lineCap='round';
+ g.beginPath();
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  for(const k of [1,1.13,2.06]){
+   const a=k>2?.62:1.44;
+   g.moveTo(r*k*Math.cos(a),-r*k*Math.sin(a));g.arc(0,0,r*k,-a,a);
+  }
+  for(let i=0;i<=5;i++){
+   const a=(i-2.5)*.24;
+   g.moveTo(1.9*r*Math.cos(a),1.9*r*Math.sin(a));g.lineTo(2.2*r*Math.cos(a),2.2*r*Math.sin(a));
+  }
+  g.moveTo(.8*r,0);g.lineTo(2.46*r,0);
+  g.moveTo(0,-1.35*r*side);g.lineTo(0,-.86*r*side);
+  g.restore();
+ }
+ stroke(3.2,'#041424dc');stroke(1,'#a2c8cdae');
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  g.beginPath();
+  for(let i=0;i<5;i++){
+   const f=clamp(5*scope.fraction-i,0,1);
+   if(!f)break;
+   const a=.58-.24*i;
+   g.moveTo(2.06*r*Math.cos(a),2.06*r*Math.sin(a));
+   g.arc(0,0,2.06*r,a,a-.20*f,true);
+  }
+  g.shadowColor=scope.color;g.shadowBlur=4;stroke(2.6,scope.color);stroke(1,'#ffffff');
+  g.beginPath();g.moveTo(1.15*r,0);g.lineTo(1.56*r,-.16*r);g.lineTo(1.49*r,0);g.lineTo(1.56*r,.16*r);g.closePath();
+  stroke(2.4,'#08141b');g.fillStyle=scope.color;g.fill();g.restore();
+ }
+ g.restore();
+}
 function drawPursuitCue(g,color){
  // Origin and rotation belong to edgeBearing. Keep the tip on the
  // measured bearing, even when the mark slides along a low sill.
@@ -1815,7 +1852,7 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
  // Reserve only instruments and the sight. A moving contact caption
  // must not make the bearing arrows jump between frames.
  const instruments=occupiedLabels.slice();
- let routeSight,routeFit;
+ let routeSight,routeFit,courierDial;
  // The waypoint range belongs to the lock. Protect it even when the
  // pursuing ships precede the waypoint in world order.
  if(visible&&lock?.kind==='waypoint'){
@@ -1969,19 +2006,26 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const large=primary&&canopy&&w>=960;
   const nameHalf=DisplayNames.text(pilotSightName(e)).length*(large?4.3:3.7)+3;
   const reserved=occupiedLabels.length;
-  const name=flightCaptionSlot(visible,occupiedLabels,x,y-rad-7,nameHalf,-1);
-  const reading=(masked?'MASKED  ':'')+displayDistance(d);
-  const range=flightCaptionSlot(visible,occupiedLabels,x,y+rad+14,large?reading.length*4+4:masked?reading.length*3.6+4:36,1);
+  const scope=primary&&canopy&&!masked&&courierScope(e);
+  // Retain the timed caption when the instrument won't clear a pillar
+  // or a nearby hull is wider than the scale.
+  const dial=Math.max(large?24:16,Math.hypot(rx,rad)+3);
+  const showDial=scope&&dial<=(large?36:23)&&(!visible||visible(x,y,dial*2.5,dial*1.4));
+  const height=showDial?dial*1.4:rad,width=showDial?dial*2.5:rx;
+  if(showDial){drawCourierScope(g,x,y,dial,scope);courierDial={x,y,width,height}}
+  const name=flightCaptionSlot(visible,occupiedLabels,x,y-height-7,nameHalf,-1);
+  const reading=(masked?'MASKED  ':'')+displayDistance(d)+(scope?' · '+scope.text:'');
+  const range=flightCaptionSlot(visible,occupiedLabels,x,y+height+14,large?reading.length*4+4:masked||scope?reading.length*3.6+4:36,1);
   if(primary&&visible&&(!name||!range)){
-   moveLockToGlass(e,x,y,rad,color,d,reserved,hostile?e.health/e.maxHealth:null,reading,rx);
+   moveLockToGlass(e,x,y,height,color,d,reserved,hostile?e.health/e.maxHealth:null,reading,width);
    continue;
   }
   if(name){label(pilotSightName(e),name.x,name.y,color,large?14:12);printed?.add(e.id)}
   if(range){
-   label(reading,range.x,range.y,color,large?13:11);
+   label(reading,range.x,range.y,scope?.color||color,large?13:11);
    if(hostile){g.fillStyle='#663b40';g.fillRect(range.x-21,range.y+7,42,3);g.fillStyle=color;g.fillRect(range.x-21,range.y+7,42*e.health/e.maxHealth,3)}
   }
-  occupiedLabels.push({x,y:y+4,half:rx,clearance:rad+8});
+  occupiedLabels.push({x,y:y+4,half:width,clearance:height+8});
  }}
  else if(canopy&&e.name&&(e.kind==='station'||e.kind==='planet'||d<2400&&['traffic','escort','salvage'].includes(e.kind))){
   // A passing hauler can extend past a pillar even with its centre
@@ -2060,9 +2104,10 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   const color=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0ed';
   const onRoute=routeSight&&Math.hypot((ax-routeSight.x)/routeSight.rx,(ay-routeSight.y)/routeSight.ry)<1;
   const radius=canopy&&w>=h&&!onRoute?clamp(.080*h,28,86):0;
-  if(!aim.assist&&(under?.surveySite&&flight.surveySample?.id===under.id||under?.tractor&&flight.tractorTargets?.has(under))){
+  const nearDial=courierDial&&Math.hypot((ax-courierDial.x)/courierDial.width,(ay-courierDial.y)/courierDial.height)<1.2;
+  if(nearDial||!aim.assist&&(under?.surveySite&&flight.surveySample?.id===under.id||under?.tractor&&flight.tractorTargets?.has(under))){
    // A single pip keeps the firing point visible inside the scan scale.
-   g.save();g.fillStyle=color;g.beginPath();g.arc(ax,ay,2,0,2*Math.PI);g.fill();g.restore();
+   g.save();g.fillStyle=color;g.beginPath();g.arc(ax,ay,2,0,2*Math.PI);g.fill();g.strokeStyle='#08161d';g.lineWidth=1;g.stroke();g.restore();
   }else drawSight(g,ax,ay,color,aim.assist,labelProgress,radius);
  }
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}

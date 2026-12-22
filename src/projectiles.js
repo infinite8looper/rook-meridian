@@ -120,6 +120,9 @@ function applyProjectileImpact(b,hit,pilotFrom=null,stepFraction=1){
 }
 function resolveProjectileContact(b,hit){
  if(hit.player){
+  // Include crossfire, rounds already in flight and their blast damage.
+  // Mines and the pilot's own warheads remain physical hazards.
+  if(b.who==='enemy'&&!b.mineBlast&&p.system==='Dublin'&&wagerTrafficTruce(getE(b.source)))return;
   if(b.disrupt)disruptPlayerCruise();
   const gun=b.gunSpec||U.guns[b.weaponIndex],hullDamage=gun?.munitionHull>0?pilotHullUnits(gun.munitionHull*b.damage/gun.damage):b.damage;
   takeHit(hullDamage,b.weaponKind,b.shieldDamage??b.damage,hit,b.exposedBlast);return

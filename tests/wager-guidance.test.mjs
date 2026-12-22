@@ -66,3 +66,16 @@ test('old in-progress races retain their original arc, including the next gate',
  assert.equal(run('actual.portStart'),false);
  assert.ok(run('actual.rivalPassed>=1&&dist(expected.rivalPos,actual.rivalPos)<.001'));
 });
+
+test('Greenwater release clears the carrier and leaves a sightline toward the Wager',()=>{
+ const run=wagerVisit();
+ run(`p.port=null;p.mission=null;p.wagerCourse=true;p.wagerPath=['Leeds','New London','Dublin'];spawnLocal();
+ const start=wagerApproachLane(),end=getE(start.mate);
+ const axis=V.unit(V.sub(end.pos,start.pos)),free=V.add(end.pos,V.mul(axis,95));
+ const flagship=laneRoutePort('Battleship Blackwater'),toWager=V.unit(V.sub(laneRoutePort('Battleship Wager').pos,free));`);
+ assert.ok(run("dist(free,flagship.pos)>flagship.r+350"));
+ assert.equal(run('raySphere(free,toWager,flagship.pos,flagship.r+150)'),null);
+ assert.equal(run('raySphere(free,axis,flagship.pos,flagship.r+150)'),null);
+ assert.equal(run('initialPortDisplay()'),'orders');
+ assert.equal(run("flight.portDisplay='ship';initialPortDisplay()"),'ship');
+});

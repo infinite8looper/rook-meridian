@@ -1,0 +1,9 @@
+{
+  "source": [
+    "assets/art/voss-docket.webp",
+    "pay137/register.jpg"
+  ],
+  "tool": "built-in imagegen",
+  "prompt": "Generate a single widescreen 2:1 photoreal PBR diffuse texture atlas of two adjacent square surfaces for this original game. The reference is Voss on the right holding a worn paper at a desk. Use the paper and metal styling and lighting in the references only. NO hands, people, faces, interface or screenshots. No title or letters. Texture pixels right to the edges of the frame without borders. Left half of the whole image: one square straight-down, orthographic, perfectly aligned full bleed scan of LIGHT, warm buff, completely blank industrial salvage ledger paper. It fills the entire left half edge to edge. Velvety white-yellowed cotton rag paper, visible natural fibers, a faint rusty impression where a clip once was, two soft old fold lines, rubbed edges and thumb prints, a subtle water ring / rusty oil spatter near the bottom corner, age and reality but still PALE and writable. No printed or written marks, no numbers or lines: type and inked signatures will be added in the game. The RIGHT HALF: one square flatbed scan, top down orthographic and square, edge-to-edge of richly textured dark peacock teal leather counter writing surface from the same harbor industrial society, warm brass triangle corners and very thin weathered inset double tooled gold border running around the four edges. A few nicks, subtle mottling, scores, scratches from metal parts. Deep dark cool blue-green dyed nearly black leather with a rubbed sheen, age, just the surface. No objects on the leather, no decorative stamps or text. No gutter between left and right side. Photographic micro detail. The two fields split EXACTLY down the center. Completely flat, no perspective.",
+  "target": "assets/art/cobalt-register.webp"
+}
