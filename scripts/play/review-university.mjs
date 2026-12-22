@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief,sunday,veil]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -250,6 +250,23 @@ try{
    await add(join(debrief,choice),id,cue,title,'Follow Sumi’s answer, then decide when to hand the Folio over to Kade.',(p,m)=>m?.step===6&&p.cedarTagChoice===choice,'dock:arch',8);
   }
   await add(join(debrief,'photograph'),'chair-filed','filed','The next name','Check the pilot log for the Folio and review Hasumi’s lead.',p=>p.folioCustody==='Kade'&&p.rank>=17,null,9);
+ }
+ if(sunday){
+  const direct=join(sunday,'photograph'),copy=join(sunday,'remember');
+  await add(direct,'sunday-cup','saucer','Three rings on Sunday','Put the cup down. Listen to Hasumi before deciding whether to take the address.',(p,m)=>!m&&p.port==='Kyoto Base','dock:kessel',9);
+  await add(direct,'sunday-dressing','pins','The dressing tin','Look for the pin, the cut hand and Kade’s grip as she checks his fingers.',p=>p.kesselBookmark==='pins','dock:kessel',9);
+  await add(copy,'sunday-copy','copiesReady','While you were out','Kade made a second copy. Ask for time again or take it with you.',p=>p.kesselConversation==='return','dock:kessel',9);
+  await add(direct,'sunday-address','address','Number six','Turn Hasumi’s address over. The night desk counted the rings.',(p,m)=>m?.kesselLine==='address'&&p.kesselAddress==='original','dock:kessel',9);
+  await add(copy,'sunday-back','back','The night desk','Turn Kade’s blue copy back over. Put it in your pocket and say goodbye.',(p,m)=>m?.addressBack&&p.kesselAddress==='copy','dock:kessel',9);
+  await add(copy,'sunday-collar','collar','Before you go','Check the strap and collar, then launch from Brass Spire.',(p,m)=>m?.kesselLine==='collar','dock:kessel',9);
+ }
+ if(veil){
+  const start=join(veil,'photograph');
+  await add(start,'veil-join','confirmed-kesselDepart-start-0','Form on Hasumi','Select Hasumi and press F4 once. Watch the wing clear the rock field and the scout break away.',(p,m)=>m?.step===1&&!p.port,null,9);
+  await add(start,'veil-cross','confirmed-kesselDepart-open-68','Scout clear','Select the passage with N and cross with F3. Watch where the ship points after release.',(p,m)=>m?.step===1&&m.expeditionState.phase==='open',null,9);
+  await add(start,'veil-screen','confirmed-kesselVeil-screen-101','The interceptors','Keep your guns on a fighter with Track. Check your fire when a friendly ship passes.',(p,m)=>m?.step===2&&m.expeditionState.phase==='screen',null,9);
+  await add(join(veil,'taper','photograph'),'veil-withdraw','kesselVeil-withdraw-171','Between the warships','Request the crossing with Orders. Watch the turn past Winter Chain and Switchback.',(p,m)=>m?.step===2&&m.expeditionState.phase==='withdraw',null,9);
+  await add(start,'eisenmark-market','confirmed-land','Above the scales','Visit the weighmaster’s stall with the address still in your pocket.',(p,m)=>m?.step===4&&p.kesselAddress==='original',null,9);
  }
  await reviewStarts(resolve(site),starts);
 }finally{

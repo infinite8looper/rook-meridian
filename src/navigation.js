@@ -95,11 +95,15 @@ function ringIntercept(e,f,trafficExit=null){
  const axis=exit?V.unit(V.sub(exit.pos,e.pos)):face;
  const range=fieldRange(e);
  const depth=V.dot(toward,axis),offset=V.len(V.sub(toward,V.mul(axis,depth)));
- // A ship already in the throat can couple without backing out again.
+ // Inside the throat, align in place. Don't hand an oblique entry to
+ // the high-speed lane curve, or send a pilot back through the frame.
  if(V.len(toward)<range&&offset<e.scale*.9&&Math.abs(depth)<e.scale*.65+8){
-  if(f.autoMode!=='goto'||trafficExit)return null;
-  // A Go To order in the open throat should still line the ship up.
-  return {ring:e.id,axis,point:V.sub(e.pos,V.mul(axis,depth)),up:laneFrameUp(e,axis)};
+  if(trafficExit)return null;
+  const up=laneFrameUp(e,axis);
+  // At the centre of the coupling plane the ship has already arrived.
+  // This also lets a convoy release a pilot held there for clearance.
+  if(f.autoMode!=='goto'&&(e.kind!=='lane'||offset<4&&(Math.abs(depth)<1||ringAttitudeReady(f.direction,axis,up))))return null;
+  return {ring:e.id,axis,point:V.sub(e.pos,V.mul(axis,depth)),up};
  }
  const reach=trafficExit?vesselReach(f):pilotModelRadius();
  const distance=Math.min(range*.77,Math.max(52,e.scale*1.15+24,reach+38));
@@ -117,6 +121,9 @@ function ringIntercept(e,f,trafficExit=null){
   }
  }
  return leg;
+}
+function ringAttitudeReady(frame,axis,up){
+ return V.dot(frame[2],axis)>.999&&V.dot(frame[1],up)>.998;
 }
 function approachOpening(e,f){
  const prior=f.relayApproach;
@@ -1113,7 +1120,7 @@ function engageFlightManeuver(kind,e,keepCourse){
  delete flight.releasedCourse;
  if(!keepCourse)flight.localCourse=null;
  flight.gateQueued=false;flight.berthQueued=false;
- if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach;delete flight.rockPass;delete flight.wingOffset}
+ if(flight.auto!==e.id||flight.autoMode!==kind){delete flight.builtApproach;delete flight.relayApproach;delete flight.rockPass;delete flight.fleetPass;delete flight.wingOffset}
  delete flight.followContact;
  flight.auto=e.id;flight.trafficHold=null;flight.autoMode=track?'track':kind;flight.cruise=false;flight.charge=0;flight.engineKill=false;focusId=e.id;
  if(track&&e.miningDrifter)flight.throttle=0;
@@ -1172,7 +1179,7 @@ function manualFlight(announce=true){
  if(p.system==='Kepler'&&p.asterCrossing)delete p.asterCrossing;
  else if(p.asterCrossing?.back)delete p.asterCrossing.back;
  if(cancelLock){delete outer.dockRequested;delete outer.lock}
- delete flight.wingOffset;delete flight.rockPass;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=breakingEscort?0:clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold)save();if(announce)notify('Manual flight')}
+ delete flight.wingOffset;delete flight.rockPass;delete flight.fleetPass;flight.trafficHold=null;clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.dockingWait=null;flight.localCourse=null;if(transit){if(!transit.lane)return;transit=null;flight.boost=false;flight.vel=V.mul(flight.direction[2],ship().speed);say('Lane disengaged. Manual flight.','Ship computer')}flight.auto=null;flight.autoMode=null;flight.cruise=false;flight.charge=0;flight.throttle=breakingEscort?0:clamp(flight.speed/(ship().speed||90),0,1);if(cancelLock||hold)save();if(announce)notify('Manual flight')}
 // Place a flight fix on the near limb. The whole segment to the fix must
 // clear the surface, including when the ship starts only metres above it.
 function tangentFlightPoint(center,radius,from,forward,padding,globe){
@@ -1185,18 +1192,27 @@ function tangentFlightPoint(center,radius,from,forward,padding,globe){
  const normal=V.add(V.mul(radial,Math.cos(turn)),V.mul(side,Math.sin(turn)));
  return V.add(center,V.mul(normal,stand));
 }
+// A capital ship's expanded slot is still the assigned seat. Its angular
+// velocity matters even more than that of a fighter's shorter offset.
+function clearWingSeat(seat,leader,radius){
+ const relative=V.sub(seat,leader.pos);
+ // Include the same eight metres used by the joining leg below, or
+ // every possible approach to a marginal seat will count as blocked.
+ return V.len(relative)<=radius+8?V.add(leader.pos,V.mul(V.unit(relative),radius+12)):seat;
+}
 // A rendezvous from ahead must pass outside the leader's hull before
 // settling astern. Keep the chosen side until the ship has gone by.
-function wingJoinPoint(seat,leader,craft){
- const gap=V.sub(craft.pos,leader.pos),radius=vesselReach(leader)+pilotModelRadius()+9;
- if(V.len(V.sub(seat,leader.pos))<radius){
-  seat=V.add(leader.pos,V.mul(V.unit(V.sub(seat,leader.pos)),radius+12));
- }
+function wingJoinPoint(seat,leader,craft,radius){
+ const gap=V.sub(craft.pos,leader.pos);
  if(V.len(gap)>Math.max(650,5*radius))return seat;
  const heading=V.basis(leader.yaw,leader.pitch,leader.roll),along=V.dot(gap,heading[2]);
- if(along<=-radius||segmentGap(craft.pos,seat,leader.pos)>radius+8)return seat;
+ if(segmentGap(craft.pos,seat,leader.pos)>radius+8)return seat;
+ // From the opposite flank, clear the stern before crossing the wake.
+ // A fix exactly at -radius can be approached forever without ever
+ // passing the old depth threshold, especially on a moving capital ship.
+ if(along<=-radius*.85)return V.sub(leader.pos,V.mul(heading[2],radius*1.32+22));
  const lateral=V.dot(heading[0],gap),side=Math.abs(lateral)>8?Math.sign(lateral):Math.sign(V.dot(heading[0],V.sub(seat,leader.pos)))||-1;
- return mountToWorld([side*(radius+38),0,-radius],leader.pos,heading,1);
+ return mountToWorld([side*(radius+38),0,-radius-38],leader.pos,heading,1);
 }
 // A slow leader can park with the requested seat inside a rock. Hold
 // off its near face until the wing has moved clear, keeping the order.
@@ -1226,7 +1242,9 @@ function wingSeatVelocity(f,leader,seat,dt){
  // Compensate for the drive's response lag on a curving course. Ignore
  // discontinuities (a leader stopping or entering a lane in a single tick).
  const change=V.sub(velocity,prev.velocity);
- if(V.len(change)>80*dt)return velocity;
+ // A matched cruise burn is a real acceleration, not a slot change.
+ // Anticipate the ramp under thrust but still reject instantaneous jumps.
+ if(V.len(change)>(f.cruise?220:80)*dt)return velocity;
  return V.add(velocity,V.mul(change,1/Math.expm1(dt*(f.cruise?1.7:2.4))));
 }
 // Check the distance the ship will actually coast under braking. The
@@ -1291,6 +1309,37 @@ function rockBypass(craft,rock,forward,horizon,margin,fallback,bodies=null){
  craft.rockPass={id:rock.id,side:chosen.side};
  return V.add(craft.pos,V.mul(chosen.ray,reach));
 }
+// A turn away from a battleship can run into the next ship in line.
+// Test a fan above and below the route against all the nearby decks.
+// Include the coasting leg while the ship turns and keep the chosen side.
+function fleetBypass(f,leader,forward,horizon,plain){
+ const origin=V.add(f.pos,V.mul(f.vel,1/2.4));
+ const range=Math.min(horizon,vesselReach(leader)+260);
+ const radius=pilotModelRadius()+15;
+ const hulls=[];
+ for(const e of world){
+  if(!e.capital||!isFlightVessel(e)||V.len(e.vel||[0,0,0])>=1||dist(e.pos,origin)>range+vesselReach(e)+radius)continue;
+  visitVesselSolids(e,(mesh,pos,scale,basis)=>hulls.push({mesh,pos,scale,basis}));
+ }
+ function clear(ray){
+  const travel=V.mul(ray,range);
+  return !hulls.some(({mesh,pos,basis,scale})=>sweepHullSphere(mesh,pos,V.sub(pos,travel),basis,scale,origin,radius));
+ }
+ const prior=f.fleetPass;
+ if(prior?.id===leader.id&&V.dot(prior.ray,forward)>.05&&clear(prior.ray))
+  return V.add(origin,V.mul(prior.ray,range));
+ const [right,up]=lookAt([0,0,0],forward).basis;
+ for(const angle of [.35,.7,1.1,1.48]){
+  for(let i=0;i<8;i++){
+   const side=V.add(V.mul(up,Math.cos(i*Math.PI/4)),V.mul(right,Math.sin(i*Math.PI/4)));
+   const ray=V.add(V.mul(forward,Math.cos(angle)),V.mul(side,Math.sin(angle)));
+   if(!clear(ray))continue;
+   f.fleetPass={id:leader.id,ray};
+   return V.add(origin,V.mul(ray,range));
+  }
+ }
+ return plain;
+}
 function autopilotObstacle(auto,f,goal=auto.pos){
  const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;f.miningDetour=false;f.avoidJets=false;
  // Keep the selected destination. Test nearby traffic and solid geometry
@@ -1307,7 +1356,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  }
  const rim=lairFeedDetour(auto,f.pos,forward,d);if(rim)return rim;
  const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
- let first=Infinity,waypoint=null,rock=null,nearSweep=null,crossing=null,fittedRadius;
+ let first=Infinity,waypoint=null,rock=null,capital=null,nearSweep=null,crossing=null,fittedRadius;
  const plannedSpeed=Math.max(f.speed,Math.min(ship().speed,d));
  // After a course change the ship keeps drifting under the new thrust.
  // The drive sheds speed exponentially, so braking carries it up to v/2.4
@@ -1351,7 +1400,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
   // Even a narrow obstruction needs full steering lead at cruise speed.
   waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
-  rock=null;first=entry;f.orbitalDetour=globe;f.miningDetour=false;f.avoidJets=false;
+  rock=capital=null;first=entry;f.orbitalDetour=globe;f.miningDetour=false;f.avoidJets=false;
   return true;
  }
  // Use the active atmosphere list so secondary stars and newly surveyed
@@ -1368,9 +1417,20 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  for(const e of world){
   if(e.dead||e===auto&&goal===auto.pos||chartedWalker()&&(e.outerRockCell||e.walkerDrifter||e.walkerOutcrop))continue;
   if(isFlightVessel(e)&&plannedSpeed>1){
-   const conflict=trafficConflict(e,f,forward,plannedSpeed,horizon,held===e.id);
-   if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
-   else if(conflict)skirt(conflict.center,conflict.radius);
+   // A moored battleship's bow can extend well past its traffic radius.
+   // Use its actual hull and batteries to distinguish a clear gap between
+   // ships from a course through the end of the deck.
+   if(e.capital&&V.len(e.vel||[0,0,0])<1&&dist(f.pos,e.pos)<horizon+vesselReach(e)+padding){
+    if(skirt(e.pos,vesselReach(e),(from,axis,limit)=>vesselSurfaceContact(e,from,axis,limit),sweep=>{
+     let hit=false;
+     visitVesselSolids(e,(mesh,pos,scale,basis)=>{hit||=sweep.mesh(mesh,pos,basis,scale)});
+     return hit;
+    }))capital=e;
+   }else{
+    const conflict=trafficConflict(e,f,forward,plannedSpeed,horizon,held===e.id);
+    if(conflict?.yield){if(!crossing||conflict.time<crossing.time)crossing={id:e.id,time:conflict.time};}
+    else if(conflict)skirt(conflict.center,conflict.radius);
+   }
   }
   if(e.wardRig||e.weatherRelay){
    const surface=e.wardRig?Landmarks.ward(e.wardRig):Landmarks.freightWeatherRelay();
@@ -1450,6 +1510,8 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    skirt(e.pos,transitFrameRadius(e),(from,axis,limit)=>transitFrameContact(e,from,axis,limit),sweep=>transitPilotContact(e,sweep));
   }
  }
+ if(capital)waypoint=fleetBypass(f,capital,forward,horizon,waypoint);
+ else delete f.fleetPass;
  if(rock)waypoint=rockBypass(f,rock,forward,horizon,padding,waypoint);
  else delete f.rockPass;
  if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}

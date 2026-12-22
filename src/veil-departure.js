@@ -1,9 +1,11 @@
 'use strict';
 
-const veilLaunch=[-1092,488,348],veilClimb=[-1000,1500,350],veilSounding=[7962,-100,2831];
+const veilLaunch=[-1092,488,348],veilClimb=[-1000,3000,1650],veilSounding=[7962,-100,2831];
 const veilLaunchBasis=cameraBasis([.0506,.943,.1671,-.2832]);
 const veilTightSlots=[[0,0,50],[0,0,-300],[100,0,-100],[-100,0,-100],[200,0,0],[-200,0,0],[0,0,350]];
-const veilAttackSlots=[[-45,0,-14],[45,0,-14],[-90,0,-26],[90,0,-26],[-135,0,-40]];
+// Preserve the flank of each pair as the scout peels away. Keep the
+// inner pair high enough to clear the pilot's station at [-36,0,-54].
+const veilAttackSlots=[[45,36,-14],[-45,36,-14],[90,0,-26],[-90,0,-26],[-135,0,-40]];
 const veilStrikeNames=['Yae Kondo','Toru Abe','Chiyo Nakata','Makoto Ishii','Rei Ogawa'];
 
 function buildVeilWing(s){
@@ -27,8 +29,11 @@ function veilDepartureOrders(s){
  if(r.waiting)return ['Crossing queued. Hold for Hasumi.','The scout goes first · Esc to cancel'];
  if(s.phase==='open')return ['Cross to Veil-13.','Scout clear · N → F3 · cross before the passage closes'];
  if(r.breakaway!=null)return ['Stand by at the unregistered passage.',r.scoutAcross?'Hasumi is reading back the clearance.':'Watch the scout enter below the ring.'];
+ if(flight.autoMode==='formation'&&getE(flight.auto)?.veilSlot!=null){
+  if(!r.formed)return ['Rendezvous with Hasumi.','Formation engaged · stay with the wing through the climb.'];
+  return ['Follow Hasumi to the Veil-13 passage.','Stay in formation until the scout clears the crossing.'];
+ }
  if(r.formed){
-  if(flight.autoMode==='formation')return ['Follow Hasumi to the Veil-13 passage.','Stay in formation until the scout clears the crossing.'];
   return ['Lead the wing to the Veil-13 passage.','N → F3 · the scout will cross first'];
  }
  return ['Rendezvous with Hasumi.','Select Hasumi and join formation · N → F4'];
@@ -77,10 +82,25 @@ function moveVeilDeparture(e,s,dt){
  }
  if(!i){
   const guiding=flight.autoMode==='formation'&&getE(flight.auto)?.veilSlot!=null;
+  e.veilCharge=false;
+  // A pilot who leaves formation to take the crossing is turning across
+  // the front of the wing. Keep the established hold instead of chasing
+  // a new slot behind that rotating ship through its cockpit.
+  if(r.breakaway!=null&&dist(e.pos,V.add(hole.pos,[-85,25,120]))<1){
+   e.vel=[0,0,0];return true;
+  }
   if(s.age>=3&&(!r.formed||guiding)){
    const at=r.climbed?V.add(hole.pos,[-85,25,120]):veilClimb;
    if(!r.climbed&&dist(e.pos,veilClimb)<500)r.climbed=true;
-   steerPatrol(e,at,r.climbed?(dist(e.pos,flight.pos)>1550?110:460):130,dt);
+   // After the turn out of the climb, let the pilot finish charging.
+   // Switching repeatedly between 110 and 460 at a fixed distance used
+   // to strand the last ship over a kilometre behind the wing.
+   const remaining=dist(e.pos,at);
+   e.veilCharge=r.climbed&&guiding&&flight.auto===e.id&&remaining>150;
+   let pace=460;
+   if(e.veilCharge)pace=flight.cruise?Math.min(460,V.len(e.vel)+110*dt):110;
+   const speed=pace-(pace-110)*smoothStep(clamp((dist(e.pos,flight.pos)-650)/900,0,1));
+   steerPatrol(e,at,r.climbed?Math.min(speed,Math.max(35,remaining)):130,dt);
   }else if(r.formed)followWingSlot(e,dt,r.breakaway==null?[100,0,-300]:[0,0,-100]);
   return true;
  }

@@ -121,3 +121,117 @@ test('braking between two rocks keeps the escape path over the entire cluster',(
   assert.ok(result.arrived&&!result.hits&&result.gap>20,JSON.stringify(result));
  }
 });
+
+test('direct Dock inside a lane aligns in place before capture on either face',()=>{
+ for(const sign of [-1,1]){
+  const run=course();
+  run(`const sign=${sign},entry=add('lane','Mouth',[0,0,0],{scale:16,r:42,roll:.68});
+   const exit=add('lane','Other end',[0,0,sign*2400],{scale:16,r:42,roll:-.4});
+   entry.mate=exit.id;exit.mate=entry.id;
+   start([5,0,-sign*15],sign===1?-.32:2.8);
+   focusId=entry.id;keyFlight('F3',{});
+   let depth=0;
+   for(let i=0;i<160&&!transit;i++){fly();depth=Math.max(depth,Math.abs(flight.pos[2]))}`);
+  assert.ok(run('transit?.lane&&depth<19&&!hits&&Math.hypot(...flight.pos.slice(0,2))<4'));
+  assert.ok(run('flight.direction[2][2]*sign>.999&&V.dot(flight.direction[1],V.basis(0,0,.68)[1])>.998'));
+  run('for(let i=0;i<240&&transit;i++)fly()');
+  assert.ok(run('!transit&&!hits&&flight.direction[2][2]*sign>.999&&V.dot(flight.direction[1],V.basis(0,0,-.4)[1])>.999'));
+ }
+});
+
+test('F4 clears the opposite flank, then tracks the wider seat through a turn',()=>{
+ const run=course();
+ run(`const lead=add('traffic','Transport',[0,0,0],{faction:'Zoners',vel:[0,0,65]});
+ function rendezvous(model,scale,r,rate){
+  Object.assign(lead,{model,scale,r,capital:scale>12,yaw:0,pos:[0,0,0],vel:[0,0,65]});
+  start([25,0,1300],Math.PI,565);focusId=lead.id;keyFlight('F4',{});
+  const offset=V.mul(V.unit([-36,0,-54]),vesselReach(lead)+pilotModelRadius()+21);
+  let worst=0;
+  for(let i=0;i<800;i++){
+   lead.vel=V.mul(V.basis(lead.yaw)[2],65);
+   fly();lead.pos=V.add(lead.pos,V.mul(lead.vel,.05));
+   if(i>=540)lead.yaw=normAngle(lead.yaw+rate*.05);
+   if(i>680)worst=Math.max(worst,dist(flight.pos,mountToWorld(offset,lead.pos,V.basis(lead.yaw),1)));
+  }
+  return {worst,hits,held:flight.auto===lead.id};
+ }`);
+ for(const ship of [[32,9,41,0],[32,12,54,.3],[37,43,88,.1],[36,68,173,0]]){
+  const report=run('rendezvous('+ship+')');
+  assert.ok(report.held&&!report.hits&&report.worst<4,ship+' '+JSON.stringify(report));
+ }
+});
+
+test('a civilian wing charges together before the leader accelerates',()=>{
+ for(const key of ['F2','F4']){
+  const run=course();
+  run(`const lead=add('traffic','Courier',[0,0,0],{model:0,scale:2.8,r:12,faction:'Zoners',vel:[0,0,52]});
+   start('${key}'==='F4'?[-36,0,-54]:[-34,0,-73],0,52);
+   focusId=lead.id;keyFlight('${key}',{});
+   let farthest=0;
+   for(let i=0;i<200;i++){
+    lead.cruiseCharge=Math.max(0,engineCruiseChargeTime-i/20);
+    lead.cruise=!lead.cruiseCharge;
+    if(lead.cruise)lead.vel[2]=Math.min(555,lead.vel[2]+9);
+    fly();lead.pos=V.add(lead.pos,V.mul(lead.vel,.05));
+    farthest=Math.max(farthest,dist(flight.pos,lead.pos));
+   }`);
+  assert.ok(run('farthest<150&&flight.cruise&&flight.auto===lead.id&&!hits'),key+' '+run('farthest'));
+ }
+});
+
+test('Hasumi’s orders stop asking for F4 once the pilot joins, even before the first call',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=9;p.system='Chugoku';p.port=null;
+ p.mission={source:'story',index:9,kesselRevision:2,step:1,n:0,system:p.system};
+ spawnLocal();enterFlight();updateKesselFlight(.1);
+ const leader=expeditionShip('hasumi');focusId=leader.id;`);
+ assert.match(run('assignmentText()'),/F4/);
+ run("keyFlight('F4',{})");
+ assert.match(run('assignmentText()'),/Formation engaged/);
+ assert.doesNotMatch(run('assignmentText()'),/F4/);
+ run('manualFlight(false)');
+ assert.match(run('assignmentText()'),/F4/);
+});
+
+test('an Eisenmark withdrawal passes between the long bow and the next cruiser',()=>{
+ // The heavy ship's bow extends beyond its 173 m traffic sphere. A tangent
+ // around the broad bound alone puts the other cruiser in the escape path.
+ const run=course();
+ run(`p.ship=U.ships.findIndex(s=>s.model===44);
+ const fix=add('waypoint','Exit',[-24923,0,5355],{r:6});
+ const fleet=[
+  ['IDS Winter Chain',[-16164,1347,-6153],68,173,.779,-.128],
+  ['IDS Switchback',[-16260,1399,-6597],43,88,-2.069,.119],
+  ['IDS Flint Crown',[-16607,1393,-6255],43,88,3.627,.126]
+ ].map(([name,pos,scale,r,yaw,pitch])=>add('enemy',name,pos,{
+  r,scale,yaw,pitch,roll:.0127,model:scale===68?36:37,capital:true,
+  veilFlagship:scale===68,kesselCapital:true,mission:true,vel:[0,0,0]
+ }));
+ updateLocalWorld=(dt,from)=>resolveMovingTraffic(fleet.map(e=>[e,e.pos]),from,dt);
+ function withdraw(hz){
+  start([-16138,1378,-6489],2.553);
+  flight.pitch=.248;flight.roll=1.587;flight.direction=V.basis(flight.yaw,flight.pitch,flight.roll);
+  maneuver('goto',fix);
+  for(let i=0;i<12*hz;i++)fly(1/hz);
+  return {hits,distance:dist(flight.pos,fix.pos),order:flight.auto===fix.id};
+ }`);
+ for(const hz of [12,20,60]){
+  const r=run('withdraw('+hz+')');
+  assert.ok(!r.hits&&r.distance<14000&&r.order,JSON.stringify(r));
+ }
+});
+
+test('Hasumi holds his station while the pilot turns across him to take the Veil clearance',()=>{
+ const run=game();
+ run(`p=newPilot('classic');p.chapter=9;p.system='Chugoku';p.port=null;p.brassSpireSurvey=p.veilSurvey=1;
+  p.mission={source:'story',index:9,kesselRevision:2,step:1,n:0,system:p.system};
+  spawnLocal();enterFlight();updateKesselFlight(.1);
+  const lead=expeditionShip('hasumi'),s=expeditionState(),hole=kesselPortal();
+  const hold=V.add(hole.pos,[-85,25,120]);
+  s.phase='open';Object.assign(s.veilDeparture,{formed:true,climbed:true,breakaway:25,scoutAcross:true});
+  lead.pos=hold.slice();lead.vel=[0,0,0];
+  flight.pos=V.add(hold,[-57,15,27]);flight.autoMode='formation';flight.auto=lead.id;
+  focusId=hole.id;keyFlight('F3',{});
+  for(let i=0;i<80;i++)moveVeilDeparture(lead,s,1/60);`);
+ assert.ok(run("flight.autoMode==='dock'&&dist(hold,lead.pos)<.01&&!V.len(lead.vel)&&!lead.veilCharge"));
+});

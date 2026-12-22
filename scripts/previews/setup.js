@@ -717,7 +717,7 @@ async function preparePreview(scene){
    kesselRoomAction('later');advanceTo('pocket');kesselRoomAction('next');
    stationPage('bar');advanceTo('choiceAgain');
   }
-  if(!ui.querySelector('[data-action="kessel:sign"]')||storyBackdrop!=='spire-border-papers')throw Error('Missing border invitation');
+  if(!ui.querySelector('[data-action="kessel:sign"]')||storyBackdrop!==(scene.returning?'spire-copy':'spire-border-papers'))throw Error('Missing border invitation');
   paint=()=>{};
  }else if(scene.kind==='carrierDrop'){
   Object.assign(p,{chapter:11,rank:19,system:'New York',port:ferryName});stationFerry(p.system);spawnLocal();stationPage('bar');

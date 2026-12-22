@@ -269,6 +269,18 @@ function kesselRoomLines(room){
 function kesselCurrent(room){
  return p.mission?.kesselLine||(!p.mission&&p.kesselBookmark)||kesselLines(room)[0];
 }
+const spireBarFrames=[
+ {art:'spire-cup',cues:['saucer'],alt:'Kade reaches for the tin as Rook puts his cup down. Hasumi waits beneath the wall phone.'},
+ {art:'spire-dressing',cues:['photo','roll','pins'],alt:'Kade supports Rook’s left hand and presses the gauze into place. A safety pin rests on folded paper.'},
+ {art:'spire-copy',cues:['copiesReady','pencil','choiceAgain','keepBoth','laterAgain'],alt:'Kade copies the worn address onto blue paper while Hasumi watches. The closed Folio sits at her elbow.'},
+ {art:'spire-writing-table',cues:['address'],alt:'The polished bar table between the dressing tin and the brass corner of the Folio.'},
+ {art:'spire-collar',cues:['folio','pad','collar'],alt:'Kade frees Rook’s collar from his shoulder strap before he leaves.'},
+ {art:'spire-border-papers',alt:'Hasumi holds out a creased slip. Rook rests his bandaged hand beside the cup.'}
+];
+function spireBarFrame(key){
+ if(key==='passport'&&p.mission?.addressCopied)key='copiesReady';
+ return spireBarFrames.find(frame=>frame.cues?.includes(key))||spireBarFrames.at(-1);
+}
 function eisenmarkSlip(copy,back){
  const six='<svg class="pencil-six" viewBox="0 0 74 94" role="img" aria-label="6"><path d="M58 8 C34 17 4 53 15 76 C22 92 48 84 55 65 C64 39 26 49 13 66 M13 65 Q13 69 17 74" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
  const face=back?
@@ -279,14 +291,35 @@ function eisenmarkSlip(copy,back){
  return '<article class="eisenmark-slip'+(copy?' carbon':'')+(back?' reverse':'')+'">'+face+
   '<i>'+(copy?'N. K. &nbsp; / &nbsp; 02':'H. &nbsp; / &nbsp; 01')+'</i></article>';
 }
+// Two leaves hinged down the crease. Each carries half of both print runs,
+// with the reverse halves swapped. Expose just one whole side to readers.
+function foldedAddress(copy,back){
+ const leaf=side=>'<div class="slip-leaf '+side+'" aria-hidden="true">'+
+  '<div class="slip-side">'+eisenmarkSlip(copy,false)+'</div>'+
+  '<div class="slip-side verso">'+eisenmarkSlip(copy,true)+'</div></div>';
+ return '<div class="slip-table"><div class="slip-fold'+(back?' turned':'')+'">'+leaf('left')+leaf('right')+
+  '</div><div class="slip-readable" aria-live="polite">'+eisenmarkSlip(copy,back)+'</div></div>';
+}
 function showKesselAddress(turning){
  const m=p.mission,copy=p.kesselAddress==='copy',back=!!m.addressBack;
  const d=kesselRooms.map,[actor,line]=kesselTalk.address;
- ui.className='hearth-meeting address-reading';
+ const turnLabel=back?'Read the address':'Turn it over';
+ const fold=turning?ui.querySelector('.slip-fold'):null;
+ if(fold?.classList.toggle){
+  fold.classList.toggle('turned',back);
+  if(!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+   fold.animate?.([{translate:'0 0 0'},{translate:'0 -.3em 6em',offset:.4},{translate:'0 0 0'}],
+    {duration:720,easing:'ease-in-out'});
+  }
+  ui.querySelector('.slip-readable').innerHTML=eisenmarkSlip(copy,back);
+  ui.querySelector('[data-action="kessel:turn"]').textContent=turnLabel;
+  save();return;
+ }
+ ui.className='hearth-meeting address-reading spire-desk';
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+d.place+'</span><h1>'+
   (copy?'Kade’s copy':'The folded address')+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
-  eisenmarkSlip(copy,back)+'<section class="hearth-dialogue"><span class="eyebrow">'+actor+'</span><p>'+esc(line)+
-  '</p><div class="actions">'+button(back?'Read the address':'Turn it over','kessel:turn','act')+
+  foldedAddress(copy,back)+'<section class="hearth-dialogue"><span class="eyebrow">'+actor+'</span><p>'+esc(line)+
+  '</p><div class="actions">'+button(turnLabel,'kessel:turn','act')+
   button('Slip it into your pocket','kessel:next','act primary')+'</div></section>';
  ensurePadFocus();if(!turning)AudioDeck.speak(line,actor);save();
 }
@@ -449,7 +482,8 @@ function showKesselRoom(turning=false){
  if(room==='shop'&&key==='manifest'&&chartedForge())return showPrintManifest();
  if(room==='map'&&key==='address'&&p.mission?.kesselRevision>=2){
   p.kesselAddress??=p.mission.addressCopied?'copy':'original';
-  mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(kesselRooms.map.art);
+  const frame=spireBarFrame(key);
+  mode='station';page='station';lastPortTab='kessel';setStoryBackdrop(frame.art,{alt:frame.alt,unshaded:true});
   showKesselAddress(turning);return;
  }
  if(key.startsWith('radio/')){
@@ -469,6 +503,14 @@ function showKesselRoom(turning=false){
  if(key==='missing'&&amberKeyOffer()){
   buttons=act('Mail Niko’s key to Anja’s sister','next',true)+act('Carry it back to Amber Rest','carry');
   return showPortDialogue('kessel',{...kesselRooms[room],paper:morningKeyTag()},talk[key],buttons);
+ }
+ if(room==='map'){
+  const frame=spireBarFrame(key);
+  for(const cue of lines.slice(lines.indexOf(key)+1)){
+   const next=spireBarFrame(cue);
+   if(next!==frame){Art.cache('art/'+next.art+'.webp');break}
+  }
+  return showPortDialogue('kessel',{...kesselRooms.map,...frame,unshaded:true,layout:'story-illustration cedar-gallery'},talk[key],buttons);
  }
  showPortDialogue('kessel',kesselRooms[room],talk[key],buttons);
  ui.classList.add('story-illustration');

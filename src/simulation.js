@@ -1749,9 +1749,12 @@ function updateFlight(dt){
  // Aim one second ahead of the moving slot. The vector to that point
  // gives both course and speed, including braking if we overtake Quill.
  const joining=following||f.autoMode==='trail'||(f.autoMode==='formation'&&!leadSlot&&!viewing);
- const assignedSeat=intended;
- if(following||f.autoMode==='formation'&&!viewing&&!relaySlot&&!wickSlot&&!heronSlot&&!flagshipSlot&&!patrolSlot)
-  intended=wingJoinPoint(intended,auto,f);
+ let assignedSeat=intended;
+ if(following||f.autoMode==='formation'&&!viewing&&!relaySlot&&!wickSlot&&!heronSlot&&!flagshipSlot&&!patrolSlot){
+  const clearance=vesselReach(auto)+pilotModelRadius()+9;
+  assignedSeat=clearWingSeat(intended,auto,clearance);
+  intended=wingJoinPoint(assignedSeat,auto,f,clearance);
+ }
  if(joining)intended=safeWingSeat(intended,auto,f);
  const trim=(following||f.autoMode==='formation')&&intended===assignedSeat&&!viewing&&!relaySlot&&!wickSlot&&dist(f.pos,intended)<110;
  if(!trim)delete f.wingOffset;
@@ -1875,7 +1878,7 @@ function updateFlight(dt){
    desiredSpeed=clamp(V.dot(to,frame[2]),-.2*fullDrive,fullDrive);
    strafe=clamp(V.dot(to,frame[0])/67,-1,1);
    lift=clamp(V.dot(to,frame[1])/64,-1,1);
-   galleryReady=d<4&&f.speed<7&&V.dot(frame[2],ringDock.axis)>.999&&V.dot(frame[1],berthUp)>.998;
+   galleryReady=d<4&&f.speed<7&&ringAttitudeReady(frame,ringDock.axis,berthUp);
   }
   // Below the last hundred metres align with the actual mouth. Slew
   // sideways under power instead of cutting across the threshold.
@@ -1944,7 +1947,8 @@ function updateFlight(dt){
   }
   if(auto.witnessFix)desiredSpeed=Math.min(desiredSpeed,54);
   if(flyingPatrolCourse(auto))desiredSpeed=Math.min(desiredSpeed,patrolCruiseSpeed);
-  const chargingTogether=(packetSlot||liftSlot||deliverySlot||following)&&(auto.cruiseCharge>0||auto.cruise);
+  const chargingTogether=(f.autoMode==='formation'||following)&&
+   (auto.cruiseCharge>0||auto.cruise||auto.veilCharge);
   const coast=f.miningDetour&&(stationary||dock)&&d>3500&&desiredSpeed>=model.speed*.8;
   desiredSpeed=autopilotDriveSpeed(desiredSpeed,(!avoid||f.orbitalDetour)&&Math.abs(yd)<.4&&Math.abs(pd)<.3&&(chargingTogether||desiredSpeed>model.speed*1.55&&(d>680||f.autoMode==='formation'||following)),coast);
   if(awaitingBerth||f.autoMode==='formation'&&auto.packetPassage){desiredSpeed=0;f.charge=0;f.cruise=false}
@@ -2192,7 +2196,15 @@ function updateLocalWorld(dt,playerFrom){
    else if(e.digInterdictor)flyDigPass(e,dest,dt);
    else if(e.registerRaider&&escort?.reliefFreighter)flyFareAttack(e,escort,dest,dt);
    else if(e.foundryPass!==undefined||freeFlightPass||e.wickPicket!=null||e.raidPilot||e.icePilot||e.collectorWing||e.academyWing||e.cordonFit||e.huntNavy&&brasswaterPatrol()||e.caseWing&&(supportTarget?.watchRaider||supportTarget?.huntFoe&&brasswaterPatrol())||e.patrolRole&&supportTarget||e.expeditionFoe&&(step()?.krell||step()?.yard||step()?.arch||step()?.kessel||step()?.president||step()?.lair)||e.strikeRole||e.escortRaider!==undefined||e.recoveryRole||(e.bountyLeg!==undefined&&!e.structure)||e.borderRole||e.arrestRole||e.disposalRole||e.warrantRole==='wing'||e.bellFoe||e.rescueAttacker||e.huntFoe||e.watchRaider||e.custodyRole||e.passageRole||e.returnRole||e.defenseRole)flyCombatPass(e,dest,dt,e.foundryPass??e.rescueSlot??e.passSlot??(e.patrolRole||freeFlightPass?e.id:undefined));
-   else if(!e.structure){let desired=bearing+(range<95?1.65:range<240?.52*Math.sin(phase):.11*Math.sin(phase*1.5));e.yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-dt*1.7,dt*1.7));let angle=clamp(Math.atan2(vec[1],Math.hypot(vec[0],vec[2]))+.14*Math.sin(phase),-1,1);e.pitch+=(angle-e.pitch)*dt*2;e.roll=Math.sin(phase)*.35;const pace=(e.capital?10:range>480?94:range<65?69:40)*(e.slow?.25:1);e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt))}
+   else if(!e.structure){
+    const desired=bearing+(range<95?1.65:range<240?.52*Math.sin(phase):.11*Math.sin(phase*1.5));
+    const turn=dt*1.7,yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-turn,turn));
+    const angle=clamp(Math.atan2(vec[1],Math.hypot(vec[0],vec[2]))+.14*Math.sin(phase),-1,1);
+    e.pitch+=(angle-e.pitch)*dt*2;e.roll=Math.sin(phase)*.35;
+    const pace=(e.capital?10:range>480?94:range<65?69:40)*(e.slow?.25:1);
+    e.yaw=e.veilSlot!=null&&supportTarget&&range<200?friendlyPassYaw(e,yaw,pace,turn):yaw;
+    e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt));
+   }
    const opponent=victim?.kind==='lane'||victim?.bellStation||victim&&e.stationStriker&&reachWingAtStation()?{pos:dest}:victim||f;
    if(e.perimeterWatch){updateDefenseBattery(e,opponent,dt);continue}
    updateNpcEquipment(e,V.unit(vec),dt,opponent);
