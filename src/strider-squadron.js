@@ -239,6 +239,16 @@ function recordPaleWatch(m,balance,deduction){
 function atPaleWatch(){
  return p.chapter===3&&p.system==='California'&&p.port==='Willard Research Station'&&!!p.paleWatch;
 }
+function greyfinFreightReceipt(){
+ if(!p.paleWatch||!p.greyfinRecord)return '';
+ const record=p.greyfinRecord;
+ const text=record==='lastScan'?'Alder collected the signed reading for Iona’s sister. The clerk crossed out “cargo short” and wrote “Larch lost on passage”.':
+  record==='scan'?'The clerk stapled my scan over the entry for optical chips. Iona has the correction under her license.':
+  record==='alder'?'Alder asked for one line from his statement in the yard notice. “She could tell by the sound when a crate was one short.”':
+  record==='iona'?'On the watch sheet someone has crossed out “deckhand” and copied the words from my report. Captain Iona, master of the Larch.':'';
+ return text?'<p><b>Greyfin · Freight addendum</b> '+text+
+  (p.greyfinTrace?.signed?' Strider’s signed clock strip is pinned to the back.':'')+'</p>':'';
+}
 function paleWatchRows(){
  const {hulls,balance,deduction}=p.paleWatch;
  const names={cruiser0:'Greyfin',cruiser1:'Downriver',cruiser2:'Mercer',guard:'Bellwether',
@@ -247,7 +257,7 @@ function paleWatchRows(){
   const hull=hulls[role];
   return '<div><span>'+name+'</span>'+(hull?'<b>'+num(hull)+'%</b>':'<strong>Search open</strong>')+'</div>';
  });
- return '<div class="pale-roll">'+rows.join('')+'</div>'+paleInfirmaryNote()+'<p>Balance paid · '+num(balance)+' cr'+
+ return '<div class="pale-roll">'+rows.join('')+'</div>'+greyfinFreightReceipt()+paleInfirmaryNote()+'<p>Balance paid · '+num(balance)+' cr'+
   (deduction?' &nbsp; / &nbsp; Rescue fund · '+num(deduction)+' cr':'')+'</p>';
 }
 function paleWatchNote(){
@@ -288,7 +298,8 @@ function paleInfirmaryNote(){
    (prefs.voice?button('Listen to Jori’s message','olt:mail','smallBtn'):'')+'</details>':'');
 }
 function paleWatchLog(){
- if(!p.paleWatch?.copy)return p.paleWatch?.rescue?'<details class="section"><summary>Pale Reach · Suit 16</summary>'+paleInfirmaryNote()+'</details>':'';
+ if(!p.paleWatch?.copy)return (greyfinFreightReceipt()?'<details class="section"><summary>Pale Reach · Freight</summary>'+greyfinFreightReceipt()+'</details>':'')+
+  (p.paleWatch?.rescue?'<details class="section"><summary>Pale Reach · Suit 16</summary>'+paleInfirmaryNote()+'</details>':'');
  return '<details class="section"><summary>Pale Reach · Relief register</summary><p>'+paleWatchNote()+'</p>'+paleWatchRows()+'</details>';
 }
 function paleWatchEvidence(){

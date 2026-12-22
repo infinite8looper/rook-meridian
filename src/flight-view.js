@@ -4,7 +4,9 @@ const ownMineColor='#ffc481';
 function contactMarkerColor(e,important=false,marked=false){const ownMine=e.kind==='mine'&&e.owner==='player',band=contactDisposition(e),hostile=band==='Hostile'||e.kind==='mine';return e.kind==='waypoint'?'#c99aff':ownMine?ownMineColor:marked?'#ffc481':hostile?'#ff7d72':band==='Friendly'?'#8be6bd':important?'#ffc481':e.kind==='salvage'||e.kind==='escort'?'#8be6bd':'#d7e0e7'}
 const overlay=$('#overlay'),pen=overlay.getContext('2d');let hudClock=0,lastRender=0,fps=60;
 
-function skinFor(e){if(e.cutterSlot!=null)return '#d5d6ce';if(e.reliefShip&&'tint' in e)return e.tint;if(e.claimTrain||e.claimEscort)return freightLivery(e);if(vollWingSlot(e)!=null)return '#72765a';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
+function skinFor(e){
+ if(e.model===32&&(e.passageRole==='wing'||e.paleArrivalRole==='wing'))return '#d75f1e';
+ if(e.cutterSlot!=null)return '#d5d6ce';if(e.reliefShip&&'tint' in e)return e.tint;if(e.claimTrain||e.claimEscort)return freightLivery(e);if(vollWingSlot(e)!=null)return '#72765a';return isHostile(e)?'#b94331':isFriendly(e)?'#4d9c85':e.kind==='escort'?'#ce984a':null}
 function shipMesh(i,tint){let name=Models.names[i]||U.ships[i]?.name;return imported?.meshes?.get(name?.toLowerCase())||Models.ship(i,tint)}
 const signalSockets=new WeakMap();
 function hullSignalSockets(mesh){
@@ -20,11 +22,27 @@ function hullSignalSockets(mesh){
  return signalSockets.get(mesh);
 }
 function drawShip(index,pos,scale,basis,tint,plume=1,r=renderer,portDriveOut=false,signal=false,clock=worldClock,socketPower=null,hullFinish=null,jumpDrive=0,body=null){let k='h'+index+(tint||'');const importedMesh=imported?.meshes?.get(Models.names[index]?.toLowerCase());
- const compact=(index===7||index===10||index===33)&&r.gl===null&&!importedMesh;
+ const compact=(index===7||index===10||index===32||index===33)&&r.gl===null&&!importedMesh;
  if(compact)k+='-compact';
- r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined,compact),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
+ const torn=portDriveOut&&index===33&&body?.yardTug&&!importedMesh;
+ if(torn)k+='-breach';
+ r.mesh(k,()=>importedMesh||Models.ship(index,tint||undefined,compact,torn),pos,scale,basis,hullFinish&&!importedMesh?{mode:0,hullFinish}:0);
  const cached=r.cache.get(k)?.m;if(!cached)return;
  if(body&&!importedMesh){
+  // Match Kade's rendezvous call to the light on the actual lead ship.
+  if(body.passageRole==='lead'&&cached.rendezvousLamp&&p.mission?.passage?.phase==='meet'){
+   const mast=mountToWorld(cached.rendezvousLamp,pos,basis,scale);
+   const pulse=.25+.75*Math.pow(.5+.5*Math.cos(clock*4.4),4);
+   r.glow(mast,'#f4feff',Math.max(scale*.45,dist(mast,r.cam.eye)*.012)*pulse);
+  }
+  if(body.passageRole==='wing'&&cached.sealLamps&&dist(r.cam.eye,pos)<820){
+   const waiting=p.mission?.passage?.phase==='meet';
+   for(const lamp of cached.sealLamps){
+    const point=mountToWorld(lamp,pos,basis,scale);
+    if(V.dot(V.sub(r.cam.eye,point),basis[0])*lamp[0]>0)
+     r.glow(point,waiting?'#ffffff':p.passageScanned?'#70ffb8':'#51d7ff',scale*(waiting?.13:p.passageScanned?.086:.061+.027*Math.cos(clock*5)));
+   }
+  }
   const role=body.witnessRole||body.witnessDeparture;
   if(index===7&&(role==='lighter'||body.rellLighter))drawRellLighter(r,body,pos,scale,basis,clock,cached);
   if(index===6&&role?.startsWith('navy'))drawShearFlight(r,body,pos,scale,basis,clock,cached);
@@ -142,6 +160,73 @@ function drawPilotHull(r,jumpDrive=0){
   }
 }
 function regionArt(){let house=sys().house.toLowerCase();if(p.system==='Sigma-17')return 'haven';return outerSphereActive()?'frontier':inLairPocket()||chartedJuniper()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':(chartedFurnace()||p.system==='Omega-3'&&p.riftSurvey)?'rift':p.system==='Alaska'?'frostline':chartedHeartwater()?'frontier':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
+// Iona's warning and the drive hit use the same simulation countdown.
+// Keep the debris in its launch frame while the freighter turns away.
+function drawPassageStrike(r,lead,basis,s){
+ if(!s?.convoyOrders||s.phase!=='fight')return;
+ const cover=passageDriveContact(lead,basis);
+ if(!s.mineGone){
+  if(!s.mineReported||s.delay>4.5)return;
+  const inbound=worldWeaponAxis([.93,-.48,-.21],basis);
+  // Equipment models span four model units nose to tail.
+  const pos=V.sub(cover,V.mul(inbound,1.06+19*s.delay));
+  const right=V.unit(V.cross(basis[1],inbound));
+  const axes=[right,V.cross(inbound,right),inbound];
+  r.mesh('passage-mine',()=>Items.mine({name:'Passage mine',speed:80}),pos,.53,axes);
+  const tail=V.sub(pos,V.mul(inbound,1.13));
+  r.glow(tail,'#ffe5bd',2.01+.35*Math.cos(s.delay*19));
+  r.beam(tail,V.sub(tail,V.mul(inbound,7.3)),'#ffcc91',.105);
+  return;
+ }
+ const dt=s.age-s.mineAt,impact=s.driveImpact;
+ if(!impact||dt<0||dt>=6)return;
+ const heat=(1-dt/6)*Math.exp(-dt*.36);
+ const away=local=>mountToWorld(local,[0,0,0],impact.basis,1);
+ const flying=v=>V.add(impact.at,V.mul(V.add(impact.velocity,away(v)),dt));
+ const vent=V.add(cover,V.mul(basis[1],.24));
+ r.glow(vent,[1,.33,.06],7*heat);
+ for(let i=0;i<14;i++){
+  const a=i*2*Math.PI/14;
+  const at=mountToWorld([1.37*Math.cos(a)+.46,.12,1.50*Math.sin(a)-.09],vent,basis,1);
+  r.glow(at,[heat,.24*heat,.037*heat],.71+.17*Math.cos(a*5+dt*4));
+ }
+ // The mesh retains its bent hinge. Throw the other three shutters
+ // clear of the radiator with different momenta and tumble rates.
+ if(dt<3.5){
+  for(let i=0;i<3;i++){
+   const at=flying([-17-6*i,18+5*i,-3+4*i]);
+   const axes=V.basis((i-1)*dt*4,dt*(5+i),dt*(2-i*4)).map(away);
+   r.mesh('loose-shutter',Models.shutter,at,lead.scale,axes);
+  }
+ }
+ if(dt<1.15){
+  const count=r.gl?86:23;
+  for(let i=0;i<count;i++){
+   const life=.37+.78*(i*37%89)/89;
+   if(dt>=life)continue;
+   const a=i*2.4,speed=26+(i*23%71);
+   const v=[-speed*(.6+.4*Math.sin(a*.4)),speed*(.53+.40*Math.cos(a)),speed*.54*Math.sin(a)];
+   const at=flying(v),amount=1-dt/life;
+   const prev=V.sub(at,V.mul(away(v),Math.min(dt,.028*amount)));
+   r.beam(prev,at,amount>.6?'#ffbe66':amount>.22?'#f26f26':'#84330e',.076*amount);
+   r.glow(at,'#ff9636',.6*amount);
+  }
+ }
+ // Residual vapor vents through the open panel, separate from the later
+ // emergency valve release when the cargo cases lose pressure.
+ const axis=worldWeaponAxis([-.93,.93,.13],basis);
+ if(V.dot(V.sub(r.cam.eye,cover),axis)<0)return;
+ for(let i=0;i<38;i++){
+  const age=(dt+i/38)%1;
+  if(age>dt)continue;
+  const angle=2.4*i+Math.floor(dt+i/38)*.82;
+  const spread=V.add(V.mul(basis[1],Math.sin(angle)),V.mul(basis[2],Math.cos(angle)));
+  const pos=V.add(vent,V.add(V.mul(axis,age*20),V.mul(spread,2.6*age*age)));
+  const fade=(1-age)*(1-dt/6);
+  r.card('vent-smoke/'+i%3,pos,1.6+age*7.4,angle+age,i%2?1:-1,.52*fade);
+  r.glow(pos,[.38*fade,.49*fade,.56*fade],.29);
+ }
+}
 // The pressure relief valves on the second pair of pods share a manifold.
 // Let the plume outlive the pressure drop, then leave just the warning light.
 function drawFreightLeak(r,e,basis,camera,s){
@@ -496,7 +581,10 @@ function drawContact(e,r,camera,t){
  const chosenName=Models.names[e.model]?.toLowerCase(),genuine=imported?.meshes?.has(chosenName);
 
  const portDriveOut=e.portDriveOut||e.passageRole==='lead'&&p.mission?.passage?.convoyOrders&&p.mission.passage.mineGone;
- if(!genuine&&e.passageRole==='lead'&&e.model===33&&range<850)drawFreightLeak(r,e,rot,camera,p.mission?.passage);
+ if(!genuine&&e.passageRole==='lead'&&e.model===33&&range<850){
+  drawPassageStrike(r,e,rot,p.mission?.passage);
+  drawFreightLeak(r,e,rot,camera,p.mission?.passage);
+ }
  if(e.searchFor&&range<1700){
   const watch=p.foundryWrecks[e.searchFor].watch;
   const pulse=t%1.8;

@@ -158,14 +158,32 @@ function borderLaneHold(e){
  if(e===borderEntry()||s.boarded&&e.laneRoute===passageRoute&&e.throughRelay&&coupledExit(e,V.sub(e.pos,flight.pos))===getE(borderEntry().mate))return false;
  flight.auto=null;flight.autoMode=null;flight.localCourse=null;notify('Escort clearance · use the marked border lane');return true;
 }
+// Follow the far aperture instead of leaving the selected ring behind us.
+// Objective and sight are separate. Pilots can inspect a contact en route.
+function borderLaneRide(e){
+ return surveyedBorder()&&p.mission.passage?.phase==='border'&&e?.laneRoute===passageRoute;
+}
 function enterBorderLane(entry){
- if(!surveyedBorder()||passageState().phase!=='border'||entry!==borderEntry())return;
- const s=passageState();if(!s.boarded)passageCall('cargo','silence');
- s.boarded=true;save();
+ if(!borderLaneRide(entry))return;
+ const s=passageState();
+ if(!s.boarded){
+  if(entry!==borderEntry())return;
+  passageCall('cargo','silence');s.boarded=true;
+ }
+ objectiveId=getE(borderEntry().mate).id;
+ if(!target()||target()===entry)focusId=objectiveId;
+ save();
+}
+function restoreBorderSight(sight){
+ objectiveId=getE(borderEntry().mate).id;
+ // Old saves predate the sight record. A null record is an explicit clear.
+ focusId=sight===null?null:chartHelmEntity(sight)?.id??objectiveId;
 }
 function exitBorderLane(entry){
- if(!surveyedBorder()||passageState().phase!=='border'||!passageState().boarded||entry.laneRoute!==passageRoute)return false;
- if(dist(flight.pos,getE(borderEntry().mate).pos)>350)return false;
+ if(!borderLaneRide(entry)||!passageState().boarded)return false;
+ const exit=getE(borderEntry().mate);
+ if(dist(flight.pos,exit.pos)>350)return false;
+ if(target()===exit)focusId=laneRoutePort('San Diego Border Station').id;
  flight.localCourse=null;passageCall('locate','hail','border','pickup');passagePhase('clearance');return true;
 }
 function passageState(){return p.mission.passage??={phase:'border',mark:1,age:0,poses:{},lost:[],calls:[],delay:0,wave:0}}
@@ -200,7 +218,8 @@ function passageTarget(){
  if(surveyedBorder()&&s.phase==='clearance')return laneRoutePort('San Diego Border Station');
  if(s.phase==='border'){
   if(surveyedBorder()){
-   const first=borderEntry();if(!s.boarded||transit)return first;
+   const first=borderEntry();if(!s.boarded)return first;
+   if(transit?.lane&&transit.e.laneRoute===passageRoute)return getE(first.mate);
    const rings=first.gridRings.map(getE),last=rings.at(-1);
    return rings.slice(0,-1).find(e=>dist(e.pos,last.pos)<=dist(flight.pos,last.pos)+90)||rings.at(-2);
   }
@@ -221,18 +240,34 @@ function resumePassageWatch(){
  // The chapter's generic heading still tells the pilot to enter the lane.
  // On the far side, let the first live frame deliver Kade's existing cue.
  const s=passageState();
+ if(s.convoyOrders&&s.phase==='fight')resumeDepotCall(s);
  if(s.phase==='meet'&&!s.reminded&&!s.calls.length&&!s.delay&&s.age<30){
   s.reminded=true;
   passageCall('find');
  }
  return true;
 }
+// Report actual attack runs, not every raider in the system. Three of
+// the interceptors are assigned to the pilot rather than the bridges.
+function depotRuns(bridge){
+ return world.filter(e=>e.passageFoe&&!e.dead&&passageOpponent(e)===bridge).length;
+}
+function depotRosterStatus(s){
+ const bridge=target();
+ if(!passageCoverAvailable(bridge))return 'Select a carrier to direct cover';
+ const name=bridge.passageRole==='lead'?'Alder':'Iona',runs=depotRuns(bridge);
+ return name+' · '+(runs===0?'clear':runs===1?'1 attacker':runs+' attackers')+
+  (s.cover===bridge.passageRole?' · covered':runs?' · Call cover':' · Standby cover');
+}
 function passageRosterStatus(s){
  const lead=passageShip('lead'),wing=passageShip('wing');
  if(!lead)return 'Alder offline';
  if(s.phase==='meet')return 'Reach Alder · 2.5 km · '+passageClock(s)+' s left';
  if(s.outside)return 'Return to Alder · within '+(s.phase==='fight'?'1.5':'1.2')+' km';
- if(s.phase==='fight')return s.convoyOrders?'Select a carrier to direct cover':'Defend the carriers';
+ if(s.phase==='fight')return s.convoyOrders?depotRosterStatus(s):'Defend the carriers';
+ if(s.convoyOrders&&s.mark===4)return 'Depot ahead · Stay near Alder';
+ if(s.convoyOrders&&s.mark===5)return flight.autoMode==='formation'&&[lead,wing].includes(getE(flight.auto))?
+  'Escort · Fourth buoy':'Rejoin Alder · Form up';
  if(s.phase==='hold')return 'Wait for the freight collars';
  if(s.approachCall)return 'Request a Pale Reach berth';
  if(!wing)return 'Iona lost · Escort Alder';
@@ -341,7 +376,7 @@ function passageHelmControl(){
  if(returning){
   // The patrol interrupts the route. A combat pursuit can cancel a
   // queued berth, so offer a fresh order once Kade calls for the report.
-  if(!leg?.shortcut||!(st.captainMeeting||leg.phase==='crossing'&&leg.routeGiven||leg.phase==='report'&&!leg.inner))return;
+  if(!leg?.shortcut||!(st.captainMeeting||leg.phase==='crossing'&&leg.routeGiven||leg.phase==='report'&&(!leg.inner||returnReportNeedsPilot(leg))))return;
   if(marked===returnPorts().moon)return order(marked,'dock','F3',st.captainMeeting?'Dock at Copper Reach':'Request berth','Copper Reach');
   return;
  }
@@ -357,6 +392,13 @@ function passageHelmControl(){
  if(s.phase==='meet'&&flight.autoMode==='formation'&&flight.auto===lead?.id)return;
  if(s.phase==='meet'&&marked===lead)return order(lead,'goto','F2','Go to Alder','Alder');
  if(s.phase==='fight'&&!s.outside){
+  if(selected?.passageFoe&&!selected.dead&&s.convoyOrders){
+   if(active==='wing')return cue(selected,'F4','Break formation');
+   // Offer pursuit only inside the escort envelope. Following an outbound
+   // raider kilometres away leaves both bridges unprotected.
+   if(lead&&active!=='track'&&canTrackContact(selected)&&dist(selected.pos,lead.pos)<=1400)
+    return cue(selected,'F2','Track raider '+(selected.passSlot+1));
+  }
   if(marked?.passageFoe&&!marked.dead&&!selected?.passageFoe)return cue(marked,'KeyN','Select attacker');
   return;
  }
@@ -385,6 +427,14 @@ function passageOrders(){
   const touch=globalThis.navigator?.maxTouchPoints>0;
   const order=victim?(touch?'Nav → Objective':'N')+' · '+marked.name+' closing on '+(victim===lead?'Alder':'Iona'):
    (touch?'Combat → Nearest hostile':'R selects a hostile');
+  if(s.convoyOrders){
+   const count=world.filter(e=>e.passageFoe&&!e.dead).length;
+   const main=!count?'Hold position for Linden.':!s.mineGone&&wing?'Mine warning · Guard Alder.':
+    (count===1?'1 raider left':count+' raiders left')+' · '+(victim?'Protect '+(victim===lead?'Alder':'Iona')+'.':'Defend the convoy.');
+   const hint=flight.autoMode==='formation'&&target()?.passageFoe?'Break formation to engage.':
+    s.cover?'Kade covering '+(s.cover==='lead'?'Alder.':'Iona.'):'Convoy roster → Call cover.';
+   return [main,order+' · '+hint+' Stay within 1.5 km of Alder.'];
+  }
   return ['Defend the carriers at the abandoned depot.','Alder '+Math.ceil(100*lead.health/lead.maxHealth)+'% · '+(wing?'Iona '+Math.ceil(100*wing.health/wing.maxHealth)+'%':'Second carrier lost')+' · '+order];
  }
  if(s.stationOrders&&s.approachCall)return [s.phase==='hold'?'Wait for the freight collars to clear.':'Close to 1.5 km of Pale Reach Station.',
@@ -393,6 +443,8 @@ function passageOrders(){
  const following=flight.autoMode==='formation'&&(lead&&flight.auto===lead.id?'Alder':wing&&flight.auto===wing.id?'Iona':'');
  if(lead&&!following&&dist(flight.pos,lead.pos)>passageWaitRange(s))
   return ['Alder is waiting for you.', passageJoinOrder(lead,wing)+' · close to '+passageWaitRange(s)+' m'];
+ if(s.convoyOrders&&s.mark===4)return ['Abandoned depot ahead.','Stay with Alder. Use the convoy roster to watch both carriers.'];
+ if(s.convoyOrders&&s.mark===5&&!following)return ['Rejoin the carriers.',passageJoinOrder(lead,wing)+' · Escort to Pale Reach.'];
  const next=s.mark<6?(s.convoyOrders?convoyBuoys[s.mark]:passageMarks[s.mark][0]):'Research station approach';
  return ['Escort Alder through Sable Passage.',next+' · '+(following?'In formation with '+following:passageJoinOrder(lead,wing))+(p.passageScanned?' · Cargo scan filed':'')];
 }
@@ -409,7 +461,9 @@ function passageActor(role,name,model,pos,hull,options={}){
  return e;
 }
 function buildPassage(){
- const s=passageState(),start=passageMark(0).pos,moon=laneRoutePort('California Minor');
+ // The buoy has its own physical hull. Leave room beneath both carriers,
+ // including Larch's 50 m drop from the formation leader.
+ const s=passageState(),start=V.add(passageMark(0).pos,[0,102,0]),moon=laneRoutePort('California Minor');
  if(!surveyedBorder()||!['border','clearance'].includes(s.phase)){
   const axis=V.sub(passageMark(1).pos,start),yaw=surveyedBorder()?Math.atan2(axis[0],axis[2]):1.4;
   const lead=passageActor('lead','USV Alder · transport leader',33,start.slice(),460,{yardTug:true,cargo:{Artifacts:14,'Optical Chips':12},yaw});
@@ -463,6 +517,11 @@ function savePassage(){
  // Entity ids are local to this flight. Preserve the chosen escort slot
  // and a separately selected carrier when saving an inspection in flight.
  delete s.formationRole;delete s.selectedRole;
+ if(s.convoyOrders&&s.phase==='fight'){
+  rememberDepotCall(s);
+  const mark=target();
+  if(mark?.passageFoe&&!mark.dead)s.selectedRole=mark.passageRole;
+ }
  if(passageWatch()&&!flight.berthQueued&&!transit&&flight.autoMode==='formation'){
   const leader=getE(flight.auto),selected=target();
   if(convoySlot(leader)>=0&&!isHostile(leader)){
@@ -593,7 +652,9 @@ function movePassageShip(e,dt){
  }
  if(e===lead){
   if(s.convoyOrders&&s.phase==='fight'&&s.mineGone&&s.age-s.mineAt<8){
-   steerPatrol(e,passageMark(5).pos,65,dt);return true;
+   if(s.driveImpact?.from)driveClearOfDepot(e,s,s.age-s.mineAt+dt);
+   else steerPatrol(e,passageMark(5).pos,65,dt); // Earlier saves lack the launch pose.
+   return true;
   }
   if(s.phase!=='travel'||!(s.stationOrders&&s.approachCall)&&dist(flight.pos,lead.pos)>passageWaitRange(s)){e.vel=[0,0,0];return true}
   if(s.stationOrders&&s.mark===6){
@@ -738,6 +799,36 @@ function recordPassageCheckpoint(s){
  s.restartStores=Object.fromEntries(['hull','shield','missiles','mines','cm','bots','bats'].map(key=>[key,p[key]]));
  const {checkpoint,...snapshot}=s;s.checkpoint=JSON.stringify(snapshot);save();
 }
+function passageDriveContact(lead,basis){
+ return mountToWorld(Models.ship(33).driveCover,lead.pos,basis,lead.scale);
+}
+// The intact engine comes up after isolation. Integrate the speed curve
+// analytically so a slow device and a mid-turn Continue get the same 520 m.
+function driveClearOfDepot(lead,s,elapsed){
+ const {from,yaw,pitch}=s.driveImpact;
+ const path=V.sub(passageMark(5).pos,from),axis=V.unit(path);
+ const ramp=1.6,run=7.6,coast=run-ramp;
+ const t=clamp(elapsed-.4,0,run),rate=Math.min(V.len(path),520)/coast;
+ const edge=Math.min(t,run-t,ramp),u=edge/ramp;
+ const rise=ramp*u*u*u*(1-u*.5); // integral of smoothStep
+ const area=t<ramp?rise:t>coast?coast-rise:t-ramp*.5;
+ lead.pos=V.add(from,V.mul(axis,rate*area));
+ lead.vel=V.mul(axis,rate*smoothStep(u));
+ const bank=smoothStep(Math.min(1,t/2.6));
+ lead.yaw=yaw+normAngle(Math.atan2(axis[0],axis[2])-yaw)*bank;
+ lead.pitch=pitch+(Math.asin(clamp(axis[1],-1,1))-pitch)*bank;
+}
+function strikePassageDrive(s,lead){
+ const basis=V.basis(lead.yaw,lead.pitch,lead.roll),at=passageDriveContact(lead,basis);
+ // Keep the original 134.49 point hit on the freighter even though the
+ // strike moves from its internal fuel tank to the outside of the nacelle.
+ const mine=add('mine','Charge on Alder’s port drive',at,{owner:'npc',contactBody:lead,
+  mineSpec:{radius:58,damage:172,contactFraction:.782},scale:2.5,r:4});
+ s.mineGone=true;s.mineAt=s.age;
+ s.driveImpact={at,basis,velocity:lead.vel.slice(),from:lead.pos.slice(),yaw:lead.yaw,pitch:lead.pitch};
+ effect3D('detonation',at,11);
+ detonateMine(mine);
+}
 function updatePassageConvoy(s,lead){
  const lab=laneRoutePort('Willard Research Station'),wing=passageShip('wing');
  if(s.entrance&&!s.approachCall){
@@ -753,8 +844,8 @@ function updatePassageConvoy(s,lead){
    s.nextReport=s.age+1;
   }
   if(!s.mineGone&&(s.mineArmed||s.mineReported&&!s.delay)){
-   const mine=add('mine','Charge on Alder’s port drive',mountToWorld([-4,0,-12],lead.pos,V.basis(lead.yaw,lead.pitch),1),{owner:'npc',mineSpec:{radius:58,damage:172},scale:2.5,r:4});
-   s.mineGone=true;s.mineAt=s.age;effect3D('detonation',mine.pos,28);detonateMine(mine);if(p.mission?.passage!==s)return;passageCall('snag','stations','attack');save();
+   strikePassageDrive(s,lead);
+   if(p.mission?.passage!==s)return;passageCall('snag','stations','attack');save();
   }
   for(const [key,vessel,fraction] of [['critical',lead,.30],['damage',lead,.80],['wingCritical',wing,.30]]){
    if(vessel&&vessel.health<=vessel.maxHealth*fraction&&!s[key]){
@@ -770,7 +861,11 @@ function updatePassageConvoy(s,lead){
    s.relief=true;buildPassage();passageCall('relief');save();
   }
   if(s.relief&&s.mineGone&&!world.some(e=>e.passageFoe&&!e.dead)){
-   delete s.cover;delete s.depotTape;delete s.restartKit;
+   delete s.cover;delete s.depotTape;delete s.restartKit;delete s.depotAir;
+   // Lift the combat warning before updating the order at the fourth buoy.
+   // Alder now waits at the shorter travel radius.
+   if(s.entrance)s.outside=dist(flight.pos,lead.pos)>1200;
+   if(!s.outside)s.calls=s.calls.filter(key=>key!=='distance');
    s.calls=s.calls.filter(key=>key!=='critical'&&key!=='wingCritical');
    s.mark=5;s.arrived=false;passageCall('clear');passagePhase('travel');buildPassage();save();
   }
@@ -831,8 +926,35 @@ function restorePassageRadio(s){
   s.calls.unshift(s.stationAir);delete s.stationAir;s.delay=0;
  }
 }
+// A save in the interval between Iona's mine sighting and the impact
+// must keep both the warning and the original impact clock. Never enqueue
+// the line again: replaying contact/attack also reissues gameplay events.
+function rememberDepotCall(s){
+ const air=s.depotAir;
+ if(!air)return;
+ if(radio?.depot!==air.key||!radio.time||!s.delay){delete s.depotAir;return}
+ air.remaining=Math.min(s.delay,radio.time);
+ const time=AudioDeck.recordedTime?.(air.voice);
+ if(Number.isFinite(time))air.time=time;
+ else if(air.time!=null&&!AudioDeck.isSpeaking())delete s.depotAir;
+}
+function resumeDepotCall(s){
+ const air=s.depotAir;
+ if(!air||!s.delay||!air.remaining||radio?.time>0||!Object.hasOwn(barreraRadio,air.key))return;
+ const [speaker,line]=barreraRadio[air.key];
+ if(air.voice!==VoiceBank.key(line,speaker))return;
+ say(line,speaker,1,air);
+ radio.depot=air.key;
+ radio.time=Math.min(radio.time,s.delay,air.remaining);
+}
 function updatePassageRadio(s,dt){
  s.delay=Math.max(0,s.delay-dt);
+ // A recorded warning can finish before its caption. Sample playback even
+ // without a save so Continue in that gap won't restart the whole clip.
+ if(s.depotAir)rememberDepotCall(s);
+ // A quick scan while the captains are talking can beat Kade's prompt.
+ // Drop only the queued instruction, never a line already in progress.
+ if(s.calls[0]==='entry'&&p.passageScanned)s.calls.shift();
  // Keep the mine report and distress signal in order. Once help is on
  // the way, a failing bridge gets the next quiet gap. Allow a minimum
  // reading interval on muted flights and finish any recorded speech.
@@ -850,7 +972,12 @@ function updatePassageRadio(s,dt){
   else delete s.stationAir;
  }
  if(s.calls.length&&!s.delay&&(!(radio?.time>0)||(radio?.priority||0)<=1)){const key=s.calls.shift(),[speaker,line]=barreraRadio[key];say(line,speaker,1);
-  if(s.convoyOrders&&s.phase==='fight'){if(key==='contact')s.mineReported=true;if(key==='attack')s.requestSent=true}
+  if(s.convoyOrders&&s.phase==='fight'){
+   if(key==='contact')s.mineReported=true;
+   if(key==='attack')s.requestSent=true;
+   radio.depot=key;
+   s.depotAir={key,voice:VoiceBank.key(line,speaker)};
+  }
   if(s.stationOrders&&stationCallSeconds[key]){s.stationAir=key;s.delay=stationCallSeconds[key]+.35;radio.time=s.delay}
   else s.delay=Math.max(8.5,line.length*.066+2)}
  if(s.landingRadio&&!s.calls.length&&!s.delay)delete s.landingRadio;

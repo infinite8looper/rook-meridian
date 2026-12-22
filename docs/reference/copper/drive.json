@@ -1,0 +1,25 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "intact"
+  ],
+  "source": "scripts/play/passage-hulls.py --impact, pre-damage study",
+  "prompt": "Original Rook Meridian previsualization for a browser game. Make an ultrawide three frame storyboard, three equally wide 16:9 frames stacked vertically in one portrait image with no text, same detailed photographed miniature feel. The reference is the exact camera, light, scale, composition, ships and space for all three frames. Keep the wide framing absolutely identical to the original in every frame, leave the small escort below unharmed. Only the large cargo ship's near left engine changes. Top frame 0.28 seconds before impact: both engines firing, small metal mine streaks in from upper left toward the pale slatted cooling vent immediately ABOVE the nearer large circular nozzle. Middle at 0.12 seconds after impact: fierce local flash out of that slatted cooling vent, shower of fast sharp orange sparks, jagged pieces of sheet armor flung upward left clear of the hull. Do not obscure rest of ship. Bottom 1.8 seconds later: left engine fully off with black throat, right engine still clearly firing, a small ragged blackened impact hole in the slatted cooling vent above the near engine, orange molten edges, a torn-off pale louver bent open, a thin plume of silver particles vented outward and trailing in vacuum. Structural and color continuity, no captions or HUD, retain traces of blue nebula in background throughout.",
+  "inputs": {
+    "intact": {
+      "role": "lead",
+      "eye": [
+        -1.4,
+        0.74,
+        -3.52
+      ],
+      "at": [
+        -0.21,
+        0.13,
+        -1.6
+      ],
+      "fov": 0.77,
+      "sha256": "5fccfa84b1fd4a833d148f935d38aa04e353e2ee3c4f4f0dd0c04f0ce71d685e"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "mode": "built-in imagegen",
+  "referenceShots": [
+    "wing-quarter",
+    "wing-bow",
+    "wing-stern"
+  ],
+  "source": "scripts/play/passage-hulls.py on 068a2ee0, bundle 6c0247cc8049bf0a. The final review cameras pull back slightly to include both skid tips.",
+  "prompt": "Create a photoreal production look development plate for Rook Meridian’s original ship USV Larch, Iona’s armored research transport, using the three attached gameplay frames for shape. One LANDSCAPE wide image, two separate equal wide horizontal panels stacked. TOP HALF the first reference rear three-quarter view, BOTTOM HALF the second reference front three-quarter view, both full ship, generously framed, same brown nebula sky. Third reference is for the exact stern shape. Omit ALL gameplay overlays, captions, watermarks, border. Preserve the offset height, angular silhouette, high aft bridge, twin long separated fork prongs and negative spaces of the ship exactly, including all five bridge windows. Same craft in both panels. Make it look expensively manufactured, intricate and lived in like a real ship in space, a grounded cinema miniatures shot with crisp high contrast side light and cool bounced fill. Warm bone-white ceramic armor with seams, dark graphite framing, weathered hazard orange rescue stripes around both shoulders and crossing both ivory forks, two recessed banks of metallic cooling fins on the slope behind the wheelhouse, a precise low comms array on top, rich blue-green recessed glass with a few warm glints and practical cabin lights. Dark, beautifully intricate exposed hose couplings, golden piping, ribbed panels, latches, two cyan side status lights on the sealed artifact cases. Beefy collars with concentric metal petals around the two blue-white ion thrusters at the rear only, little amber docking signals. Keep the slender silhouette of the connecting rods. No new wings or fins. Rich material contrast and real dimensional detail. No text.",
+  "inputs": {
+    "wing-quarter": {
+      "role": "wing",
+      "eye": [
+        1.58,
+        0.84,
+        -2.32
+      ],
+      "at": [
+        0,
+        -0.09,
+        0
+      ],
+      "fov": 0.7,
+      "sha256": "7ef40d546110228b8931566f4988b2f381333b4fc2462c6d679491cd3e57a45c"
+    },
+    "wing-bow": {
+      "role": "wing",
+      "eye": [
+        -1.67,
+        0.83,
+        2.58
+      ],
+      "at": [
+        0,
+        -0.08,
+        0
+      ],
+      "fov": 0.69,
+      "sha256": "d9c833df190b2c100897945e53d387964d3c20a7bbbfcea2bb525aae5b3cf823"
+    },
+    "wing-stern": {
+      "role": "wing",
+      "eye": [
+        0.12,
+        0.15,
+        -2.26
+      ],
+      "at": [
+        0,
+        -0.075,
+        -0.53
+      ],
+      "fov": 0.64,
+      "sha256": "e9f285bb5ee8ea36df8320ced587b5a46d93deeec9a96a41255de6938cd3257f"
+    }
+  }
+}
