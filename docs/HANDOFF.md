@@ -1,5 +1,13 @@
 # Rook Meridian handoff
 
+**On every return or context compaction** Check the branch and working tree, read this section and do a disk cleanup pass before continuing. Jeremy also wants this about every two hours in a long run. Inspect project-owned scratch in `$TMPDIR`, `/private/tmp/rook-*`, `$HOME/Library/Caches/Rook Meridian` and `dist/review`. Remove obsolete temporary builds, failed render intermediates that have been replaced, duplicate outputs and verified clean throwaway worktrees after publication. Keep working inputs, reference art, user edits and annotations, active servers, linked review pages, saves, ledgers, failed-test evidence and the latest successful examples. Check ownership and use before deleting. Never delete the whole review directory or run a blanket Git clean. Include scratch created by parallel workers in each pass. Record what was removed or why remaining scratch is still needed. Keep this instruction at the top and continue the work.
+
+Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-flight-reviews.mjs` from the checkout. The default is a dry run. Review the candidates before using `--apply`. A zero count only covers eligible flight PNGs. Check for retired builds and agent scratch separately. Record the pass even when nothing is safe to remove. Count file sizes separately from free space on APFS, where identical copies may already share storage.
+
+**Current work** Read the [ongoing development handoff](https://github.com/infinite8looper/rook-meridian/blob/expansion/beams-and-discoveries/docs/HANDOFF.md) before following any older entry below. The expansion/beams-and-discoveries branch carries the current progress, review links and remaining work. Locally use `git show origin/expansion/beams-and-discoveries:docs/HANDOFF.md | head -60` after fetching. See [Pale Reach](PALE-REACH.md) for the live convoy and patrol checks.
+
+## Earlier release notes
+
 ## December 17 · Hearth faces in the booth
 
 **Continue** from the Silver Spire ore lift in the entry below. Also keep improving the one Hearth study pending Jeremy’s visual approval. [Open Ask Kade](http://127.0.0.1:8942/carrier-883/review-hearth.html?start=askkade) → Compare at 4 s. [Reproduction and review procedure](SCENE-DETAIL.md#hearth--the-two-faces-at-four-seconds).

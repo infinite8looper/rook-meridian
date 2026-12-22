@@ -40,3 +40,18 @@ node --test tests/{pale-freight-rail,pale-reach-lab,game-camera-rendering,greyfi
 ```
 
 The Node pilot runs the flight handlers from the ice works through the desk on a fixed simulation clock without rendering. The geometry checks sample the opening, jambs, closing leaves, traffic spacing and pilot sightline. For an interrupted approach, also verify the same carrier remains in the corridor at the same door opening. Keep the captains docked through the desk visit.
+
+## Take the evidence to Strider
+
+Begin at **Pale Reach · The freight desk**. Countersign the scan. Launch and wait until Kade sends coordinates. Use **N** then **F3** to request a berth on Copper Reach. The flight stops when three unidentified fighters intercept you.
+
+Keep your guns cold while Kade calls them. Tap each call sign on the clock panel and wait two seconds for its reading before selecting the next one. Stay within 700 m. Write down which ship is eleven minutes slow. The other two readings are only seconds off.
+
+Once the patrol fires, fight alongside Kade. After the last fighter falls, check Orders. If the berth is no longer queued, press **N** then **F3** again. Let Kade finish her report as you approach the moon. Meet Strider in the canteen, show him the matching clock when he describes the evacuation and attach the separate freight scan when he asks about the convoy.
+
+Run either flight on the fresh site above. Chrome uses a new private pilot, real flight controls and muted sound. Each run writes a telemetry log and images to an empty directory. Check that the readings collected during the hails survive the battle, landing, conversation and next saved assignment.
+
+```sh
+uv run --with playwright python scripts/play/crossing-flight.py "$study/site" "$study/crossing"
+uv run --with playwright python scripts/play/crossing-flight.py "$study/site" "$study/crossing-canvas" --canvas
+```
