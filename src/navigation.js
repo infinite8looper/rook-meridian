@@ -1453,7 +1453,13 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  if(rock)waypoint=rockBypass(f,rock,forward,horizon,padding,waypoint);
  else delete f.rockPass;
  if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}
- if(brakePoint){f.orbitalDetour=false;f.avoidJets=true;return brakePoint}
+ if(brakePoint){
+  f.orbitalDetour=false;f.avoidJets=true;
+  // In a cluster the closest rock on the drift line can alternate each
+  // frame. Use the jets on the route checked against all the neighbours.
+  // Keep the single-body escape for an otherwise clear new heading.
+  return rock&&f.rockPass?.id===rock.id?waypoint:brakePoint;
+ }
  if(passage&&!waypoint){f.orbitalDetour=dist(f.pos,passage)>850;return passage}
  return waypoint||(chartedWalker()?walkerPassage(auto,f,goal):null);
 }
