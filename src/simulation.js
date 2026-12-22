@@ -482,7 +482,8 @@ function buildStage(announce=true,freshWorld=false){
    e??=enemy;
   }
  }
- if(auctionLeg(m))e=deployExchange(m,st);
+ if(fareLeg(m))e=deployFareRoute(m,st);
+ else if(auctionLeg(m))e=deployExchange(m,st);
  else if(underSealLeg(m))e=deploySealField(m,st);
  else if(crossingMarkerLeg(m)){
   const marker=placeCrossingMarker(m,st);
@@ -506,6 +507,7 @@ function buildStage(announce=true,freshWorld=false){
    yaw:flight.yaw,pitch:flight.pitch,mission:true,health:savedEscort.health,maxHealth:150,progress:savedEscort.progress});
   e.axis=V.basis(e.yaw,e.pitch)[2];
   if(p.slot==='register'&&m.source==='story'&&m.index===6)e.sendaTender=true;
+  if(fareLeg(m))positionReliefFreighter(m,e,savedEscort.progress);
   if(waterLeg(m))positionWaterTender(m,e,savedEscort);
   if(registerProtectionLeg()){
    if(m.index===1)Object.assign(e,{valeTug:true,scale:1,r:17});
@@ -522,6 +524,8 @@ function buildStage(announce=true,freshWorld=false){
  if(st.kind==='fennFlight')e=buildFennFlight();
  if(st.kind==='dock'){if(st.fieldHandoff&&m.fieldSurvey)buildFieldSurvey(st);e=m.source==='story'?campaignDockTarget(st):world.find(x=>x.name===st.targetName&&['station','planet'].includes(x.kind))}
  if(e){objectiveId=focusId=e.id}
+ if(e?.reliefFreighter&&m.escortState?.crossing?.locked)
+  focusId=world.find(q=>q.registerRaider&&!q.dead)?.id??focusId;
  if(auctionLeg(m)&&st.kind==='kill'&&m.exchange.focus!=null)
   focusId=world.find(q=>q.cutterSlot===m.exchange.focus&&!q.dead)?.id??focusId;
  if(st.stationDefense&&m.sunwardFlight?.squadron)restorePaleBattleFocus(m.defense);
@@ -1127,7 +1131,9 @@ function navigateContact(e){
  delete flight.builtApproach;delete flight.relayApproach;
  if(e.kind==='escort'||e.kind==='traffic')e=patrolFormationLeader(e)||e;
  if(flight.portRequest)clearPortRequest();flight.gateQueued=false;flight.berthQueued=false;flight.localCourse=null;if(e.kind==='enemy'||e.torpedoSerial){focusId=e.id;flight.autoMode='pursuit';flight.auto=flight.auto===e.id?null:e.id;notify(flight.auto?'Target pursuit engaged':'Manual flight');return}if(flight.auto===e.id){flight.auto=null;flight.autoMode=null;flight.cruise=false;notify('Manual flight');return}flight.auto=e.id;flight.autoMode=e.kind==='escort'||e.kind==='traffic'?'formation':'use';focusId=e.id;flight.engineKill=false;notify(e.kind==='escort'?'Joining formation':'Autopilot · '+e.name)}
-function interact(e=target()||obj(),auto=false){if(requestOuterLock(e))return;if(e?.dead)return;if(!e){notify('Select a contact with T');return}let d=dist(flight.pos,e.pos);
+function interact(e=target()||obj(),auto=false){
+ if(e?.routeRecorder&&!e.dead&&(step()?.kind==='escort'||e.recorded)&&readRouteRecorder(e))return;
+ if(requestOuterLock(e))return;if(e?.dead)return;if(!e){notify('Select a contact with T');return}let d=dist(flight.pos,e.pos);
  if(guildMoor(e)){
   if(!checkDocking(e))return;
   if(inInteractionRange(e,flight.pos))stationTransition('dock',e,()=>dockAt(e));else if(!auto)maneuver('dock',e);
@@ -1154,7 +1160,7 @@ function interact(e=target()||obj(),auto=false){if(requestOuterLock(e))return;if
  case 'beacon':
   flight.auto=null;
   if(e.claimWreck||e.unreadSeal){scanSealField(e);break}
-  if(readExchange(e))break;
+  if(readRouteRecorder(e)||readExchange(e))break;
   if(e.crossingMarker){readCrossingMarker(e);break}
   sound('scan');if(e.wardRig==='berths'||e.wardOpen){notify(e.wardOpen?'Intake log copied · No occupied berths':'No pressure signatures · Scan the intake buoy');break}if(e.weatherRelay&&e.transmitting){notify('Public relay · Archive transmitting');break}if(e.laneJunction){notify(e.name+' · trade lane signal active');break}if(Number.isInteger(e.passageMark)){notify(e.name+' · navigation light operational');break}e.dead=true;if(e.mission&&step()?.kind==='scan')progressStage();break;
  case 'salvage':if(tractorSalvage(e)){startSalvageTractor(e);break}if(e.borderSample){takeBorderSample(e);break}if(e.arrestPod){takeArrestPod(e);break}if(e.disposalCase!==undefined){tractorDisposalCase(e);break}if(e.warrantDrum){recoverWarrantDrum(e);break}if(e.strikeEvidence){takeStrikeBook(e);break}if(e.lairCell){recoverLairCell(e);break}if(e.yardPatient){recoverYardPatient(e);break}if(e.repairSupply){recoverRepairSupply(e);break}if(Number.isInteger(e.equipmentIndex)){recoverEquipment(e);break}if(e.contraband){notify('Destruction order · fire on marked contraband');break}if(e.prisoner){recoverPrisoner(e);break}if(e.mission){if(step()?.livePod){if(!e.rescuePod||recoveringAshby()&&!finishPodRecovery())return;p.mission.prisoner=true}tractorEffect(e);e.dead=true;flight.auto=null;sound('tractor');progressStage()}else recoverCommodity(e);break;
@@ -1540,7 +1546,7 @@ function scanTarget(){
   if(t.warrantRole==='lead'&&t.kind==='beacon'&&readWarrantLead(t,'relay'))return;
   if(strikeScan(t))return;
  }
- if(readExchange(t))return;
+ if(readRouteRecorder(t)||readExchange(t))return;
  if(t.kind==='brokenRelay'&&startWinterScan(t))return;
  if(t.fennPilot){scanFenn(t);return}
  if(stampPostcard(t))return;
@@ -1692,7 +1698,7 @@ function updateFlight(dt){
   const frame=V.basis(f.yaw,f.pitch,f.roll-(f.controlBank||0)),[yd,pd]=pilotAimError(frame,to);
   yawInput=clamp(yd*3,-1.8,1.8);pitchInput=clamp(pd*3,-1.8,1.8);let stop=auto.kind==='escort'||auto.kind==='traffic'?70:auto.kind==='enemy'?110:auto.kind==='ring'?0:auto.r+16;
   if(stationary)stop=auto.archRoute||auto.lairFix?5:auto.r+56;if(stationary&&auto.wagerGrid&&surveyedWagerStart())stop=34;if(stationary&&auto.witnessFix)stop=12;if(dock&&f.dockingWait===auto.id)stop=fieldRange(auto)-5;
-  if(stationary&&(auto.claimWreck||auto.unreadSeal||auto.exchangeRelay||auto.auctionShell&&!auto.bidCase))stop=fieldRange(auto)-12;
+  if(stationary&&(auto.claimWreck||auto.unreadSeal||auto.routeRecorder||auto.exchangeRelay||auto.auctionShell&&!auto.bidCase))stop=fieldRange(auto)-12;
   if(stationary&&auto.riftSpike)stop=riftMineTriggerRadius(auto)+pilotModelRadius()+56;
   if(port||auto.oreAid)stop=stationary?6:0;
   // A sleeve reading needs a clear view of both rails. Do not steer
@@ -1775,7 +1781,7 @@ function updateFlight(dt){
   if(cityHold)desiredSpeed=Math.min(desiredSpeed,model.speed*1.55);
   // Read the spinning claim buoy under braking. Coasting through the
   // marker would put the wreck between the tractor and the pilot.
-  if((auto.claimWreck||auto.unreadSeal||auto.exchangeRelay||auto.auctionShell&&!auto.bidCase)&&!avoid&&d<550){
+  if((auto.claimWreck||auto.unreadSeal||auto.routeRecorder||auto.exchangeRelay||auto.auctionShell&&!auto.bidCase)&&!avoid&&d<550){
    desiredSpeed=Math.min(desiredSpeed,Math.max(0,(d-fieldRange(auto)+12)*.57));
    if(!stationary&&d<=fieldRange(auto)){desiredSpeed=f.throttle=f.charge=0;f.cruise=false}
   }
@@ -1880,7 +1886,11 @@ function updateLocalWorld(dt,playerFrom){
    traffic.push([e,e.pos.slice()]);
    if(e.trafficContact&&clearTrafficContact(e,dt))continue;
   }
-  if(e.waitingForWater)continue;
+  if(e.waitingForWater||e.fareBerthed)continue;
+  if(e.registerRaider&&escort?.reliefFreighter&&escort.progress>=fareBreakaway){
+   withdrawFareRaider(e,escort,dt);continue
+  }
+  if(e.routeRecorder&&e.recorded)p.mission.fareRoute.age=Math.min(2,p.mission.fareRoute.age+dt);
   if(e.registerHull!=null){advanceRegisterHull(e);continue}
   if(e.terminalSupportSlot!=null){flyTerminalSupport(e,dt);continue}
   if(e.asterVisit&&['approach','service','release'].includes(e.asterVisit.phase)){flyAsterPortVisit(e,dt);continue}
@@ -2009,6 +2019,7 @@ function updateLocalWorld(dt,playerFrom){
    const dest=victim?.bellStation?berthFrame(victim).mouth:e.stationStriker&&victim===watchPort()&&reachWingAtStation()?reachLeakPoint(victim,e.passSlot):victim?.kind==='lane'?laneBrackets(victim)[0]:victim?victim.pos:pred,vec=V.sub(dest,e.pos),bearing=Math.atan2(vec[0],vec[2]),phase=simTime*.52+e.t0;
    const freeFlightPass=!p.mission&&!e.mission&&!e.structure&&!e.capital&&npcHullSpec(e);
    if(e.defenseFoe&&!e.bombRun&&p.mission?.sunwardFlight?.squadron)flyPaleAttackPass(e,dest,dt);
+   else if(e.registerRaider&&escort?.reliefFreighter)flyFareAttack(e,escort,dest,dt);
    else if(e.foundryPass!==undefined||freeFlightPass||e.wickPicket!=null||e.raidPilot||e.icePilot||e.collectorWing||e.academyWing||e.cordonFit||e.huntNavy&&brasswaterPatrol()||e.caseWing&&(supportTarget?.watchRaider||supportTarget?.huntFoe&&brasswaterPatrol())||e.patrolRole&&supportTarget||e.expeditionFoe&&(step()?.krell||step()?.yard||step()?.arch||step()?.kessel||step()?.president||step()?.lair)||e.strikeRole||e.escortRaider!==undefined||e.recoveryRole||(e.bountyLeg!==undefined&&!e.structure)||e.borderRole||e.arrestRole||e.disposalRole||e.warrantRole==='wing'||e.bellFoe||e.rescueAttacker||e.huntFoe||e.watchRaider||e.custodyRole||e.passageRole||e.returnRole||e.defenseRole)flyCombatPass(e,dest,dt,e.foundryPass??e.rescueSlot??e.passSlot??(e.patrolRole||freeFlightPass?e.id:undefined));
    else if(!e.structure){let desired=bearing+(range<95?1.65:range<240?.52*Math.sin(phase):.11*Math.sin(phase*1.5));e.yaw=normAngle(e.yaw+clamp(normAngle(desired-e.yaw),-dt*1.7,dt*1.7));let angle=clamp(Math.atan2(vec[1],Math.hypot(vec[0],vec[2]))+.14*Math.sin(phase),-1,1);e.pitch+=(angle-e.pitch)*dt*2;e.roll=Math.sin(phase)*.35;const pace=(e.capital?10:range>480?94:range<65?69:40)*(e.slow?.25:1);e.vel=V.mul(V.basis(e.yaw,e.pitch)[2],pace);e.pos=V.add(e.pos,V.mul(e.vel,dt))}
    const opponent=victim?.kind==='lane'||victim?.bellStation||victim&&e.stationStriker&&reachWingAtStation()?{pos:dest}:victim||f;
@@ -2021,6 +2032,7 @@ function updateLocalWorld(dt,playerFrom){
   }else if(e.searchWing){followWingSlot(e,dt)}else if(e.kind==='traffic'||e.kind==='enemy'){updateNpcEquipment(e,null,dt);if(updateNpcRoute(e,dt))continue;e.yaw+=dt*.043;e.vel=V.mul(V.basis(e.yaw,0)[2],e.pace||35);e.pos=V.add(e.pos,V.mul(e.vel,dt))}
   else if(e.rescue){updateRescueCraft(e,range,dt)}
   else if(e.awaitingRepair){e.vel=[0,0,0]}
+  else if(e.reliefFreighter){if(advanceReliefFreighter(e,range,dt))break}
   else if(e.kind==='escort'){if(range<500){e.vel=V.mul(e.axis,27);e.pos=V.add(e.pos,V.mul(e.vel,dt));e.progress+=dt;rememberEscort(e);if(e.progress>=16){
    if(e.registerAxis&&registerReceptionLeg())p.mission.reception={pos:e.pos.slice(),yaw:e.yaw,pitch:e.pitch,side:e.registerAxis};
    progressStage();break

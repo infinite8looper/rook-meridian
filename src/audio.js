@@ -963,6 +963,15 @@
       case 'hit': n(0,'bandpass',2700,340,.16,.32,1.4);t(0,'sine',104,39,.13,.18);break;
       case 'shield': t(0,'sine',470,205,.19,.14);t(.01,'triangle',745,318,.24,.14,.009,-p,1700);n(0,'bandpass',3500,660,.16,.18,2.2);break;
       case 'explosion': t(0,'sine',105,22,.88,.50);n(0,'lowpass',5200,160,.9,.69,.5);n(.10,'bandpass',1000,220,1.04,.32,1.9);break;
+      case 'routeKnocks':{
+        for(const [at,hz,side] of [[.09,461,-.29],[.51,392,.29]]){
+          n(at,'bandpass',2310,630,.054,.083,1.1,.003);
+          t(at,'triangle',163,84,.082,.089,.002,side,1200);
+          for(const [ratio,level,tail] of [[1,.095,.83],[2.72,.039,.42],[4.9,.015,.15]])
+            t(at,'sine',hz*ratio,hz*ratio*.997,tail,level,.003,side);
+        }
+        break;
+      }
       case 'exchangeSale':{
         // Two channels confirm the price. The cradle latch follows.
         t(0,'sine',410,820,.17,.087,.005,-.31);

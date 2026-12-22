@@ -172,7 +172,7 @@ function advanceRegisterHull(e){
 // orders to single out a civilian lead at these crossings.
 function registerProtectionLeg(){
  const m=p?.mission;
- return p?.slot==='register'&&m?.source==='story'&&(m.index===1||m.index===10||m.index===11||m.index===12)&&
+ return p?.slot==='register'&&m?.source==='story'&&(m.index===1||m.index===4||m.index===10||m.index===11||m.index===12)&&
   m.system===p.system&&step()?.kind==='escort';
 }
 function snapshotRegisterCrossing(){
@@ -188,6 +188,7 @@ function snapshotRegisterCrossing(){
  }));
  state.crossing={lead:combatShipSnapshot(lead),side:lead.registerAxis,
    raider:raider?combatShipSnapshot(raider):null,local};
+ if(lead.reliefFreighter&&raider&&raider.id===focusId)state.crossing.locked=true;
 }
 function deployRegisterLead(lead,state){
  lead.registerLead=true;
@@ -205,7 +206,7 @@ function deployRegisterLead(lead,state){
   }
  }
  if(!saved||saved.raider){
-  const raider=makeEnemy(saved?.raider?.pos||forwardPoint(310,90,35),true,1);
+  const raider=makeEnemy(saved?.raider?.pos||(lead.reliefFreighter?mountToWorld([142,40,210],lead.pos,V.basis(lead.yaw,lead.pitch),1):forwardPoint(310,90,35)),true,1);
   Object.assign(raider,saved?.raider,{registerRaider:true});
  }
  if(registerReceptionLeg())musterRegister(lead);

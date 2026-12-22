@@ -426,6 +426,7 @@ function drawContact(e,r,camera,t){
  }if(e.havenSection){if(range<14000)r.mesh('haven-remnant-'+e.havenSection,()=>havenMesh(e),e.pos,1,rot,23);break}
  if(e.alborada){r.mesh('alborada',Landmarks.alborada,e.pos,1,rot,21);break}if(e.burialSerial){r.mesh('burial-hull-'+(e.podPaint?e.entry:e.model)+'-'+e.burialSerial+(strippedWreck(e)||'')+(e.podPaint||e.walkerWreck&&e.model===34?(graveState(e)?.open?'-empty':'-loaded'):''),()=>dawnWreckHull(e),e.pos,e.scale,rot,e.walkerWreck?22:0);drawWreckFittings(e,r,rot);break}if(e.collectorFragment){r.mesh('beckford-core',()=>Landmarks.collectionStation(-1),e.pos,e.scale,rot);if(!e.salvaged)r.glow(V.add(e.pos,[0,12,24]),'#ffba67',2.8+Math.sin(t*3));break}if(e.supplyArm){r.mesh('abandoned-loading-arm',Landmarks.abandonedLoadingArm,e.pos,e.scale,rot);break}drawShip(e.model,e.pos,e.scale,rot,'#76716c',0,r);break;
  case 'racer':case 'escort':case 'enemy':case 'traffic':
+ if(e.reliefFreighter){drawReliefFreighter(r,e.pos,rot,t,V.len(e.vel)>1);break}
  if(e.valeTug){drawValeTug(r,e.pos,rot,t,V.len(e.vel)>1);break}
  if(e.waterTender){drawWaterTender(r,e.pos,rot,t,V.len(e.vel)>1);break}
  if(e.registerHull!=null||e.registerLead){
@@ -514,6 +515,7 @@ function drawContact(e,r,camera,t){
   const lamp=mountToWorld([0,0,1.9],e.pos,basis,e.scale);
   r.glow(lamp,simTime<e.safeUntil?'#74cbd5':'#ff9766',.5+.25*Math.sin(t*13));break;
  }
+ if(e.routeRecorder){drawFareRecorder(r,e.pos,rot,t,e.recorded?p.mission.fareRoute.age:-1);break}
  if(e.exchangeRelay){drawAuctionExchange(r,e.pos,rot,t,e.bidRead);break}
  if(e.auctionShell){drawAuctionCase(r,e.pos,rot,t);break}
  if(e.claimWreck||e.sealCell!=null){
@@ -581,6 +583,7 @@ function drawFlyingRound(r,b,a=V.unit(b.vel)){
   drawRocketPlume(r,b.pos,a,body,size,b.missileKind,power,b);
 }
 function renderWorld(camera,cinematic=false,foreground=null){
+ if(cinematic&&camera.fare)return renderFare(renderer,camera);
  if(cinematic&&camera.bid)return renderAuction(renderer,camera);
  if(cinematic&&camera.seal)return renderSeal(renderer,camera);
  if(cinematic&&camera.openingRegister)return renderOpeningRegister(renderer,camera);
@@ -699,6 +702,7 @@ function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVo
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
 function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
+ if(p.slot==='register'&&ci.number===5&&ci.chapter===Story[4])return fareCamera(ci,age);
  if(p.slot==='register'&&ci.number===4&&ci.chapter===Story[3])return auctionCamera(ci,age);
  if(p.slot==='register'&&ci.number===3&&ci.chapter===Story[2])return sealCamera(ci,age);
  if(p.slot==='register'&&(ci.number===1||ci.number===2)&&ci.chapter===Story[ci.number-1])return openingRegisterCamera(ci,age);
@@ -780,6 +784,7 @@ function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
  const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker==='Rook'?'Elias Rook':f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';
+ if(p.slot==='register'&&c.chapter===Story[4]&&c.chapter.outro.includes(f))ui.querySelector('.cineinfo')?.remove();
  if(p.slot==='register'&&c.chapter===Story[3]&&!c.chapter.scenes.slice(0,2).includes(f))ui.querySelector('.cineinfo')?.remove();
  if(p.slot==='register'&&((c.chapter===Story[1]||c.chapter===Story[2])&&c.chapter.outro.includes(f)||
   c.chapter===Story[0]&&(f===Story[0].scenes[2]||c.chapter.outro.includes(f))))ui.querySelector('.cineinfo')?.remove();
@@ -869,6 +874,7 @@ function registerHint(st){
  const following=flight.auto!=null&&flight.auto===objectiveId;
  switch(st.kind){
   case 'scan':
+   if(obj()?.routeRecorder)return following?'Approaching · Listen for two knocks':'N → E · Read the route recorder';
    if(obj()?.exchangeRelay)return following?'Approaching · Read the outgoing bid':'N → E · Scan the exchange dish';
    if(obj()?.claimWreck)return following&&flight.autoMode==='use'?'Approaching · Listen for two pulses':'N → E · Read the paired signal';
    if(obj()?.crossingMarker==='approach')return following&&flight.autoMode==='use'?'Approaching · Scan begins in range':'Objective (N) → Interact (E) · Read the beacon clock';
@@ -887,9 +893,14 @@ function registerHint(st){
    return (following&&flight.autoMode==='use'?'Approaching cargo':'Objective (N) → Interact (E)')+' · '+p.mission.n+' / '+(st.count||1)+' recovered';
   case 'dock':return following&&flight.autoMode==='dock'?'Docking autopilot engaged':'Nav → Objective (N) → Dock (F3)';
   case 'escort':{
-   if(p.mission?.source==='story'&&(p.mission.index===1||p.mission.index===6||p.mission.index===8||p.mission.index>=10)){
+   if(p.mission?.source==='story'&&(p.mission.index===1||fareLeg(p.mission)||p.mission.index===6||p.mission.index===8||p.mission.index>=10)){
     const lead=getE(objectiveId);
     const cover=lead&&world.some(e=>e.kind==='enemy'&&!e.dead&&isHostile(e)&&dist(e.pos,lead.pos)<1100);
+    if(lead?.reliefFreighter){
+     if(lead.progress>=fareBreakaway)return following?'Hold formation to the recorder':'N → F4 · Rejoin the relief freighter';
+     if(cover)return following?'R · Target the raider · Keep fire clear of the freighter':'N → F4 · Join, then R to target the raider';
+     return (following?'Stay within 500 m':'N → F4 · Rejoin')+' · '+Math.floor(100*lead.progress/fareDuration)+'% of route';
+    }
     if(cover&&lead.registerLead&&(lead.valeTug||registerReceptionLeg()))return following?'R · Target the raider · Fire clear of the '+(lead.valeTug?'tug':'convoy'):'N → F4 · Join, then R to target the raider';
     if(cover)return (following?'Cover the lead':'N → F4 · Join formation')+' · R targets hostiles · Stay within 500 m';
    }

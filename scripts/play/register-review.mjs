@@ -7,7 +7,7 @@ import {join,resolve} from 'node:path';
 import {portableFormat} from './seed-chapter.mjs';
 import {reviewStarts} from './review-starts.mjs';
 
-const [directory,source,repairPilot,midcourse,ward,bond,water,opening,recovery,auction]=process.argv.slice(2);
+const [directory,source,repairPilot,midcourse,ward,bond,water,opening,recovery,auction,relief]=process.argv.slice(2);
 if(!directory||!source||existsSync(directory))throw Error('Supply a new review directory and the saved-pilot directory from register-escort.mjs');
 const base=resolve(directory),site=join(base,'site');
 mkdirSync(base,{recursive:true});
@@ -81,6 +81,14 @@ if(auction)starts.unshift(
  entry('paid','4-handoff','Find Dispatch','Follow Orders to the nearest known berth for the next offer, or select a different station in Contacts.',auction),
  entry('fare','4-dispatch','Accept Half Fare','Open Dispatch and accept Vale’s invitation to see the relief route.',auction)
 );
+if(relief)starts.unshift(
+ entry('district','5-launch','Half Fare','Watch the heating go out on Block 14. Skip the opening to read the freight return and watch the night register open.',relief),
+ entry('relief','5-escort','Follow the relief freighter','Press N and F4 to join. Keep within 500 m so the freighter can retrace the route.',relief),
+ entry('guard','5-duel','Cover the crossing','Press R to select the raider. Fire with the right mouse button and stay clear of the freighter.',relief),
+ entry('knocks','5-approach','Hear the recorder','Select Scan target in Orders and listen for the two brass knocks.',relief),
+ entry('greyhaven','5-dock','Deliver the recording','Press N then F3. Let the autopilot dock at Greyhaven to see the two versions of the manifest.',relief),
+ entry('carbon','5-dispatch','Meet Ena Senda','Open Dispatch and accept Carbon Copy to follow the signal to Scholar’s Reach.',relief)
+);
 if(repairPilot)starts.push({id:'repairs',file:repairPilot,title:'Service stop',note:'Open Orders and dock at Cedar Gate, or take the gate to Rift-5.'});
 execFileSync(process.execPath,['scripts/build.mjs','--output',site],{stdio:'inherit'});
 await reviewStarts(site,starts);
@@ -91,7 +99,7 @@ writeFileSync(file,html.replace(hook,hook+`
      // End-of-combat attitude can leave the case behind the cockpit.
      // Use the normal controls to turn. Leave recovery to the reviewer.
      if(id==='receipt'){keyFlight('KeyN',{});keyFlight('F2',{})}
-     const index={exchange:3,reader:2,minute:0,shift:1,customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
+     const index={district:4,exchange:3,reader:2,minute:0,shift:1,customs:6,ward:7,bond:8,relay:9,water:10,assembly:11,clock:12}[id];
      if(Number.isInteger(index)){
       const chapter=Story[index];
       playScene(chapter.scenes,chapter,()=>playScene(chapter.outro,chapter,()=>{mode='home';location.reload()}));
