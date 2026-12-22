@@ -4,6 +4,18 @@
 
 Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-flight-reviews.mjs` from the checkout. The default is a dry run. Review the candidates before using `--apply`. A zero count only covers eligible flight PNGs. Check for retired builds and agent scratch separately. Record the pass even when nothing is safe to remove. Count file sizes separately from free space on APFS, where identical copies may already share storage.
 
+## December 22 · Glass Anchor traffic and the western cut
+
+**Published** Glass Anchor main d5370b0f and development 0b8a8206, western cut main 5754641f and development bd67ec22 matched both remotes. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51108798318) pending behind cf584c3b, which is recording previews. [Thirteen starts and reference frames](UNIVERSITY.md). Keep server 9222 running. The latest HUD walkthrough with nine other earned starts is in [Greyhaven](GREYHAVEN-NOON.md). A shattered projector now starts the backup automatically even if the hull is still critical.
+
+**Changes** Four physical freighters with manifests, damage, idle engines and running lights wait outside Glass Anchor. Amber brackets track each hull under a shared label. The western cut uses an Imagegen study of the real arrival to guide the mesa layers, shelf, textured strata, deck lamps, dust, haze and low light. The receiver stays in the live 3D flight. Answering early leaves the inbound arc intact. Skip landing works even before the first frame. The lower fidelity Canvas path now shades the valley with distance.
+
+**QA** Glass had 321 release checks. roundtrip105 in the private shoulder cache flew from yards107/yards-2-gate.json through the hold and combat to a 100 hull pilot-question landing. The western cut passed 286 checks and build.mjs. last111.py loaded all thirteen menu starts in muted Chrome. SITE=western-cut with cut110.py and folders cutfinal111 and cutphone111 flew the paper pilot from finalfight103/arrival.json to 895 m and the workbench. Both sent six, corrected to two and followed the shelf. Reviewed the release frames including terrain shadows and the receiver during hover. Desktop WebGL and 844 × 390 touch Canvas emulation. Actual phone and listening remain open. The fallback is still angular, the shed is sparse, and visual sign-off is open.
+
+**Cleanup** Retired clean main97 after matching origin/main, unused table97 and four superseded scratch screenshot sets cut106 through cut109 after checking ownership and open files. Flight cleanup dry run zero. Preserve review sites, source studies, saved pilots, .claude/, notes/, npc-cargo.js, two untracked cast targets and unrelated handoff whitespace.
+
+**Next** Follow Kade from the workbench to Senet. Check the trench, raking light, panel rack and escape to Wick Sound from both actual pilots. The trench and loading cut still use paintings. Use Imagegen from the real camera, existing approved cast and prop sources, then match geometry, lighting and action frames before animating. Carry through both blue copy choices, Nell's signal, all eight workers and the evidence at Wick. Keep the full campaign and gameplay visual review open.
+
 ## December 22 · Through the rings to Golden Anchor
 
 **Published** main 512dbaf9 and development f7537c70 matched both remotes. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51104382648) pending at check. [Twelve temporary starts, reproduction and Imagegen sources](UNIVERSITY.md). Browser review [Crownwell gate](http://127.0.0.1:9222/anchor/review-starts.html?start=crossing), [docket](http://127.0.0.1:9222/anchor/review-starts.html?start=docket), [four wakes](http://127.0.0.1:9222/anchor/review-starts.html?start=fight). Server 9222 remains active.
