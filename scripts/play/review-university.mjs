@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate,rankCall,counter,passRead,serpent,heron,spire,hold,onda,table,arch,cedar,gallery,directions,returnWing,debrief]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -233,6 +233,23 @@ try{
   for(const [folder,choice,id,title] of [[gallery,'photograph','cedar-print','The photograph'],[directions,'remember','cedar-memory','The directions']]){
    if(folder)await add(folder,id,'away',title,'Check Rook’s notebook for Cedar Spire, then return to the wing.',(p,m)=>!p.port&&m?.step===4&&p.folioCustody==='Rook'&&p.cedarTagChoice===choice,null,8);
   }
+ }
+ if(returnWing){
+  for(const [id,name,phase,title,note] of [
+   ['cedar-call','archEscape-contact-25','contact','An open microphone','Check that the western passage drops out as the objective. Listen for Kade and look for the steady landing light.'],
+   ['cedar-rendezvous','archEscape-rendezvous-68','rendezvous','The steady light','Press N then F2 to close on Kade. Mei has the flickering lamp.'],
+   ['cedar-rescue','archEscape-rescue-83','rescue','Two gunboats','Use N to select a pursuer, F2 to track and J to fire in range. Clear the six ships threatening Kade.'],
+   ['cedar-west','archEscape-regroup-162','regroup','The western passage','Hear Kade call on the old frequency. Request the passage with N then F3.'],
+   ['cedar-return','archReturn-start-246','start','The receiving mast','Request landing at Brass Spire. The wing circles the mast while the desk clears the lock.']
+  ])await add(returnWing,id,name,title,note,(p,m)=>!p.port&&p.folioCustody==='Rook'&&m?.expeditionState.phase===phase,null,8);
+  await add(returnWing,'empty-chair','land','Onda’s place','Finish any missed radio calls. Hear what Kade remembers about supper.',(p,m)=>p.port==='Kyoto Base'&&m?.step===6,'dock:arch',8);
+ }
+ if(debrief){
+  await add(join(debrief,'photograph'),'chair-choice','choose','The morning roll','Tell Sumi which part of Onda’s last day the shift should hear.',(p,m)=>m?.step===6&&!p.ondaAccount,'dock:arch',8);
+  for(const [choice,cue,id,title] of [['photograph','cedarPrint','chair-photo','For his daughter'],['remember','cedarDirections','chair-valve','Where to find the mark']]){
+   await add(join(debrief,choice),id,cue,title,'Follow Sumi’s answer, then decide when to hand the Folio over to Kade.',(p,m)=>m?.step===6&&p.cedarTagChoice===choice,'dock:arch',8);
+  }
+  await add(join(debrief,'photograph'),'chair-filed','filed','The next name','Check the pilot log for the Folio and review Hasumi’s lead.',p=>p.folioCustody==='Kade'&&p.rank>=17,null,9);
  }
  await reviewStarts(resolve(site),starts);
 }finally{
