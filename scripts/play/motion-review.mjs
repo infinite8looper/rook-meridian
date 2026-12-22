@@ -76,5 +76,5 @@ img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;display:block;ba
 </style>
 <header><div><small>Rook Meridian · Development</small><h1>Motion review</h1>
 <p>The studies compare fitted models with painted guides. They include unfinished animation and explicitly marked historical comparisons. For feedback, include the shot, camera and frame. Practice runs the game with a temporary pilot and muted sound.</p></div>
-<nav>${available('seat-review/motor-pool.html')?'<a href="seat-review/motor-pool.html?view=pair&amp;t=2.2">Motor pool</a> · ':''}${available('story-cameras/')?'<a href="story-cameras/">Chapter cameras</a> · ':''}${available('rooms/')?'<a href="rooms/">Room review</a> · ':''}<a href="practice/practice.html">Fly the Waylark ↗</a></nav></header>
+<nav>${available('vale-service/review-starts.html')?'<a href="vale-service/review-starts.html?start=crossing">Frostline convoy</a> · ':''}${available('seat-review/motor-pool.html')?'<a href="seat-review/motor-pool.html?view=pair&amp;t=2.2">Motor pool</a> · ':''}${available('story-cameras/')?'<a href="story-cameras/">Chapter cameras</a> · ':''}${available('rooms/')?'<a href="rooms/">Room review</a> · ':''}<a href="practice/practice.html">Fly the Waylark ↗</a></nav></header>
 <main>${cards}</main></html>`);
