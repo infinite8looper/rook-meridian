@@ -1530,10 +1530,27 @@ function drawBerthLatch(g,w,h,visible,occupied,label,reading){
 }
 // The sight acquires focus as the last interlaced fields arrive. Keep the
 // crosshair registered to the aim point, even if the pilot moves the mouse.
-function drawSight(g,x,y,color,assist,progress){
+function drawSight(g,x,y,color,assist,progress,radius=0){
  g.save();g.translate(x,y);
  const focus=progress<1&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches?
   1-smoothStep(clamp((progress-.32)/.68,0,1)):0;
+ if(radius>0){
+  // The outer ring is centred on the real gun solution. Keep the four
+  // open quadrants clear for the lead pip and the silhouette behind it.
+  const r=radius;
+  g.save();g.beginPath();
+  for(let j=0;j<4;j++){
+   g.moveTo(r*Math.cos(-.55),r*Math.sin(-.55));g.arc(0,0,r,-.55,.55);
+   g.moveTo(.48*r,0);g.lineTo(1.25*r,0);
+   for(let k=0;k<3;k++){
+    const x=r*(.56+.155*k),tick=(k+1)*r*.026;
+    g.moveTo(x,-tick);g.lineTo(x,tick);
+   }
+   g.rotate(Math.PI/2);
+  }
+  g.globalAlpha*=.82;g.strokeStyle='#041727';g.lineWidth=2.6;g.stroke();
+  g.strokeStyle=color;g.lineWidth=1.15;g.stroke();g.restore();
+ }
  g.beginPath();g.arc(0,0,9,0,Math.PI*2);
  g.moveTo(-16,0);g.lineTo(-6,0);g.moveTo(6,0);g.lineTo(16,0);g.moveTo(0,-16);g.lineTo(0,-6);
  g.strokeStyle='#061521ec';g.lineWidth=4;g.stroke();
@@ -1857,7 +1874,8 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
    return pp.z>0&&Math.hypot(pp.x*w-ax,pp.y*h-ay)<clamp(e.r*h/(2*renderer.lens[1]*pp.z),5,44);
   });
   const color=aim.assist||isHostile(under)||under?.kind==='mine'?'#ff8c7c':under?'#8fe0bd':'#d4eef0ed';
-  drawSight(g,ax,ay,color,aim.assist,labelProgress);
+  const radius=canopy&&w>=h?clamp(.080*h,28,86):0;
+  drawSight(g,ax,ay,color,aim.assist,labelProgress,radius);
  }
  if(w>660&&flight.view!=='cockpit'){const rx=cx,ry=h-(w<=960?94:49),rad=32;g.fillStyle='#07151db8';g.strokeStyle='#739aa0a0';g.beginPath();g.ellipse(rx,ry,rad*1.7,rad,0,0,Math.PI*2);g.fill();g.stroke();g.strokeStyle='#85a5aa50';g.beginPath();g.moveTo(rx-rad*1.6,ry);g.lineTo(rx+rad*1.6,ry);g.moveTo(rx,ry-rad);g.lineTo(rx,ry+rad);g.stroke();for(let e of world){if(!sensorVisible(e)||!['enemy','traffic','escort','salvage','torpedo'].includes(e.kind)&&e!==lock)continue;const [right,forward]=radarPosition(e);g.fillStyle=missionMarked(e)?'#ffbe7c':isHostile(e)?'#ff7168':e===lock?'#ffbe7c':'#8cdad5';let sx=right*rad*1.6,sy=forward*rad;g.fillRect(rx+sx-2,ry+sy-2,4,4)}}
  g.restore();

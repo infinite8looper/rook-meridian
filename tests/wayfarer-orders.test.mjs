@@ -53,6 +53,57 @@ test('the Lantern berth can be requested once and the desk names the missing peo
  assert.ok(run("!p.wardLaunch.answered&&p.lanternInquiry.crews===3"));
 });
 
+for(const [input,command] of [['F2',"keyFlight('F2',{})"],['Orders','doAction(track)'],['console',"consoleCommand('track')"]]){
+ test(input+' changes the Lantern approach to pursuit on the first explicit Track request',()=>{
+  const run=pilot(6);
+  run(`const s=outlawState();Object.assign(s.raid,{launchKade:true,incoming:true,incomingAt:0,heavyFit:true});
+   buildLanternRaid(s);const lead=()=>outlawShip('wing0');
+   flight.pos=V.add(lead().pos,[0,0,800]);
+   const approach=helm().dataset.action;doAction(approach)`);
+  assert.ok(run("flight.auto===lead().id&&flight.autoMode==='goto'&&!helm()"));
+  if(input==='F2'){
+   run("keyFlight('F2',{})");
+   assert.ok(run("flight.auto==null&&approachLabel(target())==='Go To'&&helm().dataset.action===approach"));
+   run('doAction(approach)');
+  }
+  run("armLanternRaid(s);doAction(approach)");
+  if(input==='Orders')run("startPilot('classic')");
+  assert.ok(run("flight.auto===lead().id&&flight.autoMode==='goto'&&target()===lead()"));
+  assert.equal(run('helm()?.textContent'),'Track '+run('lead().name'));
+  assert.ok(run("!pilotControlState('goto',target(),currentManeuver()).selected&&approachLabel(target())==='Track'"));
+  run('const track=helm().dataset.action;'+command+';doAction(track)');
+  assert.ok(run("flight.auto===lead().id&&flight.autoMode==='track'&&!helm()&&approachLabel(target())==='Release'"));
+  run("keyFlight('F2',{})");
+  assert.ok(run("flight.auto==null&&target()===lead()&&helm().dataset.action===track"));
+ });
+}
+
+test('an early hit turns Heavy 1 into a combat pass outside the perimeter until six seconds without a hit',()=>{
+ const run=pilot(6);
+ run(`const s=outlawState(),u=s.raid;
+  s.age=36;Object.assign(u,{launchKade:true,incoming:true,incomingAt:24,heavyFit:true});
+  buildLanternRaid(s);
+  const port=raidPort(),lead=outlawShip('wing0'),range=()=>dist(lead.pos,flight.pos);
+  lead.pos=V.add(port.pos,[0,0,2900]);lead.yaw=Math.PI;lead.pitch=0;
+  flight.pos=V.add(lead.pos,[0,0,330]);flight.yaw=Math.PI;flight.pitch=0;
+  armLanternRaid(s);hurt(lead,1,1,'pulse',true);
+  let closest=Infinity,farthest=0;
+  for(let tick=0;tick<118;tick++){
+   updateFlight(.05);
+   closest=Math.min(closest,range());farthest=Math.max(farthest,range());
+  }`);
+ // The assignment alone is insufficient. The old perimeter steering
+ // still sent the attacker down to 930 m from the mine at 260 m/s.
+ assert.ok(run('raidOpponent(lead,s)===flight&&closest<115&&farthest<590'));
+ assert.ok(run('dist(lead.pos,port.pos)>2500&&u.hits===0'));
+ run(`lead.pass=V.add(lead.pos,[0,0,300]);
+  for(let i=0;i<4;i++)updateFlight(.05);
+  const before=dist(lead.pos,port.pos)`);
+ assert.ok(run('raidOpponent(lead,s)===port&&!lead.pass'));
+ run('for(let i=0;i<20;i++)updateFlight(.05)');
+ assert.ok(run('before-dist(lead.pos,port.pos)>250'));
+});
+
 test('protecting the gallery draws the lead off the station only while Rook is close and scoring hits',()=>{
  const run=pilot(6);
  run(`let s=outlawState(),u=s.raid;

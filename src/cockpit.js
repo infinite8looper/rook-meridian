@@ -133,14 +133,14 @@ function cockpitConsole(g,hull,fit,wing,dose,bridges){
  g.fillStyle=fit.accent;g.fillRect(0,0,3,18);
  deckText(g,hull.name.toUpperCase(),8,14,12,ink,'left',160);
  const boot=projectorIgnition(),online=projectorOnline();
- let projectorStatus=online?'SPHERE PROJ':'PROJ OFFLINE';
+ let projectorStatus=online?(projectorIntegrity()?'SPHERE PROJ':'AUX PROJ'):'RESTART';
  if(online&&boot){
   if(boot.front<Math.PI)projectorStatus='GRID START';
   else if(boot.minor<1)projectorStatus='FINE GRID';
   else if(boot.labels<1)projectorStatus='TAG SCAN';
   else projectorStatus='WIRE SCAN';
  }
- deckText(g,projectorStatus,172,14,9,online&&!boot?'#80ffdb':'#ffa674','left',64);
+ deckText(g,projectorStatus,172,14,9,online&&!boot&&projectorIntegrity()?'#80ffdb':'#ffa674','left',64);
  let drive=f.sequence?(f.sequence.kind==='dock'?'DOCK':'LAUNCH'):transit?(transit.lane?'LANE':transit.age<transit.align?'ALIGN':'COUPLED'):f.engineKill?'DRIFT':f.cruise?'CRUISE':holdingCruiseCharge(f)?'HOLD':f.charge?'CHARGING':f.boost?'BOOST':f.auto&&f.trafficHold?'YIELD':f.auto?'AUTO':'MANUAL';
  deckText(g,Math.round(f.energy)+'% CAP · '+drive,352,14,10,fit.accent,'right',138);
  g.fillStyle='#547577';g.fillRect(5,20,350,.7);g.fillRect(5,100,350,.7);
@@ -225,7 +225,7 @@ function pressCockpitLamp(id){
   const dose=radiationReading(),lowShield=p.shield<.25*maxShield(),lowPower=flight.energy<20;
   const projectorOut=!projectorOnline();
   flight.acknowledgedWarnings={band:dose.band,lowShield,lowPower,projectorOut};
-  const reasons=[dose.loss||chartedFurnace()?radiationReport(dose):'',lowShield?'Shields low':'',lowPower?'Weapon charge low':'',projectorOut?'Holo offline · repair at port':''].filter(Boolean);
+  const reasons=[dose.loss||chartedFurnace()?radiationReport(dose):'',lowShield?'Shields low':'',lowPower?'Weapon charge low':'',projectorOut?'Holo restarting · backup power':''].filter(Boolean);
   deckPage('ship');notify((caution?'Caution acknowledged':'Ship status')+(reasons.length?' · '+reasons.join(' / '):''));
   updateDosimeter();
  }
@@ -726,7 +726,7 @@ function installDeck(){
  // Keep a separate fault lamp on the port glass, beside both tab controls.
  const fault=deck.projectorLamp=document.createElement('button');
  fault.type='button';fault.dataset.action='decklamp:caution';fault.className='projector-fault';
- fault.title='Hologram offline · acknowledge and repair at port';fault.hidden=true;
+ fault.title='Projector restarting · acknowledge caution';fault.hidden=true;
  port.querySelector('nav').appendChild(fault);
  ui.deck=deck;return deck;
 }
@@ -822,7 +822,7 @@ function drawDeckDisplays(fit,w,h,width,height,left,top,roll,maneuvers,auxiliary
  const fault=deck.projectorLamp;
  fault.hidden=projectorOnline();
  if(!fault.hidden){
-  const label=flight.cautionAcknowledged?'Repair holo':'Holo off';
+  const label='Holo restart';
   if(fault.textContent!==label)fault.textContent=label;
   fault.setAttribute('aria-pressed',String(!!flight.cautionAcknowledged));
  }
@@ -1062,10 +1062,33 @@ let projectorNet={bow:1,major:[],minor:[]};
 // inside the canopy in every hull, including when the pilot looks aft.
 const projectorRadius=.28;
 function projectorIntegrity(){return clamp(p?.projectorIntegrity??1,0,1)}
-function projectorOnline(){return projectorIntegrity()>0}
+// The emergency circuit has its own clock. A burst can knock out the
+// primary once, but cannot keep resetting the pilot's backup sights.
+// Only the physical repair bill persists. An older save that was flying
+// blind comes back on the auxiliary supply on its first flight tick.
+const projectorBlackout=1.65,projectorRescan=.85;
+function projectorOnline(){
+ return projectorIntegrity()>0||((mode==='flight'||mode==='approach')&&
+  flight.projectorRestoreAt!=null&&simTime>=flight.projectorRestoreAt);
+}
+function primeProjector(){
+ if(projectorIntegrity())delete flight.projectorRestoreAt;
+ else flight.projectorRestoreAt=simTime-projectorRescan-1;
+}
+function damageProjector(fraction){
+ const before=projectorIntegrity();
+ if(before<=0)return;
+ p.projectorIntegrity=Math.max(0,before-1.3*fraction);
+ if(!p.projectorIntegrity){
+  flight.projectorRestoreAt=simTime+projectorBlackout;
+  // A failure during a cold start also gets the fast restart.
+  flight.projectorLaunchAt=null;
+ }
+}
 function checkProjector(){
  if(projectorOnline())flight.projectorCheckUntil=simTime+1;
- notify(projectorOnline()?'Projector check · '+Math.round(projectorIntegrity()*100)+'% integrity':'Projector offline · request station repairs');
+ notify(!projectorOnline()?'Projector restarting on backup power':!projectorIntegrity()?
+  'HUD on backup power · Repair the primary at port':'Projector check · '+Math.round(projectorIntegrity()*100)+'% integrity');
 }
 function shellPoint(az,el){
  const level=projectorRadius*Math.cos(el);
@@ -1102,7 +1125,7 @@ function strokeProjectorArc(ctx,arc,optics){
 }
 function projectorInterference(){
  const age=simTime-(flight.projectorHitAt??-Infinity),hit=age>=0?clamp(1-age/.32,0,1):0;
- const epoch=Math.floor(simTime*16),damage=1-projectorIntegrity();
+ const epoch=Math.floor(simTime*16),damage=projectorIntegrity()?1-projectorIntegrity():.42;
  if(!hit&&epoch%89>=damage*15+1)return null;
  const strength=Math.max(hit,damage,.13);
  // A strike loses vertical sync. The bad row rolls from the brow to the
@@ -1181,6 +1204,103 @@ function projectorScalePoint(side,i,aft,tick=0){
  const [sx,sy]=renderer.lens,phase=i*Math.PI/150,y=Math.sin(phase);
  return V.mul(V.unit([side*(sx*.88-tick)*Math.cos(phase),
   sy*(1.24*y-(y>0?.37:.29)*y**3)-tick*y,aft?-1:1]),projectorRadius);
+}
+// The inboard scales measure elevation relative to the forward (or aft)
+// sight plane. Graduate by angle, not pixels. The outer race is displaced
+// in depth like the existing windings and remains outside the aiming area.
+function projectorRaces(optics,aft,w,h){
+ const [sx,sy]=renderer.lens,side=aft?-1:1;
+ const inner=new Path2D(),outer=new Path2D(),ticks=new Path2D(),studs=new Path2D();
+ const points=[],labels=[],sparks=[],tiny=h<510;
+ const project=(x,y)=>optics.field(V.mul(V.unit([side*x*sx,y*sy,side]),projectorRadius));
+ const wing=(s,y,t=0)=>project(s*(.608*Math.sqrt(1-1.4*y*y)-t),y);
+ const edge=(s,t,gap=0)=>project(s*(1.035-gap)*Math.cos(t),1.43*Math.sin(t));
+ const trace=(path,q,move)=>{if(q)path[move?'moveTo':'lineTo'](...q)};
+ const below=tiny?.22:.32,above=.505;
+ for(const sign of [-1,1]){
+  for(let j=-48;j<=48;j++){
+   const y=j*(j<0?below:above)/48,t=j*.0145;
+   trace(inner,wing(sign,y),j===-48);trace(outer,edge(sign,t),j===-48);
+   if(!(j%4)){trace(studs,edge(sign,t),true);trace(studs,edge(sign,t,.012),false)}
+  }
+  for(let degrees=-Math.floor(Math.atan(below*sy)*180/Math.PI);degrees<=Math.floor(Math.atan(above*sy)*180/Math.PI);degrees++){
+   const y=Math.tan(degrees*Math.PI/180)/sy,major=degrees%5===0;
+   const q=wing(sign,y),end=wing(sign,y,major?.022:.009);
+   if(!q||!end||tiny&&!major&&degrees%2)continue;
+   ticks.moveTo(...q);ticks.lineTo(...end);
+   if(degrees%10===0&&(!tiny||!degrees))labels.push([end[0]-sign*(tiny?7:13),end[1],Math.abs(degrees)]);
+   if(!degrees)points.push({q,diamond:true});
+  }
+  for(const i of [0,17,37,54]){
+   const q=optics.field(projectorScalePoint(sign,i,aft));
+   if(q)points.push({q,diamond:!i});
+  }
+  const wave=[];
+  for(let i=0;i<=60;i++){
+   const t=(i-30)*.021,q=edge(sign,t,.012),r=edge(sign,t+.01,.012);
+   if(q&&r)wave.push([...q,Math.atan2(r[1]-q[1],r[0]-q[0])]);
+  }
+  if(wave.length)sparks.push(wave);
+ }
+ const top=optics.field(projectorScalePoint(1,75,aft));
+ if(top)points.push({q:top,diamond:true});
+ return {inner,outer,ticks,studs,points,labels,sparks};
+}
+function lightProjectorRaces(g,races,w,h,factor,boot,motion){
+ const fine=boot?.minor??1,power=smoothStep(clamp((fine-.54)/.46,0,1));
+ if(!power||w<h)return;
+ const {inner,outer,ticks,studs,points,labels,sparks}=races;
+ const scale=clamp(h/850,.64,1.2),size=1/factor;
+ g.save();g.scale(Math.round(w*factor)/w,Math.round(h*factor)/h);
+ const stroke=(path,width,ink,alpha)=>{
+  g.strokeStyle=ink;g.globalAlpha=alpha*power;g.lineWidth=width*size;g.stroke(path);
+ };
+ // Reflection from the two sides of the cover glass. Do not brighten
+ // the volume inside the arc, even in the launch test.
+ stroke(outer,14,'#067bff',.065);stroke(outer,5,'#3cafff',.14);
+ for(const sign of [-1,1]){
+  g.save();g.translate(w/2,h/2);g.scale(1+sign*.005,1+sign*.006);g.translate(-w/2,-h/2);
+  stroke(outer,1.6,sign===1?'#ffac52':'#1d8bff',.55);g.restore();
+ }
+ stroke(outer,1.5,'#b2edff',.8);stroke(studs,1.25,'#d6f9ff',.7);
+ stroke(inner,4,'#042441',.49);stroke(inner,8,'#0b87ec',.13);
+ stroke(inner,1.25,'#69d5ff',.93);stroke(ticks,1.2,'#a8eaff',.89);
+ const lit=(x,y,rad,alpha)=>{
+  const pool=g.createRadialGradient(x,y,0,x,y,rad);
+  pool.addColorStop(0,'#e4fbff');pool.addColorStop(.075,'#8ae6ff');
+  pool.addColorStop(.26,'#369fff99');pool.addColorStop(1,'#006aff00');
+  g.globalAlpha=alpha*power;g.fillStyle=pool;g.fillRect(x-rad,y-rad,2*rad,2*rad);
+ };
+ const marks=new Path2D();
+ for(const {q:[x,y],diamond} of points){
+  const r=(diamond?6:4.5)*scale;
+  lit(x,y,5*r,.78);
+  if(diamond){
+   marks.moveTo(x,y-r);marks.lineTo(x+r,y);marks.lineTo(x,y+r);marks.lineTo(x-r,y);marks.closePath();
+   g.fillStyle='#08294d';g.globalAlpha=.85*power;g.fillRect(x-r*.55,y-r*.55,r*1.1,r*1.1);
+  }else{
+   marks.moveTo(x-r,y);marks.lineTo(x+r,y);marks.moveTo(x,y-r);marks.lineTo(x,y+r);
+  }
+ }
+ stroke(marks,1.55,'#e9fcff',.99);
+ // Mirrored crest travels with the raster refresh. The residual optical
+ // streak is tangent to the shell, not a second point on the world map.
+ const phase=motion?(simTime*.188)%1:.79;
+ for(const wave of sparks){
+  for(const lag of [0,.05]){
+   const t=((phase+1-lag)%1)*(wave.length-1),i=Math.min(wave.length-2,Math.floor(t));
+   const a=wave[i],b=wave[i+1],u=t-i;
+   const alpha=Math.min(1,t*.26,(wave.length-1-t)*.26)*(lag?.36:.96);
+   g.save();g.translate(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u);g.rotate(a[2]);
+   lit(0,0,31*scale,alpha*.76);g.scale(1.75,.18);lit(0,0,51*scale,alpha);g.restore();
+  }
+ }
+ if(!boot||boot.labels>0){
+  g.globalAlpha=power*(boot?.labels??1);g.font='bold '+Math.max(10,Math.round(13*scale))+'px monospace';
+  g.textAlign='center';g.textBaseline='middle';g.strokeStyle='#051322';g.lineWidth=2.6;g.fillStyle='#c9f5ff';
+  for(const [x,y,label] of labels){g.strokeText(label,x,y);g.fillText(label,x,y)}
+ }
+ g.restore();
 }
 function projectorScales(optics,aft){
  const rail=new Path2D(),marks=new Path2D(),taps=new Path2D();
@@ -1368,7 +1488,15 @@ function projectorChargeAngle(t){
   1.26+(Math.PI-1.26)*smoothStep(tail)+.629*tail*(1-tail)**2;
 }
 function projectorIgnition(at=flight.projectorLaunchAt){
- if(at==null)return null;
+ if(at==null){
+  // Restart at the contact scan, bypassing the long launch calibration.
+  const t=simTime-flight.projectorRestoreAt;
+  if(!projectorIntegrity()&&t>=0&&t<projectorRescan){
+   const labels=clamp(t/.32,0,1),wires=clamp((t-.32)/(projectorRescan-.32),0,1);
+   return {age:2.2+1.35*labels+1.45*wires,front:Math.PI,readback:0,focus:1,minor:1,labels,wires};
+  }
+  return null;
+ }
  const elapsed=simTime-at;
  if(elapsed>=projectorStartupSeconds)return null;
  const stage=(start,duration)=>clamp((elapsed-start)/duration,0,1);
@@ -1698,6 +1826,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
   }
   projectorField.minorKey=minorKey;projectorField.minorPath=path;projectorField.spines=spines;
   projectorField.scales=projectorScales(optics,frame.aft);
+  projectorField.races=projectorRaces(optics,frame.aft,w,h);
  }
  if(boot?.front===0){
   // No photons can pass the ignition mask yet. Leave the freshly
@@ -1709,7 +1838,7 @@ function drawCockpitProjector(w,h,frame,layout=false){
  const {rail,marks,taps}=projectorField.scales;
  if(fine>0){
   field.save();field.globalAlpha=motion?1:fine;
-  field.strokeStyle='rgba(136,209,228,'+(.175+(motion?.23*(1-fine):0))+')';field.lineWidth=.81/factor;
+  field.strokeStyle='rgba(136,209,228,'+(.105+(motion?.23*(1-fine):0))+')';field.lineWidth=.81/factor;
   field.stroke(projectorField.minorPath);
   field.lineWidth=1/factor;field.strokeStyle='#b7f2ffb8';field.stroke(marks);
   if(fine<1&&motion){
@@ -1861,6 +1990,9 @@ function drawCockpitProjector(w,h,frame,layout=false){
   clip(field,mask.field);g.globalAlpha=(1-hit*.25)*(1-testLight);g.drawImage(projectorField,0,0);
  }
  g.restore();
+ // The calibrated scales have their own drive. Keep them legible
+ // across the window where we have just attenuated the background net.
+ if(!hit||hit<.8)lightProjectorRaces(g,projectorField.races,w,h,factor,boot,motion);
  if(boot&&boot.front<Math.PI)lightProjectorShell(g,projectorLayer,optics,boot);
  // The reflection stays on the rolled cockpit while the wave travels over
  // the shell. Use the same radiance on the return trip, behind the ink.

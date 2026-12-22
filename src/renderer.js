@@ -627,7 +627,7 @@ class SpaceRenderer{
     return mix(base,painted,closeness*hasRelief);
   }
   uniform bool outerPlate;
-  uniform float cityTime,wickAlarm,paneTime,boothLight;
+  uniform float cityTime,wickAlarm,paneTime,boothLight,pressLoad;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
@@ -1487,6 +1487,63 @@ class SpaceRenderer{
      float facing=max(dot(nn,ray),0.),shine=pow(max(dot(nn,normalize(ray+view)),0.),38.);
      vec3 tint=i!=1?vec3(1.,.78,.55):vec3(.71,.83,1.);
      result+=tint*(paint*(.12+1.62*facing)+.27*shine*facing)*workLamps[i].w/(1.+.55*dot(offset,offset));
+    }
+    if(pressLoad>0.){
+     // Lantern. Cast iron, worn brass and cold rolled steel see a warm
+     // strip light and the much wider blue pressure window. Work in part
+     // coordinates so the tooling marks turn with the socket.
+     vec3 at=eye-fromEye;
+     vec3 bench=(at-vec3(-.54,.82,.067))*1000.;
+     vec2 stock=vec2(loc.x+.21*loc.y-.64*loc.z,loc.y+.32*loc.z)*1000.;
+     float close=1.-smoothstep(1.25,2.5,length(fromEye));
+     // Break up the short repeat of the machining noise on flat panels.
+     vec2 grit=stock+vec2(17.3*caseGrain(stock*.079),8.*caseGrain(stock.yx*.163));
+     float fine=caseGrain(grit*2.4);
+     float pits=caseGrain(grit*.56);
+     float rust=caseGrain(stock*.116);
+     float scrape=caseGrain(stock*vec2(.11,2.6)+rust);
+     vec2 dial=bench.xy-vec2(139.,141.);
+     float radius=length(dial);
+     if(radius<51.6&&abs(bench.z-115.6)<.12){
+      // Red pointer sits above the print and casts a moving penumbra.
+      float sweep=(pressLoad-1.5)*4.712389;
+      vec2 arm=vec2(sin(sweep),cos(sweep)),shadow=dial+vec2(3.,2.);
+      float gap=length(shadow-arm*clamp(dot(shadow,arm),-12.,46.));
+      float mask=1.-.30*(1.-smoothstep(.2,3.8,gap));
+      mask*=1.-.38*smoothstep(43.,52.,radius);
+      float fox=.90+.09*fine+.09*pits-.20*smoothstep(.74,1.,rust);
+      result=paint*vec3(1.11,1.,.91)*fox*mask+.055*max(0.,1.-abs(dial.y-.39*dial.x-34.)/14.);
+     }else{
+      float polish=smoothstep(.28,.68,col.r);
+      float scratch=smoothstep(.78,.93,scrape);
+      float reliefN=(.093-.059*polish)*close;
+      vec3 n=normalize(nn+reliefN*vec3(fine-.5,pits+scrape-1.,rust-.5));
+      vec3 ray=reflect(-view,n);
+      float hot=pow(max(0.,dot(ray,normalize(vec3(.61,.54,.57)))),19.);
+      float cold=pow(max(0.,dot(ray,normalize(vec3(-.36,.70,-.61)))),8.);
+      float strip=exp(-abs(ray.x-.59)*24.)+.53*exp(-abs(ray.x+.53)*18.);
+      float line=exp(-abs(ray.y-.42)*24.);
+      vec3 reflected=vec3(1.,.68,.35)*(.54*strip+hot)+vec3(.45,.69,1.)*(cold+.34*line);
+      float wear=.46+.43*fine+.26*pits+.34*scratch;
+      float oil=(.68+.32*pits+.26*fine+.22*scratch)*(.78+.31*rust);
+      vec3 body=result*(.38+.20*polish)*mix(1.,oil,close);
+      body+=reflected*(.14+.54*polish)*wear;
+      body+=vec3(.32,.19,.11)*smoothstep(.83,.99,pits)*fine*close;
+      // The pressure shoe follows the high point of the seat rail.
+      float height=60.-18.*(pressLoad-1.);
+      float under=1.-smoothstep(0.,18.,abs(bench.y-height));
+      float contact=1.-smoothstep(24.,46.,length(bench.xz));
+      float top=smoothstep(102.,110.,bench.y)*(1.-smoothstep(134.,146.,bench.y));
+      float post=length(abs(bench.xz)-vec2(61.,76.));
+      float corner=1.-smoothstep(14.,27.,post);
+      float joint=1.-smoothstep(0.,20.,min(abs(bench.y-31.),abs(bench.y-106.)));
+      body*=1.-.46*under*contact-.36*joint*corner;
+      body*=1.-.27*top*(1.-smoothstep(19.,40.,length(bench.xz)));
+      float underArm=1.-smoothstep(0.,18.,abs(bench.y-107.));
+      body*=1.-.53*underArm*(1.-smoothstep(14.,21.,length(bench.xz)));
+      body*=.68+.32*smoothstep(-1.,14.,bench.y);
+      result=mix(result*.61,body,close);
+     }
     }
     if(hasRelief>.5&&nn.y>.35&&abs(loc.y-workSurfaceY)<.0045){
      vec2 uv=deckLightUV.xy+loc.xz*deckLightUV.zw;
@@ -2864,6 +2921,7 @@ class SpaceRenderer{
   this.ctx.drawImage(view.canvas,0,0,w,h);
  }
  begin(camera,sky,tint,quality=1,portal=null,star=null,skyExposure=1,systemLighting=null,surfaceTime=null){this.systemLighting=systemLighting;this.distantMines=[];this.stellar=star;this.cam=camera;this.resize(quality);this.particles=[];this.cards=[];this.fields=[];this.holeCloudQuads=[];this.holeActivationQuads=[];this.rays=[];this.jets=[];this.ringMeshes=[];let gl=this.gl;
+  this.canvasShutters=null;
   this.bankLight=this.fog?.shelfWeather?.key&&!systemLighting?fragmentLighting(this.fog.shelfWeather,!!gl):null;
   const life=camera.atmosphere,clearPlate=this.showroom&&sky===null;
   let image=camera.surfacePan!=null?(life?.canvas||Art.image(sky)):null;
@@ -3088,6 +3146,7 @@ class SpaceRenderer{
    gl.uniform1f(this.loc(this.geo,'wickAlarm'),camera.wickAlarm??0);
    gl.uniform1f(this.loc(this.geo,'paneTime'),camera.paneTime??0);
    gl.uniform1f(this.loc(this.geo,'boothLight'),camera.boothLight??0);
+   gl.uniform1f(this.loc(this.geo,'pressLoad'),camera.pressReading==null?0:1+camera.pressReading);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
   const flash=camera.blastLight;
@@ -4032,6 +4091,14 @@ class SpaceRenderer{
    }
    const size=clamp(this.particles[i+6]*h/(2*p.z),1.5,160),x=p.x*w-size/2,y=p.y*h-size/2;
    if(x+size<=0||x>=w||y+size<=0||y>=h)continue;
+   if(this.canvasShutters){
+    // Canvas flight paints glows last. Test the actual leaves drawn this
+    // frame so the widening aperture still admits exterior beacons.
+    const eye=this.cam.eye,ray=V.sub(this.particles.slice(i,i+3),eye),length=V.len(ray);
+    const axis=V.unit(ray);
+    if(this.canvasShutters.some(({mesh,pos,basis,scale})=>
+      orientedMeshContact(mesh,pos,basis,scale,eye,axis,length-.005)))continue;
+   }
    g.drawImage(Art.glow(this.particles.slice(i+3,i+6)),x,y,size,size);
   }
   g.restore();

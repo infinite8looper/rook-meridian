@@ -258,7 +258,7 @@ function stationTabs(){
  const destinations=[['concourse','Concourse'],['dispatch','Dispatch'],['market','Commodity market'],['ships','Ship dealer'],['outfit','Equipment'],['bar','Bar'],['news','News']];
  const tabs=destinations.map(([id,n])=>button(n,'dock:'+id,'tab '+(id===lastPortTab?'active':''))).join('');
  const repairs=p.hull<maxHull()||projectorIntegrity()<1||p.shieldCases&&shieldCaseList().some(c=>c.wear>0)||p.thrusterLocker?.cases?.some(c=>c.wear>0)||Object.values(p.gunWear||{}).some(copies=>copies.some(damage=>damage>0))||p.launcherWear?.some(wear=>wear>0);
- const wrench=!projectorOnline()?button('Repair HUD','service','tab holo-repair','Open repair service · cockpit projector offline'):
+ const wrench=!projectorOnline()?button('Repair HUD','service','tab holo-repair','Open repair service · primary HUD projector offline'):
   repairs?button('🔧︎ Repairs','service','tab','Open repair service for hull, projector and equipment'):
   arrivalReserveOrder()?button('Reserves','service','tab','Replace reserves used on this flight'):'';
  return '<div class="tabs">'+tabs+wrench+'</div>';
@@ -428,7 +428,7 @@ function stationPage(tab,receipt){
   (!residentVisit()?.selected&&letterStop()>=0?letterButton('Meet the shift','crew',false,'smallBtn willow-look'):'')+'</div>'+body;
  if(atWillowSaloon(tab))body=button('Look out over Azure Coast','apron','smallBtn willow-look')+body;
  shell(p.system+' / '+sys().house,p.port||sys().base,body,'<div class="small">'+esc(ship().name)+' &nbsp; / &nbsp; '+load()+' of '+holdSize()+' cargo'+
-  (!projectorOnline()?'<strong class="holo-warning" role="status">HUD offline · No sights or contact labels</strong>':'')+
+  (!projectorOnline()?'<strong class="holo-warning" role="status">Primary projector offline · HUD will launch on backup power</strong>':'')+
   '</div><div class="actions">'+button('Nav map','map','smallBtn')+button('Pilot log','log','smallBtn')+button('Flight menu','pause','smallBtn')+'</div>',stationTabs(),tab==='bar'?(residentRoom()&&!residentRoom().liveBar?'menu':'bar'):'landing');
  if(tab==='concourse')ui.classList.add('landing-concourse');
  if(tab==='bar'&&atQuietHollow())mountQuietWindow();
@@ -657,7 +657,7 @@ function serviceBody(){
   '<strong role="status" class="'+(needsService?'due':'clear')+'">'+(needsService?'Repairs due':'No repairs due')+'</strong></div>'+
   '<div class="bay-readings">'+meter('Hull',p.hull,maxHull())+meter('Projector',projectorIntegrity(),1)+'</div>'+
   (worn?meter('Lowest fitted integrity · '+esc(worn.name),worn.integrity,100):'')+
-  (!projectorOnline()?'<p class="holo-warning">Projector offline. Repair to restore the launch scan, sights and contact labels.</p>':'')+
+  (!projectorOnline()?'<p class="holo-warning">Projector offline. Backup power keeps sights and labels working. Repair the primary for a clear, full-rate HUD.</p>':'')+
   billedService(serviceRepairPlan())+service('repair')+parts+'</div></section>'+
   '<section class="bay-work"><span class="eyebrow">Flight reserves / cr</span>'+stock('bats')+stock('bots')+
   '<h2>Ammunition</h2>'+['missiles','mines','cm'].map(service).join('')+nullRoundCounter()+'</section>'+

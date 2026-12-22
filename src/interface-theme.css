@@ -613,9 +613,30 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .hearth-inspecting .actions:not(.beckford-controls)>button:not([data-action^="hearth:view-"]){display:none}
 .hearth-inspecting .hearth-inspection-readout{display:block;color:var(--amber);margin-bottom:.4rem}
 .hearth-inspecting .actions{gap:.3rem}
+/* Leave the task lamp clear and the dial legible during a loaded pull. */
+.hearth-inspecting:has([data-action="refuge:stroke"]) .hearth-top>div{display:none}
+.hearth-inspecting:has([data-action="refuge:stroke"]) .hearth-top{justify-content:flex-end}
+@media(max-height:480px){
+ .hearth-inspecting:has([data-action="refuge:stroke"]) .hearth-dialogue{padding:6px 9px}
+ .hearth-inspecting:has([data-action="refuge:stroke"]) .hearth-inspection-readout{font-size:14px;margin-bottom:4px}
+ .hearth-inspecting:has([data-action="refuge:stroke"]) .actions button{font-size:13px;min-height:44px;padding:6px}
+}
 .hearth-dialogue .lantern-slip{max-width:55ch;line-height:1.38;font-size:clamp(14px,1.1vw,17px);margin:0 0 .6rem;color:#ede2ca}
 .hearth-inspecting .lantern-slip{flex:1 0 100%}
 .hearth-inspecting .hearth-dialogue:has(.lantern-slip){width:min(40vw,36rem);max-height:70vh;overflow:auto}
+/* On a short flight deck keep the two routes and the return visible.
+   Only a long note needs to scroll. Greyhaven's slip sits outside .actions. */
+@media(orientation:landscape) and (max-height:580px){
+ #ui.hearth-inspecting:has(.actions>.lantern-slip){padding:7px max(9px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));justify-content:flex-end}
+ .hearth-inspecting:has(.actions>.lantern-slip) .hearth-top{position:absolute;right:max(9px,env(safe-area-inset-right));top:7px}
+ .hearth-inspecting:has(.actions>.lantern-slip) .hearth-top>div{display:none}
+ .hearth-inspecting .hearth-dialogue:has(.actions>.lantern-slip){display:flex;flex-direction:column;width:min(40vw,calc(43vw - env(safe-area-inset-left)));max-height:100%;padding:8px 10px}
+ .hearth-inspecting .hearth-dialogue:has(.actions>.lantern-slip) .hearth-inspection-readout{flex:none;font-size:14px}
+ .hearth-inspecting .actions:has(>.lantern-slip){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:stretch;min-height:0}
+ .hearth-inspecting .actions:has(>.lantern-slip) button{font:600 13px/1.12 var(--sans);min-height:44px;padding:4px;text-align:center}
+ .hearth-inspecting .actions>.lantern-slip{grid-column:1/-1;overflow:auto;font-size:clamp(13px,4vh,14px);line-height:1.2;margin:0 0 3px}
+ .hearth-inspecting .actions>.lantern-slip~[data-action="refuge:desk"]{grid-column:1/-1}
+}
 .hearth-inspecting .actions button[hidden]{display:none}
 .hearth-inspecting .actions button{padding:.35rem .55rem}
 @media(pointer:coarse){.hearth-inspecting .actions button{min-height:42px}}
@@ -806,14 +827,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 .flight-console .console-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:auto;touch-action:pan-y;align-content:start;max-height:52vh}
 .deck-center .console-grid{flex:1;min-height:0;max-height:none}
 .console-grid>button,.console-mount button{min-height:36px}
-.track-scope{grid-column:span 2;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:1px .5em;min-width:0;padding:2px 6px;background:#06181b;color:#bddad3;font-size:14px}
+.track-scope{grid-column:span 2;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:1px .5em;min-width:0;padding:1px 6px;background:#06181b;color:#bddad3;font-size:14px;line-height:16px}
 .track-scope span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.track-scope strong{grid-column:2;white-space:nowrap;color:#f4d29b;font-variant-numeric:tabular-nums}
+.track-scope span:empty{display:none}
+.track-scope strong{grid-column:2;color:#f4d29b;font-variant-numeric:tabular-nums}
 .track-scope::before{content:"";flex:none;width:.57em;height:.57em;border-radius:50%;background:#3e5553}
 .track-scope[data-state=held]::before{background:#a07548}
 .track-scope[data-state=pulse]::before{background:#ffe7ab;box-shadow:0 0 6px 2px #fdad53}
-.console-grid button[data-stock]::after{content:' ×' attr(data-stock);color:#e9c887}
-.console-grid button[data-discharge]::after{content:' ' attr(data-discharge) ' of ' attr(data-stock);white-space:nowrap}
+/* The combat glass has four 36px rows. Reserve the second line for a
+   live count so "Shield battery" and a full rack fit the same key. */
+.console-grid:has(>.track-scope)>button{padding:1px 4px;font:600 14px/16px var(--sans)}
+.console-grid button[data-stock]::after{display:block;content:'×' attr(data-stock);font:600 14px/16px var(--mono);color:#e9c887;white-space:nowrap;pointer-events:none}
+.console-grid button[data-discharge]::after{content:attr(data-discharge) ' of ' attr(data-stock)}
+.console-grid button[data-stock]:disabled{opacity:.72;background:#0b1c1e}
 .flight-console [data-action^="flighthold:"]{touch-action:none;user-select:none;-webkit-user-select:none}
 .console-lateral{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:4px;flex:none;margin-bottom:4px}
 .console-lateral button{color:#abe4d8;min-height:36px;padding:2px 0}
@@ -1455,7 +1481,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  #ui.flight>.tele .shipname,#ui.flight>.gear>.minilabel{display:none}
  #ui.flight>.external-instruments>.flight-console[data-open=true]{background:#07191c;max-height:min(68vh,calc(100dvh - 88px));display:flex;flex-direction:column}
  #ui.flight>.external-instruments .console-grid{max-height:none;min-height:0;flex:1}
- .flight-console .console-grid button[data-discharge]::after{display:block;white-space:normal;pointer-events:none}
  /* An open console owns the side of the screen it covers. */
  #ui.flight:has(>.external-instruments>.flight-console[data-open=true])>:is(.obj,.gear){visibility:hidden}
  /* Looking aft: the mode strip and status panels stand clear of the sill and its return switch. */
@@ -1522,7 +1547,27 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  #ui.flight:has(.deck-stage)>#rell-link button{font-size:12px;line-height:1.15;padding:3px;white-space:normal}
  #ui.flight>.obj{max-width:26vw}
  #ui.flight>.external-instruments>.flight-console[data-open=false]{position:absolute;top:-45px;right:250px}
+ /* A full Combat panel needs five touch rows, including the page tabs.
+    Leave the hull, shield and power indicators beside it in chase view. */
+ #ui.flight>.external-instruments:has(.track-scope){top:58px;right:max(7px,env(safe-area-inset-right))}
+ #ui.flight>.external-instruments>.flight-console[data-open=true]:has(.track-scope){
+  width:min(460px,calc(100vw - 186px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height:calc(100dvh - 58px - max(6px,env(safe-area-inset-bottom)))
+ }
+ #ui.flight:not([data-aft]):has(>.external-instruments .track-scope){
+  --combat-rail:clamp(161px,calc(100vw - 486px - env(safe-area-inset-left) - env(safe-area-inset-right)),245px);
+  &>:is(.tele,.comms){left:max(6px,env(safe-area-inset-left));width:var(--combat-rail);padding:5px;overflow-y:auto;pointer-events:auto;touch-action:pan-y}
+  &>.tele{bottom:56px;max-height:40dvh}
+  &>.tele .meter{margin-top:2px}
+  &>.tele .speed,&>.tele .speed small{margin-top:2px;line-height:1.1;padding-top:1px}
+  &>.comms{top:58px;bottom:auto;transform:none;max-height:calc(60dvh - 118px);font-size:12px;line-height:1.2}
+  &~#toast{top:8px;left:27vw;transform:none;max-width:calc(73vw - 236px);padding:6px;font-size:12px}
+ }
  #ui.flight>.gear small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:640px){
+ .external-instruments .console-grid:has(>.track-scope)>button{font-size:13px;padding-inline:1px}
+ .external-instruments .track-scope{font-size:12px;padding-inline:2px}
 }
 
 /* Keep a clear band around the rear sight on short phones. The lower

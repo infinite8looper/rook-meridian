@@ -296,9 +296,9 @@ function wayfarerHelmControl(){
     mode!=='flight'||p.port||warp||transit||flight.sequence||flight.localCourse||
     flight.berthQueued||flight.gateQueued||flight.dockingWait||heldDockOrder())return;
  const order=(key,label,e)=>{
-  const active=currentManeuver();
-  if(!e||e.dead||e.docked||e.id===flight.auto&&active===key||key==='dock'&&concordGateRestriction(e)||
-     !pilotControlState(key,e,active).available)return;
+  if(!e||e.dead||e.docked||key==='dock'&&concordGateRestriction(e))return;
+  const state=pilotControlState(key,e,currentManeuver());
+  if(!state.available||e.id===flight.auto&&state.selected)return;
   return {key,label,id:e.id,action:['wayfarerhelm:'+key,m.step,ring?'ring':s.leg,e.id].join('/')};
  };
  if(ring)return order('dock','Dock at Greyhaven',laneRoutePort('Leeds'));
