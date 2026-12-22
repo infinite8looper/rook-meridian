@@ -1,0 +1,60 @@
+{
+  "tool": "built-in ImageGen",
+  "base": "9b5110cc",
+  "format": "Full-frame WebP using cwebp -m 6 -q 93 -sharp_yuv",
+  "shots": {
+    "key": {
+      "asset": "assets/art/brass-spire-key.webp",
+      "inputs": [
+        "assets/art/brass-spire-hold.webp at base",
+        "assets/art/slate-night-watch.webp at base"
+      ],
+      "prompt": "A single cinematic widescreen 16:9 frame for the original space adventure Rook Meridian. Closely match the realism, dense painted detail, fine textures, warm brass work light and violet shadows of the supplied art. Image 1 is the set and blocking. Paint the moment BEFORE they lift the lid. The same huge battered navy titanium flight case in the lower right is fully CLOSED with fitted worn metal lid, hinges at right, twin latches, no visible contents or tag. Exactly three principal adults. Use image 2 only as a strict cast and clothing sheet to keep identities consistent. Rook (curly brown hair, scratched cheek, weathered patterned dark hoodie and harness) crouches on the left and looks across at Kade as if asking a quiet question. Kade (short cropped black hair, dark blue flight suit, worn cream rigid shoulder caps, two leather straps) kneels opposite him with one hand resting naturally on the closed lid. She looks back at Rook, thoughtful about her history with Onda. Onda (older, red scarf, gray temples, striped shoulders) waits behind them at left by the suit rack inspecting a little metal key. Keep hands anatomically correct and simple, coherent posture and scale, believable equipment. Preserve cargo hold setting image 1 including pipes, suits, catwalk, open view of purple space, cargo hoist, stacked crates, metal lamp on arm. Faces large and sharp, in middle 70% so fit game screen. Full bleed high quality finished narrative illustration, no typography, UI, subtitles, watermark, panels, letterbox or gradient."
+    },
+    "velvet": {
+      "asset": "assets/art/brass-spire-velvet.webp",
+      "inputs": [
+        "key",
+        "assets/art/brass-spire-hold.webp at base"
+      ],
+      "prompt": "A single widescreen 16:9 cinematic narrative painting for Rook Meridian. Depict the next beat of this scene. Image 1 defines the cast, exact faces, clothing, lighting, set, colors and details. Image 2 defines the construction and hinge position of the same titanium shipping case when OPEN. Create a new camera shot in the same cargo bay. Match the quality, intricate dark scuffed metal, realism, sharp detail, emotional subtlety, warm brass light and cold blue ambience. Ensure natural body poses, connected clothing, anatomically correct hands. No lettering beyond what is explicitly requested. No captions, UI, text overlays, black bars or borders. Insert shot looking steeply down and into the newly opened case from just above the inspector's shoulder. The subject is the ABSENCE of a missing book. A worn, sharply defined, flat rectangular impression and a thin crease in the deep royal-blue velvet plush exactly where a very large book was removed, lighter nap in the shape of the missing book. The case contains ABSOLUTELY NOTHING, just a sunken empty velvet recess. The warm circular pool from the inspection lamp picks up tiny fibers, dust, ridges of crushed velvet. Highly tactile. Focus on the entire empty rectangular bed of the case with the brass and titanium hardware, dark upright lid on the right. A hint of dark worn hoodie sleeve from Rook at left edge and empty dark cargo bay beyond. No tag, no triangle, no card, no book, no people or hands in the field of view."
+    },
+    "hold": {
+      "asset": "assets/art/brass-spire-hold.webp",
+      "inputs": [
+        "key",
+        "assets/art/brass-spire-hold.webp at base"
+      ],
+      "prompt": "A single widescreen 16:9 cinematic narrative painting for Rook Meridian. Depict the next beat of this scene. Image 1 defines the cast, exact faces, clothing, lighting, set, colors and details. Image 2 defines the construction and hinge position of the same titanium shipping case when OPEN. Create a new camera shot in the same cargo bay. Match the quality, intricate dark scuffed metal, realism, sharp detail, emotional subtlety, warm brass light and cold blue ambience. Ensure natural body poses, connected clothing, anatomically correct hands. No lettering beyond what is explicitly requested. No captions, UI, text overlays, black bars or borders. Image 2's angle is ideal. Show the moment of discovery in the open case. The small object in the blue velvet recess must be a rectangular paper inspection slip (instead of a triangular tag). A palm-sized wide manila freight ticket, twice as wide as tall, perforated upper edge, dark teal stripe across its top, blue scribble on left and one clearly stamped hollow red triangle at right on its face. No legible writing. No string. Kade in the exact flight suit, cropped black hair and shoulder plates of image 1 leans down, pointing with ONE index finger toward it, several inches away without touching, her other arm braced on the far side. Rook peers at the ticket. Behind them old Onda in his scarf has lowered his key and is listening to a report. Keep the original lamp and foreground grouping. The ticket must be visible in the light close to center-right, about 66% across the frame and 69% down."
+    },
+    "first tally study": {
+      "asset": null,
+      "inputs": [
+        "key",
+        "assets/art/brass-spire-hold.webp at base"
+      ],
+      "prompt": "A single widescreen 16:9 cinematic narrative painting for Rook Meridian. Depict the next beat of this scene. Image 1 defines the cast, exact faces, clothing, lighting, set, colors and details. Image 2 defines the construction and hinge position of the same titanium shipping case when OPEN. Create a new camera shot in the same cargo bay. Match the quality, intricate dark scuffed metal, realism, sharp detail, emotional subtlety, warm brass light and cold blue ambience. Ensure natural body poses, connected clothing, anatomically correct hands. No lettering beyond what is explicitly requested. No captions, UI, text overlays, black bars or borders. Close conversation shot at chest height after finding the slip. Center an intimate, sober three-shot. Left edge, Elias Rook in profile, his curly brown hair and cheek scratch, looking to the right. Center is Lieutenant Onda with the red scarf from image 1. He is holding a small horizontal cream-colored rectangular paper pass at chest level, looking down, thumb resting on one corner, quietly emotional with relief and sorrow. We see only its back with six tiny graphite tick marks. On the right, Kade in her cream armor caps and navy flight suit, gazing at Onda with concern. They are deciding whether to reveal the identity of a witness. Accurate eyelines. Bright expressive eyes catching warm light. Faces in middle two thirds of frame. Behind them the familiar suit rack, catwalk, armature, and violet view to space beyond the bay. Open empty case low in foreground barely in shot. No other papers. No lettering, no triangle, no book."
+    },
+    "tally": {
+      "asset": "assets/art/brass-spire-tally.webp",
+      "inputs": [
+        "first tally study"
+      ],
+      "prompt": "Precise single-detail edit to this 16:9 illustration. Inspect the cream paper pass in the older man's hands. It has a row of five fine diagonal tick marks. KEEP THOSE FIVE EXACTLY. Add ONE MORE separate fine diagonal pencil stroke on the card, to the RIGHT of that group with a clear wider gap before this last mark, between the group and the right thumb. The total must be SIX tally strokes on the pass, grouped as five plus one  /////   / . Keep the same length, thickness and slant. This exact count is crucial to the plot. No letters or numbers. Everything else should stay the same with all the fine detail. Keep the three faces, gloved hands, framing, card size and paper texture, lighting, costumes and exact environment unchanged."
+    },
+    "pegs": {
+      "asset": "assets/art/brass-spire-pegs.webp",
+      "inputs": [
+        "assets/art/arch-empty-chair.webp at base",
+        "key"
+      ],
+      "prompt": "One 16:9 cinematic illustration for the original space adventure Rook Meridian. Show a different corner of the same space station workshop in image 1 with close continuity in the setting and cast. Sumi (the older Japanese female worker with tied back gray hair and apron over rolled gray work shirt, near the kettle in image 1) and Elias Rook (the curly-haired male pilot at left in image 1, also in image 2 for detailed likeness and clothing) are the ONLY two people present. They stand in quiet conversation by the coat pegs. Close medium shot at eye level in warm light. Rook on the left in profile, Sumi right of center turning to him with a small, sad, fond smile, clear view of her lived-in face, faint paint smears on her apron, arms resting comfortably. The subject of their conversation, clearly visible between them under a brass lamp at shoulder height: a horizontal painted dark green wooden board bolted to the bulkhead with a row of iron coat hooks holding a few worn work jackets in ochre, faded blue, and rust. On the right end of the board a single conspicuous bent nail in place of a coat hook. That one is empty with a blank space under it. A short carpenter's pencil, old open green paint tin and used brush rest on a narrow shelf. Through a small side window at upper left the same violet starfield, exterior cranes and metalwork. Detailed scuffed tools, rivets, soft ambient blue light, exactly the rich tactile narrative painting style and realism of the references, natural anatomy. Full bleed. No letters or text, no other people, no UI, no chest, no picture frames, no black bars."
+    }
+  },
+  "shipStudy": {
+    "asset": "heron-study.webp",
+    "role": "Concept art only. Regenerate gameplay previews with scripts/render-previews.mjs --only spire-watch.",
+    "input": "Live spire-watch cockpit capture before adding the crests, wheelhouse and signal lights.",
+    "prompt": "Paint over ONLY the freight spaceship at the center of this supplied screenshot. Keep everything else, the outside silhouette, pose, perspective, exact placement, proportions and framing of the ship completely unchanged. This is an art direction study for upgrading a live game model, must be practical to build in 3D. Make the ship an extraordinarily detailed tactile and weathered VIP decoy freighter called Glass Heron. Keep the same four cylindrical green and ivory cargo holds with black seals down the flank. The fourth at rear sits just under the bridge. Replace the crude flat plastic look with precision cast structural surfaces, warm ivory and rich green painted metal, brushed dark steel, umber shadows and gold accents. Add a prominent circular gold crest with a sharp geometric gold heron in flight on a black enamel field, mounted over the hatches on the holds. Gold double pinstripe, recessed conduits, stenciled ship numbers, intricate hull seams, vents, running lights, wear and bolts. Give the boxy raised bridge understated chamfered corners, amber cabin lighting, small twin roof signal lanterns in housings and delicate antennas. Render as beautiful and detailed as a film miniature. No new UI. No changes to the cockpit framing."
+  }
+}

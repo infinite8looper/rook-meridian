@@ -132,6 +132,15 @@ function prepareNextProjectorHull(w,h){
   hullWireSections(shape.mesh);return;
  }
 }
+// Keep the lock legible in both the canopy and projector passes. Only
+// discard an incidental rock caption when the selected hull actually
+// crosses the sightline. Open space between hull sections still counts.
+function rockBehindLock(rock,lock,eye){
+ if(!lock||!eye||!isFlightVessel(lock)||!(lock.scale>0)||lock.model==null)return false;
+ const ray=V.sub(rock.pos,eye),range=V.len(ray);
+ if(range<=rock.r)return false;
+ return !!vesselSurfaceContact(lock,eye,V.mul(ray,1/range),range-rock.r);
+}
 function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pass){
  const ink=!pass?.captionsOnly;
  // Only the local aircraft and harbor beacon share the pad camera.
@@ -249,7 +258,7 @@ function drawProjectorContacts(g,w,h,coverage,optics,labels=g,printed,signal,pas
   // A resolved fragment can slip from the glass onto a pillar or the
   // console. Keep the same range cue there, after navigational contacts.
   if(e.kind==='rock'&&!primary){
-   if(!shape||apparent<6||q.z<1||q.z>1600)continue;
+   if(!shape||apparent<6||q.z<1||q.z>1600||rockBehindLock(e,selected,eye))continue;
    candidates.push({anchors,color:'#c3e4ea',text:'Rock',rank:3,range:dist(flight.pos,e.pos),rock:true});
    continue;
   }

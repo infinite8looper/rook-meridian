@@ -176,3 +176,56 @@ for(const [leg,start,place] of [[1,'updateSerpentFlight(s)','Slate Landing launc
   assert.ok(run("mode==='flight'&&p.hull>0&&p.credits===funds"));
  });
 }
+
+function watchPilot(){
+ const run=wagerVisit();
+ run(`p=newPilot('classic');Object.assign(p,{chapter:7,system:'Chugoku',port:null,
+  mission:{source:'story',index:7,step:4,n:0,system:'Chugoku',yardRevision:2}});
+  spawnLocal(false,{e:{kind:'hole',portalIndex:0},previous:'Honshu',axis:[0,0,1]});enterFlight();
+  const leader=()=>yardShip('heron'),arrival=()=>expeditionState().spireArrival;
+  const shipCourse=()=>V.basis(leader().yaw,leader().pitch,leader().roll);
+  const leadForward=()=>V.dot(shipCourse()[2],V.unit(V.sub(spireMooring,leader().pos)));`);
+ return run;
+}
+
+test('the untouched western exit coasts to a hold with all three flashes ahead and the freighter facing its berth',()=>{
+ const run=watchPilot();
+ run(`const initial=flight.pos.slice(),light=[];
+ let bright=false,closest=Infinity;
+ for(let i=0;i<1600&&!arrival().inbound;i++){
+  updateFlight(1/30);
+  for(const e of expeditionShips())closest=Math.min(closest,dist(e.pos,flight.pos));
+  if(leader().signalFlash&&!bright){
+   const delta=V.sub(leader().pos,flight.pos);
+   light.push([V.dot(flight.direction[2],V.unit(delta)),V.len(delta),flight.speed,leadForward(),simTime]);
+  }
+  bright=leader().signalFlash;
+ }`);
+ assert.ok(run('arrival().inbound&&closest>60&&dist(initial,flight.pos)>1&&dist(initial,flight.pos)<60'));
+ assert.equal(run('light.length'),3);
+ assert.ok(run('light.every(([dot,d,v,heading],i)=>dot>.95&&d>140&&d<240&&v<1&&heading>.99999&&Math.abs(light[0][4]+i*.75-light[i][4])<.04)'));
+});
+
+test('the port signal uses the physical lamp on the same hull that collides and docks',()=>{
+ const run=watchPilot();
+ run(`const e=leader(),hull=vesselHullMesh(e),glints=[];
+ arrival().signalAge=.1;moveSpireWing(e,expeditionState(),.01);
+ const view={cam:{eye:flight.pos},cache:new Map(),mesh(k,f){if(!this.cache.has(k))this.cache.set(k,{m:f()})},
+  glow(point,color){if(color==='#fff2ca')glints.push(point)}};
+ drawShip(43,e.pos,e.scale,shipCourse(),null,0,view,false,e.signalFlash,0,null,null,0,e);
+ const lamps=hullSignalSockets(hull),portLamp=lamps.find(l=>l.side<0);
+ const contact=mountToWorld(portLamp.pos,e.pos,shipCourse(),e.scale);`);
+ assert.ok(run("view.cache.get('glass-heron')?.m===hull&&hull===vesselHullMesh({model:43,spireFreighter:true})"));
+ assert.ok(run('hull!==vesselHullMesh({model:43})&&hull.p.length>Models.ship(43).p.length'));
+ assert.ok(run('hull.p.every(Number.isFinite)&&hull.n.every(Number.isFinite)&&hull.c.every(Number.isFinite)'));
+ assert.ok(run('lamps.length===2&&glints.length===1&&dist(glints[0],contact)<1e-6'));
+});
+
+test('manual throttle survives the watch and Continue retains the two ships and lamp timing',()=>{
+ const run=watchPilot();
+ run(`flight.throttle=.32;
+ for(let n=0;n<20;n++)updateFlight(.05);
+ const speed=flight.speed,where=leader().pos.slice(),pilot=flight.pos.slice();
+ arrival().signalAge=.84;resume();`);
+ assert.ok(run('speed>10&&dist(leader().pos,where)<.001&&dist(flight.pos,pilot)<.001&&arrival().signalAge===.84'));
+});

@@ -5623,15 +5623,17 @@
     print(.13,.72,3.61,.42,ink);
     stamp('QL',-1.52,.87,.047,'#e8d4a8');
     for(let i=0;i<38;i++)print(-.67+i*.065,.72,.015+.035*rand(),.28,'#e5cc98',1,.04);
-    const triangle=[[1.52,-.53,.047],[.98,.33,.047],[.44,-.53,.047]];
+    // From the crew's side of the ticket, +X reads left. The witness
+    // signed on the left of the red inspection mark in the open case.
+    const triangle=[[-1.52,-.53,.047],[-.98,.33,.047],[-.44,-.53,.047]];
     for(let i=0;i<3;i++)tube(m,triangle[i],triangle[(i+1)%3],.039,.039,red,8);
-    print(-.98,-.23,.18,.18,red);
-    for(const y of [.23,.04,-.15,-.54])print(.82,y,2.07,.013,'#937b5a');
+    print(.98,-.23,.18,.18,red);
+    for(const y of [.23,.04,-.15,-.54])print(-.82,y,2.07,.013,'#937b5a');
     for(let i=0;i<22;i++)print(-1.54+i*.148,-.81,.073,.076,ink);
     const hand=roll?[[0,0],[.19,.59],[.31,.03],[.09,.2],[.55,.23],[.49,.06],[.78,.61],[.57,.28],[.93,.5],[.56,.27],[.88,.04],[1.02,.19]]:
       [[0,0],[.16,.54],[.21,.23],[.48,.56],[.35,.01],[.68,.33],[.53,.09],[.75,.04],[.85,.42],[.67,.43],[1.12,.48],[.94,.43],[.84,-.03],[1.18,.21]];
     for(let i=1;i<hand.length;i++){
-      const point=([x,y])=>[.01-x*1.47,y-.47,.05];
+      const point=([x,y])=>[1.63-x*1.47,y-.47,.05];
       tube(m,point(hand[i-1]),point(hand[i]),.018,.014,'#213667',6);
     }
     for(const y of [.84,.27,-.3,-.87])print(-.11,y,3.43,.015,ink,-1);

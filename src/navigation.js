@@ -1205,7 +1205,7 @@ function rockBypass(craft,rock,forward,horizon,margin,fallback,bodies=null){
  return V.add(craft.pos,V.mul(chosen.ray,reach));
 }
 function autopilotObstacle(auto,f,goal=auto.pos){
- const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;f.miningDetour=false;
+ const held=f.trafficHold;f.trafficHold=null;f.orbitalDetour=false;f.miningDetour=false;f.avoidJets=false;
  // Keep the selected destination. Test nearby traffic and solid geometry
  // against the leg we actually intend to fly through the belt.
  const passage=p.system==='Alaska'?freightCutBearing(f.pos,auto,f.autoMode):
@@ -1222,6 +1222,24 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  const horizon=Math.min(d,Math.max(780,260+f.speed*3.5)),padding=Math.min(60,16+f.speed*.13);
  let first=Infinity,waypoint=null,rock=null,nearSweep=null,crossing=null,fittedRadius;
  const plannedSpeed=Math.max(f.speed,Math.min(ship().speed,d));
+ // After a course change the ship keeps drifting under the new thrust.
+ // The drive sheds speed exponentially, so braking carries it up to v/2.4
+ // along the old heading even when the new sightline misses a rock.
+ const coast=f.speed>30&&f.vel&&V.dot(f.vel,forward)<f.speed*.98?V.unit(f.vel):null;
+ let brakeAt=f.speed/2.4,brakePoint=null;
+ function checkDrift(e){
+  const t=raySphere(f.pos,coast,e.pos,e.r+padding);
+  if(t===null||t>=brakeAt)return;
+  const offset=V.sub(e.pos,f.pos);
+  if(V.dot(offset,coast)<=0)return;
+  // If the stopping point is inside the margin, turn outwards under
+  // braking before resuming a tangent. Thrust facing the obstacle would
+  // continue to tighten the turn through its surface.
+  const inward=V.unit(offset),side=V.sub(forward,V.mul(inward,V.dot(forward,inward)));
+  const steer=V.len(side)>.001?V.sub(V.unit(side),V.mul(inward,.35)):V.mul(inward,-1);
+  brakePoint=V.add(f.pos,V.mul(steer,e.r+padding));
+  brakeAt=t;
+ }
  function clearanceRadius(){return fittedRadius??=fittedPilotSweep(f.pos,f.pos,f).radius}
  function fittedPath(){
   if(!nearSweep){
@@ -1246,7 +1264,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
   }
   // Even a narrow obstruction needs full steering lead at cruise speed.
   waypoint=tangentFlightPoint(center,radius,f.pos,forward,padding,globe);
-  rock=null;first=entry;f.orbitalDetour=globe;f.miningDetour=false;
+  rock=null;first=entry;f.orbitalDetour=globe;f.miningDetour=false;f.avoidJets=false;
   return true;
  }
  // Use the active atmosphere list so secondary stars and newly surveyed
@@ -1325,10 +1343,13 @@ function autopilotObstacle(auto,f,goal=auto.pos){
    // than the much wider braking margin of a fixed asteroid.
    const closing=V.sub(V.mul(forward,plannedSpeed),e.vel);
    const t=V.dot(V.sub(e.pos,f.pos),closing)/Math.max(1,V.dot(closing,closing));
-   if(t>0&&t*plannedSpeed<=horizon&&skirt(V.add(e.pos,V.mul(e.vel,t)),e.r,null,null,false,clearanceRadius()+2))
+   if(t>0&&t*plannedSpeed<=horizon&&skirt(V.add(e.pos,V.mul(e.vel,t)),e.r,null,null,false,clearanceRadius()+2)){
     f.miningDetour=!!e.miningDrifter;
+    f.avoidJets=t<1/2.4;
+   }
   }else if(e.kind==='rock'||e.kind==='station'||e.kind==='planet'){
    const radius=e.avoidRadius||(hasFixedBerth(e)?berthBodyRadius(e):e.r);
+   if(coast&&e.kind==='rock'&&!e.miningCell&&!e.outerRockCell&&!e.avoidRadius)checkDrift(e);
    if(skirt(e.pos,radius,null,null,e.kind==='planet'&&(e.avoidRadius||e.r>10000))){
     f.miningDetour=!!(e.miningCell||e.outerRockCell&&chartedAster());
     if(e.kind==='rock'&&!f.miningDetour&&!e.avoidRadius)rock=e;
@@ -1345,6 +1366,7 @@ function autopilotObstacle(auto,f,goal=auto.pos){
  if(rock)waypoint=rockBypass(f,rock,forward,horizon,padding,waypoint);
  else delete f.rockPass;
  if(crossing){f.trafficHold=crossing.id;f.orbitalDetour=false;return waypoint||goal;}
+ if(brakePoint){f.orbitalDetour=false;f.avoidJets=true;return brakePoint}
  if(passage&&!waypoint){f.orbitalDetour=dist(f.pos,passage)>850;return passage}
  return waypoint||(chartedWalker()?walkerPassage(auto,f,goal):null);
 }
@@ -1426,14 +1448,8 @@ function coupleFormation(leader,entry){
   V.mul(lane.axis,-(vesselReach(leader)+pilotModelRadius()+16)):
   V.add(V.mul(basis[0],entry.gridRings||entry.scale>1&&entry.scale<36?-9:-36),V.mul(basis[2],-54));
  transit={e:entry,lane:true,formation:leader.id,path:lane,age:lane.age,startAge:lane.age,align:0,duration:lane.duration,axis:lane.axis,offset:V.sub(f.pos,leader.pos),slot,yaw:f.yaw,pitch:f.pitch,roll:f.roll};
- // A pilot arriving abreast or ahead can otherwise interpolate through
- // the leader. Bow the relative path out on the near side of the hull.
- const start=transit.offset,delta=V.sub(slot,start),clearance=vesselReach(leader)+pilotModelRadius()+5;
- if(segmentGap(start,slot,[0,0,0])<clearance){
-  const axis=V.unit(delta),near=V.sub(start,V.mul(axis,V.dot(axis,start)));
-  const side=V.len(near)>.01?V.unit(near):basis[0];
-  transit.bypass=V.mul(side,clearance+10);
- }
+ // The shortest straight join can pass through the leader's hull.
+ if(segmentGap(transit.offset,slot,[0,0,0])<vesselReach(leader)+pilotModelRadius()+5)transit.bypass=true;
  f.controlBank=0;
  f.auto=null;f.autoMode='formation';f.cruise=false;f.charge=0;f.engineKill=false;
 }
@@ -1441,22 +1457,30 @@ function updateFormationLane(dt){
  const t=transit,leader=getE(t.formation),lane=t.path;
  if(!leader||!getE(lane.entry)||!getE(lane.exit)||laneOffline(t.e)||leader.npcLane!==lane&&lane.age<lane.duration){releaseDisruptedLane();return true;}
  t.age=nextLaneAge(lane,dt);const pose=npcLanePose(lane,t.age),elapsed=t.age-t.startAge,a=clamp(elapsed/.6,0,1),blend=smoothStep(a),f=flight;
- let offset=V.mix(t.offset,t.slot,blend),drift=V.mul(V.sub(t.slot,t.offset),6*a*(1-a)/.6);
+ const blendRate=6*a*(1-a)/.6;
+ let offset=V.mix(t.offset,t.slot,blend),drift=V.mul(V.sub(t.slot,t.offset),blendRate);
+ if(t.bypass&&a<1&&V.len(t.offset)>.001){
+  // Change bearing and range separately. A fixed sideways bow peaks at
+  // half-time, too early when joining a long transport from far ahead.
+  // Differentiate both terms to keep velocity in sync with the path.
+  const start=V.len(t.offset),end=V.len(t.slot),radius=start+(end-start)*blend;
+  const radial=V.unit(t.offset),along=V.dot(radial,t.slot),side=V.sub(t.slot,V.mul(radial,along));
+  const tangent=V.len(side)>.00001?V.unit(side):lookAt([0,0,0],radial).basis[0];
+  const angle=Math.atan2(V.len(side),along),c=Math.cos(angle*blend),s=Math.sin(angle*blend);
+  const ray=V.add(V.mul(radial,c),V.mul(tangent,s)),turn=V.sub(V.mul(tangent,c),V.mul(radial,s));
+  offset=V.mul(ray,radius);
+  drift=V.add(V.mul(ray,(end-start)*blendRate),V.mul(turn,radius*angle*blendRate));
+ }
  if(t.joinDrift&&a<1){
   const delta=V.sub(t.slot,t.offset),side=V.sub(delta,V.mul(t.axis,V.dot(delta,t.axis)));
   const delay=a*a*(1-a)*(1-a),rate=2*a*(1-a)*(1-2*a)/.6;
   offset=V.add(V.sub(offset,V.mul(side,2*delay)),V.mul(t.joinDrift,elapsed*(1-a)**2));
   drift=V.add(V.sub(drift,V.mul(side,2*rate)),V.mul(t.joinDrift,(1-a)*(1-3*a)));
  }
- if(t.bypass&&a<1){
-  offset=V.add(offset,V.mul(t.bypass,16*a*a*(1-a)*(1-a)));
-  drift=V.add(drift,V.mul(t.bypass,32*a*(1-a)*(1-2*a)/.6));
- }
  f.pos=V.add(pose.pos,offset);f.vel=V.add(pose.vel,drift);f.speed=V.len(f.vel);
  // Turn toward the lane itself. The NPC's own interpolated yaw can
  // cross the opposite bearing mid-capture and flip the pilot's view.
- const yaw=Math.atan2(t.axis[0],t.axis[2]),pitch=Math.asin(clamp(t.axis[1],-1,1));
- f.yaw=t.yaw+normAngle(yaw-t.yaw)*blend;f.pitch=t.pitch+(pitch-t.pitch)*blend;f.roll=t.roll*(1-blend);f.direction=V.basis(f.yaw,f.pitch,f.roll);f.boost=true;
+ alignTransit({startYaw:t.yaw,startPitch:t.pitch,startRoll:t.roll},f,blend,t.axis,0);f.boost=true;
  interruptBeringPilot(t);if(t.raidCoast)return true;
  if(t.age>=lane.duration){rememberIronmereLaneExit(t.e,getE(lane.exit));transit=null;f.boost=false;f.auto=isHostile(leader)?null:(getE(t.follow)||leader).id;f.autoMode=f.auto?'formation':null;f.throttle=clamp(f.speed/ship().speed,0,1);exitAshbyLane(t.e);finishIsarLane(t.e);exitCustodyLane(t.e);exitEscapeLane(t.e);exitExpeditionLane(t.e);exitWagerApproach(t.e);exitYardApproach(t.e,getE(lane.exit));exitBellLane(t.e);save();}
  return true;

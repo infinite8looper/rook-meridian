@@ -71,6 +71,29 @@ test('lane capture goes around the lead and turns along one continuous arc throu
  assert.ok(run("V.dot(f.direction[2],V.basis(lead.yaw,lead.pitch)[2])>.999"));
 });
 
+test('an F4 lane join after a vertical loop takes the short turn and clears a long transport',()=>{
+ const run=game();
+ run(`world=[];const entry=add('lane','Entry',[0,0,0],{r:42}),exit=add('lane','Exit',[0,0,1800],{r:42});
+ entry.mate=exit.id;exit.mate=entry.id;
+ const lead=add('traffic','Freight',[0,0,0],{r:42,model:0,faction:'Zoners',yaw:0,pitch:0,vel:[0,0,40]});
+ // Just over the top of the loop. Heading and roll have both wrapped by pi,
+ // but only the pitch needs to change to look down the lane.
+ const f=flight,angle=Math.PI/2+.02,attitude=[Math.PI,Math.PI-angle,Math.PI];
+ Object.assign(f,{pos:[0,0,147],vel:[0,0,40],yaw:attitude[0],pitch:attitude[1],roll:attitude[2],direction:V.basis(...attitude)});
+ focusId=lead.id;keyFlight('F4',{});startNpcLane(lead,entry);
+ const coupled=transit?.formation===lead.id;
+ let turn=0,gap=Infinity;
+ for(let i=0;i<600&&transit;i++){
+  const nose=f.direction[2],before=V.sub(f.pos,lead.pos);updateFlight(1/120);
+  turn+=Math.acos(clamp(V.dot(nose,f.direction[2]),-1,1));
+  gap=Math.min(gap,segmentGap(before,V.sub(f.pos,lead.pos),[0,0,0]));
+ }`);
+ assert.ok(run('coupled&&!transit&&f.auto===lead.id'));
+ assert.ok(run('Math.abs(turn-angle)<.001'),run('turn'));
+ assert.ok(run('gap>vesselReach(lead)+pilotModelRadius()'),run('gap'));
+ assert.ok(run('f.direction[2][2]>.999&&dist(f.vel,lead.vel)<.01'));
+});
+
 test('a pair chasing the same escaping fighter keeps separate lines of approach',()=>{
  const run=game();
  run(`world=[];

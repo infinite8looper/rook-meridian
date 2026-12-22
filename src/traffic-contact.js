@@ -52,7 +52,11 @@ function vesselReach(e){
  const assault=e.expeditionRole==='flag'&&p.mission?.expeditionState;
  return assault?.margravineRun?.fuseAt==null?bound:bound+9*Math.max(0,assault.age-assault.margravineRun.fuseAt);
 }
+function isGlassHeron(e){
+ return e?.model===43&&(e.expeditionRole==='heron'||!!e.spireFreighter);
+}
 function vesselHullMesh(e){
+ if(isGlassHeron(e))return Models.glassHeron();
  if(e.reliefFreighter)return Landmarks.fareHardware('ship');
  if(e.valeTug)return Landmarks.valeTug();
  if(e.waterTender)return Landmarks.waterTender();

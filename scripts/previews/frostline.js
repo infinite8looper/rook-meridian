@@ -218,6 +218,13 @@ async function workshopVisitSound(room){
  const drawLab=renderBeckfordLab,drawShop=renderLanternWorkshop,drawTobin=renderTobinWorkshop;
  try{
   renderBeckfordLab=renderLanternWorkshop=renderTobinWorkshop=()=>{};
+  // This pass has its own browser tab. Installing the lookout can block
+  // the first speak() well past the worklet's start even without a draw.
+  // Warm the same model as the picture pass before starting either clock.
+  if(room==='lantern'){
+   await motorCast.preload(['lookout']);
+   if(!motorCast.has('lookout'))throw Error('Missing fitted Lantern lookout');
+  }
   return await recordGameSound(workshopVisits[room].seconds*30,i=>{
     if(i===0)(room==='beckford'?showBeckford:showOutlawRoom)();
     else (room==='tobin'?advanceTobinBench:room==='lantern'?advanceLanternPress:advanceBeckfordBench)(1/30);

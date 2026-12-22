@@ -3,6 +3,31 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 
+test('Lantern waits for a cold lookout installation before the mixer clock and first line',async()=>{
+ const events=[],draw=()=>{},loading=Promise.withResolvers();
+ let installed=false;
+ const runtime=vm.createContext({
+  renderBeckfordLab:draw,renderLanternWorkshop:draw,renderTobinWorkshop:draw,
+  motorCast:{async preload([role]){
+   events.push(role);await loading.promise;installed=true;
+  },has:role=>installed&&role==='lookout'},
+  workshopVisits:{lantern:{seconds:32}},workshopVisitLines:()=>[['Mair','Opening line']],
+  VoiceBank:{key:()=>1,clips:{1:'mair.mp3'}},
+  AudioDeck:{setVoice:on=>events.push(on)},workshopVisitBegin:room=>events.push(room),
+  showOutlawRoom:()=>events.push('speak'),workshopVisitInput(){},tickSoundtrack(){},
+ });
+ vm.runInContext(readFileSync('scripts/previews/frostline.js','utf8'),runtime);
+ runtime.recordGameSound=async(frames,step,configure,takes)=>{
+  events.push('mixer',frames,...takes);
+  configure();step(0);
+ };
+ const take=vm.runInContext("workshopVisitSound('lantern')",runtime);
+ assert.deepEqual(events,['lookout']);
+ loading.resolve();await take;
+ assert.deepEqual(events,['lookout','mixer',960,'mair.mp3',false,'lantern',true,'speak']);
+ assert.equal(runtime.renderLanternWorkshop,draw);
+});
+
 test('the preview mixer sends game sound only to the recorder and keeps the device output silent',async()=>{
  const edges=[];
  class AudioNode{
