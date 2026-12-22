@@ -151,7 +151,9 @@ const archTalk={
 const archRooms={
  map:{place:'Brass Spire Station',title:'The folded chart',art:'arch-supper-chart',button:'Speak to Onda in private'},
  chamber:{place:'Cedar Spire Station',title:'The governor’s gallery',art:'arch-audience',button:'Enter the governor’s gallery'},
- home:{place:'Brass Spire Station',title:'The empty chair',art:'arch-empty-chair',button:'Sit down with Kade'}
+ home:{place:'Brass Spire Station',title:'The empty chair',art:'arch-empty-chair',
+  alt:'Sumi stands by the kettle. Rook and Kade face each other across Onda’s empty place, his key beside the bowl.',
+  layout:'story-illustration cedar-gallery',unshaded:true,button:'Sit down with Kade'}
 };
 function archRoom(){
  if(p.slot!=='classic')return null;
@@ -165,6 +167,10 @@ function folioRoomBrief(room){
   if(i<m.archRecalled?.length)return 'Listen to the rest of the receiving mast recording with Kade.';
   if(key==='choose')return 'Choose what Sumi should tell the families about Onda.';
   if(key==='names'&&silverRescueWire())return m.readSilverWire?'Fold Yae’s reply into the chart.':'Read the lift desk reply or file it with the chart.';
+  if(key==='handle'||key==='hearing'||key==='names')return 'Tell Sumi what to say at the morning roll.';
+  if(key==='cedarPrint')return 'Show Sumi the photograph of the valve tag for Onda’s daughter.';
+  if(key==='cedarDirections')return 'Tell Sumi where to find the marked valve on the receiving deck.';
+  if(key==='fury'||key==='debt')return 'Ask Hasumi how much Onda knew before he took the flight.';
   if(key==='read')return 'Give the Folio to Kade for the scientists.';
   if(key==='contact'||key==='lead')return 'Kade has the Folio. Hear Hasumi’s news, then return to the concourse.';
   return 'Tell Kade what happened to Onda at the pressure door.';
@@ -357,7 +363,18 @@ function showArchRoom(){
   return;
  }
  if(room==='map'&&key==='offer')Art.cache('art/arch-channel-sheet.webp');
- const roomArt=room==='map'?{...d,art:ondaChartRoom()}:d;
+ let roomArt=room==='map'?{...d,art:ondaChartRoom()}:d;
+ if(room==='home'){
+  // Sumi gets to see exactly what the pilot kept. Directions alone
+  // must never turn into a photograph after a reload or a return visit.
+  if(key==='cedarPrint'&&p.cedarTagChoice==='photograph'&&p.cedarTagPhoto){
+   const print=cedarGalleryFrame('cedarMark');
+   roomArt={...d,art:print.art,alt:print.alt,title:'For Onda’s daughter'};
+  }
+  if(['fury','debt','read','contact','lead'].includes(key)){
+   roomArt={...d,art:'arch-hasumi-table',alt:'Hasumi joins the table. The chair under the lamp stays empty.'};
+  }else if(['names','cedarPrint','cedarDirections'].includes(key))Art.cache('art/arch-hasumi-table.webp');
+ }
  showPortDialogue('arch',roomArt,archTalk[key],buttons);
  ui.classList.add('story-illustration');
 }

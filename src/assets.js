@@ -107,6 +107,7 @@ globalThis.SIRIUS_ART={
   "art/arch-bar-chart.webp": "assets/art/arch-bar-chart.webp",
   "art/arch-supper-chart.webp": "assets/art/arch-supper-chart.webp",
   "art/spire-border-papers.webp": "assets/art/spire-border-papers.webp",
+  "art/arch-hasumi-table.webp": "assets/art/arch-hasumi-table.webp",
   "art/arch-empty-chair.webp": "assets/art/arch-empty-chair.webp",
   "art/eisenmark-scales.webp": "assets/art/eisenmark-scales.webp",
   "art/juniper-pump.webp": "assets/art/juniper-pump.webp",

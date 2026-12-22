@@ -57,3 +57,31 @@ test('a versionless Arch pilot keeps either the original prototype offer or an e
   assert.equal(run('p.mission.legacyReward'),promise??15000);
  }
 });
+
+for(const choice of ['photograph','remember']){
+ test('the empty chair keeps the '+choice+' decision and admits Hasumi after Sumi speaks',()=>{
+  const {run}=game();
+  run(`renderer.card=()=>{};mountViewer=()=>{};p=newPilot('classic');
+   Object.assign(p,{chapter:8,system:'Chugoku',port:'Kyoto Base',ondaFell:true,archFolio:true,
+    folioCustody:'Rook',cedarTagChoice:'${choice}',cedarTagPhoto:${choice==='photograph'},
+    mission:{source:'story',index:8,step:6,n:0,system:'Chugoku',archRevision:2,archRecalled:['back']}});
+   spawnLocal();stationPage('arch');
+   const cue=()=>archLines('home')[p.mission.archLine||0];`);
+  for(const key of ['back','table','tell','listen','choose','handle','names']){
+   assert.equal(run('cue()'),key);
+   assert.equal(run('storyBackdrop'),'arch-empty-chair');
+   run(key==='choose'?"doAction('arch:handle')":"doAction('arch:next')");
+  }
+  run("save();startPilot('classic');stationPage('arch')");
+  const photo=choice==='photograph';
+  assert.equal(run('cue()'),photo?'cedarPrint':'cedarDirections');
+  assert.equal(run('storyBackdrop'),photo?'cedar-valve-mark':'arch-empty-chair');
+  assert.match(run("folioRoomBrief('home')"),photo?/photograph/:/where to find the marked valve/);
+  for(const key of ['fury','debt','read','contact','lead']){
+   run("doAction('arch:next')");
+   assert.equal(run('cue()'),key);
+   assert.equal(run('storyBackdrop'),'arch-hasumi-table');
+   assert.equal(run('p.folioCustody'),['contact','lead'].includes(key)?'Kade':'Rook');
+  }
+ });
+}

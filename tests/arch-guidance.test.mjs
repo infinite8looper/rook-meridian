@@ -46,6 +46,8 @@ test('a tap meant for the western passage cannot steer away from Kade’s distre
  assert.ok(run("flight.auto===hole.id&&flight.autoMode==='dock'"));
  run("flight.pos=V.add(hole.pos,[15000,0,0]);updateCedarEscort(s);doAction(oldOrder)");
  assert.ok(run("s.phase==='contact'&&!flight.auto&&helmButton().hidden"));
+ assert.ok(run("target()===expeditionShip('kade')&&obj()===target()"));
+ assert.match(run("brief()"),/Hold for Kade.*steady landing light/);
  run("r.heard.push('cedarMyLight');updateCedarEscort(s);clearFlightTarget();tapHelm()");
  assert.equal(run("helmButton().textContent"),"Approach Kade");
  run("tapHelm()");
@@ -57,6 +59,11 @@ test('a tap meant for the western passage cannot steer away from Kade’s distre
  assert.equal(run("helmButton().textContent"),"Close on pursuer");
  run("const closeOn=helmButton().dataset.action;tapHelm()");
  assert.ok(run("flight.auto===obj().id&&helmButton().hidden"));
+ run("flight.pos=V.add(obj().pos,[30,0,0]);prefs.assist=true");
+ assert.match(run("brief()"),/In range.*Hold J/);
+ run("prefs.assist=false");
+ assert.match(run("brief()"),/In range.*lead marker/);
+ run("prefs.assist=true");
  run("manualFlight();flight.pos=V.add(obj().pos,[30,0,0]);doAction(closeOn)");
  assert.ok(run("!flight.auto&&helmButton().hidden&&!brief().includes('F2')"));
  assert.match(run("brief()"),/In range.*fire/);

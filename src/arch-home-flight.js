@@ -58,7 +58,9 @@ function drawCedarLandingLights(e,r,basis,range,clock){
 function cedarEscortObjective(s){
  if(s.leg==='archReturn')return yardPort();
  if(s.phase==='start')return expeditionShip('hasumi');
- if(s.phase==='rendezvous')return expeditionShip('kade');
+ // The western passage is no longer the objective once the call breaks
+ // in. Show the bearing during the call, including on a mid-call reload.
+ if(s.phase==='contact'||s.phase==='rendezvous')return expeditionShip('kade');
  if(s.phase==='rescue'){
   // Another casualty can refresh the objective mid-pass. Honour the
   // pilot's live lock before choosing a new contact by distance.
@@ -76,7 +78,7 @@ function cedarEscortOrders(s){
   return ['Return to Brass Spire with Hasumi.',(dist(flight.pos,contactFix(port))/1000).toFixed(1)+' km · receiving mast · N → F3'];
  }
  if(s.phase==='start')return ['Listen to Hasumi’s launch report.','The roof watch is forming on your ship.'];
- if(s.phase==='contact')return ['Listen on the yard channel.','Two Directorate gunboats are closing on Kade.'];
+ if(s.phase==='contact')return ['Hold for Kade’s signal.','Watch the marked ship. Wait for her steady landing light before closing.'];
  if(s.phase==='rendezvous')return ['Reach Kade’s flight.',(dist(flight.pos,expeditionShip('kade').pos)/1000).toFixed(1)+' km · approach within 2.5 km · N → F2'];
  if(s.phase==='rescue'){
   const ships=archActors('directorate'),count=ships.length;
@@ -86,7 +88,8 @@ function cedarEscortOrders(s){
   if(count&&marked?.cedarHunter){
    if(!selected)hint='Select the marked ship · N';
    else if(dist(flight.pos,marked.pos)>gun().range)hint=closing?'Closing on target':'Close on target · F2';
-   else hint='In range · Aim at the lead marker and fire';
+   else hint=closing&&flight.autoMode==='track'&&prefs.assist&&!phoneDisplay()
+    ?'In range · Hold J to fire with target lead':'In range · Aim at the lead marker and fire';
   }
   return ['Drive the Directorate ships off Kade’s wing.',count+(count===1?' ship':' ships')+' remaining'+(hint?' · '+hint:'')];
  }

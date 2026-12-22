@@ -12,6 +12,8 @@ uv run --with playwright python scripts/play/cedar-gallery.py SITE BOARDING.json
 
 Both routes start from that save in separate muted Chrome contexts. Check every caption and recorded clip clock, reload after taking the book, and continue through the deck to departure. Inspect the paired desktop and touch-landscape frames under `photograph` and `remember`. A running clock cannot establish voice quality. Check on an actual phone separately. Keep pilot saves and browser captures out of the public site.
 
+For the return, put the earned Brass Spire arrivals in `PILOTS/land.json` and `PILOTS/remember/land.json`. Use `uv run --with playwright python scripts/play/empty-chair.py SITE PILOTS OUT` to play both accounts of Onda’s death. Inspect the radio recap, key, photograph, spoken directions and transfer of custody. Check for the rank increase and the next invitation only on departure from the conversation.
+
 ## Crossing to Brass Spire
 
 Run `uv run --with playwright python scripts/play/spire-hold.py SITE PILOT.json OUT` with a local build directory and a private Chapter 7 pilot cleared for the western aperture. A concourse save at Brass Spire skips the flight. Keep the output outside the repository. The script uses isolated, muted Chrome contexts.
