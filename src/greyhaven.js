@@ -62,7 +62,119 @@ function placeGreyhavenSmog(){
 function greyhavenApproach(){
  return p?.system==='Leeds'&&step()?.refugeRoom==='tobin'&&p.mission.greyhavenArrival;
 }
+function greyhavenLanding(port,kind){
+ return kind==='dock'&&port?.name==='Leeds'&&!!greyhavenApproach();
+}
+// Follow the ship down the channel, then cut to the apron camera. Both
+// cameras see the same braking arc. Settle before the stairs roll in.
+const greyhavenQuayCut=6.2;
+function greyhavenLandingPose(t){
+ const u=clamp(1-t/13.15,0,1),ramp=(at,span)=>smoothStep(clamp((t-at)/span,0,1));
+ return {wide:t<greyhavenQuayCut,offset:[-73*u*u*u,52*u*u,209*u*u*u],
+  turn:ramp(5.1,5.9),gear:ramp(4.6,3.55),
+  drive:(.58-.41*ramp(1.8,6.8))*(1-ramp(11.3,1.85)),wash:ramp(8.6,2)*(1-ramp(11.6,1.55))};
+}
+function greyhavenPadStaging(layout,m,t,launch,aspect,scale){
+ const {cam,floor,direction,envelope}=layout;
+ const off=V.mul(m.offset,scale),body=V.add(floor,off);
+ body[1]+=envelope.clearance;
+ const yaw=Math.atan2(direction[2][0],direction[2][2]);
+ const heading=V.basis(2.805+(yaw-2.805)*m.turn,-.078*(1-m.turn),-.12*Math.sin(Math.PI*m.turn));
+ // The low sun is behind the ship to starboard. A cooler fill from the
+ // quay picks out the cockpit against the dark foundries. Blend into
+ // the apron lights as the ship comes under the roof.
+ const weight=smoothStep(clamp((m.offset[2]-4)/25,0,1));
+ // The stairs, tug and ground leads stay in shade throughout.
+ const light={...greyhavenChannelLight,weight};
+ const landingLights=weight?{sample:pos=>pos[1]>floor[1]?light:null}:null;
+ if(!m.wide)return {body,heading,camera:cam,landingLights};
+ const u=t/greyhavenQuayCut,eye=V.add(floor,V.mul([34,18,-25],scale));
+ const aim=V.add(body,V.mul([14-16*u,-9+8*u,2],scale));
+ // Pull back the lens as the hull gets closer, keeping the wingtips
+ // clear of the edges of the picture on both wide and narrow windows.
+ const width=(114-31*u)*scale;
+ const camera=lookAt(eye,aim,2*Math.atan(width/(2*dist(eye,aim)*clamp(aspect,.7,2.3))));
+ return {body,heading,camera,landingLights};
+}
+const greyhavenChannelLight={ambient:[.38,.41,.49],rays:[
+ {axis:V.unit([.76,.26,1]),rgb:[1.6,1.04,.54]},
+ {axis:V.unit([-.4,.57,-1]),rgb:[.52,.63,.82]}
+]};
+// The articulated landing legs already occupy three belly hardpoints.
+// Raycast the bare hull beside them once per model. A sparse airframe
+// may have fewer vanes. Never emit a jet from a gap between two nacelles.
+const greyLiftSeats=new WeakMap();
+function greyhavenLiftPorts(hull){
+ if(greyLiftSeats.has(hull))return greyLiftSeats.get(hull);
+ const {lo,hi}=contactTree(hull),feet=parkedGearSockets(hull);
+ const span=hi[0]-lo[0],length=hi[2]-lo[2],ports=[];
+ for(const row of [.255,.655])for(const side of [-1,1]){
+  const spread=row<.5?[.315,.175,.104,.061]:[.142,.087,.056,.035];
+  search:for(const dz of [0,.062,-.057,.101])for(const dx of spread){
+   const src=[(hi[0]+lo[0])*.5+side*span*dx,lo[1]-.15,lo[2]+length*(row+dz)];
+   const hit=meshContact(hull,src,[0,1,0]);
+   if(!hit)continue;
+   const point=V.mul(V.add(src,[0,hit.distance,0]),pilotHullScale);
+   const near=q=>Math.hypot(q[0]-point[0],q[2]-point[2])<.34;
+   if(!feet.some(near)&&!ports.some(near)){ports.push(point);break search}
+  }
+ }
+ greyLiftSeats.set(hull,ports);
+ return ports;
+}
+function greyhavenJets(stage,hull){
+ const {body,heading,t,layout:{floor,envelope}}=stage;
+ const pressure=smoothStep(clamp((t-4.7)/2,0,1))*(1-smoothStep(clamp((t-11.85)/1.3,0,1)));
+ if(!pressure)return [];
+ const lift=Math.max(0,body[1]-floor[1]-envelope.clearance);
+ return greyhavenLiftPorts(hull).map((mount,i)=>{
+  const from=mountToWorld(mount,body,heading,1),height=from[1]-floor[1];
+  const down=V.mul(heading[1],-1);
+  const reach=Math.max(0,height/-down[1]);
+  const contact=V.add(from,V.mul(down,reach));
+  const power=pressure*(.92+.049*Math.sin(t*22+i*3.8)+.03*Math.cos(37*t+i));
+  return {from,down,contact,reach,power,ground:power/(1+lift*lift*.14)};
+ });
+}
+function drawGreyhavenJets(r,stage,jets){
+ const {t}=stage;
+ for(const [i,{from,down,reach,power}] of jets.entries()){
+  // The same frame-independent gas packets as the main engines.
+  // On transparent hangar glass, fading RGB alone leaves a black halo.
+  const size=Math.min(.227,reach/9)*Math.sqrt(power);
+  const origin=V.add(from,V.mul(down,.052));
+  queueDriveJet(r,origin,down,size,.92*power,[.52,.81,1],9*t,1,null,i,t);
+  r.glow(origin,'#bceaff',size*(r.gl?5.2:7));
+ }
+}
+function greyhavenPadSpill(r,canvas,stage,jets){
+ const {pad}=stage.layout,w=canvas.width,h=canvas.height,g=canvas.getContext('2d');
+ g.save();g.beginPath();g.rect(w*pad.left,h*pad.back,w*(pad.right-pad.left),h*(pad.front-pad.back));g.clip();
+ g.globalCompositeOperation='lighter';
+ for(const {ground,contact} of jets){
+  const {x,y,z}=r.project(contact);
+  if(z<=0||ground<.02)continue;
+  const radius=h/(2*r.lens[1]*z);
+  g.save();g.translate(w*x,h*y);g.scale(radius,radius*.24);
+  const halo=g.createRadialGradient(0,0,0,0,0,1.62);
+  halo.addColorStop(0,'rgba(105,172,211,.61)');halo.addColorStop(.36,'rgba(82,154,206,.32)');halo.addColorStop(1,'rgba(67,141,210,0)');
+  g.globalAlpha=ground;g.fillStyle=halo;g.fillRect(-1.62,-1.62,3.24,3.24);
+  g.restore();
+  for(let j=0;j<9;j++){
+   const a=j*2.39996,age=(stage.t*.97+j*.293+x)%1;
+   const center=V.add(contact,[Math.cos(a)*age*3.1,.05+.14*age,Math.sin(a)*age*3.1]);
+   const point=r.project(center);
+   g.save();g.translate(w*point.x,h*point.y);g.scale(radius*(.58+age),radius*(.09+age*.15));
+   g.globalAlpha=ground*Math.sin(age*Math.PI)*.28;
+   g.fillStyle=halo;g.fillRect(-1.62,-1.62,3.24,3.24);g.restore();
+  }
+ }
+ g.restore();
+}
 function greyhavenOrders(){
+ if(greyhavenLanding(flight.sequence?.port,flight.sequence?.kind)){
+  return ['Greyhaven · final approach.','Landing control is taking you to the quay.'];
+ }
  const planet=laneRoutePort('Leeds'),following=planet&&flight.auto===planet.id&&flight.autoMode==='dock';
  return [greyhavenApproach()?.clearance?'Greyhaven · ring cleared.':'Make for Greyhaven’s planetary ring.',
   following?'Docking autopilot engaged.':'Objective (N) → Dock (F3) · Tobin’s shop is on the surface.'];

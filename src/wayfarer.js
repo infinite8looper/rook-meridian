@@ -544,19 +544,31 @@ function showOutlawRoom(){
  if(!lantern||!p.mission.seatPress?.atDesk)AudioDeck.speak(spoken,speaker);
  save();
 }
+// The wire may already have reached Rook at the mine. Re-reading it
+// beside the tin must not resend it or credit Tobin with the rescue.
+function tobinCounterNote(){
+ const q=p.lanternInquiry;
+ if(!q)return '';
+ let label,paper;
+ if(q.delivered){
+  label='Sealed enquiry';
+  paper='Tobin slips my note into his apron. He knows who took Beckford’s noon weather. “Els Venn. My first landlady.”'+
+   (p.wardLaunch?.answered?' Els has already left a message for me. '+wardLaunchReply():'');
+ }else if(q.relay==='counter'||q.relay==='hoist'){
+  label=q.relay==='counter'?'Recovered wire':'Earlier at Lantern';
+  paper=lanternInquiryNote();
+ }else return '';
+ return '<aside class="lantern-slip"><span class="eyebrow">'+label+'</span>'+esc(paper)+'</aside>';
+}
 function showOutlawRoomControls(){
  const room=outlawRoom(),line=p.mission.refugeLine||0,keys=roomDialogue(room),[speaker,spoken]=wayfarerTalk[keys[line]];
  const lantern=room==='lantern',choosing=!lantern&&line===3;
- const paper=p.lanternInquiry?.delivered?
-  'I slide the sealed enquiry across the counter. Tobin tucks it into his apron and writes on the dusty lid of the tin. “Els Venn. My first landlady.”'+
-    (p.wardLaunch?.answered?' He takes a message from Els out of the tin. '+wardLaunchReply():''):
-  p.lanternInquiry?.relay==='counter'?lanternInquiryNote():'';
- const slip=paper&&keys[line]==='box'&&!p.mission.tobinBench?.inside?'<aside class="lantern-slip">'+esc(paper)+'</aside>':'';
+ const slip=keys[line]==='box'&&!p.mission.tobinBench?.inside?tobinCounterNote():'';
  const buttons=choosing?button('Tell him about Van Esch','refuge:tell','act primary')+button('Ask him for a minute','refuge:quiet','act'):
   button(line===keys.length-1?(lantern?'Stay and refit':'Open the equipment counter'):'Continue','refuge:next','act primary');
  ui.className='hearth-meeting';ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">'+(lantern?'Lantern Anchor':'Greyhaven')+'</span><h1>'+(lantern?'The repair press':'Tobin’s equipment shop')+'</h1></div><nav>'+button('Flight menu','pause','smallBtn')+'</nav></header><section class="hearth-dialogue">'+'<strong class="hearth-inspection-readout">'+(lantern?'Seat runner':'Apprentice tool tin')+'</strong>'+'<span class="eyebrow">'+esc(speaker)+'</span><p>'+esc(spoken)+'</p>'+slip+'<div class="actions">'+buttons+'</div></section>';
  if(lantern)lanternPressControls();
- else tobinTinControls();
+ else {tobinTinControls();ui.classList.add('tobin-counter')}
 }
 function outlawRoomAction(key){
  const room=outlawRoom();if(!room||lastPortTab!=='refuge'||mode!=='station')return;
