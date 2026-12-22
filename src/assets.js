@@ -307,6 +307,7 @@ globalThis.SIRIUS_ART={
   "art/folio-bench.webp": "assets/art/folio-bench.webp",
   "art/folio-network.webp": "assets/art/folio-network.webp",
   "art/sky-plasma.webp": "assets/art/sky-plasma.webp",
+  "art/sky-wayfarer.webp": "assets/art/sky-wayfarer.webp",
   "art/sky-frontier.webp": "assets/art/sky-frontier.webp",
   "art/sky-greenwater.webp": "assets/art/sky-greenwater.webp",
   "art/sky-kusari.webp": "assets/art/sky-kusari.webp",

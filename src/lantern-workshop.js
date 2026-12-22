@@ -819,7 +819,7 @@ function renderLanternWorkshop(dt){
      const eb=asteroidBasis(e);
      const rockAxes=eb.map(a=>worldWeaponAxis(portAxes.map(b=>V.dot(a,b)),basis));
      const variant=asteroidVariant(e);
-     r.mesh(r.gl||!variant?'lantern window ice '+e.model:e,r.gl?()=>asteroidTemplate(e):()=>asteroidMesh(e),
+     r.mesh(r.gl||!variant?(isWayfarerIce(e)?wayfarerIceKey(e):'lantern window ice '+e.model):e,r.gl?()=>asteroidTemplate(e):()=>asteroidMesh(e),
        at,e.scale||e.r,rockAxes,10,'#ffffff','art/orbital-ice.webp',0,null,null,r.gl?variant:null);
    }
  }

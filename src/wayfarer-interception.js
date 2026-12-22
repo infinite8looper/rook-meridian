@@ -103,7 +103,8 @@ function iceOpponent(e,s){
  if(e.outlawFoe){
   // Three warrant pilots cover Rook, the other flights split between Kade and the cutters.
   if([0,1,4].includes(e.passSlot))return null;
-  if(u.heard.includes('receipt')&&[3,6,7].includes(e.passSlot))return nearest(ships.filter(q=>q.outlawRole.startsWith('cutter')),e.pos)||kade;
+  const answered=u.heard.includes('receipt')||u.joined&&s.lost.includes('wing0')&&!u.calls.includes('receipt');
+  if(answered&&[3,6,7].includes(e.passSlot))return nearest(ships.filter(q=>q.outlawRole.startsWith('cutter')),e.pos)||kade;
   return kade;
  }
  if(e.outlawRole!=='kade'&&!u.joined)return null;
@@ -211,13 +212,24 @@ function beginIceDeparture(s){
 // separately. Later speakers are requested only after the previous call ends.
 function updateIceBattleCalls(u,age,mair){
  if(!u.battle)return;
- if(!u.aidContact&&mair&&dist(flight.pos,mair.pos)<4000){
+ // Seven can fall between Bell's challenge and his reply, or before
+ // the first demand if Rook opened fire. Let a transmission already on
+ // the air finish (including a saved recording), but never start another.
+ const sevenLost=p.mission.outlaw.lost.includes('wing0');
+ if(sevenLost){
+  const playing=radio?.orderBook===u?radio.flightOrder:u.orderRecording?.key;
+  for(let i=u.calls.length-1;i>=0;i--){
+   const key=u.calls[i];
+   if(key!==playing&&wayfarerTalk[key]?.[0]==='Writ Seven')u.calls.splice(i,1);
+  }
+ }
+ if(!u.departure&&!u.aidContact&&mair&&dist(flight.pos,mair.pos)<4000){
   u.aidContact=true;queueFlightOrders(u,'shelter');
  }
- if(age-u.battleAt>=5)queueFlightOrders(u,'driveOrder');
- if(u.heard.includes('shelter'))queueFlightOrders(u,'decline');
- if(u.heard.includes('decline'))queueFlightOrders(u,'join');
- if(u.heard.includes('join')){u.joined=true;queueFlightOrders(u,'receipt')}
+ if(!sevenLost&&age-u.battleAt>=5)queueFlightOrders(u,'driveOrder');
+ if(!sevenLost&&u.heard.includes('shelter'))queueFlightOrders(u,'decline');
+ if(u.heard.includes('decline')||sevenLost&&u.heard.includes('shelter')&&!u.calls.includes('decline'))queueFlightOrders(u,'join');
+ if(u.heard.includes('join')){u.joined=true;if(!sevenLost)queueFlightOrders(u,'receipt')}
 }
 function finishIceOrder(u,key){
  if(key==='lanternChart'&&u.heard.includes('clearWrit'))u.chartEndedAt=u.homeAge;
@@ -337,6 +349,14 @@ function updateLanternClearance(dt){
   u.signalAt=u.homeAge;queueFlightOrders(u,'mineLight','mineClear');changed=true;
  }
  playIceOrders(u);
+ // Give Rook first refusal. If Bell has asked for one flash and Rook
+ // stays silent, Kade answers for the wing before Bell confirms the count.
+ if(radio?.orderBook===u&&radio.flightOrder==='mineClear')u.flashRequestAt??=u.homeAge;
+ if(u.replyAt==null&&u.guideFlashAt==null&&u.homeAge-u.flashRequestAt>=1.55){
+  u.guideFlashAt=u.homeAge;changed=true;
+  log('Lantern lookout · Kade flashed the hoist lamp for our flight.');
+ }
+ kade.signalFlash=u.homeAge-u.guideFlashAt<.8;
  if(!u.berthOpen&&u.heard.includes('mineClear')){
   u.berthOpen=true;u.kadeDockOrderAt=u.homeAge;changed=true;
  }

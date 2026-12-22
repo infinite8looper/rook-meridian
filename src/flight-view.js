@@ -77,6 +77,18 @@ function drawDriveExhaust(r,cached,pos,scale,basis,plume,index,portDriveOut,cloc
    const trail=jumpDrive?V.mix(fuel,[1,.055,.17],.91*jumpDrive):fuel;
    queueDriveJet(r,origin,axis,radius,strength>0?strength+5.6*jumpDrive:0,trail,phase,1+.52*jumpDrive,body,slot,clock,basis[0]);
   }
+  // Kade leads through dense ice, often outside the working range of
+  // the damaged projector. Bloom from the actual nozzles stays visible
+  // down the corridor, then resolves into the normal thrust plume.
+  if(body?.icePilot&&body.outlawRole==='kade'&&rear>.1&&strength>0){
+   const gap=V.len(eye),fade=smoothStep(clamp((gap-140)/240,0,1))*smoothStep(clamp((2200-gap)/550,0,1));
+   const power=fade*Math.min(1,strength*1.4)*rear;
+   if(power>.01){
+    const edge=V.add(origin,V.mul(axis,radius*1.4));
+    r.glow(edge,[.31*power,.63*power,power],gap*(r.gl?.022:.045));
+    r.glow(edge,[power,power,power],gap*(r.gl?.008:.016));
+   }
+  }
   if(strength>0&&rear>-.12)r.glow(origin,fuel,radius*(2+1.5*Math.max(0,rear))*Math.min(1,Math.sqrt(strength)));
  }
 }
@@ -162,7 +174,7 @@ function drawPilotHull(r,jumpDrive=0){
    r.mesh('choir-cell',Landmarks.lairCell,cradle,.145,flight.direction);r.glow(cradle,'#b7a2db',.45);
   }
 }
-function regionArt(){let house=sys().house.toLowerCase();if(p.system==='Sigma-17')return 'haven';return outerSphereActive()?'frontier':inLairPocket()||chartedJuniper()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':(chartedFurnace()||p.system==='Omega-3'&&p.riftSurvey)?'rift':p.system==='Alaska'?'frostline':chartedHeartwater()?'frontier':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
+function regionArt(){if(p.system==='Magellan'&&p.wayfarerSurvey)return 'wayfarer';let house=sys().house.toLowerCase();if(p.system==='Sigma-17')return 'haven';return outerSphereActive()?'frontier':inLairPocket()||chartedJuniper()||p.system==='Omicron Minor'&&p.mission?.evacRevision?'plasma':(chartedFurnace()||p.system==='Omega-3'&&p.riftSurvey)?'rift':p.system==='Alaska'?'frostline':chartedHeartwater()?'frontier':p.system==='New Tokyo'&&p.hoshinSurvey?'greenwater':p.system==='Kyushu'&&p.azureSurvey?'frontier':p.system==='Tau-23'&&p.verdantSurvey?'kusari':p.system==='Dublin'?'greenwater':p.system==='Omicron Major'?'dyson':/^Omicron|Unknown/.test(p.system)?'omicron':['liberty','bretonia','kusari','rheinland'].includes(house)?house:'frontier'}
 // Iona's warning and the drive hit use the same simulation countdown.
 // Keep the debris in its launch frame while the freighter turns away.
 function drawPassageStrike(r,lead,basis,s){
@@ -502,7 +514,7 @@ function drawContact(e,r,camera,t){
   if(e.colonyPlate){if(range<2050)r.mesh('alborada-scrap-'+e.model,()=>Landmarks.alboradaScrap(e.model),e.pos,e.scale,asteroidBasis(e),0);break}
   if(e.fieldRock&&range>(fallback?2800:8500))break;
   if((e.prisonIceCell||e.mantleCell||e.outerRockCell)&&fallback&&drawPrisonIceCard(e,r,range))break;
-  const key=(e.walkerGeology||'')+(e.waterIce?'drift-ice-':e.siltStone?'silt-shale-':e.prisonIceCell||e.outerRockCell&&e.ice?'frostline-spike':e.mantleCell||e.organicStone?'choir fragment ':e.ice?'ice':e.verdantStone?'greenstone':e.wagerTailings?'tailings':'r')+e.model;
+  const key=isWayfarerIce(e)?wayfarerIceKey(e):(e.walkerGeology||'')+(e.waterIce?'drift-ice-':e.siltStone?'silt-shale-':e.prisonIceCell||e.outerRockCell&&e.ice?'frostline-spike':e.mantleCell||e.organicStone?'choir fragment ':e.ice?'ice':e.verdantStone?'greenstone':e.wagerTailings?'tailings':'r')+e.model;
   const gpu=!!r.gl,variant=asteroidVariant(e);
   r.mesh(gpu||!variant?key:e,gpu?()=>asteroidTemplate(e):()=>asteroidMesh(e),e.pos,e.scale,asteroidBasis(e),
    e.ice?10:e.mantleCell||e.organicStone?7:e.wagerTailings?14:3,'#ffffff',e.ice?'art/orbital-ice.webp':e.mantleCell||e.organicStone?'art/material-choir.webp':null,0,null,null,gpu?variant:null);break;
@@ -751,6 +763,7 @@ function renderWorld(camera,cinematic=false,foreground=null){
  if(chartedPrison()){drawPrisonDrift(r);drawGreyfinWake(r,p.mission?.expeditionState);drawLittleMay(r,p.mission?.expeditionState)}
  if(innerSphereActive())drawInnerDrift(r);
  drawAsterCloudBanks(r,camera,t);drawVeil19Burnthrough(r,camera);drawVeil19Clearing(r,camera);drawSiltSound(r,camera,t);drawPassageIce(r,camera,t);
+ if(p.system==='Magellan'&&p.wayfarerSurvey)drawWayfarerTail(r,camera);
  if(r.riftDetail)drawRiftDebris(r,camera);
  if(chartedGikka())drawGikkaField(r,camera,t);
  if(chartedIronmereCarbon())drawIronmereIceSky(r,camera,t);

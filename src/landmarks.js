@@ -1855,56 +1855,215 @@
     return m;
   }
   function lanternWorks(){
-    const m=mesh(),hull='#53666e',rib='#82959b',copper='#ad7854',lit='#eecc8c';
-    for(const side of [-1,1]){
-      // Two pressurised galleries connect the mine face to the collar.
-      const x=side*28;
-      tube(m,[x,0,-73],[x,0,-145],8,8,hull,12);
-      for(let z=-140;z<=-75;z+=9)tube(m,[x,0,z],[x,0,z+1.3],8.6,8.6,rib,12);
-      box(m,[side*18,-3,-137],[34,14,14],hull);
-      for(let j=0;j<3;j++){
-        const cx=side*(43+j*17),z=-108+j*12;
-        box(m,[cx,-3,z],[19,18,32],hull);
-        for(let k=0;k<4;k++)box(m,[cx-6+k*4,1,z-16.2],[2.4,1.4,.5],lit,.8);
-        tube(m,[cx,-10,z+7],[cx,-48,z+33],1.9,3.2,rib,8);
-        tube(m,[cx,8,z-11],[cx,8,z+14],4.6,4.6,copper,14);
+    const m=mesh(),shell='#697379',rib='#9a9c94',iron='#323d49',slate='#475763',rim='#a89675';
+    const copper='#b8774c',brass='#dfa548',glass='#ffc67a',wear=grow(718);
+    m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;m.canvasTileScale=.042;
+    const beam=(a,b,r,color=iron,end=r)=>tube(m,a,b,r,end,color,4,0,Math.PI/4);
+    const pipe=(a,b,r,color=copper)=>tube(m,a,b,r,r,color,7);
+    // Bevel the corners of the pressure shells. The light alloy seam is a
+    // separate shoulder on the front so it holds its shape seen obliquely.
+    function cabin(x,y,z,w,h,d,color){
+      const cut=Math.min(w,h)*.14;
+      const profile=(depth,inset)=>{
+        const a=w/2-inset,b=h/2-inset;
+        return [[cut-a,-b],[a-cut,-b],[a,cut-b],[a,b-cut],[a-cut,b],[cut-a,b],[-a,b-cut],[-a,cut-b]]
+          .map(([u,v])=>[x+u,y+v,z+depth]);
+      };
+      const front=profile(-d/2,.34),shoulder=profile(.45-d/2,0),back=profile(d/2,0);
+      join(m,front,shoulder,rib);join(m,shoulder,back,color);
+      cap(m,front,color,0,[x,y,z]);cap(m,back,slate,0,[x,y,z]);
+    }
+    function windows(x,y,z,count,step){
+      box(m,[x,y,z],[step*count+.55,2.4,.52],iron);
+      for(let i=0;i<count;i++){
+        const pane=x+step*(i-(count-1)/2),on=wear()>.18;
+        box(m,[pane,y,z-.29],[step*.81,1.48,.15],on?shade(glass,.74+wear()*.26):'#628396',on?.78:.06);
+      }
+      box(m,[x,y+1.23,z-.31],[step*count+.6,.25,1.18],rim);
+    }
+    function guard(x,y,z,width,count){
+      beam([x,y+1.9,z],[x+width,y+1.9,z],.16,rim);
+      for(let i=0;i<=count;i++){
+        const at=x+width*i/count;beam([at,y,z],[at,y+1.9,z],.14,brass);
       }
     }
-    // Ore bins, braced hoist tower and aerials rise above the mined face.
+    // Keep the central passage empty back to the gallery pressure door.
+    // The two transfer trunks straddle it and are joined behind the door.
+    cabin(0,-2,-118,59,15,13,slate);
+    cabin(-10,-4.5,-89,88,15,50,iron);
+    for(const side of [-1,1]){
+      const x=side*28;
+      pipe([x,0,-62],[x,0,-137],7.7,shell);
+      for(let z=-143;z<=-77;z+=11)tube(m,[x,0,z],[x,0,z+1.25],8.35,8.35,slate,12);
+      cabin(x,0,-136,16,16,17,iron);
+      windows(x,1.3,-144.6,3,2.9);
+      box(m,[x,5,-145],[3.4,1.1,1.7],slate);
+      box(m,[x,4.9,-145.9],[2.8,.7,.32],glass,.96);
+      box(m,[x,-4.5,-144.7],[8,3,.52],slate);
+      for(let i=0;i<4;i++)box(m,[x,-5.55+.7*i,-145.05],[7,.24,.46],rib);
+      // Stepped ice-processing galleries. The first starboard roof carries
+      // the traffic desk and its vents at x=42 and x=48.
+      for(let j=0;j<3;j++){
+        const cx=side*(43+j*17),z=-108+j*12,color=j===1?slate:shell;
+        cabin(cx,-3,z,18,18,30,color);
+        windows(cx,1.5,z-15.1,4,3);
+        box(m,[cx,-3,z-15.3],[3,1.1,1.8],iron);
+        box(m,[cx,-3.23,z-16.3],[2.3,.7,.32],glass,.95);
+        for(const d of [-1,1])box(m,[cx+d*7.76,-2,z-15.06],[.95,15,.72],slate);
+        box(m,[cx,-8.7,z-15.1],[12,1.6,.7],iron);
+        for(let i=-2;i<=2;i++)box(m,[cx+i*2.1,-8.7,z-15.5],[1.32,.48,.25],i===j?rib:brass);
+        // Each gallery bears on a pair of raking piles socketed in the ice.
+        for(const d of [-1,1]){
+          const a=[cx+d*6,-9,z-11],b=[cx+d*6,-44,z+34];
+          beam(a,b,1.32,slate,2.45);beam([cx+d*6,-9,z+9],[cx+d*6,-26.5,z+11.5],.93,rib);
+        }
+        box(m,[cx,6.25,z],[17,.84,30],iron);
+        if(j||side>0){
+          const cy=j?10.3:9;
+          box(m,[cx,6.75,z],[6.8,1.15,17],slate);
+          tube(m,[cx,cy,z-10],[cx,cy,z+12],3.8,3.8,copper,12);
+          tube(m,[cx,cy,z-11],[cx,cy,z-10],2.6,3.75,rim,10);
+          tube(m,[cx,cy,z-11.55],[cx,cy,z-11],1.78,1.78,iron,10);
+          pipe([cx,cy,z-11.9],[cx,cy,z-11.5],1,rib);
+          for(const d of [-1,1])tube(m,[cx,cy,z+d*7],[cx,cy,z+d*7+.95],4.04,4.04,iron,10);
+          pipe([cx+side*5,6,z-10],[cx+side*5,6,z+10],.9,rib);
+          guard(cx-7,6.5,z-14,14,4);
+        }
+        if(side>0&&!j){
+          for(const [vx,vz] of [[42,-122],[48,-118]])pipe([vx,6,vz],[vx,8,vz],1.15,iron);
+        }
+      }
+    }
+    // Ore separators on a load-bearing trestle over the working face.
+    box(m,[-12,23,-88],[90,5,22],slate);
+    for(const z of [-99,-78])box(m,[-12,24.9,z],[91,1.3,1.8],rib);
     for(let i=0;i<4;i++){
       const x=-42+i*20;
-      tube(m,[x,26,-88],[x,47,-88],7,7,hull,16);tube(m,[x,47,-88],[x,51,-88],7,3,rib,16);
-      tube(m,[x,26,-88],[x,12,-108],2.1,1.6,copper,8);
+      tube(m,[x,25,-88],[x,28,-88],5.6,7,shell,12);
+      tube(m,[x,28,-88],[x,47,-88],7,7,i%2?shell:rib,12);
+      tube(m,[x,47,-88],[x,51,-88],7,2.6,rim,12);
+      for(const y of [30,44])tube(m,[x,y,-88],[x,y+1.1,-88],7.28,7.28,slate,12);
+      pipe([x,49,-88],[x,54,-88],2,iron);
+      if(i===2||i===3){
+        tube(m,[x,50,-88],[x,56,-88],2.85,2.85,slate,12);
+        tube(m,[x,55,-88],[x,56.25,-88],3.22,3.22,rim,12);
+        tube(m,[x,56.25,-88],[x,56.35,-88],2.58,2.58,iron,12);
+      }
+      pipe([x,54,-88],[x,54,-82],1.18,copper);
+      pipe([x,8,-109],[x,20.6,-93],1.35,copper);
+      pipe([x,8,-109],[x,1,-109],1.35,copper);
+      box(m,[x,37,-94.95],[3.6,7,.52],slate);
+      for(let b=0;b<=i;b++)box(m,[x,35+b*1.48,-95.3],[2.3,.66,.28],brass);
     }
-    box(m,[-12,23,-88],[90,5,22],rib);
+    pipe([-43,54,-82],[19,54,-82],1.46,copper);
+    guard(-56,25.5,-98.5,88,13);
+    // A cable tray on the gallery takes two slack feeder lines from
+    // the headframe, clear of the bins and of the running ropes.
+    for(const x of [41,68]){
+      beam([x,5,-104],[x,28,-104],.95,slate);
+      box(m,[x,28,-104],[1.4,1.3,1.4],glass,.96);
+      beam([x,17,-104],[x,24,-110],.59,rim);
+    }
+    box(m,[54.5,24,-106],[29,2,9],slate);
+    guard(41,25,-110,27,7);
+    for(const y of [58,61]){
+      const cable=j=>{
+        const f=j/14;
+        return [-36+77*f,y+(24-y)*f-36*f*(1-f),-111+7*f];
+      };
+      for(let j=0;j<14;j++)beam(cable(j),cable(j+1),.26,iron);
+    }
     for(const x of [-48,-15,23])for(const z of [-96,-81]){
-      tube(m,[x,23,z],[x,-12,z+11],1.2,2.2,rib,10);
-      tube(m,[x,2,z+4],[x+12,22,z],.8,.8,copper,8);
+      beam([x,23,z],[x,-12,z+14],1.82,slate,2.7);
+      beam([x,2,z+8],[x+9,22,z],.93,rim);
     }
-    box(m,[-43,15,-119],[21,3,20],hull);
-    for(const x of [-50,-36])for(const z of [-126,-112])tube(m,[x,-6,z],[x,94,z],1.5,.9,rib,8);
-    for(let y=18;y<86;y+=12){
-      tube(m,[-50,y,-126],[-36,y+12,-126],.7,.7,copper,6);
-      tube(m,[-36,y,-112],[-50,y+12,-112],.7,.7,copper,6);
-      tube(m,[-50,y,-126],[-50,y+12,-112],.7,.7,rib,6);
+    // Climbing cage in front of the headframe. Its rails sit on the
+    // outriggers, clear of the rear side of the running rope at z=-124.
+    for(const x of [-50,-36]){
+      for(const z of [-128,-111]){
+        beam([x,1,z],[x,99,z],1.75,shell,1.24);
+        box(m,[x,5,z],[4.6,4.8,4.6],iron);
+      }
+      beam([x,2,-135],[x,92,-135],.66,rib);
+      for(let i=0;i<7;i++){
+        const y=7+i*12;
+        beam([x,y,-128],[x,y+12,-111],.79,slate);
+        beam([x,y,-111],[x,y+12,-128],.68,iron);
+        beam([x,y,-135],[x,y,-111],.86,rim);
+        box(m,[x,y,-128],[2.9,2.5,3.1],iron);
+      }
     }
-    for(const x of [-47,-39])tube(m,[x,8,-132],[x,92,-132],.6,.6,titanium,8);
-    box(m,[-43,93,-124],[19,4,27],hull);tube(m,[-43,95,-118],[-43,113,-118],.7,.3,rib,10);
-    box(m,[-43,113,-118],[1.4,.9,1.4],amber,1);
-    // The lookout keys a hooded signal lamp on the front of the hoist bridge.
-    box(m,[-43,95.5,-134],[5,3,4],hull);
-    tube(m,[-43,97,-132],[-43,97,-136],2.8,2.4,rib,16);
-    tube(m,[-43,97,-136],[-43,97,-136.2],1.8,1.8,'#826746',16);
+    for(const z of [-128,-111])for(let i=0;i<7;i++){
+      const y=7+i*12,left=i%2?-50:-36,right=i%2?-36:-50;
+      beam([left,y,z],[right,y+12,z],1.01,z===-128?copper:rib);
+      beam([-50,y,z],[-36,y,z],.78,slate);
+    }
+    // An enclosed return drive sits below the lowest cage position.
+    cabin(-43,0,-129,19,10,24,iron);
+    box(m,[-43,5.1,-134],[17,.8,12],rim);
+    for(const x of [-47.5,-38.5]){
+      pipe([x,3,-136],[x,99,-136],.24,rib);
+      pipe([x,3,-124],[x,99,-124],.24,rib);
+    }
+    // Both cable grooves turn on a shared axle, tangential to the four
+    // vertical runs. The front of the lift is open below the bridge.
+    box(m,[-43,91,-112],[20,3,19],slate);
+    cabin(-43,96,-111,18,8,16,shell);
+    windows(-43,96,-119.1,5,2.5);
+    for(const x of [-51,-35]){
+      beam([x,89,-112],[x,99,-130],1.25,brass);
+      pipe([x,97,-130],[x,101,-130],1.9,iron);
+      pipe([x,97,-111],[x,110,-111],.48,rim);
+      pipe([x,110,-111],[x,111.2,-111],.72,glass);
+    }
+    pipe([-52,99,-130],[-34,99,-130],1,rib);
+    const wheel=m.headSheave=mesh();
+    for(const x of [-1.02,1.02]){
+      const section=a=>[[x-.24,5.32],[x-.24,6.35],[x+.24,6.35],[x+.24,5.32]].map(([u,r])=>[u,r*Math.cos(a),r*Math.sin(a)]);
+      for(let i=0;i<20;i++)join(wheel,section(i*TAU/20),section((i+1)*TAU/20),i%5?iron:brass);
+    }
+    tube(wheel,[-1.55,0,0],[1.55,0,0],1.55,1.55,copper,12);
+    for(let i=0;i<8;i++){
+      const a=TAU*i/8;
+      tube(wheel,[0,0,0],[0,5.75*Math.cos(a),5.75*Math.sin(a)],.6,.42,rim,5);
+    }
+    // Braided crown of the running line, seated between the two flanges.
+    for(const x of [-47.5,-38.5]){
+      const at=j=>[x,99+6*Math.sin(j*Math.PI/14),-130-6*Math.cos(j*Math.PI/14)];
+      for(let i=0;i<14;i++)beam(at(i),at(i+1),.26,rib);
+    }
+    pipe([-43,99,-130],[-43,97,-134],1.44,iron);
+    tube(m,[-43,97,-133],[-43,97,-136],2.85,2.7,brass,16);
+    tube(m,[-43,97,-136],[-43,97,-136.7],2.94,2.94,iron,16);
+    box(m,[-43,99.8,-136],[5.6,.65,4.4],slate);
+    for(const lit of [false,true]){
+      const lens=m[lit?'lampOn':'lampOff']=mesh();
+      tube(lens,[0,0,0],[0,0,-.52],2.4,2.1,lit?'#36ffa5':'#19433f',20,lit?1.12:0);
+      tube(lens,[0,0,-.5],[0,0,-.73],2.12,1.42,lit?'#81ffb3':'#2b605a',20,lit?1.44:.05);
+    }
     return m;
   }
   function lanternOreLift(){
-    const m=mesh();
-    box(m,[0,0,0],[12,8,8],charcoal);
-    for(const x of [-4.6,4.6]){
-      box(m,[x,0,-4.1],[.7,8.2,.6],amber);
-      tube(m,[x,3.9,0],[x,6.5,2.5],.5,.5,titanium,8);
+    const m=mesh(),shell='#49515a',ochre='#cd8b3e',liner='#2d353e';
+    m.canvasDepth=m.canvasLitHull=true;m.canvasTileScale=.042;
+    // Clamp shoes slide around the two ropes. End rollers meet the guide
+    // rails at x=±7 without running through their centres.
+    box(m,[0,-3.5,0],[12.2,1,8],liner);
+    box(m,[0,-.35,0],[11.7,5.5,7.6],shell);
+    box(m,[0,2.4,0],[12.3,.8,8],ochre);
+    for(const dir of [-1,1]){
+      const x=4.5*dir;
+      tube(m,[x,-4.15,0],[x,4.7,0],.66,.66,titanium,8);
+      for(const y of [-3.2,2.8]){
+        tube(m,[x,y,0],[x,y+.96,0],1.04,1.04,ochre,8);
+        tube(m,[x+dir*1.38,y,1],[dir*6.534,y,1],.67,.67,steel,8);
+      }
+      box(m,[x,-.1,-3.93],[.68,6,.4],ochre);
+      tube(m,[x,2.8,0],[dir*1.2,4.2,0],.44,.44,steel,5);
+      for(let i=0;i<3;i++)box(m,[dir*(i*1.23+.76),-.3,-3.86],[.97,4.7,.27],liner);
+      box(m,[dir*4.5,3.12,-3.5],[1.08,.67,.65],amber,.83);
     }
-    box(m,[0,5.7,1],[12,.9,5],steel);
+    box(m,[0,4.17,0],[9.6,.76,1.2],titanium);
     return m;
   }
   function spireRock(amber=false,badlands=false){

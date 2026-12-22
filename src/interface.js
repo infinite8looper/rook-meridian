@@ -334,7 +334,7 @@ function stationPage(tab,receipt){
    'Your ship is yours again. Pick up paid work at Dispatch, check personal mail at the bar or launch on your own.':
    'Review story briefings and local contracts.');
   const notice=p.port&&laneRoutePort(p.port)?.concourseNotice;
-  const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
+  const welcome='<div class="dockbanner"><span class="eyebrow">'+esc(port?.owner||sys().house)+'</span><h2>Docking complete.</h2><p>'+esc(notice||lanternConcourse()||sunwardConcourse()||scholarLanding()||sys().description)+'</p></div>';
   const showShift=p.port==='Leeds'&&p.quayBreakfast||p.port===pumpPort&&(!p.quayBreakfast?.reply||p.quayBreakfast.read);
   const shift=showShift?nightShiftCard():'',car=lastCarPost();
   const post=orderLanding()+chairDesk(receipt)+asterLandingCard()+quayOffice()+tobinPantryCard()+(p.lastCar?.reply?car+shift:shift+car);
@@ -378,7 +378,7 @@ function stationPage(tab,receipt){
    (canMeetVoss()?button('Talk to the regulars','dock:universityCounter','act'):'')+'</div></article>'+body;
  }
  if(tab==='concourse')body=paperDesk()+nightClassDesk()+chalkDesk()+pumpDesk()+clockDesk()+body;
- if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
+ if(tab==='concourse'&&outlawRoom())body='<article class="leftcard section"><h2>'+(outlawRoom()==='tobin'?'Tobin left the shop door open':'Mair Bell is working on Kade’s ejector seat')+'</h2>'+button(outlawRoom()==='tobin'?'Visit Tobin’s equipment shop':'Go to the repair press','dock:refuge','act primary')+'</article>'+body;
  if(tab==='concourse'&&wardOnPad())body=wardBriefingBody()+body;
  if(tab==='borderBrief'&&borderBriefingAvailable()){
   clearTimeout(notify.timer);$('#toast').classList.remove('show');
