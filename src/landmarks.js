@@ -6429,6 +6429,68 @@
     box(m,[-.54,4.65,21.774],[.14,.49,.055],'#966047');
     box(m,[-.54,4.65,21.77],[.45,.145,.067],'#966047');
     for(let k=0;k<3;k++)box(m,[.30,4.79-k*.13,21.767],[.62-.1*k,.042,.044],'#557069');
+    // The front marker is edge-on from the bar. Hang a second light box
+    // perpendicular to the wall, above stretcher height, for families
+    // watching the closed doors from the west gallery.
+    const sx=-3.26,sy=3.15,sz=20.71;
+    panel([sx,sy+.15,21.945],[.43,1.51,.105],copper,3);
+    for(const y of [sy-.205,sy+.205])
+      tube(m,[sx,y,21.91],[sx,y,sz+.93],.046,.046,steel,12);
+    tube(m,[sx,sy+.79,21.90],[sx,sy+.33,sz-.64],.032,.032,copper,12);
+    box(m,[sx,sy,sz],[.21,.685,1.95],charcoal);
+    box(m,[sx-.109,sy,sz],[.035,.615,1.89],copper);
+    box(m,[sx-.13,sy,sz],[.021,.552,1.821],'#163f43',.23);
+    for(const dz of [-.923,.923])for(const dy of [-.277,.277])
+      tube(m,[sx-.125,sy+dy,sz+dz],[sx-.148,sy+dy,sz+dz],.014,.013,titanium,8);
+    const lit='#ffe5a9',face=sx-.15;
+    box(m,[face,sy,sz+.637],[.02,.37,.126],lit,1.45);
+    box(m,[face,sy,sz+.637],[.023,.126,.37],lit,1.45);
+    box(m,[face,sy,sz+.36],[.018,.423,.012],'#a4cbb8',.6);
+    // Continuous stencil strokes, in em units. Keep the counters clear
+    // after the lettering is foreshortened through the pressure glass.
+    const strokes=[
+      [[[0,1],[.18,0],[.4,.61],[.62,0],[.8,1]]],
+      [[[0,0],[.28,1],[.34,1],[.62,0]],[[.09,.34],[.53,.34]]],
+      [[[0,0],[0,1],[.43,1],[.57,.87],[.57,.62],[.43,.49],[0,.49]],[[.32,.49],[.59,0]]],
+      [[[0,0],[0,1],[.39,1],[.58,.8],[.58,.2],[.39,0],[0,0]]]
+    ];
+    for(const [k,glyph] of strokes.entries())for(const path of glyph){
+      const point=(u,v)=>[face,sy+.31*(v-.5),sz+.263-.31*([0,1,1.82,2.65][k]+u)];
+      for(let j=1;j<path.length;j++){
+        const [a,b]=path[j-1],[c,d]=path[j],dx=c-a,dy=d-b,r=.064/Math.hypot(dx,dy);
+        const x=dx*r,y=dy*r;
+        quad(m,point(a-x+y,b-y-x),point(a-x-y,b-y+x),point(c+x-y,d+y+x),
+          point(c+x+y,d+y-x),lit,1.32,[sx,sy,sz]);
+      }
+    }
+    // Caged guide lights and their feed run down the wall by the
+    // stretcher rails. They stay above the reach of the bench backs.
+    for(const x of [-6.2,6.2]){
+      tube(m,[x,2.11,21.94],[x,5.13,21.94],.027,.027,copper,12);
+      for(const y of [2.88,3.60,4.32,5.04])box(m,[x,y,21.94],[.12,.047,.127],steel);
+      box(m,[x,2.19,21.95],[.31,.69,.12],charcoal);
+      for(const y of [1.942,2.438]){
+        tube(m,[x,y,21.95],[x,y,21.739],.053,.053,copper,12);
+        tube(m,[x,y-.046,21.736],[x,y+.046,21.736],.143,.143,copper,20);
+      }
+      tube(m,[x,1.98,21.736],[x,2.4,21.736],.094,.094,'#ffae52',24,1.63);
+      for(let i=0;i<8;i++){
+        const a=i*TAU/8,u=x+.122*Math.cos(a),v=21.736+.122*Math.sin(a);
+        tube(m,[u,1.98,v],[u,2.4,v],.008,.008,copper,6);
+      }
+    }
+    // Two continuous stretcher guards and their wall saddles terminate
+    // short of the moving jamb. A coved plinth meets the floor below.
+    panel([-7.35,.127,21.94],[9.17,.264,.119],paint,2);
+    for(const y of [.49,.98]){
+      for(let k=0;k<=7;k++){
+        const x=-2.95-k*1.26;
+        box(m,[x,y,21.968],[.14,.21,.064],steel);
+        tube(m,[x,y,21.95],[x,y,21.80],.034,.034,copper,10);
+      }
+      tube(m,[-11.85,y,21.80],[-2.88,y,21.80],.047,.047,titanium,12);
+      tube(m,[-2.88,y,21.80],[-2.88,y,22],.047,.047,titanium,12);
+    }
     return m;
   }
   function hearthStretcher(){
@@ -10499,6 +10561,116 @@
     tube(m,[0,-.34,-1.12],[0,-.23,1.25],.10,.048,oxide,10);
     return m;
   }
+  // Reference registration uses the existing 0.72-wide aperture as
+  // the ruler. All front fixtures stay outside the original dock cut.
+  function researchGalleries(m){
+    const copper='#bc704b',enamel='#c8c4b5',brace='#414a53',glass='#ffc282';
+    const beam=(a,b,r=.007,c=steel)=>tube(m,a,b,r,r,c,8);
+    const pipe=(points,r,c)=>points.slice(1).forEach((end,i)=>beam(points[i],end,r,c));
+    // Pressure modules are drilled into the seam. Their free ends sit on
+    // triangular brackets below the gallery, not on the window mullions.
+    function service(x,y,z,w){
+      const back=z-.45,front=z+.03;
+      box(m,[x,y-.012,z-.22],[w,.022,.5],brace);
+      box(m,[x,y+.045,z-.075],[w*.62,.09,.164],titanium);
+      box(m,[x,y+.04,z+.009],[w*.25,.08,.008],steel);
+      for(const s of [-1,1]){
+        const a=x+s*w*.38;
+        beam([a,y-.022,z],[a,y-.18,back],.012);
+        beam([a,y-.04,back],[a,y+.01,z],.008);
+        for(const u of [.14,.48])beam([x+s*w*u,y,front],[x+s*w*u,y+.039,front],.0026,enamel);
+        box(m,[x+s*w*.205,y+.066,z+.011],[.018,.014,.01],glass,.58);
+      }
+      for(const h of [.014,.037])beam([x-w*.48,y+h,front],[x+w*.48,y+h,front],.0026,enamel);
+    }
+    service(.57,-.14,1.126,.358);
+    // External handwheel on the edge of the intake cabinet.
+    box(m,[.56,-.058,1.09],[.076,.095,.102],steel);
+    box(m,[.56,-.06,1.143],[.059,.054,.008],brace);
+    for(let j=0;j<3;j++)box(m,[.56,-.075+j*.014,1.15],[.047,.005,.006],titanium);
+    box(m,[.688,-.096,1.055],[.055,.089,.12],brace);
+    beam([.688,-.093,1.115],[.688,-.093,1.137],.019,copper);
+    beam([.688,-.093,1.136],[.688,-.093,1.142],.008,enamel);
+    service(.77,.054,.96,.327);
+    service(-.83,.044,.767,.31);
+    // Observation rooms spanning the portal. Frames, ventilation,
+    // recessed amber panes and darker unoccupied bays are separate.
+    box(m,[0,.356,.918],[1.035,.132,.41],brace);
+    for(let i=-4;i<=4;i++){
+      const x=i*.11;
+      box(m,[x,.4,1.097],[.106,.054,.083],i%3?enamel:titanium);
+      box(m,[x,.315,1.11],[.105,.027,.068],titanium);
+      box(m,[x,.35,1.125],[.107,.041,.012],dark);
+      for(let j=0;j<4;j++){
+        const lit=(i*11+j*3+46)%7;
+        box(m,[x+.025*(j-1.5),.35,1.133],[.022,.029,.006],lit?glass:'#677887',lit?.29+lit*.092:.11);
+      }
+      if(i%4===1)for(let h=0;h<5;h++)box(m,[x,.384+h*.007,1.142],[.058,.004,.008],dark);
+      beam([x-.055,.28,1.149],[x-.055,.436,1.149],.006);
+      beam([x-.055,.436,1.149],[x-.055,.45,.81],.006);
+    }
+    // Jacketed heat return and the two pressure accumulators.
+    box(m,[0,.278,1.112],[.11,.061,.108],brace);
+    for(let i=-2;i<=2;i++)box(m,[i*.018,.278,1.168],[.009,.038,.006],steel);
+    for(const side of [-1,1])for(let i=0;i<2;i++){
+      const h=.269+i*.014,x=side*(.486+i*.021),z=1.136+i*.006;
+      const feed=side*(.56+i*.128),junction=side>0?-.017:.17;
+      pipe([[side*.04,h,z],[x,h,z],[x+side*.025,h-.026,z],
+        [x+side*.025,.188,z],[feed,.188,z],[feed,junction,z],[feed,junction,1.067],
+        [feed,side>0?-.078:.16,1.067]],.0055,copper);
+      if(side>0)beam([feed,-.052,1.067],[feed,-.039,1.067],.011,enamel);
+    }
+    box(m,[-.628,-.146,.857],[.404,.025,.605],steel);
+    for(const x of [-.81,-.72,-.63,-.54,-.45]){
+      beam([x,-.134,1.15],[x,-.099,1.15],.003);
+      beam([x,-.16,1.137],[x,-.30,.604],.01);
+    }
+    for(const h of [-.10,-.118])beam([-.814,h,1.15],[-.443,h,1.15],.0035,enamel);
+    for(const x of [-.56,-.688]){
+      beam([x,-.15,1.099],[x,-.34,.72],.014);
+      tube(m,[x,-.09,1.067],[x,.112,1.067],.055,.055,enamel,20);
+      for(const side of [-1,1]){
+        const cap=(h)=>[x,.011+side*(.1+h),1.067];
+        tube(m,cap(0),cap(.026),.055,.041,titanium,16);
+        tube(m,cap(.026),cap(.043),.041,.017,enamel,16);
+        beam(cap(.043),cap(.06),.013,brace);
+        beam(cap(-.035),cap(-.02),.059,steel);
+        beam([x,.011+side*.07,1.04],[x,.011+side*.07,.76],.023);
+      }
+      box(m,[x,-.042,1.122],[.039,.017,.006],copper);
+    }
+    // An insulated antenna tower on the ridge, a narrowband dish
+    // turned off-axis, and two shorter receivers on the same deck.
+    // The deck bears on a socket cut into the ridge and two cross-braced
+    // piles. The front-facing camera looks along -Z, with +X to its left.
+    service(.592,.69,.49,.434);
+    box(m,[.568,.499,.318],[.29,.35,.29],brace);
+    for(const x of [.46,.57,.68,.77]){
+      beam([x,.24,.435],[x,.693,.435],.016,steel);
+      beam([x,.684,.445],[x-.126,.352,.297],.011,titanium);
+      box(m,[x,.671,.46],[.05,.022,.064],copper);
+    }
+    box(m,[.49,.708,.496],[.377,.112,.109],brace);
+    for(let i=0;i<8;i++){
+      box(m,[.332+i*.045,.72,.552],[.037,.029,.007],i%5?glass:dark,i%5?.58:0);
+    }
+    for(const [x,h] of [[.772,.173],[.647,.362],[.511,.216]]){
+      const node=(i,s)=>[x+s*(.031-.005*i),.69+i*h*.155,.313];
+      for(let i=0;i<5;i++)for(const s of [-1,1]){
+        beam(node(i,s),node(i+1,s),.0046,titanium);
+        beam(node(i,s),node(i+1,-s),.0026,copper);
+      }
+      const top=.69+h;
+      beam(node(5,0),[x,top,.313],.004,titanium);
+      box(m,[x,top,.313],[.012,.014,.012],'#ff533e',1.5);
+    }
+    beam([.776,.69,.34],[.776,.832,.34],.011);
+    const rim=a=>[.79+.069*Math.cos(a),.854+.063*Math.sin(a),.359-.019*Math.cos(a)-.027*Math.sin(a)];
+    for(let i=0;i<24;i++){
+      tri(m,[.776,.831,.33],rim(i*TAU/24),rim((i+1)*TAU/24),enamel,0,[.756,.821,.256]);
+      if(i%8===0)beam(rim(i*TAU/24),[.808,.878,.401],.0025);
+    }
+  }
   function researchLab(rock,mine=false){
     // Bellwether has 36 bolt stations around the cut. Match the rim of the
     // loading frame exactly. The research berth has a different opening.
@@ -10538,6 +10710,22 @@
       for(let i=0;i<ring.length;i++)outcrop(ring[i],ring[(i+1)%ring.length],center,pass+1);
     }
     function basalt(a,b,c,depth=0){
+      if(!mine&&depth>=1){
+        // Keep every common edge registered, including the untouched cut
+        // and rear rims. Add eroded strata at successively smaller scales.
+        const ridge=(u,v)=>{
+          const q=midway(u,v),[x,y,z]=q;
+          if(z>1.005||z< -1.32)return q;
+          const layer=49*y+14*z+7*Math.sin(4*x+2*y);
+          const d=(.017*Math.sin(layer)+.014*Math.sin(69*x+35*z-21*y)+.009*Math.cos(67*z-55*x))/depth;
+          return add(q,scale(unit([x,y,.6*z]),d));
+        };
+        const ab=ridge(a,b),bc=ridge(b,c),ca=ridge(c,a);
+        for(const f of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]]){
+          if(depth<2)basalt(...f,depth+1);else tri(m,...f,'#878787',0,[0,0,0]);
+        }
+        return;
+      }
       if(mine&&depth===1){
         // Vertices on shared edges are a function of the midpoint alone.
         // Relief decays into the saw cut so no point crosses the shaft.
@@ -10553,7 +10741,7 @@
       }
       const ab=split(a,b),bc=split(b,c),ca=split(c,a);
       for(const f of [[a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]]){
-        if(mine)basalt(...f,1);else tri(m,...f,'#828892',0,[0,0,0]);
+        basalt(...f,1);
       }
     }
     for(let k=1;k<rings.length;k++)for(let i=0;i<n;i++){
@@ -10589,6 +10777,10 @@
       // cutting plane beyond the mine so only the coloured beds apply.
       m.rockStrata={plane:unit([.63,1.81,.48]),depth:2,axes:[1,1,1],phase:.27};
     }
+    if(!mine){
+      m.materialScale=2.8;
+      m.rockStrata={plane:unit([.28,1,.16]),depth:2,axes:[1,1,1],phase:.64};
+    }
     if(rock)return m;
     m=mesh();const back=mouth.map(([x,y])=>[x*.88,y*.91,.48]);join(m,mouth,back,dark);cap(m,back,charcoal,0,[0,0,1.5]);
     // That sheath faces the surrounding rock. Line the berth with plates wound
@@ -10616,6 +10808,7 @@
       box(m,[.78,.65,z],[.02,.03,.09],amber,.7);
     }
     tube(m,[.42,.60,-.65],[.42,1.04,-.65],.036,.014,titanium,7);
+    if(!mine)researchGalleries(m);
     return m;
   }
   function collectionStation(part=null){

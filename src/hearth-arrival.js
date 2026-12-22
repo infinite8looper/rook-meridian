@@ -569,7 +569,12 @@ function renderHearthArrival(t,bar=null){
  // the closed doors and Rook is already in the selected room.
  const actors=live?[]:bar?[hearthAfterAdmission(clock)]:hearthArrivalCast(t,cart);
  camera.surfacePan=clamp(.47+Math.atan2(camera.basis[2][0],camera.basis[2][2])*.14,0,1);camera.surfaceZoom=.78;
- if(bar&&!bar.motorPool)camera.paneTime=clock;
+ if(bar&&!bar.motorPool){
+   camera.paneTime=clock;
+   // The sightline from the window is fixed. Give the skyline the full
+   // height of the harbour painting instead of enlarging a short crop.
+   if(live)camera.surfaceZoom=1;
+ }
  camera.workLamps=bar?.lamps||[[-1.85,3.30,3.6,.68],[1.50,3.8,6.6,.52]];
  const horizon='art/horizon-capital.webp',image=Art.image(horizon);
  if(image){
@@ -578,13 +583,17 @@ function renderHearthArrival(t,bar=null){
  }
  r.fog=null;r.spaceDust=null;r.begin(camera,horizon,'#a5aeae',prefs.quality,null,{pos:[6000,10500,-4800],directional:true},1,null,t+clock);
  r.mesh('Hearth eastern apron',Landmarks.hearthArrivalHall,[0,0,0],1,up,{mode:5,cityTime:t+clock},'#ffffff',null,hearthApronLight(t,cart,actors));
+ if(live&&bar&&!bar.motorPool){
+   for(const x of [-6.2,6.2])r.glow([x-.13,2.19,21.70],'#ff903c',2.48);
+ }
  r.mesh('Hearth arrivals bar',Landmarks.hearthBarRoom,hearthBarOrigin,1,up,26,'#ffffff',null,bar&&!bar.motorPool&&hearthBarFurnitureLight(bar));
  r.mesh('Hearth bottle stock',()=>Landmarks.hearthBarRoom().labels,hearthBarOrigin,1,up,26);
  if(bar&&!bar.motorPool)r.mesh('Hearth pressure glass',()=>Landmarks.hearthBarRoom().panes,hearthBarOrigin,1,up,25);
  r.mesh('Hearth motor pool',Landmarks.hearthMotorPool,motorPoolOrigin,1,up,17);
  r.mesh('Hearth motor pool deck',()=>Landmarks.hearthMotorPool().floor,motorPoolOrigin,1,up,5,'#ffffff',null,motorPoolFloorLight(bar?.motorPool?bar:null));
  if(bar?.motorPool)bar.handLight=motorCast.handLight(bar);
- r.mesh('Hearth loaner bench',()=>Landmarks.hearthMotorPool().bench,motorPoolOrigin,1,up,17,'#ffffff',null,bar?.handLight);
+ if(bar?.seated)r.mesh('Hearth seated bench',hearthSeated.bench,motorPoolOrigin,1,up,17,'#ffffff',null,bar.handLight);
+ else r.mesh('Hearth loaner bench',()=>Landmarks.hearthMotorPool().bench,motorPoolOrigin,1,up,17,'#ffffff',null,bar?.handLight);
  const reader=t<84.7?'waiting':t<86.4?'reading':'signed';
  r.mesh('Hearth reader '+reader,()=>Landmarks.admissionReader(reader),[0,0,0],1,up,24);
  if(reader==='reading')r.glow([-2.56,1.088,4.87+.059*Math.sin((t-84.7)*8)],'#efc581',.021);

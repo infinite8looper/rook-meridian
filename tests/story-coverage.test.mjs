@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {auditStory,observations} from '../scripts/play/story-coverage.mjs';
+
+test('both campaigns stage their orders, berths and principal room assets in the shipped VM',()=>{
+ const {chapters,errors}=auditStory();
+ assert.deepEqual(errors,[]);
+ for(const slot of ['classic','register']){
+  const route=chapters.filter(c=>c.slot===slot);
+  assert.ok(route.length>=13);
+  for(const c of route){
+   assert.ok(c.steps.length&&c.models.length);
+   assert.ok(c.steps.every(s=>s.system&&s.order&&s.kind));
+   if(slot==='classic')assert.ok(c.artwork.some(a=>a.cover>0),c.title);
+  }
+ }
+ const classic=chapters.filter(c=>c.slot==='classic');
+ assert.equal(classic[0].dispatch.gain,0);
+ assert.equal(classic[1].dispatch.gain,3500);
+ assert.ok(classic[0].roles.includes('kade'));
+ const {seated,artwork}=classic[0];
+ assert.deepEqual(seated.actors.map(a=>a.role),['rook','kade']);
+ assert.ok(seated.samples.some(i=>!Number.isInteger(i)));
+ for(const actor of seated.actors){
+  assert.ok(actor.vertices>0&&actor.triangles>0);
+  assert.ok(artwork.some(a=>a.art===actor.texture&&a.width>=2048&&a.height>=2048));
+ }
+ assert.ok(classic[3].roles.includes('lookout'));
+ assert.ok(classic[9].artwork.some(a=>a.art==='art/amber-print-room.webp'));
+ assert.ok(classic[12].steps.at(-1).berth==='Hearth');
+});
+
+test('the browser evidence excludes jobs, wrong chapters, changed orders and unfinished steps',()=>{
+ const step={kind:'dock',order:'Dock at Hearth.'};
+ const chapter={number:3,steps:Array(5).fill(step)};
+ const row=index=>({index,key:'step:2:'+index,type:'step',kind:step.kind,objective:step.order});
+ const report=observations(chapter,{rows:[
+  row(0),row(0),{...row(1),key:'job:freight:1'},{...row(1),key:'step:1:1'},
+  {...row(2),objective:'First find Kade.'},{...row(3),incomplete:true}
+ ],openRows:[{...row(4),open:true}],anomalies:[{}]});
+ assert.deepEqual(report.observed,[0]);
+ assert.deepEqual(report.changed,[2]);
+ assert.deepEqual(report.unfinished,[3,4]);
+ assert.deepEqual(report.unobserved,[1,2,3,4]);
+ assert.equal(report.anomalies,1);
+});

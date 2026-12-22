@@ -974,7 +974,7 @@ const motorCast=(()=>{
   contact.x0=93.68+(room.benchShift||0);
   let count=0;
   for(const actor of room.cast){
-   const data=models.get(actor.role);
+   const data=actor.fitted||models.get(actor.role);
    if(!data||!actor.restHands)continue;
    prepared(data,actor,room.age,r);
    const {p}=data.mesh;
@@ -1013,7 +1013,7 @@ const motorCast=(()=>{
   return contact;
  }
  function draw(actor,time,r){
-  const data=models.get(actor.role);
+  const data=actor.fitted||models.get(actor.role);
   if(!data)return false;
   const mesh=prepared(data,actor,time,r);
   r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,V.basis(actor.yaw),24);

@@ -93,7 +93,16 @@ function availablePortReports(){
     body:['A crew tally from Sable Passage showed eighteen ordinary cases and nine sealed cases travelling on a single permit. The hire office had counted the second signature as a fresh sailing.',
       'Six more crews have brought their duplicate receipts to the counter. The yard will accept a copy with names covered if both totals and the permit number are legible.']
   });
-  if(p.lastOrders?.encore)reports.push(p.lastOrders.ending==='dawn'?{
+  if(p.lastOrders?.taught)reports.push(p.lastOrders.ending==='dawn'?{
+    id:'glass-band',desk:'Hollow Lantern Growers',place:'Quiet Hollow',title:'Band returns two borrowed jars',
+    body:['The remaining four now carry a small painted number on the bottom. Please leave the water at the line.',
+     'The apprentices will play on the way in. Bring your own cup for tea.']
+  }:{
+    id:'glass-watch',desk:'Night watch circular',place:'Quiet Hollow',title:'Four clicks now clear the channel',
+    body:['The four clicks after the hour are the opening of a song. Anyone wishing to answer should use their running lights.',
+     'Keep the channel open for the full verse. Emergency calls always take precedence.']
+  });
+  else if(p.lastOrders?.encore)reports.push(p.lastOrders.ending==='dawn'?{
     id:'glass-dawn',desk:'Hollow Lantern Growers',place:'Quiet Hollow',title:'Save your jam jars for the apprentice band',
     body:['Please bring clean glass to the greenhouse before first light. The apprentices need six more jars to try the lower part of the Pell duet.',
      'The bar has asked us to point out that the glasses with the little brass feet are on loan.']

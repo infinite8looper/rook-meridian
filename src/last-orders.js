@@ -64,6 +64,8 @@ function scanOrderTrack(e){
 function orderNotes(){
  const s=p.lastOrders;
  if(!s)return '';
+ if(s.taught)return s.ending==='dawn'?'The apprentices played the low part on jam jars. Oren tried to put the jam back in one. A girl took it off him halfway through the second verse.':'I taught the watch four clicks from the high part. The next ship in answered with the low part on its running lights.';
+ if(encoreOpen(s))return s.ending==='dawn'?'The greenhouse crew has the jars. Oren wants me to show them the low part at the Quiet Hollow bar.':'The night watch wants a cue for Oren’s duet. I can mark the beats at the Quiet Hollow bar.';
  if(s.encore)return s.ending==='dawn'?'The greenhouse apprentices are learning both parts on jam jars.':'A tableful of hunters bought Oren a drink. He kept the glasses.';
  if(s.ending)return 'Oren plays his parents’ duet at '+(s.ending==='dawn'?'first light.':'closing time.')+' He let me keep a spare player. It’s in my notebook under Artifacts. I’ll ask how it went next time I land at Quiet Hollow.';
  const missing=orderMissing();
@@ -116,13 +118,71 @@ function orderMixer(s){
    '<div class="actions">'+orderButton('Earlier','early',s.trim<=-4)+orderButton('Later','late',s.trim>=4)+orderButton('Set timing','set')+'</div>':'')+
   '<div class="actions">'+orderButton(s.mixed?'Play duet':s.east&&s.south?'Listen together':'Play track','play')+orderButton('Stop','stop')+'</div></div></section>';
 }
+// A return to the same counter, with the notes taken directly from the
+// two recovered recordings. Both requests work by ear or by the marks
+// on the strip. There is no wall-clock reaction test.
+function orderLesson(s){
+ const dawn=s.ending==='dawn',score=orderTracks[dawn?1:0].score.slice(0,4);
+ const pitches=[...new Set(score.map(([,note])=>note))].sort((a,b)=>a-b);
+ const answers=score.map(([beat,note],i)=>dawn?pitches.indexOf(note)+1:beat-(score[i-1]?.[0]||0));
+ const count=s.lesson||0;
+ return {dawn,score,pitches,answers,count};
+}
+function encoreOpen(s){
+ return !!(s?.ending&&s.encore&&s.mixed&&s.east&&s.south&&!s.taught);
+}
+function orderRehearsal(s){
+ if(!encoreOpen(s))return '';
+ const {dawn,answers,count}=orderLesson(s);
+ const title=dawn?'The greenhouse band':'Four clicks on the hour';
+ const aim=dawn?'Match the low part on the four jars. The higher the note on the strip, the higher the jar number. Jar 1 is lowest.':
+  'The night watch can only key the transmitter. Read the four flashes after the hour. Count beats from the chime to the first flash, then from flash to flash. Each dot adds one beat.';
+ const cues=answers.map((v,i)=>'<li class="'+(i<count?'done':i===count?'next':'')+'"'+(i===count?' aria-current="step"':'')+'>'+
+  (dawn?'<span class="jar-pitch" role="img" aria-label="Pitch '+v+' of 4" style="--pitch:'+v+'"></span>':
+   '<span role="img" aria-label="'+v+(v===1?' beat':' beats')+'">'+'•'.repeat(v)+'</span>')+'</li>').join('');
+ const feedback=s.missed?(dawn?'Listen for a '+(s.missed>answers[count]?'lower':'higher')+' note.':'That click came too '+(s.missed>answers[count]?'late':'early')+'.')+' Try the highlighted mark again.':
+  count?'Keep going. '+count+' of 4 matched.':'Start with the first mark.';
+ return '<section class="glass-lesson"><h3>'+title+'</h3><p>'+aim+'</p><ol aria-label="Reference phrase">'+cues+'</ol>'+
+  '<p role="status">'+feedback+'</p><div class="actions">'+[1,2,3,4].map(v=>orderButton(dawn?'Jar '+v:v+(v===1?' beat':' beats'),'tap/'+v)).join('')+
+  orderButton(dawn?'Hear low part':'Hear the clicks','phrase')+'</div></section>';
+}
+function playOrderLesson(s,k){
+ const {dawn,score,pitches,answers,count}=orderLesson(s);
+ const note=(at,n)=>dawn?{at,note:n,pan:.43}:{at,signal:true,pan:-.43};
+ orderTransport('stop');
+ if(k==='phrase'){
+  sound('glass-song',{events:[{at:0,signal:true,pan:0},...score.map(([beat,n])=>note(beat*orderStep,n))]});
+  return;
+ }
+ const v=Number(k.slice(4));
+ if(v!==answers[count])s.missed=v;
+ else{
+  delete s.missed;
+  s.lesson=count+1;
+  if(s.lesson===answers.length){
+   s.taught=true;
+   log('Last orders · '+orderNotes());
+  }
+ }
+ save();
+ const card=$('.glass-lesson');
+ if(s.taught||!card)stationPage('bar');
+ else card.outerHTML=orderRehearsal(s);
+ if(s.taught){
+  orderTransport('play');
+  $('.glass-result')?.scrollIntoView?.({block:'start'});
+ }else{
+  setFocusAction('glass:'+k);
+  sound('glass-song',{events:dawn?[note(0,pitches[v-1])]:[note(0),note(v*orderStep)]});
+ }
+}
 function orderPanel(){
  const s=p.lastOrders;
  const controls=!s?'<p>Scan two wrecks in radioactive dust and bring the song back here. Stock up on nanobots first. You can repair between flights. No deadline or cargo space needed.</p>'+orderButton('Take both bearings','take'):
-  !s.mixed?(orderMissing().length?'<p>'+esc(orderNotes())+'</p>':''):s.ending?'<p>'+esc(orderNotes())+'</p>':
+  !s.mixed?(orderMissing().length?'<p>'+esc(orderNotes())+'</p>':''):s.ending?'<p class="glass-result">'+esc(orderNotes())+'</p>':
   '<p>When should the bar play the duet?</p><div class="actions">'+orderButton('First light','dawn')+orderButton('Last orders','close')+'</div>';
  return '<article class="leftcard glass-desk"><span class="eyebrow">Oren Pell · Quiet Hollow</span><h2>Last orders</h2>'+
-  '<div class="glass-layout"><div class="glass-machine">'+modelViewerControls('Pell · Two channels')+'</div><div><p>“'+lastOrdersLines[orderStage()]+'”</p>'+controls+orderLaunchChoices()+(s&&(s.east||s.south)?orderMixer(s):'')+
+  '<div class="glass-layout"><div class="glass-machine">'+modelViewerControls('Pell · Two channels')+'</div><div><p>“'+lastOrdersLines[orderStage()]+'”</p>'+controls+(s?orderRehearsal(s):'')+orderLaunchChoices()+(s&&(s.east||s.south)?orderMixer(s):'')+
   '<div class="actions">'+(prefs.voice?orderButton('Replay Oren','voice'):'')+orderButton('Back to the bar','back')+'</div></div></div></article>';
 }
 function orderTransport(key){
@@ -154,7 +214,9 @@ function orderLaunchChoices(){
  }).join('')+'</div>';
 }
 function orderLanding(){
- if(!atQuietHollow()||!orderPilot()||!p.lastOrders||p.lastOrders.ending||p.mission)return '';
+ if(!atQuietHollow()||!orderPilot()||!p.lastOrders||p.mission)return '';
+ if(encoreOpen(p.lastOrders))return '<article class="leftcard section"><h2>Last orders · An encore</h2><p>'+esc(orderNotes())+'</p>'+orderButton('Visit Oren at the bar','visit')+'</article>';
+ if(p.lastOrders.ending)return '';
  const missing=orderMissing();
  const line=!missing.length?(p.lastOrders.mixed?'Choose when to play the duet.':'Both tracks saved. Line up the hour signals at the bar.'):
   (missing.length===1?'One track saved. Play it at the bar. ':'')+'Check repairs and nanobots before flying into the dust.';
@@ -199,7 +261,7 @@ function orderAction(k){
   if(k==='play'||k==='stop')orderTransport(k);
   return;
  }
- if(mode==='station'&&atQuietHollow()&&orderPilot()&&p.lastOrders&&!p.lastOrders.ending&&!p.mission){
+ if(mode==='station'&&atQuietHollow()&&orderPilot()&&p.lastOrders&&(!p.lastOrders.ending||encoreOpen(p.lastOrders))&&!p.mission){
   if(k==='visit'&&lastPortTab==='concourse'){
    stationPage('bar');quietBarAction('talkresident',quietResidents[0].id);orderAction('ask');return;
   }
@@ -215,6 +277,7 @@ function orderAction(k){
  if(visit.glasses&&['stop','voice','early','late','set'].includes(k))orderTransport('stop');
  if(k==='ask')visit.glasses=true;
  else if(!visit.glasses)return;
+ else if(encoreOpen(s)&&(k==='phrase'||/^tap\/[1-4]$/.test(k))){playOrderLesson(s,k);return}
  else if(k==='back'){quietBarAction('residentleave');return}
  else if(k==='voice'){AudioDeck.playConversation('Oren Pell',[lastOrdersLines[orderStage()]]);return}
  else if(k==='stop')return;
@@ -246,7 +309,7 @@ function orderAction(k){
   }
  }else return;
  save();stationPage('bar');
- $('.glass-desk')?.scrollIntoView?.({block:'start'});
+ $(encoreOpen(p.lastOrders)?'.glass-lesson':'.glass-desk')?.scrollIntoView?.({block:'start'});
  AudioDeck.playConversation('Oren Pell',[lastOrdersLines[orderStage()]]);
 }
 

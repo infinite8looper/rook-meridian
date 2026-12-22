@@ -92,7 +92,9 @@ function inspectionBackdrop(el,plan=dockVista?.plan){
   if(port)plan=portVistaPlan(sys(),port,portVistaRecord(port.name));
  }
  if(!el.style?.setProperty)return;
- const image=path=>'url('+JSON.stringify(Art.url(path))+')';
+ // CSS custom properties resolve a relative URL at the consuming rule
+ // in src/. Anchor the two plates to the game page, including on Pages.
+ const image=path=>'url('+JSON.stringify(new URL(Art.url(path),document.baseURI).href)+')';
  el.style.setProperty('--inspection-room',image(plan?.plate||'art/dock.webp'));
  el.style.setProperty('--inspection-view',image(plan?.horizon||'art/sky-'+regionArt()+'.webp'));
  el.style.setProperty('--inspection-frame',(plan?.frameX??.5)*100+'%');
