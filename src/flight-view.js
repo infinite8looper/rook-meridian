@@ -753,6 +753,13 @@ function renderWorld(camera,cinematic=false,foreground=null){
  const sky=sphere&&!inside?'omicron':regionArt(),portal=sphere?{z:120,radius:275,sky:'art/sky-'+(inside?'omicron':'dyson')+'.webp'}:null;
  // New Tokyo uses the same underlying panorama outside the race nebula.
  if(p.system==='Dublin')camera={...camera,greenwater:true};
+ if(r.gl&&chartedGreyhavenSky()&&!portal){
+  const home=laneRoutePort('Leeds');
+  if(home?.texture==='greyhaven'&&home.r>0){
+   const offset=V.mul(V.sub(home.pos,camera.eye),1/home.r);
+   if(V.dot(offset,offset)>1)camera={...camera,industrialLimb:offset};
+  }
+ }
  r.spaceDust=chartedFurnace()?'#25170d':chartedForge()?'#28211b':chartedEisenmark()?'#201e20':chartedVeil()?'#123651':surveyedSilentArch()?'#0a192a':chartedBrassSpire()?'#21172d':chartedHeartwater()?'#102a48':p.system==='New Tokyo'&&p.hoshinSurvey?'#071410':p.system==='Kyushu'&&p.azureSurvey?'#132e42':p.system==='Leeds'&&p.greyhavenSurvey?'#321e0a':p.system==='Cambridge'&&p.scholarsReachSurvey?'#281937':p.system==='Omega-3'&&p.riftSurvey?'#19232d':null;
  r.begin(camera,'art/sky-'+sky+'.webp',sys().color||'#3b769c',prefs.quality,portal,plasma||core?null:frontierPrimary()||(chartedFurnace()?furnaceSun:chartedWalker()?walkerLight:chartedDawnWorlds()?dawnSun:innerSphereActive()?innerSun:outerSphereActive()?outerStar:chartedJuniper()?juniperSun:chartedPrison()?frostlineStar:p.system==='Omega-3'&&p.riftSurvey?riftSun:p.system==='Kyushu'&&p.azureSurvey?azureSuns[0]:p.system==='New Tokyo'&&p.hoshinSurvey?hoshinSun:chartedHeartwater()?heartwaterSun:chartedTidehaven()?tidehavenSun:chartedForge()?forgeSun:chartedEisenmark()?eisenmarkSun:chartedVeil()?veilSuns[0]:surveyedSilentArch()?silverSun:chartedBrassSpire()?spireLight:p.system==='Omicron Beta'&&chartedOuterWrecks()?duskLight:null),plasma||core?0:camera.kite ? .25 : camera.greyfin ? .62 : chartedFurnace() ? .53 : chartedBrassSpire() ? .24 : chartedHeartwater() ? .40 : p.system==='New Tokyo'&&p.hoshinSurvey ? .62 : p.system==='Kyushu'&&p.azureSurvey ? .23 : p.system==='Tau-29'&&p.hollowSurvey ? .40 : 1,core?coreLighting:plasma?plasmaCloudLighting:chartedGreyhavenSky()?ashwickLight:chartedScholarSky()?scholarLighting:chartedVeil19Clouds()?veil19Lighting:p.system==='Stuttgart'&&p.copperfieldSurvey?copperfieldLighting:mode==='flight'&&chartedGammaStars()?gammaLighting:null);
  if(camera.kite)r.systemLighting=cordonLight(!!r.gl);
@@ -2058,6 +2065,9 @@ function drawFlightSymbology(w,h,frame,canopy,labelProgress){
   }
   const [rx,rad]=primary&&canopy?shipLockExtent(e,x,y,w,h,radius):[radius,radius];
   corners(x,y,rx,color,primary,rad);
+  // A hostile can have brackets without a caption. Reserve the whole
+  // silhouette so the off-screen lock plate cannot cover another ship.
+  if(visible&&!primary&&hostile)passingShips.push({x,y,half:rx+10,clearance:rad+6});
   if(primary||important){
   if(group){
    designatedLabels.push({id:e.id,name:DisplayNames.text(e.name),x,y:y-rad-7,color,d,formation:group});continue;

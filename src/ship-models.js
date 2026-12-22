@@ -275,6 +275,7 @@
     // Small safety bars are painted within a panel seam near the wing root.
     for(let j=0;j<3;j++)plate(.12+j*.032,.14+j*.032,.74,.81,.027,.002,accent,accent);
     if(patrol)patrolWingSkins(m,point,accent);
+    if(m.kadeHull)kadeWing(m,s,point,hull,accent);
     const p=point(.96,.45,.035);box(m,p,[.046,.04,.068],s>0?'green':'red',.92);
     (m.runningLights??=[]).push({pos:p,side:s});
     const hinge=point(.53,.095,.015);
@@ -318,17 +319,180 @@
       tube(m,[s*(x+reach*.59),.033,z],[s*(x+reach*.59),.074,z],.019,.018,'edge',8);
     }
   }
+  function kadeFuselage(m,stations,hull){
+    const frames=stations.map(([z,w,h,y])=>section.map(([u,v])=>[u*w,y+v*h,z]));
+    cap(m,frames[0],'gun',0,[0,0,0]);
+    const random=rng(6007);
+    for(let j=1;j<frames.length;j++){
+      const before=frames[j-1],after=frames[j],segments=Math.ceil((after[0][2]-before[0][2])/.29);
+      const inside=[0,0,(before[0][2]+after[0][2])/2];
+      for(let k=0;k<8;k++)for(let row=0;row<segments;row++){
+        const l=(k+1)%8;
+        const base=(u,t)=>between(between(before[k],before[l],u),between(after[k],after[l],u),(row+t)/segments);
+        const a=base(0,0),b=base(1,0),d=base(0,1);
+        quad(m,a,b,base(1,1),d,'black',0,inside);
+        const n=unit(cross(sub(d,a),sub(b,a))),pt=(u,t,h)=>add(base(u,t),mul(n,h));
+        const face=(u,v,w,h,r,col)=>quad(m,pt(u,v,r),pt(u+w,v,r),pt(u+w,v+h,r),pt(u,v+h,r),col,0,inside);
+        const roof=k<=1||k===7,belt=k===2||k===6;
+        const paint=tint(roof?hull:belt?mix(hull,'#453c34',.47):'#494849',.84+random()*.21);
+        const corners=[[0,0],[1,0],[1,1],[0,1]];
+        const lid=corners.map(([u,v])=>pt(.023+.954*u,.021+.958*v,.009));
+        const rim=corners.map(([u,v])=>pt(.006+.988*u,.006+.988*v,0));
+        wearQuad(m,...lid,paint,inside);
+        for(let q=0;q<4;q++){
+          const r=(q+1)%4;
+          quad(m,rim[q],rim[r],lid[r],lid[q],q===2?'#978574':'#574b40',0,pt(.5,.5,.004));
+        }
+        for(const u of [.073,.886])face(u,.065,.038,.036,.011,'#332f29');
+        if(j>=4&&(k===0||belt)&&row===0){
+          face(.27,.32,.46,.30,.011,'#403b37');
+          face(.31,.38,.38,.165,.013,'#827365');
+          face(.35,.39,.061,.135,.014,'#383430');
+        }
+      }
+    }
+    // Rounded end of the nose cone with a recessed rangefinder.
+    const rim=frames.at(-1),capRing=section.map(([u,v])=>[.066*u,.012+.039*v,2.007]);
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8;
+      quad(m,rim[i],rim[j],capRing[j],capRing[i],'#92795b',0,[0,0,1.92]);
+    }
+    cap(m,capRing,'#605449',0,[0,0,1.92]);
+    box(m,[0,.013,2.008],[.094,.026,.006],'black');
+    for(const x of [-.027,.027])box(m,[x,.013,2.012],[.022,.009,.004],'#ffd09b',.48);
+  }
+  function kadeVisor(m){
+    // Three structural bows and twin sill rails divide the forward glass,
+    // shoulder windows and narrow side panes. All sit on the canopy loft.
+    const rows=[[-.046,.14,.075,.251],[.115,.214,.171,.286],[.421,.233,.231,.286],
+      [.724,.202,.188,.274],[.982,.128,.105,.247],[1.176,.055,.045,.206]];
+    const pt=curvedShell(m,0,rows,true,(_,k)=>k<3||k>10?'#744528':'#162630',true);
+    for(const i of [1,3,4])for(let k=1;k<13;k++){
+      const seg=j=>pt(rows[i],j*Math.PI/14);
+      tube(m,seg(k),seg(k+1),.01,.01,k===2||k===11?'#aa916f':'#51473e',5);
+    }
+    for(const k of [1,3,11,13])for(let i=1;i<rows.length;i++){
+      const a=k*Math.PI/14,A=pt(rows[i-1],a),B=pt(pt.section(i-1,.5),a),C=pt(rows[i],a);
+      const paint=k===1||k===13?'#403d3b':'#766652';
+      tube(m,A,B,.011,.011,paint,4);
+      tube(m,B,C,.011,.011,paint,4);
+    }
+  }
+  function kadeDrive(m,s,x,rows,skin,hull,accent){
+    // Revolved cowls. Keep inspection bands on the actual sampled rings
+    // of the shell, including its change in taper near the forward lens.
+    const point=(row,k,lift)=>{
+      const a=TAU*k/24,p=skin(row,a);
+      return add(p,[Math.cos(a)*lift,Math.sin(a)*lift,0]);
+    };
+    for(let i=0;i<rows.length-1;i++)for(const t of [0,.5]){
+      const a=skin.section(i,t),b=skin.section(i,t+.5);
+      for(let k=0;k<24;k++){
+        const pos=(u,v,h)=>between(between(point(a,k,h),point(a,k+1,h),u),
+          between(point(b,k,h),point(b,k+1,h),u),v);
+        const mid=[x,.038,(a[0]+b[0])/2];
+        if(k%3===0)quad(m,pos(.02,.04,.003),pos(.10,.04,.003),pos(.10,.96,.003),pos(.02,.96,.003),'#564f45',0,mid);
+        quad(m,pos(0,.008,.004),pos(1,.008,.004),pos(1,.045,.004),pos(0,.045,.004),
+          k%6===0?'#b39976':'#4f4741',0,mid);
+        if(k%3===2&&k<12)quad(m,pos(.21,.09,.004),pos(.39,.09,.004),pos(.39,.135,.004),pos(.21,.135,.004),'#302d29',0,mid);
+      }
+    }
+    const fore=rows.at(-1)[0];
+    cylinderZ(m,x,.035,fore-.004,fore+.017,.052,.043,'#726050',12);
+    cylinderZ(m,x,.035,fore+.016,fore+.021,.034,.03,'#211e1c',12);
+    cylinderZ(m,x,.035,fore+.02,fore+.023,.014,.011,'#bd8954',8,.26);
+    // Slanted exhaust vanes outside each rudder hinge. Each louvre
+    // bridges a recessed channel with a lip facing aft.
+    const surface=(u,v,h)=>{
+      const row=skin.section(1,v),a=Math.PI*(.5-s*u);
+      return add(skin(row,a),[Math.cos(a)*h,Math.sin(a)*h,0]);
+    };
+    for(let k=0;k<5;k++){
+      const v=.12+.103*k;
+      for(let j=0;j<3;j++){
+        const a=.171+.05*j,b=a+.05;
+        quad(m,surface(a,v,.008),surface(b,v,.008),surface(b,v+.086,.008),surface(a,v+.086,.008),'black',0,[x,0,-1.2]);
+        quad(m,surface(a,v+.037,.021),surface(b,v+.037,.021),surface(b,v+.078,.009),surface(a,v+.078,.009),mix(hull,'#473e34',.48),0,[x,0,-1.2]);
+      }
+    }
+    // The worn identification strip wraps across the crown.
+    for(let j=0;j<4;j++){
+      const a=4+j,b=a+1;
+      const near=skin.section(2,.50),far=skin.section(2,0);
+      wearQuad(m,point(far,a,.005),point(far,b,.005),point(near,b,.005),point(near,a,.005),tint(accent,.8),[x,0,-.38]);
+    }
+  }
+  function kadeWing(m,s,point,hull,accent){
+    const inside=point(.74,.5,-.035);
+    for(const [a,b] of [[.425,.57],[.58,.735],[.745,.89],[.90,.978]]){
+      for(const [u,v] of [[.22,.62],[.805,.935]]){
+        const plate=(x,z)=>point(x,z,.032);
+        wearQuad(m,plate(a,u),plate(a,v),plate(b,v),plate(b,u),b>.9?mix(accent,hull,.34):tint(hull,.78+.09*u),inside);
+        for(const t of [a+.008,b-.018]){
+          quad(m,point(t,u+.03,.034),point(t+.01,u+.03,.034),point(t+.01,u+.068,.034),point(t,u+.068,.034),'gun',0,inside);
+        }
+      }
+      wearQuad(m,point(a,.04,-.124),point(b,.04,-.124),point(b,.93,-.124),point(a,.93,-.124),'#4f4e4f',inside);
+      const p=point(b,.04,-.063);
+      box(m,p,[.025,.065,.036],'#766756');
+    }
+    // Clamped spar cap under each physical weapon. The forward end of
+    // the rail overhangs the swept edge, with a scalloped support below.
+    const x=s*1.2832,z=-.495504;
+    const support=[[x,-.016,-.694],[x,.075,-.696],[x,.078,-.419],[x,.039,-.411]];
+    fin(m,support,.139,'gun','#635749');
+    box(m,[x,.088,z-.031],[.233,.037,.307],'#342f2b');
+    box(m,[x,.108,z],[.214,.013,.195],'#8d7b68');
+    // Taper the outer cheek of the casting back into the swept spar.
+    slab(m,[[x+s*.038,.073,-.402],[x+s*.114,.073,-.408],
+      [x+s*.137,.08,-.688],[x+s*.044,.077,-.721]],.082,'#61554c','gun');
+    for(const j of [-1,1]){
+      box(m,[x+j*.106,.095,-.713],[.022,.026,.156],'#675c4c');
+      box(m,[x+j*.106,.11,-.737],[.014,.009,.022],'#ab926f');
+    }
+    const lamp=point(.96,.45,.012);
+    box(m,lamp,[.074,.031,.096],'#3b3732');
+    for(const j of [-1,1])box(m,add(lamp,[0,.016,j*.041]),[.057,.016,.012],'#b69970');
+  }
+  function kadeFin(m,s,p,hull,accent){
+    // Follow the two raked edges separately so the painted band wraps
+    // around both sides of each fin at the same height.
+    for(const sign of [-1,1]){
+      // Match the same diagonal used to triangulate the splayed rudder.
+      const at=(u,v,h=.032)=>{
+        const q=u>v?3:1;
+        return add(add(mul(p[0],1-Math.max(u,v)),mul(p[2],Math.min(u,v))),
+          add(mul(p[q],Math.abs(u-v)),[sign*h,0,0]));
+      };
+      const inner=at(.5,.5,0);
+      for(let i=0;i<5;i++)for(let j=0;j<3;j++){
+        const u=i*.198+.009,v=[.05,.399,.632][j],v1=[.386,.622,.973][j];
+        wearQuad(m,at(u,v),at(u+.187,v),at(u+.187,v1),at(u,v1),j===1?tint(accent,.7):tint(hull,.79+.03*((i+j)%4)),inner);
+        quad(m,at(u+.024,v+.024,.036),at(u+.054,v+.024,.036),at(u+.054,v+.044,.036),at(u+.024,v+.044,.036),'gun',0,inner);
+      }
+      quad(m,at(.09,.765,.036),at(.23,.765,.036),at(.23,.854,.036),at(.09,.854,.036),'#383630',0,inner);
+      quad(m,at(.11,.792,.037),at(.196,.792,.037),at(.196,.83,.037),at(.11,.83,.037),'#9d896f',0,inner);
+    }
+    const shoe=s*(Math.abs(p[0][0])+.033);
+    box(m,[shoe,.293,-1.12],[.094,.063,.52],'#594f43');
+    for(let i=0;i<4;i++)box(m,[shoe,.319,-1.31+i*.129],[.114,.035,.041],'#837665');
+  }
   function fighter(family,level,faction,damage) {
     const watchWreck=damage==='sableWatch',patrol=damage==='larch',surveyed=damage==='command'||patrol;
     const strippedWings=damage==='wings'||damage==='wingsAndTail',strippedFins=damage==='fins'||damage==='wingsAndTail';
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
     const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
-    const survey=family==='rhein'&&level===1;
+    const survey=family==='rhein'&&level===1,kade=family==='liberty'&&level===1&&!damage;
     const width=.43+level*.076+(family==='rhein'?.12:0),height=h+level*.034;
     const cockpitZ=survey?.12:family==='corsair'?.86:family==='hunter'?.94:family==='rhein'?.45:.55;
     const forebody=survey?[[1.07,width*.70,.19,.022],[1.65,width*.4,.09,.006],[2.16,.036,.021,0]]
       :[[1.07,width*.70,height*.72,.035],[1.65,width*.4,height*.4,.015],[1.99,.08,height*.17,.012]];
-    body(m,0,[[patrol?-1.704:-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],...forebody],hull,mix(hull,'steel',.61),'gun',false,-1,patrol);
+    const stations=[[patrol?-1.704:-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],...forebody];
+    if(kade){
+      m.kadeHull=true;
+      m.canvasAssembly=m.canvasDepth=m.canvasLitHull=true;
+      kadeFuselage(m,stations,mix(hull,'#88735f',.37));
+    }else body(m,0,stations,hull,mix(hull,'steel',.61),'gun',false,-1,patrol);
     if(survey)tube(m,[0,0,2.14],[0,0,2.43],.017,.006,'edge',8);
     // A bolted access cover and paired cooling slots on the aft pressure bulkhead.
     if(patrol)patrolDriveFrame(m);
@@ -351,13 +515,33 @@
         tube(m,[side*.20,floor+.016,cockpitZ-.38],[side*.17,floor+.016,cockpitZ+.33],.022,.016,'steel');
         box(m,[side*.14,floor+.025,cockpitZ-.02],[.045,.04,.33],'seam');
       }
-    }else cockpit(m,0,height*(survey?1.02:.83),cockpitZ,.80+level*.06,'glass',false,patrol);
+    }else if(kade)kadeVisor(m);
+    else cockpit(m,0,height*(survey?1.02:.83),cockpitZ,.80+level*.06,'glass',false,patrol);
     if(patrol)patrolRadome(m,forebody);
     // Sill height and forward wing clearance on the two tandem-nacelle civilian hulls.
     if(family==='star')m.boardingSill=[width*.81,height*.83,.94+level*.06];
     // A separate dorsal equipment bay, side service hatches, and vent louvers.
     body(m,0,[[-1.70,.22,.07,height*.75],[-1.42,.275,.12,height*.87],[-.96,.25,.13,height*.95],[-.15,.18,.09,height]],hull,'steel');
-    for(let j=0;j<7;j++){
+    if(kade){
+      // The turret can aim over the glass, while the fifth fixed gun sits
+      // ahead of it on the nose deck. Only the moving equipment adds guns.
+      m.turretPads=[[0,-1.064]];
+      box(m,[0,.415,-1.064],[.287,.082,.26],'#514939');
+      tube(m,[0,.45,-1.064],[0,.503,-1.064],.171,.145,'gun',16);
+      box(m,[0,.504,-1.064],[.222,.018,.209],'#837666');
+      slab(m,[[-.114,.237,1.238],[.114,.237,1.238],[.114,.181,1.48],[-.114,.181,1.48]],.054,'#776454','gun',true);
+      box(m,[0,.392,-.345],[.271,.058,.225],'#554c3d');
+      box(m,[0,.422,-.345],[.217,.011,.19],'#332f2a');
+      for(const s of [-1,1])box(m,[s*.078,.428,-.345],[.017,.012,.127],'#a38f74');
+      for(const z of [-1.376,-.702]){
+        box(m,[0,.39,z],[.321,.055,.333],'black');
+        for(let j=0;j<8;j++){
+          const a=z-.158+j*.039;
+          quad(m,[-.14,.419,a],[.14,.419,a],[.14,.432,a+.021],[-.14,.432,a+.021],'#716352',0,[0,.31,z]);
+        }
+      }
+      for(const s of [-1,1])box(m,[s*.172,.392,-.937],[.025,.054,1.23],'#6f6152');
+    }else for(let j=0;j<7;j++){
       const z=-1.48+j*.129;
       box(m,[0,height*.94+.105,z],[.32+Math.sin(j*.5)*.04,.024,.072],'seam');
       box(m,[0,height*.94+.122,z+.026],[.33,.012,.017],'edge');
@@ -398,17 +582,43 @@
       maneuverNozzle(m,aftSeat,s,false,mix(hull,'steel',.34));
       const bowZ=1.36,bowWidth=family==='hunter'&&level===2?.87+.05*(bowZ-1.23)/.35:width*(.70-.30*(bowZ-1.07)/.58);
       maneuverNozzle(m,[s*bowWidth,.037,bowZ],s,true,mix(hull,'steel',.34));
+      if(kade){
+        const seat=[s*bowWidth,.037,bowZ];
+        // Flare the thrust blister into the tapered nose without covering
+        // the nozzle itself or its launch point.
+        const lip=(a,r,d)=>add(seat,[s*d,Math.sin(a)*r,Math.cos(a)*r]);
+        const skirt=t=>{
+          const [,y,z]=lip(t,.118,0),q=(z-1.07)/.58;
+          const u=(y-(.035-.02*q))/(height*(.72-.32*q));
+          const bevel=Math.max(0,(u-.36)*.37/.64,(-.39-u)*.41/.61);
+          return [s*(width*(.70-.30*q)*(1-bevel)-.003),y,z];
+        };
+        for(let i=0;i<18;i++){
+          const a=TAU*i/18,b=TAU*(i+1)/18;
+          quad(m,skirt(a),skirt(b),lip(b,.089,.018),lip(a,.089,.018),i%3?'#544639':'#716052',0,seat);
+        }
+        ring(m,.092,.027,.065,18,'#796048','x',seat,.012,TAU-.012);
+        ring(m,.079,.012,.014,18,'#a78053','x',add(seat,[s*.032,0,0]),.022,TAU-.022);
+        for(const h of [-.032,.032])box(m,[s*(bowWidth+.036),.037+h,bowZ-.068],[.018,.013,.025],'#483f33');
+      }
       if(patrol)patrolCooler(m,podX,cowling,skin);
+      else if(kade)kadeDrive(m,s,podX,cowling,skin,hull,accent);
       else if(skin)for(const row of [cowling[1],cowling[3]]){
         for(let k=0;k<12;k++)tube(m,skin(row,k*Math.PI/12),skin(row,(k+1)*Math.PI/12),.008,.008,'gun',5);
       }
       // Engine-side cowling with thermal strips and staged inlet vents.
-      for(let n=0;n<4;n++){
-        const z=back+.43+n*.11;
-        box(m,[podX,.035+radius*1.03,z],[radius*1.04,.022,.043],'dark');
+      if(kade){
+        const rail=[[s*.363,.272,.467],[s*.591,.272,.467],[s*.591,.209,.693],[s*.363,.209,.693]];
+        slab(m,rail,.111,'#83786c','gun',true);
+        for(const x of [.356,.598])tube(m,[s*x,.253,.47],[s*x,.192,.69],.014,.014,'#4e4135',5);
+      }else{
+        for(let n=0;n<4;n++){
+          const z=back+.43+n*.11;
+          box(m,[podX,.035+radius*1.03,z],[radius*1.04,.022,.043],'dark');
+        }
+        box(m,[podX,.04+radius*1.13,-.38],[radius*.72,.019,.30],accent);
+        box(m,[podX,.04+radius*1.13,-.17],[radius*.72,.019,.034],'edge');
       }
-      box(m,[podX,.04+radius*1.13,-.38],[radius*.72,.019,.30],accent);
-      box(m,[podX,.04+radius*1.13,-.17],[radius*.72,.019,.034],'edge');
       if(surveyed){
         if(!patrol)cylinderZ(m,podX,.037,back-.04,back+.06,radius*.82,radius*.91,'gun',16);
       }else engine(m,podX,.037,back,radius*.97,hull,family==='rhein'?'amber':'ice');
@@ -423,6 +633,7 @@
         const x=podX, start=-.64, top=.50+(family==='liberty'?.16:0)+level*.08, spread=family==='kusari'?.35:.14;
         const rudder=[[x,.13,start],[x+s*spread*.76,top,start-.44],[x+s*spread,top+.06,-1.69],[x,.13,-1.45]];
         fin(m,rudder,.057,hull,accent);
+        if(kade)kadeFin(m,s,rudder,hull,accent);
         if(family==='star')civilianRudderTrim(m,rudder,hull);
       }
       if(panel&&survey){
@@ -444,6 +655,7 @@
         fin(m,[[s*.22,.10,-.10],[s*.49,.91,-.67],[s*.55,.86,-1.26],[s*.32,.12,-1.33]],.09,mix(hull,'gun',.26),accent);
       }
     }
+    if(kade)gun(m,0,.109,1.359);
     if(survey)surveyRudder(m,hull,height);
     else if(['border','corsair','rhein','order'].includes(family))
       fin(m,[[0,height,-.24],[0,.85+level*.11,-.85],[0,.68+level*.09,-1.62],[0,height,-1.44]],.085,hull,accent);
@@ -1020,6 +1232,7 @@
   function sounder(stripe='#be8050') {
     const m=mesh(),hull='#a39784',paint=mix('#d48a36',stripe||'#b57742',.28);
     m.sounder=true;
+    m.canvasAssembly=m.canvasDepth=m.canvasLitHull=true;
     sounderPlates(m,0,[[-2.22,.65,.40,0],[-1.76,.87,.52,0],[.86,.87,.48,0],[1.65,.66,.42,.03],[2.08,.32,.26,-.03]],paint);
     sounderBridge(m);sounderStern(m);
     // The port sponson carries the interferometer. Its folding mast spans the baseline to the starboard receiver.
