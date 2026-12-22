@@ -4,6 +4,16 @@
 
 Run `df -h .`, inspect the scratch roots above and run `node scripts/prune-flight-reviews.mjs` from the checkout. The default is a dry run. Review the candidates before using `--apply`. A zero count only covers eligible flight PNGs. Check for retired builds and agent scratch separately. Record the pass even when nothing is safe to remove. Count file sizes separately from free space on APFS, where identical copies may already share storage.
 
+## December 22 · Crossing to Strider
+
+**Review** [Start at the freight desk](http://127.0.0.1:9222/pale/review-starts.html?start=paledesk) and [follow the clocks](PALE-REACH.md#take-the-evidence-to-strider). Keep 9222 active. Published main cd7011c2, development 6a401357. Identical game files. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51050025018) pending at publication, replacing the earlier pending run. Main now opens with the return cleanup checklist and a link to this up-to-date log.
+
+**Connected flight** Under ~/Library/Caches/Rook Meridian/shoulder, cross32 (desktop WebGL) went continuously from paledesk through the three transponders, three kills, interrupted report, landing past the previous 7 km stall and opening Strider’s conversation. strip32 (desktop Canvas) ran the extended scripts/play/crossing-flight.py to the saved cruiserRun assignment. Both at 100 hull. Verified Oriel +00:02, Brant −00:01, Merle −11:00, the correctly signed strip and separate signed scan in the latter save after choosing duty. The pilot compares readings by call sign instead of assuming one ship always has the slow clock. Inspected cockpit, hail cameras, berth, canteen illustrations and receipt cards. Chrome was muted. The illustrated conversation does not establish animated character quality. route32.log has 46 passing checks including pruning, helm, radio and evidence. Ruff passed.
+
+**Cleanup** Retired the clean sparse publishing checkout main32 after both remotes matched. Retain cross32 and strip32 as distinct renderer evidence and the Pale gallery. APFS still reports 100 GiB free. Repeat the top cleanup checklist on every return or compaction.
+
+**Next** Carry the actual evidence forward through launch, formation, Ward’s call, Strider’s recall, Greyfin relief and evacuation. Extend the connected check through both Iona outcomes. Do not mistake stridertable or the radio resume pilots for the full approach. Continue the original story, remaining art, model and gameplay review. Preserve the unrelated local edits.
+
 ## December 22 · Freight rail at Pale Reach
 
 **Review** [Compare 42 current frames](http://127.0.0.1:9222/pale/review.html), [fly the approach](http://127.0.0.1:9222/pale/review-starts.html?start=palefinal), [fight through the depot](http://127.0.0.1:9222/pale/review-starts.html?start=depotwatch) or [check the receipt](http://127.0.0.1:9222/pale/review-starts.html?start=paledesk). Keep the server on 9222. [Controls, reference and reproduction](PALE-REACH.md). Verified GitHub main aafda335 and expansion/beams-and-discoveries 9a065305. [Pages](https://github.com/infinite8looper/rook-meridian/actions/runs/51048512646) pending behind 068a2ee0 at publication. The older pending 0747a525 was superseded.
