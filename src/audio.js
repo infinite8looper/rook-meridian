@@ -963,6 +963,14 @@
       case 'hit': n(0,'bandpass',2700,340,.16,.32,1.4);t(0,'sine',104,39,.13,.18);break;
       case 'shield': t(0,'sine',470,205,.19,.14);t(.01,'triangle',745,318,.24,.14,.009,-p,1700);n(0,'bandpass',3500,660,.16,.18,2.2);break;
       case 'explosion': t(0,'sine',105,22,.88,.50);n(0,'lowpass',5200,160,.9,.69,.5);n(.10,'bandpass',1000,220,1.04,.32,1.9);break;
+      case 'slateClearance':{
+        // Catch, relay, then a soft double confirmation from inside the lid.
+        samples?.play('rack',effects,at,1.28,.073,.16,-.2,.005,2400);
+        n(.139,'bandpass',2400,790,.052,.046,1.7);
+        t(.35,'sine',663,660,.155,.043,.009,.27);
+        t(.535,'sine',991,990,.24,.046,.01,.28);
+        break;
+      }
       case 'carbonReference':{
         // Three sample pips alternate across the receiving forks.
         for(const at of [.06,.46,.86]){

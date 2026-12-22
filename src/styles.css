@@ -47,3 +47,9 @@ a{color:#a5def0;text-decoration-thickness:1px;text-underline-offset:3px}a.smallB
 .police-demand{position:absolute;z-index:12;top:20%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;padding:9px 14px;color:#ecf6ff;background:#0b1926f2;border:1px solid #7496a5;pointer-events:auto}
 .police-demand[hidden]{display:none}.police-demand p{margin:3px 0}.police-demand span{font-size:12px}.police-demand button{min-height:36px;margin:5px 6px 0 0}
 @media(pointer:coarse){.police-demand button{min-height:44px}}
+
+/* Keep the key and dial clear above two or three lines of dialogue. */
+@media (orientation:landscape) and (max-height:520px){
+ .slate-transfer .cinesub{left:4%;right:4%;bottom:max(5%,env(safe-area-inset-bottom));gap:10px;padding:8px 12px}
+ .slate-transfer .cinesub p{line-height:1.27;margin-top:4px}
+}

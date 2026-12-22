@@ -13,6 +13,12 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+class PreviewServer(ThreadingHTTPServer):
+    # The jump straight into dialogue preloads the deck, ship and portrait
+    # sheets together. Don't drop connections on a busy software renderer.
+    request_queue_size = 96
+
+
 def frame(page, path, label):
     state = page.evaluate("""() => {
       const f = cinema.frames[cinema.index];
@@ -42,6 +48,14 @@ def play_deck(page, path):
         click_next(page)
     assert page.evaluate("p.mission.custodySigned && p.concordClearance")
     frame(page, path, "signed")
+    for panel in ["signature", "bonus", "earned"]:
+        page.wait_for_function("key => custodyReceiptCue()?.page === key && cinema.age > .65",
+                               arg=panel, timeout=60000)
+        assert page.evaluate("!!Art.image(SlateCase.art) && p.credits === 8900")
+        frame(page, path, panel)
+    page.wait_for_function("!custodyReceiptCue() && cinema.age > .6", timeout=60000)
+    assert page.evaluate("backdrop.style.display === 'block' && p.credits === 8900")
+    frame(page, path, "ward")
 
 
 def cold_continue(page, path, base):
@@ -105,7 +119,7 @@ def main():
         parser.error("Build the private review pilots first")
     args.frames.mkdir(parents=True)
     handler = partial(Quiet, directory=args.site)
-    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
+    with PreviewServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             browser = pw.chromium.launch(channel="chrome", headless=True,
