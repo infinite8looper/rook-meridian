@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift,pay,otherPay,cover,relief,approach,grid,lap,outer,miss,mine,crewDeck,survey,proof,convoy,detour,tugs,lock,roof,ice,dial,refuge,pilotLight,harbour,patrol,slate]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
@@ -167,6 +167,8 @@ try{
   await add(harbour,'hasumi','arrival','The ferry bar','Check the ferry ticket and the seal as Hasumi explains the missing case.',(p,m)=>p.port==='Kyushu'&&m.step===11,'dock:krell',6);
   await add(harbour,'folio','continued','Waiting for Hasumi','Check the Mission desk above the optional letter, then visit Dispatch.',(p,m)=>p.port==='Kyushu'&&!m&&p.metHasumi,null,7);
  }
+ if(patrol)await add(patrol,'tin-roof','hostile-1','Tin Roof patrol','Press N to select the marked fighter, F2 to Track and hold J to fire. Strafe and watch the shield. Tin Roof is on your side.',(p,m)=>!p.port&&p.system==='Kyushu'&&m?.def?.title==='Tin Roof patrol',null,7);
+ if(slate)await add(slate,'slate-ride','inside','Slate Landing approach','Check the forward relay marker through release. Select the station with N and dock with F3.',p=>!p.port&&p.system==='New Tokyo'&&p.yardTravel?.crossing?.entry?.index===3,null,7);
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

@@ -17,7 +17,8 @@ kit = run_path(str(Path(__file__).with_name("greyhaven-arrival.py")))
 FLIGHT = """()=>{
  const g=obj(),t=target(),near=e=>e&&Math.round(dist(flight.pos,e.pos));
  return {mode,time:simTime,order:p.mission?assignmentText():independentBrief(),step:p.mission?.step,
-   active:!!p.mission,goal:g?.name,kind:g?.kind,range:near(g),target:t?.name,hp:g?.health,field:g?.shield,energy:flight.energy,
+   active:!!p.mission,goal:g?.name,kind:g?.kind,range:near(g),target:t?.name,hp:g?.health,energy:flight.energy,
+   missiles:p.missiles,rack:missilePanelStatus(t),
    lock:getE(flight.auto)?.name,targetShield:g?.shield,shield:p.shield,hull:p.hull,bots:p.bots,bats:p.bats,
    credits:p.credits,worth:pilotWorth(),earned:!!p.storyWork?.earned,projector:projectorOnline()};
 }"""
@@ -116,7 +117,7 @@ def clear_patrol(page, folder):
     command("console:Combat")
     page.wait_for_timeout(360)
     seen = set()
-    stop = monotonic() + 150
+    stop = monotonic() + 600
     page.keyboard.down("j")
     try:
         with (folder / "patrol.jsonl").open("w") as trace:
@@ -131,6 +132,12 @@ def clear_patrol(page, folder):
                 ):
                     key("n")
                     command("flightcmd:track")
+                if (
+                    r["target"] == r["goal"]
+                    and r["rack"] == "MISSILE READY"
+                    and r["range"] > 120
+                ):
+                    key("q")
                 if r["shield"] < 30 and r["bats"]:
                     key("f")
                 if r["hull"] < 60 and r["bots"]:
