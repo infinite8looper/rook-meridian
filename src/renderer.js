@@ -606,9 +606,15 @@ class SpaceRenderer{
      vec3 water=base*(.90+.18*lum);
      painted=mix(base*(.65+.67*lum)+terrain*.11,water,sea);
      float deck=smoothstep(.37,.85,min(base.r,min(base.g,base.b)));
+     // Broad fronts break into smaller, faster scud in low orbit. Sample
+     // the same world coordinates for every camera, including patrol feeds.
      vec3 cumulus=orbitalTile(weatherMap,l*12.+drift,w);
-     float clouds=smoothstep(.32,.72,dot(cumulus,vec3(.25,.6,.15)));
-     painted=mix(painted,vec3(.76,.81,.84),weatherReady*clouds*(.13+.68*deck));
+     vec3 scud=orbitalTile(weatherMap,l*48.+drift*3.4,w);
+     vec3 weights=vec3(.25,.6,.15);
+     float cover=dot(mix(cumulus,scud,.29),weights);
+     float clouds=smoothstep(.52,.83,cover+.09*deck);
+     float lightness=.54+.38*dot(scud,weights);
+     painted=mix(painted,vec3(.91,.95,1.)*lightness,weatherReady*clouds*(.64+.28*deck));
     }else if(surfaceType==3||surfaceType==2||surfaceType==1||surfaceType==6){
      vec3 localSun=vec3(dot(orient[0],sun),dot(orient[1],sun),dot(orient[2],sun));
      vec3 slope=localSun-l*dot(l,localSun);
@@ -867,6 +873,13 @@ class SpaceRenderer{
       result=base*irradiance+haze*rim*irradiance*.65;
       // District lighting follows local dusk even under multiple suns.
       result+=cityLight*(1.-smoothstep(.07,.36,dot(irradiance,vec3(.25,.6,.15))));
+     }
+     if(surfaceType==0){
+      // The grazing path through a temperate atmosphere is far longer
+      // than the path straight down. Retain the night side at the terminator.
+      float air=nearSurface*smoothstep(-.24,.36,nd);
+      result=mix(result,vec3(.30,.59,.85),air*rim*.57);
+      result+=air*rim*rim*vec3(.14,.33,.43);
      }}
    else if(mode==13){
     float grazing=step(.1,tint.r-tint.b);

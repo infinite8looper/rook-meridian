@@ -244,6 +244,24 @@ function updateAcademyCover(s,dt){
   a.exposed=0;escort.exposedToPursuit=true;hurt(escort,escort.maxHealth+escort.shield+10,undefined,undefined,false);
  }
 }
+// Radio traffic can lag the fight by several calls, especially after
+// Continue. Do not put a lost pilot back on the air or call a dead wingmate.
+function checkAcademyCalls(s){
+ const a=s.academyRun;
+ while(a.calls.length){
+  const key=a.calls[0],four=s.lost.includes('flank0'),five=s.lost.includes('flank1');
+  const stale=(four||five)&&['fourCover','fiveCover','cover','laneFlanks'].includes(key)
+   ||four&&key==='fourClear'||five&&['fiveClear','fourDown'].includes(key)
+   ||a.heard.includes('part')&&['survived','lost','bothLost'].includes(key);
+  if(!stale)break;
+  if(radio?.orderBook===a&&radio.flightOrder===key){
+   // Ward can finish a warning he started before the second ship fell.
+   if(!(four&&radio.speaker==='Larch Four'||five&&radio.speaker==='Larch Five'))break;
+   AudioDeck.stopVoice();radio.time=0;
+  }
+  a.calls.shift();delete a.orderRecording;
+ }
+}
 function updateAcademyRun(s,dt){
  const a=s.academyRun,kade=escapeShip('kade');let coverDt=dt;
  if(s.phase==='academy'){
@@ -276,9 +294,10 @@ function updateAcademyRun(s,dt){
   if(s.phase==='dust')updateAcademyLives(s,dt);
   updateAcademyCover(s,coverDt);
   if(a.farewell&&a.flank>=2){
-   queueFlightOrders(a,'quiet','warrant','rookWarrant','wardReply','thanks','part');
+   const report=a.safe.length===2?'survived':a.safe.length?'lost':'bothLost';
+   if(!a.heard.includes('part'))queueFlightOrders(a,report);
    if(s.phase==='dust'){
-    queueFlightOrders(a,a.safe.length===2?'survived':a.safe.length?'lost':'bothLost','mist','lab');
+    queueFlightOrders(a,'quiet','warrant','rookWarrant','wardReply','thanks','part','mist','lab');
     if(!a.retired){
      const keep=['kade','ward'];
      if(a.patrolLives)for(const e of escapeShips())if(e.academyWing)keep.push(e.escapeRole);
@@ -287,19 +306,18 @@ function updateAcademyRun(s,dt){
    }
   }
  }
- checkAcademyTether(s,dt);if(mode==='flight')playFlightOrders(a,escapeRadio);
+ checkAcademyTether(s,dt);checkAcademyCalls(s);if(mode==='flight')playFlightOrders(a,escapeRadio);
 }
 function markAcademyCheckpoint(s){
  snapshotEscape();
  const {academyCheckpoint,...state}=s;
- s.academyCheckpoint={state:JSON.parse(JSON.stringify(state)),pilot:shortcutCheckpoint()};
+ s.academyCheckpoint={state:JSON.parse(JSON.stringify(state)),pilot:cordonPilotRecord()};
 }
 function retryAcademy(){
  const {academyCheckpoint:point,paid}=escapeState();
  const state=p.mission.escapeFlight=JSON.parse(JSON.stringify(point.state));
  state.academyCheckpoint=point;state.paid=[...new Set([...state.paid,...paid])];
- radio=null;AudioDeck.stopVoice();p.loc=point.pilot;spawnLocal(true);enterFlight();
- restoreShortcutPilot(point.pilot);flight.cordonHelm=true;selectEscapeObjective();save();
+ restoreCordonFlight(point.pilot);
  notify(state.phase==='academy'?'Academy departure restored':'Academy interchange restored');
 }
 function checkAcademyTether(s,dt){

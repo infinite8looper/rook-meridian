@@ -22,14 +22,36 @@ function cordonCameraActive(){
  const s=p?.mission?.escapeFlight;
  return !!(p?.hearthSurvey&&s?.phase==='launch'&&!s.manualCamera&&s.flybyAt!=null&&s.age-s.flybyAt<7&&escapeShip('Kite0'));
 }
-function cordonCamera(chase){
- const s=escapeState(),age=s.age-s.flybyAt,lead=escapeShip('Kite0'),home=laneRoutePort('Manhattan');
- const outward=V.unit(V.sub(lead.pos,home.pos)),along=V.basis(lead.yaw,lead.pitch)[2];
- // Track from outside the wing so the fighters cross the illuminated limb of Hearth.
- const eye=V.add(lead.pos,V.add(V.mul(outward,150),V.add(V.mul(along,72-age*13),[0,36,0])));
- const aim=V.sub(lead.pos,V.mul(along,18+age*4));
- const weight=smoothStep(clamp(age/1.3,0,1))*smoothStep(clamp((7-age)/1.4,0,1));
- return blendCamera(chase,lookAt(eye,aim,.86),weight);
+function cordonCamera(){
+ const s=escapeState(),lead=escapeShip('Kite0'),home=laneRoutePort('Manhattan');
+ // A remote camera tracks Kite One's starboard side. Both cuts are local
+ // to the feed so the view never sweeps through intervening ships.
+ const t=clamp((s.age-s.flybyAt)/7,0,1),u=smoothStep(t);
+ const outward=V.unit(V.sub(lead.pos,home.pos)),forward=V.basis(lead.yaw,lead.pitch)[2];
+ const side=V.unit(V.cross(outward,forward)),along=V.cross(side,outward);
+ const point=(x,y,z)=>mountToWorld([x,y,z],lead.pos,[side,outward,along],1);
+ const range=28.4-4.3*u,angle=.73-.34*u;
+ const eye=point(Math.cos(angle)*range,.34*range,Math.sin(angle)*range);
+ const {clientWidth:w,clientHeight:h}=renderer.canvas,aspect=w/h||16/9;
+ // Leave the foreground wing clear of two or three lines of radio text.
+ const gutter=h?1+clamp((700-h)/800,0,.52):1;
+ const fov=2*Math.atan(.403*Math.max(gutter,16/9/aspect));
+ const aim=point(0,-2.62,-5.1);
+ return {...lookAt(eye,aim,fov,V.add(outward,V.mul(along,-.105))),kite:true};
+}
+function cordonLight(linear){
+ // Low sunlight on the starboard plating and blue fill from Hearth.
+ const lamps={ambient:[.082,.101,.149],rays:[
+  {axis:V.unit([-.44,.27,-.85]),rgb:[1.75,1.02,.55]},
+  {axis:V.unit([.83,-.55,.06]),rgb:[.30,.41,.64]}
+ ]};
+ if(!linear){
+  lamps.ambient=lamps.ambient.map(Math.sqrt);
+  for(const r of lamps.rays)r.rgb=r.rgb.map(v=>Math.sqrt(v)*.74);
+ }
+ // Local fill follows the formation. Preserve Hearth's own solar lighting.
+ const center=escapeShip('Kite0').pos;
+ return {sample:pos=>V.len(V.sub(pos,center))<450?lamps:null};
 }
 function digCameraActive(){
  const s=p?.mission?.expeditionState;
@@ -114,7 +136,7 @@ function leaveFlightBroadcast(reason){
   const s=p.mission.outbound;s.manualCamera=true;
   if(s.filmPilot&&getE(flight.auto)?.caseWing)manualFlight();
  }
- else if(cordonCameraActive())p.mission.escapeFlight.manualCamera=true;
+ else if(cordonCameraActive()){p.mission.escapeFlight.manualCamera=true;delete flight.broadcastReturn;save();updateHUD();return}
  else if(depotCameraActive())p.mission.assault.rally.manualCamera=true;
  else if(strikeCameraActive())p.mission.strike.manualCamera=true;
  else if(wagerFinishCameraActive())p.mission.wagerRace.payout.manualCamera=true;
@@ -165,7 +187,7 @@ function flightCamera(dt){
  if(digCameraActive())return digCamera(chase);
  if(collector)return collectorCamera(chase,collector);
  if(departureCameraActive())return departureCamera(chase);
- if(cordonCameraActive())return cordonCamera(chase);
+ if(cordonCameraActive())return cordonCamera();
  if(depotCameraActive())return depotCamera(chase);
  if(strikeCameraActive())return strikeCamera(chase);
  if(sphereCameraActive())return sphereCouplingCamera(chase);

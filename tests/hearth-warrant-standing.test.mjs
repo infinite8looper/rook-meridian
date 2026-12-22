@@ -23,6 +23,48 @@ test('refusing the Hearth offer leaves the ledger intact. Signing it and then le
  assert.deepEqual(Array.from(run('after')),[-41,-65,-65,5,35]);
 });
 
+for(const [question,evidence] of [['buyer','ticket'],['ledger','ladder']]){
+ test('the signed '+evidence+' launch resumes Kade and Hearth control before the warrant takes effect',()=>{
+  const {run}=game();
+  run(`mountViewer=()=>{};p=newPilot('classic');
+   Object.assign(p,{chapter:3,rank:7,port:'Manhattan',departureBookmark:{room:'ledger',line:5}});
+   spawnLocal();startMission('story',3);departureAction('next');departureAction('review');departureAction('join');
+   const d=p.mission.departure;
+   for(let i=0;i<60&&p.mission.step===0;i++){
+    const last=d.line===departureDialogue(d).length-1;
+    departureAction(last&&d.room==='witness'&&!d.question?'${question}':last&&d.room==='officer'?'leave':'next');
+   }
+   launch();finishApproach();
+   const frames=n=>{for(let i=0;i<n;i++){updateRadio(.05);updateEscapeFlight(.05)}};
+   const resume=()=>{save();startPilot('classic');frames(1)};
+   frames(30);const left=radio.time;resume();
+   const intro=radio.flightOrder==='depart'&&Math.abs(radio.time-left)<1e-6&&escapeState().flybyAt==null;
+   for(let i=0;i<400&&radio.flightOrder!=='arrest';i++)frames(1);
+   const warning=radio.line===escapeRadio.arrest[1];frames(8);resume();
+   const pending=radio.line===escapeRadio.arrest[1]&&!p.havenWarrant&&!escapeState().pursuit;
+   frames(220);resume();
+   const active=p.havenWarrant&&escapeState().pursuit&&!escapeState().cordonCall&&radio?.flightOrder!=='arrest';
+   const oneEntry=p.log.filter(line=>line.includes('Hearth warrant')).length===1;`);
+  assert.equal(run('p.havenStone.evidence'),evidence);
+  for(const key of ['intro','warning','pending','active','oneEntry'])assert.ok(run(key),key);
+ });
+}
+
+test('the arrest recording seeks on cold restore and the pursuit waits for its last syllable',()=>{
+ const storage=new Map(),{run}=game({storage});
+ run(`p=newPilot('classic');p.chapter=3;p.port='Manhattan';
+  p.mission={source:'story',index:3,step:1,n:0,system:p.system,departureRevision:2};
+  spawnLocal();launch();finishApproach();updateEscapeFlight(.05);updateRadio(30);updateEscapeFlight(.05);
+  AudioDeck.isSpeaking=()=>true;AudioDeck.recordedTime=()=>1.6;updateEscapeFlight(1.1);save()`);
+ assert.equal(run('radio.flightOrder'),'arrest');
+ const cold=game({storage,startFree:false}).run;
+ cold(`let heard,playing=true;AudioDeck.speak=(line,speaker,offset)=>{heard={line,speaker,offset}};
+  AudioDeck.isSpeaking=()=>playing;startPilot('classic');updateEscapeFlight(.05);updateRadio(30);updateEscapeFlight(.05)`);
+ assert.ok(cold("heard.offset===1.6&&heard.line===escapeRadio.arrest[1]&&!p.havenWarrant&&!escapeState().pursuit"));
+ cold('playing=false;updateRadio(.05);updateEscapeFlight(.05)');
+ assert.ok(cold('p.havenWarrant&&escapeState().pursuit&&!escapeState().cordonCall'));
+});
+
 test('an airborne escape save from before the warrant update keeps the player’s previously recorded standings',()=>{
  const {run}=game();
  run(`p=newPilot('classic');Object.assign(p,{chapter:3,port:null,cressetSurvey:true,hearthSurvey:true});

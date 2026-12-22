@@ -64,7 +64,7 @@
   }
   // A chamfered fuselage is lofted through authored cross sections [z,width,height,centerY].
   const section=[[-.63,1],[.63,1],[1,.36],[1,-.39],[.59,-1],[-.59,-1],[-1,-.39],[-1,.36]];
-  function body(m,x,rings,top,side,bottom=side,plated=false,clearSidesAt=-1) {
+  function body(m,x,rings,top,side,bottom=side,plated=false,clearSidesAt=-1,openBow=false) {
     const vs=rings.map(([z,w,h,y])=>section.map(([sx,sy])=>[x+sx*w,(y||0)+sy*h,z]));
     for(let j=1;j<vs.length;j++){
       const [z,,,y]=rings[j], prev=rings[j-1], mid=[x,((y||0)+(prev[3]||0))/2,(z+prev[0])/2];
@@ -79,7 +79,7 @@
       }
     }
     const c=[x,rings[0][3]||0,(rings[0][0]+rings[rings.length-1][0])/2];
-    cap(m,vs[0],side,0,c);cap(m,vs[vs.length-1],top,0,c);
+    cap(m,vs[0],side,0,c);if(!openBow)cap(m,vs[vs.length-1],top,0,c);
   }
   function servicePanel(m,a,b,c,d,color,inside,station,face){
     let normal=unit(cross(sub(b,a),sub(c,a)));if(dot(normal,sub(a,inside))<0)normal=mul(normal,-1);
@@ -196,7 +196,7 @@
     vertex.section=sample;
     return vertex;
   }
-  function cockpit(m,x,y,z,scale,glazing='glass',closeFloor=false) {
+  function cockpit(m,x,y,z,scale,glazing='glass',closeFloor=false,patrol=false) {
     const profile=[[-.68,.18,.055,-.04],[-.42,.285,.24,-.02],[-.08,.293,.31,.0],[.19,.255,.285,-.012],[.52,.17,.166,-.027],[.73,.07,.072,-.046]];
     const rings=profile.map(([zz,w,h,cy])=>[z+zz*scale,w*scale,h*scale,y+cy*scale]);
     const point=curvedShell(m,x,rings,true,()=>glazing,closeFloor);
@@ -204,13 +204,15 @@
     for(const i of [1,4]){
       for(let k=0;k<14;k++){
         const a=point(rings[i],Math.PI*k/14),b=point(rings[i],Math.PI*(k+1)/14);
-        tube(m,a,b,scale*.014,scale*.014,'gun',6);
+        const r=scale*(patrol?.021:.014);
+        tube(m,a,b,r,r,patrol?(k%7===0?'steel':'#ab9672'):'gun',6);
       }
     }
-    for(const angle of [0,.76*Math.PI,Math.PI]){
+    for(const angle of patrol?[.19*Math.PI,.81*Math.PI]:[0,.76*Math.PI,Math.PI]){
       for(let i=1;i<rings.length;i++){
         const a=point(rings[i-1],angle),b=point(rings[i],angle);
-        tube(m,a,b,scale*.012,scale*.012,'edge',6);
+        const r=scale*(patrol?.019:.012);
+        tube(m,a,b,r,r,patrol?'steel':'edge',6);
       }
     }
     for(const row of rings.slice(1,-1))for(const side of [-1,1]){
@@ -232,17 +234,22 @@
     order:   [1.82,-.87, .31, .25, '#a3a5aa','#625788']
   };
   const specifications=[['star',0],['star',1],['bird',0],['bird',1],['bird',2],['liberty',0],['liberty',1],['cargo',0],['breton',0],['breton',1],['cargo',1],['kusari',0],['kusari',1],['cargo',2],['rhein',0],['rhein',1],['cargo',3],['hunter',0],['hunter',1],['hunter',2],['border',0],['border',1],['border',2],['cargo',4],['corsair',0],['corsair',1],['corsair',2],['outlaw',0],['outlaw',1],['cargo',5],['order',0],['cargo',6],['armored',0],['cargo',8],['cargo',9],['capital',0],['capital',1],['capital',2],['nomad',0],['nomad',1],['race',0],['survey',0],['tug',0],['packet',0],['strike',0],['barge',0],['interceptor',0],['cargo',10],['transport',1],['transport',2],['command',1],['command',0]];
-  function wing(m,s,w,tipZ,slope,level,hull,accent,zShift,innerY=.035,surveyed=false) {
+  function wing(m,s,w,tipZ,slope,level,hull,accent,zShift,innerY=.035,surveyed=false,patrol=false) {
     const root=.34, length=w-root, y = t => innerY+slope*t;
     const front=t=>surveyed?.43-.78*Math.sin(t*Math.PI)+.12*t:.77+zShift+(tipZ-.77)*t;
     const back=t=>surveyed?-1.33-.25*Math.sin(t*Math.PI)+1.18*t*t*t:-1.15+zShift+(tipZ+.92)*t;
     const point=(t,chord,h=0)=>[s*(root+length*t),y(t)+h,back(t)+(front(t)-back(t))*chord];
     const plate=(a,b,c,d,h,th,col,edge,wear=false) => slab(m,[point(a,c,h),point(a,d,h),point(b,d,h),point(b,c,h)],th,col,edge,wear);
-    plate(0,1,0,1,0,.12,'dark','seam');
+    plate(0,1,0,patrol?.972:1,0,.12,'dark','seam');
     // The leading-edge extrusion rolls from the upper skin into the lower
     // spar. Breaks between its sections line up with the removable panels.
     for(const [a,b] of [[.018,.325],[.333,.571],[.579,.893],[.902,.983]]){
-      const lip=(t,angle)=>point(t,.959+.055*Math.sin(angle),-.044+.064*Math.cos(angle));
+      const lip=(t,angle)=>{
+        if(!patrol)return point(t,.959+.055*Math.sin(angle),-.044+.064*Math.cos(angle));
+        // Follow the visible straight spar rather than the inset panel seam.
+        const p=between(point(0,.968),point(1,.968),t);
+        return add(p,[0,-.059+.061*Math.cos(angle),.058*Math.sin(angle)]);
+      };
       for(let j=0;j<7;j++){
         const p=j*Math.PI/7,q=(j+1)*Math.PI/7;
         quad(m,lip(a,p),lip(b,p),lip(b,q),lip(a,q),j<4?mix(hull,'edge',.24):'steel',0,point((a+b)/2,.87,-.04));
@@ -267,6 +274,7 @@
     }
     // Small safety bars are painted within a panel seam near the wing root.
     for(let j=0;j<3;j++)plate(.12+j*.032,.14+j*.032,.74,.81,.027,.002,accent,accent);
+    if(patrol)patrolWingSkins(m,point,accent);
     const p=point(.96,.45,.035);box(m,p,[.046,.04,.068],s>0?'green':'red',.92);
     (m.runningLights??=[]).push({pos:p,side:s});
     const hinge=point(.53,.095,.015);
@@ -311,7 +319,7 @@
     }
   }
   function fighter(family,level,faction,damage) {
-    const watchWreck=damage==='sableWatch',surveyed=damage==='command'||damage==='larch';
+    const watchWreck=damage==='sableWatch',patrol=damage==='larch',surveyed=damage==='command'||patrol;
     const strippedWings=damage==='wings'||damage==='wingsAndTail',strippedFins=damage==='fins'||damage==='wingsAndTail';
     const m=mesh(),[span,tip,slope,h,defaultHull,defaultStripe]=families[family];
     const hull=faction?mix(defaultHull,faction,.18):rgb(defaultHull), accent=faction||defaultStripe;
@@ -320,16 +328,19 @@
     const cockpitZ=survey?.12:family==='corsair'?.86:family==='hunter'?.94:family==='rhein'?.45:.55;
     const forebody=survey?[[1.07,width*.70,.19,.022],[1.65,width*.4,.09,.006],[2.16,.036,.021,0]]
       :[[1.07,width*.70,height*.72,.035],[1.65,width*.4,height*.4,.015],[1.99,.08,height*.17,.012]];
-    body(m,0,[[-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],...forebody],hull,mix(hull,'steel',.61),'gun');
+    body(m,0,[[patrol?-1.704:-1.78,width*.69,height*.70,-.02],[-1.42,width*1.05,height,0],[-.49,width*1.12,height*1.19,.015],[.18,width,height*1.05,.038],...forebody],hull,mix(hull,'steel',.61),'gun',false,-1,patrol);
     if(survey)tube(m,[0,0,2.14],[0,0,2.43],.017,.006,'edge',8);
     // A bolted access cover and paired cooling slots on the aft pressure bulkhead.
-    body(m,0,[[-1.807,width*.34,height*.38,-.02],[-1.793,width*.37,height*.41,-.02],[-1.778,width*.37,height*.41,-.02]],'gun','dark');
-    body(m,0,[[-1.814,width*.30,height*.34,-.02],[-1.806,width*.32,height*.36,-.02]],'steel',mix(hull,'steel',.65));
-    for(const side of [-1,1]){
-      for(const h of [-.20,.20])cylinderZ(m,side*width*.22,-.02+h*height,-1.822,-1.813,.009,.009,'edge',6);
-      for(const h of [-.17,0,.17])box(m,[side*width*.47,-.02+h*height,-1.782],[width*.15,.012,.008],'seam');
+    if(patrol)patrolDriveFrame(m);
+    else{
+      body(m,0,[[-1.807,width*.34,height*.38,-.02],[-1.793,width*.37,height*.41,-.02],[-1.778,width*.37,height*.41,-.02]],'gun','dark');
+      body(m,0,[[-1.814,width*.30,height*.34,-.02],[-1.806,width*.32,height*.36,-.02]],'steel',mix(hull,'steel',.65));
+      for(const side of [-1,1]){
+        for(const h of [-.20,.20])cylinderZ(m,side*width*.22,-.02+h*height,-1.822,-1.813,.009,.009,'edge',6);
+        for(const h of [-.17,0,.17])box(m,[side*width*.47,-.02+h*height,-1.782],[width*.15,.012,.008],'seam');
+      }
     }
-    body(m,0,[[-1.56,width*.36,height*.70,-.12],[-.62,width*.59,height*1.05,-.13],[.65,width*.45,height*.72,-.09],[1.76,.047,.034,-.04]],'dark','gun');
+    body(m,0,[[-1.56,width*.36,height*(patrol?.48:.70),-.12],[-.62,width*.59,height*1.05,-.13],[.65,width*.45,height*.72,-.09],[1.76,.047,.034,-.04]],'dark','gun');
     if(watchWreck){
       // The glass group and both engines have separated. The sill, pilot seat
       // and two sheared engine couplings remain part of the pressure hull.
@@ -340,7 +351,8 @@
         tube(m,[side*.20,floor+.016,cockpitZ-.38],[side*.17,floor+.016,cockpitZ+.33],.022,.016,'steel');
         box(m,[side*.14,floor+.025,cockpitZ-.02],[.045,.04,.33],'seam');
       }
-    }else cockpit(m,0,height*(survey?1.02:.83),cockpitZ,.80+level*.06);
+    }else cockpit(m,0,height*(survey?1.02:.83),cockpitZ,.80+level*.06,'glass',false,patrol);
+    if(patrol)patrolRadome(m,forebody);
     // Sill height and forward wing clearance on the two tandem-nacelle civilian hulls.
     if(family==='star')m.boardingSill=[width*.81,height*.83,.94+level*.06];
     // A separate dorsal equipment bay, side service hatches, and vent louvers.
@@ -363,7 +375,7 @@
     }
     for(const s of [-1,1]) {
       const podX=s*(pairDist+level*.04);
-      const panel=strippedWings||watchWreck&&s<0?null:surveyed?wing(m,s,damage==='larch'?1.7633:1.748,0,damage==='larch'?-.649:-.636,level,hull,accent,0,-.125,true):wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
+      const panel=strippedWings||watchWreck&&s<0?null:surveyed?wing(m,s,patrol?1.7633:1.748,0,patrol?-.649:-.636,level,hull,accent,0,-.125,true,patrol):wing(m,s,span+level*.12,tip+level*.06,slope,level,hull,accent,level*.055);
       if(watchWreck){
         if(s<0)tornWingRoot(m,s,width*.94,hull);
         for(const z of [-1.30,-.57]){
@@ -386,7 +398,8 @@
       maneuverNozzle(m,aftSeat,s,false,mix(hull,'steel',.34));
       const bowZ=1.36,bowWidth=family==='hunter'&&level===2?.87+.05*(bowZ-1.23)/.35:width*(.70-.30*(bowZ-1.07)/.58);
       maneuverNozzle(m,[s*bowWidth,.037,bowZ],s,true,mix(hull,'steel',.34));
-      if(skin)for(const row of [cowling[1],cowling[3]]){
+      if(patrol)patrolCooler(m,podX,cowling,skin);
+      else if(skin)for(const row of [cowling[1],cowling[3]]){
         for(let k=0;k<12;k++)tube(m,skin(row,k*Math.PI/12),skin(row,(k+1)*Math.PI/12),.008,.008,'gun',5);
       }
       // Engine-side cowling with thermal strips and staged inlet vents.
@@ -396,8 +409,9 @@
       }
       box(m,[podX,.04+radius*1.13,-.38],[radius*.72,.019,.30],accent);
       box(m,[podX,.04+radius*1.13,-.17],[radius*.72,.019,.034],'edge');
-      if(surveyed)cylinderZ(m,podX,.037,back-.04,back+.06,radius*.82,radius*.91,'gun',16);
-      else engine(m,podX,.037,back,radius*.97,hull,family==='rhein'?'amber':'ice');
+      if(surveyed){
+        if(!patrol)cylinderZ(m,podX,.037,back-.04,back+.06,radius*.82,radius*.91,'gun',16);
+      }else engine(m,podX,.037,back,radius*.97,hull,family==='rhein'?'amber':'ice');
       if(panel){const gunPos=panel[1];gun(m,gunPos[0],gunPos[1],gunPos[2]+.27,.86+level*.10)}
       if(strippedWings||level>0||family==='border'||family==='breton') gun(m,s*width*.94,-.085,.58,level?.96:.76);
       if(panel&&(family==='kusari'||family==='breton'||family==='border')) {
@@ -3485,6 +3499,122 @@
     if(family==='armored')return cached((compact?'armored-lite-':'armored-')+(factionColor||''),()=>buildArmoredTransport({mesh,quad,cap,wearQuad,tube,engine,mix},armoredTransportFixtures,factionColor,compact));
     return cached('s'+i+'_'+(factionColor||''),()=>family==='transport'?utilityTransport(variant,factionColor):family==='interceptor'?morrowglass(factionColor):family==='barge'?bale(factionColor):family==='strike'?lintel(factionColor):family==='packet'?glasswing(factionColor):family==='tug'?capstan(factionColor):family==='race'?mainspring(factionColor):family==='survey'?sounder(factionColor):family==='cargo'?cargo(variant,factionColor):family==='capital'?capital(variant,factionColor):family==='nomad'?nomad(variant):fighter(family,variant,factionColor));
   }
+  // Recessed ranging window, brass retainers and individually removable
+  // tiles lofted along the actual chamfered nose stations.
+  function patrolRadome(m,rows){
+    const [end,w,h,y]=rows[2],nose=end-.004,inside=[0,0,1.8];
+    const mask=(a,b,z,c,e=0)=>quad(m,[-a,y-b,z],[a,y-b,z],[a,y+b,z],[-a,y+b,z],c,e,inside);
+    // Keep the cap on the original nose datum.
+    const rim=section.map(([u,v])=>[u*w,y+v*h,end]);
+    const inner=section.map(([u,v])=>[u*.063,y+v*.024,nose+.001]);
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8;
+      quad(m,rim[i],rim[j],inner[j],inner[i],'steel',0,inside);
+    }
+    cap(m,inner,'gun',0,inside);
+    mask(.048,.013,nose+.003,'black');
+    mask(.026,.006,nose+.004,'ice',.42);
+    for(const face of [0,1,2,6,7]){
+      const p=(i,k)=>{const [z,w,h,y]=rows[i],[a,b]=section[k%8];return [a*w,y+b*h,z]};
+      const out=unit([section[face][0]+section[(face+1)%8][0],section[face][1]+section[(face+1)%8][1],0]);
+      for(const [i,a,b] of [[0,.62,.958],[1,.04,.55],[1,.59,.953]]){
+        const at=(u,v,h)=>add(between(between(p(i,face),p(i,face+1),u),between(p(i+1,face),p(i+1,face+1),u),a+(b-a)*v),mul(out,h));
+        quad(m,at(.05,0,.003),at(.05,1,.003),at(.95,1,.003),at(.95,0,.003),'gun',0,inside);
+        wearQuad(m,at(.09,.04,.005),at(.09,.96,.005),at(.91,.96,.005),at(.91,.04,.005),face===0?'#abb8bd':'#85939c',inside);
+        if(i===0||a>.55)quad(m,at(.16,.14,.007),at(.16,.22,.007),at(.35,.22,.007),at(.35,.14,.007),'seam',0,inside);
+      }
+    }
+  }
+
+  // The swept light panels sit on top of a straight lower spar. Fit its
+  // exposed skin to the actual panel edges, not a new flat plane.
+  function patrolWingSkins(m,point,accent){
+    const inside=point(.5,.4,-.06);
+    for(const [a,b] of [[.01,.32],[.33,.57],[.58,.89],[.90,.987]]){
+      const p=(t,z,h)=>between(point(a,z,h),point(b,z,h),t);
+      for(const [left,right] of [[.034,.46],[.492,.956]]){
+        // Preserve the live, removable gun shoe on the middle of bay 3.
+        for(const [l,r] of [[.248,.59],[.813,.941]]){
+          if(a===.58&&l<.6)continue;
+          wearQuad(m,p(left,l,.029),p(left,r,.029),p(right,r,.029),p(right,l,.029),
+            b>.9?mix(accent,'steel',.32):'#99a4a7',inside);
+        }
+      }
+      // The exposed leading triangle widens towards the wing's elbow.
+      const seat=(t,u)=>between(point(t,1,0),between(point(0,1,0),point(1,1,0),t),u);
+      const tile=(t,v,h)=>add(between(seat(a,v),seat(b,v),t),[0,h,0]);
+      for(const [l,r] of [[.04,.46],[.49,.925]]){
+        quad(m,tile(.03,l,.009),tile(.03,r,.009),tile(.968,r,.009),tile(.968,l,.009),'gun',0,inside);
+        if(a<.3||b>.9)continue;
+        for(let i=0;i<5;i++){
+          const v=l+.042+i*.077;
+          quad(m,tile(.21,v,.011),tile(.21,v+.04,.016),tile(.772,v+.04,.016),tile(.772,v,.011),'seam',0,inside);
+        }
+      }
+      // Flush underside inspection plates and rib along the keel side.
+      const bottom=(t,v)=>add(between(between(point(0,0),point(1,0),t),
+         between(point(0,1),point(1,1),t),v),[0,-.123,0]);
+      for(let i=0;i<4;i++){
+        const v=.04+.24*i;
+        quad(m,bottom(a,v),bottom(b,v),bottom(b,v+.209),bottom(a,v+.209),i%3?'gun':'steel',0,inside);
+      }
+    }
+    // Lamp bezel sits below the existing red/green glass and strobe.
+    const panel=(a,b,l,r,h,c)=>quad(m,point(a,l,h),point(a,r,h),point(b,r,h),point(b,l,h),c,0,inside);
+    panel(.924,.988,.329,.574,.032,'seam');
+    panel(.932,.982,.35,.55,.034,'edge');
+    for(const t of [.929,.983])for(const z of [.26,.61,.80])panel(t-.004,t+.004,z-.011,z+.011,.033,'dark');
+  }
+
+  // The two shoulder pods on the patrol fighter are radiators. Their
+  // recessed, cross-braced screens are distinct from the centreline jets.
+  function patrolCooler(m,x,rows,skin){
+    const z=rows[0][0],y=rows[0][3];
+    // The structural hoops share the cowling's section contours. Use a
+    // single strip instead of dozens of individually capped tube segments.
+    for(const row of [rows[1],rows[3]]){
+      const rim=(i,offset)=>skin([row[0]+offset,row[1]+.008,row[2]+.008,row[3]],i*TAU/24);
+      for(let i=0;i<24;i++)quad(m,rim(i,-.009),rim(i+1,-.009),rim(i+1,.009),rim(i,.009),i%4?'gun':'steel',0,[x,y,row[0]]);
+    }
+    const ring=(i,r,d)=>[x+Math.cos(TAU*i/24)*r,y+Math.sin(TAU*i/24)*r,z-d];
+    const bands=[[.216,-.008],[.217,.016],[.204,.038],[.185,.038],[.172,.014]];
+    for(let i=0;i<24;i++){
+      for(let j=0;j<4;j++){
+        const p=k=>ring(k,...bands[j]),q=k=>ring(k,...bands[j+1]);
+        const center=j===3?ring(i+.5,.202,0):[x,y,z+.01];
+        quad(m,p(i),p(i+1),q(i+1),q(i),['gun','steel',i%6?'edge':'#af8547','gun'][j],0,center);
+      }
+      tri(m,[x,y,z-.014],ring(i,.172,.014),ring(i+1,.172,.014),'black',0,[x,y,z]);
+    }
+    for(let i=-8;i<=8;i++){
+      const dy=.019*i,w=Math.sqrt(.172**2-dy**2);
+      quad(m,[x-w,y+dy,z-.016],[x+w,y+dy,z-.016],[x+w,y+dy+.005,z-.021],[x-w,y+dy+.005,z-.021],'gun',0,[x,y,z]);
+    }
+    box(m,[x,y,z-.026],[.012,.354,.013],'steel');
+    box(m,[x,y,z-.026],[.354,.012,.013],'steel');
+    // Inboard and outboard service doors pick up the local nacelle taper.
+    for(const i of [1,2,3])for(const k of [0,2,4,7,9,11,13,16,22]){
+      const at=(t,a)=>{const [u,w,h,cy]=skin.section(i,t);return skin([u,w+.003,h+.003,cy],a*TAU/24)};
+      wearQuad(m,at(.1,k+.09),at(.1,k+1.83),at(.9,k+1.83),at(.9,k+.09),
+        k>12?'#73808a':k%3?'#acb6b9':'#8b959b',[x,y,rows[i][0]]);
+    }
+    cylinderZ(m,x,.035,.835,.854,.058,.05,'gun',12);
+    cylinderZ(m,x,.035,.853,.857,.037,.035,'seam',12);
+  }
+
+  function patrolDriveFrame(m){
+    // Split the service cover around both nozzles. The previous plate
+    // crossed the exhaust and even enclosed the upper plume socket.
+    for(const s of [-1,1]){
+      body(m,s*.305,[[-1.798,.041,.122,.047],[-1.759,.067,.149,.04],[-1.56,.086,.162,.033]],'edge','steel','gun');
+      for(const y of [.101,-.009]){
+        cylinderZ(m,s*.306,y,-1.807,-1.793,.023,.026,'dark',8);
+        cylinderZ(m,s*.306,y,-1.822,-1.805,.012,.013,'edge',6);
+      }
+      tube(m,[s*.237,-.113,-1.733],[s*.16,-.391,-1.488],.019,.016,'#ad844e',7);
+      body(m,s*.142,[[-1.576,.033,.029,-.507],[-1.51,.06,.044,-.514],[-1.266,.056,.043,-.523]],'steel','gun');
+    }
+  }
   function commandFighter(factionColor,command){
     const m=fighter('liberty',1,factionColor,command?'command':'larch');
     // Kade's security variant replaces the patrol hull's paired low rudders
@@ -3515,6 +3645,8 @@
       }
       box(m,[0,1.563,-1.43],[.205,.031,.42],plate);
     }else{
+      m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;
+      m.materialScale=1.26;
       // The patrol hull carries a low transverse empennage, with the turret
       // on the middle saddle and the launcher outlets at either end.
       for(const side of [-1,1]){
@@ -3523,12 +3655,12 @@
         tube(m,[side*.12,.55,-1.36],[side*.54,.51,-1.39],.018,.012,gold,8);
       }
       box(m,[0,.577,-1.50],[.24,.085,.40],plate);
-      body(m,0,[[-1.80,.14,.08,.30],[-1.60,.18,.13,.34],[-.82,.16,.08,.31]],plate,'gun');
+      body(m,0,[[-1.80,.14,.067,.35],[-1.60,.18,.10,.37],[-.82,.16,.08,.31]],plate,'gun');
     }
     body(m,0,[[-1.73,.262,.263,.082],[-1.44,.31,.29,.065],[-1.12,.29,.22,.045]],plate,'gun');
     body(m,0,[[-1.48,.177,.181,-.410],[-1.21,.195,.2,-.394],[-.89,.13,.13,-.285]],plate,'gun');
-    engine(m,0,.082,-1.76,.259,plate);
-    engine(m,0,-.410,-1.505,.18,plate);
+    engine(m,0,.082,-1.76,.259,plate,command?'ice':'#3881ba',false,!command);
+    engine(m,0,-.410,-1.505,.18,plate,command?'ice':'#3881ba',false,!command);
     // Place the two exhaust sockets, mounting tags and skin on the same native
     // datum. The long fin puts the command ship's center aft of the cockpit.
     const dz=6.477/(15.591/3.92)-1.99;

@@ -1,0 +1,23 @@
+{
+  "generator": "built-in imagegen",
+  "prompt": "Use case: concept art for an original browser space game, Rook Meridian. Camera and lighting study for one live shot, cinematic landscape 16:9 frame. Use the attached in-game frame to identify the five matching swept-wing light grey naval fighters. Reposition our viewpoint only: a tracking camera is now INSIDE their formation, just ahead and left of the lead ship at cockpit height plus 6 metres, looking across several ships as the fighters peel right toward the viewer. One silver-white angular patrol fighter in foreground in a dramatic nose three-quarter view facing lower right, tinted dark canopy, long visible rigid forward gun barrels, panel seams, small red and cyan navigation lights, restrained blue-white plasma exhaust trailing behind. A second and third identical fighter smaller in perspective receding to its left above the blue atmospheric horizon of a huge terrestrial ocean planet. Other two ships out of frame. Emphasize atmosphere: planet occupies LOWER HALF with a gently curving brilliant, thin pale cyan rim, sunlit weather and streaks of clouds below; above it black space with tiny stars, subdued nebula, nearly black. Desaturated cold whites and warm golden key sunlight grazing the ships, cool shadows bounced off water. Crisp realistic surface construction and cockpit. Restrained filmic high dynamic range, no bloom on stars. Keep generous breathing room around the hero craft. No type, no UI, no icons, no typography, no borders or insignia. Do not reproduce a specific existing game design.",
+  "reference": "Hearth patrol, outbound ticket save, WebGL 114cd62b around 2.75 seconds",
+  "framing": {
+    "lead": [
+      0.62,
+      0.53
+    ],
+    "wing": [
+      0.26,
+      0.33
+    ],
+    "outer": [
+      0.11,
+      0.24
+    ],
+    "horizon": [
+      0.44,
+      0.68
+    ]
+  }
+}
