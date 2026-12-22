@@ -5,13 +5,13 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {reviewStarts} from './review-starts.mjs';
 
-const [site,flight,paper,pilot,yards,landing,give,keep,evac,other]=process.argv.slice(2);
+const [site,flight,paper,pilot,yards,landing,give,keep,evac,other,dark,held,escape,relay,home,crew,shift]=process.argv.slice(2);
 if(!pilot)throw Error('Supply a private build, crossing, paper and pilot interview folders.');
 assert.notEqual(resolve(site),process.cwd());
 const root=await mkdtemp(join(tmpdir(),'rook-voss-')),starts=[];
-async function add(folder,id,name,title,note,check,action=null){
+async function add(folder,id,name,title,note,check,action=null,chapter=4){
  const pilot=JSON.parse(await readFile(join(folder,name+'.json'),'utf8'));
- assert.ok(pilot.slot==='classic'&&pilot.chapter===4&&pilot.rank>=9,id);
+ assert.ok(pilot.slot==='classic'&&pilot.chapter===chapter&&pilot.rank>=9,id);
  assert.ok(check(pilot,pilot.mission),id);
  const file=join(root,id+'.json');
  await writeFile(file,JSON.stringify({pilot}));
@@ -49,6 +49,38 @@ try{
   await add(evac,'darkroom','arrival','Senet’s darkroom','The panels are safe. Follow Senet inside with Nell’s tally on the blue copy.',(p,m)=>p.port==='Wick Sound Survey Station'&&m.step===5&&p.docketCustody==='tally');
  }
  if(other)await add(other,'kept','arrival','Rook’s copy','Compare the arrival after Rook kept the paper and Kade vouched for the crew.',(p,m)=>p.port==='Wick Sound Survey Station'&&m.step===5&&p.docketCustody==='rook');
+ if(dark){
+  await add(dark,'compare','map','The missing chip','Choose Compare Kez’s stone. Turn the specimen and check where the stripe hits the broken edge in each view.',(p,m)=>m.quillLine===4&&!m.wickVisit.compare&&p.docketCustody==='tally');
+  await add(dark,'pressure','receiver','Perimeter receiver','Hear the incoming warning. Stay with Senet until she hands you the print.',(p,m)=>m.quillLine===7&&!m.wickVisit.alarm);
+  await add(dark,'deck','depart','Wick launch deck','Launch from the service bay. The perimeter feed follows the station as the gunboats open fire.',(p,m)=>p.port==='Wick Sound Survey Station'&&m.step===6&&m.wickPrint);
+ }
+ if(held)await add(held,'sample','stone','The second specimen','Turn the stone in its cradle. Put it away to follow Senet to the window.',(p,m)=>m.wickVisit.compare&&p.docketCustody==='rook');
+ if(escape){
+  await add(escape,'rupture','fuse-1.5','Moorings under fire','Watch the dish and the receiving wing separate. Fight the gunboats or take the next start to skip the battle.',(p,m)=>!p.port&&m.step===6&&m.expeditionState.wickAssault);
+  await add(escape,'passage','breakout-hole-orders','The survey hole','Dock with the survey hole when Kade gives the word. Check supplies before the next engagement.',(p,m)=>!p.port&&m.step===6&&p.wickDestroyed&&m.expeditionState.phase==='hole');
+  await add(escape,'hail','defectors-hail','An unexpected hail','Listen to Voll. See who can vouch for her and follow the new Orders.',(p,m)=>m.step===7&&m.expeditionState.phase==='hail');
+  await add(escape,'intercept','defectors-intercept','The Margravine','Watch the wing cloak and the picket stand guard. Return to flight gives the helm back immediately.',(p,m)=>m.step===7&&m.expeditionState.phase==='intercept');
+ }
+ if(relay){
+  await add(relay,'broadside','defectors-attack','Voll’s torpedo run','Watch for the first impact under the bridge. Hold fire to see the remote feed return after a hit.',(p,m)=>m.step===7&&m.expeditionState.phase==='attack');
+  await add(relay,'homeward','homeward','The final relay','Follow Senet to Greyhaven. Join the planet-bound lane when Orders clears the way.',(p,m)=>p.system==='Leeds'&&m.step===8&&!p.port);
+ }
+ if(home){
+  await add(home,'introductions','intro','Visitors at the counter','Rook introduces Kade and Senet. Continue to the panel rack.',(p,m)=>p.port==='Leeds'&&m.shopVisit.key==='intro');
+  await add(home,'rack','shopRack','Nell’s count at Greyhaven','Compare the tally on the blue copy. Close the notebook to sign the panels over to Senet.',(p,m)=>p.docketCustody==='tally'&&m.shopVisit.key==='shopRack');
+ }
+ if(crew){
+  await add(crew,'othercopy','shopRack','Rook’s copy at Greyhaven','Compare the missing tally and Kade’s account of the evacuation.',(p,m)=>p.docketCustody==='rook'&&m.shopVisit.key==='shopRack');
+  await add(crew,'coat','shopCoat','The burned sleeve','See what Tobin kept for Rook. Finish the conversation to open the next job lead.',(p,m)=>p.senetPanels==='delivered'&&m.shopVisit.key==='shopCoat');
+ }
+ if(shift){
+  const job=(...args)=>add(shift,...args,null,5);
+  await job('work','next','While the prints develop','Open Dispatch to see how much net worth you need and the invitation to Cobalt Crossing. The pump job is optional.',(p,m)=>p.senetSheltered&&p.port==='Leeds'&&!m);
+  await job('consignment','pump-dispatch','The missing bearings','Read Lost consignment in Dispatch. Take the job to search for Low Water.',(p,m)=>p.senetSheltered&&p.port==='Stokes Mining Station'&&!m&&!p.shiftDelivered);
+  await job('freight','freight-log','Low Water','Use Orders to plot the course and scan the freight log. Look for the pilot who took the cargo.',(p,m)=>!p.port&&m.recovery.phase==='log');
+  await job('return','freight-return','Three sealed cases','Follow Orders back to Cobalt Crossing. Deliver the bearings at Dispatch.',(p,m)=>!p.port&&m.recovery.phase==='return');
+  await job('recording','payment','The pump room','Visit Dispatch to hear the line that Receiving left open for Voss.',(p,m)=>!m&&p.shiftDelivered&&p.pumpReceipt&&!p.pumpReceipt.filed);
+ }
  await reviewStarts(resolve(site),starts);
 }finally{
  await rm(root,{recursive:true,force:true});

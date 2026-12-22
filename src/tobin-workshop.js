@@ -726,7 +726,7 @@ function prepareTobinRoom(){
    const direction=V.basis(-1.08),envelope=parkedEnvelope(direction);
    tobinVisit={mission:m,direction,envelope,plan:portVistaPlan(sys(),port)};
  }
- for(const art of ['tobin-workshop','tobin-visitors','tobin-back-door','greyhaven-service-yard','greyhaven-counter-materials','greyhaven-door-materials','greyhaven-jamb-enamel','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','horizon-industrial'])Art.cache('art/'+art+'.webp');
+ for(const art of ['tobin-workshop','tobin-introduction','tobin-visitors','tobin-back-door','greyhaven-service-yard','greyhaven-counter-materials','greyhaven-door-materials','greyhaven-jamb-enamel','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','horizon-industrial'])Art.cache('art/'+art+'.webp');
  return tobinVisit;
 }
 function beginTobinWorkshop(line,speaker,spoken){
@@ -1181,7 +1181,9 @@ function renderTobinHome(dt){
  v.aisle=clamp((v.aisle??(line>7?1:0))+(line>=7&&v.walk===1?dt/3.9:0),0,1);
  if(r.presentingStory&&!paper){
   if(line>5)delete v.doorLook;
-  return r.storyFrame(line===5?'art/tobin-back-door.webp':line<5?'art/tobin-workshop.webp':'art/tobin-visitors.webp');
+  const painting=line<5?'workshop':line===5?'back-door':
+   line<tobinHomeLines.indexOf('shopCoat')?'introduction':'visitors';
+  return r.storyFrame('art/tobin-'+painting+'.webp');
  }
  const d=smoothStep(v.doorCamera),close=r.presentingStory?1:smoothStep(v.rackCamera);
  const aspect=(r.canvas.clientWidth||1280)/(r.canvas.clientHeight||800);

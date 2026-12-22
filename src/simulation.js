@@ -536,9 +536,8 @@ function buildStage(announce=true,freshWorld=false){
  if(st.stationDefense&&m.sunwardFlight?.squadron)restorePaleBattleFocus(m.defense);
  if(st.homeward&&!m.patrol.wardDiverted)focusId=patrolActor('ward')?.id||objectiveId;
  if(announce&&st.kind!=='fennFlight'){if(m.def?.paleSearch)sound('scan');else if(st.convoy&&st.kind==='escape'&&m.convoy.hulls.some(h=>h<=0))foundryRadio('shortFlight');else if(!(st.convoyStop&&m.passage?.stationOrders||st.captainMeeting&&m.sunwardFlight?.shortcut)&&!st.evacRoom&&!st.lairRoom&&!st.rescueRoom&&!st.kesselRoom&&!st.archRoom&&!st.yardRoom&&!st.krellRoom&&!st.bellRoom&&!st.bellFlight&&st.kind!=='wagerRace'&&!st.wagerRoom&&!st.expedition&&!st.quillRoom&&!st.wayfarer&&!st.refugeRoom&&!st.escapeFlight&&!st.stationDefense&&!['returnPatrol','cruiserRun'].includes(st.kind)&&!st.custodyCrossing&&st.kind!=='custody'&&st.kind!=='witness'&&!announceRelayDefense(m,st)&&!holdWardCall(m,st))say(st.radio||st.text);
-  // The freight desk has a persistent launch order. A second copy
-  // floats over the station tabs on the short landscape layout.
-  if(st.kind!=='returnPatrol'||!passageDeskAvailable())notify(st.text,3500);
+  // The freight desk and Wick launch deck already show the current order.
+  if(!atWickDeck()&&(st.kind!=='returnPatrol'||!passageDeskAvailable()))notify(st.text,3500);
  }
 }
 function startMission(source,index,def){const d=source==='story'?allStory()[index]:def;

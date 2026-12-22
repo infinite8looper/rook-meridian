@@ -1055,7 +1055,7 @@ function notebookModel(e,r){
  else if(e.id==='golden-anchor-panels'){mesh=Landmarks.senetPanels();mode=13;texture='art/material-canyon.webp'}
  else if(e.id==='greyhaven-tool-tin'){mesh=Landmarks.tobinTin('box');mode=17}
  else if(e.id==='lantern-ejector-seat'){mesh=Landmarks.lanternSeat();mode=17}
- else if(e.id==='kez-stone'){mesh=Landmarks.beckfordStone(0,true);mode=17}
+ else if(e.id==='kez-stone'){mesh=Landmarks.kezStone();mode=44}
  else if(e.type==='artifact')mesh=Items.commodity({name:e.name,artifact:true});
  else if(e.type==='consignment')mesh=e.criticalId?Landmarks.criticalCase(e.criticalId):e.shape==='assay'?Landmarks.assayBottle():e.shape==='disposal'?disposalMesh(e.variant):e.shape==='drum'?Landmarks.dispatchDrum():e.shape==='pod'?Landmarks.rescuePod():e.shape==='timing'?Landmarks.timingRecorder():Landmarks.recoveryCase(e.variant);
  else if(e.type==='installation')mesh=e.iceBattery||e.verdantBattery||e.spireBattery?Landmarks.yardBattery():e.variant===3?Landmarks.brokenDepot(-1):strikeCoreMesh(e.variant);
@@ -1104,6 +1104,7 @@ function notebookModel(e,r){
   };
  }
  if(e.id==='golden-anchor-panels'){view.raking=true;view.desk=true}
+ if(e.id==='kez-stone'){view.fov=.34;view.fitOrbit=true;view.depthTest=true}
  const lighter=e.type==='wreck'&&e.outerWreck&&Models.names[e.model]==='Armored Transport'&&wreckSurveySite(e)?.turret;
  if(lighter||e.walkerWreck||e.fixedTurrets||wreckTrainPods(e)||strippedWreck(e)){
   const site=castawayFrame(e)?{gun:dawnBurialShips[e.burialSerial-1][3]}:e.walkerWreck?walkerWrecks[e.burialSerial-1]:wreckSurveySite(e),physical=site.scale||pilotHullScale,ratio=scale/physical;

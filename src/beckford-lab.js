@@ -285,11 +285,78 @@ function buildBeckfordStage({mesh,tube}){
  }
  return m;
 }
-const beckfordJawFaces=[3,0,6];
+// The right half of the Pryce sheet is Kez's specimen. Coordinates are
+// measured [scanline, left, right] on the 1774 x 887 sheet. Follow both
+// sides of the missing chip instead of filling its mouth with a convex hull.
+const kezProfiles=[
+ [20,1464,1487],[28,1450,1494],[46,1428,1500],[73,1391,1514],
+ [96,1345,1526],[117,1327,1554],[142,1288,1573],[162,1242,1581],
+ [189,1206,1583],[215,1192,1592],[238,1171,1596],[256,1153,1603],
+ [276,1144,1586],[296,1137,1570],[316,1130,1584],[337,1127,1614],
+ [366,1104,1618],[394,1092,1618],[418,1071,1621],[443,1048,1631],
+ [470,1037,1632],[493,1027,1634],[522,1014,1628],[546,1008,1633],
+ [570,997,1630],[601,1010,1631],[627,1019,1641],[653,1031,1647],
+ [670,1044,1649],[687,1045,1637],[710,1045,1630],[732,1052,1620],
+ [754,1061,1611],[777,1086,1583],[797,1098,1564],[819,1105,1536],
+ [842,1113,1469],[854,1124,1426],[862,1136,1412]
+];
+const kezGrain=.000108,kezAtlas='art/kez-survey-pair.webp';
+function buildKezStone(){
+ const m={p:[],n:[],c:[],e:[],uv:[],surfaceAtlas:kezAtlas};
+ // The viewer looks down -Z, with screen right along -X.
+ const stops=[0,.039,.092,.18,.29,.44,.59,.72,.84,.925,.974,1],n=stops.length-1;
+ const planes=[1,-1].map(side=>kezProfiles.map(([v,l,r],i)=>stops.map((t,j)=>{
+  const u=l+t*(r-l),edge=Math.min(u-l,r-u,v-20,862-v);
+  const rind=1-smoothStep(clamp(edge/83,0,1));
+  const grain=Math.sin(i*2.47+j*5.23+side)*Math.cos(i*1.71-j*.98);
+  const z=side>0?19.5+4.5*Math.sin(t*3.13)+.8*Math.sin(v*.013+t*2.3)-7*rind+grain*(.2+1.3*rind):
+   -19.4+6*rind+2.2*Math.sin(t*13+v*.016)+1.25*grain;
+  const back=side<0?.93:1;
+  return [(1324-u)*kezGrain*back,(441-v)*kezGrain*back,z*.001];
+ })));
+ const [front,back]=planes;
+ function face(a,b,c,paint){
+  const normal=V.unit(V.cross(V.sub(b,a),V.sub(c,a)));
+  for(const p of [a,b,c]){
+   m.p.push(...p);m.n.push(...normal);m.c.push(.29,.27,.28);m.e.push(0);
+   const [x,y,z]=p;
+   if(paint)m.uv.push((1324-x/kezGrain)/1774,(441-y/kezGrain)/887);
+   else{
+    // An unengraved patch on the left shoulder supplies the cleavage
+    // on the back and cut edges. No duplicate numbers on the reverse.
+    const u=1095+20*Math.sin(x*251+y*37+z*75),v=550+43*Math.cos(y*198-z*120);
+    m.uv.push(u/1774,v/887);
+   }
+  }
+ }
+ for(let i=1;i<front.length;i++)for(let j=1;j<=n;j++){
+  for(const layer of planes){
+   const a=layer[i-1][j-1],b=layer[i-1][j],c=layer[i][j],d=layer[i][j-1];
+   if(layer===front){face(a,b,c,true);face(c,d,a,true)}
+   else{face(a,d,b,false);face(b,d,c,false)}
+  }
+ }
+ const outline=grid=>[...grid[0],...grid.slice(1).map(row=>row[n]),
+  ...grid.at(-1).slice(0,n).reverse(),...grid.slice(1,-1).reverse().map(row=>row[0])];
+ const rim=outline(front),base=outline(back);
+ const belt=rim.map((p,i)=>{
+  const q=V.mix(p,base[i],.4+.15*Math.sin(7*i)),k=1+.022*Math.sin(1.8*i);
+  return [q[0]*k,q[1]*k,q[2]];
+ });
+ for(const [a,b] of [[rim,belt],[belt,base]])for(let j=0;j<a.length;j++){
+  const k=(j+1)%a.length;
+  face(a[j],b[j],a[k],false);face(a[k],b[j],b[k],false);
+ }
+ return m;
+}
+// The optical cradle pitches the same stone toward the inspection lens.
+const beckfordCradleTilt=.49;
+const beckfordJawFaces=[0,1,2];
 function beckfordJawSeat(i){
- const a=beckfordStoneFacet(0,1,i),b=beckfordStoneFacet(0,1,i+1),c=beckfordStoneFacet(0,2,i+1);
- const seat=V.mix(V.mix(a,b,.42),c,.26),n=V.unit(V.cross(V.sub(b,a),V.sub(c,a)));
- return {seat,normal:V.dot(n,seat)<0?V.mul(n,-1):n};
+ const angle=[-2.21,-.17,2.04][i],normal=[Math.sin(angle),0,Math.cos(angle)];
+ const origin=V.add([0,-.009,0],V.mul(normal,.065));
+ const hit=orientedMeshContact(Landmarks.kezStone(),[0,0,0],V.basis(0,beckfordCradleTilt),1,origin,V.mul(normal,-1));
+ return {seat:V.sub(origin,V.mul(normal,hit.distance)),normal:hit.normal};
 }
 function buildBeckfordBulb(lit,{mesh,tube}){
  const m=mesh(),glass=lit?'#ffe4ad':'#b5b5a4',glow=lit?.77:0;
@@ -303,102 +370,57 @@ function buildBeckfordBulb(lit,{mesh,tube}){
 }
 
 const beckfordStoneStops=96;
-function beckfordStoneFacet(angle,ring,index){
- const sides=[0,.58,1.13,1.85,2.47,3.31,3.97,4.65,5.57];
- const a=sides[index]+[.12,-.045,.055,.24][ring],r=[.38,.88,1,.54][ring]*(.96+.07*Math.sin(index*3.16+.7));
- const x=.047*r*Math.cos(a),z=.040*r*Math.sin(a);
- const y=[-.036,-.020,.009,.046][ring]+.007*Math.sin(a+.90);
- return [Math.cos(angle)*x+Math.sin(angle)*z,y,Math.cos(angle)*z-Math.sin(angle)*x];
-}
-function buildBeckfordStone(stop,lit,{mesh,tri}){
- const m=mesh(),angle=stop*2*Math.PI/beckfordStoneStops;
- m.surfaceAtlas='art/beckford-mineral-materials.webp';
- // Model the inclusion as a fixed plane through the centre of the stone.
- // Its edge points up and right in the loupe. It does not belong to the
- // rotating lattice. All facets meet this plane without an offset at a join.
+function buildBeckfordStone(stop,lit){
+ const stone=Landmarks.kezStone(),m={p:[],n:[],c:[],e:[],uv:[],surfaceAtlas:stone.surfaceAtlas};
+ const basis=V.basis(stop*2*Math.PI/beckfordStoneStops,beckfordCradleTilt);
+ // The irregular shell rotates through a fixed plane of dark material.
+ // Carry texture coordinates with every clipped vertex, including slivers
+ // smaller than the ordinary ship mesh builder's triangle tolerance.
  const [right,up,forward]=lookAt(beckfordBench.inspectEye,beckfordBench.stone).basis;
- const plane=V.unit(V.sub(up,V.mul(right,1.26))),dist=p=>V.dot(plane,p);
- const ca=Math.cos(angle),sa=Math.sin(angle);
- const local=([x,y,z])=>[x*ca-z*sa,y,x*sa+z*ca];
+ const plane=V.unit(V.sub(up,V.mul(right,1.26)));
  const lamp=V.unit(V.sub(beckfordBench.lamp,beckfordBench.stone));
- // Clip the actual triangle rather than laying a stripe above its surface.
- const cut=(points,level,sign)=>{
-   const out=[];
-   for(let i=0;i<points.length;i++){
-     const a=points[i],b=points[(i+1)%points.length],d=dist(a)-level,e=dist(b)-level;
-     if(sign*d>=0)out.push(a);
-     if(d*e<0)out.push(V.mix(a,b,d/(d-e)));
-   }
-   return out;
+ const vertex=i=>{
+  const v=mountToWorld(stone.p.slice(i,i+3),[0,0,0],basis,1),j=i/3*2;
+  return [...v,stone.uv[j],stone.uv[j+1],V.dot(plane,v)];
  };
+ function cut(points,level,sign){
+  const out=[];
+  for(let i=0;i<points.length;i++){
+   const a=points[i],b=points[(i+1)%points.length],d=a[5]-level,e=b[5]-level;
+   if(sign*d>=0)out.push(a);
+   if(d*e<0)out.push(V.mix(a,b,d/(d-e)));
+  }
+  return out;
+ }
  const levels=[-Infinity,-.0021,-.00089,-.00046,.00046,.0008,.00146,Infinity];
  const rim=lit?[[.17,.10,.19],[.46,.20,.78],[.93,.78,1],[.48,.24,.70],[.32,.15,.51],[.20,.10,.25]]:
    [[.22,.17,.21],[.48,.39,.49],[.62,.50,.63],[.55,.42,.56],[.50,.39,.51],[.32,.25,.32]];
- function facet(a,b,c,idx){
-   const n=V.unit(V.cross(V.sub(b,a),V.sub(c,a))),normal=V.dot(n,a)<0?V.mul(n,-1):n;
-   // Project the mineral along the dominant axis of the unturned facet.
-   // Top cuts need X/Z coordinates; a single vertical map smears the crown.
-   const [nx,ny,nz]=local(normal).map(Math.abs);
-   const uv=(x,y,z)=>{
-     const [u,v,w]=local([x,y,z]);
-     const [s,t]=ny>=nx&&ny>=nz?[u,w]:nx>nz?[w,v]:[u,v];
-     return atlasQuarter(0,.50+8.7*s+.052*Math.sin(idx),.51-8.7*t+.032*Math.cos(idx));
-   };
-   const shine=Math.max(0,V.dot(normal,lamp));
-   const pigment=['#473d50','#695268','#94757d','#5c5666','#837066'][idx%5];
-   const base=[a,b,c],values=base.map(dist),low=Math.min(...values),high=Math.max(...values);
-   for(let j=0;j<levels.length-1;j++){
-     const l=levels[j],r=levels[j+1];
-     if(l>=high||r<=low)continue;
-     let patch=base;
-     if(l>low)patch=cut(patch,l,1);
-     if(r<high)patch=cut(patch,r,-1);
-     const stone=!j||j===6,edge=j===3,first=m.p.length;
-     const glow=lit?.42+.53*shine+.37*Math.abs(normal[0]):.10;
-     for(let k=1;k+1<patch.length;k++)
-       tri(m,patch[0],patch[k],patch[k+1],stone?pigment:edge?"#100e16":rim[j-1],stone?(lit?.22*shine**3:0):edge?0:glow,[0,0,0]);
-     if(stone)mapSurfaceTriangles(m,first,m.p.length,uv);
-     else if(!edge){
-       // The inner edge is opaque in both lamp states. Violet scatter
-       // falls away continuously on each side of it.
-       for(let i=first;i<m.p.length;i+=3){
-         const point=m.p.slice(i,i+3),f=clamp((dist(point)-l)/(r-l),0,1);
-         const path=clamp(-V.dot(point,forward)/.038,0,1);
-         const ramp=j===1?f*f:j===5?1-(1-f)**2:f;
-         const col=V.mix(rim[j-1],rim[j],ramp);
-         for(let h=0;h<3;h++)m.c[i+h]=col[h];
-         m.e[i/3]=glow*(.19+.81*path)*(j===1?f*.55:j===2?.55+.45*f:j===4?.43-.30*f:.13*(1-f));
-       }
-     }
+ const dark=rgb('#100e16'),mineral=rgb('#52494a');
+ for(let i=0;i<stone.p.length;i+=9){
+  const base=[vertex(i),vertex(i+3),vertex(i+6)];
+  const lo=Math.min(base[0][5],base[1][5],base[2][5]),hi=Math.max(base[0][5],base[1][5],base[2][5]);
+  const normal=mountToWorld(stone.n.slice(i,i+3),[0,0,0],basis,1);
+  const shine=Math.max(0,V.dot(normal,lamp)),glow=lit?.42+.53*shine+.37*Math.abs(normal[0]):.10;
+  for(let j=0;j<levels.length-1;j++){
+   const l=levels[j],r=levels[j+1];
+   if(l>=hi||r<=lo)continue;
+   let patch=base;
+   if(l>lo)patch=cut(patch,l,1);
+   if(r<hi)patch=cut(patch,r,-1);
+   for(let k=1;k+1<patch.length;k++)for(const v of [patch[0],patch[k],patch[k+1]]){
+    m.p.push(v[0],v[1],v[2]);m.n.push(...normal);
+    if(!j||j===6){
+     m.uv.push(v[3],v[4]);m.c.push(...mineral);m.e.push(lit?.22*shine**3:0);
+    }else{
+     m.uv.push(-1,-1);
+     if(j===3){m.c.push(...dark);m.e.push(0);continue}
+     const f=clamp((v[5]-l)/(r-l),0,1),path=clamp(-V.dot(v,forward)/.038,0,1);
+     const ramp=j===1?f*f:j===5?1-(1-f)**2:f;
+     m.c.push(...V.mix(rim[j-1],rim[j],ramp));
+     m.e.push(glow*(.19+.81*path)*(j===1?f*.55:j===2?.55+.45*f:j===4?.43-.30*f:.13*(1-f)));
+    }
    }
- }
- // Hairline chips only along the girdle and crown ridges. A tiny chamfer
- // catches the warm lamp at a different angle from the polished face.
- function highlight(a,b,index){
-   const rim=V.unit(V.add(a,b)),gloss=Math.max(0,V.dot(lamp,rim));
-   const direction=V.unit(V.cross(V.sub(b,a),rim)),offset=V.mul(rim,.00013);
-   const corners=(u,r)=>V.add(V.add(V.mix(a,b,u),offset),V.mul(direction,r));
-   for(let j=0;j<3;j++){
-     const start=j/3+.018,end=start+.12+.18*Math.abs(Math.cos(index*2.7+j*.9));
-     const r=.00009+.00010*Math.abs(Math.sin(index*2.2+j*5.7));
-     const warm=lit?gloss**2*(j===1?.42:.14):0;
-     const color=lit&&gloss>.38?'#b99979':'#705669';
-     const p=corners(start,-r),q=corners(end,-r),s=corners(end,r),t=corners(start,r);
-     if(Math.sign(dist(p))!==Math.sign(dist(q))||Math.min(Math.abs(dist(p)),Math.abs(dist(q)))<.0011)continue;
-     tri(m,p,q,s,color,warm,[0,0,0]);tri(m,p,s,t,color,warm,[0,0,0]);
-   }
- }
- for(let i=0;i<9;i++){
-   const next=(i+1)%9,p=(r,j)=>beckfordStoneFacet(angle,r,j);
-   highlight(p(3,i),p(3,next),i);
-   highlight(p(2,i),p(3,i),i+9);
-   highlight(p(2,i),p(2,next),i+18);
-   for(let j=0;j<3;j++){
-     facet(p(j,i),p(j,next),p(j+1,next),i+j);
-     facet(p(j,i),p(j+1,next),p(j+1,i),i+j+2);
-   }
-   facet([0,-.040,0],p(0,next),p(0,i),i);
-   facet([0,.051,0],p(3,i),p(3,next),i+3);
+  }
  }
  return m;
 }

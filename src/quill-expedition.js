@@ -1357,6 +1357,8 @@ function vollCamera(chase){
  const aspect=renderer.canvas.clientWidth/renderer.canvas.clientHeight||1.6;
  const retreat=(1+.8*smoothStep(clamp(age/15,0,1)))/Math.min(1,aspect+.12);
  const eye=V.add(aim,V.mul(V.mix(wide,close,approach),retreat));
+ // The torpedo camera is across the battlespace from the cockpit.
+ if(s.margravineSurvey)return lookAt(eye,aim,.98);
  const cameraAge=s.age-(pass.resumeAt??pass.start);
  return blendCamera(chase,lookAt(eye,aim,.98),smoothStep(clamp(cameraAge/1.7,0,1)));
 }

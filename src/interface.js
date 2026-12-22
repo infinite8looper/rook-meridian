@@ -541,7 +541,12 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  if(story?.steps[0]?.briefing==='wager')main='<article class="leftcard section"><span class="eyebrow">Private dispatch · Nami Kade</span><h2>Find Quill’s passenger pilot</h2><p>'+esc(wagerTalk.summons[1])+'</p>'+button(atWager()?'Meet Hollis in the bar':'Plot a course to the Wager','acceptstory','act primary')+'</article>';
  if(story?.steps[0]?.briefing==='wager'&&p.hollisBookmark!=null)main='<article class="leftcard section"><span class="eyebrow">Wager race book</span><h2>Your place on the grid is open</h2><p>Hollis is holding the other berth. Return to the observation lounge when you’re ready to race.</p>'+button(atWager()?'Return to the table':'Plot a course to the Wager','acceptstory','act primary')+'</article>';
  if(waitingForHasumi())main='<article class="leftcard section"><h2>Hasumi is tracing the museum case</h2><p>Trade, fly a contract or recover salvage while Hasumi reaches his contact. Kade’s dispatch opens at pilot rank 14.</p><p>'+esc(progressionSummary())+'</p></article>';
- if(waitingForHollis())main='<article class="leftcard section"><span class="eyebrow">Independent flight</span><h2>Senet is developing the field prints</h2><p>The darkroom is set up at Tobin’s. Take local work or trade while Senet studies the stone. Kade will call at pilot rank 11.</p><p>'+esc(progressionSummary())+'</p></article>';
+ if(waitingForHollis()){
+  const work=currentStoryWork(),gap=work?.target!=null&&!work.earned?Math.max(0,work.target-pilotWorth()):0;
+  main='<article class="leftcard section senet-dispatch"><span class="eyebrow">Independent flight · Rank '+pilotRank()+' → 11</span>'+
+   '<h2>Senet is developing the field prints</h2><p>Take contracts or trade while Senet works at Tobin’s. '+
+   (gap?'<strong>Gain '+num(gap)+' cr in net worth.</strong> ':'')+'Kade will call at pilot rank 11.</p></article>';
+ }
  const commissions=jobs(),postings=terminalJobs();
  if(waitingForQuill()){
   const fee=commissions.find(job=>job.noonCopies)?.reward,worth=pilotWorth();
@@ -554,9 +559,11 @@ function dispatchBody(){if(birthdayAtCounter())return birthdayDesk();if(borderDe
  }
  const departure=story?.steps[0]?.briefing==='departure';
  if(departure)main=departureDispatch(paleWorkLink(commissions,postings));
- const receipt=surveyReceiptBody();
- const header=departure&&atPaleWatch()&&!p.paleWatch.rescue?main+receipt:receipt+main;
- return header+nightShiftCard(commissions)+terminalDeskBody(postings)+'<div class="section row" id="commission-heading"><h2>Local contracts</h2>'+button('Refresh board','refreshjobs','smallBtn')+'</div>'+(!commissions.length?emptyCommissionDesk():'')+'<div class="cards">'+commissions.map((j,i)=>'<article class="card"><span class="eyebrow">'+esc(j.kind)+' · '+esc(j.employer)+'</span><h3>'+esc(j.title)+'</h3><p>'+esc(j.brief)+'</p>'+commissionChart(j)+'<b class="wealth">'+num(j.reward)+' cr</b>'+'<p class="small">'+esc(contractRestriction(j)||'Pilot rank '+j.rankRequired+' · cleared for acceptance')+'</p>'+(!contractRestriction(j,true)?recoveryPrep(j,i):'')+'<div class="actions">'+button('Read briefing','commission:'+i,'smallBtn')+button('Accept contract','job:'+i,'smallBtn','',!!contractRestriction(j))+'</div></article>').join('')+'</div>'
+ const receipt=surveyReceiptBody(),shift=nightShiftCard(commissions);
+ // The call from Voss and the current rank goal belong ahead of a
+ // previous survey's payout. Keep the receipt available below both.
+ const header=shift?main+shift+receipt:departure&&atPaleWatch()&&!p.paleWatch.rescue?main+receipt:receipt+main;
+ return header+terminalDeskBody(postings)+'<div class="section row" id="commission-heading"><h2>Local contracts</h2>'+button('Refresh board','refreshjobs','smallBtn')+'</div>'+(!commissions.length?emptyCommissionDesk():'')+'<div class="cards">'+commissions.map((j,i)=>'<article class="card"><span class="eyebrow">'+esc(j.kind)+' · '+esc(j.employer)+'</span><h3>'+esc(j.title)+'</h3><p>'+esc(j.brief)+'</p>'+commissionChart(j)+'<b class="wealth">'+num(j.reward)+' cr</b>'+'<p class="small">'+esc(contractRestriction(j)||'Pilot rank '+j.rankRequired+' · cleared for acceptance')+'</p>'+(!contractRestriction(j,true)?recoveryPrep(j,i):'')+'<div class="actions">'+button('Read briefing','commission:'+i,'smallBtn')+button('Accept contract','job:'+i,'smallBtn','',!!contractRestriction(j))+'</div></article>').join('')+'</div>'
 }
 function hullListPrice(i){
  const hull=U.ships[i];return (p.port==='Battleship Night Ferry'||p.port==='Toledo'&&p.slot==='classic'&&p.chapter===12)&&hull.registry==='Anubis'?1100:hull.price;
