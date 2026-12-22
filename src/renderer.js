@@ -627,7 +627,7 @@ class SpaceRenderer{
     return mix(base,painted,closeness*hasRelief);
   }
   uniform bool outerPlate;
-  uniform float cityTime,wickAlarm,paneTime,boothLight,pressLoad,tinPart;
+  uniform float canyonPad,cityTime,wickAlarm,paneTime,boothLight,pressLoad,tinPart;
   vec3 detail(vec3 p,vec3 n){vec3 w=pow(abs(n),vec3(5.));w/=max(.001,w.x+w.y+w.z);return texture2D(tex,fract(p.zy)).rgb*w.x+texture2D(tex,fract(p.xz)).rgb*w.y+texture2D(tex,fract(p.xy)).rgb*w.z;}
   vec3 systemDiffuse(vec3 n){
    vec3 diffuse=vec3(0.);
@@ -903,6 +903,22 @@ class SpaceRenderer{
     float stoneSlope=dot(grain-detail(p*1.34+sun*.033,nn),vec3(.34,.49,.17))*hasTex;
     float sky=.38+.24*nn.y+.67*max(0.,dot(nn,sun)+.62*stoneSlope);
     vec3 surface=mix(col*.72,mix(stone,col,.23),hasTex)*sky;
+    // A common bed plane ties together adjacent stacks. The iron-rich
+    // lips and shale cuts survive the transition from sun to cool shade.
+    vec3 seamPos=loc*materialScale;
+    float level=seamPos.y+.037*sin(seamPos.x*1.15+seamPos.z*.72)
+                  +.018*sin(seamPos.z*2.71)+.063*(bedding.r-.49)+.023*(grain.r-.48);
+    float beds=level*38.+1.99*sin(8.3*level)+1.43*cos(17.*level)+.5*cos(4.*seamPos.z+seamPos.x);
+    float ledges=pow(.5+.5*cos(beds),10.);
+    float lip=pow(.5+.5*cos(beds-.95),6.);
+    float split=seamPos.x*7.2+seamPos.z*9.3+16.*bedding.g+grain.r*4.+4.*cos(seamPos.z*4.);
+    float fissure=pow(.5+.5*cos(split),21.);
+    float wall=(1.-smoothstep(.58,.97,nn.y))*(1.-smoothstep(220.,810.,range));
+    surface*=1.+wall*(.18*lip-.28*ledges-.18*fissure+.12*cos(7.8*level));
+    float grit=detail(seamPos*vec3(1.6,2.7,1.9),nn).r-.5;
+    surface*=1.+grit*.78*(1.-smoothstep(330.,850.,range))*hasTex;
+    surface*=vec3(1.08,.88,.87);
+    surface+=vec3(.043,.033,.049)*(1.-max(0.,dot(nn,sun)));
     // A pale seam of silt meanders along the bed, with a narrow bank of
     // damp red gravel. Only the terrain reaches these local elevations.
     if(materialScale>.9 && loc.y<-.32){
@@ -919,8 +935,8 @@ class SpaceRenderer{
       surface*=mix(vec3(1.),vec3(.53,.58,.74),shadow);
      }
     }
-    float haze=(1.-exp(-.0019*range))*(.72+.15*exp(-abs(loc.y)*.59));
-    result=mix(surface,mix(vec3(.95,.64,.43),vec3(.80,.52,.43),smoothstep(160.,1400.,range)),haze);
+    float haze=(1.-exp(-.00164*range))*(.79+.13*exp(-abs(loc.y)*.59));
+    result=mix(surface,mix(vec3(.98,.68,.53),vec3(.68,.47,.48),smoothstep(200.,1330.,range)),haze);
    }
    else if(mode==2){result=tint;}
    else if(mode==11||mode==24){
@@ -1416,6 +1432,13 @@ class SpaceRenderer{
     float workLight=exp(-.017*dot(loc.xz-vec2(-4.,-2.),loc.xz-vec2(-4.,-2.)));
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=paint*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
+    if(mode==5&&canyonPad>.5){
+     // The ironwork shares the same dusty air as the ledge below it.
+     float range=length(fromEye);
+     float aerial=.63*(1.-exp(-.0017*range));
+     vec3 red=mix(vec3(.98,.68,.53),vec3(.68,.47,.48),smoothstep(200.,1330.,range));
+     result=mix(result*vec3(1.12,.98,.86),red,aerial);
+    }
     if(mode==5&&cityTime>=0.){
      if(loc.x>69.5&&loc.x<72.85&&loc.z>=19.49&&loc.z<46.){
       float sheen=pow(max(0.,dot(nn,normalize(view+vec3(-.3,.84,.41)))),11.);
@@ -2586,7 +2609,15 @@ class SpaceRenderer{
    gl_FragColor=vec4(mix(vec3(.16,.23,.28),texture2D(tex,clamp(plateUV,0.,1.)).rgb,hasTex),1.);return;
   }
   vec3 sky=mix(vec3(.012,.022,.046)+tint*.015,panorama(tex,uv,skyOverlap.x),hasTex);
-  if(atmospheric>.5){gl_FragColor=vec4(sky*backgroundGain,1.);return;}
+  if(atmospheric>.5){
+   // The low sun sits just over the skyline on the first bend.
+   vec2 dawn=vec2(fract(uv.x-.456),clamp(uv.y+.039,.01,.99));
+   vec3 air=panorama(tex,dawn,skyOverlap.x);
+   vec3 rose=air*vec3(.96,.92,1.02)+vec3(.016,.029,.079);
+   rose=mix(rose,vec3(.90,.59,.49),.55*(1.-smoothstep(.005,.19,d.y)));
+   rose+=vec3(.17,.18,.11)*smoothstep(.80,.99,air.g);
+   gl_FragColor=vec4(mix(sky,rose,hasTex)*backgroundGain,1.);return;
+  }
   float city=cityHere;
   if(portalRadius>0.&&abs(d.z)>.000001){
    float depth=(portalZ-eye.z)/d.z;
@@ -3330,6 +3361,7 @@ class SpaceRenderer{
   }
   if(mode===31)gl.uniform2fv(this.loc(p,'refineryFinish'),material.refinery);
   if(mode===8)gl.uniform1i(this.loc(p,'outerPlate'),key==='sphereShell');
+  if(mode===5)gl.uniform1f(this.loc(p,'canyonPad'),material?.canyonPad?1:0);
   if(mode===8||mode===5){
    gl.uniform1f(this.loc(p,'cityTime'),material?.cityTime??-1);
   }
@@ -3989,6 +4021,18 @@ class SpaceRenderer{
     red=clamp(material.samples[index]*redLight/255,0,1);green=clamp(material.samples[index+1]*greenLight/255,0,1);blue=clamp(material.samples[index+2]*blueLight/255,0,1);
     sampledAlpha=material.samples[index+3]/255;
     if(lighting||tiled)faces.lightInk[total]=Math.min(255,Math.round(255*redLight))<<16|Math.min(255,Math.round(255*greenLight))<<8|Math.min(255,Math.round(255*blueLight));
+   }
+   if(o.mode===12){
+    // The canyon is a single mesh spanning the whole valley. Evaluate
+    // dusk and dust per face so the far wall recedes as the flight turns.
+    const range=Math.max(0,depth),far=smoothStep(clamp((range-200)/1130,0,1));
+    const veil=(1-Math.exp(-.00164*range))*.88;
+    const sun=Math.max(0,(-2*nx+ny+1.25*nz)/(2.56*normalLength*scale[0]));
+    const value=.46+.14*ny/(normalLength*scale[1])+.61*sun;
+    const iron=.64+(c[i]-.68)*.56;
+    red=(iron*value+.055)*(1-veil)+(.98-.30*far)*veil;
+    green=(iron*.62*value+.04)*(1-veil)+(.68-.21*far)*veil;
+    blue=(iron*.48*value+.06)*(1-veil)+(.53-.05*far)*veil;
    }
    if(fog){
     const transmittance=o.mode===32?Math.exp(-this.fog.density*.65*Math.max(0,depth)):visibility;

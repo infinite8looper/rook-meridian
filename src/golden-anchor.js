@@ -73,7 +73,7 @@ function goldenLines(){
 function goldenCue(){return goldenLines()[p.mission.quillLine||0]}
 function goldenBackdrop(room,key){
  if(room==='pad')return 'golden-anchor-loading-cut';
- if(room==='canyon')return key==='beacon'?'golden-anchor-descent':null;
+ if(room==='canyon')return null;
  return goldenRooms.trench.lines.indexOf(key)<goldenRooms.trench.lines.indexOf('ink')||key==='ticket'||key==='ladder'?'senet-field':'golden-anchor-lintel';
 }
 function broughtBlueCopy(){return !!p.notebook?.[JSON.stringify([blueDocket.type,blueDocket.id])]}
@@ -146,10 +146,9 @@ function goldenAction(action){
   s.briefing=true;AudioDeck.stopVoice();
   log('Golden Anchor · Nell counted all eight workers aboard. Senet is carrying her field print.');goldenEscapeBrief();return;
  }
- // Continue doubles as an explicit skip. Cut while the survey
- // insert is up or on the landing shot, never during timed playback.
- if(key==='beacon')s.travel=Math.max(s.travel||0,525);
- if(key==='canyonGear'&&s.travel<895){s.travel=895;s.settled=2.2;s.parkCut=true}
+ // Answering the receiver early leaves the inbound arc intact.
+ // Only the explicit Skip landing control cuts straight to the workbench.
+ if(key==='canyonGear'&&(s.travel||0)<895){s.travel=895;s.settled=2.2;s.parkCut=true}
  if(m.quillLine+1===goldenLines().length){s.room=s.room==='canyon'?'trench':'pad';m.quillLine=0}
  else m.quillLine++;
  s.time=0;showGoldenScene();
@@ -186,9 +185,9 @@ function updateGoldenScene(dt){
  const s=p.mission.goldenVisit,key=goldenCue();
  if(s.briefing)return;
  s.time+=dt;
- if(s.room==='canyon'&&key!=='beacon'){
+ if(s.room==='canyon'){
   const landed=s.travel>=895;
-  advanceGoldenFlight(s,p.mission.quillLine<4,dt);
+  advanceGoldenFlight(s,p.mission.quillLine<4||(s.travel||0)<525,dt);
   if(!landed&&s.travel>=895&&key==='canyonGear'){
    const next=ui.querySelector('[data-action="expedition:next"]');
    if(next)next.textContent='Continue';
@@ -198,7 +197,7 @@ function updateGoldenScene(dt){
  if(key==='panelCut'||key==='dig'||key==='rackRelease')viewerFrame(dt);
  // The spoken question can end before the pilot finishes examining the copy.
  if(key==='dig'&&broughtBlueCopy())return;
- if(key==='descent'&&s.travel<525||key==='canyonGear'&&s.travel<895)return;
+ if(key==='descent'&&s.travel<525||key==='canyonGear'&&(s.travel||0)<895)return;
  const line=quillTalk[key][1];
  if(!goldenStops[key]&&s.time>=Math.max(3.5,line.length*.065)&&!AudioDeck.isSpeaking())goldenAction('next');
 }
@@ -238,10 +237,10 @@ function goldenDust(r,camera,t,hulls){
   const z=9+(i*157)%1170;
   if(z<camera.eye[2]+12)continue;
   const rim=i%3===0,phase=(t/(11+i%7)+i*.618)%1;
-  const x=26*Math.sin(z/180)+(i%2?1:-1)*(rim?128:38)+95*(phase-.5);
+  const x=26*Math.sin(z/180)+(i%2?1:-1)*(rim?128:38)-95*(phase-.5);
   const y=(rim?44+18*Math.sin(i*.74):-9)+8*phase;
   const fade=clamp((z-camera.eye[2]-12)/75,0,1)*Math.sin(Math.PI*phase);
-  r.card('golden-dust/'+(i%3),[x,y,z],90+i%6*13,.05*Math.sin(i+t*.15),i%2?1:-1,fade*(rim?.25:.39),false,axes);
+  r.card('golden-dust/'+(i%3),[x,y,z],90+i%6*13,.05*Math.sin(i+t*.15),i%2?1:-1,fade*(rim?.17:.26),false,axes);
  }
  // The two landing jets lift grit in separate expanding arcs. The last
  // suspended particles outlive the plume and disperse after touchdown.
@@ -281,7 +280,7 @@ function renderGoldenCanyon(s){
  r.mesh('golden-canyon-bluff',Landmarks.goldenBluff,[course(last),0,last],20,null,12,'#ffffff','art/material-canyon.webp');
  if(!r.gl&&r.beginForeground){r.finish();r.beginForeground()}
  r.mesh('golden-cut-face',Landmarks.goldenCutFace,[cx,0,last],1,null,12,'#ffffff','art/material-canyon.webp');
- r.mesh('golden-canyon-pad',Landmarks.goldenPad,[cx,0,last],1,null,5,'#ffffff',null,goldenShelfLight(z,cx,[pilot,wing],V.sub(camera.eye,[cx,0,last])));
+ r.mesh('golden-canyon-pad',Landmarks.goldenPad,[cx,0,last],1,null,{mode:5,canyonPad:true},'#ffffff',null,goldenShelfLight(z,cx,[pilot,wing],V.sub(camera.eye,[cx,0,last])));
  r.mesh('golden-survey-bench',Landmarks.goldenSurveyBench,[cx-9,0,last+6.5],1,null,9);
  for(const [x,cz,type,finish] of [[-9,9,'cases',2],[21,4,'bottles',1],[-20,8,'power',0]]){
   r.mesh('apron service '+type+finish,()=>Landmarks.apronServiceCart(type,finish),[cx+x,0,last+cz],1,V.basis(.24*x));
@@ -289,7 +288,15 @@ function renderGoldenCanyon(s){
  for(let i=0;i<18;i++)for(const side of [-1,1]){
   const pt=[cx+side*32,1.044,last+24-i*8];r.glow(pt,'#ffd99a',1+.55*Math.max(0,Math.cos(i*.7-s.shotTime*2)));
  }
- if(!onFoot)goldenDust(r,camera,s.shotTime,[pilot,wing]);
+ // Distant approach lamps on the front corners of the apron.
+ if(!onFoot){
+  const blink=.3+.7*Math.max(0,Math.cos(s.shotTime*3.75))**6;
+  for(const sign of [-1,1]){
+   const foot=[cx+sign*38,1.02,last-109];
+   r.glow(foot,'#ffae5b',blink*clamp(dist(camera.eye,foot)*.009,.34,8));
+  }
+  goldenDust(r,camera,s.shotTime,[pilot,wing]);
+ }
  drawShip(6,wing.pos,pilotHullScale,wing.basis,null,.8*wing.wash,r);
  drawShip(ship().model,pilot.pos,pilotHullScale,pilot.basis,ship().livery||null,.9*pilot.wash,r,false,false,worldClock,null,pilotHullFinish());
  const gear=smoothStep(clamp((z-768)/95,0,1));

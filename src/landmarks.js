@@ -12567,7 +12567,7 @@
     return {w,h,x0,z0,density,pixels,revision:1};
   }
   function goldenCanyon(detailed){
-    const count=detailed?278:81,m=mesh(),sections=Array.from({length:count},(_,i)=>-12+i*72.2/(count-1));
+    const count=detailed?402:106,m=mesh(),sections=Array.from({length:count},(_,i)=>-12+i*72.2/(count-1));
     const strata=['#aa8065','#a77d65','#b79374','#9d7460','#bc9377'];
     const axis=z=>1.3*Math.sin(z/9);
     // The dry wash, talus and walls share vertices along each bank.
@@ -12595,6 +12595,27 @@
         quad(m,a,b,c,d,strata[Math.floor(j/3)%strata.length],0,[side*27,-8,a[2]]);
       }
     }
+    // Flanking mesas continue to the horizon on each bend. Keep the
+    // near skirts below the bank and tie the far ridges into the floor.
+    const relief=grow(19007);
+    for(const side of [-1,1]){
+      let last;
+      const n=detailed?264:85;
+      for(let i=0;i<=n;i++){
+        const z=-24+132*i/n,u=side*1.8+z*.25;
+        const row=Array.from({length:detailed?39:17},(_,k)=>{
+          const t=k/(detailed?38:16),distance=9+100*t*t+2*Math.sin(u*2.36+t*t*14);
+          const front=Math.sin(u+.47*distance)+.52*Math.sin(2.31*u-.28*distance);
+          const ridge=.52+.3*Math.cos(u*.6+distance*.27)+.18*Math.sin(1.4*distance-u);
+          const h=(1.6+Math.sqrt(distance)*(.17+.85*ridge)+front*1.1+relief()*.69)
+            *Math.min(1,Math.max(0,(distance-10)/18));
+          return [side*distance+axis(z),k===0?-1.4:h,z+.32*front];
+        });
+        if(last)for(let k=1;k<row.length;k++)
+          quad(m,last[k-1],last[k],row[k],row[k-1],strata[k%5],0,[side*15,-98,z]);
+        last=row;
+      }
+    }
     // The far rim has several separate escarpments. Their crowns occlude
     // one another as the aircraft descends below the nearest terrace.
     const rock=grow(24710);
@@ -12606,7 +12627,7 @@
         const height=5+layer*3+1.7*Math.sin(phase)+.95*Math.sin(phase*3.8)
           +.6*Math.sin(phase*9.1)+rock()*.84;
         const edge=58+13*layer+3*Math.sin(x*.13+layer)+.9*Math.sin(phase*6.8);
-        const ridge=[[0,-2],[.53,1.4],[.68,2.1],[.92,2.28],[1,2.8],[.84,5]].map(([h,d])=>
+        const ridge=[[-.32,-2],[.53,1.4],[.68,2.1],[.92,2.28],[1,2.8],[.84,5]].map(([h,d])=>
           [x,height*h-.6,edge+d+rock()*.26]);
         if(previous)for(let k=0;k<ridge.length-1;k++)
           quad(m,previous[k],previous[k+1],ridge[k+1],ridge[k],shade(strata[(layer+k)%5],.8+rock()*.28),0,[x,0,edge+12]);
@@ -12638,16 +12659,74 @@
       }
       cap(m,low,'#d7aa83',0,[x,0,z]);
     }
+    // A sandstone bench projects from the left bank under the receiving
+    // apron. Its toe runs below the wash. Stop below the deck and keep
+    // clear of the drive on the left of the incoming flight.
+    const pad=axis(895/20);
+    const ledges=[[-.98,.51],[-.64,.41],[-.40,.26],[-.27,.18],[-.196,.19],[-.16,.13]];
+    const shelf=Array.from({length:detailed?101:38},(_,j)=>{
+      const u=j/(detailed?100:37),a=(u-.5)*Math.PI;
+      const x=pad-3.51+3.36*Math.cos(a),z=42.72+4.14*Math.sin(a);
+      const chip=.042*Math.sin(31*a)+.064*Math.sin(13*a);
+      return ledges.map(([y,reach],k)=>{
+        const offset=reach+chip+.021*Math.sin(7*a+k);
+        return [x+offset*Math.cos(a),y+.012*Math.sin(z*4+k),z+offset*Math.sin(a)];
+      });
+    });
+    for(let j=1;j<shelf.length;j++){
+      const a=shelf[j-1],b=shelf[j];
+      for(let k=1;k<ledges.length;k++)
+        quad(m,a[k-1],b[k-1],b[k],a[k],strata[k-1],0,[pad-5,-.6,42]);
+      const back=q=>[pad-5.3,-.22,q[2]];
+      quad(m,a.at(-1),b.at(-1),back(b.at(-1)),back(a.at(-1)),'#bc8969',0,[pad-3,-1,42]);
+    }
+    // Outward continuation of the cliff under the loading apron. Leave
+    // the near row of iron piers exposed over the drop to the dry wash.
+    const buttress=grow(4788);
+    for(let i=0;i<(detailed?35:14);i++){
+      const x=pad-2.97-2.34*buttress(),z=39.22+7.1*buttress();
+      // Keep the crowns below the ray from the sun to the wash.
+      const h=Math.min(1+.32*(pad-x),1.28+.75*(pad-x-2.5)+.76*buttress());
+      const w=.32+.47*buttress();
+      let old;
+      for(const [f,width] of [[0,1.54],[.44,1],[.77,.93],[.83,.99],[.96,.88],[1,.61]]){
+        const rim=Array.from({length:9},(_,k)=>{
+          const a=k*TAU/9,s=w*width*(.82+.21*buttress());
+          return [x+s*Math.cos(a),-1+h*f+.06*buttress(),z+s*Math.sin(a)];
+        });
+        if(old)join(m,old,rim,strata[i%5]);
+        old=rim;
+      }
+      cap(m,old,'#c29978',0,[x,0,z]);
+    }
     // Scree and detached blocks break up the foot of each bluff.
     const rand=grow(57013);
-    for(let i=0;i<(detailed?580:120);i++){
+    for(let i=0;i<(detailed?1300:164);i++){
       const z=-10+rand()*67,side=i%2?-1:1,x=bank(z,side)-side*(rand()**2)*1.7;
       const r=.03+.32*rand()**3,y=bed(x,z)-r*.4,az=rand()*TAU;
       const ring=outer=>Array.from({length:6},(_,j)=>[x+Math.cos(az+j*TAU/6)*r*outer*(.78+.33*rand()),y+(outer===1?0:r*(.4+.62*rand())),z+Math.sin(az+j*TAU/6)*r*outer]);
       const base=ring(1),top=ring(.72),color=strata[i%5];
       join(m,base,top,color);cap(m,top,color,0,[x,y-.1,z]);
     }
-    if(detailed)m.sunMap=goldenSunMap(m);
+    // Share normals on eroded slopes while keeping the corners of
+    // hard ledges and detached blocks sharp. Hash only coincident points.
+    if(detailed){
+      const sums=new Map(),keys=new Float64Array(m.p.length/3);
+      for(let i=0;i<m.p.length;i+=3){
+        const key=Math.round(m.p[i]*1000)*4e10+Math.round(m.p[i+1]*1000)*2e5+Math.round(m.p[i+2]*1000);
+        keys[i/3]=key;
+        let sum=sums.get(key);
+        if(!sum)sums.set(key,sum=[0,0,0]);
+        for(let k=0;k<3;k++)sum[k]+=m.n[i+k];
+      }
+      for(let i=0;i<m.p.length;i+=3){
+        const n=m.n.slice(i,i+3),average=unit(sums.get(keys[i/3]));
+        if(dot(n,average)<.56)continue;
+        const soft=unit(add(scale(n,.27),scale(average,.73)));
+        for(let k=0;k<3;k++)m.n[i+k]=soft[k];
+      }
+      m.sunMap=goldenSunMap(m);
+    }
     return m;
   }
   function goldenBluff(){
@@ -13091,6 +13170,12 @@
         box(m,[x,-1.46,z],[3.3,2.35,.26],steel);
         box(m,[x,.18,z],[1.86,.4,6.8],i%2?'#b27844':'#a99880');
       }
+    }
+    for(const side of [-1,1]){
+      const x=side*38;
+      tube(m,[x,.34,-109],[x,.90,-109],.26,.16,steel,8);
+      tube(m,[x,.90,-109],[x,1.15,-109],.145,.145,'#ffb35b',10,.82);
+      tube(m,[x,1.15,-109],[x,1.21,-109],.18,.14,steel,8);
     }
     // The cable Kade points out leads all the way from the bend to the shed.
     // Each span hangs from the crossarm insulators, outside the aircraft lane.
