@@ -455,17 +455,21 @@ function probePilotSweep(from,to,craft,bound){
 function sweepFlightSolids(from,to,dt=0,probe=null){
  const travel=dist(from,to),moving=travel>1e-6;
  const pilotBound=Math.max(16,pilotModelRadius()+4,probe?.radius||0);
- let sweep=null,first=null,hoist=null;
+ let sweep=null,first=null,movingHit=null;
  for(const e of probe?.solids||world){
   if(e.dead)continue;
   const port=hasFixedBerth(e),ring=e.oreAid||e.kind==='gate'||e.kind==='lane',rock=e.kind==='rock',slip=e.kind==='kesselFrame';
-  const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=e.cargoDepot||e.recoveryLog||e.burialSerial&&e.kind==='wreck';
+  const strike=hasStrikeGeometry(e),receiver=e.surveySite||e.surveyRecorder,derelict=e.collectorFragment||e.cargoDepot||e.recoveryLog||e.burialSerial&&e.kind==='wreck';
   const trial=e.trialGate!==undefined||e.wagerGate!==undefined||e.wagerSurveyGate!==undefined,collar=fracturedDigCollar(e);
   const wickPiece=e.wickPart!==undefined,globe=probe&&!port&&(e.kind==='planet'||e.kind==='station');
   if(!globe&&!e.plasmaBattery&&!e.lairFeed&&!e.arrayInstallation&&!e.cedarGenerator&&!e.supplyArm&&!trial&&!collar&&!wickPiece&&!strike&&!port&&!ring&&!rock&&!slip&&!receiver&&!derelict&&!e.wardRig&&!e.crossingMarker&&!e.weatherRelay&&!isBorderHardware(e)&&!isFreightCase(e))continue;
   const bound=wickPiece?wickHullRadius(e):e.supplyArm?3.3*e.scale:trial?e.scale*1.2:strike?strikeRadius(e):e.recoveryLog?contactTree(shipMesh(e.model)).radius*e.scale:isBorderHardware(e)?e.scale*3:e.acousticArray||e.acousticSample||e.claimWreck||e.routeRecorder||e.exchangeRelay?e.r:isFreightCase(e)?2*e.scale:receiver?e.scale*3.5:collar?45:port?berthOuterRadius(e):surveyedBuiltGate(e)?e.r:ring?e.scale*2.7:rock?e.scale*1.6:globe?(e.avoidRadius||e.r):e.r+3;
-  if(dist(from,e.pos)>bound+travel+pilotBound)continue;
-  if(e.bellStation&&dt>0)hoist=bellHoistContact(e,from,to,dt,pilotBound);
+  if(dist(from,e.pos)>bound+travel+pilotBound+(e.collectorFragment?V.len(e.vel)*dt:0))continue;
+  if(dt>0&&!probe&&(e.bellStation||e.collectorFragment)){
+   const hit=e.collectorFragment?movingCollectorContact(e,from,to,dt):bellHoistContact(e,from,to,dt,pilotBound);
+   if(hit&&(!movingHit||hit.fraction<movingHit.fraction))movingHit=hit;
+   if(e.collectorFragment)continue;
+  }
   // A rig can be both a berth and a solid mining installation. A stopped
   // pilot still holds the doors and can be hit by a moving hoist, but
   // there is no path to intersect with any of the fixed meshes.
@@ -489,6 +493,7 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   else if(e.wardRig)hit=sweep.mesh(Landmarks.ward(e.wardRig),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(e.weatherRelay)hit=sweep.mesh(Landmarks.freightWeatherRelay(),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(isBorderHardware(e))hit=sweep.mesh(borderHardwareMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+  else if(e.collectorFragment)hit=collectorSurface(e,sweep.mesh);
   else if(derelict)hit=derelictSurface(e,sweep.mesh);
   else if(isFreightCase(e))hit=sweep.mesh(freightCaseMesh(e),e.pos,V.basis(e.yaw,e.pitch,e.roll),e.scale);
   else if(collar)hit=digQuarterContact(e,sweep.mesh);
@@ -500,9 +505,9 @@ function sweepFlightSolids(from,to,dt=0,probe=null){
   if(hit&&(!first||hit.distance<first.distance))first=hit;
  }
  if(probe)return false;
- if(hoist&&(!first||hoist.fraction*travel<first.distance)){
-  flight.vel=V.sub(flight.vel,hoist.velocity);
-  resolveHullImpact(hoist.start,V.unit(V.sub(to,hoist.start)),hoist.hit);
-  flight.vel=V.add(flight.vel,hoist.velocity);
+ if(movingHit&&(!first||movingHit.fraction*travel<first.distance)){
+  flight.vel=V.sub(flight.vel,movingHit.velocity);
+  resolveHullImpact(movingHit.start,V.unit(V.sub(to,movingHit.start)),movingHit.hit);
+  flight.vel=V.add(flight.vel,movingHit.velocity);
  }else if(first)resolveHullImpact(from,V.unit(V.sub(to,from)),first);
 }

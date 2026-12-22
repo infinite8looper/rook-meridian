@@ -11073,53 +11073,317 @@
     researchGalleries(m);
     return m;
   }
-  function collectionStation(part=null){
-    const m=mesh();
-    if(part===null||part===-1){
-      disc(m,-.48,.42,.43,.38,steel,28);
-      for(const y of [-.39,-.19,.02,.2])ring(m,.42-(y+.39)*.05,.018,y,28,charcoal);
-      box(m,[0,.31,0],[.74,.28,.66],titanium);
-      box(m,[0,.46,-.03],[.54,.06,.46],steel);
-      for(let i=-2;i<=2;i++){
-        box(m,[i*.133,.33,-.338],[.104,.076,.014],i%2?'#a7ced3':'#66869b',i%2?.48:.21);
-        box(m,[i*.116,.50,-.035],[.072,.021,.31],charcoal);
+  // Each truss and its receiver are built in the hub frame, even when
+  // detached. The gallery and the wreck therefore see the same rigging.
+  function beckfordCollectorBoom(m,k){
+    const angle=k*TAU/3+.4,pt=(r,y,s=0)=>radial(angle,r,y,s),wear=grow(8123+k*173);
+    const iron='#41434a',bronze='#ad7047',rail='#b8a389',alloy='#968f82',insulator='#252931';
+    const beam=(a,b,r,color,t=r)=>tube(m,a,b,r,t,color,4,0,Math.PI/4);
+    // Both ends of a stay are buried in their supports. Omit their
+    // end caps, which cost as much as a third of the fine wire geometry.
+    const stay=(a,b,r,t,color)=>{
+      const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.85?[1,0,0]:[0,1,0])),v=cross(axis,u);
+      const sides=[u,add(scale(u,-.5),scale(v,.866)),add(scale(u,-.5),scale(v,-.866))];
+      join(m,sides.map(d=>add(a,scale(d,r))),sides.map(d=>add(b,scale(d,t))),color);
+    };
+    const high=x=>.126+.16*(x-.4),low=x=>-.23+.635*(x-.4);
+    // The walk runs over the two return lines. Both chords of the Warren
+    // truss pass through the saddles at radius .40, not just up to the skin.
+    beam(pt(.35,high(.35)),pt(1.14,high(1.14)),.052,iron,.038);
+    beam(pt(.35,low(.35)),pt(1.09,low(1.09)),.033,iron,.019);
+    for(const d of [-1,1]){
+      const walk=x=>pt(x,high(x)+.027,d*.038),pipe=x=>pt(x,high(x)-.003,d*.046);
+      const edge=x=>pt(x,high(x)+.061,d*.039);
+      beam(walk(.39),walk(1.12),.011,alloy);
+      tube(m,pipe(.36),pipe(1.115),.014,.012,bronze,8);
+      tube(m,edge(.415),edge(1.095),.0024,.0024,rail,4);
+      for(let i=0;i<=7;i++){
+        const x=.454+i*.09;
+        stay(walk(x),edge(x),.0026,.0026,shade(rail,.82+wear()*.3));
+        if(i%2===0)tube(m,pipe(x-.007),pipe(x+.007),.017,.017,i===0?alloy:iron,6);
       }
-      for(const side of [-1,1]){
-        const x=side*.46;
-        tube(m,[x,-.30,0],[x,.13,0],.096,.096,'#8a7965',16);
-        for(const y of [-.27,-.095,.08])tube(m,[x,y,0],[x,y+.025,0],.102,.102,charcoal,16);
-        tube(m,[x,.14,0],[side*.31,.20,0],.034,.034,steel);
-        tube(m,[side*.32,.46,.19],[side*.32,.73,.19],.017,.008,titanium);
-      }
-      box(m,[0,-.36,.36],[.44,.23,.38],charcoal);
-      for(let i=-1;i<=1;i++)box(m,[i*.13,-.30,.56],[.034,.047,.027],amber,.9);
+      const node=j=>{
+        const x=.445+j*.078;
+        return j%2?pt(x,high(x)-.021,d*.026):pt(x,low(x),d*.014);
+      };
+      for(let i=0;i<8;i++)beam(node(i),node(i+1),.011,shade(alloy,.57+wear()*.35),.008);
+      beam(pt(.405,low(.405)+.011,d*.023),pt(1.055,low(1.055)+.011,d*.013),.005,rail);
     }
-    for(let k=0;k<3;k++){
-      if(part!==null&&part!==k)continue;
-      const angle=k*TAU/3+.4,rad=[Math.cos(angle),0,Math.sin(angle)],side=[-rad[2],0,rad[0]];
-      const pt=(r,y,s=0)=>add(add(scale(rad,r),[0,y,0]),scale(side,s));
-      tube(m,pt(.34,.12),pt(1.16,.19),.055,.035,titanium,6);
-      tube(m,pt(.29,-.30),pt(1.04,.17),.035,.025,steel,6);
-      tube(m,pt(.40,.11,.043),pt(1.11,.19,.043),.022,.018,'#b77750',8);
-      for(let j=0;j<6;j++){
-        const u=j/6;
-        tube(m,pt(.40+u*.63,-.24+u*.38),pt(.48+u*.63,.15+u*.04),.014,.014,steel,6);
+    const marker=.724;
+    tube(m,pt(marker,high(marker)+.061,.039),pt(marker,high(marker)+.078,.039),.004,.004,iron,4);
+    tube(m,pt(marker,high(marker)+.078,.039),pt(marker,high(marker)+.09,.039),.006,.005,amber,5,1.1);
+    // Turned bearing, insulating washers and a lamp under the forward cap.
+    const axis=x=>pt(x,.25);
+    for(const [x,y,a,b,c,n,e] of [
+      [1.045,1.1,.044,.061,alloy,10],[1.095,1.147,.067,.067,iron,12],
+      [1.143,1.162,.072,.063,rail,12],[1.16,1.198,.058,.044,insulator,10],
+      [1.195,1.33,.038,.031,steel,10],[1.199,1.214,.045,.045,bronze,10],
+      [1.263,1.273,.039,.039,iron,10],[1.32,1.345,.037,.034,bronze,10],
+      [1.343,1.349,.035,.033,insulator,10],[1.348,1.354,.029,.027,'#ffbd60',12,.78]
+    ])tube(m,axis(x),axis(y),a,b,c,n,e);
+    // A rolled, chamfered annulus, open through to space. The two tension
+    // wires cross the radial stays on the same shallow cone as the screens.
+    const rim=(t,r,x=1.144+.145*r)=>pt(x,.25+Math.cos(t)*r,Math.sin(t)*r);
+    const section=t=>[[1.16,.271],[1.16,.286],[1.168,.294],[1.194,.294],[1.201,.287],[1.201,.271]].map(([x,r])=>rim(t,r,x));
+    const finish=[iron,alloy,'#817665',titanium,'#a79581',iron];
+    for(let i=0;i<40;i++){
+      const a=i*TAU/40,b=(i+1)*TAU/40,A=section(a),B=section(b),inside=midway(mean(A),mean(B));
+      for(let j=0;j<A.length;j++){
+        const next=(j+1)%A.length;
+        quad(m,A[j],A[next],B[next],B[j],shade(finish[j],.75+.42*wear()),0,inside);
       }
-      const rim=(t,r)=>pt(1.08+.13*r*r,.25+Math.cos(t)*.29*r,Math.sin(t)*.29*r);
-      for(let i=0;i<24;i++){
-        const a=i*TAU/24,b=(i+1)*TAU/24;
-        tube(m,rim(a,1),rim(b,1),.017,.017,titanium,6);
-        if(i%3===0)tube(m,pt(1.02,.25),rim(a,1),.012,.009,steel,6);
-        for(let j=0;j<3;j++){
-          const inner=.19+j*.26,outer=inner+.246;
-          const panel=[rim(a+.013,inner),rim(b-.013,inner),rim(b-.013,outer),rim(a+.013,outer)];
-          quad(m,...panel,(i+j)%4?'#647882':'#ae9077');
-          quad(m,...panel.reverse(),(i+j)%3?charcoal:steel);
+      // The dark front gasket is split into replaceable lengths between
+      // the rim clamps. A pale lip catches the light on either side.
+      const lip=(t,r)=>rim(t,r,1.202);
+      quad(m,lip(a+.009,.276),lip(a+.009,.282),lip(b-.009,.282),lip(b-.009,.276),
+        i%4===k?iron:insulator,0,inside);
+      for(const r of [.115,.227]){
+        const band=[rim(a,r-.0015),rim(a,r+.0015),rim(b,r+.0015),rim(b,r-.0015)];
+        quad(m,...band,rail);quad(m,band[0],band[3],band[2],band[1],bronze);
+      }
+      if(i%2)continue;
+      stay(rim(a,.048),rim(a,.275),.0019,.0014,alloy);
+      if(i%4===0){
+        const p=rim(a,.282),q=rim(a,.301);
+        beam(p,q,.019,i%8?bronze:alloy);
+        if(!(i%8))tube(m,q,rim(a,.309),.009,.009,amber,5,.88);
+      }
+    }
+    // Each collector screen is a fan of real filaments. Gaps transmit
+    // starlight and preserve a clear path between adjacent panels for fire.
+    for(const i of [2,5,8,12,18]){
+      for(let j=1;j<8;j++){
+        const t=(i+j/8)*TAU/20;
+        stay(rim(t,.055),rim(t,.274),.0008,.0029,
+          shade(i%2?alloy:bronze,.67+wear()*.45));
+      }
+    }
+  }
+  // Beckford's working drum and the detached wreck share these exact faces.
+  // A model unit is 83 m × .82. +Z is the signal cabin, −Z the live berth.
+  function beckfordPressureDrum(m){
+    const shell='#68747a',plate='#8c918f',seam='#242c32',iron='#3d464d',cream='#c9bba2';
+    const copper='#b2764e',brass='#d7a059',bronze='#836046',glass='#ffaf4d';
+    const sectors=32,step=TAU/sectors,origin=[0,0,0];
+    // Turn the hull in one piece. Shoulders, recessed belts, outboard faces
+    // of the walkways and the lip of the roof replace stacks of solid discs.
+    const profile=[
+      [-.48,.389],[-.472,.427,iron],[-.438,.427,seam],[-.43,.438,plate],
+      [-.417,.438,iron],[-.415,.412,bronze],[-.225,.412,shell],
+      [-.221,.437,iron],[-.196,.437,seam],[-.19,.415,plate],
+      [-.071,.415,iron],[-.064,.427,bronze],[-.052,.427,iron],[-.048,.411,seam],
+      [.083,.411,shell],[.089,.443,iron],[.111,.443,bronze],[.115,.409,seam],
+      [.226,.409,shell],[.240,.453,iron],[.385,.453,iron],[.405,.464,seam],
+      [.425,.464,plate],[.444,.439,cream],[.444,.358,shell],[.466,.354,iron],
+      [.478,.336,plate]
+    ];
+    const rim=([h,r])=>Array.from({length:sectors},(_,i)=>radial(i*step,r,h));
+    let last=rim(profile[0]);cap(m,last,iron,0,origin);
+    for(const row of profile.slice(1)){
+      const next=rim(row);
+      if(row[0]===last[0][1]){
+        // The flat roof walk has no axial separation to establish winding.
+        for(let i=0;i<sectors;i++){
+          const j=(i+1)%sectors;
+          quad(m,last[i],last[j],next[j],next[i],row[2],0,origin);
+        }
+      }else join(m,last,next,row[2]);
+      last=next;
+    }
+    cap(m,last,shell,0,origin);
+    // Flat plates use the chords of the hull. Even the outer rows of rivets
+    // sit on the skin rather than projecting onto an imaginary perfect circle.
+    const skin=(i,r,h,t)=>V.mix(radial(i*step,r,h),radial((i+1)*step,r,h),t);
+    function rail(a,b,r,tone=bronze){
+      // Thin stays meet another member at both ends. Three continuous
+      // sides suffice even in the silhouette, without hidden end caps.
+      const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.8?[1,0,0]:[0,1,0])),v=cross(axis,u);
+      const sides=[scale(u,r),add(scale(u,-.5*r),scale(v,.866*r)),sub(scale(u,-.5*r),scale(v,.866*r))];
+      join(m,sides.map(d=>add(a,d)),sides.map(d=>add(b,d)),tone);
+    }
+    for(let i=0;i<sectors;i++){
+      const bay=(r,h,H,col,a=.03,b=.97,e=0,shear=0)=>{
+        quad(m,skin(i,r,h,a),skin(i,r,h,b),skin(i,r,H,b+shear),skin(i,r,H,a+shear),col,e,[0,h,0]);
+      };
+      const pale=[1,2,3,4,11,12,13,17,18,21,26,27,28].includes(i);
+      const cool=shade(plate,.76+.18*Math.sin(7.58*i));
+      bay(.414,-.404,-.236,cool);
+      bay(.417,-.183,-.077,[6,7,18,23,29].includes(i)?cream:cool);
+      bay(.413,-.041,.077,cool);
+      bay(.411,.126,.222,shade(cool,.79));
+      bay(.455,.247,.38,pale?cream:cool);
+      if(pale)bay(.455,.381,.401,plate);
+      // Lit panes behind the two long gallery sills. Several rooms are dark.
+      for(const [r,y] of [[.456,.316],[.414,.026]]){
+        if(y>.1?pale||i===10:i%10<2||i===16||i===17||i===24)continue;
+        bay(r,y-.025,y+.023,seam,.005,.995);
+        bay(r+.001,y-.025,y-.021,bronze,.005,.995);
+        for(let k=0;k<3;k++){
+          const a=.052+k*.318,v=(i*5+k*13+(y>.1?7:0))%11;
+          bay(r+.002,y-.012,y+.012,v<2?'#76563c':v===2?'#96b6c2':v%3?'#ef9d39':'#f8c777',a,a+.246,v<2?0:.064+.026*v);
         }
       }
-      tube(m,pt(1,.25),pt(1.35,.25),.042,.018,steel,12);
-      tube(m,pt(1.345,.25),pt(1.37,.25),.032,.027,amber,10,.66);
+      for(const [r,h] of [[.429,-.470],[.439,-.219]]){
+        if(h>-.3&&i%5!==0&&i!==8&&i!==9)continue;
+        for(let j=0;j<3;j++)bay(r,h,h+(h<-.3?.030:.020),'#af8037',j/3,j/3+.15,0,.16);
+      }
+      for(const [r,h] of [[.457,.37],[.457,.258],[.419,-.089],[.416,-.391]])
+        bay(r,h,h+.007,i%3?iron:bronze,.075,.157);
+      if([1,5,11,14,19,28].includes(i)){
+        bay(.416,-.312,-.255,seam,.19,.81);
+        bay(.418,-.304,-.263,bronze,.27,.73);
+        bay(.42,-.297,-.270,glass,.34,.66,.75);
+      }
     }
+    // Perimeter handrails and a service ladder linking the lab and its airlock.
+    for(const [r,y] of [[.39,.444],[.437,.112]]){
+      for(let i=0;i<sectors;i++){
+        const a=i*step,b=a+step;
+        if(y<.2&&Math.cos(3*(a+.5*step-.4))>.75)continue;
+        rail(radial(a,r,y),radial(a,r,y+.039),.0026,brass);
+        rail(radial(a,r,y+.038),radial(b,r,y+.038),.0027,brass);
+      }
+    }
+    for(const [a,r,h,H] of [[2.012,.469,.235,.449],[2.27,.44,-.445,-.186],[4.82,.47,.24,.45]]){
+      for(const s of [-1,1])rail(radial(a,r,h,s*.014),radial(a,r,H,s*.014),.0034,bronze);
+      for(let y=h+.018;y<H;y+=.027)rail(radial(a,r,y,-.014),radial(a,r,y,.014),.0024,brass);
+      for(const y of [h,H])rail(radial(a,y>.44?.345:r-.043,y),radial(a,r,y),.007,iron);
+    }
+    for(let k=0;k<3;k++){
+      const a=.4+k*TAU/3;
+      for(const [h,w] of [[.126,.19],[-.23,.135]]){
+        // The aft lower foot bears on the collar as well as the drum.
+        // Extend its saddle past the flange so the beam clears the lip.
+        const lift=k===2&&h<0?.052:0;
+        box(m,radial(a,.402+lift/2,h),[.114+lift,w*.74,w],iron,0,-a);
+        box(m,radial(a,.452+lift,h),[.02,w*.65,w*.89],plate,0,-a);
+        for(const s of [-1,1])
+          box(m,radial(a,.463+lift,h,s*w*.39),[.011,w*.65,.011],bronze,0,-a);
+      }
+    }
+    // Clamped, swept pipe lengths share a joint at every bend. Their ends
+    // terminate in machinery or turn back into the pressure wall.
+    function run(points,r,tone=copper){
+      let across;
+      const rings=points.map((p,i)=>{
+        const axis=unit(sub(points[Math.min(i+1,points.length-1)],points[Math.max(i-1,0)]));
+        // Parallel transport keeps the six sides from twisting at elbows.
+        across=across?unit(sub(across,scale(axis,dot(across,axis)))):unit(cross(axis,Math.abs(axis[1])<.81?[0,1,0]:[0,0,1]));
+        const v=cross(axis,across);
+        return Array.from({length:6},(_,k)=>add(p,add(scale(across,r*Math.cos(TAU*k/6)),scale(v,r*Math.sin(TAU*k/6)))));
+      });
+      for(let i=1;i<rings.length;i++){
+        join(m,rings[i-1],rings[i],tone);
+        if(i%3===0){
+          const a=points[i-1],b=points[i];
+          const band=t=>rings[i-1].map(p=>add(V.mix(a,b,t),scale(sub(p,a),1.25)));
+          join(m,band(.34),band(.46),brass);
+        }
+      }
+    }
+    function vessel(x,z,h,H,r){
+      const rows=[[h,r*.46],[h+r*.24,r*.93],[h+r*.4,r],[H-r*.4,r],[H-r*.16,.92*r],[H,r*.48]];
+      const rim=([y,r])=>Array.from({length:9},(_,i)=>add([x,0,z],radial(i*TAU/9,r,y)));
+      const center=[x,(h+H)/2,z];
+      let prev=rim(rows[0]);cap(m,prev,bronze,0,center);
+      for(const [i,row] of rows.slice(1).entries()){
+        const next=rim(row);join(m,prev,next,i%2?bronze:copper);prev=next;
+      }
+      cap(m,prev,brass,0,center);
+      for(const y of [h+.29*(H-h),h+.72*(H-h)])join(m,rim([y,r*1.05]),rim([y+r*.105,r*1.05]),iron);
+    }
+    for(const side of [-1,1]){
+      const x=side*.464;
+      vessel(x,0,-.303,.135,.087);
+      run([[x,.11,0],[x,.155,0],[x*.95,.169,0],[x*.84,.169,0]],.022);
+      run([[x,-.283,0],[x,-.358,0],[x*.96,-.374,0],[x*.84,-.374,0]],.015);
+      // The original carriage sockets stay bare at exactly y=.50.
+      const a=side*.18,b=side>0?.10:-.12;
+      tube(m,[a,.476,b],[a,.49,b],.088,.079,iron,12);
+      tube(m,[a,.49,b],[a,.50,b],.075,.07,plate,12);
+    }
+    for(const angle of [1.87,2.065]){
+      const [x,,z]=radial(angle,.446,0);
+      vessel(x,z,-.193,-.069,.036);
+      for(const h of [-.166,-.098])box(m,radial(angle,.417,h),[.047,.016,.052],bronze,0,-angle);
+      run([[x,-.078,z],[x,-.043,z],radial(angle-.034,.45,-.032),radial(angle-.24,.449,-.032),radial(angle-.28,.4,-.032)],.008);
+    }
+    for(const a of [2.365,2.443,5.72,5.80]){
+      run([radial(a,.325,.46),radial(a,.325,.484),radial(a,.345,.507),radial(a,.413,.507),radial(a,.454,.484),radial(a,.482,.451),radial(a,.482,.235),radial(a,.441,.197),radial(a,.38,.197)],.012);
+    }
+    for(const t of [0,.022]){
+      run([[-.248-t,-.414,.29],[-.248-t,-.414,.38],[-.248-t,-.393,.40],[-.248-t,-.236,.40],
+        [-.225-t,-.216,.40],[-.150+t,-.216,.40],[-.136+t,-.234,.40],[-.136+t,-.26,.40]],.007);
+    }
+    // The lower signal cabin is the landmark on the opposite side to the
+    // live docking approach. Recessed amber lamps sit behind protective grids.
+    const cabin=(z,w,h)=>[[-w+.023,-h],[w-.023,-h],[w,-h+.023],[w,h-.023],[w-.023,h],[-w+.023,h],[-w,h-.023],[-w,-h+.023]]
+      .map(([x,y])=>[x,y-.361,z]);
+    const shoulder=cabin(.29,.231,.116),lip=cabin(.542,.231,.116),face=cabin(.559,.215,.109);
+    join(m,shoulder,lip,shell);join(m,lip,face,bronze);
+    cap(m,shoulder,iron,0,[0,-.36,.40]);cap(m,face,iron,0,[0,-.36,.40]);
+    const panel=(x,y,z,w,h,col,e=0)=>quad(m,[x-w,y-h,z],[x+w,y-h,z],[x+w,y+h,z],[x-w,y+h,z],col,e,[0,y,.40]);
+    for(const x of [-.14,0,.14]){
+      panel(x,-.361,.561,.062,.098,shell);
+      panel(x,-.342,.564,.050,.045,seam);
+      panel(x,-.342,.565,.043,.037,bronze);
+      panel(x,-.342,.567,.037,.032,iron);
+      for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
+        panel(x+i*.022,-.342+j*.018,.569,.009,.0076,glass,i||j?.22+.04*(i+j):.68);
+      panel(x,-.420,.564,.041,.021,iron);
+      for(let i=0;i<4;i++)panel(x,-.434+i*.009,.565,.027,.002,seam);
+      box(m,[x,-.237,.463],[.119,.018,.13],plate);
+    }
+    for(const x of [-.210,-.07,.07,.210]){
+      box(m,[x,-.36,.562],[.011,.196,.016],iron);
+      for(const y of [-.445,-.282])panel(x,y,.571,.0036,.0036,brass);
+    }
+    for(const s of [-1,1]){
+      box(m,[s*.232,-.366,.451],[.012,.145,.121],iron);
+      box(m,[s*.239,-.366,.451],[.006,.131,.102],plate);
+      for(const z of [.416,.486])box(m,[s*.244,-.366,z],[.008,.022,.010],bronze);
+    }
+    // The live gallery is a separate game object. Brace its access tube
+    // behind the pressure wall, never inside the mouth or shutter path.
+    const deck=-.28/.82;
+    tube(m,[0,deck,-.365],[0,deck,-.468],.136,.125,iron,16);
+    tube(m,[0,deck,-.465],[0,deck,-.485],.134,.134,bronze,16);
+    for(let i=0;i<12;i++){
+      const x=.12*Math.cos(i*TAU/12),h=deck+.12*Math.sin(i*TAU/12);
+      tube(m,[x,h,-.484],[x,h,-.495],.011,.010,i%3?plate:glass,4,i%3?0:.57);
+    }
+    // Paired heat exchangers and liquid loops on the roof. The two banks run
+    // across X so that a gun carriage can still seat on either side of them.
+    for(const side of [-1,1]){
+      const x=-side*.124,z=side*.134;
+      box(m,[x,.519,z],[.196,.083,.155],iron);
+      for(let i=0;i<10;i++){
+        const u=x-.095+i*.021;
+        const v=[[u,.485,z-.087],[u,.577,z-.087],[u,.577,z+.087],[u,.485,z+.087]];
+        quad(m,...v,seam);quad(m,...v.reverse(),shell);
+        quad(m,[u-.002,.578,z-.086],[u+.002,.578,z-.086],[u+.002,.578,z+.086],[u-.002,.578,z+.086],plate,0,[x,.51,z]);
+        quad(m,[u-.002,.577,z+.087*side],[u+.002,.577,z+.087*side],[u+.002,.486,z+.087*side],[u-.002,.486,z+.087*side],plate,0,[x,.51,z]);
+      }
+      run([[x-.076,.513,z],[x-.076,.513,z*1.78],[x-.048,.518,z*1.94],[x+.084,.518,z*1.94],[x+.096,.505,z*1.94],[x+.096,.461,z*1.94]],.010);
+      vessel(side*.28,-side*.043,.47,.62,.042);
+    }
+    for(const [x,z,H] of [[-.32,.19,.718],[.32,.19,.718],[.087,-.306,.641]]){
+      const at=(y,s=0)=>[x+s,y,z];
+      tube(m,at(.442),at(.508),.029,.022,bronze,7);
+      tube(m,at(.506),at(H),.010,.005,plate,7);
+      for(const s of [-1,1])rail(at(.448,.024*s),at(H-.018),.003,plate);
+      for(let j=0;j<3;j++){
+        const h=.518+j*.04;rail(at(h,-.014),at(h,.014),.0035,brass);
+      }
+      tube(m,at(H-.01),at(H),.014,.013,iron,8);
+      tube(m,at(H),at(H+.012),.010,.009,glass,7,.73);
+    }
+  }
+  function collectionStation(part=null){
+    const m=mesh();
+    m.materialScale=3.65;m.canvasTileScale=.043*m.materialScale;m.canvasDepth=m.canvasAssembly=m.canvasLitHull=true;
+    if(part===null||part===-1)beckfordPressureDrum(m);
+    for(let k=0;k<3;k++)if(part===null||part===k)beckfordCollectorBoom(m,k);
     return m;
   }
   // Built in flight metres with the shutter plane at z=0. The public gallery

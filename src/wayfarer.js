@@ -448,16 +448,61 @@ function holdOutlawRoute(e){
 }
 function placeBeckfordWreck(){
  if(!p.beckfordDestroyed||p.system!=='New York')return;
- const site=beckfordSite();
+ // Older pilots only recorded the loss, or stopped counting at 18 seconds.
+ if(!Number.isFinite(p.beckfordWreckAge)||p.beckfordWreckAge<0)p.beckfordWreckAge=18;
+ const site=beckfordSite(),scale=83*.82,lab=world.find(e=>e.beckford&&e.dead);
+ // Break the three booms at the pressure shell. Their meshes still use
+ // the intact lab's coordinates, but the mass now sits out by each dish.
+ const pieces=[{pivot:[0,0,0],kick:[0,0,0],spin:[.004,-.008,.007]}];
+ for(let k=0;k<3;k++){
+  const angle=k*2*Math.PI/3+.4,c=Math.cos(angle),s=Math.sin(angle);
+  const radial=(out,up,side)=>[c*out-s*side,up,s*out+c*side];
+  const kick=radial([8.1,7.4,7.9][k],[-1.5,2.6,3.1][k],[.85,-.48,.25][k]);
+  const spin=radial([-.025,.022,.016][k],[.039,-.025,.034][k],[.031,-.032,-.046][k]);
+  pieces.push({pivot:radial(.86,.14,0),kick,spin});
+  // A pressure vessel and its tanks weigh about eight boom assemblies.
+  pieces[0].kick=V.sub(pieces[0].kick,V.mul(kick,1/8));
+ }
  for(let part=-1;part<3;part++){
-  const e=add(part<0?'wreck':'beckfordDebris',part<0?'Beckford pressure hull':'Beckford collector '+(part+1),site.slice(),{part,site,collectorFragment:true,entry:part<0?'New York/Beckford pressure hull':undefined,salvaged:part<0&&!!p.beckfordLedger,r:part<0?35:17,scale:83*.82});
+  const core=part===-1;
+  const e=add(core?'wreck':'beckfordDebris',core?'Beckford pressure hull':'Beckford collector '+(part+1),site.slice(),{
+   part,site,scale,...pieces[part+1],collectorFragment:true,r:core?61:52,
+   entry:core?'New York/Beckford pressure hull':undefined,salvaged:core&&!!p.beckfordLedger
+  });
   moveCollector(e);
+  if(core&&lab&&focusId===lab.id)focusId=e.id;
  }
 }
-function moveCollector(e){
- const age=Math.min(p.beckfordWreckAge??18,18),angle=e.part*2*Math.PI/3+.4,arm=e.part>=0;
- e.pos=V.add(e.site,arm?[Math.cos(angle)*age*4,age*(e.part-1)*1.8,Math.sin(angle)*age*4]:[0,-age*.7,0]);
- e.yaw=age*(arm?.025:.009);e.roll=age*(arm?(e.part-1)*.014:.008);
+function moveCollector(e,age=p.beckfordWreckAge){
+ // Free drift through the shot and escape. Ease only the long-term spread
+ // so the salvage site stays on the chart. Spin carries on after departure.
+ const coast=Math.max(0,age-24),rate=Math.exp(-coast/24);
+ e.pos=V.add(V.add(e.site,V.mul(e.pivot,e.scale)),V.mul(e.kick,Math.min(age,24)+24*(1-rate)));
+ e.vel=V.mul(e.kick,rate);
+ // Rotate about one fixed angular-momentum axis, not three Euler rates.
+ // Deriving the pose from saved age also avoids per-frame integration drift.
+ const speed=V.len(e.spin),[x,y,z]=V.mul(e.spin,1/speed);
+ const c=Math.cos(age*speed),s=Math.sin(age*speed),d=1-c;
+ e.yaw=Math.atan2(x*z*d+y*s,c+z*z*d);
+ e.pitch=Math.asin(clamp(y*z*d-x*s,-1,1));
+ e.roll=Math.atan2(y*x*d+z*s,c+y*y*d);
+ const basis=V.basis(e.yaw,e.pitch,e.roll);
+ e.fragmentOrigin=mountToWorld(e.pivot,e.pos,basis,-e.scale);
+ return e;
+}
+function collectorSurface(e,against){
+ return against(Landmarks.collectionStation(e.part),e.fragmentOrigin,V.basis(e.yaw,e.pitch,e.roll),e.scale);
+}
+function movingCollectorContact(e,from,to,dt){
+ // sweepFlightSolids runs before the wreck clock advances. Express the
+ // pilot's starting point in the fragment's end-of-tick frame, including
+ // the rim's travel around the pivot even when the pilot is stationary.
+ const end=moveCollector({...e},p.beckfordWreckAge+dt);
+ const relative=V.sub(from,e.pos),local=V.basis(e.yaw,e.pitch,e.roll).map(axis=>V.dot(axis,relative));
+ const start=mountToWorld(local,end.pos,V.basis(end.yaw,end.pitch,end.roll),1);
+ const travel=dist(start,to);if(travel<1e-7)return null;
+ const hit=collectorSurface(end,fittedPilotSweep(start,to).mesh);
+ return hit&&{hit,fraction:hit.distance/travel,start,velocity:V.mul(V.sub(start,from),1/dt)};
 }
 
 function outlawRoom(){
