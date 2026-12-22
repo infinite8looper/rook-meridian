@@ -28,7 +28,14 @@ uv run --with playwright python scripts/play/morning-rounds.py "$study/site" "$s
 uv run --with playwright python scripts/play/morning-rounds.py "$study/site" "$study/rescue/rescued.json" "$study/late" --late --canvas
 ```
 
-The next command replaces the Copper Reach menu. Run it after the flights. It requires a saved camera start on each route. If combat interrupted one of the cameras, use another earned flight for that start. Two optional trailing arguments specify separate early and late folders for the letters and freight copy.
+Check Kez’s two questions before replacing the Copper Reach menu. These runs verify the ticket and ladder after reloading. Check that the evidence, the stone and Kez’s hand stay visible beside the dialogue.
+
+```sh
+uv run --with playwright python scripts/play/kez-apron.py "$study/site" "$study/early/continued.json" "$study/ticket"
+uv run --with playwright python scripts/play/kez-apron.py "$study/site" "$study/late/continued.json" "$study/ladder" --size 568x320 --question ledger
+```
+
+The next command replaces the Copper Reach menu. Run it after the flights. It requires a saved camera start on each route. If combat interrupted one of the cameras, use another earned flight for that start. Two optional trailing arguments specify separate early and late folders for the letters, freight copy and Kez.
 
 ```sh
 node scripts/play/review-morning.mjs "$study/site" "$study/early" "$study/late"

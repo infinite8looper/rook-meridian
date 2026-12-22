@@ -247,6 +247,34 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
  .captain-table .lace-sketch.marked{max-width:310px}
  .captain-table:has(.lace-sketch,.timing-strip) .actions{margin-top:4px}
 }
+/* The hand-off, the fallen witness and the stone all occupy the bottom
+   quarter of the apron paintings. Keep the whole frame clear for the scene. */
+@media (orientation:landscape){
+ #ui.departure-apron{display:grid;grid-template-columns:minmax(0,1fr) clamp(268px,27vw,490px);grid-template-rows:auto minmax(0,1fr);padding:0;gap:0;background:radial-gradient(ellipse at 90% 25%,#19333c,#08131b 46%,#03080d)}
+ .departure-apron .dialogue-frame{position:static;z-index:auto;grid-area:1/1/3/2;object-fit:contain;min-width:0;min-height:0}
+ .departure-apron .hearth-top{grid-area:1/2;flex-direction:column;gap:14px;padding:clamp(16px,2vw,34px)}
+ .departure-apron .hearth-top h1{font-size:clamp(22px,2.2vw,39px);margin:.25rem 0}
+ .departure-apron .hearth-dialogue{grid-area:2/2;align-self:center;max-height:100%;overflow:auto;padding:clamp(14px,1.8vw,30px);background:linear-gradient(120deg,#102732,#09172033)}
+ .departure-apron .hearth-dialogue p{font-size:clamp(16px,1.4vw,24px)}
+ .departure-apron .actions button{white-space:normal;text-align:left}
+}
+@media (orientation:landscape) and (max-height:520px){
+ #ui.departure-apron{grid-template-columns:minmax(0,1fr) minmax(268px,40%);grid-template-rows:minmax(0,1fr) auto;padding:8px max(8px,env(safe-area-inset-left),env(safe-area-inset-right));gap:6px 10px}
+ .departure-apron .dialogue-frame{grid-area:1/1}
+ .departure-apron .hearth-top{grid-area:2/1;align-items:center;gap:5px;padding:0}
+ .departure-apron .hearth-top>div{display:flex;align-items:center;gap:6px}
+ .departure-apron .hearth-top h1{font-size:16px;margin:0}
+ .departure-apron .hearth-top .eyebrow{font-size:10px}
+ .departure-apron .hearth-dialogue{grid-area:1/2/3/3;padding:9px 11px}
+ .departure-apron .hearth-dialogue p{font-size:15px;line-height:1.32;margin:5px 0 9px}
+ .departure-apron .hearth-dialogue .actions{gap:6px}
+ .departure-apron .actions button{min-height:42px;padding:7px 10px;font-size:14px}
+ .departure-apron .timing-strip{padding:6px 8px;margin-bottom:7px;font-size:14px;line-height:1.25}
+}
+@media (orientation:landscape) and (max-height:350px){
+ .departure-apron .hearth-dialogue p{font-size:14px;line-height:1.25}
+ .departure-apron .hearth-top .eyebrow{display:none}
+}
 @media(orientation:landscape) and (min-height:521px){
  #ui.captain-table{padding:clamp(12px,2.25vh,30px)}
  .captain-table .hearth-top{align-items:center;gap:10px}
