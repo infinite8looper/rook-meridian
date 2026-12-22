@@ -864,7 +864,17 @@ class SpaceRenderer{
        vec2 grid=uv*vec2(1280.,640.);
        float road=pow(max(abs(cos(grid.x*2.7+grid.y*.22)),abs(cos(grid.y*3.5-grid.x*.35))),24.);
        float lit=town*(.15+.85*road)*(.58+.42*sin(grid.y*.16+sin(grid.x*.07)));
-       base=mix(base,vec3(.57,.49,.38),cloud*.31);
+       // Ashwick picks out the soot above the foundries. Advect two
+       // depths through the same triplanar domain without longitude seams.
+       vec3 wind=weatherPhase*vec3(.13,.034,-.07);
+       vec3 shear=vec3(.062*sin(l.y*46.+2.*air.r),.011*air.g,.054*cos(l.y*45.+2.*air.b));
+       vec3 dust=orbitalTile(weatherMap,15.*l+air*.16+wind+shear,weights);
+       vec3 high=orbitalTile(weatherMap,47.*l+vec3(.43,1.3,-.7)+.34*dust+wind*2.1,weights);
+       float bank=smoothstep(.46,.74,dot(.51*air+.32*dust+.17*high,vec3(.24,.6,.16)))*weatherReady;
+       float top=dot(high,vec3(.27,.58,.15));
+       base*=mix(1.,.66+.64*top,weatherReady);
+       base=mix(base,vec3(.57,.49,.38),cloud*.18);
+       base=mix(base,vec3(.90,.67,.49)*(.53+.69*top),bank*.73);
        cityLight=vec3(.88,.53,.22)*lit*(1.-cloud*.65);
        result=base*(.22+.89*max(0.,nd))+haze*rim*.46+cityLight*(1.-smoothstep(-.46,.22,nd));
      }else result=base*(.11+.99*max(0.,nd))+haze*rim*(.25+.75*max(nd,0.));
@@ -873,6 +883,15 @@ class SpaceRenderer{
       result=base*irradiance+haze*rim*irradiance*.65;
       // District lighting follows local dusk even under multiple suns.
       result+=cityLight*(1.-smoothstep(.07,.36,dot(irradiance,vec3(.25,.6,.15))));
+     }
+     if(surfaceType==5){
+      float incidence=clamp(dot(nn,view),0.,1.);
+      float glow=exp(-incidence*23.);
+      float scatter=.29+.71*smoothstep(-.38,.35,nd);
+      float silver=smoothstep(.07,.41,base.g)*nearSurface;
+      result*=vec3(.61,.86,1.05);
+      result+=silver*vec3(.07,.065,.06)*scatter;
+      result+=vec3(1.,.65,.32)*scatter*(.16*rim+.79*glow);
      }
      if(surfaceType==0){
       // The grazing path through a temperate atmosphere is far longer
@@ -2406,9 +2425,9 @@ class SpaceRenderer{
       albedo*=clamp(.19+grain*2.7,.53,1.38);
      }
     }
-    if(surveySurface==1.&&mode==0&&em==0.){
+    if((surveySurface==1.||surveySurface==3.)&&mode==0&&em==0.){
      // Salted paint and abrasion in the direction of travel on the
-     // Sounder. Keep the sampling in hull space across removable plates.
+     // Sounder and escort. Keep the sampling in hull space across removable plates.
      vec2 coat=vec2(loc.z+.26*loc.x,.83*loc.x+loc.y);
      float salt=caseGrain(coat*16.)*.58+caseGrain(coat*94.)*.42;
      float scores=caseGrain(coat*vec2(31.,520.)+salt*.15);
@@ -2505,6 +2524,12 @@ class SpaceRenderer{
       }
       linear+=reflectance*starRGB[i]*3.14159*incidence*visibility;
      }
+     // Broad indirect light on the unlit side of the escort. Keep the
+     // visor out of the diffuse pass and let it reflect the environment.
+     if(surveySurface==3.&&em==0.){
+      float sky=.58+.42*max(0.,localN.y);
+      linear+=albedo*ao*sky*vec3(.128,.11,.098);
+     }
      linear=mix(sectorLit,linear,systemAmbient.a);
     }
     if(blastLight.w>0.){
@@ -2548,6 +2573,17 @@ class SpaceRenderer{
       float lamp=exp(-abs(deck.y-.405)*47.)*smoothstep(.16,.28,fract(deck.z*14.));
       float rail=smoothstep(.025,.044,abs(deck.x));
       linear+=vec3(1.,.44,.123)*shade*rail*(.046+.89*lamp);
+     }
+     if(surveySurface==3.&&mode==0){
+      // Side consoles in Kade's cockpit, behind the near bow of the
+      // canopy. The centre remains dark above the flight seat.
+      vec3 ray=(view*orient)/max(.29,nv);
+      vec3 rail=loc-.039*ray,deck=loc-.104*ray;
+      float floorY=.281-.086*max(0.,deck.z-.48);
+      float console=exp(-43.*abs(deck.y-floorY))*smoothstep(.048,.135,abs(deck.x));
+      float keys=smoothstep(.19,.24,fract(deck.z*28.))*step(.33,fract(deck.x*57.));
+      float clear=smoothstep(.265,.318,rail.y);
+      linear=linear*vec3(.86,.92,.96)+vec3(.98,.48,.135)*clear*console*(.08+.87*keys);
      }
      if(mode==0&&abs(em+1.25)<.01){
       // The pressure carrier's repeater panels and rail are behind the
@@ -2707,7 +2743,7 @@ class SpaceRenderer{
    gl_FragColor=vec4(result,alpha);}`);
   this.sky=program(`attribute vec2 uv;varying vec2 xy;void main(){xy=uv;gl_Position=vec4(uv,1.,1.);}`,
   commonGL+`varying vec2 xy;uniform sampler2D tex,throughSky,districtMap;uniform vec4 plateRect;uniform float backgroundGain,skyExposure,portalRadius,portalZ,districtMix,cityHere,cityThrough,atmospheric,stellarRadius,giantPhase,stellarThrough,stellarHaze;uniform vec3 stellarAxis,stellarColor,spaceDust;uniform vec3 tint,fogColor;uniform float hasTex,fogDensity;
-  uniform vec3 cloudAxis;
+  uniform vec3 cloudAxis,industrialLimb;
   uniform float greenwater;
   uniform vec2 skyOverlap;
   ${cloudLight}
@@ -2797,6 +2833,15 @@ class SpaceRenderer{
     if(stellarHaze>0.)sky+=stellarHaze*corona*exp(-.138*radial);
     sky+=(1.-stellarThrough)*(core*mix(stellarColor,vec3(1.),limb*.35)+glow*.30*corona+mist*exp(-radial*.30)*.22*corona);
    }else sky+=core*vec3(.77,.88,1.)+glow*vec3(.10,.19,.39)+mist*exp(-radial*.30)*vec3(.095,.15,.28);
+  }
+  // Distance to the tangent ray in planet radii. Drawing the outer
+  // scattering in the sky leaves nearby wings and stations opaque.
+  float along=dot(d,industrialLimb);
+  if(along>0.){
+   float gap=max(0.,length(industrialLimb-along*d)-1.);
+   float height=exp(-gap*156.)*.43+exp(-gap*870.)*.56;
+   float dawn=.27+.73*smoothstep(-.38,.35,dot((along*d-industrialLimb)/max(.01,length(along*d-industrialLimb)),stellarAxis));
+   sky+=vec3(1.,.64,.31)*height*dawn;
   }
   // Keep the stars and cloud in world space through the Amber dolly.
   // A violet toe preserves colour in shadow as the lens stops down.
@@ -3353,6 +3398,10 @@ class SpaceRenderer{
   }
   gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);this.use(this.sky);
   gl.uniform4fv(this.loc(this.sky,'plateRect'),plate||[0,0,1,1]);gl.uniform1f(this.loc(this.sky,'atmospheric'),plate?2:surfaceSky?1:0);gl.uniform1f(this.loc(this.sky,'skyExposure'),skyExposure);
+  if(camera.industrialLimb||this.industrialLimb){
+   gl.uniform3fv(this.loc(this.sky,'industrialLimb'),camera.industrialLimb||[0,0,0]);
+   this.industrialLimb=!!camera.industrialLimb;
+  }
   gl.uniform1f(this.loc(this.sky,'backgroundGain'),camera.backgroundGain??1);
   gl.uniform2f(this.loc(this.sky,'skyOverlap'),this.skyOverlaps?.get(sky)||0,this.skyOverlaps?.get(portal?.sky)||0);
   if(camera.cloudAxis)gl.uniform3fv(this.loc(this.sky,'cloudAxis'),camera.cloudAxis);
@@ -3511,7 +3560,7 @@ class SpaceRenderer{
   this.systemLightsActive=!!lights;
   const jumpHull=lights?.jumpHull||0;
   if(jumpHull!==(this.jumpHull||0)){gl.uniform1f(this.loc(p,'jumpHull'),jumpHull);this.jumpHull=jumpHull}
-  const surveySurface=obj.m.sounder?1:obj.m.bellRock?2:0;
+  const surveySurface=obj.m.sounder?1:obj.m.bellRock?2:obj.m.kadeHull?3:0;
   if(surveySurface!==(this.surveySurface||0)){
    gl.uniform1f(this.loc(p,'surveySurface'),surveySurface);this.surveySurface=surveySurface;
   }

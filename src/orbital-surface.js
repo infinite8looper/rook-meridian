@@ -287,7 +287,8 @@ function paintOrbitalLightMap(renderer,o,box){
     if(surface)surface.image.data[at+k]=255*channel;
     if(air){
      const colour=gasBands ? .62*haze[k]+.38*gasBands[band+k]/255 : haze[k];
-     air.image.data[at+k]=255*colour*(lights ? rim*.65*channel : strength);
+     const dust=type===5?.08*rim+.42*rim**8:0;
+     air.image.data[at+k]=255*colour*((lights ? rim*.65*channel : strength)+dust);
     }
    }
    if(surface)surface.image.data[at+3]=255;
@@ -374,6 +375,16 @@ function drawCanvasGlobe(renderer,o){
   bounds=[w,h,0,0];
   points.forEach((v,i)=>{const p=renderer.project(v);bounds[0]=Math.min(bounds[0],p.x*w);bounds[1]=Math.min(bounds[1],p.y*h);bounds[2]=Math.max(bounds[2],p.x*w);bounds[3]=Math.max(bounds[3],p.y*h);ctx[i?'lineTo':'moveTo'](p.x*w,p.y*h)});ctx.closePath();
  }else ctx.arc(x,y,projected,0,2*Math.PI);
+ // Follow the projected limb even where the horizon curves out of
+ // frame. The opaque surface below will mask the inward half of the glow.
+ if(orbitalMaterials[o.texture]?.[1]===5&&distance>radius&&projected>6){
+  const span=clamp(h*radius/(2*renderer.lens[1]*Math.sqrt(distance*distance-radius*radius)),1,h*2);
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const [scale,paint] of [[.026,'#ea6e2818'],[.012,'#ff843a29'],[.0035,'#ffbf739b']]){
+   ctx.strokeStyle=paint;ctx.lineWidth=Math.max(.65,scale*span);ctx.stroke();
+  }
+  ctx.restore();
+ }
  ctx.clip();
  const haze=renderer.orbitalFogSky;
  if(haze&&(distance-radius)*renderer.fog.density*.65>Math.log(510)){

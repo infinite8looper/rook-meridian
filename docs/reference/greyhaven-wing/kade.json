@@ -1,0 +1,10 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "wing158/bow.jpg",
+    "wing158/stern.jpg",
+    "docs/reference/bellwether/long-measure.webp"
+  ],
+  "prompt": "Create one widescreen photorealistic look-development keyframe for an original game Rook Meridian. Match the FIRST image's exact camera, scale, lighting, geometry, and silhouettes, it is an actual screenshot of our live game. The second shows the reverse angle of the same ship, only to clarify the design. The third is an example of how weathered materials and finish should look in our game, do not copy that ship, no dish. The subject of this image is Nami Kade's nimble green and pewter fighter, with its distinct long narrow tapered wedge nose, dark tinted segmented jet canopy, wide twin cylindrical nacelles to the sides, very short triangular wings, two short vertical stabilizers each with a painted deep jade squadron stripe. Make this existing fighter feel real, purposeful and beautifully engineered. Detail intent: recess the glass under framing, add flight deck glints inside. Ventral airlock mechanisms, fine guide marks, gun muzzle barrels in the correct places on top of nacelles and at wing stations; tiny lime position beacons, inset toe pressure sensors, thermal louvres, engine piping, lines of rivets, wear on leading edges, seams and panel access hatches that wrap around believable mechanical shapes. The rust-orange planet below should look vast, with dust-storm weather formations, atmospheric glow at the limb and rocky fracture relief on the surface. One freighter in the background same as first reference. No labels or HUD. No additional views, no collage. Preserve original relative positions to allow direct pixel comparison.",
+  "notes": "Development study. Capture actual flight footage for previews."
+}
