@@ -95,11 +95,16 @@ function viewer(){
    const room=party(record,v);
    if(view==='fitter')room.camera=lookAt(V.add(room.battery,[-1.04,1.71,1.73]),V.add(room.battery,[.96,1.08,0]),.767);
    room.camera.closeupDetail=true;
+   if(view==='fitter')room.camera.inspectFitter=true;
    for(const actor of room.cast)actor.eye=room.camera.eye;
    return room;
   };
   const actors=await motorCast.preload();
   if(actors?.length!==4||actors.some(a=>!a?.mesh?.study))throw Error('Cast download incomplete. Reload this review.');
+  if(renderer.presentingStory){
+   await hearthSeated.preload();
+   if(!hearthSeated.ready())throw Error('Missing seated wardrobe');
+  }
   showMotorPool('Kade',hearthConcerns.lonner.returnLine);
   for(const actor of actors)fitted.set(actor.meta.role,actor.meta.revision);
   showCast();

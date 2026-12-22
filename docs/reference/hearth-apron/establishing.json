@@ -1,0 +1,7 @@
+{
+  "mode": "built-in imagegen edit",
+  "input": "e80bfec6:assets/art/scene-manhattan.webp",
+  "output": "assets/art/scene-manhattan.webp",
+  "prompt": "Remaster the supplied original Rook Meridian establishing shot as a single high-resolution photorealistic cinematic matte painting, landscape 16:9, ideally 2560×1440 or maximum detail. Match its composition, camera, proportions, object placements, lighting, bright sky and warm shadows exactly. Preserve the distinctive silver Art Deco skyline, sunlit elevated railways and small distant ships, open truss roof, worn orange and ivory fighter parked on right with canopy up, scuffed yellow ladder, grounded wheels, mechanic kneeling by tool box and standing mechanic, silhouetted port officer on left, middle distance pedestrian groups with clear natural anatomy, luggage and service tractor, real reflective floor and drainage. Reconstruct crisp convincing fine detail, realistic fasteners, panel seams, ribbing, tailored clothing, tower windows, clouds and subtle grime, no blurry enlargement, no halo sharpening. Maintain the hierarchy and depth of the original. The only change is the resolving power and detail. No text, no typography, no watermark or interface.",
+  "encode": "cwebp -m 6 -q 93"
+}

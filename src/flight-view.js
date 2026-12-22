@@ -662,24 +662,69 @@ function playScene(frames,chapter,done,resume){if(!frames?.length){done();return
 function advanceScene(skip=false,age=0){if(mode!=='cine')return;AudioDeck.stopVoice();if(skip||cinema.index+1>=cinema.frames.length){cinema=null;let d=sceneDone;sceneDone=null;d();return}const previous=cinema.frames[cinema.index].shot;cinema.index++;cinema.age=age;
  const changed=previous!==cinema.frames[cinema.index].shot;if(changed){cinema.shotAge=0;cinema.shotIndex=cinema.index}
  showCine();if(changed)cutPicture();if(p.mission?.transferDeck){saveCustodyDeck();save()}if(cinema.chapter?.haven||cinema.chapter?.hearthArrival)save();const f=cinema.frames[cinema.index];if(f.line)AudioDeck.speak(f.line,f.speaker,age)}
-function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k);
- const planet=first('planet'),hub=first('station')||flight,gate=first('gate'),npc=first('traffic')||flight;let at,eye;
+function cinemaCam(){let ci=cinema,frame=ci.frames[ci.index],shot=frame.shot,age=ci.shotAge??ci.age,scene=(ci.shotIndex||0)*.7;const first=k=>world.find(e=>e.kind===k&&!e.dead&&!e.docked);
+ const planet=first('planet'),hub=first('station')||flight,gate=first('gate');
+ // Show the escort that actually took the job, or the same class of
+ // working freighter in a pre-departure establishing shot. A fighter
+ // picked by spawn order used to stand in for Vale's tug.
+ const npc=first('escort')||world.find(e=>e.kind==='traffic'&&!e.dead&&!e.docked&&e.model===7)||first('traffic')||flight;
+ const bearing=(ci.number||0)*.94+scene;
+ let at,eye;
  const move=1-Math.exp(-age*.075);
  if(shot==='planet'&&!planet)return lookAt(V.add(flight.pos,[-19,7,-23]),flight.pos,.82);
  if(shot==='planet'){const radius=planet.r;at=V.add(planet.pos,[-.24*radius,radius*.25,0]);eye=V.add(planet.pos,[radius*(-1.46+.20*move),radius*(.48+.09*move),-radius*1.69]);return lookAt(eye,at,.92-.09*move)}
- if(shot==='station'){const rad=hub.r||55,angle=scene+.63*move;at=V.add(hub.pos,[rad*.09,rad*.11,0]);eye=V.add(hub.pos,[rad*2.8*Math.cos(angle),rad*(.8-.34*move),rad*2.8*Math.sin(angle)]);return lookAt(eye,at,.86-.06*move)}
+ if(shot==='station'){
+  // Pale Reach is cut into a rock. The inhabited cut face is on
+  // the positive local Z axis and is invisible from the far side.
+  if(isResearchBerth(hub)){
+   const {basis,scale}=berthFrame(hub);
+   const turn=.43*Math.sin(bearing)+.33*move;
+   at=mountToWorld([0,-.13,.56],hub.pos,basis,scale);
+   eye=mountToWorld([turn,.32+.26*move,3.38-.46*move],hub.pos,basis,scale);
+   return lookAt(eye,at,.96);
+  }
+  const rad=hub.r||55,angle=bearing+.63*move;
+  at=V.add(hub.pos,[rad*.09,-rad*.16,0]);
+  eye=V.add(hub.pos,[rad*3.36*Math.cos(angle),rad*(.8-.34*move),rad*3.36*Math.sin(angle)]);
+  return lookAt(eye,at,.86-.06*move);
+ }
  if(shot==='gate'){const q=gate||hub;at=q.pos;eye=V.add(at,[Math.sin(age*.04+scene)*110,29,-145]);return lookAt(eye,at,.95)}
  if(shot==='battle'){const e=first('enemy')||npc;const b=V.basis(e.yaw,e.pitch||0),size=Math.max(6,e.r||6);at=mountToWorld([.19,0,.42],e.pos,b,size);eye=mountToWorld([2.7-.4*move,.77+.34*move,-2.2],e.pos,b,size);return lookAt(eye,at,.81)}
- if(shot==='convoy'){at=npc.pos;eye=V.add(at,[21+age*.45,5+age*.2,18]);return lookAt(eye,at,.89)}
- if(shot==='signal'){const q=first('beacon')||first('lane')||hub;at=q.pos;eye=V.add(at,[q.scale*2.6+age*.7,q.scale*1.2,-q.scale*4.5]);return lookAt(eye,at,.86)}
- at=flight.pos;eye=V.add(at,[10*Math.cos(age*.07+scene),4.5,11*Math.sin(age*.07+scene)+7]);return lookAt(eye,at,.86)
+ if(shot==='convoy'){
+  const size=npc.scale||3,axes=V.basis(npc.yaw||0,npc.pitch||0,npc.roll||0);
+  // Follow from outside the plume and carry the nearest shoulder
+  // of the freighter past the lens. Keep the horizon off the caption.
+  const turn=1.34+.76*Math.sin(bearing)+.58*move;
+  let relative=worldWeaponAxis([Math.sin(turn),.24+.15*Math.cos(bearing),Math.cos(turn)],axes);
+  if(p.system==='New Tokyo'&&p.hoshinSurvey){
+   const light=V.unit(V.sub(hoshinSun.pos,npc.pos));
+   if(V.dot(relative,light)<-.6)relative=V.unit(V.add(relative,V.mul(light,1.65)));
+  }
+  eye=V.add(npc.pos,V.mul(relative,size*(5.9-.9*move)));
+  return lookAt(eye,V.add(npc.pos,[0,-.39*size,0]),.86);
+ }
+ if(shot==='signal'){
+  const q=first('beacon')||first('lane')||hub;
+  const size=q.scale||q.r||5,angle=.55*Math.sin(bearing)+.47*move;
+  const radius=Math.max(5.2*size,3.1*(q.r||0));
+  const axes=V.basis(q.yaw||0,q.pitch||0,q.roll||0);
+  at=V.add(q.pos,[0,-.067*radius,0]);
+  eye=mountToWorld([Math.sin(angle),.21,-Math.cos(angle)],q.pos,axes,radius);
+  return lookAt(eye,at,.94-.08*move);
+ }
+ // Orbit at a fixed distance. An offset circle could pass through
+ // the tail of the pilot's ship, especially on late dialogue cuts.
+ const turn=bearing+.5*move,radius=Math.max(16,6*pilotHullScale);
+ at=V.add(flight.pos,[0,-.055*radius,0]);
+ eye=V.add(flight.pos,[radius*Math.cos(turn),radius*(.25+.16*move),radius*Math.sin(turn)]);
+ return lookAt(eye,at,.8)
 }
 function showCine(){let c=cinema,f=c.frames[c.index],portraits={'Kade':'0% 0%','Nami Kade':'0% 0%','Kojo Vale':'100% 0%','Ada Linn':'0% 100%','Ena Senda':'100% 100%'};
  if(c.chapter?.haven){openingCaption(f,'Haven Seven','Veil-17');return}
  if(c.chapter?.hearthArrival){openingCaption(f,'Hearth','East apron · Medical arrivals');return}
  if(f.bulletin&&!p.lonnerBulletin){p.lonnerBulletin=true;save()}
  if(f.shot==='receipt')showCustodyReceipt();
- const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';ensurePadFocus()}
+ const extra={'Elias Rook':['classic','0% 0%'],Ward:['classic','100% 0%'],Orrel:['classic','0% 100%'],'Mara Senet':['classic','100% 100%'],'Denny Hollis':['frontier','0% 0%'],'Rowan Quill':['frontier','100% 0%'],Hasumi:['frontier','0% 100%'],Onda:['frontier','100% 100%']};const face=extra[f.speaker==='Rook'?'Elias Rook':f.speaker];if(face)portraits[f.speaker]=face[1];ui.className='';ui.innerHTML='<div class="cinemabars"></div><div class="cineinfo"><div class="eyebrow">Chapter '+String(c.number).padStart(2,'0')+' / '+esc(c.location)+'</div><h1>'+esc(c.title)+'</h1></div><div class="cineactions">'+button('Skip scene','skip','smallBtn')+'</div><div class="cinesub">'+(f.shot!=='receipt'&&portraits[f.speaker]?'<div class="portrait" style="'+(face?'background-image:var(--crew-'+face[0]+');':'')+'background-position:'+portraits[f.speaker]+'"></div>':'')+'<div style="flex:1"><span class="eyebrow">'+esc(f.speaker)+'</span><p>'+esc(f.line)+'</p></div>'+button('Next','next','smallBtn')+'</div>';ensurePadFocus()}
 function cutPicture(){
  if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
  const canvas=$('#space');canvas.animate?.([{filter:'brightness(.83)'},{filter:'brightness(1)'}],{duration:340,easing:'ease-out'});
@@ -696,10 +741,33 @@ function resizeOverlay(cockpit=false){
  pen.clearRect(0,0,w,h);return [w,h];
 }
 function displayDistance(d){return d>=1000?(d/1000).toFixed(1)+' km':num(d)+' m'}
-function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'||wagerIsRunning()?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip docking','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="pump-helm" class="smallBtn" hidden></button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
+function showHUD(){ui.dataset.sphereFilm=String(!!activeSphereFilm());setBackdrop('');ui.className='flight';ui.innerHTML=policeDemandPanel()+'<section id="rell-link" aria-label="Civilian receiver" hidden></section><div class="flight-broadcast"><span></span>'+button('Return to flight','resumeflightview','smallBtn')+button('Pause','pause','smallBtn film-pause')+'</div><div class="hudtop hudband"><div class="hudlocation"><span class="minilabel">'+esc(sys().house)+' space</span><b>'+esc(p.system)+'</b></div>'+touchControls()+(p.mission?.def?.steps[0]?.kind==='boardTrial'||wagerIsRunning()?'<button type="button" class="courier-clock" data-action="console:Timing" title="Open race timing card" hidden></button>':p.mission?.courier?.variant===1?'<button type="button" class="courier-clock" data-action="flightcmd:cargo" title="Open the medical waybill" hidden></button>':'')+'<div class="util">'+button('Contacts','contacts','iconbtn')+button('Nav map','map','iconbtn')+button('Ⅱ','pause','iconbtn','Pause')+button('Skip docking','skipapproach','iconbtn skip-approach','Skip docking or launch sequence')+'</div></div><div class="obj"><button id="carrier-scan" class="smallBtn" data-action="carrierscan" hidden>Scan Iona’s cargo</button><button id="pump-helm" class="smallBtn" hidden></button><button id="vale-service" class="smallBtn" title="Optional stop for repairs and supplies" hidden></button><button id="archroute" class="smallBtn" data-action="archroute" hidden>Plot lower service bore</button><div id="objectivebox"></div></div><div class="tele"><div class="shipname">'+esc(ship().name)+'</div>'+['shield','hull','power','thruster'].map(k=>'<div class="meter '+k+'"><span>'+(k==='thruster'?'THRUST':k.toUpperCase())+'</span><span class="bar" id="'+k+'meter" role="progressbar" aria-label="'+k+' reserve" aria-valuemin="0" aria-valuemax="100"><i id="'+k+'bar"></i></span><b id="'+k+'val"></b></div>').join('')+'<button type="button" class="dosimeter" id="dosimeter" data-action="decklamp:caution" hidden></button><div class="speed" id="speedline"></div></div>'+maneuverStrip()+'<div class="external-instruments"><div class="targetpanel"><span class="target-switch"></span><div class="compact-target-tools"></div><div id="sensortarget"></div></div><section class="flight-console" aria-label="Flight controls"></section></div><div class="gear"><span class="status-switch"></span><div class="compact-status-tools"></div><span class="minilabel">Active armament</span><b id="activeGun"></b><small id="missiles"></small><div id="weaponbank"></div></div><div class="comms hidden" id="comms"></div>';updateHUD();if(navigator.maxTouchPoints>0)updateTouchControls()}
 function valeBerth(){
  const berth=e=>e&&!e.dead&&!e.mission&&['station','planet'].includes(e.kind)&&!e.uninhabited&&!e.gasGiant&&chartContactVisible(e)&&dockingAllowed(e);
  return berth(target())?target():nearest(world.filter(berth));
+}
+// The last two crossings can start with an empty battery rack. Offer
+// an ordinary paid stop only on the road, never during an engagement.
+// Derive the offer from the pilot and live contacts, including on reload.
+function valeServiceNeed(){
+ const m=p?.mission;
+ if(p?.slot!=='register'||m?.source!=='story'||m.index!==p.chapter||
+    (m.index!==11&&m.index!==12)||p.system===m.system)return;
+ const low=Math.floor(ship().repairCapacity/4);
+ if(p.bats<=low)return p.bats===1?'1 battery':p.bats+' batteries';
+ if(p.bots<=low)return p.bots===1?'1 nanobot':p.bots+' nanobots';
+ if(p.hull<maxHull()*.75)return 'Hull at '+Math.floor(100*p.hull/maxHull())+'%';
+}
+function valeServiceOffer(){
+ const need=valeServiceNeed();
+ if(!need||p.port||!(mode==='flight'||mode==='menu'&&page==='log')||
+    routeEnd&&routeEnd!==p.mission.system||transit||warp||flight.sequence||
+    flight.dockingWait||flight.localCourse||flight.releasedCourse||flight.auto!=null)return;
+ const berth=valeBerth();
+ if(!berth)return;
+ const key=[p.chapter,p.mission.step,p.system,berth.id].join('/');
+ return {need,berth,label:'Dock · '+DisplayNames.text(berth.name),
+  action:'valeservice:'+key,chart:'valeservicechart:'+key};
 }
 function valeHelmControl(dispatch=valeDispatch()){
  if(p?.slot!=='register'||mode!=='flight'||p.port||transit||warp||flight.sequence||flight.dockingWait)return;
@@ -873,6 +941,15 @@ function updateHUD(){if(!['flight','approach'].includes(mode)||!$('#speedline'))
  if(university&&birthdayDiversion()){
   text='Kade · University bar';
   hint=(carryingReply()?'Pip’s reply':'Pip’s cards')+' (optional) · Controls → Nav';
+ }
+ const service=$('#vale-service'),offer=valeServiceOffer();
+ if(service){
+  service.hidden=!offer;
+  if(offer){
+   if(service.dataset.action!==offer.action)service.dataset.action=offer.action;
+   if(service.textContent!==offer.label)service.textContent=offer.label;
+   hint=offer.need+' · Service stop';
+  }
  }
  $('#objectivebox').innerHTML='<span class="minilabel">'+esc(p.mission?currentDef().title:'Navigation')+'</span><b>'+esc(text)+'</b><small>'+esc(hint)+'</small>';
  const helm=$('#pump-helm');

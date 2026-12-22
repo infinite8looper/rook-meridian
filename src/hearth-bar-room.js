@@ -1350,9 +1350,12 @@ function renderHearthBar(dt){
    hearthBarParty(view.place,view.age,view.speaker,view.line,view.lineAge,view.clock);
  if(lookingOut){
    const rook=room.cast.find(actor=>actor.role==='rook');
-   // Look past the bench back along the admissions lane. Keep the
-   // ward entrance in the left third, away from the stone reveal.
-   room.camera=lookAt(V.add(rook?.pos||hearthBoothSeat,[.64,1.46,-.33]),[0,1.57,17.8],.82);
+   // Lean past the rack into the clear span of the last pane. Keep
+   // the admission lamp between the command strip and the dialogue.
+   room.camera=lookAt(V.add(rook?.pos||hearthBoothSeat,[.644,1.51,-.62]),[0,1.96,19.42],.66);
+   // The ward is an inspection shot. In particular, let the software
+   // renderer resolve fine lettering above its 960 px flight budget.
+   room.camera.closeupDetail=true;
    room.cast=room.cast.filter(actor=>actor!==rook);
  }
  renderHearthArrival(hearthArrivalEnd,room);

@@ -88,8 +88,8 @@ async function preparePreview(scene){
   };
  }else if(scene.kind==='documentation'){
   if(scene.recruit&&renderer.presentingStory){
-   await motorCast.preload();
-   if(!Object.keys(motorCast.revisions).every(motorCast.has))throw Error('Motor pool cast failed to load');
+   await Promise.all([hearthSeated.preload(),motorCast.preload(['fitter'])]);
+   if(!hearthSeated.ready()||!motorCast.has('fitter'))throw Error('Motor pool cast failed to load');
   }
   paint=documentationPreview(scene,pointShip);
  }else if(scene.kind==='laneHorizon'){

@@ -2545,7 +2545,9 @@ class SpaceRenderer{
  storyFrame(file){
   this.fog=null;this.spaceDust=null;
   const camera={eye:[0,0,0],basis:V.basis(),fov:1,surfacePan:.5,surfaceTilt:.45,closeupDetail:true};
-  this.begin(camera,file,'#273b47',prefs.quality);
+  // A single illustrated plate has no geometry cost. Keep lettering and
+  // painted details at display resolution even on low flight settings.
+  this.begin(camera,file,'#273b47',prefs.quality==='native'?'native':1);
   this.finish();
   return true;
  }

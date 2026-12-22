@@ -413,6 +413,14 @@ function take(t){
  time=t;
  return frame('pair',time,4.2+time);
 }
+if(process.argv.includes('--bake-seated')){
+ if(!release||!wardrobe?.kade)throw Error('Supply the release wardrobe');
+ const {bakeSeatedTake}=await import('./bake-seated-take.mjs');
+ take(0);
+ const suite=run("age=>motorPoolParty(p.recruitment,{clock:age+4.2,age})");
+ bakeSeatedTake(out,models,fixtures,t=>{const r=suite(t);pose(r,fit,t);return r});
+ process.exit(0);
+}
 if(process.argv.includes('--audit-bones')){
  const {anchoredCastTrace}=await import('./cast-bone-audit.mjs');
  take(0);

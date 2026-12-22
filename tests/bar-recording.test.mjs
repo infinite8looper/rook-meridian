@@ -46,3 +46,28 @@ test('a stale shot, a missing image and a missing ward view cannot pass as valid
    barRecording.frames=34*18;renderer.mesh=()=>{}`);
  await assert.rejects(ward.film.frame(34*18),/Incomplete bar/);
 });
+
+test('the window resolves the ward marker and both closed doors at inspection detail',async()=>{
+ const {run}=await visit();
+ run(`for(let i=0;i<3;i++)hearthAction('next');
+   hearthAction('window')`);
+ assert.ok(run('barRecording.glass&&barRecording.doors===2&&renderer.cam.closeupDetail&&renderer.cam.surfaceZoom===1'));
+ assert.ok(run(`(()=>{
+   const {eye,basis:[right,up,forward],fov}=renderer.cam;
+   const hall=Landmarks.hearthArrivalHall(),bar=Landmarks.hearthBarRoom();
+   const visible=q=>{
+     const d=V.sub(q,eye),axis=V.unit(d),limit=dist(q,eye)-.02;
+     return !meshContact(hall,eye,axis,limit)&&!meshContact(bar,V.sub(eye,hearthBarOrigin),axis,limit);
+   };
+   if(![-1.19,1.19].every(x=>visible([x,1.48,21.80])))return false;
+   const letters=[];
+   for(let j=0;j<hall.e.length;j++){
+     const point=hall.p.slice(3*j,3*j+3);
+     if(hall.e[j]<1.3||point[0]<-3.5||point[0]>-3.3||point[2]<19||point[2]>22)continue;
+     const d=V.sub(point,eye),scale=.5/(V.dot(d,forward)*Math.tan(fov*.5));
+     letters.push([.5+V.dot(d,right)*scale/1.6,.5-V.dot(d,up)*scale]);
+   }
+   // Between the upper left objective and the bottom dialogue at 16:10.
+   return letters.length>80&&letters.every(([x,y])=>x>.28&&x<.56&&y>.23&&y<.45);
+ })()`));
+});

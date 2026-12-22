@@ -296,7 +296,7 @@
 }
 .glass-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(16px,2vw,36px)}
 .glass-machine .modelbox{height:clamp(280px,44vh,480px);width:100%}
-.glass-machine{align-self:center}
+.glass-machine{align-self:start;position:sticky;top:10px}
 @media(max-width:790px){
  .glass-layout{grid-template-columns:minmax(0,1fr);gap:4px}
  .glass-machine .modelbox{height:clamp(150px,26vh,295px)}
@@ -434,3 +434,22 @@
  #ui .chair-slip .actions button{padding:3px 4px;min-width:0;font-size:14px;line-height:1.15;white-space:normal}
  #ui .chair-slip p{font-size:14px;line-height:1.16;margin:2px 0}
 }
+
+.glass-lesson{padding:12px 15px;background:#061824de;border-left:2px solid #f8bd70}
+.glass-lesson ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;gap:5px}
+.glass-lesson li{display:grid;align-content:center;justify-items:center;min-height:42px;color:#bdcfd8;background:#162d3b;font:14px var(--mono,monospace)}
+.glass-lesson li.next{outline:1px solid #ffc57d;color:#ffd098;background:#402d20}
+.glass-lesson li.done{color:#95edd6;background:#103c42}
+.glass-lesson li{position:relative}
+.glass-lesson li.done::after{content:'✓';position:absolute;right:3px;top:0}
+.glass-lesson .jar-pitch{width:100%;height:40px;background:repeating-linear-gradient(#b9e8ff35 0 1px,transparent 1px 10px)}
+.glass-lesson .jar-pitch:after{content:'';position:absolute;bottom:calc((var(--pitch) - 1)*10px + 4px);left:30%;width:40%;height:5px;border-radius:3px;background:currentColor;box-shadow:0 0 6px currentColor}
+@media(max-width:790px),(max-height:500px){
+ .glass-machine{position:static}
+ .glass-lesson{padding:5px 10px}
+ .glass-lesson :is(h3,p,ol,.actions){margin:5px 0}
+ .glass-lesson p{font-size:14px;line-height:1.25}
+ .glass-lesson .act{min-height:38px}
+}
+.glass-lesson [role=status]{color:#ffdbab}
+.glass-lesson .actions{flex-wrap:wrap}

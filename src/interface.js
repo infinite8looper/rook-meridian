@@ -125,7 +125,8 @@ function campaignPage(){let parts=[['classic','The Hollow Choir','Haven Seven co
 function assignmentText(){
  const st=step();
  if(p.slot==='register'&&p.mission?.source==='story'&&st){
-   const next=p.port?'Launch to resume the assignment.':p.system!==p.mission.system?'Follow the marked route to '+p.mission.system+' (N → F3).':registerHint(st);
+   const stop=p.port&&valeServiceNeed();
+   const next=p.port?(stop?stop+'. Repair & resupply at the Concourse, then launch for '+p.mission.system+'.':'Launch to resume the assignment.'):p.system!==p.mission.system?'Follow the marked route to '+p.mission.system+' (N → F3).':registerHint(st);
    return currentDef().brief+' '+st.text+' '+next;
  }
  if(st&&p.mission.courier&&!p.mission.def.chairPayroll)return courierBrief(st);
@@ -408,7 +409,7 @@ function stationPage(tab,receipt){
  if(['bar','concourse','dispatch'].includes(tab))body=warningInvitation(tab)+body;
  if(ashbyAtHearth()&&['bar','concourse','dispatch'].includes(tab))body=ashbyInvitation()+body;
  if(!p.mission&&p.slot==='classic'&&p.chapter===1&&!awaitingAshby()&&p.port==='Manhattan'&&['bar','concourse'].includes(tab))body=ashbyInvitation()+body;
- if(tab==='concourse'||tab==='dispatch')body=bellMailPanel(tab)+body;
+ if(tab==='concourse'||tab==='dispatch')body=cinderDesk(tab)+bellMailPanel(tab)+body;
  if(tab==='concourse')body=schoolParcelCard()+wardInbox()+laundryDesk()+body;
  if(['concourse','dispatch','bar'].includes(tab))body=valeRoundCard(tab)+body;
  if(tab==='nightList')body=nightListDesk();
@@ -825,13 +826,17 @@ function valeRoundAction(key){
 }
 function valeLog(){
  if(p?.slot!=='register'||!p.chapter)return '';
+ const offer=valeServiceOffer();
+ const stop=offer?'<article class="leftcard section"><span class="eyebrow">Optional stop · '+esc(offer.need)+'</span>'+
+  '<h3>'+esc(DisplayNames.text(offer.berth.name))+'</h3><p>Use Repair &amp; resupply on the Concourse. Pay for what you need, then launch and follow Orders to '+
+  esc(DisplayNames.text(p.mission.system))+'.</p>'+button('Show on local chart',offer.chart)+'</article>':'';
  const evidence=valeNotes.slice(0,p.chapter);
  if(valeRoundAvailable())evidence[evidence.length-1]+=valeRoundMemory()?' Vale settled up at Hearth.':' Vale still owes me that drink.';
  const notes=evidence.map((note,i)=>'<h3>'+esc(Story[i].title)+'</h3><p>'+esc(DisplayNames.text(note))+'</p>').reverse();
- return '<article class="card section"><span class="eyebrow">The Second Register · Rook’s notes</span>'+notes[0]+
+ return stop+'<article class="card section"><span class="eyebrow">The Second Register · Rook’s notes</span>'+notes[0]+
   (notes.length>1?'<details><summary>Earlier evidence</summary>'+notes.slice(1).join('')+'</details>':'')+'</article>';
 }
-function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',letterLog()+longhandLog()+ternLog()+couplingLog()+driftWatchLog()+registerLog()+worksLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+freightStatement()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+ivoryLog()+clockLog()+chalkLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(p.recruitment?'No ship assigned':ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(p.recruitment?'After Haven Seven':d?.title||'Independent flight')+'</h3><p>'+esc(p.recruitment?hearthBrief():d?assignmentText():independentBrief()||'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+valeRoundCard('log')+valeLog()+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
+function logPage(){let d=currentDef(),aff=knownFactionStandings();const bands=['Friendly','Neutral','Hostile'].map(b=>aff.filter(([,v])=>factionDisposition(v)===b).length+' '+b.toLowerCase());shell('Neural net','Pilot log',letterLog()+longhandLog()+ternLog()+couplingLog()+driftWatchLog()+registerLog()+worksLog()+platformLog()+chairLog()+breadLog()+asterFreightLog()+button('Rook’s notebook','notebook','act primary')+button('Address book','addresses','act')+(p.transmissions?.length?button('Radio recordings','recorder','act'):'')+asterWaybillLog()+tradeLeadCard()+freightStatement()+veilFlightCard(true)+pressWatchLog(true)+yardBellLog()+swimLog()+knockLog()+ivoryLog()+clockLog()+chalkLog()+winterLog()+cylinderLog()+bicycleLog()+quayLog()+seventhLog()+nightClassLog()+nightShiftCard()+blackoutLog()+anchorWatchLog()+coatLog()+(p.amberKey==='aboard'?'<article class="card"><h3>Niko’s key</h3><p>Take it to Anja’s sister on the day shift. Amber Rest print room · Forge Vale.</p></article>':'')+borderRegister()+arrestRegister()+warrantDossier()+'<div class="cards"><div class="card"><span class="eyebrow">Pilot record</span><h3>'+esc(p.recruitment?'No ship assigned':ship().name)+'</h3><p>'+esc(progressionSummary())+'<br>'+p.kills+' confirmed kills · '+p.contracts+' contracts<br>'+p.visited.length+' systems visited · '+p.chapter+' story chapters complete</p></div><div class="card"><span class="eyebrow">Active assignment</span><h3>'+esc(p.recruitment?'After Haven Seven':d?.title||'Independent flight')+'</h3><p>'+esc(p.recruitment?hearthBrief():d?assignmentText():independentBrief()||'Local dispatch desks issue work throughout Sirius.')+'</p></div><div class="card"><span class="eyebrow">Reputation</span><p>'+esc(aff.length?bands.join(' · '):'No factions encountered.')+'</p></div></div>'+valeRoundCard('log')+valeLog()+hearthLogEntry()+wardLogEntry()+homewardLogEntry()+cinderLog()+kestrelLog()+postcardLog()+ashbyLogEntry()+fennLog()+bellowsLog()+supperLog()+liftLog()+rellStatementLog()+patrolClockLog()+eyeletLog()+railOrderLog()+wardReport()+paleWatchLog()+clippingArchive()+folioLog()+kesselLog()+vigilRescueLog()+wardOrderLog()+ridgePassLog()+juniperLeafLog()+hearthReunionLog()+breakfastLog()+lampLog()+orderLog()+searchLog()+secondCopyLog()+reputationBody()+artifactArchive()+'<div class="section"><h2>Flight history</h2>'+p.log.map(l=>'<div class="equiprow">'+esc(l)+'</div>').join('')+'</div>',button('Export pilot','export','smallBtn'))}
 function mapPage(){chartPanel()}
 function drawChart(){paintChart()}
 function spireLossPage(s){
@@ -942,6 +947,7 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='weigh'){weighHouseAction(k);return}
  if(a==='brass'){willowChangeAction(k);return}
  if(a==='kestrel'){kestrelAction(k);return}
+ if(a==='cinder'){cinderAction(k);return}
  if(a==='visitberth'){
   const leg=independentBerthGuide();
   if(leg?.control.action===action)plotLocalCourse(leg.port,true);
@@ -991,6 +997,12 @@ function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.in
  if(a==='ashbyhelm'){
   const control=ashbyHelmControl();
   if(control?.action===action)keyFlight(control.key,{shiftKey:control.key==='KeyB'});
+  return;
+ }
+ if(a==='valeservice'||a==='valeservicechart'){
+  const offer=valeServiceOffer();
+  if(mode==='flight'&&offer?.action===action)maneuver('dock',offer.berth);
+  if(mode==='menu'&&offer?.chart===action)showClassDestination(offer.berth);
   return;
  }
  if(a==='valehelm'){

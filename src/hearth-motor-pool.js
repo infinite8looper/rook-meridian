@@ -380,7 +380,8 @@ function parkedLoaner(){
 }
 let motorPoolVisit=null;
 function showMotorPool(speaker,line){
- motorCast.preload();
+ if(p.hearthConcern){hearthSeated.preload();motorCast.preload(['fitter'])}
+ else motorCast.preload(['rook','clerk','fitter']);
  const record=p.recruitment,prior=record.bayMoment;
  const sameLine=prior?.line===line;
  // The player can ask about the assignment partway through the pass.
@@ -555,7 +556,9 @@ function renderMotorPool(dt){
  record.bayMoment={age:view.age,clock:view.clock,line:view.line,passStart:view.passStart};
  // Don't pause a spoken line while a fetch is pending. A failed model
  // must not put Kade in the clerk's place or block equipment inspection.
- const missing=live&&!['rook','fitter',p.hearthConcern?'kade':'clerk'].every(role=>motorCast.has(role));
+ const seated=live&&p.hearthConcern&&hearthSeated.ready();
+ const missing=live&&(!motorCast.has('fitter')||!seated&&
+   (!motorCast.has('rook')||!motorCast.has(p.hearthConcern?'kade':'clerk')));
  if(missing&&p.hearthConcern&&['bench','pair'].includes(record.bayView||'bench'))
    return renderer.storyFrame('art/hearth-handover.webp');
  // Keep the key and tool cart at rest when nobody is pushing them.
@@ -563,6 +566,7 @@ function renderMotorPool(dt){
  const setup=missing&&!p.hearthConcern?{...record,bayView:'airframe'}:record;
  const room=motorPoolParty(setup,missing?{clock:0,age:0}:view);
  if(missing){room.cast=[];room.age=view.clock}
+ else if(seated){room.seated=true;hearthSeated.stage(room,record,view)}
  renderHearthArrival(hearthArrivalEnd,room);
 }
 
@@ -579,9 +583,10 @@ function buildWorkshopHub(side,{mesh,tube}){
 let motorPoolFloorMap;
 function motorPoolFloorLight(room){
  const density=18,w=427,h=331;
- if(!motorPoolFloorMap){
+ const shift=room?.benchShift||0;
+ if(!motorPoolFloorMap||motorPoolFloorMap.shift!==shift){
    const base=new Uint8Array(w*h),x0=-10.65,z0=-9.15;
-   const map={w,h,density,x0,z0,base,pixels:new Uint8Array(base),revision:0,layer:'motor pool'};
+   const map={w,h,density,x0,z0,base,pixels:new Uint8Array(base),revision:motorPoolFloorMap?.revision||0,shift,layer:'motor pool'};
    for(let z=0;z<h;z++)for(let x=0;x<w;x++){
      const atX=x/density+x0,atZ=z/density+z0;
      const opening=(1-arrivalEase(atX,-9,6))*(1-arrivalEase(Math.abs(atZ),4.1,8));
@@ -590,7 +595,7 @@ function motorPoolFloorLight(room){
    const shadow=(...args)=>shadeDeckFootprint(map,base,...args);
    for(const x of [-10,-4.5,1,6.5,12])for(const z of [-8.62,8.62])shadow(x+.14,z,.72,.59,.56);
    for(const x of [2.72,4.78,6.84])shadow(x,-7.26,1.4,.79,.57);
-   const bench=4.12+(room?.benchShift||0);
+   const bench=4.12+shift;
    shadow(bench,3.17,.8,1.9,.49);
    for(const dx of [-.325,.325])for(const dz of [-1.29,1.29])shadow(bench+dx,3.17+dz,.14,.16,.77);
    motorPoolFloorMap=map;

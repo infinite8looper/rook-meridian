@@ -228,6 +228,10 @@ function releasePatrolShip(craft, stage) {
   if (craft.rescue && !stage.speed) {
     if(stage.prison){
       p.mission.patrol.transport={pos:craft.pos.slice(),health:craft.health,maxHealth:craft.maxHealth,ventAge:p.mission.intercept?.age};
+      // progressStage drops the intercept after this handoff. Keep only the
+      // calls actually made on the successful run, not an earlier retry.
+      const calls=p.mission.intercept;
+      p.mission.patrol.cinderSignal={beacon:!!calls?.lamp,bottles:!!calls?.bridgeAir};
       craft.patrolRole='cinder';
     }
     craft.mission = !!stage.prison;
@@ -247,4 +251,79 @@ function wardLogEntry() {
   if (p.slot !== 'classic' || !Object.hasOwn(wardReplies,p.wardReply)) return '';
   return '<details class="section"><summary>Foundry · Conversation with Ellis Ward</summary>' +
     wardBriefingBody() + '</details>';
+}
+
+// The same Foundry arrival survives a tab change and Continue. Only a new
+// landing brings back the carbon. Older patrols have no saved radio cues.
+function cinderReplyDue(){
+  const slip=p.cinderSlip;
+  return !!slip?.filed&&p.regionalBarArrivals?.Pittsburgh>slip.arrival;
+}
+
+function cinderLetter(){
+  const slip=p.cinderSlip;
+  const source=slip?.beacon?'Bridge transmission · Prisoner at the switch.':'Ward’s flight sheet · Blue lamp sighted. Linden sent round the far side.';
+  const mask=slip?.bottles?'By the time the bottles came round I had worn a hole in my glove.':'Count to two between pairs. Long enough to flex my fingers.';
+  return '<p><b>Foundry salvage report · Cinder 19</b><br>Lower hull signal · Blue · Automatic</p>'+
+    '<p>'+source+'</p>'+
+    '<p><b>Correction in pencil · Abel Lusk, prisoner</b></p>'+
+    '<p>That switch springs back. I had to keep hitting it with my thumb. Two flashes together so you could tell it from the fire. '+mask+'</p>'+
+    '<p>I want that watch on my work card. There’s a test for lamp fitters and I’m one watch short. If you put my name on the board, every yard that takes me on will know which ship I was on.</p>'+
+    '<p>They’ll take a patrol signature. I’ll trust you on the name. Just get them to cross out “automatic.”</p>';
+}
+
+function cinderReply(){
+  return p.cinderSlip.filed==='signed'?
+    'The examiner read out the ship’s name. I nearly walked out. Then he handed me a switch with a broken spring. I could have fixed that one in my sleep. I start on the east gantry Monday.':
+    'The copy on the wall says “One of the prisoners.” Three of us have claimed it so far. I still owe them a watch for the fitter’s test. The lamp crew gave me Saturday.';
+}
+
+function cinderStatus(){
+  const slip=p.cinderSlip;
+  if(!slip?.filed)return 'Foundry Dispatch has a correction for me to sign. The man who flashed the blue lamp wants the rescue report changed.';
+  const filing=slip.filed==='signed'?'I signed for Abel Lusk’s watch. His name is on the yard board.':'I credited a prisoner and kept his name off the yard board.';
+  if(slip.read)return filing;
+  return filing+(cinderReplyDue()?' His reply is at Foundry Dispatch.':' Check Foundry Dispatch next time I land there.');
+}
+
+function cinderReportAvailable(){
+  return p.slot==='classic'&&p.chapter>=1&&p.homewardRecorded;
+}
+
+function atCinderDesk(){
+  return cinderReportAvailable()&&p.system===homeSys&&p.port==='Pittsburgh'&&!p.cinderSlip?.read;
+}
+
+function cinderDesk(tab){
+  if(!atCinderDesk())return '';
+  const due=cinderReplyDue();
+  if(tab==='concourse')return due?'<div class="dockbanner">'+button('Cinder 19 · Read the reply at Dispatch','dock:dispatch','act')+'</div>':'';
+  if(tab!=='dispatch')return '';
+  if(p.cinderSlip?.filed&&!due)return '<p class="leftcard small" role="status">Cinder 19 · Correction filed. Check Dispatch on your next landing at Foundry.</p>';
+  const title=due?'A reply on the back of the carbon':'Correct the rescue report';
+  const paper=due?'<p>'+cinderReply()+'</p>'+button('Keep the reply in my log','cinder:keep','act'):
+    cinderLetter()+'<p class="small">Only a named watch counts toward the test. The yard posts every correction in public.</p>'+
+    '<div class="actions">'+button('Credit Abel Lusk by name','cinder:signed','act')+button('Credit an unnamed prisoner','cinder:sealed','act')+'</div>';
+  return '<details class="quay-letter"><summary>Cinder 19 · '+title+'</summary>'+paper+'</details>';
+}
+
+function cinderAction(key){
+  if(mode!=='station'||lastPortTab!=='dispatch'||!atCinderDesk())return;
+  if(!p.cinderSlip?.filed&&['signed','sealed'].includes(key)){
+    const slip=p.cinderSlip??={};
+    slip.filed=key;
+    slip.arrival=p.regionalBarArrivals.Pittsburgh;
+    log('Cinder 19 · '+cinderStatus());
+  }else if(key==='keep'&&cinderReplyDue()){
+    p.cinderSlip.read=true;
+    log('Cinder 19 · I kept the reply on the back of the carbon.');
+  }else return;
+  save();stationPage('dispatch');
+}
+
+function cinderLog(){
+  if(!cinderReportAvailable())return '';
+  return '<details class="quay-letter"><summary>Cinder 19 · The blue lamp</summary><p>'+cinderStatus()+'</p>'+
+    (p.cinderSlip?.filed?cinderLetter():'')+
+    (p.cinderSlip?.read?'<p><b>On the back of the carbon</b></p><p>'+cinderReply()+'</p>':'')+'</details>';
 }

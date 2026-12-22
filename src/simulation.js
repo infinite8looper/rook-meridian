@@ -711,7 +711,10 @@ function settleMission(m,st,d){
  if(delivery)p[delivery.receipt]=reward;
  const unheard=st.homeward?homewardCalls.slice(m.patrol?.homeHeard||0).map(([,speaker,line])=>({speaker,line,shot:speaker==='Ward'?'ship':'station'})):[];
  if(st.ashbyHandoff)settleAshbyBounty(m,d,bonus);
- else if(st.homeward){payPatrolBalance();p.homewardRecorded=true}else p.credits+=balance;
+ else if(st.homeward){
+  payPatrolBalance();p.homewardRecorded=true;
+  if(m.patrol?.cinderSignal)p.cinderSlip=m.patrol.cinderSignal;
+ }else p.credits+=balance;
  if(d.patrolCrew)filePatrolRoll(m);
  if(d.patrolCall)settlePatrolCall(m);
  if(d.fennFlight)fileFennStrip(m);

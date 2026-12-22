@@ -150,3 +150,27 @@ test('the recorder course respects a chosen target, diverts for repairs and can 
  run("focusId=laneRoutePort('Freeport 9').id");
  assert.ok(run("!orderFlightGuide()"));
 });
+
+for(const [ending,keys,report] of [['dawn',[1,3,4,2],'glass-band'],['close',[2,2,1,1],'glass-watch']]){
+ test('Pell’s '+ending+' return lesson survives a missed cue and a cold restore',()=>{
+  const run=hollow('classic');
+  run(`p.lastOrders={ending:'${ending}',east:true,south:true,mixed:true,trim:-3,arrival:p.quietBarArrivals};
+    const played=[];sound=(key,detail)=>{if(key==='glass-song')played.push(detail.events)};
+    act('tap/1');takeoff();dockAt(laneRoutePort('Freeport 9'));stationPage('concourse')`);
+  assert.ok(run("orderLanding().includes('glass:visit')&&!p.lastOrders.lesson&&!p.lastOrders.taught"));
+  run("act('visit');act('phrase');act('tap/4');act('tap/0')");
+  assert.ok(run("played[0].length===5&&played[0][0].signal&&p.lastOrders.missed===4&&!p.lastOrders.lesson"));
+  for(const [i,n] of keys.entries()){
+   if(i===2){
+    run("resume();stationPage('concourse');act('visit')");
+    assert.ok(run('residentVisit().glasses&&p.lastOrders.lesson===2'));
+   }
+   run("act('tap/"+n+"')");
+   assert.equal(run('p.lastOrders.lesson'),i+1);
+  }
+  run("act('tap/1');act('phrase');resume();stationPage('concourse')");
+  assert.ok(run(`p.lastOrders.taught&&p.lastOrders.lesson===4&&!p.lastOrders.missed&&p.lastOrders.ending==='${ending}'&&
+    !orderLanding()&&played.at(-1).length===16&&availablePortReports().some(r=>r.id==='${report}')&&
+    p.log.filter(line=>line.includes(orderNotes())).length===1&&p.credits===funds&&!p.mission`));
+ });
+}

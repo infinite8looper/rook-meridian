@@ -370,13 +370,29 @@ button:focus-visible,select:focus-visible,input:focus-visible,button.padfocus{ou
 
 #backdrop .story-dissolve{position:absolute;inset:0;background-size:cover;background-position:center;pointer-events:none}
 
-#archroute[hidden],#carrier-scan[hidden],#pump-helm[hidden]{display:none}
-#ui.flight #pump-helm:not([hidden]){
+#archroute[hidden],#carrier-scan[hidden],#pump-helm[hidden],#vale-service[hidden]{display:none}
+#ui.flight #pump-helm:not([hidden]),#ui.flight #vale-service:not([hidden]){
  display:block;width:100%;min-height:32px;padding:4px 3px;margin:0 0 3px;pointer-events:auto;
  font:700 12px/1.12 var(--mono);color:#ffe0a8;letter-spacing:0;text-transform:none;
  background:linear-gradient(#453821,#231f18);border:1px solid #bc985f
 }
-#ui.flight #pump-helm:is(:hover,:focus-visible){color:white;border-color:#ffdc99}
+#ui.flight #vale-service:not([hidden]){
+ color:#b9ece2;border-color:#629f9b;background:linear-gradient(#183a3d,#10282b)
+}
+/* Keep both invitations and the reserve count on the 224 px port screen. */
+#ui.flight .deck-stage .obj:has(#vale-service:not([hidden])) :is(#pump-helm,#vale-service){
+ min-height:26px;padding:3px 2px;font-size:11px;white-space:normal
+}
+#ui.flight .deck-stage #vale-service:not([hidden])~#objectivebox small{font-size:11px}
+/* Tilt controls use an extra row on touch devices. Keep both choices
+   accessible together and let the order detail continue below them. */
+#ui.flight .deck-terminal[data-page=orders]:has(.touch-helm) .obj:has(#vale-service:not([hidden])){
+ display:grid;grid-template-columns:1fr 1fr;column-gap:4px
+}
+#ui.flight .deck-terminal:has(.touch-helm) #vale-service:not([hidden])~#objectivebox{
+ grid-column:1/-1;display:flex;flex-direction:column-reverse
+}
+#ui.flight :is(#pump-helm,#vale-service):is(:hover,:focus-visible){color:white;border-color:#ffdc99}
 #ui.flight .deck-stage #pump-helm:not([hidden])~#objectivebox .minilabel{display:none}
 /* Keep the demand clear of the aiming point. Rear glass has a separate sill. */
 #ui.flight:not([data-aft]):has(.deck-stage)>.police-demand{
