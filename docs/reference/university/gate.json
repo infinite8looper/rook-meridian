@@ -1,0 +1,8 @@
+{
+  "tool": "built-in imagegen",
+  "source": [
+    "university97/greyhaven-180.jpg",
+    "gate97/gate-0.65.jpg"
+  ],
+  "prompt": "Use the first live in-game cockpit view of Rook Meridian as a locked plate. Keep exactly the viewpoint, ship, dimensions, framing, HUD and thin glowing holographic field lines. The second frame shows the existing model up close with flat blocky blue-grey beams and is only for understanding depth. Redesign ONLY the round stellar jump gate outside the window in the first shot. The eight radial supports and the open center, silhouette, diameter, angular spacing, two parallel rings connected by an exposed truss and blue-green plasma geometry must keep their existing proportions. Make it look as finely crafted and tangible as the metalwork INSIDE the cockpit, with a strong clean silhouette, chipped ivory enamel over gunmetal, bronze compression collars, shadow gaps, a dark pressure hull with densely beveled layered panels, exposed copper service pipes running along the arcs, a recessed ladder of cyan guide lights, thin amber maintenance strips, occasional hazard band and small white service lamps. Each radial support should be a compact industrial bus carrying a transformer and running depthwise. Achieve legibility from 171m. No new UI elements, no spaceships, no clutter in the aperture. Dawn graze light picks out the worn steel and layered detail. 16:9 wide, high-end cinematic realistic game design reference."
+}

@@ -234,7 +234,7 @@ function renderBeams(r){
    const middle=V.mix(tail,b.pos,.45);
    r.beam(tail,middle,tracer[2],.95);r.beam(middle,b.pos,tracer[1],1.55);continue;
   }
-  const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22);}
+  const speed=V.len(b.vel),length=Math.min(speed*b.age,b.track?20:Math.max(25,speed*.055));if(length>0)r.beam(V.sub(b.pos,V.mul(V.unit(b.vel),length)),b.pos,b.col,b.track?.4:.22,{pulse:true});}
  for(const b of beamShots){const age=simTime-b.born;if(age>=b.life)continue;const fade=Math.min(1,(b.life-age)*8),seat=b.tractor?null:seatedBeamStart(r,b.from,b.to),from=b.loose?tractorOrigin():b.tractor?forwardPoint(3):seat||b.from;if(b.split){
    const delta=V.sub(b.to,from),distance=V.len(delta),bend=V.add(from,V.mul(delta,Math.min(.36,34/Math.max(1,distance))));
    for(const side of [-1,1]){

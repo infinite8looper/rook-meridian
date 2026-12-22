@@ -7,7 +7,7 @@ for(const campaign of [ClassicStory,Story])for(const chapter of campaign){for(co
 for(const relic of Universe.artifacts)add(relic.lore,'Ship computer');
 add('You are clear to jump. Line up on the blue lights.','Lane control');
 add('Gravitational shear stable. Hold this heading.','Ship computer');
-add('Shield failure.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
+add('Shield failure.','Ship computer');add('Incoming missile.','Ship computer');add('Incoming missile. Deploy countermeasures.','Ship computer');add('Lane coupling confirmed. Maintain formation.','Lane control');add('Lane release confirmed. You have the controls.','Lane control');add('Lane disengaged. Manual flight.','Ship computer');
 const miningCrews=vm.runInNewContext(fs.readFileSync('src/walker-mining.js','utf8')+'\nwalkerShiftRadio');
 for(const {speaker,...calls} of miningCrews)for(const line of Object.values(calls)){
  add(line,speaker);lines.find(entry=>entry.key===VoiceBank.key(line,speaker)).scene='saffron-shift';

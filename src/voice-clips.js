@@ -205,6 +205,7 @@ Object.assign(VoiceBank.clips,{
   "Lane control\nYou are clear to jump. Line up on the blue lights.": "assets/voices/e80e88421cf035893916.mp3",
   "Ship computer\nGravitational shear stable. Hold this heading.": "assets/voices/80094d473b415db7db8d.mp3",
   "Ship computer\nShield failure.": "assets/voices/524a0648d6af7b7087db.mp3",
+  "Ship computer\nIncoming missile.": "assets/voices/8a5f8328808d9ced4b2d.mp3",
   "Ship computer\nIncoming missile. Deploy countermeasures.": "assets/voices/2baaafe99b9bb408d4f1.mp3",
   "Lane control\nLane coupling confirmed. Maintain formation.": "assets/voices/a2512370e75e80d25809.mp3",
   "Lane control\nLane release confirmed. You have the controls.": "assets/voices/352b205d2ea1802836ae.mp3",

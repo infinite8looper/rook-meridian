@@ -3056,25 +3056,91 @@
     return finish();
   }
 
-  function gate() {
-    const m=mesh(),metal='#9da9ad';
-    for(const z of [-.25,.25]) {
-      ring(m,2.08,.19,.18,48,'steel','z',[0,0,z]);
-      ring(m,1.94,.047,.048,48,'ice','z',[0,0,z+(z<0?-.10:.10)],0,TAU,.79);
-    }
-    for(let k=0;k<8;k++) {
-      const a=k*TAU/8, u=[Math.cos(a),Math.sin(a),0];
-      const P=(r,t,z)=>[u[0]*r-u[1]*t,u[1]*r+u[0]*t,z];
-      const R=k%2?2.36:2.53;
-      for(const z of [-.27,.27]){
-        tube(m,P(2,.0,z),P(R,.0,z),.14,.095,metal,6);
-        tube(m,P(R,.0,z),P(R,.0,-z),.088,.09,'gun',7);
+  // Two fixed transformer crowns surround the rotating guide. Each face has
+  // its own cooling loop. No structural member crosses the moving race.
+  function gate(distant=false,compact=false) {
+    const m=mesh(),arc=TAU/8,rnd=rng(5402);
+    const enamel=['#d4c3a5','#afaaa0','#dbceba','#bdb6a3','#b6b3aa'];
+    const copper='#c87d42',brass='#dfab6b',casework='#323d46';
+    for(const s of [-1,1]){
+      const hoop=(r,w,d,z,col)=>ring(m,r,w,d,distant?48:96,col,'z',[0,0,z*s]);
+      hoop(2.269,.174,.157,.238,casework);
+      hoop(1.966,.091,.116,.233,'gun');
+      if(!distant){
+        hoop(1.908,.024,.025,.299,'edge');
+        hoop(2.15,.031,.029,.327,copper);
+        hoop(2.247,.015,.012,.326,'edge');
       }
-      for(const t of [-.12,.12])tube(m,P(1.99,t,-.26),P(1.99,-t,.26),.035,.035,'edge',5);
-      tube(m,P(R+.006,0,-.21),P(R+.006,0,.21),.045,.045,k%2?'amber':'ice',7,.78);
-      ring(m,2.18,.095,.13,5,metal,'z',[0,0,-.34],a+.07,a+.55);
-      ring(m,2.18,.095,.13,5,metal,'z',[0,0,.34],a+.07,a+.55);
-      tube(m,P(1.88,0,-.16),P(1.88,0,.16),.073,.073,'ice',6,.6);
+    }
+    for(let k=0;k<8;k++){
+      const angle=k*arc,cs=Math.cos(angle),sn=Math.sin(angle);
+      const P=(r,t,z)=>[cs*r-sn*t,sn*r+cs*t,z];
+      const A=(r,a,z)=>[r*Math.cos(angle+a),r*Math.sin(angle+a),z];
+      const link=(a,b,width,col,n=6,em=0)=>tube(m,a,b,width,width,col,n,em);
+      const tip=k%2?2.46:2.60;
+      // The outer bridge and its lamp lie along the axis of the tunnel.
+      link(P(tip-.089,0,-.245),P(tip-.089,0,.245),.082,casework,8);
+      link(P(tip-.018,0,-.151),P(tip-.018,0,.151),.021,k%2?'amber':'ice',6,.87);
+      if(!distant){
+        for(const t of [-.081,.081]){
+          link(P(2.183,t,-.23),P(2.183,-t,.23),.027,'edge');
+          link(P(tip-.114,t,-.21),P(tip-.114,t,.21),.016,copper);
+        }
+        if(!compact)for(let j=0;j<4;j++){
+          const l=.058+j*(arc-.116)/4,h=l+(arc-.116)/4;
+          link(A(2.178,l,-.169),A(2.178,h,.169),.024,'steel',5);
+          link(A(2.229,l,.169),A(2.229,h,-.169),.017,'edge',5);
+        }
+      }
+      for(const s of [-1,1]){
+        const rim=(r,w,z,d,start,end,col,n,em=0)=>ring(m,r,w,d,n,col,'z',[0,0,z*s],angle+start,angle+end,em);
+        // The four enamel panels are separated by lifting slots. Their
+        // leading edges shield the conduit from incoming debris.
+        const bays=distant?2:4;
+        for(let j=0;j<bays;j++){
+          const width=(arc-.112)/bays,lo=.056+j*width,hi=lo+width-.009;
+          rim(2.293,.128,.314,.068,lo,hi,enamel[Math.floor(rnd()*5)],distant?3:4);
+          if(!distant&&!compact){
+            rim(2.276,.036,.350,.009,lo+.021,hi-.019,j%3?'#8c8b83':'gun',3);
+            rim(2.26,.011,.356,.006,lo+.03,hi-.04,j%3?'white':brass,3);
+            rim(2.231,.023,.35,.01,lo+.009,lo+.021,'seam',1);
+            rim(2.114,.029,.33,.034,lo+.003,lo+.017,brass,1);
+          }
+        }
+        const lights=distant?3:6;
+        for(let j=0;j<lights;j++){
+          const step=(arc-.104)/lights,l=.052+j*step;
+          rim(1.949,.028,.293,.019,l,l+.70*step,'ice',distant?2:3,.91);
+          if(!distant&&!compact){
+            const end=l+step,z=s*.238;
+            link(A(1.952,l,z),A(2.111,l+step*.5,z),.017,'edge',5);
+            link(A(2.111,l+step*.5,z),A(1.952,end,z),.017,'steel',5);
+          }
+        }
+        const arm=(a,b,ra,rb,col,n=10)=>tube(m,P(a,0,s*.236),P(b,0,s*.236),ra,rb,col,n);
+        arm(1.868,tip-.042,.137,.104,casework,distant?6:12);
+        arm(tip-.07,tip,.111,.072,'edge',8);
+        arm(2.037,2.18,.152,.144,'white',8);
+        // Two recessed blue lenses at the inner end of each transformer.
+        for(const r of [1.921,1.999]){
+          link(P(r,0,s*.35),P(r,0,s*.385),.038,'seam',8);
+          link(P(r,0,s*.382),P(r,0,s*.393),.029,'ice',6,.93);
+        }
+        if(distant)continue;
+        if(compact){arm(2.175,2.21,.15,.143,brass,6);continue}
+        for(const r of [2.023,2.175,tip-.09])arm(r,r+.024,.15,.143,brass);
+        for(const t of [-.084,.084]){
+          link(P(2.19,t,s*.321),P(tip-.073,t,s*.308),.017,'steel');
+          link(P(2.185,t,s*.265),P(tip-.072,t,s*.253),.015,copper);
+        }
+        const turns=k%2?4:7;
+        for(let j=0;j<turns;j++){
+          const r=2.209+(tip-2.32)*j/(turns-1);
+          arm(r,r+.012,.125,.125,j%3?'gun':copper);
+        }
+        link(P(2.084,0,s*.358),P(2.084,0,s*.384),.028,'gun');
+        link(P(2.084,0,s*.381),P(2.084,0,s*.39),.015,'amber',6,.68);
+      }
     }
     return m;
   }
@@ -3700,5 +3766,5 @@
       slab(m,[[-.092,0,-.018],[.094,0,-.018],[.072,.014,.019],[-.09,.003,.017]],.009,'#b09b80','gun');
       return m;
     }),
-    names:Object.freeze(names),convoyHauler,shipIndex,ship,greyfinRemnant,vollTailDamage:()=>cached('voll-scorch',vollTailDamage),helmstead:()=>cached('helmstead',()=>buildHelmstead({mesh,quad,cap,box,tube,cylinderZ})),recoveryFerry:()=>cached('recovery-ferry',()=>buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ})),recoveryFerryBay:()=>cached('recovery-ferry-bay',()=>buildRecoveryFerryBay({mesh,box,tube,quad})),recoveryFerryDoor:(i=0)=>cached('recovery-ferry-door-'+i,()=>buildRecoveryFerryDoor({mesh,box,quad},i)),recoverySection:part=>cached('recovery-cruiser-'+part,()=>buildRecoverySection(part,{mesh,body,box,cylinderZ,engine,quad})),strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:(loaded,paint)=>cached('broken-train-'+loaded+(paint||''),()=>cargo(9,null,loaded,paint)),trainPod:(side,paint='#355f87')=>cached('train-pod-'+side+paint,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,paint,'#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),choirGate:(simple=false)=>cached(simple?'choir-shell':'choir-gate',()=>choirGate(simple)),tradeLane,gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
+    names:Object.freeze(names),convoyHauler,shipIndex,ship,greyfinRemnant,vollTailDamage:()=>cached('voll-scorch',vollTailDamage),helmstead:()=>cached('helmstead',()=>buildHelmstead({mesh,quad,cap,box,tube,cylinderZ})),recoveryFerry:()=>cached('recovery-ferry',()=>buildRecoveryFerry({mesh,box,tube,quad,cap,body,cylinderZ})),recoveryFerryBay:()=>cached('recovery-ferry-bay',()=>buildRecoveryFerryBay({mesh,box,tube,quad})),recoveryFerryDoor:(i=0)=>cached('recovery-ferry-door-'+i,()=>buildRecoveryFerryDoor({mesh,box,quad},i)),recoverySection:part=>cached('recovery-cruiser-'+part,()=>buildRecoverySection(part,{mesh,body,box,cylinderZ,engine,quad})),strippedFighter,transportPart,wreckTransport,transportPod,wreckTrain:(loaded,paint)=>cached('broken-train-'+loaded+(paint||''),()=>cargo(9,null,loaded,paint)),trainPod:(side,paint='#355f87')=>cached('train-pod-'+side+paint,()=>{const m=mesh();freightContainer(m,0,0,-.555,.50,.4,1.11,side,paint,'#7dabb7',0);return m}),cabinStripe,nozzleCuff:()=>cached('nozzle-cuff',nozzleCuff),galleryCar:()=>cached('galleryCar',galleryCar),station:(k=0)=>cached('st'+k,()=>station(k)),gate:()=>cached('gate',gate),distantGate:()=>cached('distantGate',()=>gate(true)),compactGate:()=>cached('compactGate',()=>gate(false,true)),choirGate:(simple=false)=>cached(simple?'choir-shell':'choir-gate',()=>choirGate(simple)),tradeLane,gateRotor:()=>cached('gateRotor',gateRotor),builtGateGun:part=>cached('built-gate-gun-'+part,()=>builtGateGun(part)),builtGate:part=>cached('builtGate-'+part,()=>builtGate(part)),rock:(seed=1,ice=false,tailings=false,greenstone=false,geology='')=>cached('r'+seed+geology+(greenstone?'v':ice?'i':tailings?'c':''),()=>rock(seed,ice,tailings,greenstone,geology)),buoy:()=>cached('buoy',buoy)});
 })();

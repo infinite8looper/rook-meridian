@@ -90,7 +90,7 @@
     "key": "Kade\nMeanwhile a Rheinland admiral died over Manhattan. Everyone who saw the Isar burn will be giving statements for a week.",
     "line": "Meanwhile a Rheinland admiral died over Manhattan. Everyone who saw the Isar burn will be giving statements for a week.",
     "speaker": "Kade",
-    "text": "Meanwhile a Iron Directorate admiral died over Hearth. Everyone who saw the Isar burn will be giving statements for a week.",
+    "text": "Meanwhile an Iron Directorate admiral died over Hearth. Everyone who saw the Isar burn will be giving statements for a week.",
     "profile": {
       "names": [
         "Samantha",
@@ -3573,6 +3573,24 @@
     "line": "Shield failure.",
     "speaker": "Ship computer",
     "text": "Shield failure.",
+    "profile": {
+      "names": [
+        "Karen",
+        "Samantha",
+        "Google UK English Female"
+      ],
+      "rate": 1.06,
+      "pitch": 1,
+      "id": "Ship computer",
+      "slot": 9,
+      "direction": "A clear androgynous English voice, neutral tone, precise consonants and brisk evenly paced announcements."
+    }
+  },
+  {
+    "key": "Ship computer\nIncoming missile.",
+    "line": "Incoming missile.",
+    "speaker": "Ship computer",
+    "text": "Incoming missile.",
     "profile": {
       "names": [
         "Karen",

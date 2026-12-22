@@ -657,6 +657,7 @@ function snapshotExpedition(){
  if(s.boreLeg!=null)s.boreDriving=!!getE(flight.auto)?.archRoute;
  for(const e of ships)s.ships[e.expeditionRole]={...storyCombatCondition(e),pos:e.pos.slice(),vel:e.vel.slice(),yaw:e.yaw,pitch:e.pitch,roll:e.roll,health:e.health,shield:e.shield,fire:e.fire,cloak:e.cloak,
   ...(e.plasmaEscort?npcDriveSnapshot(e):{}),
+  ...(e.digInterdictor?{pass:e.pass,missileStock:e.missileStock,disruptorStock:e.disruptorStock}:{}),
   ...(e.escortFit?{escortFit:JSON.parse(JSON.stringify(e.escortFit)),mountAim:e.mountAim}:{}),
   ...(e.cedarGunStates?{cedarGunScan:e.cedarGunScan,cedarGunStates:e.cedarGunStates}:{}),
   ...(e.sphereGunnery?{sphereGunnery:e.sphereGunnery}:{}),
@@ -1377,6 +1378,25 @@ function buildDigInterdictors(state){
   expeditionActor('fighter'+i,'Directorate survey wing '+(i+1),15,formation.position(offset),145,true,
    {digInterdictor:true,yaw:formation.yaw,pitch:formation.pitch,cloak:state.phase==='reveal'?clamp(1-(state.age-2)/1.7,0,1):0});
  }
+}
+function flyDigPass(e,destination,dt){
+ // The four cloaked ships are abreast along system X. Keep that order
+ // on the first dive, then peel the two members of each pair apart.
+ const slot=Number(e.expeditionRole.at(-1)),side=slot%2?-1:1;
+ const lane=side*((slot<2?24:72)*clamp(dist(e.pos,destination)/450,0,1));
+ const start=e.pos;
+ flyCombatPass(e,V.add(destination,[lane,0,0]),dt,slot);
+ // Side thrusters bleed closing speed when two attack runs cross. Only
+ // the velocity toward a neighbour is constrained, so the pass continues.
+ for(const other of expeditionHostiles()){
+  if(other===e||!other.digInterdictor)continue;
+  const away=V.sub(start,other.pos),gap=V.len(away);
+  if(gap>90)continue;
+  const axis=gap>1e-6?V.mul(away,1/gap):[e.expeditionRole<other.expeditionRole?1:-1,0,0];
+  const closing=V.dot(e.vel,axis),limit=(e.r+other.r+10-gap)*2;
+  if(closing<limit)e.vel=V.add(e.vel,V.mul(axis,limit-closing));
+ }
+ e.pos=V.add(start,V.mul(e.vel,dt));
 }
 function updateDigApproach(state){
  const contact=state.glassContact,planet=laneRoutePort('Sprague');
