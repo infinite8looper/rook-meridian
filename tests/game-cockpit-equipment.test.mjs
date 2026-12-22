@@ -323,7 +323,7 @@ test('enemy fire strips one exposed pilot gun while shields protect fitted equip
   const wear=gunSocketWear(mount);const fullHull=p.hull;save();
   const saved=readStore(slotKey(p.slot),null);p=JSON.parse(JSON.stringify(saved));
   flight.weaponPanel=true;const shown=weaponBankHTML();
-  const expectedOverflow=5;shot.damage=(pilotGunStrength(0)+expectedOverflow)/.78-shot.damage;
+  const expectedOverflow=5;shot.damage=(pilotGunStrength(0)+expectedOverflow)/(pilotDamageGain()*pilotIncomingFireScale(shot))-shot.damage;
   const second=projectileImpact(shot,from,to);applyProjectileImpact(shot,second);
   const survivors=[];visitPlayerEquipment(flight,{fitting(name){survivors.push(name)},mesh(){}});
   firePrimary('0');const emptyFire=bolts.length;firePrimary('1');`);

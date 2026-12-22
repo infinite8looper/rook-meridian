@@ -269,6 +269,23 @@ function advanceNpcWeapons(e,dt){
  bank.recharge=npcWeaponRecharge(e);
  bank.energy=Math.min(100,bank.energy+dt*bank.recharge);
 }
+// Pike's wing often converges on a single interceptor. Check the actual
+// muzzle line in each friend's moving frame, only as far as the target.
+// A ship turning into a round after launch still takes normal crossfire.
+function bellEscortBlocked(e,victim,origin,axis,speed,limit){
+ if(!e.bellRole?.startsWith('pike')||!victim?.bellFoe)return false;
+ const mark=(speed&&intercept(victim,speed,origin))||victim.pos;
+ const reach=Math.min(limit,dist(origin,mark)),time=speed?reach/speed:0;
+ const travel=V.mul(axis,reach);
+ const relative=ship=>time&&ship.vel?V.sub(travel,V.mul(ship.vel,time)):travel;
+ if(pilotShotContact(origin,V.add(origin,relative(flight))))return true;
+ for(const ally of world){
+  if(!ally.bellRole||ally.bellFoe||ally===e||ally.dead||ally.docked)continue;
+  const path=relative(ally),length=V.len(path);
+  if(length>1e-8&&weaponRayContact(origin,V.mul(path,1/length),ally,length))return true;
+ }
+ return false;
+}
 function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0,companyOffset=null){
  if(e.dead||e.docked||e.cruise||e.cruiseCharge>0)return 0;
  const bank=npcWeaponBank(e);
@@ -312,6 +329,9 @@ function fireNpcGuns(e,axis,victim,turretsOnly=false,aimPoint=null,dt=0,companyO
    if(blocked?.player||(blocked?.entity&&blocked.entity!==victim&&!isHostile(blocked.entity))){
     bank.ready[mount.key]=bank.time+.12;continue;
    }
+  }
+  if(bellEscortBlocked(e,victim,origin,shotAxis,spec.beam?0:spec.projectileSpeed,spec.range)){
+   bank.ready[mount.key]=bank.time+.12;continue;
   }
   const draw=gunPowerPercent(spec,hull);
   if(bank.energy+1e-8<draw){waiting??=slot;continue}
@@ -366,10 +386,16 @@ function fireCombatSalvo(e,aimPoint,victim,dt){
   if(launcher){
    const rack=npcLauncherRack(e,disrupt?'disruptor':'launcher');
    if(V.dot(rack.basis[2],axis)<Math.max(.65,surveyed?secondarySeekerCos(launcher):0))return;
-   origin=rack.pos;heading=rack.basis[2];if(!disrupt){e.missileStock--;e.rackFeed=1.4}
+   origin=rack.pos;heading=rack.basis[2];
+  }
+  const flown=surveyed?missileFlight(launcher,heading,e.vel):{vel:V.mul(heading,speed),speed,ttl:fitted?Math.max(6.5,secondaryLockRange(launcher)/speed+.25):4};
+  // Limit the launch check to the first second at initial speed. Beyond
+  // that a turning seeker is poorly described by a straight muzzle line.
+  if(bellEscortBlocked(e,victim,origin,surveyed?V.unit(flown.vel):heading,flown.speed,Math.min(120,flown.speed))){
+   e.fire=.12;return;
   }
   if(disrupt)e.disruptorStock=(e.disruptorStock??3)-1;
-  const flown=surveyed?missileFlight(launcher,heading,e.vel):{vel:V.mul(heading,speed),speed,ttl:fitted?Math.max(6.5,secondaryLockRange(launcher)/speed+.25):4};
+  else if(launcher){e.missileStock--;e.rackFeed=1.4}
   launchBolt(origin,flown.vel,{who:'enemy',...(fitted?{missileModel:true,missileIndex:index,roundScale:.26}:{}),radius:3,...flown,disrupt,damage,shieldDamage:launcher?.shieldDamage,missileKind:disrupt?'disruptor':launcher?.kind||'missile',col:'#ef9355',weaponKind:launcher?.kind==='emp'?'emp':'explosive',lanternRaidLeader:e.raidPilot&&e.outlawRole==='wing0',track:disrupt&&!surveyed?2.6:launcher?.tracking??.8,victim:victim?.id,source:e.id});
   soundAt('missile',e.pos,{kind:disrupt?'disruptor':launcher?.kind||'missile'});
   if(!victim){

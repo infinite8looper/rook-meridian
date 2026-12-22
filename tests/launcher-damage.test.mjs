@@ -27,7 +27,7 @@ test('enemy fire reaches the exposed launcher, breaks its rack, and leaves the m
  `);
  assert.equal(run('shieldHit.player&&!shieldHit.mount&&p.shield<90&&launcherWear(0)===0'),true);
  run(`p.shield=0;
-  const gain=prefs.difficulty==='Cadet'?.45:prefs.difficulty==='Ace'?1.35:.78;
+  const gain=pilotDamageGain()*pilotIncomingFireScale(shot(1));
   const capacity=pilotHullUnits(U.secondaries[0].hitPoints),contact=strike(capacity*.25/gain);
   save();startPilot('free');`);
  assert.equal(run('contact.mount.key'),'launcher');

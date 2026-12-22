@@ -75,7 +75,8 @@ function guidedBlastFittings(b,e,center,position,apply=true){
 function areaBlastFittings(event,e,position,apply=true){
  const {shot:b,center,radius}=event,pilot=e===flight,hull=pilot?ship():npcWeaponHull(e);
  if(!radius||!hull&&!cedarGunLayout(e)||(pilot?p.shield:e.shield)>0||!pilot&&!guidedBlastVessel(e))return false;
- const gain=pilot?pilotDamageGain():1,player=b.who==='player';
+ // Exposed cases and EMP draw from the original blast, outside takeHit.
+ const gain=pilot?pilotDamageGain()*pilotIncomingFireScale(b):1,player=b.who==='player';
  const damageOwner=()=>player?'player':b.damageOwner??combatAttackerId(getE(b.source));
  // The retail player's attached equipment has five times its nominal hit points.
  const caseDamage=pilot?pilotHullUnits(event.hull)*gain/5:b.damage;

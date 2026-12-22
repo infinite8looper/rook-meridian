@@ -61,8 +61,9 @@ test('a resumed D19 pulse uses the struck pilot hull conversion and shield techn
    const contact={player:true,point:flight.pos};p.hull=1000;p.shield=1000;
    resolveProjectileContact(shot,contact);const shieldLoss=1000-p.shield,hullAfterShield=p.hull;
    p.shield=0;resolveProjectileContact(shot,contact);const hullLoss=1000-p.hull;
-   const expectedHull=1956*(ship().hull/ship().retailHull)*pilotDamageGain(),
-   expectedShield=146.7*pilotDamageGain()*shieldFactor(hardwareSpec('shield').technology,roundSpec.kind);`);
+   const gain=pilotDamageGain()*pilotIncomingFireScale(shot);
+   const expectedHull=1956*(ship().hull/ship().retailHull)*gain,
+   expectedShield=146.7*gain*shieldFactor(hardwareSpec('shield').technology,roundSpec.kind);`);
   assert.ok(run('hullAfterShield===1000&&Math.abs(shieldLoss-expectedShield)<1e-8&&Math.abs(hullLoss-expectedHull)<1e-8'));
  }
 });
