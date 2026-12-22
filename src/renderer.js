@@ -884,13 +884,14 @@ class SpaceRenderer{
    else if(mode==13){
     float grazing=step(.1,tint.r-tint.b);
     vec3 lamp=normalize(mix(vec3(.10,1.,.65),vec3(-.95,.05,.46),grazing));
-    vec3 grain=detail(loc*.72,nn);
     vec3 fine=detail(loc*5.5+vec3(.41,.23,.09),nn);
-    float relief=dot(grain-detail(loc*.72+lamp*.031,nn),vec3(.30,.53,.17));
-    float edge=max(0.,dot(nn,lamp)+relief*1.65);
+    float occlusion=clamp(-em,0.,1.);
+    float edge=max(0.,dot(nn,lamp));
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
-    result=paint*(.65+edge*.90)*(hasTex>0.?(.49+.72*grain+.42*fine):vec3(1.));
-    result+=grazing*max(0.,col.r-col.b)*.18*vec3(1.,.84,.62);
+    float rake=mix(.58,.29,grazing)+edge*mix(1.,1.56,grazing);
+    result=paint*rake*(1.-occlusion*mix(.72,.96,grazing));
+    if(hasTex>0.)result*=.95+.14*fine;
+    result*=mix(vec3(1.),vec3(1.13,1.01,.89),grazing);
    }
    else if(mode==12){
     // Large bedding planes cross several metres. Fine fractures keep their own scale.
@@ -4021,6 +4022,11 @@ class SpaceRenderer{
     red=clamp(material.samples[index]*redLight/255,0,1);green=clamp(material.samples[index+1]*greenLight/255,0,1);blue=clamp(material.samples[index+2]*blueLight/255,0,1);
     sampledAlpha=material.samples[index+3]/255;
     if(lighting||tiled)faces.lightInk[total]=Math.min(255,Math.round(255*redLight))<<16|Math.min(255,Math.round(255*greenLight))<<8|Math.min(255,Math.round(255*blueLight));
+   }
+   if(o.mode===13&&mapped){
+    const cut=-(m.e[i/3]+m.e[i/3+1]+m.e[i/3+2])/3;
+    const shade=1-cut*(o.color==='#ffffff'?.72:.96);
+    red*=shade;green*=shade;blue*=shade;
    }
    if(o.mode===12){
     // The canyon is a single mesh spanning the whole valley. Evaluate

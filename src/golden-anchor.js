@@ -91,7 +91,7 @@ function showGoldenScene(reframe=false){
   camera?.style.setProperty('--subject',(subjects[actor]||50)+'%');camera?.style.setProperty('--framing',1.065);
  }else{setBackdrop('');overlay.style.display='none'}
  const shortcut=(label,id)=>button(label,'expedition:'+id,'act');
- ui.className='hearth-meeting golden-visit'+(key==='beacon'?' golden-receiver':'')+(inspection||present||tally?' golden-inspection':'');
+ ui.className='hearth-meeting golden-visit'+(s.room==='trench'?' golden-trench':'')+(key==='beacon'?' golden-receiver':'')+(inspection||present||tally?' golden-inspection':'');
  ui.innerHTML='<header class="hearth-top"><div><span class="eyebrow">Golden Anchor</span><h1>'+goldenRooms[s.room].title+'</h1></div>'+button('Flight menu','pause','smallBtn')+'</header>'+
   (key==='beacon'?goldenReceiver(s):'')+
   (present?modelViewerControls(docketFace(false)[0]):tally?modelViewerControls('Nell’s count · six from the trench, two from the lamps'):inspection?modelViewerControls('Western trench · the third crescent'):'')+'<section class="hearth-dialogue"><span class="eyebrow">'+esc(actor)+'</span><p>'+esc(line)+'</p><div class="actions">'+
@@ -316,12 +316,13 @@ function goldenEscapeBrief(){
   '<polyline points="'+lane.rings.map(([x,z])=>pos(x,z).join(',')).join(' ')+'" fill="none" stroke="#7da6ab" stroke-width="2"/>').join('');
  const ports=riftPorts.filter(([id])=>!id.startsWith('hole:')).map(([id,x,z])=>{
   const [cx,cy]=pos(x,z),here=id==='Sprague',label=here?'Golden Anchor':id==='Freeport 1'?'Glass Anchor':'';
-  return '<circle cx="'+cx+'" cy="'+cy+'" r="'+(here?6:3)+'" fill="'+(here?'#ffc57c':'#a8cfd0')+'"/>'+
-   (label?'<text x="'+(cx+10)+'" y="'+(cy+4)+'" fill="#f4e5cb" font-size="14">'+label+'</text>':'');
+  return (here?'<circle cx="'+cx+'" cy="'+cy+'" r="13" fill="none" stroke="#ffc57c" stroke-width="2"/>':'')+
+   '<circle cx="'+cx+'" cy="'+cy+'" r="'+(here?6:3)+'" fill="'+(here?'#ffc57c':'#a8cfd0')+'"/>'+
+   (label?'<text x="'+(cx+19)+'" y="'+(cy+6)+'" fill="#f4e5cb" stroke="#091c26" stroke-width="5" paint-order="stroke" font-size="21">'+label+'</text>':'');
  }).join('');
  setStoryBackdrop('golden-anchor-loading-cut');ui.className='hearth-meeting golden-visit golden-briefing';
  ui.innerHTML='<article class="leftcard section border-brief"><span class="eyebrow">Rift-3 · Mission briefing</span><h2>Escape from Golden Anchor</h2>'+
-  '<svg viewBox="0 0 500 300" role="img" aria-label="Golden Anchor and Glass Anchor on the Rift-3 trade-lane chart">'+lanes+ports+'</svg>'+
+  '<svg viewBox="30 25 440 265" role="img" aria-label="Golden Anchor and Glass Anchor on the Rift-3 trade-lane chart">'+lanes+ports+'</svg>'+
   '<p>Stay near Senet’s freighter and evade the Directorate patrol. When Senet calls the route, use Orders to reach the Quiet pocket.</p>'+
   '<p><b>Dapple Mare</b> · Eight workers aboard'+(p.goldenLampReply==='aboard'?' · Nell’s count matches your signal. Six from the trench, two from the lamps.':'')+'<br>'+
   '<b>'+esc(ship().name)+'</b> · Two panels on the service rails · Hold '+load()+' / '+holdSize()+'</p>'+
