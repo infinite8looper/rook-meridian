@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Out of Concord · Rook Meridian</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1480px;padding:clamp(16px,4vw,58px);background:#071017;color:#edf1ee;font:16px/1.5 system-ui}
+h1,h2{font-weight:640;letter-spacing:-.04em;line-height:1.1;margin:.35em 0}
+h1{font-size:clamp(36px,5vw,76px);font-style:italic}h2{font-size:clamp(21px,2.4vw,34px)}
+p{color:#bfd0d4;max-width:62ch}small,figcaption,h3{color:#8ad8cd;font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+figcaption{margin-top:8px}figure{margin:0;min-width:0}header,.pair,.track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,28px);align-items:center}
+.track{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+section{border-top:1px solid #274251;margin-top:36px;padding-top:22px}
+a{color:#f4cc92}img{width:100%;height:auto;display:block;border-radius:3px}
+nav{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}
+nav a{display:inline-flex;align-items:center;min-height:44px;border:1px solid #976e44;text-decoration:none;padding:8px 16px;border-radius:3px}
+nav a:hover,nav a:focus-visible,header nav a:first-child{background:#f4cc92;color:#0a141c}
+small:last-child{display:block;margin-top:28px}
+@media(max-width:880px){header{grid-template-columns:1fr}header figure{order:-1}}
+@media(max-width:640px){.pair,.track{grid-template-columns:1fr}}
+</style>
+<header><div>
+<small>Rook Meridian &nbsp; / &nbsp; Hearth</small>
+<h1>Out of Concord</h1>
+<p>Kade has the casualty roll. You have Kez’s stone. The Navy has a warrant for you both. Approach the Juniper lane together and watch for her signal to break away.</p>
+<nav><a href="review-starts.html?start=intercept">Watch the intercept</a><a href="review-starts.html?start=launch">Launch with Kade</a></nav>
+<p>Choose the highlighted pilot to begin. These local flights use temporary saves. Open a frame for the full capture.</p>
+</div>
+<figure><a href="patrol/webgl-1.jpg"><img src="patrol/webgl-1.jpg" alt="The patrol turns over Hearth"></a><figcaption>Live flight · WebGL</figcaption></figure></header>
+<section><h2>Kite patrol</h2>
+<p>Follow the lead fighter’s near wing through the bank. Watch the others open out behind it as Hearth control orders you to cut power.</p>
+<h3>WebGL · 1440 × 810</h3>
+<div class="track">
+@webgl@
+</div>
+<h3>Canvas · 844 × 390 · Emulated touch</h3>
+<div class="track">
+@canvas@
+</div>
+</section>
+<section><h2>Three boats off Resolute</h2>
+<p>Stay with Kade until the abandon order. Within 1.5 km, press B to draw in all three lifeboats. Keep them in range until the crews are aboard. The lab has an infirmary call waiting if you bring them in.</p>
+<nav><a href="review-starts.html?start=rescue">Try the rescue</a><a href="review-starts.html?start=academy">Escape with the crews</a><a href="review-starts.html?start=ladder">Leave without them</a><a href="review-starts.html?start=lab">Visit Beckford</a></nav>
+<div class="track">
+<figure><a href="patrol/abandon.jpg"><img src="patrol/abandon.jpg" alt="The abandon order"></a><figcaption>Abandon ship</figcaption></figure>
+<figure><a href="patrol/tractor.jpg"><img src="patrol/tractor.jpg" alt="Three beams bring in the lifeboats"></a><figcaption>Tractor beams engaged</figcaption></figure>
+<figure><a href="patrol/recovered.jpg"><img src="patrol/recovered.jpg" alt="Crew recovery confirmed"></a><figcaption>Crews aboard</figcaption></figure>
+</div></section>
+<section><h2>Design references</h2><p>The first image guided the camera angle and light. The second guided the patrol hull. The game draws the formation, equipment and planet live.</p>
+<div class="pair">
+<figure><a href="patrol/intercept.webp"><img src="patrol/intercept.webp" alt="Reference for lighting the patrol above Hearth"></a><figcaption>Framing study · Imagegen</figcaption></figure>
+<figure><a href="patrol/patrol.webp"><img src="patrol/patrol.webp" alt="Breakwater multiview reference"></a><figcaption>Airframe study · Imagegen</figcaption></figure>
+</div></section>
+<small>Game build · @build@</small>
+</html>

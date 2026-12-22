@@ -1,0 +1,86 @@
+{
+  "mode": "built-in imagegen",
+  "reference": "before-sheet.webp",
+  "source": "Six in-game WebGL model views of the unequipped Breakwater patrol craft. Models.ship(Models.shipIndex('Larch Defender')), model scale 4. Views in row-major order, model-space eye, target and vertical field of view in radians.",
+  "views": {
+    "bow": [
+      [
+        3.71,
+        2.45,
+        4.7
+      ],
+      [
+        0,
+        0.03,
+        -0.22
+      ],
+      0.485
+    ],
+    "stern": [
+      [
+        -3.31,
+        1.48,
+        -5.15
+      ],
+      [
+        0,
+        0.042,
+        -0.48
+      ],
+      0.507
+    ],
+    "beam": [
+      [
+        32,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        -0.27
+      ],
+      0.074
+    ],
+    "top": [
+      [
+        0,
+        32,
+        0.01
+      ],
+      [
+        0,
+        0,
+        -0.27
+      ],
+      0.131
+    ],
+    "keel": [
+      [
+        -2.9,
+        -2.13,
+        4.5
+      ],
+      [
+        0,
+        0,
+        -0.27
+      ],
+      0.503
+    ],
+    "rear": [
+      [
+        0.03,
+        0.04,
+        -6.1
+      ],
+      [
+        0,
+        0,
+        -0.55
+      ],
+      0.53
+    ]
+  },
+  "prompt": "Refine the supplied multi-view study of an original Rook Meridian Breakwater patrol fighter, preserving precisely the six cameras on this one original hard-surface spacecraft and its geometry, livery, cold deep space and aperture. Photoreal visual guide for upgrading a 15-metre piloted craft with functional industrial detail. The long tapered nose, low transverse tailplane, twin rounded auxiliary nacelles along the shoulders, dark tinted canopy, downward sloping swept wings, narrow sky-blue markings, and the wingtip lights must remain at the exact scale and positions visible. The main engines are TWO vertically stacked, recessed cyan glowing rocket nozzles in the centre of the stern (remove the mistaken grey cover on the middle nozzle in the supplied rear view, ensure both nozzles are open). The two outer round shoulders terminate in recessed dark radiator grilles and not glowing engines. Add fine fitting detail, articulated metal panels, maintenance covers, ventilation, layered wing fairings, reinforcement around tinted nav lights and brushed brass conduit. Intensify depth and weathering, with clear material differences between matte and reflective areas. No additional ships, weapons, new wings, captions, logos, lettering or cutaways. Arrange as shown, original image aspect ratio. Use sophisticated practical miniatures as your standard of realism."
+}

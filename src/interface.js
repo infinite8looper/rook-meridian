@@ -929,13 +929,18 @@ function deathPage(){
  }if(outlawStage()==='siege'&&p.mission.outlaw?.collector?.checkpoint){
  page='loss';shell('Flight recorder',flight.collectorLost?'Lost contact with the Beckford flight':'Ship lost at Beckford',button('Retry from the lower collar','respawn','act primary'));return
  }if(step()?.escapeFlight&&p.mission.escapeFlight?.academyCheckpoint){
- page='loss';shell('Flight recorder',flight.leftAcademy?'Lost contact with the escape flight':'Ship lost in the academy corridor',button('Retry from the last ring','respawn','act primary'));return
+ page='loss';
+ const restart=canRetryHearthLaunch()?'<p>Low on repairs? Return to Hearth with your launch supplies and fly the blockade and rescue again.</p>'+
+  button('Retry from Hearth launch','retryhearth','act'):'';
+ shell('Flight recorder',flight.leftAcademy?'Lost contact with the escape flight':'Ship lost in the academy corridor',
+  button('Retry from the last ring','respawn','act primary')+restart);return
  }if(cordonCheckpoint()){
  page='loss';shell('Flight recorder',flight.leftCordon?'Kade lost your wing':'Ship lost at the blockade',button('Retry the orbital escape','respawn','act primary'));return
  }if(surveyedPursuit()&&p.mission.recoveryCheckpoint){page='loss';shell('Flight recorder','Ship lost',button('Retry interception','retryashbypod','act primary'));return}page='loss';shell('Emergency beacon','Escape pod recovered','<article class="leftcard"><h2>Search and rescue has your signal.</h2><p>Return to this system with your ship repaired. Your active assignment resumes at its current objective.</p>'+button('Recover ship · 250 cr','respawn','act primary')+'</article>')}
 function exportPilot(){save();let u=URL.createObjectURL(new Blob([JSON.stringify({format:'rook-meridian-pilot-3',pilot:p},null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='Rook-Meridian-'+p.slot+'-pilot.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
 function restorePilot(){const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.onchange=async()=>{try{const file=input.files[0];if(!file||file.size>1000000)throw Error('Choose a Sirius pilot backup.');let v=JSON.parse(await file.text()),s=v.pilot;if(!['sirius-pilot-3','rook-meridian-pilot-3'].includes(v.format)||!['classic','register','free'].includes(s?.slot)||!systemByName(s.system)||!U.ships[s.ship]||!U.guns[s.gun]||!Number.isFinite(s.credits)||s.credits<0||!s.up||!Array.isArray(s.visited)||!Array.isArray(s.log)||!s.cargo||!s.gunOwned?.every(i=>U.guns[i])||!(s.chapter>=0&&s.chapter<=13))throw Error('This backup is not a recognized pilot record.');if(readStore(slotKey(s.slot),null)&&!confirm('Replace your '+s.slot+' pilot with this backup?'))return;localStorage.setItem(slotKey(s.slot),JSON.stringify(s));p=null;showHome();notify('Pilot restored. Choose the matching campaign to continue.')}catch(e){notify(e.message||'Unable to read pilot file.')}};input.click()}
 function doAction(action){if(!action)return;AudioDeck.unlock();let sep=action.indexOf(':'),a=sep<0?action:action.slice(0,sep),k=sep<0?'':action.slice(sep+1);
+ if(a==='retryhearth'){if(canRetryHearthLaunch())retryCordon();return}
  if(a==='valeround'){valeRoundAction(k);return}
  if(a==='tradehelm'){
   const offer=tradeHelmGuide();

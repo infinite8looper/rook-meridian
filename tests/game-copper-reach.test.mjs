@@ -776,13 +776,14 @@ test('Kade closes the lane at two kilometres and relief orders follow the ships 
  lead.pos=V.add(flag.pos,[3950,0,0]);call();const score=s.chase&&!s.incoming;
  lead.pos=V.add(flag.pos,[2400,0,0]);call();const report=radio.line;
  save();const stored=JSON.stringify(p);readStore=()=>JSON.parse(stored);startPilot('classic');s=escapeState();flag=escapeShip('flag');lead=escapeShip('cruiser0');
- lead.pos=V.add(flag.pos,[1450,0,0]);call();const rescue=s.phase;
+ lead.pos=V.add(flag.pos,[1450,0,0]);call();const resumed=s.phase==='siege'&&radio.line===report;
+ call();const rescue=s.phase;
  s.age=30;call();call();hurt(flag,1e6);const limit=flag.health/flag.maxHealth;
  call();const mayday=radio.line;call();updateEscapeFlight(3.1);const order=radio.line;
  const boats=world.filter(e=>e.boatIndex!==undefined);flight.pos=boats[0].pos.slice();interact(boats[0]);updateSalvageTractor(1.1);
  save();const secondSave=JSON.stringify(p);readStore=()=>JSON.parse(secondSave);startPilot('classic');s=escapeState();call();
  const replay=radio.line;call();call();`);
- assert.ok(run('held&&first&&score'));assert.equal(run('Math.round(initial)'),9211);
+ assert.ok(run('held&&first&&score&&resumed'));assert.equal(run('Math.round(initial)'),9211);
  assert.equal(run('report'),run('escapeRadio.incoming[1]'));assert.equal(run('rescue'),'rescue');
  assert.equal(run('limit'),.2);assert.equal(run('mayday'),run('escapeRadio.codeRed[1]'));assert.equal(run('order'),run('escapeRadio.abandon[1]'));
  assert.ok(run("boats.length===3&&s.boats[0].aboard&&world.filter(e=>e.boatIndex!==undefined&&!e.dead).length===2"));
@@ -916,6 +917,30 @@ test('academy transmissions repeat an interrupted recording after reload before 
  const restarted=radio.flightOrder==='contact'&&a.heard.length===0;radio.time=0;playFlightOrders(a,escapeRadio);
  const coverage=radio.flightOrder==='cover'&&a.heard.join(',')==='contact';radio.time=0;playFlightOrders(a,escapeRadio);`);
  assert.ok(run("restarted&&coverage&&a.calls.length===0&&a.heard.join(',')==='contact,cover'"));
+});
+
+test('delayed academy radio drops fallen speakers and Ward reports both flanks before signing off',()=>{
+ for(const safe of [0,1,2]){
+  const run=game(true);academyPilot(run);
+  run(`escapePhase('dust');a.farewell=true;a.retired=true;a.flank=2;
+   queueFlightOrders(a,'fourCover','fiveCover','cover');
+   for(let i=0;i<2;i++){
+    if(i<${safe})a.safe.push(i);
+    else {s.lost.push('flank'+i);academyWingLost(escapeShip('flank'+i),s)}
+   }
+   const lines=[];let lastCall;
+   for(let i=0;i<3200&&!a.heard.includes('lab');i++){
+    updateRadio(.05);updateEscapeFlight(.05);
+    if(radio?.flightOrder&&radio.flightOrder!==lastCall){
+     lastCall=radio.flightOrder;lines.push([lastCall,radio.speaker,!!s.wardAway]);
+    }
+   }`);
+  const heard=Array.from(run('a.heard')),report=['bothLost','lost','survived'][safe];
+  assert.ok(heard.includes('lab')&&heard.includes(report)&&heard.indexOf(report)<heard.indexOf('part'));
+  assert.ok(run("lines.every(([,speaker,away])=>!away||speaker!=='Ward')"));
+  if(safe<2)assert.ok(run("lines.every(([,speaker])=>!speaker.startsWith('Larch'))"));
+  else assert.ok(heard.includes('fourCover')&&heard.includes('fiveCover'));
+ }
 });
 
 test('Cresset survivors and personal evidence reach Beckford without exposing a premature news warrant',()=>{

@@ -219,7 +219,18 @@ function moveCordonFlight(e,s,dt){
    e.flyby??=cordonFlyby.map(xyz=>V.add(slateSurveyPoint(...xyz),e.wingOffset));
    const [a,b,c,d]=e.flyby,ab=V.mix(a,b,t),bc=V.mix(b,c,t),cd=V.mix(c,d,t);
    const point=V.mix(V.mix(ab,bc,t),V.mix(bc,cd,t),t);
-   steerPatrol(e,point,600,dt);return true;
+   if(!e.cordonFit){steerPatrol(e,point,600,dt);return true}
+   // Unfold the five launch slots into two trailing pairs through the
+   // bend. Use the actual curve tangent so the wing turns with Kite One.
+   const slot=e.passSlot,pair=Math.ceil(slot/2);
+   const spread=smoothStep(clamp(t*3,0,1));
+   const der=V.sub(V.mix(bc,cd,t),V.mix(ab,bc,t));
+   const attitude=V.basis(Math.atan2(der[0],der[2]));
+   const lag=pair===2?152:60;
+   const echelon=mountToWorld([slot%2?45*pair:-45*pair,2*pair,-lag],V.sub(point,e.wingOffset),attitude,1);
+   const aim=pair?V.mix(point,echelon,spread):point;
+   steerPatrol(e,aim,600,dt);
+   e.roll=-.43*spread*smoothStep(clamp((1-t)*5,0,1));return true;
   }
  }else if(!e.cordonWing.includes('reserve')&&s.orbitAge<(e.cordonWing==='Red'?60:e.cordonWing==='Blue'?90:e.cordonFit?0:30)&&!e.aggressed){
   e.vel=[0,0,0];return true;
@@ -242,7 +253,7 @@ function escapeObjective(){
 function buildEscape(){
  const s=escapeState(),{at}=escapeGeometry(),academy=laneRoutePort('West Point Military Academy');
  if(p.hearthSurvey&&s.phase==='launch'&&!s.launchPilot){
-  s.launchPilot=shortcutCheckpoint();flight.cordonHelm=true;
+  s.launchPilot=cordonPilotRecord();flight.cordonHelm=true;
  }
  escapeActor('kade','Nami Kade',6,s.origin||(p.hearthSurvey?slateSurveyPoint(-33342,0,-28549):V.add(flight.pos,[60,32,68])),480,{vesselClass:'Security escort',...(p.mission.commandVariant?{...issueKadeCommand(),faction:'Liberty Security Force'}:{})});
  if(!s.academyRun?.muster&&!['relay','dust'].includes(s.phase)){
@@ -278,17 +289,31 @@ function markBeckfordApproach(s){
  if(old){Object.assign(old,{name,pos});return}
  add('beacon',name,pos,{mission:true,beckfordFix:true,r:8,scale:2});
 }
-function escapePhase(phase){
+function escapePhase(phase,call){
  const s=escapeState();snapshotEscape();s.phase=phase;s.age=0;s.cue=0;s.leg=0;
+ delete s.cordonCall;
  if(phase==='academy'&&p.cressetSurvey)s.academyRun={muster:false,flank:0,exposed:0,reserves:[],safe:[],heard:[],calls:[]};
  buildEscape();selectEscapeObjective();
+ if(call)startCordonCall(s,call);
  if(s.academyRun&&['academy','relay'].includes(phase))markAcademyCheckpoint(s);
  save();
 }
 function escapeCall(key){const [actor,line]=escapeRadio[key];say(line,actor,1)}
+// The cue cursor records dispatch, not delivery. Keep just the active take
+// until the last syllable, including its playback position on Continue.
+function resumeCordonCall(s){
+ if(s.cordonCall)playFlightOrders(s.cordonCall,escapeRadio,null,book=>{if(s.cordonCall===book)delete s.cordonCall});
+}
+function startCordonCall(s,key){
+ if(s.academyRun){
+  queueFlightOrders(s.academyRun,key);playFlightOrders(s.academyRun,escapeRadio);return;
+ }
+ if(!p.hearthSurvey){escapeCall(key);return}
+ s.cordonCall={calls:[key],heard:[]};resumeCordonCall(s);
+}
 function escapeSequence(cues){
- const s=escapeState(),cue=cues[s.cue];if(!cue||s.age<cue[0]||radio?.priority>=1&&radio.time>0)return;
- escapeCall(cue[1]);s.cue++;save();
+ const s=escapeState(),cue=cues[s.cue];if(!cue||s.cordonCall||s.age<cue[0]||radio?.priority>=1&&radio.time>0)return;
+ startCordonCall(s,cue[1]);s.cue++;save();
 }
 function cordonClosed(e){
  if(e?.kind!=='lane'||!step()?.escapeFlight||p.system!=='New York')return false;
@@ -482,6 +507,34 @@ function cordonCheckpoint(){
  const s=p?.mission?.escapeFlight;
  return p?.hearthSurvey&&step()?.escapeFlight&&s?.launchPilot&&['launch','siege','rescue'].includes(s.phase);
 }
+function canRetryHearthLaunch(){
+ const s=p?.mission?.escapeFlight,point=s?.launchPilot;
+ return mode==='dead'&&page==='loss'&&p?.hearthSurvey&&step()?.escapeFlight&&p.system==='New York'&&
+  !!s?.academyCheckpoint&&['academy','relay','dust'].includes(s.phase)&&point?.stores?.hull>0&&
+  Array.isArray(point.pos)&&point.pos.length===3&&point.pos.every(Number.isFinite);
+}
+// A hull hit can also collapse the projector, disable the shield or destroy
+// a fitted weapon. Restore the copies and their wear from the same moment.
+const cordonPilotFields=['gun','mounts','turretMounts','gunStock','gunOwned','gunWear','shieldRecovery','shieldCharge','projectorIntegrity','log'];
+function cordonPilotRecord(){
+ const point=shortcutCheckpoint();
+ point.equipment=JSON.parse(JSON.stringify(Object.fromEntries(cordonPilotFields.map(k=>[k,p[k]]))));
+ return point;
+}
+function restoreCordonFlight(point){
+ radio=null;AudioDeck.stopVoice();releaseInputs();warp=null;stack.length=0;
+ if(point.equipment){
+  const fields=JSON.parse(JSON.stringify(point.equipment));
+  for(const key of cordonPilotFields){
+   if(Object.hasOwn(fields,key))p[key]=fields[key];else delete p[key];
+  }
+ }else if(escapeState().phase==='launch'){
+  // Legacy launch recordings predate the journal snapshot.
+  p.log=p.log.filter(line=>!/^(Hearth warrant ·|Hearth blockade ·|Resolute · recovered|Academy lane ·|Larch (Four|Five) broke contact)/.test(line));
+ }
+ p.loc=point;spawnLocal(true);restoreShortcutPilot(point);
+ flight.cordonHelm=true;enterFlight();selectEscapeObjective();save();
+}
 // Juniper's approach is just outside the academy patrol radius. A fast
 // pilot can be waiting there when Kade diverts. Keep both ends of the
 // engagement valid through the turn back, including after Continue.
@@ -491,12 +544,10 @@ function cordonClearance(){
 }
 function retryCordon(){
  const {launchPilot,paid}=escapeState();
- world=world.filter(e=>!e.escapeRole&&e.boatIndex===undefined&&!e.mission);
- bolts=[];beamShots=[];eventsFX=[];transit=null;radio=null;AudioDeck.stopVoice();
- delete p.mission.escapeFlight;delete flight.leftCordon;delete p.havenWarrant;
- flight.localCourse=null;restoreShortcutPilot(launchPilot);enterFlight();
- const s=escapeState();s.launchPilot=launchPilot;s.paid=paid;flight.cordonHelm=true;
- buildStage(false);selectEscapeObjective();save();notify('Hearth launch restored');
+ delete p.mission.escapeFlight;delete p.havenWarrant;
+ // Keep the kill and salvage receipts spent across both retries.
+ const s=escapeState();s.launchPilot=launchPilot;s.paid=paid;
+ restoreCordonFlight(launchPilot);notify('Hearth launch restored');
 }
 function escapeLoss(e,credit){
  if(!e.escapeRole||!step()?.escapeFlight)return false;
@@ -504,7 +555,7 @@ function escapeLoss(e,credit){
  if(['kade','ward','cruiser0'].includes(role)){
   world=world.filter(q=>!q.escapeRole);bolts=[];const phase=s.phase;
   s.lost=s.lost.filter(id=>id!=='flag'&&id!=='kade'&&id!=='ward'&&id!=='cruiser0');
-  s.ships={};s.age=0;s.cue=0;const anchor=phase==='relay'?laneRoutePort('West Point Military Academy'):phase==='dust'?laneRoutePort('Cresset Relay'):escapeGeometry().ring;
+  s.ships={};s.age=0;s.cue=0;delete s.cordonCall;const anchor=phase==='relay'?laneRoutePort('West Point Military Academy'):phase==='dust'?laneRoutePort('Cresset Relay'):escapeGeometry().ring;
   flight.pos=V.add(anchor.pos,[0,190,200]);s.origin=V.add(flight.pos,[60,15,60]);
   buildEscape();selectEscapeObjective();save();notify(e.name+' lost · escort checkpoint restored.');return true;
  }
@@ -581,6 +632,7 @@ function exitEscapeLane(entry){
 }
 function updateEscapeFlight(dt){
  const s=escapeState();s.age+=dt;
+ resumeCordonCall(s);
  if(s.boats&&['rescue','academy'].includes(s.phase)){
   for(const e of world)if(e.boatIndex!==undefined&&!e.dead){
    if(e.tractor?.haul==null)e.pos=V.add(e.pos,V.mul(e.vel,dt));
@@ -607,7 +659,7 @@ function updateEscapeFlight(dt){
   if(s.pursuit&&kade&&cruiser){
    const range=dist(kade.pos,cruiser.pos);
    if(range<=2500&&!s.closing){s.closing=true;save()}
-   if(range<=2000){s.relieved=true;s.larchFittings=true;escapePhase('siege');escapeCall('divert')}
+   if(range<=2000){s.relieved=true;s.larchFittings=true;escapePhase('siege','divert')}
   }
  }else if(p.hearthSurvey&&s.phase==='siege'){
   const flag=escapeShip('flag'),lead=escapeShip('cruiser0'),kade=escapeShip('kade');
@@ -616,7 +668,7 @@ function updateEscapeFlight(dt){
   if(flag&&lead&&dist(lead.pos,flag.pos)<=2500)s.incoming=true;
   if(s.larchFittings&&!s.larchAllied&&flag&&lead&&dist(lead.pos,flag.pos)<=1500){s.larchAllied=true;save()}
   if(s.sawFlag&&s.cue<2||s.incoming&&s.cue===2)escapeSequence([[0,'ship'],[0,'circle'],[0,'incoming']]);
-  if(s.cue===3&&flag&&lead&&dist(lead.pos,flag.pos)<=1500&&!radio?.time){escapePhase('rescue');escapeCall('ward')}
+  if(s.cue===3&&flag&&lead&&dist(lead.pos,flag.pos)<=1500&&!radio?.time)escapePhase('rescue','ward');
  }else if(s.phase==='launch'){
   escapeSequence([[0,'depart'],[10,'arrest']]);
   if(s.cue===2&&!p.havenWarrant){p.havenWarrant=true;log('Hearth warrant · naval and police berths are closed to my transponder.');save()}
@@ -628,7 +680,7 @@ function updateEscapeFlight(dt){
  }else if(s.phase==='rescue'){
   escapeSequence([[9,'greyfin'],[22,p.striderReply==='duty'?'duty':'freedom']]);
   if(p.hearthSurvey)updateResoluteDistress(s,dt);
-  if(s.cue===2&&!escapeShip('flag')&&(p.hearthSurvey?!radio?.time:s.age>=35)){escapePhase('academy');escapeCall('clear')}
+  if(s.cue===2&&!escapeShip('flag')&&(p.hearthSurvey?!radio?.time:s.age>=35))escapePhase('academy','clear');
  }else if(s.phase==='academy'){
   if(!s.academyRun)escapeSequence([[9,'answer']]);
  }else if(s.phase==='relay'){
@@ -657,6 +709,12 @@ function updateEscapeFlight(dt){
   }
  }
 }
+function towingResoluteCrew(){
+ if(flight.tractorTargets?.size)for(const e of flight.tractorTargets){
+  if(e.boatIndex!==undefined&&!e.dead&&e.tractor)return true;
+ }
+ return false;
+}
 // Keep the ship, waypoint and stage on the command. When the warrant
 // diverts the flight, an old Juniper action must not chase the flagship.
 function escapeHelmControl(){
@@ -677,6 +735,9 @@ function escapeHelmControl(){
   return order('goto','Approach Juniper',escapeObjective());
  }
  if(phase==='siege'&&p.hearthSurvey)return order('wing','Form up with Kade',kade);
+ if(phase==='rescue'&&s.distress&&target()?.escapeRole==='flag'&&flight.auto===target().id){
+  return order('manual','Release tracking',target());
+ }
  if((phase==='rescue'||phase==='academy')&&s.boats?.some(b=>!b.aboard)){
   const e=target();
   if(e?.boatIndex!==undefined&&!e.dead&&!e.tractor&&sensorVisible(e)){
@@ -687,6 +748,8 @@ function escapeHelmControl(){
    const boat=nearestLifeboat();
    if(boat)return control('locate','Locate lifeboat',boat);
   }
+  // Keep the tractor button from turning into a lane order mid-pull.
+  if(phase==='academy'&&towingResoluteCrew())return;
  }
  if(phase==='academy'||phase==='relay'){
   if(run?.pendingDock)return;
@@ -719,15 +782,30 @@ function escapeOrders(){
   const a=s.academyRun;
   if(a.secondRide)return ['Escape to Cresset Relay.','Stay on the beam through the dust.'];
   const pilot=a.flank?'Five':'Four';
-  return [a.open?'Couple to the Cresset lane.':'Cross the academy approach with Kade.',a.flank<2?'Optional · stay near Larch '+pilot+' and draw patrol fire.':'The covering flight has broken contact.'];
+  const hint=a.flank<2?'Optional · hit patrols near Larch '+pilot+'. Stay within 1.3 km for 5 s.':
+   a.safe.length===2?'Larch Four and Five are clear.':!a.safe.length?'Both Larch escorts are down.':
+   a.safe.includes(0)?'Larch Four is clear. Five is down.':'Larch Five is clear. Four is down.';
+  return [a.open?'Couple to the Cresset lane.':'Cross the academy approach with Kade.',hint];
  }
  if(phase==='launch')return ['Approach Juniper with Kade.',s.pursuit?'Warrant issued · Stay with Kade and listen for a diversion.':'Objective (N) → Go To (F2) · Listen for Kade’s call.'];
  if(phase==='siege')return ['Survive the naval cordon.',p.hearthSurvey&&getE(flight.auto)===escapeShip('kade')&&flight.autoMode==='formation'?
   'On Kade’s wing · Evade the Resolute and watch your shields.':'The Resolute blocks the academy ring · Stay near Kade until help arrives.'];
  if(phase==='academy'&&transit?.lane)return ['Escape through the academy lane.','Stay coupled. Ward and Kade will follow.'];
- if((phase==='rescue'||phase==='academy')&&s.boats?.some(b=>!b.aboard))
-  return [phase==='academy'?'Escape through the academy lane.':'Break the blockade with Strider.',lifeboatReceiver()?
-   'Lifeboats · Shift + N or Controls → Nav · tractor within 1.5 km.':'Optional · tractor the drifting lifeboats within 1.5 km.'];
+ const breakingUp=phase==='rescue'&&s.distress&&s.distress!=='finished';
+ if(breakingUp&&!s.boats?.length)return ['Break away from the Resolute.',
+  getE(flight.auto)?.escapeRole==='flag'?'Free flight (Esc) · turn clear of the battleship.':'Watch your shields. Stay clear of the explosion.'];
+ if((phase==='rescue'||phase==='academy')&&s.boats?.length){
+  const aboard=s.boats.filter(b=>b.aboard).length,crews=aboard+'/'+s.boats.length+' crews aboard';
+  const title=phase==='academy'?'Escape through the academy lane.':breakingUp?'Stay clear of the Resolute · '+crews:'Optional rescue · '+crews;
+  if(aboard<s.boats.length){
+   if(towingResoluteCrew())return [title,'Reeling in lifeboats · stay within 1.5 km until pickup.'];
+   if(lifeboatReceiver())return [title,'Lifeboats · Shift + N or Controls → Nav · tractor within 1.5 km.'];
+   if(target()?.boatIndex!==undefined)return [title,'Tractor within 1.5 km · B collects all nearby cargo and crews.'];
+   return [title,'Optional lifeboats · B within 1.5 km or Contacts (L) → Loot → Go to contact.'];
+  }
+  if(breakingUp)return [title,'Stay back through the explosion. Wait for the academy lane.'];
+  if(phase==='rescue')return [crews,'Wait for the academy lane to clear.'];
+ }
  if(phase==='rescue')return ['Break the blockade with Strider.','Attack the Resolute or draw fighters away from the cruisers.'];
  if(phase==='academy')return ['Escape through the academy lane.',flight.autoMode==='dock'&&flight.auto===escapeObjective()?.id?'Approaching the coupling ring.':'Objective (N) → Dock (F3) with the marked ring.'];
  if(phase==='relay')return ['Take the Cresset trade lane.','Cover the flank ships or run for the old relay.'];
