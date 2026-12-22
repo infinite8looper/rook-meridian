@@ -32,6 +32,8 @@ try{
  for(const [folder,key,expected] of [[home,'home','pie'],[waiting,'waiting','ferry']]){
   await include(join(folder,'letter.json'),key,'Jori · '+(key==='home'?'Home for supper':'At the terminal'),'Listen to Jori. Read the flight plan again and decide whether to fit the rescue cradle.',p=>p.mission?.departure?.message&&p.paleWatch.openedGreeting===expected,true);
  }
+ await include(join(home,'continued.json'),'kez','Hearth · A visitor at the ladder','Kade has a signed copy. Stay by the ship, ask Kez about the ladder or the buyer and check what you take away.',
+  p=>p.mission?.departure?.room==='accepted'&&p.mission.departure.line===0,true);
  await reviewStarts(site,starts);
  await writeFile(join(site,'rounds-starts.json'),JSON.stringify(starts.map(s=>s.id)));
  console.log('Prepared',starts.map(s=>s.id).join(', '));

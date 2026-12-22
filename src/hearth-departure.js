@@ -289,7 +289,7 @@ function showDeparturePad(){
   if(!s.message)actions+=button(p.bunkRail?.copy?'Read the fitter’s order':p.bunkRail?'Finish the pencil rubbing':'Examine the watch sheet','departure:paper','act');
  }
  if(offer)backdrop.style.backgroundImage='linear-gradient(0deg,#051018 0%,transparent 42%),url("'+art+'")';
- ui.className=offer?'hearth-meeting apron-offer':'hearth-meeting dialogue-stage';
+ ui.className=offer?'hearth-meeting apron-offer':'hearth-meeting dialogue-stage departure-apron';
  const frame=offer?'':'<img class="dialogue-frame" data-shot="'+shot+'" src="'+art+'" alt="'+esc(apronShotDescription[shot])+'">';
  const name=speaker==='Freeport survivor'?'Kez Marr':speaker==='Shear One'?'Concord patrol officer':speaker;
  const slip=s.room==='ledger'&&s.line===0&&p.greyfinTrace?.signed?'<aside class="timing-strip">I lay the patrol strip beside the casualty roll. Strider signed it yesterday. According to Records, his hand has been still for five years.</aside>':

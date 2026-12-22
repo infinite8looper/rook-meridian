@@ -4,13 +4,14 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const src=readFileSync(new URL('../src/sphere-film-sound.js',import.meta.url),'utf8');
 const audioFolder=new URL('../assets/audio/sphere-film/',import.meta.url);
 const cueStarts=[1.875,2.5,3.437,4.059,6.812,13,16.812,18.062,21.187,22.593,25.75,38.875,40.784,44.846,51.342,52.155,55.062,57.092,59.062,65.059,67.905,71.28];
 function speakerLines(){return JSON.parse(vm.runInNewContext(src+'\nJSON.stringify(sphereFilmLines)'))}
 function decoded(name){
- const raw=execFileSync('ffmpeg',['-v','error','-i',new URL(name+'.mp3',audioFolder).pathname,'-ar','4000','-ac','1','-f','f32le','-'],{maxBuffer:4*1024*1024});
+ const raw=execFileSync('ffmpeg',['-v','error','-i',fileURLToPath(new URL(name+'.mp3',audioFolder)),'-ar','4000','-ac','1','-f','f32le','-'],{maxBuffer:4*1024*1024});
  return new Float32Array(raw.buffer,raw.byteOffset,raw.length/4);
 }
 function rms(samples,from,to){

@@ -131,6 +131,7 @@ h2{font-size:1.2em;margin:1em 0 .3em}section{margin-top:2.5em;border-top:1px sol
             ("ledger", "Read the casualty roll"),
             ("home", "Jori at home"),
             ("waiting", "Jori at the terminal"),
+            ("kez", "Meet Kez Marr"),
         ]
         if key in menu
     )
