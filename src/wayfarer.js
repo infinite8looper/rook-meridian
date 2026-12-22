@@ -140,6 +140,7 @@ function outlawFix(){
  return laneRoutePort('Mactan Base').pos;
 }
 function buildOutlawGroup(){
+ if(p.system==='Magellan')motorCast.preload(['lookout']);
  const s=outlawState(),leg=s.leg,fix=outlawFix(),at=(x,y,z)=>V.add(fix,[x,y,z]);
  if(s.raid){
   buildLanternRaid(s);restoreLanternHeavyRounds(s);

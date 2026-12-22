@@ -5,7 +5,10 @@
 const hearthBenchLamps=[[93.76,1.927,2.137,.50],[93.76,1.751,4.178,.65]];
 
 function buildHearthBench({mesh,box,tube,join,cap,quad,panel},atlas){
+ // Keep each rigid fixture identifiable for camera registration.
+ // Offsets identify the first position component, not a vertex number.
  const m=mesh(),top=.9785,turn=2*Math.PI;
+ m.fixtures={};
  m.closedSolids=true;m.surfaceAtlas=atlas;m.canvasTileScale=.209;
  const steel='#666362',lip='#9a8875',brass='#b18151',iron='#36302d',black='#1f1c1b';
  const rand=seeded('Hearth handover bench');
@@ -115,6 +118,7 @@ function buildHearthBench({mesh,box,tube,join,cap,quad,panel},atlas){
   const stroke=(u,v)=>[x+dx*u-v*dz*w/L,y,z+dz*u+v*dx*w/L];
   quad(m,stroke(0,0),stroke(.34,1),stroke(1,0),stroke(.47,-.27),tone);
  }
+ m.fixtures.case=m.p.length;
  // Compact steel tool case. The hinges face the two mechanics, catches
  // and keepers face the viewer. Peaks of the rolled rim have lost paint.
  const cx=4.274,cz=2.331,w=.366,d=.346,caseStart=m.p.length;
@@ -163,6 +167,7 @@ function buildHearthBench({mesh,box,tube,join,cap,quad,panel},atlas){
   m.p[i]=cx+ca*x-sa*z;m.p[i+2]=cz+sa*x+ca*z;
   m.n[i]=ca*nx-sa*nz;m.n[i+2]=sa*nx+ca*nz;
  }
+ m.fixtures.bearing=m.p.length;
  // Bearing with a visible cage, races, polished bevels and dark centre.
  const bx=4.301,bz=2.764;
  for(const [r,R] of [[.03,.041],[.052,.064]]){
@@ -199,6 +204,7 @@ function buildHearthBench({mesh,box,tube,join,cap,quad,panel},atlas){
    rod(b,end,.00068,'#94836b',4);
   }
  }
+ m.fixtures.cup=m.p.length;
  // Brushed steel cup. Keep the inner wall, rolled rim and pooled dark tea
  // distinct even in profile. The welded bail opens to the right.
  lathe(mx,mz,[[top,.055],[.986,.059,iron],[.991,.06,steel],[.993,.058,lip],
@@ -215,6 +221,7 @@ function buildHearthBench({mesh,box,tube,join,cap,quad,panel},atlas){
    return [mx+r*Math.cos(a+w*u),Y,mz+r*Math.sin(a+w*u)]};
   quad(m,chip(0,.2),chip(.33,1),chip(1,.76),chip(.85,0),rand()<.47?'#806d5f':'#3b3331');
  }
+ m.fixtures.tray=m.p.length;
  // Pressed tool tray. Walk from the outer wall, over the rolled lip and
  // down into the well. Wind the inside backwards so both sides render.
  const well=top+.011,px=4.263,pz=4.086;
@@ -294,6 +301,7 @@ function buildHearthBench({mesh,box,tube,join,cap,quad,panel},atlas){
  guard(lx,1.214,lz,.054,.104,true);
  cylinder(lx,1.3,lz,.016,.008,brass,10);
  for(const [worldX,y,z] of hearthBenchLamps){
+  m.fixtures[z<tz?'left':'right']=m.p.length;
   const x=worldX-motorPoolOrigin[0],side=z<tz?-1:1,s=z+.163*side;
   const r=side<0?.074:.059,h=side<0?.193:.164;
   guard(x,y,z,r,h);

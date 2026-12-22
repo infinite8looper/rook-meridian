@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {game} from '../scripts/game-vm.mjs';
 const files={
@@ -43,6 +44,55 @@ function bench(){
  })()`);
  return {run,stage,models};
 }
+test('the eight equipment recordings drive only their own speaker, including lip closures',()=>{
+ const run=game(),takes=run('hearthMotorPhones');
+ const lines=run(`[...hearthMeetings.outfit,hearthCounterLines.offer,
+  ...Object.values(hearthConcerns).map(c=>['Kade',c.returnLine])]`);
+ assert.equal(Object.keys(takes).length,8);
+ const clip=run('(speaker,line)=>VoiceBank.clips[VoiceBank.key(line,speaker)]');
+ const pose=run(`(()=>{
+  p=newPilot('classic');spawnLocal();p.hearthConcern='lonner';
+  return (speaker,line,age)=>motorPoolParty({outfit:hearthMeetings.outfit.length},
+   {speaker,line,age,clock:age+4.2}).cast.filter(a=>a.restHands);
+ })()`);
+ for(const [speaker,line] of lines){
+  const file=clip(speaker,line),take=takes[file];
+  assert.ok(take,line);
+  assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'),take.hash);
+  let peak=0;
+  for(const [i,[start,phone]] of take.phones.entries()){
+   const end=take.phones[i+1]?.[0]??take.seconds*100;
+   assert.ok(end>start&&run('senetPhoneFamily')[phone],file+' '+phone);
+   const actors=pose(speaker,line,(start+end)/200);
+   const talking=actors.find(a=>a.role===(speaker==='Kade'?'kade':'rook'));
+   assert.ok(talking.speech&&Object.values(talking.speech).every(Number.isFinite),line);
+   peak=Math.max(peak,talking.jaw);
+   assert.equal(actors.find(a=>a!==talking).jaw,0);
+  }
+  assert.ok(peak>.15,line);
+ }
+ const spoken=age=>pose('Kade',run('hearthConcerns.lonner.returnLine'),age).find(a=>a.role==='kade');
+ for(const age of [.50,.98,1.15]){
+  assert.ok(spoken(age).speech.press>.65&&spoken(age).jaw<.01,'seal the P at '+age);
+ }
+ const vowel=spoken(1.06);
+ assert.ok(vowel.jaw>.16&&vowel.speech.spread>.3);
+ assert.deepEqual(spoken(1.06).speech,vowel.speech);
+});
+
+test('the story cuts to the pilots on handing over the key and preserves manual inspection',()=>{
+ for(const skip of [false,true]){
+  const run=game();
+  run(`p=newPilot('classic');spawnLocal();beginHearthRecruitment();
+   hearthAction('skip');hearthAction('lonner');stationPage('outfit');`);
+  run(skip?"hearthAction('skip')":"for(const line of hearthMeetings.outfit)hearthAction('next')");
+  assert.equal(run('p.recruitment.bayView'),'pair');
+  run("renderMotorPool(2.1);hearthAction('view-bench')");
+  assert.equal(run('p.recruitment.bayView'),'bench');
+  assert.equal(run('motorPoolVisit.age'),2.1);
+ }
+});
+
 test('advancing dialogue and restoring a pilot preserve the ongoing transfer while the voice restarts',()=>{
  const run=game();
  const take=run(`age=>{
@@ -263,10 +313,12 @@ test('the finger pads meet the enamel and carry the same shadow across the slide
 test('the bench and rotated tag reuse one WebGL light upload without replacing hull relief',()=>{
  const {run,stage}=bench(),{room}=stage(1.9,4);
  const result=run(`room=>{
-  const uploads=[],views=[],bindings=[];
-  let unit=0;
+  const uploads=[],views=[],bindings=[],targets=[];
+  let unit=0,bound;
   const gl=new Proxy({TEXTURE2:2,TEXTURE3:3,activeTexture:v=>unit=v,createBuffer:()=>({}),
-   createTexture:()=>({}),texSubImage2D:()=>uploads.push(unit),bindTexture:(target,texture)=>{
+   createTexture:()=>({}),texImage2D:()=>targets.push(bound),
+   texSubImage2D:()=>{uploads.push(unit);targets.push(bound)},bindTexture:(target,texture)=>{
+    bound=texture;
     if(unit===2)bindings.push(texture)
    },uniform4f:(key,...v)=>{if(key==='deckLightUV')views.push(v)}},{get:(o,k)=>o[k]??(()=>{})});
   const r=Object.assign(Object.create(SpaceRenderer.prototype),{
@@ -278,9 +330,11 @@ test('the bench and rotated tag reuse one WebGL light upload without replacing h
   r.mesh('desk',mesh,motorPoolOrigin,1,V.basis(),17,'#ffffff',null,map);
   r.mesh('tag',mesh,room.tag,1,V.basis(.22),0,'#ffffff',null,map);
   r.mesh('other',mesh,[0,0,0],1,V.basis(),0);
-  return {uploads,views,bindings};
+  return {uploads,views,bindings,targets,expected:r.surfaceLights.get(map.layer).texture};
  }`)(room);
  assert.equal(result.uploads.join(','),'3');
+ assert.equal(result.targets.length,2);
+ for(const target of result.targets)assert.equal(target,result.expected,'shadow allocation and upload must target the contact texture');
  assert.ok(result.bindings.filter(name=>name==='art/material-hull-surface.webp').length>=2);
  const [desk,tag,other]=result.views;
  assert.ok(Math.abs(desk[0]+(room.tag[0]-90)*desk[2]-tag[0])<1e-6);
@@ -366,11 +420,17 @@ test('hardware poses match the software silhouettes and hand shadows without str
  })()`);
  for(const age of [.09,2.94,3.55,4.8,5.2,5.4]){
   const {room}=stage(age,age===.09?4.65:age===3.55?3.18:6,age<5);
-  room.cast=room.cast.map(a=>({...a,jaw:.64}));
+  room.cast=room.cast.map(a=>({...a,jaw:.64,speech:{round:.32,spread:.28,lipRaise:.39,bite:.11,press:.21}}));
   const actors=room.cast;
   assert.equal(actors.length,3);
   const ref={};
   for(const a of actors){
+   if(age===2.94&&a.role==='kade'){
+    const {chest,belt}=JSON.parse(readFileSync('docs/reference/motor-pool/fit.json')).kade;
+    const key=JSON.parse(readFileSync('docs/reference/motor-pool/portraits.json')).kade.attention;
+    a.marks={arms:[],chest,belt:[93+belt[0],belt[1],3+belt[2]],head:key.slice(0,3),neck:key.slice(3)};
+    a.speech.tongue=.73;
+   }
    cast.draw(a,room.age,run('renderer'));
    ref[a.role]=models[a.role].mesh.p.slice();
   }
@@ -379,7 +439,13 @@ test('hardware poses match the software silhouettes and hand shadows without str
   for(const a of actors){
    uploads.length=draws.length=0;
    cast.draw(a,room.age,r);
-   const {p,castBatches,castRig:{controls,rows,stream}}=models[a.role].device;
+   const {p,panelUV,castBatches,castRig:{controls,rows,stream}}=models[a.role].device;
+   const fields=panelUV?21:18,stride=fields*4;
+   assert.equal(rows[8],panelUV?1:0);
+   if(a.marks?.neck){
+    assert.ok(rows[9]>1.59&&rows[10]>50);
+    assert.ok(Math.abs(rows[11]-.73)<1e-6);
+   }else assert.equal(rows[10],0);
    assert.equal(rows.length,402*4);
    // Each blink completes the travel measured at its own lid margin.
    if(age===.09&&a.role==='rook')assert.ok(Math.abs(controls[3]-.0078)<1e-6);
@@ -389,22 +455,35 @@ test('hardware poses match the software silhouettes and hand shadows without str
    assert.ok(uploads.includes(rows)&&uploads.includes(controls));
    if(age!==.09&&!(age===5.2&&a.role==='clerk'))assert.equal(uploads.length,2);
    else{
-    const packed=uploads.find(t=>t.length===p.length*6);
+    const packed=uploads.find(t=>t.length===p.length/3*fields);
     assert.ok(packed);
-    for(let i=0;i<stream.length;i+=157)assert.equal(packed[18*Math.floor(i/6)+12+i%6],stream[i]);
+    for(let i=0;i<stream.length;i+=157)assert.equal(packed[fields*Math.floor(i/6)+12+i%6],stream[i]);
+    if(panelUV)for(let i=0;i<panelUV.length;i+=157)assert.equal(packed[fields*Math.floor(i/3)+18+i%3],panelUV[i]);
    }
    assert.equal(draws.length,castBatches.length);
    castBatches.forEach(([base],i)=>{
-    assert.deepEqual([...draws[i].aSpeech],[72,base*72+48]);
-    assert.deepEqual([...draws[i].aSpeechN],[72,base*72+60]);
+    assert.deepEqual([...draws[i].aSpeech],[stride,base*stride+48]);
+    assert.deepEqual([...draws[i].aSpeechN],[stride,base*stride+60]);
+    if(panelUV)assert.deepEqual([...draws[i].aPanel],[stride,base*stride+72]);
    });
    let worst=0;
    for(let i=0,j=0;i<p.length;i+=3,j+=6){
-    const face=p[i+1]>1.32,x=p[i]+(face?0:controls[1]*stream[j+3]);
-    const y=p[i+1]+(face?-controls[2]*stream[j+3]-controls[3]*stream[j+4]:controls[1]*stream[j+4]);
+    const face=p[i+1]>1.32;
+    let x=p[i]+(face?0:controls[1]*stream[j+3]);
+    let y=p[i+1]+(face?-controls[2]*stream[j+3]-controls[3]*stream[j+4]:controls[1]*stream[j+4]);
     const finish=Math.round(stream[j+5]);
     if(finish!==models[a.role].finish[i/3])assert.fail('material changed under articulation');
-    const z=p[i+2]+(face?0:controls[1]*(stream[j+5]-finish)),w=stream[j+2];
+    let z=p[i+2]+(face?0:controls[1]*(stream[j+5]-finish)),w=stream[j+2];
+    if(face&&panelUV){
+     const d=controls[3]*stream[j+4];
+     z+=d*(p[i+1]-rows[9]-.5*d)*rows[10];
+     const lift=rows[11]*4*(stream[j+5]-finish);
+     y+=.0045*lift;z+=.003*lift;
+     const lip=panelUV[i+2],upper=p[i+1]>1.609;
+     x+=panelUV[i]*(upper?rows[1]:rows[0]+.62*rows[2]-.35*rows[3])-(p[i]-rows[7])*Math.abs(lip)*rows[3]*.22;
+     y+=panelUV[i+1]*rows[+upper]-lip*rows[4]*.001+Math.max(0,lip)*rows[6]*.002-Math.min(0,lip)*rows[5]*.003;
+     z+=Math.abs(lip)*(.005*rows[3]-.002*rows[0])+Math.min(0,lip)*rows[5]*.002-controls[2]*stream[j+3]*.31;
+    }
     for(let k=0;k<3;k++){
      const u=12*stream[j]+4*k,v=12*stream[j+1]+4*k;
      const d=rows[u]*x+rows[u+1]*y+rows[u+2]*z+rows[u+3];
@@ -434,12 +513,17 @@ test('measured joints stay connected, bracing hands stay planted and both sleeve
    previous[role]=dir;
    for(const {side,s,e,w,k,a} of bones){
     const arm=side<0?2:8;
-    for(const [id,landmark] of [[arm,e],[arm+1,w],[arm+3,k],[arm+4,a]]){
-     const error=gap(point(frames[id],landmark),point(frames[id+1],landmark));
+    // With planted hands, 3 and 9 are now the rotating clavicles.
+    // The first of the 33 forearm sections carries the elbow hinge.
+    const forearm=actor.restHands&&models[role].press?(side<0?68:101):arm+1;
+    const shared=[[arm,forearm,e],[forearm,arm+2,w],[arm+3,arm+4,k],[arm+4,arm+5,a]];
+    if(forearm!==arm+1)shared.push([arm+1,arm,s]);
+    for(const [id,neighbor,landmark] of shared){
+     const error=gap(point(frames[id],landmark),point(frames[neighbor],landmark));
      assert.ok(error<.0001,role+' joint '+id+' at '+age+' gap '+error);
     }
     if(!actor.restHands)continue;
-    const upper=frames[arm],lower=frames[arm+1];
+    const upper=frames[arm],lower=frames[forearm];
     const origin=point(upper,s),joint=point(upper,e),tip=point(lower,w);
     const hinge=V.unit(V.cross(V.sub(tip,joint),V.sub(joint,origin)));
     const rotate=(m,v)=>V.sub(point(m,v),point(m,[0,0,0]));
@@ -707,5 +791,56 @@ test('the pilots acquire the moving tag with each eye and return to their partne
     if(age!==.6)assert.ok(cosine>Math.cos(.24),role+' gaze at '+age+' '+cosine);
    }
   }
+ }
+});
+
+test('each motor-pool face has separate lips, a fixed upper arch and a mobile lower arch and tongue',()=>{
+ const {run,models}=bench();
+ for(const [role,m] of Object.entries(models)){
+  const bytes=readFileSync(run('motorCast').path(role)),off=8+bytes.readUInt32LE(4);
+  const group=name=>Array.from({length:m.meta.vertices},(_,i)=>i)
+   .filter(i=>m.meta.labels[bytes[off+i*10+9]]===name);
+  assert.ok(m.meta.lips.upper.length>50&&m.meta.lips.lower.length>50,role);
+  const lower=group('mouth-lower'),upper=group('mouth-upper'),tongue=group('mouth-tongue');
+  assert.ok(upper.length>=630&&lower.length>=630&&tongue.length>=226,role);
+  assert.ok(upper.every(i=>m.mouth[i]===0));
+  assert.ok(lower.every(i=>m.mouth[i]===1));
+  assert.ok(tongue.every(i=>m.mouth[i]>0&&m.mouth[i]<1));
+  assert.ok(Math.max(...tongue.map(i=>m.mouth[i]))-Math.min(...tongue.map(i=>m.mouth[i]))>.3);
+  // A merged triangle across the wet line seals the mouth when the jaw drops.
+  const labels=new Int8Array(m.meta.vertices),idx=m.mesh.castIndex;
+  for(const i of m.meta.lips.upper)labels[i]=1;
+  for(const i of m.meta.lips.lower)labels[i]=-1;
+  // The corners must stay connected. Inspect the central 30 mm.
+  const x=m.meta.joints["face-13"][0];
+  for(let i=0;i<idx.length;i+=3){
+   const a=labels[idx[i]],b=labels[idx[i+1]],c=labels[idx[i+2]];
+   if(a*b>=0&&a*c>=0&&b*c>=0)continue;
+   for(let j=0;j<3;j++)assert.ok(Math.abs(m.xyz[3*idx[i+j]]-x)>.015,role+' sealed across lip centre');
+  }
+ }
+});
+
+test('Rook’s ribs stay behind the breast pocket when the shoulder reaches forward',async()=>{
+ const {crossings}=await import('../scripts/play/cast-crossings.mjs');
+ const {stage,models:{rook}}=bench();
+ const bytes=readFileSync('assets/cast/rook-17.bin'),base=8+bytes.readUInt32LE(4);
+ const {xyz,meta,mesh:{castIndex:idx,p}}=rook,triangles=[];
+ // Select the pocket in the standing model so the test follows the
+ // garment through the lean, independent of camera and texture.
+ for(let j=0;j<idx.length;j+=3){
+  const i=idx[j],x=xyz[3*i],y=xyz[3*i+1],z=xyz[3*i+2];
+  const label=meta.labels[bytes[base+10*i+9]];
+  if(x<.07||x>.154||y<1.20||y>1.37||z<.039||!['jacket','body'].includes(label))continue;
+  const tri=Array.from(idx.subarray(j,j+3));
+  tri.body=label==='body';triangles.push(tri);
+ }
+ assert.ok(triangles.some(t=>t.body)&&triangles.some(t=>!t.body));
+ for(const age of [0,1.34,1.75,2.1,2.6,3.5]){
+  stage(age,age);
+  const vertices=[];
+  for(const tri of triangles)for(const i of tri)vertices[i]??=p.subarray(3*i,3*i+3);
+  const {hits}=crossings({vertices,triangles},()=>true,(a,b)=>a.t.body!==b.t.body);
+  assert.equal(hits.length,0,'Pocket at '+age+' seconds');
  }
 });

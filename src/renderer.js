@@ -1,6 +1,10 @@
 'use strict';
 // Row 33 of the fitted head crosses the seam between the lips, in head coordinates.
 const crewLipY=1.335+.346*29/90-1.392;
+// Heights on the fitted Hearth skull, shared by the sockets, eye
+// shader and admission band sightline. The donor centre is .144 m.
+const boothEyeHeight={rook:.1454,kade:.154,bartender:.15};
+const boothEyeDepth={rook:.0855,kade:.107};
 function crewJawWeight(x,y,z,edge){
  if(y>crewLipY+.001||Math.abs(y-crewLipY)<.001&&edge!==-3)return 0;
  return smoothStep(clamp((z-.053)/.042,0,1))*(1-smoothStep(clamp((Math.abs(x)-.018)/.032,0,1)))*
@@ -29,6 +33,9 @@ function sphereMesh(lon=44,lat=26){
 }
 // Heights are local to the crew's neck pivot. Both renderers keep the skin
 // at the collar with the torso and apply the full head turn above the jaw.
+// Start the twist low in the fitted pilots’ necks. A short blend
+// near the hinge folds the skin on the inside of Rook’s turn.
+const boothCollar=-.065;
 const collarHeight=-.006,jawHeight=.072,chinHeight=.008,jawBack=.013,jawFront=.075;
 const shoulderStart=-.095,shoulderEnd=.030;
 const commonGL=`
@@ -343,8 +350,8 @@ class SpaceRenderer{
    return program(vs,fs);
   };
   this.geo=sceneProgram(commonGL+`
-  attribute vec3 aP,aN,aC,aSpeech,aSpeechN; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; varying vec3 portraitUV; uniform float portraitFit; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
-  uniform vec2 hullFinish;uniform vec4 fault,grain,jointRotation,cuffPlane,cuffEdge;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
+  attribute vec3 aP,aN,aC,aSpeech,aSpeechN,aPanel; attribute float aE; attribute vec2 aUV; varying vec2 surfaceUV; varying vec3 portraitUV; uniform float portraitFit; uniform mat3 orient; uniform vec3 relativePos,scale; varying vec3 normal,col,loc,fromEye,localN; varying float em;
+  uniform vec2 hullFinish;uniform vec3 jawLine[3];uniform vec4 fault,grain,jointRotation,cuffPlane,cuffEdge;uniform float rockVein,jawOpen,sleeveJoint,fittedSpeech;
   #ifdef CAST_RIG
   uniform vec4 castRows[402],castControls;
   // The fitted cast owns the two speech attributes only during these
@@ -353,7 +360,24 @@ class SpaceRenderer{
    // The integer part names the finish. Signed sub-half-metre finger
    // offsets share the attribute so the rig still fits WebGL 1.
    float f=floor(aSpeechN.z+.5);
-   if(aP.y>1.32)point.y-=dot(aSpeechN.xy,castControls.zw);
+   if(aP.y>1.32){
+    point.y-=dot(aSpeechN.xy,castControls.zw);
+    // The first joint is numbered one. Its preceding two rows carry
+    // the timed facial controls. Match deform() in motor-cast.js.
+    if(castRows[2].x>0.){
+     vec4 act=castRows[0],lips=castRows[1];
+     vec4 face=castRows[2];
+     float d=castControls.w*aSpeechN.y;
+     point.z+=d*(aP.y-face.y-.5*d)*face.z;
+     point.yz+=vec2(.0045,.003)*(face.w*4.*(aSpeechN.z-f));
+     float lip=aPanel.z;
+     bool upper=aP.y>1.609;
+     float width=upper?act.y:act.x+.62*act.z-.35*act.w;
+     point.x+=aPanel.x*width-(aP.x-lips.w)*abs(lip)*act.w*.22;
+     point.y+=aPanel.y*(upper?act.y:act.x)-lip*lips.x*.001+max(0.,lip)*lips.z*.002-min(0.,lip)*lips.y*.003;
+     point.z+=abs(lip)*(.005*act.w-.002*act.x)+min(0.,lip)*lips.y*.002-castControls.z*aSpeechN.x*.31;
+    }
+   }
    else point+=vec3(aSpeechN.xy,aSpeechN.z-f)*castControls.y;
    int i=int(aSpeech.x)*3,j=int(aSpeech.y)*3;
    vec4 x=mix(castRows[i],castRows[j],aSpeech.z);
@@ -372,51 +396,90 @@ class SpaceRenderer{
    float light=(portrait?1.22:f==2.?.765:.91)+.22*day;
    float fill=portrait?.061*sqrt(facing):0.;
    col=aC*light+fill*vec3(.82,.95,1.08)+edge*vec3(.79,.96,1.26)+gloss*vec3(1.,.89,.8);
+   if(castRows[2].z>0.&&aP.y>1.32){
+    float shade=1.-.41*clamp(-aSpeechN.y*14.,0.,1.);
+    float grazing=max(0.,dot(wn,vec3(-.435,.51,-.742)));
+    float warm=f==1.?grazing*(.055+.29*(1.-facing)*(1.-facing)):f==2.?.058*shade*(.54+grazing):0.;
+    float glint=0.;
+    if(aSpeech.x==66.||aSpeech.x==67.)
+     glint=.52*pow(max(0.,dot(wn,normalize(view+vec3(0.,.195,0.)))),164.);
+    col=col*shade+vec3(1.,.64,.36)*warm+vec3(1.,.9,.76)*glint;
+   }
   }
   #endif
   void main(){
    vec3 point=aP,n=aN;col=aC;surfaceUV=aUV;
+   if(aE== -15.&&portraitFit==6.&&fittedSpeech>.5){
+    col.r=mix(1.,aC.r,smoothstep(.55,1.,jawOpen));
+   }
    portraitUV=vec3(0.);
-   if(portraitFit==3.&&aE== -14.){
-    // Follow the throat into the V, up to the underside of the jaw.
-    float level=clamp((aP.y-1.234)/.188,0.,1.);
-    vec2 px=vec2(491.-aP.x*1260.-8.*level,585.-level*181.);
-    portraitUV=vec3(px/vec2(1672.,941.),-1.);
+   if(portraitFit>2.5&&aE== -14.){
+    // boothJawLight in crew-tailoring.js, evaluated before interpolation.
+    float d2=1.;
+    for(int i=0;i<2;i++){
+     vec3 u=(aP-jawLine[i])*vec3(1.,1.,.68);
+     vec3 v=(jawLine[i+1]-jawLine[i])*vec3(1.,1.,.68);
+     vec3 diff=u-v*clamp(dot(u,v)/max(.000001,dot(v,v)),0.,1.);
+     d2=min(d2,dot(diff,diff));
+    }
+    // aPanel.z holds the light at rest for throat skin only.
+    portraitUV=vec3(aPanel.xy,-(.60+.40*smoothstep(.006,.052,sqrt(d2)))/max(.60,aPanel.z));
    }else if(portraitFit>2.5){
     // Small swatches from the actual leather, patrol canvas and ceramic.
     // Each wraps the local sleeve at a constant physical weave density.
-    bool plate=portraitFit>4.5,leather=portraitFit<3.5;
-    vec2 center=plate?vec2(1060.,442.):leather?vec2(757.,583.):vec2(1100.,649.);
-    vec2 span=plate?vec2(25.,22.):leather?vec2(47.,50.):vec2(40.,30.);
-    vec2 weave=vec2(aP.x-aP.z*.74,aP.y+.31*aP.z);
-    vec2 px=center+span*sin(weave*(plate?39.:23.)+vec2(1.,.7));
-    portraitUV=vec3(px/vec2(1672.,941.),aUV.x>=0.?portraitFit:0.);
-   }else if(portraitFit>.5&&aUV.x>=0.){
-    // Bind detail once in the local, unspeaking face at the four-second
-    // seat pose. Neither the moving camera nor the deformed jaw drives UVs.
+    portraitUV=vec3(aPanel.xy,portraitFit+.375*aPanel.z);
+   }else if(portraitFit>.5&&aUV.x>=0.&&aE> -6.5){
+    // Textured skin uses its colour slot for the fixed portrait UVs
+    // and blend weight. Restore the untextured skin fallback here.
+    portraitUV=aC;
+    col=vec3(portraitFit<1.5?.74:.639,.486,.384);
+   }else if(portraitFit>.5&&aUV.x>=0.&&aE== -10.){
+    // The hair colour slot carries the direction of each lock.
     bool rook=portraitFit<1.5;
-    vec3 q=rook?mat3(-520.,195.,-.366,48.,-950.,-.116,836.,176.,-.221)*aP
-               :mat3(-758.,-228.,.280,-42.,-927.,-.176,-661.,320.,-.309)*aP;
+    vec3 q=rook?mat3(-538.,259.,-.352,7.,-934.,-.141,825.,177.,-.229)*aP
+              :mat3(-758.,-228.,.280,-42.,-927.,-.176,-661.,320.,-.309)*aP;
     vec2 px=((rook?vec2(-325.,-59.5):vec2(430.,-32.5))+q.xy)/(1.+q.z)+vec2(836.,470.5);
     float weight;
-    if(aE== -10.){
-     vec2 center=rook?vec2(474.,217.):vec2(1268.,219.);
-     vec2 uv=(px-center)/(rook?vec2(133.,100.):vec2(122.,88.));
-     px=center+(px-center)*.82;
-     weight=(1.-smoothstep(.81,1.18,length(uv)))*
-       smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
+    vec2 center=rook?vec2(474.,217.):vec2(1268.,219.);
+    vec2 uv=(px-center)/(rook?vec2(151.,107.):vec2(141.,91.));
+    px=center+(px-center)*.975;
+    // Gently contract the crest toward the part so the window
+    // beyond the curl cannot stick to a turning head.
+    float arc=max(0.,232.-px.y);
+    if(rook){
+     float left=353.+.0064*arc*arc;
+     px.x+=1.36*max(0.,left-px.x);
+     float crest=122.+.0035*(px.x-484.)*(px.x-484.)-18.*smoothstep(575.,603.,px.x);
+     px.y+=1.20*max(0.,crest-px.y);
     }else{
-     vec3 facing=rook?vec3(.85,.21,.47):vec3(-.64,.25,.72);
-     weight=smoothstep(.09,.52,dot(aN,facing))*smoothstep(.002,.035,aP.y);
-     px+=rook?vec2(-9.,5.):vec2(-6.,-2.);
-     // Keep the reference eyes and teeth out of the actor's skin.
-     vec2 nearEye=rook?vec2(551.,291.):vec2(1255.,336.);
-     vec2 farEye=rook?vec2(605.,280.):vec2(1176.,316.);
-     float eyes=min(length((px-nearEye)/vec2(30.,14.)),length((px-farEye)/vec2(22.,13.)));
-     float mouth=length((px-(rook?vec2(585.,368.):vec2(1206.,402.)))/vec2(44.,22.));
-     weight*=smoothstep(1.,1.36,min(eyes,mouth));
+     px.y+=.18*max(0.,187.-px.y);
+     float slope=max(0.,265.-px.y);
+     float tip=max(0.,172.-px.y);
+     float left=1127.+.0069*slope*slope+.019*tip*tip;
+     float right=1383.-.0069*arc*arc;
+     px.x+=1.32*max(0.,left-px.x)-1.42*max(0.,px.x-right);
+     px.y+=1.29*max(0.,143.+.0019*(px.x-1270.)*(px.x-1270.)-px.y);
     }
-    portraitUV=vec3(px/vec2(1672.,941.),weight);
+    weight=(1.-smoothstep(.81,1.18,length(uv)))*
+      smoothstep(-.04,.025,dot(aP,rook?vec3(.8,0.,.6):vec3(-.6,0.,.8)));
+    // Do not pull a single projected texel down a foreshortened lock.
+    if(rook&&aUV.x>.82&&aUV.y>.914){
+     float axial=abs(dot(2.*aC-1.,vec3(.80,.32,.51)));
+     float crest=smoothstep(545.,595.,px.x)*smoothstep(0.,38.,237.-px.y);
+     float inside=smoothstep(137.,149.,px.y-.23*max(0.,px.x-565.))*(1.-smoothstep(619.,628.,px.x));
+     weight=mix(weight,1.,.94*crest*inside*smoothstep(-.04,.002,dot(aP,vec3(.8,0.,.6))));
+     weight*=1.-crest*(1.-inside);
+     weight*=1.-(.45-.30*crest)*smoothstep(.87,.996,axial);
+     weight*=1.-smoothstep(187.,214.,px.y)*smoothstep(519.,532.,px.x)*(1.-smoothstep(592.,610.,px.x));
+    }else if(!rook){
+     float rim=(1.-smoothstep(1142.,1182.,px.x))*smoothstep(0.,.051,dot(aP,vec3(-.6,0.,.8)));
+     weight=mix(weight,1.,.84*rim);
+    }
+    // The painted light only describes the conversation angle. As a
+    // head turns, fall back to the fibres and their moving highlights.
+    vec3 axis=rook?vec3(.795,.318,.516):vec3(-.613,.384,.693);
+    float matchView=dot(normalize(-relativePos*orient),axis);
+    portraitUV=vec3(px/vec2(1672.,941.),weight*smoothstep(.64,.985,matchView));
    }
    if(aE<=-16.&&hullFinish.x>0.){
     float tag=-16.-aE,roll=mod(floor(tag*.5)*hullFinish.x+hullFinish.y,127.);
@@ -425,14 +488,15 @@ class SpaceRenderer{
     ${hullFinishTones.slice(1).map((v,i)=>'if(tone=='+(i+1)+')col*=vec3('+v.map(x=>x.toFixed(3)).join(',')+');').join(' ')}
    }
    // The loose ends at the nape belong to the skull, even below the jaw.
-   bool hairTip=fittedSpeech>.5&&aE== -10.;
+   bool hairTip=fittedSpeech>.5&&(aE== -10.||(portraitFit<0.&&aE== -5.5));
    if(jointRotation.w>0.&&!hairTip&&(sleeveJoint>.5?aP.y>${shoulderStart}:aP.y<${jawHeight})){
     // The jaw descends towards the chin. The lips and the projecting chin
     // must stay on the skull even at the height of the back of the collar.
     float f=clamp((aP.z-${jawBack})/${jawFront-jawBack},0.,1.);
     float roof=mix(${jawHeight},${chinHeight},f*f*(3.-2.*f));
-    float span=roof-(${collarHeight});
-    float t=clamp((aP.y-(${collarHeight}))/span,0.,1.);
+    float base=abs(portraitFit)>.5&&portraitFit<2.5?${boothCollar}:${collarHeight};
+    float span=roof-base;
+    float t=clamp((aP.y-base)/span,0.,1.);
     float weight=1.-t*t*(3.-2.*t);
     // The rotation changes along the neck. Carry the lighting normal with
     // both surface tangents as the head turns over the fixed collar.
@@ -467,7 +531,15 @@ class SpaceRenderer{
     }
    }
    if(jawOpen>0.&&fittedSpeech>.5){
-    point+=jawOpen*aSpeech;n=normalize(n+jawOpen*aSpeechN);
+    point+=jawOpen*aSpeech;n+=jawOpen*aSpeechN;
+    if(portraitFit>5.5){
+     // gripArc in crew-tailoring.js
+     float arc=mix(.17,.26,smoothstep(-.022,0.,aP.x))*smoothstep(.095,.167,aP.z);
+     float bow=4.*jawOpen*(1.-jawOpen)*arc;
+     point.yz+=bow*vec2(aSpeech.z,-aSpeech.y);
+     n.yz+=bow*vec2(aSpeechN.z,-aSpeechN.y);
+    }
+    n=normalize(n);
    }else if(jawOpen>0.&&aP.y<${crewLipY+.001}&&(abs(aP.y-${crewLipY})>.001||aE== -3.)){
     float weight=smoothstep(.053,.095,aP.z)*(1.-smoothstep(.018,.050,abs(aP.x)))*smoothstep(-.012,.05,aP.y);
     point.yz-=vec2(.012,.003)*jawOpen*weight;
@@ -487,9 +559,11 @@ class SpaceRenderer{
   }`,
   (this.planetGradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'')+`precision highp float;varying vec2 surfaceUV;varying vec3 portraitUV;varying vec3 normal,col,loc,fromEye,localN;varying float em; uniform int mode;uniform vec3 tint;uniform sampler2D tex,envTex,relief,surfaceAtlas;uniform float atlasReady;uniform float hasTex,hasRelief,fogDensity;uniform vec4 deckLightUV;uniform vec4 revealPlane;uniform vec3 fogColor,sceneLight;uniform vec4 systemAmbient;uniform float cloudReflection,jumpHull;uniform int starCount;uniform vec3 starRay[${maxSystemLightRays}],starRGB[${maxSystemLightRays}];uniform float roomLight;uniform mat3 orient;
   uniform vec4 bellSkips;
+  uniform float portraitFit;
   uniform vec3 scale;
   uniform vec2 caseFinish;
-  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
+  uniform vec4 blastLight;
+  uniform float meshDissolve;uniform vec3 eye;uniform vec2 pupilShift;uniform float fittedSpeech,sleeveJoint;uniform float enclosedWorkroom,workSurfaceY,wetYardTime;uniform vec4 workLamps[3],localLamp[4],localLampColor[4];uniform float materialScale;uniform vec4 stellarOffset;uniform sampler2D weatherMap,cloudShell;uniform float cloudCover,cloudPhase,cloudBlend;uniform int surfaceType;uniform float surfaceRadius,weatherPhase,weatherReady;
   ${cloudLight}
   uniform vec4 shellSignal,fault;
   ${refineryFinishGL}
@@ -543,6 +617,34 @@ class SpaceRenderer{
    vec4 y=fract((i.y+vec4(0.,0.,1.,1.))*.11369);
    vec4 a=fract((x+y+19.19)*(x*y+7.13));
    return mix(mix(a.x,a.y,f.x),mix(a.z,a.w,f.x),f.y);
+  }
+  vec3 portraitEye(bool pilot,bool marr,float eyeY){
+   float orbit=loc.y-eyeY;
+   // The curved surface seen between the lids is lateral to the
+   // globe centre in the three-quarter shot. Fit each limbus to
+   // that opening, retaining the gaze offset through a head turn.
+   vec2 center=vec2(sign(loc.x)*(pilot?.042:marr?.039:.040),eyeY);
+   float drop=pilot?0.:max(0.,-pupilShift.y);
+   float travel=(pilot?.014:.016)*sin(pupilShift.x)*cos(pupilShift.y);
+   vec2 pupil=(loc.xy-center-vec2(travel,.008*pupilShift.y-.0075*drop))/.0078;
+   float r=length(pupil);
+   float lid=smoothstep(-.002,.004,.004-orbit-.012*drop);
+   float a=atan(pupil.y,pupil.x+.00001);
+   float fibres=.94+.13*sin(39.*a+r*4.)*sin(23.*a-r);
+   vec3 eyeColor=marr?vec3(.354,.218,.131):pilot?vec3(.267,.294,.329):vec3(.302,.169,.086);
+   eyeColor*=fibres*(1.-.32*clamp(pupil.y,-1.,1.));
+   eyeColor*=(.10+.90*smoothstep(.32,.44,r))*(1.-.76*smoothstep(.69,.98,r));
+   float side=smoothstep(.004,.018,abs(loc.x-center.x));
+   vec3 white=(marr?vec3(.55,.48,.43):vec3(.40,.310,.282))*(1.-(marr?.53:.74)*side)*(.58+.42*smoothstep(0.,.004,.003-orbit));
+   vec3 globe=mix(eyeColor,white,smoothstep(.84,1.13,r));
+   // Small lamp reflection and a broader streak of cold window
+   // light on the cornea. Fade both as the upper lid comes down.
+   vec2 reflection=pupil-vec2(pilot?.27:-.27,.20);
+   float glint=(marr?.88:.60)*(1.-smoothstep(0.,marr?.215:.18,length(reflection)));
+   float pane=1.-smoothstep(.05,.19,length((pupil+vec2(.05,.18))*vec2(.26,1.)));
+   float waterline=smoothstep(-.007,-.002,orbit);
+   float hood=1.-.27*smoothstep(0.,.29,drop);
+   return globe*(.23+.77*lid)*(.61+.39*waterline)*(marr?.91:pilot?.81:.73)*hood+lid*(vec3(.655,.592,.522)*glint*hood*hood+vec3(.036,.060,.085)*pane);
   }
   void main(){vec3 nn=normalize(normal);vec3 view=normalize(fromEye);vec3 light=normalize(sceneLight);float nd=dot(nn,light);vec3 result;
    if(mode==40){
@@ -798,6 +900,18 @@ class SpaceRenderer{
       vec3 delta=workLamps[i].xyz+fromEye;
       float lambert=max(dot(nn,normalize(delta)),0.);
       vec3 lampColor=mix(vec3(.86,.72,.57),i!=1?vec3(.91,.70,.51):vec3(.59,.69,.87),enclosedWorkroom);
+      if(portraitFit==2.&&em> -6.5){
+       float side=smoothstep(.020,.076,loc.x)*smoothstep(0.,.046,.177-loc.y);
+       lampColor*=1.-.57*side;
+       float sheltered=smoothstep(.012,.023,loc.x)*smoothstep(.053,.079,loc.z)*
+         (1.-smoothstep(.085,.124,loc.y));
+       lampColor*=1.-.86*sheltered;
+      }
+      if(portraitFit==1.&&em==0.&&i==2){
+       float bridge=smoothstep(0.,.028,.024-loc.x)*smoothstep(.030,.091,loc.z)*
+         smoothstep(.080,.123,loc.y)*smoothstep(0.,.038,.198-loc.y);
+       lampColor*=1.-.84*bridge;
+      }
       result+=garment*lampColor*(.23+.78*lambert)*workLamps[i].w/(1.+mix(.11,.55,enclosedWorkroom)*dot(delta,delta));
       // Reflection from the caged practical changes with the skin normal and
       // camera. A lacquered cornea has a much tighter lobe than hide or skin.
@@ -903,46 +1017,111 @@ class SpaceRenderer{
      shade+=garment*vec3(.202,.129,.083)*max(0.,dot(nn,high));
      // The teeth and tongue are sheltered from the backlight, even when
      // seen edge-on through the slit between the lips.
-     if(fittedSpeech>.5&&em== -7.)shade=result*.83+bounce*.28;
-     if(fittedSpeech>.5&&em> -6.5&&atlas.x>=0.){
+     if(fittedSpeech>.5&&em== -7.5)shade=col*.86;
+     if(fittedSpeech>.5&&em== -7.){
+      float reach=smoothstep(.086,.111,loc.z);
+      float exposed=smoothstep(.26,.84,abs(dot(nn,view)));
+      shade=(result*vec3(1.07,.99,.94)+bounce*.27)*(.39+.61*exposed)*(.55+.55*reach);
+     }
+     if(fittedSpeech>.5&&portraitUV.z<2.5&&em> -6.5&&atlas.x>=0.){
       // Work in face coordinates. The lids keep their occlusion while
       // the iris and its darker limbus turn independently under them.
       bool iris=surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70;
       bool pilot=col.r>.7;
+      float eyeY=pilot?${boothEyeHeight.rook}:${boothEyeHeight.kade};
+      float orbit=loc.y-eyeY;
       vec2 skin=loc.xy+vec2(.58,-.39)*loc.z;
       if(iris){
-       vec2 center=vec2(sign(loc.x)*(pilot?.039:.036),.144);
-       vec2 pupil=(loc.xy-center-pupilShift*.008)/.0069;
-       float r=length(pupil);
-       float lid=smoothstep(-.002,.004,.148-loc.y);
-       float spokes=caseGrain(normalize(pupil+vec2(.0001))*26.);
-       vec3 eyeColor=pilot?vec3(.24,.31,.34):vec3(.26,.143,.077);
-       eyeColor*=.68+.49*spokes;
-       eyeColor*=smoothstep(.37,.51,r)*(1.-.75*smoothstep(.73,.99,r));
-       vec3 white=vec3(.43,.36,.32)*(.7+.3*max(0.,nn.y));
-       vec3 globe=mix(eyeColor,white,smoothstep(.95,1.08,r));
-       float glint=1.-smoothstep(.09,.23,length(pupil-vec2(.27,.39)));
-       shade=globe*(.24+.61*lid)+vec3(.84,.78,.64)*glint;
+       shade=portraitEye(pilot,false,eyeY);
       }else{
        float pore=caseGrain(skin*875.)-.5;
        float spot=caseGrain(skin.yx*380.)-.5;
        float beard=(1.-smoothstep(.06,.114,loc.y))*smoothstep(.04,.082,loc.z);
-       float brow=1.-smoothstep(.003,.010,abs(loc.y-.165+.004*sin(95.*abs(loc.x))));
+       float arch=.165-.004*sin(95.*abs(loc.x));
+       float brow=1.-smoothstep(.002,.007,abs(loc.y-arch));
        brow*=smoothstep(.012,.023,abs(loc.x))*(1.-smoothstep(.047,.068,abs(loc.x)))*smoothstep(.069,.097,loc.z);
        float cheek=exp(-340.*dot(loc.xy-vec2(sign(loc.x)*.054,.112),loc.xy-vec2(sign(loc.x)*.054,.112)));
        vec3 skinLight=garment*vec3(.30,.22,.19)*(.42+.58*nn.y);
-       shade=shade*vec3(.85,.90,.94)+.51*skinLight;
+       shade=shade*vec3(.87,.94,.98)+.67*skinLight;
        shade*=1.+pore*(pilot?.096+.127*beard:.074)+.096*spot;
-       shade+=vec3(.035,.007,.003)*cheek;
-       shade*=1.-brow*.32;
-       float underJaw=1.-smoothstep(.001,.054,loc.y);
+       // Fill the lower face with light scattered back off the table.
+       float front=smoothstep(.025,.095,loc.z);
+       float soft=front*smoothstep(.004,.063,loc.y)*(1.-smoothstep(.134,.152,loc.y));
+       shade+=vec3(.035,.007,.003)*cheek+vec3(.078,.049,.031)*soft;
+       // Keep the lower rim in shadow as the eye turns under the lid.
+       float span=1.-smoothstep(.012,.022,abs(abs(loc.x)-.037));
+       float lidEdge=1.-smoothstep(.001,.004,abs(orbit+.004));
+       float line=.0042-.0016*pow(clamp(abs(abs(loc.x)-.038)/.016,0.,1.),2.);
+       float along=abs(surfaceUV.y-.5)-.050;
+       float roots=.445+28.*along*along;
+       float lashes=(1.-smoothstep(.010,.020,abs(along)))*(1.-smoothstep(.00055,.00415,abs(surfaceUV.x-roots)));
+       float cover=span*front*(1.-smoothstep(.006,.013,abs(orbit)));
+       vec3 shadow=mix(shade,vec3(.386,.228,.168),.34);
+       shadow*=1.-.16*lidEdge-.52*lashes;
+       shade=mix(shade,shadow,cover);
+       float corner=(1.-smoothstep(.010,.020,abs(along)))*(1.-smoothstep(.10,.65,localN.z));
+       shade*=1.-.70*corner*smoothstep(.080,.087,loc.z)*smoothstep(.431,.44,surfaceUV.x)*(1.-smoothstep(.464,.47,surfaceUV.x));
+       // Her far brow moves with the skin texture during an expression.
+       // Keep a second dark arch from staying behind on the forehead.
+       float farBrow=pilot?0.:smoothstep(-.005,.018,loc.x);
+       shade*=1.-brow*(pilot?.45:.52)*(1.-farBrow);
+       // Fine crease above the upper lid, with the lower lid catching
+       // a trace of the warm table light on the side facing the lamp.
+       float fold=1.-smoothstep(.0006,.0028,abs(orbit-line-.0043));
+       if(pilot)shade*=1.-.23*cover*fold;
+       else{
+        float crease=surfaceUV.x-roots;
+        float ridge=1.-smoothstep(0.,.005,abs(crease+.007));
+        float upper=1.-smoothstep(0.,.005,abs(crease+.016));
+        shade*=1.+front*(1.-smoothstep(.010,.020,abs(along)))*(.21*ridge-.33*upper);
+       }
+       shade+=cover*lidEdge*vec3(.046,.021,.015);
+       float underJaw=1.-smoothstep(.001,.043,loc.y);
+       shade+=vec3(.084,.046,.036)*underJaw*(1.-front);
+       if(pilot)shade+=vec3(.054,.031,.021)*front*(1.-smoothstep(.030,.069,loc.y));
+       else{
+        float window=smoothstep(.029,.053,loc.x)*smoothstep(.033,.062,loc.y)*
+          (1.-smoothstep(.142,.176,loc.y))*smoothstep(.053,.072,loc.z);
+        shade+=window*(1.-smoothstep(0.,.41,abs(dot(nn,view))))*vec3(.43,.25,.13);
+       }
        shade*=mix(vec3(1.),vec3(.88,.79,.76),underJaw);
        float warm=pow(max(0.,dot(nn,normalize(view+high))),34.);
        shade+=vec3(.09,.049,.034)*warm*(.74+.27*pore);
-       float lip=1.-smoothstep(.006,.011,abs(loc.y-.064-.2*abs(loc.x)));
-       lip*=smoothstep(.09,.11,loc.z)*(1.-smoothstep(.024,.040,abs(loc.x)));
-       shade=mix(shade,vec3(.315,.136,.108)*(.55+.55*max(0.,nn.y)+.14*pore),.57*lip);
+       // The skin unwrap runs from the philtrum across the inside of
+       // the lips and back out over the chin. Keep the colour, crease
+       // and moist lower edge on that strip as the mouth opens.
+       float across=abs(surfaceUV.y-.50);
+       float edgeLip=surfaceUV.x-.614;
+       float centre=1.-smoothstep(.010,.038,across);
+       float depthLip=abs(edgeLip)+.006*(1.-centre);
+       float lip=(1.-smoothstep(.020,.025,depthLip))*
+         (1.-smoothstep(.028,.042,across))*smoothstep(.075,.099,loc.z);
+       float lowerLip=smoothstep(.002,.013,edgeLip);
+       float seam=1.-smoothstep(.004,.011,abs(edgeLip));
+       vec3 colour=pilot?vec3(.404,.172,.151):vec3(.439,.183,.177);
+       vec3 tissue=colour*(.65+.22*lowerLip+.21*max(0.,nn.y)+.10*pore);
+       tissue+=vec3(.077,.067,.071)*centre*lowerLip;
+       tissue*=1.-.66*seam;
+       float wet=1.-smoothstep(.001,.004,abs(edgeLip-.016));
+       tissue+=vec3(.18,.13,.109)*wet*centre*smoothstep(.04,.46,pore);
        if(pilot){
+        float ridge=smoothstep(.004,.019,-edgeLip);
+        float under=1.-smoothstep(0.,.013,abs(edgeLip-.010));
+        tissue+=vec3(.067,.049,.034)*ridge;
+        tissue*=1.-.21*under;
+       }
+       shade=mix(shade,tissue,lip*(.58+.25*centre));
+       if(!pilot){
+        float corner=smoothstep(.015,.027,abs(loc.x))*(1.-smoothstep(.011,.025,abs(edgeLip)))*
+          (1.-smoothstep(.036,.054,across));
+        shade*=1.-.35*corner;
+        float farFold=smoothstep(.012,.029,loc.x)*(1.-smoothstep(.007,.019,abs(surfaceUV.x-.422)));
+        shade*=1.-.10*farFold;
+       }
+       if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)shade*=vec3(.37,.30,.30);
+       if(pilot){
+        float sideburn=smoothstep(.053,.097,-loc.x)*smoothstep(.081,.174,loc.y);
+        shade*=1.-.43*sideburn;
         float cut=loc.x-.07+(loc.y-.108)*.35;
         float line=1.-smoothstep(.0005,.0025,abs(cut+.0008*spot));
         line*=(1.-smoothstep(.008,.018,abs(loc.y-.108)))*smoothstep(.033,.067,loc.z);
@@ -957,9 +1136,27 @@ class SpaceRenderer{
       float band=caseGrain(atlas*vec2(29.,104.));
       float sheen=pow(max(0.,dot(nn,normalize(view+high))),14.);
       float halo=pow(max(0.,dot(nn,key)),2.)*edge;
+      float sideLight=pow(max(0.,dot(nn,normalize(vec3(.61,.56,.55)))),2.);
+      float filament=smoothstep(.42,.81,fibre)*(.27+.73*band);
       vec3 base=min(garment,vec3(.36,.25,.18))*vec3(.58,.50,.46)*(.34+band*.47+fibre*.58);
       shade=base*(.53+max(0.,dot(nn,high)))+(.23+.77*fibre)*(
         vec3(.29,.22,.17)*sheen*band+vec3(1.,.49,.157)*halo+cold);
+      shade+=vec3(.61,.332,.125)*filament*sideLight*(.60+1.60*edge);
+      // Warm grazing light breaks along the raised outer strands.
+      float glancing=pow(1.-clamp(abs(dot(nn,view)),0.,1.),2.);
+      float comb=caseGrain(loc.xy*vec2(363.,657.)+loc.z*vec2(535.,211.));
+      shade+=vec3(.56,.30,.124)*glancing*max(0.,nn.z)*(.31+.69*comb);
+      // Fibres share the comb direction along each strand's UV strip.
+      float strand=caseGrain(atlas*vec2(24.,2680.));
+      float lift=smoothstep(.09,.18,loc.y)*smoothstep(-.035,.036,loc.z);
+      shade+=vec3(.32,.226,.133)*lift*pow(strand,3.)*(.41+sheen+.88*edge);
+      if(portraitFit==1.&&surfaceUV.x>.82&&surfaceUV.y>.914){
+       vec3 tangent=normalize(orient*(2.*col-1.));
+       float along=dot(tangent,normalize(view+high));
+       float crest=pow(max(0.,1.-along*along),28.);
+       shade+=vec3(.19,.14,.095)*crest*(.25+.75*strand)*(.45+.55*sheen);
+      }
+      shade*=vec3(.86,.84,.90);
      }
      // Carry the practical along the crests of Rook’s bent leather sleeves.
      if(em== -12.&&fittedSpeech<.5&&surfaceUV.x>=0.){
@@ -979,14 +1176,81 @@ class SpaceRenderer{
       shade=mix(shade,vec3(.54,.30,.19)*(.52+.52*max(0.,nn.y)),.44);
       shade*=1.+.13*pores+.104*marks;
       shade+=vec3(.165,.111,.062)*ridge*(.9+pores);
+      vec2 palm=loc.zx+loc.y*vec2(.48,.67);
+      float vein=caseGrain(palm*vec2(82.,249.));
+      float back=smoothstep(-.08,.64,localN.y);
+      shade+=vec3(.095,.061,.038)*back*(.6+.53*vein);
+      // Only Kade's resting hands are inside a cuff shadow. Rook's
+      // exposed wrist runs along negative Y in the forearm frame.
+      bool arm=portraitUV.z>6.5;
+      if(fittedSpeech<.5&&!arm){
+       // The cuff and the overlapping palm interrupt the amber edge.
+       float knuckle=exp(-pow(abs(loc.z-.095)/.018,2.));
+       float sleeve=smoothstep(-.004,.053,loc.z);
+       float down=smoothstep(-.70,.78,nn.y);
+       shade*=mix(vec3(.49,.40,.36),vec3(1.03,1.02,.99),sleeve)*(.64+.36*down);
+       // Cool window fill over the dorsum. Lower surfaces pick up
+       // progressively less light as they settle onto the wood.
+       float height=(eye-fromEye).y-.780;
+       float ambient=smoothstep(.000,.021,height);
+       vec3 flesh=vec3(.592,.419,.342)*(.45+.61*down)*(.95+.06*pores+.045*marks);
+       // Keep the spaces between fingers dark. Broad light from the
+       // pane rolls over the tendons and narrows on the knuckles.
+       vec3 window=normalize(view+vec3(-.30,.85,-.31));
+       float tendon=pow(max(0.,dot(nn,window)),7.+knuckle*11.);
+       float valley=1.-smoothstep(.10,.67,dot(nn,view));
+       shade=mix(shade,flesh,.54*sleeve);
+       shade+=vec3(.11,.083,.074)*tendon*(.86+.23*vein);
+       shade*=1.-valley*.31*smoothstep(.054,.11,loc.z);
+       shade+=vec3(.034,.016,.014)*knuckle;
+       shade*=mix(vec3(.56,.44,.41),vec3(1.),ambient);
+       shade+=vec3(.025,.043,.062)*ridge*ambient;
+      }else{
+       float table=smoothstep(-.90,.23,nn.y);
+       float hair=caseGrain(vec2(skin.x*1420.,skin.y*707.));
+       shade*=.78+.22*table;
+       shade*=vec3(1.,.96,.93)*(.96+.09*hair);
+       if(arm)shade+=vec3(.046,.027,.015)*table;
+       else shade+=vec3(.079,.045,.029)*ridge*smoothstep(.035,.09,loc.z);
+      }
      }
      if(portraitUV.z<0.){
       float grain=caseGrain(loc.xy*1100.)-.5;
       float shadow=smoothstep(1.205,1.283,loc.y)*(1.-smoothstep(1.309,1.39,loc.y));
       vec3 throat=mix(vec3(.32,.164,.108),texture2D(relief,portraitUV.xy).rgb,hasRelief);
-      shade=throat*(.82+.34*shadow+.19*grain+.22*max(0.,dot(nn,key)));
+      float jawShade=-portraitUV.z;
+      shade=throat*(.82+.34*shadow+.19*grain+.22*max(0.,dot(nn,key)))*jawShade;
      }
-     if(portraitUV.z>2.5&&hasRelief>0.){
+     if(portraitUV.z>5.5){
+      if(em== -15.&&hasRelief>0.){
+       vec3 detail=texture2D(relief,portraitUV.xy).rgb;
+       float coverage=clamp(fract(portraitUV.z)/.375,0.,1.);
+       vec3 ink=detail*(.86+.32*max(0.,dot(nn,high)))+.18*(cold+kicker);
+       shade=mix(shade,ink,coverage*.79);
+       if(portraitUV.z>6.5){
+        // Follow the turned leather edge, including its twist. Apply
+        // the contact shadow to the skin after blending the artwork.
+        float a=atan(loc.z+.004,loc.x+.00001);
+        float lip=-.071+.007*(sin(2.*a-.7)+.34*sin(5.*a+.5))+.005*cos(a+.167);
+        float contact=smoothstep(-.004,.035,lip-loc.y);
+        shade*=mix(vec3(.48,.39,.32),vec3(1.),contact);
+        shade*=1.-.26*smoothstep(.218,.232,-loc.y);
+       }else if(fittedSpeech<.5){
+        // Contact light is baked on the pair of crossed hands. Apply
+        // it after the skin detail so the print cannot fill the shadow.
+        float cuff=.64+.36*smoothstep(-.004,.053,loc.z);
+        shade*=col.r*(.5+.5*col.r)*cuff;
+       }else shade*=col.r;
+       if(portraitUV.z<6.5&&col.g>0.){
+        // The curved nail carries a soft highlight from the window.
+        float bed=smoothstep(.28,.68,col.g);
+        float gloss=pow(max(0.,dot(nn,normalize(view+vec3(-.30,.85,-.31)))),22.);
+        float edge=smoothstep(.22,.80,col.b);
+        shade*=mix(vec3(1.),vec3(1.08,1.14,1.16),bed);
+        shade+=vec3(.14,.114,.099)*col.r*(bed*gloss+.46*edge);
+       }
+      }
+     }else if(portraitUV.z>2.5&&hasRelief>0.){
       vec3 detail=texture2D(relief,portraitUV.xy).rgb;
       vec3 normalLight=normalize(vec3(.38,.62,.78));
       float falloff=clamp(.55+.41*dot(nn,normalLight)+.18*nn.y,.24,1.);
@@ -994,10 +1258,52 @@ class SpaceRenderer{
       float shine=pow(max(0.,dot(nn,normalize(view+normalLight))),16.);
       float rimLight=pow(max(0.,1.-abs(dot(nn,view))),2.)*max(0.,nn.z);
       bool plate=portraitUV.z>4.5,leather=portraitUV.z<3.5;
-      vec3 cloth=mix(shade,detail*falloff*(plate?1.16:1.38),plate?.40:.57);
+      float coverage=clamp(fract(portraitUV.z)/.375,0.,1.);
+      vec3 cloth=mix(shade,detail*(.75+.54*falloff),coverage*(plate?.83:.79));
       cloth+=vec3(.88,.45,.17)*rimLight*(.14+.62*nick);
       cloth+=vec3(.26,.23,.24)*shine*(.12+.68*nick);
-      if(leather)cloth+=vec3(.28,.14,.071)*smoothstep(.72,.94,nick)*falloff;
+      if(leather){
+       cloth+=vec3(.22,.116,.061)*smoothstep(.76,.96,nick)*falloff;
+       if(em== -4.)cloth=detail*(.74+.38*falloff)+.09*cloth+vec3(.063,.035,.019)*shine;
+      }
+      if(plate&&surfaceUV.x>=0.){
+       // Weathering on the curved ceramic follows the plate, with
+       // small dark chips and a slightly lighter edge where paint lifts.
+       vec2 shell=loc.xy+vec2(.54,.37)*loc.z;
+       float wear=caseGrain(shell*387.)+.35*caseGrain(shell*191.);
+       float chip=smoothstep(1.10,1.22,wear);
+       cloth*=1.-.59*chip;
+       cloth+=vec3(.084,.067,.058)*smoothstep(1.01,1.11,wear)*(1.-chip);
+      }
+      // Cuff binding follows the wrist instead of sampling exposed
+      // skin at the end of the painted sleeve.
+      if(!leather&&!plate&&sleeveJoint<.5&&loc.y<-.194){
+       float cuff=1.-smoothstep(-.215,-.194,loc.y);
+       float rib=.5+.5*cos(64.*atan(loc.z,loc.x+.00001));
+       float piping=1.-smoothstep(.0004,.0017,abs(loc.y+.237));
+       vec3 dye=vec3(.094,.091,.128)*(.61+.37*nick+.37*falloff+.14*rib);
+       cloth=mix(cloth,dye+.057*piping+.12*cloth,cuff);
+      }
+      // The standing collar has a dark serge lining, shaded by the head.
+      if(!leather&&!plate&&loc.y>1.355){
+       float lining=smoothstep(1.355,1.402,loc.y);
+       vec3 serge=vec3(.078,.065,.082)*(.7+.41*nick+.43*falloff);
+       cloth=mix(cloth,serge+.24*cloth,lining);
+      }
+      // The webbing is woven along the shoulder strap. Let the
+      // rolled brass catch light separately from the matte binding.
+      if(!plate&&em< -4.5&&em> -6.5){
+       float rib=.5+.5*cos(2540.*(loc.y-.36*loc.z));
+       float fleck=caseGrain(loc.xy*vec2(663.,447.)+loc.z*183.);
+       vec3 reflected=reflect(-view,nn);
+       float sky=pow(max(0.,1.-abs(reflected.y-.29)),9.);
+       if(em> -5.5){
+        cloth=col*(.29+.32*falloff+.064*rib+.23*fleck)+vec3(.064,.062,.074)*shine;
+        if(!leather)cloth+=vec3(.014,.016,.021)*sky;
+       }else{
+        cloth=col*(.18+.34*falloff+.18*nick)+vec3(.46,.36,.24)*shine+vec3(.26,.27,.33)*sky;
+       }
+      }
       shade=mix(shade,cloth,hasRelief);
      }else if(portraitUV.z>0.&&hasRelief>0.){
       vec3 ink=texture2D(relief,portraitUV.xy).rgb;
@@ -1008,14 +1314,29 @@ class SpaceRenderer{
       if(!hair){
        // Keep expression and highlights from live lighting. Let the
        // reverse side and the animated eye islands use the unwrap alone.
-       float socket=length((abs(loc.xy)-vec2(.039,.144))/vec2(.023,.012));
-       float lips=length((loc.xy-vec2(0.,.066))/vec2(.051,.022));
-       lit=mix(shade,ink*(.89+.25*max(0.,dot(nn,high)))+.13*(kicker+cold),
+       float socket=length((abs(loc.xy)-vec2(.039,col.r>.7?${boothEyeHeight.rook}:${boothEyeHeight.kade}))/vec2(.022,.009));
+       float lips=length((loc.xy-vec2(0.,.066))/vec2(.047,.019));
+       lit=mix(shade,ink*(.94+.25*max(0.,dot(nn,high)))+.13*(kicker+cold),
          smoothstep(.82,1.25,min(socket,lips)));
       }
-      shade=mix(shade,lit,portraitUV.z*(hair?.58:.74)*hasRelief);
+      // Let the darker hair bed show through the lit strands.
+      // Narrow highlights on the crest, diffuse scatter underneath.
+      if(hair)shade=mix(shade,shade*.70+lit*.18,smoothstep(0.,.38,portraitUV.z));
+      shade=mix(shade,lit,portraitUV.z*(hair?.91:.81)*hasRelief);
+      if(!hair){
+       float side=clamp((abs(loc.x)-.021)/.032,0.,1.);
+       float cheek=side*smoothstep(.039,.080,loc.y)*(1.-smoothstep(.116,.144,loc.y));
+       shade+=vec3(.055,.035,.022)*cheek*smoothstep(.04,.08,loc.z);
+      }
      }
      result=mix(result,shade*(.80+.20*under),boothLight);
+    }
+    // Marr is lit by the counter lamps even when the booth is dark.
+    if(portraitFit<0.){
+     if(em== -5.5)result=mix(result,garment*vec3(.90,.91,.97),.48);
+     else if(em== -7.)result=col*(.39+.47*smoothstep(.079,.108,loc.z));
+     else if(surfaceUV.x>.819&&surfaceUV.y>.51&&surfaceUV.y<.70)result=portraitEye(false,true,${boothEyeHeight.bartender});
+     else if(surfaceUV.x>.819&&surfaceUV.y>.70&&surfaceUV.y<.90)result*=vec3(.32,.28,.28);
     }
    }
    else if(mode==5||mode==37){
@@ -1025,6 +1346,13 @@ class SpaceRenderer{
     vec3 paint=surfaceUV.x>=0.&&atlasReady>0.?texture2D(surfaceAtlas,surfaceUV).rgb:col;
     result=paint*(.88+grain*.25)*daylight*(vec3(.84,.94,1.08)+vec3(.62,.28,.05)*workLight)+col*em;
     if(mode==5&&cityTime>=0.){
+     if(loc.x>69.5&&loc.x<72.85&&loc.z>=19.49&&loc.z<46.){
+      float sheen=pow(max(0.,dot(nn,normalize(view+vec3(-.3,.84,.41)))),11.);
+      float pulse=em>1.45?.22+1.46*pow(.5+.5*cos(cityTime*3.1+.62),8.):1.;
+      vec3 quay=paint*vec3(.31,.45,.63)*(.73+.46*nn.y)+col*em*pulse;
+      quay+=vec3(.041,.092,.161)*(.59+.4*grain.g+1.55*sheen);
+      result=mix(result,quay,boothLight);
+     }
      // Wet steel across the lane picks up blue haze. Rectangular lights
      // under the canopy spill onto the closed shutter, fading to the sill.
      if(loc.x>68.9&&loc.x<80.&&loc.z>3.9&&loc.z<19.65&&loc.y>.0){
@@ -1226,6 +1554,14 @@ class SpaceRenderer{
      float direct=max(0.,dot(nn,normalize(delta)));
      float shine=pow(max(0.,dot(nn,normalize(view+normalize(delta)))),38.);
      linear+=vec3(1.,.46,.14)*intensity*(albedo*(.11+direct)+gloss*shine);
+    }
+    // The smaller, guarded lamp sits higher than the reading lamp.
+    if(loc.x>3.55&&abs(loc.z-5.056)<.58){
+     vec3 d=vec3(4.228,-.698,5.056)-loc;
+     vec3 ray=normalize(d);
+     float spec=pow(max(0.,dot(nn,normalize(view+ray))),38.);
+     float energy=.062*(1.-smoothstep(.34,.58,length(d)))/(.008+dot(d,d));
+     linear+=vec3(1.,.46,.126)*energy*(albedo*(.14+max(0.,dot(nn,ray)))+gloss*spec);
     }
     // The window rack's tube has a narrow pool under its wood hood.
     if(loc.x>3.76&&loc.z>4.95&&loc.y<-.58){
@@ -1474,7 +1810,8 @@ class SpaceRenderer{
      // Diffusing glass wraps a hot core. The rim has a longer path
      // through amber glass. The flutes keep their own moving highlights.
      bool wall=em== -7.;
-     float height=abs(loc.y+(em== -10.?.858:wall?.58:loc.z>2.?1.043:1.348))/(em== -10.?.093:wall?.108:.057);
+     bool guard=em== -10.&&loc.z<5.5;
+     float height=abs(loc.y+(guard?.698:em== -10.?.858:wall?.58:loc.z>2.?1.043:1.348))/(guard?.055:em== -10.?.093:wall?.108:.057);
      float face=clamp(dot(nn,view),0.,1.);
      float heat=(1.-smoothstep(.10,1.02,height))*smoothstep(.18,.99,face);
      vec3 mantle=mix(vec3(.67,.118,.016),vec3(2.3,1.36,.82),heat);
@@ -1534,7 +1871,10 @@ class SpaceRenderer{
      vec2 lamp=vec2(5.97,-.85)-p+view.zy*(.428/max(.1,facing));
      float flare=1./(1.+102.*dot(lamp,lamp));
      float cage=1.-smoothstep(.043,.078,length(lamp*vec2(1.,.76)));
-     result=vec3(.012,.047,.092)+vec3(.15,.22,.28)*haze;
+     vec2 guard=vec2(5.056,-.698)-p+view.zy*(.492/max(.1,facing));
+     float scattered=1./(1.+186.*dot(guard,guard));
+     result=vec3(.022,.093,.186)+vec3(.15,.22,.28)*haze;
+     result+=vec3(1.,.54,.21)*.58*scattered;
      result+=closePane*vec3(.26,.44,.62)*(.66*trail+.09*smoothstep(.61,.85,wet));
      result+=vec3(1.,.49,.16)*(.47*flare+.46*cage);
     }else result=col*.57+.71*texture2D(envTex,skyUV).rgb;
@@ -1803,6 +2143,13 @@ class SpaceRenderer{
       linear+=reflectance*starRGB[i]*3.14159*incidence*visibility;
      }
      linear=mix(sectorLit,linear,systemAmbient.a);
+    }
+    if(blastLight.w>0.){
+     vec3 toward=blastLight.xyz+fromEye;
+     float rangeToFlash=max(.001,length(toward));
+     float heat=max(0.,1.-rangeToFlash/blastLight.w);
+     float facing=max(0.,dot(n2,toward/rangeToFlash));
+     linear+=heat*heat*facing*(albedo+.085)*vec3(5.8,1.9,.34);
     }
     if(mode==34){
      // The survey deck sits in shadow under its pressure shell. Admit
@@ -2191,6 +2538,17 @@ class SpaceRenderer{
   this.quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);this.fxBuf=gl.createBuffer();
   this.locations=new Map();this.white=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.white);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  }
+ // Dialogue without an integrated cast uses a single authored frame.
+ // Leave the room clock, sound and interaction state with the caller.
+ // Headless rig inspectors supply their own mesh collectors.
+ get presentingStory(){return true}
+ storyFrame(file){
+  this.fog=null;this.spaceDust=null;
+  const camera={eye:[0,0,0],basis:V.basis(),fov:1,surfacePan:.5,surfaceTilt:.45,closeupDetail:true};
+  this.begin(camera,file,'#273b47',prefs.quality);
+  this.finish();
+  return true;
+ }
  prepareSkyTexture(path){this.prepareTextureBytes(path,'skyJob')}
  // Gate cladding can be the first large upload directly in front of
  // the bay. Its decode must never cancel an unfinished sky or vice versa.
@@ -2273,7 +2631,7 @@ class SpaceRenderer{
   return bindings.get(name);
  }
  attr(p,name,size,stride,off){const gl=this.gl,i=this.loc(p,name,true);if(i<0)return;gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,gl.FLOAT,false,stride,off)}
- use(p){let gl=this.gl;for(let i=0;i<7;i++)gl.disableVertexAttribArray(i);this.speechInputs=false;gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
+ use(p){let gl=this.gl;for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);this.speechInputs=this.panelActive=false;gl.useProgram(p);if(p===this.sky||p===this.geo)bindShelfWeather(this,p);for(let [name,value] of [['eye',this.cam.eye],['vr',this.cam.basis[0]],['vu',this.cam.basis[1]],['vf',this.cam.basis[2]]])gl.uniform3fv(this.loc(p,name),value);gl.uniform2fv(this.loc(p,'lens'),this.lens);gl.uniform3fv(this.loc(p,'sceneLight'),this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,this.cam.eye)):[-.52,.68,-.49]);gl.uniform1f(this.loc(p,'fogDensity'),this.fog?.density||0);gl.uniform1f(this.loc(p,'skyFogPath'),this.fog?.skyFogPath||1200);gl.uniform1f(this.loc(p,'cloudScatter'),this.fog?.cloudScatter?1:0);if(this.fog?.sheet){gl.uniformMatrix3fv(this.loc(p,'sheet'),false,this.fog.sheet);gl.uniform4f(this.loc(p,'sheetEye'),...this.fog.sheetEye,1)}else gl.uniform4f(this.loc(p,'sheetEye'),0,0,0,0);gl.uniform4f(this.loc(p,'clearPocket'),...(this.fog?.voidOffset||[0,0,0]),this.fog?.voidRadius||0);gl.uniform3fv(this.loc(p,'fogColor'),rgb(this.fog?.color||'#243b45'))}
  resize(q=1){
   const c=this.canvas,dpr=devicePixelRatio||1;
   this.nativePixels=q==='native';
@@ -2576,6 +2934,12 @@ class SpaceRenderer{
    gl.uniform1f(this.loc(this.geo,'boothLight'),camera.boothLight??0);
    gl.uniform4fv(this.loc(this.geo,'workLamps[0]'),lamps);this.hadWorkLamps=!!camera.workLamps;
   }
+  const flash=camera.blastLight;
+  if(flash||this.hadFlash){
+   const relative=flash?V.sub(flash.pos,camera.eye):[0,0,0];
+   gl.uniform4f(this.loc(this.geo,'blastLight'),...relative,flash?.reach||0);
+   this.hadFlash=!!flash;
+  }
   gl.uniform1f(this.loc(this.geo,'cloudReflection'),systemLighting?.unlitSky?1:0);
   gl.uniform1i(this.loc(this.geo,'envTex'),1);gl.activeTexture(gl.TEXTURE0)
  }
@@ -2595,16 +2959,21 @@ class SpaceRenderer{
    for(let i=0;i<m.p.length;i+=3)radiusSquared=Math.max(radiusSquared,m.p[i]**2+m.p[i+1]**2+m.p[i+2]**2);
    obj={m,count:m.p.length/3,radius:Math.sqrt(radiusSquared)};if(gl){
     const shape=m.poseShape||m.speechShape||m.castRig?.stream;
-    const fields=shape?18:m.uv?12:10,data=new Float32Array(obj.count*fields);
+    const portrait=m.boothPortrait?canvasBoothPortrait(m,true):null;
+    // A posed hand needs both the six morph deltas and three
+    // independent reference coordinates. Never overlap these fields.
+    const fields=(shape?18:m.uv||m.panelUV?12:10)+(m.panelUV?3:0),data=new Float32Array(obj.count*fields);
     for(let i=0;i<obj.count;i++){
      // A single large hull has hundreds of thousands of vertices. Copy
      // directly into its GPU buffer without three temporary arrays per vertex.
      const at=i*fields,j=i*3;
      data[at]=m.p[j];data[at+1]=m.p[j+1];data[at+2]=m.p[j+2];
      data[at+3]=m.n[j];data[at+4]=m.n[j+1];data[at+5]=m.n[j+2];
-     data[at+6]=m.c[j];data[at+7]=m.c[j+1];data[at+8]=m.c[j+2];
+     const color=portrait&&j<portrait.length&&m.e[i]>-6.5&&m.uv[2*i]>=0?portrait:m.c;
+     data[at+6]=color[j];data[at+7]=color[j+1];data[at+8]=color[j+2];
      const tag=m.wearFaces?.[Math.floor(i/3)];data[at+9]=tag?-16-tag:m.e[i]||0;
      if(shape&&6*i<shape.length)for(let k=0;k<6;k++)data[at+12+k]=shape[i*6+k];
+     if(m.panelUV)for(let k=0;k<3;k++)data[at+fields-3+k]=m.panelUV[j+k];
      if(m.uv){data[at+10]=m.uv[2*i]??-1;data[at+11]=m.uv[2*i+1]??0}
     }
     if(m.castIndex){
@@ -2650,7 +3019,7 @@ class SpaceRenderer{
   const lights=material?.lights||(mode===3&&this.bankLight)||(this.systemLighting&&[0,1,3,7,10,14,31].includes(mode)?fitSystemLights(this.systemLighting.sample(pos,!!gl)):null);
   if(!gl&&mode===37)mode=5;
   const bellSkips=material?.bellSkips;
-  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance,signal:material?.signal});return}
+  if(!gl){this.faces.push({obj,finish,lights,bellSkips,opacity:material?.opacity,owner:this.canvasBody,proj:paintCenter?this.project(paintCenter):proj,pos,scale,basis,mode,color,texture,deckLight,revealZ,revealAxis,rotation,eyes,jaw,performance,cuffPlane:material?.cuffPlane,cuffEdge:material?.cuffEdge,jawLine:material?.jawLine,signal:material?.signal});return}
   const p=this.geo;
   if(bellSkips||this.hadSkips){
    gl.uniform4fv(this.loc(p,'bellSkips'),bellSkips||[0,0,0,0]);this.hadSkips=!!bellSkips;
@@ -2686,6 +3055,7 @@ class SpaceRenderer{
   if(rotation||this.flexedJoint){
    gl.uniform4fv(this.loc(p,'jointRotation'),rotation||[0,0,0,0]);this.flexedJoint=!!rotation;
   }
+  if(material?.jawLine)gl.uniform3fv(this.loc(p,'jawLine[0]'),material.jawLine);
   if(material?.cuffPlane||this.cuffContact){
    gl.uniform4fv(this.loc(p,'cuffPlane'),material?.cuffPlane||[0,0,0,0]);
    if(material?.cuffPlane)gl.uniform4fv(this.loc(p,'cuffEdge'),material.cuffEdge);
@@ -2716,6 +3086,9 @@ class SpaceRenderer{
    obj.castRevision=obj.m.castRevision;
   }
   this.attr(p,'aP',3,obj.stride,0);this.attr(p,'aN',3,obj.stride,12);this.attr(p,'aC',3,obj.stride,24);this.attr(p,'aE',1,obj.stride,36);
+  if(obj.m.panelUV)this.attr(p,'aPanel',3,obj.stride,obj.stride-12);
+  else if(this.panelActive)gl.disableVertexAttribArray(this.loc(p,'aPanel',true));
+  this.panelActive=!!obj.m.panelUV;
   const rig=obj.m.castRig;
   if(rig){
    gl.uniform4fv(this.loc(p,'castRows[0]'),rig.rows);
@@ -2758,11 +3131,12 @@ class SpaceRenderer{
   if(mode===6||mode===7)gl.uniform4fv(this.loc(p,'shellSignal'),material?.signal||(obj.m.choirCollar?[0,0,0,1]:[0,0,0,0]));
   const orbital=mode===1?orbitalMaterials[texture]:null;
   const surface=obj.m.boothSurface;
-  const portraitFit=obj.m.boothPortrait||(surface==='leather'?3:surface==='canvas'?4:surface==='ceramic'?5:0);
+  // The counter uses the same neck blend but its own portrait texture.
+  const portraitFit=obj.m.counterPortrait?-1:obj.m.boothPortrait||(surface==='leather'?3:surface==='canvas'?4:surface==='ceramic'?5:surface==='skin'?(obj.m.boothArm?7:6):0);
   if(portraitFit||this.portraitFit){
    gl.uniform1f(this.loc(p,'portraitFit'),portraitFit);this.portraitFit=portraitFit;
   }
-  const reliefPath=portraitFit?'art/hearth-bar.webp':orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
+  const reliefPath=portraitFit>0?'art/hearth-bar.webp':orbital?orbital[0]:mode===3||mode===10||mode===14||mode===16||mode===19||mode===20?'art/material-rock-surface.webp':mode===0||mode===9||mode===17||mode===18||mode===21||mode===22||mode===23?'art/material-hull-surface.webp':null;
   let rel=this.tex(reliefPath);
   if(mode===12)deckLight=obj.m.sunMap;
   // On the workbench the orbital weather unit is free. Keep the metal
@@ -2782,11 +3156,11 @@ class SpaceRenderer{
    }
    if(!hands)rel=buffer.texture;
    if(buffer.map!==deckLight){
-    gl.bindTexture(gl.TEXTURE_2D,rel);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
+    gl.bindTexture(gl.TEXTURE_2D,buffer.texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,w,h,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,null);
     buffer.map=deckLight;buffer.revision=null;buffer.channels=new Uint8Array(w*h*2);
    }
    if(buffer.revision!==revision){
-    gl.bindTexture(gl.TEXTURE_2D,rel);
+    gl.bindTexture(gl.TEXTURE_2D,buffer.texture);
     const packed=buffer.channels;
     for(let i=0;i<pixels.length;i++){packed[2*i]=pixels[i];packed[2*i+1]=deckLight.lamps?.[i]??0}
     gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,packed);
@@ -2849,6 +3223,7 @@ class SpaceRenderer{
      this.attr(p,'aC',3,obj.stride,at+24);this.attr(p,'aE',1,obj.stride,at+36);
      if(obj.m.uv)this.attr(p,'aUV',2,obj.stride,at+40);
      if(rig){
+      if(obj.m.panelUV)this.attr(p,'aPanel',3,obj.stride,at+obj.stride-12);
       this.attr(p,'aSpeech',3,obj.stride,at+48);
       this.attr(p,'aSpeechN',3,obj.stride,at+60);
      }
@@ -3031,6 +3406,8 @@ class SpaceRenderer{
   const relative=V.sub(pos,this.cam.eye),eye=basis.map((axis,i)=>-V.dot(relative,axis)/scale[i]);
   const offset=this.cam.basis.map(axis=>V.dot(relative,axis)),matrix=this.cam.basis.map(axis=>basis.map((b,i)=>V.dot(axis,b)*scale[i]));
   const lamp=o.mode===13?(o.color==='#ffffff'?[.1,.83,.54]:[-.90,.05,.44]):this.stellar?V.unit(V.sub(this.stellar.lightPos||this.stellar.pos,pos)):[-.52,.69,-.49];
+  const flash=this.cam.blastLight;
+  const flashLocal=flash&&o.mode===0?basis.map(axis=>V.dot(axis,V.sub(flash.pos,pos))):null;
   const lighting=o.lights;
   const sourceAxes=lighting?.rays.map(ray=>basis.map((axis,i)=>V.dot(axis,ray.axis)/scale[i]));
   const light=basis.map((axis,i)=>V.dot(axis,lamp)/scale[i]),sx=w/(2*this.lens[0]),sy=h/(2*this.lens[1]);
@@ -3219,6 +3596,10 @@ class SpaceRenderer{
    // before multiplying the painted metal and keep luminous glass clear.
    if(plated&&lighting){
     redLight=redLight**(1/2.2);greenLight=greenLight**(1/2.2);blueLight=blueLight**(1/2.2);
+   }
+   if(flashLocal){
+    const k=blastOnTriangle(flashLocal,flash.reach,p,i,scale,nx,ny,nz);
+    redLight+=k*2.3;greenLight+=k*.91;blueLight+=k*.23;
    }
    if(o.bellSkips&&Math.abs(p[i])>1.4&&p[i+1]<.1){
     const k=p[i]<0?0:2;

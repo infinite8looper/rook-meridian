@@ -47,7 +47,50 @@ const Art={
  }if(path.startsWith('paper/sal-chart-')){
   if(!this.images.has(path))this.images.set(path,salChartPaper(path.endsWith('loft')));
   return this.images.get(path);
- }if(path==='paper/haven-log')return this.havenLog??=havenLogPaper();if(path==='paper/kez-ticket')return this.kezPaper??=kezTicketPaper();if(path.startsWith('veil19-cloud/'))return veil19ExteriorImage(path);if(path==='hole-tunnel/loading')return holeTunnelLoadingImage();if(path.startsWith('hole-activation/'))return holeActivationImage(path);if(path.startsWith('hole-cloud/'))return holeCloudImage(path);if(path.startsWith('golden-dust/'))return this.ventSmoke(Number(path.slice(-1)),true);if(path.startsWith('vent-smoke/'))return this.ventSmoke(Number(path.slice(-1)));let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
+ }if(path==='paper/haven-log')return this.havenLog??=havenLogPaper();if(path==='paper/kez-ticket')return this.kezPaper??=kezTicketPaper();if(path.startsWith('veil19-cloud/'))return veil19ExteriorImage(path);if(path==='hole-tunnel/loading')return holeTunnelLoadingImage();if(path.startsWith('hole-activation/'))return holeActivationImage(path);if(path.startsWith('hole-cloud/'))return holeCloudImage(path);if(path.startsWith('golden-dust/'))return this.ventSmoke(Number(path.slice(-1)),true);if(path.startsWith('vent-smoke/'))return this.ventSmoke(Number(path.slice(-1)));let img=this.images.get(path);if(!img){trimOrbitalCache(this.images,path,(_,key)=>this.readyAt.delete(key));if(worldMaps.has(path)){img=generatedWorldImage(path,worldMaps.get(path));this.images.set(path,img);return null}img=new Image();img.decoding='async';img.onload=()=>this.readyAt.set(path,Date.now());img.onerror=()=>this.faults.add(path);img.src=this.url(path);this.images.set(path,img)}if(!img.complete||!img.naturalWidth)return null;
+ if(path==='art/kade-skin.webp')return this.kadeHeadMaterial(img);
+ return path==='art/deck-heads.webp'?this.crewHeadMaterial(img):img},
+ // The two cheek islands in Kade’s unwrap end in exposed wedge-shaped
+ // seams. Bridge them before filtering so the join cannot return in a
+ // smaller mip level or slide across a turning cheek.
+ kadeHeadMaterial(img){
+  if(this.kadeAtlas?.source===img)return this.kadeAtlas.canvas;
+  const {width,height}=img;
+  if(width!==1024||height!==1024)return img;
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0);
+  const image=ctx.getImageData(0,0,width,height);
+  this.blendKadeCheeks(image.data);
+  ctx.putImageData(image,0,0);this.kadeAtlas={source:img,canvas};return canvas;
+ },
+ blendKadeCheeks(pixels){
+  // Continue the tone between intact strips, with fine variation
+  // at skin-pore scale. Stay outside the ears, lips and eye sockets.
+  const random=seeded('kade cheek');
+  for(const reverse of [false,true]){
+   const at=(x,y)=>4*(x+1024*(reverse?1023-y:y));
+   for(let x=517;x<740;x++){
+    const mask=smoothStep(clamp((x-517)/34,0,1))*smoothStep(clamp((740-x)/23,0,1));
+    // Average the boundary colours along the join. Stretching a single
+    // pair of texels here leaves long, parallel streaks at grazing angles.
+    const lo=[0,0,0],hi=[0,0,0];
+    for(let dx=-16;dx<=16;dx++)for(let k=0;k<3;k++){
+     lo[k]+=pixels[at(x+dx,337)+k]/33;
+     hi[k]+=pixels[at(x+dx,449)+k]/33;
+    }
+    for(let y=337;y<449;y++){
+     const edge=smoothStep(clamp((y-337)/32,0,1))*smoothStep(clamp((449-y)/36,0,1));
+     const t=(y-337)/112,j=at(x,y);
+     const detail=8*(random()+random()+random()-1.5);
+     for(let k=0;k<3;k++){
+      const tone=lo[k]*(1-t)+hi[k]*t+detail;
+      pixels[j+k]+=mask*edge*(tone-pixels[j+k]);
+     }
+    }
+   }
+  }
+ },
  crewHeadMaterial(img){
   if(this.headAtlas?.source===img)return this.headAtlas.canvas;
   const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
@@ -143,8 +186,182 @@ function effect3D(type,pos,size){
  }
  eventsFX.push(f);
 }
+// Anchor a pressure wave to the struck vessel. The field moves with the
+// ship while the impulse retains its incoming direction in world space.
+function fieldContact(body,point,size,pilot=false){
+ const delta=V.sub(point,body.pos),range=V.len(delta);
+ // No contact normal for a scripted effect at the center of a hull.
+ if(range<.1||!Number.isFinite(range)){
+  if(!pilot)effect3D('shield',point,size);
+  return;
+ }
+ // Preserve existing NPC random draws. Pilot hits never used the sim RNG.
+ const roll=pilot?Math.atan2(delta[0],delta[2]):Math.random()*Math.PI*2;
+ const pole=V.mul(delta,1/range);
+ const x=V.unit(V.cross(Math.abs(pole[1])>.95?[1,0,0]:[0,1,0],pole));
+ const radius=clamp(range,size*.65,Math.max(size*4,1.35*(body.r||0)));
+ const cap={body,pole,x,y:V.cross(pole,x),radius,initial:body.pos.slice()};
+ eventsFX.push({type:'shield',pos:point.slice(),age:0,ttl:.55,size,roll,cap});
+}
+function queueFieldContact(r,f){
+ if(!r.jets||f.age>=f.ttl||f.age<0)return;
+ const {body,initial,radius,pole}=f.cap;
+ // A jump or scene reset must never carry the impact into another system.
+ if(dist(initial,body.pos)>radius*3+f.age*(50+V.len(body.vel||[0,0,0])))return;
+ const center=body.pos,origin=V.add(center,V.mul(pole,radius));
+ const proj=r.project(origin),h=r.canvas?.height||720;
+ if(proj.z<=-radius)return;
+ const pixels=radius*h/(2*(r.lens?.[1]||.6)*Math.max(.25,proj.z));
+ if(pixels<1.5)return;
+ const jet={ripple:f,center,eye:r.cam.eye,origin,pixels,core:0};
+ if(r.gl)r.jets.push(jet);else r.faces.push({jet,proj});
+}
+function visitFieldPackets({ripple:f,center,pixels,eye},emit){
+ const {x,y,pole,radius}=f.cap,t=f.age/f.ttl;
+ const fade=(1-smoothStep(t))*smoothStep(clamp((pixels-1.5)/5,0,1));
+ const arc=.03+1.91*t-.5*t*t;
+ const line=radius*Math.max(.009,1.22/pixels);
+ const view=V.sub(eye,center),distance=V.len(view),toEye=V.unit(view);
+ const ratio=radius/Math.max(.001,distance);
+ // The wave front travels across the struck cap. A camera inside the
+ // field or looking straight into the hit sees the advancing ring.
+ const steps=pixels>=32?36:18;
+ const tick=Math.PI*2/steps,span=radius*Math.sin(arc);
+ const axial=V.dot(pole,toEye);
+ const rim=smoothStep(clamp((1-ratio)/.28,0,1))*(1-smoothStep(clamp((Math.abs(axial)-.51)/.45,0,1)));
+ const glare=1-.88*rim;
+ for(let i=0;i<steps;i++){
+  const a=f.roll+i*tick,s=Math.sin(a),c=Math.cos(a);
+  const wave=Math.sin(5*a+10*t)+.6*Math.sin(9*a-18*t);
+  const angle=arc+.011*wave*Math.min(1,arc*6);
+  const side=V.add(V.mul(x,c),V.mul(y,s));
+  const normal=V.add(V.mul(pole,Math.cos(angle)),V.mul(side,Math.sin(angle)));
+  const pos=V.add(center,V.mul(normal,radius));
+  const tangent=V.add(V.mul(x,-s),V.mul(y,c));
+  const power=(.71+.29*wave)*fade*glare;
+  emit(pos,tangent,line*1.88,Math.max(line,span*tick*1.12),[.17,.83,1],
+   power*clamp(span*tick/line,.12,1.35),0,t);
+ }
+ if(rim<=0)return;
+ // At a grazing angle the disturbed film catches light all along the
+ // curved silhouette. Solve the tangent circle of this particular eye,
+ // then clip it to the part reached by the impulse.
+ const side=V.unit(V.cross(toEye,pole)),front=V.cross(side,toEye);
+ const k=Math.sqrt(1-ratio*ratio),projection=V.dot(front,pole);
+ const extent=Math.acos(clamp((Math.cos(arc+.12)-ratio*axial)/(k*projection),-1,1));
+ if(extent<.001)return;
+ const bands=steps*2/3;
+ const stride=extent*2/bands,half=Math.max(line,radius*k*stride*1.24);
+ for(let i=0;i<bands;i++){
+  const a=(i+.5)*stride-extent,s=Math.sin(a),c=Math.cos(a);
+  const radial=V.add(V.mul(front,c),V.mul(side,s));
+  const tangent=V.add(V.mul(front,-s),V.mul(side,c));
+  const normal=V.add(V.mul(radial,k),V.mul(toEye,ratio));
+  const wave=.57*Math.sin(12*a+13*t+f.roll)+.43*Math.sin(29*a-9*t);
+  const power=rim*fade*(.96+.41*wave)*(1-smoothStep(Math.abs(a/extent)**2));
+  const pos=V.add(center,V.mul(normal,radius*(1+.008*wave)));
+  emit(pos,tangent,line,half,[.27,.96,1],power*1.37,0,t);
+  if(i%2===0)emit(V.sub(pos,V.mul(normal,line*(1.3+wave))),tangent,line*8,half*2.3,[.09,.81,1],power*.34,0,t);
+ }
+}
+// A contact flash sheds a fixed fan of fine ejecta. Re-evaluating at a
+// given age is independent of draws, camera and the simulation RNG.
+const blastSprays=new WeakMap();
+function ejectaFor(event){
+ let spray=blastSprays.get(event);
+ if(spray)return spray;
+ const rand=seeded('Hot flakes '+event.roll);
+ const axis=event.vents[0].axis;
+ spray=Array.from({length:36},(_,i)=>{
+  const z=rand()*2-1,a=rand()*Math.PI*2,k=Math.sqrt(1-z*z);
+  const dir=[k*Math.cos(a),z,k*Math.sin(a)];
+  const ray=V.unit(V.add(dir,V.mul(axis,(i%3-1)*.54)));
+  const delay=rand()*.062,life=.23+rand()*.46,velocity=1.4+rand()*5.4;
+  return {ray,delay,life,velocity,heat:.4+.6*rand(),scale:.54+rand(),spin:rand()*15};
+ });
+ blastSprays.set(event,spray);
+ return spray;
+}
+function queueBlastSpray(r,event){
+ if(!r.jets||!event.vents.length||event.age>=event.ttl*.76)return;
+ const proj=r.project(event.pos);
+ if(proj.z<.25)return;
+ const px=event.size*(r.canvas?.height||720)/(2*(r.lens?.[1]||.6)*proj.z);
+ if(px<4)return;
+ const radius=px/(r.canvas?.height||720);
+ if(Math.abs(proj.x-.5)>.5+radius*2||Math.abs(proj.y-.5)>.5+radius*2)return;
+ const jet={blast:event,origin:event.pos,pixels:px,core:0};
+ if(r.gl)r.jets.push(jet);else r.faces.push({jet,proj});
+}
+
+function visitBlastPackets({blast:f,pixels},emit){
+ const life=f.age/f.ttl;
+ const spray=ejectaFor(f),count=6+30*smoothStep(clamp((pixels-4)/94,0,1));
+ for(let i=0;i<count;i++){
+  const p=spray[i],age=life-p.delay;
+  if(age<0||age>=p.life)continue;
+  const t=age/p.life;
+  // Individual fragments drift ballistically. Fast grains cool first.
+  const distance=f.size*(.037+age*p.velocity);
+  const center=V.add(f.pos,V.mul(p.ray,distance));
+  const hot=smoothStep(Math.min(1,age*90))*((1-t)**1.65)*p.heat;
+  const light=hot*Math.min(1,count-i)*smoothStep(Math.min(1,(pixels-4)/12));
+  const tint=V.mix([1,.135,.035],[1,.78,.42],hot);
+  const radius=f.size*Math.max(.004,1.12/pixels)*p.scale;
+  const spark=radius*(i%4===0?2.4:1.24);
+  emit(center,p.ray,spark,spark*(1.1+1.5*Math.abs(Math.sin(p.spin+age*23))),tint,
+   light*(1.32+.24*Math.cos(age*27+p.spin)),0,t);
+  // The cooling film trails back along the same path, never in front.
+  const half=Math.min(distance*.51,f.size*(.03+.027*p.velocity)*(1-.52*t));
+  emit(V.sub(center,V.mul(p.ray,half*.74)),p.ray,radius*.84,half,
+   [1,.32,.08],light*.81,0,t);
+ }
+}
+// Pick the strongest apparent flash once per camera. Give the material
+// shader a finite reach and an unsaturated warm falloff on nearby hulls.
+function detonationLight(events,eye){
+ let best=0,light=null;
+ for(const f of events){
+  if(f.type!=='detonation')continue;
+  const phase=f.age/f.ttl;
+  if(phase<0||phase>=.52)continue;
+  const fade=1-smoothStep(phase/.52);
+  const reach=f.size*1.85*fade;
+  const score=reach/Math.max(1,dist(eye,f.pos));
+  if(score>best){best=score;light={pos:f.pos,reach}}
+ }
+ return light;
+}
+function blastOnTriangle(lamp,reach,p,i,scale,nx,ny,nz){
+ const dx=lamp[0]-(p[i]+p[i+3]+p[i+6])*scale[0]/3;
+ const dy=lamp[1]-(p[i+1]+p[i+4]+p[i+7])*scale[1]/3;
+ const dz=lamp[2]-(p[i+2]+p[i+5]+p[i+8])*scale[2]/3;
+ const d=Math.max(.001,Math.hypot(dx,dy,dz));
+ if(d>=reach)return 0;
+ const x=nx/scale[0],y=ny/scale[1],z=nz/scale[2];
+ return (1-d/reach)**2*Math.max(0,(x*dx+y*dy+z*dz)/((Math.hypot(x,y,z)||1)*d));
+}
+// Two opposing lobes leave the hot center at different speeds. Their
+// centers live in world space, so a reverse angle changes the silhouette.
+function scatterVapor(r,f,pt,rad,t,strength){
+ const path='art/fx-detonation.webp',first=f.vents[0],second=f.vents[1];
+ const reach=r.project?.(pt)?.z;
+ const pixels=reach>0?rad*(r.canvas?.height||720)/(2*(r.lens?.[1]||.6)*reach):0;
+ const weight=second?smoothStep(clamp((pixels-24)/75,0,1))*smoothStep(Math.min(1,7*t)):0;
+ r.card(path,pt,rad*(1-.32*weight),first.twist+t*.13,1,strength*(1-.13*weight),true);
+ if(weight<=0)return;
+ const axis=V.unit(V.add(second.axis,V.mul(first.axis,.54)));
+ for(const sign of [-1,1]){
+  const v=f.vents[sign===1?1:2]||first;
+  const travel=rad*sign*(sign===1?.32:.245)*(.54+.81*t);
+  const center=V.add(pt,V.mul(axis,travel));
+  const angle=v.twist+sign*t*.42;
+  r.card(path,center,rad*(sign===1?.54:.65),angle,sign,.41*strength*weight*(1-.66*t),true);
+ }
+}
 function renderDetonations(r,events=eventsFX){
  for(const f of events){
+  if(f.cap){queueFieldContact(r,f);continue}
   if(f.type==='emp'){
    const t=clamp(f.age/f.ttl,0,1),radius=f.size*(.12+.88*Math.sqrt(t));
    r.glow(f.pos,'#b3f2ff',radius*(1-t)*.8);
@@ -159,12 +376,18 @@ function renderDetonations(r,events=eventsFX){
    continue;
   }
   if(f.type!=='detonation')continue;
+  queueBlastSpray(r,f);
   for(const [i,v] of f.vents.entries()){
    const age=f.age-v.delay;if(age<0)continue;const t=age/v.span,size=f.size,axis=v.axis;
-   const offset=(i?.24:0)+.29*(1-Math.exp(-age*2.8)),pt=V.add(f.pos,V.mul(axis,size*offset));
+   const spread=1-Math.exp(-age*2.8);
+   const offset=i?.14+.26*spread:.15*spread,pt=V.add(f.pos,V.mul(axis,size*offset));
    if(t<1){
-    const strength=(1-t)**1.65,rad=size*(i?.62:1.5)*(.18+.82*(1-Math.exp(-5*t)));
-    if(Art.image('art/fx-detonation.webp'))r.card('art/fx-detonation.webp',pt,rad,v.twist+t*.13,i%2?-1:1,strength,true);
+    const strength=(1-t)**1.65*(i?.72*smoothStep(Math.min(1,t*10)):1.05);
+    const rad=size*(i?.68:1.32)*(.18+.82*(1-Math.exp(-5*t)));
+    if(Art.image('art/fx-detonation.webp')){
+     if(!i)scatterVapor(r,f,pt,rad,t,strength);
+     else r.card('art/fx-detonation.webp',pt,rad,v.twist+t*.13,i%2?-1:1,strength,true);
+    }
     r.glow(pt,i?'#ffae69':'#ffdfac',size*(i?.40:.86)*strength);
    }
    const fragment=V.add(f.pos,V.mul(axis,size*(.2+age*(.41+.035*i))));
@@ -177,7 +400,7 @@ function screenEffects(w,h){const g=pen,cx=w*.5,cy=h*.5;
  g.save();g.globalCompositeOperation='screen';
  const sunny=renderer.project(renderer.stellar?.pos||V.add(renderer.cam.eye,V.mul([-.52,.68,-.49],10000)));
  if(!renderer.systemLighting?.unlitSky&&sunny.z>0&&sunny.x>-.22&&sunny.x<1.22&&sunny.y>-.25&&sunny.y<1.25){const sx=sunny.x*w,sy=sunny.y*h,sz=.2*h;g.globalAlpha=.42;g.drawImage(Art.glow('#ffe4b0'),sx-sz,sy-sz,sz*2,sz*2);g.globalAlpha=.12;for(let i=0;i<3;i++){let n=.49+i*.42,x=sx+(cx-sx)*n,y=sy+(cy-sy)*n,r=sz*(i+1)*.25;g.drawImage(Art.glow(i%2?'#a3dfff':'#eb9d62'),x-r,y-r,r*2,r*2)}}
- for(let f of eventsFX){if(f.type==='detonation'||f.type==='emp')continue;const p=renderer.project(f.pos),t=f.age/f.ttl;if(p.z<1||t>1)continue;const s=clamp(f.size*h/(renderer.lens[1]*p.z)*(.5+Math.sin(Math.min(1,t*1.3)*Math.PI*.52)),12,h*.65);let im=Art.glow(f.type==='shield'?'#6eeaff':'#ff883d');
+ for(let f of eventsFX){if(f.cap||f.type==='detonation'||f.type==='emp')continue;const p=renderer.project(f.pos),t=f.age/f.ttl;if(p.z<1||t>1)continue;const s=clamp(f.size*h/(renderer.lens[1]*p.z)*(.5+Math.sin(Math.min(1,t*1.3)*Math.PI*.52)),12,h*.65);let im=Art.glow(f.type==='shield'?'#6eeaff':'#ff883d');
  g.save();g.translate(p.x*w,p.y*h);g.rotate(f.roll+t*.09);g.globalAlpha=(1-t)**.64;g.drawImage(im,-s/2,-s/2,s,s);g.strokeStyle=f.type==='shield'?'#95e9fa':'#ddaf72';g.lineWidth=Math.max(1,s*.009);g.globalAlpha=.4*(1-t);g.beginPath();g.ellipse(0,0,s*(.23+.45*t),s*(.13+.25*t),-.29,0,Math.PI*2);g.stroke();g.restore()}
  g.restore()
 }

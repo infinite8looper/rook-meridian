@@ -1,0 +1,35 @@
+{
+  "purpose": "Temporary Hearth story frames until the cast and motion are fitted in game",
+  "encoding": "cwebp -q 91 -m 6",
+  "generated": {
+    "file": "assets/art/hearth-marr.webp",
+    "sha256": "1955026456fc78257f351a013e7f7cfce6e8514ea6367369ca7e83302398a3ef",
+    "source": "Built-in imagegen",
+    "pngSha256": "22397ce081473e652261e0840a940a73002cef2f825e590ce5b6cdfefc1b5149",
+    "references": [
+      {
+        "file": "assets/art/hearth-bar.webp",
+        "sha256": "6fbc332ecbaa273e1595acde964d55ffd959ff88183dabac0ca6bc933855abcc"
+      },
+      {
+        "file": "docs/art-reference/hearth/marr-01/face.png",
+        "sha256": "ac3a10b98102d7fa859f53c4a0c9b8d153c7cc431ff27b679268ab18f3fc695e"
+      },
+      {
+        "file": "docs/art-reference/hearth/marr-01/body.png",
+        "sha256": "675f87ba5b34933a42ebc2a5313a92fdbe0187725b8d7a1eaa51c87ec4fa6648"
+      },
+      {
+        "file": "docs/art-reference/hearth/rook-01/face.png",
+        "sha256": "1f063afabfbc85658b309748e5980a28199117a9e5a7befece3f88f21a2c8703"
+      }
+    ],
+    "prompt": "Create one new 16:9 cinematic story still for Rook Meridian, a detailed naturalistic science-fiction game. This takes place one minute BEFORE the first image. Reference image 1 gives the same port bar, atmosphere, palette, materials, pilot costume, metal mug and lighting. The woman on the right is elsewhere and MUST NOT appear. References 2 and 3 are the face and clothing model sheets for OLIN MARR, the bartender, who is the focus of the shot. Reference 4 gives the identity of the blond pilot Rook. Create a realistic medium two-shot looking diagonally down the bar, with the scarred and polished dark oak counter running diagonally from lower left into the right distance. Standing BEHIND the bar on camera LEFT is Olin, exactly the middle-aged man in references 2 and 3, short dark curly hair flecked with gray, neat black moustache, dark eyes, cheek mole, weathered charcoal vest over the pale linen shirt with rolled sleeves. He is leaning forward and speaking quietly and seriously to Rook. His right hand presses an old folded off-white cleaning cloth flat against the bar. His gaze meets Rook’s eyes. Camera RIGHT is Rook just arrived from the ward, exactly the tired tousled blond adult man with a healed cheek scar and worn brown leather jacket in refs 1 and 4. See him in natural listening profile from slightly behind, on the public side, both elbows close to his body, hands low, quiet and distracted. A plain white paper hospital wristband visible on his right wrist. On the bar between them is one tarnished small steel coffee mug matching ref 1 and three tiny brass coins. Keep the gestures simple, convincing and anatomically correct, no hands crossing. In the left background rows of amber bottles, black iron shelves, a single rugged brass tap, glowing caged lamp. Right distance has blue rain streaked windows overlooking spaceport control towers and scattered red lights, a few soft silhouettes of seated customers. Soft amber and blue reflected light, same exquisite level of detail, human realism and warmth as image 1. Give both heads breathing room and place them well inside the middle 70 percent of frame width. Keep bottom 20 percent just dark polished oak and clothing, player dialogue will overlay it. No writing, text, watermark, logos, duplicated characters, designs or extra panel. Exactly one full-bleed film still."
+  },
+  "existing": {
+    "file": "assets/art/hearth-listen.webp",
+    "sha256": "8217d95eaed2ec4ed9f81caec135eaffcbbff8d4a3ee858fd8ad85b6d1af4556",
+    "source": "docs/reference/hearth-booth/listen.png",
+    "sourceSha256": "a0bfe158a69ed58fed71111545133633c407a2bca913b59505f192993c589562"
+  }
+}

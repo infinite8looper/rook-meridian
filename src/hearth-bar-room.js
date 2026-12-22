@@ -31,6 +31,7 @@ const hearthRackTop=1.085;
 // The slot beside the riser is empty. The feet sit across the brass
 // rails and the bowls clear the seals of the tallest bottles below.
 const hearthStemware=[20.683,20.777,20.963,21.058,21.154];
+const hearthService={press:20.067,tab:20.493};
 const hearthWindowLight={x:-13.057,y:hearthRackTop,z:20.245,glassZ:20.359};
 
 // Build the shelf and its contact map from the same placements.
@@ -399,6 +400,124 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
  }
  // The far light belongs on the narrow return behind the bench. Two
  // saddles clamp it to the back rail, clear of the ward sightline.
+ // The serving alcove is bolted to the two dry-side sill cleats.
+ // Both arches stand clear of the glazing and the diagonal pressure ribs.
+ function servingArch(){
+   const x=-12.694,mid=19.79,r=.756,spring=1.265;
+   const pin=(y,z,radius)=>{
+     rod([x-.053,y,z],[x-.062,y,z],radius*1.38,'#252729',12);
+     rod([x-.062,y,z],[x-.069,y,z],radius,'#a9a69a',6);
+   };
+   for(const side of [-1,1]){
+     const z=mid+r*side;
+     board([x,1.043,z],[.106,.444,.103],3);
+     box(m,[x,.855,z],[.157,.068,.148],iron);
+     box(m,[x+.125,.864,z],[.196,.039,.087],iron);
+     for(const h of [.91,1.218]){
+       box(m,[x,h,z],[.117,.034,.119],'#4a443c');
+       pin(h,z,.010);
+     }
+     for(const dz of [-.046,.046])rod([x-.054,.882,z+dz],[x-.054,spring,z+dz],.008,brass,12);
+   }
+   const arch=(t,y,dx=0)=>[x+dx,spring+(.574+y)*Math.sin(t),mid+(r+y)*Math.cos(t)];
+   for(let j=0;j<40;j++){
+     const a=j*Math.PI/40,b=(j+1)*Math.PI/40;
+     const end=t=>[arch(t,-.049,-.053),arch(t,.049,-.053),arch(t,.049,.053),arch(t,-.049,.053)];
+     const front=end(a),back=end(b);
+     join(m,front,back,'#454844');
+     for(const y of [-.046,.046])rod(arch(a,y,-.054),arch(b,y,-.054),.008,y<0?brass:iron,8);
+     if(j%3===1){
+       const [,h,z]=arch((a+b)*.5,0);
+       pin(h,z,.008);
+     }
+     if(j===0)cap(m,front,iron,arch(b,0));
+     if(j===39)cap(m,back,iron,arch(a,0));
+   }
+   // Gimballed oil lamp, milk glass under a copper canopy. The outer
+   // guard runs from the spun rim down to the cup at the lower pivot.
+   const z=mid+r;
+   box(m,[x-.04,1.506,z],[.137,.244,.101],iron);
+   // Bridge the widening gap from the straight plate to the curved rib.
+   for(const h of [1.424,1.589]){
+     const theta=Math.asin((h-spring)/.574);
+     const foot=arch(theta,0,-.053);
+     box(m,[x-.066,h,(z+foot[2])*.5],[.032,.038,z-foot[2]+.039],iron);
+     pin(h,foot[2],.011);
+     rod([x-.084,h,z],[x-.178,h,z],.011,brass);
+     rod([x-.108,h,z],[x-.127,h,z],.019,iron,16);
+   }
+   const at=x-.178;
+   profile(at,z,[[1.397,.012],[1.413,.021],[1.429,.023],[1.441,.041],[1.45,.04],
+     [1.455,.031],[1.548,.031],[1.551,.056],[1.56,.056],[1.582,.023],[1.605,.016]],iron,32);
+   profile(at,z,[[1.448,.034],[1.46,.043],[1.479,.047],[1.532,.045],[1.551,.036]],'#ffcf85',36,-10);
+   for(let i=0;i<10;i++){
+     const angle=i*Math.PI/5,point=(h,r)=>[at+r*Math.sin(angle),h,z+r*Math.cos(angle)];
+     rod(point(1.433,.021),point(1.46,.053),.0026,brass,8);
+     rod(point(1.46,.053),point(1.554,.053),.0026,iron,8);
+   }
+   for(const y of [1.463,1.501,1.539]){
+     const rail=i=>[at+.053*Math.sin(i*Math.PI/15),y,z+.053*Math.cos(i*Math.PI/15)];
+     for(let i=0;i<30;i++)rod(rail(i),rail(i+1),.0021,brass,6);
+   }
+ }
+ // The night porter leaves a press and the tab book on the return.
+ // The second cup is already cleared. Keep the spout clear of the
+ // lamp and a clean strip in front of both actors.
+ function nightService(){
+   const {x,y}=hearthWindowLight,{press:z,tab}=hearthService;
+   const lathe=(rows,tone)=>profile(x,z,rows.map(([h,r])=>[y+h,r]),tone,36);
+   lathe([[0,.046],[.003,.052],[.008,.054],[.012,.053],[.016,.05],
+     [.024,.049],[.086,.047],[.131,.043],[.147,.038],[.153,.036],
+     [.16,.037],[.164,.041],[.17,.041]],'#89928a');
+   for(const [h,r] of [[.012,.054],[.048,.049],[.126,.044],[.166,.043]]){
+     lathe([[h-.003,r-.002],[h-.002,r],[h+.002,r],[h+.003,r-.002]],brass);
+   }
+   lathe([[.17,.041],[.175,.0415],[.18,.034],[.184,.024],[.186,.009]],iron);
+   lathe([[.185,.007],[.202,.005],[.204,.014],[.21,.016],[.215,.013]],brass);
+   const point=(v,d)=>[x-.28*d,y+v,z-.96*d];
+   const handle=[[.135,.038],[.14,.064],[.138,.081],[.129,.087],[.115,.089],
+     [.087,.085],[.063,.078],[.052,.068],[.048,.047]];
+   for(let j=1;j<handle.length;j++)
+     rod(point(...handle[j-1]),point(...handle[j]),j>2&&j<7?.008:.005,j>2&&j<7?'#4a3020':brass,10);
+   for(const [v,d] of [handle[0],handle.at(-1)])
+     rod(point(v,d),point(v,d+.011),.011,iron,16);
+   // Taper the spout through the bend and turn a dark opening back
+   // into its flared end so the standing view can see the hollow lip.
+   const spout=[[.059,-.038,.021],[.068,-.051,.019],[.091,-.065,.015],
+     [.127,-.073,.012],[.148,-.081,.011],[.159,-.093,.014]];
+   for(let j=1;j<spout.length;j++){
+     const a=spout[j-1],b=spout[j];
+     tube(m,point(...a),point(...b),a[2],b[2],brass,18,-4);
+   }
+   rod(point(.159,-.093),point(.1597,-.0938),.011,'#1c1612',18);
+   // Bound tab book. Offset the paper signatures and leave two
+   // narrow checks protruding through the fore edge.
+   for(const h of [.003,.027])board([x,y+h,tab],[.153,.006,.139],1);
+   for(let j=0;j<6;j++){
+     const d=.001*Math.sin(j*4);
+     box(m,[x+d,y+.0075+.003*j,tab],[.145,.003,.13+d],j%3?'#bba47c':'#92816b');
+   }
+   rod([x+.069,y+.015,tab-.069],[x+.069,y+.015,tab+.069],.015,'#4c3020',16);
+   for(const d of [-.046,.042]){
+     const at=tab+d;
+     box(m,[x-.047,y+.015+d*.06,at],[.097,.001,.032],'#d7bc90');
+     for(let i=0;i<4;i++)box(m,[x-.091+i*.003,y+.0156+d*.06,at],[.001,.0003,i===2?.011:.021],'#592a20');
+   }
+   for(const d of [-.058,.058]){
+     const at=tab+d;
+     box(m,[x-.068,y+.0305,at],[.019,.002,.021],brass);
+     rod([x-.067,y+.031,at],[x-.067,y+.033,at],.003,iron,8);
+   }
+   // Pencil retained under the elastic, parallel to the spine.
+   rod([x+.016,y+.034,tab-.073],[x+.016,y+.034,tab+.055],.004,'#bf7e36',6);
+   tube(m,[x+.016,y+.034,tab+.055],[x+.016,y+.034,tab+.067],.004,.0007,'#e6c998',6);
+   for(const sign of [-1,1]){
+     const at=tab+sign*.036;
+     for(const offset of [-.009,.009])
+       box(m,[x+.016+offset,y+.034,at],[.002,.009,.012],iron);
+     box(m,[x+.016,y+.039,at],[.020,.002,.012],iron);
+   }
+ }
  function windowReturn(){
    const {x,y,z,glassZ}=hearthWindowLight;
    board([x,y-.018,20.25],[.195,.036,.668]);
@@ -848,7 +967,9 @@ function buildHearthBar({mesh,box,tube,join,cap,quad,mean,add,panel}){
        m.p[i]=x-v;m.p[i+2]=z+u;m.n[i]=-m.n[i+2];m.n[i+2]=n;
      }
      nightRack();
+     servingArch();
      windowReturn();
+     nightService();
      for(const cup of hearthBoothCups)mug(cup.x,.780,cup.z,cup.tone,cup.angle,true);
    }else{
      tableLamp(x+.48,z,.780);mug(x-.25,.780,z+.23,'#7c8176',1.78);mug(x-.48,.780,z-.23,'#9e9381',1.96);
@@ -882,6 +1003,24 @@ function hearthApronTraffic(clock){
  return {pos:[137-73*cs,20.5-4.5*cs,68-128*sn],
    basis:V.basis(Math.atan2(axis[0],axis[2]),Math.asin(axis[1]),.13*sn)};
 }
+// The table map resolves about a fingertip per cell. Gather each
+// patch of skin that approaches the oak once, instead of darkening
+// the same cell for every vertex of a densely modelled fingernail.
+function hearthFingerShadows(actor,side,at,yaw,shade){
+ const points=side<0?kadeUpperHand:kadeLowerHand;
+ const basis=V.basis(yaw,actor.palmPitch(side)),contacts=new Set();
+ for(let i=0;i<points.length;i+=18){
+   const x=side*points[i]*.0001,y=points[i+1]*.0001,z=points[i+2]*.0001-.085;
+   const h=at[1]+basis[0][1]*x+basis[1][1]*y+basis[2][1]*z-.780;
+   if(h>.016)continue;
+   const u=basis[0][0]*x+basis[1][0]*y+basis[2][0]*z;
+   const v=basis[0][2]*x+basis[1][2]*y+basis[2][2]*z;
+   const cell=64*Math.round(u/.021)+Math.round(v/.021);
+   if(contacts.has(cell))continue;
+   contacts.add(cell);
+   shade(at[0]+u,at[2]+v,.031,.032,.43);
+ }
+}
 let hearthFurnitureLight;
 function hearthBarFurnitureLight(room){
  const ox=hearthBarOrigin[0],oz=hearthBarOrigin[2];
@@ -892,6 +1031,8 @@ function hearthBarFurnitureLight(room){
    const light=hearthWindowLight;
    stain(light.x,light.z,.082,.081,.89);
    stain(light.x,light.glassZ,.054,.057,.84);
+   stain(light.x,hearthService.press,.069,.073,.91);
+   stain(light.x,hearthService.tab,.107,.094,.94);
    for(const [z,,r] of hearthNightStock)stain(light.x,z,r*1.44,r*1.44,.82);
    for(const {x,z} of hearthBoothCups){
      const side=Math.sign(z-light.z);
@@ -957,6 +1098,7 @@ function hearthBarFurnitureLight(room){
    for(const side of [-1,1]){
      const at=actor.grips(side),angle=actor.palmYaw?.(side)??actor.yaw-side*(actor.role==='bartender'?.12:.18);
      const amount=actor.gripWeight??1;
+     if(actor.crossed)hearthFingerShadows(actor,side,at,angle,shade);
      if(side===1&&actor.cup){
        // Follow the weight transfer to the little-finger side of
        // Rook's palm as his thumb settles on the handle.
@@ -978,16 +1120,42 @@ function showHearthBar(place,speaker='',line=''){
  // The clock belongs to this pilot. Leaving for Equipment or restoring a
  // save mid-crossing preserves the people on both sides of the glass.
  hearthBarVisit={place,speaker,line,age,lineAge:0,clock:prior?.clock||0};
- for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
+ if(renderer.presentingStory){
+   for(const art of ['bar','hearth-marr','hearth-bar','hearth-listen'])Art.cache('art/'+art+'.webp');
+   if(place==='booth')for(const art of ['horizon-capital','hearth-bar-materials','hearth-apron-materials'])Art.cache('art/'+art+'.webp');
+ }else for(const name of ['kade-skin','bartender-skin','rook-skin','family-head-wrap','survivor-head-wrap','hearth-bar','hearth-bar-cast','hearth-bar-workwear','hearth-bar-materials','hearth-apron-materials','arrival-faces','arrival-family','arrival-survivors','arrival-workwear','arrival-travelwear','horizon-capital'])
    Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';
  renderHearthBar(0);
 }
 // The compressed folds must stay under the same fingertips as the palm turns.
 const clothTurn=-.42;
+// Emphasis follows the question or revelation, independent of volume.
+// Times are relative to the installed takes, including their lead-in.
+function boothReaction(line,t,talking){
+ const bar=hearthMeetings.bar;
+ const beat=(at,width)=>arrivalEase(t,at-width,at)*(1-arrivalEase(t,at,at+width*1.6));
+ let lift=0,dip=0;
+ if(line===bar[1][1])lift=beat(1.67,.52); // patrol desk?
+ if(line===bar[2][1]){dip=beat(1.65,.59);lift=beat(4.02,.63)} // wristband, then name
+ if(line===bar[3][1])dip=beat(1.46,.49)+.58*beat(6.78,.62);
+ if(line===bar[4][1]){lift=beat(.56,.39);dip=beat(4.05,.54)}
+ if(line===bar[5][1])dip=beat(2.51,.76)+.52*beat(3.43,.35);
+ if(line===hearthCounterLines.concern[1])lift=beat(.63,.37);
+ if(line===hearthConcerns.lonner.ask||line===hearthConcerns.ship.ask)lift=beat(1.45,.48);
+ if(line===hearthConcerns.lonner.answer)dip=beat(1.64,.54)+.7*beat(5.35,.70);
+ if(line===hearthConcerns.ship.answer){lift=beat(.92,.51);dip=beat(7.74,.52)}
+ return talking?{brow:.81*lift+.19*dip,pitch:.036*lift-.051*dip}:
+   {brow:.28*dip,pitch:-.018*lift};
+}
+const hearthBoothSeat=[-13.604,0,20.702];
+function hearthBarLamps(atBooth,atCounter){
+ return [atBooth?[-12.84,1.35,21.46,1.64]:[-18.44,3.03,15.27,1.12],atBooth?[-12.52,1.87,19.69,1.43]:[-14.01,2.97,19.55,1.37],
+  atCounter?[-18.59,1.94,16.22,.52]:[hearthWindowLight.x,hearthWindowLight.y+.072,hearthWindowLight.z,.36]];
+}
 function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const atDoor=place==='entrance',atCounter=place==='counter',crossing=place==='aisle',atBooth=place==='booth';
- const door=[-16.61,0,9.41],counter=[-17.72,0,15.45],booth=[-13.604,0,20.702];
+ const door=[-16.61,0,9.41],counter=[-17.72,0,15.45],booth=hearthBoothSeat;
  const route=[counter,[-16.64,0,15.59],[-16.19,0,21.54],[-13.96,0,21.55]];
  const walking=atCounter||crossing,stops=atCounter?[door,counter]:route;
  const lengths=stops.slice(1).map((p,i)=>dist(p,stops[i])),length=lengths.reduce((a,b)=>a+b);
@@ -1000,12 +1168,13 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const sit=arrivalEase(t,.32,1.56),slide=arrivalEase(t,1.45,2.55);
  const edge=V.mix(route.at(-1),[-13.60,0,21.08],sit);
  const reachTable=atBooth?arrivalEase(t,1.46,2.48):0;
+ const collarRise=.047*reachTable+.005*Math.sin(clock*1.53);
  // Start unfolding the arms as his weight lands. Let the elbows lead
  // the last part of the reach, before the fingers close on the strap.
  const reachHands=atBooth?arrivalEase(t,1.32,2.65):0;
  const cup=atBooth?hearthCupReach(t):null;
  const rook=atDoor?door:atBooth?V.mix(edge,booth,slide):moving;
- const barman=[-19.54,0,15.58],kade=[-13.56,0,19.781];
+ const barman=[-19.54,0,15.58],kade=[-13.478,0,19.781];
  const eyes=(p,height)=>V.add(p,[0,height,0]);
  // Let the cloth settle while Olin gives Rook the warning. The line
  // clock follows the recording, including after the bar walk finishes.
@@ -1023,6 +1192,9 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  const waiting=!speaker||line===hearthCounterLines.concern[1];
  const wrist=!atBooth?0:waiting?arrivalEase(t,2.13,3.03)*(1-arrivalEase(t,10.3,12.1)):
    speaker==='Kade'?arrivalEase(lineAge,.2,1.3)*(1-arrivalEase(lineAge,1.65,2.52)):0;
+ // Rook solves the band centre before Kade looks over. Keep a seated
+ // fallback for a portrait rendered alone in the character viewer.
+ const band=wrist?{at:[-14.181,.817,20.683],weight:wrist}:null;
  // Turn through Kade's direction as the last step plants. Match
  // the first seated frame even when the player advances on the cut.
  const bearing=v=>Math.atan2(v[0],v[2]);
@@ -1038,12 +1210,15 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
    }
    yaw=turnTo(yaw,crossing?-1.79:bearing(V.sub(target,rook)),arrivalEase(along,length-(crossing?.54:.28),length));
  }else if(atBooth)yaw=-1.79;
- const jaw=recordedJaw(hearthSpeech[VoiceBank.key(line,speaker)],lineAge);
+ const voiceKey=VoiceBank.key(line,speaker),jaw=recordedJaw(hearthSpeech[voiceKey],lineAge);
+ const dialogue=atBooth&&hearthBoothPhones[VoiceBank.clips[voiceKey]];
  const cast=[
-   {role:'rook',barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
+   {role:'rook',admissionBand:band,barCollar:true,pos:rook,yaw,along:walking?along:atBooth?length:0,distance:length,
     seated:atBooth?sit:0,seatLean:atBooth?-.21*Math.sin(Math.PI*sit)-.501*slide:0,restHands:atBooth,
-    coatWidth:1.115+.206*reachTable,boothPortrait:true,headTilt:atBooth?-.145*slide:0,shoulderRise:atBooth?.045*slide:0,neckLimit:atBooth?.914:crossing?1.08-.166*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.14+.198*(1-arrivalEase(t,7.7,9.2)))*slide:0,phase:.11,
-    elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.16,.82,rook[2]+.58]:[-14.02,.86,rook[2]-.392]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
+    upperArm:.334,coatWidth:1.245,boothPortrait:true,headTilt:atBooth?-.214*slide:0,
+    shoulderRise:atBooth?.093*arrivalEase(t,1.14,2.03):0,collarRise:atBooth?.052*slide:0,
+    neckLimit:atBooth?.894:crossing?1.08-.186*arrivalEase(t,5.8,6.8):undefined,eyeLead:atBooth,look:target,jaw:speaker==='Elias Rook'?jaw:atBooth?(.06+.628*(1-arrivalEase(t,5.2,8.6)))*slide:0,phase:.11,
+    elbowWeight:arrivalEase(t,1.20,2.20),elbowAt:atBooth?s=>s>0?[-14.14,.825,rook[2]+.66]:[-14.11,.784,rook[2]-.323]:null,tableEdge:atBooth?-13.88:0,gripWeight:reachHands,
     // Draw the wrists behind the near corner, then lift the hanging
     // hands clear of the cushion before sliding along the bench.
     wristRetreat:.155*arrivalEase(t,.12,.54)*(1-arrivalEase(t,1.24,1.86))+
@@ -1051,7 +1226,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     cup,palmYaw:atBooth?s=>s>0?-Math.PI/2-hearthBoothCups[0].angle:-.428:null,
     wristLift:.139*arrivalEase(t,.73,1.25)*(1-arrivalEase(t,1.46,1.92))+.21*Math.sin(Math.PI*reachHands),
     // Leave room behind the mug for the other hand’s little finger.
-    grips:atBooth?s=>s>0?cup.at:[-14.062,.8053,rook[2]-.079]:null},
+    grips:atBooth?s=>s>0?cup.at:[-14.082,.8102,rook[2]-.062]:null},
    {role:'bartender',pos:barman,yaw:Math.PI/2,phase:.42,stance:[-.085,.122],restHands:true,
     seatLean:-.134-.057*slow+.019*Math.cos(clock*1.24),look:atCounter?eyes(rook,1.57):rag,
     lookFrom:speaking?(changeLook?[-18.88,1.09,15.15]:eyes(kade,1.25)):null,
@@ -1065,20 +1240,55 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
     elbowAt:s=>[-19.51,1.12,s>0?rag[2]-.16:15.95],
     wipeRoll:.009*(1-slow)*Math.cos(clock*1.24),
     jaw:speaking?jaw:0,grips:s=>s>0?rag:[-19.218,1.106,15.80]},
-   {role:'kade',pos:kade,yaw:-1.37,coatWidth:1.10+.10*reachTable,boothPortrait:true,neckLimit:.476,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
-    seatLean:-.43-.11*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:.047*reachTable+.005*Math.sin(clock*1.53),
-    tableEdge:-13.88,elbowAt:s=>[-13.966,.86,kade[2]+.39*s],chestTurn:.011-.04*reachTable,headTilt:.194,eyeLead:atBooth,
+   {role:'kade',watchBand:band,pos:kade,yaw:-1.37,upperArm:.271,coatWidth:1.106,boothPortrait:true,neckLimit:.491,seated:true,restHands:true,phase:.26,jaw:speaker==='Kade'?jaw:0,
+    seatLean:-.43-.11*(atBooth?arrivalEase(t,.48,2.10):0),shoulderRise:collarRise+.003+.006*reachTable,collarRise,
+    tableEdge:-13.88,elbowAt:s=>[s<0?-13.823:-13.966,s<0?.868:.86,kade[2]+.39*s],chestTurn:-.013-.04*reachTable,headTilt:.194,eyeLead:atBooth,
     lookFrom:atBooth?[-14.172,.81,20.014]:null,lookTravel:arrivalEase(t,.18,.97),eyeTravel:arrivalEase(t,0,.49),
     look:atBooth?V.mix(eyes(rook,1.62-.385*sit),[-14.35,.996,20.51],wrist):
       V.mix([-17.72,1.50,19.88],[-14.172,.81,20.014],crossing?arrivalEase(t,5.67,6.8):0),
     // Lay her right forearm along the wood. Rest the other hand
     // across the cuff, fingers facing back toward Rook.
-    palmYaw:s=>s>0?-2.81:-.193,palmPitch:s=>s<0?-.30:0,grips:s=>s>0?[-14.063,.8049,kade[2]+.052-.044*reachTable]:[-14.145,.8294,kade[2]+.118-.044*reachTable]},
+    crossed:true,palmYaw:s=>kadePalms[s].yaw,palmPitch:s=>kadePalms[s].pitch,
+    grips:s=>V.add([kade[0],0,kade[2]-.044*reachTable],kadePalms[s].offset)},
    {role:'kez',pos:[-14.37,0,16.06],yaw:Math.PI,seated:true,restHands:true,phase:.37,look:[0,1.27,21.75],jaw:0,
     grips:s=>[-14.37-s*.15,.807,15.62]},
    {role:'father',pos:[-14.65,0,12.26],yaw:Math.PI,seated:true,phase:.58,look:[-14.60,1.0,10.7],jaw:0},
    {role:'daughter',pos:[-14.60,.13,10.70],yaw:0,seated:true,scale:.77,phase:.18,look:[-14.65,1.2,12.26],jaw:0}
  ];
+ // Follow Marr's recording for articulation and emphasis. Keep
+ // blinking on the room clock while the player considers a reply.
+ const marr=cast.find(a=>a.role==='bartender');
+ const warning=speaking&&hearthBoothPhones[VoiceBank.clips[voiceKey]];
+ const phase=clock%11.64;
+ const close=at=>arrivalEase(phase,at-.086,at)*(1-arrivalEase(phase,at+.012,at+.163));
+ const mouth=warning?boothArticulation(warning,lineAge,jaw):{jaw:marr.jaw};
+ marr.jaw=mouth.jaw;
+ marr.performance={...mouth,blink:Math.max(close(1.37),close(5.04),close(9.92)),
+   brow:warning?.62*glance(.73,1.42)+.37*glance(5.29,5.96):0};
+ // Stagger closures around the shift from the band to the other pilot.
+ // The continuous room clock keeps the lids moving during a long choice.
+ for(const actor of cast)if(actor.boothPortrait){
+   const pilot=actor.role==='rook',period=pilot?10.74:12.18,phase=clock%period;
+   const blink=at=>arrivalEase(phase,at-.079,at)*(1-arrivalEase(phase,at+.014,at+.156));
+   const smile=pilot&&atBooth?slide*(1-.78*arrivalEase(t,5.2,8.6))*(speaker==='Elias Rook'?.26:1):0;
+   const talking=dialogue&&speaker===(pilot?'Elias Rook':'Kade');
+   const mouth=talking?boothArticulation(dialogue,lineAge,jaw):null;
+   if(mouth)actor.jaw=mouth.jaw;
+   const reaction=dialogue?boothReaction(line,lineAge,talking):null;
+   actor.speechPitch=reaction?.pitch||0;
+   // Let the smile fade as he describes the evacuation. Do not bring
+   // back an open grin each time the reply switches back to Kade.
+   const expression=dialogue&&line!==hearthCounterLines.concern[1] ? .14 : 1;
+   if(!talking&&pilot)actor.jaw*=expression;
+   actor.performance={jaw:actor.jaw,...mouth,smile:smile*expression*(1-(mouth?.press||0)),
+     brow:reaction?.brow||0,blink:(pilot?.73:.69)*Math.max(blink(pilot?1.78:2.55),blink(pilot?6.83:8.71))};
+ }
+ // As Rook sits, follow her actual face through the lean and the
+ // glance at his band. Measure the head pose without submitting a mesh.
+ if(atBooth&&sit>0){
+   const listener=cast.find(a=>a.role==='kade');
+   cast.find(a=>a.role==='rook').partnerGaze={at:arrivalActor(listener,clock,{measureEyes:true}),weight:sit};
+ }
  let camera;
  if(atDoor)camera=lookAt([-13.71,1.85,8.88],[-17.89,1.44,15.13],1.02);
  else if(atCounter){
@@ -1102,8 +1312,7 @@ function hearthBarParty(place,t,speaker,line,lineAge,clock=t){
  }
  camera.enclosedWorkroom=true;
  camera.boothLight=atBooth?1:crossing?arrivalEase(t,4.25,6.6):0;
- return {cast,camera,rag,place,age:clock,lamps:[atBooth?[-12.84,1.35,21.46,1.64]:[-18.44,3.03,15.27,1.12],atBooth?[-12.52,1.87,19.69,1.43]:[-14.01,2.97,19.55,1.37],
-  atCounter?[-18.59,1.94,16.22,.52]:[hearthWindowLight.x,hearthWindowLight.y+.072,hearthWindowLight.z,.36]]};
+ return {cast,camera,rag,place,age:clock,lamps:hearthBarLamps(atBooth,atCounter)};
 }
 function syncHearthSpeech(view){
  const exchange=view.exchange;
@@ -1128,12 +1337,22 @@ function renderHearthBar(dt){
  const view=hearthBarVisit;view.age+=dt;view.lineAge+=dt;view.clock+=dt;
  syncHearthSpeech(view);
  p.recruitment.barMoment={place:view.place,age:view.age,clock:view.clock};
- const room=hearthBarParty(view.place,view.age,view.speaker,view.line,view.lineAge,view.clock);
- if(view.place==='booth'&&p.recruitment.watchingWard){
+ const lookingOut=view.place==='booth'&&p.recruitment.watchingWard;
+ // Resolve the shot after syncing audio. The question and answer share
+ // one save position and may change speakers without a page transition.
+ if(renderer.presentingStory&&!lookingOut){
+   if(view.place==='counter')return renderer.storyFrame('art/hearth-marr.webp');
+   if(view.place==='booth')return renderer.storyFrame(view.speaker==='Kade'?'art/hearth-listen.webp':'art/hearth-bar.webp');
+   return renderer.storyFrame('art/bar.webp');
+ }
+ const room=renderer.presentingStory?
+   {cast:[],place:view.place,age:view.clock,lamps:hearthBarLamps(true,false)}:
+   hearthBarParty(view.place,view.age,view.speaker,view.line,view.lineAge,view.clock);
+ if(lookingOut){
    const rook=room.cast.find(actor=>actor.role==='rook');
    // Look past the bench back along the admissions lane. Keep the
    // ward entrance in the left third, away from the stone reveal.
-   room.camera=lookAt(V.add(rook.pos,[.64,1.46,-.33]),[0,1.57,17.8],.82);
+   room.camera=lookAt(V.add(rook?.pos||hearthBoothSeat,[.64,1.46,-.33]),[0,1.57,17.8],.82);
    room.cast=room.cast.filter(actor=>actor!==rook);
  }
  renderHearthArrival(hearthArrivalEnd,room);

@@ -4,7 +4,8 @@
 const motorCast=(()=>{
  const pointing={pitch:[-.24,-.41],roll:-.56};
  const revisions={rook:17,kade:19,clerk:8,fitter:8},models=new Map(),pending=new Map();
- const path=role=>'assets/cast/'+role+'-'+revisions[role]+'.bin';
+ const revision=role=>role==='lookout'?8:revisions[role];
+ const path=role=>'assets/cast/'+role+'-'+revision(role)+'.bin';
  const ease=(n,a,b)=>smoothStep(clamp((n-a)/(b-a),0,1));
  // Unwrap the fitted mesh before articulation. A sheet is a multiplier on
  // the actor's own sampled pigments. Keep the indexed topology unchanged.
@@ -47,6 +48,7 @@ const motorCast=(()=>{
      u=((z+120)/200-.5)*2*PI;v=(1475-y)/150;
      break;
     case 'arm':
+     if(!rook)continue; // Kade's chart here is reserved for the ceramic plates.
      l=1536+right*256;t=1536;w=256;h=512;
      u=atan2(abs(x)-229,z-50*(1-arm));v=(1120-y)/280;
      gain=1-ease(y,1070,1120);
@@ -67,6 +69,46 @@ const motorCast=(()=>{
   }
   mesh.uv=uv;mesh.surfaceAtlas='art/motor-'+role+'-'+revisions[role]+'.webp';
  }
+ // Three local controls share the panel attribute in this draw. The
+ // face is attached to the skull. Jaw and lip movement precede skinning.
+ function expressions(data,materials){
+  const {role,meta,xyz,mouth}=data;
+  if(!meta.lips)return;
+  const field=data.expression=new Float32Array(xyz.length);
+  const margin=new Int8Array(materials.length),rook=role==='rook';
+  for(const i of meta.lips.upper)margin[i]=1;
+  for(const i of meta.lips.lower)margin[i]=-1;
+  const [cx,cy,cz]=meta.joints['face-13'];
+  const bell=x=>Math.exp(-x*x);
+  for(let i=0;i<materials.length;i++){
+   const label=meta.labels[materials[i]];
+   if(label!=='head'&&label!=='skin')continue;
+   const j=3*i,u=(xyz[j]-cx)*1000,y=(xyz[j+1]-cy)*1000,z=(xyz[j+2]-cz)*1000;
+   const a=Math.abs(u),corner=role==='kade'?20:25,side=Math.sign(u);
+   const front=ease(z,-58,-19),lateral=1-ease(a,corner-13,corner+3);
+   // Follow the curved lip seam through the corners. On the cheeks,
+   // spread the same hinge motion over the whole side of the jaw.
+   const chin=(1-ease(y,-20,9))*(1-ease(a,39,70))*ease(z,-79,-10);
+   const lower=margin[i]?+(margin[i]<0):1-ease(y,-5,0);
+   const pull=bell((a-corner+1)/13)*bell((y+2)/16)*front;
+   const cheek=bell((a-35)/20)*bell((y-24)/25)*front;
+   const smile=(.81+.19*ease(u,-17,15));
+   const lips=bell((y+2)/10)*front*lateral;
+   mouth[i]=(chin+(lower-chin)*lateral*front*(1-ease(Math.abs(y+2),9,18)))*ease(y,-81,-43);
+   // X pulls the corner toward the cheek. Y lifts the cheek or brow.
+   // The signed Z field distinguishes the upper and lower lip.
+   field[j]=side*(.0062*pull+.0016*cheek)*smile;
+   field[j+1]=(.011*pull+.006*cheek)*smile;
+   field[j+2]=lips*(lower? -1:1);
+   const h=y-(rook?69:62);
+   if(h>0){
+    const brow=ease(h,1,13)*(1-ease(h,24,46))*ease(z,-53,-22);
+    field[j]=-side*.0025*bell((a-14)/16)*brow;
+    field[j+1]=.0056*brow*bell((a-23)/26)*(1+.25*side);
+    field[j+2]=0;
+   }
+  }
+ }
  function install(role,bytes){
   const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   if(v.getUint32(0)!==0x524d4331)throw Error('Expected indexed cast');
@@ -74,7 +116,7 @@ const motorCast=(()=>{
   const meta=JSON.parse(String.fromCharCode(...bytes.subarray(8,start)));
   const {vertices:size,triangles,labels,joints}=meta;
   const support=meta.support,offset=start+size*10+triangles*6;
-  if(role!==meta.role||revisions[role]!==meta.revision||size>500000||offset+8*(support?.count||0)+16*(support?.working||0)!==v.byteLength)
+  if(role!==meta.role||revision(role)!==meta.revision||size>500000||offset+8*(support?.count||0)+16*(support?.working||0)!==v.byteLength)
    throw Error('Cast file mismatch '+role);
   const xyz=new Float32Array(3*size),col=new Float32Array(3*size),index=meta.batches?new Uint32Array(3*triangles):new Uint16Array(3*triangles);
   const first=new Uint8Array(size),second=new Uint8Array(size),weight=new Float32Array(size);
@@ -94,13 +136,14 @@ const motorCast=(()=>{
   const response=labels.map(name=>/hair|locks|wisps/.test(name)?1:/head|ear|neck|hand|arm|skin/.test(name)?2:
     /band|stud|rivet|eye/.test(name)?3:/jacket|equipment|leather|boots/.test(name)?4:0);
   for(let i=0;i<size;i++){
-   const offset=start+10*i,j=3*i;
+   const offset=start+10*i,j=3*i,material=v.getUint8(offset+9),fine=meta.fine?.[material];
    for(let k=0;k<3;k++){
-    xyz[j+k]=v.getInt16(offset+2*k,true)*.0001;
+    const q=v.getInt16(offset+2*k,true);
+    xyz[j+k]=fine?q*.000005+(k===1?1.6:0):q*.0001;
     col[j+k]=v.getUint8(offset+6+k)/255;
    }
-   const x=xyz[j],y=xyz[j+1],z=xyz[j+2],u=Math.abs(x),name=labels[v.getUint8(offset+9)];
-   materials[i]=v.getUint8(offset+9);finish[i]=response[materials[i]];
+   const x=xyz[j],y=xyz[j+1],z=xyz[j+2],u=Math.abs(x),name=labels[material];
+   materials[i]=material;finish[i]=response[materials[i]];
    if(name==='liner')liner[i]=1;
    if(globes&&name==='eye')globes[+(x<0)].push(i);
    const right=name==='right-leg'||(name!=='left-leg'&&x>0);
@@ -110,15 +153,22 @@ const motorCast=(()=>{
     to=1;t=ease(y,lip[1]-.128,lip[1]-.048);
     // The neck island extends onto Rook's trapezius. Its outer edge
     // stays under the collar as the jaw rotates across the body.
-    if(role==='rook'&&(name==='head'||name==='neck'))
-     t*=1-ease(u,.046,.085)*(1-ease(y,1.472,1.515));
+    if((role==='rook'||role==='kade')&&(name==='head'||name==='neck')){
+     // Spread the turn from the collar to the base of the skull.
+     // Keep the facial features together as the head turns.
+     t=ease(y,lip[1]-.13,lip[1]-.044);
+    }
     if(/head|mouth|skin|neck/.test(name)){
      // Fade the jaw out under the chin, before the neck and collar.
      mouth[i]=ease(y,lip[1]-.085,lip[1]-.038)*(1-ease(u,.038,.071))*ease(z,lip[2]-.08,lip[2]-.004)*(1-ease(y,lip[1]-.009,lip[1]+.001));
+     // Teeth travel with the skull or the jaw. The tongue tip rides
+     // on the jaw while its deeper root stays near the throat.
+     if(name.startsWith('mouth'))mouth[i]=name==='mouth-lower'?1:
+      name==='mouth-tongue'?.18+.56*ease(z,lip[2]-.076,lip[2]-.018):0;
      const eye=eyes[+(x<0)];
      if(eye&&z>eye[2]-.002)blink[i]=Math.exp(-(((x-eye[0])/.017)**4+((y-eye[1]-.007)/.008)**2));
     }
-   }else if(/hand|nail/.test(name)||name==='arm'&&y<w[1]+.03){
+   }else if(/hand|nail/.test(name)||name==='arm'&&y<w[1]+(role==='kade'?.036:.03)){
     from=b+1;to=b+2;t=1-ease(y,w[1]-.035,w[1]+.024);palm[i]=1;
    }else if(/sleeve|band|arm|pauldron/.test(name)||
      /hardware|trim/.test(name)&&u>.19&&y>.84&&y<1.45||name==='lining'&&u>.19&&y>.846&&y<1.02){
@@ -139,6 +189,15 @@ const motorCast=(()=>{
    }
    if(name==='lining'&&to===b+1&&u<.22){
     from=0;to=b+1;t=ease(u,.19,.22)*ease(y,.846,.898);
+   }
+   // Where the torso narrows into the shoulder, a material switch
+   // must not move one side with the spine and the other with the arm.
+   if(role==='rook'&&(name==='body'||name==='arm'&&y>1.255)&&y>1.18){
+    // The ribs below the armhole stay under the breast pocket. Only
+    // carry the outer shoulder and clavicle forward with the upper arm.
+    const clavicle=ease(y,1.329,1.425);
+    const lateral=ease(u,.141-.058*clavicle,.19-.035*clavicle),blend=ease(y,1.19,1.34);
+    from=0;to=b;t=((name==='arm'?1:0)*(1-blend)+blend*lateral)*(1-ease(y,s[1]-.10,s[1]+.095));
    }
    // The inseam follows the pelvis. Blend down either leg over the
    // width of the crotch gusset before the two legs move independently.
@@ -170,25 +229,48 @@ const motorCast=(()=>{
    }
   }
   const sleeves=new Set();
-  for(let i=0;i<size;i++)if(liner[i]&&Math.abs(xyz[i*3])>.212&&xyz[i*3+1]>.86&&xyz[i*3+1]<1.04)sleeves.add(find(i));
+  for(let i=0;i<size;i++)if(liner[i]&&Math.abs(xyz[i*3])>.212&&xyz[i*3+1]>.86&&xyz[i*3+1]<1.145)sleeves.add(find(i));
   for(let i=0;i<size;i++)if(liner[i]){
    const y=xyz[i*3+1],right=xyz[i*3]>0,arm=right?8:2,b=bones[+right];
-   if(y<1.29&&!sleeves.has(find(i)))continue;
+   const sleeve=sleeves.has(find(i));
+   if(y<1.29&&!sleeve&&!(role==='kade'&&y>1.19))continue;
    // Follow the sleeve above the underarm too. Fade inward where the
    // armhole meets the torso instead of pulling the lining out with it.
    if(y>1.19){
-    const socket=ease(Math.abs(xyz[i*3]),.105,.158);
+    const blend=ease(y,1.19,1.29);
+    const socket=(sleeve?1-blend:0)+blend*ease(Math.abs(xyz[i*3]),.079,.206);
     first[i]=0;second[i]=arm;
     weight[i]=role==='kade'?socket*(1-ease(y,b.s[1]-.10,b.s[1]+.095)):1-ease(y,1.19,1.29);
    }
    else{first[i]=arm;second[i]=arm+1;weight[i]=1-ease(y,b.e[1]-.067,b.e[1]+.067)}
   }
+  // Carry the turn down both sides of the neckline. The edge of
+  // the exposed skin and the covered throat are one anatomical surface.
+  for(let i=0;i<size;i++){
+   const name=labels[materials[i]],y=xyz[3*i+1],u=Math.abs(xyz[3*i]);
+   if((role==='kade'&&name==='liner'||role==='rook'&&name==='body')&&y>lip[1]-.165&&u<.126){
+    const neck=ease(y,lip[1]-.13,lip[1]-.044)*(1-ease(u,.053,.126));
+    if(neck>0){first[i]=0;second[i]=1;weight[i]=neck}
+   }
+   if(role==='rook'&&(name==='neck'||name==='head'))weight[i]*=1-ease(u,.053,.126)*(1-ease(y,1.475,1.525));
+  }
   // UV islands can share a physical edge. Smooth the continuous skin
   // across that edge while keeping each side's own pigment coordinates.
-  const seam=[],skin=new Map();
+  const seam=[],skin=new Map(),underlayer=new Map(),joins=[];
   for(let i=0;i<size;i++){
    const j=i*3,y=xyz[j+1],name=labels[materials[i]];
-   if(role==='rook'&&y>1.3&&y<1.49&&/^(neck|body|head)$/.test(name)){
+   // The turned cuff removes the lower part of the lining. Pair
+   // the original boundary vertices with the exposed forearm and
+   // throat, without merging vertices across an air gap.
+   if(role==='kade'&&(name==='liner'||name==='head'&&y<1.51||name==='arm')){
+    const key=xyz[j]+','+y+','+xyz[j+2],other=underlayer.get(key);
+    if(other===undefined)underlayer.set(key,i);
+    else if(name==='liner')joins.push(other,i);
+    else if(liner[other])joins.push(i,other);
+   }
+   // Smooth the paired skin edges without welding pigment charts.
+   const wrist=role==='kade'&&xyz[j]>.18&&y>.914&&y<.917&&(name==='arm'||name==='hand');
+   if(wrist||role==='rook'&&y>1.3&&y<1.49&&/^(neck|body|head|arm)$/.test(name)){
     const key=xyz[j]+','+y+','+xyz[j+2];
     if(skin.has(key))seam.push(skin.get(key),j);
     else skin.set(key,j);
@@ -219,9 +301,26 @@ const motorCast=(()=>{
     first[i]=start+Math.floor(t);second[i]=start+Math.ceil(t);weight[i]=t%1;
    }else second[i]=start+Math.round(t);
   }
+  // A skin edge can have separate paint islands. At the shoulder
+  // the arm determines the socket motion, at the collar the neck
+  // determines it. Keep the two UVs and share the transform.
+  if(role==='rook')for(let k=0;k<seam.length;k+=2){
+   let a=seam[k]/3,b=seam[k+1]/3;
+   if(labels[materials[a]]==='body')[a,b]=[b,a];
+   if(labels[materials[b]]!=='body')continue;
+   joins.push(a,b);
+  }
+  for(let j=0;j<joins.length;j+=2){
+   const a=joins[j],b=joins[j+1];
+   first[b]=first[a];second[b]=second[a];weight[b]=weight[a];
+   mouth[b]=mouth[a];blink[b]=blink[a];
+  }
   const mesh={p:new Float32Array(size*3),n:new Float32Array(size*3),c:col,e:new Float32Array(size),
    castIndex:index,castShorts:shorts,castBatches:meta.batches,castRevision:0,study:meta.study,openCloth:true};
-  const data={role,meta,mesh,xyz,seam,finish,albedo:col.slice(),bones,first,second,weight,mouth,blink,palm,eyes};
+  const tongue=new Float32Array(size);
+  for(let i=0;i<size;i++)if(labels[materials[i]]==='mouth-tongue')
+   tongue[i]=ease(xyz[i*3+2],lip[2]-.049,lip[2]-.009);
+  const data={role,meta,mesh,xyz,seam,joins,finish,tongue,albedo:col.slice(),bones,first,second,weight,mouth,blink,palm,eyes};
   if(globes)data.orbits=globes.map((vertices,side)=>{
    // Measure the exported globes. Kade's original joint sidecar
    // predates her socket fit. The eyes are not perfect spheres.
@@ -250,6 +349,7 @@ const motorCast=(()=>{
    for(const i of vertices){first[i]=second[i]=66+side;weight[i]=0}
    return {center,radius};
   });
+  if(role!=='lookout')expressions(data,materials);
   data.handPoints=Uint32Array.from(palm.keys()).filter(i=>palm[i]).map(i=>3*i);
   if(role==='rook'||role==='kade'){
    data.press=fitPress(data);
@@ -303,11 +403,12 @@ const motorCast=(()=>{
    }
    data.support={rest,pitch:support.pitch,roll:support.roll};
   }
+  if(role==='lookout')bindLanternLookout(data,materials);
   models.set(role,data);return data;
  }
- function preload(){
+ function preload(roles=Object.keys(revisions)){
   if(typeof fetch!=='function')return;
-  for(const role of Object.keys(revisions)){
+  for(const role of roles){
    if(models.has(role)||pending.has(role))continue;
    if(role==='rook'||role==='kade')Art.cache('art/motor-'+role+'-'+revisions[role]+'.webp');
    // A study may acquire new finger poses while keeping its neutral ID.
@@ -323,13 +424,15 @@ const motorCast=(()=>{
   const [a,b,c]=basis,p=V.sub(at,mountToWorld(origin,[0,0,0],basis,1));
   return [a[0],b[0],c[0],p[0],a[1],b[1],c[1],p[1],a[2],b[2],c[2],p[2]];
  }
- function segment(a,b,c,d,rest=V.basis()){
+ function boneRotation(a,b,c,d,rest){
   const f=V.unit(worldWeaponAxis(V.sub(b,a),rest)),g=V.unit(V.sub(d,c)),axis=V.cross(f,g),cos=V.dot(f,g);
-  const basis=rest.map(v=>{
+  return rest.map(v=>{
    const q=V.cross(axis,v);
    return V.add(V.add(v,q),V.mul(V.cross(axis,q),1/Math.max(1e-5,1+cos)));
   });
-  return transform(a,c,basis);
+ }
+ function segment(a,b,c,d,rest=V.basis()){
+  return transform(a,c,boneRotation(a,b,c,d,rest));
  }
  // Orient both halves of an arm from the bend plane, not from
  // independent shortest arcs. In the hanging study the crease faces
@@ -456,27 +559,64 @@ const motorCast=(()=>{
    stream[k+4]=face?blink[i]:end[j+1]-p[j+1];
    // Store the finish as the nearest integer. The signed depth morph
    // in metres fits in the fractional remainder (see castPose).
-   stream[k+5]=finish[i]+(end[j+2]-p[j+2]);
+   // On the head the finger depth field instead carries tongue
+   // mobility, with the same recoverable integer material index.
+   stream[k+5]=finish[i]+(face?.25*data.tongue[i]:end[j+2]-p[j+2]);
   }
-  return {p,n,c:data.albedo,uv:mesh.uv,e:mesh.e,surfaceAtlas:mesh.surfaceAtlas,
+  return {p,n,c:data.albedo,panelUV:data.expression,uv:mesh.uv,e:mesh.e,surfaceAtlas:mesh.surfaceAtlas,
    castIndex:mesh.castIndex,castShorts:mesh.castShorts,castBatches:mesh.castBatches||[[0,mesh.castIndex.length]],
    study:mesh.study,openCloth:true,castRig:{stream,rows:new Float32Array(134*12),controls:new Float32Array(4)}};
  }
  // Keep this inner loop independent of the changing set of actor goals.
  // A new reach or gait should not invalidate optimised vertex processing.
- function deform(data,matrices,xyz,points,amount,open,close,samples){
-  const {first,second,weight,mouth,blink,mesh:{p}}=data;
+ function deform(data,matrices,xyz,points,amount,open,close,samples,acting){
+  const {first,second,weight,mouth,blink,expression,mesh:{p}}=data,{abs}=Math;
+  const [smile,brow,spread,round,press,bite,raise,center,,orbitY,curvature,tongue]=acting;
   for(let k=0,count=samples?samples.length:first.length;k<count;k++){
    const j=samples?samples[k]:3*k,i=samples?j/3:k;
    const a=matrices[first[i]],b=matrices[second[i]],v=weight[i],u=1-v;
-   const x=xyz[j]+amount*(points[j]-xyz[j]),z=xyz[j+2]+amount*(points[j+2]-xyz[j+2]);
-   const y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-open*mouth[i]-close*blink[i];
+   let x=xyz[j]+amount*(points[j]-xyz[j]),z=xyz[j+2]+amount*(points[j+2]-xyz[j+2]);
+   let y=xyz[j+1]+amount*(points[j+1]-xyz[j+1])-open*mouth[i]-close*blink[i];
+   if(expression&&xyz[j+1]>1.32){
+    // Follow the arc of the cornea as the upper lid descends.
+    // At a vertical displacement d the local parabola advances
+    // d * (height - d/2) / radius. Keep the two corners fixed.
+    const d=close*blink[i];
+    z+=d*(xyz[j+1]-orbitY-.5*d)*curvature;
+    const lift=tongue*data.tongue[i];
+    y+=.0045*lift;z+=.003*lift;
+    const dx=expression[j],dy=expression[j+1],lip=expression[j+2],upper=xyz[j+1]>1.609;
+    const width=upper?brow:smile+.62*spread-.35*round;
+    x+=dx*width-(x-center)*abs(lip)*round*.22;
+    y+=dy*(upper?brow:smile)-lip*press*.001+max(0,lip)*raise*.002-min(0,lip)*bite*.003;
+    z+=abs(lip)*(.005*round-.002*smile)+min(0,lip)*bite*.002-open*mouth[i]*.31;
+   }
    p[j]=u*(a[0]*x+a[1]*y+a[2]*z+a[3])+v*(b[0]*x+b[1]*y+b[2]*z+b[3]);
    p[j+1]=u*(a[4]*x+a[5]*y+a[6]*z+a[7])+v*(b[4]*x+b[5]*y+b[6]*z+b[7]);
    p[j+2]=u*(a[8]*x+a[9]*y+a[10]*z+a[11])+v*(b[8]*x+b[9]*y+b[10]*z+b[11]);
   }
  }
  function pose(data,actor,time,device){
+  if(data.role==='lookout'){
+   const frames=poseLanternLookout(data,actor,time,{transform,segment,bend,hingedArm});
+   data.frames=frames;
+   const lid=data.lid;
+   if(device){
+    const {rows,controls}=(data.device??=bindDevice(data)).castRig;
+    for(let i=1;i<frames.length;i++)if(frames[i])rows.set(frames[i],i*12);
+    controls.set([1,0,0,lid]);
+   }else{
+    const {mesh,xyz}=data;
+    deform(data,frames,xyz,xyz,0,0,lid,null,[]);
+    accumulateNormals(data,mesh.p,mesh.n);
+    for(let i=0;i<mesh.n.length;i+=3){
+     const n=mesh.n,d=Math.hypot(n[i],n[i+1],n[i+2])||1;
+     n[i]/=d;n[i+1]/=d;n[i+2]/=d;
+    }
+    mesh.castRevision++;
+   }
+   return;
+  }
   const {mesh,bones,meta}=data;
   const xyz=data.support?.rest||data.xyz;
   const {role,phase=0,along=0,distance=1,yaw,pos,grips,restHands}=actor;
@@ -488,13 +628,14 @@ const motorCast=(()=>{
   const fold=actor.fold||0,settle=actor.settle||0;
   // Transfer the weight before the look up. Once supported, the
   // forearms stay put as the head turns toward the other pilot.
+  const marks=actor.marks;
   const lean=focus*(1-settle);
-  const tilt=restHands?(rook?-.462+.007*lead:-.52-.114*lead-.113*settle-.024*lean):actor.seatLean||-.02;
-  const turn=restHands?(rook?.016-.038*lead:-.177-.074*lead+.09*(1-lean)):.03*swing;
-  const roll=restHands?(rook?-.165+.058*lead:.053-.099*lead-.13*settle):.015*swing;
+  const tilt=marks?marks.chest[1]:restHands?(rook?-.462+.007*lead:-.562-.077*lead-.098*settle-.016*lean):actor.seatLean||-.02;
+  const turn=marks?marks.chest[0]-yaw:restHands?(rook?.016-.038*lead:-.124-.127*lead+.022*settle-.019*lean):.03*swing;
+  const roll=marks?marks.chest[2]:restHands?(rook?-.165+.058*lead:.03-.076*lead-.116*settle):.015*swing;
   const torso=V.basis(turn,tilt,roll);
-  const pivot=[0,.93,0],belt=restHands?
-   (rook?[.007,.861+.019*lead+breath,-.025+.011*lead]:[-.014+.035*lead+.011*settle,.908+breath-.006*lead-.020*settle,-.054+.022*lead+.057*settle]):
+  const pivot=[0,.93,0],belt=marks?local(marks.belt):restHands?
+   (rook?[.007,.861+.019*lead+breath,-.025+.011*lead]:[-.014+.035*lead+.010*settle,.899+breath+.009*lead-.02*settle,-.052+.02*lead+.067*settle]):
    [.028*swing,.918+breath-gait*(.037+.019*Math.cos(2*stride)),0];
   const chest=p=>mountToWorld(V.sub(p,pivot),belt,torso,1);
   const pelvis=V.basis(turn*.22,tilt*.25,roll*.28);
@@ -508,6 +649,11 @@ const motorCast=(()=>{
    return ankle;
   });
   const lip=meta.joints['face-13'],neck=[lip[0],lip[1]-.052,.01],head=chest(neck);
+  // The portrait fit moves the base of the skull relative to the
+  // sternum. Carry this displacement through the neck, leaving the
+  // collar and clavicles fixed. Coordinates are in the room's axes.
+  const offset=marks?.neck&&root.map(axis=>V.dot(axis,marks.neck));
+  if(offset)for(let i=0;i<3;i++)head[i]+=offset[i];
   // Interpolate neck rotations, not a world point that can pass close
   // to the eyes and cause a sudden turn as the tag changes hands.
   const sight=target=>{
@@ -519,8 +665,9 @@ const motorCast=(()=>{
   const glance=from[0]+(to[0]-from[0])*focus,pitch=from[1]+(to[1]-from[1])*focus;
   // Leave some of the final turn to the eyes. This keeps both faces
   // open to the other pilot as they bend over the same small target.
-  const bank=.016*Math.sin(1.3*time+phase)+roll*.56+(rook?-.115:.073)*focus,headYaw=glance*(.85+.10*fold)-(rook?.35*lead:.34*settle)*focus;
-  const gaze=V.basis(headYaw,pitch,bank);
+  const bank=.016*Math.sin(1.3*time+phase)+roll*.56+(rook?-.143:.037)*focus,headYaw=glance*(.85+.10*fold)-(rook?.49*lead:.39*settle)*focus;
+  const headAngles=marks?[marks.head[0]-yaw,marks.head[1],marks.head[2]]:[headYaw,pitch+(actor.nod||0),bank];
+  const gaze=V.basis(...headAngles);
   const matrices=[];matrices[1]=transform(neck,head,gaze);
   let lowerLids=0;
   if(data.orbits)for(const [i,{center,radius}] of data.orbits.entries()){
@@ -528,7 +675,8 @@ const motorCast=(()=>{
    const goal=actor.sight?V.mix(actor.sight[0],actor.sight[1],actor.attention??focus):actor.look;
    const delta=V.sub(local(goal),origin);
    const [dx,dy,dz]=gaze.map(axis=>V.dot(axis,delta));
-   const h=clamp(Math.atan2(dx,dz),-.34,.34);
+   const arc=marks?.neck ? .408 : .34;
+   const h=clamp(Math.atan2(dx,dz),-arc,arc);
    const v=clamp(Math.atan2(dy,Math.hypot(dx,dz)),-.48,.22);
    // A downward saccade draws the upper lid down behind it.
    lowerLids+=.5*ease(-v,.06,.47);
@@ -547,14 +695,34 @@ const motorCast=(()=>{
   const points=press?press.end:xyz;
   for(const {side,s,e,w,h,k,a} of bones){
    const active=press&&side===press.side,brace=press&&!active;
-   const shoulder=chest(s);
+   const target=marks?.arms[+(side>0)];
+   let shoulder=chest(s);
+   // Let the collarbone pivot about the sternum before solving the
+   // elbow. The length of the clavicle, humerus and radius is fixed.
+   const sternum=[.021*side,s[1]-.022,s[2]+.072];
+   let socket=torso;
+   if(target?.clavicle){
+    const [forward,lift]=target.clavicle;
+    const motion=V.basis(-side*forward,0,side*lift);
+    socket=motion.map(axis=>worldWeaponAxis(axis,torso));
+    shoulder=mountToWorld(V.sub(s,sternum),chest(sternum),socket,1);
+   }
    // Let the ribs move under the planted shoulder.
-   if(active&&rook)shoulder[1]-=breath;
-   if(active&&!rook){
+   if(!marks&&active&&rook)shoulder[1]-=breath;
+   if(!marks&&brace&&!rook)shoulder[1]+=.016*settle*(1-settle);
+   if(!marks&&active&&!rook){
     shoulder[2]+=.022*lead;
     // Once the cuff settles, let the shoulder girdle absorb the
     // small breathing displacement while the sleeve bears weight.
     shoulder[1]-=.011*lead+settle*(breath-.0021);
+   }
+   if(!marks&&press){
+    // Breathing and the load on the planted elbow specify a direction.
+    // Pivot the clavicle at the sternum before solving the arm to the
+    // tool. Translating the shoulder directly shortens the bone.
+    const anchor=chest(sternum);
+    socket=boneRotation(sternum,s,anchor,shoulder,torso);
+    shoulder=mountToWorld(V.sub(s,sternum),anchor,socket,1);
    }
    let wrist=chest(w),hand=torso;
    if(grips){
@@ -564,8 +732,8 @@ const motorCast=(()=>{
     // Pivot about the measured contact patch. Rook arrives obliquely
     // while Kade turns into the push. Keep each hand close to the
     // forearm direction without moving its contact point on the tag.
-    const sweep=rook||!active?0:amount*(1.08-.93*(actor.reachAcross||0));
-    if(sweep){
+    const sweep=rook||!active?0:amount*(target?2.57-target.aim:1.08-.93*(actor.reachAcross||0));
+    if(sweep&&!target?.contactPad){
      // Measured from the index landmark to the contact patch in the
      // final orientation. Undo that offset after rotating the palm.
      const x=-.017,z=-.004,c=1-Math.cos(sweep),s=Math.sin(sweep);
@@ -576,19 +744,20 @@ const motorCast=(()=>{
     // Align the middle knuckle with the forearm as the grip relaxes.
     if(active&&rook)aim=.555-.10*amount-yaw;
     else if(active)aim+=(1-amount)*-.27+amount*(2.57-yaw-direction)-sweep;
-    else if(brace)aim=(rook?1.75:2.79)-yaw;
+    else if(brace)aim=(rook?1.75:3.13)-yaw;
     // These are wrist angles. The fallback actor has a rigid hand with
     // a different rest axis and keeps its own palmPitch in the room.
     const reachPitch=rook?pointing.pitch[0]*(1-amount)+pointing.pitch[1]*amount:-.32-.01*amount;
-    const pitch=active?reachPitch:brace?(data.support?.pitch??(rook?.065:-.128)):0;
-    const roll=active?(rook?pointing.roll:-.13):brace?(data.support?.roll||0):0;
+    const pitch=target?.pitch??(active?reachPitch:brace?(data.support?.pitch??(rook?.065:-.128)):0);
+    const roll=target?.roll??(active?(rook?pointing.roll:-.13):brace?(data.support?.roll||0):0);
+    if(target)aim=target.aim-yaw;
     const finger=V.basis(aim,pitch,roll);
     const along=finger[2],across=finger[0];
     wrist=V.add(V.sub(contact,V.mul(along,restHands?.080:.066)),[0,restHands?-.002:.016,0]);
     // The neutral thumb points forward and the fingers hang down.
     // Lay the fitted palm on the bench while keeping the thumb medial.
     hand=[V.mul(finger[1],side),V.mul(along,-1),V.mul(across,-side)];
-    if(brace){
+    if(brace||target?.rest){
      // Place the lowest pad on the metal, including the measured bend
      // of each person's relaxed fingers. Keep the whole palm rigid.
      let low=Infinity;
@@ -597,8 +766,8 @@ const motorCast=(()=>{
       low=Math.min(low,dy);
      }
      wrist[1]=benchY+.0008-low;
-    }else if(active&&press.anchors){
-     const anchor=V.mix(press.anchors[0],press.anchors[1],amount);
+    }else if(active&&(press.anchors||target?.contactPad)){
+     const anchor=target?.contactPad||V.mix(press.anchors[0],press.anchors[1],amount);
      wrist=V.sub(contact,mountToWorld(V.sub(anchor,w),[0,0,0],hand,1));
     }else if(active){
      let low=Infinity;
@@ -613,13 +782,13 @@ const motorCast=(()=>{
     if(active&&fold){
      // Lift over the support hand before resting on the other cuff.
      // Rotate about the wrist as the elbow comes in under the shoulder.
-     const dest=local([93.82,1.119,3.595]);
+     const dest=local([93.834,1.119,3.592]);
      wrist=V.mix(wrist,dest,fold);
      const arc=Math.sin(Math.PI*fold);
      wrist[0]-=.035*arc;
      wrist[1]+=.068*arc;
      wrist[2]+=.064*arc;
-     const folded=V.basis(aim+(.094-yaw-aim)*fold,pitch+(-.05-pitch)*fold+.11*arc,roll+(-.31-roll)*fold);
+     const folded=V.basis(aim+(.05-yaw-aim)*fold,pitch+(.035-pitch)*fold+.11*arc,roll+(-.31-roll)*fold);
      hand=[folded[1],V.mul(folded[2],-1),V.mul(folded[0],-1)];
     }
    }
@@ -628,12 +797,27 @@ const motorCast=(()=>{
    // The free elbow has to swing wider to clear the ribs during the pass.
    // Rook's elbow marks use his measured humerus and forearm lengths
    // at the two wrist targets. Keep his left sleeve outside the ribs.
-   if(brace)pole=rook?V.sub(local([93.442,1.073,3.047]),shoulder):V.sub(local([93.748,1.053,3.794]),shoulder);
+   if(brace)pole=rook?V.sub(local([93.442,1.073,3.047]),shoulder):V.sub(local([93.75,1.053+.012*settle*(1-settle),3.798]),shoulder);
    if(active)pole=rook?V.sub(local([93.769+.039*lead,.995-.027*lead,2.425+.137*lead]),shoulder):[1.29,-.78,-.69];
    // Guide Kade's elbow forward as the two cuffs come together.
    if(active&&fold){
-    pole=V.mix(pole,V.mul(V.sub(local([93.740,1.04,3.365]),shoulder),5),fold);
+    pole=V.mix(pole,V.mul(V.sub(local([93.79,1.031,3.37]),shoulder),5),fold);
     pole[0]+=.27*Math.sin(Math.PI*fold);
+   }
+   // A measured elbow defines the bend plane. Reconstruct the
+   // joint on its hinge circle rather than stretching either bone.
+   if(target){
+    pole=V.sub(local(target.elbow),shoulder);
+    if(target.wrist){
+     const mark=local(target.wrist);
+     wrist=[mark[0],wrist[1],mark[2]];
+    }
+   }
+   if(target?.swivel){
+    // Rotate the elbow guide in the plane normal to the reach.
+    const t=target.swivel,axis=V.unit(V.sub(wrist,shoulder));
+    const across=V.sub(pole,V.mul(axis,V.dot(pole,axis)));
+    pole=V.add(V.mul(across,Math.cos(t)),V.mul(V.cross(axis,across),Math.sin(t)));
    }
    const [elbow,reach]=bend(shoulder,wrist,dist(s,e),dist(e,w),pole);
    const hip=hipAt(h),ankle=steps[+(side>0)];
@@ -648,16 +832,23 @@ const motorCast=(()=>{
    matrices[j+3]=segment(h,k,hip,knee);
    matrices[j+4]=segment(k,a,knee,end);
    matrices[j+5]=transform(a,ankle,V.basis());
+   // In the cloth study the two former forearm slots carry the
+   // shoulder yokes. Forearm vertices already use the twist sections.
+   if(target?.clavicle||(!marks&&press))matrices[j+1]=transform(s,shoulder,socket);
    // One rigid frame for the ceramic shell and all its attachments.
-   if(role==='kade')matrices[side<0?14:15]=segment(s,e,shoulder,V.mix(chest(e),elbow,.34),torso);
+   if(role==='kade'){
+    const relaxed=target?.clavicle||(!marks&&press)?mountToWorld(V.sub(e,s),shoulder,socket,1):chest(e);
+    matrices[side<0?14:15]=segment(s,e,shoulder,V.mix(relaxed,elbow,.34),socket);
+   }
   }
   if(data.press){
    // Interpolate rotations down the throat. Blending positions directly
    // pinches the neck when looking across the bench.
    for(let i=0;i<=32;i++){
     const f=i/32;
-    matrices[16+i]=transform(neck,head,V.basis(turn+(headYaw-turn)*f,
-     tilt+(pitch-tilt)*f,roll+(bank-roll)*f));
+    const at=offset?V.sub(head,V.mul(offset,1-smoothStep(f))):head;
+    matrices[16+i]=transform(neck,at,V.basis(turn+(headAngles[0]-turn)*f,
+     tilt+(headAngles[1]-tilt)*f,roll+(headAngles[2]-roll)*f));
    }
   }
   // Keep the last joint frames beside the rig for off-line inspection.
@@ -666,24 +857,43 @@ const motorCast=(()=>{
   // The upper lid closes briskly and takes longer to reopen. A blink
   // completes the remaining travel even if the pilot is looking down.
   const shut=ease(blinkPhase,.524,.61)*(1-ease(blinkPhase,.638,.79));
-  const close=data.orbits?(rook?.0078:.0097)*(.32*lowerLids+(1-.32*lowerLids)*shut):.011*shut;
+  const orbit=marks?.neck&&data.orbits?.[0];
+  const drape=orbit?(rook?.04:.14)+.64*lowerLids:.61*lowerLids;
+  const close=data.orbits?(rook?.0078:.0097)*(drape+(1-drape)*shut):.011*shut;
   const {p,n}=mesh,{sqrt,abs}=Math;
+  const speech=actor.speech,smile=actor.smile||0;
+  // Let a lip seal override the smile at the centre of the mouth.
+  // Keep the lifted cheeks while the lips meet on M, B and P.
+  const part=smile*(1-min(1,(speech?.press||0)/.70));
+  // Slot zero is unused by the bone palette. Keep the performance
+  // controls in its first two rows and upload them with the joints.
+  const acting=[smile,actor.brow||0,speech?.spread||0,speech?.round||0,
+   speech?.press||0,speech?.bite||0,(speech?.lipRaise||0)+1.25*part,lip[0],1,
+   orbit?.center[1]||0,orbit?1/orbit.radius[1]:0,orbit?speech?.tongue||0:0];
+  const open=(actor.jaw||0)*.013+part*.0057;
+  const lid=close+(1-shut)*smile*.0009;
   if(device){
    const {rows,controls}=(data.device??=bindDevice(data)).castRig;
    for(let i=1;i<matrices.length;i++)if(matrices[i])rows.set(matrices[i],i*12);
-   controls[0]=1;controls[1]=amount;controls[2]=(actor.jaw||0)*.013;controls[3]=close;
+   if(data.expression)rows.set(acting);
+   controls[0]=1;controls[1]=amount;controls[2]=open;controls[3]=lid;
   }
   // Only shadow samples need positions on the CPU in a device draw.
   if(device&&!data.shadowPoints)return;
-  deform(data,matrices,xyz,points,amount,(actor.jaw||0)*.013,close,device?data.shadowPoints:null);
+  deform(data,matrices,xyz,points,amount,open,lid,device?data.shadowPoints:null,acting);
   if(device)return;
+  data.flexSleeve?.(p,matrices);
+  // Keep gaze separate from blink closure in the fitted portrait.
+  data.relaxFace?.(p,matrices[1],close,lowerLids*(1-shut));
   accumulateNormals(data,p,n);
+  data.groom?.normals(n,matrices[1]);
   // Soft light from the apron wraps over the moving silhouettes. Put
   // the reflection on the indexed vertices, so the two renderers sample
   // the same highlight and the original pigment atlas stays registered.
   const eye=local(actor.eye||[95.34,1.45,3.48]);
   const incoming=root.map(axis=>V.dot(axis,[-.802,.54,-.257]));
   const key=root.map(axis=>V.dot(axis,[.488,.814,-.315]));
+  const rim=orbit&&root.map(axis=>V.dot(axis,[-.435,.51,-.742]));
   const {albedo,finish}=data;
   for(let j=0;j<n.length;j+=3){
    const x=n[j],y=n[j+1],z=n[j+2],len=sqrt(x*x+y*y+z*z);
@@ -702,9 +912,28 @@ const motorCast=(()=>{
    const portrait=f===2&&xyz[j+1]>=1.32;
    const light=(portrait?1.22:f===2?.765:.91)+.22*daylight;
    const fill=portrait?.061*sqrt(facing):0;
-   mesh.c[j]=albedo[j]*light+fill*.82+edge*.79+lobe;
-   mesh.c[j+1]=albedo[j+1]*light+fill*.95+edge*.96+lobe*.89;
-   mesh.c[j+2]=albedo[j+2]*light+fill*1.08+edge*1.26+lobe*.8;
+   // The lower lid is under the lash line. Suppress the grazing
+   // highlight inside the socket while leaving the iris reflective.
+   const shade=orbit&&data.blink[j/3]<0?1-.41*min(1,-data.blink[j/3]*14):1;
+   mesh.c[j]=(albedo[j]*light+fill*.82+edge*.79+lobe)*shade;
+   mesh.c[j+1]=(albedo[j+1]*light+fill*.95+edge*.96+lobe*.89)*shade;
+   mesh.c[j+2]=(albedo[j+2]*light+fill*1.08+edge*1.26+lobe*.8)*shade;
+   if(orbit&&xyz[j+1]>1.32){
+    // Raking light on the hair and a softer warm bounce from the
+    // worktop. Corneal reflections track the view and upper lamp.
+    const grazing=max(0,nx*rim[0]+ny*rim[1]+nz*rim[2]);
+    if(data.groom&&f===1){
+     data.groom.shade(mesh.c,j,ny,grazing,facing);
+     continue;
+    }
+    const warm=f===1?grazing*(.055+.29*(1-facing)**2):f===2?.058*shade*(.54+grazing):0;
+    let glint=0;
+    if(data.first[j/3]===66||data.first[j/3]===67){
+     const dot=(nx*vx+ny*vy+nz*vz)*iv;
+     glint=.52*max(0,(dot+.195*ny)/sqrt(1.038025+.39*vy*iv))**164;
+    }
+    mesh.c[j]+=warm+glint;mesh.c[j+1]+=.64*warm+.9*glint;mesh.c[j+2]+=.36*warm+.76*glint;
+   }
   }
   mesh.castRevision++;
   return mesh;
@@ -742,6 +971,7 @@ const motorCast=(()=>{
   return device?data.device:data.mesh;
  }
  function handLight(room,r=renderer){
+  contact.x0=93.68+(room.benchShift||0);
   let count=0;
   for(const actor of room.cast){
    const data=models.get(actor.role);
@@ -772,8 +1002,8 @@ const motorCast=(()=>{
    const x=k%w+centre,z=((k/w)|0)+centre;
    low[k]=empty;
    penumbra(x,z,2.5+100*y,184/(1+24*y));
-   for(let j=0;j<hearthBenchLamps.length;j++){
-    const lamp=hearthBenchLamps[j],lx=lamp[0],ly=lamp[1],lz=lamp[2],power=lamp[3];
+   for(let j=0;j<room.lamps.length;j++){
+    const lamp=room.lamps[j],lx=lamp[0],ly=lamp[1],lz=lamp[2],power=lamp[3];
     const f=y/(ly-benchY-y);
     penumbra(x+f*(x-(lx-contact.x0)*density),z+f*(z-(lz-contact.z0)*density),
      2.1+62*y,143*power/(1+11*y));
@@ -787,7 +1017,8 @@ const motorCast=(()=>{
   if(!data)return false;
   const mesh=prepared(data,actor,time,r);
   r.mesh('cast '+actor.role+' '+mesh.study,()=>mesh,actor.pos,1,V.basis(actor.yaw),24);
+  if(actor.role==='lookout')drawLanternHands(r,data);
   return true;
  }
- return {draw,handLight,preload,install,path,revisions,loading:()=>pending.size>0};
+ return {draw,handLight,preload,install,path,revisions,has:role=>models.has(role),loading:()=>pending.size>0};
 })();

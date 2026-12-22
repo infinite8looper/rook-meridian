@@ -4,6 +4,104 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {game} from '../scripts/play/seed-chapter.mjs';
 
+test('All three speakers use the installed counter and booth takes for both choices',()=>{
+ const {run}=game();
+ const lines=run(`[...hearthMeetings.bar,hearthCounterLines.concern,
+   ...Object.values(hearthConcerns).flatMap(c=>[['Elias Rook',c.ask],['Kade',c.answer]])].map(([speaker,line])=>{
+    const key=VoiceBank.key(line,speaker),clip=VoiceBank.clips[key];
+    const {hash,seconds,phones}=hearthBoothPhones[clip];
+    if(seconds!==hearthSpeech[key].seconds)throw Error('stale envelope '+line);
+    for(const [index,[start,phone]] of phones.entries()){
+      if(!senetPhoneFamily[phone]||start>=seconds*100||index&&phones[index-1][0]>=start)
+        throw Error('check '+line+' at '+start);
+    }
+    return {clip,hash};
+  })`);
+ assert.equal(lines.length,11);
+ for(const {clip,hash} of lines)assert.equal(createHash('sha256').update(readFileSync(clip)).digest('hex'),hash);
+ run(`const boothSample=(i,t)=>hearthBarParty('booth',4,...hearthMeetings.bar[i],t,4).cast
+  .filter(a=>a.boothPortrait).map(a=>a.performance)`);
+ assert.ok(run('boothSample(2,.47)[1].press>.65&&boothSample(2,.47)[0].press===undefined'));
+ assert.ok(run('boothSample(2,.77)[1].bite>.73&&boothSample(2,.93)[1].spread>.55'));
+ assert.ok(run('boothSample(2,4.02)[1].brow>.7&&boothSample(2,1.65)[1].brow<.3'));
+ assert.ok(run('boothSample(5,2.09)[0].jaw===0&&boothSample(5,2.32)[0].tongue>.80'));
+ assert.ok(run('boothSample(5,2.71)[0].jaw===0&&boothSample(5,2.71)[0].press===0'));
+ assert.ok(run('boothSample(5,5)[0].jaw===0&&boothSample(5,-.5)[0].spread===0'));
+});
+
+test('Marr closes on money and pilot, releases the vowels and blinks on the room clock',()=>{
+ const {run}=game({startFree:false});
+ const samples=run(`(()=>{
+  const pose=(t,clock)=>hearthBarParty('counter',4+t,...hearthMeetings.bar[0],t,clock)
+   .cast.find(a=>a.role==='bartender').performance;
+  const skin=new DeckJointSkin(Landmarks.deckHead('bartender'));
+  const relaxed=pose(2.26,4),shut=pose(2.26,5.04);
+  const sample=p=>skin.pose([0,0,0,1],1,p).p;
+  const base=sample(relaxed).slice(),closed=sample(shut);
+  let down=0;
+  for(let i=0;i<skin.rest.headFaces.length;i++){
+   const j=i*3;
+   if(boothEyeUV(skin.rest.uv,i*2)){
+    if(closed[j+1]!==base[j+1])throw Error('moving eye globe');
+   }else if(base[j+1]>.15&&base[j+1]<.164)down=Math.max(down,base[j+1]-closed[j+1]);
+  }
+  if(sample(relaxed).some((v,i)=>v!==base[i]))throw Error('blink did not release');
+  return {down,relaxed,shut,seal:[pose(4.28,8),pose(6.74,8)],open:pose(7.48,8)};
+ })()`);
+ assert.ok(samples.down>.005&&samples.shut.blink===1&&samples.relaxed.blink===0);
+ for(const p of samples.seal)assert.ok(p.jaw===0&&p.press>=.65&&p.lipRaise===0);
+ assert.ok(samples.open.jaw>.5&&samples.open.lipRaise>.5);
+});
+
+test('Hearth vowels clear the fitted lip seal and return to a full closure',()=>{
+ const {run}=game();
+ const data=run(`(()=>{
+  const open=[1,2].map((index,k)=>{
+    const t=k===0?2.52:1.72;
+    const party=hearthBarParty('booth',4+t,...hearthMeetings.bar[index],t,4+t);
+    return party.cast.find(a=>a.role===(k===0?'rook':'kade')).performance.jaw;
+  });
+  const limits=Object.values(hearthBoothPhones).map(take=>{
+    let peak=0,last=0;
+    for(let i=0;i<=take.seconds*60;i++){
+      const {jaw,lipRaise}=boothArticulation(take,i/60,1);
+      if(!(lipRaise>=0&&lipRaise<=1))throw Error('lip lift outside fitted shape');
+      if(!(jaw>=0&&jaw<=1))throw Error('jaw outside fitted shape');
+      // A short glide after an M used to jump by a third of the
+      // fitted range in one frame under a sustained envelope.
+      if(Math.abs(last-jaw)>.265)throw Error('abrupt jaw change at frame '+i);
+      last=jaw;
+      peak=Math.max(peak,jaw);
+    }
+    return peak;
+  });
+  for(const consonant of ['M','B','P']){
+    const take={seconds:1,phones:[[0,'AA'],[40,consonant],[55,'AE']]};
+    const pose=boothArticulation(take,.46,1);
+    if(pose.jaw!==0||pose.lipRaise!==0||pose.press<.65)throw Error(consonant+' lost seal');
+  }
+  return {open,limits};
+ })()`);
+ assert.equal(data.limits.length,11);
+ assert.ok(data.limits.every(peak=>peak>.35));
+ assert.ok(data.open.every(value=>value>.58&&value<.90),JSON.stringify(data.open));
+});
+
+test('Rook releases the M into the open part of mouth before rounding off the vowel',()=>{
+ const {run}=game();
+ const samples=run(`[2.09,2.16,2.20,2.24,2.30].map(t=>{
+   const {cast}=hearthBarParty('booth',4+t,...hearthMeetings.bar[5],t,4+t);
+   const {jaw,round,press,tongue}=cast.find(a=>a.role==='rook').performance;
+   return {jaw,round,press,tongue};
+ })`);
+ const [closed,onset,open,glide,end]=samples;
+ const info=JSON.stringify(samples);
+ assert.ok(closed.jaw===0&&closed.press>.65,info);
+ assert.ok(onset.jaw>0&&onset.jaw<open.jaw&&open.jaw>.5,info);
+ assert.ok(glide.round>open.round&&glide.jaw<open.jaw&&glide.jaw>.4,info);
+ assert.ok(end.jaw<.25&&end.tongue>.6,info);
+});
+
 test('aligned Senet consonants, vowels and pauses belong to the installed recording',()=>{
  const {run}=game();
  const [clip,hash,seconds]=run('[senetDoorRecording,senetDoorClipHash,senetDoorSeconds]');

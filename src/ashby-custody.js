@@ -301,7 +301,7 @@ function custodyPressureCheck(seconds){
 }
 const custodyWheelSockets=[[-.89,-1.08],[-.89,1.08],[.89,-1.08],[.89,1.08]];
 const custodyFormation=[
-  {role:'medic',x:0,z:-1.88,offset:0},
+  {role:'medic',x:0,z:-2.066,offset:0},
   {role:'port watch',x:-1.65,z:.68,offset:.24},
   {role:'guard',x:1.65,z:.98,offset:.46}
 ];
@@ -395,7 +395,7 @@ function custodyAttention(role,time,cart,check){
   if(role==='medic')return [
     [fromCart([0,1.63,-.5]),beat(.4,1.3,3,4.3)],
     [facing(port),beat(3.8,4.7,5.5,6.6)],
-    [fromCart(check.valve),beat(10,11.1,12.5,14.05)],
+    [fromCart(check.valve),beat(10,10.92,12.5,14.05)],
     [fromCart(check.dial),beat(12.5,14.05,15.9,16.95)],
     [facing(guard),beat(16.15,17.45,17.85,19)]
   ];
@@ -420,11 +420,11 @@ function sleeveMaterial(axes,body){
 // origins share a knuckle so opening a glove preserves the finger lengths.
 const valveFingers=[[.0258,.0231,.0270],[.0338,.0276,.0270],
   [.0297,.0248,.0267],[.0213,.0156,.0199],[.0309,.0362,.0280]];
-function renderValveGlove(arm,axes,time){
+function renderValveGlove(arm,axes,time,rail,hold=0){
   const ease=(a,b)=>smoothStep(clamp((time-a)/(b-a),0,1));
   const open=ease(10.97,11.23)*(1-ease(12.04,12.32))+
-    ease(15.02,15.34)*(1-ease(15.96,16.25));
-  const curl=1-open;
+    ease(15.14,15.48)*(1-ease(15.96,16.25));
+  const curl=1-open,rubber=hold>0&&Landmarks.custodyCart().grip.radius;
   for(let digit=0;digit<valveFingers.length;digit++){
     const thumb=digit===4,width=thumb?.012:.0094-digit*.00062;
     let knuckle=thumb?[-.028,-.265,.013]:[(digit-1.5)*.017,-.293,.026];
@@ -437,8 +437,21 @@ function renderValveGlove(arm,axes,time){
     let bend=0;
     for(const [j,len] of valveFingers[digit].entries()){
       bend+=flex[j];
-      const joint=V.basis(0,-bend).map(v=>worldWeaponAxis(v,plane));
-      const worldAxes=joint.map(v=>worldWeaponAxis(v,axes)),r=width*(1-.105*j);
+      let joint=V.basis(0,-bend).map(v=>worldWeaponAxis(v,plane));
+      const r=width*(1-.105*j);
+      // The brake grip is much thicker than the valve rim. Bend the
+      // finger along the grip, keeping its phalanges at their rest lengths.
+      // The thumb closes in the opposite direction on the near side.
+      if(hold>0){
+        const q=V.sub(mountToWorld(knuckle,arm,axes,1),rail),d=Math.hypot(q[1],q[2]);
+        const radius=rubber+r+(j===0?.017:.0016);
+        const arc=Math.acos(clamp((d*d+radius*radius-len*len)/(2*d*radius),-1,1));
+        const a=Math.atan2(q[2],q[1])+(thumb?-arc:arc);
+        const up=V.unit([0,q[1]-radius*Math.cos(a),q[2]-radius*Math.sin(a)]);
+        const local=axes.map(axis=>V.dot(up,axis));
+        joint=swingDeckBone(joint,V.unit(V.mix(joint[1],local,hold)));
+      }
+      const worldAxes=joint.map(v=>worldWeaponAxis(v,axes));
       renderer.mesh('custody-glove-knuckle',Landmarks.deckFingerSegment,
         mountToWorld(knuckle,arm,axes,1),[r,len,r],worldAxes,24,'#ffffff','art/deck-workwear.webp');
       knuckle=V.sub(knuckle,V.mul(joint[1],len));
@@ -446,6 +459,8 @@ function renderValveGlove(arm,axes,time){
   }
 }
 function renderDeckCrew(actor,cart,walk,time,check){
+ // The old rig is available only to offline fitting tools.
+ if(renderer.presentingStory)return;
   const {role,x,offset}=actor,z=cart[2]+actor.z,pushing=role==='medic';
   const r=renderer,medic=role==='medic',phase=(walk+offset)*Math.PI*2/1.3;
   const gait=Math.min(1,walk/.45,(13-walk)/.45),bob=.015*Math.cos(phase*2);
@@ -453,14 +468,14 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const targets=custodyAttention(role,time,cart,check);
   let yaw=0;
   for(const [at,amount] of targets)yaw+=clamp(Math.atan2(at[0]-x,at[2]-z),-1.38,1.38)*amount;
-  // Lean from the hips and bring the working shoulder forward to take the
-  // valve. The jacket and the base of the neck move with that shoulder.
+  // Roll the working shoulder up and forward to carry the sleeve over the
+  // relocated push bar as the wrist takes the rim of the pressure wheel.
   const reach=medic?check.reach:0;
   const body=V.basis(weight*.046+yaw*(pushing?.12:.24)-reach*.085,
-    (pushing?-.16:-.025)-reach*.074,-weight*.028-reach*.032);
+    (pushing?-.16:-.025)-reach*.008,-weight*.028+reach*.133);
   const feet=[custodyFoot(walk,offset+.65),custodyFoot(walk,offset)];
   // At mid-stance a planted leg almost straightens; the pelvis descends as the feet separate.
-  const hipY=Math.min(.924+bob,...feet.map(f=>.13+f.lift+Math.sqrt(Math.max(0,.80**2-f.reach**2-lateral**2))));
+  const hipY=cart[1]+Math.min(.924+bob,...feet.map(f=>.13+f.lift+Math.sqrt(Math.max(0,.80**2-f.reach**2-lateral**2))));
   const waist=[x+lateral,hipY+.033,z];
   const origin=V.sub(waist,V.mul(body[1],.88));
   const meshLimb=(part,at,axes,side)=>{
@@ -481,7 +496,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
   const sight=V.basis(eyeYaw,pitch)[2],local=body.map(axis=>V.dot(sight,axis));
   // During a near task the eyes can finish the glance between adjacent fittings.
   // Keep the nose directed into the work area as the gaze transfers to the dial.
-  const headShare=1-reach*.30;
+  const headShare=1-reach*.39;
   const neckYaw=clamp(Math.atan2(local[0],local[2])*headShare,-1.14,1.14);
   const nod=role==='guard'&&time>5.65&&time<6.3?.095*Math.sin(Math.PI*(time-5.65)/.65)**2:0;
   const neckPitch=clamp(Math.asin(clamp(local[1],-1,1))*(1-reach*.14)-nod,-.68,.42);
@@ -493,7 +508,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
   // The pupils acquire the instrument before the head settles toward it.
   // Preserve the residual glance that the neck's share of the turn leaves.
   let glance=body[2];
-  for(const [at,amount] of custodyAttention(role,time+.14,cart,check)){
+  for(const [at,amount] of custodyAttention(role,time+(medic?.19:.14),cart,check)){
     glance=V.mix(glance,V.unit(V.sub(at,eye)),amount);
   }
   glance=V.unit(glance);
@@ -506,9 +521,10 @@ function renderDeckCrew(actor,cart,walk,time,check){
     const looseAxes=V.basis(-neckYaw*.08,sway-neckPitch*.11,side*.028+weight*.035).map(v=>worldWeaponAxis(v,axes));
     r.mesh('custody-loose-hair-'+side,()=>lock,root,1,looseAxes,24,'#ffffff','art/deck-heads.webp');
   }
+  const bar=pushing&&Landmarks.custodyCart().grip;
   for(const side of [-1,1]){
     const foot=feet[side<0?0:1],hip=[x+side*.108+lateral,hipY,z];
-    const ankle=[x+side*.108,.13+foot.lift,z+foot.reach],height=hipY-ankle[1];
+    const ankle=[x+side*.108,cart[1]+.13+foot.lift,z+foot.reach],height=hipY-ankle[1];
     const tilt=V.basis(0,0,-Math.atan2(lateral,height));
     const [thigh,shin]=deckJointAngles(Math.hypot(height,lateral),foot.reach,.405,1);
     const legAxes=angle=>V.basis(0,angle).map(axis=>worldWeaponAxis(axis,tilt));
@@ -516,21 +532,32 @@ function renderDeckCrew(actor,cart,walk,time,check){
     meshLimb('thigh',hip,upper,side);meshLimb('shin',knee,legAxes(shin),side);limb('boot',ankle,0);
     // The medic's hands track the trolley crossbar throughout the walk.
     const arm=mountToWorld([side*.211,1.319,0],origin,body,1);
-    let hand=pushing?[x+side*.229,1.12,z+.52]:[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
+    // The fixed left glove and articulated right glove have different
+    // offsets from the palm centre to their padded fingertips.
+    const rail=pushing&&V.add(cart,[side*bar.x,bar.y,bar.z]);
+    let hand=pushing?V.add(rail,[0,side<0?.045:.063,-.056]):[x+side*.231,arm[1]-.54,z-foot.reach*.62+.08];
     if(pushing&&side>0){
       hand=V.mix(hand,V.add(cart,check.grip),check.reach);
       // Clear the projecting gauge housing as the glove moves between the
       // lower push bar and the rim. Both endpoints stay fixed to the hardware.
-      hand[2]-=.10*Math.sin(Math.PI*check.reach);
+      const release=Math.sin(Math.PI*check.reach);
+      hand[2]-=.10*release;
+      hand[1]+=.051*release;
     }
     const axis=V.unit(V.sub(hand,arm)),length=Math.min(.59,dist(hand,arm));
     // Keep the point of the elbow low and clear of the ribs. Bending away
     // from the hand along its travel axis made the elbow flip up past the face.
-    const pole=worldWeaponAxis([side*.33,-.78,-.52],body);
+    const pole=worldWeaponAxis(pushing&&side>0?V.mix([.33,-.78,-.52],[.09,-1,0],reach):[side*.33,-.78,-.52],body);
     const bend=V.unit(V.sub(pole,V.mul(axis,V.dot(pole,axis))));
     const elbow=V.add(V.add(arm,V.mul(axis,length/2)),V.mul(bend,Math.sqrt(Math.max(0,.295**2-(length/2)**2))));
     const humerus=swingDeckBone(body,V.unit(V.sub(arm,elbow)));
     const forearm=swingDeckBone(humerus,V.unit(V.sub(elbow,hand)));
+    if(pushing){
+      const alignment=side<0?1:1-check.reach;
+      const level=V.unit(V.cross([1,0,0],forearm[1]));
+      forearm[2]=V.unit(V.mix(forearm[2],level,alignment));
+      forearm[0]=V.cross(forearm[1],forearm[2]);
+    }
     if(pushing&&side>0){
       // The wrist follows the wheel around its spindle. The rest of the turn
       // comes from the hand travelling on the rim and flexion at the elbow.
@@ -541,7 +568,7 @@ function renderDeckCrew(actor,cart,walk,time,check){
     }
     meshLimb('sleeve',arm,humerus,side);
     meshLimb('forearm',elbow,forearm,side);
-    if(pushing&&side>0)renderValveGlove(elbow,forearm,time);
+    if(pushing&&side>0)renderValveGlove(elbow,forearm,time,rail,1-smoothStep(clamp((reach-.13)/.25,0,1)));
   }
 }
 function drawCustodyGear(pos,basis,extension){
@@ -563,8 +590,85 @@ function drawTransferCart(r,pos,basis,scale,travel){
     r.mesh('custody-wheel',Landmarks.custodyWheel,hub,scale,wheelAxes);
   }
 }
+// The dial's original pressure markings lie above the enamel. Keep the
+// printed scale and bezel in the plane of the dial, under the raised needle.
+function custodyMeterFace(){
+  const m=Landmarks.pressureDial(),ink=[.12,.16,.18],brass=[.69,.54,.32];
+  const arc=(a,r)=>[r*Math.cos(a),r*Math.sin(a)];
+  // All face dimensions here are in millimetres. Outward is local -Z.
+  function mark(points,color,z=2.25,normal=[0,0,-1]){
+    for(const i of [0,1,2,2,3,0]){
+      const [x,y,depth=z]=points[i];
+      m.p.push(x/1000,y/1000,-depth/1000);m.n.push(...normal);m.c.push(...color);m.e.push(0);
+    }
+  }
+  function band(r,s,from,to,color,z=2.25){
+    const n=Math.ceil((to-from)*20);
+    for(let i=0;i<n;i++){
+      const a=from+(to-from)*i/n,b=from+(to-from)*(i+1)/n;
+      mark([arc(a,r),arc(b,r),arc(b,s),arc(a,s)],color,z);
+    }
+  }
+  band(72,75,0,2*Math.PI,ink);
+  band(76,79,0,2*Math.PI,brass);
+  band(68,71,.28,.825,[.77,.18,.10]);
+  band(68,71,.825,2.23,brass);
+  band(68,71,2.23,2.78,[.08,.43,.31]);
+  // Spindle and retaining screw through the central boss of the pointer.
+  for(let i=0;i<20;i++){
+    const a=Math.PI*i/10,b=Math.PI*(i+1)/10,p=arc(a,4.8),q=arc(b,4.8);
+    mark([[...p,2],[...p,13.3],[...q,13.3],[...q,2]],brass,0,[...arc((a+b)/2,1),0]);
+    if(i%2===0)mark([[0,0],arc(2*b-a,4.8),q,p],brass,13.3);
+  }
+  mark([[-3,.6],[3,.6],[3,-.6],[-3,-.6]],ink,13.5);
+  for(let i=1;i<48;i++)if(i%4){
+    const a=.32+2.42*i/48;
+    mark([arc(a-.007,62),arc(a+.007,62),arc(a+.007,66),arc(a-.007,66)],ink);
+  }
+  const glyph={
+    0:['011050616859190801'],1:['033039','0969'],2:['0210506163080969'],
+    5:['6000045465685909'],7:['006019'],k:['0009','6306','3569'],
+    P:['09005061635404'],a:['03536469','66060969'],
+    R:['09005061635404','3469'],E:['60000969','0454'],T:['0060','3039'],
+    U:['000819596860'],N:['09006960']
+  };
+  function label(text,x,y,size){
+    for(let i=0;i<text.length;i++)for(const path of glyph[text[i]]){
+      const point=j=>[x+((i-(text.length-1)/2)*9+Number(path[j])-3)*size,y+(4.5-Number(path[j+1]))*size];
+      for(let j=2;j<path.length;j+=2){
+        const a=point(j-2),b=point(j),dx=b[0]-a[0],dy=b[1]-a[1],w=.72*size/Math.hypot(dx,dy);
+        const edge=([x,y],side)=>[x+dy*w*side,y-dx*w*side];
+        mark([edge(a,-1),edge(b,-1),edge(b,1),edge(a,1)],ink);
+      }
+    }
+  }
+  label('0',43,-1,1);
+  for(let i=1;i<=3;i++)label(String(25*i),...arc(.32+2.42*i/4,39),.95);
+  label('100',-41,-1,1);
+  label('RETURN',-17,-22,.94);
+  label('kPa',30,-22,.94);
+  return m;
+}
+function renderCustodyMeter(r,z,check){
+  const cart=[0,-.01,z],origin=V.add(cart,check.dial),axes=V.basis(-.23,-.18);
+  const needle=V.basis(0,0,.32+check.pressure*2.42).map(v=>worldWeaponAxis(v,axes));
+  // Track the pod. Keep the scale above the dialogue and the handwheel off
+  // screen while the medic reaches across from outside this tight insert.
+  const camera=lookAt([.17,1.57,z-2.12],[.032,1.475,z-1.462],.312);
+  camera.closeupDetail=true;
+  r.fog=null;r.begin(camera,null,'#171f28',prefs.quality);
+  r.mesh('rescue-pod',Landmarks.rescuePod,V.add(cart,[0,1.18,0]),.91,V.basis());
+  // Plain enamel keeps the automatic hull texture off the markings. Lift
+  // the pointer clear of the tick marks as it passes over their tips.
+  r.mesh('custody-meter',custodyMeterFace,origin,1,axes,4);
+  r.mesh('custody-needle',Landmarks.pressureNeedle,V.sub(origin,V.mul(axes[2],.004)),1,needle,4);
+  r.finish(true);
+}
 function renderCustodyDeck(){
-  const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t);
+  const r=renderer,t=cinema.deckAge||0,{z,walk}=custodyDeckPose(t),check=custodyPressureCheck(t);
+  // Share the original deck clock, including a resume during the check.
+  // Keep the three-person tracking pass available for offline rig fitting.
+  if(r.presentingStory)return check.reach?renderCustodyMeter(r,z,check):r.storyFrame('art/slate-receiving-deck.webp');
   const follow=smoothStep(clamp((t-.65)/7.5,0,1));
   // Open down the aisle so both escorts can exchange a look across the pod.
   // Track around its starboard side as the medic moves to the instrument panel.
@@ -586,16 +690,17 @@ function renderCustodyDeck(){
   if(steps)r.mesh(steps.key,steps.mesh,V.add([parked[0],0,parked[2]],steps.at),1,basis);
   drawShip(ship().model,parked,2.25,basis,ship().livery||null,0);
   renderPlayerEquipment({pos:parked,direction:basis});
-  drawTransferCart(r,[0,0,z],basis,1,walk);
-  r.mesh('rescue-pod',Landmarks.rescuePod,[0,1.18,z],.91,V.basis());
-  const check=custodyPressureCheck(t),onCart=point=>V.add(point,[0,0,z]);
+  // receivingFloorTile is .24 m thick and centred at y = −.13 m.
+  const cart=[0,-.01,z],onCart=point=>V.add(point,cart);
+  drawTransferCart(r,cart,basis,1,walk);
+  r.mesh('rescue-pod',Landmarks.rescuePod,onCart([0,1.18,0]),.91,V.basis());
   r.mesh('custody-valve',Landmarks.pressureWheel,onCart(check.valve),1,V.basis(0,0,check.turn));
   const gaugeAxes=V.basis(-.23,-.18);
   const needleAxes=V.basis(0,0,.32+check.pressure*2.42).map(v=>worldWeaponAxis(v,gaugeAxes));
   r.mesh('custody-dial',Landmarks.pressureDial,onCart(check.dial),1,gaugeAxes);
   r.mesh('custody-needle',Landmarks.pressureNeedle,onCart(check.dial),1,needleAxes);
-  r.glow([0,2.15,z-1.135],check.pressure>.96?'#93c8aa':'#eca052',.048+.018*Math.sin(t*3));
-  for(const actor of custodyFormation)renderDeckCrew(actor,[0,0,z],walk,t,check);
+  r.glow(onCart([0,2.15,-1.135]),check.pressure>.96?'#93c8aa':'#eca052',.048+.018*Math.sin(t*3));
+  for(const actor of custodyFormation)renderDeckCrew(actor,cart,walk,t,check);
   r.finish(true);
 }
 function beginCustodyHandoff(){
@@ -619,7 +724,8 @@ function beginCustodyHandoff(){
   const lastDeck=frames.findLast(f=>f.shot==='deck');
   if(lastDeck)lastDeck.holdDeckUntil=19.25;
   const callback=ashbyHandoff[p.ashbyQuestion];if(callback)frames.push({speaker:callback[0],line:callback[1],shot:'receipt'});
-  for(const art of ['slate-receiving-deck','deck-twill','deck-heads','deck-workwear','deck-uniforms','deck-engineering','deck-bay-materials'])Art.cache('art/'+art+'.webp');
+  for(const art of ['slate-receiving-deck','deck-engineering','deck-bay-materials'])Art.cache('art/'+art+'.webp');
+  if(!renderer.presentingStory)for(const art of ['deck-twill','deck-heads','deck-workwear','deck-uniforms'])Art.cache('art/'+art+'.webp');
   playScene(frames,{...d,location:'Slate Reach Command · receiving deck three'},()=>{
     m.prisoner=false;delete m.transferDeck;progressStage();
   },deck);

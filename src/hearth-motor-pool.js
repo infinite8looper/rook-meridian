@@ -389,8 +389,9 @@ function showMotorPool(speaker,line){
  const offer=hearthMeetings.outfit.length;
  const passStart=record.outfit===offer?clock-age:record.outfit>offer?prior?.passStart:undefined;
  motorPoolVisit={speaker,line,age,clock,passStart};
- for(const name of ['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials','rook-skin','arrival-faces','arrival-workwear','hearth-bar-workwear','hearth-bar-cast','kade-skin','horizon-capital'])
-   Art.cache('art/'+name+'.webp');
+ const art=['waylark-airframe','waylark-writ','hearth-handover','hearth-motor-pool-metals','hearth-apron-materials','deck-engineering','deck-bay-materials','horizon-capital'];
+ if(!renderer.presentingStory)art.push('rook-skin','arrival-faces','arrival-workwear','hearth-bar-workwear','hearth-bar-cast','kade-skin');
+ for(const name of art)Art.cache('art/'+name+'.webp');
  setBackdrop('');overlay.style.display='none';renderMotorPool(0);
 }
 function motorPoolParty(record,view){
@@ -417,7 +418,21 @@ function motorPoolParty(record,view){
  // Set the plate beyond the planted fingers. Keep the leather loop
  // on their far side until it clears, then draw the key in to Rook.
  const offset=.123*(1-slide*slide);
- const tag=[93.91+offset,.980,3.36-.39*slide],speaking=s=>view.speaker===s?recordedJaw(hearthSpeech[VoiceBank.key(view.line,s)],view.age):0;
+ const tag=[93.91+offset,.980,3.36-.39*slide];
+ // Let the voice restart independently of the plate and the reaction.
+ const articulation=s=>{
+  if(view.speaker!==s||!view.line)return {jaw:0};
+  const key=VoiceBank.key(view.line,s),take=hearthMotorPhones[VoiceBank.clips[key]];
+  const energy=recordedJaw(hearthSpeech[key],view.age);
+  if(!take)return {jaw:energy};
+  const speech=boothArticulation(take,view.age,energy);
+  return {jaw:speech.jaw,speech};
+ };
+ // The offer gets a brief, lopsided smile of relief. Kade checks
+ // Rook's reaction before relaxing her brow. Maintain the beat if the
+ // player advances the line in the middle of the movement.
+ const beat=(a,b,c,d)=>reach(a,b)*(1-reach(c,d));
+ const relief=invited?.93*beat(2.72,3.91,4.75,5.85):.35*beat(3,4,4.6,5.4);
  const glance=(start,settle,back,up)=>{
   // Follow the loaner when it comes up. Other lines stay with the
   // speaker instead of restarting the tag exchange on every cut.
@@ -437,11 +452,11 @@ function motorPoolParty(record,view){
  // head catches up. Aim for the partner's leaned eye line.
  const offerEyes=glance(.27,.61,transfer?4.33:2.89,transfer?4.94:3.40);
  const receiveEyes=glance(.48,.82,transfer?4.73:3.37,transfer?5.26:3.88);
- const rookFrom=invited?V.add(officer,[.266+.043*settle,1.506-.057*settle,-.114-.127*settle]):V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
+ const rookFrom=invited?V.add(officer,[.284+.046*settle,1.483-.062*settle,-.12-.14*settle]):V.add(officer,[0,1.48,0]),rookTo=stage===1||stage===2?pos:tag;
  const officerFrom=V.add(rook,[.243-.023*brace,1.473+.023*brace,.178+.039*brace]),officerTo=stage===2?pos:tag;
  const cast=[
    {role:'rook',pos:rook,yaw:.76,phase:.11,load:brace,attention:receiveEyes,focus:receiveFocus,seatLean:-.24,restHands:true,
-    sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,receiveFocus),jaw:speaking('Elias Rook'),
+    sight:[rookFrom,rookTo],look:V.mix(rookFrom,rookTo,receiveFocus),...articulation('Elias Rook'),smile:relief,nod:-.069*beat(2.66,3.28,3.32,3.82)+.022*beat(3.35,4.01,4.23,4.91),brow:.35*beat(.17,.63,1.19,1.75)+.59*relief,
     pad:[93.908-.004*receive,.9838+.0058*receive+.029*Math.sin(Math.PI*receive),2.766+.171*receive],press:receive,
     palmPitch:s=>s<0?-.21*receive:0,
     supportMark:[93.718,1.004,2.968],
@@ -450,17 +465,16 @@ function motorPoolParty(record,view){
     sight:[fitterFrom,pos],focus:checkShip,look:V.mix(fitterFrom,pos,checkShip),jaw:0,grips:rails}
  ];
  if(invited)cast.push({role:'kade',pos:officer,yaw:2.02,phase:.24,load:lead,fold,settle,attention:offerEyes,focus:offerFocus,seatLean:-.22-1.4*offset,restHands:true,
-   sight:[officerFrom,officerTo],look:V.mix(officerFrom,officerTo,offerFocus),jaw:speaking('Kade'),
+   sight:[officerFrom,officerTo],look:V.mix(officerFrom,officerTo,offerFocus),...articulation('Kade'),nod:-.055*beat(.04,.56,.58,.98)+.045*beat(1.82,2.43,2.70,3.31),smile:.32*beat(4.51,5.26,5.54,6.48),brow:-.55*beat(.48,1.75,3.91,4.67)+.43*beat(4.53,4.96,5.23,5.97),
    pad:[tag[0]+.006-.036*Math.sin(Math.PI*release),.9896+.055*Math.sin(Math.PI*release)+.051*release,tag[2]-.013+.31*release],
    press:1-release,reachAcross:slide*(1-release),
    palmPitch:s=>s>0?-.24*(1-release):0,
-   supportMark:[93.858,1.004,3.494],
+   supportMark:[93.751,1.004,3.487],
    grips:s=>s<0?[93.831,1.004,3.852]:[tag[0]-.04,1.019+.004*(1-release)+.05*Math.sin(release*Math.PI)-.015*release,3.39-.39*slide+.31*release]});
  else cast.push({role:'clerk',pos:officer,yaw:2.02,phase:.47,look:V.add(rook,[0,1.5,0]),jaw:0});
  let camera;
- // Keep the sight line just above the tag. Moving in reduces the
- // apparent size of the distant loaner and opens the faces under the brow.
- if(cameraMode==='pair')camera=lookAt([94.69,1.235,3.178],[93.71,1.209,3.151],.868);
+ // Watch from the opposite side of the bench near seated eye height.
+ if(cameraMode==='pair')camera=lookAt([95.09,1.344,3.186],[93.71,1.239,3.153],.603);
  else if(cameraMode==='airframe')camera=lookAt([88.40,3.06,-5.44],pos,.72);
  else if(cameraMode==='gun'){
    const mount=weaponMounts().find(m=>!m.key.startsWith('t'));
@@ -528,16 +542,28 @@ function drawMotorPool(room){
  r.mesh('motor pool supply cart',()=>Landmarks.apronServiceCart('samples',0),[99.12,0,6.85],1,V.basis(.24));
  r.mesh('motor pool tag shadow',()=>Landmarks.loanerTag().shadow,room.tag,1,V.basis(.22));
  r.mesh('motor pool ignition tag',Landmarks.loanerTag,room.tag,1,V.basis(.22),0,'#ffffff',null,room.handLight);
- for(const actor of room.cast)if(!motorCast.draw(actor,room.age,r)){
+ for(const actor of room.cast)if(!motorCast.draw(actor,room.age,r)&&!r.presentingStory){
   // The emergency rigid-hand mesh has a shorter reach and a different palm axis.
   arrivalActor(actor.role==='rook'?{...actor,pos:[93.412,0,2.72],yaw:1.04}:actor,room.age);
  }
 }
 function renderMotorPool(dt){
- if(!p?.recruitment||!motorPoolVisit||motorCast.loading())return;
- const view=motorPoolVisit;view.age+=dt;view.clock+=dt;
- p.recruitment.bayMoment={age:view.age,clock:view.clock,line:view.line,passStart:view.passStart};
- renderHearthArrival(hearthArrivalEnd,motorPoolParty(p.recruitment,view));
+ if(!p?.recruitment||!motorPoolVisit)return;
+ const live=renderer.presentingStory;
+ if(!live&&motorCast.loading())return;
+ const record=p.recruitment,view=motorPoolVisit;view.age+=dt;view.clock+=dt;
+ record.bayMoment={age:view.age,clock:view.clock,line:view.line,passStart:view.passStart};
+ // Don't pause a spoken line while a fetch is pending. A failed model
+ // must not put Kade in the clerk's place or block equipment inspection.
+ const missing=live&&!['rook','fitter',p.hearthConcern?'kade':'clerk'].every(role=>motorCast.has(role));
+ if(missing&&p.hearthConcern&&['bench','pair'].includes(record.bayView||'bench'))
+   return renderer.storyFrame('art/hearth-handover.webp');
+ // Keep the key and tool cart at rest when nobody is pushing them.
+ // The view clock still advances so a late download can join mid-line.
+ const setup=missing&&!p.hearthConcern?{...record,bayView:'airframe'}:record;
+ const room=motorPoolParty(setup,missing?{clock:0,age:0}:view);
+ if(missing){room.cast=[];room.age=view.clock}
+ renderHearthArrival(hearthArrivalEnd,room);
 }
 
 function buildWorkshopHub(side,{mesh,tube}){
@@ -564,13 +590,14 @@ function motorPoolFloorLight(room){
    const shadow=(...args)=>shadeDeckFootprint(map,base,...args);
    for(const x of [-10,-4.5,1,6.5,12])for(const z of [-8.62,8.62])shadow(x+.14,z,.72,.59,.56);
    for(const x of [2.72,4.78,6.84])shadow(x,-7.26,1.4,.79,.57);
-   shadow(4.12,3.17,.8,1.9,.49);
-   for(const dx of [-.325,.325])for(const dz of [-1.29,1.29])shadow(4.12+dx,3.17+dz,.14,.16,.77);
+   const bench=4.12+(room?.benchShift||0);
+   shadow(bench,3.17,.8,1.9,.49);
+   for(const dx of [-.325,.325])for(const dz of [-1.29,1.29])shadow(bench+dx,3.17+dz,.14,.16,.77);
    motorPoolFloorMap=map;
  }
  const map=motorPoolFloorMap,frame=room?Math.floor(room.age*18):-1;
- if(map.frame===frame&&map.pilot===p)return map;
- map.frame=frame;map.pilot=p;map.pixels.set(map.base);
+ if(map.frame===frame&&map.pilot===p&&map.people===room?.cast.length)return map;
+ map.frame=frame;map.pilot=p;map.people=room?.cast.length;map.pixels.set(map.base);
  const shade=(x,z,rx,rz,power)=>shadeDeckFootprint(map,map.pixels,x-90,z,rx,rz,power);
  if(room){
    const floor=[room.pos[0],0,room.pos[2]];

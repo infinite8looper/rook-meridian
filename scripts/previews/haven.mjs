@@ -36,78 +36,121 @@ export async function havenFilm(evaluate){
  }};
 }
 
-// Accumulate evidence inside the capture tab as each mesh reaches the game.
+// Observe the actual submitted still and its decoded resource, not merely the
+// requested camera. Keep the mesh hook for the one live visit through glass.
+function observeHearth(record){
+ if(!lastRender)lastRender=performance.now();
+ const story=renderer.storyFrame.bind(renderer),mesh=renderer.mesh.bind(renderer);
+ const sample={file:null,doors:0,glass:false};
+ renderer.storyFrame=file=>{
+   const result=story(file),image=Art.image(file);
+   if(!result||!image?.naturalWidth||!image.naturalHeight||(renderer.gl&&!renderer.images.has(file)))
+     throw Error('Missing rendered Hearth artwork '+file);
+   sample.file=file;
+   record?.(file);
+   return result;
+ };
+ renderer.mesh=(key,...args)=>{
+   if(typeof key==='string'){
+     if((key.startsWith('arrival ')&&!key.startsWith('arrival supply '))||
+       /^(?:booth |Hearth ambulance trolley|Hearth rescue blankets|Hearth counter cloth)/.test(key))
+       throw Error('Legacy Hearth geometry '+key);
+     if(key==='Hearth pressure glass'){
+       const {eye,basis,atmosphere}=renderer.cam;
+       sample.glass=!!atmosphere?.base?.naturalWidth&&
+         V.dot(basis[2],V.unit(V.sub([0,1.57,17.8],eye)))>.99;
+     }
+     if(key==='Hearth ward door')sample.doors++;
+   }
+   return mesh(key,...args);
+ };
+ return sample;
+}
+
+const apronCuts=[[0,'scene-manhattan'],[21,'hearth-footboard'],[43,'hearth-admissions'],[96,'hearth-footboard'],[106,'bar']];
+const apronVoices=[[0,''],[3,'Meridian Wire'],[13,'Meridian Wire'],[26,'Freeport survivor'],[34,'Elias Rook'],
+ [44,'Sima Ilyan'],[52,'Elias Rook'],[61,'Sima Ilyan'],[70,'Elias Rook'],[81,'Sima Ilyan'],
+ [89,'Elias Rook'],[96,'Sima Ilyan'],[106,'Freeport survivor']];
+
 export async function hearthFilm(evaluate){
  const radio=await evaluate(`(()=>{
-  const submit=renderer.mesh.bind(renderer);
-  if(!lastRender)lastRender=performance.now();
-  const obs=globalThis.apronRecording={cast:new Set(),speakers:new Set(),lines:new Set(),reader:new Set(),
-   trolley:[],door:0,admissionStill:false};
-  renderer.mesh=(key,build,pos,scale,basis,material,...args)=>{
-   if(key.startsWith('arrival head ')){
-    const role=key.slice('arrival head '.length);obs.cast.add(role);
-    if(material?.jaw>.2)obs.speakers.add(role);
-   }
-   if(key==='Hearth ambulance trolley'){
-    obs.trolley.push(pos[2]);if(hearthArrivalElapsed()>58&&hearthArrivalElapsed()<83&&Math.abs(pos[2]-4)<.01)obs.admissionStill=true;
-   }
-   if(key==='Hearth ward door')obs.door=Math.max(obs.door,Math.abs(pos[0]));
-   if(key.startsWith('Hearth reader '))obs.reader.add(key.slice(13));
-   if(cinema.frames[cinema.index].line)obs.lines.add(cinema.index);
-   return submit(key,build,pos,scale,basis,material,...args);
-  };
-  updateHearthArrival(0);
-  return hearthArrivalFrames.filter(f=>f.line).map(f=>({at:f.at,path:VoiceBank.clips[VoiceBank.key(f.line,f.speaker)]}));
+   const o=globalThis.apronRecording={shots:[],voices:[]};
+   (${observeHearth})(file=>{
+     const at=hearthArrivalElapsed(),i=Math.round(at*18),cue=cinema.frames[cinema.index];
+     if((o.end!=null&&i!==o.end+1)||Math.abs(at*18-i)>.001)throw Error('Hearth capture gap at '+at);
+     o.start??=i;o.end=i;
+     if(o.shots.at(-1)?.[1]!==file)o.shots.push([i,file]);
+     if(cue.at){
+       const key=VoiceBank.key(cue.line,cue.speaker);
+       if(!cue.line||!hearthSpeech[key]||!VoiceBank.clips[key])throw Error('Missing Hearth voice at '+at);
+     }
+     if(o.voices.at(-1)?.[1]!==cue.at)o.voices.push([i,cue.at,cue.speaker]);
+   });
+   updateHearthArrival(0);
+   return hearthArrivalFrames.filter(f=>f.line).map(f=>({at:f.at,path:VoiceBank.clips[VoiceBank.key(f.line,f.speaker)]}));
  })()`);
- async function observe(){
-  return evaluate(`(()=>{const o=apronRecording;return {cast:[...o.cast],speakers:[...o.speakers],lines:[...o.lines],
-    reader:[...o.reader],start:o.trolley[0],end:o.trolley.at(-1),door:o.door,stop:o.admissionStill}})()`);
- }
+ const observe=()=>evaluate('apronRecording');
  return {radio,frame(){},observe,async finish(){return verifyApron([await observe()])}};
 }
 
-// For distributed capture, combine observations from the frames actually
-// rendered. Do not count a line or a speaker twice across a join.
+// Workers share one exposure at each join. Require the same shot and voice
+// there and allow one frame for floating-point game clocks crossing a cut.
 export function verifyApron(samples){
- const count=key=>new Set(samples.flatMap(s=>s[key])).size;
- if(count('cast')!==8||count('speakers')!==3||count('lines')!==12||count('reader')!==3||
-    !(Math.abs(samples[0].start+13)<=.02)||!(Math.abs(samples.at(-1).end-25)<=.02)||
-    !samples.some(s=>s.door>=3.44)||!samples.some(s=>s.stop))
-  throw Error('Incomplete Hearth medical arrival '+JSON.stringify(samples));
- return 'eight passengers and crew, twelve recorded calls, thumbprint admission and 38 m of stretcher travel';
+ const fail=()=>{throw Error('Incomplete Hearth medical arrival '+JSON.stringify(samples))};
+ const shots=[],voices=[];
+ function merge(list,take,events){
+   if(events?.[0]?.[0]!==take.start)fail();
+   for(const [i,...value] of events){
+     const last=list.at(-1),same=last&&last.length===value.length+1&&value.every((v,k)=>v===last[k+1]);
+     if(i<take.start||i>take.end||(i===take.start&&last&&!same))fail();
+     if(!same)list.push([i,...value]);
+   }
+ }
+ let end=0;
+ for(const sample of samples){
+   if(sample.start!==end||!(sample.end>sample.start))fail();
+   merge(shots,sample,sample.shots);merge(voices,sample,sample.voices);end=sample.end;
+ }
+ const onTime=(frame,at)=>frame===18*at||frame===18*at+1;
+ if(end!==119*18-1||shots.length!==apronCuts.length||voices.length!==apronVoices.length||
+   shots.some(([i,file],k)=>!onTime(i,apronCuts[k][0])||file!=='art/'+apronCuts[k][1]+'.webp')||
+   voices.some(([i,at,name],k)=>at!==apronVoices[k][0]||name!==apronVoices[k][1]||!onTime(i,at)))fail();
+ return 'five authored shots, twelve timed calls, stretcher, admissions desk and arrivals bar';
 }
+
+const barCuts=[
+ [0,'entrance','bar','Arrivals bar'],[2,'counter','hearth-marr','Olin Marr',0],[12,'aisle','bar','The last table'],
+ [20,'booth','hearth-bar','Elias Rook',1],[28,'booth','hearth-listen','Kade',2],
+ [34,'booth',null,'Kade',2],[36,'booth','hearth-listen','Kade',2]
+];
 
 export async function barFilm(evaluate){
  const radio=await evaluate(`(()=>{
-   if(!lastRender)lastRender=performance.now();
-   const sample=globalThis.barRecording={places:new Set(),speakers:new Set(),cast:new Set(),cloth:[],rook:[],ward:false};
-   const mesh=renderer.mesh.bind(renderer);
-   renderer.mesh=(key,build,pos,...rest)=>{
-     // The mesh cache distinguishes fitted booth heads from the standard
-     // portrait. Count the wearer once, whichever model the scene submits.
-     if(key.startsWith('arrival head ')){
-       const role=key.slice(13).split(' ')[0];
-       sample.cast.add(role);
-       if(role==='rook')sample.rook.push([...pos]);
-     }
-     if(key==='Hearth counter cloth')sample.cloth.push(pos[2]);
-     return mesh(key,build,pos,...rest);
-   };
-   return [2,20,28].map((at,i)=>{const [s,line]=hearthMeetings.bar[i];return {at,path:VoiceBank.clips[VoiceBank.key(line,s)]}});
+   const sample=globalThis.barRecording=(${observeHearth})();
+   sample.frames=0;
+   renderHearthBar(0);
+   return [2,20,28].map((at,i)=>{
+     const [s,line]=hearthMeetings.bar[i],key=VoiceBank.key(line,s);
+     if(!hearthSpeech[key]||!VoiceBank.clips[key])throw Error('Missing bar recording '+s);
+     return {at,path:VoiceBank.clips[key]};
+   });
  })()`);
  return {radio,async frame(i){
-   await evaluate(`barVisitInput(${i},18);barRecording.places.add(hearthBarVisit.place);
-     if(hearthSpeech[VoiceBank.key(hearthBarVisit.line,hearthBarVisit.speaker)])barRecording.speakers.add(hearthBarVisit.speaker);
-     barRecording.ward||=!!p.recruitment.watchingWard`);
+   const [,place,shot,speaker,line=-1]=barCuts.findLast(([second])=>i>=second*18);
+   const file=shot?'art/'+shot+'.webp':null;
+   await evaluate(`(()=>{
+     barVisitInput(${i},18);
+     const o=barRecording,v=hearthBarVisit,windowView=!!p.recruitment.watchingWard;
+     if(o.frames!==${i}||v.place!==${JSON.stringify(place)}||v.speaker!==${JSON.stringify(speaker)}||
+       (${line}>=0&&v.line!==hearthMeetings.bar[${line}][1])||windowView!==${!shot}||
+       (windowView?(!o.glass||o.doors<2):o.file!==${JSON.stringify(file)}))
+       throw Error('Incomplete bar visit at frame ${i} '+JSON.stringify({o,place:v.place,speaker:v.speaker,windowView}));
+     o.frames++;o.file=null;o.glass=false;o.doors=0;
+   })()`);
  },async finish(){
-   const s=await evaluate(`(()=>{const o=barRecording,at=o.rook;
-     if(at.length<2||!o.cloth.length)throw Error('Missing bar motion samples for '+(at.length<2?'Rook':'the cloth')+' · cast '+[...o.cast].join(', '));
-     return {places:o.places.size,speakers:o.speakers.size,cast:[...o.cast],ward:o.ward,
-        stroke:Math.max(...o.cloth)-Math.min(...o.cloth),travel:dist(at[0],at.at(-1)),
-        seated:at[0][1]-at.at(-1)[1],returned:!p.recruitment.watchingWard&&hearthBarVisit.speaker==='Kade'};})()`);
-   if(s.places!==4||s.speakers!==3||!['rook','kade','bartender','father','daughter','kez'].every(role=>s.cast.includes(role))||
-      !s.ward||!s.returned||s.stroke<.22||s.travel<8||s.seated<.25)throw Error('Incomplete bar visit '+JSON.stringify(s));
-   return 'six patrons and staff, three voiced lines, walk to the booth and a look through the ward window';
+   if(!await evaluate("barRecording.frames===684&&!p.recruitment.watchingWard&&hearthBarVisit.speaker==='Kade'"))
+     throw Error('Incomplete bar visit');
+   return 'three timed voices, the bartender, both booth shots and a live ward window';
  }};
 }
 

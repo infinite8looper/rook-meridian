@@ -203,23 +203,51 @@ function depotFilm(evaluate){
   return burning+' frames of burning hull and '+wreck+' wreck frames';
  }};
 }
-function valveFilm(evaluate,fullWalk){
- const angles=new Set(),readings=new Set(),steps=new Set();let reached=false,released=false;
+async function valveFilm(evaluate,scene){
+ // The old trolley rig still advances off camera. Observe the actual deck
+ // and measure the rendered pointer against the dial's own tilted axes.
+ await evaluate(`(()=>{
+  const begin=renderer.begin.bind(renderer),mesh=renderer.mesh.bind(renderer);
+  renderer.begin=(camera,file,...args)=>{
+   globalThis.slateFrame={file,parts:[]};
+   return begin(camera,file,...args);
+  };
+  renderer.mesh=(key,build,pos,scale,basis,...args)=>{
+   slateFrame.parts.push(key);
+   if(key==='custody-meter')slateFrame.dial=basis;
+   if(key==='custody-needle'&&slateFrame.dial){
+    const [x,y]=slateFrame.dial;
+    slateFrame.angle=Math.atan2(V.dot(basis[0],y),V.dot(basis[0],x));
+   }
+   return mesh(key,build,pos,scale,basis,...args);
+  };
+ })()`);
+ const readings=new Set();
+ let previous=scene.startTime,angle=null,before=0,after=0;
  return {async frame(){
-  const state=await evaluate(`(()=>{
+  const {time,file,parts,angle:next}=await evaluate(`(()=>{
    if(mode!=='cine'||cinema.frames[cinema.index].shot!=='deck')throw Error('Left the receiving deck during inspection');
-   const {turn,pressure,reach}=custodyPressureCheck(cinema.deckAge);
-   return {turn,pressure,reach,walk:custodyDeckPose(cinema.deckAge).walk};
+   if(!globalThis.slateFrame)throw Error('Receiving deck did not redraw');
+   const frame=slateFrame;globalThis.slateFrame=null;
+   return {...frame,time:cinema.deckAge};
   })()`);
-  steps.add(Math.floor(state.walk));
-  angles.add(Math.round(state.turn*180/Math.PI));
-  readings.add(Math.round(100*state.pressure));
-  if(state.reach>.99)reached=true;
-  if(reached&&state.pressure>.99&&state.reach<.01)released=true;
+  if(!(time>previous))throw Error('Receiving deck clock stalled');
+  previous=time;
+  if(time<=11.1||time>=16.2){
+   if(file!=='art/slate-receiving-deck.webp'||parts.length)throw Error('Missing Slate receiving deck artwork at '+time);
+   if(time<=11.1)before++;else after++;
+  }else{
+   if(parts.join()!=='rescue-pod,custody-meter,custody-needle'||!Number.isFinite(next))
+    throw Error('Missing Slate pressure insert at '+time);
+   if(angle===null?Math.abs(next-.32)>.001:next<angle-.001)throw Error('Invalid Slate pressure rise at '+time);
+   readings.add(Math.round(next*180/Math.PI));
+   angle=next;
+  }
  },finish(){
-  if(fullWalk&&steps.size!==14)throw Error('Receiving deck film did not follow the trolley through the full 13 metres');
-  if(!released||angles.size<15||readings.size<15)throw Error('Receiving deck capture missed the reach, valve turn, pressure rise or release');
-  return angles.size+' distinct valve angles and '+readings.size+' pressure readings';
+  const {frames,hz}=scene.motion;
+  if(Math.abs(previous-scene.startTime-frames/hz)>1/hz||!before||!after||readings.size<15||Math.abs(angle-2.74)>.001)
+   throw Error('Slate film missed a deck shot or the full gauge sweep');
+  return before+' opening deck frames, '+readings.size+' distinct needle angles, '+after+' closing deck frames';
  }};
 }
 async function capture(name,url,take){
@@ -345,7 +373,11 @@ async function capture(name,url,take){
    if(scene.requireNativeWebGL&&!webgl)throw Error(name+' requires WebGL');
    if((values.canvas||scene.canvas)&&webgl)throw Error(name+' requires the software renderer');
    if(!webgl&&scene.nativePixels){
-    const raster=await evaluate('renderer.cam.closeupDetail ? [renderer.deckRaster?.width,renderer.deckRaster?.height] : null');
+    // A full-frame painting draws directly to the canvas. Keep the
+    // buffer check below and require the correct image to have decoded.
+    const door=scene.kind==='tobinHome'&&scene.cue==='shopClear';
+    const plate=door&&await evaluate('!!(renderer.surfacePlateRect&&Art.image("art/tobin-back-door.webp")&&!renderer.faces.length)');
+    const raster=plate?null:await evaluate('renderer.cam.closeupDetail ? [renderer.deckRaster?.width,renderer.deckRaster?.height] : null');
     if(raster&&(raster[0]!==expectedWidth||raster[1]!==expectedHeight))
      throw Error(name+' software close-up rendered internally at '+raster.join('×')+', expected '+expectedWidth+'×'+expectedHeight);
    }
@@ -371,7 +403,7 @@ async function capture(name,url,take){
     })()`);
     await delay(500);
    }
-   const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?valveFilm(evaluate,scenes[name].shot==='trolley'):await projectorFilm(evaluate,scenes[name].sable);
+   const film=scenes[name].slateBroth?slateBrothFilm(evaluate):scenes[name].ironmereMoor?await miningFilm(evaluate,scenes[name].ironmereMoor,hz):landing?copperfieldFilm(evaluate,hz,scenes[name].departure,scenes[name].port):harbor?await harborFilm(evaluate,hz,harbor==='warehouse'):natural?{frame:i=>evaluate('passagePilot.step('+i+',true)'),finish:()=>evaluate('passagePilot.finish()')}:dialogue?await senetTurnFilm(evaluate,hz):visit?await workshopFilm(evaluate,visit,hz):bar?await barFilm(evaluate):hearth?await hearthFilm(evaluate):haven?await havenFilm(evaluate):scenes[name].depot?depotFilm(evaluate):scenes[name].foundryCasualty?foundryFilm(evaluate):scenes[name].kind==='custody'?await valveFilm(evaluate,scenes[name]):await projectorFilm(evaluate,scenes[name].sable);
    const frames=film.frames??scenes[name].motion.frames;
    const lossless=!!scenes[name].losslessFrames,imageExt=lossless?'png':'jpg';
    const first=slice?.start??0;

@@ -64,20 +64,15 @@ async function preparePreview(scene){
   flight.yaw=Math.atan2(axis[0],axis[2]);flight.pitch=Math.asin(axis[1]);flight.roll=0;
   flight.direction=V.basis(flight.yaw,flight.pitch);flight.cam=null;
  }
+ // A still must not silently record the unloaded desk. The film
+ // visits the same desk after the gauge check.
+ if(scene.kind==='lanternWorkshop'&&scene.desk||scene.kind==='workshopFilm'&&scene.visit==='lantern'){
+  await motorCast.preload(['lookout']);
+  if(renderer.presentingStory&&!motorCast.has('lookout'))throw Error('Missing fitted Lantern lookout');
+ }
  let paint;
  if(scene.kind==='naturalPassage'){
   globalThis.passagePilot=naturalPassagePilot();paint=()=>passagePilot.draw();
- }else if(scene.kind==='castProbe'){
-  mission(4,'quillRoom','shop');p.senetPanels='aboard';p.mission.wickPassage=true;spawnLocal();showExpeditionRoom();
-  ui.style.visibility='hidden';overlay.style.display='none';
-  const full=scene.view==='full',profile=scene.view==='profile';
-  const camera=lookAt(full?[.12,1.05,3.05]:profile?[1.63,1.54,.26]:[.32,1.58,1.60],full?[0,.89,0]:[0,1.55,0],full?.67:.285);
-  camera.workLamps=[[.72,2.24,1.42,.62],[-1.24,1.75,.49,.52]];camera.enclosedWorkroom=true;
-  paint=()=>{
-    renderer.begin(camera,null,'#36393b',prefs.quality,null,{pos:[-4,8,4],directional:true});
-    arrivalActor({role:scene.role,pos:[0,0,0],yaw:0,phase:.2,look:[0,1.60,5],jaw:scene.view==='speech'?.83:0},0);
-    renderer.finish(true);
-  };
  }else if(scene.kind==='meshProbe'){
   // One mesh builder alone in front of the camera, drawn by the game's own
   // renderer. Used to compare WebGL with the Canvas back-face cull.
@@ -91,7 +86,13 @@ async function preparePreview(scene){
    for(const [code,build] of builds)r.mesh('mesh probe '+code,build,[0,0,0],size,V.basis(),scene.mode||0);
    r.finish();
   };
- }else if(scene.kind==='documentation'){paint=documentationPreview(scene,pointShip)}else if(scene.kind==='laneHorizon'){
+ }else if(scene.kind==='documentation'){
+  if(scene.recruit&&renderer.presentingStory){
+   await motorCast.preload();
+   if(!Object.keys(motorCast.revisions).every(motorCast.has))throw Error('Motor pool cast failed to load');
+  }
+  paint=documentationPreview(scene,pointShip);
+ }else if(scene.kind==='laneHorizon'){
   p.system=scene.system||'New York';p.port=null;
   if(scene.lane)p.greyhavenSurvey=1;
   spawnLocal();enterFlight();
@@ -665,6 +666,9 @@ async function preparePreview(scene){
   if(!collarCameraActive()||!p.digRingLost||expeditionHostiles().length!==8)throw Error('Missing collar evacuation');
   paint=()=>{renderWorld(flightCamera(1/30),true);resizeOverlay();updateHUD()};
  }else if(scene.kind==='tobinHome'){
+  // A timed illustration cannot stand in for a new performance study.
+  if(renderer.presentingStory&&scene.cleanFrame&&(scene.motion||scene.roomCamera))
+   throw Error('Senet’s doorway is illustrated. Review the fitted turn in doorfit/neck instead.');
   // Step the actual dialogue and poses before submitting a gallery still.
   // The clean study and all moving footage also draw the lead-in.
   const submit=renderer.mesh;

@@ -12,16 +12,62 @@ function tractorJitter(seed,clock,radius){
  const planar=Math.sqrt(Math.max(0,1-z*z)),r=radius*Math.cbrt(tractorNoise(seed+2,clock));
  return [Math.cos(a)*planar*r,z*r,Math.sin(a)*planar*r];
 }
-function visitTractorStrand(from,tip,loot,time,draw){
+// Acquire a tie point on the side nearest the emitter. Keep that choice
+// through the one-second return as the case turns. Cast against the actual
+// clasp, band and plate geometry in case something blocks the tie point.
+function cratePickup(from,loot,time){
+ if(!ordinarySalvage(loot)||!loot.scale||!loot.good&&!loot.repairSupply)return null;
+ const size=loot.scale,finish=looseCaseFinish(loot),basis=looseCaseBasis(finish,time);
+ const start=looseCaseBasis(finish,time-(1-(loot.tractor?.haul??1)));
+ const direction=V.unit(V.sub(from,loot.pos));
+ const [x,y,z]=start.map(b=>V.dot(direction,b));
+ // Prefer the long side unless looking squarely down on a lid or end.
+ const target=Math.abs(z)>.42?[Math.sign(x)*.15,Math.sign(y)*.35,Math.sign(z)*.62]:
+  Math.abs(x)>Math.abs(y)?[Math.sign(x)*.87,.025,0]:[0,Math.sign(y)*.5,.16];
+ const aim=mountToWorld(target,loot.pos,basis,size);
+ const axis=V.unit(V.sub(aim,from));
+ const mesh=Landmarks.looseCase(finish,looseCaseEnamel(loot),false);
+ const hit=orientedMeshContact(mesh,loot.pos,basis,size,from,axis,dist(from,aim)+.05*size);
+ if(!hit||hit.distance<.001)return null;
+ const contact=V.add(from,V.mul(axis,hit.distance));
+ return {contact,mesh,basis,size,axis,normal:hit.normal,reach:hit.distance};
+}
+function visitCrateArcs(pickup,loot,time,seed,draw){
+ const {mesh,basis,contact,size,normal}=pickup;
+ const tangents=basis.filter(a=>Math.abs(V.dot(a,normal))<.85);
+ const up=V.unit(V.cross(tangents[0],normal)),right=V.cross(normal,up);
+ // Project successive branch samples back onto the panel. A small
+ // stand-off keeps the discharge clear of the painted metal at grazing angles.
+ const down=V.mul(normal,-1),clock=time*15;
+ for(let arm=0;arm<5;arm++){
+  const n=seed+177*arm,angle=arm*Math.PI*.4+.57*tractorNoise(n,clock*.26);
+  const path=V.add(V.mul(right,Math.cos(angle)),V.mul(up,Math.sin(angle)));
+  const bend=V.cross(normal,path);
+  const span=(.18+.4*tractorNoise(n+1,clock*.6))*size;
+  let previous=contact;
+  for(let j=1;j<=8;j++){
+   const drift=.046*size*(tractorNoise(n+3*j,clock)-.5);
+   const base=V.add(contact,V.add(V.mul(path,span*j/8),V.mul(bend,drift)));
+   const start=V.add(base,V.mul(normal,.13*size));
+   const hit=orientedMeshContact(mesh,loot.pos,basis,size,start,down,.16*size);
+   if(!hit)break;
+   const point=V.add(start,V.mul(down,hit.distance-.006*size));
+   draw(previous,point,true,j);previous=point;
+  }
+ }
+}
+function visitTractorStrand(from,tip,loot,time,draw,detail=true){
  const offset=V.sub(loot.pos,from),distance=V.len(offset),travel=dist(tip,from);
  if(distance<.001||travel<.001)return;
  const axis=V.mul(offset,1/distance),radius=Math.max(0,loot.r||0)*.2;
- const reach=Math.max(0,distance-radius),caught=travel>reach;
+ const pickup=travel>=distance-(loot.scale||0)*1.5?cratePickup(from,loot,time):null;
+ const reach=pickup?.reach??Math.max(0,distance-radius),caught=travel>reach;
  const clock=time*30,seed=hash(loot.name||'cargo')+(loot.caseFinish??loot.burialSlot??0)*701;
  let end=caught?V.add(from,V.mul(axis,reach)):tip.slice();
  // At the very start or finish the moving tip stays within the remaining span.
  const dither=.5*Math.min(1,reach,travel);
- end=V.add(end,[dither*tractorNoise(seed+3,clock),dither*tractorNoise(seed+4,clock),0]);
+ if(pickup)end=caught?pickup.contact:V.add(from,V.mul(pickup.axis,travel));
+ else end=V.add(end,[dither*tractorNoise(seed+3,clock),dither*tractorNoise(seed+4,clock),0]);
  const span=dist(from,end),steps=Math.floor(span/5)+1;
  // A continuous disturbance travels down the field. Independent metre-wide
  // offsets every five metres made the first few spans whip across the helm.
@@ -39,6 +85,10 @@ function visitTractorStrand(from,tip,loot,time,draw){
   previous=point;
  }
  if(!caught||radius<.001)return;
+ if(pickup){
+  if(detail)visitCrateArcs(pickup,loot,time,seed,draw);
+  return pickup;
+ }
  const center=V.sub(loot.pos,V.mul(axis,.3)),start=V.sub(end,center),r=V.len(start);
  if(r<.001)return;
  const normal=V.mul(start,1/r);
@@ -65,11 +115,14 @@ function visitTractorStrand(from,tip,loot,time,draw){
 function queueTractorStrand(renderer,from,tip,color,owner,loot){
  const inChamber=loot.lairCell&&inLairCore();
  const hullRadius=owner===flight?pilotModelRadius():(owner.r||0);
- visitTractorStrand(from,tip,loot,worldClock,(a,b,spark)=>{
+ const detail=dist(renderer.cam.eye,loot.pos)<150;
+ const contact=visitTractorStrand(from,tip,loot,worldClock,(a,b,spark,step)=>{
   const length=dist(a,b);if(length<.001)return;
   // The original fuzzy-line quad has half-width 1.25 * segment length / 4.
   // The shorter arc diamonds extend by 1.2 and use the whole half-length.
-  const ray=renderer.clipBeam({from:a,to:b,color,width:length*(spark ? .6 : .3125),filament:true,spark});
+  const width=step?Math.max(.017*loot.scale,length*.41):length*(spark?.6:.3125);
+  const tint=step?(step<3?'#d9e7ff':step<6?'#988df2':'#6855a3'):color;
+  const ray=renderer.clipBeam({from:a,to:b,color:tint,width,filament:true,spark});
   if(!ray)return;
   const pos=V.mix(ray.from,ray.to,.5);
   // Bound the apparent width where the socket comes close to the eye.
@@ -80,7 +133,11 @@ function queueTractorStrand(renderer,from,tip,color,owner,loot){
   const proj=renderer.project(pos);
   const body=inChamber?coreFieldOrigin:dist(pos,owner.pos)<=hullRadius?owner:dist(pos,loot.pos)<=loot.r?loot:null;
   renderer.faces.push({...ray,card:true,pos,proj,owner:body});
- });
+ },detail);
+ if(contact&&detail&&renderer.glow){
+  const {normal,contact:point,size}=contact;
+  renderer.glow(V.add(point,V.mul(normal,.014*size)),'#bab0ff',size*(.28+.05*Math.sin(worldClock*47)));
+ }
 }
 
 // The source uses a diagonal luminous streak within a diamond, fading to black

@@ -68,3 +68,93 @@ function buildCrewTrousers(part,side,swatch,{mesh,deckContour,quad,cap,tube}){
  }
  return m;
 }
+
+// A continuous pattern from both cuffs to the waistband. The two inner
+// arcs meet at the saddle, then become a shared front and back centreline.
+// All dimensions are relative to the planted hip in the neutral rig.
+const standingPants=new Map();
+function hearthTrousers(role){
+ if(standingPants.has(role))return standingPants.get(role);
+ const m={p:[],n:[],c:[],e:[],uv:[]},fit=hearthFittings[role];
+ const stance=.094*arrivalBuilds[role].chest,scale=fit.legs;
+ const ease=(lo,hi,x)=>smoothStep(clamp((x-lo)/(hi-lo),0,1));
+ // Height, outer width from leg centre, depth and forward offset in mm.
+ // Folds at the hem sit outside the ankle and the boot tongue.
+ const sections=[
+   [103,53,67,12],[106,55,68,12],[111,54,67,11],[119,56,68,10],
+   [143,54,64,5],[170,51,60,0],[212,49,58,-3],[278,52,62,-6],
+   [343,56,66,-7],[395,56,67,-5],[453,54,64,4],[483,55,65,12],
+   [518,58,66,21],[548,60,67,24],[586,61,69,22],[648,68,76,17],
+   [716,74,84,11],[775,79,90,5],[812,83,94,1],[841,84,98,-1],
+   [895,80,103,-4],[949,72,100,-3],[982,65,96,-2],[999,64,95,-2]
+ ];
+ const slices=64;
+ for(const side of [-1,1]){
+   const rows=[];
+   for(let j=1;j<sections.length;j++){
+     const lo=sections[j-1],hi=sections[j],count=Math.ceil((hi[0]-lo[0])/6);
+     for(let k=j===1?0:1;k<=count;k++){
+       const [y,w,d,z0]=lo.map((v,i)=>(v+(hi[i]-v)*k/count)*.001);
+       const girth=scale+.14*(1-ease(.42,.72,y));
+       const saddle=ease(.763,.841,y),rise=ease(.841,.935,y);
+       const outer=stance+w*girth,inside=(stance-w*girth)*(1-saddle);
+       const arc=Math.PI*(1-rise*.5),width=(outer-inside)/(1-Math.cos(arc));
+       rows.push(Array.from({length:slices+1},(_,i)=>{
+         const a=(2*i/slices-1)*arc,c=Math.cos(a),s=rise===0&&(i===0||i===slices)?0:Math.sin(a);
+         // Gravity makes long shallow ridges in the thigh. Compression
+         // gathers the cloth behind the knee and above each boot.
+         const knee=Math.exp(-(((y-.503)/.060)**2)),hem=Math.exp(-(((y-.149)/.054)**2));
+         const tension=.0017*Math.sin(5*a+11*y+side)+.0012*Math.sin(9*a-15*y);
+         const pleat=.0047*Math.cos(124*y+4*c+side)*(hem+knee*(.5-.43*s));
+         const crease=.0014*Math.sin(75*y+5*c+side+3*s)*Math.exp(-(((y-.748)/.095)**2));
+         const ripple=(tension+pleat+crease)*ease(.106,.124,y)*(1-ease(.772,.841,y));
+         const stepOut=.012*(1-ease(.16,.72,y));
+         const x=saddle===1&&(i===0||i===slices)?0:outer-width*(1-c)+ripple*c+stepOut;
+         const z=z0+(d*girth+ripple)*s;
+         return [side*x,y-.939,z];
+       }));
+     }
+   }
+   const grid=rows.map((row,j)=>row.map((p,i)=>{
+     const across=V.sub(row[i===slices?slices:i+1],row[i?i-1:0]);
+     const up=V.sub(rows[Math.min(j+1,rows.length-1)][i],rows[Math.max(0,j-1)][i]);
+     let normal=V.unit(V.mul(V.cross(up,across),side));
+     if(p[1]>=-.098-1e-7&&(i===0||i===slices)){
+       // Opposite panels share the normal at the seat and centre front.
+       normal=V.unit([0,normal[1],normal[2]]);
+     }
+     const [x,y]=p;
+     const uv=atlasQuarter(1,.635+.45*x,.092-y*.37);
+     return {p,normal,uv};
+   }));
+   function emit(v){
+     m.p.push(...v.p);m.n.push(...v.normal);m.uv.push(...v.uv);
+     m.c.push(.345,.376,.353);m.e.push(v.seam===2?-3:v.seam?-2:-1);
+   }
+   for(let j=1;j<grid.length;j++)for(let i=0;i<slices;i++){
+     const a=grid[j-1][i],b=grid[j][i],c=grid[j][i+1],d=grid[j-1][i+1];
+     const cell=(a,b,c,d)=>(side>0?[a,b,c,a,c,d]:[a,c,b,a,d,c]).forEach(emit);
+     cell(a,b,c,d);
+     // Set the curved rear patch pocket onto the same pattern.
+     // The turned lip follows the seat instead of floating above it.
+     const h=a.p[1]+.939;
+     if(h>.81&&h<.954&&i>=6&&i<22){
+       const patch=(v,col)=>{
+         const x=(col-6)/16,y=(v.p[1]+.939-.81)/.144;
+         const lip=ease(.83,.95,y),full=Math.sin(Math.PI*x)*Math.sin(Math.PI*y);
+         const lift=.0016+.004*full+.003*lip;
+         const ridge=col===6||col===22||y>.94||y<.02;
+         return {...v,p:V.add(v.p,V.mul(v.normal,lift+(ridge?.001:0))),seam:ridge?2:1};
+       };
+       const A=patch(a,i),B=patch(b,i),C=patch(c,i+1),D=patch(d,i+1);
+       cell(A,B,C,D);
+       if(i===6)cell(a,b,B,A);
+       if(i===21)cell(D,C,c,d);
+       if(h<=.816)cell(a,A,D,d);
+       if(b.p[1]+.939>=.954)cell(B,b,c,C);
+     }
+   }
+ }
+ standingPants.set(role,m);
+ return m;
+}

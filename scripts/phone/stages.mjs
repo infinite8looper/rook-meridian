@@ -276,7 +276,7 @@ const notebook=[
 const deckSeconds=19;
 const cinematic=[
  {id:'hearth-arrival-playback',run:async ctx=>{
-  // Follow the family crossing, the moving trolley, the close hand contact
+  // Review the arrival, stretcher team, admissions conversation
   // and the ward departure at the actual phone viewport and pixel ratio.
   for(const scene of ['hearth-rescue-apron','hearth-ambulance-team','hearth-ward-admission','hearth-ward-departure']){
    await ctx.recipe(scene);await ctx.thaw();

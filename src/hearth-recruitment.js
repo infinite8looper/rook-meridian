@@ -206,7 +206,7 @@ function hearthAction(action){
     renderHearthBar(0);save();return;
   }
   r.watchingWard=false;
-  if(!bar)r.bayView='bench';
+  if(!bar)r.bayView=invited&&(action==='skip'||r.outfit+1>=length)?'pair':'bench';
   if(bar&&action==='next'&&r.barPlace==='entrance')r.barPlace='counter';
   else if(bar&&action==='next'&&r.barPlace==='aisle')r.barPlace='booth';
   else if(action==='next'&&r[room]<length+(bar?0:1)){

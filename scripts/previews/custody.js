@@ -30,7 +30,15 @@ function custodyPreview(shot,mission,pointShip,startTime){
    while(!cinema.frames[cinema.index].signsCustody)advanceScene();
    return ()=>{showCustodyReceipt();resizeOverlay()};
   }
-  cinema.deckAge=startTime??(shot==='inspection'?13.4:shot==='trolley'?6:3.7);
+  // Films supply a starting clock and let the game advance each line.
+  // For stills, catch Rook before the cut and Kade during the gauge
+  // check and back on the deck after the pressure has settled.
+  cinema.deckAge=startTime??(shot==='inspection'?13.4:shot==='trolley'?6:17.2);
+  if(startTime==null&&(shot==='inspection'||shot==='unload')){
+   advanceScene();
+   const frame=cinema?.frames[cinema.index];
+   if(frame?.shot!=='deck'||frame.speaker!=='Kade')throw Error('Missing Kade on the receiving deck');
+  }
   return ()=>{renderCustodyDeck();resizeOverlay()};
  }
  const s=custodyState();

@@ -172,4 +172,4 @@ Other spawned contacts by type are rock × 6722, traffic × 284, wreck × 150, b
 
 ### Scene cross-check
 
-7 cast scenes contain 32 appearances of 20 people. 22 port rooms have resident lists. The game exports 322 landmark keys and 309 have literal member references in the scripts loaded by index.html.
+7 cast scenes contain 32 appearances of 20 people. 22 port rooms have resident lists. The game exports 324 landmark keys and 311 have literal member references in the scripts loaded by index.html.

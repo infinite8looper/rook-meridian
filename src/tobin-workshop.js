@@ -596,10 +596,11 @@ function prepareTobinRoom(){
    const direction=V.basis(-1.08),envelope=parkedEnvelope(direction);
    tobinVisit={mission:m,direction,envelope,plan:portVistaPlan(sys(),port)};
  }
- for(const art of ['tobin-back-door','greyhaven-service-yard','greyhaven-counter-materials','greyhaven-door-materials','greyhaven-jamb-enamel','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','tobin-skin','arrival-workwear','arrival-faces','rook-skin','horizon-industrial'])Art.cache('art/'+art+'.webp');
+ for(const art of ['tobin-workshop','tobin-visitors','tobin-back-door','greyhaven-service-yard','greyhaven-counter-materials','greyhaven-door-materials','greyhaven-jamb-enamel','greyhaven-wet-stone','greyhaven-shipwright','tobin-receipt','horizon-industrial'])Art.cache('art/'+art+'.webp');
  return tobinVisit;
 }
 function beginTobinWorkshop(line,speaker,spoken){
+ Art.cache('art/tobin-workshop.webp');
  const m=p.mission,s=m.tobinBench??={},key=roomDialogue('tobin')[line];
  if(s.line!==line)s.age=0;
  s.entry??=line>1?5.1:0;
@@ -697,7 +698,9 @@ function drawTobinRoom(cam,clock,entry,backDoor,shadow,receiving=false){
 function renderTobinWorkshop(dt){
  const v=tobinVisit,s=p.mission?.tobinBench;if(v?.mission!==p.mission||!s)return;
  advanceTobinBench(dt);
- const pose=tobinTinPose(s.slide,s.travel),up=V.basis(),r=renderer,close=smoothStep(s.approach);
+ const r=renderer,pose=tobinTinPose(r.presentingStory?1:s.slide,s.travel),up=V.basis();
+ if(r.presentingStory&&!s.inside)return r.storyFrame('art/tobin-workshop.webp');
+ const close=r.presentingStory?1:smoothStep(s.approach);
  const catchPose=tobinCatchPose(pose);
  const arrival=tobinEntrance(s.entry),wide=smoothStep(clamp((s.entry-.35)/3.9,0,1));
  const eye=V.mix(V.mix([1.64,1.45,1.68],[.035,1.28,1.44],wide),[.54,1.74,.60],close);
@@ -709,6 +712,7 @@ function renderTobinWorkshop(dt){
    ['lid',V.add(pose.at,[0,.144,-.133]),V.basis(0,pose.lid)],
    ['latch',catchPose.at,catchPose.axes]])
    r.mesh('Apprentice tin '+part,()=>Landmarks.tobinTin(part),at,1,basis,27);
+ if(r.presentingStory)return r.finish(true);
  const jaw=recordedJaw(hearthSpeech[VoiceBank.key(v.spoken,v.speaker)],s.age);
  const handY=tobinCounterHeight+.026,handling=s.offered?smoothStep(s.slide):0;
  const tobinPos=[-.69,0,-.49],rookPos=arrival.pos,travel=s.travel;
@@ -959,14 +963,21 @@ function renderTobinHome(dt){
  v.penTravel=Math.min(penLimit,(v.penTravel??(delivered?(line>12?3.9:1.36+(v.signature||0)*1.45):0))+(v.aisle===1?dt:0));
  v.signature=clamp((v.penTravel-1.36)/1.45,0,1);
  v.coat=clamp((v.coat??(line>17?1:0))+(line>=16?dt/2.14:0),0,1);
- const walk=arrivalEase(v.walk,.23,1),slide=smoothStep(v.rackSlide),door=1.36*(1-arrivalEase(v.walk,.20,.57));
+ // The close-up starts after the transfer, including on rapid Next.
+ const walk=r.presentingStory?1:arrivalEase(v.walk,.23,1),slide=r.presentingStory?1:smoothStep(v.rackSlide);
+ const door=r.presentingStory?0:1.36*(1-arrivalEase(v.walk,.20,.57));
  const cart=V.mix([-2.60,0,-.074],[-1.475,0,-.074],walk),bench=[-.066,tobinCounterHeight+.007,-.042];
  const rackFloor=V.mix(V.add(cart,[0,tobinCounterHeight+.007,0]),bench,slide),rackScale=.225;
  const rack=V.add(rackFloor,[0,1.14*rackScale,0]),heading=v.heading??-.16;
  const aperture=key==='shopClear'?1:0,atBench=paper||delivered&&v.penTravel<3.72?1:0;
  v.doorCamera=clamp((v.doorCamera??aperture)+(aperture?1:-1)*dt/.90,0,1);
  v.rackCamera=clamp((v.rackCamera??atBench)+(atBench?1:-1)*dt/.90,0,1);
- const d=smoothStep(v.doorCamera),close=smoothStep(v.rackCamera);
+ v.aisle=clamp((v.aisle??(line>7?1:0))+(line>=7&&v.walk===1?dt/3.9:0),0,1);
+ if(r.presentingStory&&!paper){
+  if(line>5)delete v.doorLook;
+  return r.storyFrame(line===5?'art/tobin-back-door.webp':line<5?'art/tobin-workshop.webp':'art/tobin-visitors.webp');
+ }
+ const d=smoothStep(v.doorCamera),close=r.presentingStory?1:smoothStep(v.rackCamera);
  const aspect=(r.canvas.clientWidth||1280)/(r.canvas.clientHeight||800);
  const tilt=clamp(v.tilt??.37,.12,.97),range=1.27/Math.min(1,Math.max(.45,aspect)/1.09)/(v.zoom||1);
  const rackAim=V.mix(rack,[.16,1.06,.014],slide);
@@ -1014,9 +1025,9 @@ function renderTobinHome(dt){
  r.mesh('Nell’s excavation rack',Landmarks.senetPanels,rack,rackScale,V.basis(heading),27);
  r.mesh('Greyhaven transfer docket',Landmarks.tobinDocket,rackDocketAt,1,up,27);
  r.mesh('Rook’s folded field coat',Landmarks.tobinLoanCoat,folded,1,up,27);
+ if(r.presentingStory)return r.finish(true);
  const reachCart=arrivalEase(v.walk,.02,.23);
  const field=V.mix([-3.620,0,.089],V.add(cart,[-.69,0,-.015]),reachCart);
- v.aisle=clamp((v.aisle??(line>7?1:0))+(line>=7&&v.walk===1?dt/3.9:0),0,1);
  const aisle=smoothStep(v.aisle),path=[field,[-1.76,0,-.87],[-1.48,0,-1.24],[.46,0,-1.29],[.63,0,-.43]];
  const lengths=path.slice(1).map((q,i)=>dist(q,path[i])),length=lengths.reduce((a,b)=>a+b,0);
  let k=0,remaining=aisle*length;

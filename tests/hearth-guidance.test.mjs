@@ -485,8 +485,13 @@ test('pressure panes fit the clear bays, face into the bar and use their own dep
 // Non-adjacent faces must not pass through one another as fingers curl.
 // Sweep along the palm width, then test both sets of edges against the
 // other triangle. Shared vertices are part of the donor topology.
-function checkFingerClearance({open,closed,faces,secondHand},weight){
+function checkFingerClearance({open,closed,faces,secondHand,curved},weight){
  const vertices=secondHand?open:open.map((x,i)=>x+(closed[i]-x)*weight);
+ if(curved)for(let i=0;i<open.length;i+=6){
+   const f=4*weight*(1-weight)*open[i+3];
+   vertices[i+1]+=f*(closed[i+2]-open[i+2]);
+   vertices[i+2]-=f*(closed[i+1]-open[i+1]);
+ }
  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -542,18 +547,101 @@ test('Haven Seven ink follows the tapered band and cuff sides stop at the back s
  assert.ok(check.marks>300&&check.distance<.0002&&check.span<.012,JSON.stringify(check));
 });
 
+// Exercise the exact surface sent to the renderer, including the extra
+// curved edges. Restore indexed vertices for the intersection checks.
+function boothSkinGeometry(run,build){
+ return JSON.parse(run(`JSON.stringify((()=>{
+   const m=${build},open=[],closed=[],faces=m.skinFaces;
+   for(const [i,id] of faces.entries()){
+     if(open[id])continue;
+     const p=m.p.slice(i*3,i*3+3);
+     open[id]=[...p,m.poseShape?gripArc(p[0],p[2]):0,0,0];
+     closed[id]=[...p.map((x,k)=>x+(m.poseShape?.[6*i+k]||0)),0,0,0];
+   }
+   if(open.flat().length!==open.length*6)throw Error('hole in vertex indices');
+   return {open:open.flat(),closed:closed.flat(),faces,curved:!!m.poseShape};
+ })())`));
+}
+
+test('the heel of Rook’s palm stays tucked under the bracelet through the wrist turn',()=>{
+ const run=open(new Map());
+ // Clip every nearby mesh edge at the ends of the sleeve and the
+ // two printed rims. Checking corner positions alone misses the taper.
+ const fit=run(`(()=>{
+ const hand=Landmarks.boothCupHand(),edges=new Map();
+ for(let i=0;i<hand.skinFaces.length;i++){
+   const j=i%3===2?i-2:i+1;
+   if(Math.min(hand.p[3*i+2],hand.p[3*j+2])>.065)continue;
+   const a=hand.skinFaces[i],b=hand.skinFaces[j];
+   edges.set(Math.min(a,b)*65536+Math.max(a,b),[i,j]);
+ }
+ let clearance=1,closest=0,frames=0;
+ for(let frame=0;frame<=180;frame++){
+   const t=frame/60;
+   let arm;
+   renderer.mesh=(key,b,pos,scale,basis,material)=>{
+     if(key==='arrival forearm rook1 rolled wrist')arm={pos,scale,basis};
+     if(key!=='booth cup grip')return;
+     frames++;
+     const samples=new Map();
+     function point(i){
+       const id=hand.skinFaces[i];
+       if(!samples.has(id)){
+         const q=hand.p.slice(3*i,3*i+3).map((x,k)=>x+material.poseWeight*hand.poseShape[6*i+k]);
+         const p=V.sub(mountToWorld(q,pos,basis,scale),arm.pos);
+         samples.set(id,arm.basis.map(v=>V.dot(v,p)/arm.scale));
+       }
+       return samples.get(id);
+     }
+     function measure([x,y,z]){
+       const r=.038+.002*clamp((y+.221)/.023,0,1)-2*Math.max(0,-.221-y,y+.198);
+       const d=(1-Math.hypot(x/r,z/(r-.007)))*(r-.007);
+       if(d<clearance){clearance=d;closest=t}
+     }
+     for(const [i,j] of edges.values()){
+       const a=point(i),b=point(j);
+       if(a[1]>=-.222&&a[1]<=-.197)measure(a);
+       if(b[1]>=-.222&&b[1]<=-.197)measure(b);
+       for(const y of [-.222,-.221,-.198,-.197]){
+         if((a[1]-y)*(b[1]-y)<0)measure(V.mix(a,b,(y-a[1])/(b[1]-a[1])));
+       }
+     }
+   };
+   arrivalActor(hearthBarParty('booth',t,'','',0,t).cast[0],t);
+ }
+ return {clearance,closest,frames};
+})()`);
+ assert.equal(fit.frames,181);
+ assert.ok(fit.clearance>0&&fit.clearance<.01,JSON.stringify(fit));
+});
+
 test('the fingers stay separate as Rook curls them around the handle',()=>{
  const run=open(new Map());
  const hand=JSON.parse(run('JSON.stringify({open:crewHandVertices,closed:crewCupHand,faces:crewHandFaces})'));
  assert.equal(hand.open.length,hand.closed.length);
- for(const weight of [.1,.3,.5,.7,.8,.9,.95,.99,1])checkFingerClearance(hand,weight);
+ const fitted=boothSkinGeometry(run,'Landmarks.boothCupHand()');
+ assert.ok(fitted.faces.length>hand.faces.length);
+ for(const weight of [.1,.3,.5,.7,.8,.9,.95,.99,1]){
+   checkFingerClearance(hand,weight);
+   checkFingerClearance(fitted,weight);
+ }
+});
+
+test('Kade’s individual digits remain separate in both supported poses',()=>{
+ const run=open(new Map());
+ for(const name of ['kadeUpperHand','kadeLowerHand']){
+   const hand=JSON.parse(run('JSON.stringify({open:crewHandVertices,closed:'+name+',faces:crewHandFaces})'));
+   checkFingerClearance(hand,1);
+   checkFingerClearance(boothSkinGeometry(run,'Landmarks.crossedHand('+(name==='kadeUpperHand'?-1:1)+')'),1);
+ }
 });
 
 test('Rook keeps the free fingertips outside the other palm as the grip closes',()=>{
  const run=open(new Map());
  const faces=JSON.parse(run("JSON.stringify(crewHandFaces)"));
+ const grip=boothSkinGeometry(run,'Landmarks.boothCupHand()').faces;
  const size=Math.max(...faces)+1;
- const joined=faces.concat(faces.map(i=>size+i));
+ const joined=faces.concat(grip.map(i=>size+i));
  run(`function palmPair(frame){
    const t=frame/60,actor=hearthBarParty('booth',t,'Kade','',0,t).cast[0];
    const points=[];
@@ -561,10 +649,12 @@ test('Rook keeps the free fingertips outside the other palm as the grip closes',
      if(key!=='booth cup grip'&&key!=='resting hand oak -1')return;
      const m=build(),bend=material.poseWeight||0;
      const hand=[];
-     for(let i=0;i<crewHandFaces.length;i++){
-       const id=crewHandFaces[i];
+     const surface=m.poseShape?new DeckJointSkin(m).pose([0,0,0,1],bend):m;
+     const topology=m.skinFaces||crewHandFaces;
+     for(let i=0;i<topology.length;i++){
+       const id=topology[i];
        if(hand[id])continue;
-       const local=m.p.slice(3*i,3*i+3).map((v,j)=>v+(bend?bend*m.poseShape[6*i+j]:0));
+       const local=surface.p.slice(3*i,3*i+3);
        hand[id]=[...mountToWorld(local,pos,basis,scale),0,0,0];
      }
      points.push(...hand.flat());
@@ -574,7 +664,7 @@ test('Rook keeps the free fingertips outside the other palm as the grip closes',
  }`);
  for(const frame of [108,121,144,154,158,161,164,167,170,180]){
    const points=Array.from(run('palmPair('+frame+')'));
-   assert.equal(points.length,12*size);
+   assert.equal(points.length,6*(size+Math.max(...grip)+1));
    checkFingerClearance({open:points,faces:joined,secondHand:size},'frame '+frame);
  }
 });
@@ -584,7 +674,7 @@ test('Rook reaches around the rolled handle, with the thumb above it and finger 
  const result=run(`(()=>{
   const mesh=Landmarks.boothCupHand(),{x,z,angle}=hearthBoothCups[0];
   const c=Math.cos(angle),s=Math.sin(angle);
-  const indices=[...new Map(crewHandFaces.map((id,i)=>[id,i])).values()];
+  const indices=[...new Map(mesh.skinFaces.map((id,i)=>[id,i])).values()];
   const skin=new DeckJointSkin(mesh);
   let gap=Infinity,closest=Infinity,cup=Infinity,edge=Infinity,tips=0,thumb=0;
   for(let frame=0;frame<=84;frame++){
@@ -595,6 +685,8 @@ test('Rook reaches around the rolled handle, with the thumb above it and finger 
     const cpu=skin.pose([0,0,0,1],bent);
     for(const i of indices){
      const q=mesh.p.slice(i*3,i*3+3).map((v,j)=>v+bent*mesh.poseShape[i*6+j]);
+     const f=4*bent*(1-bent)*gripArc(mesh.p[3*i],mesh.p[3*i+2]);
+     q[1]+=f*mesh.poseShape[i*6+2];q[2]-=f*mesh.poseShape[i*6+1];
      if(q.some((v,j)=>Math.abs(v-cpu.p[i*3+j])>1e-6))throw Error('Software grip differs at frame '+frame);
      const [a,y,b]=mountToWorld(q,pos,basis,scale);
      if(a< -13.88&&Math.abs(b-20.30)<.875)edge=Math.min(edge,y-.78);
@@ -634,6 +726,7 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
          if(!palm&&!key.startsWith('arrival forearm')&&!key.startsWith('arrival sleeve'))return;
          const mesh=typeof build==='function'?build():build;
          const plane=material.cuffPlane,edge=material.cuffEdge;
+         const compressed=plane&&deckCuffContact(mesh,plane,edge);
          if(plane)poses++;
          for(let i=0;i<mesh.p.length;i+=3){
            const local=mesh.p.slice(i,i+3);
@@ -659,6 +752,10 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
            // Only material facing the inside of the rim may be compressed.
            const h=V.dot(local,plane)-plane[3],inset=V.dot(local,edge)-edge[3];
            if(Math.abs(h*scale-(y-.780))>1e-6||inset<0)throw Error(key+' support plane');
+           const at=compressed.p.subarray(i,i+3);
+           const supported=mountToWorld(at,pos,basis,scale);
+           if(Math.abs(supported[1]-(.780+.0002*scale))>1e-6)throw Error(key+' failed to compress at '+t);
+           if(Math.abs(V.len(compressed.n.subarray(i,i+3))-1)>1e-5)throw Error(key+' contact normal');
            compression=Math.max(compression,.78-y);
          }
        };
@@ -673,6 +770,53 @@ test('both pilots clear the booth edge while sitting and the cuffs rest on the o
  assert.ok(stats.cup>.002&&stats.bulb>.01&&stats.compression>0&&stats.compression<.025,JSON.stringify(stats));
 });
 
+test('the shadows under Kade’s fingertips move with the reach and clear lifted skin',()=>{
+ const run=open(new Map());
+ const rows=run(`[0,4].map(t=>{
+   const actor=hearthBarParty('booth',t,'','',0,t).cast.find(a=>a.role==='kade');
+   const samples=[],lifted=[];
+   for(const side of [-1,1]){
+     const at=actor.grips(side),yaw=actor.palmYaw(side);
+     hearthFingerShadows(actor,side,at,yaw,(x,z)=>samples.push(z));
+     hearthFingerShadows(actor,side,V.add(at,[0,.1,0]),yaw,(x,z)=>lifted.push(z));
+   }
+   return {count:samples.length,z:samples.reduce((a,b)=>a+b,0)/samples.length,raised:lifted.length};
+ })`);
+ for(const row of rows)assert.ok(row.count>3&&row.raised===0,JSON.stringify(row));
+ assert.ok(Math.abs(rows[0].z-rows[1].z-.044)<.001,JSON.stringify(rows));
+});
+
+function palmClearance(upper,lower){
+ let min=Infinity;
+ // Interpolate the supporting surface directly underneath each pad.
+ // Neighbouring sample points can be millimetres apart on a sloping fold.
+ function probe(source,dest,sign){
+   const cells=new Map(),cell=(x,z)=>Math.floor(x*100)*100000+Math.floor(z*100);
+   for(const p of source){
+     const id=cell(p[0],p[2]);
+     if(!cells.has(id))cells.set(id,[]);
+     cells.get(id).push(p);
+   }
+   for(let j=0;j<dest.length;j+=3){
+     const [a,b,c]=dest.slice(j,j+3);
+     const u=b[0]-a[0],v=b[2]-a[2],s=c[0]-a[0],t=c[2]-a[2],d=u*t-v*s;
+     if(Math.abs(d)<1e-12)continue;
+     const x1=Math.floor(Math.max(a[0],b[0],c[0])*100),z1=Math.floor(Math.max(a[2],b[2],c[2])*100);
+     for(let x=Math.floor(Math.min(a[0],b[0],c[0])*100);x<=x1;x++)
+      for(let z=Math.floor(Math.min(a[2],b[2],c[2])*100);z<=z1;z++){
+       for(const p of cells.get(x*100000+z)||[]){
+         const dx=p[0]-a[0],dz=p[2]-a[2],l=(dx*t-dz*s)/d,r=(dz*u-dx*v)/d;
+         if(l<0||r<0||l+r>1)continue;
+         min=Math.min(min,sign*(p[1]-a[1]-l*(b[1]-a[1])-r*(c[1]-a[1])));
+       }
+      }
+   }
+ }
+ probe(upper,lower,1);
+ probe(lower,upper,-1);
+ return min*1000;
+}
+
 test('Kade rests her upper fingers on her other hand through the lean',()=>{
  const run=open(new Map());
  const measures=run(`(()=>{
@@ -680,58 +824,58 @@ test('Kade rests her upper fingers on her other hand through the lean',()=>{
    for(const t of [0,.73,1.35,1.56,1.94,2.12,4.3,5.2]){
     const hands={};
     renderer.mesh=(key,build,pos,scale,basis)=>{
-     if(!key.startsWith('resting hand oak '))return;
+     if(!key.startsWith('resting hand crossed '))return;
      const mesh=typeof build==='function'?build():build;
      const points=hands[key.endsWith('-1')?'upper':'lower']=[];
      for(let i=0;i<mesh.p.length;i+=3){
       const q=mountToWorld(mesh.p.slice(i,i+3),pos,basis,scale);
-      points.push(q.map(v=>Math.round(v*1000)));
+      points.push(q);
      }
     };
     arrivalActor(hearthBarParty('booth',t,'Kade','',0,t).cast.find(c=>c.role==='kade'),t);
-    // Compare the two skins in millimetre cells. Adjacent samples
-    // may be up to three cells apart on the donor mesh.
-    const bins=new Map();
-    for(const [x,y,z] of hands.lower){
-     const k=x*100000+z;
-     bins.set(k,Math.max(bins.get(k)||0,y));
-    }
-    let gap=Infinity;
-    for(const [x,y,z] of hands.upper)for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
-     const h=bins.get((x+i)*100000+z+j);
-     if(h)gap=Math.min(gap,y-h);
-    }
-    results.push(gap);
+    results.push(hands);
    }
    return results;
  })()`);
- assert.ok(measures.every(gap=>gap>=0&&gap<=3),JSON.stringify(measures));
+ for(const {upper,lower} of measures){
+   const gap=palmClearance(upper,lower);
+   assert.ok(gap>=0&&gap<=3,'Kade palm clearance in mm '+gap);
+ }
 });
 
 
-test('the booth camera sees enamel only through parted lips on both fitted heads',()=>{
+test('the booth camera sees enamel only through parted lips and no exposed eyes at peak blink',()=>{
  const run=open(new Map());
  const report=run(`(()=>{
    renderer.canvas={width:1672,height:941};
    const {camera,cast}=hearthBarParty('booth',4,'','',0,4);
-   const headEnd=hearthHeadFaces.length,mouthEnd=headEnd+crewMouthFaces.length;
    const [right,up,axis]=camera.basis,f=470.5/Math.tan(camera.fov/2);
    const report={};
    for(const actor of cast.filter(a=>a.boothPortrait)){
      renderer.mesh=(key,build,pos,scale,basis,material)=>{
        if(!key.startsWith('arrival head '))return;
        const head=build(),skin=new DeckJointSkin(head);
-       const width=96,height=72,left=actor.role==='rook'?548:1152,top=actor.role==='rook'?330:370;
-       function expose(jaw){
-         const p=skin.pose(material.neck,jaw).p;
+       const mouth=head.mouthFaces||crewMouthFaces;
+       const headEnd=(head.headFaces||hearthHeadFaces).length,mouthEnd=headEnd+mouth.length;
+       const rook=actor.role==='rook';
+       function expose(jaw,performance,eyes=false,angle=null){
+         const width=angle===null?174:768,height=89,left=rook?475:1130,top=(rook?249:266)+(eyes?0:80);
+         const sin=Math.sin(angle),cos=Math.cos(angle);
+         const p=skin.pose(material.neck,jaw,performance).p;
          function project(i){
+           if(angle!==null){
+             // Close orbit around the eyes, in the head frame.
+             const x=p[3*i],y=p[3*i+1]-boothEyeHeight[actor.role],z=p[3*i+2]-.101;
+             const inv=1/(.79-x*sin-z*cos);
+             return [width/2+3500*inv*(x*cos-z*sin),height/2-3500*inv*y,inv];
+           }
            const v=V.sub(mountToWorld(p.slice(3*i,3*i+3),pos,basis,scale),camera.eye);
            const inv=1/V.dot(v,axis);
            return [836-left+f*V.dot(v,right)*inv,470.5-top-f*V.dot(v,up)*inv,inv];
          }
          // Sample the actual two-shot. A straight-on view misses the outer
          // crowns when the head turns toward the other pilot.
-         const depth=new Float32Array(width*height),enamel=new Uint8Array(depth.length);
+         const depth=new Float32Array(width*height),visible=new Uint8Array(depth.length);
          for(let i=0;i<mouthEnd;i+=3){
            const [ax,ay,az]=project(i),[bx,by,bz]=project(i+1),[cx,cy,cz]=project(i+2);
            const det=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
@@ -745,19 +889,60 @@ test('the booth camera sees enamel only through parted lips on both fitted heads
              const z=az+b*(bz-az)+c*(cz-az),index=y*width+x;
              if(z<depth[index])continue;
              depth[index]=z;
-             enamel[index]=i>=headEnd&&crewMouthVertices[13*crewMouthFaces[i-headEnd]+12]!==2?1:0;
+             const globe=head.uv[i*2]>.819&&head.uv[i*2+1]>.51&&head.uv[i*2+1]<.70;
+             const enamel=i>=headEnd&&crewMouthVertices[13*mouth[i-headEnd]+12]!==2;
+             visible[index]=Number(eyes?globe:enamel);
            }
          }
-         return enamel.reduce((a,b)=>a+b,0);
+         // The painted smile rises toward the incisors. Comparing total
+         // area alone missed a reversed slope that read as a grimace.
+         if(rook&&!eyes&&performance===material.performance){
+           const upperEdge=(x0,x1)=>{
+             for(let y=0;y<height;y++)for(let x=x0;x<=x1;x++){
+               if(visible[y*width+x-left])return y+top;
+             }
+             throw Error('missing visible tooth row at '+x0);
+           };
+           const back=upperEdge(570,577),front=upperEdge(591,599);
+           if(back-front<2||back-front>9)throw Error('smile slope '+back+' to '+front);
+           // At 4 s there should be shade below the upper incisors.
+           // A nearly solid strip extending onto the lip reads as a plate.
+           let edge=0;
+           for(let x=579;x<=591;x++)for(let y=370;y<=372;y++)edge+=visible[(y-top)*width+x-left];
+           if(edge>10)throw Error('incisors reach the lip at '+edge+' samples');
+         }
+         return visible.reduce((a,b)=>a+b,0);
        }
-       report[actor.role]=[0,.338,.83].map(expose);
+       const at=rook?1.78:2.55;
+       const blink=hearthBarParty('booth',4,'','',0,at).cast.find(a=>a.role===actor.role).performance;
+       const smile=material.performance;
+       for(const angle of [-.61,0,.61]){
+         const relaxed={...blink,smile:0};
+         const counts=[expose(1,smile,true,angle),expose(1,blink,true,angle),expose(1,relaxed,true,angle)];
+         if(counts[0]<2000||counts[1]||counts[2])throw Error(actor.role+' blink at '+angle+' '+counts);
+       }
+       // Freeze the camera and neck so we can isolate the lip seal
+       // in “mouth” and “missing”, and the vowel that follows.
+       const spoken=t=>hearthBarParty('booth',4,...hearthMeetings.bar[rook?5:2],t,4)
+         .cast.find(a=>a.role===actor.role).performance;
+       if(expose(1,spoken(rook?2.09:.47)))throw Error(actor.role+' exposed teeth on M');
+       if(!expose(1,spoken(rook?2.16:.93)))throw Error(actor.role+' lost the vowel opening');
+       const neutral=[0,.338,.83].map(jaw=>expose(jaw));
+       // Raising the upper lip exposes enamel independently of jaw angle.
+       // Compare apertures at the same cheek and lip pose.
+       report[actor.role]=[...neutral,expose(1,{...smile,jaw:0}),expose(1,smile),
+         expose(1,{...smile,jaw:.83}),expose(1,smile,true),expose(1,blink,true),expose(1,smile,true)];
      };
      arrivalActor(actor,4);
    }
    return report;
  })()`);
  for(const [role,counts] of Object.entries(report)){
-   const [closed,parted,open]=counts;
+   const [closed,parted,open,sealed,smiling,wide,looking,blink,again]=counts;
+   assert.equal(sealed,0,role+' smile with closed jaw');
+   if(role==='rook')assert.ok(smiling>30&&smiling<wide,JSON.stringify(counts));
+   assert.ok(looking>50&&looking===again,role+' eye must reopen');
+   assert.equal(blink,0,role+' at full closure');
    assert.equal(closed,0,role+' at rest');
    assert.ok(parted>0&&open>parted,role+' '+counts);
  }

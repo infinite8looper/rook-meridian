@@ -420,17 +420,17 @@ Night Ferry receives ships through a pressure door below its stern engines. At P
 | --- | --- |
 | ![The freight tender Marram during the search for Ashby](https://infinite8looper.github.io/rook-meridian/previews/marram-intercept.webp?capture=7d14a6e53d2f6006) | ![Ashby’s ejection capsule through the cockpit windshield](https://infinite8looper.github.io/rook-meridian/previews/ashby-recovery.webp?capture=e3b926a74ebb9ceb) |
 
-Slate Reach Command receives Ashby in bay three under the battleship’s starboard hull. Request docking while control checks the prisoner’s identity. Once Ward is released, your ship lines up with the shutter, lowers its landing gear and enters the receiving deck. The medic and guards take the pod past your parked ship before Kade signs the receipt.
+Slate Reach Command receives Ashby in bay three under the battleship’s starboard hull. Request docking while control checks the prisoner’s identity. Once Ward is released, your ship lines up with the shutter, lowers its landing gear and enters the receiving deck. The receiving team checks the pod before Kade signs the receipt.
 
 | Bay three from the cockpit | Ashby on the receiving deck |
 | --- | --- |
-| ![Illuminated bay three through the Bale windshield](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp?capture=910041ff64b5184d) | ![The medic wheeling Ashby’s pod past the parked freighter](https://infinite8looper.github.io/rook-meridian/previews/slate-custody-transfer.webp?capture=a1b320957cb8fef8) |
+| ![Illuminated bay three through the Bale windshield](https://infinite8looper.github.io/rook-meridian/previews/slate-bay-three.webp?capture=910041ff64b5184d) | ![The receiving team with Ashby’s pod](https://infinite8looper.github.io/rook-meridian/previews/slate-custody-transfer.webp?capture=a1b320957cb8fef8) |
 
-When the trolley slows, the medic takes one hand off the rail to turn the pod’s return valve. The pressure needle rises as the seal equalizes.
+The view cuts to the pod’s return gauge. Watch the needle rise as the seal equalizes.
 
-![The receiving medic checks the pressure on Ashby’s pod](https://infinite8looper.github.io/rook-meridian/previews/slate-medical-inspection.webp?capture=fa7bda9e5ab71569)
+![The return gauge on Ashby’s pod](https://infinite8looper.github.io/rook-meridian/previews/slate-medical-inspection.webp?capture=fa7bda9e5ab71569)
 
-[Watch the crew bring the pod across the receiving deck](https://infinite8looper.github.io/rook-meridian/previews/slate-receiving-walk.mp4?capture=82a1b845c7afb3e4) · [Watch the six-second valve check aboard Slate Reach Command](https://infinite8looper.github.io/rook-meridian/previews/slate-valve-check.mp4?capture=90b8aef923617ad5).
+[Watch the receiving deck sequence](https://infinite8looper.github.io/rook-meridian/previews/slate-receiving-walk.mp4?capture=82a1b845c7afb3e4) · [Watch the six-second gauge check aboard Slate Reach Command](https://infinite8looper.github.io/rook-meridian/previews/slate-valve-check.mp4?capture=90b8aef923617ad5).
 
 During the Frostline rescue, Kade docks first at Juniper Harbor. Select the prison and press **F3** while her fighter is on final approach. Your ship waits for the corridor, flies through the circular pressure lock and enters the visitors’ ward. After the extraction, you launch through the same lock.
 
@@ -512,7 +512,7 @@ If a freighter goes down, its captain reports the last fix to Foundry Control. T
 
 ![The last trade-lane relay framing Foundry through the Waylark windshield](https://infinite8looper.github.io/rook-meridian/previews/foundry-orbital-approach.webp?capture=c6ebb311b1593e7d)
 
-![The medic wheeling Ashby’s pod off the receiving deck beside Rook’s fitted ship](https://infinite8looper.github.io/rook-meridian/previews/ashby-unloading.webp?capture=aa2fe66fe2240ae9)
+![Ashby’s transfer to the Slate receiving team](https://infinite8looper.github.io/rook-meridian/previews/ashby-unloading.webp?capture=aa2fe66fe2240ae9)
 
 ![Kade and Rook closing the custody docket while the medic takes Ashby inside](https://infinite8looper.github.io/rook-meridian/previews/ashby-receipt.webp?capture=6dd650ed34dcff45)
 
@@ -614,7 +614,7 @@ Lantern Anchor is cut into the ice. Look for the ore lift above the paired galle
 
 ![Kade and Mair at the repair press aboard Lantern Anchor](https://infinite8looper.github.io/rook-meridian/previews/lantern-repair.webp?capture=9a59ed6f7eacc680)
 
-In Mair’s workshop, choose **Inspect seat press** to watch the bent runner, socket and gauge from the bench. Three sets of five ratchet pulls bring the runner to gauge while Kade supports the clamp. At the traffic desk, the lookout checks the return tally against her signal board. Return to Mair to continue the conversation. [Visit the lookout](https://infinite8looper.github.io/rook-meridian/previews/lantern-traffic-desk.webp?capture=d80350edd26b8aec) · [Watch Mair and Kade repair the seat](https://infinite8looper.github.io/rook-meridian/previews/lantern-seat-repair.mp4?capture=c576786f0f60ec96) · [The seat press under load](https://infinite8looper.github.io/rook-meridian/previews/lantern-press-gauge.webp?capture=f84cc186c4576bc6)
+In Mair’s workshop, choose **Inspect seat press** to read the runner dial. Three sets of five ratchet pulls bring the needle from 18 mm to zero. At the traffic desk, the lookout checks the return tally against her signal board. Return to Mair to continue the conversation. [Visit the lookout](https://infinite8looper.github.io/rook-meridian/previews/lantern-traffic-desk.webp?capture=d80350edd26b8aec) · [Follow the repair and traffic check](https://infinite8looper.github.io/rook-meridian/previews/lantern-seat-repair.mp4?capture=c576786f0f60ec96) · [The seat press under load](https://infinite8looper.github.io/rook-meridian/previews/lantern-press-gauge.webp?capture=f84cc186c4576bc6)
 
 The Wayfarer hole opens 24 km from **Greyhaven’s landing ring**. Kade calls as you leave the eastern smog, then again within five kilometres of the orbital district. The planet has a 48 km radius. Five commercial lanes cross the system through 45 physical rings. On longer journeys, select Greyhaven on the local chart and choose **Plot best path**. From the Drift-31 gate, taking two lanes cut the 109 km trip from 209 seconds to 88 in a flight test.
 
@@ -622,7 +622,7 @@ The Wayfarer hole opens 24 km from **Greyhaven’s landing ring**. Kade calls as
 | --- | --- |
 | ![Greyhaven’s industrial coastline from Rook’s cockpit during Kade’s clearance call](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-approach.webp?capture=d5283ba70b42ec49) | ![Orbital machinery and Greyhaven’s horizon as the Highfell lane reaches the planet](https://infinite8looper.github.io/rook-meridian/previews/greyhaven-orbital-lane.webp?capture=3ce28b06ddee9789) |
 
-Visit Tobin’s equipment counter to collect the 25,000 credits he kept for Rook. You can tell him about Van Esch or ask for a moment, then spend the money in his shop or keep it. When he passes the old tool tin, choose **Examine the tool tin**, release the hasp and lift the tray. The number on the first work order is still 001. Leaving the counter closes the chapter. Kade has a new lead when you reach rank 9. [Watch Tobin pass the tin to Rook](https://infinite8looper.github.io/rook-meridian/previews/tobin-tool-tin.mp4?capture=ab9517edb27a7541) · [Inside Rook’s apprentice tin](https://infinite8looper.github.io/rook-meridian/previews/tobin-apprentice-wages.webp?capture=5a6158f11ea0f0be)
+Visit Tobin’s equipment counter to collect the 25,000 credits he kept for Rook. You can tell him about Van Esch or ask for a moment, then spend the money in his shop or keep it. When he passes the old tool tin, choose **Examine the tool tin**, release the hasp and lift the tray. The number on the first work order is still 001. Leaving the counter closes the chapter. Kade has a new lead when you reach rank 9. [Watch the tin inspection](https://infinite8looper.github.io/rook-meridian/previews/tobin-tool-tin.mp4?capture=ab9517edb27a7541) · [Inside Rook’s apprentice tin](https://infinite8looper.github.io/rook-meridian/previews/tobin-apprentice-wages.webp?capture=5a6158f11ea0f0be)
 
 ![Tobin asking Rook why he waited so long to come home](https://infinite8looper.github.io/rook-meridian/previews/tobin-reunion.webp?capture=7b592d7c5ea0ad76)
 
@@ -708,11 +708,11 @@ On the Greyhaven side of the hole, Voll turns toward the Crown patrol while Sene
 
 ![Senet checking the service yard from Tobin’s back entrance](https://infinite8looper.github.io/rook-meridian/previews/tobin-back-door.webp?capture=51cb5090c7ef6fb4)
 
-Senet wheels Nell’s panels in through the service entrance. Turn the rack under the bench lamps to find the extra cut inside the third crescent. Sign it over and watch Senet put her name on the docket. Tobin lends Kade Rook’s old field coat while she stays behind to trace Quill.
+Senet wheels Nell’s panels in through the service entrance. Turn the rack under the bench lamps to find the extra cut inside the third crescent. Sign the receipt to transfer custody to Senet. Tobin lends Kade Rook’s old field coat while she stays behind to trace Quill.
 
 ![The excavation rack on Tobin’s workbench before Senet signs the receipt](https://infinite8looper.github.io/rook-meridian/previews/tobin-panel-receipt.webp?capture=008ac784a0e5e030)
 
-![Senet writing the custody receipt for Nell’s finds](https://infinite8looper.github.io/rook-meridian/previews/tobin-senet-signature.webp?capture=47cbccfd6b3193bd)
+![Tobin’s visitors after the transfer of Nell’s finds](https://infinite8looper.github.io/rook-meridian/previews/tobin-senet-signature.webp?capture=47cbccfd6b3193bd)
 
 ### Hollis’s Wager
 
@@ -1354,19 +1354,19 @@ The market, growers’ benches and residential blocks sit beneath separate press
 | --- | --- | --- |
 | ![Packet Nine clearing the cargo arm at Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-departure.webp?capture=3e57b040a32a4324) | ![Three unidentified ships reveal themselves outside Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-watch.webp?capture=bd19b9fad6160d45) | ![The rescue boat pulling away from Haven Seven](https://infinite8looper.github.io/rook-meridian/previews/haven-seven-lifeboat.webp?capture=1775b8ec5b093bea) |
 
-The relief boat reaches Hearth’s eastern apron. Kez accompanies the stretcher, Doctor Ilyan asks who can sign for Silas Lonner, and a family crosses toward the waiting benches. You can skip either opening scene or resume in the middle of a conversation.
+The relief boat reaches Hearth’s eastern apron. Doctor Ilyan asks who can sign for Silas Lonner. The arrival and bar conversations use illustrated scenes with recorded dialogue. The ward window and motor pool use live 3D. You can skip either opening scene or resume in the middle of a conversation.
 
 [Watch the complete medical arrival with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-east-apron.mp4?capture=379549c539773c98)
 
-| The rescue boat at Hearth | The stretcher team |
+| Arriving at Hearth | The stretcher team |
 | --- | --- |
-| ![The eastern arcade, rescue boat and public flight line](https://infinite8looper.github.io/rook-meridian/previews/hearth-rescue-apron.webp?capture=bc4d63c52de4790f) | ![Two attendants move Lonner while Kez and Rook accompany him](https://infinite8looper.github.io/rook-meridian/previews/hearth-ambulance-team.webp?capture=1264e74f0042a4d0) |
+| ![The approach to Hearth](https://infinite8looper.github.io/rook-meridian/previews/hearth-rescue-apron.webp?capture=bc4d63c52de4790f) | ![Two attendants escort Lonner across the apron](https://infinite8looper.github.io/rook-meridian/previews/hearth-ambulance-team.webp?capture=1264e74f0042a4d0) |
 
 | Signing the ward register | Watching the stretcher leave |
 | --- | --- |
-| ![Rook reaches for the admissions reader across from Doctor Ilyan](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp?capture=bd1f3b00848e0225) | ![The party separates as the stretcher proceeds to the ward](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp?capture=191fa121b8f9b9e5) |
+| ![Rook and Doctor Ilyan at the admissions reader](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-admission.webp?capture=bd1f3b00848e0225) | ![The stretcher team on the way to the ward](https://infinite8looper.github.io/rook-meridian/previews/hearth-ward-departure.webp?capture=191fa121b8f9b9e5) |
 
-Inside the arrivals bar, the bartender works the counter while Kade waits at the last booth. Walk across the room to join her. The window overlooks the same ward doors the rescue team used.
+Inside the arrivals bar, the bartender works the counter while Kade waits at the last booth. Advance the conversation to join her. The window overlooks the same ward doors the rescue team used.
 
 | Entering from the apron | At the brass taps |
 | --- | --- |
@@ -1374,7 +1374,7 @@ Inside the arrivals bar, the bartender works the counter while Kade waits at the
 
 | Crossing to Kade | The window table |
 | --- | --- |
-| ![Rook crossing the occupied bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-through-the-bar.webp?capture=a8e57c5c8c8dd647) | ![Meeting Kade at the last booth](https://infinite8looper.github.io/rook-meridian/previews/hearth-window-table.webp?capture=1103e760a5767481) |
+| ![The interior of the arrivals bar](https://infinite8looper.github.io/rook-meridian/previews/hearth-through-the-bar.webp?capture=a8e57c5c8c8dd647) | ![Meeting Kade at the last booth](https://infinite8looper.github.io/rook-meridian/previews/hearth-window-table.webp?capture=1103e760a5767481) |
 
 From the booth, select **Look out at admissions** to see the ward from Rook’s seat. [Look through the bar window](https://infinite8looper.github.io/rook-meridian/previews/hearth-bar-ward-window.webp?capture=a44787da0861c0ed) · [Watch the 38-second bar visit with game audio](https://infinite8looper.github.io/rook-meridian/previews/hearth-first-bar-visit.mp4?capture=6543f048de8d6f9b)
 

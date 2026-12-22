@@ -326,9 +326,10 @@ function beckfordTableLight(travel,visible){
 }
 let beckfordVisit=null;
 function beginBeckfordView(i,speaker,line){
+ Art.cache('art/beckford-lab.webp');
  const prior=p.mission.labMoment,age=prior?.line===i?prior.age:0;
  beckfordVisit={i,speaker,line,age:age||0,clock:prior?.clock||0};
- for(const art of ['beckford-researcher','van-esch-skin','rook-skin','kade-skin','beckford-mineral-materials','arrival-workwear','hearth-bar-workwear','hearth-motor-pool-metals','beckford-warrant-screen','arrival-faces','hearth-bar-cast'])
+ for(const art of ['beckford-mineral-materials','hearth-motor-pool-metals','beckford-warrant-screen'])
    Art.cache('art/'+art+'.webp');
  setBackdrop('');overlay.style.display='none';renderBeckfordLab(0);
 }
@@ -397,7 +398,11 @@ function wardMeter(call,dt){
 function renderBeckfordLab(dt){
  if(!beckfordVisit||!atBeckford())return;
  const v=beckfordVisit,stone=beckfordBench.stone;
- const {turn,stop,lit,travel}=advanceBeckfordBench(dt);
+ const {turn,stop,lit,travel:zoom}=advanceBeckfordBench(dt);
+ const mouth=v.call?wardMeter(v.call,dt):recordedJaw(hearthSpeech[VoiceBank.key(v.line,v.speaker)],v.age);
+ if(renderer.presentingStory&&!(p.mission.labBench?.inspecting&&v.i>=beckfordTalk.door.length))
+  return renderer.storyFrame('art/beckford-lab.webp');
+ const travel=renderer.presentingStory?1:zoom;
  const camera=lookAt(V.mix([.22,1.34,1.28],[.30,1.217,.281],travel),
    V.mix([.03,1.205,-.50],stone,travel),.96-.45*travel);
  camera.enclosedWorkroom=true;camera.workLamps=[[...beckfordBench.lamp,lit?1.12:.03],[-1.56,2.18,.22,.55]];
@@ -423,7 +428,7 @@ function renderBeckfordLab(dt){
  // switchboard keep drawing over it even while a recorded call is playing.
  if(!r.gl&&r.faces&&(travel===0||travel===1)&&Number.isInteger(turn))camera.fixedRoomCount=r.faces.length;
  const look=visible?stone:[-.70,1.44,-.44],speaker=v.call?wardCalls[p.wardLaunch.line][0]:v.speaker;
- const mouth=v.call?wardMeter(v.call,dt):recordedJaw(hearthSpeech[VoiceBank.key(v.line,speaker)],v.age);
+ if(r.presentingStory)return r.finish(true);
  const scientist=[.49,0,-.62],rook=[-1.16,0,-.40],kade=[-.51,0,-.425];
  const waist=s=>s<0?V.mix([.318,1.087,-.249],[.419,.846,-.087],visible?travel:1):[.66,.846,-.035];
  const people=[
