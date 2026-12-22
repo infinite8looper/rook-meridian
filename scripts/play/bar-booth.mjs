@@ -13,6 +13,7 @@ import {benchRenderer} from './airframe-review.mjs';
 import {studyAssets} from './hearth-study-assets.mjs';
 import {drape} from './motor-drape.mjs';
 import {response,rollEdge} from './bar-listen.mjs';
+import {boothSkeleton} from './bar-skeleton.mjs';
 import {fitPortrait,lipGap} from './motor-portrait.mjs';
 import {sourceSurface} from './motor-surface.mjs';
 import {apronLight} from './motor-light.mjs';
@@ -153,15 +154,34 @@ const frame=benchRenderer(run,file=>{
 }});
 mkdirSync(out,{recursive:true});
 time=4;
-if(process.argv.includes('--probe')){
- placeCup();room=party(time);
+const inspecting=process.argv.includes('--bones');
+if(inspecting||process.argv.includes('--probe')){
+ if(inspecting&&!listening)throw Error('Use --listen --bones to check the booth response');
+ placeCup();
  models={};
- for(const a of room.cast.filter(a=>a.boothPortrait)){
-  models[a.role]=motor.install(a.role,readFileSync(wardrobe[a.role]));
-  pose(a,models);
-  motor.draw(a,time,{mesh(){}});
+ const traces={};
+ for(let i=0;i<(inspecting?25:1);i++){
+  time=4+i/24;
+  room=party(time);
+  for(const a of room.cast.filter(a=>a.boothPortrait)){
+   const m=models[a.role]??=motor.install(a.role,readFileSync(wardrobe[a.role]));
+   pose(a,models);
+   motor.draw(a,time,{mesh(){}});
+   const trace=traces[a.role]??=boothSkeleton(m,a.role);
+   trace.sample(i);
+  }
  }
- writeFileSync(join(out,'probe.json'),JSON.stringify(report(room,models)));
+ for(const role of ['rook','kade']){
+  const body=traces[role],result=body.result();
+  if(inspecting){
+   if(result.frameCount!==25)throw Error(role+' is missing a response frame');
+   if(!(result.maxHeadTurnDeg>0))throw Error(role+' response is frozen');
+   writeFileSync(join(out,role+'-skeleton.json'),JSON.stringify(body.trace));
+   writeFileSync(join(out,role+'-lengths.json'),JSON.stringify(result,null,2));
+   console.log(role,result.frameCount,result.segments.length,result.maxError,result.maxGap,result.maxSocketGap);
+  }
+ }
+ if(!inspecting)writeFileSync(join(out,'probe.json'),JSON.stringify(report(room,models)));
  process.exit(0);
 }
 const chosen=process.argv.find(x=>x.startsWith('--frames='));
@@ -172,6 +192,11 @@ for(const i of listening?indices:process.argv.includes('--candidate')?[0]:[-1,0]
  if(listening)time=4+i/24;
  const stamp='frame-'+String(i).padStart(2,'0');
  const pixels=frame('pair',time,time);
+ if(!legacy)for(const role of ['rook','kade']){
+  const check=boothSkeleton(models[role],role);
+  check.sample(i);
+  check.result();
+ }
  const id=listening?stamp:legacy?'game':'study';
  execFileSync('ffmpeg',['-v','error','-y','-f','rawvideo','-pixel_format','rgba','-video_size',width+'x'+height,'-i','pipe:0','-frames:v','1',join(out,id+'.png')],{input:pixels});
  if(!legacy){

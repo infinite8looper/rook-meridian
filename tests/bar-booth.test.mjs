@@ -7,6 +7,8 @@ import {tmpdir} from 'node:os';
 import {response} from '../scripts/play/bar-listen.mjs';
 import {turnGuards} from '../scripts/play/bar-tailor.mjs';
 import {boothContact} from '../scripts/play/bar-contact.mjs';
+import {boothSkeleton} from '../scripts/play/bar-skeleton.mjs';
+import {boneTolerance} from '../scripts/play/skeleton-audit.mjs';
 
 function intersect(role,lift){
  const rook=role==='rook',z=rook?20.438:19.75;
@@ -33,6 +35,32 @@ test('Shoulder plate and attachments keep fixed distances',()=>{
 });
 
 const wardrobe=process.env.ROOK_FIT_COSTUME;
+test('The fixed limb lengths alone cannot hide a detached sleeve yoke or hip',()=>{
+ const bones=[{side:-1,s:[-.2,1.5,0],e:[-.2,1.2,0],w:[-.2,.9,0],h:[-.1,.9,0],k:[-.1,.5,0],a:[-.1,.1,0]}];
+ for(const [id,tell]of [[3,/sternum/],[49,/hip/],[68,/elbow/],[100,/elbow/],[7,/ankle/]]){
+  const frames=Array.from({length:101},()=>[1,0,0,0,0,1,0,0,0,0,1,0]);
+  const body=boothSkeleton({bones,frames,press:true},'test');
+  body.sample(0);
+  assert.equal(body.result().maxError,0);
+  frames[id][3]+=.0001;
+  assert.throws(()=>body.sample(1),tell);
+ }
+});
+
+test('Fitted booth limbs, clavicles and sockets stay joined over the full response',{skip:!wardrobe},()=>{
+ const out=mkdtempSync(join(tmpdir(),'bar-bones-'));
+ try{
+  execFileSync(process.execPath,['scripts/play/bar-booth.mjs',out,wardrobe,'--listen','--bones']);
+  for(const role of ['rook','kade']){
+   const body=JSON.parse(readFileSync(join(out,role+'-lengths.json')));
+   assert.deepEqual([body.firstFrame,body.lastFrame,body.frameCount,body.fps],[0,24,25,24]);
+   assert.equal(body.segments.length,10);
+   assert.ok(body.maxHeadTurnDeg>0);
+   for(const key of ['maxError','maxGap','maxSocketGap'])assert.ok(body[key]<=boneTolerance,role+' '+key);
+  }
+ }finally{rmSync(out,{recursive:true,force:true})}
+});
+
 test('Check seated cast against the painting, table, mug and crossed arms',{skip:!wardrobe},()=>{
  const out=mkdtempSync(join(tmpdir(),'bar-booth-'));
  try{

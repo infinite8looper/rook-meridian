@@ -97,3 +97,19 @@ uv run --no-project --with mediapipe==1.3.0 --with opencv-contrib-python==5.1.0.
 | Largest sleeve clearance | 0.211 mm | 0.793 mm |
 
 All frames had zero strict crossings in the tested regions, 659 hand samples through the opening, at least 28 Rook and 19 Kade hand vertices within 3 mm of their opposing surfaces. Negative lip margins measure overlap along the local vertical axis at closure. They are not a test of dental or lip surface contact. The cue, face centers and the two guide frames were fitted together. A fresh angle, voiced movement, jacket and sleeve clearance across a larger motion, the hidden seated body and room population still need work.
+
+## Verify the seated skeleton
+
+~~~sh
+node scripts/play/bar-booth.mjs "$room/bones" "$cast" --listen --bones
+node scripts/play/skeleton-audit.mjs "$room"/bones/*-skeleton.json
+~~~
+
+The first command runs the fitted actors at all 25 frame times, including both endpoints. It records joint centres from the evaluated transforms and compares them against each character’s standing rig. Every fitted render also checks its frame. The sleeve yoke rotates around the sternum. Compare the two ends to the sternum and shoulder sockets separately. Comparing the shoulder to a fixed point on the chest would flag 33 mm of intentional collarbone motion as a dislocation.
+
+| Local report | Frames | Bones per frame | Largest length error | Largest join gap | Head direction change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Rook](http://127.0.0.1:9222/booth/bones/rook-lengths.json) | 25 | 10 | 2.23 × 10⁻¹⁶ m | 4.63 × 10⁻¹⁶ m | 20.05° |
+| [Kade](http://127.0.0.1:9222/booth/bones/kade-lengths.json) | 25 | 10 | 1.12 × 10⁻¹⁶ m | 4.76 × 10⁻¹⁶ m | 10.51° |
+
+Bounds round upward. The numerical tolerance is 10⁻⁹ m. The main arm and leg segments and the two clavicles stay planted for this quiet beat. Checks include both ends of all 33 forearm sections per side and the wrist, hip, knee and ankle sockets. The head turns confirm the response played through. The three rendered comparison frames at 0, 12 and 24 matched the earlier PNGs byte for byte. These measurements do not cover individual fingers, the neck, seated weight distribution, or the game’s separate live bar cast.
